@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/the-closed-straight-line-fragment-is-decidable/sl-step.md"}], "id": "af_20d1827ef83757bfa452f2a4", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.slStep"}}]}

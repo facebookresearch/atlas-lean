@@ -6,7 +6,7 @@ A group $\Gamma$ is large if there are a subgroup $K \le \Gamma$ of finite index
 
 ## Remarks
 
-The source's claims beyond the statement above. Bridson and Wilton, Section 1, p. 3: "A group is large if it has a subgroup of finite index that maps onto a non-abelian free group." and "Note that if $\Gamma$ is large then $vb_1(\Gamma) = \infty$."
+The source's claims beyond the statement above. Bridson and Wilton, Section 1, p. 3: a group is called large when some subgroup of finite index in it has a non-abelian free quotient, and a large $\Gamma$ has $vb_1(\Gamma) = \infty$.
 
 ## Sources
 

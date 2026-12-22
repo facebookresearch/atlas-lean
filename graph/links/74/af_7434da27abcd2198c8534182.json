@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/derivatives-of-model-trigonometry/has-deriv-at-model-cos-div-model-sin.md"}], "id": "af_7434da27abcd2198c8534182", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.hasDerivAt_modelCos_div_modelSin"}}]}

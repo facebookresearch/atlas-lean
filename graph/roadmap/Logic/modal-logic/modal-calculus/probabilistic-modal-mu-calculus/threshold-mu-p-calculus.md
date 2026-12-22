@@ -2,7 +2,7 @@
 
 The threshold μp-calculus adds probabilistic next and primitive probability bounds to the modal μ-calculus, unlike the [quantitative modal μ-calculus pLμ](probabilistic-modal-mu-calculus.md). Its qualitative formulas can be used as quantitative formulas; a PCTL-style probability bound turns a quantitative formula back into a qualitative one.
 
-Let $M$ be a labeled [discrete-time Markov chain](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md) on a countable set $S$, finitely branching in the sense that $R(s)=\{t:P(s,t)>0\}$ is finite for every $s$. Each row of $P$ sums to $1$, so $R(s)$ is nonempty. The underlying [Kripke model](../../kripke-semantics/kripke-model.md) has accessibility $R$ and valuation $V(p)=\{s:p\in L(s)\}$.
+Let $M$ be a labeled [discrete-time Markov chain](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md) on a countable set $S$, finitely branching in the sense that $R(s)=\{t:P(s,t)>0\}$ is finite for every $s$. Each row of $P$ sums to $1$, so $R(s)$ is nonempty. The underlying [Kripke model](../../kripke-semantics/kripke-model.md) has accessibility $R$ and valuation $V(p)=\{s:p\in L(s)\}$.
 
 Take $J\in\{>,\ge\}\times[0,1]$, atoms $p$, and variables $X$ from a countable supply. The two sorts have the grammar
 
@@ -23,9 +23,9 @@ An environment $\rho$ assigns each variable a function $S\to[0,1]$. Denotations 
 
 ## Depends on
 
-- [Discrete-time Markov chains](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
+- [Discrete-time Markov chains](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md)
 - [Kripke model](../../kripke-semantics/kripke-model.md)
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [Least fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 - [Greatest fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/gfp.md)
 

@@ -6,7 +6,6 @@
 - [Scan](scan.md)
 - [Query](query.md)
 - [Delete](delete.md)
-- [d-ary cuckoo hashing and its hashing graph](d-ary-cuckoo-hashing-specification.md)
 - [d-ary cuckoo hashing and its hashing graph](d-ary-cuckoo-hashing.md)
 - [Random-walk insertion for d-ary cuckoo hashing](random-walk-cuckoo-insertion.md)
 - [Sharp load thresholds for d-ary cuckoo hashing](cuckoo-load-threshold.md)

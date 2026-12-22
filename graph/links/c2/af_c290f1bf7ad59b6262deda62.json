@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/voronoi-diagrams/mem-voronoi-vertices-iff.md"}], "id": "af_c290f1bf7ad59b6262deda62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.mem_voronoiVertices_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allele-specific-reporter-assays/exists-ref.md"}], "id": "af_6230db52591c2fd2edd5a57a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.AlleleSpecificReporter.Design.IsTested.exists_ref"}}]}

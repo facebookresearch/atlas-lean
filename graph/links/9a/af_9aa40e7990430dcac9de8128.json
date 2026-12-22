@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/traj.md"}], "id": "af_9aa40e7990430dcac9de8128", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.StochasticMatrixModel.traj"}}]}

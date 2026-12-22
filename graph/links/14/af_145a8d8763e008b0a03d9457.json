@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/group-objects/kernel-pair-iso-hom-snd.md"}], "id": "af_145a8d8763e008b0a03d9457", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Grp.kernelPairIso_hom_snd"}}]}

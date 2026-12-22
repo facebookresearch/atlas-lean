@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measurable-spaces/monotone-class-theorem/is-least-generate-monotone-class.md"}], "id": "af_8e77d9743b2a9aad465819f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.isLeast_generateMonotoneClass"}}]}

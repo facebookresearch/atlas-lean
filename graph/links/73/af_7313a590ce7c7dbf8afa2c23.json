@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/forall-sum-compl-sq-le-iff-forall-abs-le.md"}], "id": "af_7313a590ce7c7dbf8afa2c23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.forall_sum_compl_sq_le_iff_forall_abs_le"}}]}

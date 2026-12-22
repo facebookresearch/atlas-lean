@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/polynomials-over-finite-fields/is-permutation-polynomial-x-pow-mul-comp.md"}], "id": "af_aa24410987673e2f232fabb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.isPermutationPolynomial_X_pow_mul_comp_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/finite-ramification-conductors/weighted-codimension-sum.md"}], "id": "af_88ba34a03448a736cf77a237", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FiniteRamificationConductors.weightedCodimensionSum"}}]}

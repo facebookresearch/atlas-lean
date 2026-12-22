@@ -16,8 +16,8 @@ All six gamma shape and rate parameters are positive; the variables drawn above 
 
 The source's claims beyond the statement above.
 
-- "The prior probability … of an individual association controls the complexity of the model by influencing the a priori expected number of significant associations; this parameter corresponds to a significance threshold in a classical setting" (symbol elided) (Stegle et al. 2010, Methods, genotype effect model, after equation (4)).
-- "Again, the ARD prior switches unused factors off, thereby providing probabilistic complexity control" (Stegle et al. 2010, Methods, hidden factor model, after equation (11)).
+- The prior probability of a single association sets the model's complexity, since it shapes how many associations are expected a priori to be significant; in classical statistics this parameter plays the part of a significance threshold (Stegle et al. 2010, Methods, genotype effect model, after equation (4)).
+- Here too the ARD prior turns off the factors that are not used, which gives a probabilistic control of complexity (Stegle et al. 2010, Methods, hidden factor model, after equation (11)).
 
 ## Sources
 

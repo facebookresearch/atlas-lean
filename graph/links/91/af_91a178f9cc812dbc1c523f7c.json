@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/exists-list-sum-eq-digits-sum-eq.md"}], "id": "af_91a178f9cc812dbc1c523f7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.exists_list_sum_eq_digits_sum_eq"}}]}

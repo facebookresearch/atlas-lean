@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/real-and-nominal-present-values/present-value-nominal-eq-real.md"}], "id": "af_14f6e1faf89e35423192a816", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.RealNominal.presentValue_nominal_eq_real"}}]}

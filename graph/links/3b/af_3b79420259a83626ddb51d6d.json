@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/exists-is-optimal-kset.md"}], "id": "af_3b79420259a83626ddb51d6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Genomics.TargetAssociatedKSet.exists_isOptimalKSet"}}]}

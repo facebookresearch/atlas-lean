@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/multigroup-sis-epidemic-threshold/endemic-prevalence.md"}], "id": "af_277dfa356b9cf7afc6d0b292", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ProportionateMixingSIS.endemicPrevalence"}}]}

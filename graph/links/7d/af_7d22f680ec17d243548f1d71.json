@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cocycle-boundary/equiv-hom-shift-symm-right-unshift.md"}], "id": "af_7d22f680ec17d243548f1d71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.Cocycle.equivHomShift_symm_rightUnshift"}}]}

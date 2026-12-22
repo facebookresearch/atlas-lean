@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/kadison-singer-problem/mixed-characteristic-polynomial-is-real.md"}], "id": "af_b88c3534d4df173c200e28f3", "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.KadisonSinger.mixedCharacteristicPolynomial_isRealRooted_of_posSemidef"}}]}

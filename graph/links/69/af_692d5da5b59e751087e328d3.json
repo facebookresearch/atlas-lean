@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/sat-and-bounded-string-constraints-reduction-cor/encode-cnf.md"}], "id": "af_692d5da5b59e751087e328d3", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.encodeCNF"}}]}

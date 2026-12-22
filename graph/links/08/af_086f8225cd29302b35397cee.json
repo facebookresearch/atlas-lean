@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/sobolev-embedding-theorem/lipschitz-representatives-and-gradient-length/gradient-length-from-centered-oscillations.md"}], "id": "af_086f8225cd29302b35397cee", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "HasFDerivAt.le_of_lipschitz", "relation": "variant"}]}}}
