@@ -13,15 +13,15 @@ The limits concern both ends of the line. Neither implication decides the critic
 
 ## Depends on
 
-- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): $H^1(\mathbb R)$ uses the function and its first weak derivative in $L^2$, applied to real and imaginary parts.
-- [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the Hamiltonian is a densely defined self-adjoint operator.
-- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): unit-interval mass is the Lebesgue integral of the absolute value of the potential.
-- [Spectrum and eigenvalues of a closed operator](../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the eigenvalues and the spectrum of $H$, from which the essential spectrum removes the isolated eigenvalues of finite multiplicity.
-- [Representation of a densely defined closed nonnegative form](../../operator-theory/spectral-theory/closed-nonnegative-form-representation.md): the representation theorem applies to the nonnegative closed form after a scalar shift; subtracting that shift gives the semibounded Hamiltonian.
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): $H^1(\mathbb R)$ uses the function and its first weak derivative in $L^2$, applied to real and imaginary parts.
+- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the Hamiltonian is a densely defined self-adjoint operator.
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): unit-interval mass is the Lebesgue integral of the absolute value of the potential.
+- [Spectrum and eigenvalues of a closed operator](../../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the eigenvalues and the spectrum of $H$, from which the essential spectrum removes the isolated eigenvalues of finite multiplicity.
+- [Representation of a densely defined closed nonnegative form](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/closed-nonnegative-form-representation.md): the representation theorem applies to the nonnegative closed form after a scalar shift; subtracting that shift gives the semibounded Hamiltonian.
 
 ## Proof depends on
 
-- [Carathéodory solutions of linear systems with locally integrable inputs](../linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md): for the Euler comparison potential $\mu/x^2$, setting $x=e^s$, $u(x)=\sqrt{x}\,v(s)$ gives the constant-coefficient equation $v\!\,^{\prime\prime}=(\mu+1/4)v$. Uniqueness for its two-dimensional first-order system identifies the two independent model solutions with a fundamental system.
+- [Carathéodory solutions of linear systems with locally integrable inputs](../../linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md): for the Euler comparison potential $\mu/x^2$, setting $x=e^s$, $u(x)=\sqrt{x}\,v(s)$ gives the constant-coefficient equation $v\!\,^{\prime\prime}=(\mu+1/4)v$. Uniqueness for its two-dimensional first-order system identifies the two independent model solutions with a fundamental system.
 
 ## Expansion
 
