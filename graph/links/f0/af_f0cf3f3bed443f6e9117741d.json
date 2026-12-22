@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/walks/scanl-step-step-directions.md"}], "id": "af_f0cf3f3bed443f6e9117741d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombSAW.scanl_step_stepDirections"}}]}

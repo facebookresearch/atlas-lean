@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/lie-rinehart-algebras/low-degree-short-complex.md"}], "id": "af_d2d58bff5608c21751278be6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRinehartCohomology.lowDegreeShortComplex"}}]}

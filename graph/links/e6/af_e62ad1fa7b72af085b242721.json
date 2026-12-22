@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/subgroups-of-free-groups/rose-separation/common-quotient.md"}], "id": "af_e62ad1fa7b72af085b242721", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FreeGroup.RoseSeparation.common_quotient"}}]}

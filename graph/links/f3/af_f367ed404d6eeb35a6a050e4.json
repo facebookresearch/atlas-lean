@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/top-k-query-processing/threshold-run.md"}], "id": "af_f367ed404d6eeb35a6a050e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.GradedLists.ThresholdRun"}}]}

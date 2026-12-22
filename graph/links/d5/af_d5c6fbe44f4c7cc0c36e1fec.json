@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnfclause.md"}], "id": "af_d5c6fbe44f4c7cc0c36e1fec", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNFClause"}}]}

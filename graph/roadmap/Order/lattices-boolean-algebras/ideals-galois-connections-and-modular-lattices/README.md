@@ -1,0 +1,12 @@
+# Ideals, Galois connections and modular lattices
+
+Order ideals and order filters, closure operators and Galois connections, formal concepts, atoms and coatoms, irreducible elements, modular lattices, partitions and the Jordan–Hölder theorem for lattices.
+
+- [An atom remains an atom in every closed lower ray containing it](an-atom-remains-an-atom-in-every-closed-lower-ra/README.md)
+- [Inclusion of principal order filters reverses comparison of their generators](inclusion-of-principal-order-filters-reverses-co/README.md)
+- [Rasiowa–Sikorski lemma](rasiowa-sikorski-lemma.md)
+- [Modularity of a lattice](modularity-of-a-lattice/README.md)
+- [Decision problems for modular lattices](decision-problems-for-modular-lattices/README.md)
+- [Exchange Closure Covering](closure-eq-or-eq-of-exchange.md)
+- [Closure Operator Iic](exists-iic-coe-eq-inf.md)
+- [Lax Square](le-iff-exists-iff-comp-eq.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/golden-ratio-base/pow-repr.md"}], "id": "af_da991c81e46817b27119410e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.BasePhiConjugate.pow_repr"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/functorial-factorization-and-model-generation/of-combinatorial.md"}], "id": "af_81e568b5f81eedc2759f1c79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.HasCompatibleCofibrantGeneration.ofCombinatorial"}}]}

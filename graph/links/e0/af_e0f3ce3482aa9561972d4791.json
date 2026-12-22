@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/spectral-object-cokernel-enaturality/cokernel-sequence-e-g-emap.md"}], "id": "af_e0f3ce3482aa9561972d4791", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.Hom.cokernelSequenceE_g_EMap"}}]}

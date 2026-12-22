@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/relative-words-over-a-category/relative-word-count/length-reduce-eq-cost.md"}], "id": "af_b86bf7dbbbe1ee0f30a4f7d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelativeGenerators.length_reduce_eq_cost"}}]}

@@ -12,7 +12,7 @@ The first part is the box-shift bijection of rejection sampling. The collision b
 
 ## Proof depends on
 
-- [Completeness, abort probability and zero knowledge of Lyubashevsky's protocol](../../sigma-protocols-and-fiat-shamir/fiat-shamir-with-aborts/lyubashevsky-identification-properties.md)
+- [Completeness, abort probability and zero knowledge of Lyubashevsky's protocol](../../zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/fiat-shamir-with-aborts/lyubashevsky-identification-properties.md)
 - [Reconstruction and uniqueness of the ML-DSA decompositions](ml-dsa-decomposition-properties.md)
 - [Min-entropy of ML-DSA signing commitments](../ml-dsa-security/ml-dsa-commitment-entropy.md)
 

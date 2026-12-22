@@ -28,7 +28,7 @@ Let $x$ be a $Z$-type logical of small weight, viewed on the squares. Call a ver
 
 - [Quantum Tanner checks commute](commutation-of-quantum-tanner-checks.md)
 - [Random pairs of codes and their duals are product-expanding](random-pairs-of-codes-are-product-expanding.md)
-- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expander-graphs/expander-mixing-lemma.md)
+- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/expander-mixing-lemma.md)
 
 ## Sources
 

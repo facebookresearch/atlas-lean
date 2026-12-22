@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/seminorm-non-unital-completion/dense-range-to-non-unital-completion.md"}], "id": "af_db54acf9de230fd55d9d49a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarSeminorm.denseRange_toNonUnitalCompletion"}}]}

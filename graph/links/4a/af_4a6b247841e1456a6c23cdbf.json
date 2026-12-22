@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/real-zero-polynomials-and-amalgamation/constant-coeff-ne-zero.md"}], "id": "af_4a6b247841e1456a6c23cdbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.RealZeroAmalgamation.IsRealZero.constantCoeff_ne_zero"}}]}

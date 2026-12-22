@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/recover-mul-counterexample.md"}], "id": "af_281d9fac80fa61058057951d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.FixedPointRingEncoding.recover_mul_counterexample"}}]}

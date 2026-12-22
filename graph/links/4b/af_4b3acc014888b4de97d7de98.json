@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/monge-minimizers-for-multimarginal-coulomb-trans/statement.md"}], "id": "af_4b3acc014888b4de97d7de98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.MongeMinimizersForMultimarginalCoulombTransportWanted.statement"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/is-alignment-reverse.md"}], "id": "af_f21430ca6d77b25367985aa1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.isAlignment_reverse"}}]}

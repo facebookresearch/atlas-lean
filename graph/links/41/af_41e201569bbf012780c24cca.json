@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/series-for-constants/ramanujan-s-1103-series/has-sum-ramanujan1103-inv-pi.md"}], "id": "af_41e201569bbf012780c24cca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Ramanujan.hasSum_ramanujan1103_inv_pi"}}]}

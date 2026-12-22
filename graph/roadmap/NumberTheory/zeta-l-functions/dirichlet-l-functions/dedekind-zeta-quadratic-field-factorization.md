@@ -18,7 +18,7 @@ Kirschmer's Section 4.1 gives this, for a quadratic field over $\mathbb{Q}$: for
 
 ## Proof depends on
 
-- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md)
+- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md)
 - [Summability of Dedekind zeta terms for σ > 1](dedekind-zeta-function-and-polar-density/summable-height-one-spectrum-abs-norm-rp.md), for the absolute convergence of the Euler product of $\zeta_K$
 - [Unique factorisation of ideals in a Dedekind domain](../../../RingTheory/dedekind-domains/ideal-unique-factorization.md), for the Euler products of $\zeta_K(s)$ and $L(s, \chi_D)$
 - [Absolute norm of an ideal](../../../RingTheory/dedekind-domains/ideal-absolute-norm.md), for $N(IJ) = N(I) N(J)$, in the Euler product of $\zeta_K(s)$

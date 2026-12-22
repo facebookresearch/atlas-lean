@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/primrec-eq-bound.md"}], "id": "af_fef31165e97ab821aec7c999", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.primrec_eqBound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-rev-match/owr-exists-not-exterior-hyp.md"}], "id": "af_fc6af0d32e38f1121e0fb1d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.owr_exists_not_exteriorHyp"}}]}

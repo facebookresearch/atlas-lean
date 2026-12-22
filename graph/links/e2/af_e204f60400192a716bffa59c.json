@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-integration/is-pinch.md"}], "id": "af_e204f60400192a716bffa59c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.HeatIntegration.HeatCascade.IsPinch"}}]}
