@@ -27,7 +27,7 @@ Part 1 follows from part 2, as the source notes. In particular $\mathbb{E}\,\big
 
 ## Remarks
 
-The source's claims beyond the statement above. Its (2.17) (p. 8 of arXiv:0911.2446v4; p. 27 of the published article) states the limit in part 1 "$\mathbb{P}$-a.s."; the proof of Theorem 2.4 (p. 40 of arXiv:0911.2446v4; p. 61 of the published article) says: "This bound implies convergence in probability in (2.17). One can apply the subadditive ergodic theorem to upgrade the statement to a.s. convergence. We omit the details." The source does not give the proof of the almost sure convergence.
+The source's claims beyond the statement above. Its (2.17) (p. 8 of arXiv:0911.2446v4; p. 27 of the published article (not read; unverified)) states the limit in part 1 as an almost sure limit. The proof of Theorem 2.4 (p. 40 of arXiv:0911.2446v4; p. 61 of the published article (not read; unverified)) gets convergence in probability from the bound of part 2 and says that the subadditive ergodic theorem gives the almost sure limit, without the argument. The source does not give the proof of the almost sure convergence.
 
 ## Depends on
 

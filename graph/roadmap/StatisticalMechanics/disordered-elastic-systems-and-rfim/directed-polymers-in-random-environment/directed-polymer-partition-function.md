@@ -30,7 +30,7 @@ $$
 
 3. The *point-to-point partition function* to endpoint $x \in \mathbb{Z}^d$ is $Z_n(\beta; x) := E_0\bigl[\exp(\beta \sum_{i=1}^n \omega(i, S_i))\, \mathbf{1}\{S_n = x\}\bigr]$.
 
-Notice that $S = (i, S_i)_{i=0}^n$ is the $1+d$-dimensional directed elastic line: the discrete random-walk weight plays the role of the $d = 1$ elastic energy while $\omega(i, x)$ is a site-uncorrelated random-bond potential.
+Notice that $S = (i, S_i)_{i=0}^n$ is the $1+d$-dimensional directed elastic line: the discrete random-walk weight plays the role of the elastic energy of the line while $\omega(i, x)$ is a site-uncorrelated random-bond potential.
 
 ## Depends on
 
