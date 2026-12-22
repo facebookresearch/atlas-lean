@@ -18,7 +18,7 @@ That is, $F$ is holomorphic on $U$ and $F'(z)=f(z)$ for every $z\in U$.
 
 ## Proof depends on
 
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): reversing an oriented edge negates the integral.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): reversing an oriented edge negates the integral.
 - [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): on a common line, splitting an interval into adjacent pieces splits its integral: add the two restricted integrands, ignoring the single endpoint. This gives cancellation even when the three vertices are collinear.
 - [ML estimate for contour integrals](../contour-integrals-and-antiderivatives/norm-contour-integral-le.md): when $h$ is small, $[z,z+h]$ lies in a disc inside $U$. Joining every point of this edge to $a$ keeps the filled triangle in $U$. Its boundary identity leaves just the short edge in $F(z+h)-F(z)$. The error after dividing by $h\ne0$ is bounded by $\sup_{\zeta\in[z,z+h]}|f(\zeta)-f(z)|$, which tends to zero by continuity.
 
