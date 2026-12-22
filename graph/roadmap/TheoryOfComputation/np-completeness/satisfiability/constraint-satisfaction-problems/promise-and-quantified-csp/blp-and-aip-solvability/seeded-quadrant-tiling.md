@@ -16,5 +16,5 @@ Here $T$ is a set of tile types: $O^{\mathbb T}$ specifies which tiles may appea
 
 ## Sources
 
-- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, §4, Proposition 4.2(2); §5 (the sentence after the restated proposition) and Appendix A.1 credit the result to Wang (reference [64] there); Appendix A.1 gives the machine-to-tiling reduction.
+- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, §4, Proposition 4.2(2); §5 (the sentence after the restated proposition) and Appendix A.1 credit the result to Wang (reference [64] there); Appendix A.1 gives the machine-to-tiling reduction (not read; unverified).
 - Hao Wang, “Dominoes and the AEA Case of the Decision Problem,” in *Computation, Logic, Philosophy: A Collection of Essays*, 1990, pp. 218–245 (not read; unverified).
