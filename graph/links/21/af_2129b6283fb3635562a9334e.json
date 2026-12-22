@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/lower-set-colimits/filtered-cocone.md"}], "id": "af_2129b6283fb3635562a9334e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.LowerSetColimitData.filteredCocone"}}]}

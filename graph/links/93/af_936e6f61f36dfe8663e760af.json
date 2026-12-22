@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/cos-angle-fractional.md"}], "id": "af_936e6f61f36dfe8663e760af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.cos_angle_fractional"}}]}

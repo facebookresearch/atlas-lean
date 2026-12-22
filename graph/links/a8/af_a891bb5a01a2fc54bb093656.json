@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/young-s-convolution-inequality-on-finite-groups/fin-group-conv-delta-left.md"}], "id": "af_a891bb5a01a2fc54bb093656", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.finGroupConv_delta_left"}}]}

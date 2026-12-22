@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-compression-marginals/iter-double-compress.md"}], "id": "af_131d3b5d62837704bf291584", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.iterDoubleCompress"}}]}

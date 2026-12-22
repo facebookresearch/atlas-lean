@@ -8,9 +8,9 @@ At a zero eigenvalue the surviving factor is constant **in height**; this does n
 
 ## Depends on
 
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Proof depends on
 

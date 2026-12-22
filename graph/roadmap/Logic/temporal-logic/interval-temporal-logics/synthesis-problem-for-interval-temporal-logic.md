@@ -8,8 +8,8 @@ The synthesis problem for fragments of Halpern and Shoham's interval logic with 
 
 ## Depends on
 
-- [Equivalence relation](../../../Order/ordered-sets/equivalence-relation.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Equivalence relation](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Proof depends on
 

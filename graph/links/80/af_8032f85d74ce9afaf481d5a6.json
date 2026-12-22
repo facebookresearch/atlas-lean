@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/safe-walks-in-metagenomic-assembly/t-parent.md"}], "id": "af_8032f85d74ce9afaf481d5a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.tParent"}}]}

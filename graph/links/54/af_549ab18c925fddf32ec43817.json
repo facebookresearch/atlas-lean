@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/dual-feasible.md"}], "id": "af_549ab18c925fddf32ec43817", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NuSVR.dualFeasible"}}]}

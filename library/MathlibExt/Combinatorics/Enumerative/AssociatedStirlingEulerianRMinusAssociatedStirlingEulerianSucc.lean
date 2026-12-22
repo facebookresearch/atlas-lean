@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
 
 /-!
 # Recurrence for permutations with cycle lengths at most `r`, by excedances
@@ -21,6 +22,10 @@ block members, and the excedance count splits across the two blocks, giving a co
 with circular Eulerian numbers; the singleton-block case contributes the fixed-point term.
 Order-preserving relabellings transfer excedance counts and cycle structure between blocks
 and initial segments of `ℕ`.
+
+`rMinusFirstPoints_weight_succ` uses the same splitting bijection when the first `s + 1`
+points lie in distinct cycles. Only unmarked points may join `0`, so the remaining marked
+points form the initial segment of the relabelled complement.
 
 ## References
 
@@ -1073,6 +1078,182 @@ public theorem rMinusAssociatedStirlingEulerian_succ (r n m : ℕ)
     rw [Finset.mem_Icc]
     omega
   rw [hmain, hsplit, Finset.sum_insert h0mem, zero_term, add_comm]
+
+/-! ### Splitting off the cycle of zero with separated first points -/
+
+/-- When `S` contains zero and misses `1,…,s`, precisely the first `s` ranks in its
+complement correspond to the points `1,…,s`. -/
+private theorem complement_rank_lt {n j s : ℕ} (hs : s ≤ n) (S : Finset (Fin (n + 1)))
+    (hT : Sᶜ.card = n - j) (h0 : 0 ∈ S) (hsep : ∀ i ∈ S, i.val ≤ s → i = 0)
+    (i : Fin (n - j)) : (eT S hT i).val.val ≤ s ↔ i.val < s := by
+  let A := Finset.univ.filter (fun a => (eT S hT a).val.val ≤ s)
+  have hA : A.card = s := by
+    let k : Fin (n + 1) := ⟨s, by omega⟩
+    have hc : (Finset.Ioc 0 k).card = s := by simp [Fin.card_Ioc, k]
+    rw [← hc]
+    refine Finset.card_bij (fun a _ => (eT S hT a).val) ?_ ?_ ?_
+    · intro a ha
+      have hn : (eT S hT a).val ≠ 0 := fun h => (eT S hT a).property (h ▸ h0)
+      exact Finset.mem_Ioc.mpr ⟨Fin.pos_of_ne_zero hn, (Finset.mem_filter.mp ha).2⟩
+    · exact fun a _ b _ h => (eT S hT).injective (Subtype.ext h)
+    · intro b hb
+      obtain ⟨hb0, hbk⟩ := Finset.mem_Ioc.mp hb
+      have hbS : b ∉ S := fun h => hb0.ne' (hsep b h hbk)
+      obtain ⟨a, ha⟩ := (eT S hT).surjective ⟨b, hbS⟩
+      exact ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [ha]; exact hbk⟩,
+        congrArg Subtype.val ha⟩
+  constructor
+  · intro hi
+    have hsub : Finset.Iic i ⊆ A := fun a ha => Finset.mem_filter.mpr
+      ⟨Finset.mem_univ _, le_trans (show (eT S hT a).val.val ≤ (eT S hT i).val.val from
+        (eT S hT).monotone (Finset.mem_Iic.mp ha)) hi⟩
+    have hcard := Finset.card_le_card hsub
+    rw [Fin.card_Iic, hA] at hcard
+    exact hcard
+  · intro hi
+    by_contra hn
+    have hsub : A ⊆ Finset.Iio i := by
+      intro a ha
+      exact Finset.mem_Iio.mpr ((eT S hT).lt_iff_lt.mp
+        (show (eT S hT a).val.val < (eT S hT i).val.val from
+          lt_of_le_of_lt (Finset.mem_filter.mp ha).2 (not_le.mp hn)))
+    have := Finset.card_le_card hsub
+    rw [Fin.card_Iio, hA] at this
+    omega
+
+private theorem firstPoints_combine {n j s : ℕ} (hs : s ≤ n) (S : Finset (Fin (n + 1)))
+    (hS : S.card = j + 1) (hT : Sᶜ.card = n - j) (h0 : 0 ∈ S)
+    (hsep : ∀ i ∈ S, i.val ≤ s → i = 0) (τ : Equiv.Perm (Fin (j + 1)))
+    (π : Equiv.Perm (Fin (n - j))) :
+    FirstPointsInDistinctCycles (s + 1) (n + 1) (combine S hS hT τ π) ↔
+      FirstPointsInDistinctCycles s (n - j) π := by
+  have hrank := complement_rank_lt hs S hT h0 hsep
+  constructor
+  · intro h a b ha hb hab
+    apply (eT S hT).injective
+    exact Subtype.ext (h _ _ (Nat.lt_succ_of_le ((hrank a).mpr ha))
+      (Nat.lt_succ_of_le ((hrank b).mpr hb)) ((combine_sameCycle_T S hS hT τ π a b).mpr hab))
+  · intro h a b ha hb hab
+    by_cases haS : a ∈ S
+    · by_cases hbS : b ∈ S
+      · exact (hsep a haS (Nat.le_of_lt_succ ha)).trans (hsep b hbS (Nat.le_of_lt_succ hb)).symm
+      · exact (combine_not_sameCycle S hS hT τ π haS hbS hab).elim
+    by_cases hbS : b ∈ S
+    · exact (combine_not_sameCycle S hS hT τ π hbS haS hab.symm).elim
+    obtain ⟨i, rfl⟩ : ∃ i, (eT S hT i).val = a := ⟨(eT S hT).symm ⟨a, haS⟩, by simp⟩
+    obtain ⟨k, rfl⟩ : ∃ k, (eT S hT k).val = b := ⟨(eT S hT).symm ⟨b, hbS⟩, by simp⟩
+    rw [h i k ((hrank i).mp (Nat.le_of_lt_succ ha)) ((hrank k).mp (Nat.le_of_lt_succ hb))
+      ((combine_sameCycle_T S hS hT τ π i k).mp hab)]
+
+/-- On fixing the cycle support of `0`, the excedance weight factors into the circular
+weight on that support and the weight on the relabelled complement. -/
+private theorem firstPoints_fiber_weight {R : Type*} [Semiring R] (x : R) {n j s : ℕ}
+    (r : ℕ) (hs : s ≤ n) (S : Finset (Fin (n + 1))) (hS : S.card = j + 1) (h0 : 0 ∈ S)
+    (hsep : ∀ i ∈ S, i.val ≤ s → i = 0) :
+    ∑ σ ∈ (Finset.univ.filter (fun σ => IsRMinusAssociatedCyclePerm r (n + 1) σ ∧
+        FirstPointsInDistinctCycles (s + 1) (n + 1) σ)).filter (fun σ => classFin σ = S),
+        x ^ excedanceCount (n + 1) σ =
+      (∑ τ ∈ Finset.univ.filter (fun τ : Equiv.Perm (Fin (j + 1)) =>
+          (0 < j + 1 ∧ ∀ a b, τ.SameCycle a b) ∧ j + 1 ≤ r), x ^ excedanceCount (j + 1) τ) *
+        ∑ π ∈ Finset.univ.filter (fun π => IsRMinusAssociatedCyclePerm r (n - j) π ∧
+          FirstPointsInDistinctCycles s (n - j) π), x ^ excedanceCount (n - j) π := by
+  have hT : Sᶜ.card = n - j := by rw [Finset.card_compl, Fintype.card_fin, hS]; omega
+  have hmem (σ : Equiv.Perm (Fin (n + 1))) (h : classFin σ = S) :
+      ∀ i, i ∈ S ↔ σ.SameCycle 0 i := fun i => by rw [← h, mem_classFin_iff]
+  rw [Finset.sum_mul_sum, ← Finset.sum_product']
+  symm
+  refine Finset.sum_bij' (fun p _ => combine S hS hT p.1 p.2)
+    (fun σ h => (forwardS σ S hS (hmem σ (Finset.mem_filter.mp h).2),
+      forwardT σ S hT (hmem σ (Finset.mem_filter.mp h).2))) ?_ ?_ ?_ ?_ ?_
+  · rintro ⟨τ, π⟩ hp
+    simp only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
+    obtain ⟨⟨⟨-, hc⟩, hj⟩, hr, hd⟩ := hp
+    refine ⟨⟨(isRMinus_combine S hS hT τ π hc hj).mpr hr,
+      (firstPoints_combine hs S hS hT h0 hsep τ π).mpr hd⟩, ?_⟩
+    exact Finset.ext fun i => (mem_classFin_iff _ i).trans
+      (class_combine S hS hT τ π hc h0 i).symm
+  · intro σ hσ
+    simp only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and] at hσ ⊢
+    obtain ⟨⟨hr, hd⟩, he⟩ := hσ
+    have hj : j + 1 ≤ r := by
+      rw [← hS, ← he]
+      exact (isRMinus_iff σ).mp hr 0
+    refine ⟨⟨⟨Nat.succ_pos j, forward_circ_S σ S hS hT (hmem σ he)⟩, hj⟩,
+      forward_isRMinus σ S hS hT (hmem σ he) hr hj, ?_⟩
+    apply (firstPoints_combine hs S hS hT h0 hsep (forwardS σ S hS (hmem σ he)) _).mp
+    rwa [combine_forward]
+  · rintro ⟨τ, π⟩ hp
+    have hc := (Finset.mem_filter.mp (Finset.mem_product.mp hp).1).2.1.2
+    exact Prod.ext (forward_combine_S S hS hT τ π hc h0) (forward_combine_T S hS hT τ π hc h0)
+  · exact fun σ hσ => combine_forward σ S hS hT (hmem σ (Finset.mem_filter.mp hσ).2)
+  · intro p _
+    rw [exc_combine, pow_add]
+
+/-- Weight each permutation by `x` to the number of excedances, for `x` in a semiring.
+For `n, s, r : ℕ`, sum over permutations on `n + s + 1` points with all cycle lengths at
+most `r` and the first `s + 1` points in distinct cycles. This sum is the sum over `0 ≤ j ≤ n`
+of `n.choose j` times the weight sum of single cycles on `j + 1` points of length at most `r`
+times the weight sum on `n - j + s` points with the same length bound and the first `s`
+points in distinct cycles. The binomial coefficient chooses the unmarked members of the
+cycle through zero. -/
+public theorem rMinusFirstPoints_weight_succ {R : Type*} [Semiring R] (x : R) (r n s : ℕ) :
+    ∑ σ ∈ Finset.univ.filter (fun σ => IsRMinusAssociatedCyclePerm r (n + s + 1) σ ∧
+        FirstPointsInDistinctCycles (s + 1) (n + s + 1) σ), x ^ excedanceCount (n + s + 1) σ =
+      ∑ j ∈ Finset.range (n + 1), (n.choose j : R) *
+        (∑ τ ∈ Finset.univ.filter (fun τ : Equiv.Perm (Fin (j + 1)) =>
+          (0 < j + 1 ∧ ∀ a b, τ.SameCycle a b) ∧ j + 1 ≤ r), x ^ excedanceCount (j + 1) τ) *
+        ∑ π ∈ Finset.univ.filter (fun π => IsRMinusAssociatedCyclePerm r (n - j + s) π ∧
+          FirstPointsInDistinctCycles s (n - j + s) π), x ^ excedanceCount (n - j + s) π := by
+  let U := Finset.Ioi (⟨s, by omega⟩ : Fin (n + s + 1))
+  let A := Finset.univ.filter (fun σ => IsRMinusAssociatedCyclePerm r (n + s + 1) σ ∧
+    FirstPointsInDistinctCycles (s + 1) (n + s + 1) σ)
+  have hU : U.card = n := by simp [U, Fin.card_Ioi]
+  have htail (σ) (hσ : σ ∈ A) : (classFin σ).erase 0 ⊆ U := by
+    intro i hi
+    obtain ⟨hne, hm⟩ := Finset.mem_erase.mp hi
+    apply Finset.mem_Ioi.mpr
+    change s < i.val
+    by_contra! h
+    exact hne ((Finset.mem_filter.mp hσ).2.2 i 0 (Nat.lt_succ_of_le h) (Nat.succ_pos _)
+      ((mem_classFin_iff σ i).mp hm).symm)
+  have hidx (σ) (hσ : σ ∈ A) : classIdx σ ∈ Finset.range (n + 1) := by
+    have h := Finset.card_le_card (htail σ hσ)
+    rw [hU, Finset.card_erase_of_mem (mem_classFin_self σ)] at h
+    exact Finset.mem_range.mpr (Nat.lt_succ_of_le h)
+  rw [← Finset.sum_fiberwise_of_maps_to hidx]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hjn := Finset.mem_range.mp hj
+  have hmap (σ) (hσ : σ ∈ A.filter (fun σ => classIdx σ = j)) :
+      (classFin σ).erase 0 ∈ U.powersetCard j := by
+    obtain ⟨hm, he⟩ := Finset.mem_filter.mp hσ
+    refine Finset.mem_powersetCard.mpr ⟨htail σ hm, ?_⟩
+    rw [Finset.card_erase_of_mem (mem_classFin_self σ)]
+    exact he
+  rw [← Finset.sum_fiberwise_of_maps_to hmap, mul_assoc, ← nsmul_eq_mul,
+    ← show (U.powersetCard j).card = n.choose j by rw [Finset.card_powersetCard, hU],
+    ← Finset.sum_const]
+  refine Finset.sum_congr rfl fun T hT => ?_
+  obtain ⟨ht, hc⟩ := Finset.mem_powersetCard.mp hT
+  have hgt (i) (hi : i ∈ T) : s < i.val := by
+    have hiU := ht hi
+    simp only [U, Finset.mem_Ioi] at hiU
+    exact hiU
+  have hz : 0 ∉ T := fun h => Nat.not_lt_zero s (hgt 0 h)
+  have hS : (insert 0 T).card = j + 1 := by rw [Finset.card_insert_of_notMem hz, hc]
+  have hsep : ∀ i ∈ insert 0 T, i.val ≤ s → i = 0 := by
+    intro i hi hle
+    exact (Finset.mem_insert.mp hi).resolve_right fun h => (hgt i h).not_ge hle
+  have hf : ((A.filter fun σ => classIdx σ = j).filter fun σ => (classFin σ).erase 0 = T) =
+      A.filter fun σ => classFin σ = insert 0 T := by
+    ext σ
+    simp only [Finset.mem_filter]
+    constructor
+    · rintro ⟨⟨ha, -⟩, he⟩
+      exact ⟨ha, by rw [← he, Finset.insert_erase (mem_classFin_self σ)]⟩
+    · rintro ⟨ha, he⟩
+      exact ⟨⟨ha, by rw [classIdx, he, hS, Nat.add_sub_cancel]⟩, by rw [he, Finset.erase_insert hz]⟩
+  rw [hf, show n - j + s = n + s - j by omega]
+  exact firstPoints_fiber_weight x r (by omega) _ hS (Finset.mem_insert_self _ _) hsep
 
 end
 

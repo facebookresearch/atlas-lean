@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/imitation-dynamics-of-behavior-in-epidemics/infected-rate.md"}], "id": "af_d79c6882df0f689c6a9b5856", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.PolettiImitationEntryExit.infectedRate"}}]}

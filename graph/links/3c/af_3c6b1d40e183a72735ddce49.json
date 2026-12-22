@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/existential-abstraction-of-labelled-transition-s/constrained-reach-eq-empty-iff.md"}], "id": "af_3c6b1d40e183a72735ddce49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.constrainedReach_eq_empty_iff"}}]}

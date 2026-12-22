@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/entropy-alphabet-monotonicity/compare-iff.md"}], "id": "af_d60330d8f68e3bf854f1673c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.EntropyAlphabet.compare_iff"}}]}

@@ -21,4 +21,4 @@ Attach the zero and Wronskian conditions in Prüfer angles, (5.87) and (5.97), a
 
 ## Related topics
 
-- [Sturm separation theorem](../../ordinary-differential-equations/sturm-separation.md)
+- [Sturm separation theorem](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-separation.md)

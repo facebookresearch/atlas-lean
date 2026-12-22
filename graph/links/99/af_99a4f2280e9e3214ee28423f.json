@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/buck-converter-stored-energy-and-averaging/scaled-state.md"}], "id": "af_99a4f2280e9e3214ee28423f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ScaledBuckAveraging.scaledState"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/bifurcation-of-turing-pattern-branches/turing-pattern-branch.md"}], "id": "af_1659253bfc18cd355ed4a4f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBranches.turing_patternBranch"}}]}

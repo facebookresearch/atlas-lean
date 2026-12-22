@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/trapezoidal-map-foundations/has-trapezoidal-bounds.md"}], "id": "af_33acef2a1deb20700ef58e20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.HasTrapezoidalBounds"}}]}

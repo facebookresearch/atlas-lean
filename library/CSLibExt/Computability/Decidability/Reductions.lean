@@ -296,10 +296,4 @@ theorem not_tm2Decidable_regularDomain : ¬TM2Decidable RegularDomainCode := fun
   not_tm2Decidable_halts
     (tm2Decidable_of_manyOneReducible manyOneReducible_halts_regularDomain h)
 
-@[deprecated (since := "2026-10-15")] alias RegularCode := RegularDomainCode
-@[deprecated (since := "2026-10-15")] alias manyOneReducible_halts_regular :=
-  manyOneReducible_halts_regularDomain
-@[deprecated (since := "2026-10-15")] alias not_tm2Decidable_regular :=
-  not_tm2Decidable_regularDomain
-
 end Cslib.Decidability

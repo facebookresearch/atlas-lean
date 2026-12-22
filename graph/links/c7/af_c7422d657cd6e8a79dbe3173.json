@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtind-sigma-functor-maps/stable-exact-sequence-map.md"}], "id": "af_c7422d657cd6e8a79dbe3173", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTIndSigmaFunctorMaps.StableExactSequenceMap"}}]}

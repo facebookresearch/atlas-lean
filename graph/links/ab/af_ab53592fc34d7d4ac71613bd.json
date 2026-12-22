@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/routing-protocols/asynchronous-distributed-iterations/assumption-a.md"}], "id": "af_ab53592fc34d7d4ac71613bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TotallyAsynchronousIteration.AssumptionA"}}]}

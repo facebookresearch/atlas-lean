@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/slowest-first-passage-times/slowest-order-statistic.md"}], "id": "af_c20f8c5726baea8ac51d026e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SlowestFirstPassageWanted.slowestOrderStatistic"}}]}

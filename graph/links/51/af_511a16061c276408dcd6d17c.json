@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/cyclotomic-fields/exists-intermediate-field-cyclotomic-fie.md"}], "id": "af_511a16061c276408dcd6d17c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.exists_intermediateField_cyclotomicField_isCyclic_finrank_eq_pow"}}]}

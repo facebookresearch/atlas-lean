@@ -67,9 +67,6 @@ theorem monotone_cutoffE : Monotone (cutoffE Qt) := by
   unfold cutoffE
   exact iInf₂_mono' fun s hs => ⟨s, ⟨hs.1, lt_of_le_of_lt huu' hs.2⟩, le_rfl⟩
 
-theorem measurable_cutoff : Measurable (cutoff Qt) :=
-  ENNReal.measurable_toReal.comp monotone_cutoffE.measurable
-
 theorem cutoff_nonneg (u : ℝ) : 0 ≤ cutoff Qt u := ENNReal.toReal_nonneg
 
 theorem cutoffE_le {u s : ℝ} (hs : 0 ≤ s) (hus : u < Qt s) : cutoffE Qt u ≤ ENNReal.ofReal s :=
@@ -193,7 +190,8 @@ theorem envelope_eq_integral_cutoff (hQ01 : ∀ t, Qt t ∈ Icc (0 : ℝ) 1) {t 
   · exact ((integrable_const t).indicator (measurableSet_Iio (a := Qt t))).congr
       (ae_of_all _ fun u => by simp [Set.indicator, mem_Iio])
   · refine Integrable.of_bound (C := t) ?_ (ae_of_all _ fun u => ?_)
-    · exact ((measurable_const.sub measurable_cutoff).ite measurableSet_Iio
+    · exact ((measurable_const.sub
+          (ENNReal.measurable_toReal.comp monotone_cutoffE.measurable)).ite measurableSet_Iio
         measurable_const).aestronglyMeasurable
     · split_ifs with hut
       · rw [Real.norm_eq_abs, abs_le]
@@ -314,7 +312,8 @@ theorem integral_payment_le_of_concave_general {μ : Measure ℝ} [IsProbability
     · exact cutoff_nonneg u
     · exact le_rfl
   have hGm : Measurable (Function.uncurry G) :=
-    (measurable_cutoff.comp measurable_snd).ite hEm measurable_const
+    ((ENNReal.measurable_toReal.comp monotone_cutoffE.measurable).comp measurable_snd).ite
+      hEm measurable_const
   -- Tonelli: the envelope revenue is `∫ c u q u du`
   have hlint : ∫⁻ t, ENNReal.ofReal (Pst t) ∂μ =
       ∫⁻ u, ENNReal.ofReal (cutoff Qt u * qf u) ∂ν := by

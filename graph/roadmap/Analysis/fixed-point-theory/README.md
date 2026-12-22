@@ -19,3 +19,9 @@ Fixed points of nonexpansive, Lipschitz and affine maps: the Browder–Göhde–
 ## Sources
 
 - For the topic *Fixed points by finite-dimensional approximation*, the [Tau Ceti transfer-operator roadmap, §3.1](https://github.com/TauCetiProject/TauCetiRoadmap/tree/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/ProbabilisticAndMetricNumberTheoryPartII) asks for the Schauder–Tychonoff theorem.
+
+- [Fixed-point residuals at fully labelled simplex cells](labelled-fixed-point-error/README.md)
+
+- [A distance-decreasing map of the line without fixed points](logistic-shift/README.md)
+
+- [Schauder Fixed Point](schauder-fixed-point.md)

@@ -8,7 +8,7 @@ Let $G$ be an undirected graph and run depth-first search, assigning discovery t
   for the search, its discovery order $\mathrm{NUMBER}$ and its tree arcs and fronds
 - [LOWPT of a vertex in a depth-first search](lowpt.md), for the low values
 - [Articulation point](articulation-point.md)
-- [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md),
+- [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md),
   for bridges
 
 ## Proof depends on
