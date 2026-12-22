@@ -1520,7 +1520,7 @@ theorem transcript_isApproxDP_advanced_composition {C Y Database : Type*}
             (∀ w, (1 - delta) * (Q0 w).toReal ≤ ((K n h d') w).toReal) := by
           intro n h
           exact exists_dominated_pure_pair_of_approxMaxDivLE_both
-            (K n h d) (K n h d') eps delta heps hdelta hlt
+            (K n h d) (K n h d') eps delta heps hlt
             (approxMaxDivLE_of_isApproxDP (hK n h) hadj)
             (approxMaxDivLE_of_isApproxDP (hK n h) hadj')
         choose P0 Q0 hmaxPQ hmaxQP hdomP hdomQ using hstage
