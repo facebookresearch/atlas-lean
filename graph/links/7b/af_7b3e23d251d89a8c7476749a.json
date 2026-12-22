@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/brun-s-theorem/summable-brun-twin-prime-reciprocal-term.md"}], "id": "af_7b3e23d251d89a8c7476749a", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeCounting.summable_brunTwinPrimeReciprocalTerm"}}]}

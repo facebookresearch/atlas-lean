@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/min-forest-entropy.md"}], "id": "af_686c9096d3ce60178ec8e510", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.CodingTreeStructuralEntropy.minForestEntropy"}}]}

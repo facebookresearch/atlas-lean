@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/strassen-algorithm/strassen-ops-le.md"}], "id": "af_14cdc36f7fe3065d9f68bfa7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AlgebraicCostAudit.strassen_ops_le"}}]}

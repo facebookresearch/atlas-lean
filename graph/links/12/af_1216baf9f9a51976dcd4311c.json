@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/exists-eq-smul-of-det-cols-eq-zero.md"}], "id": "af_1216baf9f9a51976dcd4311c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.exists_eq_smul_of_det_cols_eq_zero"}}]}

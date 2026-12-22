@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/synthetic-differential-geometry/kock-lawvere-axiom/the-kock-lawvere-axiom/kock-lawvere-alg-hom.md"}], "id": "af_44f1d8a0883925b4da66df20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.dualNumberObj.kockLawvereAlgHom"}}]}

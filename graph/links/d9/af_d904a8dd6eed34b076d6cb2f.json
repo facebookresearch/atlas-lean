@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/le-of-ensures.md"}], "id": "af_d904a8dd6eed34b076d6cb2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.MatrixMultiplication.Arena.le_of_ensures"}}]}

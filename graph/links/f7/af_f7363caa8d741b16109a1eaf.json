@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/d-vector-covering/is-unit-cover.md"}], "id": "af_f7363caa8d741b16109a1eaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DVectorCovering.IsUnitCover"}}]}

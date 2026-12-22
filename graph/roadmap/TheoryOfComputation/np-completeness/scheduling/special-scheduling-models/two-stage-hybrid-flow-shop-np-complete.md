@@ -16,7 +16,7 @@ The proof has two independent parts: [TWO-STAGE HYBRID FLOW SHOP belongs to NP](
 - [TWO-STAGE HYBRID FLOW SHOP belongs to NP](two-stage-hybrid-flow-shop-mem-np.md)
 - [SAT reduces to TWO-STAGE HYBRID FLOW SHOP](sat-dec-poly-many-one-red-two-stage-hybr.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

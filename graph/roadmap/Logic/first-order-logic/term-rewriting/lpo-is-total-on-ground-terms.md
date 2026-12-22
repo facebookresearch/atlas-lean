@@ -16,7 +16,7 @@ Proceed by strong induction on the total number of nodes $|s|+|t|$. Ground terms
 
 ## Proof depends on
 
-- [Well-founded induction, here on the sum of the two term sizes](../../../Order/ordered-sets/well-founded-induction.md)
+- [Well-founded induction, here on the sum of the two term sizes](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
 
 ## Sources
 

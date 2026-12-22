@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp-iff-exists-nonempty-word.md"}], "id": "af_73e3f622086556caf6ba708b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Post.pcp_iff_exists_nonempty_word"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/smul-one-sub-diagonal-clm-eq.md"}], "id": "af_e7fa9fd025800d044e5a95a1", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperatorSpectrum.smul_one_sub_diagonalCLM_eq"}}]}

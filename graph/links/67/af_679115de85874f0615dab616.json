@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/visibility-among-disjoint-segments/seg-adj.md"}], "id": "af_679115de85874f0615dab616", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SegmentVisibilityShared.SegAdj"}}]}

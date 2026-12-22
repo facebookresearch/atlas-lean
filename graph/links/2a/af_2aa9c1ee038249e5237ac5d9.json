@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/theory-with-literals-mono.md"}], "id": "af_2aa9c1ee038249e5237ac5d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLLT.theoryWithLiterals_mono"}}]}

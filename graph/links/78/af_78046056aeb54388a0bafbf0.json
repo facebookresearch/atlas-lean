@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fixed-width-binary-encodings/of-bits-be-to-bits-be-eq-val.md"}], "id": "af_78046056aeb54388a0bafbf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZMod.ofBitsBE_toBitsBE_eq_val"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/projective-garbling-correctness/wire-coins.md"}], "id": "af_f5311b9c7682aa0a88270362", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.ProjectiveGarbling.WireCoins"}}]}

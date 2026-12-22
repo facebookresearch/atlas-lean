@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/total-discrepancy-earliness-and-tardiness/well-formed.md"}], "id": "af_d15c0cc6b0184a8f9a5dd953", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TotalDiscrepancy.WellFormed"}}]}

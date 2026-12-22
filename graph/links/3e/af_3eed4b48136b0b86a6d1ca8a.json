@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-in-finite-ccs/tau-prefix-weakly-bisimilar.md"}], "id": "af_3eed4b48136b0b86a6d1ca8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Process.tau_prefix_weaklyBisimilar"}}]}

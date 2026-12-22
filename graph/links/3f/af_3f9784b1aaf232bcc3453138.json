@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/the-cocke-younger-kasami-recognizer/cyk-lookup.md"}], "id": "af_3f9784b1aaf232bcc3453138", "object": [{"location": {"declaration": "Cslib.Language.cykLookup"}}]}

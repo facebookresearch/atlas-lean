@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/exists-deletion-not-is-consistent.md"}], "id": "af_cea4e4ffad099354465acf56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.TaxonDeletion.exists_deletion_not_isConsistent"}}]}

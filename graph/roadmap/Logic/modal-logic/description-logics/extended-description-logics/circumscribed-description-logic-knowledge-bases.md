@@ -21,7 +21,7 @@ Statement prerequisites:
 
 - [Concept](../../alc-description-logic/concept.md)
 - [Interpretation](../../alc-description-logic/interpretation.md)
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 ## Sources
 

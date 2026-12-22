@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-resolution/forget-preserves-projective-objects.md"}], "id": "af_184437d4eaaa3301f499b789", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FGModuleCat.forget_preservesProjectiveObjects"}}]}

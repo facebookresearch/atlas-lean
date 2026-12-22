@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/dual-of-parity-check.md"}], "id": "af_6cfd88615674eb605d31bed5", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.dual_ofParityCheck"}}]}
