@@ -15,7 +15,9 @@ A classical binomial ring is a commutative ring $A$ with identity whose additive
 - [Integer-valued rational polynomials in a set of variables](integer-valued-polynomials-on-integer-tuples.md)
 - [Binomial polynomials form an integral basis in one variable](binomial-polynomial-basis.md)
 - [The free binomial ring on a set is its integer-valued polynomial ring](free-binomial-ring-on-a-set.md)
-- [Integer identities transfer to commutative binomial rings](the-binomial-transfer-principle.md)
+- [Evaluation of binomial terms](evaluation-of-binomial-terms.md)
+- [Polynomial equality on a product of infinite sets](polynomial-equality-on-infinite-products.md)
+- [Transfer of binomial identities from the integers](transfer-of-binomial-identities.md)
 
 ## The big Witt construction
 
