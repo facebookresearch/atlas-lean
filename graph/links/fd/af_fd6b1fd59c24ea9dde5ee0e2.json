@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/two-sample-t-and-variance-ratio-f-tests/two-sample-tstatistic.md"}], "id": "af_fd6b1fd59c24ea9dde5ee0e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.twoSampleTStatistic"}}]}

@@ -4,7 +4,7 @@ Let a simulator produce independent replicates, and let $A$ be an event whose pr
 
 - if the simulator is exact ($p=p_0$), the probability of rejection is at most $\alpha$, for every $B$;
 - if $p\ne p_0$, the probability of rejection tends to $1$ as $B\to\infty$;
-- several such checks on events $A_1,\dots,A_c$ combine with familywise error at most $\alpha$ by the [Bonferroni procedure](../bonferroni-correction/measure-bonferroni-familywise-error-le.md) (each test at level $\alpha/c$) or by [Holm's procedure](../holm-bonferroni-method/measure-holm-familywise-error-le.md).
+- several such checks on events $A_1,\dots,A_c$ combine with familywise error at most $\alpha$ by the [Bonferroni procedure](../multiple-testing/bonferroni-correction/measure-bonferroni-familywise-error-le.md) (each test at level $\alpha/c$) or by [Holm's procedure](../multiple-testing/holm-bonferroni-method/measure-holm-familywise-error-le.md).
 
 For example, a simulator that returns a biased coin with probability $p\ne p_0$ of $A$ is rejected with probability tending to $1$.
 
@@ -14,33 +14,33 @@ For example, a simulator that returns a biased coin with probability $p\ne p_0$ 
 - [Clopper–Pearson upper confidence limit](clopper-pearson-upper.md)
 - [Central two-sided p-value of the exact binomial test](central-two-sided-binomial-pvalue.md)
 - [Binomial law as a probability measure](../../central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
-- [Bonferroni rejection set](../bonferroni-correction/bonferroni-rejections.md)
-- [Hypotheses rejected by Holm's step-down procedure](../holm-bonferroni-method/holm-rejections.md)
+- [Bonferroni rejection set](../multiple-testing/bonferroni-correction/bonferroni-rejections.md)
+- [Hypotheses rejected by Holm's step-down procedure](../multiple-testing/holm-bonferroni-method/holm-rejections.md)
 - [Holding times of Kingman's coalescent](../../../Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 - [Time to the most recent common ancestor](../../../Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/tmrca.md)
 
 ## Proof depends on
 
-- [Binomial distribution of a sum of i.i.d. Bernoulli variables](../../distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
+- [Binomial distribution of a sum of i.i.d. Bernoulli variables](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
 - [Coverage of the Clopper–Pearson interval](clopper-pearson-coverage.md)
 - [Clopper–Pearson lower limit as inversion of the upper-tail test](clopper-pearson-lower-le-iff.md)
 - [Clopper–Pearson upper limit as inversion of the lower-tail test](le-clopper-pearson-upper-iff.md)
 - [Upper tail of the binomial law](upper-tail-binomial.md)
 - [Lower tail of the binomial law](binomial-real-iic.md)
-- [Validity of the doubled two-sided p-value](../valid-p-values-and-false-discovery-proportion/is-valid-pvalue-two-sided.md)
-- [Type I error of a p-value rejection rule](../valid-p-values-and-false-discovery-proportion/type-i-error-le-of-is-valid-pvalue.md)
-- [The Bonferroni procedure controls the FWER](../bonferroni-correction/measure-bonferroni-familywise-error-le.md)
-- [Holm's procedure controls the FWER](../holm-bonferroni-method/measure-holm-familywise-error-le.md)
-- [Measure Real le of has Law exp Measure](../../distributions/continuous/measure-real-le-of-has-law-exp-measure.md)
+- [Validity of the doubled two-sided p-value](../multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue-two-sided.md)
+- [Type I error of a p-value rejection rule](../multiple-testing/valid-p-values-and-false-discovery-proportion/type-i-error-le-of-is-valid-pvalue.md)
+- [The Bonferroni procedure controls the FWER](../multiple-testing/bonferroni-correction/measure-bonferroni-familywise-error-le.md)
+- [Holm's procedure controls the FWER](../multiple-testing/holm-bonferroni-method/measure-holm-familywise-error-le.md)
+- [Measure Real le of has Law exp Measure](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-real-le-of-has-law-exp-measure.md)
 - [Power tends to one](../../../Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/tendsto-saturation-power.md)
-- [Binomial symmetry](../../distributions/discrete/map-sub-binomial.md)
+- [Binomial symmetry](../../distributions/discrete/poisson-laws-and-binomial-thinning/map-sub-binomial.md)
 - [Hudson's algorithm without recombination samples Kingman's coalescent](../../../Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/hudson-s-algorithm-without-recombination-samples.md)
 
 ## Expansion
 
 No source read states the node as a whole. Its exact two-sided binomial test is read as the [central test](central-two-sided-binomial-pvalue.md).
 
-A good expansion adds a page for consistency: for a fixed $p \ne p_0$, the probability that the test rejects tends to $1$ as $B \to \infty$, for the central test and for the rule that rejects when $p_0$ lies outside the Clopper–Pearson interval. No source read states it. Leads: [Power tends to one](../../../Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/tendsto-saturation-power.md) and [binomial symmetry](../../distributions/discrete/map-sub-binomial.md).
+A good expansion adds a page for consistency: for a fixed $p \ne p_0$, the probability that the test rejects tends to $1$ as $B \to \infty$, for the central test and for the rule that rejects when $p_0$ lies outside the Clopper–Pearson interval. No source read states it. Leads: [Power tends to one](../../../Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/tendsto-saturation-power.md) and [binomial symmetry](../../distributions/discrete/poisson-laws-and-binomial-thinning/map-sub-binomial.md).
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/paging-and-k-server/opt-cost-eq-of-real-min-work-fn.md"}], "id": "af_b313c66fe9889043afe1d1e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.KServer.optCost_eq_ofReal_min_workFn"}}]}

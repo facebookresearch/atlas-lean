@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/zyablov-cubic-rate/cubic-witness.md"}], "id": "af_12d955ea1c5e7ff0b0564216", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.Zyablov.cubic_witness"}}]}

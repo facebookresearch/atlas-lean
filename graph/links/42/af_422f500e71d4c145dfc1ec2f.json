@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/exit-time/apply-eq-label-of-link-exit-time-eq.md"}], "id": "af_422f500e71d4c145dfc1ec2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.ExitTime.apply_eq_label_of_linkExitTime_eq"}}]}

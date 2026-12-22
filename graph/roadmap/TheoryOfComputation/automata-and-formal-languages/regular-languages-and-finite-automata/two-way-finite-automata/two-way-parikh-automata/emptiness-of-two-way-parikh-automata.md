@@ -15,7 +15,7 @@ By contrast, emptiness is PSPACE-complete for deterministic and for bounded-visi
 
 ## Proof depends on
 
-- [Some multi-stack machine has an undecidable halting set](../../../../computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+- [Some multi-stack machine has an undecidable halting set](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 
 ## Expansion

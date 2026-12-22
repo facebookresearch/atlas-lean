@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-projective-extension/brownian-product-law.md"}], "id": "af_8e531be59676edca2da381e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianProductLaw"}}]}

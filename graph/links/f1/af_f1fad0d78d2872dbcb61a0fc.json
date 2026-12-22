@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-annihilator/right-annihilator-modulo.md"}], "id": "af_f1fad0d78d2872dbcb61a0fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalSubalgebra.rightAnnihilatorModulo"}}]}

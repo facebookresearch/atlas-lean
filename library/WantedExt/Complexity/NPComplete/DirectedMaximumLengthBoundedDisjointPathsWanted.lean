@@ -41,7 +41,7 @@ This is MAXIMUM LENGTH-BOUNDED DISJOINT PATHS ([ND41],
 and directed paths. The vertices are `0, ..., n - 1` and the arcs are a list of ordered pairs
 without repetitions or self-loops; `s` and `t` are distinct, as in Itai, Perl, and Shiloach
 ("a graph G with two distinct vertices s and t"). A directed path from `s` to `t` is
-`IsDirectedPath` from `WantedExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsWanted`:
+`IsDirectedPath` from `CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsDefs`:
 a list of pairwise distinct vertices that starts at `s`, ends at `t`, and has an arc from each
 vertex to the next. Its number of arcs is one less than the length of the list. Mutually
 vertex-disjoint paths from `s` to `t` share no vertex other than `s` and `t`. The family is
@@ -54,17 +54,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.DirectedMaximumLengthBoundedDisjointPathsMemNP`.
+This module states the remaining polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open DirectedTwoDisjointConnectingPaths (IsDirectedPath)
-
-/-- **DIRECTED MAXIMUM LENGTH-BOUNDED DISJOINT PATHS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted directedMaximumLengthBoundedDisjointPaths_mem_NP :
-    directedMaximumLengthBoundedDisjointPathsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to DIRECTED MAXIMUM LENGTH-BOUNDED DISJOINT PATHS.** The reduction is
 polynomial-time and preserves the decision on every bit string.

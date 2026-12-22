@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/dijkstra-s-self-stabilizing-token-ring/legit.md"}], "id": "af_c3b86856e8c245449e51f37f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TokenRing.Legit"}}]}

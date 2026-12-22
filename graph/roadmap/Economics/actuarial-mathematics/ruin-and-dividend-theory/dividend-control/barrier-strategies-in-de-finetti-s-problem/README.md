@@ -18,7 +18,7 @@ For a barrier at level $a$ the value of the dividends is $W^{(q)}(x)/W^{(q)\prim
 - [Optimal barrier level](optimal-barrier-level.md): the barrier $a^*$.
 - [The optimal barrier level is finite](optimal-barrier-level-is-finite-and-attained.md): $a^* < \infty$.
 - [Verification lemma for de Finetti's dividend problem](verification-lemma-for-de-finetti-s-problem.md): the HJB inequality certifies optimality.
-- [The barrier value solves the generator equation below the barrier](barrier-value-solves-the-generator-equation-below-the-barrier.md): the equation below the barrier.
+- [Generator equation for the barrier value below the barrier](generator-equation-for-the-barrier-value-below-the-barrier.md): the equation below the barrier.
 - [The HJB inequality above the optimal barrier suffices](hjb-inequality-above-the-optimal-barrier-suffices.md): the reduction to the region above $a^*$.
 - [Sufficiently smooth functions for a spectrally negative Lévy process](sufficiently-smooth-functions.md): the smoothness used throughout.
 - [Barrier strategies are admissible](barrier-strategies-are-admissible.md): every barrier strategy is admissible.

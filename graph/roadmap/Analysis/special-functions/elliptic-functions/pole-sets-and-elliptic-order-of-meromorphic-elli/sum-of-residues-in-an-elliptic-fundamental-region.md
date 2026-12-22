@@ -10,12 +10,12 @@ Each pole in $X$ contributes its residue once, not its residue multiplied by its
 
 ## Depends on
 
-- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md)
+- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md)
 - [Elliptic functions](../is-elliptic-function.md): elliptic here means meromorphic and doubly periodic, with nonconstancy also assumed.
 - [Lattice-periodic functions](../is-lattice-periodic.md): each lattice element is a period; the full period group is $\Lambda$ under the hypothesis here.
 - [Fundamental parallelogram](../fundamental-parallelograms-of-complex-lattices/fundamental-parallelogram.md): a half-open period parallelogram is the standard example of a fundamental region.
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): the representative set is connected.
-- [Residue of a function at a point](../../../complex-analysis/cauchy-theory/residue-theorem/residue.md): the local residue at a pole.
+- [Residue of a function at a point](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md): the local residue at a pole.
 
 ## Proof depends on
 
@@ -23,8 +23,8 @@ Each pole in $X$ contributes its residue once, not its residue multiplied by its
 - [Finitely many poles in a fundamental parallelogram](pole-set-in-fundamental-parallelogram-fi.md): only finitely many pole representatives occur.
 - [Opposite sides of the period parallelogram of a period pair cancel](../steps-towards-the-argument-principle-for-ellipti/parallelogram-boundary-integral-eq-zero-2.md): periodicity cancels the integrals on opposite sides when the boundary avoids poles.
 - [The boundary of a positively oriented parallelogram winds once around its interior](../the-argument-principle-for-a-parallelogram/winding-number-parallelogram-path.md): a positively oriented period parallelogram winds once about its interior.
-- [Residue theorem for a simple closed curve](../../../complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md): the boundary integral computes the sum over the poles inside it.
-- [Translation invariance of the residue](../../../complex-analysis/cauchy-theory/residues/residue-comp-add-const.md): translation identifies the residues when representatives or the period cell are changed.
+- [Residue theorem for a simple closed curve](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md): the boundary integral computes the sum over the poles inside it.
+- [Translation invariance of the residue](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-comp-add-const.md): translation identifies the residues when representatives or the period cell are changed.
 
 ## Expansion
 

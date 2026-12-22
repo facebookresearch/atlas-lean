@@ -6,7 +6,7 @@ Let $R$ be a commutative ring with identity. Write a polynomial $f\in R[X_1,\ldo
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../rings-and-fields/commutative-ring-with-identity.md)
 - [Multivariate polynomials over a commutative semiring](polynomials-with-an-arbitrary-variable-set.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/multiparty-session-types-finite-global-types-and/labels-check-iff.md"}], "id": "af_e5c410b9bf2870df63ea3be5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.GlobalType.labelsCheck_iff"}}]}

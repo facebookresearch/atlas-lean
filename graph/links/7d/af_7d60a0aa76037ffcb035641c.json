@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavior-driven-mosquito-control/admissible.md"}], "id": "af_7d60a0aa76037ffcb035641c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.BreedingSiteControlGame.Params.Admissible"}}]}

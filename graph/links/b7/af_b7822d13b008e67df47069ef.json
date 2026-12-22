@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/agnostic-pac-learning/is-agnostic-paclearnable.md"}], "id": "af_b7822d13b008e67df47069ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.IsAgnosticPACLearnable"}}]}

@@ -10,8 +10,8 @@ $$[z^n]F(z)=n^{m-1}\sum_{\alpha\in A_m}C_\alpha\alpha^{-n}+O\!\left(r^{-n}n^{m-2
 
 ## Depends on
 
-- [Meromorphic functions in normal form](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities/meromorphic-normal-form.md)
-- [Order of a meromorphic function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities/meromorphic-order-at.md)
+- [Meromorphic functions in normal form](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-normal-form.md)
+- [Order of a meromorphic function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-order-at.md)
 
 ## Proof depends on
 

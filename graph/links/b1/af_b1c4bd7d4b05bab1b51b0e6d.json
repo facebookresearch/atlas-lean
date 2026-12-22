@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/local-global-facts-about-the-rationals/dense-range-embedding-pi.md"}], "id": "af_b1c4bd7d4b05bab1b51b0e6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.Place.denseRange_embedding_pi"}}]}

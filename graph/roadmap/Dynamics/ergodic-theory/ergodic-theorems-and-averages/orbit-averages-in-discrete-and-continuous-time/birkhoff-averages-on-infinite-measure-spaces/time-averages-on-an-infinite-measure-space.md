@@ -12,9 +12,9 @@ Let $T$ be a measurable transformation preserving a $\sigma$-finite measure $\mu
 
 - [Maximal ergodic lemma for an arbitrary invariant measure](set-integral-birkhoff-sum-sup-nonneg.md)
 - [Integrals of the Birkhoff limit over an invariant set of finite measure](integral-over-a-finite-invariant-set.md)
-- [The first Borel–Cantelli lemma](../../../../../Probability/foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
+- [The first Borel–Cantelli lemma](../../../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 - [The finite-maximum comparison on its positive set](../../maximal-birkhoff/max-birkhoff-le-add-of-pos.md)
-- [Dominated convergence for nonnegative functions](../../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dominated convergence for nonnegative functions](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 - [Finite-measure pointwise convergence](../../birkhoff-ergodic-theorem/tendsto-birkhoff-average-ae.md)
 - [Integration of the limit on invariant sets](../../birkhoff-ergodic-theorem/set-integral-birkhoff-limit.md)
 - [Contraction of differences of averages in $L^1$](../../birkhoff-ergodic-theorem/integral-norm-birkhoff-average-sub-le.md)

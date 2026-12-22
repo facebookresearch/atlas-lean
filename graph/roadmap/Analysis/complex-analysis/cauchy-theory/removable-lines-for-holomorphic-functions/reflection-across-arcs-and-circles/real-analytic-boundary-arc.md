@@ -1,12 +1,6 @@
 # A real-analytic plane arc and its two sides
 
-A real-analytic arc $C\subset\mathbb C$ is the image of an open real interval under a holomorphic coordinate chart: there are a domain $V\subseteq\mathbb C$, an interval $(a,b)=V\cap\mathbb R$, and an injective holomorphic $\varphi:V\to\mathbb C$ with $C=\varphi((a,b))$. Write $V_+=\{z\in V:\operatorname{Im}z>0\}$ and $V_-=\{z\in V:\operatorname{Im}z<0\}$. The two sides in this chart are $\varphi(V_+)$ and $\varphi(V_-)$.
-
-## Depends on
-
-- [Is Plane Domain](../../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Real axis](../real-axis.md)
+A real-analytic arc $C\subset\mathbb C$ together with its two chart sides $C_+,C_-\subseteq\mathbb C$ is defined as follows: there are a domain $V\subseteq\mathbb C$ (an open connected set), real numbers $a<b$ with $(a,b)=V\cap\mathbb R$, and an injective holomorphic $\varphi:V\to\mathbb C$ with $C=\varphi((a,b))$. Write $V_+=\{z\in V:\operatorname{Im}z>0\}$ and $V_-=\{z\in V:\operatorname{Im}z<0\}$. The two sides in this chart are $C_+=\varphi(V_+)$ and $C_-=\varphi(V_-)$.
 
 ## Sources
 

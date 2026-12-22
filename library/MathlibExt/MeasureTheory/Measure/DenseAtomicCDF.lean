@@ -38,7 +38,7 @@ increasing and has derivative zero at almost every point for Lebesgue measure. I
 at $x$ exactly when $x$ is not one of the $d_n$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §14.6,
-Exercise 14.10, p. 139, hint p. 439. -/
+Exercise 14.10, p. 139, hint p. 439 (not read; unverified). -/
 theorem dense_atomic_cdf_strictMono_flat {d : ℕ → ℝ} (hd : DenseRange d) {w : ℕ → ℝ≥0∞}
     (hw : ∀ n, 0 < w n) (hs : ∑' n, w n = 1) :
     let μ := Measure.sum fun n ↦ w n • dirac (d n)
@@ -79,7 +79,7 @@ $[0,1]$, and has derivative zero Lebesgue almost everywhere. The witness is disc
 precisely at the rationals.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §14.6,
-Exercise 14.10, p. 139, hint p. 439. -/
+Exercise 14.10, p. 139, hint p. 439 (not read; unverified). -/
 theorem exists_strictMono_ae_hasDerivAt_zero_rational_jumps :
     ∃ f : ℝ → ℝ, StrictMono f ∧ (∀ x, f x ∈ Icc (0 : ℝ) 1) ∧
       (∀ᵐ x : ℝ, HasDerivAt f 0 x) ∧ ∀ x : ℝ, ContinuousAt f x ↔ x ∉ range ((↑) : ℚ → ℝ) := by

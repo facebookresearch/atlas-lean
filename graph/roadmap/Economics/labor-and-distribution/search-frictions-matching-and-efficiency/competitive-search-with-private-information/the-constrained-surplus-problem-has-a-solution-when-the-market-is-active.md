@@ -21,7 +21,7 @@ Assume the market is *active*: some $\hat v_0 \ge -b$ has $m'(0)\, F(\hat v_0)(y
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): for a tightness on the free-entry curve.
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): for a tightness on the free-entry curve.
 - [Heine–Borel in proper metric spaces](../../../../Topology/metric-spaces/heine-borel.md): closed bounded subsets of $\mathbb R^2$ are compact.
 - Mathlib's extreme value theorem `IsCompact.exists_isMaxOn` (`Mathlib/Topology/Order/Compact.lean`): a function continuous on a nonempty compact set with values in $\mathbb R$ attains its maximum there.
 - [Solutions of the constrained surplus problem are competitive search equilibria](solutions-of-the-constrained-surplus-problem-are-equilibria.md): for part 3.

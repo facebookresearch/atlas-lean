@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/is-iso-right-of-reflects-isomorphisms.md"}], "id": "af_873a19e0fc32f18799800bb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IsPullback.isIso_right_of_reflectsIsomorphisms"}}]}

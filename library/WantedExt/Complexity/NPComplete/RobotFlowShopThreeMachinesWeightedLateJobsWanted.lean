@@ -51,22 +51,15 @@ Encoding. The instance (jobs listed one per entry as `(t_i1, t_i2, d_i, w_i)`, t
 and the schedules (`IsRobotSchedule`: start times `a, c, f` of the operations and `b, e` of the
 transports, each job's steps in order, pairwise different start times on each machine, pairwise
 disjoint transport intervals; `C_i = f i + 1`) are those of `F3;R1|p_ij=1;t_ik|Σw_iT_i`
-(`RobotFlowShopThreeMachinesWeightedTardinessWanted`); only the question differs. Membership in
-NP is that module's certificate argument.
+(`RobotFlowShopThreeMachinesWeightedTardinessDefs`); only the question differs.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in `RobotFlowShopThreeMachinesWeightedLateJobsMemNP`.
 -/
-
-/-- **ROBOT FLOW SHOP, WEIGHTED NUMBER OF LATE JOBS `F3;R1|p_ij=1;t_ik|Σw_iU_i` belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted robotFlowShopThreeMachinesWeightedLateJobs_mem_NP :
-    robotFlowShopThreeMachinesWeightedLateJobsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to ROBOT FLOW SHOP, WEIGHTED NUMBER OF LATE JOBS `F3;R1|p_ij=1;t_ik|Σw_iU_i`.**
 The reduction is polynomial-time and preserves the decision on every bit string.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/native-general-linear-scheme-coordinates/universal-matrix.md"}], "id": "af_b50e39e880211e6422a2e978", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NativeGeneralLinearSchemeCoordinates.universalMatrix"}}]}

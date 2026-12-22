@@ -14,7 +14,7 @@ On $L^2(\mathbb R^n)$ let $H=-\Delta+V$ with real multiplication potential $V$. 
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the Laplace formula integrates the heat operators.
 - [Testing positivity by pairings](testing-positivity-by-pairings.md)
 - [Strict positivity for the free heat and resolvent operators](strict-positivity-for-the-free-heat-and-resolvent-operators.md): the free heat operator improves positivity in the invariant cone step.
-- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md)
+- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/splitting-prism-face-descent/faces-on-generators.md"}], "id": "af_c076b5f9880a0d491b6e1789", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.SplittingPrismFaceDescent.FacesOnGenerators"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/dijkstra-s-algorithm/reachable-iff-exists-has-path-weight.md"}], "id": "af_29f5b3a0e2f77a5647b9f1bc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.reachable_iff_exists_hasPathWeight"}}]}

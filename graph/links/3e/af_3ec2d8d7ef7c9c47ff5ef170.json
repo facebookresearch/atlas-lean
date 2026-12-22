@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/graph-based-and-expander-codes/distance-of-binary-expander-codes/expander-parity-check.md"}], "id": "af_3ec2d8d7ef7c9c47ff5ef170", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.expanderParityCheck"}}]}

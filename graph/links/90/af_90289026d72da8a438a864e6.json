@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/complex-dynamics/julia-sets-of-positive-area/julia-set.md"}], "id": "af_90289026d72da8a438a864e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.NowhereDenseJuliaSetPositiveAreaAMR52Problem0041Wanted.juliaSet"}}]}

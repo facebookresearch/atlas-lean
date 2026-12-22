@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/node-keys-pairwise.md"}], "id": "af_2297dd3382df0b5cf6108008", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.Ordered.node_keys_pairwise"}}]}
