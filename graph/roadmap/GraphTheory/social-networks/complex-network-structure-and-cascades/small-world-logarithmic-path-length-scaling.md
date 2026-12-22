@@ -30,11 +30,15 @@ In both models, growing metric balls of radius $r$ simultaneously from two targe
 
 ## Depends on
 
-- [Watts–Strogatz small-world network model](watts-strogatz-small-world-model.md)
+None. Both models are defined in the statement above.
 
 ## Proof depends on
 
-- [Watts–Strogatz small-world network model](watts-strogatz-small-world-model.md)
+None.
+
+## Related topics
+
+- [Watts–Strogatz graph law](watts-strogatz-small-world-model.md) and [Newman–Watts shortcut graph law](../watts-strogatz-rewiring/newman-watts.md): related shortcut models on a ring, which the statement above does not use.
 
 ## Sources
 
