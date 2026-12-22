@@ -17,7 +17,7 @@ Each element of a localization has some denominator, and one denominator for a f
 
 ## Related results
 
-- [Divisibility by a polynomial denominator](../../../../Algebra/polynomials/denominators-of-rational-polynomials/polynomial-denominator-dvd-iff.md)
+- [Divisibility by a polynomial denominator](../../../../../Algebra/polynomials/denominators-of-rational-polynomials/polynomial-denominator-dvd-iff.md)
 - [An algebra denominator as a generator of a scalar ideal](https://github.com/facebookresearch/atlas-lean/blob/2d0978bae9e4dd75c4038f9fe575d0864a569a02/graph/roadmap/RingTheory/integral-extensions/denominators-of-algebraic-elements/clearing-ideal-generator.md) (proposed in an open pull request, not yet merged)
 - [Every sufficiently large power clears a homogeneous denominator](https://github.com/facebookresearch/atlas-lean/blob/66fa696fa03f463884e6e7a6e664fb0be04ababd/graph/roadmap/RingTheory/ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/homogeneous-localization/clearing-denominators.md) (proposed in an open pull request, not yet merged)
 
