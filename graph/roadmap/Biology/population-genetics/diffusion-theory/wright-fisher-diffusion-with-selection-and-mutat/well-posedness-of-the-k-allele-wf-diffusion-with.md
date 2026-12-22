@@ -13,16 +13,25 @@ $$x_i\bigl((W x)_i - x^{\top} W x\bigr) = (a \nabla V)_i.$$
 - [Martingale problem under exponential tilt (generic)](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md)
 - [K-allele realization solves the K-allele martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/k-allele-realization-solves-the-k-allele-marting.md)
 - [Uniqueness in law for the K-allele martingale problem with general bounded Q](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-k-allele-martingale-pr.md)
+- [Standard simplex](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convexity-constrained-optimization-and-stability/simplex.md)
+- [Martingale problems](../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+- [The K-allele generator with parent-independent mutation](k-allele-generator-with-parent-independent-mutation.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator.md)
 
 ## Proof depends on
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator.md)
-
-## Expansion
-
-1. The gradient identity for the selection drift.
-2. Boundedness of $\mathcal{L} e^{V} / e^{V}$ on the simplex, and the two parts above.
-3. A check against [the generator of the $K$-allele diffusion with mutation and genic selection](k-allele-wright-fisher-generator.md) when $W$ comes from genic fitnesses.
+- [Compactness of the standard simplex](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convexity-constrained-optimization-and-stability/is-compact-simplex.md)
+- [Continuous maps on a compact space are bounded](../../../../Topology/function-spaces/continuous-functions-on-compact-spaces/continuous-maps-on-a-compact-space-are-bounded.md)
+- [C² polynomial approximation on a compact set](../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/exists-mv-polynomial-near-cont-diff-on-t.md)
+- [Exponential martingale of a positive test function in a martingale problem](../../../../Probability/markov-chains/martingale-problems/exponential-martingale-for-positive-test-functio.md)
+- [Compactness, completeness and total boundedness](../../../../Topology/uniform-spaces/compact-iff-complete-totally-bounded.md)
+- [Polish spaces](../../../../Topology/descriptive-set-theory/polish-spaces/polish-spaces.md)
+- [Extension of consistent measures on the canonical filtration of continuous paths](../../../../Probability/foundations/consistent-measures-on-continuous-path-space.md)
+- [K-allele transition kernel and canonical path measure on the simplex](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/k-allele-transition-kernel-and-canonical-path-me.md)
+- [Law of a continuous modification on the space of continuous paths, measurable in the initial point](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/law-of-a-continuous-modification-on-c-0-infinity.md)
+- [A probability measure composed with a Markov kernel](../../../../MeasureTheory/optimal-transport/wasserstein-distances/bind.md)
+- [Integrals against a measure composed with a kernel](../../../../MeasureTheory/optimal-transport/wasserstein-distances/integral-bind.md)
+- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
 
 ## Sources
 
