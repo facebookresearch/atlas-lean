@@ -34,7 +34,7 @@ $$
 
 ## Expansion
 
-Attach the geometric decomposition and positive winding of the indented contour about $1$ in Wilkins’s final §8 example, p. 85, with $0<\sqrt{2}\eta<1<R$.
+- Prove that for $0<\sqrt2\,\eta<1<R$ the closed path formed by the segment from $-R+i\eta$ to $-\eta+i\eta$, the reverse of the arc $\alpha_\eta(t)=\sqrt2\,\eta e^{it}$ for $-\tfrac34\pi\le t\le\tfrac34\pi$, the reverse of the segment from $-R-i\eta$ to $-\eta-i\eta$, and the arc $\beta_{R,\eta}(t)=\sqrt{R^2+\eta^2}\,e^{it}$ for $-\theta_\eta\le t\le\theta_\eta$ has winding number $1$ about $1$ (used without proof in Wilkins, 2008, §8, final example, pp. 84–85).
 
 ## Sources
 
