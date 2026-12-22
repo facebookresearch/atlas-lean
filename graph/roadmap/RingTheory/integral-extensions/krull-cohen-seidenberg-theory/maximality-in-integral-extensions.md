@@ -15,4 +15,4 @@ Let $R \subseteq R'$ be an integral extension of commutative rings with identity
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Theorem (14.3)(1), p. 84, whose proof applies Lemma (14.1), p. 84, to the integral extension of domains $R/\mathfrak p \subseteq R'/\mathfrak p'$; Definition (14.2), p. 84, for primes lying over a prime.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, 2013 edition, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Theorem (14.3)(1), p. 84, whose proof applies Lemma (14.1), p. 84, to the integral extension of domains $R/\mathfrak p \subseteq R'/\mathfrak p'$; Definition (14.2), p. 84, for primes lying over a prime.
