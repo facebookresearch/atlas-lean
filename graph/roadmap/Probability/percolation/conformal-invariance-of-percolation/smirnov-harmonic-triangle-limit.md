@@ -22,6 +22,11 @@ on the closed arc opposite $a_\beta$, $f_\beta=0$ and $f_{\tau\beta}+f_{\tau^2\b
 
 ## Expansion
 
+- Prove that a continuous function $g$ on a domain $D\subseteq\mathbb C$ whose integral over every triangular contour in $D$ vanishes is holomorphic in $D$ (used without proof in Sun, 2011, §3.4, proof of Lemma 3.11, p. 178).
+- Prove that if a continuous triple $(h_1,h_2,h_3)$ on $\overline D$ satisfies $\int_C h_{j+1}\,dz=\zeta\int_C h_j\,dz$ for every triangular contour $C$ in $D$, with $\zeta=e^{2\pi i/3}$, then $h_1+\zeta h_2+\zeta^2h_3$ and $h_1+h_2+h_3$ are holomorphic in $D$ (Sun, 2011, §3.4, proof of Lemma 3.11, p. 178).
+- Prove that if such a triple also satisfies $h_j=0$ and $h_{j+1}+h_{j+2}=1$ on each marked arc $A_j$, then $h_1+h_2+h_3\equiv1$ on $\overline D$ (Sun, 2011, §3.4, proof of Lemma 3.11, p. 178).
+- Prove that a function holomorphic in a Jordan domain $D$ and continuous on $\overline D$, whose restriction to $\partial D$ traverses the boundary of a Jordan domain $\Delta$ once in the positive sense, is a conformal equivalence of $D$ with $\Delta$ (used without proof in Sun, 2011, §3.4, proof of Lemma 3.11, p. 178, citing E. M. Stein and R. Shakarchi, *Complex Analysis*, 2003, Theorem 4.1).
+- Prove that a uniformly bounded, uniformly equicontinuous sequence of continuous real functions on the [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) set $\overline D$ has a uniformly convergent subsequence (used without proof in Sun, 2011, §3.4, proof of Theorem 3.5, p. 178).
 - Add pages, each with its source, for the steps of the proof that no page states: the triangle form of Morera's theorem (vanishing integrals over triangular contours give local primitives), applied to $f_1+\tau f_\tau+\tau^2f_{\tau^2}$ and $f_1+f_\tau+f_{\tau^2}$, with the maximum principle to obtain $f_1+f_\tau+f_{\tau^2}\equiv1$; the argument principle for a function continuous on the closure of a Jordan domain, which identifies the first combination as the conformal equivalence onto the triangle, by approximation with interior curves; the Arzelà–Ascoli theorem for subsequential uniform limits; and, as a page of its own, Beffara's uniqueness lemma for the limit triple.
 
 ## Sources
