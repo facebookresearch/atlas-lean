@@ -15,4 +15,3 @@ Ideals and the ideals they generate, sums, products, intersections and colon ide
 - [Every nonunit belongs to a maximal ideal](every-nonunit-belongs-to-a-maximal-ideal/README.md)
 - [Radical ideals are exactly those with reduced quotient](radical-ideals-are-exactly-those-with-reduced-qu/README.md)
 - [The nilpotency index of an element](the-nilpotency-index-of-an-element/README.md)
-- [A zero Jacobson radical passes to the polynomial ring](a-zero-jacobson-radical-passes-to-the-polynomial/README.md)
