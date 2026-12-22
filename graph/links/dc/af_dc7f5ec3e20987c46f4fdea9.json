@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/exact-sequences-and-diagram-lemmas/braid/exact.md"}], "id": "af_dc7f5ec3e20987c46f4fdea9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactBraid.exact"}}]}

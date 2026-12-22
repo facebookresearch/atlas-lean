@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/polynomial-approximation-and-interpolation/bspline/b-zero-of-repeated.md"}], "id": "af_da6387cdac87a1c8533ad904", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Interpolation.BSpline.B_zero_of_repeated"}}]}

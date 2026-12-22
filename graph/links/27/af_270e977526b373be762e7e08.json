@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/communicating-finite-state-machines/synchronizability-of-mailbox-systems.md"}], "id": "af_270e977526b373be762e7e08", "object": [{"location": {"declaration": "Cslib.Decidability.MailboxSynchronizability.not_tm2Decidable_synchronizable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/ideal-white-dwarf-mass-scaling/chandrasekhar-mass-of-regular-profile.md"}], "id": "af_eed72f0e452d8ed10799786e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.chandrasekharMass_of_regularProfile"}}]}

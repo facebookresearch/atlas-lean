@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/expected-increment.md"}], "id": "af_99005e3fa28fd4402a8d0440", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MarketScoringRule.expected_increment"}}]}

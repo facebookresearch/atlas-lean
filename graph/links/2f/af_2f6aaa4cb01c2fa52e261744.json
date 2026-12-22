@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/pointwise-limits-and-colimits/pointwise-limit/action-comp.md"}], "id": "af_2f6aaa4cb01c2fa52e261744", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.PointwiseLimit.action_comp"}}]}

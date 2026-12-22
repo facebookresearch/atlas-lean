@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/deadlock-detection/finished-reduces.md"}], "id": "af_8959de8e0a4a6a27a37dc75f", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.DeadlockDetection.State.finished_reduces"}}]}

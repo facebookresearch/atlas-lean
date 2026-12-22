@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/interleavings-of-register-operations/project-shuffle-left.md"}], "id": "af_8ef6c83d5d8e50162b7bc83d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.Interleaving.project_shuffle_left"}}]}

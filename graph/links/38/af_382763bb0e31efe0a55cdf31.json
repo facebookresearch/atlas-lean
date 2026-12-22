@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/wasserstein-distances/lintegral-edist-rpow-lt-top.md"}], "id": "af_382763bb0e31efe0a55cdf31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.OptimalTransport.Wasserstein.lintegral_edist_rpow_lt_top"}}]}

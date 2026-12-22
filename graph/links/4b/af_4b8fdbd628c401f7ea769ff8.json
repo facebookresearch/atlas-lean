@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/right-lie-modules-and-negative-left-actions/to-linear-map.md"}], "id": "af_4b8fdbd628c401f7ea769ff8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RightLieModuleCat.HomOver.toLinearMap"}}]}

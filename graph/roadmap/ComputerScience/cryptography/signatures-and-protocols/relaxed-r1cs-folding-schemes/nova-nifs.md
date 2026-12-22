@@ -14,7 +14,7 @@ Apply the forking lemma to the query defining $r$: run the adversary, then rerun
 
 ## Proof depends on
 
-- [Security of the Fiat–Shamir transform](../zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
+- [Security of the Fiat–Shamir transform](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
 - [Interpolation extractor from three folding transcripts](three-transcript-extraction.md)
 
 ## Sources

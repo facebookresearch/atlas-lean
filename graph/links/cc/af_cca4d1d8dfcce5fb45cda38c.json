@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/is-unit-det-gauss-seidel-preconditioner.md"}], "id": "af_cca4d1d8dfcce5fb45cda38c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isUnit_det_gaussSeidelPreconditioner"}}]}

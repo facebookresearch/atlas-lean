@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-data-and-inversion/area-weights-of-spherical-grid-cells/signed-band-weight-sum-mul-const.md"}], "id": "af_a56f7a936472a4b3a7453856", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.signed_band_weight_sum_mul_const"}}]}

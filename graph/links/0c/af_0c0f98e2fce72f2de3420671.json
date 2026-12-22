@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-models/cochain-bicomplex.md"}], "id": "af_0c0f98e2fce72f2de3420671", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.InjectiveCartanEilenbergResolutionInt.cochainBicomplex"}}]}

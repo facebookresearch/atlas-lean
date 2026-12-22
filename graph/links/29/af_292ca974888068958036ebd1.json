@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/denotational-semantics-of-the-simply-typed-lambd/rename-2.md"}], "id": "af_292ca974888068958036ebd1", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.SemEq.rename"}}]}

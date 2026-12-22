@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/controllability-of-linear-systems/kalman-matrix-iff-hautus.md"}], "id": "af_c1b705f8ba70c83147bee2c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.kalman_matrix_iff_hautus"}}]}

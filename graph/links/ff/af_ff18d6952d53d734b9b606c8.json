@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/augmentation/comap-include-left-ker-product-map-pow.md"}], "id": "af_ff18d6952d53d734b9b606c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.TensorProduct.comap_includeLeft_ker_productMap_pow"}}]}

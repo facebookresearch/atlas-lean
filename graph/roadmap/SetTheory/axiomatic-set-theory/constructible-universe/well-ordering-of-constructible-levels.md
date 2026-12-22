@@ -11,6 +11,7 @@ used.
 ## Depends on
 
 - [The constructible hierarchy and the constructible universe L](constructible-hierarchy.md)
+- [Definable power set](definable-power-set.md)
 
 ## Proof depends on
 

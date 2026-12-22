@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/lucas-critique/lucas-not-invariant.md"}], "id": "af_e0856af8bfb077d675545660", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.PolicyInvariance.lucas_notInvariant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-06/col-flat-of-fn.md"}], "id": "af_8d0a2d9079ae6627f0c9cbbc", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.ColVerify.col_flat_ofFn"}}]}

@@ -10,10 +10,11 @@ Then power-law inequality $\eta^* = 1/\xi^*$:
 - strictly increases with $\varphi$;
 - strictly decreases with $\tau$, $\beta$, $\delta$ and $\bar\delta$.
 
-If $\tilde\mu > 0$, then $\xi^* \to \bar\delta/\tilde\mu$ as $\sigma \to 0$ with $\tilde\mu$ held fixed. The page assumes $\tilde\mu > 0$ for the limit; footnote 11 states $\eta^* \to \tilde\mu^*/\bar\delta$ as $\sigma^2 \to 0$.
+As $\sigma \to 0$ with the other parameters fixed, $\xi^* \to \bar\delta/\mu$, that is $\eta^* \to \mu/\bar\delta$, where $\mu = \varphi e^* = \varphi (1 - \tau) - \beta (\rho + \delta + \bar\delta)$, which is positive because $e^* > 0$; this is the limit of footnote 11.
 
 ## Depends on
 
+- [Entrepreneurs with geometric Brownian productivity](entrepreneurs-with-geometric-brownian-productivity.md)
 - [Optimal entrepreneurial effort](optimal-entrepreneurial-effort.md)
 - [The stationary income distribution is Pareto](the-stationary-income-distribution-is-pareto.md)
 
@@ -27,9 +28,9 @@ $$\frac{\partial \xi^*}{\partial \tilde\mu} = \frac{1}{\sigma^2}\Bigl(\frac{\til
 
 The parameter $\tilde\mu$ increases with $\varphi$, because $1 - \tau > 0$, and decreases with $\tau$, $\beta$, $\delta$ and $\bar\delta$. A larger $\bar\delta$ also raises $\xi^*$ directly. Since $\eta^* = 1/\xi^*$, the signs follow. For the limit,
 
-$$\sqrt{\tilde\mu^2 + 2\sigma^2 \bar\delta} = \tilde\mu + \sigma^2 \bar\delta/\tilde\mu + O(\sigma^4)$$
+$$\xi^* = \frac{2 \bar\delta}{\tilde\mu + \sqrt{\tilde\mu^2 + 2\sigma^2 \bar\delta}},$$
 
-when $\tilde\mu > 0$, so $\xi^* = \bar\delta/\tilde\mu + O(\sigma^2)$.
+and as $\sigma \to 0$ the denominator tends to $2\mu$, because $\tilde\mu = \mu - \sigma^2/2 \to \mu$ and $\mu > 0$, so $\xi^* \to \bar\delta/\mu$.
 
 ## Sources
-- C. I. Jones and J. Kim, "A Schumpeterian model of top income inequality", *Journal of Political Economy* 126(5):1785–1826, 2018, <https://doi.org/10.1086/699190> (version read: the published article on the first author's site, <https://web.stanford.edu/~chadj/inequality.pdf>): Section IV.B, the comparative statics after Proposition 2 (p. 1801), and footnote 11 for the limit as $\sigma \to 0$. The effect of $\sigma^2$ itself, discussed in the footnote, is not stated here.
+- C. I. Jones and J. Kim, "A Schumpeterian model of top income inequality", *Journal of Political Economy* 126(5):1785–1826, 2018, <https://doi.org/10.1086/699190> (version read: the published article on the first author's site, <https://web.stanford.edu/~chadj/inequality.pdf>): Section IV.B, the comparative statics after Proposition 2 (p. 1801), and footnote 11 for the limit as $\sigma^2 \to 0$, which it writes $\eta^* \to \mu^*/\bar\delta$; this page reads its $\mu^*$ as $\varphi e^*$, the $\mu$ above. The effect of $\sigma^2$ itself, discussed in the footnote, is not stated here.

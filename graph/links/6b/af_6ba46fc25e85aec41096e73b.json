@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/step-mem-or-eq.md"}], "id": "af_6ba46fc25e85aec41096e73b", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.step_mem_or_eq"}}]}

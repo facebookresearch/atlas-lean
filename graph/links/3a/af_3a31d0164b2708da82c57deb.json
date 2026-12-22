@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/zeros.md"}], "id": "af_3a31d0164b2708da82c57deb", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.BernoulliMixture.zeros"}}]}

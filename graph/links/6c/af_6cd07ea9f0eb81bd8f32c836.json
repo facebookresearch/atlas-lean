@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/santa-claus-problem-max-min-fair-allocation/well-formed.md"}], "id": "af_6cd07ea9f0eb81bd8f32c836", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SantaClaus.WellFormed"}}]}

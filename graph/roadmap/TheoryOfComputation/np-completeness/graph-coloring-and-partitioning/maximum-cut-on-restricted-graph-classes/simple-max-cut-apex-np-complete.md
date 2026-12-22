@@ -16,7 +16,7 @@ The proof has two independent parts: [SIMPLE MAX CUT on apex graphs belongs to N
 - [SIMPLE MAX CUT on apex graphs belongs to NP](part-01/simple-max-cut-apex-mem-np.md)
 - [SAT reduces to SIMPLE MAX CUT on apex graphs](part-01/sat-dec-poly-many-one-red-simple-max-cut.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
