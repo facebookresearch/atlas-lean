@@ -1,6 +1,5 @@
 # Inversion is conformal
 
-For `r ≠ 0`, Mathlib's inversion `EuclideanGeometry.inversion a r`
-in the sphere of centre `a` and radius `r` is conformal at every point `x ≠ a`; its derivative there
-is the positive multiple `(r / dist x a)²` of a reflection
-(`EuclideanGeometry.hasFDerivAt_inversion`).
+Let $a$ be a point in a real inner product space $E$ and let $r$ be a nonzero real number.
+Inversion in the sphere with centre $a$ and radius $\lvert r\rvert$ is conformal at each point
+$x \in E$ with $x \ne a$.

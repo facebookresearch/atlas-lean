@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/rate-shifting-reed-solomon-proximity-tests/oracle-memory.md"}], "id": "af_c92e79a80efbf715ec383b13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.IOPP.OracleMemory"}}]}

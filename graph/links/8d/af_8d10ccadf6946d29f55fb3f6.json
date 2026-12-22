@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/chiu-jain-aimd-congestion-control/aimd-eventual-confined.md"}], "id": "af_8d10ccadf6946d29f55fb3f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.Aimd.aimd_eventual_confined"}}]}

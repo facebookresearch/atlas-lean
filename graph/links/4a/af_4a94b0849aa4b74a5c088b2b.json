@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/code-sentence-mem-consequence-codes.md"}], "id": "af_4a94b0849aa4b74a5c088b2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.codeSentence_mem_consequenceCodes"}}]}

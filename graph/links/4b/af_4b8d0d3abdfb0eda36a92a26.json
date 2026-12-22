@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/enc-x-acc.md"}], "id": "af_4b8d0d3abdfb0eda36a92a26", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Hardness.encX_acc"}}]}

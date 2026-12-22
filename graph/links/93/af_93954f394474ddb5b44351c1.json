@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/formal-maurer-cartan-solutions-in-dgbv-algebras/obstruction-eq-delta.md"}], "id": "af_93954f394474ddb5b44351c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGBVAlgebra.obstruction_eq_delta"}}]}

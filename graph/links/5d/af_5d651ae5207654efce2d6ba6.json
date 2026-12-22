@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/comma-slice-and-arrow-categories/arrow-iso/iso-over-hom-left.md"}], "id": "af_5d651ae5207654efce2d6ba6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Arrow.isoOver_hom_left"}}]}

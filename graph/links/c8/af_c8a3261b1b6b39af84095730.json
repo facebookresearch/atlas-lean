@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/nondeterministic-turing-machines/accepts-of-accepts-nil.md"}], "id": "af_c8a3261b1b6b39af84095730", "object": [{"location": {"declaration": "Cslib.Computability.Turing.SingleTape.SingleTapeNTM.accepts_of_accepts_nil"}}]}

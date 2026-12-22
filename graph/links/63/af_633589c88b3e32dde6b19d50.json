@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/to-regex.md"}], "id": "af_633589c88b3e32dde6b19d50", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.toRegex"}}]}

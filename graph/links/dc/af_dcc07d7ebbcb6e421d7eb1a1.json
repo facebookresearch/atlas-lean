@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/top-level-cut-elimination/reducible-of-is-cut.md"}], "id": "af_dcc07d7ebbcb6e421d7eb1a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ClassicalProcesses.HasType.reducible_of_isCut"}}]}

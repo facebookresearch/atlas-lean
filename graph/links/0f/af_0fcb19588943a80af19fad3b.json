@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/is-finite-dimensional-subalgebra-range.md"}], "id": "af_0fcb19588943a80af19fad3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.isFiniteDimensionalSubalgebra_range"}}]}

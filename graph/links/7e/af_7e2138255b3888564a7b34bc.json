@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/kervaire-conjecture/conjecture-holds.md"}], "id": "af_7e2138255b3888564a7b34bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.KervaireConjectureWanted.conjecture_holds"}}]}

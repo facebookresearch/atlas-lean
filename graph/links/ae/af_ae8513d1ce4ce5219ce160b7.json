@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/huffman-coding/extract-two-min-cons-elements.md"}], "id": "af_ae8513d1ce4ce5219ce160b7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.extractTwoMin_cons_elements"}}]}

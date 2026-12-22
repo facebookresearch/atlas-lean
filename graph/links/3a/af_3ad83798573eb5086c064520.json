@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/composite-certificate/check-composite-factors.md"}], "id": "af_3ad83798573eb5086c064520", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.checkCompositeFactors"}}]}

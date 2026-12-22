@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/singularities-of-pairs/conductor-log-gluing/ideal-order.md"}], "id": "af_03665bbe231af1d9bb31f7d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ConductorLogGluing.idealOrder"}}]}

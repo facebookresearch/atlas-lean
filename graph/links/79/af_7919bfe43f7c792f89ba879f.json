@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/polynomial-time-in-a-cost-annotated-programming/cook-levin-poly-many-one-red-of-declared.md"}], "id": "af_7919bfe43f7c792f89ba879f", "object": [{"location": {"declaration": "Cslib.TimeMComplexity.cookLevinPolyManyOneRed_of_declared"}}]}

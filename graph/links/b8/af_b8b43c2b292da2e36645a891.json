@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/highly-connected-tournaments/is-strongly-connected-on.md"}], "id": "af_b8b43c2b292da2e36645a891", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.TournamentStrongConnectivityShared.IsStronglyConnectedOn"}}]}
