@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/proper-image/image-len-lt-of-not-epi.md"}], "id": "af_52c3eec2f3281cf62d009e4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.image_len_lt_of_not_epi"}}]}

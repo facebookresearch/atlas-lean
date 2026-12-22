@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/discrete-dirac/discrete-dirac-point-spectrum-eq.md"}], "id": "af_e849195fdd1df7713bd8c3ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "lp.discreteDiracPointSpectrum_eq"}}]}

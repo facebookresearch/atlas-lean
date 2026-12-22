@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/score-log-odds.md"}], "id": "af_934524b3beb9b6931bb788ed", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.score_logOdds"}}]}

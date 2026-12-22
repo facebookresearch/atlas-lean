@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/crcregister/crc-bits-xor.md"}], "id": "af_b661d1594449aa5196056fe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.crcBits_xor"}}]}

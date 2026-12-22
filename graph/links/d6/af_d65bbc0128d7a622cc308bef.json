@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/min-le-has-deriv-within-at-min.md"}], "id": "af_d65bbc0128d7a622cc308bef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.min_le_hasDerivWithinAt_min"}}]}

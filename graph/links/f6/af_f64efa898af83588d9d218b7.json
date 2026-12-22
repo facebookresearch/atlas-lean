@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/cevians-and-pedal-triangles/cevians-and-isogonal-conjugates/symmedian-from-first.md"}], "id": "af_f64efa898af83588d9d218b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Affine.Simplex.symmedianFromFirst"}}]}

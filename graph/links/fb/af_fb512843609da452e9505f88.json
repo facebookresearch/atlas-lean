@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/emptiness-of-realtime-alternating-automata/counter-test-2.md"}], "id": "af_fb512843609da452e9505f88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RealtimeA1CAWanted.counterTest"}}]}

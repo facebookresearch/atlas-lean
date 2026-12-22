@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/adic-rational-ring-models/coefficient-denominator.md"}], "id": "af_8b62d4ed41a54a311818f2e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.AdicRationalRingModels.coefficient_denominator"}}]}

@@ -6,4 +6,4 @@ $s_0$ to the law of the size after $n$ mutations from $s_0$.
 
 ## Sources
 
-- S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014) 2249–2291, PMC4153982, Section 2, "Definition of the Model", Definition 1.
+- S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014) 2249–2291, PMC4153982, Section 2, "Definition of the Model", Definition 1 (not read; unverified).

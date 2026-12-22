@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/aldous-s-tightness-criterion-and-the-functional/array-polygon-apply.md"}], "id": "af_8b19126fe3366162368460f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.arrayPolygon_apply"}}]}

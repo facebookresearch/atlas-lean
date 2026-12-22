@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/fprog.md"}], "id": "af_2873234af3eb016cd7c4a97d", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.fprog"}}]}

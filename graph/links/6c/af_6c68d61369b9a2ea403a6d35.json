@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/is-lub-integral-payment-ae.md"}], "id": "af_6c68d61369b9a2ea403a6d35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsEqualRevenueLaw.isLUB_integral_payment_ae"}}]}

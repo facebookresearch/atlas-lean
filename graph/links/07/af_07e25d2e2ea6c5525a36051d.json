@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/calibration-fairness-and-language-generation/calibrated-hallucination/coarsen.md"}], "id": "af_07e25d2e2ea6c5525a36051d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.CalibratedHallucination.coarsen"}}]}

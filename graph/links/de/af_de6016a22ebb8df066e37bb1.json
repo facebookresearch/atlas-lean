@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/tendsto-no-coal-prob-pow-floor.md"}], "id": "af_de6016a22ebb8df066e37bb1", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.tendsto_noCoalProb_pow_floor"}}]}

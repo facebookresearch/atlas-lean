@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/rural-hospitals-theorem/exists-student-optimal-stable.md"}], "id": "af_589f228c9bc5cf84a856f078", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.CollegeAdmissions.exists_studentOptimal_stable"}}]}

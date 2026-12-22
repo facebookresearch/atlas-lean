@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/hierarchical-pi-calculus-terms/consistent-annotation.md"}], "id": "af_c4a93228cac3a63d941984f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PiCalculus.Annotated.ConsistentAnnotation"}}]}

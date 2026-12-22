@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/genus-of-a-set-partition/central-binom-series.md"}], "id": "af_7a8cd0ff60a9189a320a3545", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.HarerZagier.centralBinomSeries"}}]}

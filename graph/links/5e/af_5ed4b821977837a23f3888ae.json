@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/kaplansky-density-theorem/to-bounded.md"}], "id": "af_5ed4b821977837a23f3888ae", "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.KaplanskyDensityWanted.toBounded"}}]}

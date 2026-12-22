@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/mem-accepted-iff.md"}], "id": "af_cc873a0ae6c57dbd6d66ce79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.EDT0L.RationalControl.mem_accepted_iff"}}]}

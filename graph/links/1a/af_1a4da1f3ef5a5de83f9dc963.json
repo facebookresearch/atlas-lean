@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/functor-categories-and-multivariable-functors/bifunctor-powers/power-functor.md"}], "id": "af_1a4da1f3ef5a5de83f9dc963", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.BinaryPower.powerFunctor"}}]}

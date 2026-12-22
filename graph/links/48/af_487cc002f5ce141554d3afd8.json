@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/controllability-of-linear-systems/is-controllable-on-iff-kalman.md"}], "id": "af_487cc002f5ce141554d3afd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.isControllableOn_iff_kalman"}}]}

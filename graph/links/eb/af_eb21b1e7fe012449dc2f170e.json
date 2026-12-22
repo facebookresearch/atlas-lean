@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/frontdoor-adjustment.md"}], "id": "af_eb21b1e7fe012449dc2f170e", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.frontdoor_adjustment"}}]}

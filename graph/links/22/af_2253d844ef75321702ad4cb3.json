@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/newton-form-of-the-interpolating-polynomial.md"}], "id": "af_2253d844ef75321702ad4cb3", "object": [{"location": {"declaration": "MathlibExt.Analysis.Polynomial.interpolate_prefix_eq_newton"}}]}

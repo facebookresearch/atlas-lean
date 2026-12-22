@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/trie/lookup-insert-same.md"}], "id": "af_91e0ff3a63369d57c333aadd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Trie.lookup_insert_same"}}]}

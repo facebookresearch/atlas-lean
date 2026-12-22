@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/decidable-and-recognizable-predicates/mem-mul-iff-exists-append.md"}], "id": "af_045a407d5d30098ddf079997", "object": [{"location": {"declaration": "Cslib.Decidability.mem_mul_iff_exists_append"}}]}

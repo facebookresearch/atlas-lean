@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/banker-s-algorithm/safety-check-aux.md"}], "id": "af_b6b41147b032a70674ff5434", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.Banker.System.safetyCheckAux"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/bilateral-shift/bilateral-shift-clm.md"}], "id": "af_84844771b5832ebb263cdc06", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BilateralShiftOperator.bilateralShiftCLM"}}]}
