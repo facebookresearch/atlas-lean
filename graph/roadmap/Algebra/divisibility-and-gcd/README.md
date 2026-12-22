@@ -17,3 +17,6 @@
 - [The submonoid of primal elements](the-submonoid-of-primal-elements/README.md)
 - [The universal property of a finite least common multiple](the-universal-property-of-a-finite-least-common/README.md)
 - [Two-sided non-zero-divisors](two-sided-non-zero-divisors/README.md)
+- [The normalized gcd structure on a singleton](the-normalized-gcd-structure-on-a-singleton/README.md)
+- [A product is irreducible exactly when one factor is irreducible and the other is a unit](a-product-is-irreducible-exactly-when-one-factor/README.md)
+- [Distributing a prime power between two factors](distributing-a-prime-power-between-two-factors/README.md)
