@@ -176,7 +176,8 @@ have an estimate. -/
 example : ∃ φ, IsDispersionShrinkageEstimate (-1.72) 1 ![3, 0]
     (nuHat ![3, 0] ![1, 2] fun _ => ()) φ :=
   exists_isDispersionShrinkageEstimate _ one_ne_zero
-    (nuHat_nonneg _ (by simp [Fin.forall_fin_two]) _)
+    (fun i => mul_nonneg (groupMeanHat_nonneg _ (by simp [Fin.forall_fin_two]) _ _)
+      (by fin_cases i <;> norm_num))
     (nuHat_eq_zero_imp _ (by simp [Fin.forall_fin_two]) _)
 
 /-- The estimate is a mode of likelihood times prior density. -/

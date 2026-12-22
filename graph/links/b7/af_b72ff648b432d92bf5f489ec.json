@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/mul-right.md"}], "id": "af_b72ff648b432d92bf5f489ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.FormClass.SameGenus.mul_right"}}]}

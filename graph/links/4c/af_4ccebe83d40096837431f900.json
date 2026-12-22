@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/autophosphorylation-dynamics-of-lck/bifurcation-parameter.md"}], "id": "af_4ccebe83d40096837431f900", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LckBogdanovTakensWanted.bifurcationParameter"}}]}

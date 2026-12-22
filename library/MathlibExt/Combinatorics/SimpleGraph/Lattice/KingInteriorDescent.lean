@@ -210,10 +210,9 @@ theorem kif_run_kingWalk_interior {a : Site 2} (Vc : (hypercubicLattice 2).Walk 
     (hrun : ∀ t : ℤ, x ≤ t → t ≤ cx → (![t, y] : Site 2) ∉ Vc.support) :
     ∃ p : mci_kingGraph.Walk (![x, y] : Site 2) ![cx, y],
       ∀ w ∈ p.support, w ∈ jil_offSupportInterior Vc := by
-  have hxoff : (![x, y] : Site 2) ∉ Vc.support := (jil_mem_offSupportInterior Vc _ |>.mp hz).1
   obtain ⟨preach, hpreach⟩ :=
     jil_hsegment_reachable_offSupport {p | p ∈ Vc.support} (lo := x) (hi := cx) (y := y)
-      (x₁ := x) (x₂ := cx) (by simpa using hxoff) le_rfl hxcx hxcx le_rfl
+      (x₁ := x) (x₂ := cx) le_rfl hxcx hxcx le_rfl
       (by intro t ht ht'; simpa using hrun t ht ht')
   have hpreach' : ∀ w ∈ preach.support, w ∉ Vc.support := by
     intro w hw; have := hpreach w hw; simpa using this

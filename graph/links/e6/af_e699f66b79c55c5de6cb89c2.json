@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/seir-epidemic-model/susceptible-eq-mul-exp-of-has-deriv-at.md"}], "id": "af_e699f66b79c55c5de6cb89c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SEIR.susceptible_eq_mul_exp_of_hasDerivAt"}}]}

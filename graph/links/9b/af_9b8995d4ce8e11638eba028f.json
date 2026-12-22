@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-09/water-hammer/wave-equation-head.md"}], "id": "af_9b8995d4ce8e11638eba028f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.WaterHammer.waveEquation_head"}}]}

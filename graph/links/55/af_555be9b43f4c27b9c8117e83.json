@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/seminorm-non-unital-completion/source-non-unital-normed-space.md"}], "id": "af_555be9b43f4c27b9c8117e83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarSeminorm.sourceNonUnitalNormedSpace"}}]}

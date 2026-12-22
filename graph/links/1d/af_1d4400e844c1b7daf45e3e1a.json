@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/semantic-kind-interpretation-and-substitution/eval-instantiate.md"}], "id": "af_1d4400e844c1b7daf45e3e1a", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Ty.eval_instantiate"}}]}

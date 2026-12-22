@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-04/hp-t-succ-eq-hp-r.md"}], "id": "af_4149b5528145c192052a646d", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitHam.hpT_succ_eq_hpR"}}]}

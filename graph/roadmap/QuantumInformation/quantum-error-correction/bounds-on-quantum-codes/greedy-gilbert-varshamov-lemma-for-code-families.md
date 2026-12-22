@@ -9,7 +9,7 @@ $$\sum_{j=1}^{d-1} \binom{n}{j} < \frac{2^n - 1}{2^k - 1} ,$$
 
 then some code in $\varphi$ has minimum distance at least $d$. This is Calderbank and Shor's Lemma 3 in finite form, slightly
 sharper since its sums start at zero. With the
-[entropy bound on Hamming balls](../../../InformationTheory/error-correcting-codes/bounds-on-code-size/sum-choose-mul-pow-le-exp.md)
+[entropy bound on Hamming balls](../../../InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/sum-choose-mul-pow-le-exp.md)
 it gives the Gilbert–Varshamov bound from below: for $0 < \delta < 1/2$ and fixed
 $0 < r < 1 - H_2(\delta)$, where
 $H_2(\delta) = -\delta \log_2 \delta - (1 - \delta) \log_2 (1 - \delta)$ is the binary entropy

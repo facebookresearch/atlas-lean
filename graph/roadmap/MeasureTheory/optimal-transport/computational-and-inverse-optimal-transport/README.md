@@ -34,7 +34,7 @@ Entropic optimal transport, Schrödinger bridges, Sinkhorn–Knopp Hilbert-metri
 ## Related topics
 
 - [Geometric and dynamic optimal transport](../geometric-and-dynamic-optimal-transport/README.md): continuity equation, Benamou–Brenier action, Brenier polar factorization, and displacement interpolation.
-- [Matrix scaling to doubly stochastic form](../../../LinearAlgebra/special-matrices/matrix-scaling-to-doubly-stochastic-form/README.md): existence and qualitative convergence of Sinkhorn matrix scaling.
+- [Matrix scaling to doubly stochastic form](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/stochastic-and-doubly-stochastic-matrices/matrix-scaling-to-doubly-stochastic-form/README.md): existence and qualitative convergence of Sinkhorn matrix scaling.
 - [Kantorovich duality](../kantorovich-duality/README.md): unregularized primal-dual transport equality.
 - [Wasserstein distances](../wasserstein-distances/README.md): Wasserstein metric properties and the Kantorovich–Rubinstein formula.
 - [Null space in travel-time tomography](../../../EarthScience/geophysical-data-and-inversion/null-space-in-travel-time-tomography/README.md): non-uniqueness in geophysical tomographic inversion.

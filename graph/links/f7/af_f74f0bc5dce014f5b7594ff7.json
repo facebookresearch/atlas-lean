@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/scalar-right/norm-apply.md"}], "id": "af_f74f0bc5dce014f5b7594ff7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarRight.norm_apply"}}]}

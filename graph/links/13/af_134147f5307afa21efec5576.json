@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/complete-huber-pair-models/is-power-bounded.md"}], "id": "af_134147f5307afa21efec5576", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.CompleteHuberPairModels.IsPowerBounded"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/deadline-driven-scheduling/feasible-iff.md"}], "id": "af_d625d037ead8ae5da5e23f11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.JobSchedule.feasible_iff"}}]}

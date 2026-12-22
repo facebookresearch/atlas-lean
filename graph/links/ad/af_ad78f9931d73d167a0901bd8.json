@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/kemeny-agreement-and-reinforcement/kemeny-rankings.md"}], "id": "af_ad78f9931d73d167a0901bd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.kemenyRankings"}}]}

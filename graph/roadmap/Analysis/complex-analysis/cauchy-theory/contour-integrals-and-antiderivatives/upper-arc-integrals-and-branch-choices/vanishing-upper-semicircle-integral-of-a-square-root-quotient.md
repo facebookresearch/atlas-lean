@@ -14,13 +14,13 @@ For a smooth parametrization $z=\gamma(t)$ on $[a,b]$, the oriented contour inte
 ## Depends on
 
 - [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md): the arc is part of a circle in the complex plane.
-- [Real square root](../../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md): the radial square root is positive for positive radii.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): integration is with respect to the oriented real parameter interval.
+- [Real square root](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md): the radial square root is positive for positive radii.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): integration is with respect to the oriented real parameter interval.
 
 ## Proof depends on
 
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality gives $|z^2+1|\ge R^2-1$, while the square root has modulus $\sqrt R$.
-- [Length of a $C^1$ curve](../../../../real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md): the semicircle has length $\pi R$.
+- [Length of a $C^1$ curve](../../../../real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md): the semicircle has length $\pi R$.
 - [ML estimate for contour integrals](../norm-contour-integral-le.md): using constant speed $\pi R$ on the unit parameter interval yields the stated upper bound.
 
 ## Sources

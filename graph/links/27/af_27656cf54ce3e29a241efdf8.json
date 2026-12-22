@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/bp-mono.md"}], "id": "af_27656cf54ce3e29a241efdf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ClassOperators.bp_mono"}}]}

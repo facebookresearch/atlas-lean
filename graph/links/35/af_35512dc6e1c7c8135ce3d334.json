@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/trunc-inv-gamma-measure.md"}], "id": "af_35512dc6e1c7c8135ce3d334", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.truncInvGammaMeasure"}}]}

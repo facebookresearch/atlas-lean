@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/kleene-s-recursion-theorem/exists-dom-eq-singleton-encode.md"}], "id": "af_b7710a24b53e71e77f3d6392", "object": [{"location": {"declaration": "Cslib.Decidability.exists_dom_eq_singleton_encode"}}]}

@@ -8,8 +8,8 @@ Here $g(P)v$ is the spectral integral applied to $v$, defined by the norm limit 
 
 ## Depends on
 
-- [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
+- [Projection-valued measures on a Hilbert space](../../spectral-measures-and-integrals/projection-valued-measures.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)

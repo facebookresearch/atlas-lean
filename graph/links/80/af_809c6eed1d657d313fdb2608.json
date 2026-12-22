@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/tensor-products-of-modules-in-independent-univer/tensor-bifunctor-at-native-iso.md"}], "id": "af_809c6eed1d657d313fdb2608", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.tensorBifunctorAtNativeIso"}}]}

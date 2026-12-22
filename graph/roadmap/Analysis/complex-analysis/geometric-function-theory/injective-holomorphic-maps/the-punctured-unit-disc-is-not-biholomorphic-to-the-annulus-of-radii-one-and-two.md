@@ -9,7 +9,7 @@ Let $D^*=\{z\in\mathbb C:0<|z|<1\}$ and $A=\{w\in\mathbb C:1<|w|<2\}$. There is 
 
 ## Proof depends on
 
-- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../cauchy-theory/isolated-singularities/riemann-removable-singularity.md): suppose $f:D^*\to A$ were a biholomorphism. Since $|f|<2$, it extends to a holomorphic $F$ on the entire unit disc $D$. Continuity gives $1\le |F(0)|\le2$, so $F(D)$ lies in the closed annulus.
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md): suppose $f:D^*\to A$ were a biholomorphism. Since $|f|<2$, it extends to a holomorphic $F$ on the entire unit disc $D$. Continuity gives $1\le |F(0)|\le2$, so $F(D)$ lies in the closed annulus.
 - [Open mapping theorem for Riemann surfaces](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-open-mapping-one-dim.md): $F$ is nonconstant on the connected disc because it agrees there off zero with the bijection $f$. Its image is open. No open subset of the closed annulus can contain a point on either boundary circle, so $F(0)\in A$. Now let $g:A\to D^*$ be the inverse of $f$. For $z\in D^*$ we have $g(F(z))=z$. Continuity at $F(0)$ then gives $g(F(0))=0$, which is impossible since $g$ takes values in $D^*$.
 
 ## Related topics

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/reversal-distances/greedy-sorting-by-reversals/is-greedy-choice.md"}], "id": "af_4d9827bed683da1af46a9e31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.GreedyReversal.IsGreedyChoice"}}]}

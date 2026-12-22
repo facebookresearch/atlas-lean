@@ -13,10 +13,11 @@ import Mathlib.Topology.Algebra.Group.ContinuousDiv
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram
 
 /-!
-# Paired columns of a clean lattice parallelogram
+# Paired columns of a lattice parallelogram
 
-Point reflection exchanges the lowest and highest interior lattice points on paired columns
-and preserves the boundary of the convex hull of the interior lattice points.
+For any natural numbers `a` and `n`, whenever paired columns of `P_{a,n}` have a least and
+greatest interior lattice point, point reflection exchanges them and preserves the boundary
+of the convex hull of the interior lattice points.
 -/
 
 namespace MetaMathlibExt
@@ -66,12 +67,11 @@ end stdColumn_low_add_high
 
 open stdColumn_low_add_high
 
-set_option linter.unusedVariables false in
 /-- **Lowest and highest interior lattice points of $P_{a,n}$ on paired vertical lines.** Let $a$
-and $n$ be natural numbers with $1 \le a < n$ and $\gcd(a, n) = 1$, let $P_{a,n}$ be the
-parallelogram with vertices $(0, 0)$, $(1, 0)$, $(a, n)$, $(a + 1, n)$, and for an integer $k$
-let $S_k$ be the set of integers $y$ such that $(k, y)$ lies in the interior of $P_{a,n}$. Let
-$k, l \ge 1$ be natural numbers with $k + l = a + 1$, and suppose that $y_L$ is the least element
+and $n$ be natural numbers, let $P_{a,n}$ be the convex hull of $(0, 0)$, $(1, 0)$, $(a, n)$, and
+$(a + 1, n)$, and for an integer $k$ let $S_k$ be the set of integers $y$ such that
+$(k, y)$ lies in the interior of $P_{a,n}$. Let $k, l$ be natural numbers with $k + l = a + 1$,
+and suppose that $y_L$ is the least element
 of $S_k$ and $y_H$ is the greatest element of $S_l$. Then $y_L + y_H = n$, and $(l, y_H)$ lies on
 the boundary of the convex hull of the points of $\mathbb{Z}^2$ in the interior of $P_{a,n}$ if
 and only if $(k, y_L)$ does.
@@ -79,8 +79,7 @@ and only if $(k, y_L)$ does.
 Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
 between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
 Lemma 6 (`integers-2026-A10-lem-6`). -/
-public theorem stdColumn_low_add_high {a n : ℕ} (ha : 1 ≤ a) (han : a < n)
-    (hcop : Nat.Coprime a n) {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l) (hkl : k + l = a + 1)
+public theorem stdColumn_low_add_high {a n : ℕ} {k l : ℕ} (hkl : k + l = a + 1)
     {yL yH : ℤ} (hL : IsLeast (stdColumn a n k) yL) (hH : IsGreatest (stdColumn a n l) yH) :
     yL + yH = n ∧
       ((((l : ℝ), (yH : ℝ)) ∈

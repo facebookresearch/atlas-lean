@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-data-and-inversion/spatial-predictor/cov-vector.md"}], "id": "af_3952ab8f3b031b99b0955434", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SpatialPredictor.covVector"}}]}

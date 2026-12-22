@@ -14,4 +14,5 @@
 - [The Newton potential is harmonic away from the origin](newton-potential-harmonic.md)
 - [Radial volume potentials in a shell](radial-volume-potentials-in-a-shell/README.md)
 - [Newtonian potentials of volume sources](newtonian-potentials-of-volume-sources/README.md)
+- [The planar logarithmic kernel by descent from the Coulomb kernel](subtracting-the-reference-line-in-coulomb-descent.md)
 - [Harmonic equations in space coordinates](harmonic-equations-in-space-coordinates/README.md)

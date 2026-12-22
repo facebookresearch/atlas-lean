@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/fair-bit-sampling-with-a-running-time-tail/mass.md"}], "id": "af_2e5b12dffef22ede8a2b723e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.FairSampler.mass"}}]}

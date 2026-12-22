@@ -61,23 +61,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Only membership in `Cslib.Complexity.NP` remains wanted here. The polynomial-time reduction from
+SAT, `satDec_polyManyOneRed_threeProcessorParallelTaskMakespan`, is proved in
+`CSLibExt.Complexity.NPComplete.ThreeProcessorParallelTaskMakespanHardness`.
 -/
 
 /-- **THREE-PROCESSOR PARALLEL TASK SCHEDULING `P3|size_i|Cmax` belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted threeProcessorParallelTaskMakespan_mem_NP :
     threeProcessorParallelTaskMakespanDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to THREE-PROCESSOR PARALLEL TASK SCHEDULING `P3|size_i|Cmax`.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS8], with every size `1`; Du
-and Leung (1989). -/
-public theorem_wanted satDec_polyManyOneRed_threeProcessorParallelTaskMakespan :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec threeProcessorParallelTaskMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorParallelTaskMakespan

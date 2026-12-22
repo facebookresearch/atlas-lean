@@ -21,7 +21,10 @@ In particular, $\operatorname{Ext}_{\mathcal{A}_2}^{s,t}(\mathbb{F}_2, \mathbb{F
 
 ## Expansion
 
-Break the proof into: (1) identification of $\operatorname{holim}_s (Y / Y_s)$ with the Bousfield $H\mathbb{F}_p$-nilpotent completion $Y^\wedge_{H\mathbb{F}_p}$, which coincides with the $p$-adic completion $Y^\wedge_p$ for bounded-below finite-type spectra (Bousfield, *Topology* 1979, Theorem 6.6); (2) finite-dimensionality of $E_2^{s,t}$ in each bidegree $(s, t)$ ensuring Mittag–Leffler vanishing of $\lim^1$ in the Milnor exact sequence of the Adams tower; and (3) Adams's inductive vanishing-line theorem for $\operatorname{Ext}_{\mathcal{A}_2}^{s,t}(M, \mathbb{F}_2)$ over the subalgebra $\mathcal{A}_2(0) = \Lambda(\operatorname{Sq}^1)$ and $\mathcal{A}_2(1) = \langle \operatorname{Sq}^1, \operatorname{Sq}^2 \rangle$.
+- Prove that for $t - s > 0$ the connecting homomorphism of the short exact sequence $0 \to \mathbb{F}_2 \to \mathcal{A}_{2*} \,\square_{\mathcal{A}_2(0)_*} \mathbb{F}_2 \to M \to 0$ gives $\operatorname{Ext}_{\mathcal{A}_2}^{s-1,t}(\mathbb{F}_2, M) \cong \operatorname{Ext}_{\mathcal{A}_2}^{s,t}(\mathbb{F}_2, \mathbb{F}_2)$ (Ravenel, Section 3.4, (3.4.7) and (3.4.8)).
+- Prove that $\operatorname{Ext}_{\mathcal{A}_2(1)}(\mathbb{F}_2, \mathcal{A}_2(0)_*)$ is generated over $\operatorname{Ext}_{\mathcal{A}_2(1)}(\mathbb{F}_2, \mathbb{F}_2)$ by $1$ and $h_{20}$, where $\mathcal{A}_2(0) = \Lambda(\mathrm{Sq}^1)$ and $\mathcal{A}_2(1) = \langle \mathrm{Sq}^1, \mathrm{Sq}^2 \rangle$ (Ravenel, Theorem 3.1.27(a)).
+- Prove that, for the cokernel $M$ of $\mathbb{F}_2 \to \mathcal{A}_{2*} \,\square_{\mathcal{A}_2(0)_*} \mathbb{F}_2$, $\operatorname{Ext}_{\mathcal{A}_2(1)}^{s,t}(\mathbb{F}_2, M)$ vanishes above a line of slope $1/2$ (stated without proof in Ravenel, Section 3.4, proof of Theorem 3.4.5).
+- Prove that a vanishing line for $\mathcal{A}_2(1)$-cohomology of a connective comodule free over $\mathcal{A}_2(0)_*$, such as the cokernel $M$ of $\mathbb{F}_2 \to \mathcal{A}_{2*} \,\square_{\mathcal{A}_2(0)_*} \mathbb{F}_2$, gives an isomorphism with $\mathcal{A}_2$-cohomology below a parallel line (Ravenel, Lemma 3.4.9).
 
 ## Depends on
 
@@ -36,6 +39,10 @@ Break the proof into: (1) identification of $\operatorname{holim}_s (Y / Y_s)$ w
 - [Milnor exact sequence for a tower of spectra](../milnor-exact-sequence-of-a-tower.md)
 - [Convergence and extensions](../../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md)
 - [Serre finiteness theorem for homotopy groups of spheres](../unstable-to-stable-and-serre-finiteness/serre-finiteness-theorem.md)
+- [Adams E-infinity identification for towers with trivial homotopy limit](adams-e-infinity-filtration-quotient.md)
+- [Mod-p Adams spectral sequence under p-adic completion](p-adic-completion-adams-spectral-sequence.md)
+- [Homotopy limit of Adams towers for connective finite p-group spectra](connective-finite-p-group-adams-tower-limit.md)
+- [Adams E-infinity term for spectra of finite type](adams-spectral-sequence-e-infinity-identification.md)
 
 ## Sources
 

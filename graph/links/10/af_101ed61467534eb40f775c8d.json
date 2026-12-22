@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-constructions/is-unique-game.md"}], "id": "af_101ed61467534eb40f775c8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.UniqueGamesConjecture.IsUniqueGame"}}]}

@@ -12,7 +12,7 @@ and they are solved by $p_{i\cdot} = \nu_{i\cdot}/n$ for $i = 1, \dots, r$ and $
 
 ## Depends on
 
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Sources
 

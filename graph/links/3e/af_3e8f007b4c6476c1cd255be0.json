@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/is-diophantine-set-of-mem-reduced-trace.md"}], "id": "af_3e8f007b4c6476c1cd255be0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.isDiophantine_setOf_mem_reducedTraceSumSet_add"}}]}

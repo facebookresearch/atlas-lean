@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-weierstrass-parametrization-is-locally-bihol/analytic-at-chart-at-infinity.md"}], "id": "af_648e88c13bf07c523e2777b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.analyticAt_chartAtInfinity"}}]}

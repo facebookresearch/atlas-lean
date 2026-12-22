@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/recursive-least-squares/rls-fst-eq-ridge-estimate.md"}], "id": "af_54fca0e2f917d7c03e0a49a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.RecursiveLeastSquares.rls_fst_eq_ridgeEstimate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/sparse-table/query.md"}], "id": "af_ef2c669e1cae15bac2ca8052", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SparseTable.query"}}]}

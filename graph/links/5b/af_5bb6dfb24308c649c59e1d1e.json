@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/two-phase.md"}], "id": "af_5bb6dfb24308c649c59e1d1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.TwoPhaseEigenvalueOptimalDesignOWR12180Problem001Wanted.twoPhase"}}]}

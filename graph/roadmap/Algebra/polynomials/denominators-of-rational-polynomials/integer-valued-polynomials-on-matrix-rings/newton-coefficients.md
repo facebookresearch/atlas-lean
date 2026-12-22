@@ -14,14 +14,16 @@ The factor multiplying the order-zero divided difference is the empty product, e
 ## Proof depends on
 
 - [Polynomial divided differences at possibly repeated nodes](polynomial-differences.md)
+- [Successive Newton products form a polynomial basis](newton-product-basis.md)
 
 ## Expansion
 
-Match the coefficients in the successive monic Newton basis used in Peruginelli, §4, (6), p. 565.
+
+The [basis of successive Newton products](newton-product-basis.md) makes the coefficients unique. It remains to show that the coefficient of the product of the first $k$ linear factors is the order-$k$ polynomial divided difference on $a_0,\ldots,a_k$, including when some of those nodes coincide.
 
 ## Related results
 
-- [Newton form of the interpolating polynomial](../../../../Analysis/numerical-analysis/polynomial-and-spline-interpolation/newton-form-of-the-interpolating-polynomial.md)
+- [Newton form of the interpolating polynomial](../../../../Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/newton-form-of-the-interpolating-polynomial.md)
 
 ## Sources
 

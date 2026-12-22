@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/parabolic-cylinder-function-u-a-z/parabolic-cylinder-u-neg-one-half.md"}], "id": "af_ba8549a20834ee06f1a7ce22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.parabolicCylinderU_neg_one_half"}}]}

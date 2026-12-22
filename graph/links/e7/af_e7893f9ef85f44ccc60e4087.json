@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/re-logical-validity-codes.md"}], "id": "af_e7893f9ef85f44ccc60e4087", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.re_logicalValidityCodes"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/a-search-algorithm/a-star-distance-minimal.md"}], "id": "af_bfc4f95f1ef9fe9a3c2dd710", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AStar.aStar_distance_minimal"}}]}
