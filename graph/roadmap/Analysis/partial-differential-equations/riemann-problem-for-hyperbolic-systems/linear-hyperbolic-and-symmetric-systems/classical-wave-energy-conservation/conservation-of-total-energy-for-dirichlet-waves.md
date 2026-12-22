@@ -24,14 +24,14 @@ Then $E'(t)=0$ for $0<t<T$, and $E(t)=E(0)$ for $0\le t\le T$. The initial displ
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity and boundedness on the closed cylinder give continuity of the total energy at the endpoint times.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity and boundedness on the closed cylinder give continuity of the total energy at the endpoint times.
 - [Local conservation of energy for the classical wave equation](local-conservation-of-classical-wave-energy.md)
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the closure of the bounded spatial domain times a compact time interval is compact.
 - [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous time derivative of the energy density is uniformly bounded on that compact set.
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): the bound is integrable over the bounded domain, so the energy can be differentiated under the integral sign.
 - [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md): for fixed $t$, apply Gauss to the $C^1$ spatial field $u_t\nabla_x u$. Its divergence is $\nabla_xu_t\cdot\nabla_xu+u_t\Delta_xu$. Its boundary term $u_t\partial_\nu u$ vanishes because differentiating the identically zero lateral trace in time gives $u_t=0$ there.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): in one space dimension the integrated divergence is the endpoint flux difference on each interval component.
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 
