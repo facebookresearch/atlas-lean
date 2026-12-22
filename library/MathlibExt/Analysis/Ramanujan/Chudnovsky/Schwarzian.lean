@@ -82,7 +82,7 @@ theorem schwarzian_comp {f g : ℂ → ℂ} {z : ℂ} (hf : AnalyticAt ℂ f z) 
 
 /-- **The Schwarzian of a rescaling.** If $f$ is analytic at $cz$, then
 $\{w \mapsto f(cw), z\} = c^2 \{f, cz\}$. -/
-theorem schwarzian_comp_const_mul {f : ℂ → ℂ} (c z : ℂ) (hf : AnalyticAt ℂ f (c * z)) :
+theorem schwarzian_comp_const_mul {f : ℂ → ℂ} (c z : ℂ) :
     schwarzian (fun w => f (c * w)) z = c ^ 2 * schwarzian f (c * z) := by
   have e1 : deriv (fun w => f (c * w)) = fun w => c * deriv f (c * w) := by
     funext w
