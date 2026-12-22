@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/pfo-rate-const.md"}], "id": "af_6e5dc4940d8da60a7a37cbdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.pfoRateConst"}}]}

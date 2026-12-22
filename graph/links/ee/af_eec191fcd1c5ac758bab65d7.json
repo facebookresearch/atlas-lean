@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-metric-and-area-on-the-upper-half-pla/volume-ideal-polygon.md"}], "id": "af_eec191fcd1c5ac758bab65d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UpperHalfPlane.volume_idealPolygon"}}]}

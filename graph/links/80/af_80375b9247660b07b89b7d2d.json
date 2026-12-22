@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/metric-tensors-miller-indices-and-interplanar-sp/metric-tensor.md"}], "id": "af_80375b9247660b07b89b7d2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.metricTensor"}}]}

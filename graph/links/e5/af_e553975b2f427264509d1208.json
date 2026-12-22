@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/observe-of-extras.md"}], "id": "af_e553975b2f427264509d1208", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.BranchObservingLeakage.observe_of_extras"}}]}

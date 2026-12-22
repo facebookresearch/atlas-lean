@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/tendsto-poisson-integral-radial.md"}], "id": "af_6579bd4e8db3ae18996639cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.tendsto_poissonIntegral_radial"}}]}

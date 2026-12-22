@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/merge-if-congruent.md"}], "id": "af_61b4d69cbd07b6d44861306e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CongruenceClosureWanted.mergeIfCongruent"}}]}

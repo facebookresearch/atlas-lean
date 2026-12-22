@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/interpolation-error-formula.md"}], "id": "af_0cb8d1d00ffadbaf9d9f0ba3", "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.exists_lagrange_interpolation_error_eq"}}]}

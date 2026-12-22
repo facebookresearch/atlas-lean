@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/price-of-anarchy/opt-cost-le-sum-mul-social-cost.md"}], "id": "af_147e29b6b73751758a66a40e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PriceOfAnarchy.optCost_le_sum_mul_socialCost"}}]}

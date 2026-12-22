@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homotopy-functor/linear-homotopy-bifunctor-map-app.md"}], "id": "af_d80ff130c90f93e8a831e96a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.linearHomotopyBifunctor_map_app"}}]}

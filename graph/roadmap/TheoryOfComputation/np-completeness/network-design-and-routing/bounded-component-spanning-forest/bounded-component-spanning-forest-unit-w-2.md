@@ -16,7 +16,7 @@ The proof has two independent parts: [BOUNDED COMPONENT SPANNING FOREST with uni
 - [BOUNDED COMPONENT SPANNING FOREST with unit weights belongs to NP for every fixed `B ≥ 3`](bounded-component-spanning-forest-unit-w-2-2.md)
 - [SAT reduces to BOUNDED COMPONENT SPANNING FOREST with unit weights for every fixed `B ≥ 3`](sat-dec-poly-many-one-red-bounded-compon.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

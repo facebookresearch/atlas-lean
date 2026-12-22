@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encodings-of-context-free-grammars/nt-of-index.md"}], "id": "af_d7ae075c29ec1b77995bcb53", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.ntOfIndex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/zero-sum-parallel-sum/parallel-sum.md"}], "id": "af_0d1bb89bab6a455e89da85f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ZeroSumLP.parallelSum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/lorentzian-inequalities-and-angles/lorentz-form-sq-eq-iff.md"}], "id": "af_7dbeb3948e8c627c9f166e06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.IsTimelike.lorentzForm_sq_eq_iff"}}]}

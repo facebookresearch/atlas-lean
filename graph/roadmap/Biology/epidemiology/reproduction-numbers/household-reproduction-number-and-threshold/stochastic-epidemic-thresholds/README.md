@@ -4,3 +4,7 @@
 - [Critical vaccination coverage for a random-mixing multitype branching approximation](pellis-ball-trapman-branching-process-r0-for-household-models-and-crit.md)
 - [Minor-outbreak probability of the general epidemic from its branching approximation](ball-donnelly-strong-approximation-of-early-epidemics-by-branching-pro.md)
 - [Epidemic percolation networks: further results](kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network-further-results.md)
+- [Joint degree generating function of an epidemic percolation network](reverse-traversal-degree-pgfs.md)
+- [Reverse traversal gives the same excess-degree law for both edge types](reverse-edge-excess-degree-pgfs.md)
+- [In-component edge generating functions equal the bond-percolation edge generating function](edge-in-component-bond-pgf.md)
+- [The root in-component and bond cluster have the same size generating function](root-in-component-bond-pgf.md)

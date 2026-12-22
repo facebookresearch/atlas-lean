@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/multi-tape-machines-decide-only-recursive-predic/re-pred-not.md"}], "id": "af_803a004081ba810350df345c", "object": [{"location": {"declaration": "Cslib.Decidability.MultiTapeDecidable.rePred_not"}}]}

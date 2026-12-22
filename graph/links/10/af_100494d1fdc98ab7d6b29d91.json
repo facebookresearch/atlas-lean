@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/is-unit-coe-comap.md"}], "id": "af_100494d1fdc98ab7d6b29d91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.isUnit_coe_comap"}}]}

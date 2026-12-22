@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-circular-time-add-two.md"}], "id": "af_8f705389cf6a98d5e8da6b34", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftCircular_time_add_two"}}]}

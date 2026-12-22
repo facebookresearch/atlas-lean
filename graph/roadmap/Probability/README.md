@@ -4,8 +4,8 @@ Probability studies random phenomena through distributions, expectation, indepen
 
 ## Study stochastic processes
 
-- **[Undergraduate course: model a service desk](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/stochastic-processes-undergraduate.md).** Start with [finite-chain hitting probabilities](markov-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md), use [renewal rewards](point-processes/renewal-processes/renewal-reward-theorem.md) to measure uptime, then predict [customer delay](queueing-theory/markovian-queues/waiting-time-in-the-mm1-queue.md). An event log lets you check the difference between time waiting and total time in the system.
-- **[Graduate course: approximate a random path](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/stochastic-processes-graduate.md).** Use [Donsker's principle](central-limit-theorems/donsker-s-invariance-principle/donsker-invariance-principle.md) and [Brownian reflection](stochastic-calculus/strong-markov-property-and-reflection-principle/reflection-principle.md) to predict a barrier crossing. Continue to stochastic integration and benchmark a simulated diffusion against the [exact mean-reverting transition](stochastic-calculus/ornstein-uhlenbeck-process/ornstein-uhlenbeck-process-from-a-deterministic-start.md).
+- **[Undergraduate course: model a service desk](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/stochastic-processes-undergraduate.md).** Start with [finite-chain hitting probabilities](markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md), use [renewal rewards](point-processes/renewal-processes/renewal-reward-theorem.md) to measure uptime, then predict [customer delay](queueing-theory/markovian-queues/waiting-time-in-the-mm1-queue.md). An event log lets you check the difference between time waiting and total time in the system.
+- **[Graduate course: approximate a random path](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/stochastic-processes-graduate.md).** Use [Donsker's principle](central-limit-theorems/donsker-s-invariance-principle/donsker-invariance-principle.md) and [Brownian reflection](stochastic-calculus/markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/reflection-principle.md) to predict a barrier crossing. Continue to stochastic integration and benchmark a simulated diffusion against the [exact mean-reverting transition](stochastic-calculus/ornstein-uhlenbeck-process/ornstein-uhlenbeck-process-from-a-deterministic-start.md).
 
 ## Explore probability
 
@@ -27,7 +27,7 @@ rectangle of fixed aspect ratio away from $0$ and $1$. [Correlation inequalities
 supply the [Harris–FKG and van den Berg–Kesten inequalities](correlation-inequalities/harris-fkg-bk/README.md) and
 [Reimer's inequality](correlation-inequalities/reimer-inequality/README.md), and
 [high-dimensional probability](high-dimensional-probability/README.md) has bounds on the
-[KLS constant](high-dimensional-probability/kannan-lov-sz-simonovits-conjecture/README.md) of log-concave laws.
+[KLS constant](high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/kannan-lov-sz-simonovits-conjecture/README.md) of log-concave laws.
 
 [Distributions](distributions/README.md), the second largest field, works out the moments, mass functions and tails of
 named laws. About a sixth of the subject is statistics: [hypothesis testing](hypothesis-testing/README.md),
@@ -52,7 +52,7 @@ Kaplan–Meier estimator and the Cox proportional hazards model.
 - [Branching processes](branching-processes/README.md)
 - [Brownian motion and stochastic calculus](stochastic-calculus/README.md)
 - [Point processes and stationary processes](point-processes/README.md)
-- [Random fields on lattices](random-fields/README.md)
+- [Random fields](random-fields/README.md)
 - [Percolation](percolation/README.md)
 - [Correlation inequalities and stochastic domination](correlation-inequalities/README.md)
 - [High-dimensional and geometric probability](high-dimensional-probability/README.md)
@@ -62,7 +62,8 @@ Kaplan–Meier estimator and the Cox proportional hazards model.
 - [Nonparametric statistics and survival analysis](nonparametric-survival/README.md)
 - [Causal inference and missing data](causal-inference/README.md)
 - [Bayesian statistics](bayesian-statistics/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Markov kernels and disintegration](kernels/README.md)
+- [Unsorted yet](not-yet-classified/README.md)
 
 - [Queueing theory](queueing-theory/README.md)
 
