@@ -10,7 +10,12 @@ module
 import MathlibExt.GameTheory.LemkeHowson.EndpointPartners
 
 /-! Two squares give four completely labelled pairs. The missing label determines
-whether a pivot path exchanges the first bits or the second bits. -/
+whether a pivot path exchanges the first bits or the second bits.
+
+Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
+lecture notes of 8 September 2016, §6.7, pp. 176–178, explains the endpoint pairing in nondegenerate
+bimatrix games. The two Boolean square graphs, their four labels and the partner checks for
+missing labels 0 and 2 are constructed here, not taken from a game in the notes. -/
 
 open MathlibExt.GameTheory.LemkeHowson SimpleGraph
 
