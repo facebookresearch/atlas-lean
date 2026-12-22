@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/binary-pinsker-of-mem-icc.md"}], "id": "af_d9fdaa790c57d2858a5aed1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.Pinsker.binary_pinsker_of_mem_Icc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/is-locally-asymptotically-stable-on-of-d.md"}], "id": "af_8ce3e38160062558fc0e4d8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.FixedPointStability.isLocallyAsymptoticallyStableOn_of_dist_le_mul"}}]}

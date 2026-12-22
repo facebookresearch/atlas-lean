@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/distance-of-a-quantum-code/distance-le.md"}], "id": "af_6072b8b3865a86f56c6a62b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.QuantumCode.IsNKDQuantumCode.distance_le"}}]}

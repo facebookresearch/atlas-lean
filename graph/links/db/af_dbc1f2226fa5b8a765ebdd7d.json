@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/quotient-hom-colimit/gamma-iso-quotient-hom-colimit.md"}], "id": "af_dbc1f2226fa5b8a765ebdd7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.gammaIsoQuotientHomColimit"}}]}

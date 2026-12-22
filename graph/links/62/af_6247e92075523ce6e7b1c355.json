@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/star-hull-finite/shf-coord-mem-proj.md"}], "id": "af_6247e92075523ce6e7b1c355", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.shf_coord_mem_proj"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/from-diag.md"}], "id": "af_2171f848d5bc0bc3797b3bbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Waldhausen.SConstruction.fromDiag"}}]}

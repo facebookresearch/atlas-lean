@@ -1,6 +1,6 @@
 # Property Testing of Graphs and Boolean Functions
 
-- [Affinity testing and its Fourier formula](affinity-testing.md)
+- [Four-query affinity test](affinity-testing.md)
 - [Property testing in the dense graph model](dense-graph-property-testing-model.md)
 - [Homomorphism testing over finite abelian groups and plurality correction](homomorphism-testing-over-finite-abelian-groups.md)
 - [The edge tester for monotonicity of Boolean functions](edge-tester-for-monotonicity.md)
@@ -11,7 +11,7 @@
 - [Linearity testing: amplification and three queries are necessary](linearity-testing-query-bounds.md)
 - [Bounded-degree graph property testing model](bounded-degree-graph-property-testing-model.md)
 - [Square-root query lower bound for bounded-degree bipartiteness testing](goldreich-ron-bipartiteness-testing-lower-bound.md)
-- [Alon–Fischer–Newman–Shapira characterization of testable dense graph properties](afns-regularity-characterization-of-dense-graph-testing.md)
+- [Regularity characterization of testable graph properties](regularity-characterization-of-testability/README.md)
 - [Rejects](rejects.md)
 - [Rejection Rate](rejection-rate.md)
 - [Vote](vote.md)

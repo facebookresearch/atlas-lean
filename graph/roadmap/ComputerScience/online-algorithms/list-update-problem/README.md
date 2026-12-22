@@ -59,5 +59,5 @@
 
 ## Related topics
 
-- [Amortized analysis](../../data-structures/amortized-analysis/README.md): the potential
+- [Amortized analysis](../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/README.md): the potential
   method behind the move-to-front analysis.

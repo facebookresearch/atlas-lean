@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/chiu-jain-aimd-congestion-control/aiad-step.md"}], "id": "af_86a0f5a76e5499c7743f96a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.Aimd.aiadStep"}}]}

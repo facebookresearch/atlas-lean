@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/schwarz-pick-lemma/a-schwarz-bound-from-several-prescribed-zeros.md"}], "id": "af_26388144b2e58ffbdf168042", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Complex.norm_le_norm_of_mapsTo_ball", "relation": "variant"}]}}}

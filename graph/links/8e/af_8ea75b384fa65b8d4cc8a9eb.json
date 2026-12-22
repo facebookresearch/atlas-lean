@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/overpartitions-into-odd-parts/exists-has-prod-odd-distincts.md"}], "id": "af_8ea75b384fa65b8d4cc8a9eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.Partition.exists_hasProd_oddDistincts"}}]}

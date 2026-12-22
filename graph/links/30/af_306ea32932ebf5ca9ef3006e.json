@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/integer-coefficients/integer-bernstein-simultaneous-necessary.md"}], "id": "af_306ea32932ebf5ca9ef3006e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.integerBernstein_simultaneous_necessary"}}]}

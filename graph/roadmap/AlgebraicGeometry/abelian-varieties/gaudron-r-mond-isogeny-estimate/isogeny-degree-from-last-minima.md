@@ -6,8 +6,8 @@ each $A_i$ is simple over $K$, $A_i$ and $A_j$ are not isogenous over $K$ for $i
 and $A'' = \prod_{i=1}^t A_i^{n_i}$ are isogenous over $K$. Put $g_i = \dim A_i$, $d_i =
 \operatorname{rk}_\mathbb{Z} \operatorname{End}_K(A_i)$ and $g = \dim A = \sum_{i=1}^t n_i g_i$. For
 an abelian variety $C$ over $K$ let $Z(C) = (C \times \widehat C)^4$, with $\widehat C$ the
-[dual abelian variety](../dual-abelian-variety.md). Fix principal polarizations of $Z(A)$, $Z(A')$
-and $Z(A_i)$ over $K$, which exist by [Zarhin's trick](../zarhin-trick.md), give $Z(A'') \simeq
+[dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md). Fix principal polarizations of $Z(A)$, $Z(A')$
+and $Z(A_i)$ over $K$, which exist by [Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md), give $Z(A'') \simeq
 \prod_{i=1}^t Z(A_i)^{n_i}$ the product polarization, and let
 
 $$\Lambda = \Lambda\bigl(\operatorname{Hom}_K(Z(A''), Z(A))\bigr), \quad \Lambda' =
@@ -17,7 +17,7 @@ $$\Lambda = \Lambda\bigl(\operatorname{Hom}_K(Z(A''), Z(A))\bigr), \quad \Lambda
 be the last minima for the [Rosati metrics](rosati-metric-on-homomorphisms.md) of these principal
 polarizations. Fix also ample invertible sheaves $L_i$ on $A_{i, \bar K}$ and $\widehat L_i$ on
 $\widehat A_{i, \bar K}$, over an algebraic closure $\bar K$ of $K$, whose
-[polarizations](../polarization.md) $\phi_{L_i}$ and $\phi_{\widehat L_i}$ are defined over $K$ and
+[polarizations](../rigidity-line-bundles-and-duality/polarization.md) $\phi_{L_i}$ and $\phi_{\widehat L_i}$ are defined over $K$ and
 such that $\phi_{L_i} \circ \phi_{\widehat L_i}$ is multiplication by an integer, and put
 
 $$V_i = \operatorname{vol}(\operatorname{End}_K A_i), \qquad W_i = \Bigl(\frac{h^0(A_i,
@@ -76,8 +76,8 @@ This node is still to be broken down. A good expansion states and links:
   Martinet's *Perfect lattices in Euclidean spaces*, Theorem 2.6.8), whose first inequality is
   [Minkowski's bound for the first minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum-le-sqrt-finrank-mul-covolu.md);
 - the avoidance lemma 3.2 (p. 2070), which gives an isogeny of degree at most $(2g)^g \frac{h^0(A,
-  L)}{h^0(B, M)} \Lambda(\operatorname{Hom}_K(A, B))^{2g}$ from the Siegel avoidance lemma of
-  Gaudron and Rémond (*Lemmes de Siegel d'évitement*, Théorème 1.1);
+  L)}{h^0(B, M)} \Lambda(\operatorname{Hom}_K(A, B))^{2g}$ from the [Siegel avoidance lemma of
+  Gaudron and Rémond](siegel-avoidance-for-lattices.md) (*Lemmes de Siegel d'évitement*, Théorème 1.1);
 - the isogeny theorem for simple abelian varieties (Proposition 4.1 (1), pp. 2072–2073);
 - the class index lemma and the isogenies between an abelian subvariety of $A^N$ and a power of $A$
   (Lemmes 4.8 and 5.3, Proposition 5.4, pp. 2079–2083, after Masser and Wüstholz, *Factorization
@@ -92,22 +92,24 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for the last
   minima $\Lambda$, $\Lambda'$ and $\Lambda_i$
-- [Zarhin's trick](../zarhin-trick.md), for the principal polarizations of $Z(A)$, $Z(A')$ and
+- [Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md), for the principal polarizations of $Z(A)$, $Z(A')$ and
   $Z(A_i)$
-- [Dual abelian variety](../dual-abelian-variety.md), for $\widehat C$
+- [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\widehat C$
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and their degree
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $K$
-- [Polarization](../polarization.md), for the auxiliary polarizations $L_i$ and $\widehat L_i$
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md), for the auxiliary polarizations $L_i$ and $\widehat L_i$
 
 ## Proof depends on
 
+
 - [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for the lattices
   of homomorphisms with their Rosati metrics
-- [Zarhin's trick](../zarhin-trick.md), for the principal polarizations, which make the bounds
+- [Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md), for the principal polarizations, which make the bounds
   independent of the polarizations of $A$ and $A'$
 - [The covolume of a lattice is at most a power of its last
   minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/covolume-le-last-minimum-pow.md), for $\operatorname{vol}(\Gamma) \le
   \Lambda(\Gamma)^n$ in item 3 (Lemme 6.1)
+- [Siegel avoidance in a normed lattice](siegel-avoidance-for-lattices.md)
 
 ## Sources
 

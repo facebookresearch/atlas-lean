@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/top-k-query-processing/boolean-retrieval-and-inverted-indexes/bool-query.md"}], "id": "af_33b3ce70b0fdd603045ba341", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.BoolQuery"}}]}

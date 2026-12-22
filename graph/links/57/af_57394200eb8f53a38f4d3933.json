@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/circuit-satisfiability/to-fin.md"}], "id": "af_57394200eb8f53a38f4d3933", "object": [{"location": {"declaration": "Cslib.Circuits.Wire.toFin"}}]}

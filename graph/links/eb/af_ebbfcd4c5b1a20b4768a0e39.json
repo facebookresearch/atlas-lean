@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/not-is-lyapunov-stable-of-neg.md"}], "id": "af_ebbfcd4c5b1a20b4768a0e39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.not_isLyapunovStable_of_neg"}}]}

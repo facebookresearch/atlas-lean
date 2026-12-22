@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/respiration/alveolar-ventilation.md"}], "id": "af_fef02ebfead1f7ac79dae6aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Physiology.MinuteAlveolarVentilation.alveolarVentilation"}}]}
