@@ -14,8 +14,8 @@ $$ E_*=N^2\frac{1+|a|^2}{1-|a|^2},\qquad \int v\,dm=N.$$
 
 ## Depends on
 
-- [Blaschke products](../../analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-product.md): the class of maps $B$, here with finitely many zeros (degree $N$, zeros counted with multiplicity).
-- [Blaschke factors](../../analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-factor.md): $\phi_a$ is, up to a unimodular constant, the Blaschke factor with zero $a$, and it appears in the extremal maps $B_\gamma$.
+- [Blaschke products](blaschke-product.md): the class of maps $B$, here with finitely many zeros (degree $N$, zeros counted with multiplicity).
+- [Blaschke factors](blaschke-factor.md): $\phi_a$ is, up to a unimodular constant, the Blaschke factor with zero $a$, and it appears in the extremal maps $B_\gamma$.
 
 ## Proof depends on
 

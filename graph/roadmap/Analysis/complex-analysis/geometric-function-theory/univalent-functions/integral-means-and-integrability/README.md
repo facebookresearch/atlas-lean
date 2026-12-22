@@ -4,7 +4,6 @@
 - [Kraetzer's conjecture at minus one](inverse-first-power-integral-means.md)
 - [Uniform form of Brennan's conjecture](inverse-square-integral-means.md)
 - [Brennan's conjecture as the value of the integral means spectrum at minus two](inverse-square-spectrum.md)
-- [Least boundary-speed energy for finite Blaschke products](least-speed-energy-for-finite-blaschke-products.md)
 - [Koebe-map witnesses for the four Brennan endpoints](koebe-brennan-endpoints.md)
 - [Kraetzer's conjecture](kraetzer-spectrum-counterexample-minus-one.md)
 - [Brennan's conjecture for univalent maps of the disk](univalent-disk-area-integrability.md)
