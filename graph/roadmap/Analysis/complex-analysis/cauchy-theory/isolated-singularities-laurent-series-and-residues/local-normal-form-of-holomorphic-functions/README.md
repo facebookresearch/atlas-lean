@@ -18,3 +18,4 @@
 - [Minimum-modulus theorem at a local minimum](minimum-modulus-at-a-local-minimum.md)
 - [Order of vanishing as a local factorisation](analytic-order-eq-nat-cast.md)
 - [Order of a meromorphic function as a local factorisation](meromorphic-order-eq-int-iff.md)
+- [A pole becomes a reciprocal power in a local coordinate](a-pole-becomes-a-reciprocal-power-in-a-local-coordinate.md)
