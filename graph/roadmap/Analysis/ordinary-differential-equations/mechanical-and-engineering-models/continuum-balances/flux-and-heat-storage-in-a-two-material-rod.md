@@ -24,14 +24,14 @@ where $|\cdot|$ denotes length and $\triangle$ is symmetric difference. At every
 
 ## Depends on
 
-- [Weak solution of a divergence-form elliptic equation](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-solution-on.md): the forcing is uniform, and the weak Dirichlet equation is $\int_0^L\rho^{-1}u'\varphi'\,dx=\int_0^L\varphi\,dx$. No derivative of the material coefficient or finite-interface assumption is made.
-- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md): rescale the unit interval to $(0,L)$. An $H^1$ function has a representative equal to a constant plus the integral of its weak derivative, and it belongs to $H^1_0$ exactly when both endpoint values vanish. This applies to the temperature and tests, and the $H^1$ characterization applies to the flux once its distributional derivative is known. The boundary temperatures are prescribed, not the flux.
+- [Weak solution of a divergence-form elliptic equation](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-solution-on.md): the forcing is uniform, and the weak Dirichlet equation is $\int_0^L\rho^{-1}u'\varphi'\,dx=\int_0^L\varphi\,dx$. No derivative of the material coefficient or finite-interface assumption is made.
+- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-h10.md): rescale the unit interval to $(0,L)$. An $H^1$ function has a representative equal to a constant plus the integral of its weak derivative, and it belongs to $H^1_0$ exactly when both endpoint values vanish. This applies to the temperature and tests, and the $H^1$ characterization applies to the flux once its distributional derivative is known. The boundary temperatures are prescribed, not the flux.
 
 ## Proof depends on
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 - [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md)
-- [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Expansion
 
