@@ -12,6 +12,7 @@ public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import MathlibExt.Analysis.Complex.HaymanProblem694SourceFormulationDefs
 public import Batteries.Util.ProofWanted
 
 @[expose] public section
@@ -19,10 +20,6 @@ public import Batteries.Util.ProofWanted
 open Metric Set MeasureTheory
 
 namespace MathlibExt.Analysis.HaymanProblem694SourceFormulationWanted
-
-/-- An open connected subset of the complex plane. -/
-def IsPlaneDomain (Ω : Set ℂ) : Prop :=
-  IsOpen Ω ∧ IsConnected Ω
 
 /-- The domain is open, connected and simply connected, with at least two boundary points in `ℂ`. -/
 def IsAdmissibleDomain (Ω : Set ℂ) : Prop :=

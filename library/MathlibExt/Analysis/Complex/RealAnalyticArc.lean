@@ -5,15 +5,22 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import MathlibExt.Analysis.Complex.ContinuousHolomorphicOffAxesEntire
-public import WantedExt.Analysis.HaymanProblem694SourceFormulationWanted
+public import MathlibExt.Analysis.Complex.HaymanProblem694SourceFormulationDefs
 
-@[expose] public section
+/-!
+# A real-analytic plane arc and its two sides
+
+A real-analytic arc $C \subseteq \mathbb{C}$ is the image of a real interval $(a, b)$ under an
+injective holomorphic map $\varphi$ on a domain $V$ with $V \cap \mathbb{R} = (a, b)$. Its two
+sides in this chart are the images under $\varphi$ of the parts of $V$ above and below the real
+axis.
+-/
+
+public section
 
 open Set
 open MathlibExt.Analysis.Complex.ContinuousHolomorphicOffAxesEntireWanted
@@ -34,7 +41,7 @@ Source: Jiří Lebl, *Guide to Cultivating Complex Analysis: Working the Complex
 version 1.10 (November 5, 2026), §10.1, Definition 10.1.2, p. 221 and the first paragraph
 of p. 222, https://www.jirka.org/ca/ca.pdf.
 -/
-public def_wanted realAnalyticArcAndSides :
+public def realAnalyticArcAndSides :
     {arcAndSides : Set ℂ → Set ℂ → Set ℂ → Prop //
       ∀ C Cplus Cminus, arcAndSides C Cplus Cminus ↔
         ∃ (V : Set ℂ) (a b : ℝ) (φ : ℂ → ℂ),
@@ -44,6 +51,7 @@ public def_wanted realAnalyticArcAndSides :
           InjOn φ V ∧
           C = φ '' (Complex.ofReal '' Ioo a b) ∧
           Cplus = φ '' {z ∈ V | 0 < z.im} ∧
-          Cminus = φ '' {z ∈ V | z.im < 0}}
+          Cminus = φ '' {z ∈ V | z.im < 0}} :=
+  ⟨_, fun _ _ _ => Iff.rfl⟩
 
 end WantedExt.Analysis.RealAnalyticArcWanted
