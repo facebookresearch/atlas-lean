@@ -147,12 +147,11 @@ private lemma integrable_abs_sub_pdf {v : ℝ≥0} (hv : v ≠ 0) (μ a : ℝ) :
     (integrable_pdf_mul_iff hv).mpr hb
 
 
-/-- **Stein's lemma** for the normal law `N(μ, v)`, `v > 0`: if `g` is differentiable with
-derivative `g'` and `g`, `(z - μ) g z` and `g'` are integrable, then
-`𝔼[(z - μ) g z] = v 𝔼[g' z]` (Stein 1981, Lemma 1). -/
-theorem integral_sub_mul_gaussianReal {μ : ℝ} {v : ℝ≥0} (_hv : v ≠ 0) {g g' : ℝ → ℝ}
-    (hg : ∀ x, HasDerivAt g (g' x) x) (_hgi : Integrable g (gaussianReal μ v))
-    (_hxg : Integrable (fun x => (x - μ) * g x) (gaussianReal μ v))
+/-- **Stein's lemma** for the normal law `N(μ, v)` (any `v ≥ 0`): if `g` is differentiable with
+integrable derivative `g'`, then `𝔼[(z - μ) g z] = v 𝔼[g' z]` (Stein 1981, Lemma 1; allowing
+`v = 0` and dropping explicit integrability of `g` and `(z - μ) g z` is derived here). -/
+theorem integral_sub_mul_gaussianReal {μ : ℝ} {v : ℝ≥0} {g g' : ℝ → ℝ}
+    (hg : ∀ x, HasDerivAt g (g' x) x)
     (hg' : Integrable g' (gaussianReal μ v)) :
     ∫ x, (x - μ) * g x ∂gaussianReal μ v = v * ∫ x, g' x ∂gaussianReal μ v := by
   exact (ProbabilityTheory.integrable_and_integral_sub_mul_gaussianReal μ v hg hg').2
@@ -250,18 +249,16 @@ theorem selectionDifferential_eq_mul_deriv_log {W : ℝ → ℝ} (hWm : Measurab
   field_simp
 
 /-- **The Lande–Arnold selection gradient** for one normally distributed trait: for a
-differentiable bounded fitness function with integrable derivative, `β = S / v = 𝔼[W' z] / w̄`,
-the average slope of relative fitness `W / w̄` (Lande–Arnold 1983). -/
+differentiable fitness function with integrable derivative, `β = S / v = 𝔼[W' z] / w̄`,
+the average slope of relative fitness `W / w̄` (Lande–Arnold 1983; dropping boundedness of `W` is
+derived here). -/
 theorem selectionDifferential_div_eq {W W' : ℝ → ℝ} (hW : ∀ z, HasDerivAt W (W' z) z)
-    (hWb : ∃ C, ∀ z, |W z| ≤ C) {μ : ℝ} {v : ℝ≥0} (hv : v ≠ 0)
+    {μ : ℝ} {v : ℝ≥0} (hv : v ≠ 0)
     (hW' : Integrable W' (gaussianReal μ v)) :
     selectionDifferential W μ v / v = (∫ z, W' z ∂gaussianReal μ v) / meanFitness W μ v := by
-  have hWm : Measurable W :=
-    (continuous_iff_continuousAt.mpr (fun x => (hW x).continuousAt)).measurable
   have hvR : (v : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr hv
   unfold selectionDifferential
-  rw [integral_sub_mul_gaussianReal hv hW (integrable_bounded hWm hWb μ v)
-    (integrable_sub_mul_bounded hWm hWb μ v) hW']
+  rw [integral_sub_mul_gaussianReal hW hW']
   calc
     _ = ((v : ℝ) / v) * ((∫ z, W' z ∂gaussianReal μ v) / meanFitness W μ v) := by
       ring
