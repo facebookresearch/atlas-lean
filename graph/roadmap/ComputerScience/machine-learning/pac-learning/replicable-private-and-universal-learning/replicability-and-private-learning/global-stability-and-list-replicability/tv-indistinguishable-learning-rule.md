@@ -10,8 +10,11 @@ where $S$ and $S'$ are independent and $d_{\mathrm{TV}}$ is the total variation 
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
-- [Global stability and list replicability of learning rules](global-stability-and-list-replicability.md)
+- [Total variation distance between finite measures](../../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

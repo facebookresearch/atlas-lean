@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/laplace-and-exponential-mechanisms/exp-mechanism.md"}], "id": "af_9ee6867c373359d713b13ad1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.expMechanism"}}]}

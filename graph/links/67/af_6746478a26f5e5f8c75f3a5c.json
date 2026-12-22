@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/invariant-fraction-field/coeff-act.md"}], "id": "af_6746478a26f5e5f8c75f3a5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.Mumford.AmbientSemilinearAut.coeffAct"}}]}

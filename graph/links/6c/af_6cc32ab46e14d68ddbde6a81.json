@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/valuative-fano-geometry/top-stalk-map.md"}], "id": "af_6cc32ab46e14d68ddbde6a81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ValuativeFanoGeometry.topStalkMap"}}]}

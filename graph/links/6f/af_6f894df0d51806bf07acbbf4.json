@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/stable-interval-graded/stable-interval-abutment.md"}], "id": "af_6f894df0d51806bf07acbbf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.stableIntervalAbutment"}}]}

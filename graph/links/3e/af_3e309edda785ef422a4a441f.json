@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/integral-operators-with-continuous-kernels/kernel-extend.md"}], "id": "af_3e309edda785ef422a4a441f", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.KernelOperator.kernelExtend"}}]}

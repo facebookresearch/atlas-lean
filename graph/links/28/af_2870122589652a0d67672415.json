@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/mem-language-from-of-mem-rules.md"}], "id": "af_2870122589652a0d67672415", "object": [{"location": {"declaration": "Cslib.Decidability.Regularity.mem_languageFrom_of_mem_rules"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/lifting-properties-and-factorization-systems/homotopy-extension/inr-comparison.md"}], "id": "af_37cf89e10c85b053d5790f80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IntervalHomotopyExtension.inr_comparison"}}]}

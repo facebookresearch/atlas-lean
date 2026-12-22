@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/smooth-maps-between-manifolds/cont-mdiff-homotopic-rel-iff-exists-cont.md"}], "id": "af_ae9ead4780756af67a8cce2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.contMDiffHomotopicRel_iff_exists_contMDiffOn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/vertex-covers/indep-finsets.md"}], "id": "af_8c42110859bb2ff2b97a93e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.indepFinsets"}}]}

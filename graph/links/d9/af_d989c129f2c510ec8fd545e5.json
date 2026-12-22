@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/rank-and-the-von-neumann-hierarchy/cumulative-hierarchy.md"}], "id": "af_d989c129f2c510ec8fd545e5", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "ZFSet.vonNeumann", "relation": "variant"}]}, "org.autoform": {"not_ready": true}}}

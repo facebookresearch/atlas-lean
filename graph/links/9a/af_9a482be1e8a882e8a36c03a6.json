@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/second-order-sequences/leonardo-numbers/gen-leonardo-rec.md"}], "id": "af_9a482be1e8a882e8a36c03a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.genLeonardo_rec"}}]}

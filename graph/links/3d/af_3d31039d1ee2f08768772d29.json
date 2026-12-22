@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/the-wedge-map-on-exterior-powers-of-sheaves-of-m/wedge-vec.md"}], "id": "af_3d31039d1ee2f08768772d29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Modules.wedgeVec"}}]}

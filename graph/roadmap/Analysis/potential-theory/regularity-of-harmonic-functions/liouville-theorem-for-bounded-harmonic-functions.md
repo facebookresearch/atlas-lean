@@ -4,13 +4,13 @@ Let $n \ge 1$ and let $u \in C^2(\mathbb{R}^n)$ be harmonic on $\mathbb{R}^n$ an
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Bounded functions](../../partial-differential-equations/singularity-formation-for-the-euler-equations/is-bounded-fun.md)
 
 ## Proof depends on
 
 - [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md): the case $k = 1$, on balls of every radius.
-- [Zero derivative on an interval gives a constant](../../real-functions/differential-calculus/functions-with-zero-fourth-derivative-on-an-inte/eq-of-deriv-eq-zero-on-ioo.md): applied on line segments after Hunter shows that the gradient vanishes.
+- [Zero derivative on an interval gives a constant](../../real-functions/differential-calculus/smooth-functions-and-higher-derivatives/functions-with-zero-fourth-derivative-on-an-inte/eq-of-deriv-eq-zero-on-ioo.md): applied on line segments after Hunter shows that the gradient vanishes.
 
 ## Related topics
 

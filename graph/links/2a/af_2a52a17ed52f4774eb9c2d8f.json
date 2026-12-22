@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/kernel-ridge-regression-and-gblup/kernel-ridge-fit-eq-mul-vec-ridge-estima.md"}], "id": "af_2a52a17ed52f4774eb9c2d8f", "object": [{"location": {"declaration": "Cslib.MachineLearning.GBLUP.kernelRidgeFit_eq_mulVec_ridgeEstimate"}}]}

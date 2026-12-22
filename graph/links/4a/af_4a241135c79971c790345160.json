@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/clock-step.md"}], "id": "af_4a241135c79971c790345160", "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.clockStep"}}]}

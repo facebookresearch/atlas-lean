@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/shor-factoring/is-shor-output.md"}], "id": "af_1f0da2d56969e9c883c6e8cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.ShorFactoringWanted.IsShorOutput"}}]}

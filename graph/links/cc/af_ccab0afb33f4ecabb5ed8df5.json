@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure-real-singleton.md"}], "id": "af_ccab0afb33f4ecabb5ed8df5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonWeakConvergence.poissonProbMeasure_real_singleton"}}]}

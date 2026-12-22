@@ -5,19 +5,19 @@ The set of indices of programs that halt on every input is $\Pi^0_2$-complete, a
 Fix the standard numbering $(\varphi_e)_{e\in\mathbb N}$ of codes of the partial computable functions, as on the linked definition pages, write $W_e=\mathrm{dom}(\varphi_e)$, and use many-one reductions $\le_m$ and $\Gamma$-m-completeness as on the page on the [emptiness index set](emptiness-index-set-is-pi01-complete.md).
 
 **Theorem.**
-1. The [totality index set](../../computability/totality-problem-for-programs/total-code.md) $\mathrm{TOT}=\{e : W_e=\mathbb N\}$ is $\Pi^0_2$-m-complete.
-2. The [finiteness index set](../../computability/finiteness-problem-for-programs/finite-code.md) $\mathrm{FIN}=\{e : W_e\text{ is finite}\}$ is $\Sigma^0_2$-m-complete.
+1. The [totality index set](../../computability/undecidable-properties-of-programs/totality-problem-for-programs/total-code.md) $\mathrm{TOT}=\{e : W_e=\mathbb N\}$ is $\Pi^0_2$-m-complete.
+2. The [finiteness index set](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/finite-code.md) $\mathrm{FIN}=\{e : W_e\text{ is finite}\}$ is $\Sigma^0_2$-m-complete.
 
 (Proposition 40.2 of the notes.)
 
-Neither set is recognizable nor co-recognizable ([totality is not recognizable](../../computability/totality-problem-for-programs/not-tm2-recognizable-total.md), [totality is not co-recognizable](../../computability/totality-problem-for-programs/not-tm2-co-recognizable-total.md), [finiteness is not recognizable](../../computability/finiteness-problem-for-programs/not-tm2-recognizable-finite.md), [finiteness is not co-recognizable](../../computability/finiteness-problem-for-programs/not-tm2-co-recognizable-finite.md)); the theorem locates both exactly in the hierarchy.
+Neither set is recognizable nor co-recognizable ([totality is not recognizable](../../computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-recognizable-total.md), [totality is not co-recognizable](../../computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-co-recognizable-total.md), [finiteness is not recognizable](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/not-tm2-recognizable-finite.md), [finiteness is not co-recognizable](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/not-tm2-co-recognizable-finite.md)); the theorem locates both exactly in the hierarchy.
 
 ## Depends on
 
 - [The arithmetical class $\Pi_n$](is-pi.md)
 - [The arithmetical class $\Sigma_n$](is-sigma.md)
-- [Total codes](../../computability/totality-problem-for-programs/total-code.md)
-- [Codes with finite domain](../../computability/finiteness-problem-for-programs/finite-code.md)
+- [Total codes](../../computability/undecidable-properties-of-programs/totality-problem-for-programs/total-code.md)
+- [Codes with finite domain](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/finite-code.md)
 
 ## Proof depends on
 

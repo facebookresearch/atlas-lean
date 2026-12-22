@@ -18,16 +18,16 @@ In particular, if $Qf=0$, then $f(X_t)$ is a martingale. For a birth–death cha
 
 - [Rate matrix](../rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 - [Canonical finite-chain path](ctmc-path.md)
-- [Natural filtration of a process](../../../stochastic-calculus/blumenthal-zero-one-law/natural-filtration.md)
-- [Conditional expectation](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Natural filtration of a process](../../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/blumenthal-zero-one-law/natural-filtration.md)
+- [Conditional expectation](../../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 
 - [Conditional expectation of a finite-chain state function](conditional-expectation-of-finite-ctmc-state-function.md)
 - [Joint measurability of the path](measurable-ctmc-path-uncurry.md) and [non-explosion](ae-tendsto-ctmc-jump-time.md)
 - [Kolmogorov backward equation](../the-transition-semigroup-of-a-finite-continuous/has-deriv-at-ctmc-transition-backward.md) and [commutation with the transition matrix](../the-transition-semigroup-of-a-finite-continuous/commute-ctmc-transition.md)
-- [Fubini's theorem](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
-- [Uniqueness of the conditional expectation](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)
+- [Fubini's theorem](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [Uniqueness of the conditional expectation](../../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)
 
 ## Informally uses
 
