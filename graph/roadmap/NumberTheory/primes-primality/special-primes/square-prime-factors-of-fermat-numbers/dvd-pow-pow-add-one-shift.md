@@ -1,7 +1,7 @@
 # Divisibility of later generalized Fermat numbers
 
 For natural numbers $a$, $b$ and $m$
-write $F_m(a, b) = a^{b^m} + 1$. Let $a, b, D \ge 2$ and $n$ be natural numbers such that $D$
+write $F_m(a, b) = a^{b^m} + 1$. Let $a, b, D, n$ be natural numbers such that $D$
 divides $F_n(a, b)$. If $b$ is odd, then $D$ divides $F_{n+k}(a, b)$ for every $k \ge 1$. If $b$
 is even and $D \ge 3$, then $D$ does not divide $F_{n+k}(a, b)$ for any $k \ge 1$.
 
@@ -11,4 +11,4 @@ $k = 1$, $2$ divides both $F_0(3, 2) = 4$ and $F_1(3, 2) = 10$.
 
 ## Sources
 
-- Klaška, *Several Notes on Jakóbczyk's Hypothesis on Fermat Numbers*, INTEGERS 26 (2026), Article A77, Theorem 7.
+- Klaška, *Several Notes on Jakóbczyk's Hypothesis on Fermat Numbers*, INTEGERS 26 (2026), Article A77, Theorem 7. The source assumes $a, b, D \ge 2$; the statement without these bounds is derived here.
