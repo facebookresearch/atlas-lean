@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/multi-purpose-machine-scheduling/well-formed-4.md"}], "id": "af_7c9fcd8d68fd5f1be22e3270", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopMakespan.WellFormed"}}]}

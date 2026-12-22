@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-cone-sources/cone-apex-map.md"}], "id": "af_5879ca16a7b32f0e5ee376dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumConeSources.coneApexMap"}}]}

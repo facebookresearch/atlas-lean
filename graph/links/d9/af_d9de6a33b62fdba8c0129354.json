@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-models/mapped-augmentation-vertical-zero.md"}], "id": "af_d9de6a33b62fdba8c0129354", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.mappedAugmentation_vertical_zero"}}]}

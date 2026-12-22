@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/ideal-quotient/is-two-sided.md"}], "id": "af_6c61ae85bbff8ca9aa7b04bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarSubalgebra.IsTwoSided"}}]}

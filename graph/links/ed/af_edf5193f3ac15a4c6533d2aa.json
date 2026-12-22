@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/celsius-to-kelvin-sub-celsius-to-kelvin.md"}], "id": "af_edf5193f3ac15a4c6533d2aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantityCalculus.celsiusToKelvin_sub_celsiusToKelvin"}}]}

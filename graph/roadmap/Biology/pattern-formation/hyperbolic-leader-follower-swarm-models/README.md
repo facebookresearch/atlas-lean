@@ -8,5 +8,4 @@ One-dimensional hyperbolic (correlated random walk) models of swarms in which in
 - [Densities](densities.md)
 - [Admissible](admissible.md)
 - [Is Classical Density](is-classical-density.md)
-- [Is Solution](is-solution.md)
 - [Mass conservation in the hyperbolic leader–follower swarm model](leader-follower-model-conservation.md)

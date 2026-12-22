@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/transition-apply.md"}], "id": "af_471de9312727d0a2a614cf9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.OrthantRandomWalk.transition_apply"}}]}

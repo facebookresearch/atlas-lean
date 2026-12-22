@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/signed-integer-regrading-and-homology-coordinate/signed-regrading-homology-iso-inv-quotie.md"}], "id": "af_3af20b1256a75ef04a3ea97c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.signedRegradingHomologyIso_inv_quotient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/recovery-susceptibility-zero.md"}], "id": "af_cae87c3472e76183450eddd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TimeSinceImmunizationSIR.recoverySusceptibility_zero"}}]}

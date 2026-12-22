@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/three-point-inclusion-exclusion-for-split-curren/hnw-mass-vanish.md"}], "id": "af_47cc1e5a6d1c8287fee1205d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Ising.hnw_mass_vanish"}}]}

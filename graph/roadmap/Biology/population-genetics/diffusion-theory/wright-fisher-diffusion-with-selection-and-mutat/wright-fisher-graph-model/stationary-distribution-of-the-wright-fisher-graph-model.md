@@ -28,8 +28,8 @@ whatever the selection coefficients: directional selection does not raise this b
 
 ## Depends on
 
-- [Backward generator of the Wright–Fisher diffusion with selection](../../wright-fisher-diffusion/generator.md)
-- [Kimura's fixation probability](../../wright-fisher-diffusion/kimura-fixation.md)
+- [Backward generator of the Wright–Fisher diffusion with selection](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator.md)
+- [Kimura's fixation probability](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
 - [Detailed balance](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/is-detailed-balance.md)
 
 ## Proof depends on

@@ -6,9 +6,9 @@ Let $N$ be Poisson with mean $M > 0$, and let $X_1, X_2, \dots$ be independent o
 
 ## Remarks
 
-The source's claims beyond the statement above. "Let $G(q)$ be the probability that the efficiency delivered by a single random technique is no greater than $q$. Recalling that the efficiency delivered by the technique is $z(\varphi)q_{s(\varphi)}^{\alpha}$, this is $G(q)=\int_{z_0}^{\infty}F\big((q/z)^{1/\alpha}\big)\,dH(z)$ (11)" (E. Oberfield, Econometrica 86 (2018) 559–589, Section 3, p. 573, equation (11); display set inline).
+The source's claims beyond the statement above. $G(q)$ is the probability that one random technique delivers an efficiency of at most $q$; since a technique delivers the efficiency $z(\varphi)q_{s(\varphi)}^{\alpha}$, $G(q)=\int_{z_0}^{\infty}F\big((q/z)^{1/\alpha}\big)\,dH(z)$ (11) (E. Oberfield, Econometrica 86 (2018) 559–589, Section 3, p. 573, equation (11); display set inline).
 
-"The law of large numbers implies that, with probability 1, $\Pr(q_j\le q)=F(q)$. Using the expression for $G(q)$ from (11) gives a fixed point problem for the CDF of efficiency $F$: $F(q)=e^{-M\int_{z_0}^{\infty}[1-F((q/z)^{1/\alpha})]\,dH(z)}$ (12)" (Oberfield, Section 3, p. 573, equation (12); footnote marker omitted; display set inline).
+By the law of large numbers, $\Pr(q_j\le q)=F(q)$ almost surely, and substituting the expression (11) for $G(q)$ turns this into a fixed-point equation for the efficiency CDF $F$: $F(q)=e^{-M\int_{z_0}^{\infty}[1-F((q/z)^{1/\alpha})]\,dH(z)}$ (12) (Oberfield, Section 3, p. 573, equation (12); footnote marker omitted; display set inline).
 
 ## Sources
 

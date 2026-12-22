@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/r-nyi-divergence/renyi-moment-with-density.md"}], "id": "af_c017dabda6e31595f2a30c70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RenyiDivergence.renyiMoment_withDensity"}}]}

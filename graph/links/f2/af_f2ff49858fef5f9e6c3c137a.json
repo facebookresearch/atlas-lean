@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-coherence/scalar-unit-iso-naturality.md"}], "id": "af_f2ff49858fef5f9e6c3c137a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.scalarUnitIso_naturality"}}]}

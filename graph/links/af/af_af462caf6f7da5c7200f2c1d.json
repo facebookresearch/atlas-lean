@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/basic/tensor-component-comp-tensor-component.md"}], "id": "af_af462caf6f7da5c7200f2c1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.tensorComponent_comp_tensorComponent"}}]}

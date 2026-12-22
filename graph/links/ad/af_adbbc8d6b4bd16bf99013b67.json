@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/erdos-problem775/clique-sizes.md"}], "id": "af_adbbc8d6b4bd16bf99013b67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem775Wanted.ThreeUniformHypergraph.cliqueSizes"}}]}

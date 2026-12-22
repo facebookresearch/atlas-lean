@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/pseudorandom-coins-from-a-prf.md"}], "id": "af_452b95b5a4f7f99ffa160056", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.pseudorandom_coins_from_prf"}}]}

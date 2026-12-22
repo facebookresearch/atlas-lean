@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/strict-mono-on-cdf-chi-square-measure-on.md"}], "id": "af_072d9e0cbc7589093ce0c658", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.strictMonoOn_cdf_chiSquareMeasure_one"}}]}

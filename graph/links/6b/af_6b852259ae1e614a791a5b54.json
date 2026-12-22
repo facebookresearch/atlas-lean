@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/geometric-unramified-evaluation/variety-unramified.md"}], "id": "af_6b852259ae1e614a791a5b54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricUnramifiedEvaluation.varietyUnramified"}}]}

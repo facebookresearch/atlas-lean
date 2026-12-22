@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/skyline-plot-estimates-of-population-size/variance-skyline-estimate.md"}], "id": "af_30683f31a04322345e717f6e", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.SkylineTimes.variance_skylineEstimate"}}]}

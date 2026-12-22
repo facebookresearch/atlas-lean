@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/cutting-stock/cutting-stock-feasible.md"}], "id": "af_db6e78137d78aae544b168d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CuttingStock.CuttingStockFeasible"}}]}

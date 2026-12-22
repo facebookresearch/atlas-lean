@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/percolation-on-product-graphs/bernoulli-law.md"}], "id": "af_49011d743a2174ae72b8726d", "object": [{"location": {"declaration": "MathlibExt.Probability.ProductBondPercolation.bernoulliLaw"}}]}

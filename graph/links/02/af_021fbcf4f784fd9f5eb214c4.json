@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/bracketed-price-adjustment/is-walrasian-equilibrium-of-excess-deman.md"}], "id": "af_021fbcf4f784fd9f5eb214c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.isWalrasianEquilibrium_of_excessDemand_zero"}}]}

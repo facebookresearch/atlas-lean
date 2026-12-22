@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/small-and-sparse-secret-lwe/secret-law.md"}], "id": "af_8dffaa3aaf19a0c1170d2ac3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.secretLaw"}}]}
