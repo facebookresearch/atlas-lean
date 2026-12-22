@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/similarities-and-generators/is-mobius-dilation.md"}], "id": "af_246e51b33c2c2a0fa0aec90c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Mobius.isMobius_dilation"}}]}

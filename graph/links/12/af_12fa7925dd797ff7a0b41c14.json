@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/open-addressing/linear-probe.md"}], "id": "af_12fa7925dd797ff7a0b41c14", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OpenAddressing.linearProbe"}}]}

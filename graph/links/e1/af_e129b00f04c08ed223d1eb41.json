@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/impossibility-domain/is-impossibility-domain-iff.md"}], "id": "af_e129b00f04c08ed223d1eb41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.BinaryAggregation.isImpossibilityDomain_iff"}}]}

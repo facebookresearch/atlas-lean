@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/canonical-and-subcanonical-topologies/representable-cocone.md"}], "id": "af_f66bdf460cb13f3e7ca30d45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.representableCocone"}}]}

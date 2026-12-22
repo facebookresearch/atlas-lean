@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/non-additivity-of-chain-linked-volume-measures/chained-index-two-links.md"}], "id": "af_d5f6ea2dea080847baf0dc2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.ChainedIndex.chainedIndexTwoLinks"}}]}

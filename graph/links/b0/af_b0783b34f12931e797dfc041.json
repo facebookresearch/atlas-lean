@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/random-response-of-a-first-order-mechanical-syst/damping-dim-exponent.md"}], "id": "af_b0783b34f12931e797dfc041", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.LinearRandomResponse.dampingDim_exponent"}}]}

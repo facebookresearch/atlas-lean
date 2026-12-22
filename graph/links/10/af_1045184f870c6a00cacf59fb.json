@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/palindromes-lcp-arrays-and-multipattern-matching/lcp-height-lemma.md"}], "id": "af_1045184f870c6a00cacf59fb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixArray.predecessorHeight_sub_one_le"}}]}

@@ -142,6 +142,22 @@ A game has an exact potential when one function on strategy profiles tracks ever
 - [Sufficiency of the four-corner criterion](exists-is-exact-potential-of-rectangle-c.md)
 - [Four-corner characterization of exact potential games](exists-is-exact-potential-iff-rectangle.md)
 
+## Graph Coloring
+
+- [Graph Coloring](graph-coloring/README.md)
+
+## Matroid Congestion Game
+
+- [Matroid Congestion Game](matroid-congestion-game/README.md)
+
+## Strong Nash equilibria are Pareto optimal pure Nash equilibria
+
+- [Strong Nash equilibria are Pareto optimal pure Nash equilibria](is-pure-nash-and-pareto-optimal.md)
+
+## The best Nash equilibrium need not minimize the potential
+
+- [The best Nash equilibrium need not minimize the potential](best-nash-not-potential-minimizer.md)
+
 ## Related topics
 
 - [Selfish routing and the price of anarchy](../selfish-routing-and-the-price-of-anarchy/README.md): the nonatomic version of congestion games, where Beckmann's potential plays the role of Rosenthal's.

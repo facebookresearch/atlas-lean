@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/pmatrix-univalence/inv-apply-self-pos.md"}], "id": "af_bbb1defebf02e552a5e1e2ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsPMatrix.inv_apply_self_pos"}}]}

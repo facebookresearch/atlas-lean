@@ -13,12 +13,12 @@ When $C = \mathcal{X}$, this inequality is the **Doeblin minorization condition*
 ## Depends on
 
 - [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
-- [Doeblin's argument](../../../convergence-theorem-for-finite-markov-chains/tv-dist-pow-le-of-minorization.md)
+- [Doeblin's argument](../../../mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tv-dist-pow-le-of-minorization.md)
 
 ## Proof depends on
 
 - [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
-- [Doeblin's argument](../../../convergence-theorem-for-finite-markov-chains/tv-dist-pow-le-of-minorization.md)
+- [Doeblin's argument](../../../mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tv-dist-pow-le-of-minorization.md)
 
 ## Sources
 

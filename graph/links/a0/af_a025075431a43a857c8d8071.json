@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/completion/encompasses.md"}], "id": "af_a025075431a43a857c8d8071", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.StrictEncompassmentWanted.Encompasses"}}]}

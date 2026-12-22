@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/low-dimensional-linear-programming/is-basis.md"}], "id": "af_ccb33cbda27ffb3c2c70709d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ViolatorSpace.IsBasis"}}]}
