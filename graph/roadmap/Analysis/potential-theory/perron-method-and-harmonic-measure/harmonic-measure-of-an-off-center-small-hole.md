@@ -25,7 +25,7 @@ The bounds and the supremum include points arbitrarily close to either boundary.
 ## Depends on
 
 - [Harmonic measure](is-harmonic-measure.md)
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 
