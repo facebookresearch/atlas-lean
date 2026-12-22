@@ -83,7 +83,7 @@ theorem timings {I : Type*} [Fintype I] [Nonempty I] (a b w : I → ℝ)
     exact z
   · apply sup'_le; intro k _; apply max_le_max le_rfl; linarith [top a k, top b k]
 
-/-- **Strict value of observing the allocation.** Suppose the least fixed statewise tolerance
+/-- **Value of observing the allocation.** Suppose the least fixed statewise tolerance
 is positive. Allowing state-dependent transfers gives exactly the same tolerance if and only
 if some state simultaneously maximizes both agents' pre-transfer envy gaps. Ties among states
 are allowed and no probability weights are needed in this comparison.
