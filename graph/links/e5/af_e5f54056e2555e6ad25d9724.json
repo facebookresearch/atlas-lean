@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/alabama-paradox-of-hamilton-apportionment.md"}], "id": "af_e5f54056e2555e6ad25d9724", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/alabama-paradox-of-hamilton-apportionment.md"}], "id": "af_e5f54056e2555e6ad25d9724", "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.Hamilton.alabamaParadox"}}]}
