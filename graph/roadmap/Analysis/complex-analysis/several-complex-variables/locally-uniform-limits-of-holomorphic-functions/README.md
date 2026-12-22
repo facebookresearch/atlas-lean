@@ -10,3 +10,4 @@
 - [Uniform control of the diagonal tails in the Bergman kernel expansion](uniform-control-of-the-diagonal-tails-in-the-bergman-kernel-expansion.md)
 - [Same-slice Gaussian recovery in the Baouendi–Trèves approximation](same-slice-gaussian-recovery-in-the-baouendi-treves-approximation.md)
 - [The cutoff error when moving a Gaussian slice](the-cutoff-error-when-moving-a-gaussian-slice.md)
+- [Hurwitz's theorem for nowhere-zero holomorphic functions in several variables](hurwitz-for-nowhere-zero-holomorphic-functions-in-several-variables.md)
