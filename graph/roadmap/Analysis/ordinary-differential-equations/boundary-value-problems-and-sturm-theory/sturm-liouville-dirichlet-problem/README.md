@@ -28,3 +28,4 @@
 - [Boundary data for Sturm–Liouville operators](boundary-data-for-sturm-liouville-operators/README.md)
 - [Spectral carriers from endpoint subordinacy](spectral-carriers-from-endpoint-subordinacy/README.md)
 - [Spectral carriers at two limit-point ends](spectral-carriers-at-two-limit-point-ends/README.md)
+- [Negative eigenvalue count in the Robin parameter plane](negative-mode-count-in-the-robin-parameter-plane.md)
