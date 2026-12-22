@@ -10,6 +10,7 @@ No limit of $f$ at infinity is required.
 
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Projection-valued measures on a Hilbert space](../spectral-measures-and-integrals/projection-valued-measures.md): the scalar measures are positive and all have the same finite mass $M=\|v\|^2$.
+- [Strong resolvent convergence on subspaces](../spectrum-of-self-adjoint-operators/spectral-projections-at-continuity-points/strong-resolvent-convergence-on-subspaces.md), used here in the case $H_n=H$.
 
 ## Proof depends on
 
