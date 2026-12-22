@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/cross-ratios/inversion-point-scale-pos.md"}], "id": "af_fc102217604a78a974596fc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Mobius.inversionPointScale_pos"}}]}

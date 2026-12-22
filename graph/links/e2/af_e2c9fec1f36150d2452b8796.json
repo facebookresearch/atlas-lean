@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/backward-search-bounds.md"}], "id": "af_e2c9fec1f36150d2452b8796", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.BWT.backwardSearch_bounds"}}]}

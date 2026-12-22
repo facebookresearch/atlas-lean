@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/decremental-sssp-and-dynamic-vertex-sparsifiers/is-spectral-vertex-sparsifier.md"}], "id": "af_5d7a5b294c76da4fe7421666", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.IsSpectralVertexSparsifier"}}]}

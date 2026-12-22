@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle-retraction-combinatorics/block-shuffle.md"}], "id": "af_fcf699496aded5afe6b84278", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.EilenbergZilber.Shuffle.blockShuffle"}}]}

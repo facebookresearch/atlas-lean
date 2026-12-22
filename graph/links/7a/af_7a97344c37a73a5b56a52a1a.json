@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/encrypted-inference/plaintext-crt-mk.md"}], "id": "af_7a97344c37a73a5b56a52a1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.BabyStepGiantStepLinearMap.plaintextCRT_mk"}}]}

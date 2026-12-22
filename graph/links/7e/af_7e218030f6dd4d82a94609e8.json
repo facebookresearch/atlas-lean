@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/propositions-and-theories/is-intuitionistic.md"}], "id": "af_7e218030f6dd4d82a94609e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Theory.IsIntuitionistic"}}]}

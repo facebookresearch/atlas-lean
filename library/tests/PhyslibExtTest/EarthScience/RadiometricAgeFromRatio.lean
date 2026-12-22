@@ -33,24 +33,24 @@ No new definitions or results are introduced here.
 -/
 
 /-- Generic elaboration: the theorem applies to any `λ > 0`,
-`P0 > 0`, and `t ≥ 0`. -/
-example {lam P0 t : ℝ} (hlam : 0 < lam) (hP0 : 0 < P0) (ht : 0 ≤ t) :
+`P0 > 0`, and any real `t`. -/
+example {lam P0 t : ℝ} (hlam : 0 < lam) (hP0 : 0 < P0) :
     Real.log (1 + (P0 - P0 * Real.exp (-lam * t))
         / (P0 * Real.exp (-lam * t))) / lam = t :=
-  EarthScience.radiometric_age_from_ratio hlam hP0 ht
+  EarthScience.radiometric_age_from_ratio hlam hP0
 
 /-- Zero-age boundary: at `t = 0` the daughter is `0`, the ratio is
 `0`, and the recovered age is `0`. -/
 example {lam P0 : ℝ} (hlam : 0 < lam) (hP0 : 0 < P0) :
     Real.log (1 + (P0 - P0 * Real.exp (-lam * (0 : ℝ)))
         / (P0 * Real.exp (-lam * (0 : ℝ)))) / lam = 0 :=
-  EarthScience.radiometric_age_from_ratio hlam hP0 (le_refl 0)
+  EarthScience.radiometric_age_from_ratio hlam hP0
 
 /-- Nonnegativity: the recovered age equals `t ≥ 0`. -/
 example {lam P0 t : ℝ} (hlam : 0 < lam) (hP0 : 0 < P0) (ht : 0 ≤ t) :
     0 ≤ Real.log (1 + (P0 - P0 * Real.exp (-lam * t))
         / (P0 * Real.exp (-lam * t))) / lam := by
-  rw [EarthScience.radiometric_age_from_ratio hlam hP0 ht]
+  rw [EarthScience.radiometric_age_from_ratio hlam hP0]
   exact ht
 
 /-- Domain of the ratio: for `t ≥ 0` the daughter/parent ratio is nonnegative, not

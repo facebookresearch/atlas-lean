@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/adiabatic-evolution/ground-energy-le.md"}], "id": "af_49b63958a4736ff39ec3739c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.QuantumAdiabaticEvolution.groundEnergy_le"}}]}

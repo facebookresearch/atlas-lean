@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-separates/osp-orbit-separates-of-residues.md"}], "id": "af_001df44a2e80037eb2925cc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.osp_orbitSeparates_of_residues"}}]}

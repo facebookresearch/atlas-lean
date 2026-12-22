@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/i-indep-fun-random-subset-law.md"}], "id": "af_27f298b07894d2369555063a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.RandomSubset.iIndepFun_randomSubsetLaw"}}]}

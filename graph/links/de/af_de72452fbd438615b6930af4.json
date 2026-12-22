@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/low-dimensional-dynamics/ulam-method-and-doubling-map/transition-matrix-mem-row-stochastic.md"}], "id": "af_de72452fbd438615b6930af4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.UlamDiscretization.transitionMatrix_mem_rowStochastic"}}]}

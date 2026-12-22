@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/degree-base-change.md"}], "id": "af_5df639102699483b5c175e0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HurwitzBranchModels.DegreeBaseChange"}}]}

@@ -58,8 +58,8 @@ truth-leaning, and the optimal mechanism outcome of a third such game.
   `eq_value_of_mul_messageProb_eq`).
 * Public helpers, with comments: `EvidenceGame.isSinglePeaked_sum_quad`,
   `EvidenceGame.value_eq_sum`, `EvidenceGame.typeValue_eq`, `EvidenceGame.setValue_eq`,
-  `EvidenceGame.mul_messageProb_eq`, `EvidenceGame.eq_value_of_mul_messageProb_eq`,
-  `EvidenceGame.le_of_isEquilibrium` and `EvidenceGame.eq_outcome_of_forall_le`.
+  `EvidenceGame.mul_messageProb_eq`, `EvidenceGame.eq_value_of_mul_messageProb_eq`, and
+  `EvidenceGame.le_of_isEquilibrium`.
 
 ## References
 
@@ -167,11 +167,6 @@ theorem le_of_isEquilibrium {σ : T → T → ℝ} {ρ : T → ℝ} (hE : G.IsEq
     (hts : 0 < σ t s) (hr : r ∈ G.messages t) : ρ r ≤ ρ s := by
   rw [hE.2.1 t s hts]
   exact G.le_outcome ρ hr
-
--- An available message with the largest reward among a type's messages gives the outcome.
-theorem eq_outcome_of_forall_le {ρ : T → ℝ} {t s : T} (hs : s ∈ G.messages t)
-    (h : ∀ r ∈ G.messages t, ρ r ≤ ρ s) : ρ s = G.outcome ρ t :=
-  le_antisymm (G.le_outcome ρ hs) (sup'_le _ _ h)
 
 -- With quadratic payoffs, the converse of `mul_messageProb_eq`: a reward with that product is the
 -- value of the posterior.
@@ -284,7 +279,8 @@ private theorem eq_of_satisfiesA0_three {σ : Fin 3 → Fin 3 → ℝ} {ρ : Fin
   -- Type `4` sends `4` for sure.
   have h22 : σ 2 2 = 1 := by
     by_cases hle : ρ 0 ≤ ρ 2
-    · refine hA0 2 (G.eq_outcome_of_forall_le (G.mem_messages_self 2) fun r hr => ?_)
+    · refine hA0 2 (le_antisymm (G.le_outcome _ (G.mem_messages_self 2))
+        (sup'_le _ _ fun r hr => ?_))
       rw [hm] at hr
       fin_cases r <;> simp_all
     · push Not at hle
@@ -390,7 +386,7 @@ theorem outcome_ne_of_not_satisfiesA0 :
         ∀ r ∈ (![{0}, {0, 1, 2}, {0, 2}] : Fin 3 → Finset (Fin 3)) t, ρ r ≤ ρ s) →
       ∀ t s, 0 < σ t s → ρ s = G.outcome ρ t := fun σ ρ h t s hts => by
     obtain ⟨h1, h2⟩ := h t s hts.ne'
-    exact G.eq_outcome_of_forall_le (hm.2 h1) fun r hr => h2 r (hm.1 hr)
+    exact le_antisymm (G.le_outcome _ (hm.2 h1)) (sup'_le _ _ fun r hr => h2 r (hm.1 hr))
   refine ⟨fun π => ⟨fun ⟨hπ, hmax⟩ => ?_, fun h => ?_⟩, fun σ ρ => ⟨fun ⟨hE, hA0, hP0⟩ =>
     eq_of_satisfiesA0_three G hp hL hh hE hA0 hP0, fun ⟨hσ, hρ⟩ => ?_⟩, ?_, ?_, ?_, ?_, ?_⟩
   · -- An optimal outcome is at least as good as `(0, 3, 3)`, which is the best (IC) vector.
@@ -455,12 +451,12 @@ theorem outcome_ne_of_not_satisfiesA0 :
     rw [hv]
     fin_cases s <;> simp [hmp] at hs ⊢
   · intro hA0
-    have h := hA0 1 (G.eq_outcome_of_forall_le (G.mem_messages_self 1) fun r _ => by
-      fin_cases r <;> simp)
+    have h := hA0 1 (le_antisymm (G.le_outcome _ (G.mem_messages_self 1))
+      (sup'_le _ _ fun r _ => by fin_cases r <;> simp))
     simp at h
   · funext t
-    exact (G.eq_outcome_of_forall_le (G.mem_messages_self t) fun r _ => by
-      fin_cases r <;> fin_cases t <;> simp).symm
+    exact (le_antisymm (G.le_outcome _ (G.mem_messages_self t))
+      (sup'_le _ _ fun r _ => by fin_cases r <;> fin_cases t <;> simp)).symm
   · rw [hH, hH]
     norm_num
 
@@ -579,7 +575,8 @@ private theorem eq_of_satisfiesA0_four {σ : Fin 4 → Fin 4 → ℝ} {ρ : Fin 
   -- Type `10` reveals itself.
   have h22 : σ 2 2 = 1 := by
     by_cases hle : ρ 1 ≤ ρ 2
-    · refine hA0 2 (G.eq_outcome_of_forall_le (G.mem_messages_self 2) fun r hr => ?_)
+    · refine hA0 2 (le_antisymm (G.le_outcome _ (G.mem_messages_self 2))
+        (sup'_le _ _ fun r hr => ?_))
       rw [hm] at hr
       have hr' : r = 1 ∨ r = 2 := by simpa using hr
       rcases hr' with rfl | rfl
@@ -609,7 +606,8 @@ private theorem eq_of_satisfiesA0_four {σ : Fin 4 → Fin 4 → ℝ} {ρ : Fin 
   -- Type `11` reveals itself.
   have h33 : σ 3 3 = 1 := by
     by_cases hle : ρ 1 ≤ ρ 3
-    · refine hA0 3 (G.eq_outcome_of_forall_le (G.mem_messages_self 3) fun r hr => ?_)
+    · refine hA0 3 (le_antisymm (G.le_outcome _ (G.mem_messages_self 3))
+        (sup'_le _ _ fun r hr => ?_))
       rw [hm] at hr
       have hr' : r = 1 ∨ r = 3 := by simpa using hr
       rcases hr' with rfl | rfl
@@ -763,7 +761,7 @@ theorem outcome_ne_of_conditionalValue :
         ∀ r ∈ (![{0, 1, 2, 3}, {1}, {1, 2}, {1, 3}] : Fin 4 → Finset (Fin 4)) t, ρ r ≤ ρ s) →
       ∀ t s, 0 < σ t s → ρ s = G.outcome ρ t := fun σ ρ h t s hts => by
     obtain ⟨h1, h2⟩ := h t s hts.ne'
-    exact G.eq_outcome_of_forall_le (hm.2 h1) fun r hr => h2 r (hm.1 hr)
+    exact le_antisymm (G.le_outcome _ (hm.2 h1)) (sup'_le _ _ fun r hr => h2 r (hm.1 hr))
   -- The outcome of a reward scheme, from a best available message of each type.
   have houtof : ∀ (ρ π : Fin 4 → ℝ) (best : Fin 4 → Fin 4), (∀ t, best t ∈
       (![{0, 1, 2, 3}, {1}, {1, 2}, {1, 3}] : Fin 4 → Finset (Fin 4)) t ∧ ρ (best t) = π t ∧
@@ -772,7 +770,8 @@ theorem outcome_ne_of_conditionalValue :
     funext t
     obtain ⟨h1, h2, h3⟩ := h t
     rw [← h2]
-    exact (G.eq_outcome_of_forall_le (hm.2 h1) fun r hr => h3 r (hm.1 hr)).symm
+    exact (le_antisymm (G.le_outcome _ (hm.2 h1))
+      (sup'_le _ _ fun r hr => h3 r (hm.1 hr))).symm
   have hout : G.outcome ![0, 3, 7, 7] = ![7, 3, 7, 7] :=
     houtof _ _ ![2, 1, 2, 3] fun t => by
       fin_cases t <;> simp <;> norm_num

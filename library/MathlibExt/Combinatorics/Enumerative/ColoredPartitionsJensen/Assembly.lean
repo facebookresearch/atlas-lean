@@ -149,7 +149,7 @@ theorem exp_neg_le_quarter {x : ℝ} (hx : 2 ≤ x) : 4 * Real.exp (-x) ≤ 1 :=
 
 theorem norm_tauL_le {y θ : ℝ} (hy : 0 < y) (hθ : |θ| ≤ y) : ‖tauL y θ‖ ≤ √2 * y := by
   have h2 : √2 * y = √(2 * y ^ 2) := by rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq hy.le]
-  rw [norm_tauL, h2]
+  rw [tauL, Complex.norm_add_mul_I, h2]
   refine Real.sqrt_le_sqrt ?_
   have : θ ^ 2 ≤ y ^ 2 := by
     rw [← sq_abs θ]; exact pow_le_pow_left₀ (abs_nonneg θ) hθ 2

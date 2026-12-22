@@ -33,10 +33,6 @@ open LinearizedLineBundles TorusFixedSchemeModels AlgebraicBundleGeometry
 alias actual_integer_character :=
   MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
 
-/-- Construct the native cartesian module of these original equivariant functions. -/
-def_wanted actual_character_module {X : Over base} [ModObj Gm X]
-    (Q : EquivariantSource X) (chi : Character Gm) : CharacterModule Q chi
-
 /-- Realize that same prescribed module as its actual represented section line. -/
 def_wanted actual_character_line {X : Over base} [ModObj Gm X]
     (Q : EquivariantSource X) (chi : Character Gm) (M : CharacterModule Q chi) :

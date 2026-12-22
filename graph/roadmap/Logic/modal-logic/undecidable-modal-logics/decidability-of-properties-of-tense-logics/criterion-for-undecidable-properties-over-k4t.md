@@ -27,7 +27,7 @@ On p. 192 the source calls a tense logic $L$ Kripke complete, its item (i), when
 
 ## Proof depends on
 
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Valid axiom4 iff](../valid-axiom4-iff.md)
 
 ## Sources

@@ -419,7 +419,7 @@ private theorem partnerAcceptance_pos (hy : y ∈ p.men.types) {x : ℝ}
   have hsub : acceptanceSet p.men W x ⊆ p.men.signals := fun r hr => hr.1
   have hint : IntegrableOn (fun r => p.men.signalDensity r y) (acceptanceSet p.men W x) :=
     ((Population.signalDensity_continuousOn_fst p.men hy).integrableOn_compact
-      (Population.signals_compact p.men)).mono_set hsub
+      isCompact_Icc).mono_set hsub
   have hAm : MeasurableSet (acceptanceSet p.men W x) := measurableSet_Icc.inter
     ((W.measurable (measurableSet_singleton true)).preimage measurable_prodMk_left)
   rw [partnerAcceptance, setIntegral_pos_iff_support_of_nonneg_ae

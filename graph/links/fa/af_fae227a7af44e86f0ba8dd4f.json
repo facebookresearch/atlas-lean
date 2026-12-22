@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/inverse-systems-and-the-mittag-leffler-condition/is-mittag-leffler-iff-tower-functor.md"}], "id": "af_fae227a7af44e86f0ba8dd4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LimOne.isMittagLeffler_iff_towerFunctor"}}]}

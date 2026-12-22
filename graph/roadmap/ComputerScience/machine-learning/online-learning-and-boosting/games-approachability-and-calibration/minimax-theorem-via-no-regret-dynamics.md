@@ -1,6 +1,6 @@
 # Von Neumann's minimax theorem from coupled multiplicative-weights self-play
 
-Let $M : I \times J \to \mathbb{R}$ with $I, J$ finite and nonempty, $\Delta(I)$, $\Delta(J)$ the probability simplices, $N = \max(|I|, |J|)$, and $D = \max M - \min M$. For $T \ge 1$ rounds, the row player plays $p_t \in \Delta(I)$ and the column player plays $q_t \in \Delta(J)$, each by [multiplicative weights](../regret-in-the-experts-setting/polynomial-weights-algorithm.md) with the capped rate $\eta = \min\{\sqrt{\ln n/T}, 1/2\}$ ($n = |I|$, respectively $|J|$), where in round $t$ the row player's loss for $i$ is $(\sum_j q_t(j) M(i,j) - \min M)/D$ and the column player's loss for $j$ is $(\max M - \sum_i p_t(i) M(i,j))/D$ (all losses $0$ if $D = 0$). Then the average strategies $\bar p = \frac1T \sum_{t<T} p_t$ and $\bar q = \frac1T \sum_{t<T} q_t$ satisfy
+Let $M : I \times J \to \mathbb{R}$ with $I, J$ finite and nonempty, $\Delta(I)$, $\Delta(J)$ the probability simplices, $N = \max(|I|, |J|)$, and $D = \max M - \min M$. For $T \ge 1$ rounds, the row player plays $p_t \in \Delta(I)$ and the column player plays $q_t \in \Delta(J)$, each by [multiplicative weights](../prediction-with-expert-advice/regret-in-the-experts-setting/polynomial-weights-algorithm.md) with the capped rate $\eta = \min\{\sqrt{\ln n/T}, 1/2\}$ ($n = |I|$, respectively $|J|$), where in round $t$ the row player's loss for $i$ is $(\sum_j q_t(j) M(i,j) - \min M)/D$ and the column player's loss for $j$ is $(\max M - \sum_i p_t(i) M(i,j))/D$ (all losses $0$ if $D = 0$). Then the average strategies $\bar p = \frac1T \sum_{t<T} p_t$ and $\bar q = \frac1T \sum_{t<T} q_t$ satisfy
 
 $$
 \max_{j \in J} \sum_i \bar p(i) M(i,j) - \min_{i \in I} \sum_j \bar q(j) M(i,j) \le 4D\sqrt{\frac{\ln N}{T}}.
@@ -14,11 +14,11 @@ Write $v_t = \sum_{i,j} p_t(i) q_t(j) M(i,j)$ and $R = 2\sqrt{T \ln N}$. The reg
 
 ## Depends on
 
-- [Multiplicative weights (polynomial weights) algorithm](../regret-in-the-experts-setting/polynomial-weights-algorithm.md)
+- [Multiplicative weights (polynomial weights) algorithm](../prediction-with-expert-advice/regret-in-the-experts-setting/polynomial-weights-algorithm.md)
 
 ## Proof depends on
 
-- [Regret of multiplicative weights: $\eta \sum |\ell| + \ln n/\eta$ and $2\sqrt{T \ln n}$ at every horizon](../regret-in-the-experts-setting/multiplicative-weights-regret-bound.md)
+- [Regret of multiplicative weights: $\eta \sum |\ell| + \ln n/\eta$ and $2\sqrt{T \ln n}$ at every horizon](../prediction-with-expert-advice/regret-in-the-experts-setting/multiplicative-weights-regret-bound.md)
 
 ## Remarks
 

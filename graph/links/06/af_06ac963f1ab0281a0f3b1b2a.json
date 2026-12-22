@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-diagram/naturality-app.md"}], "id": "af_06ac963f1ab0281a0f3b1b2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.EnrichedDiagramMap.naturality_app"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/css-codes/pauli-mul-vec-codeword-of-mem.md"}], "id": "af_d365898ca7350dae14cb5deb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CSS.pauli_mulVec_codeword_of_mem"}}]}

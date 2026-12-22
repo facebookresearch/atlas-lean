@@ -1,0 +1,28 @@
+# Fourier coefficients, degree and correlation immunity
+
+Walsh and Fourier coefficients of Boolean and real functions on the cube and on product alphabets: degree over the reals and over the binary field, Fourier levels, bent functions, juntas, correlation immunity and resilience.
+
+- [Fourier degree on the Boolean cube](fourier-degree-on-the-boolean-cube/README.md)
+- [A bent truth table on at least four bits has binary degree at most half its arity](bent-binary-degree.md)
+- [Parity correlations of twisted inner product](bent-inner-product-twist.md)
+- [Bent sign tables under affine products](bent-table-affine-products/README.md)
+- [A ceiling for biased correlation immunity](biased-correlation-immunity-ceiling.md)
+- [The first Fourier level of a strongly biased Boolean rule](biased-rule-level-one.md)
+- [The complete quadratic Boolean gate has a full pairing of linear measurements](complete-quadratic-pairing.md)
+- [Fourier degree clears the denominators of every Walsh coefficient of a sign table](degree-walsh-granularity.md)
+- [Equal singleton correlations limit the first Fourier level](equal-singleton-limit.md)
+- [Fourier degree characterizes sums of finite-alphabet juntas](finite-alphabet-junta-degree.md)
+- [Even frequency tuples determine joint moments of fair-bit tests](joint-walsh-moment.md)
+- [Bounded Fourier degree is equivalent to a sum of local tests](local-score-sum-degree.md)
+- [Parity-bias energy of the three residue gates](mod-three-parity-bias.md)
+- [First-two-level concentration gives a Boolean one-junta](one-junta-from-low-levels.md)
+- [Observing selected coordinates projects a product Fourier expansion](product-fourier-projection.md)
+- [Exact parity list size for a binary quadratic phase](quadratic-parity-list.md)
+- [Parity pairs random truth tables with their reflected Fourier spectra](random-table-level-reflection.md)
+- [At common bias, distinct random Walsh coefficients have zero covariance](random-walsh-covariance.md)
+- [When two positive alphabet laws share a standardized contrast](shared-alphabet-contrast.md)
+- [Correlation immunity limits algebraic degree](siegenthaler-degree-bounds.md)
+- [Three parity blocks attain the biased correlation-immunity bound](three-block-parity-immunity.md)
+- [Full binary degree and truth-table parity](top-monomial-iff-odd.md)
+- [Differences of translates lower binary degree](translation-difference-degree.md)
+- [Generating polynomial for the number of failed XOR checks](xor-error-enumerator.md)

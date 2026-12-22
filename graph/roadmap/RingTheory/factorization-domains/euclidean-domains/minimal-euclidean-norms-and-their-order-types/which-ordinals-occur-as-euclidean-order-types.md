@@ -13,7 +13,7 @@ The type being classified is the image of the **least** Euclidean norm, or equiv
 ## Proof depends on
 
 - [The minimal norm of a product bounds the Hessenberg sum](a-product-bound-using-the-natural-sum.md), used in the restriction on the leading term of the Cantor normal form.
-- [Well-founded induction](../../../../Order/ordered-sets/well-founded-induction.md)
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Multivariate polynomials and their coefficients](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md), for the rings formed by adjoining independent polynomial variables in §4.
 - Conidis–Nielsen–Tombs, §4 after (4.2) (v2, p. 4): a polynomial ring over a field, in any set of variables, is a unique factorization domain, which makes (4.2) independent of the choice and order of the prime factors.
