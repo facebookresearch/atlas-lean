@@ -11,6 +11,7 @@ In particular, for sequences $(T_{m,n})_{n\ge1}$ and positive rates $r_{m,n}$, i
 ## Depends on
 
 - [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md)
+- [Countable intersections of open sets](../../../../../Topology/descriptive-set-theory/countable-intersections-of-open-sets-and-meagre/countable-intersections-of-open-sets.md)
 
 ## Proof depends on
 
@@ -20,7 +21,6 @@ In particular, for sequences $(T_{m,n})_{n\ge1}$ and positive rates $r_{m,n}$, i
 
 A good expansion links:
 
-- a page defining $G_\delta$ subsets of a topological space;
 - a page showing that, for one family of bounded operators with unbounded operator norms, each set $\{x:\sup_{T}\|Tx\|>k\}$ is open and dense, in the spirit of the [uniform boundedness principle](uniform-boundedness-principle.md);
 - a page for the equivalence of $\sup_n a_n=\infty$ and $\limsup_n a_n=\infty$ for real sequences;
 - the [norm-preserving Hahn–Banach extension](../../../../banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-norm-preserving-extension.md), for the examples without a common subsequence and without countability.
