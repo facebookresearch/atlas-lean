@@ -19,10 +19,10 @@ The point `(1/4, -41/8)` has primitive projective coordinates `(2 : -41 : 8)`.
 example :
     Real.sqrt 679 ^ ((1 : ℝ) / 6) / 1.634 <
       Height.mulHeight ![(1 / 4 : ℚ), -41 / 8, 1] := by
-  convert MetaMathlibExt.naiveHeight_gt_of_small_linear_coeff 1 26 (by decide) (by decide)
+  convert MetaMathlibExt.naiveHeight_gt_of_small_linear_coeff 1 26
     (by
       rw [← Real.sqrt_eq_rpow, lt_div_iff₀ (by norm_num), Real.lt_sqrt (by norm_num),
         Real.lt_sqrt (by norm_num)]
       norm_num)
-    (1 / 4) (-41 / 8) (by norm_num) (by norm_num) using 1
+    (1 / 4) (-41 / 8) (by norm_num) using 1
   norm_num

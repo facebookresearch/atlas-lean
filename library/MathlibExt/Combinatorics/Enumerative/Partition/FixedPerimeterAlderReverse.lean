@@ -122,7 +122,7 @@ public theorem perimeterDistinctCount_le_perimeterPMResidueCount {d a n : ℕ} (
     (Finset.filter_subset _ _).trans (Finset.range_mono (Nat.sub_lt hn ha))
   have hD (j : ℕ) (hj : j < n) :=
     perimeterDistinctArmLegCount_ne_zero_iff_and_eq_choose (m := n - j) (k := j + 1)
-      hd ha (by omega) (Nat.succ_pos _) (show a ≤ d + 1 by omega)
+      hd ha (Nat.succ_pos _)
   have harm (j : ℕ) (hj : j ∈ support) : residueArm d a j ≤ n :=
     (residueArm_le hd ha j).trans (Finset.mem_filter.mp hj).2
   rw [perimeterDistinctCount_eq_sum_armLegCount, perimeterPMResidueCount_eq_sum_armLegCount]

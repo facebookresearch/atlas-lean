@@ -25,7 +25,7 @@ private theorem distinct_eight : perimeterDistinctCount 2 1 8 = 9 := by
       refine Finset.sum_congr rfl fun j hj => ?_
       have hjlt := Finset.mem_range.mp hj
       have h := perimeterDistinctArmLegCount_ne_zero_iff_and_eq_choose (d := 2) (a := 1)
-        (m := 8 - j) (k := j + 1) (by decide) (by decide) (by omega) (by omega) (by decide)
+        (m := 8 - j) (k := j + 1) (by decide) (by decide) (by omega)
       by_cases hj' : 1 + 2 * (j + 1 - 1) ≤ 8 - j
       · rw [h.2 hj']
         have hj2 : j ≤ 2 := by omega
@@ -57,7 +57,7 @@ example : perimeterDistinctCount 2 1 8 < perimeterPMResidueCount 2 1 8 := by
 example : perimeterDistinctCount 2 2 1 = 0 ∧ perimeterPMResidueCount 2 2 1 = 0 := by
   have hD := (perimeterDistinctArmLegCount_ne_zero_iff_and_eq_choose
     (d := 2) (a := 2) (m := 1) (k := 1)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).1
+    (by decide) (by decide) (by decide)).1
   have hR := (perimeterPMResidueArmLegCount_ne_zero_iff_and_eq_choose
     (d := 2) (a := 2) (m := 1) (k := 1)
     (by decide) (by decide) (by decide) (by decide) (by decide)).1
