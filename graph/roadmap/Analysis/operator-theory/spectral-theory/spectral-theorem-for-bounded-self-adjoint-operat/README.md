@@ -13,6 +13,7 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 - [Spectral multiplicity of the reciprocal quadratic multiplier](spectral-multiplicity-of-the-reciprocal-quadratic-multiplier.md)
 - [A singular continuous unitary evolution that returns in operator norm](norm-returns-of-a-singular-continuous-unitary-group.md)
 - [A Cantor quantile multiplier with purely singular continuous spectrum](cantor-quantile-with-singular-continuous-spectrum.md)
+- [Pure point spectral type of the Cantor staircase multiplier](spectral-types-of-the-cantor-staircase-multiplier.md)
 - [Changing the generator of a cyclic spectral model](changing-the-cyclic-generator.md)
 - [Spectral basis size in two dimensions](spectral-basis-size-in-two-dimensions/README.md)
 - [When squaring preserves a single spectral coordinate](when-squaring-preserves-a-single-spectral-coordinate.md)
