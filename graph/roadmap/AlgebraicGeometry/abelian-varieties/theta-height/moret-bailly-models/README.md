@@ -9,3 +9,5 @@ Faltings height (*Theta height and Faltings height*, §3), following Bost.
 - [Néron–Tate heights on Moret-Bailly models](neron-tate-heights-on-moret-bailly-models.md)
 - [Arakelov slope of a Moret-Bailly model](arakelov-slope-of-moret-bailly-models.md)
 - [Base points of Moret-Bailly models](base-points-of-moret-bailly-models.md)
+- [Global generation on an open subgroup over a discrete valuation ring](global-generation-over-a-discrete-valuation-ring.md)
+- [Restriction of the direct image of a symmetric cubist line bundle](restriction-of-the-direct-image-of-a-symmetric-cubist-line-bundle.md)
