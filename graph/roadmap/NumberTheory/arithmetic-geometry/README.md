@@ -26,3 +26,4 @@ Rational points of varieties over number fields: torsion and rank of elliptic cu
 - [Birch and Swinnerton-Dyer conjecture](birch-and-swinnerton-dyer-conjecture/README.md)
 - [Local-to-global principles and obstructions](local-to-global-principles-and-obstructions/README.md)
 - [An order-five rational point and the trace of its curve at thirteen](milne-five-torsion-curve-at-thirteen.md)
+- [Galois images, torsion, and isogenies of elliptic curves](galois-images-and-isogenies-of-elliptic-curves/README.md)
