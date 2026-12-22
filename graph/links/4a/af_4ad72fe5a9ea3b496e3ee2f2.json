@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/advanced-type-systems/wf-2.md"}], "id": "af_4ad72fe5a9ea3b496e3ee2f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Fsub.Kernel.DSub.wf"}}]}

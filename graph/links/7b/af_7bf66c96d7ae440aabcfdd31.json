@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/semilinear-equivalences/statement.md"}], "id": "af_7bf66c96d7ae440aabcfdd31", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "LinearEquiv", "module": "Mathlib.Algebra.Module.Equiv.Defs"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/equivariant-projective-push-models/graded-push.md"}], "id": "af_5f17d5229bb19a7e2b525437", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EquivariantProjectivePushModels.gradedPush"}}]}

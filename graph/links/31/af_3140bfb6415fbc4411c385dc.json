@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/kolmogorov-cycle-necessity.md"}], "id": "af_3140bfb6415fbc4411c385dc", "object": [{"location": {"declaration": "StochasticMatrix.kolmogorov_cycle_necessity"}}]}

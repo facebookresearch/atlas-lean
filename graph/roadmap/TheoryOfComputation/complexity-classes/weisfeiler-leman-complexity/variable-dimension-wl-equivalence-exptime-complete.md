@@ -6,11 +6,11 @@ Berkholz writes that "Regarding the classical complexity, $L^k$-equivalence as w
 
 ## Expansion
 
-A good expansion gives pages for the joint $k$-dimensional Weisfeiler–Leman refinement and its tuple-color histograms, for the graph and dimension encodings, and for EXPTIME and polynomial-time many-one reductions in the [finite multitape model](../time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md), and states the upper bound and the hardness on their own pages. It gives pages to the results the sources prove: the completeness of $L^k$- and $C^k$-equivalence for polynomial time for each fixed $k$, which Berkholz recalls (Section 4), and the coNP-hardness theorems of Seppelt (Theorem 5) and of Lichter, Raßmann and Schweitzer (Theorem 19).
+A good expansion gives pages for the joint $k$-dimensional Weisfeiler–Leman refinement and its tuple-color histograms, for the graph and dimension encodings, and for EXPTIME and polynomial-time many-one reductions in the [finite multitape model](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md), and states the upper bound and the hardness on their own pages. It gives pages to the results the sources prove: the completeness of $L^k$- and $C^k$-equivalence for polynomial time for each fixed $k$, which Berkholz recalls (Section 4), and the coNP-hardness theorems of Seppelt (Theorem 5) and of Lichter, Raßmann and Schweitzer (Theorem 19).
 
 ## Depends on
 
-- [Finite multitape computation and full-tape binary output](../time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
+- [Finite multitape computation and full-tape binary output](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
 - Joint tuple histogram equivalence, full binary encodings and their validity checks, and finite-alphabet local multitape EXPTIME and reduction semantics.
 
 ## Sources

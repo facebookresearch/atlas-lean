@@ -4,7 +4,7 @@ The [quantified modal logics](../quantified-modal-logic-ql.md) $\mathbf{QK}$, $\
 
 ## Remarks
 
-The source states: "Corollary 2.7. $\mathbf{QK}$, $\mathbf{QT}$, $\mathbf{QD}$, $\mathbf{QK4}$, $\mathbf{QS4}$, $\mathbf{QGL}$, and $\mathbf{QGrz}$ are undecidable in the language with two individual variables and a single monadic predicate letter." (p. 9).
+Corollary 2.7 of the source (p. 9): restricted to two individual variables and one monadic predicate letter, each of $\mathbf{QK}$, $\mathbf{QT}$, $\mathbf{QD}$, $\mathbf{QK4}$, $\mathbf{QS4}$, $\mathbf{QGL}$ and $\mathbf{QGrz}$ is undecidable.
 
 ## Depends on
 

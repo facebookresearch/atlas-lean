@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/physisorption-surface-area-and-porosity/kelvin-rel-pressure-mem-ioo.md"}], "id": "af_5a548e2378d5c477bce74a46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Physisorption.ModifiedKelvinEquation.kelvinRelPressure_mem_Ioo"}}]}

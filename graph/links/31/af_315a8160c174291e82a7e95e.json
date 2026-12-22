@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/decode-list-eq-some-iff.md"}], "id": "af_315a8160c174291e82a7e95e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Formula.decodeList_eq_some_iff"}}]}

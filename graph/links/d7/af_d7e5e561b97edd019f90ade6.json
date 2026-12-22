@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/multi-strain-diffusive-sis-model/reproduction-number.md"}], "id": "af_d7e5e561b97edd019f90ade6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MultiStrainDiffusiveSISThresholdWanted.reproductionNumber"}}]}

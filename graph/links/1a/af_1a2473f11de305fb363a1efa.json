@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/exponential-diophantine/erdos-moser-equation/power-sum.md"}], "id": "af_1a2473f11de305fb363a1efa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosMoserEquationWanted.powerSum"}}]}

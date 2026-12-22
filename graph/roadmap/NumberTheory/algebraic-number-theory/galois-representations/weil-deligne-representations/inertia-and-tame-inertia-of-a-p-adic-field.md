@@ -24,7 +24,7 @@ sequence $1 \to T_\ell(\mu(\bar k)) \to G_{K,\ell} \to \operatorname{Gal}(\bar k
 
 ## Depends on
 
-- [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for $\chi_\ell$ and the scalar twist $\mathbb{Z}_\ell(1)$
+- [Cyclotomic character and Tate twists](../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $\chi_\ell$ and the scalar twist $\mathbb{Z}_\ell(1)$
 
 ## Proof depends on
 

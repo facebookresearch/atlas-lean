@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/commutators-and-small-matrix-identities/commute-of-commute-commutator-fin-two.md"}], "id": "af_00e2e0f13ae195e8770fe5c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.commute_of_commute_commutator_fin_two"}}]}

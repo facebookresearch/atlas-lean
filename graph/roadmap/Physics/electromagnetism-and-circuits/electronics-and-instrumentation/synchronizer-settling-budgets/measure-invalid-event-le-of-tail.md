@@ -7,7 +7,7 @@ $\beta_i(\omega)$ the expected bit, and let $V_{ol} < V_{il} < V_{ih} < V_{oh}$ 
 levels. Suppose the [settling guarantee](settling-guarantee.md) holds: $x_i = y_i + e_i$, and
 whenever $r_i(\omega) \le b_i$ the ideal voltage encodes the expected bit ($y_i(\omega) \le V_{ol}$
 for a false bit, $y_i(\omega) \ge V_{oh}$ for a true bit) and
-$|e_i(\omega)| < \min(V_{il} - V_{ol}, V_{oh} - V_{ih})$. Let $\mu$ be a probability measure on
+$|e_i(\omega)| < \min(V_{il} - V_{ol}, V_{oh} - V_{ih})$. Let $\mu$ be an arbitrary measure on
 $\Omega$, $c$ and $\tau$ reals and $i$ an index. If the
 [budget-expiry event](resolution-exceeds-event.md) of $i$ satisfies
 

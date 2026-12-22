@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/ky-fan-s-trace-maximum-principle/mul-leading-frame.md"}], "id": "af_54c238131ef31fcc450627e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsHermitian.mul_leadingFrame"}}]}
