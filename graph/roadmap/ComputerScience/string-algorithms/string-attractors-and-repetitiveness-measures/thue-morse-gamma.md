@@ -8,7 +8,7 @@ Kutsukake, Matsumoto, Nakashima, Inenaga, Bannai and Takeda show that $K_n = \{2
 
 ## Depends on
 
-- [String attractors](string-attractor.md)
+- [String attractors](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/string-problems/is-string-attractor.md)
 - [Number $r$ of runs in the Burrows–Wheeler transform](bwt-run-count.md)
 - [Size $z$ of the greedy LZ77 factorization](lz77-factorization-size.md)
 - [Substring complexity $\delta$](substring-complexity.md)

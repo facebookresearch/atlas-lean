@@ -1,6 +1,5 @@
 # String Attractors and Repetitiveness Measures
 
-- [String attractors](string-attractor.md)
 - [Computing small string attractors is NP-complete](attractor-np-completeness.md)
 - [Number $r$ of runs in the Burrows–Wheeler transform](bwt-run-count.md)
 - [Size $z$ of the greedy LZ77 factorization](lz77-factorization-size.md)

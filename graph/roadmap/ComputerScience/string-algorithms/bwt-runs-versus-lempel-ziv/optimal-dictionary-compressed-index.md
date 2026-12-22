@@ -8,7 +8,7 @@ Christiansen, Ettienne, Kociumaka, Navarro and Prezza build a run-length grammar
 
 ## Depends on
 
-- [String attractors](../string-attractors-and-repetitiveness-measures/string-attractor.md)
+- [String attractors](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/string-problems/is-string-attractor.md)
 
 ## Proof depends on
 
