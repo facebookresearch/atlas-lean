@@ -31,9 +31,10 @@ variable {X : Type*}
 Given a metric $d$ on a set $X$ and a positive real constant $C$, the capped metric on
 $X$ assigns distance $\min\{C,d(x,y)\}$ to $x,y\in X$.
 
-Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
-§7.3, Exercise 7.3.2(a), p. 277, https://www.jirka.org/ra/. The exercise takes $C=1$ and the
-usual real metric; the construction for any metric and positive cap is derived here. -/
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/realanal.pdf), §7.3,
+Exercise 7.3.2(a), p. 277, asks the reader to verify the metric axioms on the real line with
+its usual distance capped at one. The construction for any metric and positive cap is derived
+here. -/
 @[instance_reducible] noncomputable def capped (d : MetricSpace X) (C : ℝ) (hC : 0 < C) :
     MetricSpace X := by
   letI := d
@@ -60,10 +61,10 @@ Let $d$ be a metric on $X$ and $C>0$ real. For a sequence $(u_n)_{n\ge0}$ in $X$
 point $a\in X$, convergence to $a$ for the metric $\min\{C,d\}$ is equivalent to
 convergence to $a$ for $d$.
 
-Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
-§7.3, Exercise 7.3.2(b), p. 277, https://www.jirka.org/ra/. Part (b) asks whether convergence is
-preserved for the real line capped at one. The common-limit statement for any metric and
-positive cap is derived here. -/
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/realanal.pdf), §7.3,
+Exercise 7.3.2(b), p. 277, asks for a proof that the usual real metric and its cap at one
+have the same convergent sequences. The statement that the limits agree, for any metric and
+any positive cap, is derived here. -/
 theorem tendsto_capped_iff (d : MetricSpace X) (C : ℝ) (hC : 0 < C) (u : ℕ → X) (a : X) :
     Tendsto u atTop (@nhds _ (d.capped C hC).toUniformSpace.toTopologicalSpace a) ↔
       Tendsto u atTop (@nhds _ d.toUniformSpace.toTopologicalSpace a) := by
@@ -85,23 +86,23 @@ theorem tendsto_capped_iff (d : MetricSpace X) (C : ℝ) (hC : 0 < C) (u : ℕ �
 Let $d$ be a metric on $X$ and $C>0$ real. Each subset $S\subseteq X$ is bounded in the
 metric $\min\{C,d\}$.
 
-Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
-§7.3, Exercise 7.3.2(c), p. 277, https://www.jirka.org/ra/. The exercise asks for a bounded
-sequence in a capped real metric; boundedness of every subset for any positive cap is derived
-here. -/
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/realanal.pdf), §7.3,
+Exercise 7.3.2(c), p. 277, asks for a bounded sequence with no convergent subsequence when the
+distance between real numbers $x$ and $y$ is $\min\{1,|x-y|\}$. Boundedness of every subset
+for any metric and positive cap is derived here. -/
 theorem isBounded_capped (d : MetricSpace X) (C : ℝ) (hC : 0 < C) (s : Set X) :
     @Bornology.IsBounded X (d.capped C hC).toBornology s := by
   apply (@Metric.isBounded_iff X (d.capped C hC).toPseudoMetricSpace s).mpr
   exact ⟨C, fun _ _ _ _ ↦ min_le_left _ _⟩
 
 /-- **A bounded sequence without a convergent subsequence in the capped real line.**
-Equip $\mathbb R$ with distance $\min\{1,|x-y|\}$. There is a sequence $(u_n)_{n\ge0}$
-with bounded range for this metric such that no subsequence selected by strictly increasing
-indices converges to any real point for this metric.
+Give real numbers $x$ and $y$ the distance $\min\{1,|x-y|\}$. In this metric there is a
+sequence $(u_n)_{n\ge0}$ whose range is bounded but for which no subsequence selected by
+strictly increasing indices converges to any real number.
 
-Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
-§7.3, Exercise 7.3.2(c), p. 277, https://www.jirka.org/ra/. The witness given by the natural
-numbers is derived here. -/
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/realanal.pdf), §7.3,
+Exercise 7.3.2(c), p. 277, asks for such a sequence. The choice $u_n=n$ in $\mathbb R$ and the
+verification that it works are derived here. -/
 theorem exists_bounded_no_convergent_subsequence_capped_real :
     ∃ u : ℕ → ℝ, @Bornology.IsBounded ℝ (Real.metricSpace.capped 1 zero_lt_one).toBornology
       (range u) ∧ ¬ ∃ (a : ℝ) (i : ℕ → ℕ), StrictMono i ∧ Tendsto (u ∘ i) atTop
