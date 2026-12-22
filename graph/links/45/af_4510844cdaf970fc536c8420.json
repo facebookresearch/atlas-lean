@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/local-and-global-independence/has-local-independence.md"}], "id": "af_4510844cdaf970fc536c8420", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.LocalIndependenceErdosProblem804Wanted.HasLocalIndependence"}}]}

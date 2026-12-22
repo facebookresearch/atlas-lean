@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac-and-mac-security/mac-strong-verification-game-to-verifica.md"}], "id": "af_0a8059358404a1720db7277b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.macStrongVerificationGame_toVerification"}}]}

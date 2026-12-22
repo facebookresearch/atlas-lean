@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/voronoi-diagrams/voronoi-diagram-eq-i-inter.md"}], "id": "af_ad751cc669a07f7f79468183", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.voronoiDiagram_eq_iInter"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-02/bits-val-flat-map2.md"}], "id": "af_2bcc80bd56da297b8a3b0822", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.bitsVal_flatMap2"}}]}

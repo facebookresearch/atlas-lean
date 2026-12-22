@@ -19,6 +19,10 @@ Formal verification and certified robustness of neural networks: spectral and Li
 - [Probit-Lipschitz property of Gaussian-smoothed functions](gaussian-smoothed-classifier-probit-lipschitzness.md)
 - [Finite-sample Monte Carlo certification guarantee for randomized smoothing](monte-carlo-randomized-smoothing-certify-soundness.md)
 - [Curse of dimensionality for lp randomized smoothing when p > 2](curse-of-dimensionality-for-lp-randomized-smoothing.md)
+- [Triangle relaxation of a ReLU verification objective](relu-triangle-verification-program.md)
+- [Wong–Kolter backward dual recursion](wong-kolter-backward-dual-recursion.md)
+- [The Wong–Kolter backward value bounds the triangle optimum](wong-kolter-backward-lower-bound.md)
+- [The triangle relaxation is tightest among independent convex neuron relaxations](relu-triangle-optimal-at-fixed-bounds.md)
 
 ## Related topics
 

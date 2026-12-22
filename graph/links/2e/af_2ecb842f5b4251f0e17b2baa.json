@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/susceptible-rate.md"}], "id": "af_2ecb842f5b4251f0e17b2baa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TwoSexSTIVaccination.susceptibleRate"}}]}

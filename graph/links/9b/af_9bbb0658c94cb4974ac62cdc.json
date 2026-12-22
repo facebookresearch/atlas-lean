@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/run-eq-none-of-lt.md"}], "id": "af_9bbb0658c94cb4974ac62cdc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AnySegments.run_eq_none_of_lt"}}]}

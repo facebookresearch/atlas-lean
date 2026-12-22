@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/automorphisms/fixed-points-of-automorphisms/twisted-conjugacy-relation/mk-eq-mk-iff.md"}], "id": "af_569f03ea42a9a1c717c0c0a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.TwistedConjugacy.mk_eq_mk_iff"}}]}

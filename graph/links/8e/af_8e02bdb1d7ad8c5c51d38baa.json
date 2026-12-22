@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/zero-at-infty-open/restrict-to-positive-nnreal.md"}], "id": "af_8e02bdb1d7ad8c5c51d38baa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZeroAtInftyContinuousMap.restrictToPositiveNNReal"}}]}

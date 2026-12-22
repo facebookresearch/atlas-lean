@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/beam-modes-simply-supported-mode-and-clamped-fre/cantilever-mode-tip-ne-zero.md"}], "id": "af_c977d5e11372273f6bfb490d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BeamModes.cantileverMode_tip_ne_zero"}}]}

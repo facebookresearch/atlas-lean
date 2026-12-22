@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/lie-group-structure-of-two-state-markov-matrices/pos-markov-group.md"}], "id": "af_38dbc9918752c188c069ad95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.TwoStateMarkovLieGroup.posMarkovGroup"}}]}

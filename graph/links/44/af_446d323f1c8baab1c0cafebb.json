@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/has-lasso-iff-reachable.md"}], "id": "af_446d323f1c8baab1c0cafebb", "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.hasLasso_iff_reachable"}}]}

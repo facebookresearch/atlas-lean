@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/isotropic-elastic-energy/elastic-energy-nonneg.md"}], "id": "af_cfe16970bc986d9be7c6c7dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.elastic_energy_nonneg"}}]}

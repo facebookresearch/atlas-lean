@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/far-left-walk/fcc-horiz-walk-off-finite.md"}], "id": "af_57316bdee9e6b934f8027574", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.fcc_horizWalk_off_finite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/tilted-large-deviation-principle/le-liminf-log-set-lintegral-exp.md"}], "id": "af_f74345dff924f511d31e9cd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TiltedLDP.le_liminf_log_setLIntegral_exp"}}]}

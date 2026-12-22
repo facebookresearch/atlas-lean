@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/computability-of-winning-strategies/payoff.md"}], "id": "af_ae1d50a9ea3604afe3860d9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteComputableGame.payoff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/search-problems-and-uninformed-search/generic-best-first-tree-graph-search.md"}], "id": "af_6a562cd4cc6172f7f4eb9c29", "object": [{"location": {"declaration": "Cslib.Planning.DeterministicSearch.bestFirst"}}]}

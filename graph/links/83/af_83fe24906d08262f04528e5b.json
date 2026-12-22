@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/exponential-sums/products-of-factors-1-z-a-on-the-unit-circle/max-on-circle.md"}], "id": "af_83fe24906d08262f04528e5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem256Wanted.maxOnCircle"}}]}

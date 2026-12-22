@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/sorting-fibers-for-shuffle-composition/shuffle-sort-fiber-equiv.md"}], "id": "af_7279b6f58631ca28feae2eed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.shuffleSortFiberEquiv"}}]}

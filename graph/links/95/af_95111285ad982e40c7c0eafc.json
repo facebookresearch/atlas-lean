@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/erdos-problem1141/residue-prime-upper-bound.md"}], "id": "af_95111285ad982e40c7c0eafc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1141Wanted.residuePrimeUpperBound"}}]}
