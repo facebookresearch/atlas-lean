@@ -15,3 +15,4 @@
 - [Value-constrained Hessian energy](value-constrained-hessian-energy/README.md)
 - [Terminal data for acceleration-dependent actions](terminal-data-for-acceleration-dependent-actions/README.md)
 - [Weighted volume transmission through a projection chain](weighted-volume-transmission-through-a-projection-chain.md)
+- [Cycloidal extremals for the brachistochrone](cycloidal-extremals-for-the-brachistochrone/README.md)
