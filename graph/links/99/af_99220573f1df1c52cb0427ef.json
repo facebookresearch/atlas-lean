@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/finrank-range-lift-comp-map-subtype.md"}], "id": "af_99220573f1df1c52cb0427ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.finrank_range_lift_comp_map_subtype"}}]}

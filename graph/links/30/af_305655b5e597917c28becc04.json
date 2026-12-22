@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/additive-secret-sharing.md"}], "id": "af_305655b5e597917c28becc04", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.SecretSharing.additive_sharing_spec"}}]}

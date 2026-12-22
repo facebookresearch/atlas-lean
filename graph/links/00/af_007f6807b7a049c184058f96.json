@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/eigenvector-angle-residual-bound.md"}], "id": "af_007f6807b7a049c184058f96", "object": [{"location": {"declaration": "Matrix.IsHermitian.residual_bound_eigenspace"}}]}

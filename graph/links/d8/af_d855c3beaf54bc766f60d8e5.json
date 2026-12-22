@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification-and-admissibility/valid-four.md"}], "id": "af_d855c3beaf54bc766f60d8e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Hybrid.Model.valid_four"}}]}

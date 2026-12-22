@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/bit-oracle-mul-vec-single.md"}], "id": "af_466988dc6b6b5208841c194e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.bitOracle_mulVec_single"}}]}

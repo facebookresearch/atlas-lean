@@ -23,11 +23,11 @@ Break into: (1) Arthur's truncation operator $\Lambda^T$ on $G(K) \backslash G(\
 - [Selberg trace formula for compact quotients](selberg-trace-formula-compact-quotient.md), for the compact-quotient Selberg trace formula prototype
 - [Orbital integrals, stable orbital integrals, and Shalika germ expansion](orbital-integrals-and-shalika-germs.md), for local orbital integrals entering the geometric side
 - [Eisenstein series and their meromorphic continuation](../automorphic-forms-on-reductive-groups/eisenstein-series.md), for Eisenstein series and intertwining operators on the spectral side
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for Siegel sets and reduction theory of $G(K) \backslash G(\mathbb{A}_K)^1$
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for Siegel sets and reduction theory of $G(K) \backslash G(\mathbb{A}_K)^1$
 
 ## Proof depends on
 
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for proving convergence of the truncated kernel integral via Siegel sets
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for proving convergence of the truncated kernel integral via Siegel sets
 - [Eisenstein series and their meromorphic continuation](../automorphic-forms-on-reductive-groups/eisenstein-series.md), for the spectral decomposition of $L^2(G(K) \backslash G(\mathbb{A}_K)^1)$ and Maass–Selberg relations
 - [Orbital integrals, stable orbital integrals, and Shalika germ expansion](orbital-integrals-and-shalika-germs.md), for local weighted orbital integrals and $(G, M)$-families
 - [Selberg trace formula for compact quotients](selberg-trace-formula-compact-quotient.md), for the anisotropic/elliptic core terms

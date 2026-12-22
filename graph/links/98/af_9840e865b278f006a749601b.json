@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/hidden-markov-and-kalman-laws/sequential-kalman-conditioning-over-observation/batch-cov-xy.md"}], "id": "af_9840e865b278f006a749601b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.KalmanHistory.BatchCovXY"}}]}

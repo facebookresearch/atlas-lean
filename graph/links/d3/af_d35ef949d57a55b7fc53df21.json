@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/regular/mem-domain-right-smul.md"}], "id": "af_d35ef949d57a55b7fc53df21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.RegularOperator.mem_domain_right_smul"}}]}

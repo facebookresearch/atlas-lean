@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/correctness-of-the-two-biased-gallops/gallop-partition.md"}], "id": "af_e2c46633f6aa97ffc39ba219", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.GallopPartition"}}]}

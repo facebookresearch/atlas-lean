@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/edge-coloring/list-edge-coloring/incidence-line-multigraph.md"}], "id": "af_5c6400b9aa2c5b561d6fe96f", "extensions": {"org.atlas-wiki": {"kind": "def"}}, "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.lineMultigraph"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fields-electromagnetism/electromagnetic-fields-and-waves/evanescent-te10-field-below-cutoff/evanescent-mode.md"}], "id": "af_c6b8a2b88db923468de1aec2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electromagnetism.VacuumTE10Evanescent.evanescentMode"}}]}

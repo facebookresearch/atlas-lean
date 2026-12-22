@@ -9,4 +9,4 @@ $f'(u)=-f(u)/u$ likewise holds exactly when $u=U$.
 
 ## Sources
 
-- Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf), lecture notes of 8 September 2016, §5.6, Proposition 5.4, pp. 143–144.
+- Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf), 8 September 2016 notes, §5.6, Proposition 5.4, pp. 143–144, characterizes the Nash product maximizer by support. Here the derivative condition is stated at each differentiable interior point, without assuming differentiability elsewhere.

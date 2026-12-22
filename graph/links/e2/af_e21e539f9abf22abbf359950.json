@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/leibniz-constructions-and-fibres/fixed-fiber-gauge/gauge-r.md"}], "id": "af_e21e539f9abf22abbf359950", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.TrivialBundleWithFiber.gauge_r"}}]}

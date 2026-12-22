@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/derivation/derivation-mem-exterior-power.md"}], "id": "af_7f4adb4b5676daf220949180", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ExteriorAlgebra.derivation_mem_exteriorPower"}}]}

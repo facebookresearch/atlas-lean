@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-conjugate-of-a-period-pair/conj-3.md"}], "id": "af_72b8388d18d6cbe7f72444cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.conj_ω₂"}}]}

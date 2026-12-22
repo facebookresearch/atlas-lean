@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/atmosphere-and-climate/stefan-boltzmann-flux-of-a-lambertian-surface/integrated-blackbody-flux-nonneg.md"}], "id": "af_95ab1a5cef7902b7000fbfca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.integrated_blackbody_flux_nonneg"}}]}

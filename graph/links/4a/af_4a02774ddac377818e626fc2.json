@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/hypercube-path-decomposition/dvd-edge-set-ncard.md"}], "id": "af_4a02774ddac377818e626fc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.HasPathEdgePartition.dvd_edgeSet_ncard"}}]}

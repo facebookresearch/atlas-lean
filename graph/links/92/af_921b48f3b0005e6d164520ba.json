@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/exit-time/link-exit-time-mono.md"}], "id": "af_921b48f3b0005e6d164520ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.ExitTime.linkExitTime_mono"}}]}

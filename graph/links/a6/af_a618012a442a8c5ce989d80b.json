@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/selberg-s-eigenvalue-conjecture/hyperbolic-laplacian-const.md"}], "id": "af_a618012a442a8c5ce989d80b", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.SelbergSpectralGap.hyperbolicLaplacian_const"}}]}

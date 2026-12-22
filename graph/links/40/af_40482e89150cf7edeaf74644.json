@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/reference-transcript-abundance/convex-fiber.md"}], "id": "af_40482e89150cf7edeaf74644", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Transcriptomics.ReferenceAbundanceFiber.convex_fiber"}}]}

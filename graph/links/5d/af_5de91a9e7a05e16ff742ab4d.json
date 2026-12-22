@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/waldhausen-categories/arrow-pushout/of-pointwise-cofibration.md"}], "id": "af_5de91a9e7a05e16ff742ab4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Waldhausen.ArrowPushoutPresentation.ofPointwiseCofibration"}}]}

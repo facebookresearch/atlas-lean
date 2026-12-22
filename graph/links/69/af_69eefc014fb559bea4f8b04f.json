@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/exists-codeword-hamming-norm-le.md"}], "id": "af_69eefc014fb559bea4f8b04f", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.exists_codeword_hammingNorm_le"}}]}

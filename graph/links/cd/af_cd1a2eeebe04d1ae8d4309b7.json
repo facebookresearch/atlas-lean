@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/rsa-attacks-and-reductions/rsa-crt-fault-attack.md"}], "id": "af_cd1a2eeebe04d1ae8d4309b7", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.Key.crt_fault_attack"}}]}

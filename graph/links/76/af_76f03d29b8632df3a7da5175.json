@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/nonneg-bum-log-lik.md"}], "id": "af_76f03d29b8632df3a7da5175", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.BetaUniformMixture.IsBUMMLE.nonneg_bumLogLik"}}]}

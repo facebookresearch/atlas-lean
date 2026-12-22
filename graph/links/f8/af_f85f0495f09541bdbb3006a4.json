@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/birkhoff-toric-map.md"}], "id": "af_f85f0495f09541bdbb3006a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.BirkhoffMarkovDegreeAIMComputationProblem16Wanted.birkhoffToricMap"}}]}
