@@ -9,7 +9,7 @@ A monic polynomial over an absolutely integrally closed ring splits without enla
 
 ## Changing the ring
 
-- [Quotients of absolutely integrally closed rings](quotients.md)
+- [Quotients of absolutely integrally closed rings](absolute-integral-closedness-of-a-quotient-ring.md)
 - [Localizations of absolutely integrally closed rings](localizations.md)
 - [Recovering absolute integral closedness from a localization](descent.md)
 

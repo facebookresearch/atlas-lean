@@ -15,6 +15,7 @@ Related reading: [Polynomials in one variable over a semiring](../polynomial-rin
 - [Surjective coefficient maps lift every polynomial](surjective-coefficients.md)
 - [A lift with the same nonzero coefficient positions](same-support.md)
 - [A monic lift with the same natural degree](monic-lift.md)
+- [Evaluation after mapping the coefficients and the argument](evaluating-after-mapping-coefficients.md)
 
 ## Sources
 
