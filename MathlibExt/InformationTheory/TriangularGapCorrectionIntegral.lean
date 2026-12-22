@@ -25,7 +25,7 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 August 16, 2024, §28.1, pp. 558–560 (estimation under a loss function). Proved here: the integral
 identity, its least value and the comparison with constant corrections.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem uniform_gap_location_risk :
+public theorem triangular_gap_correction_integral :
     let R := fun f : ℝ → ℝ => 2*(∫ g in (0:ℝ)..1, ∫ x in (0:ℝ)..(1-g),(x-f g)^2)
     (∀ f : ℝ → ℝ, Continuous f → R f = 1/24+2*(∫ g in (0:ℝ)..1,(1-g)*(f g-(1-g)/2)^2)) ∧
       IsLeast {v | ∃ f : ℝ → ℝ, Continuous f ∧ R f=v} (1/24) ∧
