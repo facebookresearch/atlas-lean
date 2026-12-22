@@ -9,6 +9,7 @@
 - [Exterior Derivative](exterior-derivative.md)
 - [Exterior Theory](exterior-theory.md)
 - [D](d.md)
+- [Characterising the exterior derivative on global forms](characterising-the-exterior-derivative.md)
 - [Closed Forms](closed-forms.md)
 - [D To Closed](d-to-closed.md)
 - [De Rham H2](de-rham-h2.md)
