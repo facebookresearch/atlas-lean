@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/data-for-planted-clique-experiments/signed-adj-matrix.md"}], "id": "af_7b2192d25ee8fc7779dface3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.signedAdjMatrix"}}]}

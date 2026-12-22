@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/one-le-mean-absolute-fitness.md"}], "id": "af_863284a3776a41b26de0e527", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.DriverAccumulationWrightFisher.one_le_meanAbsoluteFitness"}}]}

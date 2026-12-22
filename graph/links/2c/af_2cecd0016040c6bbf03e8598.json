@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/verification-of-nash-equilibria/cast-row-pure-payoff.md"}], "id": "af_2cecd0016040c6bbf03e8598", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplicitBimatrix.cast_rowPurePayoff"}}]}

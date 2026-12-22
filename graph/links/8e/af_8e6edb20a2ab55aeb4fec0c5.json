@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/stable-interval-graded/stable-interval-obj.md"}], "id": "af_8e6edb20a2ab55aeb4fec0c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.stableIntervalObj"}}]}

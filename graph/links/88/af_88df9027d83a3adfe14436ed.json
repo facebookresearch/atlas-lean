@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/relations-with-disjoint-union-tensor/hom-ext-out.md"}], "id": "af_88df9027d83a3adfe14436ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SumRelCat.hom_ext_out"}}]}

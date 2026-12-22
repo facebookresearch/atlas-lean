@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/optimal-velocity/linearized-field.md"}], "id": "af_4b1ce49dccd7b4e46f67a292", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.OptimalVelocityWanted.linearizedField"}}]}

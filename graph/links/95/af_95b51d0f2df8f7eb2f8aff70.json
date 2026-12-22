@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/fundamental-diagram/greenshields-flux-half.md"}], "id": "af_95b51d0f2df8f7eb2f8aff70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.greenshieldsFlux_half"}}]}

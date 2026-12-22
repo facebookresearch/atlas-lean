@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/confounded-exponential-family-glms/bounded-domain.md"}], "id": "af_b60f349d324a7122f419812f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ConfoundedGLM.boundedDomain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/additive-and-linear-functors/objects-killed-by-an-integer/neg-hom-target.md"}], "id": "af_bd31d5163a08aa3e328eb86f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Preadditive.IsKilledBy.neg_hom_target"}}]}

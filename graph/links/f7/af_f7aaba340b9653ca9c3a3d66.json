@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/edge-coloring/k-nig-s-edge-coloring-theorem-for-regula.md"}], "id": "af_f7aaba340b9653ca9c3a3d66", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.multigraph_regular_color"}}]}

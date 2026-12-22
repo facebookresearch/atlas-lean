@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/valid-build-root.md"}], "id": "af_9c37309995c316b58a2cb090", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.valid_buildRoot"}}]}

@@ -1,8 +1,8 @@
 # Composition of immersions
 
 Let $\mathbb{K}$ be a nontrivially normed field, let
-$n \in \mathbb{N} \cup \{\infty, \omega\}$, and let $M$, $N$, $N'$ be $C^n$ manifolds without
-boundary modeled on Banach spaces over $\mathbb{K}$. If $f : M \to N$ and $g : N \to N'$ are
+$n \in \mathbb{N} \cup \{\infty, \omega\}$, and let $M$, $N$, $N'$ be charted spaces
+modeled on normed spaces over $\mathbb{K}$ with boundaryless target models $J$, $J'$. If $f : M \to N$ and $g : N \to N'$ are
 $C^n$ immersions, then $g \circ f$ is a $C^n$ immersion.
 
 Here a map is a $C^n$ immersion when there is a normed space $F$ over $\mathbb{K}$ such that
