@@ -1,6 +1,6 @@
 # Binomial products of proper rational series
 
-Let $K$ be a field of characteristic $0$, let
+Let $K$ be a field, let
 $\alpha_1, \dots, \alpha_m, \beta_1, \dots, \beta_n \in K$, not necessarily distinct or nonzero,
 and let $R$, $S$ be polynomials over $K$ with $\deg R < m$ and $\deg S < n$. If $A$, $B$ are power
 series over $K$ with $A(x) \prod_{i=1}^m (1 - \alpha_i x) = R(x)$ and
@@ -12,6 +12,9 @@ $$(A \odot B)(x) \prod_{i=1}^m \prod_{j=1}^n \bigl(1 - (\alpha_i + \beta_j) x\bi
 where $\odot$ is the binomial product.
 
 Here $\deg 0 = -\infty$, so $T = 0$ when $mn = 0$.
+
+The cited theorem in Gessel and Kar is stated over a field of characteristic $0$; the general
+case over an arbitrary field is proved here.
 
 ## Sources
 
