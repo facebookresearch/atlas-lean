@@ -13,12 +13,12 @@ Thus every eigenvalue is negative when $0<\alpha<2$, and only zero can be an eig
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Symmetric operator](../symmetric-and-closed-unbounded-operators/symmetric-operator.md)
 - [Fourier realization of the negative Laplacian](../integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
-- [Strongly Continuous Unitary Representation](../../not-yet-classified/covariant-representation/strongly-continuous-unitary-representati.md)
+- [Strongly Continuous Unitary Representation](../../operator-algebras/c-star-dynamical-systems/covariant-representation/strongly-continuous-unitary-representati.md)
 
 ## Proof depends on
 
 - [Smooth compactly supported functions are dense in $L^p$](../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
-- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md)
+- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)
 - [Fourier realization of the negative Laplacian](../integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
 - [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
 
@@ -28,7 +28,7 @@ A good expansion links:
 
 - Unitarity of the Fourier transform on $L^2(\mathbb R^n)$ with phase $e^{-ix\cdot\xi}$ and factor $(2\pi)^{-n/2}$, and its agreement with the Fourier integral on $L^1\cap L^2$.
 - The Fourier transform of a dilation on $\mathbb R^n$ in that normalization: $\widehat{U_sv}(\xi)=e^{ns/2}\widehat v(e^s\xi)$.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the strong continuity of $s\mapsto U_s$.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the strong continuity of $s\mapsto U_s$.
 - Scaling of Lebesgue measure on balls of $\mathbb R^n$, $m(B(0,r))=r^n\,m(B(0,1))$, so that spheres are null sets.
 
 ## Sources
