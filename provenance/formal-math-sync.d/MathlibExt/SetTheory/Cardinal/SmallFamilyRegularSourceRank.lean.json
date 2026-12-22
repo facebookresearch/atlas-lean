@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/SetTheory/Cardinal/SmallFamilyRegularSourceRank.lean",
+      "disposition": "diverged",
+      "published_sha256": "bbdb7984da8015a627a7c16cb1d6930f22317182ab7e01483cbcbced57ae74c4",
+      "rationale": "New common regular-bound constructor storing regularity, an ordinal bottom and bounds for a small cardinal family; added locally rather than by an upstream sync.",
+      "backport": "pending"
+    }
+  ]
+}
