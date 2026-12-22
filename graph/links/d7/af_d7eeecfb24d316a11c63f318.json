@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/buchi-kosaraju-emptiness/kosaraju-is-empty-bc.md"}], "id": "af_d7eeecfb24d316a11c63f318", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BuchiKosarajuEmptiness.kosarajuIsEmptyBC"}}]}

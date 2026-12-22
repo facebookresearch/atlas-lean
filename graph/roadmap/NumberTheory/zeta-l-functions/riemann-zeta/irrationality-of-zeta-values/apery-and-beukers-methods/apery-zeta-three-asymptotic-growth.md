@@ -1,6 +1,6 @@
 # Exact Poincaré–Perron growth of Apéry's $\zeta(3)$ sequences
 
-Let $(a_n)_{n \ge 0}$ and $(b_n)_{n \ge 0}$ be Apéry's sequences for $\zeta(3)$, where $b_n = \sum_{k=0}^{n} \binom{n}{k}^2 \binom{n+k}{k}^2$ is the integer denominator sequence (denoted `a` in [A](../../../../not-yet-classified/sequences/a.md)) and $a_n$ is the rational companion sequence (denoted `b` in [B](../../../../not-yet-classified/sequences/b.md)). Then
+Let $(a_n)_{n \ge 0}$ and $(b_n)_{n \ge 0}$ be Apéry's sequences for $\zeta(3)$, where $b_n = \sum_{k=0}^{n} \binom{n}{k}^2 \binom{n+k}{k}^2$ is the integer denominator sequence (denoted `a` in [A](../../../../diophantine-approximation/transcendence-irrationality/sequences/a.md)) and $a_n$ is the rational companion sequence (denoted `b` in [B](../../../../diophantine-approximation/transcendence-irrationality/sequences/b.md)). Then
 
 $$
 \lim_{n \to \infty} b_n^{1/n} = (1 + \sqrt{2})^4 = 17 + 12\sqrt{2} \approx 33.9706
@@ -17,17 +17,17 @@ In particular, $(1 + \sqrt{2})^4 > e^3 \approx 20.0855$, so the denominator-adju
 ## Depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [A](../../../../not-yet-classified/sequences/a.md)
-- [B](../../../../not-yet-classified/sequences/b.md)
+- [A](../../../../diophantine-approximation/transcendence-irrationality/sequences/a.md)
+- [B](../../../../diophantine-approximation/transcendence-irrationality/sequences/b.md)
 
 ## Proof depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [A](../../../../not-yet-classified/sequences/a.md)
-- [B](../../../../not-yet-classified/sequences/b.md)
-- [A recurrence](../../../../not-yet-classified/recurrence/a-recurrence.md)
-- [Casoratian](../../../../not-yet-classified/approximation/casoratian.md)
-- [Tendsto b div a](../../../../not-yet-classified/approximation/tendsto-b-div-a.md)
+- [A](../../../../diophantine-approximation/transcendence-irrationality/sequences/a.md)
+- [B](../../../../diophantine-approximation/transcendence-irrationality/sequences/b.md)
+- [A recurrence](../../../../diophantine-approximation/transcendence-irrationality/recurrence/a-recurrence.md)
+- [Casoratian](../../../../diophantine-approximation/transcendence-irrationality/approximation/casoratian.md)
+- [Tendsto b div a](../../../../diophantine-approximation/transcendence-irrationality/approximation/tendsto-b-div-a.md)
 - [Poincaré–Perron theorem for linear recurrences](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/poincare-perron-recurrence-asymptotics.md)
 
 ## Proof route

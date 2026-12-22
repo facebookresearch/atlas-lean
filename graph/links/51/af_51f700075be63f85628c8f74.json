@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/nonworsening-move.md"}], "id": "af_51f700075be63f85628c8f74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.NonworseningMove"}}]}

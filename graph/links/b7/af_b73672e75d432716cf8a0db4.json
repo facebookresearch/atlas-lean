@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/brooks.md"}], "id": "af_b73672e75d432716cf8a0db4", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.BrooksWanted.brooks"}}]}

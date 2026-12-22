@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/le-step.md"}], "id": "af_5c134a2e59f5d0fd49bd9133", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.BitCost.leStep"}}]}

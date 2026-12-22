@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-structure/reedy-left-eq-latching-class.md"}], "id": "af_9eb383b5f416f8e2b0f70201", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.reedyLeft_eq_latchingClass"}}]}

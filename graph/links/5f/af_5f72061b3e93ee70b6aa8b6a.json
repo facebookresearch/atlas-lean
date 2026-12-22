@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/characteristic-roots-of-delay-equations/critical-delay-eq-arctan.md"}], "id": "af_5f72061b3e93ee70b6aa8b6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ShiftedExponentialDelay.criticalDelay_eq_arctan"}}]}

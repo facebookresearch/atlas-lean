@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/expansion-law-and-head-normal-forms-in-ccs/left-moves.md"}], "id": "af_bab6d9c66b3b03c251309ada", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.leftMoves"}}]}

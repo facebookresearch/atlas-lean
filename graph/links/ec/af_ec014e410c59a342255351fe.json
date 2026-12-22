@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/complex-analytic-spaces-and-gaga/complex-analytification/functor.md"}], "id": "af_ec014e410c59a342255351fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ComplexAnalytification.functor"}}]}

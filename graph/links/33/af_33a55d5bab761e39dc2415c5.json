@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ski-rental-competitive/not-additive-lower-bound-ski.md"}], "id": "af_33a55d5bab761e39dc2415c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.CompetitiveFramework.not_additiveLowerBound_ski"}}]}

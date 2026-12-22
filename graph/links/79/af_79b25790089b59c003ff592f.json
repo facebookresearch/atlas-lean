@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/vesel-zerovnik2002-lower-bound.md"}], "id": "af_79b25790089b59c003ff592f", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted.veselZerovnik2002LowerBound"}}]}

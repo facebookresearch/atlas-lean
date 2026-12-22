@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/mendelian-randomization/variance-allele-score-estimate.md"}], "id": "af_0367e6890459177d59411856", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.SummarizedAlleleScore.variance_alleleScoreEstimate"}}]}

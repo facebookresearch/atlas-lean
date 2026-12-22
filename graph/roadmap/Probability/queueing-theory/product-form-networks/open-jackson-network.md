@@ -9,7 +9,7 @@ Write $P=(p_{ij})_{1\le i,j\le N}$ for the internal routing matrix and $\lambda=
 ## Depends on
 
 - [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md)
-- [Irreducible stochastic matrix](../../markov-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
+- [Irreducible stochastic matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
 
 ## Sources
 

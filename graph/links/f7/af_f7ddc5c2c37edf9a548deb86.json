@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/cross-entropy-loss/base-two-perplexity.md"}], "id": "af_f7ddc5c2c37edf9a548deb86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.InformationTheory.baseTwoPerplexity"}}]}

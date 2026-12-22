@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/leader-election-on-anonymous-rings/ring-step.md"}], "id": "af_1e5fafd043af27ae44629dc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.AnonymousRing.ringStep"}}]}

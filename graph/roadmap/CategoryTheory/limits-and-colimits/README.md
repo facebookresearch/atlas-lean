@@ -10,3 +10,4 @@ Universal cones and cocones over diagrams: their existence, preservation, reflec
 - [Limits of diagrams](limits-of-diagrams/README.md)
 
 - [Limits and colimits: a curriculum guide](curriculum/README.md)
+- [Final inclusions of intervals](final-inclusions-of-intervals/README.md)

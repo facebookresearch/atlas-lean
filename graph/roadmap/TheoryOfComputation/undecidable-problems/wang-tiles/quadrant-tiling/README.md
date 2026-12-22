@@ -4,3 +4,4 @@ The unseeded tiling problem on the nonnegative lattice, expressed with horizonta
 
 - [The quadrant tiling problem](quadrant-tiling-problem.md)
 - [Quadrant tiling is undecidable](quadrant-tiling-is-undecidable.md)
+- [The recurring tiling problem for the quadrant is Σ¹₁-complete](recurring-quadrant-tiling-is-sigma-1-1-complete.md)

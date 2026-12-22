@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/rupert-property-of-convex-polyhedra/is-rupert.md"}], "id": "af_d70b66f396c2bb1837e98dd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.RupertPropertyConvexPolyhedraWanted.IsRupert"}}]}

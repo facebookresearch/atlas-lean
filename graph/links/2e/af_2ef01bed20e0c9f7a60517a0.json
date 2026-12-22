@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/basic/not-cnf-sat-of-reachable-nil-mem.md"}], "id": "af_2ef01bed20e0c9f7a60517a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.CDCL.not_cnfSat_of_reachable_nil_mem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/manipulating-an-election/greedy-manipulation-borda-iff.md"}], "id": "af_932d334c45761a2db40aa908", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.greedyManipulation_borda_iff"}}]}
