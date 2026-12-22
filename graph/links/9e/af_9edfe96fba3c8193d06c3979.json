@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/regret-swap-internal/swap-regret-le-card-mul-internal-regret.md"}], "id": "af_9edfe96fba3c8193d06c3979", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.swapRegret_le_card_mul_internalRegret"}}]}

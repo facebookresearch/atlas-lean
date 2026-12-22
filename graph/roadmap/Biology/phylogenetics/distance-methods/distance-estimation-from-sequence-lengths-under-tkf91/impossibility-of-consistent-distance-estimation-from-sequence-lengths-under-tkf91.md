@@ -20,7 +20,7 @@ Proof prerequisites:
 
 ## Remarks
 
-The source's claims beyond the statement above. Fan, Legried and Roch (arXiv:2005.11625v1, Section 1, after (1)): "$\bar{L} = \frac{\lambda/\mu}{1-\lambda/\mu}$ is the expected length at stationarity".
+The source's claims beyond the statement above. Fan, Legried and Roch (arXiv:2005.11625v1, Section 1, after (1)): the stationary expected length is $\bar{L} = \frac{\lambda/\mu}{1-\lambda/\mu}$.
 
 ## Sources
 

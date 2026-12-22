@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/character-one-point/one-point-character-precomposition-infty.md"}], "id": "af_07b91aa8c6d3b0d8a81f2967", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.onePointCharacterPrecomposition_infty"}}]}

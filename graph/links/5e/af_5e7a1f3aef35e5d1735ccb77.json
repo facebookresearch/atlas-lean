@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/is-self-dual-monotone-succ-eq-boolean-cu.md"}], "id": "af_5e7a1f3aef35e5d1735ccb77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isSelfDualMonotone_succ_eq_booleanCubeConcat"}}]}

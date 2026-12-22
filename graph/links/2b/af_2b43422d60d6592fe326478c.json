@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-product-maps/tensor-eval.md"}], "id": "af_2b43422d60d6592fe326478c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subalgebra.tensorEval"}}]}

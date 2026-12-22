@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/graph-neural-network-verification/vec-max.md"}], "id": "af_3988bd14a70499e97641494f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing.vecMax"}}]}

@@ -5,13 +5,13 @@ Let $R \subseteq R'$ be an integral extension of commutative rings with identity
 ## Depends on
 
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../integral-extension.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 
 - [For an integral extension R ⊆ S with S an integral domain, R is a field if and only if S is](../integral-extension-field-criterion.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/maximal-ideal-field.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
 
 ## Sources
 

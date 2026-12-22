@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/fixation-prob-le-succ-of-up-pos.md"}], "id": "af_3f7c8a075f0bc9d58e861198", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.fixationProb_le_succ_of_up_pos"}}]}

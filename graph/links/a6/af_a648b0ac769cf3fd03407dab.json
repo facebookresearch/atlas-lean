@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/sw-cell-score-eq-suffix-max.md"}], "id": "af_a648b0ac769cf3fd03407dab", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.swCellScore_eq_suffixMax"}}]}

@@ -16,7 +16,7 @@ Specify the database coverage, document types, snapshot and citing-publication w
 
 An invented citing work U contains two mentions of A. One index records `U → print-17`; another records `U → scan-42`. Under the [catalog crosswalk](records-and-works.md) both observations map to `(U,A)`. They give A one citing work even if more mention or provenance rows arrive. Counting rows before and after deduplication answers different questions.
 
-Use [set projection](../../../ComputerScience/databases/relational-algebra/project.md) on the resolved rows to keep only source and target keys. Start the count from the target list, not just the resulting pairs, or uncited works will disappear. Compare [document frequency](../../../ComputerScience/databases/information-retrieval/df.md): it counts *documents containing a term*, not the number of times the term occurs. Here the distinct objects are *works citing a target*, not search results.
+Use [set projection](../../../ComputerScience/databases/relational-algebra/project.md) on the resolved rows to keep only source and target keys. Start the count from the target list, not just the resulting pairs, or uncited works will disappear. Compare [document frequency](../../../ComputerScience/databases/information-retrieval-and-ranking/information-retrieval/df.md): it counts *documents containing a term*, not the number of times the term occurs. Here the distinct objects are *works citing a target*, not search results.
 
 ## Expansion
 
@@ -26,4 +26,4 @@ None beyond finite sets and cardinality.
 
 ## Sources
 
-- *The OpenCitations Index: description of a database providing open citation data*, [“Representing citation data,” Fig. 1 and the citing/cited entity descriptions; “Provenance, change tracking, and dataset metadata”](https://doi.org/10.1007/s11192-024-05160-7).
+- *The OpenCitations Index: description of a database providing open citation data*, Scientometrics (2024), “Representing citation data,” Fig. 1; “Provenance, change tracking, and dataset metadata” (not read; unverified). This definition is formulated here.

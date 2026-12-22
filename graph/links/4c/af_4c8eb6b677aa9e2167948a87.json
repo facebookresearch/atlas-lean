@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-with-atoms/of-classical-states.md"}], "id": "af_4c8eb6b677aa9e2167948a87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Atomic.AtomicKripkeModel.ofClassical_states"}}]}

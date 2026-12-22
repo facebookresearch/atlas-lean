@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/is-reduced-of-forall-exists-derivation-o.md"}], "id": "af_94168c2878ebf9a4c99c4d35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.isReduced_of_forall_exists_derivation_of_charZero"}}]}

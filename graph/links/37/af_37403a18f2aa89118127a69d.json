@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/chord-crossings-in-random-matchings/not-interleaved-self.md"}], "id": "af_37403a18f2aa89118127a69d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RandomChordCrossings.not_interleaved_self"}}]}

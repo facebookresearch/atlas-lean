@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/turing-reducible-of-many-one-reducible.md"}], "id": "af_41752ad9ebcd7098b1f97005", "object": [{"location": {"declaration": "Cslib.Decidability.turingReducible_of_manyOneReducible"}}]}

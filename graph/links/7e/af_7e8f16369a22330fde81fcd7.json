@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/alpha-beta-pruning/alpha-beta-on-a-perfectly-ordered-uniform-tree-k/cut-leaves.md"}], "id": "af_7e8f16369a22330fde81fcd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AlphaBeta.cutLeaves"}}]}

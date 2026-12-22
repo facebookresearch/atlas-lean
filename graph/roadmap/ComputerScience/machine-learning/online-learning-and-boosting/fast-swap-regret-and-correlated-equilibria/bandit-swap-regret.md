@@ -14,7 +14,7 @@ BanditTreeSwap places at every node of the $M$-ary tree a bandit external-regret
 
 ## Depends on
 
-- [Oblivious adversarial bandits](../../reinforcement-learning/multi-armed-bandits/oblivious-adversarial-bandits.md)
+- [Oblivious adversarial bandits](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/oblivious-adversarial-bandits.md)
 - [Swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
 - [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
 
@@ -22,7 +22,7 @@ BanditTreeSwap places at every node of the $M$-ary tree a bandit external-regret
 
 - [Swap regret of the path mixture is controlled by external regret of the levels](treeswap-path-mixture-lemma.md)
 - [TreeSwap: swap regret from external regret on a tree of restarts](treeswap-algorithm.md)
-- [Regret of Exp3 for adversarial bandits](../../reinforcement-learning/multi-armed-bandits/regret-of-exp3-for-adversarial-bandits.md)
+- [Regret of Exp3 for adversarial bandits](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/regret-of-exp3-for-adversarial-bandits.md)
 
 ## Sources
 

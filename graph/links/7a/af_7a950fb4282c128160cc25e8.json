@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/luby-s-maximal-independent-set-algorithm/luby-select-subset.md"}], "id": "af_7a950fb4282c128160cc25e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.LubyMIS.lubySelect_subset"}}]}

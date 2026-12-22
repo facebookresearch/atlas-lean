@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/induction-along-associative-ring-homomorphisms/hom-ext.md"}], "id": "af_fc54ef49e46d2112ddb92809", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.hom_ext"}}]}

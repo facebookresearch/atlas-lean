@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/adjointable/adjoint-inner-to-continuous-linear-map.md"}], "id": "af_a879e44730b0bc7690a1029d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.adjoint_inner_toContinuousLinearMap"}}]}

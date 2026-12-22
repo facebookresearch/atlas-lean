@@ -14,7 +14,7 @@ Fix either $\mathrm{CTL}_{\mathcal{ALC}}^{\mathsf{EF},\mathsf{AG}}$ or its stric
 - [Undecidability with unbounded cluster-depth in product frames](../../undecidable-modal-logics/products-of-modal-logics/unbounded-cluster-depth-product-frames.md)
 - [EF means reachability](../../../temporal-logic/computation-tree-logic/exists-finally-iff-reachable.md)
 - [AG means universal reachability](../../../temporal-logic/computation-tree-logic/forall-globally-iff-reachable.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

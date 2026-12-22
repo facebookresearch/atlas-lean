@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/mul.md"}], "id": "af_d26582612793d864a2da74d5", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.IsRegexDenoted.mul"}}]}

@@ -16,11 +16,15 @@ There exists an automaton group $G$ whose Engel problem is undecidable; the same
 
 ## Proof depends on
 
+
 - [Some automaton group has undecidable order problem](automaton-group-undecidable-order-problem.md)
+- [Iterated commutators of simulation palindromes are signed powers](gillibert-palindrome-engel-powers.md)
 
 ## Expansion
 
-In the group $G(M)$ that simulates a Turing machine $M$, there is a fixed element $h$ such that, for every element $g$ constructed from an input, the $n$-fold iterated commutator $[\dots[[g, h], h], \dots, h]$ equals $g^{\pm 2^n}$. So $(g, h)$ is an Engel pair exactly when $g$ has finite order, a power of $2$, exactly when $M$ halts on the input; for universal $M$ the Engel problem is undecidable.
+For a finite configuration $a=a_1\cdots a_m$, let $C(a)=C_{ea_1}\cdots C_{ea_m}$. In the encoding of Notation 3.6, the state-word map $Q$ sends the empty word to itself and satisfies $Q(ws)=Q(w)sQ(w)$ when $s$ is a single state. Thus $Q(C(a))$ is a palindrome. Taking the second palindrome to be the single state $C_{e,\#}$ gives a fixed $h=\sigma_{\nu C_{e,\#}}$, independent of $a$. For $g=\sigma_{Q(C(a))C_{e,\#}}$, the $n$-fold commutator with $h$ is $g^{(-2)^n}$. Hence $(g,h)$ is an Engel pair exactly when the order of $g$ divides some power of two.
+
+The remaining steps are the effective conversion of each Turing-machine input into an initial configuration of the simulating cellular automaton, and the proof that the resulting $g$ has finite order exactly when the machine halts, with every such finite order a power of two. The latter uses the order bounds before and at halting in Sections 4–5 and the characterization in Corollary 5.5. The universal simulation in Section 6 then gives the effective reduction from the undecidable halting problem to the Engel problem in a single fixed automaton group.
 
 ## Sources
 
