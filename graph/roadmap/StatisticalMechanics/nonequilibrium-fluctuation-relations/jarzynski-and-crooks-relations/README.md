@@ -3,6 +3,7 @@
 - [Jarzynski equality for the isolated system](../jarzynski-equality/jarzynski.md)
 - [Instantaneous switching gives the free-energy perturbation identity](instantaneous-switching-free-energy-perturbation-identity.md)
 - [Mean work is at least the free-energy difference](mean-work-is-at-least-the-free-energy-difference.md)
+- [Work fluctuation theorem between equilibrium ensembles](work-fluctuation-theorem.md)
 - [Crooks fluctuation theorem for work between equilibrium ensembles](crooks-fluctuation-theorem.md)
 
 ## Context
@@ -12,3 +13,4 @@ For a system coupled to a heat reservoir, the change-of-variables argument for t
 ## Sources
 
 - C. Jarzynski, "Nonequilibrium equality for free energy differences", *Physical Review Letters* 78 (1997), 2690–2693; slow-switching discussion preceding Eq. (4), reservoir extension following the isolated-system proof, and weak-coupling discussion, arXiv:cond-mat/9610209v1 ([arXiv](https://arxiv.org/abs/cond-mat/9610209v1)).
+- G. E. Crooks, "Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences", Phys. Rev. E 60 (1999), 2721–2726, Sec. I, Eqs. (2)–(3), and Sec. III, Eqs. (10)–(11) (arXiv:cond-mat/9901352v4).

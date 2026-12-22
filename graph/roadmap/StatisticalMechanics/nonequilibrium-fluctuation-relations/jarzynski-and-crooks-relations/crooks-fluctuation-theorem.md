@@ -22,18 +22,22 @@ in the sense that $P_F$ and the reflected law of $-W$ under $P_R$ are mutually a
 
 ## Depends on
 
+- [Canonical distribution at inverse temperature β](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/is-canonical.md)
 - [Boltzmann probability of a state](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
 - [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
 - [Helmholtz free energy from the partition function](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/helmholtz-free-energy.md)
 - [Detailed balance](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance.md)
 
+## Proof depends on
+
+- [Work fluctuation theorem between equilibrium ensembles](work-fluctuation-theorem.md)
+- [Nonequilibrium work relation](../crooks-fluctuation-theorem/work-relation.md)
+- [Crooks fluctuation theorem](../crooks-fluctuation-theorem/fluctuation-theorem.md)
+
 ## Expansion
 
-1. The model: driven Markov chains on a finite state space, the forward and reversed protocols, path probabilities, heat and work, and the detailed-balance (microscopic reversibility) hypothesis on each kernel $K_\lambda$.
-2. The path-level identity above, with matching supports: by detailed balance with positive $\pi_\lambda$, $K_\lambda(x, y) > 0$ exactly when $K_\lambda(y, x) > 0$, so a path has positive forward probability exactly when its reversal has positive reverse probability.
-3. Its pushforward to the law of $W$, stated as an equality of measures.
-4. The Jarzynski equality as a corollary.
-5. The general entropy-production version of the source, $\omega = \ln\rho_F(x_0) - \ln\rho_F(x_\tau) - \beta Q$, as a separate statement: it needs both endpoint conditions, the reverse process starting in the forward final law and the reverse final law equal to the forward initial law ($\omega_F = -\omega_R$); reverse-initial matching alone is not sufficient.
+- Prove that if $K_\lambda$ is in detailed balance with a positive distribution $\pi_\lambda$, then $K_\lambda(x,y)>0$ exactly when $K_\lambda(y,x)>0$ (not covered in Crooks, 1999, Sec. II).
+- Prove that, for the model of the statement with each $K_\lambda$ in detailed balance with $\pi_\lambda$, microscopic reversibility (Eq. (5)) holds (used without proof in Crooks, 1999, Sec. II, remark after Eq. (5), citing G. E. Crooks, *Nonequilibrium measurements of free energy differences for microscopically reversible Markovian systems*, 1998, Eq. (9)).
 
 ## Sources
 
