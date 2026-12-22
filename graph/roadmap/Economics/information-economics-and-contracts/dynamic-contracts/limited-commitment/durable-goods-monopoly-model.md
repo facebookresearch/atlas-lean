@@ -1,0 +1,9 @@
+# Durable-goods monopoly model
+
+A seller with constant unit cost $c\ge 0$ faces a continuum of buyers of total mass one, each wanting one unit of a durable good. The buyers' valuations have distribution function $F$ with support $[\underline v,\bar v]$, where $c\le\underline v\lt\bar v$: the mass of buyers with valuation at most $v$ is $F(v)$, and $F$ is continuous and strictly increasing on $[\underline v,\bar v]$ with $F(\underline v)=0$ and $F(\bar v)=1$. Time is discrete with period length $z\gt 0$, and seller and buyers discount by $\delta=e^{-\rho z}$ per period for an interest rate $\rho\gt 0$. In each period the seller posts a price, and each remaining buyer decides whether to buy; a buyer with valuation $v$ who buys in period $t$ at price $p_t$ receives $\delta^t(v-p_t)$, and the seller receives the discounted sum of $\delta^t(p_t-c)$ times the mass sold in period $t$. The seller cannot commit to future prices.
+
+The **gap case** is $\underline v\gt c$ and the **no-gap case** is $\underline v=c$. The distribution satisfies the **Lipschitz condition at $\underline v$** if there are $L\gt 0$ and $\eta\in(0,\bar v-\underline v]$ such that $F(v)\ge(v-\underline v)/L$ for every $v\in[\underline v,\underline v+\eta]$; equivalently, the inverse demand $q\mapsto F^{-1}(1-q)$, which gives the valuation of the buyer at rank $q\in[0,1]$ when buyers are ordered by decreasing valuation, is Lipschitz at $q=1$. A subgame-perfect equilibrium is **stationary** if each buyer's decision whether to buy depends only on the current price.
+
+## Sources
+
+- Faruk Gul, Hugo Sonnenschein, and Robert Wilson, "Foundations of dynamic monopoly and the Coase conjecture", *Journal of Economic Theory* 39(1):155–190, 1986, [doi:10.1016/0022-0531(86)90024-4](https://doi.org/10.1016/0022-0531(86)90024-4), Section 1 (specification of the model).

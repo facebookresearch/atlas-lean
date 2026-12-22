@@ -9,6 +9,7 @@ A fourteen-week course on information elicitation runs through five folders of t
 - [Revelation principle](revelation-principle/README.md)
 - [Myerson's lemma and revenue equivalence](myerson-s-lemma-and-revenue-equivalence/README.md)
 - [Optimal auctions and virtual valuations](optimal-auctions-and-virtual-valuations/README.md)
+- [Affiliated auctions and linkage](affiliated-auctions-and-linkage/README.md)
 - [Vickrey–Clarke–Groves mechanisms](vickrey-clarke-groves-mechanisms/README.md)
 - [Myerson–Satterthwaite theorem](myerson-satterthwaite.md)
 - [Bilateral trade](bilateral-trade/README.md)

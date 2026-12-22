@@ -15,6 +15,7 @@ How information and incentives shape economic outcomes when parties are asymmetr
 - [Verifiable evidence](verifiable-evidence/README.md)
 - [Moral hazard](moral-hazard/README.md)
 - [Screening](screening/README.md)
+- [Signaling](signaling/README.md)
 - [Dynamic contracts](dynamic-contracts/README.md)
 - [Relational contracts](relational-contracts/README.md)
 - [Incomplete contracts and renegotiation](incomplete-contracts/README.md)

@@ -4,6 +4,7 @@ Cooperative game theory studies games in which coalitions of players can make bi
 
 - [Finite coalitional games and the Shapley value](finite-coalitional-games-and-shapley-value.md): a fourteen-week route from blocking coalitions to voting power and its computational cost.
 - [Shapley value](shapley-value/README.md)
+- [Non-atomic continuum games](non-atomic-continuum-games/README.md)
 - [Weighted graph games](weighted-graph-games/README.md)
 - [Envy-freeness as a comparison of sums](is-ef-iff-sum-ite-le.md)
 - [Bondareva–Shapley theorem](bondareva-shapley-theorem/README.md)

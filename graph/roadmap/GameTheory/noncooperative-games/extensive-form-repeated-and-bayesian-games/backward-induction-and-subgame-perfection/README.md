@@ -15,3 +15,7 @@
 - [Perfect-information game tree](perfect-info-game.md)
 - [Backward induction gives a Nash equilibrium](is-nash-2.md)
 - [Exists is Backward Induction is Subgame Perfect](exists-is-backward-induction-is-subgame.md)
+
+## Multistage games
+
+- [One-shot deviation principle for multistage games continuous at infinity](one-shot-deviation-multistage-continuous-at-infinity.md)
