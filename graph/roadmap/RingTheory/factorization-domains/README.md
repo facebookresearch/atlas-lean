@@ -26,6 +26,7 @@ Unique factorization domains and monoids, principal ideal domains, Euclidean and
 - [Repeated factors in polynomial derivatives and Wronskians](repeated-factors-in-derivatives-and-wronskians/README.md)
 - [A principal ideal domain with no ℕ-valued Euclidean function](principal-ideal-domain-that-is-not-euclidean.md)
 - [Radicals and prime factors of elements](radicals-and-prime-factors-of-elements/README.md)
+- [Unique factorization as a finite exponent vector](factorization-as-an-exponent-vector/README.md)
 - [Every principal ideal domain is a unique factorization domain](principal-ideal-domain-is-unique-factorization-domain.md)
 - [Factorization in polynomial rings](factorization-in-polynomial-rings/README.md)
 - [Rational and integral root theorems](rational-and-integral-root-theorems/README.md)
