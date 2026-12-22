@@ -14,7 +14,7 @@ This formula uses the power of the normalized companion matrix and retains the f
 ## Proof depends on
 
 - [Reading cyclic resultants from the roots](root-product.md)
-- [Characteristic polynomial of an operator](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
+- [Characteristic polynomial of an operator](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
 
 ## Related results
 
