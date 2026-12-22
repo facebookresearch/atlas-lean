@@ -20,9 +20,9 @@ $$
 
 ## Expansion
 
-Split out: (1) product boundary construction $B = B_1 \times \cdots \times B_\ell$ from strong $G_i$-boundaries $B_i$ (Bader–Furman Remarks 2.4(4)); (2) the exactness/spectral-sequence machinery for product resolutions on $B_1 \times \cdots \times B_\ell$ (Monod Crelle Section 4); (3) double ergodicity and vanishing of factor-invariant bounded maps into semi-separable coefficient modules without $G_i$-invariant vectors (Monod Crelle Section 3.C and Proposition 4.2); and (4) induction over the $\ell$ factors establishing $H^n_{\mathrm{cb}}(G; V) = 0$ for $n < 2\ell$ (Monod Crelle Theorem 1.9).
+Split out: (1) product boundary construction $B = B_1 \times \cdots \times B_\ell$ from strong $G_i$-boundaries $B_i$ (Bader–Furman Remarks 2.4(4)); (2) the exactness and product-resolution machinery on $B_1 \times \cdots \times B_\ell$ (Monod 2010, Section 5, Remark 5.9 and Section 5.C); (3) double ergodicity and vanishing of factor-invariant bounded maps into semi-separable coefficient modules without $G_i$-invariant vectors (Monod 2010, Section 3.C and Section 5.C); and (4) induction over the $\ell$ factors establishing $H^n_{\mathrm{cb}}(G; V) = 0$ for $n < 2\ell$ (Monod 2010, Theorem 1.9).
 
 ## Sources
 
-- Nicolas Monod, *On the bounded cohomology of semi-simple groups, S-arithmetic groups and products*, J. Reine Angew. Math. 640 (2010), 167–202, [DOI 10.1515/CRELLE.2010.024](https://doi.org/10.1515/CRELLE.2010.024); [arXiv:0710.5361v1](https://arxiv.org/abs/0710.5361v1), Theorem 1.9 and Section 4 (Proposition 4.2).
-- Marc Burger and Nicolas Monod, *Continuous bounded cohomology and applications to rigidity theory*, Geom. Funct. Anal. 12 (2002), 219–280, [DOI 10.1007/s00039-002-8245-9](https://doi.org/10.1007/s00039-002-8245-9).
+- Nicolas Monod, *On the bounded cohomology of semi-simple groups, S-arithmetic groups and products*, J. Reine Angew. Math. 640 (2010), 167–202, [DOI 10.1515/CRELLE.2010.024](https://doi.org/10.1515/CRELLE.2010.024); [arXiv:0710.5361v1](https://arxiv.org/abs/0710.5361v1), Theorem 1.9 and Section 5 (Remark 5.9 and Section 5.C).
+- Marc Burger and Nicolas Monod, *Continuous bounded cohomology and applications to rigidity theory*, Geom. Funct. Anal. 12 (2002), 219–280, [DOI 10.1007/s00039-002-8245-9](https://doi.org/10.1007/s00039-002-8245-9); [author PDF](https://www.epfl.ch/labs/egg/wp-content/uploads/2020/06/gafa.pdf), Theorem 14 (degree 2), p. 224.
