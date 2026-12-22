@@ -1,5 +1,11 @@
 # Initial ideals of determinantal ideals
 
+## Secant ideals
+
+- [Diagonal initial ideals of determinantal secants](diagonal-initial-ideals-of-determinantal-secants/README.md)
+
+## Minors and initial ideals
+
 - [Parity binomial edge ideals](parity-binomial-edge-ideals/README.md)
 - [Row-graded matrix of linear forms](conca-matrix.md)
 - [Forest patterns and symmetric minors](forest-patterns-and-symmetric-minors/README.md)
