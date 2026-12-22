@@ -6,7 +6,7 @@ This condition imposes neither finite generation on $\ker f$ nor surjectivity of
 
 ## Related results
 
-- [First isomorphism theorem for modules](../../../../Algebra/modules/first-isomorphism-theorem-modules.md)
+- [First isomorphism theorem for modules](../../../Algebra/modules/first-isomorphism-theorem-modules.md)
 
 ## Sources
 

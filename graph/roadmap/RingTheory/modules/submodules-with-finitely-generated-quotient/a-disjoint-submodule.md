@@ -6,7 +6,7 @@ Disjointness makes the restriction $S\to M/T$ injective. There is no assumption 
 
 ## Related results
 
-- [Submodules inherit the Noetherian property](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/submodules.md)
+- [Submodules inherit the Noetherian property](../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/submodules.md)
 
 ## Sources
 
