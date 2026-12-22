@@ -1,6 +1,8 @@
 # One-dimensional diffusions
 
 - [Moment recursion for additive path functionals](kac-maruyama-kimura-moment-recursion.md)
+- [Transition density of a diffusion conditioned on fixation](transition-density-conditioned-on-fixation.md)
+- [Generator of a diffusion conditioned on fixation](generator-conditioned-on-fixation.md)
 - [Moments of path functionals on the event of fixation](outcome-weighted-moment-recursion.md)
 - [Mixed moments of two path functionals](mixed-moments-and-covariances.md)
 - [Green density on a stopping interval](interval-green-density.md)
