@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/welfare-sale-value.md"}], "id": "af_34b6f0ec0e901baf85592fe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.MechanismDesign.TwoBidderReserve.welfare_saleValue"}}]}

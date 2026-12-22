@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-left.md"}], "id": "af_042fccf2779e7e9575d4b479", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.PartialTrace.partialTraceLeft"}}]}

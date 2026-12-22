@@ -1,6 +1,6 @@
 # Interior $H^2$ regularity
 
-Let $U \subseteq \mathbb{R}^n$ be bounded and open. Assume $a^{ij} = a^{ji}$, $a^{ij} \in C^1(U)$
+Let $U \subseteq \mathbb{R}^n$ be bounded and open. Assume $a^{ij} \in C^1(U)$
 and bounded on $U$, $b^i, c \in L^\infty(U)$, and uniform ellipticity
 $\theta |\xi|^2 \le \sum a^{ij}(x) \xi_i \xi_j$ on $U$ for some $\theta > 0$. For every open $V$
 with $\overline V$ compact and contained in $U$ ($V \subset\subset U$) there is a constant $C$,
@@ -13,7 +13,8 @@ $$\|u\|_{L^2(V)} + \sum_i \|\partial_i u\|_{L^2(V)} + \sum_{i,j} \|\partial_j \p
 So $u \in H^2_{\mathrm{loc}}(U)$. The left side is a norm equivalent to the $H^2(V)$ norm; since $C$
 is existential, the statement is equivalent to the source's estimate for
 $\|u\|_{H^2(V)}$. Ellipticity is assumed at every point of $U$ rather than almost everywhere,
-which is equivalent for continuous coefficients. The classical proof uses difference quotients.
+which is equivalent for continuous coefficients. The estimate is derived here without assuming
+symmetry of the matrix $a$. The classical proof uses difference quotients.
 All the hypotheses hold for the
 [coefficients of the Laplacian on nested balls](interior-h2-regularity-hypotheses-laplac.md),
 so the statement is not vacuous.

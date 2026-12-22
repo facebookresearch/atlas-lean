@@ -10,12 +10,12 @@ where $\chi \colon G_{K_0} \to \mathbb{Z}_p^\times$ is the cyclotomic character 
 
 - [Fontaine's ring R and its valuation](the-ring-r.md)
 - [The unit groups of Frac R](units-of-r.md), for the $\mathbb{Z}_p$-module structure of $U_R^1$
-- [Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md), for $\chi$ and $\mathbb{Z}_p(1)$
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $\chi$ and $\mathbb{Z}_p(1)$
 
 ## Proof depends on
 
 - $(\varepsilon - 1)^{(0)} = \lim_m (\varepsilon^{(m)} - 1)^{p^m}$ by the addition formula of [Fontaine's ring R and its valuation](the-ring-r.md), with $v(\varepsilon^{(m)} - 1) = 1/((p-1)p^{m-1})$ for $m \ge 1$, the valuation of $\zeta_{p^m} - 1$ for a primitive $p^m$-th root of unity.
-- The definition of $\chi$ by $g(\zeta) = \zeta^{\chi(g)}$ for $p$-power roots of unity $\zeta$ ([Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md)), applied componentwise.
+- The definition of $\chi$ by $g(\zeta) = \zeta^{\chi(g)}$ for $p$-power roots of unity $\zeta$ ([Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md)), applied componentwise.
 
 ## Sources
 

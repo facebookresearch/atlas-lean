@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/class-set-hecke/prime-hecke-set.md"}], "id": "af_095f9364de0646c983fe1fce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.primeHeckeSet"}}]}

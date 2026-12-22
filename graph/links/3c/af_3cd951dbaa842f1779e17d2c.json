@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/left-and-right-module-functors-for-a-monad/right-module.md"}], "id": "af_3cd951dbaa842f1779e17d2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.RightModule"}}]}

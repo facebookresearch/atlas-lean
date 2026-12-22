@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/calculus-of-variations/newton-minimal-resistance/newton-resistance.md"}], "id": "af_35c6b0e1a8c4995c5bf9d971", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.newtonResistance"}}]}

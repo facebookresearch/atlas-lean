@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/labelled-transition-systems/exists-of-variant.md"}], "id": "af_c13332065d2a279c94625869", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.OmegaExecution.WeaklyFair.exists_of_variant"}}]}

@@ -14,3 +14,7 @@ Tensor powers and their coordinates, symmetric powers, tensor and symmetric alge
 - [The first coordinate of a tensor power](the-first-coordinate-of-a-tensor-power/README.md)
 - [Naturality of the ordered last-factor splitting](fin-snoc-equiv-naturality.md)
 - [Weighted permutation operators on tensor powers](permutation-operators/README.md)
+
+- [Universal property of indexed tensor products](universal-property-of-indexed-tensor-products/README.md)
+- [Symmetric powers](symmetric-powers/README.md)
+- [Interchanging homogeneous tensor factors](interchanging-homogeneous-tensor-factors/README.md)

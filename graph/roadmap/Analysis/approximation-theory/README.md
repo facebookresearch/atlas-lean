@@ -2,6 +2,7 @@
 
 Approximation and interpolation of functions: Chebyshev equioscillation, best approximation, the minimax property of Chebyshev polynomials, Chebyshev series and interpolation, Lagrange interpolation, Bernstein polynomials and Voronovskaya, Korovkin, Müntz–Szász, Runge, Kolmogorov superposition, universal approximation, sparse approximation: best $M$-term approximation in an orthonormal basis and greedy pursuits (matching pursuit and orthogonal matching pursuit), and sparse and low-rank recovery by convex relaxation under restricted isometry.
 
+- [Uniform smooth approximation of a uniformly continuous map](uniform-smooth-approximation-of-a-uniformly-cont/README.md)
 - [Bernstein polynomials](bernstein-approximation/README.md)
 - [Best approximation in normed spaces](best-approximation-in-normed-spaces/README.md)
 - [Best M-term approximation](best-m-term-approximation/README.md)

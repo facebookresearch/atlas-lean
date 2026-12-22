@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/weighted-point-masses/sigma-finite-weighted-counting-iff.md"}], "id": "af_b9073c681f28c32f7cbba296", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.sigmaFinite_weighted_counting_iff"}}]}

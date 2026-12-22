@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/the-w-method-gives-complete-test-suites.md"}], "id": "af_3e88b17e7c8bad288b5433b6", "object": [{"location": {"declaration": "Cslib.Automata.MealyMachine.conforms_of_passes_w_method"}}]}

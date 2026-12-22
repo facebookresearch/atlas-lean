@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/has-type-of-w-eq-some.md"}], "id": "af_47e44767099818b6bcbb0de3", "object": [{"location": {"declaration": "Cslib.HindleyMilner.hasType_of_W_eq_some"}}]}

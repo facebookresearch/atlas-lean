@@ -17,9 +17,7 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.Recurrences.FibonacciIntegerFactorial
 public import MathlibExt.NumberTheory.Recurrences.FibonacciPrimitivePart
 
-import MathlibExt.NumberTheory.Padics.FibonomialPrimePowerValuation
 import MathlibExt.NumberTheory.Recurrences.FibonacciPrimitiveDivisor
-import MathlibExt.NumberTheory.Recurrences.FibonacciPrimeDivisibility
 
 /-!
 # Denominator indices of valuation one
@@ -34,148 +32,11 @@ namespace MetaMathlibExt
 
 section Helpers
 
--- The odd-prime part of the Möbius calculation in FibonacciPrimitivePart.
-/-- If the entry point of `k` is positive, then `k` divides the Fibonacci number there. -/
-private theorem dvd_fib_fibEntryPoint {k : ℕ} (hk : 0 < fibEntryPoint k) :
-    k ∣ Nat.fib (fibEntryPoint k) := by
-  have hne : {m : ℕ | 0 < m ∧ k ∣ Nat.fib m}.Nonempty := by
-    by_contra h
-    rw [Set.not_nonempty_iff_eq_empty] at h
-    simp [fibEntryPoint, h] at hk
-  exact (Nat.sInf_mem hne).2
-
-/-- `k ∣ F_n` exactly when the (positive) entry point of `k` divides `n`. -/
-private theorem dvd_fib_iff_fibEntryPoint_dvd {k : ℕ} (hk : 0 < fibEntryPoint k) (n : ℕ) :
-    k ∣ Nat.fib n ↔ fibEntryPoint k ∣ n := by
-  constructor
-  · intro h
-    have hg : k ∣ Nat.fib (Nat.gcd (fibEntryPoint k) n) := by
-      rw [Nat.fib_gcd]
-      exact Nat.dvd_gcd (dvd_fib_fibEntryPoint hk) h
-    have hle : fibEntryPoint k ≤ Nat.gcd (fibEntryPoint k) n :=
-      Nat.sInf_le ⟨Nat.gcd_pos_of_pos_left n hk, hg⟩
-    exact Nat.gcd_eq_left_iff_dvd.mp (le_antisymm (Nat.gcd_le_left n hk) hle)
-  · intro h
-    exact (dvd_fib_fibEntryPoint hk).trans (Nat.fib_dvd _ _ h)
-
-/-- The entry point of a prime `p` is at most `p + 1` (law of apparition). -/
-private theorem fibEntryPoint_le_succ {p : ℕ} (hp : p.Prime) : fibEntryPoint p ≤ p + 1 := by
-  rcases eq_or_ne p 2 with rfl | hp2
-  · rw [fibEntryPoint_two]
-  rcases eq_or_ne p 5 with rfl | hp5
-  · rw [fibEntryPoint_five]
-    omega
-  have : Fact p.Prime := ⟨hp⟩
-  have h := fib_prime_dvd_fib_of_legendre_sub p hp5 (lt_of_le_of_ne hp.two_le (Ne.symm hp2))
-  have h2 := hp.two_le
-  have hmem : ∀ m, 0 < m → p ∣ Nat.fib m → fibEntryPoint p ≤ m := fun m hm hdvd =>
-    Nat.sInf_le ⟨hm, hdvd⟩
-  split_ifs at h
-  · exact (hmem _ (by omega) h).trans (by omega)
-  · exact hmem _ (by omega) h
-
 /-! ### Valuations of Fibonacci numbers -/
-
-/-- The `p`-adic valuation of `F_n` for an odd prime `p` with a positive entry point `z`:
-it is `v_p(F_z) + v_p(n / z)` if `z ∣ n` and `0` otherwise. -/
-private theorem multiplicity_fib_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hz : 0 < fibEntryPoint p) {n : ℕ} (hn : 0 < n) :
-    multiplicity p (Nat.fib n) =
-      if fibEntryPoint p ∣ n then
-        multiplicity p (Nat.fib (fibEntryPoint p)) + multiplicity p (n / fibEntryPoint p)
-      else 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  split_ifs with h
-  · obtain ⟨j, rfl⟩ := h
-    have hj : 1 ≤ j := Nat.pos_of_ne_zero (by rintro rfl; simp at hn)
-    have key := padicValNat_fib_mul p hp2 (fibEntryPoint p) hz (dvd_fib_fibEntryPoint hz) j hj
-    rw [Nat.mul_div_cancel_left j hz]
-    simpa only [Nat.padicValNat_def] using key
-  · exact multiplicity_eq_zero_of_not_dvd (by rwa [dvd_fib_iff_fibEntryPoint_dvd hz])
 
 /-! ### Möbius sums -/
 
-/-- The sum of `μ(d)` over the divisors `d` of `c` is `1` if `c = 1` and `0` otherwise. -/
-private theorem sum_moebius (c : ℕ) :
-    ∑ d ∈ c.divisors, (ArithmeticFunction.moebius d : ℤ) = if c = 1 then 1 else 0 := by
-  have h := congrArg (fun f : ArithmeticFunction ℤ => f c)
-    ArithmeticFunction.moebius_mul_coe_zeta
-  simp only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply] at h
-  exact h
-
-/-- The Möbius transform of `v_p` is the indicator of the positive powers of `p`. -/
-private theorem sum_moebius_mul_multiplicity {p : ℕ} (hp : p.Prime) (c : ℕ) :
-    ∑ d ∈ c.divisors, (ArithmeticFunction.moebius d : ℤ) * (multiplicity p (c / d) : ℤ) =
-      if c ≠ 1 ∧ c = p ^ multiplicity p c then 1 else 0 := by
-  rcases Nat.eq_zero_or_pos c with rfl | hc
-  · simp
-  have key : ∀ n > 0, ∑ i ∈ n.divisors,
-      (if i ≠ 1 ∧ i = p ^ multiplicity p i then (1 : ℤ) else 0) = (multiplicity p n : ℤ) := by
-    intro n hn
-    have hfilter : n.divisors.filter (fun i => i ≠ 1 ∧ i = p ^ multiplicity p i) =
-        (Finset.Icc 1 (multiplicity p n)).image (p ^ ·) := by
-      ext i
-      simp only [Finset.mem_filter, Nat.mem_divisors, Finset.mem_image, Finset.mem_Icc]
-      constructor
-      · rintro ⟨⟨hin, -⟩, hi1, hip⟩
-        refine ⟨multiplicity p i, ⟨?_, ?_⟩, hip.symm⟩
-        · rcases Nat.eq_zero_or_pos (multiplicity p i) with h0 | h0
-          · exact absurd (by rw [hip, h0, pow_zero]) hi1
-          · exact h0
-        · rw [← Nat.pow_dvd_iff_le_multiplicity hp.ne_one hn.ne', ← hip]
-          exact hin
-      · rintro ⟨k, ⟨hk1, hkn⟩, rfl⟩
-        refine ⟨⟨(pow_dvd_pow p hkn).trans (pow_multiplicity_dvd p n), hn.ne'⟩, ?_, ?_⟩
-        · exact (Nat.one_lt_pow (by omega) hp.one_lt).ne'
-        · rw [multiplicity_base_pow hp.one_lt]
-    rw [Finset.sum_boole, hfilter,
-      Finset.card_image_of_injective _ (Nat.pow_right_injective hp.two_le), Nat.card_Icc,
-      Nat.add_sub_cancel]
-  have h := (ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq.mp key) c hc
-  simp only [Int.cast_id] at h
-  rw [Nat.sum_divisorsAntidiagonal
-    (fun x y => (ArithmeticFunction.moebius x : ℤ) * (multiplicity p y : ℤ))] at h
-  exact h
-
-/-- Möbius sums of a function supported on the multiples of `z`. -/
-private theorem sum_moebius_mul_of_dvd {z : ℕ} (hz : 0 < z) (f h : ℕ → ℤ)
-    (hf : ∀ n, 0 < n → f n = if z ∣ n then h (n / z) else 0) (a : ℕ) :
-    ∑ d ∈ a.divisors, (ArithmeticFunction.moebius d : ℤ) * f (a / d) =
-      if z ∣ a then ∑ d ∈ (a / z).divisors, (ArithmeticFunction.moebius d : ℤ) * h (a / z / d)
-      else 0 := by
-  have hpos : ∀ d ∈ a.divisors, 0 < a / d := fun d hd =>
-    Nat.div_pos (Nat.divisor_le hd) (Nat.pos_of_mem_divisors hd)
-  rw [Finset.sum_congr rfl fun d hd => by rw [hf _ (hpos d hd)]]
-  split_ifs with hza
-  · obtain ⟨c, rfl⟩ := hza
-    rw [Nat.mul_div_cancel_left c hz]
-    rcases Nat.eq_zero_or_pos c with rfl | hc
-    · simp
-    have hsub : c.divisors ⊆ (z * c).divisors :=
-      Nat.divisors_subset_of_dvd (by positivity) (dvd_mul_left c z)
-    symm
-    rw [← Finset.sum_subset hsub]
-    · refine Finset.sum_congr rfl fun d hd => ?_
-      have hdc : d ∣ c := Nat.dvd_of_mem_divisors hd
-      rw [Nat.mul_div_assoc z hdc, ite_eq_left (dvd_mul_right z _), Nat.mul_div_cancel_left _ hz]
-    · intro d hd hdc
-      rw [ite_eq_right, mul_zero]
-      rintro ⟨k, hk⟩
-      apply hdc
-      have hdzc : d ∣ z * c := Nat.dvd_of_mem_divisors hd
-      have hzc : z * c = z * (d * k) := by
-        rw [← Nat.mul_div_cancel' hdzc, hk]
-        ring
-      exact Nat.mem_divisors.mpr ⟨⟨k, Nat.eq_of_mul_eq_mul_left hz hzc⟩, hc.ne'⟩
-  · refine Finset.sum_eq_zero fun d hd => ?_
-    rw [ite_eq_right, mul_zero]
-    exact fun h' => hza (h'.trans (Nat.div_dvd_of_dvd (Nat.dvd_of_mem_divisors hd)))
-
 /-! ### Valuations of the Fibonacci cyclotomic values -/
-
-private theorem fib_div_ne_zero {a d : ℕ} (hd : d ∈ a.divisors) : (Nat.fib (a / d) : ℚ) ≠ 0 :=
-  Nat.cast_ne_zero.mpr (Nat.fib_pos.mpr
-    (Nat.div_pos (Nat.divisor_le hd) (Nat.pos_of_mem_divisors hd))).ne'
 
 private theorem fibCyclotomicValue_ne_zero {m : ℕ} (hm : 0 < m) : fibCyclotomicValue m ≠ 0 := by
   refine Finset.prod_ne_zero_iff.mpr fun d hd => zpow_ne_zero _ (Nat.cast_ne_zero.mpr ?_)
@@ -187,55 +48,6 @@ private theorem values_ne_zero {s : Multiset ℕ} (hs : ∀ m ∈ s, 0 < m) :
   intro x hx
   obtain ⟨m, hm, rfl⟩ := Multiset.mem_map.mp hx
   exact fibCyclotomicValue_ne_zero (hs m hm)
-
-private theorem padicValRat_multiset_prod (p : ℕ) [Fact p.Prime] (s : Multiset ℚ)
-    (hs : ∀ x ∈ s, x ≠ 0) : padicValRat p s.prod = (s.map (padicValRat p)).sum := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a s ih =>
-    rw [Multiset.prod_cons, Multiset.map_cons, Multiset.sum_cons,
-      padicValRat.mul (hs a (Multiset.mem_cons_self a s))
-        (Multiset.prod_ne_zero fun h => hs 0 (Multiset.mem_cons_of_mem h) rfl),
-      ih fun x hx => hs x (Multiset.mem_cons_of_mem hx)]
-
-/-- The `p`-adic valuation of `Φ_a` as a Möbius sum of valuations of Fibonacci numbers. -/
-private theorem padicValRat_fibCyclotomicValue (p : ℕ) [Fact p.Prime] (a : ℕ) :
-    padicValRat p (fibCyclotomicValue a) =
-      ∑ d ∈ a.divisors,
-        (ArithmeticFunction.moebius d : ℤ) * (multiplicity p (Nat.fib (a / d)) : ℤ) := by
-  unfold fibCyclotomicValue
-  rw [padicValRat_finset_prod p _ _ fun d hd => zpow_ne_zero _ (fib_div_ne_zero hd)]
-  refine Finset.sum_congr rfl fun d _ => ?_
-  rw [padicValRat.zpow, padicValRat.of_nat]
-
-/-- For a prime `p`, `c : ℤ` and `m : ℕ`, the Möbius transform of `n ↦ c + v_p(n)` at `m` is
-`c` at `m = 1`, `1` at the positive powers of `p`, and `0` otherwise. -/
-private theorem sum_moebius_mul_const_add_multiplicity {p : ℕ} (hp : p.Prime) (c : ℤ) (m : ℕ) :
-    ∑ d ∈ m.divisors, (ArithmeticFunction.moebius d : ℤ) * (c + (multiplicity p (m / d) : ℤ)) =
-      (if m = 1 then 1 else 0) * c + (if m ≠ 1 ∧ m = p ^ multiplicity p m then 1 else 0) := by
-  simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, sum_moebius,
-    sum_moebius_mul_multiplicity hp]
-
-/-- `v_p(Φ_a)` for an odd prime `p` with a positive entry point `z`. -/
-private theorem padicValRat_fibCyclotomicValue_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hz : 0 < fibEntryPoint p) (a : ℕ) :
-    padicValRat p (fibCyclotomicValue a) =
-      if fibEntryPoint p ∣ a then
-        (if a / fibEntryPoint p = 1 then 1 else 0) *
-            (multiplicity p (Nat.fib (fibEntryPoint p)) : ℤ) +
-          (if a / fibEntryPoint p ≠ 1 ∧
-              a / fibEntryPoint p = p ^ multiplicity p (a / fibEntryPoint p) then 1 else 0)
-      else 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [padicValRat_fibCyclotomicValue]
-  rw [sum_moebius_mul_of_dvd hz (fun n => (multiplicity p (Nat.fib n) : ℤ))
-    (fun m => (multiplicity p (Nat.fib (fibEntryPoint p)) : ℤ) + (multiplicity p m : ℤ))
-    (fun n hn => by rw [multiplicity_fib_of_ne_two hp hp2 hz hn]; split_ifs <;> simp),
-    sum_moebius_mul_const_add_multiplicity hp]
-
-private theorem fibPrimitivePart_pos (m : ℕ) : 0 < fibPrimitivePart m :=
-  Finset.prod_pos fun _ hq =>
-    pow_pos (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hq).1).pos _
 
 private theorem sum_map_boole {α : Type*} (s : Multiset α) (P : α → Prop) [DecidablePred P] :
     (s.map fun a => if P a then (1 : ℤ) else 0).sum = (Multiset.card (s.filter P) : ℤ) := by

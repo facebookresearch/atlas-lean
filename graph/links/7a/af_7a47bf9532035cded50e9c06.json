@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/congruence-closure-by-union-find.md"}], "id": "af_7a47bf9532035cded50e9c06", "object": [{"location": {"declaration": "Cslib.CongruenceClosureWanted.congruenceClosure_unionFind_correct"}}]}

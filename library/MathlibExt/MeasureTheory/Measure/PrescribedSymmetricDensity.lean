@@ -124,7 +124,7 @@ fraction of $[-r,r]$ occupied by $E$ differs from $α$ by at most $2r$ whenever 
 Consequently that fraction tends to $α$ as $r$ tends to zero from above.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §14.6,
-Exercise 14.12, p. 139, hint p. 440. -/
+Exercise 14.12, p. 139, hint p. 440 (not read; unverified). -/
 theorem exists_symmetric_borel_set_prescribed_density {α : ℝ} (hα : α ∈ Icc (0 : ℝ) 1) :
     ∃ E : Set ℝ, MeasurableSet E ∧ E ⊆ Icc (-1) 1 ∧ -E = E ∧
       (∀ r ∈ Ioc (0 : ℝ) 1, |volume.real (E ∩ Icc (-r) r) / (2 * r) - α| ≤ 2 * r) ∧

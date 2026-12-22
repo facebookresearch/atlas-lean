@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/quadratic-residuosity-and-modulus-generation/rsa-factors.md"}], "id": "af_41aa8414ac6e373acd3edbd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RandomPrimeGeneration.rsaFactors"}}]}

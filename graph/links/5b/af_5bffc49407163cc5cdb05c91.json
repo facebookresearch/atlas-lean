@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/competing-risks/survival-before-eq.md"}], "id": "af_5bffc49407163cc5cdb05c91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CompetingRisks.CompetingRiskData.survivalBefore_eq"}}]}

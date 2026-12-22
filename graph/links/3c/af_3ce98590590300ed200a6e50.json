@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/count-clt/renewal-epoch-count-clt-iff.md"}], "id": "af_3ce98590590300ed200a6e50", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.renewal_epoch_count_clt_iff"}}]}

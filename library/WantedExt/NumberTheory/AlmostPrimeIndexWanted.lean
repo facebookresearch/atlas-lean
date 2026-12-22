@@ -275,47 +275,6 @@ public theorem_wanted primes_of_semiprime_index_count_sub_semiprimes_of_prime_in
         x * Real.log (Real.log x) * Real.log (Real.log (Real.log x)) / Real.log x ^ 3)
       =O[atTop] fun x => x * Real.log (Real.log x) / Real.log x ^ 3
 
-/-- **Counting almost primes of almost prime index.** Let $j, k \ge 1$ be integers and, for real
-$x$, let $N_{jk}(x)$ be the number of $j$-almost primes $n \le x$ whose index in the increasing
-enumeration of the $j$-almost primes, counted from $1$, is a $k$-almost prime. Writing
-$M(x) = \frac{x \, (\log \log x)^{j+k-2}}{(\log x)^2 \, (j-1)! \, (k-1)!}$, we have
-$N_{jk}(x) - M(x) = O(M(x) / \log \log x)$ as $x \to \infty$.
-
-The paper's clause "the same estimate holds for $N_{kj}$" is the instance with $j$ and $k$
-swapped, since the main term is symmetric.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 3 (`integers-2024-A99-thm-3`). -/
-public theorem_wanted almostPrimeIndexSet_pair_count_asymptotic {j k : ℕ} (hj : 1 ≤ j)
-    (hk : 1 ≤ k) :
-    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet j [k] ∧ (n : ℝ) ≤ x} : ℝ) -
-        x / Real.log x ^ 2 * Real.log (Real.log x) ^ (j + k - 2) /
-          ((j - 1).factorial * (k - 1).factorial))
-      =O[atTop] fun x => x / Real.log x ^ 2 * Real.log (Real.log x) ^ (j + k - 2) /
-          ((j - 1).factorial * (k - 1).factorial) / Real.log (Real.log x)
-
-/-- **Counting almost primes of iterated almost prime index.** Let $m \ge 1$, let
-$k_1, \dots, k_m$ be positive integers, let $N_{k_1 \cdots k_m}$ be the almost prime index set
-(for $m = 1$ the $k_1$-almost primes, and for $m \ge 2$ the $k_1$-almost primes whose index in
-increasing order, counted from $1$, lies in $N_{k_2 \cdots k_m}$), and for real $x$ let
-$N_{k_1 \cdots k_m}(x)$ be the number of its elements $n \le x$. Writing
-$M(x) = \frac{x}{(\log x)^m} \prod_{i=1}^m \frac{(\log \log x)^{k_i - 1}}{(k_i - 1)!}$, we have
-$N_{k_1 \cdots k_m}(x) - M(x) = O(M(x) / \log \log x)$ as $x \to \infty$.
-
-The paper's displayed exponent $k_1 + \cdots + k_{m-1} k_m - m$ is a typo for
-$k_1 + \cdots + k_{m-1} + k_m - m$, as its equivalent product form shows.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 4 (`integers-2024-A99-thm-4`). -/
-public theorem_wanted almostPrimeIndexSet_count_asymptotic {k : ℕ} {ks : List ℕ}
-    (hpos : ∀ i ∈ k :: ks, 1 ≤ i) :
-    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet k ks ∧ (n : ℝ) ≤ x} : ℝ) -
-        x / Real.log x ^ (ks.length + 1) *
-          ((k :: ks).map fun i => Real.log (Real.log x) ^ (i - 1) / (i - 1).factorial).prod)
-      =O[atTop] fun x => x / Real.log x ^ (ks.length + 1) *
-          ((k :: ks).map fun i => Real.log (Real.log x) ^ (i - 1) / (i - 1).factorial).prod /
-          Real.log (Real.log x)
-
 /-- **Size of the nth almost prime of almost prime index.** Let $j, k \ge 1$ be integers and, for
 $n \ge 1$, let $p_{j,k,n}$ be the $n$th element, in increasing order, of the set $N_{jk}$ of
 $j$-almost primes whose index in the increasing enumeration of the $j$-almost primes, counted
@@ -360,24 +319,6 @@ INTEGERS 24 (2024), Article A99, Theorem 7 (`integers-2024-A99-thm-7`). -/
 public theorem_wanted tsum_inv_primes_of_almostPrime_index_sub_one_isBigO :
     (fun k : ℕ => (∑' n : almostPrimeIndexSet 1 [k], (1 : ℝ) / n) - 1)
       =O[atTop] fun k : ℕ => Real.exp (-(k : ℝ) / 2)
-
-/-- **Lower bound for reciprocal sums over almost primes of almost prime index.** A $k$-almost
-prime is a positive integer with exactly $k$ prime factors counted with multiplicity. For positive
-integers $j$ and $k$ let $N_{jk}$ be the set of $j$-almost primes whose index in the increasing
-enumeration of the $j$-almost primes (starting at $1$) is a $k$-almost prime. Fix an integer
-$j \ge 1$. There is a real constant $c > 0$ such that
-$$
-\sum_{n \in N_{jk}} \frac{1}{n} \ge c \, k^{j-1}
-$$
-for all sufficiently large $k$. Moreover, if $j \ge 2$, then $\sum_{n \in N_{jk}} 1/n \to \infty$
-as $k \to \infty$.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 8 (`integers-2024-A99-thm-8`). -/
-public theorem_wanted tsum_inv_almostPrimeIndexSet_pair_lower_bound {j : ℕ} (hj : 1 ≤ j) :
-    (∃ c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in atTop,
-      c * (k : ℝ) ^ (j - 1) ≤ ∑' n : almostPrimeIndexSet j [k], (1 : ℝ) / n) ∧
-    (2 ≤ j → Tendsto (fun k : ℕ => ∑' n : almostPrimeIndexSet j [k], (1 : ℝ) / n) atTop atTop)
 
 end
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/compression/quotient-hom-apply.md"}], "id": "af_63b6638727d1b0ed2ea5a6cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.CompressionPair.quotientHom_apply"}}]}

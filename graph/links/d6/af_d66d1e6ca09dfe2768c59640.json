@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/minmax-payoff-le-pure-minmax-payoff.md"}], "id": "af_d66d1e6ca09dfe2768c59640", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.minmaxPayoff_le_pureMinmaxPayoff"}}]}

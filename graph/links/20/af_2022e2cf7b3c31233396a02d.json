@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/catalan-numbers-lattice-paths/motzkin-numbers/humps-and-peaks-in-motzkin-paths/hump-count-succ.md"}], "id": "af_2022e2cf7b3c31233396a02d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sytHookCount_add_eq_humpCount_sub.humpCount_succ"}}]}

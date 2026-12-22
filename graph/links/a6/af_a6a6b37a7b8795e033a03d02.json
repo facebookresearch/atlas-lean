@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/fermat-first-square-closest-factors.md"}], "id": "af_a6a6b37a7b8795e033a03d02", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.fermat_first_square_closest_factors"}}]}

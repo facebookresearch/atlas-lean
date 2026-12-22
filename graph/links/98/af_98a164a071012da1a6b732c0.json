@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/circuit-satisfiability/verify-boolean-certificate-time.md"}], "id": "af_98a164a071012da1a6b732c0", "object": [{"location": {"declaration": "Cslib.Circuits.Circuit.verifyBooleanCertificate_time"}}]}

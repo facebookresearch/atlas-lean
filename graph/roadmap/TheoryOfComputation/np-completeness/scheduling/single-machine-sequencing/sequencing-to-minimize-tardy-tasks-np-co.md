@@ -15,8 +15,8 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS belongs
 
 - [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP](part-02/sequencing-to-minimize-tardy-tasks-mem-n.md)
 - [CLIQUE reduces to SEQUENCING TO MINIMIZE TARDY TASKS](part-02/clique-dec-poly-many-one-red-sequencing.md)
-- [CLIQUE is NP-complete](../../graph-covering-and-domination/clique-independent-set-and-vertex-cover/part-08/clique-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [CLIQUE is NP-complete](../../graph-covering-and-domination/cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-08/clique-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

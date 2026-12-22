@@ -61,7 +61,7 @@ $y\in\mathbb R^n$, put $\widehat f(y)=\int_{\mathbb R^n} e^{i\langle y,x\rangle}
 $y\ne0$, then $|\widehat f(y)|<\int_{\mathbb R^n} f(x)\,dx$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-16.3, p. 170, (16.1), p. 161, hint p. 446. -/
+16.3, p. 170, (16.1), p. 161, hint p. 446 (not read; unverified). -/
 theorem norm_fourier_lt_of_pos {f : E → ℝ} (hf : Integrable f) (hpos : ∀ x, 0 < f x)
     {y : E} (hy : y ≠ 0) : ‖∫ x : E, exp (inner ℝ y x * I) * f x‖ < ∫ x, f x := by
   set F : ℂ := ∫ x : E, exp (inner ℝ y x * I) * f x with hF

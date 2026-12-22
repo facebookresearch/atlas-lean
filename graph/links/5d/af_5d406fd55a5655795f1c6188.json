@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/nonempty-pullback-iso-unit.md"}], "id": "af_5d406fd55a5655795f1c6188", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Modules.IsFrameOn.nonempty_pullback_iso_unit"}}]}

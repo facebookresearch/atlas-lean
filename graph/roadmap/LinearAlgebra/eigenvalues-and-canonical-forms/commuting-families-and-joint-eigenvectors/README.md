@@ -9,3 +9,5 @@ Common eigenvectors and simultaneous triangularization of commuting operators, j
 - [Eigenvectors of a family of operators with distinct eigenvalue systems](exists-eq-of-sum.md)
 - [Simultaneous Diagonal Polynomial](exists-eq-sum-smul-pow-of-diagonal-conj.md)
 - [Simultaneous triangularization of commuting operators](simultaneous-triangularization/README.md)
+
+- [Membership in a joint generalized eigenspace](membership-in-a-joint-generalized-eigenspace/README.md)

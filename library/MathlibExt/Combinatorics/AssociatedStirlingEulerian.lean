@@ -11,11 +11,12 @@ module
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Sort
 public import MathlibExt.Combinatorics.Enumerative.Stirling
 public import Mathlib.RingTheory.PowerSeries.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Sort
 import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 /-!
@@ -583,6 +584,61 @@ private theorem spliceBlocks_restrictBlock {N a b : ℕ} (s : Finset (Fin N))
     rw [spliceBlocks_left, restrictBlock_apply]
   · obtain ⟨y, rfl⟩ : x ∈ Set.range (sᶜ.orderEmbOfFin hb) := by simpa using hx
     rw [spliceBlocks_right, restrictBlock_apply]
+
+/-- **Factoring the excedance sum at a prescribed orbit.** Let `x` belong to a semiring and
+suppose `z ∈ s`, with `a` labels in `s` and `b` in its complement. Whenever the orbit of `z`
+under `σ` is `s` and the remaining orbits, relabelled in increasing order, are those of `q`,
+suppose `P σ ↔ Q q`. Then the sum of `x` to the number of excedances over the permutations
+satisfying `P` with this prescribed orbit is the product of the corresponding sums for a single
+cycle on `a` points and for permutations satisfying `Q` on `b` points. -/
+theorem sum_excedanceCount_fixedOrbit {R : Type*} [Semiring R] (x : R) {N a b : ℕ}
+    (s : Finset (Fin N)) (ha : s.card = a) (hb : sᶜ.card = b) {z : Fin N} (hz : z ∈ s)
+    (P : Perm (Fin N) → Prop) (Q : Perm (Fin b) → Prop) [DecidablePred P] [DecidablePred Q]
+    (hPQ : ∀ (σ : Perm (Fin N)) (q : Perm (Fin b)), Finset.univ.filter (σ.SameCycle z) = s →
+      (∀ i, (Finset.univ.filter (q.SameCycle i)).map (sᶜ.orderEmbOfFin hb).toEmbedding =
+        Finset.univ.filter (σ.SameCycle (sᶜ.orderEmbOfFin hb i))) → (P σ ↔ Q q)) :
+    (∑ σ ∈ (Finset.univ.filter P).filter (fun σ => Finset.univ.filter (σ.SameCycle z) = s),
+      x ^ excedanceCount N σ) =
+    (∑ p ∈ Finset.univ.filter (fun p : Perm (Fin a) => ∀ i j, p.SameCycle i j),
+      x ^ excedanceCount a p) * ∑ q ∈ Finset.univ.filter Q, x ^ excedanceCount b q := by
+  have horbit {m : ℕ} (p : Perm (Fin m)) (i : Fin m) :
+      Finset.univ.filter (p.SameCycle i) = orbitFinset p i := by
+    unfold orbitFinset
+    congr!
+  have hmem (p : Perm (Fin a)) (q : Perm (Fin b)) :
+      (spliceBlocks s ha hb p q ∈ (Finset.univ.filter P).filter
+        (fun σ => Finset.univ.filter (σ.SameCycle z) = s)) ↔
+      (∀ i j, p.SameCycle i j) ∧ Q q := by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [and_comm, horbit, spliceBlocks_orbit_eq_iff s ha hb p q hz]
+    apply and_congr_right
+    intro hp
+    apply hPQ
+    · rw [horbit, spliceBlocks_orbit_eq_iff s ha hb p q hz]
+      exact hp
+    · intro i
+      rw [horbit, horbit, spliceBlocks_orbit_right]
+  rw [Finset.sum_mul_sum, ← Finset.sum_product']
+  symm
+  refine Finset.sum_bij (fun pq _ => spliceBlocks s ha hb pq.1 pq.2) ?_
+    (fun _ _ _ _ h => spliceBlocks_injective s ha hb h) ?_ ?_
+  · intro pq hpq
+    rw [hmem]
+    simpa only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and] using hpq
+  · intro σ hσ
+    have he := (Finset.mem_filter.mp hσ).2
+    rw [horbit] at he
+    have hpres (i : Fin N) : σ i ∈ s ↔ i ∈ s := by
+      rw [← he, mem_orbitFinset, mem_orbitFinset, sameCycle_apply_right]
+    let p := restrictBlock s ha σ hpres
+    let q := restrictBlock sᶜ hb σ (fun i =>
+      by simpa only [Finset.mem_compl] using not_congr (hpres i))
+    have hjoin : spliceBlocks s ha hb p q = σ := spliceBlocks_restrictBlock s ha hb σ hpres
+    refine ⟨(p, q), ?_, hjoin⟩
+    simpa only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and] using
+      (hmem p q).mp (hjoin.symm ▸ hσ)
+  · intro pq _
+    rw [spliceBlocks_excedances, pow_add]
 
 -- Separate the choices of the block size, labels, and number of excedances.
 private abbrev AssociatedWithExcedances (r n m : ℕ) :=

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/deep-power-sum-congruences/exists-pow-sub-pow-eq-mul.md"}], "id": "af_4a4a2b17d4065cfe384c6b06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsDividedPowerIdeal.exists_pow_sub_pow_eq_mul"}}]}
