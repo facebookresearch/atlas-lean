@@ -9,3 +9,8 @@ Only scalar denominators are introduced. The indeterminates themselves are not b
 ## Statements
 
 - [Coefficient localization of a multivariate polynomial ring (`MvPolynomial.isLocalization`)](coefficient-localization-of-a-multivariate-polyn.md).
+- [A coefficient fraction as a constant polynomial](fractions-as-constant-polynomials.md) — the image of a coefficient fraction under the identification of the main statement.
+
+## Sources
+
+- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03 (23 March 2020), proof of Proposition 5.1, p. 19, formula (8), for the image of a fraction under an induced ring map.
