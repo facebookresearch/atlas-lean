@@ -26,9 +26,8 @@ least value of $E[(j-d)^2]$.
 Source: K. P. Murphy, *Probabilistic Machine Learning: An Introduction*, MIT Press, 2022,
 author's online version of 18 April 2025, §4.6.2, the beta-binomial model, with $N_1=s$
 successes and $N_0=f$ failures: the posterior is in §4.6.2.4, eqs. (4.112)–(4.114), p. 131
-(the binomial likelihood in §4.6.2.9, p. 134), its mean in §4.6.2.7, eqs. (4.123)–(4.124),
-p. 133, and its variance in §4.6.2.8, eq. (4.126), p. 133. Proved here: these identities for
-the explicit weights $w_j$ and the decomposition of the squared risk. -/
+(the binomial likelihood in §4.6.2.9, p. 134). Proved here: identities for the explicit weights
+$w_j$ and the decomposition of the squared risk. -/
 public theorem flat_urn_posterior_risk (s f r : ℕ) :
     let w := fun j : ℕ => (((s+j).choose j:ℝ)*((f+(r-j)).choose (r-j):ℝ))
     let Z := ∑ j ∈ range (r+1),w j
