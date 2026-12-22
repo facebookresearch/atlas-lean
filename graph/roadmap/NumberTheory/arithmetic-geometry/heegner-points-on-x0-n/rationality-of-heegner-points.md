@@ -37,11 +37,14 @@ fixing $K_1$. The steps:
 
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](complex-points-of-x0-n-as-cyclic-isogenies.md), for $x_1$
 - [Hilbert class field of a number field](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/is-hilbert-class-field.md), for $K_1$
+- [The Heegner isogeny is cyclic of degree `N`](../heegner-point-construction/heegner-isogeny-is-add-cyclic-ker.md), for the cyclic kernel of order $N$ in the description of $x_1$
 
 ## Proof depends on
 
 - [Main theorem of complex multiplication for elliptic curves](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/main-theorem-of-complex-multiplication.md), for the action of $\operatorname{Aut}(\mathbb{C}/K_1)$ on the torsion of $\mathbb{C}/\mathcal{O}_K$ through a unit idèle
 - [The $j$-invariant of a CM lattice generates the Hilbert class field](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/hilbert-class-field-generated-by-j.md), for $j(\mathcal{O}_K) \in K_1$, so that $\mathbb{C}/\mathcal{O}_K$ is defined over $\overline{\mathbb{Q}}$
+- [Kernel of an induced map of additive quotients](../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/factoring-homomorphisms-through-quotients/kernel-of-an-induced-map-of-additive-quotients.md), for the kernel $C$ of the map between the two lattice quotients
+- [Quotient module](../../../Algebra/modules/quotient-module.md), for the $\mathcal{O}_K$-module structure on $K/\mathcal{O}_K$
 
 The rest of its proof is that of the sources below, as the Expansion describes.
 
