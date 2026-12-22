@@ -8,6 +8,7 @@ Thus taking the adjoint exchanges the two projection lines but does not change t
 
 ## Depends on
 
+- [Absolute value in the continuous functional calculus](../../../operator-algebras/banach-algebras-and-functional-calculus/absolute-value-in-the-continuous-functional-calc/the-square-root-of-the-adjoint-product.md): the absolute value is the functional-calculus square root of the adjoint product.
 - [Orthogonal projection onto the line of a unit vector](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md): apply the projection formula to $v/\|v\|$ for $v\ne0$, giving $P_vx=\langle v,x\rangle v/\|v\|^2$.
 
 ## Proof depends on
