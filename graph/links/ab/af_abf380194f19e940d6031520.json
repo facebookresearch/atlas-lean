@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/dirichlet-l-functions/jacobi-character/jacobi-character-nat-cast.md"}], "id": "af_abf380194f19e940d6031520", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirichletCharacter.jacobiCharacter_natCast"}}]}

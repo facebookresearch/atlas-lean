@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/bundle-revenue-set.md"}], "id": "af_06badaa2b20e3b4e80a0c124", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.bundleRevenueSet"}}]}

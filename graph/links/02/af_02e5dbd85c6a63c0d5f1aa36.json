@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/constructible-sheaves-and-d-modules/betti-cohomology-cycle-classes-and-gysin-maps/affine-excess-betti/euler.md"}], "id": "af_02e5dbd85c6a63c0d5f1aa36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineExcessBetti.euler"}}]}

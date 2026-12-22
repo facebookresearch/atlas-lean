@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/triangle-density-and-flag-algebras/induced-density-in.md"}], "id": "af_7a2d8804dcb4bb502d7417b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.InducedDensity.inducedDensityIn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/heuchenne-roots/vertex.md"}], "id": "af_fe34a68a45383b5f96a79356", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Digraph.LineRoot.Vertex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/least-recently-used-cache/mem-put-entries.md"}], "id": "af_bcb9e77977b9d8a3c720a59a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LruCache.mem_put_entries"}}]}

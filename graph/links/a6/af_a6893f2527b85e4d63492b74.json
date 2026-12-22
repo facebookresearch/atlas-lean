@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-fragments-of-first-order-logic/is-guarded.md"}], "id": "af_a6893f2527b85e4d63492b74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.BoundedFormula.IsGuarded"}}]}

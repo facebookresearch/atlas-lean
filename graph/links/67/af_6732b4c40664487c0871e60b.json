@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/haldane-sib-model.md"}], "id": "af_6732b4c40664487c0871e60b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.FullSibIBD.haldaneSibModel"}}]}

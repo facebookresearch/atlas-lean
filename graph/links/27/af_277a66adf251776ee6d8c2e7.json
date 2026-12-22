@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/mixing/ergodic.md"}], "id": "af_277a66adf251776ee6d8c2e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.Mixing.IsMixing.ergodic"}}]}

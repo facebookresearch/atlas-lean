@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/singleton-bound.md"}], "id": "af_7d47093decb808dbc07375c9", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.SingletonBound.singleton_bound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-edist-le-i-sup-edist.md"}], "id": "af_6e5cabfbd1d2a075b8702228", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.skorokhodEDist_le_iSup_edist"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/half-bit-oracle-inverts-rsa.md"}], "id": "af_19a3a9028b699cccbe9ab8a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.halfBit_oracle_inverts_rsa"}}]}

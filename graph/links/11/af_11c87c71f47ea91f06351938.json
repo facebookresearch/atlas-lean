@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/continuity-of-the-gaussian-cdf/strict-mono-cdf-gaussian-real.md"}], "id": "af_11c87c71f47ea91f06351938", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.strictMono_cdf_gaussianReal"}}]}

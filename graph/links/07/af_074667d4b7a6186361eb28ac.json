@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/ram-model-for-several-independent-prf-keys/initial.md"}], "id": "af_074667d4b7a6186361eb28ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SeveralIndependentKeys.initial"}}]}

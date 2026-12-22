@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/geometric-unramified-evaluation/unramified-subgroup.md"}], "id": "af_c685f7737b5062d030ec1667", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricUnramifiedEvaluation.unramifiedSubgroup"}}]}

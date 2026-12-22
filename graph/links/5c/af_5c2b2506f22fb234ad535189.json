@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/bead-models-of-chromosome-conformation/posterior-density.md"}], "id": "af_5c2b2506f22fb234ad535189", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCBeadsOnString.posteriorDensity"}}]}

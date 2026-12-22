@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/symmetric-groups/sum/mem-sum-inl-hom-range-iff.md"}], "id": "af_1180f41cca93d4aa5aa0ee0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.mem_sumInlHom_range_iff"}}]}

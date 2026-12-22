@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-triangulated/dg-differential-cone-hom-of-homotopy-dg.md"}], "id": "af_aec65942cf01ef20807d1d08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.dgDifferential_coneHomOfHomotopy_dgId_zero"}}]}

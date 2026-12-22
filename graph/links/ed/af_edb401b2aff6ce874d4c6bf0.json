@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/atmosphere-and-climate/radiative-transfer-without-scattering/finite-basis.md"}], "id": "af_edb401b2aff6ce874d4c6bf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.RadiativeTransfer.finite_basis"}}]}

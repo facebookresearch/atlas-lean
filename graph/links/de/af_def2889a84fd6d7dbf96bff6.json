@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/step-some.md"}], "id": "af_def2889a84fd6d7dbf96bff6", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.step_some"}}]}

@@ -6,7 +6,7 @@
 
 ## Remarks
 
-The source's claims beyond the statement above. The kernel of $\rho$ is $\{1, -1\}$: see [Unit quaternions with identity rotation matrix](../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-eq-one-iff.md). The homomorphism itself is the subject of [Unit quaternions map homomorphically into SO(3)](../../../Analysis/not-yet-classified/quaternion-rotation/exists-unitary-hom-special-orthogonal-gr.md).
+The source's claims beyond the statement above. The kernel of $\rho$ is $\{1, -1\}$: see [Unit quaternions with identity rotation matrix](../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-eq-one-iff.md). The homomorphism itself is the subject of [Unit quaternions map homomorphically into SO(3)](../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/exists-unitary-hom-special-orthogonal-gr.md).
 
 ## Sources
 
