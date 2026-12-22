@@ -392,11 +392,9 @@ Every cyclic endomorphism $S$ satisfies $\operatorname{rank}(S-T)\ge r$. Some cy
 satisfies $\operatorname{rank}(S-T)=r$ and has the same characteristic polynomial as $T$.
 Cyclic means that the polynomial multiples of a single vector exhaust the space.
 
-Source: L. Glebsky and L. M. Rivera, *On low rank perturbations of complex matrices and some
-discrete metric spaces*, Electron. J. Linear Algebra 18 (2009), 302–316, Theorem 2.3, pp. 304–305
-([DOI](https://doi.org/10.13001/1081-3810.1315),
-[publisher PDF](https://journals.uwyo.edu/index.php/ela/article/download/631/631#page=3)),
-state the rank-one invariant-factor interlacing theorem over any field, attributing it to
+Source: [L. Glebsky and L. M. Rivera, *On low rank perturbations of complex matrices and some
+discrete metric spaces* (Theorem 2.3, pp. 304–305)][glebskyRivera2009]
+states the rank-one invariant-factor interlacing theorem over any field, attributing it to
 Thompson. The sharp distance and attainment with fixed characteristic polynomial are derived
 here by a direct polynomial-module argument. -/
 public theorem cyclic_perturbation_rank_of_invariantFactors (T : End K V) {r : ℕ}
@@ -435,10 +433,8 @@ $S-T$ among all cyclic endomorphisms $S$. Some cyclic $S$ attaining this minimum
 characteristic polynomial as $T$. The operator $T$ need not be invertible, and its
 characteristic polynomial need not split.
 
-Source: L. Glebsky and L. M. Rivera, *On low rank perturbations of complex matrices and some
-discrete metric spaces*, Electron. J. Linear Algebra 18 (2009), 302–316, Theorem 2.3, pp. 304–305
-([DOI](https://doi.org/10.13001/1081-3810.1315),
-[publisher PDF](https://journals.uwyo.edu/index.php/ela/article/download/631/631#page=3)),
+Source: [L. Glebsky and L. M. Rivera, *On low rank perturbations of complex matrices and some
+discrete metric spaces* (Theorem 2.3, pp. 304–305)][glebskyRivera2009],
 for the all-field rank-one interlacing criterion attributed there to Thompson. The minimum
 and the same-characteristic-polynomial minimizer are derived here. -/
 public theorem exists_invariantFactors_isLeast_cyclic_perturbation_rank [Nontrivial V]
