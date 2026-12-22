@@ -1,6 +1,6 @@
 # The point algebra
 
-The *point algebra* is the structure $\mathfrak{P} = (P, +, \cdot, -, 1, 0, ;, {}^\smile, 1')$, in the signature of [relation algebras](relation-algebras.md), defined as follows. Its *atoms* are three distinct symbols $1'$, $<$ and $>$, and $P$ is the set of all subsets of $\{1', <, >\}$, each atom $a$ being identified with the one-element set $\{a\}$. The operations $+$, $\cdot$ and $-$ are union, intersection and complement relative to $1 = \{1', <, >\}$, and $0 = \varnothing$, so that $(P, +, \cdot, -, 1, 0)$ is the Boolean algebra of these subsets, and the identity element $1'$ is the atom $1'$. Converse and composition are given on atoms by ${1'}^\smile = 1'$, $<^\smile = >$, $>^\smile = <$ and the table
+The *point algebra* is the structure $\mathfrak{P} = (P, +, \cdot, -, 1, 0, ;, {}^\smile, 1')$, in the signature of [relation algebras](simple-relation-algebras.md), defined as follows. Its *atoms* are three distinct symbols $1'$, $<$ and $>$, and $P$ is the set of all subsets of $\{1', <, >\}$, each atom $a$ being identified with the one-element set $\{a\}$. The operations $+$, $\cdot$ and $-$ are union, intersection and complement relative to $1 = \{1', <, >\}$, and $0 = \varnothing$, so that $(P, +, \cdot, -, 1, 0)$ is the Boolean algebra of these subsets, and the identity element $1'$ is the atom $1'$. Converse and composition are given on atoms by ${1'}^\smile = 1'$, $<^\smile = >$, $>^\smile = <$ and the table
 
 $$
 \begin{array}{c|ccc}
@@ -23,8 +23,8 @@ The page writes $<$ for the atom $a$ and $>$ for $\breve a$, and its table is th
 
 ## Depends on
 
-- [Relation algebras, simple relation algebras and their representations](relation-algebras.md)
-- [Boolean algebra](../../../../../Order/lattices-boolean-algebras/boolean-algebra.md)
+- [Simple relation algebras](simple-relation-algebras.md)
+- [Boolean algebra](../../../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md)
 
 ## Proof depends on
 

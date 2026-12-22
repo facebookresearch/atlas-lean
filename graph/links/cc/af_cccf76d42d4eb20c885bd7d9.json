@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/projections-onto-spiked-column-spaces/le-sorted-eigenvalue-one-of-mul-vec-eq-s.md"}], "id": "af_cccf76d42d4eb20c885bd7d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.le_sortedEigenvalue_one_of_mulVec_eq_smul"}}]}

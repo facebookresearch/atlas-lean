@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/frobenius-numbers-of-consecutive-star-numbers/star-succ-mul-inverse-mod-eq.md"}], "id": "af_fc2efbb81e273592966b7b1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.StarNumber.star_succ_mul_inverse_modEq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/filtered-original-lower-colimit/whole-is-colimit.md"}], "id": "af_9c87b39fc69bfab4cb754159", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.FilteredOriginalLowerColimit.wholeIsColimit"}}]}

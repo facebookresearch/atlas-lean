@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/harmonic-oscillator-eigenstates/eigenstates-orthonormal-of-one-dim.md"}], "id": "af_09eab7bc90d02a2373d1330b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuantumMechanics.HarmonicOscillator.eigenstates_orthonormal_of_oneDim"}}]}

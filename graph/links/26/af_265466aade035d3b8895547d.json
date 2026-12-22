@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/smt-lib-substring.md"}], "id": "af_265466aade035d3b8895547d", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.SMTLIB.UnicodeStrings.substring_specification"}}]}

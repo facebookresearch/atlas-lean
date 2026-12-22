@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/search-all-le-of-mem.md"}], "id": "af_6854f966b667f3adf7169797", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.searchAll_le_of_mem"}}]}

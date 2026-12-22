@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/is-affine-maximizer.md"}], "id": "af_6c39b2a41c135b9aad1f1348", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MaximalInRange.IsMaximalInRange.isAffineMaximizer"}}]}

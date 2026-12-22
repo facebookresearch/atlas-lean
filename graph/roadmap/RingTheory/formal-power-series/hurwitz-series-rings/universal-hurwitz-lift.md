@@ -17,7 +17,7 @@ with $d^0$ the identity. Taking the zeroth coefficient gives the natural bijecti
 
 ## Proof depends on
 
-- [Leibniz rule for iterated derivations](../../algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md)
+- [Leibniz rule for iterated derivations](../../algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md)
 - [Coefficients of the binomial product](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/coeff-binomial-product.md)
 - [The left shift is a derivation for Hurwitz multiplication](the-shift-derivation.md)
 - [Constant coefficient of the binomial product](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/constant-coeff-binomial-product.md)

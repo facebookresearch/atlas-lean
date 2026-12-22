@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/supported-abs-convex-combination-output.md"}], "id": "af_dc395e526da6a25e6ec38345", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.supported_abs_convexCombination_output_le_sup'_abs"}}]}

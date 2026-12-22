@@ -130,10 +130,6 @@ theorem boxCrossingEvent_isIncreasing (n : ℕ) : IsIncreasing (boxCrossingEvent
 noncomputable def boxCrossProb (d : ℕ) (p : ℝ≥0) (hp : p ≤ 1) (n : ℕ) : ℝ :=
   (bernoulliProductMeasure (E := Sym2 (Site d)) p hp).real (boxCrossingEvent d n)
 
-theorem boxCrossProb_nonneg (d : ℕ) (p : ℝ≥0) (hp : p ≤ 1) (n : ℕ) :
-    0 ≤ boxCrossProb d p hp n :=
-  measureReal_nonneg
-
 theorem boxCrossProb_eq_prob (p : ℝ≥0) (hp : p ≤ 1) (n : ℕ) :
     boxCrossProb d p hp n
       = prob (p : ℝ) ((boxEdgeFinset d n).restrict '' (boxCrossingEvent d n)) := by

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/universal-representation/universal-state-gnsrepresentation-apply.md"}], "id": "af_6eb6cba1e92bec1f69806dc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.universalStateGNSRepresentation_apply"}}]}

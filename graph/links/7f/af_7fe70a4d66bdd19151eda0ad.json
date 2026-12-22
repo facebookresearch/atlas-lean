@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/mg1-queue/residual-on-gap.md"}], "id": "af_7fe70a4d66bdd19151eda0ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Queueing.WorkConservingSchedule.residual_on_gap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/public-functional-correctness-of-listsort/list-sort-small-correct.md"}], "id": "af_41c7616f0c6f99626dc70b18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listSort_small_correct"}}]}

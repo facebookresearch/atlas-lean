@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/ensemble-kalman-inversion/ensemble-mean-mem.md"}], "id": "af_f58a5a3175f77876302bebfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.ensembleMean_mem"}}]}

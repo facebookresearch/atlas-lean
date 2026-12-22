@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/catalan-numbers-lattice-paths/motzkin-numbers/generalized-motzkin-numbers-modulo-primes/digit-append-pow-sub-one.md"}], "id": "af_68a1eabd06a12e8ad96c61de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.digitAppend_pow_sub_one"}}]}

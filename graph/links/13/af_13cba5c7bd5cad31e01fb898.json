@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/line-bundle-task-contracts/tensor-map.md"}], "id": "af_13cba5c7bd5cad31e01fb898", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LineBundleTaskContracts.tensorMap"}}]}

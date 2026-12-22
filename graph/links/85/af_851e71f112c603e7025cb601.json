@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measurable-spaces/monotone-class-theorem/exists-pairwise-disjoint-of-mem-finite-u.md"}], "id": "af_851e71f112c603e7025cb601", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.exists_pairwiseDisjoint_of_mem_finiteUnionsMeasurableRectangles"}}]}

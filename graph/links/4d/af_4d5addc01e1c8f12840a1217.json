@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/trace-of-a-product-of-psd-matrices/trace-mul-nonneg-re.md"}], "id": "af_4d5addc01e1c8f12840a1217", "object": [{"location": {"declaration": "Matrix.PosSemidef.trace_mul_nonneg_re"}}]}

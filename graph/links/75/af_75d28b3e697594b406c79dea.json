@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/preorder-sound.md"}], "id": "af_75d28b3e697594b406c79dea", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.preorder_sound"}}]}

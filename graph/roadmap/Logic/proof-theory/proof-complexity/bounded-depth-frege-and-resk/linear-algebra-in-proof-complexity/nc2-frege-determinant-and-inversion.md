@@ -9,11 +9,12 @@ Over $GF(2)$, the determinant identities and the inversion principle $XY=I_n\rig
 
 ## Expansion
 
-Over the two-element field, reading $+$ and $\cdot$ modulo $2$ as Boolean connectives and $=$ as logical equivalence, an $O(\log^2n)$-depth [$\mathbb P_c(GF(2))$](arithmetic-proof-systems.md) proof is formally an NC$^2$-Frege proof, and the quasipolynomial $\mathbb P_f$ proofs become Frege proofs. The inversion principle is one of the hard matrix identities proposed by Cook and Rackoff and studied by Soltys and Cook, who gave polynomial-size extended Frege proofs; it was conjectured to separate Frege from extended Frege, and the existence of polynomial-size NC$^2$-Frege proofs, conjectured by Bonet, Buss and Pitassi, had been open. The authors expect the result to extend to other finite fields and to the rationals after encoding field elements in binary. Superpolynomial Frege lower bounds remain [open](../../superpolynomial-lower-bounds-for-frege-proofs.md), and the weak rank principle builds on these identities: it follows from the inversion principle and so has [polynomial-size NC$^2$-Frege proofs](weak-rank-principle.md).
+Over the two-element field, reading $+$ and $\cdot$ modulo $2$ as Boolean connectives and $=$ as logical equivalence, an $O(\log^2n)$-depth [$\mathbb P_c(GF(2))$](circuit-proofs.md) proof is formally an NC$^2$-Frege proof, and the quasipolynomial $\mathbb P_f$ proofs become Frege proofs. The inversion principle is one of the hard matrix identities proposed by Cook and Rackoff and studied by Soltys and Cook, who gave polynomial-size extended Frege proofs; it was conjectured to separate Frege from extended Frege, and the existence of polynomial-size NC$^2$-Frege proofs, conjectured by Bonet, Buss and Pitassi, had been open. The authors expect the result to extend to other finite fields and to the rationals after encoding field elements in binary. Superpolynomial Frege lower bounds remain [open](../../superpolynomial-lower-bounds-for-frege-proofs.md), and the weak rank principle builds on these identities: it follows from the inversion principle and so has [polynomial-size NC$^2$-Frege proofs](weak-rank-principle.md).
 
 ## Depends on
 
-- [Arithmetic proof systems for polynomial identities](arithmetic-proof-systems.md)
+- [Arithmetic circuit proofs in $\mathbb P_c$](circuit-proofs.md)
+- [Arithmetic formula proofs in $\mathbb P_f$](formula-proofs.md)
 - [Short arithmetic proofs of the determinant identities](determinant-identities-pc-proofs.md)
 
 ## Proof depends on

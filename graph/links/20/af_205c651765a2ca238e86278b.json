@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/blast-word.md"}], "id": "af_205c651765a2ca238e86278b", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.blastWord"}}]}

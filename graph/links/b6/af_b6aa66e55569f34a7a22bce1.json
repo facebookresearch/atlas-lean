@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/luria-delbr-ck-distribution/mean-resistant-zero.md"}], "id": "af_b6aa66e55569f34a7a22bce1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RecurrentTumourClones.meanResistant_zero"}}]}

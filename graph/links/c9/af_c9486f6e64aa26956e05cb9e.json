@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/flatten-from-list-of-pairwise.md"}], "id": "af_c9486f6e64aa26956e05cb9e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.flatten_fromList_of_pairwise"}}]}

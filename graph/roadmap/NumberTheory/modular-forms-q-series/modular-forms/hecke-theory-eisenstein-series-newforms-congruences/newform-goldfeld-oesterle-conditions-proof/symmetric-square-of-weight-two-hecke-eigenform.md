@@ -36,7 +36,7 @@ newform, $a_p$ at a prime $p \mid N$ is an eigenvalue of $U_p$ on an old form an
 - [Hecke eigenvalues of a weight-two eigenform at primes not dividing the level are real](weight-two-newform-euler-product-and-sign-proof/reality-of-newform-hecke-eigenvalues.md), for the reality of the $a_p$, $p \nmid N$
 - [Rankin's theorem on the convolution of two cusp forms on Γ₀(N)](../../../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-the-rankin-selberg-continuation/rankin-selberg-convolution-continuation.md), with $k = 2$ and $g = f$, for the continuation of $T$ and its positive residue at $2$
 - [Is Normalized Eigenform iff hecke T](../normalized-hecke-eigenforms-of-weight-two-on-n/is-normalized-eigenform-iff-hecke-t.md), for the Hecke relations of the $a_n$, which give the Euler factors of $R$
-- [The local Rankin–Selberg identity](../../l-functions-of-modular-forms/rankin-selberg-local-identity.md), for the identity of the local factors at $p$ of $R$, $L(f, s)$ and $L(f \otimes \lambda, s)$
+- [The local Rankin–Selberg identity](../../petersson-inner-product-and-l-functions/l-functions-of-modular-forms/rankin-selberg-local-identity.md), for the identity of the local factors at $p$ of $R$, $L(f, s)$ and $L(f \otimes \lambda, s)$
 
 ## Sources
 

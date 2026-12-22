@@ -22,7 +22,7 @@ below the mean occur with appreciable probability, values well above it almost n
 ## Proof depends on
 
 - [Successional and concurrent regimes of beneficial mutations in an asexual population](successional-and-concurrent-mutation-regimes.md)
-- [Euler's gamma integral](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md)
+- [Euler's gamma integral](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md)
 
 ## Expansion
 

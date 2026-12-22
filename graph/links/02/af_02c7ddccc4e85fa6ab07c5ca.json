@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/law-real-zero-mem-icc-of-frac-linear-mat.md"}], "id": "af_02c7ddccc4e85fa6ab07c5ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.law_real_zero_mem_Icc_of_fracLinearMatch_le"}}]}

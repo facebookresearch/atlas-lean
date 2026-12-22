@@ -2,7 +2,7 @@
 
 On finite structures in which $<$ is a strict linear order, one sentence of two-variable logic with counting holds exactly when a further binary symbol $s$ is interpreted as the successor relation of $<$.
 
-**Lemma (Charatonik and Witkowski).** Let $<$ and $s$ be distinct binary predicate symbols. For a finite structure $\mathfrak M$ with universe $M$ in which $<^{\mathfrak M}$ is a [strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md), the *successor relation* of $<^{\mathfrak M}$ is the set of pairs $(a, b) \in M \times M$ with $a <^{\mathfrak M} b$ such that no $c \in M$ satisfies $a <^{\mathfrak M} c$ and $c <^{\mathfrak M} b$. Let $\varphi_s$ be the [C²](two-variable-logic-and-its-counting-extension.md) sentence $\psi_1 \wedge \psi_2 \wedge \psi_3$, where
+**Lemma (Charatonik and Witkowski).** Let $<$ and $s$ be distinct binary predicate symbols. For a finite structure $\mathfrak M$ with universe $M$ in which $<^{\mathfrak M}$ is a [strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), the *successor relation* of $<^{\mathfrak M}$ is the set of pairs $(a, b) \in M \times M$ with $a <^{\mathfrak M} b$ such that no $c \in M$ satisfies $a <^{\mathfrak M} c$ and $c <^{\mathfrak M} b$. Let $\varphi_s$ be the [C²](two-variable-logic-and-its-counting-extension.md) sentence $\psi_1 \wedge \psi_2 \wedge \psi_3$, where
 
 $$
 \psi_1 = \forall x\, \forall y\, \bigl(s(x, y) \to x < y\bigr),
@@ -27,7 +27,7 @@ The source glosses (3.2) as giving every element other than the least exactly on
 ## Depends on
 
 - [Two-variable logic and its counting extension](two-variable-logic-and-its-counting-extension.md)
-- [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Proof depends on
 
