@@ -18,6 +18,7 @@ Projective, free and finitely generated modules over commutative rings and modul
 - [Eakin–Nagata theorem](eakin-nagata.md)
 - [Finite projective modules of fiberwise rank one are invertible](of-projective-of-forall-finrank-eq-one.md)
 - [Kaplansky's theorem on projective modules over local rings](kaplansky-projective-local-free.md)
+- [A finitely presented flat module is projective](finitely-presented-flat-modules-are-projective.md)
 - [Quillen–Suslin theorem](quillen-suslin.md)
 - [Support of a module](module-support.md)
 - [Finitely generated module](finitely-generated-module.md)
