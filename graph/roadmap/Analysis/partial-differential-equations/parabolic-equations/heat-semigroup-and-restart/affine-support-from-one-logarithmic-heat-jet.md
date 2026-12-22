@@ -19,21 +19,21 @@ More precisely, $m$ and $C$ are the mean and covariance of the probability measu
 ## Depends on
 
 - [Fundamental solution of the heat equation](../heat-equation/heat-kernel.md)
-- [Hessian matrix](../../real-functions/multivariable-calculus/hessian-matrix/hessian-matrix.md)
-- [Covariance matrix](../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/covariance-matrix.md)
-- [Orthogonal complement in a Hilbert space](../../hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md)
-- [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
+- [Hessian matrix](../../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
+- [Covariance matrix](../../../../Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/isotropic-constant-of-log-concave-laws/covariance-matrix.md)
+- [Orthogonal complement in a Hilbert space](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md)
+- [Range of a linear map as a subspace of its target](../../../../Algebra/modules/range-linear-map.md)
 
 ## Proof depends on
 
-- [Multivariate Tweedie score and denoiser identity](../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/score-matching-and-tweedie/multivariate-tweedie-score-denoiser-identity.md)
+- [Multivariate Tweedie score and denoiser identity](../../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/score-matching-and-tweedie/multivariate-tweedie-score-denoiser-identity.md)
 - [The heat kernel is positive](../heat-equation/heat-kernel-pos.md)
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Related topics
 
-- [Multivariate Tweedie formula for general priors](../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/score-matching-and-tweedie/multivariate-tweedie-score-denoiser-identity.md): the Gaussian denoising mean is another interpretation of the first derivative. The affine support here also uses the second derivative.
+- [Multivariate Tweedie formula for general priors](../../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/score-matching-and-tweedie/multivariate-tweedie-score-denoiser-identity.md): the Gaussian denoising mean is another interpretation of the first derivative. The affine support here also uses the second derivative.
 
 ## Expansion
 
@@ -46,7 +46,7 @@ A good expansion links:
 - Kernel and range of a covariance matrix: $Cv=0$ exactly when $v\cdot(Y-m)=0$ almost surely, and $\operatorname{ran}C=(\ker C)^\perp$.
 - Mutually absolutely continuous measures have the same support.
 - The affine hull of the support of a measure on $\mathbb R^n$ is the smallest affine subspace whose complement is null.
-- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 
 ## Sources
 
