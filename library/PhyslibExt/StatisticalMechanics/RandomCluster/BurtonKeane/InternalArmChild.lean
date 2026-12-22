@@ -164,12 +164,6 @@ lemma bc114_internal_of_reachable_boundary (F : SimpleGraph V) {a z : V} (hr : F
   obtain ⟨p, hp, hvp⟩ := hmem
   exact bc114_isInternal_of_mem_support F p hp hvp hva hvz
 
-lemma bc114_hasChild_of_forestNeighbour_up (G : SimpleGraph V) (B : V → Prop)
-    (hreach : bc113_ReachesB G B)
-    (hup : ∀ v, ¬ B v → ∃ w, (bc113_bForest G B hreach).Adj v w ∧
-      bc113_toB G B v < bc113_toB G B w) :
-    bc113_HasChild G B hreach := hup
-
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
 lemma bc114_bForest_internal_has_child (G : SimpleGraph V) (B : V → Prop)

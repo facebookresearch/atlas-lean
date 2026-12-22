@@ -223,11 +223,6 @@ def bc17_HardDir (G : SimpleGraph V) (A B : Set V) : Prop :=
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedFintypeInType false in
 omit [DecidableEq V] in
-lemma bc17_hardDir_bot [Fintype V] (A B : Set V) :
-    bc17_HardDir (⊥ : SimpleGraph V) A B :=
-  fun _ hmin => bc17_hard_bot A B hmin
-
-omit [DecidableEq V] in
 lemma bc17_hardDir_step_case1 {G : SimpleGraph V} {A B : Set V} {x y : V} {k : ℕ}
     (hH : bc17_HardDir (G.deleteEdges {s(x, y)}) A B)
     (hC1 : ∀ C, bc16_IsSeparator (G.deleteEdges {s(x, y)}) A B C → k ≤ C.ncard) :
