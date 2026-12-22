@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/line-search-methods/is-critical.md"}], "id": "af_754985802d8694747037babc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.LowOrderValue.IsCritical"}}]}

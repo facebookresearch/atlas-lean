@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/chi-boundedness-and-hereditary-graph-classes/perfect-graphs/lovasz-weak-perfect-graph.md"}], "id": "af_15d8419f33a8b34bdc52125f", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.PerfectGraphWanted.lovasz_weak_perfect_graph"}}]}

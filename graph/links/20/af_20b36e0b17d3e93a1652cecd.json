@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/check-equiv-spec.md"}], "id": "af_20b36e0b17d3e93a1652cecd", "object": [{"location": {"declaration": "Batteries.UnionFind.checkEquiv_spec"}}]}

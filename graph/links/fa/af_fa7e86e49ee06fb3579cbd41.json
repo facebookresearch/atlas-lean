@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/heat-convolution-smooth.md"}], "id": "af_fa7e86e49ee06fb3579cbd41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.HeatKernel.heat_convolution_smooth"}}]}

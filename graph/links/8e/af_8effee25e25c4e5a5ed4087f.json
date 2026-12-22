@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/exists-le-le-ne-zero.md"}], "id": "af_8effee25e25c4e5a5ed4087f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsGreedyMinima.exists_le_le_ne_zero"}}]}

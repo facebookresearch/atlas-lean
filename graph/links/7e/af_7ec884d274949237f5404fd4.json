@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/canonical-projection-of-lists-of-binary-nat-pair/projection-length-le.md"}], "id": "af_7ec884d274949237f5404fd4", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.ListNatPair.projection_length_le"}}]}

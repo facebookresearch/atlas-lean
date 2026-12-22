@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/isotropic-constant-of-log-concave-laws/covariance-matrix-pos-semidef.md"}], "id": "af_a150b7a94a99c1f3154a1c0b", "object": [{"location": {"declaration": "MathlibExt.Probability.IsotropicConstant.covarianceMatrix_posSemidef"}}]}

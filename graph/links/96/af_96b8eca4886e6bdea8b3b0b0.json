@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/places-of-a-number-field/coe-mem.md"}], "id": "af_96b8eca4886e6bdea8b3b0b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.NumberFieldLocalRing.coe_mem"}}]}

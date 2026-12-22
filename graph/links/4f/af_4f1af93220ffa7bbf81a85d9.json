@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/behavior-trees/finite-time-successful-iff-tick-bound.md"}], "id": "af_4f1af93220ffa7bbf81a85d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.BehaviorTree.Tree.finiteTimeSuccessful_iff_tickBound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/radon-transform/euclidean-radon-transform.md"}], "id": "af_b435a24c3b3f5e5f7941519f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.euclideanRadonTransform"}}]}

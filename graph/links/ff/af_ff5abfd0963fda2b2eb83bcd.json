@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/expect-enn-perm-inversion-count-to-real.md"}], "id": "af_ff5abfd0963fda2b2eb83bcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.expectENN_permInversionCount_toReal"}}]}

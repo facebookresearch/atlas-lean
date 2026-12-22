@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/exists-forall-apply-eq-mul-dot-product-m.md"}], "id": "af_aa5f3e2df9c39b8ef347ca47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "exists_forall_apply_eq_mul_dotProduct_mulVec_of_forall_apply_mulVec_eq"}}]}

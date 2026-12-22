@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/myhill-nerode-theorem/is-regular-iff-finite-nerode-class.md"}], "id": "af_de2225ce3309dac9e98fa9b3", "object": [{"location": {"declaration": "Cslib.Language.isRegular_iff_finite_nerodeClass"}}]}

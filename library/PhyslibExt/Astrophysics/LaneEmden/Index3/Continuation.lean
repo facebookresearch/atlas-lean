@@ -246,6 +246,28 @@ private lemma box_of_En {B : ℝ} (hB : 0 ≤ B) {p : ℝ × ℝ}
     rwa [abs_of_nonneg (sq_nonneg _)] at this
   exact ⟨(abs_lt_of_sq_lt_sq hθ2 hB).le, (abs_lt_of_sq_lt_sq hv hB).le⟩
 
+/-- Chain rule for the energy: if `X` has derivative `X'` at `t` within `s`, then
+`u ↦ En (X u)` has derivative `(X t).2 * X'.2 + (X t).1 ^ 3 * X'.1` at `t` within `s`. -/
+private lemma En_hasDerivWithinAt {X : ℝ → ℝ × ℝ} {X' : ℝ × ℝ} {s : Set ℝ} {t : ℝ}
+    (h : HasDerivWithinAt X X' s t) :
+    HasDerivWithinAt (fun u => En (X u)) ((X t).2 * X'.2 + (X t).1 ^ 3 * X'.1) s t := by
+  have h1 := hd_fst h
+  have h2 := hd_snd h
+  have := ((h2.fun_pow 2).div_const 2).fun_add ((h1.fun_pow 4).div_const 4)
+  change HasDerivWithinAt (fun u => (X u).2 ^ 2 / 2 + (X u).1 ^ 4 / 4) _ s t
+  convert this using 1
+  push_cast
+  ring
+
+/-- For `t > 0`, the energy rate `v * v' + θ ^ 3 * θ'` at a state `p = (θ, v)` along the true
+field `(θ', v') = (v, -(2 / t) * v - θ ^ 3)` is nonpositive. -/
+private lemma En_rate_nonpos {t : ℝ} (ht : 0 < t) (p : ℝ × ℝ) :
+    p.2 * (-(2 / t) * p.2 - p.1 ^ 3) + p.1 ^ 3 * p.2 ≤ 0 := by
+  have e : p.2 * (-(2 / t) * p.2 - p.1 ^ 3) + p.1 ^ 3 * p.2 = -(2 / t) * p.2 ^ 2 := by ring
+  rw [e]
+  have : 0 ≤ 2 / t * p.2 ^ 2 := by positivity
+  linarith
+
 /-!
 
 ## D. Global continuation
@@ -339,15 +361,8 @@ theorem global_continuation (r₀ θ₀ v₀ : ℝ) (hr₀ : 0 < r₀) :
     exact ((h2.pow 2).div_const 2).add ((h1.pow 4).div_const 4)
   -- energy derivative along the truncated solution
   have hEd : ∀ t, r₀ ≤ t → HasDerivWithinAt (fun s => En (X s))
-      ((X t).2 * (G r₀ B t (X t)).2 + (X t).1 ^ 3 * (G r₀ B t (X t)).1) (Ici t) t := by
-    intro t ht
-    have h1 := hd_fst (hXdr t ht)
-    have h2 := hd_snd (hXdr t ht)
-    have := ((h2.fun_pow 2).div_const 2).fun_add ((h1.fun_pow 4).div_const 4)
-    change HasDerivWithinAt (fun s => (X s).2 ^ 2 / 2 + (X s).1 ^ 4 / 4) _ (Ici t) t
-    convert this using 1
-    push_cast
-    ring
+      ((X t).2 * (G r₀ B t (X t)).2 + (X t).1 ^ 3 * (G r₀ B t (X t)).1) (Ici t) t :=
+    fun t ht => En_hasDerivWithinAt (hXdr t ht)
   -- inside the box the truncated field is the true one
   have hGtrue : ∀ t, r₀ ≤ t → ∀ p : ℝ × ℝ, En p < M →
       G r₀ B t p = (p.2, -(2 / t) * p.2 - p.1 ^ 3) := by
@@ -386,11 +401,7 @@ theorem global_continuation (r₀ θ₀ v₀ : ℝ) (hr₀ : 0 < r₀) :
         rw [hGtrue s hs.1 (X s) hlt]
         simp only
         have hs0 : 0 < s := lt_of_lt_of_le hr₀ hs.1
-        have : (X s).2 * (-(2 / s) * (X s).2 - (X s).1 ^ 3) + (X s).1 ^ 3 * (X s).2
-            = -(2 / s) * (X s).2 ^ 2 := by ring
-        rw [this]
-        have : 0 ≤ 2 / s * (X s).2 ^ 2 := by positivity
-        linarith)
+        linarith [En_rate_nonpos hs0 (X s)])
     have := hbar ⟨ht, le_rfl⟩
     simp only [Bnd] at this
     nlinarith
@@ -416,27 +427,13 @@ theorem global_continuation (r₀ θ₀ v₀ : ℝ) (hr₀ : 0 < r₀) :
         (f' := fun t => (X t).2 * (G r₀ B t (X t)).2 + (X t).1 ^ 3 * (G r₀ B t (X t)).1)
       · intro t ht
         rw [interior_Ici] at ht
-        have h1 := hd_fst' (hXd t ht)
-        have h2 := hd_snd' (hXd t ht)
-        have := ((h2.fun_pow 2).div_const 2).fun_add ((h1.fun_pow 4).div_const 4)
-        have hh : HasDerivAt (fun s => En (X s))
-            ((X t).2 * (G r₀ B t (X t)).2 + (X t).1 ^ 3 * (G r₀ B t (X t)).1) t := by
-          change HasDerivAt (fun s => (X s).2 ^ 2 / 2 + (X s).1 ^ 4 / 4) _ t
-          convert this using 1
-          push_cast
-          ring
-        exact hh.hasDerivWithinAt
+        exact En_hasDerivWithinAt (hXd t ht).hasDerivWithinAt
       · intro t ht
         rw [interior_Ici] at ht
         have ht' : r₀ ≤ t := le_of_lt ht
         rw [hGtrue t ht' (X t) (hbox t ht')]
         simp only
-        have ht0 : 0 < t := lt_trans hr₀ ht
-        have : (X t).2 * (-(2 / t) * (X t).2 - (X t).1 ^ 3) + (X t).1 ^ 3 * (X t).2
-            = -(2 / t) * (X t).2 ^ 2 := by ring
-        rw [this]
-        have : 0 ≤ 2 / t * (X t).2 ^ 2 := by positivity
-        linarith
+        exact En_rate_nonpos (lt_trans hr₀ ht) (X t)
     intro r hr
     have := hanti (mem_Ici.mpr le_rfl) (mem_Ici.mpr hr) hr
     simp only [En, hX0, hx₀] at this

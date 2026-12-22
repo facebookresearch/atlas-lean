@@ -65,7 +65,7 @@ private theorem child_mem_of_mem_expandedNodes (hK : 1 ≤ K) {t : ℕ} {T : Set
     rw [IsExplorationTreeAfter.expandedNodes_expand hK hT hn] at ha
     rcases Set.mem_insert_iff.1 ha with rfl | ha
     · exact child_mem_expand T a c
-    · exact subset_expand T n (ih ha)
+    · exact Set.subset_union_left (ih ha)
 
 /- For `1 ≤ K`, every node of depth `d + 1` is a child of a node of depth `d`. -/
 private theorem exists_child_eq (hK : 0 < K) {a : Node K} {d : ℕ} (ha : a.1 = d + 1) :

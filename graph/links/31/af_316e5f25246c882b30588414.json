@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/may-s-theorem-and-independence-of-the-conditions/plural-voting.md"}], "id": "af_316e5f25246c882b30588414", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.May.pluralVoting"}}]}

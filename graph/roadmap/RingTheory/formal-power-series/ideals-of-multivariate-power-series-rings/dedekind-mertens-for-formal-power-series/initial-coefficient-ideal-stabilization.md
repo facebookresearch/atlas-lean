@@ -5,7 +5,7 @@ Let $R$ be a commutative Noetherian ring with identity and let $(b_i)_{i\ge 0}$ 
 ## Depends on
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

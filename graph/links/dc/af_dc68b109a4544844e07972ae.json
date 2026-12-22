@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/to-automaton-nonneg.md"}], "id": "af_dc68b109a4544844e07972ae", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PairHMM.toAutomaton_nonneg"}}]}

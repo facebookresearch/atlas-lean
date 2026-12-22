@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/girard-s-translation-into-linear-logic/cut-hyps.md"}], "id": "af_f7b8c5eeb6ec5d465748b5a2", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Girard.cut_hyps"}}]}

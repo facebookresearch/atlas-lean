@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/rayleigh-quotient-residual-lemma.md"}], "id": "af_57b2f0e63c4328e6a3225d2e", "object": [{"location": {"declaration": "Matrix.IsHermitian.rayleigh_residual_gap"}}]}

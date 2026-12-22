@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/spectral-structure-of-boolean-functions/bool-total-influence-le-degree.md"}], "id": "af_65a8fcf4f9881fd317f2d99b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.boolTotalInfluence_le_degree"}}]}

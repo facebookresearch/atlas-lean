@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/greedy-set-cover/weighted-greedy-set-cover-cost-le-sum-ha.md"}], "id": "af_e236541c2e1683d92334bda4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.weightedGreedySetCover_cost_le_sum_harmonic"}}]}

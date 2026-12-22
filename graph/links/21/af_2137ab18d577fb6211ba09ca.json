@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/markov-and-strong-markov-properties/martingale-dynkin.md"}], "id": "af_2137ab18d577fb6211ba09ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChainDynkin.IsMarkovChain.martingale_dynkin"}}]}

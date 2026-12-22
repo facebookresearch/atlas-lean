@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/adopters-after-mono.md"}], "id": "af_60fb279d9ad6f4c7f7256b3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NetworkCoordination.adoptersAfter_mono"}}]}

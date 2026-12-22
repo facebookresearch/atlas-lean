@@ -27,7 +27,8 @@ namespace SimpleGraph
 
 universe u
 
-private theorem mem_of_path_of_connected_induce {V : Type u} {T : SimpleGraph V}
+/-- Every path between vertices of a connected induced subgraph of a forest stays in it. -/
+public theorem mem_of_path_of_connected_induce {V : Type u} {T : SimpleGraph V}
     (hT : T.IsAcyclic) {S : Set V} (hS : (T.induce S).Connected)
     {a b x : V} (ha : a ∈ S) (hb : b ∈ S)
     {p : T.Walk a b} (hp : p.IsPath) (hx : x ∈ p.support) : x ∈ S := by
@@ -40,7 +41,8 @@ private theorem mem_of_path_of_connected_induce {V : Type u} {T : SimpleGraph V}
   obtain ⟨z, _, rfl⟩ := List.mem_map.mp (hSupport ▸ hx)
   exact z.property
 
-private theorem exists_isPath_mem_support_of_dist_min {V : Type u} {T : SimpleGraph V}
+/-- A vertex of a subtree nearest the root lies on the root path to every vertex of the subtree. -/
+public theorem exists_isPath_mem_support_of_dist_min {V : Type u} {T : SimpleGraph V}
     (hT : T.IsTree) {S : Set V} (hS : (T.induce S).Connected) {r m t : V}
     (hm : m ∈ S) (ht : t ∈ S) (hMin : ∀ v ∈ S, T.dist r m ≤ T.dist r v) :
     ∃ p : T.Walk r t, p.IsPath ∧ m ∈ p.support := by

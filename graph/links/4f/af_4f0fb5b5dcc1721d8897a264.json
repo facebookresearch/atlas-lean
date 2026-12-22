@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/split-and-zero-differential-complexes/classes-of-concrete-module-cycles/module-cat-cycle-class-smul.md"}], "id": "af_4f0fb5b5dcc1721d8897a264", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.moduleCatCycleClass_smul"}}]}

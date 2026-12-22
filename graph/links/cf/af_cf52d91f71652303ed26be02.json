@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/union.md"}], "id": "af_cf52d91f71652303ed26be02", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciHeap.union"}}]}

@@ -7,3 +7,7 @@
 - [Order of vanishing at one with a coefficient sum bound](order-of-vanishing-at-one-with-a-coefficient-sum-bound.md)
 - [A nonvanishing derivative excludes a double root](not-sq-dvd-of-derivative-eval-ne-zero.md)
 - [Repeated roots of the new factors in polynomial Pell solutions](repeated-roots-of-new-polynomial-pell-factors/README.md)
+
+## Cards
+
+- [A factor for the difference of two polynomial values](a-factor-for-the-difference-of-two-polynomial-va/README.md)

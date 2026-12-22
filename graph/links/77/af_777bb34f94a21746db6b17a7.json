@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/exists-until-fun.md"}], "id": "af_777bb34f94a21746db6b17a7", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.existsUntilFun"}}]}
