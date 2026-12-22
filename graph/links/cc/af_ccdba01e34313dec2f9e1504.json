@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/binary-session-types-with-labelled-branching/perm-equiv-7.md"}], "id": "af_ccdba01e34313dec2f9e1504", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.BranchingContext.Advances.permEquiv"}}]}

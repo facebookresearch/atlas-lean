@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/generated/subset-generated-by.md"}], "id": "af_a34f82cfd2ad06b132af0684", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "VonNeumannAlgebra.subset_generatedBy"}}]}

@@ -10,13 +10,15 @@ On a probability space $(\Omega, \mathcal{F}, P)$, let $D \in \{0, 1\}$ be a tre
 
 Rank similarity allows the two ranks to differ for an individual; it requires their conditional distributions given $(X,Z,V)$ to agree.
 
+## Remarks
+
+The source's claims beyond the statement above. Chernozhukov and Hansen (2005), Section 2.3: Condition A1 repeats the potential-outcomes Skorohod representation (2.5), now with the QTR function required to be strictly monotone.
+
 ## Expansion
 
 Statement prerequisites:
 
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
-
-The representation $Y_d = q(d, x, U_d)$ with $U_d$ uniform is the Skorohod (quantile) representation the source cites.
 
 ## Sources
 

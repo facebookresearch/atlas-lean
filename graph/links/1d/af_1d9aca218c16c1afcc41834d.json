@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/functor-presentability/diagram-presentable.md"}], "id": "af_1d9aca218c16c1afcc41834d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.FunctorPresentability.diagram_presentable"}}]}

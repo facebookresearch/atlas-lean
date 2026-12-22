@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/directed-union/subspace-cocone.md"}], "id": "af_ded67ab763de9ec05961b461", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.subspaceCocone"}}]}

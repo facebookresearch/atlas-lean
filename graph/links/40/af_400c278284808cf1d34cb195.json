@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/bit-serial-crc-and-framing/parser.md"}], "id": "af_400c278284808cf1d34cb195", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FixedLengthCRCFramesWanted.parser"}}]}

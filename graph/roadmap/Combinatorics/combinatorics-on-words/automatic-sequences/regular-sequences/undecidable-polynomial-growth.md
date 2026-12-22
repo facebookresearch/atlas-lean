@@ -18,8 +18,8 @@ The question is whether there exists a positive exponent whose upper bound fails
 - [Boundedness and the unit joint spectral radius threshold for rational matrix pairs](../../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/boundedness-of-matrix-products/boundedness-of-all-products-of-two-matrices-is.md)
 - [A zero digit matrix relates growth to the joint spectral radius](zero-digit-joint-radius.md)
 - [Testing matrix digit products entry by entry](entrywise-matrix-decisions.md)
-- [Passing from a power of the base to the base](power-base-descent.md)
+- [Passing from a power of the base to the base](power-base-descent.md), stated there only for sequences over $\mathbb Z$
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §3.3, Theorem F and its proof, Lemma 3.4 and Corollary G; for passage from a power base to the fixed base, see the proof of Theorem B. The opening of §3.3 cites Allouche and Shallit, Theorem 2.10, for the polynomial upper bound.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §3.3, Theorem F and its proof, Lemma 3.4 and Corollary G; for passage from a power base to the fixed base, see the proof of Theorem B. The opening of §3.3 cites Allouche and Shallit, Theorem 2.10, for the polynomial upper bound.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/constructions/swap-star-alg-equiv.md"}], "id": "af_d0ed011d3e71271641ee5a8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.swapStarAlgEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/coherent-kahler-higgs-stability/is-theta-invariant.md"}], "id": "af_91b799a6907a989bcc97e47d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CoherentKahlerHiggsStability.IsThetaInvariant"}}]}

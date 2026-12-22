@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/stochastic/noisy-evaluations.md"}], "id": "af_798a688b1306d07f6c68bb29", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.NoisyEvaluations"}}]}

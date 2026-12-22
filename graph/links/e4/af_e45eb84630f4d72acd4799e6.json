@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/metrized-fibre-power-models/power-section-at.md"}], "id": "af_e45eb84630f4d72acd4799e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MetrizedFibrePowerModels.powerSectionAt"}}]}

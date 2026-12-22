@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/transport-cost-inequalities/wasserstein-one-sq-le.md"}], "id": "af_ed3ff64e2863740cc3064d4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogSobolevTalagrand.SatisfiesTalagrand.wasserstein_one_sq_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/geometric-mechanism-privacy.md"}], "id": "af_d3fa0cf83dd3c913b4f9db24", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "CSLibExt.Privacy.DiscreteMechanisms.isDP_geomMech", "relation": "weaker"}]}}}

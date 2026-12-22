@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/g-bel-sequences/gobel-residue-with-seed-eq-none-iff.md"}], "id": "af_09b6bd50ec4ee1975831cd30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.gobelResidueWithSeed_eq_none_iff"}}]}

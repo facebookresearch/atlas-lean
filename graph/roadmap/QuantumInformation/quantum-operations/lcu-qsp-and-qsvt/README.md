@@ -20,5 +20,5 @@ Linear combination of unitaries (PREPARE/SELECT), oblivious amplitude amplificat
 
 ## Related topics
 
-- [Block encodings and their products](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/README.md): proved block-encoding definition and product bounds.
+- [Block encodings and their products](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/README.md): proved block-encoding definition and product bounds.
 - [Quantum algorithms](../../../ComputerScience/quantum-algorithms/README.md): Grover, amplitude amplification, QPE, and Shor.

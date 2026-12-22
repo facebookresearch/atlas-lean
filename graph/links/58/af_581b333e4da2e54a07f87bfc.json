@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/universal-gate-sets/rotation-z.md"}], "id": "af_581b333e4da2e54a07f87bfc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.SingleQubitEuler.rotationZ"}}]}

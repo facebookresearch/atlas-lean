@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/real-sequences-and-subsequences/finite-extremal-limits/bdd-above-range-iff-limsup-coe-lt-top.md"}], "id": "af_500ba6e54a0737595c70f764", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.bddAbove_range_iff_limsup_coe_lt_top"}}]}

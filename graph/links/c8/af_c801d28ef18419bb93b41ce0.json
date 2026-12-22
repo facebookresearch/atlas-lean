@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/functional-correctness-of-found-new-run/found-new-run-correct.md"}], "id": "af_c801d28ef18419bb93b41ce0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.foundNewRun_correct"}}]}

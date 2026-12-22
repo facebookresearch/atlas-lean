@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/capacity-of-catalan-words/sup-filter-append.md"}], "id": "af_7baadfee2f1f377bc9b8e08b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.catalanCapacityDist_recurrence.sup_filter_append"}}]}

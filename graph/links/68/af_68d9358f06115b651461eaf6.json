@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/depth-eq-of-level-time-eq.md"}], "id": "af_68d9358f06115b651461eaf6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.depth_eq_of_levelTime_eq"}}]}

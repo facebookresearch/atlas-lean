@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.graph import card_moves, cards, graph_folder
+from scripts.graph import card_moves, cards, fragments, graph_folder
 from scripts.graph import generate_wiki as wiki
 
 THEOREM = {"kind": "theorem", "status": "formalized"}
@@ -78,20 +78,25 @@ def required_check(root: Path, files: card_moves.Files, base: card_moves.BaseLed
     return card_moves.check(files, base, trees[layout])[0]
 
 
+def base_links(root: Path, base: str, work: Path) -> Path:
+    """The links folder of the commit *base* of the repository at *root*, in whichever layout that commit has, extracted
+    below *work* (`git archive`) for --base-links: its path, a folder named links."""
+    archive = subprocess.run(["git", "-C", str(root), "archive", base, "graph/links"], check=True,
+                             capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(work)], input=archive, check=True)
+    return work / "graph" / "links"
+
+
 def walk(edge: dict) -> list[str]:
     steps = edge.get("statement_walk") or edge["walk"]
     return [steps[0]["source"], *(step["target"] for step in steps)]
 
 
 def load_hook():
-    """website/hooks/card_pages.py, which MkDocs loads by path rather than as a package module."""
-    spec = importlib.util.spec_from_file_location("atlas_hook_card_pages_for_cards",
-                                                  Path(__file__).resolve().parents[2] / "website" / "hooks" /
-                                                  "card_pages.py")
-    hook = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = hook
-    spec.loader.exec_module(hook)
-    return hook
+    """autoform_cli.moved: how the site reads the move ledger, its Pages and its routes."""
+    from autoform_cli import moved
+
+    return moved
 
 
 def site_index(hook) -> dict:
@@ -122,6 +127,8 @@ class Vault(unittest.TestCase):
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(card_moves, "ROOT", self.tmp),
                     patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
+                    patch.object(wiki, "TAXONOMY", vault / "taxonomy.json"),
+                    patch.object(wiki, "PLACEMENTS", vault / "taxonomy"),
                     patch.object(cards.sync, "LINKS", vault / "links")):
             one.start()
             self.addCleanup(one.stop)
@@ -131,9 +138,13 @@ class Vault(unittest.TestCase):
         (vault / "links").mkdir(parents=True)
         (self.tmp / "scripts").mkdir()
         (vault / "links" / "_defaults.json").write_text('{"object": {"type": "lean", "uri": "../.."}}\n')
-        self.folder("README.md", "Roadmap", ["Algebra/README.md"])
-        self.folder("Algebra/README.md", "Algebra", ["groups/README.md"])
-        self.folder("Algebra/groups/README.md", "Groups", [])
+        self.roadmap()
+
+    def roadmap(self) -> None:
+        """The folders every vault has: the roadmap's root, the subject Algebra and its field groups."""
+        self.folder("README.md", "Roadmap", ["Algebra/README.md"], {"id": af(1001)})
+        self.folder("Algebra/README.md", "Algebra", ["groups/README.md"], {"id": af(1002)})
+        self.folder("Algebra/groups/README.md", "Groups", [], {"id": af(1003)})
 
     def page(self, relative: str, text: str, row: dict | None = None) -> None:
         path = wiki.ROADMAP / relative
@@ -178,9 +189,26 @@ class Vault(unittest.TestCase):
         extensions = {"org.atlas-wiki": {"card": fields}, **(row or {}).pop("extensions", {})}
         self.page(f"{folder}/README.md", text, {"id": af(number), "extensions": extensions, **(row or {})})
 
-    def write(self, order=None) -> None:
+    def write(self, order=None, layout: str | None = None) -> None:
+        """The rows, in place of those an earlier write wrote: each in its own file, named by its article id
+        (scripts/graph/fragments.py), or, with *layout* `legacy` or when a row has no id, a malformed one or one
+        another row has, which only the layout from before the cutover can hold, in one links file, in *order*."""
         rows = list(self.rows if order is None else order)
-        (wiki.VAULT / "links" / "Algebra.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+        links = wiki.VAULT / "links"
+        for path in links.iterdir():
+            if path.name.endswith(".jsonl"):
+                path.unlink()
+            elif fragments.SHARD.fullmatch(path.name):
+                shutil.rmtree(path)
+        if layout is None:
+            ids = [row.get("id") for row in rows]
+            named = all(isinstance(article, str) and fragments.ARTICLE_ID.fullmatch(article) for article in ids)
+            layout = "fragments" if named and len(set(ids)) == len(ids) else "legacy"
+        if layout == "legacy":
+            (links / "Algebra.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+        else:
+            for row in rows:
+                fragments.write_link(row, wiki.ROOT, wiki.VAULT.name)
 
     def extraction(self) -> dict:
         """The extraction of every credited leaf, keeping only dependencies between credited leaves."""
@@ -510,9 +538,8 @@ class Origins(Vault):
         self.assertEqual(cards.check(dependencies=self.extraction())[0], [])
 
     def test_the_site_shows_a_mathlib_credited_main_and_its_edges(self) -> None:
-        # The wiki job's rollup, with the build's registry, gives the site the card data website/hooks/card_pages.py
-        # shows: a card headed by a Mathlib-credited statement shows it in Mathlib, and each edge the registry vouches
-        # for says how it is known, `bridge` from an ATLAS declaration and `Mathlib` between two Mathlib ones.
+        # The rollup, with the build's registry, writes the card data of a card headed by a Mathlib-credited
+        # statement, and of the edges the registry vouches for.
         g = "Algebra/groups"
         self.mathlib_page(f"{g}/n/n-main.md", 40, "Mathlib.other")
         self.mathlib_page(f"{g}/m/m-main.md", 30, "Mathlib.thing", depends=(f"{g}/n/n-main.md",))
@@ -565,14 +592,6 @@ class Origins(Vault):
         self.assertEqual((status, errors.getvalue()), (0, ""))
         self.assertEqual((bystander.read_text(), sorted(path.name for path in output.parent.iterdir())),
                          ("someone else's\n", [".cards.json.partial", "cards.json"]))
-        hook = load_hook()
-        site = hook.build(json.loads(output.read_text()), site_index(hook), "", self.tmp / "site-src")
-        blocks = {name: site.blocks[f"roadmap/{g}/{name}/index.html"] for name in "amn"}
-        for name in "mn":
-            self.assertIn('atlas-card-mathlib">in Mathlib</span>', blocks[name])
-        self.assertIn('atlas-card-fully_proved">fully proved</span>', blocks["a"])
-        self.assertIn('title="From an ATLAS declaration to a Mathlib one">bridge</span>', blocks["a"])
-        self.assertIn('title="Between two Mathlib declarations">Mathlib</span>', blocks["m"])
 
     def test_one_owner_for_the_loader_the_extractor_and_the_check(self) -> None:
         # T states its page and also names a helper H (`uses`) and a sibling checkout's H: neither is an article, so
@@ -621,7 +640,7 @@ class Origins(Vault):
         self.rows[-1]["subject"] = [{"type": "generic", "uri": f"../roadmap/{g}/t/t-main.md#statement"}]
         self.write()
         self.ledger_file()
-        message = f"a row of Algebra.jsonl about ../roadmap/{g}/t/t-main.md#statement is one Autoform leaves out"
+        message = f"a row of {af(40)}.json about ../roadmap/{g}/t/t-main.md#statement is one Autoform leaves out"
         with patch.object(extract, "BLUEPRINT", wiki.VAULT):
             with self.assertRaises(ValueError) as raised:
                 extract.article_manifest()
@@ -1405,7 +1424,7 @@ class Check(Vault):
         self.assertFalse(any("d/d-def," in error for error in errors), errors)
 
     def test_a_card_is_no_subfield_and_no_part_folder(self) -> None:
-        (wiki.ROOT / "scripts" / "taxonomy.json").write_text(json.dumps({"subjects": {"Algebra": {"fields": [
+        wiki.TAXONOMY.write_text(json.dumps({"subjects": {"Algebra": {"fields": [
             {"slug": "groups", "subfields": [{"slug": "finite"}]}]}}}))
         for folder in (f"{self.g}/finite", f"{self.g}/part-02"):
             with self.subTest(folder=folder):
@@ -1415,7 +1434,7 @@ class Check(Vault):
                 self.assert_found(f"{folder}: a card is a topic folder or a folder inside one, never a", self.errors())
 
     def test_subfields_at_any_depth_are_no_topic(self) -> None:
-        (wiki.ROOT / "scripts" / "taxonomy.json").write_text(json.dumps({"subjects": {"Algebra": {"fields": [
+        wiki.TAXONOMY.write_text(json.dumps({"subjects": {"Algebra": {"fields": [
             {"slug": "groups", "subfields": [{"slug": "finite", "subfields": [{"slug": "sylow", "subfields": [
                 {"slug": "p-groups"}]}]}]}]}}}))
         for folder, expected in (("Algebra/groups/finite", "a subfield"), ("Algebra/groups/finite/sylow", "a subfield"),
@@ -1957,24 +1976,18 @@ class FolderRemoval(Vault):
         return (f"{cards.MOVES}: {address} ({af(number)}) is gone, and no row moves it; an article keeps its address "
                 "or moves with its row")
 
-    def published(self) -> tuple[dict[str, str], dict[str, str], object]:
-        """What the site hook publishes for the checkout as built: render's index of its roadmap (cards.render_index),
-        the roadmap as the site source, the ledger's files and the replacements the annotations give; its explorer
-        table, the target of each folder notice by folder, and the site."""
-        hook = load_hook()
+    def published(self) -> dict[str, str]:
+        """Where the site leads each old address of the checkout as built, by address: the routes autoform_cli.moved
+        keeps for the ledger's files (cards.site_routes), but for an address that names a published node now or leads
+        to itself, which the explorer's rewrite table leaves as it is (autoform_cli.moved.map_table)."""
         files, problems = card_moves.read_ledger(wiki.ROOT / "scripts")
         self.assertEqual(problems, [])
-        ledger = hook.read_ledger([(path, data.decode()) for path, data in files])
-        replacements = {row["id"]: ("folder" if page.name == "README.md" else "page", cards.node_id(page))
-                        for page, row in cards.read_annotations().items()
-                        if isinstance(row.get("id"), str) and page.is_file()}
-        site = hook.Site()
-        hook.redirects(site, ledger, hook.Pages(cards.render_index(hook.ROOT)), replacements, wiki.VAULT)
-        script = site.files.get(hook.SCRIPT, "")
-        table = json.loads(script.split("var moves = ", 1)[1].split(", own = ", 1)[0]) if script else {}
-        notices = {path[len("roadmap/"):-len("/README.md")]: re.search(r'<p><a href="([^"]+)">Continue', text).group(1)
-                   for path, text in site.files.items() if path.startswith("roadmap/") and path.endswith("/README.md")}
-        return table, notices, site
+        found, error = cards.site_routes(files, cards.read_annotations())
+        self.assertIsNone(error)
+        hook = load_hook()
+        pages = hook.Pages(cards.render_index(hook.ROOT))
+        return {address: endpoint for (_, address), endpoint in found.items()
+                if address != endpoint and address not in pages.entries}
 
 
 
@@ -2004,8 +2017,8 @@ class EmptiedFolders(FolderRemoval):
         errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base)
         self.assertEqual(errors, [])
         self.assertIn(self.note(f"{g}/p/q", 40, f"{g}/p", "card-moves.jsonl:2", 1), warnings)
-        table, notices, _ = self.published()
-        self.assertEqual((table[f"{g}/p/q"], notices[f"{g}/p/q"]), (f"{g}/p", "../index.html"))
+        table = self.published()
+        self.assertEqual(table[f"{g}/p/q"], f"{g}/p")
 
     def test_an_emptied_folder_s_page_with_no_row_below_it_stays(self) -> None:
         # No row leaves an address below p/q, and none moves or retires it: its old address would get no route.
@@ -2043,7 +2056,7 @@ class EmptiedFolders(FolderRemoval):
         self.assertEqual(errors, [])
         self.assertIn(self.note(f"{g}/p", 50, g, "card-moves.jsonl:3", 2), warnings)
         self.assertIn(self.note(f"{g}/p/c", 51, g, "card-moves.jsonl:2", 1), warnings)
-        table, notices, _ = self.published()
+        table = self.published()
         self.assertEqual({folder: table[folder] for folder in (f"{g}/p", f"{g}/p/c")}, {f"{g}/p": g, f"{g}/p/c": g})
 
     def test_a_row_in_a_fragment_alone_covers_an_emptied_folder(self) -> None:
@@ -2157,10 +2170,8 @@ class EmptiedFolders(FolderRemoval):
         base = self.base(gone={f"{g}/e/README.md": {"id": af(93)}})
         errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base)
         self.assertEqual((errors, warnings), ([], [self.note(f"{g}/e", 93, g, "card-moves.jsonl:1")]))
-        table, notices, site = self.published()
-        self.assertEqual((table, notices), ({f"{g}/e": g, f"{g}/e/q/x": f"{g}/live/x"}, {f"{g}/e": "../index.html"}))
-        self.assertIn('href="../../../../../roadmap/Algebra/groups/e/q/index.html"',
-                      site.files[f"dependencies/scopes/{g}/e/q.md"])
+        table = self.published()
+        self.assertEqual(table, {f"{g}/e": g, f"{g}/e/q/x": f"{g}/live/x"})
 
     def test_hidden_paths_are_no_part_of_the_roadmap(self) -> None:
         # As pinned Autoform finds articles, a hidden directory, with all it holds, and a hidden file are no part of
@@ -2184,8 +2195,8 @@ class EmptiedFolders(FolderRemoval):
                     self.assertEqual((errors, warnings), ([], [self.note(f"{g}/e", 93, g, "card-moves.jsonl:1")]))
                     self.assertEqual(cards.render_index()[f"{g}/e/q"]["kind"], "node")
                     self.assertFalse([node for node in cards.render_index() if "/." in node])
-                    table, notices, _ = self.published()
-                    self.assertEqual((table[f"{g}/e"], notices[f"{g}/e"]), (g, "../index.html"))
+                    table = self.published()
+                    self.assertEqual(table[f"{g}/e"], g)
                 self.doCleanups()
                 self.setUp()
 
@@ -2197,8 +2208,8 @@ class EmptiedFolders(FolderRemoval):
         self.assertEqual(errors, [])
         self.assertEqual(sorted(warnings), sorted([self.note(f"{g}/e", 93, g, "card-moves.jsonl:1"),
                                                    self.note(f"{g}/e/q", 94, g, "card-moves.jsonl:1")]))
-        table, notices, _ = self.published()
-        self.assertEqual(notices, {f"{g}/e": "../index.html", f"{g}/e/q": "../../index.html"})
+        table = self.published()
+        self.assertEqual((table[f"{g}/e"], table[f"{g}/e/q"]), (g, g))
 
     def test_a_folder_removed_below_a_retained_page_only_folder_leads_to_it(self) -> None:
         # The mirror: q's folder page goes, e's stays, holding nothing below it; render indexes e as a node at its own
@@ -2208,9 +2219,8 @@ class EmptiedFolders(FolderRemoval):
         base = self.base(gone={f"{g}/e/q/README.md": {"id": af(94)}})
         errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base)
         self.assertEqual((errors, warnings), ([], [self.note(f"{g}/e/q", 94, f"{g}/e", "card-moves.jsonl:1")]))
-        table, notices, _ = self.published()
-        self.assertEqual((table, notices), ({f"{g}/e/q": f"{g}/e", f"{g}/e/q/x": f"{g}/live/x"},
-                                            {f"{g}/e/q": "../index.html"}))
+        table = self.published()
+        self.assertEqual(table, {f"{g}/e/q": f"{g}/e", f"{g}/e/q/x": f"{g}/live/x"})
 
     def test_an_unpublished_folder_below_holds_nothing_the_site_publishes(self) -> None:
         # e's folder page goes; s's stays, and holds only s/u, whose folder page says `published: false`; the only row
@@ -2371,23 +2381,22 @@ class StrictSideCases(FolderRemoval):
         self.outcome("address-taken-new-id", [f"{cards.MOVES}: {D} ({af(40)}) is gone, and no row moves it; another "
                                               "article's page now holds its address, which changes hands only by a "
                                               "retirement, to its final replacement"], [])
-        table, _, _ = self.published()
+        table = self.published()
         self.assertNotIn(D, table)
         self.doCleanups()
         self.setUp()
         self.outcome("address-taken-same-id", [f"{cards.MOVES}: {af(40)} was the folder {D} and is now the page {D}",
                                                self.gone(D, 40), f"{cards.MOVES}: {D} takes {af(40)}, which another "
                                                "article had"], [])
-        table, _, _ = self.published()
+        table = self.published()
         self.assertNotIn(D, table)
 
     def test_a_folder_page_left_in_place_without_its_annotation_is_not_gone(self) -> None:
         # Finding 2: its file is there, its annotation row deleted: the existing rule speaks, and the hook keeps the
         # page, with no route for it.
         self.outcome("unannotated-original-file", [self.gone(self.D, 40)], [])
-        table, notices, _ = self.published()
+        table = self.published()
         self.assertNotIn(self.D, table)
-        self.assertNotIn(self.D, notices)
 
     def test_the_route_said_is_the_hook_s_in_either_order(self) -> None:
         # Finding 3: the folder a moves to moved before or after the page leaves a/empty. Moved first, empty's nearest
@@ -2397,7 +2406,7 @@ class StrictSideCases(FolderRemoval):
         where = f"{cards.FRAGMENTS}/{self.F}"
         for name, route, line in (("parent-first", G, 2), ("child-first", M, 1)):
             self.outcome(name, [], [self.note(D, 40, route, f"{where}:{line}")])
-            table, notices, _ = self.published()
+            table = self.published()
             self.assertEqual(table[D], route)
             self.doCleanups()
             self.setUp()
@@ -2425,8 +2434,8 @@ class StrictSideCases(FolderRemoval):
                     self.assertEqual((errors, warnings), ([], [self.note(D, 40, Y, "", said="card-moves.jsonl:1")]))
                 else:
                     self.assertEqual((errors, warnings), ([self.gone(D, 40)], []))
-                table, notices, _ = self.published()
-                self.assertEqual(notices[D], "../../replacement/index.html")
+                table = self.published()
+                self.assertEqual(table[D], Y)
                 self.doCleanups()
                 self.setUp()
 
@@ -2765,8 +2774,7 @@ class Arguments(Vault):
 
 
 class SiteData(Vault):
-    """The wiki job's own rollup gives its site the card data website/hooks/card_pages.py shows, or, on any error,
-    none."""
+    """The rollup writes the card data, or, on any error, none."""
 
     def setUp(self) -> None:
         super().setUp()
@@ -2814,19 +2822,14 @@ class SiteData(Vault):
         self.assertEqual(status, 2)
         self.assertFalse(self.output.exists())
 
-    def test_the_site_shows_a_passing_rollup(self) -> None:
+    def test_a_passing_rollup_writes_the_card_data(self) -> None:
         self.assertEqual(self.run_rollup(), (0, ""))
-        data = json.loads(self.output.read_text())
-        hook = load_hook()
-        site = hook.build(data, site_index(hook), "", self.tmp / "site-src")
-        self.assertEqual(sorted(site.blocks), [f"roadmap/{self.g}/{name}/index.html" for name in ("a", "b")])
-        self.assertIn('<dt>Uses</dt><dd><details><summary><a href="../b/index.html">', site.blocks[
-            f"roadmap/{self.g}/a/index.html"])
+        self.assertEqual(json.loads(self.output.read_text())["schema"], cards.SCHEMA)
 
 
 class LedgerCheck(Vault):
     """`scripts/graph/cards.py moves` checks the move ledger alone, with check_moves and no base, and on success writes
-    the receipt website/hooks/card_pages.py keeps the moved addresses with: the commit, digests of the very ledger and
+    the receipt that keeps the moved addresses: the commit, digests of the very ledger and
     annotation bytes it checked, and the cards it can list (docs/graph/cards.md#move-ledger). A history of every kind: a
     folder renamed with its page, and a page moved out of card 7, which is retired in favour of card 1."""
 
@@ -3023,30 +3026,13 @@ class LedgerCheck(Vault):
         self.assertEqual(made["cards"], {af(1): f"{g}/c", af(9): f"{g}/z"})
 
     def test_a_card_in_a_folder_the_site_cannot_serve(self) -> None:
-        # An unrelated card in a folder named like a page: the receipt leaves it out and is incomplete, so the site
-        # keeps every moved address and shows no card.
+        # An unrelated card in a folder named like a page: the receipt leaves it out and is incomplete.
         g = self.g
         self.leaf(f"{g}/draft.md/d-main.md", 30)
         self.card(f"{g}/draft.md", 5, 30, ["d-main"])
         status, errors, made = self.check()
         self.assertEqual((status, errors), (0, ""))
         self.assertEqual((made["cards"], made["cards_complete"]), ({af(1): f"{g}/c"}, False))
-        hook = load_hook()
-        nodes = []
-        for page in sorted(wiki.ROADMAP.rglob("*.md")):
-            if page.is_file():
-                node = cards.node_id(page)
-                nodes.append({"id": node, "kind": "scope", "route": f"../roadmap/{node}/index.html", "title": node}
-                             if page.name == "README.md" else
-                             {"id": node, "kind": "node", "route": f"../roadmap/{node}.html", "title": node})
-        docs = self.tmp / "site-src"
-        (docs / "dependencies").mkdir(parents=True)
-        (docs / "dependencies" / "index.json").write_text(json.dumps({"schema": hook.INDEX_SCHEMA, "nodes": nodes}))
-        site, unshown, unkept = hook.assemble(self.tmp, docs)
-        self.assertEqual((unkept, site.addresses, site.blocks), (None, 4, {}))
-        self.assertIn("there is no build/cards.json", unshown)
-        with self.assertRaises(hook.CardDataError):
-            hook.agree({af(1): f"{g}/c", af(5): f"{g}/draft.md"}, made["cards"], made["cards_complete"])
         # A card a retirement needs, in such a folder: no address could lead to it, so there is no receipt.
         self.leaf(f"{g}/r.md/r-main.md", 40)
         self.card(f"{g}/r.md", 9, 40, ["r-main"])
@@ -3129,6 +3115,56 @@ class LedgerCheck(Vault):
         # A directory and a symbolic link are both a defaults file that is no regular file, which Autoform cannot use.
         self.assertEqual(len(digests), 3)
 
+    def test_a_row_s_file_is_read_as_fragments_decodes_one(self) -> None:
+        # Each row's own file, as fragments.decode_link reads it: a file that holds no JSON object is named, in its
+        # words.
+        name = f"{af(71)[3:5]}/{af(71)}.json"
+        for data in (b"[1]\n", b"{not json\n"):
+            with self.subTest(data=data):
+                with self.assertRaises(ValueError) as refused:
+                    fragments.decode_link(data)
+                with self.assertRaises(ValueError) as error:
+                    cards.snapshot_annotations({**cards.links_snapshot(), name: data})
+                self.assertEqual(str(error.exception), f"{cards.links_dir().name}/{name}: {refused.exception}")
+
+    def test_the_snapshot_reads_the_defaults_file_through_no_symbolic_link(self) -> None:
+        # The defaults file is read as the rows are (fragments.Worktree), from the root one folder at a time and
+        # through no symbolic link. A link in its place, there already or put there once its stat was taken and just
+        # before it is opened, makes a defaults file that is no regular file (None); the links folder replaced by a
+        # link to a copy at that moment is read as the folder that was opened. The copy outside is never read.
+        self.rows.append({"id": af(72)})
+        self.write()
+        from scripts.graph.test_sync_wiki import swapped_when_opened
+        links, outside = cards.links_dir(), self.tmp / "outside"
+        defaults = links / cards.LINKS_DEFAULTS
+        kept, theirs = defaults.read_bytes(), b'{"object": {"type": "lean", "uri": "https://example.org/outside"}}\n'
+        outside.mkdir()
+        (outside / cards.LINKS_DEFAULTS).write_bytes(theirs)
+
+        def put_back() -> None:
+            if links.is_symlink():
+                links.unlink()
+                (self.tmp / "moved").rename(links)
+            defaults.unlink()
+            defaults.write_bytes(kept)
+
+        defaults.unlink()
+        defaults.symlink_to(outside / cards.LINKS_DEFAULTS)
+        self.assertIsNone(cards.links_snapshot()[cards.LINKS_DEFAULTS])
+        put_back()
+        swaps = {"the defaults file": lambda: (defaults.unlink(), defaults.symlink_to(outside / cards.LINKS_DEFAULTS)),
+                 "the links folder": lambda: (links.rename(self.tmp / "moved"), links.symlink_to(outside))}
+        for what, swap in swaps.items():
+            with self.subTest(swapped=what):
+                try:
+                    with swapped_when_opened(cards.LINKS_DEFAULTS, swap) as swapped:
+                        snapshot = cards.links_snapshot()
+                    self.assertEqual(swapped, [cards.LINKS_DEFAULTS])
+                    self.assertNotEqual(snapshot[cards.LINKS_DEFAULTS], theirs)
+                    self.assertIn(snapshot[cards.LINKS_DEFAULTS], (None, kept))
+                finally:
+                    put_back()
+        self.assertEqual(cards.links_snapshot()[cards.LINKS_DEFAULTS], kept)
 
 class StatementRetirement(Vault):
     """A statement page an expansion replaces is retired by a row of its own, `{"statement": <its id>, "page": <its
@@ -3479,15 +3515,13 @@ class Fragments(Vault):
             archive = subprocess.run(["git", "-C", str(self.tmp), "archive", base, cards.FRAGMENTS], check=True,
                                      capture_output=True).stdout
             subprocess.run(["tar", "-x", "-C", str(work)], input=archive, check=True)
-        (work / "links").mkdir()
-        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:graph/links/Algebra.jsonl"))
+        links = base_links(self.tmp, base, work)
         known, problems = card_moves.base_from_folder(work / "scripts")
         self.assertEqual(problems, [])
         renames = work / "renames.tsv"
         renames.write_text(self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", base, "HEAD", "--",
                                     "graph/roadmap"))
-        return self.snapshot(base=known, base_annotations=cards.read_links(work / "links"),
-                             renames=cards.read_renames(renames))
+        return self.snapshot(base=known, base_annotations=cards.read_links(links), renames=cards.read_renames(renames))
 
     def resolution(self) -> dict:
         """What the site keeps of the checkout's ledger: the receipt's cards and replacements, and the hook's
@@ -3528,6 +3562,30 @@ class Fragments(Vault):
         self.assertEqual(card_moves.read_ledger(wiki.ROOT / "scripts"), (
             [("scripts/card-moves.jsonl", (wiki.ROOT / "scripts" / cards.MOVES).read_bytes())], []))
 
+    def test_a_commit_s_ledger_is_read_with_one_git_process(self) -> None:
+        # read_revision reads the blobs of every file of a commit's ledger with one git process, however many
+        # fragments it holds, and gives what read_ledger gives of the same files on the disk.
+        g = self.g
+        for day, page in enumerate("pqrs", 1):
+            self.fragment(f"2026010{day}T000000Z-{page}.jsonl",
+                          {"page": f"{g}/old-{page}", "to": f"{g}/{page}", "article_id": af(20 + day)})
+        commit = self.commit("four fragments")
+        run, commands = subprocess.run, []
+
+        def counted(command, *arguments, **options):
+            commands.append(command)
+            return run(command, *arguments, **options)
+
+        with patch.object(card_moves.subprocess, "run", counted):
+            files, problems = card_moves.read_revision(commit, self.tmp)
+        self.assertEqual((files, problems), card_moves.read_ledger(wiki.ROOT / "scripts"))
+        self.assertEqual(len(files), 5)
+        self.assertEqual(len([command for command in commands if "cat-file" in command]), 1)
+        # A blob Git cannot read is an error still, never a ledger without it.
+        oid = self.git("rev-parse", f"{commit}:{cards.FRAGMENTS}/20260103T000000Z-r.jsonl").strip()
+        (self.tmp / ".git" / "objects" / oid[:2] / oid[2:]).unlink()
+        with self.assertRaises(subprocess.CalledProcessError):
+            card_moves.read_revision(commit, self.tmp)
     def test_every_entry_of_the_folder_of_fragments_is_a_fragment(self) -> None:
         folder = wiki.ROOT / cards.FRAGMENTS
         folder.mkdir()
@@ -5864,13 +5922,6 @@ class ChronologyControls(unittest.TestCase):
         try:
             result["targets"] = {f"{kind}:{address}": endpoint for (kind, address), endpoint
                                  in self.hook.history(read, pages, replacements).items()}
-            site = self.hook.Site()
-            self.hook.redirects(site, read, pages, replacements, self.tmp / "docs")
-            result["links"] = {path: (text.split('<p><a href="', 1)[1].split('"', 1)[0], "http-equiv" in text,
-                                      RedirectElements.of(text))
-                               for path, text in site.files.items() if path.endswith(".md")}
-            result["table"] = (json.loads(site.files[self.hook.SCRIPT].split("var moves = ", 1)[1].split(", own = ")[0])
-                               if self.hook.SCRIPT in site.files else {})
         except self.hook.CardDataError as error:
             result["targets"] = str(error)
         return result
@@ -5892,18 +5943,6 @@ class ChronologyControls(unittest.TestCase):
         expected_targets = {"folder:Topic/old": "Topic/replacement", "folder:Topic/old/sub": "Topic/replacement",
                             "page:Topic/old/p": "Topic/live/p", "page:Topic/old/sub/p": "Topic/live/p",
                             "page:Topic/old/q": "Topic/live/q"}
-        expected_links = {
-            "roadmap/Topic/old/p.md": ("../live/p.html", True, []),
-            "roadmap/Topic/old/sub/p.md": ("../../live/p.html", True, []),
-            "roadmap/Topic/old/q.md": ("../live/q.html", True, []),
-            "roadmap/Topic/old/README.md": ("../replacement/index.html", False,
-                                            [("p", "../live/p.html"), ("q", "../live/q.html")]),
-            "roadmap/Topic/old/sub/README.md": ("../../replacement/index.html", False, [("p", "../../live/p.html")]),
-            "dependencies/scopes/Topic/old.md": ("../../../roadmap/Topic/replacement/index.html", True, []),
-            "dependencies/scopes/Topic/old/sub.md": ("../../../../roadmap/Topic/replacement/index.html", True, [])}
-        expected_table = {"Topic/old": "Topic/replacement", "Topic/old/sub": "Topic/replacement",
-                          "Topic/old/p": "Topic/live/p", "Topic/old/sub/p": "Topic/live/p",
-                          "Topic/old/q": "Topic/live/q"}
         orders = [order for order in itertools.permutations((enter, leave, sibling, retire))
                   if order.index(enter) < order.index(leave)]
         self.assertEqual(len(orders), 12)
@@ -5911,8 +5950,7 @@ class ChronologyControls(unittest.TestCase):
             with self.subTest(order=[next(iter(row.values())) for row in order]):
                 found = self.history(start, end, [list(order)])
                 self.assertEqual((found["moves"], found["strict"], found["snapshot"]), ([], [], []))
-                self.assertEqual((found["targets"], found["links"], found["table"]),
-                                 (expected_targets, expected_links, expected_table))
+                self.assertEqual(found["targets"], expected_targets)
 
     def test_an_inferred_chain_two_folders_deep_follows_the_retirement(self) -> None:
         # r moves into old/sub/deeper, which the replay infers from old/sub, which it infers from old: the retirement of
@@ -5928,10 +5966,6 @@ class ChronologyControls(unittest.TestCase):
         self.assertEqual((found["moves"], found["strict"], found["snapshot"]), ([], [], []))
         for folder in ("Topic/old", "Topic/old/sub", "Topic/old/sub/deeper"):
             self.assertEqual(found["targets"][f"folder:{folder}"], "Topic/replacement")
-        self.assertEqual(found["links"]["roadmap/Topic/old/sub/deeper/README.md"],
-                         ("../../../replacement/index.html", False, [("r", "../../../live/r.html")]))
-        self.assertEqual(found["links"]["dependencies/scopes/Topic/old/sub/deeper.md"],
-                         ("../../../../../roadmap/Topic/replacement/index.html", True, []))
 
     def test_a_folder_that_a_row_says_or_the_site_has_keeps_its_own_fallbacks(self) -> None:
         # live/sub, gone, rested on live, which the site has: the retirement of old, elsewhere, leaves it alone; and a
@@ -6163,20 +6197,16 @@ class OccupancyEpochs(unittest.TestCase):
                 cards.check_moves(self.end_annotations, self.found, files=files))
 
     def site(self, rows: list[dict]) -> dict:
-        """What the hook makes of the rows: the typed routes, every notice's link, refresh and old-anchor elements,
-        every old anchor on a live folder page, and the explorer's rewrite table."""
+        """What autoform_cli.moved makes of the rows: the typed routes."""
         ledger = self.hook.read_ledger([(path, data.decode()) for path, data in self.files(rows)])
-        site = self.hook.Site()
-        self.hook.redirects(site, ledger, self.pages, self.replacements, self.tmp / "docs")
-        notices = {path: (text.split('<p><a href="', 1)[1].split('"', 1)[0], "http-equiv" in text,
-                          RedirectElements.of(text)) for path, text in site.files.items() if path.endswith(".md")}
-        anchors = {page: RedirectElements.of("".join(element for _, element in sorted(pairs)))
-                   for page, pairs in site.anchors.items()}
-        table = (json.loads(site.files[self.hook.SCRIPT].split("var moves = ", 1)[1].split(", own = ")[0])
-                 if self.hook.SCRIPT in site.files else {})
         routes = {f"{kind}:{address}": endpoint for (kind, address), endpoint
                   in self.hook.history(ledger, self.pages, self.replacements).items()}
-        return {"routes": routes, "notices": notices, "anchors": anchors, "table": table}
+        return {"routes": routes}
+
+    @staticmethod
+    def kept(oracle: dict) -> dict:
+        """The part of an oracle that autoform_cli.moved tells: the routes."""
+        return {"routes": oracle["routes"]}
 
     def test_a_folder_s_route_outlives_an_earlier_visit_to_its_address(self) -> None:
         # Folder 2 moves start -> mid -> end; page 3 visits mid/u, a folder no article was, on its way from x to y.
@@ -6206,7 +6236,7 @@ class OccupancyEpochs(unittest.TestCase):
                                  (moves, strict, snapshot))
                 if lawful:
                     accepted += 1
-                    self.assertEqual(self.site(ordered), oracle)
+                    self.assertEqual(self.site(ordered), self.kept(oracle))
         self.assertEqual(accepted, 6)
 
     def test_a_gone_folder_below_takes_its_parent_s_holder_when_it_was_last_used(self) -> None:
@@ -6243,7 +6273,7 @@ class OccupancyEpochs(unittest.TestCase):
                 "table": {"T/start": "T/end", "T/mid": "T/end", "T/mid/sub": sub, "T/x": "T/y",
                           "T/mid/sub/u": "T/y"}}
             with self.subTest(order=order):
-                self.assertEqual(self.site(ordered), oracle)
+                self.assertEqual(self.site(ordered), self.kept(oracle))
             seen.add(inside)
         self.assertEqual(seen, {True, False})
 
@@ -6311,7 +6341,7 @@ class OccupancyEpochs(unittest.TestCase):
             self.assertEqual(card_moves.order_problems(lines, None), [], order)
             expected = oracle(order)
             if number % 7 == 0 or order == tuple(range(9)):
-                self.assertEqual(self.site(ordered), expected, order)
+                self.assertEqual(self.site(ordered), self.kept(expected), order)
             else:
                 ledger = self.hook.read_ledger([(path, data.decode()) for path, data in self.files(ordered)])
                 self.assertEqual({f"{kind}:{address}": endpoint for (kind, address), endpoint
@@ -6401,7 +6431,7 @@ class OccupancyEpochs(unittest.TestCase):
             expected = self.shared_oracle(children, order)
             if number % sites == 0:
                 seen[order] = self.site(ordered)
-                self.assertEqual(seen[order], expected, order)
+                self.assertEqual(seen[order], self.kept(expected), order)
             else:
                 ledger = self.hook.read_ledger([(path, data.decode()) for path, data in self.files(ordered)])
                 self.assertEqual({f"{kind}:{address}": endpoint for (kind, address), endpoint
@@ -6420,12 +6450,10 @@ class OccupancyEpochs(unittest.TestCase):
         children = [("sub/early", 3, "x", "x2"), ("sub/late", 4, "y", "y2")]
         seen = self.every_shared_order(children)
         self.assertEqual(len(seen), 90)
-        early, late = "roadmap/T/mid/sub/early/README.md", "roadmap/T/mid/sub/late/README.md"
-        for order, hrefs in (((2, 3, 0, 4, 5, 1), ("../../../index.html", "../../../end/index.html")),
-                             ((0, 2, 3, 1, 4, 5), ("../../../end/index.html", "../../../index.html")),
-                             ((2, 3, 4, 5, 0, 1), ("../../../index.html", "../../../index.html")),
-                             ((0, 2, 3, 4, 5, 1), ("../../../end/index.html", "../../../end/index.html"))):
-            self.assertEqual((seen[order]["notices"][early][0], seen[order]["notices"][late][0]), hrefs, order)
+        early, late = "folder:T/mid/sub/early", "folder:T/mid/sub/late"
+        for order, ends in (((2, 3, 0, 4, 5, 1), ("T", "T/end")), ((0, 2, 3, 1, 4, 5), ("T/end", "T")),
+                            ((2, 3, 4, 5, 0, 1), ("T", "T")), ((0, 2, 3, 4, 5, 1), ("T/end", "T/end"))):
+            self.assertEqual((seen[order]["routes"][early], seen[order]["routes"][late]), ends, order)
 
     def test_gone_folders_visited_before_during_and_after_a_folder_s_stay(self) -> None:
         # Three pages, each visiting its own folder below the gone mid/sub once, and folder 2's stay at mid: in each
@@ -6446,43 +6474,108 @@ class OccupancyEpochs(unittest.TestCase):
         self.assertEqual(len(self.every_shared_order([("sub/early", 3, "x", "x2"), ("apart/late", 4, "y", "y2")])), 90)
 
 
-class RedirectElements:
-    """The old-anchor elements of a notice, as (anchor, link) pairs."""
+class Layouts(Vault):
+    """The rows in either layout (scripts/graph/fragments.py): each in its own file, named by its article id, as since
+    the cutover, or in one links file, as a commit from before it holds them, which the checks still read, as HEAD, as
+    the base, or in the checkout; a folder that holds both is refused."""
 
-    @staticmethod
-    def of(text: str) -> list[tuple[str, str]]:
-        return re.findall(r'<p class="atlas-moved" id="([^"]+)">This statement moved: <a href="([^"]+)">', text)
+    def setUp(self) -> None:
+        super().setUp()
+        g = "Algebra/groups"
+        self.leaf(f"{g}/b/b-main.md", 20)
+        self.leaf(f"{g}/a/a-main.md", 10, statement=(f"{g}/b/b-main.md",))
+        self.card(f"{g}/a", 1, 10, ["a-main"])
+        self.card(f"{g}/b", 2, 20, ["b-main"])
+        self.ledger_file()
+
+    def git(self, *arguments: str) -> str:
+        return subprocess.run(["git", "-C", str(self.tmp), "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                               "-c", "commit.gpgsign=false", *arguments], check=True, capture_output=True,
+                              text=True).stdout
+
+    def test_each_layout_reads_alike(self) -> None:
+        # The checkout's rows, the moves check's snapshot of their files, and a copy of the folder as the base's.
+        hook, found = load_hook(), {}
+        for layout in ("legacy", "fragments"):
+            with self.subTest(layout=layout):
+                self.write(layout=layout)
+                found[layout] = cards.read_annotations()
+                snapshot = cards.links_snapshot()
+                self.assertEqual(cards.snapshot_annotations(snapshot), found[layout])
+                # The digest covers the files the rows are read from, by their paths below the links folder.
+                self.assertEqual(sorted(snapshot), sorted([cards.LINKS_DEFAULTS, *(
+                    ["Algebra.jsonl"] if layout == "legacy" else [fragments.link_name(row["id"]) for row in self.rows])]))
+                if layout == "legacy":
+                    self.assertEqual(cards.links_digest(snapshot), hook.links_digest(cards.links_dir()))
+                copy = Path(tempfile.mkdtemp(dir=self.tmp)) / "links"
+                shutil.copytree(cards.links_dir(), copy)
+                self.assertEqual(cards.read_links(copy), found[layout])
+                self.assertEqual(cards.check(), ([], []))
+        self.assertEqual(found["legacy"], found["fragments"])
+        with self.assertRaisesRegex(ValueError, "keeps its name, links"):
+            cards.read_links(copy.parent)
+
+    def test_a_commit_from_before_the_cutover_reads_as_committed(self) -> None:
+        # HEAD holds the rows in one links file and the checkout each in its own file, as the cutover leaves it before
+        # its commit: the committed annotations are HEAD's, read in its layout, then the next commit's in its own.
+        self.write(layout="legacy")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "before")
+        before = cards.committed_annotations()
+        self.write(layout="fragments")
+        self.assertEqual(before, cards.read_annotations())
+        self.assertEqual(cards.committed_annotations(), before)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "after")
+        self.assertEqual(cards.committed_annotations(), before)
+        self.assertEqual(self.git("ls-tree", "-r", "--name-only", "HEAD", "--", "graph/links").split(),
+                         sorted([f"graph/links/{cards.LINKS_DEFAULTS}",
+                                 *(fragments.link_path(row["id"]) for row in self.rows)]))
+
+    def test_rows_in_both_layouts_are_refused(self) -> None:
+        self.write(layout="fragments")
+        (cards.links_dir() / "Algebra.jsonl").write_text(json.dumps(self.rows[0]) + "\n")
+        with self.assertRaisesRegex(fragments.LayoutError, "both"):
+            cards.links_snapshot()
+        self.git("init", "-q")
+        for argv in (["check"], ["moves", str(self.tmp / "build" / "card-moves.json")]):
+            with self.subTest(argv=argv[0]), contextlib.redirect_stdout(io.StringIO()), \
+                    contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(cards.run(argv), 1)
+                self.assertIn("holds rows both", errors.getvalue())
 
 
 class RealLinks(unittest.TestCase):
-    """On the checkout's own graph/links/, where it has one: the moves check reads the annotations as
+    """On the checkout's own graph/links/, where it has rows: the moves check reads the annotations as
     read_annotations does, and the hook computes the receipt's digest of them."""
 
     def test_the_real_links_read_alike(self) -> None:
-        if not any(cards.links_dir().glob("*.jsonl")):
-            self.skipTest("this checkout has no graph/links/")
         snapshot = cards.links_snapshot()
+        if not set(snapshot) - {cards.LINKS_DEFAULTS}:
+            self.skipTest("this checkout has no rows in graph/links/")
         self.assertEqual(cards.snapshot_annotations(snapshot), cards.read_annotations())
         self.assertEqual(cards.links_digest(snapshot), load_hook().links_digest(cards.links_dir()))
 
 
 class RealCards(unittest.TestCase):
     """On the checkout's own cards: the check refuses a card that the taxonomy makes a subject, a field or a
-    subfield. A PR that changes only scripts/taxonomy.json skips the card job, so its unit tests hold the committed
-    cards to the committed taxonomy with the same rule."""
+    subfield. A PR that changes only the taxonomy skips the card job, so its unit tests hold the committed cards to
+    the committed taxonomy with the same rule."""
 
     def test_no_real_card_is_a_folder_of_the_taxonomy(self) -> None:
-        if not any(cards.links_dir().glob("*.jsonl")):
-            self.skipTest("this checkout has no graph/links/")
         folders = cards.card_folders(cards.read_annotations())
+        if not folders:
+            self.skipTest("this checkout has no cards")
+        taxonomy = wiki.read_taxonomy()
         self.assertEqual({folder.as_posix(): structure for folder in folders
-                          if (structure := cards.structural(folder)) is not None}, {})
+                          if (structure := cards.structural(folder, taxonomy)) is not None}, {})
 
 
 class SiteHistory(Vault):
     """Histories the strict check accepts, made in a real Git repository (the base commit, the change and its
     ledger rows, Git's renames between them, the base commit's annotations and ledger), keep every old address on
-    the site, as website/hooks/card_pages.py resolves it."""
+    the site, as autoform_cli.moved resolves it."""
 
     def setUp(self) -> None:
         super().setUp()
@@ -6508,9 +6601,7 @@ class SiteHistory(Vault):
         """An empty roadmap, to lay out the change from scratch."""
         shutil.rmtree(wiki.ROADMAP)
         self.rows, self.articles = [], {}
-        self.folder("README.md", "Roadmap", ["Algebra/README.md"])
-        self.folder("Algebra/README.md", "Algebra", ["groups/README.md"])
-        self.folder("Algebra/groups/README.md", "Groups", [])
+        self.roadmap()
 
     FRAGMENT = "scripts/card-moves.d/20200101T000000Z-change.jsonl"
 
@@ -6525,8 +6616,7 @@ class SiteHistory(Vault):
         renames = work / "renames.tsv"
         renames.write_text(self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", base, head, "--",
                                     "graph/roadmap"))
-        (work / "links").mkdir()
-        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:graph/links/Algebra.jsonl"))
+        links = base_links(self.tmp, base, work)
         (work / "scripts").mkdir()
         (work / "scripts" / cards.MOVES).write_text(self.git("show", f"{base}:scripts/{cards.MOVES}"))
         if self.git("ls-tree", base, "--", cards.FRAGMENTS):
@@ -6535,29 +6625,17 @@ class SiteHistory(Vault):
             subprocess.run(["tar", "-x", "-C", str(work)], input=archive, check=True)
         known, problems = card_moves.base_from_folder(work / "scripts")
         self.assertEqual(problems, [])
-        return cards.check(dependencies=self.extraction(), base_ledger=known,
-                           base_annotations=cards.read_links(work / "links"), renames=cards.read_renames(renames))[0]
+        return cards.check(dependencies=self.extraction(), base_ledger=known, base_annotations=cards.read_links(links),
+                           renames=cards.read_renames(renames))[0]
 
     def site(self, base: str, *rows: dict):
-        """The change with its rows, which the strict check accepts, then the site's redirects."""
+        """The change with its rows, which the strict check accepts, then where the site leads each old address."""
         self.assertEqual(self.change(base, *rows), [])
-        ledger = [("scripts/card-moves.jsonl", ""), (self.FRAGMENT, "".join(json.dumps(row) + "\n" for row in rows))]
-        hook = load_hook()
-        site = hook.build(cards.rollup(self.extraction()), site_index(hook), ledger, self.tmp / "site-src")
-        table = json.loads(site.files[hook.SCRIPT].split("var moves = ", 1)[1].split(", own = ", 1)[0])
-        return site, table
-
-    def assertKept(self, site, folders: dict[str, str], statements: dict[str, str]) -> None:
-        for old, new in folders.items():
-            notice = site.files[f"roadmap/{old}/README.md"]
-            self.assertIn(f'<p><a href="{Path(os.path.relpath(f"roadmap/{new}", f"roadmap/{old}")).as_posix()}/'
-                          'index.html">Continue', notice)
-        for old, new in statements.items():
-            self.assertIn(f"roadmap/{old}.md", site.files)
-            folder, slug = old.rsplit("/", 1)
-            holder = (site.files.get(f"roadmap/{folder}/README.md", "")
-                      + "".join(element for _, element in site.anchors.get(f"roadmap/{folder}/index.html", [])))
-            self.assertIn(f'<p class="atlas-moved" id="{slug}">', holder)
+        ledger = [("scripts/card-moves.jsonl", b""),
+                  (self.FRAGMENT, "".join(json.dumps(row) + "\n" for row in rows).encode())]
+        found, error = cards.site_routes(ledger, cards.read_annotations())
+        self.assertIsNone(error)
+        return {address: endpoint for (_, address), endpoint in found.items()}
 
     def test_a_child_folder_leaves_a_renamed_folder(self) -> None:
         g = self.g
@@ -6572,7 +6650,7 @@ class SiteHistory(Vault):
         self.leaf(f"{g}/elsewhere/x.md", 10)
         self.card(f"{g}/elsewhere", 5, 10, ["x"])
         # A folder row moves the folder alone: each page and folder inside it has its own row, at each move.
-        site, table = self.site(base, {"folder": f"{g}/old", "to": f"{g}/new", "article_id": af(50)},
+        table = self.site(base, {"folder": f"{g}/old", "to": f"{g}/new", "article_id": af(50)},
                                 {"page": f"{g}/old/kept", "to": f"{g}/new/kept", "article_id": af(11)},
                                 {"folder": f"{g}/old/sub", "to": f"{g}/new/sub", "article_id": af(5)},
                                 {"page": f"{g}/old/sub/x", "to": f"{g}/new/sub/x", "article_id": af(10)},
@@ -6582,7 +6660,6 @@ class SiteHistory(Vault):
         statements = {f"{g}/old/kept": f"{g}/new/kept", f"{g}/old/sub/x": f"{g}/elsewhere/x",
                       f"{g}/new/sub/x": f"{g}/elsewhere/x"}
         self.assertEqual(table, {**folders, **statements})
-        self.assertKept(site, folders, statements)
 
     def test_a_child_card_leaves_a_renamed_folder_and_is_retired(self) -> None:
         g = self.g
@@ -6599,7 +6676,7 @@ class SiteHistory(Vault):
         self.leaf(f"{g}/c/c-main.md", 20)
         self.leaf(f"{g}/c/x.md", 10)
         self.card(f"{g}/c", 1, 20, ["c-main", "x"])
-        site, table = self.site(base, {"folder": f"{g}/old", "to": f"{g}/new", "article_id": af(50)},
+        table = self.site(base, {"folder": f"{g}/old", "to": f"{g}/new", "article_id": af(50)},
                                 {"page": f"{g}/old/kept", "to": f"{g}/new/kept", "article_id": af(11)},
                                 {"folder": f"{g}/old/sub", "to": f"{g}/new/sub", "article_id": af(5)},
                                 {"page": f"{g}/old/sub/x", "to": f"{g}/new/sub/x", "article_id": af(10)},
@@ -6608,7 +6685,6 @@ class SiteHistory(Vault):
         folders = {f"{g}/old": f"{g}/new", f"{g}/old/sub": f"{g}/c", f"{g}/new/sub": f"{g}/c"}
         statements = {f"{g}/old/kept": f"{g}/new/kept", f"{g}/old/sub/x": f"{g}/c/x", f"{g}/new/sub/x": f"{g}/c/x"}
         self.assertEqual(table, {**folders, **statements})
-        self.assertKept(site, folders, statements)
 
     def test_a_statement_leaves_between_two_renames(self) -> None:
         g = self.g
@@ -6624,7 +6700,7 @@ class SiteHistory(Vault):
         self.leaf(f"{g}/elsewhere/e.md", 30)
         self.leaf(f"{g}/elsewhere/y.md", 10, facts=None)
         self.card(f"{g}/elsewhere", 2, 30, ["e", "y"])
-        site, table = self.site(base, {"folder": f"{g}/old", "to": f"{g}/mid", "article_id": af(50)},
+        table = self.site(base, {"folder": f"{g}/old", "to": f"{g}/mid", "article_id": af(50)},
                                 {"page": f"{g}/old/z", "to": f"{g}/mid/z", "article_id": af(11)},
                                 {"page": f"{g}/old/x", "to": f"{g}/mid/x", "article_id": af(10)},
                                 {"page": f"{g}/mid/x", "to": f"{g}/elsewhere/y", "article_id": af(10)},
@@ -6634,7 +6710,6 @@ class SiteHistory(Vault):
         statements = {f"{g}/old/z": f"{g}/new/z", f"{g}/mid/z": f"{g}/new/z", f"{g}/old/x": f"{g}/elsewhere/y",
                       f"{g}/mid/x": f"{g}/elsewhere/y"}
         self.assertEqual(table, {**folders, **statements})
-        self.assertKept(site, folders, statements)
         self.assertNotIn(f"{g}/new/x", table)
 
     def renamed_folder(self) -> str:
@@ -6680,27 +6755,10 @@ class SiteHistory(Vault):
         self.site(base, *rows)
         moved = self.git("rev-parse", "HEAD").strip()
         self.leaf(f"{g}/new/fresh.md", 12)
-        site, table = self.site(moved, *rows)
+        table = self.site(moved, *rows)
         folders, statements = {f"{g}/old": f"{g}/new"}, {f"{g}/old/x": f"{g}/new/x", f"{g}/old/y": f"{g}/new/y"}
         self.assertEqual(table, {**folders, **statements})
-        self.assertKept(site, folders, statements)
-        self.assertFalse([path for path in site.files if "fresh" in path])
-        self.assertNotIn('id="fresh"', site.files[f"roadmap/{g}/old/README.md"])
-
-
-class Workflow(unittest.TestCase):
-    def test_the_card_inputs_exist_and_trigger_the_check(self) -> None:
-        # The wiki job's workflow test leaves the card files' presence on disk to the card job.
-        import yaml
-
-        from scripts.website.test_blueprint_workflow import CARD_INPUTS, build_paths
-
-        root = Path(__file__).resolve().parents[2]
-        workflow = yaml.safe_load((root / ".github" / "workflows" / "blueprint-pages.yml").read_text())
-        paths = build_paths(workflow)
-        for path in CARD_INPUTS:
-            self.assertIn(path, paths)
-            self.assertTrue((root / path).is_file(), path)
+        self.assertFalse([address for address in table if "fresh" in address])
 
 
 class StronglyConnected(unittest.TestCase):
@@ -6718,6 +6776,35 @@ class StronglyConnected(unittest.TestCase):
     def test_a_long_chain_does_not_overflow_the_stack(self) -> None:
         edges = {str(n): [str(n + 1)] for n in range(5000)}
         self.assertEqual(len(cards.strongly_connected(edges)), 5001)
+
+
+class CheckoutFirst(unittest.TestCase):
+    """Every command reads the wiki's pages or rows, so it checks the checkout first (graph_folder.consistent)."""
+
+    def test_a_checkout_with_neither_roadmap_is_refused_before_any_command(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "README.md").write_text("A checkout with no wiki folder.\n")
+            for argv in (["add", "-A"], ["commit", "-q", "-m", "No wiki"]):
+                subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *argv], check=True)
+            output, stderr = root / "moves.json", io.StringIO()
+            with patch.object(wiki, "ROOT", root), contextlib.redirect_stderr(stderr):
+                status = cards.run(["moves", str(output)])
+            self.assertEqual(status, 2)
+            self.assertIn(f"the checkout {root} has neither graph/roadmap nor blueprint/roadmap", stderr.getvalue())
+            self.assertFalse(output.exists())
+class SiteHookCopy(unittest.TestCase):
+    """Where the site leads a moved address, the cards' check asks autoform_cli.moved: the check loads no file of the
+    site."""
+
+    def test_the_check_asks_the_engines_copy(self) -> None:
+        from autoform_cli import moved
+
+        self.assertIs(cards.site_hook(), moved)
+        for name in ("ROOT", "Pages", "CardDataError", "read_ledger", "routes"):
+            with self.subTest(name=name):
+                self.assertTrue(hasattr(moved, name))
 
 
 if __name__ == "__main__":

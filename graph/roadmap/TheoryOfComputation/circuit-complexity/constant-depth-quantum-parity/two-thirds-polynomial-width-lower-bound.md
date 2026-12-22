@@ -17,6 +17,6 @@ Choose $\varepsilon=1/6$ and a real exponent eventually absorbing the fixed fact
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RegularParity.lean#L61-L70)
+- [Claimed statement: `RegularParity.lean`, lines 61–70](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RegularParity.lean#L61-L70)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/274.md)
 - [Accompanying manuscript: Regular trajectories, pruning and quantum parity](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Regular-trajectories-pruning-and-quantum-parity-September-24-2026/paper.pdf)

@@ -30,7 +30,9 @@ None.
 
 ## Expansion
 
-The three example liftings each deserve a short page checking naturality; rank-one axioms (Definition 1.2 of the first source), one-step soundness (Definition 1.8) and strong one-step completeness over finite sets (Definition 2.4) belong to separate pages on axiomatizations.
+For axiomatizations, see [rank-one modal axioms](rank-one-modal-axiom.md), [one-step semantics](one-step-semantics.md), [one-step soundness](one-step-soundness.md), and [strong one-step completeness over finite sets](strong-one-step-completeness-finite.md). The one-step definitions take $U_X=TX$ and assign the atom $L(A_1,\ldots,A_n)$ the truth set $[\![L]\!]_X(A_1,\ldots,A_n)$.
+
+Separate naturality checks remain for the box lifting on the covariant powerset functor, the graded threshold liftings on the infinite multiset functor, and the probability threshold liftings on the finitely supported distribution functor.
 
 ## Sources
 
