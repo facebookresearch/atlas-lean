@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/constant-source/constant-source-cocone-is-colimit.md"}], "id": "af_5c2f01a9cfe9070e1f5013d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.ConstantSource.constantSourceCoconeIsColimit"}}]}

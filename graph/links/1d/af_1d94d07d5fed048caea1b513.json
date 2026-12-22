@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/generalized-hofstadter-functions/image-strict-mono.md"}], "id": "af_1d94d07d5fed048caea1b513", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hofCount_one_succ_le.image_strictMono"}}]}

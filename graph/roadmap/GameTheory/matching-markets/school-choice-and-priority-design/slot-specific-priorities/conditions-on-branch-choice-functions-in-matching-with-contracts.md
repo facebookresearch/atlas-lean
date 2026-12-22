@@ -1,22 +1,16 @@
 # Conditions on branch choice functions in matching with contracts
 
-Let $X$ be a finite set of contracts, each contract $x$ naming an agent $i(x)$ and a branch $b(x)$, and write $i(Y)$ for the set of agents named in $Y \subseteq X$. A *choice function* of a branch $b$ assigns to each $Y \subseteq X$ a set $C_b(Y) \subseteq Y \cap X_b$. The following conditions are required for all contracts $z, z' \in X$ and sets $Y, Y' \subseteq X$.
+Let $X$ be a finite set of contracts, and let $b(x)$ be the branch named by a contract $x$. Fix a branch $b$ and write $X_b = \{x \in X : b(x) = b\}$. A *choice function* for $b$ assigns a finite set $C_b(Y)$ of contracts to each finite offer set $Y$. For every $Y \subseteq X$, including the empty set, it must satisfy
 
-- $C_b$ is *substitutable* if $z \notin C_b(Y \cup \{z\})$ implies $z \notin C_b(Y \cup \{z, z'\})$.
-- $C_b$ is *unilaterally substitutable* if the same implication holds whenever $i(z) \notin i(Y)$.
-- $C_b$ is *bilaterally substitutable* if the same implication holds whenever $i(z) \notin i(Y)$ and $i(z') \notin i(Y)$.
-- $C_b$ satisfies the *law of aggregate demand* if $Y \subseteq Y'$ implies $|C_b(Y)| \le |C_b(Y')|$.
-- $C_b$ satisfies *irrelevance of rejected contracts* if $z \notin C_b(Y \cup \{z\})$ implies $C_b(Y) = C_b(Y \cup \{z\})$.
+$$
+C_b(Y) \subseteq Y \cap X_b.
+$$
 
-Each of the three substitutability conditions implies the next one.
+There is no restriction on its values for $Y$ not contained in $X$.
 
-## Depends on
+## Conditions on branch choice
 
-None: the conditions use only finite sets of contracts and choice functions.
-
-## Proof depends on
-
-None: a definition has no proof.
+The three rejection tests are [substitutability](substitutability.md), [unilateral substitutability](unilateral-substitutability.md) and [bilateral substitutability](bilateral-substitutability.md). See the implications [from substitutability to unilateral substitutability](substitutable-implies-unilateral.md) and [from unilateral to bilateral substitutability](unilateral-implies-bilateral.md). The other conditions are the [law of aggregate demand](branch-aggregate-demand.md) and [irrelevance of rejected contracts](branch-irrelevance.md).
 
 ## Sources
 

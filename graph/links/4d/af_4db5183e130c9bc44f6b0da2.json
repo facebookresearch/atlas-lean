@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/group-objects/mul-section-comp-split-kernel-coordinate.md"}], "id": "af_4db5183e130c9bc44f6b0da2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Grp.mul_section_comp_splitKernelCoordinate"}}]}

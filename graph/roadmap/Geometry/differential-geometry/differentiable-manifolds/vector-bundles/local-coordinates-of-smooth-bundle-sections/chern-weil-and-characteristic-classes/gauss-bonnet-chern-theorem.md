@@ -14,13 +14,13 @@ When $n = 2$ ($m = 1$), $\operatorname{Pf}(\frac{1}{2\pi}\Omega) = \frac{1}{2\pi
 
 - [Euler class via the Pfaffian in Chern–Weil theory](euler-class-and-pfaffian.md)
 - [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
-- [Integral of a compactly supported top form](../../../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
+- [Integral of a compactly supported top form](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
 
 - [Euler class via the Pfaffian in Chern–Weil theory](euler-class-and-pfaffian.md)
 - [Euler class as zero-section pullback of the Thom class](../../../differential-topology/thom-transversality-theorem/thom-isomorphism-and-cobordism/euler-class-as-zero-section-pullback.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Expansion
 

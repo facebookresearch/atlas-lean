@@ -1,0 +1,140 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.NumberTheory.ArithmeticFunction.Zeta
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMeanPow
+public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMeanSquare
+public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMoments
+public import MathlibExt.NumberTheory.GcdSumMomentsExistsRiemannZetaNormLeExpLoglogSq
+
+/-!
+# Moments of the mean gcd-sum function
+
+Statements from M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for
+the Gcd-Sum Function*, INTEGERS 26 (2026), Article A70: asymptotic formulas for
+`∑_{n ≤ x} A(n)^k`, where `A(n) = P(n)/n` and `P(n) = ∑_{j=1}^n gcd(j, n)` is Pillai's gcd-sum
+function, the structure of the Dirichlet series `F_k(s) = ∑ A(n)^k n^{-s}`, and the quoted
+moment and pointwise bounds for `ζ` the proofs use. Lemmas 1, 4 and 6 of the paper are stated in
+`WantedExt/NumberTheory/ZetaSubconvexityBoundsWanted.lean`.
+
+The paper's main term `M_k(x)` is the residue of `F_k(s) x^s / s` at the pole of order `2^k`
+at `s = 1`, so it has the form `x P(log x)` for a real polynomial `P`; the asymptotic theorems
+below assert the existence of such a `P`. Since every stated error term is `o(x)`, the
+polynomial is unique, so the existential form loses nothing.
+
+Proved and moved to `MathlibExt.NumberTheory.GcdSumMomentsExistsRiemannZetaNormLeExpLoglogSq`:
+`exists_riemannZeta_norm_le_exp_loglog_sq`.
+-/
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+open Complex Filter Asymptotics Polynomial
+
+/-- **Asymptotic formula for the second moment of the mean gcd-sum function.** For $n \ge 1$ let
+$A(n) = \frac{1}{n} \sum_{j=1}^{n} \gcd(j, n)$ be the mean gcd-sum function. There are a real
+polynomial $P$ and a real constant $C$ such that, as $x \to \infty$,
+
+$$\sum_{1 \le n \le x} A(n)^2 = x P(\log x) +
+O\left(x^{1/2} \exp\left(C (\log \log x)^2\right)\right).$$
+
+Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
+Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Theorem 1 (`integers-2026-A70-thm-1`). -/
+public theorem_wanted sum_gcdSumMean_sq_asymptotic :
+    ∃ (P : ℝ[X]) (C : ℝ),
+      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, gcdSumMean n ^ 2 - x * P.eval (Real.log x))
+        =O[atTop] fun x => x ^ (1 / 2 : ℝ) * Real.exp (C * Real.log (Real.log x) ^ 2)
+
+/-- **Asymptotic formula for the third moment of the mean gcd-sum function.** For $n \ge 1$ let
+$A(n) = \frac{1}{n} \sum_{j=1}^{n} \gcd(j, n)$ be the mean gcd-sum function. There are a real
+polynomial $P$ and a real constant $C$ such that, as $x \to \infty$,
+
+$$\sum_{1 \le n \le x} A(n)^3 = x P(\log x) +
+O\left(x^{5/8} \exp\left(C (\log \log x)^2\right)\right).$$
+
+Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
+Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Theorem 2 (`integers-2026-A70-thm-2`). -/
+public theorem_wanted sum_gcdSumMean_cube_asymptotic :
+    ∃ (P : ℝ[X]) (C : ℝ),
+      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, gcdSumMean n ^ 3 - x * P.eval (Real.log x))
+        =O[atTop] fun x => x ^ (5 / 8 : ℝ) * Real.exp (C * Real.log (Real.log x) ^ 2)
+
+/-- **Asymptotic formula for the fourth moment of the mean gcd-sum function.** For $n \ge 1$ let
+$A(n) = \frac{1}{n} \sum_{j=1}^{n} \gcd(j, n)$ be the mean gcd-sum function. There is a real
+polynomial $P$ such that for every $\varepsilon > 0$, as $x \to \infty$,
+
+$$\sum_{1 \le n \le x} A(n)^4 = x P(\log x) + O_\varepsilon\left(x^{157/199 + \varepsilon}\right).$$
+
+Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
+Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Theorem 3 (`integers-2026-A70-thm-3`). -/
+public theorem_wanted sum_gcdSumMean_pow_four_asymptotic :
+    ∃ P : ℝ[X], ∀ ε : ℝ, 0 < ε →
+      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, gcdSumMean n ^ 4 - x * P.eval (Real.log x))
+        =O[atTop] fun x => x ^ (157 / 199 + ε)
+
+/-- **Asymptotic formula for the higher moments of the mean gcd-sum function.** For $n \ge 1$ let
+$A(n) = \frac{1}{n} \sum_{j=1}^{n} \gcd(j, n)$ be the mean gcd-sum function, and let $k \ge 5$ be
+an integer. There is a real polynomial $P$ such that for every $\varepsilon > 0$, as
+$x \to \infty$,
+
+$$\sum_{1 \le n \le x} A(n)^k = x P(\log x) +
+O_{k,\varepsilon}\left(x^{1 + 2\varepsilon - 42/(13 \cdot 2^k - 9)}\right).$$
+
+Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
+Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Theorem 4 (`integers-2026-A70-thm-4`). -/
+public theorem_wanted sum_gcdSumMean_pow_asymptotic (k : ℕ) (hk : 5 ≤ k) :
+    ∃ P : ℝ[X], ∀ ε : ℝ, 0 < ε →
+      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, gcdSumMean n ^ k - x * P.eval (Real.log x))
+        =O[atTop] fun x => x ^ (1 + 2 * ε - 42 / (13 * 2 ^ k - 9))
+
+/-- **Ivić's eighth-moment bound on the line $\operatorname{Re} s = 5/8$.** There are real
+constants $C$ and $T_0$ such that for every real $T \ge T_0$,
+$$\int_{T/2}^{T} |\zeta(5/8 + it)|^8 \, dt \le C T (\log T)^{38}.$$
+
+Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
+Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Lemma 2 (`integers-2026-A70-lem-2`). -/
+public theorem_wanted riemannZeta_eighth_moment_five_eighths_le :
+    ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
+      ∫ t in T / 2..T, ‖riemannZeta (5 / 8 + t * I)‖ ^ 8 ≤ C * T * Real.log T ^ 38
+
+/-- **Lemma 3** (quoted twelfth-moment asymptotic). For fixed `5/7 < σ < 1` and every `ε > 0`,
+`∫_1^T |ζ(σ + i t)|^{12} dt = T ∑_{n ≥ 1} d_6(n)^2 n^{-2σ} + O(T^{(9 - 7σ)/4 + ε})`, where
+`d_6 = ζ^{*6}` is the six-fold divisor function. The printed side condition `|t| ≥ 1` is implied
+by the integration range and omitted.
+
+Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
+Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Lemma 3 (`integers-2026-A70-lem-3`). -/
+public theorem_wanted riemannZeta_twelfth_moment_asymptotic {σ : ℝ} (hσ₁ : 5 / 7 < σ)
+    (hσ₂ : σ < 1) {ε : ℝ} (hε : 0 < ε) :
+    (fun T : ℝ => ∫ t in (1 : ℝ)..T, ‖riemannZeta (σ + t * I)‖ ^ 12 -
+        T * ∑' n : ℕ,
+          ((ArithmeticFunction.zeta ^ 6 : ArithmeticFunction ℕ) n : ℝ) ^ 2 / (n : ℝ) ^ (2 * σ))
+      =O[atTop] fun T => T ^ ((9 - 7 * σ) / 4 + ε)
+
+/-- **A weighted fourth-moment bound for $\zeta$ on the critical line.** There are real constants
+$C$ and $T_0$ such that for every real $T \ge T_0$,
+$$\int_{10}^{T} \frac{|\zeta(1/2 + it)|^4}{|\zeta(1 + 2it)|} \, dt \le C T (\log T)^5.$$
+
+Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
+Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Lemma 5 (`integers-2026-A70-lem-5`). -/
+public theorem_wanted riemannZeta_fourth_moment_div_le :
+    ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
+      ∫ t in (10 : ℝ)..T, ‖riemannZeta (1 / 2 + t * I)‖ ^ 4 / ‖riemannZeta (1 + 2 * t * I)‖ ≤
+        C * T * Real.log T ^ 5
+
+end
+
+end MetaMathlibExt

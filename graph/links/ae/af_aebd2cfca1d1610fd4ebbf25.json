@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/fontaine-s-crystalline-and-semistable-period-rin/equiv-bst.md"}], "id": "af_aebd2cfca1d1610fd4ebbf25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.BSt.equivBSt"}}]}

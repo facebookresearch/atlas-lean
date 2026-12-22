@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/random-to-top-untouched-suffix/optimal-event.md"}], "id": "af_d5f04da5ba465fd733c6c0d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RandomToTopUntouchedSuffix.optimal_event"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/exists-of-mem-support-fork.md"}], "id": "af_a746979f472ba3b12da77199", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.exists_of_mem_support_fork"}}]}

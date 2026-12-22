@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/nw-score-le-local-score.md"}], "id": "af_c3ab6a9e5142ceaa3b867276", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.nwScore_le_localScore"}}]}

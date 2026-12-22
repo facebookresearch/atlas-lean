@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/linear-search/linear-search-time-eq-of-ret-eq-none.md"}], "id": "af_b2d886105c45dc886032d512", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.linearSearch_time_eq_of_ret_eq_none"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/ball-tree/search-build.md"}], "id": "af_4064fc533ff9a563fbb22ed4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BallTree.search_build"}}]}

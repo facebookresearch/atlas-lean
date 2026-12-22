@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/value-oracle-mem-unitary-group.md"}], "id": "af_15fab3d1e5622c18d18d9cf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.valueOracle_mem_unitaryGroup"}}]}

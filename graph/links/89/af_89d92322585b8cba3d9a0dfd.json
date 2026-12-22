@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-codes/finrank-stabilizer-code.md"}], "id": "af_89d92322585b8cba3d9a0dfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.StabilizerCode.finrank_stabilizerCode"}}]}

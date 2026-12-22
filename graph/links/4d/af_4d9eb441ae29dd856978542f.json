@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/cofibered-comma/costructured-map-composite-is-hom-lift.md"}], "id": "af_4d9eb441ae29dd856978542f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsCofibered.costructuredMapComposite_isHomLift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/two-dose-vaccination-measles-model/sensitivity-index.md"}], "id": "af_2643ace3230328453055aaf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoDoseMeaslesThresholdWanted.Params.sensitivityIndex"}}]}

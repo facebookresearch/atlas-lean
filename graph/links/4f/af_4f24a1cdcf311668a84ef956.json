@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/mapping-cone-cokernel-connecting/cokernel-sequence-map-comp.md"}], "id": "af_4f24a1cdcf311668a84ef956", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.mappingCone.cokernelSequenceMapComp"}}]}

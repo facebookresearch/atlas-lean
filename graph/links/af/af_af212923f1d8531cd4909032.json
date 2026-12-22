@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/complex-measures/complex-integral-conjugate-complex-measu.md"}], "id": "af_af212923f1d8531cd4909032", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.VectorMeasure.complexIntegral_conjugateComplexMeasure"}}]}

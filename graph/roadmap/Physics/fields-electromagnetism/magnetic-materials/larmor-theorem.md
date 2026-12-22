@@ -14,7 +14,7 @@ The extra term equals $-m|\omega_L|^2 r'_\perp$, where $r'_\perp$ is the compone
 
 ## Remarks
 
-The source's claims beyond the statement above. Feynman, Leighton and Sands, vol. II, §34-5: “the motion with a weak magnetic field is always one of the no-field solutions with an added rotation”.
+The source's claims beyond the statement above. Feynman, Leighton and Sands, vol. II, §34-5: when the magnetic field is weak, the motion is always a field-free solution with a rotation superposed.
 
 ## Sources
 

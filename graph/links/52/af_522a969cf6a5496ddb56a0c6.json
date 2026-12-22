@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/mem-lp-infty.md"}], "id": "af_522a969cf6a5496ddb56a0c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.VanishesAtCofinite.mem_lp_infty"}}]}

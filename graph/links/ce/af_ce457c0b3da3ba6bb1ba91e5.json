@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/endpoint-lipschitz-bound/abs-le-tent-of-zero-endpoints.md"}], "id": "af_ce457c0b3da3ba6bb1ba91e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.abs_le_tent_of_zero_endpoints"}}]}

@@ -13,13 +13,13 @@ which every null-free one is a certain answer on such queries.
 ## Depends on
 
 - [Incomplete databases, possible worlds and certain answers](incomplete-databases-possible-worlds-and-certain-answers.md)
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Containment of unions of conjunctive queries](../conjunctive-queries/cores-and-minimization/containment-of-unions-of-conjunctive-queries.md)
+- [Answers of a conjunctive query](../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Containment of unions of conjunctive queries](../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/containment-of-unions-of-conjunctive-queries.md)
 
 ## Proof depends on
 
-- [Homomorphism theorem for conjunctive queries with constants](../conjunctive-queries/cores-and-minimization/homomorphism-theorem-for-conjunctive-queries-with-constants.md)
-- [Unions of conjunctive queries are preserved under homomorphisms](../conjunctive-queries/cores-and-minimization/unions-of-conjunctive-queries-are-preserved-under-homomorphisms.md)
+- [Homomorphism theorem for conjunctive queries with constants](../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/homomorphism-theorem-for-conjunctive-queries-with-constants.md)
+- [Unions of conjunctive queries are preserved under homomorphisms](../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/unions-of-conjunctive-queries-are-preserved-under-homomorphisms.md)
 - [Naive evaluation is exact for homomorphism-preserved queries](naive-evaluation-is-exact-for-homomorphism-preserved-queries.md)
 
 ## Sources
