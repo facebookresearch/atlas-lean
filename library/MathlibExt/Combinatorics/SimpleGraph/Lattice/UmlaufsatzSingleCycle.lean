@@ -197,12 +197,6 @@ theorem usc_orbitFaceSimple_of_noPinch (hfin : (cluster 2 ω (origin 2)).Finite)
     OrbitFaceSimple ω hfin :=
   ⟨hp, orbitFace_injOn_of_noPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin) hnp⟩
 
-theorem usc_exitMinFaceLoop_isCycle (hfin : (cluster 2 ω (origin 2)).Finite)
-    (hp : 3 ≤ dartOrbitPeriod (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))
-    (hnp : OrbitFaceNoPinch (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)) :
-    (exitMinFaceLoop (ω := ω) hfin).IsCycle :=
-  exitMinFaceLoop_isCycle (ω := ω) hfin (usc_orbitFaceSimple_of_noPinch (ω := ω) hfin hp hnp)
-
 /-- `p_c(ℤ²) < 1`, under the hypothesis that for every configuration with a finite origin cluster
 the boundary orbit of the exit dart has period at least three, has no pinch, and contains the
 left exit dart. The hypothesis is not proved here. -/
