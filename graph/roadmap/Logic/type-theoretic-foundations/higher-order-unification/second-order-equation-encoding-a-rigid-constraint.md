@@ -17,19 +17,20 @@ The equation contains one function variable, with two occurrences, and the eight
 
 ## Proof depends on
 
+
 - Lemmas 1 and 2 of M. Veanes, "The relation between second-order unification and simultaneous rigid E-unification" (LICS 1998), which the source cites for both directions. Not yet pages; not read here.
+- [List normal form for the encoding equation](list-encoding-unifier-form.md)
+- [Extending a substitution to the list equation](ground-rewriting-list-equation.md)
+- [A labelled unifier gives a reduction with one auxiliary rule](labelled-unifier-auxiliary-reduction.md)
+- [The auxiliary rule is unused in a labelled family reduction](labelled-reduction-excludes-auxiliary-rule.md)
 
 ## Expansion
 
-Levy and Veanes's Lemma 1 describes the list encoding for terms $l_i,r_i,s,t$ over $\Sigma$ and a substitution $\theta$. Write $\vec l\theta=(l_1\theta,\ldots,l_m\theta)$ and likewise for $\vec r\theta$. Assume $l_1\theta,\ldots,l_m\theta,t\theta$ are ground over $\Sigma$, and $f,c$ are fresh. Then $\theta$ solves their equation exactly when $F\theta$ has the form of a chain of $k\ge0$ applications of $f$, ending in its last argument, with entries $s_i(\vec z)$ built from $\Sigma$ and the first $m$ arguments. For $k=0$ the requirement is **$s\theta=t\theta$**. For $k>0$ the successive equalities are
+For the forward direction, a rigid solution supplies ground instances over $\Sigma_u$ of both endpoints and all rule terms, even though the target is not syntactically ground. For the converse, Section 2 of Ganzinger, Jacquemard and Veanes allows a closed grounding unifier to be chosen. Its list body yields a reduction with the auxiliary rule. In the four projections ending at state constants, an occurrence of $\mathrm{nil}$ could not disappear: the ground rules in $R_u$ do not mention it, and the auxiliary rule retains it. Thus those projections use only $R_u$, which cannot erase an occurrence of $\mathrm{cons}$ either. The resulting source instance lies over $\Sigma_u$, so no step of the full reduction can introduce either fresh symbol or apply the auxiliary rule.
 
-$$s\theta=s_1(\vec l\theta),\qquad s_i(\vec r\theta)=s_{i+1}(\vec l\theta)\ (1\le i<k),\qquad s_k(\vec r\theta)=t\theta.$$
+The empty-list boundary case compares substituted endpoints, not the original terms. For $s=x$, $t=a$, $x\theta=a$, and $F\theta$ the last-argument projection, both equation sides reduce to $f(a,c)$ even though $x\ne a$ as terms.
 
-The substitution on the endpoints matters even for the empty list. With $s=x$, $t=a$, $x\theta=a$ and $F\theta$ the last-argument projection, both sides become $f(a,c)$ although $x$ and $a$ are different terms.
-
-Lemma 2 additionally assumes every $r_i\theta$ is ground over $\Sigma$ and $F$ is fresh for $\theta$. An extension of $\theta$ to $F$ solves the equation iff $s\theta$ is ground over $\Sigma$ and $s\theta\to^*_{R\theta}t\theta$. Example 3 shows why the ground-over-$\Sigma$ condition cannot simply be dropped.
-
-For the constraints here the target $t$ contains variables, so Ganzinger, Jacquemard and Veanes check the side conditions for this family. From a solution $\theta$ of the constraint, whose values lie over $\Sigma_u$ because $\mathrm{cons}$ and $\mathrm{nil}$ cannot occur in them, a unifier is obtained as above. Conversely, a unifier $\theta$ maps $F$ to a list, because $R_u$ is ground and $\mathrm{cons} \notin \Sigma_u$. This gives a reduction of $s_{t_{id}}\theta$ to $t\theta$ in $R_u \cup \{\mathrm{cons}(t\theta, \mathrm{nil}) \to \mathrm{nil}\}$. The values of the source variables $x_0, x_2, y_4, y_6$ reduce to state constants; since $\mathrm{nil}$ does not occur in $R_u$, these reductions never use the extra rule, so they use only rules of $R_u$, and the values are terms over $\Sigma_u$. Hence the extra rule is never used, and $\theta$ solves the constraint.
+Levy and Veanes, Section 3, Example 3, isolates the base-signature restriction. Over the signature with constants $a,b,d$ and binary $g$, the constraint with sole rule $X\to b$ and endpoints $g(a,d),g(b,b)$ is unsolvable: changing the two distinct arguments to $b$ would require two different ground left-hand sides, and rewriting at the root would leave the constant $b$. The encoded equation nevertheless has a unifier in the expanded signature: assign $F$ the first-argument projection and assign $X$ the term $f(g(a,d),b)$. The latter is ground but not over the original signature.
 
 ## Sources
 
