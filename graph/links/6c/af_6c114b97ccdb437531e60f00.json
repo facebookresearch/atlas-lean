@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/local-global-facts-about-the-rationals/norm-rat-cast-eq-one-of-not-dvd.md"}], "id": "af_6c114b97ccdb437531e60f00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Padic.norm_ratCast_eq_one_of_not_dvd"}}]}

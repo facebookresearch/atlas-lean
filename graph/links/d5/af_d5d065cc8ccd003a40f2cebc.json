@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/area-ratio-eq-and-one-le.md"}], "id": "af_d5d065cc8ccd003a40f2cebc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.area_ratio_eq_and_one_le"}}]}

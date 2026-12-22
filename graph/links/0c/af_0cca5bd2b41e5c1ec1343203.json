@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/exact-binomial-tests-and-the-clopper-pearson-int/clopper-pearson-lower-zero.md"}], "id": "af_0cca5bd2b41e5c1ec1343203", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ExactTests.clopperPearsonLower_zero"}}]}

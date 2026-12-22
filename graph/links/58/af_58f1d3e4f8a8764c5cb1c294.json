@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/is-hilbert-schmidt-hs-diagonal.md"}], "id": "af_58f1d3e4f8a8764c5cb1c294", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.isHilbertSchmidt_hsDiagonal"}}]}

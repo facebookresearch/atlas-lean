@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/maximal-currying/max-curry-max-uncurry.md"}], "id": "af_869486ca0fdf102a66f6b638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.maxCurry_maxUncurry"}}]}

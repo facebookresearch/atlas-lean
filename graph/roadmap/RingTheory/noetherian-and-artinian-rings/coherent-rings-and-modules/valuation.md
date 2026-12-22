@@ -12,7 +12,7 @@ Every valuation domain is a coherent ring. Here the valuation domain is a commut
 ## Proof depends on
 
 - [Coherent commutative ring and its finitely generated ideals](coherent-ring.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
 

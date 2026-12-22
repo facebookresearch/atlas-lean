@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/low-dimensional-linear-programming/map.md"}], "id": "af_fc585b6d43e361a93bbf2c9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.HalfPlaneShape.map"}}]}

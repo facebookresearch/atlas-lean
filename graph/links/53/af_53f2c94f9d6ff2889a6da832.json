@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/forall-finally.md"}], "id": "af_53f2c94f9d6ff2889a6da832", "object": [{"location": {"declaration": "Cslib.CTL.Formula.forallFinally"}}]}

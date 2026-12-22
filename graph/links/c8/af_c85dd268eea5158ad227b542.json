@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/the-pushout-product-part-of-the-monoidal-model-a/whisker-right-mem-of-is-cofibrant.md"}], "id": "af_c85dd268eea5158ad227b542", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.whiskerRight_mem_of_isCofibrant"}}]}

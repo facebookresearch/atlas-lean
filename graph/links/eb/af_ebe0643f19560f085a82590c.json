@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/log-affine-gap-one.md"}], "id": "af_ebe0643f19560f085a82590c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.logAffineGap_one"}}]}

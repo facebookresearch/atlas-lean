@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/gap-heuristic-le-of-edge-bounds.md"}], "id": "af_616fc73f088270ebc7d517e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.POAGapHeuristic.gapHeuristic_le_of_edge_bounds"}}]}

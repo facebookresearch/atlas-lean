@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/algebraic-moving-euler-models/scalar-operator.md"}], "id": "af_fc63abb18d30a27e95113b7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicMovingEulerModels.scalarOperator"}}]}

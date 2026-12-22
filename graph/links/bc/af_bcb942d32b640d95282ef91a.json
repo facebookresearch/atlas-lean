@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/lotteries-over-feasible-allocations/bundle-valuation.md"}], "id": "af_bcb942d32b640d95282ef91a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.BundleValuation"}}]}

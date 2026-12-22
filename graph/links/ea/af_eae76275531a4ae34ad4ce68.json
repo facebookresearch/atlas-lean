@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/one-mutation-law.md"}], "id": "af_eae76275531a4ae34ad4ce68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GenomeSizeLogDrift.GenomeSizeModel.oneMutationLaw"}}]}

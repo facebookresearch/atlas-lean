@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/tensor-model/continuous-map-pure-apply.md"}], "id": "af_0bb6588838853def96d9216e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.continuousMapPure_apply"}}]}

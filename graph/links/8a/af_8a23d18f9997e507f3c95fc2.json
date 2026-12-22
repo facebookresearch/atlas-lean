@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cokernel-comp-functor/cokernel-comp-functor-obj-f.md"}], "id": "af_8a23d18f9997e507f3c95fc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.cokernelCompFunctor_obj_f"}}]}

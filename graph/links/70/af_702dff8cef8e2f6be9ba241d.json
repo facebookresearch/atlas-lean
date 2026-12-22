@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/non-unital-commutative/character-space-functor.md"}], "id": "af_702dff8cef8e2f6be9ba241d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCommCStarAlgCat.characterSpaceFunctor"}}]}

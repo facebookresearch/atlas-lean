@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/traces-of-irreducible-quadratic-polynomials/nonempty-traces-of-irreducible-quadratic.md"}], "id": "af_7e4e015e2314e18d200bbea6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FiniteField.nonempty_tracesOfIrreducibleQuadratics"}}]}

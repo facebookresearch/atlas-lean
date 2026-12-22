@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/characteristic-roots-of-delay-equations/critical-frequency-lt.md"}], "id": "af_2c9d2a74e158c90cdf42208a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ShiftedExponentialDelay.criticalFrequency_lt"}}]}

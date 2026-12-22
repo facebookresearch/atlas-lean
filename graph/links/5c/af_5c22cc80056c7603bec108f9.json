@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/cardinality/mk-elements-lt-of-countable-operators.md"}], "id": "af_5c22cc80056c7603bec108f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.IsGeneratedBy.mk_elements_lt_of_countable_operators"}}]}

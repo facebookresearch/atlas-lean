@@ -19,11 +19,11 @@ If $\bar s \ge T/2$, $\ell$ increases toward $\lambda \to 0^+$; if $\bar s = 0$ 
 
 ## Depends on
 
-- [Maximum likelihood estimator](../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/is-maximum-likelihood-estimator.md)
+- [Maximum likelihood estimator](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/is-maximum-likelihood-estimator.md)
 
 ## Proof depends on
 
-- [The memoryless property characterizes the exponential law](../../../Probability/distributions/continuous/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
+- [The memoryless property characterizes the exponential law](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
 
 ## Expansion
 

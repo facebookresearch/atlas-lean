@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/diophantine-tuples-egyptian/short-egyptian-fractions/least-missing-denominator-2.md"}], "id": "af_d821e4ef605636186f73dc0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EgyptianFraction.leastMissingDenominator"}}]}

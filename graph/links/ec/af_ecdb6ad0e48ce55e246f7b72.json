@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-01/building-envelope/affine-no-supersaturation-layers-saturat.md"}], "id": "af_ecdb6ad0e48ce55e246f7b72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.BuildingEnvelope.affine_no_supersaturation_layers_saturationPressure"}}]}

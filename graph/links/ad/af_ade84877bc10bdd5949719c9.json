@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/two-item-list-histogram-inverse.md"}], "id": "af_ade84877bc10bdd5949719c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.two_item_list_histogram_inverse"}}]}
