@@ -148,7 +148,8 @@ theorem mem_cutKernel {A : Matrix V V (ZMod 2)} {X : Set V} {v : V → ZMod 2} :
     Submodule.mem_bot, Set.mem_compl_iff]
 
 open Classical in
-/-- Restriction to `X` identifies the supported vectors with the left kernel of the cut matrix. -/
+/-- The rank of the submatrix of `A` with rows in `X` and columns in `Xᶜ`, plus the dimension of
+`cutKernel A X`, equals the number of elements of `X`. -/
 theorem rank_cut_add_finrank_cutKernel (A : Matrix V V (ZMod 2)) (X : Set V) :
     (A.submatrix (fun i : X => (i : V)) (fun j : ↥Xᶜ => (j : V))).rank +
       Module.finrank (ZMod 2) (cutKernel A X) = X.ncard := by
