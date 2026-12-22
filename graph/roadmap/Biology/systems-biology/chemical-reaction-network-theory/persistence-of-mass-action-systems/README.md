@@ -15,3 +15,6 @@ Criteria under which no species of a mass-action system tends to zero: endotacti
 - [Siphon Persistence](siphon-persistence/README.md)
 - [Strongly Endotactic Permanence](strongly-endotactic-permanence/README.md)
 - [Low Dimensional Persistence](low-dimensional-persistence/README.md)
+- [Stoichiometric subnetwork](stoichiometric-subnetwork.md)
+- [Lower-endotactic planar reaction network](lower-endotactic-planar-network.md)
+- [Simultaneously small coordinates can vanish on a common face](small-coordinates-determine-a-face.md)
