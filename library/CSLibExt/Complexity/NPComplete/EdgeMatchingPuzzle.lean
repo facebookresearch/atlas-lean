@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzleDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
@@ -310,13 +311,22 @@ private theorem check_complete {i : EdgeMatchingPuzzleInstance} (hw : WellFormed
 
 /-! ### Raw tiles -/
 
--- The colors of a raw tile `δ(top) δ(right) δ(bottom) left`, as natural numbers.
-private def sidesOf (a : List Bool) : ℕ × ℕ × ℕ × ℕ :=
+/-- The colors of a raw tile `δ(top) δ(right) δ(bottom) left`, as natural numbers.
+
+Source: derived here. -/
+public def sidesOf (a : List Bool) : ℕ × ℕ × ℕ × ℕ :=
   (decodeNat (firstFrame a), decodeNat (firstFrame (afterFrame a)),
     decodeNat (firstFrame (afterFrame (afterFrame a))),
     decodeNat (afterFrame (afterFrame (afterFrame a))))
 
-private theorem sidesOf_decode {a : List Bool} {t : ℕ × ℕ × ℕ × ℕ}
+-- Unfolds `sidesOf`.
+public theorem sidesOf_def (a : List Bool) :
+    sidesOf a = (decodeNat (firstFrame a), decodeNat (firstFrame (afterFrame a)),
+      decodeNat (firstFrame (afterFrame (afterFrame a))),
+      decodeNat (afterFrame (afterFrame (afterFrame a)))) := by
+  rw [sidesOf]
+
+public theorem sidesOf_decode {a : List Bool} {t : ℕ × ℕ × ℕ × ℕ}
     (h : bitDecode a = some t) : sidesOf a = t := by
   obtain ⟨c₁, c₂, c₃, c₄⟩ := t
   obtain ⟨h₁, h₂⟩ := decode_pair_fields h
@@ -362,7 +372,7 @@ public theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as
   obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
 
-private theorem sidesOf_frameAt {T : List Bool} {ts : List (ℕ × ℕ × ℕ × ℕ)}
+public theorem sidesOf_frameAt {T : List Bool} {ts : List (ℕ × ℕ × ℕ × ℕ)}
     (hT : bitDecode T = some ts) (j : List Bool) :
     sidesOf (frameAt j T) = ts.getD (decodeNat j) (0, 0, 0, 0) := by
   by_cases hj : decodeNat j < ts.length
