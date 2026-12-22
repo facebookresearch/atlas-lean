@@ -36,4 +36,4 @@ Proof telescopes $V_N \le V_{N-1} \le \dots \le V_0$ and drops the nonnegative q
 ## Sources
 
 - M. Fazlyab, A. Ribeiro, M. Morari, and V. M. Preciado, "Analysis of optimization algorithms via integral quadratic constraints: nonstrongly convex problems," *SIAM Journal on Optimization* 28(3):2654–2689, 2018, Theorem 3.1 and Section 4, [doi:10.1137/17M1136845](https://doi.org/10.1137/17M1136845).
-- B. Hu and L. Lessard, "Dissipativity theory for Nesterov's accelerated method," *Proceedings of the 34th International Conference on Machine Learning (ICML 2017)*, PMLR 70:1549–1557, 2017, Section 3, [PMLR v70](https://proceedings.mlr.press/v70/hu17a.html).
+- B. Hu and L. Lessard, "Dissipativity theory for Nesterov's accelerated method," *Proceedings of the 34th International Conference on Machine Learning (ICML 2017)*, PMLR 70:1549–1557, 2017, Section 4.1, Theorem 7, and Section 4.2, Lemma 8 and Theorem 9, [PMLR v70](https://proceedings.mlr.press/v70/hu17a.html).

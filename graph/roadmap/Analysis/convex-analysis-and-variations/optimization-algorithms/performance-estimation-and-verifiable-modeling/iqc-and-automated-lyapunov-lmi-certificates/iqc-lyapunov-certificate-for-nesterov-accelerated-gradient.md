@@ -32,4 +32,4 @@ for every $f \in \mathcal{F}_{\mu, L}(\mathbb{R}^d)$ and every $k \ge 0$. Furthe
 ## Sources
 
 - L. Lessard, B. Recht, and A. Packard, "Analysis and design of optimization algorithms via integral quadratic constraints," *SIAM Journal on Optimization* 26(1):57–95, 2016, Section 4.5 and Proposition 12, [doi:10.1137/15M1009597](https://doi.org/10.1137/15M1009597).
-- B. Hu and L. Lessard, "Dissipativity theory for Nesterov's accelerated method," *Proceedings of the 34th International Conference on Machine Learning (ICML 2017)*, PMLR 70:1549–1557, 2017, Theorem 1, [PMLR v70](https://proceedings.mlr.press/v70/hu17a.html).
+- B. Hu and L. Lessard, "Dissipativity theory for Nesterov's accelerated method," *Proceedings of the 34th International Conference on Machine Learning (ICML 2017)*, PMLR 70:1549–1557, 2017, Section 3.1, Lemma 3, Theorem 4 and equation (17), [PMLR v70](https://proceedings.mlr.press/v70/hu17a.html).
