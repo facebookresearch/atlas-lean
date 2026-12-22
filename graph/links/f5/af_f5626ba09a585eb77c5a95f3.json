@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/standard-generator.md"}], "id": "af_f5626ba09a585eb77c5a95f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.standardGenerator"}}]}

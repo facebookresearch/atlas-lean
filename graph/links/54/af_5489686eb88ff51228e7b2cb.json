@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/dary-smallest-child-valid.md"}], "id": "af_5489686eb88ff51228e7b2cb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.darySmallestChild_valid"}}]}

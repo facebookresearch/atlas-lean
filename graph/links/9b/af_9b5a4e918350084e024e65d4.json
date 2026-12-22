@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/equalizers-kernels-and-images/idempotent-coequalizer-split/hom-ext.md"}], "id": "af_9b5a4e918350084e024e65d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.IdempotentCoequalizerSplit.hom_ext"}}]}

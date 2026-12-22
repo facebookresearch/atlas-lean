@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/is-first-in-component.md"}], "id": "af_e38f851140b7d133b062c1e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedLowlink.IsFirstInComponent"}}]}

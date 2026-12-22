@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/gistic-permutation-null-for-copy-number-scores/subclonal-mix-copy-eq.md"}], "id": "af_780e08f6bba2554bd6bc33a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SubclonalCopyRatio.subclonalMixCopy_eq"}}]}

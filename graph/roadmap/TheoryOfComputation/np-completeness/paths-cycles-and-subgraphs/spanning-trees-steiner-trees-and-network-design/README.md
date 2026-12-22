@@ -1,0 +1,25 @@
+# Spanning trees, Steiner trees and network design
+
+Constrained spanning trees and branchings, Steiner trees in graphs and in the plane, generalized Steiner networks, k-connected and equivalent subgraphs, spanners, Manhattan networks and Wiener connectors.
+
+- [Degree-constrained spanning tree](degree-constrained-spanning-tree/README.md)
+- [Euclidean Steiner tree](euclidean-steiner-tree/README.md)
+- [Generalized Steiner network](generalized-steiner-network/README.md)
+- [Geometric capacitated spanning tree with equal requirements](geometric-capacitated-spanning-tree-with-equal-r/README.md)
+- [Geometric capacitated spanning tree](geometric-capacitated-spanning-tree/README.md)
+- [Maximum leaf spanning tree](maximum-leaf-spanning-tree/README.md)
+- [Minimum equivalent digraph](minimum-equivalent-digraph/README.md)
+- [Steiner tree](steiner-tree/README.md)
+- [Upgrading spanning tree](upgrading-spanning-tree/README.md)
+- [Graph spanners](graph-spanners/README.md)
+- [Multiple choice branchings](multiple-choice-branchings/README.md)
+- [Wiener connectors](wiener-connectors/README.md)
+- [Geometric Steiner tree](geometric-steiner-tree/README.md)
+- [Isomorphic spanning tree](isomorphic-spanning-tree/README.md)
+- [k-spanning tree](k-spanning-tree/README.md)
+- [Maximum minimum metric k-spanning tree](maximum-minimum-metric-k-spanning-tree/README.md)
+- [Minimum cycle basis spanning tree](minimum-cycle-basis-spanning-tree/README.md)
+- [Minimum k-connected subgraph](minimum-k-connected-subgraph/README.md)
+- [Minimum Manhattan network](minimum-manhattan-network/README.md)
+- [Minimum max-flow spanning tree](minimum-max-flow-spanning-tree/README.md)
+- [Minimum spanning tree deleting k edges](minimum-spanning-tree-deleting-k-edges/README.md)

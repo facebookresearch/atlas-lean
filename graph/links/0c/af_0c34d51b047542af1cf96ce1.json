@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/finitely-implies-fd-ba.md"}], "id": "af_0c34d51b047542af1cf96ce1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.FiniteImplication.finitelyImplies_fdBA"}}]}

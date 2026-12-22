@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/abs-unit-contraction-sub-le.md"}], "id": "af_307a654d2c792c10d609c409", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.abs_unitContraction_sub_le"}}]}

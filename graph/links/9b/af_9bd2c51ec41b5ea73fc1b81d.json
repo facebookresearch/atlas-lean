@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/matrix-chain-multiplication/matrix-chain-order-time-le-three-mul-cub.md"}], "id": "af_9bd2c51ec41b5ea73fc1b81d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MatrixChain.matrixChainOrder_time_le_three_mul_cube"}}]}

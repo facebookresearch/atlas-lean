@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/reverse-eq-self-of-is-prefix-of-is-suffi.md"}], "id": "af_33f982b7e4e06629dff4f33d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.reverse_eq_self_of_isPrefix_of_isSuffix_of_palindrome"}}]}
