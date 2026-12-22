@@ -25,7 +25,7 @@ adjoint, and implies preservation of cofibrant and fibrant objects on the
 respective sides. Quillen adjunctions are stable under natural isomorphisms,
 opposites and composition; identity adjunctions are Quillen.
 
-The original Formal-Math development is by Tsutomu Okano and Avocado.
+The original Formal-Math development is by Tsutomu Okano.
 -/
 
 @[expose] public section

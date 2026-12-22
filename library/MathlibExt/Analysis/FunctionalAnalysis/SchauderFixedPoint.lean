@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Authors: Adam Kiezun, Muse Spark 1.3, @toskua, Avocado
+Authors: Adam Kiezun, Muse Spark 1.3, @toskua
 -/
 module
 

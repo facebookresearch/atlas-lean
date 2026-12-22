@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 
 /-
 Author: @toskua
-Contributor: Avocado
 -/
 
 module

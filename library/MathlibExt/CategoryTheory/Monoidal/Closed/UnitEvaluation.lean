@@ -26,7 +26,7 @@ open CategoryTheory MonoidalCategory
 open scoped MonoidalClosed
 
 /- The characteristic below retains its original name and proof from
-EnrichedAdjunctionValue.lean (historical authors: @toskua, Avocado). -/
+EnrichedAdjunctionValue.lean (historical authors: @toskua). -/
 namespace CategoryTheory.EnrichedAdjunctionHom.UnitValue
 
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [Closed (𝟙_ V)]

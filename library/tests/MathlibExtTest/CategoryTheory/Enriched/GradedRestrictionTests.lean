@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 
--- Author: @toskua, Avocado
+-- Author: @toskua
 module
 
 import MathlibExt.CategoryTheory.Enriched.GradedRestriction
