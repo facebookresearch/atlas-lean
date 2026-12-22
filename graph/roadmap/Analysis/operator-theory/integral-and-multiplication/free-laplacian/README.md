@@ -19,5 +19,7 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [The free resolvent as a Laplace transform](laplace-transform-formula-for-the-free-resolvent.md)
 - [Radial Green kernel of the free resolvent](radial-green-kernel-of-the-free-resolvent.md)
 - [Hankel kernel for functions of the free Laplacian](hankel-kernel-for-functions-of-the-free-laplacian.md)
+- [Absolutely continuous spectrum of the free Laplacian](absolutely-continuous-spectrum-of-the-free-laplacian.md)
+- [Decay of the absolutely continuous part of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
 - [Large-time position probability from initial momentum](large-time-position-probability-from-initial-momentum.md)
 - [Bounded invertibility of the shifted free Laplacian](free-laplacian-resolvent-bounded-invertibility.md)

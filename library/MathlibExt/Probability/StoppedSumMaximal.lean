@@ -409,7 +409,6 @@ private theorem indep_predictableFiltration {Ω : Type*} {m0 : MeasurableSpace �
 /-- **Square-integrability of a stopped partial sum**, general-filtration form. -/
 theorem integrable_stopped_partialSum_sq {X : ℕ → Ω → ℝ}
     (hX_iid : ∀ i j, IdentDistrib (X i) (X j) μ μ)
-    (hX_int : Integrable (X 0) μ)
     (hX_sq_int : Integrable (fun ω => (X 0 ω) ^ 2) μ)
     (hmean : ∫ ω, X 0 ω ∂μ = 0)
     {ℱ : Filtration ℕ m0}
@@ -420,9 +419,14 @@ theorem integrable_stopped_partialSum_sq {X : ℕ → Ω → ℝ}
     Integrable (fun ω => (∑ i ∈ Finset.range (τ ω), X i ω) ^ 2) μ := by
   have hX_meas : ∀ k, Measurable (X k) :=
     fun k => (hadapt k).mono (ℱ.le (k + 1)) le_rfl
+  -- On a probability space, square integrability gives integrability.
+  have hX_int : Integrable (X 0) μ :=
+    ((memLp_two_iff_integrable_sq (hX_meas 0).aestronglyMeasurable).mpr hX_sq_int).integrable
+      one_le_two
   exact integrable_stopped_partialSum_sq_of_integrable_tau hX_iid hX_meas hX_int hX_sq_int
     hmean (fun k => (hIndep k).symm) hadapt hT hτ_int
 
+omit [IsProbabilityMeasure μ] in
 /-- **Square-integrability of the maximal stopped partial sum**, in v1's form:
 `max_{0 ≤ k ≤ T} Sₖ²` is integrable. This is v1's
 `integrable_maximal_stopped_partial_sum_sq`, whose proof in v1 was left unproved. -/
@@ -430,7 +434,6 @@ theorem integrable_maximal_stopped_partial_sum_sq {X : ℕ → Ω → ℝ}
     (hX_iid : ∀ i j, IdentDistrib (X i) (X j) μ μ)
     (hX_ind : iIndepFun (β := fun _ => ℝ) X μ)
     (hX_meas : ∀ i, Measurable (X i))
-    (hX_int : Integrable (X 0) μ)
     (hmean : ∫ ω, X 0 ω ∂μ = 0)
     (hX_sq_int : Integrable (fun ω => (X 0 ω) ^ 2) μ)
     {T : Ω → ℕ}
@@ -438,9 +441,15 @@ theorem integrable_maximal_stopped_partial_sum_sq {X : ℕ → Ω → ℝ}
     (hT_int : Integrable (fun ω => (T ω : ℝ)) μ) :
     Integrable (fun ω => (Finset.range (T ω + 1)).sup'
       ⟨0, Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.zero_le _))⟩
-      (fun k => (∑ i ∈ Finset.range k, X i ω) ^ 2)) μ :=
-  integrable_sup_stopped_partialSum_sq_of_integrable_tau hX_iid hX_meas hX_int hX_sq_int hmean
-    (fun k => indep_predictableFiltration hX_meas hX_ind k)
+      (fun k => (∑ i ∈ Finset.range k, X i ω) ^ 2)) μ := by
+  -- Independence makes `μ` a probability measure, on which square integrability gives
+  -- integrability.
+  have : IsProbabilityMeasure μ := hX_ind.isProbabilityMeasure
+  have hX_int : Integrable (X 0) μ :=
+    ((memLp_two_iff_integrable_sq (hX_meas 0).aestronglyMeasurable).mpr hX_sq_int).integrable
+      one_le_two
+  exact integrable_sup_stopped_partialSum_sq_of_integrable_tau hX_iid hX_meas hX_int hX_sq_int
+    hmean (fun k => indep_predictableFiltration hX_meas hX_ind k)
     (fun k => measurable_predictableFiltration_succ hX_meas k) hT hT_int
 
 end

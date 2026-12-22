@@ -231,18 +231,19 @@ private theorem optimal_bound (t : ℕ) (ht : 0 < t) :
     Nat.find_min' (basisNonempty _) ⟨basis t, rfl, basis_valid t ht⟩
   exact h.trans (basis_card t)
 
-/--
-Resolved false: The site records that Mrose (1979) disproved g(n) ~ 2 sqrt n with g(n)^2 <=
-(7/2) n; the current best bound is g(n)^2 <= (3.458... + o(1)) n (Kohonen). So limsup g(n)/(2
-sqrt n) <= sqrt(3.5)/2 ≈ 0.935 < 1 and the Lean Tendsto-to-1 target is false. The Lean basis
-definition (A ⊆ [0,n], every m <= n equal to a + b with a, b in A) matches the source. The
-database lists #791 as open, but only because of 'Estimate g(n)', which is not formalized. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-Source: T. F. Bloom, Erdos Problem #791 (last edited 24 Sep 2025),
-https://www.erdosproblems.com/791; A. Mrose, Untere Schranken fur die Reichweiten von
-Extremalbasen fester Ordnung, Abh. Math. Semin. Univ. Hamb. 48 (1979) 118-124,
-https://doi.org/10.1007/BF02941296. Moved from
-`OpenConjectures/NumberTheory/AdditiveBasisSqrtAsymptotic`.
+/-- **Conjecture refuted.**
+For $n \in \mathbb{N}$, let $g(n)$ be the smallest size of a set
+$A \subseteq \{0,\ldots,n\}$ such that every integer $m$ with $0 \le m \le n$ is a sum
+$a + b$ with $a, b \in A$. Then $g(n)/(2\sqrt n)$ does not tend to $1$ as $n \to \infty$.
+
+Source claims: Kohonen (Section 1, p. 1) credits Mrose with a construction giving the
+asymptotic bound $g(n)^2 \le (7/2+o(1))n$. Kohonen's own construction improves the
+constant $7/2$ to $294/85$ (equation (1)).
+
+Sources:
+- [T. F. Bloom, *Erdős Problem #791* (last edited 24 September 2025)][bloom2025erdos791].
+- [J. Kohonen, *An improved lower bound for finite additive 2-bases*
+  (Section 1, p. 1, arXiv:1606.04770v2)][kohonen2017finitebases].
 -/
 public theorem conjecture_refuted : ¬ conjecture := by
   intro h

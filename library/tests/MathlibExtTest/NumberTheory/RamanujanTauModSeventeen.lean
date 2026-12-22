@@ -14,7 +14,7 @@ open MetaMathlibExt
 
 -- At n = 1 the surviving term uses τ₇(2), exhibiting the shift in the coefficient index.
 example : generalizedTau 24 2 ≡ generalizedTau 7 2 [ZMOD 17] := by
-  have h := ramanujanTau_succ_modEq_pentagonal_tau_seven 1 one_pos
+  have h := ramanujanTau_succ_modEq_pentagonal_tau_seven 1
   simp only [Nat.cast_one] at h
   have indices : (Finset.Icc (-1 : ℤ) 1).filter (fun r => 17 * pentagonal r ≤ 1) =
       {0} := by
@@ -25,7 +25,7 @@ example : generalizedTau 24 2 ≡ generalizedTau 7 2 [ZMOD 17] := by
 
 -- At n = 34, the negative index r = -1 contributes -τ₇(1) at the inclusive cutoff.
 example : generalizedTau 24 35 ≡ generalizedTau 7 35 - generalizedTau 7 18 - 1 [ZMOD 17] := by
-  have h := ramanujanTau_succ_modEq_pentagonal_tau_seven 34 (by decide)
+  have h := ramanujanTau_succ_modEq_pentagonal_tau_seven 34
   simp only [Nat.cast_ofNat] at h
   have indices : (Finset.Icc (-34 : ℤ) 34).filter (fun r => 17 * pentagonal r ≤ 34) =
       {-1, 0, 1} := by
