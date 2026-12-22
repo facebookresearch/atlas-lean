@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/caro-wei-theorem/caro-wei-le-indep-num.md"}], "id": "af_8c10cfa5e82e14235dfc35f2", "object": [{"location": {"declaration": "SimpleGraph.caroWei_le_indepNum"}}]}

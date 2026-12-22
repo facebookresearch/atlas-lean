@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/decode-sentence-eq-some-iff.md"}], "id": "af_db383104c6585755ae16dba1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.FiniteAlphabet.decodeSentence_eq_some_iff"}}]}

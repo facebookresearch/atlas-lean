@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/loop-representatives/from-path-loop-representative.md"}], "id": "af_bb6412943869818e17de1a24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroup.fromPath_loopRepresentative"}}]}

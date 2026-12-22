@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plates-and-shells/energy-dual-lamina-rotation-and-finite-laminate/abd-matrix-energy-pos.md"}], "id": "af_e8e4ea995ee22c59cc5eeba3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.LaminateModels.abdMatrix_energy_pos"}}]}

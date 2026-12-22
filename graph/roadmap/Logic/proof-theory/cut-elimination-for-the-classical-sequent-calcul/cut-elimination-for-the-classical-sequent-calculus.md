@@ -4,11 +4,21 @@ Let LK be Gentzen's sequent calculus for classical first-order logic, with initi
 
 ## Expansion
 
-This page becomes ready once these prerequisites are stated:
+This page becomes ready once these remaining prerequisites are stated:
 
-- The first-order sequent calculus LK: its sequents, rules and derivations, with the eigenvariable condition (statement prerequisite)
-- The depth of a cut formula and the number of strong inferences of an LK-proof (statement prerequisite)
-- Completeness of cut-free LK for valid sequents of a language without equality (proof prerequisite)
+- The depth of an LK cut formula, with the precise formula-depth convention used in the quantitative cut-elimination theorem (statement prerequisite).
+- Completeness of cut-free LK for valid sequents in a first-order language without equality (proof prerequisite).
+
+The linked final-cut reduction treats only the case in which at least one premise proof has no strong inferences. It does not provide the general cut-depth reduction or the iteration that yields the tower bound.
+
+## Depends on
+
+- [The first-order sequent calculus LK](first-order-lk.md)
+- [The number of strong inferences in an LK proof](lk-strong-inference-count.md)
+
+## Proof depends on
+
+- [Removing a final LK cut with a premise proved using only weak rules](lk-final-cut-with-weak-premise.md)
 
 ## Sources
 

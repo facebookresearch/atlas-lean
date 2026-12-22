@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/diophantine-recurrences/oeis-a113250/conjecture.md"}], "id": "af_c99ce690c4b976accefd30d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA113250Wanted.conjecture"}}]}

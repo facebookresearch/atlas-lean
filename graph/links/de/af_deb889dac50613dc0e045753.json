@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/exists-eq-lead-bound.md"}], "id": "af_deb889dac50613dc0e045753", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CopyNumberGainTiming.HistoryMatrix.exists_eq_leadBound"}}]}

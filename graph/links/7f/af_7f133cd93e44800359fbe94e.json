@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/euclidean-four-point-comparison/comparison-angle-zero-eq-angle.md"}], "id": "af_7f133cd93e44800359fbe94e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.comparisonAngle_zero_eq_angle"}}]}

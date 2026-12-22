@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-newton/is-nonsingular-mtensor.md"}], "id": "af_92b17e79a76d0135df638755", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearSystem.IsNonsingularMTensor"}}]}

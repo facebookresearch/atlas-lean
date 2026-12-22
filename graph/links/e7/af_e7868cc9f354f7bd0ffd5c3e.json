@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/bernstein-s-law-for-the-abo-blood-groups/two-locus-constraint.md"}], "id": "af_e7868cc9f354f7bd0ffd5c3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.StatisticalGenetics.BernsteinABOWanted.twoLocus_constraint"}}]}

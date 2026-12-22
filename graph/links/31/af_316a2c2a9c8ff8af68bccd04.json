@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/two-model-section-rees/central-ring.md"}], "id": "af_316a2c2a9c8ff8af68bccd04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TwoModelSectionRees.SpecialCoordinates.centralRing"}}]}

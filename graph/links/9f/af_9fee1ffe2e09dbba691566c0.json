@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/difference-equations-in-sequences/smul-c.md"}], "id": "af_9fee1ffe2e09dbba691566c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MPolynomial.smul_C"}}]}

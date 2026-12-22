@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/connected-rev.md"}], "id": "af_bd68f38857e30b9ee66b01bf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.ConnectedRev"}}]}

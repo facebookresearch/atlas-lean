@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/discrete-source-mapping/fan-is-limit.md"}], "id": "af_4c21948b62365425e8c341b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalDiscreteSourceMapping.fanIsLimit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/stream-law-eq-infinite-pi.md"}], "id": "af_5ff8e0d8f569e0098b336c06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.RandomKSat.streamLaw_eq_infinitePi"}}]}

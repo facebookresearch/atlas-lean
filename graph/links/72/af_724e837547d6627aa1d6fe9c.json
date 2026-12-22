@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/steady-diffusive-hillslope/hillslope-profile-has-deriv-at.md"}], "id": "af_724e837547d6627aa1d6fe9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.hillslope_profile_hasDerivAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/freivalds-algorithm/freivalds-trial-time.md"}], "id": "af_d1763b367589d72021b6184a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.freivaldsTrial_time"}}]}

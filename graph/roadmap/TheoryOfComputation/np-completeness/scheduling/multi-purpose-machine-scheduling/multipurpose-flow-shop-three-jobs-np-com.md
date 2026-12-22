@@ -16,7 +16,7 @@ The proof has two independent parts: [`FMPM|n = 3|C_max` belongs to NP](multipur
 - [`FMPM|n = 3|C_max` belongs to NP](multipurpose-flow-shop-three-jobs-mem-np.md)
 - [SAT reduces to `FMPM|n = 3|C_max`](sat-dec-poly-many-one-red-multipurpose-f.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

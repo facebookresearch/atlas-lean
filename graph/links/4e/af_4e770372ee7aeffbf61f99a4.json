@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/hartogs-extension-theorem/eq-on-of-eq-on-diff-codim-two.md"}], "id": "af_4e770372ee7aeffbf61f99a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.eqOn_of_eqOn_diff_codimTwo"}}]}

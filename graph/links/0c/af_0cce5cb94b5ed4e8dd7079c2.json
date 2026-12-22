@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/dirichlet-space/norm-dirichlet-eval-le.md"}], "id": "af_0cce5cb94b5ed4e8dd7079c2", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DirichletSpace.norm_dirichletEval_le"}}]}

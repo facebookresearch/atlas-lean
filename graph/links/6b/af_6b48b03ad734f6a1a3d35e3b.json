@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/baum-welch-algorithm/emit-count.md"}], "id": "af_6b48b03ad734f6a1a3d35e3b", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.BaumWelch.emitCount"}}]}

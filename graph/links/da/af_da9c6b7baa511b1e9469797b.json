@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/bucket-sort/bucket-sort-time-integrable.md"}], "id": "af_da9c6b7baa511b1e9469797b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.bucketSort_time_integrable"}}]}

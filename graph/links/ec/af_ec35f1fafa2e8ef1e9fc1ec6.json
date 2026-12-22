@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/davis-putnam-algorithm/neg-clauses.md"}], "id": "af_ec35f1fafa2e8ef1e9fc1ec6", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.negClauses"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/forall-mem-language-univ-grammar-iff.md"}], "id": "af_1bae5c2b40ad4e0d5629fb3f", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.forall_mem_language_univGrammar_iff"}}]}

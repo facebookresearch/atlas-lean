@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/evaluation-maps/linear-independent-iff-surjective-pi.md"}], "id": "af_e720e02441d3a12d9145c23f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.linearIndependent_iff_surjective_pi"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/variance-sum-eq-card-mul-of-uncorrelated.md"}], "id": "af_ac0cd392f5a54878d4298909", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.VarianceAnnualization.variance_sum_eq_card_mul_of_uncorrelated"}}]}

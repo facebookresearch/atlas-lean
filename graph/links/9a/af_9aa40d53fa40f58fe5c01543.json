@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/kernel-ridge-regression-and-gblup/gp-mean-marker-kernel.md"}], "id": "af_9aa40d53fa40f58fe5c01543", "object": [{"location": {"declaration": "Cslib.MachineLearning.GBLUP.gpMean_markerKernel"}}]}

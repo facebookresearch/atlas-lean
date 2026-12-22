@@ -8,7 +8,7 @@ Let $h_1, h_2, \dots$ be the hashes of the consecutive $k$-grams of a document, 
 
 ## Proof depends on
 
-- [Functions of disjoint blocks of independent random variables](../../../Probability/foundations/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md): in the proof of Theorem 1 the two selected offsets are functions of disjoint windows of independent hashes, hence independent
+- [Functions of disjoint blocks of independent random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/pi-systems-and-independence/independent-disjoint-blocks-functions.md): in the proof of Theorem 1 the two selected offsets are functions of disjoint windows of independent hashes, hence independent
 
 ## Expansion
 

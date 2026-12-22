@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/frisch-waugh-lovell-theorem/frisch-waugh-lovell-block-eq-inv.md"}], "id": "af_efa56859eb739dbd50c46c82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.frischWaughLovell_block_eq_inv"}}]}

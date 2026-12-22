@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/int-cast-surjective.md"}], "id": "af_c0832569ef616d9f12e1cd5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsAddCyclic.intCast_surjective"}}]}

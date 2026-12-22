@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/supports-perm-iff-supports-fin-perm.md"}], "id": "af_376c1f3e9de60139f8ffe1ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.supports_perm_iff_supports_finPerm"}}]}

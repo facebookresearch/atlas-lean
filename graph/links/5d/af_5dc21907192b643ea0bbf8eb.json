@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/derandomization/block-from-mask.md"}], "id": "af_5dc21907192b643ea0bbf8eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.NisanWigdersonDesign.blockFromMask"}}]}
