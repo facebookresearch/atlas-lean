@@ -9,7 +9,7 @@ Let $n\ge1$ and let $1\le m_1\le\cdots\le m_n$ be integers. One can construct $H
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) gives the ambient ring $\mathbb Q[X]$, and [Subring containing the identity](../../../Algebra/rings-and-fields/subring-with-identity.md) describes the ring structure on the polynomials that take integer values on $\mathbb Z$.
 - [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md) gives the factor condition in the multiplicative monoid of $\operatorname{Int}(\mathbb Z)$; Frisch counts nonzero nonunits and uses association in that same ring, not in $\mathbb Q[X]$.
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md) gives the units of $\operatorname{Int}(\mathbb Z)$ by which matched factors may differ.
-- [Integer-valued rational polynomials in a set of variables](../../ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md) defines $\operatorname{Int}(\mathbb Z^S)$; $\operatorname{Int}(\mathbb Z)$ is its case of one variable.
+- [Integer-valued rational polynomials in a set of variables](../../ideals-and-constructions/witt-vectors-delta-rings-and-prisms/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md) defines $\operatorname{Int}(\mathbb Z^S)$; $\operatorname{Int}(\mathbb Z)$ is its case of one variable.
 
 ## Proof depends on
 
