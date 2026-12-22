@@ -32,10 +32,6 @@ open GeneralArcCoverModels GeneralEtaleCoefficientModels GeneralEtalePullbackCoh
 def_wanted native_coefficient_dg_ordinary (Λ : Type) [Ring Λ] (X : Scheme.{0}) :
   CoefficientDGOrdinarySource Λ X
 
-/-- The actual native unit/cochain maps assemble into the whole ordinary source functor. -/
-def_wanted native_coefficient_simplicial_functor (Λ : Type) [Ring Λ] (X : Scheme.{0})
-    (N : CoefficientDGOrdinarySource Λ X) : CoefficientSimplicialFunctorSource Λ X N
-
 /-- The native pseudofunctor unit/transport dictionary assembles into the original whole fibre-entry functor. -/
 def_wanted native_coefficient_fibre_entry (Λ : Type) [Ring Λ]
     [∀ Y : Scheme.{0}, HasSheafify Y.smallEtaleTopology (ModuleCat.{1} Λ)]
