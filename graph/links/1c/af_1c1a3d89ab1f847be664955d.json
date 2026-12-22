@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/has-deriv-at-comp-curve.md"}], "id": "af_1c1a3d89ab1f847be664955d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.hasDerivAt_comp_curve"}}]}

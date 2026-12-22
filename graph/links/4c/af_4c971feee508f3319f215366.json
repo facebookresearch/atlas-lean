@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-05/cons-sites.md"}], "id": "af_4c971feee508f3319f215366", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitColor.consSites"}}]}

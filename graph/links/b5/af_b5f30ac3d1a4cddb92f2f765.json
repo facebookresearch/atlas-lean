@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/automated-deduction/context-closed.md"}], "id": "af_b5f30ac3d1a4cddb92f2f765", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.TermRewritingWanted.ContextClosed"}}]}

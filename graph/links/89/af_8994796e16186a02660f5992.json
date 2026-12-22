@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/fisher-equation/fisher-exact.md"}], "id": "af_8994796e16186a02660f5992", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.FisherRate.fisher_exact"}}]}

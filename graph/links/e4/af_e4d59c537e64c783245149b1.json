@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/limit-tree-prob.md"}], "id": "af_e4d59c537e64c783245149b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SizeDependentBranching.limitTreeProb"}}]}

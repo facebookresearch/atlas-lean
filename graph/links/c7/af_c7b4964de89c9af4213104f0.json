@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/tensor-product/tensor-product-cofan.md"}], "id": "af_c7b4964de89c9af4213104f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.tensorProductCofan"}}]}

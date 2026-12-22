@@ -10,7 +10,7 @@ The origin itself remains at rest. The conclusion is convergence to the orbit as
 
 - [Local flow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
 - [Inner and outer sign conditions](inner-and-outer-sign-conditions.md)
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [The Euclidean plane](../../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
 
 ## Proof depends on

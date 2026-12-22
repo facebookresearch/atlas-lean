@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/projective-spectrum-of-a-graded-ring/is-pushout-of-inverse.md"}], "id": "af_5d01c276cf7c3a93c38faa2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommRingCat.isPushout_of_inverse"}}]}

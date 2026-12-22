@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hash-table-with-separate-chaining/valid-empty.md"}], "id": "af_d2289c7e829847e7154fa290", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.valid_empty"}}]}

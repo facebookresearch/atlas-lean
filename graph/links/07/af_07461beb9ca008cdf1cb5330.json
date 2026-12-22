@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/exists-const-sq-integral-sq-le-mul-shift.md"}], "id": "af_07461beb9ca008cdf1cb5330", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.HeisenbergShiftedMomentsWanted.exists_const_sq_integral_sq_le_mul_shifted_moments_fourier"}}]}

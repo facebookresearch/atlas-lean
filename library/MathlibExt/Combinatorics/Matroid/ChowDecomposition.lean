@@ -771,13 +771,6 @@ def deleteFlatOfRestrict (F : deletionFlats M i) (K : ProperFlat (M ↾ F.1.1)) 
     fun hK => F.1.2.2.2 (subset_antisymm F.1.2.1.subset_ground
       fun e he => K.2.1.subset_ground (show e ∈ K.1 by rw [hK]; exact he))⟩
 
-omit [M.Finite] in
-/-- For a matroid $M$, any element $i$ and `F : deletionFlats M i`, a nonempty proper flat of
-$M \restriction F$ is strictly contained in $F$. -/
-theorem deleteFlatOfRestrict_ssubset (F : deletionFlats M i) (K : ProperFlat (M ↾ F.1.1)) :
-    (deleteFlatOfRestrict F K).1 ⊂ F.1.1 :=
-  Set.ssubset_iff_subset_ne.mpr ⟨K.2.1.subset_ground, K.2.2.2⟩
-
 variable (F : deletionFlats M i)
 
 
@@ -972,8 +965,8 @@ theorem one_tmul_mem_map_starDeletionPullback {p : ℕ} {b : ChowRing (M ↾ F.1
         rwa [add_comm] at this
       · rw [AlgHom.toLinearMap_apply] at hc' ⊢
         rw [map_mul, starDeletionPullback_x_of_ssubset F K' rfl
-          (deleteFlatOfRestrict_ssubset F K'), hc', Algebra.TensorProduct.tmul_mul_tmul,
-          mul_one, map_mul]
+          (Set.ssubset_iff_subset_ne.mpr ⟨K'.2.1.subset_ground, K'.2.2.2⟩), hc',
+          Algebra.TensorProduct.tmul_mul_tmul, mul_one, map_mul]
     | zero => rw [map_zero, TensorProduct.tmul_zero]; exact Submodule.zero_mem _
     | add a b _ _ ha hb => rw [map_add, TensorProduct.tmul_add]; exact Submodule.add_mem _ ha hb
     | smul t a _ ha => rw [map_smul, TensorProduct.tmul_smul]; exact Submodule.smul_mem _ t ha

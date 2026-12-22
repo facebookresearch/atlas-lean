@@ -23,9 +23,9 @@ to `t` (`pitKinks`), the renewal extinction times `E_i` (`pitRenewalTime`) and t
 
 The source works with the infinite system. Its restriction to `[0, t]` depends only on the births up
 to `t`, so `K_t` and the renewal condition at `t` are taken here in the finite system of the births
-`1, …, N_t`. The statements about these quantities, that `E K_t = O(t)` and that `K_t / t` converges
-almost surely to `E K_{E_1} / E E_1 ∈ (0, ∞)`, are wanted
-(`WantedExt.Biology.PoissonianInteractingTrajectoriesWanted`).
+`1, …, N_t`. The expected kink bound is proved in `ExpectedKinks`. The almost sure convergence of
+`K_t / t` to `E K_{E_1} / E E_1 ∈ (0, ∞)` is a target in
+`WantedExt.Biology.PoissonianInteractingTrajectoriesWanted`.
 
 ## References
 

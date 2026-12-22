@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/eval-solution-to-valued-csp.md"}], "id": "af_fcb553766330ec31559d2559", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.CSP.PayoffInstance.evalSolution_toValuedCSP"}}]}

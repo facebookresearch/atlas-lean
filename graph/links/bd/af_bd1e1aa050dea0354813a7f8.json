@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/per-unit-system-for-three-phase-quantities/power-per-unit.md"}], "id": "af_bd1e1aa050dea0354813a7f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.PerUnitBases.powerPerUnit"}}]}

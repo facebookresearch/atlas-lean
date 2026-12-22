@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/whitney-chromatic-polynomial/eval-chromatic-polynomial.md"}], "id": "af_e56cb0e4dcab8cc0a83c6e1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.eval_chromaticPolynomial"}}]}

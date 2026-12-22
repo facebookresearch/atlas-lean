@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/mixing/measure-cylinder-inter-preimage-iterate.md"}], "id": "af_cf153d7c6d99e5310bc7f6ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.BernoulliShift.measure_cylinder_inter_preimage_iterate"}}]}

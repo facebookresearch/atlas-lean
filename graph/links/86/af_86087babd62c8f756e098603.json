@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/first-order-integer-arithmetic/exists-bexp-of-is-qf.md"}], "id": "af_86087babd62c8f756e098603", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ArithmeticLanguage.exists_bexp_of_isQF"}}]}

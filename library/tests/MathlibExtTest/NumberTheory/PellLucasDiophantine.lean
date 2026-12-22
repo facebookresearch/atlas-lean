@@ -23,4 +23,12 @@ example : Nat.gcd (pellLucasSequence 0) (pellLucasSequence 1) = 1 :=
 example : Nat.gcd 17 41 = 1 :=
   gcd_pellLucasSequence_succ (n := 4)
 
+example (n : ℕ) : Nat.gcd (pellNumber n) (pellLucasSequence n) = 1 :=
+  gcd_pellNumber_pellLucasSequence (n := n)
+
+-- The Pell and Pell–Lucas numbers at index 5 are 29 and 41.
+example : Nat.gcd 29 41 = 1 :=
+  gcd_pellNumber_pellLucasSequence (n := 5)
+
 #print axioms MathlibExt.NumberTheory.PellLucasDiophantineWanted.gcd_pellLucasSequence_succ
+#print axioms MathlibExt.NumberTheory.PellLucasDiophantineWanted.gcd_pellNumber_pellLucasSequence

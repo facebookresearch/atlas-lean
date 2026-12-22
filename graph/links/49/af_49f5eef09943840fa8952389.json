@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/delaunay-triangulations/the-in-circle-test-as-a-lifted-orientation-test.md"}], "id": "af_49f5eef09943840fa8952389", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.inside_circumcircle_iff_below_paraboloid_plane"}}]}

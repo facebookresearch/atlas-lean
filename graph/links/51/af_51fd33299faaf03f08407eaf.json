@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/halts-at-zero-iff.md"}], "id": "af_51fd33299faaf03f08407eaf", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.haltsAt_zero_iff"}}]}

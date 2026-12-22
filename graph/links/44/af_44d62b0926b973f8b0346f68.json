@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/has-deriv-at-langmuir-loading.md"}], "id": "af_44d62b0926b973f8b0346f68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.LangmuirIsotherm.hasDerivAt_langmuirLoading"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/eq-nil-of-yields-no-terminals.md"}], "id": "af_fabfb2672918aaf51575580c", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.eq_nil_of_yields_noTerminals"}}]}

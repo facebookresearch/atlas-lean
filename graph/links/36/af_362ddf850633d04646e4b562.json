@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/self-organized-criticality-and-emergence/epsilon-machine-step-out.md"}], "id": "af_362ddf850633d04646e4b562", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.ComputationalMechanics.epsilonMachine_step_out"}}]}

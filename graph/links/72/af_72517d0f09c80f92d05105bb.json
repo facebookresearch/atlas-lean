@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/exists-le-expected-cost.md"}], "id": "af_72517d0f09c80f92d05105bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.YaoMinimax.exists_le_expectedCost"}}]}

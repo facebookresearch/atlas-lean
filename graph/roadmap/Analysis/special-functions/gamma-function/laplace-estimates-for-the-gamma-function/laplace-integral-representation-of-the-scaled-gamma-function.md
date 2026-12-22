@@ -10,13 +10,13 @@ The integral is improper at zero and infinity; the two endpoint limits are taken
 
 ## Depends on
 
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the displayed integrals use the real parameter.
-- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
-- [Real power of a real number](../../elementary-transcendental-functions/real-powers/rpow.md): the bases of the real powers are positive.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the displayed integrals use the real parameter.
+- [Real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
+- [Real power of a real number](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): the bases of the real powers are positive.
 
 ## Proof depends on
 
-- [Euler's gamma integral](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md): use the Euler integral with positive real argument and rate one.
+- [Euler's gamma integral](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md): use the Euler integral with positive real argument and rate one.
 - [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md): scale $x=tu$ in the positive integral.
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/beta-laws-and-order-statistics/beta-measure-nat-eq-with-density.md"}], "id": "af_59be6fa19f221fc88de19320", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.betaMeasure_nat_eq_withDensity"}}]}

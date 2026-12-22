@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a120424/unit-differences-infinite.md"}], "id": "af_1ef2dfde514b47d047f64519", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA120424Wanted.unitDifferencesInfinite"}}]}

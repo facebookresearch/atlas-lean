@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/condition-numbers-of-sign-matrices/realize-entries.md"}], "id": "af_40fd93090a831f51f4d43226", "object": [{"location": {"declaration": "Matrix.SignConditionNumber.SignMatrix.realize_entries"}}]}

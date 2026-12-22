@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/highly-arc-transitive-digraphs/cayley-iff.md"}], "id": "af_9a71a307025c73ceaace73a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BiregularEdgeDigraph.cayley_iff"}}]}

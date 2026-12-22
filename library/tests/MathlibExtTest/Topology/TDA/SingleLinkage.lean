@@ -21,9 +21,9 @@ example : SLEquiv (dist : ℝ → ℝ → ℝ) 1 0 2 :=
     (EqvGen.rel _ _ (by norm_num [Real.dist_eq]))
 
 example : slDist (dist : ℝ → ℝ → ℝ) 0 2 ≤ 1 :=
-  slDist_le_of_slEquiv zero_le_one
+  csInf_le (slDist_set_bddBelow _ _ _) ⟨zero_le_one,
     (EqvGen.trans _ 1 _ (EqvGen.rel _ _ (by norm_num [Real.dist_eq]))
-      (EqvGen.rel _ _ (by norm_num [Real.dist_eq])))
+      (EqvGen.rel _ _ (by norm_num [Real.dist_eq])))⟩
 
 /-- The hypotheses of the maximality statement are satisfiable (by the zero function). -/
 example (d : Fin 3 → Fin 3 → ℝ) (hd : ∀ x y, 0 ≤ d x y) (x y : Fin 3) :

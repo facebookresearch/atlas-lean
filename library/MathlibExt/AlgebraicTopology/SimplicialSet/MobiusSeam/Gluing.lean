@@ -20,8 +20,6 @@ open CategoryTheory Limits HomologicalComplex SSet Opposite
 open scoped Simplicial
 namespace MobiusSeam
 
-lemma onlyBand (b : Bool) (t : oneBand b) : t = just b := Subtype.ext t.property
-
 private lemma in_both {m : ℕ} (y : MobiusSeam.N.nonDegenerate m)
     (h : ∀ b, y.val ∈ (pieces (oneBand b)).obj _) :
     y.val ∈ seamSub.obj _ := by
@@ -40,11 +38,13 @@ private lemma in_both {m : ℕ} (y : MobiusSeam.N.nonDegenerate m)
     | some u => cases j with
       | none => exact hj ▸ Subcomplex.mem_ofSimplex_obj rim
       | some v =>
-        rw [onlyBand false u,onlyBand true v] at e
+        rw [Subtype.ext (a2 := just false) u.property,
+          Subtype.ext (a2 := just true) v.property] at e
         exact (show mark false ≠ mark true by decide +kernel)
           (congrArg (fun z : MobiusSeam.N _⦋1⦌ => z.hom) e) |>.elim
   | 2 =>
-    rw [onlyBand false i,onlyBand true j] at e
+    rw [Subtype.ext (a2 := just false) i.property,
+      Subtype.ext (a2 := just true) j.property] at e
     exact ((show mark false ≠ mark true by decide +kernel)
       (congrArg (fun z : MobiusSeam.N _⦋2⦌ => z.map' 0 1 (by decide) (by decide)) e)).elim
   | _+3 => exact i.elim
@@ -103,9 +103,9 @@ private lemma band_ker (b : Bool) (w : entries A (oneBand b) 1) : readBand A b w
   · intro h; change w (some (just b)) + w none + w none = 0 at h
     refine ⟨Finsupp.single (just b) (-w none),?_⟩; rw [rel_single]; ext (_ | i)
     · simp
-    · rw [onlyBand b i]; simp; abel_nf at h ⊢; grind
+    · rw [Subtype.ext (a2 := just b) i.property]; simp; abel_nf at h ⊢; grind
   · rintro ⟨u,rfl⟩; have hu : u = Finsupp.single (just b) (u (just b)) := by
-      apply DFunLike.ext; intro i; rw [onlyBand b i]; simp
+      apply DFunLike.ext; intro i; rw [Subtype.ext (a2 := just b) i.property]; simp
     conv_lhs => rw [hu,rel_single]
     simp [readBand]
 

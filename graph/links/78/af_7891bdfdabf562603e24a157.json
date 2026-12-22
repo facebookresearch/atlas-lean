@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/set-partitions-of-a-given-type/sum-disjoint-families-eq-sum-block-type.md"}], "id": "af_7891bdfdabf562603e24a157", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sum_disjointFamilies_eq_sum_blockType"}}]}

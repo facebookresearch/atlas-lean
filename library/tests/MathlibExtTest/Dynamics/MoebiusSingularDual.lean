@@ -17,6 +17,14 @@ namespace MathlibExtTest.Dynamics.MoebiusSingularDual
 
 open MetaMathlibExt
 
+-- At β = 3 and γ = -3 the two roots coincide, outside the natural dual parameter range.
+example (η : ℝ) (hden : -3 - η ≠ 0) : (1 - η) / (-3 - η) = η ↔ η = -1 := by
+  have h := moebius_fixedPoint_eq_iff 3 (-3) η (by norm_num) (by
+    norm_num [sub_eq_add_neg] at hden ⊢
+    exact hden)
+  norm_num [sub_eq_add_neg] at h ⊢
+  exact h
+
 -- At the allowed boundary δ = 0, the two endpoint values are 0 and -1 / (α + 1).
 example (α : ℝ) (hα : 0 < α) : (0 : ℝ) ≠ -1 / (α + 1) := by
   simpa [two_mul, add_right_comm] using

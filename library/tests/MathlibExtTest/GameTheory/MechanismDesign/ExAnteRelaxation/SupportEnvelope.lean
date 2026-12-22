@@ -193,7 +193,7 @@ private theorem hQ₂ : ∀ t ∈ Icc (1 : ℝ) 2, Q₂ t ∈ Icc (0 : ℝ) 1 :=
 
 private theorem menuUtility₂ {t : ℝ} (ht : t ≤ 2) : menuUtility (Icc 1 2) Q₂ P₂ t = 0 :=
   le_antisymm (menuUtility_le (fun s _ => by norm_num [Q₂, P₂]; linarith) le_rfl)
-    (menuUtility_nonneg hIC₂ hQ₂ t)
+    (le_csSup (bddAbove_menu hIC₂ hQ₂ t) (Set.mem_insert _ _))
 
 -- On `[1, 2]` the rules `Q = 1`, `P = 3` are incentive compatible with allocations in `[0, 1]`,
 -- but type `1` has utility `-2`, and `menuUtility 1 + (2 - 1) * envelopeAlloc 1 ≤ menuUtility 2`

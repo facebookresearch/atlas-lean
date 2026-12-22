@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Circuit.MinimumCircuitSize
 public import CSLibExt.Computability.Complexity.Classes
-public import WantedExt.TheoryOfComputation.CircuitComplexityWanted
 public import WantedExt.TheoryOfComputation.RangeAvoidanceWanted
 
 @[expose] public section
