@@ -780,6 +780,44 @@ theorem ctmcHittingTime_mul_backward (hQ : IsRateMatrix Q) {A B : Set ι} {mA mB
     ENNReal.toReal_ofReal (div_nonneg zero_le_one (neg_diag_pos hQ hq).le)]
   ring
 
+/-- Hitting times of a set of states are almost everywhere measurable under the law of the
+steps: the measurable finite-jump truncations increase to the hitting time almost surely. -/
+theorem aemeasurable_ctmcHittingTime (hQ : IsRateMatrix Q) (A : Set ι) (i : ι) :
+    AEMeasurable (ctmcHittingTime Q i A) (ctmcInputMeasure hQ) :=
+  (Measurable.iSup fun n => measurable_hitTrunc A n i).aemeasurable.congr
+    (iSup_hitTrunc_ae hQ A i)
+
+/-- First-step integration at a state with positive exit rate for a nonnegative reward that is
+a.e. measurable under each restarted law. Its expectation is the jump-row mixture of those
+expectations. Weighting by the first holding time multiplies the mixture by `1 / (-Q i i)`:
+the first clock is independent of the jump mark and future steps. This holding-time formula
+does not cover an absorbing state, where the first holding time is infinite. -/
+theorem ctmcRestart_integrals (hQ : IsRateMatrix Q) (i : ι) (hq : Q i i ≠ 0)
+    {G : ι → (ℕ → (ι → ι) × ℝ) → ℝ≥0∞} (hG : ∀ j, AEMeasurable (G j) (ctmcInputMeasure hQ)) :
+    let R := fun ω : ℕ → (ι → ι) × ℝ => G ((ω 0).1 i) (ctmcShift 1 ω)
+    let μ := ctmcInputMeasure hQ
+    AEMeasurable R μ ∧
+      (∫⁻ ω, R ω ∂μ) = ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) * ∫⁻ ω, G j ω ∂μ ∧
+      (∫⁻ ω, ctmcHoldingTime Q i ω 0 * R ω ∂μ) =
+        ENNReal.ofReal (1 / -Q i i) * ∫⁻ ω, R ω ∂μ := by
+  let F j := (hG j).mk (G j)
+  have hm j : Measurable (F j) := (hG j).measurable_mk
+  have eq j := (hG j).ae_eq_mk
+  have tail : ∀ᵐ ω ∂ctmcInputMeasure hQ, ∀ j, G j (ctmcShift 1 ω) = F j (ctmcShift 1 ω) := by
+    have hsh : Measurable (ctmcShift (ι := ι) 1) :=
+      Measurable.of_eval fun k => measurable_pi_apply (1 + k)
+    apply ae_of_ae_map (p := fun ω => ∀ j, G j ω = F j ω) hsh.aemeasurable
+    rw [hQ.ctmc_map_shift]; exact ae_all_iff.mpr eq
+  have replace : (fun ω => G ((ω 0).1 i) (ctmcShift 1 ω)) =ᵐ[ctmcInputMeasure hQ]
+      fun ω => F ((ω 0).1 i) (ctmcShift 1 ω) := tail.mono fun ω h => h ((ω 0).1 i)
+  dsimp only
+  refine ⟨(measurable_comp_first i hm).aemeasurable.congr replace.symm, ?_, ?_⟩
+  · rw [lintegral_congr_ae replace, lintegral_shift hQ i hm]
+    exact sum_congr rfl fun j _ => congrArg (_ * ·) (lintegral_congr_ae (eq j).symm)
+  · rw [lintegral_congr_ae (replace.mono fun ω h => congrArg (ctmcHoldingTime Q i ω 0 * ·) h),
+      lintegral_holding_mul hQ hq hm,
+      lintegral_congr_ae replace, lintegral_shift hQ i hm]
+
 end IsRateMatrix
 
 end ProbabilityTheory
