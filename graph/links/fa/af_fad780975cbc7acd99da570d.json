@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-tensor-products/dense-range-completion-left-tensor-embed.md"}], "id": "af_fad780975cbc7acd99da570d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.denseRange_completionLeftTensorEmbedding"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/optimum-arborescences-and-branchings/of-some.md"}], "id": "af_e7074954fb68806ea3234b33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Arborescence.IsBranching.of_some"}}]}

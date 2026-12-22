@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/recursive-prefix-free-parsing/phrase-eq-slice.md"}], "id": "af_4b5c372091b83626d17fc988", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.PrefixFreeParseOrder.phrase_eq_slice"}}]}

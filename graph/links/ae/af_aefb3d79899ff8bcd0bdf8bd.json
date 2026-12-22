@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/facial-dart-sets-jordan/fsp-inside-outside-facial-orbit-ne.md"}], "id": "af_aefb3d79899ff8bcd0bdf8bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.fsp_inside_outside_facialOrbit_ne"}}]}

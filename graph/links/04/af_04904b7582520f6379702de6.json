@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/description-logics-with-cardinality-constraints/constraint.md"}], "id": "af_04904b7582520f6379702de6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALCSCCPlusPlusWanted.Constraint"}}]}

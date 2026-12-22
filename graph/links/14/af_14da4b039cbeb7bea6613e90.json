@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/manifold-component-module-maps/component-adjunction.md"}], "id": "af_14da4b039cbeb7bea6613e90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ManifoldComponentModuleMaps.componentAdjunction"}}]}

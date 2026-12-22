@@ -1,7 +1,7 @@
 # The Heegner point does not depend on the ideal, up to sign and torsion
 
 Let $E$ be an elliptic curve over $\mathbb{Q}$ of conductor $N$, let $\varphi \colon X_0(N) \to E$ be a
-[modular parametrization](../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md)
+[modular parametrization](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md)
 with $\varphi(\infty) = O$, and let $K \subset \mathbb{C}$ be an imaginary quadratic field of discriminant
 $D_K \ne -3, -4$, odd or even, in which every prime factor of $N$ splits, with
 [Hilbert class field](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/is-hilbert-class-field.md)
@@ -33,13 +33,13 @@ For odd $D_K$ the identity of the second item is a case of the simple transitivi
 
 ## Depends on
 
-- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md), for $\varphi$
+- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md), for $\varphi$
 - [Hilbert class field of a number field](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/is-hilbert-class-field.md), for $K_1$
 - [Heegner points are rational over the Hilbert class field](rationality-of-heegner-points.md), for the points $x_{\mathcal{N}} \in X_0(N)(K_1)$
 
 ## Proof depends on
 
-- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md), for the factorisation $p\mathcal{O}_K = P_p\bar{P}_p$ of the primes dividing $N$, which describes the ideals $\mathcal{N}'$
+- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md), for the factorisation $p\mathcal{O}_K = P_p\bar{P}_p$ of the primes dividing $N$, which describes the ideals $\mathcal{N}'$
 - [Main theorem of complex multiplication for elliptic curves](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/main-theorem-of-complex-multiplication.md), for the action of $\operatorname{Gal}(K_1/K)$ on the curves $\mathbb{C}/\mathfrak{a}$ through the class group, for every discriminant
 - [Atkin–Lehner involutions on a modular parametrization](../complex-conjugation-and-the-trace/atkin-lehner-involutions-on-a-modular-parametrization.md), for $\varphi \circ w_d = \varepsilon_d\,\varphi + P_d$
 

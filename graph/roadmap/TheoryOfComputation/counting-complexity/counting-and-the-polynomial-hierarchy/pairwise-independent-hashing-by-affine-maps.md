@@ -1,14 +1,14 @@
 # Pairwise-independent hashing by affine maps over GF(2)
 
-A family $\mathcal{H}$ of functions $\{0,1\}^n \to \{0,1\}^m$ is *pairwise independent* if for all $x \ne x'$ in $\{0,1\}^n$ and all $y, y' \in \{0,1\}^m$,
-$\Pr_{h \in \mathcal{H}}[h(x) = y \wedge h(x') = y'] = 2^{-2m}$ for $h$ chosen uniformly from $\mathcal{H}$; equivalently, $(h(x), h(x'))$ is uniform on $\{0,1\}^m \times \{0,1\}^m$.
+Let $n,m$ be nonnegative integers. Draw a matrix $A$ uniformly from $\mathbb F_2^{m\times n}$ and, independently, a vector $b$ uniformly from $\mathbb F_2^m$. The affine map $h(x)=Ax+b$ is pairwise independent: for any distinct inputs $x,x'\in\mathbb F_2^n$ and any outputs $y,y'\in\mathbb F_2^m$,
 
-**Lemma.** Identify $\{0,1\}$ with $\mathbb{F}_2$. For $m, n \ge 1$, the family $\mathcal{H}_{n,m}$ of maps $h_{A,b}(x) = Ax + b$, with $A$ ranging over all $m \times n$ matrices over
-$\mathbb{F}_2$ and $b$ over $\mathbb{F}_2^m$, is pairwise independent.
+$$
+\Pr\bigl[h(x)=y\ \text{and}\ h(x')=y'\bigr]=2^{-2m}.
+$$
 
-Proof: let $x \ne x'$ and choose $A$ and $b$ independently and uniformly. Since $x - x' \ne 0$, the vector $A(x - x')$ is uniform on $\mathbb{F}_2^m$, and $b$ is
-uniform and independent of $A$. The pair $(Ax + b,\, A(x - x'))$ is therefore uniform on $\mathbb{F}_2^m \times \mathbb{F}_2^m$, and $(h(x), h(x'))$ is a bijective image of it.
+In other words, the ordered output pair is uniform on $\mathbb F_2^m\times\mathbb F_2^m$. If $n=0$, there are no distinct inputs. If $m=0$, the unique output pair has probability one.
 
 ## Sources
 
-- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of 2007-01-08: Definition 8.10 (pairwise independence, with exponent $-2k$ for output length $k$; the draft prints $-2n$) and Exercise 8.4 (the family $h_{A,b}(x) = Ax + b$). The proof is derived on this page.
+- S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012, Problem 3.3(1), p. 74, asks for pairwise independence of the binary affine matrix–vector family. The uniform pair probability and the zero-dimensional cases are established here.
+- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of 8 January 2007, Definition 8.10 and following paragraph, p. 153, for the definition by uniformity of the output pair, not a proof for the matrix–vector family. The exponent here uses the output dimension.

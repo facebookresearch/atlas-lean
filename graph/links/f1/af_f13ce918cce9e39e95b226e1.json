@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/zeta-polynomial/card-multichains-eq-sum-choose.md"}], "id": "af_f13ce918cce9e39e95b226e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.card_multichains_eq_sum_choose"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/bounded-cohomology-of-groups/foundations/coboundaries.md"}], "id": "af_0a0b3a34b82df2e645933b70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.BoundedSingularCohomology.coboundaries"}}]}

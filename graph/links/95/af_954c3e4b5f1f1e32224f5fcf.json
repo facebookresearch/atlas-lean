@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/hierarchical-dirichlet-process/ae-hdp-break-law-eq-beta-measure.md"}], "id": "af_954c3e4b5f1f1e32224f5fcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ae_hdpBreakLaw_eq_betaMeasure"}}]}

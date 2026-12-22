@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/atoms-subset-of-mem-rreach.md"}], "id": "af_e0ec3ea4b9d1f55097cf4f30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.NestedEqualityDecision.NestedNominalSystem.atoms_subset_of_mem_rreach"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/accumulation-ratio-spec.md"}], "id": "af_38785989c9bf6289d5283a29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.DerivedAlleleAccumulation.accumulationRatio_spec"}}]}

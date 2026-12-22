@@ -9,3 +9,7 @@ Transformer encoder and decoder models with explicit numeric regimes, their expr
 - [Emptiness of two-layer transformers without positional encodings is undecidable](emptiness-of-two-layer-nope-transformers.md)
 - [Satisfiability of transformer encoders with hardmax attention is undecidable](satisfiability-of-hardmax-transformer-encoders.md)
 - [Mechanistic interpretability](mechanistic-interpretability/README.md)
+- [Deterministic Turing machine with a right-infinite tape](deterministic-single-tape-turing-machine.md)
+- [Hard attention retrieves the input symbol at a clamped position](hard-attention-input-position-lookup.md)
+- [Hard attention computes scaled tape-head positions](hard-attention-averages-head-moves.md)
+- [Hard attention retrieves the last write to the next tape cell](hard-attention-last-tape-write.md)

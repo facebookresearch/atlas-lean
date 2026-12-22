@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/fglss-graph-adj-of-coins-eq.md"}], "id": "af_796d6bb6abcfd2a42cebd35b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PCP.fglssGraph_adj_of_coins_eq"}}]}

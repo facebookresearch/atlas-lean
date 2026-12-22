@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/etale-log-diagrams/inverse-candidate-map.md"}], "id": "af_eeb50a3e7fa5963f3000439e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EtaleLogDiagrams.inverseCandidateMap"}}]}

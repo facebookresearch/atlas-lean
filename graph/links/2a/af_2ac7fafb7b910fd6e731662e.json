@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/ecological-stochastic-and-evolutionary-models/mean-ability.md"}], "id": "af_2ac7fafb7b910fd6e731662e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.TeamGame.meanAbility"}}]}

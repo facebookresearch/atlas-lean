@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/realization-theory/transfer-functions-and-realizations/exists-common-denom.md"}], "id": "af_d531fa95316bc435fa3cbef9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.RatMatrix.exists_commonDenom"}}]}

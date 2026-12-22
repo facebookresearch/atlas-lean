@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/rabin-and-streett-automata/mc-naughton-wanted.md"}], "id": "af_1583af52cdc457155dcb3af7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.McNaughtonWanted.mcNaughton_wanted"}}]}
