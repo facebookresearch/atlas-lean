@@ -19,7 +19,7 @@ At $\xi=0$ the value is $\pi^{d/2}a^{d+2\alpha}\Gamma(1+\alpha)/\Gamma(1+\nu)$. 
 
 - [The beta integral in terms of the gamma function](../../../special-functions/gamma-function/gamma-beta-relation.md)
 - [Recurrence of the gamma function](../../../special-functions/gamma-function/gamma-function-recurrence.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
 ## Expansion
 
