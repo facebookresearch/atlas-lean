@@ -1,1 +1,1 @@
-{"module": "Mathlib/Combinatorics/SimpleGraph/Partition", "title": "Vertex colorings and chromatic number", "to": "GraphTheory/graph-coloring"}
+{"module": "Mathlib/Combinatorics/SimpleGraph/Partition", "title": "Proper vertex colorings of simple graphs", "to": "GraphTheory/graph-coloring"}

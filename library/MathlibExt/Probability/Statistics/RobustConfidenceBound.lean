@@ -26,22 +26,35 @@ open MeasureTheory
 
 namespace MathlibExt.Probability.Statistics
 
-/-- A mean estimator assigns a real statistic to each positive sample size `n` and each
-`δ ∈ (0, 1)`. The statistic must be measurable in the sample for each fixed `n` and `δ`.
+/-- **Mean estimator.** A mean estimator is a family of measurable functions
+$\hat\mu(n, \delta) : \mathbb{R}^n \to \mathbb{R}$, one for each sample size $n \ge 1$ and each
+confidence level $\delta \in (0, 1)$, which gives a real estimate from $n$ real samples.
 
 Source: [S. Bubeck, N. Cesa-Bianchi and G. Lugosi, *Bandits With Heavy Tail*
 (§II, Assumption 1, p. 7712)][bubeck2013heavy] (not read; unverified) -/
 structure MeanEstimator where
-  /-- Estimate from the `n` observations at level `δ`. -/
+  /-- The estimate $\hat\mu(n, \delta)$ from $n$ samples at confidence level $\delta$. -/
   estimate : (n : ℕ+) → Set.Ioo (0 : ℝ) 1 → (Fin n → ℝ) → ℝ
-  /-- Measurability in the observations. -/
+  /-- Each estimate is measurable in the samples. -/
   measurable_estimate : ∀ n δ, Measurable (estimate n δ)
 
-/-- A mean estimator satisfies the robust confidence bound for a real probability law `P`
-if `P` has finite mean `μ`, `0 < ε ≤ 1`, `c > 0`, `v > 0`, and the following holds for every
-`n ≥ 1` and `0 < δ < 1`. For `n` independent draws from `P`, the estimate is at most `μ + r`
-with probability at least `1 - δ`, and `μ` is at most the estimate plus `r` with probability
-at least `1 - δ`, where `r = v^(1/(1+ε)) (c log(1/δ) / n)^(ε/(1+ε))`.
+/-- **Robust confidence bound for a mean estimator.** Let $\hat\mu$ be a mean estimator, that is,
+a family of measurable functions $\hat\mu(n, \delta) : \mathbb{R}^n \to \mathbb{R}$, one for each
+$n \ge 1$ and each $\delta \in (0, 1)$. Let $P$ be a measure on $\mathbb{R}$ and $\varepsilon$, $c$,
+$v$ real numbers. The estimator satisfies the
+robust confidence bound with parameters $(\varepsilon, c, v)$ for $P$ if $P$ is a probability
+measure with finite mean $\mu = \int x \, dP(x)$, if $\varepsilon \in (0, 1]$, $c > 0$ and
+$v > 0$, and if, for every $n \ge 1$ and every $\delta \in (0, 1)$, when $X_1, \dots, X_n$ are
+independent random variables with law $P$ and $\hat\mu = \hat\mu(n, \delta)(X_1, \dots, X_n)$,
+$\hat\mu \le \mu + r$ with probability at least $1 - \delta$ and $\mu \le \hat\mu + r$ with
+probability at least $1 - \delta$, where
+
+$$r = v^{1/(1+\varepsilon)} \Big(\frac{c \log(1/\delta)}{n}\Big)^{\varepsilon/(1+\varepsilon)}.$$
+
+Here $\log$ is the natural logarithm, $y^a$ is the real power of $y > 0$, and the probability of
+an event about $(X_1, \dots, X_n)$ is its measure under the product law $P^{\otimes n}$ on
+$\mathbb{R}^n$. The ranges of $\varepsilon$, $c$ and $v$, and the requirement that $P$ be a
+probability measure with finite mean, are part of the condition, which fails otherwise.
 
 Source: [S. Bubeck, N. Cesa-Bianchi and G. Lugosi, *Bandits With Heavy Tail*
 (§II, Assumption 1, p. 7712)][bubeck2013heavy] (not read; unverified) -/

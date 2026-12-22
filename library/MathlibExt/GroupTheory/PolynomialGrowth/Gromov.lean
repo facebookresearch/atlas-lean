@@ -430,8 +430,7 @@ open MathlibExt.GroupTheory.PolynomialGrowth
 
 /-- **Gromov's polynomial growth theorem.** If a group `G` has a finite generating family `P` of
 polynomial growth, then `G` has a nilpotent subgroup of finite index (Gromov, *Groups of polynomial
-growth and expanding maps*, Publ. Math. IHÉS 53 (1981), Main theorem, p. 54; proof in §8). The
-proof follows Kleiner (J. Amer. Math. Soc. 23 (2010)) in the form of Shalom and Tao. -/
+growth and expanding maps*, Publ. Math. IHÉS 53 (1981), Main theorem, p. 54; proof in §8). -/
 theorem virtuallyNilpotent_of_hasPolynomialGrowth {G ι : Type*} [Group G] [Finite ι]
     (P : Group.Generators G ι) (h : P.HasPolynomialGrowth) :
     ∃ H : Subgroup G, H.FiniteIndex ∧ Group.IsNilpotent H := by

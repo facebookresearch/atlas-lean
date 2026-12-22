@@ -7,6 +7,14 @@
 - [Surjectivity modulo the ideal suffices for surjectivity on completions](surjectivity-after-reduction-modulo-the-ideal.md)
 - [Completion preserves an injection into a finite module over a Noetherian ring](completed-injection-into-a-finite-module.md)
 - [Middle exactness after adic completion of a short exact sequence](completion-exact-at-the-middle.md)
+
+## An infinite sum of cyclic groups
+
+- [Intrinsic completion of a direct sum of groups of order $p$](intrinsic-completion-of-cyclic-summands.md)
+- [The completion of a sum of cyclic groups for the induced filtration](induced-completion-of-cyclic-summands.md)
+- [The induced completion is a product of groups of order $p$](induced-completion-as-a-product.md)
+- [The induced completion as the kernel of the completed quotient map](induced-completion-as-a-kernel.md)
+- [A countable sum and an uncountable product of groups of order $p$](cardinalities-of-cyclic-sum-and-product.md)
 - [Failure of middle exactness for a direct sum of cyclic groups](failure-of-middle-exactness-for-an-infinite-sum.md)
 
 ## Scalar extension and ideal multiples
