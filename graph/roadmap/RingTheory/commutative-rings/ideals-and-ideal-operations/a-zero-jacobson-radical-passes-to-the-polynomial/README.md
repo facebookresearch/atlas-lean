@@ -8,4 +8,4 @@ If a polynomial lies in the Jacobson radical of $R[X]$, each of its coefficients
 
 ## Statements
 
-- [A zero Jacobson radical passes to the polynomial ring (`Ring.jacobson_polynomial_eq_bot_of_jacobson_eq_bot`)](a-zero-jacobson-radical-passes-to-the-polynomial.md).
+- [A zero Jacobson radical passes to the polynomial ring](a-zero-jacobson-radical-passes-to-the-polynomial.md).
