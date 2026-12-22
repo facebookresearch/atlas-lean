@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/orbit-finite-iff-exists-has-at-most-orbi.md"}], "id": "af_2e61e45ba643c874d971d9cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.orbitFinite_iff_exists_hasAtMostOrbits"}}]}

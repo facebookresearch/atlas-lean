@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/is-mixed-at-mono.md"}], "id": "af_f4719a09f4a9caf8875a2341", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PoincareMixing.isMixedAt_mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/directed-submodule-colimit/desc-linear.md"}], "id": "af_664ef888e2414eef7e25c2a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.DirectedSubmoduleColimit.descLinear"}}]}

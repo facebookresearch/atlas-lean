@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/lazy-reserve-const-is-dsic.md"}], "id": "af_09ea6cc4065e4e7976a8bc9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.lazyReserve_const_isDSIC"}}]}

@@ -51,12 +51,14 @@ $$\text{1: }[\mathrm{Na^+}]=[\mathrm{Cl^-}]=c_1-\alpha;\qquad \text{2: }[\mathrm
 
 ## Proof depends on
 
+
 - [Two-compartment Gibbs–Donnan equilibrium model](donnan-two-compartment-equilibrium-model.md)
 - [For zF ≠ 0, equal electrochemical potentials iff the Nernst voltage](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential-eq-iff.md)
+- [Multi-ion Gibbs–Donnan ratio law](donnan-multi-ion-ratio-law.md)
 
 ## Expansion
 
-Remaining decomposition before the page can be marked ready: one page each for the multi-ion ratio law, the uni-univalent product rule and salt transfer, and the uni-univalent membrane potential, each resting on a source whose text states it.
+Two source-backed decompositions remain. The first is the uni-univalent product rule and its equal-volume reduction to $(c_1-\alpha)^2=\alpha(c_2+\alpha)$, including the unique admissible salt transfer, the half-transfer criterion, and the large-$c_2$ limit of the transfer fraction at fixed $c_1$. The second is the closed-form equal-volume uni-univalent membrane potential, including its nonnegativity and the criteria for zero and strictly positive voltage.
 
 ## Sources
 

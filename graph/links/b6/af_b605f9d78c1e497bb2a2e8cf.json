@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-algorithms/fairness-constraint.md"}], "id": "af_b605f9d78c1e497bb2a2e8cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Logic.FairInitialPathsWanted.FairnessConstraint"}}]}

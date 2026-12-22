@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/average-routing-regret/time-mean.md"}], "id": "af_2100341a13b3e96ee1596e40", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.timeMean"}}]}

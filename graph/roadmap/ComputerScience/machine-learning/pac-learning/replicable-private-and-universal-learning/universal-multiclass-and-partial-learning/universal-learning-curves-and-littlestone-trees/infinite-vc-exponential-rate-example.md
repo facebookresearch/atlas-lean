@@ -15,7 +15,7 @@ Each $X_k$ is shattered by $H_k$, so the VC dimension is infinite. Fix the root 
 
 - [Classes with no infinite Littlestone tree are learnable at exponential rate](exponential-rate-upper-bound.md)
 - [No class with three concepts is learnable faster than exponentially](exponential-rate-lower-bound.md)
-- [The fundamental theorem of PAC learning](../../../is-paclearnable-realizable-family-iff-ha.md)
+- [The fundamental theorem of PAC learning](../../../sample-complexity-dimensions-compression-and-occam-bounds/is-paclearnable-realizable-family-iff-ha.md)
 
 ## Sources
 

@@ -1,13 +1,13 @@
 # Regret bound for sparse-sampling corticostriatal learning
 
 Let $\nu$ be a
-[stochastic $A$-armed bandit](../../../../ComputerScience/machine-learning/reinforcement-learning/multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md),
+[stochastic $A$-armed bandit](../../../../ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md),
 $A \ge 1$, whose rewards lie in $[0, 1]$ almost surely under every reward law, with
-[means](../../../../ComputerScience/machine-learning/reinforcement-learning/multi-armed-bandits/canonical-bandit-model/mean.md)
+[means](../../../../ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/mean.md)
 $\mu_a$. Let $a_0$ be an arm and $\Delta > 0$ and $D$ real numbers such that every other arm $a$ has gap
 $\Delta_a = \mu_{a_0} - \mu_a$ with $\Delta \le \Delta_a \le D \Delta$. Let $M \ge 1$ and $T$ be natural numbers, and
 set $L = \log(2 A T D \Delta^2 \log T)$ and $c = 16 L / \Delta$, where $\log$ is the
-[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 ($\log x = \log \lvert x \rvert$ for $x \ne 0$, and $\log 0 = 0$). Consider the algorithm with $M$ weights per arm,
 initialised at $\bar V_{a,m} = c\, m / M$ for $m = 1, \dots, M$, and learning rates $\eta(n) = 1 / (1 + n)$: at each
 trial,
@@ -18,7 +18,7 @@ trial,
    so far in which the arm was chosen, this one included.
 
 Then its
-[regret](../../../../ComputerScience/machine-learning/reinforcement-learning/multi-armed-bandits/canonical-bandit-model/regret.md)
+[regret](../../../../ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/regret.md)
 after $T$ trials satisfies
 
 $$
@@ -27,16 +27,16 @@ R_T \le 18 \sqrt{D (2 + \log_2 D)} \sqrt{A T \log(A T)},
 $$
 
 where $\log_2 D = \log D / \log 2$ and $\sqrt{\cdot}$ is the
-[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 ($\sqrt{x} = 0$ for $x < 0$).
 
 ## Remarks
 
-**The source's statement is corrected here.** Its Theorem 2 (p. 17) reads: "Let K = 1, and for all a ∈ [A] and m ∈ [M],
-$\bar V^{alm/bg}_{a,m} = Cm/M$, where $C = 16 \log(2ATD\Delta_2^2 \log T)/\Delta_2$. Additionally, let
-$\eta_{(t)} = 1/(1+t)$ for all t ∈ [T]. Under these conditions, the regret of this algorithm is bounded by
-$\sqrt{324ATD \log(2ATD\Delta_2^2 \log T)}$." It is preceded by "Without loss of generality, let action 1 denote the
-optimal action. Define $\Delta_i = \mu_1 - \mu_i$ and $D = \Delta_1/\Delta_2$." (p. 17), so that $\Delta_1 = 0$; $D$ is
+**The source's statement is corrected here.** Its Theorem 2 (p. 17): with K = 1,
+$\bar V^{alm/bg}_{a,m} = Cm/M$ for every a ∈ [A] and m ∈ [M], where $C = 16 \log(2ATD\Delta_2^2 \log T)/\Delta_2$,
+and $\eta_{(t)} = 1/(1+t)$ for every t ∈ [T], the algorithm's regret is at most
+$\sqrt{324ATD \log(2ATD\Delta_2^2 \log T)}$. Just before it, the source lets action 1 be the optimal action, which
+loses no generality, and sets $\Delta_i = \mu_1 - \mu_i$ and $D = \Delta_1/\Delta_2$ (p. 17), so that $\Delta_1 = 0$; $D$ is
 read here as the ratio of the largest gap to the smallest gap $\Delta_2$, which is what the proof uses ((4.33)–(4.34)).
 The source states no condition on $T$, but its explicit bound needs one, and the condition
 $2 A T D \Delta^2 \log T > 1$, which makes the logarithms positive, does not suffice: for $A = 2$ Bernoulli arms with
@@ -49,8 +49,8 @@ $64 D L / \Delta_a^2$ as the number of choices of arm $a$ after which, on the co
 $a$ is no longer sampled above $\mu_{a_0} - \Delta_a / 2$.
 
 **The bound for every $T$.** The second bound has the form $C \sqrt{A T \log(A T)}$ of the source's Theorem 1 (p. 6),
-"the regret of the algorithm after T trials in a static A-AFC task is at most $C\sqrt{AT \log(AT)}$, where C is a
-constant", with a constant that depends only on $D$, and it holds for every $T$: when $2 A T D \Delta^2 \log T < e$, the
+by which, after T trials of a static A-AFC task, the algorithm's regret is at most $C\sqrt{AT \log(AT)}$ for a constant
+C, with a constant that depends only on $D$, and it holds for every $T$: when $2 A T D \Delta^2 \log T < e$, the
 regret is below it, being $0$ with a single arm and otherwise at most $T$ and at most $T D \Delta$.
 
 **The source's setting.** The source's model is an $A$-armed Bernoulli bandit, a static $A$-alternative forced-choice
@@ -75,9 +75,9 @@ Sampling a uniformly random weight thus adds to a shrunk empirical mean a random
 $L > 0$ is an optimism bonus of size up to $c / (n + 1)$ and plays the role of the posterior spread in Thompson
 sampling: rarely chosen arms keep wide value beliefs and are explored, often chosen ones concentrate and are exploited.
 
-**Optimality.** The source notes (p. 6), citing its reference 25: "It has been demonstrated that no algorithm can
-achieve regret smaller than $\Theta(\sqrt{AT})$. Our algorithm, which differs by only a logarithmic factor, is therefore
-close to optimal in terms of regret." For a fixed $D$, the bound $C \sqrt{A T \log(A T)}$ exceeds $\sqrt{A T}$ by a
+**Optimality.** The source notes (p. 6), citing its reference 25, that a proved lower bound rules out any algorithm
+with regret below $\Theta(\sqrt{AT})$, so that its algorithm, off by a log factor only, is close to optimal in regret.
+For a fixed $D$, the bound $C \sqrt{A T \log(A T)}$ exceeds $\sqrt{A T}$ by a
 factor $C \sqrt{\log(A T)}$. It is not a uniform worst-case bound: its constant grows with $D$, and the initial weights
 use $\Delta$ and $D$.
 

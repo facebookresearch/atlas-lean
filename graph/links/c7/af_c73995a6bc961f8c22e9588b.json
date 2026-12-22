@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/lr-time-constant-is-dimensionally-correc.md"}], "id": "af_c73995a6bc961f8c22e9588b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.lrTimeConstant_isDimensionallyCorrect"}}]}

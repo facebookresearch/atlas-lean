@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/opinion-and-coordination-dynamics/susceptibility-matrix.md"}], "id": "af_240ffa86cc9a7b58adbe1f62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.FriedkinJohnsen.susceptibilityMatrix"}}]}

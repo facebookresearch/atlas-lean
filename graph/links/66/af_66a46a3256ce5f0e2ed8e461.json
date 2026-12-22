@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/erdos-problem433/erdos433-holds.md"}], "id": "af_66a46a3256ce5f0e2ed8e461", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem433Wanted.erdos433_holds"}}]}

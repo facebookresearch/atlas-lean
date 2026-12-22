@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/kronecker-coefficients-of-the-symmetric-group/kronecker-coefficient-eq-character-sum.md"}], "id": "af_e604e9c80be7db6b1f43dda7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CharacterTheory.kroneckerCoefficient_eq_character_sum"}}]}

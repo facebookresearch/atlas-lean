@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/boolean-region-quadtree-operations/qt-diff.md"}], "id": "af_60b8204bcc94148833725127", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.Boolean.qtDiff"}}]}

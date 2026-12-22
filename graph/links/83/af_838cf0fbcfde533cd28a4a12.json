@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/finite-dimensional-ker-backward-clm-pow.md"}], "id": "af_838cf0fbcfde533cd28a4a12", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.finiteDimensional_ker_backwardCLM_pow"}}]}

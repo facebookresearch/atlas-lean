@@ -13,7 +13,7 @@ where the class of $X$ corresponds to the character sending $c$ to $e^{2\pi i/n}
 - [The character ring of a finite group](character-ring.md)
 - [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
 - [The one-dimensional representation of a character](../../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/toeplitz-operator-delta-eq-smul-slice.md"}], "id": "af_1cf2a411b508782784d1cebd", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.toeplitzOperator_delta_eq_smul_slice"}}]}

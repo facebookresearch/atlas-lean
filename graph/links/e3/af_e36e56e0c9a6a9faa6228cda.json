@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/to-list-aux-eq.md"}], "id": "af_e36e56e0c9a6a9faa6228cda", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.toListAux_eq"}}]}

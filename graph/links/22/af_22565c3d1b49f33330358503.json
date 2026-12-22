@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/exists-is-syndrome-table.md"}], "id": "af_22565c3d1b49f33330358503", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.exists_isSyndromeTable"}}]}

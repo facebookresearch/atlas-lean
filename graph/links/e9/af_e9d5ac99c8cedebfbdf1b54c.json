@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/of-semigroup-is-associative.md"}], "id": "af_e9d5ac99c8cedebfbdf1b54c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AssociativeModalLogic.Frame.ofSemigroup_isAssociative"}}]}
