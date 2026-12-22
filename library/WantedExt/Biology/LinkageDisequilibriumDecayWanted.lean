@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.AncestralInitiationGraphWanted
+public import Domains.Biology.PopulationGenetics.AncestralInitiationGraph
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-! # Decay of linkage disequilibrium across a selective sweep -/
