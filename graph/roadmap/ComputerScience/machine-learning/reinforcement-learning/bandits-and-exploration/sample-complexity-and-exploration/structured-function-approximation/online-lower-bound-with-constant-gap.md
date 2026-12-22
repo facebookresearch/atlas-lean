@@ -23,14 +23,24 @@ with probability greater than $0.1$.
 
 ## Proof depends on
 
+
 - [Johnson–Lindenstrauss lemma](../../../../../../Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md)
+- [Leaking complete graph MDP](leaking-complete-graph-mdp.md)
+- [Linear realizability in the leaking complete graph](leaking-graph-linear-realizability.md)
 
 ## Expansion
 
-Choose $m$ nearly orthogonal unit vectors $v(1), \dots, v(m)$ in $\mathbb{R}^d$ with $|\langle v(i), v(j)\rangle| \le \gamma$; the source's Lemma 1 gives them for $m \le \exp(\gamma^2 d/8)$ and attributes it to the Johnson–Lindenstrauss lemma. Applying the Johnson–Lindenstrauss lemma to the standard basis vectors together with the origin, and polarizing, gives such vectors with a worse constant in the exponent, which changes only $c_1$. In $M_{a^\ast}$, from state $a_1$ action $a_2 \ne a^\ast, a_1$ moves to state $a_2$ with probability $\langle v(a_1), v(a_2)\rangle + 2\gamma \in [\gamma, 3\gamma]$ and otherwise to an absorbing terminal state. Action $a^\ast$, or the action naming the current state, moves to the terminal state. Rewards are chosen so that $Q^\ast_h = \langle\phi, (1, v(a^\ast))\rangle$ at every stage with a constant gap. Information about $a^\ast$ is revealed only by playing $a^\ast$ or by reaching a nonterminal state at stage $H$. The first is unlikely among $2^{\Theta(d)}$ actions, and the second is exponentially unlikely in $H$ because every step leaks to the terminal state with probability at least $1 - 3\gamma$. Hence $2^{\Omega(\min\{d,H\})}$ episodes are needed.
+The [construction](leaking-complete-graph-mdp.md) specifies the shared features, rewards, and transitions, including the exceptions that choosing the hidden action or the action naming the current state sends the process to the absorbing state. The [realizability lemma](leaking-graph-linear-realizability.md) gives the optimal action-value formula at every stage.
 
-A complete expansion adds pages for the near-orthogonal-vectors corollary of the Johnson–Lindenstrauss lemma and for the information argument bounding the probability of taking $a^\star$ or reaching a nonterminal state at stage $H$ (the source's Lemma 4), and for the verification of the constant gap (Lemma 3).
+The vector-existence step is separate: obtain $m$ Euclidean unit vectors in $\mathbb R^d$ whose pairwise absolute inner products are at most $\gamma$. Lemma 1 gives the range $m\le\exp(\gamma^2d/8)$ used in the source. For the exponential lower bound, a smaller positive absolute constant in the exponent also suffices: apply Johnson–Lindenstrauss to the standard basis and the origin, then use polarization and normalize. The construction and realizability lemma accept the resulting smaller $m$ in the same dimension $d$.
+
+The constant-gap bound (Lemma 3) remains a separate result. Its statement uses the constructed family; its proof uses the action-value formula from Lemma 2. Verify the lower bound of $1/24$ on every positive gap at states indexed by actions other than $a^\star$ and at the state indexed by $a^\star$, and account for the gap of $1$ for actions other than action $1$ at the absorbing state.
+
+The information argument in Section 4.2, Lemma 4, and Appendix B also remains separate. Compare adaptive histories with a reference process independent of $a^\star$ up to the first selection of $a^\star$ at a nonterminal state or the first visit to a nonterminal state at stage $H$. The reference process must preserve the absorbing-state rewards. Bound the hidden-action event by counting actions in the reference process, and bound the stage-$H$ event using the $H-1$ transitions needed to reach that stage, each with nonterminal continuation probability at most $3\gamma$. Finally, justify why an output policy within $0.05$ of optimality gives a constant probability of choosing the hidden action when executed, and use the information bound to obtain the exponential episode and sample lower bounds. The $1/24$ minimum gap alone does not justify the policy-to-action conversion at tolerance $0.05$.
 
 ## Sources
 
+
 - Y. Wang, R. Wang and S. M. Kakade, "An Exponential Lower Bound for Linearly Realizable MDP with Constant Suboptimality Gap", Advances in Neural Information Processing Systems 34 (NeurIPS 2021). Numbers from arXiv:2103.12690v2: Section 3 (setting), Assumptions 1 and 2, Theorem 1, Section 4.1 (construction, Lemma 1, Lemma 2). <https://arxiv.org/abs/2103.12690v2>
+- Yuanhao Wang, Ruosong Wang, and Sham M. Kakade, "An Exponential Lower Bound for Linearly-Realizable MDPs with Constant Suboptimality Gap", Advances in Neural Information Processing Systems 34 (NeurIPS 2021), arXiv:2103.12690v2, Section 4.1, Lemma 3, p. 7.
+

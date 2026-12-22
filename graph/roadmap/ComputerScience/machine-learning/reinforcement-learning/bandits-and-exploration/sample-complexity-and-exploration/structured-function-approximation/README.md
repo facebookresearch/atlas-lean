@@ -26,3 +26,5 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [FLAMBE learns low-rank MDP models](flambe-learns-low-rank-mdp-models.md)
 - [Pointwise error of the UCRL-VTR+ clipped variance estimate](ucrl-vtr-clipped-variance-error.md)
 - [Joint confidence and variance error for UCRL-VTR+](ucrl-vtr-variance-confidence.md)
+- [Leaking complete graph MDP](leaking-complete-graph-mdp.md)
+- [Linear realizability in the leaking complete graph](leaking-graph-linear-realizability.md)
