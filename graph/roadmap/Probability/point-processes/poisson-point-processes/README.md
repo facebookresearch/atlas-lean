@@ -2,6 +2,7 @@
 
 - [Counting measure of a finite tuple of points](counting-measure.md)
 - [Poisson point process with finite intensity](poisson-point-process.md)
+- [Product construction of a Poisson random measure](product-construction-of-a-poisson-random-measure.md)
 - [Counting measure of a set as a sum of indicators](counting-measure-apply.md)
 - [Measurability of the counting measure in the points](measurable-counting-measure.md)
 - [Integral against a counting measure](lintegral-counting-measure.md)
