@@ -29,7 +29,10 @@ Here a summand is identified with functions on its carrier, extended by zero. In
 
 ## Expansion
 
-Attach self-adjointness of multiplication by a real measurable function on its maximal domain (Teschl, §2.2, (2.22)–(2.27), pp. 68–69). Attach the splitting of the singular part into its point masses and its continuous remainder, with disjoint Borel carriers, from §3.2, (3.75), p. 115.
+- Prove that for a Borel function $g:\mathbb R\to\mathbb C$, the adjoint of multiplication by $g$ on $\{u\in L^2(\nu):gu\in L^2(\nu)\}$ is multiplication by $\overline g$ on the same domain (Teschl, 2014, §2.2, (2.22)–(2.27), pp. 68–69).
+- Prove that multiplication by a real-valued Borel function on that domain is self-adjoint (Teschl, 2014, §2.2, p. 69).
+- Prove that the singular part $\nu_{\mathrm s}$ of $\nu$ is $\nu_{\mathrm{sc}}+\nu_{\mathrm{pp}}$ with $\nu_{\mathrm{sc}}$ continuous and $\nu_{\mathrm{pp}}$ a countable sum of point masses (stated without proof in Teschl, 2014, §3.2, (3.75), p. 115).
+- Prove that $\nu_{\mathrm{ac}}$, $\nu_{\mathrm{sc}}$ and $\nu_{\mathrm{pp}}$ have pairwise disjoint Borel carriers (stated without proof in Teschl, 2014, §3.2, p. 115).
 
 ## Sources
 
