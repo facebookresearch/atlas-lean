@@ -28,11 +28,7 @@ By Itô's formula, $d\log x=(1-x-\varphi(x)y/x-\sigma_x^2/2)\,dt+\sigma_x\,dB_x$
 
 ## Related topics
 
-<<<<<<<< HEAD:graph/roadmap/Biology/population-dynamics/age-and-stage-structured-populations/matrix-population-models/stochastic-and-random-environment-dynamics/stochastic-population-models/stochastic-gause-predator-prey-model/noise-induced-extinction-in-the-stochastic-gause-predator-prey-model.md
 - [Lotka–Volterra predator–prey model](../../../../../species-interactions-and-chemostats/lotka-volterra-predator-prey-model/README.md)
-========
-- [Lotka–Volterra predator–prey model](../../../../../species-interactions-and-chemostats/lotka-volterra-predator-prey-model/README.md)
->>>>>>>> origin/main:graph/roadmap/Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/stochastic-and-random-environment-dynamics/stochastic-population-models/stochastic-gause-predator-prey-model/noise-induced-extinction-in-the-stochastic-gause-predator-prey-model.md
 
 ## Sources
 

@@ -16,11 +16,7 @@ whose generator is $\mathcal{L}_{\mathrm{avg}}f = 3(am - z)f' + 3zm f''$. For $0
 
 ## Depends on
 
-<<<<<<<< HEAD:graph/roadmap/Biology/population-dynamics/age-and-stage-structured-populations/matrix-population-models/stochastic-and-random-environment-dynamics/stochastic-population-models/stochastic-cyclic-lotka-volterra-systems/averaging-of-the-stochastic-cyclic-lotka-volterra-particle-system.md
 - [Dirichlet distribution](../../../../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
-========
-- [Dirichlet distribution](../../../../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
->>>>>>>> origin/main:graph/roadmap/Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/stochastic-and-random-environment-dynamics/stochastic-population-models/stochastic-cyclic-lotka-volterra-systems/averaging-of-the-stochastic-cyclic-lotka-volterra-particle-system.md
 
 ## Proof sketch
 

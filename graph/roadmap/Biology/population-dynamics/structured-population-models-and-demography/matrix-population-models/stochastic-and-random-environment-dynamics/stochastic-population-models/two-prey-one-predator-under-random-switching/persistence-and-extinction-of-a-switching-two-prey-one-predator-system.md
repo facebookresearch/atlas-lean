@@ -37,11 +37,7 @@ The invasion rate is the long-run per-capita growth rate of a rare species when 
 
 ## Related topics
 
-<<<<<<<< HEAD:graph/roadmap/Biology/population-dynamics/age-and-stage-structured-populations/matrix-population-models/stochastic-and-random-environment-dynamics/stochastic-population-models/two-prey-one-predator-under-random-switching/persistence-and-extinction-of-a-switching-two-prey-one-predator-system.md
 - [Lotka–Volterra predator–prey model](../../../../../species-interactions-and-chemostats/lotka-volterra-predator-prey-model/README.md)
-========
-- [Lotka–Volterra predator–prey model](../../../../../species-interactions-and-chemostats/lotka-volterra-predator-prey-model/README.md)
->>>>>>>> origin/main:graph/roadmap/Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/stochastic-and-random-environment-dynamics/stochastic-population-models/two-prey-one-predator-under-random-switching/persistence-and-extinction-of-a-switching-two-prey-one-predator-system.md
 
 ## Sources
 
