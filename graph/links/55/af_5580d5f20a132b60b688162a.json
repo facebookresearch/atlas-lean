@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/normed-spaces/reciprocal-inverse-norm-as-the-infimum-of-unit-stretches.md"}], "id": "af_5580d5f20a132b60b688162a", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "ContinuousLinearEquiv.antilipschitzWith", "relation": "variant"}]}}}

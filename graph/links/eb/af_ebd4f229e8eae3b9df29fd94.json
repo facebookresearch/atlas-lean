@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/unitization/matrix-inr-apply.md"}], "id": "af_ebd4f229e8eae3b9df29fd94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.matrixInr_apply"}}]}

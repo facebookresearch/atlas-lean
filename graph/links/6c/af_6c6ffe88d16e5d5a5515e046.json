@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/pearson-ratio-sq-le.md"}], "id": "af_6c6ffe88d16e5d5a5515e046", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.pearsonRatio_sq_le"}}]}

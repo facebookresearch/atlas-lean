@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/polynomial-time-on-single-tape-machines/answer-tm-outputs-within-time.md"}], "id": "af_b61087ebd510de022c60c9b3", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OfTM2.answerTM_outputsWithinTime"}}]}

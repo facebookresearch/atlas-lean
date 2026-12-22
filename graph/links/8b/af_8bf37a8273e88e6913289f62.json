@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/coaugmented-localization/unit-hom-equiv-source-hom-symm.md"}], "id": "af_8bf37a8273e88e6913289f62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.CoaugmentedLocalization.unitHomEquiv_source_hom_symm"}}]}

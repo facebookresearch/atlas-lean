@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/random-walk-cuckoo-insertion/is-assignment.md"}], "id": "af_27ae41440205238cd2dcc491", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DAryCuckooHashing.IsAssignment"}}]}

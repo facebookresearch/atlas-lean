@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/the-derived-adjunction-of-the-original-separate/hom-equiv-source-map.md"}], "id": "af_e8975396a2d5a599cc94f74a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ChosenReplacementDerivedAdjunction.homEquiv_source_map"}}]}

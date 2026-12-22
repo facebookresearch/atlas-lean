@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-shift-degree/cochain-shift-homology-inclusion-compone.md"}], "id": "af_56812a44a8f27df8e38eac43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.cochainShift_homologyInclusionComponent"}}]}

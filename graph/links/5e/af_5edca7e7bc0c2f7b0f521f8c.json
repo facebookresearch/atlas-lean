@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/double-ended-queue/peek-back.md"}], "id": "af_5edca7e7bc0c2f7b0f521f8c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Deque.peekBack"}}]}

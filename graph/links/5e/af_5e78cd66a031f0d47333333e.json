@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/end-marker-dfa-eval-from-after-marker.md"}], "id": "af_5e78cd66a031f0d47333333e", "object": [{"location": {"declaration": "Cslib.Language.endMarkerDFA_evalFrom_afterMarker"}}]}

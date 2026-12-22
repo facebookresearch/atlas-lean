@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/restriction-and-smoothing/fourier-inv-eq-integral.md"}], "id": "af_911d74db8766beae37bfdae9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AngularFourier.fourierInv_eq_integral"}}]}

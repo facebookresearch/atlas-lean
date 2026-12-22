@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/ground-sat-b-eq-true-iff.md"}], "id": "af_79b49535a10ee9ba4bd033fb", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEq.groundSatB_eq_true_iff"}}]}

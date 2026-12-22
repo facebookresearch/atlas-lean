@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/intron-cluster-splicing-quantification/filter-round-stabilises.md"}], "id": "af_4671599c02990e0d90edff2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.IntronClusters.filterRound_stabilises"}}]}

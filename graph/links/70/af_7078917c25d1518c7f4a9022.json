@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-game-algorithms/ordered-and-universal-trees/complete-tree.md"}], "id": "af_7078917c25d1518c7f4a9022", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.UniversalTreeWanted.completeTree"}}]}

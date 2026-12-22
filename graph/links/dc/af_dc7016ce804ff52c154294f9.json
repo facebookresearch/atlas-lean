@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/measurable-uniform-deviation.md"}], "id": "af_dc7016ce804ff52c154294f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.UniformLawsWanted.measurable_uniformDeviation"}}]}

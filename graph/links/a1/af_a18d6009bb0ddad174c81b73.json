@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/snort/strong-prod.md"}], "id": "af_a18d6009bb0ddad174c81b73", "extensions": {"org.atlas-wiki": {"duplicates": ["MathlibExt.GraphTheory.AsymptoticSpectrumGraphsConnectedOWR16633Problem008Wanted.strongProduct"]}}, "object": [{"location": {"declaration": "MetaMathlibExt.strongProd"}}]}

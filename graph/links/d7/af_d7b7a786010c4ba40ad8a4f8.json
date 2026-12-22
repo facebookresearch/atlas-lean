@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/fks-perfect-hashing-a-good-primary-hash-exists/fks-exists-good-hash.md"}], "id": "af_d7b7a786010c4ba40ad8a4f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.fks_exists_good_hash"}}]}
