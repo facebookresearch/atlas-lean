@@ -9,14 +9,28 @@ $$T^v_n = \Lambda^{-1}(S_n), \qquad T^v_j = \Lambda^{-1}(S_j) - \Lambda^{-1}(S_{
 ## Depends on
 
 - [Cumulative coalescence intensity](cum-rate.md)
+- [Kingman's block-counting generator](../../ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md): the constant-size rates of $A_n$.
+- [Kingman holding times](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md): the independent exponential variables $T_j$.
+- [Standard epoch ends](../site-frequency-spectrum-under-exponential-growth/epoch-end.md): the partial sums $S_j$, including $S_{n+1}=0$.
 - [Tavaré's formula for the number of ancestral lineages](../../ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
+
+## Proof depends on
+
+- [Finite-dimensional distributions of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md): the joint law at deterministic times for a fixed finite rate matrix.
+- [Tavaré's formula](../../ancestral-lineage-counting-and-tavar-s-formula/exp-block-counting-generator-apply.md): the entries of the exponential of the block-counting generator.
+- [Exponential distribution function](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-real-le-of-has-law-exp-measure.md): the law of each independent waiting time on the standard clock.
+- [Fundamental theorem for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): the integral of the derivative of a conditional survival function on a finite interval.
+- [Holding times under exponential growth](../site-frequency-spectrum-under-exponential-growth/growth-times.md): the transformed epoch lengths for the dependence example.
+- [Hypoexponential law of sums of independent exponentials](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/has-law-sum-hypoexp-measure.md): the density of $S_2$ for the distinct rates $\binom j2$, $2\le j\le n$.
 
 ## Expansion
 
-1. The clock $\Lambda$: continuity, strict monotonicity when $f < \infty$, and the inverse $\Lambda^{-1}$ on $[0, \Lambda(\infty))$.
-2. The time-changed process $A_n(\Lambda(\cdot))$ and its identification with the pure death process of rates $\binom j2\lambda(t)$.
-3. The holding times $T^v_j$ as functions of the constant-size partial sums, their joint density (2.4.6), and an explicit history for which two of them are dependent.
-4. Clocks with $\Lambda(\infty) < \infty$: the probability that the sample never reaches its most recent common ancestor, and the defective law of the holding times.
+- Local absolute continuity and strict increase of $\Lambda$, with inverse on $[0,\Lambda(\infty))$.
+- Identification of $A_n(\Lambda(\cdot))$ with the pure death process of rates $\binom j2\lambda(t)$.
+- The conditional waiting-time law after entry into state $j\ge 2$ at a finite time, including the mass at infinity when $\Lambda(\infty)<\infty$.
+- The inverse-clock representation of the holding times and their joint density for $\Lambda(\infty)=\infty$.
+- Dependence of $T^v_3$ and $T^v_2$ for $n=3$ and $f(t)=e^{-t}$.
+- The probability $P(S_2\ge \Lambda(\infty))$ of never reaching a common ancestor when $\Lambda(\infty)<\infty$.
 
 ## Sources
 
