@@ -12,25 +12,25 @@ Faithful flatness means that $M\otimes_A-$ preserves exact sequences and disting
 - [Maximal ideal criteria for a homomorphism of commutative local semirings](../../../local-rings/local-rings-and-residue-fields/maximal-ideals-and-local-homomorphisms.md), for a local homomorphism (condition 2: $\varphi(\mathfrak m)\subseteq\mathfrak n$).
 - [Module over a semiring](../../../../Algebra/modules/module.md), with scalars restricted along the given ring map.
 - [Finitely generated module](../../finitely-generated-module.md), applied over the target ring.
-- [Ideal criterion for flatness of a module over a commutative ring](../../flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md), applied over the source ring.
-- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md), applied over the source ring.
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md), for exactness on the underlying additive groups of modules.
-- [Faithfully flat module](../../flat-modules-and-exact-tensor-products/faithfully-flat-module.md), for faithful flatness over $A$.
+- [Faithfully flat module](../../flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/faithfully-flat-module.md), for faithful flatness over $A$.
 
 ## Proof depends on
 
-- [Faithfully flat module](../../flat-modules-and-exact-tensor-products/faithfully-flat-module.md), for the maximal-ideal fibre test: over the local ring $A$, a flat module is faithfully flat when $\mathfrak mM\ne M$.
+- [Faithfully flat module](../../flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/faithfully-flat-module.md), for the maximal-ideal fibre test: over the local ring $A$, a flat module is faithfully flat when $\mathfrak mM\ne M$.
 - [Maximal ideal criteria for a homomorphism of commutative local semirings](../../../local-rings/local-rings-and-residue-fields/maximal-ideals-and-local-homomorphisms.md), for the containment $\mathfrak mB\subseteq\mathfrak n$ (condition 3).
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md), for the residue fibres $M\otimes_A A/\mathfrak m$ and $M/\mathfrak nM$.
 - [Local Nakayama: vanishing over the residue field](../local-nakayama.md), applied over $B$ to the finite $B$-module $M$.
-- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md), for the residue fibres over $A$ and $B$.
+- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md), for the residue fibres over $A$ and $B$.
 - [Quotient module](../../../../Algebra/modules/quotient-module.md), for the comparison from $M/\mathfrak m M$ onto $M/\mathfrak n M$.
-- [Interchanging the two factors of a tensor product](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md), to interchange the residue field and the module in a tensor product.
-- [Tensoring with the base semiring recovers the semimodule](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/base-ring-as-tensor-unit.md), to test a faithful tensor functor on the nonzero base module.
+- [Interchanging the two factors of a tensor product](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md), to interchange the residue field and the module in a tensor product.
+- [Tensoring with the base semiring recovers the semimodule](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/base-ring-as-tensor-unit.md), to test a faithful tensor functor on the nonzero base module.
 
 ## Related results
 
-- [Faithful flatness tested on nonzero modules](../../flat-modules-and-exact-tensor-products/faithful-flatness-and-nonzero-modules.md), for the test on all nonzero modules.
+- [Faithful flatness tested on nonzero modules](../../flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/faithful-flatness-and-nonzero-modules.md), for the test on all nonzero modules.
 
 ## Sources
 

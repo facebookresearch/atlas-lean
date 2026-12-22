@@ -7,7 +7,7 @@ Then $B$ is faithfully flat over $A$: extension of scalars $B\otimes_A -$ is an 
 ## Related results
 
 - [Testing faithful flatness over the source for a finite module over the target](finite-module-over-the-target.md), for a finite module over the target, which need not be finite over the source.
-- [Faithfully flat module](../../flat-modules-and-exact-tensor-products/faithfully-flat-module.md)
+- [Faithfully flat module](../../flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/faithfully-flat-module.md)
 
 ## Sources
 
