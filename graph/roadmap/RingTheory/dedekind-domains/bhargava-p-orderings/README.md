@@ -10,3 +10,4 @@
 - [Building a p-ordering](intro.md)
 - [The stage-zero valuation vanishes](p-ordering-valuation-zero.md)
 - [The stage-zero condition of a p-ordering is automatic](is-pordering-iff-pos.md)
+- [Nested test sets for integer-valued polynomials](nested-test-sets-for-integer-valued-polynomials/README.md)
