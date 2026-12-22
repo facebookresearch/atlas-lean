@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/exp-char-continuous.md"}], "id": "af_7d06904d64adb4ba09078410", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.expChar_continuous"}}]}

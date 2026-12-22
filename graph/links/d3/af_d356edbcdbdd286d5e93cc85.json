@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/scheme.md"}], "id": "af_d356edbcdbdd286d5e93cc85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.GoldwasserMicali.scheme"}}]}

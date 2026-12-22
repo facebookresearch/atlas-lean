@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/axial-torque.md"}], "id": "af_66ed1be8c1cd732dd6967c7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.axialTorque"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/commuting-families-and-joint-eigenvectors/exists-common-eigenvector-of-commute.md"}], "id": "af_9b874267aed4cfb12b525248", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.End.exists_common_eigenvector_of_commute"}}]}

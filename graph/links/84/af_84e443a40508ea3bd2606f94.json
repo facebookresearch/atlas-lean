@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules-quadratic-logarithmic-and-l/is-strictly-proper.md"}], "id": "af_84e443a40508ea3bd2606f94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.IsStrictlyProper"}}]}

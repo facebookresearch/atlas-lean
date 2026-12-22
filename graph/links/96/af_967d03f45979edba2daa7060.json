@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/left-and-right-module-functors-for-a-monad/precomp-id-iso.md"}], "id": "af_967d03f45979edba2daa7060", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.LeftModule.precompIdIso"}}]}

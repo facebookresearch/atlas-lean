@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/corestriction/cores-eq-cores.md"}], "id": "af_d25f3cbf399b39392f45b6d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.Cores.cores_eq_cores"}}]}

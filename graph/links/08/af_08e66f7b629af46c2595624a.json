@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/frey-curves-and-modularity/frey-curves/is-peu-ramifiee-at-odd-of-integral-form.md"}], "id": "af_08e66f7b629af46c2595624a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreyCurve.isPeuRamifieeAt_odd_of_integralForm"}}]}

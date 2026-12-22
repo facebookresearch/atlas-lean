@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/golden-ratio-base/bergman-eq-of-value-eq.md"}], "id": "af_16cddb342a6a9d6395c65179", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.BasePhiRepresentations.bergman_eq_of_value_eq"}}]}

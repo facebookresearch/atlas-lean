@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/interleavings-of-register-operations/apply.md"}], "id": "af_189c4bef9c79c93279e79ad6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.Interleaving.RegOp.apply"}}]}

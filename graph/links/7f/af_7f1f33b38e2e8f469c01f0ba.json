@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/neighbor-conjunction-tape-preimages/classify.md"}], "id": "af_7f1f33b38e2e8f469c01f0ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NeighborBits.classify"}}]}

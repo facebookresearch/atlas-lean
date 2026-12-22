@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bimodule/left-module-of-tensor.md"}], "id": "af_92a196df5239925d80033c60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Bimodule.leftModule_ofTensor"}}]}

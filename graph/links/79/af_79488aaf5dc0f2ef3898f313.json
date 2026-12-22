@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md"}], "id": "af_79488aaf5dc0f2ef3898f313", "object": [{"location": {"declaration": "Cslib.Turing.RandomTapeTM.IsPPT"}}]}

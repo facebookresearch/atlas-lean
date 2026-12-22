@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/spectral-object-page-map/spectral-object-page-functor.md"}], "id": "af_c2aa6371c5e1eddf955f7a8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.spectralObjectPageFunctor"}}]}
