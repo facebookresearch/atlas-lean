@@ -1,5 +1,7 @@
 # Finite-rank approximation of compact operators
 
+- [Optimal recovery of a half-strip harmonic trace from finitely many measurements](optimal-rank-for-a-half-strip-height-trace.md)
+
 - [Finite-rank approximation of compact operators](exists-finite-rank-approx.md)
 - [A hyperbolic Dirichlet inverse at distance one from the compact operators](essential-norm-of-a-hyperbolic-dirichlet-inverse.md)
 - [Range-basis expansions of a finite-rank operator and its adjoint](range-basis-expansions-of-an-operator-and-its-adjoint.md)
