@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.MallowsRepresentationIsEventuallyPeriodicM
 public import Mathlib.Data.Nat.Nth
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.NumberTheory.Real.Irrational
+public import MathlibExt.NumberTheory.MallowsRepresentationMallowsRepAeMatchingFractionOne
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
 public import MathlibExt.NumberTheory.MallowsRepresentation
@@ -26,6 +27,9 @@ public import MathlibExt.NumberTheory.MallowsRepresentationParityEventuallyAlter
 
 Statements from Takanori Hida, *The Mallows Representation of the Irrational Numbers*,
 INTEGERS 25 (2025), Article A78.
+
+Proved targets (`mallowsRep_ae_matchingFraction_one`) are re-exported via the module
+header above.
 
 Fractions are pairs `(n, m) : ℕ × ℕ` (numerator, denominator); a vertex of the Stern–Brocot
 or Mallows tree is encoded by its path from the root (a list of letters) or by the gap
@@ -696,23 +700,6 @@ public theorem_wanted mallowsRep_ae_frequency_zero (w : List MallowsLetter)
       Filter.Tendsto (fun n : ℕ => ((((Finset.range n).filter fun i =>
           InfiniteWord.factorList (mallowsRep α) w.length i = w).card : ℕ) : ℝ) / n)
         Filter.atTop (nhds 0)
-
-/-- **Matching fractions of almost every Mallows representation.** For almost every irrational
-$\alpha \in (0, 1)$, with respect to Lebesgue measure, the Mallows representation
-$M(\alpha) = M_0(\alpha) M_1(\alpha) M_2(\alpha) \cdots$ satisfies, for every $\ell \ge 0$,
-
-$$\lim_{n \to \infty} \frac{|\{i < n : M_i(\alpha) = M_{i+\ell}(\alpha)\}|}{n} = 1,$$
-
-that is, its $\ell$-th matching fraction is $1$.
-
-For $\ell = 0$ the statement is trivial; the source states it for $\ell \ge 1$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Theorem 7 (`integers-2025-A78-thm-7`). -/
-public theorem_wanted mallowsRep_ae_matchingFraction_one :
-    ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α → ∀ ℓ : ℕ,
-      Filter.Tendsto (fun n : ℕ => ((((Finset.range n).filter fun i =>
-          mallowsRep α i = mallowsRep α (i + ℓ)).card : ℕ) : ℝ) / n) Filter.atTop (nhds 1)
 
 /-- **Extremal measures of Mallows cylinder sets.** Let $\ell \ge 0$. For a word
 $w = w_1 \cdots w_\ell$ over $\{L, M, R\}$, let $C_w$ be the set of irrational $\alpha \in (0, 1)$
