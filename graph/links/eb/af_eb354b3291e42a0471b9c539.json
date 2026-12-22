@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/not-prefers-endowment-of-mem-weak-core.md"}], "id": "af_eb354b3291e42a0471b9c539", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.not_prefers_endowment_of_mem_weakCore"}}]}

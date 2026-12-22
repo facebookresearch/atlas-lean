@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/ordinal-scales-ranks-order-statistics-and-median/midpoint-median.md"}], "id": "af_998a9e84fcdf2e1ba4d733d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Multiset.midpointMedian"}}]}

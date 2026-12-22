@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/generalized-markov-triples/farey-tree-step.md"}], "id": "af_c483220e58637474c5d8c058", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.fareyTreeStep"}}]}

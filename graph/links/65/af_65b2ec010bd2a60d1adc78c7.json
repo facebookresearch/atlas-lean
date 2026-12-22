@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/first-free-round-eq-none.md"}], "id": "af_65b2ec010bd2a60d1adc78c7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BipartiteMatching.firstFreeRound_eq_none"}}]}

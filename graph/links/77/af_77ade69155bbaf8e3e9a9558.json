@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/the-complete-randomization-assignment-law/factorial-designs/bernoulli-cell.md"}], "id": "af_77ade69155bbaf8e3e9a9558", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Experiment.bernoulliCell"}}]}

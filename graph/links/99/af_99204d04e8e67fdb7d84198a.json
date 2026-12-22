@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/real-arithmetic-machines/structured-programs-for-the-unit-cost-real-ram/i-read.md"}], "id": "af_99204d04e8e67fdb7d84198a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.RealExpRAM.Prog.iRead"}}]}

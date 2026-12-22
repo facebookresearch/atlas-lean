@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/extended-restricted-quotient/restricted-quotient-iso-of-surjective-ho.md"}], "id": "af_756b7156081c86ee5260fd9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.restrictedQuotientIsoOfSurjective_hom_mk"}}]}

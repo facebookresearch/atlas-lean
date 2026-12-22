@@ -6,7 +6,8 @@ Thus the tensor product law for the first Chern class of complex cobordism is th
 
 ## Expansion
 
-In Ravenel's proof, compute ordinary homology of $MU$ and the image of the stable Hurewicz map on indecomposables, using the Milnor–Novikov computation of $MU_*$. On the algebraic side, compare the Lazard ring with the polynomial ring of logarithm coefficients. Then compute the strict change of coordinate between the additive orientation and the cobordism orientation over $H_*(MU)$, and use it to identify the two integral images.
+- Prove that $\pi_*(MU)=\mathbb{Z}[x_1,x_2,\ldots]$ with $x_i\in\pi_{2i}(MU)$, and that, modulo decomposables in $H_*(MU;\mathbb{Z})$, the Hurewicz image of $x_i$ is $-p\,b_i$ if $i=p^k-1$ for some prime $p$ and $-b_i$ otherwise (Ravenel, Theorem 3.1.5).
+- Prove that the generators $x_i$ of the [Lazard ring](lazard-ring.md) $L$ can be chosen so that the image of $x_i$ in $QL\otimes\mathbb{Q}$ is $p\,m_i$ if $i=p^k-1$ for some prime $p$ and $m_i$ otherwise, where $m_i$ is the coefficient of $T^{i+1}$ in the logarithm of the universal law, and that $L$ is a subring of $\mathbb{Z}[m_1,m_2,\ldots]$ (Ravenel, Theorem A2.1.10(b) and (c)).
 
 ## Depends on
 
@@ -14,9 +15,15 @@ In Ravenel's proof, compute ordinary homology of $MU$ and the image of the stabl
 - [Formal group law of a complex orientation](orientation-formal-group-law.md)
 - [Lazard ring](lazard-ring.md)
 - [Homotopy groups of a spectrum](../stable-homotopy-theory/stable-homotopy-groups.md)
+- [Complex orientation](complex-orientation.md)
+- [Chern classes in a complex oriented theory](chern-classes.md)
 
 ## Proof depends on
 
+- [Generalized homology of complex cobordism](homology-and-orientations-of-complex-cobordism/generalized-homology-of-complex-cobordism.md)
+- [Comparison of complex cobordism orientations](homology-and-orientations-of-complex-cobordism/comparison-of-complex-cobordism-orientations.md)
+- [Complex cobordism formal group law under coordinate change](homology-and-orientations-of-complex-cobordism/complex-cobordism-formal-group-law-under-coordinate-change.md)
+- [Graded Polynomiality](graded-polynomiality-of-the-lazard-ring/graded-polynomiality.md)
 - [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md), for comparing the two orientations in ordinary homology of $MU$.
 - [Thom isomorphism for complex bundles](thom-isomorphism.md), for the homology calculation.
 

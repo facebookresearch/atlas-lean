@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/graph-item-pricing/sum-local-share-pair-mul-four.md"}], "id": "af_d2920a5b1d20aae1b7b5d6eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing.sum_localShare_pair_mul_four"}}]}

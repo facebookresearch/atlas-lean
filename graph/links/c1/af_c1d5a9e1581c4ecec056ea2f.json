@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/counter-and-vector-addition-systems/primality-of-counter-nets/vec-diff.md"}], "id": "af_c1d5a9e1581c4ecec056ea2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CounterNetsWanted.CounterNet.vecDiff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/leontief-input-output-model/gross-output-mono.md"}], "id": "af_8b60fa81c35c1217db4d657f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.InputOutput.grossOutput_mono"}}]}

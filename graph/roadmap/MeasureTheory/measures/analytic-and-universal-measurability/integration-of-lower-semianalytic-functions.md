@@ -10,14 +10,24 @@ is lower semianalytic, where each integral is taken through the completion of $q
 
 - [Lower and upper semianalytic functions](semianalytic-functions.md)
 - [Universally measurable stochastic kernels](universally-measurable-stochastic-kernels.md)
+- [Analytic sets are universally measurable](analytic-sets-are-universally-measurable.md)
 
 ## Proof depends on
 
 - [Projection theorem for semianalytic functions](projection-theorem-for-semianalytic-functions.md)
+- [Borel images and preimages of analytic sets](borel-images-and-preimages-of-analytic-sets.md)
+- [Analyticity of measure superlevel sets of analytic sets](analyticity-of-measure-superlevel-sets.md)
+- [Closure properties of lower semianalytic functions](closure-properties-of-lower-semianalytic-functions.md)
+- [Lower semianalyticity of the integral functional of a sign-definite lower semianalytic function](lower-semianalyticity-of-integral-functional.md)
+- [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Expansion
 
-The proof first treats $f \ge 0$, approximating $f$ from below by $f_n = \min\{n, f\}$ and those by lower semianalytic functions taking finitely many values, whose integrals are expressed through the measures of analytic sets $\{p : p(A) \ge c\}$; it then splits a general $f$ into positive and negative parts. A good expansion links pages for the analyticity of $\{p \in \mathcal P(X) : p(A) \ge c\}$ for analytic $A$ (Proposition 7.43), the analyticity of preimages of analytic sets under Borel maps (the Borel-image page), and the closure of lower semianalytic functions under monotone limits and sums (Lemma 7.30).
+The proof first treats $f \ge 0$, approximating $f$ from below by $f_n = \min\{n, f\}$ and those by lower semianalytic functions taking finitely many values, whose integrals are expressed through the measures of analytic sets $\{p : p(A) \ge c\}$; it then splits a general $f$ into positive and negative parts.
+
+- Prove that for a Borel-measurable stochastic kernel $q(dy \mid x)$ on $Y$ given $X$, the map $x \mapsto \delta_x \otimes q(dy \mid x)$ from $X$ to $\mathcal P(X \times Y)$ is [Borel-measurable](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md) (Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181, using Corollary 7.21.1 and Lemma 7.12).
+- Prove that for a lower semianalytic function $f : X \times Y \to [-\infty, \infty]$ with $f \ge 0$ or $f \le 0$ and every $x \in X$, $\int f(x, y)\, q(dy \mid x) = \int_{X \times Y} f \, d\bigl(\delta_x \otimes q(dy \mid x)\bigr)$, both integrals taken through completions (stated without proof in Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, pp. 180–181).
+- Prove that for a lower semianalytic function $f : X \times Y \to [-\infty, \infty]$, both $f^+$ and $-f^-$ are lower semianalytic (stated without proof in Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
 
 ## Sources
 

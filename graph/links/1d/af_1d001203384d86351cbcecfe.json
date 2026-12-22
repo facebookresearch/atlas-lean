@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/proper-holomorphic-maps-from-products/proper-map-by-compact-preimages.md"}], "id": "af_1d001203384d86351cbcecfe", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "isProperMap_iff_isCompact_preimage", "relation": "variant"}]}}}

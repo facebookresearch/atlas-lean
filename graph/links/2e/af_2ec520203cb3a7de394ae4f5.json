@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/projective-dimension-transport-through-exact-mod/projective-dimension-equivalence.md"}], "id": "af_2ec520203cb3a7de394ae4f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.projectiveDimension_equivalence"}}]}

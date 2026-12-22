@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/polynomials-over-finite-fields/primitive-polynomials-over-finite-fields/zmod-iff.md"}], "id": "af_1d242eaf8103400783e4a8e3", "object": [{"location": {"declaration": "Polynomial.IsPrimitivePolynomial.zmod_iff"}}]}

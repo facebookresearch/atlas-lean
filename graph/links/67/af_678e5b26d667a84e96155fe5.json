@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/enzyme-cost-and-proteome-allocation/driving-force.md"}], "id": "af_678e5b26d667a84e96155fe5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MetabolitePolytopeEnzymeCostWanted.drivingForce"}}]}

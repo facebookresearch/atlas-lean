@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/marked-curve-stabilization/fiber-curve.md"}], "id": "af_329f50eaddb6c283fdda0bf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MarkedCurveStabilization.fiberCurve"}}]}

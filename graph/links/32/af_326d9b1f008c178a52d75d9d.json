@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/is-metric-cost.md"}], "id": "af_326d9b1f008c178a52d75d9d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.IsMetricCost"}}]}

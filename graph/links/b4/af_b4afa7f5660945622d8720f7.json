@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/based-cwcomplex/suspension-map.md"}], "id": "af_b4afa7f5660945622d8720f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BasedCWComplex.suspensionMap"}}]}

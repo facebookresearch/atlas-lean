@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/manifolds-geometric-topology/wild-cantor-sets/exists-sticky-cantor-set.md"}], "id": "af_ce9a9ea7af24aa64cfd0f3a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.StickyCantorSetOpenGardenProblem37293Wanted.existsStickyCantorSet"}}]}

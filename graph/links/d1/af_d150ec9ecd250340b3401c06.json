@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/slow-nim/exact-slow-nim-mrule-kept-spec.md"}], "id": "af_d150ec9ecd250340b3401c06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exactSlowNimMRuleKept_spec"}}]}
