@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms/semistable-models/crossing-coordinate.md"}], "id": "af_f14a0906e38726d1498812fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SemistableModels.crossingCoordinate"}}]}

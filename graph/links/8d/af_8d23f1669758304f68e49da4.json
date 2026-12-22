@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/extra-degeneracy-point-base-change/base-change-delta-snd.md"}], "id": "af_8d23f1669758304f68e49da4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Augmented.ExtraDegeneracy.baseChange_delta_snd"}}]}

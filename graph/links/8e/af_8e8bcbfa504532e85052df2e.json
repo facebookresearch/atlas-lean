@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/vertex-cover-2-approximation/card-vertex-cover-scan-le.md"}], "id": "af_8e8bcbfa504532e85052df2e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.card_vertexCoverScan_le"}}]}

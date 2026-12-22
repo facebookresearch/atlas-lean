@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/compressed-de-bruijn-graphs-of-pan-genomes/card-succs-eq.md"}], "id": "af_6e2508c97bcf67788dca87a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.CompressedDeBruijn.card_succs_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/coalescing-walks-and-voter-chains/copy-along.md"}], "id": "af_b110f623fb34df4e0a00ef6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.copyAlong"}}]}

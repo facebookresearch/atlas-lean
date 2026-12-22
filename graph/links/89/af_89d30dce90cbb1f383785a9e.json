@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/quotient-pushout/pushout-desc.md"}], "id": "af_89d30dce90cbb1f383785a9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.Homotopy.pushoutDesc"}}]}

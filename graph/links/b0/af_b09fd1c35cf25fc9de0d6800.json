@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/extension/lower-boundary-cocone.md"}], "id": "af_b09fd1c35cf25fc9de0d6800", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.lowerBoundaryCocone"}}]}

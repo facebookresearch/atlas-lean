@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/distance-present-iff-reachable.md"}], "id": "af_2844b02858b1dc05573b8764", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.distance_present_iff_reachable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/to-formula.md"}], "id": "af_f064b8a663c835ec54849b6e", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEq.toFormula"}}]}

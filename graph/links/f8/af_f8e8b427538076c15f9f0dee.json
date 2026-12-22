@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/statics-of-force-systems/planar-load-balance-dim-scale-iff.md"}], "id": "af_f8e8b427538076c15f9f0dee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.EngineeringLoads.planarLoad_balance_dimScale_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/correctness-of-indexed-cyk/recognizes-eq-cyk-accepts.md"}], "id": "af_1f38ff954397c9c57dacb2fb", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.recognizes_eq_cykAccepts"}}]}

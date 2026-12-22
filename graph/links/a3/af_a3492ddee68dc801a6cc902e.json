@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/super-delta-pairwise-and-oracle-statistics/shift.md"}], "id": "af_a3492ddee68dc801a6cc902e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.SuperDeltaTStat.shift"}}]}

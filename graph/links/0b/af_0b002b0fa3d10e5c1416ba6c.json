@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/blocking-flows-and-push-relabel/is-preflow-iff.md"}], "id": "af_0b002b0fa3d10e5c1416ba6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PushRelabel.isPreflow_iff"}}]}

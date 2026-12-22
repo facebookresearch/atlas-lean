@@ -5,7 +5,8 @@ Let $s\ne t$ index two simple reflections $\sigma_s,\sigma_t$ for the canonical 
 ## Depends on
 
 - [The canonical form and simple reflections of a Coxeter matrix](canonical-form-and-simple-reflections.md)
-- [T-invariant subspace of a linear operator T on a vector space V, and the restriction T_W](../../../LinearAlgebra/linear-maps-and-duality/invariant-subspace.md)
+- [Invariant subspace of a linear operator](../../../LinearAlgebra/linear-maps-and-duality/invariant-subspace.md)
+- [Restriction to an invariant subspace](../../../LinearAlgebra/linear-maps-and-duality/restriction-to-an-invariant-subspace.md)
 - [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md)
 
 ## Proof depends on

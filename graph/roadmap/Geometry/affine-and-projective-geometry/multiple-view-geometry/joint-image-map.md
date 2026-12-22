@@ -14,7 +14,7 @@ Its image is the **joint image**. The foci are excluded because $A_iq=0$ at $c_i
 Sources:
 
 - The image formation map and the terminology for its image as stated in S. Agarwal, A. Pryhuber and R. R. Thomas, *Ideals of the Multiview Variety*, arXiv:1812.09470v2, §1, p. 1; published in *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43 (2021), 1279–1292.
-- As stated in J. Kileel and K. Kohn, [*Snapshot of Algebraic Vision*, p. 4 and §3, eq. (3.1), p. 7](https://arxiv.org/pdf/2210.11443v2#page=7): the camera map is undefined at its centre, and the joint image is the image of the simultaneous camera map; published in [*Combinatorial, Computational, and Applied Algebraic Geometry* (2025), 323–363](https://doi.org/10.1090/pspum/111/02050).
+- As stated in J. Kileel and K. Kohn, [*Snapshot of Algebraic Vision*, arXiv:2210.11443v2, p. 4 and §3, eq. (3.1), p. 7](https://arxiv.org/pdf/2210.11443v2#page=7) (published in [*Combinatorial, Computational, and Applied Algebraic Geometry* (2025), 323–363](https://doi.org/10.1090/pspum/111/02050)): the camera map is undefined at its centre, and the joint image is the image of the simultaneous camera map.
 
 ## Depends on
 

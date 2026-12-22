@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/limit-at-zero-revenue-curve-tri-law.md"}], "id": "af_87a1df707c1b3eacb6aced14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.limitAtZero_revenueCurve_triLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/finite-dimensional-field-range-pullback.md"}], "id": "af_2169b40e2bda887e51e2b409", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Isogeny.finiteDimensional_fieldRange_pullback"}}]}

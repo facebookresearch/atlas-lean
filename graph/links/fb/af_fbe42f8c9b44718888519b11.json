@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-newton/is-ztensor-2.md"}], "id": "af_fbe42f8c9b44718888519b11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearSystem.IsNonsingularMTensor.isZTensor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/covariant-representations-and-haar-crossed-produ/group-left-apply.md"}], "id": "af_d8d60f4b75afc879af0a8ed6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HaarTwistedCore.groupLeft_apply"}}]}

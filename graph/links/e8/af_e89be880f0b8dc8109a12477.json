@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/add.md"}], "id": "af_e89be880f0b8dc8109a12477", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.IsRegexDenoted.add"}}]}
