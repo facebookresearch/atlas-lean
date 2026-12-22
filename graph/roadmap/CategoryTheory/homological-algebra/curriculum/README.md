@@ -76,6 +76,24 @@ states no result of its own and counts toward no total.
    [representation theory](../../../RepresentationTheory/group-cohomology/README.md). Module
    theory is in [modules](../../../RingTheory/modules/README.md).
 
+## Development programme
+
+Coefficient functors, resolution models and filtrations connect homological algebra with
+inverse systems and homology theories. The following map groups their reading nodes by
+mathematical topic; each page gives its own hypotheses, conventions and sources.
+
+| Topic | Reading nodes |
+| --- | --- |
+| Functorial homology comparisons | [Map Homological Complex Homology Iso](../complexes-and-homology/homology-sequences-and-functoriality/functors-preserving-homology/map-homological-complex-homology-iso.md) |
+| Resolution models and derived comparisons | [Unbounded resolution methods and total derivation](../homotopy-and-derived-categories/derived-category-of-an-abelian-category/unbounded-resolution-methods.md); [Coherent homotopy and derived comparisons](../homotopy-and-derived-categories/coherent-derived-comparisons.md) |
+| Bounded spectral sequences | [Convergence and extensions](../spectral-sequences/convergence-and-extensions.md) |
+| Inverse systems and complete towers | [Derived inverse systems and completion](../resolutions-and-derived-functors/derived-limits-and-cohomology-of-diagrams/derived-inverse-systems-and-completion.md) |
+| Derived Hochschild homology | [Derived Hochschild homology, Morita invariance, and excision](../complexes-and-homology/hochschild-cyclic-and-mixed-complexes/derived-hochschild-morita-excision.md) |
+| Mixed complexes and cyclic homology | [Mixed complexes, Connes maps, and cyclic totalizations](../complexes-and-homology/hochschild-cyclic-and-mixed-complexes/mixed-complexes/cyclic-totalization-methods.md) |
+| Harrison and André–Quillen comparison | [Shuffle operations, Hodge pieces, and Harrison comparison](../complexes-and-homology/hochschild-cyclic-and-mixed-complexes/shuffle-hodge-harrison-methods.md) |
+
+For graph expansions, see the [documented graph task workflow](https://github.com/facebookresearch/atlas-lean/blob/main/docs/contributing/picking-work.md#graph-tasks).
+
 ## Examples and exercises
 
 - Prove the five lemma from the snake lemma, and the snake lemma by element-free refinements.
