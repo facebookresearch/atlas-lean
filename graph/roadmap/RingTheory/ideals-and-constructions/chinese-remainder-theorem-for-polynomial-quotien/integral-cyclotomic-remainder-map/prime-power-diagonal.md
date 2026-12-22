@@ -10,8 +10,8 @@ Here $\varphi$ denotes Euler’s totient function. The list includes entries equ
 
 - [Reduction modulo all cyclotomic factors over the integers](residues.md)
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
-- [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/smith-normal-form.md)
+- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
+- [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/smith-normal-form.md)
 
 ## Proof depends on
 

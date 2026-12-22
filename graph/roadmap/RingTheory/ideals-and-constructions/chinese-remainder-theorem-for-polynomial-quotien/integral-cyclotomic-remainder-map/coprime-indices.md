@@ -11,12 +11,12 @@ where $\otimes$ is the Kronecker product of integer matrices. The equality is of
 ## Depends on
 
 - [Reduction modulo all cyclotomic factors over the integers](residues.md)
-- [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/smith-normal-form.md)
+- [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/smith-normal-form.md)
 
 ## Proof depends on
 
-- [A product basis for the tensor product of free modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md)
-- [Tensoring distributes over an indexed direct sum](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
+- [A product basis for the tensor product of free modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md)
+- [Tensoring distributes over an indexed direct sum](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
 - Lemma 2.1 identifies the source rings for coprime indices; Lemma 2.2 gives an isomorphism for each pair of cyclotomic factors. For the comparison in Theorem 2.4, the component maps must also be compatible with the source substitution.
 
 ## Expansion
