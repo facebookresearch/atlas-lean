@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/weighted-coend-fubini-rows/scalar-fiber-diagram.md"}], "id": "af_dbd481bee00c8830bdf693f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.weightedCoend.Fubini.scalarFiberDiagram"}}]}

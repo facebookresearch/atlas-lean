@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/output-arrivals.md"}], "id": "af_fc5a851a9c567fdc44783fa4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Circuit.outputArrivals"}}]}

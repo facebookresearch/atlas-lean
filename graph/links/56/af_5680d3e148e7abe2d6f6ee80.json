@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-homology/homology-projection-inclusion-idempotent.md"}], "id": "af_5680d3e148e7abe2d6f6ee80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.homologyProjectionInclusion_idempotent"}}]}

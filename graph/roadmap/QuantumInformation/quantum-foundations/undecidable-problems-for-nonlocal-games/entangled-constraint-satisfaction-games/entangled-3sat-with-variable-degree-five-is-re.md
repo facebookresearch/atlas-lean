@@ -9,18 +9,23 @@ The instances are given explicitly; the source proves the result in this direct 
 ## Depends on
 
 - [Constraint system games and entangled constraint satisfaction problems](constraint-system-games-and-entangled-csps.md)
-- [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
+- [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [CNF formula](../../../../Logic/propositional-logic/conjunctive-normal-form/cnf.md)
+- [CNF formula](../../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnf.md)
 
 ## Proof depends on
 
 - [Entangled constraint satisfaction problems without a weak near-unanimity polymorphism are RE-complete in the non-TVF, Boolean and 3-coloring cases](entangled-csps-with-np-complete-constraints-are.md)
-- [Explicit arithmetic constant-degree expanders on every number of vertices](../../../../GraphTheory/graph-families-and-operations/explicit-and-random-expander-constructions/arithmetic-expanders-on-every-vertex-count.md)
+- [Explicit arithmetic constant-degree expanders on every number of vertices](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/explicit-and-random-expander-constructions/arithmetic-expanders-on-every-vertex-count.md)
+- [The padded halting problem is RE-complete](the-padded-halting-problem-is-re-complete.md)
+- [Reduction from padded halting to explicit entangled 3SAT](reduction-from-padded-halting-to-explicit-entangled-3sat.md)
+- [Spectral expansion of the cycle](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/explicit-and-random-expander-constructions/spectral-expansion-of-the-cycle.md)
 
 ## Expansion
 
-The proof starts from the theorem of Culf and Mastel that the halting problem reduces in polynomial time to $\mathrm{SuccinctCSP}_{c\text{-}v}(3\mathrm{SAT})^*_{1,s}$ for some $s < 1$. A padded halting problem, in which inputs are padded to exponential length, turns this into a polynomial-time reduction to the explicit problem with uniform question distribution. The number of occurrences of each variable is then reduced, as in the classical reductions of Papadimitriou and Yannakakis and of Feige: each occurrence gets a copy of the variable, and equality constraints along the edges of a constant-degree expander graph tie the copies together; the expansion keeps the reduction sound against entangled players. The expander family the replacement needs is that of Definition 24 and Theorem 25 of the source: explicit graphs on every number $n$ of vertices with a fixed degree and a fixed spectral gap. The linked page on arithmetic expanders gives such a family as regular multigraphs, with loops and parallel edges; Definition 24 speaks of graphs, so an expansion checks that the replacement argument of Theorem 33 accepts multigraphs or removes the loops and parallel edges. A good expansion also links the RE-completeness of the exponentially padded halting problem (the remark after Definition 22 of the source) and the polynomial-time reduction from it to the explicit problem with uniform question distribution (Lemma 23).
+- Define, for a sequence $G=(G_n)$ of graphs $G_n=([n],E_n)$ of common degree $d$ and a $k$-ary constraint system $S=(X,\{(V_i,C_i)\}_{i=1}^m)$, the $G$-replacement $S|_G$: for each $x\in X$ let $n_x=|\{i : x\in V_i\}|$ and fix a bijection $r_x:\{i : x\in V_i\}\to[n_x]$; $S|_G$ is the $k$-ary constraint system with variables $x_i$ for $i\in[m]$ and $x\in V_i$, with the constraint $(\{x_i : x\in V_i\},C_i)$ for each $i\in[m]$, and, for each $x\in X$ and each edge $\{u,v\}\in E_{n_x}$, the equality constraint $\{(a,a) : a\in\mathbb Z_k\}$ on $\{x_{r_x^{-1}(u)},x_{r_x^{-1}(v)}\}$; and, for a [probability distribution](../../../../Probability/foundations/probability-measures/is-probability-measure.md) $\pi$ on $[m]$, the distribution $\pi|_G$ with $\pi|_G(i)=\pi(i)/2$ on the constraint indexed by $i$ and $\pi|_G(x,i,j)=\pi(x)/(2dn_x)$ on the equality constraint on $x_i$ and $x_j$, where $\pi(x)=\sum_{i : x\in V_i}\pi(i)/|V_i|$ (Culf, Mastel, Paddock and Spirig, 2026, Definition 29).
+- Prove that a $(d,\lambda)$-[expander family](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/explicit-and-random-expander-constructions/spectral-expanders-and-expander-families.md) exists for some integer $d$ and some $\lambda>0$ (used without proof in Culf, Mastel, Paddock and Spirig, 2026, Theorem 25, citing O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag graph product, and new constant-degree expanders and extractors*, 2000).
+- Prove that the soundness argument for the $G$-replacement holds when the expander family consists of regular multigraphs with loops and parallel edges (not covered in Culf, Mastel, Paddock and Spirig, 2026, Theorem 33).
 
 ## Sources
 

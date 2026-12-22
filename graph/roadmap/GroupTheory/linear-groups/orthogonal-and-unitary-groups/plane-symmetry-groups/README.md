@@ -2,6 +2,8 @@
 
 The Euclidean group records both a linear part and a translation. A finite group of plane motions and the point group of a wallpaper group are different objects: the latter records only the linear parts.
 
+- [The standard basis extracts matrix entries](standard-basis-extracts-matrix-entries.md)
+- [The real polarization identity in $\mathbb R^n$](real-polarization-identity.md)
 - [Five equivalent conditions for a real matrix to be orthogonal](criteria-for-a-real-orthogonal-matrix.md)
 - [The orthogonal matrix and translation coordinates of a plane isometry](group-law-of-plane-isometries.md)
 - [Finite symmetry groups of the Euclidean plane](finite-groups-of-plane-isometries.md)
@@ -10,9 +12,9 @@ The Euclidean group records both a linear part and a translation. A finite group
 
 ## Related pages
 
-- [Crystallographic restriction in the plane](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/crystallographic-restriction-point-groups-and-el/crystallographic-restriction-two.md)
-- [There are exactly 17 wallpaper groups](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/crystallographic-groups/there-are-17-wallpaper-groups.md)
-- [The point group preserves the translation lattice](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-plane-isometries/point-group-preserves-lattice.md)
+- [Crystallographic restriction in the plane](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/point-groups-and-crystal-tensors/rotation-orders/crystallographic-restriction-two.md)
+- [There are exactly 17 wallpaper groups](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/crystallographic-groups/wallpaper-and-space-groups/there-are-17-wallpaper-groups.md)
+- [The point group preserves the translation lattice](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/discrete-groups-of-plane-isometries/point-group-preserves-lattice.md)
 
 ## Sources
 

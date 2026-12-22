@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/fibonacci-p-numbers/honsberger-telescope.md"}], "id": "af_eecbe8c2004e1fe5b2bcc6ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.honsberger_telescope"}}]}

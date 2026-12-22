@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/galois-action-on-torsion-points/finrank-tate-module.md"}], "id": "af_7a4b2bc298110c48836da5fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.finrank_tateModule"}}]}

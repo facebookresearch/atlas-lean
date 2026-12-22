@@ -18,14 +18,14 @@ This is an effectively $k$-regular sequence over $\mathbb Z$ with nonnegative va
 
 - [Polynomials in digit counts are regular sequences](../digit-count-polynomials.md)
 - [Passing from a power of the base to the base](../power-base-descent.md)
-- [The product of recognizers recognizes the intersection](../../../../../TheoryOfComputation/regular-languages/syntactic-monoids/syntactic-monoids-and-boolean-operations/inter.md)
-- [Regular languages are closed under left quotients by a word](../../../../../TheoryOfComputation/regular-languages/syntactic-monoids/language-quotients-and-syntactic-monoids/left-quotient-2.md)
+- [The product of recognizers recognizes the intersection](../../../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/syntactic-monoids-and-boolean-operations/inter.md)
+- [Regular languages are closed under left quotients by a word](../../../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/language-quotients-and-syntactic-monoids/left-quotient-2.md)
 - [Nonregularity of the equal-block language](../../../../../TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/not-is-regular-zero-one.md)
 
 ## Remarks
 
-Krenn and Shallit's proof (§4.1, Theorem H), paraphrased: both squares in (4.1) must vanish. Without a solution the zero language is empty. Given a solution $x$, write $u=1^{x_1}\cdots t^{x_t}$. Intersect the base-$K$ zero language with $ua^+b^+$, then take the left quotient by the word $ua$. The prefix $u$ fixes the polynomial's arguments, and the second square forces equal numbers of $a$ and $b$. The quotient is exactly $\{a^{m-1}b^m:m\ge 1\}$. Intersection with a regular language and left quotient by a fixed word preserve regularity, but this quotient is nonregular; the authors cite [7, Examples 2.8 and 5.2].
+Krenn and Shallit's proof (§4.1, Theorem H), paraphrased (not read; unverified): both squares in (4.1) must vanish. Without a solution the zero language is empty. Given a solution $x$, write $u=1^{x_1}\cdots t^{x_t}$. Intersect the base-$K$ zero language with $ua^+b^+$, then take the left quotient by the word $ua$. The prefix $u$ fixes the polynomial's arguments, and the second square forces equal numbers of $a$ and $b$. The quotient is exactly $\{a^{m-1}b^m:m\ge 1\}$. Intersection with a regular language and left quotient by a fixed word preserve regularity, but this quotient is nonregular; the authors cite [7, Examples 2.8 and 5.2].
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4.1, proof of Theorem H, equation (4.1) and its claim; §§1.2 and 1.5, Remark 1.1.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4.1, proof of Theorem H, equation (4.1) and its claim; §§1.2 and 1.5, Remark 1.1. (not read; unverified)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/equivalence-deletion/equivalence-deletion-dec.md"}], "id": "af_2d2dd9260b51e04e42152d12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.EquivalenceDeletion.equivalenceDeletionDec"}}]}

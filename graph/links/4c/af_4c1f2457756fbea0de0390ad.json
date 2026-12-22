@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/limit-at-zero-add-chord-mul-le.md"}], "id": "af_4c1f2457756fbea0de0390ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQAux.limitAtZero_add_chord_mul_le"}}]}

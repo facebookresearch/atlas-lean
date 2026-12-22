@@ -8,7 +8,7 @@ is mostly [Huffman coding](source-coding/huffman-coding/README.md) and its optim
 [Shannon's source coding theorem](source-coding/shannon-s-source-coding-theorem/README.md), which puts the least
 expected length of a uniquely decodable code over $q \ge 2$ letters between the base-$q$ entropy and one letter more.
 Error-correcting codes run from [linear codes](error-correcting-codes/linear-codes/README.md) and the perfect Hamming
-$(7,4)$ code to [Reed–Solomon codes](error-correcting-codes/reed-solomon-codes/README.md), which meet the Singleton
+$(7,4)$ code to [Reed–Solomon codes](error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/README.md), which meet the Singleton
 bound, and good locally testable codes. [Entropy and mutual information](entropy-and-mutual-information/README.md) and
 [information inequalities](information-inequalities/README.md) such as Fano's set up the basic quantities, and
 [channel simulation](channel-simulation/README.md) asks how small $H(Y \mid S)$ can be for an auxiliary variable $S$,
@@ -22,4 +22,4 @@ independent of the input $X$, that determines the output $Y$ together with $X$.
 - [Channel coding](channel-coding/README.md)
 - [Signal processing and detection](signal-processing/README.md)
 - [Quantitative linguistics](quantitative-linguistics/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Unsorted yet](not-yet-classified/README.md)

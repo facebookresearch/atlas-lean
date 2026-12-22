@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/flux-port-sign-bridge/box-injection-eq-zero-of-constant-charge.md"}], "id": "af_36a20a41abfb14d906fb83e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.FluxPortSignBridge.boxInjection_eq_zero_of_constantCharge"}}]}

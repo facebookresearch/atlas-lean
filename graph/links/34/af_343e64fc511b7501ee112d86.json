@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/generation/the-minimum-number-of-generators-of-a-group/conjecture-holds.md"}], "id": "af_343e64fc511b7501ee112d86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.GenerationFromCoprimeIndexSubgroupsWanted.conjecture_holds"}}]}

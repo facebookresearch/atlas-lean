@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/finite-nonnegative-matrix-rate/log-norm-pow-ratio-bdd-below.md"}], "id": "af_fbd212de365ffe909eb3af85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.log_norm_pow_ratio_bddBelow"}}]}

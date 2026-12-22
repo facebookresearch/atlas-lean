@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/skeletal-attachment/carrier-is-colimit.md"}], "id": "af_96366753ea7f0b2ca65f0cb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.RelCWComplex.SkeletalAttachment.carrierIsColimit"}}]}

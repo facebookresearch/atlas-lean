@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-point-processes/tsum-coeff-mul-pow.md"}], "id": "af_4d675346d089f085e8d8d233", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonPointProcess.tsum_coeff_mul_pow"}}]}

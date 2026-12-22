@@ -11,4 +11,4 @@ For $p\in P$, its **order** is the number of ordinary lines of $P$ through $p$, 
 
 ## Sources
 
-- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 (p. 211) for neighbours, and the opening of §3 (p. 211) for order, rank and index.
+- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 (p. 211) for neighbours, and the opening of §3 (p. 211) for order, rank and index (not read; unverified).
