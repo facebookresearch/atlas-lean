@@ -1154,7 +1154,7 @@ private lemma poly_le_exp_mul (D : ℕ) (t0 : ℝ) (ht0 : 0 < t0) :
 
 /-- The rpow prefactor is bounded on the compact time interval. -/
 private lemma prefactor_bound (n : ℕ) (t0 t : ℝ) (ht0 : 0 < t0)
-    (hlo : t0 / 2 ≤ t) (_hhi : t ≤ 2 * t0) :
+    (hlo : t0 / 2 ≤ t) :
     (4 * Real.pi * t) ^ (-(n : ℝ) / 2) ≤ (2 * Real.pi * t0) ^ (-(n : ℝ) / 2) := by
   have ht : (0 : ℝ) < t := lt_of_lt_of_le (by positivity) hlo
   have hbase : (0 : ℝ) ≤ 4 * Real.pi * t := le_of_lt (by positivity)
@@ -1216,7 +1216,7 @@ private theorem gaussPolyKernel_domination (n : ℕ) (Q : MvPolynomial (Fin n) �
   have hA : |(4 * Real.pi * t) ^ (-(n : ℝ) / 2)|
       ≤ (2 * Real.pi * t0) ^ (-(n : ℝ) / 2) := by
     rw [abs_of_pos (Real.rpow_pos_of_pos (by positivity) _)]
-    exact prefactor_bound n t0 t ht0 htlo hthi
+    exact prefactor_bound n t0 t ht0 htlo
   have hB : |Real.exp (-‖z‖ ^ 2 / (4 * t))| = Real.exp (-‖z‖ ^ 2 / (4 * t)) :=
     abs_of_pos (Real.exp_pos _)
   have hC : |MvPolynomial.eval (fun i => z i) Q| ≤ Cp * (1 + ‖z‖) ^ D := hpoly z
@@ -3392,7 +3392,7 @@ private theorem mvpoly_eval_le_one_add_pow (n : ℕ) (Q : MvPolynomial (Fin n) �
           (Finset.sum_mul _ _ _).symm
 
 private theorem continuous_kernel (n : ℕ) (Q : MvPolynomial (Fin n) ℝ) (k : ℕ)
-    {t : ℝ} (_ht : 0 < t) (x : EuclideanSpace ℝ (Fin n)) :
+    {t : ℝ} (x : EuclideanSpace ℝ (Fin n)) :
     Continuous fun y : EuclideanSpace ℝ (Fin n) => gaussPolyKernel n Q k t (x - y) := by
   have hsub : Continuous fun y : EuclideanSpace ℝ (Fin n) => x - y :=
     continuous_const.sub continuous_id
@@ -3501,7 +3501,7 @@ private theorem integrable_kernel (n : ℕ) (Q : MvPolynomial (Fin n) ℝ) (k : 
     simp only [hexp]
     exact (integrable_real_exp_neg_mul_sq_norm (Fin n)
       (show (0:ℝ) < 1/(16*t) by positivity)).const_mul _
-  exact Integrable.mono' hg (continuous_kernel n Q k ht x).aestronglyMeasurable
+  exact Integrable.mono' hg (continuous_kernel n Q k (t := t) x).aestronglyMeasurable
     (Filter.Eventually.of_forall hbound)
 
 /-- The `fderiv` of a class-member convolution is a `coprod` of
@@ -4730,7 +4730,7 @@ private lemma mvpoly_eval_bound_aux (n : ℕ) (Q : MvPolynomial (Fin n) ℝ) :
 
 /-- Gaussian shift bound: moving the center by a bounded amount costs a constant factor
 and halves the decay rate. -/
-private lemma gauss_shift_bound_aux (n : ℕ) (R t : ℝ) (_hR : 0 ≤ R) (ht : 0 < t)
+private lemma gauss_shift_bound_aux (n : ℕ) (R t : ℝ) (ht : 0 < t)
     (w : EuclideanSpace ℝ (Fin n)) (hw : ‖w‖ ≤ R) (y : EuclideanSpace ℝ (Fin n)) :
     Real.exp (-‖w - y‖ ^ 2 / (4 * t))
       ≤ Real.exp (R ^ 2 / (4 * t)) * Real.exp (-‖y‖ ^ 2 / (8 * t)) := by
@@ -4801,7 +4801,7 @@ private lemma gaussPolyKernel_le_bound_aux (n : ℕ) (Q : MvPolynomial (Fin n) �
         _ = CQ * (1 + R) ^ DQ * (1 + ‖y‖) ^ DQ := by
             rw [mul_pow]
             ring
-    have hEle := gauss_shift_bound_aux n R t hR ht w hw y
+    have hEle := gauss_shift_bound_aux n R t ht w hw y
     have hu1 : (4 * Real.pi * t) ^ (-(n : ℝ) / 2) * Real.exp (-‖w - y‖ ^ 2 / (4 * t))
         ≤ (4 * Real.pi * t) ^ (-(n : ℝ) / 2)
           * (Real.exp (R ^ 2 / (4 * t)) * Real.exp (-‖y‖ ^ 2 / (8 * t))) :=
@@ -7285,7 +7285,7 @@ private theorem coord_mul_le_norm_sq (n : ℕ) (y : EuclideanSpace ℝ (Fin n)) 
     _ = ‖y‖ ^ 2 := by ring
 
 private theorem n_zero_case {p : ENNReal}
-    (_hp1 : 1 ≤ p) (_hp : p < ⊤) {φ : EuclideanSpace ℝ (Fin 0) → ℝ}
+    {φ : EuclideanSpace ℝ (Fin 0) → ℝ}
     (hφ : ContDiff ℝ 2 φ) (hφ_supp : HasCompactSupport φ)
     (hRemThm : ∀ (n : ℕ) {φ : EuclideanSpace ℝ (Fin n) → ℝ},
       ContDiff ℝ 2 φ → HasCompactSupport φ →
@@ -8742,14 +8742,6 @@ private theorem Dfn_uncurry_integrable (n : ℕ) {φ : EuclideanSpace ℝ (Fin n
               ≤ secondPartialModulus n φ i j ‖z‖)
         ∧ Filter.Tendsto (secondPartialModulus n φ i j)
             (nhdsWithin 0 (Set.Ioi 0)) (nhds 0))
-    (_hMomThm : ∀ (n : ℕ) {t : ℝ}, 0 < t →
-      (∫ (y : EuclideanSpace ℝ (Fin n)), (4 * Real.pi * t) ^ (-(n : ℝ) / 2)
-          * Real.exp (-‖y‖ ^ 2 / (4 * t)) = 1)
-      ∧ (∀ i : Fin n, ∫ (y : EuclideanSpace ℝ (Fin n)), ((4 * Real.pi * t) ^ (-(n : ℝ) / 2)
-          * Real.exp (-‖y‖ ^ 2 / (4 * t))) * y i = 0)
-      ∧ (∀ i j : Fin n, ∫ (y : EuclideanSpace ℝ (Fin n)), ((4 * Real.pi * t) ^ (-(n : ℝ) / 2)
-          * Real.exp (-‖y‖ ^ 2 / (4 * t))) * (y i * y j)
-        = if i = j then 2 * t else 0))
     (hBndThm : ∀ (n : ℕ) {φ : EuclideanSpace ℝ (Fin n) → ℝ} (i j : Fin n),
       Continuous (secondPartialFn n φ i j) →
       HasCompactSupport (secondPartialFn n φ i j) →
@@ -9098,7 +9090,7 @@ private theorem Dfn_Jensen_lintegral (n : ℕ) {p : ENNReal} (hp1 : 1 ≤ p) (hp
     fun i j => hBndThm n i j (hDij i j) (hDijThm i j).2.1
   exact Dfn_Jensen_chain n hp1 hp hJensenThm hMomThm hProbThm
     (fun t ht => (Dfn_continuous n φ hDij hBnd).aestronglyMeasurable)
-    (fun t ht => integrable_uncurry_prod_swap (Dfn_uncurry_integrable n hDijThm hMomThm hBndThm
+    (fun t ht => integrable_uncurry_prod_swap (Dfn_uncurry_integrable n hDijThm hBndThm
       Dfn_bound Dfn_continuous
       integrable_heatKernel_mul_norm_pow Dfn_lintegral_x_le t ht))
     t ht
@@ -12118,7 +12110,7 @@ private theorem memLp_laplacian_phi (n : ℕ) {p : ENNReal}
     (hasCompactSupport_laplacian_phi n hφ_supp)
 
 private theorem enorm_heatConvolution_le (n : ℕ) {φ : EuclideanSpace ℝ (Fin n) → ℝ}
-    (hφ : ContDiff ℝ 2 φ) (_hφ_supp : HasCompactSupport φ) (t : ℝ) (_ht : 0 < t)
+    (hφ : ContDiff ℝ 2 φ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     ‖(heatConvolution n φ t) x‖ₑ ≤ ‖ContinuousLinearMap.mul ℝ ℝ‖ₑ * eLpNorm φ 1 volume
       * eLpNorm (Φ n t) ⊤ volume := by
@@ -12171,7 +12163,7 @@ private theorem memLp_heatConvolution (n : ℕ) {p : ENNReal} (hp1 : 1 ≤ p) (h
   · exact (continuous_heatConvolution n hφ hφ_supp t).aestronglyMeasurable
   · exact integrable_heatConvolution n hφ hφ_supp t ht
   · exact eLpNorm_bound_heatConvolution n hφ hφ_supp t ht
-  · exact fun x => enorm_heatConvolution_le n hφ hφ_supp t ht x
+  · exact fun x => enorm_heatConvolution_le n hφ t x
 
 private theorem eLpNorm_generator_eventually_ne_top (n : ℕ) {p : ENNReal} (hp1 : 1 ≤ p) (hp : p < ⊤)
     {φ : EuclideanSpace ℝ (Fin n) → ℝ} (hφ : ContDiff ℝ 2 φ)
@@ -12188,9 +12180,7 @@ private theorem eLpNorm_generator_eventually_ne_top (n : ℕ) {p : ENNReal} (hp1
   exact ne_of_lt hmem
 
 private theorem heat_semigroup_generator_eq_laplacian_ennreal_of_real (n : ℕ) {p : ENNReal}
-    (_hp1 : 1 ≤ p)
-    (_hp : p < ⊤) {φ : EuclideanSpace ℝ (Fin n) → ℝ} (_hφ : ContDiff ℝ 2 φ)
-    (_hφ_supp : HasCompactSupport φ)
+    {φ : EuclideanSpace ℝ (Fin n) → ℝ}
     (hReal : Filter.Tendsto
       (fun t : ℝ => (eLpNorm (fun x => heatConvolution n φ t x - φ x
           - t * Laplacian.laplacian φ x) p volume).toReal / t)
@@ -12215,9 +12205,7 @@ private theorem heat_semigroup_generator_eq_laplacian_ennreal_of_real (n : ℕ) 
   exact hT.congr' hEq
 
 private theorem heat_semigroup_generator_eq_laplacian_of_ennreal (n : ℕ) {p : ENNReal}
-    (_hp1 : 1 ≤ p)
-    (_hp : p < ⊤) {φ : EuclideanSpace ℝ (Fin n) → ℝ} (_hφ : ContDiff ℝ 2 φ)
-    (_hφ_supp : HasCompactSupport φ)
+    {φ : EuclideanSpace ℝ (Fin n) → ℝ}
     (hENN : Filter.Tendsto
       (fun t : ℝ => eLpNorm (fun x => heatConvolution n φ t x - φ x
           - t * Laplacian.laplacian φ x) p volume / ENNReal.ofReal t)
@@ -12415,10 +12403,10 @@ theorem heat_semigroup_generator_eq_laplacian_ennreal (n : ℕ) {p : ENNReal}
     fun n hn p hp1 hp φ hφ hφ_supp hAthm hSumThm hDijThm =>
       Dfn_lintegral_le_v2 n hn hp1 hp hφ hφ_supp hAthm hSumThm hDijThm
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · exact heat_semigroup_generator_eq_laplacian_ennreal_of_real 0 hp1 hp hφ hφ_supp
-      (n_zero_case hp1 hp hφ hφ_supp hRem)
+  · exact heat_semigroup_generator_eq_laplacian_ennreal_of_real 0
+      (n_zero_case hφ hφ_supp hRem)
       (eLpNorm_generator_eventually_ne_top 0 hp1 hp hφ hφ_supp)
-  · exact heat_semigroup_generator_eq_laplacian_ennreal_of_real n hp1 hp hφ hφ_supp
+  · exact heat_semigroup_generator_eq_laplacian_ennreal_of_real n
       (tendsto_generator_of_diff_le n hn hp1 hp hφ hφ_supp
         lintegral_norm_integral_le hMoments hDij hRem hSubThm sum_abs_mul_le_norm_sq
         eLpNorm_toReal_rpow_eq_lintegral_ofReal isProbability_heatDensity dij_bounded
@@ -12439,7 +12427,7 @@ theorem heat_semigroup_generator_eq_laplacian (n : ℕ) {p : ENNReal}
         (eLpNorm (fun x => heatConvolution n φ t x - φ x
           - t * Laplacian.laplacian φ x) p volume).toReal / t)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
-  exact heat_semigroup_generator_eq_laplacian_of_ennreal n hp1 hp hφ hφ_supp
+  exact heat_semigroup_generator_eq_laplacian_of_ennreal n
     (heat_semigroup_generator_eq_laplacian_ennreal n hp1 hp hφ hφ_supp)
 
 
