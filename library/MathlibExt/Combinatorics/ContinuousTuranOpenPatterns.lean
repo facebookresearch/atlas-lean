@@ -11,7 +11,8 @@ module
 public import MathlibExt.Combinatorics.ContinuousTuran
 public import Mathlib.Analysis.Asymptotics.Theta
 -- The embedded planar lower bound also covers two ambient dimensions.
-import all MathlibExt.Combinatorics.ContinuousTuranOpxDRationalPointsEmbedIsTheta
+import MathlibExt.Combinatorics.ContinuousTuranOpxDRationalPointsEmbedIsTheta
+import Mathlib.MeasureTheory.Measure.Real
 
 /-! # Continuous Turán numbers of nonempty open patterns
 

@@ -34,7 +34,10 @@ namespace MetaMathlibExt
 
 open Set MeasureTheory
 
-private def rationalPattern (k : ℕ) (P : Set (ℝ × ℝ)) : Set (Fin (k + 2) → ℝ) :=
+/-- The rational points of `P` embedded in $\mathbb{R}^{k+2}$: vectors whose first two
+coordinates lie in `P`, whose remaining coordinates are zero, and all of whose coordinates are
+rational. -/
+@[expose] public def rationalPattern (k : ℕ) (P : Set (ℝ × ℝ)) : Set (Fin (k + 2) → ℝ) :=
   {v | (v 0, v 1) ∈ P ∧ (∀ i : Fin (k + 2), 2 ≤ (i : ℕ) → v i = 0) ∧
     ∀ i, ∃ q : ℚ, v i = q}
 
@@ -276,7 +279,9 @@ private theorem init_rationalPattern (k : ℕ) (P : Set (ℝ × ℝ)) :
         ⟨0, by simp [w]⟩ (fun j => ?_) i
       simpa only [w, Fin.snoc_castSucc] using hv.2.2 j
 
-private theorem dimension_lower (k : ℕ) {P : Set (ℝ × ℝ)}
+/-- For a nonempty open planar set `P`, eventually as the real number $n$ tends to infinity,
+$n^{k+2}/(8e^4)$ is at most `opxD (k + 2) n (rationalPattern k P)`. -/
+public theorem dimension_lower (k : ℕ) {P : Set (ℝ × ℝ)}
     (hP : IsOpen P) (hne : P.Nonempty) :
     ∀ᶠ n : ℝ in Filter.atTop, n ^ (k + 2) / (8 * Real.exp 4) ≤
       opxD (k + 2) n (rationalPattern k P) := by
