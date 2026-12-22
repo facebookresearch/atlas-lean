@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.PFrobeniusStarNumbersLeNine
 import MathlibExt.NumberTheory.PFrobeniusStarNumbers
+import MathlibExt.NumberTheory.PFrobeniusStarNumbersCanonicalPairs
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -48,470 +49,6 @@ namespace MathlibExt.NumberTheory.PFrobeniusStarNumbersWanted
 open MetaMathlibExt.StarNumber (star_succ_eq star_succ_mul_inverse_modEq)
 
 export MetaMathlibExt.StarNumber (star)
-
-private theorem star_pos (n : ℕ) : 0 < star n := by
-  have h : star n = 6 * n * (n - 1) + 1 := rfl
-  omega
-
-private abbrev StarRepresentation (n N : ℕ) : Type :=
-  {xyz : ℕ × ℕ × ℕ //
-    xyz.1 * star n + xyz.2.1 * star (n + 1) + xyz.2.2 * star (n + 2) = N}
-
-private theorem rep_finite (n N : ℕ) : Finite (StarRepresentation n N) := by
-  let f (xyz : StarRepresentation n N) : Fin (N + 1) × Fin (N + 1) × Fin (N + 1) :=
-    (⟨xyz.val.1, by
-      have hpos := Nat.le_mul_of_pos_right xyz.val.1 (star_pos n)
-      have hmem := xyz.property
-      omega⟩,
-    ⟨xyz.val.2.1, by
-      have hpos := Nat.le_mul_of_pos_right xyz.val.2.1 (star_pos (n + 1))
-      have hmem := xyz.property
-      omega⟩,
-    ⟨xyz.val.2.2, by
-      have hpos := Nat.le_mul_of_pos_right xyz.val.2.2 (star_pos (n + 2))
-      have hmem := xyz.property
-      omega⟩)
-  refine Finite.of_injective f fun u v h => Subtype.ext ?_
-  exact congrArg (fun p : Fin (N + 1) × Fin (N + 1) × Fin (N + 1) =>
-    (p.1.val, p.2.1.val, p.2.2.val)) h
-
-private theorem star_coprime_succ (n : ℕ) :
-    (star n).Coprime (star (n + 1)) := by
-  exact (Nat.coprime_of_mul_modEq_one _ (star_succ_mul_inverse_modEq n)).symm
-
-private theorem star_relation_left (n : ℕ) (hn : 6 ≤ n) :
-    (2 * n + 1) * star (n + 1) = (n + 1) * star n + n * star (n + 2) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  simp only [star, show k + 1 - 1 = k by omega, show k + 1 + 1 - 1 = k + 1 by omega,
-    show k + 1 + 2 - 1 = k + 2 by omega]
-  ring
-
-private theorem star_relation_middle (n : ℕ) (hn : 6 ≤ n) :
-    (2 * n - 10) * star (n + 1) + (2 * n + 1) * star (n + 2) =
-      (4 * n + 3) * star n := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  simp only [star, show 2 * (k + 6) - 10 = 2 * k + 2 by omega,
-    show k + 6 - 1 = k + 5 by omega, show k + 6 + 1 - 1 = k + 6 by omega,
-    show k + 6 + 2 - 1 = k + 7 by omega]
-  ring
-
-private theorem star_relation_right (n : ℕ) (hn : 6 ≤ n) :
-    (3 * n + 1) * star (n + 2) = 11 * star (n + 1) + (3 * n + 2) * star n := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  simp only [star, show k + 1 - 1 = k by omega, show k + 1 + 1 - 1 = k + 1 by omega,
-    show k + 1 + 2 - 1 = k + 2 by omega]
-  ring
-
-private theorem difference_zero (n dy dz : ℤ) (hn : 6 ≤ n)
-    (hy0 : -(2 * n) ≤ dy) (hy1 : dy ≤ 2 * n)
-    (he : n * dy + (2 * n + 1) * dz = 0) : dy = 0 ∧ dz = 0 := by
-  obtain ⟨k, hk⟩ : ∃ k, dz = n * k := ⟨-(dy + 2 * dz), by nlinarith [he]⟩
-  have hnz : n ≠ 0 := by omega
-  have hey : dy + (2 * n + 1) * k = 0 := by
-    have hmul : n * (dy + (2 * n + 1) * k) = 0 := by
-      rw [hk] at he
-      linear_combination he
-    exact (mul_eq_zero.mp hmul).resolve_left hnz
-  have hkk : (2 * n + 1) * k = -dy := by linarith [hey]
-  have hk0 : k = 0 := by
-    by_contra hkcon
-    have hcases : 1 ≤ k ∨ k ≤ -1 := by omega
-    rcases hcases with hpos | hneg
-    · have h1 : (2 * n + 1) * 1 ≤ (2 * n + 1) * k :=
-        mul_le_mul_of_nonneg_left hpos (by omega)
-      linarith [hkk, h1, hy0]
-    · have h1 : (2 * n + 1) * k ≤ (2 * n + 1) * (-1) :=
-        mul_le_mul_of_nonneg_left hneg (by omega)
-      linarith [hkk, h1, hy1]
-  have hdy : dy = 0 := by
-    rw [hk0] at hey
-    linarith
-  have hdz : dz = 0 := by
-    rw [hk0] at hk
-    linarith
-  exact ⟨hdy, hdz⟩
-
-private theorem difference_one (n dy dz : ℤ) (hn : 6 ≤ n)
-    (hy1 : dy ≤ 2 * n) (hz1 : dz ≤ 3 * n)
-    (he : n * dy + (2 * n + 1) * dz = 6 * n * (n - 1) + 1) :
-    dy = 2 * n - 10 ∧ dz = 2 * n + 1 := by
-  obtain ⟨k, hk⟩ : ∃ k, dz - 1 = n * k :=
-    ⟨6 * n - 6 - dy - 2 * dz, by nlinarith [he]⟩
-  have hnz : n ≠ 0 := by omega
-  have hey : dy = 6 * n - 8 - (2 * n + 1) * k := by
-    have hmul : n * (dy - (6 * n - 8 - (2 * n + 1) * k)) = 0 := by
-      have hk' : dz = n * k + 1 := by linarith [hk]
-      rw [hk'] at he
-      linear_combination he
-    have h0 := (mul_eq_zero.mp hmul).resolve_left hnz
-    omega
-  have hklo : 2 ≤ k := by
-    by_contra! hkcon
-    have h1 : (2 * n + 1) * k ≤ (2 * n + 1) * 1 :=
-      mul_le_mul_of_nonneg_left (by omega : k ≤ 1) (by omega)
-    linarith [hey, h1, hy1]
-  have hkhi : k ≤ 2 := by
-    by_contra! hkcon
-    have hk' : dz = n * k + 1 := by linarith [hk]
-    have h1 : n * 3 ≤ n * k :=
-      mul_le_mul_of_nonneg_left (by omega : 3 ≤ k) (by omega)
-    linarith [hk', h1, hz1]
-  have hk2 : k = 2 := by omega
-  subst hk2
-  constructor <;> linarith
-
-private theorem difference_classification (n dy dz : ℤ) (hn : 6 ≤ n)
-    (hy0 : -(2 * n) ≤ dy) (hy1 : dy ≤ 2 * n)
-    (hz0 : -(3 * n) ≤ dz) (hz1 : dz ≤ 3 * n)
-    (hd : 6 * n * (n - 1) + 1 ∣ n * dy + (2 * n + 1) * dz) :
-    (dy = 0 ∧ dz = 0) ∨
-      (dy = 2 * n - 10 ∧ dz = 2 * n + 1) ∨
-      (dy = -(2 * n - 10) ∧ dz = -(2 * n + 1)) := by
-  obtain ⟨t, ht⟩ := hd
-  have ha : (0:ℤ) < 6 * n * (n - 1) + 1 := by
-    nlinarith [mul_nonneg (show (0:ℤ) ≤ n by omega) (show (0:ℤ) ≤ n - 1 by omega)]
-  have hupper : n * dy + (2 * n + 1) * dz ≤ 8 * n ^ 2 + 3 * n := by
-    have g1 : (0:ℤ) ≤ n * (2 * n - dy) := mul_nonneg (by omega) (by omega)
-    have g2 : (0:ℤ) ≤ (2 * n + 1) * (3 * n - dz) := mul_nonneg (by omega) (by omega)
-    linarith [g1, g2]
-  have hlower : -(8 * n ^ 2 + 3 * n) ≤ n * dy + (2 * n + 1) * dz := by
-    have g1 : (0:ℤ) ≤ n * (dy + 2 * n) := mul_nonneg (by omega) (by omega)
-    have g2 : (0:ℤ) ≤ (2 * n + 1) * (dz + 3 * n) := mul_nonneg (by omega) (by omega)
-    linarith [g1, g2]
-  have habound : 8 * n ^ 2 + 3 * n < 2 * (6 * n * (n - 1) + 1) := by
-    nlinarith [mul_nonneg (show (0:ℤ) ≤ n by omega) (show (0:ℤ) ≤ n - 6 by omega)]
-  have htlo : -1 ≤ t := by
-    by_contra! htcon
-    have h1 : (6 * n * (n - 1) + 1) * t ≤ (6 * n * (n - 1) + 1) * (-2) :=
-      mul_le_mul_of_nonneg_left (by omega : t ≤ -2) (le_of_lt ha)
-    linarith [ht, h1, hlower, habound]
-  have hthi : t ≤ 1 := by
-    by_contra! htcon
-    have h1 : (6 * n * (n - 1) + 1) * 2 ≤ (6 * n * (n - 1) + 1) * t :=
-      mul_le_mul_of_nonneg_left (by omega : 2 ≤ t) (le_of_lt ha)
-    linarith [ht, h1, hupper, habound]
-  have hcases : t = -1 ∨ t = 0 ∨ t = 1 := by omega
-  rcases hcases with rfl | rfl | rfl
-  · right; right
-    have h := difference_one n (-dy) (-dz) hn (by omega) (by omega) (by linarith [ht])
-    omega
-  · left
-    exact difference_zero n dy dz hn hy0 hy1 (by simpa using ht)
-  · right; left
-    exact difference_one n dy dz hn hy1 hz1 (by simpa using ht)
-
-private abbrev Canonical (n : ℕ) : Type :=
-  (Fin (2 * n + 1) × Fin (n + 1)) ⊕
-    (Fin (2 * n - 10) × Fin n) ⊕ (Fin 11 × Fin n) ⊕ (Fin (2 * n - 10) × Fin n)
-
-private def canonicalPair (n : ℕ) : Canonical n → ℕ × ℕ
-  | Sum.inl p => (p.1.val, p.2.val + n)
-  | Sum.inr (Sum.inl p) => (p.1.val, p.2.val + (2 * n + 1))
-  | Sum.inr (Sum.inr (Sum.inl p)) => (p.1.val, p.2.val)
-  | Sum.inr (Sum.inr (Sum.inr p)) => (p.1.val + 11, p.2.val)
-
-private theorem canonicalPair_bounds (n : ℕ) (hn : 6 ≤ n) (p : Canonical n) :
-    (canonicalPair n p).1 < 2 * n + 1 ∧
-      (canonicalPair n p).2 < 3 * n + 1 ∧
-      ((canonicalPair n p).1 < 2 * n - 10 ∨ (canonicalPair n p).2 < 2 * n + 1) := by
-  rcases p with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩
-  all_goals
-    simp only [canonicalPair]
-    have ha := a.isLt
-    have hb := b.isLt
-    omega
-
-private theorem canonicalPair_injective (n : ℕ) :
-    Function.Injective (canonicalPair n) := by
-  intro p q hpq
-  rcases p with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ <;>
-    rcases q with ⟨c, d⟩ | ⟨c, d⟩ | ⟨c, d⟩ | ⟨c, d⟩
-  all_goals
-    have h1 := congrArg Prod.fst hpq
-    have h2 := congrArg Prod.snd hpq
-    simp only [canonicalPair] at h1 h2
-    have ha := a.isLt
-    have hb := b.isLt
-    have hc := c.isLt
-    have hd := d.isLt
-    try omega
-  all_goals
-    simp only [Sum.inl.injEq, Sum.inr.injEq, Prod.ext_iff, Fin.ext_iff]
-    constructor <;> omega
-
-private def canonicalResidue (n : ℕ) (p : Canonical n) : ℕ :=
-  ((n * (canonicalPair n p).1 + (2 * n + 1) * (canonicalPair n p).2)) % star n
-
-private theorem canonicalResidue_injective (n : ℕ) (hn : 6 ≤ n) :
-    Function.Injective (canonicalResidue n) := by
-  intro p q heq
-  have hp := canonicalPair_bounds n hn p
-  have hq := canonicalPair_bounds n hn q
-  have hd : (star n : ℤ) ∣
-      ((n * (canonicalPair n q).1 + (2 * n + 1) * (canonicalPair n q).2 : ℕ) : ℤ) -
-        ((n * (canonicalPair n p).1 + (2 * n + 1) * (canonicalPair n p).2 : ℕ) : ℤ) :=
-    Nat.modEq_iff_dvd.mp heq
-  have hs : (star n : ℤ) = 6 * (n : ℤ) * (n - 1) + 1 := by
-    have h1 : 1 ≤ n := by omega
-    simp only [star, Nat.cast_sub h1, Nat.cast_add, Nat.cast_mul, Nat.cast_one,
-      Nat.cast_ofNat]
-  have hd' : 6 * (n : ℤ) * (n - 1) + 1 ∣
-      (n : ℤ) * (((canonicalPair n q).1 : ℤ) - (canonicalPair n p).1) +
-        (2 * n + 1) * (((canonicalPair n q).2 : ℤ) - (canonicalPair n p).2) := by
-    simpa only [hs, mul_sub, sub_add_sub_comm, Nat.cast_add, Nat.cast_mul,
-      Nat.cast_one, Nat.cast_ofNat] using hd
-  have hcases := difference_classification (n : ℤ)
-      (((canonicalPair n q).1 : ℤ) - (canonicalPair n p).1)
-      (((canonicalPair n q).2 : ℤ) - (canonicalPair n p).2)
-      (by exact_mod_cast hn) (by omega) (by omega) (by omega) (by omega) hd'
-  refine canonicalPair_injective n ?_
-  rcases hcases with he | he | he
-  · exact Prod.ext (by omega) (by omega)
-  · omega
-  · omega
-
-private theorem canonical_card (n : ℕ) (hn : 6 ≤ n) :
-    Nat.card (Canonical n) = star n := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  have hsub : 2 * (k + 6) - 10 = 2 * k + 2 := by omega
-  simp only [Canonical, Nat.card_sum, Nat.card_prod, Nat.card_fin, hsub, star,
-    show k + 6 - 1 = k + 5 by omega]
-  ring
-
-private def pairWeight (n : ℕ) (p : ℕ × ℕ) : ℕ :=
-  p.2 * star (n + 2) + p.1 * star (n + 1)
-
-private theorem pairWeight_mod (n : ℕ) (y z : ℕ) :
-    pairWeight n (y, z) ≡ 12 * (n * y + (2 * n + 1) * z) [MOD star n] := by
-  have hb : star (n + 1) = star n + 12 * n := star_succ_eq n
-  have hc : star (n + 2) = star (n + 1) + 12 * (n + 1) := star_succ_eq (n + 1)
-  have heq : pairWeight n (y, z) =
-      (y + z) * star n + 12 * (n * y + (2 * n + 1) * z) := by
-    simp only [pairWeight, hb, hc]
-    ring
-  rw [heq, show (y + z) * star n + 12 * (n * y + (2 * n + 1) * z) =
-      12 * (n * y + (2 * n + 1) * z) + (y + z) * star n from Nat.add_comm _ _]
-  simp [Nat.ModEq]
-
-private theorem star_coprime_twelve (n : ℕ) : (star n).Coprime 12 := by
-  have h1 : (star n).Coprime (star n + 12 * n) := by
-    simpa only [← star_succ_eq n] using star_coprime_succ n
-  have h2 : (star n).Coprime (12 * n) := by
-    simpa only [Nat.coprime_self_add_right] using h1
-  exact h2.of_dvd_right (dvd_mul_right 12 n)
-
-private def weightResidue (n : ℕ) (p : Canonical n) : Fin (star n) :=
-  ⟨pairWeight n (canonicalPair n p) % star n, by exact Nat.mod_lt _ (star_pos n)⟩
-
-private theorem weightResidue_injective (n : ℕ) (hn : 6 ≤ n) :
-    Function.Injective (weightResidue n) := by
-  intro p q hpq
-  have hp := pairWeight_mod n (canonicalPair n p).1 (canonicalPair n p).2
-  have hq := pairWeight_mod n (canonicalPair n q).1 (canonicalPair n q).2
-  have hw : pairWeight n (canonicalPair n p) ≡ pairWeight n (canonicalPair n q)
-      [MOD star n] := congrArg Fin.val hpq
-  have h12 : 12 * (n * (canonicalPair n p).1 + (2 * n + 1) * (canonicalPair n p).2) ≡
-      12 * (n * (canonicalPair n q).1 + (2 * n + 1) * (canonicalPair n q).2)
-      [MOD star n] := hp.symm.trans (hw.trans hq)
-  have h := Nat.ModEq.cancel_left_of_coprime (star_coprime_twelve n) h12
-  exact canonicalResidue_injective n hn h
-
-private theorem weightResidue_bijective (n : ℕ) (hn : 6 ≤ n) :
-    Function.Bijective (weightResidue n) := by
-  have hi := weightResidue_injective n hn
-  refine ⟨hi, hi.surjective_of_finite ?_⟩
-  exact (Finite.equivFin (Canonical n)).trans (finCongr (canonical_card n hn))
-
-private def secondGap (n y z : ℕ) : ℕ :=
-  if n ≤ z then 1 + n else if y < 11 then 3 + 4 * n else 2 + 3 * n
-
-private theorem reduce_left (n y z : ℕ) (hn : 6 ≤ n) (hy : 2 * n + 1 ≤ y) :
-    pairWeight n (y - (2 * n + 1), z + n) + (n + 1) * star n =
-      pairWeight n (y, z) := by
-  have h : (y - (2 * n + 1)) * star (n + 1) + (2 * n + 1) * star (n + 1) =
-      y * star (n + 1) := by
-    have hsub : y - (2 * n + 1) + (2 * n + 1) = y := Nat.sub_add_cancel hy
-    have hcon := congrArg (fun t => t * star (n + 1)) hsub
-    simpa only [Nat.add_mul] using hcon
-  have hs := star_relation_left n hn
-  simp only [pairWeight]
-  linarith [h, hs]
-
-private theorem reduce_right (n y z : ℕ) (hn : 6 ≤ n) (hz : 3 * n + 1 ≤ z) :
-    pairWeight n (y + 11, z - (3 * n + 1)) + (3 * n + 2) * star n =
-      pairWeight n (y, z) := by
-  have h : (z - (3 * n + 1)) * star (n + 2) + (3 * n + 1) * star (n + 2) =
-      z * star (n + 2) := by
-    have hsub : z - (3 * n + 1) + (3 * n + 1) = z := Nat.sub_add_cancel hz
-    have hcon := congrArg (fun t => t * star (n + 2)) hsub
-    simpa only [Nat.add_mul] using hcon
-  have hs := star_relation_right n hn
-  simp only [pairWeight]
-  linarith [h, hs]
-
-private theorem reduce_middle (n y z : ℕ) (hn : 6 ≤ n)
-    (hy : 2 * n - 10 ≤ y) (hz : 2 * n + 1 ≤ z) :
-    pairWeight n (y - (2 * n - 10), z - (2 * n + 1)) + (4 * n + 3) * star n =
-      pairWeight n (y, z) := by
-  have h0 : (y - (2 * n - 10)) * star (n + 1) + (2 * n - 10) * star (n + 1) =
-      y * star (n + 1) := by
-    have hsub : y - (2 * n - 10) + (2 * n - 10) = y := Nat.sub_add_cancel hy
-    have hcon := congrArg (fun t => t * star (n + 1)) hsub
-    simpa only [Nat.add_mul] using hcon
-  have h1 : (z - (2 * n + 1)) * star (n + 2) + (2 * n + 1) * star (n + 2) =
-      z * star (n + 2) := by
-    have hsub : z - (2 * n + 1) + (2 * n + 1) = z := Nat.sub_add_cancel hz
-    have hcon := congrArg (fun t => t * star (n + 2)) hsub
-    simpa only [Nat.add_mul] using hcon
-  have hs := star_relation_middle n hn
-  simp only [pairWeight]
-  linarith [h0, h1, hs]
-
-private theorem exists_canonical (n y z : ℕ) (hn : 6 ≤ n) (hy : y < 2 * n + 1)
-    (hz : z < 3 * n + 1) (hcorner : y < 2 * n - 10 ∨ z < 2 * n + 1) :
-    ∃ p : Canonical n, canonicalPair n p = (y, z) := by
-  by_cases hz0 : 2 * n + 1 ≤ z
-  · refine ⟨Sum.inr (Sum.inl (⟨y, by omega⟩, ⟨z - (2 * n + 1), by omega⟩)), ?_⟩
-    simp only [canonicalPair, Prod.mk.injEq]
-    refine ⟨trivial, by omega⟩
-  by_cases hz1 : n ≤ z
-  · refine ⟨Sum.inl (⟨y, hy⟩, ⟨z - n, by omega⟩), ?_⟩
-    simp only [canonicalPair, Prod.mk.injEq]
-    refine ⟨trivial, by omega⟩
-  by_cases hy0 : y < 11
-  · refine ⟨Sum.inr (Sum.inr (Sum.inl (⟨y, hy0⟩, ⟨z, by omega⟩))), rfl⟩
-  · refine ⟨Sum.inr (Sum.inr (Sum.inr (⟨y - 11, by omega⟩, ⟨z, by omega⟩))), ?_⟩
-    simp only [canonicalPair, Prod.mk.injEq]
-    refine ⟨by omega, trivial⟩
-
-private def leftPair (n : ℕ) (q : ℕ × ℕ) : ℕ × ℕ :=
-  ((2 * n + 1) + q.1, q.2 - n)
-
-private def rightPair (n : ℕ) (q : ℕ × ℕ) : ℕ × ℕ :=
-  (q.1 - 11, (3 * n + 1) + q.2)
-
-private def middlePair (n : ℕ) (q : ℕ × ℕ) : ℕ × ℕ :=
-  ((2 * n - 10) + q.1, (2 * n + 1) + q.2)
-
-private theorem leftPair_weight (n : ℕ) (hn : 6 ≤ n) (q : ℕ × ℕ) (hz : n ≤ q.2) :
-    pairWeight n (leftPair n q) = pairWeight n q + (n + 1) * star n := by
-  obtain ⟨y, z⟩ := q
-  have h := (reduce_left n ((2 * n + 1) + y) (z - n) hn (by omega)).symm
-  rw [show ((2 * n + 1) + y) - (2 * n + 1) = y by omega,
-    Nat.sub_add_cancel hz] at h
-  simpa only [leftPair, Prod.fst, Prod.snd] using h
-
-private theorem rightPair_weight (n : ℕ) (hn : 6 ≤ n) (q : ℕ × ℕ) (hy : 11 ≤ q.1) :
-    pairWeight n (rightPair n q) = pairWeight n q + (3 * n + 2) * star n := by
-  obtain ⟨y, z⟩ := q
-  have h := (reduce_right n (y - 11) ((3 * n + 1) + z) hn (by omega)).symm
-  rw [show (3 * n + 1) + z - (3 * n + 1) = z by omega,
-    Nat.sub_add_cancel hy] at h
-  simpa only [rightPair, Prod.fst, Prod.snd] using h
-
-private theorem middlePair_weight (n : ℕ) (hn : 6 ≤ n) (q : ℕ × ℕ) :
-    pairWeight n (middlePair n q) = pairWeight n q + (4 * n + 3) * star n := by
-  obtain ⟨y, z⟩ := q
-  have h := (reduce_middle n ((2 * n - 10) + y) ((2 * n + 1) + z) hn
-    (by omega) (by omega)).symm
-  rw [show ((2 * n - 10) + y) - (2 * n - 10) = y by omega,
-    show ((2 * n + 1) + z) - (2 * n + 1) = z by omega] at h
-  simpa only [middlePair, Prod.fst, Prod.snd] using h
-
-private def secondPairOf (n : ℕ) (q : ℕ × ℕ) : ℕ × ℕ :=
-  if n ≤ q.2 then (leftPair n q)
-  else if q.1 < 11 then (middlePair n q) else (rightPair n q)
-
-private theorem secondPairOf_weight (n : ℕ) (hn : 6 ≤ n) (q : ℕ × ℕ) :
-    pairWeight n (secondPairOf n q) = pairWeight n q + secondGap n q.1 q.2 * star n := by
-  unfold secondPairOf secondGap
-  split_ifs with hz hy
-  · rw [show (1 : ℕ) + n = n + 1 from Nat.add_comm 1 n]
-    exact leftPair_weight n hn q hz
-  · rw [show (3 : ℕ) + 4 * n = 4 * n + 3 from by omega]
-    exact middlePair_weight n hn q
-  · rw [show (2 : ℕ) + 3 * n = 3 * n + 2 from by omega]
-    exact rightPair_weight n hn q (Nat.le_of_not_gt hy)
-
-private theorem secondGap_pos (n y z : ℕ) : 0 < secondGap n y z := by
-  by_cases h1 : n ≤ z
-  · simp only [secondGap, ite_eq_left h1]
-    omega
-  · by_cases h2 : y < 11
-    · simp only [secondGap, ite_eq_right h1, ite_eq_left h2]
-      omega
-    · simp only [secondGap, ite_eq_right h1, ite_eq_right h2]
-      omega
-
-private def secondPair (n : ℕ) (p : Canonical n) : ℕ × ℕ :=
-  (secondPairOf n) (canonicalPair n p)
-
-private def secondWeight (n : ℕ) (p : Canonical n) : ℕ :=
-  secondGap n (canonicalPair n p).1 (canonicalPair n p).2 * star n +
-    pairWeight n (canonicalPair n p)
-
-private theorem secondPair_weight (n : ℕ) (hn : 6 ≤ n) (p : Canonical n) :
-    pairWeight n (secondPair n p) = secondWeight n p := by
-  change pairWeight n (secondPairOf n (canonicalPair n p)) = _
-  rw [secondPairOf_weight n hn]
-  simp only [secondWeight]
-  ring
-
-private theorem secondWeight_lt (n : ℕ) (p : Canonical n) :
-    pairWeight n (canonicalPair n p) < secondWeight n p := by
-  have hpos : 0 < secondGap n (canonicalPair n p).1 (canonicalPair n p).2 * star n :=
-    Nat.mul_pos (secondGap_pos n _ _) (star_pos n)
-  simp only [secondWeight]
-  omega
-
-private theorem pairWeight_of_rep {n N : ℕ} (u : StarRepresentation n N) :
-    pairWeight n u.val.2 ≤ N ∧ pairWeight n u.val.2 ≡ N [MOD star n] := by
-  rcases u with ⟨⟨x, y, z⟩, hu⟩
-  change pairWeight n (y, z) ≤ N ∧ pairWeight n (y, z) ≡ N [MOD star n]
-  have he : N = pairWeight n (y, z) + x * star n := by
-    simp only [pairWeight] at hu ⊢
-    omega
-  constructor
-  · omega
-  · rw [he]
-    simp [Nat.ModEq]
-
-private theorem exists_rep_of_pair {n N : ℕ} {q : ℕ × ℕ} (hle : pairWeight n q ≤ N)
-    (hm : pairWeight n q ≡ N [MOD star n]) : ∃ u : StarRepresentation n N, u.val.2 = q := by
-  obtain ⟨y, z⟩ := q
-  obtain ⟨x, hx⟩ := (Nat.modEq_iff_exists_eq_add hle).mp hm
-  refine ⟨⟨(x, y, z), ?_⟩, rfl⟩
-  simpa only [pairWeight, Nat.mul_comm (star n) x, Nat.add_left_comm, Nat.add_comm,
-    Nat.add_assoc] using hx.symm
-
-private theorem repCount_ge_of_pairs {n N k : ℕ} (q : Fin k → ℕ × ℕ)
-    (hi : Function.Injective q) (h : ∀ i, pairWeight n (q i) ≤ N ∧
-      pairWeight n (q i) ≡ N [MOD star n]) : k ≤ starRepCount n N := by
-  classical
-  have hex : ∀ i, ∃ u : StarRepresentation n N, u.val.2 = q i :=
-    fun i => exists_rep_of_pair (h i).1 (h i).2
-  choose f hf using hex
-  have hfin : Finite (StarRepresentation n N) := rep_finite n N
-  rw [starRepCount_eq_natCard, ← Nat.card_fin k]
-  refine Nat.card_le_card_of_injective f ?_
-  intro i j hij
-  apply hi
-  rw [← hf i, ← hf j, hij]
-
-private theorem repCount_le_of_pairs {n N k : ℕ} (q : Fin k → ℕ × ℕ)
-    (h : ∀ u : StarRepresentation n N, ∃ i, u.val.2 = q i) : starRepCount n N ≤ k := by
-  classical
-  choose f hf using h
-  rw [starRepCount_eq_natCard, ← Nat.card_fin k]
-  refine Nat.card_le_card_of_injective f ?_
-  intro u v he
-  have huv : u.val.2 = v.val.2 := by rw [hf u, hf v, he]
-  have hu := u.property
-  have hv := v.property
-  rw [huv] at hu
-  refine Subtype.ext (Prod.ext ?_ huv)
-  have hmul : u.val.1 * star n = v.val.1 * star n := by omega
-  exact Nat.eq_of_mul_eq_mul_right (star_pos n) hmul
 
 private def thirdGap (n y z : ℕ) : ℕ :=
   if n ≤ z then
@@ -565,7 +102,7 @@ private theorem thirdPair_weight (n : ℕ) (hn : 6 ≤ n) (c : Canonical n) :
           ite_eq_left (show (canonicalPair n c).1 < 11 by omega)]
       have hs2 : n ≤ (secondPair n c).2 := by
         rw [hseq]
-        change n ≤ (2 * n + 1) + (canonicalPair n c).2
+        change n ≤ (canonicalPair n c).2 + (2 * n + 1)
         omega
       rw [leftPair_weight n hn _ hs2, secondPair_weight n hn c]
       simp only [secondWeight, secondGap, ite_eq_right h1,
@@ -858,8 +395,8 @@ private theorem rep_le_two_iff_thirdWeight (n N : ℕ) (hn : 6 ≤ n) (c : Canon
     have hm1 : pairWeight n (secondPair n c) ≡ N [MOD star n] := by
       rw [secondPair_weight n hn c, secondWeight]
       exact (by simp [Nat.ModEq] :
-        secondGap n (canonicalPair n c).1 (canonicalPair n c).2 * star n +
-          pairWeight n (canonicalPair n c) ≡
+        pairWeight n (canonicalPair n c) +
+          secondGap n (canonicalPair n c).1 (canonicalPair n c).2 * star n ≡
             pairWeight n (canonicalPair n c) [MOD star n]).trans hm.symm
     have hm2 : pairWeight n (thirdPair n c) ≡ N [MOD star n] := by
       rw [thirdPair_weight n hn c, thirdWeight]
@@ -997,19 +534,19 @@ private theorem pairWeight_sum_twice (n : ℕ) :
         11 * (n * (n - 1)) + (2 * n - 10) * (n * (n - 1))) := by
   simp only [Fintype.sum_sum_type, Fintype.sum_prod_type, canonicalPair, pairWeight]
   simp only [show ∀ (i : Fin (2 * n + 1)) (j : Fin (n + 1)),
-      (j.val + n) * star (n + 2) + i.val * star (n + 1) =
+      i.val * star (n + 1) + (n + j.val) * star (n + 2) =
         (0 + i.val) * star (n + 1) + (n + j.val) * star (n + 2) from
       fun i j => by ring,
     show ∀ (i : Fin (2 * n - 10)) (j : Fin n),
-      (j.val + (2 * n + 1)) * star (n + 2) + i.val * star (n + 1) =
+      i.val * star (n + 1) + (2 * n + 1 + j.val) * star (n + 2) =
         (0 + i.val) * star (n + 1) + ((2 * n + 1) + j.val) * star (n + 2) from
       fun i j => by ring,
     show ∀ (i : Fin 11) (j : Fin n),
-      j.val * star (n + 2) + i.val * star (n + 1) =
+      i.val * star (n + 1) + j.val * star (n + 2) =
         (0 + i.val) * star (n + 1) + (0 + j.val) * star (n + 2) from
       fun i j => by ring,
     show ∀ (i : Fin (2 * n - 10)) (j : Fin n),
-      j.val * star (n + 2) + (i.val + 11) * star (n + 1) =
+      (11 + i.val) * star (n + 1) + j.val * star (n + 2) =
         (11 + i.val) * star (n + 1) + (0 + j.val) * star (n + 2) from
       fun i j => by ring]
   have hA := rectangle_sum_twice (star (n + 1)) (star (n + 2)) (2 * n + 1) (n + 1) 0 n
@@ -1030,13 +567,13 @@ private theorem thirdResidue_sum_twice (n : ℕ) (hn : 6 ≤ n) :
   exact fin_sum_twice (star n)
 
 private theorem thirdGap_sum_B (n : ℕ) :
-    (∑ p : Fin (2 * n - 10) × Fin n, thirdGap n p.1.val (p.2.val + (2 * n + 1))) =
+    (∑ p : Fin (2 * n - 10) × Fin n, thirdGap n p.1.val (2 * n + 1 + p.2.val)) =
       (2 * n - 10) * (n * (2 * n + 2)) := by
   have hconst : ∀ p : Fin (2 * n - 10) × Fin n,
-      thirdGap n p.1.val (p.2.val + (2 * n + 1)) = 2 * n + 2 := by
+      thirdGap n p.1.val (2 * n + 1 + p.2.val) = 2 * n + 2 := by
     intro p
-    simp only [thirdGap, ite_eq_left (by omega : n ≤ p.2.val + (2 * n + 1)),
-      ite_eq_right (by omega : ¬ p.2.val + (2 * n + 1) < 2 * n)]
+    simp only [thirdGap, ite_eq_left (by omega : n ≤ 2 * n + 1 + p.2.val),
+      ite_eq_right (by omega : ¬ 2 * n + 1 + p.2.val < 2 * n)]
   simp only [hconst, sum_const_prod]
 
 private theorem thirdGap_sum_C (n : ℕ) :
@@ -1050,38 +587,38 @@ private theorem thirdGap_sum_C (n : ℕ) :
   simp only [hconst, sum_const_prod]
 
 private theorem thirdGap_sum_D (n : ℕ) :
-    (∑ p : Fin (2 * n - 10) × Fin n, thirdGap n (p.1.val + 11) p.2.val) =
+    (∑ p : Fin (2 * n - 10) × Fin n, thirdGap n (11 + p.1.val) p.2.val) =
       (2 * n - 10) * (n * (4 * n + 3)) := by
   have hconst : ∀ p : Fin (2 * n - 10) × Fin n,
-      thirdGap n (p.1.val + 11) p.2.val = 4 * n + 3 := by
+      thirdGap n (11 + p.1.val) p.2.val = 4 * n + 3 := by
     intro p
     have hz := p.2.isLt
     simp only [thirdGap, ite_eq_right (by omega : ¬ n ≤ p.2.val),
-      ite_eq_left (by omega : 11 ≤ p.1.val + 11)]
+      ite_eq_left (by omega : 11 ≤ 11 + p.1.val)]
   simp only [hconst, sum_const_prod]
 
 private theorem thirdGap_sum_A (n : ℕ) (hn : 6 ≤ n) :
-    (∑ p : Fin (2 * n + 1) × Fin (n + 1), thirdGap n p.1.val (p.2.val + n)) =
+    (∑ p : Fin (2 * n + 1) × Fin (n + 1), thirdGap n p.1.val (n + p.2.val)) =
       n * ((2 * n - 10) * (3 * n + 2) + 11 * (4 * n + 3)) +
         (2 * n + 1) * (2 * n + 2) := by
   have hinner : ∀ y : Fin (2 * n + 1),
-      (∑ j : Fin (n + 1), thirdGap n y.val (j.val + n)) =
+      (∑ j : Fin (n + 1), thirdGap n y.val (n + j.val)) =
         n * (if 11 ≤ y.val then 3 * n + 2 else 4 * n + 3) + (2 * n + 2) := by
     intro y
-    rw [show (∑ j : Fin (n + 1), thirdGap n y.val (j.val + n)) =
-        (∑ j ∈ Finset.range (n + 1), thirdGap n y.val (j + n)) from
-      Fin.sum_univ_eq_sum_range (fun j => thirdGap n y.val (j + n)) (n + 1)]
-    have hsucc : (∑ j ∈ Finset.range (n + 1), thirdGap n y.val (j + n)) =
-        (∑ j ∈ Finset.range n, thirdGap n y.val (j + n)) +
+    rw [show (∑ j : Fin (n + 1), thirdGap n y.val (n + j.val)) =
+        (∑ j ∈ Finset.range (n + 1), thirdGap n y.val (n + j)) from
+      Fin.sum_univ_eq_sum_range (fun j => thirdGap n y.val (n + j)) (n + 1)]
+    have hsucc : (∑ j ∈ Finset.range (n + 1), thirdGap n y.val (n + j)) =
+        (∑ j ∈ Finset.range n, thirdGap n y.val (n + j)) +
           thirdGap n y.val (n + n) :=
       Finset.sum_range_succ _ _
     rw [hsucc]
     have h1 : ∀ j ∈ Finset.range n,
-        thirdGap n y.val (j + n) = (if 11 ≤ y.val then 3 * n + 2 else 4 * n + 3) := by
+        thirdGap n y.val (n + j) = (if 11 ≤ y.val then 3 * n + 2 else 4 * n + 3) := by
       intro j hj
       rw [Finset.mem_range] at hj
-      simp only [thirdGap, ite_eq_left (by omega : n ≤ j + n),
-        ite_eq_left (by omega : j + n < 2 * n)]
+      simp only [thirdGap, ite_eq_left (by omega : n ≤ n + j),
+        ite_eq_left (by omega : n + j < 2 * n)]
     have h2 : thirdGap n y.val (n + n) = 2 * n + 2 := by
       simp only [thirdGap, ite_eq_left (by omega : n ≤ n + n),
         ite_eq_right (by omega : ¬ n + n < 2 * n)]
