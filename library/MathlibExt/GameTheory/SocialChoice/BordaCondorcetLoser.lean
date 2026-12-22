@@ -30,7 +30,9 @@ majority is not among the candidates with maximum Borda score. Here a ballot giv
 one point for each alternative ranked below that candidate. Karlin and Peres instead assign one
 point to the last-ranked alternative.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), version dated December 13, 2016, §13.6, p. 222. -/
+Source: Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+version dated December 13, 2016, §13.6, p. 222. -/
 theorem notMem_bordaWinners_of_condorcetLoser {A I : Type*} [Fintype A] [Nontrivial A]
     [DecidableEq A] [Fintype I] (P : Profile A I) (a : A)
     (h : ∀ b, b ≠ a → MajorityPrefers P b a) : a ∉ winners (fun x ↦ (bordaScore P x : ℤ)) := by
