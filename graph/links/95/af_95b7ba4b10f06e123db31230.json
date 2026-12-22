@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/relative-fargues-fontaine-rings/period-sheaf.md"}], "id": "af_95b7ba4b10f06e123db31230", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeFarguesFontaineRings.PeriodSheaf"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/inventory-dynamics-with-backlogging/on-hand-sub-backlog.md"}], "id": "af_e8cb193db581a0d130cfe67b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Inventory.onHand_sub_backlog"}}]}

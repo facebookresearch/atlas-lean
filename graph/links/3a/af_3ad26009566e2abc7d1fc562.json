@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cotangent/cotangent-map-tensor.md"}], "id": "af_3ad26009566e2abc7d1fc562", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.cotangentMap_tensor"}}]}

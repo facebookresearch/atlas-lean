@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/functional-graphs/recurrent-period-dvd-iff.md"}], "id": "af_51ffb8c35ed1d06204f389d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Function.recurrentPeriod_dvd_iff"}}]}

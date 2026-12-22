@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/euler-tour-tree/size.md"}], "id": "af_979bce6415c2ecad8cfdf9f3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EulerTourTree.Tree.size"}}]}

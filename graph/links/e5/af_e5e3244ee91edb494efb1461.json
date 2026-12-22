@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/call-by-value-safety-for-pure-system-f/canonical-lam.md"}], "id": "af_e5e3244ee91edb494efb1461", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Typing.canonical_lam"}}]}

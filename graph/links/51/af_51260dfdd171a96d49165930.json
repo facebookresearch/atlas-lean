@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/truss-equilibrium-load-envelopes-and-load-infere/box-lower-le-dot-product.md"}], "id": "af_51260dfdd171a96d49165930", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.LoadEnvelope.boxLower_le_dotProduct"}}]}

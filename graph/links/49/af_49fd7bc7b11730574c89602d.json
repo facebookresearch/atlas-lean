@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/euler-bernoulli-beam-under-uniform-load/quartic-fun.md"}], "id": "af_49fd7bc7b11730574c89602d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.quarticFun"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/stabilized-general-linear-groups-and-matrix-comm/lower-unit-inv.md"}], "id": "af_b236817f5a94fb48701bf3ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.BlockElementary.lowerUnit_inv"}}]}

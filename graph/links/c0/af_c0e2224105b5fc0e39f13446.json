@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/principal-component-analysis/ordered-eigenvalues-antitone.md"}], "id": "af_c0e2224105b5fc0e39f13446", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.PCA.orderedEigenvalues_antitone"}}]}

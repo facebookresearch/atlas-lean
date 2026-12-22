@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/kaluza-s-theorem-on-reciprocal-power-series/kaluza-coeff-inv-bounds.md"}], "id": "af_0b8a90804d7be23ebde73e05", "object": [{"location": {"declaration": "MathlibExt.Algebra.PowerSeries.KaluzaCoefficientBoundsWanted.kaluza_coeff_inv_bounds"}}]}

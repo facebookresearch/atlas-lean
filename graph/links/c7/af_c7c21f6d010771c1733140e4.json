@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/kelvin-to-celsius.md"}], "id": "af_c7c21f6d010771c1733140e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantityCalculus.kelvinToCelsius"}}]}

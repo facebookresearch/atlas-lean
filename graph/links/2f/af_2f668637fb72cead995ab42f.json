@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/routing-and-shortest-paths/two-layer-routing/rect-included.md"}], "id": "af_2f668637fb72cead995ab42f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TwoLayerMultipleModuleRouting.RectIncluded"}}]}

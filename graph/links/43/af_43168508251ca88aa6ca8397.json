@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/e-values-and-e-processes/le-e-bhindex.md"}], "id": "af_43168508251ca88aa6ca8397", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.le_eBHIndex"}}]}

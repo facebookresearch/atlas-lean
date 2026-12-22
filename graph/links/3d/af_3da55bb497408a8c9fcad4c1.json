@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/artanh-div-le-one-div-one-sub-sq.md"}], "id": "af_3da55bb497408a8c9fcad4c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.artanh_div_le_one_div_one_sub_sq"}}]}

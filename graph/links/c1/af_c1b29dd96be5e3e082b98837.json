@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/frames-in-hilbert-spaces/frame-operator-comp-frame-operator-inv.md"}], "id": "af_c1b29dd96be5e3e082b98837", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.FiniteFrame.frameOperator_comp_frameOperatorInv"}}]}

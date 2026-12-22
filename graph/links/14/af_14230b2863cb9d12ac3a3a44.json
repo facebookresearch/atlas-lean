@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/dirichlet-l-functions/lacunary-absolute-boundary.md"}], "id": "af_14230b2863cb9d12ac3a3a44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.lacunary_absolute_boundary"}}]}

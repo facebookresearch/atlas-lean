@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/facial-dart-sets-jordan/fsp-canonical-is-pair.md"}], "id": "af_5d784348cda42167d64d5427", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.fsp_canonical_isPair"}}]}

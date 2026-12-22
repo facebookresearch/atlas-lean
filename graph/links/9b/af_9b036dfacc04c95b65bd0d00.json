@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/eq-of-abs-sub-le-mul.md"}], "id": "af_9b036dfacc04c95b65bd0d00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.eq_of_abs_sub_le_mul"}}]}

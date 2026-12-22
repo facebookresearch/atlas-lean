@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-02/gallai-roy-theorem-on-orientations-and-chromatic/longest-path-order.md"}], "id": "af_5b5a0ee8e99e246c5a7acc40", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Digraph.longestPathOrder"}}]}
