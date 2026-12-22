@@ -25,3 +25,4 @@
 - [Vertex-disjoint pairs](vertex-disjoint.md)
 - [Matching invariant of the vertex cover scan](exists-matching-vertex-cover-scan.md)
 - [The edges APPROX-VERTEX-COVER takes form a maximal matching of the listed pairs](approx-vertex-cover-matching.md)
+- [Baker's theorem: shifting-technique PTAS for NP-hard optimization on planar graphs](baker-shifting-planar-ptas.md)

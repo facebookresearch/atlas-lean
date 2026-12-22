@@ -16,3 +16,4 @@ Finite fields and polynomials over them: irreducible and primitive polynomials, 
 - [The number of primitive polynomials of each degree](card-primitive-polynomials-nat-degree.md)
 - [Rabin’s exact count of shifts separating two field elements](card-rabin-separating-shifts.md)
 - [Projective point count of the Hermitian curve over a quadratic finite field](hermitian-projective-curve-point-count.md)
+- [Factoring polynomials over finite fields](factoring-polynomials-over-finite-fields/README.md)
