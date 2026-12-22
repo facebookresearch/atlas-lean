@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/card-linear-extensions-of-is-empty.md"}], "id": "af_8a6683499bc29aa6289b22f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.card_linearExtensions_of_isEmpty"}}]}

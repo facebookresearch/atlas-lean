@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/list-colorings-and-choosability/choosability/disproved-lower-bound.md"}], "id": "af_ac0ff529c228e033ca500b63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem753Wanted.disprovedLowerBound"}}]}

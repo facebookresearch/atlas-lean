@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/random-coverings-of-the-circle/covers-circle-iff.md"}], "id": "af_0d3c857d1de87f106a8245b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RandomCircleArcs.coversCircle_iff"}}]}

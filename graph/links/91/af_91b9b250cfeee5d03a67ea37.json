@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/hardy-weinberg-law/tendsto-rejects-of-margin-lt.md"}], "id": "af_91b9b250cfeee5d03a67ea37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.XChromosomalHWEAsymptotics.tendsto_rejects_of_margin_lt"}}]}

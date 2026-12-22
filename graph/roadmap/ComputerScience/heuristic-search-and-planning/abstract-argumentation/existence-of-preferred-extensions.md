@@ -24,7 +24,7 @@ Credulous acceptance is always possible: any admissible position can be enlarged
 
 ## Proof depends on
 
-- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 
 ## Expansion

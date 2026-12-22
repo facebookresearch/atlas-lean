@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/selective-sweeps/gamete-freq-swap.md"}], "id": "af_bb31bc43e4607f9a4d1bbc4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.KimNielsenOmega.gameteFreq_swap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/message-sequence-chart-graphs/path-chart.md"}], "id": "af_75d33cedb2620ab346ce0505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MessageSequenceCharts.Graph.pathChart"}}]}

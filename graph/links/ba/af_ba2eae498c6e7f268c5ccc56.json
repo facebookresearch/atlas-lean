@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/y-fast-trie/group-ordered-chunk-groups.md"}], "id": "af_ba2eae498c6e7f268c5ccc56", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GroupedYFastTrie.groupOrdered_chunkGroups"}}]}

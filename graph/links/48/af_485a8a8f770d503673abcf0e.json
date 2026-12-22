@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/heap-parent-lt-size.md"}], "id": "af_485a8a8f770d503673abcf0e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.heapParent_lt_size"}}]}

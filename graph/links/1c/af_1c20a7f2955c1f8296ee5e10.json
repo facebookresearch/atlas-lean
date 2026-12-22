@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/expansions-of-presburger-arithmetic/prenex-to-real.md"}], "id": "af_1c20a7f2955c1f8296ee5e10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.ScalarPresburgerArithmeticWanted.prenexToReal"}}]}

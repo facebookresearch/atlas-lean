@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/embedding-projection-pairs/emb-injective.md"}], "id": "af_930c15c87563b82d80134958", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OmegaCompletePartialOrder.EmbeddingProjectionPair.emb_injective"}}]}

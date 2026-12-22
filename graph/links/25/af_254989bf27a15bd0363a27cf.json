@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/which-plane-domains-admit-the-complex-plane-as-a-universal-cover.md"}], "id": "af_254989bf27a15bd0363a27cf", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Complex.isCoveringMap_exp", "relation": "weaker"}]}}}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/transfinite-union/chain-is-well-order-continuous.md"}], "id": "af_7f954e3a8f37bb0ffc44db10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.chain_isWellOrderContinuous"}}]}

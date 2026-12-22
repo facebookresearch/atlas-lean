@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/rellich-kondrachov-theorem/rellich-ball-abs.md"}], "id": "af_75f9ad68d8b4796af75cadfa", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.RellichKondrachov.rellichBall_abs"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/halted-map-state-iff.md"}], "id": "af_db9b49e7acad79f192ee1c5e", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.halted_mapState_iff"}}]}

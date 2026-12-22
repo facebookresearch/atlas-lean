@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/diversity-ratio-gamma-lethal-dfe.md"}], "id": "af_17b54d72ae6228de721ad00e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GammaLethalDFE.diversityRatio_gammaLethalDFE"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/hardy-space/norm-sq-szego-coeff.md"}], "id": "af_e8d497d04d4b714b02bd9bbb", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HardySpace.norm_sq_szego_coeff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/godsil-mckay-switching/godsil-mc-kay-switch.md"}], "id": "af_6f01819342890dfab313a349", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.godsilMcKaySwitch"}}]}

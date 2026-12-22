@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/condition-coverage.md"}], "id": "af_bdf0746f596816271fd5386d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Testing.ControlFlowCoverage.ConditionCoverage"}}]}

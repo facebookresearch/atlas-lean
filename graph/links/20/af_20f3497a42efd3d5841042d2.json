@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/local-distributed-algorithms/legit-at-quadratic-bound.md"}], "id": "af_20f3497a42efd3d5841042d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TokenRing.legit_at_quadratic_bound"}}]}

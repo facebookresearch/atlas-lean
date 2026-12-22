@@ -14,7 +14,7 @@ with $a$ an affine variable, and specialize at $y=m$ only after saturation. Incl
 ## Proof depends on
 
 - [Saturated closure of an algebraic critical piece](saturated-closure-of-a-critical-piece.md)
-- [Logarithmic minors on a critical stratum](logarithmic-minors-on-a-critical-stratum.md)
+- [Logarithmic minors on a critical stratum](logarithmic-minor-test-on-a-critical-stratum.md)
 - [Ratio](../../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/the-structure-morphism-of-projective-space-over/ratio.md)
 - [Affine Open Cover](../../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/the-structure-morphism-of-projective-space-over/affine-open-cover.md)
 - [Continuity of projective coordinate ratios](../../../../../Topology/topological-spaces/topology-of-projective-spaces/continuous-on-ratio.md)

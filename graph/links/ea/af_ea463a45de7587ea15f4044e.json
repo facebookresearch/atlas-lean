@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/of-mealy.md"}], "id": "af_ea463a45de7587ea15f4044e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.OmegaFiniteStateRealizable.of_mealy"}}]}

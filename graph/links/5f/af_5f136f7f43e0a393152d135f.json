@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/single-tape-co-recognizable.md"}], "id": "af_5f136f7f43e0a393152d135f", "object": [{"location": {"declaration": "Cslib.Decidability.SingleTapeCoRecognizable"}}]}
