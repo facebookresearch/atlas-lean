@@ -23,19 +23,25 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Geometry.PlatonicClassification` — platonic_classification (manifest `manifests/problems/platonic_classification.toml`, rev 1, submitter Kim Morrison, status archived) —
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Geometry.PlatonicClassification` —
+platonic_classification (manifest `manifests/problems/platonic_classification.toml`, rev 1,
+submitter Kim Morrison, status archived) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.Geometry.PlatonicClassificationWanted` namespace. Mathematical
-statements are unchanged. Source: Euclid, Elements, Book XIII (~300 BC, p_3 = 5); L. Schläfli, Theorie der vielfachen Kontinuität (1852, posthumous publication; p_4 = 6, p_d = 3 for d ≥ 5). Listed as §42 in O. Knill, Some Fundamental Theorems in Mathematics (https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf).
+and placed the declarations in the `MathlibExt.Geometry.PlatonicClassificationWanted` namespace.
+Mathematical statements are unchanged. Source: Euclid, Elements, Book XIII (~300 BC, p_3 = 5);
+L. Schläfli, Theorie der vielfachen Kontinuität (1852, posthumous publication; p_4 = 6, p_d = 3
+for d ≥ 5). Listed as §42 in O. Knill, Some Fundamental Theorems in Mathematics
+(https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf).
 -/
 module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Geometry.Polytope.Projection
 
 @[expose] public section
 
@@ -65,49 +71,12 @@ of mathlib.
 
 open scoped Topology
 
-/-- **Ambient Euclidean space of the Platonic classification.** For a natural number $n$, the real
-Euclidean space $\mathbb{R}^n$: $n$-tuples of reals with the standard inner product and norm. -/
-abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+section
 
-/-- **Convex polytope.** A convex polytope in $\mathbb{R}^n$ is given by its vertex set: a finite
-nonempty set $V \subseteq \mathbb{R}^n$ that equals the set of extreme points of its convex hull
-$\operatorname{conv}(V)$. The polytope itself is the convex set $\operatorname{conv}(V)$. -/
-structure ConvexPolytope (n : ℕ) where
-  vertices : Finset (E n)
-  vertices_nonempty : vertices.Nonempty
-  vertices_eq_extremePoints :
-    (vertices : Set (E n)) =
-      Set.extremePoints ℝ (convexHull ℝ ((vertices : Set (E n))))
+-- The existing public names include both the ATLAS and the original `Geometry` namespace.
+set_option linter.dupNamespace false
 
 namespace ConvexPolytope
-
-/-- **Underlying set of a convex polytope.** The underlying set of a convex polytope $P$ in
-$\mathbb{R}^n$ is the convex hull of its vertex set. -/
-def toSet {n : ℕ} (P : ConvexPolytope n) : Set (E n) :=
-  convexHull ℝ ((P.vertices : Set (E n)))
-
-/-- **Dimension of a convex polytope.** The dimension of a convex polytope
-$P \subseteq \mathbb{R}^n$ is its affine dimension: the dimension of the real vector space
-spanned by the differences $x - y$ of points $x, y \in P$. -/
-noncomputable def dim {n : ℕ} (P : ConvexPolytope n) : ℕ :=
-  Module.finrank ℝ (vectorSpan ℝ P.toSet)
-
-/-- **Full-dimensional convex polytope.** A convex polytope $P \subseteq \mathbb{R}^n$ is
-full-dimensional if its dimension equals $n$. -/
-def IsFullDim {n : ℕ} (P : ConvexPolytope n) : Prop := P.dim = n
-
-/-- **Face of a convex polytope.** A face of a convex polytope $P \subseteq \mathbb{R}^n$ is a
-nonempty set of the form $\{x \in P : \ell(y) \le \ell(x) \text{ for all } y \in P\}$ for some
-linear functional $\ell$ on $\mathbb{R}^n$, that is, the set of points where $\ell$ attains its
-maximum over $P$. Taking $\ell = 0$ shows that $P$ itself is a face. -/
-def IsFace {n : ℕ} (P : ConvexPolytope n) (F : Set (E n)) : Prop :=
-  IsExposed ℝ P.toSet F ∧ F.Nonempty
-
-/-- **Affine dimension of a set.** For a subset $F \subseteq \mathbb{R}^n$, its affine dimension is
-the dimension of the real vector space spanned by the differences $x - y$ with $x, y \in F$.
-The empty set and every single point get dimension $0$. -/
-noncomputable def faceDim {n : ℕ} (F : Set (E n)) : ℕ :=
-  Module.finrank ℝ (vectorSpan ℝ F)
 
 /-- **Flag of a convex polytope.** A flag of a convex polytope $P \subseteq \mathbb{R}^n$ is a
 sequence $F_0, F_1, \dots, F_{n-1}$ of faces of $P$ such that each $F_k$ has affine dimension $k$
@@ -167,6 +136,8 @@ $p_d = \infty$ when there are infinitely many classes. -/
 noncomputable def platonicCount (d : ℕ) : ℕ∞ :=
   Set.encard {S : Set (regularPolytopes d) |
     ∃ P, S = {Q : regularPolytopes d | regularSimilar d P Q}}
+
+end
 
 /- **Platonic classification.** `p = (p_2, p_3, p_4, p_5, …) = (∞, 5, 6, 3, 3, 3, …)`. -/
 /-- **Classification of the Platonic polytopes.** For $d \in \mathbb{N}$ let $p_d \in

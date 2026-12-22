@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Geometry.Polytope.Projection
 public import WantedExt.Geometry.PlatonicClassificationWanted
 public import Mathlib
 
@@ -22,17 +23,10 @@ open scoped InnerProductSpace
 def IsFacet (P : ConvexPolytope 3) (f : Set (E 3)) : Prop :=
   P.IsFace f ∧ ConvexPolytope.faceDim f + 1 = P.dim
 
-def IsPolyEdge (P : ConvexPolytope 3) (e : Set (E 3)) : Prop :=
-  P.IsFace e ∧ ConvexPolytope.faceDim e = 1
-
 noncomputable def vertexAverage (P : ConvexPolytope 3) (s : Set (E 3)) : E 3 := by
   classical
   exact ((P.vertices.filter (· ∈ s)).card : ℝ)⁻¹ •
     ∑ v ∈ P.vertices.filter (· ∈ s), v
-
-def IsOutwardNormal (P : ConvexPolytope 3) (f : Set (E 3)) (n : E 3) : Prop :=
-  ‖n‖ = 1 ∧ (∀ w ∈ vectorSpan ℝ f, ⟪n, w⟫_ℝ = 0) ∧
-    ∀ x ∈ P.toSet, ∀ y ∈ f, ⟪n, x - y⟫_ℝ ≤ 0
 
 def IsClockwiseTangent (P : ConvexPolytope 3) (e f : Set (E 3)) (v : E 3) : Prop :=
   ‖v‖ = 1 ∧ v ∈ vectorSpan ℝ e ∧
