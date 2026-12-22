@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/bilateral-shift/mul-star-zpow.md"}], "id": "af_9c5b9c403612677ae5317f27", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BilateralShiftSpectrum.mul_star_zpow"}}]}

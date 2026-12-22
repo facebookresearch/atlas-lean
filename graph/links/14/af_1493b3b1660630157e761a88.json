@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/lattices-and-point-patterns/crystallography/bravais-lattices-and-lattice-relabeling/lattice-vector.md"}], "id": "af_1493b3b1660630157e761a88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.latticeVector"}}]}

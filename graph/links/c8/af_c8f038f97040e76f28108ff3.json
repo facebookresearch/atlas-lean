@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/functional-completeness/eval-bool-to-imp-bot.md"}], "id": "af_c8f038f97040e76f28108ff3", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.evalBool_toImpBot"}}]}

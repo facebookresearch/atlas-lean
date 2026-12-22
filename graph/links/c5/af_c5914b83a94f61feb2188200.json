@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/seq-run-state-eq.md"}], "id": "af_c5914b83a94f61feb2188200", "object": [{"location": {"declaration": "Cslib.Automata.MealyMachine.seq_runState_eq"}}]}

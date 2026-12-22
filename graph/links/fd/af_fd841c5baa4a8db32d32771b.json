@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/mem-reachable-iff.md"}], "id": "af_fd841c5baa4a8db32d32771b", "object": [{"location": {"declaration": "Cslib.Automata.EncodedNFA.mem_reachable_iff"}}]}

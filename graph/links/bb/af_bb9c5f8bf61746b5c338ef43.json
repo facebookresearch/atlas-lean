@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-sfunctor-maps/multi-sdiagonal-map-app.md"}], "id": "af_bb9c5f8bf61746b5c338ef43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinitySFunctorMaps.multiSDiagonalMap_app"}}]}

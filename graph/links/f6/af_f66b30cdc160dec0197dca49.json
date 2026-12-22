@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/is-crossing.md"}], "id": "af_f66b30cdc160dec0197dca49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.BookThicknessOfSubdivisionsWanted.IsCrossing"}}]}

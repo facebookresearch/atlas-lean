@@ -16,7 +16,7 @@ The proof has two independent parts: [WEIGHTED RADIUS with 0/1 lengths belongs t
 - [WEIGHTED RADIUS with 0/1 lengths belongs to NP for `K = 1`](weighted-radius-zero-one-mem-np.md)
 - [SAT reduces to WEIGHTED RADIUS with 0/1 lengths for `K = 1`](sat-dec-poly-many-one-red-weighted-radiu.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

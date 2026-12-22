@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/backward-clm-pow-coe.md"}], "id": "af_bcddb0dfeba33073006af09f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.backwardCLM_pow_coe"}}]}

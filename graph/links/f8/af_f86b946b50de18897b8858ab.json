@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/discrete-jordan-separation-variant/djfx-walk-hits.md"}], "id": "af_f86b946b50de18897b8858ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.djfx_walk_hits"}}]}

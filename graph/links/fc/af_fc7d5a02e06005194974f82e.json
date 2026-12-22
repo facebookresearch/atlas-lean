@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/cum-rate-exp-size.md"}], "id": "af_fc7d5a02e06005194974f82e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.GrowingPopulationSFS.cumRate_expSize"}}]}

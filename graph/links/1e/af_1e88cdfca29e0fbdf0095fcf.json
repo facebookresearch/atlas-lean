@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/kramers-wannier/face-region-form-of-the-inside-of-a-closed-latti/fwr-face-inside.md"}], "id": "af_1e88cdfca29e0fbdf0095fcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Walls.fwr_faceInside"}}]}

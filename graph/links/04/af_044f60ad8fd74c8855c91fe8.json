@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-separates/obs-orbit-reachable-of-connected.md"}], "id": "af_044f60ad8fd74c8855c91fe8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.obs_orbitReachable_of_connected"}}]}

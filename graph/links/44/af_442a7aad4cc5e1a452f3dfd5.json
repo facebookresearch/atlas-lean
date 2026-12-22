@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/divisible-resource-allocation/is-price-anticipating-equilibrium-iff.md"}], "id": "af_442a7aad4cc5e1a452f3dfd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.Kelly.Model.isPriceAnticipatingEquilibrium_iff"}}]}

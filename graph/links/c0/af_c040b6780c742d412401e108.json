@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/compatible-dmc-histories/mutation-weight.md"}], "id": "af_c040b6780c742d412401e108", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.DMC.mutationWeight"}}]}

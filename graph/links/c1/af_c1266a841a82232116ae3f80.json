@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/distribution-freeness-of-ranks/wilcoxon-signed-rank/coordinate-sign-flip.md"}], "id": "af_c1266a841a82232116ae3f80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.WilcoxonSignOrbit.coordinateSignFlip"}}]}

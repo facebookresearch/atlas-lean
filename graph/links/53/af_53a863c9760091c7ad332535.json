@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-parity-weight-spectrum.md"}], "id": "af_53a863c9760091c7ad332535", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.random_parity_weight_spectrum"}}]}

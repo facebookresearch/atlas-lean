@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/ac-power-injections-and-network-losses/node-complex-power.md"}], "id": "af_294a44c065271ace796af71a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ACInjectionLossBalance.nodeComplexPower"}}]}

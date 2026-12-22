@@ -4,10 +4,6 @@ Let $n \ge 1$ and $d$ be natural numbers. If $f(w_1, \dots, w_n)$ lies in $M^d_n
 homogeneous polynomials of degree $d$ with nonnegative coefficients and M-convex support, then
 the polynomial $f(w_1, \dots, w_{n-1}, w_n + w_{n+1})$ in $n + 1$ variables lies in $M^d_{n+1}$.
 
-## Depends on
-
-- [Homogeneous polynomials with M-convex support](m.md)
-
 ## Sources
 
 - As cited in P. Brändén and J. Huh, *Lorentzian polynomials*, arXiv:1902.03719v8, proof of

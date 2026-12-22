@@ -10,7 +10,7 @@ Thus differentiating on the input side introduces a minus sign, even though the 
 
 - [The full derivative of a distribution](../../distributional-derivatives/exists-fderiv-distribution.md): the kernels use distributional coordinate derivatives.
 - [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md): continuity on tests is part of the distribution hypothesis.
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use real smooth compactly supported tests, on $\mathbb R^d$ for $u,v$ and on $\mathbb R^{2d}$ for $\Phi$.
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use real smooth compactly supported tests, on $\mathbb R^d$ for $u,v$ and on $\mathbb R^{2d}$ for $\Phi$.
 
 ## Proof depends on
 

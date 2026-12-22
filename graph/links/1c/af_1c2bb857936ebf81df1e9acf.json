@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/binary-tensor-power/binary-tensor-power-map-succ.md"}], "id": "af_1c2bb857936ebf81df1e9acf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.binaryTensorPower_map_succ"}}]}

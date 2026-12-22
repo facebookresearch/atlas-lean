@@ -14,7 +14,7 @@ Over a field $K$ with a valuation $\mathrm{val} : K \to \mathbb{R} \cup \{\infty
 
 ## Related topics
 
-- [Bernstein's theorem on sparse polynomial systems](../bernstein-s-theorem-on-sparse-polynomial-systems/README.md): Newton polytopes and mixed volumes, the polyhedral side of the same picture; tropical hypersurfaces are dual to regular subdivisions of Newton polytopes.
+- [Bernstein's theorem on sparse polynomial systems](../degrees-intersections-and-resultants/bernstein-s-theorem-on-sparse-polynomial-systems/README.md): Newton polytopes and mixed volumes, the polyhedral side of the same picture; tropical hypersurfaces are dual to regular subdivisions of Newton polytopes.
 - [Newton polygon](../../../Algebra/polynomials/newton-polygon/README.md): the Newton polygon of a bivariate polynomial, whose regular subdivisions are dual to plane tropical curves.
 - [Valuation rings](../../../RingTheory/valuation-rings/README.md): the valued fields over which tropicalization is defined.
 - [Gröbner bases](../../../RingTheory/ideals-and-constructions/gr-bner-bases/README.md): the initial ideals $\mathrm{in}_w(I)$ of the second description of a tropical variety in the Fundamental Theorem come from Gröbner theory with weight vectors.

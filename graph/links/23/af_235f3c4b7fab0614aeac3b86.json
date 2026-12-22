@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/paintbox-partitions-of-a-finite-set/measurable-weight-paint-matrix.md"}], "id": "af_235f3c4b7fab0614aeac3b86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Paintbox.measurable_weightPaintMatrix"}}]}

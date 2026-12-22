@@ -4,15 +4,15 @@ Let an $r \times c$ table of counts $N_{jk}$ ($r, c \ge 2$) be multinomial with 
 
 ## Depends on
 
-- [Multinomial distribution](../../distributions/discrete/multinomial-distribution/multinomial.md)
-- [Chi-square distribution](../../distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Multinomial distribution](../../distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
+- [Chi-square distribution](../../distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 - [Pearson's chi-square statistic for independence in a two-way table](pearson-chi-square-statistic-for-independence-in-a-two-way-table.md)
 - [Pearson's chi-square statistic](pearson-s-chi-square-goodness-of-fit-test/pearson-statistic.md)
 
 ## Proof depends on
 
 - [Cell counts of n i.i.d. draws are multinomial](../exact-binomial-tests-and-the-clopper-pearson-int/conditional-binomial-tests/has-law-counts-multinomial.md)
-- [Convergence in distribution depends only on the laws of the terms](../../statistical-estimation/asymptotic-normality-of-maximum-likelihood/congr-map.md)
+- [Convergence in distribution depends only on the laws of the terms](../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/congr-map.md)
 - [Pearson's chi-square theorem with estimated parameters](pearson-s-chi-square-goodness-of-fit-test/tendsto-in-distribution-pearson-statisti-3.md)
 - [Margin frequencies solve the modified minimum chi-square equations of the independence model](margin-frequencies-solve-the-minimum-chi-square-equations-of-independence.md)
 

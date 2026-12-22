@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/schreier-sets/colored-schreier-multiset-count-eq-sum-p.md"}], "id": "af_2cc7cc2ab27aa1bdc763e4d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.coloredSchreierMultisetCount_eq_sum_powersetCard"}}]}

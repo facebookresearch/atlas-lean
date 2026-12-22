@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/scalar-right/opposite-module-to-smul.md"}], "id": "af_2ca94b4b0e1d8bda9e08d8ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarRight.oppositeModule_toSMul"}}]}
