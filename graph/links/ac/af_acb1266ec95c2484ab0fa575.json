@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/p-divisible-groups/pdivisible-base-change-models/pullback-monoidal.md"}], "id": "af_acb1266ec95c2484ab0fa575", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PDivisibleBaseChangeModels.pullbackMonoidal"}}]}

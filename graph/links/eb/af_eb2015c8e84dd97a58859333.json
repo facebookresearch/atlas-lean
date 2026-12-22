@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/resource-constrained-scheduling/task.md"}], "id": "af_eb2015c8e84dd97a58859333", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling.Task"}}]}

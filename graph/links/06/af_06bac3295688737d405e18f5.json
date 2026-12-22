@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/wins.md"}], "id": "af_06bac3295688737d405e18f5", "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.Lamport.Forger.Wins"}}]}

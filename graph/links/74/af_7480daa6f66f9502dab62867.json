@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/complete-combustion-and-the-adiabatic-flame-temp/enthalpy-residual-inlet.md"}], "id": "af_7480daa6f66f9502dab62867", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionPorts.enthalpyResidual_inlet"}}]}

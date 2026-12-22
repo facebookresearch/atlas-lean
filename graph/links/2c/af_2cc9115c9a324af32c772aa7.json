@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplex/to-sset-obj-equiv-map-apply.md"}], "id": "af_2cc9115c9a324af32c772aa7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.toSSetObjEquiv_map_apply"}}]}

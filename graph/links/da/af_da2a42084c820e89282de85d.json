@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coherence/balanced-coefficient-chain-map-naturalit.md"}], "id": "af_da2a42084c820e89282de85d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.balancedCoefficientChainMap_naturality"}}]}

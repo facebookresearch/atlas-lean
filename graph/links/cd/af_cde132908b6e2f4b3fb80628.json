@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/cycle-invariant-bump-and-pay-sum-eq-thre.md"}], "id": "af_cde132908b6e2f4b3fb80628", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyFictitiousPlay.cycleInvariant_bump_and_paySum_eq_three"}}]}

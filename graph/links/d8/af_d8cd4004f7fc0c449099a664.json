@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/autonomous-experiment-planning/route-score-mono.md"}], "id": "af_d8cd4004f7fc0c449099a664", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.SyntheticRouteScore.routeScore_mono"}}]}

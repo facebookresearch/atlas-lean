@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/zhang-zagier-height/zhang-zagier-sublevel-set.md"}], "id": "af_f78d827817c7b8c0628fae19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Height.zhangZagierSublevelSet"}}]}

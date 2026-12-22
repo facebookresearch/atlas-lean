@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/positive-nat-homology/positive-restriction-homology-iso-natura.md"}], "id": "af_f6352977836d778205106cf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.positiveRestrictionHomologyIso_naturality"}}]}

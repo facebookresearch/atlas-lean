@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/merge-parts.md"}], "id": "af_19daf77b07f640a57df1130d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finpartition.mergeParts"}}]}

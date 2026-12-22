@@ -16,7 +16,7 @@ The inclusions compare time bounds, once NP is identified with $\mathrm{NTIME}[n
 
 ## Proof depends on
 
-- [Nondeterministic time hierarchy](../../hierarchy-theorems-and-barriers/nondet-time-hierarchy.md): only its general form for time-constructible bounds gives the two separations; the case $\mathrm{NTIME}(n^{2}) \not\subseteq \mathrm{NTIME}(n)$ gives neither.
+- [Nondeterministic time hierarchy](../../computational-complexity/hierarchy-theorems-and-barriers/nondet-time-hierarchy.md): only its general form for time-constructible bounds gives the two separations; the case $\mathrm{NTIME}(n^{2}) \not\subseteq \mathrm{NTIME}(n)$ gives neither.
 - [Nondeterministic time classes](../../complexity-classes/time-and-space-complexity-classes/ntime.md): $\mathrm{NP} \subseteq \mathrm{NQP}$ also needs NP, defined by polynomial-time verifiers, to lie in $\mathrm{NTIME}[n^{O(1)}]$.
 
 ## Sources

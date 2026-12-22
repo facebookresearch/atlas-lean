@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/tm2-decidable-mem-language.md"}], "id": "af_eb42ec35c6e71b5fb72dc6c2", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.tm2Decidable_mem_language"}}]}

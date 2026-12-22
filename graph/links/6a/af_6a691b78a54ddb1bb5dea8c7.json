@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/dual-lattices/dual-submodule-flip-dual-submodule-of-is.md"}], "id": "af_6a691b78a54ddb1bb5dea8c7", "object": [{"location": {"declaration": "LinearMap.BilinForm.dualSubmodule_flip_dualSubmodule_of_isFullLattice"}}]}

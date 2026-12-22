@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/quotients-and-finite-algebras-of-dvrs/exists-alg-hom-pi-of-module-finite-free.md"}], "id": "af_c42fb63d005c6f47d9e90929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.exists_algHom_pi_of_module_finite_free"}}]}

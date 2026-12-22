@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/gaussian-likelihood-comp-gaussian-real.md"}], "id": "af_d8819a6913700d2cf92623ea", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.gaussianLikelihood_comp_gaussianReal"}}]}

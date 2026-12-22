@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/product-symmetry/prod-left-preserves-colimits.md"}], "id": "af_ca303373ffad75f7906a9fb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.prodLeft_preservesColimits"}}]}

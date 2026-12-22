@@ -20,7 +20,7 @@ For $n=0$ the list for $P_0=1$ is empty and $P_1=t+q$.
 
 - Brändén–Jochemko, §4, pp. 7–8: specialize (4) to equal shifts. The bijection credited there to Steingrímsson writes the weighted sum in terms of descents and the statistic $\mathrm{bad}$. Group by the first letter and normalize the first group by $t+q$; inserting a new first letter gives (7)–(8).
 - Theorem 4.3 as recalled in §4, pp. 7–9, tests the polynomial matrix in (7)–(8) by its two-by-two submatrices. The factorizations on p. 9 use $q$ and $1-q$ as nonnegative coefficients, giving an interlacing sequence of the refined polynomials.
-- [Well-founded induction](../../../../Order/ordered-sets/well-founded-induction.md), for the strict step, v1 pp. 9–10. The first two normalized refinements start at $t+q$ and $t$ in size two. With $q>0$, Lemma 4.1 propagates strictness between these refinements; using that strict pair in the final sum for $P_{n+1}$ gives strict interlacing of $P_n$ and $P_{n+1}$.
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md), for the strict step, v1 pp. 9–10. The first two normalized refinements start at $t+q$ and $t$ in size two. With $q>0$, Lemma 4.1 propagates strictness between these refinements; using that strict pair in the final sum for $P_{n+1}$ gives strict interlacing of $P_n$ and $P_{n+1}$.
 
 ## Expansion
 
