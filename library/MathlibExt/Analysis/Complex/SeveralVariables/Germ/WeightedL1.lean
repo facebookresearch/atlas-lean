@@ -68,10 +68,6 @@ theorem polyradiusWeight_add (r : Fin n → ℝ) (a b : Fin n →₀ ℕ) :
     polyradiusWeight r (a + b) = polyradiusWeight r a * polyradiusWeight r b :=
   Finsupp.prod_add_index' (fun _ => pow_zero _) fun _ _ _ => pow_add _ _ _
 
-theorem polyradiusWeight_eq_prod (r : Fin n → ℝ) (m : Fin n →₀ ℕ) :
-    polyradiusWeight r m = ∏ i, r i ^ m i :=
-  Finsupp.prod_fintype _ _ fun _ => pow_zero _
-
 theorem polyradiusWeight_pos {r : Fin n → ℝ} (hr : ∀ i, 0 < r i) (m : Fin n →₀ ℕ) :
     0 < polyradiusWeight r m :=
   Finset.prod_pos fun i _ => pow_pos (hr i) _

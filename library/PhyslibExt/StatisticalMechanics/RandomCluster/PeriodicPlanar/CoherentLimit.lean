@@ -478,8 +478,7 @@ lemma PeriodicGraph.freeBufferedMeasure_real_cylinder
     change (Measure.map (P.extendEdge (P.bufferedRadius m))
         (fkPMF (P.bufferedGraph m) hp hp1 hq).toMeasure).real (P.bufferedCylinder N S) = _
     unfold Measure.real
-    rw [Measure.map_apply (P.measurable_extendEdge (P.bufferedRadius m))
-      (P.bufferedCylinder_measurableSet N S)]
+    rw [Measure.map_apply Measurable.of_discrete (P.bufferedCylinder_measurableSet N S)]
   have hpre : P.extendEdge (P.bufferedRadius m) ⁻¹' P.bufferedCylinder N S =
       P.bufferedRestrictLE hNm ⁻¹' S := by
     ext omega
@@ -503,8 +502,7 @@ lemma PeriodicGraph.wiredBufferedMeasure_real_cylinder
         (P.extendEdge (P.bufferedRadius m) ⁻¹' P.bufferedCylinder N S)).toReal := by
     unfold PeriodicGraph.wiredBufferedMeasure Measure.real
     simp only [ProbabilityMeasure.coe_mk]
-    rw [Measure.map_apply (P.measurable_extendEdge (P.bufferedRadius m))
-      (P.bufferedCylinder_measurableSet N S)]
+    rw [Measure.map_apply Measurable.of_discrete (P.bufferedCylinder_measurableSet N S)]
   have hpre : P.extendEdge (P.bufferedRadius m) ⁻¹' P.bufferedCylinder N S =
       P.bufferedRestrictLE hNm ⁻¹' S := by
     ext omega
