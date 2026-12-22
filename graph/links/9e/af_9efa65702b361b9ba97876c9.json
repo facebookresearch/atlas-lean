@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/multicommodity-metric-duality/metric-values.md"}], "id": "af_9efa65702b361b9ba97876c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.MetricFlow.metricValues"}}]}

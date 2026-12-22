@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/gumbel-limit-of-the-maximal-segment-score/strong-markov.md"}], "id": "af_ecb6a8e91b88b4ddfc412364", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.CramerScores.strongMarkov"}}]}

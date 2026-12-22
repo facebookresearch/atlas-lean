@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/sabidussi-eulerian-decomposition/joins.md"}], "id": "af_18ce15128dce5aec88da43aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.SabidussiEulerianDecompositionWanted.Joins"}}]}

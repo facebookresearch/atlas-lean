@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/mem-span-map-of-aeval-x-pow-mem-span-map.md"}], "id": "af_d2b45beeb682a192c5115d80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.mem_span_map_of_aeval_X_pow_mem_span_map"}}]}

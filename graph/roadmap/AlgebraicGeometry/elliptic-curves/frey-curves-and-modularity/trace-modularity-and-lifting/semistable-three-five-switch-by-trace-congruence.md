@@ -4,8 +4,8 @@ For a semistable $W/\mathbb Z$ with $\Delta(W)\ne0$ and irreducible 5-torsion th
 
 ## Depends on
 
-- [Frobenius traces](../../point-counts-and-frobenius-traces/frobenius-trace.md)
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Frobenius traces](../../elliptic-curves-over-finite-fields/point-counts-and-frobenius-traces/frobenius-trace.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 
 ## Expansion
 

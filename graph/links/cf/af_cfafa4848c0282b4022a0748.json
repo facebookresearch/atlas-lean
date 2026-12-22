@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centring-and-covariance-before-pca/det-sample-cov-eq-zero-iff.md"}], "id": "af_cfafa4848c0282b4022a0748", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CovarianceBridge.det_sampleCov_eq_zero_iff"}}]}

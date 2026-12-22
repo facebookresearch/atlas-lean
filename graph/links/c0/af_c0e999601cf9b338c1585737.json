@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/algebraic-perfect-matching-tests/transpose-tutte-matrix.md"}], "id": "af_c0e999601cf9b338c1585737", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.transpose_tutteMatrix"}}]}

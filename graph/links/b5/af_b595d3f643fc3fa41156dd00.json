@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/factor-game.md"}], "id": "af_b595d3f643fc3fa41156dd00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.factorGame"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/complements-and-transversals-of-subgroups/schreier-rep-scan-get-zero.md"}], "id": "af_d94746415832d0c94cdb18e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.RightTransversal.schreierRepScan_get_zero"}}]}

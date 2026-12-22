@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-economic-dispatch-as-a-linear-program/lp-objective-dot-product.md"}], "id": "af_bdf048f89845b58b20b3b319", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCDispatchEncoding.lpObjective_dotProduct"}}]}

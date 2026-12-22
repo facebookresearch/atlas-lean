@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/symmetrized-meat-idempotent.md"}], "id": "af_aff84028d84169a683c68ca7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.symmetrizedMeat_idempotent"}}]}

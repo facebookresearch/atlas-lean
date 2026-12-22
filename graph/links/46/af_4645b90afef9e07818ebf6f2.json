@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/functoriality-of-exterior-powers-of-presheaves-o/exterior-power-functor.md"}], "id": "af_4645b90afef9e07818ebf6f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.exteriorPowerFunctor"}}]}

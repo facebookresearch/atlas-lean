@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/regret-in-reward-form-equals-regret-in-loss-form.md"}], "id": "af_0ddfb12cd74bab2b05bc2505", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.Adversarial.regret_eq_lossRegret"}}]}

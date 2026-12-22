@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/let-subst-ty.md"}], "id": "af_291b3595bafec352296d129f", "object": [{"location": {"declaration": "Cslib.HindleyMilner.HasType.let_substTy"}}]}

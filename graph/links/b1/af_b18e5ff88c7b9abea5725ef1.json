@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/real-variable-methods/dyadic-maximal-function/dyadic-average.md"}], "id": "af_b18e5ff88c7b9abea5725ef1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HarmonicAnalysis.DyadicMaximal.dyadicAverage"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/derivatives-of-the-norm/fderiv-dist-sq-apply.md"}], "id": "af_240d8ce1f6f8a88e32754639", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NormDerivative.fderiv_dist_sq_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/sxdh-adv-bound.md"}], "id": "af_b0c966bde72cd3e6ec7b8354", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.sxdhAdvBound"}}]}

@@ -2,7 +2,7 @@
 
 Let $A$ be a complex
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) with a
-[polarization](../../polarization.md) $L$, $B \subsetneq A$ an abelian subvariety, $B^\perp$ its
+[polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$, $B \subsetneq A$ an abelian subvariety, $B^\perp$ its
 [orthogonal abelian subvariety](orthogonal-abelian-subvariety.md) and $b$ the degree of the
 addition isogeny $B \times B^\perp \to A$. Then
 
@@ -24,13 +24,13 @@ L)^2 \le (\deg_L B)^2$.
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 - [Avoidance and essential minima](essential-minimum.md)
 - [Orthogonal abelian subvariety and the addition isogeny](orthogonal-abelian-subvariety.md), for
   $B^\perp$ and $b$
 - [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for $\rho$
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for the degree
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for the degree
   $(L|_B^{\dim B})$
 
 ## Proof depends on
@@ -38,7 +38,7 @@ L)^2 \le (\deg_L B)^2$.
 - [Orthogonal abelian subvariety and the addition isogeny](orthogonal-abelian-subvariety.md), for
   $b \omega = \omega_1 + \omega_2$, the orthogonality of $t_B$ and $t_{B^\perp}$, and $b \le
   h^0(B, L)^2$
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $h^0(B, L) =
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for $h^0(B, L) =
   \deg_L B / (\dim B)! \le \deg_L B$ (Riemann–Roch)
 
 ## Sources

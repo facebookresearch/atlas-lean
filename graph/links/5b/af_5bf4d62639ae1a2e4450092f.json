@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/peres-extractor/tendsto-peres-mean-length-div.md"}], "id": "af_5bf4d62639ae1a2e4450092f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.CoinExtraction.tendsto_peresMeanLength_div"}}]}

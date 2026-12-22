@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/higher-degree-equations/brocard-ramanujan-equation/le-exp-of-is-power-free-dvd-factorial.md"}], "id": "af_7b47cf0cac6a31cfd67dbb9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.le_exp_of_isPowerFree_dvd_factorial"}}]}

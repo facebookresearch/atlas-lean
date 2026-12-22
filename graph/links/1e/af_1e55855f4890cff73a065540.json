@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/preference-relations-and-choice/choice-nonempty.md"}], "id": "af_1e55855f4890cff73a065540", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Preference.choice_nonempty"}}]}

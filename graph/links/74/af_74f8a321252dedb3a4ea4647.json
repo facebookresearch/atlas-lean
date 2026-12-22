@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/the-language-of-pairs-of-models/realize-tarski-vaught-sentence.md"}], "id": "af_74f8a321252dedb3a4ea4647", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.WithPred.realize_tarskiVaughtSentence"}}]}

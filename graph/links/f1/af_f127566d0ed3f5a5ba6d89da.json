@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/fitting-the-pairwise-truncated-gaussian-bridge/is-pair-fit.md"}], "id": "af_f127566d0ed3f5a5ba6d89da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.TruncatedGaussianCopula.IsPairFit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/is-poly-time-red.md"}], "id": "af_fc72d8dc0a330424bec49795", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Hardness.isPolyTime_red"}}]}

@@ -9,3 +9,6 @@ The circle fitted to a smooth plane curve at a point measures its bending there,
 - [Tangent directions on a convex boundary](convex-boundary.md)
 - [Inscribed discs and curvature bounds in a Jordan region](inscribed-discs.md)
 - [Vertices and circles that support the whole boundary](vertices-and-support.md)
+- [Length of the curvature-center path](curvature-center-path-length.md)
+- [Strict nesting of osculating discs](strictly-nested-osculating-discs.md)
+- [Positive strictly monotone curvature implies injectivity](positive-monotone-curvature-injectivity.md)

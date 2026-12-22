@@ -16,4 +16,4 @@ where $\mathfrak m$ runs through all maximal ideals of $R$ containing $\mathfrak
 ## Sources
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, <https://web.mit.edu/18.705/www/13Ed.pdf>: Theorem (15.7) (Hilbert Nullstellensatz), p. 90, with its proof on pp. 90–91; Jacobson rings, (15.20), p. 93; Theorem (15.26), p. 94.
-- J. S. Milne, *Algebraic Geometry*, version 6.10 (November 11, 2024), <https://www.jmilne.org/math/CourseNotes/AG.pdf>: Corollary 2.18, p. 43.
+- J. S. Milne, *Algebraic Geometry*, version 6.10 (November 11, 2024), <https://www.jmilne.org/math/CourseNotes/AG.pdf>: Corollary 2.18, p. 43, for polynomial rings over an algebraically closed field (Notation, p. 6); Altman–Kleiman (15.7) gives the finite-type algebra result over an arbitrary field.

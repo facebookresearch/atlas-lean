@@ -44,5 +44,5 @@ $n$.
 - [Full conformal prediction](../full-conformal-prediction/README.md): the transductive version, with no held-out calibration set; its coverage bounds reduce to the split conformal ones for the exchangeable vector of augmented scores.
 - [Conformalized quantile regression](../conformalized-quantile-regression/README.md): split conformal prediction with the CQR score, giving adaptive intervals with the same two coverage bounds.
 - [Conformal prediction under covariate shift](../conformal-prediction-under-covariate-shift/README.md): the weighted extension when the test covariates follow a different law, with a weighted quantile in place of the order statistic.
-- [Permutation tests](../permutation-tests/README.md): the lower coverage bound is the validity of the permutation p-value of the test score.
+- [Permutation tests](../rank-and-permutation-tests/permutation-tests/README.md): the lower coverage bound is the validity of the permutation p-value of the test score.
 - [Negative binomial and beta-binomial distributions](../../distributions/discrete/negative-binomial-and-beta-binomial-distribution/README.md): the law of the rank of a test score among synthetic i.i.d. scores, a sharper distributional statement under independence.
