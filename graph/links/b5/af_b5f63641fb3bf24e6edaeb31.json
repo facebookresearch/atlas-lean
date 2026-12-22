@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/history-at-zero.md"}], "id": "af_b5f63641fb3bf24e6edaeb31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.ATLStrategyContexts.Game.Continuation.historyAt_zero"}}]}

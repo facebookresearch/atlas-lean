@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo/realize-powerset-sentence.md"}], "id": "af_8b6b4276fcefa34cb3f60ed4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.realize_powersetSentence"}}]}

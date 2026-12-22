@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-stable-matchings/block-partner-val-div-two.md"}], "id": "af_69ac3dc17ab00df872ad1bc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.StableMatchingSequences.blockPartner_val_div_two"}}]}

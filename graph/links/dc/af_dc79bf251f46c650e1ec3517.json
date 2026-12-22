@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/filtered-vector-spaces/fil-eq-top-of-le.md"}], "id": "af_dc79bf251f46c650e1ec3517", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DecreasingFiltration.fil_eq_top_of_le"}}]}

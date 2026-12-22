@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/digits/map-to-nat-to-bytes-le.md"}], "id": "af_09fdde06c7e2c64199cc251c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.map_toNat_toBytesLE"}}]}

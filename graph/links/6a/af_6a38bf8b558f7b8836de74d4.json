@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/sketching-streaming-and-similarity-hashing/streaming-and-memory-hierarchy-models/sample.md"}], "id": "af_6a38bf8b558f7b8836de74d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ReservoirSampling.sample"}}]}

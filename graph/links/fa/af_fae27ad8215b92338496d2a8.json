@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/condensed-mathematics/condensed-objects/statement.md"}], "id": "af_fae27ad8215b92338496d2a8", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Condensed", "module": "Mathlib.Condensed.Basic"}}]}

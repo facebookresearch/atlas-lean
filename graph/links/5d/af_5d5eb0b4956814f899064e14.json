@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/constant-sheaves/constant-sheaf-adj.md"}], "id": "af_5d5eb0b4956814f899064e14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.π₀ConstantSheafAdj"}}]}

@@ -11,7 +11,7 @@ An instance is a word equation together with an optional length constraint and a
 
 ## Remarks
 
-The source's claims beyond the statement above. Ciobanu (arXiv:2406.02160v1, Section 2): "However, it remains a well-known open problem whether the satisfiability of word equations with length constraints, as in (1), is decidable."
+The source's claims beyond the statement above. Ciobanu (arXiv:2406.02160v1, Section 2) recalls that nobody knows whether satisfiability can be decided for word equations under length constraints of the form (1); the question is a famous open one.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/robertson-schr-dinger-uncertainty-relation/variance-smul.md"}], "id": "af_eb8e8e03ce64e582c9bf3333", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.RobertsonUncertainty.variance_smul"}}]}

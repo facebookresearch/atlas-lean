@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/continued-fractions-of-laurent-series/laurent-conv-succ-succ.md"}], "id": "af_0a1002e6384937132bf25999", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.laurentConv_succ_succ"}}]}

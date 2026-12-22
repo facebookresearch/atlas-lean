@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/riesz-bases/linear-independent.md"}], "id": "af_72096470ca9eff21d71a5ad4", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.RieszBasis.IsRieszBasis.linearIndependent"}}]}

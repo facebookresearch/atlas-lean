@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/hardy-space/norm-hardy-eval-le.md"}], "id": "af_5f8b2ae24834d8db3e34f013", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HardySpace.norm_hardyEval_le"}}]}

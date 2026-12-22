@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/two-state-two-sample-dec.md"}], "id": "af_802f793e4fc2e5b3c5714146", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PerfectPhylogenyMixtureDeconvolution.twoStateTwoSampleDec"}}]}

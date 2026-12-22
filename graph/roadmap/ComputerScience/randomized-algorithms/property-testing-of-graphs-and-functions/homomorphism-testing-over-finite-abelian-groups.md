@@ -8,7 +8,7 @@ For fixed $x$, two independent votes $f(x+y) - f(y)$ and $f(x+z) - f(z)$ agree u
 
 ## Depends on
 
-- [Blum–Luby–Rubinfeld linearity test](../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/blr-test.md)
+- [Blum–Luby–Rubinfeld linearity test](../../../TheoryOfComputation/pcp-and-inapproximability/property-testing-linearity-and-dictator-tests/blum-luby-rubinfeld-linearity-test/blr-test.md)
 
 ## Sources
 
