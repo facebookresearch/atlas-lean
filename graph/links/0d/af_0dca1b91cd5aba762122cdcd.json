@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games-in-strategic-form/is-exact-potential-iff-root.md"}], "id": "af_0dca1b91cd5aba762122cdcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.isExactPotential_iff_root"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/wsks-syntax-and-semantics/wsk-sdefinable.md"}], "id": "af_9ecd1eade2c308742b85aa05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.WSkS.WSkSDefinable"}}]}

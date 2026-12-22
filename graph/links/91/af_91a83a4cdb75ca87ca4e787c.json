@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/periodic-solution-sub-le.md"}], "id": "af_91a83a4cdb75ca87ca4e787c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ImpulsiveLinear.periodicSolution_sub_le"}}]}

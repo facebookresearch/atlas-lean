@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/is-normal-shock-jump-distinct-pos-iff.md"}], "id": "af_5c3c6982b64e97498c2c1279", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.isNormalShockJump_distinct_pos_iff"}}]}

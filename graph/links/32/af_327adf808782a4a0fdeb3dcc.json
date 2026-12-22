@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-restriction/cancellation-nat-iso-inv-tmul.md"}], "id": "af_327adf808782a4a0fdeb3dcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorRestriction.cancellationNatIso_inv_tmul"}}]}

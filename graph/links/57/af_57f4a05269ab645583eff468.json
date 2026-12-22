@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optional-stopping-theorem/integral-stopped-value-at-top-eq-of-unif.md"}], "id": "af_57f4a05269ab645583eff468", "object": [{"location": {"declaration": "MeasureTheory.Martingale.integral_stoppedValueAtTop_eq_of_uniformIntegrable"}}]}

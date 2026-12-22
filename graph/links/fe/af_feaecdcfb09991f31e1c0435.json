@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/continuous-character-fourier-integrals/fourier-integral-const-smul.md"}], "id": "af_feaecdcfb09991f31e1c0435", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PontryaginDual.fourierIntegral_const_smul"}}]}

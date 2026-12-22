@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/extensions-of-discrete-valuation-rings/finite-primes-over-maximal-ideal.md"}], "id": "af_e2c690a63e1c0273c7cd61a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsIntegralClosure.finite_primesOver_maximalIdeal"}}]}

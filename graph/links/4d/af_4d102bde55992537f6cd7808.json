@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/endocrine-feedback/mathematical-homeostasis/glucose-insulin-delay-models/is-response-regular.md"}], "id": "af_4d102bde55992537f6cd7808", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoDelayGlucoseInsulinWanted.IsResponseRegular"}}]}

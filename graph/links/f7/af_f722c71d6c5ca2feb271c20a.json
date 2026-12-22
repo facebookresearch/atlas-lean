@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-restriction-coherence/cancellation-nat-iso-hom-coefficient.md"}], "id": "af_f722c71d6c5ca2feb271c20a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorRestriction.cancellationNatIso_hom_coefficient"}}]}

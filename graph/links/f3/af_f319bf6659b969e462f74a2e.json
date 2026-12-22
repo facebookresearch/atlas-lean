@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/is-acyclic.md"}], "id": "af_f319bf6659b969e462f74a2e", "object": [{"location": {"declaration": "Cslib.Databases.ConflictSerializable.isAcyclic"}}]}

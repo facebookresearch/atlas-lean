@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/level-rook-polynomial/level-rook-polynomial-eq-sum.md"}], "id": "af_35e93175d05095883663488e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.levelRookPolynomial_eq_sum"}}]}

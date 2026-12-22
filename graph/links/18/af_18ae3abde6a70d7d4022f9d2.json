@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/finite-birth-death-queues/is-rate-matrix-finite-source-rate-matrix.md"}], "id": "af_18ae3abde6a70d7d4022f9d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.isRateMatrix_finiteSourceRateMatrix"}}]}
