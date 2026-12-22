@@ -16,3 +16,4 @@
 - [Boundary recovery of Herglotz measures](boundary-recovery-of-herglotz-measures/README.md)
 - [Pointwise density tests at the real boundary](pointwise-density-tests-at-the-real-boundary/README.md)
 - [Weyl boundary-limit existence is independent of the left angle](weyl-boundary-limit-existence-is-independent-of-left-angle.md)
+- [Uniform $L^p$ bounds at positive heights control the Herglotz measure](uniform-height-bounds-control-the-herglotz-measure-density.md)
