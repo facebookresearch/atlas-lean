@@ -1,5 +1,7 @@
 # Walks and paths
 
+- [A walk in a simple graph](walk-in-a-simple-graph.md)
+- [The vertex list of a walk in a simple graph](vertex-list-of-a-walk.md)
 - [Weighted length of a walk](walk-length.md)
 - [Consistent edge](is-consistent-edge.md)
 - [Path-consistent graph](is-path-consistent.md)
