@@ -25,7 +25,23 @@ In a two-group population mixing risk-averters with other types, the endemic equ
 
 Equilibria satisfy $p = p_s$ and $\bar\beta\alpha(p)(1-p) = \delta$. At an endemic state the Jacobian of the planar system has trace $-a-c$ and determinant $c\,\frac{p^*}{1-p^*}\big(\delta - \bar\beta\alpha'(p^*)(1-p^*)^2\big)$, which for risk-averters equals $ac(1+b)$. For tolerators, $\alpha(0) = 0$ makes $p = 0$ stable regardless of $\bar\beta$. The hump-shaped curve $\phi^T(p)(1-p)$ produces the fold. For averters, $\alpha' < 0$ makes the determinant positive whenever the endemic state exists. The discriminant condition $(a+c)^2 < 4ac(1+b)$ gives complex eigenvalues, which is exactly $b > (a-c)^2/(4ac)$. With heterogeneous groups the state space is four-dimensional, and the Guckenheimer–Holmes conditions (non-hyperbolicity, transversality, nondegeneracy) give the Hopf bifurcation.
 
+## Depends on
+
+- [Actively controlled SIS vector field](../act-sisfield.md)
+- [Contact sigmoid for actively controlled SIS dynamics](../contact-sigmoid.md)
+
 ## Proof depends on
+
+- [Equilibria of the actively controlled SIS model](../act-sisfield-eq-zero-iff.md)
+- [Disease-free stability for both actSIS responses](../sigmoid-disease-free-stability.md)
+- [Two risk-tolerator branches above a strictly raised SIS threshold](../tolerator-endemic-threshold.md)
+- [Risk-tolerator stability and saddle tests](../tolerator-endemic-stability.md)
+- [Risk-averter endemic threshold and comparison with uncontrolled SIS](../averter-endemic-threshold.md)
+- [Risk-averter stability and the linear focus criterion](../averter-endemic-stability.md)
+- [Saddle-node bifurcation normal form](../../../../../Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/saddle-node-bifurcation-normal-form.md) and reduction of the planar system at the fold.
+- [Transcritical bifurcation normal form](../../../../../Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/transcritical-bifurcation-normal-form.md) and reduction at the disease-free threshold.
+- [Ellipses and spirals of a planar linear system](../../../../../Analysis/ordinary-differential-equations/one-parameter-groups-of-matrices/nonreal-eigenmodes/ellipses-and-spirals.md) and oscillatory overshoot for the nonlinear system.
+- [Local Hopf bifurcation theorem](../../../../systems-biology/regulatory-and-signalling-circuits/three-variable-repressilator/hopf-bifurcation-theorem.md) in dimension four, with the crossing and nondegeneracy conditions for the two-group model.
 
 - [Routh–Hurwitz: a real 2 × 2 matrix is Hurwitz iff tr M < 0 < det M](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md)
 - [Lyapunov's indirect method (linearized stability), conditional decay form](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md)
