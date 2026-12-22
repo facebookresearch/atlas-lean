@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/spectral-norms-sparsity-and-spectra-of-formulas/exists-sparse-spectrum.md"}], "id": "af_77b99bb2fa9a07e48a04e0a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.exists_sparse_spectrum"}}]}

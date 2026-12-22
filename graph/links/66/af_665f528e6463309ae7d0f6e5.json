@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/finite-adelic-tensor-factors/factor-norm.md"}], "id": "af_665f528e6463309ae7d0f6e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteAdelicTensorFactors.factorNorm"}}]}

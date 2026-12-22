@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/chang-roberts-leader-election/leader-max.md"}], "id": "af_f130a7ab90643ec61b57d620", "object": [{"location": {"declaration": "Cslib.Distributed.ChangRoberts.leader_max"}}]}

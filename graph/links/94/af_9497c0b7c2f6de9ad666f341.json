@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/neighbor-joining/reachable-delete-edges-iff-dist-lt.md"}], "id": "af_9497c0b7c2f6de9ad666f341", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.TreeBridge.reachable_deleteEdges_iff_dist_lt"}}]}

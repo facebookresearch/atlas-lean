@@ -18,7 +18,7 @@ In particular, weak existence (respectively, uniqueness in law) for the SDE hold
 
 - [Weak SDE representation of one-dimensional martingale-problem solutions](../weak-sde-representation-of-one-dimensional-marti.md)
 - [Multidimensional Itô formula and covariation](../../it-s-formula/multidimensional-ito-formula-and-covariation.md)
-- [Lévy's characterization of multidimensional Brownian motion](../../construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
+- [Lévy's characterization of multidimensional Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
 - [Quadratic variation of continuous local martingales](../../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
 - [Stroock–Varadhan martingale problem for multidimensional diffusions](stroock-varadhan-diffusion-martingale-problem.md)
 

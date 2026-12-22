@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/coefficients-of-products-with-linear-factors/coeff-mul-eq-sum-support.md"}], "id": "af_fad29a149d3b070da6b4230c", "object": [{"location": {"declaration": "MvPolynomial.IsHomogeneous.coeff_mul_eq_sum_support"}}]}

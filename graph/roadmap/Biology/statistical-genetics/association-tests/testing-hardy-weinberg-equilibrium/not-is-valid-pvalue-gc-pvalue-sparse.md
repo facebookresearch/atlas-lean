@@ -7,7 +7,7 @@ with probability $1/19$ and $2$ with probability $18/19$), the
 and $10/81$ (two heterozygotes). For every inflation factor $\lambda > 0$, the
 [genomic-control p-value](../genomic-control/gc-pvalue.md) $P(\chi^2_1 > X^2 / \lambda)$ of the
 observed count is not a
-[valid p-value](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md):
+[valid p-value](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md):
 at the level $t$ equal to its larger value, the p-value at $10/81$ (about $0.72$ at $\lambda = 1$),
 the test rejects with probability one, although $t < 1$. The failure comes from the discreteness of
 the null law. At the level $0.05$ a failure is proved only for

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/decomposition-of-the-bit-swap-permutation-matrix/abs-bit-swap-piece-le-two-pow.md"}], "id": "af_a47ffd0ec94eea28d54653ce", "object": [{"location": {"declaration": "Matrix.abs_bitSwapPiece_le_two_pow"}}]}

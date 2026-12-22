@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-support-auction-revenue/exists-optimal-menu-card-le.md"}], "id": "af_7f58bf09af4a08ab81007114", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.exists_optimal_menu_card_le"}}]}

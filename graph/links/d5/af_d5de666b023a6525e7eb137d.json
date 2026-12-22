@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/undecidable-problems-in-quantum-physics/undecidability-of-the-spectral-gap/spectral-gap.md"}], "id": "af_d5de666b023a6525e7eb137d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Physics.LatticeHamiltonian.spectralGap"}}]}

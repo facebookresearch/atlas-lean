@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-coefficient-bounds-on-boxes/eval-pos-of-bernstein-coeff.md"}], "id": "af_cc347312011a62237d20cc63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.eval_pos_of_bernsteinCoeff"}}]}

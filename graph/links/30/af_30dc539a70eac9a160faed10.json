@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/charpoly-galois-conj.md"}], "id": "af_30dc539a70eac9a160faed10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.BaseChange.GaloisConj.charpoly_galoisConj"}}]}

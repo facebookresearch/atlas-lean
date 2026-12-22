@@ -14,7 +14,7 @@ In contrast, symmetric synthesis is decidable for rotation-symmetric architectur
 
 - [Formulas of linear temporal logic](../../../Logic/temporal-logic/linear-temporal-logic/formula.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Moore machine](../../regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/moore-machine.md)
+- [Moore machine](../../automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/moore-machine.md)
 
 ## Proof depends on
 

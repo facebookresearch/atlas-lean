@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/cole-vishkin-deterministic-coin-tossing/lsb-diff.md"}], "id": "af_d2c0b74ede796e5310ea2e44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.ColeVishkin.lsbDiff"}}]}

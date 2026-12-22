@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/star-height/star-height.md"}], "id": "af_e14b51dbed73cfe6f3d04488", "object": [{"location": {"declaration": "Cslib.Language.GenRegExp.starHeight"}}]}

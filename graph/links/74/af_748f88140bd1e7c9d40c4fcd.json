@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/karger-stein-recursive-contraction/cut-size-lighter-cut.md"}], "id": "af_748f88140bd1e7c9d40c4fcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Karger.cutSize_lighterCut"}}]}

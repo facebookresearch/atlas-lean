@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/voronoi-diagrams/voronoi-closed-edge-sdiff-subset-vertice.md"}], "id": "af_170655ad33b10f50a948943f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.voronoiClosedEdge_sdiff_subset_vertices"}}]}

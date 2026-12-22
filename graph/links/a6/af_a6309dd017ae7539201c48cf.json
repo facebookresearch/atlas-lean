@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/metered-parking-functions/metered-outcome-take.md"}], "id": "af_a6309dd017ae7539201c48cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.meteredOutcome_take"}}]}

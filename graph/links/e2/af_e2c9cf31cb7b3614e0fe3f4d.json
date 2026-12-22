@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/output-depths-snoc-line-last.md"}], "id": "af_e2c9cf31cb7b3614e0fe3f4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Circuit.outputDepths_snocLine_last"}}]}
