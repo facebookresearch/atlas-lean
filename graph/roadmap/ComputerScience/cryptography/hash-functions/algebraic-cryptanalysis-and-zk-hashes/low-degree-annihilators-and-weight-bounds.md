@@ -4,9 +4,9 @@ Any $n$-variable Boolean function $f$ with algebraic immunity $d = \mathrm{AI}(f
 
 Let $n \ge 1$ and $f : \mathbb{F}_2^n \to \mathbb{F}_2$ be a Boolean function with Hamming weight $\mathrm{wt}(f) = |\{x \in \mathbb{F}_2^n : f(x) = 1\}|$, nonlinearity $\mathrm{nl}(f) = \min_{\deg(a) \le 1} \mathrm{wt}(f \oplus a)$, and algebraic immunity $d = \mathrm{AI}(f) \ge 1$.
 
-**Theorem (Dalai–Gupta–Maitra, 2005; Lobanov, 2006).**
+**Theorem.**
 
-1. **Weight sandwich bound (Dalai–Gupta–Maitra, 2005):** The Hamming weight of $f$ satisfies
+1. **Weight sandwich bound:** The Hamming weight of $f$ satisfies
 
 $$
 \sum_{i=0}^{d - 1} \binom{n}{i} \le \mathrm{wt}(f) \le \sum_{i=0}^{n - d} \binom{n}{i} = 2^n - \sum_{i=0}^{d - 1} \binom{n}{i}.
@@ -27,17 +27,17 @@ For (1), suppose for contradiction that $\mathrm{wt}(f) < \sum_{i=0}^{d-1} \bino
 
 - [Algebraic immunity of a Boolean function](algebraic-immunity-of-boolean-functions.md)
 - [Courtois–Meier upper bound on algebraic immunity](courtois-meier-upper-bound-on-algebraic-immunity.md)
-- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
+- [Cardinal ranks of the image and kernel](../../../../LinearAlgebra/bases-and-dimension/rank-nullity-theorem/cardinal-ranks-of-the-image-and-kernel.md)
 
 ## Proof depends on
 
 - [Algebraic immunity of a Boolean function](algebraic-immunity-of-boolean-functions.md)
 - [Courtois–Meier upper bound on algebraic immunity](courtois-meier-upper-bound-on-algebraic-immunity.md)
 - [Dimension and distance of binary Reed–Muller codes](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-dimension-and-distance.md)
-- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
+- [Cardinal ranks of the image and kernel](../../../../LinearAlgebra/bases-and-dimension/rank-nullity-theorem/cardinal-ranks-of-the-image-and-kernel.md)
 
 ## Sources
 
-- D. K. Dalai, K. C. Gupta, and S. Maitra, "Cryptographically Significant Boolean Functions: Construction and Analysis in Terms of Algebraic Immunity", *FSE 2005*, LNCS 3557, Springer, 2005, Section 3, Theorem 2 ([DOI 10.1007/11502760_7](https://doi.org/10.1007/11502760_7)).
+- C. Carlet and K. Feng, "An Infinite Class of Balanced Functions with Optimal Algebraic Immunity, Good Immunity to Fast Algebraic Attacks and Good Nonlinearity", *ASIACRYPT 2008*, LNCS 5350, Springer, 2008, Section 2, p. 430 ([DOI 10.1007/978-3-540-89255-7_26](https://doi.org/10.1007/978-3-540-89255-7_26)).
 - M. S. Lobanov, "Exact relation between nonlinearity and algebraic immunity", *Discrete Mathematics and Applications* 16(5), 2006, pp. 453–460 ([DOI 10.1515/156939206779238418](https://doi.org/10.1515/156939206779238418)).
 - C. Carlet, *Boolean Functions for Cryptography and Coding Theory*, Cambridge University Press, 2021, Section 3.1.5 ([DOI 10.1017/9781108606806](https://doi.org/10.1017/9781108606806)).

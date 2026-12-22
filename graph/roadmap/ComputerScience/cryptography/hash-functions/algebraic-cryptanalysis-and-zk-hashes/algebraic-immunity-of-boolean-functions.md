@@ -27,5 +27,5 @@ None.
 
 ## Sources
 
-- W. Meier, E. Pasalic, and C. Carlet, "Algebraic Attacks and Decomposition of Boolean Functions", *EUROCRYPT 2004*, LNCS 3027, Springer, 2004, Section 2 ([DOI 10.1007/978-3-540-24676-3_28](https://doi.org/10.1007/978-3-540-24676-3_28)).
+- W. Meier, E. Pasalic, and C. Carlet, "Algebraic Attacks and Decomposition of Boolean Functions", *EUROCRYPT 2004*, LNCS 3027, Springer, 2004, Sections 3 and 4 ([DOI 10.1007/978-3-540-24676-3_28](https://doi.org/10.1007/978-3-540-24676-3_28)).
 - C. Carlet, *Boolean Functions for Cryptography and Coding Theory*, Cambridge University Press, 2021, Section 3.1.5 ([DOI 10.1017/9781108606806](https://doi.org/10.1017/9781108606806)).

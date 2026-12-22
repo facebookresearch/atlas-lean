@@ -12,7 +12,7 @@ $$
 \mathrm{AI}(f) \le \left\lceil \frac{n}{2} \right\rceil.
 $$
 
-2. **Tightness (Dalai–Gupta–Maitra, 2005; Carlet–Feng, 2008):** For every $n \ge 1$, there exist balanced Boolean functions on $\mathbb{F}_2^n$ achieving the maximum algebraic immunity $\mathrm{AI}(f) = \lceil n / 2 \rceil$: the Carlet–Feng univariate-trace construction over $\mathbb{F}_{2^n}$ yields balanced optimal-AI functions for every $n \ge 1$, and for odd $n$ the majority function $f(x) = \mathbf{1}_{\mathrm{wt}(x) \ge \lceil n/2 \rceil}$ is also balanced with $\mathrm{AI}(f) = (n + 1)/2$ (for even $n$, majority still achieves $\mathrm{AI}(f) = n/2$ with weight $2^{n-1} + \tfrac{1}{2}\binom{n}{n/2}$).
+2. **Tightness:** For every $n \ge 1$, there exist balanced Boolean functions on $\mathbb{F}_2^n$ achieving the maximum algebraic immunity $\mathrm{AI}(f) = \lceil n / 2 \rceil$: the construction of Carlet and Feng (2008) over $\mathbb{F}_{2^n}$ yields balanced optimal-AI functions for every $n \ge 2$, and for odd $n$ the majority function $f(x) = \mathbf{1}_{\mathrm{wt}(x) \ge \lceil n/2 \rceil}$ is also balanced with $\mathrm{AI}(f) = (n + 1)/2$ (for even $n$, majority still achieves $\mathrm{AI}(f) = n/2$ with weight $2^{n-1} + \tfrac{1}{2}\binom{n}{n/2}$). The iterative construction of Dalai, Gupta and Maitra (2005), which adds two variables at each step, reaches $\mathrm{AI}(f) = \lceil n / 2 \rceil$ for every $n$ when started from a nonconstant function of one or two variables.
 
 ## Proof sketch
 
@@ -22,17 +22,17 @@ Set $d = \lceil n / 2 \rceil$ and let $V_d = \{g \in \mathcal{B}_n : \deg(g) \le
 
 - [Algebraic immunity of a Boolean function](algebraic-immunity-of-boolean-functions.md)
 - [Dimension and distance of binary Reed–Muller codes](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-dimension-and-distance.md)
-- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
+- [Cardinal ranks of the image and kernel](../../../../LinearAlgebra/bases-and-dimension/rank-nullity-theorem/cardinal-ranks-of-the-image-and-kernel.md)
 
 ## Proof depends on
 
 - [Algebraic immunity of a Boolean function](algebraic-immunity-of-boolean-functions.md)
 - [Dimension and distance of binary Reed–Muller codes](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-dimension-and-distance.md)
-- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
+- [Cardinal ranks of the image and kernel](../../../../LinearAlgebra/bases-and-dimension/rank-nullity-theorem/cardinal-ranks-of-the-image-and-kernel.md)
 
 ## Sources
 
 - N. T. Courtois and W. Meier, "Algebraic Attacks on Stream Ciphers with Linear Feedback", *EUROCRYPT 2003*, LNCS 2656, Springer, 2003, Theorem 6.0.1 ([DOI 10.1007/3-540-39200-9_21](https://doi.org/10.1007/3-540-39200-9_21)).
-- W. Meier, E. Pasalic, and C. Carlet, "Algebraic Attacks and Decomposition of Boolean Functions", *EUROCRYPT 2004*, LNCS 3027, Springer, 2004, Section 2 ([DOI 10.1007/978-3-540-24676-3_28](https://doi.org/10.1007/978-3-540-24676-3_28)).
-- D. K. Dalai, K. C. Gupta, and S. Maitra, "Cryptographically Significant Boolean Functions: Construction and Analysis in Terms of Algebraic Immunity", *FSE 2005*, LNCS 3557, Springer, 2005, Section 3 ([DOI 10.1007/11502760_7](https://doi.org/10.1007/11502760_7)).
+- W. Meier, E. Pasalic, and C. Carlet, "Algebraic Attacks and Decomposition of Boolean Functions", *EUROCRYPT 2004*, LNCS 3027, Springer, 2004, Section 3 ([DOI 10.1007/978-3-540-24676-3_28](https://doi.org/10.1007/978-3-540-24676-3_28)).
+- D. K. Dalai, K. C. Gupta, and S. Maitra, "Cryptographically Significant Boolean Functions: Construction and Analysis in Terms of Algebraic Immunity", *FSE 2005*, LNCS 3557, Springer, 2005, Section 3, Construction 1 and Theorem 1 ([DOI 10.1007/11502760_7](https://doi.org/10.1007/11502760_7)).
 - C. Carlet and K. Feng, "An Infinite Class of Balanced Functions with Optimal Algebraic Immunity, Good Immunity to Fast Algebraic Attacks and Good Nonlinearity", *ASIACRYPT 2008*, LNCS 5350, Springer, 2008, Theorem 1 ([DOI 10.1007/978-3-540-89255-7_26](https://doi.org/10.1007/978-3-540-89255-7_26)).
