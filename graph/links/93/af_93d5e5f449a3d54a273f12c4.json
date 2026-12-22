@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/nearby-and-vanishing-cycles/semistable-weil-deligne/operator-unit.md"}], "id": "af_93d5e5f449a3d54a273f12c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SemistableWeilDeligne.operatorUnit"}}]}

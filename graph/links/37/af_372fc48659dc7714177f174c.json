@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/special-integer-classes/behrend-sequences/shifted-multiples.md"}], "id": "af_372fc48659dc7714177f174c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ShiftedBehrendSequenceErdosProblem26Wanted.shiftedMultiples"}}]}

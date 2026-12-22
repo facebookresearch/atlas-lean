@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/excision/excision-subspace-map.md"}], "id": "af_225543e956d34d0c96f4573e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.excisionSubspaceMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/douglas-factorization-lemma/douglas-factor-eq-of-mem-orthogonal-and.md"}], "id": "af_e697d10fc2407292d7aee5a4", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DouglasLemma.douglasFactor_eq_of_mem_orthogonal_and_apply"}}]}

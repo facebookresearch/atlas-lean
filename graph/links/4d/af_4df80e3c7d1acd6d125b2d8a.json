@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/linear-quadratic-regulator/riccati-gain.md"}], "id": "af_4df80e3c7d1acd6d125b2d8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.LinearQuadraticRegulator.riccatiGain"}}]}

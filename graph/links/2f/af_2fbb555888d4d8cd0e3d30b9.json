@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/floor-and-ceiling-function-sums/tverberg-sum-const-eq-sum.md"}], "id": "af_2fbb555888d4d8cd0e3d30b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.tverbergSum_const_eq_sum"}}]}

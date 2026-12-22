@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/truss-equilibrium-load-envelopes-and-load-infere/reaction-matrix-mul-vec-apply.md"}], "id": "af_4569ed39df4249c7981de9fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussEquilibrium.reactionMatrix_mulVec_apply"}}]}

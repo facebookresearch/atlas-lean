@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bimodule/fully-faithful-to-bimod.md"}], "id": "af_b9eba5c1759c089c60bbc9e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.fullyFaithfulToBimod"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/thompson-sampling/thompson-draw-ae-injective.md"}], "id": "af_8fdb8307e2b37d24df9a1555", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.thompsonDraw_ae_injective"}}]}

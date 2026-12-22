@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/automated-deduction/is-quantifier-free.md"}], "id": "af_9cfaefa2ee02d86d396c7111", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOLHerbrandWanted.IsQuantifierFree"}}]}

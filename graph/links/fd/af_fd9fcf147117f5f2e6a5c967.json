@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/sequential-idempotent-requests-to-a-hash-table/lookup-serve-of-ne.md"}], "id": "af_fd9fcf147117f5f2e6a5c967", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.lookup_serve_of_ne"}}]}

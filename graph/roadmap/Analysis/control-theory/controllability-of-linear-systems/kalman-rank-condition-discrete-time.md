@@ -21,13 +21,7 @@ Then:
 3. **Kalman rank condition.** The system is controllable (for all states $x, z$ there are $N \ge 0$ and inputs steering $x$ to $z$ in $N$ steps) if and only if $\operatorname{rank} R(A, B) = n$.
 4. **Null-controllability in $N$ steps.** Every initial state can be steered to $0$ in exactly $N$ steps if and only if the column space of $A^N$ is contained in that of $R_N(A, B)$.
 
-Null-controllability is weaker than controllability: for $n = m = 1$ and $A = B = 0$, every state is steered to $0$ in one step, while the only state reachable from $0$ is $0$, and $\operatorname{rank} R_N(A, B) = 0 < 1$ for every $N$.
-
-Parts 1 and 4 read off the displayed formula for $x(N)$. Part 2 is the Cayley–Hamilton theorem: every power $A^j$ with $j \ge n$ is a linear combination of $I, A, \dots, A^{n-1}$. For $n = 0$ all conditions hold trivially. The continuous-time counterpart of part 3 is the [Kalman rank condition](is-controllable-on-iff-kalman.md) for $\dot x = A x + B u$.
-
-## Proof depends on
-
-- [Cayley–Hamilton theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md): powers $A^j$ with $j \ge n$ add nothing to the column space (part 2).
+The continuous-time counterpart of part 3 is the [Kalman rank condition](is-controllable-on-iff-kalman.md) for $\dot x = A x + B u$.
 
 ## Sources
 
