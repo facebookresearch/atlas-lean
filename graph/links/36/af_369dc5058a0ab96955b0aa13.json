@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/i-indep-fun-fair-law.md"}], "id": "af_369dc5058a0ab96955b0aa13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.RandomSubset.iIndepFun_fairLaw"}}]}

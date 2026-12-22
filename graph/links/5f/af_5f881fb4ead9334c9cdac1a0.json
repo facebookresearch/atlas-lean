@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/binary-session-types-with-labelled-branching/dual-dual-2.md"}], "id": "af_5f881fb4ead9334c9cdac1a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.BranchingType.Branches.dual_dual"}}]}

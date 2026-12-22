@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/order/has-conductor.md"}], "id": "af_156c16afb8a8ecdecf04315e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.EmbeddingDatum.HasConductor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/complex-measures/conjugate-complex-measure-variation.md"}], "id": "af_acb30af1f6d94163adfa47cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.VectorMeasure.conjugateComplexMeasure_variation"}}]}

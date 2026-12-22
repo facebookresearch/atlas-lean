@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/seidel-switching-and-two-graphs/seidel-switching-setoid.md"}], "id": "af_df7f41e68a3904d57b38454f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.seidelSwitchingSetoid"}}]}

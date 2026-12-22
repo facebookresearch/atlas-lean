@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/body-fixed-and-inertial-frames/mean-pressure-conj.md"}], "id": "af_b648eb38660a2d783746cec3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.EngineeringFrames.meanPressure_conj"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/extinction-prob-eq-galton-watson-extinct.md"}], "id": "af_4ce551ca5bcafe34d7a6627c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.extinctionProb_eq_galtonWatson_extinctionProb"}}]}

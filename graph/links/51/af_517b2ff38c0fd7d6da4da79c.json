@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/is-cohesive-2.md"}], "id": "af_517b2ff38c0fd7d6da4da79c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.IsSuperadditive.isCohesive"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/parallel-effectiveness-le-counterflow-ef.md"}], "id": "af_ac76b8907e3fbf502a2d7eee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.parallelEffectiveness_le_counterflowEffectiveness"}}]}

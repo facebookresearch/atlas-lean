@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/simulated-annealing-gibbs-stationarity-and-hajek/d-star.md"}], "id": "af_7bea4157e72ac8d5b9db18db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.SimulatedAnnealing.dStar"}}]}

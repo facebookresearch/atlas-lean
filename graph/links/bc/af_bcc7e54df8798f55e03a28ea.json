@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/muscle/mathematical-biomechanics/hill-type-musculotendon-models/normalized-fiber-length.md"}], "id": "af_bcc7e54df8798f55e03a28ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MuscleRedundancyWanted.Trajectory.normalizedFiberLength"}}]}

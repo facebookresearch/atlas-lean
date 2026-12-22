@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/gap-cdh-experiment/ddh-oracle.md"}], "id": "af_c1cc9e64cf4cea5007efeaae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.ddhOracle"}}]}

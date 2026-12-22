@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/critical-function-sheaf-models/zero-sheaf.md"}], "id": "af_5b0f5e91fafcd8eca316f2d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CriticalFunctionSheafModels.zeroSheaf"}}]}

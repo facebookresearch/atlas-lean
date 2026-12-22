@@ -20,15 +20,15 @@ For the relation to the classical risk-neutral valuation with discount rate $r +
 
 ## Depends on
 
-- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): conditional expectations.
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): conditional expectations.
 
 ## Proof depends on
 
 - Conditional expectation given a σ-field, linked under Depends on: conditional expectations under the two measures.
-- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): the law of iterated expectations in the proof of Theorem 1.
+- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md): the law of iterated expectations in the proof of Theorem 1.
 - [Compensated default integrals are uniformly integrable martingales](compensated-default-integrals-are-uniformly-integrable-martingales.md): the martingale property of the recovery integral, which turns the price into an expectation of discounted payoffs (Lemma A.1).
 - [Survival density is a uniformly integrable martingale](survival-density-is-a-uniformly-integrable-martingale.md): $P'$ is a probability measure with density process $Z$ (Lemma A.2).
-- [Bayes formula for an absolutely continuous change of measure](../../../../Probability/foundations/conditional-expectation/bayes-formula-for-an-absolutely-continuous-change-of-measure.md): conditional expectations under $P'$ (Lemma A.3).
+- [Bayes formula for an absolutely continuous change of measure](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/bayes-formula-for-an-absolutely-continuous-change-of-measure.md): conditional expectations under $P'$ (Lemma A.3).
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/tensor-products-and-module-products/tensor-pi-finite-factor-iso-hom.md"}], "id": "af_f268483ebb6d9a3c0e5239d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.tensorPiFiniteFactorIso_hom"}}]}

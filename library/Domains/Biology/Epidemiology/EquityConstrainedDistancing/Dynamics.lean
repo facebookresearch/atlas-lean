@@ -300,8 +300,6 @@ theorem sBound_nonneg : 0 ≤ M.sBound := by
   have := M.n_pos 1
   positivity
 
-theorem zBound_nonneg : 0 ≤ M.zBound := mul_nonneg M.T_nonneg M.sBound_nonneg
-
 -- Existence for the reduced system with nonnegative coefficients `κ j` bounded by
 -- `kBound j` on `[0, ∞)`: a solution on `[0, T]` that stays nonnegative and within the a priori
 -- bounds.
@@ -318,7 +316,7 @@ private theorem exists_reduced_solution {κ : Fin 2 → ℝ → ℝ} (hκ : ∀ 
   have hlohi : lo ≤ hi := by
     intro i
     refine Fin.cases ?_ (fun j => ?_) i
-    · simp [lo, hi]; linarith [M.zBound_nonneg]
+    · simp [lo, hi, Model.zBound]; linarith [mul_nonneg M.T_nonneg M.sBound_nonneg]
     · simp [lo, hi]; linarith [M.sBound_nonneg]
   let p : (Fin 3 → ℝ) → Fin 3 → ℝ := fun y i => projIcc (lo i) (hi i) (hlohi i) (y i)
   have hp (y : Fin 3 → ℝ) : p y ∈ Icc lo hi :=
@@ -353,7 +351,7 @@ private theorem exists_reduced_solution {κ : Fin 2 → ℝ → ℝ} (hκ : ∀ 
   have hhi : ∀ i, (0 : ℝ) ≤ hi i := by
     intro i
     refine Fin.cases ?_ (fun j => ?_) i
-    · simp [hi]; linarith [M.zBound_nonneg]
+    · simp [hi, Model.zBound]; linarith [mul_nonneg M.T_nonneg M.sBound_nonneg]
     · simp [hi]; linarith [M.sBound_nonneg]
   have hpnn {y : Fin 3 → ℝ} (hy : ∀ i, 0 ≤ y i) (i : Fin 3) : 0 ≤ p y i ∧ p y i ≤ y i := by
     simp only [p, coe_projIcc]

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/linear-arrangement/in-hub-bridge-iff.md"}], "id": "af_04d8c896ebb5050e022fba1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.inHubBridge_iff"}}]}

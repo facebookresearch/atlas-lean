@@ -4,6 +4,8 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 
 - [Trace form of a representation of a Lie algebra](trace-form.md)
 - [Lie algebra with trivial radical](semisimple-lie-algebra.md)
+- [Solvability under extension of scalars](solvability-under-extension-of-scalars.md)
+- [Polynomial interpolation of conjugate eigenvalues](polynomial-interpolation-of-conjugate-eigenvalues.md)
 - [Cartan's trace criterion for a Lie algebra of endomorphisms](trace-criterion-for-linear-lie-algebras.md)
 - [Cartan's criterion for solvability](cartan-criterion-for-solvability.md)
 - [The trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md)
@@ -12,7 +14,8 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 - [Characterization of semisimplicity by finite products of simple factors](semisimple-iff-product-of-simple.md)
 - [A semisimple Lie algebra equals its derived algebra](semisimple-lie-algebra-is-perfect.md)
 - [The inner derivations form an ideal of the derivation algebra](inner-derivations-form-an-ideal.md)
-- [The adjoint map identifies a semisimple Lie algebra with its derivations](derivations-of-a-semisimple-lie-algebra-are-inner.md)
+- [The Killing orthogonal of the inner derivations](adjoints-of-values-of-orthogonal-derivations.md)
+- [The adjoint map identifies a semisimple Lie algebra with its derivations](adjoint-isomorphism-onto-derivations.md)
 - [The Casimir element of a nondegenerate invariant form](casimir-element.md)
 - [The Casimir operator of a faithful representation](casimir-operator.md)
 - [A semisimple Lie algebra acts by zero on a line](one-dimensional-representations-are-trivial.md)

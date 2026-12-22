@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/ringed-complex-inverse-image-sources/transfer-scalar.md"}], "id": "af_77583f589726e427ed05c1eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.RingedComplexInverseImageSources.transferScalar"}}]}

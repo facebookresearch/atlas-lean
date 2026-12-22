@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/compactness/compact-subsets/compact-subset.md"}], "id": "af_b9d0804db96f820ad777c60d", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "IsCompact", "module": "Mathlib.Topology.Defs.Filter"}}]}

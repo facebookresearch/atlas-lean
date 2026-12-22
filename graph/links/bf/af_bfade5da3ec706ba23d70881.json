@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/append.md"}], "id": "af_bfade5da3ec706ba23d70881", "object": [{"location": {"declaration": "Cslib.Language.Yields.append"}}]}

@@ -64,16 +64,6 @@ public theorem_wanted guedonMilman2011_width_bound :
     ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
       thinShellWidth n ≤ ENNReal.ofReal (C * Real.rpow (n : ℝ) (1 / 3))
 
-/-- **Lee–Vempala thin-shell bound.** There are a constant $C > 0$ and an integer $N \ge 3$
-such that for every dimension $n \ge N$ the thin-shell width $\sigma_n \in [0, \infty]$ satisfies
-$\sigma_n \le C n^{1/4}$. Here $\sigma_n$ is the square root of the supremum of
-$\mathbb{E}\,(|X| - \sqrt{n})^2$ over isotropic log-concave random vectors $X$ in $\mathbb{R}^n$.
-
-Source: Lee and Vempala, FOCS 2017, 998--1007; catalogue `constants/20a.md`. -/
-public theorem_wanted leeVempala2017_width_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      thinShellWidth n ≤ ENNReal.ofReal (C * Real.rpow (n : ℝ) (1 / 4))
-
 /-- **Chen's thin-shell bound.** For every real $\varepsilon > 0$ there is a natural number
 $N \ge 3$ such that for every natural number $n \ge N$ the thin-shell width
 $\sigma_n \in [0, \infty]$ of dimension $n$ satisfies

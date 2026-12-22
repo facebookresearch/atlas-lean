@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/swap-and-internal-regret/external-versus-swap-regret-separation.md"}], "id": "af_6fa613d2c01f94310570652b", "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.exists_externalRegret_eq_zero_swapRegret_eq"}}]}

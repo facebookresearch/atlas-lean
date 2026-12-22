@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/block-sums-and-reindexing-of-finite-matrix-proje/block-diagonal-cast-add-cast-add.md"}], "id": "af_098358c81cb9dc6c2530cb11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.blockDiagonal_castAdd_castAdd"}}]}

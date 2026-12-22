@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/global-stability-of-sx1-xn-epidemic-models/is-solution.md"}], "id": "af_f75e8dbb8eb4f2821906b852", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SIRNonConserving.IsSolution"}}]}

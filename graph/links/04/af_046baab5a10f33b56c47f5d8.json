@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/extract-tail.md"}], "id": "af_046baab5a10f33b56c47f5d8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DaryMinHeap.extractTail"}}]}

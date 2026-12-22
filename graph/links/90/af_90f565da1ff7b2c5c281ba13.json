@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/linear-model/convex-set-of-is-feasible.md"}], "id": "af_90f565da1ff7b2c5c281ba13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.convex_setOf_isFeasible"}}]}

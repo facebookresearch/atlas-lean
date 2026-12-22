@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/green-tao-theorem/face-cut-norm-nonneg.md"}], "id": "af_90c9f5fd884f38ee988952ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.RelativeSimplexCounting.faceCutNorm_nonneg"}}]}

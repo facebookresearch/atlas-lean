@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/signals-and-linear-systems/causal-convolution-with-a-unit-impulse.md"}], "id": "af_7c3810675b5178a57bc80b5d", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "MeasureTheory.setIntegral_dirac", "relation": "stronger"}]}}}

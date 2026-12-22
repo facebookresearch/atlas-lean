@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/craig-interpolation/fix-atom.md"}], "id": "af_d79e1fc692844b70f7c2edd7", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.fixAtom"}}]}

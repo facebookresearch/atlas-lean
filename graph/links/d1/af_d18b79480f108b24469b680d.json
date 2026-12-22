@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-homology-desc/tensor-homology-desc.md"}], "id": "af_d18b79480f108b24469b680d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.tensorHomologyDesc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/atomic-congestion-games-with-affine-delays/is-smooth-of-affine.md"}], "id": "af_96ead17a94e341a4de654ccc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AffineCongestionGame.isSmooth_of_affine"}}]}

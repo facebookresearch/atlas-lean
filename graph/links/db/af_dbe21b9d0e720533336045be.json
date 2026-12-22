@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/integration/deriv-mean-log-term-lower.md"}], "id": "af_dbe21b9d0e720533336045be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.Integration.deriv_meanLogTerm_lower"}}]}

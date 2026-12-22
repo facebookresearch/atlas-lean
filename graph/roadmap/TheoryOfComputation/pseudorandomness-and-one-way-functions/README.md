@@ -23,10 +23,12 @@ Complexity-theoretic foundations of cryptography and derandomization: one-way fu
 - [Cryptographic and Quantum Meta-Complexity](cryptographic-meta-complexity/README.md)
 - [Expander Derandomization and Trevisan Extractors](expander-derandomization-and-trevisan-extractors/README.md)
 - [Open conjectures](open-conjectures/README.md)
-- [Derandomization](derandomization/README.md)
-- [Polynomial graphs form small-intersection designs](polynomial-graph-design/README.md)
 
 ## Related topics
 
-- [Expander graphs](../../GraphTheory/graph-families-and-operations/expander-graphs/README.md): pseudorandom graphs; random walks on them reduce the randomness needed for error reduction, and they give unconditional derandomization of undirected connectivity.
 - [Cryptography](../../ComputerScience/cryptography/README.md): the constructions built on these foundations: pseudorandom functions, semantically secure encryption (Goldwasser–Micali) and zero-knowledge proofs.
+- [Expander graphs](../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/README.md): pseudorandom graphs; random walks on them reduce the randomness needed for error reduction, and they give unconditional derandomization of undirected connectivity.
+- [Derandomization](derandomization/README.md)
+- [Polynomial graphs form small-intersection designs](polynomial-graph-design/README.md)
+
+- [Biased-independence samplers from short uniform seeds](dyadic-wise-sampler/README.md)

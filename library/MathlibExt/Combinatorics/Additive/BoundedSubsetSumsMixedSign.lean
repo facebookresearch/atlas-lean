@@ -8,10 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
+import Mathlib.Algebra.Order.Ring.Int
 import Mathlib.Data.Finset.Sort
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsComputations
 import MathlibExt.Combinatorics.Additive.YangChen
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSums
 
@@ -22,7 +25,9 @@ For a finite set of nonzero integers with `n` negative and `p` positive elements
 `1 ≤ n ≤ p`, `1 ≤ α` and `α + β + 1 ≤ n + p` for natural numbers `α` and `β`.
 Padding the sums of subsets of sizes `α` through `n + p - β` with zeros gives a fixed-length
 sumset. The Yang–Chen bound evaluates to Mistri's six-case formula, with equality for the
-consecutive integers from `-n` through `p` with zero removed.
+consecutive integers from `-n` through `p` with zero removed. When both `α` and `β` are
+at most `n + p - 2`, `boundedSubsetSums_inverse_mixedSign` characterizes all equality cases
+by comparing gaps in the padded tuple.
 
 For a finite set containing $0$, with `n` negative and `p` positive elements, assume
 `1 ≤ n ≤ p`, `1 ≤ α` and `α + β ≤ n + p`. The zero coordinate now absorbs padding for
@@ -425,5 +430,197 @@ public theorem card_boundedSubsetSums_ge_mixedSign_zero (n p α β : ℕ) (hn : 
     refine ⟨univ.image a₀, mem_image.mpr ⟨z, mem_univ _, hz₀⟩, hneg, hpos.trans hp', ?_⟩
     rw [boundedSubsetSums_eq_padded_of_zero_mem a₀ ha₀ z hz₀ α β hα hαβ]
     exact heq
+
+open scoped Pointwise
+
+-- With five coordinates, the fourth gap links the first two. With only four coordinates,
+-- two copies of the second coordinate allow the first two gaps to be compared directly.
+private lemma centered_of_card_eq {k h : ℕ} {a : Fin k → ℤ} {r : Fin k → ℕ}
+    (hk : 4 ≤ k) (hreg : 5 ≤ k ∨ 2 ≤ r ⟨1, by omega⟩) (ha : StrictMono a)
+    (hr : ∀ i, 0 < r i) (hh : 2 ≤ h) (hhr : h + 2 ≤ ∑ i, r i)
+    (hc : ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h)
+    (z : Fin k) (hz : a z = 0) :
+    ∃ d : ℤ, 0 < d ∧ ∀ i, a i = d * ((i.val : ℤ) - z.val) := by
+  let u : Fin k := ⟨0, by omega⟩
+  let v : Fin k := ⟨1, by omega⟩
+  let d := a v - a u
+  have separate (i j : ℕ) (hij : i + 1 < j) (hj : j + 1 < k) :
+      a ⟨i + 1, by omega⟩ - a ⟨i, by omega⟩ = a ⟨j + 1, hj⟩ - a ⟨j, by omega⟩ := by
+    exact YangChen.sub_eq_sub_of_card_eq ha hr hh hhr hc (Fin.mk_lt_mk.mpr (by omega))
+      (Fin.mk_le_mk.mpr hij.le) (Fin.mk_lt_mk.mpr (by omega))
+      (fun he => (hij.ne (congrArg Fin.val he)).elim) (by simp only; omega)
+  have gap (i : ℕ) (hi : i + 1 < k) :
+      a ⟨i + 1, hi⟩ - a ⟨i, by omega⟩ = d := by
+    rcases i with _ | i
+    · rfl
+    rcases i with _ | i
+    · rcases hreg with hk5 | hv
+      · exact (separate 1 3 (by decide) (by omega)).trans (separate 0 3 (by decide) (by omega)).symm
+      · exact (YangChen.sub_eq_sub_of_card_eq ha hr hh hhr hc (i := u) (j := v)
+          (l := v) (m := ⟨2, hi⟩) (Fin.mk_lt_mk.mpr (by decide)) le_rfl
+          (Fin.mk_lt_mk.mpr (by decide)) (fun _ => hv) rfl).symm
+    · exact (separate 0 (i + 2) (by omega) hi).symm
+  have term (i : ℕ) (hi : i < k) : a ⟨i, hi⟩ = a u + d * i := by
+    induction i with
+    | zero => simp [u]
+    | succ i ih =>
+      have := ih (by omega)
+      have := gap i hi
+      rw [Nat.cast_succ, mul_add, mul_one]
+      omega
+  refine ⟨d, sub_pos.mpr (ha (show u < v from Fin.mk_lt_mk.mpr (by decide))), fun i => ?_⟩
+  have hi : a i = a u + d * i.val := term i.val i.isLt
+  have hz' : a z = a u + d * z.val := term z.val z.isLt
+  rw [mul_sub]
+  omega
+
+private lemma image_centered_erase (n p : ℕ) {d : ℤ} (hd : 0 < d) :
+    (univ.image (fun i : Fin (n + p + 1) => d * ((i.val : ℤ) - n))).erase 0 =
+      d • (Icc (-(n : ℤ)) p).erase 0 := by
+  ext x
+  simp only [mem_erase, mem_image, mem_univ, true_and, mem_smul_finset, mem_Icc, smul_eq_mul]
+  constructor
+  · rintro ⟨hne, i, rfl⟩
+    exact ⟨(i.val : ℤ) - n, ⟨right_ne_zero_of_mul hne, by omega⟩, rfl⟩
+  · rintro ⟨y, ⟨hy, hyl, hyu⟩, rfl⟩
+    refine ⟨mul_ne_zero hd.ne' hy, ⟨(y + n).toNat, by omega⟩, ?_⟩
+    congr 1
+    simp only
+    omega
+
+private lemma mixedSign_regular {A : Finset ℤ} {n p α β : ℕ}
+    (hA0 : 0 ∉ A) (hneg : (A.filter (· < 0)).card = n) (hpos : (A.filter (0 < ·)).card = p)
+    (hn : 1 ≤ n) (hnp : n ≤ p) (hα : 1 ≤ α) (hα2 : α + 2 ≤ n + p) (hβ : β + 2 ≤ n + p)
+    (hαβ : α + β + 1 ≤ n + p) (hreg : 4 ≤ n + p ∨ n = 1 ∧ α + β + 2 ≤ n + p) :
+    ((boundedSubsetSums α β A).card : ℤ) = mixedSignSubsetSumBound n p α β ↔
+      ∃ d : ℤ, 0 < d ∧ A = d • (Icc (-(n : ℤ)) p).erase 0 := by
+  let z : Fin (n + p + 1) := ⟨n, by omega⟩
+  let h := n + p - β
+  let r := paddedCapacity z (h - α - 1)
+  have hr (i) : 0 < r i := by simp [r, paddedCapacity]
+  have hhr : h + 2 ≤ ∑ i, r i := by
+    simp [r, paddedCapacity, sum_add_distrib]
+    omega
+  rw [mixedSignSubsetSumBound_eq_paddedCapacity n p α β hn hnp hα hαβ]
+  constructor
+  · intro hc
+    have hsize := card_eq_add_of_sign_cards A hA0 hneg hpos
+    obtain ⟨a, ha, himage, hz⟩ := exists_strictMono_image_eq_of_zero_mem (insert 0 A) z
+      (by rw [card_insert_of_notMem hA0, hsize]) (mem_insert_self _ _)
+      (by rw [erase_insert hA0, hneg])
+    have he : (univ.image a).erase 0 = A := by rw [himage, erase_insert hA0]
+    rw [← he, boundedSubsetSums_eq_padded a ha z hz α β hαβ] at hc
+    have hcase : 5 ≤ n + p + 1 ∨ 2 ≤ r ⟨1, by omega⟩ := by
+      rcases hreg with hk | ⟨hn1, hslots⟩
+      · exact Or.inl (by omega)
+      · right
+        rw [show (⟨1, by omega⟩ : Fin (n + p + 1)) = z by ext; exact hn1.symm]
+        simp [r, paddedCapacity]
+        omega
+    obtain ⟨d, hd, ha'⟩ := centered_of_card_eq (by omega) hcase ha hr (by omega) hhr hc z hz
+    exact ⟨d, hd, he.symm.trans (by rw [funext ha']; exact image_centered_erase n p hd)⟩
+  · rintro ⟨d, hd, rfl⟩
+    let b (i : Fin (n + p + 1)) := (i.val : ℤ) - n
+    have hb : StrictMono (fun i => d * b i) := fun i j hij =>
+      mul_lt_mul_of_pos_left (sub_lt_sub_right (by exact_mod_cast hij) _) hd
+    rw [← image_centered_erase n p hd, boundedSubsetSums_eq_padded _ hb z (by simp [b, z]) α β hαβ]
+    have hscale : generalizedHFoldSumset (fun i => d * b i) r h =
+        (generalizedHFoldSumset b r h).image (d * ·) := by
+      simp only [generalizedHFoldSumset, image_image]
+      apply image_congr
+      intro s _
+      simp only [Function.comp_apply, nsmul_eq_mul, mul_sum, mul_left_comm d]
+    change ((generalizedHFoldSumset (fun i => d * b i) r h).card : ℤ) = yangChenBound r h
+    rw [hscale, card_image_of_injective _ (mul_right_injective₀ hd.ne'),
+      card_generalizedHFoldSumset_sub_const (fun i => (i.val : ℤ)) r h n]
+    exact (yangChen_card_generalizedHFoldSumset_ge_and_eq_indices r hr h (by omega) (by omega)).2
+
+-- With one padding slot only the outer gaps of the four-term tuple have to agree.
+private lemma mixedSign_exceptional {A : Finset ℤ} (hA0 : 0 ∉ A)
+    (hneg : (A.filter (· < 0)).card = 1) (hpos : (A.filter (0 < ·)).card = 2) :
+    ((boundedSubsetSums 1 1 A).card : ℤ) = mixedSignSubsetSumBound 1 2 1 1 ↔
+      ∃ x y : ℤ, x < 0 ∧ 0 < x + y ∧ x + y < y ∧ A = {x, x + y, y} := by
+  have hsize : A.card = 3 := card_eq_add_of_sign_cards A hA0 hneg hpos
+  constructor
+  · intro hc
+    obtain ⟨a, ha, himage, hz⟩ := exists_strictMono_image_eq_of_zero_mem (insert 0 A) (1 : Fin 4)
+      (by rw [card_insert_of_notMem hA0, hsize]) (mem_insert_self _ _)
+      (by rw [erase_insert hA0, hneg]; rfl)
+    have he : (univ.image a).erase 0 = A := by rw [himage, erase_insert hA0]
+    rw [← he, boundedSubsetSums_eq_padded a ha 1 hz 1 1 (by decide),
+      mixedSignSubsetSumBound_eq_paddedCapacity 1 2 1 1 (by decide) (by decide)
+        (by decide) (by decide)] at hc
+    have hg := YangChen.sub_eq_sub_of_card_eq ha (r := paddedCapacity 1 0) (h := 2)
+      (by decide) (by decide) (by decide) hc (i := 0) (j := 1) (l := 2) (m := 3)
+      (by decide) (by decide) (by decide) (by decide) rfl
+    have hx : a 0 < 0 := (ha (show (0 : Fin 4) < 1 by decide)).trans_eq hz
+    have hy : 0 < a 2 := hz ▸ ha (show (1 : Fin 4) < 2 by decide)
+    have hxy : a 2 = a 0 + a 3 := by omega
+    refine ⟨a 0, a 3, hx, by omega, by omega, ?_⟩
+    rw [← he, ← hxy]
+    have hy' : a 2 < a 3 := ha (by decide)
+    ext t
+    simp only [mem_erase, mem_image, mem_univ, true_and, Fin.exists_fin_succ, mem_insert,
+      mem_singleton]
+    simp
+    omega
+  · rintro ⟨x, y, hx, hxy, hy, hA⟩
+    refine le_antisymm ?_ ((card_boundedSubsetSums_ge_mixedSign 1 2 1 1 (by decide)
+      (by decide) (by decide) (by decide)).1 A hA0 hneg hpos)
+    rw [mixedSignSubsetSumBound_one_two_one_one,
+      boundedSubsetSums_one_eq_union_offDiag _ _ (by omega), hA]
+    have hsub : ({x, x + y, y} : Finset ℤ) ∪
+        ({x, x + y, y} : Finset ℤ).offDiag.image (fun ab => ab.1 + ab.2) ⊆
+        {x, x + y, y, x + (x + y), x + y + y} := by
+      intro t ht
+      simp only [mem_union, mem_image, mem_offDiag, Prod.exists, mem_insert, mem_singleton] at ht ⊢
+      rcases ht with ht | ⟨u, v, ⟨hu, hv, huv⟩, ht⟩ <;> omega
+    exact_mod_cast (card_le_card hsub).trans card_le_five
+
+/-- **Inverse theorem for subset sums of a mixed-sign set.** Let $n, p, \alpha, \beta$ be natural
+numbers with $1 \le n \le p$, put $k = n + p$, and assume $1 \le \alpha \le k - 2$,
+$\beta \le k - 2$ and $\alpha + \beta \le k - 1$. Let $A$ be a finite set of integers that does
+not contain $0$ and has exactly $n$ negative and exactly $p$ positive elements, and write $E$ for
+the equation $|\Sigma^{\beta}_{\alpha}(A)| = L(\alpha, \beta, A)$. If $k = 3$, $\alpha = 1$ and
+$\beta = 0$, then $E$ holds if and only if $A = d \cdot \{-1, 1, 2\}$ for some integer $d > 0$.
+If $k = 3$ and $\alpha = \beta = 1$, then $E$ holds if and only if $A = \{x, x + y, y\}$ for some
+integers $x, y$ with $x < 0 < x + y < y$. If $k \ge 4$, then $E$ holds if and only if
+$A = d \cdot \{-n, \dots, -1, 1, \dots, p\}$ for some integer $d > 0$. Here
+$\Sigma^{\beta}_{\alpha}(A)$ is the set of sums of subsets $B \subseteq A$ with
+$\alpha \le |B| \le |A| - \beta$, and $L(\alpha, \beta, A)$ is the mixed-sign bound, which
+depends only on $n$, $p$, $\alpha$ and $\beta$.
+
+The factor $d$ is then the least positive element of $A$.
+
+Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
+(2024), Article A116, Theorem 10 (`integers-2024-A116-thm-10`). -/
+public theorem boundedSubsetSums_inverse_mixedSign (A : Finset ℤ) (n p α β : ℕ)
+    (hA0 : 0 ∉ A) (hneg : (A.filter (· < 0)).card = n) (hpos : (A.filter (0 < ·)).card = p)
+    (hn : 1 ≤ n) (hnp : n ≤ p) (hα : 1 ≤ α) (hα2 : α + 2 ≤ n + p) (hβ : β + 2 ≤ n + p)
+    (hαβ : α + β + 1 ≤ n + p) :
+    (n + p = 3 → α = 1 → β = 0 →
+      (((boundedSubsetSums α β A).card : ℤ) = mixedSignSubsetSumBound n p α β ↔
+        ∃ d : ℤ, 0 < d ∧ A = d • ({-1, 1, 2} : Finset ℤ))) ∧
+    (n + p = 3 → α = 1 → β = 1 →
+      (((boundedSubsetSums α β A).card : ℤ) = mixedSignSubsetSumBound n p α β ↔
+        ∃ x y : ℤ, x < 0 ∧ 0 < x + y ∧ x + y < y ∧ A = {x, x + y, y})) ∧
+    (4 ≤ n + p →
+      (((boundedSubsetSums α β A).card : ℤ) = mixedSignSubsetSumBound n p α β ↔
+        ∃ d : ℤ, 0 < d ∧ A = d • (Finset.Icc (-(n : ℤ)) p).erase 0)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hk hα1 hβ0
+    have hn1 : n = 1 := by omega
+    have hp2 : p = 2 := by omega
+    subst hn1 hp2 α β
+    rw [mixedSign_regular hA0 hneg hpos hn hnp hα hα2 hβ hαβ (by decide)]
+    have hset : (Icc (-(1 : ℤ)) 2).erase 0 = {-1, 1, 2} := by decide
+    simp only [Nat.cast_one, Nat.cast_ofNat, hset]
+  · intro hk hα1 hβ1
+    have hn1 : n = 1 := by omega
+    have hp2 : p = 2 := by omega
+    subst hn1 hp2 α β
+    exact mixedSign_exceptional hA0 hneg hpos
+  · intro hk
+    exact mixedSign_regular hA0 hneg hpos hn hnp hα hα2 hβ hαβ (Or.inl hk)
 
 end MetaMathlibExt

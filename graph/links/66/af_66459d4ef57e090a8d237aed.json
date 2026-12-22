@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/triangle-free-graphs-of-small-diameter/flip-grid-ncard-neighbor-set.md"}], "id": "af_66459d4ef57e090a8d237aed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.flipGrid_ncard_neighborSet"}}]}

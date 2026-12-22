@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/bfs-iterate.md"}], "id": "af_675e5583e0ecbd7d83bcb02b", "object": [{"location": {"declaration": "SimpleGraph.bfsIterate"}}]}

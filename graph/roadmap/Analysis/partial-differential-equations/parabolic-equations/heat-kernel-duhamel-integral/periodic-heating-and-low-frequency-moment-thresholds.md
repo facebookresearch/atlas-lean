@@ -27,7 +27,7 @@ The result converges in total variation on $\mathbb R\times\mathbb S^{d-1}$ to t
 
 - [Heat Duhamel](heat-duhamel.md): use the whole-space version of the Duhamel term: $u(t)=S(t)u_0+\int_0^t S(t-s)F(s)\,ds$, with $S(t)$ the heat semigroup of diffusivity $\kappa$. The integral here is in $L^2_x$; no pointwise value of the given forcing is required.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the spatial norm and spectral energy use ordinary Lebesgue measure. In time use $dt/P$ on one period for Fourier coefficients. Periodicity of the forcing is up to equality almost everywhere, whereas the resulting mild solution has continuous $L^2$ time slices.
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md): the critical frequency law concerns probability measures: total variation distance is the supremum of the absolute mass difference over measurable sets. Passing to the image under the frequency map cannot enlarge this distance, since each image event is tested by its measurable preimage.
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md): the critical frequency law concerns probability measures: total variation distance is the supremum of the absolute mass difference over measurable sets. Passing to the image under the frequency map cannot enlarge this distance, since each image event is tested by its measurable preimage.
 
 ## Proof depends on
 
