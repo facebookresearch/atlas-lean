@@ -10,19 +10,23 @@ module
 
 public import Mathlib.Topology.CWComplex.Classical.Subcomplex
 public import Mathlib.Topology.ContinuousMap.Basic
+import MathlibExt.Topology.CWComplex.Normal
+import MathlibExt.Topology.Maps.CollapsedAxes
+import MathlibExt.Topology.Separation.NormalClosedImage
 
 /-!
 # Collapsing a nonempty CW subcomplex
 
 Let $A$ be a nonempty subcomplex of a Hausdorff classical CW space $X$. In $X/A$ the
 characteristic maps of the remaining cells are composed with the quotient map, and one extra
-vertex represents $A$. The quotient topology is used throughout.
+vertex represents $A$. The quotient topology is normal and Hausdorff. The named quotient CW
+structure and separation witness can be installed locally to use the ordinary skeletal API.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Chapter 0,
-  “Quotients”, p. 8. Page numbers here are those of that edition.
+* [A. Hatcher, *Algebraic Topology* (Chapter 0, “Quotients”, p. 8; Appendix, Proposition A.3,
+  p. 522)][hatcher2022online]. Page numbers are those of the author's online edition dated
+  26 October 2022.
 -/
 
 noncomputable section
@@ -62,26 +66,9 @@ private theorem eq_point (x : X) : q x = h.point ↔ x ∈ A := by
   rw [point, h.ker]; exact ⟨fun e ↦ e.elim (fun h' ↦ h' ▸ h.a.2) And.left,
     fun hx ↦ Or.inr ⟨hx, h.a.2⟩⟩
 
--- The saturation of a closed set is either itself or its union with the closed subcomplex.
 include h in
-private theorem closedMap : IsClosedMap q := by
-  intro T hT
-  apply h.quotient.isCoinducing.isClosed_preimage.mp
-  by_cases ha : ∃ a ∈ T, a ∈ A
-  · have he : q ⁻¹' (q '' T) = T ∪ A := by
-      ext x; constructor
-      · rintro ⟨z, hz, e⟩
-        exact ((h.ker _ _).mp e).elim (fun he ↦ Or.inl (he ▸ hz)) (fun b ↦ Or.inr b.2)
-      · rintro (hx | hx)
-        · exact ⟨x, hx, rfl⟩
-        · obtain ⟨z, hz, hb⟩ := ha; exact ⟨z, hz, (h.ker _ _).mpr (.inr ⟨hb, hx⟩)⟩
-    exact he ▸ hT.union A.closed
-  · have he : q ⁻¹' (q '' T) = T := by
-      ext x; constructor
-      · rintro ⟨z, hz, e⟩
-        exact ((h.ker _ _).mp e).elim (fun he ↦ he ▸ hz) (fun b ↦ (ha ⟨z, hz, b.1⟩).elim)
-      · exact fun hx ↦ ⟨x, hx, rfl⟩
-    rwa [he]
+private theorem closedMap : IsClosedMap q :=
+  Topology.isClosedMap_of_quotient_single_collapsed_class q h.quotient A h.ker A.closed
 
 private def rep (y : Y) : X := (h.quotient.surjective y).choose
 private theorem q_rep (y : Y) : q (h.rep y) = y := (h.quotient.surjective y).choose_spec
@@ -348,5 +335,67 @@ public theorem exists_quotientCWComplex (A : Subcomplex (univ : Set X)) (a : A) 
   refine ⟨h.skeleton_image n, h.skeleton_quotient n, fun x z ↦ ?_⟩
   rw [hk, Subtype.ext_iff, Data.mem_subcomplex_skeleton (A := A) x.2,
     Data.mem_subcomplex_skeleton (A := A) z.2]
+
+/-- **Normality and Hausdorffness after collapsing a subcomplex.** Suppose $X$ is a Hausdorff
+space with a classical CW structure, $A$ is a subcomplex, and $q:X\to Y$ is a quotient map
+identifying exactly the equal pairs and pairs of points in $A$. Then $Y$ is normal and $T_1$,
+hence Hausdorff. This includes $A=\varnothing$, when $q$ makes no identifications.
+
+Source: [A. Hatcher, *Algebraic Topology* (Chapter 0, “Quotients”, p. 8; Appendix,
+Proposition A.3, p. 522)][hatcher2022online], for the CW quotient construction and the
+separation properties of CW spaces. -/
+public theorem quotientT4Space (A : Subcomplex (univ : Set X)) (q : C(X, Y))
+    (hq : IsQuotientMap q) (hk : ∀ x z, q x = q z ↔ x = z ∨ x ∈ A ∧ z ∈ A) : T4Space Y := by
+  let _ : NormalSpace X := CWComplex.normalSpace_of_univ
+  have hc := Topology.isClosedMap_of_quotient_single_collapsed_class q hq A hk A.closed
+  exact hc.t4Space q.continuous hq.surjective
+
+/-- **The quotient CW structure.** Collapse a nonempty subcomplex $A$ of a Hausdorff classical
+CW space $X$ via a quotient map $q:X\to Y$ making no other identifications. The quotient CW
+structure on $Y$ keeps the cells outside $A$ and has one new vertex at the image of a chosen
+point $a\in A$.
+
+Source: [A. Hatcher, *Algebraic Topology* (Chapter 0, “Quotients”, p. 8)][hatcher2022online]. -/
+@[instance_reducible] public def quotientCWComplex (A : Subcomplex (univ : Set X)) (a : A)
+    (q : C(X, Y)) (hq : IsQuotientMap q) (hk : ∀ x z, q x = q z ↔ x = z ∨ x ∈ A ∧ z ∈ A) :
+    CWComplex (univ : Set Y) := (exists_quotientCWComplex A a q hq hk).choose
+
+variable (A : Subcomplex (univ : Set X)) (a : A) (q : C(X, Y))
+    (hq : IsQuotientMap q) (hk : ∀ x z, q x = q z ↔ x = z ∨ x ∈ A ∧ z ∈ A)
+
+/-- **Cell labels of the quotient CW structure.** For the collapse of a nonempty subcomplex
+$A$ of a Hausdorff classical CW space, the $n$-cell labels correspond bijectively to the
+original $n$-cells outside $A$, with one additional label when $n=0$.
+
+Source: [A. Hatcher, *Algebraic Topology* (Chapter 0, “Quotients”, p. 8)][hatcher2022online]. -/
+public def quotientCellEquiv (n : ℕ) : letI := quotientCWComplex A a q hq hk
+    QuotientCell A n ≃ cell (univ : Set Y) n :=
+  (exists_quotientCWComplex A a q hq hk).choose_spec.choose n
+
+@[simp] public theorem quotientCellEquiv_kept_map {n : ℕ} (j : cell U n) (hj : j ∉ A.I n)
+    (z : Fin n → ℝ) : letI := quotientCWComplex A a q hq hk
+    map n (quotientCellEquiv A a q hq hk n (.kept j hj)) z = q (map n j z) :=
+  (exists_quotientCWComplex A a q hq hk).choose_spec.choose_spec.1 n j hj z
+
+@[simp] public theorem quotientCellEquiv_vertex_map (z : Fin 0 → ℝ) :
+    letI := quotientCWComplex A a q hq hk
+    map 0 (quotientCellEquiv A a q hq hk 0 .vertex) z = q a :=
+  (exists_quotientCWComplex A a q hq hk).choose_spec.choose_spec.2.1 z
+
+/-- **Skeleta of the named quotient CW structure.** For the collapse of a nonempty subcomplex
+of a Hausdorff classical CW space, the $n$-skeleton of the quotient is the image of the
+$n$-skeleton of the original space.
+
+Source: [A. Hatcher, *Algebraic Topology* (Chapter 0, “Quotients”, p. 8)][hatcher2022online]. -/
+public theorem quotientCWComplex_skeleton (n : ℕ) :
+    letI := quotientCWComplex A a q hq hk
+    letI := quotientT4Space A q hq hk
+    (skeleton (univ : Set Y) n : Set Y) = q '' (skeleton U n : Set X) := by
+  let := quotientCWComplex A a q hq hk
+  let := quotientT4Space A q hq hk
+  rw [((exists_quotientCWComplex A a q hq hk).choose_spec.choose_spec.2.2 n).1]
+  ext y; change y ∈ skeleton (univ : Set Y) n ↔ _
+  rw [CWComplex.mem_skeleton_iff]; simp only [mem_iUnion, exists_prop]
+  exact_mod_cast Iff.rfl
 
 end Topology.CWComplex.Subcomplex
