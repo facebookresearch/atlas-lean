@@ -211,21 +211,23 @@ section NullSpace
 variable [DecidableEq ι]
 
 /-- The vector equal to `h` on `W` and zero elsewhere (Candès's `h_W`). -/
-private def restr (h : ι → ℝ) (W : Finset ι) : ι → ℝ := fun j => if j ∈ W then h j else 0
+def restr (h : ι → ℝ) (W : Finset ι) : ι → ℝ := fun j => if j ∈ W then h j else 0
 
 omit [Fintype ι] in
-private lemma restr_of_notMem {h : ι → ℝ} {W : Finset ι} {j : ι} (hj : j ∉ W) :
+/-- The vector `restr h W` vanishes off `W`. -/
+theorem restr_of_notMem {h : ι → ℝ} {W : Finset ι} {j : ι} (hj : j ∉ W) :
     restr h W j = 0 := by
   simp [restr, hj]
 
-private lemma sum_restr_sq (h : ι → ℝ) (W : Finset ι) :
+/-- The squared `ℓ₂` norm of `restr h W` is the sum of `h j ^ 2` over `j ∈ W`. -/
+theorem sum_restr_sq (h : ι → ℝ) (W : Finset ι) :
     ∑ j, restr h W j ^ 2 = ∑ j ∈ W, h j ^ 2 := by
   simp [restr, ite_pow, sum_ite_mem]
 
 omit [Fintype ι] in
 /-- Among the indices of `R`, a set `T` of `min s #R` indices carrying the largest entries of
 `|h|`. -/
-private lemma exists_top (h : ι → ℝ) (R : Finset ι) (s : ℕ) :
+theorem exists_subset_card_eq_min_abs_le (h : ι → ℝ) (R : Finset ι) (s : ℕ) :
     ∃ T ⊆ R, #T = min s #R ∧ ∀ j ∈ T, ∀ k ∈ R \ T, |h k| ≤ |h j| := by
   obtain ⟨T, hT, hmax⟩ := (R.powersetCard (min s #R)).exists_max_image
     (fun T => ∑ j ∈ T, |h j|) (powersetCard_nonempty.mpr (min_le_right _ _))
@@ -287,11 +289,13 @@ private lemma restr_union_of_disjoint (h : ι → ℝ) {A B : Finset ι} (hAB : 
   funext j
   simpa [restr, Set.indicator_apply] using congrFun h' j
 
-/-- The blockwise estimate of Candès (2008), (10) with Lemma 2.1: for `u` supported on `U` with
-`#U ≤ s` and `W` disjoint from `U`, if `|h| ≤ t` on `W` and `s t ≤ M`, then
-`|⟪Φ u, Φ h_W⟫| ≤ δ ‖u‖₂ (M + ‖h_W‖₁) / √s`. Proved by peeling off the `s` largest entries of
-`h` on `W` (Candès's blocks `T₂, T₃, …`). -/
-private lemma abs_dotProduct_restr_le {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ} (hs : 1 ≤ s)
+/-- The blockwise estimate of Candès (2008), (10) with Lemma 2.1. Let `Φ` have the restricted
+isometry property of order `2s` with constant `δ ≥ 0` (`HasRIP Φ (s + s) δ`), where `1 ≤ s`. For
+`u` supported on `U` with `#U ≤ s`, a set `W` disjoint from `U`, and `0 ≤ t` with `|h| ≤ t` on `W`
+and `s t ≤ M`, we have `|⟪Φ u, Φ h_W⟫| ≤ δ ‖u‖₂ (M + ‖h_W‖₁) / √s`. The bound is stated for every
+`W` with `#W ≤ n`, by induction on `n`; the proof peels off the `s` largest entries of `h` on `W`
+(Candès's blocks `T₂, T₃, …`). -/
+theorem abs_dotProduct_restr_le {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ} (hs : 1 ≤ s)
     (hΦ : HasRIP Φ (s + s) δ) (hδ : 0 ≤ δ) (h u : ι → ℝ) {U : Finset ι} (hU : #U ≤ s)
     (hu : ∀ j ∉ U, u j = 0) :
     ∀ (n : ℕ) (W : Finset ι), #W ≤ n → Disjoint U W → ∀ t M : ℝ, 0 ≤ t →
@@ -323,7 +327,7 @@ private lemma abs_dotProduct_restr_le {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ
       gcongr
       exact le_add_of_nonneg_right (hW1 W)
     rw [not_le] at hWs
-    obtain ⟨T, hTW, hTcard, htop⟩ := exists_top h W s
+    obtain ⟨T, hTW, hTcard, htop⟩ := exists_subset_card_eq_min_abs_le h W s
     have hsplit : restr h W = restr h T + restr h (W \ T) := by
       rw [← restr_union_of_disjoint h disjoint_sdiff, union_sdiff_of_subset hTW]
     have hT := base T (hTcard.trans_le (min_le_left _ _)) (disjoint_of_subset_right hTW hUW)
@@ -353,7 +357,7 @@ private lemma sum_abs_le_of_mulVec_eq_zero_aux {Φ : Matrix (Fin m) ι ℝ} {s :
   have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
   have hΦ' : HasRIP Φ (s + s) δ := by rwa [← two_mul]
   -- `T₁`: the `s` largest entries of `|h|` off `T₀`; `W`: the remaining indices.
-  obtain ⟨T₁, hT₁R, hT₁card, htop⟩ := exists_top h T₀ᶜ s
+  obtain ⟨T₁, hT₁R, hT₁card, htop⟩ := exists_subset_card_eq_min_abs_le h T₀ᶜ s
   set W := T₀ᶜ \ T₁ with hWdef
   set M := ∑ j ∈ T₁, |h j| with hMdef
   have hT₁s : #T₁ ≤ s := hT₁card.trans_le (min_le_left _ _)
