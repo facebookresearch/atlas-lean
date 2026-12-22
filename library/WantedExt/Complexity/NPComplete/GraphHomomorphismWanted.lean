@@ -41,14 +41,4 @@ polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
 `CSLibExt.Complexity.NPComplete.GraphHomomorphismMemNP`.
 -/
 
-/-- **SAT reduces to GRAPH HOMOMORPHISM.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), GRAPH HOMOMORPHISM; P. Hell and J. Nesetril, "On the complexity of
-H-coloring" (1990). -/
-public theorem_wanted satDec_polyManyOneRed_graphHomomorphism :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec graphHomomorphismDec
-
 end MetaMathlibExt.Complexity.NPComplete.GraphHomomorphism
