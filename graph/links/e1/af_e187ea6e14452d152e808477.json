@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/supported-residual-exists-unique-of-pos.md"}], "id": "af_e187ea6e14452d152e808477", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.supported_residual_existsUnique_of_posDef"}}]}

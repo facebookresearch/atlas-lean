@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/luria-delbr-ck-distribution/strict-mono-mean-resistant.md"}], "id": "af_d4b441de0c7f63eae91514b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RecurrentTumourClones.strictMono_meanResistant"}}]}

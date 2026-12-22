@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/rule-ok.md"}], "id": "af_a68a07e2ee12c034c103dff6", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.ruleOk"}}]}

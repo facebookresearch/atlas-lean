@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-metric-stability/normalized-rank-one.md"}], "id": "af_f38c274c813f9144002208cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.normalizedRank_one"}}]}

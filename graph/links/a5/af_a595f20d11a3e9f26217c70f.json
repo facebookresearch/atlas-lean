@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/subset-sum/exact-subset-sum-ret.md"}], "id": "af_a595f20d11a3e9f26217c70f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExactSubsetSum.exactSubsetSum_ret"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/change-objects/change-objects-map-comp.md"}], "id": "af_74b86d5118b11e2d67359e9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.changeObjectsMap_comp"}}]}

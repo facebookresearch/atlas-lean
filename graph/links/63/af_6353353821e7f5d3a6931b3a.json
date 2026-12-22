@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/cournot-duopoly/is-cournot-nash-linear.md"}], "id": "af_6353353821e7f5d3a6931b3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Cournot.isCournotNash_linear"}}]}

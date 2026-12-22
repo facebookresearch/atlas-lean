@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/sum-beb-posterior.md"}], "id": "af_3fc33f7fe83e44797879c8b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.EmpiricalBayesSites.sum_bebPosterior"}}]}

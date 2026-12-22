@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/associator-of-the-derived-tensor/right-bracket-contraction-app.md"}], "id": "af_0233730dea6cb4d5122f5e0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.rightBracketContraction_app"}}]}

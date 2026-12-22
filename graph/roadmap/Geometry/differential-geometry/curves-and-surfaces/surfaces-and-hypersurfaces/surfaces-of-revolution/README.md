@@ -6,3 +6,4 @@ Two different questions about a rotated profile have answers in its radius funct
 - [Profiles with prescribed or bounded curvature](curvature-models.md)
 - [Geodesic equations and Clairaut’s relation](clairaut.md)
 - [Geodesic parallels, helices and returning paths](distinguished-paths.md)
+- [Gaussian curvature of the tractrix patch](tractrix-patch-curvature.md)

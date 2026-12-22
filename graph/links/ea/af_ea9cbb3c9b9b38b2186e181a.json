@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/qmisogeny/is-isogeny-one-refl.md"}], "id": "af_ea9cbb3c9b9b38b2186e181a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.QM.FakeEllipticCurve.isIsogeny_one_refl"}}]}

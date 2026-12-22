@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/short-horizon-cost.md"}], "id": "af_fecd81c48ca806f9dc19e95b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SociallyStructuredFeedbackSIR.shortHorizonCost"}}]}

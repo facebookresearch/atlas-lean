@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtverdier-quotients/quotient-map.md"}], "id": "af_213ca6333c7c0290d67d8ec7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTVerdierQuotients.StableExactSequence.quotientMap"}}]}

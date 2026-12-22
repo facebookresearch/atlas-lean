@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/leslie-matrix-model/eigenvector-mul-pow-eq.md"}], "id": "af_a9a12ba23303edcb11ff9aa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.Leslie.eigenvector_mul_pow_eq"}}]}

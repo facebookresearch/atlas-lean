@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-03/walk-run.md"}], "id": "af_4d17f7d67b42380810bf56e1", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.walk_run"}}]}
