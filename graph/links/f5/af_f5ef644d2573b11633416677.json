@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prime-field-de-rham/d-eq.md"}], "id": "af_f5ef644d2573b11633416677", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrimeFieldDeRham.Differential.d_eq"}}]}

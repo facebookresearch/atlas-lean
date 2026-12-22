@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/non-unital-gelfand/norm-apply-le.md"}], "id": "af_e4b437717a82be71b74a32e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.CharacterSpace.norm_apply_le"}}]}

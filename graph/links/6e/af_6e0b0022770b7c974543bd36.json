@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/additive-basis-sqrt-asymptotic/is-additive-basis.md"}], "id": "af_6e0b0022770b7c974543bd36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.AdditiveBasisSqrtAsymptoticWanted.IsAdditiveBasis"}}]}

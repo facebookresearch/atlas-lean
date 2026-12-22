@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/nested-pool.md"}], "id": "af_9d4e9df04d2771de2fb23314", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.NestedEqualityDecision.nestedPool"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-calculus/sat.md"}], "id": "af_bbef3b553962fa7d05cc1d8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.RelationalCalculus.Formula.Sat"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/vector-two-move-subtraction/period-ne.md"}], "id": "af_5f00aba0d7eb200c9e575f34", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.VectorSubtraction.Rules.period_ne"}}]}

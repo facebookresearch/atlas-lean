@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/eisenberg-gale-objective-congr.md"}], "id": "af_3b90009d4887eafa16fc3816", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.eisenbergGaleObjective_congr"}}]}

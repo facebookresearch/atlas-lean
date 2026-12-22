@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/hidden-markov-and-kalman-laws/observation-likelihood-normalization-for-hidden/extend.md"}], "id": "af_907295d2dd85dac2ded616cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.HiddenMarkovLaw.extend"}}]}

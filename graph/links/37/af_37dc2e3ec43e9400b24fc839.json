@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/hereditarily-undecidable.md"}], "id": "af_37dc2e3ec43e9400b24fc839", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.SentenceFragments.HereditarilyUndecidable"}}]}

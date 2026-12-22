@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/is-fixed-pt-iff-residual-eq-zero.md"}], "id": "af_678017546b6b9c55565827aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.Splitting.isFixedPt_iff_residual_eq_zero"}}]}

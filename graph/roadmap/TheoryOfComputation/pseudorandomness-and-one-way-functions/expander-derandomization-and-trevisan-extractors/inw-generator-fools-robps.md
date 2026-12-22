@@ -25,16 +25,16 @@ At level $j$, splitting the length-$2^j$ program into two length-$2^{j-1}$ halve
 ## Depends on
 
 - [Impagliazzo–Nisan–Wigderson expander-based space-bounded PRG](inw-space-bounded-generator.md)
-- [Read-once branching program and space-bounded pseudorandom generator](../space-bounded-and-small-bias-generators/read-once-branching-programs-and-space-bounded-prgs.md)
+- [Read-once branching program and space-bounded pseudorandom generator](../small-bias-hashing-and-pseudorandom-generators/space-bounded-and-small-bias-generators/read-once-branching-programs-and-space-bounded-prgs.md)
 
 ## Proof depends on
 
 - [Impagliazzo–Nisan–Wigderson expander-based space-bounded PRG](inw-space-bounded-generator.md)
-- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expander-graphs/expander-mixing-lemma.md)
+- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/expander-mixing-lemma.md)
 
 ## Background
 
-- [Nisan's generator fools space-bounded computation](../space-bounded-and-small-bias-generators/nisan-generator-fools-space-bounded-computation.md): Nisan's pairwise-independent hash generator achieves the same $O(\log^2 n)$ seed length.
+- [Nisan's generator fools space-bounded computation](../small-bias-hashing-and-pseudorandom-generators/space-bounded-and-small-bias-generators/nisan-generator-fools-space-bounded-computation.md): Nisan's pairwise-independent hash generator achieves the same $O(\log^2 n)$ seed length.
 
 ## Sources
 

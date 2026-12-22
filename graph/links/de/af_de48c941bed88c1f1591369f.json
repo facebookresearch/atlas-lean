@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/rod-cutting/dp-problem-solution-is-greatest.md"}], "id": "af_de48c941bed88c1f1591369f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RodCutting.dpProblem_solution_isGreatest"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/generalized-probabilistic-theories/probability-mem-icc.md"}], "id": "af_eccce4af33de4e906932bbe3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Foundations.IsSinglePartyGPT.probability_mem_Icc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/differentiable-at-far-field-zeta.md"}], "id": "af_4f73ddaf132c795be26e2e75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.JoukowskiBranch.differentiableAt_farFieldZeta"}}]}

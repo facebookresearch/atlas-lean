@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/asynchronous-message-passing-systems.md"}], "id": "af_e5f2db540dc8cdbb63a40a10", "object": [{"location": {"declaration": "Cslib.Distributed.AsyncMessagePassing.Protocol.IsAdmissible"}}]}

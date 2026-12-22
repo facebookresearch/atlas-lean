@@ -16,7 +16,7 @@ The proof has two independent parts: [`1|chains(1);p_i=1|Σw_iC_i` belongs to NP
 - [`1|chains(1);p_i=1|Σw_iC_i` belongs to NP](part-02/single-machine-unit-chains-unit-lag-weig-3-2.md)
 - [SAT reduces to `1|chains(1);p_i=1|Σw_iC_i`](part-02/sat-dec-poly-many-one-red-single-machine-2-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

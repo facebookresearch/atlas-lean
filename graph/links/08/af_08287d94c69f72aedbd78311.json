@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le-2.md"}], "id": "af_08287d94c69f72aedbd78311", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Algebra.TrotterProductFormula.norm_pow_sub_pow_le"}}]}

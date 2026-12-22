@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/bracketed-price-adjustment/selection-economy.md"}], "id": "af_82e402f082e52d792647fb22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.selectionEconomy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/newton-s-method-for-minimization/norm-gradient-newton-step-le.md"}], "id": "af_257e771f554ab488852dcd15", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.NewtonMinimization.norm_gradient_newton_step_le"}}]}

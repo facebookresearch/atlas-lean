@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/abstract-dpll-states-and-decision-levels/satisfies-clause.md"}], "id": "af_360a23e482728a08d59f1715", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.AbstractDPLL.SatisfiesClause"}}]}

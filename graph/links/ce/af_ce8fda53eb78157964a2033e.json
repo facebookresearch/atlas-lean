@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/descartes-rule-of-signs/degree-nine-pattern-nonrealizable.md"}], "id": "af_ce8fda53eb78157964a2033e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.DescartesNonrealization.degreeNinePattern_nonrealizable"}}]}

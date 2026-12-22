@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/fixed-design-lasso-basic-inequality/tau-pos.md"}], "id": "af_ce51976efa2fbf2c928298bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.HighDimensional.IsLassoEstimator.tau_pos"}}]}

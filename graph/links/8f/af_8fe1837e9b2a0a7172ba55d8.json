@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/run-probabilistic-oracle-stateless.md"}], "id": "af_8fe1837e9b2a0a7172ba55d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.runProbabilisticOracle_stateless"}}]}

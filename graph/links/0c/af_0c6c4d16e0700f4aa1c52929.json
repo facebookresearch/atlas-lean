@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/untyped-lambda-calculus/ulstep.md"}], "id": "af_0c6c4d16e0700f4aa1c52929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculusEquivalenceWanted.ULStep"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/scale-rat-atom.md"}], "id": "af_3b66a75cb61e503894fb1116", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DifferenceLogicWanted.scaleRatAtom"}}]}
