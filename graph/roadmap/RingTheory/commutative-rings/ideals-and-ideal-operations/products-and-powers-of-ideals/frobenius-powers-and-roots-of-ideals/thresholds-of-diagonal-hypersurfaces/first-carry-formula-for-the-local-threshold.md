@@ -19,8 +19,8 @@ $$
 ## Depends on
 
 - [Ideal of a ring](../../../ideal.md)
-- [Localization of a module at a multiplicatively closed subset](../../../../../Algebra/modules/module-localization.md) gives the localization at $\mathfrak m$ in the definition of the threshold.
-- [Perfect field](../../../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-field.md) specifies the field hypothesis; in characteristic $p$ every coefficient in $K$ has a $p$th root in $K$.
+- [Localization of a module at a multiplicatively closed subset](../../../../../../Algebra/modules/module-localization.md) gives the localization at $\mathfrak m$ in the definition of the threshold.
+- [Perfect field](../../../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/perfect-field.md) specifies the field hypothesis; in characteristic $p$ every coefficient in $K$ has a $p$th root in $K$.
 - [Frobenius power of an ideal](../bracket-power.md) defines the bracket power.
 - [The least ideal defining a Frobenius root](../least-root.md) gives the operation in the definition of the threshold: $J^{[1/q]}$ is the smallest ideal whose $q$th bracket power contains $J$.
 
