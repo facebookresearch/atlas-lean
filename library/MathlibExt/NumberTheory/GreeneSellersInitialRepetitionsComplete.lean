@@ -2347,24 +2347,23 @@ private lemma c2PolyNeg_sum_coeff (N : ℕ) :
   · simp only [h, ↓reduceIte] at heq ⊢; exact_mod_cast heq
   · simp only [h, ↓reduceIte] at heq ⊢; exact_mod_cast heq
 
-/-- **Parity of $c_2(pn + r)$ for primes $p \ge 5$.** Let $c_2(m)$ be the number of partitions of
-$m$ for which there is an integer $j$ with $1 \le j \le m$ such that $j$ appears exactly $j$
-times, every part other than $j$ is at least $2j + 1$, and every even part that is at least
-$2j + 2$ appears only once. Let $p \ge 5$ be a prime and let $r$ be an integer with
-$1 \le r \le p - 1$ such that neither $16r + 1$ nor $8r + 1$ is a square modulo $p$. Then
-$c_2(pn + r)$ is even for every integer $n \ge 0$.
+/-- **Parity of $c_2(pn + r)$ when $16r + 1$ and $8r + 1$ are nonsquares modulo $p$.** Let
+$c_2(m)$ be the number of partitions of $m$ for which there is an integer $j$ with $1 \le j \le m$
+such that $j$ appears exactly $j$ times, every part other than $j$ is at least $2j + 1$, and every
+even part that is at least $2j + 2$ appears only once. Let $p$ and $r$ be natural numbers such that
+neither $16r + 1$ nor $8r + 1$ is a square modulo $p$. Then $c_2(pn + r)$ is even for every natural
+number $n$.
 
 Here $0$ counts as a square modulo $p$, so the hypothesis says that $16r + 1$ and $8r + 1$ are
 quadratic nonresidues modulo $p$.
 
 Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
 Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
-Theorem 4 (`integers-2025-A32-thm-4`). -/
-public theorem initialRepetitionsC2_prime_mul_add_even (p r n : ℕ) (hp : p.Prime)
-    (hp5 : 5 ≤ p) (hr : r ∈ Finset.Icc 1 (p - 1))
+Theorem 4 (`integers-2025-A32-thm-4`).
+The source assumes prime $p \ge 5$ and $1 \le r \le p - 1$; the general case is derived here. -/
+public theorem initialRepetitionsC2_prime_mul_add_even (p r n : ℕ)
     (h16 : ¬ IsSquare ((16 * r + 1 : ℕ) : ZMod p)) (h8 : ¬ IsSquare ((8 * r + 1 : ℕ) : ZMod p)) :
     Even (initialRepetitionsC2 (p * n + r)) := by
-  have _ : p.Prime ∧ 5 ≤ p ∧ r ∈ Finset.Icc 1 (p - 1) := ⟨hp, hp5, hr⟩
   let N := p * n + r
   have hno_tri : ¬ ∃ t : ℕ, t * (t + 1) / 2 = N := by
     rintro ⟨t, ht⟩
@@ -2424,7 +2423,7 @@ Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Arti
 Theorem 3 (`integers-2025-A32-thm-3`). -/
 public theorem initialRepetitionsC2_five_mul_add_two_even (n : ℕ) :
     Even (initialRepetitionsC2 (5 * n + 2)) :=
-  initialRepetitionsC2_prime_mul_add_even 5 2 n (by decide) le_rfl (by decide)
+  initialRepetitionsC2_prime_mul_add_even 5 2 n
     (by decide) (by decide)
 
 /-! ### Stage 3A: Jacobi triple product, pentagonal theorem, and Watson's quintuple product -/

@@ -90,17 +90,16 @@ theorem choose_prime_pow_sub_one_mod (p k j : ℕ)
     simpa [pow_succ] using eq_neg_of_add_eq_zero_right hzero
 
 open Polynomial in
-set_option linter.unusedVariables false in
-/-- **Binomial coefficients $\binom{p^k - p^{k-1}}{j}$ modulo $p$.** Let $p$ be an odd prime,
+/-- **Binomial coefficients $\binom{p^k - p^{k-1}}{j}$ modulo $p$.** Let $p$ be a prime,
 let $k \ge 2$, and let $j$ be an integer with $0 \le j \le p^k - p^{k-1}$. If $j = c\,p^{k-1}$
 for an integer $c$, then $\binom{p^k - p^{k-1}}{j} \equiv (-1)^c \pmod{p}$; otherwise
 $\binom{p^k - p^{k-1}}{j} \equiv 0 \pmod{p}$.
 
 Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
 Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
-Lemma 2. -/
+Lemma 2. The source assumes an odd prime $p$; the case $p = 2$ is derived here. -/
 theorem choose_prime_pow_sub_mod (p k j : ℕ)
-    (hp : p.Prime) (hpo : p ≠ 2) (hk : 2 ≤ k)
+    (hp : p.Prime) (hk : 2 ≤ k)
     (hj : j ≤ p ^ k - p ^ (k - 1)) :
     ((Nat.choose (p ^ k - p ^ (k - 1)) j : ℤ) : ZMod p) =
       if j % p ^ (k - 1) = 0 then (-1) ^ (j / p ^ (k - 1))
