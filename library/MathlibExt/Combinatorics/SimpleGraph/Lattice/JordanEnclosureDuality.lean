@@ -229,7 +229,7 @@ theorem jed_cutMinusWall_degree_data (H : SimpleGraph (Site 2)) (p q f0 g0 : Sit
     have := hEeven v; rwa [hd] at this
 
 theorem jed_reachable_of_separated (H : SimpleGraph (Site 2)) (hfin : H.edgeSet.Finite)
-    (p q f0 g0 : Site 2) (hpq : (hypercubicLattice 2).Adj p q) (_hnpq : s(p, q) ∉ H.edgeSet)
+    (p q f0 g0 : Site 2) (hpq : (hypercubicLattice 2).Adj p q)
     (hfg : (hypercubicLattice 2).Adj f0 g0) (hshared : sharedPrimalEdge f0 g0 = s(p, q))
     (hsep : ¬ ((whb_faceRegion H).deleteEdges {s(f0, g0)}).Reachable f0 g0) :
     H.Reachable p q := by
@@ -271,7 +271,7 @@ theorem jed_reachable_of_separated (H : SimpleGraph (Site 2)) (hfin : H.edgeSet.
 theorem jed_finiteKeepReconnect : jkr_FiniteKeepReconnectResidue := by
   intro H p q f0 g0 hfin hpq hnpq hfg hshared hnr
   by_contra hsep
-  exact hnr (jed_reachable_of_separated H hfin p q f0 g0 hpq hnpq hfg hshared hsep)
+  exact hnr (jed_reachable_of_separated H hfin p q f0 g0 hpq hfg hshared hsep)
 
 theorem jed_keepResidue (P : PlanarZ2Subgraph) : jwc_KeepResidue P := by
   intro K hKle x y hadjG hnotK f0 g0 hfg hshared hnr
