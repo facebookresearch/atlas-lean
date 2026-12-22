@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/locality-sensitive-bucketing-for-edit-distance/is-sensitive.md"}], "id": "af_ab6f92af4afb2875b72f56a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.SensitiveBucketing.IsSensitive"}}]}

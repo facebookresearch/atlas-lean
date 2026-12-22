@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/model.md"}], "id": "af_1064a5639a449d75a4828a62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StrategyLogicImperfectInformationWanted.Model"}}]}

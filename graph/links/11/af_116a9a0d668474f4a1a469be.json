@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-tensor-products/map-lcompletion-zero-right.md"}], "id": "af_116a9a0d668474f4a1a469be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.mapLCompletion_zero_right"}}]}

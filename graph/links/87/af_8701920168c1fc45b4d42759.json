@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/cauchy-interlacing-theorem/exists-submodule-le-finrank-eq.md"}], "id": "af_8701920168c1fc45b4d42759", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CauchyInterlacing.exists_submodule_le_finrank_eq"}}]}

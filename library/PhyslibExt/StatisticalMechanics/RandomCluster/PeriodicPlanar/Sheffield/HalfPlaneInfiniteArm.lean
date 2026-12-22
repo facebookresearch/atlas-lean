@@ -304,10 +304,7 @@ lemma PeriodicPlaneEmbedding.exists_infiniteBoundaryConnection_sequence_tendsto_
   refine ⟨S, ?_, fun N => hinside N, ?_⟩
   · intro N
     exact (P.orbitBox N).finite_toSet.image (P.shift (z₀ N))
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun omega h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hbox := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   have hlower : Tendsto
       (fun N => (mu.real (P.orbitBoxHitsInfinite N)) ^ 2)

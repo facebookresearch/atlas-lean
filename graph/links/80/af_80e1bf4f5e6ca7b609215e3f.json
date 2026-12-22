@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/dvrsection-lattices/section-base-change.md"}], "id": "af_80e1bf4f5e6ca7b609215e3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DVRSectionLattices.SectionBaseChange"}}]}

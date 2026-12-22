@@ -64,8 +64,8 @@ stable (`IsStronglyGroupStable.isStable`).
 
 Public helpers: `Involves`, `IsFeasible`, `outcomeOf`, `contractsOf`, `agents`, `transfer`,
 `utility`, `IsCandidate`, `choice`, `tradesOf`, `demand`, `IsIndividuallyRational`, `IsBlock`,
-`IsStronglyGroupStable`, `IsCompetitiveEquilibrium`, `IsEfficient`, `priceGain`, `involves_seller`,
-`involves_buyer`, `mem_agents`, `mem_contractsOf`, `mem_outcomeOf`, `isFeasible_outcomeOf`,
+`IsStronglyGroupStable`, `IsCompetitiveEquilibrium`, `IsEfficient`, `priceGain`,
+`mem_agents`, `mem_contractsOf`, `mem_outcomeOf`, `isFeasible_outcomeOf`,
 `exists_eq_outcomeOf`, `utility_contractsOf`, `utility_outcomeOf`, `utility_eq_add_priceGain`,
 `exists_mem_choice`, `utility_lt_of_isBlock` and `ne_bot_of_mem_demand`.
 
@@ -193,12 +193,6 @@ def IsEfficient [Fintype I] (Ψ : Finset Ω) : Prop :=
 /-! ### Utilities -/
 
 variable {N}
-
-omit [DecidableEq Ω] in
-theorem involves_seller (ω : Ω) : N.Involves (N.seller ω) ω := Or.inl rfl
-
-omit [DecidableEq Ω] in
-theorem involves_buyer (ω : Ω) : N.Involves (N.buyer ω) ω := Or.inr rfl
 
 omit [DecidableEq Ω] in
 theorem mem_agents {Y : Finset (Ω × ℝ)} {i : I} : i ∈ N.agents Y ↔ ∃ y ∈ Y, N.Involves i y.1 := by
@@ -466,7 +460,7 @@ private theorem isStable_outcomeOf_of_isCompetitiveEquilibrium [Finite I] [Finty
     rw [← sum_subset (subset_univ (N.agents Z))
       fun i _ hi => priceGain_eq_zero_of_notMem_agents hi p] at hsum
     obtain ⟨z, hz⟩ := hZ.1
-    have hne : (N.agents Z).Nonempty := ⟨N.seller z.1, mem_agents.2 ⟨z, hz, involves_seller _⟩⟩
+    have hne : (N.agents Z).Nonempty := ⟨N.seller z.1, mem_agents.2 ⟨z, hz, Or.inl rfl⟩⟩
     exact (sum_pos hgain hne).ne' hsum
 
 /-- **Competitive equilibria in trading networks are efficient and stable.** If an arrangement

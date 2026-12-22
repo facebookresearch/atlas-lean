@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/order-polynomials/image-equiv.md"}], "id": "af_bede08a73c1ceffee691dc19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.OrderPolynomial.imageEquiv"}}]}

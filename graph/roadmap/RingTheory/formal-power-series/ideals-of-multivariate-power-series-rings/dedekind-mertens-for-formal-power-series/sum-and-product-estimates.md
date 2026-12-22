@@ -10,12 +10,12 @@ The right-hand sides are sums and products of ideals of the coefficient ring.
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [The coefficient content of a formal power series](coefficient-content.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 
 - [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md), with one letter: a word of length $i$ labels the coefficient of $X^i$.
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Expansion
 

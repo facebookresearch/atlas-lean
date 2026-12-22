@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/bicliques-and-the-biclique-number/biclique-number.md"}], "id": "af_778a543eb974cd4df9dab0f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.bicliqueNumber"}}]}

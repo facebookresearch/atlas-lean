@@ -15,13 +15,12 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Data.List.Permutation
 public import Mathlib.Data.List.Sort
 public import Mathlib.Data.Finset.Sort
+import MathlibExt.Probability.OccupancyAsymptotics
 import Mathlib.Probability.Distributions.Poisson.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Probability.Distributions.Uniform
 import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -61,6 +60,10 @@ distance profiles here are not attributed to those results.
 -/
 
 open Finset Function Filter Topology MeasureTheory
+open MathlibExt.Probability.OccupancyAsymptotics (binomInvCoeff abs_binomInvCoeff_le
+  sum_choose_mul_binomInvCoeff_of_le expTerm poissonWeight hasSum_expTerm_mul_binomInvCoeff
+  missingMoment missingAtomTerm centeredCoverTime tendsto_missingMoment missingMoment_le_expTerm
+  eventually_norm_missingAtomTerm_le_expTerm)
 namespace MathlibExt.Probability.RandomToTopUntouchedSuffix
 
 /-- **A deck in display order.** Each card occurs exactly once; the head is the top.
@@ -782,11 +785,11 @@ public theorem optimal_event {n} [NeZero n] (t : ℕ) :
 /-! ## Coupon-count input to the mixing window
 
 The finite binomial inversion and the dominated passage to Poisson atoms are formalized here,
-in particular by `bin_transform`, `inverse_weight`, `coverExponent` and `uniform_bd`. Only the
-ordinary missing-count marginal is used, not a first-repeat event or its joint correction.
+in particular, from `MathlibExt.Probability.OccupancyAsymptotics`, by
+`eventually_norm_missingAtomTerm_le_expTerm`, `sum_choose_mul_choose_mul_eq_choose_mul_sum`,
+`hasSum_expTerm_mul_binomInvCoeff` and `tendsto_pow_mul_sub_div_pow`. Only the ordinary
+missing-count marginal is used, not a first-repeat event or its joint correction.
 -/
-
-private def marg (n t j : ℕ) := (n.choose j : ℝ) * (((n - j : ℕ) : ℝ) / n) ^ t
 
 private lemma avoid {n t} (s : Finset (Fin n)) : (∑ w : W n t, if ∀ i,
     w i ∉ s then (1 : ℝ) else 0) = ((n - s.card : ℕ) : ℝ) ^ t := by
@@ -804,7 +807,7 @@ private lemma avoid {n t} (s : Finset (Fin n)) : (∑ w : W n t, if ∀ i,
   exact z
 
 private lemma missing_mom (n t j : ℕ) : (∑ w : W n t, ((untouched w).choose j : ℝ)) / (n : ℝ) ^ t =
-    marg n t j := by
+    missingMoment n t j := by
   classical
   let T := (univ : Finset (Fin n)).powersetCard j
   have row (w : W n t) : ((untouched w).choose j : ℝ) = ∑ s ∈ T, if ∀ i, w i ∉ s then 1 else 0 := by
@@ -835,260 +838,37 @@ private lemma missing_mom (n t j : ℕ) : (∑ w : W n t, ((untouched w).choose 
   simp_rw [avoid]
   have sz (s : Finset (Fin n)) (h : s ∈ T) : s.card = j := (mem_powersetCard.mp h).2
   rw [sum_congr rfl (fun s hs ↦ by rw [sz s hs]), sum_const, nsmul_eq_mul]
-  simp [T, card_powersetCard, marg, div_pow, mul_div_assoc]
+  simp [T, card_powersetCard, missingMoment, div_pow, mul_div_assoc]
 
-private lemma bin_transform (a : ℕ) (f : ℕ → ℝ) (v : ℕ) :
-    (∑ i ∈ range (v + 1), (v.choose i : ℝ) * ((i.choose a : ℝ) * f (i - a))) = (v.choose a : ℝ) *
-    ∑ i ∈ range (v - a + 1), ((v - a).choose i : ℝ) * f i := by
-  by_cases le : a ≤ v
-  · rw [show v + 1 = a + (v - a + 1) by omega, sum_range_add]
-    have lo : (∑ i ∈ range a, (v.choose i : ℝ) * ((i.choose a : ℝ) * f (i - a))) = 0 := by
-      apply sum_eq_zero
-      intro i hi
-      rw [Nat.choose_eq_zero_of_lt (mem_range.mp hi)]
-      simp
-    rw [lo, zero_add, mul_sum]
-    apply sum_congr rfl
-    intro i _
-    rw [Nat.add_sub_cancel_left]
-    have e := Nat.choose_mul (n := v) (k := a + i) (s := a) (by omega)
-    rw [Nat.add_sub_cancel_left] at e
-    exact_mod_cast (show (v.choose (a + i) : ℝ) * ((a + i).choose a * f i) = (v.choose a : ℝ) *
-        ((v - a).choose i * f i) by rw [← mul_assoc, ← Nat.cast_mul, e, Nat.cast_mul, mul_assoc])
-  · rw [Nat.choose_eq_zero_of_lt (by omega : v < a), Nat.cast_zero, zero_mul]
-    apply sum_eq_zero
-    intro i hi
-    rw [Nat.choose_eq_zero_of_lt (by have l := mem_range.mp hi; omega : i < a)]
-    simp
-
-private def invC (a i : ℕ) : ℝ := (i.choose a : ℝ) * (-1 : ℝ) ^ (i - a)
-
-private lemma inversion (a v : ℕ) : (∑ i ∈ range (v + 1), (v.choose i : ℝ) * invC a i) = if v =
-    a then 1 else 0 := by
-  rw [show (∑ i ∈ range (v + 1), (v.choose i : ℝ) * invC a i) = _ from bin_transform a (fun i ↦
-    (-1 : ℝ) ^ i) v]
-  have sum (k : ℕ) : (∑ i ∈ range (k + 1), (k.choose i : ℝ) * (-1 : ℝ) ^ i) = (1 +
-      (-1 : ℝ)) ^ k := by
-    rw [add_comm (1 : ℝ), add_pow]
-    apply sum_congr rfl
-    intro i _
-    simp
-    ring
-  rw [sum]
-  by_cases eq : v = a
-  · subst v
-    simp
-  · rw [ite_eq_right eq]
-    rcases lt_or_gt_of_ne eq with h | h
-    · simp [Nat.choose_eq_zero_of_lt h]
-    · simp [zero_pow (show v - a ≠ 0 by omega)]
-
-private def series (x : ℝ) (j : ℕ) := x ^ j / j.factorial
-
-private lemma has_exp (x : ℝ) : HasSum (series x) (Real.exp x) := by
-  change HasSum (fun j : ℕ ↦ x ^ j / j.factorial) _
-  rw [Real.exp_eq_exp_ℝ]
-  exact NormedSpace.expSeries_div_hasSum_exp x
-
-private lemma norm_inv (a j : ℕ) : |invC a j| ≤ 2 ^ j := by
-  rw [invC, abs_mul, abs_pow, abs_neg, abs_one, one_pow, mul_one, abs_of_nonneg (Nat.cast_nonneg _)]
-  exact_mod_cast Nat.choose_le_two_pow j a
-
-private lemma padded (a x m : ℕ) (le : x ≤ m) :
-    (∑ i ∈ range (m + 1), (x.choose i : ℝ) * invC a i) = if x = a then 1 else 0 := by
-  rw [← inversion]
-  symm
-  apply sum_subset (range_mono (Nat.succ_le_succ le))
-  intro i _ hi
-  have h : x < i := by
-    rw [mem_range] at hi
-    omega
-  simp [Nat.choose_eq_zero_of_lt h]
-
-private def poi (u : ℝ) (a : ℕ) := Real.exp (-u) * series u a
-
-private lemma inverse_weight (x : ℝ) (a : ℕ) :
-    HasSum (fun j ↦ series x j * invC a j) (poi x a) := by
-  let f (j : ℕ) := series x j * invC a j
-  have zero : (∑ i ∈ range a, f i) = 0 :=
-      sum_eq_zero (fun i hi ↦ by simp [f, invC, Nat.choose_eq_zero_of_lt (mem_range.mp hi)])
-  have base := (has_exp (-x)).mul_left (series x a)
-  have tail : HasSum (fun j ↦ f (j + a)) (series x a * Real.exp (-x)) := by
-    apply base.congr_fun
-    intro j
-    have h := Nat.choose_mul_factorial_mul_factorial (n := j + a) (k := a) (by omega)
-    rw [Nat.add_sub_cancel_right] at h
-    have H : ((j + a).choose a : ℝ) * a.factorial * j.factorial = (j + a).factorial := by
-      exact_mod_cast h
-    unfold f series invC
-    rw [Nat.add_sub_cancel_right, pow_add, neg_pow]
-    field_simp
-    linear_combination (x ^ a * x ^ j * (-1 : ℝ) ^ j) * H
-  have v := (hasSum_nat_add_iff a).mp tail
-  rw [zero, add_zero] at v
-  simpa only [poi, mul_comm (series x a)] using v
-
-private lemma desc_lim (j : ℕ) : Tendsto (fun n : ℕ ↦ (n.descFactorial j : ℝ) / (n : ℝ) ^ j) atTop
-    (𝓝 1) := by
-  induction j with
-  | zero =>
-    simp
-  | succ j ih =>
-    have v := (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_const_nhds.div_atTop (a :=
-        (j : ℝ)) tendsto_natCast_atTop_atTop)
-    have b := ih.mul v
-    rw [sub_zero, mul_one] at b
-    apply b.congr'
-    filter_upwards [eventually_ge_atTop j, eventually_gt_atTop 0] with n hn np
-    rw [Nat.descFactorial_succ, Nat.cast_mul, Nat.cast_sub hn, pow_succ]
-    field_simp
-
-private def center (n t : ℕ) := (t : ℝ) / n - Real.log n
-
-private lemma time_small {t : ℕ → ℕ} {c : ℝ} (h : Tendsto (fun n ↦ center n (t n)) atTop (𝓝 c)) :
-    Tendsto (fun n : ℕ ↦ (t n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 0) := by
-  have a := h.div_atTop (tendsto_natCast_atTop_atTop (R := ℝ))
-  have b := ((isLittleO_log_rpow_atTop (show (0 : ℝ) < 1 by norm_num)).tendsto_div_nhds_zero)
-  simp only [Real.rpow_one] at b
-  have v := a.add (b.comp (tendsto_natCast_atTop_atTop (R := ℝ)))
-  rw [add_zero] at v
-  apply v.congr
-  intro n
-  change ((t n : ℝ) / n - Real.log n) / n + Real.log n / n = _
-  ring
-
-private lemma coverExponent {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n ↦ center n (t n)) atTop (𝓝 c))
-    (j : ℕ) :
-    Tendsto (fun n : ℕ ↦ (n : ℝ) ^ j * (((n - j : ℕ) : ℝ) /
-        n) ^ (t n)) atTop (𝓝 ((Real.exp (-c)) ^ j)) := by
-  let L (n : ℕ) := j * Real.log n + (t n : ℝ) * Real.log (1 - (j : ℝ) / n)
-  have main := ht.const_mul (-(j : ℝ))
-  have err := (time_small ht).const_mul (2 * (j : ℝ) ^ 2)
-  rw [mul_zero] at err
-  have lim : Tendsto L atTop (𝓝 (-(j : ℝ) * c)) := by
-    have lo := main.sub err
-    rw [sub_zero] at lo
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo main _ _ <;>
-      filter_upwards [eventually_gt_atTop (2 * j)] with n hn
-    all_goals have p : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-    all_goals have half : 2 * (j : ℝ) < n := by exact_mod_cast hn
-    all_goals
-      have den : 0 < 1 - (j : ℝ) / n := by
-        rw [sub_pos, div_lt_one p]
-        linarith [Nat.cast_nonneg (α := ℝ) j]
-    · have lo := Real.one_sub_inv_le_log_of_pos den
-      have b : -(j : ℝ) / n - 2 * (j : ℝ) ^ 2 / (n : ℝ) ^ 2 ≤ 1 - (1 - (j : ℝ) / n)⁻¹ := by
-        have q : 0 < (n : ℝ) - j := by
-          linarith [Nat.cast_nonneg (α := ℝ) j]
-        rw [show 1 - (j : ℝ) / n = ((n : ℝ) - j) / n by field_simp, inv_div]
-        field_simp
-        nlinarith only [mul_nonneg (sq_nonneg (j : ℝ)) (sub_nonneg.mpr half.le)]
-      change - (j : ℝ) * center n (t n) - (2 * (j : ℝ) ^ 2) * ((t n : ℝ) / n ^ 2) ≤ L n
-      unfold center L
-      linear_combination mul_le_mul_of_nonneg_left (b.trans lo) (Nat.cast_nonneg (α := ℝ) (t n))
-    · have z := Real.log_le_sub_one_of_pos den
-      change L n ≤ -(j : ℝ) * center n (t n)
-      unfold L center
-      linear_combination mul_le_mul_of_nonneg_left z (Nat.cast_nonneg (α := ℝ) (t n))
-  have v := Real.continuous_exp.continuousAt.tendsto.comp lim
-  have ex : Real.exp (-(j : ℝ) * c) = (Real.exp (-c)) ^ j := by
-    rw [← Real.exp_nat_mul]
-    congr 1
-    ring
-  rw [ex] at v
-  apply v.congr'
-  filter_upwards [eventually_gt_atTop j] with n hn
-  have p : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn)
-  have pos : 0 < 1 - (j : ℝ) / n := by
-    rw [sub_pos, div_lt_one p]
-    exact_mod_cast hn
-  change Real.exp (L n) = _
-  unfold L
-  rw [Real.exp_add, Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log p, Real.exp_log pos,
-    Nat.cast_sub hn.le, sub_div, div_self p.ne']
-
-private lemma marg_lim {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n ↦ center n (t n)) atTop (𝓝 c))
-    (j : ℕ) :
-    Tendsto (fun n ↦ marg n (t n) j) atTop (𝓝 (series (Real.exp (-c)) j)) := by
-  have L := ((desc_lim j).mul (coverExponent ht j)).div_const (j.factorial : ℝ)
-  rw [one_mul] at L
-  apply L.congr'
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  unfold marg
-  rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
-  field_simp
-
-private lemma marg_bd {n t j : ℕ} (hn : 0 < n) :
-    marg n t j ≤ series (Real.exp (-center n t)) j := by
-  by_cases fit : j ≤ n
-  · have p : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
-    have one : ((n - j : ℕ) : ℝ) / n ≤ Real.exp (-(j : ℝ) / n) := by
-      apply le_trans _ (Real.add_one_le_exp _)
-      rw [Nat.cast_sub fit]
-      apply le_of_eq
-      field_simp
-      ring
-    have ch : (n.choose j : ℝ) ≤ (n : ℝ) ^ j / j.factorial := by
-      rw [le_div_iff₀ (by positivity), mul_comm, ← Nat.cast_mul,
-        ← Nat.descFactorial_eq_factorial_mul_choose]
-      exact_mod_cast Nat.descFactorial_le_pow ..
-    apply (mul_le_mul ch (pow_le_pow_left₀ (by positivity) one t) (by positivity)
-        (by positivity)).trans_eq
-    unfold series
-    rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← show Real.exp (j * Real.log n) =
-      (n : ℝ) ^ j by rw [Real.exp_nat_mul, Real.exp_log p], div_mul_eq_mul_div, ← Real.exp_add]
-    congr 2
-    unfold center
-    ring
-  · rw [marg, Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge fit), Nat.cast_zero, zero_mul]
-    unfold series
-    positivity
-
-private def atomTerm (n t m j : ℕ) := marg n t j * invC m j
-
-private lemma uniform_bd {t : ℕ → ℕ} {c : ℝ} (h : Tendsto (fun n ↦ center n (t n)) atTop (𝓝 c))
-    (m : ℕ) :
-    ∀ᶠ n in atTop, ∀ j, ‖atomTerm n (t n) m j‖ ≤ series (2 * Real.exp (1 - c)) j := by
-  filter_upwards [h.eventually_const_lt (show c - 1 < c by linarith),
-      eventually_gt_atTop 0] with n hn np
-  intro j
-  unfold atomTerm
-  rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (by unfold marg; positivity), Real.norm_eq_abs]
-  apply (mul_le_mul (marg_bd np) (norm_inv ..) (abs_nonneg _) (by unfold series; positivity)).trans
-  unfold series
-  rw [mul_pow, div_mul_eq_mul_div]
-  apply div_le_div_of_nonneg_right _ (by positivity)
-  rw [mul_comm]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply pow_le_pow_left₀ (by positivity)
-  apply Real.exp_monotone
-  linarith
-
-private lemma mass_series (n t m : ℕ) : missed n t m = ∑' j, atomTerm n t m j := by
+private lemma mass_series (n t m : ℕ) : missed n t m = ∑' j, missingAtomTerm n t m j := by
   classical
   rw [tsum_eq_sum (s := range (n + 1)) (fun j hj ↦ by
     have gt : n < j := by
       rw [mem_range] at hj
       omega
-    simp [atomTerm, marg, Nat.choose_eq_zero_of_lt gt])]; unfold missed missingN; rw [card_filter,
+    simp [missingAtomTerm, missingMoment, Nat.choose_eq_zero_of_lt gt])]; unfold missed missingN
+  rw [card_filter,
       Nat.cast_sum]; have row (w : W n t) : ((if untouched w = m then 1 else 0 : ℕ) : ℝ) =
-      ∑ j ∈ range (n + 1), ((untouched w).choose j : ℝ) * invC m j :=
-      by rw [padded m (untouched w) n (Nat.sub_le ..)]; split_ifs <;> simp
+      ∑ j ∈ range (n + 1), ((untouched w).choose j : ℝ) * binomInvCoeff m j :=
+      by
+        rw [sum_choose_mul_binomInvCoeff_of_le m (untouched w) n (Nat.sub_le ..)]
+        split_ifs <;> simp
   simp_rw [row]
   rw [sum_comm, sum_div]
   apply sum_congr rfl
   intro j _
-  rw [← sum_mul, mul_div_right_comm, missing_mom, atomTerm]
+  rw [← sum_mul, mul_div_right_comm, missing_mom, missingAtomTerm]
 
-private lemma pois {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n ↦
-    center n (t n)) atTop (𝓝 c)) (m : ℕ) : Tendsto (fun n ↦ missed n (t n) m) atTop (𝓝 (poi
-    (Real.exp (-c)) m)) := by
+private lemma pois {t : ℕ → ℕ} {c : ℝ}
+    (ht : Tendsto (fun n ↦ centeredCoverTime n (t n)) atTop (𝓝 c)) (m : ℕ) :
+    Tendsto (fun n ↦ missed n (t n) m) atTop (𝓝 (poissonWeight (Real.exp (-c)) m)) := by
   simp_rw [mass_series]
-  rw [←(inverse_weight (Real.exp (-c)) m).tsum_eq]
-  apply tendsto_tsum_of_dominated_convergence (has_exp (2 *
-      Real.exp (1 - c))).summable _ (uniform_bd ht m)
+  rw [←(hasSum_expTerm_mul_binomInvCoeff (Real.exp (-c)) m).tsum_eq]
+  apply tendsto_tsum_of_dominated_convergence
+    (show Summable (expTerm (2 * Real.exp (1 - c))) from Real.summable_pow_div_factorial _) _
+    (eventually_norm_missingAtomTerm_le_expTerm ht m)
   intro j
-  exact (marg_lim ht j).mul_const _
+  exact (tendsto_missingMoment ht j).mul_const _
 
 open scoped Classical in
 -- Mark sets of absent labels, then invert their binomial moments; the shuffle order plays
@@ -1109,7 +889,7 @@ public theorem missed_exact (n t m : ℕ) : missed n t m = ∑ j ∈ range (n + 
   have lt : n < j := by
     rw [mem_range] at hj
     omega
-  simp [atomTerm, marg, Nat.choose_eq_zero_of_lt lt]
+  simp [missingAtomTerm, missingMoment, Nat.choose_eq_zero_of_lt lt]
 
 /-- **An optimal test is a cutoff in suffix length.** Let $n\ge1$ and start with $n$ cards labelled
 $0,\dots,n-1$ in increasing order from top to bottom and, $t$ times in turn, choose a label
@@ -1188,7 +968,7 @@ public theorem ratio_limit {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n : �
   intro j _
   have h := (pois ht j).const_mul (j.factorial : ℝ)
   convert h using 2
-  unfold poi series
+  unfold poissonWeight expTerm
   field_simp
 /-! ## Limit profiles -/
 
@@ -1197,15 +977,15 @@ private def deficit (n t j : ℕ) := suffixWeight n j * max (1 - ratio n t j) 0
 private def term (u : ℝ) (j : ℕ) := (1 / (j.factorial : ℝ) - 1 / ((j + 1).factorial : ℝ)) *
     max (1 - Real.exp (-u) * ∑ i ∈ range (j + 1), u ^ i) 0
 
-private lemma deficit_bd (n t j : ℕ) : ‖deficit n t j‖ ≤ series 1 j := by
-  unfold deficit series
+private lemma deficit_bd (n t j : ℕ) : ‖deficit n t j‖ ≤ expTerm 1 j := by
+  unfold deficit expTerm
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (sw_bound ..).1 (le_max_right ..)), one_pow]
   exact (mul_le_of_le_one_right (sw_bound ..).1 (max_le
       (by linarith [nonnegR n t j]) zero_le_one)).trans (sw_bound ..).2
 
-private lemma Dlim {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n ↦
-    center n (t n)) atTop (𝓝 c)) (j : ℕ) : Tendsto (fun n ↦ deficit n (t n) j) atTop (𝓝 (term
-    (Real.exp (-c)) j)) := by
+private lemma Dlim {t : ℕ → ℕ} {c : ℝ}
+    (ht : Tendsto (fun n ↦ centeredCoverTime n (t n)) atTop (𝓝 c)) (j : ℕ) :
+    Tendsto (fun n ↦ deficit n (t n) j) atTop (𝓝 (term (Real.exp (-c)) j)) := by
   have w : Tendsto (fun n ↦ suffixWeight n j) atTop (𝓝 (1 / (j.factorial : ℝ) - 1 / ((j +
       1).factorial : ℝ))) := tendsto_const_nhds.congr' ((eventually_gt_atTop j).mono (fun n lt ↦
       (atom_diff lt).symm))
@@ -1235,11 +1015,12 @@ public theorem mixing_profiles {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n 
         (tendsto_add_atTop_nat 1)
     simp only [Function.comp_def] at L
     convert L using 2
-    unfold poi series
+    unfold poissonWeight expTerm
     norm_num
     ring
   · have L := tendsto_tsum_of_dominated_convergence
-        (has_exp 1).summable (Dlim ht) (Eventually.of_forall (fun n j ↦ deficit_bd n (t n) j))
+        (show Summable (expTerm 1) from Real.summable_pow_div_factorial 1) (Dlim ht)
+        (Eventually.of_forall (fun n j ↦ deficit_bd n (t n) j))
     apply (L.comp (tendsto_add_atTop_nat 1)).congr
     intro n
     rw [total_variation]

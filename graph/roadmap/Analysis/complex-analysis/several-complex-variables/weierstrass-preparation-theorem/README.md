@@ -2,6 +2,7 @@
 
 - [The geometric discriminant of slice zeros](geometric-discriminant/README.md)
 - [Contour moments and holomorphic motion of slice zeros](slice-zeros-and-contour-moments/README.md)
+- [Global holomorphic labels for slice zeros over a simply connected base](global-holomorphic-labels-for-slice-zeros-over-a-simply-connected-base.md)
 - [Tail Proj](tail-proj.md)
 - [Taylor Coeff comp tail Proj](taylor-coeff-comp-tail-proj.md)
 - [Taylor Series eval zero](taylor-series-eval-zero.md)

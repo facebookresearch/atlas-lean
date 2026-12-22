@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/erdos-problem92/max-equidistant-points-at.md"}], "id": "af_75be3905346103c90491b9e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.ErdosProblem92Wanted.maxEquidistantPointsAt"}}]}

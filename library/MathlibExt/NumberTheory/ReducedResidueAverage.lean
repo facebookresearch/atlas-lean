@@ -56,32 +56,6 @@ private theorem upper_bound (m : ℤ) {n : ℕ} (hn : 1 < n)
     have hmax : p ≤ n.primeFactors.sup id := Finset.le_sup (f := id) hpn
     omega
 
-private theorem lower_bound (m : ℤ) {n : ℕ} (hn : n ≠ 0) :
-    n / radical n ≤ longestAPLength m n := by
-  let r := radical n
-  have hr : 0 < r := Nat.radical_pos n
-  -- Start at the representative of 1 modulo r in the first block of r integers.
-  obtain ⟨k, hk, _⟩ := existsUnique_add_zsmul_mem_Ioc (show (0 : ℤ) < r by exact_mod_cast hr) 1 m
-  change m < 1 + k * (r : ℤ) ∧ 1 + k * (r : ℤ) ≤ m + r at hk
-  unfold longestAPLength
-  refine le_csSup ⟨n, fun _ ⟨_, _, hd, ht⟩ => apLength_le hd ht⟩
-    ⟨1 + k * (r : ℤ), r, hr, fun i hi => ?_⟩
-  apply Finset.mem_filter.mpr
-  constructor
-  · have hspan : (i + 1) * r ≤ n := calc
-      (i + 1) * r ≤ (n / r) * r := Nat.mul_le_mul_right r hi
-      _ = n := Nat.div_mul_cancel radical_dvd_self
-    have hspan' : ((i : ℤ) + 1) * r ≤ n := by exact_mod_cast hspan
-    have hi₀ : 0 ≤ (i : ℤ) * r := by positivity
-    apply Finset.mem_Icc.mpr
-    constructor <;> linarith [hk.1, hk.2]
-  · -- Coprimality with r suffices, since n divides a power of r.
-    have hcop : IsCoprime (1 + k * (r : ℤ) + i * r) (r : ℤ) := by
-      simp [isCoprime_one_left]
-    apply Int.isCoprime_iff_gcd_eq_one.mp
-    apply (hcop.pow_right (n := n)).of_isCoprime_of_dvd_right
-    exact_mod_cast Nat.dvd_radical_pow_self hn
-
 end average_longestAPLength_of_not_squarefree
 
 open average_longestAPLength_of_not_squarefree in
@@ -99,7 +73,7 @@ Corollary 1). -/
 public theorem longestAPLength_eq_div_radical (m : ℤ) {n : ℕ} (hn : 1 < n)
     (h : n.primeFactors.sup id - 1 ≤ n / radical n) :
     longestAPLength m n = n / radical n :=
-  le_antisymm (upper_bound m hn h) (lower_bound m (by omega))
+  le_antisymm (upper_bound m hn h) (div_radical_le_longestAPLength m (by omega))
 
 -- The prime-factor bound alone suffices for the window bounds.
 set_option linter.unusedVariables false in

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/operational-semantics-of-the-simply-typed-lambda/value-irreducible.md"}], "id": "af_85d86355e3b7fbc86c8d7485", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Step.value_irreducible"}}]}

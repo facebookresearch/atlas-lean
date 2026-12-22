@@ -16,6 +16,7 @@ import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import Mathlib.MeasureTheory.Group.Circle
 import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic
 import Mathlib.RingTheory.Jacobson.Ring
+import MathlibExt.RingTheory.Jacobson.CharZeroFiniteType
 
 /-!
 # Lattice refinements for weighted translational tilings
@@ -58,27 +59,10 @@ private def integerLattice {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ)) :
     Submodule ℤ (Fin d → ℝ) :=
   Submodule.span ℤ (Set.range b)
 
-private lemma integer_jacobson : IsJacobsonRing ℤ := by
-  apply isJacobsonRing_iff_prime_eq.mpr
-  intro P hP
-  by_cases h : P = ⊥
-  · subst P
-    apply le_antisymm _ Ideal.le_jacobson
-    intro x hx
-    have hu := Ring.mem_jacobson_iff.mp (by simpa only [Ideal.jacobson_bot] using hx) x
-    rcases Int.isUnit_iff.mp hu with h | h
-    · simp only [Ideal.mem_bot]
-      nlinarith [sq_nonneg x]
-    · nlinarith [sq_nonneg x]
-  · let := hP
-    let : P.IsMaximal := Ring.HasFiniteQuotients.maximalOfPrime h
-    exact Ideal.jacobson_eq_self_of_isMaximal
-
 private lemma finite_field_of_integer_finiteType (K : Type*) [Field K]
     [hA : Algebra ℤ K] [Algebra.FiniteType ℤ K] : Finite K := by
   have ha : hA = Ring.toIntAlgebra K := Subsingleton.elim _ _
   subst ha
-  let := integer_jacobson
   let : Module.Finite ℤ K := finite_of_finite_type_of_isJacobsonRing ℤ K
   let P : Ideal ℤ := Ideal.comap (algebraMap ℤ K) ⊥
   have hP : P.IsMaximal := Ideal.isMaximal_comap_of_isIntegral_of_isMaximal

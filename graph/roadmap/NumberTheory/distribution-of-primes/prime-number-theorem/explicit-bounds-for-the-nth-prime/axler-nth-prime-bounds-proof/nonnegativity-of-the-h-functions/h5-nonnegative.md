@@ -11,10 +11,6 @@ $$
 
 Then $H_5(n) \ge 0$ for every integer $n \ge M_0$.
 
-## Depends on
-
-All terminology is defined in the statement.
-
 ## Sources
 
 - Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Proposition `prop708` with its proof, lines 1206–1214, with $H_5$ and $B_5$ from lines 744–750 and 908–913 of the published LaTeX source on the journal's site, https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.

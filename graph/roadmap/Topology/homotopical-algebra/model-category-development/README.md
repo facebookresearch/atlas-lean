@@ -4,6 +4,14 @@ This chapter connects the model-category foundations to stable homotopy theory a
 
 Start with [Starting points for model-category theory](foundations.md). The scope nodes below separate the mathematical constructions and the hypotheses that make them valid. Their expansions use one canonical result for each definition or theorem and reuse the existing Quillen chapters.
 
+## Model category foundations
+
+- [Model category structures](model-category-structures/README.md)
+- [The category of bifibrant objects](the-category-of-bifibrant-objects/README.md)
+- [Cylinder objects](cylinder-objects/README.md)
+- [Path objects](path-objects/README.md)
+- [Left and right homotopy for cofibrant sources and fibrant targets](left-and-right-homotopy-for-cofibrant-sources-an/README.md)
+
 ## Generating sources, diagrams and localization
 
 - [Weak preservation, replacement choices and accessibility](functorial-replacements.md)

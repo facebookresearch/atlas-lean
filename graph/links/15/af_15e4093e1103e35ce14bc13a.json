@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/min-cost-flow-transcript-expression-cover/excess.md"}], "id": "af_15e4093e1103e35ce14bc13a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.EdgeMultisetWalk.excess"}}]}

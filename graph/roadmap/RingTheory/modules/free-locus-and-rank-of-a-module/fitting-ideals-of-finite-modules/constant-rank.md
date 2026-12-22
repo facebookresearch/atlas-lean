@@ -16,7 +16,7 @@ index in the second condition is $-1$, where the Fitting ideal is defined to be 
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Finitely generated module](../../finitely-generated-module.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 
@@ -24,7 +24,7 @@ index in the second condition is $-1$, where the Fitting ideal is defined to be 
 - [Fitting ideals commute with extension of scalars](base-change.md)
 - [Fitting ideals of a finite free module](free-module.md)
 - [Fitting ideals detect local generator counts](local-generators.md)
-- [An ideal is the intersection of its contracted localizations at prime ideals](../../../ideals-and-constructions/localization-of-ideals-and-submodules/eq-i-inf-comap-map-localization-prime.md)
+- [An ideal is the intersection of its contracted localizations at prime ideals](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/eq-i-inf-comap-map-localization-prime.md)
 
 ## Sources
 

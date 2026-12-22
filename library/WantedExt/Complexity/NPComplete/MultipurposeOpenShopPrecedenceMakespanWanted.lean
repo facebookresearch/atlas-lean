@@ -37,7 +37,7 @@ open MultipurposeFlowShopPrecedenceMakespan (MultipurposeFlowShopPrecedenceMakes
   WellFormed Job Stage Prec completionTime)
 
 /-!
-# MPM OPEN SHOP WITH PRECEDENCE AND UNIT TIMES (OMPM|prec; p_ij = 1|C_max) is NP-complete
+# Reducing SAT to MPM OPEN SHOP WITH PRECEDENCE AND UNIT TIMES (OMPM|prec; p_ij = 1|C_max)
 
 INSTANCE: machines `M_1, …, M_m`; an MPM open shop with `r ≥ 1` stages and nonempty machine sets
 `μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
@@ -78,15 +78,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module asks for a polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanMemNP`.
 -/
-
-/-- **`OMPM|prec; p_ij = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted multipurposeOpenShopPrecedenceMakespan_mem_NP :
-    multipurposeOpenShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to `OMPM|prec; p_ij = 1|C_max`.** The reduction is polynomial-time and preserves
 the decision on every bit string.
