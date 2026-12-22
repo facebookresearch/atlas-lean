@@ -19,6 +19,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.SetPackingDefs
+public import CSLibExt.Complexity.NPComplete.SetPackingIndSetDecPolyManyOneRedSetPacking
 
 @[expose] public section
 
@@ -35,24 +36,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from INDEPENDENT SET (`Cslib.Complexity.Karp.indSetDec`).
+The polynomial-time many-one reduction is proved and re-exported by the public
+import above; only NP membership remains wanted here.
 -/
 
 /-- **SET PACKING belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
 in polynomial time. -/
 public theorem_wanted setPacking_mem_NP :
     setPackingDec ∈ Cslib.Complexity.NP
-
-/-- **INDEPENDENT SET reduces to SET PACKING.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), SET PACKING; R. M. Karp, "Reducibility among combinatorial problems"
-(1972). -/
-public theorem_wanted indSetDec_polyManyOneRed_setPacking :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.indSetDec setPackingDec
 
 end MetaMathlibExt.Complexity.NPComplete.SetPacking
