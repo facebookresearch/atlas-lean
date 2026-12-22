@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/deck-transformation-groups/fundamental-group-mul-equiv-deck-smul.md"}], "id": "af_1dc10c0826e0083bee7408d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.fundamentalGroupMulEquivDeck_smul"}}]}

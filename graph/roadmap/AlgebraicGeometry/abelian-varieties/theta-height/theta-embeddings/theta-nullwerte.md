@@ -3,10 +3,10 @@
 Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over
 $\mathbb{C}$, $L$ an ample line bundle on $A$ that is
 [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), is rigidified
-at the origin and defines a principal [polarization](../../polarization.md), $r > 0$ an even
+at the origin and defines a principal [polarization](../../rigidity-line-bundles-and-duality/polarization.md), $r > 0$ an even
 integer, and $\Theta \colon A \to \mathbb{P}_{\mathbb{C}}^{r^{2g} - 1}$ a
 [theta embedding of level $r$](theta-embedding.md). Let $\tau$ be a point of the
-[Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/upper-half-space.md)
+[Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/upper-half-space.md)
 $\mathfrak{S}_g$ such that $A(\mathbb{C}) \cong \mathbb{C}^g / (\mathbb{Z}^g + \tau
 \mathbb{Z}^g)$ as principally polarized complex abelian varieties, as for
 [period matrices](../period-matrices.md). Then, for a suitable choice of theta coordinates, that is
@@ -30,7 +30,7 @@ numbers.
 This node is still to be broken down. A good expansion states and links: the identification of
 $L$ with $\mathcal{O}(\Theta_\tau + [z_0])$ for some $z_0 \in \mathbb{C}^g$, where $\Theta_\tau$ is
 the divisor of zeros of the
-[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
+[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md)
 (Birkenhake–Lange, *Complex Abelian Varieties*, p. 213, as cited by Pazuki, p. 9); the description
 of the sections of $\mathcal{O}(\Theta_\tau)$ and $\mathcal{O}(r^2 \Theta_\tau)$ through theta
 functions with characteristics, which gives the coordinates of $\Theta(0)$ (Pazuki, p. 10); and the
@@ -41,7 +41,7 @@ non-vanishing and algebraicity of the theta constants (J.-I. Igusa, *Theta funct
 
 - [Theta embedding of level r](theta-embedding.md)
 - [The theta embedding is determined up to a finite group](ambiguity-of-the-theta-embedding.md)
-- [The Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/upper-half-space.md)
+- [The Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/upper-half-space.md)
 - [Period matrices of principally polarized complex abelian varieties](../period-matrices.md)
 - [The theta function with characteristic](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/riemann-theta-char.md)
 

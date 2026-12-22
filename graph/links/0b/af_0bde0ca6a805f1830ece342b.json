@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/primitive-non-deficient-numbers/abundancy-index-mul-of-coprime.md"}], "id": "af_0bde0ca6a805f1830ece342b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.abundancyIndex_mul_of_coprime"}}]}

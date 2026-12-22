@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/dual-function-linear-eq-neg-sub-fenchel.md"}], "id": "af_6fe5413fb19d4a98c6920f8a", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.DualViaConjugate.dualFunction_linear_eq_neg_sub_fenchelConj"}}]}

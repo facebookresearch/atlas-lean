@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-cohomology/small-etale-corestriction/corestriction.md"}], "id": "af_c78dedabfb4e753282bbe508", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SmallEtaleCorestriction.corestriction"}}]}

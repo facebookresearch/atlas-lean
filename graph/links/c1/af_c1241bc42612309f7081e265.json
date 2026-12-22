@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/price-of-anarchy/le-iff-2.md"}], "id": "af_c1241bc42612309f7081e265", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PriceOfAnarchy.IsPriceOfStability.le_iff"}}]}

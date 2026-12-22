@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/signals-and-linear-systems/fourier-angular-shift.md"}], "id": "af_8c782da87c4e12a7e0eea850", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.fourierAngular_shift"}}]}

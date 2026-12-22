@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-performance-models/strong-efficiency-eq-div-mul.md"}], "id": "af_2ef69bba5c8faad6e69c79f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ParallelTiming.strongEfficiency_eq_div_mul"}}]}

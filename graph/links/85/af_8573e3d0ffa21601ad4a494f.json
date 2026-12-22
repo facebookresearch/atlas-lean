@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/fractions-pos-smul.md"}], "id": "af_8573e3d0ffa21601ad4a494f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NuSVR.fractions_pos_smul"}}]}

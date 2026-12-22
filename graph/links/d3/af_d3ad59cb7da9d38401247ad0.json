@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/sum-range-increment.md"}], "id": "af_d3ad59cb7da9d38401247ad0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MarketScoringRule.sum_range_increment"}}]}

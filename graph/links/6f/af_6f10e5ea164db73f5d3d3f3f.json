@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/computable-pred-range-code-sentence.md"}], "id": "af_6f10e5ea164db73f5d3d3f3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.FiniteAlphabet.computablePred_range_codeSentence"}}]}

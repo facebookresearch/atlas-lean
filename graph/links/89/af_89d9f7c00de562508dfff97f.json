@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-reparam-homotopy-apply-cone-cylinde.md"}], "id": "af_89d9f7c00de562508dfff97f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneReparamHomotopy_apply_coneCylinder"}}]}

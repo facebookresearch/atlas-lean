@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-01/boundary-chain-horizontal.md"}], "id": "af_ba60c3ea331eb6d3282926c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.boundaryChain_horizontal"}}]}

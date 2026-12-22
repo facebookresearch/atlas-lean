@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/agreement-factor-zero.md"}], "id": "af_0d292e94179e6f03ceb5dbb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.agreementFactor_zero"}}]}

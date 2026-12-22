@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/native-shift/native-shift-zero.md"}], "id": "af_e5e1e9d37393e9f89a9b9168", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.nativeShiftZero"}}]}

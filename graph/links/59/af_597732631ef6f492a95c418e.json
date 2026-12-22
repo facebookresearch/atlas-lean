@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comparing-monads-induced-by-adjunctions/comparison-endofunctor-iso-mul.md"}], "id": "af_597732631ef6f492a95c418e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.comparisonEndofunctorIso_mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/rank-two-hvector/exists-rank-two-h2-iff-of-nonneg.md"}], "id": "af_30ef9a85af24cff699c06e72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.exists_rank_two_h2_iff_of_nonneg"}}]}

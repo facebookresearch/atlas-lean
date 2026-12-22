@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/glauber-dynamics-for-proper-colorings/glauber-couple-map-fst.md"}], "id": "af_ab3e242a58a6387bec875b0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "glauberCouple_map_fst"}}]}

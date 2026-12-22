@@ -41,7 +41,7 @@ every point of a smooth scheme of finite type over $k$. Items 3 and 4 hold for a
 
 - [Simple normal crossing divisor](../simple-normal-crossing-divisor.md), for snc divisors,
   blow-ups, blow-up sequences, exceptional sets and total transforms
-- [Geometrically reduced variety over a field](../../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
+- [Geometrically reduced variety over a field](../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for the underlying variety over $k$, which 1, 2, 5 and 6 take smooth and of pure dimension $n$
 
 ## Proof depends on

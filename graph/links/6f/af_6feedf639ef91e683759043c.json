@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/first-order-affine-recurrences/is-affine-recurrence.md"}], "id": "af_6feedf639ef91e683759043c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AffineRecurrence.IsAffineRecurrence"}}]}

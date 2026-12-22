@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist-le-one.md"}], "id": "af_5b8446488a4593b31c08bdd8", "object": [{"location": {"declaration": "MathlibExt.Probability.TotalVariationDistance.totalVariationDist_le_one"}}]}

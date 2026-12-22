@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo/extensionality-sentence-mem-zermelo-theo.md"}], "id": "af_008e43da478e2f5627306bce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.extensionalitySentence_mem_zermeloTheory"}}]}

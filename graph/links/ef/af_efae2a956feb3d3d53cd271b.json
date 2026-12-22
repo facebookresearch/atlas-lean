@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/line-segment-intersection-reporting/the-orientation-predicate-has-algebraic-degree-two.md"}], "id": "af_efae2a956feb3d3d53cd271b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.orientation_algebraic_degree_two"}}]}

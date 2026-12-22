@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/single-peaked-functions/is-single-peaked.md"}], "id": "af_5babe31a23d6999c3f9a4565", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.SinglePeaked.IsSinglePeaked"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/immune-exists.md"}], "id": "af_35a98bc66189e09f3405f82e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ImmuneSetExistenceWanted.immune_exists"}}]}

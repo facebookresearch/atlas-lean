@@ -1,6 +1,6 @@
 # Totally mixed equilibria of the Horner-chain game encode the zero set
 
-Let $F_1, \dots, F_r$ be real polynomials in $n$ variables, not all constant, whose common zeros lie in the open simplex, and let $G$ be the associated Horner-chain game, in which the third player has $D + 1$ strategies. The totally mixed Nash equilibria of $G$ are exactly the profiles in which the first player's weights $x = (a_1, \dots, a_n)$ satisfy $F_j(x) = 0$ for all $j$, the second player's weights are the rescaled Horner values of $x$, and the third player's weights $c_1, \dots, c_D$ equal $1/(D + 1)$ except for $\max(r - n, 0)$ of them, which are constrained only by positivity and the simplex constraint $c_0 + \sum_{i \ge 1} c_i = 1$ with $c_0 > 0$.
+Let $F_1, \dots, F_r$ be real polynomials in $n$ variables, none of them constant, whose common zeros lie in the open simplex, and let $G$ be the associated Horner-chain game, in which the third player has $D + 1$ strategies. The totally mixed Nash equilibria of $G$ are exactly the profiles in which the first player's weights $x = (a_1, \dots, a_n)$ satisfy $F_j(x) = 0$ for all $j$, the second player's weights are the rescaled Horner values of $x$, and the third player's weights on all intermediate steps and on the final steps for $F_1,\ldots,F_{\min(n,r)}$ equal $1/(D+1)$; the remaining weights, including the slack weight, are positive and complete the weights to a probability distribution.
 
 ## Proof sketch
 
@@ -18,4 +18,4 @@ By block-affine realization the indifference conditions of each player are exact
 
 ## Sources
 
-- Ruchira S. Datta, "Universality of Nash Equilibria", Mathematics of Operations Research, 2003.
+- Ruchira S. Datta, "Universality of Nash Equilibria", Mathematics of Operations Research 28(3) (2003), 424–432. Lemma 4 and proof of Theorem 5 (arXiv:math/0301001 numbering).
