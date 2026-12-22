@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/level-rook-polynomial/level-rook-occupied-polynomial.md"}], "id": "af_7e9dab15aff2f447b74e3824", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.levelRookOccupiedPolynomial"}}]}

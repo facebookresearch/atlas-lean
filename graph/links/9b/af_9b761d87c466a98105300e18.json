@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/bernoulli-euler-genocchi/carlitz-q-bernoulli-polynomials/sum-choose-eval-zero.md"}], "id": "af_9b761d87c466a98105300e18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsCarlitzTypeWith.sum_choose_eval_zero"}}]}

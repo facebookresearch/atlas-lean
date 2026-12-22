@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/non-unital-gelfand/norm-le-one.md"}], "id": "af_6bac90ddf199df1726491313", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.CharacterSpace.norm_le_one"}}]}

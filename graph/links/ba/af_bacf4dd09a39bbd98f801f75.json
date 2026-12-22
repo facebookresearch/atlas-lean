@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/external-memory-algorithms/address-injective.md"}], "id": "af_bacf4dd09a39bbd98f801f75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExternalMemory.Window.address_injective"}}]}

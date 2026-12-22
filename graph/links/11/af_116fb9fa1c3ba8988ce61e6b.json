@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/mod-gen-supp-bound-pow2-le-pow.md"}], "id": "af_116fb9fa1c3ba8988ce61e6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.ModClosureSystem.modGenSuppBound_pow2_le_pow"}}]}

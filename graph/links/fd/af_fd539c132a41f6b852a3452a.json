@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/eval-bool-eq-true-iff.md"}], "id": "af_fd539c132a41f6b852a3452a", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.MaximalConsistent.evalBool_eq_true_iff"}}]}

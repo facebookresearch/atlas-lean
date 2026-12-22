@@ -29,8 +29,8 @@ When $Y$ admits a strictly positive continuous exponent measure density $\lambda
 ## Depends on
 
 - [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
-- [Regular conditional distribution](../../foundations/regular-conditional-distributions/regular-conditional-distribution.md)
-- [Independence of sigma-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Regular conditional distribution](../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/regular-conditional-distribution.md)
+- [Independence of sigma-fields](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

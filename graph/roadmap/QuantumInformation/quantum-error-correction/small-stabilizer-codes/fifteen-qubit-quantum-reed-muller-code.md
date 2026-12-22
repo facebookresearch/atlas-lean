@@ -18,12 +18,13 @@ distance $3$, the least weight of a Hamming codeword outside $L_2$.
 ## Depends on
 
 - [The Pauli group on $n$ qubits](../stabilizer-formalism/pauli-group-on-n-qubits.md)
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
+- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 - [Linear code](../../../InformationTheory/error-correcting-codes/linear-codes/linear-code.md)
 - [Dual code](../../../InformationTheory/error-correcting-codes/linear-codes/dual.md)
 - [Dimension of a stabilizer code](../stabilizer-codes/finrank-stabilizer-code.md)
 - [CSS codeword](../css-codes/codeword.md)
 - [Logical Pauli operators of a stabilizer code](../stabilizer-formalism/logical-pauli-operators-of-a-stabilizer-code.md)
+- [$[[n, k, d]]$ quantum code](../distance-of-a-quantum-code/n-k-d-quantum-code.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/propositional-strips-semantics/exists-executes.md"}], "id": "af_0ccacc8d9a6c3d50215fa556", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Strips.Task.ResultExecutes.exists_executes"}}]}

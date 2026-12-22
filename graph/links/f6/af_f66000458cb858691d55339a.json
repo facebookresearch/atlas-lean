@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/erdos-problem119/conjecture-holds.md"}], "id": "af_f66000458cb858691d55339a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ErdosProblem119Wanted.conjecture_holds"}}]}

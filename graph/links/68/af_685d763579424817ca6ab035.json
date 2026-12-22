@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/graph-matching-pennies/optimal-row-support.md"}], "id": "af_685d763579424817ca6ab035", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphMatchingPennies.optimal_row_support"}}]}

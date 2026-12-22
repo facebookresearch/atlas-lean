@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/is-quasi-regular-of-is-regular.md"}], "id": "af_ffca2117b3ee3137ffd23a35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletFormWanted.isQuasiRegular_of_isRegular"}}]}

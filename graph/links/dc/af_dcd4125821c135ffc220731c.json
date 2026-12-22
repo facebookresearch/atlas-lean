@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/torsion-annihilator-colimit/annihilator-diagram-map.md"}], "id": "af_dcd4125821c135ffc220731c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.annihilatorDiagramMap"}}]}

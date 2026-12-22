@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-curves-and-stable-log-maps/basic-log-geometric-ghosts/field-lift.md"}], "id": "af_673941642858b7e4e6e0b3da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BasicLogGeometricGhosts.fieldLift"}}]}

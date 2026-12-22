@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/shamir-secret-sharing.md"}], "id": "af_bd7478e6f0516aeaa33b7acc", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.SecretSharing.Shamir.shamirThresholdSecretSharing"}}]}

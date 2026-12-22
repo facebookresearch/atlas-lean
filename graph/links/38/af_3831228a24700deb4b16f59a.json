@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/happy-numbers/digit-sum-cons.md"}], "id": "af_3831228a24700deb4b16f59a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.digitSum_cons"}}]}

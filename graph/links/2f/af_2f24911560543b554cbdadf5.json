@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/integer-programming/feasible-subset-relaxation.md"}], "id": "af_2f24911560543b554cbdadf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.MixedIntegerLinearProgram.feasible_subset_relaxation"}}]}

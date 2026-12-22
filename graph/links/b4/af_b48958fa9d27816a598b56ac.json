@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/quasimaps/quasimap-picard-degrees/trivial-line.md"}], "id": "af_b48958fa9d27816a598b56ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QuasimapPicardDegrees.TrivialLine"}}]}

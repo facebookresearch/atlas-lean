@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/orthogonal-range-reporting-in-a-kd-tree.md"}], "id": "af_c3c3ed45733c6be0c65dde7d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.Planar.orthogonalRangeReporting"}}]}

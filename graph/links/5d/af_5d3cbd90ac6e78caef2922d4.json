@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/is-doubly-periodic-iff.md"}], "id": "af_5d3cbd90ac6e78caef2922d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.WangTile.isDoublyPeriodic_iff"}}]}

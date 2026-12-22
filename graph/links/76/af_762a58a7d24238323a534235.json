@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/looped-vertex-nim/unit-shrink.md"}], "id": "af_762a58a7d24238323a534235", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LoopedVertexNim.unit_shrink"}}]}

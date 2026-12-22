@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/padding/zero-extend-star-alg-hom-injective.md"}], "id": "af_84447227fe34e90b188c812d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.zeroExtendStarAlgHom_injective"}}]}

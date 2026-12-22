@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/zero-at-infty/mem-zero-at-infty-part-iff.md"}], "id": "af_f5b41957dd2a6e8df82f0738", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.mem_zeroAtInfty_part_iff"}}]}

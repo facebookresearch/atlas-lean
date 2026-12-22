@@ -4,6 +4,7 @@
 
 - [Of Non Unital Associative Ring](of-non-unital-associative-ring.md)
 - [Of nonunital associative ring bracket](of-nonunital-associative-ring-bracket.md)
+- [Lie ideals from commuting probability](lie-ideals-from-commuting-probability/README.md)
 
 ## Lie Algebra
 
@@ -16,3 +17,7 @@
 - [To Lie Hom to Linear Map](to-lie-hom-to-linear-map.md)
 - [To Lie Hom id](to-lie-hom-id.md)
 - [To Lie Hom comp](to-lie-hom-comp.md)
+
+## Cards
+
+- [The Lie bracket in a ring is the difference of two products](the-lie-bracket-in-a-ring-is-the-difference-of-t/README.md)

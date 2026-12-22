@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom-carrier/internal-hom-zero-equiv.md"}], "id": "af_83d04cc36fa473e46bcd1044", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.internalHomZeroEquiv"}}]}

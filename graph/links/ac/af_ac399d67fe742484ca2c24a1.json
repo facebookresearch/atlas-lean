@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/plug-flow-reactor/cstr-outlet-a.md"}], "id": "af_ac399d67fe742484ca2c24a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.AutocatalyticReactorComparison.cstrOutletA"}}]}

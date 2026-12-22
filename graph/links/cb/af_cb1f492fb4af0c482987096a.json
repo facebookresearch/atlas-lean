@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-homology/relative-singular-homology-functor.md"}], "id": "af_cb1f492fb4af0c482987096a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.relativeSingularHomologyFunctor"}}]}

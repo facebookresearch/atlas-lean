@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/nerve-basic/simplicial-nerve-functor.md"}], "id": "af_462f4b427ff1400075db1ca2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.simplicialNerveFunctor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/site-law.md"}], "id": "af_59f1980f7af6c3c1a20c07c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.SFSDivergence.siteLaw"}}]}

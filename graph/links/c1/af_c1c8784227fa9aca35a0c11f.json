@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/rejects-end-of-input-in-frame.md"}], "id": "af_c1c8784227fa9aca35a0c11f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FrameLengthDiscipline.rejects_end_of_input_in_frame"}}]}
