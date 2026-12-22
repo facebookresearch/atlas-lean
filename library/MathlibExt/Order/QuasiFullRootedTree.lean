@@ -22,32 +22,29 @@ quasi-full $t$-ary for some $t \le n - 2$, it is quasi-full $t'$-ary for no $t' 
 
 Both parts follow from two counts: every up-set $U_x$ has at most $n$ elements, so
 $\min(|U_x| - 1, t) = |U_x| - 1$ once $t \ge n - 1$, and the up-set of the root is all of $P$.
-The hypothesis that the elements below each $x$ form a chain is kept for fidelity with the source
-but is not needed.
+The proof does not need the elements below each $x$ to form a chain, so the theorem omits that
+hypothesis.
 -/
 
 namespace MetaMathlibExt
 
--- The chain hypothesis `hchain` is part of the source's notion of a rooted tree; the proof does
--- not need it.
-set_option linter.unusedVariables false in
 /-- **Arity of quasi-full rooted trees.** Let $P$ be a finite partial order with $n \ge 3$
-elements that is a rooted tree: $P$ has a least element and, for every $x \in P$, the elements
-below $x$ form a chain. For a natural number $t$, call $P$ quasi-full $t$-ary when every $x \in P$
-is covered by exactly $\min(|U_x| - 1, t)$ elements of $P$, where $U_x = \{y \in P : x \le y\}$.
-Then (i) if $P$ is quasi-full $(n - 1)$-ary, it is quasi-full $t$-ary for every $t \ge n$; and
-(ii) if $P$ is quasi-full $t$-ary for some $t \le n - 2$, it is not quasi-full $t'$-ary for any
-$t' \ge n$.
+elements having a least element (in particular, a finite rooted tree). For a natural number $t$,
+call $P$ quasi-full $t$-ary when every $x \in P$ is covered by exactly $\min(|U_x| - 1, t)$
+elements of $P$, where $U_x = \{y \in P : x \le y\}$. Then (i) if $P$ is quasi-full $(n - 1)$-ary,
+it is quasi-full $t$-ary for every $t \ge n$; and (ii) if $P$ is quasi-full $t$-ary for some
+$t \le n - 2$, it is not quasi-full $t'$-ary for any $t' \ge n$.
 
 The source states this for poset matrices representing quasi-full $t$-ary rooted trees; both
 parts depend only on the represented poset.
 
 Source: Salah Uddin Mohammad, Md. Shah Noor, and Md. Rashed Talukder, *Recognition and
 Enumeration of the Quasi-Full Rooted Trees*, Journal of Integer Sequences 28 (2025),
-Article 25.6.3, Theorem 10 (`jis-2025-25.6.3-thm-10`). -/
+Article 25.6.3, Theorem 10 (`jis-2025-25.6.3-thm-10`).
+The source assumes $P$ is a rooted tree (so the elements below each $x$ form a chain); the
+statement for any finite partial order with a least element is derived here. -/
 public theorem quasiFullTree_arity {P : Type*} [PartialOrder P] [Fintype P]
-    (hn : 3 ≤ Fintype.card P) (hroot : ∃ ρ : P, ∀ x, ρ ≤ x)
-    (hchain : ∀ x : P, IsChain (· ≤ ·) (Set.Iic x)) :
+    (hn : 3 ≤ Fintype.card P) (hroot : ∃ ρ : P, ∀ x, ρ ≤ x) :
     ((∀ x : P, Nat.card {y : P // x ⋖ y} =
         min (Nat.card (Set.Ici x) - 1) (Fintype.card P - 1)) →
       ∀ t, Fintype.card P ≤ t →
