@@ -1,8 +1,8 @@
 # Cook's translation of $S^1_2$-proofs into extended Frege proofs
 
-Every $\Pi^b_1$-sentence provable in $S^1_2$ (or in Cook's theory PV) translates into a family of propositional tautologies with polynomial-size extended Frege proofs, constructible in polynomial time: extended Frege is the non-uniform counterpart of polynomial-time reasoning.
+If the universal closure of a $\Pi^b_1$-formula is provable in $S^1_2$ (or in Cook's theory PV), then the formula translates into a family of propositional tautologies with polynomial-size extended Frege proofs, constructible in polynomial time: extended Frege is the non-uniform counterpart of polynomial-time reasoning.
 
-**Translation.** For a bounded formula $\varphi(\bar x)$ there are bounding polynomials such that, for numbers of length at most $n$, the evaluation of $\varphi$ only involves numbers of polynomially bounded length. For a $\Pi^b_1$-formula $\varphi(\bar x)$ and $n\ge 0$, $\lVert\varphi(\bar x)\rVert_n$ is a propositional formula of size polynomial in $n$ whose atoms stand for the bits of $\bar x$ (and, possibly, auxiliary bits); it is a tautology if and only if $\varphi(\bar a)$ holds for all $\bar a$ of length at most $n$.
+**Translation.** For a bounded formula $\varphi(\bar x)$ there are bounding polynomials such that, for numbers of length at most $n$, the evaluation of $\varphi$ only involves numbers of polynomially bounded length. For a $\Pi^b_1$-formula $\varphi(\bar x)$ and $n\ge 0$, $\lVert\varphi(\bar x)\rVert_n$ is a propositional formula of size polynomial in $n$ whose atoms stand for the bits of $\bar x$ (and, possibly, auxiliary bits); it is a tautology exactly when $\varphi(\bar a)$ is true for every tuple $\bar a$ of numbers, each of length at most $n$.
 
 **Theorem (Cook; Buss).** Let $\varphi(\bar x)$ be a $\Pi^b_1$-formula. If $S^1_2\vdash\forall\bar x\,\varphi(\bar x)$, then the tautologies $\lVert\varphi(\bar x)\rVert_n$ have extended Frege proofs of size polynomial in $n$, and these proofs can be constructed in time polynomial in $n$.
 
