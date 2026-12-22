@@ -33,12 +33,12 @@ at terminal shocks, meaning points where the left slope $U'_-(x)$ strictly excee
 
 ## Proof depends on
 
-- [Fundamental solution of the heat equation](../../heat-equation/heat-kernel.md)
+- [Fundamental solution of the heat equation](../../parabolic-equations/heat-equation/heat-kernel.md)
 - [Fourier series of a square-integrable function converge in L²](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md)
 - [Global existence of Kružkov entropy solutions via vanishing viscosity](existence-of-kruzkov-entropy-solutions-vanishing-viscosity.md)
 - [Standard Friedrichs mollifier on Euclidean space](../../../function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md)
-- [Fenchel–Moreau theorem](../../../convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md)
-- [Subdifferential of a convex function](../../../convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Fenchel–Moreau theorem](../../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-moreau.md)
+- [Subdifferential of a convex function](../../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 - [Lipschitz functions are the absolutely continuous functions with bounded derivative](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/lipschitz-functions/lipschitz-with-iff-absolutely-continuous.md)
 
 ## Expansion
