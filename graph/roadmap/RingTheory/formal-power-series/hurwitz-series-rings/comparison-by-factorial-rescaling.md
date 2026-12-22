@@ -22,7 +22,10 @@ is a ring isomorphism. It identifies the left shift on $H(R)$ with formal differ
 
 ## Expansion
 
-The comparison uses the ordinary Cauchy product, invertible factorials, and formal differentiation on ordinary series (Keigher–Srinivasan, §1, p. 2; Ng, remark following Example 4.4, p. 8).
+- Define the *Cauchy product* on $R[[t]]$ by $\bigl(\sum_n c_nt^n\bigr)\bigl(\sum_n e_nt^n\bigr)=\sum_n\bigl(\sum_{j=0}^n c_je_{n-j}\bigr)t^n$ (used without proof in Ng, 2026, Example 2.1, arXiv v3, p. 4).
+- Define *formal differentiation* on $R[[t]]$ by $\frac{d}{dt}\sum_n c_nt^n=\sum_n(n+1)c_{n+1}t^n$ (used without proof in Ng, 2026, Example 2.1, arXiv v3, p. 4).
+- Prove that the maps $(a_n)\mapsto\sum_n\frac{a_n}{n!}t^n$ and $\sum_n c_nt^n\mapsto(n!\,c_n)$ between $H(R)$ and $R[[t]]$ are mutually inverse (not covered in Keigher and Srinivasan, 2011, §1).
+- Prove that for all $n\ge0$ and $a_k,b_k\in R$ one has $n!\sum_{k=0}^n\frac{a_k}{k!}\cdot\frac{b_{n-k}}{(n-k)!}=\sum_{k=0}^n\binom nk a_kb_{n-k}$ (not covered in Keigher and Srinivasan, 2011, §1).
 
 ## Sources
 
