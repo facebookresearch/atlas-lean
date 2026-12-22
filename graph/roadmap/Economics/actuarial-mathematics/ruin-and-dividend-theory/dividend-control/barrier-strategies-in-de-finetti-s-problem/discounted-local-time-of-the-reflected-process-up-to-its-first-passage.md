@@ -11,8 +11,9 @@ $$E_0\Bigl[\int_0^{\hat\tau_a} e^{-qt}\, dS_t\Bigr] = \frac{W^{(q)}(a)}{W^{(q)\p
 
 ## Proof depends on
 
-The source derives the identity from fluctuation results for the reflected process $Y$, obtained by excursion theory.
+The first source does not derive the identity: it quotes it, as shown by excursion theory, from the proof of Theorem 1 of Avram, Kyprianou and Pistorius (2004) (not read; unverified), the second entry under Sources.
 
 ## Sources
 
 - F. Avram, Z. Palmowski and M. R. Pistorius, "On the optimal dividend problem for a spectrally negative Lévy process", *Annals of Applied Probability* 17(1):156–180, 2007, <https://doi.org/10.1214/105051606000000709>, proof of Proposition 1, identity (3.13).
+- F. Avram, A. E. Kyprianou and M. R. Pistorius, "Exit problems for spectrally negative Lévy processes and applications to (Canadized) Russian options", *Annals of Applied Probability* 14:215–238, 2004, proof of Theorem 1 (not read; unverified).
