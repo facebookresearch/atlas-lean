@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/local-units.md"}], "id": "af_93a0d12064ff7eefce98f549", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.FiniteSIdele.localUnits"}}]}

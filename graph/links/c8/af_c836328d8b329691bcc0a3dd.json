@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/aggregative-games/reduced-best-reply.md"}], "id": "af_c836328d8b329691bcc0a3dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AggregativeGame.reducedBestReply"}}]}

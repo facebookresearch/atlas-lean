@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/fibonacci-p-numbers/honsberger-uniform-recurrence.md"}], "id": "af_0e0cea310b12e2bb4c9ea706", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.honsberger_uniform_recurrence"}}]}

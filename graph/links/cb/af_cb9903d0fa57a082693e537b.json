@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/2-adic-odd-part-of-factorials-of-powers-of-two/exists-mul-factorial-eq-pow.md"}], "id": "af_cb9903d0fa57a082693e537b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicInt.exists_mul_factorial_eq_pow"}}]}

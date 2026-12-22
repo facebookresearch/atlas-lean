@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/reaction-extent-limiting-reagents-and-yield/convex-reachable-slice-inter-nonneg.md"}], "id": "af_b694cd13c8cd8bc9768b8468", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Stoichiometry.convex_reachableSlice_inter_nonneg"}}]}

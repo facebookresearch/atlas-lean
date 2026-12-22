@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/katsuno-mendelzon-update/id-or-strict-antisymm.md"}], "id": "af_78428a913c1582a242b44237", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BeliefRevision.idOrStrict_antisymm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/syntax-and-consistency-of-gradual-types/labels.md"}], "id": "af_f3cc39cae941d591b401be1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.GradualTyping.Tm.labels"}}]}

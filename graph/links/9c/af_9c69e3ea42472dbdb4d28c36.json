@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/smul-mem-family-2.md"}], "id": "af_9c69e3ea42472dbdb4d28c36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.FiniteSets.smul_mem_family"}}]}

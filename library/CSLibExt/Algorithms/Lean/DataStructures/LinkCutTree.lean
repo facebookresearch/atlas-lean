@@ -146,34 +146,37 @@ private theorem mem_vertices_node {v r : V} {cs : List (Tree V)} :
   simp [Tree.vertices_node, List.mem_flatMap]
 
 omit [DecidableEq V] in
+private theorem disjoint_vertices_of_pairwise :
+    ∀ {ds : List (Tree V)},
+      List.Pairwise (Function.onFun List.Disjoint Tree.vertices) ds →
+      ∀ {a b : Tree V}, a ∈ ds → b ∈ ds → a ≠ b →
+        List.Disjoint (Tree.vertices a) (Tree.vertices b) := by
+  intro ds
+  induction ds with
+  | nil =>
+      intro _ a b ha _ _
+      exact absurd ha (by simp)
+  | cons d ds ihd =>
+      intro hpair' a b ha hb hab
+      obtain ⟨hhead, htail⟩ := List.pairwise_cons.mp hpair'
+      rw [List.mem_cons] at ha hb
+      rcases ha with rfl | ha
+      · rcases hb with rfl | hb
+        · exact absurd rfl hab
+        · exact hhead b hb
+      · rcases hb with rfl | hb
+        · intro y hya hyb
+          exact hhead a ha hyb hya
+        · exact ihd htail ha hb hab
+
+omit [DecidableEq V] in
 private theorem disjoint_vertices_of_nodup_flatMap :
     ∀ {f : List (Tree V)}, (f.flatMap Tree.vertices).Nodup →
       ∀ {a b : Tree V}, a ∈ f → b ∈ f → a ≠ b →
         List.Disjoint (Tree.vertices a) (Tree.vertices b) := by
   intro f hnodup a b ha hb hab
   obtain ⟨-, hpair⟩ := List.nodup_flatMap.mp hnodup
-  have haux : ∀ (ds : List (Tree V)),
-      List.Pairwise (Function.onFun List.Disjoint Tree.vertices) ds →
-      ∀ {a b : Tree V}, a ∈ ds → b ∈ ds → a ≠ b →
-        List.Disjoint (Tree.vertices a) (Tree.vertices b) := by
-    intro ds
-    induction ds with
-    | nil =>
-        intro _ a b ha _ _
-        exact absurd ha (by simp)
-    | cons d ds ihd =>
-        intro hpair' a b ha hb hab
-        obtain ⟨hhead, htail⟩ := List.pairwise_cons.mp hpair'
-        rw [List.mem_cons] at ha hb
-        rcases ha with rfl | ha
-        · rcases hb with rfl | hb
-          · exact absurd rfl hab
-          · exact hhead b hb
-        · rcases hb with rfl | hb
-          · intro y hya hyb
-            exact hhead a ha hyb hya
-          · exact ihd htail ha hb hab
-  exact haux f hpair ha hb hab
+  exact disjoint_vertices_of_pairwise hpair ha hb hab
 
 omit [DecidableEq V] in
 private theorem eq_of_mem_vertices_of_nodup_flatMap :
@@ -1987,6 +1990,19 @@ private theorem mem_pruneList_of_pruneAt_some {x : V} :
             cases hc
           · exact ih hc hmem
 
+private theorem pruneAt_node_eq_some {x r : V} {cs : List (Tree V)} {t' : Tree V}
+    (hprune : pruneAt x (.node r cs) = some t') :
+    r ≠ x ∧ t' = .node r (pruneAt.pruneList x cs) := by
+  have hr : r ≠ x := by
+    intro hreq
+    have heq : pruneAt x (.node r cs) = none := by simp [pruneAt, hreq]
+    rw [heq] at hprune
+    cases hprune
+  have heq : pruneAt x (.node r cs) =
+      some (.node r (pruneAt.pruneList x cs)) := by simp [pruneAt, hr]
+  rw [heq] at hprune
+  exact ⟨hr, (Option.some.inj hprune).symm⟩
+
 /-- **Pruning keeps the vertices outside the detached subtree.** Let $t$ be a rooted tree
 whose preorder vertex list has no repeated vertex, and let $x$ be a vertex. Suppose the
 subtree search finds the subtree $s$ of $t$ rooted at $x$, and pruning $t$ at $x$ leaves
@@ -2000,17 +2016,7 @@ public theorem mem_vertices_pruneAt_of_mem_not_mem {x v : V} :
   induction t using Tree.children_ind with
   | node r cs ih =>
       intro sub t' hnodup hsub hprune hv hvsub
-      have hr : r ≠ x := by
-        intro hreq
-        have heq : pruneAt x (.node r cs) = none := by simp [pruneAt, hreq]
-        rw [heq] at hprune
-        cases hprune
-      have heq : pruneAt x (.node r cs) =
-          some (.node r (pruneAt.pruneList x cs)) := by simp [pruneAt, hr]
-      rw [heq] at hprune
-      have hst : (Tree.node r (pruneAt.pruneList x cs) : Tree V) = t' :=
-        Option.some.inj hprune
-      subst hst
+      obtain ⟨hr, rfl⟩ := pruneAt_node_eq_some hprune
       have hsubeq : findSubtree x (.node r cs) =
           findSubtree.findSubtreeList x cs := by simp [findSubtree, hr]
       rw [hsubeq] at hsub
@@ -2055,28 +2061,7 @@ public theorem mem_vertices_pruneAt_of_mem_not_mem {x v : V} :
                 mem_pruneList_of_pruneAt_some hc₀p hc
               exact mem_vertices_node.mpr (Or.inr ⟨c', hc'mem, hv'⟩)
         · have hdisj : List.Disjoint (Tree.vertices c) (Tree.vertices c₀) := by
-            have haux : ∀ (ds : List (Tree V)),
-                List.Pairwise (Function.onFun List.Disjoint Tree.vertices) ds →
-                ∀ {a b : Tree V}, a ∈ ds → b ∈ ds → a ≠ b →
-                List.Disjoint (Tree.vertices a) (Tree.vertices b) := by
-              intro ds
-              induction ds with
-              | nil =>
-                  intro _ a b ha _ _
-                  exact absurd ha (by simp)
-              | cons d ds ihd =>
-                  intro hpair' a b ha hb hab
-                  obtain ⟨hhead, htail⟩ := List.pairwise_cons.mp hpair'
-                  rw [List.mem_cons] at ha hb
-                  rcases ha with rfl | ha
-                  · rcases hb with rfl | hb
-                    · exact absurd rfl hab
-                    · exact hhead b hb
-                  · rcases hb with rfl | hb
-                    · intro y hya hyb
-                      exact hhead a ha hyb hya
-                    · exact ihd htail ha hb hab
-            exact haux cs hpair hc hc₀ hcc₀
+            exact disjoint_vertices_of_pairwise hpair hc hc₀ hcc₀
           have hxc : x ∉ Tree.vertices c := fun hxc => hdisj hxc hxc₀
           have hself : pruneAt x c = some c :=
             pruneAt_eq_self_of_not_mem hxc
@@ -2208,17 +2193,7 @@ public theorem perm_vertices_pruneAt {x : V} :
   induction t using Tree.children_ind with
   | node r cs ih =>
       intro sub t' hnodup hsub hprune
-      have hr : r ≠ x := by
-        intro hreq
-        have heq : pruneAt x (.node r cs) = none := by simp [pruneAt, hreq]
-        rw [heq] at hprune
-        cases hprune
-      have heq : pruneAt x (.node r cs) =
-          some (.node r (pruneAt.pruneList x cs)) := by simp [pruneAt, hr]
-      rw [heq] at hprune
-      have hst : (Tree.node r (pruneAt.pruneList x cs) : Tree V) = t' :=
-        Option.some.inj hprune
-      subst hst
+      obtain ⟨hr, rfl⟩ := pruneAt_node_eq_some hprune
       have hsubeq : findSubtree x (.node r cs) =
           findSubtree.findSubtreeList x cs := by simp [findSubtree, hr]
       rw [hsubeq] at hsub
@@ -2305,31 +2280,21 @@ public theorem adjacent_pruneAt_of_mem_mem {a b x : V} :
   induction t using Tree.children_ind with
   | node r cs ih =>
       intro t' hnodup hprune hadj ha hb
-      have hr : r ≠ x := by
-        intro hreq
-        have heq : pruneAt x (.node r cs) = none := by simp [pruneAt, hreq]
-        rw [heq] at hprune
-        cases hprune
-      have heq : pruneAt x (.node r cs) =
-          some (.node r (pruneAt.pruneList x cs)) := by simp [pruneAt, hr]
-      rw [heq] at hprune
-      have hst : (Tree.node r (pruneAt.pruneList x cs) : Tree V) = t' :=
-        Option.some.inj hprune
-      subst hst
+      obtain ⟨-, rfl⟩ := pruneAt_node_eq_some hprune
       have hflat : (cs.flatMap Tree.vertices).Nodup := by
         rw [Tree.vertices_node, List.nodup_cons] at hnodup
         exact hnodup.2
       obtain ⟨hnodupC, -⟩ := List.nodup_flatMap.mp hflat
       rw [adjacent_node] at hadj ⊢
       rcases hadj with ⟨hr2, c, hc, hroot⟩ | ⟨hr2, c, hc, hroot⟩ | hadj
-      · have hbx : b ≠ x := (mem_vertices_pruneAt heq hb).2
+      · have hbx : b ≠ x := (mem_vertices_pruneAt hprune hb).2
         obtain ⟨c', hc'⟩ := pruneAt_eq_some_of_root_ne (t := c) (by
           rw [hroot]
           exact hbx)
         refine Or.inl ⟨hr2, c', mem_pruneList_of_pruneAt_some hc' hc, ?_⟩
         rw [root_pruneAt hc']
         exact hroot
-      · have hax : a ≠ x := (mem_vertices_pruneAt heq ha).2
+      · have hax : a ≠ x := (mem_vertices_pruneAt hprune ha).2
         obtain ⟨c', hc'⟩ := pruneAt_eq_some_of_root_ne (t := c) (by
           rw [hroot]
           exact hax)

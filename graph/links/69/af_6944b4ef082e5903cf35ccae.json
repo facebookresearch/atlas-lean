@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-07/hf-row-perm.md"}], "id": "af_6944b4ef082e5903cf35ccae", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.hfRow_perm"}}]}

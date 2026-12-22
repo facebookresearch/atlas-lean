@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-ratio.md"}], "id": "af_650a33ee5152e3db242c2558", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.EllipsoidMethod.volumeRatio"}}]}

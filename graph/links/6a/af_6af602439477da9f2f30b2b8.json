@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/genetic-toggle-switch/cubic-eq-of-double-root.md"}], "id": "af_6af602439477da9f2f30b2b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ToggleSwitch.cubic_eq_of_double_root"}}]}

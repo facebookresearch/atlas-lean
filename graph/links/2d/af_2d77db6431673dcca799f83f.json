@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/fragile-breakage-model-distance-estimation/num-odd-cycles.md"}], "id": "af_2d77db6431673dcca799f83f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.KBreakDistances.numOddCycles"}}]}

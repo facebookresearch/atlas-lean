@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/prime-iff-dvd-choose-sub-two-mul.md"}], "id": "af_04d04c4aa2fc64d642baa61d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.prime_iff_dvd_choose_sub_two_mul"}}]}

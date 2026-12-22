@@ -270,7 +270,8 @@ private lemma exists_pos_le_of_lyapunovFunction_le (ha : ∀ i, 0 < a i) (hb : �
     (Finset.lt_inf'_iff _).2 fun i _ => by have := hu i; positivity,
     fun y hy hy1 hV i => (Finset.inf'_le _ (Finset.mem_univ i)).trans ?_⟩
   have hSpos := sum_div_lyapunovWeight_pos ha hb hy
-  have hT := lyapunovPoint_pos ha hb hy
+  have hT : ∀ i, 0 < lyapunovPoint a b y i := fun i =>
+    div_pos (div_pos (hy i) (lyapunovWeight_pos ha hb i)) hSpos
   have hT1 := sum_lyapunovPoint (a := a) (b := b) hSpos.ne'
   have hlog : ∀ j, Real.log (lyapunovPoint a b y j) ≤ 0 := fun j =>
     Real.log_nonpos (hT j).le

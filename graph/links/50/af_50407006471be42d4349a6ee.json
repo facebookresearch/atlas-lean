@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/kan-extensions-and-dense-functors/evaluation-presentations/evaluation-coproduct-map-2.md"}], "id": "af_50407006471be42d4349a6ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.evaluationCoproductMap_ι"}}]}

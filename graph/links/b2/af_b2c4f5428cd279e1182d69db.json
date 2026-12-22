@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/2-adic-valuations-of-harmonic-number-differences/le-sup-ioc-padic-val-nat-iff.md"}], "id": "af_b2c4f5428cd279e1182d69db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.le_sup_Ioc_padicValNat_iff"}}]}

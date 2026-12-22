@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/total-before-eq-clock-before.md"}], "id": "af_25a9207fbce13253e1576496", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.totalBefore_eq_clockBefore"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/cosine-power-approximation-on-the-circle/explicit-trigonometric-approximants-from-cosine-powers.md"}], "id": "af_a831793e452fc2467e55710a", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "span_fourier_closure_eq_top", "relation": "weaker"}]}}}

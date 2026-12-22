@@ -148,16 +148,6 @@ private lemma lagrangeTerm_neg_succ (n k : ℕ) :
   norm_num [one_div_pow]
   field_simp
 
-
-private lemma hasSum_re {f : ℕ → ℝ} {z : ℂ} (hf : HasSum (fun k => (f k : ℂ)) z) :
-    HasSum f z.re := by
-  have h := hf.map Complex.reCLM Complex.reCLM.continuous
-  have hfun : ((Complex.reCLM : ℂ → ℝ) ∘ fun k => (f k : ℂ)) = f := by
-    funext k
-    simp only [Function.comp_apply, Complex.reCLM_apply, Complex.ofReal_re]
-  rw [hfun] at h
-  simpa only [Complex.reCLM_apply] using h
-
 open MathlibExt.NumberTheory.Ramanujan.Part1Ch3.Entry14LagrangeSeries in
 private lemma lagrange_specialization : ∃ L : ℂ,
     (1 / 8 : ℂ) * Complex.exp (3 * L) - Complex.exp L + 1 = 0 ∧
@@ -189,7 +179,8 @@ private lemma exp_eq_goldenRatio_div (L : ℂ)
   let y := Complex.exp L
   have hs' : HasSum cubicWeight y.re := by
     have hfun : lagrangeTerm 1 = cubicWeight := funext lagrangeTerm_one_eq
-    have hr := hasSum_re hs
+    have hr : HasSum (lagrangeTerm 1) (Complex.exp (1 * L)).re := by
+      simpa using Complex.hasSum_re hs
     rw [hfun] at hr
     simpa only [one_mul, y] using hr
   have htail : HasSum (fun k => cubicWeight (k + 1)) (y.re - 1) := by
@@ -248,7 +239,7 @@ private lemma series_first : ∀ n : ℕ, 1 ≤ n → ∃ S : ℝ, HasSum (farhi
     rw [neg_mul, Complex.exp_neg, Complex.exp_nat_mul, he, ← inv_pow,
       ← Complex.ofReal_inv, inv_div, ← Complex.ofReal_pow]
   have hreal : HasSum (lagrangeTerm (-(n : ℝ))) ((Real.goldenRatio / 2) ^ n) := by
-    have hr := hasSum_re (hs (-(n : ℝ)))
+    have hr := Complex.hasSum_re (hs (-(n : ℝ)))
     simp only [Complex.ofReal_neg, Complex.ofReal_natCast, hx, Complex.ofReal_re] at hr
     exact hr
   have htail : HasSum (fun k => (-(n : ℝ) / 8) * farhiSummand n k)

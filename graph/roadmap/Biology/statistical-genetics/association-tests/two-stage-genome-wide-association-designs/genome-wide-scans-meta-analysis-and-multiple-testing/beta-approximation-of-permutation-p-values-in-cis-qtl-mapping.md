@@ -24,7 +24,7 @@ In the Geuvadis European dataset the source finds that the fitted $n$ values are
 
 ## Depends on
 
-- [Monte Carlo permutation p-value](../../../../../Probability/hypothesis-testing/permutation-tests/monte-carlo-permutation-pvalue.md)
+- [Monte Carlo permutation p-value](../../../../../Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/monte-carlo-permutation-pvalue.md)
 
 ## Sources
 

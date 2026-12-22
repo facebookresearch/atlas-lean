@@ -26,4 +26,4 @@ Lower bounds on the minimax risk $\inf_{\hat\theta} \sup_\theta \mathbb{E}_\thet
 
 - [Total variation and Pinsker's inequality](../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/README.md)
 - [Fano's inequality](../../../InformationTheory/information-inequalities/fano-s-inequality/README.md)
-- [Contiguity and Le Cam's lemmas](../contiguity-and-le-cam-s-lemmas/README.md)
+- [Contiguity and Le Cam's lemmas](../likelihood-fisher-information-and-efficiency/contiguity-and-le-cam-s-lemmas/README.md)

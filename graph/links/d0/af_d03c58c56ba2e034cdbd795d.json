@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/eilenberg-steenrod/forget-dimension.md"}], "id": "af_d03c58c56ba2e034cdbd795d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.OrdinaryHomologyTheory.forgetDimension"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/crouzeix-constant/is-numerical-range-polynomial-maximum.md"}], "id": "af_5daf541cd6b94eb1bce29aff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CrouzeixConstantWanted.IsNumericalRangePolynomialMaximum"}}]}

@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.ConditionalOptionalStopping
 
 import Mathlib.Probability.Martingale.Centering
+import MathlibExt.Probability.OptionalStoppingUISubmartingale
 
 /-!
 # Conditional optional stopping for uniformly integrable submartingales
@@ -272,40 +273,6 @@ private theorem integrable_limitProcess_predictablePart (hsub : Submartingale f 
     ((iSup_le (eLpNorm_predictablePart_le_nnreal hsub hR)).trans_lt
       ENNReal.coe_lt_top)).integrable le_rfl
 
-/-- The predictable part of a uniformly integrable submartingale is
-uniformly integrable: it is dominated by its integrable limit. -/
-private theorem uniformIntegrable_predictablePart (hsub : Submartingale f ℱ μ)
-    (hui : UniformIntegrable f 1 μ) :
-    UniformIntegrable (predictablePart f ℱ μ) 1 μ := by
-  obtain ⟨R, hR⟩ := exists_eLpNorm_le_of_uniformIntegrable hui
-  set A := predictablePart f ℱ μ
-  set Alim := ℱ.limitProcess A μ
-  have hAlim_int : Integrable Alim μ := integrable_limitProcess_predictablePart hsub hui
-  have hAlim_memLp : MemLp Alim 1 μ := memLp_one_iff_integrable.2 hAlim_int
-  have hUI_const : UniformIntegrable (fun _ : ℕ => Alim) 1 μ :=
-    uniformIntegrable_const le_rfl ENNReal.one_ne_top hAlim_memLp
-  have hle : ∀ n, (‖A n ·‖ₑ) ≤ᵐ[μ] (‖Alim ·‖ₑ) := by
-    intro n
-    have hconv : ∀ᵐ ω ∂μ, Tendsto (fun n => A n ω) atTop (𝓝 (Alim ω)) :=
-      (submartingale_predictablePart hsub).ae_tendsto_limitProcess
-        ((iSup_le (eLpNorm_predictablePart_le_nnreal hsub hR)).trans_lt ENNReal.coe_lt_top)
-    have hmono : ∀ᵐ ω ∂μ, Monotone (fun n => A n ω) :=
-      hsub.monotone_predictablePart
-    filter_upwards [hconv, hmono, hsub.predictablePart_nonneg] with ω hω hmonoω hnnω
-    have hleω : A n ω ≤ Alim ω := hmonoω.ge_of_tendsto hω n
-    have hnn : 0 ≤ A n ω := hnnω n
-    rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs,
-      abs_of_nonneg hnn, abs_of_nonneg (le_trans hnn hleω)]
-    exact ENNReal.ofReal_le_ofReal hleω
-  refine ⟨(hUI_const.1).ae_mono
-    (fun n => (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ) n).aestronglyMeasurable)
-    hle, ?_⟩
-  refine (iSup_le fun n => ?_).trans_lt
-    (ENNReal.coe_lt_top (r := ((R : ℝ≥0∞) + ENNReal.ofReal |∫ ω, f 0 ω ∂μ|).toNNReal))
-  rw [ENNReal.coe_toNNReal
-    (ENNReal.add_ne_top.2 ⟨ENNReal.coe_ne_top, ENNReal.ofReal_ne_top⟩)]
-  exact eLpNorm_predictablePart_le hsub hR n
-
 /-- The martingale part of a uniformly integrable submartingale is a
 uniformly integrable martingale. -/
 private theorem uniformIntegrable_martingalePart (hsub : Submartingale f ℱ μ)
@@ -317,7 +284,7 @@ private theorem uniformIntegrable_martingalePart (hsub : Submartingale f ℱ μ)
   set Mt := martingalePart f ℱ μ
   have hMt_mart : Martingale Mt ℱ μ :=
     martingale_martingalePart hsub.stronglyAdapted (fun k => hsub.integrable k)
-  have hA_UI := uniformIntegrable_predictablePart hsub hui
+  have hA_UI := hsub.uniformIntegrable_predictablePart hui
   have hMt_UI : UniformIntegrable Mt 1 μ := by
     have hMt_eq : Mt = f - A := by
       funext n ω

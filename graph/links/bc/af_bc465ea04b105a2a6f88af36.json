@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/cycle-code-alphabet-lifts/bpz-c23-project.md"}], "id": "af_bc465ea04b105a2a6f88af36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.CycleGraphCode.bpzC23Project"}}]}

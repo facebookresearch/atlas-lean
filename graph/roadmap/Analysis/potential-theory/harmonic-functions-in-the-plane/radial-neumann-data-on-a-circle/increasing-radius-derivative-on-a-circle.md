@@ -10,7 +10,7 @@ The derivative is taken with $\theta$ fixed, in the direction of increasing $r$.
 
 - [The Euclidean plane](../../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): in the Euclidean plane this is the $C^2$ condition $u_{xx}+u_{yy}=0$.
+- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): in the Euclidean plane this is the $C^2$ condition $u_{xx}+u_{yy}=0$.
 
 ## Sources
 

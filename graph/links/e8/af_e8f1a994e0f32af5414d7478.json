@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/sum-le-mul-sum-of-injective.md"}], "id": "af_e8f1a994e0f32af5414d7478", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Fintype.sum_le_mul_sum_of_injective"}}]}

@@ -80,18 +80,6 @@ theorem schurInf_single_le {a : ℕ → ℕ → 𝕜} {R : ℝ}
   have h := (hrow i).sum_le_tsum {j} (fun k _ => norm_nonneg _)
   simpa using le_trans h (hrow_le i)
 
-/-- Summability of a finite sum of summable sequences. -/
-@[deprecated "Use `summable_sum`." (since := "2026-11-09")]
-theorem summable_sum_finset {f : ℕ → ℕ → ℝ} (hf : ∀ i, Summable fun j => f i j)
-    (s : Finset ℕ) : Summable fun j => ∑ i ∈ s, f i j :=
-  summable_sum fun i _ => hf i
-
-/-- Swapping a `tsum` with a finite sum. -/
-@[deprecated "Use `Summable.tsum_finsetSum`." (since := "2026-11-09")]
-theorem tsum_sum_finset {f : ℕ → ℕ → ℝ} (hf : ∀ i, Summable fun j => f i j)
-    (s : Finset ℕ) : ∑' j, ∑ i ∈ s, f i j = ∑ i ∈ s, ∑' j, f i j :=
-  Summable.tsum_finsetSum fun i _ => hf i
-
 /-- A single row bound: the row bound `R` is nonnegative. -/
 theorem schurInf_nonneg_of_row {a : ℕ → ℕ → 𝕜} {R : ℝ}
     (hrow_le : ∀ i, ∑' j, ‖a i j‖ ≤ R) : 0 ≤ R :=
