@@ -17,6 +17,7 @@
 - [The holomorphic Jacobian on the real coordinate slice](the-holomorphic-jacobian-on-the-real-coordinate-slice.md)
 - [Parameter regularity of the Cauchy–Green integral on a fixed disc](parameter-regularity-of-the-cauchy-green-integral-on-a-fixed-disc.md)
 - [The value at the center is the volume mean on a polydisc](the-value-at-the-center-is-the-volume-mean-on-a-polydisc.md)
+- [The complexified defining function vanishes on pairs from one analytic branch](the-complexified-defining-function-vanishes-on-pairs-from-one-analytic-branch.md)
 
 ## Regularity of boundary data
 
