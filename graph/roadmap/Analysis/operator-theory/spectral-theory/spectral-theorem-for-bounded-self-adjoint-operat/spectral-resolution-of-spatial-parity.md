@@ -13,13 +13,13 @@ Thus the two atoms project respectively onto the even functions at $+1$ and the 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): elements are complex square-integrable functions modulo almost-everywhere equality.
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): Lebesgue measure on $\mathbb R^d$ is its $d$-fold product.
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md)
-- [Projection-valued measures on a Hilbert space](../projection-valued-measures.md): the spectral measure takes Borel sets to orthogonal projections and is countably additive in the strong operator topology.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md): $P_\Pi$ is the unique projection-valued measure on $\mathbb R$ with $\Pi=\int\lambda\,dP_\Pi(\lambda)$.
+- [Projection-valued measures on a Hilbert space](../spectral-measures-and-integrals/projection-valued-measures.md): the spectral measure takes Borel sets to orthogonal projections and is countably additive in the strong operator topology.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): $P_\Pi$ is the unique projection-valued measure on $\mathbb R$ with $\Pi=\int\lambda\,dP_\Pi(\lambda)$.
 
 ## Proof depends on
 
 - [Projection onto the complementary orthogonal summand](../../../hilbert-spaces/hilbert-projection-theorem/projection-onto-the-complementary-summand.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Related topics
 
