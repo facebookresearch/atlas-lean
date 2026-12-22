@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/variable-change-equiv.md"}], "id": "af_f74ecba249a74f065cf93e11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.variableChangeEquiv"}}]}

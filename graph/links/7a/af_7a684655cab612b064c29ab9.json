@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-security-games/pub-dec-oracle.md"}], "id": "af_7a684655cab612b064c29ab9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.pubDecOracle"}}]}

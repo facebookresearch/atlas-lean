@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/exceptional-generation/support-finrank-subset.md"}], "id": "af_cd5d373a17265f5555e52236", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pretriangulated.ExceptionalAux.support_finrank_subset"}}]}

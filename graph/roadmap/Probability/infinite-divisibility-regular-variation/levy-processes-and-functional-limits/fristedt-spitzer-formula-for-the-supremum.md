@@ -17,7 +17,7 @@ $$
 - [Infinitely divisible measures](../infinitely-divisible-distributions/is-infinitely-divisible.md)
 - [Lévy process and characteristic exponent](levy-process-definition.md)
 - [Characteristic function of a measure](../../characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
 - [Exponential Law](../../stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md)
 - [Measurable characteristic function as a bounded function](../../../MeasureTheory/measurable-spaces/pointwise-bounded-measurable-functions-and-unifo/indicator.md)
@@ -25,7 +25,7 @@ $$
 
 ## Proof depends on
 
-- [Spitzer's combinatorial identity for random-walk maxima](../../random-walks/first-passage-and-arcsine-universality/fluctuation-theory-and-sparre-andersen/spitzer-baxter-combinatorial-identity.md)
+- [Spitzer's combinatorial identity for random-walk maxima](../../random-walks/fluctuations-and-first-passage/first-passage-and-arcsine-universality/fluctuation-theory-and-sparre-andersen/spitzer-baxter-combinatorial-identity.md)
 - [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-khintchine-uniqueness-and-multivariate.md)
 
 ## Expansion

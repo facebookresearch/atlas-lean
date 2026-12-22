@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/rotation-reflection-equiv.md"}], "id": "af_864e9489ded5f81d3d8e5c8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DihedralGroup.rotationReflectionEquiv"}}]}

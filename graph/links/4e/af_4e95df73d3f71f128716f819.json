@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/complements-and-transversals-of-subgroups/schreier-factor-one.md"}], "id": "af_4e95df73d3f71f128716f819", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.RightTransversal.schreierFactor_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/derived-global-mixed-models/global-mixed-cone.md"}], "id": "af_fa65618ab0d727fecf3796f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedGlobalMixedModels.globalMixedCone"}}]}

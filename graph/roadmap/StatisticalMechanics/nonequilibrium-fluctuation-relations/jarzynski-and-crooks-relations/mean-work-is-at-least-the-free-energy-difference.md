@@ -1,18 +1,18 @@
 # Mean work is at least the free-energy difference
 
-Under the hypotheses and notation of the [Jarzynski equality for the isolated system](../../../Biology/not-yet-classified/jarzynski-equality/jarzynski.md), let $E$ denote expectation with respect to the canonical density $Z_0^{-1}e^{-\beta H_0(z_0)}\,dz_0$. Assume that the work $W$ is integrable, and write $\Delta F=F_1-F_0$. Then
+Under the hypotheses and notation of the [Jarzynski equality for the isolated system](../jarzynski-equality/jarzynski.md), let $E$ denote expectation with respect to the canonical density $Z_0^{-1}e^{-\beta H_0(z_0)}\,dz_0$. Assume that the work $W$ is integrable, and write $\Delta F=F_1-F_0$. Then
 
 $$E[W]\ge\Delta F.$$
 
 ## Depends on
 
-- [Hypotheses](../../../Biology/not-yet-classified/jarzynski-equality/hypotheses.md)
-- [Partition Function](../../../Biology/not-yet-classified/jarzynski-equality/partition-function.md)
-- [Work](../../../Biology/not-yet-classified/jarzynski-equality/work.md)
+- [Hypotheses](../jarzynski-equality/hypotheses.md)
+- [Partition Function](../jarzynski-equality/partition-function.md)
+- [Work](../jarzynski-equality/work.md)
 
 ## Proof depends on
 
-- [Jarzynski equality for the isolated system](../../../Biology/not-yet-classified/jarzynski-equality/jarzynski.md)
+- [Jarzynski equality for the isolated system](../jarzynski-equality/jarzynski.md)
 - [Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
 
 ## Sources

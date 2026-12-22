@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/waring-figurate/polygonal-numbers/le-polygonal-number.md"}], "id": "af_cc643238c3b993f6877c159e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.le_polygonalNumber"}}]}

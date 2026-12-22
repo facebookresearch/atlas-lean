@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/respiration/dead-space-ventilation.md"}], "id": "af_d52640854081be4eff7e2e0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Physiology.MinuteAlveolarVentilation.deadSpaceVentilation"}}]}

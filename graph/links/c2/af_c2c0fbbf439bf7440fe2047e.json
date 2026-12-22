@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-corners/evaluated-pullback-square.md"}], "id": "af_c2c0fbbf439bf7440fe2047e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.ScalarLeibniz.evaluatedPullbackSquare"}}]}

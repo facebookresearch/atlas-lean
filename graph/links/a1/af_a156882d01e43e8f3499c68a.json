@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/le-of-is-strict-deletion-step.md"}], "id": "af_a156882d01e43e8f3499c68a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsSelfJustifying.le_of_isStrictDeletionStep"}}]}

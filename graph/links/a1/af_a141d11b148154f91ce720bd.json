@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/stuttering-and-prefix-comparisons/location-traces-compatible-iff.md"}], "id": "af_a141d11b148154f91ce720bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.locationTracesCompatible_iff"}}]}

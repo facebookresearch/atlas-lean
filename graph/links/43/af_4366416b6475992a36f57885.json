@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/weierstrass-products-on-open-sets/holomorphic-product-and-zeros.md"}], "id": "af_4366416b6475992a36f57885", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "tprod_one_add_ne_zero_of_summable", "relation": "variant"}]}, "org.autoform": {"not_ready": true}}}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revelation-principle/ex-ante-utility-nonneg-of-interim.md"}], "id": "af_9232b2758237c5d4f575d04d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.exAnteUtility_nonneg_of_interim"}}]}

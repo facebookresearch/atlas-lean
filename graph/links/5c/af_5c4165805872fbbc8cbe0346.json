@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/termination-analysis/ranking-functions-for-linear-loops/facet-size.md"}], "id": "af_5c4165805872fbbc8cbe0346", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LinearLoop.facetSize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/mul-positional-prob-add-single.md"}], "id": "af_ebe93c735e16bcc22ee7be06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NucleotideContext.mul_positionalProb_add_single"}}]}

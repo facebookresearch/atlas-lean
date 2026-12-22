@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-tradeoffs-lifting-and-qbf/variable-and-total-space-of-resolution-refutatio/total-space-2.md"}], "id": "af_0d42b447a8dd873ff641d7e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ResolutionSpace.Refutation.totalSpace"}}]}

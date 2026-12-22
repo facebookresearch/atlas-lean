@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/y-fast-trie/valid-empty.md"}], "id": "af_1b14f470782f1f9a883ec115", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GroupedYFastTrie.valid_empty"}}]}

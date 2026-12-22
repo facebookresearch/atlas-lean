@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/truncated-alternating-face-map-complex/front-insertion-sum-zero.md"}], "id": "af_8843e089fa1c9bf1ede3b0e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.LastFaceOmittedAlternatingFaceMapComplex.frontInsertion_sum_zero"}}]}

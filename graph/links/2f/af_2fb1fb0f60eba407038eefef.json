@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/three-way-similarity-networks/sorensen-eq-three-quarters-iff.md"}], "id": "af_2fb1fb0f60eba407038eefef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThreeWaySimilarity.sorensen_eq_three_quarters_iff"}}]}

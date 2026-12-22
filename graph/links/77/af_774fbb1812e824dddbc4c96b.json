@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/ground-is-answer-set-iff.md"}], "id": "af_774fbb1812e824dddbc4c96b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.groundIsAnswerSet_iff"}}]}
