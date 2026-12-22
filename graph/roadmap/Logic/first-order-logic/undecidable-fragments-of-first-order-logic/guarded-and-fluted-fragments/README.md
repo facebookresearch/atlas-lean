@@ -14,3 +14,6 @@ The guarded, two-variable guarded and fluted fragments of first-order logic and 
 - [Grid tiling system](grid-tiling-system.md)
 - [Tiling of the natural-number grid](natural-number-grid-tiling.md)
 - [Periodic tiling of the natural-number grid](periodic-natural-number-grid-tiling.md)
+- [Tiling a quadrant or rectangle](quadrant-or-rectangle-tiling.md)
+- [Vertical tile compatibility along the fluted grid map](fluted-grid-vertical-tile-transfer.md)
+- [Rightmost marks persist down a witness column](finite-grid-rightmost-mark-propagation.md)
