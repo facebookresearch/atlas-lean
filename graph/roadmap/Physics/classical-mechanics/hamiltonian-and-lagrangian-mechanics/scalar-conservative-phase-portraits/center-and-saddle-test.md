@@ -25,6 +25,10 @@ Its eigenvalues satisfy $\lambda^2+f'(a)=0$. If $f'(a)<0$, the eigenvalues are r
 
 Attach the local saddle classification and the closed-orbit argument for a simple equilibrium with $f'(a)>0$; Lebl, §8.2.2–4, pp. 357–362, gives the general classification but works out the energy curves for Example 8.2.4.
 
+- Prove that if $V$ is an antiderivative of $f$ near $a$, then $\tfrac12y^2+V(x)$ is constant along every solution of $x'=y$, $y'=-f(x)$ near $(a,0)$ (Lebl, 2026, §8.2.4, p. 361).
+- Prove that the trajectories near $(a,0)$ are mirrored across the $x$-axis: if $(x,y)$ lies on one, then $(x,-y)$ lies on a trajectory with the same value of $\tfrac12y^2+V(x)$ (Lebl, 2026, §8.2.4, p. 362).
+- Prove that an almost linear isolated critical point of a planar autonomous system, one at which the Jacobian matrix is invertible, is a saddle and is unstable when the eigenvalues of its Jacobian matrix are real and of opposite signs (stated without proof in Lebl, 2026, §8.2.2, Table 8.1, p. 358).
+
 ## Sources
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §8.2.4, pp. 361–362, final classification following Example 8.2.4; §8.2.2, Table 8.1, p. 358, and §8.2.3, pp. 359–360, for the distinction between a saddle and a linearized center.
