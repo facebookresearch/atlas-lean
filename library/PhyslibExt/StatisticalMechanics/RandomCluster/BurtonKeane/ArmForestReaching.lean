@@ -71,10 +71,6 @@ variable {d : ℕ}
 
 /-! ## A. Walks avoiding a site -/
 
-lemma sfa_avoid_no_edge {V : Type*} {T : SimpleGraph V} {x a b : V} (w : T.Walk a b)
-    (hx : x ∉ w.support) {e : Sym2 V} (he : e ∈ w.edges) : x ∉ e :=
-  fun hxe => hx (w.mem_support_of_mem_edges he hxe)
-
 lemma sfa_avoid_walk {V : Type*} {T : SimpleGraph V} {x a b : V} (ha : a ≠ x) (hb : b ≠ x)
     (h : (T.induce ({x}ᶜ : Set V)).Reachable ⟨a, by simpa using ha⟩ ⟨b, by simpa using hb⟩) :
     ∃ w : T.Walk a b, x ∉ w.support := by
