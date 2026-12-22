@@ -4,7 +4,7 @@ This is the statement that, for each $\mathcal Q\in\{\mathrm{AIP},\mathrm{BLP}\}
 
 ## Expansion
 
-A good expansion adds pages for the steps of the source's proofs of Theorem 8.3 (§§9.1.2 and 9.2.2), each citing its locator.
+A good expansion adds pages for the steps of the source's proofs (Theorem 8.3 and §§9.1.2 and 9.2.2), each citing its locator.
 
 ## Depends on
 

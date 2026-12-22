@@ -1,6 +1,6 @@
 # Representing bounded-arity minors by a promise template, as a statement
 
-Let $h\ge r\ge1$ and let $\mathscr M$ be a minion of rank at most $r$: any two distinct $n$-ary elements have distinct minors along some map $[n]\to[r]$. This is the statement that there is a template $(\mathbb A,\mathbb B)$ with $|A|=r$ and $|R^{\mathbb A}|\le h$ for every relation symbol $R$, with both of the following properties:
+Let $h\ge r\ge1$ and let $\mathscr M$ be a nonempty minion of rank at most $r$: any two distinct $n$-ary elements have distinct minors along some map $[n]\to[r]$. This is the statement that there is a template $(\mathbb A,\mathbb B)$ with $|A|=r$ and $|R^{\mathbb A}|\le h$ for every relation symbol $R$, with both of the following properties:
 
 - The restrictions of $\mathscr M$ and $\mathrm{Pol}(\mathbb A,\mathbb B)$ to arities at most $h$ are isomorphic, with the minor maps between those arities.
 - For every minion $\mathscr N$, a homomorphism $\mathscr N\to\mathrm{Pol}(\mathbb A,\mathbb B)$ exists exactly when there is a homomorphism from $\mathscr N$ to $\mathscr M$ up to arity $h$. The latter map is defined on all elements of arity at most $h$ and commutes with minors between those arities.
@@ -18,4 +18,4 @@ A good expansion adds pages for the steps of the source's proof (Propositions 7.
 
 ## Sources
 
-- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, §7, Theorem 7.1 and Corollary 7.6.
+- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, §7, Theorem 7.1 and Corollary 7.6, stated there for every minion of rank at most $r$; this page adds the hypothesis that $\mathscr M$ is nonempty.
