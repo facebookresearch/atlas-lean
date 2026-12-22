@@ -6,6 +6,7 @@ Let $f$ be meromorphic on $U$, with neither a zero nor a pole on $T$. Only finit
 
 ## Depends on
 
+- [Winding number and null homology for a planar cycle](weights-and-signed-winding/null-homologous-plane-cycle.md)
 - [Cauchy-type integral of a continuous density](../../winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md): the index uses density one and the usual normalization on each path.
 - [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): the closed path representatives have image in the open set.
 - [Meromorphic function on a region](../isolated-singularities/meromorphic-function-on-a-region.md): meromorphy on $U$ means meromorphy in that sense on each component of $U$, with poles as on the linked isolated-singularity page.
