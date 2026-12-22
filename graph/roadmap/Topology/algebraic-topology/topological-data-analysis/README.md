@@ -9,3 +9,5 @@ Topology applied to data: nerves and the Čech and Vietoris–Rips complexes of 
 - [Graph Laplacians and manifold learning](graph-laplacians-and-manifold-learning/README.md)
 - [Persistence stability and filtrations](persistence-stability-and-filtrations/README.md)
 - [Statistical and multiparameter TDA](statistical-and-multiparameter-tda/README.md)
+- [Discrete graph curvature](discrete-graph-curvature/README.md)
+- [Hyperbolic and Riemannian geometric machine learning](hyperbolic-and-riemannian-geometric-ml/README.md)
