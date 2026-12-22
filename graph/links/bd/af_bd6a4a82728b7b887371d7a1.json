@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-symmetric-bimatrix-nash-iff.md"}], "id": "af_bd6a4a82728b7b887371d7a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LemkeHowsonWanted.isSymmetricBimatrixNash_iff"}}]}

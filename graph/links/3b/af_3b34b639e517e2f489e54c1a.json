@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/udeg-eq-of-perm.md"}], "id": "af_3b34b639e517e2f489e54c1a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.udeg_eq_of_perm"}}]}

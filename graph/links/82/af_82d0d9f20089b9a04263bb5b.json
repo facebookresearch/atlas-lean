@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/real-sequences-and-subsequences/finite-extremal-limits/bdd-below-range-iff-bot-lt-liminf-coe.md"}], "id": "af_82d0d9f20089b9a04263bb5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.bddBelow_range_iff_bot_lt_liminf_coe"}}]}

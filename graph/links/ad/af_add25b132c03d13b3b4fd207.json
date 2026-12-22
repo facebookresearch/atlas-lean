@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/zone-thermal-plant/thermal-trajectory-iff.md"}], "id": "af_add25b132c03d13b3b4fd207", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZoneHeatInventory.thermal_trajectory_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/lookahead-scoring-for-pssm-matching/intermediate-threshold.md"}], "id": "af_172eecf925043a77a60afac1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.Lookahead.intermediateThreshold"}}]}

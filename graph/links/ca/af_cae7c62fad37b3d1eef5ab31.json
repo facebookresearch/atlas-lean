@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/eventual-ranges/map-mem-eventual-range.md"}], "id": "af_cae7c62fad37b3d1eef5ab31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.map_mem_eventualRange"}}]}

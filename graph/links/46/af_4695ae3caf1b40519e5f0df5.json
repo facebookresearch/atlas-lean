@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/functional-scores-enrichment-and-networks/retained-iff.md"}], "id": "af_4695ae3caf1b40519e5f0df5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.MiRNADuplexScore.retained_iff"}}]}

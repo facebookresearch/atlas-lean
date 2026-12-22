@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/complete-history-legal-iff.md"}], "id": "af_d38e2c9bb7675182bcb1b7ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.Linearizability.SequentialObjectSpec.completeHistory_legal_iff"}}]}

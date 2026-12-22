@@ -4,3 +4,4 @@ Monoids, groups, rings, fields and modules with compatible orders: monotone oper
 
 - [Ordered rings and fields](ordered-rings-and-fields/README.md)
 - [Archimedean structures and floor functions](archimedean-and-floor/README.md)
+- [Ordered monoids and groups](ordered-monoids-and-groups/README.md)

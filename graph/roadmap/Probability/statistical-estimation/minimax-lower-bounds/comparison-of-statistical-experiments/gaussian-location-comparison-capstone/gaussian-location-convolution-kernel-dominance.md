@@ -27,13 +27,13 @@ The kernel $K$ is the additive-noise kernel with map $f(x) = x$ and noise law $\
 
 - [Blackwell informativeness preorder](../blackwell-sherman-stein-randomization/blackwell-informativeness-preorder.md)
 - [One-sided Le Cam deficiency](../le-cam-deficiency-and-torgersen-comparison/le-cam-deficiency.md)
-- [The additive-noise kernel](../../../../distributions/continuous/gaussian-conditioning/noise-kernel.md)
+- [The additive-noise kernel](../../../../distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/noise-kernel.md)
 
 ## Proof depends on
 
 - [One-sided Le Cam deficiency](../le-cam-deficiency-and-torgersen-comparison/le-cam-deficiency.md)
 - [Le Cam's randomization criterion for epsilon-deficiency](../le-cam-deficiency-and-torgersen-comparison/le-cam-randomization-criterion.md)
-- [The additive-noise kernel](../../../../distributions/continuous/gaussian-conditioning/noise-kernel.md)
+- [The additive-noise kernel](../../../../distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/noise-kernel.md)
 
 ## Sources
 

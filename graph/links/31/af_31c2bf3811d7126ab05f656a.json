@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/aubin-nitsche-lemma/adjoint-solution-norm-le.md"}], "id": "af_31c2bf3811d7126ab05f656a", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.AubinNitsche.adjointSolution_norm_le"}}]}

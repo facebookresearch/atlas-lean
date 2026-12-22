@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/energy.md"}], "id": "af_1be78b344f5c99d5757c9f8c", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.energy"}}]}

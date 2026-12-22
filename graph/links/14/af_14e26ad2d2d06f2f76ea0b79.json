@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/talagrand-s-concentration-inequality/prod-weight.md"}], "id": "af_14e26ad2d2d06f2f76ea0b79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexDistance.prodWeight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/admixture-graph-models/gaussian-surrogate-of-the-drift-model/drift-cov.md"}], "id": "af_bead89a24591af3a07e73e95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.driftCov"}}]}

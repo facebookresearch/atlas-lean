@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/two-list-queue/dequeue-cost.md"}], "id": "af_94aa925c3be76c56a5f2faa8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Queue.Amortized.dequeueCost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/reaction-network-structure/disguised-toric-locus/toric-steady-states/is-sign-witness.md"}], "id": "af_df758d357fc19e8fe9cc4028", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SignCriterionToricSteadyStatesWanted.IsSignWitness"}}]}

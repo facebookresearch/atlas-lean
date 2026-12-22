@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/nearby-and-vanishing-cycles/semistable-adic-monodromy/mem-inertia-iff.md"}], "id": "af_69d62a6b8b0b9dd557864abf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SemistableAdicMonodromy.mem_inertia_iff"}}]}

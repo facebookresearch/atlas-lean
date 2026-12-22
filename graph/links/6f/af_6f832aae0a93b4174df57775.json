@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/is-memory-set-of-indexed-local-rule.md"}], "id": "af_6f832aae0a93b4174df57775", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.SymbolicDynamics.isMemorySet_of_indexed_localRule"}}]}

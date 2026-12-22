@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/divisor-methods-as-optimization/multiple-divisor-apportionments.md"}], "id": "af_fad8ae9b13259f9560ca17fd", "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.DivisorApportionment.exists_ne_mem_apportionmentSet_iff"}}]}

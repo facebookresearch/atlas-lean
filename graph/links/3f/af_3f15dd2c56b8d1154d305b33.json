@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/zhang-zagier-height/is-zhang-zagier-finite-threshold-of-neg.md"}], "id": "af_3f15dd2c56b8d1154d305b33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Height.isZhangZagierFiniteThreshold_of_neg"}}]}

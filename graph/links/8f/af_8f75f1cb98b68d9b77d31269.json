@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/covers-gluing-and-limits/limits-of-schemes/is-limit-spec-stalk-cone.md"}], "id": "af_8f75f1cb98b68d9b77d31269", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.isLimit_specStalkCone"}}]}

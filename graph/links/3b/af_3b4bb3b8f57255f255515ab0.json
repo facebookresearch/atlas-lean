@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/closest-vector-problem/closest-vector-mem-np.md"}], "id": "af_3b4bb3b8f57255f255515ab0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ClosestVector.closestVector_mem_NP"}}]}

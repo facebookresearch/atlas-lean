@@ -16,7 +16,7 @@ The proof has two independent parts: [UNIFORM PARALLEL MACHINE SCHEDULING, total
 - [UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`), belongs to NP for every fixed number `m ≥ 2` of machines](part-02/uniform-machines-weighted-completion-mem.md)
 - [SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`), for every fixed number `m ≥ 2` of machines](part-02/sat-dec-poly-many-one-red-uniform-machin-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

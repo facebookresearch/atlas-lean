@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/quadratic-eq-mul-sq-of-eq-zero.md"}], "id": "af_65d84da3816e20850238facd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CubicHopf.quadratic_eq_mul_sq_of_eq_zero"}}]}
