@@ -11,7 +11,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSets
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.TakeWhile
-import Mathlib.Data.List.Triplewise
+public import Mathlib.Data.List.Triplewise
 
 /-!
 # Exchanging 201 and 210 in inversion sequences
@@ -36,7 +36,10 @@ entry must exceed `a` or continue in the prescribed order strictly below `a`. -/
 private def Allowed (asc : Bool) (a x y : ℕ) : Prop :=
   (a < x → a < y) ∧ (x < a → a < y ∨ (y < a ∧ Ordered asc x y))
 
-private def Bounded (offset : ℕ) (l : List ℕ) : Prop :=
+/-- **Positional bound on a list.** Every entry `l[i]` is at most `offset + i`. With offset
+zero this is the inversion-sequence bound on a word written as a list. -/
+@[expose]
+public def Bounded (offset : ℕ) (l : List ℕ) : Prop :=
   ∀ i (hi : i < l.length), l[i] ≤ offset + i
 
 private theorem bounded_append {m : ℕ} {p q : List ℕ} :
@@ -207,10 +210,15 @@ private theorem allowed_iff (asc : Bool) (x y z : ℕ) :
   cases asc <;> simp [Allowed, Ordered, patterns, InvSeqPatternSameOrder, Fin.forall_fin_succ] <;>
     omega
 
-private abbrev Words (R : ℕ → ℕ → ℕ → Prop) (n : ℕ) :=
+/-- **Bounded words with a triplewise rule.** Lists of length `n` whose entries satisfy the
+inversion-sequence bound and whose triples of entries, taken in order, all satisfy `R`. -/
+public abbrev Words (R : ℕ → ℕ → ℕ → Prop) (n : ℕ) :=
   {l : List ℕ // l.Triplewise R ∧ Bounded 0 l ∧ l.length = n}
 
-private noncomputable def listEquiv {R : ℕ → ℕ → ℕ → Prop} {S : Set (Fin 3 → ℕ)}
+/-- **Avoiders as bounded words.** If a triple satisfies `R` exactly when it is order-isomorphic
+to no pattern of `S`, then writing a function `Fin n → ℕ` as a list identifies the inversion
+sequences of length `n` avoiding `S` with `Words R n`. -/
+public noncomputable def listEquiv {R : ℕ → ℕ → ℕ → Prop} {S : Set (Fin 3 → ℕ)}
     (hR : ∀ x y z, R x y z ↔ ∀ p ∈ S, ¬ InvSeqPatternSameOrder x y z p) (n : ℕ) :
     {e : Fin n → ℕ // (∀ i, e i ≤ i) ∧ ∀ p ∈ S, ¬ InvSeqContainsPattern e p} ≃ Words R n := by
   have bound (e : Fin n → ℕ) : Bounded 0 (List.ofFn e) ↔ ∀ i, e i ≤ i := by
