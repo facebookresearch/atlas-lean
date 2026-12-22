@@ -54,33 +54,6 @@ open Domains.Biology.Epidemiology.StochasticSIRFokkerPlanckControl
 
 namespace WantedExt.Biology.Epidemiology.StochasticSIRFokkerPlanckControlWanted
 
-/-- **Existence, uniqueness and nonnegativity of the state** (Parkinson and Roy,
-Proposition 2.1). Let `Ω ⊆ ℝ²` be a bounded Lipschitz domain (`IsBoundedLipschitzDomain`), let
-`T > 0`, let the squared noise intensities `σsq` be jointly twice continuously differentiable in
-`(x, w)` (`ContDiff ℝ 2` for each component), let `c > 0`, let `U` be a control whose components
-are almost everywhere strongly measurable on `(0, T)`, with `|U t i| ≤ C` for `t ∈ [0, T]` and
-`σⱼ²(x, U(t)) ≥ c` for `x ∈ Ω`, `t ∈ [0, T]` and every `j`, and let `f₀ ∈ L²(Ω)`. Then the
-Fokker–Planck system for `U` has a weak solution `f` (`IsStateSolution`), with `f(t) ≥ 0` almost
-everywhere in `Ω` for every `t ∈ [0, T]` when `f₀ ≥ 0` almost everywhere in `Ω`, and every weak
-solution `g` for the same data has `g(t) = f(t)` almost everywhere in `Ω` for every
-`t ∈ [0, T]`.
-
-Source: C. Parkinson and S. Roy, "A Fokker-Planck framework for control of epidemics",
-arXiv:2601.20181, Section 2, Proposition 2.1. -/
-public theorem_wanted existsUnique_stateSolution (P : Params)
-    {σsq : E 2 → (Fin 3 → ℝ) → Fin 2 → ℝ} {Ω : Set (E 2)} {T c C : ℝ} {U : ℝ → Fin 3 → ℝ}
-    {f₀ : E 2 → ℝ} (hΩ : IsBoundedLipschitzDomain Ω) (hT : 0 < T)
-    (hσ : ∀ j, ContDiff ℝ 2 fun p : E 2 × (Fin 3 → ℝ) => σsq p.1 p.2 j) (hc : 0 < c)
-    (hUm : ∀ i, AEStronglyMeasurable (fun t => U t i) (volume.restrict (Ioo 0 T)))
-    (hUb : ∀ t ∈ Icc 0 T, ∀ i, |U t i| ≤ C)
-    (hell : ∀ x ∈ Ω, ∀ t ∈ Icc 0 T, ∀ j, c ≤ σsq x (U t) j)
-    (hf₀ : MemLp f₀ 2 (volume.restrict Ω)) :
-    ∃ f : ℝ → E 2 → ℝ, IsStateSolution P σsq Ω T U f₀ f ∧
-      ((∀ᵐ x ∂volume.restrict Ω, 0 ≤ f₀ x) →
-        ∀ t ∈ Icc 0 T, ∀ᵐ x ∂volume.restrict Ω, 0 ≤ f t x) ∧
-      ∀ g : ℝ → E 2 → ℝ, IsStateSolution P σsq Ω T U f₀ g →
-        ∀ t ∈ Icc 0 T, g t =ᵐ[volume.restrict Ω] f t
-
 /-- **Existence of an optimal control** (Parkinson and Roy, Theorem 3.1). Let `Ω ⊆ ℝ²` be a
 bounded Lipschitz domain (`IsBoundedLipschitzDomain`), let `T > 0`, let the squared noise
 intensities `σsq` be jointly twice continuously differentiable in `(x, w)` with `σⱼ²(x, w) ≥ c`
