@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/multi-target-rna-sequence-design/is-purine.md"}], "id": "af_3eee9f66b28529cd1c64b4dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.MultiTargetDesign.Nucleotide.IsPurine"}}]}

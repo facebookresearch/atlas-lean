@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/lattice-energies-and-crystallisation/aimgeometry-problem81/lower-energy.md"}], "id": "af_69b2dafe75fbd6115557f9a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.AIMGeometryProblem81Wanted.lowerEnergy"}}]}

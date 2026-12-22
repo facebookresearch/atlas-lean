@@ -12,7 +12,9 @@ A PRF distinguisher runs the adversary, evaluates raw CBC-MAC with its oracle on
 
 ## Depends on
 
-- [CBC-MAC](../cbc-mac-and-mac-security/cbc-mac.md)
+- [CBC-MAC and its length-prepended variant](../cbc-mac-and-mac-security/length-prepended-cbc-mac-scheme.md)
+- [Cbc Mac List](../cbc-mac/cbc-mac-list.md)
+- [PRF advantage](../pseudorandom-functions/prf-advantage.md)
 - [Computational universal hash function](computational-universal-hash.md)
 
 ## Proof depends on

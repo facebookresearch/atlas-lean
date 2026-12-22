@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/verification-of-nash-equilibria/is-approx-nash-zero-iff-is-mixed-nash.md"}], "id": "af_ddcae34022f225e1272cb66b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplicitGame.isApproxNash_zero_iff_isMixedNash"}}]}

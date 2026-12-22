@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/is-delta-passive.md"}], "id": "af_6b0281b618f825da0e683b15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EvolutionaryDynamicsModel.IsDeltaPassive"}}]}

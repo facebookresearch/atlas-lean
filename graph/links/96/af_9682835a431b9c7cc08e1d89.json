@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/nondeterministic-turing-machines/single-tape-recognizable-accepts-comp.md"}], "id": "af_9682835a431b9c7cc08e1d89", "object": [{"location": {"declaration": "Cslib.Decidability.singleTapeRecognizable_accepts_comp"}}]}

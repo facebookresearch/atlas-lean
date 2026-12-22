@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/hodge-realization/hodge-filtration.md"}], "id": "af_86790155e43ef80eb9f87691", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeRealization.hodgeFiltration"}}]}

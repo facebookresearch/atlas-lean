@@ -21,14 +21,14 @@ where $\mathrm{TV}(\mu, \nu) = \sup_B |\mu(B) - \nu(B)|$. The moment of order $2
 - [Forward Ornstein–Uhlenbeck marginal](ou-marginal.md)
 - [Score of a density](log-density-score.md)
 - [DDPM output law](ddpm-output.md)
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
 - [Path-space discretization error for DDPM](ddpm-path-space-discretization-error.md)
 - [Convergence of the Ornstein–Uhlenbeck process in KL divergence](kl-convergence-of-the-ornstein-uhlenbeck-process.md)
 - [Data-processing inequality for total variation](../../../../InformationTheory/information-inequalities/strong-data-processing-and-dobrushin-s-coefficie/total-variation-dist-comp-le-self.md)
-- [Triangle inequality for total variation distance](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist-triangle.md)
+- [Triangle inequality for total variation distance](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist-triangle.md)
 - [Pinsker's inequality, square-root form](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/total-variation-dist-le-sqrt-kl-div.md)
 
 ## Sources

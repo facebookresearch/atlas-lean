@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/continuous-riesz-measure-finite.md"}], "id": "af_73ffcece000d58dd7afe7255", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.continuousRieszMeasure_finite"}}]}

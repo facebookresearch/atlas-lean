@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/suspension/cone-to-suspension-naturality.md"}], "id": "af_1f717b9222f9cdac8033fec8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneToSuspension_naturality"}}]}

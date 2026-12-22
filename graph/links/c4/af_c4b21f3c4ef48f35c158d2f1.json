@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/haar-system/integral-haar-function.md"}], "id": "af_c4b21f3c4ef48f35c158d2f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.Haar.integral_haarFunction"}}]}

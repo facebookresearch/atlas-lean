@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Steiner minimum cuts of a terminal set](steiner-minimum-cut.md)
-- [Edge cuts separating two vertices](../../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stedge-cut.md)
+- [Edge cuts separating two vertices](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stedge-cut.md)
 
 ## Sources
 

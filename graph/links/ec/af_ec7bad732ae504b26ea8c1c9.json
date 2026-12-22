@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/powerloop/powerloop-step-safe.md"}], "id": "af_ec7bad732ae504b26ea8c1c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PowerloopStepSafe"}}]}

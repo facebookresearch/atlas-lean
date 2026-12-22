@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/entropy-functional-nonneg.md"}], "id": "af_b1e4a1b6c05eca419266a716", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.entropyFunctional_nonneg"}}]}

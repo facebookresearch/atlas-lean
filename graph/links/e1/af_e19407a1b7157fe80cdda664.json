@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/non-unital-commutative/character-space-object-carrier.md"}], "id": "af_e19407a1b7157fe80cdda664", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCommCStarAlgCat.characterSpaceObject_carrier"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/welfare-eq-max-welfare.md"}], "id": "af_f1cb6a91c3e15783805e9f33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.IsOptimal.welfare_eq_maxWelfare"}}]}

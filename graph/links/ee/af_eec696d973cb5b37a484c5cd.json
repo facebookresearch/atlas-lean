@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/order-three.md"}], "id": "af_eec696d973cb5b37a484c5cd", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.OrderThree"}}]}

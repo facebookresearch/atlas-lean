@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/range-tree/count-build.md"}], "id": "af_14fbee491cbc45e2bf419245", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RangeTree.count_build"}}]}

@@ -18,15 +18,15 @@ Given a uniform SIS challenge $A \in \mathbb{Z}_q^{n \times m}$, the reduction s
 
 - [GPV preimage-sampleable lattice trapdoor functions](gpv-preimage-sampleable-trapdoor-function.md)
 - [The short integer solution problem in the Euclidean norm](../lattice-problems/sis-euclidean-norm.md)
-- [Signature schemes and (strong) unforgeability in the random oracle model](../../../signatures-and-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
+- [Signature schemes and (strong) unforgeability in the random oracle model](../../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
 
 ## Proof depends on
 
 - [GPV preimage-sampleable lattice trapdoor functions](gpv-preimage-sampleable-trapdoor-function.md)
 - [Preimage distribution and min-entropy of SamplePre](gpv-samplepre-distribution.md)
 - [The short integer solution problem in the Euclidean norm](../lattice-problems/sis-euclidean-norm.md)
-- [Signature schemes and (strong) unforgeability in the random oracle model](../../../signatures-and-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
-- [EUF-CMA security of deterministic and salted hash-and-sign signatures in the random oracle model](../../../signatures-and-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/hash-and-sign-trapdoor-signatures-rom.md)
+- [Signature schemes and (strong) unforgeability in the random oracle model](../../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
+- [EUF-CMA security of deterministic and salted hash-and-sign signatures in the random oracle model](../../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/hash-and-sign-trapdoor-signatures-rom.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/nbe-eval-ne-to-tm.md"}], "id": "af_3497da7034cd43e863f99db7", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.nbeEval_ne_toTm"}}]}

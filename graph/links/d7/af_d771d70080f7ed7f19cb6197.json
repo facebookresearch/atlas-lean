@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rigidity-of-bar-joint-frameworks/is-globally-rigid-of-vertex-addition.md"}], "id": "af_d771d70080f7ed7f19cb6197", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Rigidity.isGloballyRigid_of_vertexAddition"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/log-determinant-trace-inequality/log-det-mul-le-trace.md"}], "id": "af_60485afaa314caca103d038c", "object": [{"location": {"declaration": "Matrix.PosDef.log_det_mul_le_trace"}}]}

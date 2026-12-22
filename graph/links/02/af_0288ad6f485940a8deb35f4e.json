@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/continuous-on-poisson-extension.md"}], "id": "af_0288ad6f485940a8deb35f4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.continuousOn_poissonExtension"}}]}

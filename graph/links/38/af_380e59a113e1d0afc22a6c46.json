@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/termination/semantics.md"}], "id": "af_380e59a113e1d0afc22a6c46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PolynomialInterpretationWanted.Semantics"}}]}

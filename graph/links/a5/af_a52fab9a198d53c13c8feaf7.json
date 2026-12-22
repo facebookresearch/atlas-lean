@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/law-real-zero-mem-icc-poisson-measure.md"}], "id": "af_a52fab9a198d53c13c8feaf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.law_real_zero_mem_Icc_poissonMeasure"}}]}

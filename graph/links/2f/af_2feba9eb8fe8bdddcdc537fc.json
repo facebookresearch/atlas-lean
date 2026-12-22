@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/craig-interpolation/elim-atoms.md"}], "id": "af_2feba9eb8fe8bdddcdc537fc", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.elimAtoms"}}]}

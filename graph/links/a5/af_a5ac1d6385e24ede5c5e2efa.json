@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-01/bounded-distance-bsc/weight-gt-t-of-decode-ne.md"}], "id": "af_a5ac1d6385e24ede5c5e2efa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BoundedDistanceBSC.weight_gt_t_of_decode_ne"}}]}
