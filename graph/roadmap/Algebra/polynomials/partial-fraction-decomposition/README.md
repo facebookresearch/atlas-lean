@@ -1,4 +1,5 @@
 # Partial fraction decomposition
+- [When a rational function is a shift difference](when-a-rational-function-is-a-shift-difference/README.md)
 
 ## At a chosen pole
 
