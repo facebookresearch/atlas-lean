@@ -7,6 +7,7 @@ Rings of invariants of finite groups acting on commutative rings: finiteness of 
 - [Polynomials fixed by a scalar dilation over a finite field](polynomials-fixed-by-a-scalar-dilation/README.md)
 
 - [Finiteness of rings of invariants](finiteness-of-rings-of-invariants/README.md)
+- [Uniform degree bounds for nullcones](uniform-degree-bounds-for-nullcones/README.md)
 - [Invariants of finite groups acting on commutative rings](invariants-of-finite-groups/README.md)
 - [Separating monomials for diagonalizable actions](separating-monomials-for-diagonalizable-actions/README.md)
 - [Invariants of tensor spaces](invariants-of-tensor-spaces/README.md)
