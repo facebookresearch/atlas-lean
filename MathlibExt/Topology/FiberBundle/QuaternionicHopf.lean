@@ -37,8 +37,7 @@ local notation "N" => Quaternion.normSq (R := ℝ)
 -- The unit quaternions, with their usual group structure and topology.
 abbrev Fiber := sphere (0 : Q) 1
 /-- **Unit quaternion pairs in the Hopf bundle.** The total space consists of all pairs
-$(x,y)$ of quaternions with $|x|^2+|y|^2=1$, with the subspace topology. This is the
-seven-sphere in the eight-dimensional real inner product space $\mathbb H^2$.
+$(x,y)$ of quaternions with $|x|^2+|y|^2=1$, with the subspace topology.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Example 4.46, p. 378, with $n=1$. -/
@@ -165,7 +164,7 @@ private lemma swap_twice (b : Base) : swapB (swapB b) = b := by
   · change 1 - (1 - b.val.2) = _; ring
 
 /-- **A northern lift of the quaternionic Hopf map.** In base coordinates $(w,t)$ with
-$|w|^2=t(1-t)$ and $t>0$, a continuous section is given by the unit pair
+$|w|^2=t(1-t)$ and $t>0$, a continuous section (`projection_north`) is given by the unit pair
 $(\sqrt t,\bar w/\sqrt t)$. Its first quaternionic coordinate is positive real.
 
 Source: This positive-coordinate formula is derived here for A. Hatcher,
@@ -192,7 +191,7 @@ theorem projection_north (b : northSet) : projection (north b) = b.val := by
   · change N ((√b.val.val.2 : ℝ) : Q) = _; rw [normSq_coe, Real.sq_sqrt b.property.le]
 
 /-- **A southern lift of the quaternionic Hopf map.** On the open set $t<1$ of the
-quaternionic base sphere $|w|^2=t(1-t)$, a continuous section is the unit pair
+quaternionic base sphere $|w|^2=t(1-t)$, a continuous section (`projection_south`) is the unit pair
 $(w/\sqrt{1-t},\sqrt{1-t})$. Its second quaternionic coordinate is positive real.
 
 Source: This positive-coordinate formula is derived here for A. Hatcher,
@@ -275,7 +274,7 @@ def totalSphere : Total ≃ₜ sphere (0 : WithLp 2 (Q × Q)) 1 where
 
 /-- **Round four-sphere coordinates for the quaternionic Hopf projection.** The map
 $(w,t)\mapsto(2w,2t-1)$ is a homeomorphism from $|w|^2=t(1-t)$ onto the unit sphere
-of the five-dimensional real inner product space $\mathbb H\oplus_2\mathbb R$.
+of the real inner product space $\mathbb H\oplus_2\mathbb R$.
 
 Source: This coordinate form of the base sphere is derived here for A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -393,9 +392,7 @@ private lemma descend_line (v : Total) : descend (line v) = projection v :=
 
 /-- **The quaternionic projective line is the base four-sphere.** With the quotient
 topology from nonzero quaternion pairs up to common nonzero right scalar, the projective
-line is homeomorphic to the sphere $|w|^2=t(1-t)$. The line of a unit pair $(x,y)$ maps
-to $(x\bar y, |x|^2)$, so this homeomorphism identifies the spherical Hopf projection
-with the actual projectivization map on unit pairs.
+line is homeomorphic to the sphere $|w|^2=t(1-t)$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Example 4.46, p. 378, for $\mathbb{HP}^1=S^4$. The explicit
@@ -413,6 +410,10 @@ def projectiveLine : Line ≃ₜ Base := by
   have hh := isHomeomorph_iff_continuous_bijective.mpr ⟨descend.continuous, inj, sur⟩
   exact hh.homeomorph descend
 
+/-- **The projective-line homeomorphism sends the line of a unit pair to its Hopf projection.**
+The line of a unit pair $(x,y)$ maps to `projection` of the pair, the point $(x\bar y, |x|^2)$,
+so `projectiveLine` identifies the spherical Hopf projection with the projectivization map on
+unit pairs. -/
 @[simp] theorem projectiveLine_line (v : Total) : projectiveLine (line v) = projection v :=
   descend_line v
 
