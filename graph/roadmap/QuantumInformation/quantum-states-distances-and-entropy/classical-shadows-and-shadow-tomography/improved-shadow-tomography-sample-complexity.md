@@ -23,4 +23,4 @@ Replace the search step of Aaronson's algorithm by quantum threshold search with
 
 ## Sources
 
-- Costin Badescu, Ryan O'Donnell, "Improved quantum data analysis", STOC (2021), TheoretiCS (2024); arXiv:2011.10908.
+- Costin Badescu, Ryan O'Donnell, "Improved quantum data analysis", STOC (2021), TheoretiCS (2024); arXiv:2011.10908v4, Theorem 1.4, p. 5, and, for hypothesis selection, Theorem 1.5, p. 7.

@@ -14,6 +14,10 @@ When $\mathcal{M}$ is invertible, the *classical shadow snapshot* is $\hat\rho =
 - [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
 - [Tableau simulation of Clifford circuits](../../quantum-error-correction/clifford-group/tableau-simulation-of-clifford-circuits.md)
 
+## Proof depends on
+
+None for the definition. The source has $\mathbb{E}[\hat\rho] = \rho$ by construction and names the stabilizer formalism for the storage of a snapshot, without proof.
+
 ## Sources
 
-- Hsin-Yuan Huang, Richard Kueng, John Preskill, "Predicting many properties of a quantum system from very few measurements", Nature Physics 16 (2020); arXiv:2002.08953.
+- Hsin-Yuan Huang, Richard Kueng, John Preskill, "Predicting many properties of a quantum system from very few measurements", Nature Physics 16 (2020); arXiv:2002.08953v2, Definition 1 with equations (S1) to (S3), p. 11, and, for the two ensembles, p. 3 and Examples 1 and 2, p. 13, and for the storage of a snapshot, p. 3.

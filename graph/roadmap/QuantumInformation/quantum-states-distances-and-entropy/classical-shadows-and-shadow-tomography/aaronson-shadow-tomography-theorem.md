@@ -24,4 +24,4 @@ Run an online learning algorithm (matrix multiplicative weights over density mat
 
 ## Sources
 
-- Scott Aaronson, "Shadow tomography of quantum states", STOC (2018), SIAM Journal on Computing 49(5) (2020); arXiv:1711.01053.
+- Scott Aaronson, "Shadow tomography of quantum states", STOC (2018), SIAM Journal on Computing 49(5) (2020); arXiv:1711.01053v2, Section 1.1, Theorem 2, p. 3.

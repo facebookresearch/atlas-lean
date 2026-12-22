@@ -12,6 +12,10 @@ It is a norm on traceless observables.
 
 - [Classical shadows from randomized measurements](randomized-measurement-classical-shadow.md)
 
+## Proof depends on
+
+None for the definition. The source states the norm property without proof.
+
 ## Sources
 
-- Hsin-Yuan Huang, Richard Kueng, John Preskill, "Predicting many properties of a quantum system from very few measurements", Nature Physics 16 (2020); arXiv:2002.08953.
+- Hsin-Yuan Huang, Richard Kueng, John Preskill, "Predicting many properties of a quantum system from very few measurements", Nature Physics 16 (2020); arXiv:2002.08953v2, equation (S7), p. 12.
