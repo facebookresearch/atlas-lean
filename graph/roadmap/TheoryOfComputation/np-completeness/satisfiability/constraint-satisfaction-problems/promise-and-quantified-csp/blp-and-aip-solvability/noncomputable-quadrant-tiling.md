@@ -10,6 +10,10 @@ A good expansion adds pages for Hanf's construction and for the steps of the sou
 
 - [Undecidability of tiling the quadrant with an origin constraint, as a statement](seeded-quadrant-tiling.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, Proposition 4.2(3), §5 (credit and encoding) and Appendix A.2 (quadrant version).
