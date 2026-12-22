@@ -10,16 +10,16 @@ The samples identify every probability on the half-line if and only if $\sum_{s\
 
 ## Depends on
 
-- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
+- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
 
 ## Proof depends on
 
 - [Partial fraction decomposition over $\mathbb{R}$](../../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-real.md)
-- [Lagrange interpolant](../../../approximation-theory/lagrange-interpolation/eval-interpolant.md)
+- [Lagrange interpolant](../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md)
 - [Helly's selection theorem](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/helly-selection.md)
 - [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
 - [Blaschke products](../../../complex-analysis/analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-product.md)
-- [Residue theorem for a simple closed curve](../../../complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
+- [Residue theorem for a simple closed curve](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
 
 ## Related topics
 
