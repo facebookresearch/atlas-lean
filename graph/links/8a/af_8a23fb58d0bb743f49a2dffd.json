@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/bonami-beckner-hypercontractivity/a-log-sobolev-inequality-on-the-two-point-space/tpl-chi-sq-bound.md"}], "id": "af_8a23fb58d0bb743f49a2dffd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.tpl_chiSq_bound"}}]}

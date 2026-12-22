@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/hydrostatic-reduction-for-degenerate-stars/has-deriv-at-p.md"}], "id": "af_ce0d2cb86f8df89727ba7232", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar.hasDerivAt_P"}}]}

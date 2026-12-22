@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/logistic-branching-processes/jump-pmf.md"}], "id": "af_a12d028669f3821af678d29b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogisticBranching.jumpPMF"}}]}

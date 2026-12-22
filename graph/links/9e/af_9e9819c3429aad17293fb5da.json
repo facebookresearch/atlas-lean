@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/ring-equiv-tensor/restrict-scalars-unit-is-iso-of-ring-equ.md"}], "id": "af_9e9819c3429aad17293fb5da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.restrictScalarsUnitIsIsoOfRingEquiv"}}]}

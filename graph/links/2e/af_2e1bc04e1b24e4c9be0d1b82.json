@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/rel-entropy-eq-and-nonneg.md"}], "id": "af_2e1bc04e1b24e4c9be0d1b82", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.relEntropy_eq_and_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/gap-no-instances.md"}], "id": "af_9aa371fe22184b3b191069f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.BooleanGapTwoCSP.gap_no_instances"}}]}

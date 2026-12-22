@@ -46,9 +46,14 @@ def main (args : List String) : IO UInt32 := do
   -- module, or as none.
   let fromPath (module : String) : Name := (module.splitOn ".").foldl Name.mkStr .anonymous
   let misnamed := lines.filter fun module => module.toName != fromPath module
+  -- A module's file is in its library's folder (lakefile.toml's srcDir): library/<library>,
+  -- or library/tests/<library> for a test library.
+  let sourcePath (module : String) : String :=
+    let folder := if ((module.splitOn ".").headD "").endsWith "Test" then "library/tests/" else "library/"
+    s!"{folder}{module.replace "." "/"}.lean"
   unless misnamed.isEmpty do
     for module in misnamed do
-      IO.eprintln s!"FAIL [declaration collisions]: {module.replace "." "/"}.lean: \
+      IO.eprintln s!"FAIL [declaration collisions]: {sourcePath module}: \
         every directory and file name of a module must be a Lean identifier; rename it."
     return 1
   let names := lines.map String.toName

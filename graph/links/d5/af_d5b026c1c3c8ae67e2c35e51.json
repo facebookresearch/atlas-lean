@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/coxeter-matrices-and-coxeter-systems/is-liftable-a-swap.md"}], "id": "af_d5b026c1c3c8ae67e2c35e51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CoxeterMatrix.isLiftable_A_swap"}}]}

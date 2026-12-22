@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/basic/resolution-derivable-resolve-on.md"}], "id": "af_3a5bb44de0ee0ee2d820c046", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.CDCL.resolutionDerivable_resolveOn"}}]}

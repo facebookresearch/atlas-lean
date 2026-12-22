@@ -19,7 +19,7 @@ Within the class of all finite presentations, both problems are unsolvable, as a
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Finiteness, abelianness, solvability, freeness and solvability of the word problem are undecidable for finite presentations](../markov-properties-of-finite-presentations/standard-properties-of-finite-presentations-undecidable.md)
 - [Triviality of finitely presented groups is undecidable](../markov-properties-of-finite-presentations/triviality-of-finite-presentations-undecidable.md)
 

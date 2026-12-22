@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/whisker-left-app-comp-app-comp-associato.md"}], "id": "af_984c6873c0cd02145ad13c89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.whiskerLeft_η_app_comp_η_app_comp_associator_inv_natTrans_app"}}]}

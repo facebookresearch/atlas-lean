@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/even-pizza/exists-zero-jump-half.md"}], "id": "af_002e769698e6e43ad1f0273b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EvenPizza.exists_zero_jump_half"}}]}

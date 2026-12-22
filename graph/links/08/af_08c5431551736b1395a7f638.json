@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/molecular-symmetry-and-vibrational-modes/cartesian-matrix.md"}], "id": "af_08c5431551736b1395a7f638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Symmetry.cartesianMatrix"}}]}

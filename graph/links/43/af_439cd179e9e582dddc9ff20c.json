@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/eventually-nonnegative-powers/strongly-positive-on-circles-c-add-c-mul.md"}], "id": "af_439cd179e9e582dddc9ff20c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.stronglyPositiveOnCircles_C_add_C_mul_X"}}]}

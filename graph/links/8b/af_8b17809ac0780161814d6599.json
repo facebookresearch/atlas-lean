@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/integral-feedback-and-perfect-adaptation/has-perfect-adaptation-iff-dc-gain-eq-ze.md"}], "id": "af_8b17809ac0780161814d6599", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.IntegralFeedback.LinearSystem.hasPerfectAdaptation_iff_dcGain_eq_zero"}}]}

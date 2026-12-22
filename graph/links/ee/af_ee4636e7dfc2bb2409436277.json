@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/biproducts-and-split-decompositions/scalar-detection/finite-split-scalar-kernel-iso.md"}], "id": "af_ee4636e7dfc2bb2409436277", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.finiteSplitScalarKernelIso"}}]}

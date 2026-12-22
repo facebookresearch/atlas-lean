@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/kesten-crossing-decay/kcd-quadratic-mul-exp-tendsto-zero.md"}], "id": "af_c007bb5b83a394fad4d5e48b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kcd_quadratic_mul_exp_tendsto_zero"}}]}

@@ -19,7 +19,11 @@ The gap satisfies $\int_0^1 g(s)^{-p}\, ds = O(g_{\min}^{1-p})$ for $p > 1$ and 
 ## Depends on
 
 - [Spectral gap of the adiabatic Grover Hamiltonian](adiabatic-unstructured-search-and-local-schedule-speedup.md)
-- [Quantum adiabatic evolution and instantaneous spectral gap](quantum-adiabatic-evolution-and-instantaneous-spectral-gap.md)
+- [Linear interpolation of Hamiltonians](../../not-yet-classified/part-01/adiabatic-evolution/linear-interpolation.md)
+- [Instantaneous spectral gap](../../not-yet-classified/part-01/adiabatic-evolution/spectral-gap.md)
+- [Minimum spectral gap](../../not-yet-classified/part-01/adiabatic-evolution/min-spectral-gap.md)
+- [Rescaled Schrödinger adiabatic evolution](../../not-yet-classified/part-01/adiabatic-evolution/is-adiabatic-evolution.md)
+- [Adiabatic error](../../not-yet-classified/part-01/adiabatic-evolution/adiabatic-error.md)
 
 ## Proof depends on
 

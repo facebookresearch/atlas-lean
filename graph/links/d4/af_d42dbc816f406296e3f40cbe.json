@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/cov-lower-bound/cov-lower-bound-poincare.md"}], "id": "af_d42dbc816f406296e3f40cbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.CovLowerBound.cov_lower_bound_poincare"}}]}

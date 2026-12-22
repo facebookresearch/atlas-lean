@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/poisson-algebras-and-poisson-ideals/poisson-core-is-greatest.md"}], "id": "af_381eddfcde35472b8e1af31e", "object": [{"location": {"declaration": "MathlibExt.Algebra.Lie.PoissonBracket.poissonCore_isGreatest"}}]}
