@@ -1,5 +1,9 @@
 # Chinese remainder theorem for polynomial quotients
 
+## Determinant of simultaneous reduction
+
+- [The signed determinant of simultaneous polynomial reduction](signed-determinant-of-simultaneous-reduction.md)
+
 ## Ideal
 
 - [Chinese remainder theorem as an algebra isomorphism](quotient-inf-alg-equiv-pi-quotient.md)
