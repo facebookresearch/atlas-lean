@@ -1,1 +1,1 @@
-{"module": "Mathlib/Algebra/Star/MonoidHom", "title": "Homomorphisms of involutive monoids", "to": "Algebra/star-structures"}
+{"module": "Mathlib/Algebra/Star/MonoidHom", "title": "Star-preserving monoid homomorphisms", "to": "Algebra/star-structures"}
