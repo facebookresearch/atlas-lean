@@ -8,40 +8,98 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Data.Int.ModEq
-public import Mathlib.Data.Nat.Prime.Defs
-public import Mathlib.Data.Set.Card
-public import MathlibExt.NumberTheory.LehmerBoundsFormula
-public import MathlibExt.NumberTheory.LehmerBoundsMonotonicity
 public import MathlibExt.NumberTheory.SpoofLehmerFactorization
-public import MathlibExt.NumberTheory.SpoofLehmerResidues
-public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerBaseNotModEqOnePrime
-public import MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsFinite
-public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerLowerLeLeUpper
-public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerExponentsEqOne
-public import MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsCount
-public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerBaseNotModEqOneBase
+import Mathlib.Data.Multiset.Sort
+import MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsCount
+import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerBaseNotModEqOnePrime
+import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerExponentsEqOne
+import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerLowerLeLeUpper
 
 /-!
-# Spoof Lehmer factorizations (wanted statements)
+# Spoof Lehmer factorizations with at most six factors
 
-Statements from Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26
-(2026), Article A33. The statement `spoofLehmer_lower_le_le_upper` is in
-`MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerLowerLeLeUpper`. The statement
-`lehmerEquation_solutions_count` is in
-`MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsCount`. The statement
-`spoofLehmer_base_not_modEq_one_base` is in
-`MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerBaseNotModEqOneBase`. A spoof
-factorization `x_1^{a_1} ⋯ x_r^{a_r}` is a multiset of pairs
-`(x_i, a_i)` of positive integers; `x_1 ⋯ x_r` denotes the factorization with all exponents `1`,
-encoded as `Multiset.map (fun a => (a, 1)) x`.
+The tables list the base multisets of all nontrivial spoof Lehmer factorizations with at most six
+factors: 31 are odd and 45 are even.
+
+## References
+
+* [G. Molnar and G. Singh, *Spoof Lehmer Factorizations*
+  (Theorem 7 and Tables 1–2)][molnarSingh2026spoof].
 -/
 
 namespace MetaMathlibExt
 
-@[expose] public section
+private theorem exists_bases {F : Multiset (ℕ × ℕ)} {k : ℤ}
+    (hL : IsSpoofLehmer k F) (hnt : ¬ IsTrivialSpoof F) : ∃ x, F = spoofOfBases x := by
+  refine ⟨F.map Prod.fst, ?_⟩
+  rw [spoofOfBases, Multiset.map_map]
+  exact (Multiset.map_id F).symm.trans (Multiset.map_congr rfl fun p hp =>
+    Prod.ext rfl (spoofLehmer_exponents_eq_one F k hL hnt p hp))
+
+private theorem bases_iff (x : Multiset ℕ) (k : ℤ) :
+    IsSpoofLehmer k (spoofOfBases x) ∧ ¬ IsTrivialSpoof (spoofOfBases x) ↔
+      2 ≤ x.card ∧ (∀ a ∈ x, 2 ≤ a) ∧
+        k * (x.map fun a : ℕ => (a : ℤ) - 1).prod = (x.map fun a : ℕ => (a : ℤ)).prod - 1 := by
+  simpa [spoofOfBases, Multiset.map_map, Function.comp_def] using
+    isSpoofLehmer_nontrivial_iff_of_exponents_eq_one (spoofOfBases x) k (by simp [spoofOfBases])
+
+private def rowBases (rows : List (List ℕ)) : Finset (Multiset ℕ) :=
+  (rows.map fun l : List ℕ => (l : Multiset ℕ)).toFinset
+
+-- Integer division supplies a witness; the equality checks the division is exact.
+private abbrev ValidRow (l : List ℕ) : Prop :=
+  let v := (l.map fun a : ℕ => (a : ℤ)).prod - 1
+  let d := (l.map fun a : ℕ => (a : ℤ) - 1).prod
+  2 ≤ l.length ∧ l.length ≤ 6 ∧ (∀ a ∈ l, 2 ≤ a) ∧ 0 < v / d ∧ v / d * d = v
+
+private abbrev solutions (P : Multiset ℕ → Prop) : Set (Multiset ℕ) :=
+  {x | 2 ≤ x.card ∧ x.card ≤ 6 ∧ IsLehmerEquationSolution x ∧ P x}
+
+-- Distinct base multisets, rather than distinct lists, are what the count theorem counts.
+private theorem rows_exhaust {P : Multiset ℕ → Prop} {n : ℕ} (rows : List (List ℕ))
+    (hn : 0 < n) (hcount : (solutions P).ncard = n) (hcard : (rowBases rows).card = n)
+    (hrows : ∀ l ∈ rows, ValidRow l ∧ P (l : Multiset ℕ)) :
+    (rowBases rows : Set (Multiset ℕ)) = solutions P := by
+  apply Set.eq_of_subset_of_ncard_le _ _ (Set.finite_of_ncard_pos (hcount ▸ hn))
+  · intro x hx
+    obtain ⟨l, hl, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hx)
+    obtain ⟨⟨h2, h6, hmin, hk, heq⟩, hP⟩ := hrows l hl
+    exact ⟨h2, h6, ⟨hmin, _, hk, heq⟩, hP⟩
+  · rw [Set.ncard_coe_finset, hcard, hcount]
+
+private theorem table_of_bases {P : Multiset ℕ → Prop} {Q : Multiset (ℕ × ℕ) → Prop}
+    (rows : List (List ℕ)) (hexhaust : (rowBases rows : Set (Multiset ℕ)) = solutions P)
+    (hpar : ∀ x k, IsSpoofLehmer k (spoofOfBases x) → ¬ IsTrivialSpoof (spoofOfBases x) →
+      (Q (spoofOfBases x) ↔ P x)) :
+    {F : Multiset (ℕ × ℕ) | F.card ≤ 6 ∧ (∃ k, IsSpoofLehmer k F) ∧ ¬ IsTrivialSpoof F ∧ Q F} =
+      {F | ∃ l ∈ rows, F = spoofOfBases (l : Multiset ℕ)} := by
+  ext F
+  constructor
+  · rintro ⟨h6, ⟨k, hL⟩, hnt, hQ⟩
+    obtain ⟨x, rfl⟩ := exists_bases hL hnt
+    obtain ⟨h2, hmin, heq⟩ := (bases_iff x k).mp ⟨hL, hnt⟩
+    have hk := (spoofLehmer_lower_le_le_upper _ (x.pairwise_sort (· ≤ ·)) k
+      (by simpa only [Multiset.sort_eq] using hL) (by simpa only [Multiset.sort_eq] using hnt)).2.1
+    have hx : x ∈ solutions P := ⟨h2, by simpa [spoofOfBases] using h6,
+      ⟨hmin, k, by omega, heq⟩, (hpar x k hL hnt).mp hQ⟩
+    rw [← hexhaust] at hx
+    obtain ⟨l, hl, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hx)
+    exact ⟨l, hl, rfl⟩
+  · rintro ⟨l, hl, rfl⟩
+    have hx : (l : Multiset ℕ) ∈ solutions P := hexhaust ▸
+      List.mem_toFinset.mpr (List.mem_map.mpr ⟨l, hl, rfl⟩)
+    obtain ⟨h2, h6, ⟨hmin, k, _, heq⟩, hP⟩ := hx
+    obtain ⟨hL, hnt⟩ := (bases_iff _ k).mpr ⟨h2, hmin, heq⟩
+    exact ⟨by simpa [spoofOfBases] using h6, ⟨k, hL⟩, hnt, (hpar _ k hL hnt).mpr hP⟩
+
+private theorem not_odd_iff_even_bases (x : Multiset ℕ) (k : ℤ)
+    (hL : IsSpoofLehmer k (spoofOfBases x)) (hnt : ¬ IsTrivialSpoof (spoofOfBases x)) :
+    ¬ IsOddSpoof (spoofOfBases x) ↔ ∀ a ∈ x, Even a := by
+  refine ⟨(spoofLehmer_base_not_modEq_one_prime x k hL hnt).2, ?_⟩
+  intro he ho
+  have hne : x ≠ 0 := by rintro rfl; simp [IsTrivialSpoof, spoofOfBases] at hnt
+  obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hne
+  exact (Nat.not_odd_iff_even.mpr (he a ha)) (ho (a, 1) (Multiset.mem_map_of_mem _ ha))
 
 /-- **Spoof Lehmer factorizations with at most six factors.** Let $F$ be a finite multiset of pairs
 (base, exponent) of natural numbers with at most $6$ elements. Then $F$ is a nontrivial odd spoof
@@ -78,7 +136,7 @@ statement.
 
 Source: Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26 (2026),
 Article A33, Theorem 7 (`integers-2026-A33-thm-7`). -/
-public theorem_wanted spoofLehmer_atMostSix_tables :
+public theorem spoofLehmer_atMostSix_tables :
     {F : Multiset (ℕ × ℕ) | Multiset.card F ≤ 6 ∧
       (∃ k : ℤ, IsSpoofLehmer k F) ∧ ¬ IsTrivialSpoof F ∧ IsOddSpoof F} =
       {F | ∃ l ∈ ([
@@ -109,8 +167,16 @@ public theorem_wanted spoofLehmer_atMostSix_tables :
       [2, 2, 2, 10, 112, 290], [2, 2, 2, 4, 34, 1088], [2, 2, 2, 4, 38, 244], [2, 2, 2, 6, 8, 384],
       [2, 2, 2, 4, 8, 16], [2, 2, 2, 2, 18, 288], [2, 2, 2, 2, 6, 6], [2, 2, 2, 2, 2, 32],
       [2, 2, 2, 2, 2, 2]] : List (List ℕ)),
-        F = spoofOfBases (l : Multiset ℕ)}
-
-end
+        F = spoofOfBases (l : Multiset ℕ)} := by
+  constructor
+  · apply table_of_bases (P := fun x => ∀ a ∈ x, Odd a)
+    · exact rows_exhaust _ (by decide : 0 < 31) lehmerEquation_solutions_count.2.1
+        (by decide +kernel) (by decide +kernel)
+    · intros
+      simp [IsOddSpoof, spoofOfBases]
+  · apply table_of_bases (P := fun x => ∀ a ∈ x, Even a)
+    · exact rows_exhaust _ (by decide : 0 < 45) lehmerEquation_solutions_count.2.2
+        (by decide +kernel) (by decide +kernel)
+    · exact not_odd_iff_even_bases
 
 end MetaMathlibExt
