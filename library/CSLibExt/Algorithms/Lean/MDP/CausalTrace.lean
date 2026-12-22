@@ -100,12 +100,9 @@ $$\prod_{s=1}^t c_s(a_s, h_s),$$
 where $h_s = (x_0, a_0, \dots, x_s)$ is the prefix of $h_t$ of length $s$; it equals $1$ for
 $t = 0$, and the initial action $a_0$ carries no coefficient.
 
-In Lean it is `c.traceProd t h a`, with `h : History X A t` and `a` the action $a_t$;
-`traceProd_zero` and `traceProd_succ` give its two equations, and `traceProd_nonneg` its sign.
-
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
 Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 2 (p. 3): its operator uses the
-products of the traces, with "$(\prod_{s=1}^t c_s) = 1$ when $t = 0$". -/
+products of the traces, the empty product for $t = 0$ being $1$ (not read; unverified). -/
 noncomputable def traceProd (c : CausalTrace X A) : (t : ℕ) → History X A t → A → ℝ
   | 0, _, _ => 1
   | t + 1, h, a => traceProd c t h.1 h.2.1 * c.coeff t.succPNat a h
@@ -116,13 +113,10 @@ $f : A \times X \to [0, \infty)$ with $c_s(b, h_s) = f(b, x_s)$ for every $s \ge
 $h_s$ of length $s$ with last state $x_s$, and every action $b \in A$: the same function at every
 time, of the action and the last state only.
 
-In Lean it is `c.IsMarkovian`, with `f : A → X → ℝ` nonnegative and `History.last s h` the last
-state.
-
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
-Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.2 (p. 5): "We will assume that
-$c_s = c_s(a_s, \mathcal F_s) = c(a_s, x_s)$ is Markovian, in the sense that it depends on
-$x_s, a_s$ (as well as the policies $\pi$ and $\mu$) only but not on the full past history." -/
+Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.2 (p. 5), which from there on
+takes Markovian traces $c_s = c(a_s, x_s)$, depending on the current state and action (and on the
+policies $\pi$ and $\mu$) but not on the rest of the history (not read; unverified). -/
 def IsMarkovian (c : CausalTrace X A) : Prop :=
   ∃ f : A → X → ℝ, (∀ b x, 0 ≤ f b x) ∧
     ∀ (s : ℕ+) (b : A) (h : History X A s), c.coeff s b h = f b (History.last s h)
@@ -138,13 +132,10 @@ $$\mu(b \mid x_s)\, c_s(b, h_s) \le \pi(b \mid x_s)$$
 for every $s \ge 1$, every history $h_s$ of length $s$ with last state $x_s$, and every action
 $b \in A$.
 
-In Lean it is `c.IsAdmissible π μ`, for `π μ : StochasticPolicy X A` with probabilities
-`π.prob x b`. For the ratio formulation, see `isAdmissible_iff`.
-
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
 Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.1 (p. 4), whose first result
-holds "under the assumption that $0 \le c_s \le \frac{\pi(a_s|x_s)}{\mu(a_s|x_s)}$". The product
-form above needs no division by $\mu(b \mid x_s)$. -/
+assumes $0 \le c_s \le \frac{\pi(a_s|x_s)}{\mu(a_s|x_s)}$ (not read; unverified). The product form
+above needs no division by $\mu(b \mid x_s)$. -/
 def IsAdmissible (c : CausalTrace X A) (π μ : StochasticPolicy X A) : Prop :=
   ∀ (s : ℕ+) (h : History X A s) (b : A),
     μ.prob (History.last s h) b * c.coeff s b h ≤ π.prob (History.last s h) b
