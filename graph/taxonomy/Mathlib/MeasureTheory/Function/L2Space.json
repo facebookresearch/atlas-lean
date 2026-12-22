@@ -1,1 +1,1 @@
-{"module": "Mathlib/MeasureTheory/Function/L2Space", "title": "The Hilbert space of square-integrable functions", "to": "MeasureTheory/lp-spaces"}
+{"module": "Mathlib/MeasureTheory/Function/L2Space", "title": "The inner product of square-integrable functions", "to": "MeasureTheory/lp-spaces"}
