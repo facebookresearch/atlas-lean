@@ -7,3 +7,6 @@ Invert the nonzero coordinates on the part of a complex linear space lying in th
 - [Circuit polynomials vanish on the reciprocal linear space](circuit-polynomial-vanishes.md)
 - [The leading circuit monomial omits the least variable](circuit-leading-monomial.md)
 - [The broken-circuit ideal is contained in the reciprocal initial ideal](broken-circuit-initial-containment.md)
+- [Dimension and degree of the reciprocal space and the broken-circuit arrangement](broken-circuit-degree.md)
+- [Passing to an initial ideal preserves the Hilbert function](initial-hilbert-function.md)
+- [The reciprocal initial ideal as an intersection of coordinate primes](reciprocal-initial-ideal.md)
