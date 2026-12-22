@@ -28,8 +28,8 @@ is the whole sequence or the shortest one whose odds sum exceeds one. Empty hori
 included.
 
 Source: F. T. Bruss, *Sum the odds to one and stop*, Ann. Probab. 28 (2000), 1384–1391,
-Theorem 1, gives this stopping rule for stopping on the last success and its optimal value;
-here the indices are reversed. -/
+Theorem 1 and Corollary 1, gives this stopping rule for stopping on the last success and its
+optimal value; here the indices are reversed. -/
 theorem last_success_odds_threshold (p : ℕ → ℝ) (hp : ∀ i, p i ∈ Set.Ico (0 : ℝ) 1) :
     let Q := fun n => ∏ i ∈ range n, (1-p i)
     let o := fun i => p i/(1-p i); let R := fun n => ∑ i ∈ range n, o i
