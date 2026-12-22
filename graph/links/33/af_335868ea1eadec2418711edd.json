@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/valid-delete-bal-of-invariants.md"}], "id": "af_335868ea1eadec2418711edd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.DeleteBalanced.valid_deleteBal_of_invariants"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/not-surjective-shift-clm.md"}], "id": "af_436ed082e01b14e791d54777", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperator.not_surjective_shiftCLM"}}]}

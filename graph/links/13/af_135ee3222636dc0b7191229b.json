@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/winding-ear-induction/wei-uc-base2-edges.md"}], "id": "af_135ee3222636dc0b7191229b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wei_ucBase2_edges"}}]}

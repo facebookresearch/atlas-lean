@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/single-linkage-hierarchical-clustering/is-ultrametric-fn.md"}], "id": "af_53ce1543510edfd8aa30aa2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.IsUltrametricFn"}}]}

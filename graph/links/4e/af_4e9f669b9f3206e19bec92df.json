@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/ducci-sequences/ducci-max-length-five-four-le.md"}], "id": "af_4e9f669b9f3206e19bec92df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.DucciWanted.ducciMaxLength_five_four_le"}}]}

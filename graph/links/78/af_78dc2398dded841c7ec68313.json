@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/supported-inf-le-unit-load-response-sum.md"}], "id": "af_78dc2398dded841c7ec68313", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.supported_inf'_le_unitLoadResponse_sum_smul"}}]}

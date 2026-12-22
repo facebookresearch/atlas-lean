@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-03/number-of-pairs-at-the-diameter/planar-diameter-pairs-max.md"}], "id": "af_51850dd90b74e554909b8cde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.DiameterPairsCountErdosProblem223Wanted.planarDiameterPairsMax"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-ownership-algebra-for-typing-transport/rekey-union.md"}], "id": "af_8f1bba1c48119051f324eccf", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.rekey_union"}}]}

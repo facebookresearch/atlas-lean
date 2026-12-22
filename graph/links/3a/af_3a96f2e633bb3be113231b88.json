@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/saddlepoint-rationalized.md"}], "id": "af_3a96f2e633bb3be113231b88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NormalExponential.saddlepoint_rationalized"}}]}

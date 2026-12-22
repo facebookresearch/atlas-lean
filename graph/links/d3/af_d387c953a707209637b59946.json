@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/leonardo-p-numbers/split-last.md"}], "id": "af_d387c953a707209637b59946", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LucasLeonardoBracelets.splitLast"}}]}

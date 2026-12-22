@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centring-and-covariance-before-pca/center-eq-zero-of-le-one.md"}], "id": "af_fc4b1ae5a93d85f96c369e32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CovarianceBridge.center_eq_zero_of_le_one"}}]}

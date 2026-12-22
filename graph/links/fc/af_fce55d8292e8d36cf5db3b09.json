@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/fksharp-diff-ineq/fkd-diff-ineq-pointwise.md"}], "id": "af_fce55d8292e8d36cf5db3b09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.FKSharpDiffIneq.fkd_diff_ineq_pointwise"}}]}

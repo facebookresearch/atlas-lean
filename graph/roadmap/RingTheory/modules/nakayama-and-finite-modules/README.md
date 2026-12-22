@@ -5,9 +5,14 @@ module has no basis. Over a local ring, a second simplification is possible: whe
 generates can be tested by linear algebra over the residue field. Finite presentation adds a
 separate condition, that the relations too have a finite generating set.
 
+## Lifting finiteness from a quotient
+
+- [Lifting module-finiteness across a surjection with finitely generated nil kernel](finite-over-a-quotient-by-a-nil-ideal.md)
+
 ## Endomorphisms of finite modules
 
 - [Finitely generated module](../finitely-generated-module.md)
+- [Descent of polynomial evaluation along a finite free cover](polynomial-evaluation-descent.md)
 - [The determinant trick for a chosen family of generators](matrix-on-generators.md)
 - [Cayley–Hamilton with coefficients in powers of an ideal](ideal-controlled-annihilating-polynomial.md)
 - [A surjective endomorphism of a finite module is invertible](surjective-endomorphism.md)
@@ -30,6 +35,10 @@ separate condition, that the relations too have a finite generating set.
 - [Finite presentation of a module](finite-presentation.md)
 - [Testing finite presentation on a finite free cover](kernel-of-free-cover.md)
 - [Extensions of finitely presented modules](finite-presentation-extension.md)
+
+## Change of scalars
+
+- [Faithfully flat descent of finiteness](faithfully-flat-descent-of-finiteness/README.md)
 
 ## Related results
 

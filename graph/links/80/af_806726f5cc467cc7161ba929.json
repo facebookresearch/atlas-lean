@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-product-maps/tensor-eval-comp-map-precomp.md"}], "id": "af_806726f5cc467cc7161ba929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subalgebra.tensorEval_comp_map_precomp"}}]}

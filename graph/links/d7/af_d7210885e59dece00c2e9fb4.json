@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/paintbox-partitions-of-a-finite-set/weight-paint-matrix-mem-row-stochastic.md"}], "id": "af_d7210885e59dece00c2e9fb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Paintbox.weightPaintMatrix_mem_rowStochastic"}}]}

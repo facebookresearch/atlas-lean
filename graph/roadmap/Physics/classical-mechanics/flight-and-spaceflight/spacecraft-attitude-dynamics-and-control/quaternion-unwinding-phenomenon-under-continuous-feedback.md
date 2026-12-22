@@ -31,14 +31,14 @@ Because $V$ is radially unbounded in $\omega$ and $S^3$ is compact, all trajecto
 
 - [The angular momentum balance law is equivalent to Euler's equations](../../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
 - [Body-rate quaternion kinematics keep a unit quaternion unit](../spacecraft-attitude-and-reaction-wheels/norm-eq-one-of-has-deriv-at.md)
-- [Rot Matrix one eq rot Matrix neg one](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
+- [Rot Matrix one eq rot Matrix neg one](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
 - [Bhat–Bernstein obstruction to global continuous attitude stabilization on SO(3)](bhat-bernstein-obstruction-to-continuous-attitude-stabilization-on-so3.md)
 
 ## Proof depends on
 
 - [The angular momentum balance law is equivalent to Euler's equations](../../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
 - [Body-rate quaternion kinematics keep a unit quaternion unit](../spacecraft-attitude-and-reaction-wheels/norm-eq-one-of-has-deriv-at.md)
-- [Rot Matrix one eq rot Matrix neg one](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
+- [Rot Matrix one eq rot Matrix neg one](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
 
 ## Sources
 

@@ -19,4 +19,4 @@ The proof has two independent parts: [INDUCED MATCHING belongs to NP on bipartit
 - [INDUCED MATCHING belongs to NP on bipartite graphs](maximum-induced-matching-bipartite-mem-n.md)
 - [SAT reduces to INDUCED MATCHING on bipartite graphs](sat-dec-poly-many-one-red-maximum-induce.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

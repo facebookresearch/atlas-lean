@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/div-by-monic-eq-of-is-key-solution.md"}], "id": "af_a05b610467d919b86abf2e5f", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.divByMonic_eq_of_isKeySolution"}}]}

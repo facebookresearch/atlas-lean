@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/final-size-of-a-stochastic-epidemic-in-a-large-p/sum-gate-le.md"}], "id": "af_c4fdc9fa4b2f7eadb064d5bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.EarlyEpidemicFinalSize.sum_gate_le"}}]}

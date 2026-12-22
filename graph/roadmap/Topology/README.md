@@ -41,7 +41,7 @@ and draws data sets with [Mapper](algebraic-topology/topological-data-analysis/m
 - [Algebraic topology](algebraic-topology/README.md)
 - [Manifolds and geometric topology](manifolds-geometric-topology/README.md)
 - [Knot theory](knot-theory/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Unsorted yet](not-yet-classified/README.md)
 - [Compactness and compactifications](compactness/README.md)
 - [Spaces of continuous functions](function-spaces/README.md)
 - [Uniform spaces](uniform-spaces/README.md)
@@ -50,3 +50,4 @@ and draws data sets with [Mapper](algebraic-topology/topological-data-analysis/m
 - [Metric spaces](metric-spaces/README.md)
 - [Ordered topological spaces](ordered-topological-spaces/README.md)
 - [Sheaves on topological spaces](sheaves-on-spaces/README.md)
+- [Topological rings, fields and algebras](topological-rings-fields/README.md)
