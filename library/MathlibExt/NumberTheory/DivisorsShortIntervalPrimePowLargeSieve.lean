@@ -15,6 +15,7 @@ import MathlibExt.Analysis.SpecialFunctions.TsumInvSqShiftEqPiSqDivSinSq
 import all MathlibExt.NumberTheory.PrimeCounting.WeightedHilbert
 import all MathlibExt.NumberTheory.PrimeCounting.WeightedLargeSieve
 import all MathlibExt.NumberTheory.PrimeCounting.ArithmeticLargeSieve
+import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.LargeSieveFarey
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -833,7 +834,8 @@ private theorem torsionLargeSieve (M : Finset ℤ) (N : ℕ) (a : ℤ)
       have hxr : x r = x s :=
         (div_eq_div_iff (by exact_mod_cast (hq r).ne') (by exact_mod_cast (hq s).ne')).mpr heR
       exact hne (Subtype.ext ((hx r).trans (hxr ▸ (hx s).symm)))
-    refine le_trans ?_ (btFareySpacing _ _ _ _ ⌊Q⌋₊ (hq r) (hq s) (hb r) (hb s) (hqQ s) hcross)
+    refine le_trans ?_
+      (one_div_mul_le_norm_div_sub_div _ _ _ _ ⌊Q⌋₊ (hq r) (hq s) (hb r) (hb s) (hqQ s) hcross)
     have hqfr : (q r : ℝ) ≤ ⌊Q⌋₊ := by exact_mod_cast hqQ r
     have hfloor : (⌊Q⌋₊ : ℝ) ≤ Q := Nat.floor_le hQp.le
     apply one_div_le_one_div_of_le (mul_pos (by exact_mod_cast hq r)
