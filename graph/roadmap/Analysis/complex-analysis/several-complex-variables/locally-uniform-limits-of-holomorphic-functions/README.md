@@ -8,3 +8,4 @@
 - [Cont Diff On of tendsto Locally Uniformly On](cont-diff-on-of-tendsto-locally-uniforml.md)
 - [Hurwitz’s nonvanishing alternative in several variables](hurwitz-limit-in-several-variables.md)
 - [Uniform control of the diagonal tails in the Bergman kernel expansion](uniform-control-of-the-diagonal-tails-in-the-bergman-kernel-expansion.md)
+- [Same-slice Gaussian recovery in the Baouendi–Trèves approximation](same-slice-gaussian-recovery-in-the-baouendi-treves-approximation.md)
