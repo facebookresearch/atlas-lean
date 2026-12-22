@@ -24,15 +24,15 @@ The value when $x=y$, $\phi\not\equiv0\pmod{2\pi}$ is the ordinary convergent Fo
 
 ## Depends on
 
-- [Weak Dirichlet-to-Neumann map for electrical impedance tomography](../../partial-differential-equations/elliptic-rigidity-extrema-and-inverse-problems/inverse-conductivity-problem/dirichlet-to-neumann-map.md): with unit conductivity the boundary operator maps a Dirichlet trace to the normal derivative of its harmonic extension. Here its eigenvalue equation uses the stated density on the boundary. Angular mass on component $j$ is $m_j\,d\theta$ because arclength there is $R_j\,d\theta$.
+- [Weak Dirichlet-to-Neumann map for electrical impedance tomography](../../partial-differential-equations/elliptic-equations/elliptic-rigidity-extrema-and-inverse-problems/inverse-conductivity-problem/dirichlet-to-neumann-map.md): with unit conductivity the boundary operator maps a Dirichlet trace to the normal derivative of its harmonic extension. Here its eigenvalue equation uses the stated density on the boundary. Angular mass on component $j$ is $m_j\,d\theta$ because arclength there is $R_j\,d\theta$.
 - [Dirichlet Green's function from a harmonic correction](dirichlet-green-function.md): the Dirichlet kernel is zero on both boundary circles, is harmonic off the pole, and equals the plane fundamental solution $-(2\pi)^{-1}\log|z-z'|$ minus a harmonic correction regular at the pole. It is this kernel, not a kernel for a weighted Robin problem, that will be recovered from the measured spectrum.
 
 ## Proof depends on
 
 - [Green's first identity](first-green-identity.md)
 - [Fourier series of a square-integrable function converge in L²](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md)
-- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
-- [Derivative jump of the Green kernel at the diagonal](../../ordinary-differential-equations/sturm-liouville-dirichlet-problem/two-solution-green-kernels-on-the-line/deriv-within-kernel-jump.md)
+- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+- [Derivative jump of the Green kernel at the diagonal](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/two-solution-green-kernels-on-the-line/deriv-within-kernel-jump.md)
 - [Free-space fundamental solution of the negative Laplacian](free-space-fundamental-solution.md)
 
 ## Expansion
