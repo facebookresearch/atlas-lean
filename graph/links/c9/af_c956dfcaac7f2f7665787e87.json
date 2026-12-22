@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/crouzeix-constant/complex-square-matrix.md"}], "id": "af_c956dfcaac7f2f7665787e87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CrouzeixConstantWanted.ComplexSquareMatrix"}}]}

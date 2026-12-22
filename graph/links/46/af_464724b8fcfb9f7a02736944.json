@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/set-automata/action.md"}], "id": "af_464724b8fcfb9f7a02736944", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SetAutomaton.Action"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/labelled-edge-indicator-mem-labelled-per.md"}], "id": "af_27239d91022fa5362ba4e2f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.labelledEdgeIndicator_mem_labelledPerfectMatchingPolytope"}}]}

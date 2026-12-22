@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/lower-set-colimits/of-has-colimits.md"}], "id": "af_b66592c287c298f29a04aad9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.LowerSetColimitData.ofHasColimits"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/rankine-earth-pressure/sqrt-rankine-active-coefficient.md"}], "id": "af_21c573fbf988404567588b67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.sqrt_rankineActiveCoefficient"}}]}

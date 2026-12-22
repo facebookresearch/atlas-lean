@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/derived-categories-of-coherent-sheaves/fourier-mukai/derived-tensor-counit.md"}], "id": "af_d3a9ae886118f279f761a7cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FourierMukai.derivedTensorCounit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/lattices-and-point-patterns/crystallography/unit-cells-and-bravais-types/lattice-equiv-int.md"}], "id": "af_c411f651e43c7fa5f1a397e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.latticeEquivInt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/harmonic-functions-in-the-plane/exists-circle-average-eq-mul-log-add.md"}], "id": "af_8ecc60342e2a6588e6c5b658", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductSpace.HarmonicOnNhd.exists_circleAverage_eq_mul_log_add"}}]}

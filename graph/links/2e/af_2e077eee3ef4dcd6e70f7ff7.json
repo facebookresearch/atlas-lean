@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-is-ordered-spanning-forest.md"}], "id": "af_2e077eee3ef4dcd6e70f7ff7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.kruskal_isOrderedSpanningForest"}}]}

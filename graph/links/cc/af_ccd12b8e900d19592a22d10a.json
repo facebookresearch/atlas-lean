@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/cdf-chi-square-measure-one-of-neg.md"}], "id": "af_ccd12b8e900d19592a22d10a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.cdf_chiSquareMeasure_one_of_neg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/structure-map/smash-pow-structure-map-def.md"}], "id": "af_696a765eee1c5045450fe0ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.smashPowStructureMap_def"}}]}

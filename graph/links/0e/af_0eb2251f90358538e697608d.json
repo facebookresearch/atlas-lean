@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/successful-array-read-credits/exec-reads.md"}], "id": "af_0eb2251f90358538e697608d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Languages.MiniImp.ReadCredits.execReads"}}]}

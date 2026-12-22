@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/monopoly-with-linear-demand/profit-le-profit-monopoly-quantity.md"}], "id": "af_f496004467a307c7b4ca39fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearMonopoly.profit_le_profit_monopolyQuantity"}}]}

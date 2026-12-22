@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/wavelet-scattering-transform/sum-enorm-sq-eq.md"}], "id": "af_2611a0d34f3f6de36d9cb64c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.ScatteringCascade.sum_enorm_sq_eq"}}]}

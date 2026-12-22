@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-for-scheduling/list-scheduling-on-identical-machines/list-schedule-scan-bound.md"}], "id": "af_d2963d2345f30c816895247c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.listScheduleScan_bound"}}]}

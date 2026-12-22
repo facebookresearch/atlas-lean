@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hash-table-with-separate-chaining/lookup-empty.md"}], "id": "af_e4a5a92b81fc78fe62cd1d4a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.lookup_empty"}}]}

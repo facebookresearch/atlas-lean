@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/has-sum-succ-mul-pow-complex.md"}], "id": "af_ae19d406fe2d82f53a44f74a", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.hasSum_succ_mul_pow_complex"}}]}

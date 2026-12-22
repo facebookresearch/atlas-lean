@@ -31,7 +31,7 @@
 - [A congruence for 9-regular partitions at $4n + 1$](card-nine-regular-four-mul-add-one-mod-e.md)
 - [Iterated congruences for 9-regular partitions modulo 3](card-nine-regular-iterate-mod-eq.md)
 - [Prime-regular partitions and the generalized tau function](card-prime-regular-mod-eq-generalized-ta.md)
-- [Binomial coefficients $\binom{n+k}{k}$ modulo an odd prime](choose-add-mod-eq-prime.md)
+- [Binomial coefficients $\binom{n+k}{k}$ modulo a prime](choose-add-mod-eq-prime.md)
 - [$\tau_{-k}$ and partition convolutions modulo a prime](generalized-tau-neg-succ-mod-eq-partitio.md)
 - [Partition convolution modulo $3$](partition-convolution-two-mod-eq-three.md)
 - [Partition composition sums vanishing modulo a prime](partition-composition-sum-mod-eq-zero.md)

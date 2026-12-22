@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/homology-zero-cofork-is-colimit.md"}], "id": "af_d31ff2664acc904945dd4eb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.AlternatingFaceMapComplex.homologyZeroCoforkIsColimit"}}]}

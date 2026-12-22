@@ -16,7 +16,7 @@ Statement prerequisites:
 
 ## Remarks
 
-The source's version. Chen, Huang, Li and Ren (ECCC TR23-072, §1.1.2, immediately after Problem 1.5) write: “By Chernoff bound, if […] for some absolute constant $c > 0$, then a random length-$\ell$ string is a valid solution for Remote-Point w.h.p.” (the source's condition is $\delta < \tfrac12 - c\sqrt{n/\ell}$).
+The source's version. Chen, Huang, Li and Ren (ECCC TR23-072, §1.1.2, immediately after Problem 1.5) note that, by a Chernoff bound, a random string of length $\ell$ solves Remote-Point with high probability once the error parameter is bounded away from $\tfrac12$ in this way, for an absolute constant $c > 0$ (the source's condition is $\delta < \tfrac12 - c\sqrt{n/\ell}$).
 
 ## Sources
 

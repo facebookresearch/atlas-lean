@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/eventually-le-card-filter-mem-icc-div-of.md"}], "id": "af_44a2cb907369fab1b274ac4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.eventually_le_card_filter_mem_Icc_div_of_forall_exists_near"}}]}

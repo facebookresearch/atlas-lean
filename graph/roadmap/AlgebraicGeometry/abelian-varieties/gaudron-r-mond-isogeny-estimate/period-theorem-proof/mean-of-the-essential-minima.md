@@ -2,7 +2,7 @@
 
 Let $(A, L)$ be a polarized
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ over a number field $k$, with $L$ a [polarization](../../polarization.md), $\deg_L A =
+$g \ge 1$ over a number field $k$, with $L$ a [polarization](../../rigidity-line-bundles-and-duality/polarization.md), $\deg_L A =
 (L^g)$ and [degree ratio](degree-ratio.md) $x$. Let $\delta(A_\sigma, L_\sigma)$ be the
 [essential minimum](essential-minimum.md) of $(A_\sigma, L_\sigma)$ for each embedding $\sigma
 \colon k \hookrightarrow \mathbb{C}$, and $h(A) = h_F(A) + \frac{g}{2} \log \pi$, with $h_F$ the
@@ -26,7 +26,7 @@ the [key theorem](key-theorem.md) with the constant $23$.
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 - [The degree ratio of a polarized abelian variety](degree-ratio.md), for $x$
 - [Avoidance and essential minima](essential-minimum.md)
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h(A)$

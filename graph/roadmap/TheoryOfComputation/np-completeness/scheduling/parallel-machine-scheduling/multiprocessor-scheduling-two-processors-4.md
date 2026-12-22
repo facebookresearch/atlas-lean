@@ -16,7 +16,7 @@ The proof has two independent parts: [MULTIPROCESSOR SCHEDULING with two process
 - [MULTIPROCESSOR SCHEDULING with two processors belongs to NP](part-01/multiprocessor-scheduling-two-processors-4-2.md)
 - [SAT reduces to MULTIPROCESSOR SCHEDULING with two processors](part-01/sat-dec-poly-many-one-red-multiprocessor-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

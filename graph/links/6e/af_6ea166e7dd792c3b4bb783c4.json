@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/johnson-s-algorithm/johnson-eq-none-iff.md"}], "id": "af_6ea166e7dd792c3b4bb783c4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Johnson.johnson_eq_none_iff"}}]}

@@ -7,10 +7,10 @@ Let $\varphi_t = e^{tX}$ be a smooth Anosov flow on a closed smooth manifold $M$
 **Theorem (Intrinsic nature of the resonance spectrum).**
 
 - **Agreement of meromorphic resolvents:** The meromorphic operator families $R_1(\lambda), R_2(\lambda) : C^\infty(M; \mathcal{E}) \to \mathcal{D}'(M; \mathcal{E})$ obtained by restricting the inverses of $\mathbf{P} - \lambda$ on $H^{s_1 G_1}$ and $H^{s_2 G_2}$ agree identically on $\Omega_{C_0}$ (having the same poles and identical finite-rank Laurent principal parts).
-- **Intrinsic wavefront characterization of generalized resonant states:** For every $\lambda_0 \in \Omega_{C_0}$ and every integer $k \ge 1$, the spaces of generalized resonant states coincide and admit the intrinsic wavefront characterization
+- **Wavefront set of generalized resonant states:** For every $\lambda_0 \in \Omega_{C_0}$ and every integer $k \ge 1$, the spaces of generalized resonant states coincide and have wavefront set contained in $E_u^*$:
 
 $$
-\ker_{H^{s_1 G_1}}\bigl((\mathbf{P} - \lambda_0)^k\bigr) = \ker_{H^{s_2 G_2}}\bigl((\mathbf{P} - \lambda_0)^k\bigr) = \bigl\{u \in \mathcal{D}'_{E_u^*}(M; \mathcal{E}) : (\mathbf{P} - \lambda_0)^k u = 0\bigr\}.
+\ker_{H^{s_1 G_1}}\bigl((\mathbf{P} - \lambda_0)^k\bigr) = \ker_{H^{s_2 G_2}}\bigl((\mathbf{P} - \lambda_0)^k\bigr) \subset \mathcal{D}'_{E_u^*}(M; \mathcal{E}).
 $$
 
 ## Depends on
