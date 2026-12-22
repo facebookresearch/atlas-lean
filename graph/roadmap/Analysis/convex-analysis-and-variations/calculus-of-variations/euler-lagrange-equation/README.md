@@ -13,3 +13,4 @@
 - [Boundary variations of a vector field energy](boundary-variations-of-a-vector-field-energy/README.md)
 - [Value-constrained Hessian energy](value-constrained-hessian-energy/README.md)
 - [Terminal data for acceleration-dependent actions](terminal-data-for-acceleration-dependent-actions/README.md)
+- [Horn–Schunck flow as an energy minimizer](horn-schunck-energy-minimizer.md)
