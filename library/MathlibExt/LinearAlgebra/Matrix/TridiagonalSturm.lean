@@ -81,7 +81,7 @@ private lemma weak {n : ℕ} {J : Mat (n + 1)} (hs : J.IsSymm) (a : Fin n → �
   have hm : M.IsHermitian := by
     ext i j; simpa [M, conjTranspose_apply] using congrArg Complex.ofReal (hs.apply i j)
   have small := pencil (head J) a ha
-  have e := MetaMathlibExt.generalizedEigenvalue_interlacing (n + 1) (by omega) M 1 hm PosDef.one
+  have e := MetaMathlibExt.generalizedEigenvalue_interlacing (n + 1) M 1 hm PosDef.one
     b mb (pencil J b hb) a ma (by rw [submatrix_one _ (Fin.castSucc_injective _)]; exact small)
   exact e
 

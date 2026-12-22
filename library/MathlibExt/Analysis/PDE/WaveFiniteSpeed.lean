@@ -578,7 +578,6 @@ private theorem finite_speed_in_any_dimension {n : ℕ} {c : ℝ} {u : Space n �
   rw [← derivWithin_of_mem_nhds hI]
   exact hm.derivWithin_nonpos
 
-set_option linter.unusedVariables false in
 /-- **Finite propagation speed and domain of dependence.** For a real `C²` solution of
 `u_tt - c² Δu = 0` on nonnegative times, with positive dimension, positive speed and
 apex time `t₀ > 0`, the energy on each shrinking ball has a nonpositive derivative for
@@ -596,7 +595,7 @@ Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010,
 §2.4.3, Theorem 6, pp. 83–84, and §7.2.4, Theorem 6, p. 414,
 https://doi.org/10.1090/gsm/019. -/
 public theorem finite_speed_domain_of_dependence
-    (n : ℕ) (hn : 1 ≤ n) (c : ℝ) (hc : 0 < c)
+    (n : ℕ) (c : ℝ) (hc : 0 < c)
     (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
     (hu : ContDiffOn ℝ 2 u (univ ×ˢ Ici 0))
     (hwave : ∀ x : EuclideanSpace ℝ (Fin n), ∀ t : ℝ, 0 < t →
