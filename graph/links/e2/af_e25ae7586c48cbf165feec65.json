@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilradical-reduction-of-commutative-algebras/reduction-functor-map-unit.md"}], "id": "af_e25ae7586c48cbf165feec65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.reductionFunctor_map_unit"}}]}

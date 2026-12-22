@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjoint-strings-and-cohesion/ordinary-cohesive-adjoint-strings/shape.md"}], "id": "af_20c5f7bc61d21769c72d09a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Cohesive.shape"}}]}

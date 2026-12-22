@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/haldane-s-survival-probability-of-a-beneficial-m/mutant-birth-rate.md"}], "id": "af_5e2ad4637f57443c4398a623", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.EvolutionaryRescue.Model.mutantBirthRate"}}]}

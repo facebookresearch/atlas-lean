@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/algebra-map-apply.md"}], "id": "af_160ce9b5634ad3dae36b4e5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.algebraMap_apply"}}]}

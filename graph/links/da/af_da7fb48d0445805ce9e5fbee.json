@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/subtree-collapse-in-rooted-tree-orders/eq-of-le-of-le.md"}], "id": "af_da7fb48d0445805ce9e5fbee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SubtreeCollapse.eq_of_le_of_le"}}]}

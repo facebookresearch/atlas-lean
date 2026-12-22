@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/series-for-constants/ramanujan-s-1103-series/quarter-pochhammer-product.md"}], "id": "af_0586992424b92358cc80adb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Ramanujan.quarter_pochhammer_product"}}]}

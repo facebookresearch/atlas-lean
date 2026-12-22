@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md"}], "id": "af_fbc8615a6c923d46897db8dc", "object": [{"location": {"declaration": "MathlibExt.Geometry.SegmentVisibilityShared.IsSimplePolygon"}}]}

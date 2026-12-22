@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-acyclic.md"}], "id": "af_08a69a21081e0a4c4fe77f53", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.kruskal_acyclic"}}]}

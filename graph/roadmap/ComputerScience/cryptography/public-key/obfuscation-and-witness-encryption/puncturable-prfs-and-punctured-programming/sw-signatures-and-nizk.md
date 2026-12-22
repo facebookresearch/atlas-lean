@@ -8,7 +8,7 @@ For signatures, puncture the PRF at the challenge message (selectively chosen) a
 
 ## Depends on
 
-- [Zero-knowledge interactive proofs](../../../signatures-and-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Zero-knowledge interactive proofs](../../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 - [Indistinguishability and virtual black-box obfuscation](../../../program-obfuscation/indistinguishability-and-virtual-black-box.md)
 
 ## Proof depends on

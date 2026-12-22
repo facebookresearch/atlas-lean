@@ -20,10 +20,11 @@ distribution functions.
 ## Statements
 
 - [Layer-cake formula for powers](lintegral-rpow-eq-lintegral-meas-le-mul.md)
+- [The integral from upper level sets](integral-from-upper-level-sets.md) — specializes the power formula to $p=1$, so each height is weighted equally.
 
 ## Background
 
-- [Fubini–Tonelli theorem for iterated integrals](../iterated-integrals/README.md): used in the proof
+- [Fubini–Tonelli theorem for iterated integrals](../product-measures-and-iterated-integrals/iterated-integrals/README.md): used in the proof
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/operations-on-abstract-binding-trees/subst.md"}], "id": "af_e98a7aad3ca0648468fed2e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.AbstractBindingTree.subst"}}]}

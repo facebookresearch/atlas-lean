@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/hochschild-presentation/to-kaehler-tmul.md"}], "id": "af_54e1a3c987e7e55304aba549", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.Hochschild.toKaehler_tmul"}}]}

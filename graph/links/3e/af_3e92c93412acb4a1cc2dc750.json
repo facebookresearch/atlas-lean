@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/minus-opposite-equivalence/quasi-iso-minus-opposite-plus-equivalenc.md"}], "id": "af_3e92c93412acb4a1cc2dc750", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.quasiIso_minusOppositePlusEquivalence_inverse_map"}}]}

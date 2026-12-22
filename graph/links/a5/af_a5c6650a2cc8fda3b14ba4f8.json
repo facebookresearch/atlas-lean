@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/maximal-cliques-and-triangles/indep-num-le-card.md"}], "id": "af_a5c6650a2cc8fda3b14ba4f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.indepNum_le_card"}}]}

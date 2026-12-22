@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/solutions-and-aqueous-equilibria/electric-double-layer-capacitance/surface-charge-density.md"}], "id": "af_92a6fe047b7cbe3842059dba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Electrochemistry.DebyeHueckelCapacitance.surfaceChargeDensity"}}]}

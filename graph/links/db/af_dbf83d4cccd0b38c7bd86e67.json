@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/rank-increments-from-uniform-matrix-chains/pencil-chain-polynomial-spec.md"}], "id": "af_dbf83d4cccd0b38c7bd86e67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.pencilChainPolynomial_spec"}}]}

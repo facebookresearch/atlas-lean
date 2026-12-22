@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/implicit-runge-kutta-methods/trial-accept.md"}], "id": "af_e5ba491610f3688701a45997", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.EmbeddedPair.trial_accept"}}]}

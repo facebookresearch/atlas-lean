@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/closure-properties-of-context-free-languages/substitution.md"}], "id": "af_526cc213ea9d9490b86402fc", "object": [{"location": {"declaration": "Cslib.Language.IsContextFree.substitution"}}]}

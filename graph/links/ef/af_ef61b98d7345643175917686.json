@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-tree/has-prefix-suffix-tree-iff-exists.md"}], "id": "af_ef61b98d7345643175917686", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixTree.hasPrefix_suffixTree_iff_exists"}}]}

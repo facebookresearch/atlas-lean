@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/arrangements-and-duality/range-discrepancy-mem-icc.md"}], "id": "af_edf0b483a2ce48db624fefd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.rangeDiscrepancy_mem_Icc"}}]}
