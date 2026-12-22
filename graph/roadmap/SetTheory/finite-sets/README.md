@@ -6,7 +6,7 @@ Finite subsets and finite types: cardinality, lattice operations, products, powe
 - [Finiteness of subsets and ranges](finiteness-of-subsets-and-ranges/README.md)
 - [Bounds and extrema of finite sets](bounds-and-extrema-of-finite-sets/README.md)
 - [Finite set](finite-set.md)
-- [The Cartesian product of two finite sets is finite](finite-product-finite.md)
+- [Cartesian products of finite families](cartesian-products-of-finite-families/README.md)
 - [An injective map from a finite set to itself is surjective](injective-self-map-finite-set-surjective.md)
 - [Number of elements of a type, with ∞ for infinite types](group-order.md)
 - [Overwriting a function on a finite set of indices](update-finset.md)
