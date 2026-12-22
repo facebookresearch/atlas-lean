@@ -4,16 +4,16 @@ Let $A_n,A$ be bounded operators on a separable complex Hilbert space. If $A_n x
 
 ## Depends on
 
-- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../hilbert-adjoint-operator.md): with the inner product linear in its second slot, $\langle y,A_n^*x\rangle=\langle A_n y,x\rangle$.
+- [Adjoint of a bounded operator between Hilbert spaces](../../adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): with the inner product linear in its second slot, $\langle y,A_n^*x\rangle=\langle A_n y,x\rangle$.
 - [Strong convergence of bounded operators](strong-convergence-of-operators.md)
 
 ## Proof depends on
 
-- [Radon–Riesz theorem, inner-product form](../../../hilbert-spaces/radon-riesz-property/tendsto-of-tendsto-inner-and-tendsto-nor.md): weak convergence together with convergence of the vector norms yields strong convergence.
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): pairing $(A_n-A)y$ with fixed $x$ gives the weak conclusion. For each fixed $x$, normality gives $\|A_n^*x\|=\|A_nx\|\to\|Ax\|=\|A^*x\|$. Lemma 1.12(iv), applied to the weakly convergent vectors $A_n^*x$, gives their norm convergence to $A^*x$.
+- [Radon–Riesz theorem, inner-product form](../../../../hilbert-spaces/radon-riesz-property/tendsto-of-tendsto-inner-and-tendsto-nor.md): weak convergence together with convergence of the vector norms yields strong convergence.
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): pairing $(A_n-A)y$ with fixed $x$ gives the weak conclusion. For each fixed $x$, normality gives $\|A_n^*x\|=\|A_nx\|\to\|Ax\|=\|A^*x\|$. Lemma 1.12(iv), applied to the weakly convergent vectors $A_n^*x$, gives their norm convergence to $A^*x$.
 
 ## Sources
 

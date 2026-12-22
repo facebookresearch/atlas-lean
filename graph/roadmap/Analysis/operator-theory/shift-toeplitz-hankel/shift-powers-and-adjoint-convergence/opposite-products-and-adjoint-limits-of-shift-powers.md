@@ -19,7 +19,7 @@ On $\ell^2(\mathbb N;\mathbb C)$ let $S(x_0,x_1,\ldots)=(0,x_0,x_1,\ldots)$ and 
 
 ## Related topics
 
-- [Adjoint limits for strongly convergent normal operators](../../bounded-operators/bounded-extension-and-operator-convergence/adjoint-limits-for-strongly-convergent-normal-operators.md): the corresponding implication for normal operators.
+- [Adjoint limits for strongly convergent normal operators](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/adjoint-limits-for-strongly-convergent-normal-operators.md): the corresponding implication for normal operators.
 
 ## Sources
 
