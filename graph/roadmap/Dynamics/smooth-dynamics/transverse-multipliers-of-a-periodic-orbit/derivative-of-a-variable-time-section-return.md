@@ -16,7 +16,7 @@ Here $Av$ is viewed as a vector in the ambient space. The correction to the fixe
 - [Return time to a transversal hypersurface](../period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
 - [Joint differentiability of the solutions](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-fderiv-at-solutions.md): the time derivative at the reference hit equals $f(x_0)$ and the state derivative is $M$.
 - [Chain rule for Jacobian matrices](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
-- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md): the return-time branch is obtained from $S(\Phi(t,y))=0$, with nonzero time derivative at the reference hit.
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): the return-time branch is obtained from $S(\Phi(t,y))=0$, with nonzero time derivative at the reference hit.
 
 ## Sources
 

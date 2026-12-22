@@ -9,15 +9,15 @@ Thus the full list of Floquet multipliers is the list of transverse multipliers 
 ## Depends on
 
 - [Fixed-time and section-return linearizations](fixed-time-and-section-return-linearizations.md)
-- [Characteristic polynomial of an operator](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
+- [Characteristic polynomial of an operator](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 
 ## Proof depends on
 
 - [Flow-direction block in the period derivative](flow-direction-block-in-the-period-derivative.md)
-- [The characteristic polynomial of an endomorphism with an invariant submodule](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/charpoly-eq-charpoly-restrict-mul-charpo.md): use the invariant velocity line and the induced action on its quotient, represented by the transverse block.
-- [Eigenvalues are the roots of the characteristic polynomial](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/has-eigenvalue-iff-is-root-charpoly.md)
-- [Isomorphic modules give the same characteristic polynomials](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/charpoly-eq-of-linear-equiv.md)
+- [The characteristic polynomial of an endomorphism with an invariant submodule](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/charpoly-eq-charpoly-restrict-mul-charpo.md): use the invariant velocity line and the induced action on its quotient, represented by the transverse block.
+- [Eigenvalues are the roots of the characteristic polynomial](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/has-eigenvalue-iff-is-root-charpoly.md)
+- [Isomorphic modules give the same characteristic polynomials](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/charpoly-eq-of-linear-equiv.md)
 
 ## Expansion
 

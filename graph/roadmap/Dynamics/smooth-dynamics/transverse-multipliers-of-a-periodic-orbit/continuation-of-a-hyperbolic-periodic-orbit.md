@@ -12,7 +12,7 @@ Fix a local transverse section through $x_0$. For parameters sufficiently near z
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md): apply it on the section to $P_\Sigma(y,\lambda)-y$; the derivative in $y$ is $A-I$, invertible because $1$ is not a transverse eigenvalue.
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): apply it on the section to $P_\Sigma(y,\lambda)-y$; the derivative in $y$ is $A-I$, invertible because $1$ is not a transverse eigenvalue.
 - [Smooth dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md): apply smooth dependence to the augmented field $(f(x,\lambda),0)$ before solving the hit equation for time.
 
 ## Expansion
