@@ -17,4 +17,3 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Eckart–Young theorem in operator norm](eckart-young-best-rank-approx-operator-n.md)
 - [Singular values after left or right composition by a bounded operator](singular-values-after-left-or-right-composition.md)
 - [Refined Ritz vectors for quadratic eigenvalue problems](refined-ritz/README.md)
-- [A real integrable line potential with negative integral has a bound state](a-negative-integral-binds-a-state-on-the-line.md)
