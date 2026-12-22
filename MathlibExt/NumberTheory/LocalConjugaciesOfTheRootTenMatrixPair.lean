@@ -120,7 +120,7 @@ $2(-1)^j$.
 
 Source: K. Conrad, [*Ideal classes and matrix conjugation over ℤ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/matrixconj.pdf),
 Example 3.2, pp. 7–8, for the pair and its integral intertwiners. The modulo-five obstruction
-is argued in reference [2] of that paper, an answer by Conrad to the MathOverflow question
+is argued in an answer by Conrad to the MathOverflow question
 “Stable conjugacy for integer matrices” (question 95536). Conjugacy modulo every modulus at
 least 2, the least absolute determinant 2 and the classification of the intertwiners attaining
 it are derived here. -/
