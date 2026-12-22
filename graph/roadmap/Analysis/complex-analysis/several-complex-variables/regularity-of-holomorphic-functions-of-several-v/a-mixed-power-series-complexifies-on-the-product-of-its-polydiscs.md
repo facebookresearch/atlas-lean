@@ -21,7 +21,7 @@ Its sum is holomorphic on $P\times P^*$ and satisfies $F(z,\bar z)=f(z)$ for eve
 
 ## Proof depends on
 
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): choose $s_j<r_j$ above both coordinate distances $|z_j-a_j|$ and $|\zeta_j-\bar a_j|$. At the diagonal point determined by $w=a+(s_1,\ldots,s_n)$ the sum of $|c_{\alpha,\beta}|s^{\alpha+\beta}$ is finite. This bounds the terms uniformly in a neighborhood of $(z,\zeta)$.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): choose $s_j<r_j$ above both coordinate distances $|z_j-a_j|$ and $|\zeta_j-\bar a_j|$. At the diagonal point determined by $w=a+(s_1,\ldots,s_n)$ the sum of $|c_{\alpha,\beta}|s^{\alpha+\beta}$ is finite. This bounds the terms uniformly in a neighborhood of $(z,\zeta)$.
 - [Derivative of a polynomial function via formal partial derivatives](../../../approximation-theory/polynomial-approximation-with-derivatives-in-sev/has-fderiv-at-mv-polynomial-eval.md): the partial sums are holomorphic polynomials in the independent coordinates.
 - [Analytic On Nhd of tendsto Locally Uniformly On](../locally-uniform-limits-of-holomorphic-functions/analytic-on-nhd-of-tendsto-locally-unifo.md): their locally uniform limit is holomorphic. Substitution of $\zeta=\bar z$ recovers the given expansion term by term.
 
