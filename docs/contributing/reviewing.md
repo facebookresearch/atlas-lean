@@ -131,7 +131,7 @@ what only a reader can:
 | **Planned pages** | Unambiguous against its cited source (checked clause by clause), with gapless `## Depends on` and `## Proof depends on`. |
 | **Own results** | Check the proof in the PR description as [Own results with no Lean](sources.md#own-results-with-no-lean) says. |
 | **Expansions** | Sensible granularity, source-faithful wanted statements, and [Expanding a node](../graph/rules.md#expanding-a-node) followed. |
-| **Duplicates** | Search first; two pages for one declaration are a finding. |
+| **Duplicates** | Search first ([atlas-duplicate-check](../../.agents/skills/atlas-duplicate-check/SKILL.md) lists the nearest pages and declarations); two pages for one declaration are a finding. |
 | **Prose and citations** | [Timeless prose](../graph/rules.md#writing-pages); citations match cited edition (theorem numbers included); planned pages follow [What settles a claim](sources.md#what-settles-a-claim). |
 | **Cards** | Check the [card](../graph/cards.md) presents one idea a reader would look for: its main statement states that idea exactly, its opening is faithful, its `## Idea` helps a learner, and its importance and level fit. A stronger, weaker or special form of the main statement needs a reason in its `## Statements` item. |
 | **Held pages** | Hold reason still applies and required issue is linked; don't ask to relink. |

@@ -20,7 +20,9 @@ they stand on the pull request's base branch, never on its head.
    2. State the intended mathematical claim in ordinary language, inspect its
       authoritative source when applicable, and compare the statement with it.
    3. Search for equivalent or stronger declarations and pages
-      ([Searching the wiki](../../../docs/graph/rules.md#searching-the-wiki)).
+      ([Searching the wiki](../../../docs/graph/rules.md#searching-the-wiki));
+      the [duplicate check](../atlas-duplicate-check/SKILL.md) lists the
+      nearest results in this repository.
    4. Build the changed modules with narrow imports, then run
       `scripts/check.sh` when feasible, only where no secret is reachable
       ([atlas-security](../atlas-security/SKILL.md) rule 5).

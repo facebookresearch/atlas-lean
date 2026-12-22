@@ -22,7 +22,9 @@ orders the steps; each step's rules are on the page it links.
    [Reviewing](../../../docs/contributing/reviewing.md) is the bar the pull
    request must meet.
 4. **Hand it in** as [Handing it in](../../../docs/contributing/working.md#handing-it-in)
-   says.
+   says. You may also run the listing of the
+   [duplicate check](../atlas-duplicate-check/SKILL.md), without `--judge`
+   and only where no secret is reachable, and judge its candidates yourself.
 5. **Get it approved and landed** as
    [Answering reviews](../../../docs/contributing/working.md#answering-reviews)
    says.

@@ -12,5 +12,6 @@ Each skill gives the steps of one kind of work and links the
 | [atlas-graph-pr](atlas-graph-pr/SKILL.md) | Changing the graph: expanding nodes, moving pages, editing annotations or links |
 | [atlas-redteam](atlas-redteam/SKILL.md) | Running an opt-in red-team sweep round against ATLAS |
 | [atlas-review-pr](atlas-review-pr/SKILL.md) | Reviewing a pull request from claim to merge |
+| [atlas-duplicate-check](atlas-duplicate-check/SKILL.md) | Checking a branch's new theorems and planned pages against the existing library, while reviewing it or before handing it in |
 | [atlas-merge-task](atlas-merge-task/SKILL.md) | Landing approved pull requests through the merge queue under a merge task: holding areas, preflight |
 | [atlas-orchestrate-fleet](atlas-orchestrate-fleet/SKILL.md) | Running a fleet of agents, or one machine of it |

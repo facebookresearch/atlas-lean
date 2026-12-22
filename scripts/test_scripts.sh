@@ -1272,6 +1272,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_docs.py -v
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_duplicate_check.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/redteam" -p test_redteam_port.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v

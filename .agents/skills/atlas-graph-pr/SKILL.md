@@ -20,7 +20,9 @@ request's base branch.
    Read the page and its annotation first.
 3. **Make the change** from current upstream `main`, after
    [searching the wiki](../../../docs/graph/rules.md#searching-the-wiki) and
-   the pinned Mathlib for the result: expand a node, move a page or bring in a
+   the pinned Mathlib for the result (the
+   [duplicate check](../atlas-duplicate-check/SKILL.md) lists the nearest
+   pages and declarations): expand a node, move a page or bring in a
    source as the [Procedures](../../../docs/graph/rules.md#procedures) say, edit
    cards as [Cards](../../../docs/graph/cards.md) says, rows, placements and
    bibliography entries as
