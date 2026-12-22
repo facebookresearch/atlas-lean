@@ -105,11 +105,6 @@ noncomputable def sideChainPositioningDec :
   | some i => decide (WellFormed i ∧ SideChainPositioningFeasible i)
   | none => false
 
-/-- **SIDE-CHAIN POSITIONING (PROTEIN DESIGN) belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted sideChainPositioning_mem_NP :
-    sideChainPositioningDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to SIDE-CHAIN POSITIONING (PROTEIN DESIGN).** The reduction is polynomial-time
 and preserves the decision on every bit string.
 
