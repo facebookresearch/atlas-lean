@@ -13,11 +13,13 @@ Griffiths and Spanò (2010, Section 1) state the eigenvalue equation in the form
 - [Wright–Fisher generator with two-way mutation](mutation-generator.md)
 - [Orthonormal normalization of shifted Jacobi polynomials](../construction-and-markov-properties-of-wright-fisher/transition-densities-of-wright-fisher-diffusions/jacobi-and-gegenbauer-polynomials-on-0-1.md)
 
-## Expansion
+## Proof depends on
 
-1. The eigenvalue equation is the Jacobi equation $x(1 - x)R_n'' + (\theta_1 - \theta x)R_n' = -n(n + \theta - 1)R_n$ divided by $2$; distinctness is $\lambda_n - \lambda_{n-1} = n - 1 + \theta/2 > 0$.
-2. Completeness: $R_0, \dots, R_N$ span the polynomials of degree at most $N$, polynomials are uniformly dense in $C[0, 1]$ by Weierstrass approximation, and continuous functions are dense in $L^2$ of a finite measure on $[0, 1]$; uniform convergence implies $L^2$ convergence for a probability measure.
-3. Orthonormality and completeness give the Parseval identity and the $L^2$ expansion.
+- [Inner regularity of finite measures on Polish spaces](../../../../MeasureTheory/measures/regular-measures/inner-regularity-of-finite-measures-on-polish-spaces/inner-regular-compact-closed-of-finite.md)
+- [Approximation in $L^p$ by continuous functions of compact support for a regular measure](../../../../MeasureTheory/lp-spaces/compact-approximation/locally-compact-vector-approx.md)
+- [Uniform polynomial approximation on a closed interval](../../../../Analysis/approximation-theory/polynomial-approximation-and-interpolation/weierstrass-approximation-theorem/uniform-polynomial-approximation-on-a-closed-int.md)
+- [Expansion in a Hilbert basis](../../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/hilbert-basis-expansion.md)
+- [Parseval’s identity for a Hilbert basis](../../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/parseval-for-a-hilbert-basis.md)
 
 ## Sources
 

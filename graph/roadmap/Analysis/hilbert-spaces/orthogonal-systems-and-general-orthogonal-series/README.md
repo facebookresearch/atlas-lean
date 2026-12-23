@@ -6,6 +6,8 @@
 - [Countability of orthogonal systems of sequences](sequence-systems-are-countable.md)
 - [Countable coefficient support and projection onto an orthonormal span](countable-coefficients-and-the-closed-span-projection.md)
 - [Countability of orthogonal systems of functions](function-systems-are-countable.md)
+- [Expansion in a Hilbert basis](hilbert-basis-expansion.md)
+- [Parseval’s identity for a Hilbert basis](parseval-for-a-hilbert-basis.md)
 - [Orthogonal polynomials are complete for an exponentially decaying line weight](polynomial-density-for-exponentially-decaying-weights.md)
 - [Orthogonal systems need not be countable](orthogonal-systems-not-necessarily-count.md)
 - [Lebesgue measure on the unit interval (Scottish Book Problem 86)](scottish-book86-measure.md)
