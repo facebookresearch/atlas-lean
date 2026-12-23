@@ -1,5 +1,8 @@
 # Linear elastostatics
 
+- [Poincaré inequality for partially fixed displacements](poincare-inequality-for-partially-fixed-displacements.md)
+- [Korn’s inequality with a displacement term](korn-inequality-with-a-displacement-term.md)
+- [Korn’s inequality for partially fixed displacements](korn-inequality-for-partially-fixed-displacements.md)
 - [Existence and uniqueness of weak solutions in linear elastostatics](existence-and-uniqueness-of-weak-solutions-in-linear-elastostatics.md)
 - [Cauchy stress, small strain, and Mohr's circle](cauchy-stress-small-strain-and-mohr-s-circle/README.md)
 - [Navier–Cauchy equation of linear isotropic elastodynamics](navier-cauchy-equation-of-isotropic-elastodynamics.md)
