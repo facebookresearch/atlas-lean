@@ -1,6 +1,6 @@
 # Wintner's mean-value theorem in several variables
 
-Let $k \ge 1$ and let $f$ be a
+Let $k \in \mathbb{N}$ and let $f$ be a
 complex-valued function on $k$-tuples of natural numbers. For a $k$-tuple
 $n = (n_1, \dots, n_k)$ of positive integers put
 
@@ -24,4 +24,4 @@ as the integers $x_1, \dots, x_k$ all tend to infinity.
 
 ## Sources
 
-- László Tóth, "On the Asymptotic Density of k-tuples of Positive Integers with Pairwise Non-Coprime Components," Journal of Integer Sequences 27 (2024), Article 24.8.5, Theorem `Th_Wintner_gen`, lines 300–311, <https://cs.uwaterloo.ca/journals/JIS/VOL27/Toth/toth27.tex>. Proved by H. Ushiroya (2012) as a generalization of Wintner's classical one-variable theorem.
+- László Tóth, "On the Asymptotic Density of k-tuples of Positive Integers with Pairwise Non-Coprime Components," Journal of Integer Sequences 27 (2024), Article 24.8.5, Theorem `Th_Wintner_gen`, lines 300–311, <https://cs.uwaterloo.ca/journals/JIS/VOL27/Toth/toth27.tex>. Proved by H. Ushiroya (2012) as a generalization of Wintner's classical one-variable theorem. The hypothesis $k \ge 1$ is dropped here because the proof does not use it.

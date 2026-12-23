@@ -15,11 +15,10 @@ public import Mathlib.Order.Interval.Set.Basic
 /-!
 # NO-WAIT FLOW-SHOP SCHEDULING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.NoWaitFlowShopSchedulingWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`. `NoWaitFlowShopFixedProcessorsDefs`,
-`NoWaitFlowShopMeanFlowTimeDefs`, `OpenShopSchedulingDefs`, `ThreeProcessorNoWaitFlowShopDefs` and
-`TwoProcessorNoWaitFlowShopMeanFlowTimeDefs` build on them.
+These are the definitions of NO-WAIT FLOW-SHOP SCHEDULING used by
+`NoWaitFlowShopSchedulingMemNP` and `NoWaitFlowShopSchedulingHardness`.
+`NoWaitFlowShopFixedProcessorsDefs`, `NoWaitFlowShopMeanFlowTimeDefs`, `OpenShopSchedulingDefs`,
+`ThreeProcessorNoWaitFlowShopDefs` and `TwoProcessorNoWaitFlowShopMeanFlowTimeDefs` build on them.
 
 INSTANCE: a number `m ∈ ℤ⁺` of processors, a set `J` of jobs, each job `j ∈ J` consisting of
 `m` tasks `t₁[j], t₂[j], …, tₘ[j]` (with `tᵢ[j]` to be executed by processor `i`), a length

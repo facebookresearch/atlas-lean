@@ -232,7 +232,7 @@ public theorem geometric_of_bijOn_lStarCollection
         simp
       · exact hafter i hi
     have h := tsum_lStarInf_mul_eq L hL he hQ hQ01 hbij (unit_mem hL he j)
-    rw [hinf, tsum_maxLStarBlock_mul_eq L L hL he hL he hQ hQ01 hbij,
+    rw [hinf, tsum_maxLStarBlock_mul_eq L L hL he hQ hQ01 hbij,
       tsum_eq_single j fun k hk => by simp [hk]] at h
     simpa using h
   have hA : A = 1 := by
@@ -241,7 +241,7 @@ public theorem geometric_of_bijOn_lStarCollection
     rw [zero_add, pow_one] at h0
     nlinarith
   refine ⟨fun k => by rw [hunit k, hA, mul_one], fun s => ?_⟩
-  rw [tsum_maxLStarBlock_mul_eq L L hL he hL he hQ hQ01 hbij]
+  rw [tsum_maxLStarBlock_mul_eq L L hL he hQ hQ01 hbij]
   exact (congrArg (Q 0 ^ s * ·) hA).trans (mul_one _)
 
 /-- The series of a glued coefficient function splits into the digits below `b` and `Q 0 ^ b`

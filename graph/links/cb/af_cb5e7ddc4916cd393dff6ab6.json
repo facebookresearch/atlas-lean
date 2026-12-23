@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/role-based-access-control/rbac0-users-roles-permissions-and-sessions.md"}], "id": "af_cb5e7ddc4916cd393dff6ab6", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/role-based-access-control/rbac0-users-roles-permissions-and-sessions.md"}], "id": "af_cb5e7ddc4916cd393dff6ab6", "object": [{"location": {"declaration": "Cslib.Security.AccessControl.RBAC0"}}]}

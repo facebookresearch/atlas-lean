@@ -21,6 +21,7 @@
 - [Election safety and log matching in Raft](election-safety-and-log-matching-in-raft.md)
 - [Leader completeness and state machine safety in Raft](leader-completeness-and-state-machine-safety-in.md)
 - [Ben-Or's randomized consensus](ben-or-s-randomized-consensus.md)
+- [Ben-Or's randomized consensus protocol and its correctness](ben-or-consensus/README.md)
 - [Consensus under partial synchrony needs a majority](consensus-under-partial-synchrony-needs-a.md)
 - [Outcome](outcome.md)
 - [Valid](valid.md)

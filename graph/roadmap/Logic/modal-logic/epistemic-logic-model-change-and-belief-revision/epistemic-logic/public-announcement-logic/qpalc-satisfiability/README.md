@@ -4,6 +4,8 @@ Adding common knowledge to arbitrary, group and coalition announcement logic giv
 
 - [Satisfiability of APALC, GALC and CALC with three agents is Σ¹₁-hard](qpalc-satisfiability-is-sigma-1-1-hard.md)
 - [With three agents, the valid formulas of APALC, GALC and CALC are neither recursively enumerable nor co-recursively enumerable](qpalc-validities-are-neither-re-nor-co-re.md)
+- [Σ¹₁ properly contains the co-recognizable problems](co-re-is-a-proper-subclass-of-sigma-1-1.md)
+- [Some problem in Σ¹₁ is not recognizable by a multi-stack machine](sigma-1-1-has-a-non-recognizable-problem.md)
 - [A tiling with the designated tile infinitely often and only in the first column exists exactly when an APALC formula is satisfiable](recurring-tiling-iff-apalc-satisfiability.md)
 - [The grid formula of a set of tiles with a designated tile](grid-formula.md)
 - [A tiling of the quadrant in which the designated tile stays in the first column gives a model of the grid formula](tiling-gives-model-of-grid-formula.md)

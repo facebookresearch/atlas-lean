@@ -2,5 +2,5 @@
 
 - [Point](point.md)
 - [Is Kakeya](is-kakeya.md)
-- [Conjecture](conjecture.md)
+- [The Kakeya conjecture in dimensions at least four](conjecture.md)
 - [Conjecture holds](conjecture-holds.md)
