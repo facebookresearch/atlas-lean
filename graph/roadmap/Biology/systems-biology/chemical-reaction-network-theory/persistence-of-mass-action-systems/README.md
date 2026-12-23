@@ -4,6 +4,7 @@ Criteria under which no species of a mass-action system tends to zero: endotacti
 
 - [Stoichiometric compatibility class](stoichiometric-compatibility-class.md)
 - [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md)
+- [Positivity of an initially present species](positivity-of-an-initially-present-species.md)
 - [Stoichiometric compatibility classes are forward invariant](stoichiometric-compatibility-classes-are-forward-invariant.md)
 - [Permanence on a forward invariant set](permanence-on-a-forward-invariant-set.md)
 - [Permanent $\kappa$-variable mass-action system](permanent-kappa-variable-mass-action-system.md)
