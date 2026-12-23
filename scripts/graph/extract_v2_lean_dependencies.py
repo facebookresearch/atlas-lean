@@ -51,8 +51,12 @@ Mathlib's revision in lake-manifest.json), in a format of its own
 (REGISTRY_FORMAT). Every project row of the dump must carry its lists of
 credited declarations, nested as the dump writes them; the dump's rows for
 credited names never replace the project's rows, and every name of NAMES must
-have exactly one: otherwise nothing is written. OUTPUT.json is the same with or
-without it. Both files are written only once both are made, each whole.
+have exactly one: otherwise nothing is written. The dump writes a name back as
+Lean does, without quotes NAMES puts around an ordinary component
+(`SimpleGraph.«end»` comes back as `SimpleGraph.end`): such a row answers the
+name as NAMES spells it, and the registry names it so (requested_spellings).
+OUTPUT.json is the same with or without it. Both files are written only once
+both are made, each whole.
 """
 
 from __future__ import annotations
@@ -428,19 +432,57 @@ def compiled_spelling(authored: str) -> str | None:
     return ".".join(part[1:-1] if part.startswith("«") else part for part in authored.split("."))
 
 
+def quoted_names_pinned() -> bool:
+    """Whether the checkout pins the toolchain whose `Name.toString` compiled_spelling follows."""
+    try:
+        return (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip() == _QUOTED_NAME_TOOLCHAIN
+    except FileNotFoundError:
+        return False
+
+
+def requested_spellings(requested: list[str], answered: dict[str, dict]) -> dict[str, str]:
+    """The credited names of the names file (*requested*) that the dump's rows (*answered*, by name) spell otherwise,
+    each by the spelling of its row. The dump reads a name with Lean's `String.toName` and writes it back with
+    `Name.toString`, which drops the quotes of an ordinary component: `SimpleGraph.«end»` comes back as
+    `SimpleGraph.end`. Only that form is taken (compiled_spelling, at the toolchain it follows), for a name whose own
+    spelling has no row and whose compiled spelling no other requested name has or is; any other name keeps its
+    spelling, so a row the dump writes another way still answers no name."""
+    asked = set(requested)
+    compiled = {name: spelling for name in asked if (spelling := compiled_spelling(name)) is not None}
+    if not compiled or not quoted_names_pinned():
+        return {}
+    taken = list(compiled.values())
+    return {spelling: name for name, spelling in compiled.items()
+            if taken.count(spelling) == 1 and spelling not in asked and spelling in answered and name not in answered}
+
+
+def respell(rows: dict[str, dict], spelling: dict[str, str], names: bool) -> dict[str, dict]:
+    """*rows* with each name of *spelling* spelled as it maps it in their lists of credited declarations and, with
+    *names*, as a row's own name; a row or a list that names none is kept as it is."""
+    if not spelling:
+        return rows
+
+    def spelled(item: object) -> object:
+        return spelling.get(item, item) if isinstance(item, str) else item
+
+    respelled: dict[str, dict] = {}
+    for name, row in rows.items():
+        changed = {field: [spelled(item) for item in row[field]] for field in CREDIT_LISTS + ("mathlib_state",)
+                   if isinstance(row.get(field), list) and any(spelled(item) != item for item in row[field])}
+        if names and name in spelling:
+            name = spelling[name]
+            changed["name"] = name
+        respelled[name] = {**row, **changed} if changed else row
+    return respelled
+
+
 def join_missing_quoted_articles(rows: dict[str, dict], missing: set[str], manifest: set[str],
                                  listed: dict[str, str], registered: dict[str, dict],
                                  source_index) -> dict[str, dict]:
     """Try the authored-to-compiled fallback only after stock exact and private resolution."""
     candidates = [(compiled, authored) for authored in sorted(missing)
                   if (compiled := compiled_spelling(authored)) is not None and compiled in rows]
-    if not candidates:
-        return rows
-    try:
-        toolchain = (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
-    except FileNotFoundError:
-        return rows
-    if toolchain != _QUOTED_NAME_TOOLCHAIN:
+    if not candidates or not quoted_names_pinned():
         return rows
 
     rename: dict[str, str] = {}
@@ -1014,14 +1056,24 @@ def main() -> int:
                   file=sys.stderr)
             return 1
         # The registry speaks for exactly the names the wiki credits: a name without its row, or a row for a
-        # name not asked for, means the dump was made from another list.
+        # name not asked for, means the dump was made from another list. A row Lean writes without the list's quotes
+        # answers the name as the list spells it (requested_spellings); the dump is checked as written.
         requested = read_names(names_file)
-        if sorted(set(requested)) != sorted(requested) or set(requested) != registered.keys():
-            unanswered, unasked = sorted(set(requested) - registered.keys()), sorted(registered.keys() - set(requested))
+        try:
+            spelling = requested_spellings(requested, registered)
+        except (OSError, UnicodeDecodeError) as error:
+            print(f"error: cannot read lean-toolchain, which says how Lean writes a quoted name back: {error}",
+                  file=sys.stderr)
+            return 1
+        answered = {spelling.get(name, name) for name in registered}
+        if sorted(set(requested)) != sorted(requested) or set(requested) != answered:
+            unanswered, unasked = sorted(set(requested) - answered), sorted(answered - set(requested))
             print(f"error: the dump answers another list of credited names than {names_file} (without a row: "
                   f"{unanswered[:5]}; not asked for: {unasked[:5]}); it must be made with that list", file=sys.stderr)
             return 1
-        problems = registered_problems(registered, set(project_rows), given_modules(names_file))
+        written = {name: as_written for as_written, name in spelling.items()}
+        given = {written.get(name, name): module for name, module in given_modules(names_file).items()}
+        problems = registered_problems(registered, set(project_rows), given)
         if problems:
             for problem in problems[:10]:
                 print(f"error: {problem}", file=sys.stderr)
@@ -1036,6 +1088,9 @@ def main() -> int:
             print(f"error: {len(problems)} problems in the rows of {args[0]}, which are not all in the current "
                   "format; make it again with scripts/graph/dump_v2_dependencies.lean and the list", file=sys.stderr)
             return 1
+        # Checked as written, the rows are read in the list's spellings: the registry names a declaration as pages do.
+        project_rows = respell(project_rows, spelling, names=False)
+        registered = respell(registered, spelling, names=True)
     # A private duplicate or article is published by its source name only when one constant has it.
     collisions = private_collisions(project_rows, listed.keys() | set(listed.values()))
     # The credited Mathlib declarations' rows serve only the registry: OUTPUT.json is the same without them.

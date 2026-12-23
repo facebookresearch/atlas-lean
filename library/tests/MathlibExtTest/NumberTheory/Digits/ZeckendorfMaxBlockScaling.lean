@@ -35,15 +35,14 @@ example : maxLStarBlock [2, 3, 0] 0 ∉ lStarCollection [2, 3, 0] := by
   · have h0 := hI.2.2.2 0 fun p hp hmem => hcov ⟨p, hp, hmem⟩
     simp [maxLStarBlock] at h0
 
--- The scaling for the list `(2, 3, 0)` of the source's example, shifted by two indices; the
--- hypotheses on that list are decided.
+-- The scaling for the list `(2, 3, 0)` of the source's example, shifted by two indices.
 example (L' : List ℕ) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0) {Q' : ℕ → ℝ}
     (hQ' : StrictAnti Q') (hQ'01 : ∀ n, 0 < Q' n ∧ Q' n < 1)
     (hbij' : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q' k) (lStarCollection L')
       (Set.Ioo 0 1)) :
     ∑' k, (maxLStarBlock [2, 3, 0] 2 k : ℝ) * Q' k =
       Q' 0 ^ 2 * ∑' k, (maxLStarBlock [2, 3, 0] 0 k : ℝ) * Q' k :=
-  tsum_maxLStarBlock_mul_eq [2, 3, 0] L' (by decide) (by decide) (hL' := hL') (he' := he')
+  tsum_maxLStarBlock_mul_eq [2, 3, 0] L' (hL' := hL') (he' := he')
     hQ' hQ'01 hbij' 2
 
 -- With `L = (1, 1)`, all of whose maximal-block entries are `1`, the scaling says that the tail
@@ -53,7 +52,7 @@ example (L' : List ℕ) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0) {Q' : 
     (hbij' : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q' k) (lStarCollection L')
       (Set.Ioo 0 1)) :
     ∑' k, (if k < 1 then 0 else Q' k) = Q' 0 * ∑' k, Q' k := by
-  have h := tsum_maxLStarBlock_mul_eq [1, 1] L' (by decide) (by decide) hL' he' hQ' hQ'01
+  have h := tsum_maxLStarBlock_mul_eq [1, 1] L' hL' he' hQ' hQ'01
     hbij' 1
   have h1 : ∀ s k, (maxLStarBlock [1, 1] s k : ℝ) = if k < s then 0 else 1 := by
     intro s k

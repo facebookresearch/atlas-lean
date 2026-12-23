@@ -23,9 +23,9 @@ public import MathlibExt.NumberTheory.FunctionFieldMultiplicityIteratedDerivSubI
 Statement-only targets from Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given
 Multiplicity in h-Free and h-Full Polynomials over Function Fields*, over a finite field `F`
 with `q = Fintype.card F` elements: Erdős–Kac laws for `ω_1` on `h`-free and `ω_h` on `h`-full
-monic polynomials, the absence of a normal order for the other `ω_k`, a coprime count, and
-Perron's formula. `ω_k(f)` counts the monic irreducible `P` with `P^k ∥ f` (the title's "prime
-factors with given multiplicity").
+monic polynomials, normal-order questions for `ω_k`, a coprime count for `h`-full, `ℓ`-free
+polynomials, and Perron's formula. `ω_k(f)` counts the monic irreducible `P` with `P^k ∥ f`
+for positive `k` and nonzero `f`.
 -/
 
 open scoped Interval
@@ -245,34 +245,6 @@ public theorem_wanted omegaMult_no_normalOrder_hFull
     (hGnonneg : ∀ f ∈ hFull F h, 0 ≤ G f)
     (hGmono : IsDegreeNondecreasing F (hFull F h) G) :
     ¬HasNormalOrder F (hFull F h) (fun f => (omegaMult F k f : ℝ)) G
-
-/--
-**Counting $\ell$-free polynomials coprime to an irreducible.** Let $F$ be a finite field with
-$q$ elements, let $\ell \ge 2$ and let $d$ be a natural number. Call a monic polynomial over $F$
-$\ell$-free if it is divisible by the $\ell$-th power of no monic irreducible polynomial. There is a
-constant $C \ge 0$ such that for every monic irreducible polynomial $P$ over $F$ of degree $d$,
-with $|P| = q^{d}$, and every natural number $n$, the number $N$ of $\ell$-free monic polynomials
-of degree $n$ over $F$ that are coprime to $P$ satisfies
-$$\left| N - \frac{q^n (1 - q^{1-\ell})(1 - |P|^{-1})}{1 - |P|^{-\ell}} \right| \le C.$$
-So $C$ depends on $F$, $\ell$ and $d$ but not on $P$ or $n$.
-
-The source states the lemma for $\ell > 0$. The factor $1 - q^{1-\ell}$ equals $1/\zeta_q(\ell)$,
-where $\zeta_q(s) = 1/(1 - q^{1-s})$ is the zeta function of the polynomial ring over $F$; it has
-a pole at $s = 1$, so the statement here assumes $\ell \ge 2$.
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Lemma 3.
--/
-public theorem_wanted card_hFree_coprime_irreducible_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (d : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ P ∈ monicIrreducible F, P.natDegree = d → ∀ n : ℕ,
-      |(((fixedDegreeMonic F n).filter fun f =>
-          f ∈ hFree F ℓ ∧ IsCoprime f P).card : ℝ) -
-        ((Fintype.card F : ℝ) ^ n *
-          (1 - (Fintype.card F : ℝ) ^ (1 - (ℓ : ℤ))) *
-          (1 - ((Fintype.card F : ℝ) ^ P.natDegree)⁻¹) /
-          (1 - (((Fintype.card F : ℝ) ^ P.natDegree) ^ ℓ)⁻¹))| ≤ C
 
 /--
 **Perron's formula for degree slices of monic polynomials.** Let $F$ be a finite field,

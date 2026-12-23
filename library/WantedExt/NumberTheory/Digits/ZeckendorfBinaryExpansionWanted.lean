@@ -283,20 +283,6 @@ public theorem_wanted zeckendorfRev_bar_zeckendorfRev_eq {L L' : List ℕ}
             (fun i => if i < b then ε i else 0) + ⇑(Finsupp.single (b - 1) 1)
           else fun i => if i < n then ε i else 0
 
-/-- **Fixed points of $\overline{\mathrm{rev}}$ in $\tilde E^*$.** Let $L$ and $\tilde L$ be
-lists of natural numbers of length at least $2$ with nonzero first entries, such that the
-periodic Zeckendorf collection $E$ of $L$ is a proper subset of the periodic Zeckendorf
-collection $\tilde E$ of $\tilde L$. Let $\tilde E^*$ be the collection $E^*$ determined by
-$\tilde L$, and let $\bar E^*$ and $\overline{\mathrm{rev}}$ be taken with respect to $L$. Then
-for every $\varepsilon \in \tilde E^*$, $\varepsilon \in \bar E^*$ if and only if
-$\overline{\mathrm{rev}}(\varepsilon) = \varepsilon$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 11 (`integers-2025-A25-lem-11`). -/
-public theorem_wanted mem_lStarClosure_iff_zeckendorfRevBar_eq {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L') :
-    ε ∈ lStarClosure L ↔ zeckendorfRevBar L ε = ε
-
 /-- **Transition from the subcollection count to $\delta^\ast$.** Let $L$ and $\tilde L$ form a
 periodic Zeckendorf pair, with periodic Zeckendorf collections $E \subsetneq \tilde E$, and let
 $Q$ and $\tilde Q$ be fundamental sequences of the $L^*$-collection $E^*$ and the
