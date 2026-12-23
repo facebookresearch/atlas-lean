@@ -81,8 +81,6 @@ public def_wanted primeTiltSource (hNoeth : AnalyticProObjectSites.IsLocallyNoet
 public def_wanted integralWittSource (hNoeth : AnalyticProObjectSites.IsLocallyNoetherian p X) (S : PrimeTiltSource p X P (originalPositive p X P I hI)) :
   IntegralWittSource p X P (originalPositive p X P I hI) S
 
-/-- Full Qhat is the sheafified p-inversion; no global lattice is a parameter. -/
-public def_wanted rationalInversionSource (hNoeth : AnalyticProObjectSites.IsLocallyNoetherian p X) : RationalInversionSource p X P
 
 public theorem_wanted absoluteThetaLine (hNoeth : AnalyticProObjectSites.IsLocallyNoetherian p X)
     (A : UntiltingData p (originalPositive p X P I hI)) :
