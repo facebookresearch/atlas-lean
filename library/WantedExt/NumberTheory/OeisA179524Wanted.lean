@@ -55,6 +55,7 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.OeisA179524WeightedPrimeCongruenceHolds
 
 @[expose] public section
 
@@ -87,18 +88,5 @@ x, y with 2p = x² + 5y², ∑_{k<p} a(k) ≡ 2x² − 2p (mod p²).
 
 Moved from `OpenConjectures/NumberTheory/OeisA179524`. -/
 public theorem_wanted doubledPrimeCongruence_holds : doubledPrimeCongruence
-
-/-- Zhi-Wei Sun, July 1, 2010. Source clause 5: for every odd prime p, ∑_{k<p} (20k + 17) a(k) ≡
-p(10(−1/p) + 7) (mod p²), with (−1/p) the Legendre symbol. -/
-def weightedPrimeCongruence : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (_hp2 : p ≠ 2),
-    (∑ k ∈ Finset.range p, ((20 * (k : ℤ) + 17) * a k)) ≡
-      (p : ℤ) * (10 * legendreSym p (-1) + 7) [ZMOD (p : ℤ) ^ 2]
-
-/-- Zhi-Wei Sun, July 1, 2010. Source clause 5: for every odd prime p, ∑_{k<p} (20k + 17) a(k) ≡
-p(10(−1/p) + 7) (mod p²), with (−1/p) the Legendre symbol.
-
-Moved from `OpenConjectures/NumberTheory/OeisA179524`. -/
-public theorem_wanted weightedPrimeCongruence_holds : weightedPrimeCongruence
 
 end MathlibExt.NumberTheory.OeisA179524Wanted
