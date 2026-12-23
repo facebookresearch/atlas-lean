@@ -79,13 +79,6 @@ section Derivations
 
 variable {X : Prestack k} {B : DerivationBase X}
 
-/-- Two lifts give the same map of global derivation spaces after inverting weak equivalences. -/
-theorem_wanted derivationMapOf_localized {E F : SquareZeroFamily X} (f : SquareZeroFamilyMap E F)
-    (h : liftMap f ≫ liftProjection X F = liftProjection X E)
-    (DE : DerivationModel B E) (DF : DerivationModel B F)
-    {ℓ ℓ' : DE.replacement.diagram ⟶ DF.replacement.diagram}
-    (hℓ : IsDerivationLift f h DE DF ℓ) (hℓ' : IsDerivationLift f h DE DF ℓ') :
-    (spaceQ.{u}).map (derivationMapOf ℓ) = (spaceQ.{u}).map (derivationMapOf ℓ')
 
 
 
