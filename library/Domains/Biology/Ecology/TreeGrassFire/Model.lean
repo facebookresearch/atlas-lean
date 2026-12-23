@@ -5,9 +5,18 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
-# Tree–grass biomass under random fires: the piecewise-deterministic model and its grass-free states
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Topology.Algebra.Support
+
+/-!
+# Tree–grass biomass under random fires: the piecewise-deterministic model
 
 Let `w(t), g(t) ∈ [0,1]` be tree and grass biomass relative to their carrying capacities.
 Between fires they follow the competition system `w' = r_w w (1-w)`, `g' = r_g g (1-g-w)`.
@@ -17,22 +26,10 @@ of the competition system and `λ : [0,1]^2 → [0,∞)` is bounded and continuo
 `λ(w,0) = 0` and `λ(w,g) > 0` for `g > 0`. At a fire, biomass drops by fixed fractions,
 `(w,g) ↦ S(w,g) = ((1-M_w) w, (1-M_g) g)` with `M_w, M_g ∈ (0,1)`.
 
-Recorded here: (1) the process `ξ(t) = (w(t), g(t))` is a piecewise-deterministic Markov
-process with state space `[0,1]^2`: between fires it follows the competition flow, at fires
-it jumps by `S`, and each waiting time has the source's survival function conditionally on
-the full pre-fire history (initial state, fire times and post-fire positions), depending only
-on the current position; it induces a stochastic semigroup `{P(t)}` on `L^1` of `(0,1]^2`
-with two-dimensional Lebesgue measure, and for an initial probability density `f` the density
-`p(t,·) = P(t)f` solves the Fokker–Planck equation (7) in the weak (integral) sense against
-`C^1` compactly supported test functions vanishing outside `(0,1)^2`; (2) if `g(0) = 0` then
-`g(t) = 0` for all `t ≥ 0`
-and no fire ever occurs, with `w(t) → 1` when also `w(0) > 0`, so the point masses
-`δ_{(1,0)}` and `δ_{(0,0)}` are invariant measures; if `w(0) = 0` and `g(0) > 0` then
-`w(t) = 0` and `g(t) > 0` for all `t ≥ 0`. The growth rates are taken positive, as in the
-source. The Fokker–Planck equation is stated in the semigroup (mild/weak) sense of the
-source's Section 3, which holds for every `L^1` density, rather than in the classical
-pointwise sense, which fails for discontinuous densities since the transport-plus-jump
-dynamics does not smooth.
+This module defines the parameters and the state space of the model, the competition field, the
+solutions and flows of the competition system, the fire jump map, the piecewise-deterministic
+Markov process with its pre-fire histories, stochastic semigroups on densities, and the weak form
+of the Fokker–Planck equation.
 
 Sources: Paweł Klimasara, Marta Tyran-Kamińska, "A model for random fire induced
 tree-grass coexistence in savannas", Mathematica Applicanda 46 (2018),
@@ -40,16 +37,6 @@ doi:10.14708/ma.v46i1.6382; arXiv:1806.03533, doi:10.48550/arXiv.1806.03533, Sec
 (model, equation (7), Theorem 1 and Remark 1) and Section 3 (the stochastic semigroup,
 conditions (K), (WI), (WT) and the proof of Theorem 1).
 -/
-module
-
-public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.Algebra.Support
 
 @[expose] public section
 
@@ -213,61 +200,6 @@ def IsSavannaPDMP {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabil
     = match posAt ξ fire n ω with
       | Sum.inr () => 0
       | Sum.inl z => Real.exp (-(intervalIntegral (fun s => p.lam (π s z)) 0 (t : ℝ) volume))
-
-/-- **Tree–grass biomass under random fires.** Let the growth rates be `r_w, r_g > 0`, let the
-fire intensity `λ` be bounded, continuous and nonnegative on `[0,1]^2` with `λ(w,0) = 0` and
-`λ(w,g) > 0` for `g > 0`, and let `M_w, M_g ∈ (0,1)`. The process `ξ(t) = (w(t), g(t))` is a
-piecewise-deterministic Markov process with state space `[0,1]^2`; it induces a
-stochastic semigroup `{P(t)}` on `L^1((0,1]^2)`, and for an initial probability density
-`f` the density `p(t,·) = P(t)f` solves the Fokker–Planck equation in the weak (integral)
-sense. If `g(0) = 0` then `g(t) = 0` for all `t ≥ 0` and no fire ever occurs, with
-`w(t) → 1` when also `w(0) > 0`, so `δ_{(1,0)}` and `δ_{(0,0)}` are invariant measures; if
-`w(0) = 0` and `g(0) > 0` then `w(t) = 0` and `g(t) > 0` for all `t ≥ 0`.
-
-Source: Klimasara and Tyran-Kamińska (2018), Section 2 (model, equation (7)) and
-Remark 1, with the stochastic semigroup from the proof of Theorem 1 in Section 3. -/
-public theorem_wanted tree_grass_fire :
-    ∃ π : ℝ → ℝ × ℝ → ℝ × ℝ, p.IsFlow π ∧
-    (∀ z₀ ∈ stateSpace, ∃ (Ω : Type*) (_ : MeasurableSpace Ω) (P : Measure Ω)
-      (_ : IsProbabilityMeasure P) (ξ : ℝ≥0 → Ω → ℝ × ℝ) (fire : ℕ → Ω → ℝ≥0∞),
-      p.IsSavannaPDMP P ξ fire π (Measure.dirac z₀))
-    ∧ (∀ f : Lp ℝ 1 densityMeasure, IsDensity densityMeasure f →
-      ∃ (Ω : Type*) (_ : MeasurableSpace Ω) (P : Measure Ω)
-      (_ : IsProbabilityMeasure P) (ξ : ℝ≥0 → Ω → ℝ × ℝ) (fire : ℕ → Ω → ℝ≥0∞),
-      p.IsSavannaPDMP P ξ fire π
-        (densityMeasure.withDensity fun z => ENNReal.ofReal (⇑f z)))
-    ∧ (∃ Pops : ℝ≥0 → (Lp ℝ 1 densityMeasure →ₗ[ℝ] Lp ℝ 1 densityMeasure),
-      IsStochasticSemigroup densityMeasure Pops ∧
-      (∀ f : Lp ℝ 1 densityMeasure, IsDensity densityMeasure f →
-        p.IsWeakFokkerPlanckSolution Pops f) ∧
-      ∀ f : Lp ℝ 1 densityMeasure, IsDensity densityMeasure f →
-        ∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-          (ξ : ℝ≥0 → Ω → ℝ × ℝ) (fire : ℕ → Ω → ℝ≥0∞),
-          p.IsSavannaPDMP P ξ fire π
-            (densityMeasure.withDensity fun z => ENNReal.ofReal (⇑f z)) →
-          ∀ t : ℝ≥0, Measure.map (ξ t) P =
-            densityMeasure.withDensity fun z => ENNReal.ofReal (⇑(Pops t f) z))
-    ∧ (∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-        (ξ : ℝ≥0 → Ω → ℝ × ℝ) (fire : ℕ → Ω → ℝ≥0∞) (w₀ : ℝ),
-        0 ≤ w₀ → w₀ ≤ 1 →
-        p.IsSavannaPDMP P ξ fire π (Measure.dirac (w₀, 0)) →
-        (∀ᵐ ω ∂P, ∀ t : ℝ≥0, (ξ t ω).2 = 0)
-        ∧ (∀ᵐ ω ∂P, ∀ n : ℕ, 1 ≤ n → fire n ω = ∞)
-        ∧ (0 < w₀ → ∀ᵐ ω ∂P,
-          Tendsto (fun t : ℝ≥0 => (ξ t ω).1) atTop (𝓝 1)))
-    ∧ (∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-        (ξ : ℝ≥0 → Ω → ℝ × ℝ) (fire : ℕ → Ω → ℝ≥0∞),
-        p.IsSavannaPDMP P ξ fire π (Measure.dirac (1, 0)) →
-        ∀ t : ℝ≥0, Measure.map (ξ t) P = Measure.dirac (1, 0))
-    ∧ (∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-        (ξ : ℝ≥0 → Ω → ℝ × ℝ) (fire : ℕ → Ω → ℝ≥0∞),
-        p.IsSavannaPDMP P ξ fire π (Measure.dirac (0, 0)) →
-        ∀ t : ℝ≥0, Measure.map (ξ t) P = Measure.dirac (0, 0))
-    ∧ (∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-        (ξ : ℝ≥0 → Ω → ℝ × ℝ) (fire : ℕ → Ω → ℝ≥0∞) (g₀ : ℝ),
-        0 < g₀ → g₀ ≤ 1 →
-        p.IsSavannaPDMP P ξ fire π (Measure.dirac (0, g₀)) →
-        ∀ᵐ ω ∂P, (∀ t : ℝ≥0, (ξ t ω).1 = 0) ∧ ∀ t : ℝ≥0, 0 < (ξ t ω).2)
 
 end Params
 
