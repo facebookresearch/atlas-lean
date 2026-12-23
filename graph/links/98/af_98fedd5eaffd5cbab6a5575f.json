@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/two-process-bakery-algorithm/fair.md"}], "id": "af_98fedd5eaffd5cbab6a5575f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.Bakery.Fair"}}]}

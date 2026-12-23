@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-03/fg-partial-likelihood.md"}], "id": "af_535f5157f6016fd3f2cb50ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.fgPartialLikelihood"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/linear-simplex-face-chain/dist-face-barycenter-le.md"}], "id": "af_51d54886325881abf11d8041", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.dist_faceBarycenter_le"}}]}

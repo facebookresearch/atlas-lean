@@ -12,7 +12,7 @@ Rank similarity allows the two ranks to differ for an individual; it requires th
 
 ## Remarks
 
-The source's claims beyond the statement above. Chernozhukov and Hansen (2005), Section 2.3: "Condition A1 restates the basic Skorohod representation (2.5) of potential outcomes with strict monotonicity imposed on the QTR function."
+The source's claims beyond the statement above. Chernozhukov and Hansen (2005), Section 2.3: Condition A1 repeats the potential-outcomes Skorohod representation (2.5), now with the QTR function required to be strictly monotone.
 
 ## Expansion
 

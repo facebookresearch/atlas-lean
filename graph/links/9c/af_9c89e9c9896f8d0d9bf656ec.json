@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/direct-sum-right-linear-equiv.md"}], "id": "af_9c89e9c9896f8d0d9bf656ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.directSumRightLinearEquiv"}}]}

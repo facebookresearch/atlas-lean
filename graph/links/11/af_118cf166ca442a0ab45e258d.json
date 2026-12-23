@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/nonempty-positional-strategy.md"}], "id": "af_118cf166ca442a0ab45e258d", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.nonempty_positionalStrategy"}}]}

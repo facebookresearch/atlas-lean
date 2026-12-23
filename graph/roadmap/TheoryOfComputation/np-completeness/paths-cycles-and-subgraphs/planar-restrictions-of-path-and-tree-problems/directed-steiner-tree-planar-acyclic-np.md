@@ -16,7 +16,7 @@ The proof has two independent parts: [DIRECTED STEINER TREE in planar acyclic gr
 - [DIRECTED STEINER TREE in planar acyclic graphs with equal weights belongs to NP](directed-steiner-tree-planar-acyclic-mem.md)
 - [SAT reduces to DIRECTED STEINER TREE in planar acyclic graphs with equal weights](sat-dec-poly-many-one-red-directed-stein.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

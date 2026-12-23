@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/exact-solutions/free-energy.md"}], "id": "af_e994c42cbfb1af3e8fac77cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Analysis.IsingChainTransferMatrixWanted.freeEnergy"}}]}

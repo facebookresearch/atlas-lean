@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/ill-posed-problems-and-regularization/landweber-discrepancy/is-landweber-discrepancy.md"}], "id": "af_09974ea78954aea06f186949", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.IsLandweberDiscrepancy"}}]}

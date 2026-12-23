@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-laws-with-a-fixed-mean-constraint/geometric-mean-iff.md"}], "id": "af_ce564ff91a67845069b26368", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FixedLogMean.geometric_mean_iff"}}]}

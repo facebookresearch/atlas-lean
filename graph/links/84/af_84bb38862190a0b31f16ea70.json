@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/cherry-and-pitchfork-statistics-of-ranked-trees/pitchforks-2.md"}], "id": "af_84bb38862190a0b31f16ea70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.RankedHistory.pitchforks"}}]}

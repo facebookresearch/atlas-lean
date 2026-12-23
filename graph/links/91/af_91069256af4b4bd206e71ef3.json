@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/lattices-and-point-patterns/crystallography/unit-cells-and-bravais-types/lattice-eq-iff-gl.md"}], "id": "af_91069256af4b4bd206e71ef3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.lattice_eq_iff_gl"}}]}

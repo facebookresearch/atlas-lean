@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/braun-tree-arrays/complete-iff-min-height-eq-height.md"}], "id": "af_71d8691abc1cff9beb1376d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.complete_iff_minHeight_eq_height"}}]}

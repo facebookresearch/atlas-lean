@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/product-test-hardwiring/copies.md"}], "id": "af_3a1e49f53c1b1613bb52a130", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.ProductTestHardwiring.copies"}}]}

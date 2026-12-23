@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/vectors-of-signed-measures/i-sup-e-norm-sub-le-etv-dist.md"}], "id": "af_44ceee03e22bf9efb9d8627e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.SignedMeasure.iSup_eNorm_sub_le_etvDist"}}]}

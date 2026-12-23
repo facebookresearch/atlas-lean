@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cartesian-monoidal/prod-is-limit.md"}], "id": "af_e2af3898490ece378c66f3da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.prodIsLimit"}}]}

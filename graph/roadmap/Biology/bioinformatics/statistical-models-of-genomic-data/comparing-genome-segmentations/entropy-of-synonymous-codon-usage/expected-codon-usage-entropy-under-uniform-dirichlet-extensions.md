@@ -25,7 +25,7 @@ For the discrete partition $\beta=\mathcal D$ (all $|B|=1$) this reduces to $\ma
 Statement prerequisites:
 
 - [Entropy deficit of codon usage as a Kullback divergence](entropy-deficit-of-codon-usage-as-a-kullback-divergence.md)
-- [Dirichlet distribution](../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Sources
 

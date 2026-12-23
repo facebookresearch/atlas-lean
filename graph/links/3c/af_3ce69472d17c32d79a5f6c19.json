@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/not-orbit-finite-split-set.md"}], "id": "af_3ce69472d17c32d79a5f6c19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.Rationals.not_orbitFinite_splitSet"}}]}

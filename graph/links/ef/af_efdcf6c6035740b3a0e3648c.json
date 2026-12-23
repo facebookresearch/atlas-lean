@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/mirror-descent-exists-le-sqrt.md"}], "id": "af_efdcf6c6035740b3a0e3648c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MirrorDescent.mirror_descent_exists_le_sqrt"}}]}

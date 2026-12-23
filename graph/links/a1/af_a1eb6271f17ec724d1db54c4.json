@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/coresets-for-directional-width/directional-width-nonneg.md"}], "id": "af_a1eb6271f17ec724d1db54c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.directionalWidth_nonneg"}}]}

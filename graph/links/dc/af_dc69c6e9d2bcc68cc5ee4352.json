@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/von-neumann-morgenstern-expected-utility-theorem/mem-upper-mixture-contour-iff.md"}], "id": "af_dc69c6e9d2bcc68cc5ee4352", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExpectedUtility.mem_upperMixtureContour_iff"}}]}
