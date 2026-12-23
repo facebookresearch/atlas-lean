@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PlanarDegreeFourThreeColorabilityDefs
+public import CSLibExt.Complexity.NPComplete.PlanarDegreeFourThreeColorabilitySatDecPolyManyOneRedPlanarDegreeFourThreeColorability
 
 @[expose] public section
 
@@ -55,14 +56,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted planarDegreeFourThreeColorability_mem_NP :
     planarDegreeFourThreeColorabilityDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PLANAR GRAPH 3-COLORABILITY (maximum degree 4).** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Garey, Johnson and
-Stockmeyer (1976). -/
-public theorem_wanted satDec_polyManyOneRed_planarDegreeFourThreeColorability :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec planarDegreeFourThreeColorabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarDegreeFourThreeColorability
