@@ -15,13 +15,15 @@ Assume, as Benton, Deligiannidis, and Doucet do:
 2. (**Assumption 2, unique smooth flows.**) For every starting point $x \in \mathbb{R}^d$ and every starting time $s \in [0, 1]$ there is exactly one flow $(Y^x_{s,t})_{t \in [s,1]}$ with velocity field $v_t$ and $Y^x_{s,s} = x$, and exactly one flow $(Z^x_{s,t})_{t \in [s,1]}$ with velocity field $u_t$ and $Z^x_{s,s} = x$. Both flows are continuously differentiable functions of $(x, s, t)$.
 3. (**Assumption 3, regularity of the learned field.**) $v_t(x)$ is differentiable in $t$ and in $x$, and at every time $t \in (0, 1)$ the map $x \mapsto v_t(x)$ is Lipschitz with a constant $L_t$.
 
+Assume in addition that $t \mapsto L_t$ is Lebesgue integrable on $(0, 1)$.
+
 Then the terminal Wasserstein-2 distance satisfies (Benton, Deligiannidis, and Doucet, Theorem 1, under Assumptions 1–3):
 
 $$
 W_2(\hat{p}_1, p_1) \le \exp\!\left(\int_{0}^{1} L_s \, ds\right) \varepsilon.
 $$
 
-The proof differentiates $g(t) = \mathbb{E}[\|\hat{X}_t - X_t\|_2^2]$ under the synchronous coupling $X_0 = \hat{X}_0$, applies Cauchy–Schwarz and $L_t$-Lipschitzness of $v_t$ to obtain $g'(t) \le 2 L_t g(t) + 2 \sqrt{g(t)} \delta(t)$ (where $\delta(t)^2 = \mathbb{E}[\|v_t(X_t) - u_t(X_t)\|_2^2]$), integrates by Grönwall's inequality, and bounds $\int_0^1 \delta(s)\, ds \le \varepsilon$ by Cauchy–Schwarz.
+The proof of Benton, Deligiannidis, and Doucet (arXiv:2305.16860v2 (2024), Section 3.1, p. 5) bounds the distance of the two flows for each starting point $x$ before it averages over $x$. Write $Z_s = Z^x_{0,s}$, and let $\nabla_x Y^x_{s,t}$ be the Jacobian matrix of $x \mapsto Y^x_{s,t}$. The Alekseev–Gröbner formula (their Proposition 2) gives $Y^x_{0,t} - Z^x_{0,t} = \int_0^t \nabla_x Y^{Z_s}_{s,t} \bigl(v_s(Z_s) - u_s(Z_s)\bigr)\, ds$. From $Y^x_{s,t} = x + \int_s^t v_r(Y^x_{s,r})\, dr$ and the Lipschitz bound of item 3, Grönwall's lemma with the coefficient $L_t$ bounds the operator norm of $\nabla_x Y^x_{s,t}$, taken for the Euclidean norm, by $\exp\bigl(\int_s^t L_r\, dr\bigr) \le K$, where $K = \exp\bigl(\int_0^1 L_r\, dr\bigr)$. At $t = 1$ this gives $\|Y^x_{0,1} - Z^x_{0,1}\|_2 \le K \int_0^1 \|v_s(Z_s) - u_s(Z_s)\|_2\, ds$. For $x = X_0 \sim p_0$ the left side is $\|\hat{X}_1 - X_1\|_2$ and $Z_s = X_s$; squaring and taking expectations, they get $\mathbb{E}[\|\hat{X}_1 - X_1\|_2^2] \le K^2 \int_0^1 \mathbb{E}[\|v_s(X_s) - u_s(X_s)\|_2^2]\, ds \le K^2 \varepsilon^2$, and they conclude with $W_2(\hat{p}_1, p_1) \le \mathbb{E}[\|\hat{X}_1 - X_1\|_2^2]^{1/2}$.
 
 ## Depends on
 
