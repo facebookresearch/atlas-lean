@@ -19,36 +19,36 @@ open MetaMathlibExt MathlibExt.NumberTheory.JosephusWanted
 private theorem three_values : josephus 3 3 = 2 ∧ josephus 3 4 = 1 ∧
     josephus 3 5 = 4 ∧ josephus 3 6 = 1 := by
   have h1 := josephus_one 3
-  have h2 := josephus_succ 3 1 (by decide) (by decide)
+  have h2 := josephus_succ 3 1
   norm_num [h1] at h2
-  have h3 := josephus_succ 3 2 (by decide) (by decide)
+  have h3 := josephus_succ 3 2
   norm_num [h2] at h3
-  have h4 := josephus_succ 3 3 (by decide) (by decide)
+  have h4 := josephus_succ 3 3
   norm_num [h3] at h4
-  have h5 := josephus_succ 3 4 (by decide) (by decide)
+  have h5 := josephus_succ 3 4
   norm_num [h4] at h5
-  have h6 := josephus_succ 3 5 (by decide) (by decide)
+  have h6 := josephus_succ 3 5
   norm_num [h5] at h6
   exact ⟨h3, h4, h5, h6⟩
 
 private theorem four_values : josephus 4 6 = 5 ∧ josephus 4 7 = 2 ∧
     josephus 4 8 = 6 ∧ josephus 4 9 = 1 := by
   have h1 := josephus_one 4
-  have h2 := josephus_succ 4 1 (by decide) (by decide)
+  have h2 := josephus_succ 4 1
   norm_num [h1] at h2
-  have h3 := josephus_succ 4 2 (by decide) (by decide)
+  have h3 := josephus_succ 4 2
   norm_num [h2] at h3
-  have h4 := josephus_succ 4 3 (by decide) (by decide)
+  have h4 := josephus_succ 4 3
   norm_num [h3] at h4
-  have h5 := josephus_succ 4 4 (by decide) (by decide)
+  have h5 := josephus_succ 4 4
   norm_num [h4] at h5
-  have h6 := josephus_succ 4 5 (by decide) (by decide)
+  have h6 := josephus_succ 4 5
   norm_num [h5] at h6
-  have h7 := josephus_succ 4 6 (by decide) (by decide)
+  have h7 := josephus_succ 4 6
   norm_num [h6] at h7
-  have h8 := josephus_succ 4 7 (by decide) (by decide)
+  have h8 := josephus_succ 4 7
   norm_num [h7] at h8
-  have h9 := josephus_succ 4 8 (by decide) (by decide)
+  have h9 := josephus_succ 4 8
   norm_num [h8] at h9
   exact ⟨h6, h7, h8, h9⟩
 

@@ -60,7 +60,7 @@ def IsHighExtremal (k m : ℕ) : Prop := IsLowExtremal k (m + 1)
 range bound makes $m$ low extremal exactly when $J_k(m) \le k - 1$. -/
 theorem isLowExtremal_iff_le {k m : ℕ} (hk : 2 ≤ k) (hm : 1 ≤ m) :
     IsLowExtremal k m ↔ MetaMathlibExt.josephus k m ≤ k - 1 :=
-  ⟨fun h => h.2, fun h => ⟨(MetaMathlibExt.josephus_range k m hk hm).1, h⟩⟩
+  ⟨fun h => h.2, fun h => ⟨(MetaMathlibExt.josephus_range k m hm).1, h⟩⟩
 
 open MetaMathlibExt in
 /-- **High extremality and wrap-around.** For $k \ge 2$ and $m \ge 2k - 3$, the point $m$
@@ -77,7 +77,7 @@ theorem isHighExtremal_iff_lt_add {k m : ℕ} (hk : 2 ≤ k) (hm : 2 * k - 3 ≤
     rw [hno, Nat.mul_one] at hj
     omega
   · intro h
-    have hle := (josephus_range k m hk hmpos).2
+    have hle := (josephus_range k m hmpos).2
     have hwrap : 1 * (m + 1) + 1 ≤ josephus k m + k ∧
         josephus k m + k ≤ (1 + 1) * (m + 1) := by
       simp only [Nat.one_mul, Nat.reduceAdd]
@@ -107,7 +107,7 @@ theorem josephus_add_eq_of_high (k ne m : ℕ)
     -- The floor bound ensures that adding k once more stays within the new circle.
     have hstep := (Nat.le_div_iff_mul_le (by omega : 0 < k - 1)).mp hm
     rw [Nat.mul_sub, Nat.mul_one, Nat.mul_comm (m + 1) k, Nat.mul_succ] at hstep
-    rw [Nat.add_succ, MetaMathlibExt.josephus_succ k _ hk (by omega), ih (by omega),
+    rw [Nat.add_succ, MetaMathlibExt.josephus_succ k _, ih (by omega),
       Nat.mul_succ, Nat.mod_eq_of_lt (by omega)]
     omega
 
@@ -167,7 +167,7 @@ theorem josephus_next_high_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3
   obtain ⟨hj₁, hjd⟩ := hj
   have hcross := (isHighExtremal_iff_lt_add hk hne).1 hh
   have hstart : j = josephus k ne + k - (ne + 1) := by
-    have hupper := (josephus_range k ne hk hne₁).2
+    have hupper := (josephus_range k ne hne₁).2
     simpa only [Nat.one_mul] using josephus_succ_eq_sub k ne 1 hk hne₁ (by
       simp only [Nat.one_mul, Nat.reduceAdd]
       omega)
@@ -280,7 +280,7 @@ theorem josephus_next_low_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3 
   have hd : 0 < d := by dsimp only [d]; omega
   have hdne : d ≤ ne := by dsimp only [d]; omega
   have hn : 1 ≤ ne := by omega
-  obtain ⟨hjpos, hjne⟩ : 1 ≤ j ∧ j ≤ ne := josephus_range k ne hk hn
+  obtain ⟨hjpos, hjne⟩ : 1 ≤ j ∧ j ≤ ne := josephus_range k ne hn
   have hjd : j ≤ d := (isLowExtremal_iff_le hk hn).1 hl
   have hs : s < d := Nat.mod_lt _ hd
   have hqs : s + d * q = ne - j := Nat.mod_add_div _ _

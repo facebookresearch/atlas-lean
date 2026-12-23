@@ -39,7 +39,7 @@ public theorem josephus_succ_eq_sub (k n ℓ : ℕ) (hk : 2 ≤ k)
   have hsplit : MetaMathlibExt.josephus k n + k - 1 = ℓ * (n + 1) + r := by
     dsimp [r]
     omega
-  rw [MetaMathlibExt.josephus_succ k n hk hn, hsplit, Nat.mul_add_mod_self_right,
+  rw [MetaMathlibExt.josephus_succ k n, hsplit, Nat.mul_add_mod_self_right,
     Nat.mod_eq_of_lt hr]
   dsimp [r]
   omega
