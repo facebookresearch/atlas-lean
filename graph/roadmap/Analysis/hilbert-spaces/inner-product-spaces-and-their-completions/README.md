@@ -1,6 +1,7 @@
 # Inner product spaces and their completions
 
 - [Positive-definite real or complex inner product](complex-inner-product-and-its-induced-norm.md)
+- [Self-pairing as a squared seminorm](self-pairing-as-a-squared-seminorm.md)
 - [Parallelogram law for a norm](parallelogram-law-for-a-complex-norm.md)
 - [Parallelogram law for a seminorm induced by a Hermitian form](parallelogram-law-for-induced-seminorms.md)
 - [Polarization identity for a real or complex inner product](complex-polarization-of-the-norm.md)
