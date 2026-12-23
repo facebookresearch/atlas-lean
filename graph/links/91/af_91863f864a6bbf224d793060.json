@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/norm-linear-solution-operator-le.md"}], "id": "af_91863f864a6bbf224d793060", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.norm_linearSolutionOperator_le"}}]}

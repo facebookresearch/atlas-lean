@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/van-genuchten-water-retention-curve/van-genuchten-se-zero-head.md"}], "id": "af_2796309ef3b5e4a395a8d4b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.vanGenuchtenSe_zero_head"}}]}

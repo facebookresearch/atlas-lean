@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/pointwise-limits-and-colimits/pointwise-colimit-reflection/is-pushout-iff-evaluation.md"}], "id": "af_ffacf20a570e9b063b7f518c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.isPushout_iff_evaluation"}}]}

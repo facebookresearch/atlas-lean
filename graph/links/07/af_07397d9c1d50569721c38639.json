@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/voronoi-diagrams/i-union-voronoi-diagram.md"}], "id": "af_07397d9c1d50569721c38639", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.iUnion_voronoiDiagram"}}]}

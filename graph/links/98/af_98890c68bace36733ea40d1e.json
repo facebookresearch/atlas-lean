@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/rings-and-fields/domain.md"}], "id": "af_98890c68bace36733ea40d1e", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "IsDomain", "module": "Mathlib.Algebra.Ring.Defs"}}]}

@@ -4,12 +4,21 @@ Let $\sigma^+$ be a rooted metric species tree on a taxon set $X$, with internal
 
 ## Depends on
 
+- [Species tree](../species-tree.md)
+- [Restrict Tree](../restrict-tree.md)
+- [Gene Tree](../gene-tree.md)
+- [Unrooted Topology](../unrooted-topology.md)
 - [The multispecies coalescent](../gene-tree-prob.md)
+
+## Proof depends on
+
+- [Independent taxon deletion commutes with the multispecies coalescent](../gene-tree-prob-restrict-clusters.md)
+- [Restrict Clusters](../restrict-clusters.md)
 
 ## Expansion
 
-1. Restriction of a rooted metric species tree to a subset of taxa, with the lengths of merged edges added.
-2. The marginalization identity of Lemma 5, from the description of the multispecies coalescent population by population.
+1. Show that unrooting commutes with restriction: the [unrooted topology](../unrooted-topology.md) of the [restricted gene tree](../restrict-clusters.md) on $S$ is $T(S)$, where $T$ is the unrooted topology of the gene tree on $X$ (Allman, Degnan and Rhodes, Section 4.3, before Lemma 5).
+
 
 ## Sources
 

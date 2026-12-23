@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/matching/matching-map-zero-arrow-iso.md"}], "id": "af_680c726e416c7d1de0f763a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.matchingMapZeroArrowIso"}}]}

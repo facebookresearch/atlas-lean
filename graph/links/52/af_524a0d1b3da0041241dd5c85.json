@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/is-min-on-const-mul-icc-iff.md"}], "id": "af_524a0d1b3da0041241dd5c85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.isMinOn_const_mul_Icc_iff"}}]}

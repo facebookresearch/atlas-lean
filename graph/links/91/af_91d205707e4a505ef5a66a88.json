@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/satisfiable-in.md"}], "id": "af_91d205707e4a505ef5a66a88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.SubintervalLogic.SatisfiableIn"}}]}

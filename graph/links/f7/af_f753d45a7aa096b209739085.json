@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/null-space/raw-inner-eq-zero-of-self-eq-zero.md"}], "id": "af_f753d45a7aa096b209739085", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.rawInner_eq_zero_of_self_eq_zero"}}]}

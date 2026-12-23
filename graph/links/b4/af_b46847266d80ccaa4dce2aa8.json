@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-splitting/is-split-of-projective-images-and-homolo.md"}], "id": "af_b46847266d80ccaa4dce2aa8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isSplit_of_projectiveImagesAndHomology"}}]}

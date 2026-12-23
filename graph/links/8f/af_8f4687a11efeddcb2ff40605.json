@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/derives.md"}], "id": "af_8f4687a11efeddcb2ff40605", "object": [{"location": {"declaration": "Cslib.Automata.PDA.Derives"}}]}

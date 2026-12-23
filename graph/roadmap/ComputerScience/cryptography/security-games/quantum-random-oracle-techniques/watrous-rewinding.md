@@ -14,7 +14,7 @@ When the success probability is input-independent, the circuit $Q$ restricted to
 
 ## Depends on
 
-- [Zero-knowledge interactive proofs](../../signatures-and-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Zero-knowledge interactive proofs](../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 - [Trace distance: metric, operational form and contractivity](../../../../QuantumInformation/quantum-states-distances-and-entropy/remaining-clauses-of-trace-distance-and-contractivity.md)
 
 ## Sources

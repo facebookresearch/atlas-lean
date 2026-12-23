@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/semidefinite-rounding-for-two-variable-csps/sdp-objective-3.md"}], "id": "af_a3996958d442bd70ed479706", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.sdpObjective"}}]}

@@ -8,19 +8,17 @@ $$
 [\Pi, (p_1, p_2, \dots), (f_1, f_2, \dots)] \quad \text{or} \quad [\Pi, (p_1, p_2, \dots), (f_1, f_2, \dots)]_{=}.
 $$
 
-Here $\Pi$ is a word over $\{\exists, \forall, \exists^*, \forall^*\}$ describing a set of quantifier prefixes: $\exists^*$ stands for any finite block of existential quantifiers, and $\forall^3$ abbreviates $\forall\forall\forall$. Each $p_m, f_m \leq \omega$ bounds how many relation symbols and function symbols of arity $m$ may occur, and the subscript $=$ indicates that equality may occur. The class consists of the sentences $Q_1 x_1 \cdots Q_k x_k\, \varphi$ with prefix in $\Pi$, $\varphi$ quantifier-free, and vocabulary within these bounds. The entry $\mathrm{all}$ allows any number of symbols of every arity, and $(0)$ allows none; as a prefix, $\Pi = \mathrm{all}$ allows every prefix. For example, $[\exists^*\forall\exists^*, (\omega, 1), \mathrm{all}]_=$ consists of the sentences $\exists x_1 \cdots \exists x_m \forall y \exists z_1 \cdots \exists z_n\, \varphi$ with $\varphi$ quantifier-free, any number of monadic relation symbols, at most one binary relation symbol and none of higher arity, any function symbols, and equality.
+Here $\Pi$ is a word over $\{\exists, \forall, \exists^*, \forall^*\}$. Each starred quantifier stands for a finite block of that quantifier, possibly empty. The empty word matches only the empty prefix, while $\Pi = \mathrm{all}$ allows every prefix. A power such as $\forall^3$ abbreviates $\forall\forall\forall$.
 
-A class is *decidable* if satisfiability of its sentences is decidable, and *undecidable* otherwise.
+A sentence $Q_1 x_1 \cdots Q_k x_k\, \varphi$ belongs to the class exactly when its prefix matches $\Pi$, its matrix $\varphi$ is quantifier-free and it meets the following vocabulary restrictions. At each arity $m$, at most $p_m$ distinct relation symbols and $f_m$ distinct function symbols may occur, regardless of what other symbols the language provides. Each bound is a natural number or $\omega$ (no restriction). The displayed lists start at arity one; bounds for nullary relations and constants are specified separately and are zero when these symbols are excluded. Omitted trailing entries are zero, so $(0)$ allows no symbols of positive arity, while $\mathrm{all}$ leaves every arity unrestricted. Equality is allowed only with the subscript $=$ and does not count as a relation symbol.
 
-## Depends on
+For example, $[\exists^*\forall\exists^*, (\omega, 1), \mathrm{all}]_=$ consists of the sentences $\exists x_1 \cdots \exists x_m \forall y \exists z_1 \cdots \exists z_n\, \varphi$ with $\varphi$ quantifier-free, any number of monadic relation symbols, at most one binary relation symbol and none of higher arity, any function symbols, and equality.
 
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+For the decision problem, number the relation and function symbols separately by natural numbers at each arity. Encode a sentence as a natural number using its syntax tree, recording the constructors, quantifier kinds, bound-variable indices, and each symbol's arity, index and argument codes. A class is *decidable* if there is a predicate on natural numbers [decidable by a multi-stack machine](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) that holds on the code of each member exactly when that sentence has a model with nonempty domain. The predicate may give either answer on other inputs. The class is *undecidable* otherwise.
 
-## Proof depends on
+## Remarks
 
-None.
-
-## Expansion
+The source's claims beyond the statement above.
 
 By Church and Turing, satisfiability of first-order sentences is undecidable, and the classification sorts every prefix-vocabulary class into decidable and undecidable ones. Among the maximal decidable classes are the Bernays–Schönfinkel class $[\exists^*\forall^*, \mathrm{all}, (0)]_=$, the Gödel class $[\exists^*\forall^2\exists^*, \mathrm{all}, (0)]$ (Gödel, Kalmár, Schütte), the monadic class $[\mathrm{all}, (\omega), (\omega)]$ (Löb; Gurevich) and $[\exists^*\forall\exists^*, \mathrm{all}, \mathrm{all}]$ (Gurevich). Rabin's class $[\mathrm{all}, (\omega), (1)]_=$ and Shelah's class $[\exists^*\forall\exists^*, \mathrm{all}, (1)]_=$ are decidable but contain infinity axioms.
 

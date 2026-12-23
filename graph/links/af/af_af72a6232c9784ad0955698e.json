@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/leading-one-densities/begins-with-one-no-natural-density.md"}], "id": "af_af72a6232c9784ad0955698e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.beginsWithOne_no_natural_density"}}]}

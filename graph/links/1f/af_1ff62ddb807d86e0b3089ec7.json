@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-periodicity-cochains/cochain-periodicity-apply.md"}], "id": "af_1ff62ddb807d86e0b3089ec7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cochainPeriodicity_apply"}}]}

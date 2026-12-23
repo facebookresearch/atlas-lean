@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/four-corner-driver-routings/simple-equilibria.md"}], "id": "af_b45a3aad72044264b81be45b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CornerRouting.simple_equilibria"}}]}

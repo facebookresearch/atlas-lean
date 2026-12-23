@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/descartes-rule-of-signs/mixed-admissible-pairs-realizable.md"}], "id": "af_f6c6b97df2453f2e6c75faab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.DescartesNonrealization.mixedAdmissiblePairsRealizable"}}]}

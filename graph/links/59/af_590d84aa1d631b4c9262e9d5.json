@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/consistent-fault-set/well-formed.md"}], "id": "af_590d84aa1d631b4c9262e9d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ConsistentFaultSet.WellFormed"}}]}

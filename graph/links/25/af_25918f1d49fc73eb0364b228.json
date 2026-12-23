@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/essential-representation/essential-representation-eq-zero-iff.md"}], "id": "af_25918f1d49fc73eb0364b228", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.essentialRepresentation_eq_zero_iff"}}]}

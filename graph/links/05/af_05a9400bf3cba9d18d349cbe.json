@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl/deadlock-boundary-of-infinite-run-ctl/not-state-sat-exists-of-terminal.md"}], "id": "af_05a9400bf3cba9d18d349cbe", "object": [{"location": {"declaration": "Cslib.CTLStar.not_stateSat_exists_of_terminal"}}]}

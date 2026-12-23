@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/cardinal-presentation/exists-bounded-subfunctor-support.md"}], "id": "af_825666fbc78f9e88591a4833", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.exists_bounded_subfunctor_support"}}]}

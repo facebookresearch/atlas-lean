@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/exponential-martingale.md"}], "id": "af_2b627b7c27f0e7ab3d08fc1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsPoissonProcess.exponential_martingale"}}]}

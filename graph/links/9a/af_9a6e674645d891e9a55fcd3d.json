@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependency-reasoning/result-eq-outcome.md"}], "id": "af_9a6e674645d891e9a55fcd3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.FDChase.result_eq_outcome"}}]}
