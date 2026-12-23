@@ -156,8 +156,8 @@ differentiable state function with derivative `z' x` satisfying
 `z' x (F p x) = y p x` for all `p`, `x` (so `ż = y` along every trajectory, for
 every parameter). Then the output vanishes at every equilibrium of every `F p`. -/
 theorem output_eq_zero_of_integral_feedback {P E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] (F : P → E → E) (y : P → E → ℝ) (z : E → ℝ) (z' : E → E →L[ℝ] ℝ)
-    (h : ∀ p x, z' x (F p x) = y p x) (_hz : ∀ x, HasFDerivAt z (z' x) x)
+    [NormedSpace ℝ E] (F : P → E → E) (y : P → E → ℝ) (z' : E → E →L[ℝ] ℝ)
+    (h : ∀ p x, z' x (F p x) = y p x)
     {p : P} {x : E} (hx : F p x = 0) : y p x = 0 := by
   rw [← h, hx, map_zero]
 

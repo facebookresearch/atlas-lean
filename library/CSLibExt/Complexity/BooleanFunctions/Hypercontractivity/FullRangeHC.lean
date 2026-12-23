@@ -58,7 +58,7 @@ noncomputable def frh_perCoordWeight (p u : ℝ) (φ : ConfigSpace ι → Bool) 
 
 /-- The damped total weight is `4p(1-p) ∑ₑ Dₑ(u)`. -/
 theorem frh_lhs_eq {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (φ : ConfigSpace ι → Bool)
-    {u : ℝ} (_hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
+    {u : ℝ} (hu1 : u ≤ 1) :
     (∑ S : Finset ι, 4 * (S.card : ℝ) * (1 - u) ^ (S.card - 1)
         * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2)
       = 4 * (ptn_sigma p) ^ 2 * ∑ e : ι, frh_perCoordWeight p u φ e := by
@@ -248,7 +248,7 @@ theorem frh_martingaleHC_of_openResidue {q : ℝ} (H : frh_openResidue q) :
 
 /-- For `p > 1/2` the hypercontractive range `u ≥ 1 - 4p(1-p)` excludes a nonempty interval near `u
   = 0`. -/
-theorem frh_lowNoise_range_nonempty {p : ℝ} (hp : 1 / 2 < p) (_hp1 : p < 1) :
+theorem frh_lowNoise_range_nonempty {p : ℝ} (hp : 1 / 2 < p) :
     0 < 1 - 4 * p * (1 - p) := by
   have heq : 1 - 4 * p * (1 - p) = (1 - 2 * p) ^ 2 := by ring
   rw [heq]

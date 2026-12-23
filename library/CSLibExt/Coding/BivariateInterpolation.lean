@@ -202,7 +202,7 @@ private theorem exists_bivariate_interpolant_of_card_lt (F : Type*) [Field F]
 
 /-- A nonzero interpolant of `(1, k - 1)`-degree at most `n` exists. -/
 theorem exists_bivariate_interpolant (F : Type*) [Field F] (n : ℕ)
-    (α y : Fin n → F) (k : ℕ) (_hk : 1 ≤ k) :
+    (α y : Fin n → F) (k : ℕ) :
     ∃ Q : F[X][X], Q ≠ 0 ∧
       Cslib.CodingTheory.GuruswamiSudan.WeightedDegLE (k - 1) n Q ∧
       ∀ i, (Q.eval (C (y i))).eval (α i) = 0 := by
@@ -246,12 +246,12 @@ theorem exists_bivariate_interpolant_sqrt (F : Type*) [Field F] (n : ℕ)
 /-- `exists_bivariate_interpolant` transported along
 `Polynomial.Bivariate.equivMvPolynomial`. -/
 theorem exists_bivariate_interpolant_mvPolynomial (F : Type*) [Field F]
-    (n : ℕ) (α y : Fin n → F) (k : ℕ) (hk : 1 ≤ k) :
+    (n : ℕ) (α y : Fin n → F) (k : ℕ) :
     ∃ Q : MvPolynomial (Fin 2) F, Q ≠ 0 ∧
       (∀ d ∈ Q.support, d 0 + (k - 1) * d 1 ≤ n) ∧
       ∀ i, MvPolynomial.eval ![α i, y i] Q = 0 := by
   obtain ⟨Q', hQ0, hQdeg, hQvan⟩ :=
-    exists_bivariate_interpolant F n α y k hk
+    exists_bivariate_interpolant F n α y k
   unfold Cslib.CodingTheory.GuruswamiSudan.WeightedDegLE at hQdeg
   refine ⟨(Polynomial.Bivariate.equivMvPolynomial F) Q', ?_, ?_, ?_⟩
   · intro hcon
