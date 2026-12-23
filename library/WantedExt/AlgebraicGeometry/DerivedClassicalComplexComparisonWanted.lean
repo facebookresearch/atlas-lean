@@ -113,17 +113,6 @@ def_wanted classical_coefficient_map_system (k : Type u) [CommRing k]
   CoefficientMapSystem Z
 
 
-/-- A native coefficient-perfect vertex yields an actual bounded projective affine presentation. -/
-theorem_wanted classical_vertex_is_affine_perfect (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
-    (P : StrictPerfectSystem N S) (A : CommAlgCat.{u} k)
-    (C : OrdinaryCoefficientSource N A) (V : OrdinaryModuleSource C)
-    (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
-    (J : AffineEtaleModuleSource O (ordinaryRing A))
-    (E : ((underivedModuliFunctor R P).obj A) _⦋0⦌) :
-  IsAffinePerfect J (vertexEtaleDerived r P A V J E)
-
 /-- Construct the classical groupoid comparison, fixing every actual vertex and edge image. -/
 def_wanted classical_complex_groupoid_comparison (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
