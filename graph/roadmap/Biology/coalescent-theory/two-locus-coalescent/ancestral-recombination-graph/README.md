@@ -11,3 +11,6 @@
 - [SINGER](singer.md)
 - [Statistics derived from ancestral recombination graphs](arg-derived-applications.md)
 - [Gene conversion and bacterial recombination in the ancestral graph](gene-conversion-and-bacterial-import.md)
+- [Gene conversion on ancestral material](gene-conversion-tract.md)
+- [Start and length of an informative gene conversion](informative-gene-conversion.md)
+- [Time and type of the next ancestral event with conversion and crossover](conversion-and-crossover-event-law.md)
