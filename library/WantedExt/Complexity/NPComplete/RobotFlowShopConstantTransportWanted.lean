@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.RobotFlowShopConstantTransportDefs
+public import CSLibExt.Complexity.NPComplete.RobotFlowShopConstantTransportSatDecPolyManyOneRedRobotFlowShopConstantTransport
 
 @[expose] public section
 
@@ -65,13 +66,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 checkable in polynomial time. -/
 public theorem_wanted robotFlowShopConstantTransport_mem_NP :
     robotFlowShopConstantTransportDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to F2;R1|t_j=T|C_max.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Hurink and Knust (2001), Theorem 1; Kise (1991). -/
-public theorem_wanted satDec_polyManyOneRed_robotFlowShopConstantTransport :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec robotFlowShopConstantTransportDec
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopConstantTransport
