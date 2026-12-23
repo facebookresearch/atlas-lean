@@ -2,7 +2,7 @@
 
 Specific undecidable problems and the reductions proving them undecidable: the Post correspondence problem and its variants, string rewriting, undecidable questions about context-free grammars (ambiguity, intersection, universality, regularity), and emptiness of linear bounded automata.
 
-- [Diophantine sets and Hilbert's tenth problem](diophantine-sets-and-hilbert-s-tenth-problem/README.md)
+- [Hilbert's tenth problem: solvability of Diophantine equations](diophantine-sets-and-hilbert-s-tenth-problem/README.md)
 - [Emptiness problem for linear bounded automata](emptiness-problem-for-linear-bounded-automata/README.md)
 - [Post correspondence problem](post-correspondence-problem/README.md)
 - [Intersection problem for context-free languages](intersection-problem-for-context-free-languages/README.md)

@@ -10,6 +10,7 @@ Classical algebraic geometry of affine and projective varieties: hypersurfaces a
 - [Tangent spaces, multiplicities and jet schemes](tangent-spaces-multiplicities-and-jets/README.md)
 - [Factoriality of nodal hypersurfaces in four-dimensional projective space](factoriality-of-nodal-hypersurfaces-in-four-dime/README.md)
 - [Affine varieties and polynomial maps](affine-varieties-and-polynomial-maps/README.md)
+- [Hilbert's fifteenth problem: rigorous foundation of Schubert's enumerative calculus](hilbert-s-fifteenth-problem/README.md)
 - [Topological reconstruction of varieties](topological-reconstruction-of-varieties/README.md)
 - [Tropical varieties](tropical-varieties/README.md)
 - [Undecidable problems for algebraic varieties](undecidable-problems-for-varieties/README.md)

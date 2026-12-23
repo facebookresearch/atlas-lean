@@ -36,3 +36,5 @@
 - [Essential dimension of the symmetric group on four letters](ed-sn-four-wanted.md)
 - [Essential dimension of the symmetric group on six letters](ed-sn-six-wanted.md)
 - [Essential dimension of the symmetric group on seven letters](ed-sn-seven-wanted.md)
+- [Resolvent degree](resolvent-degree.md)
+- [The resolvent degree of the general polynomial of degree seven](resolvent-degree-of-the-general-septic.md)
