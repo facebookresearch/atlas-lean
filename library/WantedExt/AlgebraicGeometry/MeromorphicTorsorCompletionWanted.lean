@@ -14,6 +14,7 @@ public import MathlibExt.AlgebraicGeometry.AnalyticProObjectSites
 public import MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletionGenericRefinementComp
 public import MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletionGenericRefinementIdentity
 public import MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletionPositiveRefinementIdentity
+public import MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletionRefineIntegralFrame
 
 /-!
 # Source constructions for actual meromorphic torsor completion
@@ -97,19 +98,6 @@ public def_wanted sourceRefinementCoefficients (p : ℕ) [Fact p.Prime]
     (E : Type) [Field E] {X D : ESpace p E}
     (d : D ⟶ X) (U : Puncture p E d) (Q Q' : PoleChart p E d U)
     (r : PoleRefinement p E d U Q Q') : CoefficientRefinement p E d U Q Q' r
-
-/-- Refinement of an integral frame: for a prime $p$, a group scheme $G$ over a field $E$ with
-torsor descent `H`, a map $d : D \to X$ of $E$-spaces with a puncture `U`, a refinement $r$ of a
-pole chart `Q` by a pole chart `Q'` at `U`, a $G$-bundle $N$ on $X$ and an integral frame `f` of $N$
-over `Q`: an integral frame of $N$ over `Q'` whose value on every test of `Q'` is the value of `f`
-on the same test regarded over `Q` through $r$. -/
-public def_wanted refineIntegralFrame (p : ℕ) [Fact p.Prime]
-    (E : Type) [Field E] (G : Over (Spec (.of E))) [GrpObj G]
-    (H : ∀ V : ESpace p E, GroupDescent p E G V)
-    {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
-    (Q Q' : PoleChart p E d U) (r : PoleRefinement p E d U Q Q')
-    (N : Bundles p E G H X) (f : IntegralFrame p E G H d U Q N) :
-    RefinedFrame p E d U Q Q' r G H N f
 
 /-- Restriction square for formal torsors: for a prime $p$, a field $E$, a map $d : D \to X$ of
 $E$-spaces with a puncture `U` and a refinement $r$ of a pole chart `Q` by `Q'` with coefficient
