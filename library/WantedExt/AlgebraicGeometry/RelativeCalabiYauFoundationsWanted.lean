@@ -103,9 +103,6 @@ def_wanted negative_cyclic_left_cy_map (k : Type u) [Field k] (C : DGCat k)
     (E : TraceEvaluationModel P I T) (N : NegativeTraceModel T) (R : NegativeProjectionModel N)
     (n : ℤ) (a : NegativeCYClass N n) : LeftCYMapModel E R n a
 
-/-- The projective module shift has every value and all homogeneous actions fixed. -/
-def_wanted dg_module_shift (k : Type u) [Field k] (C : DGCat k)
-    (M : DGDerivedModules k C) (n : ℤ) : CofibrantShiftModel M n
 
 /-- The projective module cone retains its actual native cochain matrix in every point and arrow. -/
 def_wanted dg_module_cone (k : Type u) [Field k] (C : DGCat k)
