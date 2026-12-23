@@ -31,7 +31,18 @@ website or paper prose. Exact source excerpts are kept in private review evidenc
 module
 
 public import Mathlib.Data.Nat.Prime.Defs
-public import Batteries.Util.ProofWanted
+
+/-!
+# Prime residue classes modulo seven: definitions
+
+The definition used by the statements of `WantedExt.NumberTheory.OeisA79727Wanted`, moved here
+unchanged from the former `WantedExt.NumberTheory.OeisA3625Wanted` so that their proofs can import
+it.
+
+Kept word for word from the former `WantedExt.NumberTheory.OeisA3625Wanted`: the comments before
+`module` and the module documentation below. They describe that module; any statement they record
+as deferred there is not proved here.
+-/
 
 @[expose] public section
 

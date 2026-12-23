@@ -32,7 +32,19 @@ module
 
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Batteries.Util.ProofWanted
+
+/-!
+# Apéry binomial sums: definitions
+
+The definitions used by the statements of `WantedExt.NumberTheory.OeisA357506Wanted`,
+`WantedExt.NumberTheory.OeisA357958Wanted` and `WantedExt.NumberTheory.OeisA357960Wanted`, moved
+here unchanged from the former `WantedExt.NumberTheory.AperySumsWanted` so that their proofs can
+import them.
+
+Kept word for word from the former `WantedExt.NumberTheory.AperySumsWanted`: the comments before
+`module` and the module documentation below. They describe that module; any statement they record
+as deferred there is not proved here.
+-/
 
 @[expose] public section
 
