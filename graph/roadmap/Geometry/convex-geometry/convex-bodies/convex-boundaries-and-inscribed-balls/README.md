@@ -4,6 +4,8 @@ The local bending of a smooth surface can determine the global shape of its encl
 
 - [When local bending determines a convex side](convex-side.md)
 - [A smooth strictly convex boundary is a graph along a recession direction](rays-and-graphs.md)
+- [Area of the image of an injective Gauss map](area-of-injective-gauss-map.md)
+- [The Gauss map of a positively curved compact convex boundary](gauss-map-of-a-compact-convex-boundary.md)
 - [Supporting directions and total Gaussian curvature](support-directions.md)
 - [Comparing exterior routes with travel along the boundary](exterior-routes.md)
 - [How little space a curvature-controlled boundary can enclose](small-inballs.md)
