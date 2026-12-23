@@ -10,7 +10,7 @@ Let $k^{(n)}_{xy}$ be the entries of $K^n$. *Local survival* at $x$ means $x$ is
 
 $$\lambda\,\limsup_{n\to\infty}\bigl(k^{(n)}_{xx}\bigr)^{1/n} > 1, \qquad\text{so}\qquad \lambda_s(x) = \frac{1}{\limsup_n (k^{(n)}_{xx})^{1/n}} = \sup\{\lambda : \Phi(x,x\mid\lambda) < 1\},$$
 
-$\Phi(x,x\mid\lambda)$ being the first-return generating function of the mean matrix.
+$\Phi(x,x\mid\lambda)=\sum_{n\ge1}\varphi^{(n)}_{xx}\lambda^n$ being the first-return generating function of $K=(k_{xy})$, not of the mean matrix $\lambda K$; here $\varphi^{(1)}_{xx}=k_{xx}$ and, for $n\ge2$, $\varphi^{(n)}_{xx}$ is the sum of $k_{xx_1}k_{x_1x_2}\cdots k_{x_{n-1}x}$ over all $x_1,\dots,x_{n-1}\in X\setminus\{x\}$.
 
 **Theorem (global survival).** $\lambda_w(x) \ge 1/\liminf_n\bigl(\sum_y k^{(n)}_{xy}\bigr)^{1/n}$, so the process dies out a.s. below this value; if the discrete-time counterpart (the generation-by-generation BRW with mean matrix $\lambda K$) is an $\mathcal{F}$-BRW in the sense of Bertacchi and Zucca, meaning that there are a finite set $Y$ and a surjection $g:X\to Y$ such that the joint law of the numbers of children an individual at $x$ places in the classes $g^{-1}(j)$, $j\in Y$, depends only on $g(x)$ (for an ageing BRW this holds, for example, when each $\sum_{z\in g^{-1}(j)}r_{xz}(\cdot)$ depends only on $(g(x),j)$; transitive and quasi-transitive BRWs are examples), global survival from $x$ holds iff $\lambda > 1/\liminf_n\bigl(\sum_y k^{(n)}_{xy}\bigr)^{1/n}$.
 
@@ -18,7 +18,7 @@ $\Phi(x,x\mid\lambda)$ being the first-return generating function of the mean ma
 
 ## Expansion
 
-Ageing changes the timing of births but, because lifetimes are Exp(1), each individual's expected lifetime offspring at $y$ is exactly $\lambda k_{xy}$, where $e^{-s}$ is the probability of being alive at age $s$. Survival questions depend only on the embedded generation-by-generation process, a discrete-time BRW with this mean matrix, so the classical spectral-radius criteria transfer with $K$ in place of the constant-rate matrix. Lowering late-life fertility therefore raises the survival thresholds by reducing $k_{xy}$, even when peak fertility is unchanged.
+Ageing changes the timing of births but, because lifetimes are Exp(1), each individual's expected lifetime offspring at $y$ is exactly $\lambda k_{xy}$, where $e^{-s}$ is the probability of being alive at age $s$. Survival questions depend only on the embedded generation-by-generation process, a discrete-time BRW with this mean matrix, so the classical spectral-radius criteria transfer with $K$ in place of the constant-rate matrix. Lowering late-life fertility reduces $k_{xy}$, even when peak fertility is unchanged, so it never lowers the survival thresholds, although they need not strictly rise.
 
 ## Sources
 

@@ -4,7 +4,7 @@ Let a snapshot $\vec x = \{x_1, \dots, x_n\}$ be a Poisson point process on $\Om
 
 $$ L(\theta;\vec x) = \Big(\prod_{i=1}^{n} u(x_i;\theta)\Big)\, \exp\Big(-\int_\Omega u(x;\theta)\, dx\Big) . $$
 
-**Limit of binned posteriors.** If $\mathcal{A}_K$ is a nested sequence of partitions of $\Omega$ whose mesh tends to zero, and $\pi_K(\theta\mid\vec x)$ is the posterior under prior $\pi$ given only the bin counts, then $\pi_K(\theta \mid \vec x) \to L(\theta;\vec x)\pi(\theta)/\int_\Theta L(\vartheta;\vec x)\pi(\vartheta)\,d\vartheta$.
+**Limit of binned posteriors.** If $\mathcal{A}_K$ is a nested sequence of partitions of $\Omega$ into bins whose mesh (the supremum of the bin diameters, not of the bin volumes) tends to zero, the partitions are countable and measurable, $u$ is jointly measurable with finite total intensity for each $\theta\in\Theta$, and $\pi_K(\theta\mid\vec x)$ is the posterior density under prior density $\pi$ given only the bin counts, then for almost every snapshot under the prior predictive law and almost every $\theta$, $\pi_K(\theta \mid \vec x) \to L(\theta;\vec x)\pi(\theta)/\int_\Theta L(\vartheta;\vec x)\pi(\vartheta)\,d\vartheta$.
 
 **Fisher information.** By Campbell's formula $\mathbb{E}\sum_i g(x_i) = \int_\Omega g\,u$, the information matrix of the point-process likelihood is
 

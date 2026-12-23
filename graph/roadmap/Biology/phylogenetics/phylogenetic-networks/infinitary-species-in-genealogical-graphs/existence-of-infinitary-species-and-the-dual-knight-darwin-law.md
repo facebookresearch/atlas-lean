@@ -13,7 +13,7 @@ Two infinite sets are **almost equal** if their symmetric difference is finite. 
 
 1. At least one inspecies exists.
 2. If $C$ is an inspecies, every individual of $C$ has a descendant in every infinite subset of $C$; in particular every individual of $C$ is an ancestor of almost every member of $C$.
-3. (Morphological trichotomy.) For any property $P$ of individuals and inspecies $C$, exactly one holds: $P$ holds for almost every member of $C$; $P$ fails for almost every member of $C$; or every member of $C$ has both a descendant satisfying $P$ and a descendant failing $P$.
+3. (Morphological trichotomy.) For any property $P$ of individuals and inspecies $C$, exactly one holds: $P$ holds for almost every member of $C$; $P$ fails for almost every member of $C$; or every member of $C$ has both a descendant in $C$ satisfying $P$ and a descendant in $C$ failing $P$.
 4. Two inspecies with infinite intersection are equal.
 5. (Dual Knight–Darwin law.) If moreover $G$ has no infinite directed path of individuals each with fewer than $2$ parents (the graph-theoretic Knight–Darwin law: no perpetual self-fertilization), then no inspecies contains an infinite path of individuals each with fewer than $2$ children; infinitely many individuals have several children; and within an inspecies every individual has a pair of descendants that breed together.
 
