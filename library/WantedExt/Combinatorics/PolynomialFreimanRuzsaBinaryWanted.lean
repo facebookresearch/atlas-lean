@@ -121,17 +121,6 @@ Source: GGMT, arXiv:2311.05762, and Optimization Problems constant 18a. -/
 def ggmt2025UpperBound7Sqrt17 : Prop :=
   IsAsymptoticCosetCoverExponent (7 + Real.sqrt 17)
 
-/-- **Statement of Liao's exponent-9 coset-cover bound.** The proposition that $9$ is an admissible
-asymptotic coset-cover exponent: for every $\varepsilon > 0$ there is $K_0 \ge 1$ such that for
-every real $K \ge K_0$, every $n \in \mathbb{N}$ and every nonempty finite set
-$A \subseteq \mathbb{F}_2^n$ with $|A + A| \le K|A|$, there is a subspace $H$ of $\mathbb{F}_2^n$
-with $|H| \le |A|$ such that $A$ is covered by at most $K^{9 + \varepsilon}$ translates
-of $H$.
-
-Source: J.-J. Liao, arXiv:2404.09639, Theorem 1.1. -/
-def liao2024UpperBound9 : Prop :=
-  IsAsymptoticCosetCoverExponent 9
-
 /-- **Statement of Liao's simplified exponent-11 coset-cover bound.** The proposition that $11$
 is an admissible asymptotic coset-cover exponent: for every $\varepsilon > 0$ there is $K_0 \ge 1$
 such that for every real $K \ge K_0$, every $n \in \mathbb{N}$ and every nonempty finite set
@@ -154,16 +143,6 @@ admissible asymptotic coset-cover exponent.
 
 Source: GGMT, arXiv:2311.05762, and Optimization Problems constant 18a. -/
 public theorem_wanted ggmt2025UpperBound7Sqrt17_holds : ggmt2025UpperBound7Sqrt17
-
-/-- **Liao's coset-cover bound with exponent 9.** The number $9$ is an admissible
-asymptotic coset-cover exponent: for every $\varepsilon > 0$ there is $K_0 \ge 1$ such that for
-every real $K \ge K_0$, every $n \in \mathbb{N}$ and every nonempty finite set
-$A \subseteq \mathbb{F}_2^n$ with $|A + A| \le K|A|$, there is a subspace $H$ of $\mathbb{F}_2^n$
-with $|H| \le |A|$ such that $A$ is covered by at most $K^{9 + \varepsilon}$ translates
-of $H$.
-
-Source: J.-J. Liao, arXiv:2404.09639, Theorem 1.1. -/
-public theorem_wanted liao2024UpperBound9_holds : liao2024UpperBound9
 
 /-- **Liao's simplified coset-cover bound with exponent 11.** The number $11$ is an admissible
 asymptotic coset-cover exponent: for every $\varepsilon > 0$ there is $K_0 \ge 1$ such that for
