@@ -16,31 +16,31 @@ $$ |\widehat\mu_f(k)|\le\tfrac12 k^2\big(\pi^2/3-v(f)\big).$$
 
 ## Depends on
 
-- [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/projection-valued-measures.md)
-- [The unitary exponential of a self-adjoint operator](../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
+- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
+- [The unitary exponential of a self-adjoint operator](../../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 
 ## Proof depends on
 
-- [Continuous integral representation of CFC coefficients](../../operator-theory/spectral-theory/normal-operator-coefficient-measures/normal-cfccoefficient-measure-represents.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
-- [Fourier coefficients of a measure on the circle](../../harmonic-analysis/fourier-series/fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md)
-- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../../harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
+- [Continuous integral representation of CFC coefficients](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/normal-operator-coefficient-measures/normal-cfccoefficient-measure-represents.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [Fourier coefficients of a measure on the circle](../../../harmonic-analysis/fourier-series/fourier-coefficients/fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md)
+- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../../../harmonic-analysis/fourier-series/summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
 
 ## Expansion
 
 A good expansion links:
 
-- a page showing that the spectral law at $f$ of any self-adjoint $A$ with $e^{-iA}=U$ wraps onto $\mu_f$ on the circle, by comparing [Fourier coefficients of measures on the circle](../../harmonic-analysis/fourier-series/fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md), through the [measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md);
+- a page showing that the spectral law at $f$ of any self-adjoint $A$ with $e^{-iA}=U$ wraps onto $\mu_f$ on the circle, by comparing [Fourier coefficients of measures on the circle](../../../harmonic-analysis/fourier-series/fourier-coefficients/fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md), through the [measurable calculus](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md);
 - a page for the lower bound $V_A(f)\ge\min_c\int d(\theta,c)^2\,d\mu_f$, with variance as the squared centered norm (Teschl, §2.1, (2.5)–(2.6), for expectation and variance);
 - a page showing that the lifted logarithm $B_c=L_c(U)$ is a bounded generator attaining the bound at a minimizing center, with no atom of $\mu_f$ at the cut and lifted mean $c$;
 - a page for the description of all minimizing generators through the cyclic space $C_f$ and its complement;
 - a page for the variance range of a fixed generator and the first minimax value $\pi^2$, attained exactly by the bounded generators of spectral diameter $2\pi$;
-- a page for the average of the centered angle variance over centers, which gives $v(f)\le\pi^2/3$, using [Fubini's theorem](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md);
+- a page for the average of the centered angle variance over centers, which gives $v(f)\le\pi^2/3$, using [Fubini's theorem](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md);
 - a page for the Fourier-coefficient bound on $|\widehat\mu_f(k)|$ in terms of the deficit $\pi^2/3-v(f)$;
 - a page identifying the states with $v(f)=\pi^2/3$ as those with $\{U^jf\}$ orthonormal, with an example where none exists;
-- a page for the criterion for sequences approaching $\pi^2/3$, by weak convergence to the uniform measure, using [Fejér's theorem](../../harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md).
+- a page for the criterion for sequences approaching $\pi^2/3$, by weak convergence to the uniform measure, using [Fejér's theorem](../../../harmonic-analysis/fourier-series/summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md).
 
 ## Sources
 
