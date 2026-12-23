@@ -35,12 +35,5 @@ open GeneralArcCoverModels GeneralEtaleCoefficientModels GeneralEtalePullbackCoh
 def_wanted native_coefficient_simplicial_functor (Λ : Type) [Ring Λ] (X : Scheme.{0})
     (N : CoefficientDGOrdinarySource Λ X) : CoefficientSimplicialFunctorSource Λ X N
 
-/-- The native pseudofunctor unit/transport dictionary assembles into the original whole fibre-entry functor. -/
-def_wanted native_coefficient_fibre_entry (Λ : Type) [Ring Λ]
-    [∀ Y : Scheme.{0}, HasSheafify Y.smallEtaleTopology (ModuleCat.{1} Λ)]
-    (S : ∀ {Y Z : Scheme.{0}} (f : Y ⟶ Z), EtalePullbackSource Λ f)
-    (U : ∀ Y : Scheme.{0}, EtaleComplexesPullbackCoherence.EtaleBaseChangeUnitSource Y)
-    (C : CoefficientPseudofunctorSource Λ S U) (X : QcqsScheme) :
-  CoefficientFibreEntrySource Λ S U C X
 
 end MathlibExt.AlgebraicGeometry.NativeEtaleCoefficientSourceModels
