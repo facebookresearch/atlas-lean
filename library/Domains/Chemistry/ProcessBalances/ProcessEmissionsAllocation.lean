@@ -34,8 +34,7 @@ https://ghgprotocol.org/sites/default/files/standards/Product-Life-Cycle-Account
 The standard gives the allocation methods and the 60/40 and 30/70 examples. It does not prove
 the identity for every real share in [0, 1] or the existence of a different share with the
 same total. -/
-theorem process_emissions_allocation (E p : ℝ) (_hE : 0 ≤ E)
-    (_hp₀ : 0 ≤ p) (_hp₁ : p ≤ 1) :
+theorem process_emissions_allocation (E p : ℝ) :
     let first : ℝ := p * E
     let second : ℝ := (1 - p) * E
     first + second = E ∧

@@ -273,15 +273,12 @@ private theorem stochastic_dominance (hW : IsReservationProfile partner own W ω
   have hfb : ∀ᵐ t ∂(volume.restrict partner.types), ‖f t‖ ≤ 1 :=
     ae_of_all _ fun t => by
       by_cases ht : t ∈ Iic x₀ <;> simp [hf, ht]
-  have hfi : IntegrableOn f partner.types :=
-    ⟨hfm, .restrict_of_bounded (C := 1) measure_Icc_lt_top hfb⟩
-  have hzi : IntegrableOn z partner.types := integrableOn_const measure_Icc_lt_top.ne
   have hfg : IntegrableOn (fun t => f t * g t) partner.types := hgi.bdd_mul hfm hfb
   have hfh : IntegrableOn (fun t => f t * h t) partner.types := hhi.bdd_mul hfm hfb
   have hzh : IntegrableOn (fun t => z t * h t) partner.types := by simpa [hz] using hhi
   have hgz : IntegrableOn (fun t => g t * z t) partner.types := by simpa [hz] using hgi
   have e := MathlibExt.Economics.IntegralIdentityWanted.integral_identity_products_of_integrals
-    partner.typeLower partner.typeUpper f g h z hfi hgi hhi hzi hfg hzh hfh hgz
+    partner.typeLower partner.typeUpper f g h z hfg hzh hfh hgz
   have hT : MeasurableSet {q : ℝ × ℝ | q ∈ Icc partner.typeLower partner.typeUpper ×ˢ
       Icc partner.typeLower partner.typeUpper ∧ q.1 < q.2} :=
     (measurableSet_Icc.prod measurableSet_Icc).inter

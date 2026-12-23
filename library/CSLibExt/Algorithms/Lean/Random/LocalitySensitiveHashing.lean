@@ -112,7 +112,7 @@ zero. The permutation seed space has the discrete measurable structure; no proba
 assumption on the input subsets is needed.
 This is the example in Leskovec, Rajaraman and Ullman, §3.6.2. -/
 theorem isLocalitySensitive_minHash {U : Type*} [Finite U] [LinearOrder U] {d₁ d₂ : ℝ}
-    (_h₁ : 0 ≤ d₁) (h₁₂ : d₁ < d₂) (_h₂ : d₂ ≤ 1) :
+    (h₁₂ : d₁ < d₂) :
     letI : MeasurableSpace (Equiv.Perm U) := ⊤
     IsLocalitySensitive (X := {A : Finset U // A.Nonempty})
       (fun A B => 1 - ((A.val ∩ B.val).card : ℝ) / (A.val ∪ B.val).card)

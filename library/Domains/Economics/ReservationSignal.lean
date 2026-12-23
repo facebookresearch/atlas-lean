@@ -554,9 +554,7 @@ private theorem marriagePayoff_strictMonoOn (hW : AcceptsSome p W) (hy : y ∈ p
   set k' := fun x => p.women.posterior x θ'
   have e := MathlibExt.Economics.IntegralIdentityWanted.integral_identity_products_of_integrals
     p.women.typeLower p.women.typeUpper (fun x => x / (1 - β)) (fun x => P x * k' x)
-    (fun x => P x * k x) (fun _ => 1) ((continuous_id.div_const _).integrableOn_Icc)
-    (integrableOn_acceptance' _ _ W hy hθ') (integrableOn_acceptance' _ _ W hy hθ)
-    (integrableOn_const measure_Icc_lt_top.ne)
+    (fun x => P x * k x) (fun _ => 1)
     (integrableOn_acceptance _ _ W hy hθ' (continuous_id.div_const _).continuousOn)
     (integrableOn_acceptance _ _ W hy hθ (c := fun _ => 1) continuousOn_const)
     (integrableOn_acceptance _ _ W hy hθ (continuous_id.div_const _).continuousOn)

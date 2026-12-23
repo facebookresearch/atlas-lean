@@ -77,10 +77,7 @@ lemma outer_sector_sin_abs_arg_pos
 /-- **Lower bound for $|t + z|$ in the outer sector.** Let $z \ne 0$ be a complex number with
 $\pi/2 \le |\arg z| < \pi$, where $\arg z \in (-\pi, \pi]$ is the principal argument, and let
 $t \ge 0$ be a real number. Then $|z| \sin |\arg z| \le |t + z|$. -/
-lemma outer_sector_distance
-    (z : ℂ) (t : ℝ) (_hz : z ≠ 0) (_ht : 0 ≤ t)
-    (_hargLower : Real.pi / 2 ≤ |z.arg|)
-    (_hargUpper : |z.arg| < Real.pi) :
+lemma outer_sector_distance (z : ℂ) (t : ℝ) :
     ‖z‖ * Real.sin |z.arg| ≤ ‖(t : ℂ) + z‖ := by
   calc
     ‖z‖ * Real.sin |z.arg| = |‖z‖ * Real.sin z.arg| := by
@@ -122,7 +119,7 @@ theorem integral_remainder_bound
     filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with t ht
     have ht0 : 0 ≤ t := le_of_lt ht
     have hdist : ‖z‖ * Real.sin |z.arg| ≤ ‖(t : ℂ) + z‖ :=
-      outer_sector_distance z t hz ht0 hargLower hargUpper
+      outer_sector_distance z t
     calc
       ‖(Real.exp (-t) : ℂ) * (t : ℂ)^2 / ((t : ℂ) + z)‖ =
           (Real.exp (-t) * t ^ 2) / ‖(t : ℂ) + z‖ := by
