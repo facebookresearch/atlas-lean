@@ -7,18 +7,23 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.AlgebraicGeometry.CanonicalKoszulDeterminants
+public import MathlibExt.AlgebraicGeometry.CanonicalKoszulDeterminantsBasisCoordinates
 import Mathlib.RingTheory.Localization.BaseChange
 
 /-!
 # Independence of canonical Koszul determinant evaluation
 
-The value of a canonical evaluation is independent of its normalized comparison
-and torsion, with the source assembly and all scalar/cochain inputs fixed.
+For fixed determinant sources, a bounded finite-projective complex, its subset complexes and a
+fixed term assembly, any two canonical evaluations give the same element of the signed pairing
+line. Both evaluations are assumed to have a principal evaluation cover and the required scalar
+and basis normalizations; existence of an evaluation is not asserted here.
 
-Sources: Knudsen--Mumford, *The projectivity of the moduli space of stable
-curves I*, Sections 1--2; Yuan--Zhang, arXiv:2105.13587v9, Section 4.2.1,
-pp108--110.
+## References
+
+* [F. Knudsen and D. Mumford, *The projectivity of the moduli space of stable curves. I:
+  Preliminaries on “det” and “Div”* (§§1–2)][knudsenMumford1976det] (not read; unverified).
+* [X. Yuan and S.-W. Zhang, *Adelic line bundles on quasi-projective varieties*
+  (arXiv:2105.13587v9, §4.2.1, pp. 108–110)][yuanZhang2025adelicV9] (not read; unverified).
 -/
 
 set_option autoImplicit false
@@ -64,21 +69,6 @@ private theorem sum_exact_eq (R : Type) [CommRing R] (m : ℕ)
   cases F
   cases h
   rfl
-
-private theorem basis_coordinate_wedge (R : Type) [CommRing R]
-    (M : Type) [AddCommGroup M] [Module R M] (r : ℕ)
-    (b : Module.Basis (Fin r) R M)
-    (h : ExteriorAlgebra.ιMulti R r b ∈ determinantSubmodule R M) :
-    basisCoordinate R b (basisWedge R b h) = 1 := by
-  change b.ExteriorAlgebra.coord Finset.univ (ExteriorAlgebra.ιMulti R r b) = 1
-  have hb : b.ExteriorAlgebra Finset.univ = ExteriorAlgebra.ιMulti R r b := by
-    rw [ExteriorAlgebra.basis_apply_ofCard b (Finset.card_fin r)]
-    change ExteriorAlgebra.ιMulti R r
-      (b ∘ (Finset.univ.orderEmbOfFin (Finset.card_fin r))) = _
-    rw [(Finset.univ.orderEmbOfFin (Finset.card_fin r)).strictMono.eq_id]
-    rfl
-  rw [← hb]
-  simp
 
 private def native_dual (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
     (M : Type) [AddCommGroup M] [Module R M] [Module.Finite R M] [Module.Projective R M] :
@@ -139,7 +129,7 @@ private theorem sum_coordinate_vector (R : Type) [CommRing R] (m : ℕ)
     change basisCoordinate R ((B t).basis (i-subsetDegree t))
       (basisWedge R ((B t).basis (i-subsetDegree t)) ((B t).wedge_mem (i-subsetDegree t))) *
         sumCoordinate R Q B i ss (sumVector R Q B i ss) = 1
-    rw [basis_coordinate_wedge, ih, one_mul]
+    rw [basisCoordinate_basisWedge, ih, one_mul]
 
 private theorem module_eqToHom_cast (R : Type) [CommRing R]
     (M N : ModuleCat.{0} R) (h : M = N) (k : (N : Type) = (M : Type)) (x : N) :
