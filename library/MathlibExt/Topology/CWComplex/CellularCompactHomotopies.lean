@@ -16,9 +16,9 @@ import Mathlib.Tactic
 
 /-! # Assembling homotopies on the cells of a classical CW complex
 
-The private characteristic-disk and skeletal gluing arguments adapt the classical assembly in
-ATLAS #33326, `Topology/CWComplex/AsphericalExtension.lean`. Both the old skeleton and each new
-disk are read back here, to keep the two prescribed ends of the homotopy.
+The characteristic-disk and skeletal gluing arguments adapt the classical assembly of
+ATLAS #33326 and are shared with `Topology/CWComplex/AsphericalExtension.lean`. Both the old
+skeleton and each new disk are read back here, to keep the two prescribed ends of the homotopy.
 -/
 noncomputable section
 open Set Metric Topology Function unitInterval ContinuousMap
@@ -33,28 +33,41 @@ variable {X : Type*} [TopologicalSpace X] [T2Space X] {C B : Set X} [RelCWComple
 
 local notation "sk " C:arg n:arg => skeleton C (n : ℕ)
 
-private def diskMap {n} (i : cell C n) : C(Disk n, C) :=
+/-- **Characteristic map of a cell on its closed disk.** For an $n$-cell $i$ of a relative CW
+complex $C$, the continuous map from the closed unit ball $D^n$ of $\mathbb{R}^n$ (with the sup
+norm) to $C$ given by the characteristic map of $i$. -/
+@[expose] public def characteristicDiskMap {n} (i : cell C n) : C(Disk n, C) :=
   ⟨fun t ↦ ⟨RelCWComplex.map n i t.val, closedCell_subset_complex n i ⟨t.val, t.2, rfl⟩⟩,
     (RelCWComplex.continuousOn n i).domRestrict.subtype_mk _⟩
--- On each closed cell, the inverse image of a closed set is the compact image of its disk test.
 
-private lemma continuous_by_cells (f : C → Y)
+/-- **Continuity on a CW complex is tested on the base and the cells.** A function $f$ from a
+relative CW complex $C$ with base $B$ in a Hausdorff space is continuous if its restriction to $B$
+is continuous and so is its composite with the characteristic map of every cell on its closed
+disk. -/
+public theorem continuous_of_comp_characteristicDiskMap (f : C → Y)
     (hB : Continuous (f ∘ Set.inclusion (base_subset_complex (C := C))))
-    (h : ∀ n (i : cell C n), Continuous (f ∘ diskMap i)) : Continuous f := by
+    (h : ∀ n (i : cell C n), Continuous (f ∘ characteristicDiskMap i)) : Continuous f := by
   apply (isQuotientMap_characteristicSum C).continuous_iff.mpr
   exact continuous_sum_dom.mpr ⟨hB, continuous_sigma (fun ⟨n, i⟩ ↦ h n i)⟩
 
-private abbrev fromDisk {n} (i : cell C n) (t : Disk n) : sk C n :=
+/-- **Point of the $n$-skeleton from the disk of an $n$-cell.** The image of a point $t$ of the
+closed disk $D^n$ under the characteristic map of an $n$-cell, as a point of the $n$-skeleton. -/
+public abbrev skeletonPointOfDisk {n} (i : cell C n) (t : Disk n) : sk C n :=
   ⟨RelCWComplex.map n i t.val, closedCell_subset_skeleton n i ⟨t.val, t.2, rfl⟩⟩
 
-private abbrev fromSphere (n) (i : cell C (n + 1)) (t : Sphere (n + 1)) : sk C n :=
+/-- **Point of the $n$-skeleton from the boundary of an $(n+1)$-cell.** The image of a point $t$
+of the boundary sphere of $D^{n+1}$ under the characteristic map of an $(n+1)$-cell, as a point of
+the $n$-skeleton. -/
+public abbrev skeletonPointOfSphere (n) (i : cell C (n + 1)) (t : Sphere (n + 1)) : sk C n :=
   ⟨RelCWComplex.map (n + 1) i t.val, cellFrontier_subset_skeleton n i ⟨t.val, t.2, rfl⟩⟩
 
-private abbrev incSk {m n : ℕ} (h : m ≤ n) : sk C m → sk C n :=
+/-- **Inclusion of skeleta.** For $m \le n$, the inclusion of the $m$-skeleton of a relative CW
+complex into its $n$-skeleton. -/
+public abbrev skeletonInclusion {m n : ℕ} (h : m ≤ n) : sk C m → sk C n :=
   Set.inclusion (skeleton_mono (by exact_mod_cast h))
 
 private def glue (n : ℕ) : (sk C n ⊕ (Σ _ : cell C (n + 1), Disk (n + 1))) → sk C (n + 1) :=
-  Sum.elim (incSk (Nat.le_succ n)) (fun v ↦ fromDisk v.1 v.2)
+  Sum.elim (skeletonInclusion (Nat.le_succ n)) (fun v ↦ skeletonPointOfDisk v.1 v.2)
 
 private lemma glue_surj (n : ℕ) : Surjective (glue (C := C) n) := by
   intro x
@@ -66,15 +79,22 @@ private lemma glue_surj (n : ℕ) : Surjective (glue (C := C) n) := by
   · obtain ⟨j, t, ht, he⟩ := mem_iUnion.mp h
     exact ⟨.inr ⟨j, ⟨t, ht⟩⟩, Subtype.ext he⟩
 
-private lemma glue_step (n : ℕ) (f : C(sk C n, Y)) (g : cell C (n + 1) → C(Disk (n + 1), Y))
+/-- **Extending a map over the next skeleton.** Let $f$ be a continuous map from the $n$-skeleton
+of a relative CW complex in a Hausdorff space to $Y$. For each $(n+1)$-cell $i$ with
+characteristic map $\Phi_i$, let $g_i : D^{n+1} \to Y$ be continuous with $g_i(s) = f(\Phi_i(s))$
+on the boundary sphere. Then some continuous map $F$ on the $(n+1)$-skeleton agrees with $f$ on
+the $n$-skeleton and satisfies $F(\Phi_i(t)) = g_i(t)$ for every cell $i$ and every
+$t \in D^{n+1}$. -/
+public theorem exists_extension_skeleton_succ (n : ℕ) (f : C(sk C n, Y))
+    (g : cell C (n + 1) → C(Disk (n + 1), Y))
     (hg : ∀ i (s : Sphere (n + 1)),
-      g i ⟨s.val, sphere_subset_closedBall s.2⟩ = f (fromSphere n i s)) :
-    ∃ F : C(sk C (n + 1), Y), (∀ x : sk C n, F (incSk (Nat.le_succ n) x) = f x) ∧
-      ∀ i t, F (fromDisk i t) = g i t := by
+      g i ⟨s.val, sphere_subset_closedBall s.2⟩ = f (skeletonPointOfSphere n i s)) :
+    ∃ F : C(sk C (n + 1), Y), (∀ x : sk C n, F (skeletonInclusion (Nat.le_succ n) x) = f x) ∧
+      ∀ i t, F (skeletonPointOfDisk i t) = g i t := by
   let val := Sum.elim f (fun (v : Σ _ : cell C (n + 1), Disk (n + 1)) ↦ g v.1 v.2)
   let q := glue (C := C) n
-  have boundary {i : cell C (n + 1)} {t : Disk (n + 1)} (hx : (fromDisk i t).val ∈ sk C n) :
-      t.val ∈ Sphere (n + 1) := by
+  have boundary {i : cell C (n + 1)} {t : Disk (n + 1)}
+      (hx : (skeletonPointOfDisk i t).val ∈ sk C n) : t.val ∈ Sphere (n + 1) := by
     by_contra hh
     have hball : t.val ∈ ball 0 1 := by
       rw [mem_ball_zero_iff]
@@ -85,33 +105,34 @@ private lemma glue_step (n : ℕ) (f : C(sk C n, Y)) (g : cell C (n + 1) → C(D
   -- A point is in the old skeleton or has a unique open-cell parameter. On the boundary
   -- the prescribed data agree even when an attaching map identifies points.
   have cases' (P : sk C (n + 1) → Y → Prop)
-      (hs : ∀ x, P (incSk (C := C) (Nat.le_succ n) x) (f x))
-      (hi : ∀ i (t : Disk (n + 1)), (fromDisk i t).val ∉ sk C n → P (fromDisk i t) (g i t))
+      (hs : ∀ x, P (skeletonInclusion (C := C) (Nat.le_succ n) x) (f x))
+      (hi : ∀ i (t : Disk (n + 1)), (skeletonPointOfDisk i t).val ∉ sk C n →
+        P (skeletonPointOfDisk i t) (g i t))
       (u : sk C n ⊕ (Σ _ : cell C (n + 1), Disk (n + 1))) : P (q u) (val u) := by
     rcases u with x | ⟨i, t⟩
     · exact hs x
-    · by_cases h : (fromDisk i t).val ∈ sk C n
+    · by_cases h : (skeletonPointOfDisk i t).val ∈ sk C n
       · have ht := boundary h
-        change P (fromDisk i t) (g i t)
+        change P (skeletonPointOfDisk i t) (g i t)
         rw [hg i ⟨t.val, ht⟩]
-        exact hs (fromSphere n i ⟨t.val, ht⟩)
+        exact hs (skeletonPointOfSphere n i ⟨t.val, ht⟩)
       · exact hi i t h
-  have interior {i : cell C (n + 1)} {t : Disk (n + 1)} (h : (fromDisk i t).val ∉ sk C n) :
-      t.val ∈ ball 0 1 := by
+  have interior {i : cell C (n + 1)} {t : Disk (n + 1)}
+      (h : (skeletonPointOfDisk i t).val ∉ sk C n) : t.val ∈ ball 0 1 := by
     rw [mem_ball_zero_iff]
     apply lt_of_le_of_ne (mem_closedBall_zero_iff.mp t.2)
     intro he
-    exact h (fromSphere n i ⟨t.val, mem_sphere_zero_iff_norm.mpr he⟩).2
+    exact h (skeletonPointOfSphere n i ⟨t.val, mem_sphere_zero_iff_norm.mpr he⟩).2
   have compat : ∀ u v, q u = q v → val u = val v := by
     apply fun u ↦ cases' (fun a z ↦ ∀ v, a = q v → z = val v) ?_ ?_ u
     · intro x v
-      apply cases' (fun a z ↦ incSk (C := C) (Nat.le_succ n) x = a → f x = z) ?_ ?_ v
+      apply cases' (fun a z ↦ skeletonInclusion (C := C) (Nat.le_succ n) x = a → f x = z) ?_ ?_ v
       · intro y h
         exact congrArg f (Set.inclusion_injective _ h)
       · intro i t hi h
         exact (hi ((congrArg Subtype.val h) ▸ x.2)).elim
     · intro i t hi v
-      apply cases' (fun a z ↦ fromDisk i t = a → g i t = z) ?_ ?_ v
+      apply cases' (fun a z ↦ skeletonPointOfDisk i t = a → g i t = z) ?_ ?_ v
       · intro y h
         exact (hi ((congrArg Subtype.val h).symm ▸ y.2)).elim
       · intro j s hj h
@@ -126,9 +147,11 @@ private lemma glue_step (n : ℕ) (f : C(sk C n, Y)) (g : cell C (n + 1) → C(D
         exact congrArg (g i) (Subtype.ext ht)
   let F (x : sk C (n + 1)) := val ((glue_surj n x).choose)
   have H u : F (q u) = val u := compat _ u (glue_surj n _).choose_spec
-  have onSk (x : sk C n) : F (incSk (Nat.le_succ n) x) = f x := H (.inl x)
-  have onDisk (i : cell C (n + 1)) (t : Disk (n + 1)) : F (fromDisk i t) = g i t := H (.inr ⟨i, t⟩)
-  refine ⟨⟨F, continuous_by_cells (C := (sk C (n + 1) : Set X)) F ?_ ?_⟩, onSk, onDisk⟩
+  have onSk (x : sk C n) : F (skeletonInclusion (Nat.le_succ n) x) = f x := H (.inl x)
+  have onDisk (i : cell C (n + 1)) (t : Disk (n + 1)) : F (skeletonPointOfDisk i t) = g i t :=
+    H (.inr ⟨i, t⟩)
+  refine ⟨⟨F, continuous_of_comp_characteristicDiskMap (C := (sk C (n + 1) : Set X)) F ?_ ?_⟩,
+    onSk, onDisk⟩
   · exact (f.continuous.comp (continuous_inclusion (sk C n).base_subset)).congr
       (fun _ ↦ (onSk _).symm)
   · intro m j
@@ -141,9 +164,9 @@ private lemma glue_step (n : ℕ) (f : C(sk C n, Y)) (g : cell C (n + 1) → C(D
     rcases hmn.eq_or_lt with rfl | hml
     · exact (g j.val).continuous.congr (fun t ↦ (onDisk j.val t).symm)
     · have hh : m ≤ n := by omega
-      have hi : Continuous fun t : Disk m ↦ (⟨(diskMap j.val t).val,
-          skeleton_mono (by exact_mod_cast hh) (fromDisk j.val t).2⟩ : sk C n) :=
-        (continuous_subtype_val.comp (diskMap j.val).continuous).subtype_mk _
+      have hi : Continuous fun t : Disk m ↦ (⟨(characteristicDiskMap j.val t).val,
+          skeleton_mono (by exact_mod_cast hh) (skeletonPointOfDisk j.val t).2⟩ : sk C n) :=
+        (continuous_subtype_val.comp (characteristicDiskMap j.val).continuous).subtype_mk _
       exact (f.continuous.comp hi).congr (fun _ ↦ (onSk _).symm)
 
 variable {A : Set X} [CWComplex A]
@@ -157,7 +180,7 @@ private lemma stage_zero (f g : C(A, Y)) (conn : ∀ x y : Y, Joined x y) : None
     (Phase 0 f g) := by
   let paths (x : sk A 0) := (conn (f (complexPoint x)) (g (complexPoint x))).some
   have c : Continuous (fun x ↦ (paths x).toContinuousMap) := by
-    apply continuous_by_cells (C := (sk A 0 : Set X))
+    apply continuous_of_comp_characteristicDiskMap (C := (sk A 0 : Set X))
     · exact continuous_of_discreteTopology
     · intro n i
       change (sk A 0).I n at i
@@ -169,9 +192,9 @@ private lemma stage_zero (f g : C(A, Y)) (conn : ∀ x y : Y, Joined x y) : None
 
 private lemma step (null : ∀ K : Set Y, IsCompact K → (ContinuousMap.subtypeVal K).Nullhomotopic)
     (f g : C(A, Y)) (n : ℕ) (s : Phase n f g) : ∃ t : Phase (n + 1) f g,
-    ∀ x, t.val (incSk (Nat.le_succ n) x) = s.val x := by
-  let d (i : cell A (n + 1)) := diskMap i
-  let rim (i : cell A (n + 1)) : C(Sphere (n + 1), sk A n) := ⟨fromSphere n i,
+    ∀ x, t.val (skeletonInclusion (Nat.le_succ n) x) = s.val x := by
+  let d (i : cell A (n + 1)) := characteristicDiskMap i
+  let rim (i : cell A (n + 1)) : C(Sphere (n + 1), sk A n) := ⟨skeletonPointOfSphere n i,
     ((RelCWComplex.continuousOn (n + 1) i).mono sphere_subset_closedBall).domRestrict.subtype_mk _⟩
   let ends (i : cell A (n + 1)) (v : Bool) := (if v then g else f).comp (d i)
   have cut (i : cell A (n + 1)) :=
@@ -181,13 +204,16 @@ private lemma step (null : ∀ K : Set Y, IsCompact K → (ContinuousMap.subtype
       exact t.comp_left (⟨fun v ↦
         ⟨b v, mem_range_self v⟩, b.continuous.subtype_mk _⟩ : C(_, range b)))
   choose tracks boundary times using cut
-  obtain ⟨t, old, disks⟩ := glue_step n s.val tracks boundary
+  obtain ⟨t, old, disks⟩ := exists_extension_skeleton_succ n s.val tracks boundary
   refine ⟨⟨t, fun x ↦ ?_⟩, old⟩
   obtain ⟨a, rfl⟩ := glue_surj (C := A) n x
   rcases a with x | ⟨i, x⟩
-  · change t (incSk (Nat.le_succ n) x) 0 = _ ∧ t (incSk (Nat.le_succ n) x) 1 = _; rw [old]
+  · change t (skeletonInclusion (Nat.le_succ n) x) 0 = _ ∧
+      t (skeletonInclusion (Nat.le_succ n) x) 1 = _
+    rw [old]
     exact s.property x
-  · change t (fromDisk i x) 0 = _ ∧ t (fromDisk i x) 1 = _; rw [disks]; exact times i x
+  · change t (skeletonPointOfDisk i x) 0 = _ ∧ t (skeletonPointOfDisk i x) 1 = _
+    rw [disks]; exact times i x
 
 private def stages (f g : C(A, Y)) (conn : ∀ x y : Y, Joined x y)
     (null : ∀ K : Set Y, IsCompact K → (ContinuousMap.subtypeVal K).Nullhomotopic) :
@@ -198,11 +224,11 @@ private def stages (f g : C(A, Y)) (conn : ∀ x y : Y, Joined x y)
 private lemma agree (f g : C(A, Y)) (conn : ∀ x y : Y, Joined x y)
     (null : ∀ K : Set Y, IsCompact K → (ContinuousMap.subtypeVal K).Nullhomotopic)
     {n m : ℕ} (h : n ≤ m) (x : sk A n) :
-    (stages f g conn null m).val (incSk h x) = (stages f g conn null n).val x := by
+    (stages f g conn null m).val (skeletonInclusion h x) = (stages f g conn null n).val x := by
   induction m, h using Nat.le_induction with
   | base => rfl
   | succ m h ih => exact ((step null f g m (stages f g conn null m)).choose_spec
-    (incSk h x)).trans ih
+    (skeletonInclusion h x)).trans ih
 
 private lemma joined_of_compact (null : ∀ K : Set Y, IsCompact K →
     (ContinuousMap.subtypeVal K).Nullhomotopic)
@@ -234,12 +260,12 @@ public theorem homotopic_of_compact_null (f g : C(A, Y))
     · exact (agree f g conn null h v).symm
     · exact agree f g conn null h x
   have c : Continuous t := by
-    apply continuous_by_cells t
+    apply continuous_of_comp_characteristicDiskMap t
     · exact continuous_of_discreteTopology
     · intro n i
-      have h : Continuous (fromDisk (C := A) i) :=
+      have h : Continuous (skeletonPointOfDisk (C := A) i) :=
         (RelCWComplex.continuousOn n i).domRestrict.subtype_mk _
-      exact ((fs n).val.continuous.comp h).congr (fun u ↦ (eqn n (fromDisk i u)).symm)
+      exact ((fs n).val.continuous.comp h).congr (fun u ↦ (eqn n (skeletonPointOfDisk i u)).symm)
   let H := (⟨t, c⟩ : C(A, C(I, Y))).uncurry.comp ContinuousMap.prodSwap
   exact ⟨⟨H, fun x ↦ ((fs (covers x).choose).property ⟨x.val, (covers x).choose_spec⟩).1,
     fun x ↦ ((fs (covers x).choose).property ⟨x.val, (covers x).choose_spec⟩).2⟩⟩
