@@ -32,10 +32,6 @@ open MathlibExt.AlgebraicGeometry.FiniteTransferProductModels
 open MathlibExt.AlgebraicGeometry.NisnevichTransferModels
 open MathlibExt.AlgebraicGeometry.MotivicStandardSchemes
 
-/-- The projection from the actual proper intersection is normalized on both source-product
-coordinates. -/
-def_wanted finite_correspondence_projection (k : Type) [Field k]
-    (U X Y : SmoothScheme k) (g : Generator U X) (h : Generator X Y) : CompositionProjection g h
 
 def_wanted finite_correspondence_composition_system (k : Type) [Field k] : CompositionSystem k
 
