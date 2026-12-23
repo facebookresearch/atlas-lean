@@ -3,6 +3,7 @@
 Conditional expectation as an L² projection and best predictor, conditioning on events and on product coordinates, regular conditional distributions, and Bayes formulas under a change of measure. Martingales have their own field.
 
 - [Conditional expectation](conditional-expectation/README.md)
+- [Conditional expectation of an independent product given a join](cond-exp-mul-sup-ae-eq-of-indep.md)
 - [Conditional expectation as the best predictor](conditional-expectation-as-the-best-predictor/README.md)
 - [Conditioning on an event](conditioning-on-an-event/README.md)
 - [Regular conditional distributions](regular-conditional-distributions/README.md)
