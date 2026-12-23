@@ -50,11 +50,6 @@ public def_wanted archimedeanPoints {K : Type} [Field K] {A : AdelicField K}
     (P : ∀ (v : A.places), IsArchimedean v → StandardArchimedeanPlace (A := A) v) :
     {S : ArchimedeanPoints (A := A) (X := X) // ∀ v hv, S.place v hv = P v hv}
 
-/-- Every proper integral arithmetic curve is an actual vertical or finite horizontal curve. -/
-public theorem_wanted arithmeticCurveClassification {Y : Scheme.{0}} (C : ModelCurve Y)
-    (L : Y.Modules) (hL : IsLineBundle L) :
-    (∃ (p : ℕ) (hp : Fact p.Prime), Nonempty (@Vertical Y C L p hp)) ∨ Horizontal C
-
 /-- Finite horizontal line modules have an actual integral section and finite cokernel. -/
 public def_wanted horizontalSection {Y : Scheme.{0}} (C : ModelCurve Y) (L : Y.Modules)
     (hL : IsLineBundle L) (Q : Horizontal C) : HorizontalSection C L
