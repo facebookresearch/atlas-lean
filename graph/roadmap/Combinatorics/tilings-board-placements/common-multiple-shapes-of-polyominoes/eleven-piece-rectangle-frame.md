@@ -6,11 +6,15 @@ There is a fixed set of eleven square jigsaw pieces with the following property.
 
 - [Color-matched square jigsaw tilings](color-matched-square-jigsaws.md)
 
+## Proof depends on
+
+None.
+
 ## Proof sketch
 
 Figure 3 gives four corners, two types along the top, two along the left, one along each of the other two sides, and one interior piece. The top and left sides begin at the upper-left corner with a primed color. Each needs a piece that changes this to an unprimed color before the next corner; the remaining length can be filled by repeating an unprimed side piece. The interior piece repeats in rows and columns. This fills every rectangle of the stated dimensions, including the $3\times3$ case.
 
-Conversely, the horizontal and vertical colors align the pieces. The primed and unprimed colors cannot match directly to close a side of length two. A reentrant corner would force a boundary piece to expose a zero edge inside the region. Thus the boundary cannot turn inward, and the allowed regions are precisely the rectangles described above.
+Conversely, the horizontal and vertical colors align the pieces. The primed and unprimed colors cannot match directly to close a side of length two. The proof in the arXiv version then notes that the two colors of the interior piece lie exactly on the edges that touch no vertex of the boundary, excludes a corner of 270 degrees by one remark, and ends there.
 
 ## Sources
 
