@@ -6,6 +6,7 @@ How many squares does it take to represent minus one? That minimum, when it exis
 
 - [Level of a field or ring](level.md)
 - [Pythagoras number of a field or ring](pythagoras-number.md)
+- [Quotients of sums of $2^m$ squares](quotients-of-sums-of-squares.md)
 - [Finite levels of fields are powers of two](finite-level.md)
 - [The two possible Pythagoras numbers at finite level](finite-level-bound.md)
 
