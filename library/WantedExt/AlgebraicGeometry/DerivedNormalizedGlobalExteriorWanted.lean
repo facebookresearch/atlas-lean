@@ -85,13 +85,6 @@ def_wanted native_whole_polynomial_exterior_span (k : Type u) [CommRing k] [Alge
     (P : PolynomialAlgebraDiagram Q (affineParameterPrestack Q X.functor)) :
     PolynomialExteriorSpan (N := N) D P
 
-/-- The actual extension unit is compared independently of eta or any global endpoint. -/
-theorem_wanted native_polynomial_exterior_scalar_unit_quasiIso (k : Type u) [CommRing k]
-    [Algebra ℚ k] (Q : AlgebraReplacementFunctor k) (N : ShuffleAlgebraFunctor k)
-    (D : AffineDRSystem Q) (X : DerivedStack Q)
-    (P : PolynomialAlgebraDiagram Q (affineParameterPrestack Q X.functor))
-    (S : PolynomialExteriorSpan (N := N) D P) : ∀ j, QuasiIso (S.scalarUnit.app j)
-
 /-- The exact QQ to QA balanced generator comparison is a source affine theorem. -/
 theorem_wanted native_polynomial_exterior_toQA_quasiIso (k : Type u) [CommRing k]
     [Algebra ℚ k] (Q : AlgebraReplacementFunctor k) (N : ShuffleAlgebraFunctor k)
