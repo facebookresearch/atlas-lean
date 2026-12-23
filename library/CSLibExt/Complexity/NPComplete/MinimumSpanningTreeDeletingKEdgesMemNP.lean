@@ -611,9 +611,13 @@ private theorem Reads.zip {u : α → List γ} {s : β → γ → Prop} (hl : Re
     Bool.eq_iff_iff.mpr ((t (pack_ok hb hc)).trans decide_eq_true_iff.symm))]
   simp [List.forall₂_iff_zip, Prod.forall]
 
-/-- At a nonempty list, test its head against its entire tail. On failure leave the state
-unchanged, so that it will still be nonempty when the iteration budget expires. -/
-private theorem Reads.pairwise {s : β → β → Prop} (hl : Reads l)
+/-- **Testing a relation between the entries of a list.** Let `α` and `β` be types with bit string
+encodings, let `l` assign to each `a : α` a list of elements of `β`, and let `s` be a relation on
+`β`. Suppose that a polynomial-time map sends every bit string that decodes to some `a` to one that
+decodes to `l a`, and that a polynomial-time test decides `s b c` on every bit string that decodes
+to some `(b, c)`. Then a polynomial-time test decides, on every bit string that decodes to some `a`,
+whether `s b c` holds for each entry `b` of `l a` and each later entry `c`. -/
+public theorem Reads.pairwise {s : β → β → Prop} (hl : Reads l)
     (hs : Tests fun x : β × β => s x.1 x.2) : Tests fun a => (l a).Pairwise s := by
   have test : Tests fun x : β × List β => ∀ b ∈ x.2, s x.1 b := by
     apply Reads.all (r := fun (x : β × List β) b => s x.1 b) Reads.input.snd
@@ -622,6 +626,8 @@ private theorem Reads.pairwise {s : β → β → Prop} (hl : Reads l)
       fun hx => h (pack_ok (decode_pair_fields (decode_pair_fields hx).1).1
         (decode_pair_fields hx).2)⟩
   obtain ⟨F, hp, h⟩ := test
+  -- At a nonempty list, test its head against its entire tail. On failure leave the state
+  -- unchanged, so that it will still be nonempty when the iteration budget expires.
   let step (x : Bits) := if F x then afterFrame x else x
   have hi : IsPolyTime (fun x : Bits => x) := ⟨Turing.idComputableInPolyTime bitEncode⟩
   have hstep : IsPolyTime step := polyIte hp polyAfterFrame hi
