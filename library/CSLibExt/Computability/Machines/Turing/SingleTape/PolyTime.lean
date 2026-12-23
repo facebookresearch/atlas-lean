@@ -218,7 +218,7 @@ symbols and the values pushed by the finitely many statements of the program
 (`MetaMathlibExt.TM2Recursive.relevant`), so restricting every stack to those symbols (and the
 whole output alphabet) loses nothing: the restricted machine runs step for step like the original
 (`liftCfg` maps its configurations into the original's, injectively and commuting with `step`).
-These declarations are private: they are an implementation step of `P_subset_singleTapeP`. -/
+These declarations are private, except `FinTM2Restrict.exists_finite_alphabets`. -/
 
 namespace Cslib.Turing.FinTM2Restrict
 
@@ -455,10 +455,8 @@ private theorem restrictPolyTime_time (T : TM2ComputableInPolyTime ea eb f) :
 
 /-- **Finite alphabets without loss of generality.** A function computable in polynomial time
 with a finite output alphabet `βΓ` is computable in polynomial time by a machine all of whose
-stack alphabets are finite (the witness is `restrictPolyTime`, which keeps the time polynomial:
-`restrictPolyTime_time`). The output
-alphabet of any such machine is equivalent to `βΓ`, so finiteness of `βΓ` is necessary. -/
-private theorem exists_finite_alphabets [Finite βΓ]
+stack alphabets are finite. -/
+theorem exists_finite_alphabets [Finite βΓ]
     (h : Nonempty (TM2ComputableInPolyTime ea eb f)) :
     ∃ T : TM2ComputableInPolyTime ea eb f, ∀ k, Finite (T.tm.Γ k) := by
   obtain ⟨T⟩ := h
