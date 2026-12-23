@@ -1,6 +1,6 @@
 # Greedy linear-time max-diameter and sum-length tree partitioning
 
-Let $T = (V, E)$ be an unrooted binary tree with nonnegative edge weights $w$, leaf set $L$, and path length $d(u, v)$ between leaves. A partition $\{L_1, \dots, L_N\}$ of $L$ is **admissible** if it is the family of leaf sets of the connected components of $(V, E \setminus C)$ for some cut set $C \subseteq E$. For a cluster-heterogeneity function $f_T : 2^L \to \mathbb{R}$ and threshold $\alpha \ge 0$, the **min-cut partitioning problem** asks for an admissible partition with $f_T(L_i) \le \alpha$ for all $i$ and minimum $N$. Two choices of $f_T$:
+Let $T = (V, E)$ be an unrooted binary tree with nonnegative edge weights $w$, leaf set $L$, and path length $d(u, v)$ between leaves. A partition $\{L_1, \dots, L_N\}$ of $L$ is **admissible** if it is the family of nonempty intersections of $L$ with the connected components of $(V, E \setminus C)$ for some cut set $C \subseteq E$. For a cluster-heterogeneity function $f_T : 2^L \to \mathbb{R}$ and threshold $\alpha \ge 0$, the **min-cut partitioning problem** asks for an admissible partition with $f_T(L_i) \le \alpha$ for all $i$ and minimum $N$. Two choices of $f_T$:
 
 - **max-diameter:** $f_T(S) = \max_{u, v \in S} d(u, v)$;
 - **sum-length:** $f_T(S) = \sum_{e \in \mathrm{edges}(T|_S)} w(e)$, the total branch length of the subtree spanned by $S$.
@@ -12,7 +12,7 @@ Let $T = (V, E)$ be an unrooted binary tree with nonnegative edge weights $w$, l
 
 Return the leaf sets of the connected components. Here $B(u)$ is the distance from $u$ to the farthest leaf still connected to $u$ inside its subtree.
 
-**Theorem.** For the rooted tree $T_o$, the algorithm produces the minimum number of clusters of diameter at most $\alpha$, and among all such optimal clusterings it minimizes $B(o)$. Consequently, the cut set obtained from an arbitrary rooting optimally solves the max-diameter min-cut partitioning problem on the unrooted tree. The running time is $O(|V|)$.
+**Theorem.** For the rooted tree $T_o$, the algorithm produces the minimum number of clusters of diameter at most $\alpha$; call a cut set of $T_o$ that attains this minimum *optimal*. The algorithm's cut set is one of the optimal cut sets that keep some leaf connected to the root $o$, and among these it minimizes $B(o)$, the distance from $o$ to the farthest leaf still connected to $o$ (a cut set that separates $o$ from every leaf has no such distance). Consequently, the cut set obtained from an arbitrary rooting optimally solves the max-diameter min-cut partitioning problem on the unrooted tree. The running time is $O(|V|)$.
 
 **Sum-length variant.** With $B(u)$ redefined as the total weight of descendant edges still connected to $u$, the same post-order scheme (when $B(u_l) + w_l + B(u_r) + w_r > \alpha$ cut the child edge with the larger $B(\cdot) + w_\cdot$; otherwise set $B(u) = B(u_l) + w_l + B(u_r) + w_r$) solves the sum-length problem optimally in linear time.
 
