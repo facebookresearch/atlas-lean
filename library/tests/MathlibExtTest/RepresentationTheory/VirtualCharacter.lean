@@ -33,4 +33,15 @@ example (g : G) :
   rw [(virtualCharacter G _).property.2]
   simp [Irr.charFun_triv]
 
+open scoped Classical in
+/-- The trivial virtual character satisfies the criterion and yields a simple representation. -/
+example : ∃ V : FDRep ℂ G, CategoryTheory.Simple V ∧ V.character = fun _ => 1 := by
+  have hvirt : (fun _ : G => (1 : ℂ)) ∈ Set.range (fun a => (virtualCharacter G a).val) := by
+    refine ⟨fun c => if c = Irr.triv G then 1 else 0, funext fun g => ?_⟩
+    simp [(virtualCharacter G _).property.2, Irr.charFun_triv]
+  obtain ⟨c, hc⟩ := CharacterTheory.eq_charFun_of_virtualCharacter_norm_one hvirt (by simp)
+    (by simp [Nat.card_eq_fintype_card, Fintype.card_ne_zero])
+  exact ⟨_, (Irr.repBundle G c).property, (Irr.charFun_repBundle G c).trans hc.symm⟩
+
 #print axioms WantedExt.RepresentationTheory.VirtualRepresentationWanted.virtualCharacter
+#print axioms CharacterTheory.eq_charFun_of_virtualCharacter_norm_one
