@@ -14,7 +14,7 @@ $$\dot b=[\mu(s)-D]\,b,\qquad \dot s=-k\,\mu(s)\,b+D\,(s^{\rm in}-s).$$
 | biomass outflow | $K_4Db$ | $(-(1\wedge K_4b)/K_4,\,0)$ |
 | substrate outflow | $K_5Ds$ | $(0,\,-(1\wedge K_5s)/K_5)$ |
 
-so each mechanism has the mean increment prescribed by the stochastic mass-action law, while $K_i$ sets its variance (small frequent jumps for large $K_i$). Equivalently $X_t=X_0+\sum_{i=1}^5\int_{(0,t]\times[0,\infty)}\nu_i(X_{u-})\mathbf{1}_{\{v\le\lambda_i(X_{u-})\}}N^i(du\,dv)$ with independent Poisson random measures $N^i$ of Lebesgue intensity.
+The untruncated jumps $\pm1/K_i$ give each mechanism the mean increment prescribed by the stochastic mass-action law, and the truncations $1\wedge K_i\,\cdot$ keep the process in $\mathbb{R}_+^2$, so the two agree wherever no truncation is active (item 1 below); $K_i$ sets the variance of each mechanism (small frequent jumps for large $K_i$). Equivalently $X_t=X_0+\sum_{i=1}^5\int_{(0,t]\times[0,\infty)}\nu_i(X_{u-})\mathbf{1}_{\{v\le\lambda_i(X_{u-})\}}N^i(du\,dv)$ with independent Poisson random measures $N^i$ of Lebesgue intensity.
 
 **Statement.**
 1. The process is non-explosive (defined for all $t\ge0$), has finite moments whenever $X_0$ does, stays in $\mathbb{R}_+^2$, and solves the jump SDE above. Away from the strip $\{b\le1/K_4\}\cup\{s\le1/K_2\}\cup\{s\le1/K_5\}$ its drift $\sum_i\lambda_i(x)\nu_i(x)$ equals the chemostat vector field.
