@@ -15,6 +15,7 @@ The unit-speed wave equation on Euclidean space: its spherical means, the sphere
 - [Kirchhoff’s formula for the three-dimensional wave equation](kirchhoff-formula.md)
 - [Spatial regularity of the three-dimensional Kirchhoff evolution](kirchhoff-spatial-regularity.md)
 - [Poisson’s formula for the two-dimensional wave equation](poisson-formula-by-descent.md)
+- [Gaussian time average of the cosine propagator](gaussian-time-average-of-the-cosine-propagator.md)
 - [Spherical mean formulas for wave propagators in odd dimensions](wave-propagators-in-odd-dimensions.md)
 - [A radial derivative takes a wave profile from dimension $n$ to dimension $n+2$](a-radial-derivative-raises-wave-dimension-by-two.md)
 - [Huygens’ principle for the free wave](huygens-principle-for-the-free-wave.md)
