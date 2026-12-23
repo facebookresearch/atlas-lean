@@ -13,8 +13,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # DIRECTED DISJOINT PATHS: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.DirectedDisjointPathsWanted`
-use, moved here so that their proofs can import them.
+These are the definitions that the proofs of membership in NP and of NP-hardness share.
+
 
 A directed graph and a list of source-target pairs. The question is whether there are pairwise
 vertex-disjoint directed paths joining each pair, with paths simple and endpoints matching the
