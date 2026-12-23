@@ -8,13 +8,28 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
+import MathlibExt.MeasureTheory.ScottishBook163.Example
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Set.Countable
 public import Mathlib.Order.CompleteBooleanAlgebra
 public import Mathlib.Order.Monotone.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+
+/-!
+# Von Neumann's conditions do not suffice for a measure
+
+Talagrand's submeasure on the algebra of clopen sets is nonzero and exhaustive, but no nonzero
+finitely additive measure is absolutely continuous with respect to it. Its separated metric
+completion satisfies both order conditions. A von Neumann measure there would restrict to a
+nonzero absolutely continuous measure on the clopens, giving a contradiction.
+
+## References
+
+* [J. von Neumann, *The Scottish Book*
+  (Problem 163, English typescript)][scottishBookTypescript] (not read; unverified).
+* [M. Talagrand, *Maharam's problem* (Theorems 1.1–1.3, §§4–7)][talagrand2006maharam]
+-/
 
 @[expose] public section
 
@@ -72,6 +87,31 @@ M. Talagrand, "Maharam's problem", arXiv:math/0601689 (2006), who
 constructed an exhaustive submeasure not equivalent to a measure, solving
 the problems of J. von Neumann (1937) and D. Maharam (1947).
 -/
-theorem_wanted vonNeumannConditionsNotSufficient : ¬ VonNeumannSufficiencyClaim
+theorem vonNeumannConditionsNotSufficient : ¬ VonNeumannSufficiencyClaim := by
+  intro hc
+  obtain ⟨B, instB, ν, e, instNontrivialB, hpos, hagree⟩ := Talagrand.exists_completed_example
+  have hccc : SatisfiesCountableChainCondition B := by
+    intro S hS
+    exact BooleanSubmeasure.countable_of_exhaustive ν.val hpos ν.exhaustive S
+      (fun x hx y hy hxy ↦ disjoint_iff.mpr (hS x hx y hy hxy))
+  obtain ⟨μ, h0, hμpos, hμ⟩ := hc B hccc (ν.diagonal hpos)
+  have hn (x : B) : 0 ≤ μ x := by
+    by_cases hx : x = ⊥
+    · simp [hx, h0]
+    · exact (hμpos x hx).le
+  have hadd (a : ℕ → B) (ha : Pairwise (fun i j ↦ Disjoint (a i) (a j))) :
+      HasSum (fun n ↦ μ (a n)) (μ (iSup a)) := by
+    obtain ⟨hs, heq⟩ := hμ a fun _ _ h ↦ disjoint_iff.mp (ha h)
+    exact heq.symm ▸ hs.hasSum
+  let contμ := BooleanSubmeasure.ContinuousSubmeasure.ofCountablyAdditive h0 hn hadd
+  have hzero := Talagrand.mass_pathological (fun x ↦ μ (e x)) (by simpa using h0) (fun _ ↦ hn _) (by
+    intro x y hxy
+    rw [map_sup]
+    apply BooleanSubmeasure.map_disjoint_sup h0 hadd
+    rw [disjoint_iff, ← map_inf, disjoint_iff.mp hxy, map_bot]) (by
+    intro ε hε
+    obtain ⟨δ, hδ, h⟩ := ν.absolutelyContinuous hpos contμ hε
+    exact ⟨δ, hδ, fun x hx ↦ h (e x) ((hagree x).symm ▸ hx)⟩)
+  exact (hμpos ⊤ top_ne_bot).ne' (by simpa using congrFun hzero ⊤)
 
 end MathlibExt.MeasureTheory.ScottishBook163Wanted
