@@ -15,6 +15,7 @@ public import Mathlib.NumberTheory.Real.Irrational
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
 public import MathlibExt.NumberTheory.MallowsRepresentation
+public import MathlibExt.NumberTheory.MallowsRepresentationDefs
 public import MathlibExt.NumberTheory.SternBrocotRepresentation
 
 /-!
@@ -36,19 +37,6 @@ Stern–Brocot fractions and identifies the letter blocks from the continued fra
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **The parity alphabet.** The parity alphabet consists of the four letters $O_L$, $E_R$, $O_R$
-and $E_L$. The intermediate set $I$ linking the Stern–Brocot and Mallows representations is a set
-of infinite sequences over this alphabet.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-inductive MallowsParityLetter
-  | OL
-  | ER
-  | OR
-  | EL
-  deriving DecidableEq
 
 /-- **The pair $(1, 2)$ encodes $1/2$.** The real value of the fraction encoded by the pair
 $(1, 2)$ is $1/2$.
@@ -242,37 +230,6 @@ theorem sternBrocotPhi_psi_root :
       sternBrocotPsi ((0, 1), (1, 1)) =
         [((0, 1), (1, 2)), ((1, 2), (2, 3)), ((2, 3), (1, 1))] := by
   decide
-
-/-- **Transition rule of the parity sequence.** The map $\mathrm{step}$ sends a letter of the
-parity alphabet $\{O_L, E_R, O_R, E_L\}$ and a letter of $\{L, R\}$ to a letter of the parity
-alphabet, by $\mathrm{step}(O_L, L) = O_L$, $\mathrm{step}(O_L, R) = E_R$,
-$\mathrm{step}(E_R, L) = O_R$, $\mathrm{step}(E_R, R) = O_L$, $\mathrm{step}(O_R, L) = E_L$,
-$\mathrm{step}(O_R, R) = O_R$, $\mathrm{step}(E_L, L) = O_R$ and $\mathrm{step}(E_L, R) = O_L$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3 (definition of `Q`, Figure 5). -/
-def mallowsQStep : MallowsParityLetter → SternBrocotLetter → MallowsParityLetter
-  | .OL, .L => .OL
-  | .OL, .R => .ER
-  | .ER, .L => .OR
-  | .ER, .R => .OL
-  | .OR, .L => .EL
-  | .OR, .R => .OR
-  | .EL, .L => .OR
-  | .EL, .R => .OL
-
-/-- **The parity sequence of a Stern–Brocot word.** Let $x = x_0 x_1 x_2 \cdots$ be an infinite
-word over $\{L, R\}$. Its parity sequence $Q(x) = Q_0 Q_1 Q_2 \cdots$ over the parity alphabet
-$\{O_L, E_R, O_R, E_L\}$ is defined by $Q_0 = O_L$ and $Q_{j+1} = \mathrm{step}(Q_j, x_j)$ for
-every $j \ge 0$, where $\mathrm{step}$ is the transition rule of the parity sequence.
-
-Indices start at $0$ here; the source numbers from $1$, so $Q_0$ is the source's $Q_1(x)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-def mallowsQ (x : ℕ → SternBrocotLetter) : ℕ → MallowsParityLetter
-  | 0 => .OL
-  | j + 1 => mallowsQStep (mallowsQ x j) (x j)
 
 /-- **First values of the parity sequence.** Let $x = x_0 x_1 x_2 \cdots$ be an infinite word over
 $\{L, R\}$ with $x_0 = R$ and $x_1 = L$. Then the parity sequence $Q(x) = Q_0 Q_1 Q_2 \cdots$ of
@@ -500,38 +457,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 public theorem_wanted bijOn_mallowsQ :
     Set.BijOn mallowsQ
       ((fun α => sternBrocotRep α) '' {α : ℝ | α ∈ Set.Ioo 0 1 ∧ Irrational α}) mallowsAdmissible
-
-/-- **Parity and side of the Stern–Brocot fractions.** Let $\alpha \in (0, 1)$ be irrational,
-let $f_1(\alpha), f_2(\alpha), \dots$ be the fractions on its Stern–Brocot path, and let
-$SB(\alpha) = \langle SB_1, SB_2, \dots \rangle$ be its Stern–Brocot representation. Let
-$Q(SB(\alpha)) = \langle Q_1, Q_2, \dots \rangle$ be the sequence over
-$\{O_L, E_R, O_R, E_L\}$ with $Q_1 = O_L$ in which $Q_{j+1}$ is determined by $Q_j$ and $SB_j$
-as follows: from $O_L$, $L \mapsto O_L$ and $R \mapsto E_R$; from $E_R$, $L \mapsto O_R$ and
-$R \mapsto O_L$; from $O_R$, $L \mapsto E_L$ and $R \mapsto O_R$; from $E_L$, $L \mapsto O_R$
-and $R \mapsto O_L$. Then for every $j \ge 1$: (i) the numerator of $f_j(\alpha)$ is odd if
-and only if $Q_j \in \{O_L, O_R\}$; (ii) $f_j(\alpha)$ is the left or the right element of the
-label of some vertex of the Mallows tree; (iii) for every vertex of the Mallows tree, if
-$f_j(\alpha)$ is the left element of its label then $Q_j \in \{O_L, E_L\}$, and if it is the
-right element then $Q_j \in \{O_R, E_R\}$.
-
-Since every fraction is an element of at most one Mallows label (Proposition 3), (ii) and
-(iii) give the paper's equivalence: $f_j(\alpha)$ is the left (resp. right) element of its
-Mallows label if and only if $Q_j \in \{O_L, E_L\}$ (resp. $\{O_R, E_R\}$).
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 6 (`integers-2025-A78-prop-6`). -/
-public theorem_wanted sternBrocotFrac_parity_side (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α)
-    (j : ℕ) :
-    (Odd (sternBrocotFrac α j).1 ↔
-      mallowsQ (sternBrocotRep α) j = .OL ∨ mallowsQ (sternBrocotRep α) j = .OR) ∧
-    (∃ w : List MallowsLetter,
-      sternBrocotFrac α j = (mallowsLabel w).1 ∨ sternBrocotFrac α j = (mallowsLabel w).2) ∧
-    ∀ w : List MallowsLetter,
-      (sternBrocotFrac α j = (mallowsLabel w).1 →
-        mallowsQ (sternBrocotRep α) j = .OL ∨ mallowsQ (sternBrocotRep α) j = .EL) ∧
-      (sternBrocotFrac α j = (mallowsLabel w).2 →
-        mallowsQ (sternBrocotRep α) j = .OR ∨ mallowsQ (sternBrocotRep α) j = .ER)
 
 /-- **Gaps between odd letters of admissible sequences.** Let $x = x_0 x_1 x_2 \cdots$ be a
 sequence in the admissible set $I$ over the letters $O_L$, $E_R$, $O_R$, $E_L$, and for
