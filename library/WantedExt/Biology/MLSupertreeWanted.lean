@@ -29,20 +29,6 @@ variable {S : Type} [Fintype S] [DecidableEq S]
 variable [∀ A : Finset S, MeasurableSpace (Tree A)]
 variable {g₀ : ℝ}
 
-/-- Uniform risk concentration on bounded BHV space: for every confidence level there is
-one constant valid for all `k ≥ 3`, and the bound holds simultaneously for all candidates.
-
-Source: Ho and Dinh, [arXiv:2105.01723v1, Lemma 3.4](https://arxiv.org/abs/2105.01723v1).
-
-The failure bound is stated in real outer probability, so no measurability assumption on the
-supremum over candidate trees is needed in the statement. -/
-theorem_wanted uniform_risk_tail (M : Model S g₀) (hg₀ : 0 < g₀)
-    (truth : BoundedTree (univ : Finset S) g₀) (L : ℕ → Finset S)
-    (hpos : M.Positive) (hLip : M.LocalLogLipschitz) (δ : ℝ) (hδ : 0 < δ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ k ≥ 3,
-      (M.sampleLaw truth L k).real {y : Sample L k | ∃ T,
-        C * Real.log k / Real.sqrt k < |M.risk truth T y - M.meanRisk truth T L k|} ≤ δ
-
 /-- The ML supertree converges in probability without assuming a power-law lower bound on
 KL. The failure probability for any maximizer outside each fixed open error ball tends to
 zero. This implies convergence in probability of every measurable sequence of maximizers.
