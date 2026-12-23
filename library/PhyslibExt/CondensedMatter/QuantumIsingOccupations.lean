@@ -77,7 +77,7 @@ real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\ga
 
 This defines the number matrix $n_k=\gamma_k^\dagger\gamma_k$.
 
-Source: derived here. -/
+Source: defined here. -/
 noncomputable def number (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   (bogoliubovAnnihilation J h odd k).conjTranspose * bogoliubovAnnihilation J h odd k
 
@@ -93,7 +93,7 @@ real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\ga
 
 This defines the vacancy matrix $V_k=I-\gamma_k^\dagger\gamma_k$.
 
-Source: derived here. -/
+Source: defined here. -/
 noncomputable def vacancy (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   1 - number J h odd k
 
@@ -109,7 +109,7 @@ real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\ga
 
 This defines the flip matrix $F_k=\gamma_k+\gamma_k^\dagger$.
 
-Source: derived here. -/
+Source: defined here. -/
 noncomputable def modeFlip (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   bogoliubovAnnihilation J h odd k + (bogoliubovAnnihilation J h odd k).conjTranspose
 
@@ -352,7 +352,7 @@ For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
 
 This defines the selected matrix $S_k(b)$.
 
-Source: derived here. -/
+Source: defined here. -/
 noncomputable def selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) : Operator N :=
   if b then number J h odd k else vacancy J h odd k
 
