@@ -73,5 +73,27 @@ example : (PowerSeries.derivative (R := ℚ))^[2]
   norm_num [excedanceCount, Nat.factorial, smul_eq_mul] at h
   exact h
 
+-- A power series with zero derivative equals its constant coefficient.
+example (f : PowerSeries ℚ) (hf : PowerSeries.derivative f = 0) :
+    f = PowerSeries.C (PowerSeries.constantCoeff f) :=
+  powerSeries_eq_of_derivative_eq_mul 0 f _ (by simp [hf]) (by simp) (by simp)
+
+-- `exp` solves `A' = X' A` with `A(0) = 1`, so substituting `X` into `exp` returns `exp`.
+example : PowerSeries.exp ℚ = PowerSeries.subst PowerSeries.X (PowerSeries.exp ℚ) :=
+  eq_subst_exp_of_derivative_eq_derivative_mul PowerSeries.X (PowerSeries.exp ℚ) (by simp)
+    (by simp [PowerSeries.constantCoeff_exp]) (by simp [PowerSeries.derivative_exp])
+
+-- `(1/3!) • 6 * 3 = (1/2!) • 6 = 3`.
+example : (((2 + 1).factorial : ℚ)⁻¹) • (6 : ℚ) * ((2 : ℕ) + 1) = 3 := by
+  rw [inv_factorial_succ_smul_mul_succ]
+  norm_num [Nat.factorial]
+
+-- With `n = 2` and `j = 1`: `(1/1!) a * (1/1!) b = (1/2!) • (2 a b)`.
+example (a b : ℚ) :
+    (((1 : ℕ).factorial : ℚ)⁻¹ • a) * (((2 - 1 : ℕ).factorial : ℚ)⁻¹ • b) = a * b := by
+  rw [inv_factorial_smul_mul_inv_factorial_sub_smul 2 1 (by norm_num)]
+  norm_num [Nat.factorial]
+  ring
+
 end AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
 end MathlibExtTest.Combinatorics.Enumerative
