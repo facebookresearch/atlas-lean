@@ -40,6 +40,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucas
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasRankOfAppearanceEqLcmAndIsSuperPseudoprimeIff
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsSuperPseudoprimeOfLucasRankOfAppearanceEq
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityNatAbsLucasUPrimeCompositeCriteria
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityInfiniteFrobeniusPseudoprimesModEq
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
@@ -157,18 +158,6 @@ public theorem_wanted exists_isPrimitivePrimeDivisor_lucasU
     (n : ℕ) (hn : 1 ≤ n)
     (hn' : n ∉ ({1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 18, 30} : Finset ℕ)) :
     ∃ p : ℕ, IntegerSequence.IsPrimitivePrimeDivisor (lucasU L) n p
-
-/-- **Rotkiewicz: Frobenius pseudoprimes in arithmetic progressions.** Let $P$ and $Q$ be
-integers forming a nondegenerate Lucas pair with $Q = \pm 1$, and let $a$ and $b$ be coprime
-positive integers. Then infinitely many natural numbers $N \equiv b \pmod a$ are Frobenius
-pseudoprimes with parameters $P$ and $Q$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 4.6 (`integers-2025-A107-thm-4-6`). -/
-public theorem_wanted infinite_frobenius_pseudoprimes_modEq
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
-    (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b) :
-    {N : ℕ | N ≡ b [MOD a] ∧ IsLucasFrobeniusPseudoprime L N}.Infinite
 
 /-- **Super strong Lucas pseudoprimes from composed Lucas pairs.** Let $P_1, Q_1$ be integers
 with $\gcd(P_1, Q_1) = 1$ such that the Lucas pair $(P_1, Q_1)$ is nondegenerate, with Lucas
