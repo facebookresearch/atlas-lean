@@ -146,7 +146,8 @@ each with its commit (read_merged), which adds them: verify needs the list make 
 from git's history (merged_list.merged_entries): the first-parent history's merge queue's merges and squashes,
 `Squashes #N at <commit>`, and, for each merge of integrated trees there, those on its second parent's own first-parent
 line, by the same rules; a merge of trees within one stops it, unless it is a landing onto an older main, cut and carried,
-which gives its own second parent's line. make and verify take the same entries from git and
+which gives its own second parent's line, or one that brings no pull request (such as an internal landing,
+`Merge: …`), which gives nothing. make and verify take the same entries from git and
 refuse a list that is not exactly them, by number, commit and kind (a `fix-squash` may stand for a squash), as well as
 one that names a commit outside the range or twice, a merge that is not that pull request's, a fix-merge whose second
 parent is no review fix, a squash that is not that pull request's squash, or that is not oldest first; a pull request
@@ -1124,8 +1125,9 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
       kind, a `fix-squash` standing for a squash, as git cannot tell the two apart, and no other commit; a merge of
       main back into a tree's line (its other parents all on the outer merge's first parent's history) gives nothing,
       a landing onto an older main, cut and carried (two parents, the first one of main's states), gives its own second
-      parent's line, as in merged_list, and any other merge of trees within another, or of more than two parents on
-      the first-parent history, stops the check;
+      parent's line, as in merged_list, a merge of two parents that brings no pull request's merge or squash gives
+      nothing, and any other merge of trees within another, or of more than two parents on the first-parent history,
+      stops the check;
     - no commit it lists is an ancestor of one it lists before it."""
     try:
         data = fragments.strict_loads(path.read_text(encoding="utf-8"))

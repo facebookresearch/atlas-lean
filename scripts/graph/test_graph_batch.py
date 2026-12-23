@@ -6755,8 +6755,8 @@ class Batches(unittest.TestCase):
 
     def test_a_merge_of_trees_within_a_merge_of_trees_stops_the_list(self) -> None:
         # A merge of trees on the line another merges, one that is no landing carried onto an older main (its first
-        # parent is the line's own commit, not a state of main): merged_list.py and the list's check stop on it, naming
-        # it, rather than skip its pull requests.
+        # parent is the line's own commit, not a state of main) and that brings a pull request: merged_list.py and the
+        # list's check stop on it, naming it, rather than skip that pull request.
         self.lean_only_merges()
         start = self.git("rev-parse", "main")
         self.git("switch", "-q", "-c", "trees")
@@ -6765,6 +6765,11 @@ class Batches(unittest.TestCase):
         self.git("switch", "-q", "-c", "inner-trees")
         self.write("inner.txt", "An inner line.\n")
         self.commit("An inner line of trees")
+        self.git("switch", "-q", "-c", "topic-20")
+        self.write("twenty.txt", "Pull request 20.\n")
+        self.commit("Pull request 20")
+        self.git("switch", "-q", "inner-trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #20 from someone/topic-20", "topic-20")
         self.git("switch", "-q", "trees")
         self.git("merge", "-q", "--no-ff", "-m", "Merge internal-main tree 20 into tree 21", "inner-trees")
         nested = self.git("rev-parse", "HEAD")
@@ -6775,7 +6780,7 @@ class Batches(unittest.TestCase):
                                 capture_output=True, text=True)
         problem = (f"{nested} (`Merge internal-main tree 20 into tree 21`) merges trees on the line of trees that "
                    f"{trees} merges: a list reads no merge of trees within another, but a landing onto an older main "
-                   "carried")
+                   "carried or one that brings no pull request")
         self.assertEqual((result.returncode, result.stdout), (1, ""))
         self.assertEqual(result.stderr, f"merged_list.py: {problem}\n")
         merges = self.git("log", "--first-parent", "--reverse", "--format=%H", f"{self.base}..{start}").split()
@@ -6784,6 +6789,87 @@ class Batches(unittest.TestCase):
         result = self.tool("make", "--base", self.base, "--merged", path)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(f"error: --merged {path} cannot be checked: {problem}", result.stderr)
+
+    def test_a_merge_of_trees_that_brings_no_pull_request_gives_nothing(self) -> None:
+        # A kit's line of trees lands each reviewed change as a merge `Merge: <its head's subject>`. One that brings no
+        # pull request, made on the kit's base or on a newer main (whose pull requests main's own first-parent history
+        # lists), gives nothing, and the list reads the rest of the line. One whose change brings a pull request's
+        # merge or squash still stops the list, naming it, whatever that pull request's number.
+        self.lean_only_merges()
+        start = self.git("rev-parse", "main")
+        self.git("switch", "-q", "-c", "trees")
+        self.write("tree.txt", "The tree's own line.\n")
+        self.commit("Start tree 22")
+        self.git("switch", "-q", "-c", "submission", start)
+        self.write("submission.txt", "A reviewed change.\n")
+        self.commit("State a lemma")
+        self.git("switch", "-q", "main")
+        self.merge(40, lambda: self.write("forty.txt", "Forty.\n"))
+        newer = self.git("rev-parse", "main")
+        self.git("switch", "-q", "-c", "later-submission", newer)
+        self.write("later.txt", "A change made on a newer main.\n")
+        self.commit("State a corollary")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge: State a lemma", "submission")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge: State a corollary", "later-submission")
+        self.git("switch", "-q", "-c", "topic-41")
+        self.write("forty-one.txt", "Pull request 41.\n")
+        self.commit("Pull request 41")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #41 from someone/topic-41", "topic-41")
+        landed = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge 3 changes onto {newer[:12]}", "trees")
+        head = self.git("rev-parse", "HEAD")
+        listed = self.merged_list(self.base)["merged"]
+        self.assertEqual([entry["number"] for entry in listed], [1, 2, 3, 4, 40, 41])
+        self.assertEqual(listed[-1]["commit"], landed)
+        path = self.merged_file(self.merged_list(self.base))
+        check = subprocess.run([sys.executable, "-c", "import sys; from pathlib import Path; sys.path.insert(0, 'scripts/graph'); "
+                                "import graph_batch as batch; "
+                                f"print(len(batch.read_merged(Path({path!r}), {self.base!r}, {head!r}).merged))"],
+                               cwd=self.root, capture_output=True, text=True)
+        self.assertEqual((check.returncode, check.stdout), (0, "6\n"), check.stderr)
+
+        def stops(change: str, bring) -> None:
+            # A change on a new line of trees that brings a pull request (bring() makes it on the change's branch):
+            # the list stops at its landing.
+            self.git("switch", "-q", "main")
+            self.git("reset", "-q", "--hard", head)
+            self.git("switch", "-q", "-C", "trees-2")
+            self.write("tree-2.txt", f"The line for {change}.\n")
+            self.commit("Start tree 23")
+            self.git("switch", "-q", "-C", "stacked", head)
+            bring()
+            self.write("stacked.txt", f"{change}.\n")
+            self.commit(change)
+            self.git("switch", "-q", "trees-2")
+            self.git("merge", "-q", "--no-ff", "-m", f"Merge: {change}", "stacked")
+            nested = self.git("rev-parse", "HEAD")
+            self.git("switch", "-q", "main")
+            self.git("merge", "-q", "--no-ff", "-m", f"Merge 1 changes onto {head[:12]}", "trees-2")
+            refused = subprocess.run([sys.executable, str(SCRIPTS.parent / "landing" / "merged_list.py"), self.base, "HEAD"],
+                                     cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(refused.returncode, 1, refused.stdout)
+            self.assertIn(f"{nested} (`Merge: {change}`) merges trees on the line of trees", refused.stderr)
+
+        def merged_pull_request(number: int):
+            def bring() -> None:
+                self.git("switch", "-q", "-C", f"topic-{number}-again")
+                self.write(f"again-{number}.txt", f"Pull request {number} again.\n")
+                self.commit(f"Pull request {number} again")
+                self.git("switch", "-q", "stacked")
+                self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}",
+                         f"topic-{number}-again")
+            return bring
+
+        def squashed_pull_request() -> None:
+            self.write("squashed.txt", "Pull request 43, squashed.\n")
+            self.commit(f"Squashes #43 at {head[:12]}")
+
+        stops("State a lemma on pull request 42", merged_pull_request(42))
+        stops("State a lemma on a second merge of pull request 41", merged_pull_request(41))
+        stops("State a lemma on pull request 43", squashed_pull_request)
 
     def test_a_landing_carried_onto_an_older_main_gives_its_pull_requests(self) -> None:
         # C26b's cut, carried: a line of trees landed onto main (a merge of trees whose first parent is main), a sync
@@ -6825,11 +6911,17 @@ class Batches(unittest.TestCase):
                                 f"print(len(batch.read_merged(Path({path!r}), {self.base!r}, {head!r}).merged))"],
                                cwd=self.root, capture_output=True, text=True)
         self.assertEqual((check.returncode, check.stdout), (0, "8\n"), check.stderr)
-        # A merge of trees on a carried landing's own line that is no landing carried still stops the list.
+        # A merge of trees on a carried landing's own line that is no landing carried, and that brings a pull request,
+        # still stops the list.
         self.git("switch", "-q", "-c", "deeper", "trees")
         self.git("switch", "-q", "-c", "side-trees")
         self.write("side.txt", "A side line.\n")
         self.commit("A side line of trees")
+        self.git("switch", "-q", "-c", "topic-35")
+        self.write("thirty-five.txt", "Thirty-five.\n")
+        self.commit("Pull request 35")
+        self.git("switch", "-q", "side-trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #35 from someone/topic-35", "topic-35")
         self.git("switch", "-q", "deeper")
         self.git("merge", "-q", "--no-ff", "-m", "Merge tree 2 into tree 1", "side-trees")
         nested = self.git("rev-parse", "HEAD")

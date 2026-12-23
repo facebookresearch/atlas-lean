@@ -20,7 +20,11 @@ Each commit of HEAD's first-parent history after BASE gives, by its parents and 
     own first-parent history, gives what its second parent's line gives after its first parent, without what main
     has, by these rules: a landing onto an older main, cut and carried, such as C26b's 8074bec4, which carries
     9f2fa861, itself a landing onto main 8891e111, onto main e8884ae5;
-  - any other merge of trees stops the list (NestedTree);
+  - any other merge of two parents gives nothing when no commit it brings (of its second parent's, none its first
+    parent or main has) is a pull request's merge or squash by the rules above, as for an internal landing
+    (`Merge: …`, the batch merger's merge of one reviewed change onto the line) or a newer integration main merged
+    into the line;
+  - any other merge of trees stops the list (NestedTree), rather than leave out a pull request it brings;
 - any other merge, of more than two parents, which would merge several lines of trees at once: it stops the list;
 - any other commit: nothing.
 A pull request merged twice is listed twice. The list gives the merges history holds, not the changes that survive:
@@ -45,7 +49,8 @@ BRANCH = "Merge branch "
 
 class NestedTree(ValueError):
     """A merge of integrated trees no list reads (merged_entries): one of more than two parents on the first-parent
-    history, or one on the line of trees another merges, but a landing onto an older main carried."""
+    history, or one on the line of trees another merges, but a landing onto an older main carried or one that brings no
+    pull request."""
 
 
 def git(*args: str, data: str | None = None) -> str:
@@ -55,10 +60,13 @@ def git(*args: str, data: str | None = None) -> str:
 
 def first_parents(older: str, newer: str, run=git, *also: str) -> list[tuple[str, list[str], str]]:
     """The commits of *newer*'s first-parent history that *older*, and each of *also*, lack, oldest first: name,
-    parents, first line."""
+    parents, first line. In topological order: kits date commits out of order, and git's walk in date order stops
+    before it has marked every commit *older* holds (main's kit 4cd29b1d, `Merge 19 changes onto 3111f6c6e26a`, whose
+    line gave 103 commits, 84 of them on main already, instead of its 19)."""
     return [(commit, parents.split(), subject) for commit, parents, subject in
-            (line.split("\t", 2) for line in run("log", "--first-parent", "--reverse", "--format=%H%x09%P%x09%s",
-                                                 newer, "--not", older, *also).splitlines())]
+            (line.split("\t", 2) for line in run("log", "--first-parent", "--topo-order", "--reverse",
+                                                 "--format=%H%x09%P%x09%s", newer, "--not", older,
+                                                 *also).splitlines())]
 
 
 def review_fixes(commits: set[str], run=git) -> set[str]:
@@ -81,12 +89,23 @@ def landed(parents: list[str], subject: str) -> tuple[str, int | None] | None:
     return None
 
 
+def brings_no_pull_request(parents: list[str], main: str, run=git) -> bool:
+    """Whether a merge of trees with *parents*, on a line of trees whose outer merge's first parent is *main*, brings
+    no pull request (merged_entries): none of the commits of its second parent's that neither its first parent nor
+    *main* has is a pull request's merge or squash by its parents and subject (landed). In topological order, as
+    first_parents walks, so that git marks every commit *main* holds before it lists any."""
+    brought = (line.partition("\t") for line in
+               run("log", "--topo-order", "--format=%P%x09%s", parents[1], "--not", parents[0], main).splitlines())
+    return not any((landed(commits.split(), subject) or (None,))[0] in ("merge", "squash")
+                   for commits, _, subject in brought)
+
+
 def merged_entries(base: str, head: str, run=git) -> list[tuple[int, str, str, str | None]]:
     """The pull requests merged after *base*, up to *head*, by the rules of this module's docstring, oldest first: each
     as its number, its commit, its kind (merge, fix-merge or squash) and the merge of trees whose line holds it, or None
     for one on *head*'s first-parent history. *run* runs git and gives what it prints. NestedTree for a merge of trees
     of more than two parents on that history, and for one on the line of trees another merges, but a carried
-    landing."""
+    landing or one that brings no pull request (brings_no_pull_request)."""
     found = []  # (number, commit, its second parent, or None for a squash, the merge of trees)
     states = functools.cache(lambda main: frozenset(run("rev-list", "--first-parent", main).split()))
 
@@ -105,10 +124,12 @@ def merged_entries(base: str, head: str, run=git) -> list[tuple[int, str, str, s
                 continue  # Main merged back into the tree line: what it brings is listed from main's own line.
             if inner_kind == "trees" and len(inner_parents) == 2 and inner_parents[0] in states(main):
                 lines.append(iter(first_parents(*inner_parents, run, main)))  # a landing onto an older main, carried
+            elif inner_kind == "trees" and len(inner_parents) == 2 and brings_no_pull_request(inner_parents, main, run):
+                continue  # It brings no pull request: an internal landing, or a newer integration main.
             elif inner_kind == "trees":
                 raise NestedTree(f"{inner} (`{inner_subject[:80]}`) merges trees on the line of trees that "
                                  f"{commit} merges: a list reads no merge of trees within another, but a landing onto "
-                                 "an older main carried")
+                                 "an older main carried or one that brings no pull request")
             elif inner_kind:
                 found.append((inner_number, inner, inner_parents[1] if inner_kind == "merge" else None, commit))
     for commit, parents, subject in first_parents(base, head, run):
