@@ -8,10 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.Matrix.VecPermutation
-public import Domains.Biology.Ecology.Leslie
-public import MathlibExt.LinearAlgebra.Matrix.AgeStageMarginals
+
+/-!
+# Age-by-stage projection
+
+In each entry, the stage transition and fertility rates come from the initial age `b`.
+The age advancement and offspring assignment matrices depend on the resulting stage `i`.
+-/
 
 @[expose] public section
 
@@ -45,30 +49,24 @@ noncomputable def ageStageProjection (s ω : ℕ)
     ∑ i, (single i i 1 : Matrix (Fin s) (Fin s) ℝ) ⊗ₖ H i
   Kᵀ * Dbar * K * Ubar + Kᵀ * Hbar * K * Fbar
 
-/-- **Block-Leslie form of the age-by-stage projection matrix.** Let `U_j, F_j ≥ 0`. If every
-`D_i` has ones on the subdiagonal and in the `(ω, ω)` corner and zeros elsewhere, and every `H_i`
-has ones in its first row and zeros elsewhere, then the age-by-stage projection matrix is the
-block-Leslie matrix: its `(a, b)` block is `F_b` in the first block row, `U_b` on the block
-subdiagonal and `U_ω` in the `(ω, ω)` block, and `0` elsewhere; with one age class, fertility and
-terminal survival add.
-
-Source: H. Caswell, C. de Vries, N. Hartemink, G. Roth and S. F. van Daalen,
-"Age × stage-classified demographic analysis: a comprehensive approach",
-Ecological Monographs 88(4) (2018), 560–584, Eqs. (6), (7) and (14),
-https://doi.org/10.1002/ecm.1306. -/
-public theorem_wanted ageStageProjection_blockLeslie
-    (s ω : ℕ) (U F : Fin ω → Matrix (Fin s) (Fin s) ℝ)
-    (D H : Fin s → Matrix (Fin ω) (Fin ω) ℝ)
-    (hU : ∀ j i k, 0 ≤ U j i k) (hF : ∀ j i k, 0 ≤ F j i k)
-    (hD : ∀ i, D i =
-      MathlibExt.Biology.Ecology.Leslie.leslieMatrix (fun _ : Fin ω => 0) (fun _ => 1) +
-        (of fun (a b : Fin ω) => if a.val + 1 = ω ∧ b = a then (1 : ℝ) else 0))
-    (hH : ∀ i, H i =
-      MathlibExt.Biology.Ecology.Leslie.leslieMatrix (fun _ => 1) (fun _ => 0)) :
-    ∀ (a b : Fin ω) (i k : Fin s),
-      ageStageProjection s ω U F D H (a, i) (b, k) =
-        MathlibExt.Biology.Ecology.Leslie.leslieMatrix
-          (fun j => F j i k) (fun j => U j i k) a b +
-            (if a.val + 1 = ω ∧ b = a then U b i k else 0)
+theorem ageStageProjection_apply (s ω : ℕ)
+    (U F : Fin ω → Matrix (Fin s) (Fin s) ℝ)
+    (D H : Fin s → Matrix (Fin ω) (Fin ω) ℝ) (a b : Fin ω) (i k : Fin s) :
+    ageStageProjection s ω U F D H (a, i) (b, k) =
+      D i a b * U b i k + H i a b * F b i k := by
+  -- Transposing a matrix unit identifies the corresponding column of K.
+  have hcol (c : Fin ω) (l : Fin s) : (vecPerm s ω).col (c, l) = Pi.single (l, c) 1 := by
+    simpa only [transpose_single, vec_single, mulVec_single_one] using
+      ((vecPerm_spec s ω).1 (single l c 1)).symm
+  have hconj (A : Matrix (Fin s × Fin ω) (Fin s × Fin ω) ℝ) (c : Fin ω) (l : Fin s) :
+      ((vecPerm s ω)ᵀ * A * vecPerm s ω) (a, i) (c, l) = A (i, a) (l, c) := by
+    change ((vecPerm s ω)ᵀ * A) (a, i) ⬝ᵥ (vecPerm s ω).col (c, l) = _
+    rw [hcol, dotProduct_single_one]
+    change (vecPerm s ω).col (a, i) ⬝ᵥ A.col (l, c) = _
+    rw [hcol, single_one_dotProduct, col_apply]
+  -- The two block diagonals force the intermediate index to be (b, i).
+  simp only [ageStageProjection, Matrix.add_apply]
+  rw [Matrix.mul_apply, Matrix.mul_apply]
+  simp [Fintype.sum_prod_type, hconj, Matrix.sum_apply, single_apply, ite_and, ite_mul, mul_ite]
 
 end WantedExt.Biology.VecPermutationWanted
