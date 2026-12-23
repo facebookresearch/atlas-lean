@@ -97,7 +97,7 @@ theorem stamp_after_ack (h : ProgramPrefix ev F H T) {p : Proc n} {r : ℕ} {v :
   simp [stamp, he, Event.adoption, max_eq_right bound]
 
 omit [DecidableEq V] in
-private theorem select_at {r : ℕ} {v : V} (h : latest ev (Event.selection r) t = some v) :
+theorem select_at {r : ℕ} {v : V} (h : latest ev (Event.selection r) t = some v) :
     ∃ i < t, ∃ s, ev i = .choose r s v := by
   obtain ⟨i, hi, he, -⟩ := last_write h
   refine ⟨i, hi, ?_⟩
@@ -179,7 +179,7 @@ private theorem report_origin (h : ProgramPrefix ev F H T) {p : Proc n} {k s : �
     exact .inr ⟨b, hsb, hbk, j, by omega, u, by grind⟩
   | _ => simp [he, Event.writeAt] at hw
 
-private theorem choose_unique (h : ProgramPrefix ev F H T) {i j r s u : ℕ} {v w : V}
+theorem choose_unique (h : ProgramPrefix ev F H T) {i j r s u : ℕ} {v w : V}
     (hi : i < T) (hj : j < T) (ei : ev i = .choose r s v) (ej : ev j = .choose r u w) :
     v = w := by
   have si : (ev i).slot (coord n r) = 5 * r + 3 := by simp [ei, Event.slot, Event.actor]
