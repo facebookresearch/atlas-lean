@@ -1,6 +1,6 @@
 # Heat equation on Euclidean space
 
-The pages here give heat convolution for data of Gaussian growth, the Duhamel formula for the forced heat equation, the representation on a bounded cylinder, the whole-space maximum principle and uniqueness under a Gaussian growth bound, and Tychonoff’s nonuniqueness example.
+The pages here give heat convolution for data of Gaussian growth, the Duhamel formula for the forced heat equation, the representation on a bounded cylinder, the whole-space maximum principle and uniqueness under a Gaussian growth bound, recovery of a planar initial measure from heat readings on two lines, and Tychonoff’s nonuniqueness example.
 
 - [Ellipsoids and diffusion tensors from late retained heat](ellipsoids-and-diffusion-tensors-from-late-retained-heat.md)
 - [Gaussian bounds on spatial growth](gaussian-bounds-on-spatial-growth.md)
@@ -14,5 +14,6 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [Interior smoothness for a heat equation with smooth forcing](interior-smoothness-for-a-heat-equation-with-smooth-forcing.md)
 - [Whole-space maximum principle under a one-sided Gaussian bound](whole-space-maximum-principle-under-gaussian-growth.md)
 - [Uniqueness for the heat equation under a Gaussian growth bound](uniqueness-under-gaussian-growth.md)
+- [Recovering planar heat data from two sensor lines](recovering-planar-heat-data-from-two-sensor-lines.md)
 - [Tychonoff’s nonuniqueness example for the heat equation](tychonoff-nonuniqueness-for-the-heat-equation.md)
 - [Finite-mass similarity profiles for forward and backward quadratic diffusion](forward-and-backward-quadratic-diffusion-profiles.md)
