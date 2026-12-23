@@ -24,8 +24,6 @@ branching-process limit theory of the source and are not given here.
   `Z_n(t) / (t^{r_n - 1} e^{δ_n t})` converges almost surely to a positive `V_n`, `V_1` is
   exponential of mean `α_1 / λ_1`, and `V_{n+1}` is `ν_n V_n / (δ_n - λ_{n+1})` or
   `ν_n V_n / r_n` when `λ_{n+1} < δ_n` or `λ_{n+1} = δ_n`.
-* `ae_tendsto_seededClones` (Lemma 1): the large-time limits of clones seeded at the points of a
-  Poisson process whose intensity `f` satisfies `f(t) / (t^r e^{δ t}) → x`.
 * `ae_tendsto_approxCount` (Proposition 2) and `hasOrderedSmallLimit_approxAmplitude`
   (Proposition 3): the approximate model has positive almost sure amplitudes `V*_n`, and in the
   ordered limit `ν_1 → 0, …, ν_n → 0` the Laplace transform of `F_n(ν) V*_{n+1}` tends to
@@ -94,35 +92,6 @@ public theorem_wanted exists_ae_tendsto_cellCount (p : Rates) (h1 : p.β 1 < p.�
       (∀ n, 1 ≤ n → n < N → netRate p (n + 1) = runMax p n →
         ∀ᵐ ω ∂(exactMeasure p N)[|survivalSet p N],
           V (n + 1) ω = p.ν n * V n ω / maxCount p n)
-
-/-- **Large-time number of mutants seeded by a deterministic source.** Let `f` be nonnegative on
-`[0, ∞)`, right-continuous at every `t ≥ 0` with a left limit at every `t > 0`, and let
-`x > 0`, `δ > 0`, `r ≥ 0` with `f(t) / (t^r e^{δ t}) → x` as `t → ∞`. For clone rates `b`, `d`
-with `λ = b - d`, almost surely under `seedInputMeasure b d` the population
-`Z(t) = seededClones f b d ω t` satisfies `Z(t) / (t^r e^{δ t}) → x / (δ - λ)` if `λ < δ`, and
-`Z(t) / (t^{r+1} e^{δ t}) → x / (r + 1)` if `λ = δ`; if `δ < λ`, there is an integrable random
-variable `V` with mean `∫_0^∞ e^{-λ s} f(s) ds` such that almost surely `0 < V` and
-`e^{-λ t} Z(t) → V`.
-
-Source: M. D. Nicholson, D. Cheek, T. Antal, "Sequential mutations in exponentially growing
-populations", *PLOS Computational Biology* 19(7) (2023), e1011289, Methods, Lemma 1. -/
-public theorem_wanted ae_tendsto_seededClones (f : ℝ → ℝ) (hf0 : ∀ t, 0 ≤ t → 0 ≤ f t)
-    (hfr : ∀ t, 0 ≤ t → ContinuousWithinAt f (Set.Ici t) t)
-    (hfl : ∀ t, 0 < t → ∃ l, Tendsto f (𝓝[<] t) (𝓝 l)) {x δ r : ℝ} (hx : 0 < x) (hδ : 0 < δ)
-    (hr : 0 ≤ r) (hlim : Tendsto (fun t => f t / (t ^ r * exp (δ * t))) atTop (𝓝 x))
-    (b d : ℝ≥0) :
-    ((b : ℝ) - d < δ → ∀ᵐ ω ∂seedInputMeasure b d,
-        Tendsto (fun t => seededClones f b d ω t / (t ^ r * exp (δ * t))) atTop
-          (𝓝 (x / (δ - ((b : ℝ) - d))))) ∧
-      ((b : ℝ) - d = δ → ∀ᵐ ω ∂seedInputMeasure b d,
-        Tendsto (fun t => seededClones f b d ω t / (t ^ (r + 1) * exp (δ * t))) atTop
-          (𝓝 (x / (r + 1)))) ∧
-      (δ < (b : ℝ) - d → ∃ V : SeedInput → ℝ,
-        (∀ᵐ ω ∂seedInputMeasure b d, 0 < V ω ∧
-          Tendsto (fun t => seededClones f b d ω t / exp (((b : ℝ) - d) * t)) atTop
-            (𝓝 (V ω))) ∧
-        Integrable V (seedInputMeasure b d) ∧
-        ∫ ω, V ω ∂seedInputMeasure b d = ∫ s in Set.Ioi 0, exp (-(((b : ℝ) - d) * s)) * f s)
 
 /-- **Almost sure limits in the approximate model.** For rates with `β_1 < α_1`, `n ≥ 1` and
 `ν_i > 0` for `1 ≤ i < n`, almost surely under `approxMeasure p`, `0 < V*_n` and
