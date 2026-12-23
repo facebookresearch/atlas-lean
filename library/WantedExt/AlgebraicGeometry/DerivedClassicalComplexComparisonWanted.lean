@@ -193,12 +193,6 @@ def_wanted classical_complex_comparison_coefficient_naturality (k : Type u) [Com
     (H : ClassicalPullbackSource L (CommRingCat.ofHom f.hom.toRingHom) (Z.etale A) (Z.etale B)) :
   ClassicalCoefficientNaturality Z f G G' H (D.tilde f) (D.ordinary f) (D.etale f)
 
-/-- Adapt the actual source projection, including every literal X_y to X_A field comparison. -/
-theorem_wanted classical_identity_source_transport (k : Type u) [CommRing k]
-    (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (L : EtalePullbackSystem O)
-    (A : CommAlgCat.{u} k) (J : AffineEtaleModuleSource O (ordinaryRing A)) :
-  IdentityComplexesTransportSource L A J
-
 /-- The final truncation comparison is to the literal native perfect/no-negative-fibre-Ext X_A groupoid. -/
 theorem_wanted classical_native_identity_moduli_comparison_equivalence (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
