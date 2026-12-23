@@ -16,6 +16,7 @@ public import MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
 public import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageAdditive
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualCompactTensorSource
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualBoundedTensorSource
+public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualDerivedTensorSource
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualOrdinaryIndSource
 
 /-!
@@ -54,14 +55,6 @@ theorem_wanted actual_tensor_cochain_source (k : Type) [Field k] (X : TopCat.{0}
     [CompactSheafSource k X]
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
     (S : CompactTensorSource k X) (D : IndTensorSource k X S) : TensorCochainSource k X S D
-
-/-- The actual field-coefficient bounded tensor inverts its source bounded quasi-isomorphisms. -/
-theorem_wanted actual_derived_tensor_source (k : Type) [Field k] (X : TopCat.{0})
-    [LocallyCompactSpace X] [T2Space X] [CompactSheafSource k X]
-    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
-    (S : CompactTensorSource k X) (D : IndTensorSource k X S) [TensorCochainSource k X S D]
-    (R : BoundedCohomologySource k X) (T : BoundedTensorSource k X S D) :
-    DerivedTensorSource k X S D R T
 
 /-- The actual Ind inverse image has the exact native derived localization. -/
 theorem_wanted actual_exact_ind_inverse_image_source (k : Type) [Field k] (X Y : TopCat.{0})
