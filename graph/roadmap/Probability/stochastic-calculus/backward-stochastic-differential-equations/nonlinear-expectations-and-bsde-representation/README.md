@@ -8,6 +8,8 @@ Filtration-consistent nonlinear expectations, after Coquet, Hu, Mémin and Peng:
 - [Translation invariance of g-expectations](translation-invariance-of-g-expectations.md)
 - [Basic properties of g-expectations](basic-properties-of-g-expectations.md)
 - [Conditional domination of F-expectations](conditional-domination-of-f-expectations.md)
+- [Conditional g-expectation at a stopping time](conditional-g-expectation-at-a-stopping-time.md)
+- [Nonlinear optional sampling at finite-valued stopping times](nonlinear-optional-sampling-at-finite-valued-stopping-times.md)
 - [Existence and uniqueness for backward equations under F-expectations](existence-and-uniqueness-for-backward-equations-under-f-expectations.md)
 - [Comparison for backward equations under F-expectations](comparison-for-backward-equations-under-f-expectations.md)
 - [Supermartingales under dominated F-expectations](supermartingales-under-dominated-f-expectations.md)

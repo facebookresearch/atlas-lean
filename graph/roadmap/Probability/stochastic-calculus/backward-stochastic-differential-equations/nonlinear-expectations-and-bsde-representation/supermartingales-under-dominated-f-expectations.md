@@ -17,13 +17,16 @@ Let $B$ be a Brownian motion with augmented filtration $(\mathcal{F}_t)_{0 \le t
 ## Proof depends on
 
 - [Conditional domination of F-expectations](conditional-domination-of-f-expectations.md): $\mathcal{E}_{-\mu}[\xi \mid \mathcal{F}_s]$ $\le \mathcal{E}[\xi \mid \mathcal{F}_s]$ $\le \mathcal{E}_\mu[\xi \mid \mathcal{F}_s]$ (part 1).
+- [Conditional g-expectation at a stopping time](conditional-g-expectation-at-a-stopping-time.md): the stopped conditional processes for the drivers $\pm\mu |z|$ (part 2).
+- [Conditional F-expectations are time-consistent and monotone](conditional-f-expectations-are-time-consistent-and-monotone.md): the deterministic-time properties used for finite-valued sampling (part 2).
+- [Nonlinear optional sampling at finite-valued stopping times](nonlinear-optional-sampling-at-finite-valued-stopping-times.md): the finite-valued case from which to extend part 2.
 - Part 2 uses the prerequisites listed under Expansion.
 
 ## Expansion
 
 A sound expansion replaces this node by one result page for each of parts 1–2, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
 
-- Conditional g-expectations at stopping times, the càdlàg modification from the downcrossing inequality, and the extension from finitely-valued to general stopping times (as in Lemma 5.2), for part 2.
+- The càdlàg modification from the downcrossing inequality and the extension from finitely-valued to general stopping times (as in Lemma 5.2), for part 2.
 
 ## Sources
 
