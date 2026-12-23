@@ -6,16 +6,6 @@ $$c p^n\le \mathbb P_{i,i}(X_j=Y_j\text{ for }1\le j\le n)\le C p^n,$$
 
 where $\mathbb P_{i,i}$ means the law of the independent chains both started at $i$. Thus for a window of $m\ge1$ letters with the first letters specified and equal, the probability that the remaining letters agree is comparable to $p^{m-1}$. A bound of the form $C' p^m$ for the whole window is uniform in both starting times and both initial laws.
 
-## Depends on
-
-- [Finite-state Markov chain with a given transition matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
-- [Irreducible stochastic matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
-
-## Proof depends on
-
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
-- [Powers of the entrywise squared transition matrix applied to the all-ones vector](squared-transition-pow-mul-vec-one-bound.md)
-
 ## Proof
 
 From a matching state $i$, taking the next letter $j$ in both chains has probability $P_{ij}^2$. Summing the products of these entries over all common paths of $n$ transitions gives $(Q^n\mathbf 1)_i$. For an arbitrary pair of starting times, condition on the two first letters. Unequal first letters contribute zero; on equality the bound applies with $n=m-1$. The change from $p^{m-1}$ to $p^m$ only changes the constant.
