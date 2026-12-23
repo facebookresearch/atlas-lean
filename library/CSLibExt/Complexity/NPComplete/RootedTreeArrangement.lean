@@ -19,9 +19,13 @@ Baltimore (1977), 91-95.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.RootedTreeArrangementDefs
+import CSLibExt.Complexity.NPComplete.MinimumLinearArrangement
+import CSLibExt.Complexity.NPComplete.RootedTreeArrangement.Hardness
+import CSLibExt.Complexity.NPComplete.RootedTreeArrangement.Membership
+import CSLibExt.Computability.Complexity.Basic
+import CSLibExt.Computability.Complexity.CookLevin.BinaryHardness
 
 @[expose] public section
 
@@ -51,15 +55,22 @@ NP-completeness is stated in the same form as the proved results in
 `CSLibExt.Computability.Complexity.Karp`: membership in
 `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
 reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+(`Cslib.CookLevin.PolyManyOneRed`). Membership is proved in
+`CSLibExt.Complexity.NPComplete.RootedTreeArrangement.Membership` and a reduction from MINIMUM
+LINEAR ARRANGEMENT in `CSLibExt.Complexity.NPComplete.RootedTreeArrangement.Hardness`.
 -/
 
 /-- **ROOTED TREE ARRANGEMENT is NP-complete.** Source: Garey and Johnson (1979), [GT45];
 Gavril (1977). -/
-public theorem_wanted rootedTreeArrangement_npComplete :
+public theorem rootedTreeArrangement_npComplete :
     rootedTreeArrangementDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
         L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rootedTreeArrangementDec
+          Cslib.CookLevin.PolyManyOneRed L rootedTreeArrangementDec :=
+  ⟨rootedTreeArrangement_mem_NP,
+    Cslib.Complexity.NPHard.of_polyManyOneRed
+      Cslib.Complexity.CookLevin.Hardness.satDec_npHard
+      (MinimumLinearArrangement.satDec_polyManyOneRed_minimumLinearArrangement.trans
+        minimumLinearArrangementDec_polyManyOneRed_rootedTreeArrangement)⟩
 
 end MetaMathlibExt.Complexity.NPComplete.RootedTreeArrangement
