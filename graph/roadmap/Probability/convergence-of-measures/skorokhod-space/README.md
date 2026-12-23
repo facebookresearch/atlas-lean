@@ -13,5 +13,7 @@
 - [Evaluation maps on the Skorokhod space](evaluation-maps-on-skorokhod-space.md)
 - [Sufficient criterion for relative compactness and tightness in D([0,infinity),E), finite E](sufficient-criterion-for-relative-compactness-an.md)
 - [Tightness in $D([0,T],E)$ from compact containment and the modulus $w'$](tightness-in-d-via-the-modulus-w-prime.md)
+- [Càdlàg functions are bounded on compact sets](cadlag-compact-image-is-bounded.md)
+- [Càdlàg functions tend to their strict left limits](cadlag-strict-left-limit.md)
 - [C-tightness: tight laws with vanishing maximal jumps have continuous limit points](c-tightness-criterion.md)
 - [Markov chains on a finite set with converging generators converge in Skorokhod space](chains-with-converging-generators-converge-in-skorokhod-space.md)
