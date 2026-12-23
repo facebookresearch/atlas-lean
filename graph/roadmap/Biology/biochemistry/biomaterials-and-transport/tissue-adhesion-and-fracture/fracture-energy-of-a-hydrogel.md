@@ -24,14 +24,17 @@ None.
 
 ## Proof depends on
 
-None.
+- [Energy release at crack onset in pure shear](pure-shear-energy-release.md)
+- [Bridging-zone dissipation by fibre or filler pull-out](bridging-zone-pull-out-work.md)
 
 ## Expansion
 
-Missing: the Rivlin–Thomas argument that in pure shear the energy released per unit crack advance equals $H$ times the strain-energy density of the unnotched sample at $\lambda_c$, with its geometric and rate conditions (which justifies Eq. (1) as an estimator of $\Gamma$); the steady-state crack argument behind Eq. (5); and a model for bridging-zone dissipation. Each is a separate energy-balance statement.
+Missing: the steady-state crack argument behind Zhao’s process-zone energy balance, Eq. (5).
 
 ## Sources
 
+- E. Elmukashfi, *An experimental method for estimating the tearing energy in rubber-like materials using the true stored energy*, Scientific Reports 11, 16229 (2021), [PMC8355245.1](https://pmc.ncbi.nlm.nih.gov/articles/PMC8355245/): Introduction, Eq. (1), and the classical pure-shear analysis, Eqs. (2)–(4), for the fixed-displacement balance with reversible bulk deformation; experimental work, paragraph after Figure 5 for the matched loading speeds.
+- X. Zhao, *Multi-scale multi-mechanism design of tough hydrogels: building dissipation into stretchy networks*, Soft Matter 10, 672–687 (2014), [author manuscript PMC4040255.1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4040255/): §2.1, the caption of Figure 2 and Eq. (1) for the pure-shear estimator; §2.3.1, Eqs. (5)–(6) for process-zone hysteresis; §2.3.2, Eq. (8) for bridging-zone work.
 - X. Zhao, "Multi-scale multi-mechanism design of tough hydrogels: building dissipation into stretchy networks", Soft Matter 10, 672–687 (2014), <https://doi.org/10.1039/C3SM52272E>; author manuscript read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC4040255/>: Section 2.1 (pure-shear test, Figure 2, Eq. (1); decomposition Eq. (2), Figure 3), Section 2.3 (process-zone and bridging-zone mechanisms) and Section 2.3.1 (Eqs. (5)–(6))
 - H. Yuk, T. Zhang, S. Lin, G. A. Parada and X. Zhao, "Tough bonding of hydrogels to diverse non-porous surfaces", Nature Materials 15, 190–196 (2016), <https://doi.org/10.1038/nmat4463>; author manuscript read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC4762474/>: Eq. (1) and Figure 1b (interfacial toughness as intrinsic work of adhesion plus bulk dissipation)
 - J.-Y. Sun, X. Zhao, W. R. K. Illeperuma, O. Chaudhuri, K. H. Oh, D. J. Mooney, J. J. Vlassak and Z. Suo, "Highly stretchable and tough hydrogels", Nature 489, 133–136 (2012), <https://doi.org/10.1038/nature11409>; author manuscript read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC3642868/>: introductory paragraph: fracture energies of hydrogels, cartilage and natural rubber
