@@ -149,7 +149,7 @@ public theorem Reads.allEntries {l : X → List A} {R : X → A → Prop} (hl : 
 @[expose] public def Link (es : Edges) (u v : ℕ) : Prop :=
   u ≠ v ∧ ((u, v) ∈ es ∨ (v, u) ∈ es)
 
-private theorem Reads.arc {l : X → Edges} {u v : X → ℕ} (hl : Reads l) (hu : Reads u)
+public theorem Reads.arc {l : X → Edges} {u v : X → ℕ} (hl : Reads l) (hu : Reads u)
     (hv : Reads v) : Test (fun x => (u x, v x) ∈ l x) := by
   have edge := (readsId (X := X × Edge)).snd
   apply (hl.someEntry (R := fun x e => e.1 = u x ∧ e.2 = v x)
