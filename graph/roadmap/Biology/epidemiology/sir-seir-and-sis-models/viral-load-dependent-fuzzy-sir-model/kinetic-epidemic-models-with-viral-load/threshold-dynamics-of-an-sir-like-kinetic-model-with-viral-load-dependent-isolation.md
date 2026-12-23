@@ -18,7 +18,7 @@ $$\mathcal R_0=\lambda_\beta\nu_\beta\,\frac{\lambda_bb}{\lambda_\mu\mu}\,\frac{
 
 1. The unique disease-free equilibrium $\big(\frac{\lambda_bb}{\lambda_\mu\mu},0,0,0,0\big)$ is locally asymptotically stable if $\mathcal R_0<1$ and unstable if $\mathcal R_0>1$.
 2. It is globally asymptotically stable in $\mathcal D$ if $\mathcal R_0<1$.
-3. At $\mathcal R_0=1$ the system undergoes a forward (transcritical) bifurcation: a stable endemic branch emerges for $\mathcal R_0$ slightly above $1$, and there is no backward bifurcation. At an endemic equilibrium both $\rho_{I_1}$ and $\rho_{I_2}$ are positive.
+3. At $\mathcal R_0=1$ the system undergoes a forward (transcritical) bifurcation: a stable endemic branch emerges for $\mathcal R_0$ slightly above $1$, and there is no backward bifurcation. For $\nu_1\in(0,1)$, the source's range for the viral-load growth factor, both $\rho_{I_1}$ and $\rho_{I_2}$ are positive at an endemic equilibrium.
 
 Since isolation acts through $n_{I_j}$, which is quadratically small near the disease-free state, viral-load-dependent testing does not enter $\mathcal R_0$. It shapes the endemic level and the epidemic peak, not the invasion threshold. With constant isolation rates the model reduces to a classical SIR-type model, in which isolation enters $\mathcal R_0$ as an extra linear removal rate.
 
