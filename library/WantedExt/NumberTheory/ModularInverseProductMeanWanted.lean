@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.ModularInverseProductMeanWeightedRootDista
 public import MathlibExt.NumberTheory.DivisorGCDSum
 public import MathlibExt.NumberTheory.ModularProductEstimate
 public import MathlibExt.NumberTheory.ModularInverseProductMeanModularProductSumOddEstimate
+public import MathlibExt.NumberTheory.ModularInverseProductMeanOddCharacterTwistedWeightedSumFourthMoment
 
 /-!
 # Remaining estimates for modular product sums
@@ -49,20 +50,6 @@ Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer an
 Inverse*, INTEGERS 24 (2024), Article A33, equation (2). -/
 public theorem modularProductSum_one_five_three : modularProductSum 1 5 3 = 3 := by
   decide
-
-/-- **Xu–Zhang constant.** For a natural number $q$, the Xu–Zhang constant $C_q$ is the product
-over the prime factors $p$ of $q$, with $p^\alpha$ the exact power of $p$ dividing $q$,
-$$C_q = \prod_{p^\alpha \parallel q} \left(1 + \frac{2p^3 + p^2 - 1}{(p^2 + 1)(p^2 + p + 1)} -
-\frac{1}{p^{3(\alpha - 1)} (p^2 + p + 1)}\right).$$
-For $q = 1$, and by convention for $q = 0$, there are no prime factors, so $C_0 = C_1 = 1$.
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, equation (4), quoting Z. Xu and W. Zhang, *Fourth
-power mean of character sums*, Acta Arith. 135 (2008), Lemma 9. -/
-public noncomputable def xuZhangConstant (q : ℕ) : ℝ :=
-  ∏ p ∈ q.primeFactors,
-    (1 + (2 * (p : ℝ) ^ 3 + (p : ℝ) ^ 2 - 1) / (((p : ℝ) ^ 2 + 1) * ((p : ℝ) ^ 2 + p + 1)) -
-      1 / ((p : ℝ) ^ (3 * (q.factorization p - 1)) * ((p : ℝ) ^ 2 + p + 1)))
 
 /-- **Xu–Zhang constant at a prime.** For every prime $p$, the Xu–Zhang constant of $p$ is
 $$C_p = 1 + \frac{2p^3 + p^2 - 1}{(p^2 + 1)(p^2 + p + 1)} - \frac{1}{p^2 + p + 1}.$$
@@ -109,29 +96,6 @@ public theorem_wanted modularProductSum_two_mean_square {ε : ℝ} (hε : 0 < ε
             ((modularProductSum 2 n m : ℝ) - (n : ℝ) ^ 2 * n.totient / 4) ^ 2) -
           5 * xuZhangConstant n / 144 * ((n : ℝ) * n.totient) ^ 3| ≤
         C * (n : ℝ) ^ (5 + ε)
-
-open Classical in
-/-- **Xu–Zhang twisted fourth moment of weighted character sums.** Let $\varphi$ be Euler's totient
-function and $C_q$ the Xu–Zhang constant of $q$. For every natural number $\ell$ and every real
-$\varepsilon > 0$ there is a real constant $C$ such that for every odd natural number $q \ge 3$,
-
-$$\left| \sum_{\chi \bmod q,\ \chi(-1) = -1} \overline{\chi(2^\ell)}
-\left| \sum_{a=1}^{q} a \, \chi(a) \right|^4 -
-\frac{C_q (3\ell + 5) q^3 \varphi(q)^4}{72 \cdot 2^{\ell + 1}} \right| \le C q^{6 + \varepsilon},$$
-
-where $\chi$ runs over the complex Dirichlet characters modulo $q$ with $\chi(-1) = -1$.
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Lemma 1 (`integers-2024-A33-lem-1`, journal PDF
-p. 4), quoting Z. Xu and W. Zhang, *Fourth power mean of character sums*, Acta Arith. 135
-(2008), Lemma 9. -/
-public theorem_wanted odd_character_twisted_weighted_sum_fourth_moment (ℓ : ℕ) {ε : ℝ}
-    (hε : 0 < ε) :
-    ∃ C : ℝ, ∀ q : ℕ, 3 ≤ q → Odd q →
-      ‖∑ χ : DirichletCharacter ℂ q with χ.Odd,
-          starRingEnd ℂ (χ (2 ^ ℓ)) * (‖∑ a ∈ Icc 1 q, (a : ℂ) * χ a‖ ^ 4 : ℝ) -
-        (xuZhangConstant q * (3 * ℓ + 5) * (q : ℝ) ^ 3 * (q.totient : ℝ) ^ 4 /
-          (72 * 2 ^ (ℓ + 1)) : ℝ)‖ ≤ C * (q : ℝ) ^ (6 + ε)
 
 /-- **Bound for a weighted Kloosterman-type sum.** Let $n \ge 1$ and $k \ge 1$ be integers and let
 $m$ be a natural number coprime to $n$. Write $e_n(x) = e^{2\pi i x / n}$, and for $a$ coprime to
