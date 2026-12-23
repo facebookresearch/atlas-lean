@@ -18,6 +18,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Frame
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 import CSLibExt.Computability.Complexity.PolynomialEncoding.NormalizeRun
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PairSplit
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 import CSLibExt.Computability.Complexity.Karp.ThreeSatComplete
 import CSLibExt.Computability.Complexity.Preimage
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -2461,6 +2462,27 @@ private theorem reduce_correct (x : List Bool) :
         simp [Output.short, hn, hl]
       simp [hs, monotoneThreeSatDec, bitDecode_bitEncode, hw]
       rfl
+
+/-- The reduction from 3SAT to MONOTONE 3-SAT can be chosen so that every decodable output is
+well-formed. In particular a subsequent reduction need only handle exact triples and decoding
+failure, even when the original input contains short clauses or does not encode a formula. -/
+public theorem exists_sat3Dec_reduction_wellFormed :
+    ∃ f : List Bool → List Bool, ComplexityTheory.IsPolyTime f ∧
+      (∀ x, sat3Dec x = monotoneThreeSatDec (f x)) ∧
+      ∀ x i, bitDecode (f x) = some i → WellFormed i := by
+  refine ⟨Output.reduce, Output.time_reduce, reduce_correct, ?_⟩
+  intro x i hi
+  have bad : bitDecode (α := MonotoneThreeSatInstance) [] = none := rfl
+  cases hx : decodeCNF x with
+  | none => simp [Output.reduce, hx, bad] at hi
+  | some φ =>
+    by_cases hs : φ.all Output.short
+    · simp only [Output.reduce, hx, Output.g, hs, ↓reduceIte, bitDecode_bitEncode,
+        Option.some.injEq] at hi
+      subst i
+      apply (well_monoInstance φ).mpr
+      simpa [List.all_eq_true, Output.short] using hs
+    · simp [Output.reduce, hx, Output.g, hs, bad] at hi
 
 /-- **MONOTONE 3-SAT is NP-complete.** The decision problem MONOTONE 3-SAT belongs to NP, and
 every decision problem in NP has a polynomial-time many-one reduction to MONOTONE 3-SAT.
