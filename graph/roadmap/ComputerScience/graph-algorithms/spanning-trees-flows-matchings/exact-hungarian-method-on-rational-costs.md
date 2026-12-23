@@ -6,13 +6,18 @@ Consider the following implementation for an $n \times n$ cost matrix $w$ with r
 
 - [Dual certificate for the assignment problem](dual-certificate-for-the-assignment-problem.md): clause (3): the certificate for real costs.
 - [Correctness of the Hungarian algorithm](hungarian-algorithm.md): correctness of the shortest-augmenting-path method.
+- [Dense Dijkstra's algorithm](../shortest-paths/dijkstra-s-algorithm/dijkstra.md)
+- [Dijkstra's distance is infinite exactly at unreachable vertices](../shortest-paths/dijkstra-s-algorithm/dijkstra-distance-eq-none-iff.md)
+- [Dijkstra's finite distances are lower bounds on walk weights](../shortest-paths/dijkstra-s-algorithm/dijkstra-distance-minimal.md)
+- [Dijkstra's path reconstruction fails exactly at infinite distance](../shortest-paths/dijkstra-s-algorithm/dijkstra-path-to-eq-none-iff.md)
+- [Reconstructed Dijkstra paths are simple and have the output weight](../shortest-paths/dijkstra-s-algorithm/dijkstra-path-to-spec.md)
+- [Running time of dense Dijkstra](../shortest-paths/dijkstra-s-algorithm/dijkstra-time.md)
+- [Subpaths of shortest paths are shortest paths](../graph-algorithm-bounds/dijkstra-with-a-binary-heap/subpaths-of-shortest-paths.md)
+- [Augmenting along a path (Hopcroft–Karp, Lemma 1)](../../../GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/berge-s-lemma/symm-diff-is-matching.md)
 
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
-
-- The potential update by shortest distances keeps all residual lengths nonnegative, makes $d(\text{row } i) = d(\text{column } j)$ on matched pairs and makes every forward edge of a shortest augmenting path tight (clause (1)).
-- Dijkstra's method on a digraph with $O(n)$ vertices, nonnegative lengths and dense adjacency in $O(n^2)$ additions and comparisons (clause (4)).
+Link the potential-update lemma for clause (1): before augmentation, $d(\text{row } i) = d(\text{column } j)$ on every matched pair. The update keeps all residual lengths nonnegative and makes every forward edge of a shortest augmenting path tight.
 
 ## Sources
 
