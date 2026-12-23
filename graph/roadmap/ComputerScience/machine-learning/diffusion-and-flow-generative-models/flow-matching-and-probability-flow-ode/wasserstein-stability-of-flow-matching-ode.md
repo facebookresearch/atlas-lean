@@ -12,8 +12,8 @@ Assume, as Benton, Deligiannidis, and Doucet do:
     \int_{0}^{1} \mathbb{E}_{X_t \sim p_t}\Bigl[\bigl\|v_t(X_t) - u_t(X_t)\bigr\|_2^2\Bigr] dt \le \varepsilon^2.
     $$
 
-2. (**Assumption 2, existence and uniqueness of smooth flows.**) For each $x \in \mathbb{R}^d$ and $s \in [0, 1]$ there are unique flows $(Y^x_{s,t})_{t \in [s,1]}$ and $(Z^x_{s,t})_{t \in [s,1]}$ with $Y^x_{s,s} = Z^x_{s,s} = x$ and velocity fields $v_t$ and $u_t$ respectively, and $Y^x_{s,t}$ and $Z^x_{s,t}$ are continuously differentiable in $x$, $s$ and $t$.
-3. (**Assumption 3, regularity of the learned field.**) $v_t(x)$ is differentiable in both $t$ and $x$, and for each $t \in (0, 1)$ there is a constant $L_t$ such that $v_t$ is $L_t$-Lipschitz in $x$.
+2. (**Assumption 2, unique smooth flows.**) For every starting point $x \in \mathbb{R}^d$ and every starting time $s \in [0, 1]$ there is exactly one flow $(Y^x_{s,t})_{t \in [s,1]}$ with velocity field $v_t$ and $Y^x_{s,s} = x$, and exactly one flow $(Z^x_{s,t})_{t \in [s,1]}$ with velocity field $u_t$ and $Z^x_{s,s} = x$. Both flows are continuously differentiable functions of $(x, s, t)$.
+3. (**Assumption 3, regularity of the learned field.**) $v_t(x)$ is differentiable in $t$ and in $x$, and at every time $t \in (0, 1)$ the map $x \mapsto v_t(x)$ is Lipschitz with a constant $L_t$.
 
 Then the terminal Wasserstein-2 distance satisfies (Benton, Deligiannidis, and Doucet, Theorem 1, under Assumptions 1–3):
 
@@ -25,13 +25,13 @@ The proof differentiates $g(t) = \mathbb{E}[\|\hat{X}_t - X_t\|_2^2]$ under the 
 
 ## Depends on
 
-- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Generalized Gronwall inequality](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/generalized-gronwall-inequality.md)
 - [Wasserstein distance of order $p$](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 - [Probability paths, flow maps, and the continuity equation](probability-path-and-continuity-equation.md)
 
 ## Proof depends on
 
-- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Generalized Gronwall inequality](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/generalized-gronwall-inequality.md)
 - [Wasserstein distance of order $p$](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 - [Triangle inequality for the Wasserstein distance](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-triangle.md)
 - [Probability paths, flow maps, and the continuity equation](probability-path-and-continuity-equation.md)

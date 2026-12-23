@@ -30,4 +30,4 @@ Let $d \ge 1$ be an integer, and let $u : [0, 1] \times \mathbb{R}^d \to \mathbb
 
 ## Sources
 
-- Y. Lipman, R. T. Q. Chen, H. Ben-Hamu, M. Nickel, and M. Le, *Flow matching for generative modeling*, Eleventh International Conference on Learning Representations (ICLR 2023), Section 2. <https://openreview.net/forum?id=PqvMRDCJT9t>
+- Y. Lipman, R. T. Q. Chen, H. Ben-Hamu, M. Nickel, and M. Le, *Flow matching for generative modeling*, Eleventh International Conference on Learning Representations (ICLR 2023), Section 2 (not read; unverified); arXiv:2210.02747v2 (2023; the version read), Section 2, equations (1) to (4), and Appendix B, equation (26), p. 15. <https://openreview.net/forum?id=PqvMRDCJT9t>
