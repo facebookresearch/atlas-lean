@@ -53,7 +53,7 @@ length, using a fixed one-edge yes-instance instead when the graph has no edges.
 
 /-! ### Correctness on all inputs -/
 
-private theorem vertexCover_iff {n k : ℕ} {bits : List Bool}
+public theorem vertexCover_iff {n k : ℕ} {bits : List Bool}
     (hb : bits.length = (pairs n).length) (hk : k ≤ n) :
     (∃ s : Finset (Fin n), s.card = k ∧ (toGraph n bits).IsVertexCover (s : Set (Fin n))) ↔
       ∃ s : Finset ℕ, s.card ≤ k ∧ ∀ e ∈ edgesOfBits n bits, e.1 ∈ s ∨ e.2 ∈ s := by
