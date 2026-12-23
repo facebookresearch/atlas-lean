@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.NumberTheory.LSeries.Dirichlet
-import MathlibExt.NumberTheory.BurgessPolyaVinogradovNormLSeriesLeExpNu₂MulExpReSumPrimes
+import MathlibExt.NumberTheory.BurgessPolyaVinogradovNormLSeriesLeExpNu2MulExpReSumPrimes
 
 /-!
 # Tests for the Dirichlet series bound by its prime sum

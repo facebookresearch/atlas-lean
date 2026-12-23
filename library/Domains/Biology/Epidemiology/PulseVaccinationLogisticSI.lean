@@ -60,7 +60,7 @@ function `I e^{(σ + g) t / 2}` is nonincreasing.
 Global convergence to `(𝒮, 0)` for `p₂(T) < p < p₁(T)` (Theorem A (3)) is in
 `WantedExt.Biology.Epidemiology.PulseVaccinationLogisticSIWanted`. Permanence for
 `0 < p < p₂(T)` (the first half of Theorem A (4)) is proved in
-`Domains.Biology.Epidemiology.PulseVaccinationLogisticSIPermanentOfLtP₂`. Convergence to the
+`Domains.Biology.Epidemiology.PulseVaccinationLogisticSIPermanentOfLtP2`. Convergence to the
 endemic equilibrium for `p = 0` (Theorem A (5)) is proved in
 `Domains.Biology.Epidemiology.PulseVaccinationLogisticSITendstoEndemicOfPEqZero`.
 
