@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.SymmetricKey.PRF
 public import CSLibExt.Crypto.SymmetricKey.MultiKeyPRF
 public import CSLibExt.Crypto.Framework.Advantage
@@ -277,52 +276,6 @@ def SinglePPT (b k r : ℕ → ℕ)
   PolynomiallyBounded r ∧ ∃ (program : Program) (t : Polynomial ℕ), ∀ n,
     RunsWithin program n 1 (b n) (k n) (r n) (t.eval n) ∧
     D n = fun coins => singleTree (denote program n 1 (b n) (k n) (r n) (t.eval n) coins)
-
-/-- **Several independent PRF keys, concrete security and its asymptotic consequence.**
-For `F` mapping `k`-bit keys and `b`-bit inputs to `k`-bit outputs, computed by an oracle-free
-program in at most `T` steps (`EvaluatesWithin`), and `Q` independent uniform keys, a
-distinguisher that halts within `t` steps on every oracle and `r`-bit coin tape (`RunsWithin`)
-and makes at most `q` queries in total has advantage at most `Q * ε`, where `ε` is the best
-single-key advantage with at most `q` queries and time at most
-`t + c * (Qk + qT + q(k+b) ⌈log₂ max(2, q)⌉)`.
-The constant `c` is independent of all lengths, programs, and budgets. There is also a
-single-key distinguisher with these resources whose advantage times `Q` bounds the
-original advantage, including when `Q = 0` or `k = 0`, where the two worlds coincide.
-For polynomial lengths and instance counts, an efficiently evaluated PRF
-secure against the uniform polynomial-time class `SinglePPT` is jointly pseudorandom
-against `MultiPPT`. The polynomially bounded instance count is computable uniformly in
-polynomial time; this supplies the count to the uniform reduction. Security quantifies over
-every polynomial coin-length bound, so the
-reduction's additional random bits remain covered by the assumption.
-
-Source: M. Bellare, R. Canetti and H. Krawczyk, *Pseudorandom Functions Revisited: The Cascade
-Construction and its Concrete Security*, FOCS 1996, pp. 514–523, full-version Lemma 3.3.
-The RAM convention and the lower-bounded integer logarithm specify the concrete cost model.
-The source states the concrete bound for `m ≥ 1` keys, with time measured in its own RAM model;
-the source does not prove the asymptotic statement. `Cslib.Crypto.PRF.multiKey_prf_of_prf`
-proves the query-bounded hybrid without running time.
--/
-theorem_wanted severalIndependentKeys :
-    (∃ c : ℕ, 0 < c ∧
-      ∀ (n Q b k r t q T : ℕ) (F : Bits k → Bits b → Bits k)
-        (evaluator adversary : Program),
-        EvaluatesWithin evaluator n b k T F →
-        RunsWithin adversary n Q b k r t → QueryBounded adversary n Q b k r t q →
-        let budget := t + c * simulationCost Q b k q T
-        let adv := prfAdvantage (Cslib.Crypto.PRF.multiKey F Q) (denote adversary n Q b k r t)
-        (∃ (reduction : Program) (coins : ℕ),
-          RunsWithin reduction n 1 b k coins budget ∧
-          QueryBounded reduction n 1 b k coins budget q ∧
-          adv ≤ (Q : ℝ) * prfAdvantage F
-            (fun tape => singleTree (denote reduction n 1 b k coins budget tape))) ∧
-        adv ≤ (Q : ℝ) * bestSingleAdvantage n b k q budget F) ∧
-    (∀ (Q b k : ℕ → ℕ) (F : (n : ℕ) → Bits (k n) → Bits (b n) → Bits (k n)),
-      PolynomiallyBounded Q → Cslib.Complexity.IsPolyTime Q →
-      PolynomiallyBounded b → PolynomiallyBounded k →
-      (∃ (evaluator : Program) (T : Polynomial ℕ), ∀ n,
-        EvaluatesWithin evaluator n (b n) (k n) (T.eval n) (F n)) →
-      (∀ r : ℕ → ℕ, PRFSecure F (SinglePPT b k r)) →
-      ∀ r : ℕ → ℕ, PRFSecure (fun n => Cslib.Crypto.PRF.multiKey (F n) (Q n)) (MultiPPT Q b k r))
 
 end Cslib.Crypto.SeveralIndependentKeys
 
