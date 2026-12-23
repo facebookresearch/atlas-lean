@@ -14,16 +14,34 @@ so the [eigenvalue effective size](effective-population-size-definitions.md) is
 
 $$N_e = \frac{1}{2(1 - \lambda)} = \frac{9 N_f N_m}{4 N_m + 2 N_f}\,(1 + o(1)) .$$
 
-With equal numbers, $N_f = N_m = N/2$, this is $\frac34 N$, the size of a population with as many X copies, $\frac32 N$, as the actual one.
+With equal numbers, $N_f = N_m = N/2$, there are $\frac32 N$ X copies, and the effective size in diploids is asymptotically $\frac34 N$.
 
 ## Depends on
 
+- [Identity by descent under a Wright–Fisher genealogy](identical-by-descent.md) (the ancestral-copy criterion)
+- [Population trajectory](../../population-dynamics/structured-population-models-and-demography/matrix-population-models/traj.md) (constant matrix)
+- [Eigenvector of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
 - [Inbreeding, variance and eigenvalue effective population sizes](effective-population-size-definitions.md)
+
+## Proof depends on
+
+- [Trajectory of a density-independent model](../../population-dynamics/structured-population-models-and-demography/matrix-population-models/traj-eq-mat-product-mul-vec.md)
+- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md) (finite population)
+- [Eigenvalues are the roots of the characteristic polynomial](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/has-eigenvalue-iff-is-root-charpoly.md)
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
+- [Caswell's sensitivity formula](../../population-dynamics/structured-population-models-and-demography/matrix-population-models/eigenvalue-sensitivity.md)
+- [Taylor's theorem with the Lagrange remainder](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+
+## Expansion
+
+The X-linked results to supply are the four-state recursion for non-identity by descent and the expansion of its leading eigenvalue with a quadratic remainder.
 
 ## Related topics
 
-- [Effective population size with separate sexes](effective-size-with-separate-sexes.md)
+- [One generation of X-linked transmission](../unequal-allele-frequencies-in-the-sexes-and-x-li/step.md) (allele frequencies without drift)
+- [Effective population size with separate sexes](effective-size-with-separate-sexes.md) (autosomal locus)
 
 ## Sources
 
 - J. Felsenstein, *Theoretical Evolutionary Genetics*, University of Washington (2019 edition), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section VI.6 (the recursion method with non-identity probabilities within and between individuals). The X-linked recursion and its eigenvalue are derived above.
+  See Section I.9, pp. 18–19, (I-35)–(I-37), for X inheritance and Section VI.6, pp. 265–266, (VI-25)–(VI-31), for the non-identity multiplier and effective-size convention. The separate-sex model in (VI-32)–(VI-36), pp. 266–267, is autosomal.
