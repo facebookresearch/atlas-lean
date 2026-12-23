@@ -23,6 +23,8 @@ For a morphism of schemes `f : X ⟶ Y` and a sheaf of modules `L` on `Y`:
   `U` back to a section of `(Scheme.Modules.pullback f).obj L` over `f ⁻¹ᵁ U`, through the unit
   of the pullback–pushforward adjunction.
 
+Under the canonical pullback isomorphism, local-section pullback respects composition.
+
 These definitions keep their names and namespaces from
 `MathlibExt.AlgebraicGeometry.LineBundleTaskContracts` and
 `MathlibExt.AlgebraicGeometry.ModuleTensorPullbackSections`, which import this module; they live
@@ -69,3 +71,27 @@ def localPullback {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Y.Modules)
   (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app L).val.app (op U)).hom s
 
 end MathlibExt.AlgebraicGeometry.ModuleTensorPullbackSections
+
+namespace AlgebraicGeometry.Scheme.Modules.PullSections
+
+open CategoryTheory
+open MathlibExt.AlgebraicGeometry.ModuleTensorPullbackSections (localPullback)
+
+universe u
+
+/-- Under the canonical composition isomorphism, pulling a local section back along a composite
+amounts to pulling it back along the two morphisms in order. -/
+theorem pullbackComp_inv_app_localPullback {X X' Y : Scheme.{u}} (f : X' ⟶ Y) (g : Y ⟶ X)
+    (N : X.Modules) (U : X.Opens) (m : Γ(N, U)) :
+    ((pullbackComp f g).inv.app N).app ((f ≫ g) ⁻¹ᵁ U) (localPullback (f ≫ g) N U m) =
+      localPullback f ((pullback g).obj N) (g ⁻¹ᵁ U) (localPullback g N U m) := by
+  have h := unit_conjugateEquiv
+    ((pullbackPushforwardAdjunction g).comp (pullbackPushforwardAdjunction f))
+    (pullbackPushforwardAdjunction (f ≫ g)) (pullbackComp f g).inv N
+  rw [conjugateEquiv_pullbackComp_inv] at h
+  have e := congrArg (fun t ↦ Hom.app t U) h
+  simp only [Hom.comp_app, Adjunction.comp_unit_app, pushforward_map_app,
+    pushforwardComp_hom_app_app] at e
+  exact ConcreteCategory.congr_hom e.symm m
+
+end AlgebraicGeometry.Scheme.Modules.PullSections

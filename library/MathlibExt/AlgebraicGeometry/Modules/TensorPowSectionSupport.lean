@@ -761,24 +761,6 @@ lemma pullbackCongr_hom_app_localPullback {f₁ f₂ : X' ⟶ X} (e : f₁ = f�
   simp only [eqToHom_refl, op_id, CategoryTheory.Functor.map_id]
   rfl
 
-lemma pullbackComp_inv_app_localPullback {Y : Scheme.{u}} (f : X' ⟶ Y) (g : Y ⟶ X) (N : X.Modules)
-    (U : X.Opens) (m : Γ(N, U)) :
-    ((pullbackComp f g).inv.app N).app ((f ≫ g) ⁻¹ᵁ U) (localPullback (f ≫ g) N U m) =
-      localPullback f ((Scheme.Modules.pullback g).obj N) (g ⁻¹ᵁ U) (localPullback g N U m) := by
-  have h0 := unit_conjugateEquiv
-    ((Scheme.Modules.pullbackPushforwardAdjunction g).comp
-      (Scheme.Modules.pullbackPushforwardAdjunction f))
-    (Scheme.Modules.pullbackPushforwardAdjunction (f ≫ g)) (pullbackComp f g).inv N
-  rw [conjugateEquiv_pullbackComp_inv, Adjunction.comp_unit_app] at h0
-  have h : ((unitApp g N ≫ (Scheme.Modules.pushforward g).map
-      (unitApp f ((Scheme.Modules.pullback g).obj N))) ≫
-      (pushforwardComp f g).hom.app
-        ((Scheme.Modules.pullback f).obj ((Scheme.Modules.pullback g).obj N)) :
-        N ⟶ (Scheme.Modules.pushforward (f ≫ g)).obj _) =
-      unitApp (f ≫ g) N ≫ (Scheme.Modules.pushforward (f ≫ g)).map ((pullbackComp f g).inv.app N) :=
-    h0
-  exact (congrArg (fun k => Scheme.Modules.Hom.app k U m) h).symm
-
 lemma pullbackComp_hom_app_localPullback {Y : Scheme.{u}} (f : X' ⟶ Y) (g : Y ⟶ X) (N : X.Modules)
     (U : X.Opens) (m : Γ(N, U)) :
     ((pullbackComp f g).hom.app N).app ((f ≫ g) ⁻¹ᵁ U)
