@@ -103,9 +103,6 @@ theorem_wanted native_scheme_complexes_pullback_preserves
     (D : ProperComplexesSituation.{u}) (T T' : MathlibExt.AlgebraicGeometry.ProperComplexFamilySources.FamilyTest D) (h : T ⟶ T') :
   MathlibExt.AlgebraicGeometry.ProperComplexFamilySources.ComplexesPullbackSource L J h
 
-/-- Source linearity is fixed by every actual Γ chart action, including its coefficient-ring unit. -/
-def_wanted native_space_scalar_linearity (X : SourceSpace.{u}) [SiteSource X]
-    (A : CommRingCat.{u}) (π : X.sheaf ⟶ represented.obj (Spec A)) : ScalarLinearitySource A π
 
 /-- Resolve this same actual geometric derived object in the native small étale module category. -/
 def_wanted native_space_kinjective_model (X : SourceSpace.{u}) [SiteSource X] (E : Derived X) :
