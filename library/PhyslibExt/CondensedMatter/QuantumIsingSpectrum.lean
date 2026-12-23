@@ -74,7 +74,7 @@ Let $U$ denote this reordering of the computational basis.
 
 The even-parity matrix is $A$ on $|00\rangle,|11\rangle$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
 The two-site matrix calculation and its degenerate cases are derived here. -/
@@ -99,7 +99,7 @@ Let $U$ denote this reordering of the computational basis.
 
 The odd-parity matrix is $B$ on $|10\rangle,|01\rangle$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
 The two-site matrix calculation and its degenerate cases are derived here. -/
@@ -124,7 +124,7 @@ Let $U$ denote this reordering of the computational basis.
 
 Define the real radius $R=\sqrt{J^2+h^2}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
 The two-site matrix calculation and its degenerate cases are derived here. -/
@@ -149,7 +149,7 @@ Let $U$ denote this reordering of the computational basis.
 The two even labels map respectively to $|00\rangle,|11\rangle$, and the two odd labels to
 $|10\rangle,|01\rangle$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
 The two-site matrix calculation and its degenerate cases are derived here. -/
@@ -176,7 +176,7 @@ Let $U$ denote this reordering of the computational basis.
 The bijection $U$ orders the four computational states as
 $|00\rangle,|11\rangle,|10\rangle,|01\rangle$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
 The two-site matrix calculation and its degenerate cases are derived here. -/
@@ -390,7 +390,7 @@ Let $U$ denote this reordering of the computational basis.
 
 Define the multiset $\{-2R,2R,-2J,2J\}$ in $\mathbb C$, retaining repeated entries.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
 The two-site matrix calculation and its degenerate cases are derived here. -/
