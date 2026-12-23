@@ -11,7 +11,9 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.O3UnitChainsLateJobsDefs
+public import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitLateJobsDefs
 
+import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
@@ -23,14 +25,21 @@ import Mathlib.Tactic.Ring
 /-!
 # SAT reduces to three-machine unit open shop with chains and late jobs
 
-The theorem `satDec_polyManyOneRed_o3UnitChainsLateJobs` composes Karp's SAT-to-clique and
-clique-to-independent-set maps with a scheduling construction.
+The reductions `satDec_polyManyOneRed_o3UnitChainsLateJobs` and
+`satDec_polyManyOneRed_o3UnitChainsNoWaitLateJobs` compose Karp's SAT-to-clique and
+clique-to-independent-set maps with the same scheduling construction.
 
 The reduction gives each vertex a chain of jobs with one checkpoint for each edge and one
 initial checkpoint. Capacity before the last checkpoint bounds the number of chains that
 can meet any checkpoint. Each edge deadline can accommodate at most one endpoint among the
 chains meeting their checkpoints. In the other direction, an independent set determines batches
-of up to three jobs, with cyclic machine orders inside each batch.
+of up to three jobs, with cyclic machine orders inside each batch. Each job runs for three
+consecutive time units, so this schedule also works when waiting is forbidden.
+
+For NP membership in the no-wait case, rank the occupied time slots to bound all starts by
+`3n` for `n` jobs. Job starts and operation times then form a polynomial-size certificate:
+check the windows, machine and job conflicts, chain precedences and number of late jobs in
+polynomial time, as proved in `O3UnitChainsNoWaitLateJobsMemNP`.
 -/
 
 @[expose] public section
@@ -38,6 +47,7 @@ of up to three jobs, with cyclic machine orders inside each batch.
 namespace MetaMathlibExt.Complexity.NPComplete.O3UnitChainsLateJobs
 
 open F3UnitChainsLateJobs (F3UnitChainsLateJobsInstance WellFormed ChainsWellFormed)
+open O3UnitChainsNoWaitLateJobs (O3UnitChainsNoWaitLateJobsFeasible)
 open UnitOpenShopOutTreeMaxLateness (IsUnitOpenShopSchedule)
 open UnitFlowShopPrecedenceMakespan (Prec)
 open MultipurposeFlowShopPrecedenceMakespan (completionTime)
@@ -813,9 +823,16 @@ private theorem chosenPlacement {n k : ℕ} {es : Edges} {S : Finset (Fin n)}
       ((pieces q).slot v (2 + endpoint es q (e v).val)).1 + C + 1) ≤ _
     omega
 
+private theorem feasible_of_noWait {i : F3UnitChainsLateJobsInstance}
+    (h : O3UnitChainsNoWaitLateJobsFeasible i) : O3UnitChainsLateJobsFeasible i := by
+  obtain ⟨t, σ, ⟨hs, hw⟩, hl⟩ := h
+  refine ⟨σ, hs, le_trans (Finset.card_le_card ?_) hl⟩
+  refine Finset.monotone_filter_right _ fun j _ hj => hj.trans_le ?_
+  exact Finset.sup_le_iff.mpr fun a _ => (hw a j).2
+
 private theorem feasible_of_independent {n k : ℕ} {es : Edges} (hk : 5 ≤ k)
     {S : Finset (Fin n)} (hcard : S.card = k) (hi : Independent es S) :
-    O3UnitChainsLateJobsFeasible (instanceOf n k es) := by
+    O3UnitChainsNoWaitLateJobsFeasible (instanceOf n k es) := by
   classical
   let w := width k es.length
   let T := batchCount k es.length
@@ -892,8 +909,16 @@ private theorem feasible_of_independent {n k : ℕ} {es : Edges} (hk : 5 ≤ k)
           omega
       rw [start, start]
       omega
-  refine ⟨σ, schedule, ?_⟩
-  let late := Finset.univ.filter fun i => (instanceOf n k es).1.get i < finish σ i
+  let t (i : Fin (instanceOf n k es).1.length) := 3 * (loc (idJob.symm i).1 (idJob.symm i).2).1
+  have batchStart (v : Fin n) (j : Fin w) : t (job n k es v j) = 3 * (loc v j).1 := by
+    change t (idJob (v, j)) = _
+    simp [t]
+  refine ⟨t, σ, ⟨schedule, ?_⟩, ?_⟩
+  · intro a i
+    obtain ⟨v, j, rfl⟩ := job_surj i
+    rw [batchStart, start]
+    omega
+  let late := Finset.univ.filter fun i => (instanceOf n k es).1.get i < t i + 3
   let A : Finset (Fin n × Fin (es.length + 1)) := (Finset.univ \ S) ×ˢ Finset.univ
   have hsub : late ⊆ A.image (fun p => corner n k es p.1 p.2) := by
     intro i h
@@ -910,18 +935,14 @@ private theorem feasible_of_independent {n k : ℕ} {es : Edges} (hk : 5 ≤ k)
       change 3 * ((P.slot (e.symm ⟨v, hv⟩) (boundary k es v r - 1)).1 + 1) ≤ _ at hh
       apply (not_lt_of_ge ?_) hl
       rw [corner_due]
-      apply finish_le.mpr
-      intro a
       unfold corner
-      rw [start]
+      rw [batchStart]
       simp only [loc, dite_eq_left hv]
       omega
     · exfalso
       apply (not_lt_of_ge ?_) hl
       rw [job_deadline, deadline_other n k es v j j.isLt]
-      · apply finish_le.mpr
-        intro a
-        rw [start, ← batchCount_time]
+      · rw [batchStart, ← batchCount_time]
         have hh := loc_bound v j
         change (loc v j).1 < batchCount k es.length + n * width k es.length at hh
         omega
@@ -1018,10 +1039,9 @@ private theorem independent_iff_graph {n k : ℕ} {bits : List Bool}
 
 private def reject : F3UnitChainsLateJobsInstance := ([], [(0, 0)], 0)
 
-private theorem reject_false : o3UnitChainsLateJobsDec (bitEncode reject) = false := by
-  simp only [o3UnitChainsLateJobsDec, bitDecode_bitEncode, decide_eq_false_iff_not]
+private theorem reject_not_wellFormed : ¬ WellFormed reject := by
   intro h
-  have hz := h.1.2.1 (0, 0) (by simp [reject])
+  have hz := h.2.1 (0, 0) (by simp [reject])
   simp [reject] at hz
 
 open Cslib.Complexity.PolynomialEncoding
@@ -1204,15 +1224,20 @@ private theorem rawBuild : PolyRaw build := by
   exact (PolyRaw.ite (rawLe hk hn) (rawInstance hn hk he _ hsize)
     (PolyRaw.const reject)).congr fun u => by simp [build]
 
-private theorem graphReduction :
-    Cslib.Complexity.PolyManyOneRed indSetDec o3UnitChainsLateJobsDec := by
+-- The forward construction needs no waiting. The converse only uses open-shop feasibility.
+private theorem satReduction {D : DecisionProblem} (hno : D [] = false)
+    (accept : ∀ i, WellFormed i → O3UnitChainsNoWaitLateJobsFeasible i → D (bitEncode i) = true)
+    (sound : ∀ i, D (bitEncode i) = true → WellFormed i ∧ O3UnitChainsLateJobsFeasible i) :
+    PolyManyOneRed Cslib.CookLevin.satDec D := by
+  refine satDec_polyManyOneRed_cliqueDec.trans (cliqueDec_polyManyOneRed_indSetDec.trans ?_)
   obtain ⟨F, hF, hFe⟩ := rawBuild
   let convert := cliqueToDensest
   have hp : IsPolyTime convert := isPolyTime_cliqueToDensest
   refine ⟨fun x => if (convert x).isEmpty then [] else F (delimit (bitEncode x) ++ convert x),
     polyIte (hp.comp polyIsEmpty) (polyConst []) ((polyPack polyEncode hp).comp hF), ?_⟩
   intro x
-  have hno : o3UnitChainsLateJobsDec [] = false := rfl
+  have reject_false : D (bitEncode reject) = false :=
+    Bool.eq_false_iff.mpr fun h => reject_not_wellFormed (sound _ h).1
   cases hx : decodeKG x with
   | none =>
     rw [indSetDec, kgDec_of_decodeKG_eq_none hx]
@@ -1236,19 +1261,18 @@ private theorem graphReduction :
         have h₂ : k ≤ x.length := by simp [x, encodeKG]
         exact ⟨by simp [numVertices, u, min_eq_left h₁],
           by simp [targetSize, u, min_eq_left h₂]⟩
-      change indSetDec x = o3UnitChainsLateJobsDec (if (convert x).isEmpty then [] else _)
+      change indSetDec x = D (if (convert x).isEmpty then [] else _)
       rw [ite_eq_right (by simp [hne]), hx]
-      change indSetDec x = o3UnitChainsLateJobsDec (F (bitEncode u))
+      change indSetDec x = D (F (bitEncode u))
       rw [hFe, Bool.eq_iff_iff, indSetDec, kgDec_encodeKG_eq_true]
       simp only [hb, true_and]
       by_cases hk : k ≤ n
-      · simp only [build, hu.1, hu.2, Nat.add_le_add_iff_right, hk, ite_true,
-          o3UnitChainsLateJobsDec, bitDecode_bitEncode, decide_eq_true_eq]
-        rw [and_iff_right (instance_wellFormed ..)]
+      · simp only [build, hu.1, hu.2, Nat.add_le_add_iff_right, hk, ite_true]
         refine (independent_iff_graph hb).symm.trans ((padded he).symm.trans ?_)
-        exact ⟨fun ⟨S, hc, hi⟩ => feasible_of_independent (by omega) hc hi,
+        exact ⟨fun ⟨S, hc, hi⟩ => accept _ (instance_wellFormed ..)
+            (feasible_of_independent (by omega) hc hi),
           fun hf => independent_of_feasible (by omega) (by omega)
-            (fun a ha => ⟨(he a ha).1, (he a ha).2.trans_le (by omega)⟩) hf⟩
+            (fun a ha => ⟨(he a ha).1, (he a ha).2.trans_le (by omega)⟩) (sound _ hf).2⟩
       · simp only [build, hu.1, hu.2, Nat.add_le_add_iff_right, hk, ite_false, reject_false,
           Bool.false_eq_true, iff_false]
         rintro ⟨S, h⟩
@@ -1263,11 +1287,32 @@ For the underlying NP-hardness result: Brucker and Knust's classification (stron
 citing Timkovsky (2003). -/
 public theorem satDec_polyManyOneRed_o3UnitChainsLateJobs :
     Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec o3UnitChainsLateJobsDec
-    := by
-  obtain ⟨f, hf, fe⟩ := satDec_polyManyOneRed_cliqueDec
-  obtain ⟨g, hg, ge⟩ := cliqueDec_polyManyOneRed_indSetDec
-  obtain ⟨h, hh, he⟩ := graphReduction
-  exact ⟨h ∘ g ∘ f, (hf.comp hg).comp hh, fun x => (fe x).trans ((ge (f x)).trans (he _))⟩
+      Cslib.CookLevin.satDec o3UnitChainsLateJobsDec := by
+  refine satReduction rfl ?_ ?_
+  · intro i hw hf
+    simp [o3UnitChainsLateJobsDec, hw, feasible_of_noWait hf]
+  · simp [o3UnitChainsLateJobsDec]
 
 end MetaMathlibExt.Complexity.NPComplete.O3UnitChainsLateJobs
+
+namespace MetaMathlibExt.Complexity.NPComplete.O3UnitChainsNoWaitLateJobs
+
+open O3UnitChainsLateJobs (satReduction feasible_of_noWait)
+
+/-- **SAT reduces to NO-WAIT OPEN SHOP `O3|p_ij=1;chains;no-wait|ΣU_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (strongly NP-hard),
+citing Timkovsky (2003); membership in NP is the certificate argument in the module docstring. -/
+public theorem satDec_polyManyOneRed_o3UnitChainsNoWaitLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec o3UnitChainsNoWaitLateJobsDec := by
+  refine satReduction rfl ?_ ?_
+  · intro i hw hf
+    simp [o3UnitChainsNoWaitLateJobsDec, hw, hf]
+  · intro i h
+    simp only [o3UnitChainsNoWaitLateJobsDec, BitstringEncoding.bitDecode_bitEncode,
+      decide_eq_true_eq] at h
+    exact ⟨h.1, feasible_of_noWait h.2⟩
+
+end MetaMathlibExt.Complexity.NPComplete.O3UnitChainsNoWaitLateJobs
