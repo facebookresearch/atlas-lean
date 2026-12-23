@@ -1,6 +1,6 @@
 # Shared recombination endpoints in coalescent IBD simulation
 
-Work at a focal position on a chromosome with crossovers forming a Poisson process along genetic distance (in Morgans) in each meiosis, in a population of constant haploid size scaled by $N$, with Kingman coalescent times measured in units of $N$ generations.
+Work at a focal position on a chromosome with crossovers forming a rate-one Poisson process along genetic distance (in Morgans) in each meiosis and with the pairs of left and right first-crossover distances independent across meioses, in a population of constant haploid size scaled by $N$, with Kingman coalescent times measured in units of $N$ generations.
 
 **Segment lengths.** If a lineage descends from an ancestor $Nt$ generations ago, the distance $R$ from the focal position to the first crossover on its right, and the length $W$ of the segment overlapping the focal position, satisfy
 
@@ -21,19 +21,6 @@ Setting $u/2 = \mathbb E[T^+_{n:(k+1)}]$ and $v/2 = \mathbb E[T^+_{n:(j+1)}] - \
 $$\lim_{n \to \infty} \frac{\mathbb E[B_j(B_{j-1} - B_j)] + O(1)\cdot \operatorname{Cov}^{1/2}\bigl(B_j(B_{j-1} - B_j)\bigr)}{n^2/2^{2j}} = 1,$$
 
 so the number of pairwise endpoint comparisons at the oldest coalescences is, with high probability, of the same quadratic order as the worst case.
-
-## Depends on
-
-- [Holding times of Kingman's coalescent](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
-
-## Proof depends on
-
-- [Expected coalescent holding time](../../kingman-s-coalescent-and-watterson-s-estimator/integral-t.md)
-- [Sum of reciprocals of binomial coefficients $\binom{k}{2}$](../../kingman-s-coalescent-and-watterson-s-estimator/sum-inv-choose-two.md)
-
-## Expansion
-
-A lineage of age $Nt$ generations has experienced $Nt$ meioses, so crossovers to the right of the focal point arrive at rate $Nt$ per Morgan, giving the exponential tail of $R$; $W$ is the sum of two independent such exponentials (left and right), whose tail is the Gamma(2) formula. The minimum of independent exponentials with rates $u, u, v$ is the one of rate $v$ with probability $v/(2u+v)$; substituting twice the expected coalescent times gives a ratio $(1/j - 1/k)/(1/j + 1/k - 2/n)$ that tends to $1$ when $j/k \to 0$. For the cost bound, $\mathbb E[B(B-1)] = m(m-1)/4$ for $B \sim \mathrm{Binomial}(m, 1/2)$; iterating the law of total expectation gives the exact mean, and recursive application of the law of total covariance shows the standard deviation is $o(n^2)$, because the coefficient of variation of a $\mathrm{Binomial}(m,1/2)$ variable is of order $m^{-1/2}$. Together: comparisons concentrate at old coalescences, where segments are almost never long enough to be detected (so lineages can be pruned) and recent sister haplotypes share endpoints (so they can be merged), which is why such simulation runs in roughly linear time in practice.
 
 ## Sources
 
