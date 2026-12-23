@@ -26,7 +26,7 @@ import Mathlib.Tactic.IntervalCases
 
 `HasLogRatioExpansion α d` is the expansion in the hypothesis of
 `MetaMathlibExt.eventually_jensen_hyperbolic_of_log_ratio_expansion`, with `A`, `δ` and `g`
-existential and without that theorem's positivity of `α` and `A` (`A` may be any real sequence):
+existential and without that theorem's positivity of `α` (`A` may be any real sequence):
 `log (α (n + k) / α n) = A n k − δ n ² k² + ∑_{j=3}^{d} g j n kʲ + o(δ n ^ d)` for `k ≤ d`, where
 `δ > 0`, `δ → 0` and `g j = o(δʲ)`.
 
@@ -36,10 +36,9 @@ existential and without that theorem's positivity of `α` and `A` (`A` may be an
 * `HasLogRatioExpansion.shift`: the expansion survives `n ↦ n + N`.
 * `HasLogRatioExpansion.eventually_card_roots`: for `d ≥ 1`, the expansion, eventual positivity of
   `α`, and an eventual lower bound on `log (α (n + 1) / α n)` give eventual hyperbolicity of the
-  Jensen polynomials, in the wording `roots.card = natDegree`. The criterion asks for `A > 0`;
-  multiplying `α n` by `e^{c n}` adds `c` to `A` while multiplying each Jensen polynomial by the
-  nonzero scalar `e^{c n}` and substituting `e^c X` for `X`, both of which preserve degree and
-  real-root multiplicities.
+  Jensen polynomials, in the wording `roots.card = natDegree`. Multiplying `α n` by `e^{c n}` adds
+  `c` to `A` while multiplying each Jensen polynomial by the nonzero scalar `e^{c n}` and
+  substituting `e^c X` for `X`, both of which preserve degree and real-root multiplicities.
 -/
 
 open Filter Asymptotics Polynomial Finset
@@ -54,7 +53,7 @@ sequences `A` and `δ` and `g : ℕ → ℕ → ℝ` with `δ > 0`, `δ → 0`, 
 `log (α (n + k) / α n) = A n k − δ n ² k² + ∑_{j=3}^{d} g j n kʲ + o(δ n ^ d)` for every `k ≤ d`.
 This is the expansion in the hypothesis of
 `MetaMathlibExt.eventually_jensen_hyperbolic_of_log_ratio_expansion`, without that theorem's
-positivity of `α` and `A` (`A` may be any real sequence). -/
+positivity of `α` (`A` may be any real sequence). -/
 def HasLogRatioExpansion (α : ℕ → ℝ) (d : ℕ) : Prop :=
   ∃ (A δ : ℕ → ℝ) (g : ℕ → ℕ → ℝ), Tendsto δ atTop (𝓝 0) ∧ (∀ n, 0 < δ n) ∧
     (∀ j ∈ Icc 3 d, g j =o[atTop] fun n => δ n ^ j) ∧
@@ -246,8 +245,7 @@ public theorem HasLogRatioExpansion.eventually_card_roots {α : ℕ → ℝ} {d 
         simp only [Function.comp_apply, add_right_comm]) EventuallyEq.rfl
   have hcrit := eventually_jensen_hyperbolic_of_log_ratio_expansion (α := β)
     (A := fun n => A (n + N) + c') (δ := fun n => δ (n + N)) hβpos
-    (fun n => by have := (hN (n + N) (by omega)).2; simp only [hc']; linarith)
-    (fun n => hδ0 _) (hδ.comp hN') hd (fun j n => g j (n + N))
+    (fun n => hδ0 _) (hδ.comp hN') (fun j n => g j (n + N))
     (fun j hj => (hg j hj).comp_tendsto hN') (fun k hk => by
       refine (hβexp k hk).congr' (Eventually.of_forall fun n => ?_) EventuallyEq.rfl
       simp only [hβ, add_right_comm])

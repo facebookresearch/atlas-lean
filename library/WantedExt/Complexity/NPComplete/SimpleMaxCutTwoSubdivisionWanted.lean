@@ -25,10 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
-public import WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarWanted
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutTwoSubdivisionDefs
 
 @[expose] public section
 
@@ -50,9 +47,9 @@ QUESTION: is there a partition of `V` into two sets with at least `K` edges betw
 This is SIMPLE MAX CUT (MAX CUT with all edge weights one, [ND16]) restricted to 2-subdivision
 graphs. The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
 (`MaxCutDefs`, whose question counts edges), reused as in `SimpleMaxCutCubicWanted`; the class
-is the predicate `IsTwoSubdivision` of `MinimumCutLinearArrangementTwoSubdivisionPlanarWanted`
-(the graph is isomorphic to the 2-subdivision of a simple graph given by a simple edge list),
-applied to `Cslib.Complexity.Karp.edgeGraph`, and `0 < K` ([ND16]'s positive integer `K`).
+is the predicate `IsTwoSubdivision` of `CSLibExt.Complexity.NPComplete.TwoSubdivisionDefs` (the
+graph is isomorphic to the 2-subdivision of a simple graph given by a simple edge list), applied
+to `Cslib.Complexity.Karp.edgeGraph`, and `0 < K` ([ND16]'s positive integer `K`).
 Isolated vertices do not change the answer, so the binary vertex count does not make the problem
 succinct.
 
@@ -68,29 +65,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The definitions are in `CSLibExt.Complexity.NPComplete.SimpleMaxCutTwoSubdivisionDefs` (the class
+in `CSLibExt.Complexity.NPComplete.TwoSubdivisionDefs`), and the membership theorem
+`simpleMaxCutTwoSubdivision_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.SimpleMaxCutTwoSubdivisionMemNP`. The other half of
+NP-completeness is a polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed MAXIMUM CUT instance (a simple edge list on
-the vertices `0, ..., n - 1`) whose graph is a 2-subdivision, and `0 < K`. -/
-def WellFormed (i : MaxCutInstance) : Prop :=
-  MaxCut.WellFormed i ∧ IsTwoSubdivision (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1) ∧
-    0 < i.2.2
-
-open Classical in
-/-- SIMPLE MAX CUT on 2-subdivision graphs as a decision problem over bitstrings. -/
-noncomputable def simpleMaxCutTwoSubdivisionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MaxCutInstance) x with
-  | some i => decide (WellFormed i ∧ MaxCutFeasible i)
-  | none => false
-
-/-- **SIMPLE MAX CUT on 2-subdivision graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted simpleMaxCutTwoSubdivision_mem_NP :
-    simpleMaxCutTwoSubdivisionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to SIMPLE MAX CUT on 2-subdivision graphs.** The reduction is polynomial-time
 and preserves the decision on every bit string.

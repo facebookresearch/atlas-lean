@@ -16,13 +16,17 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Mathlib.Analysis.LocallyConvex.WeakSpace
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Measure.Haar.Unique
+import Mathlib.Topology.ContinuousMap.Compact
+import Mathlib.Topology.Order.ProjIcc
 import MathlibExt.Analysis.FunctionalAnalysis.EberleinSmulian
 
 /-!
-# Existence of a drug-window-constrained optimal control
+# Existence and adjoints for drug-window tumor control
 
 Theorem 1 of Kovtanyuk, Kuttler, Koshel and Chebotarev, *Inverse extremal problem for an
 anti-tumor therapy model*, <https://doi.org/10.48550/arXiv.2407.08345>: under hypotheses
@@ -39,6 +43,14 @@ The proof is the direct method on triples `(y, g, u)` in `L²(Q) × L²(Q; ℝ�
 * A minimizing sequence can therefore be replaced by a bounded one with the same costs. A weakly
   convergent subsequence has an admissible limit, because the concentration at each time is a
   continuous linear functional of the supply, and the cost is weakly lower semicontinuous.
+
+`exists_isAdjointState` derives the penalized optimality system by Hilbert-space duality and time
+reversal.
+
+## References
+
+* [A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
+  anti-tumor therapy model* (Theorems 1 and 4, equations (9) and (10))][kovtanyuk2024inversearxiv].
 -/
 
 open Real Set Filter Topology MeasureTheory
@@ -2161,5 +2173,1444 @@ public theorem exists_isOptimal {n : ℕ} (P : Problem n) (hP : P.Hypotheses)
     (h6 : P.WindowCompatible) :
     ∃ y g u, P.IsOptimal y g u :=
   exists_isOptimal_of_bounded_sublevels hP (feasible_nonempty hP h6) (bounded_replacement hP)
+
+end WantedExt.Biology.CancerGenomics.DrugWindowTumorControlWanted
+
+end
+
+open Real Set Filter Topology MeasureTheory
+open scoped ContDiff Distributions InnerProductSpace ENNReal
+open Domains.Biology.CancerGenomics.DrugWindowConcentration
+  Domains.Biology.CancerGenomics.DrugWindowTumorControl
+
+namespace WantedExt.Biology.CancerGenomics.DrugWindowTumorControlWanted
+
+-- Forced forward problems and the weak backward equation.
+
+private def Forced {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Supply M.T)
+    (f z : EnergyL2 M.Ω M.T) : Prop :=
+  z ∈ energySpace hM.isOpen_Ω M.T ∧ ∀ φ : Test (terminalDomain hM.isOpen_Ω M.T),
+    ⟪z, weakTest hM u φ⟫_ℝ = ⟪f, testEnergy M.Ω M.T _ φ⟫_ℝ
+
+-- Coercivity controls a zero-initial-data solution by its distributed load.
+private theorem forced_solve {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Supply M.T) :
+    ∃ C ≥ 0, ∀ f : EnergyL2 M.Ω M.T, ∃ z, Forced hM u f z ∧ ‖z‖ ≤ C * ‖f‖ := by
+  let K := energySpace hM.isOpen_Ω M.T
+  have : CompleteSpace K := (energySpace_closed hM.isOpen_Ω M.T).completeSpace_coe
+  let S := terminalDomain hM.isOpen_Ω M.T
+  let A : Test S →ₗ[ℝ] K := K.orthogonalProjectionOnto.toLinearMap.comp (weakTestMap hM u S)
+  obtain ⟨b, hb, hbu⟩ := growth_uniform_bound hM (norm_nonneg u)
+  obtain ⟨k, _, hk, hk'⟩ := hM.k_bounds
+  let B := b + 1
+  let W := exp (2 * B * M.T)
+  let β := min 1 k
+  have hβ : 0 < β := lt_min zero_lt_one hk
+  have hB : 0 ≤ B := by
+    dsimp [B]
+    linarith
+  have hW : 0 < W := exp_pos _
+  have hA (φ : Test S) : A φ = K.orthogonalProjectionOnto (weakTest hM u φ) :=
+    congrArg K.orthogonalProjectionOnto (weakTestMap_apply hM u φ)
+  have ha (φ : Test S) : ‖testEnergy M.Ω M.T S φ‖ ≤ (W / β) * ‖A φ‖ := by
+    let v : K := ⟨_, testEnergy_mem_energySpace hM.isOpen_Ω M.T (weightedTest B φ)⟩
+    have he : ⟪v, A φ⟫_ℝ = ⟪(v : EnergyL2 M.Ω M.T), weakTest hM u φ⟫_ℝ := by
+      rw [hA, inner_projection_eq]
+    have hco := weightedTest_coercive hM u hB (fun t ht => add_le_add
+      ((le_abs_self _).trans (hbu u le_rfl t ht)) (le_refl 1)) hk.le (fun x hx => (hk' x hx).1) φ
+    rw [← he] at hco
+    have hnn := hco.trans ((real_inner_le_norm v (A φ)).trans
+      (mul_le_mul_of_nonneg_right (weightedTest_norm_le hM.isOpen_Ω hB φ) (norm_nonneg _)))
+    by_cases hz : ‖testEnergy M.Ω M.T S φ‖ = 0
+    · rw [hz]
+      positivity
+    · have hz' := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hz)
+      rw [div_mul_eq_mul_div, le_div_iff₀ hβ]
+      apply le_of_mul_le_mul_right _ hz'
+      change β * _ ^ 2 + (1 / 2) * _ ^ 2 ≤ W * _ * _ at hnn
+      nlinarith only [hnn, sq_nonneg ‖traceL2 hM S φ‖]
+  refine ⟨W / β, div_nonneg hW.le hβ.le, fun f => ?_⟩
+  let L := (InnerProductSpace.toDual ℝ _ f).toLinearMap.comp (testEnergy M.Ω M.T S)
+  obtain ⟨z, hz, he⟩ := exists_inner_eq_of_bound A L (mul_nonneg (div_nonneg hW.le hβ.le)
+    (norm_nonneg f)) (fun φ => by
+      change |⟪f, testEnergy M.Ω M.T _ φ⟫_ℝ| ≤ _
+      calc
+        _ ≤ ‖f‖ * ‖testEnergy M.Ω M.T S φ‖ := abs_real_inner_le_norm _ _
+        _ ≤ ‖f‖ * ((W / β) * ‖A φ‖) := mul_le_mul_of_nonneg_left (ha φ) (norm_nonneg _)
+        _ = _ := by ring)
+  refine ⟨z, ⟨z.property, fun φ => ?_⟩, hz⟩
+  have hL (ψ : Test S) : L ψ = ⟪f, testEnergy M.Ω M.T S ψ⟫_ℝ := by simp [L]
+  simpa only [hA, inner_projection_eq, hL] using he φ
+
+-- Riesz represents the density response to distributed loads by an energy-class pair.
+private theorem adjoint_moment {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Supply M.T)
+    (y : ScalarL2 M.Ω M.T) : ∃ p : EnergyL2 M.Ω M.T, p ∈ energySpace hM.isOpen_Ω M.T ∧
+      ∀ f z, Forced hM u f z → ⟪p, f⟫_ℝ = -⟪y, z.fst⟫_ℝ := by
+  let E := EnergyL2 M.Ω M.T
+  let K := energySpace hM.isOpen_Ω M.T
+  have : CompleteSpace K := (energySpace_closed hM.isOpen_Ω M.T).completeSpace_coe
+  let G : Submodule ℝ (E × E) := {
+    carrier := {w | Forced hM u w.1 w.2}
+    zero_mem' := ⟨K.zero_mem, fun _ => by simp⟩
+    add_mem' := fun {a b} ha hb => ⟨K.add_mem ha.1 hb.1, fun φ => by
+      change ⟪a.2 + b.2, _⟫_ℝ = ⟪a.1 + b.1, _⟫_ℝ
+      rw [inner_add_left, inner_add_left, ha.2 φ, hb.2 φ]⟩
+    smul_mem' := fun r a ha => ⟨K.smul_mem r ha.1, fun φ => by
+      change ⟪r • a.2, _⟫_ℝ = ⟪r • a.1, _⟫_ℝ
+      rw [real_inner_smul_left, real_inner_smul_left, ha.2 φ]⟩ }
+  let A : G →ₗ[ℝ] K := K.orthogonalProjectionOnto.toLinearMap.comp
+      ((LinearMap.fst ℝ E E).comp G.subtype)
+  let L : G →ₗ[ℝ] ℝ := -((InnerProductSpace.toDual ℝ _ y).toLinearMap.comp
+    ((WithLp.fstL 2 ℝ _ _).toLinearMap.comp ((LinearMap.snd ℝ E E).comp G.subtype)))
+  have hL (w : G) : L w = -⟪y, w.val.2.fst⟫_ℝ := by simp [L]
+  obtain ⟨C, hC, hsolve⟩ := forced_solve hM u
+  have hb (w : G) : ‖L w‖ ≤ (‖y‖ * C) * ‖A w‖ := by
+    obtain ⟨z, hz, hc⟩ := hsolve (A w : E)
+    have hw := w.property
+    change Forced hM u w.val.1 w.val.2 at hw
+    have he : w.val.2.fst = z.fst := by
+      apply sub_eq_zero.mp
+      apply hom_unique hM u (w := w.val.2 - z) (K.sub_mem hw.1 hz.1)
+      intro φ
+      rw [inner_sub_left, hw.2, hz.2, sub_eq_zero]
+      let v : K := ⟨_, testEnergy_mem_energySpace hM.isOpen_Ω M.T φ⟩
+      have hip := inner_projection_eq K v w.val.1
+      exact (real_inner_comm ..).trans (hip.symm.trans (real_inner_comm ..))
+    rw [hL, norm_neg, Real.norm_eq_abs, he, mul_assoc]
+    exact (abs_real_inner_le_norm _ _).trans
+      (mul_le_mul_of_nonneg_left ((WithLp.norm_fst_le _ z).trans hc) (norm_nonneg _))
+  obtain ⟨p, _, hp⟩ := exists_inner_eq_of_bound A L (mul_nonneg (norm_nonneg _) hC) hb
+  refine ⟨p, p.property, fun f z hz => ?_⟩
+  let w : G := ⟨(f, z), hz⟩
+  have he := hp w
+  rw [hL, show A w = K.orthogonalProjectionOnto f from rfl, inner_projection_eq] at he
+  exact he
+
+private noncomputable def initialDomain {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω) :
+    TopologicalSpace.Opens (TimeSpace n) := ⟨Ioi 0 ×ˢ Ω, isOpen_Ioi.prod hΩ⟩
+
+-- Vanishing at opposite endpoints eliminates both traces in time integration by parts.
+private theorem cross_time_integral {n : ℕ} {M : Model n} (hM : M.Hypotheses)
+    (ψ : Test (initialDomain hM.isOpen_Ω)) (φ : Test (terminalDomain hM.isOpen_Ω M.T)) :
+    ∫ q in cylinder M.Ω M.T, ψ q * timeDerivative φ q + φ q * timeDerivative ψ q = 0 := by
+  let F := fun q => ψ q * timeDerivative φ q + φ q * timeDerivative ψ q
+  have hi : IntegrableOn F (cylinder M.Ω M.T) :=
+    ((test_memLp ψ).integrable_mul (test_memLp (timeDerivative φ))).add
+      ((test_memLp φ).integrable_mul (test_memLp (timeDerivative ψ)))
+  have hμ : volume.restrict (cylinder M.Ω M.T) =
+      (volume.restrict (Ioo 0 M.T)).prod (volume.restrict M.Ω) := by
+        rw [Measure.prod_restrict]
+        rfl
+  change (∫ q, F q ∂volume.restrict (cylinder M.Ω M.T)) = 0
+  rw [hμ, integral_prod_symm _ (hμ ▸ hi : Integrable F _)]
+  apply setIntegral_eq_zero_of_forall_eq_zero
+  intro x _
+  have hψ : ψ (0, x) = 0 := image_eq_zero_of_notMem_tsupport fun hs =>
+      (lt_irrefl 0) (ψ.tsupport_subset hs).1
+  have hφ : φ (M.T, x) = 0 := image_eq_zero_of_notMem_tsupport fun hs =>
+      (lt_irrefl M.T) (φ.tsupport_subset hs).1
+  have hd (t : ℝ) : HasDerivAt (fun s => ψ (s, x) * φ (s, x)) (F (t, x)) t := by
+    have dψ := (ψ.contDiff.differentiable (by simp)).comp (differentiable_id.prodMk
+        (differentiable_const x))
+    have dφ := (φ.contDiff.differentiable (by simp)).comp (differentiable_id.prodMk
+        (differentiable_const x))
+    change Differentiable ℝ (fun s => ψ (s, x)) at dψ
+    change Differentiable ℝ (fun s => φ (s, x)) at dφ
+    apply ((dψ t).hasDerivAt.mul (dφ t).hasDerivAt).congr_deriv
+    simp only [F, timeDerivative_apply]
+    ring
+  have hc : Continuous fun t => F (t, x) := by
+    unfold F
+    fun_prop
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hM.T_pos.le,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hd t) (hc.intervalIntegrable _ _),
+      hψ, hφ]
+  ring
+
+private noncomputable def backwardTest {n : ℕ} {M : Model n} (hM : M.Hypotheses)
+    (u : Supply M.T) {S : TopologicalSpace.Opens (TimeSpace n)} (φ : Test S) : EnergyL2 M.Ω M.T :=
+  WithLp.toLp 2 (((test_memLp (timeDerivative φ)).sub (memLp_reaction hM u φ)).toLp _,
+    (memLp_weightedGradient hM φ).toLp _)
+
+private theorem backward_pairing {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Supply M.T)
+    {S : TopologicalSpace.Opens (TimeSpace n)} (φ : Test S) (w : EnergyL2 M.Ω M.T) :
+    let F := fun q : TimeSpace n => w.fst q * timeDerivative φ q +
+      M.k q.2 * inner ℝ (w.snd q) (spatialGradient φ q) -
+      M.d (drugConcentration M.M₀ u q.1) * w.fst q * φ q
+    IntegrableOn F (cylinder M.Ω M.T) ∧ ⟪w, backwardTest hM u φ⟫_ℝ = ∫ q in cylinder M.Ω M.T,
+      F q := by
+  let a := backwardTest hM u φ
+  let v := fun q => ⟪w.fst q, a.fst q⟫_ℝ + ⟪w.snd q, a.snd q⟫_ℝ
+  have h₁ := L2.integrable_inner (𝕜 := ℝ) w.fst a.fst
+  have h₂ := L2.integrable_inner (𝕜 := ℝ) w.snd a.snd
+  have hf : ⇑a.fst =ᵐ[volume.restrict (cylinder M.Ω M.T)] fun q => timeDerivative φ q -
+      M.d (drugConcentration M.M₀ u q.1) * φ q :=
+    ((test_memLp (timeDerivative φ)).sub (memLp_reaction hM u φ)).coeFn_toLp
+  have hg : ⇑a.snd =ᵐ[volume.restrict (cylinder M.Ω M.T)] fun q => M.k q.2 • spatialGradient φ q :=
+    (memLp_weightedGradient hM φ).coeFn_toLp
+  intro F
+  have hcon : v =ᵐ[volume.restrict (cylinder M.Ω M.T)] F := by
+    filter_upwards [hf, hg] with q hq hq'
+    dsimp only [v]
+    rw [hq, hq', real_inner_smul_right, Real.inner_apply]
+    dsimp only [F]
+    ring
+  refine ⟨(h₁.add h₂).congr hcon, ?_⟩
+  rw [← integral_congr_ae hcon, WithLp.prod_inner_apply]
+  exact (integral_add h₁ h₂).symm
+
+private theorem forced_test {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Supply M.T)
+    (ψ : Test (initialDomain hM.isOpen_Ω)) :
+    Forced hM u (backwardTest hM u ψ) (testEnergy M.Ω M.T _ ψ) := by
+  let z := testEnergy M.Ω M.T _ ψ
+  refine ⟨(energySpace_iff hM.isOpen_Ω z).mpr ?_, fun φ => ?_⟩
+  · refine ⟨Lp.memLp _, Lp.memLp _, fun _ t x => ψ (t, x), fun _ =>
+        ⟨ψ.contDiff, ψ.hasCompactSupport, ψ.tsupport_subset.trans (Set.prod_mono
+          (subset_univ _) Subset.rfl)⟩, ?_⟩
+    have h0 : (∫ p in cylinder M.Ω M.T, (ψ (p.1, p.2) - z.fst (p.1, p.2)) ^ 2 +
+        ‖gradient (fun x => ψ (p.1, x)) p.2 - z.snd (p.1, p.2)‖ ^ 2) = 0 := by
+      apply integral_eq_zero_of_ae
+      filter_upwards [testEnergy_fst_ae ψ, testEnergy_snd_ae ψ] with q h₁ h₂
+      simp [z, h₁, h₂, spatialGradient_apply]
+    simp [h0]
+  · let v := testEnergy M.Ω M.T _ φ
+    let H (q : TimeSpace n) := v.fst q * timeDerivative ψ q +
+      M.k q.2 * ⟪v.snd q, spatialGradient ψ q⟫_ℝ - M.d (drugConcentration M.M₀ u q.1) *
+        v.fst q * ψ q
+    let F (q : TimeSpace n) := ψ q * timeDerivative φ q + φ q * timeDerivative ψ q
+    have hi : IntegrableOn F (cylinder M.Ω M.T) :=
+      ((test_memLp ψ).integrable_mul (test_memLp (timeDerivative φ))).add
+        ((test_memLp φ).integrable_mul (test_memLp (timeDerivative ψ)))
+    have he := backward_pairing hM u ψ v
+    rw [← real_inner_comm (backwardTest hM u ψ), he.2, weakTest_eq_integral]
+    change _ = ∫ q in cylinder M.Ω M.T, H q
+    have hF : (∫ q in cylinder M.Ω M.T, F q) = 0 := cross_time_integral hM ψ φ
+    have hsub : (∫ q in cylinder M.Ω M.T, H q - F q) = ∫ q in cylinder M.Ω M.T, H q := by
+      rw [integral_sub he.1 hi, hF, sub_zero]
+    apply Eq.trans _ hsub
+    apply integral_congr_ae
+    filter_upwards [testEnergy_fst_ae ψ, testEnergy_snd_ae ψ, testEnergy_fst_ae φ,
+      testEnergy_snd_ae φ]
+      with q ha hb hc hd
+    dsimp only [H, F, v]
+    rw [ha, hb, hc, hd, spatialGradient_apply, spatialGradient_apply, timeDerivative_apply,
+      timeDerivative_apply, real_inner_comm (gradient (fun x => ψ (q.1, x)) q.2)]
+    ring
+
+private theorem exists_backward_moment {n : ℕ} {M : Model n} (hM : M.Hypotheses)
+    {u : ℝ → ℝ} (hu : MemLp u 2 (volume.restrict (Ioo 0 M.T)))
+    {y : ℝ → Space n → ℝ} (hy : MemLp (Function.uncurry y) 2 (volume.restrict (cylinder M.Ω M.T))) :
+    ∃ p : EnergyL2 M.Ω M.T,
+      IsBackwardWeakSolution M.Ω M.k (fun t => M.d (drugConcentration M.M₀ u t)) (fun t x => -y t x)
+        M.T (fun t x => p.fst (t, x)) (fun t x => p.snd (t, x)) ∧
+      ∀ f z, Forced hM (hu.toLp u) f z → ⟪p, f⟫_ℝ = -⟪hy.toLp _, z.fst⟫_ℝ := by
+  let v := hu.toLp u
+  let Y := hy.toLp (Function.uncurry y)
+  obtain ⟨p, hp, hm⟩ := adjoint_moment hM v Y
+  refine ⟨p, ⟨(energySpace_iff hM.isOpen_Ω p).mp hp, fun φ hφ => ?_⟩, hm⟩
+  let ψ : Test (initialDomain hM.isOpen_Ω) := ⟨_, hφ.1, hφ.2.1, hφ.2.2⟩
+  have hψ (q : TimeSpace n) : ψ q = φ q.1 q.2 := rfl
+  have hpair : ⟪Y, (testEnergy M.Ω M.T _ ψ).fst⟫_ℝ = ∫ q in cylinder M.Ω M.T, y q.1 q.2 * ψ q := by
+    rw [pairing_eq_integral hy.coeFn_toLp (testEnergy_fst_ae ψ)]
+    apply integral_congr_ae
+    exact ae_of_all _ fun q => mul_comm _ _
+  have hc (t : ℝ) (ht : t ∈ Icc 0 M.T) : drugConcentration M.M₀ v t =
+      drugConcentration M.M₀ u t := by
+    have hv := concentrationEval_eq hM.M₀_pos.le ht (Lp.memLp v)
+    rw [Lp.toLp_coeFn] at hv
+    exact hv.symm.trans (concentrationEval_eq hM.M₀_pos.le ht hu)
+  have he := hm _ _ (forced_test hM v ψ)
+  have hparts := backward_pairing hM v ψ p
+  rw [hparts.2, hpair] at he
+  have hi := hy.integrable_mul (test_memLp (μ := volume.restrict (cylinder M.Ω M.T)) ψ)
+  have hsum := integral_add hparts.1 hi
+  apply Eq.trans (integral_congr_ae ?_) (hsum.trans (eq_neg_iff_add_eq_zero.mp he))
+  filter_upwards [ae_cylinder hM.isOpen_Ω M.T] with q hq
+  simp only [timeDerivative_apply, spatialGradient_apply, hψ, hc _ (Ioo_subset_Icc_self hq.1),
+    Pi.mul_apply, neg_mul, sub_neg_eq_add]
+  rfl
+
+open MathlibExt.Analysis.ODE.Caratheodory
+
+private def TerminalEq (M T : ℝ) (f z : ℝ → ℝ) : Prop :=
+  IntervalIntegrable (fun r => f r - M * z r) volume 0 T ∧
+    ∀ t ∈ Icc 0 T, z t = ∫ r in t..T, f r - M * z r
+
+-- Reversing time converts the terminal integral into an initial-value equation.
+private theorem terminalEq_iff {M T : ℝ} (hT : 0 ≤ T) {f z : ℝ → ℝ}
+    (hf : IntervalIntegrable f volume 0 T) :
+    TerminalEq M T f z ↔ EqOn z (fun t => drugConcentration M (fun r => f (T - r)) (T - t))
+      (Icc 0 T) := by
+  let v := fun r => f (T - r)
+  let w := fun r => z (T - r)
+  have hv : IntegrableOn v (Icc 0 T) :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le hT).mp (by simpa [v] using
+      (hf.comp_sub_left T).symm)
+  have href (r : ℝ) (hr : r ∈ Icc 0 T) : T - r ∈ Icc 0 T :=
+    ⟨sub_nonneg.mpr hr.2, sub_le_self _ hr.1⟩
+  let A := (-M) • ContinuousLinearMap.id ℝ ℝ
+  let B := ContinuousLinearMap.id ℝ ℝ
+  have hF (r : ℝ) : A (w r) + B (v r) = (fun s => f s - M * z s) (T - r) := by
+    simp only [A, B, smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul, w, v, neg_mul]
+    ring
+  constructor
+  · rintro ⟨hi, he⟩
+    have hw : IsSolution A B 0 T v 0 w := by
+      apply (isSolution_iff_integral hT hv).mpr
+      simp only [hF, zero_add]
+      refine ⟨by simpa using (hi.comp_sub_left T).symm, fun t ht => ?_⟩
+      rw [intervalIntegral.integral_comp_sub_left (fun r => f r - M * z r), sub_zero]
+      exact he _ (href t ht)
+    intro t ht
+    simpa [w] using eqOn_drugConcentration hT hv hw (href t ht)
+  · intro hz
+    have he : EqOn w (drugConcentration M v) (Icc 0 T) := by
+      intro t ht
+      simpa [w, v] using hz (href t ht)
+    obtain ⟨hi, heq⟩ := (isSolution_iff_integral hT hv).mp (isSolution_drugConcentration
+      (M₀ := M) hT hv)
+    have hc (r : ℝ) (hr : r ∈ uIcc 0 T) :
+        (-M • ContinuousLinearMap.id ℝ ℝ) (drugConcentration M v r) + B (v r) =
+          (fun s => f s - M * z s) (T - r) := by
+      rw [← he (by rwa [uIcc_of_le hT] at hr)]
+      exact hF r
+    have hi' := hi.congr_uIoo (fun r hr => hc r (Ioo_subset_Icc_self hr))
+    constructor
+    · simpa using (hi'.comp_sub_left T).symm
+    · intro t ht
+      let r := T - t
+      have hr := href t ht
+      have hsub : uIcc 0 r ⊆ uIcc 0 T := uIcc_subset_uIcc left_mem_uIcc (by rwa [uIcc_of_le hT])
+      have H := intervalIntegral.integral_congr (μ := volume) (fun s hs => hc s (hsub hs))
+      have e := (he hr).trans (heq r hr)
+      rw [H, intervalIntegral.integral_comp_sub_left (fun s => f s - M * z s)] at e
+      simpa [w, r] using e
+
+private noncomputable def sourceTerm {n : ℕ} (P : Problem n) (ε : ℝ)
+    (y : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) (u : ℝ → ℝ)
+    (p : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) (t : ℝ) : ℝ :=
+  deriv P.d (drugConcentration P.M₀ u t) * (∫ x in P.Ω, y t x * p t x) -
+    ε⁻¹ * penaltyGradient P.sPlus P.sMinus P.t₀ (drugConcentration P.M₀ u t) t
+
+-- The product of two space-time L² fields has an L¹ spatial integral in time.
+private theorem intervalIntegrable_pairing {n : ℕ} {P : Problem n} (hT : 0 ≤ P.T)
+    {y p : ℝ → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hy : MemLp (Function.uncurry y) 2 (volume.restrict (cylinder P.Ω P.T)))
+    (hp : MemLp (Function.uncurry p) 2 (volume.restrict (cylinder P.Ω P.T))) :
+    IntervalIntegrable (fun t => ∫ x in P.Ω, y t x * p t x) volume 0 P.T := by
+  have hμ : volume.restrict (cylinder P.Ω P.T) =
+      (volume.restrict (Ioo 0 P.T)).prod (volume.restrict P.Ω) := by
+    rw [Measure.prod_restrict]
+    rfl
+  have hi := hy.integrable_mul hp
+  rw [hμ] at hi
+  rw [intervalIntegrable_iff_integrableOn_Icc_of_le hT, IntegrableOn,
+    ← restrict_Ioo_eq_restrict_Icc]
+  exact hi.integral_prod_left
+
+-- The active lower penalty switches at the loading time; no continuity at that time is needed.
+private theorem intervalIntegrable_sourceTerm {n : ℕ} {P : Problem n} (hT : 0 ≤ P.T)
+    (hd : ContDiff ℝ 1 P.d) {ε : ℝ} {y p : ℝ → EuclideanSpace ℝ (Fin n) → ℝ} {u : ℝ → ℝ}
+    (hu : MemLp u 2 (volume.restrict (Ioo 0 P.T)))
+    (hy : MemLp (Function.uncurry y) 2 (volume.restrict (cylinder P.Ω P.T)))
+    (hp : MemLp (Function.uncurry p) 2 (volume.restrict (cylinder P.Ω P.T))) :
+    IntervalIntegrable (sourceTerm P ε y u p) volume 0 P.T := by
+  let s := drugConcentration P.M₀ u
+  have : IsFiniteMeasure (volume.restrict (Ioo 0 P.T)) :=
+    isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
+  have hs : ContinuousOn s (uIcc 0 P.T) := by
+    rw [uIcc_of_le hT]
+    apply continuousOn_drugConcentration hT
+    rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]
+    exact hu.integrable (by norm_num)
+  have hc : ContinuousOn (fun t => 2 * max (s t - P.sPlus) 0) (uIcc 0 P.T) := by fun_prop
+  have hf : ContinuousOn (fun t => -(2 * max (P.sMinus - s t) 0)) (uIcc 0 P.T) := by fun_prop
+  have hfi := hf.intervalIntegrable (μ := volume)
+  rw [intervalIntegrable_iff] at hfi
+  have hcut := Integrable.indicator hfi (measurableSet_Ici (a := P.t₀))
+  have hw : IntervalIntegrable (fun t => penaltyGradient P.sPlus P.sMinus P.t₀ (s t) t)
+      volume 0 P.T := by
+    apply hc.intervalIntegrable.add
+    rw [intervalIntegrable_iff]
+    apply hcut.congr
+    exact ae_of_all _ fun t => by by_cases ht : P.t₀ ≤ t <;> simp [ht]
+  exact ((intervalIntegrable_pairing hT hy hp).continuousOn_mul
+    (hd.continuous_deriv_one.comp_continuousOn hs)).sub (hw.const_mul _)
+
+private theorem adjoint_iff_terminalEq {n : ℕ} (P : Problem n) (ε : ℝ)
+    (y p : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) (u : ℝ → ℝ)
+    (k : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (z : ℝ → ℝ) :
+    P.IsAdjointState ε y u p k z ↔
+      IsBackwardWeakSolution P.Ω P.k (fun t => P.d (drugConcentration P.M₀ u t))
+          (fun t x => -y t x) P.T p k ∧ TerminalEq P.M₀ P.T (sourceTerm P ε y u p) z := by
+  have he : P.adjointRhs ε y u p z = fun t => sourceTerm P ε y u p t - P.M₀ * z t := by
+    funext t
+    unfold Problem.adjointRhs sourceTerm
+    ring
+  simp only [Problem.IsAdjointState, TerminalEq, he]
+
+-- Once the parabolic component is known, the scalar adjoint exists and is unique on [0, T].
+private theorem extend_backward {n : ℕ} {P : Problem n} (hT : 0 ≤ P.T) (hd : ContDiff ℝ 1 P.d)
+    {ε : ℝ} {y p : ℝ → EuclideanSpace ℝ (Fin n) → ℝ} {u : ℝ → ℝ}
+    {k : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    (hu : MemLp u 2 (volume.restrict (Ioo 0 P.T)))
+    (hy : MemLp (Function.uncurry y) 2 (volume.restrict (cylinder P.Ω P.T)))
+    (hb : IsBackwardWeakSolution P.Ω P.k (fun t => P.d (drugConcentration P.M₀ u t))
+      (fun t x => -y t x) P.T p k) :
+    ∃ z, P.IsAdjointState ε y u p k z ∧
+      ∀ z', P.IsAdjointState ε y u p k z' → EqOn z' z (Icc 0 P.T) := by
+  have hf := intervalIntegrable_sourceTerm (ε := ε) hT hd hu hy hb.1.1
+  exact ⟨_, (adjoint_iff_terminalEq ..).2 ⟨hb, (terminalEq_iff hT hf).2 (fun _ _ => rfl)⟩,
+    fun _ hz => (terminalEq_iff hT hf).1 ((adjoint_iff_terminalEq ..).1 hz).2⟩
+
+-- Integration by parts against a forward concentration turns its variation into a supply variation.
+private theorem terminalEq_pair {M T : ℝ} (hT : 0 ≤ T) {f z v : ℝ → ℝ}
+    (hv : IntegrableOn v (Icc 0 T)) (hz : TerminalEq M T f z) :
+    ∫ t in (0 : ℝ)..T, f t * drugConcentration M v t = ∫ t in (0 : ℝ)..T, z t * v t := by
+  let s := drugConcentration M v
+  let a := fun t => (-M • ContinuousLinearMap.id ℝ ℝ) (s t) + (ContinuousLinearMap.id ℝ ℝ) (v t)
+  let b := fun t => -(f t - M * z t)
+  obtain ⟨ha, he⟩ := (isSolution_iff_integral hT hv).mp (isSolution_drugConcentration
+    (M₀ := M) hT hv)
+  have ha' : IntervalIntegrable a volume 0 T := ha
+  have hb : IntervalIntegrable b volume 0 T := hz.1.neg
+  have hs (t : ℝ) (ht : t ∈ Icc 0 T) : 0 + (∫ r in 0..t, a r) = s t := (he t ht).symm
+  have hzt (t : ℝ) (ht : t ∈ Icc 0 T) : z 0 + (∫ r in 0..t, b r) = z t := by
+    have hit := hz.1.mono_set (uIcc_subset_uIcc left_mem_uIcc
+        (by rwa [uIcc_of_le hT] : t ∈ uIcc 0 T))
+    rw [hz.2 0 ⟨le_rfl, hT⟩, hz.2 t ht]
+    simpa only [b, intervalIntegral.integral_neg, ← sub_eq_add_neg] using
+      intervalIntegral.integral_interval_sub_left hz.1 hit
+  have hZ : z T = 0 := by simpa using hz.2 T ⟨hT, le_rfl⟩
+  have h0 := add_integral_mul_add_integral 0 (z 0) ha' hb
+  rw [hs T ⟨hT, le_rfl⟩, hzt T ⟨hT, le_rfl⟩, hZ, mul_zero, zero_mul, zero_add] at h0
+  have hc : ContinuousOn z (uIcc 0 T) := by
+    exact (continuousOn_const.add
+      (hb.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc).continuousOn).congr
+      (fun t ht => (hzt t (by rwa [uIcc_of_le hT] at ht)).symm)
+  have hi := ((intervalIntegrable_iff_integrableOn_Icc_of_le hT).mpr hv).continuousOn_mul hc
+  have hsi : ContinuousOn s (uIcc 0 T) := by
+    rw [uIcc_of_le hT]
+    exact continuousOn_drugConcentration hT hv
+  have hfi : IntervalIntegrable f volume 0 T := by
+    apply (hz.1.add (hc.intervalIntegrable.const_mul M)).congr_uIoo
+    exact fun _ _ => sub_add_cancel _ _
+  have hdiff : (∫ t in (0 : ℝ)..T, z t * v t) - (∫ t in (0 : ℝ)..T, f t * s t) = 0 := by
+    rw [← intervalIntegral.integral_sub hi (hfi.mul_continuousOn hsi)]
+    apply Eq.trans _ h0.symm
+    apply intervalIntegral.integral_congr
+    intro t ht
+    rw [uIcc_of_le hT] at ht
+    dsimp only
+    rw [hs t ht, hzt t ht]
+    simp only [a, b, smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul]
+    ring
+  exact (sub_eq_zero.mp hdiff).symm
+
+-- The weak first variation recovers the pointwise control relation by testing with its residual.
+private theorem control_of_firstVariation {M T lam : ℝ} (hT : 0 ≤ T) (hlam : lam ≠ 0)
+    {f z u : ℝ → ℝ} (hf : IntervalIntegrable f volume 0 T) (hz : TerminalEq M T f z)
+    (hu : MemLp u 2 (volume.restrict (Ioo 0 T)))
+    (hv : ∀ v : ℝ → ℝ, MemLp v 2 (volume.restrict (Ioo 0 T)) →
+      lam * (∫ t in (0 : ℝ)..T, u t * v t) = ∫ t in (0 : ℝ)..T, f t * drugConcentration M v t) :
+    u =ᵐ[volume.restrict (Ioo 0 T)] fun t => z t / lam := by
+  have : IsFiniteMeasure (volume.restrict (Ioo 0 T)) :=
+      isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
+  have hr : IntegrableOn (fun r => f (T - r)) (Icc 0 T) :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le hT).mp (by simpa using (hf.comp_sub_left T).symm)
+  have he := (terminalEq_iff hT hf).mp hz
+  have hmap : MapsTo (fun t => T - t) (Icc 0 T) (Icc 0 T) :=
+    fun t ht => ⟨sub_nonneg.mpr ht.2, sub_le_self _ ht.1⟩
+  have hc : ContinuousOn z (Icc 0 T) := ((continuousOn_drugConcentration (M₀ := M) hT hr).comp
+    (continuous_const.sub continuous_id).continuousOn hmap).congr he
+  have hz₂ : MemLp z 2 (volume.restrict (Ioo 0 T)) := by
+    obtain ⟨B, hb⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
+    apply MemLp.of_bound (C := B) ((hc.mono Ioo_subset_Icc_self).aestronglyMeasurable
+      measurableSet_Ioo)
+    exact (ae_restrict_mem measurableSet_Ioo).mono fun t ht => hb t (Ioo_subset_Icc_self ht)
+  let w := lam • u - z
+  have hw : MemLp w 2 (volume.restrict (Ioo 0 T)) := (hu.const_smul _).sub hz₂
+  have hwi : IntegrableOn w (Icc 0 T) := by
+    rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]
+    exact hw.integrable (by norm_num)
+  have hi := (hv w hw).trans (terminalEq_pair hT hwi hz)
+  simp only [intervalIntegral.integral_of_le hT, integral_Ioc_eq_integral_Ioo] at hi
+  have hzero : ∫ t in Ioo 0 T, w t ^ 2 = 0 := by
+    have hdiff := sub_eq_zero.mpr hi
+    have hui : IntegrableOn (fun t => u t * w t) (Ioo 0 T) := hu.integrable_mul hw
+    have hzi : IntegrableOn (fun t => z t * w t) (Ioo 0 T) := hz₂.integrable_mul hw
+    rw [← integral_const_mul, ← integral_sub (hui.const_mul lam) hzi] at hdiff
+    apply Eq.trans (integral_congr_ae ?_) hdiff
+    exact ae_of_all _ fun t => by
+      change (lam * u t - z t) ^ 2 = lam * (u t * w t) - z t * w t
+      dsimp [w]
+      ring
+  have hwa := (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ (fun t => sq_nonneg
+      (w t))) hw.integrable_sq).1 hzero
+  filter_upwards [hwa] with t ht
+  have ht' : w t = 0 := by simpa using ht
+  apply (eq_div_iff hlam).mpr
+  change lam * u t - z t = 0 at ht'
+  linarith only [ht', mul_comm (u t) lam]
+
+-- Changing the spatial representative on a cylinder-null set does not change the terminal
+-- equation.
+private theorem adjoint_scalar_eqOn {n : ℕ} {P : Problem n} (hT : 0 ≤ P.T)
+    (hd : ContDiff ℝ 1 P.d) {ε : ℝ} {y p q : ℝ → Space n → ℝ} {g k : ℝ → Space n → Space n}
+    {u z w : ℝ → ℝ} (hu : MemLp u 2 (volume.restrict (Ioo 0 P.T)))
+    (hy : MemLp (Function.uncurry y) 2 (volume.restrict (cylinder P.Ω P.T)))
+    (hp : P.IsAdjointState ε y u p g z) (hq : P.IsAdjointState ε y u q k w)
+    (he : Function.uncurry q =ᵐ[volume.restrict (cylinder P.Ω P.T)] Function.uncurry p) :
+    EqOn w z (Icc 0 P.T) := by
+  have hμ : volume.restrict (cylinder P.Ω P.T) =
+      (volume.restrict (Ioo 0 P.T)).prod (volume.restrict P.Ω) := by
+        rw [Measure.prod_restrict]
+        rfl
+  rw [hμ] at he
+  have hqp : sourceTerm P ε y u q =ᵐ[volume.restrict (uIoc 0 P.T)] sourceTerm P ε y u p := by
+    rw [uIoc_of_le hT, ← restrict_Ioo_eq_restrict_Ioc]
+    filter_upwards [Measure.ae_ae_of_ae_prod he] with t hxt
+    unfold sourceTerm
+    have hx : (∫ x in P.Ω, y t x * q t x) = ∫ x in P.Ω, y t x * p t x := by
+      apply integral_congr_ae
+      exact hxt.mono fun x hx => congrArg (y t x * ·) hx
+    rw [hx]
+  have hf := intervalIntegrable_sourceTerm (ε := ε) hT hd hu hy hp.1.1.1
+  have hE := ((adjoint_iff_terminalEq ..).mp hq).2
+  have hzw : TerminalEq P.M₀ P.T (sourceTerm P ε y u p) w := by
+    have hsub := hqp.mono (fun t ht => congrArg (· - P.M₀ * w t) ht)
+    refine ⟨hE.1.congr_ae hsub, fun t ht => (hE.2 t ht).trans ?_⟩
+    apply intervalIntegral.integral_congr_ae_restrict
+    apply ae_restrict_of_ae_restrict_of_subset _ hsub
+    rw [uIoc_of_le ht.2, uIoc_of_le hT]
+    exact Ioc_subset_Ioc_left ht.1
+  have hz := (terminalEq_iff hT hf).mp ((adjoint_iff_terminalEq ..).mp hp).2
+  exact ((terminalEq_iff hT hf).mp hzw).trans hz.symm
+
+private noncomputable def timeMask (T δ t : ℝ) := Real.smoothTransition (T - δ - t)
+
+private noncomputable def maskedTest {n : ℕ} {Ω : Set (Space n)} (ho : IsOpen Ω) (T : ℝ)
+    {δ : ℝ} (hδ : 0 < δ) (ψ : Test (spatialDomain ho)) : Test (terminalDomain ho T) := by
+  let m (q : TimeSpace n) := timeMask T δ q.1
+  have hm : ContDiff ℝ ∞ m := Real.smoothTransition.contDiff.comp (f := fun q : TimeSpace n =>
+      T - δ - q.1) (by fun_prop)
+  refine ⟨m * ψ, hm.mul ψ.contDiff, ψ.hasCompactSupport.mul_left, ?_⟩
+  intro q hq
+  refine ⟨?_, (ψ.tsupport_subset (tsupport_mul_subset_right hq)).2⟩
+  have hm' := tsupport_mul_subset_left hq
+  have hbound : tsupport m ⊆ {q : TimeSpace n | q.1 ≤ T - δ} := by
+    apply closure_minimal _ (isClosed_le continuous_fst continuous_const)
+    intro r hr
+    change r.1 ≤ T - δ
+    by_contra! hr'
+    exact hr (Real.smoothTransition.zero_of_nonpos (by linarith))
+  have ht := hbound hm'
+  change q.1 ≤ T - δ at ht
+  change q.1 < T
+  linarith
+
+private theorem masked_gradient {n : ℕ} {Ω : Set (Space n)} (ho : IsOpen Ω) (T : ℝ)
+    {δ : ℝ} (hδ : 0 < δ) (ψ : Test (spatialDomain ho)) (q : TimeSpace n) :
+    spatialGradient (maskedTest ho T hδ ψ) q = timeMask T δ q.1 • spatialGradient ψ q := by
+  rw [spatialGradient_apply, spatialGradient_apply]
+  have hd := (ψ.contDiff.differentiable (by simp)).differentiableAt (x := q)
+  have hx := hd.hasFDerivAt.comp q.2 (hasFDerivAt_prodMk_right (𝕜 := ℝ) q.1 q.2)
+  change HasFDerivAt (fun x => ψ (q.1, x)) _ q.2 at hx
+  have he := hx.const_mul (timeMask T δ q.1)
+  change HasFDerivAt (fun x => maskedTest ho T hδ ψ (q.1, x)) _ q.2 at he
+  rw [gradient, gradient, he.fderiv, hx.fderiv, map_smul]
+
+-- Test the homogeneous equation against masked approximants to the energy pair itself.
+private theorem homogeneous_pair_zero {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Supply M.T)
+    {w : EnergyL2 M.Ω M.T} (hw : w ∈ energySpace hM.isOpen_Ω M.T)
+    (hz : ∀ φ : Test (terminalDomain hM.isOpen_Ω M.T), ⟪w, weakTest hM u φ⟫_ℝ = 0) : w = 0 := by
+  have hwf := hom_unique hM u hw hz
+  let μ : Measure (TimeSpace n) := volume.restrict (cylinder M.Ω M.T)
+  obtain ⟨k₀, k₁, hk₀, hk⟩ := hM.k_bounds
+  have hδ (δ : ℝ) (hδ : 0 < δ) : ∀ᵐ q ∂μ, timeMask M.T δ q.1 * M.k q.2 * ‖w.snd q‖ ^ 2 = 0 := by
+    let c (q : TimeSpace n) := timeMask M.T δ q.1 * M.k q.2
+    have hc : MemLp (fun q => c q • w.snd q) 2 μ := by
+      refine memLp_smul_of_bound (B := k₁) (Lp.memLp _) ?_ ?_
+      · have hm : Continuous (fun q : TimeSpace n => timeMask M.T δ q.1) :=
+          Real.smoothTransition.continuous.comp (continuous_const.sub continuous_fst)
+        exact (hm.measurable.mul (hM.measurable_k.comp measurable_snd)).aestronglyMeasurable
+      · filter_upwards [ae_cylinder hM.isOpen_Ω M.T] with q hq
+        obtain ⟨hlo, hhi⟩ := hk q.2 hq.2
+        change |timeMask M.T δ q.1 * M.k q.2| ≤ k₁
+        rw [timeMask, abs_of_nonneg (mul_nonneg (Real.smoothTransition.nonneg _)
+          (hk₀.le.trans hlo))]
+        exact (mul_le_of_le_one_left (hk₀.le.trans hlo) (Real.smoothTransition.le_one _)).trans hhi
+    let D := hc.toLp _
+    have hcD : (D : TimeSpace n → Space n) =ᵐ[μ] fun q => c q • w.snd q := hc.coeFn_toLp
+    have htest (ψ : Test (spatialDomain hM.isOpen_Ω)) :
+        ⟪D, (testEnergy M.Ω M.T _ ψ).snd⟫_ℝ = 0 := by
+      let φ := maskedTest hM.isOpen_Ω M.T hδ ψ
+      have hh := hz φ
+      rw [WithLp.prod_inner_apply] at hh
+      change ⟪w.fst, (weakTest hM u φ).fst⟫_ℝ + ⟪w.snd, (weakTest hM u φ).snd⟫_ℝ = 0 at hh
+      rw [hwf, inner_zero_left, zero_add] at hh
+      apply Eq.trans _ hh
+      rw [L2.inner_def, L2.inner_def]
+      have hφ : ⇑(weakTest hM u φ).snd =ᵐ[μ] fun q => M.k q.2 • spatialGradient φ q :=
+        (memLp_weightedGradient hM φ).coeFn_toLp
+      apply integral_congr_ae
+      filter_upwards [hcD, hφ, testEnergy_snd_ae ψ] with q hd hf hg
+      rw [hd, hf, hg, real_inner_smul_right, real_inner_smul_left, masked_gradient,
+        real_inner_smul_right]
+      dsimp only [c]
+      ring
+    have hclosed : IsClosed {w' : EnergyL2 M.Ω M.T | ⟪D, w'.snd⟫_ℝ = 0} :=
+      isClosed_eq (continuous_const.inner (WithLp.sndL 2 ℝ _ _).continuous) continuous_const
+    have hs0 : ((testEnergy M.Ω M.T (spatialDomain hM.isOpen_Ω)).range : Set _) ⊆
+        {w' : EnergyL2 M.Ω M.T | ⟪D, w'.snd⟫_ℝ = 0} := by
+      rintro _ ⟨ψ, rfl⟩
+      exact htest ψ
+    have he : ⟪D, w.snd⟫_ℝ = 0 := (closure_minimal hs0 hclosed) hw
+    have hI := L2.integrable_inner (𝕜 := ℝ) D w.snd
+    have hnn : ∀ᵐ q ∂μ, 0 ≤ ⟪D q, w.snd q⟫_ℝ := by
+      filter_upwards [hcD, ae_cylinder hM.isOpen_Ω M.T] with q hd hq
+      rw [hd, real_inner_smul_left, real_inner_self_eq_norm_sq]
+      exact mul_nonneg (mul_nonneg (Real.smoothTransition.nonneg _) (hk₀.le.trans (hk _ hq.2).1))
+        (sq_nonneg _)
+    have hz' := (integral_eq_zero_iff_of_nonneg_ae hnn hI).1 (he : (∫ q, ⟪D q, w.snd q⟫_ℝ ∂μ) = 0)
+    filter_upwards [hcD, hz'] with q hd hq
+    simpa only [hd, real_inner_smul_left, real_inner_self_eq_norm_sq, Pi.zero_apply, c] using hq
+  have hs : w.snd = 0 := by
+    apply Lp.ext
+    filter_upwards [ae_all_iff.mpr (fun j : ℕ => hδ (1 / (j + 1)) (by positivity)),
+      ae_cylinder hM.isOpen_Ω M.T, Lp.coeFn_zero (E := Space n) (p := 2) (μ := μ)] with q hh hq h0
+    obtain ⟨j, hj⟩ := exists_nat_gt (1 / (M.T - q.1))
+    have hpos := sub_pos.mpr hq.1.2
+    have hj' : 1 / ((j : ℝ) + 1) < M.T - q.1 := (div_lt_iff₀ (by positivity)).mpr (by
+      have := (div_lt_iff₀ hpos).mp hj
+      nlinarith)
+    have hm : 0 < timeMask M.T (1 / (j + 1)) q.1 := Real.smoothTransition.pos_of_pos (by linarith)
+    have hk' := hk₀.trans_le (hk _ hq.2).1
+    have hnorm := (mul_eq_zero.mp (hh j)).resolve_left (mul_pos hm hk').ne'
+    rw [h0]
+    simpa using hnorm
+  apply (WithLp.prodContinuousLinearEquiv 2 ℝ _ _).injective
+  exact Prod.ext hwf hs
+
+private theorem reflect_time_mp (T : ℝ) : MeasurePreserving (fun t => T - t)
+    (volume.restrict (Ioo 0 T)) (volume.restrict (Ioo 0 T)) := by
+  simpa only [preimage_const_sub_Ioo, sub_self, sub_zero] using
+    ((volume : Measure ℝ).measurePreserving_sub_left T).restrict_preimage
+      (measurableSet_Ioo (a := 0) (b := T))
+
+private noncomputable def flipTime {n : ℕ} (T : ℝ) : TimeSpace n ≃ₜ TimeSpace n :=
+  (Homeomorph.subLeft T).prodCongr (Homeomorph.refl _)
+
+private theorem flip_mp {n : ℕ} (Ω : Set (Space n)) (T : ℝ) :
+    MeasurePreserving (flipTime T) (volume.restrict (cylinder Ω T)) (volume.restrict
+      (cylinder Ω T)) := by
+  have hμ : volume.restrict (cylinder Ω T) =
+      (volume.restrict (Ioo 0 T)).prod (volume.restrict Ω) := by
+    rw [Measure.prod_restrict]
+    rfl
+  rw [hμ]
+  exact (reflect_time_mp T).prod (MeasurePreserving.id _)
+
+private theorem reflect_test {n : ℕ} (T : ℝ) {S : Set (TimeSpace n)} {φ : ℝ → Space n → ℝ}
+    (hφ : IsTestFunction S φ) : IsTestFunction (flipTime T ⁻¹' S) (fun t x => φ (T - t) x) := by
+  change ContDiff ℝ ∞ (Function.uncurry φ ∘ flipTime T) ∧
+    HasCompactSupport (Function.uncurry φ ∘ flipTime T) ∧ tsupport
+      (Function.uncurry φ ∘ flipTime T) ⊆ _
+  refine ⟨hφ.1.comp ?_, hφ.2.1.comp_homeomorph _, ?_⟩
+  · change ContDiff ℝ ∞ (fun q : TimeSpace n => (T - q.1, q.2))
+    fun_prop
+  · rw [tsupport_comp_eq_preimage]
+    exact preimage_mono hφ.2.2
+
+private theorem reflect_energy {n : ℕ} {Ω : Set (Space n)} {T : ℝ}
+    {p : ℝ → Space n → ℝ} {k : ℝ → Space n → Space n} (h : IsDirichletEnergy Ω T p k) :
+    IsDirichletEnergy Ω T (fun t x => p (T - t) x) (fun t x => k (T - t) x) := by
+  obtain ⟨hp, hk, φ, ht, hd⟩ := h
+  refine ⟨hp.comp_measurePreserving (flip_mp Ω T), hk.comp_measurePreserving (flip_mp Ω T),
+    fun j t x => φ j (T - t) x, fun j => reflect_test T (ht j), ?_⟩
+  have he (j : ℕ) := (flip_mp Ω T).integral_comp (flipTime T).toMeasurableEquiv.measurableEmbedding
+    (fun q : TimeSpace n => (φ j q.1 q.2 - p q.1 q.2) ^ 2 + ‖gradient (φ j q.1) q.2 -
+      k q.1 q.2‖ ^ 2)
+  exact hd.congr (fun j => (he j).symm)
+
+private noncomputable abbrev shiftModel {n : ℕ} (M : Model n) (a : ℝ) : Model n :=
+  { M with d := fun s => M.d (s + a), sThreshold := M.sThreshold - a }
+
+private theorem shift_hypotheses {n : ℕ} {M : Model n} (hM : M.Hypotheses) (a : ℝ) :
+    (shiftModel M a).Hypotheses := by
+  refine { hM with growth_sign := ?_, lipschitzOnWith_d := ?_ }
+  · intro s hs
+    have h := hM.growth_sign (s + a) (fun he => hs (by change s = M.sThreshold - a; linarith))
+    change M.d (s + a) * (s - (M.sThreshold - a)) < 0
+    rwa [show s - (M.sThreshold - a) = s + a - M.sThreshold by ring]
+  · intro r
+    obtain ⟨L, hL⟩ := hM.lipschitzOnWith_d (r + |a|)
+    refine ⟨L, ?_⟩
+    have hmap : MapsTo (· + a) (Icc (-r) r) (Icc (-(r + |a|)) (r + |a|)) := by
+      intro s hs
+      exact ⟨by linarith [hs.1, neg_abs_le a], by linarith [hs.2, le_abs_self a]⟩
+    intro s hs t ht
+    simpa [shiftModel, edist_add_right] using hL (hmap hs) (hmap ht)
+
+-- The reflected concentration begins at the terminal concentration; subtract it to regain zero
+-- initial data.
+private theorem reflect_coefficient {n : ℕ} {M : Model n} (hM : M.Hypotheses) {u : ℝ → ℝ}
+    (hu : MemLp u 2 (volume.restrict (Ioo 0 M.T))) :
+    let s := drugConcentration M.M₀ u
+    ∃ v : Supply M.T, ∀ t ∈ Icc 0 M.T,
+      (shiftModel M (s M.T)).d (drugConcentration M.M₀ v t) = M.d (s (M.T - t)) := by
+  intro s
+  let T := M.T
+  let m := M.M₀
+  let w (t : ℝ) := s (T - t) - s T
+  let f (t : ℝ) := 2 * m * s (T - t) - m * s T - u (T - t)
+  have : IsFiniteMeasure (volume.restrict (Ioo 0 T)) := restrict_interval_finite T
+  have ht : 0 ≤ T := hM.T_pos.le
+  have hui : IntegrableOn u (Icc 0 T) := by
+    rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hu.integrable (by norm_num)
+  have hs : ContinuousOn s (Icc 0 T) := continuousOn_drugConcentration ht hui
+  have hsm : MemLp s 2 (volume.restrict (Ioo 0 T)) := by
+    obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hs
+    exact MemLp.of_bound ((hs.mono Ioo_subset_Icc_self).aestronglyMeasurable measurableSet_Ioo) C
+      ((ae_restrict_mem measurableSet_Ioo).mono fun t h => hC t (Ioo_subset_Icc_self h))
+  have hf : MemLp f 2 (volume.restrict (Ioo 0 T)) :=
+    (((hsm.comp_measurePreserving (reflect_time_mp T)).const_mul (2 * m)).sub
+      (memLp_const (m * s T))).sub (hu.comp_measurePreserving (reflect_time_mp T))
+  have hfi : IntegrableOn f (Icc 0 T) := by
+    rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hf.integrable (by norm_num)
+  let A := (-m) • ContinuousLinearMap.id ℝ ℝ
+  let B := ContinuousLinearMap.id ℝ ℝ
+  let a := fun t => A (s t) + B (u t)
+  obtain ⟨hai, he⟩ := (isSolution_iff_integral ht hui).mp (isSolution_drugConcentration
+    (M₀ := m) ht hui)
+  have ha : IntervalIntegrable a volume 0 T := hai
+  have hR (t : ℝ) : A (w t) + B (f t) = -a (T - t) := by
+    simp [A, B, w, f, a]
+    ring
+  have hw : IsSolution A B 0 T f 0 w := by
+    apply (isSolution_iff_integral ht hfi).mpr
+    simp only [hR, zero_add, intervalIntegral.integral_neg]
+    refine ⟨?_, fun t ht' => ?_⟩
+    · have hh : IntervalIntegrable (fun r => a (T - r)) volume 0 T := by
+        simpa using (ha.comp_sub_left T).symm
+      exact hh.neg
+    rw [intervalIntegral.integral_comp_sub_left a, sub_zero]
+    have ht'' : T - t ∈ Icc 0 T := ⟨sub_nonneg.mpr ht'.2, sub_le_self _ ht'.1⟩
+    have hi := ha.mono_set (uIcc_subset_uIcc left_mem_uIcc (by rwa [uIcc_of_le ht] : T -
+        t ∈ uIcc 0 T))
+    have he' (r : ℝ) (hr : r ∈ Icc 0 T) : s r = ∫ τ in 0..r, a τ := by
+      simpa only [zero_add] using he r hr
+    dsimp only [w]
+    rw [he' _ ht'', he' _ ⟨ht, le_rfl⟩, ← intervalIntegral.integral_interval_sub_left ha hi]
+    ring
+  refine ⟨hf.toLp f, fun t ht' => ?_⟩
+  have h := eqOn_drugConcentration ht hfi hw ht'
+  have hv := concentrationEval_eq hM.M₀_pos.le ht' (Lp.memLp (hf.toLp f))
+  rw [Lp.toLp_coeFn, concentrationEval_eq hM.M₀_pos.le ht' hf] at hv
+  change M.d (drugConcentration m (hf.toLp f) t + s T) = _
+  rw [← hv, ← h]
+  simp [w, T]
+
+private noncomputable def packEnergy {n : ℕ} {Ω : Set (Space n)} {T : ℝ}
+    {p : ℝ → Space n → ℝ} {k : ℝ → Space n → Space n} (h : IsDirichletEnergy Ω T p k) :
+    EnergyL2 Ω T := WithLp.toLp 2 (h.1.toLp _, h.2.1.toLp _)
+
+private theorem packEnergy_mem {n : ℕ} {Ω : Set (Space n)} (ho : IsOpen Ω) {T : ℝ}
+    {p : ℝ → Space n → ℝ} {k : ℝ → Space n → Space n} (h : IsDirichletEnergy Ω T p k) :
+    packEnergy h ∈ energySpace ho T := by
+  apply (energySpace_iff ho _).mpr
+  obtain ⟨φ, hφ, ht⟩ := h.2.2
+  refine ⟨Lp.memLp _, Lp.memLp _, φ, hφ, ht.congr fun j => integral_congr_ae ?_⟩
+  filter_upwards [h.1.coeFn_toLp, h.2.1.coeFn_toLp] with q ha hb
+  change (φ j q.1 q.2 - p q.1 q.2) ^ 2 + _ = (φ j q.1 q.2 - h.1.toLp _ q) ^ 2 +
+    ‖gradient (φ j q.1) q.2 - h.2.1.toLp _ q‖ ^ 2
+  rw [ha, hb]
+  rfl
+
+-- Reflection carries each adjoint solution to the same forward weak equation with distributed load.
+private theorem reflected_equation {n : ℕ} {M : Model n} (hM : M.Hypotheses)
+    {u : ℝ → ℝ} {y p : ℝ → Space n → ℝ} {k : ℝ → Space n → Space n}
+    (hy : MemLp (Function.uncurry y) 2 (volume.restrict (cylinder M.Ω M.T)))
+    (hp : IsBackwardWeakSolution M.Ω M.k (fun t => M.d (drugConcentration M.M₀ u t))
+      (fun t x => -y t x) M.T p k)
+    {a : ℝ} (v : Supply M.T) (hc : ∀ t ∈ Icc 0 M.T,
+      (shiftModel M a).d (drugConcentration M.M₀ v t) =
+      M.d (drugConcentration M.M₀ u (M.T - t))) (φ : Test (terminalDomain hM.isOpen_Ω M.T)) :
+    ⟪packEnergy (reflect_energy hp.1), weakTest (M := shiftModel M a)
+      (shift_hypotheses hM a) v φ⟫_ℝ =
+      -(∫ q in cylinder M.Ω M.T, y (M.T - q.1) q.2 * φ q) := by
+  let Z := packEnergy (reflect_energy hp.1)
+  let N := shiftModel M a
+  let μ : Measure (TimeSpace n) := volume.restrict (cylinder M.Ω M.T)
+  let ψ (t : ℝ) (x : Space n) := φ (M.T - t, x)
+  have htest : IsTestFunction (Ioi 0 ×ˢ M.Ω) ψ := by
+    have h := reflect_test M.T (show IsTestFunction (Iio M.T ×ˢ M.Ω) (fun t x => φ (t, x)) from
+      ⟨φ.contDiff, φ.hasCompactSupport, φ.tsupport_subset⟩)
+    refine ⟨h.1, h.2.1, h.2.2.trans ?_⟩
+    intro q hq
+    change M.T - q.1 < M.T ∧ q.2 ∈ M.Ω at hq
+    exact ⟨by simpa using hq.1, hq.2⟩
+  have hψ (t : ℝ) (x : Space n) : deriv (fun r => ψ r x) t = -deriv (fun r => φ (r, x))
+      (M.T - t) := by
+    have hφ := (φ.contDiff.differentiable (by simp)).comp (differentiable_id.prodMk
+        (differentiable_const x))
+    change Differentiable ℝ (fun r => φ (r, x)) at hφ
+    simpa [ψ, Function.comp_def] using (((hφ _).hasDerivAt).comp t
+      ((hasDerivAt_id t).const_sub M.T)).deriv
+  have hweak := hp.2 ψ htest
+  let F (q : TimeSpace n) := p q.1 q.2 * deriv (fun t => ψ t q.2) q.1 +
+      M.k q.2 * inner ℝ (k q.1 q.2) (gradient (ψ q.1) q.2) -
+      M.d (drugConcentration M.M₀ u q.1) * p q.1 q.2 * ψ q.1 q.2 - (-y q.1 q.2) * ψ q.1 q.2
+  have hchange := (flip_mp M.Ω M.T).integral_comp
+      (flipTime M.T).toMeasurableEquiv.measurableEmbedding F
+  have hzero : (∫ q, F (flipTime M.T q) ∂μ) = 0 := hchange.trans hweak
+  let Y (q : TimeSpace n) := y (M.T - q.1) q.2 * φ q
+  have hY : Integrable Y μ := (hy.comp_measurePreserving (flip_mp M.Ω M.T)).integrable_mul
+      (test_memLp φ)
+  let W := weakTest (shift_hypotheses hM a) v φ
+  let J (q : TimeSpace n) := ⟪Z.fst q, W.fst q⟫_ℝ + ⟪Z.snd q, W.snd q⟫_ℝ
+  have h₁ := L2.integrable_inner (𝕜 := ℝ) Z.fst W.fst
+  have h₂ := L2.integrable_inner (𝕜 := ℝ) Z.snd W.snd
+  have hj : ⟪Z, W⟫_ℝ = ∫ q, J q ∂μ := by
+    rw [WithLp.prod_inner_apply]
+    exact (integral_add h₁ h₂).symm
+  apply eq_neg_iff_add_eq_zero.mpr
+  change ⟪Z, W⟫_ℝ + (∫ q, Y q ∂μ) = 0
+  have hJ : Integrable J μ := h₁.add h₂
+  rw [hj, ← integral_add hJ hY]
+  apply Eq.trans (integral_congr_ae ?_) hzero
+  have hW : ⇑W.fst =ᵐ[μ] fun q => -timeDerivative φ q - N.d (drugConcentration N.M₀ v q.1) * φ q :=
+    ((test_memLp (timeDerivative φ)).neg.sub (memLp_reaction
+      (shift_hypotheses hM a) v φ)).coeFn_toLp
+  have hW' : ⇑W.snd =ᵐ[μ] fun q => N.k q.2 • spatialGradient φ q :=
+    (memLp_weightedGradient (shift_hypotheses hM a) φ).coeFn_toLp
+  have hZ : ⇑Z.fst =ᵐ[μ] fun q => p (M.T - q.1) q.2 := (reflect_energy hp.1).1.coeFn_toLp
+  have hZ' : ⇑Z.snd =ᵐ[μ] fun q => k (M.T - q.1) q.2 := (reflect_energy hp.1).2.1.coeFn_toLp
+  filter_upwards [hW, hW', hZ, hZ', ae_cylinder hM.isOpen_Ω M.T] with q h₁ h₂ h₃ h₄ hq
+  change J q + Y q = F (M.T - q.1, q.2)
+  dsimp only [J, Y, F, Prod.fst, Prod.snd]
+  rw [h₁, h₂, h₃, h₄, hψ, real_inner_smul_right, Real.inner_apply, timeDerivative_apply,
+    spatialGradient_apply]
+  dsimp only [ψ]
+  simp only [sub_sub_cancel]
+  rw [show N.d (drugConcentration N.M₀ v q.1) = _ from hc _ (Ioo_subset_Icc_self hq.1)]
+  change _ + M.k _ * _ + _ = _
+  ring
+
+private theorem spatial_pair_unique {n : ℕ} {M : Model n} (hM : M.Hypotheses)
+    {u : ℝ → ℝ} {y p q : ℝ → Space n → ℝ} {k l : ℝ → Space n → Space n}
+    (hu : MemLp u 2 (volume.restrict (Ioo 0 M.T)))
+    (hy : MemLp (Function.uncurry y) 2 (volume.restrict (cylinder M.Ω M.T)))
+    (hp : IsBackwardWeakSolution M.Ω M.k (fun t => M.d (drugConcentration M.M₀ u t))
+      (fun t x => -y t x) M.T p k)
+    (hq : IsBackwardWeakSolution M.Ω M.k (fun t => M.d (drugConcentration M.M₀ u t))
+      (fun t x => -y t x) M.T q l) :
+    Function.uncurry p =ᵐ[volume.restrict (cylinder M.Ω M.T)] Function.uncurry q ∧
+    Function.uncurry k =ᵐ[volume.restrict (cylinder M.Ω M.T)] Function.uncurry l := by
+  let a := drugConcentration M.M₀ u M.T
+  obtain ⟨v, hv⟩ := reflect_coefficient hM hu
+  let N := shiftModel M a
+  have hN : N.Hypotheses := shift_hypotheses hM a
+  let P := packEnergy (reflect_energy hp.1)
+  let Q := packEnergy (reflect_energy hq.1)
+  have he : P = Q := by
+    apply sub_eq_zero.mp
+    apply homogeneous_pair_zero hN v (w := P - Q) ((energySpace hM.isOpen_Ω M.T).sub_mem
+      (packEnergy_mem hM.isOpen_Ω _) (packEnergy_mem hM.isOpen_Ω _))
+    intro φ
+    rw [inner_sub_left, sub_eq_zero]
+    exact (reflected_equation hM hy hp v hv φ).trans (reflected_equation hM hy hq v hv φ).symm
+  constructor
+  · have hpr : ⇑P.fst =ᵐ[volume.restrict (cylinder M.Ω M.T)] Function.uncurry p ∘ flipTime M.T :=
+      (reflect_energy hp.1).1.coeFn_toLp
+    have hqr : ⇑Q.fst =ᵐ[volume.restrict (cylinder M.Ω M.T)] Function.uncurry q ∘ flipTime M.T :=
+      (reflect_energy hq.1).1.coeFn_toLp
+    rw [he] at hpr
+    have h := (flip_mp M.Ω M.T).quasiMeasurePreserving.ae_eq_comp (hpr.symm.trans hqr)
+    filter_upwards [h] with r hr
+    change p (M.T - (M.T - r.1)) r.2 = q (M.T - (M.T - r.1)) r.2 at hr
+    change p r.1 r.2 = q r.1 r.2
+    simpa using hr
+  · have hpr : ⇑P.snd =ᵐ[volume.restrict (cylinder M.Ω M.T)] Function.uncurry k ∘ flipTime M.T :=
+      (reflect_energy hp.1).2.1.coeFn_toLp
+    have hqr : ⇑Q.snd =ᵐ[volume.restrict (cylinder M.Ω M.T)] Function.uncurry l ∘ flipTime M.T :=
+      (reflect_energy hq.1).2.1.coeFn_toLp
+    rw [he] at hpr
+    have h := (flip_mp M.Ω M.T).quasiMeasurePreserving.ae_eq_comp (hpr.symm.trans hqr)
+    filter_upwards [h] with r hr
+    change k (M.T - (M.T - r.1)) r.2 = l (M.T - (M.T - r.1)) r.2 at hr
+    change k r.1 r.2 = l r.1 r.2
+    simpa using hr
+
+-- Differentiation along a line of continuous profiles.
+
+-- A scalar C¹ function acts differentiably along affine lines of continuous profiles on a compact
+-- interval.
+private theorem profile_derivative {K : Type*} [TopologicalSpace K] [CompactSpace K]
+    (a v : C(K, ℝ)) {d d' : ℝ → ℝ} (hd : ∀ s, HasDerivAt d (d' s) s) (hc : Continuous d') :
+    let f := fun r : ℝ => (⟨fun t => d (a t + r * v t), (continuous_iff_continuousAt.mpr
+      (fun s => (hd s).continuousAt)).comp (a.continuous.add (v.continuous.const_mul r))⟩ : C(K, ℝ))
+    let df : C(K, ℝ) := ⟨fun t => d' (a t) * v t, (hc.comp a.continuous).mul v.continuous⟩
+    HasDerivAt f df 0 := by
+  intro f df
+  let D (r : ℝ) : C(K, ℝ) := ⟨fun t => d' (a t + r * v t) * v t, by fun_prop⟩
+  have hD : Continuous D := by
+    apply ContinuousMap.continuous_of_continuous_uncurry
+    change Continuous (fun q : ℝ × K => d' (a q.2 + q.1 * v q.2) * v q.2)
+    fun_prop
+  have he : f = fun r => f 0 + ∫ s in (0 : ℝ)..r, D s := by
+    funext r
+    ext t
+    let L := ContinuousMap.evalCLM ℝ (M := ℝ) t
+    have h := L.intervalIntegral_comp_comm (hD.intervalIntegrable (μ := volume) 0 r)
+    have hh (z : ℝ) : HasDerivAt (fun r => d (a t + r * v t)) (D z t) z := by
+      simpa only [D, ContinuousMap.coe_mk, one_mul, Function.comp_def] using
+        (hd _).comp z (((hasDerivAt_id' z).mul_const _).const_add _)
+    have e := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun z _ => hh z)
+      ((L.continuous.comp hD).intervalIntegrable 0 r)
+    change d (a t + r * v t) = d (a t + 0 * v t) + L (∫ s in (0 : ℝ)..r, D s)
+    rw [← h]
+    change _ = _ + ∫ x in (0 : ℝ)..r, D x t
+    linarith only [e]
+  have hprimitive := intervalIntegral.integral_hasDerivAt_right (hD.intervalIntegrable 0 0)
+    (hD.stronglyMeasurable.stronglyMeasurableAtFilter) (hD.continuousAt (x := 0))
+  have hzero : D 0 = df := by ext t; simp [D, df]
+  exact (he.symm ▸ ((hprimitive.const_add (f 0)).congr_deriv hzero))
+
+-- An affine fixed-point equation can be differentiated directly at a zero of its linear
+-- coefficient.
+private theorem derivative_of_feedback {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
+    {A : ℝ → H →L[ℝ] H} {dA : H →L[ℝ] H} {x : ℝ → H}
+    (hA : HasDerivAt A dA 0) (hA₀ : A 0 = 0) (hx : ∀ t, x t - x 0 = A t (x t)) :
+    HasDerivAt x (dA (x 0)) 0 := by
+  have hzero : Tendsto (fun t => ‖A t‖) (𝓝 0) (𝓝 0) := by
+    simpa [hA₀] using hA.continuousAt.norm.tendsto
+  have hb : ∀ᶠ t in 𝓝 0, ‖x t‖ ≤ 2 * ‖x 0‖ := by
+    filter_upwards [hzero.eventually_lt_const (by norm_num : (0 : ℝ) < 1 / 2)] with t ht
+    have hnorm := (A t).le_opNorm (x t)
+    rw [← hx] at hnorm
+    have htri := norm_sub_norm_le (x t) (x 0)
+    nlinarith only [hnorm, htri, mul_nonneg (le_of_lt (sub_pos.mpr ht)) (norm_nonneg (x t))]
+  have hc : Tendsto x (𝓝 0) (𝓝 (x 0)) := by
+    apply tendsto_iff_dist_tendsto_zero.mpr
+    refine squeeze_zero' (Eventually.of_forall (fun _ => dist_nonneg)) ?_
+      (by simpa using hzero.mul_const (2 * ‖x 0‖))
+    filter_upwards [hb] with t ht
+    rw [dist_eq_norm, hx]
+    exact ((A t).le_opNorm _).trans (mul_le_mul_of_nonneg_left ht (norm_nonneg _))
+  apply hasDerivAt_iff_tendsto_slope_zero.mpr
+  have hD := hA.tendsto_slope_zero
+  simp only [zero_add, hA₀, sub_zero] at hD
+  have happ : Continuous (fun p : (H →L[ℝ] H) × H => p.1 p.2) :=
+      continuous_fst.clm_apply continuous_snd
+  have hprod := happ.continuousAt.tendsto.comp (hD.prodMk_nhds (hc.mono_left nhdsWithin_le_nhds))
+  simpa only [Function.comp_def, zero_add, hx, smul_apply] using hprod
+
+-- Time-dependent multipliers on the state space.
+
+private theorem memLp_profile {K X : Type*} [TopologicalSpace K] [CompactSpace K]
+    [MeasurableSpace K]
+    [BorelSpace K] [MeasurableSpace X] {μ : Measure X} {proj : X → K} (hproj : Measurable proj)
+      (f : C(K, ℝ)) :
+    MemLp (f ∘ proj) ⊤ μ := memLp_top_of_bound
+      (f.continuous.measurable.comp hproj).aestronglyMeasurable _
+      (ae_of_all _ (fun x => f.norm_coe_le_norm (proj x)))
+
+private noncomputable def profileLinf {K X : Type*} [TopologicalSpace K] [CompactSpace K]
+    [MeasurableSpace K]
+    [BorelSpace K] [MeasurableSpace X] (μ : Measure X) {proj : X → K}
+      (hproj : Measurable proj) : C(K, ℝ) →L[ℝ] Lp ℝ ⊤ μ := by
+  let A : C(K, ℝ) →ₗ[ℝ] Lp ℝ ⊤ μ := {
+    toFun := fun f => (memLp_profile hproj f).toLp _
+    map_add' := fun f g => MemLp.toLp_add (memLp_profile hproj f) (memLp_profile hproj g)
+    map_smul' := fun c f => MemLp.toLp_const_smul c (memLp_profile hproj f) }
+  refine A.mkContinuous 1 (fun f => ?_)
+  change ‖(memLp_profile hproj f).toLp _‖ ≤ _
+  rw [one_mul, Lp.norm_toLp, eLpNorm_exponent_top (memLp_profile hproj f).aestronglyMeasurable]
+  exact (ENNReal.toReal_le_toReal (eLpNorm_exponent_top
+    (memLp_profile hproj f).aestronglyMeasurable ▸
+    (memLp_profile (μ := μ) hproj f).eLpNorm_lt_top.ne) ENNReal.ofReal_ne_top).mpr
+    (eLpNormEssSup_le_of_ae_bound (ae_of_all _ (fun x => f.norm_coe_le_norm (proj x)))) |>.trans_eq
+    (ENNReal.toReal_ofReal (norm_nonneg f))
+
+private noncomputable def profileMultiplier {K X : Type*} [TopologicalSpace K]
+    [CompactSpace K] [MeasurableSpace K]
+    [BorelSpace K] [MeasurableSpace X] (μ : Measure X) {proj : X → K} (hproj : Measurable proj) :
+    C(K, ℝ) →L[ℝ] Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 μ :=
+  ((ContinuousLinearMap.mul ℝ ℝ).holderL μ ⊤ 2 2).comp (profileLinf μ hproj)
+
+private theorem profileMultiplier_ae {K X : Type*} [TopologicalSpace K] [CompactSpace K]
+    [MeasurableSpace K]
+    [BorelSpace K] [MeasurableSpace X] (μ : Measure X) {proj : X → K} (hproj : Measurable proj)
+    (f : C(K, ℝ)) (z : Lp ℝ 2 μ) :
+    ⇑(profileMultiplier μ hproj f z) =ᵐ[μ] fun q => f (proj q) * z q := by
+  have ha : ⇑(profileLinf μ hproj f) =ᵐ[μ] f ∘ proj := (memLp_profile hproj f).coeFn_toLp
+  exact ((ContinuousLinearMap.mul ℝ ℝ).coeFn_holder (profileLinf μ hproj f) z).trans
+    (ha.mono fun q hq => congrArg (· * z q) hq)
+
+private noncomputable abbrev Profile (T : ℝ) := C(Icc 0 T, ℝ)
+
+private noncomputable def supplyProfile {m T : ℝ} (hT : 0 ≤ T) (u : Supply T) : Profile T :=
+  ⟨fun t => drugConcentration m u t, continuousOn_iff_continuous_domRestrict.mp
+    (continuous_supplyConcentration hT u)⟩
+
+private theorem supplyProfile_affine {m T : ℝ} (hm : 0 ≤ m) (hT : 0 ≤ T) (u v : Supply T) (r : ℝ) :
+    supplyProfile (m := m) hT (u + r • v) = supplyProfile (m := m) hT u +
+      r • supplyProfile (m := m) hT v := by
+  ext t
+  have he (w : Supply T) : drugConcentration m w t = concentrationEval hm T t w := by
+    simpa only [Lp.toLp_coeFn] using (concentrationEval_eq hm t.property (Lp.memLp w)).symm
+  change drugConcentration m _ t = drugConcentration m u t + r • drugConcentration m v t
+  simp only [he, map_add, map_smul]
+
+-- Differentiating the weak state equation.
+
+private theorem forced_unique {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Supply M.T)
+    {f z z' : EnergyL2 M.Ω M.T} (h : Forced hM u f z) (h' : Forced hM u f z') : z = z' := by
+  apply sub_eq_zero.mp
+  apply homogeneous_pair_zero hM u ((energySpace hM.isOpen_Ω M.T).sub_mem h.1 h'.1)
+  intro φ
+  rw [inner_sub_left, h.2, h'.2, sub_self]
+
+private theorem exists_response {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Supply M.T) :
+    ∃ S : EnergyL2 M.Ω M.T →L[ℝ] EnergyL2 M.Ω M.T, ∀ f, Forced hM u f (S f) := by
+  obtain ⟨C, -, hs⟩ := forced_solve hM u
+  choose s h hb using hs
+  let S : EnergyL2 M.Ω M.T →ₗ[ℝ] EnergyL2 M.Ω M.T := {
+    toFun := s
+    map_add' := fun f g => forced_unique hM u (h _) ⟨(energySpace hM.isOpen_Ω M.T).add_mem
+      (h f).1 (h g).1,
+      fun φ => by rw [inner_add_left, inner_add_left, (h f).2, (h g).2]⟩
+    map_smul' := fun r f => forced_unique hM u (h _) ⟨(energySpace hM.isOpen_Ω M.T).smul_mem r
+      (h f).1,
+      fun φ => by simp only [RingHom.id_apply, real_inner_smul_left, (h f).2]⟩ }
+  exact ⟨S.mkContinuous C hb, h⟩
+
+private def stateEq {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Supply M.T)
+    (z : EnergyL2 M.Ω M.T) : Prop :=
+  z ∈ energySpace hM.isOpen_Ω M.T ∧ ∀ φ : Test (terminalDomain hM.isOpen_Ω M.T),
+    ⟪z, weakTest hM u φ⟫_ℝ = ∫ x in M.Ω, M.y₀ x * φ (0, x)
+
+private theorem exists_packed_state {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Supply M.T) :
+    ∃ z, stateEq hM u z := by
+  obtain ⟨_, hb⟩ := exists_stateL2 hM (norm_nonneg u)
+  obtain ⟨z, hz, -, he⟩ := hb u le_rfl
+  exact ⟨z, hz, he⟩
+
+private theorem unpack_state {n : ℕ} {M : Model n} (hM : M.Hypotheses) {u : Supply M.T}
+    {z : EnergyL2 M.Ω M.T}
+    (hz : stateEq hM u z) : M.IsState u (fun t x => z.fst (t, x)) (fun t x => z.snd (t, x)) := by
+  refine ⟨(energySpace_iff hM.isOpen_Ω z).mp hz.1, fun φ hφ => ?_⟩
+  let ψ : Test (terminalDomain hM.isOpen_Ω M.T) := ⟨_, hφ.1, hφ.2.1, hφ.2.2⟩
+  simpa only [weakTest_eq_integral, show ∀ q, ψ q = φ q.1 q.2 from fun _ => rfl] using hz.2 ψ
+
+private theorem from_raw_state {n : ℕ} {M : Model n} (hM : M.Hypotheses) {y : ℝ → Space n → ℝ}
+    {g : ℝ → Space n → Space n} {u : ℝ → ℝ} (hu : MemLp u 2 (volume.restrict (Ioo 0 M.T)))
+    (h : M.IsState u y g) : stateEq hM (hu.toLp u) (packEnergy h.1) := by
+  refine ⟨packEnergy_mem hM.isOpen_Ω h.1, fun φ => ?_⟩
+  rw [weakTest_eq_integral, ← h.2 (fun t x => φ (t, x)) ⟨φ.contDiff, φ.hasCompactSupport,
+    φ.tsupport_subset⟩]
+  apply integral_congr_ae
+  filter_upwards [h.1.1.coeFn_toLp, h.1.2.1.coeFn_toLp, ae_cylinder hM.isOpen_Ω M.T] with q hy hg hq
+  have he := concentrationEval_eq hM.M₀_pos.le (Ioo_subset_Icc_self hq.1) (Lp.memLp (hu.toLp u))
+  rw [Lp.toLp_coeFn, concentrationEval_eq hM.M₀_pos.le (Ioo_subset_Icc_self hq.1) hu] at he
+  change (packEnergy h.1).fst q = y q.1 q.2 at hy
+  change (packEnergy h.1).snd q = g q.1 q.2 at hg
+  simp only [hy, hg, ← he]
+
+private noncomputable def scalarLoad {n : ℕ} (Ω : Set (Space n))
+    (T : ℝ) : ScalarL2 Ω T →L[ℝ] EnergyL2 Ω T :=
+  (WithLp.prodContinuousLinearEquiv 2 ℝ _ _).symm.toContinuousLinearMap.comp
+    (ContinuousLinearMap.inl ℝ _ _)
+
+private theorem load_inner {n : ℕ} {Ω : Set (Space n)} {T : ℝ} (f : ScalarL2 Ω T)
+    (w : EnergyL2 Ω T) :
+    ⟪scalarLoad Ω T f, w⟫_ℝ = ⟪f, w.fst⟫_ℝ := by rw [WithLp.prod_inner_apply]; simp [scalarLoad]
+
+private noncomputable def coeffMul {n : ℕ} {M : Model n} (hM : M.Hypotheses) :
+    Profile M.T →L[ℝ] ScalarL2 M.Ω M.T →L[ℝ] ScalarL2 M.Ω M.T :=
+  profileMultiplier _ ((continuous_projIcc (a := 0) (b := M.T) (h :=
+    hM.T_pos.le)).measurable.comp measurable_fst)
+
+private theorem coeffMul_ae {n : ℕ} {M : Model n} (hM : M.Hypotheses) (c : Profile M.T)
+    (z : ScalarL2 M.Ω M.T) :
+    ⇑(coeffMul hM c z) =ᵐ[volume.restrict (cylinder M.Ω M.T)] fun q =>
+      c (projIcc 0 M.T hM.T_pos.le q.1) * z q :=
+  profileMultiplier_ae ..
+
+private theorem force_difference {n : ℕ} {M : Model n} (hM : M.Hypotheses) {u v : Supply M.T}
+    {z w : EnergyL2 M.Ω M.T} (hu : stateEq hM u z) (hv : stateEq hM v w) {c : Profile M.T}
+    (hc : ∀ t : Icc 0 M.T, c t = M.d (drugConcentration M.M₀ v t) -
+      M.d (drugConcentration M.M₀ u t)) :
+    Forced hM u (scalarLoad M.Ω M.T (coeffMul hM c w.fst)) (w - z) := by
+  refine ⟨(energySpace hM.isOpen_Ω M.T).sub_mem hv.1 hu.1, fun φ => ?_⟩
+  rw [inner_sub_left, hu.2, ← hv.2 φ, ← inner_sub_right, load_inner]
+  let A := weakTest hM u φ
+  let B := weakTest hM v φ
+  change ⟪w, A - B⟫_ℝ = _
+  rw [WithLp.prod_inner_apply]
+  change ⟪w.fst, A.fst - B.fst⟫_ℝ + ⟪w.snd, A.snd - B.snd⟫_ℝ = _
+  rw [show A.snd = B.snd from rfl, sub_self, inner_zero_right, add_zero, L2.inner_def, L2.inner_def]
+  have he (j : Supply M.T) : ⇑(weakTest hM j φ).fst =ᵐ[volume.restrict (cylinder M.Ω M.T)]
+      fun q => -timeDerivative φ q - M.d (drugConcentration M.M₀ j q.1) * φ q :=
+    ((test_memLp (timeDerivative φ)).neg.sub (memLp_reaction hM j φ)).coeFn_toLp
+  apply integral_congr_ae
+  filter_upwards [Lp.coeFn_sub A.fst B.fst, he u, he v, coeffMul_ae hM c w.fst, testEnergy_fst_ae φ,
+    ae_cylinder hM.isOpen_Ω M.T] with q hab ha hb hw hφ hq
+  have ht := Ioo_subset_Icc_self hq.1
+  simp only [Real.inner_apply, hab, Pi.sub_apply, A, B, ha, hb, hw, hφ, projIcc_of_mem _ ht, hc]
+  ring
+
+private theorem state_curve_deriv {n : ℕ} {M : Model n} (hM : M.Hypotheses) (hd : ContDiff ℝ 1 M.d)
+    {u v : Supply M.T} {z : ℝ → EnergyL2 M.Ω M.T} (hz : ∀ r, stateEq hM (u + r • v) (z r))
+    {S : EnergyL2 M.Ω M.T →L[ℝ] EnergyL2 M.Ω M.T} (hS : ∀ f, Forced hM u f (S f)) :
+    let a := supplyProfile (m := M.M₀) hM.T_pos.le u
+    let b := supplyProfile (m := M.M₀) hM.T_pos.le v
+    let c' : Profile M.T := ⟨fun t => deriv M.d (a t) * b t,
+        (hd.continuous_deriv_one.comp a.continuous).mul b.continuous⟩
+    HasDerivAt (fun r => (z r).fst) ((S (scalarLoad M.Ω M.T (coeffMul hM c' (z 0).fst))).fst)
+      0 := by
+  intro a b c'
+  let c (r : ℝ) : Profile M.T := ⟨fun t => M.d (a t + r * b t), by fun_prop (disch :=
+      exact hd.continuous)⟩
+  have hdc : HasDerivAt c c' 0 := profile_derivative a b (fun s =>
+      (hd.differentiable (by simp) s).hasDerivAt) hd.continuous_deriv_one
+  let L := ((WithLp.fstL 2 ℝ _ _).comp S).comp (scalarLoad M.Ω M.T)
+  let B := ((ContinuousLinearMap.compL ℝ _ _ _) L).comp (coeffMul hM)
+  have h₀ : stateEq hM u (z 0) := by simpa using hz 0
+  let A := fun r => B (c r - c 0)
+  apply derivative_of_feedback (A := A) (dA := B c') ?_ ?_
+  · intro r
+    have hc (t : Icc 0 M.T) : (c r - c 0) t = M.d (drugConcentration M.M₀ (u +
+        r • v : Supply M.T) t) - M.d (drugConcentration M.M₀ u t) := by
+      have e := congrArg (fun g : Profile M.T => g t)
+          (supplyProfile_affine hM.M₀_pos.le hM.T_pos.le u v r)
+      change drugConcentration M.M₀ (u + r • v : Supply M.T) t = a t + r * b t at e
+      change M.d (a t + r * b t) - M.d (a t + 0 * b t) = _
+      rw [e, zero_mul, add_zero]
+      rfl
+    have he := forced_unique hM u (force_difference hM h₀ (hz r) hc) (hS _)
+    exact congrArg WithLp.fst he
+  · exact B.hasFDerivAt.comp_hasDerivAt 0 (hdc.sub_const (c 0))
+  · simp [A]
+
+-- First variations of the ceiling and floor penalties.
+
+private noncomputable def profileIntegral {T : ℝ} (hT : 0 ≤ T) (l : ℝ) : Profile T →L[ℝ] ℝ := by
+  let e := projIcc 0 T hT
+  let μ := (volume : Measure ℝ).restrict (Ioo l T)
+  have : IsFiniteMeasure μ := isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
+  have hi (f : Profile T) : Integrable (fun t => f (e t)) μ := by
+    exact (MemLp.of_bound (p := 1) ((f.continuous.comp
+      continuous_projIcc).measurable.aestronglyMeasurable)
+      ‖f‖ (ae_of_all _ (fun t => f.norm_coe_le_norm (e t)))).integrable le_rfl
+  let I : Profile T →ₗ[ℝ] ℝ := {
+    toFun := fun f => ∫ t, f (e t) ∂μ
+    map_add' := fun f g => integral_add (hi f) (hi g)
+    map_smul' := fun c f => integral_const_mul c _ }
+  refine I.mkContinuous (μ.real univ) (fun f => ?_)
+  exact (norm_integral_le_of_norm_le_const (μ := μ) (ae_of_all _ (fun t =>
+    f.norm_coe_le_norm (e t)))).trans_eq (mul_comm ..)
+
+private theorem profileIntegral_eval {T l : ℝ} (hT : 0 ≤ T) (hl : 0 ≤ l) (g : Profile T) {f : ℝ → ℝ}
+    (he : ∀ t : Icc 0 T, g t = f t) : profileIntegral hT l g = ∫ t in Ioo l T, f t := by
+  change (∫ t in Ioo l T, g (projIcc 0 T hT t)) = _
+  apply setIntegral_congr_fun measurableSet_Ioo
+  intro t ht
+  change g (projIcc 0 T hT t) = f t
+  rw [projIcc_of_mem hT (show t ∈ Icc 0 T from ⟨hl.trans ht.1.le, ht.2.le⟩)]
+  exact he _
+
+private theorem supply_cost_deriv {T m l : ℝ} (hT : 0 ≤ T) (hm : 0 ≤ m) (hl : 0 ≤ l)
+    (u v : Supply T) {d d' : ℝ → ℝ} (hd : ∀ s, HasDerivAt d (d' s) s) (hc : Continuous d') :
+    HasDerivAt (fun r : ℝ => ∫ t in Ioo l T, d (drugConcentration m (u + r • v : Supply T) t))
+      (∫ t in Ioo l T, d' (drugConcentration m u t) * drugConcentration m v t) 0 := by
+  let a := supplyProfile (m := m) hT u
+  let b := supplyProfile (m := m) hT v
+  let H (r : ℝ) : Profile T := ⟨fun t => d (a t + r * b t), (continuous_iff_continuousAt.mpr
+    (fun s => (hd s).continuousAt)).comp (a.continuous.add (b.continuous.const_mul r))⟩
+  let D : Profile T := ⟨fun t => d' (a t) * b t, (hc.comp a.continuous).mul b.continuous⟩
+  have h : HasDerivAt H D 0 := profile_derivative a b hd hc
+  have hr (r : ℝ) : profileIntegral hT l (H r) = ∫ t in Ioo l T,
+      d (drugConcentration m (u + r • v : Supply T) t) := by
+    apply profileIntegral_eval hT hl
+    intro t
+    exact congrArg d (congrArg (fun f : Profile T => f t) (supplyProfile_affine hm hT u v r)).symm
+  have hD := profileIntegral_eval hT hl D (f := fun t => d' (drugConcentration m u t) *
+      drugConcentration m v t) (fun _ => rfl)
+  have he := (profileIntegral hT l).hasFDerivAt.comp_hasDerivAt 0 h
+  change HasDerivAt (fun r => profileIntegral hT l (H r)) (profileIntegral hT l D) 0 at he
+  simpa only [hr, hD] using he
+
+private theorem floor_integral {T t₀ : ℝ} (ht₀ : 0 < t₀) (f : ℝ → ℝ) :
+    (∫ t in Ioo 0 T, if t₀ ≤ t then f t else 0) = ∫ t in Ioo t₀ T, f t := by
+  have hi (t : ℝ) : (if t₀ ≤ t then f t else 0) =
+      (Ici t₀).indicator f t := by by_cases h : t₀ ≤ t <;> simp [h]
+  simp_rw [hi]
+  rw [integral_indicator measurableSet_Ici, Measure.restrict_restrict measurableSet_Ici]
+  apply setIntegral_congr_set
+  filter_upwards [volume.ae_ne t₀] with t ht
+  change (t₀ ≤ t ∧ 0 < t ∧ t < T) ↔ (t₀ < t ∧ t < T)
+  exact ⟨fun h => ⟨lt_of_le_of_ne h.1 ht.symm, h.2.2⟩, fun h => ⟨h.1.le, ht₀.trans h.1, h.2⟩⟩
+
+private theorem window_cost_deriv {n : ℕ} {P : Problem n} (hP : P.Hypotheses) (u v : Supply P.T) :
+    let s := drugConcentration P.M₀ u
+    let b := drugConcentration P.M₀ v
+    HasDerivAt (fun r : ℝ => windowPenalty P.sPlus P.sMinus P.t₀ P.T
+      (drugConcentration P.M₀ (u + r • v : Supply P.T)))
+      (∫ t in Ioo 0 P.T, penaltyGradient P.sPlus P.sMinus P.t₀ (s t) t * b t) 0 := by
+  intro s b
+  let c := fun (x : ℝ) => 2 * max (x - P.sPlus) 0
+  let f := fun (x : ℝ) => -(2 * max (P.sMinus - x) 0)
+  have hc : Continuous c := by
+    dsimp [c]
+    fun_prop
+  have hf : Continuous f := by
+    dsimp [f]
+    fun_prop
+  have h1 := supply_cost_deriv hP.T_pos.le hP.M₀_pos.le (le_refl 0) u v
+      (hasDerivAt_ceilingPenalty P.sPlus) hc
+  have h2 := supply_cost_deriv hP.T_pos.le hP.M₀_pos.le hP.t₀_pos.le u v
+      (hasDerivAt_floorPenalty P.sMinus) hf
+  have hs : ContinuousOn s (Icc 0 P.T) := continuous_supplyConcentration hP.T_pos.le u
+  have hb : ContinuousOn b (Icc 0 P.T) := continuous_supplyConcentration hP.T_pos.le v
+  have hi {F : ℝ → ℝ} (hF : Continuous F) : IntegrableOn (fun t => F (s t) * b t) (Ioo 0 P.T) :=
+    (((hF.comp_continuousOn hs).mul hb).integrableOn_compact isCompact_Icc).mono_set
+      Ioo_subset_Icc_self
+  apply (h1.add h2).congr_deriv
+  change (∫ t in Ioo 0 P.T, c (s t) * b t) + (∫ t in Ioo P.t₀ P.T, f (s t) * b t) = _
+  rw [← floor_integral hP.t₀_pos (fun t => f (s t) * b t)]
+  have hc' : IntegrableOn (fun t => if P.t₀ ≤ t then f (s t) * b t else 0) (Ioo 0 P.T) := by
+    apply (Integrable.indicator (hi hf) (measurableSet_Ici (a := P.t₀))).congr
+    exact ae_of_all _ fun t => by by_cases h : P.t₀ ≤ t <;> simp [h]
+  rw [← integral_add (hi hc) hc']
+  apply integral_congr_ae
+  exact ae_of_all _ fun t => by by_cases h : P.t₀ ≤ t <;> simp [penaltyGradient, c, f, h, add_mul]
+
+-- Stationarity of the penalized objective.
+
+private theorem conc_pack {m T : ℝ} (hm : 0 ≤ m) {u : ℝ → ℝ} (hu : MemLp u 2
+    (volume.restrict (Ioo 0 T)))
+    {t : ℝ} (ht : t ∈ Icc 0 T) : drugConcentration m (hu.toLp u) t = drugConcentration m u t := by
+  have hh := concentrationEval_eq hm ht (Lp.memLp (hu.toLp u))
+  rw [Lp.toLp_coeFn] at hh
+  exact hh.symm.trans (concentrationEval_eq hm ht hu)
+
+private noncomputable def reducedCost {n : ℕ} (P : Problem n) (ε : ℝ) (z : EnergyL2 P.Ω P.T)
+    (u : Supply P.T) : ℝ :=
+  1 / 2 * ‖z.fst‖ ^ 2 + P.controlCost / 2 * ‖u‖ ^ 2 + ε⁻¹ *
+    windowPenalty P.sPlus P.sMinus P.t₀ P.T (drugConcentration P.M₀ u)
+
+private theorem reducedCost_eq {n : ℕ} (P : Problem n) (ε : ℝ) (z : EnergyL2 P.Ω P.T)
+    (u : Supply P.T) :
+    reducedCost P ε z u = P.penalizedCost ε (fun t x => z.fst (t, x)) u := by
+  simp only [reducedCost, Problem.penalizedCost, Problem.cost, ← integral_sq_eq_norm_sq]
+
+private theorem reduced_min {n : ℕ} {P : Problem n} (hP : P.Hypotheses) {ε : ℝ}
+    {y : ℝ → Space n → ℝ}
+    {g : ℝ → Space n → Space n} {u : ℝ → ℝ} (h : P.IsPenaltyOptimal ε y g u)
+    {z : EnergyL2 P.Ω P.T} {v : Supply P.T} (hv : stateEq hP.toHypotheses v z) :
+    reducedCost P ε (packEnergy h.1.2.1) (h.1.1.toLp u) ≤ reducedCost P ε z v := by
+  have hmin := h.2 _ _ _ (Lp.memLp v) (unpack_state hP.toHypotheses hv)
+  rw [reducedCost_eq, reducedCost_eq]
+  apply le_trans (le_of_eq ?_) hmin
+  unfold Problem.penalizedCost
+  congr 1
+  · exact cost_congr P h.1.2.1.1.coeFn_toLp h.1.1.coeFn_toLp
+  · congr 1
+    unfold windowPenalty
+    congr 1
+    · apply setIntegral_congr_fun measurableSet_Ioo
+      intro t ht
+      exact congrArg _ (conc_pack hP.M₀_pos.le h.1.1 (Ioo_subset_Icc_self ht))
+    · apply setIntegral_congr_fun measurableSet_Ioo
+      intro t ht
+      exact congrArg _ (conc_pack hP.M₀_pos.le h.1.1 ⟨hP.t₀_pos.le.trans ht.1.le, ht.2.le⟩)
+
+private theorem stationary_inner {n : ℕ} {P : Problem n} (hP : P.Hypotheses) (hd : ContDiff ℝ 1 P.d)
+    {ε : ℝ} (hε : 0 < ε) {y : ℝ → Space n → ℝ} {g : ℝ → Space n → Space n}
+    {u : ℝ → ℝ} (h : P.IsPenaltyOptimal ε y g u)
+    (p : EnergyL2 P.Ω P.T) (hm : ∀ f z, Forced hP.toHypotheses (h.1.1.toLp u) f z →
+      ⟪p, f⟫_ℝ = -⟪h.1.2.1.1.toLp _, z.fst⟫_ℝ) (v : Supply P.T) :
+    let U := h.1.1.toLp u
+    let Y := h.1.2.1.1.toLp _
+    let a := supplyProfile (m := P.M₀) hP.T_pos.le U
+    let b := supplyProfile (m := P.M₀) hP.T_pos.le v
+    let c' : Profile P.T := ⟨fun t => deriv P.d (a t) * b t,
+        (hd.continuous_deriv_one.comp a.continuous).mul b.continuous⟩
+    P.controlCost * ⟪U, v⟫_ℝ = ⟪p.fst, coeffMul hP.toHypotheses c' Y⟫_ℝ -
+      ε⁻¹ * ∫ t in Ioo 0 P.T, penaltyGradient P.sPlus P.sMinus P.t₀ (drugConcentration P.M₀ U t) t *
+        drugConcentration P.M₀ v t := by
+  intro U Y a b c'
+  let Z := packEnergy h.1.2.1
+  obtain ⟨S, hS⟩ := exists_response hP.toHypotheses U
+  let uu := fun r : ℝ => U + r • v
+  choose w hw using fun r => exists_packed_state hP.toHypotheses (uu r)
+  let z := fun r : ℝ => if r = 0 then Z else w r
+  have h₀ : z 0 = Z := by simp [z]
+  have hz (r : ℝ) : stateEq hP.toHypotheses (uu r) (z r) := by
+    by_cases hr : r = 0
+    · subst r
+      simpa [uu, h₀, Z, U] using from_raw_state hP.toHypotheses h.1.1 h.1.2
+    · simpa [z, hr] using hw r
+  let f := scalarLoad P.Ω P.T (coeffMul hP.toHypotheses c' Y)
+  have hZ : (z 0).fst = Y := by
+    rw [h₀]
+    rfl
+  have hder : HasDerivAt (fun r => (z r).fst) (S f).fst 0 := by
+    simpa only [hZ] using state_curve_deriv hP.toHypotheses hd hz hS
+  have hU : HasDerivAt uu v 0 := by
+    simpa [uu] using ((hasDerivAt_id' (0 : ℝ)).smul_const v).const_add U
+  have hwin := window_cost_deriv hP U v
+  have he := ((hder.norm_sq.const_mul (1 / 2)).add (hU.norm_sq.const_mul (P.controlCost / 2))).add
+      (hwin.const_mul ε⁻¹)
+  have hmin : IsLocalMin (fun r => reducedCost P ε (z r) (uu r)) 0 := by
+    apply Eventually.of_forall
+    intro r
+    simpa only [h₀, uu, zero_smul, add_zero] using reduced_min hP h (hz r)
+  -- The rescaled objective has the same minimum and no singular penalty weight.
+  have hscaled : IsLocalMin (fun r => ε * reducedCost P ε (z r) (uu r)) 0 :=
+    hmin.mono fun _ hr => mul_le_mul_of_nonneg_left hr hε.le
+  have hstat := (mul_eq_zero.mp (hscaled.hasDerivAt_eq_zero (he.const_mul ε))).resolve_left hε.ne'
+  have hp := hm f (S f) (hS f)
+  rw [show ⟪p, f⟫_ℝ = ⟪p.fst, coeffMul hP.toHypotheses c' Y⟫_ℝ from (real_inner_comm ..).trans
+    ((load_inner ..).trans (real_inner_comm ..))] at hp
+  change 1 / 2 * (2 * ⟪(z 0).fst, (S f).fst⟫_ℝ) + P.controlCost / 2 *
+    (2 * ⟪uu 0, v⟫_ℝ) + ε⁻¹ * _ = 0 at hstat
+  rw [hZ, show uu 0 = U by simp [uu]] at hstat
+  change _ = -⟪Y, (S f).fst⟫_ℝ at hp
+  linarith only [hp, hstat]
+
+private theorem pair_profile_integral {n : ℕ} {P : Problem n} (hP : P.Hypotheses)
+    {y : ℝ → Space n → ℝ} (hy : MemLp (Function.uncurry y) 2 (volume.restrict (cylinder P.Ω P.T)))
+    (p : EnergyL2 P.Ω P.T) (c : Profile P.T) {a b : ℝ → ℝ} (hc : ∀ t : Icc 0 P.T, c t = a t * b t) :
+    let F (t : ℝ) := a t * (∫ x in P.Ω, y t x * p.fst (t, x)) * b t
+    IntegrableOn F (Ioo 0 P.T) ∧ ⟪p.fst, coeffMul hP.toHypotheses c (hy.toLp _)⟫_ℝ =
+      ∫ t in Ioo 0 P.T, F t := by
+  intro F
+  let μ := (volume : Measure ℝ).restrict (Ioo 0 P.T)
+  let ν := (volume : Measure (Space n)).restrict P.Ω
+  have hμ : volume.restrict (cylinder P.Ω P.T) = μ.prod ν := by
+    dsimp [μ, ν]
+    rw [Measure.prod_restrict]
+    rfl
+  let w := coeffMul hP.toHypotheses c (hy.toLp _)
+  let H (q : TimeSpace n) := ⟪p.fst q, w q⟫_ℝ
+  have hH : Integrable H (μ.prod ν) := hμ ▸ L2.integrable_inner (𝕜 := ℝ) p.fst w
+  have he : H =ᵐ[μ.prod ν] fun q => (a q.1 * b q.1) * (y q.1 q.2 * p.fst q) := by
+    rw [← hμ]
+    filter_upwards [ae_cylinder hP.isOpen_Ω P.T, coeffMul_ae hP.toHypotheses c (hy.toLp _),
+      hy.coeFn_toLp] with q hq hw hh
+    change (hy.toLp _) q = y q.1 q.2 at hh
+    simp only [H, Real.inner_apply, w, hw, hh, projIcc_of_mem _ (Ioo_subset_Icc_self hq.1), hc]
+    ring
+  have hF : (fun t => ∫ x, H (t, x) ∂ν) =ᵐ[μ] F := by
+    filter_upwards [Measure.ae_ae_of_ae_prod he] with t ht
+    change (∫ x, H (t, x) ∂ν) = a t * (∫ x, y t x * p.fst (t, x) ∂ν) * b t
+    rw [integral_congr_ae ht, integral_const_mul]
+    ring
+  exact ⟨hH.integral_prod_left.congr hF,
+    (hμ ▸ (integral_prod H hH) : (∫ q in cylinder P.Ω P.T, H q) = _).trans (integral_congr_ae hF)⟩
+
+private theorem stationary_control {n : ℕ} {P : Problem n} (hP : P.Hypotheses)
+    (hd : ContDiff ℝ 1 P.d)
+    {ε : ℝ} (hε : 0 < ε) {y : ℝ → Space n → ℝ} {g : ℝ → Space n → Space n}
+    {u : ℝ → ℝ} (h : P.IsPenaltyOptimal ε y g u)
+    {p : EnergyL2 P.Ω P.T} (hm : ∀ f z, Forced hP.toHypotheses (h.1.1.toLp u) f z →
+      ⟪p, f⟫_ℝ = -⟪h.1.2.1.1.toLp _, z.fst⟫_ℝ) {p₂ : ℝ → ℝ}
+    (hz : P.IsAdjointState ε y u (fun t x => p.fst (t, x)) (fun t x => p.snd (t, x)) p₂) :
+    u =ᵐ[volume.restrict (Ioo 0 P.T)] fun t => p₂ t / P.controlCost := by
+  let U := h.1.1.toLp u
+  let Y := h.1.2.1.1.toLp _
+  let s := drugConcentration P.M₀ u
+  let src := sourceTerm P ε y u (fun t x => p.fst (t, x))
+  have hsrc : IntervalIntegrable src volume 0 P.T :=
+    intervalIntegrable_sourceTerm hP.T_pos.le hd h.1.1 h.1.2.1.1 hz.1.1.1
+  apply control_of_firstVariation hP.T_pos.le hP.controlCost_pos.ne' hsrc
+    ((adjoint_iff_terminalEq ..).mp hz).2 h.1.1
+  intro v hv
+  let V := hv.toLp v
+  let b := drugConcentration P.M₀ v
+  let c : Profile P.T := ⟨fun t => deriv P.d (s t) * b t, by
+    have hS : ContinuousOn s (Icc 0 P.T) := (continuous_supplyConcentration hP.T_pos.le U).congr
+      (fun _ ht => (conc_pack hP.M₀_pos.le h.1.1 ht).symm)
+    have hB : ContinuousOn b (Icc 0 P.T) := (continuous_supplyConcentration hP.T_pos.le V).congr
+      (fun _ ht => (conc_pack hP.M₀_pos.le hv ht).symm)
+    exact continuousOn_iff_continuous_domRestrict.mp
+      ((hd.continuous_deriv_one.comp_continuousOn hS).mul hB)⟩
+  let pen := fun t => penaltyGradient P.sPlus P.sMinus P.t₀ (s t) t
+  let F := fun t => deriv P.d (s t) * (∫ x in P.Ω, y t x * p.fst (t, x)) * b t
+  have he := stationary_inner hP hd hε h p hm V
+  dsimp only at he
+  have hc : (⟨fun t => deriv P.d (supplyProfile (m := P.M₀) hP.T_pos.le U t) *
+      supplyProfile (m := P.M₀) hP.T_pos.le V t, by
+        fun_prop (disch := exact hd.continuous_deriv_one)⟩ : Profile P.T) = c := by
+    ext t
+    change deriv P.d (drugConcentration P.M₀ U t) * drugConcentration P.M₀ V t = _
+    rw [conc_pack hP.M₀_pos.le h.1.1 t.property, conc_pack hP.M₀_pos.le hv t.property]
+    rfl
+  rw [hc] at he
+  have hUV : ⟪U, V⟫_ℝ = ∫ t in Ioo 0 P.T, u t * v t := by
+    rw [pairing_eq_integral h.1.1.coeFn_toLp hv.coeFn_toLp]
+    exact integral_congr_ae (ae_of_all _ (fun _ => mul_comm ..))
+  have hpen : (∫ t in Ioo 0 P.T, penaltyGradient P.sPlus P.sMinus P.t₀
+      (drugConcentration P.M₀ U t) t * drugConcentration P.M₀ V t) =
+      ∫ t in Ioo 0 P.T, pen t * b t := by
+    apply setIntegral_congr_fun measurableSet_Ioo
+    intro t ht
+    dsimp only
+    rw [conc_pack hP.M₀_pos.le h.1.1 (Ioo_subset_Icc_self ht), conc_pack hP.M₀_pos.le hv
+      (Ioo_subset_Icc_self ht)]
+  obtain ⟨hFi, hpair⟩ := pair_profile_integral hP h.1.2.1.1 p c (a := fun t =>
+    deriv P.d (s t)) (b := b) (fun _ => rfl)
+  rw [hUV, hpair, hpen] at he
+  simp only [intervalIntegral.integral_of_le hP.T_pos.le, integral_Ioc_eq_integral_Ioo]
+  apply he.trans
+  change (∫ t in Ioo 0 P.T, F t) - ε⁻¹ * (∫ t in Ioo 0 P.T, pen t * b t) = ∫ t in Ioo 0 P.T,
+    src t * b t
+  have hbcont : ContinuousOn b (uIcc 0 P.T) := by
+    rw [uIcc_of_le hP.T_pos.le]
+    exact (continuous_supplyConcentration hP.T_pos.le V).congr
+      (fun _ ht => (conc_pack hP.M₀_pos.le hv ht).symm)
+  have hi := ((intervalIntegrable_iff_integrableOn_Icc_of_le hP.T_pos.le).mp
+      (hsrc.mul_continuousOn hbcont)).mono_set Ioo_subset_Icc_self
+  have ht (t : ℝ) : ε⁻¹ * (pen t * b t) = F t - src t * b t := by
+    dsimp [F, src, pen, sourceTerm, s]
+    ring
+  rw [← integral_const_mul]
+  simp_rw [ht]
+  rw [integral_sub hFi hi]
+  ring
+
+/-- **Optimality system of the penalized tumor-control problem.** Let the problem `P` satisfy
+(i)–(ii) with `λ > 0`, `s₋ > 0` and `t₀ > 0` (`Problem.Hypotheses`), and let the growth rate `d` be
+continuously differentiable, as the derivative `d'` in equation (10) requires. Let `ε > 0` and let
+`(y, g, u)` solve the penalized Problem (P_ε) (`Problem.IsPenaltyOptimal`), with concentration
+`s = drugConcentration M₀ u`. Then there is an adjoint state `(p₁, h₁, p₂)`
+(`Problem.IsAdjointState`) solving the dual system
+`-p₁' + A p₁ - d(s) p₁ = -y`, `p₁(T) = 0`, and
+`-p₂' + M₀ p₂ + ε⁻¹ f₁'(s) + ε⁻¹ χ(s, t) = d'(s) (y, p₁)`, `p₂(T) = 0`,
+where `A = -∇ · (k ∇ ·)` with Dirichlet conditions, `f₁'(s) = 2 (s - s₊)₊`,
+`χ(s, t) = -2 (s₋ - s)₊` for `t ≥ t₀` and `0` for `t < t₀`, and `(y, p₁)(t) = ∫_Ω y p₁ dx`; the
+optimal supply is `u = λ⁻¹ p₂` almost everywhere on `(0, T)`; and the adjoint state is unique:
+every adjoint state agrees with `(p₁, h₁)` almost everywhere on `Q` and with `p₂` on `[0, T]`.
+
+Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
+anti-tumor therapy model*, arXiv:2407.08345 (2024), Theorem 4, equations (9) and (10),
+https://doi.org/10.48550/arXiv.2407.08345. -/
+public theorem exists_isAdjointState {n : ℕ} (P : Problem n) (hP : P.Hypotheses)
+    (hd : ContDiff ℝ 1 P.d) {ε : ℝ} (hε : 0 < ε) {y : ℝ → EuclideanSpace ℝ (Fin n) → ℝ}
+    {g : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {u : ℝ → ℝ}
+    (h : P.IsPenaltyOptimal ε y g u) :
+    ∃ p₁ h₁ p₂, P.IsAdjointState ε y u p₁ h₁ p₂ ∧
+      u =ᵐ[volume.restrict (Ioo 0 P.T)] (fun t => p₂ t / P.controlCost) ∧
+      ∀ q₁ k₁ q₂, P.IsAdjointState ε y u q₁ k₁ q₂ →
+        Function.uncurry q₁ =ᵐ[volume.restrict (cylinder P.Ω P.T)] Function.uncurry p₁ ∧
+          Function.uncurry k₁ =ᵐ[volume.restrict (cylinder P.Ω P.T)] Function.uncurry h₁ ∧
+          EqOn q₂ p₂ (Icc 0 P.T) := by
+  obtain ⟨p, hp, hm⟩ := exists_backward_moment hP.toHypotheses h.1.1 h.1.2.1.1
+  obtain ⟨p₂, hz, _⟩ := extend_backward hP.T_pos.le hd h.1.1 h.1.2.1.1 hp (ε := ε)
+  refine ⟨_, _, p₂, hz, stationary_control hP hd hε h hm hz, fun q k w hw => ?_⟩
+  obtain ⟨he, hk⟩ := spatial_pair_unique hP.toHypotheses h.1.1 h.1.2.1.1 hw.1 hp
+  exact ⟨he, hk, adjoint_scalar_eqOn hP.T_pos.le hd h.1.1 h.1.2.1.1 hz hw he⟩
 
 end WantedExt.Biology.CancerGenomics.DrugWindowTumorControlWanted

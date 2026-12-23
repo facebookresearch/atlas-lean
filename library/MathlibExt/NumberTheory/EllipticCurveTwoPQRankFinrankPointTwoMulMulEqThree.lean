@@ -939,16 +939,18 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Odd-rank curves y² = x³ − 2pqx: a rank three family.** Let $r$ be a positive integer such
+/-- **Odd-rank curves y² = x³ − 2pqx: a rank three family.** Let $r \in \mathbb{N}$ be such
 that $p = 272r^2 + 120r + 9$ and $q = 2p + 9 = 544r^2 + 240r + 27$ are both prime, and let $E$
 be the elliptic curve $y^2 = x^3 - 2pqx$ over $\mathbb{Q}$. If the rank of the group
 $E(\mathbb{Q})$ of rational points is odd, then it equals $3$.
 
-The odd-rank hypothesis stands for the parity conjecture for $E$.
+The odd-rank hypothesis stands for the parity conjecture for $E$. No separate $r > 0$ hypothesis
+is needed because $272 \cdot 0^2 + 120 \cdot 0 + 9 = 9$ is composite, so primality of $p$ already
+forces $r > 0$.
 
 Source: Renz Jimwel Mina and Jerico Bacani, *Rank of the Elliptic Curve y^2=x^3-2pqx*,
 INTEGERS 26 (2026), Article A51, Theorem 2 (`integers-2026-A51-thm-2`). -/
-public theorem finrank_point_two_mul_mul_eq_three {r : ℕ} (hr : 0 < r)
+public theorem finrank_point_two_mul_mul_eq_three {r : ℕ}
     (hp : (272 * r ^ 2 + 120 * r + 9).Prime) (hq : (544 * r ^ 2 + 240 * r + 27).Prime)
     (E : WeierstrassCurve ℚ)
     (hE : E = ⟨0, 0, 0,
@@ -956,8 +958,6 @@ public theorem finrank_point_two_mul_mul_eq_three {r : ℕ} (hr : 0 < r)
     (hparity : Odd (Module.finrank ℤ E.toProjective.Point)) :
     Module.finrank ℤ E.toProjective.Point = 3
     := by
-  -- The hypothesis `0 < r` is not needed: for `r = 0` the number `p = 9` is not prime.
-  have _ := hr
   subst E
   have erank := (WeierstrassCurve.Projective.Point.toAffineAddEquiv
     (TwoPQDescent.Curve (-(2 * ((272 * r ^ 2 + 120 * r + 9 : ℕ) : ℚ) *

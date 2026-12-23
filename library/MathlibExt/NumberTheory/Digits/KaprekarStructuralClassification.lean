@@ -863,7 +863,7 @@ private theorem dblFun_phiFun {B : ℕ} (p : ↥(TBset B)) :
   rw [hP, dblFun_pair]
 
 /-- Step 7 (conjunct 6): Phi conjugates kaprekar to doubling. -/
-private theorem phi_conj {B : ℕ} (hB : Odd B) (_hB3 : 3 < B) (p : ↥(TBset B))
+private theorem phi_conj {B : ℕ} (hB : Odd B) (p : ↥(TBset B))
     (hmem : kapFun B p.1 ∈ TBset B) :
     phiFun B ⟨kapFun B p.1, hmem⟩ = dblFun B (phiFun B p) := by
   have hprop : p.1 ∈ TBset B := p.property
@@ -1049,7 +1049,7 @@ theorem four_digit_kaprekar_structural_classification
   · intro d
     have h1 := equiv_prop1 hB hB3
       (⟨kaprekar d.1, (kap_maps_T B hB hB3) d.2⟩ : ↥(TBset B))
-    exact h1.trans (phi_conj hB hB3 _ _)
+    exact h1.trans (phi_conj hB _ _)
 
 end MetaMathlibExt
 end

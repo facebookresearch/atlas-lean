@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 import MathlibExt.NumberTheory.DivisorCountParity
 import MathlibExt.NumberTheory.RepresentationBySquarePlusTwiceSquare
@@ -92,13 +94,13 @@ namespace Spt2
 
 variable {n : ℕ}
 
-private def least (p : n.Partition) : ℕ :=
+public def least (p : n.Partition) : ℕ :=
   if h : p.parts.toFinset.Nonempty then p.parts.toFinset.min' h else 0
 
-private def single (n : ℕ) :=
+public def single (n : ℕ) :=
   univ.filter fun p : n.Partition => p.parts.toFinset.card = 1 ∧ Even (least p)
 
-private def double (n : ℕ) :=
+public def double (n : ℕ) :=
   univ.filter fun p : n.Partition =>
     p.parts.toFinset.card = 2 ∧ Even (least p) ∧ Odd (p.parts.count (least p))
 
@@ -112,7 +114,7 @@ private lemma markings (p : n.Partition) (a : ℕ) (ha : a ∈ p.parts.toFinset)
     ext; simp [subset_erase]
   rw [h, sum_const, card_powerset, card_erase_of_mem ha, smul_eq_mul]
 
-private lemma split_count (n : ℕ) :
+public lemma split_count (n : ℕ) :
     (overpartitionSpt2 n : ZMod 4) =
       ↑(∑ p ∈ single n, p.parts.count (least p)) + 2 * (double n).card := by
   let e : (Σ p : n.Partition, p.parts.toFinset.powerset) ≃ Nat.Overpartition n :=
@@ -167,7 +169,7 @@ private lemma least_mem (p : n.Partition) (h : 0 < p.parts.toFinset.card) :
   rw [least, dite_eq_left (card_pos.mp h)]
   exact min'_mem _ _
 
-private lemma single_sum (n : ℕ) :
+public lemma single_sum (n : ℕ) :
     ∑ p ∈ single (2 * n), p.parts.count (least p) = ∑ d ∈ n.divisors, d := by
   rw [← Nat.sum_divisorsAntidiagonal (fun d _ => d)]
   let f (p : (2 * n).Partition) := (p.parts.count (least p), least p / 2)
@@ -217,16 +219,16 @@ private lemma single_sum (n : ℕ) :
     refine ⟨p, mem_filter.mpr ⟨mem_univ _, by simp [hs, hl]⟩, ?_⟩
     simp [f, hl, p]
 
-private abbrev Quad := ℕ × ℕ × ℕ × ℕ
+public abbrev Quad := ℕ × ℕ × ℕ × ℕ
 
 private def box (n : ℕ) : Finset Quad :=
   Icc 1 n ×ˢ Icc 1 n ×ˢ Icc 1 n ×ˢ Icc 1 n
 
 -- Smallest size, gap between sizes, and the respective multiplicities.
-private def shapes (n : ℕ) :=
+public def shapes (n : ℕ) :=
   (box n).filter fun (s, b, u, v) => Even s ∧ Odd u ∧ s * u + (s + b) * v = n
 
-private lemma mem_shapes {s b u v : ℕ} :
+public lemma mem_shapes {s b u v : ℕ} :
     (s, b, u, v) ∈ shapes n ↔ 0 < s ∧ 0 < b ∧ 0 < u ∧ 0 < v ∧ Even s ∧ Odd u ∧
       s * u + (s + b) * v = n := by
   simp only [shapes, box, mem_filter, mem_product, mem_Icc]
@@ -236,7 +238,7 @@ private lemma mem_shapes {s b u v : ℕ} :
   · rintro ⟨hs, hb, hu, hv, he, ho, rfl⟩
     refine ⟨⟨⟨hs, ?_⟩, ⟨hb, ?_⟩, ⟨hu, ?_⟩, hv, ?_⟩, he, ho, rfl⟩ <;> nlinarith
 
-private lemma double_card (n : ℕ) : (double n).card = (shapes n).card := by
+public lemma double_card (n : ℕ) : (double n).card = (shapes n).card := by
   let top (p : n.Partition) := if h : p.parts.toFinset.Nonempty then p.parts.toFinset.max' h else 0
   have ends (p : n.Partition) (hp : p ∈ double n) :
       least p < top p ∧ p.parts.toFinset = {least p, top p} := by
@@ -384,10 +386,10 @@ private lemma odd_gap {r : ℕ} (hr : r % 4 = 3) :
   omega
 
 -- Pairs of positive rectangles, the second counted with weight c.
-private def rects (c n : ℕ) :=
+public def rects (c n : ℕ) :=
   (box n).filter fun (x, y, z, w) => x * y + c * (z * w) = n
 
-private lemma mem_rects {x y z w c : ℕ} (hc : 0 < c) :
+public lemma mem_rects {x y z w c : ℕ} (hc : 0 < c) :
     (x, y, z, w) ∈ rects c n ↔ 0 < x ∧ 0 < y ∧ 0 < z ∧ 0 < w ∧
       x * y + c * (z * w) = n := by
   simp only [rects, box, mem_filter, mem_product, mem_Icc]
@@ -397,7 +399,7 @@ private lemma mem_rects {x y z w c : ℕ} (hc : 0 < c) :
     have := Nat.le_mul_of_pos_left (z * w) hc
     refine ⟨⟨⟨hx, ?_⟩, ⟨hy, ?_⟩, ⟨hz, ?_⟩, hw, ?_⟩, rfl⟩ <;> nlinarith
 
-private lemma rects_even {c : ℕ} (hc : 0 < c)
+public lemma rects_even {c : ℕ} (hc : 0 < c)
     (h : ∀ x z : ℕ, x * x + c * (z * z) ≠ n) : Even (rects c n).card := by
   apply even_card_of_involution (f := fun (x, y, z, w) => (y, x, w, z))
   · rintro ⟨x, y, z, w⟩ hm
@@ -754,7 +756,7 @@ private lemma spt_formula (hm : Odd m) (hn : ∀ x : ℕ, x * x ≠ m) :
   rfl
 
 -- Pair complementary divisors of a nonsquare.
-private lemma cancel_divisors (hn : ∀ x : ℕ, x * x ≠ m) (f : ℕ → ZMod 4)
+public lemma cancel_divisors (hn : ∀ x : ℕ, x * x ≠ m) (f : ℕ → ZMod 4)
     (hf : ∀ a b : ℕ, a * b = m → f a + f b = 0) : ∑ a ∈ m.divisors, f a = 0 := by
   rw [← Nat.sum_divisorsAntidiagonal (fun a _ => f a)]
   refine sum_involution (fun p _ => p.swap)
@@ -765,7 +767,7 @@ private lemma cancel_divisors (hn : ∀ x : ℕ, x * x ≠ m) (f : ℕ → ZMod 
   subst b
   exact hn a (Nat.mem_divisorsAntidiagonal.mp hp).1
 
-private lemma one_mod_eight (h : m % 8 = 1) (hn : ∀ x : ℕ, x * x ≠ m) :
+public lemma one_mod_eight (h : m % 8 = 1) (hn : ∀ x : ℕ, x * x ≠ m) :
     overpartitionSpt2 (2 * m) % 4 = 0 := by
   rw [← Nat.dvd_iff_mod_eq_zero, ← ZMod.natCast_eq_zero_iff,
     spt_formula (Nat.odd_iff.mpr (by omega)) hn, divChiNeg2Sum, Nat.cast_sum, Int.cast_sum,
@@ -798,7 +800,7 @@ private lemma three_mul {k : ℕ} (ho : Odd k) (hc : Nat.Coprime 3 k)
     Nat.odd_iff.mp hab'.1, Nat.odd_iff.mp hab'.2]
   split_ifs <;> decide
 
-private lemma nonsquare {k r : ℕ} (h : m % k = r)
+public lemma nonsquare {k r : ℕ} (h : m % k = r)
     (hr : ∀ x : ZMod k, x * x ≠ (r : ZMod k)) : ∀ x : ℕ, x * x ≠ m := by
   intro x he
   apply hr x

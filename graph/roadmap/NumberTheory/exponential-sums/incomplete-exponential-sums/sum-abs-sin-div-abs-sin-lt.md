@@ -1,7 +1,7 @@
 # Bound for a sum of sine ratios
 
 Let $q$, $K$ and $B$ be natural numbers with
-$1 \le K < q$ and $B \ge 1$, and let $\gamma$ be the Euler–Mascheroni constant. Then
+$1 \le K < q$ and $B \in \mathbb{N}$ (the source takes $B \ge 1$; the boundary case $B = 0$, where the sum vanishes, is derived here), and let $\gamma$ be the Euler–Mascheroni constant. Then
 
 $$
 \sum_{k=1}^{K} \frac{|\sin(\pi B k / q)|}{|\sin(\pi k / q)|} <

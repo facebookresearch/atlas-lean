@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 Ported from fairinternal/formal-math at `e4e4de3e175eab51e689706fcab2456068d90482`.
 
-Co-authored by Adam Kiezun, Tsutomu Okano (@toskua), and Avocado
-(upstream author line credits @toskua and Avocado); ported with attribution.
+Co-authored by Adam Kiezun and Tsutomu Okano (@toskua)
+(upstream author line credits @toskua); ported with attribution.
 -/
 
 module

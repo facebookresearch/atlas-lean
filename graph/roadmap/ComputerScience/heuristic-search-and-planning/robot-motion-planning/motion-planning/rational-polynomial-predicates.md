@@ -7,14 +7,6 @@ A quantifier-free polynomial predicate is an atom or a formula built from atoms 
 conjunction, disjunction and negation. At $x\in\mathbb R^N$ each atom takes the truth
 value of its comparison after evaluation at $x$, and the connectives act on these truth values.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006,

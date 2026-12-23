@@ -1,7 +1,7 @@
 # Slow die-out
 
 **Slow die-out** (Ganesh, Massoulié and Towsley 2005, Theorem 4.1, Eq. (6), with the error
-term made explicit). Let `G` be a finite connected graph on `n` vertices, let `2 ≤ m ≤ n / 2`,
+term made explicit). Let `G` be any finite graph on `V` and let `2 ≤ m` (neither connectedness of `G` nor `m ≤ |V| / 2` is needed),
 let `β > 0` with `β η(G, m) > 1`, and put `r = 1 / (β η(G, m))`. Run the SIS process with
 infection rate `β` and recovery rate `1` from any nonempty set `X₀` (`hQ` records that its rate
 matrix is a rate matrix). Then the extinction time `τ` satisfies

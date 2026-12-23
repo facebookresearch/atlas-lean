@@ -1,6 +1,6 @@
-# For E, V, X_s > 0, the power–angle formulas of the synchronous generator model
+# For X_s > 0, the power–angle formulas of the synchronous generator model
 
-Let $E > 0$, $V > 0$, $X_s > 0$ and $\delta \in \mathbb{R}$. Then the
+Let $X_s > 0$ and $E, V, \delta \in \mathbb{R}$. Then the
 [generator current](synchronous-current.md), directed out of the generator toward the bus, is
 
 $$I = \frac{E\, e^{i\delta} - V}{i\, X_s},$$

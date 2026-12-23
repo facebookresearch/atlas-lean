@@ -37,5 +37,4 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
-  Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 526 (the eigenfunction $f$ with $a_1 = 1$ and the field $K$; in the proof of Theorem 1, "hence we
-  can define a homomorphism $\rho$ of $\mathfrak{T}$ onto $K$ by $\rho(\xi_n) = a_n$").
+  Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 526 (the eigenfunction $f$ with $a_1 = 1$ and the field $K$; in the proof of Theorem 1).

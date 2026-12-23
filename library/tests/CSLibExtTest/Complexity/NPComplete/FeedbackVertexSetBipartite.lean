@@ -61,4 +61,20 @@ example : feedbackVertexSetBipartiteDec [true] = false := by
 
 example : verify (bitEncode (square 1), [true]) = false := by decide
 
+-- Even a witness outside the polynomial length bound cannot make malformed input pass.
+example : ∃ V : List Bool × List Bool → Bool,
+    MetaMathlibExt.ComplexityTheory.IsPolyTime V ∧ ∀ w, V ([true], w) = false := by
+  obtain ⟨V, hp, -, hs⟩ := exists_verifier
+  refine ⟨V, hp, fun w => Bool.eq_false_iff.mpr fun h => ?_⟩
+  have bad : bitDecode (α := FeedbackVertexSetInstance) [true] = none := rfl
+  have := hs [true] w h
+  simp [feedbackVertexSetBipartiteDec, bad] at this
+
+-- The forest API tolerates records that do not describe an edge of this graph.
+example : ∃ d : Fin 1 → ℕ, ∀ v, d v = 0 := by
+  have hf : (⊥ : SimpleGraph (Fin 1)).IsAcyclic :=
+    forest_of_arcs Fin.val Fin.val_injective [(1, 0, 1)] (by simp) (by decide)
+  obtain ⟨d, hd, -⟩ := forest_depth hf
+  exact ⟨d, fun v => Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ (by simpa using hd v))⟩
+
 end CSLibExtTest.Complexity.NPComplete.FeedbackVertexSetBipartite

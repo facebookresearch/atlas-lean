@@ -17,14 +17,9 @@ open ArithmeticFunction Finset MathlibExt.NumberTheory
 example : (({1} : Finset ℕ).card : ℝ) ≤
     ((∑ q ∈ ({2, 4} : Finset ℕ), vonMangoldt q) - Real.log 1) /
       ((∑ q ∈ ({2, 4} : Finset ℕ), vonMangoldt q / 1) - Real.log 1) := by
-  convert gallagher_larger_sieve (N := 1) le_rfl {1} {2, 4} (fun _ => 1) ?_ ?_ ?_ ?_ ?_ using 1
+  convert gallagher_larger_sieve (N := 1) le_rfl {1} {2, 4} (fun _ => 1) ?_ ?_ ?_ ?_ using 1
   · simp only [Nat.cast_one]
   · decide
-  · intro q hq
-    simp only [mem_insert, mem_singleton] at hq
-    rcases hq with rfl | rfl
-    · exact Nat.prime_two.isPrimePow
-    · exact ⟨2, 2, Nat.prime_two.prime, by decide, rfl⟩
   · simp
   · simp
   · simp only [sum_insert (by decide : 2 ∉ ({4} : Finset ℕ)), sum_singleton, Nat.cast_one,

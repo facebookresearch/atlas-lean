@@ -17,7 +17,7 @@ Authors: Kim Morrison
 The adapted portion is the integer-linear-map construction for an additive homomorphism.
 -/
 
--- Authors: @toskua, Avocado
+-- Authors: @toskua
 module
 public import Mathlib.CategoryTheory.Action.Continuous
 public import Mathlib.CategoryTheory.Action.Limits

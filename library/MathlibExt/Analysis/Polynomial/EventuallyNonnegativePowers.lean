@@ -846,7 +846,7 @@ private lemma negative_coefficient_card_bound (f : ℝ[X]) (n : ℕ) :
     exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (le_natDegree_of_ne_zero (Finset.mem_filter.mp hi).2.ne))
   exact (Finset.card_le_card hsub).trans_eq (Finset.card_range _)
 
-private lemma recurrence_lower_bound {f : ℝ[X]} (_h0 : f.coeff 0 = 1)
+private lemma recurrence_lower_bound {f : ℝ[X]}
     {m n : ℕ} (hm : 1 ≤ m) (hn : 2 * n ≤ m) {c : ℕ → ℝ}
     (hc : ∀ r < n, 0 ≤ c r) {K B : ℝ} (hK : 0 < K) (hB : 0 ≤ B)
     (hnegb : ∀ j, f.coeff j < 0 → j ≤ n →
@@ -953,7 +953,7 @@ private lemma boundary_nonnegative_with_cost {f : ℝ[X]} (h0 : f.coeff 0 = 1)
           (-f.coeff j) * (f ^ m).coeff (n - j) ≤ K * B *
             positivePredecessorSum f (fun r => (f ^ m).coeff r) n :=
         fun j hj hjn => negative_predecessor_bound hK hB0 hB1 hcost hcn hrec hj hjn
-      have hlower := recurrence_lower_bound h0 hm (by omega : 2 * n ≤ m) hcn hK hB0 hnegb
+      have hlower := recurrence_lower_bound (f := f) hm (by omega : 2 * n ≤ m) hcn hK hB0 hnegb
       rw [← coeff_power_recurrence f h0 m n] at hlower
       let P := positivePredecessorSum f (fun r => (f ^ m).coeff r) n
       have hP : 0 ≤ P := positivePredecessorSum_nonneg f _ n hcn

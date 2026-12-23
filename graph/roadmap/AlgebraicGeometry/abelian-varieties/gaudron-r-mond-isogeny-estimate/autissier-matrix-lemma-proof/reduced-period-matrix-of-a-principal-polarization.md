@@ -18,23 +18,25 @@ $\mathbb{Z}^g + \Omega \mathbb{Z}^g$.
 Autissier fixes such a matrix $\Omega$ and refers to J.-I. Igusa, *Theta functions*, Grundlehren der
 math. Wissenschaften 194 (1972), §V.4, which was not read.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- Siegel's reduction theorem for the action of $\operatorname{Sp}_{2g}(\mathbb{Z})$ on
-  $\mathfrak{S}_g$ (Autissier refers to Igusa, §V.4), starting from a period matrix in
-  $\mathfrak{S}_g$ as in
-  [Period matrices of principally polarized complex abelian varieties](../../theta-height/period-matrices.md);
-- the matrices reduced in the sense of Siegel and
-  [Siegel's fundamental domain](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/fundamental-domain.md).
-
 ## Depends on
 
 - [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [The Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/upper-half-space.md)
 - [The exponential and the lattice of periods of a complex abelian variety](exponential-and-lattice-of-periods.md),
   for $T_A$ and $\Gamma_A$
+- [The Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md), for $\theta_\Omega$
+- [The period lattice](../../../../Analysis/complex-analysis/several-complex-variables/period-lattices-in-complex-vector-spaces/period-lattice.md), for the matrices $I_g$ and $\Omega$
+- [Siegel's fundamental domain](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/fundamental-domain.md),
+  for reduction in the sense of Siegel: [condition S. 1](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/siegel-s1.md),
+  [condition S. 2](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/siegel-s2.md)
+  and [condition S. 3](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/siegel-s3.md)
+
+## Proof depends on
+
+- [Period matrices of principally polarized complex abelian varieties](../../theta-height/period-matrices.md),
+  for the initial period matrix, the orbit criterion for isomorphism and the theta divisor
+- [Siegel's reduction theorem](../../theta-height/siegel-reduction-theorem.md), for a reduced representative of that orbit
+- [The lattice $\mathbb{Z}^g + \Omega \mathbb{Z}^g$ is a full lattice](../../../../Analysis/complex-analysis/several-complex-variables/period-lattices-in-complex-vector-spaces/is-zlattice-period-lattice-one.md)
 
 ## Sources
 

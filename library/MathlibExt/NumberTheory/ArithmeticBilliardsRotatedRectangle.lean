@@ -700,7 +700,7 @@ private theorem kval_final (p m : ℕ) : kval p m ((m : ℤ), 0) = -(m : ZMod p)
   ring
 
 /-- A boundary point whose signed coordinate is `-m` is the final point `(m, 0)`. -/
-private theorem eq_of_kval_eq_neg (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (_h2m : 2 * m < p)
+private theorem eq_of_kval_eq_neg (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
     (q : ℤ × ℤ) (hq : bdry p m q) (hqk : kval p m q = -(m : ZMod p)) :
     q = ((m : ℤ), 0) := by
   have hb1 := (bdry_first_bounds p m hp4 q hq).1
@@ -854,7 +854,7 @@ private theorem billiardPath_final (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
   obtain ⟨t, ht⟩ := hp.odd_of_ne_two (by omega)
   have hpj : p - 1 = 2 * t := by omega
   rw [hpj]
-  apply eq_of_kval_eq_neg p m hp4 hm h2m _ (billiardPath_bdry p m hm h2m (2 * t))
+  apply eq_of_kval_eq_neg p m hp4 hm _ (billiardPath_bdry p m hm h2m (2 * t))
   rw [kval_billiardPath_even p m hp4 hm h2m t]
   have h2t : ((2 * t : ℕ) : ZMod p) = -1 := by
     rw [show (2 * t : ℕ) = p - 1 by omega, Nat.cast_sub (by omega : 1 ≤ p)]
@@ -1149,7 +1149,7 @@ private theorem billiardPath_surj (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
         have hqk : kval p m q = -(m : ZMod p) := by
           rw [← hv_def, ← hj0eq]
           exact hkv
-        exact hqF (eq_of_kval_eq_neg p m hp4 hm h2m q hq hqk)
+        exact hqF (eq_of_kval_eq_neg p m hp4 hm q hq hqk)
       · exact h
     · apply (eq_of_kval_eq p m hp hp4 hm h2m q (billiardPath p m (2 * j0)) hq
         (billiardPath_bdry p m hm h2m (2 * j0)) ?_ hqA).symm

@@ -95,14 +95,14 @@ example (h : ∀ t, 0 < t →
 `1 ≡ 7 (mod 2)`. -/
 example : Nat.fermatNumber 1 ≡ Nat.fermatNumber 7 [MOD 7] := by
   obtain ⟨hper, hpre, hmin⟩ := seven_preperiod_period
-  exact (fermatNumber_modEq_iff_preperiod_period 7 (by norm_num) 0 2
+  exact (fermatNumber_modEq_iff_preperiod_period 7 0 2
     (by norm_num) hper hpre hmin 1 7 (by norm_num)).mpr
       ⟨Nat.zero_le 1, by decide⟩
 
 /-- Lemma 6 at `p = 7`: `F_2 ≢ F_5 (mod 7)` since `2 ≢ 5 (mod 2)`. -/
 example : ¬ Nat.fermatNumber 2 ≡ Nat.fermatNumber 5 [MOD 7] := by
   obtain ⟨hper, hpre, hmin⟩ := seven_preperiod_period
-  rw [fermatNumber_modEq_iff_preperiod_period 7 (by norm_num) 0 2
+  rw [fermatNumber_modEq_iff_preperiod_period 7 0 2
     (by norm_num) hper hpre hmin 2 5 (by norm_num)]
   decide
 

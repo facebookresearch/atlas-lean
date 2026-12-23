@@ -76,23 +76,6 @@ public theorem_wanted exists_sqrt_cubic_equidistributed_mod_one {a b c d : ℝ} 
           C * (|(γ : ℝ)| ^ (1 / 2 : ℝ) * (N : ℝ) ^ (3 / 4 : ℝ) + |(γ : ℝ)| * (N : ℝ) ^ (1 / 2 : ℝ) +
             |(γ : ℝ)| ^ (-(1 / 2) : ℝ) * (N : ℝ) ^ (1 / 4 : ℝ) + 1)
 
-/-- **Moments of the distance from square pyramidal numbers to the nearest square.** Let $a_n$
-be the distance from the $n$-th square pyramidal number to the nearest square, and for a
-positive integer $k$ and real $x \ge 1$ let $M_k(x) = \sum_{1 \le n \le x} a_n^k$. For every
-positive integer $k$ there is a real constant $C_k$ such that for every real $x \ge 1$,
-$$\Bigl|M_k(x) - \frac{x^{3k/2 + 1}}{3^{k/2} (3k/2 + 1)(k + 1)}\Bigr| \le C_k x^{3k/2 + 3/4}.$$
-
-Source: Anji Dong, Katerina Saettone, Kendra Song and Alexandru Zaharescu, *An Equidistribution
-Result for Differences Associated with Square Pyramidal Numbers*, Journal of Integer Sequences 29
-(2026), Article 26.5.5, Theorem 3 (`jis-2026-26.5.5-thm-3`); arXiv:2412.10097v2 states the error
-`O_k(x^{3k/2 + 11/12})`. -/
-public theorem_wanted squarePyramidalSquareDistance_moment_asymptotic (k : ℕ) (hk : 1 ≤ k) :
-    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (squarePyramidalSquareDistance n : ℝ) ^ k -
-          x ^ (3 / 2 * (k : ℝ) + 1) /
-            ((3 : ℝ) ^ ((k : ℝ) / 2) * (3 / 2 * (k : ℝ) + 1) * ((k : ℝ) + 1))| ≤
-        C * x ^ (3 / 2 * (k : ℝ) + 3 / 4)
-
 end
 
 end MetaMathlibExt

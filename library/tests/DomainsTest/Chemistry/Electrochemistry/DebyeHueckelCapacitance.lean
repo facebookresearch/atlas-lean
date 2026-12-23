@@ -20,9 +20,6 @@ open MeasureTheory Set
 -- A 1:1 electrolyte with opposite unit charge numbers and one ion of each species per salt unit.
 private def valence (cation : Bool) : ℤ := if cation then 1 else -1
 
-private theorem salt_is_electroneutral (c₀ : ℝ) : ∑ i : Bool, (valence i : ℝ) * c₀ = 0 := by
-  simp [valence]
-
 -- At x = ℓ = 2, the potential is 3/e and its curvature is 3/(4e).
 private theorem curvature_at_one_length :
     HasDerivAt (deriv (diffusePotential 3 2)) (3 / 4 * Real.exp (-1)) 2 := by
@@ -67,8 +64,8 @@ private theorem unit_salt_diffuse_layer :
   have h := debye_hueckel_capacitance_of_electrolyte
     (ε := 8) (kB := 1) (T := 1) (e := 1) (c₀ := 1) (z := valence) (ν := fun _ ↦ 1)
     (ψ := φ) (ψ' := deriv φ) (ρ := fun x ↦ -8 * derivWithin (deriv φ) (Ici 0) x)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (fun _ ↦ by norm_num)
-    (by simpa using salt_is_electroneutral 1) (by norm_num [Fintype.sum_bool, valence])
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [Fintype.sum_bool, valence])
     (diffusePotential_zero (1 / 100) 2)
     ⟨_, fun _ hx ↦ abs_diffusePotential_le _ (by norm_num : 0 < (2 : ℝ)) hx⟩
     (fun x _ ↦ (hasDerivAt_diffusePotential _ _ x).differentiableAt.hasDerivAt.hasDerivWithinAt)

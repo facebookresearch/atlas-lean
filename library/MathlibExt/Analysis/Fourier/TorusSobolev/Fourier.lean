@@ -112,9 +112,6 @@ def lowestShell : Finset Frequency := by
   classical
   exact {axisFrequency 0, -axisFrequency 0, axisFrequency 1, -axisFrequency 1}
 
-theorem lowestShell_card : lowestShell.card = 4 := by
-  norm_num [lowestShell, axisFrequency, funext_iff, Fin.forall_fin_two]
-
 /-- **Fourier coefficients of the lowest-shell witness.** For every frequency $k \in \mathbb{Z}^2$,
 the Fourier coefficient of the lowest-shell witness at $k$ equals $1/2$ if $k$ lies in the
 lowest shell, that is, $k$ is one of $(1, 0)$, $(-1, 0)$, $(0, 1)$, $(0, -1)$, and equals $0$
@@ -164,7 +161,10 @@ private theorem tsum_frequencyWeight_pow_lowestShellWitness (n : ℕ) :
       intro k hk
       norm_num [frequencyWeight_lowestShell hk, fourierCoefficient_lowestShellWitness, hk,
         Complex.norm_div]
-    _ = 1 := by simp [lowestShell_card]
+    _ = 1 := by
+      have hcard : lowestShell.card = 4 := by
+        norm_num [lowestShell, axisFrequency, funext_iff, Fin.forall_fin_two]
+      simp [hcard]
 
 /-- **Gradient energy of the lowest-shell witness.** The gradient energy of the lowest-shell
 witness equals $1$. -/

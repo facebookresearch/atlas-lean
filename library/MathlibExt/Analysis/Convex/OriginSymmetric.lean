@@ -43,8 +43,8 @@ theorem IsOriginSymmetric.neg_mem_iff [Neg E] {K : Set E} (h : IsOriginSymmetric
     {x : E} : -x ∈ K ↔ x ∈ K :=
   (h x).symm
 
-/-- Origin symmetry is invariance under pointwise negation. -/
-theorem isOriginSymmetric_iff_neg_eq [InvolutiveNeg E] {K : Set E} :
+/-- In a type with a negation, origin symmetry is invariance under pointwise negation. -/
+theorem isOriginSymmetric_iff_neg_eq [Neg E] {K : Set E} :
     IsOriginSymmetric K ↔ -K = K := by
   simp only [IsOriginSymmetric, Set.ext_iff, Set.mem_neg]
   exact forall_congr' fun _ => Iff.comm

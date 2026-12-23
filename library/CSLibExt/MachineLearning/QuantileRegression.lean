@@ -116,11 +116,6 @@ theorem integrable_checkFunction (τ : unitInterval) {Z : ProbabilityMeasure ℝ
     rw [Real.norm_eq_abs, abs_of_nonneg (checkFunction_nonneg τ _)]
     exact checkFunction_le_abs τ _
 
--- The loss is nonnegative.
-theorem quantileRegressionLoss_nonneg (τ : unitInterval) (Z : ProbabilityMeasure ℝ) (θ : ℝ) :
-    0 ≤ quantileRegressionLoss τ Z θ :=
-  integral_nonneg fun _ => checkFunction_nonneg τ _
-
 /-! ### Quantile midpoints minimize the 1-Wasserstein error on an interval -/
 
 section Midpoint

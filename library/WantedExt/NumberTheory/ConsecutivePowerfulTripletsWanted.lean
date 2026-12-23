@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.CubeSubMulCube
 public import MathlibExt.NumberTheory.CubeSubTwoMulCube
 public import MathlibExt.NumberTheory.PrimeGCDCubeSplit
 public import MathlibExt.NumberTheory.SqAddAddOneEqThreeMulCube
+public import MathlibExt.NumberTheory.ConsecutivePowerfulTripletsNotCubeSubOneEqPrimeSqMulCubeAndCubeAddOne
 
 namespace MetaMathlibExt
 
@@ -43,18 +44,6 @@ with Prime-Square Factors*, INTEGERS 25 (2025), Article A103, Lemma 3
 public theorem_wanted sq_add_add_one_eq_cube_iff (u : ℤ) :
     ((∃ v : ℤ, u ^ 2 + u + 1 = v ^ 3) ↔ u = -19 ∨ u = -1 ∨ u = 0 ∨ u = 18) ∧
       ((∃ v : ℤ, u ^ 2 - u + 1 = v ^ 3) ↔ u = -18 ∨ u = 0 ∨ u = 1 ∨ u = 19)
-
-/-- **$x^3 - 1$ and $x^3 + 1$ are not both a prime square times a cube.** There are no primes
-$p$, $q$ and integers $x$, $a$, $b$ with $x^3 - 1 = p^2 a^3$ and $x^3 + 1 = q^2 b^3$.
-
-As in the paper, $x$, $a$, $b$ range over all integers, with no positivity assumption.
-
-Source: Jialai She, *Nonexistence of Consecutive Powerful Triplets Around Cubes
-with Prime-Square Factors*, INTEGERS 25 (2025), Article A103, Theorem 1
-(`integers-2025-A103-thm-1`). -/
-public theorem_wanted not_cube_sub_one_eq_prime_sq_mul_cube_and_cube_add_one
-    {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (x a b : ℤ) :
-    ¬ (x ^ 3 - 1 = (p : ℤ) ^ 2 * a ^ 3 ∧ x ^ 3 + 1 = (q : ℤ) ^ 2 * b ^ 3)
 
 /-- **$x^6 - 1$ is not $p^2 q^2$ times a nonzero cube.** For all primes $p$, $q$ and all integers
 $x$ and $a$ with $a \ne 0$, $x^6 - 1 \ne p^2 q^2 a^3$.

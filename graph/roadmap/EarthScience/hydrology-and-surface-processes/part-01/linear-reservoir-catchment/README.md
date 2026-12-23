@@ -31,7 +31,8 @@ that repeats. The space rule instead concerns how several reservoirs share deman
 - [Attenuation step for Clark's unit hydrograph](clark-attenuation-step.md)
 - [Reservoir water balance with precipitation and evaporation](reservoir-balance-with-evaporation.md)
 - [Active storage capacity for two copies of a flow record](two-cycle-active-storage.md)
-- [Periodic storage in a spill-capped reservoir](periodic-spill-capped-storage.md)
+- [Spill-capped storage from an arbitrary initial volume](storage-from-an-arbitrary-start.md)
+- [Initial volumes for periodic reservoir storage](returning-storage-volumes.md)
 - [Space rule for parallel supply reservoirs](parallel-reservoir-space-rule.md)
 
 ## Sources

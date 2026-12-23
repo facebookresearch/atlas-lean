@@ -102,7 +102,7 @@ structure Polarization {A X F : Over base} [GrpObj A] [ModObj A X] {M : TorusMod
   sign : ℤˣ
   normalization : epsilon = (sign : ℤ) • negativeEuler R C L
 
-variable {r s : ℕ} {V : Type*} [AddCommGroup V] [Module ℂ V]
+variable {r s : ℕ} {V : Type*} [AddCommMonoid V] [Module ℂ V]
   (q : CharacterPolynomials s →ₐ[ℂ] CharacterPolynomials r)
   (ρ : CharacterPolynomials s →ₐ[ℂ] Module.End ℂ V)
 

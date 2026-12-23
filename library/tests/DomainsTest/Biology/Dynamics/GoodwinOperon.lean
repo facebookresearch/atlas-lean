@@ -121,7 +121,7 @@ private theorem goodwinMain :
         HasDerivWithinAt concE (1 * concI t - 1 * concE t) (Ici t) t) :=
   goodwinOperon_model_and_reductions
     0 2 1 1 1 1 1 2 6 3 1 2 velM velI fb concM concI concE delayM delayI
-    hμ haM haI hconcentrations hfeedback hvelocities hcausal hthresholds
+    haM haI hconcentrations hfeedback hcausal hthresholds
 
 private theorem hbM : ∀ x : ℝ, 0 ≤ x → (1 : ℝ) / 2 ≤ velM x ∧ velM x ≤ 2 := by
   intro x _
@@ -221,7 +221,7 @@ private theorem goodwinMain2 :
         HasDerivWithinAt concE (1 * concI t - 1 * concE t) (Ici t) t) :=
   goodwinOperon_model_and_reductions
     0 2 1 1 1 1 1 2 6 3 1 2 velM2 velI fb concM concI concE delayM2 delayI
-    hμ haM haI hconcentrations hfeedback hvelocities2 hcausal2 hthresholds2
+    haM haI hconcentrations hfeedback hcausal2 hthresholds2
 private theorem delay_bounds_varying :
     (2 : ℝ) / 2 ≤ delayM2 1 ∧ delayM2 1 ≤ 2 / 1 ∧
     6 / 3 ≤ delayI 1 ∧ delayI 1 ≤ 6 / 1 :=

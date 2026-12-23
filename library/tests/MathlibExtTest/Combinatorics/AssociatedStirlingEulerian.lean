@@ -51,15 +51,15 @@ example (n : ℕ) (x : ℕ) :
       (Finset.mem_singleton_self _) (fun _ => True) (fun _ => True) (fun _ _ _ _ => Iff.rfl)
 
 -- The statically named arguments are part of the public API.
-example (r n m : ℕ) (hr : 1 ≤ r) (hm : m ≤ n) (hn : r + 1 ≤ n) :
+example (r n m : ℕ) (hr : 1 ≤ r) :
     rAssociatedStirlingEulerian r (n + 1) m =
       ∑ j ∈ Finset.Icc r n, n.choose j *
         ∑ i ∈ Finset.Icc 1 m,
           circularEulerian (j + 1) i * rAssociatedStirlingEulerian r (n - j) (m - i) :=
-  rAssociatedStirlingEulerian_succ (r := r) (n := n) (m := m) (hr := hr) (hm := hm) (hn := hn)
+  rAssociatedStirlingEulerian_succ (r := r) (n := n) (m := m) (hr := hr)
 
 example : rAssociatedStirlingEulerian 1 3 0 = 0 := by
-  rw [rAssociatedStirlingEulerian_succ 1 2 0 (by decide) (by decide) (by decide)]
+  rw [rAssociatedStirlingEulerian_succ 1 2 0 (by decide)]
   simp
 
 private theorem sum_Icc_one_two (f : ℕ → ℕ) : ∑ i ∈ Finset.Icc 1 2, f i = f 1 + f 2 := by
@@ -113,11 +113,11 @@ private theorem assoc_two_one : rAssociatedStirlingEulerian 1 2 1 = 1 := by
 
 -- In degree three, the only contributing block contains every point.
 example : rAssociatedStirlingEulerian 1 3 1 = 1 := by
-  rw [rAssociatedStirlingEulerian_succ 1 2 1 (by decide) (by decide) (by decide)]
+  rw [rAssociatedStirlingEulerian_succ 1 2 1 (by decide)]
   norm_num [sum_Icc_one_two, assoc_one_zero, assoc_empty, circularEulerian_small.2.2.1]
 
 example : rAssociatedStirlingEulerian 1 3 2 = 1 := by
-  rw [rAssociatedStirlingEulerian_succ 1 2 2 (by decide) (by decide) (by decide)]
+  rw [rAssociatedStirlingEulerian_succ 1 2 2 (by decide)]
   norm_num [sum_Icc_one_two, assoc_one_one, assoc_one_zero, assoc_empty, circularEulerian_small.2.2.2]
 
 -- At four points, the marked block can be a transposition or a full cycle.
@@ -137,7 +137,7 @@ private theorem full_cycle_contribution :
   norm_num [sum_Icc_one_two, assoc_empty, h₄₂]
 
 example : rAssociatedStirlingEulerian 1 4 2 = 7 := by
-  rw [rAssociatedStirlingEulerian_succ 1 3 2 (by decide) (by decide) (by decide), sum_Icc_one_three]
+  rw [rAssociatedStirlingEulerian_succ 1 3 2 (by decide), sum_Icc_one_three]
   change (3 : ℕ).choose 1 *
     (∑ i ∈ Finset.Icc 1 2, circularEulerian 2 i * rAssociatedStirlingEulerian 1 2 (2 - i)) +
       ((3 : ℕ).choose 2 *

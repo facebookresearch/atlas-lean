@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.GeneDuplicationSpeciesTreeDefs
+public import CSLibExt.Complexity.NPComplete.GeneDuplicationSpeciesTreeSatDecPolyManyOneRedGeneDuplicationSpeciesTree
 
 @[expose] public section
 
@@ -72,14 +73,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted geneDuplicationSpeciesTree_mem_NP :
     geneDuplicationSpeciesTreeDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to GENE DUPLICATION (species tree inference).** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Ma, Li, and Zhang (2000); Bansal, Eulenstein, and Wehe
-(2009), Sections 1-2. -/
-public theorem_wanted satDec_polyManyOneRed_geneDuplicationSpeciesTree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec geneDuplicationSpeciesTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeneDuplicationSpeciesTree

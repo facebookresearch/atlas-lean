@@ -68,12 +68,4 @@ bounded certificate checkable in polynomial time. -/
 public theorem_wanted maximumCoverageLocation_mem_NP :
     maximumCoverageLocationDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MAXIMUM COVERAGE LOCATION ON A NETWORK.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Megiddo, Zemel, and Hakimi (1983). -/
-public theorem_wanted satDec_polyManyOneRed_maximumCoverageLocation :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maximumCoverageLocationDec
-
 end MetaMathlibExt.Complexity.NPComplete.MaximumCoverageLocation

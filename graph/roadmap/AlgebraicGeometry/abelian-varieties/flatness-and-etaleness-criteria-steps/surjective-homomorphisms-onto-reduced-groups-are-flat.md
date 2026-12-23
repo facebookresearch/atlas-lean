@@ -30,20 +30,8 @@ which $f$ is flat, and translations make $f$ flat everywhere.
   for the translation step
 - [Smooth schemes over a field are reduced](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
   for smooth targets
-
-Its other inputs are listed under Expansion.
-
-## Expansion
-
-A good expansion has a page for the translation step of the proof sketch: a homomorphism of group
-schemes of finite type over a field that is flat at one point is flat, cited to a source that states
-this form. Its proof uses the openness of the flat locus of a morphism of schemes locally of finite
-type over a field, from the affine Noetherian case,
-[openness of the flat locus](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/is-open-set-of-flat-localization-at-prim.md);
-the translations of a group scheme over a field by its points, and their compatibility with a
-homomorphism; and the
-[density of rational points over an algebraically closed field](../../schemes-and-morphisms/schemes-affine-schemes-and-stalks/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md)
-in the closed subsets of a scheme locally of finite type.
+- [Flatness at one point of a group scheme homomorphism](flatness-at-one-point-of-a-group-scheme-homomorphism.md),
+  for the translation step
 
 ## Sources
 
@@ -56,3 +44,6 @@ in the closed subsets of a scheme locally of finite type.
 - The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
   [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
   Morphisms of Schemes, Proposition 29.28.1 (Tag 052A), generic flatness.
+- J. S. Milne, [*Algebraic Groups: The Theory of Group Schemes of Finite Type over a Field*](https://www.jmilne.org/math/Books/iAG2022.pdf),
+  Cambridge University Press, corrected reprint, 2022: Proposition 1.70, p. 28, for reduced targets,
+  and Proposition 1.26(b), p. 13, for smooth groups.

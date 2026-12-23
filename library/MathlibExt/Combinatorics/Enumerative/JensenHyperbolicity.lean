@@ -301,10 +301,10 @@ private lemma normalized_limit {α A δ : ℕ → ℝ} (hα : ∀ n, 0 < α n)
 end eventually_jensen_hyperbolic_of_log_ratio_expansion
 
 open eventually_jensen_hyperbolic_of_log_ratio_expansion in
-set_option linter.unusedVariables false in
-/-- **Hyperbolicity of Jensen polynomials from a log-ratio expansion.** Let $\alpha$, $A$ and
-$\delta$ be sequences of positive real numbers indexed by $n \in \mathbb{N}$ with
-$\delta(n) \to 0$, let $d \ge 1$ be an integer, and for $3 \le j \le d$ let $g_j$ be a real
+/-- **Hyperbolicity of Jensen polynomials from a log-ratio expansion.** Let $\alpha$ and $\delta$
+be sequences of positive real numbers with $\delta(n) \to 0$, let $A$ be any real sequence, and
+let $d \in \mathbb{N}$ (the source takes $A > 0$ and $d \ge 1$; neither is needed
+in the proof), and for $3 \le j \le d$ let $g_j$ be a real
 sequence with $g_j(n) = o(\delta(n)^j)$ as $n \to \infty$. Suppose that for every natural number
 $k \le d$,
 $$
@@ -323,8 +323,8 @@ with Wright's Circle Method: Hyperbolicity and Turán Inequalities*, INTEGERS 25
 Article A36, Theorem 5 (`integers-2025-A36-thm-5`), quoted there from Griffin, Ono, Rolen and
 Zagier. -/
 public theorem eventually_jensen_hyperbolic_of_log_ratio_expansion {α A δ : ℕ → ℝ}
-    (hα : ∀ n, 0 < α n) (hA : ∀ n, 0 < A n) (hδ : ∀ n, 0 < δ n)
-    (hδ0 : Tendsto δ atTop (nhds 0)) {d : ℕ} (hd : 1 ≤ d) (g : ℕ → ℕ → ℝ)
+    (hα : ∀ n, 0 < α n) (hδ : ∀ n, 0 < δ n)
+    (hδ0 : Tendsto δ atTop (nhds 0)) {d : ℕ} (g : ℕ → ℕ → ℝ)
     (hg : ∀ j ∈ Finset.Icc 3 d, g j =o[atTop] fun n => δ n ^ j)
     (hexp : ∀ k ≤ d, (fun n => Real.log (α (n + k) / α n) -
         (A n * k - δ n ^ 2 * k ^ 2 + ∑ j ∈ Finset.Icc 3 d, g j n * (k : ℝ) ^ j)) =o[atTop]

@@ -202,19 +202,6 @@ theorem deriv_deriv_hamiltonian_chemo (P : Params) (ℓ : (Fin 3 → ℝ) → �
       -2 * switchingPotentialU P w p / (1 + u) ^ 3 := by
   rw [hamiltonian_chemo_eq, deriv_const_add', Real.deriv_deriv_saturating _ _ hu]
 
--- `∂H/∂v = B + Φ_v / (1 + v)²` for `v ≠ -1`.
-theorem deriv_hamiltonian_immuno (P : Params) (ℓ : (Fin 3 → ℝ) → ℝ) (A B : ℝ)
-    (w p : Fin 3 → ℝ) (u : ℝ) {v : ℝ} (hv : 1 + v ≠ 0) :
-    deriv (hamiltonian P ℓ A B w p u ·) v = B + switchingPotentialV P w p / (1 + v) ^ 2 := by
-  rw [hamiltonian_immuno_eq, deriv_const_add, Real.deriv_saturating _ _ hv]
-
--- `∂²H/∂v² = -2 Φ_v / (1 + v)³` for `v ≠ -1`.
-theorem deriv_deriv_hamiltonian_immuno (P : Params) (ℓ : (Fin 3 → ℝ) → ℝ) (A B : ℝ)
-    (w p : Fin 3 → ℝ) (u : ℝ) {v : ℝ} (hv : 1 + v ≠ 0) :
-    deriv (deriv (hamiltonian P ℓ A B w p u ·)) v =
-      -2 * switchingPotentialV P w p / (1 + v) ^ 3 := by
-  rw [hamiltonian_immuno_eq, deriv_const_add', Real.deriv_deriv_saturating _ _ hv]
-
 /-- **Pointwise minimizers of the model Hamiltonian, in iff form** (a variant of Proposition 1 of
 the source). Let
 `A, B > 0` and `u_max, v_max ≥ 0`, fix a state `w` and a costate `p`, and let `Φ_u`, `Φ_v` be the
@@ -295,7 +282,8 @@ theorem hamiltonian_pointwise_minimizers (P : Params) (ℓ : (Fin 3 → ℝ) →
     refine ⟨hmem, ?_, fun v hv ↦ ?_⟩
     · rw [hamiltonian_immuno_eq, deriv_const_add]
       exact hderiv
-    · rw [deriv_deriv_hamiltonian_immuno P ℓ A B w p u (by linarith [hv.1])]
+    · rw [hamiltonian_immuno_eq, deriv_const_add',
+        Real.deriv_deriv_saturating _ _ (by linarith [hv.1])]
       exact div_pos (by linarith) (pow_pos (by linarith [hv.1]) 3)
 
 -- For `A > 0` and `u_max ≥ 0`, along continuous state and costate trajectories `w`, `p`, the

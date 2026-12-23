@@ -22,22 +22,22 @@ namespace CSLibExtTest.Coding.BinaryGoppaCode
 
 /-- A word of the binary Goppa code is exactly a word whose rational syndrome vanishes modulo
 `g`. -/
-example (m t n : ℕ) (K : Type*) [Field K] [Fintype K] [Algebra (ZMod 2) K] (hm : 1 ≤ m)
-    (ht : 1 ≤ t) (hn : 1 ≤ n) (hnm : n ≤ 2 ^ m) (hcard : Fintype.card K = 2 ^ m)
-    (L : Fin n → K) (hL : Function.Injective L) (g : K[X]) (hmonic : g.Monic)
+example (m t n : ℕ) (K : Type*) [Field K] [Fintype K] [Algebra (ZMod 2) K]
+    (hcard : Fintype.card K = 2 ^ m)
+    (L : Fin n → K) (g : K[X]) (hmonic : g.Monic)
     (hdegree : g.natDegree = t) (hroot : ∀ i, g.eval (L i) ≠ 0) (c : Fin n → ZMod 2) :
-    c ∈ (binaryGoppaCode m t n K hm ht hn hnm hcard L hL g hmonic hdegree hroot).1 ↔
+    c ∈ (binaryGoppaCode m t n K hcard L g hmonic hdegree hroot).1 ↔
       ∑ i : Fin n, algebraMap (ZMod 2) (AdjoinRoot g) (c i) *
         Ring.inverse (AdjoinRoot.mk g (X - C (L i))) = 0 :=
-  (binaryGoppaCode m t n K hm ht hn hnm hcard L hL g hmonic hdegree hroot).2.1 c
+  (binaryGoppaCode m t n K hcard L g hmonic hdegree hroot).2.1 c
 
 /-- When the length exceeds `m * t`, the binary Goppa code has a nonzero word. -/
-example (m t n : ℕ) (K : Type*) [Field K] [Fintype K] [Algebra (ZMod 2) K] (hm : 1 ≤ m)
-    (ht : 1 ≤ t) (hn : 1 ≤ n) (hnm : n ≤ 2 ^ m) (hcard : Fintype.card K = 2 ^ m)
-    (L : Fin n → K) (hL : Function.Injective L) (g : K[X]) (hmonic : g.Monic)
+example (m t n : ℕ) (K : Type*) [Field K] [Fintype K] [Algebra (ZMod 2) K]
+    (hcard : Fintype.card K = 2 ^ m)
+    (L : Fin n → K) (g : K[X]) (hmonic : g.Monic)
     (hdegree : g.natDegree = t) (hroot : ∀ i, g.eval (L i) ≠ 0) (hlen : m * t < n) :
-    ∃ c ∈ (binaryGoppaCode m t n K hm ht hn hnm hcard L hL g hmonic hdegree hroot).1, c ≠ 0 := by
-  have hdim := (binaryGoppaCode m t n K hm ht hn hnm hcard L hL g hmonic hdegree hroot).2.2.2
+    ∃ c ∈ (binaryGoppaCode m t n K hcard L g hmonic hdegree hroot).1, c ≠ 0 := by
+  have hdim := (binaryGoppaCode m t n K hcard L g hmonic hdegree hroot).2.2.2
   obtain ⟨⟨c, hc⟩, hne⟩ :=
     Module.finrank_pos_iff_exists_ne_zero.mp (lt_of_lt_of_le (Nat.sub_pos_of_lt hlen) hdim)
   exact ⟨c, hc, fun h => hne (Subtype.ext h)⟩
@@ -61,10 +61,10 @@ private theorem g₂_eval (i : Fin 2) : g₂.eval (![(0 : ZMod 2), 1] i) ≠ 0 :
 
 /-- Over `𝔽₂`, with support `(0, 1)` and the Goppa polynomial `X ^ 2 + X + 1`, every hypothesis
 holds, and the code is the zero code: its two parity checks are `c₀ + c₁ = 0` and `c₁ = 0`. -/
-example : (binaryGoppaCode 1 2 2 (ZMod 2) le_rfl (by norm_num) (by norm_num) (by norm_num)
-    (by simp) ![0, 1] (by decide) g₂ g₂_monic g₂_natDegree g₂_eval).1 = ⊥ := by
-  rw [(binaryGoppaCode 1 2 2 (ZMod 2) le_rfl (by norm_num) (by norm_num) (by norm_num)
-    (by simp) ![0, 1] (by decide) g₂ g₂_monic g₂_natDegree g₂_eval).2.2.1
+example : (binaryGoppaCode 1 2 2 (ZMod 2)
+    (by simp) ![0, 1] g₂ g₂_monic g₂_natDegree g₂_eval).1 = ⊥ := by
+  rw [(binaryGoppaCode 1 2 2 (ZMod 2)
+    (by simp) ![0, 1] g₂ g₂_monic g₂_natDegree g₂_eval).2.2.1
     (Module.Basis.singleton (Fin 1) (ZMod 2))]
   ext c
   rw [Submodule.mem_bot]

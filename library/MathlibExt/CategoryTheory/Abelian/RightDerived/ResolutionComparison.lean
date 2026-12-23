@@ -311,7 +311,7 @@ end
 
 
 /-
-Authors of the representative calculation: @toskua and Avocado.
+Authors of the representative calculation: @toskua.
 -/
 
 @[expose] public section

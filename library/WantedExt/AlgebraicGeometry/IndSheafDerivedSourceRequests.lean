@@ -76,15 +76,4 @@ theorem_wanted actual_derived_ind_proper_image_source (k : Type) [Field k] (X Y 
     (f : X ⟶ Y) (P : CompactPushforwardSource k f) (D : IndPushforwardSource k f P)
     [(indProperImage k f P D).Additive] : DerivedIndPushforwardSource k f P D
 
-/-- A genuine closed-boundary direct image preserves boundedness in the source quotient. -/
-theorem_wanted actual_closed_boundary_bounded (k : Type) [Field k] (B : BorderedSpace)
-    [B.HasLocallyCompactAmbient]
-    [CompactSheafSource k (boundarySpace B)] [CompactSheafSource k B.ambient]
-    (P : CompactPushforwardSource k (boundaryInclusion B))
-    (D : IndPushforwardSource k (boundaryInclusion B) P)
-    [(indProperImage k (boundaryInclusion B) P D).Additive]
-    (H : DerivedIndPushforwardSource k (boundaryInclusion B) P D)
-    (F : BoundedIndDerived k (boundarySpace B)) :
-    IsBounded k B.ambient ((derivedIndProperImage k (boundaryInclusion B) P D H).obj F.obj)
-
 end WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests

@@ -141,7 +141,7 @@ private theorem equation_2PQ : W17.toAffine.Equation 5234 378661 := by
 -- The hypotheses of the main statement hold for these points, and it gives `2P + Q`.
 example : 2 • Point.mk equation_P + Point.mk equation_Q = Point.mk equation_2PQ := by
   obtain ⟨-, h, -⟩ :=
-    two_nsmul_add_of_X_ne (by simp [ringChar.eq_zero]) W17 equation_P equation_Q (by norm_num)
+    two_nsmul_add_of_X_ne W17 equation_P equation_Q (by norm_num)
   obtain ⟨-, -, ⟨h₄, h2PQ⟩, -⟩ := h (by norm_num)
   rw [h2PQ]
   simp only [Point.mk, Point.some.injEq]

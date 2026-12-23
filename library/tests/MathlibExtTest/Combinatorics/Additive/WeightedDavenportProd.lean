@@ -32,7 +32,7 @@ $\lceil 9/4 \rceil - 1 = 2$ generators, so the $\{1, \dots, 4\}$-weighted Davenp
 $(\mathbb{Z}/9\mathbb{Z})^2$ exceeds four. -/
 example : 4 < weightedDavenport (Finset.Icc 1 4) (Fin 2 → ZMod 9) := by
   obtain ⟨s, hlen, hs⟩ := exists_weightedZeroSumFree_pi_zmod_prime_pow 3 2 1 Nat.prime_three
-    (by decide) (fun _ => 2) monotone_const le_rfl (by decide)
+    (by decide) (fun _ => 2) le_rfl (by decide)
   have hbound := lt_weightedDavenport hs
   rw [hlen] at hbound
   exact hbound
@@ -43,8 +43,7 @@ $\lceil 16/3 \rceil - 1 = 5$. -/
 example :
     8 < weightedDavenport (Finset.Icc 1 3) ((i : Fin 3) → ZMod (2 ^ ((i : ℕ) + 2))) := by
   obtain ⟨s, hlen, hs⟩ := exists_weightedZeroSumFree_pi_zmod_prime_pow 2 3 1 Nat.prime_two
-    (by decide) (fun i => (i : ℕ) + 2) (fun _ _ h => Nat.add_le_add_right h 2) le_rfl
-    (by decide)
+    (by decide) (fun i => (i : ℕ) + 2) le_rfl (by decide)
   have hbound := lt_weightedDavenport hs
   rw [hlen] at hbound
   exact hbound
@@ -55,8 +54,7 @@ $\mathbb{Z}/2\mathbb{Z} \oplus \mathbb{Z}/4\mathbb{Z} \oplus \mathbb{Z}/8\mathbb
 example : 11 < weightedDavenport {1} ((i : Fin 3) → ZMod (2 ^ ((i : ℕ) + 1))) := by
   rw [← Finset.Icc_self (1 : ℕ)]
   obtain ⟨s, hlen, hs⟩ := exists_weightedZeroSumFree_pi_zmod_prime_pow 2 3 1 Nat.prime_two
-    (by decide) (fun i => (i : ℕ) + 1) (fun _ _ h => Nat.add_le_add_right h 1) le_rfl
-    (by decide)
+    (by decide) (fun i => (i : ℕ) + 1) le_rfl (by decide)
   have hbound := lt_weightedDavenport hs
   rw [hlen] at hbound
   exact hbound

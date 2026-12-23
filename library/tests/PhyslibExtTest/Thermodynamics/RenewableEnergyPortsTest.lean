@@ -48,7 +48,7 @@ with the defining balance. -/
 example : ∃! Tstag : ℝ, (300 : ℝ) < Tstag ∧
     RenewableEnergyPorts.receiverLoss 0 1 300 Tstag = 1 * 1000 :=
   RenewableEnergyPorts.receiver_stagnationTemperature (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 /-- At ambient the loss is zero and the ideal objective vanishes at
 both endpoints for any stagnation temperature. -/

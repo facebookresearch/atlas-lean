@@ -170,14 +170,14 @@ theorem exists_commonAncestor_stronglyConnected (h : IsDFSNumbering adj parents 
   exact ⟨u, treeAncestor_of_first h hu hvu.symm, treeAncestor_of_first h hu (hvu.symm.trans hvw),
     hvu.symm⟩
 
-/-- **The highest-numbered common ancestor lies in the component.** If `v` and `w` are in the
-same strongly connected component and `u` is a common ancestor of `v` and `w` in the depth-first
-spanning forest whose number is at least that of every common ancestor, then `u` is in the
-component of `v` and `w` (Tarjan, *Depth-first search and linear graph algorithms*, SIAM J.
-Comput. 1(2) (1972), §4, Lemma 10). -/
+/-- **An ancestor of `v` above every common ancestor of `v` and `w` lies in the component.**
+If `v` and `w` are in the same strongly connected component and `u` is a tree ancestor of `v`
+whose DFS number is at least that of every common ancestor of `v` and `w`, then `u` is in the
+component of `v` and `w`. Tarjan (*Depth-first search and linear graph algorithms*, SIAM J.
+Comput. 1(2) (1972), §4, Lemma 10) assumes `u` is a common ancestor of both `v` and `w`; the
+general statement requiring only that `u` is a tree ancestor of `v` is proved here. -/
 theorem stronglyConnected_of_highest_commonAncestor (h : IsDFSNumbering adj parents num)
     {u v w : V} (hvw : StronglyConnected adj v w) (huv : TreeAncestor parents u v)
-    (_huw : TreeAncestor parents u w)
     (hmax : ∀ u', TreeAncestor parents u' v → TreeAncestor parents u' w → num u' ≤ num u) :
     StronglyConnected adj u v := by
   obtain ⟨u₀, hu₀v, hu₀w, hsc⟩ := exists_commonAncestor_stronglyConnected h hvw

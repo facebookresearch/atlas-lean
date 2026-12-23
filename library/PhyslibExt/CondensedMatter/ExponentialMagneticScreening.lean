@@ -347,7 +347,9 @@ differentiable spatial current field. If Ampère's law without displacement curr
 `J p = (0, B₀ / (μ₀ λ) exp (-(p 0) / λ), 0)` whenever `p 0 > 0`.
 
 The functions are extended to all real or spatial arguments, with hypotheses imposed only on
-the stated domains. No differentiability or current formula is required at the surface.
+the stated domains. No differentiability or current formula is required at the surface,
+and no separate `C¹`
+assumption on `J` is needed beyond `hb_smooth` and the two curl equations.
 London's equation is a hypothesis of the model; boundedness excludes the growing exponential.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume III,
@@ -361,14 +363,12 @@ public theorem exponential_magnetic_screening
     (hb_bounded : Bornology.IsBounded (b '' Set.Ici 0)) (hb_surface : b 0 = B₀)
     (B J : Space → EuclideanSpace ℝ (Fin 3))
     (hB : ∀ p : Space, 0 < p 0 → B p = WithLp.toLp 2 ![0, 0, b (p 0)])
-    (hJ_smooth : ContDiffOn ℝ 1 J {p : Space | 0 < p 0})
     (hAmpere : ∀ p : Space, 0 < p 0 → Space.curl B p = μ₀ • J p)
     (hLondon : ∀ p : Space, 0 < p 0 →
       Space.curl J p = -(n * q ^ 2 / m) • B p) :
     (∀ x : ℝ, 0 ≤ x → b x = B₀ * Real.exp (-x / lambda)) ∧
       ∀ p : Space, 0 < p 0 →
         J p = WithLp.toLp 2 ![0, B₀ / (μ₀ * lambda) * Real.exp (-(p 0) / lambda), 0] := by
-  have _ := hJ_smooth
   have hμ₀' : μ₀ ≠ 0 := ne_of_gt hμ₀
   have hm' : m ≠ 0 := ne_of_gt hm
   have hq2 : 0 < q ^ 2 := sq_pos_of_ne_zero hq

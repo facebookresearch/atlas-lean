@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 module
--- Author: @toskua, Avocado
+-- Author: @toskua
 public import MathlibExt.Algebra.Homology.SpectralObject.Functor
 
 /-!

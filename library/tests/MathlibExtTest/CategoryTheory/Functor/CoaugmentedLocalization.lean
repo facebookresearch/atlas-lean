@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 
--- Authors: @toskua, Avocado
+-- Authors: @toskua
 import MathlibExt.CategoryTheory.Functor.CoaugmentedLocalization
 import MathlibExtTest.CategoryTheory.Functor.CoaugmentedReflection
 import Batteries.Tactic.Lint

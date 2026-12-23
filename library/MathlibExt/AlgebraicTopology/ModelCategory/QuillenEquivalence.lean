@@ -18,7 +18,7 @@ A Quillen adjunction `L ⊣ R` is a Quillen equivalence when, for every
 cofibrant `X : C` and fibrant `Y : D`, a map `f : L.obj X ⟶ Y` is a weak
 equivalence iff its adjunct `adj.homEquiv X Y f : X ⟶ R.obj Y` is.
 
-The original Formal-Math development is by Tsutomu Okano and Avocado.
+The original Formal-Math development is by Tsutomu Okano.
 -/
 
 @[expose] public section

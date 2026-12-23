@@ -203,14 +203,15 @@ private lemma curve_alignment (n : ℕ) (lam : Fin n → ℝ)
         (div_eq_iff (abs_ne_zero.mpr hc)).mpr (sign_mul_abs _).symm
   simpa only [hnormalize, hsign] using hn
 
-/-- **Linear Hebbian correlation plasticity and unbounded norm growth.** For a real symmetric
-positive semidefinite input correlation matrix `Q`, ordered nonnegative eigenvalues `lam` and an
-orthonormal eigenbasis `e`, the averaged linear Hebbian equation `τ w' = Q w`, with `τ > 0`,
+/-- **Linear Hebbian correlation plasticity and unbounded norm growth.** For any real matrix `Q`
+diagonalized by an orthonormal eigenbasis `e` with real eigenvalues `lam` (no separate
+positive-semidefiniteness, monotonicity, or nonnegativity hypotheses are needed), the averaged
+linear Hebbian equation `τ w' = Q w`, with `τ > 0`,
 has a unique global forward solution from `w₀`. It is both the matrix-exponential solution and
 the eigenbasis expansion. Every nonzero initial component in a positive eigenspace gives an
 exponential lower bound on the Euclidean norm and forces that norm to tend to infinity.
-If the leading eigenvalue is simple and its initial component is nonzero, the normalized
-solution tends to the signed leading eigenvector.
+If the eigenvalue at the first index strictly exceeds every other eigenvalue and its initial
+component is nonzero, the normalized solution tends to the signed eigenvector at that index.
 
 Here `Q` represents the uncentered second moment `E[u uᵀ]`: for the response `v = wᵀ u`,
 averaging gives `E[v u] = Q w`. This deterministic statement uses the resulting matrix data.
@@ -218,13 +219,16 @@ The dimension is positive, derivatives are taken within `[0, ∞)`, and uniquene
 half-line. Strict dominance over every other eigenvalue expresses simplicity also in dimension
 one, where there is no second eigenvalue.
 
+Dayan–Abbott and Gerstner et al. assume a positive semidefinite correlation matrix and
+eigenvalue ordering; the more general statement without those assumptions is derived here.
+
 Sources: P. Dayan and L. F. Abbott, *Theoretical Neuroscience*, MIT Press, 2001, Ch. 8, §8.2,
 Eqs. (8.5)–(8.11), https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/;
 W. Gerstner, W. M. Kistler, R. Naud and L. Paninski, *Neuronal Dynamics*, Cambridge University
 Press, 2014, Ch. 19, §19.3.2, https://doi.org/10.1017/CBO9781107447615. -/
 public theorem linear_hebbian_solution_growth_and_alignment
-    (n : ℕ) (hn : 0 < n) (Q : Matrix (Fin n) (Fin n) ℝ) (hQ : Q.PosSemidef)
-    (lam : Fin n → ℝ) (horder : Antitone lam) (hnonneg : ∀ k, 0 ≤ lam k)
+    (n : ℕ) (hn : 0 < n) (Q : Matrix (Fin n) (Fin n) ℝ)
+    (lam : Fin n → ℝ)
     (e : OrthonormalBasis (Fin n) ℝ (EuclideanSpace ℝ (Fin n)))
     (hEigen : ∀ k, Q *ᵥ ⇑(e k) = lam k • ⇑(e k))
     (τ : ℝ) (hτ : 0 < τ) (w₀ : EuclideanSpace ℝ (Fin n)) :
@@ -246,9 +250,6 @@ public theorem linear_hebbian_solution_growth_and_alignment
         Tendsto (fun t => ‖w t‖⁻¹ • w t) atTop
           (𝓝 ((SignType.sign ⟪e first, w₀⟫_ℝ : ℝ) • e first)))
     := by
-  have _ := hQ
-  have _ := horder
-  have _ := hnonneg
   let w := hebbianCurve n lam e τ w₀
   let A := τ⁻¹ • matrixAction n Q
   have hw : IsIntegralCurveOn w (fun _ x => A x) (Set.Ici 0) :=

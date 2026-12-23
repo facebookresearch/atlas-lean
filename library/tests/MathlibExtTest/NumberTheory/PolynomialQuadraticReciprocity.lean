@@ -23,13 +23,9 @@ private theorem char_ne_two : ringChar (ZMod 3) ≠ 2 := by rw [ZMod.ringChar_zm
 
 -- The two odd degrees give a minus sign over the field with three elements.
 example : legendreSymbol P Q = - legendreSymbol Q P := by
-  have hPQ : P ≠ Q := by
-    intro h
-    have := congrArg (eval 0) h
-    simp [P, Q] at this
   have hQ : Q.natDegree = 1 := natDegree_X_sub_C _
   have h := legendreSymbol_quadratic_reciprocity (π := P) (ρ := Q) char_ne_two
-    monic_X (monic_X_sub_C _) hPQ
+    monic_X (monic_X_sub_C _)
   rw [hQ, show P.natDegree = 1 from natDegree_X, ZMod.card] at h
   simpa using h
 

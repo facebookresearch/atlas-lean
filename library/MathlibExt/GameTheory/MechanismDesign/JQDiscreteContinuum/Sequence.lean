@@ -110,7 +110,7 @@ theorem sharesOK_exists {S : SubState} (hG : Good vv δ S) (hne : S.s.Nonempty) 
   have hDC : ∑ i ∈ S.s, buyerPotC (S.rr i) (vv i) (vv (topBuyer vv S.s hne)) =
       ∑ i ∈ S.s, buyerPot (S.rr i) (vv (topBuyer vv S.s hne)) :=
     Finset.sum_congr rfl fun i hi => by rw [buyerPotC, max_eq_left (hvmax i hi)]
-  obtain ⟨ub, d, h⟩ := shares_exist hG.1 hk hvmax (hG.2.1 _ hk) hDs
+  obtain ⟨ub, d, h⟩ := shares_exist hG.1 hk (hG.2.1 _ hk) hDs
     (D := stepDelta vv Ds S hne) (by unfold stepDelta; rw [hDC])
   exact ⟨(ub, d), h⟩
 

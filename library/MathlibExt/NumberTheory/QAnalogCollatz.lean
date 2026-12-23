@@ -175,18 +175,18 @@ private theorem qCollatz_add_X_mul (A B u v : PowerSeries (ZMod 2)) :
   · have h : A * (u + X * v) + B = (A * u + B) + X * (A * v) := by ring
     simp [qCollatz, hu, h, qShift_add_X_mul]
 
--- The oddness of B ensures exact division in the odd branch of the map.
-set_option linter.unusedVariables false in
 /-- **Iterates of $T_{A,B}$ move a perturbation at $q^{n+1}$ to $q^{n+1-k}$.** Let $A, B, U, V$
 be power series in $\mathbb{F}_2[[q]]$ with $A$, $B$ and $V$ odd (constant term $1$), let
 $T_{A,B}$ be the $q$-analog of the $3x+1$ map, and let $n$ and $k$ be natural numbers with
 $k \le n + 1$. Write $T_{A,B}^k$ for the $k$-th iterate of $T_{A,B}$. Then there is an odd power
 series $W \in \mathbb{F}_2[[q]]$ with $T_{A,B}^k(U + q^{n+1} V) = T_{A,B}^k(U) + q^{n+1-k} W$.
+The source hypothesis `_hB` is retained with a leading underscore because `qCollatz_add_X_mul`
+handles arbitrary $B$ without using oddness of $B$.
 
 Source: Kenneth G. Monks, *On q-Analogs of the 3x+1 Dynamical System*, Journal of Integer
 Sequences 28 (2025), Article 25.6.8, Corollary 8 (`jis-2025-25.6.8-cor-8`). -/
 theorem qCollatz_iterate_add_X_pow_mul (A B : PowerSeries (ZMod 2))
-    (hA : constantCoeff A ≠ 0) (hB : constantCoeff B ≠ 0) (n : ℕ) (U V : PowerSeries (ZMod 2))
+    (hA : constantCoeff A ≠ 0) (_hB : constantCoeff B ≠ 0) (n : ℕ) (U V : PowerSeries (ZMod 2))
     (hV : constantCoeff V ≠ 0) (k : ℕ) (hk : k ≤ n + 1) :
     ∃ W : PowerSeries (ZMod 2), constantCoeff W ≠ 0 ∧
       (qCollatz A B)^[k] (U + X ^ (n + 1) * V) =

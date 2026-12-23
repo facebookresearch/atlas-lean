@@ -145,14 +145,14 @@ theorem BuyerState.sell_lt_one {lam v u : ℝ} (h : BuyerState r lam v u) :
     (h.lin v ⟨by linarith [h.one_lt], le_rfl⟩)
 
 /-- For a finite active set `s` with `BuyerState (rr i) (lam i) (vv i) u` (`i ∈ s`), `k ∈ s`
-with `vv i ≤ vv k` for every `i ∈ s` and `0 < buyerPot (rr k) (vv k)`, `0 < Ds`, and `D = min Ds
+with `0 < buyerPot (rr k) (vv k)` (maximality of `vv k` is not required), `0 < Ds`, and `D = min Ds
 (∑ i ∈ s, buyerPotC (rr i) (vv i) (vv k))`, there exist `ub ∈ [vv k, u]` and shares `d : ℕ → ℝ`
 with `0 ≤ d i`, `Function.rightLim (buyerPotC (rr i) (vv i)) ub ≤ d i ≤ Function.leftLim
 (buyerPotC (rr i) (vv i)) ub`, `∑ i ∈ s, d i = D`, `d i ≤ buyerPotC (rr i) (vv i) q` (`q < ub`),
 and `buyerPotC (rr i) (vv i) p ≤ d i` (`p > ub`). -/
 theorem shares_exist {s : Finset ℕ} {rr : ℕ → ℝ → ℝ} {lam vv : ℕ → ℝ} {k : ℕ} {u D Ds : ℝ}
     (hst : ∀ i ∈ s, BuyerState (rr i) (lam i) (vv i) u) (hk : k ∈ s)
-    (_hvmax : ∀ i ∈ s, vv i ≤ vv k) (hact : 0 < buyerPot (rr k) (vv k)) (hDs : 0 < Ds)
+    (hact : 0 < buyerPot (rr k) (vv k)) (hDs : 0 < Ds)
     (hD : D = min Ds (∑ i ∈ s, buyerPotC (rr i) (vv i) (vv k))) :
     ∃ ub : ℝ, ∃ d : ℕ → ℝ, vv k ≤ ub ∧ ub ≤ u ∧
       (∀ i ∈ s, 0 ≤ d i ∧ Function.rightLim (buyerPotC (rr i) (vv i)) ub ≤ d i ∧

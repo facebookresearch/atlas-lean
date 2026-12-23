@@ -10,12 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TravelingRepairmanDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+public import CSLibExt.Complexity.KeyTheorems.PHCollapse
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.List.Chain
@@ -133,7 +133,9 @@ private theorem polyPlus {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyT
   ((polyPack ha (hb.comp polyDelimit)).comp
     Partition.MembershipMachine.isPolyTime_reduceToSubsetSum).comp polyFirstFrame
 
-private theorem lookup_decode {α : Type} [BitstringEncoding α] {xs : Bits} {as : List α}
+/-- If a bit string decodes to a list and the empty string decodes to `d`, reading the frame
+at any binary index decodes to the corresponding list entry, or `d` out of bounds. -/
+public theorem lookup_decode {α : Type} [BitstringEncoding α] {xs : Bits} {as : List α}
     {d : α} (h : bitDecode xs = some as) (hd : bitDecode [] = some d) (j : Bits) :
     bitDecode (frameAt j xs) = some (as.getD (decodeNat j) d) := by
   by_cases hj : decodeNat j < as.length

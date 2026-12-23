@@ -10,7 +10,7 @@ $\omega \in \Omega$. Assume that
   $\{\omega : \mathrm{PPV}(\theta(\omega)) \in T(\omega)\}$ are measurable;
 - for every $\omega$, $T(\omega)$ contains the PPV image of $S(\omega)$:
   $\mathrm{PPV}(x) \in T(\omega)$ for every $x \in S(\omega)$;
-- whenever $\theta(\omega) \in S(\omega)$, the parameters lie in $[0, 1]$ and the PPV denominator
+- whenever $\theta(\omega) \in S(\omega)$, the PPV denominator
   $\pi\, \mathrm{se} + (1 - \pi)(1 - \mathrm{sp})$ is positive.
 
 Then

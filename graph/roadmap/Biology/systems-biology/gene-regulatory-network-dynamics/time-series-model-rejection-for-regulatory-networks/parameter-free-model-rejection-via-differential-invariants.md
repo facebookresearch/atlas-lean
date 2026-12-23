@@ -26,6 +26,15 @@ Solvability means $\mathrm{rank}[A, b] = \mathrm{rank}\,A \le n$, so $\sigma_{n+
 
 The source's claims beyond the statement above. To choose the scales, the source considers multiplicative noise on the data: if $A_{ij}=\phi_{ij}(x)$, a first-order expansion of $\phi_{ij}$ motivates the plug-in scale $(C_A)_{ij}=\|\nabla\phi_{ij}(\tilde x)\circ\tilde x\|$, with the analogous choice for $b$ (arXiv:1603.09730v1, Section 4.1).
 
+## Expansion
+
+No single declaration states both theorems, so the page links none. Their parts are stated, unlinked, in the namespace `Domains.Biology.Dynamics.ModelRejectionDifferentialInvariants` and in `ProbabilityTheory`:
+
+- the setting: `dataMatrix` and `dataVector` build $A$ and $b$ from the $\psi_i$, $\xi$ and the sampling times, and `solvable_of_invariant` shows that $A\kappa = b$ has the solution $\kappa = c$ when the coefficients $c$ satisfy the differential invariant along the trajectory;
+- the augmented-matrix test: `augmented_test`, with `augment` forming $[A, b]$, does not require $m > n$; singular values are indexed from $0$, so `singularValues n` is $\sigma_{n+1}$ in the page's setting;
+- the noise model: `IsStdGaussianMatrix`, `IsHadamardNoise` and `IsHadamardNoiseVec`;
+- the Gaussian tail bound: `ProbabilityTheory.measureReal_norm_hadamard_gaussian_ge` uses the coordinates of the product Gaussian measure as the entries of $Z$ and assumes $m+n \ge 1$. When $\sigma^2=0$, Lean's convention for division by zero makes the right-hand side $m+n$, whereas the displayed fraction is ordinarily undefined.
+
 ## Sources
 
 - Heather A. Harrington, Kenneth L. Ho and Nicolette Meshkat, "A Parameter-Free Model Comparison Test Using Differential Algebra", *Complexity* 2019 (2019), 6041981, <https://doi.org/10.1155/2019/6041981>. Preprint version: arXiv:1603.09730v1 (2016), Section 2.4 (model rejection using differential invariants), Section 3.2 (augmented matrix theorem), Section 4.1 (noise model) and Theorem 4.1 (Hadamard tail bound), <https://doi.org/10.48550/arXiv.1603.09730>.

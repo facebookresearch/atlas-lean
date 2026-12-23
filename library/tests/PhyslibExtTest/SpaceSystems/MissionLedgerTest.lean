@@ -306,7 +306,7 @@ example {fuel : ℝ → ℝ → ℝ} {ve : ℝ} (hve : 0 < ve) (hzero : fuel ve 
   obtain ⟨hst, -, -, hsum, -⟩ := stageMasses_jettison_fixture hve
     (m₀ := fun k => if k = 0 then 4 else 4 / 3) (m₁ := fun k => if k = 0 then 2 else 1)
     rfl rfl rfl rfl
-  have h := stage_remaining_fraction hve hzero hcomp hburn hst
+  have h := stage_remaining_fraction hzero hcomp hburn hst
   rw [hsum] at h
   rw [← h]
   norm_num [prod_range_succ]
@@ -314,7 +314,7 @@ example {fuel : ℝ → ℝ → ℝ} {ve : ℝ} (hve : 0 < ve) (hzero : fuel ve 
 /-- The functional `fuel _ d = 1 - exp d`, which satisfies the fuel premises at `ve = -1`. -/
 private noncomputable def negativeSpeedFuel : ℝ → ℝ → ℝ := fun _ d => 1 - Real.exp d
 
--- Why the staged fuel lemma requires a positive exhaust speed: at `ve = -1` the functional
+-- Stage increments can be negative at a negative exhaust speed: at `ve = -1` the functional
 -- `fuel _ d = 1 - exp d` consumes nothing on a zero burn, composes burns, and consumes `1 - b / a`
 -- on the increment `-log (a / b)` of a burn from mass `a` to mass `b`, yet the burn from mass `2`
 -- to `1` has the negative increment `-log 2`, which is no burn cost.

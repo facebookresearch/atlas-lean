@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.PrimeCounting
 public import MathlibExt.NumberTheory.GleefulNumbers
+public import MathlibExt.NumberTheory.GleefulNumbersGleefulRepCountLe
 
 /-!
 # Explicit bounds for counting gleeful representations
@@ -29,6 +30,9 @@ characterised by the paper's equation (1),
 `2^k + 3^k + ⋯ + p_M^k ≤ x < 2^k + 3^k + ⋯ + p_{M+1}^k`, so `M ≥ M₀` means
 `2^k + ⋯ + p_{M₀}^k ≤ x`. The constants `A, B, C, D, E, F, U, L, c_k` are the
 paper's displayed functions evaluated at `y = M₀`.
+
+Proved and moved to `MathlibExt.NumberTheory.GleefulNumbersGleefulRepCountLe`:
+`gleefulRepCount_le`.
 -/
 
 namespace MetaMathlibExt
@@ -73,42 +77,6 @@ public theorem_wanted le_maxChainLength (k M₀ M x : ℕ) (hk : 1 < k) (hM₀ :
       (Real.log (y / 2) / (Real.log y + 2 * Real.log (Real.log (y + 2)))) ^
         ((k : ℝ) / (k + 1))
     (k + 1) * (x : ℝ) ^ ((1 : ℝ) / (k + 1)) / Real.log x ^ ((k : ℝ) / (k + 1)) * D ≤ M
-
-/-- **Upper bound for the number of gleeful representations.** Let $p_1 = 2, p_2 = 3, \dots$ be
-the primes in increasing order, and for natural numbers $k$ and $x$ let $s_k(x)$ be the number
-of pairs $(n, m)$ of natural numbers with $m \ge 1$ and $p_{n+1}^k + \cdots + p_{n+m}^k \le x$.
-Let $k > 1$, $M_0 \ge 6$ and $x$ be natural numbers with $p_1^k + \cdots + p_{M_0}^k \le x$. Put
-$y = M_0$, let $\log$ be the natural logarithm, and set
-$$A = \frac{\log(y/2)}{\log y},$$
-$$B = \frac{\log(y+1)}{\log y} + \frac{\log\log((y+1)^2)}{\log y} \cdot \frac{k}{k+1},$$
-$$C = \Big(\frac{y}{y-1}\Big)^{1/(k+1)} B^{k/(k+1)}, \qquad E = 1 + \frac{1}{(k+1)A - 1},$$
-$$F = \Big(\frac{y+1}{y}\Big)^{(k-1)/k} 4^{(k-1)/(k(k+1))} C^{(k-1)/k} E,$$
-$U = 1.25506\,F$ and $c_k = \frac{k^2}{k-1} (k+1)^{(k-1)/k}$. Then
-$$s_k(x) \le c_k \cdot \frac{x^{2/(k+1)}}{(\log x)^{2k/(k+1)}} \cdot U.$$
-
-The paper prints the exponent of $\log x$ as $k/(k+1)$; its proof ends with $2k/(k+1)$, which
-is stated here and implies the printed bound because $\log x \ge 1$.
-
-Source: Sara Moore and Jonathan P. Sorenson, *Explicit Bounds and Parallel
-Algorithms for Counting Multiply Gleeful Numbers*, INTEGERS 26 (2026), Article A84,
-Theorem 1 and its proof (`integers-2026-A84-thm-1`), with `c_k, A, B, C, E, F, U`
-from Section 2. -/
-public theorem_wanted gleefulRepCount_le (k M₀ x : ℕ) (hk : 1 < k) (hM₀ : 6 ≤ M₀)
-    (hx : ∑ i ∈ Finset.range M₀, Nat.nth Nat.Prime i ^ k ≤ x) :
-    let y : ℝ := M₀
-    let κ : ℝ := k
-    let A := Real.log (y / 2) / Real.log y
-    let B := Real.log (y + 1) / Real.log y +
-      Real.log (Real.log ((y + 1) ^ 2)) / Real.log y * (κ / (κ + 1))
-    let C := (y / (y - 1)) ^ (1 / (κ + 1)) * B ^ (κ / (κ + 1))
-    let E := 1 + 1 / ((κ + 1) * A - 1)
-    let F := ((y + 1) / y) ^ ((κ - 1) / κ) * (4 : ℝ) ^ ((κ - 1) / (κ * (κ + 1))) *
-      C ^ ((κ - 1) / κ) * E
-    let U := 1.25506 * F
-    let c := κ ^ 2 / (κ - 1) * (κ + 1) ^ ((κ - 1) / κ)
-    ({q : ℕ × ℕ | 0 < q.2 ∧
-        ∑ i ∈ Finset.range q.2, Nat.nth Nat.Prime (q.1 + i) ^ k ≤ x}.ncard : ℝ) ≤
-      c * ((x : ℝ) ^ (2 / (κ + 1)) / Real.log x ^ (2 * κ / (κ + 1))) * U
 
 /-- **Lower bound for the number of gleeful representations.** Let $p_1 = 2, p_2 = 3, \dots$ be
 the primes in increasing order, and for natural numbers $k$ and $x$ let $s_k(x)$ be the number

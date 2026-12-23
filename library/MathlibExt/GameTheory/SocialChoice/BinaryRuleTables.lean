@@ -215,9 +215,6 @@ theorem tableOfIndex_indexOfTable (t : Table) : tableOfIndex (indexOfTable t) = 
 /-- All 256 truth tables, in order of their codes. -/
 def allTables : List Table := (List.finRange 256).map tableOfIndex
 
-theorem mem_allTables (t : Table) : t ∈ allTables :=
-  List.mem_map.mpr ⟨indexOfTable t, List.mem_finRange _, tableOfIndex_indexOfTable t⟩
-
 theorem length_allTables : allTables.length = 256 := by
   simp [allTables]
 
@@ -225,10 +222,10 @@ theorem length_allTables : allTables.length = 256 := by
 def allRules : List (Rule (Fin 3)) := allTables.map ruleTableEquiv.symm
 
 theorem mem_allRules (f : Rule (Fin 3)) : f ∈ allRules :=
-  List.mem_map.mpr ⟨ruleTableEquiv f, mem_allTables _, ruleTableEquiv.symm_apply_apply f⟩
-
-theorem nodup_allRules : allRules.Nodup :=
-  ((List.nodup_finRange 256).map tableIndexEquiv.symm.injective).map ruleTableEquiv.symm.injective
+  List.mem_map.mpr
+    ⟨ruleTableEquiv f,
+      List.mem_map.mpr ⟨indexOfTable _, List.mem_finRange _, tableOfIndex_indexOfTable _⟩,
+      ruleTableEquiv.symm_apply_apply f⟩
 
 theorem length_allRules : allRules.length = 256 := by
   simp [allRules, length_allTables]
@@ -312,7 +309,9 @@ theorem filter_check_allTables : allTables.filter check = [majorityTable] := by
 
 theorem check_iff_eq_majorityTable (t : Table) : check t = true ↔ t = majorityTable := by
   have h := congrArg (t ∈ ·) filter_check_allTables
-  simpa [List.mem_filter, mem_allTables] using h
+  have ht : t ∈ allTables :=
+    List.mem_map.mpr ⟨indexOfTable t, List.mem_finRange _, tableIndexEquiv.symm_apply_apply t⟩
+  simpa [List.mem_filter, ht] using h
 
 /-- **Certified uniqueness.** A rule for three labelled voters and two alternatives is anonymous,
 neutral and one-vote monotone exactly when it is simple majority. -/

@@ -145,7 +145,6 @@ private theorem blue_string_lengthen (k : ℕ) (c : ℕ → Fin 3)
     rw [hpos]
     exact h₁ s
 
-set_option linter.unusedVariables false in
 /-- **Coprime numbers of a non-dominant color cannot both have the $A$-property.** Let $k$ be a
 natural number, let $n_0 \ge 2$ be an integer, and let $c$ be a coloring of the positive
 integers by three distinct colors $R$, $B$, $G$ with no rainbow solution of $x - y = z^k$: there
@@ -156,8 +155,8 @@ $N_e(n) - n / n_0 > M$ for all three colors $e$. Assume that $R$ is dominant: fo
 integers $i$ and all $\ell \ge 0$, if $c$ takes exactly two colors on
 $\{i, i + 1, \dots, i + \ell - 1\}$, then one of them is $R$. Say that a positive integer $j$
 has the $A$-property if there is a positive integer $i$ with $c(i + t j^k) = B$ for all
-$t \ge 0$. If $j_1$ and $j_2$ are coprime positive integers with $c(j_1) = c(j_2) = G$, then
-$j_1$ and $j_2$ do not both have the $A$-property.
+$t \ge 0$. If $j_1$ and $j_2$ are coprime positive integers with $c(j_2) = G$, then $j_1$ and
+$j_2$ do not both have the $A$-property.
 
 The density hypothesis comes from Lemma 4 of the source; it is added because the source's proof
 of this lemma ends by contradicting Lemma 4.
@@ -175,7 +174,7 @@ public theorem not_both_aProperty_of_coprime (k : ℕ) (c : ℕ → Fin 3)
     (hdom : ∀ i ℓ : ℕ, 0 < i → ((Finset.Ico i (i + ℓ)).image c).card = 2 →
       R ∈ (Finset.Ico i (i + ℓ)).image c)
     (j₁ j₂ : ℕ) (hj₁ : 0 < j₁) (hj₂ : 0 < j₂) (hcop : Nat.Coprime j₁ j₂)
-    (hc₁ : c j₁ = G) (hc₂ : c j₂ = G) :
+    (hc₂ : c j₂ = G) :
     ¬ ((∃ i : ℕ, 0 < i ∧ ∀ t : ℕ, c (i + t * j₁ ^ k) = B) ∧
       ∃ i : ℕ, 0 < i ∧ ∀ t : ℕ, c (i + t * j₂ ^ k) = B) := by
   rintro ⟨⟨i₁, _hi₁, h₁⟩, ⟨i₂, hi₂, h₂⟩⟩

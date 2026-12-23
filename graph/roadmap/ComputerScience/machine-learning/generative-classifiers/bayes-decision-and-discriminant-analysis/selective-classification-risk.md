@@ -14,17 +14,6 @@ $$
 L_c(h,r)=(1-c)E(h,r)+cR(r).
 $$
 
-## Depends on
-
-- [σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
-- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [The 0-1 loss](../../supervised-learning/bayes-classifier/zero-one-loss.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. Narasimhan, A. K. Menon, W. Jitkrittum and S. Kumar, [*Plugin estimators for selective classification with out-of-distribution detection*](https://proceedings.iclr.cc/paper_files/paper/2024/file/d78d68cae595fabadd187b583ee8708e-Paper-Conference.pdf), ICLR 2024 proceedings, §2, pp. 2–3, (1) for the two decisions and probabilities; §3.1, p. 4, (4) with $c_{\mathrm{out}}=0$ and $c=c_{\mathrm{in}}<1$ for the risk.

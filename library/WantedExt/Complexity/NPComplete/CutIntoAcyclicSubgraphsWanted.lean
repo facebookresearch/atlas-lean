@@ -20,11 +20,8 @@ digraph", J. Graph Theory 46 (2004), 227-240, doi:10.1002/jgt.20003.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.CutIntoAcyclicSubgraphsMemNP
 public import CSLibExt.Computability.Complexity.Karp.ThreeSat
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -43,9 +40,7 @@ available). Bokal, Fijavž, Juvan, Kayll and Mohar (2004) define the chromatic n
 digraph as the least `k` such that `V(D)` can be partitioned into `k` acyclic sets, prove
 `χ(D) - 1 < χ_c(D) ≤ χ(D)` (Proposition 1.1), and show in their abstract that "It is
 NP-complete to decide if a given digraph has `χ_c` at most 2"; by Proposition 1.1,
-`χ_c(D) ≤ 2` holds exactly when `χ(D) ≤ 2`, which is the question above. Membership in NP: the
-partition is a certificate, and acyclicity of each induced subgraph is checked in polynomial
-time.
+`χ_c(D) ≤ 2` holds exactly when `χ(D) ≤ 2`, which is the question above.
 
 The digraph has vertices `0, …, n - 1` and is given by its arc list (`(u, v)` is the arc
 `u → v`), without loops or repeated arcs; opposite arcs `u → v` and `v → u` may both be
@@ -62,45 +57,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from 3SAT (`Cslib.Complexity.Karp.sat3Dec`).
+`CSLibExt.Complexity.NPComplete.CutIntoAcyclicSubgraphsMemNP` proves membership in
+`Cslib.Complexity.NP`. This module states the remaining polynomial-time many-one reduction
+from 3SAT (`Cslib.Complexity.Karp.sat3Dec`) to CUT INTO ACYCLIC SUBGRAPHS.
 -/
-
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`) and the arc list (an entry `(u, v)`
-is the arc `u → v`). -/
-abbrev CutIntoAcyclicSubgraphsInstance := ℕ × List (ℕ × ℕ)
-
-/-- The arc relation of the digraph on `Fin n`: `Arc i u v` when `(u, v)` is a listed arc. -/
-def Arc (i : CutIntoAcyclicSubgraphsInstance) (u v : Fin i.1) : Prop :=
-  ((u : ℕ), (v : ℕ)) ∈ i.2
-
-/-- Well-formedness of an instance: the arc list describes a digraph on `0, …, n - 1` without
-loops or repeated arcs (no arc listed twice, both endpoints below `n`, no arc from a vertex to
-itself). -/
-def WellFormed (i : CutIntoAcyclicSubgraphsInstance) : Prop :=
-  i.2.Nodup ∧ ∀ a ∈ i.2, a.1 < i.1 ∧ a.2 < i.1 ∧ a.1 ≠ a.2
-
-/-- Some partition of the vertices into two classes (a colouring `c : Fin n → Fin 2`) leaves no
-directed cycle (closed directed walk of positive length, `SimpleGraph.IsDirectedCycle`) inside
-one class, so both classes induce acyclic subgraphs. -/
-def CutIntoAcyclicSubgraphsFeasible (i : CutIntoAcyclicSubgraphsInstance) : Prop :=
-  ∃ c : Fin i.1 → Fin 2, ∀ (m : ℕ) (f : Fin (m + 2) → Fin i.1),
-    SimpleGraph.IsDirectedCycle (Arc i) m f → ¬ ∃ col, ∀ j, c (f j) = col
-
-open Classical in
-/-- CUT INTO ACYCLIC SUBGRAPHS as a decision problem over bitstrings. -/
-noncomputable def cutIntoAcyclicSubgraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CutIntoAcyclicSubgraphsInstance) x with
-  | some i => decide (WellFormed i ∧ CutIntoAcyclicSubgraphsFeasible i)
-  | none => false
-
-/-- **CUT INTO ACYCLIC SUBGRAPHS belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted cutIntoAcyclicSubgraphs_mem_NP :
-    cutIntoAcyclicSubgraphsDec ∈ Cslib.Complexity.NP
 
 /-- **3SAT reduces to CUT INTO ACYCLIC SUBGRAPHS.** The reduction is polynomial-time and preserves
 the decision on every bit string.

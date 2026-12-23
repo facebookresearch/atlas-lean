@@ -25,10 +25,10 @@ namespace MetaMathlibExt
 
 variable {R : Type*}
 
-/-- Let $R$ be a commutative ring, $k_1,k_2\in R$, and $p,s$ natural numbers with $s\ge 1$.
+/-- Let $R$ be a commutative semiring, $k_1,k_2\in R$, and $p,s$ natural numbers with $s\ge 1$.
 For every natural number $n$, the last fundamental solution of the Padovan–Perrin recurrence
 satisfies $v^{(s+p)}_n=\rho(n+1,s+p)$. -/
-theorem padovanPerrinFundamental_last_eq_rho_all [CommRing R] (k₁ k₂ : R) (p s : ℕ)
+theorem padovanPerrinFundamental_last_eq_rho_all [CommSemiring R] (k₁ k₂ : R) (p s : ℕ)
     (hs : 0 < s) (n : ℕ) :
     padovanPerrinFundamental k₁ k₂ p s (s + p) n =
       padovanPerrinRho k₁ k₂ p s (n + 1) := by
@@ -50,7 +50,7 @@ theorem padovanPerrinFundamental_last_eq_rho_all [CommRing R] (k₁ k₂ : R) (p
   exact congrFun he n
 
 /-- **The last generalized Padovan–Perrin fundamental sequence is a shifted ρ.** Let $R$ be a
-commutative ring, $k_1, k_2 \in R$, and $p, s \ge 1$. Write $v^{(s+p)}$ for the $(s+p)$-th
+commutative semiring, $k_1, k_2 \in R$, and $p, s \ge 1$. Write $v^{(s+p)}$ for the $(s+p)$-th
 sequence of the Fibonacci fundamental system of the $([k]; p; s)$-Padovan–Perrin recurrence and
 $\rho(m, s+p)$ for the Padovan–Perrin coefficient. Then $v^{(s+p)}_n = \rho(n + 1, s + p)$ for
 every $n \ge s + p$.
@@ -63,7 +63,7 @@ $\rho(4, 3)$ is $1$.
 Source: Elen Viviani Pereira Spreafico, Mustapha Rachidi, and Paula Maria Machado Cruz Catarino,
 *On a Model of (k;p;s)-Generalized Padovan-Perrin and Fibonacci Fundamental System*, INTEGERS 24
 (2024), Article A49, Proposition 4 (`integers-2024-A49-prop-4`). -/
-theorem padovanPerrinFundamental_last_eq_rho [CommRing R] (k₁ k₂ : R) (p s : ℕ)
+theorem padovanPerrinFundamental_last_eq_rho [CommSemiring R] (k₁ k₂ : R) (p s : ℕ)
     (hp : 0 < p) (hs : 0 < s) (n : ℕ) (hn : s + p ≤ n) :
     padovanPerrinFundamental k₁ k₂ p s (s + p) n = padovanPerrinRho k₁ k₂ p s (n + 1) := by
   have _ := hp

@@ -24,6 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.TwoSubdivisionDefs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -72,22 +73,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The edges of the 2-subdivision of the graph on `0, ..., m - 1` with edge list `es`: the
-`j`-th edge `(a, b)` becomes the path `a - (m + 2j) - (m + 2j + 1) - b` through two new
-vertices. -/
-def twoSubdivisionEdges (m : ℕ) (es : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
-  es.zipIdx.flatMap fun (e, j) =>
-    [(e.1, m + 2 * j), (m + 2 * j, m + 2 * j + 1), (m + 2 * j + 1, e.2)]
-
-/-- `G` is a 2-subdivision: it is isomorphic to the 2-subdivision of a simple graph on
-`0, ..., m - 1` with a simple edge list `es` (no duplicate edges in either orientation, no
-self-loops, endpoints in range). -/
-def IsTwoSubdivision {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ (m : ℕ) (es : List (ℕ × ℕ)),
-    (es.Nodup ∧ ∀ e ∈ es, e.1 < m ∧ e.2 < m ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ es) ∧
-      Nonempty (G ≃g Cslib.Complexity.Karp.edgeGraph (m + 2 * es.length)
-        (twoSubdivisionEdges m es))
 
 /-- Well-formedness of an instance: the parent's (the edge list describes a simple graph on
 `0, ..., n - 1`, and `0 < K`), and the graph is a 2-subdivision and planar. -/

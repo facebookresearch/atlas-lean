@@ -54,32 +54,32 @@ section
 
 variable {X A B : Type} [BitstringEncoding X] [BitstringEncoding A] [BitstringEncoding B]
 
-private def Reads (f : X → A) : Prop :=
+@[expose] public def Reads (f : X → A) : Prop :=
   ∃ r : List Bool → List Bool, IsPolyTime r ∧
     ∀ s x, bitDecode s = some x → bitDecode (r s) = some (f x)
 
-private def Tests (P : X → Prop) : Prop :=
+@[expose] public def Tests (P : X → Prop) : Prop :=
   ∃ r : List Bool → Bool, IsPolyTime r ∧ ∀ s x, bitDecode s = some x → (r s = true ↔ P x)
 
-private theorem Reads.input : Reads (fun x : X => x) :=
+public theorem Reads.input : Reads (fun x : X => x) :=
   ⟨id, polyDecode polyEncode, fun _ _ h => h⟩
 
-private theorem Reads.const (a : A) : Reads (fun _ : X => a) :=
+public theorem Reads.const (a : A) : Reads (fun _ : X => a) :=
   ⟨_, polyConst (bitEncode a), fun _ _ _ => bitDecode_bitEncode _⟩
 
-private theorem Reads.fst {f : X → A × B} (h : Reads f) : Reads (fun x => (f x).1) := by
+public theorem Reads.fst {f : X → A × B} (h : Reads f) : Reads (fun x => (f x).1) := by
   obtain ⟨_, hp, hd⟩ := h
   exact ⟨_, hp.comp polyFirstFrame, fun s x h => (decode_pair_fields (hd s x h)).1⟩
 
-private theorem Reads.snd {f : X → A × B} (h : Reads f) : Reads (fun x => (f x).2) := by
+public theorem Reads.snd {f : X → A × B} (h : Reads f) : Reads (fun x => (f x).2) := by
   obtain ⟨_, hp, hd⟩ := h
   exact ⟨_, hp.comp polyAfterFrame, fun s x h => (decode_pair_fields (hd s x h)).2⟩
 
-private theorem Reads.lift {f : X → A} (h : Reads f) : Reads (fun y : X × B => f y.1) := by
+public theorem Reads.lift {f : X → A} (h : Reads f) : Reads (fun y : X × B => f y.1) := by
   obtain ⟨_, hp, hd⟩ := h
   exact ⟨_, polyFirstFrame.comp hp, fun _ _ hx => hd _ _ (decode_pair_fields hx).1⟩
 
-private theorem unpackNat {f : X → ℕ} (h : Reads f) :
+public theorem unpackNat {f : X → ℕ} (h : Reads f) :
     ∃ r : List Bool → List Bool, IsPolyTime r ∧
       ∀ s x, bitDecode s = some x → decodeNat (r s) = f x := by
   obtain ⟨r, hp, hd⟩ := h
@@ -115,13 +115,13 @@ private theorem Reads.count (hl : Reads xs) (ha : Reads a) :
   refine ⟨_, polyFrameCountEq pi pl, fun s x h => ?_⟩
   rw [frameCountEq_decode (dl s x h), di s x h, decide_eq_true_eq]
 
-private theorem Reads.eq (ha : Reads a) (hb : Reads b) : Tests (fun x => a x = b x) := by
+public theorem Reads.eq (ha : Reads a) (hb : Reads b) : Tests (fun x => a x = b x) := by
   obtain ⟨_, pa, da⟩ := unpackNat ha
   obtain ⟨_, pb, db⟩ := unpackNat hb
   refine ⟨_, polyNatEq pa pb, fun s x h => ?_⟩
   rw [da s x h, db s x h, decide_eq_true_eq]
 
-private theorem Reads.lt (ha : Reads a) (hb : Reads b) : Tests (fun x => a x < b x) := by
+public theorem Reads.lt (ha : Reads a) (hb : Reads b) : Tests (fun x => a x < b x) := by
   obtain ⟨_, pa, da⟩ := unpackNat ha
   obtain ⟨_, pb, db⟩ := unpackNat hb
   refine ⟨_, polyNatLt pa pb, fun s x h => ?_⟩
@@ -142,7 +142,7 @@ private theorem Reads.add (ha : Reads a) (hb : Reads b) (hc : Reads c) :
 private theorem Tests.congr (h : Tests P) (e : ∀ x, P x ↔ Q x) : Tests Q :=
   (show P = Q from funext fun x => propext (e x)) ▸ h
 
-private theorem Tests.and (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x ∧ Q x) := by
+public theorem Tests.and (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x ∧ Q x) := by
   obtain ⟨_, p, u⟩ := hp
   obtain ⟨_, q, v⟩ := hq
   exact ⟨_, combine Bool.and p q, fun s x h => by rw [Bool.and_eq_true, u s x h, v s x h]⟩
@@ -151,16 +151,16 @@ private theorem Tests.not (hp : Tests P) : Tests (fun x => ¬P x) := by
   obtain ⟨_, p, u⟩ := hp
   exact ⟨_, polyNotB p, fun s x h => by simp only [← u s x h]; simp⟩
 
-private theorem Tests.imp (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x → Q x) :=
+public theorem Tests.imp (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x → Q x) :=
   (hp.and hq.not).not.congr fun _ => by simp
 
 private theorem Tests.or (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x ∨ Q x) :=
   (hp.not.imp hq).congr fun _ => by tauto
 
-private theorem Reads.le (ha : Reads a) (hb : Reads b) : Tests (fun x => a x ≤ b x) :=
+public theorem Reads.le (ha : Reads a) (hb : Reads b) : Tests (fun x => a x ≤ b x) :=
   (hb.lt ha).not.congr fun _ => not_lt
 
-private theorem decodePack {s t : List Bool} {x : X} {a : A}
+public theorem decodePack {s t : List Bool} {x : X} {a : A}
     (hx : bitDecode s = some x) (ha : bitDecode t = some a) :
     bitDecode (delimit s ++ t) = some (x, a) := by
   change (match undelimit (delimit s ++ t) with
@@ -171,7 +171,7 @@ private theorem decodePack {s t : List Bool} {x : X} {a : A}
   rw [undelimit_delimit]
   simp [hx, ha]
 
-private theorem Tests.all {R : X → A → Prop} (hl : Reads xs)
+public theorem Tests.all {R : X → A → Prop} (hl : Reads xs)
     (hr : Tests fun y : X × A => R y.1 y.2) : Tests (fun x => ∀ a ∈ xs x, R x a) := by
   classical
   obtain ⟨l, pl, dl⟩ := hl
@@ -183,7 +183,7 @@ private theorem Tests.all {R : X → A → Prop} (hl : Reads xs)
     Bool.eq_iff_iff.mpr (by rw [decide_eq_true_eq]; exact dr _ _ (decodePack h ht)))]
   simp
 
-private theorem Tests.ex {R : X → A → Prop} (hl : Reads xs)
+public theorem Tests.ex {R : X → A → Prop} (hl : Reads xs)
     (hr : Tests fun y : X × A => R y.1 y.2) : Tests (fun x => ∃ a ∈ xs x, R x a) :=
   (Tests.all (R := fun x a => ¬R x a) hl hr.not).not.congr fun _ => by simp
 

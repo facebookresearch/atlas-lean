@@ -1,7 +1,7 @@
 # The last generalized Padovan–Perrin fundamental sequence is a shifted ρ
 
 Let $R$ be a
-commutative ring, $k_1, k_2 \in R$, and $p, s \ge 1$. Write $v^{(s+p)}$ for the $(s+p)$-th
+commutative semiring, $k_1, k_2 \in R$, and $p, s \ge 1$. Write $v^{(s+p)}$ for the $(s+p)$-th
 sequence of the Fibonacci fundamental system of the $([k]; p; s)$-Padovan–Perrin recurrence and
 $\rho(m, s+p)$ for the Padovan–Perrin coefficient. Then $v^{(s+p)}_n = \rho(n + 1, s + p)$ for
 every $n \ge s + p$.

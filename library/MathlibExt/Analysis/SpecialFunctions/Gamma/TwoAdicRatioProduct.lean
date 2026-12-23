@@ -35,9 +35,9 @@ factors of the product differ from $1$ by $O(2^{-j})$. These deviations are summ
 product converges unconditionally (`multipliable_one_add_of_summable`), even when a factor is $0$,
 and its partial products identify its value.
 
-The hypothesis that $a$ is not a negative integer is part of the statement but is not used: when
-$a$ is a negative integer, both sides vanish. The `unusedVariables` linter is turned off for this
-theorem only.
+The source hypothesis `_ha` that $a$ is not a negative integer is retained with a leading
+underscore: under Mathlib's total `Complex.Gamma` ($\Gamma(-n) = 0$), both sides vanish at
+negative integers, so the proof does not need `_ha`.
 
 ## References
 
@@ -139,17 +139,18 @@ private theorem isBigO_gammaRatio_sub_one (a z c : ℂ) (hc : 0 < c.re) :
   refine hd.congr_left fun t => ?_
   simp only [gammaRatio, div_eq_mul_inv, mul_inv, neg_mul, ← sub_eq_add_neg]
 
-set_option linter.unusedVariables false in
 /-- **$2$-adic dissection of a ratio of Gamma functions.** For complex numbers $a$ and $z$ write
 $f(a, z) = \Gamma(a + 1)^2 / \bigl(\Gamma(a + 1 - iz)\, \Gamma(a + 1 + iz)\bigr)$. If $a$ is not a
 negative integer, then for every complex number $z$,
-$f(a, z) = \prod_{j \ge 0} f(a / 2^{j+1} - 1/2,\ z / 2^{j+1})$.
+$f(a, z) = \prod_{j \ge 0} f(a / 2^{j+1} - 1/2,\ z / 2^{j+1})$. The source hypothesis `_ha` is
+`_`-prefixed because under Mathlib's total `Complex.Gamma` ($\Gamma(-n) = 0$), both sides vanish
+at negative integers and the proof does not need `_ha`.
 
 Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
 Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
 Proposition 22 (`jis-2024-24.5.5-prop-22`). -/
 public theorem gamma_ratio_eq_tprod_twoAdic (a z : ℂ)
-    (ha : ∀ n : ℕ, a ≠ -((n : ℂ) + 1)) :
+    (_ha : ∀ n : ℕ, a ≠ -((n : ℂ) + 1)) :
     Complex.Gamma (a + 1) ^ 2
         / (Complex.Gamma (a + 1 - Complex.I * z) * Complex.Gamma (a + 1 + Complex.I * z))
       = ∏' j : ℕ, Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2) ^ 2

@@ -33,7 +33,7 @@ example (N : ℕ → ℝ) (h0 : N 0 = 5)
     (hstep : ∀ j, N (j + 1) = N j + 2 * ((3 : ℝ) - 1)) :
     N 3 = 17 := by
   have h := cumulative_link_inventory N (fun _ => (3 : ℝ))
-    (fun _ => (1 : ℝ)) 2 (by norm_num) hstep 3
+    (fun _ => (1 : ℝ)) 2 hstep 3
   norm_num [Finset.sum_range_succ, h0] at h
   linarith [h]
 
@@ -44,7 +44,7 @@ example (N : ℕ → ℝ) (h0 : N 0 = 10)
     (hstep : ∀ j, N (j + 1) = N j + 1 * ((0 : ℝ) - 2)) :
     N 3 = 4 := by
   have h := cumulative_link_inventory N (fun _ => (0 : ℝ))
-    (fun _ => (2 : ℝ)) 1 (by norm_num) hstep 3
+    (fun _ => (2 : ℝ)) 1 hstep 3
   norm_num [Finset.sum_range_succ, h0] at h
   linarith [h]
 
@@ -60,6 +60,6 @@ example (k F : ℕ → ℕ → ℝ) (dt dx : ℝ) (hdt : 0 ≤ dt)
         + (dt * F 0 0 + dt * F 1 0)
         - (dt * F 0 1 + dt * F 1 1) := by
   have h := cumulative_inventory_vehicleAccounting
-    (nCells := 1) (nSteps := 2) k F dt dx hdt hdx hupdate
+    (nCells := 1) (nSteps := 2) k F dt dx hdx hupdate
   norm_num [Finset.sum_range_succ] at h ⊢
   linarith [h]
