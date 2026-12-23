@@ -16,6 +16,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Computability.Partrec
 public import Domains.Biology.ComputationalBiology.KFlowDecompositionCardRoutingsLeSqrtMulPow
 public import CSLibExt.Computability.Complexity.PolyAdviceKernels
+public import Domains.Biology.ComputationalBiology.KFlowDecompositionNpSubsetCoNPPolyOfHasPolyKernelWeightSetKfdParam
 
 @[expose] public section
 
@@ -49,6 +50,10 @@ Source: K. Kloster, P. Kuinke, M. P. O'Brien, F. Reidl, F. Sánchez Villaamil, B
 A. van der Poel, *A practical fpt algorithm for Flow Decomposition and transcript assembly*,
 arXiv:1706.07851 (v3, 2017), Theorem 1, Lemma 4, Theorem 7, Theorem 14, Corollary 15 and
 Theorem 16, <https://doi.org/10.48550/arXiv.1706.07851>.
+
+Proved and moved to:
+`Domains.Biology.ComputationalBiology.KFlowDecompositionNpSubsetCoNPPolyOfHasPolyKernelWeightSetKfdParam`
+Targets: `np_subset_coNPPoly_of_hasPolyKernel_weightSetKfdParam`.
 -/
 
 open Domains.Biology.ComputationalBiology.FlowDecomposition
@@ -78,15 +83,6 @@ Proposition 13, quoting H. L. Bodlaender, B. M. P. Jansen and S. Kratsch,
 *Kernelization lower bounds by cross-composition*, SIAM J. Discrete Math. 28 (2014), 277–305. -/
 public theorem_wanted np_subset_coNPPoly_of_hasPolyKernel_kfdParam :
     HasPolyKernel kfdParam → Cslib.Complexity.NP ⊆ coNPPoly
-
-/-- **No polynomial kernel for U-k-Flow Decomposition unless NP ⊆ coNP/poly.** If the U-k-Flow
-Decomposition problem `weightSetKfdParam`, parameterized by the number `k` of paths, has a
-polynomial kernel, then NP ⊆ coNP/poly.
-
-Source: K. Kloster et al., *A practical fpt algorithm for Flow Decomposition and transcript
-assembly*, arXiv:1706.07851 (2017), Corollary 15. -/
-public theorem_wanted np_subset_coNPPoly_of_hasPolyKernel_weightSetKfdParam :
-    HasPolyKernel weightSetKfdParam → Cslib.Complexity.NP ⊆ coNPPoly
 
 /-- **No polynomial kernel for U-k-Flow Routing unless NP ⊆ coNP/poly.** If the U-k-Flow Routing
 problem `weightSetKfrParam`, parameterized by the number `k` of prescribed weights, has a
