@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/circular-split-networks/projected-gradient.md"}], "id": "af_1d282dd577310a7d59e230e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.CircularSplits.projectedGradient"}}]}
