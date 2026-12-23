@@ -16,7 +16,7 @@ import Mathlib.Tactic.LinearCombination
 # Integral averages when `n` divides `Q`
 
 This module proves `lucasAllAveragesIntegral_of_dvd_q`: for Lucas parameters with
-`n > 1` dividing `Q`, and `P ≡ 1` modulo `n` or (`n` even and `P ≡ -1` modulo `n`),
+a natural number `n` dividing `Q`, and `P ≡ 1` modulo `n` or (`n` even and `P ≡ -1` modulo `n`),
 both `n` and `m * n` have integral averages for every `m` in the average set. If
 `P ≡ 1` modulo `n` then every solution is constant modulo `n` from index `1` on, so
 `n` divides the sum over any multiple of `n` terms; if instead `n` is even and
@@ -123,24 +123,24 @@ private theorem dvd_sum_Icc_of_p_modEq_neg_one (params : LucasSequenceParams) (n
   rw [show t + t = 2 * t by omega]
   exact hblock t
 
--- The `1 < n` hypothesis is retained from the source statement, but the proof does not need it.
-set_option linter.unusedVariables false in
 /-- **Integral averages when $n$ divides $Q$.** Let $U$ be the Lucas sequence with parameters $P$
 and $Q \ne 0$, given by $U_0 = 0$, $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$, and let $S'(U)$ be
 the set of positive integers $n$ coprime to $Q$ such that the period $\pi_U(n)$ of $U$ modulo $n$
 divides $n$ and $n \mid U_1 + \dots + U_n$. Say that a natural number $x$ has integral averages
 if $x \mid w_1 + \dots + w_x$ for every integer sequence $(w_k)_{k \ge 0}$ with
-$w_{k+2} = P w_{k+1} - Q w_k$ for all $k$. Let $n > 1$ divide $Q$, and suppose that either
-$P \equiv 1 \pmod n$, or $n$ is even and $P \equiv -1 \pmod n$. Then for every $m \in S'(U)$,
-both $n$ and $mn$ have integral averages.
+$w_{k+2} = P w_{k+1} - Q w_k$ for all $k$. Let $n \in \mathbb{N}$ divide $Q$, and suppose that
+either $P \equiv 1 \pmod n$, or $n$ is even and $P \equiv -1 \pmod n$. Then for every
+$m \in S'(U)$, both $n$ and $mn$ have integral averages.
 
 In the paper's notation $a = P$ and $b = -Q$, so $n \mid Q$ is the paper's $n \mid b$.
 
 Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.10
-(`integers-2024-A36-thm-2-10`). -/
+(`integers-2024-A36-thm-2-10`).
+The source assumes $n > 1$; the cases $n = 0$ (vacuous since $Q \ne 0$) and $n = 1$ are derived
+here. -/
 public theorem lucasAllAveragesIntegral_of_dvd_q (params : LucasSequenceParams)
-    (m n : ℕ) (hn : 1 < n) (hm : m ∈ lucasAverageSet params) (hnq : (n : ℤ) ∣ params.q)
+    (m n : ℕ) (hm : m ∈ lucasAverageSet params) (hnq : (n : ℤ) ∣ params.q)
     (hp : params.p ≡ 1 [ZMOD n] ∨ (Even n ∧ params.p ≡ -1 [ZMOD n])) :
     lucasAllAveragesIntegral params n ∧ lucasAllAveragesIntegral params (m * n)
     := by

@@ -144,8 +144,7 @@ example :
 example : Measure.dirac () (⋃ i : Fin 2, invalidEvent 1 2 twoIdeal i) ≤ 2 := by
   have h := measure_biUnion_invalidEvent_le_sum (Measure.dirac ()) 1 2 0 3
     (by norm_num) (by norm_num) (by norm_num) twoTime twoBudget twoIdeal twoNoise
-    twoIdeal twoBit two_settlingGuarantee two_measurableSet 1 1 (by norm_num)
-    (by norm_num) (fun _ => le_refl 0) two_tail
+    twoIdeal twoBit two_settlingGuarantee 1 1 (by norm_num) two_tail
   simpa [twoBudget, Fin.sum_univ_two, one_add_one_eq_two] using h
 
 /-- The equal-budget form over `Fin 2`: the cardinality coercion gives
@@ -155,8 +154,8 @@ example :
       min 1 ((2 : ℝ≥0∞) * 1) := by
   have h := measure_biUnion_invalidEvent_le_min_one_card_mul (Measure.dirac ())
     1 2 0 3 (by norm_num) (by norm_num) (by norm_num) twoTime twoBudget twoIdeal
-    twoNoise twoIdeal twoBit two_settlingGuarantee two_measurableSet 1 1 0
-    (by norm_num) (by norm_num) le_rfl (fun _ => rfl) two_tail
+    twoNoise twoIdeal twoBit two_settlingGuarantee 1 1 0
+    (by norm_num) (fun _ => rfl) two_tail
   simpa using h
 
 /-- The headline bound over `Fin 2`, and the point mass attains the cap:
@@ -167,8 +166,7 @@ example :
       Measure.dirac () (⋃ i : Fin 2, invalidEvent 1 2 twoIdeal i) = 1 := by
   refine ⟨anyInvalid_measure_le_min_one_sum (Measure.dirac ()) 1 2 0 3
     (by norm_num) (by norm_num) (by norm_num) twoTime twoBudget twoIdeal twoNoise twoIdeal
-    twoBit two_settlingGuarantee two_measurableSet 1 1 (by norm_num) (by norm_num)
-    (fun _ => le_refl 0) two_tail, ?_⟩
+    twoBit two_settlingGuarantee 1 1 (by norm_num) two_tail, ?_⟩
   exact Measure.dirac_apply_of_mem (Set.mem_iUnion.mpr ⟨0, two_invalid_zero⟩)
 
 /-- The empty index: no observations give probability zero, and the
@@ -177,13 +175,13 @@ example (Vil Vih : ℝ) (v : Fin 0 → Unit → ℝ) :
     Measure.dirac () (⋃ i : Fin 0, invalidEvent Vil Vih v i) = 0 :=
   measure_biUnion_invalidEvent_eq_zero_of_isEmpty (Measure.dirac ()) Vil Vih v
 
-example (c tau b : ℝ) (hc : 0 ≤ c) (htau : 0 < tau) (hb : 0 ≤ b)
+example (c tau b : ℝ) (htau : 0 < tau)
     (t : Fin 0 → Unit → ℝ) (y e v : Fin 0 → Unit → ℝ) (bit : Fin 0 → Unit → Bool) :
     Measure.dirac () (⋃ i : Fin 0, invalidEvent 1 2 v i) ≤
       min 1 ((Fintype.card (Fin 0) : ℝ≥0∞) * ENNReal.ofReal (c * Real.exp (-b / tau))) :=
   measure_biUnion_invalidEvent_le_min_one_card_mul (Measure.dirac ()) 1 2 0 3
     (by norm_num) (by norm_num) (by norm_num) t (fun _ => b) y e v bit
-    ⟨fun i => i.elim0, fun i => i.elim0, fun i => i.elim0⟩ (fun i => i.elim0)
-    c tau b hc htau hb (fun _ => rfl) (fun i => i.elim0)
+    ⟨fun i => i.elim0, fun i => i.elim0, fun i => i.elim0⟩
+    c tau b htau (fun _ => rfl) (fun i => i.elim0)
 
 end PhyslibExtTest.Electronics.SynchronizerObservationBudget

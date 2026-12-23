@@ -8,7 +8,7 @@ Let $\varphi$ and $\psi$ be closed formulas of the language of [Heyting arithmet
 
 ## Proof depends on
 
-- [Existence property of Heyting arithmetic](existence-property-of-heyting-arithmetic.md)
+- [Existence property of Heyting arithmetic](existence-property-of-heyting-arithmetic/existence-property-of-heyting-arithmetic.md)
 - [Disjunction as an existential statement in Heyting arithmetic](disjunction-as-an-existential-statement-in-heyting-arithmetic.md)
 
 ## Sources

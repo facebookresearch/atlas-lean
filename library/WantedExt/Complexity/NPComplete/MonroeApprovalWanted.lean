@@ -59,13 +59,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted monroeApproval_mem_NP :
     monroeApprovalDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MONROE MULTIWINNER (approval misrepresentation).** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Procaccia, Rosenschein and Zohar (2008); Betzler, Slinko
-and Uhlmann (2013), Theorem 1. -/
-public theorem_wanted satDec_polyManyOneRed_monroeApproval :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec monroeApprovalDec
-
 end MetaMathlibExt.Complexity.NPComplete.MonroeApproval

@@ -6,10 +6,6 @@ $$(W^2 f)(a, b) = \mathbb{E}_p f(p) + \frac{1}{|K|}\Bigl(f(a, b) - \mathbb{E}_{y
 
 and its spectral expansion is at most $\sqrt{1/|K|}$.
 
-## Depends on
-
-- [Walk Lambda](../expander-graph-operations/spectral-expansion.md)
-
 ## Sources
 
 - O. Reingold, S. Vadhan, A. Wigderson, "Entropy Waves, the Zig-Zag Graph Product, and New Constant-Degree Expanders", Ann. of Math. 155 (2002), 157–187, §5.1, Lemma 5.1 and, in its proof, the formula for the square of the normalized adjacency matrix (defined in §1.2); read in the published version on arXiv, <https://arxiv.org/abs/math/0406038v1>.

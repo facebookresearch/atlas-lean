@@ -363,7 +363,7 @@ lemma shb_supportLex_literal_P3_counterexample :
         (fun _ ↦ 1) 0 3 (shbK4DirectPath shbK4H (by decide)) <
       shb_rhoSupport (shbK4Graph shbK4G) (Real.artanh (2 / 3))
         (fun _ ↦ 1) 0 3
-        (shb_pathMapLe (shbK4Graph_mono shbK4H_subset_shbK4G)
+        (shb_pathMapLe (shbK4Graph_mono (Finset.ssubset_iff_subset_ne.mp shbK4H_ssubset_shbK4G).1)
           (shbK4DirectPath shbK4H (by decide))) := by
   have hx : 0 ≤ Real.artanh (2 / 3) :=
     Real.artanh_nonneg (by norm_num)

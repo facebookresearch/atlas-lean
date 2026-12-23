@@ -19,8 +19,15 @@ is not a CSS code.
 - [Logical Pauli operators of a stabilizer code](../stabilizer-formalism/logical-pauli-operators-of-a-stabilizer-code.md)
 - [CSS codeword](../css-codes/codeword.md)
 
+## Proof depends on
+
+- [Dimension of a stabilizer code](../stabilizer-codes/finrank-stabilizer-code.md): the dimension $2^{5-4}$, from four independent commuting generators that square to $I$.
+- [Pauli operators commute exactly when their symplectic product vanishes](../stabilizer-formalism/pauli-operators-commute-iff-symplectic-product-vanishes.md): the commutation claims, by the number of positions where an $X$ meets a $Z$.
+
+The other claims are finite checks on $M_1, \dots, M_4$, $\bar X$, $\bar Z$ and the sixteen elements of the stabilizer, with a CSS code read as in Preskill's Section 7.10: the stabilizer has generators that each have only $X$ and $I$ factors or only $Z$ and $I$ factors.
+
 ## Sources
 
-- D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 3.1, Table 4 (the stabilizer of the five-qubit code, its cyclic generators and logical operators).
+- D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 3.1, Table 4 (the four generators of the stabilizer of the five-qubit code).
 - J. Preskill, *Lecture Notes for Physics 229: Quantum Information and Computation*, Chapter 7 "Quantum Error Correction" (Caltech, 1998; https://www.preskill.caltech.edu/ph229/notes/chap7.pdf), Section 7.10, equations (7.148) and (7.152).
-- D. Gottesman, *Stabilizer codes and quantum error correction*, PhD thesis, California Institute of Technology (1997), arXiv:quant-ph/9705052, Section 3.3, Table 3.2 and equations (3.14)–(3.18).
+- D. Gottesman, *Stabilizer codes and quantum error correction*, PhD thesis, California Institute of Technology (1997), arXiv:quant-ph/9705052, Section 3.3, Table 3.2 (the generators with the logical operators $\bar X$ and $\bar Z$), the remark that the code is cyclic, and equations (3.14)–(3.18).

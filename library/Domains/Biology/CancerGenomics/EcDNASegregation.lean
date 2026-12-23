@@ -331,9 +331,6 @@ theorem hasDerivAt (k : ℕ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (N k) (-N k t + 2 * ∑' i, N i t * segregationProb i k) t :=
   (hN.hasDerivWithinAt k t ht.le).hasDerivAt (Ici_mem_nhds ht)
 
-theorem totalCount_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ totalCount N t :=
-  tsum_nonneg fun k => hN.nonneg k t ht
-
 /-- `e^t N_k(t)` is nondecreasing on `t ≥ 0`, so `N_k(s) ≤ e^T N_k(T)` for `0 ≤ s ≤ T`. -/
 private lemma le_exp_mul (k : ℕ) {s T : ℝ} (hs : 0 ≤ s) (hsT : s ≤ T) :
     N k s ≤ exp T * N k T := by
@@ -638,7 +635,7 @@ theorem monotoneOn_density_zero : MonotoneOn (density N 0) (Ici 0) := by
     fun t ht => ?_
   have ht' : 0 ≤ t := interior_subset ht
   have hρ : ∀ i, 0 ≤ density N i t := fun i =>
-    div_nonneg (hN.nonneg i t ht') (hN.totalCount_nonneg ht')
+    div_nonneg (hN.nonneg i t ht') (tsum_nonneg fun k => hN.nonneg k t ht')
   have hsum : Summable fun i => density N i t * segregationProb i 0 :=
     Summable.of_nonneg_of_le (fun i => mul_nonneg (hρ i) (segregationProb_nonneg i 0))
       (fun i => mul_le_of_le_one_right (hρ i) (segregationProb_le_one i 0))

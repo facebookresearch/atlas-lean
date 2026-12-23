@@ -18,13 +18,15 @@ is an isomorphism. The product is taken once over each distinct prime in $S$, a 
 
 ## Proof depends on
 
+
 - [Local lengths count composition factors with a given annihilator](factor-multiplicities.md), for the finite support and the factors that survive at each of its points.
 - [Id Of Bijective Smul](../../../../Algebra/not-yet-classified/localization-unit-iso/id-of-bijective-smul.md), for the localization that leaves a module unchanged when the denominators already act invertibly.
 - [Membership is detected at the maximal ideals](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/mem-of-forall-mem-localized-at-maximal.md), for detecting a zero kernel and a full image by localizing at maximal ideals.
+- [Localizing a finite-length factor at a different maximal ideal gives zero](distinct-maximal-localizations-vanish.md)
 
 ## Expansion
 
-The remaining inputs are localization of a finite product of modules, the comparison of a map with all its maximal localizations, and the vanishing of $(M_{\mathfrak m})_{\mathfrak p}$ for distinct maximal ideals $\mathfrak m,\mathfrak p$ in this finite-length setting. The proof applies these to the canonical map on p. 113.
+Two inputs remain: the canonical comparison from the localization of a finite product of modules to the product of their localizations, including the empty product, and the criterion that a linear map is an isomorphism if its localization at every maximal ideal is an isomorphism. The proof of Theorem (19.3) on p. 113 invokes (12.11) and (13.43), respectively, for these steps.
 
 ## Sources
 

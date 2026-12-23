@@ -11,7 +11,7 @@ module
 public import Mathlib.Data.List.Sort
 public import Mathlib.Data.Nat.Digits.Defs
 import Mathlib.Data.List.Induction
-import all Mathlib.Data.Nat.Digits.Lemmas
+import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 
@@ -670,6 +670,28 @@ private theorem diff_perm {l s : List ℕ} (h : l.Perm s) : kaprekarDiff l = kap
   rw [sorted_diff l _ List.sortedLE_insertionSort (h.trans hs.symm),
     sorted_diff s _ List.sortedLE_insertionSort hs.symm]
 
+/-- For all `n` and `α`, `kaprekarMap n α` is the Kaprekar difference of
+`Nat.digitsAppend 10 n α`: the decimal digits of `α`, padded with zeros to length `n` if they are
+fewer, and otherwise unchanged. -/
+private theorem kaprekarMap_eq_kaprekarDiff_digitsAppend (n α : ℕ) :
+    kaprekarMap n α = kaprekarDiff (Nat.digitsAppend 10 n α) := by
+  rw [kaprekarMap]
+  congr 1
+  rcases le_or_gt n (Nat.digits 10 α).length with h | h
+  · rw [Nat.digitsAppend_eq_digits_iff_le.mpr h, Nat.sub_eq_zero_of_le h, List.replicate_zero,
+      List.append_nil]
+  · have key : Nat.digitsAppend 10 n
+        (Nat.ofDigits 10 (Nat.digits 10 α ++ List.replicate (n - (Nat.digits 10 α).length) 0)) =
+          Nat.digits 10 α ++ List.replicate (n - (Nat.digits 10 α).length) 0 :=
+      (Nat.setInvOn_digitsAppend_ofDigits (by decide : 1 < 10) n).1
+        ⟨by rw [List.length_append, List.length_replicate]; omega, fun d hd => by
+          rcases List.mem_append.mp hd with hd | hd
+          · exact Nat.digits_lt_base (by decide) hd
+          · rw [(List.mem_replicate.mp hd).2]
+            decide⟩
+    rw [Nat.ofDigits_append_replicate_zero, Nat.ofDigits_digits] at key
+    exact key.symm
+
 private theorem Form.fixed (f : Form) (hv : f.Valid) :
     kaprekarMap f.word.length (kaprekarDiff f.word) = kaprekarDiff f.word := by
   obtain ⟨hf, hl⟩ := f.ends hv
@@ -694,8 +716,7 @@ private theorem Form.fixed (f : Form) (hv : f.Valid) :
       apply perm_of_digit_counts f.digits_lt (fun d hd => (hrange d hd).2.trans_lt (by decide))
       simpa only [input_count] using hc
     have hpad := padded_diff f.word 5 f.middle (p :: ps) (by simp) hord.sortedLE hinput hps
-    change kaprekarDiff (Nat.digitsAppend 10 f.word.length (kaprekarDiff f.word)) = _
-    rw [hpad]
+    rw [kaprekarMap_eq_kaprekarDiff_digitsAppend, hpad]
     exact diff_perm (hinput.trans hper).symm
 
 private abbrev Checked := ∀ big lo : ℕ, 0 < big → lo + big ≤ 9 →
@@ -796,7 +817,7 @@ private theorem fixed_form (checks : Checked) {n α : ℕ} (hα : α < 10 ^ n) (
   have hs : s.SortedLE := List.sortedLE_insertionSort
   have hperm : s.Perm l := List.perm_insertionSort _ _
   have hl : ∀ d ∈ l, d < 10 := fun d => Nat.lt_of_mem_digitsAppend (by decide : 1 < 10) n d
-  have hd : kaprekarDiff l = α := hfix
+  have hd : kaprekarDiff l = α := (kaprekarMap_eq_kaprekarDiff_digitsAppend n α).symm.trans hfix
   obtain ⟨c, m, qs, hs', hn⟩ := decompose hs.pairwise (by decide : 0 ≤ 9)
     (fun d h => ⟨Nat.zero_le _, Nat.le_of_lt_succ (hl d (hperm.mem_iff.mp h))⟩)
   have hls : l.Perm (pairedDigits c m qs) := hs' ▸ hperm.symm
@@ -831,9 +852,8 @@ private theorem fixed_form (checks : Checked) {n α : ℕ} (hα : α < 10 ^ n) (
 end kaprekarMap_fixed_iff
 
 open kaprekarMap_fixed_iff in
-set_option linter.unusedVariables false in
-/-- **Classification of decimal Kaprekar numbers.** Let $n \ge 3$ and $0 < \alpha < 10^n$. Then
-the Kaprekar map on $n$-digit strings fixes $\alpha$ if and only if $\alpha$ is the Kaprekar
+/-- **Classification of decimal Kaprekar numbers.** Let $n \in \mathbb{N}$ and $0 < \alpha < 10^n$.
+Then the Kaprekar map on $n$-digit strings fixes $\alpha$ if and only if $\alpha$ is the Kaprekar
 difference of some string $s$ of exactly $n$ decimal digits of one of the following five forms,
 where juxtaposition is concatenation, $(w)^k$ is the block $w$ repeated $k$ times, and in each
 form the exponents are chosen independently with $x, x_1, x_2 \ge 1$ and $y, y_1, y_2 \ge 0$:
@@ -845,8 +865,9 @@ The witness string must have length $n$: $495$ is the Kaprekar difference of $(4
 Kaprekar map on $4$-digit strings sends $495$ to $9081$.
 
 Source: Haruo Iwasaki, *A New Classification of the Kaprekar Numbers*, The Fibonacci Quarterly
-62 (2024), Article iwasaki06162024-ASrev2, Theorem 3.1. -/
-public theorem kaprekarMap_fixed_iff {n α : ℕ} (hn : 3 ≤ n) (hα : α < 10 ^ n)
+62 (2024), Article iwasaki06162024-ASrev2, Theorem 3.1.
+The hypothesis $n \ge 3$ is dropped here because the proof does not use it. -/
+public theorem kaprekarMap_fixed_iff {n α : ℕ} (hα : α < 10 ^ n)
     (hα0 : α ≠ 0) :
     kaprekarMap n α = α ↔
       ∃ s : List ℕ, s.length = n ∧ kaprekarDiff s = α ∧
@@ -867,7 +888,7 @@ public theorem kaprekarMap_fixed_iff {n α : ℕ} (hn : 3 ≤ n) (hα : α < 10 
   · intro h
     obtain ⟨f, hv, hp⟩ := fixed_form checks hα hα0 h
     refine ⟨f.word, hp.length_eq.trans (Nat.length_digitsAppend (by decide) n hα),
-      (diff_perm hp).trans h, ?_⟩
+      (diff_perm hp).trans ((kaprekarMap_eq_kaprekarDiff_digitsAppend n α).symm.trans h), ?_⟩
     cases f with
     | one x => exact Or.inl ⟨x, hv, rfl⟩
     | two y => exact Or.inr (.inl ⟨y, rfl⟩)

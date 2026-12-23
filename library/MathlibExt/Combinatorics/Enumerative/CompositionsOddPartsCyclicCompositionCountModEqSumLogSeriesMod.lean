@@ -432,7 +432,12 @@ private theorem cyclicCompositionCountMod_eq_sum_card (μ : ℕ → ℕ) (m q n 
 
 /-! ### Coefficients of the substituted logarithmic series -/
 
-private theorem coeff_logSeriesMod_subst (μ : ℕ → ℕ) (m s N : ℕ) :
+/-- Coefficients of `logSeriesMod` after substituting `partSeries`: for every `μ`, `m`, `s` and
+`N`, the coefficient of `x^N` in `L_{m,s}(j^μ(x))` is the sum, over `r ≤ N` with `r ≠ 0` and
+`r ≡ s (mod m)`, of `r⁻¹` times the coefficient of `x^N` in `j^μ(x)^r`.
+
+Derived here as a step toward `cyclicCompositionCountMod_eq_sum_logSeriesMod`. -/
+public theorem coeff_logSeriesMod_subst (μ : ℕ → ℕ) (m s N : ℕ) :
     coeff N ((logSeriesMod m s).subst (partSeries μ)) =
       ∑ r ∈ Finset.range (N + 1),
         if r ≠ 0 ∧ r % m = s % m then (r : ℚ)⁻¹ * coeff N (partSeries μ ^ r) else 0 := by
@@ -477,7 +482,14 @@ private theorem sum_residues_eq (μ : ℕ → ℕ) {m q : ℕ} (hm : 0 < m) (k N
   · intro h
     exact absurd (Finset.mem_range.mpr (Nat.mod_lt _ hm)) h
 
-private theorem cyclicCompositionCountMod_eq_sum_logSeriesMod_mult (μ : ℕ → ℕ) {m q : ℕ}
+/-- The cyclic count for an arbitrary multiplicity `μ`: for `q < m` and every `n`,
+`d(ℕ_[μ], m, q; n)` equals the sum over divisors `k` of `n` and residues `0 ≤ s < m` with
+`k s ≡ q (mod m)` of `(φ(k)/k)` times the coefficient of `x^{n/k}` in `L_{m,s}(j^μ(x))`.
+
+Source: Bowman, *Compositions with an Odd Number of Parts, and Other
+Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
+Theorem 3, p. 9, and Section 5, first paragraph, p. 26 (`jis-2024-24.3.6-thm-3`). -/
+public theorem cyclicCompositionCountMod_eq_sum_logSeriesMod_mult (μ : ℕ → ℕ) {m q : ℕ}
     (hq : q < m) (n : ℕ) :
     (cyclicCompositionCountMod μ m q n : ℚ)
       = ∑ k ∈ n.divisors, ∑ s ∈ (Finset.range m).filter (fun s => k * s % m = q),

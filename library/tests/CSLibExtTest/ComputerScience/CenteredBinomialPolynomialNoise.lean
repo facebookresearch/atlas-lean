@@ -120,7 +120,7 @@ theorem noise_tail_union_bound :
         (1 : ℝ) < |((((ω (i, j)) : ZMod 5).valMinAbs : ℝ))|} ≤
       6 * (centeredBinomial 2).toMeasure {z : ℤ | (1 : ℝ) < |(z : ℝ)|} := by
   obtain ⟨h1, -, -, -⟩ := centeredBinomial_polynomial_noise_tail testMeasure 2 testCoeffs
-    test_indep test_law (by decide : 2 * ((2 : ℕ+) : ℕ) < 5) 1 (by norm_num : (0 : ℝ) ≤ 1)
+    test_law (by decide : 2 * ((2 : ℕ+) : ℕ) < 5) 1 (by norm_num : (0 : ℝ) ≤ 1)
     (q := 5)
   have h23 : ((2 : ℕ) : ℝ≥0∞) * ((3 : ℕ) : ℝ≥0∞) = 6 := by
     rw [← Nat.cast_mul]
@@ -156,7 +156,7 @@ theorem noise_tail_concrete :
       ENNReal.ofReal (2 * ((2 : ℕ) : ℝ) * ((3 : ℕ) : ℝ) *
         Real.exp (-((1 : ℝ) ^ 2) / ((2 : ℕ+) : ℝ))) := by
   obtain ⟨h1, h2, -, -⟩ := centeredBinomial_polynomial_noise_tail testMeasure 2 testCoeffs
-    test_indep test_law (by decide : 2 * ((2 : ℕ+) : ℕ) < 5) 1 (by norm_num : (0 : ℝ) ≤ 1)
+    test_law (by decide : 2 * ((2 : ℕ+) : ℕ) < 5) 1 (by norm_num : (0 : ℝ) ≤ 1)
     (q := 5)
   exact h1.trans h2
 
@@ -165,7 +165,7 @@ theorem coeffs_bounded_ae :
     ∀ᵐ ω ∂testMeasure, ∀ (i : Fin 2) (j : Fin 3),
       ((((ω (i, j)) : ZMod 5).valMinAbs : ℤ)) ∈ Set.Icc (-2) 2 := by
   obtain ⟨-, -, h3, h4⟩ := centeredBinomial_polynomial_noise_tail testMeasure 2 testCoeffs
-    test_indep test_law (by decide : 2 * ((2 : ℕ+) : ℕ) < 5) 1 (by norm_num : (0 : ℝ) ≤ 1)
+    test_law (by decide : 2 * ((2 : ℕ+) : ℕ) < 5) 1 (by norm_num : (0 : ℝ) ≤ 1)
     (q := 5)
   filter_upwards [h3, h4] with ω h3ω h4ω
   intro i j
@@ -208,7 +208,7 @@ theorem noise_tail_empty_bound :
       ENNReal.ofReal (2 * ((0 : ℕ) : ℝ) * ((3 : ℕ) : ℝ) *
         Real.exp (-((1 : ℝ) ^ 2) / ((2 : ℕ+) : ℝ))) := by
   obtain ⟨h1, h2, -, -⟩ := centeredBinomial_polynomial_noise_tail testMeasure0 2 testCoeffs0
-    test_indep0 test_law0 (by decide : 2 * ((2 : ℕ+) : ℕ) < 5) 1 (by norm_num : (0 : ℝ) ≤ 1)
+    test_law0 (by decide : 2 * ((2 : ℕ+) : ℕ) < 5) 1 (by norm_num : (0 : ℝ) ≤ 1)
     (q := 5)
   exact h1.trans h2
 

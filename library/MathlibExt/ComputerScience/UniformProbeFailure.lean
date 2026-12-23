@@ -151,14 +151,16 @@ bounded by `exp (-ε * k)`. Success within these probes has positive probability
 conditional expectation of the one-based first-free index is at most `ε⁻¹`.
 
 The slots of the subarray are `Fin n`; the single fixed finset `free` encodes that the subarray
-is unchanged. Measurability is made explicit for the probability-space formulation.
+is unchanged. Measurability is made explicit for the probability-space formulation. Only
+`0 < ε` and `ε = |free| / n` are assumed: they force `n ≠ 0` and `ε ≤ 1`, and the independence of
+the probes makes `μ` a probability measure.
 
 Source: Martín Farach-Colton, Andrew Krapivin, and William Kuszmaul,
 *Optimal Bounds for Open Addressing Without Reordering*, FOCS 2024, arXiv:2501.02305. -/
 public theorem uniformProbes_failure_and_conditional_mean
-    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (n k : ℕ) (hn : 0 < n) (hk : 1 ≤ k) (free : Finset (Fin n)) (ε : ℝ)
-    (hε_pos : 0 < ε) (hε_le_one : ε ≤ 1)
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (n k : ℕ) (hk : 1 ≤ k) (free : Finset (Fin n)) (ε : ℝ)
+    (hε_pos : 0 < ε)
     (hε_fraction : ε = (free.card : ℝ) / (n : ℝ))
     (probe : Fin k → Ω → Fin n) (hprobe : ∀ i, Measurable (probe i))
     (huniform : ∀ i, μ.map (probe i) = Measure.uniformOfFinset Finset.univ)
@@ -172,6 +174,16 @@ public theorem uniformProbes_failure_and_conditional_mean
         ∂cond μ success) ≤ ε⁻¹
     := by
   classical
+  have : IsProbabilityMeasure μ := hindep.isProbabilityMeasure
+  -- `ε = |free| / n > 0` forces `n ≠ 0` (division by zero gives `0`) and `ε ≤ 1`.
+  have hn : 0 < n := Nat.pos_of_ne_zero fun h => by
+    subst h
+    simp only [Nat.cast_zero, div_zero] at hε_fraction
+    linarith
+  have hε_le_one : ε ≤ 1 := by
+    rw [hε_fraction]
+    exact div_le_one_of_le₀
+      (by exact_mod_cast free.card_le_univ.trans_eq (Fintype.card_fin n)) (Nat.cast_nonneg n)
   let q := 1 - ε
   let F (j : ℕ) : Set Ω := {ω | ∀ i : Fin k, i.val < j → probe i ω ∉ free}
   let E (i : Fin k) : Set Ω :=

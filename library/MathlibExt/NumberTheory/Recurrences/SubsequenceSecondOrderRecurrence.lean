@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.LucasSequence
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
 
 /-!
 # Subsequences of a second-order linear recurrence
@@ -25,6 +26,9 @@ The recurrence is proved in the form `w (n + 2 * t) + Q ^ t * w n = V_t * w (n +
 induction on `t`, and the discriminant identity follows from `V_t = 2 * U_(t+1) - P * U_t` and
 Cassini's identity for `U`.
 -/
+
+open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
+  (lucasV_eq_two_mul_lucasU_add_one_sub)
 
 namespace MetaMathlibExt
 
@@ -62,27 +66,6 @@ private theorem subsequence_secondOrderRecurrence_add_two_mul
     rw [show n + 2 * (t + 2) = n + 2 * t + 4 by ring, show n + (t + 2) = n + t + 2 by ring, hV]
     linear_combination hA + params.p * h1 - params.q * h0 + params.q ^ (t + 1) * hB
 
-/-- The companion sequence in terms of the first: `V_n = 2 U_(n+1) - P U_n`. -/
-private theorem subsequence_secondOrderRecurrence_lucasV_eq
-    (params : LucasSequenceParams) (n : ℕ) :
-    lucasV params n = 2 * lucasU params (n + 1) - params.p * lucasU params n := by
-  induction n using Nat.twoStepInduction with
-  | zero => simp [lucasV, lucasU]
-  | one =>
-    simp only [lucasV, lucasU]
-    ring
-  | more n ih0 ih1 =>
-    have ih1' : lucasV params (n + 1) =
-        2 * lucasU params (n + 2) - params.p * lucasU params (n + 1) := ih1
-    have hV : lucasV params (n + 2) =
-        params.p * lucasV params (n + 1) - params.q * lucasV params n := rfl
-    have hU3 : lucasU params (n + 3) =
-        params.p * lucasU params (n + 2) - params.q * lucasU params (n + 1) := rfl
-    have hU2 : lucasU params (n + 2) =
-        params.p * lucasU params (n + 1) - params.q * lucasU params n := rfl
-    change lucasV params (n + 2) = 2 * lucasU params (n + 3) - params.p * lucasU params (n + 2)
-    linear_combination hV + params.p * ih1' - params.q * ih0 - 2 * hU3 + params.p * hU2
-
 -- Both identities also hold for `t = 0`; the hypothesis `ht` is kept from the source's statement.
 set_option linter.unusedVariables false in
 /-- **Subsequences of a second-order linear recurrence.** Let $(P, Q)$ be Lucas sequence
@@ -116,7 +99,7 @@ public theorem subsequence_secondOrderRecurrence
     rw [show t * n + r + 2 * t = t * (n + 2) + r by ring,
       show t * n + r + t = t * (n + 1) + r by ring] at h
     linear_combination h
-  · have hV := subsequence_secondOrderRecurrence_lucasV_eq params t
+  · have hV := lucasV_eq_two_mul_lucasU_add_one_sub params t
     have hC := lucasU_cassini params t
     have hU : lucasU params (t + 2) =
         params.p * lucasU params (t + 1) - params.q * lucasU params t := rfl

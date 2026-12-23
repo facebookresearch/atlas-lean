@@ -20,7 +20,10 @@ View the predictors trained on growing prefixes as an online learner: on an i.i.
 
 ## Depends on
 
-- [Permutation-invariant learners and leave-one-out error](permutation-invariant-learner-leave-one-out.md)
+- [Permutation-invariant learners](is-permutation-invariant.md)
+- [Leave-one-out risk for a general loss](../../../../generalization-bounds-and-concentration/algorithmic-stability/leave-one-out-risk.md)
+- [Leave-one-out error for zero-one loss](leave-one-out-error.md)
+- [Expected risk](../../../../generalization-bounds-and-concentration/risk.md)
 - [One-inclusion hypergraphs, orientations and out-degree](../list-learning-and-multiclass-pseudo-cubes/one-inclusion-hypergraph.md)
 - [The realizable distribution family](../../../sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/realizable-family.md)
 - [Partial concept classes and their VC and Littlestone dimensions](../partial-concept-classes-and-disambiguation/partial-concept-class.md)

@@ -1,1 +1,1 @@
-{"module": "Mathlib/LinearAlgebra/Matrix/SemiringInverse", "title": "Nonsingular matrices over semirings", "to": "LinearAlgebra/matrix-algebra/invertible-matrices"}
+{"module": "Mathlib/LinearAlgebra/Matrix/SemiringInverse", "title": "One-sided inverses of square matrices over commutative semirings", "to": "LinearAlgebra/matrix-algebra/invertible-matrices"}
