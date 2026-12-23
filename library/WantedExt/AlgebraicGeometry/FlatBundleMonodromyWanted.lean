@@ -29,11 +29,6 @@ open scoped Manifold ContDiff
 
 variable {M : Type} [TopologicalSpace M]
 
-/-- Local coefficient-frame sections give the actual normalized stalk coordinates. -/
-def_wanted native_local_system_stalk_coordinates (G : CoefficientSheaf (M := M))
-    (U : Opens M) (r : ℕ) (F : LocalCoefficientFrame G U r) (x : M) (hx : x ∈ U) :
-  LocalStalkCoordinates F x hx
-
 /-- The same actual locally constant sheaf has native path-groupoid transport fixed on every local path. -/
 def_wanted native_local_system_monodromy (G : CoefficientSheaf (M := M))
     (h : LocallyConstantFinite G) : StalkMonodromySource G
