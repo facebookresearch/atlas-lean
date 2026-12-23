@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/termination-analysis/probabilistic-termination/phors-termination-probability.md"}], "id": "af_78fb76c564a57aca7391a9e2", "object": [{"location": {"declaration": "Cslib.Languages.PHORS.Scheme.terminationProbability"}}]}
