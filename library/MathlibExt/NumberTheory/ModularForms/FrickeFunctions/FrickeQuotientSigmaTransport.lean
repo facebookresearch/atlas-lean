@@ -210,11 +210,6 @@ private theorem ev_sum {ι : Type*} (t : (Fin 2 → ZMod N) → (Fin 2 →
   simp [ev, map_sum]
 
 include hL hW hfricke in
-private theorem mdifferentiable_fricke {v : Fin 2 →
-    ZMod N} (hv : v ≠ 0) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fricke v) :=
-  ModularForm.mdifferentiable_frickeFunction N L hL W hW fricke hfricke hv
-
-include hL hW hfricke in
 private theorem isBoundedAtImInfty_fricke {v : Fin 2 →
     ZMod N} (hv : v ≠ 0) : IsBoundedAtImInfty (fricke v * Δ) :=
   ModularForm.isBoundedAtImInfty_frickeFunction_mul_discriminant N L hL W hW fricke hfricke hv
@@ -249,7 +244,7 @@ private theorem mdifferentiable_gen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod 
     (o : Idx N) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (gen fricke jf t o) := by
   cases o with
   | none => exact mdifferentiable_jf jf hjf
-  | some v => exact mdifferentiable_fricke L hL W hW fricke hfricke (ht v.1 v.2)
+  | some v => exact mdifferentiable_frickeFunction _ L hL W hW fricke hfricke (ht v.1 v.2)
 
 include hL hW hfricke hjf in
 private theorem mdifferentiable_ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v,
@@ -550,8 +545,8 @@ private theorem tRel_fricke {v : Fin 2 → ZMod N} (hv : v ≠ 0) : TRel (N :=
   have hv' : ds s v ≠ 0 := ds_ne_zero hs hv
   obtain ⟨hp, hm⟩ := periodic_fricke L hL W hW fricke hfricke K hK hv
   obtain ⟨hp', hm'⟩ := periodic_fricke L hL W hW fricke hfricke K hK hv'
-  refine ⟨mdifferentiable_fricke L hL W hW fricke hfricke hv,
-      mdifferentiable_fricke L hL W hW fricke hfricke hv',
+  refine ⟨mdifferentiable_frickeFunction _ L hL W hW fricke hfricke hv,
+      mdifferentiable_frickeFunction _ L hL W hW fricke hfricke hv',
     1, ?_, ?_, ?_⟩
   · rw [pow_one]; exact ⟨hp, isBoundedAtImInfty_fricke L hL W hW fricke hfricke hv, hm⟩
   · rw [pow_one]; exact ⟨hp', isBoundedAtImInfty_fricke L hL W hW fricke hfricke hv', hm'⟩

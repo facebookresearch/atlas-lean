@@ -34,6 +34,7 @@ import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1Mul
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductFourthTwoDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.NumberTheory.ArithmeticFunction.FourTriangularNumbers
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
@@ -414,20 +415,8 @@ private lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (congrFun hz n)
   simpa [c, sub_eq_zero] using hc
 
-private lemma norm_pow_lt_one {q : ℂ} (h : ‖q‖ < 1) {k : ℕ} (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
-  rw [norm_pow]
-  exact pow_lt_one₀ (norm_nonneg _) h hk
-
-private lemma euler_ne_zero {q : ℂ} (h : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
-  rw [eulerFunction_eq_tprod h]
-  simp_rw [sub_eq_add_neg]
-  apply tprod_one_add_ne_zero_of_summable
-  · intro n he
-    have he' : q ^ (n + 1) = 1 := by linear_combination -he
-    have := pow_lt_one₀ (norm_nonneg q) h (Nat.succ_ne_zero n)
-    rwa [← norm_pow, he', norm_one, lt_self_iff_false] at this
-  · simpa [pow_succ, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) h).mul_right ‖q‖
+open MetaMathlibExt.one_div_f1_pow_four_eight_twelve_two_dissection (euler_ne)
+open MetaMathlibExt.f1_mul_f3_two_dissection (norm_pow_lt_one)
 
 private lemma qPochhammerInfRaw_eq_eulerFunction {q : ℂ} (h : ‖q‖ < 1) :
     QPochhammer.qPochhammerInfRaw q q = eulerFunction q := by
@@ -456,9 +445,9 @@ private lemma six_cube_nine_six_ps :
       qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide : (6 : ℕ) ≠ 0)),
       qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide : (9 : ℕ) ≠ 0)),
       qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide : (18 : ℕ) ≠ 0))] at hd
-    have n3 := euler_ne_zero (norm_pow_lt_one hq (by decide : (3 : ℕ) ≠ 0))
-    have n9 := euler_ne_zero (norm_pow_lt_one hq (by decide : (9 : ℕ) ≠ 0))
-    have n18 := euler_ne_zero (norm_pow_lt_one hq (by decide : (18 : ℕ) ≠ 0))
+    have n3 := euler_ne (norm_pow_lt_one hq (by decide : (3 : ℕ) ≠ 0))
+    have n9 := euler_ne (norm_pow_lt_one hq (by decide : (9 : ℕ) ≠ 0))
+    have n18 := euler_ne (norm_pow_lt_one hq (by decide : (18 : ℕ) ≠ 0))
     field_simp at hd
     simp only [id_eq]
     linear_combination hd
@@ -683,9 +672,9 @@ private lemma phi_neg_norm_three_ps :
             (E6 * E9 ^ 3 - ω ^ 2 * (2 * q * E3 * E18 ^ 3))) := by
           rw [hprod]; ring
       _ = P2 * ((E6 * E9 ^ 3) ^ 3 - (2 * q * E3 * E18 ^ 3) ^ 3) := by rw [hcube]
-  have n6 : E6 ≠ 0 := euler_ne_zero (norm_pow_lt_one hq (by decide : (6 : ℕ) ≠ 0))
-  have n9 : E9 ≠ 0 := euler_ne_zero (norm_pow_lt_one hq (by decide : (9 : ℕ) ≠ 0))
-  have n18 : E18 ≠ 0 := euler_ne_zero (norm_pow_lt_one hq (by decide : (18 : ℕ) ≠ 0))
+  have n6 : E6 ≠ 0 := euler_ne (norm_pow_lt_one hq (by decide : (6 : ℕ) ≠ 0))
+  have n9 : E9 ≠ 0 := euler_ne (norm_pow_lt_one hq (by decide : (9 : ℕ) ≠ 0))
+  have n18 : E18 ≠ 0 := euler_ne (norm_pow_lt_one hq (by decide : (18 : ℕ) ≠ 0))
   have hP1 : P1 = E3 ^ 4 / E9 := eq_div_of_mul_eq n9 hnorm1
   have hP2 : P2 = E6 ^ 4 / E18 := eq_div_of_mul_eq n18 hnorm2
   rw [hP1, hP2] at hprod2
@@ -1552,7 +1541,7 @@ private lemma psiSeries_mul_f1 : psiSeries * 𝔣 1 = 𝔣 2 ^ 2 := by
   refine (hpsi_rep.mul h1).eq_of_eval (h2.pow 2) fun q _ hq => ?_
   rw [qPochhammerInfRaw_eq_eulerFunction hq,
     qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq two_ne_zero)]
-  exact div_mul_cancel₀ _ (euler_ne_zero hq)
+  exact div_mul_cancel₀ _ (euler_ne hq)
 
 private lemma coeff_psiSeries_pow_four (n : ℕ) :
     coeff n (psiSeries ^ 4) = ∑ d ∈ Nat.divisors (2 * n + 1), (d : ℤ) := by

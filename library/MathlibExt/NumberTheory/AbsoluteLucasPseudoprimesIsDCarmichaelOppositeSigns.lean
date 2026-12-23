@@ -41,37 +41,6 @@ namespace MetaMathlibExt
 
 section Helpers
 
-private lemma coprime_traces {D : ℤ} (hD : D % 4 = 0 ∨ D % 4 = 1) :
-    ∃ B : ℤ, ∀ t : ℤ, ∃ Q : ℤ,
-      (B + 4 * D * t) ^ 2 - 4 * Q = D ∧ IsCoprime (B + 4 * D * t) Q := by
-  let d := D / 4
-  rcases hD with h | h
-  · have hd : D = 4 * d := by dsimp [d]; omega
-    refine ⟨2 * (1 + d), fun t => ?_⟩
-    let u := 1 + d * (1 + 8 * t)
-    have hu : 2 * (1 + d) + 4 * D * t = 2 * u := by rw [hd]; dsimp [u]; ring
-    rw [hu]
-    refine ⟨u ^ 2 - d, by rw [hd]; ring, IsCoprime.mul_left ?_ ?_⟩
-    · rw [Int.isCoprime_two_left, Int.odd_iff]
-      dsimp [u]
-      have hd2 : d % 2 = 0 ∨ d % 2 = 1 := by omega
-      rcases hd2 with h2 | h2 <;> simp [Int.sub_emod, Int.add_emod, Int.mul_emod, pow_two, h2]
-    · have hc : IsCoprime u d := by simp [u, isCoprime_one_left]
-      simpa only [pow_two, IsCoprime.mul_sub_left_right_iff] using hc
-  · have hd : D = 4 * d + 1 := by dsimp [d]; omega
-    refine ⟨1, fun t => ?_⟩
-    let P := 1 + 4 * D * t
-    let Q := -d + 2 * D * t + 4 * D ^ 2 * t ^ 2
-    have hdisc : P ^ 2 - 4 * Q = D := by dsimp [P, Q]; linear_combination -hd
-    refine ⟨Q, hdisc, ?_⟩
-    have hc : IsCoprime P D := by
-      dsimp [P]
-      rw [show 4 * D * t = D * (4 * t) by ring]
-      simp [isCoprime_one_left]
-    obtain ⟨a, b, hab⟩ := hc
-    refine ⟨a + b * P, -4 * b, ?_⟩
-    linear_combination hab + b * hdisc
-
 private lemma lucas_even_mod (s : LucasSequenceParams) {m : ℕ}
     (hP : (s.p : ZMod m) ^ 2 = 0) (k : ℕ) :
     (lucasU s (2 * k + 2) : ZMod m) = (k + 1 : ℕ) * s.p * (-s.q : ZMod m) ^ k ∧
@@ -103,7 +72,7 @@ private lemma carmichael_squarefree {D : ℤ} {n : ℕ} (h : IsDCarmichael D n) 
   have h4 : IsCoprime (4 : ℤ) n := by
     have ht : IsCoprime (2 : ℤ) n := Int.isCoprime_two_left.mpr (by exact_mod_cast h.2.1)
     simpa using ht.mul_left ht
-  obtain ⟨B, hB⟩ := coprime_traces h.1
+  obtain ⟨B, hB⟩ := isDCarmichael_mul_iff.trace_progression h.1
   obtain ⟨u, v, huv⟩ := h4.mul_left hc
   let r : ℤ := ∏ q ∈ n.primeFactors, (q : ℤ)
   let t := u * (r - B)

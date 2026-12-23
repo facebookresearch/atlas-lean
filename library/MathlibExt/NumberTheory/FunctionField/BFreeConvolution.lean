@@ -83,18 +83,7 @@ private theorem quotient_quotient {a f : F[X]} (ha : a.Monic) (hf : f.Monic) (ha
     congrArg (· /ₘ (f /ₘ a)) (by rw [mul_comm, mul_quotient ha haf])
   _ = a := mul_divByMonic_cancel_left _ (monic_quotient ha hf haf)
 
-private theorem kappaPow_monic (κ : F[X] → ℕ) (r : F[X]) : (kappaPow κ r).Monic := by
-  classical
-  apply monic_multiset_prod_of_monic
-  intro p hp
-  obtain rfl | hr := eq_or_ne r 0
-  · simp at hp
-  exact ((Polynomial.mem_normalizedFactors_iff hr).mp hp).2.1.pow _
-
-private theorem kappaPow_mul (κ : F[X] → ℕ) {r s : F[X]} (hr : r ≠ 0) (hs : s ≠ 0) :
-    kappaPow κ (r * s) = kappaPow κ r * kappaPow κ s := by
-  classical
-  simp [kappaPow, normalizedFactors_mul hr hs]
+open abs_sum_moebius_kappaPow_le (kappaPow_mul)
 
 public theorem dvd_of_dvd_kappaPow (κ : F[X] → ℕ) {p r : F[X]} (hp : Irreducible p)
     (h : p ∣ kappaPow κ r) : p ∣ r := by
@@ -292,7 +281,7 @@ public theorem monicDirichletConv_bFreeIndicator_moebius {F : Type*} [Field F]
       apply Finset.sum_congr rfl
       intro r hr
       let a := kappaPow κ r
-      have ha : a.Monic := kappaPow_monic κ r
+      have ha : a.Monic := abs_sum_moebius_kappaPow_le.kappaPow_monic κ r
       have haf : a ∣ f := ((mem_kappaDivisors hκ).mp hr).2
       have he : f /ₘ a = 1 ↔ a = f := by
         refine ⟨fun h => ?_, fun h => ?_⟩

@@ -68,10 +68,6 @@ private lemma pow_rel {i j k : ℤ} (hj : j = i + 1) (hk : k = i + 2) :
   rw [hj, hk]
   linarith
 
-private lemma value_insert_of_notMem {S : Finset ℤ} {a : ℤ} (ha : a ∉ S) :
-    basePhiValue (insert a S) = φ ^ a + basePhiValue S :=
-  Finset.sum_insert ha
-
 private lemma value_erase {S : Finset ℤ} {i : ℤ} (hi : i ∈ S) :
     basePhiValue (S.erase i) = basePhiValue S - φ ^ i := by
   rw [basePhiValue, basePhiValue, ← Finset.add_sum_erase S _ hi]
@@ -88,7 +84,7 @@ private lemma value_lt_of_le {S : Finset ℤ} {k : ℤ} (hS : ∀ i ∈ S, i ≤
       have := ha i hi
       omega
     have hak : a ≤ k := hS a (Finset.mem_insert_self a s)
-    rw [value_insert_of_notMem has]
+    rw [value_insert has]
     calc φ ^ a + basePhiValue s < φ ^ a + φ ^ (a - 1 + 2) := by linarith
       _ = φ ^ (a + 2) := by rw [pow_rel (i := a) (j := a + 1) rfl rfl]; ring_nf
       _ ≤ φ ^ (k + 2) := zpow_le_iff.mpr (by omega)
@@ -311,7 +307,7 @@ private lemma evenSet_zero (A : ℤ) : evenSet A 0 = {{A, A - 1, A - 2}} := by
     refine ⟨fun i hi => ?_, ?_, ?_⟩
     · simp only [Finset.mem_insert, Finset.mem_singleton] at hi
       omega
-    · rw [value_insert_of_notMem (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
+    · rw [value_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
         basePhiValue, Finset.sum_pair (by omega),
         pow_rel (i := A - 2) (j := A - 1) (k := A) (by ring) (by ring)]
     · rw [knott_iff_of_isLeast (m := A - 2) (by simp) (fun j hj => by
@@ -398,7 +394,7 @@ private lemma evenSet_succ (A : ℤ) (t : ℕ) :
         · omega
         · have := hle i hi
           omega
-      · rw [value_insert_of_notMem hnot, hv,
+      · rw [value_insert hnot, hv,
           pow_rel (i := A + 2 * t) (j := A + 2 * t + 1) rfl rfl]
         ring
       · refine knott_insert hK ?_
@@ -445,7 +441,7 @@ private lemma value_Icc (lo : ℤ) (d : ℕ) :
       simp only [Finset.mem_insert, Finset.mem_Icc]
       push_cast
       omega
-    rw [he, value_insert_of_notMem (by simp), ih,
+    rw [he, value_insert (by simp), ih,
       pow_rel (i := lo + d) (j := lo + 1 + d) (k := lo + 1 + (d + 1 : ℕ)) (by ring)
         (by push_cast; ring)]
     ring
@@ -619,7 +615,7 @@ private lemma oddSet_succ (B : ℤ) (t : ℕ) :
         · omega
         · have := hle i hi
           omega
-      · rw [value_insert_of_notMem hnot, hv,
+      · rw [value_insert hnot, hv,
           pow_rel (i := B + 2 * t + 1) (j := B + 2 * t + 2) (k := B + 2 * t + 2 + 1)
             (by ring) (by ring)]
         ring
