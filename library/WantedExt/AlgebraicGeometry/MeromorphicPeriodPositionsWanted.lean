@@ -132,13 +132,6 @@ variable (G : Over (Spec (.of E.field))) [GrpObj G]
   (left : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).left)
   (right : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).right)
 
-/-- Every original representation gives the actual computed period lattice image. -/
-public def_wanted representedPeriodLattice
-    [ReductiveGroupSchemeModels.IsReductive (Spec (.of E.field)) G]
-    (n : ℕ) (ρ : Representation E.field G n) :
-    PeriodGroupPositionModels.RepresentedLattice p K V.chart.refinement.untilt
-      V.scalar V.parameter G ρ
-        (periodElement p K R I A T D V d U Q B G H P Aq Bq F h C M left right)
 
 end SourcePeriods
 
