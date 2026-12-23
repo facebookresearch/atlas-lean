@@ -1,6 +1,6 @@
 # Classification of decimal Kaprekar numbers
 
-Let $n \ge 3$ and $0 < \alpha < 10^n$. Then
+Let $n \in \mathbb{N}$ and $0 < \alpha < 10^n$. Then
 the Kaprekar map on $n$-digit strings fixes $\alpha$ if and only if $\alpha$ is the Kaprekar
 difference of some string $s$ of exactly $n$ decimal digits of one of the following five forms,
 where juxtaposition is concatenation, $(w)^k$ is the block $w$ repeated $k$ times, and in each
@@ -14,4 +14,4 @@ Kaprekar map on $4$-digit strings sends $495$ to $9081$.
 
 ## Sources
 
-- Haruo Iwasaki, *A New Classification of the Kaprekar Numbers*, The Fibonacci Quarterly 62 (2024), Article iwasaki06162024-ASrev2, Theorem 3.1.
+- Haruo Iwasaki, *A New Classification of the Kaprekar Numbers*, The Fibonacci Quarterly 62 (2024), Article iwasaki06162024-ASrev2, Theorem 3.1. The hypothesis $n \ge 3$ is dropped here because the proof does not use it.
