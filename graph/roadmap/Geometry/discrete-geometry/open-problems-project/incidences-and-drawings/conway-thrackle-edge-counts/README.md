@@ -26,5 +26,5 @@ The straight-line case cannot exclude this configuration for arcs. Conversely, a
 ## Sources
 
 - [The Open Problems Project, problem 30](https://topp.openproblem.net/p30), statement and drawing convention.
-- L. Lovász, J. Pach, and M. Szegedy, [*On Conway’s Thrackle Conjecture*](https://doi.org/10.1007/PL00009322), *Discrete & Computational Geometry* 18 (1997), 369–376, §1 and Theorem 1.4; [author copy](https://lovasz.web.elte.hu/morepapers/thrackle.pdf), §1.
+- L. Lovász, J. Pach, and M. Szegedy, [*On Conway’s Thrackle Conjecture*](https://doi.org/10.1007/PL00009322), *Discrete & Computational Geometry* 18 (1997), 369–376, §1 and Theorem 1.4; author copy, §1.
 - R. Fulek and J. Pach, [*A computational approach to Conway’s thrackle conjecture*](https://doi.org/10.1016/j.comgeo.2011.02.001), *Computational Geometry* 44 (2011), 345–355, §§1–2; [proceedings edition](https://doi.org/10.1007/978-3-642-18469-7_21), author copy, §2, Lemma 5 and Figure 4 (not read; unverified).
