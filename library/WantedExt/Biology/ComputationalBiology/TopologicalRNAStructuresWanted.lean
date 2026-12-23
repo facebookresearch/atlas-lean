@@ -14,10 +14,7 @@ arc-length `λ` by their bivariate generating function `𝐃_g(x, y) = ∑ d_g(n
 (`Domains.Biology.ComputationalBiology.TopologicalRNAStructures.genFun`). This file states:
 
 * for `g ≥ 1`, the Huang–Reidys form of the shape series `𝐒_g` (Theorem 4);
-* for `g, λ, r ≥ 1` with `λ ≤ r + 1`: the shape decomposition
-  `𝐃_g = 𝐃_0 𝐒_g(w) = (𝐀 / 𝐁) 𝐂_g(z)` with `w = (x²y)^r 𝐃_0² / (1 - x²y - (x²y)^r (𝐃_0² - 1))`
-  and `z = (x²y)^r 𝐀 / 𝐁²`, where `𝐂_g` is `MetaMathlibExt.HarerZagier.chordSeries g`
-  (Theorem 7 and Corollary 2), the singular expansion of `𝐃_g` at
+* for `g, λ, r ≥ 1` with `λ ≤ r + 1`: the singular expansion of `𝐃_g` at
   `ρ(y)` with exponent `-(6g - 1)/2` and the coefficient asymptotics
   `[xⁿ] 𝐃_g(x, y) = c_g(y) n^{(6g-3)/2} ρ(y)^{-n} (1 + O(n⁻¹))` (Theorem 8), and the central
   limit theorem with speed `O(n^{-1/2})` for the number of arcs of a uniformly random genus-`g`
@@ -32,7 +29,9 @@ all large `n`, where `Φ` is the distribution function of the standard Gaussian 
 
 The genus-`0` functional equation `(x²y)^r 𝐃_0² - 𝐁 𝐃_0 + 𝐀 = 0` for `λ ≥ 1` and `r ≥ 1`
 (Theorem 5, equation (3)) is proved in
-`Domains.Biology.ComputationalBiology.TopologicalRNAStructuresGenusZero`. The Harer–Zagier form of
+`Domains.Biology.ComputationalBiology.TopologicalRNAStructuresGenusZero`. The shape decomposition is
+proved in `Domains.Biology.ComputationalBiology.TopologicalRNAStructuresShapeDecomposition`.
+The Harer–Zagier form of
 `𝐂_g` and the integrality of the coefficients `κ_g(n)` (Theorems 2 and 3) are stated in
 `WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted`.
 
@@ -69,27 +68,6 @@ arXiv:1606.06956 (2016), Theorem 4, attributed there to F. Huang and C. M. Reidy
 topological RNA structures*, Math. Biosci. 270 (2015). -/
 public theorem_wanted shapeSeries_eq_shapeFormula {g : ℕ} (hg : 1 ≤ g) :
     shapeSeries g = (shapeFormula g : PowerSeries ℚ)
-
-/-- **Shape decomposition of `𝐃_g`** (Li–Reidys 2016, Theorem 7 and Corollary 2, equations (7)
-and (9)): for `g ≥ 1`, `λ ≥ 1`, `r ≥ 1` and `λ ≤ r + 1`, in `ℚ⟦x, y⟧`,
-
-  `𝐃_g = 𝐃_0 𝐒_g((x²y)^r 𝐃_0² / (1 - x²y - (x²y)^r (𝐃_0² - 1)))`
-
-and
-
-  `𝐃_g = (𝐀 / 𝐁) 𝐂_g((x²y)^r 𝐀 / 𝐁²)`,
-
-where `𝐒_g` and `𝐂_g` are the generating functions of shapes and of linear chord diagrams of
-genus `g` (`shapeSeries g` and `MetaMathlibExt.HarerZagier.chordSeries g`), substituted by
-`PowerSeries.subst`.
-
-Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
-arXiv:1606.06956 (2016), Theorem 7, equation (7), and Corollary 2, equation (9). -/
-public theorem_wanted genFun_shape_decomposition {g lam r : ℕ} (hg : 1 ≤ g) (hlam : 1 ≤ lam)
-    (hr : 1 ≤ r) (hlr : lam ≤ r + 1) :
-    genFun g lam r = genFun 0 lam r * (shapeSeries g).subst (shapeArgument lam r) ∧
-      genFun g lam r = (polyA r : MvPowerSeries (Fin 2) ℚ) *
-        (polyB lam r : MvPowerSeries (Fin 2) ℚ)⁻¹ * (chordSeries g).subst (chordArgument lam r)
 
 /-- **Singular expansion of `𝐃_g`** (Li–Reidys 2016, Theorem 8, equations (10) and (11)): let
 `g ≥ 1`, `λ ≥ 1`, `r ≥ 1` and `λ ≤ r + 1`. There are a neighbourhood `U` of `1` in `ℂ` and
