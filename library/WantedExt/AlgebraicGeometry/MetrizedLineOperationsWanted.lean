@@ -17,7 +17,7 @@ public import MathlibExt.AlgebraicGeometry.MeasuredLinePointHeights
 
 Over a normed field, the tensor fibre comparison requires two line bundles, and the power
 comparison requires one line bundle and a natural exponent. The pullback comparison takes a
-morphism of schemes over the field. The tensor, dual and pullback metric requests each take
+morphism of schemes over the field. The dual and pullback metric requests each take
 the corresponding fibre comparison and metrics on the input lines; the dual request also fixes
 the representing dual.
 
@@ -43,10 +43,6 @@ open MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels
 
 variable (K : Type) [NormedField K] (X : Over (Spec (.of K)))
   (L M : X.left.Modules)
-
-/-- Construct tensor norms on the literal tensor line, normalized on every pure tensor. -/
-public def_wanted lineTensorMetric (F : TensorFibre K X L M)
-    (N : MetrizedLine K X L) (P : MetrizedLine K X M) : TensorMetric K X L M F N P
 
 /-- Scalar-extended native fibres retain every original residue-field unit. -/
 public def_wanted linePullbackFibre {Y : Over (Spec (.of K))} (f : Y ⟶ X) :
