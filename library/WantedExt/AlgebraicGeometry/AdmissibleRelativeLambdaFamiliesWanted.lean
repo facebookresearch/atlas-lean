@@ -341,33 +341,6 @@ def_wanted fixedQuotient
       lambda) :
     FixedQuotient X x n P V d H D Q T.toProjectiveBundleTheory F RP AP R
 
-/-- At λ = 1, an admissible family is a framed flat connection. Let $X$ be an integral, Noetherian,
-proper and projective complex variety, smooth of dimension $d$, with a complex point $x$ and an
-ample line bundle $H$, and let $n > 0$. Families over a complex scheme $S$ are framed rank-$n$
-relative λ-connections on $X \times S$ over $S$; admissibility (`IsAdmissible`) is taken for the
-given pullback system with its coherence, unit-fibre comparison and fibre tests, and the given
-dualizing complexes, proper pullbacks and characteristic class theory. Then for every complex scheme
-$S$ and every admissible family $E$ over $S$ with constant parameter $1$, there are a framed
-rank-$n$ relative λ-connection with parameter $1$, that is, an integrable relative connection
-(`FlatFamily`), and an isomorphism from the bundle of $E$ to its bundle carrying both connection
-operators of $E$ to its operators and the frame of $E$ to its frame (`OneFlatRealization`). -/
-def_wanted oneFlatRealization
-    (X : ComplexScheme) [IsComplexVariety X] (d : ℕ)
-    [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] [IsNoetherian X.left] [IsIntegral X.left]
-    (_projective : ProjectiveSpace.IsProjective X)
-    (x : scalarBase ⟶ X) (n : ℕ) (_rank : 0 < n)
-    (H : LineBundle X.left) (_ample : IsAmpleLine H)
-    (P : PullbackSystem X x n) (PC : PullbackCoherence X x n P)
-    (V : UnitFibreComparison X x n P)
-    [IsComplexVariety (unitProduct X)] [SmoothOfRelativeDimension d (unitProduct X).hom]
-    (F : FibreTests X x n P V d H)
-    (D : ∀ (Y : ComplexScheme) [IsComplexVariety Y], DualizingComplex (space Y))
-    (Q : ∀ {Y Z : ComplexScheme} [IsComplexVariety Y] [IsComplexVariety Z]
-      (f : Y ⟶ Z) [IsProper f.left], ProperPullback (spaceMap f))
-    (T : CharacteristicClassTheory D Q)
-    (S : ComplexScheme) (E : FixedFamily X x n P V d H D Q T.toProjectiveBundleTheory F 1 S) :
-    OneFlatRealization X x n P V d H D Q T.toProjectiveBundleTheory F E
-
 /-- The fibres over λ of the Hodge moduli spaces are the fixed-parameter moduli spaces. Let $X$ be
 an integral, Noetherian, proper and projective complex variety, smooth of dimension $d$, with a
 complex point $x$ and an ample line bundle $H$, and let $n > 0$. Families over a complex scheme $S$
