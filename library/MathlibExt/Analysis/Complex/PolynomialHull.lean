@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Basic.ENNReal.Basic
@@ -26,11 +25,16 @@ for every polynomial $P$ in one complex variable. The supremum is taken in $[0, 
 hence $0$ when $K$ is empty; the test polynomial $1$ gives $\widehat{\varnothing} = \varnothing$.
 
 Source: Jiří Lebl, *Guide to Cultivating Complex Analysis: Working the Complex Field*,
-version 1.10 (November 5, 2026), §9.3, Definition 9.3.1, p. 214
-(https://www.jirka.org/ca/ca.pdf). -/
-def_wanted polynomialHull (K : Set ℂ) (_hK : IsCompact K) :
+version 1.10 (November 5, 2026), §9.3, Definition 9.3.1, p. 214. -/
+def polynomialHull (K : Set ℂ) (_hK : IsCompact K) :
     { S : Set ℂ //
       ∀ z, z ∈ S ↔ ∀ P : Polynomial ℂ,
-        (‖P.eval z‖₊ : ℝ≥0∞) ≤ ⨆ w : ↥K, (‖P.eval (w : ℂ)‖₊ : ℝ≥0∞) }
+        (‖P.eval z‖₊ : ℝ≥0∞) ≤ ⨆ w : ↥K, (‖P.eval (w : ℂ)‖₊ : ℝ≥0∞) } := by
+  refine ⟨{z | ∀ P : Polynomial ℂ, ∃ M : ℝ≥0∞,
+    IsLUB (Set.range fun w : ↥K => (‖P.eval (w : ℂ)‖₊ : ℝ≥0∞)) M ∧ (‖P.eval z‖₊ : ℝ≥0∞) ≤ M}, ?_⟩
+  intro z
+  simp only [Set.mem_ofPred_eq]
+  refine forall_congr' fun P => ?_
+  exact ⟨fun ⟨_, hM, h⟩ => h.trans (hM.unique isLUB_iSup).le, fun h => ⟨_, isLUB_iSup, h⟩⟩
 
 end WantedExt.Analysis.PolynomialHullWanted
