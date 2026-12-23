@@ -18,7 +18,10 @@ so that $\hat f(\omega) \to f(\omega)$ in mean square for every $\omega \in [0, 
 
 ## Expansion
 
-The node needs: uniform asymptotic unbiasedness of periodogram ordinates at Fourier frequencies, with error controlled by the modulus of continuity of $f$; asymptotic uncorrelatedness of ordinates at distinct Fourier frequencies in $(0, \pi)$, with covariances $O(n^{-1})$ uniformly (using the fourth moment); and assembling the variance of the weighted average, where only diagonal terms survive at rate $\sum W_n(k)^2$. At $\omega = 0$, and at $\omega = \pi$ when $n$ is even (so that $\pi$ is a Fourier frequency), reflection $k \mapsto -k$ maps the band onto itself and $I_n(g + 2\pi k/n) = I_n(g - 2\pi k/n)$, so symmetric weights pair identical ordinates and double the variance. For odd $n$ the reflection about $\pi$ shifts the offsets by one and the endpoint variance depends on how the weights pair up, so that case is excluded.
+The remaining steps concern the variance:
+
+- Use the fourth moment of the innovations to bound the covariance of periodogram ordinates by $O(n^{-1})$ uniformly over distinct Fourier frequencies in $[0,\pi]$. Obtain uniform variance asymptotics for the individual ordinates, including the endpoints when present.
+- Assemble the variance of the weighted average at scale $\sum_k W_n(k)^2$. Account for coincident ordinates under reflection about $0$ for all $n$ and about $\pi$ for even $n$. At $\pi$ for odd $n$, bound the variance for mean-square consistency without prescribing a limit for the variance ratio.
 
 ## Depends on
 
@@ -28,6 +31,14 @@ The node needs: uniform asymptotic unbiasedness of periodogram ordinates at Four
 
 - [Asymptotic distribution of the periodogram](asymptotic-distribution-of-the-periodogram.md)
 - [Thomson's multitaper spectral estimator](../../../../InformationTheory/signal-processing/neural-time-frequency-and-spectral-analysis/thomson-multitaper-spectral-estimator.md)
+- [Mean and autocovariance of a two-sided linear process](autocovariance-of-a-two-sided-linear-process.md)
+- [Convolution theorem for the discrete-time Fourier transform](../../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/dtft-l1-conv.md) for the spectrum of the filter applied to white noise.
+- [Continuity in real frequency](../../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/continuous-dtft-real.md) for the variation of the spectrum across the averaging band.
+- [Expected periodogram as a Fejér convolution](expected-periodogram-as-a-fejer-convolution.md) with $\nu=\omega/(2\pi)$ and $S(\nu)=2\pi f(\omega)$.
+- [Cesàro–Fourier means are convolutions with the Fejér kernel](../../../../Analysis/harmonic-analysis/fourier-series/summability-kernels/fej-r-kernel-and-fej-r-s-theorem/cesaro-mean-eq-fejer-convolution.md)
+- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../../../../Analysis/harmonic-analysis/fourier-series/summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md) for uniform control of the bias of the individual ordinates.
+- [Diagonal and off-diagonal terms in the variance of a finite sum](../../../moments/variances-and-covariances/centering-and-variance-of-finite-sums/variance-sum-eq-sum-variance-add.md)
+- [Bias–variance decomposition of the mean squared error](../../../statistical-estimation/bias-and-mean-squared-error-of-estimators/mean-squared-error-eq-variance-add-sq-bi.md)
 
 ## Sources
 
