@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# Succinct 3SAT is NEXP-complete
+# Succinct 3SAT: definitions
 
 Source:
 C. H. Papadimitriou, Computational Complexity, Addison-Wesley, 1994, Theorem 20.3 (succinct
@@ -16,10 +16,8 @@ representations of graphs", Information and Control 71 (1986), 181-185.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
-public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
 
 @[expose] public section
@@ -30,22 +28,21 @@ open Cslib.Complexity.Classes
 open MetaMathlibExt.ComplexityTheory
 
 /-!
-# Succinct 3SAT is NEXP-complete
+# Succinct 3SAT: definitions
 
 A *succinctly described* 3CNF formula with `2 ^ n` clauses over `2 ^ n` variables is given
 by an ordinary circuit `C` with `n + 2` inputs: on input `(i, j)` (clause index `i` in `n`
 bits, literal position `j ∈ {0, 1, 2}` in `2` bits), `C` outputs `n + 1` bits, the first `n`
 giving the variable index of the `j`-th literal of clause `i` and the last giving its
 polarity (`true` positive, `false` negated). The problem asks whether the formula is
-satisfiable. It is `NEXP`-complete: guessing the exponentially long assignment and checking
-the exponentially many clauses takes nondeterministic exponential time. The descriptor
-must be valid (`s3WellFormed`): `C` has at least `n + 1` gates (so the `n + 1` outputs
-exist), every gate has the right arity and shape for its kind, every input gate
-references an input `< n + 2`, and every non-input gate references only strictly
-earlier gates. Without this, missing outputs would silently read as `false`: e.g.
-`C = []` would describe three copies of the negative literal on variable `0` in
-every clause, so `(n, [])` would be accepted for every `n`, although it is not a
-valid succinct-3SAT descriptor.
+satisfiable (`succinctThreeSatDec`). The descriptor must be valid (`s3WellFormed`): `C` has at
+least `n + 1` gates (so the `n + 1` outputs exist), every gate has the right arity and shape for
+its kind, every input gate references an input `< n + 2`, and every non-input gate references only
+strictly earlier gates. Without this, missing outputs would silently read as `false`: e.g.
+`C = []` would describe three copies of the negative literal on variable `0` in every clause, so
+`(n, [])` would be accepted for every `n`, although it is not a valid succinct-3SAT descriptor.
+
+`CSLibExt.Complexity.KeyTheorems.SuccinctThreeSAT` proves that this problem is `NEXP`-complete.
 -/
 
 /-- **Encoded gates.** An encoded gate is a pair $(k, r)$ of a natural number $k$, the kind of
@@ -143,16 +140,5 @@ noncomputable def succinctThreeSatDec :
   | some i => decide (s3WellFormed i.2 i.1 ∧ ∃ assign : ℕ → Bool,
       ∀ c, c < 2 ^ i.1 → succClauseSat i.2 i.1 assign c)
   | none => false
-
-/-- **Succinct 3SAT is NEXP-complete.** The succinct 3SAT decision problem lies in NEXP, and every
-decision problem in NEXP has a polynomial-time many-one reduction to it.
-
-Source: C. H. Papadimitriou, Computational
-Complexity, Addison-Wesley, 1994, Theorem 20.3 (succinct 3SAT is NEXP-complete); C. H.
-Papadimitriou and M. Yannakakis, "A note on succinct representations of graphs", Information
-and Control 71 (1986), 181-185. -/
-public theorem_wanted succinct_three_sat_nexp_complete :
-    succinctThreeSatDec ∈ NEXP ∧ ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-      L ∈ NEXP → Cslib.CookLevin.PolyManyOneRed L succinctThreeSatDec
 
 end MetaMathlibExt.Complexity.KeyTheorems.SuccinctThreeSATNEXPComplete
