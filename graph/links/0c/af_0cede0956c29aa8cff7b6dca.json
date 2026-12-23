@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-spectrum/parity-state.md"}], "id": "af_0cede0956c29aa8cff7b6dca", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingSpectrum.parityState"}}]}

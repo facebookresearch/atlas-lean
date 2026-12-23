@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-critical/half-momentum-sine-sum.md"}], "id": "af_86ebf6bccd751473d9bc7f39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingCritical.halfMomentum_sine_sum"}}]}

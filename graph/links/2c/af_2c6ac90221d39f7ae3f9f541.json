@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-jordan-wigner/operator.md"}], "id": "af_2c6ac90221d39f7ae3f9f541", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingJordanWigner.Operator"}}]}

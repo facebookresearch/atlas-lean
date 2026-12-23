@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-critical/periodic-zero-occupation.md"}], "id": "af_9cd40b9893b3b7eb25053b05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingCritical.periodicZeroOccupation"}}]}
