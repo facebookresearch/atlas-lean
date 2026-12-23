@@ -829,157 +829,35 @@ private theorem card_partial {s t : ℕ} (hst : s ≤ t) :
   · rw [ite_eq_right hs, ← Nat.card_eq_fintype_card]
     exact PollakPartialParking.pollak_partial_parking_functions_card s t (Nat.pos_of_ne_zero hs) hst
 
-private def shuffleJoin {m' n k : ℕ} (hkn : k ≤ n)
-    (s : {s : Finset (Fin m') // s.card = n - k})
-    (a : Fin (m' - (n - k)) → Fin (k - 1))
-    (b : Fin (n - k) → Fin (n - k)) (i : Fin m') : Fin n :=
-  let el : Fin (m' - (n - k)) ≃ ↥(s.valᶜ : Finset (Fin m')) :=
-    have hc : (s.valᶜ : Finset (Fin m')).card = m' - (n - k) := by
-      rw [Finset.card_compl, Fintype.card_fin, s.property]
-    ((s.valᶜ : Finset (Fin m')).orderIsoOfFin hc).toEquiv
-  let eh : Fin (n - k) ≃ ↥s.val := (s.val.orderIsoOfFin s.property).toEquiv
-  if hi : i ∈ s.val then
-    ⟨k + (b (eh.symm ⟨i, hi⟩)).val, by
-      have := (b (eh.symm ⟨i, hi⟩)).isLt
-      omega⟩
-  else
-    ⟨(a (el.symm ⟨i, Finset.mem_compl.mpr hi⟩)).val, by
-      have := (a (el.symm ⟨i, Finset.mem_compl.mpr hi⟩)).isLt
-      omega⟩
-
-private noncomputable def shufflePartsEquiv {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) :
-    {s : Finset (Fin m') // s.card = n - k} ×
-      ({a : Fin (m' - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a} ×
-        {b : Fin (n - k) → Fin (n - k) // IsParkingFunction _ b}) ≃
-      {π : Fin m' → Fin n // IsParkingShuffle m' n k π} := by
-  let S := {s : Finset (Fin m') // s.card = n - k}
-  let A := {a : Fin (m' - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a}
-  let B := {b : Fin (n - k) → Fin (n - k) // IsParkingFunction _ b}
-  let el (s : S) : Fin (m' - (n - k)) ≃ ↥(s.valᶜ : Finset (Fin m')) :=
-    have hc : (s.valᶜ : Finset (Fin m')).card = m' - (n - k) := by
-      rw [Finset.card_compl, Fintype.card_fin, s.property]
-    ((s.valᶜ : Finset (Fin m')).orderIsoOfFin hc).toEquiv
-  let eh (s : S) : Fin (n - k) ≃ ↥s.val := (s.val.orderIsoOfFin s.property).toEquiv
-  have join_low (s : S) (a : Fin (m' - (n - k)) → Fin (k - 1))
-      (b : Fin (n - k) → Fin (n - k)) (i : Fin (m' - (n - k))) :
-      (shuffleJoin hkn s a b (el s i)).val = (a i).val := by
-    have hi := Finset.mem_compl.mp (el s i).property
-    simp only [shuffleJoin, dite_eq_right hi]
-    change (a ((el s).symm (el s i))).val = _
-    rw [Equiv.symm_apply_apply]
-  have join_high (s : S) (a : Fin (m' - (n - k)) → Fin (k - 1))
-      (b : Fin (n - k) → Fin (n - k)) (i : Fin (n - k)) :
-      (shuffleJoin hkn s a b (eh s i)).val = k + (b i).val := by
-    simp only [shuffleJoin, dite_eq_left (eh s i).property]
-    change k + (b ((eh s).symm (eh s i))).val = _
-    rw [Equiv.symm_apply_apply]
-  let assemble (v : S × (A × B)) : {π : Fin m' → Fin n // IsParkingShuffle m' n k π} :=
-    ⟨shuffleJoin hkn v.1 v.2.1 v.2.2,
-      (isParkingShuffle_iff_parts hk hkn v.1.property (el v.1) (eh v.1) _ _ _
-        (join_low v.1 _ _) (join_high v.1 _ _)).mpr ⟨v.2.1.property, v.2.2.property⟩⟩
-  have high_indices (v : S × (A × B)) :
-      Finset.univ.filter (fun i => k ≤ ((assemble v).val i).val) = v.1.val := by
-    ext i
-    change (i ∈ Finset.univ.filter fun j =>
-      k ≤ (shuffleJoin hkn v.1 v.2.1 v.2.2 j).val) ↔ _
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, shuffleJoin]
-    split <;> rename_i hi
-    · simp [hi]
-    · have := (v.2.1.val ((el v.1).symm ⟨i, Finset.mem_compl.mpr hi⟩)).isLt
-      exact iff_of_false (by dsimp; omega) hi
-  refine Equiv.ofBijective assemble ⟨?_, ?_⟩
-  · rintro ⟨s, a, b⟩ ⟨s', a', b'⟩ h
-    have heq : s = s' := Subtype.ext ((high_indices ⟨s, a, b⟩).symm.trans
-      ((congrArg (fun v => Finset.univ.filter fun i => k ≤ (v.val i).val) h).trans
-        (high_indices ⟨s', a', b'⟩)))
-    subst s'
-    have hal : a = a' := by
-      apply Subtype.ext
-      funext i
-      apply Fin.ext
-      exact (join_low s a b i).symm.trans ((congrArg (fun v => (v.val (el s i)).val) h).trans
-        (join_low s a' b' i))
-    have hbh : b = b' := by
-      apply Subtype.ext
-      funext i
-      apply Fin.ext
-      exact Nat.add_left_cancel ((join_high s a b i).symm.trans
-        ((congrArg (fun v => (v.val (eh s i)).val) h).trans (join_high s a' b' i)))
-    rw [hal, hbh]
-  · rintro ⟨π, hπ⟩
-    have hshape := hπ
-    unfold IsParkingShuffle at hshape
-    obtain ⟨hgap, _, hcard, _, _⟩ := hshape
-    let s : S := ⟨Finset.univ.filter fun i => k ≤ (π i).val, by
-      have hs_eq : Finset.univ.filter (fun i => k ≤ (π i).val) =
-          Finset.univ.filter (fun i => k < (π i).val + 1) := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        omega
-      rw [hs_eq]
-      exact hcard⟩
-    have mem_high (i : Fin (n - k)) : k ≤ (π (eh s i)).val :=
-      (Finset.mem_filter.mp (eh s i).property).2
-    have mem_low (i : Fin (m' - (n - k))) : (π (el s i)).val < k - 1 := by
-      have hl := Finset.mem_compl.mp (el s i).property
-      change ¬ (el s i).val ∈ Finset.univ.filter (fun i => k ≤ (π i).val) at hl
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl
-      have := hgap (el s i)
-      omega
-    let a (i : Fin (m' - (n - k))) : Fin (k - 1) := ⟨(π (el s i)).val, mem_low i⟩
-    let b (i : Fin (n - k)) : Fin (n - k) := ⟨(π (eh s i)).val - k, by
-      have hlt := (π (eh s i)).isLt
-      have := mem_high i
-      omega⟩
-    have hb (i : Fin (n - k)) : (π (eh s i)).val = k + (b i).val := by
-      dsimp [b]
-      have := mem_high i
-      omega
-    have hparts :=
-      (isParkingShuffle_iff_parts hk hkn s.property (el s) (eh s) π a b (fun _ => rfl) hb).mp hπ
-    refine ⟨⟨s, ⟨a, hparts.1⟩, ⟨b, hparts.2⟩⟩, Subtype.ext ?_⟩
-    funext i
-    by_cases hi : i ∈ s.val
-    · obtain ⟨j, hj⟩ := (eh s).surjective ⟨i, hi⟩
-      have hji := congrArg Subtype.val hj
-      change ((eh s j).val : Fin m') = i at hji
-      rw [← hji]
-      apply Fin.ext
-      exact (join_high s a b j).trans (hb j).symm
-    · obtain ⟨j, hj⟩ := (el s).surjective ⟨i, Finset.mem_compl.mpr hi⟩
-      have hji := congrArg Subtype.val hj
-      change ((el s j).val : Fin m') = i at hji
-      rw [← hji]
-      exact Fin.ext (join_low s a b j)
-
 private theorem shufflePartsEquiv_filter {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
     (s : {s : Finset (Fin m') // s.card = n - k})
     (a : {a : Fin (m' - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a})
     (b : {b : Fin (n - k) → Fin (n - k) // IsParkingFunction _ b}) :
     List.ofFn (fun i => (a.val i : ℕ)) =
-      (List.ofFn fun i => ((shufflePartsEquiv hk hkn ⟨s, a, b⟩).val i : ℕ)).filter
+      (List.ofFn fun i => (((parkingShuffleEquiv hk hkn).symm ⟨s, a, b⟩).val i : ℕ)).filter
         (fun x => x + 1 < k) := by
-  let w := (shufflePartsEquiv hk hkn ⟨s, a, b⟩).val
-  have hw_eq : w = shuffleJoin hkn s a.val b.val := rfl
+  let w := ((parkingShuffleEquiv hk hkn).symm ⟨s, a, b⟩).val
+  have hw_eq : w = parkingShuffleJoin hkn s a.val b.val :=
+    parkingShuffleEquiv_symm_apply_coe hk hkn s a b
   have hc : (s.valᶜ : Finset (Fin m')).card = m' - (n - k) := by
     rw [Finset.card_compl, Fintype.card_fin, s.property]
   let e := (s.valᶜ : Finset (Fin m')).orderIsoOfFin hc
   have ha_eq (j : Fin (m' - (n - k))) : (w (e j : Fin m') : ℕ) = (a.val j : ℕ) := by
     rw [hw_eq]
     have hnc : (e j : Fin m') ∉ s.val := Finset.mem_compl.mp (e j).property
-    simp only [shuffleJoin, dite_eq_right hnc]
+    simp only [parkingShuffleJoin, dite_eq_right hnc]
     change (a.val (e.toEquiv.symm (e.toEquiv j))).val = _
     rw [Equiv.symm_apply_apply]
   have hw_mem (i : Fin m') : i ∈ (s.valᶜ : Finset (Fin m')) ↔ (w i : ℕ) + 1 < k := by
     by_cases hi : i ∈ s.val
     · have hw_ge : k ≤ (w i : ℕ) := by
         rw [hw_eq]
-        simp only [shuffleJoin, dite_eq_left hi]
+        simp only [parkingShuffleJoin, dite_eq_left hi]
         exact Nat.le_add_right k _
       simp [Finset.mem_compl, hi, show ¬ (w i : ℕ) + 1 < k by omega]
     · have hw_lt : (w i : ℕ) < k - 1 := by
         rw [hw_eq]
-        simp only [shuffleJoin, dite_eq_right hi]
+        simp only [parkingShuffleJoin, dite_eq_right hi]
         exact (a.val _).isLt
       simp [Finset.mem_compl, hi, show (w i : ℕ) + 1 < k by omega]
   have hfn : (fun j : Fin (m' - (n - k)) => (a.val j : ℕ)) =
@@ -1495,7 +1373,7 @@ private theorem count_sub_two_case_lt {r n : ℕ} (hmn' : r + 3 ≤ n) :
       ({a : Fin (r + 1 - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a} ×
         {b : Fin (n - k) → Fin (n - k) // IsParkingFunction _ b}) ≃
       {w : Fin (r + 1) → Fin n // IsParkingShuffle (r + 1) n k w} :=
-    shufflePartsEquiv hk_pos hk_le
+    (parkingShuffleEquiv hk_pos hk_le).symm
   have hsum_Sh :
       ∑ w ∈ Sh k, pairCount w =
         Sset.card * Bset.card *
