@@ -88,15 +88,6 @@ theorem_wanted derivationMapOf_localized {E F : SquareZeroFamily X} (f : SquareZ
     (spaceQ.{u}).map (derivationMapOf ℓ) = (spaceQ.{u}).map (derivationMapOf ℓ')
 
 
-/-- After inverting weak equivalences, the maps of derivation spaces compose. -/
-theorem_wanted derivationMap_localized_comp {E F H : SquareZeroFamily X}
-    (f : SquareZeroFamilyMap E F) (g : SquareZeroFamilyMap F H)
-    (hf : liftMap f ≫ liftProjection X F = liftProjection X E)
-    (hg : liftMap g ≫ liftProjection X H = liftProjection X F)
-    (hfg : liftMap (squareZeroFamilyComp f g) ≫ liftProjection X H = liftProjection X E)
-    (DE : DerivationModel B E) (DF : DerivationModel B F) (DH : DerivationModel B H) :
-    (spaceQ.{u}).map (derivationMap (squareZeroFamilyComp f g) hfg DE DH) =
-      (spaceQ.{u}).map (derivationMap f hf DE DF) ≫ (spaceQ.{u}).map (derivationMap g hg DF DH)
 
 end Derivations
 
