@@ -77,10 +77,6 @@ def_wanted classical_etale_pushforward_coherence
 def_wanted classical_ordinary_coefficient_source (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (A : CommAlgCat.{u} k) : OrdinaryCoefficientSource N A
 
-/-- Extract actual A-module cochains and every homogeneous component from the full DG module action. -/
-def_wanted classical_ordinary_module_source (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (A : CommAlgCat.{u} k) (C : OrdinaryCoefficientSource N A) :
-  OrdinaryModuleSource C
 
 /-- Choose an actual point of the scalar-category Reedy frame. -/
 def_wanted classical_scalar_frame_point (k : Type u) [CommRing k]
