@@ -68,26 +68,4 @@ theorem_wanted tendstoInDistribution_waitingTime_fast {Ω : Type*} [MeasurableSp
     TendstoInDistribution (fun (N : ℕ) ω => (N : ℝ) * μ N 1 * waitingTime α η N k ω) atTop W
       (fun _ => P) P'
 
-/-- **Distance between first mutations when later mutations are fast** (Theorem 5 of the
-source). Let `d ≥ 1`, let `α N > 0` and `μ N i > 0` for all `N` and all `i ≥ 1`, let `η` be a
-spatial mutation model under the probability measure `P` (`IsSpatialMutationModel`) whose rates
-increase asymptotically (`AsympIncreasing`, equation (2)), let `μ_2 ≪ μ_3 ≪ μ_4 ≪ ⋯`
-(equation (10)), and let `μ_1 ≫ α / N^{(d+1)/d}` and `μ_2 ≫ (N μ_1)^{d+1} / α^d`. Let
-`1 ≤ j < k`. Then for every `s > 0`, `P(D_{j,k} / (α κ_{j+1}) ≤ s)` converges to
-`∫_0^∞ γ_d min(t, s)^d exp(-γ_d t^{d+1} / (d+1)) dt` (`radiusCDF`).
-
-Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
-J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Theorem 5. -/
-theorem_wanted tendsto_firstMutationDistance_fast {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {d : ℕ} (hd : 1 ≤ d) {α : ℕ → ℝ}
-    (hα : ∀ N, 0 < α N) {μ : ℕ → ℕ → ℝ} (hμ : ∀ N i, 1 ≤ i → 0 < μ N i)
-    {η : ℕ → ℕ → Ω → Measure (SpaceTime d)} (hM : IsSpatialMutationModel P d μ η)
-    (hinc : AsympIncreasing μ)
-    (hsep : ∀ i, 2 ≤ i → MuchLess (fun N => μ N i) (fun N => μ N (i + 1)))
-    (hfill : MuchGreater (fun N => μ N 1) (fillingThreshold d α))
-    (hsweep : MuchGreater (fun N => μ N 2) (sweepThreshold d α μ)) {j k : ℕ} (hj : 1 ≤ j)
-    (hjk : j < k) {s : ℝ} (hs : 0 < s) :
-    Tendsto (fun N => P.real {ω | firstMutationDistance α η N j k ω /
-      (α N * kappa d α μ (j + 1) N) ≤ s}) atTop (𝓝 (radiusCDF d s))
-
 end WantedExt.Biology.CancerGenomics.SpatialMutationModelWanted
