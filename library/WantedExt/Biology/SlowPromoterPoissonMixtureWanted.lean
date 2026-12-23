@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.StochasticCRNErgodicity
-public import WantedExt.Biology.Biophysics.ComplexBalancedNonExplosionWanted
+public import Domains.Biology.Dynamics.StochasticCRNStationaryNonExplosion
 public import Mathlib.Analysis.Asymptotics.Lemmas
 public import Mathlib.Data.Fintype.Sum
 
