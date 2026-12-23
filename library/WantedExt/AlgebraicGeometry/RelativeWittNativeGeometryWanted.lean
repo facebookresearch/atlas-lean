@@ -46,10 +46,6 @@ open MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
 open MathlibExt.AlgebraicGeometry.RelativeWittGeneralLinearOrbits
 open MathlibExt.AlgebraicGeometry.NativeGeneralLinearSchemeCoordinates
 
-/-- Realize the fixed determinant-localized coordinate scheme on every algebra. -/
-public def_wanted generalLinearPointRealization (B : Type) [CommRing B] (n : ℕ) :
-    PointRealization B n
-
 variable (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p]
   (B : Type) [CommRing B] [IsDomain B] [Algebra (WittVector p k) B] (pi : B)
   (n : ℕ)
