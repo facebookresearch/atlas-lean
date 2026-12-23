@@ -129,7 +129,7 @@ private theorem evalCircuit_append (assign : List Bool) (gs : List (ℕ × ℕ �
       EvalCircuit assign gs ++ [GateValue assign (EvalCircuit assign gs) g] := by
   simp [EvalCircuit, List.foldl_append]
 
-private theorem length_evalCircuit (assign : List Bool) (gs : List (ℕ × ℕ × ℕ)) :
+theorem length_evalCircuit (assign : List Bool) (gs : List (ℕ × ℕ × ℕ)) :
     (EvalCircuit assign gs).length = gs.length := by
   induction gs using List.reverseRecOn with
   | nil => rfl
