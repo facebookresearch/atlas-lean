@@ -21,7 +21,7 @@ Attach the square-summability estimate for the test vector and the coordinate-ve
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.6, [Example 8.42, p. 206](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=20), for the rescaled vectors, coordinate limits and explicit test vector; [opening definition and Example 8.38, p. 204](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=18), for weak convergence by inner products and the indexing of the coordinate vectors.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.6, Example 8.42, p. 206, for the rescaled vectors, coordinate limits and explicit test vector; opening definition and Example 8.38, p. 204, for weak convergence by inner products and the indexing of the coordinate vectors.
 
 ## Related topics
 

@@ -16,4 +16,4 @@
 
 ## Sources
 
-- OpenAI, [*C_PermanentFormulaLowerBound.lean*](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/C_PermanentFormulaLowerBound.lean#L7-L80), `openai/ten-proofs` at revision `94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`, lines 7–80 (not read; unverified)
+- OpenAI, *C_PermanentFormulaLowerBound.lean*, `openai/ten-proofs` at revision `94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`, lines 7–80 (not read; unverified)
