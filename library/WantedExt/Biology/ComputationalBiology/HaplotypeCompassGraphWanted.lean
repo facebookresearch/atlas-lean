@@ -37,7 +37,7 @@ the rows (fragments) with entries `0`, `1` and `2` for `-`, and a bound `K`. The
 Encoding: an instance is decoded from a bitstring with the canonical
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings and malformed instances are
 no-instances. `HaplotypeCompassGraphMWERMemNP` proves membership of MWER in NP. The remaining
-targets are membership of MWVR in NP and reductions from SAT to both problems.
+targets are membership of MWVR in NP and a reduction from SAT to MWVR.
 -/
 
 @[expose] public section
@@ -67,15 +67,6 @@ noncomputable def mwvrDec : MetaMathlibExt.ComplexityTheory.DecisionProblem := f
   | some i => decide (MetaMathlibExt.Complexity.NPComplete.MinimumErrorCorrection.WellFormed i.1 ∧
       i.2.length = i.1.1 ∧ IsMWVRFeasible (matrixOf i.1) (fun k => i.2.getD k 0) i.1.2.2)
   | none => false
-
-/-- **SAT reduces to MWER.** The reduction is polynomial-time and preserves the decision on every
-bitstring.
-
-Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
-shared tracts, Bioinformatics 29 (2013), i352–i360, Section 3.1, Theorem 2 (reduction from
-removing the fewest edges of a graph to make it bipartite). -/
-public theorem_wanted satDec_polyManyOneRed_mwer :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec mwerDec
 
 /-- **MWVR belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time.

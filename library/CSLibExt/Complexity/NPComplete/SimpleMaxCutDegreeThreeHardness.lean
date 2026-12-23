@@ -12,7 +12,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.SimpleMaxCutDegreeThreeDefs
 
-import CSLibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree.Internal.ReductionGraph
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree.Internal.ReductionGraph
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -56,7 +56,7 @@ M. Yannakakis, *Node- and edge-deletion NP-complete problems*, Proc. 10th Annual
 Theory of Computing (1978), 253-264, doi:10.1145/800133.804355 (not read; unverified).
 -/
 
-@[expose] public section
+public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree
 
@@ -2362,7 +2362,7 @@ private theorem emitE2_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
 
 /-! #### Full reduction `convF` and main NP-hardness theorem -/
 
-private def convF (x : List Bool) : List Bool :=
+def convF (x : List Bool) : List Bool :=
   delimit (emitN x) ++
     (delimit (emitZ x ++ emitX x ++ emitV x ++ emitE1 x ++ emitE2 x) ++ emitK x)
 
@@ -2382,10 +2382,10 @@ private theorem polyCombine {fN fZ fX fV fE1 fE2 fK : List Bool → List Bool}
     polyAppend h6 hK
   exact polyAppend h1 h7
 
-private theorem polyConvF : IsPolyTime convF :=
+theorem polyConvF : IsPolyTime convF :=
   polyCombine polyEmitN polyEmitZ polyEmitX polyEmitV polyEmitE1 polyEmitE2 polyEmitK
 
-private theorem convF_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
+theorem convF_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
     convF (encodeE n es) = bitEncode (targetInstance n es) := by
   unfold convF targetInstance targetEdges
   rw [emitN_encodeE, emitZ_encodeE, emitX_encodeE, emitV_encodeE, emitE1_encodeE,
