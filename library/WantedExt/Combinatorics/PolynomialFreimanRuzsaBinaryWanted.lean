@@ -114,12 +114,6 @@ Source: Optimization Problems constant 18a and GGMT, arXiv:2311.05762. -/
 def martonPFRFinitenessTheorem : Prop :=
   asymptoticCosetCoverExponents.Nonempty
 
-/-- **Statement of the Gowers–Green–Manners–Tao exponent $7 + \sqrt{17}$.** The proposition that
-$7 + \sqrt{17}$ is an admissible asymptotic coset-cover exponent.
-
-Source: GGMT, arXiv:2311.05762, and Optimization Problems constant 18a. -/
-def ggmt2025UpperBound7Sqrt17 : Prop :=
-  IsAsymptoticCosetCoverExponent (7 + Real.sqrt 17)
 
 /-- **Statement of Liao's simplified exponent-11 coset-cover bound.** The proposition that $11$
 is an admissible asymptotic coset-cover exponent: for every $\varepsilon > 0$ there is $K_0 \ge 1$
@@ -138,11 +132,6 @@ itself admissible, and $C^* \le C$ for every admissible asymptotic coset-cover e
 Source: Optimization Problems constant 18a. -/
 public theorem_wanted leastCoverExponentClaim_holds : leastCoverExponentClaim
 
-/-- **Gowers–Green–Manners–Tao exponent $7 + \sqrt{17}$.** The number $7 + \sqrt{17}$ is an
-admissible asymptotic coset-cover exponent.
-
-Source: GGMT, arXiv:2311.05762, and Optimization Problems constant 18a. -/
-public theorem_wanted ggmt2025UpperBound7Sqrt17_holds : ggmt2025UpperBound7Sqrt17
 
 /-- **Liao's simplified coset-cover bound with exponent 11.** The number $11$ is an admissible
 asymptotic coset-cover exponent: for every $\varepsilon > 0$ there is $K_0 \ge 1$ such that for
