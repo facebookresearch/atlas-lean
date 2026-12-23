@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Kernel.Defs
@@ -20,7 +19,12 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.List.Basic
 
 /-!
-# Birth–hybridization prior on species networks
+# Birth–hybridization prior on species networks: definitions
+
+The marked jump histories of the birth–hybridization process, the network grown along a history and
+read at the present, the law of one jump, and the predicates of the prior
+`exists_birth_hybridization_prior`, which is proved in
+`Domains.Biology.Phylogenetics.BirthHybridizationPrior.Theorem`.
 -/
 
 @[expose] public section
@@ -210,67 +214,5 @@ def HasCountDynamics (P : Measure History) (birthRate ν : ℝ) : Prop :=
       Tendsto (fun t : ℝ≥0 =>
         ((K t k).real {j} - if j = k then 1 else 0) / (t : ℝ))
         (𝓝[>] (0 : ℝ≥0)) (𝓝 (countGenerator birthRate ν k j)))
-
-/-- **Birth–hybridization species-network prior.** For positive speciation rate and origin
-age and nonnegative hybridization rate, there is a unique probability law on marked jump
-histories with the competing-clock transitions. Its histories have no finite accumulation
-of jumps and, stopped at the present, give finite rooted time-calibrated binary networks.
-Active-list positions distinguish lineages even when they have the same source vertex;
-edge-list positions preserve the resulting parallel branches.
-
-The network prior is the push-forward joint law of topology, node ages and inheritance
-weights. Conditioning on tip count is asserted only for a non-null conditioning event.
-The lineage count is a positive-state continuous-time Markov chain with the displayed
-generator. At zero hybridization rate every event is a split, the networks are species
-trees and the count has the Yule law. Quadratic dominance and positive probability of
-parallel branches are asserted only for positive hybridization rate.
-
-The supplied inheritance law is any probability measure concentrated on `[0,1]`;
-the uniform `(0,1)` model is the instance `η = volume.restrict (Set.Ioo 0 1)`.
-The origin is retained as a unary stem vertex. The suggested informative parameter
-prior on `ν/birthRate` and `birthRate - ν` is a modeling choice, not a gene-tree resolution theorem.
-
-Source: C. Zhang, H. A. Ogilvie, A. J. Drummond and T. Stadler,
-"Bayesian inference of species networks from multilocus sequence data",
-Molecular Biology and Evolution 35 (2018), species-network prior and
-"Simulation and MCMC Sampling without Sequence Data",
-https://doi.org/10.1093/molbev/msx307. -/
-theorem_wanted exists_birth_hybridization_prior
-    (birthRate ν t₀ : ℝ) (hbirthRate : 0 < birthRate) (hν : 0 ≤ ν) (ht₀ : 0 < t₀)
-    (η : Measure ℝ) [IsProbabilityMeasure η] (hη : η (Set.Icc (0 : ℝ) 1) = 1) :
-    (∀ k : ℕ, 1 ≤ k →
-      IsProbabilityMeasure (jumpLaw birthRate ν η k) ∧
-      HasLaw Prod.fst (expMeasure (totalRate birthRate ν k)) (jumpLaw birthRate ν η k) ∧
-      jumpLaw birthRate ν η k {x | ∃ i, x.2 = Sum.inl i} =
-        ENNReal.ofReal ((k : ℝ) * birthRate / totalRate birthRate ν k) ∧
-      jumpLaw birthRate ν η k {x | ∃ i j γ, x.2 = Sum.inr (i, j, γ)} =
-        ENNReal.ofReal (1 - (k : ℝ) * birthRate / totalRate birthRate ν k)) ∧
-    ∃ P : ProbabilityMeasure History,
-      HasJumpLaws (P : Measure History) birthRate ν η ∧
-      (∀ Q : ProbabilityMeasure History,
-        HasJumpLaws (Q : Measure History) birthRate ν η → Q = P) ∧
-      (∀ᵐ ω ∂(P : Measure History), RegularHistory ω) ∧
-      HasCountDynamics (P : Measure History) birthRate ν ∧
-      AEMeasurable (networkAt t₀) (P : Measure History) ∧
-      (∀ᵐ ω ∂(P : Measure History),
-        IsSpeciesNetwork t₀ (networkAt t₀ ω) ∧
-        (tips (networkAt t₀ ω)).card = lineageCount ω t₀) ∧
-      ∃ f : ProbabilityMeasure Network,
-        (f : Measure Network) = Measure.map (networkAt t₀) (P : Measure History) ∧
-        (∀ n : ℕ, (f : Measure Network) {G | (tips G).card = n} ≠ 0 →
-          IsProbabilityMeasure ((f : Measure Network)[|{G | (tips G).card = n}]) ∧
-          (f : Measure Network)[|{G | (tips G).card = n}] =
-            Measure.map (networkAt t₀)
-              ((P : Measure History)[|{ω | lineageCount ω t₀ = n}])) ∧
-        (ν = 0 →
-          (∀ᵐ ω ∂(P : Measure History),
-            (∀ n, ∃ i, (ω n).2 = Sum.inl i) ∧ IsSpeciesTree (networkAt t₀ ω)) ∧
-          (∀ t : ℝ≥0, ∀ k : ℕ, 1 ≤ k →
-            (P : Measure History).real {ω | lineageCount ω t = k} =
-              Real.exp (-birthRate * t) * (1 - Real.exp (-birthRate * t)) ^ (k - 1))) ∧
-        (0 < ν →
-          Tendsto (fun k : ℕ => ((Nat.choose k 2 : ℝ) * ν) / ((k : ℝ) * birthRate))
-            atTop atTop ∧
-          0 < (f : Measure Network) {G | HasParallelBranches G})
 
 end WantedExt.Biology.BirthHybridizationPriorWanted
