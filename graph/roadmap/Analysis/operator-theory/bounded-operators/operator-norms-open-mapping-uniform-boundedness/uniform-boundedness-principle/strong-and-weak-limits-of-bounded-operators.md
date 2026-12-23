@@ -17,12 +17,12 @@ Let $(T_n)_{n\in\mathbb N}$ be a sequence of bounded linear operators on a separ
 
 ## Proof depends on
 
+- [Operator norm as a supremum of matrix coefficients](../operator-norm-as-a-supremum-of-matrix-coefficients.md)
+- [Boundedness of a Cauchy sequence](../../../../sequences-and-series/limits-of-real-sequences/cauchy-bounded.md)
+- [Weak Cauchy sequences in a Hilbert space are norm bounded](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/weak-cauchy-sequences-are-norm-bounded.md)
 - [Uniform boundedness principle (Banach–Steinhaus theorem)](uniform-boundedness-principle.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality in the dense-set estimate.
-
-## Expansion
-
-Attach the boundedness of weak Cauchy vector sequences (Teschl, §1.6, Lemma 1.12(ii), p. 56) and the formula for the operator norm as a supremum of absolute inner products over pairs of unit vectors (§2.2, (2.14), p. 66).
 
 ## Sources
 

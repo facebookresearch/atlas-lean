@@ -15,3 +15,4 @@ Bounded linear maps between normed spaces and their operator norms, norms of bil
 - [The operator norm is submultiplicative](operator-norm-submultiplicative.md)
 - [Bounded inverse theorem](bounded-inverse-theorem.md)
 - [Bounded linear operator between normed spaces, and its operator norm](bounded-linear-operator.md)
+- [Operator norm as a supremum of matrix coefficients](operator-norm-as-a-supremum-of-matrix-coefficients.md)
