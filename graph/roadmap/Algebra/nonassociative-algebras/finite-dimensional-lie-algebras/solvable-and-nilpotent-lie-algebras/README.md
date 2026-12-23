@@ -9,6 +9,7 @@ The start of the theory of Lie algebras: subalgebras, quotients, the center and 
 - [Representation of a Lie algebra](lie-algebra-representation.md)
 - [Nilpotent Lie algebra](nilpotent-lie-algebra.md)
 - [Solvable Lie algebra](solvable-lie-algebra.md)
+- [Every nilpotent Lie ring is solvable](nilpotent-implies-solvable.md)
 - [A Lie algebra that embeds in a nilpotent Lie algebra is nilpotent](nilpotent-of-injective-hom.md)
 - [A central extension of a nilpotent Lie algebra is nilpotent](nilpotent-central-extension.md)
 - [The image of a solvable Lie algebra under a surjective homomorphism is solvable](solvable-image.md)
