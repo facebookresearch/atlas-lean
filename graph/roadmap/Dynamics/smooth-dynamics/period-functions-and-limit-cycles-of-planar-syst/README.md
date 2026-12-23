@@ -20,6 +20,7 @@
 - [At most two limit cycles in the quintic Liénard model, as a statement](quintic-lienard-at-most-two-limit-cycles.md)
 - [Two limit cycles attained in the quintic Liénard model](quintic-lienard-two-limit-cycles-attained.md)
 - [The number of periodic orbits of planar polynomial vector fields is not computable](number-of-periodic-orbits-not-computable.md)
+- [Hilbert's sixteenth problem: ovals of real algebraic curves and limit cycles](hilbert-s-sixteenth-problem/README.md): the finiteness of the limit cycles of a polynomial vector field, and the open question of a bound by the degree
 - [Melnikov integrals for periodic orbits](melnikov-integrals-for-periodic-orbits/README.md)
 - [Half-returns in an odd damping system](half-returns-in-an-odd-damping-system/README.md)
 - [An explicit solution tracing the unit circle](explicit-unit-circle-solution.md)

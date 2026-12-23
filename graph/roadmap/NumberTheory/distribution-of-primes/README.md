@@ -8,3 +8,4 @@ Counting primes: prime number theorem, explicit Chebyshev-type bounds, prime gap
 - [Sieve methods](sieve-methods/README.md)
 - [Prime patterns and conjectures](prime-patterns/README.md)
 - [Multiplicative number theory](multiplicative-number-theory/README.md)
+- [Hilbert's eighth problem: problems of prime numbers](hilbert-s-eighth-problem/README.md)

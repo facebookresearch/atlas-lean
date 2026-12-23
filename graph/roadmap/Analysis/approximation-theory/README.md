@@ -9,7 +9,7 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Chebyshev equioscillation theorem](chebyshev-equioscillation-theorem/README.md)
 - [Minimax property of the Chebyshev polynomials](minimax-property-of-the-chebyshev-polynomials/README.md)
 - [Chebyshev series and interpolation](chebyshev-series-and-interpolation/README.md)
-- [Kolmogorov superposition theorem](kolmogorov-superposition-theorem/README.md)
+- [Hilbert's thirteenth problem: the Kolmogorov superposition theorem](kolmogorov-superposition-theorem/README.md)
 - [Korovkin's theorem](korovkin-s-theorem/README.md)
 - [Polynomial approximation and interpolation on intervals](polynomial-approximation-and-interpolation/README.md)
 - [Low-rank matrix recovery](low-rank-matrix-recovery/README.md)

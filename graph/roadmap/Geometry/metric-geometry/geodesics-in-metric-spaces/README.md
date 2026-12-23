@@ -12,6 +12,7 @@ The articles distinguish local constant-speed geodesics from globally minimising
 - [Points along a geodesic segment](exists-dist-eq-dist-eq.md)
 - [Normed spaces are geodesic](is-geodesic-space-of-normed-space.md)
 - [Induced length metric and length spaces](induced-length-metric-and-length-spaces/README.md): the distance obtained as the infimum of lengths of paths, and the spaces where it equals the given distance.
+- [Hilbert's fourth problem: geometries in which straight lines are shortest](hilbert-s-fourth-problem/README.md): the metrics on open sets of projective space whose geodesics are the straight lines
 - [Properness of complete geodesic spaces](properness-of-geodesic-spaces/README.md)
 
 ## Related topics
