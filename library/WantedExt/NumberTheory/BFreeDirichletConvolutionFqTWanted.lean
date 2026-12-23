@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.FunctionField.MonicConvolution
 public import MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumModOneIsBigO
 public import MathlibExt.NumberTheory.FunctionField.MonicCount
 public import MathlibExt.NumberTheory.FunctionField.MonicPerron
+public import MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTMonicSumDivisorCountNatDegreeLe
 
 /-!
 # Dirichlet convolutions over `𝔽_q[T]`
@@ -47,6 +48,9 @@ Proposition 3 is proved in
 Throughout, `F` is a finite field with `q = Fintype.card F` elements, `M` is the set of monic
 polynomials, `|f| = q ^ deg f`, `μ` is `UniqueFactorizationMonoid.moebius`, and the primes `P`
 of `F[T]` are the monic irreducible polynomials.
+
+Proved targets (`monic_sum_divisorCount_natDegree_le`) are re-exported via the module
+header above.
 -/
 
 open Polynomial UniqueFactorizationMonoid Filter Asymptotics
@@ -54,24 +58,6 @@ open Polynomial UniqueFactorizationMonoid Filter Asymptotics
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Summatory divisor function for monic polynomials over a finite field.** Let $F$ be a finite
-field with $q$ elements. For monic $f \in F[T]$, the Dirichlet convolution $(1 * 1)(f)$ of the
-constant function $1$ with itself is the number of monic divisors of $f$. Then for every natural
-number $N$,
-
-$$\sum_{f \text{ monic},\ \deg f \le N} (1 * 1)(f) =
-\frac{(N + 1) q^{N + 2} - (N + 2) q^{N + 1} + 1}{(q - 1)^2}.$$
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Proposition 4
-(`integers-2026-A80-prop-4`), case `h = 2`, `m = 1`. -/
-public theorem_wanted monic_sum_divisorCount_natDegree_le {F : Type*} [Field F] [Fintype F]
-    (N : ℕ) :
-    ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ N},
-        monicDirichletConv (fun _ => (1 : ℂ)) (fun _ => 1) f =
-      (((N + 1 : ℂ) * (Fintype.card F : ℂ) ^ (N + 2) - (N + 2) * (Fintype.card F : ℂ) ^ (N + 1)
-          + 1) / ((Fintype.card F : ℂ) - 1) ^ 2)
 
 /-- **The polynomial $1$ is $B_\kappa$-free.** Let $F$ be a field and let $\kappa$ assign to each
 polynomial in $F[T]$ a natural number, with $\kappa(P) \ne 0$ for every monic irreducible $P$.
