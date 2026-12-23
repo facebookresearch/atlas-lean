@@ -1591,15 +1591,12 @@ private theorem color_graph_range (x : Bits) :
       fun e he => (colGood_colSt φ).em_lt e (List.mem_reverse.mp he)⟩
   · exact ⟨_, _, by decide, rfl, by decide⟩
 
-/-- **SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when every task has length `1`
-(`J3|p_ij=1|C_max`).** The reduction is polynomial-time and preserves the decision on every bit
-string.
-
-For the underlying NP-hardness result: Lenstra and Rinnooy Kan (1979); Garey and Johnson (1979),
-[SS18], comment; Brucker and Knust's classification. -/
-public theorem satDec_polyManyOneRed_threeProcessorUnitJobShop :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec threeProcessorUnitJobShopDec := by
+/-- SAT has a polynomial-time reduction to three-processor unit-time job-shop scheduling
+whose output on every bit string is the canonical encoding of a well-formed instance. -/
+public theorem exists_satDec_reduction_wellFormed :
+    ∃ f : List Bool → List Bool, IsPolyTime f ∧ ∀ x,
+      (∃ i, f x = bitEncode i ∧ RestrictedWellFormed i) ∧
+      Cslib.CookLevin.satDec x = threeProcessorUnitJobShopDec (f x) := by
   let reduce := emitSchedule ∘ graphFrames ∘ reduceCol
   have hframes : IsPolyTime graphFrames := polyScan _ _ _
   refine ⟨reduce, (isPolyTime_reduceCol.comp hframes).comp polyEmitSchedule, fun x => ?_⟩
@@ -1607,13 +1604,13 @@ public theorem satDec_polyManyOneRed_threeProcessorUnitJobShop :
   let hr (e) (he : e ∈ es) : e.1 < n ∧ e.2 < n := ⟨(hb e he).1, (hb e he).2.1⟩
   have hbounds : ∀ e ∈ es, e.1 < n ∧ e.2 < n := hr
   let E := typedEdges es hr
+  have hout : reduce x = bitEncode (graphSchedule E) := by
+    change emitSchedule (graphFrames (reduceCol x)) = _
+    rw [hx, emitSchedule_encode es hr]
+  refine ⟨⟨_, hout, schedule_wellFormed E hn⟩, ?_⟩
   have hloop (e : Fin es.length) : (E e).1 ≠ (E e).2 :=
     fun h => (hb _ (es.get_mem e)).2.2 (congrArg Fin.val h)
-  rw [satDec_eq_col3Dec_reduceCol]
-  change col3Dec (reduceCol x) =
-    threeProcessorUnitJobShopDec (emitSchedule (graphFrames (reduceCol x)))
-  rw [hx, emitSchedule_encode es hr]
-  change col3Dec (encodeE n es) = threeProcessorUnitJobShopDec (bitEncode (graphSchedule E))
+  rw [satDec_eq_col3Dec_reduceCol, hout, hx]
   apply Bool.eq_iff_iff.mpr
   rw [col3Dec_encodeE_eq_true, colorable_iff_exists_colProper hb]
   simp only [threeProcessorUnitJobShopDec, bitDecode_bitEncode, decide_eq_true_eq,
@@ -1626,5 +1623,17 @@ public theorem satDec_polyManyOneRed_threeProcessorUnitJobShop :
     obtain ⟨i, rfl⟩ := List.mem_iff_get.mp he
     simp only [dite_eq_left (hr _ (es.get_mem i)).1, dite_eq_left (hr _ (es.get_mem i)).2]
     exact hc i
+
+/-- **SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when every task has length `1`
+(`J3|p_ij=1|C_max`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Lenstra and Rinnooy Kan (1979); Garey and Johnson (1979),
+[SS18], comment; Brucker and Knust's classification. -/
+public theorem satDec_polyManyOneRed_threeProcessorUnitJobShop :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorUnitJobShopDec := by
+  obtain ⟨f, hf, h⟩ := exists_satDec_reduction_wellFormed
+  exact ⟨f, hf, fun x => (h x).2⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitJobShop
