@@ -11,15 +11,20 @@ TOPP 39 asks for upper and lower bounds on $f_d(n)$, particularly when $d=2$ or 
 
 ## Depends on
 
+- [Ordered unit-distance pairs of a finite point set](../../../../part-03/number-of-pairs-at-the-diameter/unit-pair-count.md): the count $f_d(P)$.
 - [Number of unit distances](../../../../part-01/distinct-and-unit-distances/unit-dist-num.md): this is the unordered count. Each unit-distance pair contributes two orientations to $f_d(P)$.
 
 ## Proof depends on
 
 The question does not assume any particular bound.
 
-## Expansion
+## Bounds by dimension
 
-The [bounds by dimension](README.md) separate the planar and three-dimensional upper bounds from the quadratic construction in dimension four. For each fixed $d\ge4$, the [leading term](leading-term-in-four-or-more-dimensions.md) is known. In dimension four, the [exact value for $n\ge5$](exact-ordered-unit-distance-maximum-in-four-dimensions.md) is known as well. Keep the remaining work on dimensions two and three separate: a bound in one dimension does not determine the maximum in another, and counting distinct distances instead of unit pairs changes the problem.
+The [planar upper bound](../../../../part-01/distinct-and-unit-distances/unit-distance-upper-bound.md) and [Zahl's upper bound in three dimensions](zahl-three-dimensional-unit-distance-bound.md) count unordered pairs. See also the [relation between ordered and unordered counts in the plane](../../../../part-01/distinct-and-unit-distances/ordered-and-unordered-unit-distance-counts.md).
+
+In dimension four, see the [two-circle construction](../unit-distance-pairs-from-two-orthogonal-circles.md) and the [exact maximum for $n\ge5$](exact-ordered-unit-distance-maximum-in-four-dimensions.md). For each fixed $d\ge4$, see the [leading term of $f_d(n)$](leading-term-in-four-or-more-dimensions.md).
+
+TOPP 39 also asks for the [minimum number of distinct distances](../minimum-distinct-distances-bounds/minimum-number-of-distinct-distances.md), a count of values rather than pairs.
 
 ## Sources
 
