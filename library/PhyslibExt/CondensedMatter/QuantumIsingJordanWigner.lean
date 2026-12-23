@@ -74,11 +74,11 @@ that label to exist.
 
 The computational labels are $\{0,1\}^N$, with $0$ empty and $1$ occupied.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33), pp.
 9–11][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 abbrev Basis (N : ℕ) := Fin N → ZMod 2
 
 /-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
@@ -95,11 +95,11 @@ that label to exist.
 
 The operator space is the algebra $M_{2^N}(\mathbb C)$ on these labels.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33), pp.
 9–11][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 abbrev Operator (N : ℕ) := Matrix (Basis N) (Basis N) ℂ
 
 /-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
