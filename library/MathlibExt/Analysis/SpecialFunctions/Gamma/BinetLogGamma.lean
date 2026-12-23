@@ -233,7 +233,9 @@ private lemma integrableOn_binetG {z : ℝ} (hz : 0 < z) :
   have := (integrableOn_binetH_mul_exp hz).sub (integrableOn_one_sub_exp_sub_mul_div_sq hz)
   exact this.congr_fun (fun u _ => (binetG_eq z u).symm) measurableSet_Ioi
 
-private lemma frullani_exp {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+/-- Frullani's integral for positive rates `a` and `b`: the integral of
+`(exp (-a * u) - exp (-b * u)) / u` over `(0, ∞)` is `log (b / a)`. -/
+public lemma frullani_exp {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ∫ u in Ioi (0 : ℝ), (Real.exp (-(a * u)) - Real.exp (-(b * u))) / u = Real.log (b / a) := by
   wlog hab : a ≤ b generalizing a b
   · have hlt : b ≤ a := le_of_not_ge hab
