@@ -16,7 +16,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Rat.Cast.Order
 import Mathlib
 
-/-! # Hidden degree-two and degree-four closed-point obstructions for unions of lines -/
+/-! # Degree-two and degree-four excesses of a three-parameter count formula -/
 
 namespace MetaMathlibExt
 open Finset
@@ -66,7 +66,7 @@ private theorem bounds (a b c : ℕ) (h : pass a b c = true) : limits a b c := b
           ∀ y : Fin 9, ∀ z : Fin 65, pass x.val y.val z.val = true → limits x.val y.val z.val)
       x y z h
 
-/-- **Hidden degree-two and degree-four closed-point obstructions for unions of lines**
+/-- **Degree-two and degree-four excesses of a three-parameter count formula**
 
 For natural numbers $a,b,c$ and $r$ put $N_r(a,b,c)=(a+2b[2\mid r]+4c[4\mid r])(2^r+1)$ and
 $T_r=1+2^r+2^{2r}+2^{3r}$, and for a sequence $v$ put $C_1(v)=v_1$ and $C_r(v)=(v_r-v_{r/2})/r$ for
@@ -77,15 +77,13 @@ Of the 3002 triples satisfying these inequalities, 2666 also satisfy $C_r(N(a,b,
 all four degrees. Exactly 305 fail this only at degree two, and 31 only at degree four. The largest
 excesses are 6 and 20 respectively; $(0,8,0)$ and $(0,0,64)$ witness the two kinds of failure.
 
-Read geometrically: $N_r$ is intended as the point count over the field with $2^r$ elements of a
-disjoint union of $a,b,c$ projective lines with constant fields of sizes $2,4,16$, $T_r$ as that of
-projective three-space over the field of two elements, and $C_r$ as the number of closed points of
-degree $r$; these identifications are not proved here, and the theorem concerns the formulas. The
-four tests do not suffice to conclude that an embedding exists.
+The formulas are motivated by comparing a disjoint union of projective lines over the field of two
+elements with projective three-space through Poonen's closed-point obstruction; no variety, point
+count or embedding is defined here.
 
 Source: Bjorn Poonen, [Sieve methods for varieties over finite fields and arithmetic schemes](https://math.mit.edu/~poonen/papers/sieve.pdf#page=6),
-author's version dated 7 January 2006, §8, pp. 5–6, for the closed-point obstruction. The disjoint
-unions and census are derived here. -/
+author's version dated 7 January 2006, §8, pp. 5–6, for the closed-point obstruction that motivates
+the formulas. The formulas and the census are derived here. -/
 public theorem hidden_degree_two_and_four_closed_point_obstructions_for_unions_of_lines :
     let extN (a b c r : ℕ) : ℕ :=
       (a + (if 2 ∣ r then 2 * b else 0) + (if 4 ∣ r then 4 * c else 0)) * (2 ^ r + 1)
