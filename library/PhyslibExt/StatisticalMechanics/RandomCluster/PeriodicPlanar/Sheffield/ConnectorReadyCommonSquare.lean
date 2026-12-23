@@ -204,52 +204,26 @@ lemma PeriodicPlaneEmbedding.exists_connectorReadyCommonSquareData
     apply congrArg (fun f : V -> V => f '' S)
     funext x
     exact (P.shift_add b z x).symm
-  have hleft' (n : Nat) :
-      P.shift (zLeft n) ''
-          (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    dsimp only [zLeft]
+  have hconnector (b z : Site 2) (n : Nat) {R : Set V}
+      (h : P.shift z '' (P.shift b '' (P.orbitBox (buffer n) : Set V)) ⊆ R) :
+      P.shift (b + z) '' (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆ R := by
     rw [← hshiftSet]
     exact (Set.image_mono (Set.image_mono (fun v hv =>
-      P.orbitBox_mono (Nat.le_max_right _ _) hv))).trans (hleft n)
-  have hright' (n : Nat) :
-      P.shift (zRight n) ''
-          (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    dsimp only [zRight]
-    rw [← hshiftSet]
-    exact (Set.image_mono (Set.image_mono (fun v hv =>
-      P.orbitBox_mono (Nat.le_max_right _ _) hv))).trans (hright n)
-  have hbottom' (n : Nat) :
-      P.shift (zBottom n) ''
-          (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    dsimp only [zBottom]
-    rw [← hshiftSet]
-    exact (Set.image_mono (Set.image_mono (fun v hv =>
-      P.orbitBox_mono (Nat.le_max_right _ _) hv))).trans (hbottom n)
-  have htop' (n : Nat) :
-      P.shift (zTop n) ''
-          (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    dsimp only [zTop]
-    rw [← hshiftSet]
-    exact (Set.image_mono (Set.image_mono (fun v hv =>
-      P.orbitBox_mono (Nat.le_max_right _ _) hv))).trans (htop n)
+      P.orbitBox_mono (Nat.le_max_right _ _) hv))).trans h
   refine ⟨{
     M := M
     baseLeft := zLeft
     baseRight := zRight
     baseBottom := zBottom
     baseTop := zTop
-    connectorLeft := hleft'
-    connectorRight := hright'
-    connectorBottom := hbottom'
-    connectorTop := htop'
+    connectorLeft := fun n =>
+      hconnector (baseL n) (commonRectLeftShift M n) n (hleft n)
+    connectorRight := fun n =>
+      hconnector (baseR n) (commonRectRightShift M n) n (hright n)
+    connectorBottom := fun n =>
+      hconnector (baseB n) (commonRectBottomShift M n) n (hbottom n)
+    connectorTop := fun n =>
+      hconnector (baseT n) (commonRectTopShift M n) n (htop n)
     leftLimit := ?_
     rightLimit := ?_
     bottomLimit := ?_
@@ -281,6 +255,37 @@ lemma PeriodicPlaneEmbedding.exists_uniformConnectorRadius_with_commonSquare
 
 variable {W : Type*} [DecidableEq W] [Countable W]
   {Pdual : PeriodicGraph W}
+
+omit [Countable V] in
+/-- Let `D` be connector-ready common square data, `n` an index and `M` a size with
+`D.M n ≤ M`, and let `extentX`, `extentY` make the boundary preference grid spanned by the four
+sites of `D` at `n` nondegenerate (`0 < baseRight 0 + extentX - baseLeft 0` and
+`0 < baseTop 1 + extentY - baseBottom 1`). Then the buffered connector of radius `radius n`
+around every vertex of that grid lies in `[-M, M + extentX] × [-M, M + extentY]`. -/
+private lemma PeriodicPlaneEmbedding.ConnectorReadyCommonSquareData.gridConnector_subset_rect
+    {E : PeriodicPlaneEmbedding P} {mu : Measure (ConfigSpace (Sym2 V))} {radius : Nat -> Nat}
+    (D : E.ConnectorReadyCommonSquareData mu radius) (n M extentX extentY : Nat)
+    (hM : D.M n <= M)
+    (hX : 0 < D.baseRight n 0 + (extentX : Int) - D.baseLeft n 0)
+    (hY : 0 < D.baseTop n 1 + (extentY : Int) - D.baseBottom n 1)
+    (v : PreferenceGridVertex
+      (boundaryGridWidth extentX (D.baseLeft n) (D.baseRight n))
+      (boundaryGridHeight extentY (D.baseBottom n) (D.baseTop n))) :
+    P.shift (boundaryGridBase (D.baseLeft n) (D.baseBottom n) + preferenceGridSite v) ''
+        (P.orbitBox (P.bufferedRadius (radius n)) : Set V) ⊆
+      E.rectVertices (-(M : Real)) (M + extentX : Real) (-(M : Real)) (M + extentY : Real) := by
+  have hMR : (D.M n : Real) <= M := by exact_mod_cast hM
+  have henlarge : E.rectVertices (-(D.M n : Real))
+      (D.M n : Real) (-(D.M n : Real)) (D.M n : Real) ⊆
+    E.rectVertices (-(M : Real)) (M : Real) (-(M : Real)) (M : Real) := by
+    apply E.rectVertices_mono <;> linarith
+  exact E.preferenceGrid_translatedSet_subset_rect_of_commonSquare M extentX extentY
+    (D.baseLeft n) (D.baseRight n) (D.baseBottom n) (D.baseTop n) hX hY
+    (P.orbitBox (P.bufferedRadius (radius n)) : Set V)
+    ((D.connectorLeft n).trans henlarge)
+    ((D.connectorRight n).trans henlarge)
+    ((D.connectorBottom n).trans henlarge)
+    ((D.connectorTop n).trans henlarge) v
 
 omit [Countable V] [Countable W] in
 /-- Given connector-ready common squares for a primal and a dual lattice, there are horizontal and
@@ -337,43 +342,10 @@ lemma exists_matchedPreferenceGrid_connectorContainment
       (dual.baseBottom n) (dual.baseTop n) 0 0
   refine ⟨extentX, extentY, hpX, hdX, hpY, hdY, ?_, ?_⟩
   · intro n
-    let commonM := max (primal.M n) (dual.M n)
-    have hle : primal.M n <= commonM := Nat.le_max_left _ _
-    have hleR : (primal.M n : Real) <= commonM := by exact_mod_cast hle
-    have henlarge : E.rectVertices (-(primal.M n : Real))
-        (primal.M n : Real) (-(primal.M n : Real)) (primal.M n : Real) ⊆
-      E.rectVertices (-(commonM : Real)) (commonM : Real)
-        (-(commonM : Real)) (commonM : Real) := by
-      apply E.rectVertices_mono <;> linarith
-    exact E.preferenceGrid_translatedSet_subset_rect_of_commonSquare
-      commonM (extentX n) (extentY n)
-      (primal.baseLeft n) (primal.baseRight n)
-      (primal.baseBottom n) (primal.baseTop n)
-      (hpX n) (hpY n)
-      (P.orbitBox (P.bufferedRadius (radius n)) : Set V)
-      ((primal.connectorLeft n).trans henlarge)
-      ((primal.connectorRight n).trans henlarge)
-      ((primal.connectorBottom n).trans henlarge)
-      ((primal.connectorTop n).trans henlarge)
+    exact primal.gridConnector_subset_rect n (max (primal.M n) (dual.M n))
+      (extentX n) (extentY n) (Nat.le_max_left _ _) (hpX n) (hpY n)
   · intro n
-    let commonM := max (primal.M n) (dual.M n)
-    have hle : dual.M n <= commonM := Nat.le_max_right _ _
-    have hleR : (dual.M n : Real) <= commonM := by exact_mod_cast hle
-    have henlarge : Edual.rectVertices (-(dual.M n : Real))
-        (dual.M n : Real) (-(dual.M n : Real)) (dual.M n : Real) ⊆
-      Edual.rectVertices (-(commonM : Real)) (commonM : Real)
-        (-(commonM : Real)) (commonM : Real) := by
-      apply Edual.rectVertices_mono <;> linarith
-    exact Edual.preferenceGrid_translatedSet_subset_rect_of_commonSquare
-      commonM (extentX n) (extentY n)
-      (dual.baseLeft n) (dual.baseRight n)
-      (dual.baseBottom n) (dual.baseTop n)
-      (hdX n) (hdY n)
-      (Pdual.orbitBox
-        (Pdual.bufferedRadius (radiusDual n)) : Set W)
-      ((dual.connectorLeft n).trans henlarge)
-      ((dual.connectorRight n).trans henlarge)
-      ((dual.connectorBottom n).trans henlarge)
-      ((dual.connectorTop n).trans henlarge)
+    exact dual.gridConnector_subset_rect n (max (primal.M n) (dual.M n))
+      (extentX n) (extentY n) (Nat.le_max_right _ _) (hdX n) (hdY n)
 
 end StatMech.FK.PeriodicPlanar

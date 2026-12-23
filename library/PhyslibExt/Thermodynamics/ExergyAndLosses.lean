@@ -497,6 +497,28 @@ lemma braytonLossy_isentropicEfficiency {cp R rp T₁ T₃ ηc ηt : ℝ} (hR : 
     rw [hnum, hden, mul_div_assoc, div_self (mul_ne_zero (ne_of_gt hT₃) (ne_of_gt hc)),
       mul_one]
 
+/-- The lossy compressor exit temperature is at least the isentropic exit temperature: for
+`0 < R < cp`, `rp > 1`, `T₁ > 0` and `0 < ηc ≤ 1`, `T₂ₛ = a T₁ ≤ T₂`. -/
+private lemma braytonCompressedTemp_le_lossy {cp R rp T₁ ηc : ℝ} (hR : 0 < R) (hRcp : R < cp)
+    (hrp : 1 < rp) (hT₁ : 0 < T₁) (hηc : 0 < ηc) (hηc₁ : ηc ≤ 1) :
+    braytonCompressedTemp T₁ rp R cp ≤ braytonLossyCompressedTemp T₁ rp R cp ηc := by
+  have hb : 0 < T₁ * (braytonTempRatio rp R cp - 1) :=
+    mul_pos hT₁ (sub_pos.mpr (one_lt_braytonTempRatio hR hRcp hrp))
+  simp only [braytonCompressedTemp, braytonLossyCompressedTemp]
+  have h := le_div_self hb.le hηc hηc₁
+  linarith
+
+/-- The turbine exit temperature falls as the turbine efficiency rises: for `0 < R < cp`, `rp > 1`
+and `T₃ > 0`, `ηt ↦ T₄ = T₃ - ηt T₃ (1 - 1 / a)` is strictly decreasing on all of `ℝ`. -/
+private lemma braytonLossyExpandedTemp_strictAnti {cp R rp T₃ : ℝ} (hR : 0 < R) (hRcp : R < cp)
+    (hrp : 1 < rp) (hT₃ : 0 < T₃) : StrictAnti (braytonLossyExpandedTemp T₃ rp R cp) := by
+  have ha1 := one_lt_braytonTempRatio hR hRcp hrp
+  have ha : 0 < braytonTempRatio rp R cp := lt_trans zero_lt_one ha1
+  have hc : 0 < 1 - 1 / braytonTempRatio rp R cp := sub_pos.mpr ((div_lt_one ha).mpr ha1)
+  intro x y hxy
+  simp only [braytonLossyExpandedTemp]
+  nlinarith [mul_pos hT₃ hc]
+
 /-- Losses raise both exit temperatures: for `0 < R < cp`, `rp > 1`, `T₁ > 0`, `T₃ > 0`,
 `0 < ηc ≤ 1` and `0 < ηt ≤ 1`, the compressor still heats and the turbine still cools, with
 `T₁ < T₂ₛ ≤ T₂` and `T₄ₛ ≤ T₄ < T₃`. These are the loss signs: the extra compressor work
@@ -510,27 +532,13 @@ lemma braytonLossy_temp_order {cp R rp T₁ T₃ ηc ηt : ℝ} (hR : 0 < R) (hR
       braytonExpandedTemp T₃ rp R cp ≤ braytonLossyExpandedTemp T₃ rp R cp ηt ∧
       braytonLossyExpandedTemp T₃ rp R cp ηt < T₃ := by
   have ha1 := one_lt_braytonTempRatio hR hRcp hrp
-  have ha : 0 < braytonTempRatio rp R cp := lt_trans zero_lt_one ha1
-  have hc : 0 < 1 - 1 / braytonTempRatio rp R cp := sub_pos.mpr ((div_lt_one ha).mpr ha1)
-  have hb : 0 < T₁ * (braytonTempRatio rp R cp - 1) := mul_pos hT₁ (sub_pos.mpr ha1)
-  refine ⟨?_, ?_, ?_, ?_⟩
+  have hanti := braytonLossyExpandedTemp_strictAnti hR hRcp hrp hT₃
+  refine ⟨?_, braytonCompressedTemp_le_lossy hR hRcp hrp hT₁ hηc hηc₁, ?_, ?_⟩
   · simp only [braytonCompressedTemp]
     nlinarith
-  · simp only [braytonCompressedTemp, braytonLossyCompressedTemp]
-    have h : T₁ * (braytonTempRatio rp R cp - 1) ≤ T₁ * (braytonTempRatio rp R cp - 1) / ηc := by
-      rw [le_div_iff₀ hηc]
-      nlinarith
-    linarith
-  · simp only [braytonExpandedTemp, braytonLossyExpandedTemp]
-    have hTc : 0 < T₃ * (1 - 1 / braytonTempRatio rp R cp) := mul_pos hT₃ hc
-    have h1 : T₃ / braytonTempRatio rp R cp = T₃ - T₃ * (1 - 1 / braytonTempRatio rp R cp) := by
-      ring
-    have h2 : ηt * T₃ * (1 - 1 / braytonTempRatio rp R cp) ≤
-        T₃ * (1 - 1 / braytonTempRatio rp R cp) := by nlinarith
-    linarith
-  · simp only [braytonLossyExpandedTemp]
-    have h : 0 < ηt * T₃ * (1 - 1 / braytonTempRatio rp R cp) := mul_pos (mul_pos hηt hT₃) hc
-    linarith
+  · rw [← (braytonLossy_one T₁ T₃ rp R cp).2.1]
+    exact hanti.antitone hηt₁
+  · exact (hanti hηt).trans_eq (by simp [braytonLossyExpandedTemp])
 
 /-! ### C.2. Work and heat -/
 
@@ -604,15 +612,12 @@ lemma braytonLossy_backWorkRatio {cp R rp T₁ T₃ ηc ηt : ℝ} (hR : 0 < R) 
   have ha1 := one_lt_braytonTempRatio hR hRcp hrp
   have ha : 0 < braytonTempRatio rp R cp := lt_trans zero_lt_one ha1
   have ha0 : braytonTempRatio rp R cp ≠ 0 := ne_of_gt ha
-  have hc : 0 < 1 - 1 / braytonTempRatio rp R cp := sub_pos.mpr ((div_lt_one ha).mpr ha1)
   have hηc0 : ηc ≠ 0 := ne_of_gt hηc
-  have hturb : cp * (T₃ - braytonLossyExpandedTemp T₃ rp R cp ηt) =
-      cp * (ηt * T₃ * (1 - 1 / braytonTempRatio rp R cp)) := by
-    simp only [braytonLossyExpandedTemp]
-    ring
-  have hden : 0 < cp * (T₃ - braytonLossyExpandedTemp T₃ rp R cp ηt) := by
-    rw [hturb]
-    exact mul_pos hcp (mul_pos (mul_pos hηt hT₃) hc)
+  have h4 : braytonLossyExpandedTemp T₃ rp R cp ηt < T₃ :=
+    (braytonLossyExpandedTemp_strictAnti hR hRcp hrp hT₃ hηt).trans_eq
+      (by simp [braytonLossyExpandedTemp])
+  have hden : 0 < cp * (T₃ - braytonLossyExpandedTemp T₃ rp R cp ηt) :=
+    mul_pos hcp (sub_pos.mpr h4)
   rw [div_eq_div_iff (ne_of_gt hden) (ne_of_gt (mul_pos (mul_pos hηc hηt) hT₃))]
   simp only [braytonLossyCompressedTemp, braytonLossyExpandedTemp]
   field_simp
@@ -673,16 +678,9 @@ lemma braytonLossyNetWork_strictMonoOn_turbineEff {cp R rp T₁ T₃ ηc : ℝ} 
     (hRcp : R < cp) (hrp : 1 < rp) (hT₃ : 0 < T₃) :
     StrictMonoOn (braytonLossyNetWork T₁ T₃ rp R cp ηc) (Set.Ioc 0 1) := by
   have hcp : 0 < cp := lt_trans hR hRcp
-  have ha1 := one_lt_braytonTempRatio hR hRcp hrp
-  have ha : 0 < braytonTempRatio rp R cp := lt_trans zero_lt_one ha1
-  have hc : 0 < 1 - 1 / braytonTempRatio rp R cp := sub_pos.mpr ((div_lt_one ha).mpr ha1)
   intro x _ y _ hxy
-  have hkey : braytonLossyNetWork T₁ T₃ rp R cp ηc y - braytonLossyNetWork T₁ T₃ rp R cp ηc x =
-      cp * T₃ * (1 - 1 / braytonTempRatio rp R cp) * (y - x) := by
-    simp only [braytonLossyNetWork, braytonLossyExpandedTemp]
-    ring
-  have hpos : 0 < cp * T₃ * (1 - 1 / braytonTempRatio rp R cp) * (y - x) :=
-    mul_pos (mul_pos (mul_pos hcp hT₃) hc) (sub_pos.mpr hxy)
+  have h := mul_lt_mul_of_pos_left (braytonLossyExpandedTemp_strictAnti hR hRcp hrp hT₃ hxy) hcp
+  simp only [braytonLossyNetWork]
   linarith
 
 /-- The efficiency rises with the compressor efficiency on positive heat input: for `0 < R < cp`,
@@ -695,24 +693,19 @@ lemma braytonLossyEfficiency_strictMonoOn_compressorEff {cp R rp T₁ T₃ ηt :
   have hcp : 0 < cp := lt_trans hR hRcp
   have ha1 := one_lt_braytonTempRatio hR hRcp hrp
   have ha : 0 < braytonTempRatio rp R cp := lt_trans zero_lt_one ha1
-  have hc : 0 < 1 - 1 / braytonTempRatio rp R cp := sub_pos.mpr ((div_lt_one ha).mpr ha1)
   have hb : 0 < T₁ * (braytonTempRatio rp R cp - 1) := mul_pos hT₁ (sub_pos.mpr ha1)
   rintro x ⟨⟨hx0, hx1⟩, hxT⟩ y ⟨⟨hy0, -⟩, hyT⟩ hxy
   replace hxT : braytonLossyCompressedTemp T₁ rp R cp x < T₃ := hxT
   replace hyT : braytonLossyCompressedTemp T₁ rp R cp y < T₃ := hyT
-  have hT₂x : braytonTempRatio rp R cp * T₁ ≤ braytonLossyCompressedTemp T₁ rp R cp x := by
-    simp only [braytonLossyCompressedTemp]
-    have h : T₁ * (braytonTempRatio rp R cp - 1) ≤ T₁ * (braytonTempRatio rp R cp - 1) / x := by
-      rw [le_div_iff₀ hx0]
-      nlinarith
-    linarith
+  have hT₂x : braytonTempRatio rp R cp * T₁ ≤ braytonLossyCompressedTemp T₁ rp R cp x :=
+    braytonCompressedTemp_le_lossy hR hRcp hrp hT₁ hx0 hx1
   have hT₃a : braytonTempRatio rp R cp * T₁ < T₃ := lt_of_le_of_lt hT₂x hxT
   have hT₃ : 0 < T₃ := lt_trans (mul_pos ha hT₁) hT₃a
   have hBA : 0 < T₃ - T₁ - ηt * T₃ * (1 - 1 / braytonTempRatio rp R cp) := by
-    have h1 : ηt * T₃ * (1 - 1 / braytonTempRatio rp R cp) ≤
-        T₃ * (1 - 1 / braytonTempRatio rp R cp) := by nlinarith [mul_pos hT₃ hc]
-    have h2 : T₃ * (1 - 1 / braytonTempRatio rp R cp) = T₃ - T₃ / braytonTempRatio rp R cp := by
-      ring
+    have h1 : braytonExpandedTemp T₃ rp R cp ≤ braytonLossyExpandedTemp T₃ rp R cp ηt := by
+      rw [← (braytonLossy_one T₁ T₃ rp R cp).2.1]
+      exact (braytonLossyExpandedTemp_strictAnti hR hRcp hrp hT₃).antitone hηt₁
+    simp only [braytonExpandedTemp, braytonLossyExpandedTemp] at h1
     have h3 : T₁ < T₃ / braytonTempRatio rp R cp := by
       rw [lt_div_iff₀ ha]
       linarith
@@ -1014,13 +1007,9 @@ lemma braytonRegenHeatIn_pos {cp R rp T₁ T₃ ηc ηt UA : ℝ} (hR : 0 < R) (
   rw [braytonRegenHeatIn]
   refine mul_pos hcp (sub_pos.mpr ?_)
   by_cases hT : braytonLossyCompressedTemp T₁ rp R cp ηc < braytonLossyExpandedTemp T₃ rp R cp ηt
-  · have ha1 := one_lt_braytonTempRatio hR hRcp hrp
-    have ha : 0 < braytonTempRatio rp R cp := lt_trans zero_lt_one ha1
-    have hc : 0 < 1 - 1 / braytonTempRatio rp R cp := sub_pos.mpr ((div_lt_one ha).mpr ha1)
-    have h4 : braytonLossyExpandedTemp T₃ rp R cp ηt < T₃ := by
-      have h := mul_pos (mul_pos hηt hT₃) hc
-      simp only [braytonLossyExpandedTemp]
-      linarith
+  · have h4 : braytonLossyExpandedTemp T₃ rp R cp ηt < T₃ :=
+      (braytonLossyExpandedTemp_strictAnti hR hRcp hrp hT₃ hηt).trans_eq
+        (by simp [braytonLossyExpandedTemp])
     exact lt_trans (braytonRegen_temp_order hcp hUA hT).2.1 h4
   · rw [(braytonRegen_bypass (UA := UA) (not_lt.mp hT)).1]
     exact hQ
@@ -1261,14 +1250,8 @@ lemma heatInEnclosure_encloses {tab : PropertyTable} {h : ℝ → ℝ} {T₂ T�
 heat rejected encloses `h(T₄) - h(T₁)` and has width `4 ε`. -/
 lemma heatOutEnclosure_encloses {tab : PropertyTable} {h : ℝ → ℝ} {T₁ T₄ : ℚ} {J : RatInterval}
     (htab : tab.WithinEnvelope h) (hJ : tab.heatOutEnclosure T₁ T₄ = some J) :
-    J.Encloses (h T₄ - h T₁) ∧ J.width = 4 * tab.envelope := by
-  unfold heatOutEnclosure at hJ
-  rcases h₁ : tab.lookup T₁ with _ | I₁ <;> rcases h₄ : tab.lookup T₄ with _ | I₄ <;>
-    simp only [h₁, h₄, reduceCtorEq, Option.some.injEq] at hJ
-  subst hJ
-  refine ⟨(lookup_encloses htab h₄).sub (lookup_encloses htab h₁), ?_⟩
-  rw [width_sub, width_of_lookup_eq_some h₄, width_of_lookup_eq_some h₁]
-  ring
+    J.Encloses (h T₄ - h T₁) ∧ J.width = 4 * tab.envelope :=
+  heatInEnclosure_encloses (T₂ := T₁) (T₃ := T₄) htab hJ
 
 /-- **Net work.** If the declared model `h` lies within the table's envelope, the certified net
 work encloses `(h(T₃) - h(T₄)) - (h(T₂) - h(T₁))` and has width `8 ε`. -/

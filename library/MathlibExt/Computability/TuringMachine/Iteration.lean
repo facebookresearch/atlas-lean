@@ -14,7 +14,7 @@ Portions of this file are adapted from:
 `MathlibExt/Computability/TuringMachine/Composition.lean`:
 Copyright 2026 Joshua Tan.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-Authors: Joshua Tan (original development); ported by Adam Kiezun and Metamate.
+Authors: Joshua Tan (original development); ported by Adam Kiezun.
 Adapted portions: the layout of the machine's stacks, labels and states; `lift`, `prog`, `iterTM`,
 `mkStk` and its update lemmas, `lab`, `stepAux_lift`, `emb` and `step_emb`; the one-step lemmas
 of the control loops and the loops `cnt_loop`, `rst_loop` and `cp_loop`; and
