@@ -17,6 +17,6 @@ open MathlibExt.Analysis.Calculus.MidpointConvexContinuousConvexWanted
 
 -- A non-affine example on an interval containing points of both signs.
 example : ConvexOn ℝ (Set.Ioo (-2 : ℝ) 2) (fun x : ℝ ↦ x ^ 2) := by
-  refine convexOn_Ioo_of_continuousOn_of_midpoint_le (by norm_num) _ (by fun_prop) ?_
+  refine convexOn_Ioo_of_continuousOn_of_midpoint_le _ (by fun_prop) ?_
   intro x _ y _
   nlinarith [sq_nonneg (x - y)]
