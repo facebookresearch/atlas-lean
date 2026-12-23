@@ -15,12 +15,10 @@ J. Håstad, "Some Optimal Inapproximability Results", Journal of the ACM 48(4),
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import CSLibExt.Logics.Propositional.CNF.Basic
+public import CSLibExt.Computability.Complexity.KeyTheorems.MaxThreeSAT
 public import CSLibExt.Logics.Propositional.CNF.Semantics
-public import WantedExt.Complexity.KeyTheorems.MaxThreeSATMAXSNPCompleteWanted
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -126,7 +124,7 @@ stated as fractions of the numbers of equations and clauses.
 
 Source: J. Håstad, "Some Optimal Inapproximability Results", Journal of the
 ACM 48(4), 2001, proof of Theorem 6.1. -/
-public theorem_wanted three_xor_to_exact_three_cnf_gadget :
+public theorem three_xor_to_exact_three_cnf_gadget :
     ∀ (S : List XorConstraint) (n : ℕ),
       S ≠ [] →
       (∀ c ∈ S, c.x1 ≠ c.x2 ∧ c.x1 ≠ c.x3 ∧ c.x2 ≠ c.x3) →
@@ -154,6 +152,62 @@ public theorem_wanted three_xor_to_exact_three_cnf_gadget :
           MaxThreeSATMAXSNPComplete.max3SATVal x a = (satisfiedCount (xorSysCNF S) a : ℚ)) ∧
       cnfOptVal (xorSysCNF S) n = 3 * (S.length : ℚ) + xorSysOpt S n ∧
       cnfOptVal (xorSysCNF S) n / (4 * (S.length : ℚ)) =
-        1 - (1 - xorSysOpt S n / (S.length : ℚ)) / 4
+        1 - (1 - xorSysOpt S n / (S.length : ℚ)) / 4 := by
+  -- The truth table depends only on the three bits read, even if indices repeat.
+  have gadget (v : ℕ → Bool) (c : XorConstraint) :
+      (xorGadget c).countP (fun C => C.any (fun l => v l.1 = l.2)) =
+        3 + if Bool.xor (Bool.xor (v c.x1) (v c.x2)) (v c.x3) = c.rhs then 1 else 0 := by
+    cases hx : v c.x1 <;> cases hy : v c.x2 <;> cases hz : v c.x3 <;> cases hb : c.rhs <;>
+      simp [xorGadget, hx, hy, hz, hb]
+  have count (T : List XorConstraint) (a : List Bool) :
+      satisfiedCount (xorSysCNF T) a = 3 * T.length + xorSysSatCount T a := by
+    simp only [satisfiedCount, xorSysCNF, xorSysSatCount, ← List.countP_eq_length_filter]
+    induction T with
+    | nil => rfl
+    | cons c T ih =>
+      simp only [List.flatMap_cons, List.countP_append, ih, List.countP_cons, decide_eq_true_eq,
+        List.length_cons, gadget (fun i => a.getD i false) c]
+      omega
+  intro S n hS _hdistinct hbound
+  have hlen (c : XorConstraint) : (xorGadget c).length = 4 := rfl
+  have shape (c : XorConstraint) : ∀ C ∈ xorGadget c,
+      C.length = 3 ∧ ∀ l ∈ C, l.1 = c.x1 ∨ l.1 = c.x2 ∨ l.1 = c.x3 := by
+    simp only [xorGadget, List.forall_mem_cons]
+    simp
+  have opt : cnfOptVal (xorSysCNF S) n = 3 * (S.length : ℚ) + xorSysOpt S n := by
+    have mono : Monotone (fun t : ℚ => 3 * (S.length : ℚ) + t) := monotone_id.const_add _
+    unfold cnfOptVal xorSysOpt
+    rw [mono.map_finset_max']
+    simp only [count, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Finset.image_image,
+      Function.comp_def]
+  refine ⟨?_, fun c _ => shape c, ?_, ?_, ?_, ?_, opt, ?_⟩
+  · simp [xorSysCNF, List.length_flatMap, hlen, List.map_const', Nat.mul_comm]
+  · intro c _ v
+    have hall := List.countP_eq_length (l := xorGadget c)
+      (p := fun C => C.any (fun l => v l.1 = l.2))
+    simp only [gadget, hlen, List.any_eq_true, decide_eq_true_eq] at hall
+    simp only [Cslib.Logic.LegacyPL.CNFClause.satisfies_def, ← hall, xorConstraintSat]
+    split <;> simp_all
+  · intro c _ v
+    simp only [← List.countP_eq_length_filter, Bool.beq_eq_decide_eq, gadget, xorConstraintSat]
+    exact ⟨fun h => by rw [ite_eq_left h], fun h => by rw [ite_eq_right h]⟩
+  · intro a _
+    exact_mod_cast count S a
+  · intro x u a hx hu ha
+    have valid (C) (hC : C ∈ xorSysCNF S) : C.length ≤ 3 ∧ ∀ l ∈ C, l.1 < u.length := by
+      obtain ⟨c, hc, hC⟩ := List.mem_flatMap.mp hC
+      obtain ⟨hlenC, hvars⟩ := shape c C hC
+      refine ⟨hlenC.le, ?_⟩
+      intro l hl
+      obtain ⟨h₁, h₂, h₃⟩ := hbound c hc
+      rw [hu]
+      rcases hvars l hl with h | h | h <;> rw [h] <;> assumption
+    simp only [MaxThreeSATMAXSNPComplete.max3SATVal, hx]
+    rw [ite_eq_left ⟨ha, fun C hC => (valid C hC).2, fun C hC => (valid C hC).1⟩]
+    rfl
+  · have hm : (S.length : ℚ) ≠ 0 := by simp [hS]
+    rw [opt]
+    field_simp
+    ring
 
 end MetaMathlibExt.Complexity.KeyTheorems.ThreeXorToExactThreeCNF
