@@ -1,5 +1,7 @@
 # Ancestral recombination graph
 
+- [First jump of the two-locus ancestral counts](two-locus-first-jump.md)
+- [First-step equations for the two-locus product moment of a pair](pairwise-two-locus-product-equations.md)
 - [Tree-sequence simplification](simplification-correctness.md)
 - [msprime's segment representation of Hudson's algorithm](msprime-algorithm-refinement.md)
 - [Genealogy estimation by Relate](relate.md)
