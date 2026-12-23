@@ -28,7 +28,7 @@ The [Poisson likelihood of an observed count](../../../../Biology/statistical-ge
 - [Affine invariance of the two-parameter logistic response law](affine-invariance-of-the-two-parameter-logistic-response-law.md)
 - [Invariance of a finite-mixture two-parameter logistic model under a change of ability scale](scale-invariance-of-a-finite-mixture-two-parameter-logistic-model.md)
 - [Linear linking of score scales](linear-linking-of-score-scales.md)
-- [Equipercentile linking of score distributions](equipercentile-linking-of-score-distributions.md)
+- [Equipercentile linking of score distributions](../../../distributions/distribution-functions/equipercentile-linking/equipercentile-link-spec.md)
 
 
 ## Likelihood of independent Poisson counts
