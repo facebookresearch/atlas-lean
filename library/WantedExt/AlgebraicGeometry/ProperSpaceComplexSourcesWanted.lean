@@ -69,10 +69,6 @@ def_wanted native_space_chart_restriction (O : ∀ S : Scheme.{u}, EtaleStructur
 def_wanted native_space_chart_restriction_system
     (O : ∀ S : Scheme.{u}, EtaleStructureSource S) [SourceTheory.{u}] : ChartRestrictionSystem O
 
-/-- Source pseudo-coherence yields an actual bounded-above finite-projective affine resolution. -/
-def_wanted native_pseudo_coherent_affine_resolution (B : CommRingCat.{u})
-    (K : CochainComplex (ModuleCat.{u} B) ℤ) (h : IsPseudoCoherentComplex B K) :
-  PseudoCoherentResolution B K
 
 /-- Adapt the native pseudo-coherent/finite-Tor criterion to the exact bounded-flat affine presentation. -/
 theorem_wanted native_relative_perfect_affine_criterion (A B : CommRingCat.{u}) (α : A ⟶ B)
