@@ -8,7 +8,7 @@ with constants $f_{j-1}$ and $\sigma_{j-1} > 0$ and independent $\varepsilon_{k,
 
 $$\hat\sigma^2_{j-1} = \frac{1}{K-j}\sum_{k=1}^{K-j+1} X_{k,j-1}\bigl(X_{k,j}/X_{k,j-1} - \hat f_{j-1}\bigr)^2,$$
 
-and $\hat X_{k,j} = X_{k,k^*} \hat f_{k^*} \cdots \hat f_{j-1}$.
+and $\hat X_{k,j} = X_{k,k^*} \hat f_{k^*} \cdots \hat f_{j-1}$. Throughout, $K \ge J$. The display for $\hat\sigma^2_{j-1}$ is used for $1 \le j \le J - 1$, and for the last variance parameter $\sigma^2_{J-1}$ (the case $j = J$) only when $K > J$. When $K = J$, the case in which the observations form a triangle, $\hat\sigma^2_{J-1}$ denotes instead an estimate of $\sigma^2_{J-1}$ chosen in another way, which the estimator below takes as given.
 
 The conditional-resampling estimator of the conditional mean square error of prediction of a single accident year is
 
@@ -16,11 +16,16 @@ $$\widehat{\mathbb E}\bigl[(\hat X_{k,j} - X_{k,j})^2 \bigm| \mathcal D_K\bigr] 
 
 the first term estimating the process variance and the second the conditional estimation error. The conditionally resampled factors are $\hat f^{\mathcal D_K}_{j-1} = \sum_k Z_{k,j}/S_{j-1}$, factors recomputed from resampled observations $Z_{k,j}$ $= f_{j-1} X_{k,j-1}$ $+ \sigma_{j-1}\sqrt{X_{k,j-1}}\,\tilde\varepsilon_{k,j}$, with $\tilde\varepsilon_{k,j}$ independent copies of $\varepsilon_{k,j}$ and the observed $X_{k,j-1}$ kept fixed.
 
+## Remarks
+
+The source's claims beyond the statement above. For $K = J$ the source says that $\sigma^2_{J-1}$ can be estimated in more than one way and points to an earlier article for this (Remarks 3.1, third item, p. 527). In its example, a triangle with ten accident years and ten development years, it takes its estimate of $\sigma^2_9$ from a formula of that article (Section 5, p. 541). The source also notes that the model allows negative cumulative payments in theory, and that the errors could be redefined, given $X_{k,j-1}$, with mean zero and variance one so that $X_{k,j}$ stays positive (Remarks 2.2, third item, p. 526).
+
 ## Depends on
 
 - [Factor](../../chain-ladder-completion-of-a-run-off-triangle/factor.md): chain-ladder factors.
 - [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md): independent accident years and errors.
 - [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md): moment assumptions on the errors.
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): the estimated quantity, a conditional expectation given the observations $\mathcal D_K$.
 
 ## Proof depends on
 
@@ -28,4 +33,4 @@ This page gives a definition; there is no proof.
 
 ## Sources
 
-- M. Buchwalder, H. Bühlmann, M. Merz and M. V. Wüthrich, "The mean square error of prediction in the chain ladder reserving method (Mack and Murphy revisited)", *ASTIN Bulletin* 36(2):521–542, 2006, <https://doi.org/10.2143/AST.36.2.2017933>, Section 2 (time series model (T1)–(T2)), Section 3 ((3.2)), Section 4.1 (Approach 3, (T1')–(T2'), (4.17)–(4.22)) and Result 4.1, formula (4.25).
+- M. Buchwalder, H. Bühlmann, M. Merz and M. V. Wüthrich, "The mean square error of prediction in the chain ladder reserving method (Mack and Murphy revisited)", *ASTIN Bulletin* 36(2):521–542, 2006, <https://doi.org/10.2143/AST.36.2.2017933>, Section 1.1 (the two cases $K > J$, a trapezoid, and $K = J$, a triangle), Section 2 (time series model (T1)–(T2)), Section 3 ((3.2) with the range printed in front of it, and the third item of Remarks 3.1 for the last variance parameter), Section 4.1 (Approach 3, (T1')–(T2'), (4.17)–(4.22)), Result 4.1, formula (4.25), and Section 5 (the example, a triangle with $K = J = 10$). The earlier article mentioned under Remarks is the source's reference [2], T. Mack, *ASTIN Bulletin* 23(2):213–225, 1993 (not read; unverified).
