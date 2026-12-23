@@ -1,5 +1,6 @@
 # Geographically structured populations
 
+- [Wright–Fisher sampling after migration among finitely many demes](finite-deme-wright-fisher-step.md)
 - [Diffusion approximation for a population of finitely many demes](finite-deme-diffusion.md)
 - [Backward migration and conserved frequencies](backward-migration-and-conserved-frequencies.md)
 - [Conserved frequency for irreducible migration](conserved-frequency-for-irreducible-migration.md)

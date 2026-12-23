@@ -13,10 +13,18 @@ with no cross second-order terms, because the demes resample independently. If s
 ## Depends on
 
 - [Neutral Wright–Fisher transition matrix](../../wright-fisher-markov-chain/wright-fisher.md)
+- [Wright–Fisher sampling after migration among finitely many demes](finite-deme-wright-fisher-step.md)
+
+## Proof depends on
+
+- [First central moment of the Bernstein weights](../../../../Analysis/approximation-theory/bernstein-approximation/bernstein-polynomials/mean.md)
+- [Variance of a binomial random variable](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/binomial-distribution/variance-of-has-law-binomial.md)
+- [Zero covariance of independent square-integrable random variables](../../../../Probability/moments/variances-and-covariances/covariance-of-random-variables/covariance-correlation-eq-zero-of-indep.md)
+- [Covariance under a linear map](../../../../Probability/moments/finite-probability-moments-least-squares-and-mod/cov-matrix-mul-vec.md)
 
 ## Expansion
 
-1. The discrete model: local Wright–Fisher sampling and a backward migration matrix, in either order.
+1. The discrete model in the reverse order: local Wright–Fisher sampling followed by migration.
 2. The conditional means and covariances of one generation's change and their orders in $M$, $\kappa_i$ and $q_{ij}$.
 3. The limiting generator, and the vanishing at leading order of the difference between the two orders of migration and sampling.
 4. Convergence of the rescaled chains to the diffusion, as a separate statement.
