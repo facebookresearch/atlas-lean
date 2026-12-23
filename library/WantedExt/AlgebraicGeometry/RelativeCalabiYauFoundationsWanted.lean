@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.CategoryTheory.DGCoproductFunctor
 public import MathlibExt.CategoryTheory.DGModuleDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
+public import MathlibExt.CategoryTheory.DGScalarTensorModule
 
 /-!
 # Wanted actual trace, duality and relative-CY construction foundations
@@ -60,10 +61,6 @@ def_wanted dg_category_trace_map (k : Type u) [Field k] (C D : DGCat k) (f : C â
 
 /-- Assemble the actual trace/product maps as a coherent coefficient functor. -/
 def_wanted dg_category_negative_trace_system (k : Type u) [Field k] : NegativeTraceSystem k
-
-/-- Scalar DG tensors retain the native pointwise values and every signed homogeneous action. -/
-def_wanted scalar_tensor_dg_module (k : Type u) [Field k] (C : DGCat k)
-    (K : Cochains k) (M : RightModule k C) : ScalarTensorModuleModel K M
 
 /-- Every actual path word is a scalar free module on its enveloping representable. -/
 def_wanted dg_free_diagonal_system (k : Type u) [Field k] (C : DGCat k) : FreeDiagonalSystem C
