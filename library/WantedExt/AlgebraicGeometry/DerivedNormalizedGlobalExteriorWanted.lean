@@ -87,12 +87,6 @@ def_wanted native_whole_polynomial_exterior_span (k : Type u) [CommRing k] [Alge
     (P : PolynomialAlgebraDiagram Q (affineParameterPrestack Q X.functor)) :
     PolynomialExteriorSpan (N := N) D P
 
-/-- The exact QQ to QA balanced generator comparison is a source affine theorem. -/
-theorem_wanted native_polynomial_exterior_toQA_quasiIso (k : Type u) [CommRing k]
-    [Algebra ℚ k] (Q : AlgebraReplacementFunctor k) (N : ShuffleAlgebraFunctor k)
-    (D : AffineDRSystem Q) (X : DerivedStack Q)
-    (P : PolynomialAlgebraDiagram Q (affineParameterPrestack Q X.functor))
-    (S : PolynomialExteriorSpan (N := N) D P) : ∀ j, QuasiIso ((polynomialToQA S).app j)
 
 /-- Construct the actual QA cotangent module with its fixed native Moore coefficients and scalar shuffle. -/
 def_wanted resolved_native_cotangent_forms (k : Type u) [CommRing k] [Algebra ℚ k]
