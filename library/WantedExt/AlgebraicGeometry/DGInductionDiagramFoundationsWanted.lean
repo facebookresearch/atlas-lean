@@ -81,11 +81,6 @@ def_wanted dg_induction_composition (k : Type u) [Field k] (A B C : DGCat k)
     (R : RestrictionCompositionModel f g Tf Tg Tfg Rf Rg Rfg) :
   InductionCompositionModel Lf Lg Lfg R
 
-/-- The actual left dual map is representable Hom precomposition. -/
-def_wanted dg_module_dual_map (k : Type u) [Field k] (C : DGCat k)
-    (M N : DGDerivedModules k (enveloping C C)) (f : M.obj ⟶ N.obj)
-    (DM : ModuleLeftDualModel C M) (DN : ModuleLeftDualModel C N) : ModuleDualMapModel M N f DM DN
-
 /-- Left duality splits actual finite module biproducts through the same source inclusions. -/
 def_wanted dg_module_dual_biproduct (k : Type u) [Field k] (C : DGCat k)
     (M N : DGDerivedModules k (enveloping C C)) (P : CofibrantBiproductModel M N)
