@@ -16,15 +16,20 @@ if `G` is `2`-degenerate, that is, `G` contains no induced subgraph with minimal
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Combinatorics.SimpleGraph.Extremal.Basic
 public import MathlibExt.Combinatorics.SimpleGraph.Degeneracy
 
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import MathlibExt.Combinatorics.ErdosProblem146
+
 @[expose] public section
 
 namespace MathlibExt.GraphTheory.BipartiteTuranDegenerateErdosProblem113Wanted
+
+open Asymptotics Filter
+open MathlibExt.Combinatorics.ErdosProblem146Wanted.DegenerateExtremalClaim_refuted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #113, https://www.erdosproblems.com/113 (status
@@ -53,10 +58,30 @@ erdosproblems.com/113 lists the problem as disproved, with a formal proof in plb
 https://www.erdosproblems.com/113 (status DISPROVED (LEAN)); resolution: O. Janzer, Disproof of a
 conjecture of Erdős and Simonovits on the Turán number of graphs with minimum degree 3, Int. Math.
 Res. Not. IMRN (2023), 8478-8494, for every ε > 0 a 3-regular bipartite H with ex(n; H) ≪ n^{4/3 +
-ε} (erdosproblems.com/113),
-https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos113.lean#L4902.
+ε} (erdosproblems.com/113).
 -/
-public theorem_wanted bipartiteTuranThreeHalvesIffDegenerate_refuted :
-    ¬ bipartiteTuranThreeHalvesIffDegenerate
+public theorem bipartiteTuranThreeHalvesIffDegenerate_refuted :
+    ¬ bipartiteTuranThreeHalvesIffDegenerate := by
+  intro h
+  -- The pair-layer graph from Problem 146 contradicts the converse implication.
+  obtain ⟨b, k, -, -, -, hlower⟩ :=
+    eventually_manuscriptVertexCount_power_le_extremalNumber
+  have hupper := (h _ _ (pairGraphOverFin_isBipartite b k)).mpr
+    (pairGraphOverFin_isTwoDegenerate b k)
+  have hpow : (fun x : ℝ => x ^ ((3 : ℝ) / 2)) =o[atTop] fun x => x ^ manuscriptExtremalPower := by
+    refine (isLittleO_iff_tendsto' ?_).mpr ((tendsto_rpow_neg_atTop exponentGain_pos).congr' ?_)
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+      simp [(Real.rpow_pos_of_pos hx manuscriptExtremalPower).ne']
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+      rw [← Real.rpow_sub hx, manuscriptExtremalPower, sub_add_eq_sub_sub, sub_self, zero_sub]
+  have hsmall := hupper.trans_isLittleO (hpow.comp_tendsto tendsto_natCast_atTop_atTop)
+  have hlt := hsmall.eventuallyLT_norm_of_eventually_pos (by
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+    simp only [Function.comp_apply, norm_pos_iff]
+    exact (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) _).ne')
+  obtain ⟨d, hd, hlt⟩ := (hlower.and (manuscriptVertexCount_tendsto_atTop.eventually hlt)).exists
+  simp only [Function.comp_apply, Real.norm_of_nonneg (Nat.cast_nonneg _),
+    Real.norm_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)] at hlt
+  exact hlt.not_ge hd
 
 end MathlibExt.GraphTheory.BipartiteTuranDegenerateErdosProblem113Wanted

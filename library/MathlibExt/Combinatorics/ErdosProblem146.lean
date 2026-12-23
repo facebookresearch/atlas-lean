@@ -126,7 +126,7 @@ noncomputable def tau : ℝ := (Real.sqrt 3 - 1) / 2
 
 noncomputable def kappa : ℝ := 3 / 2 - (3 / 4) * logTwo 3
 
-noncomputable def certifiedWindowWidth : ℝ :=
+public noncomputable def certifiedWindowWidth : ℝ :=
   logTwo ((97 + 56 * Real.sqrt 3) / 192) / 4
 
 theorem twelve_sevenths_lt_sqrt_three : (12 : ℝ) / 7 < Real.sqrt 3 := by
@@ -2281,14 +2281,14 @@ theorem midpointBeta_lt_one : midpointBeta < 1 :=
 
 noncomputable def entropySlack : ℝ := certifiedWindowWidth / 8
 
-noncomputable def exponentGain : ℝ :=
+public noncomputable def exponentGain : ℝ :=
   certifiedWindowWidth / (8 * (1 - midpointBeta))
 
 theorem entropySlack_pos : 0 < entropySlack := by
   unfold entropySlack
   exact div_pos certifiedWindowWidth_pos (by norm_num)
 
-theorem exponentGain_pos : 0 < exponentGain := by
+public theorem exponentGain_pos : 0 < exponentGain := by
   unfold exponentGain
   exact div_pos certifiedWindowWidth_pos
     (mul_pos (by norm_num) (sub_pos.mpr midpointBeta_lt_one))
@@ -2699,11 +2699,11 @@ theorem graph_isTwoDegenerate {V : Type*} [Finite V] (P : ParentSystem V) :
 
 end ParentSystem
 
-def PairLayer (baseSize : ℕ) : ℕ → Type
+@[expose] public def PairLayer (baseSize : ℕ) : ℕ → Type
   | 0 => Fin baseSize
   | i + 1 => {parents : Finset (PairLayer baseSize i) // parents.card = 2}
 
-noncomputable instance pairLayerFintype (baseSize i : ℕ) :
+public noncomputable instance pairLayerFintype (baseSize i : ℕ) :
     Fintype (PairLayer baseSize i) := by
   classical
   induction i with
@@ -2795,7 +2795,7 @@ theorem pairLayerPair_nonempty
     pairLayer_card_zero]
   exact Nat.choose_pos hparents
 
-abbrev PairVertex (baseSize depth : ℕ) :=
+public abbrev PairVertex (baseSize depth : ℕ) :=
   Σ i : Fin (depth + 1), PairLayer baseSize i.val
 
 def pairLayerEmbedding (baseSize depth i : ℕ) (hi : i < depth + 1) :
@@ -2973,7 +2973,7 @@ theorem pairGraph_connected (baseSize depth : ℕ)
   obtain ⟨a, ha⟩ := pairLayer_reaches_base baseSize depth i hi v
   exact (pairBaseVertices_reachable baseSize depth hdepth root a).trans ha.symm
 
-noncomputable def pairGraphOverFin (baseSize depth : ℕ) :
+public noncomputable def pairGraphOverFin (baseSize depth : ℕ) :
     SimpleGraph (Fin (Fintype.card (PairVertex baseSize depth))) :=
   (pairParentSystem baseSize depth).graph.overFin rfl
 
@@ -2988,12 +2988,12 @@ theorem pairGraphOverFin_connected (baseSize depth : ℕ)
   (pairGraphOverFinIso baseSize depth).connected_iff.mp
     (pairGraph_connected baseSize depth hbase hdepth)
 
-theorem pairGraphOverFin_isBipartite (baseSize depth : ℕ) :
+public theorem pairGraphOverFin_isBipartite (baseSize depth : ℕ) :
     (pairGraphOverFin baseSize depth).IsBipartite :=
   isBipartite_of_iso (pairGraphOverFinIso baseSize depth)
     (pairGraph_isBipartite baseSize depth)
 
-theorem pairGraphOverFin_isTwoDegenerate (baseSize depth : ℕ) :
+public theorem pairGraphOverFin_isTwoDegenerate (baseSize depth : ℕ) :
     (pairGraphOverFin baseSize depth).IsDegenerate 2 :=
   isDegenerate_of_iso (pairGraphOverFinIso baseSize depth)
     (pairGraph_isTwoDegenerate baseSize depth)
@@ -8519,7 +8519,7 @@ theorem pairGraphOverFin_forall_exists_adj
     (pairGraphOverFin_connected baseSize depth (by omega) hdepth).preconnected
       |>.exists_adj_of_nontrivial vertex
 
-noncomputable def manuscriptVertexCount (dimension : ℕ) : ℕ :=
+public noncomputable def manuscriptVertexCount (dimension : ℕ) : ℕ :=
   ⌈3 * hammingRetentionProbability dimension *
     ((2 ^ dimension : ℕ) : ℝ)⌉₊
 
@@ -8608,7 +8608,7 @@ theorem eventually_expectedRetainedEdge_le_extremalNumber :
         (pairGraphOverFin baseSize depth) : ℝ) := by
       exact_mod_cast hpadded_edges
 
-noncomputable def manuscriptExtremalPower : ℝ :=
+@[expose] public noncomputable def manuscriptExtremalPower : ℝ :=
   (3 : ℝ) / 2 + exponentGain
 
 theorem manuscriptExtremalPower_pos :
@@ -8793,7 +8793,7 @@ theorem eventually_manuscriptVertexCount_power_le_expectedRetainedEdge :
           (manuscriptHammingRadius dimension) / 2 := by
       gcongr
 
-theorem eventually_manuscriptVertexCount_power_le_extremalNumber :
+public theorem eventually_manuscriptVertexCount_power_le_extremalNumber :
     ∃ baseSize depth : ℕ,
       4 ≤ baseSize ∧
       0 < depth ∧
@@ -8813,7 +8813,7 @@ theorem eventually_manuscriptVertexCount_power_le_extremalNumber :
       hextremal] with dimension hpower hbound
   exact hpower.trans hbound
 
-theorem manuscriptVertexCount_tendsto_atTop :
+public theorem manuscriptVertexCount_tendsto_atTop :
     Filter.Tendsto manuscriptVertexCount Filter.atTop Filter.atTop := by
   have hscaled :
       Filter.Tendsto
