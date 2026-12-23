@@ -24,6 +24,7 @@ public import MathlibExt.NumberTheory.PrimeCounting.LandauAlmostPrimeAsymptotic
 public import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeUniformUpperBound
 public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDefs
 public import MathlibExt.NumberTheory.AlmostPrimeIndexPrimesOfSemiprimeIndexCountSubSemiprimesOfPrimeIndex
+public import MathlibExt.NumberTheory.AlmostPrimeIndexInvLogSemiprimeCountAsymptotic
 
 /-!
 # Almost primes of almost prime index
@@ -47,8 +48,8 @@ Meissel–Mertens constant
 `β = lim_{x → ∞} (∑_{p ≤ x} 1/p - log log x)` is the existing
 `MetaMathlibExt.meisselMertensConstant`.
 
-Proved targets (`primes_of_semiprime_index_count_sub_semiprimes_of_prime_index`) are
-re-exported via the module header above.
+The header re-exports `primes_of_semiprime_index_count_sub_semiprimes_of_prime_index` and
+`inv_log_semiprime_count_asymptotic`.
 -/
 
 namespace MetaMathlibExt
@@ -117,28 +118,6 @@ public theorem_wanted semiprime_reciprocal_sum_explicit_estimate {x : ℝ} (hx :
           ∑' p : Nat.Primes, Real.log (p : ℕ) / (((p : ℕ) : ℝ) * (((p : ℕ) : ℝ) - 1))) /
           Real.log x)| <
       Real.log x ^ (-(3 / 2 : ℝ))
-
-/-- **Expansion of the reciprocal logarithm of the semiprime count.** Let $\pi_2(x)$ be the
-number of integers $n$ with $1 \le n \le x$ that have exactly two prime factors counted with
-multiplicity, and let $\beta$ be the Meissel–Mertens constant. Then, as $x \to \infty$,
-
-$$
-\frac{1}{\log \pi_2(x)} - \frac{1}{\log x}\left(1 + \frac{\log \log x}{\log x} -
-\frac{\log \log \log x}{\log x} - \frac{\beta}{\log x \, \log \log x}\right) =
-O\left(\frac{1}{(\log x)^2 (\log \log x)^2}\right).
-$$
-
-This is the paper's expansion, whose error term $O(1/(\log x \, (\log \log x)^2))$ sits inside
-the parentheses, multiplied out by the factor $1/\log x$.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Lemma 6 (`integers-2024-A99-lem-6`). -/
-public theorem_wanted inv_log_semiprime_count_asymptotic :
-    (fun x : ℝ => 1 / Real.log (almostPrimeCounting 2 ⌊x⌋₊) -
-        1 / Real.log x * (1 + Real.log (Real.log x) / Real.log x -
-          Real.log (Real.log (Real.log x)) / Real.log x -
-          meisselMertensConstant / (Real.log x * Real.log (Real.log x))))
-      =O[atTop] fun x => 1 / (Real.log x ^ 2 * Real.log (Real.log x) ^ 2)
 
 /-- **Counting semiprimes of prime index.** A semiprime is a product of exactly two primes counted
 with multiplicity. Let $s_i$ denote the $i$th semiprime ($s_1 = 4$), and for real $x$ let
