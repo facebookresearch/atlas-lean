@@ -6,6 +6,7 @@ A measurable kernel on a product of two σ-finite measure spaces need not have a
 - [Dyadic tests for the trace of a positive integral kernel](dyadic-diagonal-tests-for-positive-integral-kernels.md)
 
 - [Operators determined by square-integrable kernels](operators-and-kernel-norms.md): construction on classes, compactness, and the two operator norms.
+- [Hilbert–Schmidt kernel criterion on a separable $L^2$ space](hilbert-schmidt-kernel-criterion.md): which operators admit a square-integrable kernel.
 - [Exact Hilbert–Schmidt norm of a weighted interval Dirichlet inverse](hilbert-schmidt-norm-of-a-weighted-dirichlet-inverse.md)
 - [Rectangle tests for a positivity-preserving integral operator](rectangle-tests-for-positivity-of-an-integral-kernel.md)
 - [Composition through the shared measure space](composition-through-the-shared-space.md): the product kernel, its norm estimate, and its action on an input function.
