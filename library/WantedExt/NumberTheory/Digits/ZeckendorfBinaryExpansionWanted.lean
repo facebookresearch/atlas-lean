@@ -340,20 +340,6 @@ public theorem_wanted continuousOn_zeckendorfDeltaStar {L L' : List ℕ}
       ∀ x ∈ zeckendorfSmoothSet L L' Q', DifferentiableAt ℝ (zeckendorfDeltaStar L L' Q Q') x ∧
         ∃ s ∈ nhds x, StrictAntiOn (zeckendorfDeltaStar L L' Q Q') s
 
-/-- **$\delta^*$ is not differentiable at the evaluations of $\bar E^*$.** Let $L$ and $\tilde L$
-be lists of natural numbers of length at least $2$ with nonzero first entries whose periodic
-Zeckendorf collections $E$ and $\tilde E$ satisfy $E \subsetneq \tilde E$. Let $Q$ be a fundamental
-sequence of the collection $E^*$ determined by $L$, let $\tilde Q$ be a fundamental sequence of the
-collection $\tilde E^*$ determined by $\tilde L$, and let $\delta^*$ be the function determined by
-$L$, $\tilde L$, $Q$ and $\tilde Q$. For every $\varepsilon$ in the closure $\bar E^*$ determined
-by $L$, $\delta^*$ is not differentiable at $\sum_k \varepsilon_k \tilde Q_k$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 10 (`integers-2025-A25-thm-10`). -/
-public theorem_wanted not_differentiableAt_zeckendorfDeltaStar {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
-    (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarClosure L) :
-    ¬ DifferentiableAt ℝ (zeckendorfDeltaStar L L' Q Q') (zeckendorfRealEval Q' ε)
 
 /-- **The smooth set $U$ has Lebesgue measure $1$.** Let $L$ and $\tilde L$ form a periodic
 Zeckendorf pair, let $\tilde E^*$ be the collection $E^*$ determined by $\tilde L$, let $\tilde Q$
