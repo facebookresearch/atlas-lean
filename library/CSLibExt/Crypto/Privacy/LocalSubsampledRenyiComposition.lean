@@ -184,8 +184,7 @@ Source: [M. Noble, A. Bellet, and A. Dieuleveut, *Differentially Private Federat
 on Heterogeneous Data* (Appendix B.4, Step 1)][noble2022federated] (not read; unverified). -/
 public theorem renyiDiv_localSubsampledTranscript_le {X : Type*} [Nonempty X]
     {R m d K : ℕ} {σ α b : ℝ}
-    (_hR : 0 < R) (_hm : 0 < m) (_hd : 0 < d) (_hK : 0 < K) (hmR : m ≤ R)
-    (_hσ : 0 < σ) (hα : 1 < α) (_hb : 0 ≤ b)
+    (hmR : m ≤ R) (hα : 1 < α)
     (q : ∀ k : Fin K, (Fin m → X) → (Fin k.val → Vec[d]) → Vec[d])
     (hq : ∀ k u, Measurable (q k u))
     (hstep : ∀ k h (D D' : Fin R → X), hammingAdj D D' →

@@ -40,7 +40,7 @@ modulo $2^n$.
 Source: Kenneth G. Monks, *On q-Analogs of the 3x+1 Dynamical System*, Journal of Integer
 Sequences 28 (2025), Article 25.6.8, Corollary 12 (`jis-2025-25.6.8-cor-12`). -/
 public theorem qCollatzParityVector_quotient_bijection (A B : PowerSeries (ZMod 2))
-    (hA : constantCoeff A ≠ 0) (hB : constantCoeff B ≠ 0) (n : ℕ) (hn : 1 ≤ n) :
+    (hA : constantCoeff A ≠ 0) (n : ℕ) (hn : 1 ≤ n) :
     ∃ e : (PowerSeries (ZMod 2) ⧸ Ideal.span {(X : PowerSeries (ZMod 2)) ^ n}) ≃ ZMod (2 ^ n),
       ∀ a, e (Ideal.Quotient.mk _ a) = PadicInt.toZModPow n (qCollatzParityVector A B a) := by
   classical
@@ -52,7 +52,7 @@ public theorem qCollatzParityVector_quotient_bijection (A B : PowerSeries (ZMod 
     rw [Ideal.Quotient.eq, Ideal.mem_span_singleton]
   have hresidue (a b : PowerSeries (ZMod 2)) :
       residue a = residue b ↔ Ideal.Quotient.mk I a = Ideal.Quotient.mk I b :=
-    (qCollatzParityVector_modEq_iff A B hA hB j a b).trans (hquot a b).symm
+    (qCollatzParityVector_modEq_iff A B hA j a b).trans (hquot a b).symm
   let f : (PowerSeries (ZMod 2) ⧸ I) → ZMod (2 ^ (j + 1)) :=
     Quotient.lift residue fun a b hab => (hresidue a b).mpr (Quotient.sound hab)
   have hf : Function.Injective f := by
