@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2ClassC3
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2ClassC38
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2ClassC45
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2ClassCountFour
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2FactorialSuccessor
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2FirstBarCount
 public import MathlibExt.Combinatorics.Enumerative.SignedClassThirtyTwo
@@ -121,14 +122,6 @@ Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a S
 Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 2 (`integers-2026-A74-thm-2`). -/
 public theorem_wanted signedWilfClassCount_three :
     signedWilfClassCount 3 = 93
-
-/-- **Signed Wilf classes of sets of four patterns.** The number $\mathrm{sw}_4$ of
-Wilf-equivalence classes among the sets of $4$ length-2 signed patterns is $195$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 10 (`integers-2026-A74-thm-10`). -/
-public theorem_wanted signedWilfClassCount_four :
-    signedWilfClassCount 4 = 195
 
 /-- **Signed Wilf classes of sets of five to twelve patterns.** Let $\mathrm{sw}_k$ be the number
 of Wilf-equivalence classes among the sets of $k$ length-2 signed patterns. Then
