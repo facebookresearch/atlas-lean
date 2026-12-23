@@ -46,7 +46,8 @@ mutations in `ℝ≥0∞`, so no value is truncated:
   time `t ≥ 0`, the event `{τ_N < ∞}` and the time `τ_N`.
 
 The expectations of the spectra are stated in
-`WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`.
+`WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`; that of `S_j(τ_N)` is proved in
+`Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrumHittingTime`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, "Exact site frequency spectra of neutrally evolving
 tumors: a transition between power laws reveals a signature of cell viability", Theoretical
