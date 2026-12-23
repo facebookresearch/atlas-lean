@@ -9,19 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Graph.GridMinor
 public import MathlibExt.Combinatorics.Graph.TreewidthMinor
 public import MathlibExt.Combinatorics.SimpleGraph.TreewidthDuality
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Prod
 
 /-!
 # Tree-width: wanted theorems
 
-Central theorems on tree-width whose proofs are deferred: the grid theorem of Robertson and
-Seymour, and the well-quasi-ordering of graphs of bounded tree-width (the bounded case of the
-graph minor theorem `MetaMathlibExt.graph_minor_theorem`). Graph minors are
-`MetaMathlibExt.IsMinor` on bundled finite graphs. Tree-width is
-`SimpleGraph.HasTreewidthAtMost`.
+A central theorem on tree-width whose proof is deferred: the well-quasi-ordering of graphs of
+bounded tree-width (the bounded case of the graph minor theorem
+`MetaMathlibExt.graph_minor_theorem`). Graph minors are `MetaMathlibExt.IsMinor` on bundled finite
+graphs. Tree-width is `SimpleGraph.HasTreewidthAtMost`. The grid theorem of Robertson and Seymour,
+`MetaMathlibExt.exists_grid_minor_of_not_hasTreewidthAtMost`, is proved in
+`MathlibExt.Combinatorics.Graph.GridMinor`.
 
 ## References
 
@@ -32,18 +32,6 @@ graph minor theorem `MetaMathlibExt.graph_minor_theorem`). Graph minors are
 @[expose] public section
 
 namespace MetaMathlibExt
-
-open SimpleGraph
-
-/-- **Grid theorem (Robertson–Seymour).** For every integer `r` there is an integer `k` such that
-every finite graph of tree-width greater than `k` has the `r × r` grid as a minor; the grid is the
-box product of two paths on `r` vertices, with vertex set `Fin r × Fin r` and edges between
-pairs at distance one in one coordinate (Diestel, *Graph Theory*, 6th ed., Theorem 12.6.3, stated
-there for tree-width at least `k`; N. Robertson and P. D. Seymour, *Graph minors. V. Excluding a
-planar graph*, J. Combin. Theory Ser. B (1986)). -/
-theorem_wanted exists_grid_minor_of_not_hasTreewidthAtMost (r : ℕ) :
-    ∃ k : ℕ, ∀ G : FinGraph.{0}, ¬G.G.HasTreewidthAtMost k →
-      IsMinor ⟨Fin r × Fin r, pathGraph r □ pathGraph r⟩ G
 
 /-- **Graphs of bounded tree-width are well-quasi-ordered by minors (Robertson–Seymour).** For
 every `k : ℕ`, every infinite sequence of finite graphs of tree-width at most `k` has two terms
