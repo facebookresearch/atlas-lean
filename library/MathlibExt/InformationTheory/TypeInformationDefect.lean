@@ -32,8 +32,8 @@ divergence; the source leaves the proofs as an exercise, and they are given here
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem type_information_defect {X Y : Type*} [Fintype X] [DecidableEq X]
     [Fintype Y] [DecidableEq Y] (n : ℕ) (hn : 0 < n) (a : Fin n → X) (b : Fin n → Y)
-    (p : X → ℝ) (W : X → Y → ℝ) (pp : ∀ x, 0 < p x) (_pn : ∑ x, p x = 1)
-    (wp : ∀ x y, 0 < W x y) (_wn : ∀ x, ∑ y, W x y = 1) :
+    (p : X → ℝ) (W : X → Y → ℝ) (pp : ∀ x, 0 < p x)
+    (wp : ∀ x y, 0 < W x y) :
     let v := fun y => ∑ x, p x * W x y
     let T := fun x y => (∑ i, if a i = x ∧ b i = y then (1 : ℝ) else 0) / n
     let u := fun x => ∑ y, T x y

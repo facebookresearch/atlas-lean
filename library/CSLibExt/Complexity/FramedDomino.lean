@@ -243,7 +243,7 @@ operations rather than a canonical TM clock.
 Source: Maheshwari–Smid, *Introduction to Theory of Computation*, 29 August 2024, §6.5.3,
 Theorem 6.5.12, pp. 222–223, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
 This proves only the certificate/membership construction, not a hardness reduction. -/
-theorem certificate {m k t} (F : Frame m k t) (hm : 0 < m) (_hk : 0 < k) (ht : 0 < t) :
+theorem certificate {m k t} (F : Frame m k t) (hm : 0 < m) (ht : 0 < t) :
     let w := Nat.clog 2 k
     let N := 4*m*(k+t)
     ((∃ p, Fits F p) ↔ ∃ s : List Bool, (verify F s).1 = true) ∧
@@ -293,7 +293,7 @@ theorem payload_bound {m k t} (F : Frame m k t) (hm : 0 < m) (hk : 0 < k) (ht : 
     have := Nat.mul_le_mul_left (4*m) (show 1 ≤ k+t by omega)
     dsimp [N]; omega
   have width := (Nat.clog_le_iff_le_pow (by decide : 1 < 2)).mpr (Nat.lt_two_pow_self (n := k)).le
-  have c := (certificate F hm hk ht).2.2 s
+  have c := (certificate F hm ht).2.2 s
   calc (verify F s).2 ≤ t*t*(Nat.clog 2 k+4*m+14)+2 := c
        _ ≤ N*N*(N+4*N+14)+2 := by gcongr <;> omega
        _ ≤ 20*(N+1)^3 := by nlinarith [Nat.zero_le (N^3),Nat.zero_le (N^2)]
