@@ -8,6 +8,7 @@
 - [Base Change equiv Fun map](base-change-equiv-fun-map.md)
 - [Base Change equiv Fun one](base-change-equiv-fun-one.md)
 - [Base Change equiv Fun mul](base-change-equiv-fun-mul.md)
+- [Reassociating tensor products of algebras over two scalar rings](reassociate-algebra-tensors.md)
 - [Base Change Augmentation](base-change-augmentation.md)
 - [Base Change Augmentation tmul](base-change-augmentation-tmul.md)
 - [Base Change Augmentation eq equiv Fun](base-change-augmentation-eq-equiv-fun.md)
