@@ -63,8 +63,9 @@ universe u
 
 variable {G H : Type*} [Group G] [Group H]
 
-/-- The product `g * φ g * ⋯ * φ^[n - 1] g`. -/
-private def partialProd (φ : G →* G) (n : ℕ) (g : G) : G :=
+/-- For an endomorphism `φ` of a group, an element `g` and a natural number `n`, the product
+`g * φ g * ⋯ * φ^[n - 1] g`, which is `1` when `n = 0`. -/
+def partialProd (φ : G →* G) (n : ℕ) (g : G) : G :=
   ((List.range n).map fun i => φ^[i] g).prod
 
 private theorem partialProd_zero (φ : G →* G) (g : G) : partialProd φ 0 g = 1 := rfl
@@ -278,7 +279,7 @@ private theorem foldl_commutator_mem_lowerCentralSeries {p : ℕ} (hp : p.Prime)
     · rw [List.length_map, List.length_drop, hl]
       lia
 
-private theorem isNilpotent_of_derivedSeries_eq_bot {p : ℕ} (hp : p.Prime) (n : ℕ) :
+theorem isNilpotent_of_derivedSeries_eq_bot {p : ℕ} (hp : p.Prime) (n : ℕ) :
     ∀ {G : Type u} [Group G] (φ : G →* G), (∀ g, partialProd φ p g = 1) →
       Subgroup.derivedSeries G n = ⊥ → Group.IsNilpotent G := by
   induction n with
