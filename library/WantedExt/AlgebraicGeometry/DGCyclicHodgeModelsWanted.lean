@@ -11,14 +11,18 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Algebra.Homology.DGCyclicHodgeModels
 
 /-!
-# Wanted source-normalized cyclic Hodge filtration and degeneration
+# Wanted comparison, degeneration, and convergence for the cyclic Hodge filtration
 
-These requests use the polynomial HC quotient, the actual increasing
-Hodge filtration and native cone spectral sequence. Nonnegative DG
-degrees and all characteristic/smoothness/properness hypotheses remain
-explicit. Reference: Kaledin math/0611623v4, equation1.17, Definition5.1
-and Theorem5.5. The first-page map is the completed public
-`hodgeFirstPageIso`, applied to the normalized associated-graded comparison.
+`MathlibExt.Algebra.Homology.DGCyclicHodgeFiltration` constructs `dg_cyclic_hodge_filtration`.
+The remaining requests take a Hodge filtration model as input. The first asks for the normalized
+associated-graded comparison used by `hodgeFirstPageIso`. The other two ask for degeneration
+and convergence of the spectral sequence for nonnegatively graded, smooth, proper DG algebras
+over a field of characteristic zero.
+
+## References
+
+* [D. Kaledin, *Non-commutative Hodge-to-de Rham degeneration via the method of Deligne-Illusie*
+  (equation (1.17), Definition 5.1, and Theorem 5.5)][kaledin2007hodge]
 -/
 
 namespace WantedExt.AlgebraicGeometry.DGCyclicHodgeModelsWanted
@@ -31,11 +35,6 @@ open MathlibExt.CategoryTheory.DGBimoduleEnvelopingModels
 open MathlibExt.CategoryTheory.DGAlgebraCategoryModels
 
 universe u
-
-/-- Assemble the actual increasing polynomial Hodge filtration on that complex. -/
-def_wanted dg_cyclic_hodge_filtration (k : Type u) [CommRing k]
-    (A : DGAlgebra k) (M : HochschildMixedModel A) (C : PolynomialCyclicModel M) :
-  HodgeFiltrationModel C
 
 /-- The actual associated-graded map is the fixed u^-j cone projection to Hochschild. -/
 def_wanted dg_cyclic_associated_graded_comparison (k : Type u) [CommRing k]
