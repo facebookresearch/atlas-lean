@@ -22,6 +22,7 @@ Subresultants of pairs of univariate polynomials, resultants of monic polynomial
 - [Bézout matrices and polynomial greatest common divisors](bezout-matrices-and-polynomial-gcds/README.md)
 - [Monic polynomials determined by resultant magnitudes](monic-polynomials-determined-by-resultant-magnit/README.md)
 - [Scalar multiplication and the monic remainder](scalar-multiplication-and-the-monic-remainder.md)
+- [Polynomials with the same cyclic resultants](polynomials-with-the-same-cyclic-resultants/README.md)
 - [Distinct linear factors](eq-span-prod-x-sub-c.md)
 - [Complementary ideals from a root of a cyclotomic polynomial](is-compl-span-singleton-sub-algebra-map.md)
 - [Linear power sign](eq-one-or-eq-neg-one-of-map-eq-c-mul-x-a.md)
