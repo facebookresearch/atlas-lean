@@ -120,15 +120,6 @@ theorem_wanted classical_complex_groupoid_comparison_equivalence (k : Type u) [C
     (J : AffineEtaleModuleSource O (ordinaryRing A)) (G : ClassicalComplexComparison F V L J) :
   G.functor.IsEquivalence
 
-/-- The displayed scalar comparison is an isomorphism; its source map is already fixed independently. -/
-theorem_wanted classical_coefficient_family_map_isIso (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
-    (P : StrictPerfectSystem N S) (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
-    (L : EtalePullbackSystem O) (Z : OrdinaryComplexSourceSystem r P O L) (D : CoefficientMapSystem Z)
-    (A B : CommAlgCat.{u} k) (f : A ⟶ B) (E : ((underivedModuliFunctor R P).obj A) _⦋0⦌) :
-  IsIso (coefficientFamilyMap D f E)
-
 /-- Scalar naturality is constructed with every component equal to the same literal derived map. -/
 def_wanted classical_complex_comparison_coefficient_naturality (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
