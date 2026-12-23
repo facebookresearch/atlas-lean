@@ -199,7 +199,7 @@ private theorem filter_flatMap_range_len {α : Type*} (A B : ℕ) (f : ℕ → �
     obtain ⟨_, _, rfl⟩ := h1; obtain ⟨_, _, heq⟩ := h2
     exact hne (Prod.mk.inj heq).1.symm
 
-private theorem colorTriples_bounds (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n) (hm : 1 ≤ es.length)
+theorem colorTriples_bounds (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n) (hm : 1 ≤ es.length)
     (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
     ∀ t ∈ colorTriples n es,
       t.1 < (4 * n + 1) * es.length ∧
