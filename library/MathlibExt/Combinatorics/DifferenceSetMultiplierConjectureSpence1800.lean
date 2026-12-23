@@ -32,8 +32,8 @@ with `Tr(x^e) = 1`, where `Tr` is the trace from `F_{7⁴}` to `F_{49}`, `Tr(a) 
 remainder theorem. Let `V = (ℤ/3)²`, `f₁, …, f₄ = (1,0), (0,1), (1,1), (1,2)`, and `H_i = ker f_i`. Put
 `B₀ = H₁` and `B_t = V ∖ H_{t+1}` for `t = 1, 2, 3`. Let `w₀, …, w₃ = (1,0), (0,1), (1,0), (1,0)`
 (`f_{t+1}(w_t) ≠ 0`, checked in the script). Set `E = ⋃_{t=0}^{3} ⋃_{(σ,a) ∈ R} (B_t + σ·w_t) × {50t + a}`. The bit
-`(3a + b)·200 + c` is set exactly when `((a, b), c) ∈ E`. The script `build.py` in the recipe directory computes `E`; the bits of `mask` were checked against it
-(1029 bits, equal sets). The Lean check below validates the table, not this provenance.
+`(3a + b)·200 + c` is set exactly when `((a, b), c) ∈ E`. The bits of `mask` were checked against an
+independent computation of `E` (1029 bits, equal sets); that computation is not part of this repository. The Lean check below validates the table, not this provenance.
 
 This file does not prove that the table is that construction. It
 checks the table directly: the statements below are proved by the kernel, with `decide +kernel`,
