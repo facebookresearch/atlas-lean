@@ -18,6 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.Basic
+public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsIteratedDerivReflectedAsymptotic
 public import MathlibExt.NumberTheory.SelbergClassFunction
 public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZero
 public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsLogDerivAPointPartialFraction
@@ -51,16 +52,6 @@ open Filter Asymptotics
 @[expose] public section
 
 namespace SelbergClassFunction
-
-/-- **Degree of a function in the Selberg class.** For a function $F$ in the Selberg class whose
-functional equation has Gamma-factor scalings $\lambda_1, \dots, \lambda_r$, the degree of $F$ is
-$d_F = 2 \sum_{j=1}^{r} \lambda_j$.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Section 2. -/
-noncomputable def degree (F : SelbergClassFunction) : ℝ :=
-  2 * ∑ j, F.lam j
 
 /-- **Nonnegativity of the degree.** Let $F$ be a function in the Selberg class with Gamma-factor
 scalings $\lambda_1, \dots, \lambda_r$. Then the degree $d_F = 2 \sum_{j=1}^{r} \lambda_j$
@@ -126,34 +117,6 @@ theorem aPointCount_of_nonpos (F : SelbergClassFunction) (k : ℕ) (a : ℂ) (E�
 end SelbergClassFunction
 
 open SelbergClassFunction
-
-/-- **Asymptotics of the derivatives of the reflected function (Lemma 2).** Let $F$ be a function
-in the Selberg class with Gamma-factor data $\lambda_j$, $\mu_j$ for $1 \le j \le r$, conductor
-$Q$, root number $\omega$ and degree $d_F = 2 \sum_j \lambda_j$, let $k \ge 1$ and let $c > 1$.
-Write $\log$ for the principal branch of the logarithm and put
-
-$$M(s) = \frac{d_F^k}{\pi^r \omega} Q^{2s - 1}
-\prod_{j=1}^r \Gamma(\lambda_j s + \mu_j) \Gamma(\lambda_j s + 1 - \lambda_j - \bar\mu_j)
-\prod_{j=1}^r \sin\bigl(\pi (\lambda_j + \bar\mu_j - \lambda_j s)\bigr) (\log s)^k F(s).$$
-
-Let $G(w) = \overline{F(1 - \bar w)}$ and let $G^{(k)}$ be its $k$-th derivative. Then there are
-real numbers $\tau$ and $C$ such that $|G^{(k)}(s) - M(s)| \le C |M(s)| / |\log s|$ for every
-$s \in \mathbb{C}$ with $\operatorname{Re} s > c$ and $|\operatorname{Im} s| \ge \tau$.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Lemma 2 (`integers-2024-A11-lem-2`). -/
-public theorem_wanted SelbergClassFunction.iteratedDeriv_reflected_asymptotic
-    (F : SelbergClassFunction) (k : ℕ) (hk : 1 ≤ k) (c : ℝ) (hc : 1 < c) :
-    let M : ℂ → ℂ := fun s ↦
-      (F.degree : ℂ) ^ k / ((Real.pi : ℂ) ^ F.r * F.omega) * (F.Q : ℂ) ^ (2 * s - 1) *
-        (∏ j, Complex.Gamma ((F.lam j : ℂ) * s + F.mu j) *
-          Complex.Gamma ((F.lam j : ℂ) * s + 1 - F.lam j - (starRingEnd ℂ) (F.mu j))) *
-        (∏ j, Complex.sin (Real.pi * (-(F.lam j : ℂ) * s + F.lam j + (starRingEnd ℂ) (F.mu j)))) *
-        Complex.log s ^ k * F.toFun s
-    ∃ τ C : ℝ, ∀ s : ℂ, c < s.re → τ ≤ |s.im| →
-      ‖iteratedDeriv k (fun w ↦ (starRingEnd ℂ) (F.toFun (1 - (starRingEnd ℂ) w))) s - M s‖ ≤
-        C * ‖M s‖ / ‖Complex.log s‖
 
 /-- **No $a$-points of derivatives far to the left (Lemma 3).** Let $F$ be a function in the
 Selberg class with Dirichlet coefficients $a(n)$, let $k \ge 1$, and let $a \in \mathbb{C}$ be such
