@@ -59,11 +59,6 @@ public theorem_wanted arithmeticCurveClassification {Y : Scheme.{0}} (C : ModelC
 public def_wanted horizontalSection {Y : Scheme.{0}} (C : ModelCurve Y) (L : Y.Modules)
     (hL : IsLineBundle L) (Q : Horizontal C) : HorizontalSection C L
 
-/-- The literal cokernel and complex-embedding formula is independent of the section. -/
-public theorem_wanted horizontalDegreeIndependent {Y : Scheme.{0}} (C : ModelCurve Y)
-    (L : Y.Modules) (Q : Horizontal C) (H : HermitianLine (curveLine C L))
-    (s t : HorizontalSection C L) : horizontalDegree C L Q H s = horizontalDegree C L Q H t
-
 /-- Finiteness of coherent cohomology in degrees $0$ and $1$: let $k$ be a field,
 $f : Y \to \operatorname{Spec} k$ a proper morphism and $L$ a line bundle on $Y$. Then the
 cohomology groups $H^0(Y, L)$, $H^1(Y, L)$, $H^0(Y, \mathcal{O}_Y)$ and $H^1(Y, \mathcal{O}_Y)$,
