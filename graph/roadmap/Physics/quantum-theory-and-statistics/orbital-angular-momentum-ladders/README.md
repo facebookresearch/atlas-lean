@@ -9,3 +9,4 @@ These pages describe orbital angular momentum on polynomial Gaussian wave functi
 - [Normalized descendants of a Gaussian highest weight](normalized-descendants-of-a-gaussian-highest-weight.md)
 - [Commutation and ladder product identities for orbital angular momentum](orbital-angular-momentum-commutation-and-ladder-identities.md)
 - [Commutators of $x_+ = x_1 + i x_2$ with orbital angular momentum](x-plus-orbital-angular-momentum-commutators.md)
+- [Multiplication by $x_+$ raises the highest orbital weight](x-plus-on-highest-orbital-weights.md)
