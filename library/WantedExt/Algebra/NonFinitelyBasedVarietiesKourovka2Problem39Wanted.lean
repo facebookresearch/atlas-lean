@@ -55,9 +55,8 @@ based. -/
 def nonFinitelyBasedRingVarietyExists : Prop :=
   ∃ (A : Type) (_ : NonUnitalRing A), ¬ RingIdentitiesFinitelyBased A
 
-/-- Kourovka 2.39(c): some variety of Lie rings is not finitely based. -/
-def nonFinitelyBasedLieRingVarietyExists : Prop :=
-  ∃ (L : Type) (_ : LieRing L), ¬ LieIdentitiesFinitelyBased L
+-- Part (c), for Lie rings, is proved in
+-- `MathlibExt/Algebra/NonFinitelyBasedLieRingVarietyKourovka2Problem39.lean`.
 
 /--
 Resolved true: the Kourovka Archive answers 2.39(a) "Yes" (Adian; Ol'shanskii, 1970). Ol'shanskii
@@ -96,24 +95,5 @@ field of characteristic 2, Vaughan-Lee) and Theorems 9.1-9.3 (associative algebr
 characteristic: Belov, Grishin, Shchigolev), https://arxiv.org/abs/2602.18805.
 -/
 public theorem_wanted nonFinitelyBasedRingVarietyExists_holds : nonFinitelyBasedRingVarietyExists
-
-/--
-Resolved true: the Kourovka Archive answers 2.39(c) "Yes" (Vaughan-Lee, 1970), whose variety of Lie
-algebras over a field of characteristic `2` defined by `[[x₁, x₂], [x₃, x₄], x₅] = 0` and `[[x₁, …,
-xₙ], [x₁, x₂]] = 0` (`n ≥ 3`) is not finitely based (Drensky's survey, Theorem 8.1). Source: E. I.
-Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st
-issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.39 (A. I. Mal'cev);
-resolution: S. I. Adian, Math. USSR-Izv. 4 (1970), 721-739; A. Yu. Ol'shanskii, Math. USSR-Izv. 4
-(1970), 381-389; A. Ya. Belov, Sb. Math. 191 (2000), 329-340; A. V. Grishin, Fundam. Prikl. Mat. 5
-(1999), 101-118; V. V. Shchigolev, Fundam. Prikl. Mat. 5 (1999), 307-312; M. R. Vaughan-Lee, Quart.
-J. Math. 21 (1970), 297-308; survey: V. Drensky, Finite basis problem for varieties of algebraic
-systems, arXiv:2602.18805 (2026), Kourovka Archive, Problem 2.39: a), b), c) Yes; Drensky's survey,
-Theorems 7.1 and 7.3 (groups: Ol'shanskii, continuum many varieties; Adian, an independent system of
-laws), Theorem 8.1 (Lie algebras over a field of characteristic 2, Vaughan-Lee) and Theorems 9.1-9.3
-(associative algebras in positive characteristic: Belov, Grishin, Shchigolev),
-https://arxiv.org/abs/2602.18805.
--/
-public theorem_wanted nonFinitelyBasedLieRingVarietyExists_holds :
-    nonFinitelyBasedLieRingVarietyExists
 
 end MathlibExt.Algebra.NonFinitelyBasedVarietiesKourovka2Problem39Wanted
