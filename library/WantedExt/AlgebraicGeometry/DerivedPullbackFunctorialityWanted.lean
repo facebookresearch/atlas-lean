@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.DerivedClosedFormComplexes
 public import Mathlib.Algebra.Homology.Homotopy
 public import MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic
 public import MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackIdHomotopic
+public import MathlibExt.AlgebraicGeometry.GlobalClosedPullbackLocalizedId
 
 /-!
 # Well-definedness and functoriality of the global pullback maps
@@ -62,11 +63,6 @@ theorem_wanted globalClosedPullbackOf_localized {X Y : Prestack k} (f : X ⟶ Y)
     (hℓ : IsClosedPullbackLift f MY MX ℓ) (hℓ' : IsClosedPullbackLift f MY MX ℓ') :
     (spaceQ.{u}).map (globalClosedPullbackOf f MY MX ℓ) =
       (spaceQ.{u}).map (globalClosedPullbackOf f MY MX ℓ')
-
-/-- After inverting weak equivalences, pullback along the identity is the identity. -/
-theorem_wanted globalClosedPullback_localized_id {X : Prestack k}
-    (M : GlobalFormModel D p n NC X) :
-    (spaceQ.{u}).map (globalClosedPullback (𝟙 X) M M) = 𝟙 _
 
 /-- After inverting weak equivalences, pullback along a composite is the composite of the
 pullbacks. -/
