@@ -5,6 +5,10 @@ Euclidean division needs a smaller remainder, not necessarily a smaller natural 
 - [The first division stage gives the least Euclidean norm](first-entry-in-the-division-stages.md)
 - [The minimal norm of a product bounds the Hessenberg sum](a-product-bound-using-the-natural-sum.md)
 - [The Euclidean order types are exactly the ordinal powers of omega](which-ordinals-occur-as-euclidean-order-types.md)
+- [Ordinal-valued Euclidean norm](ordinal-valued-euclidean-norm.md)
+- [Euclidean order type](euclidean-order-type.md)
+- [Ordinal division stages](ordinal-division-stages.md)
+- [The first-entry function on nonzero elements](division-stage-first-entry.md)
 
 ## Related results
 

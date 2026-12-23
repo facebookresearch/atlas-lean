@@ -66,3 +66,8 @@ Graphs studied through groups and matrices: Cayley and vertex-transitive graphs,
 - [Schottky groups acting on trees](cayley-graphs-and-graph-symmetry/schottky-groups-acting-on-trees/README.md)
 - [Seidel switching and two-graphs](graph-spectra/seidel-switching-and-two-graphs/README.md)
 - [Transfer-current theorem for weighted spanning trees](spanning-trees-electrical-networks-and-sandpiles/transfer-current-theorem-for-weighted-spanning-t/README.md)
+- [Undirected multiplicative Cayley graphs](undirected-multiplicative-cayley-graphs/README.md)
+- [Circulant graphs from additive jumps](circulant-graphs-from-additive-jumps/README.md)
+- [Unoriented incidence matrices of simple graphs](unoriented-incidence-matrices-of-simple-graphs/README.md)
+- [Schreier quivers](schreier-quivers/README.md)
+- [Adjacency matrices of simple graphs](adjacency-matrices-of-simple-graphs/README.md)

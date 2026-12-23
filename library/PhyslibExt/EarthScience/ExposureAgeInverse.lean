@@ -98,9 +98,9 @@ private lemma exposureInventory_eq (P lam N0 t : ℝ) :
   unfold exposureInventory
   ring
 
-/-- For `P > 0`, `lam > 0` and `N0 ≤ P / lam` (at or below saturation) the inventory is
+/-- For `P : ℝ`, `lam > 0` and `N0 ≤ P / lam` (at or below saturation) the inventory is
 monotone on nonnegative time: it never decreases toward saturation from below. -/
-theorem exposure_inventory_monotoneOn {P lam N0 : ℝ} (_hP : 0 < P)
+theorem exposure_inventory_monotoneOn {P lam N0 : ℝ}
     (hlam : 0 < lam) (hN0 : N0 ≤ P / lam) :
     MonotoneOn (exposureInventory P lam N0) (Set.Ici 0) := by
   intro a _ha b _hb hab
@@ -116,9 +116,9 @@ theorem exposure_inventory_monotoneOn {P lam N0 : ℝ} (_hP : 0 < P)
   have e2 := exposureInventory_eq P lam N0 b
   nlinarith [hmul, e1, e2]
 
-/-- For `P > 0`, `lam > 0` and `N0 < P / lam` (strictly below saturation) the inventory is
+/-- For `P : ℝ`, `lam > 0` and `N0 < P / lam` (strictly below saturation) the inventory is
 strictly increasing on nonnegative time. -/
-theorem exposure_inventory_strictMonoOn {P lam N0 : ℝ} (_hP : 0 < P)
+theorem exposure_inventory_strictMonoOn {P lam N0 : ℝ}
     (hlam : 0 < lam) (hN0 : N0 < P / lam) :
     StrictMonoOn (exposureInventory P lam N0) (Set.Ici 0) := by
   intro a _ha b _hb hab
@@ -133,10 +133,10 @@ theorem exposure_inventory_strictMonoOn {P lam N0 : ℝ} (_hP : 0 < P)
   have e2 := exposureInventory_eq P lam N0 b
   nlinarith [hmul, e1, e2]
 
-/-- For `P > 0`, `lam > 0`, `0 ≤ N0 ≤ P / lam` and `t ≥ 0`, the inventory is bounded above by
+/-- For `P : ℝ`, `lam > 0`, `N0 ≤ P / lam` and any real `t`, the inventory is bounded above by
 the saturation value `P / lam`. -/
-theorem exposure_inventory_le_saturation {P lam N0 : ℝ} (_hP : 0 < P)
-    (_hlam : 0 < lam) (_hN0 : 0 ≤ N0) (hN0' : N0 ≤ P / lam) (t : ℝ) (_ht : 0 ≤ t) :
+theorem exposure_inventory_le_saturation {P lam N0 : ℝ}
+    (_hlam : 0 < lam) (hN0' : N0 ≤ P / lam) (t : ℝ) :
     exposureInventory P lam N0 t ≤ P / lam := by
   have hE : (0 : ℝ) ≤ Real.exp (-lam * t) := le_of_lt (Real.exp_pos _)
   have hC : (N0 - P / lam) ≤ (0 : ℝ) := by linarith
@@ -145,10 +145,10 @@ theorem exposure_inventory_le_saturation {P lam N0 : ℝ} (_hP : 0 < P)
   have e := exposureInventory_eq P lam N0 t
   nlinarith [hmul, e]
 
-/-- The age inverse recovers the inventory: for `P > 0`, `lam > 0` and `0 ≤ N < P / lam`,
+/-- The age inverse recovers the inventory: for `P > 0`, `lam > 0` and `N < P / lam`,
 evaluating the inventory with `N0 = 0` at the exposure age of `N` returns `N`. -/
 theorem exposure_age_inventory {P lam N : ℝ} (hP : 0 < P) (hlam : 0 < lam)
-    (_hN : 0 ≤ N) (hN' : N < P / lam) :
+    (hN' : N < P / lam) :
     exposureInventory P lam 0 (exposureAge P lam N) = N := by
   have hP_ne : P ≠ 0 := ne_of_gt hP
   have hlam_ne : lam ≠ 0 := ne_of_gt hlam
@@ -167,10 +167,9 @@ theorem exposure_age_inventory {P lam N : ℝ} (hP : 0 < P) (hlam : 0 < lam)
   field_simp
   ring
 
-/-- For `P > 0`, `lam > 0` and `t ≥ 0`, the inventory with `N0 = 0` followed by the age
+/-- For `P > 0`, `lam > 0` and any real `t`, the inventory with `N0 = 0` followed by the age
 inverse recovers the time. -/
-theorem exposure_inventory_age {P lam t : ℝ} (hP : 0 < P) (hlam : 0 < lam)
-    (_ht : 0 ≤ t) :
+theorem exposure_inventory_age {P lam t : ℝ} (hP : 0 < P) (hlam : 0 < lam) :
     exposureAge P lam (exposureInventory P lam 0 t) = t := by
   have hP_ne : P ≠ 0 := ne_of_gt hP
   have hlam_ne : lam ≠ 0 := ne_of_gt hlam

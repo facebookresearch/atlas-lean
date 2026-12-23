@@ -166,8 +166,8 @@ private theorem fixture (a : ℂ) (e r : Fin 2 → ℂ) (β : Fin 2 → ℂ) (c 
         ∧ (Q : ℝ)⁻¹ * ∑ j, synchrony (driverModel drivers (fun k => phase j k * β k) c) =
           c ^ 2 * ∑ k, Complex.normSq (β k) * synchrony (drivers k)))
     :=
-  wavelet_moran (by decide) (by decide) (by decide) (response a e r) drivers β c hc
-    hp driver_normalized (model_normalized β c hβ) (fitted a e r β c hβ hp)
+  wavelet_moran (by decide) (by decide) (response a e r) drivers β c hc
+    hp (model_normalized β c hβ)
     a (additional e) (residual r)
     (fun n t => by simp only [response, model_value, hβ, one_mul])
     (model_additional β c e) (model_residual β c r) (additional_residual e r)

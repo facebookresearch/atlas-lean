@@ -45,5 +45,4 @@ This node is still to be broken down. A good expansion states and links:
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 526, proof of Theorem 1 ("We may assume, changing the order if necessary, that $\rho$ gives an
-  isomorphism of $\mathfrak{K}_1$ onto $K$", the map $\rho'$, the definition of $\mathfrak{U}$, "Observe that $\mathfrak{U}$ is an
-  ideal of $\mathfrak{T}$", and $\xi_n - \rho'(a_n) \in \mathfrak{U}$).
+  isomorphism of $\mathfrak{K}_1$ onto $K$", the map $\rho'$, the definition of $\mathfrak{U}$, and $\xi_n - \rho'(a_n) \in \mathfrak{U}$).

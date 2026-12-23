@@ -34,8 +34,8 @@ namespace MetaMathlibExt
 open Polynomial
 
 /-- **Coprime coefficients of $(u + v^{1/N})^n$ when $N$ has two distinct prime factors.** Let
-$N$ be a natural number with at least two distinct prime divisors, let $u, v$ be coprime positive
-integers such that $x^N - v$ is irreducible over $\mathbb{Q}$, let $\theta = v^{1/N}$ be the
+$N$ be a natural number with at least two distinct prime divisors, let $u, v$ be coprime natural
+numbers such that $x^N - v$ is irreducible over $\mathbb{Q}$, let $\theta = v^{1/N}$ be the
 positive real $N$-th root of $v$, and let $a_{n,i}$ (for natural $n$ and $0 \le i \le N - 1$) be
 integers with $(u + \theta)^n = \sum_{i=0}^{N-1} a_{n,i} \theta^i$ for every $n \ge 1$. Then for
 every $n \ge 1$ the greatest common divisor of $a_{n,0}, \dots, a_{n,N-1}$ is $1$.
@@ -45,7 +45,7 @@ Theorem*, Journal of Integer Sequences 28 (2025), Article 25.2.2, Theorem 16
 (`jis-2025-25.2.2-thm-16`) and its unnumbered restatement in the introduction
 (`jis-2025-25.2.2-thm-unnumbered-1`). -/
 public theorem gcd_radical_expansion_coeffs_eq_one {N u v : ℕ}
-    (hN : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ∣ N ∧ q ∣ N) (hu : 0 < u) (hv : 0 < v)
+    (hN : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ∣ N ∧ q ∣ N)
     (huv : u.Coprime v)
     (hirr : Irreducible (Polynomial.X ^ N - Polynomial.C (v : ℚ))) (a : ℕ → Fin N → ℤ)
     (ha : ∀ n, 1 ≤ n → ((u : ℝ) + (v : ℝ) ^ (1 / (N : ℝ))) ^ n =
@@ -59,8 +59,7 @@ public theorem gcd_radical_expansion_coeffs_eq_one {N u v : ℕ}
   obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hd
   have hpd' : (p : ℤ) ∣ Finset.univ.gcd (a n) := Int.natCast_dvd.mpr hpd
   have hnorm := prime_dvd_pow_add_of_dvd_radical_coeffs_gcd hirr a ha n hn p hp hpd'
-  have hcop := (gcd_pow_add_neg_one_pow_mul_eq_one (Nat.one_le_iff_ne_zero.mpr hN0)
-    hu hv huv).1
+  have hcop := (gcd_pow_add_neg_one_pow_mul_eq_one (Nat.one_le_iff_ne_zero.mpr hN0) huv).1
   have hpu : ¬p ∣ u := by
     intro hpu
     exact hp.not_dvd_one (hcop ▸ Int.dvd_gcd hnorm (Int.natCast_dvd_natCast.mpr hpu))

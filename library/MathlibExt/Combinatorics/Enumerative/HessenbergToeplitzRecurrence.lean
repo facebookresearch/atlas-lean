@@ -57,9 +57,9 @@ end det_hessenbergToeplitz_eq_recurrence
 
 open det_hessenbergToeplitz_eq_recurrence
 
-set_option linter.unusedVariables false in
 /-- **Banded Hessenberg–Toeplitz determinants and linear recurrences.** Let $R$ be a commutative
-ring, let $k \ge 1$, and let $(c_j)_{j \ge 1}$ and $(\beta_m)_{m \ge 1}$ be sequences in $R$ such
+ring, let $k \in \mathbb{N}$, and let $(c_j)_{j \ge 1}$ and $(\beta_m)_{m \ge 0}$ be sequences in
+$R$ such
 that $\beta_1 = \cdots = \beta_{k-1} = 0$, $\beta_k = 1$ and
 $\beta_m = \sum_{j=1}^{k} c_j \beta_{m-j}$ for every $m > k$. For $n \ge 0$ let $H_n$ be the
 $n \times n$ upper Hessenberg Toeplitz matrix whose $(i, j)$ entry is $c_{j-i+1}$ if
@@ -72,7 +72,7 @@ and also for $n = 0$.
 Source: A. R. Moghaddamfar, Navid Salehy and Nima Salehy, *A Generalization of the Pascal and
 Stirling Matrices*, Journal of Integer Sequences 29 (2026), Article 26.5.4, Theorem 7
 (`jis-2026-26.5.4-thm-7`). -/
-public theorem det_hessenbergToeplitz_eq_recurrence (k : ℕ) (hk : 1 ≤ k) (c β : ℕ → R)
+public theorem det_hessenbergToeplitz_eq_recurrence (k : ℕ) (c β : ℕ → R)
     (hβ : ∀ i, 1 ≤ i → i < k → β i = 0) (hβk : β k = 1)
     (hrec : ∀ m, k < m → β m = ∑ j ∈ Finset.Icc 1 k, c j * β (m - j)) (n : ℕ) :
     (Matrix.of fun a b : Fin n =>

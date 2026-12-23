@@ -9,7 +9,7 @@ $$
 with respect to the prior (the density is read as $0$ when $Z = 0$, so the posterior is then the zero measure). For the inverse problem $y = G(u) + \eta$ with $\eta \sim N(0, \Gamma)$ the
 potential is the misfit $\Phi(u; y) = \frac12 |\Gamma^{-1/2}(y - G(u))|^2$, and Bayes' theorem
 identifies this measure with the conditional law of $u$ given $y$ (Dashti and Stuart, Theorem 3.4).
-It is a probability measure as soon as $\exp(-\Phi)$ is integrable and $Z > 0$
+It is a probability measure as soon as $Z > 0$, which forces $\exp(-\Phi)$ to be integrable
 ([posterior is a probability measure](is-probability-measure-posterior.md)).
 
 ## Background

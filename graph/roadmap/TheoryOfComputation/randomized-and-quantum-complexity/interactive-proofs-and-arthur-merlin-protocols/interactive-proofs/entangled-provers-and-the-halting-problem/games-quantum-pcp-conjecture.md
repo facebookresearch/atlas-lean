@@ -15,10 +15,6 @@ Natarajan and Nirkhe (arXiv:2403.13084v1, 2024, Abstract and Section 4) subseque
 
 Without prover efficiency, [MIP* = RE (Ji, Natarajan, Vidick, Wright, Yuen)](mip-star-equals-re.md) and Natarajan and Zhang's refinement $\mathrm{MIP}^*[q = O(1), a = O(\mathrm{polylog}\,n)] = \mathrm{RE}$ under quasi-polynomial-time reductions (cited as Theorem 3, Section 2.2 of arXiv:2403.13084v1) already place all of $\mathrm{RE}$ (hence $\mathrm{QMA}$) in succinct $\mathrm{MIP}^*$; however, for the known honest-prover strategy in $\mathrm{MIP}^* = \mathrm{RE}$, the prover runtime for $\mathrm{NTIME}[t(n)]$ scales as $\mathrm{poly}(t(n))$ with the best known bound $t(n) = \exp(n)$ for $\mathrm{QMA}$, and no quantum prover is known to compute entries of the proof in time less than $t(n)$ (Section 1.4, p. 6). Natarajan and Nirkhe therefore formulate the prover-efficient version stated above (Conjecture 2, p. 5), noting that no such construction is known (Section 1.4, p. 5) and that even if Vidick's original low-degree testing result were recovered, it remains open whether $\mathrm{QMA}$ admits an $\mathrm{MIP}^*[q = O(\log n), a = O(\log n)]$ protocol with efficient provers (Section 4, p. 9).
 
-## Depends on
-
-- [QMA for promise problems](../../../quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/qmapromise.md)
-
 ## Sources
 
 - Anand Natarajan and Thomas Vidick, "Low-Degree Testing for Quantum States, and a Quantum Entangled Games PCP for QMA", *2018 IEEE 59th Annual Symposium on Foundations of Computer Science (FOCS 2018)*, IEEE, 2018, pp. 731–742, doi:[10.1109/FOCS.2018.00075](https://doi.org/10.1109/FOCS.2018.00075); read in arXiv:1801.03821v2 ([arXiv](https://arxiv.org/abs/1801.03821)): Abstract and Section 1 (before Conjecture 1.1, crediting Fitzsimons and Vidick, ITCS 2015, for introducing the games quantum PCP conjecture), Conjecture 1.1, Theorem 1.2, Corollary 6.13, and Corollary 6.14 (invalidated as documented in Natarajan–Nirkhe 2024).

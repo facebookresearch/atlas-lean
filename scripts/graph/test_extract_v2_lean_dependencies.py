@@ -1276,6 +1276,139 @@ class QuotedArticleNames(unittest.TestCase):
         self.assertEqual(errors, "error: Lean sources could not be indexed: MathlibExt/T.lean changed\n")
 
 
+class QuotedCreditedNames(unittest.TestCase):
+    """The dump reads a credited name with Lean's `String.toName` and writes it back with `Name.toString`, which drops
+    the quotes of an ordinary component: its row answers the name as the names file spells it."""
+
+    # The names main's rows quote, as they spell them, each with how Lean 4.36.0 writes it back.
+    QUOTED = {"SimpleGraph.«end»": "SimpleGraph.end",
+              "CSLibExt.Languages.MiniImp.ReadCredits.«while»": "CSLibExt.Languages.MiniImp.ReadCredits.while",
+              "Cslib.Bioinformatics.CRNGridChoice.«prefix»": "Cslib.Bioinformatics.CRNGridChoice.prefix"}
+
+    def test_a_row_lean_writes_without_the_quotes_answers_the_name_as_the_list_spells_it(self) -> None:
+        end, loop, prefix = self.QUOTED
+        written = self.QUOTED[end]
+        rows = [with_mathlib(row("T", "theorem", [], []), [written], [], type_direct=[written]),
+                credited(written, "def", [], [], [], module="Mathlib.Combinatorics.SimpleGraph.Ends.Defs"),
+                credited(self.QUOTED[loop], "theorem", [written], [written]),
+                credited(self.QUOTED[prefix], "def", [], [written], [written])]
+        output, registry = run_registry(rows, ["T"], names=list(self.QUOTED))
+        self.assertEqual(output["articles"], run_extract([row("T", "theorem", [], [])], ["T"]))
+        self.assertEqual(sorted(registry["mathlib"]), sorted(self.QUOTED))
+        self.assertEqual(registry["bridges"]["T"], {"statement": [end], "proof": []})
+        self.assertEqual((registry["mathlib"][loop]["statement"], registry["mathlib"][prefix]["statement"]),
+                         ([end], [end]))
+        self.assertEqual(registry["mathlib"][end]["module"], "Mathlib.Combinatorics.SimpleGraph.Ends.Defs")
+        text = json.dumps(registry, ensure_ascii=False)
+        self.assertEqual([name for name in self.QUOTED.values() if f'"{name}"' in text], [])
+
+    def test_a_missing_name_and_a_constant_of_the_project_are_answered_alike(self) -> None:
+        # The project's own constant, credited as Mathlib's: the dump answers it as missing, beside its row.
+        end, loop, _ = self.QUOTED
+        rows = [with_mathlib(row(self.QUOTED[loop], "theorem", [], []), [], []),
+                {"name": self.QUOTED[end], "registered": True, "missing": True, "module_given": True},
+                {"name": self.QUOTED[loop], "registered": True, "missing": True, "module_given": True, "project": True}]
+        output, registry = run_registry(rows, [self.QUOTED[loop]], names=[end, loop])
+        self.assertEqual(list(output["articles"]), [self.QUOTED[loop]])
+        self.assertEqual((registry["missing"], registry["project"]), (sorted([end, loop]), [loop]))
+
+    def test_a_component_holding_a_dot_keeps_its_quotes(self) -> None:
+        # Lean writes back the quotes such a component needs: `Foo.«a.b»`, two components, is answered as written,
+        # and a row for `Foo.a.b`, three, answers another name.
+        quoted = "Foo.«a.b»"
+        self.assertIsNone(extract.compiled_spelling(quoted))
+        rows = [with_mathlib(row("T", "theorem", [], []), [quoted], [], type_direct=[quoted]),
+                credited(quoted, "def", [], [], [])]
+        _, registry = run_registry(rows, ["T"], names=[quoted])
+        self.assertEqual(registry["bridges"]["T"]["statement"], [quoted])
+        status, errors, written = extract_files([with_mathlib(row("T", "theorem", [], []), [], [])], {"T"},
+                                                registered=[credited("Foo.a.b", "def", [], [], [])],
+                                                names_text=f"{quoted}\tMathlib.T\n")
+        self.assertEqual((status, written), (1, INPUTS))
+        self.assertIn("(without a row: ['Foo.«a.b»']; not asked for: ['Foo.a.b'])", errors)
+
+    def test_a_name_answered_otherwise_still_has_no_row(self) -> None:
+        end = "SimpleGraph.«end»"
+        cases = [
+            ([credited("SimpleGraph.ends", "def", [], [], [])], [end],
+             "(without a row: ['SimpleGraph.«end»']; not asked for: ['SimpleGraph.ends'])"),
+            # Two spellings of one name, or two names Lean writes alike: the row is read as neither.
+            ([credited("SimpleGraph.end", "def", [], [], [])], ["SimpleGraph.end", end],
+             "(without a row: ['SimpleGraph.«end»']; not asked for: [])"),
+            ([credited("A.x", "def", [], [], [])], ["«A».x", "A.«x»"],
+             "(without a row: ['A.«x»', '«A».x']; not asked for: ['A.x'])"),
+        ]
+        for registered, names, message in cases:
+            with self.subTest(names=names):
+                status, errors, written = extract_files(
+                    [with_mathlib(row("T", "theorem", [], []), [], [])], {"T"}, registered=registered,
+                    names_text="".join(f"{name}\tMathlib.T\n" for name in names))
+                self.assertEqual((status, written), (1, INPUTS))
+                self.assertIn(message, errors)
+
+    def test_only_quoted_names_at_the_pinned_toolchain_are_respelled(self) -> None:
+        answered = {"SimpleGraph.end": {}, "M.a": {}}
+        self.assertEqual(extract.requested_spellings(["SimpleGraph.«end»", "M.a"], answered),
+                         {"SimpleGraph.end": "SimpleGraph.«end»"})
+        self.assertEqual(extract.requested_spellings(["M.a"], answered), {})
+        rows = {"M.a": {"name": "M.a", "mathlib_type": ["M.b"]}, "T": {"name": "T", "mathlib_type": ["A.x", "M.b"]}}
+        self.assertIs(extract.respell(rows, {}, names=True), rows)
+        # A row or a list that names no respelled name is kept as it is, and no row is changed in place.
+        respelled = extract.respell(rows, {"A.x": "A.«x»"}, names=False)
+        self.assertIs(respelled["M.a"], rows["M.a"])
+        self.assertEqual((respelled["T"]["mathlib_type"], rows["T"]["mathlib_type"]),
+                         (["A.«x»", "M.b"], ["A.x", "M.b"]))
+        for toolchain in (None, "leanprover/lean4:v4.37.0"):
+            with self.subTest(toolchain=toolchain), tempfile.TemporaryDirectory() as directory:
+                if toolchain is not None:
+                    (Path(directory) / "lean-toolchain").write_text(toolchain + "\n", encoding="utf-8")
+                with patch.object(extract, "ROOT", Path(directory)):
+                    self.assertEqual(extract.requested_spellings(["SimpleGraph.«end»"], answered), {})
+
+    def test_a_list_holding_the_list_s_spelling_is_checked_as_written(self) -> None:
+        # Lean writes no list entry with quotes it does not need: a dump that does is refused as it is written, before
+        # anything is written, never passed once read in the list's spellings.
+        direct = {**with_mathlib(row("T", "theorem", [], []), ["A.x"], []), "mathlib_type_direct": ["A.«x»"]}
+        cases = {
+            "project row": ([direct], [credited("A.x", "def", [], [], [])],
+                            "the dump's row for T lists ['A.«x»'] under `mathlib_type_direct`, which it did not find"),
+            "credited row": ([with_mathlib(row("T", "theorem", [], []), [], [])],
+                             [credited("A.x", "def", [], [], []), credited("M.b", "theorem", ["A.«x»"], ["A.«x»"])],
+                             "the dump's row for the credited name M.b lists ['A.«x»'] under `mathlib_type`, which it "
+                             "did not find"),
+        }
+        for label, (rows, registered, message) in cases.items():
+            with self.subTest(label):
+                names = "".join(f"{'A.«x»' if r['name'] == 'A.x' else r['name']}\tMathlib.T\n" for r in registered)
+                status, errors, written = extract_files(rows, {"T"}, registered=registered, names_text=names)
+                self.assertEqual((status, written), (1, INPUTS))
+                self.assertIn(message, errors)
+
+    def test_an_unreadable_toolchain_pin_stops_before_anything_is_written(self) -> None:
+        # The pin is read only for a quoted name; one that cannot be read stops the run, as for the article fallback.
+        raised = []
+        for content in (None, b"\xff\n"):
+            with tempfile.TemporaryDirectory() as directory:
+                pin = Path(directory) / "lean-toolchain"
+                if content is None:
+                    pin.mkdir()
+                else:
+                    pin.write_bytes(content)
+                with patch.object(extract, "ROOT", Path(directory)), \
+                        self.assertRaises((OSError, UnicodeDecodeError)) as caught:
+                    extract.quoted_names_pinned()
+                raised.append(caught.exception)
+        for error in raised:
+            with self.subTest(error=type(error).__name__), \
+                    patch.object(extract, "quoted_names_pinned", side_effect=error):
+                status, errors, written = extract_files(
+                    [with_mathlib(row("T", "theorem", [], []), [], [])], {"T"},
+                    registered=[credited("SimpleGraph.end", "def", [], [], [])],
+                    names_text="SimpleGraph.«end»\tMathlib.T\n")
+                self.assertEqual((status, written), (1, INPUTS))
+                self.assertIn("error: cannot read lean-toolchain", errors)
+
+
 class ArticleRows(unittest.TestCase):
     """article_manifest and article_aliases read the wiki's rows as the sync reads them (sync_wiki.read_annotations), in
     either layout of the graph's data (scripts/graph/fragments.py): each row its own file, or, before the cutover, a

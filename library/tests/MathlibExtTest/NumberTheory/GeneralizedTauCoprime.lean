@@ -14,10 +14,10 @@ open MetaMathlibExt
 
 -- A proper divisor of the exponent gives a composite modulus.
 example : generalizedTau 12 23 ≡ 0 [ZMOD 6] :=
-  generalizedTau_modEq_zero_of_coprime (m := 1) (k := 12) (hk := by decide)
+  generalizedTau_modEq_zero_of_coprime (m := 1) (k := 12)
     (d := 2) (hd := by decide) (hdk := by decide) (r := 5) (hr := by decide)
 
 -- Negative exponents use the same congruence, including at m = 0.
 example : generalizedTau (-12) 9 ≡ 0 [ZMOD 3] :=
-  generalizedTau_modEq_zero_of_coprime (m := 0) (k := -12) (hk := by decide)
+  generalizedTau_modEq_zero_of_coprime (m := 0) (k := -12)
     (d := 4) (hd := by decide) (hdk := by decide) (r := 2) (hr := by decide)

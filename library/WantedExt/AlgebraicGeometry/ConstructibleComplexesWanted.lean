@@ -43,23 +43,10 @@ open MathlibExt.AlgebraicGeometry.ConstructibleComplexes
 
 attribute [local instance] HasDerivedCategory.standard
 
-
 /-- Bounded algebraically constructible complexes form a triangulated subcategory. -/
 public instance_wanted constructible_isTriangulated (k : Type) [Field k]
     (X : ComplexScheme) [IsComplexVariety X] :
     (ConstructibleComplexes.boundedConstructible k X).IsTriangulated
-
-/-- The constant sheaf of a complex variety, placed in any single degree, is
-bounded constructible: a complex variety has a finite partition into smooth
-locally closed subvarieties, on which the constant sheaf restricts to a
-constant sheaf. -/
-public theorem_wanted constructible_constantSheaf (k : Type) [Field k]
-    (X : ComplexScheme) [IsComplexVariety X] (n : ℤ) :
-    ConstructibleComplexes.boundedConstructible k X
-      (DerivedCategory.Plus.ι.obj
-        ((DerivedCategory.Plus.singleFunctor (CoefficientSheaf k (space X)) n).obj
-          ((constantSheaf (Opens.grothendieckTopology (space X)) (ModuleCat.{0} k)).obj
-            (ModuleCat.of k k))))
 
 /-- Algebraic inverse image preserves bounded constructibility. -/
 public theorem_wanted constructible_pullback (k : Type) [Field k]

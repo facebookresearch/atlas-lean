@@ -9,16 +9,23 @@ $$\begin{aligned}
 \dot I_2&=\delta\beta S_1(I_1+I_2)-(\mu+\mu'+\alpha)I_2,
 \end{aligned}$$
 
-with recruitment $\Lambda>0$, natural mortality $\mu>0$, disease mortality $\mu'>0$, recovery rate $\alpha>0$ and transmission rate $\beta>0$.
+with recruitment $\Lambda>0$, natural mortality $\mu>0$, disease mortality $\mu'>0$, recovery rate $\alpha>0$, transmission rate $\beta>0$ and vaccinated fraction $\upsilon\in[0,1]$. Write $x=(S,I_1,S_1,I_2)$, $N=S+I_1+S_1+I_2$, $I=I_1+I_2$ and $\gamma=\mu+\mu'+\alpha$. A forward solution is a curve $x:\mathbb R\to\mathbb R^4$ satisfying the equations at every $t\ge 0$.
 
 **Theorem.**
 
-1. The solution is bounded for every initial condition in $[0,\infty)^4$, and $\Omega=\{(S,I_1,S_1,I_2)\in[0,\infty)^4 : S+I_1+S_1+I_2\le\Lambda/\mu\}$ is positively invariant.
-2. There is a unique disease-free equilibrium $e^{(0)}=\big((1-\upsilon)\Lambda/\mu,\,0,\,\upsilon\Lambda/\mu,\,0\big)$. It is locally asymptotically stable if $\mathcal R_0<1$ and unstable if $\mathcal R_0>1$, where
+1. Every initial state in $[0,\infty)^4$ admits a forward solution, unique for $t\ge 0$. Every such solution satisfies $\|x(t)\|_\infty\le\max\{N(0),\Lambda/\mu\}$ for $t\ge 0$, and $\Omega=\{x\in[0,\infty)^4 : N\le\Lambda/\mu\}$ is positively invariant.
+2. The unique equilibrium with $I=0$ is $e^{(0)}=\big((1-\upsilon)\Lambda/\mu,\,0,\,\upsilon\Lambda/\mu,\,0\big)$. If $\mathcal R_0<1$, it is Lyapunov stable and every forward solution starting sufficiently close to it converges to it as $t\to\infty$. If $\mathcal R_0>1$, it is not Lyapunov stable. Here
 
-$$\mathcal R_0=\frac{\Lambda\beta\,(\delta\upsilon+1-\upsilon)}{\mu(\mu+\mu'+\alpha)} .$$
+    $$\mathcal R_0=\frac{\Lambda\beta\,(\delta\upsilon+1-\upsilon)}{\mu\gamma} .$$
 
-3. There is an endemic equilibrium, one whose total infected level $I^{(1)}=I_1^{(1)}+I_2^{(1)}$ is positive, if and only if $\mathcal R_0>1$, and it is then unique: $e^{(1)}$, given explicitly in terms of $I^{(1)}$.
+3. An endemic equilibrium (one with $I>0$) exists if and only if $\mathcal R_0>1$. In that case it is unique. Its total infected level $J=I^{(1)}>0$ and its coordinates are given by
+
+    $$\begin{aligned}
+    A&=\delta\beta^2(\mu+\mu'),& B&=\beta\big(\delta\mu(\mu+\mu')+\mu\gamma-\delta\beta\Lambda\big),\\
+    C&=\mu^2\gamma(1-\mathcal R_0),& J&=\frac{-2C}{B+\sqrt{B^2-4AC}},\\
+    S^{(1)}&=\frac{(1-\upsilon)\Lambda}{\mu+\beta J},& I_1^{(1)}&=\frac{\beta S^{(1)}J}{\gamma},\\
+    S_1^{(1)}&=\frac{\upsilon\Lambda+\alpha J}{\mu+\delta\beta J},& I_2^{(1)}&=\frac{\delta\beta S_1^{(1)}J}{\gamma}.
+    \end{aligned}$$
 
 ## Remarks
 
@@ -26,7 +33,7 @@ The source takes $\delta\in[0,1]$ and $\upsilon\in[0,1]$, written $v$ there (Sec
 
 ## Proof sketch
 
-At the disease-free state an infective meets susceptibles of density $(1-\upsilon)\Lambda/\mu$ with full susceptibility and vaccinated individuals of density $\upsilon\Lambda/\mu$ with susceptibility $\delta$. It stays infectious for mean time $1/(\mu+\mu'+\alpha)$, which gives $\mathcal R_0$. The Jacobian at $e^{(0)}$ has eigenvalues $-\mu$ (twice), $-(\mu+\mu'+\alpha)$, and $\Lambda\beta(\delta\upsilon+1-\upsilon)/\mu-(\mu+\mu'+\alpha)$, whose sign is that of $\mathcal R_0-1$. Vaccination lowers $\mathcal R_0$ only through the factor $1-\upsilon(1-\delta)$. If vaccine protection against a new variant is weak ($\delta$ near $1$), accelerating vaccination alone cannot push $\mathcal R_0$ below $1$. The critical vaccination coverage is $\upsilon^*=\big(1-\mu(\mu+\mu'+\alpha)/(\Lambda\beta)\big)/(1-\delta)$, which exceeds $1$ when $\delta$ is close to $1$.
+At the disease-free state an infective meets susceptibles of density $(1-\upsilon)\Lambda/\mu$ with full susceptibility and vaccinated individuals of density $\upsilon\Lambda/\mu$ with susceptibility $\delta$. It stays infectious for mean time $1/(\mu+\mu'+\alpha)$, which gives $\mathcal R_0$. The Jacobian at $e^{(0)}$ has eigenvalues $-\mu$ (twice), $-(\mu+\mu'+\alpha)$, and $\Lambda\beta(\delta\upsilon+1-\upsilon)/\mu-(\mu+\mu'+\alpha)$, whose sign is that of $\mathcal R_0-1$. The factor $1-\upsilon(1-\delta)$ shows that vaccination leaves $\mathcal R_0$ unchanged when $\delta=1$.
 
 ## Expansion
 
