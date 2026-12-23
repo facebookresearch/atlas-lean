@@ -61,4 +61,16 @@ example (hp : IsPeriodicZeckendorfPair [1, 0] [3, 1]) {Q Q' : ℕ → ℝ}
   simpa only [hx] using zeckendorfDeltaStar_lt_add_fundamental hp hQ hQ' hmem hx.ge
     (m := zeckendorfGenericExponent Q Q' - 1) (by omega)
 
+example : zeckendorfRevBar [1, 1, 0] (Pi.single 0 1) = Pi.single 0 1 := by
+  apply zeckendorfRevBar_eq_of_forall_tail (by simp)
+  intro b
+  by_cases hb : b = 0
+  · subst b
+    refine ⟨1, by decide, by decide, fun i _ hi => ?_⟩
+    rw [show i = 0 by omega]
+    decide
+  · refine ⟨b, le_rfl, ?_, fun i hi hi' => (hi'.not_ge hi).elim⟩
+    rw [maxLStarBlock_of_le le_rfl, Pi.single_eq_of_ne hb, Nat.sub_self, Nat.zero_mod]
+    decide
+
 end MathlibExtTest.ZeckendorfDeltaStar

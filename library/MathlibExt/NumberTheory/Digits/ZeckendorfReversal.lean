@@ -440,6 +440,13 @@ end ZeckendorfReversal
 
 open ZeckendorfReversal
 
+/-- The bar of a nonzero member of the periodic collection is the member itself. -/
+public theorem zeckendorfBar_eq_of_mem_periodic {L : List ℕ} {x : ℕ →₀ ℕ}
+    (hm : x ∈ periodicZeckendorfCollection L) (hne : x ≠ 0) :
+    zeckendorfBar (periodicZeckendorfCollection L) x = x := by
+  obtain ⟨_, hle, hmin⟩ := bar_bounds hne hm le_rfl
+  exact toColex.injective (le_antisymm (hmin x hm le_rfl) hle)
+
 /-- Let `L` have length at least two and nonzero head. For any nonzero coefficient function
 supported below `t ≥ 1`, applying `zeckendorfRevBar` to its width-`t` reversal gives the
 width-`t` reversal of its bar if it is at most `periodicTheta L t` in ascending lexicographic

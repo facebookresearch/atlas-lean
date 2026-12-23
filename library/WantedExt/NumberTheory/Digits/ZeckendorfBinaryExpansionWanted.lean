@@ -41,6 +41,7 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLStarBarDe
 public import MathlibExt.NumberTheory.Digits.ZeckendorfReversal
 public import MathlibExt.NumberTheory.Digits.ZeckendorfRealExpansion
 public import MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStar
+public import MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStarShift
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
@@ -55,6 +56,8 @@ The theorem `existsUnique_lStar_fundamentalSequence` is proved in
 `MathlibExt.NumberTheory.Digits.ZeckendorfRealExpansion`.
 The theorem `zeckendorfDeltaStar_lt_add_fundamental` is proved in
 `MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStar`.
+The theorem `zeckendorfDeltaStar_lt_shift_baseN` is proved in
+`MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStarShift`.
 Indices are shifted to start at `0`: the paper's `2^(k-1)` and Fibonacci terms `F_k`
 (`F_1 = 1`, `F_2 = 2`) become `2 ^ k` and `Nat.fib (k + 2)`. A coefficient function with entries
 at most `1` is a finite index set `s : Finset ℕ`.
@@ -564,43 +567,6 @@ public theorem_wanted exists_isMinOn_zeckendorfDeltaStar {L L' : List ℕ}
     (zeckendorfGenericExponent Q Q' ≤ 2 →
       IsMinOn (zeckendorfDeltaStar L L' Q Q') (Set.Ioo 0 1) (Q' 0) ∧
         zeckendorfDeltaStar L L' Q Q' (Q' 0) = 1)
-
-/-- **Shifting a unit one entry down increases $\delta^*$ (Lemma 19).** Let $N \ge 3$, let
-$L = (1, \dots, 1, 0)$ ($N - 1$ ones followed by $0$, the $N$th order Zeckendorf collection) and
-$\tilde L = (N - 1, \dots, N - 1)$ ($N$ entries, the base-$N$ collection), and let $Q$ and
-$\tilde Q$ be fundamental sequences of the collections $E^*$ and $\tilde E^*$ of $L$ and
-$\tilde L$. Write $\varepsilon_k$ for the $k$th entry of a coefficient function ($k \ge 1$),
-$\beta^k$ for the coefficient function with a single $1$ in entry $k$,
-$\sum \varepsilon \tilde Q = \sum_k \varepsilon_k \tilde Q_k$, $\delta^*$ for the function
-$\delta^*$ of $L$, $\tilde L$, $Q$, $\tilde Q$, and $p$ for the generic exponent of $Q$ and
-$\tilde Q$. Then $p = 1$ if $N \ge 4$. Moreover, let $\varepsilon \in E^*$ with
-$\varepsilon_1 \ge 1$ and let $n \ge 3$ with $\varepsilon_n = 1$. If some decomposition of
-$\varepsilon$ as a sum of disjoint proper $L^*$-blocks has a block whose support interval ends at
-entry $n - 1$, then $\varepsilon' = \varepsilon + \beta^{n-1} - \beta^n$ lies in $E^*$ and
-$\delta^*(\sum \varepsilon \tilde Q) < \delta^*(\sum \varepsilon' \tilde Q)$.
-
-As printed, $p = 1$ fails for $N = 3$: with $\omega$ and $\tilde\omega$ the first terms of $Q$ and
-$\tilde Q$ and $\gamma = \log_{\tilde\omega} \omega$, $\gamma = 0.55467\ldots$ exceeds
-$\omega = 0.54368\ldots$, so $p = 2$. The inequality
-$\delta^*(\sum \varepsilon \tilde Q) < \delta^*(\sum \varepsilon' \tilde Q)$ fails without
-$\varepsilon_1 \ge 1$ (the normalization used where the paper applies it): $\varepsilon = \beta^4$
-and $\varepsilon' = \beta^3$ give the value $1$ on both sides.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 19 (`integers-2025-A25-lem-19`). -/
-public theorem_wanted zeckendorfDeltaStar_lt_shift_baseN {N : ℕ} (hN : 3 ≤ N) {Q Q' : ℕ → ℝ}
-    (hQ : IsLStarFundamentalSequence (List.replicate (N - 1) 1 ++ [0]) Q)
-    (hQ' : IsLStarFundamentalSequence (List.replicate N (N - 1)) Q') :
-    (4 ≤ N → zeckendorfGenericExponent Q Q' = 1) ∧
-    ∀ ε ∈ lStarCollection (List.replicate (N - 1) 1 ++ [0]), 1 ≤ ε 0 →
-      ∀ (n i : ℕ) (I : Set (ℕ × ℕ)), 3 ≤ n → ε (n - 1) = 1 →
-        IsLStarBlockSum (List.replicate (N - 1) 1 ++ [0]) I ε → (i, n - 2) ∈ I →
-        ε + Pi.single (n - 2) 1 - Pi.single (n - 1) 1 ∈
-            lStarCollection (List.replicate (N - 1) 1 ++ [0]) ∧
-          zeckendorfDeltaStar (List.replicate (N - 1) 1 ++ [0]) (List.replicate N (N - 1)) Q Q'
-              (zeckendorfRealEval Q' ε) <
-            zeckendorfDeltaStar (List.replicate (N - 1) 1 ++ [0]) (List.replicate N (N - 1)) Q Q'
-              (zeckendorfRealEval Q' (ε + Pi.single (n - 2) 1 - Pi.single (n - 1) 1))
 
 end
 
