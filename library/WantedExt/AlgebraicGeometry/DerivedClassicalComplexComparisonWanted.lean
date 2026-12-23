@@ -118,12 +118,6 @@ def_wanted classical_coefficient_map_system (k : Type u) [CommRing k]
     (L : EtalePullbackSystem O) (Z : OrdinaryComplexSourceSystem r P O L) :
   CoefficientMapSystem Z
 
-/-- The source field-Ext condition is preserved by this actual derived inverse image. -/
-theorem_wanted classical_pullback_preserves_source
-    (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (L : EtalePullbackSystem O)
-    (A B : CommRingCat.{u}) (f : A ⟶ B)
-    (J : AffineEtaleModuleSource O A) (J' : AffineEtaleModuleSource O B) :
-  ClassicalPullbackSource L f J J'
 
 /-- A native coefficient-perfect vertex yields an actual bounded projective affine presentation. -/
 theorem_wanted classical_vertex_is_affine_perfect (k : Type u) [CommRing k]
