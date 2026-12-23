@@ -15,18 +15,20 @@ Here the formula is the input, and the cells and symbols are those occurring in 
 
 ## Proof depends on
 
-
 - [Totality is not recognizable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-recognizable-total.md)
 - [Totality is not co-recognizable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-co-recognizable-total.md)
+- [Every partial recursive function is URM-computable](../../../TheoryOfComputation/equivalence-of-models/partrec-to-urm.md)
+- [GOTO programs with increment, reset, and equality jumps](goto-programs.md)
+- [Recognizability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 - [A TSL formula forces equality on encoded numerals](tsl-uninterpreted-numerals.md)
 - [Universal GOTO halting reduces to TSL satisfiability over uninterpreted symbols](goto-totality-to-tsl-sat.md)
 - [Satisfiable In iff not valid In not](satisfiable-in-iff-not-valid-in-not.md)
 
 ## Expansion
 
-The numeral encoding and the simulation over uninterpreted symbols give the reduction from universal GOTO halting. Its source problem still requires the transfer from Turing-machine totality to the GOTO instruction set, showing that universal GOTO halting is neither semi-decidable nor co-semi-decidable (Appendix C, Theorem 8).
-
-For Presburger arithmetic, the reduction uses the constant $0$, the successor term $x+1$, and interpreted equality directly. For the theory of equality, it requires a further TSL formula that makes a constant and a function serve as zero and successor on the encoded natural numbers, with interpreted equality as the test (Appendix C, Lemma 13). The general transfer statement also remains: satisfiability is neither semi-decidable nor co-semi-decidable in a theory $T$ in which a TSL formula encodes reset to zero, increment, and equality (Appendix C, Theorem 9).
+- A computable many-one reduction from Turing-machine totality to universal GOTO halting, establishing that the latter is neither semi-decidable nor co-semi-decidable (Appendix C, Theorem 8).
+- A TSL formula in the theory of equality that makes a constant and a unary function serve as zero and successor on the encoded natural numbers, with interpreted equality as the test (Appendix C, Lemma 13).
+- The general transfer theorem: TSL satisfiability is neither semi-decidable nor co-semi-decidable in any theory $T$ in which a TSL formula encodes reset to zero, increment and equality, including the case of $0$, $x+1$ and interpreted equality in $T_N$ (Appendix C, Theorem 9).
 
 ## Sources
 
