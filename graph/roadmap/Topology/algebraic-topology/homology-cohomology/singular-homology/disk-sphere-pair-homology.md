@@ -18,7 +18,7 @@ A good expansion of this node links each result it uses: Closed unit disc $D^n =
 
 - [A contractible space has trivial reduced singular homology](contractible-reduced-homology-vanishes.md)
 - [Homology groups of spheres](homology-of-spheres.md)
-- [Long exact sequence of reduced homology of a pair: for a nonempty subspace $A$ of $X$, $\cdots \to \tilde H_n(A) \to \tilde H_n(X) \to H_n(X, A) \to \tilde H_{n-1}(A) \to \cdots$ is exact](reduced-homology-long-exact-sequence-pair.md)
+- [Long exact sequence of reduced homology of a pair: for a nonempty subspace $A$ of $X$, $\cdots \to \tilde H_n(A) \to \tilde H_n(X) \to H_n(X, A) \to \tilde H_{n-1}(A) \to \cdots$ is exact](../../../not-yet-classified/reduced-pair-sequence/reduced-singular-homology-pair-exact.md)
 
 ## Sources
 

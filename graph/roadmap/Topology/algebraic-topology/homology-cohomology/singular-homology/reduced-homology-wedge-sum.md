@@ -25,7 +25,7 @@ Each $\{x_\alpha\}$ is closed in $X_\alpha$ and has a neighborhood that deformat
 - [A contractible space has trivial reduced singular homology](contractible-reduced-homology-vanishes.md)
 - [The homology of a good pair is the reduced homology of its quotient](good-pair-quotient-homology.md)
 - [Naturality of the long exact sequence of a pair in singular homology: a map of pairs $f\colon (X, A) \to (Y, B)$ induces a commutative ladder between the long exact sequences, so the connecting homomorphisms satisfy $\partial \circ f_* = (f|_A)_* \circ \partial$](homology-long-exact-sequence-pair-naturality.md)
-- [Long exact sequence of reduced homology of a pair: for a nonempty subspace $A$ of $X$, $\cdots \to \tilde H_n(A) \to \tilde H_n(X) \to H_n(X, A) \to \tilde H_{n-1}(A) \to \cdots$ is exact](reduced-homology-long-exact-sequence-pair.md)
+- [Long exact sequence of reduced homology of a pair: for a nonempty subspace $A$ of $X$, $\cdots \to \tilde H_n(A) \to \tilde H_n(X) \to H_n(X, A) \to \tilde H_{n-1}(A) \to \cdots$ is exact](../../../not-yet-classified/reduced-pair-sequence/reduced-singular-homology-pair-exact.md)
 
 ## Sources
 

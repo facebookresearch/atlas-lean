@@ -14,7 +14,7 @@
 - [Long exact sequence of a triple: for subspaces $B \subseteq A \subseteq X$, $\cdots \to H_n(A, B) \to H_n(X, B) \to H_n(X, A) \to H_{n-1}(A, B) \to \cdots$ is exact in singular homology](homology-long-exact-sequence-triple.md)
 - [Homology groups of spheres](homology-of-spheres.md)
 - [A homotopy equivalence between topological spaces induces isomorphisms on all singular homology groups](homotopy-equivalence-homology-isomorphism.md)
-- [Long exact sequence of reduced homology of a pair: for a nonempty subspace $A$ of $X$, $\cdots \to \tilde H_n(A) \to \tilde H_n(X) \to H_n(X, A) \to \tilde H_{n-1}(A) \to \cdots$ is exact](reduced-homology-long-exact-sequence-pair.md)
+- [Long exact sequence of reduced homology of a pair: for a nonempty subspace $A$ of $X$, $\cdots \to \tilde H_n(A) \to \tilde H_n(X) \to H_n(X, A) \to \tilde H_{n-1}(A) \to \cdots$ is exact](../../../not-yet-classified/reduced-pair-sequence/reduced-singular-homology-pair-exact.md)
 - [Reduced homology of a wedge sum: for pointed spaces whose basepoints are closed and are deformation retracts of neighbourhoods, the inclusions induce an isomorphism $\bigoplus_\alpha \tilde H_n(X_\alpha) \cong \tilde H_n(\bigvee_\alpha X_\alpha)$](reduced-homology-wedge-sum.md)
 - [Every relative singular homology class in $H_n(X, A; G)$ is the image $f_*(\alpha)$ of a class $\alpha \in H_n(K, L; G)$ of a finite $\Delta$-complex pair $(K, L)$ under a map of pairs $f\colon (K, L) \to (X, A)$](relative-homology-class-from-finite-delta-complex-pair.md)
 - [Homotopy invariance of relative singular homology with coefficients in an abelian group $G$: maps of pairs $(X, A) \to (Y, B)$ homotopic through maps of pairs induce the same homomorphisms $H_n(X, A; G) \to H_n(Y, B; G)$](relative-homology-coefficients-homotopy-invariance.md)
@@ -28,3 +28,9 @@
 - [Reduced homology groups H̃_n(X) of a nonempty space, from the augmented singular chain complex](reduced-homology.md)
 - [Relative singular homology with coefficients](relative-homology-with-coefficients.md)
 - [The singular boundary homomorphisms of a topological space satisfy $\partial_n \circ \partial_{n+1} = 0$](singular-boundary-squared-zero.md)
+
+## Sources
+
+For the reduced long exact sequence of a pair:
+
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
