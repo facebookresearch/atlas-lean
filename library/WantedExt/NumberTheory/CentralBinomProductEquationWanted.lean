@@ -61,17 +61,6 @@ public theorem_wanted exists_prime_dvd_prod_consecutive_gt_three_halves_iff (n m
     (∃ p, p.Prime ∧ p ∣ ∏ i ∈ range m, (n + i) ∧ 3 * m < 2 * p) ↔
       (n, m) ≠ (3, 2) ∧ (n, m) ≠ (8, 2) ∧ (n, m) ≠ (6, 5)
 
-/-- **A prime factor above $9m/5$ in a product of consecutive integers.** Let $m$ and $n$ be
-natural numbers with $2 < m < n$ and $n + m \ge 150$. Then the product $n(n+1)\cdots(n+m-1)$ has
-a prime divisor $p$ with $p > 9m/5$.
-
-Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
-INTEGERS 26 (2026), Article A26, Lemma 9 (`integers-2026-A26-lem-9`), quoting Shanta and
-Shorey. -/
-public theorem_wanted exists_prime_dvd_prod_consecutive_gt_nine_fifths (n m : ℕ) (hm : 2 < m)
-    (hmn : m < n) (h150 : 150 ≤ n + m) :
-    ∃ p, p.Prime ∧ p ∣ ∏ i ∈ range m, (n + i) ∧ 9 * m < 5 * p
-
 /-- **A prime factor above $4.42m$ in a product of consecutive integers.** Let $m$ and $n$ be
 natural numbers with $m > 3$, $n > 4m$ and $n + m \ge 150$. Then the product
 $n(n+1)\cdots(n+m-1)$ has a prime divisor $p$ with $p > 4.42\,m$.

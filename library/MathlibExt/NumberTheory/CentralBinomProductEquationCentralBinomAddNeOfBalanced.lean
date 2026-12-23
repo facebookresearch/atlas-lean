@@ -231,7 +231,7 @@ private theorem exists_mem_of_ratio_chain (k : ℕ) : ∀ (l : List ℕ) (c : �
     · exact ⟨c, by simp, by omega, hc⟩
 
 /-- For every `k ≥ 75` there is a prime `p` with `9k < 5p` and `p ≤ 2k`. -/
-private theorem exists_prime_of_seventy_five_le (k : ℕ) (hk : 75 ≤ k) :
+theorem exists_prime_of_seventy_five_le (k : ℕ) (hk : 75 ≤ k) :
     ∃ p : ℕ, p.Prime ∧ 9 * k < 5 * p ∧ p ≤ 2 * k := by
   rcases le_or_gt 21000000 k with h | h
   · exact exists_prime_of_large k h
