@@ -1,5 +1,6 @@
 # Perron method and harmonic measure
 
+- [Blind calibration of disk Poisson profiles](blind-calibration-of-disk-poisson-profiles.md)
 - [Superharmonic functions](is-superharmonic-on.md)
 - [Boundary histograms from extremal disc temperatures](boundary-histograms-from-extremal-disc-temperatures.md)
 - [Upper Perron solution](upper-perron-solution.md)
