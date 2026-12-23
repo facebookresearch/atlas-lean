@@ -87,10 +87,6 @@ theorem_wanted derivationMapOf_localized {E F : SquareZeroFamily X} (f : SquareZ
     (hℓ : IsDerivationLift f h DE DF ℓ) (hℓ' : IsDerivationLift f h DE DF ℓ') :
     (spaceQ.{u}).map (derivationMapOf ℓ) = (spaceQ.{u}).map (derivationMapOf ℓ')
 
-/-- After inverting weak equivalences, the identity induces the identity of derivation spaces. -/
-theorem_wanted derivationMap_localized_id {E : SquareZeroFamily X} (DE : DerivationModel B E)
-    (h : liftMap (squareZeroFamilyId E) ≫ liftProjection X E = liftProjection X E) :
-    (spaceQ.{u}).map (derivationMap (squareZeroFamilyId E) h DE DE) = 𝟙 _
 
 /-- After inverting weak equivalences, the maps of derivation spaces compose. -/
 theorem_wanted derivationMap_localized_comp {E F H : SquareZeroFamily X}
