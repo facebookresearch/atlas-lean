@@ -67,37 +67,6 @@ open MeasureTheory
 
 section Helpers
 
-private lemma continuous_odometer : Continuous zeckOdometer := by
-  have bit (i : ℕ) (b : Bool) : IsClopen {x : ℕ → Bool | x i = b} :=
-    (isClopen_discrete {b}).preimage (continuous_apply i)
-  have stop (i : ℕ) : IsClopen {x : ℕ → Bool | 2 ≤ i ∧ x i = false ∧ x (i + 1) = false} := by
-    by_cases h : 2 ≤ i
-    · simpa [h, Set.ofPred_and] using (bit i false).inter (bit (i + 1) false)
-    · simpa [h] using (isClopen_empty : IsClopen (∅ : Set (ℕ → Bool)))
-  apply continuous_pi
-  intro k
-  rw [continuous_bool_rng true]
-  change IsClopen {x : ℕ → Bool | zeckOdometer x k = true}
-  simp_rw [zeckOdometer_apply_eq_true_iff]
-  have hn : IsClopen {x : ℕ → Bool | ∀ i < k, ¬(2 ≤ i ∧ x i = false ∧ x (i + 1) = false)} := by
-    convert (isClopen_biInter_finset (s := Finset.range k) fun i _ => (stop i).compl) using 1
-    ext x
-    simp
-  have he : IsClopen {x : ℕ → Bool | ∃ i < k, 2 ≤ i ∧ x i = false ∧ x (i + 1) = false} := by
-    convert (isClopen_biUnion_finset (s := Finset.range k) fun i _ => stop i) using 1
-    ext x
-    simp [and_assoc, and_left_comm, and_comm]
-  exact ((stop k).inter hn).union ((bit k true).inter he)
-
-private lemma closed_adic : IsClosed zeckAdic := by
-  have bit (i : ℕ) : IsClosed {x : ℕ → Bool | x i = false} :=
-    isClosed_eq (continuous_apply i) continuous_const
-  have h : IsClosed {x : ℕ → Bool | ∀ k, x k = false ∨ x (k + 1) = false} := by
-    convert (isClosed_iInter fun k => (bit k).union (bit (k + 1))) using 1
-    ext x
-    simp
-  simpa [zeckAdic, Set.ofPred_and, Set.inter_assoc] using ((bit 0).inter (bit 1)).inter h
-
 private lemma continuous_truncVariation (r k : ℕ) :
     Continuous (zeckAdicTruncVariation r k) := by
   have h (g : (ℕ → Bool) → ℕ → Bool) (hg : Continuous g) :
@@ -105,7 +74,7 @@ private lemma continuous_truncVariation (r k : ℕ) :
     continuous_finsetSum _ fun i _ =>
       (continuous_of_discreteTopology (f := fun b : Bool => (b.toNat : ℤ))).comp
         ((continuous_apply i).comp hg)
-  exact (h _ (continuous_odometer.iterate r)).sub (h _ continuous_id)
+  exact (h _ (continuous_zeckOdometer.iterate r)).sub (h _ continuous_id)
 
 private lemma measurable_truncVariation (r k : ℕ) :
     Measurable (zeckAdicTruncVariation r k) :=
@@ -457,24 +426,25 @@ private lemma tendsto_empirical (μ : Measure (ℕ → Bool)) [IsProbabilityMeas
       rw [integral_empiricalMeasure_eq_birkhoffaverage]
       simp [birkhoffAverage, birkhoffSum, zeckOdometer_iterate_zeckAdicOfNat,
         zeckAdicOfNat_mem_zeckAdic]
-    rw [integral_indicator_one closed_adic.measurableSet.compl] at h
+    rw [integral_indicator_one isClosed_zeckAdic.measurableSet.compl] at h
     exact (measureReal_eq_zero_iff (measure_ne_top _ _)).mp h
   apply tendsto_nhds_of_unique_mapClusterPt
   intro ν hν
   have hνX : (ν : Measure (ℕ → Bool)) zeckAdicᶜ = 0 := by
     obtain ⟨U, -, hUν⟩ := mapClusterPt_iff_ultrafilter.mp hν
-    have hlim := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hUν closed_adic
+    have hlim := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hUν isClosed_zeckAdic
     have hone (n : ℕ) : ((empiricalMeasure zeckOdometer (zeckAdicOfNat 0) n).toProbabilityMeasure :
         Measure (ℕ → Bool)) zeckAdic = 1 :=
-      (prob_compl_eq_zero_iff closed_adic.measurableSet).mp (hcompl n)
+      (prob_compl_eq_zero_iff isClosed_zeckAdic.measurableSet).mp (hcompl n)
     simp only [hone, Filter.limsup_const] at hlim
-    exact (prob_compl_eq_zero_iff closed_adic.measurableSet).mpr (le_antisymm prob_le_one hlim)
+    exact (prob_compl_eq_zero_iff isClosed_zeckAdic.measurableSet).mpr
+      (le_antisymm prob_le_one hlim)
   have hνT : MeasurePreserving zeckOdometer ν ν := by
-    refine ⟨continuous_odometer.measurable, ?_⟩
+    refine ⟨continuous_zeckOdometer.measurable, ?_⟩
     apply ext_of_forall_integral_eq_of_IsFiniteMeasure
     intro g
-    rw [integral_map continuous_odometer.aemeasurable g.continuous.aestronglyMeasurable]
-    exact ProbabilityMeasure.integral_comp_eq_integral_of_mapClusterPt continuous_odometer hν
+    rw [integral_map continuous_zeckOdometer.aemeasurable g.continuous.aestronglyMeasurable]
+    exact ProbabilityMeasure.integral_comp_eq_integral_of_mapClusterPt continuous_zeckOdometer hν
       (tendsto_integral_comp_sub_integral_empiricalMeasure_of_isBoundedUnder _ _ g
         (g.isBounded_range.subset (Set.range_comp_subset_range _ _)))
   have h1 := huniq ν ⟨inferInstance, hνX, hνT⟩

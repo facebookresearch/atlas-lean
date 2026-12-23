@@ -73,28 +73,6 @@ section Helpers
 open MeasureTheory Filter Topology
 open scoped Finset BoundedContinuousFunction
 
-private lemma continuous_odometer : Continuous zeckOdometer := by
-  have bit (i : ℕ) (b : Bool) : IsClopen {x : ℕ → Bool | x i = b} :=
-    (isClopen_discrete {b}).preimage (continuous_apply i)
-  have stop (i : ℕ) : IsClopen {x : ℕ → Bool | 2 ≤ i ∧ x i = false ∧ x (i + 1) = false} := by
-    by_cases h : 2 ≤ i
-    · simpa [h, Set.ofPred_and] using (bit i false).inter (bit (i + 1) false)
-    · simpa [h] using (isClopen_empty : IsClopen (∅ : Set (ℕ → Bool)))
-  apply continuous_pi
-  intro k
-  rw [continuous_bool_rng true]
-  change IsClopen {x : ℕ → Bool | zeckOdometer x k = true}
-  simp_rw [zeckOdometer_apply_eq_true_iff]
-  have hn : IsClopen {x : ℕ → Bool | ∀ i < k, ¬(2 ≤ i ∧ x i = false ∧ x (i + 1) = false)} := by
-    convert (isClopen_biInter_finset (s := Finset.range k) fun i _ => (stop i).compl) using 1
-    ext x
-    simp
-  have he : IsClopen {x : ℕ → Bool | ∃ i < k, 2 ≤ i ∧ x i = false ∧ x (i + 1) = false} := by
-    convert (isClopen_biUnion_finset (s := Finset.range k) fun i _ => stop i) using 1
-    ext x
-    simp [and_assoc, and_left_comm, and_comm]
-  exact ((stop k).inter hn).union ((bit k true).inter he)
-
 /-- Digit `k` of `T x` depends only on the digits of `x` up to index `k + 1`. -/
 private lemma odometer_local {x y : ℕ → Bool} {k : ℕ} (h : ∀ j ≤ k + 1, x j = y j) :
     zeckOdometer x k = zeckOdometer y k := by
@@ -295,7 +273,7 @@ private lemma tendsto_freq (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure �
     {C : Set (ℕ → Bool)} [DecidablePred (· ∈ C)] (hC : IsClopen C) :
     Tendsto (fun N : ℕ => (#{n ∈ Finset.range N | zeckAdicOfNat n ∈ C} : ℝ) / N) atTop
       (𝓝 (μ.real C)) := by
-  have hcont := continuous_odometer
+  have hcont := continuous_zeckOdometer
   let u : ℕ → ProbabilityMeasure (ℕ → Bool) := fun n =>
     ⟨empiricalMeasure zeckOdometer (zeckAdicOfNat 0) n, inferInstance⟩
   let P : ProbabilityMeasure (ℕ → Bool) := ⟨μ, inferInstance⟩

@@ -31,7 +31,9 @@ namespace MetaMathlibExt
 
 open MeasureTheory
 
-private lemma continuous_odometer : Continuous zeckOdometer := by
+/-- **Continuity of the Zeckendorf odometer.** The Zeckendorf odometer $T$ is continuous on the
+space $\{0,1\}^{\mathbb{N}}$ of digit sequences with the product topology. -/
+public theorem continuous_zeckOdometer : Continuous zeckOdometer := by
   have bit (i : ℕ) (b : Bool) : IsClopen {x : ℕ → Bool | x i = b} :=
     (isClopen_discrete {b}).preimage (continuous_apply i)
   have stop (i : ℕ) : IsClopen {x : ℕ → Bool | 2 ≤ i ∧ x i = false ∧ x (i + 1) = false} := by
@@ -52,7 +54,11 @@ private lemma continuous_odometer : Continuous zeckOdometer := by
     ext x
     simp [and_assoc, and_left_comm, and_comm]
   exact ((stop k).inter hn).union ((bit k true).inter he)
-private lemma closed_adic : IsClosed zeckAdic := by
+
+/-- **The Zeckendorf-adic integers form a closed set.** The set $\mathbb{X}$ of Zeckendorf-adic
+integers, the digit sequences $x$ with $x_0 = x_1 = 0$ and no two consecutive digits equal to $1$,
+is closed in the space $\{0,1\}^{\mathbb{N}}$ with the product topology. -/
+public theorem isClosed_zeckAdic : IsClosed zeckAdic := by
   have bit (i : ℕ) : IsClosed {x : ℕ → Bool | x i = false} :=
     isClosed_eq (continuous_apply i) continuous_const
   have h : IsClosed {x : ℕ → Bool | ∀ k, x k = false ∨ x (k + 1) = false} := by
@@ -86,8 +92,8 @@ private lemma exists_invariant :
       MeasurePreserving zeckOdometer μ μ := by
   obtain ⟨μ, hT, hreg, hprob, hs⟩ :=
     exists_measurePreserving_probabilityMeasure_of_compact_forwardInvariant
-      closed_adic.isCompact ⟨_, zeckAdicOfNat_mem_zeckAdic 0⟩
-      continuous_odometer.continuousOn mapsTo_adic continuous_odometer.measurable
+      isClosed_zeckAdic.isCompact ⟨_, zeckAdicOfNat_mem_zeckAdic 0⟩
+      continuous_zeckOdometer.continuousOn mapsTo_adic continuous_zeckOdometer.measurable
   let := hreg
   exact ⟨μ, hprob, measure_mono_null (Set.compl_subset_compl.mpr hs)
     μ.measure_compl_support_of_regular, hT⟩
