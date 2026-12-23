@@ -46,10 +46,6 @@ def_wanted native_smooth_singular_integration : SingularIntegrationSource (n := 
 theorem_wanted native_smooth_singular_integration_quasiIso [T2Space M] [SecondCountableTopology M]
     (I : SingularIntegrationSource (n := n) (M := M)) : QuasiIso I.map
 
-/-- Smooth approximation compares the literal continuous-to-smooth dual cochain map. -/
-theorem_wanted native_continuous_smooth_cochains_quasiIso [T2Space M] [SecondCountableTopology M]
-    (R : Type) [CommRing R] : QuasiIso (continuousToSmoothCochains (n := n) (M := M) R)
-
 /-- This actual coefficient/smooth-restriction cohomology map is injective. -/
 theorem_wanted native_rational_to_smooth_real_class_injective [T2Space M] [SecondCountableTopology M]
     (S : RationalCoefficientSource (n := n) (M := M)) (p : ℕ) :
