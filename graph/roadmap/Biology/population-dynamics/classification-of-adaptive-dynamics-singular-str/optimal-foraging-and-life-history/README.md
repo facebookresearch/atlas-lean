@@ -4,6 +4,9 @@ Charnov's marginal value theorem, on the time at which a forager should leave a 
 
 - [Smith–Fretwell optimal offspring size](smith-fretwell-optimal-offspring-size-f-s-f-s-s.md)
 - [Cohen's bet-hedging germination fraction](cohens-bet-hedging-germination-dormancy-favored-iff-s-e-1-y-1.md)
+- [Directional derivative of seed-bank growth](directional-derivative-of-seed-bank-growth.md)
+- [Optimality of endpoint germination fractions](optimality-of-endpoint-germination-fractions.md)
+- [First-order condition for an interior germination fraction](interior-germination-first-order-condition.md)
 
 ## Ideal free distribution
 

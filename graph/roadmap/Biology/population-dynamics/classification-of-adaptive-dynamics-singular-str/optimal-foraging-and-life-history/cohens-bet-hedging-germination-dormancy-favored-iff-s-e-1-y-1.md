@@ -15,10 +15,29 @@ Assume $P(Y_t \ne s) > 0$ and $E[Y_t] > s$, that is $\rho'(0^+) > 0$; if $E[Y_t]
 ## Expansion
 
 1. The model, and the almost-sure growth rate $\rho(H)$ by the strong law of large numbers applied to $\log n(t)$ (Lewontin and Cohen 1969), for $0 < s < 1$ and $E[\log(1 + Y_t)] < \infty$, with the convention $\rho(1) = -\infty$ when $P(Y_t = 0) > 0$.
-2. Strict concavity of $\rho$ under $P(Y_t \ne s) > 0$.
-3. The one-sided derivative at $H = 1$ by monotone or dominated convergence, including the value $-\infty$.
-4. The characterization of $H^* = 1$ and of $H^* < 1$ under $E[Y_t] > s$, and the case $E[Y_t] \le s$.
-5. Interior optima and their first-order condition $E[(Y - s)/(H Y + (1 - H) s)] = 0$, as a separate statement.
+2. Strict concavity of $\rho$ on its finite domain under $P(Y_t \ne s) > 0$, without assuming positive yields or integrability of $1/Y_t$.
+3. The one-sided derivative at $H=1$ when $\rho(1)=-\infty$, including positive yields with infinite expected log loss.
+4. Existence and uniqueness of the maximizer when $P(Y_t \ne s)>0$, the classification for $E[Y_t]>s$ when $\rho(1)=-\infty$, and the decline and equality cases for $E[Y_t]\le s$.
+
+## Depends on
+
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Extended logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/extended-logarithm-as-an-order-isomorphism/an-order-preserving-bijection-including-the-endp.md)
+- [Seed-bank growth rate for an integrable log multiplier](../../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/bet-hedging-in-fluctuating-environments/cohen-bet-hedging/growth-rate.md)
+
+## Proof depends on
+
+- [Strong law for integrable i.i.d. random variables](../../../../Probability/laws-of-large-numbers/classical-inequalities-and-limit-theorems/lln-ae-and-l1.md)
+- [Independence under measurable transformations](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-comp.md)
+- [Strict concavity of seed-bank growth for positive yields with integrable log and reciprocal](../../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/bet-hedging-in-fluctuating-environments/cohen-bet-hedging/growth-rate-strict-concave-on.md)
+- [Strict concavity of the logarithm of a nonconstant positive affine function](../../../../Analysis/convex-analysis-and-variations/convex-functions/operations-preserving-convexity/strict-concave-on-log-affine.md)
+- [Differentiation under the integral with a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
+- [Dominated convergence theorem](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Directional derivative of seed-bank growth](directional-derivative-of-seed-bank-growth.md)
+- [Optimality of endpoint germination fractions](optimality-of-endpoint-germination-fractions.md)
+- [First-order condition for an interior germination fraction](interior-germination-first-order-condition.md)
 
 ## Sources
 
