@@ -6,37 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Chaotic operators in chaotic C0-semigroups (Oberwolfach Reports 37/2006)
-
-Mini-Workshop: Hypercyclicity and Linear Chaos (2006), open problem 5 (A. Peris and J. A. Conejero):
-let `T = {T_t}_{t ≥ 0}` be a `C₀`-semigroup on a separable complex Banach space that is chaotic in
-the sense of Devaney (hypercyclic, with a dense set of periodic points `{x | ∃ t > 0, T_t x = x}`).
-Is every single operator `T_t` (`t > 0`) chaotic? Does there exist at least one `t₀ > 0` such that
-`T_{t₀}` is chaotic?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.FunctionalAnalysis.ChaoticSemigroup
 
-@[expose] public section
-
-namespace MathlibExt.Analysis.ChaoticSemigroupOperatorsOWR1323Problem013Wanted
-
 /-!
+# A chaotic `C₀`-semigroup with a non-chaotic operator
+
+`chaoticSemigroupEveryOperatorChaotic_refuted`: there are a chaotic `C₀`-semigroup `T` on a
+separable complex Banach space and a time `t > 0` such that the operator `T t` is not chaotic.
+
 Source: A. Peris and J. A. Conejero, Chaotic operators in C0-semigroups, open problem 5, in
 Mini-Workshop: Hypercyclicity and Linear Chaos, Oberwolfach Reports 3 (2006), Report 37/2006, p.
 2272, DOI 10.4171/OWR/2006/37. UnsolvedMath record UM-30000576 (`OWR-1323-013`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
-
-A `C₀`-semigroup is a family `T : ℝ≥0 → (X →L[ℂ] X)` with `T 0 = id`, `T (s + t) = T s ∘ T t` and `t
-↦ T t x` continuous (the report's `lim_{t → s} T_t x = T_s x`). Chaos follows the report:
-hypercyclic plus dense periodic points, for the semigroup with periods `t > 0` and for an operator
-`S` with periods `n ≥ 1` (Devaney chaos of a linear operator). Banach spaces range over `Type`,
-which contains the counterexample.
 -/
+
+@[expose] public section
+
+namespace MathlibExt.Analysis.ChaoticSemigroupOperatorsOWR1323Problem013Wanted
 
 /-- Question 1 (Peris-Conejero): in a chaotic `C₀`-semigroup on a separable complex Banach space,
 every operator `T t`, `t > 0`, is chaotic. -/
@@ -63,7 +51,9 @@ single operator T_t is chaotic, and chaotic C0-semigroups (T_t)_{t≥0} containi
 operators T_t0, t0 > 0, and at the same time chaotic T_t1 for some t1 > 0',
 https://doi.org/10.1112/blms/bdp055.
 -/
-public theorem_wanted chaoticSemigroupEveryOperatorChaotic_refuted :
-    ¬ chaoticSemigroupEveryOperatorChaotic
+theorem chaoticSemigroupEveryOperatorChaotic_refuted :
+    ¬ chaoticSemigroupEveryOperatorChaotic := fun h =>
+  chaoticSemigroupSomeOperatorChaotic_refuted fun X _ _ _ _ T hT hc =>
+    ⟨1, one_pos, h X T hT hc 1 one_pos⟩
 
 end MathlibExt.Analysis.ChaoticSemigroupOperatorsOWR1323Problem013Wanted
