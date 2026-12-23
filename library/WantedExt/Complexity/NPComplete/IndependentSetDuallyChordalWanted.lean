@@ -28,6 +28,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.NPComplete.DuallyChordalDefs
+public import CSLibExt.Complexity.NPComplete.IndependentSetDuallyChordalDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -82,31 +83,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the hardness half of NP-completeness described in `WantedExt/README.md`: a
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.IndependentSetDuallyChordalMemNP`;
+`IsMaximumNeighbourhoodOrdering` and `DuallyChordal` live in
+`CSLibExt.Complexity.NPComplete.DuallyChordalDefs`, and `WellFormed` and
+`independentSetDuallyChordalDec` in
+`CSLibExt.Complexity.NPComplete.IndependentSetDuallyChordalDefs`.
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range) that is dually
-chordal, and `0 < K ≤ |V|`. -/
-def WellFormed (i : TriangleFreeIndependentSetInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    DuallyChordal (Graph i) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- INDEPENDENT SET on dually chordal graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetDuallyChordalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TriangleFreeIndependentSetInstance) x with
-  | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
-  | none => false
-
-/-- **INDEPENDENT SET on dually chordal graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted independentSetDuallyChordal_mem_NP :
-    independentSetDuallyChordalDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to INDEPENDENT SET on dually chordal graphs.** The reduction is polynomial-time
 and preserves the decision on every bit string.
