@@ -18,10 +18,22 @@ In particular $\dim A' = m\,[K : \mathbb{Q}]$.
 - [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-scheme.md)
 - [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/homomorphisms-of-abelian-schemes.md)
 - [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md)
+- [Degree of the field extension $K/\mathbb{Q}$](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
+- [The conjugates $(a^\sigma)_{\sigma\in I}$ of an element of $K$](../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/the-canonical-embedding-into-complex-coordinates/simultaneous-evaluation-at-all-embeddings.md)
 
 ## Proof depends on
 
 - [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md)
+- [The cotangent space at the identity and the duality with the tangent space](../../abelian-varieties/flatness-and-etaleness-criteria-steps/tangent-space-at-the-identity.md)
+- [Flat base change of the conormal module of an ideal](../../../RingTheory/algebras-and-differentials/conormal-modules-and-cotangent-complexes/flat-base-change-for-conormal-modules/flat-cotangent-base-change-equiv.md)
+- [Dimension of the tangent space at a rational point of a smooth scheme](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/tangent-spaces-of-schemes/rank-tangent-space-of-smooth-of-relative.md)
+- [Fractions in the localization of a module](../../../Algebra/modules/module-localization.md)
+- [Localization of a module as extension of scalars](../../../Algebra/not-yet-classified/localization-colimits/localized-module-functor-iso-extend-scal.md)
+- [The localization map $x \mapsto 1 \otimes x$ under this identification](../../../Algebra/not-yet-classified/localization-colimits/localized-module-iso-extend-scalars-app-2.md)
+- [Separability of algebraic extensions of a perfect field](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/algebraic-extensions-of-perfect-fields.md)
+- [The splitting $\mathbb{C} \otimes_{\mathbb{Q}} K \cong \mathbb{C}^I$, $c \otimes a \mapsto (c a^\sigma)_\sigma$](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/sep-closed-alg-equiv.md)
+- [Distributivity of the tensor product over direct sums](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
+- [Number of embeddings of $K$ into $\mathbb{C}$](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/alg-hom-card-eq-finrank-of-is-sep-closed.md)
 
 ## Expansion
 
@@ -29,10 +41,8 @@ This node is still to be broken down. A good expansion states and links:
 
 - the $\mathbb{Q}$-structure $D_{A'} = \mathbb{C} \otimes_{\mathbb{Q}} D_{A', \mathbb{Q}}$ given by the $1$-forms defined over $\mathbb{Q}$, which is
   stable under $\delta\beta$ for every endomorphism $\beta$ defined over $\mathbb{Q}$;
-- that every element of $\theta'(K)$ has a nonzero integer multiple in $\theta'(K) \cap \mathrm{End}(A')$, so that $K$ acts on
-  $D_{A', \mathbb{Q}}$, a $K$-vector space of some dimension $m$;
-- the isomorphism $\mathbb{C} \otimes_{\mathbb{Q}} K \cong \mathbb{C}^I$, $c \otimes a \mapsto (c a^\sigma)_\sigma$, which splits
-  $\mathbb{C} \otimes_{\mathbb{Q}} K^m$ into the eigenspaces giving the $w_{\sigma j}$.
+- for each $a \in K$, the existence of an integer $n \ne 0$ with $n\theta'(a) \in \theta'(K) \cap \mathrm{End}(A')$,
+  and the $K$-vector space structure of finite dimension $m$ on $D_{A', \mathbb{Q}}$ given by $\delta\theta'$.
 
 ## Sources
 
