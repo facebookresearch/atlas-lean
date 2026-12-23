@@ -27,7 +27,9 @@ difference sets (the abelian form came later), that a prime
 every prime `ℓ` with `ℓ ∣ n` and `ℓ ∤ v` is a multiplier (see Gordon and Schmidt, Conjecture 1.2).
 
 Lukas Kölsch, "A new family of abelian difference sets disproving the multiplier conjecture"
-(arXiv:2612.07668v1, 4 December 2026, an unrefereed preprint), builds, for `p` an odd prime,
+(arXiv:2612.07668v1, 4 December 2026, an unrefereed preprint; superseded by arXiv:2612.09665 v2,
+revised 11 December 2026, by Feng, Kang, Kölsch, Schmidt and Xiang, which gives the smallest member
+explicitly in its §2), builds, for `p` an odd prime,
 `r ≥ 2`, `t = (p^r - 1)/(p - 1) = ℓ^b` a prime power and `m ≥ 2` with `p ∤ m`, a difference set in
 `𝔽_p^r × ℤ/((t + 1) M)`, where `M = 1 + Q + … + Q^(m-1)` and `Q = t²`, whose order is divisible by the prime `ℓ`, with `ℓ` not dividing the group
 order and `ℓ` not a multiplier. The smallest member is `p = 3`, `r = 2`, `t = 4`, `ℓ = 2`, `m = 2`:
@@ -255,8 +257,10 @@ end Koelsch
 /-- **Refutation of the multiplier conjecture for abelian difference sets.** The `(765, 192, 48)`
 difference set `Koelsch.D` of `(ℤ/3)² × ℤ/85` has order `n = 144`, and the prime `2` divides `n`,
 does not divide `765`, and is not a multiplier of `D`. This is the smallest member of the family of
-Kölsch, arXiv:2612.07668v1 (an unrefereed preprint of 4 December 2026); the finite checks
-are done by the kernel. -/
+Kölsch, arXiv:2612.07668v1 (an unrefereed preprint of 4 December 2026), whose merged version is
+arXiv:2612.09665 §2 (which gives the same parameters and an explicit description of the set); the finite
+checks are done by the kernel on `Koelsch.D`, and the identity of that set with the paper's explicit set is
+not checked in Lean. -/
 theorem multiplierConjecture_refuted : ¬ MultiplierConjecture := by
   intro h
   exact Koelsch.not_isMultiplier_two
