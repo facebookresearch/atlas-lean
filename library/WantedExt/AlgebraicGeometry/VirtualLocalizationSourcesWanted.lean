@@ -74,9 +74,6 @@ def_wanted actual_obstruction_source_action (X : Over base) [ModObj Gm X]
 def_wanted actual_fixed_components (X : SchemeData) [ModObj Gm X.scheme]
     (F : FixedSchemeModel Gm X.scheme) : FixedComponents Gm X.scheme F
 
-/-- Represent the given derived map, using its actual native injective replacement. -/
-def_wanted original_derived_pot_presentation (X : Over base) (P : DerivedPOT X) :
-    CochainPresentation P
 
 /-- The native inclusion is fixed in both original nonzero cochain degrees. -/
 def_wanted actual_fixed_source_inclusion (X : Over base) [ModObj Gm X]
