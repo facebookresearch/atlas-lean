@@ -92,7 +92,7 @@ private theorem push_epi (f : X ⟶ Y) (hc : IsClosedMap f) (hi : Function.Injec
     ← ConcreteCategory.comp_apply, ← Functor.map_comp]
   rfl
 
-private theorem compact_exact [CompactSheafSource k X] [CompactSheafSource k Y]
+theorem compact_exact [CompactSheafSource k X] [CompactSheafSource k Y]
     (f : X ⟶ Y) (P : CompactPushforwardSource k f) (hc : IsClosedMap f)
     (hi : Function.Injective f) :
     PreservesFiniteLimits (compactPushforward k f P) ∧
@@ -137,7 +137,7 @@ private theorem compact_exact [CompactSheafSource k X] [CompactSheafSource k Y]
 variable {C E : Type 1} [Category.{0} C] [Category.{0} E]
   {I : Type} [SmallCategory I] [IsFiltered I]
 
-private theorem final_stage (A : I ⥤ C) :
+theorem final_stage (A : I ⥤ C) :
     ((colimit.cocone (A ⋙ Ind.yoneda)).toCostructuredArrow ⋙
       CostructuredArrow.pre A Ind.yoneda _).Final := by
   let c := colimit.cocone (A ⋙ Ind.yoneda)
@@ -180,7 +180,7 @@ private def stageIso (G : C ⥤ E) (T : Ind C ⥤ Ind E)
     ι_colimMap]
   rfl
 
-private theorem ind_exact [Abelian C] [Abelian E] [Abelian (Ind C)] [Abelian (Ind E)]
+theorem ind_exact [Abelian C] [Abelian E] [Abelian (Ind C)] [Abelian (Ind E)]
     (G : C ⥤ E) [PreservesFiniteLimits G] [PreservesFiniteColimits G]
     (T : Ind C ⥤ Ind E) [T.Additive]
     (u : G ⋙ Ind.yoneda ⟶ Ind.yoneda ⋙ T) [T.IsLeftKanExtension u] :

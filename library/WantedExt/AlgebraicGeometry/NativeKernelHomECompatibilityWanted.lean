@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.NativeKernelHomETargetModels
+public import MathlibExt.AlgebraicGeometry.NativeModuleCoefficientDescent
 
 /-!
 # Native ringed reconstruction target and literal enhanced Hom
@@ -16,6 +17,8 @@ public import MathlibExt.AlgebraicGeometry.NativeKernelHomETargetModels
 The kernel is an object of the actual source enhanced D-module quotient.
 Its coefficient image is computed by native localization of the full
 coefficient forgetful functor, with every map fixed by factorization.
+The coefficient functor descends by `native_module_coefficients_descend`;
+`Factor` specifies this descent in the comparison below.
 The compared target is the original beta-pi/module-tensor-Hom target;
 Hom^E is literally alpha Rpi_* RIhom(LE,RE). This is a compatibility
 request for that ringed target, without a general scalar-tensor Hom^E
@@ -128,22 +131,6 @@ variable [N.forget.functor.Additive]
   [(Bimod.forget (B := KY X) (RY n X Real First Graph)).Additive]
   (ModuleExact : ExactCoefficientSource (RY n X Real First Graph) (KY X))
   (ModuleBounded : BoundedCoefficientSource (RY n X Real First Graph) (KY X) ModuleExact)
-
-/-- The coefficient functor descends to the enhanced $\mathcal{D}$-module quotient. Let $X$ be a
-Hausdorff complex manifold of dimension $n$, with the given interface data, among them the enhanced
-module geometry `Geometry`, the boundary proper image `Boundary`, the base inverse image
-`Projection`, and the exactness `ModuleExact` and boundedness `ModuleBounded` of forgetting the
-module structure. Then the functor `moduleCoefficientQuotientInput`, from bounded objects of the
-derived category of modules over `RY` (bimodules over `RY` and the trivial monoid `KY`) in
-ind-sheaves on the ambient space of the enhanced space of $X$ to the enhanced category of
-ind-sheaves, which forgets the module structure and then applies the enhanced quotient, inverts
-every morphism whose cone lies in the smallest triangulated subcategory closed under isomorphisms
-that contains the boundary proper images `nativeBoundaryImage` and the inverse images from the base
-`nativeBaseInverse`. -/
-theorem_wanted native_module_coefficients_descend :
-  ModuleCoefficientQuotientSource (RY n X Real First Graph) (KY X)
-    (nativeBoundaryImage n X Real First Graph Geometry) (nativeBaseInverse n X Real First Graph Geometry)
-    (moduleCoefficientQuotientInput n X Real First Graph Boundary Projection ModuleExact ModuleBounded)
 
 variable (Factor : ModuleCoefficientQuotientSource (RY n X Real First Graph) (KY X)
     (nativeBoundaryImage n X Real First Graph Geometry) (nativeBaseInverse n X Real First Graph Geometry)
