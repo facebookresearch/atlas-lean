@@ -79,11 +79,6 @@ open MathlibExt.AlgebraicGeometry.AdelicSemipositiveClosures
 variable {K : Type} [Field K] {A : AdelicField K} {X : Over (Spec (.of K))}
   {L M : X.left.Modules} (G : GroundBase (K := K)) (B : EffectiveBoundary A X)
 
-/-- Strong nefness is invariant under the actual completed algebraic isometry. -/
-public theorem_wanted isometryStronglyNef (m : FixedGaugeAdelicMetric (L := L) B)
-    (n : FixedGaugeAdelicMetric (L := M) B) (H : IsIsometric B m n) (hm : IsStronglyNef G B m) :
-    IsStronglyNef G B n
-
 /-- Strongly nef model limits satisfy the source's auxiliary-line nef definition. -/
 public theorem_wanted stronglyNefNef (m : FixedGaugeAdelicMetric (L := L) B)
     (H : IsStronglyNef G B m) :
