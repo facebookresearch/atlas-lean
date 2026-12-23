@@ -10,7 +10,7 @@ $$\mathbb E X_n^{(k)}=\frac{g_k\sigma^k}{\sigma G'(\sigma)}\,n+O(1),\qquad \oper
 
 ## Depends on
 
-- [Supercritical sequence generating function](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/supercritical-sequence.md)
+- [Supercritical sequence generating function](../../is-supercritical-sequence.md)
 - [Span and period of a coefficient support](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/support-span.md)
 
 ## Proof depends on
