@@ -16,6 +16,7 @@ The coroot pairing defines minuscule weights. The pages below give tests for dom
 
 ## Weight multiplicities, root vectors and tensor products
 
+- [Irreducible Lie modules](irreducible-lie-module.md)
 - [Weights and multiplicities of a minuscule representation](orbit-character.md)
 - [Square-zero action of root vectors detects minuscule representations](root-sl2-test.md)
 - [Tensoring with a minuscule representation](tensor-rule.md)
