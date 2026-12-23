@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.ChromaticNumberPlanarMaxDegreeFourDefs
 
 @[expose] public section
 
@@ -61,31 +62,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from
+SAT (`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ChromaticNumberPlanarMaxDegreeFourMemNP`; the definitions are in
+`CSLibExt.Complexity.NPComplete.ChromaticNumberPlanarMaxDegreeFourDefs`.
 -/
-
-open Classical in
-/-- Well-formedness of an instance: a well-formed GRAPH K-COLORABILITY instance with
-`0 < K ≤ |V|` whose graph is planar with every vertex degree at most 4. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧ (Graph i).IsPlanar ∧
-    ∀ v, (Graph i).degree v ≤ 4
-
-open Classical in
-/-- CHROMATIC NUMBER for planar graphs of maximum degree 4 as a decision problem over
-bitstrings. -/
-noncomputable def chromaticNumberPlanarMaxDegreeFourDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoringFeasible i)
-  | none => false
-
-/-- **CHROMATIC NUMBER for planar graphs of maximum degree 4 belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted chromaticNumberPlanarMaxDegreeFour_mem_NP :
-    chromaticNumberPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CHROMATIC NUMBER for planar graphs of maximum degree 4.** The reduction is
 polynomial-time and preserves the decision on every bit string.
