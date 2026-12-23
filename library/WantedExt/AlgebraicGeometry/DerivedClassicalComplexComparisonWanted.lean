@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.ClassicalComplexCoefficientMaps
 public import MathlibExt.AlgebraicGeometry.ClassicalScalarFrameInterval
 public import MathlibExt.AlgebraicGeometry.NativeIdentityComplexesStack
 public import MathlibExt.AlgebraicGeometry.DerivedNativeComplexTruncation
+public import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalCoefficientFamilyComposition
 public import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalCoefficientFamilyUnit
 public import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalIdentitySourceTransportEquivalence
 
@@ -21,10 +22,11 @@ public import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClas
 
 Every source construction below has fixed coefficient, sheaf, interval,
 adjunction or localization maps in its public contract. The actual
-groupoid comparison, its equivalence, scalar naturality and coherent
-composition assertions are separate results; the coherent unit assertion
-`classical_coefficient_family_unit` is proved in
+groupoid comparison, its equivalence and scalar naturality are separate results.
+The coherent unit assertion `classical_coefficient_family_unit` is proved in
 `MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalCoefficientFamilyUnit`.
+The composition law `classical_coefficient_family_composition` is proved in the sibling module
+`DerivedClassicalComplexComparisonClassicalCoefficientFamilyComposition`.
 The normalized scalar interval `classical_scalar_frame_interval` is constructed in
 `MathlibExt.AlgebraicGeometry.ClassicalScalarFrameInterval`.
 No equivalence is asserted for unrestricted ordinary-coefficient M_k or
@@ -161,24 +163,6 @@ theorem_wanted classical_coefficient_family_map_isIso (k : Type u) [CommRing k]
     (L : EtalePullbackSystem O) (Z : OrdinaryComplexSourceSystem r P O L) (D : CoefficientMapSystem Z)
     (A B : CommAlgCat.{u} k) (f : A ⟶ B) (E : ((underivedModuliFunctor R P).obj A) _⦋0⦌) :
   IsIso (coefficientFamilyMap D f E)
-
-/-- Composite coefficients give the exact native derived composition mate and the two actual unit maps. -/
-theorem_wanted classical_coefficient_family_composition (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
-    (P : StrictPerfectSystem N S) (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
-    (L : EtalePullbackSystem O) (Z : OrdinaryComplexSourceSystem r P O L) (D : CoefficientMapSystem Z)
-    (C : EtalePushforwardCoherence L) (A B C' : CommAlgCat.{u} k) (f : A ⟶ B) (g : B ⟶ C')
-    (H : EtaleCompositeDerivationSource C
-      (Spec.map (CommRingCat.ofHom g.hom.toRingHom))
-      (Spec.map (CommRingCat.ofHom f.hom.toRingHom)))
-    (E : ((underivedModuliFunctor R P).obj A) _⦋0⦌) :
-  HEq (coefficientFamilyMap D (f ≫ g) E)
-    ((etaleDerivedComp H).hom.app
-      (vertexEtaleDerived r P A (Z.module A) (Z.etale A) E) ≫
-      (etaleDerivedPullback (L.derived (Spec.map (CommRingCat.ofHom g.hom.toRingHom)))).map
-        (coefficientFamilyMap D f E) ≫
-      coefficientFamilyMap D g (((underivedModuliFunctor R P).map f).app (op ⦋0⦌) E))
 
 /-- Scalar naturality is constructed with every component equal to the same literal derived map. -/
 def_wanted classical_complex_comparison_coefficient_naturality (k : Type u) [CommRing k]
