@@ -26,14 +26,14 @@ This stability does **not** extend to the force: even smooth wells with the very
 
 - [Hamiltonian Vector Field](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/hamiltonian-vector-field.md)
 - [Diffeomorphism of class C^n](../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/diffeomorphism/diffeomorphism-of-class-cn.md)
-- [Is Periodic Orbit](../lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 
 ## Proof depends on
 
 - [Work of a conservative force equals the potential decrease](../../../Physics/classical-mechanics/particles-and-oscillations/work-of-a-conservative-force/conservative-force-work-eq-potential-dec.md): conservation of energy along orbits.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity of the records down to the bottom.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity of the records down to the bottom.
 - [The beta integral in terms of the gamma function](../../special-functions/gamma-function/gamma-beta-relation.md): the kernel constant $\pi$ in the inversion of ${\cal A}$.
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): the formula for ${\cal A}$ applied twice.
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): the formula for ${\cal A}$ applied twice.
 
 ## Expansion
 
