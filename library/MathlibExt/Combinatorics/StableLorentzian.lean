@@ -289,7 +289,9 @@ private lemma strip (p : MvPolynomial (Fin n) ℝ) (hs : Stable p) (hn : NN p)
     · intro x hxn hxp hq
       exact partial_pos hs' hn' i hq hxn (hx x hxn hxp (by intro h; simp [h] at hq))
 
-private lemma convex_support {d : ℕ} (f : H n d) (hs : Stable f.1) (hn : NN f.1) :
+/-- The support of a homogeneous stable polynomial with nonnegative real coefficients is
+M-convex. -/
+lemma convex_support {d : ℕ} (f : H n d) (hs : IsStable f.1) (hn : NN f.1) :
     IsMConvex (f.1.support : Set (Fin n →₀ ℕ)) := by
   classical
   intro a ha b hb i hi
