@@ -9,6 +9,7 @@ Working on a separable complex Hilbert space, these pages define the generator o
 - [Uniqueness for the abstract Schrödinger initial value problem](unique-solution-of-the-abstract-schrodinger-equation.md)
 - [Two incommensurate times test commutation with a unitary evolution](two-time-test-for-commutation-with-unitary-evolution.md)
 - [Invariant dense subspaces are cores for a unitary group generator](invariant-dense-subspace-is-a-generator-core.md)
+- [Sharp growth of the abstract wave group in the graph norm](sharp-growth-of-the-abstract-wave-group-in-graph-norm.md)
 - [Sum of two partial semilinear maps](operator-sum-on-the-common-domain.md)
 - [Wave operators for the translation generator with a real potential](wave-operators-for-a-gauged-translation.md)
 - [Lower bound for a symmetric Hilbert-space operator](lower-bound-of-a-symmetric-operator.md)
