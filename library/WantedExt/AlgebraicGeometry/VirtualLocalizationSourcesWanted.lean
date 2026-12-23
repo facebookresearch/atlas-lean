@@ -127,13 +127,6 @@ theorem_wanted actual_fixed_chow_isomorphism (F : SchemeData)
     (D : CycleConstructionData base (FiniteTypeArtin ℂ)) (K : KreschPresentation D)
     (P : FixedChowData F D K) : FixedChowIsomorphism F D K P
 
-/-- The finite formula inverts the Euler cap of the original actual moving dual bundles. -/
-theorem_wanted finite_moving_euler_inverse (F : SchemeData)
-    (E : List (DualMovingSummand F)) (d : ℕ)
-    (_dimension : topologicalKrullDim F.scheme.left ≤ (d : ℕ)) :
-    movingEuler F E * inverseMovingEuler F E d = 1 ∧
-      inverseMovingEuler F E d * movingEuler F E = 1
-
 /-- Quotient the same original cone and dual bundle, with their native zero-section class. -/
 def_wanted actual_equivariant_virtual_geometry (X : SchemeData) [ModObj Gm X.scheme]
     (E : EquivariantPOT X.scheme) (Q : EquivariantSource X.scheme)
