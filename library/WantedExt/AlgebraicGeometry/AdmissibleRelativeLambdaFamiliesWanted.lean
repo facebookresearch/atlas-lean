@@ -379,39 +379,6 @@ def_wanted hodgeFibreIdentification
     (Cfix : FixedQuotient X x n P V d H D Q T.toProjectiveBundleTheory F RP AP Rfix) :
     FibreIdentification X x n P V d H D Q T.toProjectiveBundleTheory F RP AP lambda R C Rfix Cfix
 
-/-- Scaling descends to the coarse Hodge moduli space. Let $X$ be an integral, Noetherian, proper
-and projective complex variety, smooth of dimension $d$, with a complex point $x$ and an ample line
-bundle $H$, and let $n > 0$. Families over a complex scheme $S$ are framed rank-$n$ relative
-λ-connections on $X \times S$ over $S$; admissibility (`IsAdmissible`) is taken for the given
-pullback system with its coherence, unit-fibre comparison and fibre tests, and the given dualizing
-complexes, proper pullbacks and characteristic class theory. Assume admissibility stable under
-reindexing and under change of frame and scaling (`ReindexingProofs`, `ActionAdmissibility`), and
-fix the given frame structures on $\mathrm{GL}_n$ and $\mathrm{GL}_1$ and scaling action of
-$\mathrm{GL}_1$ on $\mathbb{A}^1$ (`FrameTheory`, `ScalingParameterTheory`). Given the framed and
-coarse Hodge moduli spaces $R \to M$ (`HodgeRepresentation`, `HodgeQuotient`), there is an action of
-$\mathrm{GL}_1$ on $M$ for which the quotient map $R \to M$ is equivariant for the scaling action on
-$R$, and the map $M \to \mathbb{A}^1$ is equivariant for multiplication on $\mathbb{A}^1$
-(`ScalingDescent`). -/
-def_wanted coarseScalingDescent
-    (X : ComplexScheme) [IsComplexVariety X] (d : ℕ)
-    [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] [IsNoetherian X.left] [IsIntegral X.left]
-    (_projective : ProjectiveSpace.IsProjective X)
-    (x : scalarBase ⟶ X) (n : ℕ) (_rank : 0 < n)
-    (H : LineBundle X.left) (_ample : IsAmpleLine H)
-    (P : PullbackSystem X x n) (PC : PullbackCoherence X x n P)
-    (V : UnitFibreComparison X x n P)
-    [IsComplexVariety (unitProduct X)] [SmoothOfRelativeDimension d (unitProduct X).hom]
-    (F : FibreTests X x n P V d H)
-    (D : ∀ (Y : ComplexScheme) [IsComplexVariety Y], DualizingComplex (space Y))
-    (Q : ∀ {Y Z : ComplexScheme} [IsComplexVariety Y] [IsComplexVariety Z]
-      (f : Y ⟶ Z) [IsProper f.left], ProperPullback (spaceMap f))
-    (T : CharacteristicClassTheory D Q)
-    (RP : ReindexingProofs X x n P V d H D Q T.toProjectiveBundleTheory F)
-    (AP : ActionAdmissibility X x n P V d H D Q T.toProjectiveBundleTheory F)
-    [FrameTheory 1] [ScalingParameterTheory] [FrameTheory n]
-    (R : HodgeRepresentation X x n P V d H D Q T.toProjectiveBundleTheory F RP AP) (C :
-      HodgeQuotient X x n P V d H D Q T.toProjectiveBundleTheory F RP AP R) :
-    ScalingDescent X x n P V d H D Q T.toProjectiveBundleTheory F RP AP R C
 
 
 /-- Simpson, Theorem 9.1, for the framed Hodge moduli space: it is étale locally a product with
