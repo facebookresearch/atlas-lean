@@ -28,7 +28,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Basic
 public import Mathlib.Order.Defs.LinearOrder
 public import MathlibExt.GroupTheory.Orderability
-public import WantedExt.GroupTheory.StrictlyIsolatedAbelianInvariantOrderKourovka1Problem49Wanted
+public import MathlibExt.GroupTheory.StrictlyIsolatedAbelianInvariantOrderKourovka1Problem49
 
 @[expose] public section
 
