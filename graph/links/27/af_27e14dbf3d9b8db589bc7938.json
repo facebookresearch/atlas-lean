@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/cannings-models/expect-sample-law.md"}], "id": "af_27e14dbf3d9b8db589bc7938", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.Cannings.CanningsModel.expect_sampleLaw"}}]}

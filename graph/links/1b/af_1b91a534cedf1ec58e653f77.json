@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/standard-brownian-law/standard-brownian-process-law-eq.md"}], "id": "af_1b91a534cedf1ec58e653f77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.standardBrownian_processLaw_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/normalization/normalize-ordered.md"}], "id": "af_8d13e28b17a4f98d45e1075c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalEnvelopingAlgebra.PBW.normalize_ordered"}}]}

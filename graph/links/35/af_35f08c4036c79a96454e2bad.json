@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/scalar-extension-of-finite-trivial-square-zero-a/finite-base-change.md"}], "id": "af_35f08c4036c79a96454e2bad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TrivSqZeroExt.finiteBaseChange"}}]}

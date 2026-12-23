@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/cooper-normalization/eval-2.md"}], "id": "af_11672a2c663768988d3bc785", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.CooperWanted.CooperFormula.eval"}}]}

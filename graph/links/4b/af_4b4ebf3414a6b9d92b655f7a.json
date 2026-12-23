@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/actions-and-coarse-geometry/orbit-maps/is-quasi-isometry.md"}], "id": "af_4b4ebf3414a6b9d92b655f7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SvarcMilnor.isQuasiIsometry"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/singly-linked-list/prepend-contents.md"}], "id": "af_7314541cfbdee778d740e31a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SinglyLinkedList.prepend_contents"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/all-pairs-shortest-paths-by-min-plus-products/faster-apsp-distance-spec.md"}], "id": "af_067815100cc6774be6594e3f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.fasterAPSP_distance_spec"}}]}

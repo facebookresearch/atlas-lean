@@ -13,7 +13,7 @@ A constant busy rate gives the single-server weight. For a single class with $c_
 ## Depends on
 
 - [Multiclass traffic equations for BCMP routing](bcmp-multiclass-traffic-equations.md)
-- [The memoryless property characterizes the exponential law](../../distributions/continuous/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
+- [The memoryless property characterizes the exponential law](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
 - [Mms Death Rate](../markovian-queues/mms-death-rate.md)
 
 ## Proof depends on

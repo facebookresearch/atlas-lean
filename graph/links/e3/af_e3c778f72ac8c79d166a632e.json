@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/decomp-perm.md"}], "id": "af_e3c778f72ac8c79d166a632e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.decomp_perm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/price-elasticity-of-demand/point-elasticity.md"}], "id": "af_5ccb1cd0d98faf537eb4403d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.pointElasticity"}}]}

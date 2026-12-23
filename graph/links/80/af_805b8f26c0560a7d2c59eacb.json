@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/continuous-map/continuous-map-evaluation-apply.md"}], "id": "af_805b8f26c0560a7d2c59eacb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointNormCStarAction.continuousMapEvaluation_apply"}}]}

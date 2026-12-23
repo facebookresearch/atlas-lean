@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/is-open-pos-measure-volume-icc.md"}], "id": "af_f4fda7ee37e6601d13ba4309", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.ClosedL2SubspaceOfContinuousFiniteDimWanted.isOpenPosMeasure_volume_Icc"}}]}

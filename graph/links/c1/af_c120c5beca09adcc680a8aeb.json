@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/block-graph/is-tree-block-cut-graph.md"}], "id": "af_c120c5beca09adcc680a8aeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.Connected.isTree_blockCutGraph"}}]}

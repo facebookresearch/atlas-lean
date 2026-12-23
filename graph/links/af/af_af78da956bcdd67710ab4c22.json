@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homotopy-fiber-exactness/loop-to-homotopy-fiber-range-eq-ker.md"}], "id": "af_af78da956bcdd67710ab4c22", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.loopToHomotopyFiber_range_eq_ker"}}]}

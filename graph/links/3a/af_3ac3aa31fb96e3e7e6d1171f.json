@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/automorphic-representations/local-level-one/is-local-level-one.md"}], "id": "af_3ac3aa31fb96e3e7e6d1171f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicLevel.IsLocalLevelOne"}}]}

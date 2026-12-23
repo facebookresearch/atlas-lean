@@ -9,16 +9,16 @@ Since the threshold emptiness problem for probabilistic finite automata is undec
 plan-existence problem is undecidable for unobservable Markov decision processes, and hence for partially
 observable ones, of which they are a special case.
 
-## Expansion
-
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
-
-- Statement prerequisite: Probabilistic finite automata, the probability that one accepts a word, and the threshold emptiness problem.
-
 ## Depends on
 
+
 - [Finite POMDPs](finite-pomdps.md)
+- [Probabilistic automata and cut-point languages](../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/probabilistic-automata-and-cut-point-languages.md)
+- [Strict threshold emptiness for probabilistic finite automata](pfa-strict-threshold-emptiness.md)
+
+## Proof depends on
+
+- [The emptiness problem for probabilistic automata is undecidable](../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/emptiness-problem-for-probabilistic-automata.md)
 
 ## Sources
 

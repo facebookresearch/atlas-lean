@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-radiator-temperature-bounds-and-batte/clipped-radiator-rate-eq-of-mem.md"}], "id": "af_7c162ffd96b4332da86f4c0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThermalPowerPorts.clippedRadiatorRate_eq_of_mem"}}]}

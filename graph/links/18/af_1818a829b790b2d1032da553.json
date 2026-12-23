@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/disk-attachment/is-iso-characteristic.md"}], "id": "af_1818a829b790b2d1032da553", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.DiskAttachment.isIso_characteristic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/is-integral-balanced-weights-iff-exists.md"}], "id": "af_30c169f36fff65a96687952f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.isIntegralBalancedWeights_iff_exists_finpartition"}}]}

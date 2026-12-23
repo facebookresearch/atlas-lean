@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/permutation-classes-from-genome-rearrangement-operations/prefix-generators.md"}], "id": "af_94145fe8b1eea656253c0889", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ReversalPattern.prefix_generators"}}]}

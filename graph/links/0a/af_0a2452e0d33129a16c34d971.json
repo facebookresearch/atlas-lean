@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/ensemble-kalman-inversion/inf-dist-le-dist-ensemble-mean.md"}], "id": "af_0a2452e0d33129a16c34d971", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.infDist_le_dist_ensembleMean"}}]}

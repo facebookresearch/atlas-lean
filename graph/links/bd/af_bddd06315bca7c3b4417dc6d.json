@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/has-type-of-infer-eq-some.md"}], "id": "af_bddd06315bca7c3b4417dc6d", "object": [{"location": {"declaration": "Cslib.HindleyMilner.hasType_of_infer_eq_some"}}]}

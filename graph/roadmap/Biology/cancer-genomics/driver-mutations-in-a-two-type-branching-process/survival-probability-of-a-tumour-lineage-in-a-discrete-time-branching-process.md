@@ -8,9 +8,9 @@ Moreover $P_{\mathrm{surv}}(a)/a \to 2$ as $a \to 0^+$, so that $P_{\mathrm{surv
 
 ## Remarks
 
-**The source's claims beyond the statement above.** The source studies a two-type version of this process, in which "When a resident cell divides, one of the two daughter cells can receive an additional driver mutation (making it a mutant) with probability $u$ (Fig. 1)", and "We study two related models that differ in the growth dynamics of the resident cells." (Materials and methods, "The model"). Its first result reads (Results, first paragraph):
+**The source's claims beyond the statement above.** The source studies a two-type version of this process, in which, at each division of a resident cell, one of its two daughter cells may, with probability $u$, gain an extra driver mutation and so become a mutant (Fig. 1), and it considers two related models, which differ in how the resident cells grow (Materials and methods, "The model").
 
-> Our first result applies to either version of the model. We find that, for reasonably small mutation rate $u$ (and reasonably large density limit $K$ in the logistic model), the additional driver mutation has no effect on the overall survival probability of the tumor. This is because the mutation generally occurs when the number of cells in the tumor is $\sim 1/u$ (or $K$, in the logistic model when $K < 1/u$) and there is no longer a chance for extinction.
+Its first result (Results, first paragraph) holds for both versions of the model: provided the mutation rate $u$ is fairly small (and, in the logistic case, the density limit $K$ fairly large), the extra driver mutation leaves the probability that the tumour survives overall unchanged, since the mutation typically arises once the tumour has about $1/u$ cells (or, in the logistic case with $K < 1/u$, about $K$), when extinction can no longer happen.
 
 ## Sources
 
