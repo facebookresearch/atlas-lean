@@ -99,7 +99,7 @@ section Counting
 variable {G : Type*} [AddCommGroup G] [DecidableEq G]
 
 /-- The pairs `(a, b)` with `a - b = g` correspond to the elements `a` with `a - g` in `D`. -/
-private lemma diffCount_eq_card_filter (D : Finset G) (g : G) :
+lemma diffCount_eq_card_filter (D : Finset G) (g : G) :
     diffCount D g = (D.filter fun a => a - g ∈ D).card := by
   unfold diffCount
   refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_
