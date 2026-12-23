@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/holomorphic-de-rham/hodge-cut.md"}], "id": "af_67b6f0aeffae8fba0e4faba4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HolomorphicDeRham.HodgeCut"}}]}

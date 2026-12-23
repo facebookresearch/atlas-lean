@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/modulus-amplification-of-formula-model-counts/mul.md"}], "id": "af_0f8ed1515aa155d9844bf109", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ParityModulusAmplification.Runtime.FrameFormula.mul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/endemic-int-compare.md"}], "id": "af_d998e4137dfab9b00db80fd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.endemic_int_compare"}}]}

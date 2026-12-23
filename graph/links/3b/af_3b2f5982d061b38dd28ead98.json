@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/lp-based-approximation/threshold-scan.md"}], "id": "af_3b2f5982d061b38dd28ead98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.SetCoverDeterministicRounding.thresholdScan"}}]}

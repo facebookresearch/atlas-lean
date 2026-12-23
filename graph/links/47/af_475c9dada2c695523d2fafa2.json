@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/standard-translation-of-modal-logic/kripke-structure-of-structure.md"}], "id": "af_475c9dada2c695523d2fafa2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.ElementaryFrames.kripkeStructure_ofStructure"}}]}

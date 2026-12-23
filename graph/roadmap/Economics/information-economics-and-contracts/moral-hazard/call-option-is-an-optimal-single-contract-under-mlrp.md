@@ -19,7 +19,7 @@ Assume the *monotone likelihood ratio property* of the source's Definition 2: wr
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md), applied to $C$ (on an interval $[s_1, x_N]$ with $C(s_1) \ge C(w)$) and to $s \mapsto H(w^{(s)})$ on $[s_0, x_N]$, each after negating the function so that it increases from the left endpoint to the right.
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md), applied to $C$ (on an interval $[s_1, x_N]$ with $C(s_1) \ge C(w)$) and to $s \mapsto H(w^{(s)})$ on $[s_0, x_N]$, each after negating the function so that it increases from the left endpoint to the right.
 
 ## Sources
 

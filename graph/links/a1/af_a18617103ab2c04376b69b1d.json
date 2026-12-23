@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/surjective-restrict-eigenspace-comp.md"}], "id": "af_a18617103ab2c04376b69b1d", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Eigenspace.MulComm.End.surjective_restrict_eigenspace_comp"}}]}

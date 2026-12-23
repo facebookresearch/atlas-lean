@@ -16,7 +16,7 @@ The proof has two independent parts: [TWO-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULING
 - [TWO-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULING with one-task jobs belongs to NP](two-processor-no-wait-flow-shop-one-task-4-2.md)
 - [SAT reduces to TWO-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULING with one-task jobs](sat-dec-poly-many-one-red-two-processor-8.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

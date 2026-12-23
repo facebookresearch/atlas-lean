@@ -8,3 +8,4 @@ Laws and formulas of sequence models: the joint law of the hidden states and obs
 - [Word tagging under subword tokenization](word-tagging-under-subword-tokenization/README.md)
 - [Sequential Kalman conditioning over observation histories](sequential-kalman-conditioning-over-observation/README.md)
 - [Formal world models and state abstraction](formal-world-models-and-state-abstraction/README.md)
+- [Consistency of maximum likelihood for finite hidden Markov models](hidden-markov-mleconsistency/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/evolution-of-bayesian-behavior/growth-rate.md"}], "id": "af_1b8ddb23595a69b99ee237e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.GrowthOptimalBehavior.growthRate"}}]}

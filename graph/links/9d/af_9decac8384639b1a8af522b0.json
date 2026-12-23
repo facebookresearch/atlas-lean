@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/tendsto-log-affine-gap-nhds-gt-zero.md"}], "id": "af_9decac8384639b1a8af522b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendsto_logAffineGap_nhdsGT_zero"}}]}

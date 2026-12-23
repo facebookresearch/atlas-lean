@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/bubble-sorting-network/bubble-sorts.md"}], "id": "af_b0491c6deb83d05e460a28a7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bubble.bubble_sorts"}}]}

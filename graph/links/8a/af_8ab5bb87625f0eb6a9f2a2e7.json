@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/hierarchical-dirichlet-process/hdp-break-kernel.md"}], "id": "af_8ab5bb87625f0eb6a9f2a2e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hdpBreakKernel"}}]}

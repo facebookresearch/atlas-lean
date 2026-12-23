@@ -1,0 +1,7 @@
+# Geomagnetic fields and core flux
+
+Theorems on representing and inverting planetary magnetic fields, from the poloidal–toroidal decomposition to non-uniqueness of intensity-only data and frozen-flux constraints at the core surface.
+
+- [Mie–Elsasser poloidal–toroidal decomposition on spherical shells](mie-elsasser-poloidal-toroidal-decomposition.md)
+- [Backus's non-uniqueness theorem for geomagnetic scalar intensity](backus-scalar-intensity-nonuniqueness.md)
+- [Roberts–Scott–Backus frozen-flux null-flux theorem](roberts-scott-backus-null-flux-theorem.md)

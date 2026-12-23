@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/resistance-dim-mul-current-dim.md"}], "id": "af_eb12dc5e627513f6eb802c1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.resistanceDim_mul_currentDim"}}]}

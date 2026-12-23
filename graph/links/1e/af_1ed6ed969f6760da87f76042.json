@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/locally-path-connected/is-quotient-map-characteristic-sum.md"}], "id": "af_1ed6ed969f6760da87f76042", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.RelCWComplex.isQuotientMap_characteristicSum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/hankel-operators/hankel-tsum-norm-sq-slice-le.md"}], "id": "af_1df0061b4c8e3588b3b78320", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HankelOperator.hankel_tsum_normSq_slice_le"}}]}

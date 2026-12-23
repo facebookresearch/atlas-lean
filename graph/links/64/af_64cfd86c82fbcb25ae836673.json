@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/lru-as-an-online-pager.md"}], "id": "af_64cfd86c82fbcb25ae836673", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.Paging.lruPager"}}]}

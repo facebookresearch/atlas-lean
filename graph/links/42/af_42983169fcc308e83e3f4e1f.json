@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/circle-velocity-kutta-trailing-edge.md"}], "id": "af_42983169fcc308e83e3f4e1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.JoukowskiBranch.circleVelocity_kutta_trailingEdge"}}]}

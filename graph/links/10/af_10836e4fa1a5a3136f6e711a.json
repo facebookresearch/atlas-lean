@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fixed-support/continuous-supported-of-joint.md"}], "id": "af_10836e4fa1a5a3136f6e711a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.continuous_supported_of_joint"}}]}
