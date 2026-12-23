@@ -59,8 +59,7 @@ A. Virmaux and K. Scaman, *Lipschitz regularity of deep neural networks: analysi
 efficient estimation*, NeurIPS 2018, Proposition 1 (Section 4),
 https://proceedings.neurips.cc/paper/2018/hash/d54e99a6c03704e95e6965532dec148b-Abstract.html. -/
 public theorem Net.norm_forward_sub_le_prod_spectral_norm
-    {d : ℕ → ℕ} (N : Net d) (L : ℕ) (hL : 1 ≤ L)
-    (hd : ∀ k ≤ L, 1 ≤ d k)
+    {d : ℕ → ℕ} (N : Net d) (L : ℕ)
     (W : (k : ℕ) → Matrix (Fin (d (k + 1))) (Fin (d k)) ℝ)
     (b : (k : ℕ) → EuclideanSpace ℝ (Fin (d (k + 1))))
     (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ)
@@ -73,8 +72,6 @@ public theorem Net.norm_forward_sub_le_prod_spectral_norm
     ∀ x y : EuclideanSpace ℝ (Fin (d 0)),
       ‖N.forward L x - N.forward L y‖ ≤
         (∏ k ∈ Finset.range L, ‖W k‖) * ‖x - y‖ := by
-  have _ := hL
-  have _ := hd
   have hlayer (k : ℕ) (hk : k + 1 ≤ L)
       (u v : EuclideanSpace ℝ (Fin (d k))) :
       ‖N.layer k u - N.layer k v‖ ≤ ‖W k‖ * ‖u - v‖ := by

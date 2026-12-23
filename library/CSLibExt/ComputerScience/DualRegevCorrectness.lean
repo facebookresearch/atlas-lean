@@ -100,8 +100,7 @@ is `4 * (m * η + η) < q`, matching the decryption equation of `exists_scheme`.
 Sources: C. Gentry, C. Peikert and V. Vaikuntanathan, *Trapdoors for Hard Lattices and New
 Cryptographic Constructions*, STOC 2008; C. Peikert, *A Decade of Lattice Cryptography*,
 Foundations and Trends in Theoretical Computer Science 10(4) (2016). -/
-public theorem decryption_correctness (w n m β η : ℕ) (hw : 1 ≤ w) (hn : 1 ≤ n)
-    (hm : 1 ≤ m) :
+public theorem decryption_correctness (w n m β η : ℕ) (hw : 1 ≤ w) :
     (∀ (A : Matrix (Fin m) (Fin n) (ZMod (2 ^ w))) (e : Fin m → ℤ)
       (s : Fin n → ZMod (2 ^ w)) (x : Fin m → ℤ) (x₀ : ℤ) (μ : Bool),
       let u := (fun i => (e i : ZMod (2 ^ w))) ᵥ* A;
@@ -136,8 +135,6 @@ public theorem decryption_correctness (w n m β η : ℕ) (hw : 1 ≤ w) (hn : 1
         (coefficientCompression (2 ^ w) 1).1
           (c₀ - dotProduct (fun i => (e i).toNat : Fin m → ZMod (2 ^ w)) b) =
           (μ.toNat : ZMod 2)) := by
-  have _ := hn
-  have _ := hm
   refine ⟨residual w n m, noise_bound m β η, recover w n m β η hw, ?_⟩
   intro A e s x x₀ μ hx hx₀ hbound
   have he : ∀ i, |((e i).toNat : ℤ)| ≤ (1 : ℤ) := by
