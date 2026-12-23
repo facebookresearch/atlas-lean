@@ -55,11 +55,6 @@ theorem_wanted native_rational_to_smooth_real_class_injective [T2Space M] [Secon
 def_wanted native_connection_chernWeil_form {r : ℕ} (B : SmoothComplexBundle n M r)
     (C : SmoothConnection B) (q : ℕ) : ChernWeilFormSource B C q
 
-/-- Chern--Weil connection independence concerns the actual classes of the same smooth bundle. -/
-theorem_wanted native_chernWeil_class_independence {r : ℕ} (B : SmoothComplexBundle n M r)
-    (C D : SmoothConnection B) (q : ℕ) (P : ChernWeilFormSource B C q)
-    (Q : ChernWeilFormSource B D q) : chernWeilClass B P = chernWeilClass B Q
-
 /-- The actual integrated curvature coefficient has its uniquely normalized rational Chern class. -/
 def_wanted native_rational_chern_class [T2Space M] [SecondCountableTopology M]
     {r : ℕ} (B : SmoothComplexBundle n M r) (C : SmoothConnection B)
