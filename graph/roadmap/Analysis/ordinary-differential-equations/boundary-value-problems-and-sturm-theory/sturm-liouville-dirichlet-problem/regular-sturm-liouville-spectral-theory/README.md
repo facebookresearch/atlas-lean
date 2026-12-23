@@ -13,6 +13,7 @@ The pages here define the regular Sturm–Liouville operator with separated boun
 - [Interval coefficients from interior Green columns](interval-coefficients-from-interior-green-columns.md)
 - [Compactness of the regular Sturm–Liouville resolvent](compactness-of-the-resolvent.md)
 - [Spectral theorem for regular Sturm–Liouville problems](eigenfunction-basis.md)
+- [Thermal contacts from one total cooling curve](thermal-contacts-from-one-total-cooling-curve.md)
 - [Quadratic form and form domain of a regular Sturm–Liouville operator](quadratic-form-and-form-domain.md)
 - [Detecting imperfect contacts in a layered conducting disk](detecting-imperfect-contacts-in-a-layered-conducting-disk.md)
 - [Rayleigh–Ritz minimum for a regular Sturm–Liouville problem](lowest-eigenvalue-minimum.md)
