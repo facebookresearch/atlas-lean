@@ -12,6 +12,9 @@ This is the content of Charles, Goren and Lauter's Theorem 1 (a collision of the
 ## Depends on
 
 - [Supersingular elliptic curves](../../elliptic-curves-over-finite-fields/supersingular-elliptic-curves/is-supersingular.md)
+- [Isogeny of elliptic curves](../isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
+- [Cyclic isogeny](cyclic-isogeny.md)
+- [Automorphism groups of elliptic curves](../endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md)
 - [Chain of isogenies without backtracking](isogeny-chain-without-backtracking.md)
 - [Cyclic prime-power isogenies correspond to chains without backtracking](cyclic-isogenies-correspond-to-non-backtracking-chains.md)
 - [Existence and uniqueness of the dual isogeny](../isogenies-of-elliptic-curves/dual-isogeny.md)
@@ -21,15 +24,13 @@ This is the content of Charles, Goren and Lauter's Theorem 1 (a collision of the
 - [A chain without backtracking composes to a cyclic isogeny](non-backtracking-chain-composes-to-cyclic-isogeny.md)
 - [Degrees of isogenies multiply under composition](../isogenies-of-elliptic-curves/degree-is-multiplicative.md)
 - [Multiplication by m has degree m squared](../isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md)
+- [The kernel of a nonzero isogeny has order its separable degree](../isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
+- [Pointwise sums of isogenies are isogenies](../isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md), item 2
 - [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../elliptic-curves-over-finite-fields/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
 
-## Expansion
-
-The composites are cyclic of degree $\ell^n$, and composing with an isomorphism of the target does not change the kernel. If $\ker f_1=\ker f_2$, the correspondence would make the two chains equivalent; so the kernels differ, which is item 1 and is Charles, Goren and Lauter's Proposition 1. For item 2, $\deg\alpha=\deg\hat f_2\deg f_1=\ell^{2n}$. If $\alpha=[m]$, then $m^2=\ell^{2n}$, so $m=\pm\ell^n$; composing with $f_2$ and using $f_2\circ\hat f_2=[\ell^n]$ gives $[\ell^n]\circ f_1=[\pm\ell^n]\circ f_2$, so $[\ell^n]\circ(f_1\mp f_2)=0$, and since $[\ell^n]$ has finite kernel and a nonzero isogeny is surjective, $f_1=\pm f_2$, whose kernels agree, a contradiction. The same argument excludes $\pm[\ell^n]$ even though $f_1$ and $-f_1$ are different maps: the hypothesis is on kernels, not maps.
+## Sources
 
 Charles, Goren and Lauter, in the proof of their Theorem 1, write the endomorphism as $\phi_1\circ\hat\phi_2$ and call it an endomorphism of $E_1$; that composite is an endomorphism of $E_2$, and $\hat\phi_2\circ\phi_1$ is the endomorphism of $E_1$. They state their results for supersingular curves over $\mathbb{F}_{p^2}$ with the graph of isomorphism classes over $\bar{\mathbb{F}}_p$; this page states them for maps over $\bar{\mathbb{F}}_p$, which is what their proof uses. Equality of $j$-invariants gives isomorphisms over $\bar{\mathbb{F}}_p$, not over $\mathbb{F}_{p^2}$.
-
-## Sources
 
 - Denis X. Charles, Eyal Z. Goren, Kristin E. Lauter, "Cryptographic Hash Functions from Expander Graphs", *Journal of Cryptology* 22 (2009) 93–113, [doi:10.1007/s00145-007-9002-x](https://doi.org/10.1007/s00145-007-9002-x), Proposition 1, Problems 1 and 2, Theorem 1 and its proof, Section 5.3.3.
 - Anamaria Costache, Brooke Feigon, Kristin Lauter, Maike Massierer, Anna Puskás, "Ramanujan graphs in cryptography", in *Research Directions in Number Theory (Women in Numbers IV)*, Association for Women in Mathematics Series 19, Springer (2019) 1–40, [doi:10.1007/978-3-030-19478-9_1](https://doi.org/10.1007/978-3-030-19478-9_1); numbers from arXiv:1806.05709v2, Corollary 4.5.
