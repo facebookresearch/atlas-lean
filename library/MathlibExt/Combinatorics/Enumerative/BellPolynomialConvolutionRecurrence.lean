@@ -14,6 +14,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.PartialBellPolynomial
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Normed.Field.Basic
@@ -31,9 +32,13 @@ open PowerSeries
 
 variable {K : Type*} [Field K] [CharZero K]
 
-/-- The `k`-th coefficient collection of the partial-Bell / INVERT power series: the `n`-th
-coefficient of `C^k` (where `C = ∑_{m≥1} c_m X^m`) equals the Bell term for that `k`. -/
-private lemma bell_coeff_pow (c : ℕ → K) (n k : ℕ) :
+/-- **Coefficients of powers of a power series with no constant term.** Let $K$ be a field of
+characteristic zero, let $c : \mathbb{N} \to K$ and let $C = \sum_{m \ge 1} c_m X^m$. For all
+$n, k \in \mathbb{N}$,
+$$[X^n]\, C^k = k! \sum_{j} \prod_{i=0}^{n} \frac{c_{i+1}^{\,j_i}}{j_i!},$$
+the sum running over the tuples $j = (j_0, \dots, j_n)$ with entries in $\{0, \dots, n\}$,
+$\sum_i j_i = k$ and $\sum_i (i + 1)\, j_i = n$. -/
+theorem coeff_pow_mk_eq_factorial_mul_sum_prod_pow_div_factorial (c : ℕ → K) (n k : ℕ) :
     PowerSeries.coeff n ((PowerSeries.mk (fun m => if m = 0 then 0 else c m)) ^ k)
       = (k.factorial : K) * ∑ j ∈ (Fintype.piFinset
           (fun _ : Fin (n + 1) => Finset.range (n + 1))).filter
@@ -109,7 +114,8 @@ private lemma y_invert (c y : ℕ → K)
       PowerSeries.coeff n ((PowerSeries.mk (fun m => if m = 0 then 0 else c m)) ^ k) := by
     intro n
     rw [hBell n]
-    exact Finset.sum_congr rfl (fun k _ => (bell_coeff_pow c n k).symm)
+    exact Finset.sum_congr rfl fun k _ =>
+      (coeff_pow_mk_eq_factorial_mul_sum_prod_pow_div_factorial c n k).symm
   set C := PowerSeries.mk (fun m => if m = 0 then 0 else c m) with hCdef
   have hCkzero : ∀ a k, a < k → PowerSeries.coeff a (C ^ k) = 0 := by
     intro a k h
@@ -398,9 +404,14 @@ theorem bell_convolution_linear_recurrence (c : ℕ → ℝ) (y : ℕ → ℝ)
     (n : ℝ) * conv n = ∑ m ∈ Finset.Icc 1 n, ((n + m * (r - 1) : ℕ) : ℝ) * c m * conv (n - m) :=
   bell_convolution_linear_recurrence_of_charZero c y r hr hBell n hn
 
-/-- The `k`-th summand of `hBell` is the normalized partial Bell polynomial
-`k! / n! * B_(n,k)(1! c₁, 2! c₂, ...)`. -/
-private lemma bell_summand_eq_partialBellPolynomial (c : ℕ → K) (n k : ℕ) :
+/-- **The coefficient sum as a partial Bell polynomial.** Let $K$ be a field of characteristic
+zero, let $c : \mathbb{N} \to K$ and let $B_{n,k}$ be the partial Bell polynomial. For all
+$n, k \in \mathbb{N}$,
+$$k! \sum_{j} \prod_{i=0}^{n} \frac{c_{i+1}^{\,j_i}}{j_i!} =
+\frac{k!}{n!}\, B_{n,k}(1!\, c_1, 2!\, c_2, \dots),$$
+the sum running over the tuples $j = (j_0, \dots, j_n)$ with entries in $\{0, \dots, n\}$,
+$\sum_i j_i = k$ and $\sum_i (i + 1)\, j_i = n$. -/
+theorem factorial_mul_sum_prod_pow_div_factorial_eq_partialBellPolynomial (c : ℕ → K) (n k : ℕ) :
     (k.factorial : K) *
       ∑ j ∈ (Fintype.piFinset (fun _ : Fin (n + 1) => Finset.range (n + 1))).filter
         (fun j => (∑ i, j i = k) ∧ (∑ i, (i.val + 1) * j i = n)),
@@ -445,6 +456,7 @@ theorem bell_convolution_linear_recurrence_partialBellPolynomial (c : ℕ → K)
       ∏ i, y ((f i).val);
     (n : K) * conv n = ∑ m ∈ Finset.Icc 1 n, ((n + m * (r - 1) : ℕ) : K) * c m * conv (n - m) :=
   bell_convolution_linear_recurrence_of_charZero c y r hr
-    (fun n => by simp only [hBell, bell_summand_eq_partialBellPolynomial]) n hn
+    (fun n => by
+      simp only [hBell, factorial_mul_sum_prod_pow_div_factorial_eq_partialBellPolynomial]) n hn
 
 end MetaMathlibExt
