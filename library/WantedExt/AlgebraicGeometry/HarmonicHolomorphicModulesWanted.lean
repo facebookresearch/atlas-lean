@@ -75,9 +75,6 @@ variable [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
   [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
   [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
 
-/-- Native tensor/sheafification realizes these same finite free holomorphic frame coordinates. -/
-def_wanted harmonic_holomorphic_tensor_frame (x : M) (F : LocalHolomorphicFrame B h A x)
-    (C : KernelFrameModel B h A F) (p : ℕ) : TensorFrameModel B h A C p
 
 /-- Integrability supplies the actual holomorphic O-linear Higgs map with its extracted matrix formula. -/
 def_wanted pluriharmonic_holomorphic_higgs_model [T2Space M] [SecondCountableTopology M]
