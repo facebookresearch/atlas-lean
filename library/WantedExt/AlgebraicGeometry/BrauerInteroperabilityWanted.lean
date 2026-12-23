@@ -105,15 +105,6 @@ public def_wanted source_unramified_layer (K : Type) [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K]
     (n : BrauerArithmeticCompletion.Modulus) : UnramifiedLayerData K n.val
 
-/-- Construct the primitive cocycle of a Frobenius layer: an actual continuous two-cocycle whose
-inhomogeneous values are the carry values `primitiveValue`, so that the normalization in
-`NormalizedLocalInvariant` applies to an actual class of every layer. -/
-public def_wanted source_primitive_cocycle (K : Type) [Field K] [ValuativeRel K]
-    [TopologicalSpace K] [IsNonarchimedeanLocalField K]
-    (E : IntermediateField K (SeparableClosure K)) [FiniteDimensional K E] [IsGalois K E]
-    [ValuativeRel E] [TopologicalSpace E] [IsNonarchimedeanLocalField E]
-    [ValuativeExtension K E] (F : FrobeniusLayer K E) (π : Kˣ) :
-    {c : TwoCocycles K // ∀ g h, inhomogeneousValue K c g h = primitiveValue K E F π g h}
 
 /-- For a nonarchimedean local field $K$: a local invariant normalized by arithmetic Frobenius
 (`NormalizedLocalInvariant`), that is, an isomorphism of abelian groups
@@ -309,14 +300,6 @@ private def check_source_corestriction (K L : Type) [Field K] [Field L]
     (P : FiniteFieldPair K L σ) : DefWanted (NormalizedCorestriction K L σ P) :=
   source_corestriction K L σ P
 
-private def check_source_primitive_cocycle (K : Type) [Field K] [ValuativeRel K]
-    [TopologicalSpace K] [IsNonarchimedeanLocalField K]
-    (E : IntermediateField K (SeparableClosure K)) [FiniteDimensional K E] [IsGalois K E]
-    [ValuativeRel E] [TopologicalSpace E] [IsNonarchimedeanLocalField E]
-    [ValuativeExtension K E] (F : FrobeniusLayer K E) (π : Kˣ) :
-    DefWanted {c : TwoCocycles K //
-      ∀ g h, inhomogeneousValue K c g h = primitiveValue K E F π g h} :=
-  source_primitive_cocycle K E F π
 
 private def check_source_local_invariant (K : Type) [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] :
