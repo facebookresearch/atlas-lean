@@ -26,31 +26,31 @@ There is at most one such $\omega$, and in this case the velocity itself is uniq
 
 ## Depends on
 
-- [Rotation number of a lift](../../../Dynamics/low-dimensional-dynamics/linearization-of-circle-diffeomorphisms/has-rotation-number.md)
-- [Periodic orbits in circle order](../../../Dynamics/low-dimensional-dynamics/circle-homeomorphisms/periodic-orbits-in-circle-order.md)
+- [Rotation number of a lift](../../../../Dynamics/low-dimensional-dynamics/linearization-of-circle-diffeomorphisms/has-rotation-number.md)
+- [Periodic orbits in circle order](../../../../Dynamics/low-dimensional-dynamics/circle-homeomorphisms/periodic-orbits-in-circle-order.md)
 
 ## Proof depends on
 
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
-- [Fibres of the irrational rotation coordinate](../../../Dynamics/low-dimensional-dynamics/circle-homeomorphisms/irrational-rotation-fibres.md)
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [Fibres of the irrational rotation coordinate](../../../../Dynamics/low-dimensional-dynamics/circle-homeomorphisms/irrational-rotation-fibres.md)
 
 ## Related topics
 
-- [Denjoy distortion and wandering intervals](../../../Dynamics/low-dimensional-dynamics/linearization-of-circle-diffeomorphisms/denjoy-distortion.md)
+- [Denjoy distortion and wandering intervals](../../../../Dynamics/low-dimensional-dynamics/linearization-of-circle-diffeomorphisms/denjoy-distortion.md)
 
 ## Expansion
 
 A good expansion links:
 
-- a page for the characteristic flow of $\dot x=v(x)$ for a positive periodic velocity on the circle and its straightening coordinate, from the transport equation and its characteristics (Ivrii, §2.1.1, (2.1.1)–(2.1.2), for these), using the [fundamental theorem of calculus](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md);
-- a page showing that a lift conjugated to a translation by $b$ has [rotation number](../../../Dynamics/low-dimensional-dynamics/linearization-of-circle-diffeomorphisms/has-rotation-number.md) $b$;
+- a page for the characteristic flow of $\dot x=v(x)$ for a positive periodic velocity on the circle and its straightening coordinate, from the transport equation and its characteristics (Ivrii, §2.1.1, (2.1.1)–(2.1.2), for these), using the [fundamental theorem of calculus](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md);
+- a page showing that a lift conjugated to a translation by $b$ has [rotation number](../../../../Dynamics/low-dimensional-dynamics/linearization-of-circle-diffeomorphisms/has-rotation-number.md) $b$;
 - a page showing that a realizable map has all iterate derivatives bounded, with the two-sided bounds and the profile $V$;
-- a page for a bi-Lipschitz coordinate conjugating a map with bounded iterate derivatives to a rotation, by averaging iterates and the Arzelà–Ascoli theorem, so that the map is periodic for a rational angle (compare [periodic orbits in circle order](../../../Dynamics/low-dimensional-dynamics/circle-homeomorphisms/periodic-orbits-in-circle-order.md)) and has dense orbits for an irrational one;
+- a page for a bi-Lipschitz coordinate conjugating a map with bounded iterate derivatives to a rotation, by averaging iterates and the Arzelà–Ascoli theorem, so that the map is periodic for a rational angle (compare [periodic orbits in circle order](../../../../Dynamics/low-dimensional-dynamics/circle-homeomorphisms/periodic-orbits-in-circle-order.md)) and has dense orbits for an irrational one;
 - a page showing that $V$ is continuous;
 - a page for the normalized coordinate $H_0$ and the description of all realizing velocities;
 - a page for the realizability criterion and the minimal ratio $\max v/\min v=D(F)$;
 - a page for the continuous functions invariant under the rotation by $\alpha$, and the consequences for fixed points and the identity;
-- a page showing that a homeomorphism commuting with an irrational rotation is a rotation, using the [fibres of the irrational rotation coordinate](../../../Dynamics/low-dimensional-dynamics/circle-homeomorphisms/irrational-rotation-fibres.md);
+- a page showing that a homeomorphism commuting with an irrational rotation is a rotation, using the [fibres of the irrational rotation coordinate](../../../../Dynamics/low-dimensional-dynamics/circle-homeomorphisms/irrational-rotation-fibres.md);
 - a page for the two-map compatibility test and the uniqueness of the velocity.
 
 ## Sources
