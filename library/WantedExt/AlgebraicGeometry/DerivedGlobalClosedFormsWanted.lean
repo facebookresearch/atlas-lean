@@ -36,11 +36,6 @@ universe u v w
 def_wanted derived_affine_deRham_system (k : Type u) [CommRing k]
     (Q : AlgebraReplacementFunctor k) : AffineDRSystem Q
 
-/-- Assemble actual weighted NC complexes and maps into the normalized diagram. -/
-def_wanted weighted_negative_cyclic_diagram (k : Type u) [CommRing k]
-    (J : Type v) [Category.{w} J] (F : J ⥤ GradedMixed k) (p : ℤ) :
-  NegativeCyclicDiagram F p
-
 /-- Realize the two actual family diagrams by sized injective space replacements. -/
 def_wanted global_closed_form_realization (k : Type u) [CommRing k]
     (Q : AlgebraReplacementFunctor k) (D : AffineDRSystem Q)
