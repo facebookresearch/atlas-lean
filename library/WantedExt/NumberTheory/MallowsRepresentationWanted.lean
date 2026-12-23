@@ -350,16 +350,6 @@ public theorem_wanted mallowsLevel_eq_phi_psi_iterate (i : ℕ) :
       ((fun l : List ((ℕ × ℕ) × (ℕ × ℕ)) => l.flatMap sternBrocotPsi)^[i]
         [((0, 1), (1, 1))]).flatMap sternBrocotPhi
 
-/-- **Characterization of Mallows representations.** A sequence over $\{L, M, R\}$ is the Mallows
-representation $M(\alpha)$ of some irrational $\alpha \in (0, 1)$ if and only if it is neither
-eventually constantly $L$ nor eventually constantly $R$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 4 (`integers-2025-A78-prop-4`). -/
-public theorem_wanted image_mallowsRep :
-    (fun α => mallowsRep α) '' {α : ℝ | α ∈ Set.Ioo 0 1 ∧ Irrational α} =
-      {x | (¬ ∃ i₀, ∀ i, i₀ ≤ i → x i = .L) ∧ ¬ ∃ i₀, ∀ i, i₀ ≤ i → x i = .R}
-
 /-- **Hida's map $Q$ is a bijection onto $I$.** Let $\mathrm{SB}(\alpha)$ be the Stern–Brocot
 representation of a real number $\alpha$, let $Q$ be Hida's map from sequences over $\{L, R\}$ to
 sequences over $\{O_L, E_R, O_R, E_L\}$, and let $I$ be the set of admissible sequences over
