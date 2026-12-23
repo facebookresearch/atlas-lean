@@ -14,6 +14,7 @@ Constraint system, label cover and independent set games played by players shari
 - [Stability of approximate projection-valued measurements](stability-of-approximate-projection-valued-measurements.md)
 - [Gap preservation for independent set games](gap-preservation-for-independent-set-games.md)
 - [Constant-question synchronous games are RE-complete](constant-question-synchronous-games-are-re-complete.md)
+- [Polynomial-time decision for independent sets of fixed size](fixed-size-independent-set-in-polynomial-time.md)
 - [Independent set games with entangled players are RE-complete](independent-set-games-are-re-complete.md)
 - [Quantum smooth label cover is RE-hard](quantum-smooth-label-cover-is-re-hard.md)
 
