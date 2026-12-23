@@ -24,6 +24,7 @@ What replaces a linear map when multiplication by a scalar need not commute with
 
 ## Changing rings
 
+- [Adding a nilpotent element preserves units](unit-plus-nilpotent.md)
 - [Base change of the tensor square and its multiplication map](tensor-square-and-multiplication.md)
 - [The diagonal ideal after extension of scalars](extended-diagonal-ideal.md)
 - [Tensoring an algebra with a quotient ring](affine-infinitesimal-neighbourhood.md)
