@@ -74,7 +74,7 @@ For $N\ge1$, each component can be represented by its values at the cyclic label
 $0,\ldots,N-1$. For $N=0$, the convention $\mathbb Z/0\mathbb Z=\mathbb Z$ makes each component
 a function on the integers.
 
-Source: derived here as the coefficient space of a finite mode field for positive $N$. -/
+Source: defined here as the coefficient space of a finite mode field for positive $N$. -/
 abbrev Coefficients (N : ℕ) := (ZMod N → ℂ) × (ZMod N → ℂ)
 
 /-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
@@ -95,7 +95,7 @@ Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode proje
 
 Define the annihilation matrix $A(a)=\sum_k a^-_k\gamma_k$.
 
-Source: derived here from the concrete matrix CAR and the empty-mode projector.
+Source: defined here from the concrete matrix CAR and the empty-mode projector.
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
 (55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
 conventions. -/
@@ -120,7 +120,7 @@ Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode proje
 
 Define the creation matrix $D(a)=\sum_k a^+_k\gamma_k^\dagger$.
 
-Source: derived here from the concrete matrix CAR and the empty-mode projector.
+Source: defined here from the concrete matrix CAR and the empty-mode projector.
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
 (55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
 conventions. -/
@@ -145,7 +145,7 @@ Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode proje
 
 Define the matrix field $\Phi(a)=A(a)+D(a)$.
 
-Source: derived here from the concrete matrix CAR and the empty-mode projector.
+Source: defined here from the concrete matrix CAR and the empty-mode projector.
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
 (55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
 conventions. -/
@@ -158,7 +158,7 @@ from the cyclic labels $0,\ldots,N-1$ to $\mathbb C$.
 Define the bilinear scalar $\chi(a,b)=\sum_{k=0}^{N-1}a^-_kb^+_k$. Complex conjugation is not part
 of this definition.
 
-Source: derived here as the contraction of finite annihilation and creation coefficients. -/
+Source: defined here as the contraction of finite annihilation and creation coefficients. -/
 noncomputable def contraction (a b : Coefficients N) : ℂ := ∑ k, a.1 k * b.2 k
 
 /-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
@@ -852,7 +852,7 @@ $Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
 Define the coefficient pair $\alpha_j=(\alpha^-_j,\alpha^+_j)$ for every real $J$ and cyclic site
 $j$.
 
-Source: the finite matrix statement is derived here. Background reference:
+Source: defined here. Background reference:
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for
 beginners*][mbeng2024quantumIsing]. -/
 noncomputable def aCoefficients (J : ℝ) (j : ZMod N) : Coefficients N :=
@@ -888,7 +888,7 @@ $Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
 
 Define the coefficient pair $\beta_j=(\beta^-_j,\beta^+_j)$ for every real $J$ and cyclic site $j$.
 
-Source: the finite matrix statement is derived here. Background reference:
+Source: defined here. Background reference:
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for
 beginners*][mbeng2024quantumIsing]. -/
 noncomputable def bCoefficients (J : ℝ) (j : ZMod N) : Coefficients N :=
@@ -1418,7 +1418,7 @@ lemma actual_covariance_trace (J : ℝ) (hJ : 0 ≤ J) (i j : ZMod N) :
 $\omega_N(r)=(2r-1)\pi/(2N)$. For $N=0$, its value is $0$ by the real division convention
 $x/0=0$.
 
-Source: derived here from the odd antiperiodic angles for positive $N$. -/
+Source: defined here from the odd antiperiodic angles for positive $N$. -/
 noncomputable def oddAngle (N : ℕ) (r : ℤ) : ℝ :=
   (2 * (r : ℝ) - 1) * Real.pi / (2 * N)
 
@@ -1926,7 +1926,7 @@ C_N^J(r)=\operatorname{Re}\operatorname{tr}(Z_0Z_{\bar r}Q)
 -\operatorname{Re}\operatorname{tr}(Z_0Q)\operatorname{Re}\operatorname{tr}(Z_{\bar r}Q).
 $$
 
-Source: the finite matrix statement is derived here. Background reference:
+Source: defined here. Background reference:
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for
 beginners*][mbeng2024quantumIsing]. -/
 noncomputable def criticalConnectedCovariance (J : ℝ) (N : ℕ) [NeZero N] (r : ℕ) : ℝ :=
