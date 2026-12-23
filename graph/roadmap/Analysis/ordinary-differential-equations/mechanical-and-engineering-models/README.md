@@ -3,6 +3,7 @@
 - [Heat exchangers with variable properties](heat-exchangers-with-variable-properties/README.md)
 - [Travel-time ray equation and its first integral for a stratified speed](ray-equation-and-first-integral-in-a-stratified-medium.md)
 - [Holonomically constrained mechanical systems](holonomically-constrained-mechanical-systems/README.md)
+- [Potential wells from period and mean-square position](potential-wells-from-period-and-mean-square-position.md)
 - [Kepler's equation](kepler-s-equation/README.md)
 - [Lambert's problem](lambert-s-problem/README.md)
 - [Recovering a potential well from period and mean position](recovering-a-potential-well-from-period-and-mean-position.md)
