@@ -44,17 +44,6 @@ $H^2(G_v/I_v, \mathcal{A}^\circ(R^{\mathrm{un}})) = 0$ by the passage to the lim
 Lemma 3). His Remark I.3.9, p. 47, only observes that the proof becomes much simpler when $A$ has
 good reduction; it states no further result.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- Lang's lemma: a torsor under a connected algebraic group over a finite field has a rational point (Milne cites Serre
-  1959, VI.4);
-- Hensel's lemma for smooth schemes over a henselian discrete valuation ring, through which a point of the special fibre
-  lifts, and the surjectivity of $\mathcal{A}(R^{\mathrm{un}}) \to \mathcal{A}_0(k^s)$;
-- the vanishing of $H^2(G_v/I_v, \mathcal{A}^\circ(R^{\mathrm{un}}))$ from that of $H^2(G_v/I_v, \mathcal{A}^\circ(R^{\mathrm{un}}/\mathfrak{m}^n))$ for all $n$;
-- clause 2 of the local form of the reduction lemma, as its own page with its source.
-
 ## Depends on
 
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](selmer-and-shafarevich-tate-groups.md), for the fixed embeddings and the local groups, and for $S$, $m$ and $A_m$ in clause 2
@@ -65,7 +54,16 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron model $\mathcal{A}$, its identity component and its special fibre
 - [Cohomology of torsion-free procyclic groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-of-torsion-free-procyclic-groups.md), for the cohomology of $G_v/I_v \cong \hat{\mathbb{Z}}$
+- [Finite residue field of a completed number ring](../../../algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/finite-residue-field.md), for the residue field of $K_v$
+- [Néron components compute first unramified cohomology](unramified-neron-component-cohomology.md), with $F = K_v$, $\Gamma = G_v/I_v$ and $\Phi = \pi_0(\mathcal{A}_0)$
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for geometric connectedness of $\mathcal{A}_0$, an abelian variety at a place of good reduction
+- [The Néron component specialization sequence](neron-component-specialization.md), for the exact sequence inducing the comparison
+- [Points of smooth schemes lift over Henselian local rings](../../../../AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms/exists-comp-eq-id-and-spec-map-comp-eq-o.md), for surjectivity of reduction over $R^{\mathrm{un}}$ and lifting the torsor point over $R$
+- [First unramified cohomology of the Néron identity component vanishes](neron-identity-component-first-cohomology.md), for injectivity of the comparison (Lang's lemma and Hensel's lemma)
+- [Second unramified cohomology of the Néron identity component vanishes](neron-identity-component-second-cohomology.md), for surjectivity of the comparison (passage from the truncations)
 - [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](../../../../AlgebraicGeometry/abelian-varieties/good-reduction-l-power-torsion-unramified.md), for clause 1
+- [Unramified division fields of local Kummer classes](unramified-local-division-points.md), for clause 2
+- [The reduction lemma for isogenies over the ring of S-integers](reduction-lemma-for-isogenies.md), for the finite étale fibre argument used locally in clause 2
 
 ## Sources
 
