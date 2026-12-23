@@ -38,11 +38,7 @@ public theorem sum_incompleteLeonardoP (p n k r : ℕ) (hp : 1 ≤ p)
   induction r with
   | zero => simp
   | succ r ih =>
-    have hk : k ≤ (n + r + 1) / (p + 1) := by
-      apply (Nat.le_div_iff_mul_le (by omega)).2
-      rw [Nat.mul_comm k]
-      omega
-    have step := incompleteLeonardoP_succ p (n + r + 1) k hp (by omega) hk
+    have step := incompleteLeonardoP_succ p (n + r + 1) k (by omega)
     rw [Nat.add_sub_cancel, show n + r + 1 - p - 1 = n - p + r by omega] at step
     rw [Finset.sum_range_succ, Nat.cast_succ, add_mul, one_mul, Nat.add_succ n r, step]
     omega

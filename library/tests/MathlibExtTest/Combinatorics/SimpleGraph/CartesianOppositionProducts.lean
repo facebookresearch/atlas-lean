@@ -81,5 +81,5 @@ example : IsCompatiblyAlmostOpposable (pathGraph 3 □ pathGraph 4) := by
     · simp only [compl_adj]
       change ∀ y : Fin 4, y ∉ T → y.rev ∉ T ∧ y ≠ y.rev ∧ ¬ (pathGraph 4).Adj y y.rev
       decide
-  exact isCompatiblyAlmostOpposable_boxProd _ _ hG hH
+  exact isCompatiblyAlmostOpposable_boxProd _ _ hH
     ⟨1, pathThreeReflection, hα, (exists_compatible_opposition_iff hα).mpr hleft⟩
