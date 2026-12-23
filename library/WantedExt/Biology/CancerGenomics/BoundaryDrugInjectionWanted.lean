@@ -27,9 +27,7 @@ switch, `0 < a₀ < 1 / b₁`, and (H1), (H3), (H4)).
   (Proposition 2.4).
 * For such inputs with `‖v(t)‖_{L^∞(S)} → 0` and a global weak solution bounded uniformly in
   time, suppose also that `s ≥ β > 0` and `I₀ ≥ ι > 0`. Then the immune density is eventually
-  at least some `γ > 0`, and the tumour density decays exponentially in `L^∞(Ω)` when `R₀ < c₂ γ`
-  for an eventual lower bound `γ` of the immune density
-  (Theorem 2.7 and the bound (12)) (not read; unverified).
+  at least some `γ > 0` (Theorem 2.7 and the bound (12)) (not read; unverified).
 * With Hölder continuous diffusivities, a horizon `t₀ > 0`, an immune source bounded by
   `A₁ < A₀`, a weight `η > 0`, levels `a₀ < ∫_Ω N₀` and `0 < b₀ < ∫_Ω I₀`, and (H6), the problem
   (P) has an optimal rate (Theorem 3.1). At an optimal rate, with growth and consumption rates
@@ -37,7 +35,9 @@ switch, `0 < a₀ < 1 / b₁`, and (H1), (H3), (H4)).
   (16)–(17) has a weak solution in every admissible direction (Theorem 3.3).
 
 The drug concentration decay theorem `tendsto_eLpNorm_drug` is proved in
-`Domains.Biology.CancerGenomics.BoundaryDrugInjectionDecay`.
+`Domains.Biology.CancerGenomics.BoundaryDrugInjectionDecay`, and the exponential decay
+`tumour_exponential_decay` of the tumour density in
+`Domains.Biology.CancerGenomics.BoundaryDrugInjectionTumourDecay`.
 
 The classical regularity clause of Theorem 2.3 and the maximal attractor of Corollary 2.5 are
 not stated here.
@@ -132,36 +132,6 @@ public theorem_wanted immune_eventually_ge {n : ℕ} (M : Model n) {δ₀ r₀ R
     (hI₀ : ∃ ι : ℝ, 0 < ι ∧ ∀ᵐ x ∂volume.restrict M.Ω, ι ≤ M.init 2 x) (X : State n)
     (hX : M.IsGlobalWeakSolution v X) (hC : X.BoundedBy M.Ω C) :
     ∃ γ : ℝ, 0 < γ ∧ ∃ t₁ : ℝ, ∀ t, t₁ ≤ t → ∀ᵐ x ∂volume.restrict M.Ω, γ ≤ X.I t x
-
-/-- **Exponential elimination of the tumour** (Morgan, Tang and Yin, Theorem 2.7). Let the model
-`M` satisfy `Model.Hypotheses δ₀ r₀ R₀ k₀`, let the injection rate `v` and the immune source `s`
-satisfy the input bound (H2) on every `(0, τ)`, `τ > 0`, with one constant `A₁`, let
-`‖v(t)‖_{L^∞(S)} → 0` (`Model.InputVanishes`), let `s ≥ β` almost everywhere in `(0, τ) × Ω`
-for every `τ`, with `β > 0`, and let `I₀ ≥ ι` almost everywhere in `Ω` for some `ι > 0`. Let
-`X` be a global weak solution for `v` (`Model.IsGlobalWeakSolution`) whose densities are at most
-a constant `C` at every time (`State.BoundedBy`). Let `γ` satisfy `I(t) ≥ γ` almost everywhere
-in `Ω` for every `t ≥ t₁`, for some time `t₁`, and let `R₀ < c₂ γ`. Then there are constants
-`C' > 0`, `κ > 0` and a time `τ₁` such that `‖T(t)‖_{L^∞(Ω)} ≤ C' e^{-κ t}` for every
-`t ≥ τ₁`.
-
-Here `R₀` is the upper bound of all growth coefficients in `Model.Hypotheses`, so the bound
-`|r₂| ≤ R₀` of (H5) holds on every time window. With `γ_I = liminf_{t → ∞} inf_Ω I(t)`, the
-condition is `R₀ < R_*` with the threshold `R_* = c₂ γ_I`, since the admissible `γ` are the
-numbers below `γ_I` and possibly `γ_I` itself.
-
-Source: J. Morgan, B. Q. Tang, H.-M. Yin, "Existence, Stability and Optimal Drug Dosage for a
-Reaction-Diffusion System Arising in a Cancer Treatment", arXiv:2408.02227v2 (2024), (H5),
-Theorem 2.7 and (12). -/
-public theorem_wanted tumour_exponential_decay {n : ℕ} (M : Model n) {δ₀ r₀ R₀ k₀ A₁ C β : ℝ}
-    (hM : M.Hypotheses δ₀ r₀ R₀ k₀) (v : ℝ → E n → ℝ)
-    (hv : ∀ τ : ℝ, 0 < τ → M.InputBound v τ A₁) (hvan : M.InputVanishes v) (hβ : 0 < β)
-    (hs : ∀ τ : ℝ, ∀ᵐ z ∂cylMeasure τ M.Ω, β ≤ M.s z.1 z.2)
-    (hI₀ : ∃ ι : ℝ, 0 < ι ∧ ∀ᵐ x ∂volume.restrict M.Ω, ι ≤ M.init 2 x) (X : State n)
-    (hX : M.IsGlobalWeakSolution v X) (hC : X.BoundedBy M.Ω C) {γ : ℝ}
-    (hγ : ∃ t₁ : ℝ, ∀ t, t₁ ≤ t → ∀ᵐ x ∂volume.restrict M.Ω, γ ≤ X.I t x)
-    (hR : R₀ < M.rates.c₂ * γ) :
-    ∃ C' κ τ₁ : ℝ, 0 < C' ∧ 0 < κ ∧ ∀ t, τ₁ ≤ t →
-      eLpNorm (X.T t) ⊤ (volume.restrict M.Ω) ≤ ENNReal.ofReal (C' * Real.exp (-(κ * t)))
 
 /-- **Existence of an optimal injection rate** (Morgan, Tang and Yin, Theorem 3.1). Let the model
 `M` satisfy `Model.Hypotheses δ₀ r₀ R₀ k₀` with Hölder continuous diffusivities
