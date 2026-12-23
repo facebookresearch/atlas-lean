@@ -59,10 +59,6 @@ public noncomputable abbrev dg_restriction_identity (k : Type u) [Field k] (A : 
     RestrictionIdentityModel A T R :=
   MathlibExt.CategoryTheory.DGRestrictionIdentity.dg_restriction_identity k A T R
 
-/-- The actual induction identity is its fixed enriched-adjunction mate. -/
-def_wanted dg_induction_identity (k : Type u) [Field k] (A : DGCat k)
-    (T : EnvelopingMap (𝟙 A)) (R : RestrictionModel T.functor) (L : ExtensionModel T.functor R)
-    (I : RestrictionIdentityModel A T R) : InductionIdentityModel L I
 
 /-- Restriction composition keeps the same actual transported object and module action. -/
 def_wanted dg_restriction_composition (k : Type u) [Field k] (A B C : DGCat k)
