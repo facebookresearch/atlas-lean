@@ -29,13 +29,6 @@ open CategoryTheory
 open MathlibExt.AlgebraicGeometry.RegularSingularConnections
 open MathlibExt.AlgebraicGeometry.ConstructibleComplexes
 
-/-- Actual holomorphic solutions form a complex local system of rank `r` (every stalk has
-dimension `r`) where all actual matrix coefficient denominators are nonzero. -/
-public theorem_wanted solutions_local_system (S : Finset ℂ) (r : ℕ)
-    (A : Matrix (Fin r) (Fin r) RationalFunctions) (hA : PolesWithin S A) :
-    IsFiniteRankLocalSystem ℂ (puncturedLine S) (solutionSheaf S A hA) ∧
-      ∀ z : puncturedLine S, Module.finrank ℂ ((solutionSheaf S A hA).presheaf.stalk z) = r
-
 /-- The analytic connection de Rham data of a rational matrix connection on the punctured line:
 the sheaves of holomorphic vector functions and of holomorphic vector one-forms (trivialized by
 `dz`), with their restrictions, and the connection operator `f ↦ f' - A f`. Any two such data are
