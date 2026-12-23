@@ -2145,8 +2145,6 @@ def IsParentChain {C : Type} (edges : List (C × C)) : List C → Prop
 theorem chain_all_gt {C : Type} [DecidableEq C] (O : Oracles C)
     (verts : List C) (edges : List (C × C)) (start : C)
     (costs : List (C × (Int × Nat)))
-    (hstart : start ∈ verts) (hnd : verts.Nodup)
-    (htgt : ∀ e ∈ edges, e.2 ∈ verts)
     (hnodup : (edges.map Prod.snd).Nodup)
     (hnoself : ∀ e ∈ edges, e.1 ≠ e.2)
     (hnotgt : ∀ e ∈ edges, e.2 ≠ start)
@@ -2204,7 +2202,7 @@ theorem parentChain_nodup {C : Type} [DecidableEq C] (O : Oracles C)
       simp only [List.nodup_cons]
       constructor
       · intro hcon
-        have hlt := chain_all_gt O verts edges start costs hstart hnd htgt
+        have hlt := chain_all_gt O verts edges start costs
           hnodup hnoself hnotgt hfresh u rest hchain hcost u hcon
         exact (lt_self_iff_false _).mp hlt
       · cases rest with
@@ -4621,12 +4619,11 @@ theorem shiftCostsPair_pairVal_eq_recomputeCosts {S : Type} [DecidableEq S] (O :
     (costs : List (S × Int × Nat))
     (h_end : ∀ e ∈ edges, e.1 ∈ verts ∧ e.2 ∈ verts)
     (hnd : (edges.map Prod.snd).Nodup)
-    (hnoself : ∀ e ∈ edges, e.1 ≠ e.2)
     (hnostart : ∀ e ∈ edges, e.2 ≠ start)
     (hparent : ∀ x ∈ verts, x ≠ start → ∃ u, (u, x) ∈ edges)
     (hvnd : verts.Nodup) (hstart : start ∈ verts)
     (hreach : ∀ v ∈ verts, ∃ k, Nonempty (PPath edges start v k))
-    (hs : s ∈ verts) (hw : w ∈ verts) (hwne : w ≠ start) (hsw : s ≠ w)
+    (hs : s ∈ verts) (hw : w ∈ verts) (hwne : w ≠ start)
     (hnotanc : w ∉ parentChain edges start s verts.length)
     (hden : DenomsPos costs)
     (hcosted : ∀ v ∈ verts, v ∈ costs.map Prod.fst)

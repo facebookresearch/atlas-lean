@@ -1563,7 +1563,7 @@ positivity. The positivity of the planned roadmap node (`P(X = x) > 0` for both 
 `P(Z = z, X = x) > 0` for both values whenever `P(z | x) > 0` for one) implies `hposX` and
 `hposZ`. -/
 theorem nde_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
-    (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m) (y : Fin n)
+    (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (y : Fin n)
     (g : α → ℝ) (x xstar : α)
     (hXY : ∀ x' ∈ ({x, xstar} : Finset α), ∀ z : α,
       NoiseCondIndep μ (fun u => M.counterfactual₂ t x' m z u y) (fun u => M.solve u t)
@@ -1917,7 +1917,7 @@ theorem nde_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
 `NIE = ∑_z E(Y | x*, z) [P(z | x) - P(z | x*)]`, under the hypotheses of
 `nie_eq_mediationFormulaNIE` with `W = ∅`. -/
 theorem nie_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
-    (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m) (y : Fin n)
+    (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (y : Fin n)
     (g : α → ℝ) (x xstar : α)
     (hXY : ∀ z : α, NoiseCondIndep μ (fun u => M.counterfactual₂ t xstar m z u y)
       (fun u => M.solve u t) (fun _ => ()))

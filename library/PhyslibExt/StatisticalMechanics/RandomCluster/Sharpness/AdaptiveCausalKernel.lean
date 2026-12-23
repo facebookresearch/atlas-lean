@@ -1968,8 +1968,7 @@ lemma thresholdInterval_subset_Ico (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (b 
     exact ⟨le_trans hq0 hx.1, hx.2⟩
 
 lemma tripleOverlapWeight_sum_third (a q r : ℝ)
-    (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
-    (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (b y : Bool) :
+    (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (b y : Bool) :
     tripleOverlapWeight a q r b y false + tripleOverlapWeight a q r b y true =
       overlapWeight a q b y := by
   unfold tripleOverlapWeight
@@ -1981,8 +1980,7 @@ lemma tripleOverlapWeight_sum_third (a q r : ℝ)
   exact volume_thresholdInterval_inter a q ha0 ha1 hq0 hq1 b y
 
 lemma tripleOverlapWeight_sum_second (a q r : ℝ)
-    (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
-    (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (b z : Bool) :
+    (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (b z : Bool) :
     tripleOverlapWeight a q r b false z + tripleOverlapWeight a q r b true z =
       overlapWeight a r b z := by
   unfold tripleOverlapWeight
@@ -2019,7 +2017,7 @@ lemma tripleWeight_sum_third (mode : TripleMode) (a q r : ℝ)
   | after =>
       simp only [tripleWeight, TripleMode.leftIndependent, Bool.false_eq_true,
         splitWeight, ite_false]
-      exact tripleOverlapWeight_sum_third a q r ha0 ha1 hq0 hq1 hr0 hr1 b y
+      exact tripleOverlapWeight_sum_third a q r ha0 ha1 hq0 hq1 b y
 
 lemma tripleWeight_sum_second (mode : TripleMode) (a q r : ℝ)
     (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
@@ -2040,7 +2038,7 @@ lemma tripleWeight_sum_second (mode : TripleMode) (a q r : ℝ)
   | after =>
       simp only [tripleWeight, TripleMode.rightIndependent, Bool.false_eq_true,
         splitWeight, ite_false]
-      exact tripleOverlapWeight_sum_second a q r ha0 ha1 hq0 hq1 hr0 hr1 b z
+      exact tripleOverlapWeight_sum_second a q r ha0 ha1 hr0 hr1 b z
 
 /-- The weight of the bits `b`, `y`, `z` of the base, left and right samples at thresholds `a`,
   `q`, `r` in the cross coupling: `bitWeight a b * bitWeight q y * bitWeight r z` in mode `before`
@@ -2425,7 +2423,7 @@ lemma crossTripleWeight_sum_third (mode : TripleMode) (a q r : ℝ)
   | after =>
       simp only [crossTripleWeight, TripleMode.leftIndependent, Bool.false_eq_true,
         splitWeight, ite_false]
-      exact tripleOverlapWeight_sum_third a q r ha0 ha1 hq0 hq1 hr0 hr1 b y
+      exact tripleOverlapWeight_sum_third a q r ha0 ha1 hq0 hq1 b y
 
 lemma crossTripleWeight_sum_second (mode : TripleMode) (a q r : ℝ)
     (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
@@ -2448,7 +2446,7 @@ lemma crossTripleWeight_sum_second (mode : TripleMode) (a q r : ℝ)
   | after =>
       simp only [crossTripleWeight, TripleMode.rightIndependent, Bool.false_eq_true,
         splitWeight, ite_false]
-      exact tripleOverlapWeight_sum_second a q r ha0 ha1 hq0 hq1 hr0 hr1 b z
+      exact tripleOverlapWeight_sum_second a q r ha0 ha1 hr0 hr1 b z
 
 /-! ## G. Probabilities of realized schedules -/
 

@@ -110,7 +110,7 @@ For `n, p ≥ 1`, this is the source's identity
 that stated parameter range; their proof terms do not enter the formula.
 
 Source: Hastie, Montanari, Rosset and Tibshirani (2022), Section 2.2, Equation (6), p. 958. -/
-theorem minimumNormEstimator_spec {n p : ℕ} (_hn : 0 < n) (_hp : 0 < p)
+theorem minimumNormEstimator_spec {n p : ℕ}
     (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) :
     let bhat := minimumNormEstimator X y
     (bhat ∈ rssMinimizers X y ∧
@@ -164,7 +164,7 @@ p. 950; the minimum-norm estimator and ridge objective in Section 2.2, Equations
 and the second displayed ridge form in Section 7.2, Equation (53), p. 978. Their ridge objective
 uses `n * ε`; for `n ≥ 1`, this positive reparameterization has the same limit at zero as the
 page's parameter `ε`. -/
-theorem tendsto_ridgeFormulas_minimumNormEstimator {n p : ℕ} (_hn : 0 < n) (_hp : 0 < p)
+theorem tendsto_ridgeFormulas_minimumNormEstimator {n p : ℕ}
     (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) :
     Tendsto (fun ε : ℝ => ridgeEstimate X y ε) (𝓝[>] 0)
       (𝓝 (minimumNormEstimator X y)) ∧
