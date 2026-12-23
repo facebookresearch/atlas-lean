@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.RamanujanFiveDissection
 public import MathlibExt.NumberTheory.PedOverpartitionsDissectionsQPochhammerInfSevenDissection
 public import MathlibExt.NumberTheory.PedOverpartitionsDissectionsDefs
 public import MathlibExt.NumberTheory.PedCubicCongruences
+public import MathlibExt.NumberTheory.PedOverpartitionsDissectionsPedNineEighteenCongruencesModSixteen
 
 /-!
 # `[j, k]`-overpartitions with even parts distinct (Harishkumar, Menezes, Mahadeva Naika)
@@ -180,45 +181,6 @@ public theorem_wanted pedNineEighteen_congruences_mod_sixtyFour (α n : ℕ) :
       pedNineEighteen (3 ^ (4 * α + 3) * n + (11 * 3 ^ (4 * α + 2) + 1) / 4) [ZMOD 64] ∧
     pedNineEighteen (3 ^ (4 * α + 6) * n + (5 * 3 ^ (4 * α + 5) + 1) / 4) ≡
       pedNineEighteen (3 ^ (4 * α + 4) * n + (5 * 3 ^ (4 * α + 3) + 1) / 4) [ZMOD 64]
-
-/-- **Congruences modulo 16 and 8 for [9, 18]-overpartitions with even parts distinct.** Let
-$\mathrm{ped}_{9,18}(n)$ be the number of $[9, 18]$-overpartitions of $n$ with even parts
-distinct, let $f_k = \prod_{m \ge 1} (1 - q^{km})$, and read congruences between integer power
-series in $q$ coefficientwise. For all $\alpha, \beta, \gamma \ge 0$ the following hold, where the
-statements about single values hold for every $n \ge 0$:
-(105) $\sum_{n \ge 0} \mathrm{ped}_{9,18}\bigl(2 \cdot 3^{4\alpha+4} 5^{2\beta} n +
-(13 \cdot 3^{4\alpha+3} 5^{2\beta} + 1)/4\bigr) q^n \equiv 8 f_1^{13} \pmod{16}$;
-(106) $\mathrm{ped}_{9,18}\bigl(2 \cdot 3^{4\alpha+4} 5^{2\beta+1} (5n + i) +
-(17 \cdot 3^{4\alpha+3} 5^{2\beta+1} + 1)/4\bigr) \equiv 0 \pmod{16}$ for $i \in \{0, 1, 3, 4\}$;
-(107) $\sum_{n \ge 0} \mathrm{ped}_{9,18}\bigl(2 \cdot 3^{4\alpha+4} 7^{2\gamma} n +
-(5 \cdot 3^{4\alpha+3} 7^{2\gamma} + 1)/4\bigr) q^n \equiv 8 f_1^5 \pmod{16}$;
-(108) $\mathrm{ped}_{9,18}\bigl(2 \cdot 3^{4\alpha+4} 7^{2\gamma+1} (7n + j) +
-(11 \cdot 3^{4\alpha+3} 7^{2\gamma+1} + 1)/4\bigr) \equiv 0 \pmod{16}$ for
-$j \in \{0, 2, 3, 4, 5, 6\}$;
-(109) $\mathrm{ped}_{9,18}\bigl(2 \cdot 3^{4\alpha+4} n + (3^{4\alpha+3} + 1)/4\bigr)$ is congruent
-to $4$ modulo $8$ if $n = m(3m-1)/2$ for some integer $m$ (a generalized pentagonal number), and
-to $0$ modulo $8$ otherwise.
-All divisions by $4$ are exact.
-
-Source: Harishkumar T, Shruthi Menezes, and M. S. Mahadeva Naika, *On [j, k]-Overpartitions with
-Even Parts Distinct*, INTEGERS 25 (2025), Article A69, Theorem 6 (`integers-2025-A69-thm-6`). -/
-public theorem_wanted pedNineEighteen_congruences_mod_sixteen (α β γ n : ℕ) :
-    pedNineEighteen
-        (2 * 3 ^ (4 * α + 4) * 5 ^ (2 * β) * n + (13 * 3 ^ (4 * α + 3) * 5 ^ (2 * β) + 1) / 4)
-      ≡ coeff n (8 * 𝔣 1 ^ 13) [ZMOD 16] ∧
-    (∀ i ∈ ({0, 1, 3, 4} : Finset ℕ),
-      pedNineEighteen (2 * 3 ^ (4 * α + 4) * 5 ^ (2 * β + 1) * (5 * n + i) +
-        (17 * 3 ^ (4 * α + 3) * 5 ^ (2 * β + 1) + 1) / 4) ≡ 0 [ZMOD 16]) ∧
-    pedNineEighteen
-        (2 * 3 ^ (4 * α + 4) * 7 ^ (2 * γ) * n + (5 * 3 ^ (4 * α + 3) * 7 ^ (2 * γ) + 1) / 4)
-      ≡ coeff n (8 * 𝔣 1 ^ 5) [ZMOD 16] ∧
-    (∀ j ∈ ({0, 2, 3, 4, 5, 6} : Finset ℕ),
-      pedNineEighteen (2 * 3 ^ (4 * α + 4) * 7 ^ (2 * γ + 1) * (7 * n + j) +
-        (11 * 3 ^ (4 * α + 3) * 7 ^ (2 * γ + 1) + 1) / 4) ≡ 0 [ZMOD 16]) ∧
-    ((∃ m : ℤ, 2 * (n : ℤ) = m * (3 * m - 1)) →
-      pedNineEighteen (2 * 3 ^ (4 * α + 4) * n + (3 ^ (4 * α + 3) + 1) / 4) ≡ 4 [ZMOD 8]) ∧
-    ((¬ ∃ m : ℤ, 2 * (n : ℤ) = m * (3 * m - 1)) →
-      pedNineEighteen (2 * 3 ^ (4 * α + 4) * n + (3 ^ (4 * α + 3) + 1) / 4) ≡ 0 [ZMOD 8])
 
 /-- **Congruences modulo 9 and 27 for [9, 18]-overpartitions with even parts distinct.** Let
 $\mathrm{ped}_{9,18}(n)$ be the number of $[9, 18]$-overpartitions of $n$ with even parts
