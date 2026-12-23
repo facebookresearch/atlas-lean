@@ -102,10 +102,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 For each cyclic site label $j$, the site annihilator is $c_j$ using its representative in
 $\{0,\ldots,N-1\}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def siteAnnihilation (j : ZMod N) : Operator N :=
   annihilation ((ZMod.finEquiv N).symm j)
@@ -145,10 +145,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 For each cyclic site label $j$, the site creator is $c_j^\dagger$ using its representative in
 $\{0,\ldots,N-1\}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def siteCreation (j : ZMod N) : Operator N :=
   creation ((ZMod.finEquiv N).symm j)
@@ -188,10 +188,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 Define the unit-circle twist $t_q$: it is $e^{i\pi/N}$ in even spin parity and $1$ in odd spin
 parity.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def boundaryTwist (N : ℕ) (odd : Bool) : Circle :=
   if odd then 1 else Circle.exp (Real.pi / N)
@@ -230,10 +230,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k$, the Fourier annihilator is $d_{t,k}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (38), p. 12)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def fourierAnnihilation (q : Circle) (k : ZMod N) : Operator N :=
   (Real.sqrt N : ℂ)⁻¹ •
@@ -273,10 +273,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k$, the Fourier creator is $d_{t,k}^\dagger$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def fourierCreation (q : Circle) (k : ZMod N) : Operator N :=
   (fourierAnnihilation q k).conjTranspose
@@ -316,10 +316,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 For every unit-circle $t$ and matrix family $\Psi$, define its inverse transform to be $\mathcal
 I_t\Psi$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (38), p. 12)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def inverseFourier (q : Circle) (Ψ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
@@ -372,10 +372,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k,j$, the Fourier coefficient is $C_t(k,j)$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def fourierCoefficient (q : Circle) (k j : ZMod N) : ℂ :=
   (Real.sqrt N : ℂ)⁻¹ * (q : ℂ)⁻¹ ^ j.val * ZMod.stdAddChar (-(j * k))
@@ -1082,10 +1082,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 The opposite-momentum map is $p_q$, with cyclic arithmetic.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 def partner (odd : Bool) (k : ZMod N) : ZMod N := if odd then -k else -k - 1
 
@@ -1166,10 +1166,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every sector $q$ and cyclic $k$, define the translation phase $\lambda_{q,k}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def modePhase (odd : Bool) (k : ZMod N) : ℂ :=
   (boundaryTwist N odd : ℂ) * ZMod.stdAddChar k
@@ -1337,10 +1337,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 For a matrix family $\Phi$ and unit-circle $t$, define its scalar-boundary translation
 $T_t\Phi$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def translatedSite (q : Circle) (Φ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
@@ -1840,10 +1840,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 Define the site bond $b_q^{\rm site}(j)=c_j^\dagger T_{t_q}c(j)+c_j^\dagger
 T_{t_q}c^\dagger(j)$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def siteBond (odd : Bool) (j : ZMod N) : Operator N :=
   siteCreation j * translatedSite (boundaryTwist N odd) siteAnnihilation j +
@@ -1883,10 +1883,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the boundary multiplier to be $1$ for $j<N-1$ and $-(-1)^q$ for $j=N-1$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def boundaryCoefficient (odd : Bool) (j : ZMod N) : ℂ :=
   if j.val + 1 < N then 1 else if odd then 1 else -1
@@ -1977,10 +1977,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the momentum bond $B_{q,k}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def momentumBond (odd : Bool) (k : ZMod N) : Operator N :=
   modePhase odd k • (fourierCreation (boundaryTwist N odd) k *
@@ -2135,10 +2135,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For $N=n+1\ge1$ and real $J,h$, define the Fourier Hamiltonian $L_q$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (41), p. 13)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
+The finite matrix formulation and this definition are introduced here. The odd-length
 extension is derived here. -/
 noncomputable def momentumHamiltonian (n : ℕ) (J h : ℝ) (odd : Bool) : Operator (n + 1) :=
   (2 * (h : ℂ)) • (∑ k : ZMod (n + 1),

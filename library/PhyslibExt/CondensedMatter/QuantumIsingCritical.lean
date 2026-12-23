@@ -90,7 +90,7 @@ variable {N : ℕ} [NeZero N]
 /-- For a natural number $N$, the real number $\pi/(2N)$; for $N=0$ it is $0$, by the convention
 $x/0=0$.
 
-Source: derived here. -/
+Source: defined here. -/
 noncomputable def halfAngle (N : ℕ) : ℝ := Real.pi / (2 * N)
 
 /-- For $N\ge1$, $\pi/(2N)>0$.
@@ -268,7 +268,7 @@ private lemma critical_even_spin_eigenprojection (n : ℕ) (hn : 1 ≤ n) (J : �
 N$, put $p_{0,k}=(2k+1)\pi/N$ and $p_{1,k}=2\pi k/N$. The real number $p_{q,k}/2$: $\pi
 k/N+\pi/(2N)$ in the antiperiodic sector $q=0$, and $\pi k/N$ in the periodic sector $q=1$.
 
-Source: derived here. -/
+Source: defined here. -/
 noncomputable def halfMomentum (odd : Bool) (k : ZMod N) : ℝ :=
   Real.pi / N * k.val + if odd then 0 else halfAngle N
 
@@ -585,7 +585,7 @@ theorem critical_spin_ground_certificate (n : ℕ) (hn : 1 ≤ n) (J : ℝ) (hJ 
 
 /-- For $N\ge1$, the occupation of residues modulo $N$ that occupies $k=0$ and no other residue.
 
-Source: derived here. -/
+Source: defined here. -/
 def periodicZeroOccupation : ZMod N → Bool := fun k => decide (k = 0)
 
 /- For N ≥ 1, the configuration occupying only the periodic label k=0

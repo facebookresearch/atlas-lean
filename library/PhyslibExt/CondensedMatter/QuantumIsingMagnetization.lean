@@ -69,7 +69,7 @@ real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde c_{\bar k}^{\dagger}$, $\eta
 c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and $Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$.
 This defines the complex matrix $Q_q$.
 
-Source: derived here; the vacuum is annihilated by every $\gamma_k$, as in [G. B. Mbeng, A.
+Source: defined here; the vacuum is annihilated by every $\gamma_k$, as in [G. B. Mbeng, A.
 Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1, (66), p.
 17)][mbeng2024quantumIsing]. -/
 noncomputable def vacuum (J h : ℝ) (odd : Bool) : Operator N :=
