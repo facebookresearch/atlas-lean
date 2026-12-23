@@ -10,20 +10,6 @@ $$R_N \to \frac{\theta}{2} K_\sigma = \frac{\theta \sigma}{1 - e^{-2\sigma}} \qu
 
 where $K_\sigma$ is the [slope constant](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-slope.md). By the [probability current of the Poisson random field density](current-prf-density.md), the limiting rate $\theta K_\sigma/2$ is the current $\sigma F(x) - \frac{1}{2} F'(x)$ of the [Poisson random field density](prf-density.md) $\varphi_{\theta,\sigma}$ at every $x \in (0, 1)$, where $F(y) = y(1 - y)\, \varphi_{\theta,\sigma}(y)$.
 
-## Depends on
-
-- [Martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
-- [Kimura's fixation probability, process form](../fixation-and-absorption-in-the-wright-fisher-dif/measure-real-fixation.md)
-- [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
-- [Slope constant of Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-slope.md)
-- [Sawyer–Hartl Poisson random field density](prf-density.md)
-- [Probability current of the Poisson random field density](current-prf-density.md)
-
-## Proof depends on
-
-- [Scaled new-mutant limit at fixed α, closed-form version](../fixation-and-absorption-in-the-wright-fisher-dif/tendsto-nat-cast-mul-one-div-of-kimura-f.md)
-- [Neutral fixation probability equals the initial frequency](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-neutral.md)
-
 ## Remarks
 
 Per generation the flux is $R_N/(2N) = \mu \cdot 2N\,u_\sigma(1/(2N))$, with $\theta = 4N\mu$: the [selected origination flux](../../../molecular-evolution/selected-origination-flux/finite-size-correction.md) with $u = \mu$ and $S = 2\sigma$, whose neutral case is the [neutral origin flux](../../../molecular-evolution/neutral-substitution-expected-eventual-fixer-ori.md).
