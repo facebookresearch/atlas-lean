@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/fingerprinting-codes.md"}], "id": "af_ac636781a4ee75c97b7016bc", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/fingerprinting-codes.md"}], "id": "af_ac636781a4ee75c97b7016bc", "object": [{"location": {"declaration": "CSLibExt.Privacy.Fingerprinting.IsBUVFingerprintingSecure"}}]}

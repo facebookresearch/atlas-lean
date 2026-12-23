@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
 import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
-import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Algebra.Polynomial.Derivative
 
 
 /-!
@@ -232,7 +232,13 @@ private theorem sum_insertLast {R : Type*} [AddCommMonoid R] (n : ℕ)
         Equiv.Perm.decomposeFin.symm (p.succ, e) * finRotate (n + 1)))]
       simp only [rotated_insert]
 
-private noncomputable def firstPointsPolynomial {R : Type*} [CommRing R]
+/-- **Cycle and excedance polynomial with separated first points.** For a commutative ring $R$,
+natural numbers $n$ and $s$ and $q \in R$, this is the polynomial over $R$
+$\sum_{\sigma} q^{c(\sigma)} X^{e(\sigma)}$, summed over the permutations $\sigma$ of
+$\{0, \dots, n-1\}$ in which any two points below $s$ that lie in the same cycle are equal
+(`FirstPointsInDistinctCycles s n`); here $c(\sigma)$ is the number of cycles of $\sigma$, fixed
+points included, and $e(\sigma)$ the number of points $i$ with $\sigma(i) > i$. -/
+public noncomputable def firstPointsPolynomial {R : Type*} [CommRing R]
     (n s : ℕ) (q : R) : R[X] :=
   ∑ e : Equiv.Perm (Fin n), if FirstPointsInDistinctCycles s n e then
     C (q ^ cycleQuotientCount e) * X ^ excedanceCount n e else 0
@@ -284,7 +290,11 @@ private theorem insertLast_power_sum {R : Type*} [CommRing R] (n : ℕ)
   rw [← hc, hd']
   ring
 
-private theorem firstPointsPolynomial_succ {R : Type*} [CommRing R]
+/-- **Insertion recurrence for the separated-first-points polynomial.** Let $R$ be a commutative
+ring, $q \in R$ and $s \le n$ natural numbers, and write $P_m$ for
+`firstPointsPolynomial m s q`. Then $P_{n+1} = (q + nX) P_n + X(1-X) P_n'$, where $P_n'$ is the
+formal derivative of $P_n$. -/
+public theorem firstPointsPolynomial_succ {R : Type*} [CommRing R]
     (n s : ℕ) (hs : s ≤ n) (q : R) :
     firstPointsPolynomial (n + 1) s q =
       (C q + C (n : R) * X) * firstPointsPolynomial n s q +
@@ -325,7 +335,10 @@ private theorem firstPoints_all_iff (s : ℕ) (e : Equiv.Perm (Fin s)) :
   · rintro rfl i j _ _ hij
     exact Equiv.Perm.sameCycle_one.mp hij
 
-private theorem firstPointsPolynomial_initial {R : Type*} [CommRing R]
+/-- **Initial value of the separated-first-points polynomial.** For a commutative ring $R$, a
+natural number $s$ and $q \in R$, `firstPointsPolynomial s s q` is the constant polynomial
+$q^s$. -/
+public theorem firstPointsPolynomial_initial {R : Type*} [CommRing R]
     (s : ℕ) (q : R) : firstPointsPolynomial s s q = C (q ^ s) := by
   classical
   have hc : cycleQuotientCount (1 : Equiv.Perm (Fin s)) = s :=

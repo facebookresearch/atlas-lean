@@ -23,6 +23,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingDefs
 public import CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingMemNP
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingSatDecPolyManyOneRedThreeProcessorOneResourceScheduling
 
 @[expose] public section
 
@@ -55,14 +56,5 @@ polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
 (`Cslib.CookLevin.satDec`). `threeProcessorOneResourceScheduling_mem_NP` is proved in
 `CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingMemNP`.
 -/
-
-/-- **SAT reduces to RESOURCE CONSTRAINED SCHEDULING for one resource and three processors.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS10], comment; Garey and
-Johnson (1975). -/
-public theorem_wanted satDec_polyManyOneRed_threeProcessorOneResourceScheduling :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec threeProcessorOneResourceSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorOneResourceScheduling
