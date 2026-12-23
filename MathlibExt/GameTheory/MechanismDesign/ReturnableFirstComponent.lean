@@ -12,34 +12,43 @@ public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
-/-! # A return option between two component auctions -/
+/-!
+# Maximizers of two payoff polynomials with a return rate
+
+This module defines the polynomial `after` and proves, in `completion`, where it and a second
+polynomial `profit` attain their maxima on the unit interval, together with the exact range of an
+induced quantity `done`. They are motivated by the purchase of two complementary parts in two
+auctions with a partial return of the first price; no law, expectation or probability is defined
+here.
+-/
 
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.ReturnableFirstComponent
 
-/-- **Payoff after winning the first component.** The two parts together are worth
-one, neither alone has use, and the two rival prices are independent uniform draws
-on the unit interval. A second bid $b$ wins at the rival price; otherwise a fraction
-$r$ of the already paid first price $z$ is returned. The conditional payoff below
-includes the sunk first payment as well as this contingent reimbursement.
+/-- **A payoff polynomial with a return rate.** For a return rate $r$, a paid first price $z$
+and a second bid $b$, `after r z b` is $-z+b-b^2/2+(1-b)rz$. It is motivated by the payoff after
+winning the first of two complementary parts worth one together, when the second auction is won
+at the rival price and a lost one returns the fraction $r$ of $z$; no law, expectation or
+probability is defined here.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.2.2 and Theorem 14.2.3,
 p. 237, state the payment rule and unrestricted bidding benchmark. The return option is local. -/
 def after (r z b : ℝ) := -z + b - b ^ 2 / 2 + (1 - b) * r * z
 
-/-- **Partial reimbursement can minimize the probability of assembling both parts.**
-Allow bids and reimbursement fractions throughout the unit interval. Write the
-refund rate as $r=2u/(1+u²)$, $0≤u≤1$; this represents each rate exactly once.
-After paying $z$ the unique best second bid is $1-rz$. Bidding first with optimal
-continuation gives expected profit $x/2-x²/2+r²x³/6$ at opening bid $x$ and the
-unique best opening is $(1+u²)/2$. Actual completion then has probability
-$(1+u²)(2-u)/4$. It is one half at both extremes, strictly lower throughout the
-interior, and reaches its unique minimum $25/54$ at refund rate $3/5$.
+/-- **Unique maximizers of `after` and `profit`, and the range of `done`.** Let $I=[0,1]$,
+$R(u)=2u/(1+u^2)$ and $T(u)=(1+u^2)/2$. Then $R$ is strictly increasing on $I$ and every $r\in I$
+equals $R(u)$ for some $u\in I$. Fix $u\in I$ and put $r=R(u)$, $t=T(u)$. For every $z\in I$,
+$1-rz\in I$ is the unique maximizer of $b\mapsto$ `after r z b` on $I$. Moreover $t\in I$ is the
+unique maximizer on $I$ of `profit r x` $=x/2-x^2/2+r^2x^3/6$. Finally `done u` $=t-rt^2/2$
+equals $(1+u^2)(2-u)/4$; it is at least $25/54$, with equality exactly when $r=3/5$, and at most
+$1/2$, with equality exactly when $u=0$ or $u=1$. These statements are motivated by the
+two-auction purchase described in the module docstring; no law, expectation or probability is
+defined here.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.2.2 and Theorem 14.2.3,
-p. 237, concern an unrestricted single item. The sequential purchase conclusions are proved here. -/
+p. 237, concern an unrestricted single item. These maximizers and bounds are proved here. -/
 theorem completion :
     let I := Set.Icc (0 : ℝ) 1; let R := fun u : ℝ => 2 * u / (1 + u ^ 2)
     let T := fun u : ℝ => (1 + u ^ 2) / 2
