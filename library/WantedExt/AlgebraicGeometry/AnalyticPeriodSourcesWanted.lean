@@ -45,9 +45,6 @@ open UntiltingSheafSources WittStructuralScalarBindings SheafLocalGeneratorLocal
 
 variable (p : ℕ) [Fact p.Prime]
 
-/-- Realize the original field, integers, topology and all-rank Spa points. -/
-public def_wanted baseRealization (K : BaseField p) : BaseRealization p K
-
 section AnalyticSpace
 
 variable (X : AnalyticAdicSpace p) (hX : AnalyticProObjectSites.IsLocallyNoetherian p X)
