@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-fourier/mode-phase-conj.md"}], "id": "af_7073f7604786bda4881d8e65", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingFourier.modePhase_conj"}}]}

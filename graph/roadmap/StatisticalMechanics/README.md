@@ -42,6 +42,7 @@ for the Ising model.
 - [Nonequilibrium fluctuation relations](nonequilibrium-fluctuation-relations/README.md)
 - [Renormalization group, scaling, and mean-field theory](renormalization-group-and-mean-field/README.md)
 - [Ensembles, thermodynamic limit, and Gibbs specifications](ensembles-and-thermodynamic-limit/README.md)
+- [Unsorted yet](not-yet-classified/README.md)
 - [Continuous-symmetry lattice models and continuum gases](continuous-spin-and-continuum-models/README.md)
 - [Disordered elastic systems, depinning, and the random-field Ising model](disordered-elastic-systems-and-rfim/README.md)
 - [Quantum statistical mechanics](quantum-statistical-mechanics/README.md)
