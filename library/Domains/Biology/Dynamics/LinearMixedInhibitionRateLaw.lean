@@ -5,11 +5,20 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.MichaelisMenten
 public import Mathlib.Basic.ENNReal.Inv
+
+import Mathlib.Tactic.FieldSimp
+
+/-!
+# Linear mixed-inhibition kinetics
+
+The operational rate law in free substrate and inhibitor concentrations, its apparent
+Michaelis–Menten constants, and the classification of cases by the inhibition constants.
+-/
 
 @[expose] public section
 
@@ -88,7 +97,7 @@ A. Pesaresi, "Mixed and non-competitive enzyme inhibition: underlying mechanisms
 mechanistic irrelevance of the formal two-site model", Journal of Enzyme Inhibition and
 Medicinal Chemistry 38(1) (2023), 2245168, Introduction and Results, Case I,
 https://doi.org/10.1080/14756366.2023.2245168. -/
-public theorem_wanted linearMixedRate_spec (V Km : ℝ) (Kic Kiu : ℝ≥0∞)
+public theorem linearMixedRate_spec (V Km : ℝ) (Kic Kiu : ℝ≥0∞)
     (hV : 0 < V) (hKm : 0 < Km) (hKic : 0 < Kic) (hKiu : 0 < Kiu)
     (s i : ℝ) (hs : 0 ≤ s) (hi : 0 ≤ i) :
     inhibitorRatio ⊤ i = 0 ∧
@@ -105,6 +114,42 @@ public theorem_wanted linearMixedRate_spec (V Km : ℝ) (Kic Kiu : ℝ≥0∞)
     (IsPureNoncompetitive Kic Kiu → IsMixed Kic Kiu) ∧
     (IsMixed Kic Kiu ↔ IsPredominantlyCompetitive Kic Kiu ∨
       IsPureNoncompetitive Kic Kiu ∨ IsPredominantlyUncompetitive Kic Kiu) ∧
-    (HasNoInhibition Kic Kiu → linearMixedRate V Km Kic Kiu s i = mmRate V Km s)
+    (HasNoInhibition Kic Kiu → linearMixedRate V Km Kic Kiu s i = mmRate V Km s) := by
+  have htop : inhibitorRatio ⊤ i = 0 := by simp [inhibitorRatio]
+  have hratio (K : ℝ≥0∞) : inhibitorRatio K i = i / K.toReal := by
+    rw [inhibitorRatio, ENNReal.toReal_inv, div_eq_mul_inv]
+  have hfactor (K : ℝ≥0∞) (hK : 0 < K) : 0 < inhibitorFactor K i := by
+    rcases lt_or_eq_of_le (le_top : K ≤ ⊤) with hfin | heq
+    · rw [inhibitorFactor, hratio]
+      exact add_pos_of_pos_of_nonneg zero_lt_one
+        (div_nonneg hi (ENNReal.toReal_pos_iff.mpr ⟨hK, hfin⟩).le)
+    · rw [inhibitorFactor, heq, htop, add_zero]
+      exact zero_lt_one
+  have hfC := hfactor Kic hKic
+  have hfU := hfactor Kiu hKiu
+  have hKmC := mul_pos hKm hfC
+  have hden := add_pos_of_pos_of_nonneg hKmC (mul_nonneg hs hfU.le)
+  have hAppKm : 0 < apparentKm Km Kic Kiu i := div_pos hKmC hfU
+  refine ⟨htop, fun K _ _ ↦ hratio K, rfl, hden, div_pos hV hfU, hAppKm, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold mmRate
+    apply (eq_div_iff (add_pos_of_pos_of_nonneg hAppKm hs).ne').2
+    unfold linearMixedRate apparentV apparentKm
+    field_simp [hden.ne', hfU.ne']
+  · unfold apparentV apparentKm
+    field_simp [hfU.ne', hKm.ne', hfC.ne']
+  · rintro ⟨rfl, h⟩
+    exact ⟨h, h⟩
+  · constructor
+    · rintro ⟨hc, hu⟩
+      rcases lt_trichotomy Kic Kiu with h | h | h
+      · exact Or.inl ⟨h, hu⟩
+      · exact Or.inr (Or.inl ⟨h, hc⟩)
+      · exact Or.inr (Or.inr ⟨h, hc⟩)
+    · rintro (⟨h, hu⟩ | ⟨rfl, h⟩ | ⟨h, hc⟩)
+      · exact ⟨h.trans hu, hu⟩
+      · exact ⟨h, h⟩
+      · exact ⟨hc, h.trans hc⟩
+  · rintro ⟨rfl, rfl⟩
+    simp [linearMixedRate, inhibitorFactor, htop, mmRate]
 
 end WantedExt.Biology.LinearMixedInhibitionWanted
