@@ -44,15 +44,7 @@ open ArithmeticFunction Finsupp Finset
 namespace MetaMathlibExt
 namespace vonMangoldtFermat_eq_multinomial
 
-open mobiusFermat_mul_factorial_eq_squarefree_part
-
-private theorem single_le_of_mem {d : Index →₀ ℕ} {i : Index} (hi : i ∈ d.support) :
-    single i 1 ≤ d :=
-  Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hi))
-
-private theorem sub_single_add {d : Index →₀ ℕ} {i : Index} (hi : i ∈ d.support) :
-    d - single i 1 + single i 1 = d :=
-  tsub_add_cancel_of_le (single_le_of_mem hi)
+open FermatSemigroup mobiusFermat_mul_factorial_eq_squarefree_part
 
 -- The term with second factor one survives for a general weight. All other contributing
 -- pairs remove one Mersenne factor, since the exponent bounds exclude the factor 63.
@@ -116,10 +108,6 @@ private theorem sum_divisors {R : Type*} [Semiring R]
     rw [show fermatUnitFunction (e i).2 = 1 from
       fermatUnitFunction_two_pow_sub_one (le_trans (by decide) i.2.1), mul_one]
 
-private theorem degree_sub_single {d : Index →₀ ℕ} {i : Index} (hi : i ∈ d.support) :
-    (d - single i 1).degree + 1 = d.degree := by
-  simpa only [map_add, Finsupp.degree_single] using congrArg Finsupp.degree (sub_single_add hi)
-
 private theorem restriction_sub_single {d : Index →₀ ℕ} (hd : d two ≤ 1 ∨ d three = 0)
     (i : Index) : ((d - single i 1 : Index →₀ ℕ) two) ≤ 1 ∨
       ((d - single i 1 : Index →₀ ℕ) three) = 0 := by
@@ -173,12 +161,6 @@ private theorem inverse_mul_factorials (μ : ArithmeticFunction ℤ) (hμ : μ *
 termination_by d.degree
 decreasing_by omega
 
-private theorem log_value (d : Index →₀ ℕ) :
-    Real.log (value d : ℕ) = ∑ i ∈ d.support, (d i : ℝ) * Real.log (mersenne i) := by
-  rw [value, Nat.cast_finsuppProd]
-  simp_rw [Finsupp.prod, Nat.cast_pow, Real.log_prod
-    (fun i _ => pow_ne_zero _ (Nat.cast_ne_zero.mpr (gen_pos i).ne')), Real.log_pow]
-
 private theorem convolution (μ : ArithmeticFunction ℤ) (hμ : μ * fermatUnitFunction = 1)
     (d : Index →₀ ℕ) (hd : d two ≤ 1 ∨ d three = 0) :
     ((μ : ArithmeticFunction ℝ) * (fermatUnitFunction : ArithmeticFunction ℝ).pmul log)
@@ -210,7 +192,8 @@ private theorem convolution (μ : ArithmeticFunction ℤ) (hμ : μ * fermatUnit
 
 end vonMangoldtFermat_eq_multinomial
 
-open mobiusFermat_mul_factorial_eq_squarefree_part vonMangoldtFermat_eq_multinomial in
+open FermatSemigroup mobiusFermat_mul_factorial_eq_squarefree_part
+  vonMangoldtFermat_eq_multinomial in
 /-- **Multinomial formula for the Möbius–Fermat function.** Let $u_M$ be the Fermat unit function
 and let $\mu_M$ be an integer-valued arithmetic function with $\mu_M * u_M = \varepsilon$, where
 $*$ is Dirichlet convolution and $\varepsilon$ is its identity, with $\varepsilon(1) = 1$ and
@@ -247,7 +230,8 @@ public theorem mobiusFermat_eq_multinomial (μ : ArithmeticFunction ℤ)
     Finsupp.prod_subtypeDomain_index (h := fun (_ m : ℕ) => (m.factorial : ℚ)) hf,
     Finsupp.sum_subtypeDomain_index (h := fun (_ m : ℕ) => m) hf] using hq
 
-open mobiusFermat_mul_factorial_eq_squarefree_part vonMangoldtFermat_eq_multinomial in
+open FermatSemigroup mobiusFermat_mul_factorial_eq_squarefree_part
+  vonMangoldtFermat_eq_multinomial in
 /-- **Multinomial formula for the von Mangoldt–Fermat function.** Let $u_M$ be the Fermat unit
 function, and let $\mu$ be an integer-valued arithmetic function with $\mu * u_M = \varepsilon$,
 where $*$ is Dirichlet convolution and $\varepsilon$ is its identity (so $\mu$ is the
