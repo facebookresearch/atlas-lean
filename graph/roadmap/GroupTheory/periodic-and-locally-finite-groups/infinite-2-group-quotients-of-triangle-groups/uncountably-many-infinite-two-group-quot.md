@@ -1,6 +1,7 @@
 # Wiegold's question on 2-group quotients of the (2, 4, 8) triangle group (Kourovka 16.101)
 
-The statement that there are an uncountable index set $I$ and normal subgroups $N_i$ of
-$\Gamma = \langle x, y \mid x^2 = y^4 = (xy)^8 = 1 \rangle$, for $i \in I$, such that every
-quotient $\Gamma / N_i$ is an infinite $2$-group (a group in which every element has order a
-power of $2$), and $\Gamma / N_i \cong \Gamma / N_j$ only when $i = j$.
+Let $\Gamma$ be the group with generators $x$ and $y$ and defining relations $x^2 = 1$, $y^4 = 1$
+and $(xy)^8 = 1$. The assertion is that $\Gamma$ has a family of normal subgroups $N_i$, indexed by
+an uncountable set $I$, with two properties. First, for each $i \in I$ the group $\Gamma / N_i$ is
+infinite and all its elements have order a power of $2$. Second, for distinct $i, j \in I$ the
+groups $\Gamma / N_i$ and $\Gamma / N_j$ are not isomorphic.
