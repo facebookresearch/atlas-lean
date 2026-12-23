@@ -22,7 +22,7 @@ The shape of the cutoff set does not enter the norm. This is a cutoff of the out
 
 - [Fourier realization of the negative Laplacian](../free-laplacian/fourier-realization-of-the-negative-laplacian.md): the free resolvent is the Fourier multiplier with symbol $(|\xi|^2+\kappa^2)^{-1}$.
 - [Multiplication operator on $L^2$](../multiplication-operators-on-l/lp-mul-clm.md): the spatial cutoff is multiplication by $\mathbf 1_\Omega$.
-- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): compact operators.
+- [Compact operators as a closed star ideal](../../compact-and-fredholm/calkin/compact-endomorphism-closed-star-ideal.md): compact operators.
 - [Operators determined by square-integrable kernels](operators-and-kernel-norms.md): the Hilbert–Schmidt norm.
 
 ## Proof depends on
