@@ -2,6 +2,7 @@
 
 - [Locating a point on a flat torus from one heat record](locating-a-point-on-a-flat-torus-from-one-heat-record.md)
 - [Observability Gramian of a time-varying linear system](observability-gramian-time-varying.md)
+- [Admissible sensor traces of a semibounded unitary group](admissible-sensor-traces-of-a-semibounded-unitary-group.md)
 - [Observability of discrete-time linear systems over a finite horizon](observability-rank-condition-discrete-time.md)
 - [A planar observation of the free wave determines the even part of its initial velocity](planar-wave-observations-determine-the-even-velocity.md)
 - [Recovering circle heat data from late intensity samples](recovering-circle-heat-data-from-late-intensity-samples.md)
