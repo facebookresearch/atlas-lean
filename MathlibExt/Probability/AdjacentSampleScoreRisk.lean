@@ -13,7 +13,11 @@ public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# Risk of overlapping pair scores
+# A moment recursion for sums of adjacent-pair scores
+
+For weights `p` on a finite type and a score `g` on pairs, `moments` is a first-step recursion for
+a pair of real numbers, and `risk` computes their `p`-averages when `p` is nonnegative with total
+one. The module defines no random sequence, law or expectation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, pp. 68–69. Vadhan considers
@@ -26,25 +30,24 @@ namespace MathlibExt.Probability.AdjacentSampleScoreRisk
 open Finset
 variable {I : Type*} [Fintype I]
 
-/-- **First two moments of a running pair score.** Given a starting observation,
-take $n$ further independent observations with common finite law $p$. Accumulate the
-score $g$ on each adjacent pair. The result contains its conditional mean and raw second
-moment; successive pair scores share their middle observation.
+/-- **A first-step recursion for adjacent-pair scores.** `moments p g 0 i` is `(0, 0)`. For
+`n + 1`, with `(m₁ j, m₂ j) = moments p g n j`, the first component is
+$\sum_j p_j\,(g(i,j)+m_1(j))$ and the second is $\sum_j p_j\,(g(i,j)^2+2g(i,j)\,m_1(j)+m_2(j))$.
+No hypothesis on the weights $p$ is needed for the definition.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, pp. 68–69. Vadhan studies
-sample averages and second moments. This model scores overlapping pairs of observations. -/
+sample averages and second moments. This recursion is defined here. -/
 noncomputable def moments (p : I → ℝ) (g : I → I → ℝ) : ℕ → I → ℝ × ℝ
   | 0,_ => (0,0)
   | n+1,i => (∑ j,p j*(g i j+(moments p g n j).1),
     ∑ j,p j*((g i j)^2+2*g i j*(moments p g n j).1+(moments p g n j).2))
 
-/-- **Risk of overlapping pair scores and its zero-growth case.** For a finite iid
-sequence assume the score of one pair has mean zero. Write $e$ for its second moment
-and $c$ for the product moment of neighboring pair scores. The sum over $n+1$ pairs has
-mean zero and second moment $e+n(e+2c)$. The coefficient $e+2c$ is nonnegative and
-vanishes exactly when the score on every supported pair equals the difference of the
-two row means.
+/-- **Averages of the moment recursion and its zero-growth case.** Let $p$ be nonnegative
+weights with total one, write $E f=\sum_i p_i f(i)$ and $r(i)=E\,g(i,\cdot)$, and assume
+$E\,r=0$. Put $e=E_iE_j\,g(i,j)^2$, $c=E_iE_j\,g(i,j)\,r(j)$ and $D=e+2c$. For every $n$, the
+$p$-averages of the two components of `moments p g (n+1)` are $0$ and $e+nD$. Moreover $D\ge0$,
+and $D=0$ exactly when $g(i,j)=r(i)-r(j)$ for all $i,j$ of positive weight.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, pp. 68–69. Vadhan gives
