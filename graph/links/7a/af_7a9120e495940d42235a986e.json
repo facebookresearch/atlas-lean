@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/operational-semantics-of-the-simply-typed-lambda/normal-form.md"}], "id": "af_7a9120e495940d42235a986e", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Step.NormalForm"}}]}

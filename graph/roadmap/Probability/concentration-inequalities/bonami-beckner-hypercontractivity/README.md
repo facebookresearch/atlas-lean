@@ -4,6 +4,7 @@
 - [The two-point Bonami inequality](the-two-point-bonami-inequality/README.md)
 - [Comparing exponential decay rates](comparing-exponential-decay-rates/README.md)
 - [The p-biased two-point inequality, reduced to one variable](the-p-biased-two-point-inequality-reduced-to-one/README.md)
+- [Comparing uniform L^p norms on the Boolean cube](comparing-uniform-l-p-norms-on-the-boolean-cube/README.md)
 - [Integrating a noise-stability bound over the noise parameter](integrating-a-noise-stability-bound-over-the-noi/README.md)
 - [A log-Sobolev inequality on the two-point space](a-log-sobolev-inequality-on-the-two-point-space/README.md)
 - [The one-variable p-biased inequality from a pointwise bound](the-one-variable-p-biased-inequality-from-a-poin/README.md)
@@ -30,5 +31,5 @@
 ## Related topics
 
 - [Structure theorems for Boolean functions](../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/README.md): FKN and Friedgut's junta theorem, whose proofs rest on the Bonami Lemma and small-set expansion.
-- [Kahn–Kalai–Linial inequality](../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/README.md): the best-known application of hypercontractivity on the cube.
+- [Kahn–Kalai–Linial inequality](../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/README.md): the best-known application of hypercontractivity on the cube.
 - [Influences and the noise operator on the Boolean cube](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/README.md): the noise operator $T_\rho$ and its Fourier description.

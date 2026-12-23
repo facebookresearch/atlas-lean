@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/cumomer-labeling-networks/copy-node.md"}], "id": "af_d1489fd604c838b6ec4aed52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.copyNode"}}]}

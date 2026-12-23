@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/decode-eq-some-iff.md"}], "id": "af_357d00472c40b0827fb5841d", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.decode_eq_some_iff"}}]}

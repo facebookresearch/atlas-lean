@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/perfect-recall-on-decision-occurrences/own-past.md"}], "id": "af_ce4f77abf21488e2950cdc6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExtensiveFormGame.ownPast"}}]}

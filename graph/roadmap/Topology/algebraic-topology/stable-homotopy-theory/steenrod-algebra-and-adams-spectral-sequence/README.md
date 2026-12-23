@@ -22,3 +22,7 @@ This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dua
 - [First stable homotopy group of spheres and Hopf map](first-stable-stem-hopf-map.md)
 - [Second stable homotopy group of spheres](second-stable-stem-eta-squared.md)
 - [Third stable homotopy group of spheres and quaternionic Hopf map](third-stable-stem-quaternionic-hopf.md)
+- [Adams E-infinity identification for towers with trivial homotopy limit](adams-e-infinity-filtration-quotient.md)
+- [Mod-p Adams spectral sequence under p-adic completion](p-adic-completion-adams-spectral-sequence.md)
+- [Homotopy limit of Adams towers for connective finite p-group spectra](connective-finite-p-group-adams-tower-limit.md)
+- [Adams E-infinity term for spectra of finite type](adams-spectral-sequence-e-infinity-identification.md)

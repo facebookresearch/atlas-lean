@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/reciprocal-simple-cubic.md"}], "id": "af_9180beb56a953223e7ecef68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.reciprocal_simpleCubic"}}]}

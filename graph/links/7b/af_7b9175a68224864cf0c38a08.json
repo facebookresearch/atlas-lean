@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/tree-comparison-and-phylogeny/within-budget.md"}], "id": "af_7b9175a68224864cf0c38a08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ParentChildConsensus.WithinBudget"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/network-calculus/the-backlog-bound.md"}], "id": "af_9d65534349dd862bb857d332", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "Cslib.Algorithms.Networking.NetworkCalculus.backlog_le_vdev", "relation": "variant"}]}}}

@@ -28,7 +28,7 @@ The blockwise distance is a filter: in experiments on mitochondrial DNA, the rot
 
 ## Depends on
 
-- [q-gram (seed) filtering lemma for approximate matching](../q-gram-filtering-lemma-for-approximate-matching.md)
+- [q-gram (seed) filtering lemma for approximate matching](../q-gram-filtering-and-approximate-matching/q-gram-filtering-lemma-for-approximate-matching.md)
 
 ## Sources
 

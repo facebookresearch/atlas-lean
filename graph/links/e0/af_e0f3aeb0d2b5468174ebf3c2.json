@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/balance-of-signed-graphs/exists-side-iff-forall-is-cycle-even.md"}], "id": "af_e0f3aeb0d2b5468174ebf3c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.exists_side_iff_forall_isCycle_even"}}]}

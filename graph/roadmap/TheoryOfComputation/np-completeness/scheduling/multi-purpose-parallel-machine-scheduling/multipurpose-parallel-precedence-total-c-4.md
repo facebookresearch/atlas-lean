@@ -16,7 +16,7 @@ The proof has two independent parts: [`PMPM|prec; pᵢ = 1|∑Cᵢ` belongs to N
 - [`PMPM|prec; pᵢ = 1|∑Cᵢ` belongs to NP](multipurpose-parallel-precedence-total-c-4-2.md)
 - [SAT reduces to `PMPM|prec; pᵢ = 1|∑Cᵢ`](sat-dec-poly-many-one-red-multipurpose-p-3.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-03/cmp-out.md"}], "id": "af_9d519713a8776c161cc3fd3e", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.cmpOut"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/bondareva-shapley-theorem/is-core-allocation-iff-sum-le.md"}], "id": "af_5f5b5b46e65029ca238d2bc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BondarevaShapleyWanted.isCoreAllocation_iff_sum_le"}}]}

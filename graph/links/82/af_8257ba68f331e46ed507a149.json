@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-contraction/homotopy-id-const-last.md"}], "id": "af_8257ba68f331e46ed507a149", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.stdSimplex.homotopyIdConstLast"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/gr-bner-bases/span-eq.md"}], "id": "af_f19861aeefe0c9c17816fbb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MvPolynomial.GroebnerBasis.IsGroebnerBasis.span_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/power-series-quotients-and-subrings/exists-ring-equiv-adic-completion-quotie.md"}], "id": "af_b2e04204b1c4d8402a2adc8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PowerSeries.exists_ringEquiv_adicCompletion_quotient_span_X_sub_C"}}]}

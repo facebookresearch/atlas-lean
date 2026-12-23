@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/unitary-hom-classes/has-liftable-representative.md"}], "id": "af_3ac4bd98b340d952da2c6ba2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtension.UnitaryHomClasses.HasLiftableRepresentative"}}]}

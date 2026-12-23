@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/eq-rationalizable-set-of-is-strict-delet.md"}], "id": "af_feeb39bcfb5ab1e0d6088bc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.eq_rationalizableSet_of_isStrictDeletionTerminal"}}]}
