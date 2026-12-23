@@ -127,4 +127,25 @@ private theorem squarefree_short_interval :
     show ((N : ℝ) - (N - 2)) / 2 = 1 by ring,
     show (1 / (2 : ℝ) + 1 / 16) = 9 / 16 by norm_num] using hbound
 
+-- Above degree N the first term vanishes, so the bound controls the main term alone.
+example (N : ℕ) : (2 : ℝ) ^ N / (1 - 1 / 2) * (2 : ℝ) ^ (-((N + 1 : ℕ) : ℝ)) ≤
+    2 / (2 - 1) * (2 : ℝ) ^ ((1 / 2 : ℝ) * N) * (2 : ℝ) ^ (-(1 / 2 : ℝ) * ((N + 1 : ℕ) : ℝ)) := by
+  have h := sieveTerm_error_le (q := 2) (s := 1 / 2) (by norm_num) (by norm_num)
+    (by norm_num) N (N + 1)
+  rw [ite_eq_right (show ¬ N + 1 ≤ N by omega), zero_sub, abs_neg,
+    abs_of_nonneg (by positivity)] at h
+  exact h
+
+-- For squarefree polynomials the sieve exponent lies strictly between 1/2 and 1.
+example : ∃ s : ℝ, 1 / 2 < s ∧ s < 1 := by
+  obtain ⟨s, _, hs1, hsk, _⟩ := exists_sieve_exponent (fun _ : (ZMod 2)[X] => 2)
+    (fun _ _ _ => le_rfl) (ε := 1) one_pos
+  rw [kappaMin_const] at hsk
+  push_cast at hsk
+  exact ⟨s, by linarith, hs1⟩
+
+-- A monic polynomial has exactly one factorization into one monic factor.
+example : monicDivisorCount 1 (X : (ZMod 2)[X]) = 1 :=
+  monicDivisorCount_one_left monic_X
+
 end MathlibExtTest.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO
