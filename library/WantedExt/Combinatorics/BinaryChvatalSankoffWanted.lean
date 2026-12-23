@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Combinatorics.BinaryChvatalSankoff
+public import CSLibExt.Combinatorics.BinaryChvatalSankoffDancikLowerBoundWanted
 
 /-!
 # Catalogue bounds for the binary Chvátal–Sankoff constant
@@ -22,6 +23,8 @@ The terminating decimals in the requested bounds are exact rational endpoints, a
 frozen catalogue. The catalogue's additional `0.79970` claim is explicitly AI and computer
 assisted (unverified). Its proposition is recorded separately; no proof or current resolution
 status is asserted. Historical computational certificates are not replayed here.
+
+Proved targets (`dancikLowerBound_wanted`) are re-exported via the module header above.
 -/
 
 @[expose] public section
@@ -41,13 +44,6 @@ def dancikPatersonUpperBound : Prop :=
 Chvátal–Sankoff constant $C_{31a}$ is at most $0.826280$. -/
 def luekerUpperBound : Prop :=
   C31a ≤ (826280 : ℝ) / 1000000
-
-/-- **Statement of Dančík's lower bound.** The proposition that the binary Chvátal–Sankoff
-constant $\gamma$ satisfies $0.773911 \le \gamma$. Here $\gamma$ is the limit inferior, as
-$n \to \infty$, of $\mathbb{E}[L_n]/n$, where $L_n$ is the length of a longest common
-subsequence of two independent uniformly random binary strings of length $n$. -/
-def dancikLowerBound : Prop :=
-  (773911 : ℝ) / 1000000 ≤ C31a
 
 /-- **Statement of Lueker's lower bound.** The proposition that the binary
 Chvátal–Sankoff constant $C_{31a}$ is at least $0.788071$. -/
@@ -85,15 +81,6 @@ constant $C_{31a}$ is at most $0.826280$.
 Source: Lueker (2009), catalogue computer-assisted upper bound `0.826280`.
 Known literature result; its proof and certificate are not supplied here. -/
 theorem_wanted luekerUpperBound_wanted : luekerUpperBound
-
-/-- **Dančík's lower bound for the binary Chvátal–Sankoff constant.** The binary
-Chvátal–Sankoff constant $\gamma$ satisfies $0.773911 \le \gamma$, where $\gamma$ is the limit
-inferior, as $n \to \infty$, of $\mathbb{E}[L_n]/n$ and $L_n$ is the length of a longest common
-subsequence of two independent uniformly random binary strings of length $n$.
-
-Source: Dančík (1994), catalogue computer-assisted lower bound `0.773911`.
-Known literature result; its proof and certificate are not supplied here. -/
-theorem_wanted dancikLowerBound_wanted : dancikLowerBound
 
 /-- **Lueker's lower bound for the binary Chvátal–Sankoff constant.** For each $n$, let $E_n$ be
 the expected length of a longest common subsequence of two independent uniformly random binary
