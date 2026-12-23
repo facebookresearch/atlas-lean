@@ -37,7 +37,7 @@ This is Brucker's MPM flow shop with `m = 2` machines and the total completion t
 The instance type (a FLOW-SHOP SCHEDULING instance `(r, jobs, K)` and the machine sets), the
 MPM well-formedness condition (here with `m = 2`) and the schedule conditions are reused from
 `CSLibExt.Complexity.NPComplete.MPMFlowShopThreeMachinesDefs`. As in
-`WantedExt.Complexity.NPComplete.TwoProcessorFlowShopMeanFlowTimeWanted`, two operations on the
+`CSLibExt.Complexity.NPComplete.TwoProcessorFlowShopMeanFlowTimeDefs`, two operations on the
 same machine also get different start times (Garey and Johnson's one-processor schedules are
 one-to-one); for operations of positive length this already follows from non-overlap, and it
 keeps zero-length operations from sharing a start time and lowering the sum.
