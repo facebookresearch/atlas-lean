@@ -52,15 +52,6 @@ open DiscreteGModules
 public def_wanted source_absolute_galois_compact (K : Type) [Field K] :
     CompactSpace (Field.absoluteGaloisGroup K)
 
-/-- For a field $K$ such that the category of discrete modules over its absolute Galois group
-$G_K$ has enough injectives: an isomorphism of abelian groups between two constructions of
-$H^2(G_K, (K^{\mathrm{sep}})^\times)$ (`InjectiveRealizationComparison`), from the degree-two
-cohomology of the total right derived functor of $G_K$-invariants on the bounded below derived
-category (`AxiomDerivedH2`) to the second right derived functor of $G_K$-invariants computed by
-injective resolutions (`DerivedH2`), both applied to the units of the separable closure. -/
-public def_wanted source_injective_realization (K : Type) [Field K]
-    [EnoughInjectives (ContinuousGModule.{0, 0} (Field.absoluteGaloisGroup K))] :
-    InjectiveRealizationComparison K
 
 /-- Every actual native two-cocycle has a finite Galois geometric Čech realization.
 The same actual cover is used for its section, cochain and triple-point values. -/
@@ -296,9 +287,6 @@ public theorem_wanted completed_evaluation_on_cycles
 private def check_source_absolute_galois_compact (K : Type) [Field K] :
     DefWanted (CompactSpace (Field.absoluteGaloisGroup K)) := source_absolute_galois_compact K
 
-private def check_source_injective_realization (K : Type) [Field K]
-    [EnoughInjectives (ContinuousGModule.{0, 0} (Field.absoluteGaloisGroup K))] :
-    DefWanted (InjectiveRealizationComparison K) := source_injective_realization K
 
 private def check_source_geometric_cocycle_realization (K : Type) [Field K]
     (c : TwoCocycles K) : DefWanted (GeometricCocycleRealization K c) :=
