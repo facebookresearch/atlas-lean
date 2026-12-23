@@ -23,6 +23,7 @@ nonzero on $\operatorname{Re}(s) \ge k$.
 - [Primitive forms of type (k, ε) on Γ₀(N)](primitive-forms-of-type-k-epsilon.md)
 - [Hecke recurrence](hecke-recurrence.md)
 - [A Hecke eigenform of type (k, ε) has the eigenvalues of a primitive form](eigenforms-have-the-eigenvalues-of-a-primitive-form.md)
+- [Euler product of an absolutely convergent Dirichlet series with multiplicative coefficients](euler-product-of-a-multiplicative-dirichlet-series.md)
 - [Hecke relations and Euler product of a primitive form](euler-product-of-a-primitive-form.md)
 - [Square of Li's Atkin–Lehner operator at a prime dividing the level once](square-of-li-s-atkin-lehner-operator.md)
 - [Absolute values of the eigenvalues of a primitive form at the primes dividing the level](eigenvalues-of-a-primitive-form-at-primes-dividing-the-level.md)
