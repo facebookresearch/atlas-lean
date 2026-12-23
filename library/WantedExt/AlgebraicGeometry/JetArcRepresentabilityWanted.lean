@@ -11,18 +11,15 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.JetArcFunctors
 
 /-!
-# Representing the actual jet and formal arc functors
+# Finite-type representation of the jet functor
 
-Ein--Mustata, arXiv:math/0612862, equation (2.1), Proposition 2.2,
-Remark 2.4 and section 3. The coefficient equations and nilpotent-open
-gluing of Proposition 2.2 work over any field; algebraic closure is not
-used in that construction. The endpoint retains finite type over a field.
+For a finite-type scheme over a field, `jetScheme` asks for a finite-type scheme
+representing maps from test schemes thickened by the order-`n` disc.
 
-The functors, nilpotent discs and their restriction maps are already
-fixed native constructions. The requests supply representing schemes
-for the jet and arc functors. An arc scheme is not required to have
-finite type. This does not request generic scheme gluing or generic
-polynomial-ring/derived-limit constructors again.
+## References
+
+* [L. Ein and M. Mustață, *Jet schemes and singularities*
+  (equation (2.1), Proposition 2.2)][ein-mustata-jet-schemes] (not read; unverified).
 -/
 
 @[expose] public noncomputable section
@@ -38,9 +35,5 @@ universe u
 public def_wanted jetScheme (k : Type u) [Field k] (X : OverBase k)
     (finite : IsFiniteTypeOverBase k X) (n : ℕ) :
     {M : JetModel k n X // IsFiniteTypeOverBase k M.scheme}
-
-/-- The formal compatible jet limit is represented by an actual scheme. -/
-public def_wanted arcScheme (k : Type u) [Field k] (X : OverBase k)
-    (finite : IsFiniteTypeOverBase k X) (jets : ∀ n : ℕ, JetModel k n X) : ArcModel k X
 
 end WantedExt.AlgebraicGeometry.JetArcRepresentability
