@@ -8,6 +8,7 @@ Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, 
 - [The classes P, NP and coNP](the-classes-p-np-and-conp/README.md)
 - [Mahaney's theorem](mahaney-s-theorem/README.md)
 - [Time and space complexity classes](time-and-space-complexity-classes/README.md)
+- [Encoded quantum circuit semantics](encoded-quantum-circuit-semantics/README.md)
 - [Containments between time and space classes](containments-between-time-and-space-classes/README.md)
 - [Parameterized complexity](parameterized-complexity/README.md)
 - [Polynomial hierarchy](polynomial-hierarchy/README.md)
