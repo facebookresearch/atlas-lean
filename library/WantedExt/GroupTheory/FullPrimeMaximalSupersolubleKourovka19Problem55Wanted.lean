@@ -18,8 +18,8 @@ length, the rank, and the `p`-length of `G` if `G` is soluble.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.GroupTheory.FullPrimeMaximalSupersolubleKourovka19Problem55
 public import MathlibExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.RankUnbounded
 
 @[expose] public section
 
@@ -45,21 +45,12 @@ also gives unbounded Prüfer rank (the largest number of generators a subgroup n
 most `1` means normal subgroups `N ≤ M` with `N` a `p'`-group, `M / N` a `p`-group and `G / M` a
 `p'`-group.
 
-The three targets in this module state that every non-abelian simple group occurs in (a) and that
-the rank is unbounded and the `p`-length is at most `1` in (b). They use the shared definitions
-`IsChiefFactor` and `IsCompositionFactor`.
+`MathlibExt.GroupTheory.RankUnbounded` proves the unboundedness of the rank in (b).
+The two targets in this module state that every non-abelian simple group occurs in (a) and that
+the `p`-length is at most `1` in (b).
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared
-
-/-- **Chief factor of rank above a bound.** A group $G$ has a chief factor of rank greater than a
-natural number $r$ when there are a chief factor $A / B$ of $G$, a prime $p$ and a natural number
-$k > r$ such that the index $[A : B]$ equals $p^k$.
-
-A chief factor of a finite soluble group is an elementary abelian $p$-group, of rank $k$ when its
-order is $p^k$. -/
-def HasChiefFactorRankGT (G : Type*) [Group G] (r : ℕ) : Prop :=
-  ∃ A B : Subgroup G, IsChiefFactor A B ∧ ∃ p k : ℕ, p.Prime ∧ B.relIndex A = p ^ k ∧ r < k
 
 /-- **Groups of p-length at most one.** For a natural number $p$, a group $G$ has $p$-length at
 most $1$ when there are normal subgroups $N \le M$ of $G$ such that $N$ is finite of order not
@@ -80,15 +71,6 @@ def everyNonabelianSimpleGroupOccurs : Prop :=
   ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → (∃ a b : S, a * b ≠ b * a) →
     ∃ (G : Type) (_ : Group G) (_ : Finite G), MaximalFullPrimeSupersoluble G ∧
       IsCompositionFactor S G
-
-/-- **Unbounded chief-factor rank under Monakhov's condition (the claim).** The statement that for
-every natural number $r$ there is a finite soluble group $G$ satisfying Monakhov's condition
-(every maximal subgroup $M$ of $G$ with $\pi(M) = \pi(G)$ is supersoluble, where $\pi(X)$ is the
-set of prime divisors of $|X|$) that has a chief factor $A/B$ of order $p^k$ for some prime $p$
-and some $k > r$. This is the answer to Kourovka 19.55(b) for the rank. -/
-def rankUnbounded : Prop :=
-  ∀ r : ℕ, ∃ (G : Type) (_ : Group G) (_ : Finite G), Group.IsSolvable G ∧
-    MaximalFullPrimeSupersoluble G ∧ HasChiefFactorRankGT G r
 
 /-- **Kourovka 19.55(b) (Monakhov): p-length at most one.** The proposition that for every finite
 soluble group $G$ in which every maximal subgroup $H$ with $\pi(H) = \pi(G)$ is supersoluble,
@@ -114,28 +96,6 @@ examples of arbitrarily large nilpotency length and rank) and Theorem C (the p-l
 prime divisor p of |G|); Kourovka Archive, Problem 19.55, https://arxiv.org/abs/2010.04808.
 -/
 public theorem_wanted everyNonabelianSimpleGroupOccurs_holds : everyNonabelianSimpleGroupOccurs
-
-/--
-**Unbounded chief-factor rank under Monakhov's condition.** For every natural number $r$ there is
-a finite soluble group $G$ such that every maximal subgroup $M$ of $G$ with $\pi(M) = \pi(G)$ is
-supersoluble, where $\pi(X)$ is the set of prime divisors of $|X|$, and $G$ has a chief factor
-$A/B$ (normal subgroups $B < A$ of $G$ with no normal subgroup of $G$ strictly between them) of
-order $p^k$ for some prime $p$ and some $k > r$.
-
-Moretó's groups $G_n = V_1 \cdots V_n$ (Theorem B and its proof) are such examples: their minimal
-normal subgroup $V_n$, an elementary abelian chief factor, has rank tending to infinity; the
-Kourovka Archive records "there is not any bound for ... the rank".
-
-Source: E. I. Khukhro and V. D. Mazurov
-(eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49
-(2026), Archive of Solved Problems, Problem 19.55 (V. S. Monakhov); resolution: A. Moretó, Finite
-groups whose maximal subgroups of order divisible by all the primes are supersolvable, Monatsh.
-Math. 195 (2021), no. 3, 497-500 (arXiv:2010.04808), Theorem A (every nonabelian simple group occurs
-as a composition factor), Theorem B (solvable examples of arbitrarily large nilpotency length and
-rank) and Theorem C (the p-length is 1 for every prime divisor p of |G|); Kourovka Archive, Problem
-19.55, https://arxiv.org/abs/2010.04808.
--/
-public theorem_wanted rankUnbounded_holds : rankUnbounded
 
 /--
 **Moretó: soluble groups in Kourovka 19.55 have p-length at most one.** Let $G$ be a finite
