@@ -26,14 +26,6 @@ $$
 \sum_{r=1}^{n} \frac{1}{r}\,\mathbb{P}(\tau_r^+ = n) = \frac{1}{n}\,\mathbb{P}(S_n > 0).
 $$
 
-## Depends on
-
-- [Partial sums of a random walk](../../../drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)
-
-## Proof depends on
-
-- [Partial sums of a random walk](../../../drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)
-
 ## Sources
 
 - W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. II, 2nd ed., Wiley (1971), Chapter XII, combinatorial lemma, [Wiley](https://www.wiley.com/en-us/An+Introduction+to+Probability+Theory+and+Its+Applications%2C+Volume+2%2C+2nd+Edition-p-9780471257097).
