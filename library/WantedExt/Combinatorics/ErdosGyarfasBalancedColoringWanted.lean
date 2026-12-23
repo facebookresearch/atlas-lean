@@ -32,17 +32,18 @@ spanned by $S$ use at most $r - 1$ colors).
 The condition $r \ge 3$ is necessary: for $r = 2$, coloring $K_5$ as two complementary $5$-cycles
 leaves every $3$-vertex subset with both colors. *Optimization Constants in Mathematics*
 (constant 101a) records that Erdős and Gyárfás (1999) proved $r = 3$ and $r = 4$. A December 2026
-manuscript by W. Howe, G. Huffman, J. Kohlmeyer and L. Kruer, published with a standalone Lean
-proof, claims the conjecture for every $r \ge 3$; its authors report that the Lean proof builds and
-depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The manuscript is
-unrefereed and claims no independent verification, and the Lean proof has not been built or
-imported here, so the statement stays a `theorem_wanted` target.
+preprint by W. Howe, G. Huffman, J. Kohlmeyer and L. Kruer claims the conjecture for every
+$r \ge 3$ (Theorem 1), and the authors publish a Lean proof with it. The preprint is unrefereed and
+the Lean proof has not been built, checked or imported here, so the statement stays a
+`theorem_wanted` target.
 
 Source: P. Erdős and A. Gyárfás, *Split and balanced colorings of complete graphs*, Discrete
 Mathematics **200** (1999), 79–86, https://doi.org/10.1016/S0012-365X(98)00323-9; W. Howe,
-G. Huffman, J. Kohlmeyer and L. Kruer, *The balanced colouring conjecture of Erdős and Gyárfás*
-(2026), manuscript and Lean proof at commit `609ef9b72d6d8bcdb7fa8d2207f61ee0ffe61cdf`,
-https://github.com/H0W4RD-dev/erdos-617-proof/tree/609ef9b72d6d8bcdb7fa8d2207f61ee0ffe61cdf;
+G. Huffman, J. Kohlmeyer and L. Kruer, *The balanced colouring conjecture of Erdős and Gyárfás*,
+preprint v1 (2026), Theorem 1, p. 1, https://hexagonmath.org/pdf/2612.03219v1#page=1, with the Lean
+theorem `Erdos617.erdos_617` in `Lean/Erdos617.lean`, lines 30–51, at commit
+`609ef9b72d6d8bcdb7fa8d2207f61ee0ffe61cdf`,
+https://github.com/H0W4RD-dev/erdos-617-proof/blob/609ef9b72d6d8bcdb7fa8d2207f61ee0ffe61cdf/Lean/Erdos617.lean#L30-L51;
 D. Davis, P. Ivanisvili, T. Tao and contributors, *Optimization Constants in Mathematics* (2026),
 constant 101a at commit `e43a740f04d2439fee8818e1def909ad3f679ae9`,
 https://github.com/teorth/optimizationproblems/blob/e43a740f04d2439fee8818e1def909ad3f679ae9/constants/101a.md. -/
