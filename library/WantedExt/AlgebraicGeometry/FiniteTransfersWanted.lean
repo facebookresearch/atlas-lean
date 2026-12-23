@@ -64,10 +64,3 @@ def_wanted finite_transfer_sheafification (k : Type) [Field k]
     (D : CompositionSystem k) (G : GraphSystem k) [CorrespondenceLaws D G]
     [CorrespondenceAdditivity D G]
     [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)] : TransferSheafificationModel D G
-
-def_wanted motivic_simplex_ring_maps (k : Type) [Field k] : SimplexRingMaps k
-def_wanted motivic_torus_unit_ring_maps (k : Type) [Field k] : TorusRingMaps k
-
-/-- Smooth affine, torus and simplex presentations are normalized on all actual coordinate maps. -/
-def_wanted motivic_standard_schemes (k : Type) [Field k] (P : SmoothProductSystem k) :
-    StandardSchemes P
