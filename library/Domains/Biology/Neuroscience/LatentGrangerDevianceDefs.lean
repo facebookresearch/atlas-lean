@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Distributions.ChiSquare
 public import Mathlib.Analysis.Calculus.FDeriv.Pi
 public import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -244,88 +243,5 @@ noncomputable def byCutoff {m : ℕ} (orderedP : Fin m → ℝ) (q : ℝ) : ℝ 
   sSup (insert 0 {c : ℝ | ∃ k : Fin m,
     c = (k.val + 1 : ℝ) * q / ((m : ℝ) * ∑ a : Fin m, 1 / (a.val + 1 : ℝ)) ∧
     orderedP k ≤ c})
-
-/-- **De-biased deviance for latent Granger causality.** For positive component, lag and sensor
-counts, a distinct directed pair, an interior reduced-model parameter, and an identifiable positive
-Fisher information, the statistic `2(ℓf - ℓr) - Br + Bf` tends under the null to `χ²(Kr²)`. Under
-the contiguous alternatives with cross-coefficients `δ/√T`, it tends to the noncentral chi-square
-law with the same degree and noncentrality `δᵀ (I11 - I10 I00⁻¹ I01) δ`.
-
-The likelihood is the marginal sensor likelihood of the stated Gaussian state-space model, with
-positive definite observation-noise covariance `R`: for each `T` and each parameter in the open
-set, the law of the first `T` observations has an everywhere positive measurable density, and
-the log-likelihood is twice continuously differentiable on the open set. The full and reduced
-fits lie in the open parameter set and maximize the likelihood with an ℓ₁ penalty with
-nonnegative weights on VAR coefficients on events whose probabilities tend to one under each
-fixed local alternative. The unknown positive diagonal process variances are nuisance parameters in
-both fits. The regularity conditions are made explicit as local score normality, uniform
-likelihood/score/Hessian expansions, and root-sample-size tightness of both fits. This states the
-result in that regular fixed-dimensional regime; it makes no claim for arbitrary penalty sequences
-or singular, unidentifiable models. Degrees are positive because the existing central chi-square
-measure at degree zero is the zero measure.
-
-Source: B. Soleimani, P. Das, I. M. D. Karunathilake, S. E. Kuchinsky, J. Z. Simon and
-B. Babadi, “NLGC: Network localized Granger causality with application to MEG directional
-functional connectivity analysis”, NeuroImage 260:119496 (2022), Section 4, Theorem 1 and
-Appendix B, https://doi.org/10.1016/j.neuroimage.2022.119496. -/
-theorem_wanted latent_granger_debiased_deviance_limits
-    (s : Specification) (hK : 0 < s.lags) (hr : 0 < s.components)
-    (hN : 0 < s.sensors) (hpair : s.source ≠ s.target)
-    {Ω : Type*} [MeasurableSpace Ω]
-    (P : Parameter s → Measure Ω) [∀ θ, IsProbabilityMeasure (P θ)]
-    (U : Set (Parameter s)) (hU : IsOpen U) (θ₀ : Nuisance s → ℝ)
-    (hinterior : reducedParameter s θ₀ ∈ U)
-    (Y : ℤ → Ω → Sensor s)
-    (X w : Parameter s → ℤ → Ω → (Source s → ℝ))
-    (n : Parameter s → ℤ → Ω → Sensor s)
-    (C : Matrix (Fin s.sensors) (Source s) ℝ)
-    (R : Matrix (Fin s.sensors) (Fin s.sensors) ℝ) (hR : R.PosDef)
-    (hmodel : IsStateSpaceModel s P U Y X w n C R)
-    (ν : (T : ℕ) → Measure (Fin T → Sensor s))
-    (p : (T : ℕ) → Parameter s → (Fin T → Sensor s) → ℝ)
-    (hdensity : ∀ T θ, θ ∈ U →
-      Measurable (p T θ) ∧ (∀ y, 0 < p T θ y) ∧
-      (P θ).map (fun ω t => Y (t.val + 1) ω) =
-        (ν T).withDensity (fun y => ENNReal.ofReal (p T θ y)))
-    (hsmooth : ∀ T ω, ContDiffOn ℝ 2 (observationLogLikelihood s p Y T ω) U)
-    (I L : Matrix (Index s) (Index s) ℝ) (hI : I.PosDef)
-    (hfactor : I = L * L.transpose)
-    (hFisher : ∀ a b, Tendsto (fun T => (∫ ω,
-      likelihoodScore (observationLogLikelihood s p Y T ω) (reducedParameter s θ₀) a *
-      likelihoodScore (observationLogLikelihood s p Y T ω) (reducedParameter s θ₀) b
-        ∂P (reducedParameter s θ₀)) / (T : ℝ)) atTop (𝓝 (I a b)))
-    (penaltyWeight : ℕ → ℝ) (hpenalty : ∀ T, 0 ≤ penaltyWeight T)
-    (θf : ℕ → Ω → Parameter s) (θr : ℕ → Ω → (Nuisance s → ℝ))
-    (hfit : ∀ δ : Link s → ℝ,
-      Tendsto (fun T => P (localParameter s θ₀ δ T) {ω |
-        θf T ω ∈ U ∧ reducedParameter s (θr T ω) ∈ U ∧
-        (∀ θ ∈ U, observationLogLikelihood s p Y T ω θ - penaltyWeight T * varPenalty s θ ≤
-          observationLogLikelihood s p Y T ω (θf T ω) - penaltyWeight T * varPenalty s (θf T ω)) ∧
-        (∀ η, reducedParameter s η ∈ U →
-          observationLogLikelihood s p Y T ω (reducedParameter s η) -
-            penaltyWeight T * varPenalty s (reducedParameter s η) ≤
-          observationLogLikelihood s p Y T ω (reducedParameter s (θr T ω)) -
-            penaltyWeight T * varPenalty s (reducedParameter s (θr T ω)))}) atTop (𝓝 1))
-    (hregular : ∀ δ, IsRegularLikelihood s P (observationLogLikelihood s p Y)
-      θ₀ I L θf θr δ) :
-    Fintype.card (Link s) = degrees s ∧
-    Fintype.card (Coefficient s) = fullVARCount s ∧
-    Fintype.card (FreeCoefficient s) = reducedVARCount s ∧
-    fullVARCount s - reducedVARCount s = degrees s ∧
-    (∃ hcentral : IsProbabilityMeasure (chiSquareMeasure (degrees s)),
-      letI := hcentral
-      TendstoInDistribution
-        (fun T ω => debiasedDeviance s (observationLogLikelihood s p Y T ω)
-          (θf T ω) (θr T ω)) atTop (id : ℝ → ℝ)
-        (fun _ => P (reducedParameter s θ₀)) (chiSquareMeasure (degrees s))) ∧
-    (∀ δ : Link s → ℝ, 0 ≤ noncentrality s I δ ∧
-      ∃ hnoncentral : IsProbabilityMeasure
-          (noncentralChiSquare (degrees s) (noncentrality s I δ)),
-        letI := hnoncentral
-        TendstoInDistribution
-          (fun T ω => debiasedDeviance s (observationLogLikelihood s p Y T ω)
-            (θf T ω) (θr T ω)) atTop (id : ℝ → ℝ)
-          (fun T => P (localParameter s θ₀ δ T))
-          (noncentralChiSquare (degrees s) (noncentrality s I δ)))
 
 end WantedExt.Biology.LatentGrangerDevianceWanted
