@@ -198,7 +198,7 @@ lemma qp_fkZ_comapComap {V W X : Type*} [Fintype V] [Fintype X] [DecidableEq V] 
 omit [DecidableRel K₀.Adj] in
 /-- The left part of the restriction to `insert τ S`, split by tag `τ`, has the partition function
 of the block of `τ`. -/
-lemma qp_left_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
+lemma qp_left_eq (τ : T) (S : Finset T) (p q : ℝ) :
     fkZ (agl_left (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)) p q
       = fkZ (qp_blkG K₀ tag τ) p q := by
   change fkZ (((K₀.comap (Subtype.val : {x // tag x ∈ insert τ S} → U)).comap
@@ -338,7 +338,7 @@ lemma qp_peel_le (p q : ℝ) (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
       (fun x => tag x.1 = τ) hp hp1 hq
     rw [show -Real.log (fkZ (agl_left (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)) p q)
         = qp_ambientNegLogZ (qp_blkG K₀ tag τ) p q from by rw [qp_ambientNegLogZ, qp_left_eq K₀ tag
-          τ S hτ]] at hpart
+          τ S]] at hpart
     rw [show -Real.log (fkZ (agl_right (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)) p q)
         = qp_ambientNegLogZ (qp_restG K₀ tag S) p q from by rw [qp_ambientNegLogZ, qp_right_eq K₀
           tag τ S hτ]] at hpart
@@ -393,7 +393,7 @@ lemma shift_adj (d n : ℕ) (i : Fin d) (x : Site d) (b : ℤ) (hb : b = 1 ∨ b
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- For `b = ±1`, `2n (2n + 1)^{d-1}` sites of `Λ_n` stay in `Λ_n` after the shift. -/
-lemma card_shiftDom (d n : ℕ) (i : Fin d) (b : ℤ) (hb : b = 1 ∨ b = -1) (hd : 1 ≤ d) :
+lemma card_shiftDom (d n : ℕ) (i : Fin d) (b : ℤ) (hb : b = 1 ∨ b = -1) :
     (shiftDom d n i b).card = (2 * n) * (2 * n + 1) ^ (d - 1) := by
   unfold shiftDom boxSV_boxF
   have heq : ((Fintype.piFinset (fun _ : Fin d => Finset.Icc (-(n : ℤ)) n)).filter
@@ -532,7 +532,7 @@ lemma card_edgeAxisI (d n : ℕ) (i : Fin d) (hd : 1 ≤ d) :
   rw [edgeAxisI_eq, Finset.card_union_of_disjoint (fwd_bwd_disjoint d n i),
     Finset.card_image_of_injective _ (shiftMap_inj d n i 1),
     Finset.card_image_of_injective _ (shiftMap_inj d n i (-1)),
-    card_shiftDom d n i 1 (Or.inl rfl) hd, card_shiftDom d n i (-1) (Or.inr rfl) hd]
+    card_shiftDom d n i 1 (Or.inl rfl), card_shiftDom d n i (-1) (Or.inr rfl)]
   ring
 
 /-- The ordered nearest-neighbor pairs of `Λ_n` are the union over directions. -/

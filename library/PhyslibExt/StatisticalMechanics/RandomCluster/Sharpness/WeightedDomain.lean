@@ -483,7 +483,7 @@ lemma ocd_inducedBcZW_psi (hiota : Function.Injective iota)
         (ocd_innerEdgeFinset (Vin := Vin) iota) psi =
       bcZW Gin (ocd_inducedWiring Gout iota bdryOut psi) pfIn q *
         ocd_psiShiftW Gout iota bdryOut pfOut psi q := by
-  rw [inducedBcZW, ocd_condFibre_eq_image_psiExt hiota,
+  rw [inducedBcZW, ocd_condFibre_eq_image_psiExt,
     Finset.sum_image (fun a _ b _ h => by
       have hab := congrArg (ocd_innerRestrict iota) h
       rwa [ocd_innerRestrict_psiExt hiota,
@@ -546,7 +546,7 @@ lemma ocd_condBcProbW_psiExt_sum_eq_inducedBox
   rw [sum_mul_condBcProbW_eq_sum_condFibre Gout
     (Lattice.boundaryCliqueGraph bdryOut) pfOut q
     (ocd_innerEdgeFinset (Vin := Vin) iota) psi (B.indicator fun _ => (1 : Real))]
-  rw [ocd_condFibre_eq_image_psiExt hiota]
+  rw [ocd_condFibre_eq_image_psiExt]
   rw [Finset.sum_image (fun a _ b _ hab => by
     have h := congrArg (ocd_innerRestrict iota) hab
     rwa [ocd_innerRestrict_psiExt hiota,

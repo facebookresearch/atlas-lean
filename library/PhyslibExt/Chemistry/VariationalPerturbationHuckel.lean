@@ -338,7 +338,7 @@ theorem cauchyInterlacing_oneDim {n : ℕ}
 positive definite, `H *ᵥ c = E • (S *ᵥ c)` and `c ≠ 0` give
 `E = (c ⬝ᵥ H *ᵥ c) / (c ⬝ᵥ S *ᵥ c)`. -/
 theorem generalizedEigenvalue_eq_ratio {n : ℕ}
-    {H S : Matrix (Fin n) (Fin n) ℝ} (hH : H.IsHermitian) (hS : S.IsHermitian)
+    {H S : Matrix (Fin n) (Fin n) ℝ}
     (hSpos : ∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ S *ᵥ x)
     {c : Fin n → ℝ} (hc : c ≠ 0) {E : ℝ} (hEc : H *ᵥ c = E • (S *ᵥ c)) :
     E = generalizedRayleighQuotient H S c := by

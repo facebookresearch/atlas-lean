@@ -19,15 +19,15 @@ open Actuarial MeasureTheory ProbabilityTheory
 -- trivial filtrations, which are independent. The two factors are then the deterministic
 -- discount factor `exp (-ρ (T - t))` and survival probability `exp (-m T)`.
 example {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q]
-    (ρ m t T x : ℝ) (htT : t ≤ T) :
+    (ρ m t T x : ℝ) :
     Q[fun _ => 1 * Real.exp (∫ _ in (0 : ℝ)..t, ρ) / (1 * Real.exp (∫ _ in (0 : ℝ)..T, ρ)) *
         Real.exp (-∫ _ in (0 : ℝ)..T, m) | ⊥ ⊔ ⊥] =ᵐ[Q]
       fun _ => Real.exp (-(ρ * (T - t))) * Real.exp (-(m * T)) := by
   have hind : Indep (⨆ _ : ℝ, (⊥ : MeasurableSpace Ω)) (⨆ _ : ℝ, ⊥) Q := by
     simpa only [iSup_bot] using indep_bot_left (⊥ : MeasurableSpace Ω)
-  have h := longevityBond_price_eq_mul Q Q ⟨.rfl, .rfl⟩ (fun _ _ => ρ) (fun _ _ _ => m) 1
+  have h := longevityBond_price_eq_mul Q (fun _ _ => ρ) (fun _ _ _ => m) 1
     (Filtration.const ℝ ⊥ bot_le) (Filtration.const ℝ ⊥ bot_le) (fun _ => measurable_const)
-    (fun _ _ => measurable_const) hind t T x htT
+    (fun _ _ => measurable_const) hind t T x
   refine h.trans (Filter.Eventually.of_forall fun _ => ?_)
   simp only [Filtration.const_apply, condExp_const bot_le, intervalIntegral.integral_const,
     smul_eq_mul, sub_zero, one_mul]
@@ -39,7 +39,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure
 -- force of mortality driven by the second are independent, and so are the filtrations they
 -- generate; the price then factors with genuinely random discount factor and survivor index.
 example (μ₁ μ₂ : Measure ℝ) [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂] (ρ m : ℝ → ℝ)
-    (hρ : Measurable ρ) (hm : Measurable m) (t T x : ℝ) (htT : t ≤ T) :
+    (hρ : Measurable ρ) (hm : Measurable m) (t T x : ℝ) :
     (μ₁.prod μ₂)[fun ω => 1 * Real.exp (∫ _ in (0 : ℝ)..t, ρ ω.1) /
         (1 * Real.exp (∫ _ in (0 : ℝ)..T, ρ ω.1)) * Real.exp (-∫ _ in (0 : ℝ)..T, m ω.2) |
         MeasurableSpace.comap Prod.fst inferInstance ⊔
@@ -52,10 +52,10 @@ example (μ₁ μ₂ : Measure ℝ) [IsProbabilityMeasure μ₁] [IsProbabilityM
   have hind : Indep (MeasurableSpace.comap (Prod.fst : ℝ × ℝ → ℝ) inferInstance)
       (MeasurableSpace.comap (Prod.snd : ℝ × ℝ → ℝ) inferInstance) (μ₁.prod μ₂) :=
     indepFun_prod (X := id) (Y := id) measurable_id measurable_id
-  refine longevityBond_price_eq_mul (μ₁.prod μ₂) (μ₁.prod μ₂) ⟨.rfl, .rfl⟩ (fun _ ω => ρ ω.1)
+  refine longevityBond_price_eq_mul (μ₁.prod μ₂) (fun _ ω => ρ ω.1)
     (fun _ _ ω => m ω.2) 1 (Filtration.const ℝ _ measurable_fst.comap_le)
     (Filtration.const ℝ _ measurable_snd.comap_le) (fun s => ?_) (fun s y => ?_)
-    (by simpa only [Filtration.const_apply, iSup_const] using hind) t T x htT
+    (by simpa only [Filtration.const_apply, iSup_const] using hind) t T x
   · simp only [intervalIntegral.integral_const, smul_eq_mul]
     exact measurable_const.mul (hρ.comp (comap_measurable Prod.fst))
   · simp only [intervalIntegral.integral_const, smul_eq_mul]
