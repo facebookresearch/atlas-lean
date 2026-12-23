@@ -4,4 +4,5 @@
 
 - [Stability is preserved by exact sampling](sampled-stability-of-linear-systems.md)
 - [Intersample displacement enclosure](intersample-displacement-le.md)
+- [Positive circle velocities from sampled flow maps](positive-circle-velocities-from-sampled-flow-maps.md)
 - [Band-limited signals and sampling](band-limited-signals-and-sampling/README.md)
