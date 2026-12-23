@@ -16,6 +16,7 @@ public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmooth
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionGluing
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionCalculus
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeHolomorphicSmoothInclusion
+public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeHolomorphicTensorAssociator
 
 /-!
 # Wanted normalized compact Kähler Higgs correspondence
@@ -64,9 +65,6 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n)
   [CotangentSectionCalculus (n := n) (M := M)] [CotangentSheafCondition (n := n) (M := M)]
   [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
   [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
-
-/-- Native tensor association preserves every actual triple pure tensor. -/
-def_wanted native_holomorphic_tensor_associator : TensorAssociatorSource (n := n) (M := M)
 
 /-- The actual tangent-covector wedge induces the normalized native Omega1 tensor Omega1 map. -/
 def_wanted native_holomorphic_cotangent_wedge : CotangentWedgeSource (n := n) (M := M)
