@@ -10,3 +10,5 @@
 - [Law of a Lévy process started at $x$](levy-process-law.md)
 - [The identity map has the law of its measure](has-law-id.md)
 - [Law of a composition](has-law-comp.md)
+- [Product measure for an arbitrary family of probability spaces](infinite-pi.md)
+- [Coordinate projections of a product of probability spaces preserve measure](measure-preserving-eval-infinite-pi.md)
