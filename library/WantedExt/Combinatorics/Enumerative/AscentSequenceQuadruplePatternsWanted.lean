@@ -27,24 +27,11 @@ public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatter
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass206
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass93
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentClass211
+public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsAscentWilfClasses
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Number of Wilf classes of ascent sequences avoiding four length-3 patterns.** For a set $P$
-of patterns, let $A_n(P)$ be the set of ascent sequences of length $n$ avoiding every pattern in
-$P$. As $P$ ranges over the $4$-element subsets of the thirteen patterns of length three, the
-counting sequences $n \mapsto |A_n(P)|$ take exactly $74$ distinct values. Equivalently, there are
-$74$ A-Wilf-equivalence classes of such quadruples, where $P$ and $Q$ are A-Wilf equivalent when
-$|A_n(P)| = |A_n(Q)|$ for every $n \ge 0$.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Theorem 1 (`integers-2025-A80-thm-1`). -/
-public theorem_wanted ascent_wilf_classes_quadruples :
-    ((fun P : Finset (List ℕ) => fun n : ℕ => (ascentAvoiders P n).ncard) ''
-        ↑(lengthThreePatterns.powersetCard 4)).ncard = 74
 
 /-- **WA-Wilf classes of pattern quadruples.** Write $\mathrm{WA}_n(P)$ for the set of weak ascent
 sequences of length $n$ avoiding every pattern in $P$, and call two sets of patterns $P$ and $Q$
