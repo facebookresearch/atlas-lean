@@ -23,7 +23,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ChromaticIndexRegularWanted
+public import CSLibExt.Complexity.NPComplete.ChromaticIndexRegular
 public import WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted
 
 @[expose] public section
