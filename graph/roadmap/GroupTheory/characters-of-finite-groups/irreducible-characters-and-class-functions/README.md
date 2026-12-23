@@ -15,3 +15,5 @@
 - [Irreducible characters are linearly independent](linear-independent-irr-characters.md)
 - [Irreducible characters span the class functions](mem-span-irr-characters-of-is-class-func.md)
 - [Number of irreducible characters](card-irr-characters-eq-card-conj-classes.md)
+- [The character-kernel criterion](character-kernel-criterion.md)
+- [The intersection of irreducible character kernels](intersection-of-irreducible-character-kernels.md)
