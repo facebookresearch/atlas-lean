@@ -5,7 +5,7 @@ models](extension-of-an-isogeny-to-neron-models.md), with ring of integers $\mat
 \colon A \to B$ be an [isogeny](../../isogenies-of-abelian-schemes.md) of
 [abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $K$,
 $u'_K \colon B^\vee \to A^\vee$ the dual isogeny between the [dual abelian
-varieties](../../dual-abelian-variety.md), and $d$ the common degree of $u_K$ and $u'_K$. Extend them
+varieties](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), and $d$ the common degree of $u_K$ and $u'_K$. Extend them
 to homomorphisms $u \colon \mathcal{A} \to \mathcal{B}$ and $u' \colon \mathcal{B}' \to \mathcal{A}'$
 of the Néron models over $\mathcal{O}$, where $\mathcal{A}'$ and $\mathcal{B}'$ are the Néron models
 of $A^\vee$ and $B^\vee$. Then their [differents](different-of-an-isogeny.md) satisfy
@@ -52,7 +52,7 @@ characteristic $p$, uniformizer $\pi$ and valuation $v$ with $v(\pi) = 1$:
 ## Depends on
 
 - [Different of an isogeny](different-of-an-isogeny.md)
-- [Dual abelian variety](../../dual-abelian-variety.md), for $A^\vee$, $B^\vee$ and the dual isogeny
+- [Dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $A^\vee$, $B^\vee$ and the dual isogeny
 - [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md), for $u$
   and $u'$
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties

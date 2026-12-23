@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-functors-and-functor-categories/functor-category-iso/iso-of-components.md"}], "id": "af_6e452d0f79126b43f1dd7c57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.isoOfComponents"}}]}

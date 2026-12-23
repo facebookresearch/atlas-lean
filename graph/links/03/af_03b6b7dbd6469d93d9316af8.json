@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/exact-binomial-tests-and-the-clopper-pearson-int/clopper-pearson-coverage.md"}], "id": "af_03b6b7dbd6469d93d9316af8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ExactTests.clopperPearson_coverage"}}]}

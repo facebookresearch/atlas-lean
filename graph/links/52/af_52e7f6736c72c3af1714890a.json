@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/adic-derived-contracts/single-cochain-functor.md"}], "id": "af_52e7f6736c72c3af1714890a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AdicDerivedContracts.singleCochainFunctor"}}]}

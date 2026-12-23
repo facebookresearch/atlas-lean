@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/mendelian-randomization/covariance-div-covariance-score.md"}], "id": "af_cf99b31b8cb161cbc2f42c60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.SummarizedAlleleScore.covariance_div_covariance_score"}}]}

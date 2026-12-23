@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/fisher-s-decomposition-of-genetic-variance/cov-parent-offspring-multi.md"}], "id": "af_5f75ff026a1572d84aa7e0d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.FisherMultilocus.covParentOffspringMulti"}}]}

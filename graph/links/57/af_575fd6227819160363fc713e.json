@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/projective-northcott/finite-projective-log-height-le.md"}], "id": "af_575fd6227819160363fc713e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ProjectiveNorthcott.finite_projective_logHeight_le"}}]}

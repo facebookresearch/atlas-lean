@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/critical-path-scheduling-statements-sch-001-prov/rev-neg-edges.md"}], "id": "af_552cdaa318e84c48a590a10a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.CriticalPath.revNegEdges"}}]}

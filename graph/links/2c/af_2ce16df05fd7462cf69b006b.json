@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-initial-row/lift-e.md"}], "id": "af_2ce16df05fd7462cf69b006b", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.InitFamily.liftE"}}]}

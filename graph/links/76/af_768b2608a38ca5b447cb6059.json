@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/alpha-beta-pruning/alpha-beta-on-a-perfectly-ordered-uniform-tree-k/dewey-paths.md"}], "id": "af_768b2608a38ca5b447cb6059", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AlphaBeta.deweyPaths"}}]}

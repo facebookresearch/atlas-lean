@@ -1,0 +1,27 @@
+# Determinants of perfect complexes and Deligne pairings
+
+Knudsen–Mumford determinants of perfect complexes on schemes: determinants of two-term and bounded perfect complexes, their compatibility with extension of scalars and derived pullback, global determinant lines glued from affine presentations, torsion of acyclic complexes, and Deligne pairings of line bundles on relative schemes with their symbols, norms and cubical structures. Determinants of the cohomology of families of curves are under algebraic curves.
+
+- [Affine derived transition maps for global determinants of perfect complexes](affine-determinant-transitions/README.md)
+- [Determinant functor on bounded perfect complexes along derived isomorphisms](bounded-determinant-transport-models/README.md)
+- [Knudsen–Mumford determinant of a bounded complex of finite projective modules](bounded-projective-determinants/README.md)
+- [Determinants of bounded perfect complexes under extension of scalars](bounded-scalar-determinants/README.md)
+- [Canonical trivialization of determinants of acyclic complexes by torsion](canonical-koszul-determinants/README.md)
+- [Cubical structure of the Deligne pairing from determinant functors](deligne-cubical-models/README.md)
+- [Deligne pairing symbols from rational sections and Koszul torsion](deligne-symbol-models/README.md)
+- [Coherence of derived pullback for gluing determinant lines](determinant-pullback-coherence/README.md)
+- [Scalar extension of determinants of two-term complexes](determinant-scalar-hom-maps/README.md)
+- [Scalar extension of tensor, unit and dual maps for determinants](determinant-scalar-tensor-models/README.md)
+- [Removing zero terms from determinants of bounded complexes](determinant-zero-units/README.md)
+- [Determinant norms of finite nonreduced fibre algebras](finite-flat-deligne-norm-models/README.md)
+- [Finite points and their determinant norm lines](finite-point-norm-lines/README.md)
+- [Global determinant lines of bounded perfect complexes and the Deligne line](global-bounded-determinant-models/README.md)
+- [Determinants of bounded perfect complexes under scalar extension and derived pullback](global-bounded-determinants/README.md)
+- [Open base change of canonical Deligne symbols](open-deligne-symbol-sources/README.md)
+- [Cartier divisor of a perfect torsion complex via determinants](perfect-torsion-cartier-origins/README.md)
+- [Determinant modules of finite projective modules and exact-sequence normalization](projective-determinant-modules/README.md)
+- [Determinant expressions for relative Deligne pairings of line bundles](relative-determinant-pairings/README.md)
+- [Determinants of base-changed two-term finite projective complexes](scalar-determinant-complexes/README.md)
+- [Affine presentations for determinants of perfect complexes on schemes](scheme-determinant-presentations/README.md)
+- [Determinant functor on two-term perfect complexes](two-term-determinant-functors/README.md)
+- [Determinant presentations and transports for two-term perfect complexes](two-term-determinant-models/README.md)

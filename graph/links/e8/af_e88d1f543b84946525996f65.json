@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-bipartite-graphs/projective-norm-graph/projective-norm-graph.md"}], "id": "af_e88d1f543b84946525996f65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.projectiveNormGraph"}}]}

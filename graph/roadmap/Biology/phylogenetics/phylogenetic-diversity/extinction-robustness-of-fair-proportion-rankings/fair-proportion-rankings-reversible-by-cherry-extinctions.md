@@ -14,7 +14,7 @@ where $P(T;\rho,x)$ is the root-to-$x$ path and $D_e$ the number of leaves below
 
 ## Remarks
 
-The source's claims beyond the statement above. Fischer, Francis and Wicke, Lemma 7 (Appendix): "Let $T$ be a rooted binary phylogenetic tree on leaf set $X = \{x_1, \dots, x_n\}$, and let $\theta = (\theta_1, \dots, \theta_n) \in \mathbb{R}_+^n$ be a vector of strictly positive values. Then, there exist strictly positive edge lengths for $T$ such that the induced FP indices equal $\theta$, i.e. $FP_T(x_i) = \theta_i$ for all $i = 1, \dots, n$." Their definition of a rooted binary phylogenetic $X$-tree adds: "For technical reasons, if $|X| = 1$, we additionally allow $T$ to consist of a single vertex, which is at the same time the root and only leaf of $T$." (Section 2). As printed, the source's statement omits the hypothesis $n \ge 2$, without which it does not hold; the statement above includes it.
+The source's claims beyond the statement above. Fischer, Francis and Wicke, Lemma 7 (Appendix): for a rooted binary phylogenetic tree $T$ with leaf set $X = \{x_1, \dots, x_n\}$ and any vector $\theta = (\theta_1, \dots, \theta_n) \in \mathbb{R}_+^n$ whose entries are all strictly positive, $T$ admits edge lengths, all strictly positive, whose induced FP indices are $\theta$, that is, $FP_T(x_i) = \theta_i$ for every $i = 1, \dots, n$. Their definition of a rooted binary phylogenetic $X$-tree also allows, as a technicality, $T$ to be a single vertex, both root and only leaf, when $|X| = 1$ (Section 2). As printed, the source's statement omits the hypothesis $n \ge 2$, without which it does not hold; the statement above includes it.
 
 ## Expansion
 

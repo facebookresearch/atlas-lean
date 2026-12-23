@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-situation-tables-of-a-multi-stack-mac/part-08/accepts-halt-list.md"}], "id": "af_7dd7224d07bcbe081cee653e", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Situation.accepts_haltList"}}]}

@@ -10,7 +10,9 @@ if one exists; the iteration from $r_i^0 = 0$ reaches it, and may be stopped onc
 
 ## Depends on
 
+
 - [Constrained-deadline sporadic tasks](constrained-deadline-sporadic-tasks.md)
+- [Bounded release jitter](bounded-release-jitter.md)
 
 ## Proof depends on
 
@@ -18,10 +20,10 @@ if one exists; the iteration from $r_i^0 = 0$ reaches it, and may be stopped onc
 
 ## Expansion
 
-This page becomes ready once these prerequisites are stated:
+Two proof steps remain:
 
-- the critical instant with release jitter: the worst case for $\tau_i$ arises when each higher-priority task has a job released at the end of its jitter window together with $\tau_i$ and the following jobs released without jitter (the source argues it on an example, Figure 4);
-- that blocking under the priority ceiling protocol occurs at most once and adds at most $B_i$ to the busy period.
+- Prove the general critical-instant claim with bounded release jitter: for the job of $\tau_i$ under study, it suffices to consider a job of each higher-priority task released simultaneously with it at the end of that higher-priority job's jitter window, followed by higher-priority jobs released without delay. The [two-task deadline-miss example](release-jitter-deadline-miss.md) shows how this arrangement can cause an extra preemption, but does not establish the general worst-case claim.
+- Prove that under the priority ceiling protocol a job of $\tau_i$ can be blocked by lower-priority jobs at most once, and that this contributes at most $B_i$ to the busy period, where $B_i$ is the length of the longest lower-priority critical section on a semaphore with ceiling at least the priority of $\tau_i$.
 
 ## Sources
 

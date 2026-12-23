@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/quantified-modal-logics/least.md"}], "id": "af_e2cac8a35c99f0b7648a683e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Quantified.Derivable.least"}}]}

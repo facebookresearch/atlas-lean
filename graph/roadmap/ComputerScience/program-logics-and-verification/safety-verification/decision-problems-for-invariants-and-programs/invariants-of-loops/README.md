@@ -3,7 +3,7 @@
 Strongest polynomial invariants, moment invariants of probabilistic loops and separating invariants of affine programs, and when they can be computed or decided.
 
 - [Moment invariant ideal of a probabilistic loop](moment-invariant-ideal.md)
-- [Moment invariant ideals of guarded affine probabilistic loops are uncomputable](moment-invariant-ideals-are-uncomputable.md)
+- [Uncomputability of moment invariant ideals](moment-ideal-hardness/README.md)
 - [Half Space](half-space.md)
 - [Has Algebraic Coeffs](has-algebraic-coeffs.md)
 - [Carrier](carrier.md)

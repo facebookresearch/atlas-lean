@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/noninterference-for-the-volpanosmithirvine-type.md"}], "id": "af_c72b6f9e6d97402ce25b4f66", "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.poset_termination_insensitive_noninterference"}}]}

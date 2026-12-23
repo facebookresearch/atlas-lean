@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/abs-dot-product-le-card-mul-norm-mul-nor.md"}], "id": "af_aeb39457aefada617019e4c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.abs_dotProduct_le_card_mul_norm_mul_norm"}}]}

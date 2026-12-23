@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/splitting-zero-iso/zero-inv-hom.md"}], "id": "af_986f3d7104dcc3f962a5fb96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Splitting.zero_inv_hom"}}]}

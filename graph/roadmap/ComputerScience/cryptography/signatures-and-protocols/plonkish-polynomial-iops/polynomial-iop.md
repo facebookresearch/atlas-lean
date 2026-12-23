@@ -4,7 +4,7 @@ A *polynomial interactive oracle proof (PIOP)* over a field $\mathbb{F}$ for a r
 
 ## Depends on
 
-- [Interactive arguments](../zero-knowledge-and-arguments/interactive-arguments.md)
+- [Interactive arguments](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-arguments.md)
 
 ## Sources
 
