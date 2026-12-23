@@ -4,6 +4,7 @@
 - [Zero-order-hold sampling of a linear time-invariant system](zero-order-hold-sampled-system.md)
 
 - [Stability is preserved by exact sampling](sampled-stability-of-linear-systems.md)
+- [Least generator variance from one unitary step](least-generator-variance-from-one-unitary-step.md)
 - [Intersample displacement enclosure](intersample-displacement-le.md)
 - [Positive circle velocities from sampled flow maps](positive-circle-velocities-from-sampled-flow-maps.md)
 - [Four thermometers for drifting circle heat](four-thermometers-for-drifting-circle-heat.md)
