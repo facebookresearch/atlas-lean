@@ -122,16 +122,6 @@ noncomputable def bc6_armRegion (N : ℕ) (a : Fin d) (R : ℕ)
     Set (Site d) :=
   bc6_rayInterior a R ∪ bc6_offBoxCluster N a R ω
 
-lemma bc6_rayPt_mem_armRegion {N : ℕ} {a : Fin d} {R p : ℕ} {ω : ConfigSpace (Sym2 (Site d))}
-    (h1 : 1 ≤ p) (h2 : p ≤ R) :
-    hrHD_rayPt a (p : ℤ) ∈ bc6_armRegion N a R ω :=
-  Set.subset_union_left (bc6_rayPt_mem_rayInterior h1 h2)
-
-lemma bc6_mouth_mem_armRegion {N : ℕ} {a : Fin d} {R : ℕ} {ω : ConfigSpace (Sym2 (Site d))}
-    (hR : 1 ≤ R) :
-    (hrHD_rayPt a 1 : Site d) ∈ bc6_armRegion N a R ω :=
-  Set.subset_union_left (bc6_mouth_mem_rayInterior hR)
-
 lemma bc6_farEnd_mem_armRegion {N : ℕ} {a : Fin d} {R : ℕ} (hNR : N < R)
     (ω : ConfigSpace (Sym2 (Site d))) :
     (hrHD_rayPt a (R : ℤ)) ∈ bc6_armRegion N a R ω :=

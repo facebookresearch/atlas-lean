@@ -43,7 +43,7 @@ $(\tfrac12, \tfrac12)$ are not isomorphic.
 - [Entropy of a Bernoulli shift](ks-entropy-bernoulli-shift.md)
 - [Kolmogorov's non-isomorphism of Bernoulli schemes](not-isomorphic-bernoulli-uniform-three-t.md)
 - [Ornstein's isomorphism theorem](ornstein-isomorphism.md)
-- [The irrational rotation has entropy zero](ks-entropy-add-circle-rotation-eq-zero.md)
+- [Circle rotations have entropy zero](ks-entropy-add-circle-rotation-eq-zero.md)
 
 ## Related topics
 

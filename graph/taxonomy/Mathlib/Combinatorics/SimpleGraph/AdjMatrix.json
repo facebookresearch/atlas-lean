@@ -1,1 +1,1 @@
-{"module": "Mathlib/Combinatorics/SimpleGraph/AdjMatrix", "title": "Walks and powers of the adjacency matrix", "to": "GraphTheory/algebraic-graph-theory"}
+{"module": "Mathlib/Combinatorics/SimpleGraph/AdjMatrix", "title": "Adjacency matrices of simple graphs", "to": "GraphTheory/algebraic-graph-theory"}

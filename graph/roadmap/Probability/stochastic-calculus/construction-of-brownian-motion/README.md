@@ -20,3 +20,5 @@ Finite-dimensional Gaussian laws, their projective extension to path space, Kolm
 - [The canonical Brownian motion and its path law](canonical-brownian-law/README.md)
 - [Chordal SLE driven by the canonical Brownian motion](canonical-brownian-sle/README.md)
 - [Standard Brownian motion with independent increments](standard-brownian-law/README.md)
+- [Real Brownian motion](real-brownian-motion/README.md)
+- [Processes satisfying the Kolmogorov increment condition](processes-satisfying-the-kolmogorov-increment-co/README.md)

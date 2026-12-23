@@ -1,15 +1,17 @@
 # Robust feasibility of an irrigation plan
 
-On a finite horizon let the soil water evolve as $S_{k+1} = S_k + I_k + w_k$, with disturbances in forecast bounds
-$w_{\mathrm{lo},k} \le w_k \le w_{\mathrm{hi},k}$ and $S_0 \in [S_{\min}, S_{\max}]$. A robust irrigation choice satisfies
-$0 \le I_k \le I_{\mathrm{cap}}$ and $S_{\min} - S_k - w_{\mathrm{lo},k} \le I_k \le S_{\max} - S_k - w_{\mathrm{hi},k}$. If this set is
-nonempty at every step, choosing from it keeps $S_k \in [S_{\min}, S_{\max}]$ for every disturbance within the bounds, by induction. A
-drought or heavy rain can make the set empty. Any cumulative allocation quota is an additional constraint, and the validity of the
-forecast bounds is an assumption. Optimizing the plan is outside this result.
+On a horizon of $n$ steps let the soil water evolve as $S_{k+1} = S_k + I_k + w_k$ for $k < n$, where the irrigation
+$I_k = r_k(S_k)$ is given by a rule $r$ from the step and the current storage, not from the current disturbance, and each
+disturbance lies in a forecast interval $[w_{\mathrm{lo},k}, w_{\mathrm{hi},k}]$ with $w_{\mathrm{lo},k} \le w_{\mathrm{hi},k}$.
+At storage $s$, the [action interval](action-interval.md) of step $k$ is
 
-## Depends on
+$$A_k(s) = \bigl[\max(0,\ S_{\min} - s - w_{\mathrm{lo},k}),\ \min(I_{\mathrm{cap}},\ S_{\max} - s - w_{\mathrm{hi},k})\bigr],$$
 
-## Proof depends on
+the depths $I$ with $0 \le I \le I_{\mathrm{cap}}$ and $S_{\min} - s - w_{\mathrm{lo},k} \le I \le S_{\max} - s - w_{\mathrm{hi},k}$.
+If $A_k(s)$ is nonempty for every step $k$ and every $s \in [S_{\min}, S_{\max}]$, there is a rule $r$ with
+$0 \le r_k(s) \le I_{\mathrm{cap}}$ for every step $k$ and every $s \in [S_{\min}, S_{\max}]$ such that, for every
+$S_0 \in [S_{\min}, S_{\max}]$ and every disturbance sequence within the forecast intervals, the [storage](storage.md)
+satisfies $S_t \in [S_{\min}, S_{\max}]$ for every $t \le n$.
 
 ## Sources
 

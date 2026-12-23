@@ -120,7 +120,6 @@ example : ∃ v, IsGreatest (primalValues (1 / 2)) v ∧ IsLeast (dualValues (1 
     finite_transport_ball_duality p loss cost (1 / 2)
       (fun i => by fin_cases i <;> norm_num [p])
       (by norm_num [p, Fin.sum_univ_two])
-      (fun i j => by fin_cases i <;> fin_cases j <;> norm_num [cost])
       (fun i => by fin_cases i <;> norm_num [cost]) (by norm_num)
   refine ⟨v, hv, hw, hv.unique ?_⟩
   convert (explicit_optima (1 / 2) (by norm_num) (by norm_num)).1 using 1
@@ -132,7 +131,6 @@ example : ∃ v, IsGreatest (primalValues 0) v ∧ IsLeast (dualValues 0) v ∧ 
     finite_transport_ball_duality p loss cost 0
       (fun i => by fin_cases i <;> norm_num [p])
       (by norm_num [p, Fin.sum_univ_two])
-      (fun i j => by fin_cases i <;> fin_cases j <;> norm_num [cost])
       (fun i => by fin_cases i <;> norm_num [cost]) le_rfl
   refine ⟨v, hv, hw, hv.unique ?_⟩
   simpa using (explicit_optima 0 le_rfl (by norm_num)).1

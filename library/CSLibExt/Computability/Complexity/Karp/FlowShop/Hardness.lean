@@ -37,7 +37,7 @@ private theorem gadget_wellFormed (as : List ℕ) (b : ℕ) : WellFormed (gadget
   simp [WellFormed, gadget]
 
 -- Disjoint half-open intervals contained in [lo, hi) have total length at most hi - lo.
-private theorem capacity {idx : Finset ℕ} {t a : ℕ → ℕ} {lo hi : ℕ}
+theorem capacity {idx : Finset ℕ} {t a : ℕ → ℕ} {lo hi : ℕ}
     (hlo : ∀ j ∈ idx, lo ≤ t j) (hhi : ∀ j ∈ idx, t j + a j ≤ hi)
     (hsep : ∀ j ∈ idx, ∀ k ∈ idx, j < k →
       t j + a j ≤ t k ∨ t k + a k ≤ t j) :
@@ -371,11 +371,11 @@ private theorem items_encode (as : List ℕ) :
     rw [widen_append]
     rfl
 
-private def doubleBits : List Bool → List Bool
+def doubleBits : List Bool → List Bool
   | [] => []
   | b :: bs => false :: b :: bs
 
-private theorem doubleBits_encodeNat (n : ℕ) : doubleBits (encodeNat n) = encodeNat (2 * n) := by
+theorem doubleBits_encodeNat (n : ℕ) : doubleBits (encodeNat n) = encodeNat (2 * n) := by
   by_cases hn : n = 0
   · subst n
     rfl

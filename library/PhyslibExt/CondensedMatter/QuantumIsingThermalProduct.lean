@@ -140,10 +140,10 @@ $S_q=\prod_k\sinh(\beta\varepsilon_{q,k}/2)$, regarded as complex scalars.
 
 Define the physical occupation-parity sign $\zeta_q=(-1)^q\delta_q$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def thermalParitySign (J h : ℝ) (odd : Bool) : ℂ :=
   (if odd then (-1 : ℂ) else 1) * vacuumSign (N := N) J h odd
 
@@ -416,10 +416,10 @@ $S_q=\prod_k\sinh(\beta\varepsilon_{q,k}/2)$, regarded as complex scalars.
 
 Define the product $C_q=\prod_k\cosh(\beta\varepsilon_{q,k}/2)$ as a complex scalar.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def coshProduct (β J h : ℝ) (odd : Bool) : ℂ :=
   ∏ k : ZMod N, (Real.cosh (β * bandEnergy J h odd k / 2) : ℂ)
 
@@ -494,10 +494,10 @@ $S_q=\prod_k\sinh(\beta\varepsilon_{q,k}/2)$, regarded as complex scalars.
 Define the product $S_q=\prod_k\sinh(\beta\varepsilon_{q,k}/2)$ as a complex scalar; a zero band
 energy makes it zero.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def sinhProduct (β J h : ℝ) (odd : Bool) : ℂ :=
   ∏ k : ZMod N, (Real.sinh (β * bandEnergy J h odd k / 2) : ℂ)
 

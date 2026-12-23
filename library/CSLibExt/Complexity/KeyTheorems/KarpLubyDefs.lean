@@ -17,9 +17,9 @@ public import Mathlib.Data.Nat.Notation
 # DNF satisfaction: definitions
 
 Satisfaction of a formula in disjunctive normal form (`dnfSat`), given as a list of terms, each a
-list of literals `(variable, polarity)`. This is the definition that the statements of
-`WantedExt.Complexity.KeyTheorems.KarpLubyWanted`, and of the wanted modules built on it, use,
-moved here unchanged (name included) so that their proofs can import it.
+list of literals `(variable, polarity)`. This is the definition that the Karp-Luby counting
+theorem (`CSLibExt.Complexity.KeyTheorems.KarpLuby`) and the wanted modules built on the same
+representation use.
 
 Source: R. M. Karp and M. Luby, "Monte-Carlo algorithms for enumeration and reliability problems",
 Proceedings of the Twenty-Fourth Annual Symposium on Foundations of Computer Science (FOCS 1983),

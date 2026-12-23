@@ -55,3 +55,4 @@ Vertex, edge, list and fractional colorings of graphs and the chromatic number, 
 - [Colorings of infinite graphs](colorings-of-infinite-graphs/README.md)
 - [Edge colorings](edge-colorings/README.md)
 - [List colorings and choosability](list-colorings-and-choosability/README.md)
+- [Proper vertex colorings of simple graphs](proper-vertex-colorings-of-simple-graphs/README.md)

@@ -105,63 +105,6 @@ private theorem perfect_isPrimitiveNondeficient (n : ℕ) (hperf : n.Perfect) :
     ring
   omega
 
-private theorem exists_euler_prime_factor (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) :
-    ∃ q, q ∈ n.primeFactors ∧ Odd (n.factorization q) ∧
-      (∀ p ∈ n.primeFactors, p ≠ q → Even (n.factorization p)) ∧
-      2 * n.minFac ≤ q + 2 := by
-  obtain ⟨q, s, m, hqprime, hn_eq, _hqmod, hsmod, hcop⟩ :=
-    euler_odd_perfect_form n hodd hperf
-  have hs4 : s % 4 = 1 := hsmod
-  have hsodd : Odd s := ⟨2 * (s / 4), by
-    have h4 := hs4
-    clear hn_eq _hqmod hcop hqprime hsmod hodd hperf
-    omega⟩
-  have hsne : s ≠ 0 := by
-    have h4 := hs4
-    clear hn_eq _hqmod hcop hqprime hsmod hodd hperf hsodd
-    omega
-  have hn0 : n ≠ 0 := hperf.2.ne'
-  obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hsne
-  have hqdvd : q ∣ n := ⟨q ^ t * m ^ 2, by rw [hn_eq, pow_succ', mul_assoc]⟩
-  have hqmem : q ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hqprime, hqdvd, hn0⟩
-  have hq0 : q ≠ 0 := hqprime.pos.ne'
-  have hm0 : m ≠ 0 := by
-    intro h
-    have hn0' : n = 0 := by simpa [h] using hn_eq
-    exact hn0 hn0'
-  have hpow1 : q ^ (t + 1) ≠ 0 := pow_ne_zero _ hq0
-  have hpow2 : m ^ 2 ≠ 0 := pow_ne_zero _ hm0
-  have hqnm : ¬ q ∣ m := hqprime.coprime_iff_not_dvd.mp hcop
-  have hfact_q : n.factorization q = t + 1 := by
-    have h1 : (q ^ (t + 1)).factorization q = t + 1 :=
-      Nat.factorization_pow_self hqprime
-    have hm0' : m.factorization q = 0 := Nat.factorization_eq_zero_of_not_dvd hqnm
-    have h2 : (m ^ 2).factorization q = 0 := by
-      simp [Nat.factorization_pow, Finsupp.smul_apply, hm0']
-    rw [hn_eq, Nat.factorization_mul hpow1 hpow2, Finsupp.add_apply, h1, h2,
-      add_zero]
-  have hqodd : Odd (n.factorization q) := by
-    rw [hfact_q]
-    exact hsodd
-  have heven : ∀ p ∈ n.primeFactors, p ≠ q → Even (n.factorization p) := by
-    intro p hpm hpq
-    have hpprime : p.Prime := Nat.prime_of_mem_primeFactors hpm
-    have hpdvd : ¬ p ∣ q ^ (t + 1) := by
-      intro h
-      have h2 : p ∣ q := hpprime.dvd_of_dvd_pow h
-      have h3 : p = q := (Nat.prime_dvd_prime_iff_eq hpprime hqprime).mp h2
-      exact hpq h3
-    have h1 : (q ^ (t + 1)).factorization p = 0 :=
-      Nat.factorization_eq_zero_of_not_dvd hpdvd
-    have h2 : (m ^ 2).factorization p = 2 * (m.factorization p) := by
-      simp [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
-    rw [hn_eq, Nat.factorization_mul hpow1 hpow2, Finsupp.add_apply, h1, h2,
-      zero_add]
-    exact ⟨m.factorization p, by omega⟩
-  have h2m := two_minFac_le_succ_of_euler n q (t + 1) m hodd hperf hqprime hqmem
-    hn_eq hsodd hcop
-  exact ⟨q, hqmem, hqodd, heven, by omega⟩
-
 /-- **Zelinsky's upper bound on the prime reciprocal sum of an odd perfect number.** Let $n$ be an
 odd perfect number whose least prime factor $p_1$ satisfies $p_1 \ge 11$, and let
 $T(n) = \sum_{p \mid n} 1/p$, the sum over the primes $p$ dividing $n$. Then
@@ -173,9 +116,10 @@ Corollary 1 (`integers-2025-A59-cor-1`). -/
 public theorem oddPerfect_primeReciprocalSum_lt_log_two_sub
     (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h11 : 11 ≤ n.minFac) :
     ∑ p ∈ n.primeFactors, (1 : ℝ) / p < Real.log 2 - 11 / (50 * (n.minFac : ℝ) ^ 2) := by
-  obtain ⟨q, hqmem, hqodd, heven, h2m⟩ := exists_euler_prime_factor n hodd hperf
+  obtain ⟨q, hqmem, -, hq4, heven, h2m⟩ := euler_odd_perfect_factorization n hodd hperf
+  have hqodd : Odd (n.factorization q) := Nat.odd_iff.2 (by omega)
   have hprim := perfect_isPrimitiveNondeficient n hperf
   exact primitiveNondeficient_primeReciprocalSum_lt_of_single_odd_exponent n q hprim
-    hqmem hqodd heven h11 h2m
+    hqmem hqodd heven h11 (by omega)
 
 end MetaMathlibExt
