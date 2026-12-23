@@ -82,7 +82,10 @@ def checkNames (listFile : String) : IO UInt32 := do
   -- A module's file is in its library's folder (lakefile.toml's srcDir): library/<library>,
   -- or library/tests/<library> for a test library.
   let sourcePath (module : String) : String :=
-    let folder := if ((module.splitOn ".").headD "").endsWith "Test" then "library/tests/" else "library/"
+    let root := (module.splitOn ".").headD ""
+    let folder := if root == "Publications" then "publications/"
+      else if root == "VerifiedSoftware" then "verified-software/"
+      else if root.endsWith "Test" then "library/tests/" else "library/"
     s!"{folder}{module.replace "." "/"}.lean"
   for module in misnamed do
     IO.eprintln s!"FAIL [declaration collisions]: {sourcePath module}: \

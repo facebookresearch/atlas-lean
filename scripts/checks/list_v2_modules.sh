@@ -19,7 +19,11 @@ output="$1"
 shift
 
 source_dir() {
-  if [[ "$1" == *Test ]]; then
+  if [[ "$1" == Publications ]]; then
+    printf 'publications/Publications'
+  elif [[ "$1" == VerifiedSoftware ]]; then
+    printf 'verified-software/VerifiedSoftware'
+  elif [[ "$1" == *Test ]]; then
     printf 'library/tests/%s' "$1"
   else
     printf 'library/%s' "$1"
@@ -30,7 +34,7 @@ source_dir() {
 rm -f "$output"
 libraries=("$@")
 if [[ ${#libraries[@]} -eq 0 ]]; then
-  libraries=(MathlibExt CSLibExt PhyslibExt Domains WantedExt)
+  libraries=(MathlibExt CSLibExt PhyslibExt Domains WantedExt Publications VerifiedSoftware)
 else
   for library in "${libraries[@]}"; do
     # A library is one directory under library/, named like a Lean identifier. A
@@ -68,7 +72,7 @@ while IFS= read -r -d '' source; do
   module="${source%.lean}"
   case "$module" in
     library/tests/*) module="${module#library/tests/}" ;;
-    library/*) module="${module#library/}" ;;
+    library/* | publications/* | verified-software/*) module="${module#*/}" ;;
   esac
   # Lake turns each directory and file name into one component of the module name.
   # A dot or a line break inside one would change the name read back from this list.

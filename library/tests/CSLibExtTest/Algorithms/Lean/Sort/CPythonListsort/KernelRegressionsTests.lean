@@ -6,15 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Transcription.MergeAt
-import CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Correctness.MergeAtCorrectness
-import CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Correctness.FoundNewRunCorrectness
-import CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Correctness.MergeForceCollapseCorrectness
-import CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Correctness.ScanStepCorrectness
-import CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Correctness.ListSortCorrectness
-import CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Assembly.MergeMemorySafety
-import CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Assembly.ListSortMergePolicy
-import CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Assembly.PowerSortPolicyCost
+import VerifiedSoftware.CPythonListsort.Transcription.MergeAt
+import VerifiedSoftware.CPythonListsort.Correctness.MergeAtCorrectness
+import VerifiedSoftware.CPythonListsort.Correctness.FoundNewRunCorrectness
+import VerifiedSoftware.CPythonListsort.Correctness.MergeForceCollapseCorrectness
+import VerifiedSoftware.CPythonListsort.Correctness.ScanStepCorrectness
+import VerifiedSoftware.CPythonListsort.Correctness.ListSortCorrectness
+import VerifiedSoftware.CPythonListsort.Assembly.MergeMemorySafety
+import VerifiedSoftware.CPythonListsort.Assembly.ListSortMergePolicy
+import VerifiedSoftware.CPythonListsort.Assembly.PowerSortPolicyCost
 
 /-!
 # Kernel-checked regressions for CPython listsort
@@ -29,7 +29,7 @@ namespace CPythonListsort
 
 universe u v
 
-/-! ### From `CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Transcription.MergeAt` -/
+/-! ### From `VerifiedSoftware.CPythonListsort.Transcription.MergeAt` -/
 
 private def mergeAtSlideExampleState : MergeState Nat Nat :=
   { min_gallop := MIN_GALLOP
@@ -65,7 +65,7 @@ theorem mergeAt_slide_regression :
            { base := 2, len := 1, power := none }]) := by
   decide +kernel
 
-/-! ### From `CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Correctness.MergeAtCorrectness` -/
+/-! ### From `VerifiedSoftware.CPythonListsort.Correctness.MergeAtCorrectness` -/
 
 private def mergeAtThirdLastSlideRegressionState : MergeState Nat Nat :=
   { min_gallop := MIN_GALLOP
@@ -100,7 +100,7 @@ theorem mergeAt_thirdLast_slide_regression :
            { base := 2, len := 1, power := none }]) := by
   decide +kernel
 
-/-! ### From `CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Correctness.FoundNewRunCorrectness` -/
+/-! ### From `VerifiedSoftware.CPythonListsort.Correctness.FoundNewRunCorrectness` -/
 
 private def foundNewRunTakenMergeLt : BoolComparator Nat :=
   fun left right => decide (left < right)
@@ -147,7 +147,7 @@ theorem foundNewRunLoop_taken_merge_regression :
         some [(1, 1), (2, 0), (3, 2)] := by
   decide +kernel
 
-/-! ### From `CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Correctness.MergeForceCollapseCorrectness` -/
+/-! ### From `VerifiedSoftware.CPythonListsort.Correctness.MergeForceCollapseCorrectness` -/
 
 private def forceCollapseCorrectnessRegressionLt : BoolComparator Nat :=
   fun _ _ => false
@@ -213,7 +213,7 @@ theorem mergeForceCollapse_threeRun_equalKey_payload_regression :
       some forceCollapseCorrectnessRegressionExpected := by
   decide +kernel
 
-/-! ### From `CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Correctness.ScanStepCorrectness` -/
+/-! ### From `VerifiedSoftware.CPythonListsort.Correctness.ScanStepCorrectness` -/
 
 private def scanStepRegressionLt : BoolComparator Nat :=
   fun left right => decide (left < right)
@@ -293,7 +293,7 @@ theorem listSortScan_policy_merge_then_push_regression :
         some (0, false, [(0, 3)], [(1, 1), (2, 0), (3, 2)]) := by
   decide +kernel
 
-/-! ### From `CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Correctness.ListSortCorrectness` -/
+/-! ### From `VerifiedSoftware.CPythonListsort.Correctness.ListSortCorrectness` -/
 
 private def correctnessRegressionLt : BoolComparator Nat :=
   fun left right => decide (left < right)
@@ -343,7 +343,7 @@ theorem listSort_reverse_keyed_duplicate_exact_regression :
              (1, 1, some 10), (1, 2, some 11)] } := by
   decide +kernel
 
-/-! ### From `CSLibExt.Algorithms.Lean.Sort.CPythonListsort.Assembly.MergeMemorySafety` -/
+/-! ### From `VerifiedSoftware.CPythonListsort.Assembly.MergeMemorySafety` -/
 
 /-- The actual 66-element top-level execution
 contains exactly one directional merge event, and it is `merge_lo`. -/

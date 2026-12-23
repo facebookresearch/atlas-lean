@@ -89,7 +89,7 @@ if (ENGINE / "autoform_cli").is_dir() and str(ENGINE) not in sys.path:
     sys.path.insert(1 if sys.path else 0, str(ENGINE))
 # The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
 BLUEPRINT = ROOT / graph_folder.at_import(ROOT)
-LIBRARIES = frozenset({"MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"})
+LIBRARIES = frozenset({"MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt", "Publications", "VerifiedSoftware"})
 
 
 def module_name(path: Path) -> str:

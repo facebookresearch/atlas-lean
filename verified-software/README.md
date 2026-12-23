@@ -13,10 +13,7 @@ Each verified program gets its own folder, whose README:
 - states what is proved, and under which assumptions;
 - says where the model the proofs are about may differ from the program itself.
 
-No Lake library builds Lean files placed here yet, and the repository's checks
-refuse them: Lean here needs a library declared in `lakefile.toml` and in the
-checks that list the libraries.
+Lean modules go under `verified-software/VerifiedSoftware/`. Build them with
+`lake build VerifiedSoftware`.
 
-There are no programs here yet. The CPython listsort development is in
-[`library/CSLibExt/Algorithms/Lean/Sort/CPythonListsort/`](../library/CSLibExt/Algorithms/Lean/Sort/CPythonListsort/)
-for now: moving it here would change its module names.
+- [CPython listsort](VerifiedSoftware/CPythonListsort/README.md)

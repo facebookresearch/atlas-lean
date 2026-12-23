@@ -5,12 +5,16 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT"
 
-LIBRARIES=(CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt)
+LIBRARIES=(CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt Publications VerifiedSoftware)
 
 # Each library's sources are in library/<name>, or library/tests/<name> for a test
 # library (lakefile.toml's srcDir).
 source_dir() {
-  if [[ "$1" == *Test ]]; then
+  if [[ "$1" == Publications ]]; then
+    printf 'publications/Publications'
+  elif [[ "$1" == VerifiedSoftware ]]; then
+    printf 'verified-software/VerifiedSoftware'
+  elif [[ "$1" == *Test ]]; then
     printf 'library/tests/%s' "$1"
   else
     printf 'library/%s' "$1"
@@ -106,7 +110,7 @@ check_library_layout() {
     [[ -d "$path" ]] && roots+=("$path")
   done
   ((${#roots[@]})) || {
-    echo "ok [layout]: every library is under library/."
+    echo "ok [layout]: every library is in its declared source directory."
     return 0
   }
   for library in "${LIBRARIES[@]}"; do
@@ -122,7 +126,7 @@ check_library_layout() {
     printf '%s\n' "$stray" | head -n 20 | sed 's/^/  /' >&2
     return 1
   fi
-  echo "ok [layout]: every library is under library/."
+  echo "ok [layout]: every library is in its declared source directory."
 }
 
 status=0

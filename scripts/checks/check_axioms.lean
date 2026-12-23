@@ -18,20 +18,22 @@ private def trustedAxioms : Array Lean.Name :=
 
 private def libraryRoots : Array Lean.Name :=
   #[`CSLibExt, `CSLibExtTest, `MathlibExt, `MathlibExtTest, `PhyslibExt, `PhyslibExtTest,
-    `Domains, `DomainsTest, `WantedExt]
+    `Domains, `DomainsTest, `WantedExt, `Publications, `VerifiedSoftware]
 
 private def libraryOf? (name : Lean.Name) : Option Lean.Name :=
   libraryRoots.find? (·.isPrefixOf name)
 
 private def mayImport (source target : Lean.Name) : Bool :=
   (source == `CSLibExt && target == `MathlibExt) ||
-    (source == `CSLibExtTest && (target == `CSLibExt || target == `MathlibExt)) ||
+    (source == `CSLibExtTest && (target == `CSLibExt || target == `MathlibExt || target == `VerifiedSoftware)) ||
     (source == `MathlibExtTest && target == `MathlibExt) ||
     (source == `PhyslibExt && (target == `CSLibExt || target == `MathlibExt)) ||
     (source == `PhyslibExtTest &&
       (target == `PhyslibExt || target == `CSLibExt || target == `MathlibExt)) ||
     (source == `Domains && (target == `PhyslibExt || target == `CSLibExt || target == `MathlibExt)) ||
     (source == `DomainsTest &&
+      (target == `Domains || target == `PhyslibExt || target == `CSLibExt || target == `MathlibExt)) ||
+    ((source == `Publications || source == `VerifiedSoftware) &&
       (target == `Domains || target == `PhyslibExt || target == `CSLibExt || target == `MathlibExt)) ||
     (source == `WantedExt &&
       (target == `Domains || target == `PhyslibExt || target == `CSLibExt || target == `MathlibExt))

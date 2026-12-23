@@ -82,7 +82,7 @@ def library_source(path: str) -> bool:
     outside those folders nor one at the top; the repository-integrity checks refuse both
     (scripts/checks/check_health.sh)."""
     parts = path.split("/")
-    return path.endswith(".lean") and len(parts) > 1 and (parts[0] == "library" or parts[0] in LIBRARIES)
+    return path.endswith(".lean") and len(parts) > 1 and (parts[0] in {"library", "publications", "verified-software"} or parts[0] in LIBRARIES)
 
 
 # What the site-script tests read besides the graph's data and their own code, from traces of their

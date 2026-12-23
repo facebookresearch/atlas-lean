@@ -34,7 +34,7 @@ Additional source notices
   afa15a2, licensed under CC BY-NC-SA 4.0). The selection of the statements and
   the statement ids that the docstrings cite come from the course; no course
   prose or proof is reproduced, and the Lean code is original.
-- `library/CSLibExt/Algorithms/Lean/Sort/CPythonListsort/`: ported from
+- `verified-software/VerifiedSoftware/CPythonListsort/`: ported from
   https://github.com/neelsomani/cpython-listsort-lean, commit
   7a5f47de2501d41980fafa0a363c61c2a2fa688c, and last kept in this repository as
   `Atlas/CPythonListsort/` at revision

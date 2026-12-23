@@ -134,7 +134,10 @@ def dotted(name: Name) -> str:
 
 def module_path(path: str) -> str:
     """The path relative to a library's Lake source directory, which does not change its module name."""
-    return path.removeprefix("library/tests/").removeprefix("library/")
+    for prefix in ("library/tests/", "library/", "publications/", "verified-software/"):
+        if path.startswith(prefix):
+            return path.removeprefix(prefix)
+    return path
 
 
 def module_of(path: str) -> Name | None:
@@ -493,7 +496,8 @@ def main(argv: list[str] | None = None) -> int:
         policy = parse_policy(decoded(table, POLICY_PATH))
         # Without a list, everything under a root's folder or at a root's own module. Of what a library holds, each Lean
         # file is read, and anything that is not a regular file is a finding.
-        roots = [("library/tests/" if name[0].endswith("Test") else "library/") + "/".join(name)
+        prefixes = {"Publications": "publications/", "VerifiedSoftware": "verified-software/"}
+        roots = [prefixes.get(name[0], "library/tests/" if name[0].endswith("Test") else "library/") + "/".join(name)
                  for name in policy.roots]
         places = [path for root in roots for path in (root, root + ".lean")]
         wanted = None if listed is None else [path for path in dict.fromkeys(listed) if policy.holds(path)]
