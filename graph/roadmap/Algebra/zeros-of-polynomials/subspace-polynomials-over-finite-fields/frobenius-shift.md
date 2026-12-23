@@ -17,10 +17,10 @@ The variable exponents are unchanged. It is the elements of $V$ and the coeffici
 
 - [The monic polynomial attached to a finite-field subspace](root-product.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
-
-## Expansion
-
-The coefficient automorphism carries each root to its Frobenius image and preserves the number of distinct roots. The monic polynomial of the same degree with that root set is unique.
+- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../../../FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md), using its $s$-fold iterate $v\mapsto v^{q^s}$.
+- [Exact roots of the subspace product](../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/subspace-root-polynomial/subspace-root-polynomial-eval-zero.md)
+- [Taking a Frobenius power term by term in a finite sum](../../rings-and-fields/frobenius-endomorphism-basics/finite-sums.md), applied to $P_V(v)$ in characteristic $p$ with $q=p^e$ and iteration index $es$.
+- [Natural degree of a product](../../polynomials/univariate-polynomial-arithmetic/natural-degree-of-a-product/statement.md), for the linear factors indexed by $V$ and by $V^{(s)}$.
 
 ## Related results
 
