@@ -1,8 +1,9 @@
 # $L^2$ norms under restriction to a submanifold
 
 Let $M$ be a compact complex manifold of dimension $n$, $\bar H_1, \dots, \bar H_l$ holomorphic line
-bundles on $M$ with smooth hermitian metrics, $V$ a closed complex submanifold of $M$, and
-$\Omega_M$, $\Omega_V$ volume forms on $M$ and $V$. There is a constant $C$ such that
+bundles on $M$ with smooth hermitian metrics, $V$ a closed complex submanifold of $M$ of dimension
+$d$, and $\Omega_M$, $\Omega_V$ smooth positive volume forms on $M$ and $V$. There is a constant $C$
+such that
 
 $$C (m_1 + \dots + m_l + 1)^{2n} \int_M |s|^2 \, \Omega_M \ge \int_V |s|_V|^2 \, \Omega_V$$
 
@@ -15,15 +16,6 @@ The sup norm of $s$ bounds that of its restriction $s|_V$, which bounds $\int_V 
 \Omega_V / \int_V \Omega_V$. [Gromov's inequality](../../gromov-inequality.md) with $p = 2$ bounds
 $\lVert s \rVert_{\sup}^2$ by a constant times $(m_1 + \dots + m_l + 1)^{2n} \int_M |s|^2 \,
 \Omega_M$.
-
-## Depends on
-
-- [Hermitian holomorphic line bundles in local frames](../../hermitian-lines.md), for hermitian
-  line bundles and their tensor product metrics
-
-## Proof depends on
-
-- [Gromov's inequality](../../gromov-inequality.md)
 
 ## Sources
 
