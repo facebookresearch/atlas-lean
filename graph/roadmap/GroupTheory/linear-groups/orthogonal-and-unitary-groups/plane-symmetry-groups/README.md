@@ -5,6 +5,7 @@ The Euclidean group records both a linear part and a translation. A finite group
 - [The standard basis extracts matrix entries](standard-basis-extracts-matrix-entries.md)
 - [The real polarization identity in $\mathbb R^n$](real-polarization-identity.md)
 - [Five equivalent conditions for a real matrix to be orthogonal](criteria-for-a-real-orthogonal-matrix.md)
+- [The two forms of an orthogonal plane matrix](two-forms-of-an-orthogonal-plane-matrix.md)
 - [The orthogonal matrix and translation coordinates of a plane isometry](group-law-of-plane-isometries.md)
 - [Finite symmetry groups of the Euclidean plane](finite-groups-of-plane-isometries.md)
 - [Factoring out translations gives the point group](point-group-as-a-quotient.md)
