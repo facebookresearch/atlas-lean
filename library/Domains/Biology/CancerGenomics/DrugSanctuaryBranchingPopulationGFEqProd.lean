@@ -11,22 +11,17 @@ module
 public import Domains.Biology.CancerGenomics.DrugSanctuaryBranching
 import Domains.Biology.Dynamics.StochasticCRNNonExplosion
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import MathlibExt.Analysis.ODE.ExponentialRenewal
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 /-!
 # Branching property for the drug-sanctuary process
 
-Start with a solution `F` of the four backward equations in the unit cube. The product
-`Φ(n,t) = ∏ k, F t k ^ n k` solves the linear backward equation on counts. Integrating that
-equation gives the first-step identity, including the fictitious jump at zero total rate.
-Iterate it for a finite number of jumps, using `Φ` for the remaining horizon. The total rate
-plus one is a Lyapunov function, so almost surely these approximations eventually equal the
-path payoff. This identifies `Φ` with the population generating function, in particular for
-each one-cell initial condition.
+Let `Fₖ(x, t)` be the generating function at time `t` for a lineage started from one type-`k` cell.
+For parameters satisfying `P.IsValid`, dummy variables `x ∈ [0, 1]⁴`, arbitrary initial counts
+`n₀` and time `t ≥ 0`, the population generating function is `∏ k, Fₖ(x, t) ^ (n₀ k)`.
 -/
 
 noncomputable section
@@ -39,30 +34,6 @@ open MeasureTheory Filter Topology ProbabilityTheory Set
 open scoped NNReal ENNReal
 
 /-! ### First-step identity and its iteration -/
-
-private lemma renewal_of_deriv {u v : ℝ → ℝ} {q t : ℝ} (ht : 0 ≤ t)
-    (hu : ContinuousOn u (Ici 0)) (hv : ContinuousOn v (Ici 0))
-    (hd : ∀ s, 0 ≤ s → HasDerivWithinAt u (q * (v s - u s)) (Ici s) s) :
-    u 0 * Real.exp (-(q * t)) + q * ∫ s in (0 : ℝ)..t, Real.exp (-(q * s)) * v (t - s) =
-      u t := by
-  let w := fun s => Real.exp (-(q * (t - s)))
-  have hw : Continuous w := by unfold w; fun_prop
-  have hdw (s : ℝ) : HasDerivAt w (w s * q) s := by
-    have h := (((hasDerivAt_id' s).const_sub t).const_mul q).neg.exp
-    simpa [w] using h
-  have h := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le (f := w * u)
-    (f' := fun s => q * (w s * v s)) ht
-    (hw.continuousOn.mul (hu.mono Icc_subset_Ici_self)) (fun s hs => by
-      convert ((hdw s).hasDerivWithinAt.mul ((hd s hs.1.le).mono Ioi_subset_Ici_self)) using 1
-      ring) (ContinuousOn.intervalIntegrable_of_Icc ht
-        (continuousOn_const.mul (hw.continuousOn.mul (hv.mono Icc_subset_Ici_self))))
-  rw [intervalIntegral.integral_const_mul] at h
-  have hsub := intervalIntegral.integral_comp_sub_left (a := 0) (b := t)
-    (fun s => w s * v s) t
-  simp only [w, sub_sub_cancel, sub_self, sub_zero] at hsub
-  simp only [Pi.mul_apply, w, sub_self, mul_zero, neg_zero, Real.exp_zero, one_mul, sub_zero] at h
-  rw [hsub, h]
-  ring
 
 section Iteration
 
@@ -147,7 +118,7 @@ private lemma integral_stoppedPayoff {K : S → PMF S} (hq : ∀ x, 0 < q x)
       · exact norm_stoppedPayoff hb _ _ _ _
     have hm' : Measurable fun ω : ℕ → (S → S) × ℝ => (ω 0, ctmcShift 1 ω) :=
       (measurable_pi_apply 0).prodMk (Measurable.of_eval fun j => measurable_pi_apply (1 + j))
-    have := isProbabilityMeasure_expMeasure (r := 1) one_pos
+    have hExpProb := isProbabilityMeasure_expMeasure (r := 1) one_pos
     have hstep := hi.integral_prod_left
     rw [JumpHold.stepMeasure] at hstep
     change (∫ ω, G (ω 0, ctmcShift 1 ω) ∂JumpHold.inputMeasure K) = _
@@ -172,7 +143,7 @@ private lemma integral_path_of_backward {K : S → PMF S} (hq : ∀ x, 0 < q x)
     (hne : ∀ᵐ ω ∂JumpHold.inputMeasure K, Tendsto (JumpHold.jumpTime q x ω) atTop atTop) :
     (∫ ω, φ (JumpHold.path q x ω t) 0 ∂JumpHold.inputMeasure K) = φ x t := by
   have hint := integral_stoppedPayoff (K := K) hq hc hb
-    (fun z _ hs => renewal_of_deriv hs (hc z) (hm z) (hd z))
+    (fun z _ hs => MathlibExt.Analysis.ODE.renewal_of_deriv hs (hc z) (hm z) (hd z))
   have hlim := tendsto_integral_of_dominated_convergence (μ := JumpHold.inputMeasure K)
     (F := fun m => stoppedPayoff q φ m x t) (f := fun ω => φ (JumpHold.path q x ω t) 0)
     (fun _ => 1) (fun m => ((measurable_stoppedPayoff (q := q) hc m).comp
