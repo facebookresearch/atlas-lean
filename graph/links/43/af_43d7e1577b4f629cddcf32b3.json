@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/parametrized-recursion/zero-param-rec-map.md"}], "id": "af_43d7e1577b4f629cddcf32b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.StructuralSetTheory.NaturalNumbersObject.zero_paramRecMap"}}]}

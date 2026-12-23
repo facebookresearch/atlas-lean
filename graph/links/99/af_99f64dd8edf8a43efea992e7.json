@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/natural-numbers-object/succ-rec-map.md"}], "id": "af_99f64dd8edf8a43efea992e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.StructuralSetTheory.NaturalNumbersObject.succ_recMap"}}]}

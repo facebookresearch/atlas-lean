@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/parametrized-recursion/succ-param-rec-map.md"}], "id": "af_1e1e2e9ae05b01118a9f2a94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.StructuralSetTheory.NaturalNumbersObject.succ_paramRecMap"}}]}
