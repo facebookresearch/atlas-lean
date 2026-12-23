@@ -101,17 +101,6 @@ public theorem_wanted mockThetaV_odd_eq_sum_regular (n : ℕ) :
       ∑ m ∈ (Finset.range (n + 1)).filter (fun m => m * (m + 1) ≤ n),
         coeff (n - m * (m + 1)) (𝔣 4 * invOfUnit (𝔣 1) 1)
 
-/-- **Generating function for the odd-indexed coefficients of $\sigma(q)$.** Let $P_\sigma(n)$
-be the coefficient of $q^n$ in the sixth-order mock theta function $\sigma(q)$, and for
-$k \ge 1$ let $f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series,
-$f_1^2 f_3 \sum_{n \ge 0} P_\sigma(2n+1) q^n = f_2^2 f_6^2$, that is,
-$\sum_{n \ge 0} P_\sigma(2n+1) q^n = f_2^2 f_6^2 / (f_1^2 f_3)$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 5 (`integers-2025-A72-thm-5`). -/
-public theorem_wanted mockThetaSigma_odd_generatingFunction :
-    𝔣 1 ^ 2 * 𝔣 3 * PowerSeries.mk (fun n => coeff (2 * n + 1) mockThetaSigma) =
-      𝔣 2 ^ 2 * 𝔣 6 ^ 2
 
 /-- **Sum formula for the odd-indexed coefficients of $\sigma(q)$.** Let $P_\sigma(n)$ be the
 coefficient of $q^n$ in the sixth-order mock theta function $\sigma(q)$, for $k \ge 1$ let
