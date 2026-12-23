@@ -14,6 +14,7 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 - [A singular continuous unitary evolution that returns in operator norm](norm-returns-of-a-singular-continuous-unitary-group.md)
 - [Changing the generator of a cyclic spectral model](changing-the-cyclic-generator.md)
 - [Spectral basis size in two dimensions](spectral-basis-size-in-two-dimensions/README.md)
+- [When squaring preserves a single spectral coordinate](when-squaring-preserves-a-single-spectral-coordinate.md)
 
 ## Sources
 
