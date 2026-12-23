@@ -12,9 +12,10 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.BSDE
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import MathlibExt.Probability.Process.BSDEBsdeComparison
 
 /-!
-# Wanted: well-posedness, comparison and the nonlinear Feynman–Kac formula for BSDEs
+# Wanted: well-posedness and nonlinear Feynman–Kac for BSDEs (`bsde_comparison` proved)
 
 The three basic theorems of the theory of backward stochastic differential equations, as surveyed
 by S. Peng, *Backward stochastic differential equation, nonlinear expectation and their
@@ -24,7 +25,7 @@ Brownian motion and one-dimensional `Y` (`d = m = n = 1`) with the solution noti
 
 * `bsde_existsUnique`: existence and uniqueness for Lipschitz generators (Pardoux and Peng,
   1990; Theorem 1.1 there);
-* `bsde_comparison`: the comparison theorem (Peng, 1992; El Karoui, Peng and Quenez, 1997;
+* `bsde_comparison` (proved and re-exported above): the comparison theorem (Peng, 1992; El Karoui, Peng and Quenez, 1997;
   Theorem 1.2 there);
 * `bsde_feynmanKac_of_classical`: the nonlinear Feynman–Kac formula `Y_t = u(t, X_t)` when the
   quasilinear PDE has a classical solution (Peng, 1991; Theorem 1.3 there and the paragraph after
@@ -71,27 +72,6 @@ theorem_wanted bsde_existsUnique {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
         IsBSDESolution P F B T g ξ Y' Z' →
         ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) T, ‖Y u.toNNReal ω - Y' u.toNNReal ω‖ₑ ^ 2 +
           ‖Z u.toNNReal ω - Z' u.toNNReal ω‖ₑ ^ 2) ∂P = 0
-
-/-- **Comparison theorem for one-dimensional BSDEs** (Peng 1992; El Karoui–Peng–Quenez 1997). Under
-the hypotheses of `bsde_existsUnique` on two generators `g₁, g₂` and two terminal values
-`ξ₁, ξ₂`, if `ξ₁ ≥ ξ₂` almost surely and, for each `(t, y, z)`, `g₁(t, y, z) ≥ g₂(t, y, z)`
-almost surely, then the solutions satisfy `Y¹_t ≥ Y²_t` almost surely for every `t ∈ [0, T]`.
-S. Peng, Proc. ICM 2010, Vol. I, Theorem 1.2. -/
-theorem_wanted bsde_comparison {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsBrownianReal B P) (hBcont : ∀ ω, Continuous fun t ↦ B t ω)
-    (hF : IsAugmentedBrownianFiltration P F B) {T : ℝ≥0} {g₁ g₂ : ℝ≥0 → Ω → ℝ → ℝ → ℝ}
-    (hg₁_prog : ∀ y z, IsProgressive F fun t ω ↦ g₁ t ω y z)
-    (hg₂_prog : ∀ y z, IsProgressive F fun t ω ↦ g₂ t ω y z)
-    (hg₁_sq : ∀ y z, ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) T, ‖g₁ u.toNNReal ω y z‖ₑ ^ 2) ∂P ≠ ∞)
-    (hg₂_sq : ∀ y z, ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) T, ‖g₂ u.toNNReal ω y z‖ₑ ^ 2) ∂P ≠ ∞)
-    {μ : ℝ} (hg₁_lip : ∀ t ω y y' z z', |g₁ t ω y z - g₁ t ω y' z'| ≤ μ * (|y - y'| + |z - z'|))
-    (hg₂_lip : ∀ t ω y y' z z', |g₂ t ω y z - g₂ t ω y' z'| ≤ μ * (|y - y'| + |z - z'|))
-    {ξ₁ ξ₂ : Ω → ℝ} (hξ₁m : Measurable[F T] ξ₁) (hξ₁ : MemLp ξ₁ 2 P)
-    (hξ₂m : Measurable[F T] ξ₂) (hξ₂ : MemLp ξ₂ 2 P) (hξ : ∀ᵐ ω ∂P, ξ₂ ω ≤ ξ₁ ω)
-    (hg : ∀ t y z, ∀ᵐ ω ∂P, g₂ t ω y z ≤ g₁ t ω y z) {Y₁ Z₁ Y₂ Z₂ : ℝ≥0 → Ω → ℝ}
-    (h₁ : IsBSDESolution P F B T g₁ ξ₁ Y₁ Z₁) (h₂ : IsBSDESolution P F B T g₂ ξ₂ Y₂ Z₂) :
-    ∀ t ≤ T, ∀ᵐ ω ∂P, Y₂ t ω ≤ Y₁ t ω
 
 /-- **Nonlinear Feynman–Kac formula, classical case** (Peng 1991; Pardoux–Peng 1992). Let
 `b, σ, φ : ℝ → ℝ` be Lipschitz, `f(x, y, z)` Lipschitz on `ℝ³`, and let `X` solve the SDE
