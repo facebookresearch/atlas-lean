@@ -13,9 +13,7 @@ public import CSLibExt.Complexity.NPComplete.IntervalNumberAtMostKDefs
 /-!
 # UNIT 2-INTERVAL GRAPH RECOGNITION: definitions
 
-These definitions are used by
-`WantedExt.Complexity.NPComplete.UnitTwoIntervalGraphRecognitionWanted` and downstream
-NP-completeness modules for unit 2-interval graph classes.
+These definitions are used by the NP-completeness modules for unit 2-interval graph classes.
 
 Encoding: an instance `(n, es)` is decoded from a bitstring with the repository's canonical
 `MetaMathlibExt.BitstringEncoding`; undecodable bitstrings and malformed instances are
