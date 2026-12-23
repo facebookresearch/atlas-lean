@@ -140,12 +140,6 @@ def_wanted coherent_native_global_exterior_sources (k : Type u) [CommRing k] [Al
       Σ H : CoherentMonoidalEnhancement G, Σ E : ExteriorSquare H C.cotangent.object,
         Σ B : UniversalExteriorFamilies D L X.functor G C H E, CoherentExteriorCone B
 
-/-- The actual augmentation evaluator is a source affine Yoneda equivalence on every full mapping space. -/
-theorem_wanted native_affine_parameter_evaluation_weak (k : Type u) [CommRing k]
-    (Q : AlgebraReplacementFunctor k) (X : DerivedStack Q) :
-    ∀ A : SAlg k, MathlibExt.AlgebraicGeometry.SimplicialDerivedModels.WeakEquivalence
-      ((affineParameterPoint Q X.functor).app A)
-
 /-- Prove the actual complete weight restriction along that evaluator, not an independent global form isomorphism. -/
 theorem_wanted native_parameter_weight_pullback_quasiIso (k : Type u) [CommRing k] [Algebra ℚ k]
     (Q : AlgebraReplacementFunctor k) (D : AffineDRSystem Q)
