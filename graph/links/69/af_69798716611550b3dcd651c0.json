@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/counting-single-cut-and-join-sorting-scenarios/unique.md"}], "id": "af_69798716611550b3dcd651c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.BreakpointSeries.Solves.unique"}}]}
