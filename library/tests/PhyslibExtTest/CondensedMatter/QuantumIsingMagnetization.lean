@@ -39,7 +39,8 @@ namespace PhyslibExtTest.CondensedMatter.QuantumIsingMagnetization
 open PhyslibExt.CondensedMatter.QuantumIsingSpectrum
 open PhyslibExt.CondensedMatter.QuantumIsingMagnetization
 
-/-- An explicit even-block two-site vector (1 + √2, 1), independent of the occupation construction. -/
+/-- An explicit even-block two-site vector (1 + √2, 1), independent of the occupation
+  construction. -/
 noncomputable def twoSiteVector : Fin 2 → ℂ := ![(1 : ℂ) + (Real.sqrt 2 : ℂ), 1]
 
 /-- The original total Z matrix in the actual two-site parity basis. -/
@@ -94,7 +95,8 @@ def threeState : Fin 8 → Basis 3 :=
 noncomputable def threeBasis : Fin 8 ≃ Basis 3 :=
   Equiv.ofBijective threeState (by decide)
 
-/-- The independently expanded three-site matrix at J = h = 1, including all three periodic bonds. -/
+/-- The independently expanded three-site matrix at J = h = 1, including all three periodic
+  bonds. -/
 def rawThreeHamiltonian : Matrix (Fin 8) (Fin 8) ℂ :=
   !![-3, 0, 0, -1, 0, -1, -1, 0;
       0, -1, -1, 0, -1, 0, 0, -1;
@@ -179,7 +181,11 @@ lemma zero_coupling_vacuum_counterexample :
 
 end PhyslibExtTest.CondensedMatter.QuantumIsingMagnetization
 
-#print axioms PhyslibExtTest.CondensedMatter.QuantumIsingMagnetization.two_site_raw_transverse_blocks
-#print axioms PhyslibExtTest.CondensedMatter.QuantumIsingMagnetization.two_site_ground_vector_and_mean
-#print axioms PhyslibExtTest.CondensedMatter.QuantumIsingMagnetization.three_site_raw_ground_vector_and_mean
-#print axioms PhyslibExtTest.CondensedMatter.QuantumIsingMagnetization.zero_coupling_vacuum_counterexample
+#print axioms
+  PhyslibExtTest.CondensedMatter.QuantumIsingMagnetization.two_site_raw_transverse_blocks
+#print axioms
+  PhyslibExtTest.CondensedMatter.QuantumIsingMagnetization.two_site_ground_vector_and_mean
+#print axioms
+  PhyslibExtTest.CondensedMatter.QuantumIsingMagnetization.three_site_raw_ground_vector_and_mean
+#print axioms
+  PhyslibExtTest.CondensedMatter.QuantumIsingMagnetization.zero_coupling_vacuum_counterexample
