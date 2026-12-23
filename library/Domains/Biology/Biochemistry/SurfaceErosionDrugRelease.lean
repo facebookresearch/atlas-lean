@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Basic.NNReal.Defs
 
@@ -42,7 +41,7 @@ Eqs. (42)–(46) and (48), https://doi.org/10.3390/pharmaceutics11030140;
 J. Li and D. J. Mooney, “Designing hydrogels for controlled drug delivery”, *Nature Reviews
 Materials* 1 (2016), 16071, “Controlled release through network degradation”,
 https://doi.org/10.1038/natrevmats.2016.71. -/
-public def_wanted surfaceErosionDrugReleaseModel (a C₀ v : ℝ) (n : ℕ)
+@[expose] public noncomputable def surfaceErosionDrugReleaseModel (a C₀ v : ℝ) (n : ℕ)
     (ha : 0 < a) (_hC₀ : 0 < C₀) (hv : 0 < v) (_hn : n = 1 ∨ n = 2 ∨ n = 3) :
     { model : ℝ × (ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) //
       let (t_f, r, V, F) := model
@@ -51,6 +50,14 @@ public def_wanted surfaceErosionDrugReleaseModel (a C₀ v : ℝ) (n : ℕ)
           (n = 1 → V t = 2 * r t) ∧
           (n = 2 → V t = Real.pi * r t ^ 2) ∧
           (n = 3 → V t = 4 / 3 * Real.pi * r t ^ 3) ∧
-          F t = 1 - V t / V 0 }
+          F t = 1 - V t / V 0 } :=
+  let r (t : ℝ≥0) := max (a - v * (t : ℝ)) 0
+  let V (t : ℝ≥0) :=
+    match n with
+    | 1 => 2 * r t
+    | 2 => Real.pi * r t ^ 2
+    | _ => 4 / 3 * Real.pi * r t ^ 3
+  ⟨(a / v, r, V, fun t => 1 - V t / V 0), rfl, div_pos ha hv, fun t => by
+    refine ⟨rfl, ?_, ?_, ?_, rfl⟩ <;> rintro rfl <;> rfl⟩
 
 end WantedExt.Biology
