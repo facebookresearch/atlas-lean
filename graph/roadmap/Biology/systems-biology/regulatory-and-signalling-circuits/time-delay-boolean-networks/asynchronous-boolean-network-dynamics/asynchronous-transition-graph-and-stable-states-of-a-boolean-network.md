@@ -3,13 +3,21 @@
 **Setting.** A Boolean network on $n$ variables is a map $F = (f_1, \dots, f_n) : \{0,1\}^n \to \{0,1\}^n$, where $f_i$ is the logical rule of variable $i$.
 
 - *Synchronous dynamics:* each state $x$ has exactly one successor $F(x)$.
-- *Asynchronous dynamics:* the successors of $x$ are obtained by (1) computing $F(x)$; (2) taking the indices $i$ with $x_i \ne f_i(x)$ (the variables called to change); (3) for each such $i$, the state $(x_1, \dots, x_{i-1}, f_i(x), x_{i+1}, \dots, x_n)$, i.e. $x$ with coordinate $i$ flipped. The asynchronous transition graph has an arc from each state to each of its asynchronous successors.
+- *Asynchronous dynamics:* the successors of $x$ are obtained by (1) computing $F(x)$; (2) taking the indices $i$ with $x_i \ne f_i(x)$ (the variables called to change); (3) for each such $i$, the state $(x_1, \dots, x_{i-1}, f_i(x), x_{i+1}, \dots, x_n)$, i.e. $x$ with coordinate $i$ flipped. The asynchronous transition graph has an arc from each state $x$ to each of its asynchronous successors, whose set is written $\mathrm{succ}(x)$.
 
 **Statements.**
 
-1. The stable states (states without asynchronous successors, sinks of the asynchronous transition graph) are exactly the fixed points $F(x) = x$, which are also the stable states of the synchronous dynamics; stable states do not depend on the updating strategy.
+1. The stable states (states without asynchronous successors, sinks of the asynchronous transition graph) are exactly the fixed points $F(x) = x$, that is, the states that are their own synchronous successor; stable states do not depend on the updating strategy.
 2. Every asynchronous transition changes exactly one coordinate, so the asynchronous transition graph is a subgraph of the $n$-dimensional hypercube graph, each state has at most $n$ successors, and no assumption is made about the relative speeds of processes: every interleaving of single-variable updates is represented.
 3. From every state some terminal strongly connected component (an attractor) is reachable along a path of the asynchronous transition graph; the stable states are the singleton attractors, and if the stable states are the only attractors, every state reaches at least one of them along some path. A particular trajectory need not enter an attractor: it can cycle forever inside a non-terminal strongly connected component. The random walk that leaves each non-stable state $x$ along each of its arcs with probability $1/|\mathrm{succ}(x)|$ enters a terminal strongly connected component, and then stays in it, with probability one.
+
+## Depends on
+
+- [Is Attractor](attractors-of-boolean-state-transition-graphs/is-attractor.md)
+
+## Proof depends on
+
+- [Attractors via forward and backward reachability](attractors-of-boolean-state-transition-graphs/attractors-via-forward-and-backward-reachability.md)
 
 ## Expansion
 
