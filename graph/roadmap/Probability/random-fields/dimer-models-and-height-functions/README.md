@@ -13,6 +13,8 @@ Planar dimer models and Kasteleyn orientations, Pfaffian and determinant partiti
 - [Temperleyan polyominos and the marked boundary approximation](kenyon-temperleyan-polyomino-and-approximation.md)
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
 - [Discrete analyticity and boundary data of Kenyon’s coupling function](kenyon-discrete-coupling-boundary-data.md)
+- [Domino Fourier kernel with weights 1 and i](kenyon-domino-fourier-kernel.md)
+- [Local equation and nearest-neighbor values of the domino Fourier kernel](kenyon-domino-fourier-kernel-equation.md)
 - [Fourier formula for the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-function.md)
 - [Logarithmic asymptotics of the square-lattice Green profile](square-lattice-green-profile-asymptotics.md)
 - [Large-distance asymptotics of the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-asymptotics.md)
