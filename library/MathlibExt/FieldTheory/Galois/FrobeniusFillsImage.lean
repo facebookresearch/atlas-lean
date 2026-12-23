@@ -69,8 +69,8 @@ The arithmetic Frobenius elements are as in
 for a maximal ideal `𝔭` of `ℤ̄`, the integral closure of `ℤ` in `ℚ̄`, over `p`. In the source `φ`
 is unramified outside `S`; the proof does not use this, so it is not a hypothesis here.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, (6.12.1), p. 523. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* ((6.12.1),
+p. 523)][deligne1974formes]. -/
 theorem exists_isArithFrobAt_eq_of_chebotarev (hCheb : ChebotarevFrob) {k : Type*} [Field k]
     {n : ℕ} (φ : GQ →* GL (Fin n) k) (hφ : IsOpen (φ.ker : Set GQ)) (S : Finset ℕ) :
     (∀ g : GQ, ∃ p : ℕ, p.Prime ∧ p ∉ S ∧

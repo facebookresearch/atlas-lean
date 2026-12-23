@@ -30,8 +30,8 @@ it in `P` again has characteristic polynomials over `k`, the quotients of those 
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530, the proof of Lemme 6.13, p. 523.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (the proof of Lemme 6.13,
+  p. 523)][deligne1974formes].
 * G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008, version of
   13 February 2012, Corollary 2.2.12, p. 30, and Corollaries 2.5.13 and 2.5.14 (a), p. 40.
 -/
@@ -92,10 +92,10 @@ semisimple as a `K ⊗[k] A`-module, and `P` a `K ⊗[k] A`-submodule of `V` suc
 `a ∈ A` the characteristic polynomial over `K` of `1 ⊗ a` on `P` has coefficients in `k`. Then
 `P ≅ K ⊗[k] V₀` for an `A`-module `V₀` of finite dimension over `k`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-(1974), 507–530, the proof of Lemme 6.13, p. 523, which attributes the descent to the triviality
-of the Brauer group of a finite field; the proof here is an induction on the dimension, with the
-Brauer–Nesbitt theorem. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (the proof of Lemme 6.13,
+p. 523)][deligne1974formes], which attributes the descent to the triviality of the Brauer group of
+a finite field; the proof here is an induction on the dimension, with the Brauer–Nesbitt
+theorem. -/
 theorem IsSemisimpleModule.exists_baseChange_linearEquiv_of_charpoly_mem {k K A : Type*}
     {V : Type u} [Field k] [Finite k] [Field K] [Algebra k K] [FiniteDimensional k K]
     [IsGalois k K] [Ring A] [Algebra k A] [AddCommGroup V] [Module k V] [Module K V] [Module A V]

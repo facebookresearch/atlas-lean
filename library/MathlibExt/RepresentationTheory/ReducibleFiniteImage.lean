@@ -65,8 +65,8 @@ By Maschke's theorem for the finite group `ρ(G)` (`IsSemisimpleModule` of its g
 `ℂ`, via `UniformBoundModL.semisimple_range`), `L` has a stable complement `L'`; generators of `L`
 and `L'` are eigenvectors of every `ρ(g)` (`exists_char_of_line`) and form the columns of `P`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.7, p. 526 (the reducible case). -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§8.7,
+p. 526)][deligne1974formes] (the reducible case). -/
 theorem exists_chars_of_reducible {G : Type*} [Group G] (ρ : G →* GL (Fin 2) ℂ) [Finite ρ.range]
     (L : Submodule ℂ (Fin 2 → ℂ)) (hL1 : Module.finrank ℂ L = 1)
     (hst : ∀ g, ∀ v ∈ L, (ρ g : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ v ∈ L) :

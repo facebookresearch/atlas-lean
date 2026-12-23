@@ -30,8 +30,8 @@ recurrence of order four whose characteristic roots are the four products
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530, Démonstration 5.2, pp. 518–519.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Démonstration 5.2,
+  pp. 518–519)][deligne1974formes].
 -/
 
 @[expose] public section
@@ -91,9 +91,11 @@ ring, with `h_r(α, β) = ∑_{i + j = r} α ^ i β ^ j`, the formal power serie
 `∑_r h_r(α, β) h_r(γ, δ) X ^ r` times `(1 - αγX)(1 - αδX)(1 - βγX)(1 - βδX)` is
 `1 - αβγδ X ^ 2`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup.
-(4) 7 (1974), 507–530, Démonstration 5.2, pp. 518–519, where the identity for Rankin's `L(s)`
-rests on this local identity at `α, β = λ_p, μ_p` and `γ, δ` their complex conjugates. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Démonstration 5.2,
+pp. 518–519)][deligne1974formes], where the Euler factor of Rankin's `L(s)` at `p ∤ N` is the
+inverse of the four linear factors above at `α, β = λ_p, μ_p`, `γ, δ` their complex conjugates and
+`X = p^{-s}`, and its expression through `∑ |a_n|² n^{-s}` is proved there, with references, using
+`λ_p λ̄_p μ_p μ̄_p = p^{2k-2}`. -/
 theorem mk_completeHomogeneousTwo_mul (α β γ δ : R) :
     mk (fun r => completeHomogeneousTwo r α β * completeHomogeneousTwo r γ δ) *
         ((1 - C (α * γ) * X) * (1 - C (α * δ) * X) * (1 - C (β * γ) * X) *
