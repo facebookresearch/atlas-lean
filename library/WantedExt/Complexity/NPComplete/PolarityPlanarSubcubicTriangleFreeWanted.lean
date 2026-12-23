@@ -23,11 +23,11 @@ Nevries (2014).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.PolarityTriangleFreeDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.MonopolarityTriangleFreePlanarSubcubicWanted
-public import WantedExt.Complexity.NPComplete.PolarityTriangleFreeWanted
 
 @[expose] public section
 
@@ -44,7 +44,7 @@ maximum degree at most 3.
 QUESTION: is `G` polar, i.e. can `V` be partitioned into sets `A` and `B` such that `A` induces a
 complete multipartite graph and `B` induces a disjoint union of cliques?
 
-This is POLARITY ON TRIANGLE-FREE GRAPHS (`PolarityTriangleFreeWanted`) further restricted to
+This is POLARITY ON TRIANGLE-FREE GRAPHS (`PolarityTriangleFreeDefs`) further restricted to
 planar graphs of maximum degree 3, the ISGCI class `gc_1274`. The question, the polar-graph
 predicate `IsPolar` and the instance type are reused from that module. The instance class is the
 one of `MonopolarityTriangleFreePlanarSubcubicWanted` (MONOPOLARITY on the same class, from the same
