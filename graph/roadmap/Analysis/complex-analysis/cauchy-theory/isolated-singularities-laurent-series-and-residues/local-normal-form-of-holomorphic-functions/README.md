@@ -6,6 +6,8 @@
 - [Constant finite valence gives a holomorphic covering map](constant-finite-valence-gives-a-holomorphic-cover.md)
 - [Local normal form at a zero, meromorphic order](exists-eq-pow-of-meromorphic-order-at-eq.md)
 - [Factorization at a zero of a holomorphic function](factorization-at-a-holomorphic-zero.md)
+- [Termwise differentiation of a complex power series on a disc](termwise-differentiation-on-a-disc.md)
+- [Recovering complex power series coefficients from derivatives](coefficients-from-complex-derivatives.md)
 - [Multiplicity from the first nonzero Taylor coefficient](multiplicity-from-the-first-nonzero-coefficient.md)
 - [The open partition by local vanishing](open-partition-by-local-vanishing.md)
 - [Identity theorem for a sequence of zeros](identity-theorem-for-a-sequence-of-zeros.md)
