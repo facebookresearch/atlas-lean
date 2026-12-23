@@ -71,15 +71,6 @@ turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combi
 membership into NP-completeness.
 -/
 
-/-- **INDUCED CONNECTED SUBGRAPH WITH PROPERTY Π belongs to NP for every hereditary property `Π`
-that holds for arbitrarily large connected graphs but not for all connected graphs and can be
-tested in polynomial time.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted inducedConnectedSubgraphWithPropertyPi_mem_NP (Φ : GraphProperty)
-    (hHer : IsHereditary Φ) (hNontriv : IsConnectedNontrivial Φ)
-    (hPoly : propertyDec Φ ∈ MetaMathlibExt.ComplexityTheory.P) :
-    inducedConnectedSubgraphWithPropertyPiDec Φ ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to INDUCED CONNECTED SUBGRAPH WITH PROPERTY Π for every hereditary property `Π`
 that holds for arbitrarily large connected graphs but not for all connected graphs and can be
 tested in polynomial time.** The reduction is polynomial-time and preserves the decision on every
