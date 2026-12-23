@@ -25,16 +25,15 @@ The source also relates the SNOB to diffusions with a thin layer around the barr
 ## Depends on
 
 - [Elastic Brownian motion on a half-line](elastic-brownian-motion-on-a-half-line.md)
+- [Piecing out a strong Markov process](piecing-out-of-a-strong-markov-process.md)
 
 ## Proof depends on
 
 - [Strong Markov property of elastic Brownian motion](elastic-brownian-motion-strong-markov-property.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Strong Markov property of piecing out](strong-markov-property-of-piecing-out.md) applied to elastic Brownian motion on $G$ with rebirth at $0^+$ or $0^-$, each with probability $1/2$.
 
-## Expansion
-
-- Define the piecing-out of a right-continuous strong Markov process with lifetime $k$ and an instantaneous distribution $\mu$ for rebirth: on a countable product of copies of its [probability space](../../../../Probability/foundations/probability-measures/is-probability-measure.md) and state space, the new process follows the first copy on $[0,k)$, is then reborn at a point drawn from $\mu$ and follows the next copy from there until that copy's lifetime, and so on (Lejay, 2016, Section 3, pp. 5–6).
-- Prove that piecing out elastic Brownian motion with rebirth at $0^+$ and $0^-$ yields a strong Markov process on $G$ (used without proof in Lejay, 2016, Section 3, Theorem 1, p. 6, citing Ikeda, Nagasawa and Watanabe, 1966; Lejay's Definition 1, p. 6, applies it to elastic Brownian motion).
+## Related topics
 
 [Tanaka's formula for Brownian motion at a fixed level](../../../../Probability/stochastic-calculus/it-s-formula/tanaka-formula-for-brownian-motion-at-a-fixed-le.md)
 provides a related local-time construction for real Brownian motion, not by itself the boundary-local-time
@@ -44,3 +43,4 @@ resolvent computation.
 ## Sources
 
 - A. Lejay, "The snapping out Brownian motion", *The Annals of Applied Probability* 26 (2016), 1727–1742, <https://doi.org/10.1214/15-AAP1131>. Edition used: the IMS electronic reprint of the published article, posted as arXiv:1606.08230v1, with the reprint's pagination: the introduction (p. 3), elastic Brownian motion and its local time (Section 2, pp. 4–5), Theorem 1, Definition 1 and Proposition 1 with its proof (pp. 6–8, including the statement that $|X|$ has the distribution of a reflected Brownian motion).
+- A. Lejay, [The snapping out Brownian motion](https://doi.org/10.1214/15-AAP1131), *The Annals of Applied Probability* 26 (2016), 1727–1742. IMS electronic reprint, arXiv:1606.08230v1, Section 2, p. 5, around (7), for elastic motion on the two half-lines; Section 3, pp. 5–6, Theorem 1, and Section 4, Definition 1, p. 6, for piecing out with equal rebirth probabilities at the two origins.

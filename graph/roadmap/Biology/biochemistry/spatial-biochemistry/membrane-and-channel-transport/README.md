@@ -5,6 +5,8 @@ Diffusion across a semi-permeable barrier, represented by the snapping out Brown
 - [Elastic Brownian motion on a half-line](elastic-brownian-motion-on-a-half-line.md)
 - [The σ-algebra at a stopping time](sigma-algebra-at-a-stopping-time.md)
 - [Strong Markov property of elastic Brownian motion](elastic-brownian-motion-strong-markov-property.md)
+- [Piecing out a strong Markov process](piecing-out-of-a-strong-markov-process.md)
+- [Strong Markov property of piecing out](strong-markov-property-of-piecing-out.md)
 - [Snapping out Brownian motion](snapping-out-brownian-motion.md)
 - [Discounted occupation for the elastic and snapping out processes](discounted-occupation-before-and-after-rebirth.md)
 - [First-rebirth equation for the snapping out resolvent](first-rebirth-equation-for-the-resolvent.md)
