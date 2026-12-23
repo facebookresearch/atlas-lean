@@ -49,23 +49,17 @@ private theorem stretch_inj {a b : ℝ} (a1 : a < 1) (b1 : b < 1)
     (h : oddsStretch a = oddsStretch b) : a=b := by
   unfold oddsStretch at h; field_simp at h; linarith
 
-/-- **Two batch means identify opposite one-sided gates away from equal retentions.**
+/-- **Two explicit rational means determine a pair in $(0,1)^2$ up to the diagonal; one more
+quantity removes the ambiguity.**
 For $x,y\in(0,1)$ and $n\ge1$ put $p=(1-y^n)/(1-(xy)^n)$ and
 $\mathrm{mean}(x,y,n)=\bigl(\sum_{j<n}x^{j+1}p+\sum_{j<n}(1-y^{j+1}(1-x^np))\bigr)/(2n)$, and
 $\mathrm{flip}(x,y)=(1-x)(1-y)/(1-xy)$. For $a,b,c,d\in(0,1)$, the means at $n=1$ and $n=2$
 agree for $(a,b)$ and $(c,d)$ exactly when $(a,b)=(c,d)$ or both $a=b$ and $c=d$. If moreover
 $\mathrm{flip}(a,b)=\mathrm{flip}(c,d)$, then $(a,b)=(c,d)$, and conversely.
 
-Reading, not proved here: a down step retains a one with probability $a$ and never creates
-one, and an up step retains a zero with probability $b$ and never creates a zero. Then $p$ is
-read as the periodic-equilibrium probability of a one, $\mathrm{mean}$ as the mean output at a
-uniformly chosen phase of a cycle of $n$ down steps followed by $n$ up steps, and
-$\mathrm{flip}$ as the fraction of adjacent outputs that differ at batch size one. The
-equilibrium, the phase probabilities and the flip rate are not formalized here.
-
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Figure 19.1, p. 380, for the binary channel with errors in only one direction.
-Proved here: identification from the two periodic phase averages and the resolving flip rate.
+Proved here: the identification from the two means and from $\mathrm{flip}$.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem batched_polarity_mean_identification {a b c d : ℝ}
     (a0 : 0 < a) (a1 : a < 1) (b0 : 0 < b) (b1 : b < 1) (c0 : 0 < c) (c1 : c < 1)
@@ -121,7 +115,7 @@ public theorem batched_polarity_mean_identification {a b c d : ℝ}
   · constructor
     · rintro ⟨h,g,flip⟩
       change (1-a)*(1-b)/(1-a*b)=(1-c)*(1-d)/(1-c*d) at flip
-      -- Once the phase means agree, their adjacent flip rates settle the diagonal ambiguity.
+      -- Once the two means agree, equality of `flip` settles the diagonal ambiguity.
       have uv : u=v := by change batchMean a b 1=batchMean c d 1 at h; linarith
       have rat := (div_eq_div_iff (add_pos hA hB).ne' (add_pos hC hD).ne').mp uv
       have ab : a*b<1 := by nlinarith [mul_pos a0 (sub_pos.mpr b1)]

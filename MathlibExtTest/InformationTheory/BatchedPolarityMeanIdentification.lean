@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 open InformationTheory
 
--- Two different balanced devices agree at both batch sizes, but not on adjacent flips.
+-- Two different diagonal pairs agree on both means but not on `flip`.
 example :
     let avg := fun (a : ℝ) (n : ℕ) =>
       let p := (1-a^n)/(1-(a*a)^n)
