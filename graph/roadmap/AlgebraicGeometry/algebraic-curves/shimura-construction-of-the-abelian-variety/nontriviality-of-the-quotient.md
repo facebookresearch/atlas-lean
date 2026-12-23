@@ -45,3 +45,6 @@ This node is still to be broken down. A good expansion states and links:
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, pp. 526–527, proof of Theorem 1 (from "To prove $J \neq C$" on, with the displayed condition $(*)$ and the integer $q$).
+- H. Darmon, F. Diamond and R. Taylor, *Fermat's Last Theorem*, in Current Developments in Mathematics, 1995,
+  International Press, 1994, pp. 1–154; read in the authors' version of 9 September 2007: §1.6, Lemma 1.34; §1.7,
+  opening paragraph and Lemma 1.46 (the quotient has dimension $[K:\mathbb{Q}]$).

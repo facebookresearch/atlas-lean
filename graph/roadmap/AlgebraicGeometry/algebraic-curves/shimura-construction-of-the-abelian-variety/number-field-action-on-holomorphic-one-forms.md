@@ -39,3 +39,6 @@ This node is still to be broken down. A good expansion states and links:
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 527, proof of Theorem 1 (the basis $\{w_{\sigma j} \mid \sigma \in I, 1 \leqq j \leqq m\}$ with
   $\delta\theta'(a)(w_{\sigma j}) = a^\sigma w_{\sigma j}$).
+- K. A. Ribet, *Abelian varieties over $\mathbb{Q}$ and modular forms*, in Algebra and Topology 1992, Korea Advanced
+  Institute of Science and Technology, Taejŏn, 1992, pp. 53–79; read in the author's version: §2, p. 2 (the field acts
+  on the Lie algebra over $\mathbb{Q}$, so its degree divides the dimension).

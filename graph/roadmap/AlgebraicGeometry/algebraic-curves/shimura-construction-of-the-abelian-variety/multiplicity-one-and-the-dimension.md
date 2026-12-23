@@ -74,3 +74,7 @@ This node is still to be broken down. A good expansion states and links:
   Lemma 3.22, $a_1(T_n(f)) = a_n(f)$ for the operator (3.6.1)).
 - F. Diamond and J. Shurman, *A First Course in Modular Forms*, Springer, 2005: Proposition 5.3.1, as cited by Stein
   above (p. 54) for (3.6.1); not read for this page.
+- H. Darmon, F. Diamond and R. Taylor, *Fermat's Last Theorem*, in Current Developments in Mathematics, 1995,
+  International Press, 1994, pp. 1–154; read in the authors' version of 9 September 2007: §1.3, Definition 1.16 to
+  Proposition 1.17 (one-dimensional eigenspaces); §1.5, proof of Theorem 1.31 (conjugate systems of eigenvalues); §1.7,
+  Definition 1.44 and Lemma 1.46 (the dimension of $A_f$).

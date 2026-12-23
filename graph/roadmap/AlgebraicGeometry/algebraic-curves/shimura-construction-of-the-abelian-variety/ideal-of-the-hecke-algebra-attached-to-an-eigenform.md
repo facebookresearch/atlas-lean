@@ -45,3 +45,6 @@ This node is still to be broken down. A good expansion states and links:
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 526, proof of Theorem 1 (the map $\rho'$, the definition of $\mathfrak{U}$, and $\xi_n - \rho'(a_n) \in \mathfrak{U}$).
+- H. Darmon, F. Diamond and R. Taylor, *Fermat's Last Theorem*, in Current Developments in Mathematics, 1995,
+  International Press, 1994, pp. 1–154; read in the authors' version of 9 September 2007: §1.7, opening paragraph (the
+  kernel of the homomorphism to the coefficient field).

@@ -45,3 +45,9 @@ This node is still to be broken down. A good expansion states and links:
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 525 (the map $\psi$ and the isomorphism $\mu$ defined by $\delta\psi(\mu(f)) = f(z)\,dz$).
+- H. Darmon, F. Diamond and R. Taylor, *Fermat's Last Theorem*, in Current Developments in Mathematics, 1995,
+  International Press, 1994, pp. 1–154; read in the authors' version of 9 September 2007: §1.2, Lemma 1.12 (cusp forms
+  as holomorphic differentials on the modular curve) and the paragraphs on Jacobians up to Theorem 1.15.
+- M. H. Baker, E. González-Jiménez, J. González and B. Poonen, *Finiteness results for modular curves of genus at
+  least 2*, Amer. J. Math. 127 (2005), 1325–1387; read in the authors' version: §3.1, p. 8 (pullback of $1$-forms from
+  the Jacobian to the upper half-plane, for $\Gamma_1(N)$).

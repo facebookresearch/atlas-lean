@@ -54,3 +54,9 @@ This node is still to be broken down. A good expansion states and links:
   $T_n$ and $\xi_n$, and $\mu \circ T_n = \delta\xi_n \circ \mu$); p. 526 (in the proof of Theorem 1).
 - G. Shimura, *Introduction to the Arithmetic Theory of Automorphic Functions*, Publ. Math. Soc.
   Japan 11, Iwanami Shoten and Princeton University Press, 1971: (7.2.2), (7.2.6) and §3.4, as cited in Shimura (1973) above; not read for this page.
+- E. Kani, *Endomorphisms of Jacobians of modular curves*, Arch. Math. (2008); read in the author's version: §3, p. 5
+  (double cosets acting on cusp forms); §4, p. 8, proof of Proposition 14 (the action of the extended Hecke algebra on
+  $S_2(\Gamma)$ agrees with its double-coset action).
+- F. Brunault, *On the modularity of endomorphism algebras*, Bull. Polish Acad. Sci. Math. 71 (2023), 23–33; read in
+  arXiv:1705.08225, version of 19 January 2020: §2, pp. 2–3 (adelic double-coset actions on curve differentials and on
+  Jacobians of geometrically connected modular curves, compared via the differential at the origin).
