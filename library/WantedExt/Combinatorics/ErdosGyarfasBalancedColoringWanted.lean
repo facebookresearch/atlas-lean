@@ -30,17 +30,21 @@ such that no edge between distinct vertices of $S$ receives color $k$ (equivalen
 spanned by $S$ use at most $r - 1$ colors).
 
 The condition $r \ge 3$ is necessary: for $r = 2$, coloring $K_5$ as two complementary $5$-cycles
-leaves every $3$-vertex subset with both colors. As of 13 December 2026, *Optimization Constants
-in Mathematics* (constant 101a, commit `e43a740f04d2439fee8818e1def909ad3f679ae9`)
-records that Erdős and Gyárfás (1999) proved $r = 3$ and $r = 4$, and notes unrefereed 2026
-preprints and formalizations settling $r \le 12$ and proving upper cutoffs down to
-$25{,}000{,}000$, while the full conjecture $C_{101} = 3$ remains open; this `theorem_wanted`
-target neither proves nor assumes it.
+leaves every $3$-vertex subset with both colors. *Optimization Constants in Mathematics*
+(constant 101a) records that Erdős and Gyárfás (1999) proved $r = 3$ and $r = 4$. A December 2026
+manuscript by W. Howe, G. Huffman, J. Kohlmeyer and L. Kruer, published with a standalone Lean
+proof, claims the conjecture for every $r \ge 3$; its authors report that the Lean proof builds and
+depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The manuscript is
+unrefereed and claims no independent verification, and the Lean proof has not been built or
+imported here, so the statement stays a `theorem_wanted` target.
 
 Source: P. Erdős and A. Gyárfás, *Split and balanced colorings of complete graphs*, Discrete
-Mathematics **200** (1999), 79–86, https://doi.org/10.1016/S0012-365X(98)00323-9; D. Davis,
-P. Ivanisvili, T. Tao and contributors, *Optimization Constants in Mathematics* (2026), constant
-101a at commit `e43a740f04d2439fee8818e1def909ad3f679ae9`,
+Mathematics **200** (1999), 79–86, https://doi.org/10.1016/S0012-365X(98)00323-9; W. Howe,
+G. Huffman, J. Kohlmeyer and L. Kruer, *The balanced colouring conjecture of Erdős and Gyárfás*
+(2026), manuscript and Lean proof at commit `609ef9b72d6d8bcdb7fa8d2207f61ee0ffe61cdf`,
+https://github.com/H0W4RD-dev/erdos-617-proof/tree/609ef9b72d6d8bcdb7fa8d2207f61ee0ffe61cdf;
+D. Davis, P. Ivanisvili, T. Tao and contributors, *Optimization Constants in Mathematics* (2026),
+constant 101a at commit `e43a740f04d2439fee8818e1def909ad3f679ae9`,
 https://github.com/teorth/optimizationproblems/blob/e43a740f04d2439fee8818e1def909ad3f679ae9/constants/101a.md. -/
 public theorem_wanted erdosGyarfasBalancedColoringConjecture (r : ℕ) (hr : 3 ≤ r)
     (c : Sym2 (Fin (r ^ 2 + 1)) → Fin r) :
