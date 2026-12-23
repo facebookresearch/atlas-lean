@@ -279,7 +279,9 @@ private theorem forall_not_pair_subset_iff {bs : List (Finset (Fin n))} {pos : F
     rw [Finset.insert_subset_iff, Finset.singleton_subset_iff, (hP a).2, (hP b).2] at hsub
     exact hne (hsub.1.symm.trans hsub.2)
 
-private theorem mergeIdx_eq_iff {x y p q : ℕ} (hxy : x < y) :
+/-- Merging positions `x < y` identifies two indices exactly when they were equal or they
+are `x` and `y` in either order. -/
+public theorem mergeIdx_eq_iff {x y p q : ℕ} (hxy : x < y) :
     mergeIdx x y p = mergeIdx x y q ↔ p = q ∨ (p = x ∧ q = y) ∨ (p = y ∧ q = x) := by
   unfold mergeIdx
   split_ifs <;> omega
@@ -1363,8 +1365,9 @@ theorem integrable_pairDiff_mul_kingmanTreeMutationMeasure (θ : ℝ≥0) (s s' 
   rw [heq]
   exact integrable_finsetSum _ fun b _ => integrable_finsetSum _ fun b' _ => hterm b b'
 
-/-- The epoch lengths of the genealogy are a.s. nonnegative. -/
-private theorem ae_nonneg_kingmanGenealogyMeasure :
+/-- Under the Kingman genealogy law, almost every genealogy has nonnegative holding times
+in every epoch from `2` to `n`. -/
+public theorem ae_nonneg_kingmanGenealogyMeasure :
     ∀ᵐ g ∂kingmanGenealogyMeasure n, ∀ k : Icc 2 n, 0 ≤ g.1 k := by
   have hpi : ∀ᵐ t ∂piMeasure n, ∀ k : Icc 2 n, 0 ≤ t k := by
     filter_upwards [(KingmanTimes.ofPi n).ae_nonneg_epochs] with t ht k
