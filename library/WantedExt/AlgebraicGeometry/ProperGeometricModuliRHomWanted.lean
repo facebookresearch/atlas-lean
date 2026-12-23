@@ -100,10 +100,6 @@ def_wanted native_proper_geometric_moduli_point :
 
 variable (G : GeometricModuliPoint O L J C D B SB UL T F P A Q FB SA R V M ML Y I Z)
 
-/-- The actual weak point comparison induces the fixed target-Hom quasi-isomorphism from a projective source. -/
-theorem_wanted native_point_module_post_hom_quasi_isomorphism :
-  QuasiIso (pointModulePostHomLeg O L J C D B SB UL T F P A Q FB SA R V M ML Y I Z G)
-
 /-- The actual all-perfect-test enveloping Yoneda replacement identifies this same geometric Hom complex. -/
 theorem_wanted native_point_geometric_module_hom_quasi_isomorphism :
   QuasiIso (pointGeometryModuleHomLeg O L J C D B SB UL T F P A Q FB SA R V M ML Y I Z G)
