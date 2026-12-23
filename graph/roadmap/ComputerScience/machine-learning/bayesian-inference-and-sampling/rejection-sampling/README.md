@@ -12,6 +12,8 @@
 
 - [Rejection ABC returns the tolerance-conditioned posterior](abc-rejection-target-law-and-zero-tolerance-disc.md)
 
+- [Exactness of kernel-weighted ABC adjustment at a fixed slope](abc-fixed-slope-exactness.md)
+- [Finite-sample bias of ABC adjustment for three summary values](abc-three-point-adjustment-bias.md)
 - [Local-linear regression adjustment in approximate Bayesian computation](abc-local-linear-regression-adjustment-beaumont.md)
 - [Concentration and asymptotic normality of rejection ABC in the Gaussian location model](abc-posterior-concentration-in-the-gaussian-loca.md)
 - [ABC with discrete summaries: exactness at small tolerance and a model-choice counterexample](abc-with-discrete-summaries-exact-limit-and-a-mo.md)
