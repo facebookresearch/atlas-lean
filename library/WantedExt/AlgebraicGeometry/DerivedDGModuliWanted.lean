@@ -60,11 +60,6 @@ def_wanted dg_algebra_cosimplicial_resolution (k : Type u) [CommRing k]
 def_wanted strict_perfect_scalar_system (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N) : StrictPerfectSystem N S
 
-/-- The native source frame computes a Kan mapping space into a fibrant enhanced DG category. -/
-theorem_wanted dg_cosimplicial_mapping_kan (k : Type u) [CommRing k]
-    (T : DGCat k) (R : DGFrame k T) (D : LargeDGCategory k) :
-  SSet.KanComplex (dgMapping R D)
-
 /-- The actual perfect realization induces the native derived DG mapping-space comparison. -/
 theorem_wanted dg_moduli_native_perfect_comparison (k : Type u) [CommRing k]
     (T : DGCat k) (R : DGFrame k (oppositeCategory T))
