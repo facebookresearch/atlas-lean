@@ -9,7 +9,8 @@ Non-degeneracy costs nothing for the final existence of complete EFX allocations
 ## Depends on
 
 - [Partial EFX allocation with an unallocated pool](partial-efx-allocation-with-pool.md)
-- [Envy graph and most envious agent of a partial allocation](envy-graph-most-envious-agent.md)
+- [Envy graph](../../../not-yet-classified/part-02/envy-graph/envy-graph.md)
+- [Champion](../../../not-yet-classified/part-02/envy-graph/champions.md)
 
 ## Proof depends on
 
