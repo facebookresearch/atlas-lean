@@ -1,5 +1,6 @@
 # Covariances of the site frequency spectrum
 - [Definition of a site-frequency count from branch mutations](sfs-count-as-branch-sum.md)
+- [Product Poisson law of frequency classes on a fixed Kingman tree](poisson-law-of-frequency-classes-on-a-fixed-tree.md)
 
 ## Conditional moments given the genealogy
 
