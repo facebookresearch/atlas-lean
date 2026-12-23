@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs
 public import CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphDefs
 import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedHardness
 import CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum
@@ -109,16 +110,36 @@ private theorem budget_cycle {V : Type} [Fintype V] [DecidableEq V] {G : SimpleG
 
 open HamiltonianPathUndirected (HamiltonianPathUndirectedFeasible HamiltonianPathUndirectedInstance)
 
-private def spokes (n : ℕ) : List (ℕ × ℕ) := (List.range n).map fun v => (v, n)
+/-- **Spokes of a cone.** For a natural number $n$, the list $(0, n), (1, n), \dots, (n - 1, n)$ of
+pairs of natural numbers, which is empty when $n = 0$. As edges, these pairs join the vertex $n$ to
+each of the vertices $0, \dots, n - 1$. -/
+def spokes (n : ℕ) : List (ℕ × ℕ) := (List.range n).map fun v => (v, n)
 
-private abbrev cone (n : ℕ) (es : List (ℕ × ℕ)) : MinimumKConnectedSubgraphInstance :=
+/-- **Cone instances of MINIMUM K-CONNECTED SUBGRAPH.** An instance of MINIMUM K-CONNECTED SUBGRAPH
+is a quadruple $(m, F, K, B)$ of a number $m$ of vertices, a finite list $F$ of pairs of natural
+numbers, the edges, a connectivity $K$ and an edge budget $B$. For a natural number $n$ and a
+finite list $E$ of pairs of natural numbers, the cone instance has $m = n + 1$, and $F$ is the list
+$(0, n), \dots, (n - 1, n)$ followed by $E$. If $n = 1$, then $K = B = 1$; otherwise $K = 2$ and
+$B = n + 1$. -/
+abbrev cone (n : ℕ) (es : List (ℕ × ℕ)) : MinimumKConnectedSubgraphInstance :=
   (n + 1, spokes n ++ es, if n = 1 then 1 else 2, if n = 1 then 1 else n + 1)
 
 private theorem mem_spokes {n u v : ℕ} : (u, v) ∈ spokes n ↔ u < n ∧ v = n := by
   simp only [spokes, List.mem_map, List.mem_range, Prod.mk.injEq]
   exact ⟨fun ⟨i, hi, hu, hv⟩ => ⟨hu ▸ hi, hv.symm⟩, fun ⟨hu, hv⟩ => ⟨u, hu, rfl, hv.symm⟩⟩
 
-private theorem cone_edge_conditions {n : ℕ} {es : List (ℕ × ℕ)} (h : 0 < n) :
+/-- **Well-formed cone instances of MINIMUM K-CONNECTED SUBGRAPH.** Call a finite list of pairs of
+natural numbers a simple edge list on $m$ vertices when it has no repeated entries and, for every
+entry $(u, v)$, $u < m$, $v < m$, $u \ne v$ and the reversed pair $(v, u)$ is not in the list. An
+instance of MINIMUM K-CONNECTED SUBGRAPH with $m$ vertices, edge list $F$, connectivity $K$ and
+edge budget $B$ is well formed when $F$ is a simple edge list on $m$ vertices, $0 < K \le m$, and
+$B$ is positive and at most the length of $F$.
+
+Let $n > 0$, let $E$ be a finite list of pairs of natural numbers, let $m = n + 1$, and let $F$ be
+the list $(0, n), \dots, (n - 1, n)$ followed by $E$. Let $K = B = 1$ if $n = 1$, and let $K = 2$
+and $B = n + 1$ otherwise. This instance is well formed exactly when $E$ is a simple edge list on
+$n$ vertices and, in addition, $n = 1$ or $E$ is nonempty. -/
+theorem cone_edge_conditions {n : ℕ} {es : List (ℕ × ℕ)} (h : 0 < n) :
     WellFormed (cone n es) ↔ HamiltonianPathUndirected.WellFormed (n, es) ∧
       (n = 1 ∨ es ≠ []) := by
   have hlen : (spokes n).length = n := by simp [spokes]
@@ -189,7 +210,13 @@ private theorem cone_spoke_adj {n : ℕ} {es : List (ℕ × ℕ)} (v : Fin n) :
   intro he
   exact Nat.ne_of_lt v.isLt (congrArg Fin.val he).symm
 
-private theorem cone_forward {n : ℕ} {es : List (ℕ × ℕ)} (hn : 1 < n)
+/-- **Two-connected spanning subgraphs of cones from Hamiltonian paths.** Let $n > 1$ and let $E$ be
+a finite list of pairs of natural numbers. Let $G$ be the graph on $\{0, \dots, n - 1\}$ in which
+distinct vertices $u$ and $v$ are adjacent when $(u, v)$ or $(v, u)$ is in $E$, and let $G'$ be the
+graph obtained from $G$ by adding a vertex $n$ adjacent to every vertex of $G$. If $G$ has a
+Hamiltonian path, then $G'$ has a spanning subgraph with at most $n + 1$ edges that stays connected
+after the removal of any set of fewer than two vertices. -/
+theorem cone_forward {n : ℕ} {es : List (ℕ × ℕ)} (hn : 1 < n)
     (hp : HamiltonianPathUndirectedFeasible (n, es)) :
     MinimumKConnectedSubgraphFeasible (cone n es) := by
   classical
@@ -273,7 +300,13 @@ private theorem cone_forward {n : ℕ} {es : List (ℕ × ℕ)} (hn : 1 < n)
   · have hc := cycle_vertexConnected hcH (by rw [Fintype.card_fin]; omega)
     simpa only [ite_eq_right (show n ≠ 1 by omega)] using hc.2
 
-private theorem cone_backward {n : ℕ} {es : List (ℕ × ℕ)} (hn : 1 < n)
+/-- **Hamiltonian paths from two-connected spanning subgraphs of cones.** Let $n > 1$ and let $E$ be
+a finite list of pairs of natural numbers. Let $G$ be the graph on $\{0, \dots, n - 1\}$ in which
+distinct vertices $u$ and $v$ are adjacent when $(u, v)$ or $(v, u)$ is in $E$, and let $G'$ be the
+graph obtained from $G$ by adding a vertex $n$ adjacent to every vertex of $G$. If $G'$ has a
+spanning subgraph with at most $n + 1$ edges that stays connected after the removal of any set of
+fewer than two vertices, then $G$ has a Hamiltonian path. -/
+theorem cone_backward {n : ℕ} {es : List (ℕ × ℕ)} (hn : 1 < n)
     (hp : MinimumKConnectedSubgraphFeasible (cone n es)) :
     HamiltonianPathUndirectedFeasible (n, es) := by
   classical
@@ -316,7 +349,11 @@ private theorem cone_backward {n : ℕ} {es : List (ℕ × ℕ)} (hn : 1 < n)
     simp only [List.getElem_map] at hw
     exact cone_old_adj.mp (hsub hw)
 
-private theorem path_endpoints_bound {n : ℕ} {es : List (ℕ × ℕ)} (hn : 1 < n)
+/-- **Edge bound for graphs with a Hamiltonian path.** Let $n > 1$ and let $E$ be a finite list of
+pairs of natural numbers. If the graph on $\{0, \dots, n - 1\}$ in which distinct vertices $u$ and
+$v$ are adjacent when $(u, v)$ or $(v, u)$ is in $E$ has a Hamiltonian path, then $n$ is at most
+twice the length of $E$. -/
+theorem path_endpoints_bound {n : ℕ} {es : List (ℕ × ℕ)} (hn : 1 < n)
     (hp : HamiltonianPathUndirectedFeasible (n, es)) : n ≤ 2 * es.length := by
   obtain ⟨p, _, hlen, hall, hadj⟩ := hp
   change p.length = n at hlen

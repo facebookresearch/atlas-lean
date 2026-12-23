@@ -16,8 +16,15 @@ public import CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphDefs
 # MINIMUM K-CONNECTED SUBGRAPH for fixed K ≥ 2: definitions
 
 The definitions that the statements of
-`WantedExt.Complexity.NPComplete.MinimumKConnectedSubgraphFixedKWanted` use, moved here unchanged so
-that their proofs can import them.
+`CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphFixedKMemNP` and
+`CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphFixedKHardness` use.
+
+The connectivity `K` is a parameter of the problem, not part of the instance. An instance
+`(n, E, B)` is a graph on `n` vertices with edge list `E` and an edge budget `B`; it asks for a
+spanning subgraph with at most `B` edges that stays connected after the removal of any set of fewer
+than `K` vertices. It is decided as the instance `(n, E, K, B)` of
+`CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphDefs`, whose well-formedness includes
+`K ≤ n`. A bitstring that does not decode to a well-formed instance is rejected.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
