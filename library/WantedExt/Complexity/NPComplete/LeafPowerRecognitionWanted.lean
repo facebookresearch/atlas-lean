@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.LeafPowerRecognitionDefs
+public import CSLibExt.Complexity.NPComplete.LeafPowerRecognitionLeafPowerRecognitionMemNP
 
 @[expose] public section
 
@@ -69,11 +70,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **LEAF POWER RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted leafPowerRecognition_mem_NP :
-    leafPowerRecognitionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to LEAF POWER RECOGNITION.** The reduction is polynomial-time and preserves the
 decision on every bit string.
