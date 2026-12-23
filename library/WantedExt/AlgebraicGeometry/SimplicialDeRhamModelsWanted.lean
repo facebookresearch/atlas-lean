@@ -31,11 +31,6 @@ universe u
 def_wanted simplicial_deRham_model (k : Type u) [CommRing k] (A : SAlg k) :
   SimplicialDRModel A
 
-/-- Assemble the normalized affine graded mixed object in the fixed source convention. -/
-def_wanted derived_affine_deRham_model (k : Type u) [CommRing k]
-    (Q : AlgebraReplacementFunctor k) (A : SAlg k)
-    (M : SimplicialDRModel (Q.functor.obj A)) : AffineDRModel Q A M
-
 /-- The actual simplicial de Rham map sends every displayed generator to its image. -/
 def_wanted simplicial_deRham_map (k : Type u) [CommRing k] (A B : SAlg k)
     (M : SimplicialDRModel A) (N : SimplicialDRModel B) (f : A ⟶ B) :
