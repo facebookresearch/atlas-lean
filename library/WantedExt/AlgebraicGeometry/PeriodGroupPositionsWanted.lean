@@ -11,13 +11,17 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.PeriodGroupPositionModels
 
 /-!
-# Source-normalized algebraic representation and period lattice requests
+# A weight frame for the standard period lattice
 
-The group, cocharacter and representations are natural maps on every
-original algebra test. The resulting modules, basis columns and Plucker
-conditions use the actual native period rings and matrices. No arbitrary
-representation fibre functor or relative-position predicate is supplied.
-Source: Fargues--Scholze, arXiv:2102.13459v4, Sections VI.1--VI.2.
+Fix a marked untilt `T`, a lift `L` of the coefficient field to its positive de Rham period ring
+`B_dR⁺`, and a parameter `x` generating the first filtration ideal. In the ambient space over
+`B_dR⁺[1/x]`, the requested basis of the standard integral lattice has columns obtained by
+applying `L` to the given weight basis.
+
+## References
+
+* [L. Fargues and P. Scholze, *Geometrization of the local Langlands correspondence*
+  (§§VI.1–VI.2)][farguesScholzeGeometrizationV4] (not read; unverified).
 -/
 
 set_option autoImplicit false
@@ -28,10 +32,6 @@ namespace WantedExt.AlgebraicGeometry.PeriodGroupPositions
 
 open _root_.CategoryTheory _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry.AlgebraicGroupPointRepresentations
-
-/-- Every actual G_m action splits into its source-normalized integer characters. -/
-public def_wanted weightSplitting (E : Type) [Field E] (G : Over (Spec (.of E))) [GrpObj G]
-    (n : ℕ) (ρ : Representation E G n) (μ : Cocharacter E G) : WeightSplitting E G n ρ μ
 
 open MathlibExt.AlgebraicGeometry.LocalWittCoefficientFields
 open MathlibExt.AlgebraicGeometry.RelativeFarguesFontaineRings
