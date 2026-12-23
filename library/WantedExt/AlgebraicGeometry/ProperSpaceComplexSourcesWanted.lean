@@ -111,13 +111,6 @@ def_wanted native_space_scalar_linearity (X : SourceSpace.{u}) [SiteSource X]
 def_wanted native_space_kinjective_model (X : SourceSpace.{u}) [SiteSource X] (E : Derived X) :
   KInjectiveSource E
 
-/-- The raw DG functor preserves every native homogeneous cochain of the actual module inverse image. -/
-def_wanted native_space_raw_dg_pullback [SourceTheory.{u}] (P : PullbackSystem.{u})
-    (X Y : SourceSpace.{u}) (f : X ⟶ Y) (A : CommRingCat.{u})
-    (πY : Y.sheaf ⟶ represented.obj (Spec A)) (πX : X.sheaf ⟶ represented.obj (Spec A))
-    (SY : ScalarLinearitySource A πY) (SX : ScalarLinearitySource A πX)
-    (h : sheafMap f ≫ πY = πX) : RawPullbackDGSource P f A πY πX SY SX
-
 /-- A cofibrant whole test diagram has augmented native source and K-injective target pullback models. -/
 def_wanted native_space_test_dg_pullback [SourceTheory.{u}] (P : PullbackSystem.{u})
     (X Y : SourceSpace.{u}) (f : X ⟶ Y) (A : CommRingCat.{u})
