@@ -14,16 +14,13 @@ $$
 [z^n]F(z,u)=\psi_0(u)\,\rho(u)^{-n}\,\frac{n^{\alpha-1}}{\Gamma(\alpha)}\left(1+O\!\left(\frac1n\right)\right).
 $$
 
-## Expansion
-
-Missing: the analytic simple root $\rho(u)$ of $C(z,u)=0$ near $u=1$ (Appendix B.5, Theorem B.4, p. 753).
-
 ## Depends on
 
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 
 ## Proof depends on
 
+- [A holomorphic zero set as a graph in prescribed coordinates](../../../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/a-holomorphic-zero-set-as-a-graph-in-prescribed-coordinates.md): solve $C(z,u)=0$ for $z=\rho(u)$ near $(\rho,1)$, with $u$ as parameter.
 - [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 - [Delta domains](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 - [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficients.md)
