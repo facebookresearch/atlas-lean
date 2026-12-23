@@ -38,6 +38,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.FunctionField
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import MathlibExt.NumberTheory.ZagierHoffmanPositiveCharTheoremB
 
 @[expose] public section
 
@@ -52,6 +53,8 @@ We formalise the statements of the main results from T. N. Dac,
 
 Throughout the definitions and statements, we reindex the `i`'s so that they run from `0`
 to `r - 1` rather than from `1` to `r`.
+
+Proved targets (`theorem_B`) are re-exported via the module header above.
 -/
 
 set_option autoImplicit false
@@ -61,43 +64,6 @@ namespace ZagierHoffmanPositiveChar
 open NNReal Polynomial RatFunc
 
 variable (F : Type*) [Field F] [Finite F] [DecidableEq (RatFunc F)]
-
-/-- **Tuples of monic polynomials with strictly decreasing degrees.** Let $F$ be a finite field
-and $r$ a natural number. This is the set of $r$-tuples $(a_1, \dots, a_r)$ of monic polynomials
-in $F[t]$ such that $\deg a_1 > \deg a_2 > \dots > \deg a_r$. -/
-abbrev monicStrictAntiNatDegree (r : ℕ) :=
-  {a : Fin r → Polynomial F // StrictAnti (Polynomial.natDegree ∘ a) ∧ ∀ i, (a i).Monic}
-
-/-- **Multiple zeta values in positive characteristic.** Let $F$ be a finite field, $A = F[t]$,
-and $K_\infty = F((1/t))$ the completion of the rational function field $F(t)$ at the place
-at infinity. For a natural number $r$ and positive integers $s_1, \dots, s_r$, the multiple
-zeta value is
-
-$$\zeta_A(s_1, \dots, s_r) = \sum \frac{1}{a_1^{s_1} \cdots a_r^{s_r}} \in K_\infty,$$
-
-where the sum runs over all $r$-tuples $(a_1, \dots, a_r)$ of monic polynomials in $A$ with
-$\deg a_1 > \deg a_2 > \dots > \deg a_r$. -/
-noncomputable def ζ_A {r : ℕ} (𝔰 : Fin r → ℕ+) : CompletionAtInfty F :=
-  ∑' a : monicStrictAntiNatDegree F r, (∏ i, a.val i ^ (𝔰 i : ℕ))⁻¹
-
-/-- **Compositions of $w$ into $r$ parts.** For natural numbers $w$ and $r$, $\mathfrak{S}_w$
-is the set of $r$-tuples $(s_1, \dots, s_r)$ of positive integers with $s_1 + \dots + s_r = w$. -/
-def 𝔖_w (w : ℕ) (r : ℕ) : Set (Fin r → ℕ+) := {𝔰 : Fin r → ℕ+ | ∑ i : Fin r, (𝔰 i : ℕ) = w}
-
-/-- **Multiple zeta values of given depth and weight.** Let $F$ be a finite field and let $w$
-and $r$ be natural numbers. The weight of a multiple zeta value $\zeta_A(s_1, \dots, s_r)$ over
-$F$, with $s_1, \dots, s_r$ positive integers, is $s_1 + \dots + s_r$. This is the set of multiple
-zeta values $\zeta_A(s_1, \dots, s_r)$ over $F$ of weight $w$, that is, with $s_1, \dots, s_r$
-positive integers and $s_1 + \dots + s_r = w$. -/
-def ζ_A_weight (w : ℕ) (r : ℕ) : Set (CompletionAtInfty F) := {ζ_A F 𝔰 | 𝔰 ∈ 𝔖_w w r}
-
-/-- **The space $\mathcal{Z}_w$ of multiple zeta values of weight $w$.** Let $K$ be the field of
-rational functions in one variable over the finite field $F$, and $K_\infty$ its completion at
-infinity. For $w \in \mathbb{N}$, $\mathcal{Z}_w$ is the $K$-linear subspace of $K_\infty$ spanned
-by the multiple zeta values $\zeta_A(s_1, \dots, s_r)$ for all $r \ge 0$ and all positive integers
-$s_1, \dots, s_r$ with $s_1 + \dots + s_r = w$. -/
-noncomputable def 𝒵 (w : ℕ) : Submodule (RatFunc F) (CompletionAtInfty F) :=
-  Submodule.span (RatFunc F) (⋃ r, ζ_A_weight F w r)
 
 /-- **Restricted multiple zeta values of given depth.** Let $F$ be a finite field with $q$
 elements, $w$ a natural number and $r$ a positive integer. This is the set of multiple zeta
@@ -114,21 +80,6 @@ zeta values $\zeta_A(s_1, \dots, s_r)$, over all $r \ge 1$ and all positive inte
 $s_1, \dots, s_r$ with $s_1 + \dots + s_r = w$, $s_i \le q$ for $1 \le i \le r - 1$,
 and $s_r < q$. -/
 noncomputable def 𝒯 (w : ℕ) : Set (CompletionAtInfty F) := ⋃ r : ℕ+, 𝒯_aux F w r
-
-/-- **Multiple zeta values of given depth with small entries.** Let $F$ be a finite field with
-$q$ elements, $w$ a natural number and $r$ a positive integer. This is the set of multiple
-zeta values $\zeta_A(s_1, \dots, s_r)$ over $F$ with positive integers $s_1, \dots, s_r$ such
-that $s_1 + \dots + s_r = w$ and $s_i < q$ for all $i$. -/
-noncomputable def 𝒯0_aux (w : ℕ) (r : ℕ+) : Set (CompletionAtInfty F) :=
-  let q := Nat.card F
-  let 𝔖'_w := {𝔰 ∈ 𝔖_w w r | ∀ i, 𝔰 i < q}
-  {ζ_A F s | s ∈ 𝔖'_w}
-
-/-- **Multiple zeta values with small entries.** Let $F$ be a finite field with $q$ elements and
-$w$ a natural number. The set $\mathcal{T}^0_w$ consists of the multiple zeta values
-$\zeta_A(s_1, \dots, s_r)$ over $F$, for all positive integers $r$ and $s_1, \dots, s_r$ such
-that $s_1 + \dots + s_r = w$ and $s_i < q$ for all $i$. -/
-noncomputable def 𝒯0 (w : ℕ) : Set (CompletionAtInfty F) := ⋃ r : ℕ+, 𝒯0_aux F w r
 
 /-- **Dimension sequence for multiple zeta values.** Let $F$ be a finite field with $q$ elements.
 The sequence $d(w)$, for natural numbers $w$, is defined by $d(0) = 1$, $d(w) = 2^{w-1}$ for
@@ -159,21 +110,6 @@ Source: T. N. Dac, `On Zagier-Hoffman's conjectures in positive characteristic`,
 public theorem_wanted theorem_A (w : ℕ+) :
     𝒵 F w = Submodule.span (RatFunc F) (𝒯 F w) ∧
     Module.rank (RatFunc F) (𝒵 F w) ≤ d F w
-
-/--
-**Linear independence of multiple zeta values with small entries.** Let $F$ be a finite field
-with $q$ elements, $K = F(t)$, and $w$ a positive integer. Let $\mathcal{T}^0_w$ be the set of
-multiple zeta values $\zeta_A(s_1, \dots, s_r)$ over $F$ with $r \ge 1$, positive integers
-$s_1, \dots, s_r$ with sum $w$, and $s_i < q$ for all $i$, and let $\mathcal{Z}_w$ be the
-$K$-vector space spanned by all multiple zeta values of weight $w$. Then the elements of
-$\mathcal{T}^0_w$ are linearly independent over $K$, and
-$\dim_K \mathcal{Z}_w \ge |\mathcal{T}^0_w|$.
-
-Source: T. N. Dac, `On Zagier-Hoffman's conjectures in positive characteristic`, Annals of Math, 194 (1) 2021. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2021-194-1-ZagierHoffmanPositiveChar.lean Via leanprover/lean-eval@38361be, problem `annals_zagier_hoffman_positive_char`.
--/
-public theorem_wanted theorem_B (w : ℕ+) :
-    LinearIndependent (RatFunc F) (Subtype.val : 𝒯0 F w → CompletionAtInfty F) ∧
-    Module.rank (RatFunc F) (𝒵 F w) ≥ Set.ncard (𝒯0 F w)
 
 /--
 **Dimension of multiple zeta values in low weight.** Let $F$ be a finite field with $q$
