@@ -15,10 +15,13 @@ Digit counts are $K$-regular, and the polynomial and the two squares are formed 
 ## Depends on
 
 - [$k$-regular sequence](../is-kregular-sequence.md)
+- [Digit count](../../../../../NumberTheory/digits-numeration/digit-properties/irwin-series/digit-count.md)
 
 ## Proof depends on
 
 - [Effective operations on regular sequences](effective-sequence-operations.md)
+- [Polynomials in digit counts are regular sequences](../digit-count-polynomials.md)
+- [Passing from a power of the base to the base](../power-base-descent.md)
 
 ## Sources
 

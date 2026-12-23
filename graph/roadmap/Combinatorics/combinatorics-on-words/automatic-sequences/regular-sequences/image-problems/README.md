@@ -13,7 +13,7 @@ The reductions can be given by integer linear representations: a row vector $v$,
 - [Corollary K: Do two sequences have the same image?](equal-images.md)
 - [Theorem L: Does a value occur twice?](repeated-value.md)
 - [Theorem H: Is the preimage of a value recognizable in base $k$?](regular-preimage.md)
-- [Does a zero term occur?](zero-term.md)
+- [Does a zero term occur?](../powers-and-palindromes/zero-term-problem.md)
 
 ## How the reductions encode a polynomial
 
