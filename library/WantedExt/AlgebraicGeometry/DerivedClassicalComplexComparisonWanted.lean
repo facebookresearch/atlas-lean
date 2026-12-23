@@ -73,12 +73,6 @@ def_wanted classical_etale_pushforward_coherence
     (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (L : EtalePullbackSystem O) :
   EtalePushforwardCoherence L
 
-/-- The displayed native counit composite is a total left derivation of the actual composite pullback. -/
-theorem_wanted classical_etale_composite_derivation
-    (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (L : EtalePullbackSystem O)
-    (C : EtalePushforwardCoherence L) (X Y Z : Scheme.{u}) (f : X ⟶ Y) (g : Y ⟶ Z) :
-  EtaleCompositeDerivationSource C f g
-
 /-- Normalize N(const A) by its actual Moore coefficient projection in every degree. -/
 def_wanted classical_ordinary_coefficient_source (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (A : CommAlgCat.{u} k) : OrdinaryCoefficientSource N A
