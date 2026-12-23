@@ -53,12 +53,6 @@ def_wanted vectorPowerQuotient (k H : Type) [Field k] [Group H] [Fintype H]
     (A : StandardSchemes P) (i : ℕ) :
     {V : VectorQuotient P U r A i // V.IsNormalized P U r}
 
-/-- Descend the actual repeated-X diagonal along the same original U quotient. -/
-def_wanted powerDiagonalDescent (k H : Type) [Field k] [Group H] [Fintype H]
-    [C : ConstantGroupGeometry (k := k) (H := H)] (P : SmoothProductSystem k)
-    (U : FreeQuotient (k := k) (H := H)) (n : ℕ) (r : H →* Equiv.Perm (Fin n))
-    (X : SmoothScheme k) (Q : PowerQuotient P U r X) : DiagonalDescent P U r Q
-
 /-- Construct the unique descended cycle of the literal external power and original target quotient. -/
 def_wanted powerCycleDescent (k H : Type) [Field k] [Group H] [Fintype H]
     [C : ConstantGroupGeometry (k := k) (H := H)] (P : SmoothProductSystem k)
