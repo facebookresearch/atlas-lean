@@ -106,13 +106,6 @@ def_wanted dg_module_cone (k : Type u) [Field k] (C : DGCat k)
 def_wanted dg_module_left_dual (k : Type u) [Field k] (C : DGCat k)
     (M : DGDerivedModules k (enveloping C C)) : ModuleLeftDualModel C M
 
-/-- The actual DG functor maps every bar path before the induction counit is formed. -/
-def_wanted dg_bar_restriction_map (k : Type u) [Field k] (A B : DGCat k) (f : A ⟶ B)
-    (T : EnvelopingMap f) (R : RestrictionModel T.functor)
-    (DA : EnvelopingModuleModel (diagonal A)) (DB : EnvelopingModuleModel (diagonal B))
-    (FA : FreeDiagonalSystem A) (FB : FreeDiagonalSystem B)
-    (PA : BarDiagonalModel DA FA) (PB : BarDiagonalModel DB FB) :
-  BarRestrictionMapModel f T R PA PB
 
 /-- Restriction of the actual representable uses both native DG Hom-factor maps. -/
 def_wanted dg_representable_restriction (k : Type u) [Field k] (A B : DGCat k) (f : A ⟶ B)
