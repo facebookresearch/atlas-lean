@@ -6,6 +6,7 @@ A complete flag determines two groups: its stabilizer and the subgroup acting tr
 - [The matrices of flag automorphisms acting trivially on successive quotients](adapted-basis-and-unitriangular-matrices.md)
 - [Sylow p-subgroups of GL(V) from complete flags over the field of p elements](sylow-subgroups-from-complete-flags.md)
 - [A complete flag over a field of prime order is an additive composition series](additive-composition-series-of-a-complete-flag.md)
+- [Commutators in the filtration of a complete flag stabilizer](commutators-in-the-flag-filtration.md)
 - [The stabilizer of a complete flag is solvable](solvability-of-a-complete-flag-stabilizer.md)
 - [The unipotent subgroup and quotient of the two-dimensional triangular group](../../../not-yet-classified/flag-stabilizers/upper-triangular-two-unipotent.md)
 - [The center of the upper unitriangular group in degree three](center-of-the-three-dimensional-unitriangular-group.md)
