@@ -4,14 +4,14 @@
 
 $$dX^\varepsilon_t = F(X^\varepsilon_t)\,dt + \varepsilon\,G(X^\varepsilon_t)\,dB_t,$$
 
-understood in the Itô sense (as in the source), with $G$ locally Lipschitz, $d \times m$-matrix valued, and $B$ an $m$-dimensional Brownian motion. Let $\tau_{\varepsilon,W}$ be the exit time from $W$, $x_t$ the noiseless trajectory from $x_0$, and $\tilde\theta^\varepsilon_t$ the continuous lift of $\theta\big(X^\varepsilon_{\cdot\wedge\tau_{\varepsilon,W}}\big)$ evaluated at time $\varepsilon^{-2}t$.
+understood in the Itô sense (as in the source), with $G$ locally Lipschitz, $d \times m$-matrix valued, and $B$ an $m$-dimensional Brownian motion. Let $\tau_{\varepsilon,W}$ be the exit time from $W$, $x_t$ the noiseless trajectory from $x_0$, and $\tilde\theta^\varepsilon_t$ the continuous lift of $\theta\big(X^\varepsilon_{\cdot\wedge\tau_{\varepsilon,W}}\big)$ evaluated at time $\varepsilon^{-2}t$, with initial value $\tilde\theta^\varepsilon_0$ chosen in a fixed branch interval $(a, a+T)$ containing a representative $\theta_0$ of $\theta(x_0)$ (in particular $\tilde\theta^\varepsilon_0 \in [0,T)$ when $\theta(x_0) \in (0,T)$), so that $\tilde\theta^\varepsilon_0 \to \theta_0$ in probability.
 
 **Theorem.** Assume $X_0^\varepsilon \to x_0 \in W$ in probability and fix $t_f > 0$.
 1. *Proximity and phase limit on the time scale $\varepsilon^{-2}$.* For every $s_\varepsilon = o(\varepsilon^{-2})$ there is $\eta_\varepsilon = o(1)$, and for every $\beta \in (0,1)$ there is $c_\beta > 0$, such that with probability tending to $1$,
 
 $$\sup_{s \le s_\varepsilon}\|X^\varepsilon_s - x_s\| \le \eta_\varepsilon, \qquad \sup_{t \in [c_\beta\varepsilon^2|\log\varepsilon|,\, t_f]}\big\|X^\varepsilon_{\varepsilon^{-2}t} - q_{\tilde\theta^\varepsilon_t}\big\| \le \varepsilon^\beta,$$
 
-and the dephasing $\big(\tilde\theta^\varepsilon_t - \theta(x_0) - \varepsilon^{-2}t\big)_{t \in [0,t_f]}$ converges in law in $C^0([0,t_f])$ to $\sigma w_t + bt$, with $w$ a standard Brownian motion and
+and the dephasing $\big(\tilde\theta^\varepsilon_t - \theta_0 - \varepsilon^{-2}t\big)_{t \in [0,t_f]}$ converges in law in $C^0([0,t_f])$ to $\sigma w_t + bt$, with $w$ a standard Brownian motion and
 
 $$\sigma^2 = \frac1T\int_0^T D\theta(q_s)\,G(q_s)G(q_s)^{\top}D\theta(q_s)^{\top}\,ds, \qquad b = \frac1{2T}\int_0^T \mathrm{tr}\big(G(q_s)G(q_s)^{\top}D^2\theta(q_s)\big)\,ds.$$
 
