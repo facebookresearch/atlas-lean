@@ -17,10 +17,11 @@ Then $\alpha_R=\kappa_R=\lambda_R=\delta_R$. The witness is an element of the ma
 
 - [The common-annihilator lower bound on vertex connectivity](local-connectivity-bounds.md)
 - [Common annihilators lie in every separating vertex cut](vertices-required-in-a-cut.md)
-
-## Expansion
-
-For such a witness, $x^2=0$ would put $x$ in the common annihilator and force the maximal ideal to have square zero. With $x^2$ nonzero, count its neighbors to bound the minimum degree from above by the common-annihilator count.
+- [Sum, intersection and product of two ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
+- [The neighbor set of a zero divisor from its annihilator](neighbor-set-from-an-annihilator.md)
+- [Cut sizes and minimum degree for a zero-divisor graph](cut-parameters.md)
+- [Edge connectivity equals minimum degree in the local case](local-edge-connectivity.md)
 
 ## Sources
 
