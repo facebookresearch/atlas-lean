@@ -141,9 +141,6 @@ def_wanted dg_module_diagram_projective_replacement (k : Type u) [Field k]
 /-- Construct the actual coherent source DG frames used by Morita mapping-space tests. -/
 def_wanted dg_category_frame_system (k : Type u) [Field k] : DGFrameSystem k
 
-/-- The full [[u]] trace of the actual coproduct splits on its native inclusion maps. -/
-def_wanted dg_negative_coproduct (k : Type u) [Field k] (A B : DGCat k)
-    (S : NegativeTraceSystem k) (P : DGCoproductModel A B) : NegativeCoproductModel S P
 
 /-- Rectify the general cospan through all three actual augmented source objects and maps. -/
 def_wanted dg_cospan_resolution (k : Type u) [Field k] (B X Y : DGCat k)
