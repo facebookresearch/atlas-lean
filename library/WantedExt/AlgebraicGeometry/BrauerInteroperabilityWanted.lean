@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.BrauerFieldCoefficientPair
+public import MathlibExt.AlgebraicGeometry.BrauerFiniteFieldPair
 public import MathlibExt.AlgebraicGeometry.BrauerZeroCycles
 public import MathlibExt.RepresentationTheory.Continuous.EnoughInjectives
 public import Mathlib.Basic.Complex.Basic
@@ -95,11 +96,6 @@ public theorem_wanted geometric_restriction_normalized
       (BrauerEvaluation.pullback (Spec.map (CommRingCat.ofHom (algebraMap K L)))
         ((fieldComparison K (❰source_field_gm_comparison❱ K)).symm (cocycleClass K c))) =
       restriction L φ P (cocycleClass K c)
-
-/-- Construct the actual finite-field separable-closure and fixing-subgroup dictionary. -/
-public def_wanted source_finite_field_pair (K L : Type) [Field K] [Field L]
-    [Algebra K L] [FiniteDimensional K L] (σ : L →ₐ[K] SeparableClosure K) :
-    FiniteFieldPair K L σ
 
 /-- For a finite extension $L/K$ of fields, with absolute Galois groups $G_L$ and $G_K$, a
 $K$-embedding $\sigma : L \to K^{\mathrm{sep}}$ and Galois data $P$ for $\sigma$
@@ -318,7 +314,7 @@ private def check_source_axiom_factorization (K : Type) [Field K]
 
 private def check_source_finite_field_pair (K L : Type) [Field K] [Field L]
     [Algebra K L] [FiniteDimensional K L] (σ : L →ₐ[K] SeparableClosure K) :
-    DefWanted (FiniteFieldPair K L σ) := source_finite_field_pair K L σ
+    FiniteFieldPair K L σ := source_finite_field_pair K L σ
 
 private def check_source_corestriction (K L : Type) [Field K] [Field L]
     [Algebra K L] [FiniteDimensional K L] (σ : L →ₐ[K] SeparableClosure K)
