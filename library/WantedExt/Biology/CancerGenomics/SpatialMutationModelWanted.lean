@@ -114,27 +114,4 @@ theorem_wanted tendsto_firstMutationDistance_fast {Ω : Type*} [MeasurableSpace 
     Tendsto (fun N => P.real {ω | firstMutationDistance α η N j k ω /
       (α N * kappa d α μ (j + 1) N) ≤ s}) atTop (𝓝 (radiusCDF d s))
 
-/-- **Distance between first mutations in the mixed regime** (Theorem 6 of the source). Let
-`d ≥ 1`, let `α N > 0` and `μ N i > 0` for all `N` and all `i ≥ 1`, let `η` be a spatial mutation
-model under the probability measure `P` (`IsSpatialMutationModel`) whose rates increase
-asymptotically (`AsympIncreasing`, equation (2)), and let `μ_1 ≫ α / N^{(d+1)/d}`. Let `l` be the
-largest nucleation index (the greatest element of `nucleationSet`, equation (7)), with `l ≥ 2`,
-let `μ_{l+1} ≫ 1 / (α^d β_l^{d+1})` and `μ_{l+1} ≪ μ_{l+2} ≪ ⋯` (equation (11)), and let
-`l ≤ j < k`. Then for every `s > 0`, `P(D_{j,k} / (α κ_{j+1}) ≤ s)` converges to
-`∫_0^∞ γ_d min(t, s)^d exp(-γ_d t^{d+1} / (d+1)) dt` (`radiusCDF`).
-
-Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
-J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Theorem 6. -/
-theorem_wanted tendsto_firstMutationDistance_mixed {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {d : ℕ} (hd : 1 ≤ d) {α : ℕ → ℝ}
-    (hα : ∀ N, 0 < α N) {μ : ℕ → ℕ → ℝ} (hμ : ∀ N i, 1 ≤ i → 0 < μ N i)
-    {η : ℕ → ℕ → Ω → Measure (SpaceTime d)} (hM : IsSpatialMutationModel P d μ η)
-    (hinc : AsympIncreasing μ) (hfill : MuchGreater (fun N => μ N 1) (fillingThreshold d α))
-    {l : ℕ} (hl : IsGreatest (nucleationSet d α μ) l) (hl2 : 2 ≤ l)
-    (hnext : MuchGreater (fun N => μ N (l + 1)) (nucleationThreshold d α μ l))
-    (hsep : ∀ i, l + 1 ≤ i → MuchLess (fun N => μ N i) (fun N => μ N (i + 1))) {j k : ℕ}
-    (hlj : l ≤ j) (hjk : j < k) {s : ℝ} (hs : 0 < s) :
-    Tendsto (fun N => P.real {ω | firstMutationDistance α η N j k ω /
-      (α N * kappa d α μ (j + 1) N) ≤ s}) atTop (𝓝 (radiusCDF d s))
-
 end WantedExt.Biology.CancerGenomics.SpatialMutationModelWanted
