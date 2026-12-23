@@ -20,9 +20,12 @@ doi:10.1016/j.jcss.2010.04.002.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PossibleWinnerBordaDefs
+import CSLibExt.Complexity.NPComplete.PossibleWinnerBordaHardness
+import CSLibExt.Complexity.NPComplete.PossibleWinnerBordaMemNP
+import CSLibExt.Computability.Complexity.Basic
+import CSLibExt.Computability.Complexity.CookLevin.BinaryHardness
 
 @[expose] public section
 
@@ -58,10 +61,13 @@ reduction from every language in `NP`
 
 /-- **POSSIBLE WINNER for Borda is NP-complete.** Source: Xia and Conitzer (2011), Theorem 1;
 Betzler and Dorn (2010). -/
-public theorem_wanted possibleWinnerBorda_npComplete :
+public theorem possibleWinnerBorda_npComplete :
     possibleWinnerBordaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
         L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L possibleWinnerBordaDec
+          Cslib.CookLevin.PolyManyOneRed L possibleWinnerBordaDec :=
+  ⟨possibleWinnerBorda_mem_NP,
+    Cslib.Complexity.NPHard.of_polyManyOneRed Cslib.Complexity.CookLevin.Hardness.satDec_npHard
+      satDec_polyManyOneRed_possibleWinnerBorda⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PossibleWinnerBorda
