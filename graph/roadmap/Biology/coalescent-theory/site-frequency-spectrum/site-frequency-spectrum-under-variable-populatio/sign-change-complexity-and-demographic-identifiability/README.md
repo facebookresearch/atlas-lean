@@ -3,6 +3,7 @@
 Identifiability of population size histories from the expected site frequency spectrum through a Laplace-transform version of Descartes' rule of signs, with explicit sample-size thresholds for piecewise-constant, piecewise-exponential and generalized-exponential histories.
 
 - [Tail sums of epoch-length means](epoch-length-tail-sums.md)
+- [Density of the time to reach $k-1$ lineages](epoch-end-density.md)
 - [Tail sums of epoch means in terms of first-coalescence means](tail-sums-first-coalescence-relation.md)
 - [Mean coalescent epoch lengths from population-size jumps](epoch-means-from-size-jumps.md)
 - [Generalized Descartes rule and sign-change complexity of population size families](generalized-descartes-rule-and-sign-change-complexity.md)
