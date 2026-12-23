@@ -16,6 +16,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [The multi-dimensional long-run average problem for natural-valued VASS is undecidable](multi-dimensional-long-run-average-of-vass.md)
 - [Topological and ambiguity properties of blind-counter ω-languages are undecidable](properties-of-blind-counter-omega-languages-undecidable.md)
 - [Inclusion of reachability sets of Petri nets is undecidable](reachability-set-inclusion-is-undecidable.md)
+- [VASS languages in ordinary Petri nets](vass-languages-in-ordinary-petri-nets/README.md)
 - [Regularity of labeled Petri net languages is undecidable](regularity-of-labeled-petri-net-languages.md)
 - [Weak approximate detectability of labeled Petri nets is undecidable](weak-approximate-detectability-of-labeled-petri.md)
 - [Weak detectability of labeled Petri nets is undecidable](weak-detectability-of-labeled-petri-nets-undecidable.md)
