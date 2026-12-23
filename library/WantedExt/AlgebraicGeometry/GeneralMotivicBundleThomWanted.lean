@@ -53,12 +53,6 @@ public def_wanted native_pullback_complement (k : Type) [Field k]
     (H : BundleGeometry X ((Scheme.Modules.pullback f.left).obj M) d) :
     ComplementMap H G f (𝟙 _)
 
-/-- Construct the native bundle-base and parameterized diagonals on all original simplices. -/
-public def_wanted native_bundle_thom_diagonals (k : Type) [Field k]
-    [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
-    (X : SmoothScheme k) (M : X.scheme.left.Modules) (d : ℕ)
-    (G : BundleGeometry X M d) : BundleThomDiagonals G
-
 /-- Construct the actual finite generic-image cycle of the original support and whole frame. -/
 public def_wanted native_finite_bundle_cycle_geometry (k : Type) [Field k]
     [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
