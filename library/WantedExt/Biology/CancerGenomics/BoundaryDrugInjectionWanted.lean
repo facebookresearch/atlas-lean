@@ -112,27 +112,6 @@ public theorem_wanted exists_globalWeakSolution_boundedBy {n : ℕ} (M : Model n
     (hv : ∀ τ : ℝ, 0 < τ → M.InputBound v τ A₁) :
     ∃ (X : State n) (C : ℝ), M.IsGlobalWeakSolution v X ∧ X.BoundedBy M.Ω C
 
-/-- **Eventual positive lower bound of the immune cells** (Morgan, Tang and Yin, the bound (12)
-in the proof of Theorem 2.7). Let the model `M` satisfy `Model.Hypotheses δ₀ r₀ R₀ k₀`, let the
-injection rate `v` and the immune source `s` satisfy the input bound (H2) on every `(0, τ)`,
-`τ > 0`, with one constant `A₁`, let `‖v(t)‖_{L^∞(S)} → 0` (`Model.InputVanishes`), let
-`s ≥ β` almost everywhere in `(0, τ) × Ω` for every `τ`, with `β > 0`, and let `I₀ ≥ ι`
-almost everywhere in `Ω` for some `ι > 0`. Let `X` be a global weak solution for `v`
-(`Model.IsGlobalWeakSolution`) whose densities are at most a constant `C` at every time
-(`State.BoundedBy`). Then there are `γ > 0` and a time `t₁` such that `I(t) ≥ γ` almost
-everywhere in `Ω` for every `t ≥ t₁`: `liminf_{t → ∞} inf_Ω I(t) > 0`.
-
-Source: J. Morgan, B. Q. Tang, H.-M. Yin, "Existence, Stability and Optimal Drug Dosage for a
-Reaction-Diffusion System Arising in a Cancer Treatment", arXiv:2408.02227v2 (2024), (H5),
-Theorem 2.7 and (12). -/
-public theorem_wanted immune_eventually_ge {n : ℕ} (M : Model n) {δ₀ r₀ R₀ k₀ A₁ C β : ℝ}
-    (hM : M.Hypotheses δ₀ r₀ R₀ k₀) (v : ℝ → E n → ℝ)
-    (hv : ∀ τ : ℝ, 0 < τ → M.InputBound v τ A₁) (hvan : M.InputVanishes v) (hβ : 0 < β)
-    (hs : ∀ τ : ℝ, ∀ᵐ z ∂cylMeasure τ M.Ω, β ≤ M.s z.1 z.2)
-    (hI₀ : ∃ ι : ℝ, 0 < ι ∧ ∀ᵐ x ∂volume.restrict M.Ω, ι ≤ M.init 2 x) (X : State n)
-    (hX : M.IsGlobalWeakSolution v X) (hC : X.BoundedBy M.Ω C) :
-    ∃ γ : ℝ, 0 < γ ∧ ∃ t₁ : ℝ, ∀ t, t₁ ≤ t → ∀ᵐ x ∂volume.restrict M.Ω, γ ≤ X.I t x
-
 /-- **Existence of an optimal injection rate** (Morgan, Tang and Yin, Theorem 3.1). Let the model
 `M` satisfy `Model.Hypotheses δ₀ r₀ R₀ k₀` with Hölder continuous diffusivities
 (`Model.DiffusivityHolder`). Fix a horizon `t₀ > 0`, constants `A₁ < A₀` such that the immune
