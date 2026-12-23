@@ -19,9 +19,6 @@ public import Mathlib.Order.Interval.Finset.Nat
 /-!
 # MPM FLOW SHOP WITH PRECEDENCE AND UNIT TIMES (FMPM|prec; p_ij = 1|C_max): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted` use, moved here from
-that module so that their proofs can import them from `CSLibExt`.
 `JobShopFixedJobsWeightedTardinessDefs`, `MPMFlowShopTwoMachinesUnitChainsLateJobsDefs`,
 `MPMFlowShopTwoMachinesUnitChainsTotalTardinessDefs`,
 `MPMFlowShopTwoMachinesUnitChainsWeightedCompletionDefs`,
@@ -32,7 +29,7 @@ that module so that their proofs can import them from `CSLibExt`.
 `MultipurposeFlowShopOutTreeLatenessDefs`, `MultipurposeFlowShopPrecedenceTotalCompletionTimeDefs`,
 `MultipurposeFlowShopThreeJobsDefs`, `MultipurposeOpenShopPrecedenceMakespanDefs`,
 `O3UnitChainsLateJobsDefs`, `O3UnitChainsTotalTardinessDefs` and
-`O3UnitChainsWeightedCompletionDefs` build on them.
+`O3UnitChainsWeightedCompletionDefs` build on these definitions.
 
 INSTANCE: machines `M_1, …, M_m`; an MPM flow shop with `r ≥ 1` stages and machine sets
 `μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
