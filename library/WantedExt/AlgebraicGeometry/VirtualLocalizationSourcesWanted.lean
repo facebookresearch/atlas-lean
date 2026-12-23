@@ -91,16 +91,6 @@ def_wanted source_compatible_fixed_obstruction (X : SchemeData) [ModObj Gm X.sch
         (componentFixed (Z.component j)) W B //
       P.cotangent = Diagram.fixed j ∧ HEq P.differential (Diagram.square j)}
 
-/-- The fixed homology and amplitude claims concern the already computed induced phi. -/
-theorem_wanted induced_fixed_pot_properties (X : SchemeData) [ModObj Gm X.scheme]
-    (E : EquivariantPOT X.scheme) (_ambient : EquivariantSmoothEmbedding X.scheme)
-    (S : FixedSchemeModel Gm X.scheme)
-    (Z : FixedComponent Gm X.scheme S)
-    (W : FixedTerms E.terms (Z.toAmbient Gm X.scheme) (componentFixed Z))
-    (B : FixedBundleData E.terms (Z.toAmbient Gm X.scheme) (componentFixed Z) W)
-    (P : FixedObstructionData E.terms (Z.toAmbient Gm X.scheme) (componentFixed Z) W B) :
-    FixedTheoryProperties E (Z.toAmbient Gm X.scheme) (componentFixed Z) W B P
-
 /-- The coefficient comparison sends every original integral generic-point cycle to itself. -/
 def_wanted actual_rational_scheme_chow_comparison (F : SchemeData) : NativeChowComparison F
 
