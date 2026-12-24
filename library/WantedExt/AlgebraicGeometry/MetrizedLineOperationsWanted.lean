@@ -56,10 +56,6 @@ public def_wanted lineDualMetric (D : DualLine K X L) (F : DualFibre K X L D)
 public def_wanted linePullbackFibre {Y : Over (Spec (.of K))} (f : Y ⟶ X) :
     PullbackFibre K X L f
 
-/-- Construct the metric on the actual algebraic pullback, with its full pure-tensor rule. -/
-public def_wanted linePullbackMetric {Y : Over (Spec (.of K))} (f : Y ⟶ X)
-    (F : PullbackFibre K X L f) (N : MetrizedLine K X L) : PullbackMetric K X L f F N
-
 /-- Every line power retains actual local sections and completed-field scalar powers. -/
 public def_wanted linePowerFibre (hL : IsLineBundle L) (n : ℕ) :
     MathlibExt.AlgebraicGeometry.MetrizedFibrePowerModels.PowerFibre K X L n
