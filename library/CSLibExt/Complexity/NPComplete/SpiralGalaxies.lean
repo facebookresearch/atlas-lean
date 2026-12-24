@@ -10,17 +10,19 @@ LICENSE file in the root directory of this source tree.
 # SPIRAL GALAXIES (TENTAI SHOW) is NP-complete
 
 Source:
-E. Friedman, "Spiral Galaxies Puzzles are NP-complete", manuscript, Stetson University (2002),
-https://erich-friedman.github.io/papers/spiral.pdf;
+E. Friedman, "Spiral Galaxies Puzzles are NP-complete", manuscript, Stetson University (2002);
 E. D. Demaine, M. Löffler and C. Schmidt, "Rectangular Spiral Galaxies are still hard",
 Computational Geometry 110 (2023), 101949, doi:10.1016/j.comgeo.2022.101949 (Section 1.1 for
 the definition below).
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.SpiralGalaxiesDefs
+import CSLibExt.Complexity.NPComplete.SpiralGalaxies.Hardness
+import CSLibExt.Complexity.NPComplete.SpiralGalaxies.Membership
+import CSLibExt.Computability.Complexity.Basic
+import CSLibExt.Computability.Complexity.CookLevin.BinaryHardness
 
 @[expose] public section
 
@@ -55,15 +57,18 @@ NP-completeness is stated in the same form as the proved results in
 `CSLibExt.Computability.Complexity.Karp`: membership in
 `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
 reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+(`Cslib.CookLevin.PolyManyOneRed`). `SpiralGalaxies/Membership.lean` proves the first half and
+`SpiralGalaxies/Hardness.lean` reduces SAT to the problem.
 -/
 
 /-- **SPIRAL GALAXIES (TENTAI SHOW) is NP-complete.** Source: Friedman (2002); Demaine, Löffler
 and Schmidt (2023). -/
-public theorem_wanted spiralGalaxies_npComplete :
+public theorem spiralGalaxies_npComplete :
     spiralGalaxiesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
         L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L spiralGalaxiesDec
+          Cslib.CookLevin.PolyManyOneRed L spiralGalaxiesDec :=
+  ⟨spiralGalaxies_mem_NP, Cslib.Complexity.NPHard.of_polyManyOneRed
+    Cslib.Complexity.CookLevin.Hardness.satDec_npHard satDec_polyManyOneRed_spiralGalaxies⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SpiralGalaxies
