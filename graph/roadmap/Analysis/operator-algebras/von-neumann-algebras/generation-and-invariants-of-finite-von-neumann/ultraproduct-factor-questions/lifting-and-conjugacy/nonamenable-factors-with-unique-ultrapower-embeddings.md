@@ -15,6 +15,7 @@ No separability or finiteness hypotheses beyond those in the question are assume
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
+- [Tracial ultrapower of a von Neumann algebra](../tracial-ultrapower.md)
 
 ## Proof depends on
 
@@ -22,7 +23,7 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+Specify nonamenability and separability for II$_1$ factors and unitary conjugacy of trace-preserving embeddings.
 
 ## Sources
 

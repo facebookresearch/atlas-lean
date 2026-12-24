@@ -6,6 +6,7 @@ Questions about tracial matrix ultraproducts, existential embeddings, central se
 
 - [Traces, ultraproducts and corners](traces-quotients-and-corners/README.md)
 - [Tracial-ultraproduct conventions](tracial-ultraproduct-conventions.md)
+- [Tracial ultrapower of a von Neumann algebra](tracial-ultrapower.md)
 - [Existential embeddings and existential closure](existential-embedding-conventions.md)
 - [Finite-set property Gamma](property-gamma.md)
 - [Finite-set McDuffness](finite-set-mcduffness.md)
