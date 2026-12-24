@@ -31,6 +31,11 @@ with equality at $u$ exactly when the news vanishes on that cut. In Bondi's axis
 ## Depends on
 
 - [Einstein field equation with matter and cosmological constant](../../physical-cosmology/general-relativity-foundations/einstein-equation-with-matter.md)
+- [Lorentzian metric](../lorentzian-geometry-and-causal-structure/lorentzian-metric.md)
+- [Ricci curvature of a spacetime](../lorentzian-geometry-and-causal-structure/ricci.md), for $R_{ab}$
+- [Round Sphere Metric](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/conformal-classes-of-riemannian-metrics/round-sphere-metric.md), for $s_{AB}$
+- [Riemannian volume](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md), for the area element $d\Omega$
+- [Covariant derivative of a covariant tensor field](../../physical-cosmology/general-relativity-foundations/covariant-derivative-on-lower-indices.md), for $D_A$ on tensor fields
 
 ## Proof depends on
 
@@ -38,7 +43,25 @@ with equality at $u$ exactly when the news vanishes on that cut. In Bondi's axis
 
 ## Expansion
 
-This node is to be broken down. A good expansion adds pages for: asymptotically simple spacetimes and the conformal boundary $\mathscr{I}^+$; existence of Bondi–Sachs coordinates and the hierarchy of the vacuum Einstein equations in them (hypersurface equations for $\beta$, $U^A$, $V$, evolution equation for $h_{AB}$, supplementary conditions); the asymptotic solution yielding the expansions above, the mass-aspect evolution equation and the gauge (BMS supertranslation) behavior of $C_{AB}$; the definition of the news as a gauge-invariant tensor on $\mathscr{I}^+$; the flux formula with matter, which adds a term from $\lim r^2 T_{uu} \ge 0$; and positivity of $M_B$ together with the limit $u \to -\infty$ relating $M_B$ to the ADM mass of [asymptotically flat initial data](../positive-mass-and-black-hole-stability/asymptotically-flat-initial-data-and-adm-mass.md).
+This node is to be broken down. A good expansion adds pages for:
+
+- asymptotically simple spacetimes and the conformal boundary $\mathscr{I}^+$;
+- existence of Bondi–Sachs coordinates;
+- the Ricci tensor of a Bondi–Sachs metric, with the hypersurface equations for $\beta$, $U^A$, $V$ and the evolution equation for $h_{AB}$ in vacuum;
+- the supplementary conditions among the vacuum Einstein equations in these coordinates;
+- the asymptotic solution of the hypersurface equations, yielding the expansions above;
+- the mass-aspect evolution equation;
+- the loss of Bondi energy–momentum, which extends the formula from the mass to the four-momentum;
+- the flux formula with matter, which adds a term from $\lim r^2 T_{uu} \ge 0$;
+- the gauge (BMS supertranslation) behavior of $C_{AB}$;
+- the definition of the news as a gauge-invariant tensor on $\mathscr{I}^+$;
+- positivity of $M_B$ together with the limit $u \to -\infty$ relating $M_B$ to the ADM mass of [asymptotically flat initial data](../positive-mass-and-black-hole-stability/asymptotically-flat-initial-data-and-adm-mass.md).
+
+## Related topics
+
+- [Komar mass, Komar angular momentum and the Smarr formula](komar-mass-and-angular-momentum.md), for the mass of a stationary asymptotically flat spacetime
+- [Hawking's black-hole area theorem](hawking-black-hole-area-theorem.md), for future null infinity $\mathscr{I}^+$ in a conformal completion
+- [Conformal diagram of Minkowski space](../conformal-infinity-and-cosmology/minkowski-conformal-diagram.md), for $\mathscr{I}^+$ in Minkowski space
 
 ## Sources
 
