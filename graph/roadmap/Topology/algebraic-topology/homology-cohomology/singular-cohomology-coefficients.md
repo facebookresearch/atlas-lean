@@ -11,16 +11,15 @@ $$H^n(X; G) = \ker\bigl(\delta\colon C^n(X;G) \to C^{n+1}(X;G)\bigr) \big/ \oper
 
 Here $C^{-1}(X; G) = 0$, so $H^0(X; G)$ is the kernel of $\delta$ on $C^0(X; G)$.
 
-## Expansion
-
-A good expansion of this node links each notion it is built from: images of group homomorphisms; the vanishing of the composite of two singular boundary maps; singular chain groups and their boundary maps.
-
 ## Depends on
 
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 - [Topological space](../../topological-spaces/topological-space.md)
+- [Integral singular chain groups and their boundary maps](singular-chain-complex-functor.md)
+- [The singular boundary squares to zero](singular-homology/singular-boundary-squared-zero.md)
 - [Kernel of a homomorphism from a group](../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
 - [Abelian group of additive homomorphisms into an abelian group](../../../GroupTheory/semigroups-and-monoids/hom-group-abelian.md)
+- [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
 - [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md)
 
 ## Sources
