@@ -25,7 +25,9 @@ The source's claims beyond the statement above. Section 1 (p. 1 of arXiv:1809.04
 - [A first-order definable subset between the natural numbers and the real quadratic integers](definable-set-between-naturals-and-real-integers.md)
 - [Lagrange's four-square theorem](../../../../../NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md)
 - [Robinson arithmetic Q is essentially undecidable](../../essentially-undecidable-theories/robinson-arithmetic-q-is-essentially-undecidable.md)
-- [Theories interpreting an essentially undecidable theory are undecidable](../../essentially-undecidable-theories/theories-interpreting-an-essentially.md)
+- [Essential undecidability characterized by interpretation](../../essentially-undecidable-theories/essential-undecidability-characterized-by-interp.md)
+- [Theories interpreting an essentially undecidable theory are essentially undecidable](../../essentially-undecidable-theories/theories-interpreting-an-essentially-undecidable.md)
+- [Disjunctions of essentially undecidable theories are essentially undecidable](../../essentially-undecidable-theories/disjunctions-of-essentially-undecidable-theories.md)
 
 ## Sources
 
