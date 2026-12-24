@@ -22,18 +22,12 @@ vertex sets in graphs", Third International Conference on Networking and Computi
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetBipartiteWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanar
-
-open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet
 
 /-!
 # FEEDBACK VERTEX SET on planar bipartite graphs is NP-complete
@@ -44,7 +38,7 @@ QUESTION: is there a set `V' ⊆ V` with `|V'| ≤ K` such that `G - V'` is a fo
 `V'` meets every cycle of `G`?
 
 This is FEEDBACK VERTEX SET on bipartite graphs
-(`WantedExt.Complexity.NPComplete.FeedbackVertexSetBipartiteWanted`) restricted to planar graphs
+(`CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartiteDefs`) restricted to planar graphs
 (ISGCI class `bipartite ∩ planar`, `gc_1069`). Its instance (a simple graph on `Fin n` given by an
 edge list, and the bound `K`), its well-formedness `FeedbackVertexSetBipartite.WellFormed` (a
 simple edge list and a bipartite graph, Mathlib's `SimpleGraph.IsBipartite`) and the question
@@ -65,37 +59,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarHardness`. The remaining
+request is membership in `Cslib.Complexity.NP`.
 -/
-
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET on bipartite graphs
-instance (a simple edge list whose graph is bipartite) whose graph is also planar. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSetBipartite.WellFormed i ∧ (Graph i).IsPlanar
-
-open Classical in
-/-- FEEDBACK VERTEX SET on planar bipartite graphs as a decision problem over bitstrings. -/
-noncomputable def feedbackVertexSetBipartitePlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
 
 /-- **FEEDBACK VERTEX SET on planar bipartite graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted feedbackVertexSetBipartitePlanar_mem_NP :
     feedbackVertexSetBipartitePlanarDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FEEDBACK VERTEX SET on planar bipartite graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT7]; Takaoka, Tayu and Ueno
-(2013), Theorem 2. -/
-public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetBipartitePlanar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec feedbackVertexSetBipartitePlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanar
