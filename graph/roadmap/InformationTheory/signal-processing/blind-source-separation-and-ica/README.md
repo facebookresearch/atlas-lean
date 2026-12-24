@@ -4,7 +4,6 @@ Linear instantaneous blind source separation and independent component analysis 
 
 - [Instantaneous linear mixing model and ICA equivalence](instantaneous-linear-mixing-model.md)
 - [Whitening and orthogonal reduction of linear ICA](whitening-and-orthogonal-reduction.md)
-- [Darmois–Skitovich theorem](darmois-skitovich-theorem.md)
 - [Comon's identifiability theorem for linear ICA](comon-ica-identifiability-theorem.md)
 - [Fourth-order cumulant and excess kurtosis](fourth-order-cumulant-and-excess-kurtosis.md)
 - [Additivity and quartic homogeneity of the fourth-order cumulant](kurtosis-additivity-and-homogeneity.md)
@@ -24,6 +23,7 @@ Linear instantaneous blind source separation and independent component analysis 
 
 ## Related topics
 
+- [Darmois–Skitovich theorem for independent linear forms](../../../Probability/causal-inference/heavy-tailed-and-max-linear-causal-discovery/darmois-skitovich-theorem.md)
 - [Equivalence of Bell–Sejnowski Infomax, independent component analysis, and redundancy reduction](../../../Biology/mathematical-neuroscience/neural-coding/efficient-coding-and-redundancy-reduction/infomax-ica-and-sparse-coding-redundancy-frontier.md)
 - [Differential entropy and Gaussian maximum entropy](../../channel-coding/differential-entropy-and-gaussian-maximum-entropy.md)
 - [Source ambiguity in an EEG or MEG lead field](../../../Biology/mathematical-neuroscience/part-02/part-04/brain-and-cognitive-science/neural-measurement/eeg-meg-lead-field.md)
