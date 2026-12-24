@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Finsupp.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Topology.Instances.NNReal.Lemmas
@@ -15,6 +14,12 @@ public import Mathlib.Logic.Relation
 public import Mathlib.Topology.Connected.Basic
 public import Mathlib.Topology.MetricSpace.Isometry
 public import Mathlib.Topology.Instances.Real.Lemmas
+
+/-!
+# Vertex-weighted metric graph presentations
+
+The core and leg presentations specify their quotient fibers and shortest-path metrics.
+-/
 
 set_option autoImplicit false
 
@@ -208,23 +213,5 @@ structure MetricGraphConstruction (G : WeightedMultigraph) where
   weighted_total_genus : ∀ (n : ℕ) (attach : Fin n → Point)
     (W : VertexWeightedGraph Point n attach (legs n attach)),
       W.totalGenus presentation = G.betti + W.genus.sum (fun _ k => k)
-
-/-- Construct the abstract vertex-weighted metric graph of a finite nonempty connected
-multigraph with positive real edge lengths: its compact connected interval quotient with
-shortest-path metric, every finite nonempty model, subdivision-independent first Betti
-number, and any finite family of infinite legs, with noncompactness for a positive leg
-count. On each leg realization, every natural-valued weighting of finite support in the
-core has total genus equal to this same core's first Betti number plus its finite weight
-sum (`MetricGraphConstruction.weighted_total_genus`). The Betti number is computed from
-the bounded edges and vertices of any presentation of that core; legs do not enter either
-formula. Models are required to be nonempty, including for a circle; loops, parallel
-edges, and a singleton core are allowed.
-
-Sources: Matthew Baker, *Specialization of linear systems from curves to graphs*,
-Algebra & Number Theory 2 (2008), §1, pp. 616–618, doi:10.2140/ant.2008.2.613;
-Matthew Baker, Sam Payne, and Joseph Rabinoff, *Nonarchimedean geometry, tropicalization,
-and metrics on curves*, Algebraic Geometry 3 (2016), §3.1, pp. 72–73,
-doi:10.14231/AG-2016-004. -/
-public def_wanted vertexWeightedMetricGraph (G : WeightedMultigraph) : MetricGraphConstruction G
 
 end WantedExt.AlgebraicGeometry.VertexWeightedMetricGraph
