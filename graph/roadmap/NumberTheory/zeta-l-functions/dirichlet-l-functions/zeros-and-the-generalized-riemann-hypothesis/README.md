@@ -3,6 +3,7 @@
 Zeros of Dirichlet L-functions: the generalized Riemann hypothesis, zero-free regions, Siegel zeros and truncated explicit formulas; characters, continuation and value bounds stay in the parent.
 
 - [Zeros of Dirichlet L-functions](zeros-of-dirichlet-l-functions/README.md)
+- [Terms of the Weil formula for primitive Dirichlet characters](primitive-weil-formula/README.md)
 - [Generalized Riemann hypothesis for Dirichlet L-functions, half-plane form](grh-dirichlet-half-plane.md)
 - [Generalized Riemann hypothesis for Dirichlet L-functions, critical-strip form](grh-dirichlet-critical-strip.md)
 - [Primitive Dirichlet L-functions have no zero of real part greater than 1/2](primitive-dirichlet-l-functions-zero-free-half-plane.md)
