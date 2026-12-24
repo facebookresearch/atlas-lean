@@ -23,7 +23,7 @@ prime `7` divides `n` and does not divide `1800`, yet `7` is not a multiplier of
 The table is the complemented Spence base of §5.1 of T. Feng, L. Kang, L. Kölsch, B. Schmidt and
 Q. Xiang, *Counterexamples to the multiplier conjecture for abelian difference sets*, arXiv:2612.09665v2
 (2026) [feng2026multiplier], an unrefereed preprint: the lift of Theorem 4.1 with `Q = 49`, `m = 2`,
-`p = 7`, using Result 5.1(b) and Table 2, row `(1800, 1029, 588)`, `p = 7`.
+`p = 7`, using Result 5.1(b), Eq. (2.2) and Table 2, row `(1800, 1029, 588)`, `p = 7`.
 
 Recipe for the literal table `mask`: take `F_{7⁴} = F_7[x]/(f)` with `f` a primitive quartic, so
 that `x` generates the multiplicative group of order `2400`. Let `R` be the set of exponents `e`
@@ -224,7 +224,8 @@ This contradicts `MultiplierConjecture` at `ℓ = 7`, since
 
 Source: T. Feng, L. Kang, L. Kölsch, B. Schmidt and Q. Xiang, *Counterexamples to the multiplier
 conjecture for abelian difference sets*, arXiv:2612.09665v2 (2026) [feng2026multiplier], §5.1
-(complemented Spence base, `d = 1`), Result 5.1(b), Theorem 4.1 (lift with `Q = 49`, `m = 2`),
+(complemented Spence base, `d = 1`), Result 5.1(b), Eq. (2.2), Theorem 4.1
+(lift with `Q = 49`, `m = 2`),
 and Table 2, row `(1800, 1029, 588)`, `p = 7`. Unrefereed preprint. -/
 theorem exists_isDifferenceSet_1800_not_isMultiplier_seven :
     ∃ D : Finset G, IsDifferenceSet D 1800 1029 588 ∧ ¬ IsMultiplier 7 D :=
