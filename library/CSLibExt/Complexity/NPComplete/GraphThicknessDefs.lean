@@ -1,0 +1,45 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+
+/-!
+# GRAPH THICKNESS: definitions
+
+An assignment of edge positions to layers witnesses a thickness bound when each layer has
+its own straight-line planar drawing on the full vertex set.
+-/
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.GraphThickness
+
+/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
+abbrev GraphThicknessInstance := ℕ × List (ℕ × ℕ) × ℕ
+
+/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
+duplicate edges in either orientation, no self-loops, endpoints in range), and `0 < K`. -/
+def WellFormed (i : GraphThicknessInstance) : Prop :=
+  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
+    0 < i.2.2
+
+/-- The edges `Eᵢ = f⁻¹(c)` of class `c` of an assignment `f` of the edges to `K` classes. -/
+def edgeClass (i : GraphThicknessInstance) (f : Fin i.2.1.length → Fin i.2.2) (c : Fin i.2.2) :
+    List (ℕ × ℕ) :=
+  ((List.finRange i.2.1.length).filter fun e => f e = c).map i.2.1.get
+
+/-- Each position of the edge list can be assigned to one of `K` possibly empty layers so that the
+graph on `Fin n` of each layer's entries is planar; that graph drops loops and out-of-range
+pairs, and repeated or reversed pairs give one edge. -/
+def GraphThicknessFeasible (i : GraphThicknessInstance) : Prop :=
+  ∃ f : Fin i.2.1.length → Fin i.2.2, ∀ c,
+    (Cslib.Complexity.Karp.edgeGraph i.1 (edgeClass i f c)).IsPlanar
+
+end MetaMathlibExt.Complexity.NPComplete.GraphThickness
