@@ -129,44 +129,4 @@ public def_wanted completionRefinement (p : ℕ) [Fact p.Prime]
       p E G H P d U Q' A') :
     CompletionRefinement p E d U Q Q' r R G H P V A B A' B' F F'
 
-/-- Refinement of local Hecke data: for a prime $p$, a reductive group scheme $G$ over a field $E$
-with torsor descent `H` and pullback preservation `P` on $E$-spaces, a map $d : D \to X$ of
-$E$-spaces with a puncture `U`, a refinement $r$ of a pole chart `Q` by `Q'` (both with strongly
-Noetherian whole charts) with coefficient refinement `R`, fpqc torsor condition `V` and restriction
-square `S`, algebraizations, fpqc torsor conditions and source frames on both charts, a completion
-refinement `T`, the conditions `h`, `h'` that the chart parameters are units on the punctures,
-injectivity of both punctured maps, and completion comparisons `C`, `C'`: an isomorphism between the
-local Hecke datum of each meromorphic modification computed on `Q` and reindexed to `Q'` and the one
-computed on `Q'`, whose left and right legs are the comparison maps of `T`. -/
-public def_wanted meromorphicHeckeRefinement (p : ℕ) [Fact p.Prime]
-    (E : Type) [Field E] (G : Over (Spec (.of E))) [GrpObj G]
-    [ReductiveGroupSchemeModels.IsReductive (Spec (.of E)) G]
-    (H : ∀ V : ESpace p E, GroupDescent p E G V)
-    (P : PullbackPreservation p E G H)
-    {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
-    (Q Q' : PoleChart p E d U)
-    (hQ : IsStronglyNoetherian p (wholePoleChart p E d U Q).pair)
-    (hQ' : IsStronglyNoetherian p (wholePoleChart p E d U Q').pair)
-    (r : PoleRefinement p E d U Q Q') (R : CoefficientRefinement p E d U Q Q' r)
-    (V : FpqcPreservesTorsors E G (positiveSchemeMap p E d U Q Q' r R))
-    (S : RestrictionSquare p E d U Q Q' r R G V)
-    (A : Algebraization p E G H Q.space)
-    (B : FpqcPreservesTorsors E G (completionBaseMap p E d U Q))
-    (A' : Algebraization p E G H Q'.space)
-    (B' : FpqcPreservesTorsors E G (completionBaseMap p E d U Q'))
-    (F : MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletion.SourceFrames
-      p E G H P d U Q A)
-    (F' : MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletion.SourceFrames
-      p E G H P d U Q' A')
-    (T : CompletionRefinement p E d U Q Q' r R G H P V A B A' B' F F')
-    (h : IsUnit (sectionMap p E Q.puncture.map Q.parameter))
-    (h' : IsUnit (sectionMap p E Q'.puncture.map Q'.parameter))
-    (hi : Function.Injective (puncturedMap p E d U Q h))
-    (hi' : Function.Injective (puncturedMap p E d U Q' h'))
-    (C : MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletion.CompletionComparison
-      p E G H P d U Q A B F h)
-    (C' : MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletion.CompletionComparison
-      p E G H P d U Q' A' B' F' h') :
-    HeckeRefinement p E d U Q Q' r R G H P V S A B A' B' F F' T h h' C C'
-
 end WantedExt.AlgebraicGeometry.MeromorphicTorsorCompletion
