@@ -78,12 +78,6 @@ def_wanted actual_fixed_components (X : SchemeData) [ModObj Gm X.scheme]
 def_wanted original_derived_pot_presentation (X : Over base) (P : DerivedPOT X) :
     CochainPresentation P
 
-/-- Fixed bundles and their differential are the computed weight-zero source sums. -/
-def_wanted actual_fixed_bundle_source (X : Over base) [ModObj Gm X]
-    (E : EquivariantPOT X) (F : SchemeData) (i : F.scheme ⟶ X)
-    (hi : FixedPoint Gm X i) (W : FixedTerms E.terms i hi) :
-    FixedBundleData E.terms i hi W
-
 /-- The native inclusion is fixed in both original nonzero cochain degrees. -/
 def_wanted actual_fixed_source_inclusion (X : Over base) [ModObj Gm X]
     (E : EquivariantPOT X) (F : SchemeData) (i : F.scheme ⟶ X)
