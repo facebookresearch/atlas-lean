@@ -24,6 +24,7 @@ nonzero on $\operatorname{Re}(s) \ge k$.
 - [Hecke recurrence](hecke-recurrence.md)
 - [A Hecke eigenform of type (k, ε) has the eigenvalues of a primitive form](eigenforms-have-the-eigenvalues-of-a-primitive-form.md)
 - [Hecke relations and Euler product of a primitive form](euler-product-of-a-primitive-form.md)
+- [Square of Li's Atkin–Lehner operator at a prime dividing the level once](square-of-li-s-atkin-lehner-operator.md)
 - [Absolute values of the eigenvalues of a primitive form at the primes dividing the level](eigenvalues-of-a-primitive-form-at-primes-dividing-the-level.md)
 - [The complete homogeneous symmetric polynomial of degree `r` in two variables](complete-homogeneous-two.md)
 - [The generating function of the products h_r(α, β) h_r(γ, δ)](generating-function-of-products-of-complete-homogeneous-sums.md)
