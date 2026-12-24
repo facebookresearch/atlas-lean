@@ -46,11 +46,6 @@ def_wanted native_algebraic_space_source_theory : SourceTheory.{u}
 def_wanted native_algebraic_space_module_pullback (X Y : SourceSpace.{u})
     [SiteSource X] [SiteSource Y] (f : X ⟶ Y) : ModulePullbackSource f
 
-/-- The prescribed source module inverse image has its native total left derivation. -/
-theorem_wanted native_algebraic_space_pullback_derivation (X Y : SourceSpace.{u})
-    [SiteSource X] [SiteSource Y] (f : X ⟶ Y) (P : ModulePullbackSource f) :
-  DerivedPullbackSource P
-
 /-- Assemble actual module/derived source inverse images on every space morphism. -/
 def_wanted native_algebraic_space_pullback_system [SourceTheory.{u}] : PullbackSystem.{u}
 
