@@ -9,4 +9,5 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 11: Haagerup property and existential property-T extensions](haagerup-property-and-existential-property-t-extensions.md) (Open (source-reported))
 - [Problem 12: Finite-dimensional approximation of property-T subalgebras](finite-dimensional-approximation-of-property-t-subalgebras.md) (Open (source-reported))
 - [Problem 13: Existential embeddings into matrix ultraproducts](existential-embeddings-into-matrix-ultraproducts.md) (Open (source-reported))
-- [Problem 14: Existentially closed group von Neumann algebras](existentially-closed-group-von-neumann-algebras.md) (Open (source-reported))
+- [Problem 14, first question: Existential closure of a countable group’s von Neumann algebra](existentially-closed-group-factor.md) (Open (source-reported))
+- [Problem 14, second question: Existentially closed factors not isomorphic to group von Neumann algebras](existentially-closed-factor-not-from-a-group.md) (Open (source-reported))

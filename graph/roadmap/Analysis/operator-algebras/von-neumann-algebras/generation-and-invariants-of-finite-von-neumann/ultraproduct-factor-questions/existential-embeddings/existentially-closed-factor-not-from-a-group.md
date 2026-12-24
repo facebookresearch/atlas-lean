@@ -1,23 +1,18 @@
-# Existentially closed group von Neumann algebras
+# Existentially closed factors not isomorphic to group von Neumann algebras
 
-Does there exist a countable group $G$ such that $L(G)$ is an existentially closed II$_1$ factor? Does there exist an existentially closed II$_1$ factor which is not isomorphic to a group von Neumann algebra?
+Does there exist an existentially closed II$_1$ factor which is not isomorphic to a group von Neumann algebra?
 
-Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md).
+The linked [group von Neumann algebra definition](../../tracial-group-factor-rigidity/tracial-group-factor-and-isomorphism.md) covers countable groups. This question does not specify a cardinality for the group.
 
 ## Literature status
 
 **Open (source-reported).** Checked 2026-11-30. The v3 survey records this question as open. This is an attributed source status, not a proof that no later solution exists.
 
-## Definitions and scope
-
-Use [Existential embeddings and existential closure](../existential-embedding-conventions.md).
-
-**Definition caveat.** Keep the survey’s existential-closure wording and the standard every-embedding reading separate, as recorded in the shared conventions. The choice between these readings and their ambient classes is pending; neither is silently substituted for the other.
-
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Existential embeddings and existential closure](../existential-embedding-conventions.md)
+- [Group von Neumann algebra and isomorphism in the countable case](../../tracial-group-factor-rigidity/tracial-group-factor-and-isomorphism.md)
 
 ## Proof depends on
 
@@ -25,7 +20,7 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+Specify which reading of existential closure Problem 14 intends for the factor. In each ambient algebra admitting an embedding of the factor, must some such embedding be existential, or must every given embedding be existential? Specify whether the ambient class consists of II$_1$ factors or all tracial von Neumann algebras.
 
 ## Sources
 
