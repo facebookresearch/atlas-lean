@@ -17,6 +17,8 @@ Extensions of HyperLTL that compare traces asynchronously, by trajectories, stut
 - [Common stuttering expansions preserve the configuration sequence](stuttering-preserves-configurations.md)
 - [Temporal test for one-segment-shifted alignment](shifted-segment-alignment.md)
 - [Temporal test for a machine step between aligned segments](aligned-counter-successor-test.md)
+- [A two-variable asynchronous HyperLTL sentence for counter-machine recurrence](two-variable-recurrence-sentence.md)
+- [Singleton models of the recurrence sentence and recurrent computations](recurrence-singleton-model-equivalence.md)
 - [Pointwise truth of finite HyperMTL matrices](finite-hypermtl-pointwise-matrix-truth.md)
 - [Countable submodels for asynchronous HyperLTL](countable-ahltl-submodels.md)
 - [Arithmetic consistency of asynchronous temporal truth tables](ahltl-temporal-truth-table.md)
