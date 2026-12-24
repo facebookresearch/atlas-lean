@@ -16,6 +16,7 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 - [A product bound for Frobenius roots](products.md)
 - [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
 - [Comparison with two successive Frobenius roots](successive-roots.md)
+- [Powers of elements of a left ideal](powers-of-elements.md)
 - [An ordinary ideal power inside a higher Frobenius-root bound](ordinary-powers.md)
 - [Frobenius powers preserve ideal inclusion](bracket-powers-preserve-inclusion.md) — Inclusion of ideals gives inclusion of their bracket powers.
 - [Frobenius powers commute with ideal sums](bracket-power-of-a-sum.md) — The bracket power of a sum is the sum of the bracket powers.
