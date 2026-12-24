@@ -45,14 +45,6 @@ open MotivicPointedProducts MotivicTateThomModels MotivicTorusClassModels
 open MotivicCofiberComparisons GeneralMotivicBundleThom
 open FiniteBundleCycleRealization FiniteBundleThomComparisons
 
-/-- The original section map on a pulled-back bundle preserves the nonzero complement. -/
-public def_wanted native_pullback_complement (k : Type) [Field k]
-    [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
-    (X Y : SmoothScheme k) (f : X ⟶ Y) (M : Y.scheme.left.Modules) (d : ℕ)
-    (G : BundleGeometry Y M d)
-    (H : BundleGeometry X ((Scheme.Modules.pullback f.left).obj M) d) :
-    ComplementMap H G f (𝟙 _)
-
 variable {k : Type} [Field k]
   [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
   {D₀ : CompositionSystem k} {G₀ : GraphSystem k}
