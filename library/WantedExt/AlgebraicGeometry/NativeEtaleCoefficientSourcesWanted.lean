@@ -11,13 +11,16 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.NativeEtaleCoefficientSourceModels
 
 /-!
-# Exact native coefficient ordinary/DG and Grothendieck source construction
+# Simplicial and Grothendieck functors for étale coefficients
 
-The whole DG enrichment is the original full cochain Hom model.
-Native scalar-unit, source objects, every cochain map and Grothendieck
-identity dictionary are fixed before these construction requests.
+Given a ring `Λ`, a scheme `X`, and a DG/ordinary comparison for its coefficient complexes,
+the first request asks for the functor sending cochain maps to vertices of the simplicial
+enrichment.
 
-Source: Keller Section2; Bhatt--Mathew1807.04725v4, Notation5.8.
+The second asks for the inclusion of the coefficient fibre over a quasi-compact, quasi-separated
+scheme in the Grothendieck category. It assumes sheafification of `Λ`-module presheaves on every
+small étale site, pullback data for every scheme morphism, unit data for every scheme, and a
+coefficient pseudofunctor compatible with those data.
 -/
 
 set_option autoImplicit false
@@ -27,10 +30,6 @@ namespace MathlibExt.AlgebraicGeometry.NativeEtaleCoefficientSourceModels
 
 open _root_.CategoryTheory _root_.AlgebraicGeometry
 open GeneralArcCoverModels GeneralEtaleCoefficientModels GeneralEtalePullbackCoherence
-
-/-- Construct the actual full native coefficient DG/ordinary unit comparison. -/
-def_wanted native_coefficient_dg_ordinary (Λ : Type) [Ring Λ] (X : Scheme.{0}) :
-  CoefficientDGOrdinarySource Λ X
 
 /-- The actual native unit/cochain maps assemble into the whole ordinary source functor. -/
 def_wanted native_coefficient_simplicial_functor (Λ : Type) [Ring Λ] (X : Scheme.{0})
