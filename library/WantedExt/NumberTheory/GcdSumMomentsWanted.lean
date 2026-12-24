@@ -124,17 +124,6 @@ public theorem_wanted riemannZeta_twelfth_moment_asymptotic {σ : ℝ} (hσ₁ :
           ((ArithmeticFunction.zeta ^ 6 : ArithmeticFunction ℕ) n : ℝ) ^ 2 / (n : ℝ) ^ (2 * σ))
       =O[atTop] fun T => T ^ ((9 - 7 * σ) / 4 + ε)
 
-/-- **A weighted fourth-moment bound for $\zeta$ on the critical line.** There are real constants
-$C$ and $T_0$ such that for every real $T \ge T_0$,
-$$\int_{10}^{T} \frac{|\zeta(1/2 + it)|^4}{|\zeta(1 + 2it)|} \, dt \le C T (\log T)^5.$$
-
-Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
-Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Lemma 5 (`integers-2026-A70-lem-5`). -/
-public theorem_wanted riemannZeta_fourth_moment_div_le :
-    ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
-      ∫ t in (10 : ℝ)..T, ‖riemannZeta (1 / 2 + t * I)‖ ^ 4 / ‖riemannZeta (1 + 2 * t * I)‖ ≤
-        C * T * Real.log T ^ 5
-
 end
 
 end MetaMathlibExt
