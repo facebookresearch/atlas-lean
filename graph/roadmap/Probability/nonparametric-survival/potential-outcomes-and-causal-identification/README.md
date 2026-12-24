@@ -61,6 +61,8 @@
 
 ## Effect measures and mediation
 
+- [Constant mean differences and mean ratios collapse over an independent covariate](constant-mean-differences-and-ratios-collapse.md)
+- [A constant odds ratio is strictly attenuated by averaging](strict-attenuation-of-a-constant-odds-ratio.md)
 - [Collapsibility of effect measures without confounding](collapsibility-odds-ratio-non-collapsibility-without-confounding.md)
 - [Average controlled direct effect at a fixed setting](average-controlled-direct-effect-at-a-fixed-setting.md)
 - [Natural direct effect at a single unit](natural-direct-effect-at-a-single-unit.md)
