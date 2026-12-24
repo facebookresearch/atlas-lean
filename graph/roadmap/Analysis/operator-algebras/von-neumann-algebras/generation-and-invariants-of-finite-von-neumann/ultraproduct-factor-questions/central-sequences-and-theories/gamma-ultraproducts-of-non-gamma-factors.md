@@ -1,8 +1,8 @@
 # Gamma ultraproducts of non-Gamma factors
 
-Does there exist a sequence of separable non Gamma factors $N_i$ such that their ultraproduct $\prod_{i\to \mathcal{U}}N_i$ has Property Gamma?
+**Problem 15, as posed.** Does there exist a sequence of separable non Gamma factors $N_i$ such that their ultraproduct $\prod_{i\to \mathcal{U}}N_i$ has Property Gamma?
 
-Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md).
+Here the $N_i$ are II$_1$ factors with separable predual and may vary with $i$. Write $P$ for their [tracial ultraproduct](../tracial-ultraproduct-conventions.md) with respect to the normalized traces and a nonprincipal ultrafilter $\mathcal U$ on $\mathbb N$. No separability assumption is made on $P$.
 
 ## Literature status
 
@@ -10,13 +10,16 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 ## Definitions and scope
 
-Use [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md).
+Use [finite-set property Gamma](../property-gamma.md) as in [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md), taking trace and $2$-norm in the algebra being tested. The question asks whether the following conditions can hold simultaneously:
 
-No separability or finiteness hypotheses beyond those in the question are assumed.
+- For each $i\in\mathbb N$ there are a finite set $F_i\subseteq N_i$ and a number $\varepsilon_i>0$ such that no trace-zero unitary $u\in N_i$ satisfies $\|ux-xu\|_2<\varepsilon_i$ for all $x\in F_i$. Both $|F_i|$ and $\varepsilon_i$ may depend on $i$.
+- For every finite set $F\subseteq P$ and every $\varepsilon>0$ there is a trace-zero unitary $u\in P$ satisfying $\|ux-xu\|_2<\varepsilon$ for all $x\in F$.
 
 ## Depends on
 
+- [Ultrafilters](../../../../../../Order/filters/filter-bases/ultrafilters/ultrafilters.md)
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
+- [Finite-set property Gamma](../property-gamma.md)
 - [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
 
 ## Proof depends on
@@ -25,7 +28,7 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+Give a separate definition of the tracial ultraproduct for varying factors, including the ideal of operator-norm-bounded sequences whose trace $2$-norm tends to zero along $\mathcal U$, the induced trace and the II$_1$ factor structure. Specify whether $\mathcal U$ is given in advance or chosen with the sequence.
 
 ## Sources
 
