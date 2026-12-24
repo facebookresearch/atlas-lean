@@ -22,18 +22,12 @@ graphs: N Thm. 4).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphsWanted
-public import WantedExt.Complexity.NPComplete.SteinerTreeWanted
+public import CSLibExt.Complexity.NPComplete.SteinerTreeUndirectedPathGraphsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SteinerTreeUndirectedPathGraphs
-
-open SteinerTree (SteinerTreeInstance SteinerTreeFeasible)
 
 /-!
 # STEINER TREE IN GRAPHS (unit weights) for undirected path graphs is NP-complete
@@ -84,36 +78,9 @@ reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`),
 `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
-/-- Well-formedness of an instance: a well-formed STEINER TREE IN GRAPHS instance in which every
-edge has weight `1`, whose graph is an undirected path graph with at least one vertex, and
-`0 < K`. -/
-def WellFormed (i : SteinerTreeInstance) : Prop :=
-  SteinerTree.WellFormed i ∧ (∀ e ∈ i.2.1, e.2.2 = 1) ∧
-    DominatingSetUndirectedPathGraphs.IsUndirectedPathGraph (SteinerTree.Graph i i.2.1) ∧
-    0 < i.1 ∧ 0 < i.2.2.2
-
-open Classical in
-/-- STEINER TREE IN GRAPHS (unit weights) for undirected path graphs as a decision problem
-over bitstrings. -/
-noncomputable def steinerTreeUndirectedPathGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SteinerTreeInstance) x with
-  | some i => decide (WellFormed i ∧ SteinerTreeFeasible i)
-  | none => false
-
 /-- **STEINER TREE IN GRAPHS (unit weights) for undirected path graphs belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted steinerTreeUndirectedPathGraphs_mem_NP :
     steinerTreeUndirectedPathGraphsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to STEINER TREE IN GRAPHS (unit weights) for undirected path graphs.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: de Figueiredo, de Melo, Sasaki and Silva (2022), Corollary
-5. -/
-public theorem_wanted satDec_polyManyOneRed_steinerTreeUndirectedPathGraphs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec steinerTreeUndirectedPathGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeUndirectedPathGraphs
