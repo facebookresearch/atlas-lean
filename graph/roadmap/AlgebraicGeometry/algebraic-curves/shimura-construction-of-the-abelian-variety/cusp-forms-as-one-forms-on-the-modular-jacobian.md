@@ -27,7 +27,15 @@ coordinate on $\mathfrak{H}$.
 
 ## Proof depends on
 
+- [Jacobian of a smooth proper curve](../jacobians-and-compactified-jacobians/jacobians-of-curves/jacobian.md), for the algebraic side of the comparison for $X_\Gamma$
 - [Abel–Jacobi map](../jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/of-curve.md), for the map along which $D_J$ is pulled back
+- [The Abel–Jacobi map is holomorphic](../jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/of-curve-cont-mdiff.md)
+- [The translate of a cusp form](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/translate-of-a-cusp-form.md), for $f\mid_2\sigma$ at infinity when $\sigma\in\mathrm{SL}_2(\mathbb{Z})$
+- [$N$ is a strict period of $\sigma^{-1}\Gamma_1(N)\sigma$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-forms-and-the-slash-action/nat-cast-mem-strict-periods-conj.md)
+- [Differentiability at the missing exponential coordinate](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/removing-the-singularity-at-a-periodic-cusp/differentiability-at-the-missing-exponential-coo.md), for the cusp function of $f\mid_2\sigma$ at $q=0$
+- [Riemann's theorem on removable singularities](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md), for the elliptic points
+- [The divided differences of a holomorphic function are holomorphic](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/differentiable-on-iterate-dslope.md), for division by a local parameter at a zero
+- [Vanishing of all constant terms implies cuspidality](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-forms-and-the-slash-action/exists-cusp-form-of-cusp-const-term-eq-z.md), for the restriction to $\Gamma_1(N)$
 
 ## Expansion
 
@@ -37,7 +45,16 @@ This node is still to be broken down. A good expansion states and links:
   [modular curve page](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md)
   with $J(\mathbb{C})$ for the Jacobian $J$ of $X_\Gamma$, through which it is a complex abelian variety;
 - the isomorphism $f \mapsto f(z)\,dz$ of $S_2(\Gamma)$ onto the holomorphic differentials on $\mathfrak{H}^*/\Gamma$:
-  $\Gamma$-invariance of $f(z)\,dz$ for weight two, and holomorphy at the elliptic points and at the cusps;
+  $\Gamma$-invariance of $f(z)\,dz$ for weight two, and holomorphy at the elliptic points and at the cusps.
+  The local statements needed are:
+    - descent of invariant holomorphic differentials under $u\mapsto u^e$ at an elliptic point, where $e$ is the
+      order of its stabilizer in the image of $\Gamma$ in $\mathrm{PSL}_2(\mathbb{Z})$ and $u$ is a local coordinate
+      centred there in which the stabilizer acts by rotations;
+    - for a holomorphic $g\colon\mathfrak{H}\to\mathbb{C}$ with $g\mid_2\gamma=g$ for every $\gamma\in\Gamma$,
+      the equivalence at each cusp $\sigma\infty$, $\sigma\in\mathrm{SL}_2(\mathbb{Z})$, between vanishing of
+      $g\mid_2\sigma$ at infinity and holomorphy of the differential induced by $g(z)\,dz$ in the cusp coordinate
+      $q(\sigma z)=\exp(2\pi i z/h)$, where $h$ is the least positive integer for which some element of
+      $\sigma^{-1}\Gamma\sigma$ acts by $z\mapsto z+h$;
 - the isomorphism of $D_J$ onto the holomorphic differentials on $\mathfrak{H}^*/\Gamma$ by pullback along an Abel–Jacobi
   map, and its independence of the base point by the translation invariance of the holomorphic $1$-forms on $J$.
 
