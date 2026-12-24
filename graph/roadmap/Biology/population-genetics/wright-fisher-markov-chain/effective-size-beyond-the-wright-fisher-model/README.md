@@ -6,6 +6,7 @@ Effective population sizes under changing population size and their limits as su
 - [A linear clock for coalescent effective size](linear-clock-criterion-for-coalescent-effective-size.md)
 - [Equal pair clocks and different three-lineage laws in two Cannings models](equal-pair-clocks-and-different-three-lineage-laws.md)
 - [Pair coalescence and the limits of effective size](pair-coalescence-and-the-limits-of-effective-size.md)
+- [When Kimura's formula determines a fixation effective size](fixation-effective-size.md)
 - [Harmonic-mean effective size of a sinusoidally varying population](harmonic-mean-size-of-a-sinusoidal-population.md)
 - [Harmonic-mean clock for a periodic population](periodic-size-harmonic-mean-clock.md)
 - [Neutral Wright–Fisher laws at cycle ends](neutral-diffusion-at-cycle-ends.md)
