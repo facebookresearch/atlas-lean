@@ -12,6 +12,8 @@ infinitely often.
 
 ## Prime and pseudoprime sets
 
+- [Counting base-2 Fermat pseudoprimes](odd-pseudoprime-counting-bound.md)
+- [Reciprocal tails under a logarithmic counting bound](reciprocal-tail-from-counting-bound.md)
 - [Odd base-2 Fermat pseudoprimes](odd-pseudoprime-reciprocal-sum.md), with reciprocal sum less than $33$.
 - [Carmichael numbers](carmichael-reciprocal-sum.md), with reciprocal sum less than $28$.
 - [Prime pairs with any fixed positive even gap](fixed-gap-prime-reciprocal-sum.md), not necessarily consecutive primes.
