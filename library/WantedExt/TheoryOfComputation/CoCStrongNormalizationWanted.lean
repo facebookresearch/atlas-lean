@@ -52,17 +52,6 @@ public import CSLibExt.Languages.LambdaCalculus.CoC.Typing
 @[expose] public section
 
 namespace MathlibExt.TheoryOfComputation.CoCStrongNormalizationWanted
-namespace ProgramVerification
-namespace CoCStrongNormalization
-
-/-- **Strongly normalizing terms.** The strongly normalizing terms are defined inductively: a term
-$t$ is strongly normalizing when every term to which $t$ reduces in one beta step is strongly
-normalizing. Equivalently, classically, there is no infinite chain of one-step beta reductions
-starting from $t$. -/
-def SN (t : Tm) : Prop := Acc (fun u v => Step v u) t
-
-end CoCStrongNormalization
-end ProgramVerification
 
 /-!
 # Strong normalization for the calculus of constructions with universes
@@ -144,18 +133,6 @@ namespace CoCStrongNormalization
 
 /-! ## The problem -/
 
-/- Every well-typed term is strongly normalizing. -/
-/--
-**Strong normalization of CCω.** Every well-typed term is strongly normalizing: if
-$\Gamma \vdash t : A$ for some context $\Gamma$ and some term $A$, then $t$ is strongly
-normalizing.
-
-Source: Coquand and Huet, 'The calculus of constructions' (1988); Zhaohui Luo, 'An Extended
-Calculus of Constructions' (1990); Bruno Barras, 'Sets in Coq, Coq in Sets' (2010). Via
-leanprover/lean-eval@38361be, problem `coc_strong_normalization`.
--/
-public theorem_wanted strong_normalization (Γ : List Tm) (t A : Tm) :
-    Typing Γ t A → SN t
 
 end CoCStrongNormalization
 end ProgramVerification
