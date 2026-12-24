@@ -14,19 +14,22 @@ geometrically connected curve over $K$. For every finite morphism $\pi_K \colon 
 
 ## Depends on
 
-None among the pages.
+- [Ring of integers of a number field](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
+- [Flat morphism of schemes](../../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
+- [Vertical prime divisors on a regular arithmetic surface](../../../arithmetic-geometry/arakelov-surfaces-and-bogomolov/arakelov-surfaces-and-pairing/regular-arithmetic-surface.md)
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Semistable resolution of a model after extending the number field](semistable-resolution-after-base-change.md)
+- [Flatness of finite maps from normal to regular surfaces](flatness-of-finite-covers-of-regular-surfaces.md)
+- [Unramifiedness at vertical divisors of large residue characteristic](unramified-at-large-vertical-primes.md)
 
 ## Expansion
 
-A good expansion has pages for: Proposition 4.3.1, the semistability of the minimal resolution of
-the normalization of $\mathcal{Y} \times_{\mathcal{O}_K} \mathcal{O}_L$ after a finite extension,
-from Liu 2006b, Corollary 2.8 (as cited on p. 118; not read here); the flatness of a finite
-morphism from a normal surface to a regular one; and the tameness argument showing that $\pi$ is
-unramified over the primes of residue characteristic greater than $\deg \pi$ (p. 118).
+The remaining inputs are the finiteness and surjectivity of the normalization map, geometric
+connectedness of the model's fibres, compatibility of normalization with finite base change
+followed by renormalization, and reducedness of the fibres of a normal model whose minimal
+resolution is semistable.
 
 ## Sources
 
