@@ -35,7 +35,3 @@ universe u
 def_wanted simplicial_deRham_model (k : Type u) [CommRing k] (A : SAlg k) :
   SimplicialDRModel A
 
-/-- The actual simplicial de Rham map sends every displayed generator to its image. -/
-def_wanted simplicial_deRham_map (k : Type u) [CommRing k] (A B : SAlg k)
-    (M : SimplicialDRModel A) (N : SimplicialDRModel B) (f : A ⟶ B) :
-  SimplicialDRMap M N f
