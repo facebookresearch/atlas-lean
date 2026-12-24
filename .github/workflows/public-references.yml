@@ -28,7 +28,8 @@ jobs:
       group: public-references-${{ github.event_name }}-${{ github.event.merge_group.head_sha || github.event.pull_request.number }}
       cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
     runs-on: ubuntu-latest
-    # Full-history checkout: 11 to 12 minutes, over 15 under merge-queue load (December 2026); free runner.
+    # The targeted scanner-history fetch can take 11 to 13 minutes (December 2026).
+    # Allow up to 20 minutes for it, with time left for checkout and range scans.
     timeout-minutes: 30
     env:
       PYTHONDONTWRITEBYTECODE: "1"
@@ -129,8 +130,53 @@ jobs:
         with:
           repository: ${{ github.repository }}
           ref: ${{ steps.event.outputs.scanner_sha }}
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
+
+      # Full-depth checkout fetches every branch and tag. Restore only the
+      # pinned scanner's history; the checks below fetch their exact ranges.
+      - name: Fetch trusted scanner history
+        env:
+          SCANNER_SHA: ${{ steps.event.outputs.scanner_sha }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+
+          def git(*args, timeout=180):
+              return subprocess.run(
+                  ["git", "-c", "core.hooksPath=/dev/null", *args],
+                  check=True, capture_output=True, timeout=timeout,
+              ).stdout.decode("utf-8").strip()
+
+          def require(condition):
+              if not condition:
+                  raise ValueError("invalid scanner history")
+
+          try:
+              scanner = os.environ["SCANNER_SHA"]
+              repository = os.environ["REPOSITORY"]
+              require(re.fullmatch(r"[0-9a-f]{40}", scanner))
+              require(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository))
+              require(all(part not in (".", "..") for part in repository.split("/")))
+              origin = "https://github.com/" + repository
+              require(git("remote", "get-url", "origin") in (origin, origin + ".git"))
+              require(git("rev-parse", "HEAD") == scanner)
+              require(git("cat-file", "-t", scanner) == "commit")
+              shallow = git("rev-parse", "--is-shallow-repository")
+              require(shallow in ("true", "false"))
+              if shallow == "true":
+                  git("fetch", "--no-tags", "--no-recurse-submodules",
+                      "--unshallow", "origin", scanner, timeout=1200)
+                  require(git("rev-parse", "FETCH_HEAD") == scanner)
+              require(git("rev-parse", "--is-shallow-repository") == "false")
+              require(git("rev-parse", "HEAD") == scanner)
+          except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
+              raise SystemExit("Trusted scanner history could not be verified")
+          PY
 
       - name: Check complete public PR content
         if: steps.event.outputs.kind == 'pull_request_target'

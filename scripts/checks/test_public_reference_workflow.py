@@ -125,7 +125,7 @@ class WorkflowShape(unittest.TestCase):
         )
         self.assertIn("ref: ${{ steps.event.outputs.scanner_sha }}", checkout)
         self.assertIn("repository: ${{ github.repository }}", checkout)
-        self.assertIn("fetch-depth: 0", checkout)
+        self.assertIn("fetch-depth: 1", checkout)
         self.assertIn("persist-credentials: false", checkout)
         self.assertEqual(source.count("uses:"), 1)
         self.assertNotIn("continue-on-error", source)
@@ -139,7 +139,107 @@ class WorkflowShape(unittest.TestCase):
         self.assertIn("separately protected ruleset source", source)
         self.assertNotIn("GH_TOKEN", step("Check complete merge group"))
         python_step("Validate event")
+        python_step("Fetch trusted scanner history")
         python_step("Check complete merge group")
+
+
+class TrustedScannerHistory(unittest.TestCase):
+    def test_history_fetch_fits_job_budget(self):
+        source = WORKFLOW.read_text()
+        self.assertIn("    timeout-minutes: 30\n", source)
+
+
+    def exercise(self, shallow=True, fault=None, environment=None):
+        calls = []
+        fetched = False
+        heads = 0
+
+        def run(args, **kwargs):
+            nonlocal fetched, heads
+            args = list(args)
+            calls.append(args)
+            self.assertEqual(args[:3], ["git", "-c", "core.hooksPath=/dev/null"])
+            self.assertTrue(kwargs["check"])
+            command = args[3:]
+            self.assertEqual(kwargs["timeout"], 1200 if command[0] == "fetch" else 180)
+            if command == ["remote", "get-url", "origin"]:
+                value = (
+                    "https://example.invalid/other" if fault == "origin"
+                    else "https://github.com/" + REPOSITORY
+                )
+            elif command == ["rev-parse", "HEAD"]:
+                heads += 1
+                value = (
+                    HEAD if fault == "head" or (fault == "moved" and heads > 1)
+                    else SCANNER
+                )
+            elif command == ["cat-file", "-t", SCANNER]:
+                value = "tree" if fault == "type" else "commit"
+            elif command == ["rev-parse", "--is-shallow-repository"]:
+                value = (
+                    "true" if shallow and (not fetched or fault == "still_shallow")
+                    else "false"
+                )
+                if fault == "malformed_shallow":
+                    value = "unknown"
+            elif command == [
+                "fetch", "--no-tags", "--no-recurse-submodules",
+                "--unshallow", "origin", SCANNER,
+            ]:
+                if fault == "fetch":
+                    raise subprocess.CalledProcessError(1, args)
+                if fault == "timeout":
+                    raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+                fetched = True
+                value = ""
+            elif command == ["rev-parse", "FETCH_HEAD"]:
+                value = HEAD if fault == "fetched_head" else SCANNER
+            else:
+                self.fail("Unexpected Git command: " + repr(command))
+            return subprocess.CompletedProcess(args, 0, (value + "\n").encode())
+
+        env = {"SCANNER_SHA": SCANNER, "REPOSITORY": REPOSITORY}
+        env.update(environment or {})
+        with patch.dict(os.environ, env, clear=True), patch(
+            "subprocess.run", side_effect=run
+        ):
+            try:
+                exec(python_step("Fetch trusted scanner history"), {})
+            except SystemExit as error:
+                return error.code, calls
+        return 0, calls
+
+    def test_only_pinned_scanner_history_is_fetched(self):
+        status, calls = self.exercise()
+        self.assertEqual(status, 0)
+        self.assertEqual(
+            [call[3:] for call in calls if "fetch" in call],
+            [["fetch", "--no-tags", "--no-recurse-submodules",
+              "--unshallow", "origin", SCANNER]],
+        )
+
+    def test_complete_checkout_needs_no_fetch(self):
+        status, calls = self.exercise(shallow=False)
+        self.assertEqual(status, 0)
+        self.assertFalse(any("fetch" in call for call in calls))
+
+    def test_invalid_inputs_fail_before_git(self):
+        for environment in (
+            {"SCANNER_SHA": "main"}, {"REPOSITORY": "../foreign"},
+        ):
+            with self.subTest(environment=environment):
+                status, calls = self.exercise(environment=environment)
+                self.assertNotEqual(status, 0)
+                self.assertFalse(calls)
+
+    def test_unverified_history_fails_closed(self):
+        for fault in (
+            "origin", "head", "type", "malformed_shallow", "fetch", "timeout",
+            "fetched_head", "still_shallow", "moved",
+        ):
+            with self.subTest(fault=fault):
+                status, _ = self.exercise(fault=fault)
+                self.assertNotEqual(status, 0)
 
 
 class EventValidation(unittest.TestCase):
@@ -745,6 +845,10 @@ class RealCombinedRange(unittest.TestCase):
                 scanner_text
             )
             base = commit("Trusted base")
+            git(source, "checkout", "-q", "-b", "unrelated")
+            (source / "unrelated.md").write_text("Unrelated branch")
+            unrelated = commit("Unrelated history")
+            git(source, "checkout", "-q", "main")
             git(source, "checkout", "-q", "-b", "first")
             (source / "temporary.md").write_text(
                 ("D" + "123456789") if private else "Public notes"
@@ -800,12 +904,15 @@ class RealCombinedRange(unittest.TestCase):
                 root,
                 "clone",
                 "-q",
-                "--no-hardlinks",
+                "--depth", "1", "--single-branch", "--branch", "main",
                 "--no-checkout",
-                str(source),
+                source.as_uri(),
                 str(work),
             )
             git(work, "checkout", "-q", "--detach", scanner)
+            self.assertEqual(
+                git(work, "rev-parse", "--is-shallow-repository"), "true"
+            )
             git(
                 work,
                 "remote",
@@ -819,6 +926,7 @@ class RealCombinedRange(unittest.TestCase):
                     "HEAD_SHA": head,
                     "HEAD_REF": QUEUE_REF,
                     "SCANNER_SHA": scanner,
+                    "REPOSITORY": REPOSITORY,
                     "GITHUB_SHA": head,
                     "GITHUB_REF": QUEUE_REF,
                     "GITHUB_REPOSITORY": REPOSITORY,
@@ -847,6 +955,20 @@ class RealCombinedRange(unittest.TestCase):
             with patch.dict(os.environ, environment, clear=True), patch(
                 "subprocess.run", side_effect=run
             ):
+                exec(python_step("Fetch trusted scanner history"), {})
+                self.assertEqual(
+                    git(work, "rev-parse", "--is-shallow-repository"), "false"
+                )
+                self.assertFalse(
+                    git(work, "for-each-ref", "refs/remotes/origin/first")
+                )
+                self.assertNotEqual(
+                    actual_run(
+                        ["git", "-C", str(work), "cat-file", "-e", unrelated],
+                        env=environment, capture_output=True,
+                    ).returncode,
+                    0,
+                )
                 with self.assertRaises(SystemExit) as stopped:
                     exec(python_step("Check complete merge group"), {})
             self.assertEqual(stopped.exception.code, 1 if private else 0)
