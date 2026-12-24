@@ -1,7 +1,6 @@
 # Period and average sets when $P = -Q - 1$
 
-Let $P$ and $Q \ne 0$ be integers forming a
-nondegenerate Lucas pair with $P = -Q - 1$, so that the roots of $x^2 - Px + Q$ are $-Q$ and $-1$,
+Let $P$ and $Q \ne 0$ be integers with $P = -Q - 1$, so that the roots of $x^2 - Px + Q$ are $-Q$ and $-1$,
 and let $U$ be the Lucas sequence given by $U_0 = 0$, $U_1 = 1$ and
 $U_{k+2} = P U_{k+1} - Q U_k$. Write $\pi_U(n)$ for the period of $U$ modulo $n$, $S(U)$ for the
 set of positive integers $n$ coprime to $Q$ with $\pi_U(n) \mid n$, $S'(U)$ for the set of
@@ -19,4 +18,4 @@ conditions $a \ne 0, -1, -2$ follow from nondegeneracy.
 
 ## Sources
 
-- Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.27.
+- Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.27, stated there for nondegenerate Lucas pairs; the degenerate case is derived here.

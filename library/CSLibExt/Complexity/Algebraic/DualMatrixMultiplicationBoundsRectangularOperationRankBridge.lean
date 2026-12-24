@@ -15,7 +15,7 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.Matrix.Rank
@@ -324,7 +324,9 @@ private theorem decomposition_mul {F : Type u} [Field F] {m r n L : ℕ}
   intro s _
   ring
 
-private theorem decomposition_input_lower {F : Type u} [Field F] {m r n L : ℕ}
+/-- A decomposition of the $m$ by $r$ by $n$ matrix multiplication tensor over a field into
+$L$ simple terms has $m r \le L$ when the right factor has a column. -/
+public theorem decomposition_input_lower {F : Type u} [Field F] {m r n L : ℕ}
     (terms : Fin L →
       RankOneTrilinearTerm F (Fin m × Fin r) (Fin r × Fin n) (Fin n × Fin m))
     (ht : ∀ a b d, matrixMultiplicationTensor F m r n a b d =
@@ -344,7 +346,9 @@ private theorem decomposition_input_lower {F : Type u} [Field F] {m r n L : ℕ}
   rw [he, Matrix.rank_one] at hr
   simpa using hr
 
-private theorem decomposition_output_lower {F : Type u} [Field F] {m r n L : ℕ}
+/-- A decomposition of the $m$ by $r$ by $n$ matrix multiplication tensor over a field into
+$L$ simple terms has $m n \le L$ when the inner dimension is positive. -/
+public theorem decomposition_output_lower {F : Type u} [Field F] {m r n L : ℕ}
     (terms : Fin L →
       RankOneTrilinearTerm F (Fin m × Fin r) (Fin r × Fin n) (Fin n × Fin m))
     (ht : ∀ a b d, matrixMultiplicationTensor F m r n a b d =
@@ -833,7 +837,11 @@ private theorem linear_le_geometric (a : ℝ) (ha : 1 < a) (t : ℕ) :
     (t : ℝ) + 1 ≤ a ^ t / (a - 1) + a ^ t := add_le_add ht hp
     _ = (1 + 1 / (a - 1)) * a ^ t := by ring
 
-private theorem bound_from_decomposition {F : Type u} [Field F]
+/-- Suppose a $b$ by $r$ by $b$ multiplication over a field has a decomposition into $R$
+simple terms, with $b \ge 2$, $r \ge b^k$ and $\max(br,b^2) \le R \le b^p$ for nonnegative
+$k,p$. For each $\delta > 0$, circuits at aspect $k$ then have size at most $C n^{p+\delta}$
+for some $C > 0$ and every positive integer $n$. -/
+public theorem bound_from_decomposition {F : Type u} [Field F]
     (b r R : ℕ) (k p δ : ℝ) (hk : 0 ≤ k) (hp : 0 ≤ p) (hδ : 0 < δ)
     (hb : 2 ≤ b) (hbr : b * r ≤ R) (hbb : b * b ≤ R)
     (hr : (b : ℝ) ^ k ≤ r) (hR : (R : ℝ) ≤ (b : ℝ) ^ p)
@@ -1182,7 +1190,10 @@ private theorem simulate_matrix_circuit {K E : Type*} {J : Type} [Field K] [Fiel
   rw [hprod, coordinate_algebraMap B j hj]
   simp only [↓reduceIte]
 
-private theorem circuit_admissible_of_common_field (P : Type*) {F K : Type*}
+/-- If an infinite field $F$ and the algebraic closure of a field $K$ are algebras over a
+common field $P$, every admissible rectangular circuit exponent over $F$ is admissible over
+$K$ at the same aspect. -/
+public theorem circuit_admissible_of_common_field (P : Type*) {F K : Type*}
     [Field P] [Field F] [Field K] [Infinite F] [Algebra P F] [Algebra P (AlgebraicClosure K)]
     {k w : ℝ} (h : HasRectangularCircuitExponent F k w) :
     HasRectangularCircuitExponent K k w := by

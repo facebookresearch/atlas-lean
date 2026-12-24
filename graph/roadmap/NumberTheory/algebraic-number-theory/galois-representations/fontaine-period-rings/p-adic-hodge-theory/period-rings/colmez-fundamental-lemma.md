@@ -13,7 +13,7 @@ a $\mathbb{Q}_p$-subspace of $U^h$ containing $\mathbb{Q}_p(1)^h$. Let $b_1, \do
 
 - [Frobenius eigenspaces of B_cris^+ and the ring B_e](frobenius-eigenspaces-of-b-cris-plus.md), for $U = P_{1,1}^+$ and the exact sequence $0 \to \mathbb{Q}_p t \to U \to C \to 0$
 - [de Rham representations](../de-rham-representations.md), for $B_{\mathrm{dR}}^+$, $\theta$, $t$ and the filtration
-- [Cyclotomic character and Tate twists](../../../cyclotomic-character-and-tate-twists.md), for the twists $\mathbb{Q}_p(1)$ and $C(1)$
+- [Cyclotomic character and Tate twists](../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for the twists $\mathbb{Q}_p(1)$ and $C(1)$
 
 ## Proof depends on
 

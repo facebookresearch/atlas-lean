@@ -191,12 +191,10 @@ private theorem freeBetween_park (k : ℕ) (prefs : List ℤ) {old new : List �
 
 end naplesParkInt_succ_mem_Icc
 
--- The interval comparison does not need the length and preference hypotheses in the statement.
-set_option linter.unusedVariables false in
 open naplesParkInt_succ_mem_Icc in
-/-- **One more backward step keeps the cars in $\{0, \dots, n\}$.** Let $(a_1, \dots, a_n)$ be
-integers with $1 \le a_j \le n$ for every $j$. If, under the $k$-Naples rule on $\mathbb{Z}$, the
-cars with these preferences, arriving in order with no spot occupied, occupy exactly the spots
+/-- **One more backward step keeps the cars in $\{0, \dots, n\}$.** Let $\alpha$ be any finite
+list of integer parking preferences. If, under the $k$-Naples rule on $\mathbb{Z}$, the cars with
+preferences $\alpha$, arriving in order with no spot initially occupied, occupy exactly the spots
 $1, \dots, n$, then under the $(k + 1)$-Naples rule on $\mathbb{Z}$ every car parks in a spot $s$
 with $0 \le s \le n$.
 
@@ -204,9 +202,10 @@ Every $k \ge 0$ is admitted (the source's proof treats any $k \ge 0$).
 
 Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
 *Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Lemma 1. -/
-public theorem naplesParkInt_succ_mem_Icc {k n : ℕ} {α : List ℤ} (hlen : α.length = n)
-    (hα : ∀ a ∈ α, 1 ≤ a ∧ a ≤ n)
+Article A44, Lemma 1.
+The source assumes $\alpha$ has length $n$ with entries in $\{1, \dots, n\}$; the version for an
+arbitrary integer list $\alpha$ is derived here. -/
+public theorem naplesParkInt_succ_mem_Icc {k n : ℕ} {α : List ℤ}
     (hpark : ∀ s : ℤ, s ∈ naplesParkInt k [] α ↔ 1 ≤ s ∧ s ≤ n) :
     ∀ s ∈ naplesParkInt (k + 1) [] α, 0 ≤ s ∧ s ≤ n := by
   have hempty : FreeBetween [] [] := fun l _ _ _ hlr => ⟨l, by simp, le_rfl, hlr⟩

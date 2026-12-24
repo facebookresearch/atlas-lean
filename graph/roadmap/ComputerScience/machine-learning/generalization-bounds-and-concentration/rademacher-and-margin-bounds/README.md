@@ -3,6 +3,7 @@
 - [Exponential decay of AdaBoost's empirical margin distribution](adaboost-empirical-margin-decay.md)
 - [Rademacher complexity of l1-bounded linear predictors](rademacher-complexity-of-l1-bounded-linear-predictors.md)
 - [Rademacher generalization bound for bounded function classes](rademacher-generalization-bound.md)
+- [Vector contraction for Rademacher averages](vector-contraction-for-rademacher-averages.md)
 - [Fixed-margin Rademacher generalization bound](fixed-margin-rademacher-bound.md)
 - [Rademacher and VC bounds for binary classification](rademacher-bounds-for-binary-classification.md)
 - [Dudley's entropy integral bound for empirical Rademacher complexity](dudley-entropy-integral-for-rademacher-complexity.md)

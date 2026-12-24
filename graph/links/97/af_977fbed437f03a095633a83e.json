@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/malaria-transmission-with-asymptomatic-carriers/infected-thresholds.md"}], "id": "af_977fbed437f03a095633a83e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SeyarMalaria.infected_thresholds"}}]}

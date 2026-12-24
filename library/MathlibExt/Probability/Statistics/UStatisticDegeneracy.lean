@@ -25,12 +25,11 @@ square-integrable under the product measure, `ζ₁ = 0` iff the first Hoeffding
 a.s. constant. -/
 theorem zeta1_eq_zero_iff {α : Type*} [MeasurableSpace α]
     (μ : Measure α) [IsProbabilityMeasure μ] {m : ℕ} (hm : 1 ≤ m)
-    {h : (Fin m → α) → ℝ} (hsymm : ∀ (σ : Equiv.Perm (Fin m)) y, h (y ∘ σ) = h y)
+    {h : (Fin m → α) → ℝ}
     (hh : MemLp h 2 (Measure.pi fun _ => μ)) :
     Var[hoeffdingProj μ h 1; Measure.pi fun _ : Fin 1 => μ] = 0 ↔
       ∀ᵐ y ∂(Measure.pi fun _ : Fin 1 => μ), hoeffdingProj μ h 1 y
         = ∫ z, hoeffdingProj μ h 1 z ∂(Measure.pi fun _ : Fin 1 => μ) := by
-  have _hsymm' := hsymm
   have hX : MemLp (hoeffdingProj μ h 1) 2 (Measure.pi fun _ : Fin 1 => μ) :=
     memLp_hoeffdingProj_one μ hm hh
   constructor
@@ -46,13 +45,12 @@ theorem zeta1_eq_zero_iff {α : Type*} [MeasurableSpace α]
 square-integrable under the product measure, a degenerate kernel (`ζ₁ = 0`) has
 `n Var(U_n) → 0`, derived in-proof from the imported variance asymptotics. -/
 theorem variance_degenerate_rate {α : Type*} [MeasurableSpace α]
-    (μ : Measure α) [IsProbabilityMeasure μ] {m : ℕ} (hm : 1 ≤ m)
+    (μ : Measure α) [IsProbabilityMeasure μ] {m : ℕ}
     {h : (Fin m → α) → ℝ} (hsymm : ∀ (σ : Equiv.Perm (Fin m)) y, h (y ∘ σ) = h y)
     (hh : MemLp h 2 (Measure.pi fun _ => μ))
     (hz : Var[hoeffdingProj μ h 1; Measure.pi fun _ : Fin 1 => μ] = 0) :
     Tendsto (fun n : ℕ => (n : ℝ)
       * Var[uStatistic h; Measure.pi fun _ : Fin n => μ]) atTop (𝓝 0) := by
-  have _hm' := hm
   have hlim := tendsto_mul_variance_uStatistic μ hsymm hh
   rw [hz, mul_zero] at hlim
   exact hlim

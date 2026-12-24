@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/stable-and-tiny-pointer-hash-tables/is-succinct.md"}], "id": "af_2d2ff59f45d236afe170429a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DictionarySpace.IsSuccinct"}}]}

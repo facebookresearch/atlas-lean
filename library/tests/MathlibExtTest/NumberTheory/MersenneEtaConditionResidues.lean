@@ -21,7 +21,7 @@ example :
         n.Coprime (mersenneOmega (3 * 7)) ∧ MersenneEtaCondition 3 7 n}.ncard ≠
       Nat.totient (mersenneOmega (3 * 7)) := by
   intro hq
-  have h := minus_mod_four_of_mersenneEtaCondition_all 5 (by decide) 3 7
+  have h := minus_mod_four_of_mersenneEtaCondition_all 5 3 7
     ⟨by decide, Nat.prime_three.prime.squarefree, 0, 1, by decide⟩
     ⟨by decide, Nat.prime_seven.prime.squarefree, 0, 1, by decide⟩ hq
   exact (by decide : ¬ 3 % 4 = 1) h.1
@@ -32,7 +32,7 @@ example :
         n.Coprime (mersenneOmega (1 * 5)) ∧ MersenneEtaCondition 1 5 n}.ncard ≠
       Nat.totient (mersenneOmega (1 * 5)) := by
   intro hq
-  have h := minus_mod_four_of_mersenneEtaCondition_all 3 (by decide) 1 5
+  have h := minus_mod_four_of_mersenneEtaCondition_all 3 1 5
     ⟨by decide, squarefree_one, 0, 1, by decide⟩
     ⟨by decide, Nat.prime_five.prime.squarefree, 0, 1, by decide⟩ hq
   exact (by decide : ¬ 5 % 4 = 3) h.2
@@ -52,7 +52,7 @@ example : (1 : ℕ) % 4 = 1 ∧ (3 : ℕ) % 4 = 3 := by
       omega
     · rintro rfl
       exact ⟨⟨by decide, by decide⟩, by decide, by norm_num [MersenneEtaCondition, mersenne]⟩
-  exact minus_mod_four_of_mersenneEtaCondition_all 10 (by decide) 1 3
+  exact minus_mod_four_of_mersenneEtaCondition_all 10 1 3
     ⟨by decide, squarefree_one, 3, 1, by decide⟩
     ⟨by decide, Nat.prime_three.prime.squarefree, 2, 1, by decide⟩ (by
       rw [hΩ, hA, Set.ncard_singleton]

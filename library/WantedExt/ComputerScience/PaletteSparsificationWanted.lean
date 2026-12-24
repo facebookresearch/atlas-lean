@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Complexity.NPComplete.ListColoringWanted
+public import CSLibExt.Complexity.NPComplete.ListColoringDefs
+public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 

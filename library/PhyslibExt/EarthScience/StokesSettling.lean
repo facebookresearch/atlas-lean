@@ -67,12 +67,12 @@ Reynolds number.
 namespace EarthScience
 
 
-set_option linter.unusedVariables false in
-/-- Stokes settling: for `a, eta, g > 0`, if the terminal velocity `v` balances Stokes drag
+/-- Stokes settling: for `a, eta > 0` and real `g`, if the terminal velocity `v` balances
+Stokes drag
 `6*pi*eta*a*v` against the stipulated spherical buoyant weight
 `(4/3)*pi*a^3*(rho_s - rho_f)*g`, then
 `v = 2*(rho_s - rho_f)*g*a^2/(9*eta)`. -/
-theorem terminal_velocity {a η g ρs ρf v : ℝ} (ha : 0 < a) (hη : 0 < η) (hg : 0 < g)
+theorem terminal_velocity {a η g ρs ρf v : ℝ} (ha : 0 < a) (hη : 0 < η)
     (h : 6 * Real.pi * η * a * v = (4 / 3) * Real.pi * a ^ 3 * (ρs - ρf) * g) :
     v = 2 * (ρs - ρf) * g * a ^ 2 / (9 * η) := by
   have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
@@ -87,20 +87,18 @@ theorem terminal_velocity {a η g ρs ρf v : ℝ} (ha : 0 < a) (hη : 0 < η) (
   rw [hv, div_eq_div_iff h6 h9]
   ring
 
-set_option linter.unusedVariables false in
-/-- Stokes settling: for `a, eta, g > 0`, the formula velocity
+/-- Stokes settling: for `eta > 0` and real `a, g`, the formula velocity
 `v = 2*(rho_s - rho_f)*g*a^2/(9*eta)` satisfies the force balance
 `6*pi*eta*a*v = (4/3)*pi*a^3*(rho_s - rho_f)*g`. -/
-theorem terminal_velocity_balances {a η g ρs ρf : ℝ} (ha : 0 < a) (hη : 0 < η) (hg : 0 < g) :
+theorem terminal_velocity_balances {a η g ρs ρf : ℝ} (hη : 0 < η) :
     6 * Real.pi * η * a * (2 * (ρs - ρf) * g * a ^ 2 / (9 * η))
       = (4 / 3) * Real.pi * a ^ 3 * (ρs - ρf) * g := by
   have h9 : (9 : ℝ) * η ≠ 0 := mul_ne_zero (by norm_num) (ne_of_gt hη)
   rw [← mul_div_assoc, div_eq_iff h9]
   ring
 
-set_option linter.unusedVariables false in
-/-- Neutral buoyancy: for `a, eta, g > 0`, equal densities give zero terminal velocity. -/
-theorem neutral_buoyancy {a η g ρ : ℝ} (ha : 0 < a) (hη : 0 < η) (hg : 0 < g) :
+/-- Neutral buoyancy: for `eta > 0` and real `a, g`, equal densities give zero terminal velocity. -/
+theorem neutral_buoyancy {a η g ρ : ℝ} (_hη : 0 < η) :
     2 * (ρ - ρ) * g * a ^ 2 / (9 * η) = 0 := by
   simp
 

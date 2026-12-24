@@ -8,7 +8,10 @@ The lower bound is topological: identify distributions on the $d$ points labelle
 
 ## Depends on
 
-- [Global stability and list replicability of learning rules](global-stability-and-list-replicability.md)
+- [Global stability of a learning rule on realizable distributions](globally-stable-learning-rule.md)
+- [Global stability parameter](global-stability-parameter.md)
+- [List replicability number](list-replicability-number.md)
+- [Replicable algorithms with shared randomness](../../../replicable-learning/replicable-algorithms-with-shared-seed.md)
 
 ## Proof depends on
 

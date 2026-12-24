@@ -27,7 +27,8 @@ import Mathlib.Tactic.NormNum
 
 Decline laws under one explicit rate/time/production unit
 convention. The exponential law is `q(t) = qi * exp (-D * t)`
-with initial rate `qi > 0` and decline constant `D > 0`, for `t ≥ 0`. The
+with initial rate `qi > 0` and decline constant `D > 0` (typically evaluated for `t ≥ 0`
+in physical modeling, though the asymptote and monotonicity lemmas hold for all real times). The
 cumulative production is `Np(t) = (qi - q(t)) / D`, bounded by the
 mathematical asymptote `qi / D`. These are properties of the stipulated
 law only, not recoverable-reserve or fit-validity claims. The `D = 0`
@@ -122,20 +123,20 @@ lemma expCumulative_nonneg {qi D t : ℝ} (hqi : 0 < qi) (hD : 0 < D)
     linarith
   linarith
 
-set_option linter.unusedVariables false in
-/-- The mathematical asymptote bounds cumulative production. This is a
-property of the stipulated law, not a reserves estimate. -/
-lemma expCumulative_le_asymptote {qi D t : ℝ} (hqi : 0 < qi) (hD : 0 < D)
-    (ht : 0 ≤ t) : expCumulative qi D t ≤ qi / D := by
+/-- For `qi > 0`, `D > 0`, and any real `t`, the mathematical asymptote `qi / D`
+bounds cumulative production `expCumulative qi D t`. This is a property of the
+stipulated law, not a reserves estimate. -/
+lemma expCumulative_le_asymptote {qi D t : ℝ} (hqi : 0 < qi) (hD : 0 < D) :
+    expCumulative qi D t ≤ qi / D := by
   unfold expCumulative expRate
   rw [div_le_div_iff_of_pos_right hD]
   have hpos : 0 < qi * Real.exp (-D * t) := mul_pos hqi (Real.exp_pos _)
   linarith
 
-set_option linter.unusedVariables false in
-/-- Cumulative production is monotone in time in the physical regime. -/
+/-- For `qi ≥ 0`, `D > 0`, and arbitrary real times `s ≤ t`, cumulative
+production `expCumulative qi D` is monotone in time. -/
 lemma expCumulative_mono {qi D s t : ℝ} (hqi : 0 ≤ qi) (hD : 0 < D)
-    (hs : 0 ≤ s) (hst : s ≤ t) :
+    (hst : s ≤ t) :
     expCumulative qi D s ≤ expCumulative qi D t := by
   unfold expCumulative expRate
   rw [div_le_div_iff_of_pos_right hD]

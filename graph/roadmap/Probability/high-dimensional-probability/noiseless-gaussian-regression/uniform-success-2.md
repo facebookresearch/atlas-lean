@@ -1,3 +1,3 @@
 # Uniform Success
 
-Angular-success mass for independent spherical signal, seed and Gaussian rows.
+Statement withdrawn pending an independent re-statement from the literature.

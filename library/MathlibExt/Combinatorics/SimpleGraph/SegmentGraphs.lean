@@ -17,11 +17,11 @@ import Mathlib.Topology.Algebra.Ring.Real
 /-!
 # Triangle-free segment graphs with unbounded chromatic number
 
-For every positive palette size there is a finite family of nondegenerate closed line segments
-in the real plane whose intersection graph is triangle-free and cannot be colored with that
-palette.
+For every palette size there is a finite family of nondegenerate closed line segments in the
+real plane whose intersection graph is triangle-free and cannot be colored with that palette.
 
-This is Theorem 1 of Pawlik, Kozik, Krawczyk, Lasoń, Micek, Trotter and Walczak,
+The source states this for positive palette sizes; the empty palette (a nonempty family) is
+included here. This is Theorem 1 of Pawlik, Kozik, Krawczyk, Lasoń, Micek, Trotter and Walczak,
 *Triangle-free intersection graphs of line segments with large chromatic number*,
 arXiv:1209.1595v1. The proof is promoted from an earlier FormalizedPapers
 formalization in `FormalizedPapers.Combinatorics.PawlikEtAl2012.SegmentGraphs.Basic`
@@ -1067,17 +1067,17 @@ private lemma rich_drawing_exists (n : ℕ) : ∃ D : Drawing, D.Narrow ∧ D.Ri
     obtain ⟨D, hD, hr⟩ := ih
     exact ⟨D.merge (D.split hD) hD, D.merge_narrow _ hD, D.raise_rich hD hr⟩
 
-/-- For every positive `k`, some finite family of nondegenerate closed line segments in the
-real plane has a triangle-free intersection graph that is not `k`-colorable. This is Pawlik
-et al., arXiv:1209.1595v1, Theorem 1. -/
-public theorem exists_cliqueFree_intersectionGraph_not_colorable (k : ℕ) (hk : 0 < k) :
+/-- For every `k`, some finite family of nondegenerate closed line segments in the real plane has
+a triangle-free intersection graph that is not `k`-colorable. This is Pawlik et al.,
+arXiv:1209.1595v1, Theorem 1, which states it for positive `k`; the case `k = 0` (a nonempty
+family) is included here. -/
+public theorem exists_cliqueFree_intersectionGraph_not_colorable (k : ℕ) :
     ∃ S : Finset (Set (ℝ × ℝ)),
       (∀ s ∈ S, ∃ a b : ℝ × ℝ, a ≠ b ∧ s = segment ℝ a b) ∧
       (intersectionGraph (fun s : S => s.val)).CliqueFree 3 ∧
       ¬(intersectionGraph (fun s : S => s.val)).Colorable k := by
   classical
-  obtain ⟨D, _, hrich⟩ := rich_drawing_exists k.pred.succ
-  rw [Nat.succ_pred_eq_of_pos hk] at hrich
+  obtain ⟨D, _, hrich⟩ := rich_drawing_exists k
   let S := D.pieces.image Piece.points
   refine ⟨S, ?_, ?_, ?_⟩
   · intro s hs

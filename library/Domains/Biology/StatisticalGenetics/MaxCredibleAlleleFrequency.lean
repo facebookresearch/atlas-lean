@@ -261,17 +261,13 @@ private theorem nonempty_setOf_le_poissonCDF {x : ℝ} (hx : 0 ≤ x) :
   ((tendsto_order.1 (tendsto_poissonCDF_nat hx)).1 (19 / 20) (by norm_num)).exists.imp
     fun _ h => h.le
 
-theorem le_poissonCDF_maxToleratedCount {n : ℕ} {q : ℝ} (hq : 0 ≤ (n : ℝ) * q) :
-    19 / 20 ≤ poissonCDF (n * q) (maxToleratedCount n q) :=
-  Nat.sInf_mem (nonempty_setOf_le_poissonCDF hq)
-
 theorem poissonCDF_lt_of_lt_maxToleratedCount {n : ℕ} {q : ℝ} {c : ℕ}
     (hc : c < maxToleratedCount n q) : poissonCDF (n * q) c < 19 / 20 :=
   lt_of_not_ge (Nat.notMem_of_lt_sInf hc)
 
 theorem maxToleratedCount_lt_succ_iff {n : ℕ} {q : ℝ} (hq : 0 ≤ (n : ℝ) * q) (k : ℕ) :
     maxToleratedCount n q < k + 1 ↔ 19 / 20 ≤ poissonCDF (n * q) k :=
-  ⟨fun h => (le_poissonCDF_maxToleratedCount hq).trans
+  ⟨fun h => (Nat.sInf_mem (nonempty_setOf_le_poissonCDF hq)).trans
       (poissonCDF_mono hq (Nat.lt_succ_iff.mp h)),
     fun h => Nat.lt_succ_of_le (Nat.sInf_le h)⟩
 
@@ -279,7 +275,7 @@ theorem maxToleratedCount_eq_succ {n : ℕ} {q : ℝ} (hq : 0 ≤ (n : ℝ) * q)
     (hc : 19 / 20 ≤ poissonCDF (n * q) (c + 1)) (hlt : poissonCDF (n * q) c < 19 / 20) :
     maxToleratedCount n q = c + 1 :=
   le_antisymm (Nat.sInf_le hc) (Nat.succ_le_of_lt (lt_of_not_ge fun h =>
-    hlt.not_ge ((le_poissonCDF_maxToleratedCount hq).trans (poissonCDF_mono hq h))))
+    hlt.not_ge ((Nat.sInf_mem (nonempty_setOf_le_poissonCDF hq)).trans (poissonCDF_mono hq h))))
 
 -- A lower bound `19 / 20 ≤ F_c(x)` from an upper bound `exp x ≤ U`.
 theorem le_poissonCDF_of_exp_le {x U : ℝ} {c : ℕ} (hU : Real.exp x ≤ U)
@@ -354,7 +350,7 @@ theorem le_poissonMeasure_Iic_maxToleratedCount (n : ℕ) (q : ℝ≥0) :
     19 / 20 ≤ (poissonMeasure (n * q)).real (Set.Iic (maxToleratedCount n q)) := by
   rw [poissonMeasure_real_Iic]
   push_cast
-  exact le_poissonCDF_maxToleratedCount (by positivity)
+  exact Nat.sInf_mem (nonempty_setOf_le_poissonCDF (by positivity))
 
 theorem poissonMeasure_Iic_lt_of_lt_maxToleratedCount (n : ℕ) (q : ℝ≥0) {c : ℕ}
     (hc : c < maxToleratedCount n q) : (poissonMeasure (n * q)).real (Set.Iic c) < 19 / 20 := by

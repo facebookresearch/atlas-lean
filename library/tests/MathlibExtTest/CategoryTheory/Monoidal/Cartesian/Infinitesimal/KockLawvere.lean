@@ -137,7 +137,7 @@ example {T : C} (f : T ⟶ (ihom (firstOrderInfinitesimals R)).obj R) :
   KockLawvere.lift_comp_constantPart_slope_comp_affineMap f
 
 example : lift (KockLawvere.constantPart R) (KockLawvere.slope R) = inv (affineMap (ι R)) :=
-  KockLawvere.lift_constantPart_slope R
+  CartesianMonoidalCategory.lift_comp_fst_snd _
 
 /-- The constant part is evaluation at `0_D`. -/
 example {T : C} (f : T ⟶ (ihom (firstOrderInfinitesimals R)).obj R) :

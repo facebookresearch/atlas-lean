@@ -117,7 +117,7 @@ public theorem infinite_acceptableSeeds_same_parts {n : ℕ} (h3 : 3 ≤ n) (s�
     have hab : a * b = 1 := by omega
     exact hsq ⟨1, by simp [hab]⟩
   obtain ⟨ε, hε⟩ := Pell.IsFundamental.exists_of_not_isSquare (by omega) hsq
-  obtain ⟨hsol, hinj⟩ := pell_euler_solutions a b 4 T₁ U₁ hab hsq (by decide) hstart ε hε
+  obtain ⟨hsol, hinj⟩ := pell_euler_solutions a b 4 T₁ U₁ hab (by decide) hstart ε hε
   let _ : NeZero (mersenne n) := ⟨(mersenne_pos.mpr (by omega)).ne'⟩
   obtain ⟨L, hL, hperiod⟩ := pell_pow_modEq_one ε (mersenne n)
   let T (j : ℕ) : ℤ := T₁ * (ε ^ (L * j)).x + b * U₁ * (ε ^ (L * j)).y

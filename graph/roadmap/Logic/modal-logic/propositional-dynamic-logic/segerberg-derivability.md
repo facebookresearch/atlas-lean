@@ -33,11 +33,6 @@ $\langle\alpha^*\rangle\varphi \to \varphi \vee \langle\alpha^*\rangle(\neg\varp
 with the same two rules. Its Theorem 3(ii)–(viii) and (xiii), p. 5, derives the schemata above
 in that system, and p. 6 calls Theorem 3(ii)–(viii) the modal duals of those axioms.
 
-## Depends on
-
-- [PDL formulas](propositional-dynamic-logic-pdl/formula.md)
-- [PDL programs](propositional-dynamic-logic-pdl/program.md)
-
 ## Sources
 
 - D. Harel, D. Kozen and J. Tiuryn, [*Dynamic Logic*](https://direct.mit.edu/books/book/1973/chapter/53894/Propositional-Dynamic-Logic), MIT Press, 2000, Axiom System 5.5, pp. 173–174.

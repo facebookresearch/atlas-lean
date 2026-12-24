@@ -8,4 +8,4 @@ $\Delta(s) = \mathbb E[\log S_{n+1} \mid S_n = s] - \log s$.
 
 ## Sources
 
-- S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014) 2249–2291, PMC4153982, Property 1 (the jump $\Delta(s)$ in logarithmic scale) and Appendix 1, Remark 1 ($\log 0 = 0$).
+- S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014) 2249–2291, PMC4153982, Property 1 (the jump $\Delta(s)$ in logarithmic scale) and Appendix 1, Remark 1 ($\log 0 = 0$) (not read; unverified).

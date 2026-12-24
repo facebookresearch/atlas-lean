@@ -1,5 +1,6 @@
 # Initial ideals of determinantal ideals
 
+- [Parity binomial edge ideals](parity-binomial-edge-ideals/README.md)
 - [Row-graded matrix of linear forms](conca-matrix.md)
 - [Ideal of 2-minors of a matrix](two-minors-ideal.md)
 - [When the edge minors form a quadratic Gröbner basis](when-edge-minors-form-a-groebner-basis.md)

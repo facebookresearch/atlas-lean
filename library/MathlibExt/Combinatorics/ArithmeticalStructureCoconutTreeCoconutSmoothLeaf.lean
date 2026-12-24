@@ -57,7 +57,7 @@ public def coconutSmoothLeaf {p s : 鈩晑 (l : Fin (s + 1))
 
 end
 
-open IsArithmeticalStructure.coconutSmoothPath in
+open IsArithmeticalStructure.coconutSmoothPath coconutTree in
 /-- **Smoothing a leaf preserves arithmetical structures.** Let $p$ and $s$ be natural numbers
 with $p + s \ge 2$, let $(d, r)$ be an arithmetical structure on the coconut tree
 $CT(p, s + 1)$, and let $\ell$ be a leaf with $d(\ell) = 1$. Then the labelings $(d', r')$
@@ -114,7 +114,7 @@ public theorem IsArithmeticalStructure.coconutSmoothLeaf {p s : 鈩晑 (hps : 2 鈮
     rfl
   have hold (j : Fin p) :
       x.1 (.inl j) * x.2 (.inl j) = levelSum x.2 j.val + levelSum x.2 (j.val + 2) :=
-    (hx.2.2.1 (.inl j)).trans (path_neighborSum x.2 j)
+    (hx.2.2.1 (.inl j)).trans (finsum_adj_inl x.2 j)
   have hc2 : c.val + 2 = p + 1 := by omega
   have hceq := hold c
   rw [hc2, hleaves] at hceq
@@ -144,7 +144,7 @@ public theorem IsArithmeticalStructure.coconutSmoothLeaf {p s : 鈩晑 (hps : 2 鈮
         exact hx.1 _
     路 exact hx.1 (.inr (l.succAbove j))
   路 rintro (j | j)
-    路 rw [path_neighborSum, hdl, hlevels _ j.isLt.le]
+    路 rw [finsum_adj_inl, hdl, hlevels _ j.isLt.le]
       change _ * x.2 (.inl j) = _
       by_cases hj : j = c
       路 subst j

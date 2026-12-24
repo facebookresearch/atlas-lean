@@ -72,10 +72,6 @@ theorem retainedLoss_nonneg {d L ρ s : ℝ} (hd : 0 ≤ d) (hL : 0 ≤ L) (hρ�
     (hρ₁ : ρ ≤ 1) (hs : 0 ≤ s) : 0 ≤ retainedLoss d L ρ s :=
   sub_nonneg.mpr ((cededLoss_bounds hd hL hρ₀ hρ₁ hs).2.trans (min_le_left _ _))
 
-/-- Retained and ceded losses account for the entire loss, without double counting. -/
-theorem retainedLoss_add_cededLoss (d L ρ s : ℝ) :
-    retainedLoss d L ρ s + cededLoss d L ρ s = s := sub_add_cancel _ _
-
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The stop-loss transform of `S` at retention `t`: the integral of its call payoff.

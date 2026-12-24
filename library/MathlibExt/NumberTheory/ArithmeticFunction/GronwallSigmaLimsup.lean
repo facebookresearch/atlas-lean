@@ -10,6 +10,7 @@ module
 
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.NumberTheory.LSeries.RiemannZeta
@@ -2159,6 +2160,15 @@ private theorem tendsto_log_mertensP_sub_loglog :
   refine Filter.Tendsto.congr' ?_ hsum
   filter_upwards with x
   ring
+
+/-- **Mertens' third theorem, logarithmic form.** The sum of `-log (1 - 1/p)` over
+primes `p ≤ x`, minus `log (log x)`, tends to the Euler–Mascheroni constant as `x → ∞`. -/
+theorem tendsto_sum_log_inv_one_sub_inv_sub_log_log :
+    Filter.Tendsto (fun x : ℝ =>
+      (∑ p ∈ Nat.primesLE ⌊x⌋₊, -Real.log (1 - (p : ℝ)⁻¹)) - Real.log (Real.log x))
+      Filter.atTop (nhds Real.eulerMascheroniConstant) := by
+  refine tendsto_log_mertensP_sub_loglog.congr' (Filter.Eventually.of_forall fun x => ?_)
+  rw [mertensP_floor, log_mertensP_eq]
 
 -- Mertens' third theorem.
 private theorem tendsto_mertensP_div_log :

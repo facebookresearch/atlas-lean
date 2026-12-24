@@ -8,14 +8,6 @@ acting on $\mathfrak{H}$ by $\gamma\tau = (a\tau + b)/(c\tau + d)$. Then multipl
 isomorphism of complex Lie groups $A_{\gamma\tau} \to A_\tau$ that carries $C_{\gamma\tau}$ onto $C_\tau$. In particular, the
 isomorphism class of the pair $(A_\tau, C_\tau)$ depends only on the orbit $\Gamma_0(N)\tau$.
 
-## Depends on
-
-- [Congruence subgroup $\Gamma_0(N)$](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for $\Gamma_0(N)$
-
-## Proof depends on
-
-This node has no prerequisites.
-
 ## Sources
 
 - H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in Mathematics 101,

@@ -62,13 +62,20 @@ free energy `A = -(log Z) / β`, the entropy `S = kB * (log Z + β * U)` and the
 the Legendre structure of CH14; no CH14 definition is imported or claimed.
 
 For independent subsystems with energy `E (i, j) = E₁ i + E₂ j` on `ι × κ`, the partition
-functions and the Boltzmann probabilities multiply and the mean energies add. Ensembles are
-compared only for such explicit ideal models: these product identities are the only statements of
-ensemble-equivalence type here.
+functions and the Boltzmann probabilities multiply and the mean energies add. Finitely many
+subsystems `k : K` with a common finite state type `A` and energies `e k : A → ℝ` have the joint
+states `x : K → A` and the total energy `∑ k, e k (x k)`; at every real `β`, the partition function
+and the Boltzmann probabilities of the total energy are products over `k`, and an observable of
+one subsystem has the same sum against the joint Boltzmann probabilities as against that
+subsystem's own. Ensembles are compared only for such explicit ideal models: these product
+identities are the only statements of ensemble-equivalence type here.
 
-The CHEM-C5 worked example is the two-level system with energies `0` and `Δ > 0` at
-`β * Δ = log 3`: `Z = 4 / 3`, the excited state has probability `1 / 4`, `U = Δ / 4`,
-`Var(E) = 3 * Δ ^ 2 / 16` and `C = kB * (3 * (log 3) ^ 2 / 16)`.
+The two-level system has energy `0` in state `0` and energy `Δ` in state `1`, so state `j` has
+energy `j * Δ`. At every real `β`, its Boltzmann probabilities are `1 / (exp (β * Δ) + 1)` in
+state `1` and `1 - 1 / (exp (β * Δ) + 1)` in state `0`. The CHEM-C5 worked example is the
+two-level system with energies `0` and `Δ > 0` at `β * Δ = log 3`: `Z = 4 / 3`, the excited state
+has probability `1 / 4`, `U = Δ / 4`, `Var(E) = 3 * Δ ^ 2 / 16` and
+`C = kB * (3 * (log 3) ^ 2 / 16)`.
 
 The microstates of an Einstein solid with `N` oscillators and `q` quanta are the functions
 `f : Fin N → ℕ` with `∑ i, f i = q`; there are `(N + q - 1).choose q` of them. Stirling's formula
@@ -135,7 +142,15 @@ results stay in finite-sum form:
   (`CanonicalEnsemble.energy_add_apply`), and the product identities are the finite-sum forms of
   `CanonicalEnsemble.mathematicalPartitionFunction_add`, `CanonicalEnsemble.probability_add` and
   `CanonicalEnsemble.meanEnergy_add`.
-- `twoLevelEnergy Δ` is the energy of `CanonicalEnsemble.twoState 0 Δ`.
+- `partitionFunction_sum_energies` and `boltzmannProb_sum_energies` extend the finite-sum forms
+  of `CanonicalEnsemble.mathematicalPartitionFunction_nsmul` and
+  `CanonicalEnsemble.probability_nsmul` from copies of one system to subsystems with energies of
+  their own.
+- `twoLevelEnergy Δ` is the energy of `CanonicalEnsemble.twoState 0 Δ`, and
+  `boltzmannProb_twoLevelEnergy_zero_eq_one_sub` and `boltzmannProb_twoLevelEnergy_one_eq_one_div`
+  give, for every real `β`, the probabilities that `CanonicalEnsemble.twoState_probability_fst`
+  and `CanonicalEnsemble.twoState_probability_snd` give at a `Temperature` in the forms
+  `1 / 2 * (1 + tanh (β * Δ / 2))` and `1 / 2 * (1 - tanh (β * Δ / 2))`.
 - `IsCanonical` has no Physlib counterpart; Physlib defines the canonical probabilities directly.
 
 Physlib takes the Boltzmann constant as an argument `kB : BoltzmannConstant` (its positive value in
@@ -171,6 +186,12 @@ ATLAS module `MathlibExt.InformationTheory.LogSum`: no unlanded ATLAS module
   and `0 ≤ C`.
 - `partitionFunction_combinedEnergy`, `boltzmannProb_combinedEnergy`,
   `meanEnergy_combinedEnergy` : independent subsystems multiply and add.
+- `partitionFunction_sum_energies`, `boltzmannProb_sum_energies`,
+  `sum_boltzmannProb_sum_energies_mul` : finitely many independent subsystems with a common state
+  type multiply, and an observable of one of them keeps its Boltzmann sum.
+- `twoLevelEnergy_eq_mul`, `boltzmannProb_twoLevelEnergy_one_eq_one_div`,
+  `boltzmannProb_twoLevelEnergy_zero_eq_one_sub` : the energy `j * Δ` of state `j`, and the
+  Boltzmann probabilities of the two-level system at every real `β`.
 - `twoLevelEnergy_workedExample` : the CHEM-C5 two-level worked example.
 - `card_sum_eq_choose` : the Einstein-solid count `(N + q - 1).choose q`.
 - `stirling_two_lt_factorial`, `factorial_two_ne_stirling` : Stirling's formula is not exact at
@@ -666,6 +687,73 @@ lemma meanEnergy_combinedEnergy {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonem
   simp_rw [h, Finset.sum_add_distrib, ← Finset.sum_mul_sum, sum_boltzmannProb_eq_one, mul_one,
     one_mul]
 
+/-- **Partition function of finitely many independent subsystems.** Let $K$ and $A$ be finite
+types, and for each $k \in K$ let $e_k : A \to \mathbb{R}$ be the energies of a subsystem with
+state set $A$. A joint state is a function $x : K \to A$, with total energy
+$\sum_{k \in K} e_k(x_k)$. For every real $\beta$, the partition function of the total energy is
+the product of the partition functions of the subsystems:
+
+$$\sum_{x : K \to A} e^{-\beta \sum_{k \in K} e_k(x_k)}
+\;=\; \prod_{k \in K} \sum_{a \in A} e^{-\beta e_k(a)}.$$
+
+Source: derived here. -/
+lemma partitionFunction_sum_energies {K A : Type*} [Fintype K] [DecidableEq K] [Fintype A]
+    (e : K → A → ℝ) (β : ℝ) :
+    partitionFunction (fun x : K → A => ∑ k, e k (x k)) β = ∏ k, partitionFunction (e k) β := by
+  simp only [partitionFunction, Fintype.prod_sum, Finset.mul_sum, Real.exp_sum]
+
+/-- **Boltzmann probabilities of finitely many independent subsystems.** Let $K$ and $A$ be
+finite types, and for each $k \in K$ let $e_k : A \to \mathbb{R}$ be the energies of a subsystem
+with state set $A$, so that a joint state $x : K \to A$ has total energy
+$\sum_{k \in K} e_k(x_k)$. For every real $\beta$ and every joint state $x$, the Boltzmann
+probability of $x$ for the total energy is the product over $k \in K$ of the Boltzmann
+probabilities of the states $x_k$ for the energies $e_k$:
+
+$$\frac{e^{-\beta \sum_{k \in K} e_k(x_k)}}{\sum_{y : K \to A} e^{-\beta \sum_{k \in K} e_k(y_k)}}
+\;=\; \prod_{k \in K} \frac{e^{-\beta e_k(x_k)}}{\sum_{a \in A} e^{-\beta e_k(a)}}.$$
+
+Source: derived here. -/
+lemma boltzmannProb_sum_energies {K A : Type*} [Fintype K] [DecidableEq K] [Fintype A]
+    (e : K → A → ℝ) (β : ℝ) (x : K → A) :
+    boltzmannProb (fun x : K → A => ∑ k, e k (x k)) β x = ∏ k, boltzmannProb (e k) β (x k) := by
+  rw [boltzmannProb, partitionFunction_sum_energies, Finset.mul_sum, Real.exp_sum,
+    ← Finset.prod_div_distrib]
+  rfl
+
+/-- **Observable of one of finitely many independent subsystems.** Let $K$ and $A$ be finite
+types, and for each $j \in K$ let $e_j : A \to \mathbb{R}$ be the energies of a subsystem with
+state set $A$, so that a joint state $x : K \to A$ has total energy
+$E(x) = \sum_{j \in K} e_j(x_j)$. For a real $\beta$, let
+
+$$P(x) = \frac{e^{-\beta E(x)}}{\sum_{y : K \to A} e^{-\beta E(y)}}, \qquad
+p_k(a) = \frac{e^{-\beta e_k(a)}}{\sum_{b \in A} e^{-\beta e_k(b)}}$$
+
+be the Boltzmann probabilities of the total energy and of the energies $e_k$ of the subsystem $k$.
+Then for every $k \in K$ and every $h : A \to \mathbb{R}$,
+
+$$\sum_{x : K \to A} P(x)\, h(x_k) = \sum_{a \in A} p_k(a)\, h(a);$$
+
+$A$ may be empty, and then both sums are empty.
+
+Source: derived here. -/
+lemma sum_boltzmannProb_sum_energies_mul {K A : Type*} [Fintype K] [DecidableEq K] [Fintype A]
+    (e : K → A → ℝ) (β : ℝ) (k : K) (h : A → ℝ) :
+    ∑ x : K → A, boltzmannProb (fun x : K → A => ∑ j, e j (x j)) β x * h (x k) =
+      ∑ a, boltzmannProb (e k) β a * h a := by
+  rcases isEmpty_or_nonempty A with hA | hA
+  · have : IsEmpty (K → A) := ⟨fun x => isEmptyElim (x k)⟩
+    simp
+  · have key (x : K → A) : boltzmannProb (fun x : K → A => ∑ j, e j (x j)) β x * h (x k) =
+        ∏ j, boltzmannProb (e j) β (x j) * (if j = k then h (x j) else 1) := by
+      rw [Finset.prod_mul_distrib, Finset.prod_ite_eq', ite_eq_left (Finset.mem_univ k),
+        boltzmannProb_sum_energies]
+    simp_rw [key]
+    rw [← Fintype.prod_sum (fun j a => boltzmannProb (e j) β a * if j = k then h a else 1),
+      ← Finset.mul_prod_erase _ _ (Finset.mem_univ k), Finset.prod_eq_one, mul_one]
+    · simp
+    · intro j hj
+      simp [ite_eq_right (Finset.ne_of_mem_erase hj), sum_boltzmannProb_eq_one]
+
 /-!
 
 ## E. Two-level system
@@ -685,10 +773,44 @@ def twoLevelEnergy (Δ : ℝ) : Fin 2 → ℝ :=
 @[simp] lemma twoLevelEnergy_one (Δ : ℝ) : twoLevelEnergy Δ 1 = Δ :=
   rfl
 
+/-- **Energy of a state of the two-level system.** For every real $\Delta$, the two-level system
+with energy $0$ in state $0$ and energy $\Delta$ in state $1$ gives the state $j \in \{0, 1\}$ the
+energy $j\,\Delta$.
+
+Source: derived here. -/
+lemma twoLevelEnergy_eq_mul (Δ : ℝ) (j : Fin 2) : twoLevelEnergy Δ j = ((j : ℕ) : ℝ) * Δ := by
+  fin_cases j <;> simp
+
 /-- The two-level partition function is the two-state sum `exp 0 + exp (-β * Δ)`. -/
 lemma partitionFunction_twoLevelEnergy (Δ β : ℝ) :
     partitionFunction (twoLevelEnergy Δ) β = Real.exp 0 + Real.exp (-β * Δ) := by
   rw [partitionFunction, Fin.sum_univ_two, twoLevelEnergy_zero, twoLevelEnergy_one, mul_zero]
+
+/-- **Boltzmann probability of state 1 of a two-level system.** For the two-level system with
+energy $0$ in state $0$ and energy $\Delta \in \mathbb{R}$ in state $1$, and for every real
+$\beta$, the Boltzmann probability of state $1$ is
+
+$$\frac{e^{-\beta \Delta}}{1 + e^{-\beta \Delta}} = \frac{1}{e^{\beta \Delta} + 1}.$$
+
+Source: derived here. -/
+lemma boltzmannProb_twoLevelEnergy_one_eq_one_div (Δ β : ℝ) :
+    boltzmannProb (twoLevelEnergy Δ) β 1 = 1 / (Real.exp (β * Δ) + 1) := by
+  rw [boltzmannProb, partitionFunction_twoLevelEnergy, twoLevelEnergy_one, Real.exp_zero, neg_mul,
+    Real.exp_neg]
+  have : Real.exp (β * Δ) ≠ 0 := (Real.exp_pos _).ne'
+  field_simp
+
+/-- **Boltzmann probability of state 0 of a two-level system.** For the two-level system with
+energy $0$ in state $0$ and energy $\Delta \in \mathbb{R}$ in state $1$, and for every real
+$\beta$, the Boltzmann probability of state $0$ is
+
+$$\frac{1}{1 + e^{-\beta \Delta}} = 1 - \frac{1}{e^{\beta \Delta} + 1}.$$
+
+Source: derived here. -/
+lemma boltzmannProb_twoLevelEnergy_zero_eq_one_sub (Δ β : ℝ) :
+    boltzmannProb (twoLevelEnergy Δ) β 0 = 1 - 1 / (Real.exp (β * Δ) + 1) := by
+  rw [← boltzmannProb_twoLevelEnergy_one_eq_one_div, eq_sub_iff_add_eq,
+    ← Fin.sum_univ_two (f := boltzmannProb (twoLevelEnergy Δ) β), sum_boltzmannProb_eq_one]
 
 /-- At `β * Δ = log 3`, the Boltzmann factor of state `1` is `exp (-β * Δ) = 1 / 3`. -/
 lemma exp_neg_mul_eq_one_third {β Δ : ℝ} (hβΔ : β * Δ = Real.log 3) :

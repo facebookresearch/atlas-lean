@@ -17,6 +17,8 @@ The bound is on generators of the reduction, and does not require that the resid
 
 - [Detecting a reduction of an ideal power in the fiber cone](finite-over-the-fiber-subalgebra.md)
 - [Injective integral maps preserve Krull dimension](../../../../local-rings/krull-dimension/ring-krull-dim-eq-of-integral-of-injecti.md)
+- [Krull dimension under surjections](../../../../local-rings/krull-dimension/krull-dimension-under-surjections.md)
+- [A polynomial ring in n variables over a field has dimension n](../../../../local-rings/krull-dimension/dimension-of-polynomial-ring-over-field.md)
 
 ## Expansion
 

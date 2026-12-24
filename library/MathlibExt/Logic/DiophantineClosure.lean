@@ -124,8 +124,7 @@ coefficients from $A$ through $\varphi$, then so is $S \cap T$.
 The two systems are joined with disjoint sets of auxiliary variables.
 
 Source: B. Poonen, "Hilbert's tenth problem over rings of number-theoretic interest" (2003),
-Remark 8.4, p. 7: "The collection of positive existential subsets of $R^n$ is closed under finite
-unions and intersections." -/
+Remark 8.4, p. 7. -/
 theorem IsDiophantine.inter {φ : A →+* R} {k : ℕ} {S T : Set (Fin k → R)}
     (hS : IsDiophantine φ S) (hT : IsDiophantine φ T) : IsDiophantine φ (S ∩ T) := by
   obtain ⟨n, κ, _, p, hp⟩ := hS.exists_family
@@ -147,9 +146,7 @@ The system for $S \cup T$ consists of the products $p \cdot q$ of a polynomial $
 for $S$ and a polynomial $q$ of the system for $T$, in disjoint sets of auxiliary variables.
 
 Source: B. Poonen, "Hilbert's tenth problem over rings of number-theoretic interest" (2003),
-Remark 8.4, p. 7: "The collection of positive existential subsets of $R^n$ is closed under finite
-unions and intersections", and the proof of Proposition 8.5, p. 7: "Transform each disjunction of
-polynomial equations $(p = 0) \vee (q = 0)$ to $g(p, q) = 0$", here with $g(x, y) = xy$. -/
+Remark 8.4, p. 7, and the proof of Proposition 8.5, p. 7, here with $g(x, y) = xy$. -/
 theorem IsDiophantine.union [NoZeroDivisors R] {φ : A →+* R} {k : ℕ} {S T : Set (Fin k → R)}
     (hS : IsDiophantine φ S) (hT : IsDiophantine φ T) : IsDiophantine φ (S ∪ T) := by
   classical
@@ -266,11 +263,8 @@ defined by a universal formula.
 The proof: if $y \in J$ exactly when $P(y, z) = 0$ for some $z$, then $x$ has an inverse in $J$
 exactly when $P(y, z) = 0$ and $x y - 1 = 0$ for some $y, z$.
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-<https://doi.org/10.4007/annals.2016.183.1.2>, read in the preprint arXiv:1011.3424v2,
-p. 15, Lemma 17(a): "If $J(R)$ is diophantine in $\mathbb{Q}$ then $\tilde R$ is defined by a
-universal formula in $\mathbb{Q}$", with proof "(a) is obvious from the definition of
-$\tilde R$". -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2, p. 15,
+Lemma 17(a) and its proof)][koenigsmann2016defining]. -/
 theorem isDiophantineSet_compl_setOf_not_exists_mul_eq_one (φ : A →+* R) {J : Set R}
     (hJ : IsDiophantineSet φ J) :
     IsDiophantineSet φ {x : R | ¬∃ y ∈ J, x * y = 1}ᶜ := by
@@ -333,10 +327,8 @@ that $x \in S$ if and only if $p(x, y) = 0$ for some $y \in R^n$.
 The single polynomial is the sum of the squares of the polynomials of a system.
 
 Source: B. Poonen, "Hilbert's tenth problem over rings of number-theoretic interest" (2003),
-Proposition 8.5 and its proof, p. 7: "Transform each conjunction of polynomial equations
-$(p = 0) \wedge (q = 0)$ to $f(p, q) = 0$", here with $f(x, y) = x^2 + y^2$; see also
-Example 6.3, p. 4, where three equations are combined into
-"$(a - bc)^2 + (bp + 2q - 1)^2 + (cr + 3s - 1)^2 = 0$". -/
+Proposition 8.5 and its proof, p. 7, here with $f(x, y) = x^2 + y^2$; see also Example 6.3,
+p. 4. -/
 theorem IsDiophantine.iff_single [IsFormallyReal R] (φ : A →+* R) {k : ℕ}
     (S : Set (Fin k → R)) :
     IsDiophantine φ S ↔ ∃ (n : ℕ) (p : MvPolynomial (Fin k ⊕ Fin n) A),

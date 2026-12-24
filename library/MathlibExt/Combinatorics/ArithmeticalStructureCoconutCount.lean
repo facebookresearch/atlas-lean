@@ -21,6 +21,7 @@ public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.ArithmeticalStructureCoconutTree
+public import MathlibExt.Combinatorics.ArithmeticalStructureCoconutTreeExistsUniqueSmoothCoconutAncestor
 
 /-!
 # Counting arithmetical structures on coconut trees
@@ -986,16 +987,28 @@ private theorem weight_ballot {n q : ℕ} (hq : q ≤ n) :
     push_cast
     omega
 
-private theorem stage_count (n s k : ℕ) (hk : k ≤ n + 1) :
-    (Nat.card (Stage n (Fin s) k) : ℤ) = ∑ q ∈ range (n + 1),
-      weight n k q * Nat.card (Stage q (Fin s) 0) := by
-  let S (q : ℕ) := (Nat.card (Stage q (Fin s) 0) : ℤ)
-  change _ = ∑ q ∈ range (n + 1), weight n k q * S q
+-- Restrict the recurrence to a property invariant under insertion. The inverse of `stageStep`
+-- leaves labels alone on the left summand and inserts a vertex on the right summand.
+private theorem stage_count {s : ℕ} (P : ∀ n, Labels n (Fin s) → Prop)
+    (hP : ∀ n (i : Fin (n + 1)) (x : Stage n (Fin s) (i.val + 1)),
+      P (n + 1) (pathExtend i x.val) ↔ P n x.val) (n k : ℕ) (hk : k ≤ n + 1) :
+    (Nat.card {x : Stage n (Fin s) k // P n x.val} : ℤ) = ∑ q ∈ range (n + 1),
+      weight n k q * Nat.card {x : Stage q (Fin s) 0 // P q x.val} := by
+  let T (n k : ℕ) := {x : Stage n (Fin s) k // P n x.val}
+  let S (q : ℕ) := (Nat.card (T q 0) : ℤ)
+  change (Nat.card (T n k) : ℤ) = ∑ q ∈ range (n + 1), weight n k q * S q
   have hzero (n : ℕ) : S n = ∑ q ∈ range (n + 1), weight n 0 q * S q := by
     rw [sum_range_succ, weight_self (by omega), one_mul]
     rw [sum_eq_zero (fun q hq => by simp [weight, ne_of_lt (mem_range.mp hq)]), zero_add]
-  have full (n : ℕ) : Nat.card (Stage n (Fin s) (n + 1)) = Nat.card (Stage n (Fin s) n) :=
-    Nat.card_congr ((stageFull n s _ (by omega)).trans (stageFull n s _ le_rfl).symm)
+  have full (n : ℕ) : Nat.card (T n (n + 1)) = Nat.card (T n n) := by
+    let e := (stageFull n s (n + 1) (by omega)).trans (stageFull n s n le_rfl).symm
+    exact Nat.card_congr (e.subtypeEquiv fun _ => Iff.rfl)
+  have step (n : ℕ) (i : Fin (n + 1)) : T (n + 1) (i.val + 1) ≃
+      T (n + 1) i.val ⊕ T n (i.val + 1) := by
+    let e := (stageStep (ι := Fin s) i).symm
+    refine ((e.subtypeEquivOfSubtype (p := fun x => P (n + 1) x.val)).symm.trans
+      Equiv.subtypeSum).trans (Equiv.sumCongr (Equiv.refl _) ?_)
+    exact Equiv.subtypeEquivRight (hP n i)
   induction n generalizing k with
   | zero =>
     have h : k = 0 ∨ k = 1 := by omega
@@ -1004,17 +1017,18 @@ private theorem stage_count (n s k : ℕ) (hk : k ≤ n + 1) :
     · rw [full, sum_range_one, weight_self (by omega), one_mul]
   | succ n ih =>
     have hwithin (k : ℕ) (hk : k ≤ n + 1) :
-        (Nat.card (Stage (n + 1) (Fin s) k) : ℤ) = ∑ q ∈ range (n + 1 + 1),
+        (Nat.card (T (n + 1) k) : ℤ) = ∑ q ∈ range (n + 1 + 1),
           weight (n + 1) k q * S q := by
       induction k with
       | zero => exact hzero (n + 1)
       | succ k hkprev =>
         let i : Fin (n + 1) := ⟨k, by omega⟩
-        have e := Nat.card_congr (stageStep (ι := Fin s) i)
-        change Nat.card (Stage (n + 1) (Fin s) (k + 1)) =
-          Nat.card (Stage (n + 1) (Fin s) k ⊕ Stage n (Fin s) (k + 1)) at e
+        have e := Nat.card_congr (step n i)
+        change Nat.card (T (n + 1) (k + 1)) = Nat.card (T (n + 1) k ⊕ T n (k + 1)) at e
         let _ := finite_stage (n + 1) s k
         let _ := finite_stage n s (k + 1)
+        have : Finite (T (n + 1) k) := by unfold T; infer_instance
+        have : Finite (T n (k + 1)) := by unfold T; infer_instance
         rw [Nat.card_sum] at e
         rw [e, Nat.cast_add, hkprev (by omega), ih (k + 1) hk]
         rw [sum_range_succ (f := fun q => weight (n + 1) k q * S q),
@@ -1031,14 +1045,22 @@ private theorem stage_count (n s k : ℕ) (hk : k ≤ n + 1) :
       refine sum_congr rfl fun q hq => ?_
       rw [weight_stable (by have := mem_range.mp hq; omega)]
 
+private theorem stage_count_ballot {s : ℕ} (P : ∀ n, Labels n (Fin s) → Prop)
+    (hP : ∀ n (i : Fin (n + 1)) (x : Stage n (Fin s) (i.val + 1)),
+      P (n + 1) (pathExtend i x.val) ↔ P n x.val) (n : ℕ) :
+    Nat.card {x : Stage n (Fin s) n // P n x.val} = ∑ q ∈ range (n + 1),
+      ballotNumber n (n - q) * Nat.card {x : Stage q (Fin s) 0 // P q x.val} := by
+  apply Int.ofNat_inj.mp
+  rw [stage_count P hP n n (by omega)]
+  push_cast
+  exact sum_congr rfl fun q hq => by rw [weight_ballot (by have := mem_range.mp hq; omega)]
+
 private theorem reduced_count (n s : ℕ) :
     Nat.card (Reduced n (Fin s)) = ∑ q ∈ range (n + 1),
       ballotNumber n (n - q) * Nat.card (Stage q (Fin s) 0) := by
   rw [← Nat.card_congr (stageFull n s n le_rfl)]
-  apply Int.ofNat_inj.mp
-  rw [stage_count n s n (by omega)]
-  push_cast
-  exact sum_congr rfl fun q hq => by rw [weight_ballot (by have := mem_range.mp hq; omega)]
+  simpa only [Nat.card_subtype_true] using
+    stage_count_ballot (s := s) (fun _ _ => True) (fun _ _ _ => Iff.rfl) n
 
 /-! ## Path cases and the coconut count term -/
 
@@ -1223,6 +1245,59 @@ private theorem reduced_count_term (n s : ℕ) :
     rw [show n + 1 + s' - s' - 1 = n by omega, show n + 1 + s' - (q + 1 + s') = n - q by omega,
       show q + 1 + s' - s' = q + 1 by omega]
 
+/-! ## Descendants of a fixed smooth structure -/
+
+-- An ancestor with as many leaves can only have been reached by path smoothings.
+private theorem leaves_of_ancestor {p s q t : ℕ}
+    {x : (Fin p ⊕ Fin s → ℕ) × (Fin p ⊕ Fin s → ℕ)}
+    {y : (Fin q ⊕ Fin t → ℕ) × (Fin q ⊕ Fin t → ℕ)}
+    (h : CoconutAncestor p s x q t y) (ht : t = s) (hy : ∀ j, 2 ≤ y.1 (.inr j)) :
+    ∀ j, 2 ≤ x.1 (.inr j) := by
+  induction h with
+  | refl _ => exact hy
+  | smoothPath _ _ _ _ _ _ ih => exact fun j => ih ht hy j
+  | smoothLeaf _ _ _ _ h _ => have := h.le.2; omega
+
+private theorem smooth_pathExtend {n s : ℕ} (i : Fin (n + 1)) (x : Labels n (Fin s)) :
+    coconutSmoothPath i.castSucc (pathExtend i x) = x := by
+  refine Prod.ext (funext ?_) (funext ?_)
+  · rintro (j | l)
+    · simp only [coconutSmoothPath, Sum.elim_inl, Fin.val_castSucc, ← Fin.ext_iff]
+      change (if j.val + 1 = i.val ∨ j = i then (pathExtend i x).1 (.inl (skip i j)) - 1
+        else (pathExtend i x).1 (.inl (skip i j))) = _
+      rw [extend_d_skip, bump]
+      split <;> simp
+    · rfl
+  · rintro (j | l)
+    · exact extend_r_skip i j x
+    · rfl
+
+-- An insertion can be smoothed immediately. Conversely, the smooth ancestor of the shorter
+-- structure is also one of the longer structure, so uniqueness identifies it with `y`.
+private theorem ancestor_pathExtend {s q : ℕ} (hs : 1 ≤ s) (hq : 1 ≤ q)
+    {y : (Fin q ⊕ Fin s → ℕ) × (Fin q ⊕ Fin s → ℕ)} (hy : IsSmoothCoconut q s y.1 y.2)
+    (n : ℕ) (i : Fin (n + 1)) (x : Stage n (Fin s) (i.val + 1)) :
+    CoconutAncestor (n + 2) s (pathExtend i x.val) q s y ↔
+      CoconutAncestor (n + 1) s x.val q s y := by
+  have lift {m : ℕ} {z : (Fin m ⊕ Fin s → ℕ) × (Fin m ⊕ Fin s → ℕ)}
+      (h : CoconutAncestor (n + 1) s x.val m s z) :
+      CoconutAncestor (n + 2) s (pathExtend i x.val) m s z := by
+    apply CoconutAncestor.smoothPath _ _ i.castSucc i.isLt (extend_d_insert i x.val)
+    rwa [smooth_pathExtend]
+  refine ⟨fun h => ?_, lift⟩
+  have hx := (valid_iff (Or.inr hs) _).mp x.property.1
+  have hl (j : Fin s) : 2 ≤ x.val.1 (.inr j) := by
+    have := hx.1 (.inr j)
+    have := x.property.2.1 j
+    omega
+  obtain ⟨z, ⟨hz, hzn, hzs, hza⟩, _⟩ := hx.existsUnique_smooth_coconutAncestor hs hl
+  have he := (valid_iff (Or.inr hs) _).mp ((valid_pathExtend i x.val).mpr x.property.1)
+  have hu := he.existsUnique_smooth_coconutAncestor hs (fun j => hl j)
+  have heq : z = ⟨q, y⟩ := hu.unique ⟨hz, Nat.le_succ_of_le hzn, hzs, lift hza⟩
+    ⟨hq, h.le.1, hy, h⟩
+  rw [heq] at hza
+  exact hza
+
 end ncard_arithmeticalStructure_coconutTree
 
 open Finset ncard_arithmeticalStructure_coconutTree in
@@ -1273,5 +1348,57 @@ public theorem ncard_arithmeticalStructure_coconutTree_one_leaf_ne_one {p : ℕ}
     rw [valid_iff (Or.inr Nat.zero_lt_one) x, Fin.forall_fin_one]
   change A.ncard = _
   rw [← Nat.card_coe_set_eq, Nat.card_congr e, one_leaf_count, Nat.add_sub_cancel]
+
+open Finset ncard_arithmeticalStructure_coconutTree in
+/-- **Number of descendants of a smooth coconut structure.** Let $s \ge 2$ and $1 \le i \le p$,
+and let $(d, r)$ be a smooth arithmetical structure on the coconut tree $\mathrm{CT}(i, s)$. Then
+exactly $B(p - 1, p - i)$ arithmetical structures on $\mathrm{CT}(p, s)$ are descendants of
+$(d, r)$, where $B(n, k)$ is the ballot number.
+
+Source: Diaz-Lopez, Ha, Harris, Rogers, Koss and Smith, *Arithmetical
+Structures on Coconut Trees*, INTEGERS 25 (2025), Article A82, Proposition 4.5
+(`integers-2025-A82-prop-4`). -/
+public theorem ncard_coconutDescendants {p s i : ℕ} (hs : 2 ≤ s) (hi : 1 ≤ i)
+    (hip : i ≤ p) {y : (Fin i ⊕ Fin s → ℕ) × (Fin i ⊕ Fin s → ℕ)}
+    (hy : IsSmoothCoconut i s y.1 y.2) :
+    Set.ncard {x : (Fin p ⊕ Fin s → ℕ) × (Fin p ⊕ Fin s → ℕ) |
+      IsArithmeticalStructure (coconutTree p s) x.1 x.2 ∧ CoconutAncestor p s x i s y}
+      = ballotNumber (p - 1) (p - i) := by
+  obtain ⟨m, rfl⟩ : ∃ m, i = m + 1 := ⟨i - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by omega⟩
+  have hs' : 1 ≤ s := by omega
+  let P (q : ℕ) (x : Labels q (Fin s)) := CoconutAncestor (q + 1) s x (m + 1) s y
+  let A : Set (Labels n (Fin s)) := {x | IsArithmeticalStructure (coconutTree (n + 1) s)
+    x.1 x.2 ∧ P n x}
+  have e : A ≃ {x : Stage n (Fin s) n // P n x.val} := by
+    refine (Equiv.subtypeEquivRight fun x => ?_).trans
+      (Equiv.subtypeSubtypeEquivSubtypeInter _ (P n)).symm
+    change (_ ∧ P n x) ↔ (Valid x ∧ _ ∧ _) ∧ P n x
+    rw [valid_iff (Or.inr hs')]
+    refine ⟨fun h => ⟨⟨h.1, ?_, fun _ h₁ h₂ => by omega⟩, h.2⟩, fun h => ⟨h.1.1, h.2⟩⟩
+    intro j
+    have := leaves_of_ancestor h.2 rfl hy.2.2 j
+    omega
+  -- Stage zero consists of smooth structures. Each is its own unique smooth ancestor.
+  have only (q : ℕ) (x : {x : Stage q (Fin s) 0 // P q x.val}) :
+      (⟨q + 1, x.val.val⟩ : Σ k, (Fin k ⊕ Fin s → ℕ) × (Fin k ⊕ Fin s → ℕ)) = ⟨m + 1, y⟩ := by
+    have hx := (smoothEquiv q s hs' x.val).property
+    have hu := hx.1.existsUnique_smooth_coconutAncestor hs' hx.2.2
+    exact hu.unique ⟨by simp, le_rfl, hx, .refl _⟩ ⟨hi, x.property.le.1, hy, x.property⟩
+  change A.ncard = _
+  rw [← Nat.card_coe_set_eq, Nat.card_congr e, stage_count_ballot P (ancestor_pathExtend hs' hi hy),
+    sum_eq_single m]
+  · have hc : Nat.card {x : Stage m (Fin s) 0 // P m x.val} = 1 := by
+      apply Nat.card_eq_one_iff_unique.mpr
+      have eq (x : {x : Stage m (Fin s) 0 // P m x.val}) : x.val.val = y :=
+        eq_of_heq (Sigma.mk.inj (only m x)).2
+      refine ⟨⟨fun x z => Subtype.ext (Subtype.ext ((eq x).trans (eq z).symm))⟩, ?_⟩
+      exact ⟨⟨(smoothEquiv m s hs').symm ⟨y, hy⟩, CoconutAncestor.refl y⟩⟩
+    rw [hc, mul_one, Nat.add_sub_cancel, Nat.add_sub_add_right]
+  · intro q _ hq
+    have : IsEmpty {x : Stage q (Fin s) 0 // P q x.val} :=
+      ⟨fun x => hq (Nat.succ.inj (congrArg Sigma.fst (only q x)))⟩
+    rw [Nat.card_of_isEmpty, mul_zero]
+  · exact fun h => (h (mem_range.mpr (by omega))).elim
 
 end MetaMathlibExt

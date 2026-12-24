@@ -49,7 +49,8 @@ $\|h\|_{C^\alpha}=\sup|h|+[h]_\alpha$, with $[h]_\alpha$ the least Hölder const
 Cauchy in this norm, there is an $\alpha$-Hölder function $g$ with $\|f_n-g\|_{C^\alpha}\to0$.
 
 Source: proved here, for every $\alpha>0$, by uniform Cauchyness. See also R. F. Bass, *Real
-Analysis for Graduate Students*, v5.0, Exercise 18.4, p. 193, hint pp. 449–450. -/
+Analysis for Graduate Students*, v5.0, Exercise 18.4, p. 193, hint pp. 449–450
+(not read; unverified). -/
 theorem exists_tendsto_holderNorm {r : ℝ≥0} (hr0 : 0 < r) {f : ℕ → I → ℝ}
     (hf : ∀ n, MemHolder r (f n))
     (hcauchy : ∀ ε > 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N,

@@ -171,27 +171,27 @@ private theorem le_three_of_dvd_six_of_coprime_two (s : ℕ) (hs : s ∣ 7 - 1)
 -- Test section: for `p = 7` and `k = 2`, the vertex `2` lies on the cycle `2 → 4 → 2` of
 -- `x ↦ x ^ 2`, so its order divides `t = 3`.
 example : orderOf (2 : ZMod 7) ∣ 3 :=
-  (isCycleVertex_powMap_iff_orderOf_dvd 7 2 (by decide) 3 (by decide) (by decide)
+  (isCycleVertex_powMap_iff_orderOf_dvd 7 2 3 (by decide) (by decide)
     le_three_of_dvd_six_of_coprime_two 2 (by decide)).1 ⟨2, by norm_num, by decide⟩
 
 -- The vertex `3` has order `6`, which does not divide `3`, so no iterate `3 ^ 2 ^ m` with `m ≥ 1`
 -- returns to `3` (the path is `3 → 2 → 4 → 2 → ⋯`).
 example : ¬ ∃ m : ℕ, 1 ≤ m ∧ (3 : ZMod 7) ^ 2 ^ m = 3 := by
-  rw [isCycleVertex_powMap_iff_orderOf_dvd 7 2 (by decide) 3 (by decide) (by decide)
+  rw [isCycleVertex_powMap_iff_orderOf_dvd 7 2 3 (by decide) (by decide)
     le_three_of_dvd_six_of_coprime_two 3 (by decide), orderOf_dvd_iff_pow_eq_one]
   decide
 
 -- For `k = 1` every element is fixed and `t = p - 1`, which recovers `orderOf a ∣ p - 1`.
-example (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) (a : ZMod p) (ha : a ≠ 0) : orderOf a ∣ p - 1 :=
-  (isCycleVertex_powMap_iff_orderOf_dvd p 1 hp (p - 1) dvd_rfl (Nat.coprime_one_right _)
+example (p : ℕ) [Fact p.Prime] (a : ZMod p) (ha : a ≠ 0) : orderOf a ∣ p - 1 :=
+  (isCycleVertex_powMap_iff_orderOf_dvd p 1 (p - 1) dvd_rfl (Nat.coprime_one_right _)
     (fun s hs _ => Nat.le_of_dvd (by have := (Fact.out : p.Prime).two_le; omega) hs) a ha).1
     ⟨1, le_rfl, by simp⟩
 
 -- For `k = 0` the only divisor coprime to `k` is `t = 1`, so `1` is the only nonzero cycle vertex.
-example (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) (a : ZMod p) (ha : a ≠ 0)
+example (p : ℕ) [Fact p.Prime] (a : ZMod p) (ha : a ≠ 0)
     (h : ∃ m : ℕ, 1 ≤ m ∧ a ^ (0 ^ m) = a) : a = 1 :=
   orderOf_eq_one_iff.1 <| Nat.dvd_one.1 <|
-    (isCycleVertex_powMap_iff_orderOf_dvd p 0 hp 1 (one_dvd _) (Nat.coprime_one_left _)
+    (isCycleVertex_powMap_iff_orderOf_dvd p 0 1 (one_dvd _) (Nat.coprime_one_left _)
       (fun s _ hs => ((Nat.coprime_zero_right s).1 hs).le) a ha).1 h
 
 -- For coprime generators, the divisibility condition is automatic.
@@ -212,16 +212,14 @@ example : ∃ n₀ : ℕ, ∀ m : ℕ, n₀ < m → ∃ u v : ℕ, m = u * 9 + v
 
 -- The solution 15 = 6 + 3² reduces to 1 - 6 = 3² modulo seven.
 example : ¬ (c₇ 1 ≠ c₇ 6 ∧ c₇ 6 ≠ c₇ 3 ∧ c₇ 1 ≠ c₇ 3) :=
-  rainbowFree_powDiff_lift_of_zmod 7 2 c₇ c₇_rainbowFree 15 6 3
-    (by decide) (by decide) (by decide) (by decide)
+  rainbowFree_powDiff_lift_of_zmod 7 2 c₇ c₇_rainbowFree 15 6 3 (by decide)
 
 -- At modulus zero the coloring has domain ℤ. Exponent zero gives consecutive inputs.
 example (c : ℤ → Fin 3)
     (hrf : ∀ x y z : ℤ, x - y = 1 → ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z)) :
     ¬ (c 6 ≠ c 5 ∧ c 5 ≠ c 2 ∧ c 6 ≠ c 2) :=
   rainbowFree_powDiff_lift_of_zmod 0 0 c
-    (fun x y z h => hrf x y z (h.trans (pow_zero z))) 6 5 2
-    (by decide) (by decide) (by decide) (by decide)
+    (fun x y z h => hrf x y z (h.trans (pow_zero z))) 6 5 2 (by decide)
 
 -- The orbits of 3 and 5 meet the orbit of 2 at different points, 2 and 4 respectively.
 example : c₇ 3 = c₇ 5 := by
@@ -241,7 +239,7 @@ example : c₇ 3 = c₇ 5 := by
       rw [hij] at ht
       exact (by decide : (2 : ZMod 7) ≠ 0) ((hzero j 2).mp ht)
     exact (by decide : ∀ y : ZMod 7, y ≠ 0 → c₇ y ≠ c₇ 0) x hx0
-  exact component_monochromatic_of_rainbowFree 7 3 f c₇ c₇_surjective c₇_rainbowFree 2 h0 3 5
+  exact component_monochromatic_of_rainbowFree 7 3 f c₇ c₇_rainbowFree 2 h0 3 5
     ⟨1, 0, by change (3 : ZMod 7) ^ 2 = 2; decide⟩
     ⟨1, 1, by change (5 : ZMod 7) ^ 2 = (2 : ZMod 7) ^ 2; decide⟩
 

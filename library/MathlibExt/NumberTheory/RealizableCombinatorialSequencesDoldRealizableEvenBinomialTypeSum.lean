@@ -160,7 +160,9 @@ private theorem transform_eq (r s t u n : ℕ) (hn : 0 < n) :
   refine Finset.sum_congr rfl fun d hd => ?_
   simp only [Nat.div_div_self (Nat.dvd_of_mem_divisors hd) hn.ne']
 
-private theorem dvd_mul_choose (N k : ℕ) : N ∣ k * N.choose k := by
+/-- The index times a binomial coefficient is divisible by the top argument:
+$N \mid k\binom{N}{k}$ for all natural numbers $N,k$. -/
+theorem dvd_mul_choose (N k : ℕ) : N ∣ k * N.choose k := by
   rcases N with _ | n
   · rcases k with _ | k <;> simp
   · rcases k with _ | k
@@ -178,7 +180,10 @@ private theorem pow_sub_dvd {p m e w A : ℕ} (hp : p.Prime) (hw : ¬p ∣ w)
     have h'' := Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.pos e) h'
     exact (((Nat.Prime.coprime_iff_not_dvd hp).mpr hw).pow_left (m - e)).dvd_of_dvd_mul_left h''
 
-private theorem choose_mul_modEq {p n' l e : ℕ} (hp : p.Prime) (hn : 0 < n') (hl : l ≠ n')
+/-- For a prime $p$, $n' > 0$ and $l \ne n'$, scaling both arguments of $\binom{n'}{l}$
+by $p$ preserves it modulo $p^e$ if $p^e$ divides $pn'$ or if $l \le n'$ and $p^e$ divides
+$p(n'-l)$. -/
+theorem choose_mul_modEq {p n' l e : ℕ} (hp : p.Prime) (hn : 0 < n') (hl : l ≠ n')
     (he : p ^ e ∣ p * n' ∨ (l ≤ n' ∧ p ^ e ∣ p * (n' - l))) :
     ((p * n').choose (p * l) : ℤ) ≡ (n'.choose l : ℤ) [ZMOD (p : ℤ) ^ e] := by
   have hp0 := hp.pos

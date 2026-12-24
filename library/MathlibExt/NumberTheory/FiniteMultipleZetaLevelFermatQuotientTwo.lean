@@ -325,13 +325,14 @@ $(N + 1)\, q_p(2) \equiv -\sum_{0 \le j < N/2} s_p(2j, 2N) \pmod{p}$.
 Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
 Level N*, INTEGERS 24 (2024), Article A22, Theorem 3 (`integers-2024-A22-thm-3`). -/
 public theorem fermatQuotient_two_mul_eq_neg_sum {p N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hN : 0 < N) (hpN : ¬ p ∣ N) :
+    (hpN : ¬ p ∣ N) :
     ((N + 1 : ℕ) : ZMod p) * (((2 ^ (p - 1) - 1) / p : ℕ) : ZMod p) =
       -∑ j ∈ (Finset.range N).filter (fun j => 2 * j < N),
         ∑ m ∈ (Finset.Ioo 0 p).filter
             (fun m => 2 * j * p < 2 * N * m ∧ 2 * N * m < (2 * j + 1) * p),
           ((m : ZMod p)⁻¹) := by
   let : Fact p.Prime := ⟨hp⟩
+  have hN : 0 < N := Nat.pos_of_ne_zero fun h => hpN (h ▸ dvd_zero p)
   have hN' : (N : ZMod p) ≠ 0 := fun h => hpN ((ZMod.natCast_eq_zero_iff N p).mp h)
   have htwo : (2 : ZMod p) ≠ 0 := by
     rw [← Nat.cast_ofNat, ne_eq, ZMod.natCast_eq_zero_iff]

@@ -159,18 +159,13 @@ lemma bc79_top_subset_atLeastTwo :
   simp only [atLeastTwoInfinite, Set.mem_ofPred_eq, hω]
   decide
 
-lemma bc79_top_null_of_merge_null (μ : Measure (ConfigSpace (Sym2 (Site d))))
-    (hmerge : μ (atLeastTwoInfinite d) = 0) :
-    μ {ω | numInfiniteClusters d ω = ⊤} = 0 :=
-  measure_mono_null bc79_top_subset_atLeastTwo hmerge
-
 lemma bc79_merge_null_iff (μ : Measure (ConfigSpace (Sym2 (Site d)))) :
     μ (atLeastTwoInfinite d) = 0 ↔
       μ {ω | 2 ≤ numInfiniteClusters d ω ∧ numInfiniteClusters d ω < ⊤} = 0 ∧
       μ {ω | numInfiniteClusters d ω = ⊤} = 0 := by
   constructor
   · intro hmerge
-    refine ⟨measure_mono_null ?_ hmerge, bc79_top_null_of_merge_null μ hmerge⟩
+    refine ⟨measure_mono_null ?_ hmerge, measure_mono_null bc79_top_subset_atLeastTwo hmerge⟩
     intro ω hω; simp only [Set.mem_ofPred_eq] at hω
     simp only [atLeastTwoInfinite, Set.mem_ofPred_eq]; exact hω.1
   · rintro ⟨hfin, htop⟩

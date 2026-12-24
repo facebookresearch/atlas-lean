@@ -64,11 +64,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **CONCURRENT TASK SCHEDULING ON THREE PROCESSORS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted concurrentTaskSchedulingThreeProcessors_mem_NP :
-    concurrentTaskSchedulingThreeProcessorsDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to CONCURRENT TASK SCHEDULING ON THREE PROCESSORS.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 

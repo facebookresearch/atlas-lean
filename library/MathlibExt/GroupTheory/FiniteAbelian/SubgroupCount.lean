@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Module.Torsion.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.Index
@@ -49,8 +50,12 @@ public theorem ncard_addSubgroup_card_eq_ncard_index_eq (G : Type*) [AddCommGrou
   rw [Subgroup.card_mapSubgroup, CommGroup.card_subgroupOrderIsoSubgroupMonoidHom]
   rfl
 
-private abbrev twoTorsion (A : Type*) [AddCommGroup A] : AddSubgroup A :=
-  (nsmulAddMonoidHom (α := A) 2).ker
+open scoped AddSubgroup
+
+private lemma torsionBy_two_eq_ker (A : Type*) [AddCommGroup A] :
+    A[2] = (nsmulAddMonoidHom (α := A) 2).ker := by
+  ext x
+  exact AddSubgroup.torsionBy.nsmul_iff (n := 2)
 
 private lemma rank_eq_rank_quotient_doubles (A : Type*) [AddCommGroup A] [Finite A]
     (hA : ∃ n : ℕ, ∀ x : A, (2 ^ n : ℕ) • x = 0) :
@@ -113,9 +118,10 @@ private lemma rank_eq_finrank_zmod_two (V : Type*) [AddCommGroup V] [Finite V]
     rw [Set.finrank, htop, finrank_top, hs] at hle
     exact hle
 
-private lemma pow_rank_eq_card_twoTorsion (A : Type*) [AddCommGroup A] [Finite A]
+/-- The two-torsion of a finite abelian two-group has size two to the rank. -/
+public lemma pow_rank_eq_card_twoTorsion (A : Type*) [AddCommGroup A] [Finite A]
     (hA : ∃ n : ℕ, ∀ x : A, (2 ^ n : ℕ) • x = 0) :
-    2 ^ AddGroup.rank A = Nat.card (twoTorsion A) := by
+    2 ^ AddGroup.rank A = Nat.card (A[2]) := by
   let d : A →+ A := nsmulAddMonoidHom 2
   let Q := A ⧸ d.range
   let : Module (ZMod 2) Q := QuotientAddGroup.zmodModule (fun x => ⟨x, rfl⟩)
@@ -125,20 +131,20 @@ private lemma pow_rank_eq_card_twoTorsion (A : Type*) [AddCommGroup A] [Finite A
   rw [rank_eq_rank_quotient_doubles A hA, rank_eq_finrank_zmod_two Q, ← hQ]
   have hrange : Nat.card d.range ≠ 0 := Nat.card_pos.ne'
   apply Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hrange)
-  rw [mul_comm _ (Nat.card (twoTorsion A)), AddSubgroup.card_ker_mul_card_range]
+  rw [mul_comm _ (Nat.card A[2]), torsionBy_two_eq_ker, AddSubgroup.card_ker_mul_card_range]
   exact AddSubgroup.card_mul_index (H := d.range)
 
 private lemma ncard_index_two_eq_card_twoTorsion_sub_one (A : Type*) [AddCommGroup A] [Finite A] :
-    {H : AddSubgroup A | H.index = 2}.ncard = Nat.card (twoTorsion A) - 1 := by
+    {H : AddSubgroup A | H.index = 2}.ncard = Nat.card (A[2]) - 1 := by
   classical
   rw [← ncard_addSubgroup_card_eq_ncard_index_eq]
-  let S : Set (twoTorsion A) := {0}ᶜ
+  let S : Set (A[2]) := {0}ᶜ
   have hne (x : S) : x.1.1 ≠ 0 :=
     fun h => x.2 (Set.mem_singleton_iff.mpr (Subtype.ext h))
   have hcard (x : S) : Nat.card (AddSubgroup.zmultiples x.1.1) = 2 := by
     rw [Nat.card_zmultiples]
     let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact addOrderOf_eq_prime x.1.2 (hne x)
+    exact addOrderOf_eq_prime ((AddSubgroup.torsionBy.nsmul_iff (n := 2)).mp x.1.2) (hne x)
   let f : S → {H : AddSubgroup A | Nat.card H = 2} :=
     fun x => ⟨AddSubgroup.zmultiples x.1.1, hcard x⟩
   have hf : Function.Bijective f := by
@@ -160,8 +166,9 @@ private lemma ncard_index_two_eq_card_twoTorsion_sub_one (A : Type*) [AddCommGro
       have hx0 : x.1 ≠ 0 := fun h => hx (Subtype.ext h)
       have hx2 := card_nsmul_eq_zero' (x := x)
       rw [hH] at hx2
-      let u : twoTorsion A := ⟨x.1, congrArg Subtype.val hx2⟩
-      let y : S := ⟨u, fun hu => hx0 (congrArg (fun z : twoTorsion A => (z : A))
+      let u : A[2] := ⟨x.1, (AddSubgroup.torsionBy.nsmul_iff (n := 2)).mpr
+        (congrArg Subtype.val hx2)⟩
+      let y : S := ⟨u, fun hu => hx0 (congrArg (fun z : A[2] => (z : A))
         (Set.mem_singleton_iff.mp hu))⟩
       refine ⟨y, Subtype.ext (AddSubgroup.eq_of_le_of_card_ge ?_ ?_)⟩
       · exact AddSubgroup.zmultiples_le.mpr x.2
@@ -169,46 +176,52 @@ private lemma ncard_index_two_eq_card_twoTorsion_sub_one (A : Type*) [AddCommGro
         rw [hH, hcard y]
   calc
     _ = S.ncard := Set.ncard_congr' (Equiv.ofBijective f hf).symm
-    _ = Nat.card (twoTorsion A) - 1 := by simp [S]
+    _ = Nat.card (A[2]) - 1 := by simp [S]
 
-private lemma card_twoTorsion_pi {ι : Type*} [Fintype ι] (A : ι → Type*)
+/-- Two-torsion cardinalities multiply in a finite dependent product. -/
+public lemma card_twoTorsion_pi {ι : Type*} [Fintype ι] (A : ι → Type*)
     [∀ i, AddCommGroup (A i)] :
-    Nat.card (twoTorsion (∀ i, A i)) = ∏ i, Nat.card (twoTorsion (A i)) := by
-  let e : twoTorsion (∀ i, A i) ≃ ∀ i, twoTorsion (A i) :=
+    Nat.card ((∀ i, A i)[2]) = ∏ i, Nat.card ((A i)[2]) := by
+  let e : (∀ i, A i)[2] ≃ ∀ i, (A i)[2] :=
     { toFun := fun x i => ⟨x.1 i, congrFun x.2 i⟩
       invFun := fun x => ⟨fun i => (x i).1, funext fun i => (x i).2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_pi]
 
-private lemma card_twoTorsion_prod (A B : Type*) [AddCommGroup A] [AddCommGroup B] :
-    Nat.card (twoTorsion (A × B)) = Nat.card (twoTorsion A) * Nat.card (twoTorsion B) := by
-  let e : twoTorsion (A × B) ≃ twoTorsion A × twoTorsion B :=
+/-- Two-torsion cardinalities multiply in a direct product. -/
+public lemma card_twoTorsion_prod (A B : Type*) [AddCommGroup A] [AddCommGroup B] :
+    Nat.card ((A × B)[2]) = Nat.card (A[2]) * Nat.card (B[2]) := by
+  let e : (A × B)[2] ≃ A[2] × B[2] :=
     { toFun := fun x => (⟨x.1.1, congrArg Prod.fst x.2⟩, ⟨x.1.2, congrArg Prod.snd x.2⟩)
       invFun := fun x => ⟨(x.1.1, x.2.1), Prod.ext x.1.2 x.2.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_prod]
 
-private lemma card_twoTorsion_zmod (m : ℕ) [NeZero m] (hm : 2 ∣ m) :
-    Nat.card (twoTorsion (ZMod m)) = 2 := by
-  rw [IsAddCyclic.card_nsmulAddMonoidHom_ker, Nat.card_zmod, Nat.gcd_eq_right hm]
+/-- A cyclic group of positive even order has two elements killed by doubling. -/
+public lemma card_twoTorsion_zmod (m : ℕ) [NeZero m] (hm : 2 ∣ m) :
+    Nat.card ((ZMod m)[2]) = 2 := by
+  rw [torsionBy_two_eq_ker, IsAddCyclic.card_nsmulAddMonoidHom_ker, Nat.card_zmod,
+    Nat.gcd_eq_right hm]
 
 private lemma twoTorsion_zmod_le_doubles (m : ℕ) [NeZero m] (hm : 4 ∣ m) :
-    twoTorsion (ZMod m) ≤ (nsmulAddMonoidHom (α := ZMod m) 2).range := by
+    (ZMod m)[2] ≤ (nsmulAddMonoidHom (α := ZMod m) 2).range := by
   have h₂ : 2 ∣ m := (by decide : 2 ∣ 4).trans hm
   rw [IsAddCyclic.addSubgroup_le_iff_card_dvd, card_twoTorsion_zmod m h₂,
     IsAddCyclic.card_nsmulAddMonoidHom_range, Nat.card_zmod, Nat.gcd_eq_right h₂]
   obtain ⟨k, rfl⟩ := hm
   exact ⟨k, by omega⟩
 
-private lemma index_two_rank_of_twoTorsion {G : Type*} [AddCommGroup G] [Finite G]
+/-- In a finite abelian two-group, whether an index-two subgroup contains the two-torsion
+determines its rank. -/
+public lemma index_two_rank_of_twoTorsion {G : Type*} [AddCommGroup G] [Finite G]
     (hG : ∃ n : ℕ, ∀ x : G, (2 ^ n : ℕ) • x = 0) {r : ℕ} (hr : 1 ≤ r)
-    (hc : Nat.card (twoTorsion G) = 2 ^ r) (H : AddSubgroup G) (hH : H.index = 2) :
-    (twoTorsion G ≤ H → AddGroup.rank H = r) ∧
-      (¬ twoTorsion G ≤ H → AddGroup.rank H = r - 1) := by
-  let T := twoTorsion G
-  have hcard : Nat.card (twoTorsion H) = Nat.card (H ⊓ T : AddSubgroup G) :=
+    (hc : Nat.card (G[2]) = 2 ^ r) (H : AddSubgroup G) (hH : H.index = 2) :
+    (G[2] ≤ H → AddGroup.rank H = r) ∧
+      (¬ G[2] ≤ H → AddGroup.rank H = r - 1) := by
+  let T := G[2]
+  have hcard : Nat.card (H[2]) = Nat.card (H ⊓ T : AddSubgroup G) :=
     Nat.card_congr
       { toFun := fun x => ⟨x.1.1, x.1.2, congrArg Subtype.val x.2⟩
         invFun := fun x => ⟨⟨x.1, x.2.1⟩, Subtype.ext x.2.2⟩
@@ -249,22 +262,22 @@ public theorem ncard_index_two_addSubgroup_rank (r₁ r₂ : ℕ) (hr : 1 ≤ r�
   let A := (i : Fin r₁) → ZMod (2 ^ α i)
   let B := Fin r₂ → ZMod 2
   let G := A × B
-  let T := twoTorsion G
+  let T := G[2]
   let r := r₁ + r₂
   have hFour (i : Fin r₁) : 4 ∣ 2 ^ α i := pow_dvd_pow 2 (hα i)
   have hTwo (i : Fin r₁) : 2 ∣ 2 ^ α i := (by decide : 2 ∣ 4).trans (hFour i)
-  have hA : Nat.card (twoTorsion A) = 2 ^ r₁ := by
+  have hA : Nat.card (A[2]) = 2 ^ r₁ := by
     dsimp only [A]
     rw [card_twoTorsion_pi]
     simp only [card_twoTorsion_zmod _ (hTwo _), Finset.prod_const, Finset.card_univ,
       Fintype.card_fin]
-  have hB : Nat.card (twoTorsion B) = 2 ^ r₂ := by
+  have hB : Nat.card (B[2]) = 2 ^ r₂ := by
     dsimp only [B]
     rw [card_twoTorsion_pi]
     simp only [card_twoTorsion_zmod 2 dvd_rfl, Finset.prod_const, Finset.card_univ,
       Fintype.card_fin]
   have hT : Nat.card T = 2 ^ r := by
-    rw [show T = twoTorsion (A × B) from rfl, card_twoTorsion_prod, hA, hB, ← pow_add]
+    rw [show T = (A × B)[2] from rfl, card_twoTorsion_prod, hA, hB, ← pow_add]
   have hG : ∃ n : ℕ, ∀ x : G, (2 ^ n : ℕ) • x = 0 := by
     let n := (∑ i, α i) + 1
     have vanish (m : ℕ) [NeZero m] (hm : m ∣ 2 ^ n) (z : ZMod m) : (2 ^ n : ℕ) • z = 0 := by
@@ -285,7 +298,7 @@ public theorem ncard_index_two_addSubgroup_rank (r₁ r₂ : ℕ) (hr : 1 ≤ r�
   have hker : p.ker ≤ T := by
     intro x hx
     change x.1 = 0 at hx
-    change (2 : ℕ) • x = 0
+    apply (AddSubgroup.torsionBy.nsmul_iff (n := 2)).mpr
     exact Prod.ext (by change (2 : ℕ) • x.1 = 0; rw [hx, smul_zero])
       (funext fun i => ZModModule.char_nsmul_eq_zero 2 (x.2 i))
   have hcomap (K : AddSubgroup A) (hK : K.index = 2) : T ≤ K.comap p := by

@@ -9,8 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Circuit.MinimumCircuitSize
 public import CSLibExt.Computability.Complexity.Classes
-public import WantedExt.TheoryOfComputation.CircuitComplexityWanted
+public import CSLibExt.Computability.Complexity.ExponentialTimeWithOracle
 public import WantedExt.TheoryOfComputation.RangeAvoidanceWanted
 
 @[expose] public section
@@ -73,21 +74,6 @@ def ofDescription (d : CircuitDescription) : Option (AvoidInstance Boolean.signa
       if h : outs.length = m then
         some ⟨n, m, ⟨p, fun j => outs[j.val]'(Nat.lt_of_lt_of_eq j.isLt h.symm)⟩⟩
       else none
-
-/-- **Exponential time with an oracle.** For a Boolean oracle $O$ on bitstrings, the class
-$\mathrm{E}^O$ consists of the decision problems $L$ for which there are a natural number $c$
-and polynomial-time next-query and final-decision functions such that, for every bitstring $x$,
-$L(x)$ is true exactly when the `evalOracle` computation with query-length cap $2^{c|x|}$ and
-$2^{c|x|}$ adaptive queries to $O$ from the empty history returns true. This is the analogue
-of `PWithOracle` with exponents linear in $|x|$, as `EXPWithOracle` of
-`Cslib.ConstructiveSeparationWanted` is with polynomial exponents. -/
-def EWithOracle (O : List Bool → Bool) : DecisionComplexityClass :=
-  {L | ∃ c : ℕ,
-    ∃ nextQ : List Bool × List (List Bool × Bool) → List Bool,
-    ∃ final : List Bool × List (List Bool × Bool) → Bool,
-    IsPolyTime nextQ ∧ IsPolyTime final ∧
-    ∀ x : List Bool, L x ↔
-      evalOracle (2 ^ (c * x.length)) nextQ final O x (2 ^ (c * x.length)) [] = true}
 
 /-- **E with an NP oracle.** The class $\mathrm{E}^{\mathrm{NP}}$ consists of the decision
 problems in $\mathrm{E}^O$ (`EWithOracle`) for some oracle $O$ in `NP`. -/

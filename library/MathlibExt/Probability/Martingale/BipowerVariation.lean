@@ -213,18 +213,23 @@ theorem jumpIncrement_mul_succ_eq_zero {ι : Type*} {s : Finset ι} {τ : ι →
   rw [abs_sub_comm, abs_of_pos hpos] at hg
   linarith
 
+/-- If `τ` is injective on a finite set `s` and `a n → 0`, then eventually `a n ≤ |τ k - τ l|`
+for all distinct `k, l ∈ s`. -/
+private lemma eventually_forall_ne_le_abs_sub {ι : Type*} {s : Finset ι} {τ : ι → ℝ}
+    (hτ : Set.InjOn τ s) {a : ℕ → ℝ} (ha : Tendsto a atTop (𝓝 0)) :
+    ∀ᶠ n in atTop, ∀ k ∈ s, ∀ l ∈ s, k ≠ l → a n ≤ |τ k - τ l| := by
+  refine (eventually_all_finset s).2 fun k hk => (eventually_all_finset s).2 fun l hl => ?_
+  by_cases hkl : k = l
+  · exact Eventually.of_forall fun _ h => absurd hkl h
+  · have hpos : 0 < |τ k - τ l| := abs_pos.2 (sub_ne_zero.2 fun h => hkl (hτ hk hl h))
+    filter_upwards [ha.eventually (eventually_le_nhds hpos)] with n hn _ using hn
+
 /-- Finitely many distinct jump times eventually lie in non-adjacent grid cells. -/
 theorem eventually_jumpIncrement_mul_succ_eq_zero {ι : Type*} {s : Finset ι} {τ : ι → ℝ}
     (hτ : Set.InjOn τ s) (ξ : ι → ℝ) :
     ∀ᶠ n : ℕ in atTop, ∀ i, jumpIncrement s τ ξ n i * jumpIncrement s τ ξ n (i + 1) = 0 := by
-  have h : ∀ᶠ n : ℕ in atTop, ∀ k ∈ s, ∀ l ∈ s, k ≠ l → 2 / (n : ℝ) ≤ |τ k - τ l| := by
-    refine (eventually_all_finset s).2 fun k hk => (eventually_all_finset s).2 fun l hl => ?_
-    by_cases hkl : k = l
-    · exact Eventually.of_forall fun _ h => absurd hkl h
-    · have hpos : 0 < |τ k - τ l| := abs_pos.2 (sub_ne_zero.2 fun h => hkl (hτ hk hl h))
-      filter_upwards [(tendsto_const_div_atTop_nhds_zero_nat (2 : ℝ)).eventually
-        (eventually_le_nhds hpos)] with n hn _ using hn
-  filter_upwards [h] with n hn i using jumpIncrement_mul_succ_eq_zero ξ hn i
+  filter_upwards [eventually_forall_ne_le_abs_sub hτ (tendsto_const_div_atTop_nhds_zero_nat 2)]
+    with n hn i using jumpIncrement_mul_succ_eq_zero ξ hn i
 
 /-! ### Pathwise jump robustness -/
 
@@ -250,6 +255,14 @@ private lemma abs_mul_abs_add_sub_le (a b c d : ℝ) :
   rw [abs_sub_le_iff]
   constructor <;> nlinarith [u, l, l2, l3]
 
+/-- For nonnegative `f`, `∑_{i < N} (f i + f (i + 1)) ≤ 2 ∑_{i ≤ N} f i`. -/
+private lemma sum_range_add_shift_le {f : ℕ → ℝ} (hf : ∀ i, 0 ≤ f i) (N : ℕ) :
+    ∑ i ∈ Finset.range N, (f i + f (i + 1)) ≤ 2 * ∑ i ∈ Finset.range (N + 1), f i := by
+  have h1 := Finset.sum_range_succ f N
+  have h2 := Finset.sum_range_succ' f N
+  rw [Finset.sum_add_distrib]
+  linarith [hf N, hf 0]
+
 /-- **Pathwise perturbation bound.** Adding increments `J` to increments `c` bounded by `M`
 moves the bipower variation by at most `2 M ∑ᵢ |J i| + 3 ∑ᵢ |J i| |J (i+1)|`. -/
 theorem abs_bipowerVariation_add_sub_le (c J : ℕ → ℝ) (N : ℕ) {M : ℝ}
@@ -270,12 +283,6 @@ theorem abs_bipowerVariation_add_sub_le (c J : ℕ → ℝ) (N : ℕ) {M : ℝ}
       rw [mul_comm]
       exact mul_le_mul_of_nonneg_right (hM (i + 1) hi') (abs_nonneg _)
     linarith
-  have hs1 : ∑ i ∈ Finset.range N, |J i| ≤ ∑ i ∈ Finset.range (N + 1), |J i| := by
-    rw [Finset.sum_range_succ]
-    linarith [abs_nonneg (J N)]
-  have hs2 : ∑ i ∈ Finset.range N, |J (i + 1)| ≤ ∑ i ∈ Finset.range (N + 1), |J i| := by
-    rw [Finset.sum_range_succ']
-    linarith [abs_nonneg (J 0)]
   unfold bipowerVariation
   rw [← Finset.sum_sub_distrib]
   calc _ ≤ ∑ i ∈ Finset.range N,
@@ -283,10 +290,12 @@ theorem abs_bipowerVariation_add_sub_le (c J : ℕ → ℝ) (N : ℕ) {M : ℝ}
         Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ i ∈ Finset.range N, (M * |J i| + M * |J (i + 1)| + 3 * (|J i| * |J (i + 1)|)) :=
         Finset.sum_le_sum hterm
-    _ = M * (∑ i ∈ Finset.range N, |J i|) + M * (∑ i ∈ Finset.range N, |J (i + 1)|) +
+    _ = M * ∑ i ∈ Finset.range N, (|J i| + |J (i + 1)|) +
           3 * ∑ i ∈ Finset.range N, |J i| * |J (i + 1)| := by
-        simp only [Finset.sum_add_distrib, Finset.mul_sum]
-    _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left hs1 hM0, mul_le_mul_of_nonneg_left hs2 hM0]
+        simp only [Finset.sum_add_distrib, Finset.mul_sum, mul_add]
+    _ ≤ _ := by
+        linarith [mul_le_mul_of_nonneg_left (sum_range_add_shift_le (fun i => abs_nonneg (J i)) N)
+          hM0]
 
 /-- **Pathwise jump robustness.** If the continuous increments are bounded by `M` and any two
 jump times are at least `2/n` apart, adding the jumps moves the bipower variation by at most
@@ -409,16 +418,8 @@ theorem tendstoInMeasure_bipowerVariation_add_jump_sub {m : MeasurableSpace Ω} 
     simp only [Set.mem_iInter] at hω
     simp only [Set.mem_ofPred_eq]
     intro hω'
-    have hev : ∀ᶠ j : ℕ in atTop, ∀ k ∈ Finset.range (K ω), ∀ l ∈ Finset.range (K ω), k ≠ l →
-        1 / ((j : ℝ) + 1) ≤ |τ k ω - τ l ω| := by
-      refine (eventually_all_finset _).2 fun k hk => (eventually_all_finset _).2 fun l hl => ?_
-      by_cases hkl : k = l
-      · exact Eventually.of_forall fun _ h => absurd hkl h
-      · have hpos : 0 < |τ k ω - τ l ω| :=
-          abs_pos.2 (sub_ne_zero.2 fun h => hkl (hω' hk hl h))
-        filter_upwards [tendsto_one_div_add_atTop_nhds_zero_nat.eventually
-          (eventually_le_nhds hpos)] with j hj _ using hj
-    obtain ⟨j, hj⟩ := hev.exists
+    obtain ⟨j, hj⟩ :=
+      (eventually_forall_ne_le_abs_sub hω' tendsto_one_div_add_atTop_nhds_zero_nat).exists
     obtain ⟨k, l, hk, hl, hkl, h⟩ := hω j
     exact absurd (hj k (Finset.mem_range.2 hk) l (Finset.mem_range.2 hl) hkl) (not_le.2 h)
   have hE : Tendsto (fun j => μ (E j)) atTop (𝓝 0) := by
@@ -640,22 +641,13 @@ theorem tendstoInMeasure_bipowerVariation_sub (hmeas : ∀ n i, Measurable (Z n 
   have hw2 : ∑ i ∈ Finset.range (L n), w i ^ 2 ≤ ∑ i ∈ Finset.range (L n + 1), s n i ^ 4 := by
     have hterm : ∀ i ∈ Finset.range (L n), w i ^ 2 ≤ (s n i ^ 4 + s n (i + 1) ^ 4) / 2 :=
       fun i _ => sq_abs_mul_abs_le _ _
-    have hs1 : ∑ i ∈ Finset.range (L n), s n i ^ 4 ≤
-        ∑ i ∈ Finset.range (L n + 1), s n i ^ 4 := by
-      rw [Finset.sum_range_succ]
-      linarith [pow_nonneg (sq_nonneg (s n (L n))) 2, show s n (L n) ^ 4 = (s n (L n) ^ 2) ^ 2
-        by ring]
-    have hs2 : ∑ i ∈ Finset.range (L n), s n (i + 1) ^ 4 ≤
-        ∑ i ∈ Finset.range (L n + 1), s n i ^ 4 := by
-      rw [Finset.sum_range_succ']
-      linarith [pow_nonneg (sq_nonneg (s n 0)) 2, show s n 0 ^ 4 = (s n 0 ^ 2) ^ 2 by ring]
     calc ∑ i ∈ Finset.range (L n), w i ^ 2
         ≤ ∑ i ∈ Finset.range (L n), (s n i ^ 4 + s n (i + 1) ^ 4) / 2 :=
           Finset.sum_le_sum hterm
-      _ = ((∑ i ∈ Finset.range (L n), s n i ^ 4) +
-            ∑ i ∈ Finset.range (L n), s n (i + 1) ^ 4) / 2 := by
-          rw [← Finset.sum_add_distrib, Finset.sum_div]
-      _ ≤ _ := by linarith
+      _ = (∑ i ∈ Finset.range (L n), (s n i ^ 4 + s n (i + 1) ^ 4)) / 2 :=
+          (Finset.sum_div _ _ _).symm
+      _ ≤ _ := by
+          linarith [sum_range_add_shift_le (fun i => Even.pow_nonneg ⟨2, rfl⟩ (s n i)) (L n)]
   have hE := measure_abs_sum_sub_ge_le (hmeas n) (hind n) (hid n) hZ4 w Te hTe (half_pos hε)
   have hO := measure_abs_sum_sub_ge_le (hmeas n) (hind n) (hid n) hZ4 w To hTo (half_pos hε)
   calc μ {x | ε ≤ ‖bipowerVariation (fun i => s n i * Z n i x) (L n) -

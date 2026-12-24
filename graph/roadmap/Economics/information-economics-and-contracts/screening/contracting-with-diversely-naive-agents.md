@@ -4,7 +4,7 @@ A principal offers each of a continuum of agents access to actions $a \in [0, 1]
 
 Facing $t$, an agent chooses $a^v \in \arg\max_a [v(a) - t(a)]$ if his period-2 utility is $v$, and $a^u \in \arg\max_a [u(a) - t(a)]$ if it is $u$; type $\theta$ values $t$ at $\theta[u(a^u) - t(a^u)] + (1 - \theta)[u(a^v) - t(a^v)]$. The principal, expecting the agent to act on $v$, earns $t(a^v) - c(a^v)$, and chooses a menu $\{t_\theta\}_{\theta \in [0, 1]}$ of contracts, one per reported type, to maximize expected profit over feasible menus with integrable profit subject to participation (each type's period-1 value at least $0$) and self-selection. A contract $t_\theta$ is _exploitative_ if $t_\theta(a^v_\theta) > u(a^v_\theta)$: it charges more for the action actually taken than the agent's period-1 willingness to pay.
 
-**Theorem.** In the optimal menu there is a type $\hat\theta \in [0, 1]$ such that $t_\theta$ is exploitative for every $\theta > \hat\theta$ and not exploitative for every $\theta < \hat\theta$.
+**Theorem.** In any feasible menu (dropping continuity/normalization of $u, v$, cost monotonicity, type distribution regularity, and profit optimality is derived here) there is a type $\hat\theta \in [0, 1]$ such that $t_\theta$ is exploitative for every $\theta > \hat\theta$ and not exploitative for every $\theta < \hat\theta$.
 
 ## Sources
 

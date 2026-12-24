@@ -15,3 +15,7 @@
 - [Nonnegative Taylor coefficients place a modulus maximum at one](maximum-at-one-for-nonnegative-taylor-data.md)
 - [When the Poisson and Cauchy integrals of circle data agree](when-poisson-and-cauchy-integrals-reproduce-the-same-circle-data.md)
 - [Holomorphic parameter integrals with a local integrable majorant](holomorphic-integrals-with-local-measure-majorants.md)
+
+## Primitives from contour integrals
+
+- [Vanishing triangle integrals give a primitive by integration along segments](vanishing-triangle-integrals-give-a-primitive-by-integration-along-segments.md)

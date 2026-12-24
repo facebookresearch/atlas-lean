@@ -8,11 +8,21 @@ Primal-dual: when $t$ is assigned to $j$, set $\beta_t = b_{tj}\psi(f_j)$ and ra
 
 ## Depends on
 
-- [The AdWords (online budgeted allocation) problem and its LP relaxation](adwords-problem-and-lp.md)
+- [AdWords instance data](adwords-problem-and-lp.md)
+- [AdWords spending conventions](spend-mode.md)
+- [State of a finite AdWords run](ledger.md)
+- [Settle one query](step.md)
+- [Run a deterministic AdWords policy](run.md)
+- [Bid-to-budget ratio](bid-ratio.md)
+- [Feasible fractions in the AdWords primal LP](lp-relaxation/primal-feasible.md)
+- [Primal AdWords objective](lp-relaxation/primal-objective.md)
 
 ## Proof depends on
 
 - [Greedy is 1/2-competitive for AdWords](adwords-greedy-half-competitive.md)
+- [Feasible prices in the AdWords dual LP](lp-relaxation/dual-feasible.md)
+- [Dual AdWords objective](lp-relaxation/dual-objective.md)
+- [Weak duality for AdWords](lp-relaxation/primal-objective-le-dual-objective.md)
 
 ## Sources
 

@@ -6,4 +6,4 @@ no arc of $D$ joins two distinct chosen vertices in either direction.
 
 ## Sources
 
-- Reinhard Diestel, *Graph Theory*, 6th ed., Theorem 2.5.1 (Gallai–Milgram), p. 55 ([Chapter 2](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch2.pdf)).
+- Reinhard Diestel, *Graph Theory*, 6th ed., Theorem 2.5.1 (Gallai–Milgram), p. 55 (Chapter 2) (not read; unverified).

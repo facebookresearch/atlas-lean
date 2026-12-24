@@ -39,12 +39,12 @@ variable (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ]
 include hX hT in
 /-- A single `n < N` with `s(n + r) - s(n) = d` and `Δ_k^{(r)}(i(n)) = d'` already gives
 `1 / N ≤ r φ³ ℙ(Δ^{(r)} = d, Δ_k^{(r)} = d')` (first part of the lemma). -/
-private lemma inv_le_of_mem_joint {r N k n : ℕ} (hr : 1 ≤ r) (hk : 2 ≤ k) (hn : n < N)
+private lemma inv_le_of_mem_joint {r N k n : ℕ} (hr : 1 ≤ r) (hn : n < N)
     {d d' : ℤ} (hd : ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d)
     (hd' : zeckAdicTruncVariation r k (zeckAdicOfNat n) = d') :
     (1 : ℝ) / N ≤ r * Real.goldenRatio ^ 3 *
       (μ {x | zeckAdicVariation r x = d ∧ zeckAdicTruncVariation r k x = d'}).toReal := by
-  refine le_trans ?_ (zeckAdicVariation_count_le μ hX hT (N := N) hr (by omega) hk d d').1
+  refine le_trans ?_ (zeckAdicVariation_count_le μ hX hT (N := N) (k := k) hr (by omega) d d').1
   have hc : 1 ≤ ({n ∈ Finset.range N |
       ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d ∧
         zeckAdicTruncVariation r k (zeckAdicOfNat n) = d'}).card :=
@@ -58,7 +58,7 @@ include hX hT in
 private lemma inv_le_of_mem {r N n : ℕ} (hr : 1 ≤ r) (hn : n < N) {d : ℤ}
     (hd : ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d) :
     (1 : ℝ) / N ≤ r * Real.goldenRatio ^ 3 * (μ {x | zeckAdicVariation r x = d}).toReal := by
-  refine le_trans ?_ (zeckAdicVariation_count_le μ hX hT (N := N) hr (by omega) le_rfl d 0).2
+  refine le_trans ?_ (zeckAdicVariation_count_le μ hX hT (N := N) (k := 2) hr (by omega) d 0).2
   have hc : 1 ≤ ({n ∈ Finset.range N |
       ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d}).card :=
     Finset.card_pos.2 ⟨n, Finset.mem_filter.2 ⟨Finset.mem_range.2 hn, hd⟩⟩
@@ -69,7 +69,7 @@ private lemma inv_le_of_mem {r N n : ℕ} (hr : 1 ≤ r) (hn : n < N) {d : ℤ}
 -- variation and a truncated variation that differ.
 example : (1 : ℝ) / 3 ≤ 2 * Real.goldenRatio ^ 3 *
     (μ {x | zeckAdicVariation 2 x = 1 ∧ zeckAdicTruncVariation 2 3 x = 0}).toReal := by
-  exact_mod_cast inv_le_of_mem_joint μ hX hT (r := 2) (N := 3) (by norm_num) (by norm_num)
+  exact_mod_cast inv_le_of_mem_joint μ hX hT (r := 2) (N := 3) (by norm_num)
     (by norm_num) variation_two truncVariation_two
 
 -- Second part with `r = 2`, `N = 3`, `d = 1`.
@@ -80,7 +80,7 @@ example : (1 : ℝ) / 3 ≤ 2 * Real.goldenRatio ^ 3 *
 
 -- Corollary: the value `1` of `Δ^{(2)}` together with `Δ_3^{(2)} = 0` has positive measure.
 example : 0 < μ {x | zeckAdicVariation 2 x = 1 ∧ zeckAdicTruncVariation 2 3 x = 0} := by
-  have h := inv_le_of_mem_joint μ hX hT (r := 2) (N := 3) (by norm_num) (by norm_num)
+  have h := inv_le_of_mem_joint μ hX hT (r := 2) (N := 3) (by norm_num)
     (by norm_num) variation_two truncVariation_two
   have hpos : 0 < (μ {x | zeckAdicVariation 2 x = 1 ∧
       zeckAdicTruncVariation 2 3 x = 0}).toReal := by

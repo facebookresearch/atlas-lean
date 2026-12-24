@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/preference-and-group-relative-optimization/plackett-luce.md"}], "id": "af_b3e5ea57efa1e148a8bfcd6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.plackettLuce"}}]}

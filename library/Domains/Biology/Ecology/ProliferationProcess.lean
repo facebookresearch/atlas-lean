@@ -1121,39 +1121,7 @@ private theorem tendsto_selection (S : Finset V) (hS : S ≠ ∅) (v : V) :
     filter_upwards with r
     rw [one_div]
 
-private theorem tendsto_transitionMatrix_atTop [Nonempty V] (hq : IsKernel G q) (S T : Finset V) :
-    Tendsto (fun r => transitionMatrix G q r S T) atTop (𝓝 (redMatrix G q S T)) := by
-  by_cases hS : S = ∅
-  · subst hS
-    have hev : ∀ᶠ r in atTop, transitionMatrix G q r ∅ T = if T = ∅ then 1 else 0 := by
-      filter_upwards [eventually_gt_atTop 0] with r hr
-      exact Matrix.apply_of_absorbing (transitionMatrix_mem_rowStochastic hq hr)
-        (transitionMatrix_empty hq hr) T
-    simp only [redMatrix, Matrix.of_apply, ↓reduceIte]
-    exact tendsto_const_nhds.congr' (hev.mono fun r hr => hr.symm)
-  · simp only [transitionMatrix, redMatrix, Matrix.of_apply, hS, ↓reduceIte]
-    have hlim := tendsto_finsetSum (univ : Finset V) fun v _ =>
-      (tendsto_selection S hS v).mul (tendsto_const_nhds (x :=
-        if v ∈ S then ∑ A ∈ (G.neighborFinset v).powerset, q v A * (if S ∪ A = T then 1 else 0)
-        else ∑ u, dispersal G v u * (if S.erase u = T then 1 else 0)))
-    have hb : (∑ v, (if v ∈ S then (#S : ℝ)⁻¹ else 0) *
-        (if v ∈ S then ∑ A ∈ (G.neighborFinset v).powerset, q v A *
-          (if S ∪ A = T then 1 else 0)
-        else ∑ u, dispersal G v u * (if S.erase u = T then 1 else 0))) =
-        ∑ v ∈ S, (#S : ℝ)⁻¹ * ∑ A ∈ (G.neighborFinset v).powerset, q v A *
-          (if S ∪ A = T then 1 else 0) := by
-      have : ∀ v, (if v ∈ S then (#S : ℝ)⁻¹ else 0) *
-          (if v ∈ S then ∑ A ∈ (G.neighborFinset v).powerset, q v A *
-            (if S ∪ A = T then 1 else 0)
-          else ∑ u, dispersal G v u * (if S.erase u = T then 1 else 0)) =
-          if v ∈ S then (#S : ℝ)⁻¹ * ∑ A ∈ (G.neighborFinset v).powerset, q v A *
-            (if S ∪ A = T then 1 else 0) else 0 := fun v => by
-        split_ifs <;> ring
-      rw [sum_congr rfl fun v _ => this v, sum_ite_mem, univ_inter]
-    rw [hb] at hlim
-    exact hlim
-
--- The same limit for a kernel that varies with `r` and converges.
+-- The limit of the transition matrix for a kernel that varies with `r` and converges.
 private theorem tendsto_transitionMatrix_atTop_of_tendsto [Nonempty V] {qr : ℝ → V → Finset V → ℝ}
     (hk : ∀ᶠ r in atTop, IsKernel G (qr r)) (hlim : ∀ v A, Tendsto (fun r => qr r v A) atTop
       (𝓝 (q v A))) (S T : Finset V) :
@@ -1197,6 +1165,12 @@ private theorem tendsto_transitionMatrix_atTop_of_tendsto [Nonempty V] {qr : ℝ
       rw [sum_congr rfl fun v _ => this v, sum_ite_mem, univ_inter]
     rw [hb] at hlim'
     exact hlim'
+
+-- The same limit for a fixed kernel.
+private theorem tendsto_transitionMatrix_atTop [Nonempty V] (hq : IsKernel G q) (S T : Finset V) :
+    Tendsto (fun r => transitionMatrix G q r S T) atTop (𝓝 (redMatrix G q S T)) :=
+  tendsto_transitionMatrix_atTop_of_tendsto (qr := fun _ => q) (Eventually.of_forall fun _ => hq)
+    (fun _ _ => tendsto_const_nhds) S T
 
 -- On a connected graph, for a kernel `q` that spreads, the chain in which only mutants reproduce
 -- is good.
@@ -1298,37 +1272,6 @@ section LargeFitness
 
 variable {G}
 
--- As the mutant fitness grows, fixation becomes certain and the two times have the same limit.
-private theorem tendsto_atTop_of_kernel [Nonempty V] {q : V → Finset V → ℝ} (hG : G.Connected)
-    (hq : IsKernel G q) (hspread : Spreads G q) {S : Finset V} (hS0 : S ≠ ∅) :
-    Tendsto (fun r => fixationProbFrom (transitionMatrix G q r) S) atTop (𝓝 1) ∧
-      ∃ L, Tendsto (fun r => absorptionTime (transitionMatrix G q r) S) atTop (𝓝 L) ∧
-        Tendsto (fun r => fixationTime (transitionMatrix G q r) S) atTop (𝓝 L) := by
-  have hred := redMatrix_isGood hG hq hspread
-  have hgood : ∀ᶠ r in atTop, IsGood (transitionMatrix G q r) :=
-    (eventually_gt_atTop 0).mono fun r hr => transitionMatrix_isGood hG hq hr
-  obtain ⟨hF, hA, hT⟩ := tendsto_of_fsMatrix (tendsto_transitionMatrix_atTop hq)
-    (fsMatrix_det_ne_zero hred) hgood S
-  have hsolve : ∀ c, fsMatrix (redMatrix G q) *ᵥ ((fsMatrix (redMatrix G q))⁻¹ *ᵥ c) = c := by
-    intro c
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr
-      (fsMatrix_det_ne_zero hred)), Matrix.one_mulVec]
-  have hΦ : ∀ T, ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsFix (redMatrix G q)) T =
-      fixationProbFrom (redMatrix G q) T := fun T =>
-    (fixationProbFrom_eq_of_fsMatrix hred (hsolve _) T).symm
-  have hrhs : rhsCond ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsFix (redMatrix G q)) = rhsAbs := by
-    funext T
-    simp only [rhsCond, rhsAbs]
-    by_cases hT : T = ∅ ∨ T = univ
-    · simp only [hT, ↓reduceIte]
-    · simp only [hT, ↓reduceIte]
-      rw [hΦ T, fixationProbFrom_redMatrix hG hq hspread (fun h => hT (Or.inl h))]
-  have h1 : ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsFix (redMatrix G q)) S = 1 := by
-    rw [hΦ S, fixationProbFrom_redMatrix hG hq hspread hS0]
-  refine ⟨by rwa [h1] at hF, _, hA, ?_⟩
-  have := hT (by rw [h1]; exact one_ne_zero)
-  rwa [hrhs, h1, div_one] at this
-
 -- For a kernel that varies with `r` and converges to `q`, the absorption and fixation times
 -- converge to the absorption time of the process in which only mutants reproduce, with kernel `q`.
 theorem tendsto_atTop_of_tendsto_kernel [Nonempty V] {q : V → Finset V → ℝ}
@@ -1367,6 +1310,30 @@ theorem tendsto_atTop_of_tendsto_kernel [Nonempty V] {q : V → Finset V → ℝ
   refine ⟨by rwa [hτ] at hA, ?_⟩
   have := hT (by rw [h1]; exact one_ne_zero)
   rwa [hrhs, h1, div_one, hτ] at this
+
+-- As the mutant fitness grows, fixation becomes certain and the two times have the same limit.
+private theorem tendsto_atTop_of_kernel [Nonempty V] {q : V → Finset V → ℝ} (hG : G.Connected)
+    (hq : IsKernel G q) (hspread : Spreads G q) {S : Finset V} (hS0 : S ≠ ∅) :
+    Tendsto (fun r => fixationProbFrom (transitionMatrix G q r) S) atTop (𝓝 1) ∧
+      ∃ L, Tendsto (fun r => absorptionTime (transitionMatrix G q r) S) atTop (𝓝 L) ∧
+        Tendsto (fun r => fixationTime (transitionMatrix G q r) S) atTop (𝓝 L) := by
+  have hred := redMatrix_isGood hG hq hspread
+  have hgood : ∀ᶠ r in atTop, IsGood (transitionMatrix G q r) :=
+    (eventually_gt_atTop 0).mono fun r hr => transitionMatrix_isGood hG hq hr
+  obtain ⟨hF, -, -⟩ := tendsto_of_fsMatrix (tendsto_transitionMatrix_atTop hq)
+    (fsMatrix_det_ne_zero hred) hgood S
+  have hsolve : ∀ c, fsMatrix (redMatrix G q) *ᵥ ((fsMatrix (redMatrix G q))⁻¹ *ᵥ c) = c := by
+    intro c
+    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr
+      (fsMatrix_det_ne_zero hred)), Matrix.one_mulVec]
+  have hΦ : ∀ T, ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsFix (redMatrix G q)) T =
+      fixationProbFrom (redMatrix G q) T := fun T =>
+    (fixationProbFrom_eq_of_fsMatrix hred (hsolve _) T).symm
+  have h1 : ((fsMatrix (redMatrix G q))⁻¹ *ᵥ rhsFix (redMatrix G q)) S = 1 := by
+    rw [hΦ S, fixationProbFrom_redMatrix hG hq hspread hS0]
+  obtain ⟨hA, hT⟩ := tendsto_atTop_of_tendsto_kernel hG hq hspread
+    (Eventually.of_forall fun _ => hq) (fun _ _ => tendsto_const_nhds) hS0
+  exact ⟨by rwa [h1] at hF, _, hA, hT⟩
 
 -- The absorption time from a set other than `∅` and `V` is at least `1`.
 theorem one_le_absorptionTime [Nonempty V] {P : Matrix (Finset V) (Finset V) ℝ} (hP : IsGood P)

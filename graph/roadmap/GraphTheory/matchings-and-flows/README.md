@@ -20,3 +20,5 @@ Matchings and factors in graphs, stable matchings, and flows in networks, includ
 - [Kotzig's theorem on bridges and unique perfect matchings](kotzig-bridge/README.md)
 - [Maximum-entropy perfect-matching laws](maximum-entropy/README.md)
 - [Randomly matchable graphs](randomly-matchable/README.md)
+- [Hall's marriage theorem](hall-s-marriage-theorem/README.md)
+- [Matchings in simple graphs](matchings-in-simple-graphs/README.md)

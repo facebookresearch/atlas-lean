@@ -17,7 +17,7 @@ import Mathlib.Data.List.Basic
 
 Exactly four carried-store assignments, one tick per actual write.
 Access-valid aliases are allowed; freshness is a correctness premise only.
-Private carried-store proof facts are adapted from landed U056 Insert.lean.
+The carried-store lemmas are those of `DoublyLinkedList.Insert`.
 Its existing public field theorems will be reused only after actual-return equality.
 No NIL test, allocation, head update, RAM/bit/space or native-time claim.
 -/
@@ -26,49 +26,6 @@ set_option autoImplicit false
 namespace Cslib.Algorithms.Lean.DoublyLinkedList
 open Cslib.Algorithms.Lean
 universe u
-
-private lemma get_set {α : Type u} {n : Nat} (s : Vector α n)
-    (i j : Fin n) (value : α) :
-    (s.set i.val value i.isLt).get j = if i = j then value else s.get j := by
-  change (s.set i.val value i.isLt)[j.val] = if i = j then value else s[j.val]
-  rw [Vector.getElem_set]
-  simp only [Fin.ext_iff]
-
-private lemma allocated_set {α : Type u} {n : Nat} (s : Vector (Option α) n)
-    (i : Fin n) (h : (s.get i).isSome) (value : α) (j : Fin n) :
-    ((s.set i.val (some value) i.isLt).get j).isSome = (s.get j).isSome := by
-  rw [get_set]
-  by_cases hij : i = j
-  · subst j
-    simp only [ite_true, Option.isSome_some]
-    exact h.symm
-  · simp only [hij, ite_false]
-
-private lemma y_next_after_set {α : Type u} {n : Nat}
-    (s : Vector (Option (Node α (Fin n))) n) (x y : Fin n)
-    (hx : (s.get x).isSome) (hy : (s.get y).isSome) :
-    let value := { (s.get x).get hx with next := ((s.get y).get hy).next }
-    let updated := s.set x.val (some value) x.isLt
-    ((updated.get y).get ((allocated_set s x hx value y).trans hy)).next =
-      ((s.get y).get hy).next := by
-  dsimp only
-  by_cases hxy : x = y
-  · subst y
-    simp only [get_set, ite_true, Option.get_some]
-  · simp only [get_set, hxy, ite_false]
-
-private lemma y_next_after_prev {α : Type u} {n : Nat}
-    (s : Vector (Option (Node α (Fin n))) n) (x y : Fin n)
-    (hx : (s.get x).isSome) (hy : (s.get y).isSome) :
-    let value := { (s.get x).get hx with prev := some y }
-    let updated := s.set x.val (some value) x.isLt
-    ((updated.get y).get ((allocated_set s x hx value y).trans hy)).next =
-      ((s.get y).get hy).next := by
-  dsimp only
-  by_cases hxy : x = y
-  · subst y
-    simp only [get_set, ite_true, Option.get_some]
-  · simp only [get_set, hxy, ite_false]
 
 /-- **Sentinel list insertion (LIST-INSERT′).** Let $S$ be a store of $n$ cells, each empty or
 holding a node, in which the cells $x$ and $y$ are allocated, the next pointer of $y$ is not
@@ -97,8 +54,8 @@ public def sentinelInsert {α : Type u} {n : Nat}
   have hy2 := (allocated_set store1 x hx1 prevX y).trans hy1
   let currentY2 := (store2.get y).get hy2
   have nextPreserved : currentY2.next = oldY.next :=
-    (y_next_after_prev store1 x y hx1 hy1).trans
-      (y_next_after_set store x y hx hy)
+    (next_get_set_prev_of_isSome store1 x y hx1 hy1).trans
+      (next_get_set_next_of_isSome store x y hx hy)
   have hn2 : currentY2.next.isSome := by rw [nextPreserved]; exact hn
   let z := currentY2.next.get hn2
   have he : oldY.next = some z :=
@@ -113,26 +70,6 @@ public def sentinelInsert {α : Type u} {n : Nat}
   TimeM.tick 1
   pure (store3.set y.val
     (some { (store3.get y).get hy3 with next := some x }) y.isLt)
-
-private lemma set_map_get {α : Type u} {n : Nat} (s : Vector (Option α) n)
-    (i : Fin n) (h : (s.get i).isSome) (f : α → α) :
-    s.set i.val (some (f ((s.get i).get h))) i.isLt =
-      s.set i.val ((s.get i).map f) i.isLt := by
-  exact congrArg (fun value => s.set i.val value i.isLt)
-    (congrArg (Option.map f) (Option.some_get h))
-
-private lemma first_two_store {α : Type u} {n : Nat}
-    (store : Vector (Option (Node α (Fin n))) n) (x y : Fin n)
-    (hx : (store.get x).isSome) (hy : (store.get y).isSome) :
-    let nextX := { (store.get x).get hx with next := ((store.get y).get hy).next }
-    let store1 := store.set x.val (some nextX) x.isLt
-    let hx1 := (allocated_set store x hx nextX x).trans hx
-    store1.set x.val (some { (store1.get x).get hx1 with prev := some y }) x.isLt =
-      store.set x.val
-        (some { (store.get x).get hx with
-          next := ((store.get y).get hy).next, prev := some y }) x.isLt := by
-  dsimp only
-  simp only [get_set, ite_true, Option.get_some, Vector.set_set]
 
 @[expose] public section
 
@@ -183,7 +120,8 @@ public theorem sentinelInsert_ret {α : Type u} {n : Nat}
   have hy2 := (allocated_set store1 x hx1 prevX y).trans hy1
   let currentY2 := (store2.get y).get hy2
   have hp : currentY2.next = oldY.next :=
-    (y_next_after_prev store1 x y hx1 hy1).trans (y_next_after_set store x y hx hy)
+    (next_get_set_prev_of_isSome store1 x y hx1 hy1).trans
+      (next_get_set_next_of_isSome store x y hx hy)
   have hn2 : currentY2.next.isSome := by rw [hp]; exact hn
   let z := oldY.next.get hn
   have hOld : oldY.next = some z := (Option.some_get hn).symm
@@ -198,7 +136,7 @@ public theorem sentinelInsert_ret {α : Type u} {n : Nat}
   have hy3 := (allocated_set store2 z hz2 newZ y).trans hy2
   let updated := store.set x.val (some { (store.get x).get hx with
     next := oldY.next, prev := some y }) x.isLt
-  have hS2 : store2 = updated := first_two_store store x y hx hy
+  have hS2 : store2 = updated := set_set_next_prev store x y hx hy
   let backlinked := updated.set z.val
     ((updated.get z).map fun (node : Node α (Fin n)) => { node with prev := some x })
     z.isLt

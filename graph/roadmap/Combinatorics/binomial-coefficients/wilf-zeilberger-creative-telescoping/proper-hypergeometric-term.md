@@ -23,5 +23,5 @@ The term $F(n, k)$ is **well-defined** at $(n, k)$ whenever no numerator factori
 ## Sources
 
 - H. S. Wilf and D. Zeilberger, "An algorithmic proof theory for hypergeometric (ordinary and '$q$') multisum/integral identities," *Invent. Math.* 108 (1992), 575–633 (§2–§3), <https://doi.org/10.1007/BF02100618>.
-- M. Petkovšek, H. S. Wilf, and D. Zeilberger, *A = B*, A K Peters (1996), Chapter 4 (§4.4, Definition 4.4.1), <https://www2.math.upenn.edu/~wilf/AeqB.html>.
+- M. Petkovšek, H. S. Wilf, and D. Zeilberger, *A = B*, A K Peters (1996), Chapter 4 (§4.4, the definition with equation (4.4.1), p. 64), <https://www2.math.upenn.edu/~wilf/AeqB.html>.
 - M. Kauers and P. Paule, *The Concrete Tetrahedron*, Springer (2011), Chapter 5 (§5.5), <https://doi.org/10.1007/978-3-7091-0445-3>.

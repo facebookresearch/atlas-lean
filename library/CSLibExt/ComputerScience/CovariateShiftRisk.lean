@@ -25,12 +25,12 @@ The target risk of a fixed predictor equals its source risk weighted by the inpu
 ratio.
 
 * `integral_loss_eq_integral_density_ratio_mul` (**importance-weighted risk**): for source
-  and target feature probability laws with measurable densities `pX`, `qX` against
-  Lebesgue measure, with the target law absolutely continuous with respect to the source
-  law and with Markov conditional label laws agreeing `QX`-almost everywhere, the
-  target mean of a nonnegative loss with measurable predictor and measurable composed
-  loss, integrable under the target joint law, equals its source mean weighted by
-  `qX / pX`.
+  and target feature probability laws with measurable finite nonnegative densities `pX`, `qX`
+  against Lebesgue measure, with `QX ≪ PX` and Markov conditional label laws agreeing
+  `QX`-almost everywhere, the totalized real Bochner integral of any loss `ℓ(x, y, f(x))`
+  under the target joint law equals its totalized real Bochner integral under the source
+  joint law weighted by `qX / pX` (set to `0` where `pX = 0`, and returning `0` if either
+  integrand is not integrable).
 
 ## References
 
@@ -90,18 +90,15 @@ private theorem withDensity_density_ratio {α : Type*} [MeasurableSpace α]
   rw [hPX, hQX, ← withDensity_mul _ hpE hwE]
   exact (withDensity_congr_ae hmul).symm
 
--- The hypotheses `hf`, `hL`, `hL0` and `hLfinite` belong to the wanted statement and are
--- kept, but the proof does not use them: the identity follows from the change of measure in
--- `integral_weight_mul` applied to the joint laws. The unused-variables linter is off for
--- this reason.
-set_option linter.unusedVariables false in
 /-- **Importance-weighted risk under covariate shift.** Let `PX` and `QX` be source and
-target probability laws on real feature vectors, with finite nonnegative density versions
-`pX` and `qX` relative to Lebesgue measure. Let `κP` and `κQ` be their conditional binary
-label laws, so the joint laws are `PX ⊗ₘ κP` and `QX ⊗ₘ κQ`. Assume `QX ≪ PX` and that
-the conditional laws agree `QX`-almost everywhere. For a fixed measurable predictor `f`,
-suppose the composed loss `ℓ(x, y, f(x))` is measurable, nonnegative, and integrable under
-the target joint law. Its target mean equals its source mean weighted by `qX(x) / pX(x)`.
+target probability laws on real feature vectors, with measurable finite nonnegative density
+versions `pX` and `qX` relative to Lebesgue measure. Let `κP` and `κQ` be their Markov
+conditional binary label laws, so the joint laws are `PX ⊗ₘ κP` and `QX ⊗ₘ κQ`. Assume
+`QX ≪ PX` and that the conditional laws agree `QX`-almost everywhere. For any predictor `f`
+and real-valued loss `ℓ`, the totalized real Bochner integral of `ℓ(x, y, f(x))` under the
+target joint law equals its totalized real Bochner integral under the source joint law
+weighted by `qX(x) / pX(x)` (taking the ratio to be `0` where `pX(x) = 0`, and taking a
+Bochner integral to be `0` when its integrand is not integrable).
 
 The labels `Fin 2` represent `{0, 1}`. Nonnegative real densities are finite versions of
 the densities; changes on Lebesgue-null sets do not change either feature law. Division
@@ -115,18 +112,15 @@ M. Sugiyama, M. Krauledat and K.-R. Müller, *Covariate Shift Adaptation by Impo
 Weighted Cross Validation*, JMLR 8 (2007), §2.1, equations (1)–(3), and §3, proof of Lemma 1,
 <https://www.jmlr.org/papers/volume8/sugiyama07a/sugiyama07a.pdf>. -/
 public theorem integral_loss_eq_integral_density_ratio_mul {d : ℕ}
-    {Prediction : Type*} [MeasurableSpace Prediction]
+    {Prediction : Type*}
     (PX QX : Measure (Fin d → ℝ)) [IsProbabilityMeasure PX] [IsProbabilityMeasure QX]
     (pX qX : (Fin d → ℝ) → ℝ≥0) (hpX : Measurable pX) (hqX : Measurable qX)
     (hPX : PX = volume.withDensity (fun x ↦ (pX x : ℝ≥0∞)))
     (hQX : QX = volume.withDensity (fun x ↦ (qX x : ℝ≥0∞)))
     (hac : QX ≪ PX) (κP κQ : Kernel (Fin d → ℝ) (Fin 2))
     [IsMarkovKernel κP] [IsMarkovKernel κQ] (hcov : κP =ᵐ[QX] κQ)
-    (f : (Fin d → ℝ) → Prediction) (hf : Measurable f)
-    (ℓ : (Fin d → ℝ) → Fin 2 → Prediction → ℝ)
-    (hL : Measurable (fun z : (Fin d → ℝ) × Fin 2 ↦ ℓ z.1 z.2 (f z.1)))
-    (hL0 : ∀ z : (Fin d → ℝ) × Fin 2, 0 ≤ ℓ z.1 z.2 (f z.1))
-    (hLfinite : Integrable (fun z ↦ ℓ z.1 z.2 (f z.1)) (QX ⊗ₘ κQ)) :
+    (f : (Fin d → ℝ) → Prediction)
+    (ℓ : (Fin d → ℝ) → Fin 2 → Prediction → ℝ) :
     ∫ z, ℓ z.1 z.2 (f z.1) ∂(QX ⊗ₘ κQ) =
       ∫ z, ((qX z.1 / pX z.1 : ℝ≥0) : ℝ) * ℓ z.1 z.2 (f z.1) ∂(PX ⊗ₘ κP)
     := by

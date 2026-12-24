@@ -4,9 +4,7 @@ Deciding whether a program, given with a safe size-change graph for each of its 
 
 ## Expansion
 
-This page becomes ready once these prerequisites are stated and checked:
-
-- Membership in PSPACE and PSPACE-hardness, checked against the proofs in C. S. Lee, N. D. Jones and A. M. Ben-Amram, "The size-change principle for program termination", *POPL 2001* (source check)
+- Check and link the reductions that transfer PSPACE membership and hardness between programs with a designated entry function and explicit graph sets with unrestricted starting points.
 
 ## Depends on
 
@@ -16,6 +14,9 @@ This page becomes ready once these prerequisites are stated and checked:
 ## Proof depends on
 
 - [Closure characterization of size-change termination](closure-characterization-of-size-change-termination.md)
+- [The size-change decision problem for graph sets](size-change-decision-problem.md)
+- [Size-change termination is in PSPACE](size-change-termination-in-pspace.md)
+- [Size-change termination is PSPACE-hard](size-change-termination-pspace-hard.md)
 
 ## Sources
 

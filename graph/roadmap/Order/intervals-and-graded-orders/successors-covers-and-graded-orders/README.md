@@ -2,6 +2,7 @@
 
 Covering relations, successor and predecessor orders, graded orders, heights and the Krull dimension of an order, relation series and König's lemma.
 
+- [Reversing a preorder preserves its Krull dimension](reversing-a-preorder-preserves-its-krull-dimensi/README.md)
 - [Maximal chains and Hasse paths](maximal-chains-and-hasse-paths/README.md)
 - [Maximal chains from weak covering steps](maximal-chains-from-weak-covering-steps/README.md)
 - [Covers among finite subsets](covers-among-finite-subsets/README.md)

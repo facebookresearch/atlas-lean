@@ -13,7 +13,7 @@ Only the finite dilation $U(s)$ is applied to the eigenfunction: no assumption t
 
 ## Proof depends on
 
-- [Two scaling weights of the Coulomb Hamiltonian](two-scaling-weights-of-the-coulomb-hamiltonian.md): the free domain is invariant under every dilation.
+- [Dilation of the free Laplacian on its Sobolev domain](free-scaling-on-the-sobolev-domain.md): the free domain is invariant under every dilation.
 - [The unitary dilation group and its generator](the-unitary-dilation-group-and-its-generator.md): $U(-s)=U(s)^*$; symmetry of $H$ on $D(H)$ makes an eigenvalue real, so the two eigenvalue terms in (10.11) cancel.
 
 ## Expansion

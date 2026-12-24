@@ -1,6 +1,6 @@
 # Unique cost-minimizing Cobb–Douglas bundle
 
-For finitely many inputs, let $A > 0$, exponents $a_i > 0$ with $\sum_i a_i = 1$, input prices $w_i > 0$ and an output level $q > 0$. Write
+For finitely many inputs, let $A > 0$, exponents $a_i > 0$ with $\sum_i a_i = 1$, input prices $w_i > 0$ and an output level $q \in \mathbb{R}$. Write
 
 $$c(w, q) = \frac{q}{A} \prod_i \Bigl(\frac{w_i}{a_i}\Bigr)^{a_i}$$
 

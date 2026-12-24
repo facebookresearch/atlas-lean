@@ -40,8 +40,8 @@ of maximum depth leaves a binary (resp. perfect binary) tree (`IsFloral`, `IsPer
 define the *natural labelling* of a P-unsaturated perfect floral tree (`naturalLabelling`). They
 prove that the natural labelling is a design for the tree's structure, and that every
 P-unsaturated floral tree has a design read off a labelled subtree (`IsPruning`) of such a
-labelling; this is stated in
-`WantedExt.Biology.ComputationalBiology.CombinatorialRNADesignWanted`.
+labelling; this is proved in
+`Domains.Biology.ComputationalBiology.CombinatorialRNADesignFloral`.
 
 ## Main definitions
 

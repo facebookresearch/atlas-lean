@@ -25,18 +25,19 @@ open MeasureTheory intervalIntegral
 
 namespace MathlibExt.Biology.Epidemiology.IncidenceObservation.Intensity
 
-set_option linter.unusedVariables false in
 /-- **Interval incidence intensity is nonnegative.** For an ordered
-window `a ≤ b`, reporting fraction `rho ∈ [0, 1]`, `beta ≥ 0`,
+window `a ≤ b`, reporting factor `rho ≥ 0`, `beta ≥ 0`,
 population `N > 0`, nonnegative continuous `S, I` and background
 `background ≥ 0`, the real interval intensity
 `rho * (∫ t in a..b, beta * S t * I t / N) + background * (b - a)`
 is nonnegative, hence packages as an `NNReal` reporting intensity.
+Continuity of `S` and `I` is retained so the interval integral is well defined
+even though Mathlib's totalized Bochner integral lets the proof avoid them.
 Prevalence `I(t)` is not interval incidence. -/
 lemma incidence_nonneg {beta rho background N a b : ℝ}
-    (hbeta : 0 ≤ beta) (hrho0 : 0 ≤ rho) (hrho1 : rho ≤ 1)
+    (hbeta : 0 ≤ beta) (hrho0 : 0 ≤ rho)
     (hN : 0 < N) (hbg : 0 ≤ background) (hab : a ≤ b)
-    {S I : ℝ → ℝ} (hS : Continuous S) (hI : Continuous I)
+    {S I : ℝ → ℝ} (_hS : Continuous S) (_hI : Continuous I)
     (hSnn : ∀ t, 0 ≤ S t) (hInn : ∀ t, 0 ≤ I t) :
     0 ≤ rho * (∫ t in a..b, beta * S t * I t / N) + background * (b - a) := by
   have hInt : 0 ≤ ∫ t in a..b, beta * S t * I t / N := by

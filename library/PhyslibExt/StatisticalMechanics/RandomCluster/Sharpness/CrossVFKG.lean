@@ -19,7 +19,7 @@ The step-to-step recursion for the cross term of the adaptive coupling and the c
 
 ## i. Overview
 
-`cvf_cross_succ` expresses the cross term at step `t + 1` through step `t`. `cvf_Cross41` is a
+`cvf_cross_succ_eq` expresses the cross term at step `t + 1` through step `t`. `cvf_Cross41` is a
 hypothesis predicate; it follows from marginal monotonicity (`cvf_Cross41_of_margMono`) or from a
 constant switch for monotonic measures (`cvf_Cross41_const_switch`). `cvf_tailCondLaw_of_cross41`
 derives the tail conditional law from it. This file is one step of the OSSS chain for monotonic
@@ -129,13 +129,6 @@ lemma cvf_cross_succ_eq (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) 
   have hcμ : c = Lindeberg.mean μ (Lindeberg.coord e) := by rw [← hM₂const, hM₂mean]
   rw [hcross, hpull, hM₁mean, hcμ]
 
-lemma cvf_cross_succ (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1)
-    {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ} (hfC : ∀ ω, |f ω| ≤ 1)
-    (t : ℕ) (htn : t < n) (A : {i : Fin n // (i : ℕ) < t} → ℝ) :
-    Lindeberg.mean μ f * Lindeberg.mean μ (Lindeberg.coord ((σ : Fin n → E) ⟨t, htn⟩))
-      ≤ ∫ B, fiberCross μ σ f ((σ : Fin n → E) ⟨t, htn⟩) t (t+1) (acp_join t A B) ∂(ubfTail n t) :=
-  le_of_eq (cvf_cross_succ_eq μ hpos hμ1 σ hfC t htn A).symm
-
 /-! ## B. Cross41 and the tail law -/
 
 /-- The proposition that at step `t`, with the first `t` uniform labels fixed to `A` and the others
@@ -178,7 +171,7 @@ lemma cvf_tailCondLaw_of_cross41 {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact atl_diag_of_MP μ hpos hμ1 σ hfC e t t A (tsc_tailSelMP_at_s_eq_t μ σ f t A)
   · exact atl_diag_of_MP μ hpos hμ1 σ hfC e t (t+1) A (sp1_tailSelMP μ σ f t htn A)
-  · exact cvf_cross_succ μ hpos hμ1 σ hfC t htn A
+  · exact le_of_eq (cvf_cross_succ_eq μ hpos hμ1 σ hfC t htn A).symm
   · exact hCross41 t htn A
 
 end AdaptDisintegration

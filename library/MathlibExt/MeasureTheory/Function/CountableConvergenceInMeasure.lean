@@ -36,7 +36,7 @@ $f_i(x)$ converges to $g(x)$ along that filter. Neither countability of $X$ nor 
 of the measure is assumed.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §10.2,
-Exercise 10.9, p. 88. -/
+Exercise 10.9, p. 88 (not read; unverified). -/
 theorem TendstoInMeasure.tendsto_at_pos_singleton {f : ι → X → Y} {g : X → Y} {l : Filter ι}
     (h : TendstoInMeasure μ f l g) {x : X} (hx : μ {x} ≠ 0) :
     Tendsto (fun i ↦ f i x) l (𝓝 (g x)) := by
@@ -52,7 +52,7 @@ zero. Then there is a measurable null set outside which $f_n(x)\to g(x)$ for the
 sequence. There is no bound on the total mass of $X$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §10.2,
-Exercise 10.9, p. 88; §10.1, Definition 10.1, p. 83. -/
+Exercise 10.9, p. 88; §10.1, Definition 10.1, p. 83 (not read; unverified). -/
 theorem exists_null_exception_of_countable_convergence_in_measure [Countable X]
     {f : ℕ → X → ℝ} {g : X → ℝ} (hf : ∀ n, Measurable (f n)) (hg : Measurable g)
     (h : ∀ a : ℝ, 0 < a → Tendsto (fun n ↦ μ {x | a < |f n x - g x|}) atTop (𝓝 0)) :
@@ -76,7 +76,7 @@ to an extended pseudometric space, convergence in counting measure along a filte
 equivalent to uniform convergence on $X$ along the same filter. The domain can be uncountable.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §10.2,
-Exercise 10.9, p. 88. -/
+Exercise 10.9, p. 88 (not read; unverified). -/
 theorem tendstoInMeasure_count_iff_uniform [MeasurableSingletonClass X] {f : ι → X → Y}
     {g : X → Y} {l : Filter ι} : TendstoInMeasure Measure.count f l g ↔ TendstoUniformly f g l := by
   rw [EMetric.tendstoUniformly_iff]

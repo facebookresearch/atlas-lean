@@ -11,8 +11,8 @@ Its norm axiom is $\|x\|=\sqrt{\|\langle x,x\rangle_A\|}$.
 
 ## Remarks
 
-When $A$ is a nonunital star ring and its star operation is compatible with
-complex scalars (`StarModule ℂ A`), conjugate linearity in the first variable
+When $A$ is a not necessarily unital star ring and its star operation is compatible
+with complex scalars (`StarModule ℂ A`), conjugate linearity in the first variable
 follows from star symmetry and complex linearity in the second:
 $\langle z\mathbin\bullet x,y\rangle_A=\overline z\mathbin\bullet\langle x,y\rangle_A$.
 This is the separate Mathlib lemma

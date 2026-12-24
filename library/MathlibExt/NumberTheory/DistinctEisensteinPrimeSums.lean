@@ -183,9 +183,10 @@ private lemma extend_interval {M : Type*} [AddCommMonoid M]
   exact ⟨S, fun w hw => (hS w hw).1, hsum⟩
 
 /-- **Lemma 1** (analogue of Kløve's lemma): let `H ⊆ E`
-contain the distinct positive integers `x₁, x₂, …` with
-`x_{n+1} ≤ 2 x_n`. If, for fixed `b`, every `m + bω` with
-`a < m ≤ a + x₁` is a sum of distinct elements of
+contain the distinct natural numbers `x₁, x₂, …` with
+`x_{n+1} ≤ 2 x_n`; they are positive, since a zero term would force the next term to be zero
+too (the source assumes positive integers; this is derived here). If, for fixed `b`, every
+`m + bω` with `a < m ≤ a + x₁` is a sum of distinct elements of
 `H \ X`, then every `m + bω` with `m > a` is a sum of
 distinct elements of `H`. The sequence is indexed from
 `0` (`x 0 = x₁`).
@@ -195,12 +196,16 @@ Eisenstein Primes", INTEGERS 24 (2024), Article A57,
 Lemma 1. -/
 theorem sum_distinct_of_doubling_seq_real
     (H : Set (ℕ × ℕ)) (x : ℕ → ℕ) (hinj : Function.Injective x)
-    (hpos : ∀ n, 0 < x n) (hdouble : ∀ n, x (n + 1) ≤ 2 * x n)
+    (hdouble : ∀ n, x (n + 1) ≤ 2 * x n)
     (hxH : ∀ n, (x n, 0) ∈ H) (a b : ℕ)
     (hbase : ∀ m, a < m → m ≤ a + x 0 →
       ∃ S : Finset (ℕ × ℕ), (↑S ⊆ H \ Set.range (fun n => (x n, 0))) ∧
         ∑ z ∈ S, z = (m, b)) :
     ∀ m, a < m → ∃ S : Finset (ℕ × ℕ), ↑S ⊆ H ∧ ∑ z ∈ S, z = (m, b) := by
+  -- Positivity: a zero term would force the next term to be zero too, against injectivity.
+  have hpos : ∀ n, 0 < x n := fun n => Nat.pos_of_ne_zero fun h0 => by
+    have h1 : x (n + 1) = 0 := by have := hdouble n; omega
+    exact Nat.succ_ne_self n (hinj (h1.trans h0.symm))
   have hseeds (k : ℕ) (hk : a < k) (hle : k ≤ a + x 0) :
       SumFrom (fun z => z ∈ H ∧ ∀ i, z ≠ (x i, 0)) (k, b) := by
     obtain ⟨S, hS, hsum⟩ := hbase k hk hle
@@ -216,8 +221,9 @@ theorem sum_distinct_of_doubling_seq_real
 
 /-- **Corollary 1**: the same with the roles of the
 coordinates exchanged: let `H ⊆ E` contain `y₁ω, y₂ω, …`
-(the pairs `(0, y_n)`) for distinct positive integers
-`y_n` with `y_{n+1} ≤ 2 y_n`, and let `Y` be the set of
+(the pairs `(0, y_n)`) for distinct natural numbers
+`y_n` with `y_{n+1} ≤ 2 y_n` (positive as in the source, since a zero term would force the
+next term to be zero too; this is derived here), and let `Y` be the set of
 these `y_nω`. If, for fixed `a`, every `a + mω` with
 `b < m ≤ b + y₁` is a sum of distinct elements of
 `H \ Y`, then every `a + mω` with `m > b` is a sum of
@@ -229,12 +235,16 @@ Eisenstein Primes", INTEGERS 24 (2024), Article A57,
 Corollary 1. -/
 theorem sum_distinct_of_doubling_seq_omega
     (H : Set (ℕ × ℕ)) (y : ℕ → ℕ) (hinj : Function.Injective y)
-    (hpos : ∀ n, 0 < y n) (hdouble : ∀ n, y (n + 1) ≤ 2 * y n)
+    (hdouble : ∀ n, y (n + 1) ≤ 2 * y n)
     (hyH : ∀ n, (0, y n) ∈ H) (a b : ℕ)
     (hbase : ∀ m, b < m → m ≤ b + y 0 →
       ∃ S : Finset (ℕ × ℕ), (↑S ⊆ H \ Set.range (fun n => (0, y n))) ∧
         ∑ z ∈ S, z = (a, m)) :
     ∀ m, b < m → ∃ S : Finset (ℕ × ℕ), ↑S ⊆ H ∧ ∑ z ∈ S, z = (a, m) := by
+  -- Positivity: a zero term would force the next term to be zero too, against injectivity.
+  have hpos : ∀ n, 0 < y n := fun n => Nat.pos_of_ne_zero fun h0 => by
+    have h1 : y (n + 1) = 0 := by have := hdouble n; omega
+    exact Nat.succ_ne_self n (hinj (h1.trans h0.symm))
   have hseeds (k : ℕ) (hk : b < k) (hle : k ≤ b + y 0) :
       SumFrom (fun z => z ∈ H ∧ ∀ i, z ≠ (0, y i)) (a, k) := by
     obtain ⟨S, hS, hsum⟩ := hbase k hk hle

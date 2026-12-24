@@ -5,7 +5,7 @@ Concept satisfiability under a global ontology for the modal free description lo
 - [Concepts of the one-variable modal logic with the elsewhere quantifier](ml-diff-concepts.md)
 - [Global-ontology satisfiability of ML_Diff reduces to modal ALCO with the universal role](ml-diff-reduces-to-modal-alco-u.md)
 - [Global-ontology satisfiability of ML_Diff over Kⁿ frames with constant domains is undecidable](ml-diff-global-ontology-undecidable-over-k-n.md)
-- [Global-ontology satisfiability for modal ALCO with the universal role over Kⁿ frames is undecidable](k-n-alco-u-global-ontology-undecidable.md)
+- [Global-ontology satisfiability for modal ALCO with the universal role over Kⁿ frames is undecidable](k-n-alco-u-global-ontology-satisfiability-undecidable.md)
 - [Global-ontology satisfiability for modal ALCO with the universal role over S5ⁿ frames is undecidable](s5-n-alco-u-global-ontology-undecidable.md)
 
 Artale, Kontchakov, Mazzullo and Wolter derive the case of all frames from the undecidability of the logic with the elsewhere quantifier over the same frames, which they credit to Hampson and Kurucz, and say that the case of equivalence relations follows similarly. For frames with n equivalence relations, constant and expanding domains give the same problem.

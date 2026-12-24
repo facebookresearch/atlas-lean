@@ -46,8 +46,8 @@ Containment is read at the level of assignments, as that module's `Contained` re
 `Q(D) ⊆ Q'(D)`: every satisfying assignment of a conjunctive query of `U₁` produces a head tuple
 that some conjunctive query of `U₂` produces under some satisfying assignment. "Over one schema"
 is the condition that every relation name occurs with one arity in all the queries; every head
-variable of a query also occurs in its body (range restriction), as in the existing statement
-`WantedExt.Complexity.NPComplete.ConjunctiveQueryContainmentWanted`.
+variable of a query also occurs in its body (range restriction), as in
+`CSLibExt.Complexity.NPComplete.ConjunctiveQueryContainmentDefs`.
 
 Sagiv and Yannakakis show that `U₁ ⊆ U₂` exactly when each `Qᵢ` is contained in some `Q'ⱼ`,
 which with the Chandra-Merlin homomorphism theorem puts the problem in NP; the special case

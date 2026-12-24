@@ -14,4 +14,4 @@ this loses nothing.
 
 ## Sources
 
-- Anji Dong, Katerina Saettone, Kendra Song and Alexandru Zaharescu, *An Equidistribution Result for Differences Associated with Square Pyramidal Numbers*, Journal of Integer Sequences 29 (2026), Article 26.5.5, Lemma 4 (`jis-2026-26.5.5-lem-4`), quoted there from Kuipers and Niederreiter, *Uniform Distribution of Sequences*, Thm. 2.7.
+- Anji Dong, Katerina Saettone, Kendra Song and Alexandru Zaharescu, *An Equidistribution Result for Differences Associated with Square Pyramidal Numbers*, Journal of Integer Sequences 29 (2026), Article 26.5.5, Lemma 4 (`jis-2026-26.5.5-lem-4`) (not read; unverified), quoted there from Kuipers and Niederreiter, *Uniform Distribution of Sequences*, Thm. 2.7 (not read; unverified).

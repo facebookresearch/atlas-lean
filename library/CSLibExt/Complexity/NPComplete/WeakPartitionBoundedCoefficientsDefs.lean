@@ -16,9 +16,9 @@ public import CSLibExt.Complexity.NPComplete.WeakPartitionDefs
 /-!
 # WEAK PARTITION with coefficients bounded by a fixed K: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.WeakPartitionBoundedCoefficientsWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+These are the definitions of WEAK PARTITION with coefficients bounded by a fixed `K` used by
+`CSLibExt.Complexity.NPComplete.WeakPartitionBoundedCoefficientsHardness` and
+`CSLibExt.Complexity.NPComplete.WeakPartitionBoundedCoefficientsMemNP`.
 
 Fix a positive integer `K`.
 INSTANCE: a finite set `A = {a₁, …, aₙ}` and a size `s(a) ∈ ℤ⁺` for each `a ∈ A`.

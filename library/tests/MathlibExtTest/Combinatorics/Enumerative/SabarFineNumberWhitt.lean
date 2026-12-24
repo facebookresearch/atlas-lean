@@ -16,10 +16,10 @@ open MetaMathlibExt
 
 -- At the lower endpoint the negative correction cancels Whitt's value.
 example : whittGeneralizedCatalan 2 2 = 3 := by
-  rw [eq_sub_of_add_eq (two_pow_mul_fineNumber_eq_whittGeneralizedCatalan 1 (by decide)).symm]
+  rw [eq_sub_of_add_eq (two_pow_mul_fineNumber_eq_whittGeneralizedCatalan 1).symm]
   decide +kernel
 
 -- At the next index the positive correction adds to Whitt's value.
 example : whittGeneralizedCatalan 2 3 = 13 := by
-  rw [eq_sub_of_add_eq (two_pow_mul_fineNumber_eq_whittGeneralizedCatalan 2 (by decide)).symm]
+  rw [eq_sub_of_add_eq (two_pow_mul_fineNumber_eq_whittGeneralizedCatalan 2).symm]
   decide +kernel

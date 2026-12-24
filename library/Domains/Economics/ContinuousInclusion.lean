@@ -24,9 +24,9 @@ intersection property at a point, and the continuous inclusion property at a poi
 
 ## References
 
-* W. He and N. C. Yannelis, "Existence of Walrasian equilibria with discontinuous, non-ordered,
-  interdependent and price-dependent preferences", Economic Theory 61(3):497–513, 2016,
-  Section 2 and Definition 1.
+* [W. He and N. C. Yannelis, *Existence of Walrasian equilibria with discontinuous,
+  non-ordered, interdependent and price-dependent preferences*
+  (§2, Definition 1 and Remark 1, pp. 498–499)][heYannelis2016walrasian].
 -/
 
 @[expose] public section
@@ -77,5 +77,28 @@ def continuousInclusionProperty
       have _ : T2Space X := inferInstance
       have _ : T2Space Y := inferInstance
       exact ⟨Iff.rfl, Iff.rfl⟩⟩
+
+/-- **Continuous inclusion from local intersection.** Let `ψ : X → Set Y` be a correspondence
+between Hausdorff real topological vector spaces. If some point of `Y` belongs to every `ψ z`
+on an open neighborhood of `x`, then `ψ` has the continuous inclusion property at `x`: on an
+open neighborhood `O` of `x` it admits a nonempty-valued subcorrespondence whose pointwise
+convex hull has closed graph in `O × Y`.
+
+Source: [W. He and N. C. Yannelis, *Existence of Walrasian equilibria with discontinuous,
+non-ordered, interdependent and price-dependent preferences*
+(§2, Remark 1, p. 499)][heYannelis2016walrasian]. -/
+theorem continuousInclusion_of_localIntersection
+    {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    [AddCommGroup X] [AddCommGroup Y] [Module ℝ X] [Module ℝ Y]
+    [IsTopologicalAddGroup X] [IsTopologicalAddGroup Y]
+    [ContinuousSMul ℝ X] [ContinuousSMul ℝ Y] [T2Space X] [T2Space Y]
+    {ψ : X → Set Y} {x : X} (h : (continuousInclusionProperty ψ).1.1 x) :
+    (continuousInclusionProperty ψ).1.2 x := by
+  obtain ⟨hlocal, hincl⟩ := (continuousInclusionProperty ψ).2 x
+  obtain ⟨O, hO, hx, y, hy⟩ := hlocal.mp h
+  refine hincl.mpr ⟨O, fun _ => {y}, hO, hx, fun _ => Set.singleton_nonempty _, ?_, ?_⟩
+  · exact fun z => Set.singleton_subset_iff.mpr (Set.mem_iInter₂.mp hy z.val z.property)
+  · simp only [convexHull_singleton]
+    exact isClosed_singleton.preimage continuous_snd
 
 end MathlibExt.Economics.ContinuousInclusionWanted

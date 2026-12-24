@@ -43,7 +43,7 @@ example : ∀ᵐ ω ∂Measure.infinitePi (fun _ : ℕ => gaussianReal 7 4), ∀
     (σsq := 4) (X := fun i (ω : ℕ → ℝ) => ω i)
     measurable_pi_apply (iIndepFun_infinitePi (P := fun _ : ℕ => gaussianReal 7 4)
       (X := fun _ => id) fun _ => measurable_id)
-    (fun i => (hcoord i).hasLaw.identDistrib (hcoord 0).hasLaw) hL hv (by norm_num)
+    (fun i => (hcoord i).hasLaw.identDistrib (hcoord 0).hasLaw) hL hv
   have hs : Tendsto (fun k : ℕ => k ^ 2) atTop atTop := by
     apply tendsto_atTop_mono _ tendsto_id
     intro k

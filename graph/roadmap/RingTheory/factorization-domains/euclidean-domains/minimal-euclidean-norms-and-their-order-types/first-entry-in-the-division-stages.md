@@ -12,11 +12,16 @@ This is a Euclidean norm, and $\tau(d)\leq\varphi(d)$ for every Euclidean norm $
 
 ## Depends on
 
+
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Prime elements in a commutative monoid with zero](../../../../Algebra/divisibility-and-gcd/prime-elements.md), for the relation $d\mid n$, not a primality condition.
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [For ordinals, inclusion is membership or equality](../../../../SetTheory/axiomatic-set-theory/transitive-sets-and-von-neumann-ordinals/ordinal-subset-iff-member-or-equal.md), for the membership ordering of ordinals and the interpretation of an ordinal as its set of predecessors.
+- [Ordinal-valued Euclidean norm](ordinal-valued-euclidean-norm.md)
+- [Euclidean order type](euclidean-order-type.md)
+- [Ordinal division stages](ordinal-division-stages.md)
+- [The first-entry function on nonzero elements](division-stage-first-entry.md)
 
 ## Proof depends on
 
@@ -26,7 +31,7 @@ The recursion tests each nonzero residue class modulo $d$ for a representative a
 
 ## Expansion
 
-Formalize (3.1) for all $d$, including $0$, then the first-entry and image assertions of Proposition 3.2 in arXiv:1703.02631v2, §3, p. 3. Compare norms only on nonzero elements.
+Derive from (3.1) that $S_0$ consists of the units. Establish the assertions of Proposition 3.2 (arXiv:1703.02631v2, §3, p. 3): some stage equals $R$ if and only if $R$ admits a Euclidean norm; under these equivalent conditions the first-entry function $\tau$ is a Euclidean norm and $\tau(d)\le\varphi(d)$ for every Euclidean norm $\varphi$ and every nonzero $d$. Show that $\tau$ attains every ordinal below the Euclidean order type $\rho$ and no others, and that $0\in S_\gamma$ if and only if $\gamma\ge\rho$. Keep the norm undefined at zero.
 
 ## Related results
 

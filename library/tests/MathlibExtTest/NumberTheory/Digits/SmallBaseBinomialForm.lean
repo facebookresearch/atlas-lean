@@ -49,4 +49,4 @@ example : ∃ y b : ℕ, y ≤ ⌈Real.sqrt (2 * 17)⌉₊ + 1 ∧ 2 ≤ b ∧ b
   exact ⟨7, 127, by decide, by decide, by decide, 8, 2, by decide, by decide, digits_seventeen⟩
 
 example : (∃ x ≤ 17, 127 = 2 ^ x - 1) ∧ ∃ i : ℕ, 8 = 2 ^ i :=
-  binomialForm_two_pow_base 17 127 8 2 (by decide) (by decide) (by decide) digits_seventeen
+  binomialForm_two_pow_base 17 127 8 2 (by decide) digits_seventeen

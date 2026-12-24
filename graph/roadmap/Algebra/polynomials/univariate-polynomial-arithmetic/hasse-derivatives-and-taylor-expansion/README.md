@@ -8,6 +8,10 @@ Hasse derivatives describe how the coefficients of a polynomial change when its 
 - [The Hasse derivative of a monomial](monomials.md)
 - [Reading an individual coefficient of a Hasse derivative](coefficients.md)
 
+## Degree and vanishing
+
+- [The degree of a Hasse derivative](degree-of-a-hasse-derivative/README.md)
+
 ## Operations
 
 - [Comparing repeated ordinary differentiation with a Hasse derivative](iterated-ordinary-derivative.md)
@@ -26,5 +30,5 @@ Hasse derivatives describe how the coefficients of a polynomial change when its 
 
 ## Sources
 
-- Felix Fontein, [*The Hasse derivative*](https://math.fontein.de/2009/08/12/the-hasse-derivative/), 12 August 2009, Definition and Theorem, assertions 2–4 and 6–7. (not read; unverified)
+- Felix Fontein, *The Hasse derivative*, 12 August 2009, Definition and Theorem, assertions 2–4 and 6–7. (not read; unverified)
 - Elena Grigorescu (lecture), Enver Aman (notes), [*CS 860: Topics in Coding Theory, Lecture 18*](https://cs.uwaterloo.ca/~elena-g/CS860-FT25/lec18.pdf), 10 November 2025, §4, Definition 6 and Proposition 7, p. 3.

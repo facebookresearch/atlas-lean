@@ -239,13 +239,13 @@ public theorem rationalTorsion_congruentNumberCurve_structure (n : ℚ) (hn : n 
     simpa only [ho] using addOrderOf_dvd_of_nsmul_eq_zero (AddMonoid.exponent_nsmul_eq_zero Q)
   exact ⟨hc, IsAddKleinFour.nonempty_addEquiv⟩
 
-/-- **The four rational torsion points of the congruent-number curve.** For a positive
-squarefree integer $n$, the rational torsion subgroup of $y^2=x^3-n^2x$ has order four
+/-- **The four rational torsion points of the congruent-number curve.** For any positive
+integer $n$, the rational torsion subgroup of $y^2=x^3-n^2x$ has order four
 and is isomorphic to $\mathbb Z/2\mathbb Z\times\mathbb Z/2\mathbb Z$. Its affine members
 are exactly the points with $y=0$ and $x\in\{0,n,-n\}$; the remaining member is infinity.
 Rolen, *Modular Forms Lecture 8*, theorem on p. 1, gives the group without requiring
-squarefreeness; it is retained here as the congruent-number convention. -/
-public theorem rationalTorsion_congruentNumberCurve (n : ℕ) (hn : 0 < n) (_hsq : Squarefree n) :
+squarefreeness. -/
+public theorem rationalTorsion_congruentNumberCurve (n : ℕ) (hn : 0 < n) :
     (∀ (x y : ℚ) (h : Nonsingular (E n) x y), IsOfFinAddOrder (Point.some x y h) ↔
       y = 0 ∧ (x = 0 ∨ x = n ∨ x = -(n : ℚ))) ∧
     Nat.card (AddCommGroup.torsion (Point (E n))) = 4 ∧

@@ -18,7 +18,7 @@
 - [Galois invariance of the trace metric](cyclotomic-trace-dist-alg-equiv.md)
 - [The trace norm is a norm](cyclotomic-trace-norm-is-norm.md)
 - [Krasner-type lemma for the cyclotomic trace metric](adjoin-le-adjoin-of-cyclotomic-trace-dis.md)
-- [Primitive elements α + nβ in a prime cyclotomic field](eventually-adjoin-add-nsmul-eq.md)
+- [Primitive elements α + nβ in a cyclotomic field](eventually-adjoin-add-nsmul-eq.md)
 - [Squared trace norm in coordinates](cyclotomic-trace-norm-sq-eq-and-ge.md)
 - [Diameter of the cyclotomic box](cyclotomic-box-diam.md)
 - [Power sums over a symmetric interval](symmetric-power-sums.md)

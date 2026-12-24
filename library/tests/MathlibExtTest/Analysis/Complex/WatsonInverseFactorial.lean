@@ -24,7 +24,7 @@ convergence conclusion for arbitrary admissible shifts.
 namespace MetaMathlibExt
 
 example {α δ p M₀ M : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hθ : α + 3 * δ < Real.pi / 2)
-    (hp : 1 < p) (hp' : p < 1 + Real.exp (-Real.pi * Real.cot α))
+    (hp : 1 < p)
     (hroot : IsGreatest {x : ℝ | 0 < x ∧
       Real.exp (-(2 * Real.cos α) / x) - 2 * Real.cos (Real.sin α / x) *
         Real.exp (-Real.cos α / x) + 1 - p ^ 2 = 0} M₀)
@@ -37,7 +37,7 @@ example {α δ p M₀ M : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hθ : α + 3 * δ 
   let a (k : ℕ) : ℂ := if k = 1 then 1 else 0
   let R (k : ℕ) (z : ℂ) := if k = 0 then z⁻¹ else 0
   apply watson_inverse_factorial_series (fun z => z⁻¹) a R 2 2 1 1 0 α δ p M₀
-    (by norm_num) (by norm_num) one_pos one_pos le_rfl hα hδ hθ hp hp' _ _ _ _ _
+    (by norm_num) (by norm_num) one_pos one_pos le_rfl hα hδ hθ hp _ _ _ _ _
     (by simpa using hroot) M hM hle w hw
   · intro z hz
     have h : z ≠ 0 := by rintro rfl; exact lt_irrefl (0:ℝ) hz

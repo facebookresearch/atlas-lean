@@ -19,6 +19,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.PDE.SpaceTimeCalculus
 
 /-!
 # Normalized inverse classical Cole–Hopf transformation
@@ -53,63 +54,8 @@ open scoped ContDiff Topology Interval
 
 namespace ColeHopf
 
-private theorem slice_x {u : ℝ → ℝ → ℝ} {n : ℕ∞ω}
-    (hu : ContDiff ℝ n (Function.uncurry u)) (hn : n ≠ 0) (t x : ℝ) :
-    HasDerivAt (u t) (deriv (u t) x) x := by
-  exact ((hu.differentiable hn).comp
-    ((differentiable_const t).prodMk differentiable_id) x).hasDerivAt
-
-private theorem slice_t {u : ℝ → ℝ → ℝ} {n : ℕ∞ω}
-    (hu : ContDiff ℝ n (Function.uncurry u)) (hn : n ≠ 0) (t x : ℝ) :
-    HasDerivAt (fun s => u s x) (deriv (fun s => u s x) t) t := by
-  exact ((hu.differentiable hn).comp
-    (differentiable_id.prodMk (differentiable_const x)) t).hasDerivAt
-
-private theorem contDiff_dx {u : ℝ → ℝ → ℝ} {m n : ℕ∞ω}
-    (hu : ContDiff ℝ n (Function.uncurry u)) (hn : n ≠ 0) (hm : m + 1 ≤ n) :
-    ContDiff ℝ m (Function.uncurry (fun t x => deriv (u t) x)) := by
-  have heq : Function.uncurry (fun t x => deriv (u t) x) =
-      (fun p => fderiv ℝ (Function.uncurry u) p (0, 1)) := by
-    funext p
-    have h := (hu.differentiable hn p).hasFDerivAt.comp_hasDerivAt p.2
-      ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id' p.2))
-    exact h.deriv
-  rw [heq]
-  exact (hu.fderiv_right hm).clm_apply contDiff_const
-
-private theorem contDiff_dt {u : ℝ → ℝ → ℝ} {m n : ℕ∞ω}
-    (hu : ContDiff ℝ n (Function.uncurry u)) (hn : n ≠ 0) (hm : m + 1 ≤ n) :
-    ContDiff ℝ m (Function.uncurry (fun t x => deriv (fun s => u s x) t)) := by
-  have heq : Function.uncurry (fun t x => deriv (fun s => u s x) t) =
-      (fun p => fderiv ℝ (Function.uncurry u) p (1, 0)) := by
-    funext p
-    have h := (hu.differentiable hn p).hasFDerivAt.comp_hasDerivAt p.1
-      ((hasDerivAt_id' p.1).prodMk (hasDerivAt_const p.1 p.2))
-    exact h.deriv
-  rw [heq]
-  exact (hu.fderiv_right hm).clm_apply contDiff_const
-
-private theorem integral_hasDerivAt_time {u : ℝ → ℝ → ℝ}
-    (hu : ContDiff ℝ 2 (Function.uncurry u)) (a b t : ℝ) :
-    HasDerivAt (fun s => ∫ y in a..b, u s y)
-      (∫ y in a..b, deriv (fun s => u s y) t) t := by
-  have hdt := (contDiff_dt hu (by norm_num) (m := 1) (by norm_num)).continuous
-  have hK : IsCompact (Metric.closedBall t 1 ×ˢ uIcc a b) :=
-    (isCompact_closedBall t 1).prod isCompact_uIcc
-  obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn hdt.continuousOn
-  refine (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := u) (F' := fun s y => deriv (fun r => u r y) s)
-    (bound := fun _ => M) (s := Metric.ball t 1)
-    (Metric.ball_mem_nhds t (by norm_num)) ?_ ?_ ?_ ?_ ?_ ?_).2
-  · filter_upwards with s
-    exact (hu.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
-  · exact (hu.continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable a b
-  · exact (hdt.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
-  · filter_upwards with y hy s hs
-    exact hM (s, y) ⟨Metric.ball_subset_closedBall hs, uIoc_subset_uIcc hy⟩
-  · exact continuous_const.intervalIntegrable a b
-  · filter_upwards with y _ s _
-    exact slice_t hu (by norm_num) s y
+open MathlibExt.Analysis.PDE.SpaceTimeCalculus (hasDerivAt_slice_x contDiff_dx contDiff_dt
+  hasDerivAt_integral_time integral_logarithmic_derivative)
 
 /-- Logarithmic time-normalization rate at a fixed spatial base point. -/
 noncomputable def normalizationRate (ν : ℝ) (u : ℝ → ℝ → ℝ) (x₀ t : ℝ) : ℝ :=
@@ -180,8 +126,8 @@ theorem integral_timeDeriv_of_burgers (ν : ℝ) (u : ℝ → ℝ → ℝ)
   have hdt := (contDiff_dt hu (by norm_num) (m := 1) (by norm_num)).continuous
   apply intervalIntegral.integral_eq_sub_of_hasDerivAt
   · intro y _
-    have h0 := slice_x hu (by norm_num) t y
-    have h1 := slice_x hx (by norm_num) t y
+    have h0 := hasDerivAt_slice_x hu (by norm_num) t y
+    have h1 := hasDerivAt_slice_x hx (by norm_num) t y
     convert (h1.const_mul ν).sub ((h0.pow 2).div_const 2) using 1
     have he := hb y
     simp only [iteratedDeriv_succ, iteratedDeriv_zero] at he
@@ -198,7 +144,7 @@ theorem inverseProfile_hasDerivAt_t (ν : ℝ) (hν : ν ≠ 0) (u : ℝ → ℝ
     HasDerivAt (fun s => inverseProfile ν u t₀ x₀ s x)
       (normalizationRate ν u x t * inverseProfile ν u t₀ x₀ t x) t := by
   have hA := ((normalizationRate_continuous ν u hu x₀).integral_hasStrictDerivAt t₀ t).hasDerivAt
-  have hP := (integral_hasDerivAt_time hu x₀ x t).div_const (2 * ν)
+  have hP := (hasDerivAt_integral_time hu x₀ x t).div_const (2 * ν)
   have hd := (hA.sub hP).exp
   rw [integral_timeDeriv_of_burgers ν u hu t x₀ x hb] at hd
   have hcoeff : normalizationRate ν u x₀ t -
@@ -218,7 +164,7 @@ theorem inverseProfile_iteratedDeriv_two (ν : ℝ) (u : ℝ → ℝ → ℝ)
       (u t x ^ 2 / (4 * ν ^ 2) - deriv (u t) x / (2 * ν)) *
         inverseProfile ν u t₀ x₀ t x := by
   have hc : Continuous (u t) := hu.continuous.comp (continuous_const.prodMk continuous_id)
-  have h0 := slice_x hu (by norm_num) t x
+  have h0 := hasDerivAt_slice_x hu (by norm_num) t x
   have h1 := inverseProfile_hasDerivAt_x ν u t₀ x₀ t x hc
   have he : deriv (inverseProfile ν u t₀ x₀ t) =
       (fun y => -u t y / (2 * ν) * inverseProfile ν u t₀ x₀ t y) :=
@@ -243,15 +189,6 @@ theorem inverseProfile_heat (ν : ℝ) (hν : ν ≠ 0) (u : ℝ → ℝ → ℝ
     inverseProfile_iteratedDeriv_two ν u hu t₀ x₀ t x]
   unfold normalizationRate
   field_simp
-
-private theorem integral_logarithmic_derivative (f : ℝ → ℝ)
-    (hf : ContDiff ℝ 1 f) (hp : ∀ x, 0 < f x) (a b : ℝ) :
-    (∫ y in a..b, deriv f y / f y) = Real.log (f b) - Real.log (f a) := by
-  apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-  · intro y _
-    exact (hf.differentiable (by norm_num) y).hasDerivAt.log (ne_of_gt (hp y))
-  · exact ((hf.continuous_deriv (by norm_num)).div hf.continuous
-      (fun y => ne_of_gt (hp y))).intervalIntegrable a b
 
 /-- For a positive heat profile the normalization rate is its time logarithmic
 derivative at the spatial base point. -/

@@ -52,7 +52,7 @@ public theorem onesDiagDet_firstPrimes_recurrence (k : ℕ)
       Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime j
     let r : Fin (j + 1) → ℕ := fun _ => 0
     have hc := congrArg (fun a : ℕ => (a : ℤ))
-      (availableCount_firstPrimes_succ j (by omega) r)
+      (availableCount_firstPrimes_succ j r)
     simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hp.one_le, Nat.cast_one,
       availableCount_firstPrimes, freeCount_firstPrimes] at hc
     exact hc.trans (add_comm _ _)

@@ -116,4 +116,25 @@ example (v : ℕ × ℕ × ℕ) (h : commaReducedGraphEdge 2 (1, 1, 0) v) : v = 
 example (v : ℕ × ℕ × ℕ) (h : commaReducedGraphEdge 2 v (1, 1, 0)) : v = (1, 1, 0) :=
   (commaReducedGraphEdge_degree_le_one 2 (by decide)).2 v (1, 1, 0) (1, 1, 0) h binary_loop
 
+-- One period works both at the first digit and at the rollover to the next power of ten.
+-- The starting offset can be the entire width of a danger interval.
+example : ∃ L > 0, ∃ K, ∀ k ≥ K, ∀ v,
+    (commaIntervalStep 10 1 100 k v ↔ commaIntervalStep 10 1 100 (k + L) v) ∧
+    (commaIntervalStep 10 9 1 k v ↔ commaIntervalStep 10 9 1 (k + L) v) := by
+  obtain ⟨L, hL, K, h⟩ := commaIntervalStep_eventually_periodic 10 (by decide)
+  refine ⟨L, hL, K, fun k hk v => ?_⟩
+  have hmod : k % L = (k + L) % L := (Nat.add_mod_right k L).symm
+  exact ⟨h 1 100 v k (k + L) (by decide) (by decide) (by decide) (by decide) hk (by omega) hmod,
+    h 9 1 v k (k + L) (by decide) (by decide) (by decide) (by decide) hk (by omega) hmod⟩
+
+-- In base two the first and last digits coincide. Transport an actual step to a later exponent.
+example : ∃ L > 0, ∃ K, commaIntervalStep 2 1 1 (K + L) 1 := by
+  obtain ⟨L, hL, K, h⟩ := commaIntervalStep_eventually_periodic 2 (by decide)
+  obtain ⟨-, -, -, -, -, -, N, hn⟩ := commaReducedGraphEdge_two_iff.mp binary_loop
+  let k := max K N
+  refine ⟨L, hL, k, ?_⟩
+  have hk : K ≤ k := le_max_left _ _
+  exact (h 1 1 1 k (k + L) (by decide) (by decide) (by decide) (by decide)
+    hk (by omega) (Nat.add_mod_right k L).symm).mp (hn k (le_max_right _ _))
+
 end MetaMathlibExt

@@ -16,3 +16,5 @@
 - [Top-trading envy cycle](top-trading-cycle.md)
 - [The allocation swapped along a top-trading envy cycle](swapped.md)
 - [Top-trading envy-cycle elimination, one step](step.md)
+- [Ordered Instance Reduction](ordered-instance-reduction/README.md)
+- [Valid reductions for the maximin share](maximin-share-le-restricted-maximin-shar.md)

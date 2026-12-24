@@ -40,13 +40,15 @@ example {Y Z : FiniteEtaleOver X} (f g : Y ⟶ Z) : HasEqualizer f g := inferIns
 -- The identity of `X` is a terminal covering.
 example (X : Scheme.{u}) : IsTerminal (MorphismProperty.Over.mk (P := finiteEtale) ⊤ (𝟙 X)
     ⟨inferInstanceAs (IsFinite (𝟙 X)), inferInstanceAs (Etale (𝟙 X))⟩) :=
-  haveI := finiteEtale_isMultiplicative.{u}
+  haveI : (finiteEtale : MorphismProperty Scheme.{u}).IsMultiplicative :=
+    MorphismProperty.IsMultiplicative.inf
   MorphismProperty.Over.mkIdTerminal _ X
 
 -- The second projection of a fibre product along a finite étale morphism is finite étale.
 example {A B C : Scheme.{u}} (f : A ⟶ C) (g : B ⟶ C) (hf : finiteEtale f) :
     finiteEtale (pullback.snd f g) :=
-  haveI := finiteEtale_isStableUnderBaseChange.{u}
+  haveI : (finiteEtale : MorphismProperty Scheme.{u}).IsStableUnderBaseChange :=
+    MorphismProperty.IsStableUnderBaseChange.inf
   MorphismProperty.pullback_snd f g hf
 
 -- A morphism of coverings is itself finite étale on the underlying schemes.

@@ -20,6 +20,14 @@ namespace Cslib.SessionTypes.Endpoint.Runtime
 
 open PiCalculus
 
+/-- Binding a fresh pair keeps every old entry, at its lifted key. -/
+private theorem Context.lookup_bind_lift {Δ : Context} {z : Key} {t : Capability}
+    (c : Capability) (h : Δ.lookup z = some t) :
+    (Context.bind c Δ).lookup (Key.mapName (liftName 0) z) = some t := by
+  rw [Context.bind, Finmap.lookup_insert_of_ne _ (Key.lift_ne_bound z .negative),
+    Finmap.lookup_insert_of_ne _ (Key.lift_ne_bound z .positive)]
+  exact Context.lookup_lift.mpr h
+
 /-- Every actual owned key is scoped at the runtime derivation's ambient depth. -/
 theorem HasType.lookup_closedAt {n : Nat} {Γ : ServiceEnv} {Δ : Context} {p : Proc}
     (h : HasType n Γ Δ p) {z : Key} {t : Capability} (hz : Δ.lookup z = some t) :
@@ -73,11 +81,7 @@ theorem HasType.lookup_closedAt {n : Nat} {Γ : ServiceEnv} {Δ : Context} {p : 
       exact ihq hz
   | @nu n Γ Δ c p hd hp ih =>
     apply (closedAt_liftName_iff _ 0 (Nat.zero_le _) z.name).mp
-    apply ih (z := Key.mapName (liftName 0) z) (t := t)
-    rw [Context.bind,
-      Finmap.lookup_insert_of_ne _ (Key.lift_ne_bound z .negative),
-      Finmap.lookup_insert_of_ne _ (Key.lift_ne_bound z .positive)]
-    exact Context.lookup_lift.mpr hz
+    exact ih (Context.lookup_bind_lift c hz)
 
 /-- Scope applies to the actual complete owned domain, not only active subjects. -/
 theorem HasType.context_closedAt {n : Nat} {Γ : ServiceEnv} {Δ : Context} {p : Proc}
@@ -86,6 +90,14 @@ theorem HasType.context_closedAt {n : Nat} {Γ : ServiceEnv} {Δ : Context} {p :
   obtain ⟨c, hc⟩ := Finmap.mem_iff.mp he
   exact h.lookup_closedAt hc
 
+/-- In a context separated from `Γ`, no owned key is named by a service of `Γ`. -/
+private theorem Separated.not_service_name {Γ : ServiceEnv} {Δ : Context}
+    (hsep : Separated Γ Δ) {e : Key} {c : Capability} (hlook : Δ.lookup e = some c)
+    (hname : ∃ s, e.name = .const s ∧ s ∈ Γ) : False := by
+  obtain ⟨s, hs, hm⟩ := hname
+  obtain ⟨sig, hsig⟩ := Finmap.mem_iff.mp hm
+  exact hsep e c hlook s sig hsig hs
+
 /-- A typed structurally guarded template owns only completed AMBIENT entries.
 Its input and replica BODY proofs remain separate and may use their own formal key. -/
 theorem HasType.template_completed {n : Nat} {Γ : ServiceEnv} {Δ : Context} {p : Proc}
@@ -93,15 +105,9 @@ theorem HasType.template_completed {n : Nat} {Γ : ServiceEnv} {Δ : Context} {p
   induction h with
   | nil hc hs hd => exact hc
   | outName => exact False.elim ht
-  | @inpName n Γ Δ e c s p hg hd hc hh ha hp ih =>
-    obtain ⟨s, hs, hm⟩ := ht
-    obtain ⟨sig, hsig⟩ := Finmap.mem_iff.mp hm
-    exact False.elim (hd e c hc s sig hsig hs)
+  | inpName _ hd hc | inpEndpoint _ hd hc =>
+    exact (hd.not_service_name hc ht).elim
   | outEndpoint => exact False.elim ht
-  | @inpEndpoint n Γ Δ e c r k t s p hg hd hc hh ha hp ih =>
-    obtain ⟨s, hs, hm⟩ := ht
-    obtain ⟨sig, hsig⟩ := Finmap.mem_iff.mp hm
-    exact False.elim (hd e c hc s sig hsig hs)
   | invoke => exact False.elim ht
   | accept hs hc hscope hd hp ih => exact hc
   | serve ht hp hc hscope hd ih => exact hc
@@ -114,11 +120,7 @@ theorem HasType.template_completed {n : Nat} {Γ : ServiceEnv} {Δ : Context} {p
       exact ihq ht.2 e c hc
   | @nu n Γ Δ c p hd hp ih =>
     intro e t he
-    apply ih ht (Key.mapName (liftName 0) e) t
-    rw [Context.bind,
-      Finmap.lookup_insert_of_ne _ (Key.lift_ne_bound e .negative),
-      Finmap.lookup_insert_of_ne _ (Key.lift_ne_bound e .positive)]
-    exact Context.lookup_lift.mpr he
+    exact ih ht (Key.mapName (liftName 0) e) t (Context.lookup_bind_lift c he)
 
 private theorem completed_bind {Δ : Context} {c : Capability}
     (hc : Δ.Completed) (hd : c.protocol.unfold = .done) : (Context.bind c Δ).Completed := by
@@ -146,15 +148,9 @@ theorem HasType.template_reannotate {n : Nat} {Γ : ServiceEnv} {Δ Θ : Context
   induction h generalizing Θ with
   | nil => exact HasType.nil hc hs hd
   | outName => exact False.elim ht
-  | @inpName n Γ Δ e c s p hg hsep hlook hh ha hp ih =>
-    obtain ⟨s, hn, hm⟩ := ht
-    obtain ⟨sig, hsig⟩ := Finmap.mem_iff.mp hm
-    exact False.elim (hsep e c hlook s sig hsig hn)
+  | inpName _ hsep hlook | inpEndpoint _ hsep hlook =>
+    exact (hsep.not_service_name hlook ht).elim
   | outEndpoint => exact False.elim ht
-  | @inpEndpoint n Γ Δ e c r k t s p hg hsep hlook hh ha hp ih =>
-    obtain ⟨s, hn, hm⟩ := ht
-    obtain ⟨sig, hsig⟩ := Finmap.mem_iff.mp hm
-    exact False.elim (hsep e c hlook s sig hsig hn)
   | invoke => exact False.elim ht
   | accept hsig hcomplete hscope hsep hp ih => exact HasType.accept hsig hc hs hd hp
   | serve htemplate hp hcomplete hscope hsep ih => exact HasType.serve htemplate hp hc hs hd

@@ -10,7 +10,7 @@ The starting bound can come from widening but need not do so. The decrease follo
 
 ## Depends on
 
-- [Widening and narrowing operators](operators.md)
+- [Narrowing operator](narrowing.md)
 - [Least fixed point of a Scott-continuous map](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp.md)
 
 ## Proof depends on

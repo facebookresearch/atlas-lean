@@ -1,4 +1,5 @@
 # Left Unit Raw is Iso
 
-The projected left-unit comparison is invertible for every original `X`, because its point-
-set composite is weak under the tensor criteria and the chosen Q-unit witness.
+Under `TensorCriteria C`, the localized left unit comparison is invertible at every
+`X : C`. The proof of `leftUnitOriginal_weak` takes a witness from `TensorCriteria.unitWitness`
+and transfers it to `d.q.app (𝟙_ C)` using `WeakUnitWitness.withReplacement`.

@@ -66,7 +66,7 @@ is trivial (`ellAdicCyclotomicCharacter_eq_one_of_natCast_eq_zero`); the page de
 only for `ℓ ≠ char k`. It is continuous for every prime `ℓ`
 (`continuous_ellAdicCyclotomicCharacter`).
 
-Page: *Cyclotomic character and Tate twists* (`af_04b38c0b2968aca1898d6fbe`): "its component
+Page: *Cyclotomic character and Tate twists* (`af_dfbd019737548874d211e42f`): "its component
 `χ_ℓ` ... describes the action of `G_k` on the `ℓ`-power roots of unity". Source:
 Neukirch–Schmidt–Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition
 version 2.3, Chapter VII, §3, (7.3.6) Definition and the text before it, p. 397. -/
@@ -81,7 +81,7 @@ noncomputable def ellAdicCyclotomicCharacter (ℓ : ℕ) [Fact ℓ.Prime] :
 `(ℓ : k) ≠ 0`, `σ ∈ G_k` and `ζ` in the algebraic closure with `ζ ^ ℓ ^ n = 1`,
 `σ ζ = ζ ^ a` where `a` is the residue of `χ_ℓ(σ)` modulo `ℓ ^ n`, as a natural number.
 
-Page `af_04b38c0b2968aca1898d6fbe`, the relation `σ(ζ) = ζ ^ χ_cycl(σ)` restricted to the
+Page `af_dfbd019737548874d211e42f`, the relation `σ(ζ) = ζ ^ χ_cycl(σ)` restricted to the
 `ℓ`-power roots of unity (Neukirch–Schmidt–Wingberg, text before (7.3.6) Definition,
 p. 397). -/
 theorem ellAdicCyclotomicCharacter_spec (ℓ : ℕ) [Fact ℓ.Prime] (hℓ : (ℓ : k) ≠ 0)
@@ -95,7 +95,7 @@ theorem ellAdicCyclotomicCharacter_spec (ℓ : ℕ) [Fact ℓ.Prime] (hℓ : (�
 element `α ∈ ℤ_ℓ` such that `σ ζ = ζ ^ (α mod ℓ ^ n)` for every `n` and every `ζ` with
 `ζ ^ ℓ ^ n = 1` is `χ_ℓ(σ)`.
 
-Page `af_04b38c0b2968aca1898d6fbe`: the character is "determined by" this relation
+Page `af_dfbd019737548874d211e42f`: the character is "determined by" this relation
 (Neukirch–Schmidt–Wingberg, text before (7.3.6) Definition, p. 397). -/
 theorem eq_ellAdicCyclotomicCharacter (ℓ : ℕ) [Fact ℓ.Prime] (hℓ : (ℓ : k) ≠ 0)
     (σ : AlgebraicClosure k ≃ₐ[k] AlgebraicClosure k) (α : ℤ_[ℓ])
@@ -132,7 +132,7 @@ theorem ellAdicCyclotomicCharacter_eq_one_of_natCast_eq_zero (ℓ : ℕ) [Fact �
 topology of `ℤ_ℓˣ`, for every prime `ℓ`. This is Mathlib's `cyclotomicCharacter.continuous`
 for the extension `AlgebraicClosure k` of `k`.
 
-Page `af_04b38c0b2968aca1898d6fbe`: "the cyclotomic character is the continuous homomorphism",
+Page `af_dfbd019737548874d211e42f`: "the cyclotomic character is the continuous homomorphism",
 here for its `ℓ`-component. Neukirch–Schmidt–Wingberg introduce the character in the text before
 (7.3.6) Definition, p. 397, and do not state its continuity there. -/
 theorem continuous_ellAdicCyclotomicCharacter (ℓ : ℕ) [Fact ℓ.Prime] :
@@ -141,7 +141,7 @@ theorem continuous_ellAdicCyclotomicCharacter (ℓ : ℕ) [Fact ℓ.Prime] :
     congrArg (cyclotomicCharacter (AlgebraicClosure k) ℓ) (RingEquiv.ext fun _ => rfl)
 
 /-- The primes `ℓ` different from the characteristic of `k`, that is, with `(ℓ : k) ≠ 0`: the
-index set of the product `∏_{ℓ ≠ char k} ℤ_ℓˣ` of page `af_04b38c0b2968aca1898d6fbe`. -/
+index set of the product `∏_{ℓ ≠ char k} ℤ_ℓˣ` of page `af_dfbd019737548874d211e42f`. -/
 def CyclotomicPrime : Type := {ℓ : ℕ // ℓ.Prime ∧ (ℓ : k) ≠ 0}
 
 /-- Each index of `Field.CyclotomicPrime k` is a prime. -/
@@ -152,7 +152,7 @@ components are the `ℓ`-adic cyclotomic characters (`ellAdicCyclotomicCharacter
 defining property is `cyclotomicCharacterProd_spec`, and it is continuous for the product
 topology (`continuous_cyclotomicCharacterProd`).
 
-Page: *Cyclotomic character and Tate twists* (`af_04b38c0b2968aca1898d6fbe`). Source:
+Page: *Cyclotomic character and Tate twists* (`af_dfbd019737548874d211e42f`). Source:
 Neukirch–Schmidt–Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition
 version 2.3, Chapter VII, §3, (7.3.6) Definition and the text before it, p. 397. -/
 noncomputable def cyclotomicCharacterProd :
@@ -160,7 +160,7 @@ noncomputable def cyclotomicCharacterProd :
   MonoidHom.pi fun ℓ => ellAdicCyclotomicCharacter k ℓ.1
 
 /-- The cyclotomic character `χ_cycl : G_k →* ∏_{ℓ ≠ char k} ℤ_ℓˣ` is continuous for the
-Krull topology and the product topology. Page `af_04b38c0b2968aca1898d6fbe`: "the cyclotomic
+Krull topology and the product topology. Page `af_dfbd019737548874d211e42f`: "the cyclotomic
 character is the continuous homomorphism". Neukirch–Schmidt–Wingberg introduce the character in
 the text before (7.3.6) Definition, p. 397, and do not state its continuity there. -/
 theorem continuous_cyclotomicCharacterProd : Continuous (cyclotomicCharacterProd k) :=
@@ -180,7 +180,7 @@ the algebraic closure with `ζ ^ n = 1` for some `n` with `(n : k) ≠ 0`, and a
 with `a ≡ χ_cycl(σ)_ℓ (mod ℓ ^ v_ℓ(n))` for every prime `ℓ ≠ char k` (that is,
 `a ≡ χ_cycl(σ) mod n`), `σ ζ = ζ ^ a`.
 
-Page `af_04b38c0b2968aca1898d6fbe`: "determined by `σ(ζ) = ζ^{χ_cycl(σ)}` ... one sets
+Page `af_dfbd019737548874d211e42f`: "determined by `σ(ζ) = ζ^{χ_cycl(σ)}` ... one sets
 `ζ^α = ζ^a` for any `a ∈ ℤ` with `a ≡ α mod n`" (Neukirch–Schmidt–Wingberg, text before
 (7.3.6) Definition, p. 397). -/
 theorem cyclotomicCharacterProd_spec (σ : AlgebraicClosure k ≃ₐ[k] AlgebraicClosure k) {n : ℕ}
@@ -238,7 +238,7 @@ cyclotomic character. For `(ℓ : k) = 0`, that is `ℓ = char k`, the character
 (`ellAdicCyclotomicCharacter_eq_one_of_natCast_eq_zero`), so this is the trivial
 representation for every `i`; the page defines `ℤ_ℓ(i)` only for `ℓ ≠ char k`.
 
-Page `af_04b38c0b2968aca1898d6fbe`: "these are `ℤ_ℓ` and `ℚ_ℓ/ℤ_ℓ` with `G_k` acting through
+Page `af_dfbd019737548874d211e42f`: "these are `ℤ_ℓ` and `ℚ_ℓ/ℤ_ℓ` with `G_k` acting through
 `χ_ℓ^i` (the scalar-character model)". The description of `ℤ_ℓ(i)` as `lim ℤ/ℓ^mℤ(i)`
 (Neukirch–Schmidt–Wingberg, remarks after (7.3.6) Definition, p. 398) is not stated here. -/
 noncomputable def tateTwistZl (ℓ : ℕ) [Fact ℓ.Prime] (i : ℤ) :
@@ -247,7 +247,7 @@ noncomputable def tateTwistZl (ℓ : ℕ) [Fact ℓ.Prime] (i : ℤ) :
     (ellAdicCyclotomicCharacter k ℓ) i
 
 /-- `σ ∈ G_k` acts on `ℤ_ℓ(i)` as multiplication by `χ_ℓ(σ) ^ i`. Page
-`af_04b38c0b2968aca1898d6fbe`. -/
+`af_dfbd019737548874d211e42f`. -/
 theorem tateTwistZl_apply (ℓ : ℕ) [Fact ℓ.Prime] (i : ℤ)
     (σ : AlgebraicClosure k ≃ₐ[k] AlgebraicClosure k)
     (x : ℤ_[ℓ]) :
@@ -259,7 +259,7 @@ theorem tateTwistZl_apply (ℓ : ℕ) [Fact ℓ.Prime] (i : ℤ)
 `ζ ^ ℓ ^ m = 1` and `a ∈ ℤ/ℓ^mℤ`, `σ (ζ ^ a) = ζ ^ (χ_ℓ(σ) a)`, where `χ_ℓ(σ)` acts through its
 residue modulo `ℓ ^ m` and the exponents are taken as natural-number representatives.
 
-Page `af_04b38c0b2968aca1898d6fbe`: "a choice of ... primitive `ℓ^m`-th roots of unity ...
+Page `af_dfbd019737548874d211e42f`: "a choice of ... primitive `ℓ^m`-th roots of unity ...
 gives isomorphisms `ℤ/ℓ^mℤ(1) ≅ μ_{ℓ^m}`, `1 ↦ ζ_{ℓ^m}`". Only equivariance is stated; for a
 primitive `ℓ ^ m`-th root of unity `ζ`, the bijectivity of `a ↦ ζ ^ a` is Mathlib's
 `IsPrimitiveRoot.zmodEquivZPowers`. -/

@@ -23,7 +23,7 @@ The target is a law `π` with full support on configurations `ι → S` (finite 
   `isReversible_gibbsKernel` and `invariant_gibbsKernel` (**Gibbs sampling leaves the target
   stationary**) follow from `MetropolisHastings.lean`.
 * `gibbsSweep π hπ l`: the systematic-scan sampler that updates the coordinates in the order of
-  the list `l`; `gibbsSweep_cons_apply` says the head coordinate is updated first.
+  the list `l`.
   `invariant_gibbsSweep`: a full sweep, in any order, leaves `π` stationary
   (Mathlib's `Kernel.Invariant.comp`).
 
@@ -164,18 +164,6 @@ noncomputable def gibbsSweep (π : PMF (ι → S)) (hπ : ∀ x, π x ≠ 0) :
     List ι → Kernel (ι → S) (ι → S)
   | [] => Kernel.id
   | i :: l => gibbsSweep π hπ l ∘ₖ pmfKernel (gibbsStep π hπ i)
-
-/-- **First step of a Gibbs sweep.** Let $\pi$ be a probability distribution on the configurations
-$x : \iota \to S$, with $\iota$ and $S$ finite, such that $\pi(x) \neq 0$ for every $x$. For a list
-$l$ of coordinates let $K_l$ be the systematic-scan Gibbs sampler for $l$, and for a coordinate $i$
-let $P_i$ be the Markov kernel of the Gibbs update of coordinate $i$. Then for every configuration
-$x$, the law $K_{(i, l)}(x)$ of the sampler for the list $(i, l)$ obtained by putting $i$ in front
-of $l$ is the mixture $\int K_l(y) \, P_i(x, dy)$: first coordinate $i$ is updated, then the sweep
-$l$ runs from the result. -/
-theorem gibbsSweep_cons_apply (π : PMF (ι → S)) (hπ : ∀ x, π x ≠ 0) (i : ι) (l : List ι)
-    (x : ι → S) :
-    gibbsSweep π hπ (i :: l) x = (pmfKernel (gibbsStep π hπ i) x).bind (gibbsSweep π hπ l) :=
-  Kernel.comp_apply _ _ x
 
 instance (π : PMF (ι → S)) (hπ : ∀ x, π x ≠ 0) (l : List ι) :
     IsMarkovKernel (gibbsSweep π hπ l) := by

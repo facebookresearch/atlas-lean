@@ -63,7 +63,7 @@ theorem mem_fig6_rules {r : ContextFreeRule Tm Nt} :
 theorem nullableSet_fig6 :
     nullableSet fig6 = {Symbol.nonterminal Y, Symbol.nonterminal Z} := by
   apply Set.Subset.antisymm
-  · refine nullableSet_subset ?_
+  · refine OrderHom.lfp_le _ ?_
     rintro _ ⟨r, hr, rfl, hY⟩
     rcases mem_fig6_rules.mp hr with rfl | rfl | rfl | rfl | rfl <;> simp_all
   · have hY : Symbol.nonterminal Y ∈ nullableSet fig6 :=
@@ -83,7 +83,7 @@ def firstBound : Symbol Tm Nt → Set Tm
   | .nonterminal Z => {b}
 
 theorem firstSet_fig6_le : firstSet fig6 ≤ firstBound := by
-  refine firstSet_le ?_
+  refine OrderHom.lfp_le _ ?_
   rintro s x (rfl | ⟨r, hr, rfl, p, s, q, hout, hp, hx⟩)
   · simp [firstBound]
   · rw [nullableSet_fig6] at hp
@@ -126,7 +126,7 @@ theorem followSet_fig6_le : followSet fig6 eof ≤ followBound := by
   have h₂ := @firstSet_terminal Tm fig6
   have h₃ := @terminal_notMem_nullableSet Tm fig6
   have h₄ := @firstOfForm_nil Tm fig6
-  refine followSet_le ?_
+  refine OrderHom.lfp_le _ ?_
   rintro s x (⟨rfl, rfl⟩ | ⟨r, hr, α, β, hout, hx | ⟨hβ, hx⟩⟩)
   · simp [followBound]
   · rcases mem_fig6_rules.mp hr with rfl | rfl | rfl | rfl | rfl <;>

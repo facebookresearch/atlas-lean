@@ -10,7 +10,6 @@
 - [Recovering a longest palindromic factor](longest-palindromic-factor-of-maximal-ce.md)
 - [Maximal radius for ternary words](is-greatest-maximal-palindromic-radius-t.md)
 - [The height lemma for LCP arrays](lcp-height-lemma.md)
-- [Maximal palindromic radii at all centers](maximal-palindromic-radii.md)
 - [Aho-Corasick on the word RAM with an integer alphabet](aho-corasick-word-ram.md)
 - [Aho-Corasick with one keyword is Knuth-Morris-Pratt](aho-corasick-single-keyword.md)
 - [Kasai et al.: the LCP array in linear time](kasai-linear-time-lcp.md)

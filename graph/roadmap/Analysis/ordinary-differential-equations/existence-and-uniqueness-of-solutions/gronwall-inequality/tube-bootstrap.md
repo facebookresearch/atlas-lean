@@ -1,6 +1,6 @@
 # Tube bootstrap for perturbed trajectories
 
-Let $E$ be a real normed space, $v : \mathbb{R} \times E \to E$ a time-dependent vector field, $K \ge 0$, and $\varepsilon, \delta, T, r$ real numbers with $T \ge 0$, $\varepsilon \ge 0$ and $r > 0$. Let $f, g, g' : \mathbb{R} \to E$ and suppose that
+Let $E$ be a real normed space, $v : \mathbb{R} \times E \to E$ a time-dependent vector field, $K \ge 0$, and $\varepsilon, \delta, T, r$ real numbers with $\varepsilon \ge 0$ and $r > 0$ (dropping $T \ge 0$ is derived here). Let $f, g, g' : \mathbb{R} \to E$ and suppose that
 
 - for every $t \in [0, T]$, $v(t, \cdot)$ is $K$-Lipschitz on the closed ball $\bar B(f(t), r)$;
 - $f$ is continuous on $[0, T]$ and has right derivative $f'(t) = v(t, f(t))$ for $t \in [0, T)$;

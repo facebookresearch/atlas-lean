@@ -20,7 +20,11 @@ When does inverting one element of a domain yield its entire fraction field? The
 
 - [Intersecting ideals that avoid finitely many regular elements](avoidance.md)
 - [Adjoining a fraction preserves vanishing of the Jacobson radical](simple-overring.md)
-- [A simple overring with zero Jacobson radical in finite dimension](finite-dimension.md)
+- [Overring of an integral domain](overring.md)
+- [A nonzero ideal of an overring meets the original domain nontrivially](nonzero-contraction-from-an-overring.md)
+- [The pseudo-radical stays zero in the Jacobson radical construction](zero-pseudo-radical-after-inversion.md)
+- [The dimension drops on inverting a Jacobson radical element in Gilmer’s construction](dimension-drop-after-inversion.md)
+- [A simple overring with zero Jacobson radical in finite dimension](simple-overring-by-dimension-descent.md)
 
 ## Related results
 

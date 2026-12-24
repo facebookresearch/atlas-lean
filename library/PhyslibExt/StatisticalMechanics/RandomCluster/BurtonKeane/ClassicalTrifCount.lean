@@ -171,12 +171,6 @@ lemma bc48_Tcount_classical_le_boundary_of_residue (ω : ConfigSpace (Sym2 (Site
     rw [Finset.mem_coe, bc48_mem_classicalTrifFinset] at hx hy
     exact hinj x hx.1 hx.2 y hy.1 hy.2 hxy
 
-lemma bc48_Tcount_classical_le_boundary_of_injection
-    (hres : ∀ (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ), bc48_ClassicalBoundaryArmInjection ω n) :
-    ∀ (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ),
-      bc48_Tcount_classical d ω n ≤ boxSV_boundaryCard d n :=
-  fun ω n => bc48_Tcount_classical_le_boundary_of_residue ω n (hres ω n)
-
 /-! ## C. Measurability and shifts -/
 
 lemma bc48_isOpenEdge_shift (g : Multiplicative (Site d)) (ω : ConfigSpace (Sym2 (Site d)))

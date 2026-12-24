@@ -83,6 +83,49 @@ example (hw : BothLettersInfinite baa) :
 -- A client can pass from the frequency of b to the position growth of a.
 example (hw : BothLettersInfinite baa) :
     Tendsto (fun n : ℕ => (letterPosition baa true n : ℝ) / n) atTop (𝓝 (3 / 2)) := by
-  have h := ((letter_frequency_tfae hw (d := 1 / 3) (by norm_num) (by norm_num)).out 1 4).mp
-    baa_false_frequency
+  have h := ((letter_frequency_tfae (w := baa) (hw := hw) (d := 1 / 3)
+    (hd₀ := by norm_num) (hd₁ := by norm_num)).out 1 4).mp baa_false_frequency
   convert h using 2; norm_num
+
+-- There is one occurrence of b, at position 1, and no others.
+private def oneB (i : ℕ) : Bool := decide (i ≠ 1)
+
+private theorem oneB_false_set : {i | oneB i = false} = ({1} : Set ℕ) := by
+  ext i
+  simp [oneB]
+
+example : ¬ BothLettersInfinite oneB := by
+  intro h
+  have hfalse := h.2
+  rw [oneB_false_set] at hfalse
+  exact (Set.finite_singleton 1).not_infinite hfalse
+
+private theorem oneB_false_position_zero (n : ℕ) (hn : 2 ≤ n) :
+    letterPosition oneB false n = 0 := by
+  have hf : (Set.ofPred (fun i => oneB i = false)).Finite := by
+    rw [oneB_false_set]
+    exact Set.finite_singleton 1
+  have hfin : hf.toFinset = {1} := by
+    ext i
+    rw [Set.Finite.mem_toFinset]
+    change i ∈ {j | oneB j = false} ↔ i ∈ ({1} : Finset ℕ)
+    rw [oneB_false_set]
+    simp
+  unfold letterPosition
+  exact Nat.nth_of_card_le hf (by rw [hfin, Finset.card_singleton]; omega)
+
+-- The companion applies without an infinitude witness and relates two false limits.
+example :
+    (¬ Tendsto (fun m : ℕ => (letterCount oneB false m : ℝ) / m) atTop (𝓝 (1 / 2))) ∧
+    (¬ Tendsto (fun n : ℕ => (letterPosition oneB false n : ℝ) / n) atTop (𝓝 (1 / (1 / 2)))) := by
+  have hzero : Tendsto (fun n : ℕ => (letterPosition oneB false n : ℝ) / n) atTop (𝓝 0) := by
+    apply tendsto_const_nhds.congr'
+    filter_upwards [eventually_ge_atTop (2 : ℕ)] with n hn
+    simp [oneB_false_position_zero n hn]
+  have hpos : ¬ Tendsto (fun n : ℕ => (letterPosition oneB false n : ℝ) / n)
+      atTop (𝓝 (1 / (1 / 2))) := fun h => by
+    have he := tendsto_nhds_unique h hzero
+    norm_num at he
+  have ht := letter_frequency_tfae_all_words (w := oneB) (d := 1 / 2)
+    (hd₀ := by norm_num) (hd₁ := by norm_num)
+  exact ⟨fun h => hpos ((ht.out 1 3).mp h), hpos⟩

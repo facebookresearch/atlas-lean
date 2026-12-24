@@ -22,14 +22,15 @@ open Polynomial
 -- The induction works without coprimality; retain the source's named hypothesis.
 set_option linter.unusedVariables false in
 /-- **Divisibility of $x^{rp^a} - 1$ by $p$.** Let $p$ be a prime, let $r$ and $a$ be natural
-numbers with $r$ coprime to $p$, let $x$ be a positive integer, and let $\Phi_p$ be the $p$-th
+numbers with $r$ coprime to $p$, let $x$ be an integer, and let $\Phi_p$ be the $p$-th
 cyclotomic polynomial with integer coefficients. Then $p \mid x^{rp^a} - 1$ if and only if
 $p \mid x^r - 1$ and $p \mid \Phi_p(x^{rp^{i-1}})$ for every $i \in \{1, \dots, a\}$.
 
 Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Lemma 4 (`integers-2026-A95-lem-4`). -/
+Article A95, Lemma 4 (`integers-2026-A95-lem-4`). The source states it for positive integers $x$; the extension to
+every integer $x$ is derived here. -/
 public theorem prime_dvd_pow_sub_one_iff_cyclotomic {p r a : ℕ} (hp : p.Prime)
-    (hr : r.Coprime p) {x : ℤ} (hx : 0 < x) :
+    (hr : r.Coprime p) {x : ℤ} :
     (p : ℤ) ∣ x ^ (r * p ^ a) - 1 ↔
       (p : ℤ) ∣ x ^ r - 1 ∧
         ∀ i ∈ Finset.Icc 1 a, (p : ℤ) ∣ (cyclotomic p ℤ).eval (x ^ (r * p ^ (i - 1))) := by
@@ -38,7 +39,7 @@ public theorem prime_dvd_pow_sub_one_iff_cyclotomic {p r a : ℕ} (hp : p.Prime)
   | succ a ih =>
     have hpow : x ^ (r * p ^ (a + 1)) = (x ^ (r * p ^ a)) ^ p := by
       rw [pow_succ p a, ← Nat.mul_assoc, pow_mul]
-    have hstep := prime_dvd_pow_self_sub_one_iff hp (pow_pos hx (r * p ^ a))
+    have hstep := prime_dvd_pow_self_sub_one_iff hp (x := x ^ (r * p ^ a))
     rw [hpow, hstep, ih]
     constructor
     · rintro ⟨⟨hbase, hprev⟩, hlast⟩

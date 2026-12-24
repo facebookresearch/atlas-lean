@@ -24,7 +24,9 @@ terms and gcds for `n < 200`; the two Diophantine
 statements on bounded grids, where `(n, x, y) = (1, 1, 2)`
 is the unique solution of Theorem 2). The square-terms
 statement `pellLucasSequence_isSquare_iff` is now proved
-in `MathlibExt.NumberTheory.PellLucasDiophantinePellLucasSequenceIsSquareIff`.
+in `MathlibExt.NumberTheory.PellLucasDiophantinePellLucasSequenceIsSquareIff`,
+and the gcd statement `gcd_pellNumber_pellLucasSequence`
+in `MathlibExt.NumberTheory.PellLucasDiophantine`.
 Lemma 1 (quoted
 from the paper's reference [6]) is stated over `ℤ` with
 its exponents read from the journal PDF and was checked
@@ -62,15 +64,6 @@ theorem_wanted add_eq_pow_or_eq_prime_pow_mul_pow_of_pow_add_pow_eq_pow
     (hab : Int.gcd a b = 1) {k : ℕ} (hk : 2 ≤ k)
     (h : a ^ p + b ^ p = c ^ k) :
     ∃ d : ℤ, a + b = d ^ k ∨ a + b = (p : ℤ) ^ (k - 1) * d ^ k
-
-/-- **Pell and Pell–Lucas numbers are coprime.** For every natural number $n$, the Pell number
-$P_n$ and the Pell–Lucas number $Q_n$ satisfy $\gcd(P_n, Q_n) = 1$.
-
-Source: Sérgio Mendes, "The Diophantine Equation
-`Q_n^x + Q_{n+1}^x = y^2`", Lemma 3. -/
-theorem_wanted gcd_pellNumber_pellLucasSequence (n : ℕ) :
-    Nat.gcd (MetaMathlibExt.pellNumber n)
-      (MetaMathlibExt.pellLucasSequence n) = 1
 
 /-- **Sums of two coprime positive $n$-th powers are not squares for $n \ge 4$.** Let $n \ge 4$
 be a natural number and let $x$ and $y$ be coprime positive integers. Then $x^n + y^n$ is not a

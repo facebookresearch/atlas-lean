@@ -38,7 +38,7 @@ theorem neumannPolyaEigenvalueBenchmark_nonneg {n : ℕ}
     (pow_nonneg (mul_nonneg (by norm_num) Real.pi_nonneg) 2)
     (Real.rpow_nonneg
       (div_nonneg (Nat.cast_nonneg _)
-        (mul_nonneg (unitBallVolume_nonneg n) (domainVolume_nonneg Ω))) _)
+        (mul_nonneg MeasureTheory.measureReal_nonneg MeasureTheory.measureReal_nonneg)) _)
 
 /-- **Neumann and Dirichlet Pólya benchmarks agree after an index shift.** For every open set
 $\Omega \subseteq \mathbb{R}^n$ and every natural number $j$, the Neumann Pólya benchmark of

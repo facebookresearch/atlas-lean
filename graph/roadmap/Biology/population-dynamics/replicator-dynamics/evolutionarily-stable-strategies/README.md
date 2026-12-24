@@ -2,3 +2,6 @@
 
 - [War of attrition: the exponential strategy](war-of-attrition-the-exponential-persistence-distribution-is-the-uniqu.md)
 - [Bishop–Cannings and Haigh conditions for evolutionarily stable strategies](bishop-cannings-theorem-equal-payoffs-on-the-ess-support-no-nested-ess.md)
+- [Lyapunov product for a simplex state](lyapunov-product-for-a-simplex-state.md)
+- [Unique maximum of the Lyapunov product](unique-maximum-of-the-lyapunov-product.md)
+- [Derivative of the Lyapunov product along replicator solutions](derivative-of-the-lyapunov-product.md)

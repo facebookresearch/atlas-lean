@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/pseudoinverse-min-norm.md"}], "id": "af_956f4e235084702bb1bb1721", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.pseudoinverse_minNorm"}}]}

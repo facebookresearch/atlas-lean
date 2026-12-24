@@ -24,10 +24,15 @@ This node states a precise definition. A good expansion adds a page for the pend
 
 - [Binary constraint satisfaction problem](../ac-3-algorithm/binary-csp.md)
 
+## Proof depends on
+
+None.
+
 ## Related topics
 
-- [Constraint graph, orderings and width](constraint-graph-orderings-and-width.md)
+- [Simple constraint graph](constraint-graphs-and-orderings/simple-constraint-graph.md)
+- [Ordinary width of a constraint graph](constraint-graphs-and-orderings/constraint-width.md)
 
 ## Sources
 
-- V. Kumar, *Algorithms for constraint-satisfaction problems: a survey*, AI Magazine 13(1) (1992) 32–44: $K$-consistency and strong $K$-consistency (p. 36). The survey states that node consistency is strong $1$-consistency and arc consistency is strong $2$-consistency without the domain conditions above. <http://cse.unl.edu/~choueiry/Documents/kumar-survey.pdf>
+- V. Kumar, *Algorithms for constraint-satisfaction problems: a survey*, AI Magazine 13(1) (1992) 32–44: $K$-consistency and strong $K$-consistency (p. 36). The survey states that node consistency is strong $1$-consistency and arc consistency is strong $2$-consistency without the domain conditions above. <https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/download/976/894>

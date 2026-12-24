@@ -220,15 +220,13 @@ theorem tendsto_amount_bolus (hk : 0 < k) (A₀ : ℝ) :
 
 /-! ### Absolute identification from exact bolus observations -/
 
-set_option linter.unusedVariables false in
 /-- **Absolute bolus reconstruction.** Exact noiseless bolus observations `C₀ = D / V` at time `0`
 and `Ct = (D / V) * exp (-(CL / V) * t)` at time `t > 0`, with known dose `D > 0`, volume `V > 0`
-and clearance `CL ≥ 0`, recover the volume, the elimination rate and the clearance. The two formulas
-are `concentration_bolus` at times `0` and `t`. This is a statement about the model only; it is no
-finite-sample estimator guarantee and no fit to an individual. The `CL ≥ 0` hypothesis states the
-physical domain; the algebra itself needs less. -/
+and any real clearance `CL`, recover the volume, the elimination rate and the clearance. The two
+formulas are `concentration_bolus` at times `0` and `t`. This is a statement about the model only;
+it is no finite-sample estimator guarantee and no fit to an individual. -/
 theorem bolus_absolute_reconstruction {D V CL t C0 Ct : ℝ}
-    (hD : 0 < D) (hV : 0 < V) (hCL : 0 ≤ CL) (ht : 0 < t)
+    (hD : 0 < D) (hV : 0 < V) (ht : 0 < t)
     (hC0 : C0 = D / V) (hCt : Ct = D / V * exp (-(CL / V) * t)) :
     0 < C0 ∧ 0 < Ct ∧ V = D / C0 ∧ CL / V = -Real.log (Ct / C0) / t ∧
       CL = -(V / t) * Real.log (Ct / C0) := by
@@ -251,48 +249,46 @@ theorem bolus_absolute_reconstruction {D V CL t C0 Ct : ℝ}
     rw [hLog]; field_simp
   exact ⟨hC0pos, hCtpos, hVeq, hRate, hCLfinal⟩
 
-set_option linter.unusedVariables false in
 /-- The two exact absolute observations determine the pair `(V, CL)`: two
-physical parameter pairs with the same known dose and sampling time giving
-the same observations at `0` and at `t > 0` are equal. -/
+parameter pairs with positive volumes, arbitrary real clearances, and the same
+known dose and sampling time giving the same observations at `0` and at `t > 0`
+are equal. -/
 theorem bolus_absolute_injective {D t V₁ V₂ CL₁ CL₂ : ℝ}
-    (hD : 0 < D) (hV₁ : 0 < V₁) (hV₂ : 0 < V₂) (hCL₁ : 0 ≤ CL₁) (hCL₂ : 0 ≤ CL₂)
+    (hD : 0 < D) (hV₁ : 0 < V₁) (hV₂ : 0 < V₂)
     (ht : 0 < t)
     (h0 : D / V₁ = D / V₂)
     (h1 : D / V₁ * exp (-(CL₁ / V₁) * t) = D / V₂ * exp (-(CL₂ / V₂) * t)) :
     V₁ = V₂ ∧ CL₁ = CL₂ := by
   -- Both parameter pairs produce the observations of `(V₁, CL₁)`, so reconstruction from
   -- those observations returns the same volume and clearance for each.
-  obtain ⟨-, -, hVol₁, -, hCL₁_eq⟩ := bolus_absolute_reconstruction hD hV₁ hCL₁ ht rfl rfl
-  obtain ⟨-, -, hVol₂, -, hCL₂_eq⟩ := bolus_absolute_reconstruction hD hV₂ hCL₂ ht h0 h1
+  obtain ⟨-, -, hVol₁, -, hCL₁_eq⟩ := bolus_absolute_reconstruction (CL := CL₁) hD hV₁ ht rfl rfl
+  obtain ⟨-, -, hVol₂, -, hCL₂_eq⟩ := bolus_absolute_reconstruction (CL := CL₂) hD hV₂ ht h0 h1
   have hV : V₁ = V₂ := hVol₁.trans hVol₂.symm
   refine ⟨hV, ?_⟩
   rw [hCL₁_eq, hCL₂_eq, hV]
 
 /-! ### Normalized identification from the washout ratio -/
 
-set_option linter.unusedVariables false in
 /-- **Normalized washout identifies the elimination rate.** For a
 bolus concentration `C(t) = (D / V) * exp (-(CL / V) * t)` with
-`D > 0`, `V > 0`, `CL ≥ 0`, the normalized washout `C(t) / C(0)` at
+`D > 0`, `V > 0`, and any real `CL`, the normalized washout `C(t) / C(0)` at
 any `t > 0` recovers exactly the rate `CL / V`:
 `-log (C(t) / C(0)) / t = CL / V`. The dose need not be known. -/
 theorem normalized_washout_rate {D V CL t : ℝ}
-    (hD : 0 < D) (hV : 0 < V) (hCL : 0 ≤ CL) (ht : 0 < t) :
+    (hD : 0 < D) (hV : 0 < V) (ht : 0 < t) :
     -Real.log (((D / V) * Real.exp (-(CL / V) * t)) / (D / V)) / t = CL / V :=
-  (bolus_absolute_reconstruction hD hV hCL ht rfl rfl).2.2.2.1.symm
+  (bolus_absolute_reconstruction (CL := CL) hD hV ht rfl rfl).2.2.2.1.symm
 
-set_option linter.unusedVariables false in
-/-- **Scaling obstruction for separate parameters.** Scaling `V` and
-`CL` by the same `s > 0`, `s ≠ 1`, leaves the normalized washout
-`exp (-(CL / V) * t)` unchanged at every time, while the volume
-itself changes. Hence normalized observations do not identify the
-volume `V`, nor the parameter pair `(V, CL)`, separately from the
-ratio. Zero clearance is the exceptional boundary: at `CL = 0` the
-scaling fixes `CL`, and the constant washout `1` forces `CL = 0`, so
-no non-identifiability of `CL` alone is claimed there. -/
+/-- **Scaling obstruction for separate parameters.** For `V > 0`, any real
+`CL`, and `s > 0` with `s ≠ 1`, scaling `V` and `CL` by `s` leaves the
+normalized washout `exp (-(CL / V) * t)` unchanged at every time, while the
+volume itself changes. Hence normalized observations do not identify the
+volume `V`, nor the parameter pair `(V, CL)`, separately from the ratio.
+Zero clearance is the exceptional boundary: at `CL = 0` the scaling fixes `CL`,
+and the constant washout `1` forces `CL = 0`, so no non-identifiability of `CL`
+alone is claimed there. -/
 theorem normalized_scaling_same_washout {V CL s : ℝ}
-    (hV : 0 < V) (hCL : 0 ≤ CL) (hs : 0 < s) (hs1 : s ≠ 1) :
+    (hV : 0 < V) (hs : 0 < s) (hs1 : s ≠ 1) :
     (∀ t : ℝ, Real.exp (-((s * CL) / (s * V)) * t) = Real.exp (-(CL / V) * t)) ∧
     s * V ≠ V := by
   have hV' : V ≠ 0 := ne_of_gt hV

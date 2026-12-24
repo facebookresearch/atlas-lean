@@ -25,7 +25,8 @@ Enlarging a cube never inserts a new tuple before one already ranked. For pairs 
 instead use Mathlib's arithmetic pairing function directly.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The bounded shell-rank encoding and its
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The bounded shell-rank encoding and its
 image on each finite cube are proved here.
 -/
 
@@ -61,7 +62,8 @@ with equal maximum whose coordinate lists precede the input lexicographically. T
 the empty tuple is taken to be zero. The count uses finite enumeration.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The maximum-first, lexicographic shell rank
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The maximum-first, lexicographic shell rank
 is defined here. -/
 def tupleShellRank (x : Fin k → ℕ) : ℕ := (predecessors x).card
 
@@ -76,7 +78,8 @@ private theorem rank_lt_of_key_lt {x y : Fin k → ℕ} (h : shellKey x < shellK
 natural-number ranks forces equality at every coordinate.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Injectivity of the shell rank at fixed arity
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Injectivity of the shell rank at fixed arity
 is proved here. -/
 theorem tupleShellRank_injective (k : ℕ) : Function.Injective (tupleShellRank (k := k)) := by
   intro x y h
@@ -89,7 +92,8 @@ theorem tupleShellRank_injective (k : ℕ) : Function.Injective (tupleShellRank 
 strictly below `(h + 1) ^ k`.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The strict bound on the rank of a tuple in a
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The strict bound on the rank of a tuple in a
 finite cube is proved here. -/
 theorem tupleShellRank_lt_pow {x : Fin k → ℕ} {h : ℕ} (hx : ∀ i, x i ≤ h) :
     tupleShellRank x < (h + 1) ^ k := by
@@ -106,7 +110,8 @@ the tuples with each coordinate in `{0, …, h}` gives precisely the first `(h +
 natural numbers, starting at zero.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact interval filled by a finite cube
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The exact interval filled by a finite cube
 is proved here. -/
 theorem image_tupleShellRank_cube (k h : ℕ) :
     (Fintype.piFinset (fun _ : Fin k ↦ Finset.range (h + 1))).image tupleShellRank =
@@ -123,7 +128,8 @@ theorem image_tupleShellRank_cube (k h : ℕ) :
 Arity zero is included.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The polynomially bounded injection with the
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The polynomially bounded injection with the
 displayed constants is proved here. -/
 theorem exists_injective_tuple_polynomial_bound (k : ℕ) :
     ∃ F : (Fin k → ℕ) → ℕ, Function.Injective F ∧
@@ -144,7 +150,8 @@ theorem exists_injective_tuple_polynomial_bound (k : ℕ) :
 whose output at `(x, y)` is at most `100 * max(x, y)^2 + 100`.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The quadratic bound for an injection of
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The quadratic bound for an injection of
 natural pairs is proved here. -/
 theorem exists_injective_pair_quadratic_bound :
     ∃ F : ℕ × ℕ → ℕ, Function.Injective F ∧

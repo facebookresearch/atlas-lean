@@ -107,10 +107,9 @@ Theorems 5.8 and 5.9 (§5.3, p. 88) give a basis of `E_k(N, ε)` by the series `
 that one case, with `e2 = true`. That the cusp forms of type `(k, ε)` are stable under the `T_p`,
 `p ∤ N`, is not part of the hypothesis: it is `CuspForm.hasNebentypus_heckeT_and_qCoeff`.
 
-Source: W. Stein, *Modular Forms, a Computational Approach*, Graduate Studies in Mathematics 79,
-AMS (2007), author's copy <https://wstein.org/books/modform/stein-modform.pdf>: §5.1, p. 83, for
-the decomposition as modules over the Hecke algebra, and §5.3, Theorems 5.8 and 5.9, p. 88, for the
-basis; P. Deligne and
+Source: [W. Stein, *Modular Forms: A Computational Approach* (§5.1, p. 83, for the decomposition
+as modules over the Hecke algebra, and §5.3, Theorems 5.8 and 5.9, p. 88, for the
+basis)][stein2007modform]; P. Deligne and
 J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
 §1.9, p. 510. -/
 def _root_.MetaMathlibExt.EisensteinBasis (k : ℕ) (N : ℕ) [NeZero N]

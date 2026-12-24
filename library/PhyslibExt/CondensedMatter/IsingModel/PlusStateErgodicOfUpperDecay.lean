@@ -68,11 +68,6 @@ lemma ipe_multiOpen_isClopen (T : Finset (Site d)) :
 
 /-! ## A. Cylinder events -/
 
-lemma ipe_cross_isClopen (g : Multiplicative (Site d)) (T T' : Finset (Site d)) :
-    IsClopen (fmu_multiOpen T ∩
-      (shift g : ConfigSpace (Site d) → ConfigSpace (Site d)) ⁻¹' fmu_multiOpen T') :=
-  (ipe_multiOpen_isClopen T).inter ((ipe_multiOpen_isClopen T').preimage (continuous_shift g))
-
 lemma ipe_glue_preimage_increasing (η : ConfigSpace (Site d)) (n : ℕ) (T : Finset (Site d)) :
     IsIncreasing ((fun τ : {x // x ∈ box d n} → Bool => glue η τ) ⁻¹' fmu_multiOpen T) :=
   fun τ τ' hτ hmem => (fmu_multiOpen_isIncreasing T) (glue_mono_interior η τ τ' hτ) hmem

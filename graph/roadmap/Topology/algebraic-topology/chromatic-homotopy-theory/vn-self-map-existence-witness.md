@@ -24,6 +24,7 @@ with multiplication by $p$ gives the analogous witness in degree zero.
 - [Classical mod-p Adams spectral sequence](../stable-homotopy-theory/steenrod-algebra-and-adams-spectral-sequence/classical-adams-spectral-sequence.md)
 - [Mod-2 Steenrod squares](../stable-homotopy-theory/steenrod-algebra-and-adams-spectral-sequence/steenrod-squares.md)
 - [Odd-prime Steenrod reduced powers and Adem relations](../stable-homotopy-theory/steenrod-algebra-and-adams-spectral-sequence/steenrod-reduced-powers-odd-prime.md)
+- [Splitting an idempotent as a retract](../../../CategoryTheory/constructions-of-categories/the-karoubi-envelope/retract-of-an-idempotent.md)
 
 ## Expansion
 

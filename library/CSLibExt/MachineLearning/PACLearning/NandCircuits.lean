@@ -22,7 +22,7 @@ the finite-class version-space bound applies. No hypothesis-search procedure is 
 The circuit model is defined here and the bounds below are proved here.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213. -/
+Exercise 5.11, p. 213 (not read; unverified). -/
 
 public section
 
@@ -37,7 +37,7 @@ and returns the negation of their conjunction. There are no nullary gates in thi
 The interpretation used here is defined locally.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213. -/
+Exercise 5.11, p. 213 (not read; unverified). -/
 @[expose] def nand : Interpretation (⟨Unit, fun _ ↦ 2⟩ : Signature) Bool :=
   fun _ x ↦ !(x 0 && x 1)
 
@@ -49,7 +49,7 @@ select an input directly. The bound counts functions, without counting equivalen
 This circuit-count bound is proved here.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213, and Theorem 5.2, p. 188. -/
+Exercise 5.11, p. 213, and Theorem 5.2, p. 188 (not read; unverified). -/
 theorem ncard_le (n s : ℕ) : (computableFunctions nand n s).ncard ≤ (n + s + 1) ^ (2 * s + 2) := by
   let a := n + s + 1
   have h := card_computableFunctions_mul_factorial_le_of_arity_le nand n s 2 (fun _ ↦ le_rfl)
@@ -70,7 +70,7 @@ $ε$.
 This event is defined here.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213. -/
+Exercise 5.11, p. 213 (not read; unverified). -/
 @[expose] def badSamples {n : ℕ} (D : Measure (Fin n → Bool)) (f : (Fin n → Bool) → Bool)
     (s m : ℕ) (ε : ℝ≥0∞) : Set (Fin m → Fin n → Bool) :=
   {x | ∃ h ∈ computableFunctions nand n s, ε < trueError D f h ∧ ∀ i, h (x i) = f (x i)}
@@ -85,7 +85,7 @@ by such a circuit is required.
 This probability bound is proved here.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213. -/
+Exercise 5.11, p. 213 (not read; unverified). -/
 theorem badSamples_le {n : ℕ} (D : Measure (Fin n → Bool)) [IsProbabilityMeasure D]
     (f : (Fin n → Bool) → Bool) (s m : ℕ) (ε : ℝ≥0∞) :
     Measure.pi (fun _ : Fin m ↦ D) (badSamples D f s m ε) ≤
@@ -121,7 +121,7 @@ $D$.
 This sufficient sample-size bound is proved here.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213. -/
+Exercise 5.11, p. 213 (not read; unverified). -/
 theorem badSamples_le_one_thousandth {n s m : ℕ} (hn : n ≤ s) (hs : 2 ≤ s)
     (hm : 1400 * (s : ℝ) * Real.log s ≤ m)
     (D : Measure (Fin n → Bool)) [IsProbabilityMeasure D] (f : (Fin n → Bool) → Bool) :

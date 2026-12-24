@@ -14,7 +14,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.NumberTheory.Real.Irrational
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
-public import MathlibExt.NumberTheory.MallowsTree
+public import MathlibExt.NumberTheory.MallowsRepresentation
+public import MathlibExt.NumberTheory.SternBrocotRepresentation
 
 /-!
 # The Mallows representation of the irrational numbers (wanted statements)
@@ -27,21 +28,14 @@ or Mallows tree is encoded by its path from the root (a list of letters) or by t
 `(a, b)` of adjacent fractions in which its label is inserted. Sequences indexed by
 `i ≥ 1` in the paper are indexed by `i ≥ 0` here (paper index `i` is Lean index `i - 1`).
 The irrational numbers of `(0, 1)` form the set `{α | α ∈ Set.Ioo 0 1 ∧ Irrational α}`.
+
+`MathlibExt.NumberTheory.ContinuedFractions.SternBrocot` proves convergence of the
+Stern–Brocot fractions and identifies the letter blocks from the continued fraction.
 -/
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Stern–Brocot letters.** The alphabet of Stern–Brocot representations: the two letters
-$L$ ("left") and $R$ ("right").
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 2. -/
-inductive SternBrocotLetter
-  | L
-  | R
-  deriving DecidableEq
 
 /-- **The parity alphabet.** The parity alphabet consists of the four letters $O_L$, $E_R$, $O_R$
 and $E_L$. The intermediate set $I$ linking the Stern–Brocot and Mallows representations is a set
@@ -63,15 +57,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 (2025), Article A78, Section 2. -/
 theorem natPairToReal_one_two : natPairToReal (1, 2) = 1 / 2 := by
   norm_num [natPairToReal]
-
-/-- **Mediant of a gap.** For a gap bounded by two fractions $n_1/m_1$ and $n_2/m_2$, each encoded
-as the pair (numerator, denominator) of natural numbers, the mediant is the fraction
-$(n_1 + n_2)/(m_1 + m_2)$, encoded as the pair $(n_1 + n_2, m_1 + m_2)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 1 (mediant construction). -/
-def gapMediant (I : (ℕ × ℕ) × (ℕ × ℕ)) : ℕ × ℕ :=
-  (I.1.1 + I.2.1, I.1.2 + I.2.2)
 
 /-- **The mediant of $0/1$ and $1/1$.** With fractions encoded as pairs (numerator, denominator)
 of natural numbers, the mediant of the gap bounded by $0/1$ and $1/1$ is $1/2$, that is, the
@@ -162,47 +147,6 @@ theorem mallowsLabel_small :
       mallowsLabel [.R] = ((3, 4), (4, 5)) := by
   decide
 
-/-- **Letter chosen at a Mallows-tree vertex.** Let a vertex of the Mallows tree have gap
-$(a, b)$ and label $\langle p, q \rangle$, the pair of fractions that Mallows' insertion rule
-inserts between $a$ and $b$. For a real number $\alpha$, the letter chosen at this vertex is $L$
-if $\alpha < p$; otherwise it is $M$ if $\alpha < q$, and $R$ if $\alpha \ge q$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 4. -/
-noncomputable def mallowsChoose (α : ℝ) (I : (ℕ × ℕ) × (ℕ × ℕ)) : MallowsLetter :=
-  if α < natPairToReal (mallowsInsert I.1 I.2).1 then .L
-  else if α < natPairToReal (mallowsInsert I.1 I.2).2 then .M else .R
-
-/-- **Gaps along the Mallows path of a real number.** Fractions $n/m$ are written as pairs
-$(n, m)$ of natural numbers. For a gap $(a, b)$ let $\langle p, q\rangle$ be the pair that
-Mallows' insertion rule inserts in $(a, b)$. For a real number $\alpha$, the gaps
-$I_0, I_1, \dots$ are defined by $I_0 = (0/1, 1/1)$ and, if $I_i = (a, b)$, by
-$I_{i+1} = (a, p)$ when $\alpha < p$, $I_{i+1} = (p, q)$ when $p \le \alpha < q$, and
-$I_{i+1} = (q, b)$ when $\alpha \ge q$. In the paper's notation, $I_i$ is the gap of the vertex
-$\mathrm{pf}_{i+1}(\alpha)$ of the Mallows tree visited at step $i + 1$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 4. -/
-noncomputable def mallowsInterval (α : ℝ) : ℕ → (ℕ × ℕ) × (ℕ × ℕ)
-  | 0 => ((0, 1), (1, 1))
-  | i + 1 => mallowsChild (mallowsInterval α i) (mallowsChoose α (mallowsInterval α i))
-
-/-- **Mallows representation.** For a real number $\alpha$, the Mallows representation
-$M(\alpha) = M_1(\alpha) M_2(\alpha) \cdots$ is the infinite word over $\{L, M, R\}$ that records
-the path of $\alpha$ down the Mallows tree. Fractions are written as numerator–denominator pairs.
-Start with the gap between $0/1$ and $1/1$. At step $i \ge 1$, if the current gap lies between
-$a = n_1/m_1$ and $b = n_2/m_2$, let $(p, q)$ be the pair that Mallows' rule inserts into it:
-$p = (n_1 + n_2)/(m_1 + m_2)$ and $q = (n_1 + 2n_2)/(m_1 + 2m_2)$ if $n_1$ is even, and
-$p = (2n_1 + n_2)/(2m_1 + m_2)$ and $q = (n_1 + n_2)/(m_1 + m_2)$ if $n_1$ is odd. Then
-$M_i(\alpha) = L$ and the next gap is $(a, p)$ if $\alpha < p$; $M_i(\alpha) = M$ and the next
-gap is $(p, q)$ if $p \le \alpha < q$; and $M_i(\alpha) = R$ and the next gap is $(q, b)$
-otherwise.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 4. -/
-noncomputable def mallowsRep (α : ℝ) (i : ℕ) : MallowsLetter :=
-  mallowsChoose α (mallowsInterval α i)
-
 /-- **The first Mallows letter below one half.** For every real number $\alpha < 1/2$, the first
 letter $M_1(\alpha)$ of the Mallows representation of $\alpha$ is $L$.
 
@@ -213,19 +157,6 @@ theorem mallowsRep_zero_of_lt {α : ℝ} (h : α < 1 / 2) : mallowsRep α 0 = .L
     rw [mallowsInsert_zero_one, natPairToReal_one_two]; exact h
   simp only [mallowsRep, mallowsInterval, mallowsChoose]
   exact ite_eq_left_of_eq_true _ _ (eq_true h')
-
-/-- **Children in the Stern–Brocot tree.** Fractions are pairs $(n, m)$ of natural numbers
-(numerator, denominator), and the mediant of $a = n_1/m_1$ and $b = n_2/m_2$ is
-$a \oplus b = (n_1 + n_2)/(m_1 + m_2)$. The child of a gap $(a, b)$ in direction $L$ is the
-gap $(a, a \oplus b)$, and its child in direction $R$ is the gap $(a \oplus b, b)$. For the gap
-of a Stern–Brocot vertex, whose label is $a \oplus b$, these are the gaps of its left and right
-children.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 1. -/
-def sternBrocotChild (I : (ℕ × ℕ) × (ℕ × ℕ)) : SternBrocotLetter → (ℕ × ℕ) × (ℕ × ℕ)
-  | .L => (I.1, gapMediant I)
-  | .R => (gapMediant I, I.2)
 
 /-- **Labels of the Stern–Brocot tree.** Fractions are pairs (numerator, denominator) of
 natural numbers, and the mediant of $n_1/m_1$ and $n_2/m_2$ is $(n_1 + n_2)/(m_1 + m_2)$. For a
@@ -249,44 +180,6 @@ theorem sternBrocotLabel_small :
     sternBrocotLabel [] = (1, 2) ∧ sternBrocotLabel [.L, .R] = (2, 5) := by
   decide
 
-/-- **The Stern–Brocot choice at a vertex.** Let $\alpha$ be a real number and let $(a, b)$ be
-a gap with fractions $a = n_1/m_1$ and $b = n_2/m_2$ (pairs of natural numbers). The letter
-chosen at $(a, b)$ is $L$ if $\alpha$ is less than the real number $(n_1 + n_2)/(m_1 + m_2)$,
-the value of the mediant of $a$ and $b$ (the label of the Stern–Brocot vertex with this gap),
-and $R$ otherwise.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 2. -/
-noncomputable def sternBrocotChoose (α : ℝ) (I : (ℕ × ℕ) × (ℕ × ℕ)) : SternBrocotLetter :=
-  if α < natPairToReal (gapMediant I) then .L else .R
-
-/-- **Gaps along the Stern–Brocot path.** Fractions are pairs (numerator, denominator) of
-natural numbers, and the mediant $a \oplus b$ of $a = n_1/m_1$ and $b = n_2/m_2$ is
-$(n_1 + n_2)/(m_1 + m_2)$. For a real number $\alpha$, the gaps $I_0(\alpha), I_1(\alpha), \dots$
-are defined by $I_0(\alpha) = (0/1, 1/1)$ and, if $I_j(\alpha) = (a, b)$, by
-$I_{j+1}(\alpha) = (a, a \oplus b)$ when $\alpha < a \oplus b$ (as real numbers) and
-$I_{j+1}(\alpha) = (a \oplus b, b)$ otherwise. The gap $I_j(\alpha)$ is that of the Stern–Brocot
-vertex visited at step $j + 1$, whose label is the fraction $f_{j+1}(\alpha)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 2. -/
-noncomputable def sternBrocotInterval (α : ℝ) : ℕ → (ℕ × ℕ) × (ℕ × ℕ)
-  | 0 => ((0, 1), (1, 1))
-  | j + 1 => sternBrocotChild (sternBrocotInterval α j)
-      (sternBrocotChoose α (sternBrocotInterval α j))
-
-/-- **Fractions on the Stern–Brocot path.** Fractions are pairs (numerator, denominator) of
-natural numbers, and the mediant $a \oplus b$ of $a = n_1/m_1$ and $b = n_2/m_2$ is
-$(n_1 + n_2)/(m_1 + m_2)$. For a real number $\alpha$, start with the gap $(0/1, 1/1)$; at each
-step pass from the gap $(a, b)$ to $(a, a \oplus b)$ if $\alpha < a \oplus b$ (as real numbers)
-and to $(a \oplus b, b)$ otherwise. For $j \ge 0$, the fraction $f_{j+1}(\alpha)$ is the mediant
-of the gap reached after $j$ steps; in particular $f_1(\alpha) = 1/2$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 2. -/
-noncomputable def sternBrocotFrac (α : ℝ) (j : ℕ) : ℕ × ℕ :=
-  gapMediant (sternBrocotInterval α j)
-
 /-- **The Stern–Brocot path starts at $1/2$.** For every real number $\alpha$, the first
 fraction $f_1(\alpha)$ on the Stern–Brocot path of $\alpha$ is $1/2$, as the pair with numerator
 $1$ and denominator $2$.
@@ -294,19 +187,6 @@ $1$ and denominator $2$.
 Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
 (2025), Article A78, Definition 2. -/
 theorem sternBrocotFrac_zero (α : ℝ) : sternBrocotFrac α 0 = (1, 2) := rfl
-
-/-- **Stern–Brocot representation.** For a real number $\alpha$, the Stern–Brocot representation
-$SB(\alpha) = SB_1(\alpha) SB_2(\alpha) \cdots$ is the infinite sequence over $\{L, R\}$ obtained
-by walking down the Stern–Brocot tree from its vertex $1/2$, the vertex with gap $(0/1, 1/1)$.
-The vertex with gap $(a, b)$ has label the mediant $a \oplus b$ and children with gaps
-$(a, a \oplus b)$ (left) and $(a \oplus b, b)$ (right). If $f_j(\alpha)$ is the label of the
-$j$-th vertex of the walk, then $SB_j(\alpha) = L$ and the walk moves to the left child when
-$\alpha < f_j(\alpha)$; otherwise $SB_j(\alpha) = R$ and the walk moves to the right child.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 2. -/
-noncomputable def sternBrocotRep (α : ℝ) (j : ℕ) : SternBrocotLetter :=
-  sternBrocotChoose α (sternBrocotInterval α j)
 
 /-- **First Stern–Brocot letter below one half.** For every real number $\alpha < 1/2$, the
 first letter $SB_1(\alpha)$ of the Stern–Brocot representation of $\alpha$ is $L$.
@@ -565,24 +445,6 @@ public theorem_wanted sternBrocotTree_label_unique_order_path :
       w = (List.range a.length).flatMap fun k =>
         List.replicate (a.getD k 0 - (if k = 0 then 1 else 0) - (if k + 1 = a.length then 1 else 0))
           (if Even k then SternBrocotLetter.L else SternBrocotLetter.R)
-
-/-- **Stern–Brocot representation and continued fractions.** Let $\alpha \in (0, 1)$ be
-irrational with continued fraction expansion $\alpha = [0; a_1, a_2, \ldots]$, let
-$f_1(\alpha), f_2(\alpha), \ldots$ be the fractions labelling the vertices visited by its
-Stern–Brocot path, and let $SB(\alpha) = SB_1(\alpha) SB_2(\alpha) \cdots$ be its Stern–Brocot
-representation. Then (i) $f_j(\alpha) \to \alpha$ as $j \to \infty$; and (ii)
-$SB(\alpha) = L^{a_1 - 1} R^{a_2} L^{a_3} R^{a_4} \cdots$, that is, for all $j \ge 1$ and
-$k \ge 0$ with $a_1 + \cdots + a_k \le j < a_1 + \cdots + a_{k+1}$, the letter $SB_j(\alpha)$ is
-$L$ if $k$ is even and $R$ if $k$ is odd.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 2 (`integers-2025-A78-prop-2`). -/
-public theorem_wanted sternBrocotRep_tendsto_and_contFract (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α) (a : ℕ → ℕ)
-    (ha : ∀ k, (GenContFract.of α).partDens.get? k = some (a k : ℝ)) :
-    Filter.Tendsto (fun j => natPairToReal (sternBrocotFrac α j)) Filter.atTop (nhds α) ∧
-      ∀ j k, ∑ i ∈ Finset.range k, a i ≤ j + 1 → j + 1 < ∑ i ∈ Finset.range (k + 1), a i →
-        sternBrocotRep α j = if Even k then .L else .R
 
 /-- **Characterization of Stern–Brocot representations.** A sequence over $\{L, R\}$ is the
 Stern–Brocot representation $\mathrm{SB}(\alpha)$ of some irrational $\alpha \in (0, 1)$ if and
@@ -1027,28 +889,19 @@ public theorem_wanted mallowsRep_ae_properties :
     ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
       ∀ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α)
 
-/-- **Factor complexity of almost every Mallows representation.** For almost every irrational
-$\alpha \in (0, 1)$, with respect to Lebesgue measure, the factor complexity of the Mallows
-representation $M(\alpha)$ satisfies $p_{M(\alpha)}(n) = 3^n$ for every $n \ge 0$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Corollary 5 (`integers-2025-A78-cor-5`). -/
-public theorem_wanted mallowsRep_ae_factorComplexity :
-    ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      ∀ n, wordFactorComplexity (mallowsRep α) n = 3 ^ n
-
 /-- **Words without bounded gaps in almost every Mallows representation.** For Lebesgue-almost
 every $\alpha \in (0, 1)$, if $\alpha$ is irrational, then there is a finite word $w$ over
-$\{L, M, R\}$ that does not occur relatively densely in the Mallows representation
-$M(\alpha) = M_1(\alpha) M_2(\alpha) \cdots$: there is no $\ell > 0$ such that, for every
-$i \ge 0$, the window $M_{i+1}(\alpha) \cdots M_{i+\ell}(\alpha)$ contains an occurrence of $w$.
+$\{L, M, R\}$ that occurs in the Mallows representation $M(\alpha) = M_1(\alpha) M_2(\alpha) \cdots$
+but does not occur relatively densely in it: there is no $\ell > 0$ such that, for every $i \ge 0$,
+the window $M_{i+1}(\alpha) \cdots M_{i+\ell}(\alpha)$ contains an occurrence of $w$.
 
 Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
 (2025), Article A78, Corollary 6 (`integers-2025-A78-cor-6`). -/
 public theorem_wanted mallowsRep_ae_not_relativelyDense :
     ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      ∃ w : List MallowsLetter, ¬ ∃ ℓ, 0 < ℓ ∧ ∀ i, ∃ j, i ≤ j ∧ j + w.length ≤ i + ℓ ∧
-        InfiniteWord.factorList (mallowsRep α) w.length j = w
+      ∃ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α) ∧
+        ¬ ∃ ℓ, 0 < ℓ ∧ ∀ i, ∃ j, i ≤ j ∧ j + w.length ≤ i + ℓ ∧
+          InfiniteWord.factorList (mallowsRep α) w.length j = w
 
 /-- **Words of frequency zero in almost every Mallows representation.** Let $w$ be a finite word
 over $\{L, M, R\}$ that contains the letter $M$ or contains both $L$ and $R$. Then for almost

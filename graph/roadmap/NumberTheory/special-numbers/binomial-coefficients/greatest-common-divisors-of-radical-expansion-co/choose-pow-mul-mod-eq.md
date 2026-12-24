@@ -1,7 +1,6 @@
 # Binomial coefficients $\binom{p^r a}{p^r b}$ modulo $p$
 
-Let $p$ be a prime, let $r \ge 1$,
-and let $a, b$ be natural numbers not divisible by $p$. Then
+Let $p$ be a prime and let $r, a, b$ be natural numbers. Then
 $\binom{p^r a}{p^r b} \equiv \binom{a}{b} \pmod{p}$.
 
 ## Sources

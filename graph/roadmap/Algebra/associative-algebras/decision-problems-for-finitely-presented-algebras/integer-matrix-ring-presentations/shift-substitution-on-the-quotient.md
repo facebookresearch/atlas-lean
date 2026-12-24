@@ -8,14 +8,6 @@ $$
 
 The rule $\Phi([f])=f(X,Y)$ is well-defined and gives a ring homomorphism from $R_n$ to $M_n(\mathbb Z)$ that preserves the identity. Here $f(X,Y)$ evaluates each word as the ordered product of its substituted letters, evaluates the empty word as the identity matrix, and extends by integer linearity.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Martin Kassabov, "Presentations of matrix rings", Groups, Complexity, Cryptology 2 (2010), 51–57, doi:10.1515/GCC.2010.003; arXiv:0907.3701v1, opening of the proof of Theorem 1, p. 1.

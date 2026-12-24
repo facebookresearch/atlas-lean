@@ -326,9 +326,6 @@ theorem pay_nonneg (S : Finset ι) {b : ι → ℝ} (hb : ∀ j, 0 ≤ b j) (i :
         exact hb j
     · exact le_rfl
 
-theorem expectedRevenue_nonneg {b : ι → ℝ} (hb : ∀ j, 0 ≤ b j) : 0 ≤ expectedRevenue b :=
-  div_nonneg (sum_nonneg fun S _ => sum_nonneg fun i _ => pay_nonneg S hb i) (by positivity)
-
 /-! ## Two bids -/
 
 private theorem univ_finset_fin_two :
@@ -383,9 +380,12 @@ theorem fourfold_fin_two {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
       ite_eq_right (not_le.mpr h), ite_eq_left h.le]
     linarith
   · rw [(expectedRevenue_of_eq hx).2]
-    linarith [expectedRevenue_nonneg (b := ![x, x]) (by
+    have hb2 : ∀ i : Fin 2, 0 ≤ (![x, x] : Fin 2 → ℝ) i := by
       intro i
-      fin_cases i <;> simpa using hx)]
+      fin_cases i <;> simpa using hx
+    have hnn : 0 ≤ expectedRevenue (![x, x] : Fin 2 → ℝ) :=
+      div_nonneg (sum_nonneg fun S _ => sum_nonneg fun i _ => pay_nonneg S hb2 i) (by positivity)
+    linarith
   · exact ((expectedRevenue_of_lt hy h).2).symm.le
 
 /-- **The fourfold bound with at most two bidders.** For any nonnegative profile `b` on
@@ -396,7 +396,9 @@ theorem fourfold_of_card_le_two {n : ℕ} (hn : n ≤ 2) (b : Fin n → ℝ) (hb
   · have h0 : DigitalGoods.F2 b = 0 :=
       DigitalGoods.benchmark_eq_zero_of_card_lt b (by rw [Fintype.card_fin]; exact h)
     rw [h0]
-    linarith [expectedRevenue_nonneg hb]
+    have hnn : 0 ≤ expectedRevenue b :=
+      div_nonneg (sum_nonneg fun S _ => sum_nonneg fun i _ => pay_nonneg S hb i) (by positivity)
+    linarith
   · obtain rfl : n = 2 := le_antisymm hn h
     have hb2 : b = ![b 0, b 1] := by
       funext i

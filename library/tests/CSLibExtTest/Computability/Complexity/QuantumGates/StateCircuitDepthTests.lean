@@ -95,7 +95,8 @@ example : stateCircuitDepth 2 rho11 = 1 := by
   refine le_antisymm (Nat.sInf_le rho11_prepared_one) ?_
   by_contra h
   have h0 : stateCircuitDepth 2 rho11 = 0 := by omega
-  have hp := isPreparedInDepth_stateCircuitDepth rho11_prepared_one
+  have hp : IsPreparedInDepth 2 rho11 (stateCircuitDepth 2 rho11) :=
+    Nat.sInf_mem (s := {d | IsPreparedInDepth 2 rho11 d}) ⟨1, rho11_prepared_one⟩
   rw [h0] at hp
   exact rho11_not_prepared_zero hp
 

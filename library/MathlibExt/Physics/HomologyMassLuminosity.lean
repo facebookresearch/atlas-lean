@@ -41,15 +41,11 @@ open Set Filter Topology Real
 
 namespace MathlibExt.Physics
 
--- The pinned statement keeps the radius continuity, surface radius, and pressure
--- regularity hypotheses, which this proof does not need.
-set_option linter.unusedVariables false in
 /-- Two homologous radiative ideal-gas stars with constant opacity satisfy the density,
 pressure, temperature, and luminosity scaling laws. Stars 1 and 2 are indexed by `0` and `1`
 in `Fin 2`. Their mass coordinate is `x = m / M`, and their surface luminosities are `l i 1`.
-The radius profiles are continuous and strictly increasing on `[0, 1]`, vanish at the centre,
-and attain the stellar radii at the surface. Density and temperature are positive on `(0, 1)`.
-Pressure is continuous on `[0, 1]`, continuously differentiable on `(0, 1)`, and zero at the
+The radius profiles are strictly increasing on `[0, 1]` and vanish at the centre. Density and
+temperature are positive on `(0, 1)`. Pressure is continuous on `[0, 1]` and zero at the
 surface. Mass conservation, hydrostatic equilibrium, the ideal-gas law, and radiative diffusion
 hold on `(0, 1)`. Luminosity is continuous and positive on `(0, 1]`.
 
@@ -74,13 +70,11 @@ public theorem homology_mass_luminosity
     (hμ : ∀ i, 0 < μ i) (hκ : ∀ i, 0 < κ i)
     (hG : 0 < G) (hℛ : 0 < ℛ) (ha : 0 < a) (hc : 0 < c)
     (r P ρ T l : Fin 2 → ℝ → ℝ)
-    (hr_cont : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (hr_mono : ∀ i, StrictMonoOn (r i) (Icc 0 1))
-    (hr_zero : ∀ i, r i 0 = 0) (hr_surface : ∀ i, r i 1 = R i)
+    (hr_zero : ∀ i, r i 0 = 0)
     (hρ_pos : ∀ i, ∀ x ∈ Ioo 0 1, 0 < ρ i x)
     (hT_pos : ∀ i, ∀ x ∈ Ioo 0 1, 0 < T i x)
     (hP_cont : ∀ i, ContinuousOn (P i) (Icc 0 1))
-    (hP_diff : ∀ i, ContDiffOn ℝ 1 (P i) (Ioo 0 1))
     (hP_surface : ∀ i, P i 1 = 0)
     (hMass : ∀ i, ∀ x ∈ Ioo 0 1,
       HasDerivAt (r i) (M i / (4 * π * r i x ^ 2 * ρ i x)) x)

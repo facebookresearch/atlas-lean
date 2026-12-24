@@ -284,12 +284,14 @@ theorem hasLaw_of_L2_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 /-- A series of independent centered Gaussians `X k ~ 𝓝(0, v k)` with `∑ v k < ∞` converges in
 `L²` to a random variable with law `𝓝(0, ∑' k, v k)`. -/
 public theorem iIndepFun.exists_tendsto_eLpNorm_sum_hasLaw_gaussianReal
-    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : ℕ → Ω → ℝ} {v : ℕ → ℝ≥0} (hindep : iIndepFun X P)
     (hgauss : ∀ k, HasLaw (X k) (gaussianReal 0 (v k)) P) (hsum : Summable v) :
     ∃ S : Ω → ℝ,
       Tendsto (fun n => eLpNorm (fun ω => S ω - ∑ k ∈ range n, X k ω) 2 P) atTop (nhds 0) ∧
       HasLaw S (gaussianReal 0 (∑' k, v k)) P := by
+  -- `P` is a probability measure because `X 0` has a Gaussian law under it.
+  have : IsProbabilityMeasure P := (hgauss 0).isProbabilityMeasure_iff.mpr inferInstance
   obtain ⟨S, hS_mem, hS_lim⟩ := exists_L2_limit X v hindep hgauss hsum
   refine ⟨S, ?_, hasLaw_of_L2_limit X v hindep hgauss hsum S hS_mem hS_lim⟩
   have hsymm : ∀ n, eLpNorm (fun ω => S ω - ∑ k ∈ range n, X k ω) 2 P =

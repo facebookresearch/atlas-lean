@@ -43,53 +43,6 @@ namespace MetaMathlibExt
 
 namespace SylverCoinage
 
-private theorem pPosition_not_nPosition {M : Set ℕ} (hP : IsSylverPPosition M) :
-    ¬ IsSylverNPosition M := by
-  induction hP using IsSylverPPosition.rec
-    (motive_2 := fun M _ => ¬ IsSylverPPosition M) with
-  | intro h1 hm ih =>
-    intro hN
-    cases hN with
-    | one_mem h => exact h1 h
-    | move hq hp => exact ih _ hq hp
-  | one_mem h1 =>
-    intro hp
-    cases hp with
-    | intro hn _ => exact hn h1
-  | move hq hp ih =>
-    intro hparent
-    cases hparent with
-    | intro _ hm => exact ih (hm _ hq)
-
-private theorem pPosition_of_closure_eq {M M' : Set ℕ} (hP : IsSylverPPosition M)
-    (heq : AddSubmonoid.closure M = AddSubmonoid.closure M') : IsSylverPPosition M' := by
-  refine IsSylverPPosition.rec
-    (motive_1 := fun M _ => ∀ M', AddSubmonoid.closure M = AddSubmonoid.closure M' →
-      IsSylverPPosition M')
-    (motive_2 := fun M _ => ∀ M', AddSubmonoid.closure M = AddSubmonoid.closure M' →
-      IsSylverNPosition M') ?_ ?_ ?_ hP M' heq
-  · intro M h1 hm ih M' heq
-    refine .intro ?_ ?_
-    · intro h1'
-      exact h1 (Nat.one_mem_closure_iff.mp
-        (heq.symm ▸ AddSubmonoid.subset_closure h1'))
-    · intro q hq
-      have hqM : q ∈ sylverLegalMoves M := by
-        change q ∉ AddSubmonoid.closure M
-        rw [heq]
-        exact hq
-      apply ih q hqM (insert q M')
-      simp only [Set.insert_eq, AddSubmonoid.closure_union, heq]
-  · intro M h1 M' heq
-    exact .one_mem (Nat.one_mem_closure_iff.mp (heq ▸ AddSubmonoid.subset_closure h1))
-  · intro M q hq hp ih M' heq
-    apply IsSylverNPosition.move (q := q)
-    · change q ∉ AddSubmonoid.closure M'
-      rw [← heq]
-      exact hq
-    · apply ih (insert q M')
-      simp only [Set.insert_eq, AddSubmonoid.closure_union, heq]
-
 private theorem closure_insert_of_mem {M : Set ℕ} {a : ℕ}
     (ha : a ∈ AddSubmonoid.closure M) :
     AddSubmonoid.closure (insert a M) = AddSubmonoid.closure M := by
@@ -125,7 +78,7 @@ private theorem nPosition_four_odd {x : ℕ} (hx : 3 ≤ x) (hxo : Odd x) :
 private lemma winning_response_odd {x q : ℕ} (hx : 5 ≤ x) (hxo : Odd x)
     (hq : q ∈ sylverLegalMoves {4, x}) (hP : IsSylverPPosition {4, x, q}) : Odd q := by
   rcases Nat.even_or_odd q with h | h
-  · exact False.elim ((pPosition_not_nPosition hP)
+  · exact False.elim ((hP.not_isSylverNPosition)
       (isSylverNPosition_four_odd_even hx hxo h hq))
   · exact h
 
@@ -148,7 +101,7 @@ private lemma winning_partner_legal {q x : ℕ} (hN : IsSylverNPosition {4, q})
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       tauto
     rw [hs, closure_insert_of_mem hgen]
-  exact pPosition_not_nPosition (pPosition_of_closure_eq hP heq) hN
+  exact (hP.of_closure_eq heq).not_isSylverNPosition hN
 
 private lemma winning_response_residue {x q : ℕ} (hx : 5 ≤ x) (hxo : Odd x)
     (hq : q ∈ sylverLegalMoves {4, x}) (hP : IsSylverPPosition {4, x, q}) :
@@ -190,9 +143,9 @@ private lemma winning_response_unique_lt {x a b : ℕ}
     apply closure_shift_four (AddSubmonoid.subset_closure (by simp))
       (AddSubmonoid.subset_closure (by simp)) (by omega) hm
   have hPc : IsSylverPPosition (insert a (insert b ({4, x} : Set ℕ))) := by
-    apply pPosition_of_closure_eq hPa
+    apply hPa.of_closure_eq
     rw [triple_eq_insert x a, Set.insert_comm a b, closure_insert_of_mem hbgen]
-  apply pPosition_not_nPosition hPb
+  apply hPb.not_isSylverNPosition
   rw [triple_eq_insert x b]
   exact .move ha' hPc
 

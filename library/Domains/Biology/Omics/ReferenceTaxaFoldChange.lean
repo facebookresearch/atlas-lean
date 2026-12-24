@@ -60,11 +60,6 @@ variable [Fintype ι] {A A₁ A₂ : ι → ℝ}
 theorem totalAbundance_pos [Nonempty ι] (hA : ∀ j, 0 < A j) : 0 < totalAbundance A :=
   sum_pos (fun j _ ↦ hA j) univ_nonempty
 
-/-- On a finite nonempty taxon set, if every absolute abundance is positive, then
-`0 < relAbundance A j` for each taxon `j`. -/
-theorem relAbundance_pos [Nonempty ι] (hA : ∀ j, 0 < A j) (j : ι) : 0 < relAbundance A j :=
-  div_pos (hA j) (totalAbundance_pos hA)
-
 open MathlibExt.Biology.Omics.CompositionalCoherence in
 /-- For a strictly positive profile `A` on a finite nonempty taxon set, the relative abundance
 of `j` equals coordinate `j` of its closure: `relAbundance A j = (closureOp ⟨A, hA⟩).1 j`. -/

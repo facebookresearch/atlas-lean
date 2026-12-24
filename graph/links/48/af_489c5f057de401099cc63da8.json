@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/lp-relaxation/dual-objective.md"}], "id": "af_489c5f057de401099cc63da8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.AdWords.Instance.dualObjective"}}]}

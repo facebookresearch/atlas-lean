@@ -492,7 +492,7 @@ public structure ParentTree where
 attribute [local instance] ParentTree.finite
 
 /-- The undirected graph joining nodes to their parents. -/
-public def ParentTree.graph (F : ParentTree) : SimpleGraph F.Node :=
+@[expose] public def ParentTree.graph (F : ParentTree) : SimpleGraph F.Node :=
   fromRel (fun t s => F.parent t = s)
 
 /-- Every non-root node is adjacent to its parent. -/

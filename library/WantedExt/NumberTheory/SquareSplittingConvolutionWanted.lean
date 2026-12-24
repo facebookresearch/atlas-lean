@@ -30,60 +30,6 @@ namespace MetaMathlibExt
 
 open Filter Topology Asymptotics
 
-/-- **Square-splitting convolution as a bivariate Dirichlet convolution.** Let $\star$ be the
-square-splitting convolution. For all complex arithmetic functions $f$ and $g$, every squarefree
-natural number $u$ and every natural number $v \ge 1$,
-$$(f \star g)(u v^2) = \sum_{u_1 \mid u} \sum_{v_1 \mid v} f(u_1 v_1^2)\, g((u/u_1)(v/v_1)^2).$$
-Moreover, for every function $F : \mathbb{N} \times \mathbb{N} \to \mathbb{C}$ there is exactly
-one complex arithmetic function $f$ with $f(u v^2) = F(u, v)$ for every squarefree $u$ and every
-$v \ge 1$.
-
-Thus $f \mapsto \big((u, v) \mapsto f(u v^2)\big)$ is a bijection from complex arithmetic functions
-onto functions on $\{(u, v) : u \text{ squarefree},\ v \ge 1\}$, and it turns $\star$ into the
-bivariate Dirichlet convolution
-$(\Phi \odot \Psi)(u, v) = \sum_{u_1 \mid u} \sum_{v_1 \mid v} \Phi(u_1, v_1)\, \Psi(u/u_1, v/v_1)$.
-
-Source: Champak Talukdar and Helen K. Saikia, *A Square-Splitting
-A-Convolution of Narkiewicz Type*, INTEGERS 26 (2026), Article A56, Theorem 2
-(`integers-2026-A56-thm-2`). -/
-public theorem_wanted squareSplitConv_bivariate_iso :
-    (∀ (f g : ArithmeticFunction ℂ) (u v : ℕ), Squarefree u → 0 < v →
-      squareSplitConv f g (u * v ^ 2) =
-        ∑ u₁ ∈ u.divisors, ∑ v₁ ∈ v.divisors,
-          f (u₁ * v₁ ^ 2) * g ((u / u₁) * (v / v₁) ^ 2)) ∧
-    ∀ F : ℕ → ℕ → ℂ, ∃! f : ArithmeticFunction ℂ,
-      ∀ u v, Squarefree u → 0 < v → f (u * v ^ 2) = F u v
-
-/-- **Partial-sum asymptotics for a Riemann zeta quotient times a Dirichlet series.** Let
-$f, g : \mathbb{N} \to \mathbb{C}$ and let $\sigma_0 < 1/2$ be a real number. Suppose that the
-Dirichlet series $G(s) = \sum_{n \ge 1} g(n) n^{-s}$ converges absolutely for
-$\operatorname{Re} s > \sigma_0$, that $G(1) \ne 0$, and that for every complex $s$ with
-$\operatorname{Re} s > 1$ the Dirichlet series $F(s) = \sum_{n \ge 1} f(n) n^{-s}$ converges
-absolutely and $F(s) = \zeta(s)^2 G(s) / \zeta(2s)$, where $\zeta$ is the Riemann zeta
-function. Then, as the real number $x$ tends to infinity,
-$$
-\sum_{1 \le n \le x} f(n) = \frac{G(1)}{\zeta(2)}\, x \log x +
-\frac{G(1)}{\zeta(2)} \left(2\gamma - 1 + \frac{G'(1)}{G(1)} -
-\frac{2\zeta'(2)}{\zeta(2)}\right) x + O\big(x^{1/2} (\log x)^3\big),
-$$
-where $\gamma$ is the Euler–Mascheroni constant and $G'$, $\zeta'$ are complex derivatives.
-
-The hypothesis $G(1) \ne 0$ is added so that the quotient $G'(1)/G(1)$ is meaningful.
-
-Source: Champak Talukdar and Helen K. Saikia, *A Square-Splitting
-A-Convolution of Narkiewicz Type*, INTEGERS 26 (2026), Article A56, Lemma 1
-(`integers-2026-A56-lem-1`). -/
-public theorem_wanted sum_asymptotic_of_LSeries_eq_zeta_sq_div_zeta_two_mul (f g : ℕ → ℂ)
-    {σ₀ : ℝ} (hσ₀ : σ₀ < 1 / 2) (hg : ∀ s : ℂ, σ₀ < s.re → LSeriesSummable g s)
-    (hf : ∀ s : ℂ, 1 < s.re →
-      LSeriesSummable f s ∧ LSeries f s = riemannZeta s ^ 2 / riemannZeta (2 * s) * LSeries g s)
-    (hG1 : LSeries g 1 ≠ 0) :
-    (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n -
-        (LSeries g 1 / riemannZeta 2 * x * Real.log x +
-          LSeries g 1 / riemannZeta 2 * (2 * Real.eulerMascheroniConstant - 1 +
-            deriv (LSeries g) 1 / LSeries g 1 - 2 * deriv riemannZeta 2 / riemannZeta 2) * x))
-      =O[atTop] fun x => x ^ (1 / 2 : ℝ) * Real.log x ^ 3
-
 /-- **A square-splitting divisor function and its Euler product.** Let
 $\alpha \in \mathbb{C}$, let $\sigma_\beta(m) = \sum_{d \mid m} d^\beta$ for $\beta \in \mathbb{C}$
 (complex powers), and let $f(n) = \sigma_\alpha(u(n))\,\sigma_{2\alpha}(v(n))$, where $u(n)$ is

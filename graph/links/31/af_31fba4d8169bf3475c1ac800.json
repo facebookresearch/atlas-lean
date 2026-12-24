@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/emptiness-index-set-is-pi01-complete.md"}], "id": "af_31fba4d8169bf3475c1ac800", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/emptiness-index-set-is-pi01-complete.md"}], "id": "af_31fba4d8169bf3475c1ac800", "object": [{"location": {"declaration": "Cslib.Decidability.emptyCode_piOne_complete"}}]}

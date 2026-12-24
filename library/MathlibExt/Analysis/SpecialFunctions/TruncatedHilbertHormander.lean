@@ -23,7 +23,8 @@ $0$ otherwise. Uniformly in $\varepsilon$ and $N$, for every real $y$ the functi
 $x\mapsto|H_{\varepsilon N}(x-y)-H_{\varepsilon N}(x)|$ is integrable on $\{|x|\ge2|y|\}$ with
 integral at most $8$.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, p. 360.
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, p. 360
+(not read; unverified).
 -/
 
 public section
@@ -36,7 +37,7 @@ namespace TruncatedHilbertHormander
 $x\ne0$ and $\varepsilon<|x|<N$, and $0$ otherwise.
 
 Source: defined here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, display
-(24.8), p. 358. -/
+(24.8), p. 358 (not read; unverified). -/
 @[expose] noncomputable def truncatedHilbertKernel (ε N x : ℝ) : ℝ :=
   {x : ℝ | ε < |x| ∧ |x| < N}.indicator (fun x ↦ (π * x)⁻¹) x
 
@@ -87,7 +88,7 @@ $x\mapsto|H_{\varepsilon N}(x-y)-H_{\varepsilon N}(x)|$ is integrable on $\{|x|\
 integral there is at most $8$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-24.8, p. 367, and p. 360. -/
+24.8, p. 367, and p. 360 (not read; unverified). -/
 theorem hormander_truncatedHilbertKernel {ε N : ℝ} (hε : 0 < ε) (hN : 0 < N) (y : ℝ) :
     IntegrableOn (fun x ↦ |truncatedHilbertKernel ε N (x - y) - truncatedHilbertKernel ε N x|)
         {x : ℝ | 2 * |y| ≤ |x|} ∧

@@ -110,7 +110,7 @@ private theorem periodicTheta_reflect (L : List ℕ) {b u j : ℕ} (hu : u ≤ b
   rw [periodicTheta_apply, ite_eq_left hj, maxLStarBlock_of_le (by omega),
     show b - j - (b + 1 - u) = u - 1 - j by omega]
 
-private theorem IsLBlock.digit_eq {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u j : ℕ}
+public theorem IsLBlock.digit_eq {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u j : ℕ}
     (h : IsLBlock L δ lo u) (hj : lo < j) : δ j = periodicTheta L u j := by
   rcases h.2.2 with ⟨_, rfl⟩ | ⟨hfilter, _, _⟩
   · rfl
@@ -127,13 +127,13 @@ public theorem IsLBlock.digit_zero {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u j 
   · have hju : u ≤ j := le_of_not_gt fun hlt => hj ⟨le_of_not_gt hjlo, hlt⟩
     rw [h.digit_eq (h.2.1.trans_le hju), periodicTheta_apply, ite_eq_right (not_lt.mpr hju)]
 
-private theorem IsLBlock.first_digit_le {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u : ℕ}
+public theorem IsLBlock.first_digit_le {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u : ℕ}
     (h : IsLBlock L δ lo u) : δ lo ≤ periodicTheta L u lo := by
   rcases h.2.2 with ⟨_, rfl⟩ | ⟨_, hlt, _⟩
   · exact le_rfl
   · exact hlt.le
 
-private theorem IsLBlock.first_digit_lt {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u : ℕ}
+public theorem IsLBlock.first_digit_lt {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u : ℕ}
     (h : IsLBlock L δ lo u) (hlo : 0 < lo) : δ lo < periodicTheta L u lo := by
   rcases h.2.2 with ⟨rfl, _⟩ | ⟨_, hlt, _⟩
   · omega

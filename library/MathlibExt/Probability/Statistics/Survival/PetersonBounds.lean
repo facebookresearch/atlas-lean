@@ -182,18 +182,18 @@ theorem petersonLower_le_petersonUpper (P : Measure (ℝ × Bool)) (t : ℝ) :
     petersonLower P t ≤ petersonUpper P t :=
   le_self_add
 
-/-- **Under independent censoring the Peterson bounds contain the identified value**: for an
-s-finite `F` and a probability measure `G`, the observed-data measure `P` of `(F, G)` satisfies
+/-- **Under independent censoring the Peterson bounds contain the identified value**: for a
+measure `F` and a probability measure `G`, the observed-data measure `P` of `(F, G)` satisfies
 `P((-∞, t] × {true}) ≤ F(-∞, t]`. -/
-theorem petersonLower_le_censoredObsLaw (F G : Measure ℝ) [SFinite F] [IsProbabilityMeasure G]
+theorem petersonLower_le_censoredObsLaw (F G : Measure ℝ) [IsProbabilityMeasure G]
     (t : ℝ) : petersonLower (censoredObsLaw F G) t ≤ F (Iic t) := by
   have h := petersonLower_le_fst_Iic (F.prod G) t
   rwa [Measure.fst_prod] at h
 
-/-- **Under independent censoring the Peterson bounds contain the identified value**: for an
-s-finite `F` and a probability measure `G`, the observed-data measure `P` of `(F, G)` satisfies
+/-- **Under independent censoring the Peterson bounds contain the identified value**: for a
+measure `F` and a probability measure `G`, the observed-data measure `P` of `(F, G)` satisfies
 `F(-∞, t] ≤ P((-∞, t] × {true}) + P((-∞, t) × {false})`. -/
-theorem le_petersonUpper_censoredObsLaw (F G : Measure ℝ) [SFinite F] [IsProbabilityMeasure G]
+theorem le_petersonUpper_censoredObsLaw (F G : Measure ℝ) [IsProbabilityMeasure G]
     (t : ℝ) : F (Iic t) ≤ petersonUpper (censoredObsLaw F G) t := by
   have h := fst_Iic_le_petersonUpper (F.prod G) t
   rwa [Measure.fst_prod] at h

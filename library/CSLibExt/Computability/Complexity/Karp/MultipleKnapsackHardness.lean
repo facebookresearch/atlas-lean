@@ -481,18 +481,6 @@ private theorem embeds_core :
   intro l
   cases l <;> simp [coreLabel, prog, HardnessCore.prog]
 
-private theorem encode_cons (as : List ℕ) (t : ℕ) :
-    bitEncode (t :: as) = encodeSS as t := by
-  change delimit (Computability.encodeNat t) ++
-    ((as.map Computability.encodeNat).map delimit).flatten = _
-  simp [encodeSS, List.flatMap_def, List.map_map, Function.comp_def]
-
-private theorem decode_of_ss {x : List Bool} {as : List ℕ} {t : ℕ}
-    (h : SSVerify.decodeSS x = some (as, t)) :
-    bitDecode (α := List ℕ) x = some (t :: as) := by
-  rw [← SSVerify.decodeSS_eq_some.mp h, ← encode_cons]
-  exact bitDecode_bitEncode _
-
 private theorem core_run (as : List ℕ) (t : ℕ) (v : Bool)
     (S : ∀ k, List (Γ k)) (hl : S .left = (encodeSS as t).reverse)
     (hc : ∀ k, S (.core k) = []) :
@@ -570,22 +558,6 @@ private theorem compare_unequal (x y : List Bool) (hne : x ≠ y)
   refine ⟨v₁, _, (hr.trans hbad).le (by have := hp.length_le; omega), ?_⟩
   simp [he]
 
-private theorem decodeSS_reject {x : List Bool} {ns : List ℕ}
-    (hd : bitDecode x = some ns) (h : ns = [] ∨ bitEncode ns ≠ x) :
-    SSVerify.decodeSS x = none := by
-  cases hs : SSVerify.decodeSS x with
-  | none => rfl
-  | some q =>
-    obtain ⟨as, t⟩ := q
-    have he : ns = t :: as := by
-      simpa [hd] using decode_of_ss hs
-    have hc : bitEncode ns = x := by
-      rw [he, encode_cons]
-      exact SSVerify.decodeSS_eq_some.mp hs
-    rcases h with h | h
-    · simp [h] at he
-    · exact (h hc).elim
-
 private theorem accepted_run (x : List Bool) (ns : List ℕ)
     (hd : bitDecode x = some ns) (v : Bool) (S : ∀ k, List (Γ k))
     (hraw : S .raw = x) (hout : S (.norm .output) = bitEncode ns)
@@ -604,24 +576,24 @@ private theorem accepted_run (x : List Bool) (ns : List ℕ)
     have hr := emitR_run (M := prog) (self := Lab.bad) (next := .done)
       (k := K.core .O) (ys := bitEncode noInstance) rfl false S
     refine ⟨false, _, (hs.trans hr).le (by nlinarith), ?_⟩
-    simp [reduceFromSubsetSum, decodeSS_reject hd (Or.inl rfl), hc]
+    simp [reduceFromSubsetSum, SSVerify.decodeSS_eq_none_of_bitDecode hd (Or.inl rfl), hc]
   | cons t as =>
     have hs : Run prog 1 ⟨some .nonempty, v, S⟩
         ⟨some .compare, true, S⟩ := by
       apply Run.single
-      simp only [prog, TM2.stepAux, hout, encode_cons, encodeSS]
+      simp only [prog, TM2.stepAux, hout, SSVerify.bitEncode_cons_eq_encodeSS, encodeSS]
       cases Computability.encodeNat t <;> rfl
     by_cases he : encodeSS as t = x
     · obtain ⟨v', S', hr, ho⟩ := compare_equal as t true S
-        (by simpa [he] using hraw) (by simpa [encode_cons] using hout) hl hc
+        (by simpa [he] using hraw) (by simpa [SSVerify.bitEncode_cons_eq_encodeSS] using hout) hl hc
       rw [he] at hr
       refine ⟨v', S', (hs.le le_rfl |>.trans hr).mono (by nlinarith), ?_⟩
       simpa [reduceFromSubsetSum, SSVerify.decodeSS_eq_some.mpr he] using ho
-    · have hne : bitEncode (t :: as) ≠ x := by simpa [encode_cons] using he
+    · have hne : bitEncode (t :: as) ≠ x := by simpa [SSVerify.bitEncode_cons_eq_encodeSS] using he
       obtain ⟨v', S', hr, ho⟩ := compare_unequal x (bitEncode (t :: as))
         hne.symm true S hraw hout (hc .O)
       refine ⟨v', S', (hs.le le_rfl |>.trans hr).mono (by nlinarith), ?_⟩
-      simpa [reduceFromSubsetSum, decodeSS_reject hd (Or.inr hne)] using ho
+      simpa [reduceFromSubsetSum, SSVerify.decodeSS_eq_none_of_bitDecode hd (Or.inr hne)] using ho
 
 private theorem normalized_run (x : List Bool) (v : Bool)
     (S : ∀ k, List (Γ k))
@@ -643,7 +615,7 @@ private theorem normalized_run (x : List Bool) (v : Bool)
       | none => rfl
       | some q =>
         obtain ⟨as, t⟩ := q
-        have h := decode_of_ss hs
+        have h := SSVerify.bitDecode_of_decodeSS_eq_some hs
         simp [hd] at h
     simp only [hd, Option.isSome_none, Bool.false_eq_true,
       ↓reduceIte, normLabel] at hr

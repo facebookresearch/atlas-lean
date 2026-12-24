@@ -77,12 +77,6 @@ lemma bc3_barrier_blocks_symm (ϱ : ConfigSpace (Sym2 (Site d)))
     ¬ Connected d ϱ q p :=
   fun h => bc3_barrier_blocks ϱ R p q hcl hp hq h.symm
 
-lemma bc3_mem_of_connected (ϱ : ConfigSpace (Sym2 (Site d)))
-    (R : Set (Site d)) (p q : Site d)
-    (hcl : bc3_AdjClosed ϱ R) (hp : p ∈ R) (hconn : Connected d ϱ p q) :
-    q ∈ R :=
-  bc3_cluster_subset_of_adjClosed ϱ R p hp hcl (by rwa [mem_cluster])
-
 lemma bc3_disconnected_of_barrier_split (ϱ : ConfigSpace (Sym2 (Site d)))
     (R : Set (Site d)) (p q : Site d)
     (hcl : bc3_AdjClosed ϱ R) (hp : p ∈ R) (hq : q ∉ R) :

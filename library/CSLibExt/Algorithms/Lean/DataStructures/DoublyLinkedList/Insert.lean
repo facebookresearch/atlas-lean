@@ -45,7 +45,9 @@ private lemma get_set {α : Type u} {n : Nat} (s : Vector α n)
   rw [Vector.getElem_set]
   simp only [Fin.ext_iff]
 
-private lemma allocated_set {α : Type u} {n : Nat} (s : Vector (Option α) n)
+/-- Writing `some value` into an allocated cell `i` of a store keeps the allocation status of
+every cell. -/
+public lemma allocated_set {α : Type u} {n : Nat} (s : Vector (Option α) n)
     (i : Fin n) (h : (s.get i).isSome) (value : α) (j : Fin n) :
     ((s.set i.val (some value) i.isLt).get j).isSome = (s.get j).isSome := by
   rw [get_set]
@@ -55,7 +57,9 @@ private lemma allocated_set {α : Type u} {n : Nat} (s : Vector (Option α) n)
     exact h.symm
   · simp only [hij, ite_false]
 
-private lemma y_next_after_set {α : Type u} {n : Nat}
+/-- If the cells `x` and `y` of a store are allocated, then writing into `x` its node with the
+next pointer of `y` leaves the next pointer of the node at `y` unchanged, also when `x = y`. -/
+public lemma next_get_set_next_of_isSome {α : Type u} {n : Nat}
     (s : Vector (Option (Node α (Fin n))) n) (x y : Fin n)
     (hx : (s.get x).isSome) (hy : (s.get y).isSome) :
     let value := { (s.get x).get hx with next := ((s.get y).get hy).next }
@@ -68,7 +72,10 @@ private lemma y_next_after_set {α : Type u} {n : Nat}
     simp only [get_set, ite_true, Option.get_some]
   · simp only [get_set, hxy, ite_false]
 
-private lemma y_next_after_prev {α : Type u} {n : Nat}
+/-- If the cells `x` and `y` of a store are allocated, then writing into `x` its node with the
+previous pointer `some y` leaves the next pointer of the node at `y` unchanged, also when
+`x = y`. -/
+public lemma next_get_set_prev_of_isSome {α : Type u} {n : Nat}
     (s : Vector (Option (Node α (Fin n))) n) (x y : Fin n)
     (hx : (s.get x).isSome) (hy : (s.get y).isSome) :
     let value := { (s.get x).get hx with prev := some y }
@@ -106,8 +113,8 @@ public def listInsert {α : Type u} {n : Nat}
   have hy2 := (allocated_set store1 x hx1 prevX y).trans hy1
   let currentY2 := (store2.get y).get hy2
   have nextPreserved : currentY2.next = oldY.next :=
-    (y_next_after_prev store1 x y hx1 hy1).trans
-      (y_next_after_set store x y hx hy)
+    (next_get_set_prev_of_isSome store1 x y hx1 hy1).trans
+      (next_get_set_next_of_isSome store x y hx hy)
   TimeM.tick 1
   match he : currentY2.next with
   | none =>
@@ -126,14 +133,18 @@ public def listInsert {α : Type u} {n : Nat}
     TimeM.tick 1
     pure (store3.set y.val (some { currentY3 with next := some x }) y.isLt)
 
-private lemma set_map_get {α : Type u} {n : Nat} (s : Vector (Option α) n)
+/-- Writing `some (f v)` into an allocated cell `i` holding `v` is writing `(s.get i).map f`. -/
+public lemma set_map_get {α : Type u} {n : Nat} (s : Vector (Option α) n)
     (i : Fin n) (h : (s.get i).isSome) (f : α → α) :
     s.set i.val (some (f ((s.get i).get h))) i.isLt =
       s.set i.val ((s.get i).map f) i.isLt := by
   exact congrArg (fun value => s.set i.val value i.isLt)
     (congrArg (Option.map f) (Option.some_get h))
 
-private lemma first_two_store {α : Type u} {n : Nat}
+/-- The first two writes of `listInsert`, which set the next pointer of `x` to that of `y` and
+then the previous pointer of `x` to `y`, give the same store as one write of the node at `x`
+with both pointers changed. -/
+public lemma set_set_next_prev {α : Type u} {n : Nat}
     (store : Vector (Option (Node α (Fin n))) n) (x y : Fin n)
     (hx : (store.get x).isSome) (hy : (store.get y).isSome) :
     let nextX := { (store.get x).get hx with next := ((store.get y).get hy).next }
@@ -178,8 +189,9 @@ private lemma listInsert_eq_match {α : Type u} {n : Nat}
   have hy2 := (allocated_set store1 x hx1 prevX y).trans hy1
   let currentY2 := (store2.get y).get hy2
   have hp : currentY2.next = oldY.next :=
-    (y_next_after_prev store1 x y hx1 hy1).trans (y_next_after_set store x y hx hy)
-  have hS2 : store2 = updated := first_two_store store x y hx hy
+    (next_get_set_prev_of_isSome store1 x y hx1 hy1).trans
+      (next_get_set_next_of_isSome store x y hx hy)
+  have hS2 : store2 = updated := set_set_next_prev store x y hx hy
   simp only [listInsert]
   split
   · rename_i he

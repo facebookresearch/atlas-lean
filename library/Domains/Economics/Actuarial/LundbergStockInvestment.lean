@@ -17,8 +17,9 @@ public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 The compound-Poisson insurance reserve, the admissible predictable investment strategies,
 the local Itô integral against Brownian motion, the reserve with investment in a stock whose
 price follows a drifted Brownian motion, and the ruin probabilities under a strategy and over
-all admissible strategies. The Lundberg-type bound for these ruin probabilities is the target
-statement `WantedExt.Economics.LundbergStockInvestmentWanted.lundberg_stock_investment`.
+all admissible strategies. The Lundberg-type bound for these ruin probabilities,
+`WantedExt.Economics.LundbergStockInvestmentWanted.lundberg_stock_investment`, is proved in
+`Domains.Economics.Actuarial.LundbergStockInvestment.LundbergBound`.
 
 Source: J. Gaier, P. Grandits and W. Schachermayer, “Asymptotic ruin probabilities and optimal
 investment”, Annals of Applied Probability 13(3):1054–1076 (2003),

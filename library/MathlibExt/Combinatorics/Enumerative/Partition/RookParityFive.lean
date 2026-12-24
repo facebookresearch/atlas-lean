@@ -154,8 +154,7 @@ private theorem oddDiagram_bijective (s : ℕ) (hs : 9 ≤ s) :
     Function.Bijective (oddDiagram s hs) := by
   constructor
   · intro x y heq
-    have h := shape_injective ((oddProfile_length s x).trans (oddProfile_length s y).symm)
-      (congrArg (fun z : FixedDiagram 5 (9 + 2 * s) ↦ z.1.1) heq)
+    have h := shape_injective (congrArg (fun z : FixedDiagram 5 (9 + 2 * s) ↦ z.1.1) heq)
     cases x <;> cases y <;> simp [oddProfile, Fin.ext_iff] at h ⊢
     tauto
   · intro z

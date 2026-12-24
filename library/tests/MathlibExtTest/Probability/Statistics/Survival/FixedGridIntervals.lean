@@ -55,7 +55,7 @@ theorem nominalLevel_zero : nominalLevel 0 = 0 := by
 
 /-- The nominal level is a probability. -/
 example (z : ℝ) : 0 ≤ nominalLevel z ∧ nominalLevel z ≤ 1 :=
-  ⟨nominalLevel_nonneg z, nominalLevel_le_one z⟩
+  ⟨measureReal_nonneg, measureReal_le_one⟩
 
 /-! ### A concrete fixed grid with a concrete variance -/
 

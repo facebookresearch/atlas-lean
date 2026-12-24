@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/large-cardinals/weak-compactness/is-inaccessible.md"}], "id": "af_5883a0b80505c0d634339a78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsWeaklyCompact.isInaccessible"}}]}

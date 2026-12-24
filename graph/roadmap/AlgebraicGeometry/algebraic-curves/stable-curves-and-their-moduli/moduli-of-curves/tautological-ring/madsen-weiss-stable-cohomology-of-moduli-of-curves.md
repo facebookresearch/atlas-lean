@@ -24,11 +24,27 @@ In particular, in the stable range every rational cohomology class on $\mathcal{
 
 ## Expansion
 
+- Prove that for $b>0$ the homomorphisms $\Gamma_{g,b}\to\Gamma_{g+1,b}$ and $\Gamma_{g,b}\to\Gamma_{g,b-1}$ induce isomorphisms in integral cohomology of classifying spaces in degrees less than $g/2-1$ (used without proof in Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.1, p. 4, citing J. L. Harer, *Stability of the homology of the mapping class groups of orientable surfaces*, Ann. of Math. (2) 121 (1985), 215–249, and N. V. Ivanov, *Stabilization of the homology of Teichmüller modular groups*, Leningrad Math. J. 1 (1990), 675–691).
+- Prove that for a closed surface of genus $g>1$ the projection $B\Gamma_g\to\mathcal{M}_g$ is a rational homology equivalence (stated without proof in Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.1, p. 4).
+- Prove that the mapping class groups $\Gamma_{g,b}$ are perfect for $g\ge 3$ (stated without proof in Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.1, p. 4).
+- Prove that $\mathbb{Z}\times B\Gamma_\infty^+$ is an infinite loop space (used without proof in Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.1, p. 4, citing U. Tillmann, *On the homotopy of the stable mapping class group*, Invent. Math. 130 (1997), 257–275).
+- Prove that for $d=2$ the colimit $\Omega^\infty hV=\operatorname{colim}_n\Omega^{n+d}\mathrm{Th}(U^\perp_{d,n})$ over the oriented Grassmannians $G(d,n)$ is homotopy equivalent to $\Omega^\infty\mathbb{CP}^\infty_{-1}=\operatorname{colim}_n\Omega^{2n+2}\mathrm{Th}(L^\perp_n)$ (Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 3.1, Lemma 3.1.2, p. 21, and p. 22).
+- Prove that the space $|hV|$ representing concordance classes of pairs $(\pi,\hat f)$ is homotopy equivalent to $\Omega^\infty hV$ (Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 3.2, Theorem 3.2.6, p. 28, with Section 3.1, Lemma 3.1.2, p. 21).
+- Prove that the jet prolongation map $|W|\to|hW|$ from fiberwise Morse functions to their formal counterparts is a homotopy equivalence (Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.3, Theorem 1.3.1, p. 8, proved in Section 4.3, pp. 42–44).
+- Prove that the jet prolongation map $|W_{\mathrm{loc}}|\to|hW_{\mathrm{loc}}|$ is a homotopy equivalence (Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.3, Theorem 1.3.2, p. 9, proved in Section 3.4, pp. 32–33).
+- Prove that the maps $|hV|\to|hW|\to|hW_{\mathrm{loc}}|$ form a homotopy fibration sequence of infinite loop spaces (Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.3, Theorem 1.3.3, p. 9, proved in Section 3, p. 32).
+- Prove that for $d=2$ the homotopy fiber of $|W|\to|W_{\mathrm{loc}}|$ is $\mathbb{Z}\times B\Gamma_\infty^+$ (Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.3, Theorem 1.3.4, p. 9, proved in Section 7.2, p. 82).
+- Prove that there is a homotopy fibration sequence $\Omega^\infty\mathbb{CP}^\infty_{-1}\xrightarrow{\omega}\Omega^\infty S^\infty(\mathbb{CP}^\infty_+)\xrightarrow{\partial}\Omega^{\infty+1}S^\infty$ (used without proof in Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.1, p. 5, citing D. Ravenel, *The Segal conjecture for cyclic groups and its consequences*, Amer. J. Math. 106 (1984), 415–446).
+- Prove that $\omega$ induces an isomorphism in rational cohomology (stated without proof in Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.1, p. 5).
+- Prove that the map $L\colon\Omega^\infty S^\infty(\mathbb{CP}^\infty_+)\to\mathbb{Z}\times BU$ induced through Bott periodicity by the canonical line bundle over $\mathbb{CP}^\infty$ induces an isomorphism in rational cohomology (stated without proof in Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.1, p. 5).
+- Prove that Quillen's plus construction induces an isomorphism $H^*(B\Gamma_\infty^+;\mathbb{Q})\cong H^*(B\Gamma_\infty;\mathbb{Q})$ (stated without proof in Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.1, p. 5).
+- Prove that the Miller–Morita–Mumford classes satisfy $\kappa_i=\alpha_\infty^*L^*(i!\,\mathrm{ch}_i)$ in $H^{2i}(B\Gamma_\infty;\mathbb{Q})$, where $\alpha_\infty\colon\mathbb{Z}\times B\Gamma_\infty^+\to\Omega^\infty\mathbb{CP}^\infty_{-1}$ is the Madsen–Tillmann map (stated without proof in Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.1, p. 6).
+- Prove that $H^*(B\Gamma_\infty;\mathbb{Q})\cong\mathbb{Q}[\kappa_1,\kappa_2,\dots]$ (Madsen and Weiss, 2004, arXiv:math/0212321v3, Section 1.1, pp. 5–6).
+
 This frontier theorem is still to be expanded into modular steps:
 
 - Harer's homological stability theorem for mapping class groups $\Gamma_{g,b}$ and its optimal $3k \le 2g - 2$ range (Harer 1985; Boldsen 2012; Randal-Williams 2016);
 - the Galatius–Madsen–Tillmann–Weiss cobordism-category identification $B\mathcal{C}_2 \simeq \Omega^{\infty - 1} \mathrm{MTSO}(2)$ and group-completion theorem (Madsen–Weiss 2007, Theorem 1.1; Galatius–Madsen–Tillmann–Weiss 2009);
-- computation of $H^*(\Omega^\infty_0 \mathrm{MTSO}(2), \mathbb{Q}) \cong \mathbb{Q}[\kappa_1, \kappa_2, \dots]$ identifying the canonical classes with Mumford's $\kappa_a$ (Madsen–Weiss 2007, Corollary 1.2).
 
 ## Sources
 
@@ -37,3 +53,4 @@ This frontier theorem is still to be expanded into modular steps:
 - S. K. Boldsen, *Improved homological stability for the mapping class group with integral or twisted coefficients*, Math. Z. 270 (2012), Theorem 1, pp. 297–329, [https://doi.org/10.1007/s00209-010-0798-y](https://doi.org/10.1007/s00209-010-0798-y).
 - O. Randal-Williams, *Resolutions of moduli spaces and homological stability*, J. Eur. Math. Soc. 18 (2016), Theorem A, pp. 1–81, [https://doi.org/10.4171/jems/583](https://doi.org/10.4171/jems/583).
 - S. Galatius, I. Madsen, U. Tillmann, and M. Weiss, *The homotopy type of the cobordism category*, Acta Math. 202 (2009), Theorem 1.1, pp. 195–239, [https://doi.org/10.1007/s11511-009-0036-9](https://doi.org/10.1007/s11511-009-0036-9).
+- arXiv:math/0212321v3 (2004), read; published as Ann. of Math. (2) 165 (2007), 843–941.

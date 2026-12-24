@@ -19,3 +19,7 @@ Graphs of message sequence charts as scenario specifications of message-passing 
 - [Weak realizability of bounded MSC graphs is undecidable](weak-realizability-of-bounded-msc-graphs.md)
 - [Checking local properties of the weak closure of an MSC graph is undecidable](local-properties-of-the-weak-closure.md)
 - [Satisfiability of loop-connected high-level message sequence charts is undecidable](satisfiability-of-loop-connected-hmscs.md)
+- [Relaxed Post correspondence](relaxed-post-correspondence.md)
+- [Marker reduction from one-sided to relaxed Post correspondence](one-sided-pcp-marker-reduction.md)
+- [The four-process MSC graph for relaxed Post correspondence](relaxed-post-correspondence-msc-graph.md)
+- [Fixed tags in the weak closure of the correspondence graph](fixed-tag-weak-closure-witness.md)

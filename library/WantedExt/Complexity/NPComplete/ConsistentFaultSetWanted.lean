@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ConsistentFaultSetDefs
+public import CSLibExt.Complexity.NPComplete.ConsistentFaultSetMemNP
 
 @[expose] public section
 
@@ -57,15 +58,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from VERTEX COVER
+(`Cslib.Complexity.Karp.vertexCoverDec`). `consistentFaultSet_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.ConsistentFaultSetMemNP`.
 -/
-
-/-- **CONSISTENT FAULT SET belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted consistentFaultSet_mem_NP :
-    consistentFaultSetDec ∈ Cslib.Complexity.NP
 
 /-- **VERTEX COVER reduces to CONSISTENT FAULT SET.** The reduction is polynomial-time and
 preserves the decision on every bit string.

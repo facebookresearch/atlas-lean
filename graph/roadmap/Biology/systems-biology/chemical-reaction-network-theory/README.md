@@ -17,7 +17,7 @@
 - [Injectivity precludes multiple equilibria (Craciun–Feinberg)](injectivity-criterion-precludes-multistationarity-craciun-feinberg-i.md)
 - [Absolute concentration robustness (Shinar–Feinberg)](absolute-concentration-robustness-shinar-feinberg.md)
 - [Species–reaction graph criterion for unique equilibria (Craciun–Feinberg)](species-reaction-graph-theorem-craciun-feinberg-ii.md)
-- [Toric steady states of the multisite phosphorylation system](toric-steady-states-criterion-perez-millan-dickenstein-shiu-conradi.md)
+- [Toric steady states of the n-site phosphorylation network](n-site-phosphorylation-toric-steady-states/README.md)
 - [Relevant minimal siphons via primary decomposition of saturations](minimal-siphons-via-primary-decomposition-shiu-sturmfels.md)
 - [Multisite phosphorylation](multisite-phosphorylation/README.md)
 - [Kinetic proofreading](kinetic-proofreading/README.md)

@@ -27,6 +27,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Combinatorics.SimpleGraph.Domination
 public import WantedExt.Complexity.NPComplete.PlanarKMeansWanted
+public import CSLibExt.Complexity.NPComplete.UnitDiskDominatingSetDefs
 
 @[expose] public section
 
@@ -65,11 +66,6 @@ reduction from every language in `NP`
 
 /-- An instance: the points of `P` (pairs of rational coordinates) and the bound `K`. -/
 abbrev UnitDiskDominatingSetInstance := List (RatCode × RatCode) × ℕ
-
-/-- The unit disk graph of a list of points: two distinct points are adjacent when their
-Euclidean distance is at most `1`. -/
-noncomputable def unitDiskGraph (P : List (RatCode × RatCode)) : SimpleGraph (Fin P.length) :=
-  SimpleGraph.fromRel fun a b => dist (point P[a]) (point P[b]) ≤ 1
 
 /-- Well-formedness of an instance: all denominators are positive, the points are distinct (as
 points of the plane), and `1 ≤ K ≤ |P|`. -/

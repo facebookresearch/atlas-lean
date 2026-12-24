@@ -194,7 +194,7 @@ theorem phasedUnit_firstOverflow :
 theorem phasedUnit_busy_window : ∀ s, windowStart phasedUnit 8 ≤ s → s < 8 →
     produceSchedule phasedUnit (deadlineRule phasedUnit) s ≠ none := by
   intro s hlo hhi
-  exact edf_no_idle_before_overflow _ _ phasedUnit_firstOverflow s hlo hhi
+  exact edf_no_idle_before_overflow _ 8 s hlo hhi
 
 theorem phasedUnit_window_served :
     (insideRequests phasedUnit (windowStart phasedUnit 8) 8).sum (fun p =>

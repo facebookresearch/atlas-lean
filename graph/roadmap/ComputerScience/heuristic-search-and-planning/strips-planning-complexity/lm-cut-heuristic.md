@@ -22,7 +22,12 @@ A sound expansion has separate pages for:
 
 ## Depends on
 
-- [h_max and h_add](h-max-and-h-add.md)
+- [STRIPS task](../propositional-strips-semantics/task.md)
+- [STRIPS state](../propositional-strips-semantics/state.md)
+- [STRIPS operator](../propositional-strips-semantics/operator.md)
+- [Delete relaxation](delete-relaxation.md)
+- [Admissibility of a STRIPS heuristic](admissibility-of-a-strips-heuristic.md)
+- [The maximum heuristic h_max](h-max-heuristic.md)
 
 ## Proof depends on
 

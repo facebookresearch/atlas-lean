@@ -23,6 +23,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ConsistentTwoTermDNFDefs
+public import CSLibExt.Complexity.NPComplete.ConsistentTwoTermDNFMemNP
 
 @[expose] public section
 
@@ -40,21 +41,17 @@ every negative example?
 
 A DNF formula is a list of terms, each term a list of literals `(variable, polarity)`, and is
 true under an assignment iff all literals of some term hold (`dnfSat`, reused from
-`WantedExt.Complexity.KeyTheorems.KarpLubyWanted`, where the same representation is used).
+`CSLibExt.Complexity.KeyTheorems.KarpLubyDefs`, where the same representation is used).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). `consistentTwoTermDNF_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.ConsistentTwoTermDNFMemNP`.
 -/
-
-/-- **CONSISTENT 2-TERM DNF belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted consistentTwoTermDNF_mem_NP :
-    consistentTwoTermDNFDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CONSISTENT 2-TERM DNF.** The reduction is polynomial-time and preserves the
 decision on every bit string.

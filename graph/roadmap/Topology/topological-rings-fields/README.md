@@ -1,0 +1,27 @@
+# Topological rings, fields and algebras
+
+Rings, fields and algebras with compatible topologies: ideals, localization and completion of topological rings, adic and linear topologies, nonarchimedean and valued rings and fields, topological algebras and star algebras, and topological monoids with zero; topological modules and vector spaces have their own field.
+
+- [Ideal powers as a neighbourhood basis at zero](ideal-powers-as-a-neighbourhood-basis-at-zero/README.md)
+- [Topologies defined by ideal filters](topologies-defined-by-ideal-filters/README.md)
+- [Coefficientwise convergence of multivariable power series](coefficientwise-convergence-of-multivariable-pow/README.md)
+- [Continuous algebra homomorphisms](continuous-algebra-homomorphisms/README.md)
+- [Topological division rings](topological-division-rings/README.md)
+- [Open embedding of the unit group](open-embedding-of-the-unit-group/README.md)
+- [Linear topologies on rings and modules](linear-topologies-on-rings-and-modules/README.md)
+- [The coinduced ring topology on a localization](the-coinduced-ring-topology-on-a-localization/README.md)
+- [Nonzero multiplicative functionals in the weak dual](nonzero-multiplicative-functionals-in-the-weak-d/README.md)
+- [Continuity of polynomial evaluation](continuity-of-polynomial-evaluation/README.md)
+- [The order topology makes a linearly ordered field a topological ring](the-order-topology-makes-a-linearly-ordered-fiel/README.md)
+- [Topological rings](topological-rings/README.md)
+- [Finiteness of compact Hausdorff commutative Artinian rings](finiteness-of-compact-hausdorff-commutative-arti/README.md)
+- [Closure of a left ideal in a topological ring](closure-of-a-left-ideal-in-a-topological-ring/README.md)
+- [The real numbers form a topological ring](the-real-numbers-form-a-topological-ring/README.md)
+- [Topologically nilpotent elements](topologically-nilpotent-elements/README.md)
+- [Ring structure on the uniform completion](ring-structure-on-the-uniform-completion/README.md)
+- [The extended valuation agrees on the original field](the-extended-valuation-agrees-on-the-original-fi/README.md)
+- [Valuation topologies on rings](valuation-topologies-on-rings/README.md)
+- [Properness of a rank-one valued field via its unit ball](properness-of-a-rank-one-valued-field-via-its-un/README.md)
+- [Real size from a valuation of rank at most one](real-size-from-a-valuation-of-rank-at-most-one/README.md)
+- [Topological commutative rings](topological-commutative-rings/README.md)
+- [Classification of closed complex subfields](classification-of-closed-complex-subfields/README.md)

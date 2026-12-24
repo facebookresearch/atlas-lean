@@ -47,7 +47,7 @@ private theorem qpp_one_one : IsQuadraticPackingPolynomial
       (x - ((1 : ℕ) : ℝ) / (((1 : ℕ) : ℝ) / ((Nat.gcd (1 - 1) 1 : ℕ) : ℝ))) + x +
       ((1 : ℕ) : ℝ) / (((1 : ℕ) : ℝ) / ((Nat.gcd (1 - 1) 1 : ℕ) : ℝ)) * y + 0) :=
   (isQuadraticPackingPolynomial_sheared_iff (m := 1) (n := 1) (k := 1) (F := 0)
-    (by norm_num) (by norm_num) (by norm_num) (by decide) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by norm_num)
     (by decide)).mpr setEq_one_one
 
 /-- The forward direction of the criterion at the slope-`1` instance: the packing
@@ -61,7 +61,7 @@ example :
     (fun i : ℕ => Phat (i / (((1 : ℕ) : ℝ) / l)) (staircaseFirstHeight 1 1 i)) '' Set.Iio 1 =
       ((↑) : ℕ → ℝ) '' Set.Iio 1 :=
   (isQuadraticPackingPolynomial_sheared_iff (m := 1) (n := 1) (k := 1) (F := 0)
-    (by norm_num) (by norm_num) (by norm_num) (by decide) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by norm_num)
     (by decide)).mp qpp_one_one
 
 private noncomputable def slopeTwelveSevenths (x y : ℝ) : ℝ :=

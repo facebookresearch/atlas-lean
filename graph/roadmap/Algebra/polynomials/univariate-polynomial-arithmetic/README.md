@@ -8,6 +8,9 @@ Division by a nonzero polynomial over a field determines a unique quotient and r
 
 - [Degree gives Euclidean division over a field](euclidean-division-over-a-field.md)
 - [Uniqueness of quotient and remainder for a monic divisor](monic-division-uniqueness.md)
+- [Monic generator of a nonzero polynomial ideal over a field](monic-generator-of-a-polynomial-ideal.md)
+- [Associated monic polynomials are equal](associated-monic-polynomials-are-equal.md)
+- [Power basis of a polynomial quotient over a field](power-basis-of-a-polynomial-quotient.md)
 - [Remainder at a linear divisor](linear-divisor-remainder.md)
 - [The factor theorem for a linear polynomial](factor-theorem.md)
 - [Lagrange interpolation over a field](lagrange-interpolation-over-a-field.md)

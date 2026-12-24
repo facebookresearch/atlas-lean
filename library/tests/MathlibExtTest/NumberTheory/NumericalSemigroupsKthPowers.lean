@@ -139,7 +139,7 @@ example : sInf {m : ℕ | ∀ j ≥ m, j ∈ AddSubmonoid.closure ({2, 3} : Set 
     · simpa [nsmul_eq_mul] using
         (AddSubmonoid.closure (({3} : Set ℕ) ∪ {2})).nsmul_mem
           (AddSubmonoid.subset_closure (Or.inl rfl)) b
-  have h := conductor_union_le ({2} : Set ℕ) {3} ⟨2, rfl⟩ ⟨3, rfl⟩
+  have h := conductor_union_le ({2} : Set ℕ) {3}
     (by
       intro g hg
       have h2 := hg 2 (Or.inl rfl)

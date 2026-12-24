@@ -2,11 +2,18 @@
 
 Construction, embeddings, arithmetic and order of the natural numbers, integers, rationals, real and complex numbers, and extensions by infinity. Divisibility, factorization and modular arithmetic are under Number Theory.
 
+- [The canonical unital semiring map from the natural numbers](the-canonical-unital-semiring-map-from-the-natur/README.md)
+- [The commutative semiring of natural numbers](the-commutative-semiring-of-natural-numbers/README.md)
+- [The canonical ring homomorphism from the rationals to a division ring of characteristic zero](the-canonical-ring-homomorphism-from-the-rationa/README.md)
+- [The field structure on the rational numbers](the-field-structure-on-the-rational-numbers/README.md)
+- [Integer magnitude as a zero-preserving multiplicative map](integer-magnitude-as-a-zero-preserving-multiplic/README.md)
+- [Reconstructing a nonnegative rational from its natural numerator and denominator](reconstructing-a-nonnegative-rational-from-its-n/README.md)
 - [Integer parts of roots](integer-parts-of-roots/README.md)
 - [Order completeness of the real line](order-completeness-of-the-real-line/README.md)
 - [Archimedean property of the real line](archimedean-property-of-the-real-line/README.md)
 - [Characterizing the real field by limits of rational sequences](rational-cauchy-completeness/README.md)
 - [The reals as strict rational lower cuts](strict-rational-cuts/README.md)
+- [Binary length and powers of two](binary-length-and-powers-of-two.md)
 - [Big-endian bit encodings of natural numbers](bit-encoding-laws/README.md)
 - [Converting between bit lists and octet lists](bit-stream/README.md)
 - [Big- and little-endian byte digits of natural numbers](digits/README.md)

@@ -22,20 +22,31 @@ in that calendar generation. Constant size recovers the canonical
 
 - [Constant-size fixation probability](../population-genetics/wright-fisher-markov-chain/measure-real-exists-eq-last.md)
 
+## Depends on
+
+- [Conditional distribution of the parent choices](../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/regular-conditional-distribution.md)
+- [Uniform distribution on the parental copies](../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
+- [Independence of choices, and of mutation events from the copying process](../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Bernoulli indicator of a mutation birth](../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/is-bernoulli-rv.md)
+- [Expected value of a random variable](../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+
+## Proof depends on
+
+- [Absorption delay and fixation probability for a marked lineage at bounded, varying sizes](origination-fixation-dynamics/mutation-rates-and-generation-time/neutral-fixation-at-bounded-varying-sizes.md)
+- [Expectation of a sum of indicators](../../Probability/laws-of-large-numbers/strong-law-of-large-numbers/indicator-sums/integral-partial-sum-indicators.md)
+
 ## Expansion
 
-For the site's frequency $X_v$,
-$M_{v+1}X_{v+1}\mid\mathcal F_v\sim\operatorname{Binomial}(M_{v+1},X_v)$;
-hence $\mathbb E[X_{v+1}\mid\mathcal F_v]=X_v$.
-At every segregating state the event that all offspring copy a specified
-parent has probability $M_v^{-M_{v+1}}\ge\delta=\bar M^{-\bar M}$
-and causes absorption. Therefore the absorption delay $\tau$ obeys
-$\mathbb P(\tau>k)\le(1-\delta)^k$, and is finite almost surely.
-Since $\mathbb E X_{t+k}=X_t$ for every $k$, bounded convergence gives
-$\mathbb P(\text{fixation})=\mathbb E X_{t+\tau}=X_t=1/M_t$.
-Linearity over mutation births proves the flux, without requiring
-independence between different sites' eventual fates. The varying-size
-argument is supplied here, not inferred from the constant-size provider.
+The remaining step is to describe each potential origin by two events:
+a mutation occurs in that copy, and its descendants eventually occupy
+the whole population. The second event must be defined from the parent
+choices even when $u=0$.
+
+For the unbounded-size example, write $X_v$ for the frequency of the
+mutation in generation $v$ and $X_\infty$ for its almost-sure limit.
+The example uses the [binomial variance](../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/binomial-distribution/variance-of-has-law-binomial.md),
+[orthogonality of martingale increments](../../Probability/martingales/square-integrable-martingales/integral-sub-mul-eq-zero.md)
+and [almost-sure martingale convergence](../../Probability/martingales/martingale-convergence-theorems/exists-ae-tendsto-of-pos-part-bdd-2.md).
 
 Boundedness of the sizes matters. For $M_v=2^v$, starting at
 $X_s=1/2$ gives
@@ -53,3 +64,4 @@ are not asserted here.
 ## Sources
 
 - J. Felsenstein, *Theoretical Evolutionary Genetics*, University of Washington (2019 edition), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section VI.5, "Rate of substitution of alleles" (the prospective argument: $2Nu$ new neutral mutants, each fixed with probability $1/(2N)$, give rate $u$). The varying-size form is derived above.
+- J. Felsenstein, *Theoretical Evolutionary Genetics*, University of Washington (December 2019): [§VI.5, pp. 260–261, (VI-17)–(VI-19)](https://felsenst.github.io/pgbook/pgbook.pdf#page=278) concerns frequency and fixation at constant size. The convention of counting mutations by their generation of origin and tracking descent despite later mutations is in [§VII.2, p. 288](https://felsenst.github.io/pgbook/pgbook.pdf#page=306). The bounded, varying-size flux and the example with doubling sizes are derived here.

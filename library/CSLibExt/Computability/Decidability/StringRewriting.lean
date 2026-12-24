@@ -353,8 +353,10 @@ theorem exists_cards_of_derives {w : List α} (h : Derives I.1 w I.2.2) :
       · exact mem_toMPCP.mpr (Or.inr (Or.inr (Or.inr (Or.inr ⟨a, hv a ha, rfl⟩))))
       · exact mem_toMPCP.mpr (Or.inr (Or.inr (Or.inl rfl)))
       · exact hA₁ c hc
-    · simp only [top_append, bottom_append, top_cons, bottom_cons, top_map_copyCard,
-        bottom_map_copyCard, htop, ruleCard, sepCard, lift, List.map_append]
+    · simp only [top, bottom, List.flatMap_append, List.flatMap_cons]
+      rw [← top, ← top, ← top, ← bottom, ← bottom, ← bottom]
+      simp only [top_map_copyCard, bottom_map_copyCard, htop, ruleCard, sepCard, lift,
+        List.map_append]
       simp
 
 /-- **Reachability reduces to MPCP.** For an instance $(R, x, y)$ of the reachability problem,

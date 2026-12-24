@@ -257,7 +257,8 @@ lemma expect_indicator_hamming_zero (p : ℝ) (A : Set (ConfigSpace E)) :
   simp only []
   classical
   by_cases h : ω ∈ A
-  · rw [Set.indicator_of_mem h, hammingToSet_eq_zero_of_mem A h]; simp
+  · have h0 : hammingToSet A ω = 0 := Nat.le_zero.mp (Nat.sInf_le ⟨ω, h, hammingDist_self ω⟩)
+    rw [Set.indicator_of_mem h, h0]; simp
   · rw [Set.indicator_of_notMem h]; simp
 
 lemma prob_mul_expect_hamming_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)

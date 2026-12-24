@@ -22,6 +22,7 @@ By [the decentralization result](../decentralizing-the-assignment-optimum/compet
 
 - [Production without comparative advantage](production-without-comparative-advantage.md)
 - [Assignment economy with coordination frictions](../assignment-with-coordination-frictions/assignment-economy-with-coordination-frictions.md)
+- [Competitive search equilibrium of the assignment economy](../decentralizing-the-assignment-optimum/competitive-search-equilibrium-of-the-assignment-economy.md)
 
 ## Proof depends on
 
@@ -31,6 +32,7 @@ By [the decentralization result](../decentralizing-the-assignment-optimum/compet
     $$\sum_{m' \le m} e^{-Q_{m',n}} (x_{m',n} - x_{m'-1,n}) = \sum_{m' \le m} \min\{\bar k_{m'}, k_n\} (h_{m'} - h_{m'-1}).$$
 
     This is at most $v_m$, with equality when $k_n \ge \bar k_m$, in particular when $q_{m,n} > 0$. Part 3 reads off the formula.
+- [A competitive search equilibrium decentralizes the social optimum](../decentralizing-the-assignment-optimum/competitive-search-equilibrium-decentralizes-the-social-optimum.md): for the last sentence of the statement: in every competitive search equilibrium the queues are the social optimum and the expected incomes are its shadow values.
 
 ## Sources
 - R. Shimer, "The assignment of workers to jobs in an economy with coordination frictions", *Journal of Political Economy* 113(5):996–1025, 2005, <https://doi.org/10.1086/444551> (version read: the typeset journal article on the author's site, <https://home.uchicago.edu/~shimer/wp/published/assignment.pdf>): Proposition 5 in Section VI and its proof in the Appendix (the queue identity (A2)). The source assumes increasing vectors $h$ and $k$; this page states $h_0 = 0 < h_1 < \cdots < h_M$, the strict monotonicity used by the planner's results, and $k_1 > 0$, which the logarithms require.

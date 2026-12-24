@@ -2,6 +2,10 @@
 
 Boolean circuits as a model of computation, including arithmetic circuits built from gates (adders, two's complement), parallel classes AC0, NC1 and NC, and circuit lower bounds (parity and majority not in AC0, Smolensky, Razborov's monotone bound, Shannon counting, Williams).
 
+Evaluating a Boolean circuit computes its output for a specified input.
+The [CIRCUIT SAT decision problem](../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/circuit-satisfiability/circuit-sat-dec.md) asks a different question: does some input make the output 1?
+For the complexity of that existence question, see [why CIRCUIT SAT is NP-complete](../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/circuit-satisfiability/circuit-sat-np-complete.md).
+
 - [Boolean circuits](boolean-circuits/README.md)
 - [Lower bounds for restricted circuits](lower-bounds-for-restricted-circuits/README.md)
 - [Parallel complexity class NC](parallel-complexity-class-nc/README.md)

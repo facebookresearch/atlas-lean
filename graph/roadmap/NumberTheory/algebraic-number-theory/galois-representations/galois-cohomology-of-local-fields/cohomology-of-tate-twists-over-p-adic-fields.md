@@ -27,7 +27,7 @@ H^0(k, \mathbb{Q}_\ell/\mathbb{Z}_\ell(1-i))^\vee$, which is finite of order $w_
 
 ## Depends on
 
-- [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for $\mathbb{Q}_\ell/\mathbb{Z}_\ell(i)$ and $\mathbb{Z}_\ell(i)$
+- [Cyclotomic character and Tate twists](../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $\mathbb{Q}_\ell/\mathbb{Z}_\ell(i)$ and $\mathbb{Z}_\ell(i)$
 - [Continuous cohomology](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochain cohomology with compact coefficients
 
 ## Proof depends on

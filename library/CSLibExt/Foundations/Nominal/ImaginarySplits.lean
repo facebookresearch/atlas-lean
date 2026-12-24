@@ -211,11 +211,11 @@ private theorem cover_by_freshOrbit (sys : DclSystem G Imag) {C : Finset Imag}
     refine Set.mem_iUnion₂.mpr ⟨F, hF𝒲, π⁻¹, π • x, hyF, ?_, inv_smul_smul π x⟩
     rw [sys.dclSuppOver_smul C π x]
     have hAC : A \ C = sys.dclSuppOver C x :=
-      Finset.union_sdiff_cancel_left (sys.dclSuppOver_disjoint C x).symm
+      Finset.union_sdiff_cancel_left Finset.sdiff_disjoint.symm
     have hFB : sys.dclSuppOver C F ⊆ B \ C := by
       intro u hu
       exact Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨F, hF𝒲, hu⟩),
-        Finset.disjoint_left.mp (sys.dclSuppOver_disjoint C F) hu⟩
+        Finset.disjoint_left.mp Finset.sdiff_disjoint hu⟩
     rw [hAC] at hgdisj
     exact Finset.disjoint_of_subset_right hFB hgdisj
 
@@ -238,12 +238,12 @@ private theorem mem_of_freshOrbit_eq_of_disjoint (sys : DclSystem G Imag) {C : F
     · have hu_notB : u ∉ B := by
         intro hBmem
         rcases Finset.mem_union.mp hBmem with hCmem | hFmem
-        · exact Finset.disjoint_left.mp (sys.dclSuppOver_disjoint C x) hux hCmem
+        · exact Finset.disjoint_left.mp Finset.sdiff_disjoint hux hCmem
         · exact Finset.disjoint_left.mp hxdisj hux hFmem
       have hπu_notB : π.1 • u ∉ B := by
         intro hBmem
         rcases Finset.mem_union.mp hBmem with hCmem | hFmem
-        · exact Finset.disjoint_left.mp (sys.dclSuppOver_disjoint C x) hux
+        · exact Finset.disjoint_left.mp Finset.sdiff_disjoint hux
             ((dclFixing_mem_iff π u).mp hCmem)
         · have hmem : π.1 • u ∈ sys.dclSuppOver C (π • x) := by
             rw [sys.dclSuppOver_smul C π x]
@@ -298,7 +298,7 @@ private theorem not_disjoint_dclSuppOver_of_disjoint_carrier (sys : DclSystem G 
   have hyDisj : Disjoint (sys.dclSuppOver C (π • x)) (sys.dclSuppOver C F) := by
     rw [sys.dclSuppOver_smul C π x]
     have hAC' : A \ C' = sys.dclSuppOver C' x :=
-      Finset.union_sdiff_cancel_left (sys.dclSuppOver_disjoint C' x).symm
+      Finset.union_sdiff_cancel_left Finset.sdiff_disjoint.symm
     rw [hAC'] at hgF
     refine Finset.disjoint_left.mpr fun b hb hbF => ?_
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hb
@@ -313,7 +313,7 @@ private theorem not_disjoint_dclSuppOver_of_disjoint_carrier (sys : DclSystem G 
         refine Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ hbF, ?_⟩
         intro hmemC'
         rcases Finset.mem_union.mp hmemC' with hCmem | hHmem
-        · exact Finset.disjoint_left.mp (sys.dclSuppOver_disjoint C x) ha
+        · exact Finset.disjoint_left.mp Finset.sdiff_disjoint ha
             ((dclFixing_mem_iff π a).mp hCmem)
         · exact Finset.disjoint_left.mp hsuppDisj hbF hHmem
       exact Finset.disjoint_left.mp hgF (Finset.mem_image_of_mem _ haC') hmemB

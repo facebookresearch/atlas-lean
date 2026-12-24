@@ -14,10 +14,13 @@ This is a divisibility assertion, not an exact multiplicity formula for the root
 - [The polynomial Pell sequence from a fundamental solution](solution-sequence.md)
 
 A square factor of $v$ gives a fourth power in $Dv^2$; differentiating that divisibility gives a cube in $2uu'$, with $u(\alpha)=\pm1$.
+- [Fourth-power divisibility at a repeated root of the first Pell term](first-pell-fourth-power-divisibility.md)
+- [Cubic divisibility of the Pell derivative product](pell-derivative-product-divisibility.md)
 
 ## Expansion
 
-Use $u^2-1=Dv^2$ and differentiate at a zero of $v$ as in the first case of Kalaydzhieva’s proof of Theorem 2.3, pp. 8–9.
+
+Once the first new part is identified with $v$, the two divisibility lemmas take a square factor of $v$ to a fourth-power factor of $u^2-1$ and then to a cubic factor of $uu'$. The fourth-power divisibility also gives $u(\alpha)=\pm1$, so $t-\alpha$ does not divide $u$ and the cube divides $u'$. The remaining prerequisites are the solution sequence and the identification of its first new part.
 
 ## Sources
 

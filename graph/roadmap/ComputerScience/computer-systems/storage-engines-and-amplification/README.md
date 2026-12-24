@@ -8,4 +8,10 @@ External-memory B-tree and LSM-tree compaction models, leveling versus tiering a
 - [Monkey optimal Bloom-filter allocation across LSM-tree levels](monkey-optimal-bloom-filter-allocation-in-lsm-trees.md)
 - [Brodal–Fagerberg update-query I/O lower bound for external-memory dictionaries](brodal-fagerberg-update-query-io-lower-bound.md)
 - [B-epsilon-tree amortized update and query I/O bounds](b-epsilon-tree-amortized-update-and-query-bounds.md)
-- [Read-Update-Memory (RUM) trade-off model and conjecture](rum-tradeoff-frontier-for-storage-access-methods.md)
+
+## Read-Update-Memory (RUM) model
+
+- [Read overhead in the RUM model](rum-read-overhead.md)
+- [Update overhead in the RUM model](rum-update-overhead.md)
+- [Memory overhead in the RUM model](rum-memory-overhead.md)
+- [The Read-Update-Memory conjecture for access methods](rum-conjecture-for-access-methods.md)

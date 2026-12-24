@@ -18,25 +18,25 @@ private def pZero : LucasSequenceParams := ⟨4, -1, by decide⟩
 private def pTwo : LucasSequenceParams := ⟨6, 1, by decide⟩
 
 -- The length-two block must already give a nonzero residue.
-example (hnd : IsNondegenerateLucasPair pZero.p pZero.q) :
+example :
     ¬ (2 : ℤ) ∣ ∑ i ∈ Finset.Icc 1 2, lucasU pZero i :=
-  (lucasU_sum_not_dvd_of_p_zero_mod_four pZero hnd (by decide) (by decide)).1
+  (lucasU_sum_not_dvd_of_p_zero_mod_four pZero (by decide) (by decide)).1
     2 1 (by decide) (by decide) (by decide)
 
 -- Three blocks of length four must retain the nonzero residue modulo four.
-example (hnd : IsNondegenerateLucasPair pTwo.p pTwo.q) :
+example :
     ¬ (4 : ℤ) ∣ ∑ i ∈ Finset.Icc 1 12, lucasU pTwo i :=
-  (lucasU_sum_not_dvd_of_p_two_mod_four pTwo hnd (by decide) (by decide)).1
+  (lucasU_sum_not_dvd_of_p_two_mod_four pTwo (by decide) (by decide)).1
     12 2 (by decide) (by decide) (by decide)
 
-example (hnd : IsNondegenerateLucasPair pZero.p pZero.q) :
+example :
     ¬ ∃ x : ℕ, 6 ∣ x ∧ x ∈ lucasAverageSet pZero :=
-  (lucasU_sum_not_dvd_of_p_zero_mod_four pZero hnd (by decide) (by decide)).2.1
+  (lucasU_sum_not_dvd_of_p_zero_mod_four pZero (by decide) (by decide)).2.1
     6 (by decide) ⟨3, rfl⟩
 
-example (hnd : IsNondegenerateLucasPair pTwo.p pTwo.q)
+example
     (hd : (8 : ℤ) ∣ ∑ i ∈ Finset.Icc 1 8, lucasU pTwo i) : False := by
-  have h := (lucasU_sum_not_dvd_of_p_two_mod_four pTwo hnd (by decide) (by decide)).2.2
+  have h := (lucasU_sum_not_dvd_of_p_two_mod_four pTwo (by decide) (by decide)).2.2
     8 (by decide) hd
   exact (by decide : ¬ 8 % 2 = 1) (Nat.odd_iff.mp h)
 

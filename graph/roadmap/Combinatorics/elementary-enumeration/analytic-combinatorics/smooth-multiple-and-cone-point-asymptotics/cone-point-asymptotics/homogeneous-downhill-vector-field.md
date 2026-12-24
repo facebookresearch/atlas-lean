@@ -5,13 +5,13 @@ Under the spherical downhill test at $r_*$, there is a field $\eta:\mathbb R^d\t
 ## Depends on
 
 - [Downhill condition on nonzero localized directions](non-obstruction-for-a-localized-cone.md)
-- [Hyperbolicity of a localized homogeneous polynomial](localization-of-hyperbolicity.md)
+- [Hyperbolicity of a localized homogeneous polynomial](directional-hyperbolicity/localization-of-hyperbolicity.md)
 
 ## Proof depends on
 
 - [Lower semicontinuity of homogeneous localized cones](lower-semicontinuity-of-hyperbolicity-cones.md)
 - [Existence of smooth partitions of unity](../../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
-- [Geometry of a hyperbolicity cone](open-hyperbolicity-cone.md)
+- [Geometry of a hyperbolicity cone](directional-hyperbolicity/open-hyperbolicity-cone.md)
 
 ## Sources
 

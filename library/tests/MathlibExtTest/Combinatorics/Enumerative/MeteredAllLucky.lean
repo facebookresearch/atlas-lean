@@ -53,6 +53,11 @@ example : (2 : ℕ).descFactorial 1 * (2 - 1) ^ (3 - 1) = 2 ∧
 
 example : (univ.filter fun f : Fin 3 → Fin 2 =>
     IsMeteredParkingFunction 1 f ∧ meteredLuckyCount 1 f = 3).card = 2 :=
-  metered_all_lucky_card (by decide) (by decide) (by decide)
+  metered_all_lucky_card (by decide) (by decide)
+
+-- Extended boundary `n = 1`, `t = 0`: the single constant function `(0, 0)` has both cars lucky.
+example : (univ.filter fun f : Fin 2 → Fin 1 =>
+    IsMeteredParkingFunction 0 f ∧ meteredLuckyCount 0 f = 2).card = 1 :=
+  metered_all_lucky_card (by decide) (by decide)
 
 end MetaMathlibExt

@@ -1,6 +1,4 @@
-# One lt adsorption Selectivity iff
+# Criterion for a quotient to exceed one
 
-For positive bulk data and arbitrary real loadings, selectivity exceeds one exactly when the
-loading ratio exceeds the bulk ratio. For positive equilibrium loadings `qᵢ > 0` and `qⱼ > 0`,
-using bulk mole fractions makes this a criterion for relative enrichment of `i` over `j`.
-Using fugacities compares only with the fugacity ratio.
+Let $a$ and $b$ be elements of a semifield equipped with a partial order in which, for every
+$c \ge 0$, $cx < cy$ implies $x < y$. If $0 < b$, then $1 < a / b$ if and only if $b < a$.

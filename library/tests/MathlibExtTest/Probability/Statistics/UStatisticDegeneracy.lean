@@ -37,7 +37,7 @@ example {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsProbabilityMeasur
       Measure.pi fun _ : Fin 1 => μ] = 0 := by
     rw [hproj, variance_eq_integral aemeasurable_const]
     simp
-  exact (ProbabilityTheory.zeta1_eq_zero_iff μ (by norm_num) (fun _ _ => rfl)
+  exact (ProbabilityTheory.zeta1_eq_zero_iff μ (by norm_num)
     (memLp_const c)).mp hz
 
 /-- Concrete degenerate rate: for a constant kernel, `n Var(U_n) → 0`. -/
@@ -53,7 +53,7 @@ example {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsProbabilityMeasur
       Measure.pi fun _ : Fin 1 => μ] = 0 := by
     rw [hproj, variance_eq_integral aemeasurable_const]
     simp
-  exact ProbabilityTheory.variance_degenerate_rate μ (by norm_num) (fun _ _ => rfl)
+  exact ProbabilityTheory.variance_degenerate_rate μ (fun _ _ => rfl)
     (memLp_const c) hz
 
 /-- Positive case: coordinate evaluation under the product law keeps nonzero

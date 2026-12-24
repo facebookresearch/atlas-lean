@@ -20,7 +20,7 @@ boundary and becomes feasible at the second.
 Source: T. Stadler and J. H. Degnan, “A polynomial time algorithm for calculating the
 probability of a ranked gene tree given a species tree”, Algorithms for Molecular Biology
 7, 7 (2012), Theorems 1–3 (Eqs. 1–4), Corollaries 4–5, Eqs. 8–10, “An algorithm”,
-Remark 6 and “Computing probabilities of unranked gene tree topologies”.
+Remark 6 and “Computing probabilities of unranked gene tree topologies” (not read; unverified).
 <https://doi.org/10.1186/1748-7188-7-7>
 -/
 

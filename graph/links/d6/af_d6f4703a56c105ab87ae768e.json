@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/order-type-eta-prefix-grammars.md"}], "id": "af_d6f4703a56c105ab87ae768e", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_hasLexOrderTypeEta_prefixGrammar"}}]}

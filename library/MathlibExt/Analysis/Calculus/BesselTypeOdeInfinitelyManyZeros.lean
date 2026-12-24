@@ -138,7 +138,8 @@ be twice continuously differentiable on $(0,\infty)$ and satisfy
 $$
 x\,u''(x)+2u'(x)+u(x)=0 \quad \text{for all } x>0.
 $$
-If $u(x) \ne 0$ for some $x>0$, then $u$ has infinitely many zeros in $(1,\infty)$.
+Then $u$ has infinitely many zeros in $(1,\infty)$ (MA-ProofBench assumes $u(x) \ne 0$ for some
+$x > 0$; allowing the identically zero solution is derived here).
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Operator theory; Ordinary
 differential operators), `benchmark/level2/ma_proofbench_l2_83.lean` at
@@ -147,11 +148,8 @@ openbmb/ma-proofbench@31bab4c.
 theorem setInfinite_zero_of_mul_iteratedDeriv_two_add_two_deriv_add_eq_zero
   (u : ℝ → ℝ)
   (hu_diff : ContDiffOn ℝ 2 u (Set.Ioi 0))
-  (hu : ∀ x > 0, x * iteratedDeriv 2 u x + 2 * deriv u x + u x = 0)
-  (hnontrivial : ∃ x > 0, u x ≠ 0) :
+  (hu : ∀ x > 0, x * iteratedDeriv 2 u x + 2 * deriv u x + u x = 0) :
   Set.Infinite {x : ℝ | x > 1 ∧ u x = 0} := by
-  -- The nontriviality hypothesis is retained from the original statement.
-  have _ : ∃ x > 0, u x ≠ 0 := hnontrivial
   let v (x : ℝ) := x * u x
   have hud := hu_diff.differentiableOn (by norm_num)
   have hud' := (hu_diff.deriv_of_isOpen (m := 1) isOpen_Ioi (by norm_num)).differentiableOn

@@ -17,3 +17,4 @@ Prime and maximal ideals of a commutative ring with identity, the existence of m
 - [The nilradical of a commutative ring is the intersection of its prime ideals](nilradical-intersection-of-primes.md)
 - [Extension and contraction of ideals along a ring homomorphism](extension-and-contraction-of-ideals.md)
 - [Basic identities for the extension and contraction of ideals](extension-and-contraction-identities.md)
+- [Extension of an ideal power](extension-of-ideal-powers.md)

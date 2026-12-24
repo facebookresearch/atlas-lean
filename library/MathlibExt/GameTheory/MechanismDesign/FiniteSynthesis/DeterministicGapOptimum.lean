@@ -80,7 +80,8 @@ theorem optimalLottery_feasible :
   refine ⟨fun _ _ ↦ rfl, fun r o ho ↦ absurd rfl ho, ?_,
     participatesAt_table_of_paymentFree fun _ _ ↦ rfl⟩
   intro i r s
-  rw [eq_prof r, update_prof]
+  rw [eq_prof r, Function.update_eq_const_of_subsingleton,
+    eq_prof (Function.const Unit s), Function.const_apply]
   generalize r () = x
   fin_cases x <;> fin_cases s <;>
     simp [payoff, optimalLottery, prof, Fin.sum_univ_three, Finsupp.single_apply,
@@ -102,7 +103,8 @@ theorem objective_le_five_sixths {f : Rule Types (Fin 3)} (hpf : IsPaymentFree f
     (w : Reports Types → Unit → ℝ) :
     objective prior table.scoreR w f ≤ 5 / 6 := by
   have hL := hdsic () (prof 0) 1
-  rw [update_prof] at hL
+  rw [Function.update_eq_const_of_subsingleton, eq_prof (Function.const Unit 1),
+    Function.const_apply] at hL
   have hchargeL : (f (prof 0)).2 () = 0 := hpf (prof 0) ()
   have hchargeH : (f (prof 1)).2 () = 0 := hpf (prof 1) ()
   simp only [payoff, Fin.sum_univ_three, RationalTable.valueR, table, prof, hchargeL, hchargeH,

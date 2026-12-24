@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/matroid-union-and-p-systems/matroid-union.md"}], "id": "af_36b9c6f068810dac3fb46dce", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/matroid-union-and-p-systems/matroid-union.md"}], "id": "af_36b9c6f068810dac3fb46dce", "object": [{"location": {"declaration": "Matroid.exists_union_on_finite_sets"}}]}

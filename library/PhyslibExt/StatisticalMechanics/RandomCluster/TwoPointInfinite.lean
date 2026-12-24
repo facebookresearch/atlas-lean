@@ -96,17 +96,6 @@ lemma ivTwoPointInf_le (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
     (A : Set (ConfigSpace E)) (n : ℕ) : ivTwoPointInf μ A ≤ (μ n) A :=
   ciInf_le (OrderBot.bddBelow _) n
 
-omit [Countable E] in
-lemma ivTwoPointSup_pos (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
-    (A : Set (ConfigSpace E)) {n : ℕ} (hn : 0 < (μ n) A) : 0 < ivTwoPointSup μ A :=
-  lt_of_lt_of_le hn (le_ivTwoPointSup μ A n)
-
-omit [Countable E] in
-lemma ivTwoPointInf_pos_of_uniform (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
-    (A : Set (ConfigSpace E)) {c : NNReal} (hc : 0 < c) (hbound : ∀ n, c ≤ (μ n) A) :
-    0 < ivTwoPointInf μ A :=
-  lt_of_lt_of_le hc (le_ciInf hbound)
-
 /-- Along a stochastically decreasing sequence of measures, the mass of a clopen increasing event
 converges to its infimum. -/
 lemma ivTwoPointInf_isLimit (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
@@ -277,7 +266,8 @@ lemma freeIvTwoPoint_pos (d N : ℕ) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) {x y : boxVerts d N}
     (h : (boxGraph d N).Reachable x y) :
     0 < freeIvTwoPoint d N hp hp1 hq x y :=
-  ivTwoPointSup_pos _ _ (freeFiniteMeasure_apply_boxConnEvent_pos d N hp hp1 hq h)
+  lt_of_lt_of_le (freeFiniteMeasure_apply_boxConnEvent_pos d N hp hp1 hq h)
+    (le_ivTwoPointSup (fun n => freeFiniteMeasure d n hp hp1 hq) (boxConnEvent d N x y) N)
 
 lemma freeIvTwoPoint_self_pos (d N : ℕ) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) (x : boxVerts d N) :
@@ -288,7 +278,7 @@ lemma wiredIvTwoPoint_pos_of_uniform (d N : ℕ) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) {x y : boxVerts d N} {c : NNReal} (hc : 0 < c)
     (hbound : ∀ n, c ≤ (wiredFiniteMeasure d n hp hp1 hq) (boxConnEvent d N x y)) :
     0 < wiredIvTwoPoint d N hp hp1 hq x y :=
-  ivTwoPointInf_pos_of_uniform _ _ hc hbound
+  lt_of_lt_of_le hc (le_ciInf hbound)
 
 /-- If the free box measures increase stochastically in `n`, then `φ⁰_n(x ↔ y in Λ_N)` converges to
 `freeIvTwoPoint`. -/

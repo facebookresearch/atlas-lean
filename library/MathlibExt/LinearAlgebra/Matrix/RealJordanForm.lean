@@ -40,12 +40,6 @@ open JordanNormalFormWanted (jordanBlock)
 def complexPair (a b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![a, -b; b, a]
 
-/-- The explicit real block is the matrix of left multiplication by `a + b I` in the
-ordered real basis `(1, I)` of `ℂ`. -/
-theorem complexPair_eq_leftMulMatrix (a b : ℝ) :
-    complexPair a b = Algebra.leftMulMatrix Complex.basisOneI (⟨a, b⟩ : ℂ) := by
-  simpa only [complexPair] using (Algebra.leftMulMatrix_complex (⟨a, b⟩ : ℂ)).symm
-
 /-- A real Jordan block for a chain of `k` conjugate pairs. The matrix has `complexPair a b`
 on each diagonal block, `I₂` on the first block superdiagonal, and zeros elsewhere. The index
 `(i, j)` selects coordinate `j` in the `i`-th pair. Positivity of `b` is a convention for the

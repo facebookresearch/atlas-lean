@@ -1,7 +1,7 @@
 # Watson's inverse factorial expansion
 
 Let $A,B,\rho,\sigma,\alpha,\delta>0$, $\gamma\ge 0$
-and $p$ be real numbers with $\alpha+3\delta\lt \pi/2$ and $1\lt p<1+e^{-\pi\cot\alpha}$. Let $S$ be the
+and $p$ be real numbers with $\alpha+3\delta\lt \pi/2$ and $1\lt p$. Let $S$ be the
 sector $\{z\in\mathbb{C} : |z|>\gamma,\ |\arg z|\le\pi/2+\alpha+3\delta\}$, where $\arg$ is the
 principal argument. Let $f$ be a complex function that is analytic at every point of the
 half-plane $\{z : \mathrm{Re}\,z>0\}$ and at every point of $S$, let $a_0,a_1,\dots$ be complex
@@ -20,6 +20,9 @@ are complex numbers $b_0,b_1,\dots$ such that for every $z$ with $\mathrm{Re}\,z
 $$\sum_{k=1}^{\infty}\frac{b_k}{(Mz+w+1)(Mz+w+2)\cdots(Mz+w+k)}$$
 
 converges absolutely and its sum is $f(z)-b_0$.
+
+Given the largest positive root, the proof here needs no separate upper bound
+$p < 1+e^{-\pi\cot\alpha}$.
 
 ## Sources
 

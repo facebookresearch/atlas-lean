@@ -171,8 +171,6 @@ depth of a node of `T` (`exists_fst_eq_depth`) and bounds the depths of all of t
 This definition is stated for every set of nodes, as an extension. -/
 noncomputable def depth (T : Set (Node K)) : ℕ := sSup (Sigma.fst '' T)
 
-theorem subset_expand (T : Set (Node K)) (n : Node K) : T ⊆ expand T n := subset_union_left
-
 theorem child_mem_expand (T : Set (Node K)) (n : Node K) (k : Fin K) : n.child k ∈ expand T n :=
   Or.inr ⟨k, rfl⟩
 
@@ -215,7 +213,7 @@ variable {t : ℕ} {T : Set (Node K)}
 theorem root_mem (hT : IsExplorationTreeAfter t T) : Node.root ∈ T := by
   induction hT with
   | root => exact mem_singleton _
-  | expand _ _ ih => exact subset_expand _ _ ih
+  | expand _ _ ih => exact subset_union_left ih
 
 theorem nonempty (hT : IsExplorationTreeAfter t T) : T.Nonempty := ⟨_, hT.root_mem⟩
 
@@ -231,8 +229,8 @@ theorem eq_root_or_exists_child (hT : IsExplorationTreeAfter t T) {m : Node K} (
   | root => exact Or.inl hm
   | @expand t T n _ _ ih =>
     rcases hm with hm | ⟨k, rfl⟩
-    · exact (ih hm).imp_right fun ⟨p, hp, k, hpk⟩ ↦ ⟨p, subset_expand _ _ hp, k, hpk⟩
-    · exact Or.inr ⟨n, subset_expand _ _ ‹IsLeaf T n›.1, k, rfl⟩
+    · exact (ih hm).imp_right fun ⟨p, hp, k, hpk⟩ ↦ ⟨p, subset_union_left hp, k, hpk⟩
+    · exact Or.inr ⟨n, subset_union_left ‹IsLeaf T n›.1, k, rfl⟩
 
 /- Expanding a leaf `n` of an exploration tree, for `1 ≤ K`, adds `n` to its expanded nodes. -/
 theorem expandedNodes_expand (hK : 1 ≤ K) (hT : IsExplorationTreeAfter t T) {n : Node K}

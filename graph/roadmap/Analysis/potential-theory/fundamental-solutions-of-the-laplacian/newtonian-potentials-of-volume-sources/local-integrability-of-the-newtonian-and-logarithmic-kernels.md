@@ -31,10 +31,9 @@ where $C$ is a constant and $C_n$ depends only on $n$.
 ## Proof depends on
 
 - [Derivatives and integrals of power laws](../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md)
-
-## Expansion
-
-Attach integration over concentric spheres, the scaling of their areas and the radial logarithmic integral used in Step 3 of Kinnunen’s proof of Theorem 4.19 (p. 112).
+- [Concentric-sphere integration of the Laplace kernel](concentric-sphere-integration-of-the-laplace-kernel.md)
+- [Sphere area in terms of unit ball volume](sphere-area-in-terms-of-unit-ball-volume.md)
+- [Radial logarithmic integral](radial-logarithmic-integral.md)
 
 ## Sources
 

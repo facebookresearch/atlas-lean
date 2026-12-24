@@ -24,6 +24,7 @@ distance $3$, the least weight of a Hamming codeword outside $L_2$.
 - [Dimension of a stabilizer code](../stabilizer-codes/finrank-stabilizer-code.md)
 - [CSS codeword](../css-codes/codeword.md)
 - [Logical Pauli operators of a stabilizer code](../stabilizer-formalism/logical-pauli-operators-of-a-stabilizer-code.md)
+- [$[[n, k, d]]$ quantum code](../distance-of-a-quantum-code/n-k-d-quantum-code.md)
 
 ## Proof depends on
 

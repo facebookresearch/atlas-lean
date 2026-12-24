@@ -6,6 +6,7 @@ Here $Q_{2^n}$ has order $2^n$. For $n\ge3$, $x$ and $y$ are its standard genera
 
 - [The quaternion group of order eight as a central quotient](quaternion-group-as-a-central-quotient.md)
 - [Order of the elements in the other dicyclic coset](orders-outside-the-cyclic-subgroup.md)
+- [Normal forms and conjugation in a generalized quaternion group](normal-forms-and-conjugation.md)
 - [The center and central quotient of a generalized quaternion group](center-and-dihedral-quotient.md)
 - [The commutator subgroup and abelianization of a generalized quaternion group](commutator-and-abelianization.md)
 - [Conjugacy classes in a generalized quaternion group](conjugacy-classes.md)

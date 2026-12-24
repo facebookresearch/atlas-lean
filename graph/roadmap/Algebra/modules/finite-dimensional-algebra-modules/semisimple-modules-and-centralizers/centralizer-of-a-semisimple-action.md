@@ -12,10 +12,12 @@ Let $V$ be a vector space of finite dimension over a field $F$ and let $A$ be a 
 ## Proof depends on
 
 - [Block matrices of homomorphisms between finite direct sums of modules](block-matrices-of-module-homomorphisms.md)
-
-## Expansion
-
-Attach Schur's lemma for finite-dimensional algebras over a field, simplicity of matrices over a division algebra, and semisimplicity of finite products of simple algebras (Examples 7.19(a), 7.33 and Lemma 7.24).
+- [Schur's lemma](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/schur-lemma.md), for homomorphisms between nonisomorphic simple modules.
+- [Schur’s lemma for the endomorphism ring of a simple module](../../simple-and-semisimple-modules/schur-endomorphisms.md), for the division rings of coefficients.
+- [Matrix decomposition of the endomorphism algebra of a semisimple module](endomorphism-algebra-of-a-semisimple-module.md), for the product decomposition.
+- [A matrix ring over a simple ring is simple](matrix-ring-over-a-simple-ring.md), for simplicity of the factors.
+- [The endomorphism ring of a finitely generated semisimple module is semisimple](semisimplicity-of-a-module-endomorphism-ring.md), for semisimplicity of the centralizer ring.
+- [Every module over a semisimple ring is semisimple](../../simple-and-semisimple-modules/modules-over-a-semisimple-ring.md), for semisimplicity of the centralizer's modules.
 
 ## Sources
 

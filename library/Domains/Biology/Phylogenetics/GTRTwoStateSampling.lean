@@ -95,10 +95,6 @@ variable {π : ι → ℝ} {s : Matrix ι ι ℝ} {t : ℝ}
 noncomputable def divergenceWeight (π : ι → ℝ) (s : Matrix ι ι ℝ) (t : ℝ) (a : ι × ι) : ℝ :=
   π a.1 * ctmcTransition (gtrRate π s) t a.1 a.2
 
-theorem divergenceWeight_nonneg (hπ : ∀ i, 0 ≤ π i) (hs : ∀ i j, i ≠ j → 0 ≤ s i j)
-    (ht : 0 ≤ t) (a : ι × ι) : 0 ≤ divergenceWeight π s t a :=
-  mul_nonneg (hπ _) ((isRateMatrix_gtrRate hπ hs).ctmcTransition_nonneg ht _ _)
-
 /-- **Positive weights**: for `t > 0`, positive base frequencies and positive off-diagonal
 exchangeabilities, every site pair has positive GTR divergence weight. The base frequencies need not
 sum to `1`, so the weights need not form a probability law. -/
@@ -138,13 +134,15 @@ theorem isProbabilityMeasure_divergenceLaw (hπ : ∀ i, 0 ≤ π i) (hπ1 : ∑
   constructor
   rw [divergenceLaw, Measure.coe_finsetSum, Finset.sum_apply]
   simp only [smul_apply, measure_univ, smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun a _ => divergenceWeight_nonneg hπ hs ht a,
+  rw [← ENNReal.ofReal_sum_of_nonneg (f := divergenceWeight π s t) fun a _ =>
+      mul_nonneg (hπ _) ((isRateMatrix_gtrRate hπ hs).ctmcTransition_nonneg ht _ _),
     sum_divergenceWeight hπ hπ1 hs, ENNReal.ofReal_one]
 
 theorem measureReal_divergenceLaw_singleton (hπ : ∀ i, 0 ≤ π i) (hs : ∀ i j, i ≠ j → 0 ≤ s i j)
     (ht : 0 ≤ t) (a : ι × ι) : (divergenceLaw π s t).real {a} = divergenceWeight π s t a := by
   rw [measureReal_def, divergenceLaw_singleton,
-    ENNReal.toReal_ofReal (divergenceWeight_nonneg hπ hs ht a)]
+    ENNReal.toReal_ofReal (r := divergenceWeight π s t a)
+      (mul_nonneg (hπ _) ((isRateMatrix_gtrRate hπ hs).ctmcTransition_nonneg ht _ _))]
 
 end Law
 
@@ -296,8 +294,9 @@ theorem not_indepFun_site_self [Nontrivial ι] (hπ : ∀ i, 0 < π i) (hπ1 : �
     exact this
   have hle : divergenceWeight π s t a + divergenceWeight π s t b ≤ 1 := by
     rw [← sum_divergenceWeight hp.nonneg_freq hπ1 hp.nonneg_exch t, ← Finset.sum_pair hab]
-    exact Finset.sum_le_sum_of_subset_of_nonneg (subset_univ _)
-      fun x _ _ => divergenceWeight_nonneg hp.nonneg_freq hp.nonneg_exch ht.le x
+    exact Finset.sum_le_sum_of_subset_of_nonneg (subset_univ _) fun x _ _ =>
+      mul_nonneg (hp.nonneg_freq _)
+        ((isRateMatrix_gtrRate hp.nonneg_freq hp.nonneg_exch).ctmcTransition_nonneg ht.le _ _)
   linarith
 
 end Sampling

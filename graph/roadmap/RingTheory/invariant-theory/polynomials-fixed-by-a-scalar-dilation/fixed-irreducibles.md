@@ -19,7 +19,8 @@ Here $d$ ranges over positive divisors of $m$ coprime to $k$, $\varphi$ denotes 
 
 ## Proof depends on
 
-- [The fixed polynomials of a scalar dilation](fixed-polynomials.md), for the restriction on degrees and the composition form.
+- [The fixed polynomials of a scalar dilation](composition-with-the-orbit-polynomial.md)
+- [Degrees of polynomials fixed by a scalar dilation](fixed-degrees.md)
 - [Polynomial shift](../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift.md), for the change from $g(X^k-1)$ to $F(X^k)$ in the enumeration.
 
 ## Expansion

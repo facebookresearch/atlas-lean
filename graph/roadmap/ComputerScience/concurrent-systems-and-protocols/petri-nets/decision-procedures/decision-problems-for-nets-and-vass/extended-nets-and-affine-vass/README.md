@@ -24,3 +24,5 @@ Undecidable coverability, reachability and boundedness problems for Petri nets w
 - [Reachability for Petri nets with two inhibitor arcs is undecidable](reachability-with-two-inhibitor-arcs.md)
 - [Reachability for Petri nets with two reset, transfer or doubling arcs is undecidable](reachability-with-two-reset-or-transfer-arcs.md)
 - [Universal zenoness and semantic boundedness of dense-timed Petri nets are undecidable](universal-zenoness-and-semantic-boundedness-of-dense-timed-petri-nets.md)
+- [The token-count invariant in the reset-net simulation of two counters](reset-simulation-counter-invariant.md)
+- [Two-counter reachability with zero counters reduces to reset-net coverability with one inhibitor arc](zero-counter-to-reset-coverability.md)

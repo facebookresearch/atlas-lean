@@ -25,3 +25,4 @@ Independent sets, cliques and dominating sets in graphs, with bounds on their si
 - [Moon–Moser bound on maximal independent sets and cliques](moon-moser/README.md)
 - [Total dominating sets](total-domination/README.md)
 - [Well totally dominated graphs without induced five-vertex paths](well-totally-dominated-p5-free/README.md)
+- [Cliques in simple graphs](cliques-in-simple-graphs/README.md)

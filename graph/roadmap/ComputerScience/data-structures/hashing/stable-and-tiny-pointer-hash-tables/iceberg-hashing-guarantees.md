@@ -8,8 +8,10 @@ The front yard uses bins of size $h = \Theta(\log n)$ whose contents are stored 
 
 ## Depends on
 
-- [Information-theoretic space bound and redundancy of a dictionary](information-theoretic-space-and-redundancy.md)
-- [Stable hash tables](stable-hash-table.md)
+- [Information-theoretic space bound of a dictionary](information-theoretic-space-and-redundancy.md)
+- [Redundancy of a dictionary](redundancy.md)
+- [Position-stable hash tables](position-stable-hash-tables.md)
+- [Load Factor](load-factor.md)
 
 ## Proof depends on
 

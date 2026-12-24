@@ -73,7 +73,7 @@ theorem comparator_min_isLeast :
     IsLeast {y : ℝ | ∃ x : ℝ, |x| ≤ 2 ∧ 5 * x = y} (-10) := by
   constructor
   · obtain ⟨x, hx_le, hx_eq⟩ :=
-      comparator_attained 4 1 5 (by linarith) (by linarith)
+      comparator_attained 4 1 5 (by linarith)
     have h42 : (4 : ℝ) / 2 = 2 := by linarith
     have habs5 : |(5 : ℝ)| = 5 := abs_of_nonneg (by linarith)
     rw [h42] at hx_le
@@ -86,7 +86,7 @@ theorem comparator_min_isLeast :
     have h42 : (4 : ℝ) / 2 = 2 := by linarith
     have hx_le' : |x| ≤ 4 / 2 := by rw [h42]; exact hx_le
     have hlb :=
-      comparator_lower_bound 4 1 5 x (by linarith) (by linarith) hx_le'
+      comparator_lower_bound 4 1 5 x (by linarith) hx_le'
     have habs5 : |(5 : ℝ)| = 5 := abs_of_nonneg (by linarith)
     rw [h42, habs5] at hlb
     have hlb' : (-10 : ℝ) ≤ 5 * x := by linarith
@@ -113,8 +113,7 @@ example : ∑ σ : Fin 1 → Bool, BooleanCube.cubeVal (σ 0) * playAt 1 testAlg
 example : ∃ σ : Fin 1 → Bool,
     (2 * 1 / 2 : ℝ) * Real.sqrt (((1 : ℕ) : ℝ) / 3)
       ≤ regret 1 (fun _ _ => 0) 2 1 σ :=
-  oco_lower_bound 1 (fun _ _ => 0) 2 1 (by decide) (by linarith)
-    (by linarith) (by intro t s; simp)
+  oco_lower_bound 1 (fun _ _ => 0) 2 1 (by linarith) (by linarith)
 
 -- Guarded axiom audit for the lower-bound theorems.
 /--

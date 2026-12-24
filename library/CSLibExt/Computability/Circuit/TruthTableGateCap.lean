@@ -20,7 +20,8 @@ available need not be built. A line producing a new function contributes one new
 costs one gate. The number of arguments read by that gate never enters the count.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The uniform NAND gate cap and the bound
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The uniform NAND gate cap and the bound
 based on distinct truth tables are proved here.
 -/
 
@@ -62,7 +63,8 @@ functions, with at most $\max\{|A|-|P|,0\}$ additional gates. Each gate, includi
 constant if supplied by the signature, costs one; reading a wire is free.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The bound that charges only newly realized
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The bound that charges only newly realized
 wire functions is proved here. -/
 theorem Program.synthesis_available_of_distinct_count (p : Program σ n g) (I : Interpretation σ U) :
     Synthesis I (inputs n) (available I p) ((available I p).ncard - (inputs (U := U) n).ncard) := by
@@ -99,7 +101,8 @@ cost one, including available nullary constants; inputs, fan-out, and output sel
 nothing. Repeated outputs are allowed. No completeness assumption is needed.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The compression bound with the input
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The compression bound with the input
 projections already available is proved here. -/
 theorem Circuit.exists_equivalent_size_le_truthTables (c : Circuit σ n m)
     (I : Interpretation σ Bool) : ∃ d : Circuit σ n m, d.eval I = c.eval I ∧
@@ -124,7 +127,8 @@ primitive arities. Selecting or duplicating input wires is free; nullary gates, 
 count as gates. No assumption about producing constants with zero inputs is necessary.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The fourteen-gate cap on a realizable
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The fourteen-gate cap on a realizable
 two-input NAND is proved here. -/
 theorem exists_nand_size_le_fourteen_of_computable (I : Interpretation σ Bool)
     (h : ∃ c : Circuit σ 2 1, c.Computes I (single fun x ↦ !(x 0 && x 1))) :
@@ -141,7 +145,8 @@ Constant inputs are not supplied for free; any nullary gate costs one. The const
 does not depend on the choice, number or arities of the primitive symbols.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The same cap under functional completeness
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The same cap under functional completeness
 is proved here. -/
 theorem exists_nand_size_le_fourteen (I : Interpretation σ Bool) [I.IsComplete] :
     ∃ d : Circuit σ 2 1, d.Computes I (single fun x ↦ !(x 0 && x 1)) ∧ d.size ≤ 14 :=
@@ -155,7 +160,8 @@ independent of $k$ and $B$. Only operation gates are counted; input wires are fr
 constant input bits are supplied. The hypothesis does not require circuits on zero inputs.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The common fourteen-gate bound for complete
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The common fourteen-gate bound for complete
 fixed-arity families is proved here. -/
 theorem exists_nand_size_le_fourteen_of_universal_set {k : ℕ} (B : Set ((Fin k → Bool) → Bool))
     (hB : ∀ n : ℕ, 0 < n → ∀ f : (Fin n → Bool) → Bool,

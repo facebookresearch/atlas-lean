@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/constraint-satisfaction-consistency-and-width/constraint-graphs-and-orderings/constraint-width.md"}], "id": "af_9cdce94c590abed3256c071c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.BinaryCSP.constraintWidth"}}]}

@@ -33,7 +33,7 @@ Let $f:\mathbb R\to\mathbb R$ tend to a finite limit $c$ at $+\infty$. If $x\map
 is Lebesgue integrable on $[a,\infty)$ for some real $a$, then $c=0$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.18, p. 157. -/
+Exercise 15.18, p. 157 (not read; unverified). -/
 theorem limit_eq_zero_of_integrableOn_div_id {f : ℝ → ℝ} {a c : ℝ} (hf : Tendsto f atTop (𝓝 c))
     (hi : IntegrableOn (fun x ↦ f x / x) (Ici a)) : c = 0 := by
   by_contra hc
@@ -56,7 +56,7 @@ that half-line. The witness is globally measurable and has a two-sided derivativ
 restriction has the required right derivative there.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.18, p. 157, hint p. 443. -/
+Exercise 15.18, p. 157, hint p. 443 (not read; unverified). -/
 theorem exists_integrable_derivative_not_integrable_div_id :
     ∃ f d : ℝ → ℝ, Measurable f ∧ f 1 = 0 ∧ (∀ x ∈ Ici (1 : ℝ), HasDerivAt f (d x) x) ∧
       ContinuousOn d (Ici 1) ∧ (∃ M : ℝ, ∀ x ∈ Ici (1 : ℝ), |d x| ≤ M) ∧

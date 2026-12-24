@@ -1,8 +1,6 @@
 # Goodwin operon model with state-dependent transcription and translation delays
 
-Let `aM, aI > 0` and `μ ≥ 0`, let the concentrations `M`, `I`, `E` be nonnegative at all real
-times, let `f` be a free-operator fraction (`IsFeedback`), let the velocities `vM`, `vI` be
-positive at nonnegative arguments, and let the delays `τM`, `τI` be nonnegative for `t ≥ 0` and
+Let `aM, aI > 0` and any real `μ` (no `μ ≥ 0` or separate positivity hypothesis on `vM, vI` is needed), let the concentrations `M`, `I`, `E` be nonnegative at all real times, let `f` be a free-operator fraction (`IsFeedback`), and let the delays `τM`, `τI` be nonnegative for `t ≥ 0` and
 meet the transcription and translation thresholds (`HasThresholdDelays`). Then:
 * positive lower and upper velocity bounds give the delay bounds
   `aM / vMmax ≤ τM(t) ≤ aM / vMmin` and `aI / vImax ≤ τI(t) ≤ aI / vImin` for every `t ≥ 0`;
@@ -11,6 +9,8 @@ meet the transcription and translation thresholds (`HasThresholdDelays`). Then:
   equations (`HasDynamics`) hold exactly when the constant-delay Goodwin equations
   (`HasGoodwinDynamics`) hold;
 * the Goodwin equations with zero delays are the instantaneous model with `F = βM f`.
+
+Gedeon et al. (2022) assume $\mu \ge 0$ and positive velocities; the more general statement without those assumptions is derived here.
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 For register automata whose registers hold univariate rational polynomials updated with addition, multiplication and composition, equivalence is undecidable already for deterministic automata on words, and functionality already over a one-letter alphabet.
 
-Let $\mathcal C=(\mathbb Q[x],+,\times,\circ)$ and consider [bottom-up register automata over an algebra](bottom-up-register-automata-over-an-algebra.md) with $\mathcal A=\mathcal C$.
+Let $\mathcal C=(\mathbb Q[x],+,\times,\circ)$ be the [composition algebra](composition-algebra.md) and consider [bottom-up register automata](bottom-up-register-automaton.md) over $\mathcal C$.
 
 **Theorem.** Instances are finite: each transition carries a polynomial function of $\mathcal C$ given by a term over $+$, $\times$, $\circ$ and the register variables, whose constants are polynomials in $\mathbb Q[x]$ given by their lists of rational coefficients; output functions are given the same way.
 
@@ -13,7 +13,13 @@ In particular, functionality and equivalence of functional automata over $\mathc
 
 ## Depends on
 
-- [Bottom-up register automata over an algebra](bottom-up-register-automata-over-an-algebra.md)
+- [Bottom-up register automaton](bottom-up-register-automaton.md)
+- [Composition algebra](composition-algebra.md)
+- [Polynomial functions](is-polynomial.md)
+- [Determinism](deterministic.md)
+- [Monadic input](monadic.md)
+- [Functionality](functional.md)
+- [Equivalence problem](equivalence-problem.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

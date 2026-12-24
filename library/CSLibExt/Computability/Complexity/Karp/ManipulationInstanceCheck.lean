@@ -55,10 +55,11 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Str
 
 /-! ### Finite-state folds are polynomial-time -/
 
-/-- **A finite-state fold is polynomial-time.** If the state type is finite, reading a bit string
-from left to right with `step` from `q₀` and returning `fin` of the final state is
-polynomial-time. -/
-private theorem isPolyTime_foldl {Q : Type} [Finite Q] (step : Q → Bool → Q) (q₀ : Q)
+-- **A finite-state fold is polynomial-time.** If the state type is finite, reading a bit string
+-- from left to right with `step` from `q₀` and returning `fin` of the final state is
+-- polynomial-time.
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem isPolyTime_foldl {Q : Type} [Finite Q] (step : Q → Bool → Q) (q₀ : Q)
     (fin : Q → Bool) :
     IsPolyTime fun s : List Bool => fin (s.foldl step q₀) := by
   have hs : ∀ (s : List Bool) (q : Q),
@@ -205,16 +206,20 @@ end Head
 
 /-! ### Classifying one number payload -/
 
-/-- **One step of the number classifier.** States `0`, `1`, `2`, `3` stand for the bit lists
-`[]`, `[true]`, `[false]`, `[false, true]`; state `4` for every longer or other list. -/
-private def leafStep : Fin 5 → Bool → Fin 5
+-- **One step of the number classifier.** States `0`, `1`, `2`, `3` stand for the bit lists
+-- `[]`, `[true]`, `[false]`, `[false, true]`; state `4` for every longer or other list.
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+@[nolint docBlame]
+def leafStep : Fin 5 → Bool → Fin 5
   | 0, true => 1
   | 0, false => 2
   | 2, true => 3
   | _, _ => 4
 
-/-- The class of a number: its value if it is below `3`, else `3`. -/
-private def leafRes : Fin 5 → ℕ
+-- The class of a number: its value if it is below `3`, else `3`.
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+@[nolint docBlame]
+def leafRes : Fin 5 → ℕ
   | 0 => 0
   | 1 => 1
   | 2 => 2
@@ -226,9 +231,10 @@ private theorem leafStep_four (l : List Bool) : l.foldl leafStep 4 = 4 := by
   | nil => rfl
   | cons b l ih => exact ih
 
-/-- **The classifier reads numbers as the decoder does.** On every bit list `l` it returns
-`min (decodeNat l) 3`, false-ended payloads included. -/
-private theorem leafClass_eq (l : List Bool) :
+-- **The classifier reads numbers as the decoder does.** On every bit list `l` it returns
+-- `min (decodeNat l) 3`, false-ended payloads included.
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem leafClass_eq (l : List Bool) :
     leafRes (l.foldl leafStep 0) = min (decodeNat l) 3 := by
   match l with
   | [] => decide

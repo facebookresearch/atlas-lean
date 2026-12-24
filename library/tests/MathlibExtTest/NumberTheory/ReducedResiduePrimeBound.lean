@@ -17,7 +17,7 @@ open MetaMathlibExt
 example : longestAPLengthWithDiff 0 9 4 = 2 := by
   apply le_antisymm
   · exact longestAPLengthWithDiff_le_prime_sub_one 0 (n := 9) (d := 4) (p := 3)
-      (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by decide) (by decide) (by decide)
   · unfold longestAPLengthWithDiff
     refine le_csSup ⟨9, fun s ⟨b, h⟩ => apLength_le (by decide : 0 < 4) h⟩ ⟨1, ?_⟩
     intro i hi
@@ -25,4 +25,4 @@ example : longestAPLengthWithDiff 0 9 4 = 2 := by
 
 example : longestAPLengthWithDiff (-3) 6 1 ≤ 1 :=
   longestAPLengthWithDiff_le_prime_sub_one (-3) (n := 6) (d := 1) (p := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)

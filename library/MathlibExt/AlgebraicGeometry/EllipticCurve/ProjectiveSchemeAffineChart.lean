@@ -30,11 +30,9 @@ The degree `0` part `S_(Z)` of `S_W[1 / Z]` is the affine coordinate ring
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34: a projective plane curve is the
-  union of its affine pieces `C₀ ∪ C₁ ∪ C₂` "in the usual way".
-* B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1), p. 2.
+* [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34)][milne2021elliptic]: a projective plane
+  curve is the union of its affine pieces `C₀ ∪ C₁ ∪ C₂`, in the standard way.
+* [B. Conrad, *Minimal models for elliptic curves* (§2, (2.1), p. 2)][conrad2015minimal].
 -/
 
 @[expose] public section
@@ -149,10 +147,6 @@ abbrev LocZ : Type u := Localization.Away (W.projectiveCoordinate 2)
 noncomputable abbrev invZ : W.LocZ :=
   IsLocalization.Away.invSelf (W.projectiveCoordinate 2)
 
-theorem algebraMap_coordinate_two_mul_invZ :
-    algebraMap _ W.LocZ (W.projectiveCoordinate 2) * W.invZ = 1 :=
-  IsLocalization.Away.mul_invSelf _
-
 /-- The constants `R → S_(Z)`. -/
 noncomputable def constZ : R →+* W.AwayZ :=
   (fromZeroRingHom W.projectiveGrading _).comp (algebraMap R (W.projectiveGrading 0))
@@ -192,7 +186,7 @@ theorem eval₂_yZ_polynomial :
   apply val_injective
   rw [val_zero]
   have key := W.affine_relation_of_mul_eq_one (algebraMap _ W.LocZ)
-    W.algebraMap_coordinate_two_mul_invZ
+    (IsLocalization.Away.mul_invSelf (S := W.LocZ) (W.projectiveCoordinate 2))
   rw [← key]
   simp only [Affine.polynomial, Polynomial.eval₂_add, Polynomial.eval₂_sub, Polynomial.eval₂_mul,
     Polynomial.eval₂_X, Polynomial.eval₂_C, Polynomial.coe_eval₂RingHom,
@@ -270,7 +264,9 @@ theorem val_affineToAwayZ_dehomogenizeZ {n : ℕ} {p : MvPolynomial (Fin 3) R}
     · simp [affineToAwayZ_affineY, val_yZ, mul_comm]
     · change (algebraMap W.AwayZ W.LocZ) (W.affineToAwayZ 1) =
         W.invZ * (algebraMap W.HomogeneousCoordinateRing W.LocZ) (W.projectiveCoordinate 2)
-      rw [mul_comm, W.algebraMap_coordinate_two_mul_invZ, map_one, map_one]
+      rw [mul_comm,
+        show algebraMap _ W.LocZ (W.projectiveCoordinate 2) * W.invZ = 1 from
+          IsLocalization.Away.mul_invSelf _, map_one, map_one]
   rw [hf, hg, ← aeval_def, ← aeval_map_algebraMap W.LocZ, (hp.map _).aeval_smul,
     aeval_map_algebraMap, smul_eq_mul]
   congr 1
@@ -297,9 +293,8 @@ a commutative ring `R`, with `S_W = R[X, Y, Z] / (F)`. The degree `0` part `S_(Z
 homogeneous of degree `n`, goes to `p(x, y, 1)`, and the inverse sends `x` to `X / Z` and `y` to
 `Y / Z`.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34 (the affine pieces of a projective
-plane curve). -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34)][milne2021elliptic] (the affine
+pieces of a projective plane curve). -/
 noncomputable def awayZRingEquiv : W.AwayZ ≃+* W.toAffine.CoordinateRing :=
   RingEquiv.ofRingHom W.awayZToAffine W.affineToAwayZ W.awayZToAffine_comp_affineToAwayZ
     W.affineToAwayZ_comp_awayZToAffine

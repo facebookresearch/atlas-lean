@@ -197,11 +197,6 @@ rank-one module operators.
 def compactSubmodule : Submodule ℂ (AdjointableOperator B E F) :=
   (finiteRankSubmodule (B := B) (E := E) (F := F)).topologicalClosure
 
-theorem rankOne_mem_finiteRank (x : F) (y : E) :
-    rankOne (B := B) x y ∈
-      finiteRankSubmodule (B := B) (E := E) (F := F) :=
-  Submodule.subset_span ⟨(x, y), rfl⟩
-
 /--
 Let B be a possibly nonunital complex C*-algebra with a partial order on Bᵐᵒᵖ. Let E, F and G be
 normed right inner-product modules over B, with compatible complex normed-space structures.
@@ -216,7 +211,8 @@ theorem comp_mem_finiteRank_right (S : AdjointableOperator B F G)
     (rankOneSet (B := B) (E := E) (F := F))
     (finiteRankSubmodule (B := B) (E := E) (F := G))).2 ?_ ⟨T, hT, rfl⟩
   rintro _ ⟨⟨x, y⟩, rfl⟩
-  simpa using rankOne_mem_finiteRank (B := B) (E := E) (F := G) (S x) y
+  simpa [finiteRankSubmodule] using (Submodule.subset_span ⟨(S x, y), rfl⟩ :
+    rankOne (B := B) (S x) y ∈ finiteRankSubmodule (B := B) (E := E) (F := G))
 
 /--
 Let B be a possibly nonunital complex C*-algebra with a partial order on Bᵐᵒᵖ. Let E, F and G be
@@ -232,8 +228,8 @@ theorem comp_mem_finiteRank_left {S : AdjointableOperator B F G}
     (rankOneSet (B := B) (E := F) (F := G))
     (finiteRankSubmodule (B := B) (E := E) (F := G))).2 ?_ ⟨S, hS, rfl⟩
   rintro _ ⟨⟨x, y⟩, rfl⟩
-  simpa using rankOne_mem_finiteRank (B := B) (E := E) (F := G)
-    x (T.adjointOperator y)
+  simpa [finiteRankSubmodule] using (Submodule.subset_span ⟨(x, T.adjointOperator y), rfl⟩ :
+    rankOne (B := B) x (T.adjointOperator y) ∈ finiteRankSubmodule (B := B) (E := E) (F := G))
 
 /--
 Let B be a possibly nonunital complex C*-algebra with a partial order on Bᵐᵒᵖ. Let E and F be
@@ -251,7 +247,7 @@ theorem adjointOperator_mem_finiteRank {T : AdjointableOperator B E F}
     ?_ ?_ ?_ ?_ hT
   · rintro _ ⟨⟨x, y⟩, rfl⟩
     rw [rankOne_adjointOperator]
-    exact rankOne_mem_finiteRank (B := B) (E := F) (F := E) y x
+    exact Submodule.subset_span ⟨(y, x), rfl⟩
   · simpa only [zero_adjointOperator] using
       (Submodule.zero_mem (finiteRankSubmodule
         (B := B) (E := F) (F := E)))
@@ -270,7 +266,7 @@ theorem finiteRank_le_compact :
 theorem rankOne_mem_compact (x : F) (y : E) :
     rankOne (B := B) x y ∈
       compactSubmodule (B := B) (E := E) (F := F) :=
-  finiteRank_le_compact (rankOne_mem_finiteRank x y)
+  finiteRank_le_compact (Submodule.subset_span ⟨(x, y), rfl⟩)
 
 /--
 Let B be a possibly nonunital complex C*-algebra with a partial order on Bᵐᵒᵖ. Let E, F and G be
@@ -567,7 +563,7 @@ theorem leftMul_mem_compact (b : B) :
   change leftMul (B := B) b ∈ closure
     (finiteRankSubmodule (B := B) (E := B) (F := B) : Set (End B B))
   exact mem_closure_of_tendsto hrank <|
-    Eventually.of_forall fun u ↦ rankOne_mem_finiteRank b u
+    Eventually.of_forall fun u ↦ Submodule.subset_span ⟨(b, u), rfl⟩
 
 private def leftRegularLinearMap : B →ₗ[ℂ] End B B where
   toFun := leftRegular (B := B)

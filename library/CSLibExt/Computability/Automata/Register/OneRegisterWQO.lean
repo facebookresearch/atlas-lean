@@ -80,8 +80,10 @@ quasi-order on finite `X`-labeled substructures is a well-quasi-order (Section 4
 def AdmitsWQO {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom) : Prop :=
   ∀ (X : Type) [Finite X], WellQuasiOrdered (Embeds (G := RelAut M) (Atom := Atom) (X := X))
 
-/-- Equality atoms on any infinite type admit WQO, by Dickson's lemma on label multiplicities. -/
-theorem admitsWQO_eqStructure (Atom : Type*) [Infinite Atom] :
+/-- Equality atoms on any type `Atom` admit WQO, by Dickson's lemma on label multiplicities.
+The source's 1-NRA convention assumes an infinite atom set; the general type case is derived
+here. -/
+theorem admitsWQO_eqStructure (Atom : Type*) :
     AdmitsWQO (eqStructure Atom) := by
   classical
   intro X hX
@@ -166,10 +168,11 @@ private theorem fin1_funext {α : Type*} {f g : Fin 1 → α} (h : f 0 = g 0) : 
   rw [Fin.eq_zero i]
   exact h
 
-/-- Every 1-NRA `A` can be normalized without changing its language into a 1-NRA `A'` with finite
-control states `Q × Bool` such that every configuration reachable along any nonempty word has its
-single register defined (`isSome`). -/
-theorem exists_immediateUpdate_oneNRA {Sig : ℕ → Type*} {Atom S Q : Type*} [Finite Q]
+/-- Every 1-NRA `A` (arbitrary control type `Q`, finite rule set) can be normalized without
+changing its language into a 1-NRA `A'` with control states `Q × Bool` such that every
+configuration reachable along any nonempty word has its single register defined (`isSome`). The
+source's 1-NRA convention assumes finite `Q`; the general control-type case is derived here. -/
+theorem exists_immediateUpdate_oneNRA {Sig : ℕ → Type*} {Atom S Q : Type*}
     {M : RelStructure Sig Atom} (A : RegisterAutomaton M S Q 1) :
     ∃ A' : RegisterAutomaton M S (Q × Bool) 1,
       A'.language = A.language ∧

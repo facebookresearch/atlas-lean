@@ -6,6 +6,7 @@ following Gaudron and Rémond's proof of Théorème 8.1 of *Théorème des péri
 d'isogénies*, in which each translate of a strict abelian subvariety carries at most $N^{2g - 2}$
 points of order dividing $N$.
 
+- [Raynaud's theorem on torsion points (Manin–Mumford)](manin-mumford.md)
 - [Points of order dividing N on a translate of a strict abelian subvariety](torsion-points-on-a-translate-of-a-strict-abelian-subvariety.md)
 
 ## Sources

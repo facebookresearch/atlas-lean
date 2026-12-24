@@ -17,17 +17,19 @@ Under the structured initialization of Zhang, Frei, and Bartlett (Assumption 3: 
 
 ## Proof depends on
 
+
 - [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md)
 - [In-context learning prompt encoding and population risk](in-context-learning-prompt-and-risk.md)
 - [Global minimizers of single-layer linear attention implement preconditioned GD](optimal-single-layer-linear-attention-preconditioned-gd.md)
+- [Exact quartic risk on the linear-attention block subspace](linear-attention-restricted-quartic-risk.md)
+- [Exact test risk of the preconditioned predictor under task shift](linear-attention-task-shift-risk.md)
+- [Prediction limit under a change of covariate covariance](linear-attention-covariate-shift-limit.md)
 
 ## Expansion
 
-A complete expansion formalizes the dynamical-systems proof of Zhang, Frei, and Bartlett (2024):
-
-1. **Exact fourth-moment risk formula.** Compute $\mathcal{R}_{\mathrm{ICL}}$ in closed form as a nonconvex quartic polynomial in the reparameterized matrices $(U, V)$ using Gaussian fourth-moment (Isserlis/Wick) identities.
-2. **Invariant subspace and strict-PL-like Lyapunov decay (Theorem 4).** Show that gradient flow preserves the zero off-diagonal blocks under Assumption 3, remains bounded, and drives the Frobenius residual to the unique optimal product $U V = \Gamma^*$ to zero.
-3. **Distribution-shift evaluation (Theorem 5 and Corollary 6).** Evaluate the converged closed-form predictor under task-prior shift and under covariate covariance shift $\Lambda_{\mathrm{test}} \ne \Lambda$.
+1. **Fourth-moment risk.** The Gaussian moment identity and the exact quartic on the scalar–matrix block subspace are established. A closed-form population-risk polynomial for the unrestricted reparameterization, allowing nonzero off-diagonal blocks, remains to be established.
+2. **Invariant subspace and Lyapunov decay (Theorem 4).** Prove that the full gradient flow preserves the zero off-diagonal blocks under Assumption 3 and that the trajectory is bounded. Establish the strict Polyak–Łojasiewicz estimate along that trajectory and use it to show that the Frobenius residual of the parameter product from $\Gamma^{-1}$ vanishes and the factors converge to the stated minimizer.
+3. **Distribution-shift evaluation.** Theorem 5's per-task squared-error identity for an unchanged covariate law and Section 4.2's prediction limit for a changed covariance, including the scaling example, are established. Corollary 6's quantitative same-prior guarantee remains: derive its test prompt-length threshold and the training-length error floor of order $N^{-2}$ for the original Gaussian task prior.
 
 ## Sources
 

@@ -27,3 +27,8 @@
 - [Empirical quartet frequencies eventually recover the species quartets](positive-quartet-margin-and-eventual-strict-plur.md)
 
 - [Consistency of exact quartet-support maximization for the unrooted species tree](consistency-of-exact-quartet-support-maximizatio.md)
+
+## Quartet distance and caterpillars
+
+- [Quartet Distance](quartet-distance.md)
+- [Is Caterpillar](is-caterpillar.md)

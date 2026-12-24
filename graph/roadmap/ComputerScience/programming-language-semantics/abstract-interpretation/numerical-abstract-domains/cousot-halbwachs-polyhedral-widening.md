@@ -23,13 +23,13 @@ The termination ranking function is the lexicographic pair $(n - \dim(Q_k),\, |\
 ## Depends on
 
 - [Convex polyhedra abstract domain and double description](convex-polyhedra-double-description-domain.md)
-- [Widening and narrowing operators on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
+- [Widening operator on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
 - [Concretization-only soundness of abstract interpretation](../foundations-and-reduced-products/concretization-only-abstract-interpretation-soundness.md)
 
 ## Proof depends on
 
 - [Convex polyhedra abstract domain and double description](convex-polyhedra-double-description-domain.md)
-- [Widening and narrowing operators on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
+- [Widening operator on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
 
 ## Sources
 

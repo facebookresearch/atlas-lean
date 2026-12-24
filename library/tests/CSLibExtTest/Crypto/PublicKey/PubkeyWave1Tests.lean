@@ -30,6 +30,9 @@ advantages (none of the theorems is vacuous: every advantage below is strictly p
 * ElGamal CPA: an adversary that queries its encryption oracle once and then decrypts the
   challenge using the discrete log of the public key has CPA advantage `1/2` (the maximum), and
   so does the DDH distinguisher the reduction produces from it.
+* The converse reduction `ElGamal.cpaOfDdh`: it submits `1` and `g ^ γ` for its coin `γ`. Built
+  from the DDH distinguishers above, of advantages `4/5` and `4/25`, it has CPA advantages exactly
+  `2/5` and `2/25`.
 -/
 
 @[expose] public section
@@ -219,5 +222,28 @@ example : ElGamal.ddhAdvantage 5 g
 
 /-- ElGamal as a framework scheme is correct. -/
 example : (ElGamal.scheme 5 g).Correct := ElGamal.scheme_correct g
+
+/-! ### The converse reduction: CPA adversaries from DDH distinguishers -/
+
+/-- The adversary built from a distinguisher submits `1` and `g ^ γ` for its coin `γ`, whatever the
+public key, and runs the distinguisher on the public key and the ciphertext. -/
+example (D : G5 → G5 → G5 → Unit → Bool) (pk : G5) (γ : ZMod 5) (c : G5 × G5) :
+    (ElGamal.cpaOfDdh 5 g D).choose pk (γ, ()) = (1, gpow g γ) ∧
+      (ElGamal.cpaOfDdh 5 g D).guess pk c (γ, ()) = D pk c.1 c.2 () :=
+  ⟨rfl, rfl⟩
+
+/-- Built from the DDH distinguisher of advantage `4/5`, it has CPA advantage `2/5`. -/
+example : pubCpaAdvantage (ElGamal.scheme 5 g)
+    (ElGamal.cpaOfDdh 5 g (ddhOfCdh (cdhOfDlog dlogSolver))) = 2 / 5 := by
+  rw [ElGamal.pubCpaAdvantage_cpaOfDdh g hg, ddhAdvantage_ddhOfCdh g generates card_G5,
+    cdhAdvantage_cdhOfDlog]
+  norm_num [abs_of_pos]
+
+/-- Built from the DDH distinguisher of advantage `4/25`, it has CPA advantage `2/25`. -/
+example : pubCpaAdvantage (ElGamal.scheme 5 g) (ElGamal.cpaOfDdh 5 g (ddhOfCdh constSolver)) =
+    2 / 25 := by
+  rw [ElGamal.pubCpaAdvantage_cpaOfDdh g hg, ddhAdvantage_ddhOfCdh g generates card_G5,
+    cdhAdvantage_constSolver]
+  norm_num [abs_of_pos]
 
 end Cslib.Crypto.PubkeyWave1Tests

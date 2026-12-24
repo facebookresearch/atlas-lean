@@ -362,7 +362,7 @@ lemma agl_boxAmbientTiltLogZ_tendsto (t : ℝ)
       (A := agl_ambientNegLogZ d t (agl_K (j + 1))) (e := agl_E d (agl_K j)) (E := agl_E d (agl_K (j
         + 1)))
       (K := (2 : ℝ) ^ d) (c := c) (i := I j)
-      (hEpos j) (hEpos (j + 1)) hc0 (hInn j) (hudbl j) (hEdge j)
+      (hEpos j) (hEpos (j + 1)) (hudbl j) (hEdge j)
     have hdefle : (|agl_ambientNegLogZ d t (agl_K j)| / agl_E d (agl_K j) + c)
         * (I j / agl_E d (agl_K (j + 1))) ≤ δ j := by
       change _ ≤ (M + c) * (I j / agl_E d (agl_K (j + 1)))

@@ -333,9 +333,8 @@ private theorem density_val_eq {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 1))
 end density_eq_gaussKuzmin_of_reverse_symmetric
 
 open density_eq_gaussKuzmin_of_reverse_symmetric in
-set_option linter.unusedVariables false in
 /-- **Symmetric one-digit extensions fix the density at a rational point.** Let $f$ be a real
-function that is continuous and nonnegative on $[0, 1]$ with $\int_0^1 f(x)\,dx = 1$. Let
+function that is continuous on $[0, 1]$. Let
 $a = (a_1, \dots, a_n)$ be a string of positive integers, let $p$ and $q$ be the upper-right and
 lower-right entries of its convergent matrix $C(a)$, so that $p/q = [0; a_1, \dots, a_n]$, and let
 $\overleftarrow{a}$ be the reverse of $a$. Write $I(b)$ for the fundamental interval of a string
@@ -347,8 +346,7 @@ Source: Shreyas Singh, Zhuo Zhang and AJ Hildebrand, *An Elementary Characteriza
 Gauss-Kuzmin Measure in the Theory of Continued Fractions*, INTEGERS 25 (2025), Article A89,
 Lemma 3.1 (`integers-2025-A89-lem-3-1`). -/
 theorem density_cfValue_eq_of_append_symmetric (f : ℝ → ℝ)
-    (hf : ContinuousOn f (Set.Icc 0 1)) (hf0 : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x)
-    (hf1 : ∫ x in (0 : ℝ)..1, f x = 1) (a : List ℕ) (ha : (∀ x ∈ a, 0 < x))
+    (hf : ContinuousOn f (Set.Icc 0 1)) (a : List ℕ) (ha : (∀ x ∈ a, 0 < x))
     (hsym : ∀ t : ℕ, 1 ≤ t →
       ∫ x in cfCylinder (a ++ [t]), f x = ∫ x in cfCylinder (t :: a.reverse), f x) :
     f ((convergentMatrix a 0 1 : ℝ) / (convergentMatrix a 1 1 : ℝ)) = f 0 / (1 +
@@ -356,9 +354,8 @@ theorem density_cfValue_eq_of_append_symmetric (f : ℝ → ℝ)
   density_val_eq hf ha hsym
 
 open density_eq_gaussKuzmin_of_reverse_symmetric in
-set_option linter.unusedVariables false in
 /-- **Reversal symmetry forces the Gauss–Kuzmin density.** Let $f$ be a real function that is
-continuous and nonnegative on $[0, 1]$ with $\int_0^1 f(x)\,dx = 1$, and let $S$ be an infinite
+continuous on $[0, 1]$ with $\int_0^1 f(x)\,dx = 1$, and let $S$ be an infinite
 set of natural numbers. Write $I(a)$ for the fundamental interval of a string $a$ and
 $\overleftarrow{a}$ for the reverse of $a$. If
 $\int_{I(a)} f(x)\,dx = \int_{I(\overleftarrow{a})} f(x)\,dx$ for every string $a$ of positive
@@ -369,7 +366,7 @@ Source: Shreyas Singh, Zhuo Zhang and AJ Hildebrand, *An Elementary Characteriza
 Gauss-Kuzmin Measure in the Theory of Continued Fractions*, INTEGERS 25 (2025), Article A89,
 Theorem 1 (`integers-2025-A89-thm-1`). -/
 theorem density_eq_gaussKuzmin_of_reverse_symmetric (f : ℝ → ℝ)
-    (hf : ContinuousOn f (Set.Icc 0 1)) (hf0 : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x)
+    (hf : ContinuousOn f (Set.Icc 0 1))
     (hf1 : ∫ x in (0 : ℝ)..1, f x = 1) (S : Set ℕ) (hS : S.Infinite)
     (hsym : ∀ a : List ℕ, (∀ x ∈ a, 0 < x) → a.length ∈ S →
       ∫ x in cfCylinder a, f x = ∫ x in cfCylinder a.reverse, f x) :
@@ -378,7 +375,7 @@ theorem density_eq_gaussKuzmin_of_reverse_symmetric (f : ℝ → ℝ)
   have hE : ∀ a : List ℕ, (∀ x ∈ a, 0 < x) → a.length + 1 ∈ S →
       f (val a) = f 0 / (1 + val a) := by
     intro a ha hlen
-    refine density_cfValue_eq_of_append_symmetric f hf hf0 hf1 a ha fun t ht => ?_
+    refine density_cfValue_eq_of_append_symmetric f hf a ha fun t ht => ?_
     have hpos : ∀ x ∈ a ++ [t], 0 < x := by
       intro x hx
       rcases List.mem_append.1 hx with hx | hx

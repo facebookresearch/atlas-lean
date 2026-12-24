@@ -471,11 +471,6 @@ lemma stoppingTime_eq_card (T : DecisionTree E) (ω : ConfigSpace E) :
 export Finset (prefixIdx prefixSet prefixIdx_zero prefixIdx_succ_lt prefixIdx_ge prefixIdx_self
   prefixIdx_succ_ge mem_prefixSet_iff prefixSet_zero prefixSet_succ_lt prefixSet_succ_ge)
 
-/-- **First index outside the prefix.** If `t < n`, the index `t` is outside the index prefix
-of length `t`. Compatibility name for `Finset.notMem_prefixIdx_self`. -/
-@[deprecated (since := "2026-11-29")]
-alias mem_prefixIdx_lt := Finset.notMem_prefixIdx_self
-
 /-- **Full value prefix of an equivalence.** For a finite type `E` with decidable equality and
 `σ : Fin n ≃ E`, the prefix of length `n` contains every element of `E`.
 Compatibility name for `Finset.prefixSet_self_eq_univ`. -/

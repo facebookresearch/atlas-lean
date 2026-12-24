@@ -47,9 +47,9 @@ open MathlibExt.Biology.Dynamics.Logistic (logistic)
 
 /-- **Harvested logistic trajectory.** The explicit logistic solution `logistic Λ κ C₀`
 (`MathlibExt.Biology.Dynamics.Logistic.logistic`) with `Λ = λ - d` and `κ = KΛ/λ`. For
-`λ, d, K, C₀ > 0` with `λ ≠ d`, `logistic_harvesting_nonidentifiable` states (not proved
+`λ, K, C₀ > 0` and real `d ≠ λ`, `logistic_harvesting_nonidentifiable` states (not proved
 here) that it is the trajectory of `dC/dt = λC(1 - C/K) - dC`, `C(0) = C₀`; Simpson and
-Maclaren (2024), Eq. (3), take `λ, d > 0`. -/
+Maclaren (2024), Eq. (3), take the harvesting case `λ, d > 0`. -/
 noncomputable def harvestTraj (lam d K C₀ : ℝ) : ℝ → ℝ :=
   logistic (lam - d) (K * (lam - d) / lam) C₀
 
@@ -392,7 +392,7 @@ private theorem curve_mem {lam d K C₀ Λ κ μ : ℝ} (hK : 0 < K) (hlam : 0 <
   unfold harvestTraj
   rw [e2, e1, ← hΛ, ← hκ]
 
-/-- **Structural non-identifiability of logistic growth with harvesting.** Let `λ, d, K > 0`
+/-- **Structural non-identifiability of logistic growth with harvesting.** Let `λ, K > 0`, `d : ℝ`
 with `λ ≠ d`, `C₀ > 0`, `Λ = λ - d` and `κ = KΛ/λ`. Then the harvested vector field is the
 logistic vector field of rate `Λ` and capacity `κ`; the trajectory is
 `C(t) = κC₀/(C₀ + (κ - C₀)e^{-Λt})` and solves the harvested equation for `t ≥ 0`; every
@@ -402,7 +402,7 @@ through `(Λ, κ)`, hence is constant on each curve `{(μ, μ - Λ, κμ/Λ) : �
 from noise-free observations of `C` on any time set; `(Λ, κ)` is identifiable from
 observations at three distinct times `t ≥ 0` when `C` is not constant; and `C(t) → κ` if
 `λ > d` while `C(t) → 0` if `λ < d` (correcting the source's printed `C(t) → K`: its
-solution (5) tends to `κ = K(λ - d)/λ < K`).
+solution (5) tends to `κ = K(λ - d)/λ`, which is strictly less than `K` when `0 < d < λ`).
 
 Observation times are stated for `t ≥ 0`, the forward-time domain of the initial value
 problem at `t = 0`.
@@ -413,7 +413,7 @@ https://doi.org/10.1007/s11538-024-01294-0, PMCID PMC11129983, equations (3)-(5)
 Section 2.2. -/
 public theorem logistic_harvesting_nonidentifiable
     (lam d K C₀ Λ κ : ℝ)
-    (hlam : 0 < lam) (hd : 0 < d) (hK : 0 < K) (hne : lam ≠ d) (hC₀ : 0 < C₀)
+    (hlam : 0 < lam) (hK : 0 < K) (hne : lam ≠ d) (hC₀ : 0 < C₀)
     (hΛ : Λ = lam - d) (hκ : κ = K * Λ / lam) :
     (∀ C : ℝ, lam * C * (1 - C / K) - d * C = Λ * C * (1 - C / κ))
     ∧ (∀ t : ℝ, harvestTraj lam d K C₀ t
@@ -449,7 +449,6 @@ public theorem logistic_harvesting_nonidentifiable
   have htraj : harvestTraj lam d K C₀ = logistic Λ κ C₀ := harvest_traj_eq hΛ hκ
   have hden : ∀ t : ℝ, 0 ≤ t → κ + C₀ * (Real.exp (Λ * t) - 1) ≠ 0 :=
     fun t ht => logistic_denom_ne hlam hK hne hC₀ hΛ hκ ht
-  have _ := hd
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact hfield
   · intro t

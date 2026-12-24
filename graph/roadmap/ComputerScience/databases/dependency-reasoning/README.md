@@ -5,7 +5,7 @@
 - [Containment of tableau queries under functional and join dependencies via the chase](containment-under-fds-and-jds-via-the-chase.md)
 - [Inference rules for functional and multivalued dependencies are sound and complete](fd-and-mvd-inference-rules-are-sound-and-complete.md)
 - [Finite and unrestricted implication coincide for functional dependencies and for inclusion dependencies](finite-and-unrestricted-implication-coincide-for-pure-dependencies.md)
-- [Implication of embedded dependencies is undecidable](implication-of-embedded-dependencies-is-undecidable.md)
+- [Implication of embedded dependencies](embedded-dependency-implication/README.md)
 - [Implication of full dependencies is decidable](implication-of-full-dependencies-is-decidable.md)
 - [Finite and unrestricted implication of functional and inclusion dependencies are undecidable](implication-of-functional-and-inclusion-dependencies-is-undecidable.md)
 - [Implication of inclusion dependencies is PSPACE-complete](implication-of-inclusion-dependencies-is-pspace-complete.md)

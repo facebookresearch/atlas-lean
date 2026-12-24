@@ -89,7 +89,7 @@ $j = 0, \dots, l - 1$; so it adds between $1$ and $l$ bases, with a law that doe
 on $s$.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
-2249–2291, PMC4153982, Section 2, "Definition of the Model" (small insertions). -/
+2249–2291, PMC4153982, Section 2, "Definition of the Model" (small insertions) (not read; unverified). -/
 noncomputable def smallInsertionLaw {l : ℕ} (q : PMF (Fin l)) (s : ℕ) : Measure ℕ :=
   ∑ j, q j • Measure.dirac (s + (j + 1))
 
@@ -100,7 +100,7 @@ bases, with a law that does not depend on $s$, a deletion that would go below $0
 and from size $0$ the size stays $0$.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
-2249–2291, PMC4153982, Section 2, "Definition of the Model" (small deletions). -/
+2249–2291, PMC4153982, Section 2, "Definition of the Model" (small deletions) (not read; unverified). -/
 noncomputable def smallDeletionLaw {l : ℕ} (q : PMF (Fin l)) (s : ℕ) : Measure ℕ :=
   ∑ j, q j • Measure.dirac (s - (j + 1))
 
@@ -108,7 +108,7 @@ noncomputable def smallDeletionLaw {l : ℕ} (q : PMF (Fin l)) (s : ℕ) : Measu
 on $\{s + 1, \dots, 2s\}$; from size $0$ it stays $0$.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
-2249–2291, PMC4153982, Section 2, "Definition of the Model" (duplications). -/
+2249–2291, PMC4153982, Section 2, "Definition of the Model" (duplications) (not read; unverified). -/
 noncomputable def duplicationLaw (s : ℕ) : Measure ℕ :=
   if s = 0 then Measure.dirac 0
   else (s : ℝ≥0∞)⁻¹ • ∑ k ∈ Finset.Icc (s + 1) (2 * s), Measure.dirac k
@@ -117,7 +117,7 @@ noncomputable def duplicationLaw (s : ℕ) : Measure ℕ :=
 uniform on $\{0, \dots, s - 1\}$; from size $0$ it stays $0$.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
-2249–2291, PMC4153982, Section 2, "Definition of the Model" (large deletions). -/
+2249–2291, PMC4153982, Section 2, "Definition of the Model" (large deletions) (not read; unverified). -/
 noncomputable def largeDeletionLaw (s : ℕ) : Measure ℕ :=
   if s = 0 then Measure.dirac 0
   else (s : ℝ≥0∞)⁻¹ • ∑ k ∈ Finset.range s, Measure.dirac k
@@ -130,7 +130,7 @@ $\Delta(s) = \mathbb E[\log S_{n+1} \mid S_n = s] - \log s$.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
 2249–2291, PMC4153982, Property 1 (the jump $\Delta(s)$ in logarithmic scale) and Appendix 1,
-Remark 1 ($\log 0 = 0$). -/
+Remark 1 ($\log 0 = 0$) (not read; unverified). -/
 noncomputable def expectedLogChange (ν : Measure ℕ) (s : ℕ) : ℝ :=
   ∫ x, Real.log x ∂ν - Real.log s
 
@@ -142,7 +142,7 @@ $\mu_{\mathrm{ins}}, \mu_{\mathrm{sdel}}, \mu_{\mathrm{dup}}, \mu_{\mathrm{ldel}
 insertions, small deletions, duplications and large deletions, with a positive total.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
-2249–2291, PMC4153982, Section 2, "Definition of the Model". -/
+2249–2291, PMC4153982, Section 2, "Definition of the Model" (not read; unverified). -/
 structure GenomeSizeModel where
   /-- The largest number of bases a small insertion adds. -/
   lIns : ℕ
@@ -173,7 +173,7 @@ variable (M : GenomeSizeModel)
 $\mu = \mu_{\mathrm{ins}} + \mu_{\mathrm{sdel}} + \mu_{\mathrm{dup}} + \mu_{\mathrm{ldel}}$.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
-2249–2291, PMC4153982, Section 2, "Definition of the Model". -/
+2249–2291, PMC4153982, Section 2, "Definition of the Model" (not read; unverified). -/
 def totalRate : ℝ≥0 :=
   M.insRate + M.sdelRate + M.dupRate + M.ldelRate
 
@@ -184,7 +184,7 @@ then changes the size by the corresponding law.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
 2249–2291, PMC4153982, Section 2, "Definition of the Model" (the probability that a mutation is
-of a given kind, and Definition 1, the matrix $M_1$). -/
+of a given kind, and Definition 1, the matrix $M_1$) (not read; unverified). -/
 noncomputable def oneMutationLaw (s : ℕ) : Measure ℕ :=
   ((M.insRate / M.totalRate : ℝ≥0) : ℝ≥0∞) • smallInsertionLaw M.insSize s +
     ((M.sdelRate / M.totalRate : ℝ≥0) : ℝ≥0∞) • smallDeletionLaw M.sdelSize s +
@@ -196,7 +196,7 @@ a size $s$ to the law of the size after one mutation from $s$; its power $M_1^n$
 $s_0$ to the law of the size after $n$ mutations from $s_0$.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
-2249–2291, PMC4153982, Section 2, "Definition of the Model", Definition 1. -/
+2249–2291, PMC4153982, Section 2, "Definition of the Model", Definition 1 (not read; unverified). -/
 noncomputable def oneMutationKernel : Kernel ℕ ℕ :=
   Kernel.ofFunOfCountable M.oneMutationLaw
 

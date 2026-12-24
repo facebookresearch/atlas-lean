@@ -1,1 +1,1 @@
-{"module": "Mathlib/RingTheory/Ideal/IsPrincipalPowQuotient", "title": "Quotients by powers of ideals", "to": "RingTheory/commutative-rings"}
+{"module": "Mathlib/RingTheory/Ideal/IsPrincipalPowQuotient", "title": "Each layer of a nonzero principal ideal in a domain is a copy of the quotient", "to": "RingTheory/commutative-rings/congruences-and-the-chinese-remainder-theorem"}

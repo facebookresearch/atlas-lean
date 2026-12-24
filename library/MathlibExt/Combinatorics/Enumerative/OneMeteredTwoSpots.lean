@@ -141,16 +141,15 @@ private theorem twoSpot_invariant (l : List ℕ) (hl : ∀ a ∈ l, a < 2) :
     · refine ⟨⟨fun hh => (hp hh.1).elim, fun hg => ?_⟩, fun hh => (hp hh.1).elim⟩
       exact (hp (ihGood.mpr (goodLaces_of_laceStep _ _ hg))).elim
 
--- Retain the source's nonempty hypothesis; the empty list also satisfies the equivalence.
-set_option linter.unusedVariables false in
-/-- **One-metered parking functions with two spots.** Let $m \ge 1$ and
+/-- **One-metered parking functions with two spots.** Let $m \in \mathbb{N}$ and
 $f : \{0, \dots, m-1\} \to \{0, 1\}$. Then $f$ is a $1$-metered parking function with $m$ cars and
 $2$ spots if and only if every lace of the lace decomposition of $(f(0), \dots, f(m-1))$ that
 contains the value $1$ has length $1$.
 
 Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
-Functions*, INTEGERS 25 (2025), Article A73, Corollary 3 (`integers-2025-A73-cor-3`). -/
-public theorem isMeteredParkingFunction_one_two_iff_lace {m : ℕ} (hm : 1 ≤ m)
+Functions*, INTEGERS 25 (2025), Article A73, Corollary 3 (`integers-2025-A73-cor-3`).
+The source assumes $m \ge 1$; the empty case $m = 0$ is derived here. -/
+public theorem isMeteredParkingFunction_one_two_iff_lace {m : ℕ}
     (f : Fin m → Fin 2) :
     IsMeteredParkingFunction 1 f ↔
       ∀ c ∈ laceDecomposition (List.ofFn fun i => (f i : ℕ)), 1 ∈ c → c.length = 1 := by

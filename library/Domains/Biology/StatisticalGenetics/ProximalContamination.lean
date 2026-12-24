@@ -89,9 +89,7 @@ theorem inv_add_smul_vecMulVec_mulVec {V₀ : Matrix n n ℝ} (hV₀ : V₀.PosD
   set u := V₀⁻¹ *ᵥ x
   set q := x ⬝ᵥ u
   have hq : 0 ≤ q := by
-    by_cases hx : x = 0
-    · simp [q, u, hx]
-    · exact (hV₀.inv.dotProduct_mulVec_pos hx).le
+    simpa only [star_trivial] using hV₀.posSemidef.inv.dotProduct_mulVec_nonneg x
   have hpos : 0 < 1 + c * q := by positivity
   have hV : V.PosDef := posDef_add_smul_vecMulVec hV₀ hc x
   have hVu : V *ᵥ u = (1 + c * q) • x := by
@@ -107,9 +105,7 @@ theorem inv_add_smul_vecMulVec_mulVec {V₀ : Matrix n n ℝ} (hV₀ : V₀.PosD
 
 private theorem dotProduct_inv_mulVec_self_nonneg {V₀ : Matrix n n ℝ} (hV₀ : V₀.PosDef)
     (x : n → ℝ) : 0 ≤ x ⬝ᵥ (V₀⁻¹ *ᵥ x) := by
-  by_cases hx : x = 0
-  · simp [hx]
-  · exact (hV₀.inv.dotProduct_mulVec_pos hx).le
+  simpa only [star_trivial] using hV₀.posSemidef.inv.dotProduct_mulVec_nonneg x
 
 /-- **Proximal contamination**: including the candidate marker `x` in the covariance,
 `V = V₀ + c x xᵀ` with `V₀` positive definite and `c ≥ 0`, divides the mixed-model statistic by

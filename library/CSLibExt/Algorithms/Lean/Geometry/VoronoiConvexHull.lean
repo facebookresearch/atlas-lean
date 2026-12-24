@@ -60,19 +60,26 @@ local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
 variable {n : ℕ} {sites : Fin n ↪ Plane} {hn : 2 ≤ n}
 
+/-- For `n ≥ 2` distinct planar sites, a point `q` lies in the cell of `sites i` if and only if,
+for every site `sites j`, `2 * ⟪q - sites i, sites j - sites i⟫ ≤ ‖sites j - sites i‖ ^ 2`. -/
+private theorem mem_voronoiDiagram_iff_inner {q : Plane} {i : Fin n} :
+    q ∈ voronoiDiagram sites hn i ↔
+      ∀ j, 2 * ⟪q - sites i, sites j - sites i⟫ ≤ ‖sites j - sites i‖ ^ 2 := by
+  rw [mem_voronoiDiagram_iff]
+  refine forall_congr' fun j => ?_
+  have e := sq_dist_sub_sq_dist (q - sites i) 0 (sites j - sites i)
+  rw [dist_zero_right, ← dist_eq_norm, dist_sub_right, sub_zero, norm_zero,
+    zero_pow two_ne_zero, sub_zero, real_inner_comm] at e
+  rw [← sq_le_sq₀ dist_nonneg dist_nonneg, ← sub_nonpos, e]
+  constructor <;> intro h <;> linarith
+
 -- The ray from a site in a direction in which no site lies ahead of it stays in the site's cell.
 private theorem add_smul_mem_voronoiDiagram {i : Fin n} {w : Plane}
     (hw : ∀ j, ⟪w, sites j - sites i⟫ ≤ 0) {t : ℝ} (ht : 0 ≤ t) :
     sites i + t • w ∈ voronoiDiagram sites hn i := by
-  rw [mem_voronoiDiagram_iff]
-  intro j
-  have e₁ : sites i + t • w - sites i = t • w := by abel
-  have e₂ : sites i + t • w - sites j = (sites i - sites j) + t • w := by abel
-  have ha : ⟪sites i - sites j, w⟫ = -⟪w, sites j - sites i⟫ := by
-    rw [real_inner_comm, ← inner_neg_right, neg_sub]
-  rw [dist_eq_norm, dist_eq_norm, e₁, e₂, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _),
-    norm_add_sq_real, real_inner_smul_right, ha]
-  nlinarith [sq_nonneg ‖sites i - sites j‖, mul_nonneg ht (neg_nonneg.mpr (hw j))]
+  refine mem_voronoiDiagram_iff_inner.mpr fun j => ?_
+  rw [add_sub_cancel_left, real_inner_smul_left]
+  nlinarith [sq_nonneg ‖sites j - sites i‖, mul_nonneg ht (neg_nonneg.mpr (hw j))]
 
 -- So such a nonzero direction makes the cell unbounded.
 private theorem not_isBounded_voronoiDiagram_of_inner_nonpos {i : Fin n} {w : Plane} (hw₀ : w ≠ 0)
@@ -88,6 +95,13 @@ private theorem not_isBounded_voronoiDiagram_of_inner_nonpos {i : Fin n} {w : Pl
   rw [add_sub_cancel_left, h₂] at h₃
   linarith [le_abs_self R]
 
+/-- The convex hull of the sites has nonempty interior if and only if the vector span of the
+sites is the whole plane. -/
+private theorem interior_convexHull_nonempty_iff_vectorSpan_eq_top :
+    (interior (convexHull ℝ (range sites))).Nonempty ↔ vectorSpan ℝ (range sites) = ⊤ :=
+  interior_convexHull_nonempty_iff_affineSpan_eq_top.trans
+    (AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nontrivial ℝ Plane Plane)
+
 -- A site that is not interior to the convex hull has a direction in which no site lies ahead
 -- of it.
 private theorem exists_inner_nonpos_of_notMem_interior {i : Fin n}
@@ -96,15 +110,8 @@ private theorem exists_inner_nonpos_of_notMem_interior {i : Fin n}
   have hconv : Convex ℝ (convexHull ℝ (range sites)) := convex_convexHull ℝ _
   rcases (interior (convexHull ℝ (range sites))).eq_empty_or_nonempty with hint | hint
   · -- The hull lies in a proper affine subspace; take a normal vector of it.
-    have hspan : vectorSpan ℝ (range sites) ≠ ⊤ := by
-      intro htop
-      have hne : ((affineSpan ℝ (range sites) : AffineSubspace ℝ Plane) : Set Plane).Nonempty :=
-        ⟨sites i, subset_affineSpan ℝ _ (mem_range_self i)⟩
-      have h₁ : affineSpan ℝ (range sites) = ⊤ := by
-        rw [← AffineSubspace.direction_eq_top_iff_of_nonempty hne, direction_affineSpan]
-        exact htop
-      rw [← interior_convexHull_nonempty_iff_affineSpan_eq_top, hint] at h₁
-      exact not_nonempty_empty h₁
+    have hspan : vectorSpan ℝ (range sites) ≠ ⊤ := fun htop =>
+      (interior_convexHull_nonempty_iff_vectorSpan_eq_top.mpr htop).ne_empty hint
     obtain ⟨w, hw, hw₀⟩ := Submodule.ne_bot_iff _ |>.mp
       (mt Submodule.orthogonal_eq_bot_iff.mp hspan)
     refine ⟨w, hw₀, fun j => le_of_eq ?_⟩
@@ -150,15 +157,8 @@ private theorem isBounded_voronoiDiagram_of_mem_interior {i : Fin n}
     rw [inner_sub_right]
     linarith
   -- Being in the cell of `sites i`, `q` is no farther from it than from `sites j`.
-  have hsq : ‖q - sites i‖ ^ 2 ≤ ‖q - sites j‖ ^ 2 := by
-    rw [← dist_eq_norm, ← dist_eq_norm]
-    exact pow_le_pow_left₀ dist_nonneg ((mem_voronoiDiagram_iff.mp hq) j) 2
-  have e : q - sites j = (q - sites i) - (sites j - sites i) := by abel
-  rw [e, norm_sub_sq_real (q - sites i) (sites j - sites i)] at hsq
-  have hin : ⟪q - sites i, sites j - sites i⟫ = ‖q - sites i‖ * ⟪u, sites j - sites i⟫ := by
-    conv_lhs => rw [hqu]
-    rw [real_inner_smul_left]
-  rw [hin] at hsq
+  have hsq := mem_voronoiDiagram_iff_inner.mp hq j
+  rw [hqu, real_inner_smul_left] at hsq
   have hsum : ‖sites j - sites i‖ ^ 2 ≤ ∑ k, ‖sites k - sites i‖ ^ 2 :=
     Finset.single_le_sum (f := fun k => ‖sites k - sites i‖ ^ 2) (fun k _ => sq_nonneg _)
       (Finset.mem_univ j)
@@ -168,11 +168,9 @@ private theorem isBounded_voronoiDiagram_of_mem_interior {i : Fin n}
 private theorem interior_convexHull_eq_empty (hcol : Collinear ℝ (range sites)) :
     interior (convexHull ℝ (range sites)) = ∅ := by
   by_contra hne
-  have hne' := nonempty_iff_ne_empty.mpr hne
-  rw [interior_convexHull_nonempty_iff_affineSpan_eq_top] at hne'
   have h := collinear_iff_finrank_le_one.mp hcol
-  rw [← direction_affineSpan, hne', AffineSubspace.direction_top, finrank_top,
-    finrank_euclideanSpace_fin] at h
+  rw [interior_convexHull_nonempty_iff_vectorSpan_eq_top.mp (nonempty_iff_ne_empty.mpr hne),
+    finrank_top, finrank_euclideanSpace_fin] at h
   omega
 
 -- The convex hull of collinear sites is the segment between the two extreme sites.

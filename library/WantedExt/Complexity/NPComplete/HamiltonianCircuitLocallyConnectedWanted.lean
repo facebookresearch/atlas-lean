@@ -52,22 +52,17 @@ connected graph: `G.induce (G.neighborSet v)` is `SimpleGraph.Connected`, as in
 `LocallyConnectedHamiltonianCircuitWanted`. Mathlib's `Connected` includes nonemptiness, so a
 graph with an isolated vertex is not locally connected here; such a graph is a no-instance under
 either convention (a Hamiltonian circuit has at least three vertices and passes through every
-vertex), so this choice does not change which bitstrings are yes-instances. Membership in NP:
-the circuit is a certificate, and local connectivity is checked in polynomial time.
+vertex), so this choice does not change which bitstrings are yes-instances.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnectedMemNP`
+(`hamiltonianCircuitLocallyConnected_mem_NP`). This module states only the polynomial-time
+many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **HAMILTONIAN CIRCUIT on locally connected graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianCircuitLocallyConnected_mem_NP :
-    hamiltonianCircuitLocallyConnectedDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on locally connected graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.

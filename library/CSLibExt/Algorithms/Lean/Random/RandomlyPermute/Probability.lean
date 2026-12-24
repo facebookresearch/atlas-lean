@@ -236,7 +236,7 @@ the result of the Fisher–Yates computation on $x$ and $d$.
 
 This models an ideal source of random draws, not an executable pseudorandom generator, and does
 not assume that the output permutation is uniform. -/
-public def randomlyPermuteDistribution {α : Type u} {n : Nat}
+@[expose] public def randomlyPermuteDistribution {α : Type u} {n : Nat}
     (xs : Vector α n) : PMF (Cslib.Algorithms.Lean.TimeM (Nat × Nat) (Vector α n)) := by
   letI : Nonempty ((i : Fin n) → Fin (n - i.val)) := ⟨fun i => ⟨0, by omega⟩⟩
   exact (Cslib.Probability.PMF.uniformOfFintype ((i : Fin n) → Fin (n - i.val))).map

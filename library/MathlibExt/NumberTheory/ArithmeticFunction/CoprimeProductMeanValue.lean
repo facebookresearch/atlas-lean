@@ -313,12 +313,12 @@ private lemma local_factor (f : (Fin k → ℕ) → ℂ) {p : ℕ} (hp : p.Prime
     (fun ν => (sum_fiber f hp ν).symm)
   rw [he.tsum_eq, inv_pow, mul_left_comm, mul_inv_cancel₀ (pow_ne_zero _ hne), mul_one]
 
-private lemma mean_limit (hk : 0 < k) (f : (Fin k → ℕ) → ℂ)
+private lemma mean_limit (f : (Fin k → ℕ) → ℂ)
     (hs : Summable fun n : Fin k → ℕ => ‖term f (fun i => n i + 1)‖) :
     Tendsto (fun x : Fin k → ℕ =>
       (∑ n ∈ Fintype.piFinset (fun i => Icc 1 (x i)), f n) / ∏ i, (x i : ℂ))
       atTop (nhds (∑' n : Fin k → ℕ, term f (fun i => n i + 1))) := by
-  have h := wintner_mean_value_multivariable k hk f
+  have h := wintner_mean_value_multivariable k f
   have hc (n : Fin k → ℕ) :
       (∑ d : (i : Fin k) → Fin (n i), if ∀ i, (d i : ℕ) + 1 ∣ n i then
         (∏ i, (ArithmeticFunction.moebius ((d i : ℕ) + 1) : ℂ)) *
@@ -390,8 +390,6 @@ public theorem euler_product_mean_value_of_coprime_prod
     simp only [term, transform, Nat.cast_pow, prod_pow_eq_pow_sum]
   obtain ⟨hloc, hsum, hprod⟩ := global_series (term f) ht (term_mul f hmult) hs
   refine ⟨_, ?_, hprod.tprod_eq.symm.trans (tprod_congr fun p => local_factor f p.prop (hloc p))⟩
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simp [term, transform, Subsingleton.elim _ (1 : Fin 0 → ℕ)]
-  · exact mean_limit hk f hsum
+  exact mean_limit f hsum
 
 end MetaMathlibExt

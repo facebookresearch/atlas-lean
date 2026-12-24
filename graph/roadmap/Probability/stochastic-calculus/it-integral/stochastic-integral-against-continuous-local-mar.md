@@ -4,7 +4,7 @@ Let $M$ be a continuous $(\mathcal F_t)$-local martingale with $M_0=0$ (for gene
 
 $$\int_0^tH_s^2\,d\langle M\rangle_s<\infty\quad\text{almost surely, for every }t\ge0 .$$
 
-Then there is a continuous local martingale $\int_0^\cdot H\,dM$, null at $0$ and unique up to indistinguishability, such that for every localizing sequence of stopping times $\sigma_n\uparrow\infty$ with $M^{\sigma_n}$ a square-integrable martingale and $\mathbb E\int_0^{\sigma_n}H_s^2\,d\langle M\rangle_s<\infty$, the stopped process $\bigl(\int_0^\cdot H\,dM\bigr)^{\sigma_n}$ is the [$L^2$ stochastic integral](l2-d-m-x-dp-extension-of-the-stochastic-integral.md) of $H\mathbf 1_{[0,\sigma_n]}$ against $M^{\sigma_n}$. It satisfies
+Then there is a continuous local martingale $\int_0^\cdot H\,dM$, null at $0$ and unique up to indistinguishability, such that for every localizing sequence of stopping times $\sigma_n\uparrow\infty$ with $M^{\sigma_n}$ a square-integrable martingale and $\mathbb E\int_0^{\sigma_n}H_s^2\,d\langle M\rangle_s<\infty$, the stopped process $\bigl(\int_0^\cdot H\,dM\bigr)^{\sigma_n}$ is the [$L^2$ stochastic integral](stochastic-integral-extension-for-the-given-filtration.md) of $H\mathbf 1_{[0,\sigma_n]}$ against $M^{\sigma_n}$. It satisfies
 
 $$\Bigl\langle\int_0^\cdot H\,dM\Bigr\rangle_t=\int_0^tH_s^2\,d\langle M\rangle_s,\qquad \int_0^{t\wedge\tau}H\,dM=\int_0^tH\mathbf 1_{[0,\tau]}\,dM$$
 
@@ -12,7 +12,7 @@ for every stopping time $\tau$ and all $t$, almost surely. For $M=B$ a Brownian 
 
 ## Depends on
 
-- [Extension of the stochastic integral against a continuous square-integrable martingale to $L^2(d\langle M\rangle\otimes d\mathbb P)$](l2-d-m-x-dp-extension-of-the-stochastic-integral.md)
+- [Extension of the stochastic integral against a continuous square-integrable martingale to $L^2(d\langle M\rangle\otimes d\mathbb P)$](stochastic-integral-extension-for-the-given-filtration.md)
 - [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 - [Quadratic variation process $\langle M\rangle$ for continuous local martingales](../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
 

@@ -51,23 +51,17 @@ those of `MultiprocessorTaskJobShopThreeJobsDefs` (`JMPT3|n=3|C_max`:
 `MultiPurposeJobShopThreeJobsDefs`), with the last component of the instance read as the bound
 `K` on `∑_j C_j`. The values `C j` bound the completion time of the last task of each job `j`;
 the least such values are the completion times, so some choice has sum at most `K` exactly when
-`∑_j C_j ≤ K`. Lengths and the bound use the canonical binary encoding. Membership in NP: some
-optimal schedule has start times that are sums of processing times, a certificate of polynomial
-size.
+`∑_j C_j ≤ K`. Lengths and the bound use the canonical binary encoding.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.MultiprocessorTaskJobShopThreeJobsTotalCompletionMemNP`. This module
+states the remaining polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`).
 -/
-
-/-- **MULTIPROCESSOR-TASK JOB SHOP JMPT3|n=3|ΣC_i belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted multiprocessorTaskJobShopThreeJobsTotalCompletion_mem_NP :
-    multiprocessorTaskJobShopThreeJobsTotalCompletionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MULTIPROCESSOR-TASK JOB SHOP JMPT3|n=3|ΣC_i.** The reduction is
 polynomial-time and preserves the decision on every bit string.

@@ -175,7 +175,7 @@ theorem isHierarchy_completion {S : Finset α} (hS : S.Nonempty) {F : Finset (Fi
 
 /-- Two binary hierarchies on the parts of a bipartition of `S`, together with `S`, form a
 binary hierarchy on `S`. -/
-private theorem isBinaryHierarchy_combine {S D₁ D₂ : Finset α} {H₁ H₂ : Finset (Finset α)}
+theorem isBinaryHierarchy_combine {S D₁ D₂ : Finset α} {H₁ H₂ : Finset (Finset α)}
     (h₁ : IsBinaryHierarchy D₁ H₁) (h₂ : IsBinaryHierarchy D₂ H₂) (hd : Disjoint D₁ D₂)
     (hu : D₁ ∪ D₂ = S) : IsBinaryHierarchy S (insert S (H₁ ∪ H₂)) := by
   obtain ⟨hS₁, hsub₁, hsing₁, hlam₁, hsplit₁⟩ := h₁
@@ -219,8 +219,8 @@ private theorem isBinaryHierarchy_combine {S D₁ D₂ : Finset α} {H₁ H₂ :
       exact ⟨E₁, Finset.mem_insert_of_mem (Finset.mem_union_right _ hE₁), E₂,
         Finset.mem_insert_of_mem (Finset.mem_union_right _ hE₂), hd', hu'⟩
 
-/-- The only binary hierarchy on a singleton. -/
-private theorem isBinaryHierarchy_singleton (a : α) :
+/-- A singleton leaf with its singleton clade forms a binary hierarchy. -/
+theorem isBinaryHierarchy_singleton (a : α) :
     IsBinaryHierarchy {a} {{a}} := by
   refine ⟨Finset.mem_singleton_self _, ?_, ?_, ?_, ?_⟩
   · intro C hC

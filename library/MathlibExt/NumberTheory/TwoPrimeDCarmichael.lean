@@ -48,8 +48,8 @@ def IsDCarmichael (D : ℤ) (n : ℕ) : Prop :=
 
 namespace isDCarmichael_mul_iff
 
-/-- Along one progression of traces of step $4D$, the parameters are integral and coprime. -/
-private lemma trace_progression {D : ℤ} (hD : D % 4 = 0 ∨ D % 4 = 1) :
+-- Along one progression of traces of step `4D`, the parameters are integral and coprime.
+lemma trace_progression {D : ℤ} (hD : D % 4 = 0 ∨ D % 4 = 1) :
     ∃ B : ℤ, ∀ t : ℤ, ∃ Q : ℤ,
       (B + 4 * D * t) ^ 2 - 4 * Q = D ∧ IsCoprime (B + 4 * D * t) Q := by
   let d := D / 4

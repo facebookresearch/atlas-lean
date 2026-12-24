@@ -16,17 +16,17 @@ namespace MathlibExtTest.OneMeteredTwoSpots
 
 -- A singleton `1` can be followed by a new lace, and there can be more cars than spots.
 example : IsMeteredParkingFunction (n := 2) 1 ![1, 0, 0, 0] := by
-  rw [isMeteredParkingFunction_one_two_iff_lace (by decide)]
+  rw [isMeteredParkingFunction_one_two_iff_lace]
   decide
 
 -- A lucky `1` blocks a second `1`. The later successful car cannot repair the failure.
 example : ¬ IsMeteredParkingFunction (n := 2) 1 ![1, 1, 0] := by
-  rw [isMeteredParkingFunction_one_two_iff_lace (by decide)]
+  rw [isMeteredParkingFunction_one_two_iff_lace]
   decide
 
 -- A bumped `0` also blocks a `1`.
 example : ¬ IsMeteredParkingFunction (n := 2) 1 ![0, 0, 1] := by
-  rw [isMeteredParkingFunction_one_two_iff_lace (by decide)]
+  rw [isMeteredParkingFunction_one_two_iff_lace]
   decide
 
 example : ¬ IsMeteredParkingFunction (n := 2) 1 ![0, 0, 1] := by decide

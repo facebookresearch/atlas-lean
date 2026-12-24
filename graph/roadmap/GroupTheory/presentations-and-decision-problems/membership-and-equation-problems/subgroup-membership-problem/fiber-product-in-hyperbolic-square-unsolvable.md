@@ -13,14 +13,21 @@ Conventions: membership refers to the fixed subgroup $P$ of the fixed group $\Ga
 - [Solvable conjugacy problem for a quotient of a free group](../../decision-problems-in-free-abelianized-extensions/conjugacy-problem-solvable.md)
 - [Group](../../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Subgroup](../../../group-basics/subgroup.md)
+- [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
+- [Normalizer of a subset of a group](../../../conjugacy-classes/conjugation-and-the-class-equation/normalizer.md)
 
 ## Proof depends on
 
-None.
+- [The 1-2-3 Theorem](one-two-three-theorem.md)
+- [A centralizer criterion for an unsolvable conjugacy problem](centralizer-criterion-unsolvable-conjugacy.md)
+- [Centralizers of infinite-order elements in word-hyperbolic groups are virtually cyclic](../../../../Geometry/geometric-group-theory/hyperbolic-groups/centralizers-in-hyperbolic-groups.md)
 
 ## Expansion
 
 Start from a finitely presented group $Q$ with a finite $2$-dimensional classifying space and unsolvable word problem, which exists by a theorem of Collins and Miller. An enhanced Rips construction gives a short exact sequence $1 \to N \to \Gamma \to Q \to 1$ with $\Gamma$ torsion-free hyperbolic and $N$ finitely generated. The fiber product $P = \{(\gamma, \gamma') : \gamma N = \gamma' N\} \subseteq \Gamma \times \Gamma$ is finitely presented by the 1-2-3 Theorem of the same paper. As in Mikhailova's construction for $F_2 \times F_2$ (see the [page on membership in F₂ × F₂](membership-problem-in-f2-times-f2-unsolvable.md)), a word $w$ in the generators of the first factor defines an element of $P$ exactly when it represents $1$ in $Q$, so membership in $P$ is undecidable, and an analysis of centralizers in $P$, using that centralizers of nontrivial elements of $\Gamma$ are cyclic, shows that its conjugacy problem is unsolvable. The Collins–Miller groups, the enhanced Rips construction and the 1-2-3 Theorem are the results a good expansion links.
+
+- Prove that, for elements $x_1,\ldots,x_n$ of $\Gamma$ whose images generate $Q$, a word $w$ in the elements $(x_i,1)$ of $\Gamma\times\Gamma$ lies in $P$ exactly when the corresponding word in the $x_i$ maps to $1$ in $Q$ (Baumslag, Bridson, Miller and Short, 2000, proof of Theorem A′, p. 467).
 
 ## Sources
 

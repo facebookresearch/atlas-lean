@@ -18,16 +18,21 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Linear-response bound on current fluctuations
 
 The edge function, currents, traffic, forces, conservative currents, rate functions, and
-Markov-chain setting are defined here. For a conservative current in `Setting r π`, with
-nonnegative rates, positive reverse rates, irreducibility, a positive normalized stationary
-density, and nonzero stationary current on every edge, the contracted current rate is bounded by
-the sum of quadratic edge costs. The proof uses concavity of the inverse hyperbolic sine,
-rescaling by positive traffic, sign symmetry, the force identity, and the stationary density in
-the infimum.
+Markov-chain setting are defined here. In `Setting r π`, `meanCurrent_mul_force` expresses
+entropy production on each positive-rate edge in terms of its stationary current and traffic.
+For a conservative current, `currentRate_le` bounds the contracted rate by the sum of quadratic
+edge costs.
 
-Sources: T. R. Gingrich, J. M. Horowitz, N. Perunov and J. L. England, "Dissipation bounds all
-steady-state current fluctuations", Phys. Rev. Lett. 116 (2016) 120601, Eqs. (3), (8)–(12)
-(arXiv:1512.02212).
+`psi_le_quadratic` is proved in `Domains.Biology.Biophysics.CurrentFluctuationBoundPsiLeQuadratic`
+and `uncertainty_relation` in
+`Domains.Biology.Biophysics.CurrentFluctuationBoundUncertaintyRelation`; `generalizedRate_le`
+remains in `WantedExt.Biology.Biophysics.CurrentFluctuationBoundWanted`.
+
+## References
+
+- [T. R. Gingrich, J. M. Horowitz, N. Perunov and J. L. England,
+  *Dissipation Bounds All Steady-State Current Fluctuations*
+  (Eq. (3), Eqs. (9)–(12) and the identity after Eq. (12))][gingrich2016dissipation].
 -/
 
 @[expose] public section
@@ -215,6 +220,24 @@ private lemma log_force (u v : ℝ) (hu : 0 < u) (hv : 0 < v) :
   field_simp
   nlinarith
 
+/-- **Edge entropy production** (Gingrich et al. 2016, after Eq. (12)). In the setting
+`Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary current on every
+edge of positive rate), on every edge of positive rate, `r(y, z) > 0`, the stationary current and
+the force satisfy
+`j^π(y, z) F(y, z) = 2 j^π(y, z) arsinh (j^π(y, z) / a^π(y, z))`: the source's
+`σ^π = 2 j^π arcsinh (j^π / a^π)` for the steady state. `Setting` gives `r(z, y) > 0`
+(`r_symm_pos`) and `π(y), π(z) > 0` (`π_pos`).
+
+Source: Gingrich, Horowitz, Perunov and England (2016), text after Eq. (12), in the setting of
+p. 1. -/
+public theorem meanCurrent_mul_force (r : Fin N → Fin N → ℝ) (π : Fin N → ℝ) (h : Setting r π)
+    (y z : Fin N) (hyz : 0 < r y z) :
+    meanCurrent r π y z * force r π y z =
+      2 * meanCurrent r π y z * Real.arsinh (meanCurrent r π y z / traffic r π y z) := by
+  unfold force meanCurrent traffic
+  rw [log_force _ _ (mul_pos (h.π_pos y) hyz) (mul_pos (h.π_pos z) (h.r_symm_pos y z hyz))]
+  ac_rfl
+
 /-- **Linear-response bound on current fluctuations** (Gingrich et al. 2016, Eq. (3)). In the
 setting `Setting r π` (an ergodic chain: rates `r ≥ 0` with positive reverse rates on edges and
 any two states joined by a chain of transitions of positive rate; its positive stationary
@@ -238,22 +261,13 @@ public theorem currentRate_le (r : Fin N → Fin N → ℝ) (π : Fin N → ℝ)
     apply Finset.sum_le_sum
     intro e he
     have hr : 0 < r e.1 e.2 := (Finset.mem_filter.mp he).2.2
-    have hu : 0 < π e.1 * r e.1 e.2 := mul_pos (h.π_pos _) hr
-    have hv : 0 < π e.2 * r e.2 e.1 := mul_pos (h.π_pos _) (h.r_symm_pos _ _ hr)
-    have ht : traffic r π e.1 e.2 =
-        2 * Real.sqrt ((π e.1 * r e.1 e.2) * (π e.2 * r e.2 e.1)) := by
-      unfold traffic
-      congr 2
-      ring
-    have hforce : force r π e.1 e.2 =
-        2 * Real.arsinh (meanCurrent r π e.1 e.2 / traffic r π e.1 e.2) := by
-      rw [force, meanCurrent, ht]
-      exact log_force _ _ hu hv
-    have ha : 0 < traffic r π e.1 e.2 := by rw [ht]; positivity
+    have ha : 0 < traffic r π e.1 e.2 :=
+      mul_pos zero_lt_two (Real.sqrt_pos.mpr
+        (mul_pos (mul_pos (mul_pos (h.π_pos _) (h.π_pos _)) hr) (h.r_symm_pos _ _ hr)))
     have hb := h.current_ne_zero e he
     have hh := psi_bound (j e.1 e.2) (meanCurrent r π e.1 e.2)
       (traffic r π e.1 e.2) ha hb
-    rw [hforce]
+    rw [meanCurrent_mul_force r π h _ _ hr]
     convert hh using 1
     field_simp
     ring

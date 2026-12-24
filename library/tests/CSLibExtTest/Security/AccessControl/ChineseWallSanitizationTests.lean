@@ -9,13 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Security.AccessControl.ChineseWallSanitization
+import CSLibExt.Security.AccessControl.ChineseWallUnsanitizedFlow
 
-/-! # Regressions for sanitized information and the Chinese Wall $*$-property -/
+/-! # Regressions for sanitized information, the Chinese Wall $*$-property and its flows -/
 
 namespace Cslib.Security.AccessControl.ChineseWall.SanitizationTests
 
 private inductive File where
-  | oilA | oilB | bank | digest
+  | oilA | oilB | bank | bankMemo | digest
   deriving DecidableEq
 
 private inductive Company where
@@ -29,7 +30,7 @@ private inductive Sector where
 private def company : File → Company
   | .oilA => .oilA
   | .oilB => .oilB
-  | .bank => .bank
+  | .bank | .bankMemo => .bank
   | .digest => .sanitized
 
 private def sector : Company → Sector
@@ -118,5 +119,39 @@ example (granted : Bool) (N' : Bool → File → Bool)
       decide
     | true => exact (hN.2 false .oilA (by decide)).trans (by decide)
   exact fun h => (company_eq_or_sanitized_of_writePermitted h htr hN').elim (by decide) (by decide)
+
+-- One step of information flow in the hypothesis of the theorem that unsanitized information stays
+-- in its company dataset, for this fixture.
+private abbrev Step (c d : File) : Prop :=
+  ∃ (N : Bool → File → Bool) (u : Bool) (granted : Bool) (N' : Bool → File → Bool),
+    fixture.2.Tr N (u, d, granted) N' ∧ N' u c = true ∧ N' u d = true ∧ Permitted N u d
+
+-- Subject `false` reads the digest and writes the bank, by the grant and the permission above.
+private theorem step_digest_bank : Step .digest .bank :=
+  ⟨_, false, true, _, grant_bank_of_digest, by decide, by decide, permitted_bank_of_digest⟩
+
+-- Subject `true` has read the bank only; it may then read and write the bank memo, which is in the
+-- bank's company dataset.
+private theorem step_bank_bankMemo : Step .bank .bankMemo := by
+  refine ⟨history [(true, .bank)], true, true, history [(true, .bankMemo), (true, .bank)],
+    ⟨⟨fun _ c hc => ?_, fun _ => rfl⟩, by decide, fun v c hne => ?_⟩, by decide, by decide,
+    writePermitted_iff.mpr ⟨Or.inl fun c hc => ?_, fun a ha => ?_⟩⟩
+  · cases c <;> first | exact Or.inr rfl | exact absurd hc (by decide)
+  · simp only [history, List.mem_cons, hne, false_or]
+  · cases c <;> first | exact Or.inr rfl | exact absurd hc (by decide)
+  · cases a <;> first | exact Or.inl rfl | exact absurd ha (by decide)
+
+-- A chain of two steps through two subjects: subject `false` reads the digest and writes the bank,
+-- then subject `true` reads the bank and writes the bank memo. The digest is not in the memo's
+-- company dataset, so the theorem says that it is sanitized.
+example : Sanitized company Company.sanitized File.digest :=
+  (company_eq_or_sanitized_of_reflTransGen
+    ((Relation.ReflTransGen.single step_digest_bank).tail step_bank_bankMemo)).resolve_left
+    (by decide)
+
+-- Client use: no chain of permitted flows takes the first oil company's unsanitized information to
+-- the bank.
+example : ¬Relation.ReflTransGen Step .oilA .bank :=
+  fun h => (company_eq_or_sanitized_of_reflTransGen h).elim (by decide) (by decide)
 
 end Cslib.Security.AccessControl.ChineseWall.SanitizationTests

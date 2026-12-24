@@ -8,7 +8,7 @@ The construction introduces preprocessed randomized encodings: the input and ran
 
 ## Depends on
 
-- [Learning parity with noise over large prime fields with sparse errors](lpn-over-large-fields.md)
+- [Sparse-error LPN over large prime fields](../sparse-error-lpn.md)
 - [Pseudorandom generators in NC0 with polynomial stretch](local-prg.md)
 - [Bilinear groups](../../advanced-encryption-and-pairings/bilinear-groups.md)
 - [Indistinguishability and virtual black-box obfuscation](../../../program-obfuscation/indistinguishability-and-virtual-black-box.md)

@@ -2,6 +2,10 @@
 
 Largest or smallest families of finite sets under intersection, union or containment constraints, and hypergraphs (uniform set systems) studied by Turán, colouring, matching and covering parameters; problems about graphs go to GraphTheory.
 
+- [Hypergraphs](hypergraphs/README.md)
+- [Fixed-size layers of finite set families](fixed-size-layers-of-finite-set-families/README.md)
+- [VC dimension of a finite set family](vc-dimension-of-a-finite-set-family/README.md)
+- [The dual of a finite set family](the-dual-of-a-finite-set-family/README.md)
 - [Intersecting families, Sperner theory and sunflowers](intersecting-families/README.md)
 - [Hypergraph Turán problems](hypergraph-turan/README.md)
 - [Hypergraph colouring, matchings and covers](hypergraph-colouring-matching/README.md)

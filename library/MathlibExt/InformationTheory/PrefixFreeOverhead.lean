@@ -23,7 +23,8 @@ over distinct layers are summable. When $b(k)=\lfloor\log_2(k+1)\rfloor+C$ for a
 number $C$, each lower bound is at least $2^{-C}/(k+1)$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
+Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
+(not read; unverified).
 We require injectivity for an encoding. A prefix-free range alone does not ensure it.
 -/
 
@@ -49,7 +50,8 @@ If every input of every length $k\ge N$ has output length at most $k+b(k)$, then
 $\sum_{k\ge0}2^{-b(k)}$ converges. The length bound is pointwise, not an average over inputs.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
+Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
+(not read; unverified).
 This general budget criterion is a strengthening used to prove the logarithmic obstruction. -/
 theorem summable_of_prefixFree_overhead {E : List Bool → List Bool} (hinj : Function.Injective E)
     (hpf : IsPrefixFree (Set.range E)) (b : ℕ → ℕ) (N : ℕ)
@@ -80,7 +82,8 @@ longer than $k+\lfloor\log_2(k+1)\rfloor+C$. The witness is a worst-case input; 
 probabilities are assumed.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
+Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
+(not read; unverified).
 The coefficient-one bound with arbitrary additive slack is stronger than the exercise. -/
 theorem exists_length_gt_add_log_add_const {E : List Bool → List Bool}
     (hinj : Function.Injective E) (hpf : IsPrefixFree (Set.range E)) (N C : ℕ) :
@@ -105,7 +108,8 @@ codeword is a prefix of another. For every natural threshold $N$, there is an in
 length $k\ge N$ whose encoded length exceeds $k+0.9\log_2 k$. This is a worst-case statement.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
+Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
+(not read; unverified).
 Injectivity makes explicit the lossless meaning of encoding; prefix-freeness of the image
 without injectivity would not imply this conclusion. -/
 theorem exists_length_gt_add_nine_tenths_log {E : List Bool → List Bool}

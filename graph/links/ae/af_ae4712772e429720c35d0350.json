@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/bounded-depth-frege-and-resk/linear-algebra-in-proof-complexity/formula-proof-soundness-and-completeness.md"}], "id": "af_ae4712772e429720c35d0350", "object": [{"location": {"declaration": "Cslib.Logic.ArithmeticProofSystems.pfProves_iff_poly_eq"}}]}

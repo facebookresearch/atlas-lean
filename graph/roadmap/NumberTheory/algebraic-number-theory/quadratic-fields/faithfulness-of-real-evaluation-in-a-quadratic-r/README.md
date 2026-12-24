@@ -9,6 +9,7 @@ If the irrational coefficient $\sqrt d$ could cancel a nonzero difference of rat
 ## Statements
 
 - [Injectivity for a nonnegative nonsquare radicand](injectivity-for-a-nonnegative-nonsquare-radicand.md) — `Zsqrtd.toReal_injective`.
+- [Ring maps from a quadratic ring](ring-maps-from-a-quadratic-ring.md) — evaluation at a chosen square root in a commutative ring.
 
 ## In Mathlib
 

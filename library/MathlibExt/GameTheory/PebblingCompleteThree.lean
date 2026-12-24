@@ -67,8 +67,8 @@ private theorem isP_of_half_total (k : ℕ) (hk : 0 < k) (m : ℕ) (hm : m ≤ 3
     have hiMax := hmax i
     let ℓ := 3 * k - (m + 1)
     have hcap : 3 * k - ℓ = m + 1 := by dsimp [ℓ]; omega
-    obtain ⟨c, hc, hcmax⟩ := pebbling_completeThree_response_lowersMax k ℓ hk
-      (by dsimp [ℓ]; omega) a (by omega) ⟨i, hi⟩ (by simpa only [hcap] using hmax) b hb
+    obtain ⟨c, hc, hcmax⟩ := pebbling_completeThree_response_lowersMax k ℓ a (by omega)
+      (by simpa only [hcap] using hmax) b hb
     obtain ⟨u, v, huv, hu, hbc⟩ := (mem_pebblingMoves _ k b c).1 hc
     have habSum := sum_pebblingStep_add_one k a hij.ne hi
     have hbcSum := sum_pebblingStep_add_one k b huv.ne hu

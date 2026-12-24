@@ -261,7 +261,8 @@ $$
 
 Source: Xue Liang, *Congruences Modulo 512 for the Overpartition Function*, INTEGERS 25 (2025),
 Article A76, Lemma 1, identity (10) (`integers-2025-A76-lem-1`). Identity (9) of the same
-lemma is `ramanujanPsi_three_dissection` (`OverpartitionSpt2CongruencesWanted`). -/
+lemma is `ramanujanPsi_three_dissection` in
+`MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection`. -/
 public theorem eulerFunction_six_cube_nine_six_div_eq (q : ℂ) (hq : ‖q‖ < 1) :
     let E : ℕ → ℂ := fun k => if hk : k = 0 then 1 else
       QPochhammer.qPochhammerInf (q ^ k) (q ^ k)

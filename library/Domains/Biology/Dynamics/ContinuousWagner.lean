@@ -29,6 +29,9 @@ point zero; every trajectory from the cube converges to zero, and for every posi
 and tolerance it passes the viability test for all sufficiently large horizons `Lmax`, while
 any nonzero fixed point requires `(a / 2) ‖W‖₂ ≥ 1`.
 
+No entry bound `W i j ∈ [-1, 1]` (`AdmissibleNetwork W`) is needed for these response,
+contraction, and viability properties.
+
 Source: M. O. Carneiro, C. H. Taubes and D. L. Hartl, "Model transcriptional networks with
 continuously varying expression levels", BMC Evolutionary Biology 11 (2011), 363,
 Background and Methods, Equations (1)–(3), and Results and Discussion,
@@ -545,7 +548,7 @@ continuously varying expression levels", BMC Evolutionary Biology 11 (2011), 363
 Background and Methods, Equations (1)–(3), and Results and Discussion,
 https://doi.org/10.1186/1471-2148-11-363. -/
 public theorem continuousWagner_development_and_viability (N : ℕ) (hN : 0 < N)
-    (a : ℝ) (ha : 0 < a) (W : Matrix (Fin N) (Fin N) ℝ) (hW : AdmissibleNetwork W) :
+    (a : ℝ) (ha : 0 < a) (W : Matrix (Fin N) (Fin N) ℝ) :
     (∀ x, response a x = Real.tanh (a * x / 2)) ∧
     (∀ x, response a (-x) = -response a x) ∧
     StrictMono (response a) ∧
@@ -567,7 +570,6 @@ public theorem continuousWagner_development_and_viability (N : ℕ) (hN : 0 < N)
     (∀ S ∈ expressionCube N, Function.IsFixedPt (development a W) S → S ≠ 0 →
       1 ≤ (a / 2) * ‖Matrix.toEuclideanCLM (n := Fin N) (𝕜 := ℝ) W‖)
     := by
-  have _ := hW
   have hresp_tanh : ∀ x, response a x = Real.tanh (a * x / 2) := response_eq_tanh a
   have hresp_neg : ∀ x, response a (-x) = -response a x := response_neg a
   have hmono : StrictMono (response a) := strictMono_response a ha

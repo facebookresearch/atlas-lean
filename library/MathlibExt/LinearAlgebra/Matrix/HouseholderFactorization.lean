@@ -216,8 +216,6 @@ theorem norm_toLp_comp_natAdd {k d : ℕ} (u : Fin (k + d) → ℝ)
   have hz (i : Fin k) : u (Fin.castAdd d i) = 0 := hs _ i.isLt
   simp [hz]
 
-@[deprecated (since := "2026-12-03")] alias norm_trailingNormal := norm_toLp_comp_natAdd
-
 /-- For any real vector `u`, restricting `I - 2uuᵀ` to its last `d` rows and columns gives the
 same formula with `u` restricted to its last `d` coordinates. -/
 theorem householderMatrix_submatrix_natAdd {k d : ℕ} (u : Fin (k + d) → ℝ) :
@@ -225,9 +223,6 @@ theorem householderMatrix_submatrix_natAdd {k d : ℕ} (u : Fin (k + d) → ℝ)
       householderMatrix (u ∘ Fin.natAdd k : Fin d → ℝ) := by
   ext i j
   simp [householderMatrix, Matrix.one_apply, vecMulVec_apply, Function.comp_def]
-
-@[deprecated (since := "2026-12-03")] alias householderMatrix_trailingBlock :=
-  householderMatrix_submatrix_natAdd
 
 private theorem run_products {k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {us : List (Fin m → ℝ)}
     (hr : IsHouseholderRun k A us) :

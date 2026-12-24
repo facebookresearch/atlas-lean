@@ -320,11 +320,11 @@ lemma thresholdErrorFormula_half_zero (a σ : ℝ) (hσ : 0 < σ) :
     thresholdErrorFormula (1 / 2) a σ 0 = cdf (gaussianReal 0 1) (-a / σ) := by
   exact formula_zero_eq (1 / 2) a σ
 
-/-- **BPSK sign-detector error.** Equiprobable labels `±1`, amplitude `a ≥ 0`, noise
-`N(0, σ^2)` independent of the label, `σ > 0`: the sign detector errs with probability
-`Φ(-a / σ)`, where `Φ = cdf (gaussianReal 0 1)`. -/
+/-- **BPSK sign-detector error.** Equiprobable labels `±1`, real amplitude `a` (dropping
+`a ≥ 0` is derived here), noise `N(0, σ^2)` independent of the label, `σ > 0`: the sign detector
+errs with probability `Φ(-a / σ)`, where `Φ = cdf (gaussianReal 0 1)`. -/
 theorem prob_signError_eq_cdf_neg_div (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (S : Ω → ℤ) (Nz : Ω → ℝ) (a σ : ℝ) (ha : 0 ≤ a)
+    [IsProbabilityMeasure P] (S : Ω → ℤ) (Nz : Ω → ℝ) (a σ : ℝ)
     (hσ : 0 < σ) (hSmeas : Measurable S) (hSval : ∀ ω, S ω = 1 ∨ S ω = -1)
     (hprior : P.real {ω | S ω = 1} = 1 / 2)
     (hN : HasLaw Nz (gaussianReal 0 (σ ^ 2).toNNReal) P) (hindep : IndepFun S Nz P) :
@@ -335,12 +335,12 @@ theorem prob_signError_eq_cdf_neg_div (Ω : Type*) [MeasurableSpace Ω] (P : Mea
 
 /-- The same error in `Q` form: `Φ(-a / σ) = Q(a / σ)`. -/
 lemma prob_signError_eq_gaussianQ_div (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (S : Ω → ℤ) (Nz : Ω → ℝ) (a σ : ℝ) (ha : 0 ≤ a)
+    [IsProbabilityMeasure P] (S : Ω → ℤ) (Nz : Ω → ℝ) (a σ : ℝ)
     (hσ : 0 < σ) (hSmeas : Measurable S) (hSval : ∀ ω, S ω = 1 ∨ S ω = -1)
     (hprior : P.real {ω | S ω = 1} = 1 / 2)
     (hN : HasLaw Nz (gaussianReal 0 (σ ^ 2).toNNReal) P) (hindep : IndepFun S Nz P) :
     P.real (signErrorEvent Ω a S Nz) = gaussianQ (a / σ) := by
-  rw [prob_signError_eq_cdf_neg_div Ω P S Nz a σ ha hσ hSmeas hSval hprior hN hindep]
+  rw [prob_signError_eq_cdf_neg_div Ω P S Nz a σ hσ hSmeas hSval hprior hN hindep]
   have hneg : -a / σ = -(a / σ) := by ring
   rw [hneg, cdf_neg_eq_gaussianQ]
 
@@ -367,7 +367,7 @@ theorem prob_signError_eq_gaussianQ_sqrt_two_bitEnergy_div (Ω : Type*)
     (hprior : P.real {ω | S ω = 1} = 1 / 2)
     (hN : HasLaw Nz (gaussianReal 0 (σ ^ 2).toNNReal) P) (hindep : IndepFun S Nz P) :
     P.real (signErrorEvent Ω a S Nz) = gaussianQ (Real.sqrt (2 * bitEnergy a / N0)) := by
-  rw [prob_signError_eq_gaussianQ_div Ω P S Nz a σ ha hσ hSmeas hSval hprior hN hindep,
+  rw [prob_signError_eq_gaussianQ_div Ω P S Nz a σ hσ hSmeas hSval hprior hN hindep,
     div_eq_sqrt_two_bitEnergy_div a σ N0 ha hσ hN0 hvar]
 
 /-- Boundary case `a = 0`: the amplitudes coincide but labels still differ, and the
@@ -378,7 +378,7 @@ lemma prob_signError_eq_half_of_amplitude_zero (Ω : Type*) [MeasurableSpace Ω]
     (hprior : P.real {ω | S ω = 1} = 1 / 2)
     (hN : HasLaw Nz (gaussianReal 0 (σ ^ 2).toNNReal) P) (hindep : IndepFun S Nz P) :
     P.real (signErrorEvent Ω 0 S Nz) = 1 / 2 := by
-  rw [prob_signError_eq_cdf_neg_div Ω P S Nz 0 σ le_rfl hσ hSmeas hSval hprior hN
+  rw [prob_signError_eq_cdf_neg_div Ω P S Nz 0 σ hσ hSmeas hSval hprior hN
     hindep]
   have h0 : (-0 : ℝ) / σ = 0 := by simp
   rw [h0, cdf_gaussianReal_zero]

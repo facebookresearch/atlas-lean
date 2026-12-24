@@ -51,4 +51,26 @@ public theorem sum_gcd_regular_residues {n : ℕ} (hn : 0 < n) :
   by_cases h : d.Coprime (n/d) <;> simp [F, Nat.mem_unitaryDivisors, Nat.dvd_of_mem_divisors hd,
     hn.ne', h, mul_comm]
 
+open scoped Classical in
+/-- **Gcd sum over regular residues, including zero.** For every $n \in \mathbb{N}$,
+$$
+\sum_{\substack{0 \le a < n \\ \exists x \in \mathbb{Z}:\ a^2 x \equiv a \pmod n}} \gcd(n,a)
+= \sum_{d \parallel n} d\,\varphi(n/d),
+$$
+where $d \parallel n$ means that $d$ is a positive
+divisor of $n$ with $\gcd(d,n/d)=1$, and $\varphi$ is Euler's totient function. For $n=0$ the
+range $0 \le a < n$ is empty, and $0$ has no unitary divisors under the convention used here.
+Both sums are therefore zero.
+
+Source: [L. Tóth, *A Survey of Gcd-Sum Functions* (§5.4, (69)–(70), p. 15)][toth2010gcdsum]
+for the positive-$n$ identity with representatives $1 \le a \le n$. The $n=0$ case is an
+extension proved here. -/
+public theorem sum_gcd_regular_residues_eq_sum_unitaryDivisors {n : ℕ} :
+    (∑ a ∈ (range n).filter (fun a : ℕ => ∃ x : ℤ, (a : ℤ)^2 * x ≡ a [ZMOD (n : ℤ)]),
+      n.gcd a) = ∑ d ∈ n.unitaryDivisors, d * (n/d).totient := by
+  by_cases h : n = 0
+  · subst n
+    simp
+  · exact sum_gcd_regular_residues (Nat.pos_of_ne_zero h)
+
 end Nat

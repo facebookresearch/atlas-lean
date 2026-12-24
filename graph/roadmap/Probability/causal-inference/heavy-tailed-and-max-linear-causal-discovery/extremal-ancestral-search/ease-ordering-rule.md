@@ -1,12 +1,12 @@
 # The greedy EASE ordering rule
 
-Let $V=\{1,\ldots,p\}$ with $p\ge2$, and let $C=(C_{ji})_{j,i\in V}$ be a real score matrix, with entry $C_{ji}$ read **from** $j$ **into** $i$. Start with all vertices unchosen. For a set $U\subseteq V$ of at least two unchosen vertices, assign each $i\in U$ the score
+Let $p$ be a natural number, let $V=\{0,\ldots,p-1\}$, and let $C=(C_{ji})_{j,i\in V}$ be a real matrix with rows and columns indexed by $V$, whose entry $C_{ji}$ is read **from** $j$ **into** $i$. For a set $U\subseteq V$ with at least two elements and a vertex $i\in U$, write
 
 $$
 M_i(U)=\max_{j\in U\setminus\{i\}}C_{ji}.
 $$
 
-Select any minimizer of $M_i(U)$, record it next in the order, and remove it from $U$. Append the last remaining vertex without computing a maximum over the empty set. The output is the permutation $\pi:V\to\{1,\ldots,p\}$ that sends each vertex to its selection position. A fixed choice among tied minimizers makes the rule single-valued. The diagonal entries of $C$ do not enter the rule.
+Let $\pi$ be a permutation of $V$, read as sending each vertex to the position at which it is chosen. For each position $k\in\{0,\ldots,p-1\}$, let $U_k=\{v\in V:\pi(v)\ge k\}$ be the set of vertices not chosen before position $k$. Then $\pi$ is an output of the greedy ordering rule of extremal ancestral search (EASE) for $C$ when $p\ge2$ and, at every position $k$ at which $U_k$ has at least two elements, the vertex $\pi^{-1}(k)$ chosen at that position minimizes $M_i(U_k)$ over $i\in U_k$. A position at which a single vertex remains carries no condition.
 
 ## Sources
 

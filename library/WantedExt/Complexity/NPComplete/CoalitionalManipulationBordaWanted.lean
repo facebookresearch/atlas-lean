@@ -50,15 +50,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
+`CSLibExt.Complexity.NPComplete.CoalitionalManipulationBordaMemNP` proves membership in
+`Cslib.Complexity.NP`. This module asks for a polynomial-time many-one reduction from PARTITION
+(`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`) to establish NP-hardness.
 -/
-
-/-- **CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for Borda with three candidates belongs to
-NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted coalitionalManipulationBorda_mem_NP :
-    coalitionalManipulationBordaDec ∈ Cslib.Complexity.NP
 
 /-- **PARTITION reduces to CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for Borda with three
 candidates.** The reduction is polynomial-time and preserves the decision on every bit string.

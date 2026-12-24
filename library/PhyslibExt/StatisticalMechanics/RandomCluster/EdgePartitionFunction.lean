@@ -1443,7 +1443,7 @@ private lemma ecz_edgeFE_dyadic_almostMono (hd : 1 ≤ d) (s : ℝ)
     have hstep := bxt_perVolume_doubling_step (a := ecz_u d s (agl_K j))
       (A := ecz_u d s (agl_K (j + 1))) (e := agl_E d (agl_K j)) (E := agl_E d (agl_K (j + 1)))
       (K := (2 : ℝ) ^ d) (c := c) (i := I j)
-      (hEpos j) (hEpos (j + 1)) hc0 (hInn j) (hudbl j) (hEdge j)
+      (hEpos j) (hEpos (j + 1)) (hudbl j) (hEdge j)
     have hl2 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
     obtain ⟨hfLower, hfUpper⟩ := ecz_f_bounds hd s (agl_K j) (agl_K_pos j) (hbox j)
     rw [ecz_f, ← agl_E] at hfLower hfUpper

@@ -16,9 +16,9 @@ open MetaMathlibExt
 
 -- The first admissible index has positive correction, and the next has negative correction.
 example : fineNumber 2 = 1 := by
-  rw [fineNumber_eq_half_neg_one_pow_add_sum 2 (by decide)]
+  rw [fineNumber_eq_half_neg_one_pow_add_sum 2]
   decide +kernel
 
 example : fineNumber 3 = 2 := by
-  rw [fineNumber_eq_half_neg_one_pow_add_sum 3 (by decide)]
+  rw [fineNumber_eq_half_neg_one_pow_add_sum 3]
   decide +kernel

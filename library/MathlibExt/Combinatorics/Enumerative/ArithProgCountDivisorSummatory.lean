@@ -221,16 +221,18 @@ private lemma card_apData (n : ℕ) :
     have : m + 1 - j * d + j * d - 1 = m := by omega
     rw [this]
 
-set_option linter.unusedVariables false in
-/-- **Counting arithmetic progressions in $\{1, \dots, n\}$.** For every integer $n \ge 1$, the
+/-- **Counting arithmetic progressions in $\{1, \dots, n\}$.** For every natural number $n$,
+the
 number of subsets $S \subseteq \{1, \dots, n\}$ with $|S| \ge 2$ that are arithmetic progressions,
 that is, $S = \{a, a + d, \dots, a + (|S| - 1)d\}$ for some natural numbers $a$ and $d \ge 1$,
 equals $\sum_{m=0}^{n-1} D(m)$, where $D(m) = \sum_{k=1}^{m} \lfloor m/k \rfloor$ (A078567,
 A006218).
 
 Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 5 (`jis-2026-26.1.8-thm-5`). -/
-theorem ncard_arithProg_eq_sum_divisorSummatory (n : ℕ) (hn : 1 ≤ n) :
+(2026), Article 26.1.8, Theorem 5 (`jis-2026-26.1.8-thm-5`).
+The source states it for $n \ge 1$; the case $n = 0$, where both sides are $0$, is derived
+here. -/
+theorem ncard_arithProg_eq_sum_divisorSummatory (n : ℕ) :
     {S : Finset ℕ | S ⊆ Finset.Icc 1 n ∧ 2 ≤ S.card ∧
         ∃ a d : ℕ, 1 ≤ d ∧ (S : Set ℕ).IsAPOfLengthWith S.card a d}.ncard =
       ∑ m ∈ Finset.range n, ∑ k ∈ Finset.Icc 1 m, m / k := by

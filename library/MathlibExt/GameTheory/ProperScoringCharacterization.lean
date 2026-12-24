@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Analysis.Convex.Function
 public import MathlibExt.GameTheory.ProperScoring
+import Mathlib.Analysis.Convex.Between
 
 /-!
 # Convex characterization of real-valued proper scoring rules
@@ -188,34 +189,18 @@ private theorem convexOn_diag_of_isProper (X : Type*) [Fintype X]
   exact add_le_add (mul_le_mul_of_nonneg_left hle1 ha)
     (mul_le_mul_of_nonneg_left hle2 hb)
 
-/-- A positive mixture of two distinct points differs from each. -/
-private theorem mixture_ne_of_ne (X : Type*)
+/-- A positive mixture of two distinct points differs from each: for functions `x ≠ y` from
+`X` to `ℝ` and reals `a, b > 0` with `a + b = 1`, the mixture `a • x + b • y` is neither `x` nor
+`y`. The mixture lies on the open segment from `x` to `y`, so Mathlib's
+`sbtw_iff_mem_image_Ioo_and_ne` makes it strictly between them (`Sbtw`), which includes that it
+differs from both endpoints. -/
+theorem mixture_ne_of_ne (X : Type*)
     (x y : X → ℝ) (hxy : x ≠ y)
     (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
     a • x + b • y ≠ x ∧ a • x + b • y ≠ y := by
-  constructor
-  · intro hcon
-    apply hxy
-    funext i
-    have hi := congrFun hcon i
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hi
-    have ha1 : a = 1 - b := by linarith [hab]
-    have hexpand : (1 - b) * x i = x i - b * x i := by ring
-    rw [ha1, hexpand] at hi
-    have hmul : b * y i = b * x i := by linarith [hi]
-    have hb0 : b ≠ 0 := ne_of_gt hb
-    exact (mul_left_cancel₀ hb0 hmul).symm
-  · intro hcon
-    apply hxy
-    funext i
-    have hi := congrFun hcon i
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hi
-    have hb1 : b = 1 - a := by linarith [hab]
-    have hexpand : (1 - a) * y i = y i - a * y i := by ring
-    rw [hb1, hexpand] at hi
-    have hmul : a * x i = a * y i := by linarith [hi]
-    have ha0 : a ≠ 0 := ne_of_gt ha
-    exact mul_left_cancel₀ ha0 hmul
+  have hm : a • x + b • y ∈ openSegment ℝ x y := ⟨a, b, ha, hb, hab, rfl⟩
+  rw [openSegment_eq_image_lineMap] at hm
+  exact (sbtw_iff_mem_image_Ioo_and_ne.mpr ⟨hm, hxy⟩).2
 
 /-- For a strictly proper rule on a finite outcome type, under a probability-distribution
 belief `p`, every probability-distribution report `q ≠ p` scores strictly below truthful

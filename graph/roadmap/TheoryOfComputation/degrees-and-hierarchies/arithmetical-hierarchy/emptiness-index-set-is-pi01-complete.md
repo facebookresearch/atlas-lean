@@ -12,16 +12,6 @@ $$
 
 is $\Pi^0_1$-m-complete (Proposition 40.1 of the notes).
 
-## Depends on
-
-- [The arithmetical class $\Pi_n$](is-pi.md)
-- [Codes with empty domain](../../computability/undecidable-properties-of-programs/emptiness-and-equivalence-problems-for-programs/empty-code.md)
-
-## Proof depends on
-
-- [Parametrized s-m-n theorem](../../computability/exists-computable-code.md)
-- [Emptiness is co-recognizable](../../computability/undecidable-properties-of-programs/emptiness-and-equivalence-problems-for-programs/tm2-co-recognizable-empty.md)
-
 ## Sources
 
 - Arnold W. Miller, *Lecture Notes in Computability Theory*, lecture notes for Math 773, University of Wisconsin–Madison, version of December 3, 2008; read in the [open-access copy](https://people.math.wisc.edu/~awmille1/old/m773-07/cmpthy.pdf): Section 40 ("EMP, TOT, FIN, and REC"), Proposition 40.1 and its proof.

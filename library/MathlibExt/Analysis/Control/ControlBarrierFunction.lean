@@ -119,8 +119,9 @@ private theorem minimizes_halfSpace {U : Type*} [NormedAddCommGroup U] [InnerPro
       linarith [hgap ha v hv, sq_nonneg ‖v - p‖]⟩
 
 /-- **Control barrier functions keep the safe set forward invariant and give a minimal safety
-filter.** Let `E` and `U` be finite-dimensional real inner product spaces, `D ⊆ E` be open, and
-`f : E → E` and `g : E → (U →L[ℝ] E)` be locally Lipschitz on `D`. Let `h : E → ℝ` be `C¹` on `D`
+filter.** Let `E` be a real inner product space, `U` be a finite-dimensional real inner product
+space, `D ⊆ E` be open, and `f : E → E` and `g : E → (U →L[ℝ] E)` be vector-field components.
+Let `h : E → ℝ` be `C¹` on `D`
 and `α : ℝ → ℝ` be strictly increasing with `α(0) = 0`. An input `u` is admissible at `x` if
 $Dh(x)(f(x)+g(x)u) \ge -\alpha(h(x))$. Write $C = \{x \in D : h(x) \ge 0\}$.
 
@@ -136,13 +137,14 @@ $Dh(x)(f(x)+g(x)u) \ge -\alpha(h(x))$. Write $C = \{x \in D : h(x) \ge 0\}$.
 
 See Ames, Coogan, Egerstedt, Notomista, Sreenath and Tabuada, *Control Barrier Functions: Theory
 and Applications*, ECC 2019, §II, Definitions 1–2, (10), Theorem 2 (safety only), and (CBF-QP).
-The comparison needs neither Lipschitz continuity of `α` nor a nonvanishing boundary gradient,
-and does not address regularity of the pointwise filter. -/
+The comparison needs neither Lipschitz continuity of `α`, `f` or `g`, nor a finite-dimensional
+state space, nor a nonvanishing boundary gradient, and does not address regularity of the
+pointwise filter. -/
 theorem control_barrier_forward_invariant_and_filter
-    {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U]
     {D : Set E} (hD : IsOpen D) {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ}
-    {α : ℝ → ℝ} (_hf : LocallyLipschitzOn D f) (_hg : LocallyLipschitzOn D g)
+    {α : ℝ → ℝ}
     (hh : ContDiffOn ℝ 1 h D) (hα : StrictMono α) (hα₀ : α 0 = 0) :
     let C := {x ∈ D | 0 ≤ h x}
     let K := fun x ↦ {u : U | -α (h x) ≤ fderiv ℝ h x (f x + g x u)}

@@ -446,6 +446,13 @@ Peña, Nilsson, Björkegren and Tegnér's Theorem 5 (second claim) assumes only 
 transitivity of the joint law and concludes them for the conditional laws; the positivity of the
 joint law is assumed here and that of the conditional laws is derived here.
 
+Source claims: Peña, Nilsson, Björkegren and Tegnér note that the assumption that the conditional
+laws share their conditional independencies cannot be dropped, since context-specific
+independencies may violate composition or weak transitivity. Their example is the law of four
+binary variables $X$, $Y$, $W$, $Z$ in which $X$, $Y$ and $W$ are independent fair bits and $Z$ is
+the exclusive or of $X$ and $Y$ when $W = 0$ and their inclusive or when $W = 1$: the joint law
+satisfies composition, but its conditional law given $W = 0$ does not (Section 4, p. 5).
+
 Source: J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, *Identifying the relevant nodes
 without learning the model*, Proceedings of the Twenty-Second Conference on Uncertainty in
 Artificial Intelligence (UAI 2006), Theorem 5, second claim (arXiv:1206.6847v1, Section 4,

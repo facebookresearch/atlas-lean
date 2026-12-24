@@ -39,7 +39,7 @@ Lebesgue measure of $x\mapsto\mu((x,x+c])$ equals $\max(c,0)\mu(\mathbb R)$ in t
 nonnegative reals. When $c\le0$ every window is empty, even if the total mass is infinite.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.13, p. 99, hint p. 434. -/
+Exercise 11.13, p. 99, hint p. 434 (not read; unverified). -/
 theorem lintegral_sliding_window_mass (μ : Measure ℝ) [SFinite μ] (c : ℝ) :
     (∫⁻ x : ℝ, μ (Ioc x (x + c))) = ENNReal.ofReal c * μ univ := by
   calc
@@ -80,7 +80,7 @@ real $c$, the difference $F(x+c)-F(x)$ is integrable over the line against Lebes
 and its integral equals $c\mu(\mathbb R)$, including for negative shifts.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.13, p. 99, hint p. 434. -/
+Exercise 11.13, p. 99, hint p. 434 (not read; unverified). -/
 theorem integral_cumulative_increment (μ : Measure ℝ) [IsFiniteMeasure μ] (c : ℝ) :
     Integrable (fun x ↦ F μ (x + c) - F μ x) ∧
       (∫ x, F μ (x + c) - F μ x) = c * μ.real univ := by
@@ -100,7 +100,7 @@ $F(x)=\mu(({-\infty},x])$, then the integral of $|F(x+c)-F(x)|$ over $x\in\mathb
 to Lebesgue measure (Mathlib's Bochner integral) equals $|c|\mu(\mathbb R)$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.13, p. 99. -/
+Exercise 11.13, p. 99 (not read; unverified). -/
 theorem integral_abs_cumulative_increment (μ : Measure ℝ) [IsFiniteMeasure μ] (c : ℝ) :
     (∫ x, |F μ (x + c) - F μ x|) = |c| * μ.real univ := by
   have hm : Monotone (F μ) := fun _ _ h ↦ measureReal_mono (Iic_subset_Iic.mpr h)

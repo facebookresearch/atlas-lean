@@ -8,14 +8,6 @@ $$
 
 the ordered solutions with the same pair of squares $(\xi^2,\eta^2)$ are precisely the four distinct pairs $(\epsilon\xi,\delta\eta)$ with $\epsilon,\delta\in\{-1,1\}$.
 
-## Depends on
-
-- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-- [Diagonalization of quadratic forms](../../../../LinearAlgebra/bilinear-and-quadratic-forms/diagonalization-of-quadratic-forms.md)
-
 ## Sources
 
 - Albrecht Pfister and Claus Scheiderer, "An elementary proof of Hilbert's theorem on ternary quartics", Journal of Algebra 371 (2012), 1–25, doi:10.1016/j.jalgebra.2012.07.042; arXiv:1009.3144v1, §2.7, p. 8.

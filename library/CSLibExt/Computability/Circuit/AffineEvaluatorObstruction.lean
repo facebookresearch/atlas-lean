@@ -32,7 +32,8 @@ $\mathrm{none}$ denotes the two-input XOR gate: it returns one precisely when it
 are different. A symbol $\mathrm{some}(b)$ for a bit $b$ reads no wires and returns $b$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The interpretation of binary XOR and the two
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The interpretation of binary XOR and the two
 literal gates is defined here. -/
 @[expose] public def xorWithConstants : Interpretation XB Bool
   | none, v => v (0 : Fin 2) ^^ v (1 : Fin 2)
@@ -75,7 +76,8 @@ there is a bit $b$ such that, at every data word $x$, the output on $(p,x)$ is t
 $(q,x)$ XOR $b$. The program words do not vary with $x$; neither needs to encode a valid program.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The pointwise complement-or-agreement
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The pointwise complement-or-agreement
 relation between two program slices is proved here. -/
 public theorem program_slices {k n m : ℕ} (c : Circuit XB (k + n) m) (o : Fin m)
     (p q : Fin k → Bool) : ∃ b : Bool, ∀ x : Fin n → Bool,
@@ -124,7 +126,8 @@ only at $(1,1)$, the output is wrong on exactly one or exactly three settings. I
 its error probability is at least $1/4$ for a uniformly chosen pair, for every fixed program.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The odd disagreement count on each two-bit
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The odd disagreement count on each two-bit
 face for NAND is proved here. -/
 public theorem nand_face_errors {k n m : ℕ} (c : Circuit XB (k + n) m) (o : Fin m)
     (p : Fin k → Bool) (base : Fin n → Bool) (i j : Fin n) (hij : i ≠ j) :
@@ -153,7 +156,8 @@ of the $2^{2+t}$ data words are errors. Thus even after fixing the program, unif
 data cannot give success probability greater than $3/4$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The quarter-error lower bound for each fixed
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The quarter-error lower bound for each fixed
 program word is proved here. -/
 public theorem nand_slice_error_count {k t m : ℕ} (c : Circuit XB (k + (2 + t)) m)
     (o : Fin m) (p : Fin k → Bool) :
@@ -197,7 +201,8 @@ and data gives the wrong bit. In fact a single NAND gate suffices; unused data p
 No behavior is required on words outside the encoder's image.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The obstruction for data-independent
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The obstruction for data-independent
 descriptions and a bounded NAND program is proved here. -/
 public theorem bounded_nand_obstruction {k n s : ℕ} (hn : 2 ≤ n) (hs : 1 ≤ s)
     (encode : (P : Circuit NB n 1) → P.size ≤ s → Fin k → Bool) (c : Circuit XB (k + n) 1) :
@@ -245,7 +250,8 @@ errs on at least $2^t$ data words. The witness uses $t$ irrelevant gates to read
 then designates its last gate, the NAND of the first two inputs.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The obstruction with no unused data pins is
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The obstruction with no unused data pins is
 proved here. -/
 public theorem all_pins_nand_obstruction {k t s : ℕ} (hs : t + 1 ≤ s)
     (encode : (P : Circuit NB (2 + t) 1) → P.size ≤ s → Fin k → Bool)

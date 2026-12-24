@@ -31,16 +31,13 @@ open Complex
 
 namespace MathlibExt.Analysis.Complex.ResidueTheoremWanted
 
--- The circle-integrability hypotheses are part of the stated theorem but are not needed
--- for the proof: the curve-integral and annulus arguments below use only differentiability.
-set_option linter.unusedVariables false in
 /--
 **Residue theorem on a disc.** Let $c\in\mathbb{C}$ and $R>0$, and let $S$ be a finite set of
 points of the open disc $\{z:|z-c|<R\}$. For each $s\in S$ let $r_s>0$ be such that the closed
 disc $\{z:|z-s|\le r_s\}$ lies in $\{z:|z-c|<R\}$ and contains no point of $S$ other than $s$.
-Let $f:\mathbb{C}\to\mathbb{C}$ be complex differentiable on $\{z:|z-c|\le R\}\setminus S$ and
-integrable on the circle $|z-c|=R$ and on each circle $|z-s|=r_s$. Then, with all circles
-oriented counterclockwise,
+Let $f:\mathbb{C}\to\mathbb{C}$ be complex differentiable on $\{z:|z-c|\le R\}\setminus S$ (hence
+continuous and circle-integrable on the boundary circle and every small circle around $s \in S$).
+Then, with all circles oriented counterclockwise,
 $$\oint_{|z-c|=R} f(z)\,dz=\sum_{s\in S}\oint_{|z-s|=r_s} f(z)\,dz.$$
 
 Each integral on the right is $2\pi i$ times the residue of $f$ at $s$.
@@ -55,9 +52,7 @@ public theorem residueTheorem_closedBall
     (hS : ∀ s ∈ S, s ∈ Metric.ball c R)
     (hrad : ∀ s ∈ S, 0 < rad s ∧ Metric.closedBall s (rad s) ⊆ Metric.ball c R ∧
       ∀ s' ∈ S, s' ≠ s → s' ∉ Metric.closedBall s (rad s))
-    (hf : DifferentiableOn ℂ f (Metric.closedBall c R \ ↑S))
-    (hint : CircleIntegrable f c R)
-    (hintS : ∀ s ∈ S, CircleIntegrable f s (rad s)) :
+    (hf : DifferentiableOn ℂ f (Metric.closedBall c R \ ↑S)) :
     (∮ z in C(c, R), f z) = ∑ s ∈ S, ∮ z in C(s, rad s), f z := by
   classical
   have hex : ∀ T : Finset ℂ, (∀ s ∈ T, s ∈ Metric.ball c R) →

@@ -14,10 +14,6 @@ public import MathlibExt.Computability.Complexity
 /-!
 # COUPLED-TASK SCHEDULING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.CoupledTaskSchedulingWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`.
-
 The problem `1 | (a_j, L_j, b_j) | C_max` of Orman and Potts (1997). A coupled-task job `j`
 consists of two operations that must be processed on a single machine in a fixed order: a
 first operation of length `a_j`, and a second operation of length `b_j` that starts exactly

@@ -59,10 +59,9 @@ private theorem coeff_expand_pentagonal_mul (A : ℤ⟦X⟧) (n : ℕ) :
 end ramanujanTau_succ_modEq_pentagonal_tau_seven
 
 open ramanujanTau_succ_modEq_pentagonal_tau_seven in
-set_option linter.unusedVariables false in
 /-- **Ramanujan's $\tau$ modulo $17$ via $\tau_7$.** Let $\tau = \tau_{24}$ be Ramanujan's tau
 function, where $\tau_k$ is the generalized tau function, and let $P(r) = r(3r - 1)/2$ for
-integers $r$. For every integer $n \ge 1$,
+integers $r$. For every natural number $n$,
 $$\tau(n + 1) \equiv \sum_{17P(r) \le n} (-1)^r \tau_7(n - 17P(r) + 1) \pmod{17},$$
 the sum running over all integers $r$ with $17P(r) \le n$.
 
@@ -73,8 +72,9 @@ which follows from Definition 1.1 and is used in the proof.
 
 Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
 Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 11 (`integers-2024-A39-thm-11`). -/
-public theorem ramanujanTau_succ_modEq_pentagonal_tau_seven (n : ℕ) (hn : 0 < n) :
+Article A39, Theorem 11 (`integers-2024-A39-thm-11`).
+The source states the congruence for $n \ge 1$; the case $n = 0$ is derived here. -/
+public theorem ramanujanTau_succ_modEq_pentagonal_tau_seven (n : ℕ) :
     generalizedTau 24 (n + 1) ≡
       ∑ r ∈ Finset.Icc (-(n : ℤ)) n,
         if 17 * pentagonal r ≤ n then

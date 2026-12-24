@@ -33,7 +33,7 @@ $f_n$ such that for every integrable real $g$, all products $f_n g$ are integrab
 integrals tend to zero, yet $f_n$ does not converge to zero in measure.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §10.2,
-Exercise 10.8, p. 88, hint p. 433. -/
+Exercise 10.8, p. 88, hint p. 433 (not read; unverified). -/
 theorem exists_vanishing_integral_tests_not_tendstoInMeasure :
     ∃ f : ℕ → ℕ → ℝ, (∀ n, Measurable (f n)) ∧
       (∀ g : ℕ → ℝ, Integrable g Measure.count →
@@ -71,7 +71,7 @@ measurable set of finite measure, $f_n$ converges to zero in the restricted meas
 finiteness of the whole space is required.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §10.2,
-Exercise 10.8, p. 88. -/
+Exercise 10.8, p. 88 (not read; unverified). -/
 theorem tendstoInMeasure_restrict_of_nonneg_integral_tests {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {f : ℕ → X → ℝ} (hn : ∀ n, 0 ≤ᵐ[μ] f n)
     (h : ∀ g : X → ℝ, Integrable g μ → (∀ n, Integrable (fun x ↦ f n x * g x) μ) ∧

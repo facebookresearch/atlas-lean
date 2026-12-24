@@ -21,7 +21,7 @@
 
 - [Union bound on invalid observations with unequal budgets](measure-bi-union-invalid-event-le-sum.md)
 - [Capped union bound on any invalid synchronizer observation](any-invalid-measure-le-min-one-sum.md)
-- [Capped union bound for equal budgets, $\min(1, N c\, e^{-b/\tau})$](measure-bi-union-invalid-event-le-min-on.md)
+- [Capped union bound for equal budgets, $\min(1, N \max(c\, e^{-b/\tau}, 0))$](measure-bi-union-invalid-event-le-min-on.md)
 
 ## An empty index set and a mid-band voltage
 

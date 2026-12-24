@@ -1,21 +1,15 @@
 # MultiXcan joint regression on principal components of predicted expression
 
-For one gene, let $W_j = (w_{aj})_a$ be the SNP weights of an expression-prediction model for tissue $j = 1, \dots, p$, let $X$ be the $n \times m$ genotype matrix of a GWAS, and let $t_j$ be the standardized predicted expression $\tilde t_j = X W_j$. With the centered phenotype $y \in \mathbb R^n$ and $T = (t_1, \dots, t_p)$, the **joint model** is
+Let $n, p \ge 0$ be integers, $T$ a real $n \times p$ matrix and $y \in \mathbb R^n$. In MultiXcan, for one gene, the column $t_j$ of $T$ is the standardized predicted expression of the gene in tissue $j = 1, \dots, p$ for $n$ individuals, and $y$ is the phenotype.
 
-$$y = \sum_{j=1}^{p} t_j g_j + e = T g + e, \qquad e \sim (0, \sigma_e^2 I_n). \tag{2}$$
+Let $\lambda_1, \dots, \lambda_p$ be the eigenvalues of $T^\top T$ and $v_1, \dots, v_p$ a fixed orthonormal basis of $\mathbb R^p$ of corresponding eigenvectors, so that $T^\top T = \sum_i \lambda_i v_i v_i^\top$. Component $i$ is **retained** when $\lambda_j < 30\lambda_i$ for every $j$, that is, when $\lambda_i > 0$ and $\lambda_{\max}/\lambda_i < 30$, with $\lambda_{\max}$ the largest eigenvalue. Let $R$ be the set of retained components, $k$ its size, and $s_i = T v_i$ the principal-component score of component $i$.
 
-Because eQTLs are shared across tissues, $T^\top T$ is often nearly singular. MultiXcan therefore takes the eigendecomposition $T^\top T = \sum_i \lambda_i v_i v_i^\top$ and keeps only the components with condition number $\lambda_{\max}/\lambda_i < 30$. It regresses $y$ on the retained principal-component scores $T v_i$ and tests $H_0$: all retained coefficients are zero with the usual $F$-test on $k$ and $n - k - 1$ degrees of freedom, where $k$ is the number of retained components. Significance is assessed at a Bonferroni threshold over genes (one test per gene instead of one per gene–tissue pair).
+MultiXcan compares the regression of $y$ on an intercept and the retained scores with the intercept-only regression. Let $X$ be the $n \times (k + 1)$ design whose columns are the vector $\mathbf 1$ of ones and the scores $s_i$, $i \in R$, and $X_0 = \mathbf 1$ the $n \times 1$ design of the intercept-only model. For a design $Z$, let $\mathrm{RSS}(Z) = \|y - Z\hat\beta_Z\|^2$, where $\hat\beta_Z = (Z^\top Z)^{-1} Z^\top y$, with $(Z^\top Z)^{-1}$ read as $0$ when $Z^\top Z$ is singular. The **MultiXcan $F$ statistic** is
 
-**Joint estimates from marginal ones.** If $\hat\gamma_j$ is the slope of the marginal regression $y = t_j\gamma_j + \epsilon_j$ and $D = \mathrm{diag}(T^\top T)$, then $\hat\gamma = D^{-1}T^\top y$, so
+$$F = \frac{(\mathrm{RSS}(X_0) - \mathrm{RSS}(X))/k}{\mathrm{RSS}(X)/(n - k - 1)},$$
 
-$$\hat g = (T^\top T)^{-1}T^\top y = (T^\top T)^{-1} D\hat\gamma, \qquad \mathrm{var}(\hat g) = \sigma_e^2 (T^\top T)^{-1}, \tag{4, 8}$$
-
-and for standardized $t_j$ one has $D = (n-1)I_p$.
-
-## Remarks
-
-The $F$-test compares the residual sum of squares of $y$ on the retained components with that of the intercept-only model. Since the components are orthogonal, this is a test that $y$ has no projection onto the span of the retained directions of predicted expression. Dropping directions of tiny variance $\lambda_i$ loses little power: a fixed effect along such a direction moves $y$ by only $O(\sqrt{\lambda_i})$. It also avoids the variance blow-up $\sigma_e^2/\lambda_i$ of the corresponding coefficient. The relation between joint and marginal slopes is the normal-equation identity $T^\top y = D\hat\gamma$. It lets the joint test be reconstructed from single-tissue results, which is the basis of the summary-statistic version.
+where $n - k - 1$ is read as $0$ when $n \le k + 1$, and a quotient by $0$ is read as $0$.
 
 ## Sources
 
-- A. N. Barbeira, M. Pividori, J. Zheng et al., "Integrating predicted transcriptome from multiple tissues improves association detection", PLoS Genetics 15 (2019), e1007889, Materials and Methods ("MultiXcan", Equation (2); "Joint analysis estimation from marginal effects", Equations (3)–(8)), <https://doi.org/10.1371/journal.pgen.1007889>, PMCID PMC6358100.
+- A. N. Barbeira, M. Pividori, J. Zheng et al., "Integrating predicted transcriptome from multiple tissues improves association detection", PLoS Genetics 15 (2019), e1007889, Results ("MultiXcan combines information across tissues using multivariate regression", Equation (1): the regression with an intercept, and an $F$-test of its joint significance) and Materials and Methods ("MultiXcan": Equation (2), the condition-number threshold $30$ on the eigenvalues of $T^\top T$, and the $F$-test of the joint fit), <https://doi.org/10.1371/journal.pgen.1007889>, PMCID PMC6358100. These are stated there for standardized predicted expression and, in Equation (2), a centered phenotype; the statement for every real matrix $T$ and every $y \in \mathbb R^n$, the degrees of freedom $k$ and $n - k - 1$, and the conventions are made explicit here.

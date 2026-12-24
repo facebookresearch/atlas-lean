@@ -13,18 +13,20 @@ public import Mathlib.Analysis.Calculus.FDeriv.Defs
 import Mathlib.Analysis.Complex.Schwarz
 
 /-!
-# Rigidity in the Schwarz lemma
+# Derivative bound and rigidity in the Schwarz lemma
 
-A holomorphic self-map `f` of the open unit disc with `f 0 = 0` is a rotation `z ↦ λ z` with
-`|λ| = 1` as soon as `|f'(0)| = 1` or `|f(w)| = |w|` at some nonzero point `w` of the disc.
+A holomorphic self-map `f` of the open unit disc with `f 0 = 0` satisfies `|f'(0)| ≤ 1`. It is
+a rotation `z ↦ λ z` with `|λ| = 1` as soon as `|f'(0)| = 1` or `|f(w)| = |w|` at some nonzero
+point `w` of the disc.
 
 ## Main results
 
+* `MathlibExt.Analysis.Complex.SchwarzRigidity.schwarz_derivative_bound`: the bound at zero.
 * `MathlibExt.Analysis.Complex.SchwarzRigidity.schwarz_rigidity`: the rigidity statement.
 
 ## Implementation notes
 
-Either hypothesis says that the divided difference `dslope f 0`, equal to `f'(0)` at `0` and to
+Either equality says that the divided difference `dslope f 0`, equal to `f'(0)` at `0` and to
 `f(w) / w` at `w ≠ 0`, has modulus one at a point of the disc. Mathlib's equality case of the
 Schwarz lemma, `Complex.affine_of_mapsTo_ball_of_exists_norm_dslope_eq_div'`, then makes `f`
 linear with slope of modulus one.
@@ -36,6 +38,21 @@ namespace MathlibExt.Analysis.Complex.SchwarzRigidity
 
 open Set Metric
 open MathlibExt.Analysis.Complex.InjectiveDiskMapExtremalDerivWanted (unitDisk)
+
+/-- **Schwarz derivative bound at the origin.** Let $D = \{z \in \mathbb C : |z| < 1\}$ and let
+$f : \mathbb C \to \mathbb C$ be holomorphic on $D$, with $f(D) \subseteq D$ and $f(0) = 0$.
+Then $f$ has a complex Fréchet derivative $L$ at zero and $|f'(0)| = |L(1)| \le 1$.
+
+Source: [J. Lebl, *Guide to Cultivating Complex Analysis* (§3.5.1, Lemma 3.5.1(ii), pp. 86–87)
+(not read; unverified)][lebl2026gcca]. -/
+theorem schwarz_derivative_bound {f : ℂ → ℂ} (hd : DifferentiableOn ℂ f unitDisk)
+    (hmaps : MapsTo f unitDisk unitDisk) (h0 : f 0 = 0) :
+    ∃ L : ℂ →L[ℂ] ℂ, HasFDerivAt f L 0 ∧ ‖L 1‖ ≤ 1 := by
+  refine ⟨fderiv ℂ f 0, (hd.differentiableAt (ball_mem_nhds _ one_pos)).hasFDerivAt, ?_⟩
+  rw [fderiv_apply_one_eq_deriv]
+  refine Complex.norm_deriv_le_one_of_mapsTo_ball hd ?_ one_pos
+  rw [h0]
+  exact hmaps.mono_right ball_subset_closedBall
 
 /-- **Rigidity in the Schwarz lemma.** Let $f : \mathbb{C} \to \mathbb{C}$ be holomorphic on the
 open unit disc $\mathbb{D} = \{z : |z| < 1\}$, with $f(\mathbb{D}) \subseteq \mathbb{D}$ and

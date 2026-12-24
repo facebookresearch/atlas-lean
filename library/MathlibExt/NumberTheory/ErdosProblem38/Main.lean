@@ -289,7 +289,7 @@ lemma product_sum (M L : ℕ) (f : Fin M → ℝ) :
     For `f : Fin M → ℝ` with `|f i| ≤ 1` and `∑ f = 0`, and `ε > 0`:
     The number of `ω : Fin L → Fin M` with `∑_j f(ω j) ≥ ε * L` is at most
     `M^L * exp(-ε² * L / 2)`. -/
-lemma hoeffding_upper_tail (M L : ℕ) (_hM : 0 < M) (f : Fin M → ℝ)
+lemma hoeffding_upper_tail (M L : ℕ) (f : Fin M → ℝ)
     (hf : ∀ i, |f i| ≤ 1) (hf_mean : ∑ i, f i = 0) (ε : ℝ) (hε : 0 < ε) :
     ((univ.filter (fun ω : Fin L → Fin M => (ε : ℝ) * L ≤ ∑ j, f (ω j))).card : ℝ) ≤
     (M : ℝ) ^ L * exp (-(ε ^ 2 * ↑L / 2)) := by
@@ -348,7 +348,7 @@ lemma hoeffding_upper_tail (M L : ℕ) (_hM : 0 < M) (f : Fin M → ℝ)
 /-- Let `f : Fin M → ℝ` (`M > 0`) satisfy `|f i| ≤ 1` for all `i` and `∑ i, f i = 0`, and let
 `ε > 0`. Then at most `2 M^L e^{−ε² L/2}` of the `M^L` sequences `ω : Fin L → Fin M` satisfy
 `|∑_j f(ω j)| ≥ ε L`. -/
-lemma hoeffding_two_sided (M L : ℕ) (hM : 0 < M) (f : Fin M → ℝ)
+lemma hoeffding_two_sided (M L : ℕ) (f : Fin M → ℝ)
     (hf : ∀ i, |f i| ≤ 1) (hf_mean : ∑ i, f i = 0) (ε : ℝ) (hε : 0 < ε) :
     ((univ.filter (fun ω : Fin L → Fin M => (ε : ℝ) * L ≤ |∑ j, f (ω j)|)).card : ℝ) ≤
     2 * (M : ℝ) ^ L * exp (-(ε ^ 2 * ↑L / 2)) := by
@@ -357,12 +357,12 @@ lemma hoeffding_two_sided (M L : ℕ) (hM : 0 < M) (f : Fin M → ℝ)
       ((univ.filter (fun ω : Fin L → Fin M =>
         (ε : ℝ) * L ≤ ∑ j, f (ω j))).card : ℝ) ≤
         (M : ℝ) ^ L * Real.exp (-(ε ^ 2 * L / 2)) := by
-    exact hoeffding_upper_tail M L hM f hf hf_mean ε hε
+    exact hoeffding_upper_tail M L f hf hf_mean ε hε
   have h_lower :
       ((univ.filter (fun ω : Fin L → Fin M =>
         ∑ j, f (ω j) ≤ -(ε : ℝ) * L)).card : ℝ) ≤
         (M : ℝ) ^ L * Real.exp (-(ε ^ 2 * L / 2)) := by
-    convert hoeffding_upper_tail M L hM (fun i => -f i) (fun i => ?_) ?_ ε hε
+    convert hoeffding_upper_tail M L (fun i => -f i) (fun i => ?_) ?_ ε hε
       using 1 <;>
       norm_num [*]
     exact congr_arg _ ( by ext; simp +decide [ le_neg ] )
@@ -806,7 +806,7 @@ lemma max_poly_le_from_re_im (a : ℕ → ℝ) (d M : ℕ) (hM : 0 < M)
 
 set_option linter.flexible false in
 /-- Count of tuples with a small element is less than half the total. -/
-lemma bad_min_count_lt (m : ℕ) (_hm : 20 ≤ m) :
+lemma bad_min_count_lt (m : ℕ) :
     2 * (univ.filter (fun ω : Fin (shiftL m) → Fin (2 ^ m) =>
       ∃ j, ¬(2 ^ m < ((ω j : ℕ) + 1) * (2 * shiftL m + 2)))).card <
     Fintype.card (Fin (shiftL m) → Fin (2 ^ m)) := by
@@ -1066,7 +1066,7 @@ lemma bad_approx_count_lt (m : ℕ) (hm : 20 ≤ m) :
             (shiftL m : ℝ) / (4 * m))).card ≤
           2 * (2 ^ m) ^ shiftL m *
             Real.exp (-(shiftL m : ℝ) / (32 * m ^ 2)) := by
-        convert hoeffding_two_sided (2 ^ m) (shiftL m) (by positivity)
+        convert hoeffding_two_sided (2 ^ m) (shiftL m)
             f hf_bound hf_sum_zero (1 / (4 * m)) (by positivity)
           using 1
         focus
@@ -1238,7 +1238,7 @@ lemma bad_approx_count_lt (m : ℕ) (hm : 20 ≤ m) :
             ring_nf
     -- Apply Hoeffding to the centered sine function.
     obtain ⟨g, hg₁, hg₂, hg₃⟩ := h_centered
-    have := hoeffding_two_sided (2 ^ m) (shiftL m) (by positivity)
+    have := hoeffding_two_sided (2 ^ m) (shiftL m)
       g hg₁ hg₂ (1 / (4 * m)) (by positivity)
     simp_all +decide [div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm]
     refine le_trans ?_ (this.trans ?_) <;> ring_nf <;> norm_num
@@ -1409,7 +1409,7 @@ lemma good_tuple_exists (m : ℕ) (hm : 20 ≤ m) :
             else 0)
             (2 ^ m) (2 ^ (m + 1)) (by positivity) ≤ 1 / m)).card <
       Fintype.card (Fin (shiftL m) → Fin (2 ^ m)) :=
-    by linarith [bad_min_count_lt m hm, bad_approx_count_lt m hm]
+    by linarith [bad_min_count_lt m, bad_approx_count_lt m hm]
   -- Contrapose: if no good tuple exists, the bad union covers everything.
   contrapose! h_bad_sum
   rw [← Finset.card_union_add_card_inter]
@@ -1515,8 +1515,8 @@ structure ShiftApproxData where
 /-! ## Phase 1: Full shifts satisfy approx by pigeonhole -/
 
 /-- When using all of Icc 1 (2^m) as shifts, the approx condition holds by pigeonhole. -/
-lemma full_shifts_approx (m : ℕ) (hm : 0 < m) (N : ℕ) (_hN : N ≤ 2 ^ m)
-(E C : Finset ℕ) (_hE : E ⊆ Icc 1 N) (_hC : C ⊆ Icc 1 N) (_hEC : Disjoint E C) :
+lemma full_shifts_approx (m : ℕ) (hm : 0 < m)
+(E C : Finset ℕ) :
 ∃ s ∈ Icc 1 (2 ^ m),
 (((Icc 1 (2^m)).sum (fun t => hitCount (E : Set ℕ) C t) : ℝ) / 2^m -
   (Real.sqrt (E.card * C.card)) / m
@@ -1579,7 +1579,7 @@ lemma per_m_good_shifts (m : ℕ) (hm : 0 < m) :
       rw [mem_Icc] at hs
       have h1 := pow_le_shiftL_of_le_19 m hle
       nlinarith [hs.1]
-    · exact fun N hN E C hE hC hEC => full_shifts_approx m hm N hN E C hE hC hEC
+    · exact fun _ _ E C _ _ _ => full_shifts_approx m hm E C
   · -- Probabilistic method (m ≥ 20): Hoeffding + Von Neumann + Markov
     push Not at hle
     exact per_m_good_shifts_hard m (by omega)
@@ -1588,8 +1588,7 @@ lemma per_m_good_shifts (m : ℕ) (hm : 0 < m) :
 
 /-- If count up to N is bounded by C₀ + C₁ · (log₂ N)^4, then sparsity holds. -/
 lemma sparse_of_polylog_count (shifts : ℕ → Finset ℕ)
-(_h_range : ∀ m, 0 < m → shifts m ⊆ Icc 1 (2 ^ m))
-(C₀ C₁ : ℝ) (_hC₀ : 0 ≤ C₀) (_hC₁ : 0 ≤ C₁)
+(C₀ C₁ : ℝ)
 (hbound : ∀ N : ℕ,
   ((Icc 1 N).filter (fun n => ∃ m, 0 < m ∧ n ∈ shifts m)).card ≤
   C₀ + C₁ * (Nat.log 2 N + 2) ^ 4) :
@@ -1782,7 +1781,7 @@ theorem shift_approx_exists : Nonempty ShiftApproxData := by
   · intro m hm N hN E C hE hC hEC
     simp only [shifts, dite_eq_left hm]
     exact (h_shifts m hm).choose_spec.2.2.2.2 N hN E C hE hC hEC
-  · exact sparse_of_polylog_count shifts h_range 0 (10^10) (by norm_num) (by positivity)
+  · exact sparse_of_polylog_count shifts 0 (10^10)
       (count_bound_from_min_shifts shifts h_range h_card h_min)
 
 end

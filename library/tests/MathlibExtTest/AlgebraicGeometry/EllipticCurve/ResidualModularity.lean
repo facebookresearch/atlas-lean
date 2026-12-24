@@ -45,14 +45,12 @@ example (W : WeierstrassCurve ℤ) (n : ℕ) :
 
 open Classical in
 /-- Consumer with the original binders. -/
-example (p : ℕ) [Fact p.Prime] (_hp2 : p ≠ 2) (W : WeierstrassCurve ℤ)
-    (_hΔ : W.Δ ≠ 0) (_hW : W.IsSemistableModel)
+example (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve ℤ)
     (hcard₁ : Nat.card (Submodule.torsionBy ℤ
       ((W.map (Int.castRingHom ℚ))⁄(AlgebraicClosure ℚ)).Point p) = p ^ 2)
     (hker : GaloisFactorsThroughFiniteLevel
       (WeierstrassCurve.Affine.Point.galoisRepModuleEnd (K := AlgebraicClosure ℚ) ℚ
         (W.map (Int.castRingHom ℚ)) p))
-    (_hirr : W.ModRepIsIrreducible p)
     (M₀ : ℕ) [NeZero M₀] (hres₀ : W.IsResiduallyModularOfLevel p M₀)
     (hp2M₀ : ¬ p ^ 2 ∣ M₀)
     (hM₀3 : ∀ q : ℕ, q.Prime → q ≠ p → ¬ q ^ 3 ∣ M₀)
@@ -78,7 +76,7 @@ example (p : ℕ) [Fact p.Prime] (_hp2 : p ≠ 2) (W : WeierstrassCurve ℤ)
       (p ∣ N ↔ (¬ W.IsGoodPrimeFor p ∨ ¬ (p : ℤ) ∣ W.apOfModel p)) ∧
       W.IsResiduallyModularOfLevel p N :=
   W.exists_minimalLevel_of_steps_of_level_of_not_sq_dvd_of_not_cube_dvd_of_squarefree_step
-    p _hp2 _hΔ _hW hcard₁ hker _hirr M₀ hres₀ hp2M₀ hM₀3 hQ hSq hP hU
+    p hcard₁ hker M₀ hres₀ hp2M₀ hM₀3 hQ hSq hP hU
 
 /-- Boundary: the squarefree conclusion fails for `4`, showing that the
 level-lowering hypotheses that remove squared prime factors are essential

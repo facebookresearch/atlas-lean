@@ -28,3 +28,7 @@
 - [Covers](covers.md)
 - [Uncovered Set](uncovered-set.md)
 - [The uncovered set is nonempty and contains every Copeland winner, as a statement](uncovered-set-contains-copeland-winners.md)
+- [Pairwise Elimination](pairwise-elimination/README.md)
+- [Borda independence with preference strengths](borda-comparison-of-rank-gaps-eq.md)
+- [Cancellation of a ranking cycle for positional scoring](positional-scoring-cancel-cycle.md)
+- [Last-place withdrawal can reverse an entire Borda ranking](exists-reversal-after-last-withdraws.md)

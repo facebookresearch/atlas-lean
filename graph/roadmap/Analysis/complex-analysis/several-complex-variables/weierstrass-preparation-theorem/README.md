@@ -14,6 +14,7 @@
 - [Weierstrass preparation theorem, existence](exists-weierstrass-preparation.md)
 - [Weierstrass preparation theorem, uniqueness](weierstrass-preparation-unique.md)
 - [Generic small tilts separate the zeros of a Weierstrass polynomial](generic-small-tilts-separate-the-zeros-of-a-weierstrass-polynomial.md)
+- [A circle integral for the unit in Weierstrass preparation](a-circle-integral-for-the-unit-in-weierstrass-preparation.md)
 
 ## Choice of the distinguished axis
 

@@ -2,6 +2,12 @@
 
 Erdős–Ko–Rado and its variants, Chvátal's conjecture, forbidden and singleton intersections, comparable pairs, union-free and union-closed families, shadows (Kruskal–Katona, Macaulay), Harper's isoperimetric inequality, and sunflower bounds.
 
+- [Ahlswede–Zhang identity](ahlswede-zhang-identity/README.md)
+- [Colexicographic comparison of finite sets](colexicographic-comparison-of-finite-sets/README.md)
+- [Intersecting set families](intersecting-set-families/README.md)
+- [Kleitman's bound for intersecting families](kleitman-s-bound-for-intersecting-families/README.md)
+- [The Lubell–Yamamoto–Meshalkin inequality](the-lubell-yamamoto-meshalkin-inequality/README.md)
+- [The Kruskal–Katona lower-shadow bound](the-kruskal-katona-lower-shadow-bound/README.md)
 - [Bollobás's set-pairs inequality](bollob-s-s-set-pairs-inequality/README.md)
 - [Chvátal's conjecture](chv-tal-s-conjecture/README.md)
 - [Comparable pairs in set families](comparable-pairs-in-set-families/README.md)

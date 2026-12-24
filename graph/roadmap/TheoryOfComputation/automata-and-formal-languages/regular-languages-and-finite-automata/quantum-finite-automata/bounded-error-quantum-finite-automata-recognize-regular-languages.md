@@ -1,6 +1,6 @@
 # Bounded-error quantum finite automata recognize only regular languages
 
-Fix $\varepsilon < 1/2$. If a language is recognized with error at most $\varepsilon$ by an $n$-state [one-way quantum finite automaton](one-way-quantum-finite-automata.md) with pure states, such as a
+Fix $\varepsilon < 1/2$. If a language is recognized with error at most $\varepsilon$ by an $n$-state [one-way quantum finite automaton](one-way-qfa.md) with pure states, such as a
 Moore–Crutchfield or Kondacs–Watrous automaton, then it is recognized by a deterministic finite automaton with $2^{O(n)}$ states; for automata
 with mixed states the bound is $2^{O(n^2)}$ states, the constants depending on $\varepsilon$ (the cited proofs take error at most $1/3$). Without a fixed
 $\varepsilon$ no bound in $n$ holds: the two-state rotation by $2\pi/p$, accepting the lengths $j$ with $\cos^2(2\pi j/p) > 1/2$, needs a deterministic automaton with $p$
@@ -11,7 +11,10 @@ they are not all equal in power: Moore–Crutchfield automata recognize with bou
 ## Depends on
 
 - [Syntactic monoid](../../automaton-minimization-and-algebraic-theory/syntactic-monoid/syntactic-monoid.md)
-- [One-way quantum finite automata](one-way-quantum-finite-automata.md)
+- [One-way quantum finite automata](one-way-qfa.md)
+- [Measure-once, measure-many, and mixed-state dynamics](dynamics.md)
+- [Acceptance weight](acceptance-weight.md)
+- [Bounded-error recognition](recognizes-with-bounded-error.md)
 
 ## Proof depends on
 

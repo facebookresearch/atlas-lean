@@ -85,7 +85,6 @@ example : MapsTo (id : ℝ → ℝ) (Icc 0 1 ∩ Ici 0) {x ∈ D | 0 ≤ x ^ 3} 
   have h := control_barrier_forward_invariant_and_filter
     (D := D) (f := fun _ : ℝ ↦ (1 : ℝ)) (g := fun _ ↦ (0 : ℝ →L[ℝ] ℝ))
     (h := fun x ↦ x ^ 3) (α := id) isOpen_Ioo
-    (LocallyLipschitz.const _).locallyLipschitzOn (LocallyLipschitz.const _).locallyLipschitzOn
     (contDiff_id.pow 3).contDiffOn strictMono_id rfl
   refine h.1 (fun _ ↦ 0) (LocallyLipschitz.const _).locallyLipschitzOn (fun x hx ↦ ?_)
     (Icc 0 1) ordConnected_Icc (by norm_num) id ?_ unit_speed_in_domain ?_
@@ -101,7 +100,6 @@ example (u : ℝ) :
   have h := control_barrier_forward_invariant_and_filter
     (D := Ioo (-2) 2) (f := fun _ : ℝ ↦ (-1 : ℝ)) (g := fun _ ↦ g)
     (h := id) (α := id) isOpen_Ioo
-    (LocallyLipschitz.const _).locallyLipschitzOn (LocallyLipschitz.const _).locallyLipschitzOn
     contDiff_id.contDiffOn strictMono_id rfl
   have hx : (-1 : ℝ) ∈ Ioo (-2) 2 := by norm_num
   have ha : (InnerProductSpace.toDual ℝ ℝ).symm ((fderiv ℝ id (-1 : ℝ)).comp g) = 2 := by

@@ -174,9 +174,8 @@ private theorem rMinus_weight_succ {R : Type*} [CommRing R]
             (rMinusAssociatedStirlingEulerian r (n - j) (m - i) : R)) +
           (rMinusAssociatedStirlingEulerian r n m : R)) * x ^ m := by
       apply Finset.sum_congr rfl
-      intro m hm
-      rw [rMinusAssociatedStirlingEulerian_succ r n m hr
-        (Nat.le_of_lt_succ (Finset.mem_range.mp hm))]
+      intro m _
+      rw [rMinusAssociatedStirlingEulerian_succ r n m hr]
       simp only [Nat.cast_add, Nat.cast_sum, Nat.cast_mul]
     _ = (∑ j ∈ Finset.Icc 1 (r - 1), (n.choose j : R) *
           ∑ m ∈ Finset.range (n + 1),

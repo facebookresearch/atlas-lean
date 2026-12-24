@@ -18,7 +18,7 @@ open MathlibExt.Biology.Biophysics.CompartmentKinetics.Absorption.Model
 
 /-- Central amount is nonnegative at unit time. -/
 example : 0 ≤ centralAmount 1 2 3 1 1 :=
-  central_nonneg (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  central_nonneg (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 /-- Equal-rate central amount is nonnegative at unit time. -/
 example : 0 ≤ centralAmountEqual 1 2 3 1 :=

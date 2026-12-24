@@ -23,8 +23,7 @@ local notation "j" => fun n => aeval (2 : ℝ) (generalizedFibonacciPolynomial 2
 -- The odd starting index gives negative Jacobsthal summands.
 example : ∑' n : ℕ, -(2 : ℝ) ^ (2 * n + 1) / (J (2 * n + 2) ^ 2 + 2 ^ (2 * n + 1)) = -1 := by
   have h := (tsum_jacobsthalPoly_sq_sub_family (x := 2) (by norm_num)
-    (k := 1) (p := 1) (r := 1) (t := 1) (by decide) (by decide) (by decide)
-    (by decide) (by decide)).1
+    (k := 1) (p := 1) (r := 1) (t := 1) (by decide) (by decide) (by decide)).1
   norm_num [generalizedFibonacciPolynomial] at h ⊢
   exact h
 
@@ -32,8 +31,7 @@ example : ∑' n : ℕ, -(2 : ℝ) ^ (2 * n + 1) / (J (2 * n + 2) ^ 2 + 2 ^ (2 *
 example : ∑' n : ℕ, -9 * (2 : ℝ) ^ (2 * n + 2) /
     (j (2 * n + 3) ^ 2 + 9 * 2 ^ (2 * n + 2)) = -3 / 5 := by
   have h := (tsum_jacobsthalPoly_sq_sub_family (x := 2) (by norm_num)
-    (k := 1) (p := 1) (r := 1) (t := 2) (by decide) (by decide) (by decide)
-    (by decide) (by decide)).2
+    (k := 1) (p := 1) (r := 1) (t := 2) (by decide) (by decide) (by decide)).2
   norm_num [generalizedFibonacciPolynomial, map_ofNat] at h ⊢
   exact h
 

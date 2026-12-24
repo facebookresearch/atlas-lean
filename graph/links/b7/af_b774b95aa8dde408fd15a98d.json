@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/lp-relaxation/dual-feasible.md"}], "id": "af_b774b95aa8dde408fd15a98d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.AdWords.Instance.DualFeasible"}}]}

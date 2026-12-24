@@ -39,10 +39,10 @@ This file defines `h` (`WeierstrassCurve.polynomialAtInfinity`), `B_W`
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34, and Example 4.20, p. 38.
-* B. Conrad, *Minimal models for elliptic curves*, notes, 2015,
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1) and Definition 2.1, p. 2.
+* [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34, and Example 4.20,
+  p. 38)][milne2021elliptic].
+* [B. Conrad, *Minimal models for elliptic curves* (§2, (2.1) and Definition 2.1,
+  p. 2)][conrad2015minimal].
 -/
 
 @[expose] public section
@@ -440,12 +440,10 @@ charts of the projective curve on their overlap `Y Z ≠ 0`.
 The source states this over a field with `Δ_W ≠ 0`; neither hypothesis is used: `R` is any
 commutative ring and `W` any Weierstrass curve.
 
-Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34: a projective plane curve is
-written "as a union of affine curves $C = C_0 \cup C_1 \cup C_2$ in the usual way"; B. Conrad,
-*Minimal models for elliptic curves*, 2015,
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1), p. 2, the projective
-planar Weierstrass curve. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34)][milne2021elliptic]: a projective
+plane curve is written, in the standard way, as the union of its three affine pieces
+`C₀ ∪ C₁ ∪ C₂`; [B. Conrad, *Minimal models for elliptic curves* (§2, (2.1),
+p. 2)][conrad2015minimal], the projective planar Weierstrass curve. -/
 noncomputable def awayYEquivAwayW : W.AffineAwayY ≃ₐ[R] W.AtInfinityAwayW :=
   AlgEquiv.ofRingEquiv (f := RingEquiv.ofRingHom W.awayYToAwayW W.awayWToAwayY
     W.awayYToAwayW_comp_awayWToAwayY W.awayWToAwayY_comp_awayYToAwayW) (fun r ↦ by

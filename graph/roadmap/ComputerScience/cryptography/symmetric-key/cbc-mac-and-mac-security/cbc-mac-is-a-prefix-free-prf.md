@@ -12,8 +12,10 @@ Replace $F$ by a random function. In the evaluation tree of the queries, an inte
 
 ## Depends on
 
-- [CBC-MAC](cbc-mac.md)
-- [Prefix-free pseudorandom function](../pseudorandom-function-constructions/prefix-free-pseudorandom-function.md)
+- [CBC-MAC and its length-prepended variant](length-prepended-cbc-mac-scheme.md)
+- [Cbc Mac List](../cbc-mac/cbc-mac-list.md)
+- [PRF advantage](../pseudorandom-functions/prf-advantage.md)
+- [Prefix Free PRFSecure](../pseudorandom-function-constructions/prefix-free-prfsecure.md)
 
 ## Proof depends on
 

@@ -43,10 +43,6 @@ open BasePhiRepresentations
 private theorem value_nonneg (S : Finset ℤ) : 0 ≤ basePhiValue S :=
   Finset.sum_nonneg fun _ _ => (zpow_pos Real.goldenRatio_pos _).le
 
-private theorem value_insert {S : Finset ℤ} {i : ℤ} (hi : i ∉ S) :
-    basePhiValue (insert i S) = φ ^ i + basePhiValue S :=
-  Finset.sum_insert hi
-
 private theorem value_lt_all (S : Finset ℤ) (k : ℤ) (hk : ∀ i ∈ S, i < k) :
     basePhiValue S < φ ^ (k + 1) := by
   induction S using Finset.strongInductionOn generalizing k
@@ -70,17 +66,6 @@ private theorem value_lt_all (S : Finset ℤ) (k : ℤ) (hk : ∀ i ∈ S, i < k
       _ ≤ φ ^ (k + 1) := zpow_le_zpow_right₀ Real.one_lt_goldenRatio.le (by omega)
   · rw [Finset.not_nonempty_iff_eq_empty.mp hS, basePhiValue_empty]
     exact zpow_pos Real.goldenRatio_pos _
-
-private theorem carry {S : Finset ℤ} {i : ℤ} (hi : i ∈ S)
-    (hp : i - 1 ∈ S) (hn : i + 1 ∉ S) :
-    basePhiValue (insert (i + 1) ((S.erase i).erase (i - 1))) = basePhiValue S := by
-  have hp' : i - 1 ∈ S.erase i := Finset.mem_erase.mpr ⟨by omega, hp⟩
-  have h₁ := value_insert (Finset.notMem_erase i S)
-  rw [Finset.insert_erase hi] at h₁
-  have h₂ := value_insert (Finset.notMem_erase (i - 1) (S.erase i))
-  rw [Finset.insert_erase hp'] at h₂
-  rw [value_insert (fun h => hn (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h)))]
-  linarith [pow_add_prev i]
 
 private theorem exists_bergman_above (R : ℤ) (S : Finset ℤ) (hS : ∀ i ∈ S, R ≤ i) :
     ∃ T, IsBergmanExpansion T ∧ basePhiValue T = basePhiValue S ∧ ∀ i ∈ T, R ≤ i := by
@@ -118,7 +103,7 @@ private theorem exists_bergman_above (R : ℤ) (S : Finset ℤ) (hS : ∀ i ∈ 
         rcases Finset.mem_insert.mp hj with rfl | hj
         · have := hS i hi; omega
         · exact hS j (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hj))) rfl
-      exact ⟨T, hT, hval.trans (carry hi hp hn), habove⟩
+      exact ⟨T, hT, hval.trans (basePhiValue_insert_erase_erase hi hp hn), habove⟩
 
 private theorem min_mem_of_bergman {S T : Finset ℤ} {R : ℤ}
     (hT : IsBergmanExpansion T) (hR : R ∈ T)
@@ -132,35 +117,6 @@ private theorem min_mem_of_bergman {S T : Finset ℤ} {R : ℤ}
   have heq := bergman_eq_of_value_eq hU hT (hval.trans hv)
   have := hUmin R (heq.symm ▸ hR)
   omega
-
-private theorem knott_of_bergman {S T : Finset ℤ} {R : ℤ}
-    (hT : IsBergmanExpansion T) (hR : R ∈ T)
-    (hv : basePhiValue S = basePhiValue T) (hS : ∀ i ∈ S, R ≤ i) :
-    SatisfiesKnottCondition S := by
-  have hRS := min_mem_of_bergman hT hR hv hS
-  intro m hm hmin hbad
-  have heq : m = R := le_antisymm (hmin R hRS) (hS m hm)
-  subst m
-  obtain ⟨hp, hn⟩ := hbad
-  let U := insert (R + 1 + 1) ((S.erase (R + 1)).erase R)
-  have hUV : basePhiValue U = basePhiValue T := by
-    have h := carry (i := R + 1) hp (by simpa using hm)
-      (by simpa [add_assoc] using hn)
-    simpa only [U, add_sub_cancel_right] using h.trans hv
-  have hU : ∀ i ∈ U, R ≤ i := by
-    intro i hi
-    rcases Finset.mem_insert.mp hi with rfl | hi
-    · omega
-    · exact hS i (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hi))
-  have hRU := min_mem_of_bergman hT hR hUV hU
-  rcases Finset.mem_insert.mp hRU with h | h
-  · omega
-  · exact Finset.notMem_erase _ _ h
-
-private theorem min_eq_of_mem_of_le {S : Finset ℤ} {R : ℤ}
-    (hR : R ∈ S) (hmin : ∀ i ∈ S, R ≤ i) : S.min = (R : WithTop ℤ) :=
-  le_antisymm (Finset.min_le hR)
-    (Finset.le_min fun i hi => WithTop.coe_le_coe.mpr (hmin i hi))
 
 private theorem bergman_insert_above {S : Finset ℤ} {k : ℤ} (hB : IsBergmanExpansion S)
     (hk : ∀ i ∈ S, i + 1 < k) : IsBergmanExpansion (insert k S) := by
@@ -428,98 +384,6 @@ private theorem disjoint_natural_extra {N : ℕ} {T : Finset ℤ} {R : ℤ}
 
 /-! ### Extra-Knott slice counting (mirrors `BasePhiRepresentations`) -/
 
-private noncomputable def slice (R : ℤ) (n : ℕ) (x : ℝ) : Finset (Finset ℤ) :=
-  ((Finset.Ico R (R + n)).powerset).filter (fun S => basePhiValue S = x)
-
-private theorem mem_slice {R : ℤ} {n : ℕ} {x : ℝ} {S : Finset ℤ} :
-    S ∈ slice R n x ↔ (∀ i ∈ S, R ≤ i ∧ i < R + n) ∧ basePhiValue S = x := by
-  classical
-  simp only [slice, Finset.mem_filter, Finset.mem_powerset, Finset.subset_iff, Finset.mem_Ico]
-
-private theorem slice_card_succ (R : ℤ) (n : ℕ) (x : ℝ) :
-    (slice R (n + 1) x).card =
-      (slice R n x).card + (slice R n (x - φ ^ (R + n : ℤ))).card := by
-  classical
-  let k : ℤ := R + n
-  have hnot {S : Finset ℤ} {y : ℝ} (hS : S ∈ slice R n y) : k ∉ S :=
-    fun h => lt_irrefl _ ((mem_slice.mp hS).1 k h).2
-  have hsplit : slice R (n + 1) x =
-      slice R n x ∪ (slice R n (x - φ ^ k)).image (insert k) := by
-    ext S
-    simp only [Finset.mem_union, Finset.mem_image]
-    constructor
-    · intro h
-      obtain ⟨hS, hval⟩ := mem_slice.mp h
-      by_cases hk : k ∈ S
-      · have hv := value_insert (Finset.notMem_erase k S)
-        rw [Finset.insert_erase hk, hval] at hv
-        refine Or.inr ⟨S.erase k, mem_slice.mpr ⟨?_, by linarith⟩, Finset.insert_erase hk⟩
-        intro i hi
-        obtain ⟨hl, hu⟩ := hS i (Finset.mem_of_mem_erase hi)
-        have hne := Finset.ne_of_mem_erase hi
-        exact ⟨hl, by dsimp [k] at hne; omega⟩
-      · refine Or.inl (mem_slice.mpr ⟨?_, hval⟩)
-        intro i hi
-        obtain ⟨hl, hu⟩ := hS i hi
-        have hne : i ≠ k := fun he => hk (he ▸ hi)
-        exact ⟨hl, by dsimp [k] at hne; omega⟩
-    · rintro (h | ⟨T, hT, rfl⟩)
-      · obtain ⟨hS, hval⟩ := mem_slice.mp h
-        refine mem_slice.mpr ⟨fun i hi => ?_, hval⟩
-        obtain ⟨hl, hu⟩ := hS i hi
-        exact ⟨hl, by omega⟩
-      · obtain ⟨hS, hval⟩ := mem_slice.mp hT
-        refine mem_slice.mpr ⟨?_, by rw [value_insert (hnot hT), hval]; ring⟩
-        intro i hi
-        rcases Finset.mem_insert.mp hi with rfl | hi
-        · dsimp [k]; omega
-        · obtain ⟨hl, hu⟩ := hS i hi
-          exact ⟨hl, by omega⟩
-  rw [hsplit, Finset.card_union_of_disjoint, Finset.card_image_of_injOn]
-  · intro S hS T hT he
-    simpa [Finset.erase_insert (hnot hS), Finset.erase_insert (hnot hT)] using
-      congrArg (fun U : Finset ℤ => U.erase k) he
-  · exact Finset.disjoint_left.mpr fun S hS h => by
-      obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp h
-      exact hnot hS (Finset.mem_insert_self _ _)
-
-private def positions (R : ℤ) : List Bool → Finset ℤ
-  | [] => ∅
-  | a :: w => if a then insert (R + w.length) (positions R w) else positions R w
-
-private theorem positions_bounds (R : ℤ) (w : List Bool) :
-    ∀ i ∈ positions R w, R ≤ i ∧ i < R + w.length := by
-  induction w with
-  | nil => simp [positions]
-  | cons a w ih =>
-    cases a <;> simp only [positions, Bool.false_eq_true, ↓reduceIte, List.length_cons]
-    · intro i hi
-      obtain ⟨hl, hu⟩ := ih i hi
-      exact ⟨hl, by omega⟩
-    · intro i hi
-      rcases Finset.mem_insert.mp hi with rfl | hi
-      · omega
-      · obtain ⟨hl, hu⟩ := ih i hi
-        exact ⟨hl, by omega⟩
-
-private theorem top_notMem (R : ℤ) (w : List Bool) : R + w.length ∉ positions R w :=
-  fun h => lt_irrefl _ (positions_bounds R w _ h).2
-
-private def digit (a : Bool) : ℝ := if a then 1 else 0
-
-private theorem value_cons (R : ℤ) (a : Bool) (w : List Bool) :
-    basePhiValue (positions R (a :: w)) =
-      basePhiValue (positions R w) + digit a * φ ^ (R + w.length : ℤ) := by
-  cases a <;> simp [positions, digit, value_insert (top_notMem R w), add_comm]
-
-private theorem positions_replicate_false (R : ℤ) (w : List Bool) (m : ℕ) :
-    positions R (List.replicate m false ++ w) = positions R w := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    simpa only [List.replicate_succ, List.cons_append, positions, Bool.false_eq_true,
-      ↓reduceIte] using ih
-
 /-- Number of subsets `S'' ⊆ [R + 1, R + 1 + u.length)` with value
 `basePhiValue (positions (R + 1) u) - φ ^ R + c * φ ^ (R + 1 + u.length)`. -/
 private noncomputable def extraCount (R : ℤ) (u : List Bool) (c : ℝ) : ℕ :=
@@ -528,8 +392,9 @@ private noncomputable def extraCount (R : ℤ) (u : List Bool) (c : ℝ) : ℕ :
 
 private theorem extraCount_cons (R : ℤ) (u : List Bool) (a : Bool) (c : ℝ) :
     extraCount R (a :: u) c =
-      extraCount R u (φ * c + digit a) + extraCount R u (φ * c + digit a - 1) := by
-  simp only [extraCount, List.length_cons, value_cons, slice_card_succ]
+      extraCount R u (φ * c + if a then 1 else 0) +
+        extraCount R u (φ * c + (if a then 1 else 0) - 1) := by
+  simp only [extraCount, List.length_cons, value_cons, card_slice_succ]
   rw [show (R + 1 + (u.length + 1 : ℕ) : ℤ) = R + 1 + u.length + 1 by omega,
     zpow_add_one₀ Real.goldenRatio_ne_zero]
   congr 2 <;> ring_nf
@@ -564,7 +429,7 @@ private theorem extraCount_zero (R : ℤ) (u : List Bool)
       extraCount R (false :: u) 1 = extraCount R u (φ - 1) ∧
       extraCount R (false :: u) (φ - 1) = extraCount R u 1 + extraCount R u 0 := by
   have hφ : φ * (φ - 1) = 1 := by nlinarith only [Real.goldenRatio_sq]
-  simp [extraCount_cons, digit, hφ, extraCount_neg_one R u hB,
+  simp [extraCount_cons, hφ, extraCount_neg_one R u hB,
     extraCount_eq_zero_of_ge R u hpos le_rfl]
 
 private theorem extraCount_one (R : ℤ) (u : List Bool)
@@ -575,7 +440,7 @@ private theorem extraCount_one (R : ℤ) (u : List Bool)
   have hφ : φ * (φ - 1) = 1 := by nlinarith only [Real.goldenRatio_sq]
   have h₁ : φ ≤ φ + 1 := by linarith
   rw [extraCount_cons, extraCount_cons, extraCount_cons]
-  simp only [digit, ↓reduceIte, mul_zero, zero_add, sub_self, mul_one, hφ, add_sub_cancel_right]
+  simp only [↓reduceIte, mul_zero, zero_add, sub_self, mul_one, hφ, add_sub_cancel_right]
   rw [show (1 : ℝ) + 1 = 2 by norm_num, extraCount_eq_zero_of_ge R u hpos h₁,
     extraCount_eq_zero_of_ge R u hpos le_rfl,
     extraCount_eq_zero_of_ge R u hpos Real.goldenRatio_lt_two.le]
@@ -715,7 +580,7 @@ private theorem slice_gap_base (R : ℤ) (m : ℕ) :
           linarith
       rw [heq, Finset.card_singleton]
     | m + 2 =>
-      have hcard := slice_card_succ (R + 1) (m + 1) (φ ^ (R + 1 + (m + 2 : ℕ) : ℤ) - φ ^ R)
+      have hcard := card_slice_succ (R + 1) (m + 1) (φ ^ (R + 1 + (m + 2 : ℕ) : ℤ) - φ ^ R)
       have hfirst :
           (slice (R + 1) (m + 1) (φ ^ (R + 1 + (m + 2 : ℕ) : ℤ) - φ ^ R)).card = 0 := by
         apply Finset.card_eq_zero.mpr
@@ -742,7 +607,7 @@ private theorem slice_gap_base (R : ℤ) (m : ℕ) :
         rw [show (R + 1 + (m + 1 : ℕ) : ℤ) - 1 = R + 1 + (m : ℕ) by push_cast; omega,
           show (R + 1 + (m + 1 : ℕ) : ℤ) + 1 = R + 1 + (m + 2 : ℕ) by push_cast; omega] at h
         linarith
-      have hcard2 := slice_card_succ (R + 1) m (φ ^ (R + 1 + (m : ℕ) : ℤ) - φ ^ R)
+      have hcard2 := card_slice_succ (R + 1) m (φ ^ (R + 1 + (m : ℕ) : ℤ) - φ ^ R)
       have hsecond : (slice (R + 1) m
           (φ ^ (R + 1 + (m : ℕ) : ℤ) - φ ^ R - φ ^ (R + 1 + (m : ℕ) : ℤ))).card = 0 := by
         apply Finset.card_eq_zero.mpr
@@ -770,7 +635,7 @@ private theorem extraCount_base (R : ℤ) (m : ℕ) :
   have hlen : (true :: List.replicate m false).length = m + 1 := by simp
   refine ⟨?_, ?_, ?_⟩
   · unfold extraCount
-    rw [hlen, hval, zero_mul, add_zero, slice_card_succ]
+    rw [hlen, hval, zero_mul, add_zero, card_slice_succ]
     have hhi : (slice (R + 1) m
         (φ ^ (R + 1 + m : ℤ) - φ ^ R - φ ^ (R + 1 + (m : ℕ) : ℤ))).card = 0 := by
       apply Finset.card_eq_zero.mpr
@@ -807,7 +672,7 @@ private theorem extraCount_base (R : ℤ) (m : ℕ) :
       rw [show (R + 1 + (m + 1 : ℕ) : ℤ) = (R + 1 + (m : ℕ) : ℤ) + 1 by push_cast; omega,
         zpow_add_one₀ Real.goldenRatio_ne_zero]
       linear_combination (φ ^ (R + 1 + (m : ℕ) : ℤ)) * hφ
-    rw [hmul, slice_card_succ]
+    rw [hmul, card_slice_succ]
     have hlo : (slice (R + 1) m
         (φ ^ (R + 1 + (m : ℕ) : ℤ) - φ ^ R + φ ^ (R + 1 + (m : ℕ) : ℤ))).card = 0 := by
       apply Finset.card_eq_zero.mpr
@@ -1026,7 +891,7 @@ private noncomputable def natRec (s : ℕ → ℤ) : ℕ → ℤ
 
 end BasePhiRepresentationsComplete
 
-open BasePhiRepresentationsComplete
+open BasePhiRepresentations BasePhiRepresentationsComplete
 
 /-- **Recursion for the number of Knott expansions.** Let $\varphi$ be the golden ratio, let
 $N \ge 2$ and $n$ be natural numbers, and let $p_0, \dots, p_n$ be integers with
@@ -1266,7 +1131,8 @@ public theorem knottExpansionCount_eq_of_recursion (N : ℕ) (hN : 2 ≤ N) (n :
           refine bergman_insert_above hB fun i hi => ?_
           have hi' := (positions_bounds (R + 1) u i hi).2
           omega
-        · rw [hnewpos, value_insert (by rw [← hvpos', ← htop]; exact top_notMem (R + 1) v)]
+        · rw [hnewpos, value_insert (by
+            rw [← hvpos', ← htop]; exact add_length_notMem_positions (R + 1) v)]
           linarith [zpow_pos Real.goldenRatio_pos (p (k + 1))]
         · change extraCount R (true :: v) 0 = _ + extraCount R (true :: v) (φ - 1) at hcarry
           have hc := congrArg (fun i : ℕ => (i : ℤ)) hcarry

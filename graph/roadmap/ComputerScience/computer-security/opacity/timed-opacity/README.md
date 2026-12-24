@@ -10,3 +10,7 @@ Opacity of timed systems against an attacker who observes execution times, final
 - [Execution-time opacity control of timed automata](execution-time-opacity-control.md)
 - [Full execution-time opacity strategy emptiness is undecidable](full-et-opacity-strategy-emptiness-undecidable.md)
 - [Timed opacity of event-recording automata is undecidable](timed-opacity-of-event-recording-automata.md)
+- [Location-based opacity for timed automata](location-based-timed-opacity.md)
+- [Sink completion reduces finite-word universality to location opacity](nta-completion-to-location-opacity.md)
+- [Relabeling silent edges preserves location opacity](silent-edge-relabeling-for-opacity.md)
+- [An event-recording gadget simulates a simultaneous reset](event-recording-reset-gadget.md)

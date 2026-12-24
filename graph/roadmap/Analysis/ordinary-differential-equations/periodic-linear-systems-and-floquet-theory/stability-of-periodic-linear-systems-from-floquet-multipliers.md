@@ -20,10 +20,16 @@ Let $n \ge 1$ and $T > 0$, and let $A : \mathbb{R} \to \mathbb{R}^{n \times n}$ 
 ## Proof depends on
 
 - [Floquet's theorem](floquet-s-theorem.md)
+- [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
+- [Eigenvalues and Jordan structure of the matrix exponential](matrix-exponential-eigenvalues-and-jordan-structure.md)
+- [Stability criteria for autonomous linear systems](autonomous-linear-stability-criteria.md)
 
 ## Expansion
 
-Attach the exponential eigenvalue and Jordan-block relations used from Lemma 3.3 and the constant-coefficient stability criteria of §3.2 used in Corollary 3.17.
+- Prove that the $T$-periodic matrix function $t \mapsto P(t, t_0)$ in Floquet's factorization $\Pi(t, t_0) = P(t, t_0) \exp((t - t_0) Q(t_0))$ is bounded on $\mathbb R$ (stated without proof in Teschl, 2012, Section 3.6, before Corollary 3.17, p. 93).
+- Prove that, since the [eigenvalues](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md) of $M(t_0) = \exp(T Q(t_0))$ are the numbers $\rho_j = e^{T \gamma_j}$ by the [eigenvalues and Jordan structure of the matrix exponential](matrix-exponential-eigenvalues-and-jordan-structure.md), every $\gamma_j$ satisfies $\operatorname{Re} \gamma_j \le 0$ (respectively $< 0$) if and only if every $\rho_j$ satisfies $|\rho_j| \le 1$ (respectively $< 1$) (stated without proof in Teschl, 2012, Section 3.6, before Corollary 3.17, p. 93).
+- Prove that every eigenvalue $\gamma_j$ of $Q(t_0)$ with $\operatorname{Re} \gamma_j = 0$ has equal algebraic and geometric multiplicities if and only if every eigenvalue $\rho_j$ of $M(t_0)$ with $|\rho_j| = 1$ has equal algebraic and geometric multiplicities, by the [eigenvalues and Jordan structure of the matrix exponential](matrix-exponential-eigenvalues-and-jordan-structure.md) (stated without proof in Teschl, 2012, Section 3.6, before Corollary 3.17, p. 93).
+- Prove that the system is stable (respectively asymptotically stable) when $\dot y = Q(t_0) y$ is, because every solution is $\Pi(t, t_0) x_0 = P(t, t_0) \exp((t - t_0) Q(t_0)) x_0$ with $P$ bounded, and apply the [stability criteria for autonomous linear systems](autonomous-linear-stability-criteria.md) to $Q(t_0)$ (stated without proof in Teschl, 2012, Section 3.6, before Corollary 3.17, p. 93).
 
 ## Sources
 

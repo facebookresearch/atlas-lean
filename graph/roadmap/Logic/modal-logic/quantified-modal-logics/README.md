@@ -7,6 +7,8 @@ First-order modal logics with Kripke semantics, and the undecidability of their 
 - [First-order modal logics of single Kripke frames](first-order-modal-logics-of-linear-frames.md)
 - [Two-variable monadic quantified modal logics](two-variable-monadic-quantified-modal-logics/README.md)
 - [Conservative extensions and uniform interpolants in Q¹S5 and Q¹K](conservative-extensions-and-uniform-interpolants/README.md)
+- [Recurrent tiling problem](recurrent-tiling-problem.md)
+- [Recurrent tilings reduce to satisfiability over omega](recurrent-tilings-reduce-to-satisfiability-over-omega.md)
 - [First-order modal logics of (ℕ, ≤) and (ℕ, <) are Π¹₁-hard with two variables](first-order-modal-logic-of-omega-is-pi-1-1.md)
 - [Σ⁰₁-hardness of first-order modal logics of linear orders](sigma-0-1-hardness-of-logics-of-linear-orders/README.md)
 - [Bundled fragments of first-order modal logic](bundled-fragments-of-first-order-modal-logic/README.md)

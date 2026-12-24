@@ -26,6 +26,7 @@ public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorPowRecursion
 public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherPartitionRecurrences
 public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherDivisorsSeriesDivisorRecurrences
 public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsSigmaTriangularShiftSumModFive
+public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherThetaDivisorRecursions
 
 /-!
 # Glaisher's divisors and infinite products: wishlist
@@ -33,13 +34,8 @@ public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsSigmaTrian
 Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
 Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6.
 
-The *series-divisor* `(σ^A(k))_{k ≥ 1}` of a formal power series `A(q) = ∑ a(k) q^k`
-is defined in the paper (Definition 1) by `n a(n) = ∑_{i=1}^n σ^A(i) a(n-i)` for
-`n ≥ 1`, with `σ^A(r) = 0` unless `r` is a positive integer. No new definition is
-introduced. Glaisher's divisor functions `d_A, …, d_G` and `σ̄₃`, `σ̃₃` are the divisor
-sums displayed in the paper's introduction; they are written inline below (local
-notation), with the paper's convention `σ(r) = 0` unless `r` is a positive integer.
-Infinite sums over `j` are truncated at a bound past which every term vanishes.
+The remaining statement concerns ordered representations as sums of squares or triangular
+numbers. Its divisor sums use the convention `σ(j/2) = 0` for odd `j`.
 
 The theorem `MetaMathlibExt.glaisher_partition_recurrences` is proved in
 `MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherPartitionRecurrences`.
@@ -47,6 +43,8 @@ The theorem `MetaMathlibExt.glaisher_divisors_series_divisor_recurrences` is pro
 `MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherDivisorsSeriesDivisorRecurrences`.
 The theorem `MetaMathlibExt.sigma_triangular_shift_sum_mod_five` is proved in
 `MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsSigmaTriangularShiftSumModFive`.
+The theorem `MetaMathlibExt.glaisher_theta_divisor_recursions` is proved in
+`MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherThetaDivisorRecursions`.
 -/
 
 open PowerSeries
@@ -64,18 +62,10 @@ local notation "σdiv" k:max m:max => (if k ∣ m then ((σ 1 (m / k) : ℕ) : �
 local notation "dB" m:max => ∑ d ∈ Nat.divisors m with Odd d, (d : ℤ)
 /-- `d_C(m)`: sum of the even divisors of `m`. -/
 local notation "dC" m:max => ∑ d ∈ Nat.divisors m with Even d, (d : ℤ)
-/-- `d_D(m)`: sum of the divisors `d` of `m` with `m / d` odd. -/
-local notation "dD" m:max => ∑ d ∈ Nat.divisors m with Odd (m / d), (d : ℤ)
 /-- `d_E(m)`: sum of the divisors `d` of `m` with `m / d` even. -/
 local notation "dE" m:max => ∑ d ∈ Nat.divisors m with Even (m / d), (d : ℤ)
-/-- `d_F(m) = ∑_{d ∣ m} (-1)^(d-1) d`. -/
-local notation "dF" m:max => ∑ d ∈ Nat.divisors m, (-1 : ℤ) ^ (d - 1) * (d : ℤ)
 /-- `d_G(m) = ∑_{d ∣ m} (-1)^(m/d-1) d`. -/
 local notation "dG" m:max => ∑ d ∈ Nat.divisors m, (-1 : ℤ) ^ (m / d - 1) * (d : ℤ)
-/-- `σ̄₃(m) = ∑_{d ∣ m, m/d odd} d³`. -/
-local notation "σbar₃" m:max => ∑ d ∈ Nat.divisors m with Odd (m / d), (d : ℤ) ^ 3
-/-- `σ̃₃(m) = ∑_{d ∣ m} (-1)^(d-1) d³`. -/
-local notation "σtilde₃" m:max => ∑ d ∈ Nat.divisors m, (-1 : ℤ) ^ (d - 1) * (d : ℤ) ^ 3
 /-- `p(m)`, the number of partitions of `m`. -/
 local notation "pp" m:max => ((Fintype.card (Nat.Partition m) : ℕ) : ℤ)
 /-- `p_o(m)`, the number of partitions of `m` into odd parts. -/
@@ -116,71 +106,6 @@ public theorem_wanted sum_squares_triangular_power_recurrences (m : ℕ) (hm : 0
       2 * (-1) ^ (j + 1) * ((σ₁ j) - σdiv 2 j) * rsq m (n - j) ∧
     (n : ℤ) * ttri m n = (m : ℤ) * ∑ j ∈ Finset.Icc 1 n,
       ((σ₁ j) - 4 * σdiv 2 j) * ttri m (n - j)
-
-open Classical in
-/-- **Six recursions for Glaisher's divisor functions from the theta functions.** Let $n \ge 1$
-be a natural number. Write $\sigma(m)$ for the sum of the positive divisors of $m$, $d_D(m)$ for
-the sum of the divisors $d$ of $m$ with $m/d$ odd, $d_F(m) = \sum_{d \mid m} (-1)^{d-1} d$,
-$\bar\sigma_3(m) = \sum_{d \mid m,\ m/d \text{ odd}} d^3$,
-$\tilde\sigma_3(m) = \sum_{d \mid m} (-1)^{d-1} d^3$ and $S(m) = \sigma(m) - 4\sigma(m/4)$, where
-$\sigma(m/4) = 0$ unless $4 \mid m$; all of these are $0$ at every integer $m \le 0$. Then
-$d_D(n) + 2\sum_{j=1}^{n} (-1)^j d_D(n-j^2)$ is $(-1)^{n-1} n$ if $n$ is a perfect square and
-$0$ otherwise; $\sum_{j=0}^{n} d_F(n-j(j+1)/2)$ is $n$ if $n = k(k+1)/2$ for some natural number
-$k$ and $0$ otherwise; $8\sum_{j=1}^{n-1} (-1)^{j+1} d_D(j)\,S(n-j) = n\,S(n) + (-1)^n d_D(n)$;
-$4\sum_{j=1}^{n} d_F(j)\,\sigma(2n+1-2j) = n\,\sigma(2n+1)$;
-$16\sum_{j=1}^{n-1} d_D(j)\,\tilde\sigma_3(n-j) = d_D(n) - n\,\tilde\sigma_3(n)$; and
-$8\sum_{j=1}^{n} d_F(j)\,\bar\sigma_3(n+1-j) = n\,\bar\sigma_3(n+1)$.
-
-These recursions come from the theta functions $\varphi(q) = \sum_{k \in \mathbb{Z}} q^{k^2}$ and
-$\psi(q) = \sum_{k \ge 0} q^{k(k+1)/2}$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 14
-(`jis-2024-24.1.6-thm-14`). -/
-public theorem_wanted glaisher_theta_divisor_recursions (n : ℕ) (hn : 0 < n) :
-    (dD n) + 2 * ∑ j ∈ Finset.Icc 1 n, (-1) ^ j * dD (n - j ^ 2) =
-      (if IsSquare n then (-1) ^ (n - 1) * (n : ℤ) else 0) ∧
-    ∑ j ∈ Finset.range (n + 1), dF (n - j * (j + 1) / 2) =
-      (if ∃ j : ℕ, j * (j + 1) / 2 = n then (n : ℤ) else 0) ∧
-    8 * ∑ j ∈ Finset.Ioo 0 n, (-1) ^ (j + 1) * (dD j) * ((σ₁ (n - j)) - 4 * σdiv 4 (n - j)) =
-      (n : ℤ) * ((σ₁ n) - 4 * σdiv 4 n) + (-1) ^ n * dD n ∧
-    4 * ∑ j ∈ Finset.Icc 1 n, (dF j) * σ₁ (2 * n + 1 - 2 * j) = (n : ℤ) * σ₁ (2 * n + 1) ∧
-    16 * ∑ j ∈ Finset.Ioo 0 n, (dD j) * σtilde₃ (n - j) = (dD n) - (n : ℤ) * σtilde₃ n ∧
-    8 * ∑ j ∈ Finset.Icc 1 n, (dF j) * σbar₃ (n + 1 - j) = (n : ℤ) * σbar₃ (n + 1)
-
-/-- **Six divisor-function identities from the power recursion lemma.** Let $n \ge 1$ be a
-natural number. Write $\sigma(m)$ for the sum of the positive divisors of $m$,
-$\bar\sigma_3(m) = \sum_{d \mid m,\ m/d \text{ odd}} d^3$,
-$\tilde\sigma_3(m) = \sum_{d \mid m} (-1)^{d-1} d^3$ and $S(m) = \sigma(m) - 4\sigma(m/4)$, where
-$\sigma(m/4) = 0$ unless $4 \mid m$; all of these are $0$ at every integer $m \le 0$. Then
-$2n\,\sigma(2n+1) = \sum_{j=1}^{n} (5j(j+1) - 2n)\,\sigma(2n+1-j(j+1))$; the number
-$n\,S(n) - 2\sum_{j=1}^{n} (5j^2 - n)\,S(n-j^2)$ is $n$ if $n$ is a perfect square and $0$
-otherwise;
-$n\,\bar\sigma_3(n+1) = \sum_{j=1}^{n+1} (9j(j+1)/2 - n)\,\bar\sigma_3(n+1-j(j+1)/2)$; the
-number $n\,\tilde\sigma_3(n) - 2\sum_{j=1}^{n} (-1)^j (9j^2 - n)\,\tilde\sigma_3(n-j^2)$ is
-$(-1)^{n-1} n$ if $n$ is a perfect square and $0$ otherwise;
-$\sum_{j=0}^{n+1} (3j - n)\,\sigma(2j+1)\,\bar\sigma_3(n+1-j) = 0$; and
-$n\,(\tilde\sigma_3(n) + (-1)^n S(n)) =
-8\sum_{j=1}^{n-1} (3j - n)(-1)^j S(j)\,\tilde\sigma_3(n-j)$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 19
-(`jis-2024-24.1.6-thm-19`). -/
-public theorem_wanted glaisher_power_recursion_divisor_identities (n : ℕ) (hn : 0 < n) :
-    2 * (n : ℤ) * σ₁ (2 * n + 1) = ∑ j ∈ Finset.Icc 1 n,
-      (5 * (j : ℤ) * (j + 1) - 2 * n) * σ₁ (2 * n + 1 - j * (j + 1)) ∧
-    (n : ℤ) * ((σ₁ n) - 4 * σdiv 4 n) - 2 * ∑ j ∈ Finset.Icc 1 n,
-      (5 * (j : ℤ) ^ 2 - n) * ((σ₁ (n - j ^ 2)) - 4 * σdiv 4 (n - j ^ 2)) =
-      (if IsSquare n then (n : ℤ) else 0) ∧
-    (n : ℤ) * σbar₃ (n + 1) = ∑ j ∈ Finset.Icc 1 (n + 1),
-      (9 * (((j * (j + 1) / 2 : ℕ)) : ℤ) - n) * σbar₃ (n + 1 - j * (j + 1) / 2) ∧
-    (n : ℤ) * (σtilde₃ n) - 2 * ∑ j ∈ Finset.Icc 1 n,
-      (-1) ^ j * (9 * (j : ℤ) ^ 2 - n) * σtilde₃ (n - j ^ 2) =
-      (if IsSquare n then (-1) ^ (n - 1) * (n : ℤ) else 0) ∧
-    ∑ j ∈ Finset.range (n + 2), (3 * (j : ℤ) - n) * (σ₁ (2 * j + 1)) * σbar₃ (n + 1 - j) = 0 ∧
-    (n : ℤ) * ((σtilde₃ n) + (-1) ^ n * ((σ₁ n) - 4 * σdiv 4 n)) =
-      8 * ∑ j ∈ Finset.Ioo 0 n,
-        (3 * (j : ℤ) - n) * (-1) ^ j * ((σ₁ j) - 4 * σdiv 4 j) * σtilde₃ (n - j)
 
 end
 

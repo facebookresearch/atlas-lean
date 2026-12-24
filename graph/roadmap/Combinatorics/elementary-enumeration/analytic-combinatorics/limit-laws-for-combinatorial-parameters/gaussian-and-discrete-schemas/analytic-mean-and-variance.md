@@ -4,15 +4,9 @@ Take a complex function $f$ that is holomorphic at $1$ and satisfies $f(1)\ne0$.
 
 $$m(f)=\frac{f'(1)}{f(1)},\qquad v(f)=\frac{f''(1)+f'(1)}{f(1)}-\left(\frac{f'(1)}{f(1)}\right)^2.$$
 
-In the variable $s$ these are the first and second derivatives at $0$ of $\log(f(e^s)/f(1))$, with the local logarithm chosen to vanish there. If $f$ is the convergent PGF of a nonnegative integer-valued random variable near $1$, the two numbers are its expectation and variance, respectively.
+Let $L(s)=\operatorname{Log}(f(e^s)/f(1))$ for complex $s$, where $\operatorname{Log}$ is the principal logarithm. Then $L(0)=0$, $L'(0)=m(f)$ and $L''(0)=v(f)$.
 
-## Depends on
-
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
-
-## Proof depends on
-
-- [Series form of the probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf-eq-tsum.md)
+Let $X$ be a measurable random variable taking values in the nonnegative integers on a probability space $(\Omega,\mu)$. If the probability generating series $\sum_{n\ge 0}\mu(X=n)z^n$ converges to $f(z)$ for all complex $z$ in some neighbourhood of $1$, then $m(f)=\mathbb{E}_\mu[X]$ and $v(f)=\operatorname{Var}_\mu(X)$.
 
 ## Sources
 

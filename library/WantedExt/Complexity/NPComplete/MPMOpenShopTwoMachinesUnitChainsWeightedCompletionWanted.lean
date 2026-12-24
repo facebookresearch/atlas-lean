@@ -6,7 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
 /-
 # MPM OPEN SHOP OMPM2|chains;p_ij=1|Σw_iC_i is NP-complete
 
@@ -81,11 +80,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **MPM OPEN SHOP OMPM2|chains;p_ij=1|Σw_iC_i belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted mpmOpenShopTwoMachinesUnitChainsWeightedCompletion_mem_NP :
-    mpmOpenShopTwoMachinesUnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MPM OPEN SHOP OMPM2|chains;p_ij=1|Σw_iC_i.** The reduction is polynomial-time
 and preserves the decision on every bit string.

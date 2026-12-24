@@ -70,7 +70,7 @@ theorem queueLen_integral_cycle {lam mu R G : ℝ} (hlam : 0 < lam)
   have h0c : 0 ≤ c := le_trans hR hRc
   have hRRG : R ≤ R + G := by linarith [hG]
   have hcont : ContinuousOn (queueLen lam mu R) (Set.Icc 0 (R + G)) :=
-    queueLen_continuousOn (le_of_lt hlam) hR hG
+    queueLen_continuousOn (le_of_lt hlam) hR
   have hint0R : IntervalIntegrable (queueLen lam mu R) MeasureTheory.volume 0 R :=
     ContinuousOn.intervalIntegrable_of_Icc hR
       (hcont.mono (Set.Icc_subset_Icc_right hRRG))

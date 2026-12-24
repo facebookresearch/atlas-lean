@@ -154,6 +154,45 @@ theorem sum_boundary_eq_sum_nonmixedBoundaryFaces
   rw [hmixed, zero_add] at h
   simpa [nonmixedBoundaryFaces] using h.symm
 
+/-! ### Order of values under `Fin.succAbove` -/
+
+/-- Inserting at positions `r` and `d` with the same value preserves the order of values:
+`r.succAbove x < d.succAbove k` exactly when `x < k`. -/
+theorem succAbove_val_lt_succAbove_iff_of_val_eq {n m : ℕ}
+    (r : Fin (n + 1)) (d : Fin (m + 1)) (hd : d.val = r.val)
+    (x : Fin n) (k : Fin m) :
+    (r.succAbove x).val < (d.succAbove k).val ↔ x.val < k.val := by
+  by_cases hx : x.castSucc < r
+  · rw [Fin.succAbove_of_castSucc_lt _ _ hx]
+    change x.val < r.val at hx
+    by_cases hk : k.castSucc < d
+    · rw [Fin.succAbove_of_castSucc_lt _ _ hk]
+      simp only [Fin.val_castSucc]
+    · have hle := Fin.not_lt.mp hk
+      change d.val ≤ k.val at hle
+      rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hk)]
+      simp only [Fin.val_castSucc, Fin.val_succ]
+      omega
+  · have hrx := Fin.not_lt.mp hx
+    change r.val ≤ x.val at hrx
+    rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hx)]
+    by_cases hk : k.castSucc < d
+    · change k.val < d.val at hk
+      rw [Fin.succAbove_of_castSucc_lt _ _ hk]
+      simp only [Fin.val_succ, Fin.val_castSucc]
+      omega
+    · rw [Fin.succAbove_of_le_castSucc _ _ (Fin.not_lt.mp hk)]
+      simp only [Fin.val_succ]
+      omega
+
+/-- If `d` and `r` have the same value, then `r < d.succAbove k` exactly when `r ≤ k`, as
+values. This is `Fin.lt_succAbove_iff_le_castSucc` read on values. -/
+theorem val_lt_succAbove_iff_of_val_eq {n m : ℕ}
+    (r : Fin n) (d : Fin (m + 1)) (hd : d.val = r.val) (k : Fin m) :
+    r.val < (d.succAbove k).val ↔ r.val ≤ k.val := by
+  rw [← hd]
+  exact Fin.lt_succAbove_iff_le_castSucc d k
+
 end Shuffle
 
 end AlgebraicTopology.EilenbergZilber

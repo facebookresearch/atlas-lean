@@ -48,7 +48,7 @@ left-endpoint integral weights every jump of `h` at `c` by `f c`; for general `f
 
 ## Main results
 
-* `HasLeftRSIntegral.unique`, `HasLeftRSIntegral.leftRSIntegral_eq`: uniqueness.
+* `HasLeftRSIntegral.leftRSIntegral_eq`: the chosen limit equals any limit value.
 * `HasLeftRSIntegral.add_left`, `sub_left`, `smul_left`, `add_right`, `sub_right`, `smul_right`:
   bilinearity; `hasLeftRSIntegral_const`: `∫ₐᵇ k dh = k (h b - h a)`.
 * `monotone_leftPartitionSum`, `hasLeftRSIntegral_of_monotoneOn`: for `f` and `h` monotone on
@@ -173,10 +173,6 @@ noncomputable def leftRSIntegral (f h : ℝ → ℝ) (a b : ℝ) : ℝ :=
   limUnder atTop (leftPartitionSum f h a b)
 
 variable {f g h k V W : ℝ → ℝ} {a b I J : ℝ}
-
-theorem HasLeftRSIntegral.unique (hI : HasLeftRSIntegral f h a b I)
-    (hJ : HasLeftRSIntegral f h a b J) : I = J :=
-  tendsto_nhds_unique hI hJ
 
 theorem HasLeftRSIntegral.leftRSIntegral_eq (hI : HasLeftRSIntegral f h a b I) :
     leftRSIntegral f h a b = I :=

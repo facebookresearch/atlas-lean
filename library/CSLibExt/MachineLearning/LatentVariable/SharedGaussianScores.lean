@@ -126,12 +126,6 @@ def sampleLaw (n : ℕ) := Measure.pi (fun _ : Fin n => m.columnLaw)
 
 instance (n : ℕ) : IsProbabilityMeasure (m.sampleLaw n) := by unfold sampleLaw; infer_instance
 
-/-- **Observed columns are independent.** Under `sampleLaw n`, the observed
-columns `xⱼ = Wzⱼ + εⱼ` for `j < n` are mutually independent. -/
-theorem independent_columns (n : ℕ) :
-    iIndepFun (fun j u => m.observe (u j)) (m.sampleLaw n) :=
-  iIndepFun_pi (fun _ => m.measurable_observe.aemeasurable)
-
 /-- **Law of the observed array.** Mapping each of `n` independent pairs to
 `xⱼ = Wzⱼ + εⱼ` gives the product over **columns** of `N(0,Σ)`, where `Σ = WWᵀ + diag(ψ)`. This does
 not assert independence or dependence between views of one column. For two one-feature views,

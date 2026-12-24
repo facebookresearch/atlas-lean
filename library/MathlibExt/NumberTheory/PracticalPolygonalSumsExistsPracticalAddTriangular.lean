@@ -66,7 +66,7 @@ public theorem exists_practical_add_triangular (n : ℕ) (hn : 0 < n) :
     have h := Nat.lt_pow_succ_log_self (b := 4) (by decide) (8 * n + 1)
     rw [hj, pow_succ', pow_succ', hb4] at h
     omega
-  obtain ⟨x, hxpos, hx, hmod⟩ := exists_sq_modEq_eight_mul_add_one j.succ n (Nat.succ_pos _) hn
+  obtain ⟨x, hxpos, hx, hmod⟩ := exists_sq_modEq_eight_mul_add_one j.succ n (Nat.succ_pos _)
   have hbpos : 0 < b := by positivity
   have hxlt : x < 2 * b := by
     rw [pow_succ'] at hx

@@ -1,6 +1,6 @@
 # Equality subgraph and flow network of a price vector
 
-Consider a [linear Fisher market](../../fisher-markets/linear-fisher-markets.md) with a set $A$ of goods, each in unit supply, a set $B$ of buyers with budgets $e_i > 0$ and utility rates $u_{ij} \ge 0$, every buyer having $u_{ij} > 0$ for some good. Let $p \in \mathbb{R}^A$ with every $p_j > 0$.
+Consider a [linear Fisher market](../../fisher-markets/linear-model/linear-fisher-market.md) with a finite set $A$ of goods, each in unit supply, a finite set $B$ of buyers with budgets $e_i > 0$ and utility rates $u_{ij} \ge 0$, every buyer having $u_{ij} > 0$ for some good. Let $p \in \mathbb{R}^A$ with every $p_j > 0$.
 
 - The *bang per buck* of buyer $i$ is $\alpha_i = \max_j u_{ij}/p_j$.
 - The *equality subgraph* $G(p)$ is the bipartite graph on $A \cup B$ with an edge between good $j$ and buyer $i$ when $u_{ij}/p_j = \alpha_i$.
@@ -11,7 +11,7 @@ For $S \subseteq A$ let $m(S) = \sum_{j \in S} p_j$ and let $\Gamma(S)$ be the s
 
 ## Depends on
 
-- [Linear Fisher markets](../../fisher-markets/linear-fisher-markets.md)
+- [Linear Fisher market](../../fisher-markets/linear-model/linear-fisher-market.md)
 
 ## Proof depends on
 

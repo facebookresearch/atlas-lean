@@ -196,7 +196,7 @@ theorem cat_escape_structure_eastbox {a : Site 2} (Vc : (hypercubicLattice 2).Wa
   have hq1box : -(M₀ + 1) < q 1 - 1 ∧ q 1 - 1 ≤ M₀ + 1 := ⟨by omega, by omega⟩
   have hq0box : -(M₀ + 1) < q 0 - 1 ∧ q 0 - 1 ≤ M₀ + 1 := ⟨by omega, by omega⟩
   obtain ⟨hW, hSsup⟩ :=
-    kns_escape_axials_onSupport Vc hsat hTsub hqI hqnT (M₀ + 1) hmin hqbox hWbox hSbox
+    kns_escape_axials_onSupport Vc hsat hqI hqnT (M₀ + 1) hmin hqbox hWbox hSbox
   exact ⟨T, hseedT, hTsub, hsat, M₀, q, hqI, hqnT, hmin, hW, hSsup, hqbox, hq1box, hq0box, hM₀⟩
 
 /-- `gtp_RunEndReconnect` implies `cat_CrossArcThick`. -/

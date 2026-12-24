@@ -338,9 +338,9 @@ public theorem sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeI_isEqu
   have hIIIh' := alternatingHyperharmonic_typeIII_isEquivalent (y := y + 1) (p := 1)
     (by omega) le_rfl
   have hSum := sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
-    (α := α) (m := m) (k := k) (p := 1) (q := q) (y := y) hα hm hk le_rfl hy hq
+    (α := α) (m := m) (k := k) (p := 1) (q := q) (y := y) hk le_rfl hy hq
   have hSum' := sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
-    (α := α) (m := m) (k := k) (p := 1) (q := q) (y := y + 1) hα hm hk le_rfl (by omega) hq
+    (α := α) (m := m) (k := k) (p := 1) (q := q) (y := y + 1) hk le_rfl (by omega) hq
   have hz : 0 < ζq := by
     exact (Real.summable_one_div_nat_pow.mpr hq).tsum_pos
       (fun i => by positivity) 1 (by norm_num)

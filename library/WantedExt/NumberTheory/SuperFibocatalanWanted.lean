@@ -27,7 +27,7 @@ coefficients" are stated as the existence of such a polynomial
 `MvPolynomial (Fin 2) ℤ`, and rational identities are cleared
 of denominators, as in the paper's proofs.
 
-Of the paper's thirteen numbered statements, twelve are
+Of the paper's thirteen numbered statements, eleven are
 available here (including the super FiboCatalan half of
 Corollary 5). The product identities, FiboCatalan numbers and their identity,
 super FiboCatalan integrality, fibonomial coefficients and the integral fibonomial quotient,
@@ -35,7 +35,8 @@ Lucas factorial and Lucas Catalan identity are imported from
 `MathlibExt.NumberTheory.SuperFibocatalan`. The Lucas product criterion (Theorem 1),
 non-negativity of the Lucas super FiboCatalan coefficients (Theorem 3)
 and the Lucas quotient (Corollary 12) are imported from
-`MathlibExt.NumberTheory.LucasProductQuotient`. One further statement is already covered in
+`MathlibExt.NumberTheory.LucasProductQuotient`. Theorem 13 is proved in
+`MathlibExt.NumberTheory.LucasKDivSuperCatalan`. One further statement is already covered in
 MathlibExt and is not restated: Corollary 9, via
 `MetaMathlibExt.generalizedFibonacciCatalan_isPosInt` (with
 `generalizedFibonacciCatalan_r1`), which also proves the
@@ -61,6 +62,7 @@ public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.GeneralizedFibocatalanNumber
 public import MathlibExt.NumberTheory.SuperFibocatalan
 public import MathlibExt.NumberTheory.LucasProductQuotient
+public import MathlibExt.NumberTheory.LucasKDivSuperCatalan
 
 set_option autoImplicit false
 
@@ -69,14 +71,6 @@ set_option autoImplicit false
 namespace MathlibExt.NumberTheory.SuperFibocatalanWanted
 
 open MetaMathlibExt
-
-/-- **$k$-divisible Lucas factorial.** For natural numbers $k$ and $n$, the $k$-divisible Lucas
-factorial $\{n : k\}!$ is the product $\{n : k\}! = \{k\}\{2k\} \cdots \{nk\}$ of the Lucas
-polynomials $\{ki\}$ in $s$ and $t$ for $1 \le i \le n$; in particular $\{0 : k\}! = 1$,
-the empty product. -/
-noncomputable def lucasKDivFactorial (k n : ℕ) :
-    MvPolynomial (Fin 2) ℤ :=
-  ∏ i ∈ Finset.Icc 1 n, lucasPoly (k * i)
 
 /-- **Lucas generalized FiboCatalan numbers have non-negative coefficients.** Let $\{k\}$ be
 the Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$, $\{k+2\} = s\{k+1\} + t\{k\}$)
@@ -96,26 +90,6 @@ theorem_wanted exists_nonneg_poly_generalizedLucasCatalan
       p * (lucasFactorial r * lucasFactorial n *
           lucasFactorial (n + r + 1)) =
         lucasFactorial (2 * r + 1) * lucasFactorial (2 * n)
-
-/-- **$k$-divisible Lucas super Catalan numbers have non-negative coefficients.** Let $\{j\}$ be
-the Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$, $\{j+2\} = s\{j+1\} + t\{j\}$)
-and let $\{n : k\}! = \{k\}\{2k\} \cdots \{nk\}$ be the $k$-divisible Lucas factorial. For all
-natural numbers $k$, $m$ and $n$ with $k \ge 1$ there is a polynomial $p \in \mathbb{Z}[s, t]$
-with non-negative coefficients such that
-$$p \, \{m : k\}! \, \{n : k\}! \, \{m+n : k\}! = \{2m : k\}! \, \{2n : k\}!;$$
-that is, the $k$-divisible lucanomial analogue
-$S\{m, n : k\} = \{2m : k\}! \, \{2n : k\}!/(\{m : k\}! \, \{n : k\}! \, \{m+n : k\}!)$ of the
-super Catalan numbers is a polynomial in $s$ and $t$ with non-negative integer coefficients.
-
-Source: Kendra Killpatrick, "Super FiboCatalan Numbers and
-Their Lucas Analogues", Theorem 13. -/
-theorem_wanted exists_nonneg_poly_kDivLucasCatalan
-    (k m n : ℕ) (hk : 1 ≤ k) :
-    ∃ p : MvPolynomial (Fin 2) ℤ,
-      (∀ σ : Fin 2 →₀ ℕ, 0 ≤ p.coeff σ) ∧
-      p * (lucasKDivFactorial k m * lucasKDivFactorial k n *
-          lucasKDivFactorial k (m + n)) =
-        lucasKDivFactorial k (2 * m) * lucasKDivFactorial k (2 * n)
 
 /-- **Lemma 2** (Sagan and Tirrell, Lemma 3.1, quoted): for
 `d ≥ 2`, `log_d {n}! = ⌊n/d⌋`, i.e. `P_d^{⌊n/d⌋}` exactly divides

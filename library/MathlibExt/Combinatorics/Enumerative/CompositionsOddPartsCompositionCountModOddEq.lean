@@ -271,7 +271,13 @@ theorem pointed_power_coeff {K : Type*} [Field K] [CharZero K]
       simpa only [Nat.cast_add, Nat.cast_one, mul_comm] using hc.symm
     _ = _ := by rfl
 
-private theorem odd_circular_eq_power_sum {m q n : ℕ} (hq : q < m) (hn : 0 < n) :
+/-- The circular count with odd parts, as a sum of power coefficients: for `q < m` and
+`n ≥ 1`, `c(O, m, q; n)` equals the sum over `j ≤ n` of `n / (q + m j)` times the coefficient
+of `xⁿ` in `j^O(x)^{q + m j}` (a term with `q + m j = 0` is zero, as division by zero gives
+zero).
+
+Derived here as a step toward `compositionCountMod_odd_eq`. -/
+theorem odd_circular_eq_power_sum {m q n : ℕ} (hq : q < m) (hn : 0 < n) :
     (circularCompositionCountMod (setMultiplicity {a | Odd a}) m q n : ℚ) =
       ∑ j ∈ Finset.range (n + 1),
         (n : ℚ) / (q + m * j : ℕ) *

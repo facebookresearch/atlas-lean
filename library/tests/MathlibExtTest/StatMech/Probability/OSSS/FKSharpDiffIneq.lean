@@ -65,7 +65,7 @@ example : ∃ Q : ℝ, 0 < Q ∧ ∀ n : ℕ, 1 ≤ n →
   have hx : ∀ x ∈ Set.Icc (3 - 2 * 1 : ℝ) 3, 0 < x := fun x hx => by linarith [hx.1]
   refine fk_q2_subcritical_decay_of_cov (E := Unit) θ (fun _ _ => 0) (fun _ => 1)
     (fun _ _ _ => 0) Sgn cR (1 / 2) 1 3 1 1 one_pos (by norm_num) (by norm_num) zero_le_one le_rfl
-    (fun _ => one_pos) hx (fun _ _ _ => by unfold θ; exact hasDerivAt_const _ _)
+    (fun _ _ _ => by unfold θ; exact hasDerivAt_const _ _)
     (fun _ _ _ => by unfold θ; split <;> norm_num) (fun _ _ _ => by unfold θ; split <;> norm_num)
     (fun _ _ _ => by unfold θ; split <;> norm_num) (fun _ _ _ _ _ _ => le_rfl)
     (fun n hn x _ => by rw [Sig_θ hn]; norm_num) ?_ (fun _ _ _ _ => le_rfl) (fun _ _ _ => by simp)

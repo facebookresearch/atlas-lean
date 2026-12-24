@@ -1585,11 +1585,8 @@ private theorem interior {U V : Set (E n)} (hU : IsOpen U) (hUb : Bornology.IsBo
       exact hh)
   exact ⟨Du, D2, hD1, hD2, by simpa only [ENNReal.ofReal_coe_nnreal] using hest⟩
 
--- The quadratic-form bound works without symmetry. Keep the source hypothesis in the public
--- statement and specialize the estimate proved above for general principal coefficients.
-set_option linter.unusedVariables false in
 /-- **Interior `H²` regularity.** Let `U ⊆ ℝⁿ` be bounded and open, and let the coefficients
-satisfy `aⁱʲ = aʲⁱ`, `aⁱʲ ∈ C¹(U)` and bounded on `U`, `bⁱ, c ∈ L^∞(U)`, and uniform ellipticity
+satisfy `aⁱʲ ∈ C¹(U)` and bounded on `U`, `bⁱ, c ∈ L^∞(U)`, and uniform ellipticity
 `θ |ξ|² ≤ ∑ aⁱʲ(x) ξᵢ ξⱼ` on `U` with `θ > 0`. For every open `V` with `closure V` compact and
 contained in `U` (`V ⊂⊂ U`) there is a constant `C` such that every weak solution `u ∈ H¹(U)` of
 `L u = f` with `f ∈ L²(U)` has weak derivatives up to order two on `V` in `L²(V)`, and
@@ -1601,10 +1598,10 @@ the interior `H²`-regularity theorem of §6.3.1 of Evans, *Partial Differential
 `U`, `V` and the coefficients, as in the source. The left side is a norm equivalent to the
 `H²(V)` norm, and `u ∈ H²_loc(U)` is the conclusion for all such `V`. Ellipticity is assumed at
 every point of `U` rather than almost everywhere, which is equivalent for continuous
-coefficients. -/
+coefficients. The estimate is derived here without assuming symmetry of the matrix `a`. -/
 public theorem interior_H2_regularity {n : ℕ} {U V : Set (E n)} (hU : IsOpen U)
     (hUb : Bornology.IsBounded U) (a : Fin n → Fin n → E n → ℝ) (b : Fin n → E n → ℝ)
-    (c : E n → ℝ) (ha_symm : ∀ i j x, a i j x = a j i x)
+    (c : E n → ℝ)
     (ha_C1 : ∀ i j, ContDiffOn ℝ 1 (a i j) U) (ha_bdd : ∀ i j, ∃ M, ∀ x ∈ U, |a i j x| ≤ M)
     (hb : ∀ i, MemLp (b i) ∞ (volume.restrict U)) (hc : MemLp c ∞ (volume.restrict U))
     {θ : ℝ} (hθ : 0 < θ)

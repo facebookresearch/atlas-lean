@@ -71,7 +71,7 @@ private theorem rank_periodic (L : LucasSequenceParams) (n : ℕ)
   intro i
   have hs := (ZMod.intCast_eq_intCast_iff _ _ n).2
     (lucas_recurrence_add_modEq_of_dvd_lucasU L (lucasU L) (lucasU_add_two L)
-      r n hUr (Int.isCoprime_iff_gcd_eq_one.mp hQ) i)
+      r n hUr i)
   simp only [Int.cast_mul] at hs
   apply propext
   change (n : ℤ) ∣ lucasU L (i + r) ↔ (n : ℤ) ∣ lucasU L i

@@ -23,7 +23,8 @@ not conservation of particle number under aggregation.
 
 namespace Domains.Chemistry.ParticleBalances.TwoPivot
 
-/-- For real pivots `0 < m₁ < m₂` and any real `m`, set
+/-- For real pivots `m₁ < m₂` and any real `m` (Kumar and Ramkrishna assume `0 < m₁`; dropping
+positivity of `m₁` is derived here), set
 `w₁ = (m₂ - m) / (m₂ - m₁)` and `w₂ = (m - m₁) / (m₂ - m₁)`. These weights sum to one,
 and their weighted sum of the pivots equals `m`.
 Both weights are nonnegative exactly on the closed pivot interval. The second moment
@@ -32,7 +33,7 @@ To the left of the interval the second weight is negative; to the right the firs
 
 Source: Kumar and Ramkrishna, *Chemical Engineering Science* 51 (1996), 1311–1332,
 §§3.2–3.4, for the fixed-pivot construction. -/
-public theorem two_pivot_moments (m₁ m₂ m : ℝ) (_hm₁ : 0 < m₁) (hord : m₁ < m₂) :
+public theorem two_pivot_moments (m₁ m₂ m : ℝ) (hord : m₁ < m₂) :
     let w₁ := (m₂ - m) / (m₂ - m₁)
     let w₂ := (m - m₁) / (m₂ - m₁)
     w₁ + w₂ = 1 ∧ w₁ * m₁ + w₂ * m₂ = m ∧

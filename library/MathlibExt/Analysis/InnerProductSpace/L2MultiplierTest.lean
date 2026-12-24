@@ -61,7 +61,7 @@ Suppose that for every square-summable $b:\mathbb N\to\mathbb R$, the sequence
 $(a(n)|b(n)|)_{n\in\mathbb N}$ is summable. Then $a$ is square-summable.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-19.6, p. 215, hint p. 452. -/
+19.6, p. 215, hint p. 452 (not read; unverified). -/
 theorem summable_sq_of_forall_summable_mul_abs {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
     (h : ∀ b : ℕ → ℝ, Summable (fun n ↦ b n ^ 2) → Summable fun n ↦ a n * |b n|) :
     Summable fun n ↦ a n ^ 2 := by

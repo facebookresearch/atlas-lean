@@ -129,10 +129,6 @@ lemma pottsProb_nonneg (q : ℕ) [NeZero q] (β J : ℝ) (σ : V → Fin q) :
     0 ≤ pottsProb G q β J σ :=
   div_nonneg (pottsWeight_nonneg G β J σ) (pottsZ_pos G q β J).le
 
-lemma pottsProb_pos (q : ℕ) [NeZero q] (β J : ℝ) (σ : V → Fin q) :
-    0 < pottsProb G q β J σ :=
-  div_pos (Real.exp_pos _) (pottsZ_pos G q β J)
-
 lemma pottsProb_sum_eq_one (q : ℕ) [NeZero q] (β J : ℝ) :
     ∑ σ : V → Fin q, pottsProb G q β J σ = 1 := by
   unfold pottsProb

@@ -4,6 +4,8 @@ The support lists the places where a composition factor survives. Local length r
 
 - [Local lengths count composition factors with a given annihilator](factor-multiplicities.md)
 - [A finite-length module is the product of its localizations on its support](canonical-product.md)
+- [A residue field vanishes upon localization at a different prime](residue-field-localization-vanishes.md)
+- [Localizing a finite-length factor at a different maximal ideal gives zero](distinct-maximal-localizations-vanish.md)
 
 ## Related results
 

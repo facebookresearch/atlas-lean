@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-algorithms/ram-trace.md"}], "id": "af_3bb8f6c8c5053538e7a1f3f7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IdealCache.CacheAlgorithm.trace"}}]}

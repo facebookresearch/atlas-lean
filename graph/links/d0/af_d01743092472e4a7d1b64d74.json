@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/not-yet-classified/groves/union.md"}], "id": "af_d01743092472e4a7d1b64d74", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.Groves.IsTwoOverlapGrove.union"}}]}

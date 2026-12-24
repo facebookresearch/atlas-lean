@@ -8,6 +8,7 @@ Decision procedures for Petri nets in their foundations: the monotonicity of fir
 - [ω-markings of a Petri net](omega-markings.md)
 - [The coverability tree](coverability-tree.md)
 - [Properties of the coverability tree](properties-of-the-coverability-tree.md)
+- [Coverability trees for nets without isolated places or transitions](coverability-tree-tests/README.md)
 - [The coverability graph algorithm](coverability-graph-algorithm.md)
 - [The coverability graph construction terminates](coverability-graph-construction-terminates.md)
 - [ω-places of the coverability graph can be pumped](omega-places-of-the-coverability-graph-can-be-pumped.md)

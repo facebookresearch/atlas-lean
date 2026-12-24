@@ -275,8 +275,12 @@ theorem isMaximalMatch_extendSeed {R Q : List α} {K p q L : ℕ} (hK : 0 < K)
   have hQl : ((Q.take q).reverse).length = q := by
     rw [List.length_reverse, List.length_take]
     omega
-  have hsmin := lcp_le_min (R.take p).reverse (Q.take q).reverse
-  have hemin := lcp_le_min (R.drop (p + K)) (Q.drop (q + K))
+  have hsmin := Nat.le_min.mpr
+    ⟨lcp_le_left (R.take p).reverse (Q.take q).reverse,
+      lcp_le_right (R.take p).reverse (Q.take q).reverse⟩
+  have hemin := Nat.le_min.mpr
+    ⟨lcp_le_left (R.drop (p + K)) (Q.drop (q + K)),
+      lcp_le_right (R.drop (p + K)) (Q.drop (q + K))⟩
   rw [← hs, hRl, hQl] at hsmin
   rw [← he, List.length_drop, List.length_drop] at hemin
   have hsp : s ≤ p := hsmin.trans (Nat.min_le_left _ _)

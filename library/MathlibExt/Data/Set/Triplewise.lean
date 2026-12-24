@@ -114,12 +114,6 @@ protected theorem Triplewise.insert (hs : s.Triplewise r)
     (insert x s).Triplewise r :=
   Set.triplewise_insert.mpr ⟨hs, h⟩
 
-@[deprecated Set.Triplewise.insert +typeChanged (since := "2026-12-16")]
-protected theorem Triplewise.insert_of_not_mem (hs : s.Triplewise r)
-    (h : ∀ y ∈ s, ∀ z ∈ s, y ≠ z → r x y z ∧ r y x z ∧ r y z x) :
-    (insert x s).Triplewise r :=
-  hs.insert fun y hy z hz _ _ hyz ↦ h y hy z hz hyz
-
 theorem triplewise_set_pred_iff {S : Set α} {P : Set α → Prop} :
     S.Triplewise (P {·, ·, ·}) ↔ ∀ T ⊆ S, T.ncard = 3 → P T := by
   constructor

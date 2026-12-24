@@ -14,7 +14,7 @@ The $j$-th hybrid package is a reduction package composed with one session; appl
 
 ## Depends on
 
-- [Packages and composition in state-separating proofs](ssp-packages.md)
+- [Packages with an initial state law and separate imports, and their composition](state-packages.md)
 
 ## Proof depends on
 

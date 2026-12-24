@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPowerSum
@@ -181,5 +182,33 @@ public theorem alternatingBinomialPowerSum_recurrences (x y : ℂ) (ℓ m : ℕ)
     cases m with
     | zero => simp [alternatingBinomialPowerSum, pow_succ, mul_comm]
     | succ m => simpa using hdegree k m
+
+/-- **Derivative and recurrence of the shifted alternating binomial power sums.**
+For natural numbers $\ell,m$ and complex numbers $x,y$, write
+
+$$p_{\ell,m}(x,y) = \sum_{k=0}^m (-1)^k \binom{m}{k} (kx+y)^\ell,$$
+
+with $0^0=1$, and put $c_{\ell,m}(n) = p_{\ell,m}(1,n+1)$ for $n \in \mathbb{C}$.
+For $\ell,m \ge 1$ and every complex $n$, the complex derivative is
+$c'_{\ell,m}(n) = \ell\,c_{\ell-1,m}(n)$ and the values satisfy
+
+$$c_{\ell,m}(n) = (m+n+1)\,c_{\ell-1,m}(n) - m\,c_{\ell-1,m-1}(n).$$
+
+Source: [Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
+INTEGERS 24 (2024), Article A70 (Corollary 4, Equation (3.38))][parisse2024hypersequences]
+(`integers-2024-A70-cor-4`) (not read; unverified). -/
+public theorem carlitzSum_deriv_and_recurrence {ℓ m : ℕ} (hℓ : 1 ≤ ℓ) (hm : 1 ≤ m)
+    (n : ℂ) :
+    deriv (fun z => alternatingBinomialPowerSum ℓ m 1 (z + 1)) n =
+        ℓ * alternatingBinomialPowerSum (ℓ - 1) m 1 (n + 1) ∧
+      alternatingBinomialPowerSum ℓ m 1 (n + 1) =
+        (m + n + 1) * alternatingBinomialPowerSum (ℓ - 1) m 1 (n + 1) -
+          m * alternatingBinomialPowerSum (ℓ - 1) (m - 1) 1 (n + 1) := by
+  constructor
+  · rw [deriv_comp_add_const (alternatingBinomialPowerSum ℓ m 1)]
+    exact (alternatingBinomialPowerSum_recurrences 1 (n + 1) ℓ m).2.2.2.2.2.1 hℓ
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hm)
+    simpa [Nat.sub_add_cancel hℓ, add_assoc] using
+      (alternatingBinomialPowerSum_recurrences 1 (n + 1) (ℓ - 1) k).2.2.2.2.1
 
 end MetaMathlibExt

@@ -71,7 +71,6 @@ Wences.
 * `measurable_familyLength`: `ℓ_{n,b}` is a random variable.
 * `map_familySFSKernel_apply`: given the genealogy `ω`, `SFS_{n,b}` is Poisson with mean
   `μ ℓ_{n,b}(ω)`, for every `b`.
-* `fst_sfsMeasure`: adding the mutations leaves the law of the genealogy unchanged.
 
 ## References
 
@@ -255,10 +254,5 @@ def sfsMeasure (n : ℕ) (μ : ℝ≥0) : Measure ((Steps n) × (ℕ → ℕ)) :
 instance (n : ℕ) (μ : ℝ≥0) : IsProbabilityMeasure (sfsMeasure Λ n μ) := by
   unfold sfsMeasure
   infer_instance
-
-/-- Adding the mutations leaves the law of the genealogy unchanged: the first marginal of
-`sfsMeasure Λ n μ` is `inputMeasure Λ n`. -/
-theorem fst_sfsMeasure (n : ℕ) (μ : ℝ≥0) : (sfsMeasure Λ n μ).fst = inputMeasure Λ n :=
-  Measure.fst_compProd _ _
 
 end Domains.Biology.PopulationGenetics.Coalescent.LambdaPartitionSFS

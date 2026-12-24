@@ -33,13 +33,13 @@ private noncomputable abbrev onePeriodCost : ℝ → ℝ := postOrderCost unitDe
 
 private lemma onePeriodCost_left {y : ℝ} (hy : y ≤ 1) : onePeriodCost y = 3 - 2 * y := by
   have hx : y - 1 ≤ 0 := sub_nonpos.mpr hy
-  simp only [onePeriodCost, unitDemand, postOrderCost_eq, expectedCost_dirac,
+  simp only [onePeriodCost, unitDemand, postOrderCost_eq, expectedCost, integral_dirac,
     periodCost_of_nonpos _ _ hx, one_mul, add_zero]
   ring
 
 private lemma onePeriodCost_right {y : ℝ} (hy : 1 ≤ y) : onePeriodCost y = 2 * y - 1 := by
   have hx : 0 ≤ y - 1 := sub_nonneg.mpr hy
-  simp only [onePeriodCost, unitDemand, postOrderCost_eq, expectedCost_dirac,
+  simp only [onePeriodCost, unitDemand, postOrderCost_eq, expectedCost, integral_dirac,
     periodCost_of_nonneg _ _ hx, one_mul, add_zero]
   ring
 

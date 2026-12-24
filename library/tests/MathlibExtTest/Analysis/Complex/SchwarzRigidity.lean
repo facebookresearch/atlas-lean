@@ -12,10 +12,9 @@ import MathlibExt.Analysis.Complex.SchwarzRigidity
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 
 /-!
-# Tests for rigidity in the Schwarz lemma
+# Tests for the derivative bound and rigidity in the Schwarz lemma
 
-* The identity map has derivative one at `0`, and the rotation it is forced to be is the identity:
-  the scalar is `1`.
+* The identity map attains the derivative bound at `0`. The scalar given by rigidity is `1`.
 * The rotation `z ↦ i z` keeps the modulus of the nonzero point `1/2`, so the theorem applies
   through its second hypothesis.
 -/
@@ -24,6 +23,13 @@ namespace MathlibExtTest.Analysis.Complex.SchwarzRigidity
 
 open Set MathlibExt.Analysis.Complex.SchwarzRigidity
 open MathlibExt.Analysis.Complex.InjectiveDiskMapExtremalDerivWanted (unitDisk)
+
+/-- The identity attains the derivative bound at the origin. -/
+example : ∃ L : ℂ →L[ℂ] ℂ, HasFDerivAt id L 0 ∧ ‖L 1‖ = 1 := by
+  obtain ⟨L, hL, hle⟩ := schwarz_derivative_bound (f := id) differentiableOn_id (mapsTo_id _) rfl
+  refine ⟨L, hL, hle.antisymm ?_⟩
+  rw [hL.unique (hasFDerivAt_id 0)]
+  simp
 
 /-- For the identity map, the derivative hypothesis holds and the scalar is `1`. -/
 example : ∃ c : ℂ, ‖c‖ = 1 ∧ ∀ z ∈ unitDisk, id z = c * z ∧ c = 1 := by

@@ -13,6 +13,13 @@ faithful model would have to state.
 - [Mathematical models of endocrine and metabolic homeostasis](mathematical-homeostasis/README.md): delayed hormonal feedback, pulse generation, dynamical compensation, circadian reductions and secretion inference under explicit model assumptions.
 - [Bergman minimal glucose–insulin model](bergman-minimal-glucose-insulin-model/README.md): intravenous glucose tolerance dynamics, positivity, basal convergence, and structural identifiability.
 
+## Pancreatic secretion and glucose regulation
+
+- [Steady insulin and glucagon secretion in pancreatic islets](islet-insulin-and-glucagon-secretion.md)
+- [Glucose and insulin rates in the oral glucose tolerance test](oral-glucose-tolerance-model.md)
+- [Glucose dependence of hepatic production in the oral tolerance model](glucose-dependence-of-hepatic-production.md)
+- [Insulin sensitivity in the oral glucose tolerance model](insulin-sensitivity-in-the-oral-glucose-tolerance-model.md)
+
 ## Further mathematical reading
 
 - [Adaptation of an equilibrium versus compensation of a trajectory](endocrine-and-metabolic-homeostasis-reading-guide.md)

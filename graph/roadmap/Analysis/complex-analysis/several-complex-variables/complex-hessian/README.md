@@ -3,6 +3,7 @@
 - [Smooth majorants of plurisubharmonic functions](smooth-majorants-of-plurisubharmonic-functions/README.md)
 - [Complex-line and Hessian tests for plurisubharmonicity](line-tests-for-plurisubharmonicity/README.md)
 - [The Levi form and its boundary inertia](levi-form-on-a-boundary/README.md)
+- [Levi normal form, local convexification and boundary extension](normal-form-and-extension-at-a-levi-direction/README.md)
 - [Real Hessian](real-hessian.md)
 - [Complex Hessian](complex-hessian.md)
 - [Vanishing of the Levi form along a contained complex hypersurface](vanishing-of-the-levi-form-along-a-contained-complex-hypersurface.md)
@@ -16,3 +17,6 @@
 ## Tangential types under maps
 
 - [Holomorphic maps preserve the two hypersurface tangent types](holomorphic-maps-preserve-hypersurface-tangent-types.md)
+## Pluriharmonic functions
+
+- [Pluriharmonic functions are locally real parts of holomorphic functions](pluriharmonic-functions-are-locally-real-parts-of-holomorphic-functions.md)

@@ -18,4 +18,4 @@ $$ (\nabla f(x)-\nabla f(y))\cdot(x-y)>0. $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=41), §13.8, the Hessian hypothesis and (13.73), p. 417, and the two segment displays and strict inequality in the proof of Lemma 13.41, p. 418.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 13, §13.8, the Hessian hypothesis and (13.73), p. 417, and the two segment displays and strict inequality in the proof of Lemma 13.41, p. 418 (not read; unverified).

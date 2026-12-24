@@ -13,7 +13,7 @@ Let $k$ be an algebraically closed field of characteristic $0$ and $\mathfrak g$
 
 ## Proof depends on
 
-- [The adjoint map identifies a semisimple Lie algebra with its derivations](derivations-of-a-semisimple-lie-algebra-are-inner.md)
+- [The adjoint map identifies a semisimple Lie algebra with its derivations](adjoint-isomorphism-onto-derivations.md)
 
 ## Expansion
 

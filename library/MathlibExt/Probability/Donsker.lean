@@ -583,6 +583,22 @@ private lemma bsum_tendstoInDistribution_of_lt
   exact ((shifted_ident X hIndep hIdent (Nat.floor ((n : ℝ) * (a : ℝ))) (m n)).symm.comp
     (u := fun z : ℝ => (Real.sqrt (n : ℝ))⁻¹ * z) (by fun_prop))
 
+/-- Let `P` and `P'` be probability measures on measurable spaces `Ω` and `Ω'`. Let `E` be a
+topological measurable space in which every open set is measurable, and let `c : E`. The constant
+sequence of maps `Ω → E` with value `c` converges in distribution to the constant map `Ω' → E`
+with value `c`. -/
+private lemma tendstoInDistribution_const_of_isProbabilityMeasure
+    {Ω Ω' E : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
+    [TopologicalSpace E] [MeasurableSpace E] [OpensMeasurableSpace E]
+    {P : Measure Ω} {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P']
+    (c : E) :
+    TendstoInDistribution (fun _n : ℕ => fun _ω : Ω => c) atTop (fun _ω : Ω' => c)
+      (fun _ => P) P' := by
+  apply tendstoInDistribution_of_identDistrib 0
+  · intro n
+    exact ⟨by fun_prop, by fun_prop, by simp⟩
+  · exact ⟨by fun_prop, by fun_prop, by simp⟩
+
 private lemma bsum_tendstoInDistribution
     {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     {P : Measure Ω} {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P']
@@ -594,13 +610,8 @@ private lemma bsum_tendstoInDistribution
     TendstoInDistribution (fun n => bsum a b n X) atTop (B b - B a)
       (fun _ => P) P' := by
   obtain rfl | hab := hab.eq_or_lt
-  · have hconst : TendstoInDistribution (fun _n : ℕ => fun _ω : Ω => (0 : ℝ)) atTop
-        (fun _ω : Ω' => (0 : ℝ)) (fun _ => P) P' := by
-      apply tendstoInDistribution_of_identDistrib 0
-      · intro n
-        exact ⟨by fun_prop, by fun_prop, by simp⟩
-      · exact ⟨by fun_prop, by fun_prop, by simp⟩
-    refine hconst.congr (fun n => .of_forall fun ω => ?_) (.of_forall fun ω => ?_)
+  · refine (tendstoInDistribution_const_of_isProbabilityMeasure (0 : ℝ)).congr
+      (fun n => .of_forall fun ω => ?_) (.of_forall fun ω => ?_)
     · simp [bsum, bsize]
     · simp
   · exact bsum_tendstoInDistribution_of_lt X hIndep hIdent hMean hVar B hB a b hab
@@ -788,14 +799,9 @@ private lemma blockVec_tendstoInDistribution
       (fun _ => P) P' := by
   induction d with
   | zero =>
-      have hconst : TendstoInDistribution
-          (fun _n : ℕ => fun _ω : Ω => (0 : EuclideanSpace ℝ (Fin 0))) atTop
-          (fun _ω : Ω' => (0 : EuclideanSpace ℝ (Fin 0))) (fun _ => P) P' := by
-        apply tendstoInDistribution_of_identDistrib 0
-        · intro n
-          exact ⟨by fun_prop, by fun_prop, by simp⟩
-        · exact ⟨by fun_prop, by fun_prop, by simp⟩
-      refine hconst.congr (fun n => .of_forall fun ω => Subsingleton.elim _ _)
+      refine (tendstoInDistribution_const_of_isProbabilityMeasure
+        (0 : EuclideanSpace ℝ (Fin 0))).congr
+        (fun n => .of_forall fun ω => Subsingleton.elim _ _)
         (.of_forall fun ω => Subsingleton.elim _ _)
   | succ d ih =>
       let u0 : Fin (d + 1) → ℝ≥0 := fun i => u i.castSucc
@@ -856,6 +862,17 @@ private lemma fin_sum_sub_eq (n : ℕ) (A : Fin (n + 1) → ℝ) :
       rw [show (Fin.last n).succ = Fin.last (n + 1) by ext; simp]
       ring
 
+/-- For `A : Fin (d + 1) → ℝ`, `cumVec` sends the vector of consecutive differences
+`A (j + 1) - A j` (for `j < d`) to the vector of telescoped values `A (j + 1) - A 0`. -/
+private lemma cumVec_sub_eq {d : ℕ} (A : Fin (d + 1) → ℝ) :
+    cumVec (WithLp.toLp 2 (fun j : Fin d => A j.succ - A j.castSucc)) =
+      WithLp.toLp 2 (fun j : Fin d => A j.succ - A 0) := by
+  apply congrArg (WithLp.toLp 2)
+  funext j
+  let e : Fin (j + 2) → Fin (d + 1) := fun k =>
+    ⟨k, lt_of_lt_of_le k.isLt (by omega)⟩
+  convert fin_sum_sub_eq (j + 1) (fun k => A (e k)) using 1 <;> congr
+
 private lemma cumVec_blockVec_eq
     {d : ℕ} {Ω : Type*} (u : Fin (d + 1) → ℝ≥0) (hu : Monotone u)
     (hu0 : u 0 = 0) (n : ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) :
@@ -863,55 +880,22 @@ private lemma cumVec_blockVec_eq
       WithLp.toLp 2 (fun j : Fin d =>
         (Real.sqrt (n : ℝ))⁻¹ *
           ∑ i ∈ Finset.range (Nat.floor ((n : ℝ) * (u j.succ : ℝ))), X i ω) := by
-  apply congrArg (WithLp.toLp 2)
-  funext j
-  simp only [blockVec]
-  let e : Fin (j + 2) → Fin (d + 1) := fun k =>
-    ⟨k, lt_of_lt_of_le k.isLt (by omega)⟩
-  let A : Fin (j + 2) → ℝ := fun k =>
-    ∑ i ∈ Finset.range (Nat.floor ((n : ℝ) * (u (e k) : ℝ))), X i ω
-  calc
-    ∑ k : Fin (j + 1),
-        bsum (u (⟨k, by omega⟩ : Fin d).castSucc)
-          (u (⟨k, by omega⟩ : Fin d).succ) n X ω =
-      ∑ k : Fin (j + 1),
-        (Real.sqrt (n : ℝ))⁻¹ * (A k.succ - A k.castSucc) := by
-          apply Finset.sum_congr rfl
-          intro k _
-          rw [bsum_eq_sub]
-          · congr 2
-          · exact_mod_cast hu (Fin.castSucc_le_succ (⟨k, by omega⟩ : Fin d))
-    _ = (Real.sqrt (n : ℝ))⁻¹ *
-        ∑ k : Fin (j + 1), (A k.succ - A k.castSucc) := by
-      rw [Finset.mul_sum]
-    _ = (Real.sqrt (n : ℝ))⁻¹ * (A (Fin.last (j + 1)) - A 0) := by
-      rw [fin_sum_sub_eq]
-    _ = (Real.sqrt (n : ℝ))⁻¹ *
-        ∑ i ∈ Finset.range (Nat.floor ((n : ℝ) * (u j.succ : ℝ))), X i ω := by
-      have helast : e (Fin.last (j + 1)) = j.succ := by
-        apply Fin.ext
-        simp [e]
-      have hA0 : A 0 = 0 := by
-        simp [A, e, hu0]
-      rw [hA0, sub_zero]
-      change (Real.sqrt (n : ℝ))⁻¹ *
-          (∑ i ∈ Finset.range
-            (Nat.floor ((n : ℝ) * (u (e (Fin.last (j + 1))) : ℝ))), X i ω) = _
-      rw [helast]
+  let A : Fin (d + 1) → ℝ := fun i =>
+    (Real.sqrt (n : ℝ))⁻¹ * ∑ k ∈ Finset.range (Nat.floor ((n : ℝ) * (u i : ℝ))), X k ω
+  have hblock : blockVec u n X ω =
+      WithLp.toLp 2 (fun j : Fin d => A j.succ - A j.castSucc) := by
+    apply congrArg (WithLp.toLp 2)
+    funext j
+    rw [bsum_eq_sub _ _ (by exact_mod_cast hu (Fin.castSucc_le_succ j)), mul_sub]
+  rw [hblock, cumVec_sub_eq A]
+  simp [A, hu0]
 
 private lemma cumVec_brownianBlockVec_eq
     {d : ℕ} {Ω' : Type*} (u : Fin (d + 1) → ℝ≥0)
     (B : ℝ≥0 → Ω' → ℝ) (ω : Ω') :
     cumVec (brownianBlockVec u B ω) =
-      WithLp.toLp 2 (fun j : Fin d => B (u j.succ) ω - B (u 0) ω) := by
-  apply congrArg (WithLp.toLp 2)
-  funext j
-  simp only [brownianBlockVec]
-  let e : Fin (j + 2) → Fin (d + 1) := fun k =>
-    ⟨k, lt_of_lt_of_le k.isLt (by omega)⟩
-  let A : Fin (j + 2) → ℝ := fun k => B (u (e k)) ω
-  have htel := fin_sum_sub_eq (j + 1) A
-  convert htel using 1 <;> congr
+      WithLp.toLp 2 (fun j : Fin d => B (u j.succ) ω - B (u 0) ω) :=
+  cumVec_sub_eq (fun i => B (u i) ω)
 
 private noncomputable def prefixVec {d : ℕ} {Ω : Type*}
     (u : Fin (d + 1) → ℝ≥0) (n : ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) :

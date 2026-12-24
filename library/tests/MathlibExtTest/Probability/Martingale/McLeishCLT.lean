@@ -222,7 +222,7 @@ example {Ω : Type*} {m0 : MeasurableSpace Ω} (μ : Measure Ω) [IsProbabilityM
       atTop (fun (_ : ℝ) => I.restrict fun _ => (0 : ℝ)) (fun _ => μ) (gaussianReal 0 1) := by
   refine tendstoInDistribution_fdd_martingale_mcLeish (fun _ _ _ => (0 : ℝ)) (fun _ => F) id
     (fun n => ?_) ⟨0, by simp, Eventually.of_forall fun n => by simp⟩ (fun ε hε => ?_) N hN hNr
-    (fun _ => 0) (fun s => ?_) (fun _ _ => 0) (fun _ => measurable_const) (fun J c => ?_) I
+    (fun _ => 0) (fun s => ?_) (fun _ _ => 0) (fun _ => aemeasurable_const) (fun J c => ?_) I
   · have : (fun k (_ : Ω) => ∑ _j ∈ range k, (0 : ℝ)) = 0 := by funext; simp
     rw [this]; exact martingale_zero (E := ℝ) F μ
   · simp [not_lt.2 hε.le]
@@ -240,7 +240,7 @@ example (I : Finset Unit) :
   refine tendstoInDistribution_fdd_martingale_mcLeish rademacherArray (fun _ => coinFiltration) id
     martingale_rademacherArray ⟨1, by simp, Eventually.of_forall fun n => ?_⟩ (fun ε hε => ?_)
     (fun n _ => n) (fun _ => monotone_const) (fun _ _ => le_rfl) (fun _ => 1) (fun _ => ?_)
-    (fun _ x => x) (fun _ => measurable_id) (fun J c => ?_) I
+    (fun _ x => x) (fun _ => measurable_id.aemeasurable) (fun J c => ?_) I
   · refine (lintegral_mono (g := fun _ => (1 : ℝ≥0∞)) fun ω => iSup₂_le fun k _ => ?_).trans
       (by simp)
     rw [Real.eNorm_eq_ofReal_abs, abs_rademacherArray, ← ENNReal.ofReal_pow (by positivity),
@@ -309,7 +309,7 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMea
     (fun (n : ℕ) (s : Set.Icc (0 : ℝ) 1) => ⌊(n : ℝ) * s⌋₊)
     (fun (n : ℕ) s t hst => Nat.floor_mono (mul_le_mul_of_nonneg_left
       (show (s : ℝ) ≤ t from hst) (Nat.cast_nonneg n)))
-    (fun n s => ?_) (fun s => (s : ℝ)) (fun s => ?_) Z hZm hZ I
+    (fun n s => ?_) (fun s => (s : ℝ)) (fun s => ?_) Z (fun s => (hZm s).aemeasurable) hZ I
   · refine (lintegral_mono (g := fun _ => (1 : ℝ≥0∞)) fun ω => iSup₂_le fun k _ => ?_).trans
       (by simp)
     rw [Real.eNorm_eq_ofReal_abs, abs_rademacherArray, ← ENNReal.ofReal_pow (by positivity),
@@ -400,7 +400,7 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMea
     (fun (n : ℕ) (s : Set.Icc (0 : ℝ) 1) => ⌊(n : ℝ) * s⌋₊)
     (fun (n : ℕ) s t hst => Nat.floor_mono (mul_le_mul_of_nonneg_left
       (show (s : ℝ) ≤ t from hst) (Nat.cast_nonneg n)))
-    (fun n s => ?_) (fun s => (s : ℝ)) (fun s => ?_) Z hZm hZ I
+    (fun n s => ?_) (fun s => (s : ℝ)) (fun s => ?_) Z (fun s => (hZm s).aemeasurable) hZ I
   · have h1 : (n : ℝ) * s ≤ n := by
       have := s.2.2; nlinarith [Nat.cast_nonneg (α := ℝ) n]
     simpa using Nat.floor_le_floor h1
@@ -436,7 +436,7 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMea
       atTop (fun ω => I.restrict (fun t => Z ω t)) (fun _ => coins) P' := by
   refine tendstoInDistribution_fdd_martingaleDifference_floor (𝓕 := fun _ => coinFiltration)
     (fun n i => ?_) (fun n i => ?_) (fun n i => ?_) lindeberg_rademacherArray (fun t => ?_)
-    Z hZm hZ
+    Z hZm.aemeasurable hZ
   · exact ((Filtration.stronglyAdapted_natural stronglyMeasurable_ξ (i + 1)).measurable.div_const
       _).stronglyMeasurable
   · have hd : rademacherArray n i = (Real.sqrt n)⁻¹ • ξ (i + 1) := by

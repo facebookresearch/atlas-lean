@@ -19,13 +19,16 @@ Grzegorczyk had interpreted first-order arithmetic in the lattice of closed subs
 
 ## Proof depends on
 
+
 - [Tarski's undefinability theorem](../../../proof-theory/g-del-s-incompleteness-theorems/tarski-s-undefinability-theorem.md)
+- [The open-set lattice theory reduces to second-order arithmetic](open-set-theory-upper-bound.md)
+- [Punctured components realize every set of natural numbers](punctured-components-realize-number-sets.md)
 
 ## Expansion
 
-*Upper bound.* For an analytically representable locally compact space, open sets are coded by subsets of $\mathbb N$ through a numbering of a base, and inclusion of open sets becomes a relation definable in second-order arithmetic (Proposition 3.1).
+*Upper bound.* The general reduction uses a numbering of a base to code open sets and a finite-cover test to define inclusion in second-order arithmetic. The Euclidean application still needs the analytically locally compact presentation of $\mathbb R^n$ asserted in Section 3.1.
 
-*Lower bound.* Grzegorczyk's interpretation of $\mathbb N$ in $\boldsymbol\Sigma^0_1(\mathbb R^n)$ is extended to an interpretation of the two-sorted structure $\mathbb N_2$ of numbers and sets of numbers, which gives $\mathrm{FO}(\mathbb N_2) \le_m \mathrm{FO}(\boldsymbol\Sigma^0_1(\mathbb R^n))$.
+*Lower bound.* Punctured connected components supply a representative for every subset of the natural numbers. To obtain the interpretation, establish parameter-free definitions of cofinite opens and of equality of complement sizes, addition, and multiplication on those sizes, as well as the connected-component test. Then define the finite-repair predicate and the class of set codes, define number-in-set membership and equality of the represented sets, and verify that the quotient of the two sorts is isomorphic to $\mathbb N_2$. The congruence-interpretation argument of Lemma 2.1 then gives $\mathrm{FO}(\mathbb N_2)\le_m\mathrm{FO}(\boldsymbol\Sigma^0_1(\mathbb R^n))$.
 
 ## Sources
 

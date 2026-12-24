@@ -485,7 +485,6 @@ lemma rlc_exploration_lower_bound {N : ℕ} [Countable E] [DecidableEq E]
     (p : ℝ≥0) (hp : p ≤ 1)
     (W X : Fin N → Set (ConfigSpace E))
     (T U : Fin N → Finset E) (Goal : Set (ConfigSpace E)) (c : ℝ)
-    (_hc : 0 ≤ c)
     (hW : ∀ i, DependsOn ((W i).indicator (fun _ => (1 : ℝ))) (T i : Set E))
     (hX : ∀ i, DependsOn ((X i).indicator (fun _ => (1 : ℝ))) (U i : Set E))
     (hdisj : ∀ i, Disjoint (rlc_exploredSupport T i) (U i))
@@ -537,7 +536,7 @@ lemma rlc_stoppingPartition_lower_bound {I : Type*} [Fintype I]
     (p : ℝ≥0) (hp : p ≤ 1)
     (H Goal : Set (ConfigSpace E))
     (Part X : I → Set (ConfigSpace E))
-    (T U : I → Finset E) (c : ℝ) (_hc : 0 ≤ c)
+    (T U : I → Finset E) (c : ℝ)
     (hpart : (⋃ i, Part i) = H)
     (hpair : Pairwise (Disjoint on Part))
     (hPart : ∀ i, DependsOn ((Part i).indicator (fun _ => (1 : ℝ))) (T i : Set E))
@@ -612,7 +611,7 @@ lemma rlc_bernoulli_rsw_stopping_sixth_power
     exact mul_le_mul hE₀prob hE₁prob (by positivity) measureReal_nonneg
   have hexplore : (1 : ℝ) / 2 * μ.real (E₀ ∩ E₁) ≤ μ.real Goal :=
     rlc_stoppingPartition_lower_bound p hp (E₀ ∩ E₁) Goal Part X T U (1 / 2)
-      (by norm_num) hpart hpair hPart hX hdisj hconnector hglue
+      hpart hpair hPart hX hdisj hconnector hglue
   calc
     α ^ 6 / 32 = (1 : ℝ) / 2 * ((α ^ 3 / 4) * (α ^ 3 / 4)) := by ring
     _ ≤ (1 : ℝ) / 2 * (μ.real E₀ * μ.real E₁) :=
@@ -648,7 +647,7 @@ lemma rlc_bernoulli_rsw_sixth_power {N : ℕ} [Countable E] [DecidableEq E]
   have hexplore : (1 : ℝ) / 2 * μ.real (E₀ ∩ E₁) ≤ μ.real Goal := by
     rw [← hpartition]
     exact rlc_exploration_lower_bound p hp W X T U Goal (1 / 2)
-      (by norm_num) hW hX hdisj hconnector hglue
+      hW hX hdisj hconnector hglue
   calc
     α ^ 6 / 32 = (1 : ℝ) / 2 * ((α ^ 3 / 4) * (α ^ 3 / 4)) := by ring
     _ ≤ (1 : ℝ) / 2 * (μ.real E₀ * μ.real E₁) := by
@@ -1100,10 +1099,6 @@ lemma rlc_adj_flipY (x y : Site 2) :
 noncomputable def rlc_flipYEdge : Sym2 (Site 2) ≃ Sym2 (Site 2) :=
   sym2Congr rlc_flipY
 
-lemma rlc_flipYEdge_symm_apply (e : Sym2 (Site 2)) :
-    rlc_flipYEdge.symm e = e.map rlc_flipY := by
-  simp [rlc_flipYEdge, sym2Congr, rlc_flipY]
-
 /-- Reflection in the horizontal axis, acting on configurations. -/
 noncomputable def rlc_flipYConfig :
     ConfigSpace (Sym2 (Site 2)) → ConfigSpace (Sym2 (Site 2)) :=
@@ -1112,8 +1107,8 @@ noncomputable def rlc_flipYConfig :
 lemma rlc_flipYConfig_apply (omega : ConfigSpace (Sym2 (Site 2)))
     (e : Sym2 (Site 2)) :
     rlc_flipYConfig omega e = omega (e.map rlc_flipY) := by
-  rw [rlc_flipYConfig, Equiv.piCongrLeft_apply, eq_rec_constant,
-    rlc_flipYEdge_symm_apply]
+  rw [rlc_flipYConfig, Equiv.piCongrLeft_apply, eq_rec_constant]
+  simp [rlc_flipYEdge, sym2Congr, rlc_flipY]
 
 lemma rlc_measurable_flipYConfig : Measurable rlc_flipYConfig :=
   (MeasurableEquiv.piCongrLeft (fun _ => Bool) rlc_flipYEdge).measurable
@@ -3890,7 +3885,7 @@ lemma rlc_pathVertex_mem_rect {a b c d : ℤ}
   obtain ⟨u, hu, rfl⟩ := hz
   exact u.2
 
-lemma rlc_rightSide_strictTop_height_gt {n : ℤ} (_hn : 0 < n)
+lemma rlc_rightSide_strictTop_height_gt {n : ℤ}
     (gamma : RlcRightDiagonalPath n)
     (z : rightSide 0 (2 * n) (-n) n)
     (hzTop : (z : Site 2) ∈ rlc_strictTopSet gamma) :
@@ -4038,7 +4033,7 @@ lemma rlc_rightSide_strictTop_height_gt {n : ℤ} (_hn : 0 < n)
         hqx ▸ hqPath
       simpa [x] using hxPath'
 
-lemma rlc_right_endpoints_not_both_unsafe {n : ℤ} (hn : 0 < n)
+lemma rlc_right_endpoints_not_both_unsafe {n : ℤ}
     (gamma delta : RlcRightDiagonalPath n) :
     ¬ ((gamma.1.2.1 : Site 2) ∈ rlc_rightUpperUnionSet gamma delta ∧
       (delta.1.2.1 : Site 2) ∈ rlc_rightUpperUnionSet gamma delta) := by
@@ -4065,9 +4060,9 @@ lemma rlc_right_endpoints_not_both_unsafe {n : ℤ} (hn : 0 < n)
     · exact hdeltaTop
     · exact False.elim ((Set.disjoint_left.mp
         (rlc_strictTopSet_disjoint_path delta)) hdeltaTop hdeltaPath)
-  have hgd := rlc_rightSide_strictTop_height_gt hn delta
+  have hgd := rlc_rightSide_strictTop_height_gt delta
     gamma.1.2.1 hgammaTopDelta
-  have hdg := rlc_rightSide_strictTop_height_gt hn gamma
+  have hdg := rlc_rightSide_strictTop_height_gt gamma
     delta.1.2.1 hdeltaTopGamma
   omega
 
@@ -4077,7 +4072,7 @@ lemma rlc_exists_safe_right_endpoint {n : ℤ} (hn : 0 < n)
       (delta.1.2.1 : Site 2) ∉ rlc_rightUpperUnionSet gamma delta := by
   by_contra h
   push Not at h
-  exact rlc_right_endpoints_not_both_unsafe hn gamma delta h
+  exact rlc_right_endpoints_not_both_unsafe gamma delta h
 
 lemma rlc_pathEdge_lattice {a b c d : ℤ}
     (gamma : RlcCrossingPath a b c d) {x y : Site 2}
@@ -7163,7 +7158,7 @@ lemma rlc_pathOpen_connected_finish {a b c d : ℤ}
     exact hopen e (by simpa only [rlc_pathEdges] using he)
   exact ⟨hzR, hstart.symm.trans hfull⟩
 
-lemma rlc_connector_glues_horizontal (n : ℤ) (_hn : 0 < n)
+lemma rlc_connector_glues_horizontal (n : ℤ)
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n) :
     rlc_pathOpen gamma.1 ∩ rlc_pathOpen gamma'.1 ∩
         rlc_connectorEvent gamma gamma' ⊆
@@ -8872,7 +8867,7 @@ lemma rlc_mixedAxisGapConnectorEvent_measurableSet {n : ℤ}
   rlc_supportConnectorEvent_measurableSet gamma gamma'
     (rlc_mixedAxisGapEdges G)
 
-lemma rlc_supportConnector_glues_horizontal (n : ℤ) (_hn : 0 < n)
+lemma rlc_supportConnector_glues_horizontal (n : ℤ)
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n)
     (U : Finset (Sym2 (Site 2))) :
     rlc_pathOpen gamma.1 ∩ rlc_pathOpen gamma'.1 ∩
@@ -8917,13 +8912,13 @@ lemma rlc_supportConnector_glues_horizontal (n : ℤ) (_hn : 0 < n)
   refine ⟨xL, yR, ?_⟩
   exact hleftToY.trans (hxy.symm.trans hxToRight)
 
-lemma rlc_mixedAxisGapConnector_glues_horizontal (n : ℤ) (hn : 0 < n)
+lemma rlc_mixedAxisGapConnector_glues_horizontal (n : ℤ)
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n)
     (G : RlcAxisBarrierGap gamma gamma') :
     rlc_pathOpen gamma.1 ∩ rlc_pathOpen gamma'.1 ∩
         rlc_mixedAxisGapConnectorEvent G ⊆
       horizontalCrossingEvent (-2 * n) (2 * n) (-n) n :=
-  rlc_supportConnector_glues_horizontal n hn gamma gamma'
+  rlc_supportConnector_glues_horizontal n gamma gamma'
     (rlc_mixedAxisGapEdges G)
 
 /-- The mixed axis-gap edge set of the gap chosen by `rlc_axisBarrierGap?` when the two paths share
@@ -8993,10 +8988,10 @@ lemma rlc_mixedAdaptiveConnector_glues_horizontal (n : ℤ) (hn : 0 < n)
       rlc_axisBarrierGap?_eq_some_of_disjoint gamma gamma' hdisj
     have hmixed : omega ∈ rlc_mixedAxisGapConnectorEvent G := by
       simpa [rlc_mixedAdaptiveConnectorEvent, hG] using hconnector
-    exact rlc_mixedAxisGapConnector_glues_horizontal n hn gamma gamma' G
+    exact rlc_mixedAxisGapConnector_glues_horizontal n gamma gamma' G
       ⟨⟨hgamma, hgamma'⟩, hmixed⟩
   · obtain ⟨z, hz, hz'⟩ := Finset.not_disjoint_iff.mp hdisj
-    apply rlc_connector_glues_horizontal n hn gamma gamma'
+    apply rlc_connector_glues_horizontal n gamma gamma'
     exact ⟨⟨hgamma, hgamma'⟩,
       rlc_mem_connectorEvent_of_common_vertex gamma gamma' omega hz hz'⟩
 
@@ -9181,7 +9176,7 @@ lemma rlc_mixedWiredConnector_half_of_dual_reflection {n : ℤ}
   intro omega hno
   exact hdual omega hno
 
-lemma rlc_mixedWiredConnector_glues_horizontal (n : ℤ) (_hn : 0 < n)
+lemma rlc_mixedWiredConnector_glues_horizontal (n : ℤ)
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n)
     (G : RlcAxisBarrierGap gamma gamma') :
     rlc_pathOpen gamma.1 ∩ rlc_pathOpen gamma'.1 ∩

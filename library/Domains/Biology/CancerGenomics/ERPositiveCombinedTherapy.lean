@@ -768,7 +768,7 @@ private lemma eq_of_nonneg (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ :
       linarith
   have htube := MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap
     (v := fun t => field P (vM t)) (f := x) (g := y) (g' := fun t => field P (vM t) (y t))
-    (K := K) (ε := 0) (δ := 0) (margin := δ) hT le_rfl hδ0
+    (K := K) (ε := 0) (δ := 0) (margin := δ) (T := T) le_rfl hδ0
     (by rw [gronwallBound_ε0_δ0]; exact hδ0)
     (fun t ht => (hK (vM t)).mono (hball t ht)) hxc
     (fun t ht => (hx t ht.1).mono (Ici_subset_Ici.2 ht.1)) hyc

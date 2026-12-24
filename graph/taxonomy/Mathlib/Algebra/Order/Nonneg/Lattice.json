@@ -1,1 +1,1 @@
-{"module": "Mathlib/Algebra/Order/Nonneg/Lattice", "title": "Order and lattice structure of upper intervals", "to": "Order/intervals-and-graded-orders"}
+{"module": "Mathlib/Algebra/Order/Nonneg/Lattice", "title": "The inherited distributive lattice on a closed upper ray", "to": "Order/lattices-boolean-algebras/lattices-sublattices-and-lattice-homomorphisms"}

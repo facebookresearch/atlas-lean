@@ -1,22 +1,21 @@
 # Heaps-law criterion for open pan-genomes
 
-Consider an infinite sequence of genomes of a species and the expected [pan-genome curve](pan-and-core-genome-size-curves.md) $P(k)$, the expected number of gene families in the first $k$ genomes, with increments $\Delta(k) = P(k) - P(k-1) \ge 0$, the expected number of new families contributed by the $k$-th genome. The pan-genome is **closed** if $P(k)$ is bounded and **open** otherwise. Suppose the new-family counts follow a Heaps-type power law
+Consider an infinite random sequence of genomes of a species. Each genome contains a finite set of gene families, but the sets need not all lie in one finite family set. Let $P(k)$ be the expected [pan-genome size](pan-and-core-genome-size-curves.md) of the first $k$ genomes, counting each distinct family once. In particular $P(0)=0$. Call the pan-genome **closed** if the sequence $P$ is bounded and **open** otherwise.
 
-$$\Delta(k) = \kappa\, k^{-\alpha}, \qquad \kappa > 0,\ \alpha \in \mathbb{R}.$$
+Suppose the expected number of new families contributed by genome $k$ follows the exact power law
 
-**Proposition.**
+$$
+\Delta(k) = P(k)-P(k-1) = \kappa k^{-\alpha},\qquad k\ge 1,\quad \kappa > 0,\quad \alpha\in\mathbb R.
+$$
 
 1. The pan-genome is closed if and only if $\alpha > 1$, in which case $P(k)$ converges to a finite limit.
-2. If $\alpha < 1$, then $P(k) \sim \frac{\kappa}{1-\alpha}\, k^{1-\alpha}$, a power law with exponent $\gamma = 1 - \alpha \in (0, \infty)$; if $\alpha = 1$, $P(k) \sim \kappa \ln k$.
-3. Consequently a pan-genome curve fitted as a power law $P(k) \approx A k^{\gamma} + C$ with $A > 0$ and $\gamma > 0$ indicates an open pan-genome, while a curve approaching a plateau indicates a closed one.
+2. If $\alpha < 1$, then $P(k) \sim \frac{\kappa}{1-\alpha}\, k^{1-\alpha}$, a power law with positive exponent $\gamma = 1 - \alpha$. If $\alpha = 1$, then $P(k) \sim \kappa \ln k$. Here $\sim$ means the ratio tends to one as $k\to\infty$.
 
-## Depends on
+## Remarks
 
-- [Pan-genome and core-genome size curves](pan-and-core-genome-size-curves.md)
+The source's claims beyond the statement above.
 
-## Proof sketch
-
-$P(k) = P(0) + \kappa \sum_{j=1}^k j^{-\alpha}$, and the $p$-series $\sum j^{-\alpha}$ converges exactly when $\alpha > 1$; comparison with $\int_1^k x^{-\alpha} dx$ gives the growth rates in part 2. The criterion is due to Tettelin and coauthors, who imported Heaps' law on vocabulary growth from text statistics. In practice, pipelines such as BPGA fit an empirical power-law regression to the median pan-genome curve and an exponential decay to the core-genome curve, the latter's asymptote estimating the size of the core genome of the species; the extrapolated curves are then read as open or nearly closed. A finite sample cannot distinguish a slowly growing open pan-genome from a large closed one, so the conclusion rests on the extrapolation model.
+A fit $P(k) \approx A k^{\gamma} + C$ with $A>0$ and $\gamma>0$ indicates an open pan-genome, while a curve approaching a plateau indicates a closed one. This interpretation depends on extrapolation, not just the observed sample (Chaudhari, Gupta and Dutta, Methods, “Pan-genome profile analysis”, and Results, “Pan-genome profile estimation and statistics”) (not read; unverified).
 
 ## Sources
 

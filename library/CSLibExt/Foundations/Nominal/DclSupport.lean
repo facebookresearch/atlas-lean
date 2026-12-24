@@ -400,10 +400,6 @@ theorem dclSuppOver_empty (sys : DclSystem G Imag) (x : X) :
     sys.dclSuppOver ∅ x = sys.dclSupp x :=
   Finset.sdiff_empty
 
-theorem dclSuppOver_disjoint (sys : DclSystem G Imag) (C : Finset Imag) (x : X) :
-    Disjoint (sys.dclSuppOver C x) C :=
-  Finset.sdiff_disjoint
-
 theorem dclSuppOver_union (sys : DclSystem G Imag) (C T : Finset Imag) (x : X) :
     sys.dclSuppOver (C ∪ T) x = sys.dclSuppOver C x \ T := by
   ext u

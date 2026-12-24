@@ -198,9 +198,11 @@ theorem iIndepFun_bootstrapRow (x : ℕ → ℝ) (n : ℕ) :
 theorem measurable_bootstrapRow (x : ℕ → ℝ) (n k : ℕ) : Measurable (bootstrapRow x n k) := by
   exact ((measurable_coord n k).sub_const _).div_const _
 
-theorem integral_bootstrapRow (x : ℕ → ℝ) {n k : ℕ} (hk : k ∈ Finset.range n) :
+theorem integral_bootstrapRow (x : ℕ → ℝ) {n k : ℕ} :
     ∫ ω, bootstrapRow x n k ω ∂(bootstrapMeasure x) = 0 := by
-  have hn : 0 < n := lt_of_le_of_lt (Nat.zero_le k) (Finset.mem_range.1 hk)
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · -- With no observations the row is divided by `√0 = 0`, so it is identically `0`.
+    simp [bootstrapRow]
   rw [integral_bootstrapRow_comp x n k (g := fun t => t) measurable_id, max_eq_left hn,
     integral_empiricalLaw, ← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_range, nsmul_eq_mul, empiricalMean_eq]
@@ -397,14 +399,14 @@ theorem tendstoInMeasure_sum_bootstrapRow_zero (x : ℕ → ℝ)
     intro n
     simp_rw [Finset.sum_apply]
     rw [integral_finsetSum _ fun k _ => (hmem n k).integrable one_le_two]
-    exact Finset.sum_eq_zero fun k hk => integral_bootstrapRow x hk
+    exact Finset.sum_eq_zero fun k _ => integral_bootstrapRow x
   have hvariance : ∀ n, variance (∑ k ∈ range n, bootstrapRow x n k) (bootstrapMeasure x) =
       ∑ k ∈ range n, ∫ ω, (bootstrapRow x n k ω) ^ 2 ∂bootstrapMeasure x := by
     intro n
     rw [IndepFun.variance_sum (fun k _ => hmem n k) (hpair n)]
-    exact Finset.sum_congr rfl fun k hk =>
+    exact Finset.sum_congr rfl fun k _ =>
       variance_of_integral_eq_zero (measurable_bootstrapRow x n k).aemeasurable
-        (integral_bootstrapRow x hk)
+        (integral_bootstrapRow x)
   rw [tendstoInMeasure_iff_dist]
   intro ε hε
   have hb := ENNReal.tendsto_ofReal (hvar.div_const (ε ^ 2))
@@ -430,7 +432,7 @@ theorem tendsto_integral_map_sum_bootstrapRow_of_lindeberg (x : ℕ → ℝ) {s 
           (fun ω => ∑ k ∈ Finset.range n, bootstrapRow x n k ω) (bootstrapMeasure x)))
         atTop (𝓝 (∫ y, f y ∂(gaussianReal 0 ⟨s ^ 2, sq_nonneg s⟩))) :=
   lindeberg_feller_clt_triangular (bootstrapRow x) (fun n => iIndepFun_bootstrapRow x n)
-    (fun n k _ => measurable_bootstrapRow x n k) (fun _ _ hk => integral_bootstrapRow x hk)
+    (fun n k _ => measurable_bootstrapRow x n k) (fun _ _ _ => integral_bootstrapRow x)
     (fun n k _ => integrable_bootstrapRow_sq x n k) s hs hvar hLind
 
 /-- The canonical bootstrap row CLT, including a zero limiting variance: if

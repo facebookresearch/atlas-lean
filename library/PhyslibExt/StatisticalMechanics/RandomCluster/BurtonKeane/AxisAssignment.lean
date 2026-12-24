@@ -123,15 +123,6 @@ lemma caa_attachData (ω : ConfigSpace (Sym2 (Site d)))
   exact lma_attachData_of_three_reachesRay ω x₁ x₂ x₃ (j 0) (j 1) (j 2)
     hcd12 hcd13 hcd23 (hreach 0) (hreach 1) (hreach 2)
 
-lemma caa_threeClustersReachOrigin (ω : ConfigSpace (Sym2 (Site d)))
-    (x₁ x₂ x₃ : Site d) (S : Fin 3 → Finset (Fin d))
-    (hcd12 : cluster d ω x₁ ≠ cluster d ω x₂) (hcd13 : cluster d ω x₁ ≠ cluster d ω x₃)
-    (hcd23 : cluster d ω x₂ ≠ cluster d ω x₃)
-    (h : caa_RunsAlongCandidates ω ![x₁, x₂, x₃] S) :
-    ∃ W : Finset (Sym2 (Site d)), mco_ThreeClustersReachOrigin (forceOpenFinset W ω) :=
-  tex_threeClustersReachOrigin ω x₁ x₂ x₃ ⟨hcd12, hcd13, hcd23⟩
-    (caa_attachData ω x₁ x₂ x₃ S hcd12 hcd13 hcd23 h)
-
 /-! ## C. The box version -/
 
 /-- Box version: in every configuration of `threeMeetBox d n`, three distinct infinite clusters

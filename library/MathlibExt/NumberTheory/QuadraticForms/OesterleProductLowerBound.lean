@@ -22,7 +22,8 @@ $\tfrac16\, 2^{-v_2(h(D))}$
 and $\omega(D) - 1 \le v_2(h(D))$ by genus theory
 (`MetaMathlibExt.card_primeFactors_sub_one_le_padicValNat_gaussClassNumber`). Each factor is
 $\tfrac13$, $\tfrac14$, $\tfrac13$, $\tfrac38$ for $p = 2, 3, 5, 7$ and at least $\tfrac12$ for
-every other prime.
+every other prime, so the product over any finite set $P$ of primes is at least
+$\tfrac16\, 2^{-|P|}$ (`MetaMathlibExt.OesterleTwoAdic.sixth_mul_half_pow_card_le_prod_floor_sqrt`).
 -/
 
 set_option autoImplicit false
@@ -33,8 +34,9 @@ namespace MetaMathlibExt
 
 namespace OesterleProduct
 
-/-- `⌊2√n⌋ = k` when `k² ≤ 4n < (k + 1)²`. -/
-private theorem floor_two_mul_sqrt_eq (n k : ℕ) (h1 : k ^ 2 ≤ 4 * n) (h2 : 4 * n < (k + 1) ^ 2) :
+/-- For natural numbers $n$ and $k$ with $k^2 \le 4n < (k + 1)^2$,
+$\lfloor 2\sqrt n \rfloor = k$. -/
+theorem floor_two_mul_sqrt_eq (n k : ℕ) (h1 : k ^ 2 ≤ 4 * n) (h2 : 4 * n < (k + 1) ^ 2) :
     ⌊2 * Real.sqrt n⌋ = k := by
   have hs : 2 * Real.sqrt n = Real.sqrt (4 * n) := by
     rw [Real.sqrt_mul (by norm_num), show Real.sqrt 4 = 2 by
@@ -60,8 +62,9 @@ private theorem floor_two_mul_sqrt_sq_le (n : ℕ) :
   rw [mul_pow, Real.sq_sqrt (by positivity)] at hsq
   exact_mod_cast (show ((⌊2 * Real.sqrt n⌋ : ℝ)) ^ 2 ≤ 4 * (n : ℝ) by linarith)
 
-/-- Oesterlé's factor is at least `1/2` for `n ≥ 11`. -/
-private theorem half_le_factor (n : ℕ) (hn : 11 ≤ n) :
+/-- For every natural number $n \ge 11$, Oesterlé's factor $1 - \lfloor 2\sqrt n \rfloor / (n + 1)$
+is at least $\tfrac12$. -/
+theorem half_le_factor (n : ℕ) (hn : 11 ≤ n) :
     1 / 2 ≤ 1 - (⌊2 * Real.sqrt n⌋ : ℝ) / ((n : ℝ) + 1) := by
   obtain ⟨hk0, hk⟩ := floor_two_mul_sqrt_sq_le n
   have hle : 2 * ⌊2 * Real.sqrt n⌋ ≤ (n : ℤ) + 1 := by
@@ -82,8 +85,8 @@ private theorem half_le_factor (n : ℕ) (hn : 11 ≤ n) :
     linarith
   linarith
 
-/-- A prime other than `2`, `3`, `5` and `7` is at least `11`. -/
-private theorem eleven_le_of_prime {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h3 : p ≠ 3) (h5 : p ≠ 5)
+/-- A prime $p$ other than $2$, $3$, $5$ and $7$ satisfies $p \ge 11$. -/
+theorem eleven_le_of_prime {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h3 : p ≠ 3) (h5 : p ≠ 5)
     (h7 : p ≠ 7) : 11 ≤ p := by
   by_contra h
   push Not at h
@@ -114,9 +117,24 @@ private theorem lowerFactor_le {p : ℕ} (hp : p.Prime) :
   · have := half_le_factor p (eleven_le_of_prime hp h2 h3 h5 h7)
     linarith
 
-/-- **The general argument.** For a finite set `P` of primes, Oesterlé's product over `P` is at
-least `(1/6) (1/2)^{|P|}`. -/
-private theorem prod_factor_ge (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) :
+end OesterleProduct
+
+namespace OesterleTwoAdic
+
+open OesterleProduct in
+/-- **Fowler's product bound for a finite set of primes.** For a finite set $P$ of primes,
+$$\prod_{p \in P} \left(1 - \frac{\lfloor 2\sqrt p \rfloor}{p + 1}\right)
+  \ge \frac16 \left(\frac12\right)^{|P|}.$$
+The factors are $\tfrac13$, $\tfrac14$, $\tfrac13$, $\tfrac38$ at $p = 2, 3, 5, 7$ and at least
+$\tfrac12$ at every other prime, and $\tfrac13 \cdot \tfrac14 \cdot \tfrac13 \cdot \tfrac38 =
+\tfrac1{6} \left(\tfrac12\right)^4$.
+
+Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
+$\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, read in the preprint
+arXiv:2405.06456v2, proof of Proposition 2.6, p. 8; the factor values are Oesterlé's,
+*Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki exp. 631,
+Astérisque 121–122 (1985), 309–323, pp. 310–311. -/
+theorem sixth_mul_half_pow_card_le_prod_floor_sqrt (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) :
     (1 / 6 : ℝ) * (1 / 2) ^ P.card ≤
       ∏ p ∈ P, (1 - (⌊2 * Real.sqrt p⌋ : ℝ) / ((p : ℝ) + 1)) := by
   set f : ℕ → ℝ := fun p => 1 - (⌊2 * Real.sqrt p⌋ : ℝ) / ((p : ℝ) + 1) with hf
@@ -124,7 +142,8 @@ private theorem prod_factor_ge (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) :
     rw [Finset.prod_mul_distrib, Finset.prod_const, ← mul_assoc, ← mul_pow]
     norm_num
   have hcmp : ∏ p ∈ P, lowerFactor p ≤ ∏ p ∈ P, (2 * f p) :=
-    Finset.prod_le_prod₀ (fun p _ => lowerFactor_nonneg p) (fun p hp => lowerFactor_le (hP p hp))
+    Finset.prod_le_prod₀ (fun p _ => lowerFactor_nonneg p)
+      (fun p hp => lowerFactor_le (hP p hp))
   set S : Finset ℕ := {2, 3, 5, 7} with hS
   have hSval : ∏ p ∈ S, lowerFactor p = 1 / 6 := by
     simp [hS, lowerFactor]
@@ -138,7 +157,8 @@ private theorem prod_factor_ge (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) :
   have hsub : P ∩ S ⊆ S := Finset.inter_subset_right
   have hsd := Finset.prod_sdiff (f := lowerFactor) hsub
   have hle1 : ∏ p ∈ S \ (P ∩ S), lowerFactor p ≤ 1 :=
-    Finset.prod_le_one₀ (fun p _ => lowerFactor_nonneg p) (fun p _ => lowerFactor_le_one p)
+    Finset.prod_le_one₀ (fun p _ => lowerFactor_nonneg p)
+      (fun p _ => lowerFactor_le_one p)
   have hnn : 0 ≤ ∏ p ∈ P ∩ S, lowerFactor p :=
     Finset.prod_nonneg fun p _ => lowerFactor_nonneg p
   have hsixth : 1 / 6 ≤ ∏ p ∈ P, lowerFactor p := by
@@ -149,7 +169,7 @@ private theorem prod_factor_ge (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) :
   rw [mul_comm (1 / 6 : ℝ)]
   exact mul_le_mul_of_nonneg_left (hsixth.trans hcmp) hpow
 
-end OesterleProduct
+end OesterleTwoAdic
 
 open OesterleProduct in
 /-- **Lower bound for Oesterlé's product.** Let $D < 0$ be a fundamental discriminant, let
@@ -193,6 +213,6 @@ theorem oesterle_product_lower_bound {D : ℤ}
     pow_le_pow_of_le_one (by norm_num) (by norm_num) hv
   calc (1 / 6 : ℝ) * (1 / 2) ^ padicValNat 2 (gaussClassNumber D)
       ≤ (1 / 6) * (1 / 2) ^ P.card := by gcongr
-    _ ≤ _ := prod_factor_ge P hPprime
+    _ ≤ _ := OesterleTwoAdic.sixth_mul_half_pow_card_le_prod_floor_sqrt P hPprime
 
 end MetaMathlibExt

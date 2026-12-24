@@ -9,7 +9,10 @@ For a $\mathsf{CL}$ machine $M$ ($s = O(\log n)$) and input $x$, set $B = 1$ in 
 ## Depends on
 
 - [The lossy coding problem LossyCode and the classes LOSSY[C]](lossy-code-problem-and-classes.md)
-- [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
+- [Catalytic logspace (CL)](cl.md)
+- [Polynomial-time catalytic logspace (CLP)](clp.md)
+- [Polynomial time on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
+- [ZPP](../../time-and-space-complexity-classes/zpp.md)
 
 ## Proof depends on
 

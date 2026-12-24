@@ -11,16 +11,25 @@ Both cases reduce from control-state reachability of two-counter Minsky machines
 
 ## Depends on
 
+
 - [Database-manipulating systems](database-manipulating-systems.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [MSO-FO model checking on infinite DMS runs](dms-mso-fo-model-checking.md)
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [The unary DMS encoding preserves and reflects control-state reachability](dms-unary-counter-reachability.md)
+- [An MSO-FO test for nonreachability on infinite DMS runs](dms-infinite-run-nonreachability.md)
 
 ## Expansion
 
-Both cases reduce from control-state reachability of two-counter Minsky machines: given a machine with increment, guarded decrement and zero-test instructions, started in its initial state with both counters zero, can it reach a given control state? Control states are propositions of the DMS. With a binary relation $\mathit{Succ}$, both counters are chains of fresh values that start at a common element marked by a unary relation $\mathit{Zero}$, with unary relations $\mathit{Top}_1$, $\mathit{Top}_2$ marking their current ends; increment adds a $\mathit{Succ}$-edge to a fresh value and moves $\mathit{Top}_i$ there, decrement deletes the last edge and moves $\mathit{Top}_i$ back, and the zero test is the conjunctive query $\mathit{Top}_i(u) \land \mathit{Zero}(u)$. With two unary relations, counter $i$ is the number of elements in the $i$-th unary relation; increment adds a fresh value, decrement deletes one, and the zero test needs negation, hence first-order guards. Reaching the target proposition then corresponds exactly to the counter machine reaching its target state. For model checking, first add an action with guard $\mathit{true}$ and empty $\mathrm{Del}$ and $\mathrm{Add}$: it is always enabled, changes nothing and keeps reachability, so every finite path extends to an infinite run. The complement of propositional reachability is then expressible as a model-checking query on infinite runs, so model checking is undecidable too.
+Both reductions start from control-state reachability for a two-counter machine with both counters initially zero. The two-unary-relation case represents counter $i$ by the cardinality of $C_i$, using a fresh insertion for increment, a deletion for decrement, and a negated existence query with no free data variables for the zero test. The unary simulation gives the equivalence between machine reachability and reachability of the corresponding proposition along a finite DMS execution.
+
+The binary UCQ case requires the initialization and the step-by-step simulation argument. A dedicated initial proposition is used before creating the common root marked by $\mathit{Zero}$ and the two endpoint markers $\mathit{Top}_1,\mathit{Top}_2$. Counter $i$ is the number of $\mathit{Succ}$ edges from the root to its endpoint. Increment appends an edge to a fresh value and moves the endpoint marker there; guarded decrement removes the last edge and moves the marker back; zero test uses $\mathit{Top}_i(u)\land\mathit{Zero}(u)$. The proof must verify that the guards are UCQs, that the actions preserve the chain representation and track the current control state by its proposition, and that the target proposition is reachable exactly when the machine reaches the target state.
+
+For the model-checking consequence, the remaining bridge is the stuttering extension: add an action with guard $\mathit{true}$, no parameters or fresh inputs, and empty deletion and insertion sets. It leaves the database and history unchanged, so every finite execution extends to an infinite run, and erasing the added steps from any finite prefix preserves its endpoint and gives an execution of the original system. The infinite-run nonreachability test then gives the complement of the original finite reachability question; a decision procedure for model checking would therefore decide propositional reachability.
 
 ## Sources
 

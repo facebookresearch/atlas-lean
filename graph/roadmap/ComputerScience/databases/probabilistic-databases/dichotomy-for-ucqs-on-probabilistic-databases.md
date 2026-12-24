@@ -10,20 +10,24 @@ independent joins and unions and ground base cases; they are not by themselves t
 
 ## Expansion
 
-This node states the dichotomy; the characterization of the tractable side needs pages for ranked queries,
-lineage equivalence, separator variables, the CNF lattice with its Möbius function, the rewrite rules and the
-immediately unsafe queries that define unsafe queries (the source's Definitions 4.4 and 4.14 and Sections 2–4).
+The remaining prerequisites are lineage equivalence and the construction of a ranked lineage-equivalent representative (Sections 2 and 4.1, Proposition 4.2); the construction and order of the CNF lattice, its Möbius function, and the resulting inclusion–exclusion identity (Section 4.2); and the deterministic, subquery, and shattering rewrites, including the nonzero Möbius coefficient condition for subquery rewrites and the shattering construction (Definition 4.13 and Section 2). The definition of unsafe queries still needs the reflexive transitive closure of those rewrites, including the zero-step case, to an immediately unsafe query; safety is the absence of such a sequence (Definition 4.14). The general hardness theorem for immediately unsafe queries (Theorem 4.5) is distinct from the existing hardness result for the single query $h_0$.
 
 ## Depends on
+
 
 - [Tuple-independent probabilistic databases and query probability](tuple-independent-probabilistic-databases.md)
 - [$\#P$-complete functions](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-pcomplete.md)
 - [The complexity class P](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
 - [Positive relational algebra = unions of conjunctive queries = positive existential calculus](../relational-calculus/positive-relational-algebra-unions-of-conjunctive-queries-po.md)
+- [Ranked queries](ranked-queries.md)
+- [Separator variables for Boolean queries](separator-variables.md)
+- [Immediately unsafe queries](immediately-unsafe-queries.md)
 
 ## Proof depends on
 
+
 - [The non-hierarchical query R(x), S(x, y), T(y) is #P-hard](the-query-h0-is-sharp-p-hard.md)
+- [Probability formula for eliminating a separator variable](separator-elimination-probability.md)
 
 ## Sources
 

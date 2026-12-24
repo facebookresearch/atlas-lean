@@ -1404,7 +1404,9 @@ private lemma modular_identity (z : ℍ) : combinedForm z = (144 : ℂ) * etaPow
 public lemma raw_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : 𝔣 q ≠ 0 :=
   (QPochhammer.qPochhammerInfRaw_eq_eulerFunction hq).symm ▸ euler_ne_zero q hq
 
-private lemma square_term (q : ℂ) (n : ℤ) :
+/-- **The terms of Ramanujan's theta function at $(q, q)$.** For complex $q$ and an integer $n$,
+the $n$-th term of Ramanujan's theta function $f(q, q)$ is $q^{n^2}$. -/
+public lemma square_term (q : ℂ) (n : ℤ) :
     ramanujanThetaTerm q q n = q ^ (n * n).toNat := by
   rw [ramanujanThetaTerm, ← pow_add]
   congr 1

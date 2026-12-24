@@ -5,10 +5,6 @@ $\alpha, \beta \in J$ and every index $i$ with $\alpha_i > \beta_i$ there is an 
 $\alpha_j < \beta_j$ such that both $\alpha - e_i + e_j$ and $\beta - e_j + e_i$ lie in $J$, where
 $e_1, \dots, e_n$ are the standard unit vectors.
 
-## Depends on
-
-- [M-convex sets](is-mconvex.md)
-
 ## Sources
 
 - As cited in P. Brändén and J. Huh, *Lorentzian polynomials*, arXiv:1902.03719v8, Section 2

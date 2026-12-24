@@ -8,43 +8,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Biology.ComputationalBiology.ShortestSuperstringGreedyDefs
--- Reuse the private lemmas of the proof of MGREEDY's bound instead of copying them.
-import all CSLibExt.Biology.ComputationalBiology.ShortestSuperstringMGreedy
+import CSLibExt.Biology.ComputationalBiology.ShortestSuperstringMGreedy
 
 /-!
 # TGREEDY is a 3-approximation
 
-Blum, Jiang, Li, Tromp and Yannakakis (1994), Section 4: TGREEDY runs MGREEDY on a substring-free
-set `S` of strings and then merges the finished strings, the set `T`, by GREEDY instead of
-concatenating them. Theorem 11: the result `r` is a common superstring of `S` of length at most
-`3 OPT(S)` (`tgreedy_le_three_opt`; `tgreedy_le_three_opt_of_nodup` also allows `S` to be empty,
-where there is no result).
-
-Write `per(t) = |t| - ov(t, t)` and `W = Σ_{t ∈ T} per(t)`, the weight of the cycle cover of
-MGREEDY; for an ordering `π` of `T`, write `pathOv(π)` for the sum of the overlaps of consecutive
-strings of `π`; and let `x` be a shortest common superstring of `S`. The proof uses the lemmas of
-the proof of `mgreedy_le_four_opt`, and three more steps.
-
-* GREEDY keeps at least half of the overlap of every ordering of its input:
-  `2 |r| + pathOv(π) ≤ 2 Σ_{t ∈ T} |t|` for every ordering `π` of `T`. The source uses the
-  corresponding fact about compression, from Tarhio and Ukkonen and from Turner (its references
-  [15] and [16]). Here it is proved by induction along the run of GREEDY: when GREEDY merges a
-  pair `u, v` of maximum overlap, an exchange argument with the Monge inequality (Lemma 7) turns
-  `π` into an ordering of the new list that loses at most `2 ov(u, v)`.
-* A finished string never becomes a factor of a later working string: if it occurred across the
-  junction of the merge of `u` and `v`, its period would give `u` and `v` an overlap larger than
-  `ov(u, v)`. So `T` is substring-free. The invariant of the proof of `mgreedy_le_four_opt` also
-  gives that `T` has no repetition and that each `t ∈ T` starts with a string `f_t` of `S` with
-  `ov(t, t) ≤ |f_t|`.
-* Order `T` by the positions `a_t` of occurrences of the `f_t` in `x`. The last `ov(t, t)` letters
-  of `t` repeat its first ones, which are those of `f_t`, so consecutive strings `t, t'` overlap by
-  at least `a_t + ov(t, t) - a_{t'}`. Summing, `Σ_{t ∈ T} |t| ≤ OPT(S) + W + pathOv(π)`, which
-  stands in for the source's bound `OPT(T) ≤ OPT(S) + W`.
-
-With `W ≤ OPT(S)` (from Theorem 10, as in the proof of `mgreedy_le_four_opt`) and
-`Σ_{t ∈ T} |t| ≤ 4 OPT(S)` (`mgreedy_le_four_opt_of_nodup`), this gives
-`2 |r| ≤ Σ_{t ∈ T} |t| + OPT(S) + W ≤ 6 OPT(S)`. The source instead bounds the overlap saved by a
-shortest superstring of `T` by `2 W`, with Lemma 9.
+For a substring-free input without repetitions, every result of applying GREEDY to the strings
+finished by MGREEDY is a common superstring of the input. Its length is at most three times the
+optimum, regardless of how either run breaks ties.
 
 ## References
 
@@ -88,7 +59,8 @@ private theorem exists_pos_of_perm {α : Type*} {L : List (List α)} {u v : List
     ∃ i j : Fin L.length, i ≠ j ∧ L.get i = u ∧ L.get j = v := by
   obtain ⟨i, hi⟩ := List.mem_iff_get.mp (h.symm.subset List.mem_cons_self)
   have h2 : (L.eraseIdx i).Perm (v :: R) := by
-    have h3 := (perm_eraseIdx L i).symm.trans h
+    have h3 : (L.get i :: L.eraseIdx i).Perm (u :: v :: R) :=
+      (List.getElem_cons_eraseIdx_perm i.isLt).trans h
     rw [hi] at h3
     exact h3.cons_inv
   obtain ⟨j, hj, hji, hjv⟩ :=
@@ -98,15 +70,6 @@ private theorem exists_pos_of_perm {α : Type*} {L : List (List α)} {u v : List
 private theorem wt_perm {α : Type*} [DecidableEq α] {L L' : List (List α)} (h : L.Perm L') :
     wt L = wt L' :=
   (h.map _).sum_eq
-
-private theorem tlen_eq_wt_add {α : Type*} [DecidableEq α] (L : List (List α)) :
-    tlen L = wt L + (L.map fun t => overlap t t).sum := by
-  induction L with
-  | nil => rfl
-  | cons t L ih =>
-    rw [tlen_cons, wt_cons, List.map_cons, List.sum_cons, ih]
-    have := per_add_overlap t
-    omega
 
 /-! ### Total overlap along a path -/
 
@@ -323,23 +286,6 @@ private theorem greedy_half {α : Type*} [DecidableEq α] {L : List (List α)} {
     rw [tlen_perm hp, tlen_cons, tlen_cons]
     omega
 
-/-- Every input string of a run of GREEDY is a factor of its result. -/
-private theorem greedy_infix {α : Type*} [DecidableEq α] {L : List (List α)} {r : List α}
-    (h : GreedyReaches L r) : ∀ z ∈ L, z <:+: r := by
-  induction h with
-  | single s =>
-    intro z hz
-    rw [List.mem_singleton.mp hz]
-  | step L i j hij hmax r h ih =>
-    intro z hz
-    rcases List.mem_cons.mp ((perm_eraseTwo L hij).subset hz) with hz | hz
-    · rw [hz]
-      exact (prefix_mergeStr _ _).isInfix.trans (ih _ List.mem_cons_self)
-    rcases List.mem_cons.mp hz with hz | hz
-    · rw [hz]
-      exact (suffix_mergeStr _ _).isInfix.trans (ih _ List.mem_cons_self)
-    · exact ih z (List.mem_cons_of_mem _ hz)
-
 /-! ### A finished string does not occur in a later merge -/
 
 private theorem drop_per {α : Type*} [DecidableEq α] (t : List α) :
@@ -550,7 +496,7 @@ private theorem run_tinv {α : Type*} [DecidableEq α] {S L T R : List (List α)
     exact ih (inv_merge (hI.perm hp) fun a ha b hb =>
       hmax' a (hp.symm.subset ha) b (hp.symm.subset hb)) (tinv_merge (hI.perm hp) (hJ.perm hp))
   | finish L T i hmax R h ih =>
-    have hp := perm_eraseIdx L i
+    have hp : L.Perm (L.get i :: L.eraseIdx i) := (List.getElem_cons_eraseIdx_perm i.isLt).symm
     have hmax' := forall_mem_of_forall_get hmax
     have hmax'' : ∀ a ∈ L.get i :: L.eraseIdx i, ∀ b ∈ L.get i :: L.eraseIdx i,
         overlap a b ≤ overlap (L.get i) (L.get i) := fun a ha b hb =>

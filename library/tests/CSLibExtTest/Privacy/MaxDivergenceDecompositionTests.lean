@@ -535,7 +535,7 @@ theorem domA_atoms :
       (Q₀ 1).toReal ≤ (PFinA 1).toReal := by
   obtain ⟨P₀, Q₀, _, _, hdomP, hdomQ⟩ :=
     exists_dominated_pure_pair_of_approxMaxDivLE_both PFinA PFinA 0 0
-      (by norm_num) (by norm_num) (by norm_num) approx_domA approx_domA
+      (by norm_num) (by norm_num) approx_domA approx_domA
   refine ⟨P₀, Q₀, ?_, ?_, ?_, ?_⟩
   · have h := hdomP 0; simpa using h
   · have h := hdomP 1; simpa using h
@@ -569,7 +569,7 @@ theorem domB_atoms :
       (P₀ 0).toReal = (Q₀ 0).toReal ∧ (P₀ 1).toReal = (Q₀ 1).toReal := by
   obtain ⟨P₀, Q₀, hPQ, hQP, _, _⟩ :=
     exists_dominated_pure_pair_of_approxMaxDivLE_both PFinA QFinA 0 (1 / 4)
-      (by norm_num) (by norm_num) (by norm_num) approx_domB_PQ approx_domB_QP
+      (by norm_num) (by norm_num) approx_domB_PQ approx_domB_QP
   exact ⟨P₀, Q₀, domB_eq P₀ Q₀ hPQ hQP 0, domB_eq P₀ Q₀ hPQ hQP 1⟩
 
 /-- `Real.exp (Real.log 2) = 2`. -/
@@ -648,7 +648,7 @@ theorem domC_atoms :
       (1 - 2 / 5) * (Q₀ 1).toReal ≤ (QFinC 1).toReal := by
   obtain ⟨P₀, Q₀, hPQ, hQP, hdomP, hdomQ⟩ :=
     exists_dominated_pure_pair_of_approxMaxDivLE_both PFinC QFinC (Real.log 2)
-      (2 / 5) log_two_nonneg_dom (by norm_num) (by norm_num)
+      (2 / 5) log_two_nonneg_dom (by norm_num)
       approx_domC_PQ approx_domC_QP
   have e0 := hPQ 0
   have e1 := hPQ 1
@@ -756,7 +756,7 @@ theorem domD_atoms :
       (1 - 1 / 5) * (Q₀ 1).toReal ≤ (QFinD 1).toReal := by
   obtain ⟨P₀, Q₀, hPQ, hQP, hdomP, hdomQ⟩ :=
     exists_dominated_pure_pair_of_approxMaxDivLE_both PFinD QFinD (Real.log 2)
-      (1 / 5) log_two_nonneg_dom (by norm_num) (by norm_num)
+      (1 / 5) log_two_nonneg_dom (by norm_num)
       approx_domD_PQ approx_domD_QP
   have e0 := hPQ 0
   have e1 := hPQ 1
@@ -795,7 +795,7 @@ theorem domE_atoms :
       (1 - 1 / 5) * (Q₀ 1).toReal ≤ (PFinD 1).toReal := by
   obtain ⟨P₀, Q₀, hPQ, hQP, hdomP, hdomQ⟩ :=
     exists_dominated_pure_pair_of_approxMaxDivLE_both QFinD PFinD (Real.log 2)
-      (1 / 5) log_two_nonneg_dom (by norm_num) (by norm_num)
+      (1 / 5) log_two_nonneg_dom (by norm_num)
       approx_domD_QP approx_domD_PQ
   have e0 := hPQ 0
   have e1 := hPQ 1

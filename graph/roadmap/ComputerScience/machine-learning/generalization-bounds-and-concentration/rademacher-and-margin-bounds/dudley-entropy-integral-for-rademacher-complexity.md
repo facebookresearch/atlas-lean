@@ -20,7 +20,9 @@ Explicit constants. If $F$ lies within distance $R$ of some $f_0$, then $R' = c/
 
 ## Depends on
 
-- [Covering numbers and Dudley entropy integral](../rademacher-complexity/covering-numbers-and-dudley-entropy-integral.md)
+- [Sample Values](../rademacher-complexity/sample-values.md)
+- [Empirical L2 Dist](../rademacher-complexity/empirical-l2-dist.md)
+- [Empirical Covering Number](../rademacher-complexity/empirical-covering-number.md)
 - [Dudley's entropy bound](../../../../Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/integral-i-sup-le-dudley.md)
 - [Empirical Rademacher complexity](../rademacher-complexity/rademacher-complexity.md)
 

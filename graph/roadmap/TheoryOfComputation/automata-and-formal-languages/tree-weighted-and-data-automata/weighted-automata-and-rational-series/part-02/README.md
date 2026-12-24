@@ -1,5 +1,8 @@
 # Weighted automata and rational series (part 2 of 3)
 
+- [Monomial series](monomial-series.md)
+- [Proper formal series](proper-formal-series.md)
+- [Iteration of a proper series](iteration-of-a-proper-series.md)
 - [Monomials are single-word series](is-monomial-iff.md)
 - [Powers of a proper series vanish on short words](coeff-pow-eq-zero-of-length-lt.md)
 - [Iteration as a longer finite sum](coeff-iteration-eq-sum.md)

@@ -11,11 +11,9 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import MathlibExt.NumberTheory.ZetaStrideSeriesTendstoStrideAlternatingSumRiemannZeta
 
-import Mathlib.Algebra.Order.Floor.Div
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import MathlibExt.Analysis.Ramanujan.Part1Ch8Entry8Digammaseries
 
 /-!
 # The half-shift digamma series for alternating stride sums
@@ -30,20 +28,15 @@ alternating rows. Ramanujan's alternating digamma series gives the limit of each
 * Anthony Sofo and Junesang Choi, *New Series Representations for the Riemann Zeta Function and
   Its Associated Functions*, INTEGERS 24 (2024), Article A45, pp. 1–17, Corollary 1, equation (20).
 * Bruce C. Berndt, *Ramanujan's Notebooks, Part I* (Springer-Verlag, 1985), Chapter 8, Entry 8.
-  We use `ramanujan_part1_ch8_entry8_digammaseries_complex_digamma` from
-  `MathlibExt.Analysis.Ramanujan.Part1Ch8Entry8Digammaseries`.
-* The finite row bound uses `norm_sum_range_neg_one_pow_mul_le_two_mul` from
-  `MathlibExt.NumberTheory.ZetaStrideSeriesTendstoStrideAlternatingSumRiemannZeta`.
+  We use `tendsto_sum_alternating_reciprocal` from
+  `MathlibExt.NumberTheory.ZetaStrideSeriesTendstoStrideAlternatingSumRiemannZeta`, which
+  applies `ramanujan_part1_ch8_entry8_digammaseries_complex_digamma`.
+* The finite row bound is `norm_sum_alternating_reciprocal_le` from the same module.
 -/
 
 namespace MetaMathlibExt
 
 open Filter Finset Topology
-
-private theorem lt_strideCutoff_iff {q n j : ℕ} (hq : 0 < q) :
-    j < (n + q - 1) / q ↔ q * j < n := by
-  rw [← Nat.ceilDiv_eq_add_pred_div]
-  simpa only [not_le] using (ceilDiv_le_iff_le_mul (b := n) (c := j) hq).not
 
 /-- Reindex the finite triangle by the denominator index `m` rather than `n = m + q*j`. -/
 private theorem sum_stride_reindex {q t N : ℕ} (hq : 0 < q) (w : ℕ → ℝ) :
@@ -55,69 +48,23 @@ private theorem sum_stride_reindex {q t N : ℕ} (hq : 0 < q) (w : ℕ → ℝ) 
   refine sum_bij' (fun p _ ↦ ⟨p.1 - q * p.2, p.2⟩) (fun p _ ↦ ⟨p.1 + q * p.2, p.2⟩)
     ?_ ?_ ?_ ?_ ?_
   · rintro ⟨n, j⟩ h
-    simp only [mem_sigma, mem_range, lt_strideCutoff_iff hq] at h ⊢
+    simp only [mem_sigma, mem_range, lt_add_sub_one_div_iff_mul_lt hq] at h ⊢
     omega
   · rintro ⟨m, j⟩ h
-    simp only [mem_sigma, mem_range, lt_strideCutoff_iff hq] at h ⊢
+    simp only [mem_sigma, mem_range, lt_add_sub_one_div_iff_mul_lt hq] at h ⊢
     omega
   · rintro ⟨n, j⟩ h
-    simp only [mem_sigma, mem_range, lt_strideCutoff_iff hq] at h
+    simp only [mem_sigma, mem_range, lt_add_sub_one_div_iff_mul_lt hq] at h
     dsimp only
     rw [Nat.sub_add_cancel (by omega : q * j ≤ n)]
   · rintro ⟨m, j⟩ _
     simp
   · rintro ⟨n, j⟩ h
-    simp only [mem_sigma, mem_range, lt_strideCutoff_iff hq] at h
+    simp only [mem_sigma, mem_range, lt_add_sub_one_div_iff_mul_lt hq] at h
     dsimp only
     rw [show n + 1 - q * j = n - q * j + 1 by omega,
       Nat.sub_add_cancel (by omega : q * j ≤ n), Nat.cast_add_one]
     ring
-
-private theorem norm_sum_alternating_reciprocal_le {a : ℝ} (ha : 0 < a) (q K : ℕ) :
-    ‖∑ j ∈ range K, (-1 : ℝ) ^ j * (1 / (a + q * (j : ℝ)))‖ ≤ 2 * (1 / a) := by
-  cases K with
-  | zero => simpa only [range_zero, sum_empty, norm_zero] using
-      (show 0 ≤ 2 * (1 / a) by positivity)
-  | succ k =>
-    let f (j : ℕ) : ℝ := 1 / (a + q * (j : ℝ))
-    change ‖∑ j ∈ range (k + 1), (-1 : ℝ) ^ j * f j‖ ≤ 2 * (1 / a)
-    have hanti : Antitone f := by
-      intro i j hij
-      dsimp [f]
-      gcongr
-    calc
-      _ = ‖(-1 : ℝ) ^ k * ∑ j ∈ range (k + 1), (-1 : ℝ) ^ j * f (k - j)‖ := by
-        rw [← sum_range_reflect (fun j ↦ (-1 : ℝ) ^ j * f j) (k + 1), mul_sum]
-        congr 1
-        refine sum_congr rfl fun j hj ↦ ?_
-        have h : j ≤ k := Nat.lt_succ_iff.mp (mem_range.mp hj)
-        rw [show k + 1 - 1 - j = k - j by omega, ← mul_assoc, ← pow_add,
-          show k + j = (k - j) + 2 * j by omega, pow_add]
-        simp
-      _ ≤ 2 * (1 / a) := by
-        rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
-        simpa [f] using norm_sum_range_neg_one_pow_mul_le_two_mul (fun j ↦ f (k - j)) k
-          (fun j _ ↦ by dsimp [f]; positivity) (fun j _ ↦ hanti (by omega))
-
-open MathlibExt.Analysis.Ramanujan.Part1Ch8.Entry8Digammaseries in
-/-- Ramanujan's Entry 8 with parameters `a - q` and `q`. -/
-private theorem tendsto_sum_alternating_reciprocal {a : ℝ} (ha : 0 < a) {q : ℕ} (hq : 0 < q) :
-    Tendsto (fun K : ℕ ↦ (↑(∑ j ∈ range K, (-1 : ℝ) ^ j * (1 / (a + q * (j : ℝ)))) : ℂ))
-      atTop (𝓝 ((Complex.digamma ((↑a + q) / (2 * q)) -
-        Complex.digamma (↑a / (2 * q))) / (2 * q))) := by
-  have hq₀ : (q : ℂ) ≠ 0 := by exact_mod_cast hq.ne'
-  have hden (j : ℕ) : (a : ℂ) - q + q * ((j + 1 : ℕ) : ℂ) = a + q * (j : ℂ) := by
-    push_cast
-    ring
-  have hne (j : ℕ) : (a : ℂ) - q + q * ((j + 1 : ℕ) : ℂ) ≠ 0 := by
-    rw [hden]
-    exact_mod_cast (show a + (q : ℝ) * (j : ℝ) ≠ 0 by positivity)
-  have h := ramanujan_part1_ch8_entry8_digammaseries_complex_digamma ((a : ℂ) - q) q hq₀ hne
-  rw [HasSum, SummationFilter.conditional_filter_eq_map_range, Filter.tendsto_map'_iff] at h
-  rw [show (a : ℂ) - q + 2 * q = a + q by ring, sub_add_cancel] at h
-  simpa only [Function.comp_def, chapter8Entry8Term.eq_def, hden, Complex.ofReal_sum,
-    Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_neg, Complex.ofReal_one,
-    Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_natCast, mul_one_div] using h
 
 private theorem tendsto_stride_reciprocal (q t : ℕ) (hq : 0 < q) (ht : 0 < t) (a : ℝ)
     (ha : 0 ≤ a) :

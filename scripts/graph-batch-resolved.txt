@@ -13,5 +13,5 @@
 #
 # A line `legacy-refresh <merge> <why>` names the merge of a refresh written before main dropped scripts/wiki-sync.json,
 # which base, make and verify then re-check as such, and count (graph_batch.RETIRED_PATH).
-synced 61b2b31bac07b3f62f0fe36bb1da7314eb93071e Checked-tree record 1178936218058855 (sync --check clean at XR1' 61b2b31b); Lead B 16:41Z: all 58 declarations added since have pages at M4b, 8db14a16 and main, and sync --check --base 61b2b31b is In step on 414712a7.
+synced cd2d43bc86b2430194d083a24070d916d750564f Checked-tree record 1178936218058855 (sync --check clean at XR1' 61b2b31b); Lead B 16:41Z: all 58 declarations added since have pages at M4b, 8db14a16 and main, and sync --check --base 61b2b31b is In step on 414712a7.
 withhold-pr 31246 Its change stays reverted: the C26b carry's 2befb257 reverts it.

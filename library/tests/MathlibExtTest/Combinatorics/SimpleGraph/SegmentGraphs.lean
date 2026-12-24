@@ -44,7 +44,7 @@ private theorem exists_chromaticNumber_gt_two :
       (intersectionGraph (fun s : S => s.val)).CliqueFree 3 ∧
       2 < (intersectionGraph (fun s : S => s.val)).chromaticNumber := by
   obtain ⟨S, hsegments, hclique, hcolor⟩ :=
-    exists_cliqueFree_intersectionGraph_not_colorable 2 (by decide)
+    exists_cliqueFree_intersectionGraph_not_colorable 2
   exact ⟨S, hsegments, hclique, lt_of_not_ge (fun h => hcolor
     (chromaticNumber_le_iff_colorable.mp h))⟩
 

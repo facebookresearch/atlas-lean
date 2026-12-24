@@ -139,9 +139,8 @@ private lemma inst_qp_p :
       ∧ (elog (linearPool ps 0) = (⊥ : EReal) ↔ ∀ j, ps j 0 = 0)
       ∧ ((∑ j, avgScoreE (fun i => fs i j) os) / (((2 : ℕ) : ℝ) : EReal)
           ≤ avgScoreE (fun i => linearPool (fs i)) os) :=
-  binnedLogScore_propriety_ensembleAdvantage (B := 2) (J := 2) (n := 2) (by norm_num)
-    (by norm_num) (by norm_num) q hq hq1 p hp0 hpq hp1 p hp0 hp1 ps hps hps1 fs hfs
-    hfs1 0 os
+  binnedLogScore_propriety_ensembleAdvantage (B := 2) (J := 2) (n := 2)
+    (by norm_num) (by norm_num) q hq hq1 p hp0 hpq hp1 p hp0 hp1 ps hps fs hfs 0 os
 
 private lemma inst_qp_bad :
     (expectedScore q q - expectedScore q p = klDivergence q p)
@@ -155,9 +154,9 @@ private lemma inst_qp_bad :
       ∧ (elog (linearPool ps 1) = (⊥ : EReal) ↔ ∀ j, ps j 1 = 0)
       ∧ ((∑ j, avgScoreE (fun i => fs i j) os) / (((2 : ℕ) : ℝ) : EReal)
           ≤ avgScoreE (fun i => linearPool (fs i)) os) :=
-  binnedLogScore_propriety_ensembleAdvantage (B := 2) (J := 2) (n := 2) (by norm_num)
-    (by norm_num) (by norm_num) q hq hq1 p hp0 hpq hp1 pBad hpBad0 hpBad1 ps hps hps1
-    fs hfs hfs1 1 os
+  binnedLogScore_propriety_ensembleAdvantage (B := 2) (J := 2) (n := 2)
+    (by norm_num) (by norm_num) q hq hq1 p hp0 hpq hp1 pBad hpBad0 hpBad1 ps hps
+    fs hfs 1 os
 
 private lemma inst_qq :
     (expectedScore q q - expectedScore q q = klDivergence q q)
@@ -171,9 +170,9 @@ private lemma inst_qq :
       ∧ (elog (linearPool ps 0) = (⊥ : EReal) ↔ ∀ j, ps j 0 = 0)
       ∧ ((∑ j, avgScoreE (fun i => fs i j) os) / (((2 : ℕ) : ℝ) : EReal)
           ≤ avgScoreE (fun i => linearPool (fs i)) os) :=
-  binnedLogScore_propriety_ensembleAdvantage (B := 2) (J := 2) (n := 2) (by norm_num)
-    (by norm_num) (by norm_num) q hq hq1 q hq (fun b h => h) hq1 q hq hq1 ps hps hps1
-    fs hfs hfs1 0 os
+  binnedLogScore_propriety_ensembleAdvantage (B := 2) (J := 2) (n := 2)
+    (by norm_num) (by norm_num) q hq hq1 q hq (fun b h => h) hq1 q hq hq1 ps hps
+    fs hfs 0 os
 
 private lemma inst_ps0 :
     (expectedScore q q - expectedScore q p = klDivergence q p)
@@ -187,9 +186,8 @@ private lemma inst_ps0 :
       ∧ (elog (linearPool ps0 1) = (⊥ : EReal) ↔ ∀ j, ps0 j 1 = 0)
       ∧ ((∑ j, avgScoreE (fun i => fs i j) os) / (((2 : ℕ) : ℝ) : EReal)
           ≤ avgScoreE (fun i => linearPool (fs i)) os) :=
-  binnedLogScore_propriety_ensembleAdvantage (B := 2) (J := 2) (n := 2) (by norm_num)
-    (by norm_num) (by norm_num) q hq hq1 p hp0 hpq hp1 p hp0 hp1 ps0 hps0 hps01 fs hfs
-    hfs1 1 os
+  binnedLogScore_propriety_ensembleAdvantage (B := 2) (J := 2) (n := 2)
+    (by norm_num) (by norm_num) q hq hq1 p hp0 hpq hp1 p hp0 hp1 ps0 hps0 fs hfs 1 os
 
 private lemma inst_fsPos :
     (expectedScore q q - expectedScore q p = klDivergence q p)
@@ -203,9 +201,8 @@ private lemma inst_fsPos :
       ∧ (elog (linearPool ps 0) = (⊥ : EReal) ↔ ∀ j, ps j 0 = 0)
       ∧ ((∑ j, avgScoreE (fun i => fsPos i j) os) / (((2 : ℕ) : ℝ) : EReal)
           ≤ avgScoreE (fun i => linearPool (fsPos i)) os) :=
-  binnedLogScore_propriety_ensembleAdvantage (B := 2) (J := 2) (n := 2) (by norm_num)
-    (by norm_num) (by norm_num) q hq hq1 p hp0 hpq hp1 p hp0 hp1 ps hps hps1 fsPos
-    hfsPos hfsPos1 0 os
+  binnedLogScore_propriety_ensembleAdvantage (B := 2) (J := 2) (n := 2)
+    (by norm_num) (by norm_num) q hq hq1 p hp0 hpq hp1 p hp0 hp1 ps hps fsPos hfsPos 0 os
 
 example : expectedScore q p < expectedScore q q := by
   obtain ⟨c1, c2, c3, _, _, _, _, _, _, _⟩ := inst_qp_p

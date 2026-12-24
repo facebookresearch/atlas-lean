@@ -15,7 +15,7 @@ This applies to the Wright–Fisher diffusion with $\sigma(x)=\sqrt{x(1-x)}$ on 
 ## Proof depends on
 
 - [Strong solutions solve the martingale problem](../../markov-chains/martingale-problems/strong-solutions-solve-the-martingale-problem.md)
-- [Comparison theorem for one-dimensional stochastic differential equations](comparison-theorem-for-one-dimensional-sdes.md)
+- [Comparison theorem for one-dimensional stochastic differential equations](pathwise-order-for-scalar-sdes.md)
 
 ## Expansion
 

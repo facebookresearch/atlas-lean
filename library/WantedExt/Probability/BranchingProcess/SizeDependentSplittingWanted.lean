@@ -29,9 +29,6 @@ probability measure and `0 < v ≤ 1`.
 
 * `tendsto_linearLimit`: `W(z₀)` is an almost sure limit, square integrable, with mean `z₀` and
   variance `z₀ (1 - v) / (1 + v)`.
-* `laplace_linearLimit`: the Laplace transform `φ s = E exp (-s W(1))` solves
-  `φ (b s) = (1 - v) φ s + v φ s ^ 2` for `s ≥ 0` and has right derivative `-1` at `0`, and it
-  is the only Laplace transform of a probability law on `[0, ∞)` with these two properties.
 * `laplace_linearLimit_pow`: for `s ≥ 0`, `E exp (-s W(z₀)) = (E exp (-s W(1))) ^ z₀`, the
   Laplace form of `W(z₀) = W_1 + ⋯ + W_{z₀}` with independent copies `W_i` of `W(1)`.
 * `linearLimit_pos_and_atomless`: for `z₀ ≥ 1`, `W(z₀) > 0` almost surely, and for `v < 1` the
@@ -70,33 +67,6 @@ theorem_wanted tendsto_linearLimit {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
         (𝓝 (linearLimit v U z₀ ω))) ∧
       MemLp (linearLimit v U z₀) 2 μ ∧ ∫ ω, linearLimit v U z₀ ω ∂μ = z₀ ∧
       Var[linearLimit v U z₀; μ] = z₀ * (1 - v) / (1 + v)
-
-/-- **Functional equation for the Laplace transform of the linear replication limit.** Let `U` be an
-array of independent variables uniform on `[0, 1]` under a probability measure `μ` and `0 < v ≤ 1`,
-and let `φ s = ∫ exp (-s linearLimit v U 1) dμ` be the Laplace transform of the limit started from
-one individual. Then `φ ((1 + v) s) = (1 - v) φ s + v φ s ^ 2` for `s ≥ 0`, `φ` has right derivative
-`-1` at `0`, and every Laplace transform `ψ s = ∫ exp (-s x) dν` of a probability measure `ν` on `ℝ`
-with `ν (Iio 0) = 0` that satisfies the same equation for `s ≥ 0` and has right derivative `-1` at
-`0` equals `φ` on `[0, ∞)`.
-
-Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
-when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, the paragraph
-after Eq. (4), citing T. E. Harris, The Theory of Branching Processes, Theorem 8.2,
-https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem_wanted laplace_linearLimit {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) {v : ℝ}
-    (hv0 : 0 < v) (hv1 : v ≤ 1) :
-    (∀ s : ℝ, 0 ≤ s →
-        ∫ ω, Real.exp (-((1 + v) * s) * linearLimit v U 1 ω) ∂μ =
-          (1 - v) * ∫ ω, Real.exp (-s * linearLimit v U 1 ω) ∂μ +
-            v * (∫ ω, Real.exp (-s * linearLimit v U 1 ω) ∂μ) ^ 2) ∧
-      HasDerivWithinAt (fun s : ℝ => ∫ ω, Real.exp (-s * linearLimit v U 1 ω) ∂μ) (-1)
-        (Ici 0) 0 ∧
-      ∀ ν : Measure ℝ, IsProbabilityMeasure ν → ν (Iio 0) = 0 →
-        (∀ s : ℝ, 0 ≤ s → ∫ x, Real.exp (-((1 + v) * s) * x) ∂ν =
-          (1 - v) * ∫ x, Real.exp (-s * x) ∂ν + v * (∫ x, Real.exp (-s * x) ∂ν) ^ 2) →
-        HasDerivWithinAt (fun s : ℝ => ∫ x, Real.exp (-s * x) ∂ν) (-1) (Ici 0) 0 →
-        ∀ s : ℝ, 0 ≤ s → ∫ x, Real.exp (-s * x) ∂ν = ∫ ω, Real.exp (-s * linearLimit v U 1 ω) ∂μ
 
 /-- **Branching property of the linear replication limit.** Let `U` be an array of independent
 variables uniform on `[0, 1]` under a probability measure `μ` and `0 < v ≤ 1`. For every initial

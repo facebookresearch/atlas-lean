@@ -34,14 +34,16 @@ open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.AlgebraicGeometry
 open MarkedCurveStabilization StackBundleCones LiFiniteComplexPresentations
 open scoped TensorProduct
 
-variable (A : Type) [CommRing A]
+variable (A : Type)
 
-def unopRing : Aᵐᵒᵖ →+* A where
+def unopRing [CommSemiring A] : Aᵐᵒᵖ →+* A where
   toFun := MulOpposite.unop
   map_one' := rfl
   map_zero' := rfl
   map_add' _ _ := rfl
   map_mul' x y := mul_comm y.unop x.unop
+
+variable [CommRing A]
 
 local instance oppositeModule (I : ModuleCat.{0} A) : Module Aᵐᵒᵖ I :=
   Module.compHom I (unopRing A)

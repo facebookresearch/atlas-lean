@@ -38,14 +38,13 @@ example (t : ℝ) : HasDerivAt
     (1 * (1 * Real.exp (-1 * t)) -
       2 * (0 * Real.exp (-2 * t) +
       1 * 1 * (Real.exp (-1 * t) - Real.exp (-2 * t)) / (2 - 1))) t :=
-  EarthScience.oxygen_deficit_hasDerivAt 2 1 1 0 t (by norm_num) (by norm_num)
-    (by norm_num)
+  EarthScience.oxygen_deficit_hasDerivAt 2 1 1 0 t (by norm_num)
 
 /-- Witness: equal rates `k = 1`, `L0 = 1`, `D0 = 0`. -/
 example (t : ℝ) : HasDerivAt (fun t : ℝ => (0 + 1 * 1 * t) * Real.exp (-1 * t))
     (1 * (1 * Real.exp (-1 * t)) -
       1 * ((0 + 1 * 1 * t) * Real.exp (-1 * t))) t :=
-  EarthScience.oxygen_deficit_equalRate_hasDerivAt 1 1 0 t (by norm_num)
+  EarthScience.oxygen_deficit_equalRate_hasDerivAt 1 1 0 t
 
 /-- Boundary case `L0 = 0` of the unequal-rate theorem, at `ka = 2`, `kd = 1`:
 no demand, so the deficit decays as `D0*exp(-ka*t)`. -/
@@ -53,7 +52,6 @@ example (D0 t : ℝ) :
     HasDerivAt (fun t : ℝ => D0 * Real.exp (-2 * t))
       (-2 * (D0 * Real.exp (-2 * t))) t := by
   simpa using EarthScience.oxygen_deficit_hasDerivAt 2 1 0 D0 t (by norm_num)
-    (by norm_num) (by norm_num)
 
 /-- BOD decay: `L(t) = 3*exp(-t)` solves `L' = -L`. -/
 example (t : ℝ) : HasDerivAt (fun t : ℝ => 3 * Real.exp (-1 * t))

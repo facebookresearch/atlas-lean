@@ -52,12 +52,6 @@ def deduplicatedHeadNormalForm (process : StaticProcess Name) : StaticProcess Na
     (deduplicatedHeadSummands process).Nodup :=
   List.nodup_dedup _
 
-theorem mem_deduplicatedHeadSummands_iff {process : StaticProcess Name}
-    {branch : Summand Name} :
-    branch ∈ deduplicatedHeadSummands process ↔
-      branch ∈ headSummands process := by
-  simp [deduplicatedHeadSummands]
-
 /-- Deduplicating the computed head normal form preserves strong behaviour. -/
 theorem deduplicatedHeadNormalForm_bisimilar_headNormalForm
     (process : StaticProcess Name) :

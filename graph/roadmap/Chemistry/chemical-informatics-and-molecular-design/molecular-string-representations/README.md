@@ -39,7 +39,6 @@ Valence-constrained molecular graphs and molecular string encodings, including b
 - [Nonterminal](nonterminal.md)
 - [Continuation](continuation.md)
 - [Selected Rule](selected-rule.md)
-- [Chain Grammar](chain-grammar.md)
 - [Erase](erase.md)
 - [Nonterminals](nonterminals.md)
 - [Queue Step](queue-step.md)

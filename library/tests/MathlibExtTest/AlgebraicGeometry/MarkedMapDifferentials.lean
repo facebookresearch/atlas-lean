@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.AlgebraicGeometry.MarkedFirstOrderFamilies
-import MathlibExt.AlgebraicGeometry.MarkedHomEvaluationDifferentials
+import MathlibExt.AlgebraicGeometry.MarkedEvaluationTangentChainRule
 
 open CategoryTheory AlgebraicGeometry Opposite
 open MathlibExt.AlgebraicGeometry.GeneralStableMapFamilies
@@ -70,5 +70,10 @@ example (c : Γ(a.U.left, U)) (s : Γ(tangent a.U, U)) :
     ((B.evaluationTangent i).app U) (c • s) =
       c • ((B.evaluationTangent i).app U) s :=
   (((B.evaluationTangent i).val.app (op U)).hom).map_smul c s
+
+-- A parameter direction fixes the marked value exactly when its restriction vanishes.
+example (v : Γ(tangent a.U, U)) :
+    (B.evaluationTangent i).app U v = 0 ↔ (B.universalEvaluationTangent i).app U v = 0 := by
+  rw [markedEvaluationTangentChainRule C V n P M a B i]
 
 end UniversalDifferential

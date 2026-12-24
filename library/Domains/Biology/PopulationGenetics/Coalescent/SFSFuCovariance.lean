@@ -542,10 +542,6 @@ theorem sum_ofFn_of_mem_comps {x m : ℕ} {u : Fin m → ℕ} (hu : u ∈ comps 
   rw [Multiset.sum_coe, List.sum_ofFn]
   exact (mem_comps.1 hu).2
 
-theorem count_coe_ofFn {k : ℕ} (c : Fin k → ℕ) (i : ℕ) :
-    ((List.ofFn c : Multiset ℕ).count i : ℝ) = ((List.ofFn c).count i : ℝ) := by
-  rw [Multiset.coe_count]
-
 /-- The indicator statistic of block size `j`. -/
 noncomputable def sizeInd (j : ℕ) (x : ℕ) : ℝ := if x = j then 1 else 0
 
@@ -576,7 +572,7 @@ theorem sum_comps_count_mul_cladeStat (n k i j : ℕ) (hi : 1 ≤ i) (hjn : j �
     have hle : s ≤ (List.ofFn c : Multiset ℕ) := (Multiset.mem_powersetCard.1 hs).1
     have hcount : ((List.ofFn c).count i : ℝ) =
         (s.count i : ℝ) + ((((List.ofFn c : Multiset ℕ) - s).count i : ℕ) : ℝ) := by
-      rw [← count_coe_ofFn, ← Nat.cast_add, ← Multiset.count_add, add_tsub_cancel_of_le hle]
+      rw [← Multiset.coe_count, ← Nat.cast_add, ← Multiset.count_add, add_tsub_cancel_of_le hle]
     rw [hcount, (Multiset.mem_powersetCard.1 hs).2]
     ring
   rw [sum_congr rfl hB, sum_comm]
@@ -610,7 +606,7 @@ theorem sum_comps_count_mul_cladeStat (n k i j : ℕ) (hi : 1 ≤ i) (hjn : j �
       (((List.ofFn v : Multiset ℕ).count i : ℕ) : ℝ)) (fun _ => 1)
   simp only [mul_one] at e2
   rw [e1, e2]
-  simp only [count_coe_ofFn, sum_comps_count_ofFn _ _ _ hi, sum_const, nsmul_eq_mul, mul_one]
+  simp only [Multiset.coe_count, sum_comps_count_ofFn _ _ _ hi, sum_const, nsmul_eq_mul, mul_one]
   ring
 
 /-! ### From `fuTopologyCov` to per-level moments -/

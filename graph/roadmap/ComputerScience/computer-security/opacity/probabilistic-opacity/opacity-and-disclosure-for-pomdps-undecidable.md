@@ -28,12 +28,17 @@ For MDPs with perfect observation and secrets given as DPA, the value is computa
 
 ## Proof depends on
 
+
 - [The emptiness problem for probabilistic automata is undecidable](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/emptiness-problem-for-probabilistic-automata.md)
 - [The value-1 problem for probabilistic automata is undecidable](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/value-1-problem-for-probabilistic-automata.md)
+- [The two-copy disclosure instance of a POMDP](two-copy-disclosure-instance.md)
+- [The two-copy reduction preserves scheduler probabilities](pomdp-disclosure-probability-transfer.md)
 
 ## Expansion
 
-The proof reduces qualitative questions about POMDPs with a Büchi or co-Büchi condition $\mathrm{Acc}(F)$ to disclosure. From a POMDP $\mathcal{A}$ one builds $\mathcal{A}'$ with a new initial state that moves with probability $\frac{1}{2}$ each, under new labels $a_1$ and $a_2$, into two copies $\mathcal{A}_1$ and $\mathcal{A}_2$ of $\mathcal{A}$, the equivalence identifying copies of the same state. The secret consists of the runs through $\mathcal{A}_1$ satisfying $\mathrm{Acc}(F_1)$ together with all runs through $\mathcal{A}_2$, and the observation forgets which copy was entered. Observation-based schedulers of $\mathcal{A}$ and $\mathcal{A}'$ correspond, with $\mathrm{PrDiscl}_{\sigma'}(\varphi, \mathcal{A}', \mathcal{O}) = \mathbb{P}_\sigma(\mathrm{Acc}(F))$. Hence positive, almost-sure and limit-sure winning for Büchi and co-Büchi conditions in POMDPs transfer to the disclosure problems. A good expansion links pages for the undecidability results this transfer uses: almost-sure winning for co-Büchi conditions and positive winning for Büchi conditions in POMDPs (Baier, Größer and Bertrand; Chatterjee, Doyen, Gimbert and Henzinger), and limit-sure winning, through the probabilistic automata results linked above, which also hold for finite-memory schedulers.
+The two-copy construction and scheduler probability identity give three transfers. Positive winning is equivalent to positive supremal disclosure, the negation of almost-sure opacity. Almost-sure winning is equivalent to attaining disclosure probability $1$. Limit-sure winning is equivalent to having supremal disclosure $1$, without requiring attainment.
+
+The undecidability inputs still needed are almost-sure winning for co-Büchi objectives and positive winning for Büchi objectives in POMDPs, cited in the proof of Theorem 13 through Baier, Größer and Bertrand and through Chatterjee, Doyen, Gimbert and Henzinger. The existing finite-word probabilistic-automata links provide the emptiness and value-$1$ inputs; they do not state the reductions to POMDP objectives. The value-$1$ lift must account for limit-sure winning for both Büchi and co-Büchi objectives, including under finite-memory schedulers. The quantitative argument must also account for the strict-threshold and exact-value cases, with and without the finite-memory restriction. To obtain the stated secret classes, the construction's secret needs a deterministic Büchi or co-Büchi presentation matching the objective, and those presentations can then be used as parity presentations.
 
 ## Sources
 

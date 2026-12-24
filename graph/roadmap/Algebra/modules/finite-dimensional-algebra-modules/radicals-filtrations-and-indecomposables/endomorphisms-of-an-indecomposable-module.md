@@ -15,4 +15,4 @@ Proof prerequisite to attach: decomposition into generalized eigenspaces of a mo
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §2.3, Definition 2.3.8, p. 11; §3.8, Lemma 3.8.2, pp. 54–55. (not read; unverified)
+Source: P. Etingof et al., *Introduction to representation theory*, Student Mathematical Library 59, §2.3, Definition 2.3.8, p. 11; §3.8, Lemma 3.8.2, pp. 54–55. (not read; unverified)

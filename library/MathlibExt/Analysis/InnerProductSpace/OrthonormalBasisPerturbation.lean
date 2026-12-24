@@ -34,7 +34,7 @@ $\sum_i\|e_i-f_i\|^2<1$. Then $(f_i)$ is a Hilbert basis.
 
 Source: proved here, as a corollary of Paley–Wiener stability
 (`isRieszBasis_of_tsum_norm_sq_lt_one`). See also R. F. Bass, *Real Analysis for Graduate Students*,
-v5.0, Exercise 19.11, p. 216, hint p. 453. -/
+v5.0, Exercise 19.11, p. 216, hint p. 453 (not read; unverified). -/
 theorem exists_hilbertBasis_of_tsum_norm_sub_sq_lt_one (e : HilbertBasis ι 𝕜 E) {f : ι → E}
     (hf : Orthonormal 𝕜 f) (hs : Summable fun i ↦ ‖e i - f i‖ ^ 2)
     (hlt : ∑' i, ‖e i - f i‖ ^ 2 < 1) : ∃ b : HilbertBasis ι 𝕜 E, ⇑b = f := by
@@ -49,7 +49,7 @@ Hilbert basis of a Hilbert space and $(f_i)$ an orthonormal family with $\sum_i\
 Then $(f_i)$ is a Hilbert basis.
 
 Source: proved here, from the square-sum version. See also R. F. Bass, *Real Analysis for Graduate
-Students*, v5.0, Exercise 19.11, p. 216, hint p. 453. -/
+Students*, v5.0, Exercise 19.11, p. 216, hint p. 453 (not read; unverified). -/
 theorem exists_hilbertBasis_of_tsum_norm_sub_lt_one (e : HilbertBasis ι 𝕜 E) {f : ι → E}
     (hf : Orthonormal 𝕜 f) (hs : Summable fun i ↦ ‖e i - f i‖)
     (hlt : ∑' i, ‖e i - f i‖ < 1) : ∃ b : HilbertBasis ι 𝕜 E, ⇑b = f := by

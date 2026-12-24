@@ -62,8 +62,7 @@ continuous at `t₀` has derivative `g(t₀) h'(t₀)` there.
 
 ## References
 
-* J. C. Baez, *The fundamental theorem of natural selection*, Entropy 23 (2021) 1436; the PMC copy
-  PMC8624378 (the version read): Section 2, Equations (1)–(8); Section 3, Theorem 2.
+* J. C. Baez, *The fundamental theorem of natural selection*, Entropy 23 (2021) 1436: Section 2, Equations (1)–(8); Section 3, Theorem 2 (not read; unverified).
 -/
 
 @[expose] public section
@@ -207,7 +206,7 @@ $\operatorname{Var}(f) = \sum_i p_i\,(f_i(P) - \bar f)^2$.
    $\sum_i \dot p_i(t)^2/p_i(t) = \operatorname{Var}(f)(t)$ for $f_i = F_i/P_i$.
 
 Source: derived here, for Theorem 2 of J. C. Baez, *The fundamental theorem of natural
-selection*, Entropy 23 (2021) 1436 (the PMC copy PMC8624378, the version read), Section 3, which
+selection*, Entropy 23 (2021) 1436, Section 3 (not read; unverified), which
 is stated there for positive functions $P_i(t)$ obeying the Lotka–Volterra equations with
 continuous $f_i : [0, \infty)^n \to \mathbb{R}$, for the derivatives of the relative information
 in Section 3, stated there for smooth curves in the interior of the simplex, and for the

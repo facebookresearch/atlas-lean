@@ -15,3 +15,4 @@
 - [Operator norm bound for the synthesis operator](norm-synthesis-clm-le.md)
 - [Synthesis operator on a basis vector](synthesis-clm-single.md)
 - [Paley–Wiener stability theorem](is-riesz-basis-of-tsum-norm-sq-lt-one.md)
+- [Sharp Riesz bounds for mixing an orthonormal basis with a rank-one phase](mixing-an-orthonormal-basis-with-a-rank-one-phase.md)

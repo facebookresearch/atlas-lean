@@ -3,6 +3,9 @@
 Very-well-poised hypergeometric constructions of linear forms in odd zeta values (Ball–Rivoal), the degree-$5$ exponential obstruction for $\zeta(5)$, Rhin–Viola permutation groups and $p$-adic arithmetic cancellation factors $\Phi_n$, Zudilin's $\zeta(3)$-eliminating derivative forms, and the Fischler–Sprang–Zudilin shifted Hurwitz-zeta elimination method.
 
 These pages supply the definitions, arithmetic estimates, and analytic asymptotics consumed by the frontier theorems [Ball–Rivoal's dimension bound for odd zeta values](../ball-rivoal-dimension-bound.md), [Zudilin's four-value irrationality theorem](../zudilin-four-odd-values.md), and [Fischler–Sprang–Zudilin's irrationality-count bound](../fischler-sprang-zudilin-count.md).
+- [Saddle phase for Zudilin’s derivative forms](zudilin-saddle-phase.md)
+- [Floor minimum for Zudilin’s arithmetic cancellation](zudilin-cancellation-floor-minimum.md)
+- [First two cancellation levels for Zudilin’s four-value parameters](zudilin-first-cancellation-levels.md)
 
 ## Reading order
 
@@ -17,6 +20,7 @@ These pages supply the definitions, arithmetic estimates, and analytic asymptoti
 - [Prime-number-theorem asymptotic for the cancellation factor $\Phi_n$](arithmetic-cancellation-pnt-asymptotic.md)
 - [Rhin–Viola irrationality measure for $\zeta(2)$](rhin-viola-zeta-two-irrationality-measure.md)
 - [Rhin–Viola irrationality measure for $\zeta(3)$](rhin-viola-zeta-three-irrationality-measure.md)
+- [Denominator inclusion with $\Phi_n$ cancellation for $\zeta(3)$ linear forms](denominator-inclusion-phi-cancellation-zeta-three.md)
 - [Zudilin's well-poised derivative linear forms in odd zeta values](zudilin-well-poised-derivative-forms.md)
 - [Zudilin's saddle-point criterion for odd zeta values](zudilin-saddle-point-criterion.md)
 - [Fischler–Sprang–Zudilin shifted Hurwitz-zeta linear forms and denominators](fsz-shifted-hurwitz-linear-forms.md)

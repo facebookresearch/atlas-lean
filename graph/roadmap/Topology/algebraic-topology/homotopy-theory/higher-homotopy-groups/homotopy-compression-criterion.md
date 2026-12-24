@@ -4,9 +4,14 @@ Let $X$ be a topological space, $A \subseteq X$ a subspace, $x_0 \in A$ and $n \
 
 ## Depends on
 
+- [Homotopy relative to a subspace](../homotopy-relative-to-a-subspace.md)
 - [Relative homotopy groups of a pair of spaces](relative-homotopy-group.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Topological space](../../../topological-spaces/topological-space.md)
+
+## Proof depends on
+
+- [Contraction of a nonempty convex set](../../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/contractibility-and-path-connectedness-of-convex/contraction-of-a-nonempty-convex-set.md)
 
 ## Sources
 

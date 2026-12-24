@@ -13,9 +13,6 @@ public import MathlibExt.Computability.Complexity
 /-!
 # MAXIMUM k-CUT: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.MaxKCutWanted` use, moved
-here so that their proofs can import them.
-
 An undirected graph, a number `k` of parts, and a bound `K`. The question is whether the
 vertices can be split into `k` parts with at least `K` edges crossing between parts, witnessed
 by a sublist of at least `K` crossing edges.

@@ -20,6 +20,7 @@ componentwise product of $u \in L_1$ and $v \in L_2^{\perp}$ has weight divisibl
 
 - [Conjugation of Pauli operators by $H$, $S$ and CNOT](../clifford-group/conjugation-of-pauli-operators-by-h-s-and-cnot.md)
 - [The $T$ gate is in the third level of the Clifford hierarchy](../clifford-group/t-gate-is-in-the-third-level-of-the-clifford-hierarchy.md)
+- [Weights in the shortened Reed–Muller codes of the fifteen-qubit code](weights-in-the-shortened-reed-muller-codes-of-the-fifteen-qubit-code.md): parts 1 and 5, the two weight facts of Lemma 1 that the proof uses.
 
 ## Sources
 

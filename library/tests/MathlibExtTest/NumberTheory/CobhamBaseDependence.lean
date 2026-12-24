@@ -29,5 +29,5 @@ example (S : Set ℕ)
     (hrecognizable : MetaMathlibExt.IsBaseRecognizable 2 S)
     (haperiodic : ¬ MetaMathlibExt.IsUltimatelyPeriodic (fun n => n ∈ S)) :
     ¬ MetaMathlibExt.IsBaseRecognizable 3 S :=
-  MetaMathlibExt.cobham_base_dependence_isUltimatelyPeriodic
-    (by norm_num) hindependent hrecognizable haperiodic
+  MetaMathlibExt.cobham_base_dependence_isUltimatelyPeriodic hindependent hrecognizable
+    haperiodic

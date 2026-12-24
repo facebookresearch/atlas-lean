@@ -54,7 +54,7 @@ private theorem hasSumFreePartitionMod_four_three {k l : ℕ} (hk : 2 ≤ k) (hl
   · have hsingle : IsSumFreeMod 4 l ({2} : Set ℤ) := by
       by_contra h
       have hodd : l ≡ 1 [MOD 2] :=
-        ((not_isSumFreeMod_singleton_iff 2 l 4 hl (by decide) (by decide)).2 (by decide)).mp h
+        ((not_isSumFreeMod_singleton_iff 2 l 4 hl (by decide)).2 (by decide)).mp h
       change l % 2 = 1 at hodd
       omega
     simp only [ite_eq_left hj] at hclass
@@ -81,7 +81,7 @@ public theorem modularSchurNumber_four (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
       (¬ l ≡ 1 [MOD 4] →
         ((k = 1 ∨ (2 ≤ k ∧ l ≡ 3 [MOD 4])) → modularSchurNumber 4 k l = 1) ∧
         ((2 ≤ k ∧ (l ≡ 0 [MOD 4] ∨ l ≡ 2 [MOD 4])) → modularSchurNumber 4 k l = 3)) := by
-  refine ⟨(modularSchurNumber_eq_zero_iff 4 k l (by decide) hk hl).mpr, fun h₁ => ⟨?_, ?_⟩⟩
+  refine ⟨(modularSchurNumber_eq_zero_iff 4 k l (by decide) hk).mpr, fun h₁ => ⟨?_, ?_⟩⟩
   · rintro (rfl | ⟨hk₂, h₃⟩)
     · have hne : l ≠ 1 := by
         rintro rfl

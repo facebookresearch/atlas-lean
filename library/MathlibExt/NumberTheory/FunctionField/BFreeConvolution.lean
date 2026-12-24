@@ -57,18 +57,19 @@ private theorem finite_divisors {f : F[X]} (hf : f ≠ 0) :
   let := fintypeSubtypeMonicDvd f hf
   exact Set.toFinite _
 
-private noncomputable def divisors {f : F[X]} (hf : f.Monic) : Finset F[X] :=
+/-- The finite set of monic polynomials over `F` that divide the monic polynomial `f`. -/
+public noncomputable def divisors {f : F[X]} (hf : f.Monic) : Finset F[X] :=
   (finite_divisors hf.ne_zero).toFinset
 
-private theorem mem_divisors {f r : F[X]} {hf : f.Monic} :
+public theorem mem_divisors {f r : F[X]} {hf : f.Monic} :
     r ∈ divisors hf ↔ r.Monic ∧ r ∣ f := Set.Finite.mem_toFinset _
 
-private theorem mul_quotient {a f : F[X]} (ha : a.Monic) (haf : a ∣ f) :
+public theorem mul_quotient {a f : F[X]} (ha : a.Monic) (haf : a ∣ f) :
     a * (f /ₘ a) = f := by
   obtain ⟨b, rfl⟩ := haf
   rw [mul_divByMonic_cancel_left _ ha]
 
-private theorem monic_quotient {a f : F[X]} (ha : a.Monic) (hf : f.Monic) (haf : a ∣ f) :
+public theorem monic_quotient {a f : F[X]} (ha : a.Monic) (hf : f.Monic) (haf : a ∣ f) :
     (f /ₘ a).Monic := ha.of_mul_monic_left (by rwa [mul_quotient ha haf])
 
 private theorem dvd_quotient_iff {a f : F[X]} (ha : a.Monic) (haf : a ∣ f) (b : F[X]) :
@@ -95,7 +96,7 @@ private theorem kappaPow_mul (κ : F[X] → ℕ) {r s : F[X]} (hr : r ≠ 0) (hs
   classical
   simp [kappaPow, normalizedFactors_mul hr hs]
 
-private theorem dvd_of_dvd_kappaPow (κ : F[X] → ℕ) {p r : F[X]} (hp : Irreducible p)
+public theorem dvd_of_dvd_kappaPow (κ : F[X] → ℕ) {p r : F[X]} (hp : Irreducible p)
     (h : p ∣ kappaPow κ r) : p ∣ r := by
   classical
   rw [kappaPow] at h

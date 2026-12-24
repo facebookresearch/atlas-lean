@@ -8,7 +8,7 @@ Replace $u^\beta$ by a uniform group element (DDH), then the derived key by a un
 
 ## Depends on
 
-- [Secure key derivation function for a group](secure-key-derivation-function.md)
+- [Secure key derivation for a group family with a public seed](is-secure-group-kdf.md)
 - [Hybrid encryption](../../key-encapsulation-and-hybrid-encryption/hybrid.md)
 - [Advantage of a DDH distinguisher](../ddh-advantage.md)
 

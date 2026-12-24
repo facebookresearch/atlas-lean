@@ -18,7 +18,7 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# Inversion sequences avoiding nine length-3 patterns
+# Inversion sequences avoiding nine or eight length-3 patterns
 
 Let `B = {000, 010, 100, 101, 102, 110, 120, 201, 210}`. An inversion sequence `e` avoids `B`
 exactly when `e_i < e_k` and `e_i ≤ e_j` for all `i < j < k`: its entries before the last one
@@ -29,6 +29,13 @@ sequences of length `n`, so `M = 1 + x M + x² M²`. Counting avoiders and valid
 their last two entries gives `|I_{n+1}(B)| + |I_n(B)| = 2 M_{n+1} - M_n` for `n ≥ 1`, that is
 `(1 + x) F_B = (2 - x) M - 2`. Since `1 - x - 2x² M` is the square root of `1 - 2x - 3x²` with
 constant term `1`, the closed form follows.
+
+Removing one of `110`, `101`, `100` from `B` allows a new triple, but only in the last three
+positions. The additional avoiders correspond bijectively to the shorter `B`-avoiders ending
+in a descent `a b`: replace that descent by `a a b`, `a b a` or `a b b`, respectively. In
+particular the preceding prefix must itself be weakly increasing with no value repeated three
+times, and all its entries must be below `b`. The new count in length `n + 1` is therefore
+`|I_{n+1}(B)| + |I_n(B)| - M_n = 2 (M_{n+1} - M_n)` for `n ≥ 1`.
 
 Sequences are stored as lists with the newest entry first.
 
@@ -505,8 +512,29 @@ private abbrev B : Set (Fin 3 → ℕ) :=
   {![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0],
     ![2, 0, 1], ![2, 1, 0]}
 
-private theorem triple_iff (x y z : ℕ) :
-    (∀ p ∈ B, ¬ InvSeqPatternSameOrder x y z p) ↔ x < z ∧ x ≤ y := by
+/-- The location of the repeated value in the exceptional triple. -/
+private inductive Extra where
+  | firstPair | ends | lastPair
+
+private def eight : Extra → Set (Fin 3 → ℕ)
+  | .firstPair => {![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 2, 0],
+      ![2, 0, 1], ![2, 1, 0]}
+  | .ends => {![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0],
+      ![2, 0, 1], ![2, 1, 0]}
+  | .lastPair => {![0, 0, 0], ![0, 1, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0],
+      ![2, 0, 1], ![2, 1, 0]}
+
+private def Ordinary (x y z : ℕ) : Prop := x < z ∧ x ≤ y
+
+private def Allowed (k : Extra) (x y z : ℕ) : Prop :=
+  Ordinary x y z ∨ match k with
+    | .firstPair => x = y ∧ z < x
+    | .ends => x = z ∧ y < x
+    | .lastPair => y = z ∧ y < x
+
+private theorem triples (x y z : ℕ) :
+    ((∀ p ∈ B, ¬ InvSeqPatternSameOrder x y z p) ↔ x < z ∧ x ≤ y) ∧
+      ∀ k, Allowed k x y z ↔ ∀ p ∈ eight k, ¬ InvSeqPatternSameOrder x y z p := by
   have h000 : InvSeqPatternSameOrder x y z ![0, 0, 0] ↔ x = y ∧ y = z := by
     simp [invSeqPatternSameOrder_iff]; omega
   have h010 : InvSeqPatternSameOrder x y z ![0, 1, 0] ↔ x = z ∧ x < y := by
@@ -525,9 +553,13 @@ private theorem triple_iff (x y z : ℕ) :
     simp [invSeqPatternSameOrder_iff]; omega
   have h210 : InvSeqPatternSameOrder x y z ![2, 1, 0] ↔ z < y ∧ y < x := by
     simp [invSeqPatternSameOrder_iff]; omega
-  simp only [Set.forall_mem_insert, Set.forall_mem_singleton, h000, h010, h100, h101, h102, h110,
-    h120, h201, h210]
-  omega
+  constructor
+  · simp only [Set.forall_mem_insert, Set.forall_mem_singleton, h000, h010, h100, h101, h102,
+      h110, h120, h201, h210]
+    omega
+  · intro k
+    cases k <;> simp only [eight, Allowed, Ordinary, Set.forall_mem_insert,
+      Set.forall_mem_singleton, h000, h010, h100, h101, h102, h110, h120, h201, h210] <;> omega
 
 private theorem avoid_iff {n : ℕ} (e : Fin n → ℕ) :
     (∀ p ∈ B, ¬ InvSeqContainsPattern e p) ↔
@@ -535,9 +567,9 @@ private theorem avoid_iff {n : ℕ} (e : Fin n → ℕ) :
   simp only [invSeqContainsPattern_iff_exists_indices]
   constructor
   · intro h i j k hij hjk
-    exact (triple_iff _ _ _).mp fun p hp hs => h p hp ⟨i, j, k, hij, hjk, hs⟩
+    exact (triples _ _ _).1.mp fun p hp hs => h p hp ⟨i, j, k, hij, hjk, hs⟩
   · rintro h p hp ⟨i, j, k, hij, hjk, hs⟩
-    exact (triple_iff _ _ _).mpr (h i j k hij hjk) p hp hs
+    exact (triples _ _ _).1.mpr (h i j k hij hjk) p hp hs
 
 /-- The conditions on an extended sequence `g` of length `L + 1`. -/
 private theorem local_iff (L : ℕ) (g : ℕ → ℕ) :
@@ -639,20 +671,32 @@ private theorem good_iff {L : ℕ} (e : Fin (L + 1) → ℕ) :
     obtain ⟨rfl, rfl⟩ := List.cons.inj he
     exact ⟨hV.mp hv, hlo'.mp hl, hb⟩
 
-private theorem count_eq (L : ℕ) : invSeqAvoidCount B (L + 1) = (W (L + 1)).card := by
+private theorem exists_reverse_ofFn {l : List ℕ} {n : ℕ} (hl : l.length = n) :
+    ∃ e : Fin n → ℕ, (List.ofFn e).reverse = l := by
+  have hlen : l.reverse.length = n := by simp [hl]
+  let e : Fin n → ℕ := fun i => l.reverse[i.val]
+  have he : List.ofFn e = l.reverse := by
+    apply List.ext_getElem (by simp [hlen]); intro i h₁ h₂; rw [List.getElem_ofFn]
+  exact ⟨e, by rw [he, List.reverse_reverse]⟩
+
+private theorem count_lists {n : ℕ} {S : Set (Fin 3 → ℕ)} {F : Finset (List ℕ)}
+    (hlen : ∀ l ∈ F, l.length = n) (good : ∀ e : Fin n → ℕ,
+      ((∀ i, e i ≤ i) ∧ ∀ p ∈ S, ¬ InvSeqContainsPattern e p) ↔ (List.ofFn e).reverse ∈ F) :
+    invSeqAvoidCount S n = F.card := by
   rw [invSeqAvoidCount, ← Nat.card_eq_finsetCard]
   refine Nat.card_congr (Equiv.ofBijective (fun e => ⟨(List.ofFn e.1).reverse,
-    (good_iff e.1).mp e.2⟩) ⟨fun e e' h => ?_, fun l => ?_⟩)
+    (good e.1).mp e.2⟩) ⟨fun e e' h => ?_, fun l => ?_⟩)
   · exact Subtype.ext (List.ofFn_injective (List.reverse_injective (congrArg Subtype.val h)))
   · obtain ⟨l, hl⟩ := l
-    have hlen : l.reverse.length = L + 1 := by
-      obtain ⟨x, r0, rfl, hr0, -, -⟩ := mem_W_succ.mp hl
-      simp [(mem_V.mp hr0).1]
-    let e : Fin (L + 1) → ℕ := fun i => l.reverse[i.val]
-    have he : List.ofFn e = l.reverse := by
-      apply List.ext_getElem (by simp [hlen]); intro i h1 h2; rw [List.getElem_ofFn]
-    refine ⟨⟨e, (good_iff e).mpr (by rw [he, List.reverse_reverse]; exact hl)⟩, ?_⟩
-    exact Subtype.ext (by simp only; rw [he, List.reverse_reverse])
+    obtain ⟨e, he⟩ := exists_reverse_ofFn (hlen l hl)
+    exact ⟨⟨e, (good e).mpr (by rw [he]; exact hl)⟩, Subtype.ext he⟩
+
+private theorem length_W {n : ℕ} {l : List ℕ} (h : l ∈ W (n + 1)) : l.length = n + 1 := by
+  obtain ⟨x, t, rfl, ht, -, -⟩ := mem_W_succ.mp h
+  simp [(mem_V.mp ht).1]
+
+private theorem count_eq (L : ℕ) : invSeqAvoidCount B (L + 1) = (W (L + 1)).card :=
+  count_lists (fun _ => length_W) good_iff
 
 /-! ### Generating functions -/
 
@@ -701,6 +745,19 @@ private theorem G_eq : (1 + X) * invSeqAvoidGF B = (2 - X) * P - 2 := by
       rw [sub_zero]
       exact_mod_cast h
 
+private theorem sqrt_eq {s : ℚ⟦X⟧} (hs0 : constantCoeff s = 1)
+    (hs2 : s ^ 2 = 1 - 2 * X - 3 * X ^ 2) : s = 1 - X - 2 * X ^ 2 * P := by
+  set s' : ℚ⟦X⟧ := 1 - X - 2 * X ^ 2 * P with hs'
+  have hs'2 : s' ^ 2 = 1 - 2 * X - 3 * X ^ 2 := by
+    rw [hs']
+    linear_combination (-4 * X ^ 2) * P_eq
+  have hne : s + s' ≠ 0 := by
+    intro h
+    have := congrArg constantCoeff h
+    simp [hs', hs0] at this
+  have h : (s - s') * (s + s') = 0 := by linear_combination hs2 - hs'2
+  exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_right hne)
+
 end invSeqAvoidGF_nine_patterns
 
 open invSeqAvoidGF_nine_patterns in
@@ -725,18 +782,283 @@ public theorem invSeqAvoidGF_nine_patterns :
             ![1, 2, 0], ![2, 0, 1], ![2, 1, 0]} : Set (Fin 3 → ℕ)) =
         2 - 3 * X - 3 * X ^ 2 + (X - 2) * s := by
   intro s hs0 hs2
-  set s' : ℚ⟦X⟧ := 1 - X - 2 * X ^ 2 * P with hs'
-  have hs'2 : s' ^ 2 = 1 - 2 * X - 3 * X ^ 2 := by
-    rw [hs']
-    linear_combination (-4 * X ^ 2) * P_eq
-  have hne : s + s' ≠ 0 := by
-    intro h
-    have := congrArg constantCoeff h
-    simp [hs', hs0] at this
-  have hss : s = s' := by
-    have h : (s - s') * (s + s') = 0 := by linear_combination hs2 - hs'2
-    exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_right hne)
-  rw [hss, hs']
+  rw [sqrt_eq hs0 hs2]
   linear_combination (2 * X ^ 2) * G_eq
+
+namespace invSeqAvoidGF_nine_patterns
+
+/-! ### Allowing one extra triple -/
+
+/-- If all triples of four entries are allowed, those using the first entry are ordinary. -/
+private theorem four {k : Extra} {a b c d : ℕ} (habc : Allowed k a b c)
+    (habd : Allowed k a b d) (hacd : Allowed k a c d) (hbcd : Allowed k b c d) :
+    Ordinary a b c ∧ Ordinary a b d ∧ Ordinary a c d := by
+  cases k <;> simp only [Allowed, Ordinary] at * <;> omega
+
+private theorem prepend_iff {k : Extra} {a : ℕ} {l : List ℕ} (hl : 3 ≤ l.length) :
+    (a :: l).Triplewise (Allowed k) ↔ l.Pairwise (Ordinary a) ∧ l.Triplewise (Allowed k) := by
+  rw [List.triplewise_cons]
+  refine ⟨fun ⟨hp, ht⟩ => ⟨?_, ht⟩, fun ⟨hp, ht⟩ => ⟨hp.imp fun h => Or.inl h, ht⟩⟩
+  rw [List.pairwise_iff_getElem] at hp ⊢
+  rw [List.triplewise_iff_getElem] at ht
+  have aux (i j m : ℕ) (hij : i < j) (hjm : j < m) (hm : m < l.length) :=
+    four (hp i j (by omega) (by omega) hij) (hp i m (by omega) hm (by omega))
+      (hp j m (by omega) hm hjm) (ht i j m hij hjm hm)
+  intro i j hi hj hij
+  by_cases h : 0 < i
+  · exact (aux 0 i j h hij hj).2.2
+  by_cases h' : 1 < j
+  · exact (aux i 1 j (by omega) h' hj).2.1
+  exact (aux i j 2 hij (by omega) hl).1
+
+private theorem ordinary_suffix {k : Extra} {x y z : ℕ} (h : Ordinary x y z) (p : List ℕ) :
+    (p ++ [x, y, z]).Triplewise (Allowed k) ↔ (p ++ [x, y, z]).Triplewise Ordinary := by
+  induction p with
+  | nil => simp [Allowed, h]
+  | cons a p ih =>
+    rw [List.cons_append, prepend_iff (by simp), List.triplewise_cons, ih]
+
+private def middle (k : Extra) (a b : ℕ) := match k with
+  | .firstPair => a
+  | _ => b
+
+private def finalEntry (k : Extra) (a b : ℕ) := match k with
+  | .ends => a
+  | _ => b
+
+private theorem exceptional_iff (k : Extra) (a y z : ℕ) :
+    Allowed k a y z ∧ ¬ Ordinary a y z ↔
+      ∃ b < a, y = middle k a b ∧ z = finalEntry k a b := by
+  constructor
+  · intro h
+    refine ⟨min y z, ?_⟩
+    cases k <;> simp only [Allowed, Ordinary, middle, finalEntry] at * <;> omega
+  · rintro ⟨b, hb, rfl, rfl⟩
+    refine ⟨Or.inr ?_, ?_⟩ <;> cases k <;> simp [Ordinary, middle, finalEntry, hb]
+    omega
+
+/-- Repeating an entry of a final descent does not change the tests on earlier entries. -/
+private theorem descent_suffix (k : Extra) {a b : ℕ} (hb : b < a) (p : List ℕ) :
+    (p ++ [a, middle k a b, finalEntry k a b]).Triplewise (Allowed k) ↔
+      (p ++ [a, b]).Triplewise Ordinary := by
+  induction p with
+  | nil =>
+    simp only [List.nil_append, List.triplewise_triple, List.triplewise_pair, iff_true]
+    exact ((exceptional_iff ..).mpr ⟨b, hb, rfl, rfl⟩).1
+  | cons x p ih =>
+    rw [List.cons_append, List.cons_append, prepend_iff (by simp), List.triplewise_cons, ih]
+    suffices h : (p ++ [a, middle k a b, finalEntry k a b]).Pairwise (Ordinary x) ↔
+        (p ++ [a, b]).Pairwise (Ordinary x) by rw [h]
+    simp only [List.pairwise_append, List.pairwise_cons, List.mem_cons,
+      List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, false_implies, forall_const,
+      true_and, and_congr_right_iff]
+    intro _
+    apply and_congr
+    · cases k <;> simp [middle, finalEntry, Ordinary] <;> omega
+    · refine forall_congr' fun u => forall_congr' fun _ => ?_
+      cases k <;> simp [middle, finalEntry, Ordinary]
+      omega
+
+open invSeq_wilf_000_010_100_120_101_110 (IsInversion)
+
+private theorem inversion_suffix {p t : List ℕ} {a : ℕ} (h : ∀ u ∈ t, u ≤ a) :
+    IsInversion (p ++ a :: t) ↔ IsInversion p ∧ a ≤ p.length := by
+  constructor
+  · intro hi
+    refine ⟨fun i h' => ?_, ?_⟩
+    · have hi' := hi i (by simp; omega)
+      rwa [List.getElem_append_left h'] at hi'
+    · simpa [List.getElem_append_right le_rfl] using hi p.length (by simp)
+  · rintro ⟨hp, ha⟩ i hi
+    by_cases h' : i < p.length
+    · rw [List.getElem_append_left h']; exact hp i h'
+    rw [List.getElem_append_right (by omega)]
+    have hu : ∀ u ∈ a :: t, u ≤ a := by simpa using h
+    exact (hu _ (List.getElem_mem _)).trans (by omega)
+
+private theorem mem_W_list {n : ℕ} {r : List ℕ} : r ∈ W (n + 1) ↔
+    r.length = n + 1 ∧ IsInversion r.reverse ∧ r.reverse.Triplewise Ordinary := by
+  by_cases hl : r.length = n + 1
+  · obtain ⟨e, rfl⟩ := exists_reverse_ofFn hl
+    rw [and_iff_right hl, List.reverse_reverse, ← good_iff,
+      triplewise_ofFn_iff_forall_not_invSeqContainsPattern
+        (R := Ordinary) (S := B) (fun x y z => (triples x y z).1.symm)]
+    simp only [IsInversion, Fin.forall_iff, List.length_ofFn, List.getElem_ofFn]
+  · exact iff_of_false (fun h => hl (length_W h)) (fun h => hl h.1)
+
+private theorem V_subset_W (n : ℕ) : V (n + 1) ⊆ W (n + 1) := by
+  intro r hr
+  obtain ⟨hl, hv⟩ := mem_V.mp hr
+  match r, hl, hv with
+  | b :: t, hl, ⟨ht, hlo, hb⟩ =>
+    simp only [List.length_cons, Nat.succ.injEq] at hl
+    refine mem_W_succ.mpr ⟨b, t, rfl, mem_V.mpr ⟨hl, ht⟩, ?_, by omega⟩
+    match t, ht, hlo with
+    | [], _, _ | [_], _, _ => simp [lo']
+    | a :: c :: u, ht, hlo =>
+      have hac := ht.2.1
+      have := lo_cons_eq (a := c) (r := u)
+      simp only [lo, lo'] at hlo ⊢
+      split_ifs at hlo <;> omega
+
+/-- Exactly the nine-pattern avoiders with a final descent fail to be valid. -/
+private theorem descent_iff {n : ℕ} {r : List ℕ} (hr : r ∈ W (n + 1)) :
+    r ∉ V (n + 1) ↔ ∃ a b t, r = b :: a :: t ∧ b < a := by
+  obtain ⟨b, t, rfl, ht, hlo, hb⟩ := mem_W_succ.mp hr
+  obtain ⟨hl, hv⟩ := mem_V.mp ht
+  rw [mem_V, List.length_cons, ValidR, and_iff_right (congrArg Nat.succ hl),
+    and_iff_right hv, and_iff_left (by omega : b ≤ t.length)]
+  cases t with
+  | nil => simp [lo]
+  | cons a u =>
+    have he : (∃ x y t, b :: a :: u = y :: x :: t ∧ y < x) ↔ b < a := by
+      refine ⟨?_, fun h => ⟨a, b, u, rfl, h⟩⟩
+      rintro ⟨x, y, t, h, hxy⟩
+      obtain ⟨rfl, rfl, rfl⟩ := (by simpa using h : b = y ∧ a = x ∧ u = t)
+      exact hxy
+    rw [he]
+    cases u with
+    | nil => simp [lo]
+    | cons c u =>
+      simp only [List.length_cons, lo, lo'] at hl hlo ⊢
+      split_ifs <;> omega
+
+/-- Expand a descent, with the newest entries at the front of the list. -/
+private def expandDescent (k : Extra) : List ℕ → List ℕ
+  | b :: a :: t => finalEntry k a b :: middle k a b :: a :: t
+  | r => r
+
+private theorem expand_iff (k : Extra) {a b : ℕ} (hb : b < a) (t : List ℕ) (n : ℕ) :
+    let r := expandDescent k (b :: a :: t)
+    (r.length = n + 2 ∧ IsInversion r.reverse ∧ r.reverse.Triplewise (Allowed k)) ↔
+      b :: a :: t ∈ W (n + 1) := by
+  simp only [expandDescent, mem_W_list, List.reverse_cons, List.append_assoc, List.cons_append,
+    List.nil_append, List.length_cons, Nat.succ.injEq]
+  rw [descent_suffix k hb, inversion_suffix (by cases k <;> simp [middle, finalEntry, hb.le]),
+    inversion_suffix (by simp [hb.le])]
+
+private def eightLists (k : Extra) (n : ℕ) :=
+  W (n + 2) ∪ (W (n + 1) \ V (n + 1)).image (expandDescent k)
+
+private theorem mem_eightLists {k : Extra} {n : ℕ} {r : List ℕ} :
+    r ∈ eightLists k n ↔
+      r.length = n + 2 ∧ IsInversion r.reverse ∧ r.reverse.Triplewise (Allowed k) := by
+  rw [eightLists, mem_union]
+  constructor
+  · rintro (hw | he)
+    · obtain ⟨hl, hi, ht⟩ := mem_W_list.mp hw
+      exact ⟨hl, hi, ht.imp fun h => Or.inl h⟩
+    · obtain ⟨s, hs, rfl⟩ := mem_image.mp he
+      obtain ⟨hw, hv⟩ := mem_sdiff.mp hs
+      obtain ⟨a, b, t, rfl, hb⟩ := (descent_iff hw).mp hv
+      exact (expand_iff k hb t n).mpr hw
+  · rintro ⟨hl, hi, ht⟩
+    match r, hl, hi, ht with
+    | [z, y], hl, hi, _ => exact Or.inl (mem_W_list.mpr ⟨hl, hi, by simp⟩)
+    | z :: y :: a :: t, hl, hi, ht =>
+      simp only [List.reverse_cons, List.append_assoc, List.cons_append, List.nil_append] at ht
+      by_cases ho : Ordinary a y z
+      · left
+        refine mem_W_list.mpr ⟨hl, hi, ?_⟩
+        simpa only [List.reverse_cons, List.append_assoc, List.cons_append, List.nil_append]
+          using (ordinary_suffix ho t.reverse).mp ht
+      have ha : Allowed k a y z := by simpa using (List.triplewise_append.mp ht).2.1
+      obtain ⟨b, hb, rfl, rfl⟩ := (exceptional_iff k a y z).mp ⟨ha, ho⟩
+      have hw := (expand_iff k hb t n).mp ⟨hl, hi, by
+        simpa only [expandDescent, List.reverse_cons, List.append_assoc, List.cons_append,
+          List.nil_append] using ht⟩
+      exact Or.inr (mem_image.mpr ⟨b :: a :: t, mem_sdiff.mpr
+        ⟨hw, (descent_iff hw).mpr ⟨a, b, t, rfl, hb⟩⟩, rfl⟩)
+
+private theorem card_eightLists (k : Extra) (n : ℕ) :
+    (eightLists k n).card = (W (n + 2)).card + ((W (n + 1)).card - (V (n + 1)).card) := by
+  rw [eightLists, card_union_of_disjoint, card_image_of_injOn, card_sdiff_of_subset (V_subset_W n)]
+  · intro r hr s hs he
+    obtain ⟨hw, hv⟩ := mem_sdiff.mp hr
+    obtain ⟨hw', hv'⟩ := mem_sdiff.mp hs
+    obtain ⟨a, b, t, rfl, -⟩ := (descent_iff hw).mp hv
+    obtain ⟨x, y, u, rfl, -⟩ := (descent_iff hw').mp hv'
+    cases k <;> simp [expandDescent, middle, finalEntry] at he ⊢ <;> grind
+  · rw [disjoint_left]
+    intro r hr hs
+    obtain ⟨s, hmem, rfl⟩ := mem_image.mp hs
+    obtain ⟨hw, hv⟩ := mem_sdiff.mp hmem
+    obtain ⟨a, b, t, rfl, hb⟩ := (descent_iff hw).mp hv
+    have ht := (mem_W_list.mp hr).2.2
+    simp only [expandDescent, List.reverse_cons, List.append_assoc, List.cons_append,
+      List.nil_append] at ht
+    apply ((exceptional_iff k a (middle k a b) (finalEntry k a b)).mpr ⟨b, hb, rfl, rfl⟩).2
+    simpa using (List.triplewise_append.mp ht).2.1
+
+private theorem count_eight (k : Extra) (n : ℕ) :
+    invSeqAvoidCount (eight k) (n + 2) = (eightLists k n).card := by
+  have good (e : Fin (n + 2) → ℕ) : (List.ofFn e).reverse ∈ eightLists k n ↔
+      (∀ i, e i ≤ i) ∧ ∀ p ∈ eight k, ¬ InvSeqContainsPattern e p := by
+    rw [mem_eightLists, List.reverse_reverse, List.length_reverse, List.length_ofFn,
+      and_iff_right rfl, triplewise_ofFn_iff_forall_not_invSeqContainsPattern
+        (R := Allowed k) (S := eight k) (fun x y z => (triples x y z).2 k)]
+    simp only [IsInversion, List.length_ofFn, List.getElem_ofFn, Fin.forall_iff]
+  exact count_lists (fun _ h => (mem_eightLists.mp h).1) (fun e => (good e).symm)
+
+private theorem count_eight_eq (k : Extra) (n : ℕ) :
+    (invSeqAvoidCount (eight k) (n + 2) : ℤ) =
+      2 * ((V (n + 2)).card - ((V (n + 1)).card : ℤ)) := by
+  rw [count_eight, card_eightLists, Nat.cast_add,
+    Nat.cast_sub (card_le_card (V_subset_W n))]
+  rcases n with _ | _ | m
+  · norm_num [card_W_small, card_V_small]
+  · norm_num [card_W_small, card_V_small]
+  · linarith [key m]
+
+private theorem eight_GF (k : Extra) : invSeqAvoidGF (eight k) = 2 * (P - X * P - 1) + X := by
+  ext n
+  rw [map_add, show (2 : ℚ⟦X⟧) = C (2 : ℚ) from (map_ofNat C 2).symm, coeff_C_mul,
+    map_sub, map_sub]
+  rcases n with _ | _ | m
+  · rw [(coeff_invSeqAvoidGF _ 0).1]
+    simp [P, card_V_small.1]
+  · rw [(coeff_invSeqAvoidGF _ 0).2, coeff_succ_X_mul, invSeqAvoidCount_one]
+    norm_num [P, card_V_small]
+  · rw [(coeff_invSeqAvoidGF _ (m + 1)).2, coeff_succ_X_mul]
+    simp only [P, coeff_mk, coeff_one, coeff_X, show m + 1 + 1 ≠ 0 by omega,
+      show m + 1 + 1 ≠ 1 by omega, ite_false, sub_zero, add_zero]
+    exact_mod_cast count_eight_eq k m
+
+end invSeqAvoidGF_nine_patterns
+
+open invSeqAvoidGF_nine_patterns in
+/-- **A common generating function for three sets of eight patterns.** Let
+$B_1 = \{000, 010, 100, 101, 102, 120, 201, 210\}$,
+$B_2 = \{000, 010, 100, 102, 110, 120, 201, 210\}$ and
+$B_3 = \{000, 010, 101, 102, 110, 120, 201, 210\}$, where a pattern is written as a digit string
+($101$ is the triple $(1, 0, 1)$). For a set $B$ of patterns let
+$F_B(x) = \sum_{n \ge 1} |I_n(B)| x^n \in \mathbb{Q}[[x]]$ be the generating function of the
+inversion sequences avoiding every pattern in $B$. For each $j \in \{1, 2, 3\}$ and every power
+series $s \in \mathbb{Q}[[x]]$ with constant term $1$ and $s^2 = 1 - 2x - 3x^2$,
+$$x^2 F_{B_j}(x) = 1 - 2x - x^2 + x^3 - (1 - x) s.$$
+
+This is the closed form $F_{B_j}(x) = (1 - 2x - x^2 + x^3 - (1 - x)\sqrt{1 - 2x - 3x^2}) / x^2$
+with the denominator cleared, $s$ standing for $\sqrt{1 - 2x - 3x^2}$.
+
+Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
+(2024), Article A76, Theorem 18 (`integers-2024-A76-thm-18`) (not read; unverified). -/
+public theorem invSeqAvoidGF_eight_radical_three :
+    ∀ B : Set (Fin 3 → ℕ),
+      (B = {![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 2, 0], ![2, 0, 1],
+          ![2, 1, 0]} ∨
+        B = {![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1],
+          ![2, 1, 0]} ∨
+        B = {![0, 0, 0], ![0, 1, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1],
+          ![2, 1, 0]}) →
+      ∀ s : ℚ⟦X⟧, constantCoeff s = 1 → s ^ 2 = 1 - 2 * X - 3 * X ^ 2 →
+        X ^ 2 * invSeqAvoidGF B = 1 - 2 * X - X ^ 2 + X ^ 3 - (1 - X) * s := by
+  intro B hB s hs0 hs2
+  obtain ⟨k, rfl⟩ : ∃ k, B = eight k := by
+    rcases hB with h | h | h
+    · exact ⟨.firstPair, h⟩
+    · exact ⟨.ends, h⟩
+    · exact ⟨.lastPair, h⟩
+  rw [eight_GF, sqrt_eq hs0 hs2]
+  ring
 
 end MetaMathlibExt

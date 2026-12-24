@@ -7,7 +7,7 @@ Rigid motions, Lie algebras of rotations and spatial velocities, exponential and
 - [Homogeneous transformation matrices represent rigid motions](homogeneous-transformation-matrices-represent-rigid-motions.md)
 - [Rodrigues' formula and exponential coordinates of rotations](rodrigues-formula-and-exponential-coordinates-of-rotations.md)
 - [Lie algebra so(3) and the cross-product isomorphism](lie-algebra-so3-and-cross-product-isomorphism.md)
-- [Lie algebra se(3), spatial twists, and the twist Lie bracket](lie-algebra-se3-twists-and-lie-bracket.md)
+- [Lie algebra se(3), spatial twists, and the twist Lie bracket](se3-twists/README.md)
 - [The exponential of a screw motion and the product-of-exponentials formula](the-exponential-of-a-screw-motion-and-the-product-of-exponentials-formula.md)
 - [Matrix logarithm on the special Euclidean group SE(3)](matrix-logarithm-on-se3.md)
 - [Adjoint representation of SE(3) and wrench transformation](adjoint-representation-and-wrench-transformation.md)

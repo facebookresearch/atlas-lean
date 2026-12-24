@@ -13,3 +13,7 @@ Combinations of description logics with linear-time or branching-time temporal l
 - [Subsumption over general TBoxes is undecidable in several branching-time EL fragments](ctl-el-general-tbox-subsumption-undecidable.md)
 - [Branching-time ALC with rigid roles is decidable but nonelementary over acyclic TBoxes](ctl-alc-acyclic-tbox-nonelementary.md)
 - [The temporal description logic TEL◯](tel-next/README.md)
+- [The temporal translation and TBox for a transitive rigid role](ctl-alc-transitivity-translation.md)
+- [Interpreting fresh names by role restrictions preserves concept extensions](ctl-alc-transitivity-forward-preservation.md)
+- [The fresh-name expansion satisfies the global translation TBox](ctl-alc-transitivity-expansion-models-tbox.md)
+- [Closing the rigid role recovers the translated concept extensions](ctl-alc-transitivity-closure-preservation.md)

@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.GameTheory.FairDivision.Indivisible
 import Mathlib.Data.Finset.Card
+import MathlibExt.GameTheory.FairDivision.MaximinShareProportional
 
 /-!
 # Groupwise maximin share fairness
@@ -172,27 +173,6 @@ private theorem maximinShare_le_of_forall_exists (v : ι → γ → ℝ) (i : ι
   obtain ⟨j, hj⟩ := h A
   exact le_trans (Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))) hj
 
-private theorem exists_le_bundleValue_maximinShare (v : ι → γ → ℝ) (i : ι) :
-    ∃ A : γ → ι, ∀ j, maximinShare v i ≤ bundleValue v i (bundle A j) := by
-  have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
-  obtain ⟨A, -, hA⟩ := Finset.mem_image.mp
-    (Finset.max'_mem ((Finset.univ : Finset (γ → ι)).image (minBundleValue v i))
-      (Finset.image_nonempty.mpr Finset.univ_nonempty))
-  refine ⟨A, fun j => ?_⟩
-  rw [maximinShare_eq_max', ← hA]
-  exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))
-
-private theorem exists_bundleValue_le_maximinShare (v : ι → γ → ℝ) (i : ι) (A : γ → ι) :
-    ∃ j, bundleValue v i (bundle A j) ≤ maximinShare v i := by
-  obtain ⟨j, -, hj⟩ := Finset.mem_image.mp
-    (Finset.min'_mem ((Finset.univ : Finset ι).image (fun j : ι => bundleValue v i (bundle A j)))
-      (Finset.image_nonempty.mpr Finset.univ_nonempty))
-  refine ⟨j, ?_⟩
-  rw [hj]
-  have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
-  rw [maximinShare_eq_max']
-  exact Finset.le_max' _ (minBundleValue v i A) (Finset.mem_image_of_mem _ (Finset.mem_univ A))
-
 -- The maximin share is invariant under a relabelling of the agents and of the goods.
 private theorem maximinShare_equiv {ι' γ' : Type*} [Fintype ι'] [Fintype γ'] [DecidableEq γ']
     [DecidableEq ι'] [Nonempty ι'] (e : ι' ≃ ι) (f : γ' ≃ γ) (v : ι → γ → ℝ) (i' : ι') :
@@ -208,9 +188,9 @@ private theorem maximinShare_equiv {ι' γ' : Type*} [Fintype ι'] [Fintype γ']
   apply le_antisymm
   · apply maximinShare_le_of_forall_exists
     intro A'
-    obtain ⟨j, hj⟩ := exists_bundleValue_le_maximinShare v (e i') (fun g => e (A' (f.symm g)))
+    obtain ⟨j, hj⟩ := exists_le_maximinShare v (e i') (fun g => e (A' (f.symm g)))
     exact ⟨e.symm j, by rw [key]; simpa using hj⟩
-  · obtain ⟨A, hA⟩ := exists_le_bundleValue_maximinShare v (e i')
+  · obtain ⟨A, hA⟩ := exists_forall_maximinShare_le v (e i')
     apply le_maximinShare_of_forall_le _ _ (fun g' => e.symm (A (f g')))
     intro k
     rw [key]

@@ -16,10 +16,13 @@ Here $\nu_n^2$ is the eigenvalue of the **angular** equation $-\Theta''=\nu_n^2\
 - [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/dirichlet-eigenvalues-eq-nat-sq.md): rescale the angle from $(0,\alpha)$ to $(0,\pi)$ to identify the permitted eigenvalues.
 - [Second derivative of a Dirichlet sine eigenfunction](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): rescale the sine eigenfunction from the unit interval to the angular interval.
 - [The sine Hilbert basis of $L^2((0, 1))$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): the half-range sine expansion is taken in the angular variable.
+- [Radial Euler basis for a sector mode](radial-euler-basis-for-a-sector-mode.md)
+- [Bounded-end selection for a sector mode](bounded-end-selection-for-a-sector-mode.md)
 
 ## Expansion
 
-Attach the Euler-equation radial basis $r^{\nu_n},r^{-\nu_n}$ and its selection by boundedness at the excluded radial end in (6.4.3), (6.4.8) and (6.5.13)–(6.5.14), pp. 227, 232–233.
+
+The radial Euler basis and bounded-end selection justify the radial factor for each angular sine mode in Ivrii, §6.5.2, (6.5.13)–(6.5.14) and cases (a)–(b), p. 233. The worked annular case is treated in [Matching two circular arcs of a half-annulus](matching-two-circular-arcs-of-a-half-annulus.md). It remains to justify that the angular coefficients of a harmonic solution satisfy the radial equation and to specify in what sense their sine series reconstructs the solution.
 
 ## Sources
 

@@ -6,4 +6,4 @@ there are no edges within either class.
 
 ## Sources
 
-- Reinhard Diestel, *Graph Theory*, 6th ed., §3.1, p. 65, [Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=3).
+- Reinhard Diestel, *Graph Theory*, 6th ed., §3.1, p. 65, Chapter 3 (not read; unverified).

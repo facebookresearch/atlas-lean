@@ -306,9 +306,6 @@ theorem exists_matchAt_of_hammingLE [DecidableEq α] {k : ℕ} {z : List α} {ys
 theorem cutPoint_zero (m k : ℕ) : cutPoint m k 0 = 0 := by
   simp [cutPoint]
 
-theorem cutPoint_two_mul_add_four (m k : ℕ) : cutPoint m k (2 * k + 4) = 2 * m - 1 :=
-  Nat.mul_div_cancel_left _ (by omega)
-
 theorem monotone_cutPoint (m k : ℕ) : Monotone (cutPoint m k) := fun _ _ hij =>
   Nat.div_le_div_right (Nat.mul_le_mul_right _ hij)
 
@@ -412,14 +409,16 @@ theorem flatten_map_fragment (x : List α) (k : ℕ) :
     ((List.range (2 * k + 4)).map (fragment x k)).flatten = doubledPattern x := by
   have := flatten_map_range_take_drop (doubledPattern x) (monotone_cutPoint x.length k)
     (cutPoint_zero x.length k) (2 * k + 4)
-  rw [cutPoint_two_mul_add_four, ← length_doubledPattern, List.take_length] at this
+  rw [cutPoint, Nat.mul_div_cancel_left _ (by omega), ← length_doubledPattern, List.take_length]
+    at this
   exact this
 
 -- The `i`-th fragment, `i < 2k + 4`, has length `c_{i+1} - c_i`.
 theorem length_fragment (x : List α) {k i : ℕ} (hi : i < 2 * k + 4) :
     (fragment x k i).length = cutPoint x.length k (i + 1) - cutPoint x.length k i := by
-  have h := monotone_cutPoint x.length k (show i + 1 ≤ 2 * k + 4 by omega)
-  rw [cutPoint_two_mul_add_four, ← length_doubledPattern] at h
+  have h := (monotone_cutPoint x.length k (show i + 1 ≤ 2 * k + 4 by omega)).trans_eq
+    (Nat.mul_div_cancel_left (2 * x.length - 1) (show 0 < 2 * k + 4 by omega))
+  rw [← length_doubledPattern] at h
   simp only [fragment, List.length_take, List.length_drop]
   omega
 
@@ -502,7 +501,7 @@ theorem forall_fragment_ne_nil_iff (x : List α) (k : ℕ) :
         have := ih (by omega)
         omega
     have := key (2 * k + 4) le_rfl
-    rwa [cutPoint_two_mul_add_four] at this
+    rwa [cutPoint, Nat.mul_div_cancel_left _ (by omega)] at this
   · intro h i hi
     have h₁ := div_le_length_fragment x hi
     have h₂ : 1 ≤ (2 * x.length - 1) / (2 * k + 4) := (Nat.one_le_div_iff (by omega)).2 h

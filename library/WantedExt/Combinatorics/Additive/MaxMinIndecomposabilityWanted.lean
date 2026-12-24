@@ -60,22 +60,6 @@ public theorem_wanted maxMin_indecomposable_density {b : ℕ} (hb : 2 ≤ b) :
         ({a : Fin (n + 1) → Fin b | digitSeq a n ≠ 0}.ncard : ℝ))
       atTop (𝓝 1)
 
-/-- **Asymptotic count of lunar primes.** Fix an integer $b \ge 2$. For $n \ge 1$ let $\pi_b(n)$
-be the number of digit strings $(a_0, \dots, a_{n-1})$ with $a_k \in \{0, \dots, b - 1\}$ and
-leading digit $a_{n-1} \ne 0$ whose coefficient sequence $(a_0, \dots, a_{n-1}, 0, 0, \dots)$ is a
-lunar prime of base $b$; these are the prime lunar numbers of base $b$ with $n$ digits. Then
-$\pi_b(n) \sim (b - 1)^2 b^{n-2}$ as $n \to \infty$, as conjectured by Applegate, LeBrun and
-Sloane.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Corollary 12
-(`jis-2025-25.2.7-cor-12`). -/
-public theorem_wanted lunar_prime_count_isEquivalent {b : ℕ} (hb : 2 ≤ b) :
-    Asymptotics.IsEquivalent atTop
-      (fun n : ℕ =>
-        ({a : Fin n → Fin b | digitSeq a (n - 1) ≠ 0 ∧ IsLunarPrime b (digitSeq a)}.ncard : ℝ))
-      (fun n : ℕ => ((b : ℝ) - 1) ^ 2 * (b : ℝ) ^ n / (b : ℝ) ^ 2)
-
 /-- **Monotone digit maps are lunar homomorphisms.** Let $d : \mathbb{N} \to \mathbb{N}$ be
 nondecreasing, and for a coefficient sequence $f : \mathbb{N} \to \mathbb{N}$ write $d(f)$ for the
 sequence $k \mapsto d(f_k)$. Write $f \oplus g$ for the pointwise maximum and $f \otimes g$ for the
@@ -192,23 +176,6 @@ public theorem zero_mem_lunarHoeffdingExtremalSet :
   have : lunarLevelCount 1 (0 : Fin 3 → Fin 2) = 0 := by decide
   rw [this]
   norm_num
-
-/-- **Upper bound on the number of decomposable lunar numbers.** Fix an integer $b \ge 2$. There
-is a constant $C > 0$ such that for every integer $n \ge 2$ and all reals $d > 0$ and $v > 0$, the
-set $\Sigma_b^n$ of decomposable lunar numbers of base $b$ and degree at most $n$ satisfies
-$$|\Sigma_b^n| \le C b^{n+1} \Big(n^2 e^{-d^2/(4(n+2))} + n^{2d+4} 2^{d/2-(n+1)/3} +
-v n^{2d+2} 2^v b^{d/2-n/b} + n^2 2^{-v}\Big).$$
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
-Proposition 21 (`jis-2025-25.2.7-prop-21`). -/
-public theorem_wanted lunarDecomposableSet_ncard_le {b : ℕ} (hb : 2 ≤ b) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n → ∀ d v : ℝ, 0 < d → 0 < v →
-      ((lunarDecomposableSet b n).ncard : ℝ) ≤ C * (b : ℝ) ^ (n + 1) *
-        ((n : ℝ) ^ 2 * Real.exp (-d ^ 2 / (4 * (n + 2))) +
-          (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ (d / 2 - (n + 1) / 3) +
-          v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v * (b : ℝ) ^ (d / 2 - n / b) +
-          (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v))
 
 /-- **Bound on decomposable lunar numbers neither level decomposable nor extremal.** Fix an integer
 $b \ge 2$. For a natural number $n$ let $\mathcal{I}_b^n = \Sigma_b^n \setminus \mathcal{D}_b^n$,

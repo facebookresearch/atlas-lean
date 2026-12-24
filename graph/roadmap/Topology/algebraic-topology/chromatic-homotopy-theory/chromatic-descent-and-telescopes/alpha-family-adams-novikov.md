@@ -16,7 +16,8 @@ Write $\alpha_{k / (1 + v_p(k))}$ for the canonical generator in bidegree $(s, t
 
 ## Expansion
 
-Break the computation into: (1) computation of $\operatorname{Ext}_{BP_*BP}^{0}(BP_*, BP_*/p^\infty)$ using the right unit formula $\eta_R(v_1) = v_1 + p t_1$ to identify the invariant classes $v_1^k / p^{1 + v_p(k)}$; (2) exactness of the chromatic Bockstein connecting map $\delta \colon \operatorname{Ext}^0(BP_*/p^\infty) \xrightarrow{\sim} \operatorname{Ext}^1(BP_*)$ in positive internal degrees; and (3) geometric realization via the $v_1$-self-map on the mod-$p^j$ Moore spectrum matching the $p$-primary image of $J$.
+- Prove that for an odd prime $p$, with $q = 2(p-1)$, the mod-$p$ Moore spectrum admits a self-map $\Sigma^{q}\mathbb{S}/p \to \mathbb{S}/p$ inducing multiplication by $v_1$ in $BP$-homology (stated without proof in Ravenel, Section 5.3).
+- Prove that for an odd prime $p$ and $j \ge 2$, with $q = 2(p-1)$, the mod-$p^j$ Moore spectrum admits a self-map $\Sigma^{p^{j-1}q}\mathbb{S}/p^j \to \mathbb{S}/p^j$ inducing multiplication by $v_1^{p^{j-1}}$ in $BP$-homology (not covered in Ravenel, Section 5.3).
 
 ## Depends on
 
@@ -31,6 +32,9 @@ Break the computation into: (1) computation of $\operatorname{Ext}_{BP_*BP}^{0}(
 - [Brown–Peterson cooperations](../../complex-oriented-cohomology/bp-cooperations.md)
 - [Morava change-of-rings theorem](morava-change-of-rings-theorem.md)
 - [Image of the J-homomorphism and Bernoulli denominators](../../stable-homotopy-theory/hopf-and-kervaire-invariants/image-of-j-bernoulli-theorem.md)
+- [Third stable homotopy group of spheres and quaternionic Hopf map](../../stable-homotopy-theory/steenrod-algebra-and-adams-spectral-sequence/third-stable-stem-quaternionic-hopf.md)
+- [Ext of the rational chromatic module and the $0$-line](rational-chromatic-ext-and-zero-line.md)
+- [The chromatic $0$-line and the $1$-line at odd primes](ext-zero-m1-and-one-line-odd-prime.md)
 
 ## Sources
 

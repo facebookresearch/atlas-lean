@@ -313,8 +313,9 @@ Sources:
 - Noga Alon, "Combinatorial Nullstellensatz", *Combin. Probab. Comput.* 8 (1999) 7–29,
   Theorem 4.3. -/
 theorem dias_da_silva_hamidoune_two {p : ℕ} (hp : p.Prime) (A : Finset (ZMod p))
-    (hA : A.Nonempty) (hk : 2 ≤ A.card) :
+    (hk : 2 ≤ A.card) :
     min p (2 * A.card - 2 ^ 2 + 1) ≤ (MetaMathlibExt.restrictedSumset 2 A).card := by
+  have hA : A.Nonempty := Finset.card_pos.mp (by omega)
   have : 2 * A.card - 2 ^ 2 + 1 = 2 * A.card - 3 := by omega
   rw [this]
   exact min_le_card_restrictedSumset hp hA

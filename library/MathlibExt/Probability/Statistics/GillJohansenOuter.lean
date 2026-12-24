@@ -539,7 +539,7 @@ section FunctionalDelta
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F]
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- **Functional delta theorem for outer weak convergence** (van der Vaart, Theorem 20.8;
 van der Vaart–Wellner, Theorem 3.9.4). Let `r n → ∞` and `r n • (X n - θ) ⇝ L` in the outer sense
@@ -556,6 +556,14 @@ theorem TendstoInDistributionOuter.functional_delta {X : ℕ → Ω → E} {θ :
     (hXD : Tendsto (fun n ↦ μ {ω | X n ω ∉ D}) atTop (𝓝 0))
     (hE₀ : ∀ᵐ h ∂(L : Measure E), h ∈ E₀) (hφ' : AEMeasurable φ' (L : Measure E)) :
     TendstoInDistributionOuter (fun n ω ↦ r n • (φ (X n ω) - φ θ)) μ (L.map φ') := by
+  -- Testing `hXL` against the constant `1` shows that `μ` is a probability measure.
+  have : IsProbabilityMeasure μ := by
+    have h1 := hXL (BoundedContinuousFunction.const E (1 : ℝ≥0))
+    simp only [BoundedContinuousFunction.const_apply, ENNReal.coe_one] at h1
+    have hL : (L : Measure E) Set.univ = 1 := measure_univ
+    rw [outerLIntegral_eq_lintegral aemeasurable_const, lintegral_const, lintegral_const, one_mul,
+      one_mul, hL] at h1
+    exact ⟨tendsto_const_nhds_iff.mp h1⟩
   set g : ℕ → E → F := fun n y ↦ r n • (φ (θ + (r n)⁻¹ • y) - φ θ) with hg_def
   have hgX : ∀ n ω, g n (r n • (X n ω - θ)) = r n • (φ (X n ω) - φ θ) := by
     intro n ω
@@ -594,7 +602,7 @@ section GillJohansen
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F]
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- **Gill–Johansen product-integral limit with outer probability** (Gill–Johansen 1990;
 van der Vaart–Wellner, §3.9.4; van der Vaart, §20.3). Let `P` be a product-integral map with

@@ -25,4 +25,4 @@ Formalize both conclusions from the same hypothesis on the number of distinct re
 ## Sources
 
 - M.-D. Choi, T. Y. Lam and B. Reznick, [*Real Zeros of Positive Semidefinite Forms. I*](https://doi.org/10.1007/BF01215051), *Math. Z.* **171** (1980), 1–26. See the projective counting convention on p. 1, Main Theorem (A) on p. 2, and Theorems 3.5 and 3.7 on pp. 6–7.
-- [Hilbert’s three-square theorem for ternary quartics](https://github.com/facebookresearch/atlas-lean/blob/af69ea9f5566d57ce13751e9799afe5de4894637/graph/roadmap/Algebra/zeros-of-polynomials/zeros-of-positive-semidefinite-ternary-forms/hilbert-three-square-theorem/three-quadratic-squares.md) is the quartic input cited by Choi, Lam and Reznick in the proof of Theorem 3.7.
+- [Hilbert’s three-square theorem for ternary quartics](../hilbert-three-square-theorem/three-squares-for-nonnegative-quartics.md) is the quartic input cited by Choi, Lam and Reznick in the proof of Theorem 3.7.

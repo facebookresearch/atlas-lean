@@ -16,7 +16,9 @@ public import Mathlib.RingTheory.PowerSeries.Expand
 # Coefficients of the expanded pentagonal series
 
 For a nonzero dilation factor `p` and degrees `j ≤ n`, the coefficient at degree `j` is the
-signed sum over pentagonal indices in `[-n, n]` whose dilated degree is `j`.
+signed sum over pentagonal indices in `[-n, n]` whose dilated degree is `j`. Up to degree `n`,
+the coefficients of the finite product `∏ i < n, (1 - X ^ (i + 1))` are those of the
+pentagonal series.
 
 ## References
 
@@ -24,7 +26,9 @@ signed sum over pentagonal indices in `[-n, n]` whose dilated degree is `j`.
   etc. in seriem simplicem*, Acta Academiae Scientiarum Imperialis Petropolitanae,
   vol. 1780, part I (1783), pp. 47–55; the pentagonal number theorem.
 * `coeff_expand_pentagonalSeries` and its interval bound were extracted from
-  `MathlibExt.NumberTheory.RamanujanTauModNineteen`.
+  `MathlibExt.NumberTheory.RamanujanTauModNineteen`, and
+  `coeff_prod_range_one_sub_X_pow_of_le` from `MathlibExt.NumberTheory.InitialRepetitionsC8`
+  and `MathlibExt.NumberTheory.InitialRepetitionsC8Prime`.
 -/
 
 namespace PowerSeries
@@ -59,5 +63,26 @@ public theorem coeff_expand_pentagonalSeries (p : ℕ) (hp : p ≠ 0) {j n : ℕ
     · rw [coeff_pentagonalSeries_eq_zero ℤ hm]
       exact (Finset.sum_eq_zero fun r _ => ite_eq_right fun h => hm ⟨r, h⟩).symm
   · exact (Finset.sum_eq_zero fun r _ => ite_eq_right fun h => hdvd ⟨_, h.symm⟩).symm
+
+open Finset in
+/-- **Truncations of Euler's product.** Let $R$ be a nontrivial commutative ring and let
+$k \le n$ be natural numbers. The coefficient of $X^k$ in the finite product
+$\prod_{i=1}^{n} (1 - X^i)$ equals the coefficient of $X^k$ in Euler's pentagonal series: the
+factors $1 - X^i$ with $i > n$ do not change the coefficients of degree at most $n$. -/
+public theorem coeff_prod_range_one_sub_X_pow_of_le {R : Type*} [CommRing R] [Nontrivial R]
+    {n k : ℕ} (hk : k ≤ n) :
+    coeff k (∏ i ∈ range n, (1 - X ^ (i + 1) : PowerSeries R)) =
+      coeff k (pentagonalSeries R) := by
+  have hE := coeff_prod_one_sub_X_pow_eventually_eq R k
+  obtain ⟨s, hs⟩ := Filter.eventually_atTop.mp hE
+  have h := hs (range n ∪ s) subset_union_right
+  rw [← union_sdiff_self_eq_union, prod_union disjoint_sdiff] at h
+  rw [coeff_mul_prod_one_sub_of_lt_order] at h
+  · exact h
+  · intro i hi
+    have hb := (mem_sdiff.mp hi).2
+    simp only [mem_range, not_lt] at hb
+    rw [order_X_pow, Nat.cast_lt]
+    omega
 
 end PowerSeries

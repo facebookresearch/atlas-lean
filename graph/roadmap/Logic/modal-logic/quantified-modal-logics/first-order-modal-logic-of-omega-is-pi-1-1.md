@@ -16,12 +16,19 @@ Since $\varphi$ is satisfiable exactly when $\neg\varphi \notin L$, each such lo
 
 ## Proof depends on
 
-None.
+- [Recurrent tiling problem](recurrent-tiling-problem.md)
+- [Recurrent tilings reduce to satisfiability over omega](recurrent-tilings-reduce-to-satisfiability-over-omega.md)
 
 ## Expansion
 
-The proof encodes the recurrent $\mathbb{N} \times \mathbb{N}$ tiling problem, which is $\Sigma^1_1$-complete (Harel, Theorem 6.4, as quoted in the source): given a finite set of tile types and a designated type, is there a tiling of the quadrant in which the designated type occurs infinitely often in the leftmost column? For each tile set a formula in the restricted language is built that is satisfiable over $(\mathbb{N}, R)$ exactly when a recurrent tiling exists; the order type of $\mathbb{N}$ is what allows the recurrence condition to be expressed. A good expansion links a page for the $\Sigma^1_1$-completeness of the recurrent tiling problem.
+- Prove that the [recurrent tiling problem](recurrent-tiling-problem.md) is $\Sigma^1_1$-complete (used without proof in Rybakov and Shkatov, 2021, arXiv:2105.11811v1, Section 3.1, citing D. Harel, *Effective transformations on infinite trees, with applications to high undecidability, dominoes, and fairness*, 1986, Theorem 6.4).
+- Prove that there is a formula $A'$, computable from $T$ and $t_0$, with two individual variables, monadic predicate letters and one proposition letter and no binary predicate letter, such that a recurrent tiling satisfying ($T_1$) through ($T_3$) exists if and only if $A'$ is satisfiable in a model over $\langle \mathbb N, \leq \rangle$ (Rybakov and Shkatov, 2021, arXiv:2105.11811v1, Lemma 3.2).
+- Prove that there is a formula $A^\ast$, computable from $T$ and $t_0$, with two individual variables, one monadic predicate letter and one proposition letter, such that a recurrent tiling satisfying ($T_1$) through ($T_3$) exists if and only if $A^\ast$ is satisfiable in a model over $\langle \mathbb N, \leq \rangle$ (Rybakov and Shkatov, 2021, arXiv:2105.11811v1, Lemma 3.3).
+- Prove that, for every binary relation $R$ on $\mathbb N$ with $< \;\subseteq R \subseteq\; \leq$, there is a formula $A^+$, computable from $T$ and $t_0$, with two individual variables, one monadic predicate letter and one proposition letter, such that a recurrent tiling satisfying ($T_1$) through ($T_3$) exists if and only if $A^+$ is satisfiable in a model over $\langle \mathbb N, R \rangle$, and such that if a recurrent tiling satisfying ($T_1$) through ($T_3$) exists then $A^+$ is satisfiable in a constant-domain model over $\langle \mathbb N, R \rangle$ (stated without proof in Rybakov and Shkatov, 2021, arXiv:2105.11811v1, Lemma 4.1).
+- Prove that, for $\alpha = \omega \cdot m + k$ with $1 \leq m < \omega$ and $k < \omega$ and every binary relation $R$ on $\alpha$ with $< \;\subseteq R \subseteq\; \leq$, there is a formula $A^\bullet$, computable from $T$ and $t_0$, with two individual variables, one monadic predicate letter and one proposition letter, such that a recurrent tiling satisfying ($T_1$) through ($T_3$) exists if and only if $A^\bullet$ is satisfiable in a model over $\langle \alpha, R \rangle$ (stated without proof in Rybakov and Shkatov, 2021, arXiv:2105.11811v1, proof of Theorem 4.4).
 
 ## Sources
 
 - M. Rybakov and D. Shkatov, "Algorithmic properties of first-order modal logics of linear Kripke frames in restricted languages", *Journal of Logic and Computation* 31(5):1266–1288, 2021, doi:10.1093/logcom/exab030; read as arXiv:2105.11811v1, <https://arxiv.org/abs/2105.11811v1>, whose numbering is used here: Theorems 3.4, 4.2 and 4.4, Corollary 4.3, and Sections 3 and 4.
+- D. Harel, "Effective transformations on infinite trees, with applications to high undecidability, dominoes, and fairness", *Journal of the ACM* 33(1), pp. 224–248, 1986, Theorem 6.4.
+- arXiv:2105.11811v1 (2021), read; published as M. Rybakov and D. Shkatov, *Journal of Logic and Computation* 31(5), pp. 1266–1288, 2021.

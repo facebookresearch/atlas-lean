@@ -9,19 +9,20 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
-import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
-import MathlibExt.NumberTheory.QuadraticForms.SqrtNeg2Count
+public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
+public import MathlibExt.NumberTheory.QuadraticForms.SqrtNeg2Count
 import MathlibExt.NumberTheory.DivisorCountParity
 import MathlibExt.NumberTheory.SquareModEight
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Congruences for overcubic partition triples at arguments congruent to 2 modulo 4
+# Congruences for overcubic partition triples at even arguments
 
 The signed square theta series reduces the overcubic generating function modulo sixteen.
 Representation counts for `x² + 2y²` then give character divisor sums, whose multiplicativity
-and parity imply the congruences.
+and parity imply the congruences. Tripling `192n + 8` doubles its character divisor sum,
+so the congruence for the count at `192n + 8` modulo four gives one at `576n + 24` modulo eight.
 
 ## References
 
@@ -39,7 +40,9 @@ private lemma sixteen_zero : (16 : S) = 0 := by
 private lemma inverse_cube (a : S) :
     (1 + 2 * a) ^ 3 * (1 + 10 * a + 8 * a ^ 2) = 1 := by
   linear_combination (a + 5 * a ^ 2 + 11 * a ^ 3 + 11 * a ^ 4 + 4 * a ^ 5) * sixteen_zero
-private noncomputable def halfTheta : ℤ⟦X⟧ :=
+/-- **Positive half of the square theta series.** The power series whose coefficient of $q^n$ is
+$1$ when $n>0$ is a perfect square and $0$ otherwise. -/
+noncomputable def halfTheta : ℤ⟦X⟧ :=
   mk fun n => if n = 0 then 0 else if IsSquare n then 1 else 0
 private lemma theta_eq : squareThetaSeries = 1 + 2 * halfTheta := by
   ext n
@@ -200,7 +203,10 @@ private lemma series_mod_sixteen_pre :
 private lemma collect_eights (s a b c : S) :
     s + 8 * a + 8 * b + 8 * b + 8 * c = s + 8 * a + 8 * c := by
   linear_combination b * sixteen_zero
-private lemma series_mod_sixteen :
+/-- **The overcubic triple series modulo sixteen.** Modulo $16$, the generating series of
+overcubic partition triples equals $\theta(-q)\theta(-q^2)+8h(-q)+8h(-q^4)$, where $\theta$ is
+`squareThetaSeries` and $h$ is `halfTheta`. -/
+lemma series_mod_sixteen :
     map (Int.castRingHom (ZMod 16)) overcubicTripleSeries =
       map (Int.castRingHom (ZMod 16))
         (rescale (-1 : ℤ) squareThetaSeries *
@@ -233,7 +239,10 @@ private lemma theta_two_coeff_card (n : ℕ) :
       have hd : (2 : ℤ) ∣ (n : ℤ) := ⟨x.1 ^ 2, x.2.symm⟩
       exact_mod_cast hd)⟩
     simp
-private lemma norm_coeff (n : ℕ) (hn : 0 < n) :
+/-- **Coefficients of $\theta(q)\theta(q^2)$.** For $n>0$, the coefficient of $q^n$ in
+$\theta(q)\theta(q^2)$, with $\theta$ the square theta series, is twice the sum of
+$\chi_{-2}(d)$ over the divisors $d$ of $n$ (`SumSquares.divChiNeg2Sum`). -/
+lemma norm_coeff (n : ℕ) (hn : 0 < n) :
     coeff n (squareThetaSeries * expand 2 two_ne_zero squareThetaSeries) =
       2 * SumSquares.divChiNeg2Sum n := by
   let e : (Σ ij : ↥(Finset.antidiagonal n), roots 1 ij.1.1 × roots 2 ij.1.2) ≃
@@ -274,7 +283,9 @@ private lemma norm_coeff (n : ℕ) (hn : 0 < n) :
   simp_rw [← Fintype.card_prod]
   rw [← Fintype.card_sigma, Fintype.card_congr e, SumSquares.x2_add_two_sq_count n hn]
   rfl
-private lemma theta_support (n : ℕ) (h : coeff n squareThetaSeries ≠ 0) : IsSquare n := by
+/-- **Support of the square theta series.** A nonzero coefficient of $q^n$ in
+`squareThetaSeries` occurs only when $n$ is a perfect square. -/
+lemma theta_support (n : ℕ) (h : coeff n squareThetaSeries ≠ 0) : IsSquare n := by
   rw [coeff_squareThetaSeries] at h
   by_cases hn : n = 0
   · subst n
@@ -283,11 +294,13 @@ private lemma theta_support (n : ℕ) (h : coeff n squareThetaSeries ≠ 0) : Is
   · obtain ⟨m, _, rfl⟩ := Finset.mem_image.mp hs
     exact ⟨m, pow_two m⟩
   · simp [hn, hs] at h
-private lemma signed_norm_coeff (n : ℕ) :
-    coeff (4 * n + 2) (rescale (-1 : ℤ) squareThetaSeries *
+
+-- At an even index the square summand is divisible by four, fixing both signs.
+private lemma signed_norm_coeff (n : ℕ) (hn : n % 2 = 0) :
+    coeff n (rescale (-1 : ℤ) squareThetaSeries *
       expand 2 two_ne_zero (rescale (-1 : ℤ) squareThetaSeries)) =
-      -coeff (4 * n + 2) (squareThetaSeries * expand 2 two_ne_zero squareThetaSeries) := by
-  rw [coeff_mul, coeff_mul, ← Finset.sum_neg_distrib]
+      (-1) ^ (n / 2) * coeff n (squareThetaSeries * expand 2 two_ne_zero squareThetaSeries) := by
+  rw [coeff_mul, coeff_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
   rintro ⟨i, j⟩ hij
   simp only [coeff_rescale, coeff_expand]
@@ -303,13 +316,13 @@ private lemma signed_norm_coeff (n : ℕ) :
     have hsx := Nat.sq_mod_eight x
     rw [pow_two] at hsx
     have hi4 : i % 4 = 0 ∨ i % 4 = 1 := by omega
-    have hi2 : i % 2 = 0 := by omega
-    have hj2 : (j / 2) % 2 = 1 := by omega
-    have he : Even i := Nat.even_iff.mpr hi2
-    have ho : Odd (j / 2) := Nat.odd_iff.mpr hj2
-    rw [he.neg_one_pow, ho.neg_one_pow]
+    have he : Even i := Nat.even_iff.mpr (by omega)
+    have hj2 : (j / 2) % 2 = (n / 2) % 2 := by omega
+    rw [he.neg_one_pow, neg_one_pow_eq_pow_mod_two (j / 2), hj2,
+      ← neg_one_pow_eq_pow_mod_two]
     ring
   · simp [hd]
+
 private lemma count_mod_sixteen (n : ℕ) :
     overcubicTripleCount (4 * n + 2) ≡ -2 * SumSquares.divChiNeg2Sum (4 * n + 2) [ZMOD 16] := by
   have hns : ¬ IsSquare (4 * n + 2) := by
@@ -322,10 +335,14 @@ private lemma count_mod_sixteen (n : ℕ) :
   simp only [coeff_map, map_add, coeff_ofNat_mul, coeff_expand_of_not_dvd _ _ _ hd,
     map_zero, mul_zero, add_zero, coeff_rescale, halfTheta, coeff_mk,
     ite_eq_right (by omega : 4 * n + 2 ≠ 0), ite_eq_right hns] at h
-  rw [signed_norm_coeff, norm_coeff _ (by omega)] at h
+  have ho : Odd ((4 * n + 2) / 2) := ⟨n, by omega⟩
+  rw [signed_norm_coeff _ (by omega), ho.neg_one_pow, neg_one_mul, norm_coeff _ (by omega)] at h
   apply (ZMod.intCast_eq_intCast_iff _ _ 16).mp
   simpa [overcubicTripleCount] using h
-private lemma count_arg (N : ℕ) (hN : N % 4 = 2) :
+/-- **Overcubic triples at arguments $2\pmod4$.** If $N\equiv2\pmod4$, then the number of
+overcubic partition triples of $N$ is congruent modulo $16$ to $-2$ times the sum of
+$\chi_{-2}(d)$ over the divisors $d$ of $N$. -/
+lemma count_arg (N : ℕ) (hN : N % 4 = 2) :
     overcubicTripleCount N ≡ -2 * SumSquares.divChiNeg2Sum N [ZMOD 16] := by
   have he : 4 * (N / 4) + 2 = N := by omega
   simpa only [he] using count_mod_sixteen (N / 4)
@@ -485,6 +502,44 @@ public theorem overcubicTripleCount_congruences_two_mod_four_args (n α : ℕ) :
     rw [hk, Int.modEq_iff_dvd]
     exact ⟨k, by ring⟩
 
+local notation "𝔣" => qEulerProduct
+
+/-- **Overcubic partition triples of $576n+24$ modulo 8.** Let $\mathrm{bt}(n)$ be the number of
+overcubic partition triples of $n$, and let $f_1 = \prod_{m \ge 1} (1 - q^m)$. For every natural
+number $n$, $\mathrm{bt}(576n+24) \equiv 4 c_n \pmod 8$, where $c_n$ is the coefficient of $q^n$
+in $f_1$; that is, $\sum_{n \ge 0} \mathrm{bt}(576n+24) q^n \equiv 4 f_1 \pmod 8$.
+
+This is the $\alpha = 0$ case of the paper's statement.
+
+Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
+Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 6,
+eq. (25), case `α = 0` (`integers-2024-A80-thm-6`). -/
+public theorem overcubicTripleCount_fiveHundredSeventySix_mul_add_twentyFour (n : ℕ) :
+    overcubicTripleCount (576 * n + 24) ≡ 4 * coeff n (𝔣 1) [ZMOD 8] := by
+  -- At positive multiples of four the sign is positive and both correction terms vanish mod 8.
+  have count (k : ℕ) (hk : 0 < k) (h4 : 4 ∣ k) :
+      overcubicTripleCount k ≡ 2 * SumSquares.divChiNeg2Sum k [ZMOD 8] := by
+    have h := congrArg (coeff k) series_mod_sixteen
+    simp only [coeff_map, map_add, coeff_ofNat_mul, Int.coe_castRingHom] at h
+    have he : Even (k / 2) := Nat.even_iff.mpr (by omega)
+    rw [signed_norm_coeff _ (by omega), he.neg_one_pow, one_mul, norm_coeff k hk] at h
+    apply (ZMod.intCast_eq_intCast_iff _ _ 8).mp
+    simpa only [map_add, map_mul, map_intCast, map_ofNat, show (8 : ZMod 8) = 0 by decide,
+      zero_mul, add_zero, overcubicTripleCount] using
+      congrArg (ZMod.castHom (by decide : 8 ∣ 16) (ZMod 8)) h
+  let m := 192 * n + 8
+  have hm : 0 < m := by unfold m; omega
+  have h4 : 4 ∣ m := by unfold m; omega
+  have hc : Nat.Coprime 3 m := Nat.prime_three.coprime_iff_not_dvd.mpr (by unfold m; omega)
+  have h3 : SumSquares.divChiNeg2Sum 3 = 2 := by
+    simpa using SumSquares.divChiNeg2Sum_prime_pow_split (e := 1) Nat.prime_three
+      (Or.inr (by decide))
+  rw [show 576 * n + 24 = 3 * m by unfold m; ring]
+  apply (count (3 * m) (by omega) (dvd_mul_of_dvd_right h4 3)).trans
+  rw [SumSquares.divChiNeg2Sum_mul_of_coprime hc, h3]
+  apply ((count m hm h4).symm.mul_left 2).trans
+  simpa only [← mul_assoc, show (2 : ℤ) * 2 = 4 by decide, show (2 : ℤ) * 4 = 8 by decide] using
+    (overcubicTripleCount_oneHundredNinetyTwo_mul_add_eight n).mul_left' (c := 2)
 
 end
 end MetaMathlibExt

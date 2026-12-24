@@ -13,6 +13,7 @@ module
 
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import MathlibExt.NumberTheory.Height.AbsoluteLogHeightRoots
+import MathlibExt.NumberTheory.Height.LogHeightAlgebraMap
 
 @[expose] public section
 
@@ -85,5 +86,38 @@ theorem zero_le_zhangZagierEssentialMinimum :
     have hhalf_le : sSup S / 2 ≤ sSup S := le_csSup hS hhalf_mem
     linarith
   · rw [Real.sSup_of_not_bddAbove hS]
+
+open NumberField IntermediateField Module
+
+/-- **Absolute height in an intermediate number field.** The absolute logarithmic height of `x`
+is its logarithmic height in `L` divided by the degree of `L` over `ℚ`. -/
+theorem absLogHeight_eq_normalized_logHeight (L : IntermediateField ℚ (AlgebraicClosure ℚ))
+    [NumberField L] (x : L) :
+    absLogHeight₁ (x : AlgebraicClosure ℚ) = Height.logHeight₁ x / finrank ℚ L := by
+  classical
+  have hx : IsIntegral ℚ (x : AlgebraicClosure ℚ) :=
+    (Algebra.IsAlgebraic.isAlgebraic (x : AlgebraicClosure ℚ)).isIntegral
+  let F := IntermediateField.adjoin ℚ {(x : AlgebraicClosure ℚ)}
+  let hfin : FiniteDimensional ℚ F := IntermediateField.adjoin.finiteDimensional hx
+  let hnf : NumberField F := {}
+  have hFL : F ≤ L := IntermediateField.adjoin_simple_le_iff.mpr x.property
+  let halg : Algebra F L := (IntermediateField.inclusion hFL).toRingHom.toAlgebra
+  let htower : IsScalarTower ℚ F L := IsScalarTower.of_algebraMap_eq' (by
+    apply RingHom.ext_rat)
+  have hp := Height.logHeight_algebraMap (K := F) (L := L)
+    ![AdjoinSimple.gen ℚ (x : AlgebraicClosure ℚ), 1]
+  have hmap : (fun i : Fin 2 => algebraMap F L
+      (![AdjoinSimple.gen ℚ (x : AlgebraicClosure ℚ), 1] i)) = ![x, 1] := by
+    ext i
+    fin_cases i <;> rfl
+  rw [hmap, ← Height.logHeight₁_eq_logHeight, ← Height.logHeight₁_eq_logHeight] at hp
+  have hd := finrank_mul_finrank ℚ F L
+  have hF : (finrank ℚ F : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
+  have hL : (finrank F L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
+  rw [absLogHeight₁, absMulHeight₁, dite_eq_left hx,
+    Real.log_rpow (Height.mulHeight₁_pos _), ← Height.logHeight₁_eq_log_mulHeight₁]
+  change (finrank ℚ F : ℝ)⁻¹ * Height.logHeight₁ (AdjoinSimple.gen ℚ (x : AlgebraicClosure ℚ)) = _
+  rw [hp, ← hd, Nat.cast_mul]
+  field_simp
 
 end MathlibExt.NumberTheory.Height

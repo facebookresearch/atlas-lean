@@ -6,12 +6,12 @@ $$
 \tilde W(s) = E[e^{-sW}] = \frac{(1 - \rho)\, s}{\lambda \tilde B(s) + s - \lambda} = \frac{1 - \rho}{1 - \rho \tilde R(s)}, \qquad s > 0,
 $$
 
-where $\tilde R(s) = (1 - \tilde B(s))/(sE[B])$ is the transform of the residual service time $R$, with density $P(B > t)/E[B]$ on $t \ge 0$. So $W$ is distributed as a geometric sum $R_1 + \dots + R_K$ of i.i.d. copies of $R$ with $P(K = k) = (1 - \rho)\rho^k$. It follows from the [Pollaczek–Khinchine formula for the sojourn time](pollaczek-khinchine-formula-for-the-sojourn-time.md) because $S = W + B$ with $W$ and the customer's own service time $B$ independent. Differentiating at $s = 0$ recovers the [Pollaczek–Khinchine mean waiting time](../lindley-recursion/pollaczek-khinchine-mean-value-formula.md) $E[W] = \rho E[R]/(1 - \rho)$.
+where $\tilde R(s) = (1 - \tilde B(s))/(sE[B])$ is the transform of the residual service time $R$, with density $P(B > t)/E[B]$ on $t \ge 0$. So $W$ is distributed as a geometric sum $R_1 + \dots + R_K$ of i.i.d. copies of $R$ with $P(K = k) = (1 - \rho)\rho^k$. It follows from the [Pollaczek–Khinchine formula for the sojourn time](pollaczek-khinchine-sojourn-time-transform.md) because $S = W + B$ with $W$ and the customer's own service time $B$ independent. Differentiating at $s = 0$ recovers the [Pollaczek–Khinchine mean waiting time](../lindley-recursion/pollaczek-khinchine-mean-value-formula.md) $E[W] = \rho E[R]/(1 - \rho)$.
 
 ## Depends on
 
 - [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md)
-- [Pollaczek–Khinchine formula for the sojourn time](pollaczek-khinchine-formula-for-the-sojourn-time.md)
+- [Pollaczek–Khinchine formula for the sojourn time](pollaczek-khinchine-sojourn-time-transform.md)
 
 ## Expansion
 

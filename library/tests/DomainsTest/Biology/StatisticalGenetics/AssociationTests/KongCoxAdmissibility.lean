@@ -20,7 +20,6 @@ open WantedExt.Biology.StatisticalGenetics.KongCoxAlleleSharingWanted
 -- Admissibility at the null endpoint δ = 0.
 example : 0 ≤ linearModel (fun _ : Fin 2 => 1 / 2) ![-1, 1] 1 0 0 := by
   apply linearModel_nonneg _ _ (by intro v; norm_num)
-    (by norm_num [Fin.sum_univ_two])
     (by norm_num [nullVariance, nullMean, Fin.sum_univ_two]) (-1) 1 0
     (by intro v _; fin_cases v <;> norm_num) (by norm_num) (by norm_num)
   norm_num [nullVariance, nullMean, Fin.sum_univ_two]
@@ -28,17 +27,15 @@ example : 0 ≤ linearModel (fun _ : Fin 2 => 1 / 2) ![-1, 1] 1 0 0 := by
 -- Admissibility at the upper endpoint δ = σ / (γ (μ - a)) = 1, including an unsupported state.
 example (v : Fin 3) : 0 ≤ linearModel ![1 / 2, 1 / 2, 0] ![-1, 1, -100] 1 1 v := by
   apply linearModel_nonneg _ _ (by intro w; fin_cases w <;> norm_num)
-    (by norm_num [Fin.sum_univ_three])
     (by norm_num [nullVariance, nullMean, Fin.sum_univ_three]) (-1) 1 1
     (by intro w hw; fin_cases w <;> [norm_num; norm_num; norm_num at hw]) (by norm_num) (by norm_num)
   norm_num [nullVariance, nullMean, Fin.sum_univ_three]
 
 -- Going strictly beyond that endpoint produces a negative mass at the minimum score.
 example : linearModel (fun _ : Fin 2 => 1 / 2) ![-1, 1] 1 2 0 < 0 := by
-  apply linearModel_neg_of_gt _ _ (by intro v; norm_num)
-    (by norm_num [Fin.sum_univ_two])
+  apply linearModel_neg_of_gt _ _
     (by norm_num [nullVariance, nullMean, Fin.sum_univ_two])
-    0 (by norm_num) (by norm_num [nullMean, Fin.sum_univ_two]) 1 2 (by norm_num)
+    0 (by norm_num) 1 2
   norm_num [nullVariance, nullMean, Fin.sum_univ_two]
 
 -- Empty pedigree index set still gives concavity of the zero log-likelihood ratio.

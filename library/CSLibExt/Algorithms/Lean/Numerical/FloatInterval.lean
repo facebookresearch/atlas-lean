@@ -21,16 +21,19 @@ carrier, and a stepwise-rounded evaluator for the division-free fragment of
 the interval expression syntax whose successful outputs enclose every
 compatible pointwise value.
 
-Domain hypotheses throughout: `1 ≤ p`, `qmin ≤ qmax`, and `|x| ≤ M` with
-`M = (2 ^ p - 1) * 2 ^ qmax` for bounded-format optimality; the checked
+Domain hypotheses: `1 ≤ p` and `qmin ≤ qmax` give valid format bounds, and
+`|x| ≤ M` with `M = (2 ^ p - 1) * 2 ^ qmax` ensures `rd x` and `ru x` lie in
+the bounded format (`rd_isFloatIn`, `ru_isFloatIn`), yielding bounded-format
+optimality in range; the one-sided inequalities `le_rd_of_isFloatIn` and
+`ru_le_of_isFloatIn` hold for any rational `x` under `1 ≤ p` alone. The checked
 functions test only `|x| ≤ M` at runtime and fail outside it instead of
-saturating, while `1 ≤ p` and `qmin ≤ qmax` are caller hypotheses for the
-optimality and format theorems. Division is not part of this unit.
+saturating. Division is not part of this unit.
 
 ## Main results
 
-* `rd_isFloatIn`, `ru_isFloatIn`: round-down/up land in the format.
-* `le_rd_of_isFloatIn`, `ru_le_of_isFloatIn`: greatest/least properties.
+* `rd_isFloatIn`, `ru_isFloatIn`: round-down/up land in the format in range.
+* `le_rd_of_isFloatIn`, `ru_le_of_isFloatIn`: one-sided rounding inequalities
+  (yielding greatest/least bounded-format members when `x` is in range).
 * `floatOk_eq_true_iff`: the boolean check decides format membership.
 * `addF`/`subF`/`mulF` widen lemmas: outward-rounded operations widen.
 * `evalF_encloses`: successful evaluation encloses every compatible pointwise value.
@@ -284,10 +287,11 @@ theorem ru_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ q
   push_cast
   ring
 
-/-- **Round-down is greatest**: any representable `y ≤ x` lies below `rd x`, under `1 ≤ p`,
-`qmin ≤ qmax` and `|x|` within the format maximum. -/
-theorem le_rd_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (_hq : qmin ≤ qmax)
-    {x y : ℚ} (_hx : |x| ≤ maxFloat p qmax) (hy : IsFloatIn p qmin qmax y) (h : y ≤ x) :
+/-- **One-sided lower bound for round-down**: for `1 ≤ p` and any rational `x`, every
+representable `y ≤ x` satisfies `y ≤ rd p qmin x` (making `rd x` the greatest format member
+at most `x` when `|x| ≤ maxFloat p qmax` and `qmin ≤ qmax`). -/
+theorem le_rd_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p)
+    {x y : ℚ} (hy : IsFloatIn p qmin qmax y) (h : y ≤ x) :
     y ≤ rd p qmin x := by
   unfold rd
   by_cases hx0 : x = 0
@@ -477,10 +481,11 @@ theorem le_rd_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (_hq : qmi
         _ ≤ (((⌊x / (2:ℚ)^(rdExp p qmin x)⌋ : ℤ)) : ℚ) * (2:ℚ)^(rdExp p qmin x) :=
           mul_le_mul_of_nonneg_right hcast_le hpos.le
 
-/-- **Round-up is least**: any representable `y ≥ x` lies above `ru x`, under `1 ≤ p`,
-`qmin ≤ qmax` and `|x|` within the format maximum. -/
-theorem ru_le_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ qmax)
-    {x y : ℚ} (hx : |x| ≤ maxFloat p qmax) (hy : IsFloatIn p qmin qmax y) (h : x ≤ y) :
+/-- **One-sided upper bound for round-up**: for `1 ≤ p` and any rational `x`, every
+representable `y ≥ x` satisfies `ru p qmin x ≤ y` (making `ru x` the least format member
+at least `x` when `|x| ≤ maxFloat p qmax` and `qmin ≤ qmax`). -/
+theorem ru_le_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p)
+    {x y : ℚ} (hy : IsFloatIn p qmin qmax y) (h : x ≤ y) :
     ru p qmin x ≤ y := by
   have hru_eq : ru p qmin x = -rd p qmin (-x) := ru_eq_neg_rd_neg p qmin x
   have hy_neg : IsFloatIn p qmin qmax (-y) := by
@@ -489,12 +494,9 @@ theorem ru_le_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin
     rw [heq]
     push_cast
     ring
-  have hx_neg : |-x| ≤ maxFloat p qmax := by
-    rw [abs_neg]
-    exact hx
   have h_neg : -y ≤ -x := neg_le_neg h
   have h_le : -y ≤ rd p qmin (-x) :=
-    le_rd_of_isFloatIn hp hq hx_neg hy_neg h_neg
+    le_rd_of_isFloatIn hp hy_neg h_neg
   have h2 : -rd p qmin (-x) ≤ y := by
     have h3 := neg_le_neg h_le
     simpa using h3
@@ -521,41 +523,41 @@ theorem abs_le_maxFloat_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} {y : ℚ}
     _ ≤ ((|m| : ℤ) : ℚ) * (2:ℚ)^qmax := mul_le_mul_of_nonneg_left hmono hnonneg_abs
     _ ≤ ((2:ℚ)^p - 1) * (2:ℚ)^qmax := mul_le_mul_of_nonneg_right hcast_le hpos_q
 
-/-- **Round-down fixes format members.** Under valid precision and exponent bounds,
-rounding down a representable value returns it unchanged. -/
-theorem rd_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ qmax)
+/-- **Round-down fixes format members.** For `1 ≤ p`, rounding down any representable value
+`y` (`IsFloatIn p qmin qmax y`, which itself witnesses `qmin ≤ qmax`) returns it unchanged. -/
+theorem rd_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p)
     {y : ℚ} (hy : IsFloatIn p qmin qmax y) : rd p qmin y = y := by
-  have hy_abs : |y| ≤ maxFloat p qmax := abs_le_maxFloat_of_isFloatIn hy
   have h_le1 : rd p qmin y ≤ y := rd_le p qmin y
-  have h_le2 : y ≤ rd p qmin y := le_rd_of_isFloatIn hp hq hy_abs hy le_rfl
+  have h_le2 : y ≤ rd p qmin y := le_rd_of_isFloatIn hp hy le_rfl
   exact le_antisymm h_le1 h_le2
 
-/-- **Round-up fixes format members.** Under valid precision and exponent bounds,
-rounding up a representable value returns it unchanged. -/
-theorem ru_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ qmax)
+/-- **Round-up fixes format members.** For `1 ≤ p`, rounding up any representable value
+`y` (`IsFloatIn p qmin qmax y`, which itself witnesses `qmin ≤ qmax`) returns it unchanged. -/
+theorem ru_of_isFloatIn {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p)
     {y : ℚ} (hy : IsFloatIn p qmin qmax y) : ru p qmin y = y := by
-  have hy_abs : |y| ≤ maxFloat p qmax := abs_le_maxFloat_of_isFloatIn hy
   have h_le1 : y ≤ ru p qmin y := le_ru p qmin y
-  have h_le2 : ru p qmin y ≤ y := ru_le_of_isFloatIn hp hq hy_abs hy le_rfl
+  have h_le2 : ru p qmin y ≤ y := ru_le_of_isFloatIn hp hy le_rfl
   exact le_antisymm h_le2 h_le1
 
-/-- **Round-down is monotone in range.** Under valid format bounds with both inputs
-in range, `x ≤ y` implies `rd x ≤ rd y`. -/
+/-- **Round-down is monotone when the lower input is in range.** Under valid format bounds
+(`1 ≤ p`, `qmin ≤ qmax`), if `|x| ≤ maxFloat p qmax` and `x ≤ y` (for any rational `y`),
+then `rd x ≤ rd y`. -/
 theorem rd_mono {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ qmax)
-    {x y : ℚ} (hx : |x| ≤ maxFloat p qmax) (hy : |y| ≤ maxFloat p qmax) (h : x ≤ y) :
+    {x y : ℚ} (hx : |x| ≤ maxFloat p qmax) (h : x ≤ y) :
     rd p qmin x ≤ rd p qmin y := by
   have hrdx : IsFloatIn p qmin qmax (rd p qmin x) := rd_isFloatIn hp hq hx
   have hle : rd p qmin x ≤ y := le_trans (rd_le _ _ _) h
-  exact le_rd_of_isFloatIn hp hq hy hrdx hle
+  exact le_rd_of_isFloatIn hp hrdx hle
 
-/-- **Round-up is monotone in range.** Under valid format bounds with both inputs
-in range, `x ≤ y` implies `ru x ≤ ru y`. -/
+/-- **Round-up is monotone when the upper input is in range.** Under valid format bounds
+(`1 ≤ p`, `qmin ≤ qmax`), if `|y| ≤ maxFloat p qmax` and `x ≤ y` (for any rational `x`),
+then `ru x ≤ ru y`. -/
 theorem ru_mono {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ qmax)
-    {x y : ℚ} (hx : |x| ≤ maxFloat p qmax) (hy : |y| ≤ maxFloat p qmax) (h : x ≤ y) :
+    {x y : ℚ} (hy : |y| ≤ maxFloat p qmax) (h : x ≤ y) :
     ru p qmin x ≤ ru p qmin y := by
   have hruy : IsFloatIn p qmin qmax (ru p qmin y) := ru_isFloatIn hp hq hy
   have hle : x ≤ ru p qmin y := le_trans h (le_ru _ _ _)
-  exact ru_le_of_isFloatIn hp hq hx hruy hle
+  exact ru_le_of_isFloatIn hp hruy hle
 
 /-- **Checked round-down succeeds in range.** Success holds exactly when `|x|` is in
 range and the result equals plain round-down. -/
@@ -590,7 +592,7 @@ theorem floatOk_eq_true_iff {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmi
     rwa [hfix] at hrd
   · intro hy
     have hy_abs : |x| ≤ maxFloat p qmax := abs_le_maxFloat_of_isFloatIn hy
-    have hfix : rd p qmin x = x := rd_of_isFloatIn hp hq hy
+    have hfix : rd p qmin x = x := rd_of_isFloatIn hp hy
     simp [hy_abs, hfix]
 
 /-- A nonempty rational interval whose endpoints lie in the bounded format. -/
@@ -699,11 +701,11 @@ theorem subF_widen {p : ℕ} {qmin qmax : ℤ} {I J K : RatInterval}
   simp only [RatInterval.sub_lower, RatInterval.sub_upper]
   exact ⟨rd_le _ _ _, le_ru _ _ _⟩
 
-/-- **Rounded multiplication stays in the format.** Under valid format bounds, a
-successful step on float intervals yields a float interval. -/
+/-- **Rounded multiplication outputs a float interval.** Under valid format bounds
+(`1 ≤ p`, `qmin ≤ qmax`), whenever `mulF p qmin qmax I J = some K` succeeds on arbitrary
+rational intervals `I, J`, the output `K` is a float interval. -/
 theorem mulF_isFloatInterval {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ qmax)
-    {I J K : RatInterval} (_hI : IsFloatInterval p qmin qmax I)
-    (_hJ : IsFloatInterval p qmin qmax J) (h : mulF p qmin qmax I J = some K) :
+    {I J K : RatInterval} (h : mulF p qmin qmax I J = some K) :
     IsFloatInterval p qmin qmax K := by
   rw [mulF] at h
   obtain ⟨l, hl, h₂⟩ := Option.bind_eq_some_iff.mp h
@@ -1129,7 +1131,7 @@ theorem evalF_widen {α : Type*} {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p)
               obtain ⟨hlA, huA, hfA⟩ := ihA
               obtain ⟨hlB, huB, hfB⟩ := ihB
               have hw := mulF_widen hB'
-              have hfi := mulF_isFloatInterval hp hq hfA hfB hB'
+              have hfi := mulF_isFloatInterval hp hq hB'
               have hnA := evalI_nonempty e₁ A hA
               have hnB := evalI_nonempty e₂ B hB
               have hmono := mul_mono A B (e₁.evalI valI) (e₂.evalI valI)

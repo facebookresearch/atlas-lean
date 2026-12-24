@@ -103,4 +103,28 @@ private theorem squarefree_relative_error :
   funext N
   ring
 
+-- Specialise at the largest allowed width, with c = 3/4 and ε = 1/16.
+private theorem squarefree_short_interval :
+    ∃ C : ℝ, ∀ᶠ N : ℕ in atTop, ∀ A : (ZMod 2)[X], A.Monic → A.natDegree = N →
+      |(∑ᶠ f ∈ {f : (ZMod 2)[X] | (f - A).degree ≤ ↑(N - 2) ∧ IsBFree (fun _ => 2) f},
+          (monicDivisorCount 1 f : ℝ)) - (2 : ℝ) ^ (N - 2 + 1) *
+            ∏' P : {P : (ZMod 2)[X] // P.Monic ∧ Irreducible P}, (1 - 1 / fqNorm P.val ^ 2)| ≤
+        C * (2 : ℝ) ^ (1 + (9 / 16 : ℝ) * N) := by
+  obtain ⟨C, h⟩ := bFreeDivisorSum_shortInterval_one (fun _ : (ZMod 2)[X] => 2)
+    (fun _ _ _ => le_rfl) (hsymm := fun _ _ _ _ => rfl) (c := 3 / 4)
+    (hc := by norm_num [kappaMin_const]) (ε := 1 / 16) (by norm_num)
+  refine ⟨C, ?_⟩
+  filter_upwards [h, eventually_ge_atTop 8] with N hN h8
+  intro A hm hd
+  have h2 : 2 ≤ N := by omega
+  have hw : (3 / 4 : ℝ) * N ≤ ↑(N - 2) := by
+    rw [Nat.cast_sub h2]
+    have : (8 : ℝ) ≤ N := by exact_mod_cast h8
+    norm_num
+    linarith
+  have hbound := hN A hm hd (N - 2) hw (by omega)
+  simpa only [ZMod.card, kappaMin_const, Nat.cast_sub h2, Nat.cast_ofNat,
+    show ((N : ℝ) - (N - 2)) / 2 = 1 by ring,
+    show (1 / (2 : ℝ) + 1 / 16) = 9 / 16 by norm_num] using hbound
+
 end MathlibExtTest.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO

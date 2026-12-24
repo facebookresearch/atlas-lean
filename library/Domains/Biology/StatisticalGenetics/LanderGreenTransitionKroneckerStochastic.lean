@@ -114,22 +114,21 @@ private theorem sum_stationary (n : ℕ) (θ : ℝ) (w : InheritanceVector n) :
     _ = uniformPrior n * ∑ v, transition θ w v := (Finset.mul_sum _ _ _).symm
     _ = uniformPrior n := by rw [hrow w, mul_one]
 
-/-- **The Kronecker form and stochasticity of the transition** (Lander and Green 1987, p. 2365):
-for a recombination fraction `θ` with `0 ≤ θ ≤ 1/2` and any number `n` of meioses, the
-transition is the product over meioses of `1 - θ` (no change) or `θ` (change); its rows sum to
-`1`; it is symmetric; and the uniform law is stationary.
+/-- **The Kronecker form and unit row sums of the transition** (Lander and Green 1987, p. 2365,
+stated there for a recombination fraction `0 ≤ θ ≤ 1/2`; the general case is derived here): for
+any real `θ` and any number `n` of meioses, the transition is the product over meioses of `1 - θ`
+(no change) or `θ` (change); its rows sum to `1` (forming a stochastic matrix when `θ ∈ [0, 1]`);
+it is symmetric; and the uniform vector is stationary.
 
-Source: Lander and Green (1987), p. 2365. -/
-public theorem transition_kronecker_stochastic (n : ℕ) (θ : ℝ) (hθ₀ : 0 ≤ θ)
-    (hθ₁ : θ ≤ 1 / 2) :
+Source: Lander and Green (1987), p. 2365 (stated there for a recombination fraction `0 ≤ θ ≤ 1/2`;
+the general case is derived here). -/
+public theorem transition_kronecker_stochastic (n : ℕ) (θ : ℝ) :
     (∀ v w : InheritanceVector n,
         transition θ v w = ∏ i, if v i = w i then 1 - θ else θ) ∧
       (∀ v : InheritanceVector n, ∑ w, transition θ v w = 1) ∧
       (∀ v w : InheritanceVector n, transition θ v w = transition θ w v) ∧
       (∀ w : InheritanceVector n, ∑ v, uniformPrior n * transition θ v w = uniformPrior n)
     := by
-  have _ := hθ₀
-  have _ := hθ₁
   exact ⟨fun v w => transition_eq_prod n θ v w,
     fun v => sum_transition n θ v,
     fun v w => transition_symm n θ v w,

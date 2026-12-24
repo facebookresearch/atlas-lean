@@ -21,3 +21,4 @@ Categories enriched in abelian groups and modules: preadditive, additive and lin
 - [Schur’s lemma for morphisms of simple objects](schur-s-lemma-for-morphisms-of-simple-objects/README.md)
 - [The equivalence with commutative group objects](the-equivalence-with-commutative-group-objects/README.md)
 - [The right Freyd category](the-right-freyd-category/README.md)
+- [The ind-completion of a small abelian category is abelian](the-ind-completion-of-a-small-abelian-category-i/README.md)

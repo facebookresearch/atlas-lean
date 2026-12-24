@@ -142,7 +142,7 @@ theorem CerednikDrinfeld.FormalOmega.DeligneDatum.exists_isPullback_inEdgeChart_
     (π : 𝒪) (hπ : Irreducible π)
     (g : Matrix.GeneralLinearGroup (Fin 2) K)
     (hg : (g : Matrix (Fin 2) (Fin 2) K) = Matrix.diagonal ![algebraMap 𝒪 K π, 1])
-    (B : Type) [CommRing B] [IsLocalRing B] [Algebra 𝒪 B] (hB : IsNilpotent (algebraMap 𝒪 B π))
+    (B : Type) [CommRing B] [IsLocalRing B] [Algebra 𝒪 B]
     (d : DeligneDatum (K := K) π B) :
     ∃ (h : Matrix.GeneralLinearGroup (Fin 2) K) (d' : DeligneDatum (K := K) π B),
       DeligneDatum.IsPullback (K := K) (π := π) B h d d' ∧
@@ -402,11 +402,8 @@ theorem DeligneDatum.exists_finite_cover_isPullback_inEdgeChart_of_finite
         (FullLattice.act g (stdFullLattice K)) (stdFullLattice K) := by
     intro 𝔭
     let Bp := Localization.AtPrime 𝔭.asIdeal
-    have hBp : IsNilpotent (algebraMap 𝒪 Bp π) := by
-      rw [IsScalarTower.algebraMap_apply 𝒪 B Bp]
-      exact hB.map _
     obtain ⟨h, d', hpb, hch⟩ :=
-      DeligneDatum.exists_isPullback_inEdgeChart_of_isLocalRing π hπ g hg Bp hBp
+      DeligneDatum.exists_isPullback_inEdgeChart_of_isLocalRing π hπ g hg Bp
         (d.map π (IsScalarTower.toAlgHom 𝒪 B Bp))
     refine ⟨h, ?_⟩
     have hd' : d' = DeligneDatum.map π (IsScalarTower.toAlgHom 𝒪 B Bp)

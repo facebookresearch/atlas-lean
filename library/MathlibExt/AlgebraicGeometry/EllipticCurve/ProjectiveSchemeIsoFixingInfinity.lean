@@ -26,8 +26,7 @@ over `F` with `φ (O') = O` maps the affine chart `E' ∖ {O'} = Spec A_{W'}` on
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter II, proof of Theorem 2.1(b), p. 50.
+* [J. S. Milne, *Elliptic Curves* (Chapter II, proof of Theorem 2.1(b), p. 50)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -85,21 +84,19 @@ noncomputable def affineChartRestrict :
       Spec (CommRingCat.of W.toAffine.CoordinateRing) :=
   IsOpenImmersion.lift W.affineChart (W'.affineChart ≫ φ) (range_affineChart_comp_subset φ hO)
 
-theorem affineChartRestrict_comp :
-    affineChartRestrict φ hO ≫ W.affineChart = W'.affineChart ≫ φ :=
-  IsOpenImmersion.lift_fac _ _ _
-
 theorem affineChartRestrict_inv_comp_affineChartRestrict :
     affineChartRestrict (inv φ) (zeroSection_comp_inv φ hO) ≫ affineChartRestrict φ hO = 𝟙 _ := by
-  rw [← cancel_mono W.affineChart, Category.assoc, affineChartRestrict_comp,
-    ← Category.assoc, affineChartRestrict_comp, Category.assoc, IsIso.inv_hom_id,
-    Category.comp_id, Category.id_comp]
+  unfold affineChartRestrict
+  rw [← cancel_mono W.affineChart, Category.assoc, IsOpenImmersion.lift_fac,
+    ← Category.assoc, IsOpenImmersion.lift_fac, Category.assoc,
+    IsIso.inv_hom_id, Category.comp_id, Category.id_comp]
 
 theorem affineChartRestrict_comp_affineChartRestrict_inv :
     affineChartRestrict φ hO ≫ affineChartRestrict (inv φ) (zeroSection_comp_inv φ hO) = 𝟙 _ := by
-  rw [← cancel_mono W'.affineChart, Category.assoc, affineChartRestrict_comp,
-    ← Category.assoc, affineChartRestrict_comp, Category.assoc, IsIso.hom_inv_id,
-    Category.comp_id, Category.id_comp]
+  unfold affineChartRestrict
+  rw [← cancel_mono W'.affineChart, Category.assoc, IsOpenImmersion.lift_fac,
+    ← Category.assoc, IsOpenImmersion.lift_fac, Category.assoc,
+    IsIso.hom_inv_id, Category.comp_id, Category.id_comp]
 
 /-- The ring isomorphism `A_W ≃+* A_{W'}` underlying the restriction of `φ`. -/
 noncomputable def affineChartRingEquiv :
@@ -113,11 +110,6 @@ noncomputable def affineChartRingEquiv :
       rw [← CommRingCat.hom_comp, ← Spec.preimage_comp,
         affineChartRestrict_inv_comp_affineChartRestrict, Spec.preimage_id, CommRingCat.hom_id])
 
-theorem specMap_affineChartRingEquiv :
-    Spec.map (CommRingCat.ofHom (affineChartRingEquiv φ hO : W.toAffine.CoordinateRing →+*
-      W'.toAffine.CoordinateRing)) = affineChartRestrict φ hO :=
-  Spec.map_preimage _
-
 variable (hφ : φ ≫ W.projectiveSchemeToSpec = W'.projectiveSchemeToSpec)
 include hφ
 
@@ -127,9 +119,12 @@ theorem affineChartRingEquiv_algebraMap (c : F) :
       W.toAffine.CoordinateRing →+* W'.toAffine.CoordinateRing).comp
         (algebraMap F W.toAffine.CoordinateRing))) =
       Spec.map (CommRingCat.ofHom (algebraMap F W'.toAffine.CoordinateRing)) := by
-    rw [CommRingCat.ofHom_comp, Spec.map_comp, specMap_affineChartRingEquiv,
-      ← affineChart_projectiveSchemeToSpec, ← Category.assoc, affineChartRestrict_comp,
-      Category.assoc, hφ, affineChart_projectiveSchemeToSpec]
+    rw [CommRingCat.ofHom_comp, Spec.map_comp,
+      show Spec.map (CommRingCat.ofHom (affineChartRingEquiv φ hO :
+        W.toAffine.CoordinateRing →+* W'.toAffine.CoordinateRing)) =
+        affineChartRestrict φ hO from Spec.map_preimage _,
+      ← affineChart_projectiveSchemeToSpec, ← Category.assoc, affineChartRestrict,
+      IsOpenImmersion.lift_fac, Category.assoc, hφ, affineChart_projectiveSchemeToSpec]
   have := congrArg (fun f => f.hom c) (Spec.map_injective h)
   exact this
 
@@ -140,9 +135,9 @@ points at infinity `O = O' = [0 : 1 : 0]`, and let `φ : E' ⟶ E` be an isomorp
 affine charts, given by an isomorphism of `F`-algebras `A_W ≃ₐ[F] A_{W'}`, `f ↦ f ∘ φ`
 (`affineChart_comp_eq`). The discriminants are not used.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, proof of Theorem 2.1(b), p. 50:
-"`f ↦ f ∘ φ` is a homomorphism `k[x, y] → k[x', y']`". -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, proof of Theorem 2.1(b),
+p. 50)][milne2021elliptic]: pulling back along `φ`, `f ↦ f ∘ φ`, gives a homomorphism of
+coordinate rings `k[x, y] → k[x', y']`. -/
 noncomputable def affineChartAlgEquiv :
     W.toAffine.CoordinateRing ≃ₐ[F] W'.toAffine.CoordinateRing :=
   AlgEquiv.ofRingEquiv (f := affineChartRingEquiv φ hO) (affineChartRingEquiv_algebraMap φ hO hφ)
@@ -153,7 +148,7 @@ theorem affineChart_comp_eq :
     W'.affineChart ≫ φ =
       Spec.map (CommRingCat.ofHom (affineChartAlgEquiv φ hO hφ : W.toAffine.CoordinateRing →+*
         W'.toAffine.CoordinateRing)) ≫ W.affineChart := by
-  rw [← affineChartRestrict_comp φ hO, ← specMap_affineChartRingEquiv φ hO]
-  rfl
+  exact (IsOpenImmersion.lift_fac W.affineChart _ _).symm.trans
+    (congrArg (· ≫ W.affineChart) (Spec.map_preimage _).symm)
 
 end WeierstrassCurve

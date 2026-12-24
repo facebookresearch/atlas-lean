@@ -49,7 +49,7 @@ an earlier unmatched open and no open remains unmatched at the end.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
 Theorems 6.15 and 6.17 (regular expressions and finite automata) and Lemma 6.20
-(matching parentheses), pp. 237–241; proof of the lemma on p. 244. -/
+(matching parentheses), pp. 237–241; proof of the lemma on p. 244 (not read; unverified). -/
 theorem not_isRegular_dyckLanguage_one : ¬ (dyckLanguage 1).IsRegular := by
   intro hreg
   let q (n : ℕ) := (dyckLanguage 1).leftQuotient (List.replicate n (0, true))

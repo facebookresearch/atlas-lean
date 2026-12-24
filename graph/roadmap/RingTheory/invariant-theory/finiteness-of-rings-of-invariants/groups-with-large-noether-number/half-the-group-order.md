@@ -17,7 +17,7 @@ Here $C_r$ denotes a cyclic group of order $r$, $A_4$ the alternating group on f
 
 - [Field](../../../../Algebra/rings-and-fields/field.md) and [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md), for generation over the fixed coefficient field.
 - [Undergraduate ring theory: a reading guide](../../../commutative-rings/undergraduate-ring-theory-reading-guide.md), §1, for the characteristic of $F$ in the condition on $|G|$.
-- [Semisimple representation](../../../../RepresentationTheory/representations-of-groups/semisimple-representations/semisimple-representation.md), for the underlying definition of a group representation $G\to\mathrm{GL}(V)$ over $F$; no semisimplicity hypothesis is imposed on $V$ here.
+- [A module and its monoid action](../../../../RepresentationTheory/representations-of-groups/bundled-linear-representations-of-a-monoid/a-module-and-its-monoid-action.md), for the underlying definition of a representation; here $G$ acts by invertible $F$-linear maps.
 - [Fixed points of an action](../../../../GroupTheory/permutation-groups/group-actions/fixed-points-of-an-action.md), applied to the induced action on $F[V]$: the elements of $F[V]^G$ are the polynomials fixed by every $g\in G$.
 - [Direct product of two groups](../../../../GroupTheory/group-basics/products-and-standard-examples/direct-product-of-groups.md), iterated for the three factors in $C_2\times C_2\times C_2$ and applied to the two factors in $C_3\times C_3$.
 - [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) and [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md), for the index condition.

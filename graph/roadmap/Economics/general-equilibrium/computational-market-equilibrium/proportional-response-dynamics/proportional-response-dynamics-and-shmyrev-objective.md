@@ -1,6 +1,6 @@
 # Proportional response dynamics and Shmyrev's objective
 
-Let a [linear Fisher market](../../fisher-markets/linear-fisher-markets.md) have buyers $i = 1, \dots, n$ with budgets $B_i > 0$ normalized so that $\sum_i B_i = 1$, goods $j = 1, \dots, m$ in unit supply, and utility rates $u_{ij} > 0$ for all $i, j$. This page assumes every utility rate positive, so that $\log u_{ij}$ is defined; this narrows the linear Fisher market, where $u_{ij} = 0$ is allowed. A *bid matrix* is $b = (b_{ij}) \in \mathbb{R}^{n \times m}$; let
+Let a [linear Fisher market](../../fisher-markets/linear-model/linear-fisher-market.md) have buyers $i = 1, \dots, n$ with budgets $B_i > 0$ normalized so that $\sum_i B_i = 1$, goods $j = 1, \dots, m$ in unit supply, and utility rates $u_{ij} > 0$ for all $i, j$. This page assumes every utility rate positive, so that $\log u_{ij}$ is defined; this narrows the linear Fisher market, where $u_{ij} = 0$ is allowed. A *bid matrix* is $b = (b_{ij}) \in \mathbb{R}^{n \times m}$; let
 
 $$S = \Bigl\{ b \in \mathbb{R}^{n\times m} : b_{ij} \ge 0 \text{ for all } i,j,\ \sum_{j} b_{ij} = B_i \text{ for all } i \Bigr\},$$
 
@@ -34,7 +34,7 @@ The pages that state results about these objects use the following facts.
 
 ## Depends on
 
-- [Linear Fisher markets](../../fisher-markets/linear-fisher-markets.md)
+- [Linear Fisher market](../../fisher-markets/linear-model/linear-fisher-market.md)
 
 ## Proof depends on
 

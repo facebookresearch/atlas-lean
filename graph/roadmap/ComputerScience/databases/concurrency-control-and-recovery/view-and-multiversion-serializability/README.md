@@ -8,4 +8,5 @@ View equivalence, CSR/VSR separation and blind-write collapse, Papadimitriou pol
 - [Papadimitriou's polygraph characterization of view serializability](polygraph-characterization-of-view-serializability.md)
 - [Multiversion serialization graph characterization of one-copy serializability](multiversion-serialization-graph-characterization-of-1sr.md)
 - [Read-only transaction anomaly under snapshot isolation](snapshot-isolation-read-only-transaction-anomaly.md)
-- [Soundness of Serializable Snapshot Isolation via dangerous-structure prevention](serializable-snapshot-isolation-soundness.md)
+- [Serializable snapshot isolation](serializable-snapshot-isolation.md)
+- [Serializable snapshot isolation commits only serializable histories](serializable-snapshot-isolation-commits-only-serializable-histories.md)

@@ -42,7 +42,7 @@ under inclusion subject to the following condition: any two remaining vertices c
 inside the set after deleting at most one vertex.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.1, p. 64,
-[Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=2).
+Chapter 3 (not read; unverified).
 Diestel defines a block as a maximal connected subgraph without a cutvertex; the condition
 here describes the vertex sets of these subgraphs.
 -/
@@ -55,7 +55,7 @@ other consists of its blocks. A cut vertex is adjacent to exactly the blocks tha
 there are no edges within either class.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.1, p. 65,
-[Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=3).
+Chapter 3 (not read; unverified).
 -/
 @[expose] public def blockCutGraph :
     SimpleGraph ({v // G.IsCutVertex v} ⊕ {B // G.IsBlockSet B}) where
@@ -224,11 +224,48 @@ end BlockCut
 
 variable {G} in
 open BlockCut in
+/-- **Cut vertices as articulation points.** Let $V$ be a set, let $G$ be a simple graph on $V$,
+that is, an undirected graph with vertex set $V$ and no loops or multiple edges, and let
+$a \in V$. A walk in $G$ from a vertex $v$ to a vertex $w$ is a finite sequence
+$u_0, u_1, \dots, u_n$ of vertices, with $n \ge 0$, $u_0 = v$ and $u_n = w$, in which $u_{i-1}$
+and $u_i$ are adjacent in $G$ for $1 \le i \le n$; it passes through $a$ when $a$ is one of the
+vertices $u_i$. Then the following two conditions are equivalent.
+
+1. The vertex $a$ is a cut vertex of $G$: there are vertices $x$ and $y$ of $G$, both different
+   from $a$, such that $G$ has a walk from $x$ to $y$ but the graph obtained from $G$ by deleting
+   $a$ and the edges at $a$ has no walk from $x$ to $y$.
+2. The vertex $a$ is an articulation point of $G$: there are vertices $v$ and $w$ of $G$ such that
+   $v$, $w$ and $a$ are pairwise distinct, $G$ has a walk from $v$ to $w$, and every walk in $G$
+   from $v$ to $w$ passes through $a$.
+
+Source: derived here, after [J. Hopcroft and R. Tarjan, *Efficient Planarity Testing*, Cornell
+University TR 73-165, April 1973 (§3, pp. 5–6: finite graphs, paths and
+cutnodes)][hopcroft1973planarity] and [J. E. Hopcroft and R. E. Tarjan, *Dividing a Graph into
+Triconnected Components*, Cornell University TR 74-197, February 1974 (pp. 4–5: paths, and
+articulation points of connected multigraphs)][hopcroft1974triconnected].
+-/
+public theorem isCutVertex_iff_exists_forall_mem_support {a : V} :
+    G.IsCutVertex a ↔ ∃ v w : V, v ≠ w ∧ v ≠ a ∧ w ≠ a ∧ G.Reachable v w ∧
+      ∀ p : G.Walk v w, a ∈ p.support := by
+  constructor
+  · rintro ⟨⟨v, hv⟩, ⟨w, hw⟩, hvw, hnot⟩
+    refine ⟨v, w, ?_, hv, hw, hvw, fun p => ?_⟩
+    · rintro rfl
+      exact hnot (Reachable.refl _)
+    · by_contra ha
+      exact hnot ((within_iff hv hw).mp ⟨p, fun z hz hza => ha (hza ▸ hz)⟩)
+  · rintro ⟨v, w, -, hv, hw, hvw, hall⟩
+    refine ⟨⟨v, hv⟩, ⟨w, hw⟩, hvw, fun h => ?_⟩
+    obtain ⟨p, hp⟩ := (within_iff hv hw).mpr h
+    exact hp a (hall p) rfl
+
+variable {G} in
+open BlockCut in
 /-- **Intersection of two different blocks.** In a finite simple graph $G$, two distinct blocks
 have at most one vertex in common. Any vertex that belongs to both is a cut vertex of $G$.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.1, p. 64,
-[Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=2).
+Chapter 3 (not read; unverified).
 -/
 public theorem IsBlockSet.inter_subsingleton_and_isCutVertex [Finite V] {B C : Set V}
     (hB : G.IsBlockSet B) (hC : G.IsBlockSet C) (hne : B ≠ C) :
@@ -243,7 +280,7 @@ open BlockCut in
 graph, exactly one block has both vertices in its vertex set.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.1, p. 64,
-[Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=2).
+Chapter 3 (not read; unverified).
 -/
 public theorem Adj.existsUnique_blockSet [Finite V] {x y : V} (h : G.Adj x y) :
     ∃! B : Set V, G.IsBlockSet B ∧ x ∈ B ∧ y ∈ B := by
@@ -344,7 +381,7 @@ open BlockCut in
 of its cut vertices and its blocks is connected and has no cycle.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., Lemma 3.1.4, p. 66,
-[Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=4).
+Chapter 3 (not read; unverified).
 -/
 public theorem Connected.isTree_blockCutGraph [Finite V] (hg : G.Connected) :
     G.blockCutGraph.IsTree := by

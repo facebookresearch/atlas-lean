@@ -200,7 +200,7 @@ private theorem mul_mem_lucasPeriodSet_of_prime_periods (n₀ : ℕ)
       have hprodq : IsCoprime ((ℓ * (t' * n₀) : ℕ) : ℤ) params.q := by
         push_cast
         exact hℓq.mul_left hIH.2.1
-      have hlcm := (lucasUPeriod_lcm params ℓ (t' * n₀) hℓ.pos hIH.1 hprodq).1
+      have hlcm := (lucasUPeriod_lcm params ℓ (t' * n₀) hℓ.pos hIH.1).1
       rw [hcop.lcm_eq_mul] at hlcm
       refine ⟨Nat.mul_pos hℓ.pos hIH.1, hprodq, ?_⟩
       rw [hlcm]

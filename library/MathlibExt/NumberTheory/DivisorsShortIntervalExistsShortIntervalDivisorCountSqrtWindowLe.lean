@@ -294,6 +294,7 @@ integers. For a natural number $n$ and real numbers $X$, $Y$, let $D_n(X, Y)$ be
 divisors $d$ of $n$ with $X \le d \le X + Y$, and let $\omega(m)$ be the number of distinct prime
 factors of $m$. For all integers $n \ge 1$ and $i \ge 1$, writing $x_0 = \sqrt{an/b}$ and
 $w = \omega(4abn)$,
+
 $$D_n\bigl(x_0, \sqrt{i x_0 / b}\bigr) \le 2048 \min\bigl(i, \; i/w + w (\log w)^2\bigr).$$
 
 Source: [Patrick Letendre, *Divisors of an Integer in a Short Interval*

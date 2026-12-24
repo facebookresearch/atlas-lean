@@ -161,19 +161,9 @@ $(2p, q)_\ell = (1 + j, q)_\ell = 1$ by `padicHilbertSymbol.eq_formula_of_ne_two
 $v_\ell(p) = v_\ell(2p)$ and $v_\ell(q)$ were both even, the same formula would give
 $(2p, q)_\ell = 1$; so one of them is odd, and the hypotheses give $\ell \equiv 1$ or $3 \pmod 8$.
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-read in the preprint arXiv:1011.3424v2, p. 13, Corollary 15:
-"$\Phi_k := \{p \in \mathbb{Q}^{>0} \mid p \equiv k \pmod{8\mathbb{Z}_{(2)}}$ and
-$\mathbb{P}(p) \subseteq \mathbb{P}^{[1]} \cup \mathbb{P}^{[k]}\}$,
-$\Psi := \{(p, q) \in \Phi_1 \times \Phi_3 \mid p \in 2 \cdot (\mathbb{Q}^\times)^2 \cdot
-(1 + J(R^{[3]}_q))\}$", with $\mathbb{P}(p) := \{l \in \mathbb{P} \mid v_l(p)$ is odd$\}$ and
-$\mathbb{P}^{[k]}(p) := \mathbb{P}(p) \cap \mathbb{P}^{[k]}$,
-$\mathbb{P}^{[k]} := \{l \in \mathbb{P} \mid l \equiv k \bmod 8\}$ (Definition 9, p. 9), and
-$J(R^{[3]}_q) = \bigcap_{l \in \mathbb{P}^{[3]}(q)} l\,\mathbb{Z}_{(l)}$ for
-$q \in \Phi_3$ (proof of Corollary 15(b), p. 14); and pp. 14–15, proof of
-Proposition 16(a): "there must also be an odd
-prime $l$ such that $(2p, q)_l = -1$. By definition of $\Psi$ and, again, by Observation 5, this
-implies that $l \in \{1, 3\} + 8\mathbb{Z}_{(2)}$ and $l \notin \mathbb{P}^{[3]}(q)$." -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2,
+Corollary 15, p. 13; Definition 9, p. 9; proof of Corollary 15(b), p. 14; proof of
+Proposition 16(a), pp. 14–15)][koenigsmann2016defining]. -/
 theorem mod_eight_of_padicHilbertSymbol_two_mul_eq_neg_one {p q : ℚˣ}
     (hp : oddValuationPrimes (p : ℚ) ⊆ oddValuationPrimesMod 1 (p : ℚ))
     (hq : oddValuationPrimes (q : ℚ) ⊆
@@ -272,15 +262,9 @@ $(-1, q)_\ell = 1$ (`padicHilbertSymbol.neg_one_left_eq_one_of_rat`), and by bil
 being $-1$ means $\ell \in \Delta_{-2p,q} \cap \Delta_{2p,q}$
 (`Rat.mem_quaternionRamifiedPrimes_iff`).
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-<https://doi.org/10.4007/annals.2016.183.1.2>, read in the preprint arXiv:1011.3424v2,
-pp. 14–15, Proposition 16(a): "If $(p, q) \in \Psi$, then $\mathbb{P}(p, q) \ne \emptyset$", with
-$\mathbb{P}(p, q) := \Delta_{-2p,q} \cap \Delta_{2p,q}$ (p. 14), and its proof: "Since
-$p \equiv 1 \pmod{8\mathbb{Z}_{(2)}}$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, we have, by
-Observation 5, $(2p, q)_2 = -1$. By Hilbert reciprocity, there must also be an odd prime $l$ such
-that $(2p, q)_l = -1$. By definition of $\Psi$ and, again, by Observation 5, this implies that
-$l \in \{1, 3\} + 8\mathbb{Z}_{(2)}$ and $l \notin \mathbb{P}^{[3]}(q)$. These two conditions
-imply $(-1, q)_l = 1$. Multiplying yields $(-2p, q)_l = -1$. Thus $l \in \mathbb{P}(p, q)$." -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2,
+Proposition 16(a) and its proof, pp. 14–15; definition of ℙ(p, q),
+p. 14)][koenigsmann2016defining]. -/
 theorem exists_odd_prime_mem_quaternionRamifiedPrimes_inter {p q : ℚˣ} (hq0 : 0 < (q : ℚ))
     (hp8 : ModEightTwoAdic (p : ℚ) 1) (hq8 : ModEightTwoAdic (q : ℚ) 3)
     (hp : oddValuationPrimes (p : ℚ) ⊆ oddValuationPrimesMod 1 (p : ℚ))

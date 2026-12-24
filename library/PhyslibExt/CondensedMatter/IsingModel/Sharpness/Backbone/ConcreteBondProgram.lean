@@ -710,13 +710,6 @@ lemma selectorSpec_fiber_canonical_unitFlux
   rw [(selectorSpec (V := V)).fiber_iff_completeEvent]
   exact program_complete_canonical_unitFlux d e hactive
 
-lemma completeSpec_fiber_canonicalEdge
-    (d : shb_ExplorationDomain V) (e : d.graph.edgeFinset)
-    (hactive : canonicalEdgeSegment d.graph e ∈ d.active) :
-    ((completeSpec (V := V)).toPartialSelector).Fiber d
-      [canonicalEdgeSegment d.graph e] (unitFlux d.graph e) :=
-  selectorSpec_fiber_canonical_unitFlux d e hactive
-
 /-- Nonempty words with nonempty fibers have length one. -/
 lemma selectorSpec_fiber_nonempty_is_singleton
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)

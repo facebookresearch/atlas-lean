@@ -20,10 +20,7 @@ The primitive index is the multiplicative order of the base in the prime residue
 
 namespace MetaMathlibExt
 
--- The source's bound on the base is retained in the signature. Primitivity already ensures
--- that its residue is nonzero.
-set_option linter.unusedVariables false in
-/-- **Primitive prime divisors of $a^n - 1$ are $1$ modulo $n$.** Let $a \ge 2$ and $n \ge 2$ be
+/-- **Primitive prime divisors of $a^n - 1$ are $1$ modulo $n$.** Let $a$ and $n \ge 2$ be
 natural numbers, and let $p$ be a primitive prime divisor of the integer sequence $m \mapsto
 a^m - 1$ at index $n$, that is, a prime that divides $a^n - 1$ and divides no $a^m - 1$ with
 $1 \le m < n$. Then $p \equiv 1 \pmod n$.
@@ -34,8 +31,10 @@ Bang–Zsigmondy theorem.
 
 Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
 Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 4 (`jis-2025-25.4.5-lem-4`),
-quoting Bang. -/
-public theorem primitivePrimeDivisor_pow_sub_one_mod_eq_one (a n p : ℕ) (ha : 2 ≤ a)
+quoting Bang.
+The source assumes $a \ge 2$; the cases $a = 0, 1$ (which have no primitive prime divisor at
+$n \ge 2$) are derived here. -/
+public theorem primitivePrimeDivisor_pow_sub_one_mod_eq_one (a n p : ℕ)
     (hn : 2 ≤ n)
     (hp : IntegerSequence.IsPrimitivePrimeDivisor (fun m => (a : ℤ) ^ m - 1) n p) :
     p % n = 1 := by

@@ -20,3 +20,7 @@ Extensions of CTL with constraints on the number of states satisfying subformula
 - [Counting CTL](counting-ctl.md)
 - [Model checking counting CTL with diagonal and Boolean constraints is undecidable](model-checking-counting-ctl-with-diagonal.md)
 - [Satisfiability of counting CTL with diagonal constraints is undecidable](satisfiability-of-counting-ctl-with-diagonal.md)
+- [Kripke structure for a two-counter machine](counter-machine-kripke-structure.md)
+- [Signed prefix counts give the simulated counter values](counter-machine-prefix-balance.md)
+- [Prefix counts detect entry into a zero-test branch](counter-machine-zero-test-marker.md)
+- [Two-counter nonhalting reduces to avoiding bad prefixes in counting CTL](counter-machine-nonhalting-cctl.md)

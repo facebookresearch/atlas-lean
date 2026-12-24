@@ -70,13 +70,13 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 -- transitive set.
 private abbrev Certificate := List ℕ × List ℕ
 
--- The arcs of `E` are transitive on the entries of `L`.
-private def transOk (E : List (ℕ × ℕ)) (L : List ℕ) : Bool :=
+/-- Tests whether the arcs of `E` are transitive on the entries of `L`. -/
+def transOk (E : List (ℕ × ℕ)) (L : List ℕ) : Bool :=
   L.all fun a => L.all fun b => L.all fun d =>
     !E.contains (a, b) || !E.contains (b, d) || E.contains (a, d)
 
--- An arc `e` joins two distinct vertices below `n`, and its reverse is not an arc of `E`.
-private def arcOk (n : ℕ) (E : List (ℕ × ℕ)) (e : ℕ × ℕ) : Bool :=
+/-- Tests whether `e` joins distinct vertices below `n` and its reverse is absent from `E`. -/
+def arcOk (n : ℕ) (E : List (ℕ × ℕ)) (e : ℕ × ℕ) : Bool :=
   decide (e.1 < n) && decide (e.2 < n) && !decide (e.1 = e.2) && !E.contains (e.2, e.1)
 
 -- The check of a certificate `(U, X)` against a decoded instance `(n, E, c)`.
@@ -90,7 +90,8 @@ private def check (i : BanksWinnerInstance) (T : Certificate) : Bool :=
     T.2.any (fun a => decide (a = i.2.2)) &&
     T.2.all (fun v => decide (v = i.2.2) || i.2.1.contains (i.2.2, v))
 
-private theorem transOk_iff {E : List (ℕ × ℕ)} {L : List ℕ} :
+/-- `transOk E L` holds exactly when `E` is transitive on triples of entries of `L`. -/
+theorem transOk_iff {E : List (ℕ × ℕ)} {L : List ℕ} :
     transOk E L = true ↔
       ∀ a ∈ L, ∀ b ∈ L, ∀ d ∈ L, (a, b) ∈ E → (b, d) ∈ E → (a, d) ∈ E := by
   simp [transOk, imp_iff_not_or, or_assoc]
@@ -221,9 +222,9 @@ private theorem check_complete {i : BanksWinnerInstance} (hw : WellFormed i)
 
 /-! ### The certificate is short -/
 
--- A well-formed instance has at most one vertex more than it has arcs: the vertex `0` is joined
--- by an arc to every other vertex, by a different arc for each.
-private theorem vertices_le_arcs {i : BanksWinnerInstance} (hw : WellFormed i) :
+-- The vertex `0` is joined by a different arc to each other vertex.
+/-- A well-formed instance has at most one more vertex than arcs. -/
+theorem vertices_le_arcs {i : BanksWinnerInstance} (hw : WellFormed i) :
     i.1 ≤ i.2.1.length + 1 := by
   obtain ⟨n, E, c⟩ := i
   obtain ⟨-, -, hcomp, -⟩ := hw
@@ -389,8 +390,9 @@ def arcEqRaw (k q : List Bool) : Bool :=
   decide (decodeNat (firstFrame q) = decodeNat (firstFrame k)) &&
     decide (decodeNat (afterFrame q) = decodeNat (afterFrame k))
 
--- `(a, b)` is an arc of the raw arc list `E`.
-private def arcRaw (E a b : List Bool) : Bool := anyF arcEqRaw (delimit a ++ b) E
+/-- Test for a pair in a list of pairs of naturals, comparing decoded endpoint values.
+The arguments are the raw list and the two binary payloads, respectively. -/
+def arcRaw (E a b : List Bool) : Bool := anyF arcEqRaw (delimit a ++ b) E
 
 -- An arc `e`, read on `delimit (delimit N ++ E) ++ e`.
 private def arcOkRaw (c e : List Bool) : Bool :=
@@ -465,7 +467,8 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem arcRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E)
+/-- On a decodable list, `arcRaw` checks membership of the pair of decoded naturals. -/
+theorem arcRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E)
     (a b : List Bool) : arcRaw Er a b = E.contains (decodeNat a, decodeNat b) := by
   rw [arcRaw, ← List.any_beq', anyF_decode hE]
   intro q e hq
@@ -609,7 +612,8 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 /-! ### The verifier is polynomial-time -/
 
-private theorem polyArcRaw {e a b : List Bool → List Bool} (he : IsPolyTime e)
+/-- Checking for a pair takes polynomial time given polynomial-time inputs. -/
+theorem polyArcRaw {e a b : List Bool → List Bool} (he : IsPolyTime e)
     (ha : IsPolyTime a) (hb : IsPolyTime b) : IsPolyTime fun s => arcRaw (e s) (a s) (b s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame

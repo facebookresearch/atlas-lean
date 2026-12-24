@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/constraint-satisfaction-consistency-and-width/constraint-graphs-and-orderings/vertex-width.md"}], "id": "af_4d86c3ddff1ec51f902a383e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.BinaryCSP.vertexWidth"}}]}

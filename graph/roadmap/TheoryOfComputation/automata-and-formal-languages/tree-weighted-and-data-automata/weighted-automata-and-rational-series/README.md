@@ -17,7 +17,11 @@ undecidable. Boolean weights give back finite automata and [Kleene's theorem](..
 
 ## [Part 1 of 3](part-01/README.md)
 
-- [Semirings and formal power series on a free monoid](part-01/semirings-and-formal-power-series.md)
+- [Formal power series on a free monoid](part-01/semirings-and-formal-power-series.md)
+- [Semirings for weighted automata](part-01/semirings-for-weighted-automata.md)
+- [Support of a formal series](part-01/support-of-a-formal-series.md)
+- [Characteristic series of a language](part-01/characteristic-series.md)
+- [Hadamard product of formal series](part-01/hadamard-product-of-formal-series.md)
 - [Weighted automata over a semiring](part-01/weighted-automata-over-a-semiring.md)
 - [Linear representations of recognizable series](part-01/linear-representations-of-recognizable-series.md)
 - [Rational series](part-01/rational-series.md)
@@ -39,6 +43,9 @@ undecidable. Boolean weights give back finite automata and [Kleene's theorem](..
 
 ## [Part 2 of 3](part-02/README.md)
 
+- [Monomial series](part-02/monomial-series.md)
+- [Proper formal series](part-02/proper-formal-series.md)
+- [Iteration of a proper series](part-02/iteration-of-a-proper-series.md)
 - [Monomials are single-word series](part-02/is-monomial-iff.md)
 - [Powers of a proper series vanish on short words](part-02/coeff-pow-eq-zero-of-length-lt.md)
 - [Iteration as a longer finite sum](part-02/coeff-iteration-eq-sum.md)

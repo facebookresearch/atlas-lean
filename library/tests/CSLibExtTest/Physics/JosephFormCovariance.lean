@@ -38,8 +38,6 @@ private theorem scalar_covariance_and_stationarity
     (x xPrior v : Ω → EuclideanSpace ℝ (Fin 1))
     (hPrior₂ : ∀ i, MemLp (fun ω => (x ω - xPrior ω) i) 2 μ)
     (hNoise₂ : ∀ j, MemLp (fun ω => v ω j) 2 μ)
-    (hPriorMean : ∀ i, (∫ ω, (x ω - xPrior ω) i ∂μ) = 0)
-    (hNoiseMean : ∀ j, (∫ ω, v ω j ∂μ) = 0)
     (hPriorCov : ∀ i j,
       cov[fun ω => (x ω - xPrior ω) i, fun ω => (x ω - xPrior ω) j; μ] =
         (1 : Matrix (Fin 1) (Fin 1) ℝ) i j)
@@ -67,7 +65,7 @@ private theorem scalar_covariance_and_stationarity
   let J := fun (K : Matrix (Fin 1) (Fin 1) ℝ) =>
     (1 - K * I) * I * (1 - K * I)ᵀ + K * I * Kᵀ
   have h := CSLibExt.Physics.josephFormCovariance μ x xPrior v I I I
-    hPrior₂ hNoise₂ hPriorMean hNoiseMean hPriorCov hNoiseCov hUncorrelated
+    hPrior₂ hNoise₂ hPriorCov hNoiseCov hUncorrelated
     Matrix.PosSemidef.one Matrix.PosSemidef.one
   have htwo : J ((2 : ℝ) • I) = (5 : ℝ) • I := by
     ext i j
@@ -109,7 +107,6 @@ private theorem singular_innovation
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (x : Ω → EuclideanSpace ℝ (Fin 2))
     (h₂ : ∀ i, MemLp (fun ω => x ω i) 2 μ)
-    (hm : ∀ i, (∫ ω, x ω i ∂μ) = 0)
     (hc : ∀ i j, cov[fun ω => x ω i, fun ω => x ω j; μ] =
       (1 : Matrix (Fin 2) (Fin 2) ℝ) i j) :
     let H : Matrix (Fin 2) (Fin 2) ℝ := diagonal (fun i => if i = 0 then 1 else 0)
@@ -125,7 +122,6 @@ private theorem singular_innovation
   let K : Matrix (Fin 2) (Fin 2) ℝ := (2 : ℝ) • 1
   have h := CSLibExt.Physics.josephFormCovariance μ x (fun _ => 0) (fun _ => 0)
     1 0 H (by simpa only [sub_zero] using h₂) (fun _ => memLp_const 0)
-    (by simpa only [sub_zero] using hm) (fun _ => by simp)
     (by simpa only [sub_zero] using hc) (fun _ _ => by simp) (fun _ _ => by simp)
     Matrix.PosSemidef.one Matrix.PosSemidef.zero
   have hsing : ¬IsUnit (H * (1 : Matrix (Fin 2) (Fin 2) ℝ) * Hᵀ).det := by
@@ -145,8 +141,6 @@ private theorem rectangular_innovation
     (x xPrior : Ω → EuclideanSpace ℝ (Fin 2)) (v : Ω → EuclideanSpace ℝ (Fin 1))
     (hPrior₂ : ∀ i, MemLp (fun ω => (x ω - xPrior ω) i) 2 μ)
     (hNoise₂ : ∀ j, MemLp (fun ω => v ω j) 2 μ)
-    (hPriorMean : ∀ i, (∫ ω, (x ω - xPrior ω) i ∂μ) = 0)
-    (hNoiseMean : ∀ j, (∫ ω, v ω j ∂μ) = 0)
     (hPriorCov : ∀ i j,
       cov[fun ω => (x ω - xPrior ω) i, fun ω => (x ω - xPrior ω) j; μ] =
         if i = j then 2 else 1)
@@ -186,7 +180,7 @@ private theorem rectangular_innovation
     rwa [heq] at h
   have hR : R.PosSemidef := Matrix.PosSemidef.one.smul (by norm_num : (0 : ℝ) ≤ 3)
   have h := CSLibExt.Physics.josephFormCovariance μ x xPrior v P R H
-    hPrior₂ hNoise₂ hPriorMean hNoiseMean hPriorCov
+    hPrior₂ hNoise₂ hPriorCov
     (by intro i j; fin_cases i; fin_cases j; simpa [R] using hNoiseCov 0 0)
     hUncorrelated hP hR
   have hs : H * P * Hᵀ + R = (17 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by

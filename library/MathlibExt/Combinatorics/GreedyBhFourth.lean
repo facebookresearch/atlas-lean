@@ -156,10 +156,11 @@ private theorem false_of_add_eq_add_mul {h H x y T : ℕ}
 
 /-- Two sums of at most `h` elements of `{1, h + 1, h ^ 2 + h + 1, fourthValue h}` (with
 multiplicities) that agree cannot use `fourthValue h` more often on the left than on the right. -/
-private theorem false_of_count_lt {h : ℕ} (hh : 0 < h) {a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ : ℕ}
+private theorem false_of_count_lt {h : ℕ} {a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ : ℕ}
     (ha : a₄ + a₁ + a₂ + a₃ ≤ h) (hb : b₄ + b₁ + b₂ + b₃ ≤ h) (hlt : b₄ < a₄)
     (hs : a₄ * fourthValue h + a₁ + a₂ * (h + 1) + a₃ * (h ^ 2 + h + 1) =
       b₄ * fourthValue h + b₁ + b₂ * (h + 1) + b₃ * (h ^ 2 + h + 1)) : False := by
+  have hh : 0 < h := by omega
   obtain ⟨H, hV, hH⟩ := exists_fourthValue_eq_mul h
   have hH2 : h ^ 2 + h + 2 ≤ 2 * H := by
     rcases hH with ⟨m, rfl, hm⟩ | ⟨m, rfl, hm⟩ <;> nlinarith
@@ -198,16 +199,16 @@ private theorem false_of_count_lt {h : ℕ} (hh : 0 < h) {a₁ a₂ a₃ a₄ b�
 /-- If two lists of `h` elements of `{fourthValue h, 0, 1, h + 1, h ^ 2 + h + 1}` have the same
 sum, then each of the five elements occurs equally often in both; here the `a`s and `b`s are the
 numbers of occurrences, in this order. -/
-private theorem counts_eq_of_sum_eq {h : ℕ} (hh : 0 < h) {a₀ a₁ a₂ a₃ a₄ b₀ b₁ b₂ b₃ b₄ : ℕ}
+private theorem counts_eq_of_sum_eq {h : ℕ} {a₀ a₁ a₂ a₃ a₄ b₀ b₁ b₂ b₃ b₄ : ℕ}
     (ha : a₄ + a₀ + a₁ + a₂ + a₃ = h) (hb : b₄ + b₀ + b₁ + b₂ + b₃ = h)
     (hs : a₄ * fourthValue h + a₁ + a₂ * (h + 1) + a₃ * (h ^ 2 + h + 1) =
       b₄ * fourthValue h + b₁ + b₂ * (h + 1) + b₃ * (h ^ 2 + h + 1)) :
     a₄ = b₄ ∧ a₀ = b₀ ∧ a₁ = b₁ ∧ a₂ = b₂ ∧ a₃ = b₃ := by
   have h4 : a₄ = b₄ := by
     rcases lt_trichotomy a₄ b₄ with hlt | heq | hlt
-    · exact (false_of_count_lt hh (by omega) (by omega) hlt hs.symm).elim
+    · exact (false_of_count_lt (by omega) (by omega) hlt hs.symm).elim
     · exact heq
-    · exact (false_of_count_lt hh (by omega) (by omega) hlt hs).elim
+    · exact (false_of_count_lt (by omega) (by omega) hlt hs).elim
   subst h4
   have hs' : (a₁ + a₂ * (h + 1)) + a₃ * (h ^ 2 + h + 1) =
       (b₁ + b₂ * (h + 1)) + b₃ * (h ^ 2 + h + 1) := by omega
@@ -267,7 +268,7 @@ private theorem isBhSet_insert_fourthValue {h : ℕ} (hh : 0 < h) :
   obtain ⟨len₁, sum₁⟩ := length_eq_and_sum_eq hh l₁ hm₁
   obtain ⟨len₂, sum₂⟩ := length_eq_and_sum_eq hh l₂ hm₂
   obtain ⟨c₄, c₀, c₁, c₂, c₃⟩ :=
-    counts_eq_of_sum_eq hh (len₁ ▸ hl₁) (len₂ ▸ hl₂) (sum₁ ▸ sum₂ ▸ hsum)
+    counts_eq_of_sum_eq (len₁ ▸ hl₁) (len₂ ▸ hl₂) (sum₁ ▸ sum₂ ▸ hsum)
   rw [List.perm_iff_count]
   intro x
   by_cases hx : x ∈ (insert (fourthValue h) ({0, 1, h + 1, h ^ 2 + h + 1} : Set ℕ))
@@ -326,11 +327,11 @@ private theorem not_isBhSet_insert_of_sum_eq {A : Set ℕ} {h b : ℕ} (h₀ : 0
     hleft hright (by simp [left]) hrne (by simpa [sumNE_eq_sum, left, right] using heq)
   exact hb (hrmem b (hp.mem_iff.mp (by simp [left])))
 
-private theorem not_isBhSet_of_collision {h b : ℕ} (hb : h ^ 2 + h + 1 < b)
+private theorem not_isBhSet_of_collision {h b : ℕ} (hb : b ∉ ({0, 1, h + 1, h ^ 2 + h + 1} : Set ℕ))
     {x₁ x₂ y₁ y₂ y₃ : ℕ} (hx : 1 + x₁ + x₂ ≤ h) (hy : y₁ + y₂ + y₃ ≤ h)
     (heq : b + x₁ + x₂ * (h + 1) = y₁ + y₂ * (h + 1) + y₃ * (h ^ 2 + h + 1)) :
     ¬ IsBhSet (insert b ({0, 1, h + 1, h ^ 2 + h + 1} : Set ℕ)) h := by
-  apply not_isBhSet_insert_of_sum_eq (by simp) (by simp; omega)
+  apply not_isBhSet_insert_of_sum_eq (by simp) hb
     (List.replicate x₁ 1 ++ List.replicate x₂ (h + 1))
     (List.replicate y₁ 1 ++ List.replicate y₂ (h + 1) ++ List.replicate y₃ (h ^ 2 + h + 1))
   · simp only [List.mem_append, List.mem_replicate, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -348,7 +349,7 @@ private def HasCollision (h : ℕ) (b : ℤ) : Prop :=
     b + x₁ + x₂ * ((h : ℤ) + 1) = y₁ + y₂ * ((h : ℤ) + 1) + y₃ * ((h : ℤ) ^ 2 + h + 1)
 
 private theorem HasCollision.not_isBhSet {h b : ℕ} (hc : HasCollision h (b : ℤ))
-    (hb : h ^ 2 + h + 1 < b) :
+    (hb : b ∉ ({0, 1, h + 1, h ^ 2 + h + 1} : Set ℕ)) :
     ¬ IsBhSet (insert b ({0, 1, h + 1, h ^ 2 + h + 1} : Set ℕ)) h := by
   obtain ⟨x₁, x₂, y₁, y₂, y₃, hx₁, hx₂, hy₁, hy₂, hy₃, hx, hy, heq⟩ := hc
   refine not_isBhSet_of_collision (x₁ := x₁.toNat) (x₂ := x₂.toNat)
@@ -397,8 +398,15 @@ private def blockLo (h t : ℕ) : ℤ := (t : ℤ) * ((h : ℤ) + 1) ^ 2 - (h : 
 private def blockHi (h t : ℕ) : ℤ := (t : ℤ) * (h : ℤ) ^ 2 + (h : ℤ) ^ 2 + h
 
 -- For fixed `t`, the blocks from adding or removing copies of `h + 1` cover one interval.
-private theorem hasCollision_of_middle_interval {h t : ℕ} (ht₀ : 1 ≤ t) (htH : t ≤ h)
+private theorem hasCollision_of_middle_interval {h t : ℕ} (ht₀ : 1 ≤ t)
     {b : ℤ} (hl : blockLo h t ≤ b) (hu : b ≤ blockHi h t) : HasCollision h b := by
+  by_cases htH : t ≤ h
+  swap
+  · exfalso
+    have ht : (h : ℤ) + 1 ≤ (t : ℤ) := by exact_mod_cast (by omega : h + 1 ≤ t)
+    have h0 : (0 : ℤ) ≤ (h : ℤ) := by positivity
+    simp only [blockLo, blockHi] at hl hu
+    nlinarith
   let H : ℤ := h
   let T : ℤ := t
   let A := H ^ 2 + H + 1
@@ -468,8 +476,18 @@ private def tailHi (h : ℕ) : ℤ :=
   ((lastMiddleIndex h : ℤ) + 2) * (h : ℤ) ^ 2 + 2 * (h : ℤ) - ((lastMiddleIndex h : ℤ) + 1)
 
 -- The main intervals reach the midpoint index; one final negative-side block fills the tail.
-private theorem hasCollision_up_to_tail {h : ℕ} (hh : 2 ≤ h) {b : ℤ}
+private theorem hasCollision_up_to_tail {h : ℕ} {b : ℤ}
     (hl : (h : ℤ) + 2 ≤ b) (hu : b ≤ tailHi h) : HasCollision h b := by
+  rcases Nat.lt_or_ge h 2 with hh | hh
+  · obtain rfl | rfl : h = 0 ∨ h = 1 := by omega
+    · simp [tailHi, lastMiddleIndex] at hu
+      omega
+    · have hb : b = 3 := by
+        simp [tailHi, lastMiddleIndex] at hu
+        push_cast at hl
+        omega
+      subst hb
+      exact ⟨0, 0, 0, 0, 1, by norm_num⟩
   let q := lastMiddleIndex h
   have hq : 2 * q + 1 ≤ h := by dsimp [q, lastMiddleIndex]; omega
   have hq₂ : q + 2 ≤ h := by omega
@@ -480,7 +498,7 @@ private theorem hasCollision_up_to_tail {h : ℕ} (hh : 2 ≤ h) {b : ℤ}
     refine covers_int_interval (HasCollision h) (fun k => blockLo h (k + 1))
       (fun k => blockHi h (k + 1)) q ?_ ?_
     · intro k hk z hzL hzU
-      exact hasCollision_of_middle_interval (by omega) (by omega) hzL hzU
+      exact hasCollision_of_middle_interval (by omega) hzL hzU
     · intro k hk
       have hk' : (k : ℤ) + 1 ≤ (q : ℤ) := by exact_mod_cast (show k + 1 ≤ q by omega)
       have hk₂ : 2 * ((k : ℤ) + 1) ≤ (h : ℤ) - 1 := by omega
@@ -499,7 +517,7 @@ private theorem hasCollision_up_to_tail {h : ℕ} (hh : 2 ≤ h) {b : ℤ}
     · change b ≤ ((q : ℤ) + 2) * (h : ℤ) ^ 2 + 2 * (h : ℤ) - ((q : ℤ) + 1) at hu
       nlinarith only [hu]
 
-private theorem tailHi_add_one_eq_fourthValue {h : ℕ} (hh : 2 ≤ h) :
+private theorem tailHi_add_one_eq_fourthValue {h : ℕ} (hh : 0 < h) :
     tailHi h + 1 = (fourthValue h : ℤ) := by
   obtain ⟨H, hV, ⟨m, rfl, hm⟩ | ⟨m, rfl, hm⟩⟩ := exists_fourthValue_eq_mul h
   · obtain rfl : H = 2 * (m + 1) ^ 2 := by linarith
@@ -520,8 +538,8 @@ private theorem not_isBhSet_insert_of_lt_fourthValue {h b : ℕ} (hh : 0 < h)
   by_cases hh₂ : 2 ≤ h
   · have hl : (h : ℤ) + 2 ≤ (b : ℤ) := by exact_mod_cast (show h + 2 ≤ b by omega)
     have hu : (b : ℤ) < (fourthValue h : ℤ) := by exact_mod_cast hlt
-    have htail := tailHi_add_one_eq_fourthValue hh₂
-    exact (hasCollision_up_to_tail hh₂ hl (by omega)).not_isBhSet hthird
+    have htail := tailHi_add_one_eq_fourthValue (by omega)
+    exact (hasCollision_up_to_tail hl (by omega)).not_isBhSet (by simp; omega)
   · obtain rfl : h = 1 := by omega
     exact absurd hthird (by change ¬3 < b; change b < 4 at hlt; omega)
 
@@ -542,8 +560,13 @@ theorem fourthValue_le_of_isFourthGreedyBh
 
 -- Write a candidate below the third term as `q * (h + 1) + r`. For `r ≤ 1` this is
 -- already a sum of at most `h` old terms. Otherwise add ones to reach the next multiple.
-private theorem not_isBhSet_insert_of_lt_third {h b : ℕ} (hh : 0 < h) (hb : h + 1 < b)
+private theorem not_isBhSet_insert_of_lt_third {h b : ℕ} (hb : h + 1 < b)
     (hlt : b < h ^ 2 + h + 1) : ¬ IsBhSet (insert b ({0, 1, h + 1} : Set ℕ)) h := by
+  have hh : 0 < h := by
+    rcases Nat.eq_zero_or_pos h with rfl | hpos
+    · simp at hlt
+      omega
+    · exact hpos
   let q := b / (h + 1)
   let r := b % (h + 1)
   have heq : r + q * (h + 1) = b := by
@@ -608,7 +631,7 @@ theorem isFourthGreedyBh_fourthValue
     · simp; omega
     · simp
   · intro b hb hlt
-    exact not_isBhSet_insert_of_lt_third hh (hb _ (by simp)) hlt
+    exact not_isBhSet_insert_of_lt_third (hb _ (by simp)) hlt
   · intro b hb hlt
     exact not_isBhSet_insert_of_lt_fourthValue hh (hb _ (by simp)) hlt
 

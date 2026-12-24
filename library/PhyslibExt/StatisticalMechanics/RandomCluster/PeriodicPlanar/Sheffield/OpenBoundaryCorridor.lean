@@ -246,10 +246,7 @@ lemma PeriodicPlaneEmbedding.exists_finite_infiniteOpenBoundaryConnection_gt
       (S : Set V) ⊆ E.rightHalfPlaneVertices R ∧
       1 - epsilon < mu.real
         (E.infiniteOpenBoundaryConnection r (S : Set V)) := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hsq := (P.orbitBoxHitsInfinite_real_tendsto_one mu hexists).pow 2
   have hev : ∀ᶠ N in atTop,
       1 - epsilon < (mu.real (P.orbitBoxHitsInfinite N)) ^ 2 :=

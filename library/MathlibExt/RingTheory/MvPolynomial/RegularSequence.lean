@@ -23,7 +23,7 @@ The ambient variable type need not be finite.
 ## Historical implementation credit
 
 The original weak-coordinate regularity proof and its helper were implemented
-with the recorded credit to @toskua and Avocado. That implementation is
+with the recorded credit to @toskua. That implementation is
 preserved unchanged in `isWeaklyRegular_X_of_injective`; the full regularity
 theorem below reuses it.
 

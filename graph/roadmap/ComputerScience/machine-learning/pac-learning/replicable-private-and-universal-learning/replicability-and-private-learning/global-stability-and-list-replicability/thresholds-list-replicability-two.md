@@ -8,7 +8,7 @@ For the $t$ thresholds $\tau_1, \dots, \tau_t$, a deterministic proper rule outp
 
 ## Depends on
 
-- [Global stability and list replicability of learning rules](global-stability-and-list-replicability.md)
+- [List replicability number](list-replicability-number.md)
 - [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
 
 ## Proof depends on

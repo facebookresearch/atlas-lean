@@ -74,7 +74,8 @@ private theorem exists_mostGeneral_restorer {Γ : Ctx B} {s r₀ : Subst B}
       simpa only [ρ, dite_eq_left h, Term.subst_var, q, ite_eq_left h.choose_spec.1] using
         hchosen.symm
     · have hy : y + above Γ.ftv ∉ Γ.ftv := fun hm ↦
-        (Nat.not_lt_of_ge (Nat.le_add_left _ _)) (lt_above hm)
+        (Nat.not_lt_of_ge (Nat.le_add_left _ _))
+          (Nat.lt_succ_of_le (Finset.le_sup (f := id) hm))
       simp [ρ, h, q, hy]
 
 /-- A substitution fixing the context's free variables can only specialize a generalized type. -/
@@ -99,7 +100,8 @@ of the completeness of Algorithm W). -/
 theorem exists_isPrincipalScheme {Γ : Ctx B} {e : Expr}
     (h : ∃ σ, HasScheme Γ e σ) : ∃ σ₀, IsPrincipalScheme Γ e σ₀ := by
   classical
-  have hfresh : ∀ x ∈ Γ.ftv, x < above Γ.ftv := fun _ hx ↦ lt_above hx
+  have hfresh : ∀ x ∈ Γ.ftv, x < above Γ.ftv :=
+    fun _ hx ↦ Nat.lt_succ_of_le (Finset.le_sup (f := id) hx)
   obtain ⟨s, τ, n', hW, r₀, hr₀⟩ :=
     (exists_hasType_iff_W_restores hfresh).mp (exists_hasScheme_iff.mp h)
   obtain ⟨ρ, hρ, hfactor⟩ := exists_mostGeneral_restorer hr₀

@@ -21,7 +21,14 @@ Its only periodic solutions are the two constant ones, $(x(t),y(t))=(0,0)$ and $
 
 ## Expansion
 
-Attach the Bendixson–Dulac test allowing divergence to vanish on a line, the simple connectivity of the plane, and the positivity of the exponential used in Lebl, §8.4, Theorem 8.4.2 and Example 8.4.3, p. 376.
+- Prove that the critical points of the system are exactly $(0,0)$ and $(0,-1)$ (Lebl, 2026, version 6.11, Section 8.2, Example 8.2.2, p. 359).
+- Prove that for each critical point the constant function with that value is a solution (used without proof in Lebl, 2026, version 6.11, Section 8.4, paragraph after Example 8.4.3, p. 376).
+- Prove that the value of every constant solution is a critical point (not covered in Lebl, 2026, version 6.11, Section 8.4).
+- Prove that the divergence of the vector field $(y+y^2e^x,\,x)$ is $y^2e^x$ (Lebl, 2026, version 6.11, Section 8.4, Example 8.4.3, p. 376).
+- Prove that $y^2e^x>0$ at every point of the plane off the line $y=0$ (stated without proof in Lebl, 2026, version 6.11, Section 8.4, Example 8.4.3, p. 376).
+- Prove the Bendixson–Dulac theorem: if $R$ is a simply connected region and the divergence of the vector field is positive on $R$ except on isolated points or curves, or negative on $R$ except on isolated points or curves, then the system has no closed trajectory in $R$ (stated without proof in Lebl, 2026, version 6.11, Section 8.4, Theorem 8.4.2, p. 376).
+- Prove that the plane is simply connected (stated without proof in Lebl, 2026, version 6.11, Section 8.4, Example 8.4.3, p. 376).
+- Prove that a nonconstant periodic solution has a closed trajectory (stated without proof in Lebl, 2026, version 6.11, Section 8.4, paragraph after Example 8.4.3, p. 376).
 
 ## Related topics
 

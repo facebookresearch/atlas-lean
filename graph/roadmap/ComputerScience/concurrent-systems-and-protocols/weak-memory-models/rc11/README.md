@@ -2,7 +2,11 @@
 
 The axiomatic C11 concurrency model and its repair RC11 by Lahav, Vafeiadis, Kang, Hur and Dreyer: consistent executions and program outcomes, its relation to the C11 coherence and SC axioms, data-race freedom, SC fences, and sound compilation to x86-TSO.
 
-- [The axiomatic C11 concurrency model](the-axiomatic-c11-concurrency-model.md)
+- [C11 executions and event labels](c11-executions.md)
+- [C11 candidate executions and well-formed witnesses](c11-candidate-executions.md)
+- [Synchronization and visibility in C11](c11-synchronization-and-visibility.md)
+- [Consistency of C11 candidate executions](c11-consistency.md)
+- [Data races and allowed executions in C11](c11-allowed-executions.md)
 - [RC11-consistent executions](rc11-consistent-executions.md)
 - [RC11 without mixed SC accesses gives the C11 guarantee](rc11-without-mixed-sc-accesses-gives-the-c11-guarantee.md)
 - [The RC11 SC condition as a total order on SC events](the-rc11-sc-condition-as-a-total-order.md)

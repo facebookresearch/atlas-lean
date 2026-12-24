@@ -15,6 +15,7 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Meromorphic.NormalForm
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Zeros
+import MathlibExt.Analysis.SpecialFunctions.Elliptic.LatticeUnits
 
 /-!
 # Abel's theorem on a complex torus
@@ -65,6 +66,8 @@ of automorphy of this exponential gives `∑ a - ∑ b ∈ Λ`. The degree part 
 * Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
+open PeriodPair (ω₁_ne_zero)
+
 @[expose] public section
 
 open Complex Filter Topology
@@ -75,8 +78,6 @@ namespace PeriodPair
 namespace AbelTheorem
 
 variable (L : PeriodPair)
-
-private theorem ω₁_ne_zero : L.ω₁ ≠ 0 := by simpa using L.indep.ne_zero 0
 
 private theorem im_ω₂_div_ω₁_ne_zero : (L.ω₂ / L.ω₁).im ≠ 0 := by
   intro h

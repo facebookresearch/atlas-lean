@@ -20,14 +20,14 @@ open MeasureTheory Real Finset
 probability, starting at index zero. Write $L(i)=\lfloor\log_2(i+1)\rfloor$ and let the
 information-content CDF $F(t)$ be the mass of symbols with probability at least $2^{-t}$.
 For every real $k\ge0$ and $s>0$, $F(k)\le\Pr[L\le k]\le F(k+s)+2^{1-s}$. Zero-mass
-symbols do not satisfy either positive mass threshold. The positive slack is retained as in
-the source; the bound does not require strict positivity.
+symbols do not satisfy either positive mass threshold. The source states positive slack $s > 0$;
+allowing arbitrary real $s$ is derived here.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §10.1, Theorem 10.4, pp. 200–201; the rank length is Theorem 10.2(1).
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem rank_length_information_tails (p : PMF ℕ) (hp : Antitone p) {k s : ℝ}
-    (hk : 0 ≤ k) (_hs : 0 < s) :
+    (hk : 0 ≤ k) :
     let F := fun t : ℝ => p.toMeasure.real {i | (2:ℝ) ^ (-t) ≤ (p i).toReal}
     let G := p.toMeasure.real {i | (Nat.log 2 (i+1) : ℝ) ≤ k}
     F k ≤ G ∧ G ≤ F (k+s) + (2:ℝ) ^ (1-s) := by

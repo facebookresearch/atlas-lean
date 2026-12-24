@@ -122,7 +122,7 @@ Source: introduced here for arbitrary functions using the lower integral. For th
 definition for locally integrable functions, see Swarnendu Sil, *Singular Integrals and Lᵖ
 Estimates*, §2.3, Definition 22 (stated with centred cubes) and the remark after it (centred
 balls), p. 20 (NCM Workshop, 2024). See also R. F. Bass, *Real Analysis for Graduate Students*,
-v5.0, §14.1, p. 123.
+v5.0, §14.1, p. 123 (not read; unverified).
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def hlMaximal (h : ℝ → ℝ) (b : ℝ) : ℝ≥0∞ :=
   ⨆ (t : ℝ) (_ : 0 < t), ENNReal.ofReal (2 * t)⁻¹ * ∫⁻ y in Ioo (b - t) (b + t), ‖h y‖ₑ
@@ -244,7 +244,7 @@ $h^*$ is the Hardy–Littlewood maximal function
 $h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|$, with values in $[0, \infty]$.
 
 Source: the bound with constant $3$ is proved here. See also R. F. Bass, *Real Analysis for
-Graduate Students*, v5.0, Theorem 14.2, p. 124.
+Graduate Students*, v5.0, Theorem 14.2, p. 124 (not read; unverified).
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem volume_setOf_lt_hlMaximal_le {h : ℝ → ℝ} (hh : Integrable h) {c : ℝ} (hc : 0 < c) :
     volume {b | ENNReal.ofReal c < hlMaximal h b} ≤ ENNReal.ofReal (3 / c * ∫ y, |h y|) := by

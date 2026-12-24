@@ -26,7 +26,7 @@ separated according to $\tau$.
 ## Depends on
 
 - [Admissible representations for a regular ring of periods](admissible-representations.md), for $B$-admissibility
-- [Cyclotomic character and Tate twists](../../cyclotomic-character-and-tate-twists.md), for $C(i)$
+- [Cyclotomic character and Tate twists](../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $C(i)$
 
 ## Proof depends on
 

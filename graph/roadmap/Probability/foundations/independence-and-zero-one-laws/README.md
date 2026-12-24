@@ -10,3 +10,6 @@ Independent events and random variables, functions of disjoint blocks, product a
 - [Measurable functions of disjoint blocks preserve mutual independence](i-indep-fun-block-functions.md)
 - [The longest head run in fair coin flips](longest-head-run/README.md)
 - [Independence of events on disjoint coordinate blocks](product-blocks/README.md)
+- [Independence from factorization of bounded continuous tests](independence-from-factorization-of-bounded-conti/README.md)
+- [Independence and positive L¹ norm force unit mass](independence-and-positive-l-norm-force-unit-mass/README.md)
+- [The integral of a product of independent functions](the-integral-of-a-product-of-independent-functio/README.md)

@@ -60,15 +60,18 @@ private theorem card_ge_of_four_sum_rows {a : Fin 5 → ℤ} (ha : StrictMono a)
 
 /-- **Restricted signed fourfold sumsets when no gap equals twice the least element, the first and
 third gaps agree, and the last two gaps sum to twice the least element.** Let
-$a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let $A = \{a_1, \ldots, a_5\}$ and let
+$a_1 < a_2 < a_3 < a_4 < a_5$ be integers, let $A = \{a_1, \ldots, a_5\}$ and let
 $4^{\wedge}_{\pm} A$ be the restricted signed sumset of $A$. If none of the four gaps
 $a_{i+1} - a_i$ ($1 \le i \le 4$) equals $2a_1$, $a_4 - a_3 = a_2 - a_1$ and
 $a_5 - a_3 = 2a_1$, then $|4^{\wedge}_{\pm} A| \ge 26$.
 
+The last condition and $a_3 < a_5$ force $a_1 > 0$, which the source assumes; this is derived
+here.
+
 Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
 Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Lemma 8. -/
 public theorem card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_eq
-    (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
+    (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hnone : ∀ i : Fin 4, a i.succ - a i.castSucc ≠ 2 * a 0)
     (heq : a 3 - a 2 = a 1 - a 0) (hsum : a 4 - a 2 = 2 * a 0) :
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
@@ -76,6 +79,8 @@ public theorem card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_eq
   have ha12 : a 1 < a 2 := ha (by decide)
   have ha23 : a 2 < a 3 := ha (by decide)
   have ha34 : a 3 < a 4 := ha (by decide)
+  -- Positivity of the least element follows from `a 2 < a 4` and `hsum`.
+  have hpos : 0 < a 0 := by omega
   have hmiddle : a 2 - a 1 ≠ 2 * a 0 := hnone 1
   -- Each list is ordered by increasing sum; the columns follow the ordering of `a`.
   let rows : List (Fin 5 → ℤ) := if a 2 - a 1 < 2 * a 0 then
@@ -320,7 +325,7 @@ public theorem card_restrictedSignedSumset_four_ge_of_no_regular_gap
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
   by_cases heq : a 3 - a 2 = a 1 - a 0
   · by_cases hsum : a 4 - a 2 = 2 * a 0
-    · exact card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_eq a ha hpos hnone heq hsum
+    · exact card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_eq a ha hnone heq hsum
     · exact card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_ne a ha hpos hnone heq hsum
   · exact card_restrictedSignedSumset_four_ge_of_unequal_outer_gaps a ha hpos hnone heq
 

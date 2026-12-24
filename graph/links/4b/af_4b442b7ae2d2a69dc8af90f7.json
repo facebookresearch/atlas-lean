@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/lexicographic-order-type-eta.md"}], "id": "af_4b442b7ae2d2a69dc8af90f7", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_hasLexOrderTypeEta"}}]}

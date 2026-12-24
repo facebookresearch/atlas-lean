@@ -858,22 +858,19 @@ private theorem RefinedData.toPartition_bijective (n l k : ℕ) (hk : 2 ≤ k) :
       have h2 : u - l + (v - u) + l = v := by omega
       rw [h1, h2]
 
--- The source states the identity for `n ≥ ℓ + 1`; the bijection does not need this bound.
-set_option linter.unusedVariables false in
 /-- **Partitions with a fixed number of large parts and refined Schreier sets.** Let $n$,
-$\ell$ and $k$ be natural numbers with $n \ge \ell + 1$ and $k \ge 2$. Let $F_{n,\ell}$ be the
+$\ell$ and $k$ be natural numbers with $k \ge 2$. Let $F_{n,\ell}$ be the
 family of finite sets $A$ of natural numbers such that $A$ has largest element $n + 1$ and at
 least three elements, $A$ is sparse (the differences of consecutive elements, in increasing
 order, are non-decreasing) and $\ell$-strong Schreier ($\ell|A| + 1 \le a + \ell$ for every
 $a \in A$), and the second and third largest elements $b > a$ of $A$ satisfy
 $n + 1 + a = 2b$. Then the number $|E_{n,\ell+1,k}|$ of partitions of $n$ into exactly $k$
 parts, all at least $\ell + 1$, equals the number $|F_{n,\ell,k+1}|$ of sets in $F_{n,\ell}$
-with exactly $k + 1$ elements.
+with exactly $k + 1$ elements. The identity is derived here also for $n \le \ell$.
 
 Source: Kevin Beanland and Hùng Việt Chu, "On Schreier-Type
 Sets, Partitions, and Compositions", Corollary 12. -/
-theorem partitionMinPartExactCount_eq_refined (n l k : ℕ)
-    (hn : l + 1 ≤ n) (hk : 2 ≤ k) :
+theorem partitionMinPartExactCount_eq_refined (n l k : ℕ) (hk : 2 ≤ k) :
     partitionMinPartExactCount n (l + 1) k =
       refinedSchreierCardCount n l (k + 1) := by
   rw [refinedSchreierCardCount_eq_card_filter]
@@ -972,7 +969,7 @@ theorem partitionMinPartCount_eq_refined_add_one (n l : ℕ)
       rw [Finset.mem_Icc] at hj
       exact ⟨j - 1, Finset.mem_Icc.mpr (by omega), by omega⟩
     · intro k hk
-      exact partitionMinPartExactCount_eq_refined n l k hn (Finset.mem_Icc.mp hk).1
+      exact partitionMinPartExactCount_eq_refined n l k (Finset.mem_Icc.mp hk).1
   rw [hp, Finset.sum_insert (by simp), partitionMinPartExactCount_one n l hn, hsum, hf, add_comm]
 
 /-! ### Strongly sparse sets and partitions into distinct parts -/

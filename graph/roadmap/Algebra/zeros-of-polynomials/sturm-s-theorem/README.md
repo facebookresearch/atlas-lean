@@ -13,3 +13,7 @@ A sequence of signed remainders can start from any two polynomials over a field.
 - [Number of sign changes in a list of reals](sign-changes.md)
 - [Sturm sign-variation function](sigma.md)
 - [Sturm's theorem](sturm.md)
+
+## Cauchy index on an interval
+
+- [The Cauchy index from endpoint signs of a Sturm chain](cauchy-index-from-endpoint-signs-of-a-sturm-chain.md)

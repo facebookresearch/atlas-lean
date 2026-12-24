@@ -135,7 +135,7 @@ public theorem accessibility_degree_growth_bound (r : ℕ) (D : Set ℕ)
       rw [Int.fract_eq_self.mpr ⟨hαpos.le.trans hl, hu.trans_lt hU₁⟩]
       exact ⟨(min_le_left ..).trans hl, hu⟩
   obtain ⟨c, hc⟩ := coloring_avoids_diffsequence_of_fractional_bounds r (by omega)
-    D d hmono hD hd0 α (min α ε) (lt_min hαpos hε) hfrac
+    D d hD α (min α ε) (lt_min hαpos hε) hfrac
   exact fun h => hc ((isRAccessible_iff r D).1 h |>.2.2 c _ (Nat.le_add_left 1 _))
 
 end MetaMathlibExt

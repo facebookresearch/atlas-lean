@@ -1,6 +1,6 @@
 # Primitive prime divisors of $a^n - 1$ are $1$ modulo $n$
 
-Let $a \ge 2$ and $n \ge 2$ be
+Let $a$ and $n \ge 2$ be
 natural numbers, and let $p$ be a primitive prime divisor of the integer sequence $m \mapsto
 a^m - 1$ at index $n$, that is, a prime that divides $a^n - 1$ and divides no $a^m - 1$ with
 $1 \le m < n$. Then $p \equiv 1 \pmod n$.
@@ -11,4 +11,4 @@ Bang–Zsigmondy theorem.
 
 ## Sources
 
-- Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*, Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 4 (`jis-2025-25.4.5-lem-4`), quoting Bang.
+- Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*, Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 4, quoting Bang. The source assumes $a \ge 2$; the cases $a = 0, 1$ (which have no primitive prime divisor at $n \ge 2$) are derived here.

@@ -15,7 +15,6 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.BurtonKe
 # Tests for `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.BurtonKeaneAttachment`
 
 * `bka_three_independent_axis_neighbours` for the three axes of `ℤ³`;
-* `bka_corridor_refl` with the empty corridor;
 * `bka_residue_iff_corridorConfinement` and `bka_disjointRouting_of_mergeFree` in conditional
   form.
 -/
@@ -34,7 +33,7 @@ example := bka_three_independent_axis_neighbours (d := 3) (j₁ := 0) (j₂ := 1
 
 -- A site reaches itself through the empty corridor.
 example : Relation.ReflTransGen (CorridorStep (∅ : Finset (Sym2 (Site 2)))) 0 0 :=
-  bka_corridor_refl ∅ 0
+  Relation.ReflTransGen.refl
 
 -- The distinct-clusters residue is corridor confinement.
 example {d : ℕ} (ω : ConfigSpace (Sym2 (Site d))) (h : bka_CorridorConfinement ω) :

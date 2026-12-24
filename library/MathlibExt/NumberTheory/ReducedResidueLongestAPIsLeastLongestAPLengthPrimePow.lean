@@ -73,7 +73,7 @@ private theorem upper_bound (m : ℤ) {p t : ℕ} (hp : p.Prime) (ht : 1 ≤ t) 
   · have hs : s ≤ longestAPLengthWithDiff m (p ^ (t + 1)) d :=
       le_csSup ⟨p ^ (t + 1), fun _ ⟨_, hterm⟩ => apLength_le hd hterm⟩ ⟨b, hmem⟩
     have hprime := longestAPLengthWithDiff_le_prime_sub_one m (n := p ^ (t + 1)) (d := d)
-      (p := p) (one_lt_pow' hp.one_lt (by omega)) hd hp (dvd_pow_self p (by omega)) hdiv
+      (p := p) hp (dvd_pow_self p (by omega)) hdiv
     have hsub : p - 1 ≤ p ^ t := (Nat.sub_le _ _).trans (le_self_pow hp.one_le (by omega))
     exact hs.trans (hprime.trans hsub)
 

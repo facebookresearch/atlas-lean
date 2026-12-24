@@ -13,17 +13,9 @@ In contrast, model checking CCTL$_{\pm 1}$, with diagonal constraints but no Boo
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-
-## Expansion
-
-The proof reduces the halting problem of a two-counter machine $M$ with counters $C$, $D$ and instructions $I_1, \ldots, I_n$: increments $\langle X{+}{+}, j\rangle$, tests $\langle \text{if } X = 0 \text{ then } j \text{ else } X{-}{-}, k\rangle$, and halt. The Kripke structure $S_M$ has a state $q_i$ per instruction; an increment of $X$ is labeled $X^{+}$ and goes to $q_j$; a test has a branch through a state $r_i$ labeled $X^{-}$ to $q_k$ and a branch through states $s_i$, $t_i$ labeled $X^{\bar 0}$ and $X^{0}$ to $q_j$, and the halt state is labeled $\mathit{halt}$ and carries a self-loop, so that the structure is total. Along a run prefix the value of $X$ is $\sharp X^{+} - \sharp X^{-}$, and the prefix ends in some $s_i$ (a zero test taken) iff $\sharp X^{\bar 0} > \sharp X^{0}$. Then $M$ does not halt iff $q_1 \models \mathsf{EG}_{[C]}\bot$ with
-
-$$
-C = (\sharp\mathit{halt} \ge 1) \vee \bigvee_{X \in \{C, D\}} \Big( (\sharp X^{+} - \sharp X^{-} < 0) \vee (\sharp X^{+} - \sharp X^{-} > 0 \wedge \sharp X^{\bar 0} - \sharp X^{0} > 0) \Big),
-$$
-
-which says that some run never reaches a prefix that halts or simulates $M$ wrongly (more decrements than increments, or a zero test taken while the counter is positive).
+- [Two-counter nonhalting reduces to avoiding bad prefixes in counting CTL](counter-machine-nonhalting-cctl.md)
 
 ## Sources
 

@@ -34,18 +34,17 @@ set_option autoImplicit false
 
 namespace MetaMathlibExt
 
--- Keep the source's positivity hypothesis on `l`, although the partition argument does not use it.
-set_option linter.unusedVariables false in
-/-- **Vanishing of modular Schur numbers.** Let $m$, $k$ and $l$ be positive integers. The
-generalized Schur number $S_m(k, l)$, the largest $n$ such that $\{1, \dots, n\}$ admits a
-partition into $k$ classes that are $l$-sum-free modulo $m$, equals $0$ if and only if
-$l \equiv 1 \pmod{m}$.
+/-- **Vanishing of modular Schur numbers.** Let $m$ and $k$ be positive integers and $l$ a
+natural number. The generalized Schur number $S_m(k, l)$, the largest $n$ such that
+$\{1, \dots, n\}$ admits a partition into $k$ classes that are $l$-sum-free modulo $m$, equals
+$0$ if and only if $l \equiv 1 \pmod{m}$.
 
 Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
 Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Corollary 2
-(`integers-2025-A62-cor-2`). -/
-public theorem modularSchurNumber_eq_zero_iff (m k l : ℕ) (hm : 0 < m) (hk : 0 < k)
-    (hl : 0 < l) : modularSchurNumber m k l = 0 ↔ l ≡ 1 [MOD m] := by
+(`integers-2025-A62-cor-2`).
+The source assumes $l \ge 1$; the case $l = 0$ is derived here. -/
+public theorem modularSchurNumber_eq_zero_iff (m k l : ℕ) (hm : 0 < m) (hk : 0 < k) :
+    modularSchurNumber m k l = 0 ↔ l ≡ 1 [MOD m] := by
   constructor
   · intro hz
     by_contra h

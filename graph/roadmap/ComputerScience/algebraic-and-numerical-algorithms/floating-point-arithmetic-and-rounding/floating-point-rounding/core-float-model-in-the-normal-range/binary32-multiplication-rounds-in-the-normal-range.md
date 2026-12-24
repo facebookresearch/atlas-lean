@@ -1,10 +1,10 @@
 # Binary32 multiplication rounds the exact product in the normal range
 
-Let $a$ and $b$ be finite binary32 values, with any encoding including subnormals and signed zeros, representing rationals $x$ and $y$. If $2^{-126} \le |x y| \le (2^{24} - 1)\,2^{104}$, then the binary32 product $a b$ represents $\mathrm{fl}_{24}(x y)$, the rounding of $x y$ to 24 significant bits, to nearest with ties to even.
+Let $a$ and $b$ be finite binary32 values, with any encoding including subnormals and signed zeros, representing rationals $x$ and $y$. If $2^{-126} \le |x y| \le (2^{24} - 1)\,2^{104}$, then the binary32 product $a b$, under the rounding-direction attribute for rounding to nearest with ties to even, represents $\mathrm{fl}_{24}(x y)$, the rounding of $x y$ to 24 significant bits, to nearest with ties to even.
 
 The bounds are the smallest normal and the largest finite binary32 numbers. Subnormal or overflowing results, infinities, NaNs and other rounding modes are outside the statement.
 
-Here multiplication is `Float32.Model.mul` in Lean's core bit model; this is not a hardware-conformance claim.
+Here multiplication is the multiplication of IEEE 754 with a binary32 destination. Boldo, Jeannerod, Melquiond and Muller state that the standard makes addition, subtraction, multiplication and division correctly rounded, each returning its exact result rounded once, with rounding to nearest, ties to even, as the default rounding-direction attribute (Section 2.1) (not read; unverified).
 
 ## Depends on
 
@@ -14,13 +14,12 @@ Here multiplication is `Float32.Model.mul` in Lean's core bit model; this is not
 
 - [Round to nearest, ties to even](../fl.md)
 
-Unfold the core operation and its rounding function. The normal-range bounds exclude exponent capping and special results, leaving the same ties-to-even rounding as $\mathrm{fl}_{24}$.
-
 ## Background
 
-- [Binary64 multiplication rounds the exact product in the normal range](../../float-model/to-rat-mul.md): the same statement for binary64.
+- [Binary64 multiplication rounds the exact product in the normal range](../../float-model/to-rat-mul.md): the corresponding statement for binary64.
+- [IEEE operations agree with rounding in the normal range](../ieee-operations-agree-with-rounding-in-the-normal-range.md): the statement for $+$, $-$, $\times$ and $\div$ in any binary format, rounding to nearest with ties to even, of which this page is the case of multiplication in binary32.
 
 ## Sources
 
-- Lean 4 core library, `Float32.Model` and its `mul` (`Init/Data/Float/Model/Float32.lean`, Lean v4.36.0), with the binary32 format parameters of `Init/Data/Float/Model/Format/Basic.lean`: 24-bit significand including the implicit bit, smallest normal $2^{-126}$, largest finite $(2^{24} - 1)\,2^{104}$.
-- IEEE Std 754-2019, binary32 format.
+- S. Boldo, C.-P. Jeannerod, G. Melquiond and J.-M. Muller, *Floating-point arithmetic*, Acta Numerica 32 (2023), 203–290, Section 2.1, Section 2 after Definition 2.1, and Tables 2.1 and 2.2 (not read; unverified). <https://doi.org/10.1017/s0962492922000101>
+- IEEE Standard for Floating-Point Arithmetic, IEEE Std 754-2019, binary32 format (not read; unverified). <https://doi.org/10.1109/IEEESTD.2019.8766229>

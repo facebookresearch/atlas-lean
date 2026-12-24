@@ -201,10 +201,11 @@ draws from the finite set of cells `ι` with `P(X k = i) = p i` for every draw `
 count vector `i ↦ #{k < n | X k = i}` of the first `n` draws has the multinomial law:
 `P(counts = x) = multinomialReal n p x = n! / ∏ᵢ xᵢ! · ∏ᵢ pᵢ ^ xᵢ` if `∑ᵢ xᵢ = n`, and `0`
 otherwise. -/
-theorem measureReal_counts_eq_multinomialReal [IsProbabilityMeasure μ] {X : ℕ → Ω → ι}
+theorem measureReal_counts_eq_multinomialReal {X : ℕ → Ω → ι}
     {p : ι → ℝ} (hXm : ∀ k, Measurable (X k)) (hind : iIndepFun X μ)
     (hX : ∀ k i, μ.real {ω | X k ω = i} = p i) (n : ℕ) (x : ι → ℕ) :
     μ.real {ω | ∀ i, #{k ∈ range n | X k ω = i} = x i} = multinomialReal n p x := by
+  have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
   induction n generalizing x with
   | zero =>
     by_cases hx : x = 0
@@ -285,13 +286,14 @@ theorem measureReal_counts_eq_multinomialReal [IsProbabilityMeasure μ] {X : ℕ
 `measureReal_counts_eq_multinomialReal`, the count vector `i ↦ #{k < n | X k = i}` has law
 `multinomial n p` (the PMF of the merged `Distributions.Multinomial`). The probability-vector
 conditions `hp₀`, `hp₁` are needed only to form that PMF. -/
-theorem hasLaw_counts_multinomial [IsProbabilityMeasure μ] {X : ℕ → Ω → ι} {p : ι → ℝ}
+theorem hasLaw_counts_multinomial {X : ℕ → Ω → ι} {p : ι → ℝ}
     (hXm : ∀ k, Measurable (X k)) (hind : iIndepFun X μ)
     (hX : ∀ k i, μ.real {ω | X k ω = i} = p i) (hp₀ : ∀ i, 0 ≤ p i) (hp₁ : ∑ i, p i = 1)
     (n : ℕ) :
     HasLaw (fun ω i => #{k ∈ range n | X k ω = i}) (multinomial n p hp₀ hp₁).toMeasure μ where
   aemeasurable := (measurable_counts hXm n).aemeasurable
   map_eq := by
+    have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
     refine Measure.ext_of_measureReal_singleton fun x => ?_
     have hpre : (fun ω i => #{k ∈ range n | X k ω = i}) ⁻¹' {x} =
         {ω | ∀ i, #{k ∈ range n | X k ω = i} = x i} := by
@@ -306,13 +308,14 @@ theorem hasLaw_counts_multinomial [IsProbabilityMeasure μ] {X : ℕ → Ω → 
 genotypes in `Fin 3` (the cells `AA`, `AB`, `BB`) with genotype frequencies
 `P(G k = j) = p j`. Then for a sample of `n = a + b + c` individuals,
 `P(n_AA = a, n_AB = b, n_BB = c) = n! / (a! b! c!) · p₀^a p₁^b p₂^c`. -/
-theorem measureReal_genotypeCounts_eq [IsProbabilityMeasure μ] {G : ℕ → Ω → Fin 3}
+theorem measureReal_genotypeCounts_eq {G : ℕ → Ω → Fin 3}
     {p : Fin 3 → ℝ} (hGm : ∀ k, Measurable (G k)) (hind : iIndepFun G μ)
     (hG : ∀ k j, μ.real {ω | G k ω = j} = p j) (a b c : ℕ) :
     μ.real {ω | #{k ∈ range (a + b + c) | G k ω = 0} = a ∧
         #{k ∈ range (a + b + c) | G k ω = 1} = b ∧ #{k ∈ range (a + b + c) | G k ω = 2} = c} =
       ((a + b + c).factorial : ℝ) / (a.factorial * b.factorial * c.factorial) *
         (p 0 ^ a * p 1 ^ b * p 2 ^ c) := by
+  have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
   have hset : {ω | #{k ∈ range (a + b + c) | G k ω = 0} = a ∧
         #{k ∈ range (a + b + c) | G k ω = 1} = b ∧ #{k ∈ range (a + b + c) | G k ω = 2} = c} =
       {ω | ∀ j, #{k ∈ range (a + b + c) | G k ω = j} = ![a, b, c] j} := by
@@ -327,12 +330,13 @@ omit [DecidableEq ι] in
 /-- **Lumping cells.** Merging the cells of `ι` along a map `f : ι → κ` turns the cell counts of
 `n` i.i.d. draws into the multinomial counts with the merged probabilities
 `q j = ∑_{i : f i = j} p i`: `P(#{k < n | f (X k) = j} = y j ∀ j) = multinomialReal n q y`. -/
-theorem measureReal_lumpedCounts_eq_multinomialReal [IsProbabilityMeasure μ] {κ : Type*}
+theorem measureReal_lumpedCounts_eq_multinomialReal {κ : Type*}
     [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] [MeasurableSingletonClass κ]
     {X : ℕ → Ω → ι} {p : ι → ℝ} (hXm : ∀ k, Measurable (X k)) (hind : iIndepFun X μ)
     (hX : ∀ k i, μ.real {ω | X k ω = i} = p i) (f : ι → κ) (n : ℕ) (y : κ → ℕ) :
     μ.real {ω | ∀ j, #{k ∈ range n | f (X k ω) = j} = y j} =
       multinomialReal n (fun j => ∑ i with f i = j, p i) y := by
+  have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
   refine measureReal_counts_eq_multinomialReal (X := fun k ω => f (X k ω))
     (fun k => (measurable_of_countable f).comp (hXm k))
     (hind.comp (fun _ => f) fun _ => measurable_of_countable f) (fun k j => ?_) n y
@@ -432,13 +436,14 @@ omit [Fintype ι] in
 probability), the number landing in `a` is binomial `Bin(d, p a / (p a + p b))`:
 `P(Cₐ = m | Cₐ + C_b = d) = C(d, m) (pₐ / (pₐ + p_b))^m (p_b / (pₐ + p_b))^(d - m)`.
 This is the conditional law on which the McNemar and TDT exact tests condition. -/
-theorem cond_measureReal_counts_eq_binomial [Finite ι] [IsProbabilityMeasure μ] {X : ℕ → Ω → ι}
+theorem cond_measureReal_counts_eq_binomial [Finite ι] {X : ℕ → Ω → ι}
     {p : ι → ℝ} (hXm : ∀ k, Measurable (X k)) (hind : iIndepFun X μ)
     (hX : ∀ k i, μ.real {ω | X k ω = i} = p i) {a b : ι} (hab : a ≠ b) {n d : ℕ}
     (hd : μ {ω | #{k ∈ range n | X k ω = a} + #{k ∈ range n | X k ω = b} = d} ≠ 0) (m : ℕ) :
     (μ[|{ω | #{k ∈ range n | X k ω = a} + #{k ∈ range n | X k ω = b} = d}]).real
         {ω | #{k ∈ range n | X k ω = a} = m} =
       (d.choose m : ℝ) * (p a / (p a + p b)) ^ m * (p b / (p a + p b)) ^ (d - m) := by
+  have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
   have := Fintype.ofFinite ι
   set Ca : Ω → ℕ := fun ω => #{k ∈ range n | X k ω = a} with hCa
   set Cb : Ω → ℕ := fun ω => #{k ∈ range n | X k ω = b} with hCb
@@ -537,7 +542,7 @@ homogeneity, or the TDT null of no transmission distortion) with `pₐ > 0` this
 `d = 0` and the stated law is `Bin(0, 0)`, equal to `Bin(0, 1/2)` as a measure but not
 syntactically. The nonnegativity `hp₀` is needed only to form the success probability in
 `[0, 1]`. -/
-theorem hasLaw_cond_counts_binomial [Finite ι] [IsProbabilityMeasure μ] {X : ℕ → Ω → ι} {p : ι → ℝ}
+theorem hasLaw_cond_counts_binomial [Finite ι] {X : ℕ → Ω → ι} {p : ι → ℝ}
     (hXm : ∀ k, Measurable (X k)) (hind : iIndepFun X μ)
     (hX : ∀ k i, μ.real {ω | X k ω = i} = p i) (hp₀ : ∀ i, 0 ≤ p i) {a b : ι} (hab : a ≠ b)
     {n d : ℕ}
@@ -548,6 +553,7 @@ theorem hasLaw_cond_counts_binomial [Finite ι] [IsProbabilityMeasure μ] {X : �
       (μ[|{ω | #{k ∈ range n | X k ω = a} + #{k ∈ range n | X k ω = b} = d}]) where
   aemeasurable := ((measurable_pi_apply a).comp (measurable_counts hXm n)).aemeasurable
   map_eq := by
+    have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
     have := Fintype.ofFinite ι
     have hCam : Measurable fun ω => #{k ∈ range n | X k ω = a} :=
       (measurable_pi_apply a).comp (measurable_counts hXm n)

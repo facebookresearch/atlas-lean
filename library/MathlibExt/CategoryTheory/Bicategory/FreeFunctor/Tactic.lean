@@ -16,7 +16,7 @@ Authors: Yuma Mizuno
 -/
 
 /-
-Author : @toskua, Avocado
+Author : @toskua
 -/
 module
 

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.ComputerScience.MarkovLogicNetwork
+import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Tests for finite relational Markov logic networks
@@ -303,5 +304,41 @@ example : Cslib.MachineLearning.GraphicalModels.GlobalMarkov
   have H := gibbsFactorization_probability arity0 k1 F1 hfree1 w1
   exact Cslib.MachineLearning.GraphicalModels.globalMarkov_of_gibbsFactorization
     H.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+
+/-- In the world where exactly `P₀` holds, the implication fails twice but the closed universal
+formula contributes its negative weight exactly once. -/
+example :
+    let L : Cslib.MachineLearning.GraphicalModels.MarkovLogicNetwork (Fin 2) (Fin 2) arity0 :=
+      ⟨k1, F1, hfree1, w1⟩
+    L.probability x1 = Real.exp (-1) / L.partitionFunction := by
+  intro L
+  have h0 : L.trueGroundings 0 x1 = 0 := by
+    apply Finset.sum_eq_zero
+    intro v _
+    have hn : ¬ (letI := namedStructure arity0 x1; impForm.Realize v) :=
+      fun h => Bool.noConfusion (h rfl)
+    change indicator arity0 impForm v x1 = 0
+    exact ite_eq_right hn
+  have h1 : L.trueGroundings 1 x1 = 1 := by
+    change (∑ v : Fin 0 → Fin 2, indicator arity0 closedForm v x1) = 1
+    rw [Fintype.sum_unique]
+    have ht : (letI := namedStructure arity0 x1; closedForm.Realize (default : Fin 0 → Fin 2)) := by
+      intro c
+      rfl
+    exact ite_eq_left ht
+  rw [probability, worldWeight, Fin.sum_univ_two, h0, h1]
+  simp only [Nat.cast_zero, mul_zero, zero_add, Nat.cast_one, mul_one]
+  rfl
+
+/-- The bundled ground graph and distribution satisfy the Gibbs factorization directly. -/
+example :
+    let L : Cslib.MachineLearning.GraphicalModels.MarkovLogicNetwork (Fin 2) (Fin 2) arity0 :=
+      ⟨k1, F1, hfree1, w1⟩
+    0 < L.partitionFunction ∧
+      Cslib.MachineLearning.GraphicalModels.GibbsFactorization L.graph L.probability := by
+  intro L
+  obtain ⟨_, _, _, _, _, _, _, _, hZ, _, _, _, _, _, _, _, hG⟩ :=
+    gibbsFactorization_probability arity0 L.numVars L.formula L.freeVars L.weight
+  exact ⟨hZ, hG⟩
 
 end CSLibExtTest.ComputerScience.MarkovLogicNetwork

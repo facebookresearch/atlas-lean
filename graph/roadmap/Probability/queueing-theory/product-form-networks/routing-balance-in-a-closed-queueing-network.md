@@ -16,7 +16,7 @@ Equivalently, $\Lambda P=\Lambda$, so a strictly positive solution becomes a sta
 
 ## Proof depends on
 
-- [Stationary law from a return cycle](../../markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/stationary-law-from-a-return-cycle.md): a finite irreducible routing chain has a unique strictly positive stationary probability vector.
+- [Stationary law from a return cycle](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/stationary-law-from-return-cycle.md): a finite irreducible routing chain has a unique strictly positive stationary probability vector.
 
 ## Sources
 

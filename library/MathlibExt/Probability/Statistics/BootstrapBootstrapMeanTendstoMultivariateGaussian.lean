@@ -359,7 +359,7 @@ the covariance matrix of `X₀`. Along almost every sample sequence, as `n, m �
 conditional law of `√m ((1/m) ∑_j X*_j - (1/(n+1)) ∑_{i ≤ n} X_i)` converges weakly to the
 centred normal law with covariance `S`. -/
 public theorem bootstrap_mean_tendsto_multivariateGaussian {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {k : ℕ} {X : ℕ → Ω → EuclideanSpace ℝ (Fin k)}
+    {P : Measure Ω} {k : ℕ} {X : ℕ → Ω → EuclideanSpace ℝ (Fin k)}
     (hmeas : ∀ i, Measurable (X i)) (hindep : iIndepFun X P)
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (hL2 : MemLp (X 0) 2 P) :
     ∀ᵐ ω ∂P, ∀ f : EuclideanSpace ℝ (Fin k) →ᵇ ℝ, Tendsto (fun nm : ℕ × ℕ =>
@@ -370,6 +370,8 @@ public theorem bootstrap_mean_tendsto_multivariateGaussian {Ω : Type*} [Measura
       (𝓝 (∫ x, f x ∂(multivariateGaussian 0
         (Matrix.of fun a b => cov[fun ω => X 0 ω a, fun ω => X 0 ω b; P]))))
     := by
+  -- Mutual independence forces `P` to be a probability measure.
+  have : IsProbabilityMeasure P := hindep.isProbabilityMeasure
   let μ : ProbabilityMeasure (EuclideanSpace ℝ (Fin k)) :=
     ⟨P.map (X 0), inferInstance⟩
   have hlaw : P.map (X 0) = (μ : Measure (EuclideanSpace ℝ (Fin k))) := rfl

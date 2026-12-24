@@ -75,17 +75,17 @@ private theorem not_mersenneEtaCondition_one_of_plus {sm sp : ℕ} (h4 : sp % 4 
   rw [hsign.neg_one_pow] at hplus
   norm_num [mersenne, jacobiSym.one_left] at hplus
 
-set_option linter.unusedVariables false in
 /-- **Condition (etar) fails for some reduced residue when $s_1^+ \equiv 1 \pmod 4$.** Let
-$s_1 \ge 3$ be an integer, let $s_1^-$ and $s_1^+$ be the odd squarefree parts of $s_1 - 2$ and
+$s_1$ be an integer, let $s_1^-$ and $s_1^+$ be the odd squarefree parts of $s_1 - 2$ and
 $s_1 + 2$, and let $\Omega = \Omega(s_1^- s_1^+)$ be the order of $2$ modulo $s_1^- s_1^+$,
 doubled when it is odd. If $s_1^+ \equiv 1 \pmod 4$, then there is a natural number $n$ with
 $1 \le n < \Omega$ and $\gcd(n, \Omega) = 1$ for which condition (etar) for $s_1^-$, $s_1^+$
 and $n$ fails.
 
 Source: E. L. Roettger and H. C. Williams, *Some Remarks Concerning the Lucas-Lehmer Primality
-Test*, Journal of Integer Sequences 28 (2025), Article 25.2.5, Lemma 14. -/
-theorem exists_not_mersenneEtaCondition_of_plus (s₁ : ℤ) (hs₁ : 3 ≤ s₁)
+Test*, Journal of Integer Sequences 28 (2025), Article 25.2.5, Lemma 14,
+stated there for $s_1 \ge 3$; the case $s_1 \le 2$ is derived here. -/
+theorem exists_not_mersenneEtaCondition_of_plus (s₁ : ℤ)
     (sm sp : ℕ) (hsm : IsOddSquarefreePart (s₁ - 2) sm) (hsp : IsOddSquarefreePart (s₁ + 2) sp)
     (h4 : sp % 4 = 1) :
     ∃ n, 1 ≤ n ∧ n < mersenneOmega (sm * sp) ∧ n.Coprime (mersenneOmega (sm * sp)) ∧
@@ -110,16 +110,16 @@ private theorem mersenneEtaCondition_ncard_lt_totient_of_missing {sm sp Ω n : �
     rfl
   exact hRcard ▸ Set.ncard_lt_ncard hAR hRfin
 
-set_option linter.unusedVariables false in
-/-- **Condition (etar) fails for some reduced residue when the seed is odd.** Let $s_1 \ge 3$ be
-an odd integer, let $s_1^-$ and $s_1^+$ be the odd squarefree parts of $s_1 - 2$ and $s_1 + 2$,
+/-- **Condition (etar) fails for some reduced residue when the seed is odd.** Let $s_1$ be an
+odd integer, let $s_1^-$ and $s_1^+$ be the odd squarefree parts of $s_1 - 2$ and $s_1 + 2$,
 and let $\Omega = \Omega(s_1^- s_1^+)$. Then the number of integers $n$ with $1 \le n < \Omega$
 and $\gcd(n, \Omega) = 1$ for which condition (etar) holds for $s_1^-$, $s_1^+$ and $n$ is not
 equal to $\varphi(\Omega)$.
 
 Source: E. L. Roettger and H. C. Williams, *Some Remarks Concerning the Lucas-Lehmer Primality
-Test*, Journal of Integer Sequences 28 (2025), Article 25.2.5, Corollary 16. -/
-theorem mersenneEtaCondition_not_all_of_odd (s₁ : ℤ) (hs₁ : 3 ≤ s₁)
+Test*, Journal of Integer Sequences 28 (2025), Article 25.2.5, Corollary 16,
+stated there for $s_1 \ge 3$; the case $s_1 \le 2$ is derived here. -/
+theorem mersenneEtaCondition_not_all_of_odd (s₁ : ℤ)
     (hodd : Odd s₁) (sm sp : ℕ) (hsm : IsOddSquarefreePart (s₁ - 2) sm)
     (hsp : IsOddSquarefreePart (s₁ + 2) sp) :
     {n | n ∈ Finset.Ico 1 (mersenneOmega (sm * sp)) ∧

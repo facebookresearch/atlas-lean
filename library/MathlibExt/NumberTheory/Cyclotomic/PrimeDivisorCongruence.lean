@@ -23,15 +23,15 @@ namespace MetaMathlibExt
 
 open Polynomial
 
-set_option linter.unusedVariables false in
 /-- **Prime divisors of $\Phi_p(x)$ other than $p$ are $1$ modulo $p$.** Let $\rho$ and $p$ be
-distinct primes, let $x$ be a positive integer, and let $\Phi_p$ be the $p$-th cyclotomic
+distinct primes, let $x$ be an integer, and let $\Phi_p$ be the $p$-th cyclotomic
 polynomial with integer coefficients. If $\rho \mid \Phi_p(x)$, then $\rho \equiv 1 \pmod p$.
 
 Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Proposition 1 (`integers-2026-A95-prop-1`). -/
+Article A95, Proposition 1 (`integers-2026-A95-prop-1`). The source states it for positive integers $x$; the extension to
+every integer $x$ is derived here. -/
 public theorem prime_modEq_one_of_dvd_cyclotomic_eval {ρ p : ℕ} (hρ : ρ.Prime)
-    (hp : p.Prime) (hne : ρ ≠ p) {x : ℤ} (hx : 0 < x)
+    (hp : p.Prime) (hne : ρ ≠ p) {x : ℤ}
     (h : (ρ : ℤ) ∣ (cyclotomic p ℤ).eval x) : Nat.ModEq p ρ 1 := by
   have : Fact ρ.Prime := ⟨hρ⟩
   have : NeZero (p : ZMod ρ) :=
@@ -44,15 +44,14 @@ public theorem prime_modEq_one_of_dvd_cyclotomic_eval {ρ p : ℕ} (hρ : ρ.Pri
   rw [hprim.eq_orderOf]
   exact ZMod.orderOf_dvd_card_sub_one (hprim.ne_zero hp.ne_zero)
 
-set_option linter.unusedVariables false in
-/-- **Divisibility of $x^p - 1$ by $p$.** Let $p$ be a prime, let $x$ be a positive integer, and
+/-- **Divisibility of $x^p - 1$ by $p$.** Let $p$ be a prime, let $x$ be an integer, and
 let $\Phi_p$ be the $p$-th cyclotomic polynomial with integer coefficients. Then
 $p \mid x^p - 1$ if and only if $p \mid x - 1$ and $p \mid \Phi_p(x)$.
 
 Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Lemma 2 (`integers-2026-A95-lem-2`). -/
-public theorem prime_dvd_pow_self_sub_one_iff {p : ℕ} (hp : p.Prime) {x : ℤ}
-    (hx : 0 < x) :
+Article A95, Lemma 2 (`integers-2026-A95-lem-2`). The source states it for positive integers $x$; the extension to
+every integer $x$ is derived here. -/
+public theorem prime_dvd_pow_self_sub_one_iff {p : ℕ} (hp : p.Prime) {x : ℤ} :
     (p : ℤ) ∣ x ^ p - 1 ↔ (p : ℤ) ∣ x - 1 ∧ (p : ℤ) ∣ (cyclotomic p ℤ).eval x := by
   have : Fact p.Prime := ⟨hp⟩
   have hpow : (p : ℤ) ∣ x ^ p - 1 ↔ (p : ℤ) ∣ x - 1 := by

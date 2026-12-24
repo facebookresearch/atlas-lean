@@ -64,10 +64,6 @@ private theorem msb_eq_bitVec {ℓ : ℕ} (hℓ : 0 < ℓ) (a : ℕ) :
   rw [msb_eq_testBit hℓ, BitVec.msb_eq_getLsbD_last]
   rfl
 
-/-- For every width and representative, the low part is strictly less than `2 ^ (ℓ - 1)`. -/
-theorem lowBits_lt (ℓ a : ℕ) : lowBits ℓ a < 2 ^ (ℓ - 1) :=
-  Nat.mod_lt _ (Nat.two_pow_pos _)
-
 private theorem mod_low (ℓ a : ℕ) : a % 2 ^ ℓ % 2 ^ (ℓ - 1) = lowBits ℓ a :=
   Nat.mod_mod_of_dvd a (Nat.pow_dvd_pow 2 (Nat.sub_le ℓ 1))
 
@@ -88,14 +84,14 @@ theorem residue_eq_msb_add_lowBits {ℓ : ℕ} (hℓ : 0 < ℓ) (a : ℕ) :
 theorem comparison_inputs_lt (ℓ a₀ a₁ : ℕ) :
     2 ^ (ℓ - 1) - 1 - lowBits ℓ a₀ < 2 ^ (ℓ - 1) ∧ lowBits ℓ a₁ < 2 ^ (ℓ - 1) := by
   have := Nat.two_pow_pos (ℓ - 1)
-  exact ⟨by omega, lowBits_lt ℓ a₁⟩
+  exact ⟨by omega, Nat.mod_lt _ (Nat.two_pow_pos _)⟩
 
 /-- For any two representatives, the low-part sum exceeds the largest `ℓ - 1` bit value
 iff party one's low part exceeds the complement of party zero's low part. -/
 theorem carry_iff_comparison (ℓ a₀ a₁ : ℕ) :
     2 ^ (ℓ - 1) - 1 < lowBits ℓ a₀ + lowBits ℓ a₁ ↔
       2 ^ (ℓ - 1) - 1 - lowBits ℓ a₀ < lowBits ℓ a₁ := by
-  have := lowBits_lt ℓ a₀
+  have : lowBits ℓ a₀ < 2 ^ (ℓ - 1) := Nat.mod_lt _ (Nat.two_pow_pos _)
   omega
 
 private theorem bitVec_carry_eq (ℓ a₀ a₁ : ℕ) :

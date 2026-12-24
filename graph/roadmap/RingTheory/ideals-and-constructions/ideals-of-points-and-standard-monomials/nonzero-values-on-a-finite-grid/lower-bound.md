@@ -17,16 +17,21 @@ Here $f\ne 0$ is a condition on the formal polynomial. The minimum is over integ
 - [Regular functions](../../../../Algebra/polynomials/polynomial-maps-between-affine-spaces/regular-function.md), for multivariate formal polynomials, taking one output coordinate.
 - [Evaluation of a regular function at a point](../../../../Algebra/polynomials/polynomial-maps-between-affine-spaces/aeval.md), for evaluation by substituting a point.
 - [Nonzero zero divisors](../../zero-divisor-graph/vertex.md), for the zero divisors excluded by the difference condition.
+- [The product minimum with lower and upper bounds](prefilled-product-minimum.md)
 
 ## Proof depends on
 
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for treating a polynomial as univariate in one coordinate.
 - In §3.2 (v2, p. 8), division by a monic linear factor and cancellation of differences at the remaining roots bound the number of roots in one coordinate set, without assuming the whole ring is a domain.
 - The induction in §3.2 applies the bound to the leading coefficient in the last variable and counts nonzero evaluations on the corresponding fibers. Lemma 2.4 (v2, p. 6) compares the restricted product minimum on those fibers with the minimum for the full grid.
+- [Fixing the last entry bounds the product minimum](fixing-the-last-entry.md)
+- [The root bound for a set with cancellable differences](root-bound-with-cancellable-differences.md)
+- [Counting nonzero values on fibers with a nonzero leading coefficient](nonzero-values-on-leading-coefficient-fibers.md)
 
 ## Expansion
 
-Formalize the lower bound of Bishnoi–Clark–Potukuchi–Schmitt, Theorem 1.2 (v2, p. 4), using the induction in §3.2 (v2, p. 8).
+
+Use the prefilled product minimum and the fixed-last-entry comparison together with the univariate root bound and the leading-coefficient fiber count. To complete the induction, justify the comparison between the shorter-grid minimum at the leading coefficient’s actual degree and the one at the total-degree budget minus the last-variable degree, checking that the latter gives a feasible tuple sum (§§3.1–3.2, v2, pp. 7–8).
 
 ## Related results
 

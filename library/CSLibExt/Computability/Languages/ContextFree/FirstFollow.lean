@@ -128,10 +128,6 @@ variable {g : ContextFreeGrammar T}
 theorem nullableStep_nullableSet : nullableStep g (nullableSet g) = nullableSet g :=
   OrderHom.map_lfp ⟨nullableStep g, nullableStep_monotone g⟩
 
-theorem nullableSet_subset {N : Set (Symbol T g.NT)} (h : nullableStep g N ⊆ N) :
-    nullableSet g ⊆ N :=
-  OrderHom.lfp_le _ h
-
 theorem nonterminal_mem_nullableSet {r : ContextFreeRule T g.NT} (hr : r ∈ g.rules)
     (h : ∀ Y ∈ r.output, Y ∈ nullableSet g) : Symbol.nonterminal r.input ∈ nullableSet g := by
   rw [← nullableStep_nullableSet]
@@ -141,7 +137,7 @@ theorem nonterminal_mem_nullableSet {r : ContextFreeRule T g.NT} (hr : r ∈ g.r
 theorem terminal_notMem_nullableSet (a : T) : Symbol.terminal a ∉ nullableSet g := by
   intro h
   have hsub : nullableSet g ⊆ {X | ∃ A, X = Symbol.nonterminal A} :=
-    nullableSet_subset fun X ⟨r, _, hX, _⟩ ↦ ⟨r.input, hX⟩
+    OrderHom.lfp_le _ fun X ⟨r, _, hX, _⟩ ↦ ⟨r.input, hX⟩
   obtain ⟨A, hA⟩ := hsub h
   cases hA
 
@@ -156,7 +152,7 @@ theorem derives_nil_of_forall_derives_nil {α : List (Symbol T g.NT)}
 theorem derives_nil_of_mem_nullableSet {X : Symbol T g.NT} (hX : X ∈ nullableSet g) :
     g.Derives [X] [] := by
   have hsub : nullableSet g ⊆ {X | g.Derives [X] []} := by
-    refine nullableSet_subset ?_
+    refine OrderHom.lfp_le _ ?_
     rintro X ⟨r, hr, rfl, hY⟩
     exact ContextFreeGrammar.Produces.trans_derives ⟨r, hr, ContextFreeRule.Rewrites.input_output⟩
       (derives_nil_of_forall_derives_nil hY)
@@ -248,13 +244,10 @@ variable {g : ContextFreeGrammar T}
 theorem firstStep_firstSet : firstStep g (firstSet g) = firstSet g :=
   OrderHom.map_lfp ⟨firstStep g, firstStep_monotone g⟩
 
-theorem firstSet_le {F : Symbol T g.NT → Set T} (h : firstStep g F ≤ F) : firstSet g ≤ F :=
-  OrderHom.lfp_le _ h
-
 theorem firstSet_terminal (b : T) : firstSet g (Symbol.terminal b) = {b} := by
   apply Set.Subset.antisymm
   · have hle : firstSet g ≤ fun X ↦ {a | ∀ c, X = Symbol.terminal c → a = c} := by
-      refine firstSet_le ?_
+      refine OrderHom.lfp_le _ ?_
       rintro X a (rfl | ⟨r, -, rfl, -⟩) c hc
       · exact Symbol.terminal.inj hc
       · cases hc
@@ -319,7 +312,7 @@ theorem firstOfForm_rewrite_subset {r : ContextFreeRule T g.NT} (hr : r ∈ g.ru
 theorem exists_derives_of_mem_firstSet {X : Symbol T g.NT} {a : T} (ha : a ∈ firstSet g X) :
     ∃ β, g.Derives [X] (Symbol.terminal a :: β) := by
   have hle : firstSet g ≤ fun X ↦ {a | ∃ β, g.Derives [X] (Symbol.terminal a :: β)} := by
-    refine firstSet_le ?_
+    refine OrderHom.lfp_le _ ?_
     rintro X a (rfl | ⟨r, hr, rfl, p, Y, q, hout, hp, β, hβ⟩)
     · exact ⟨[], ContextFreeGrammar.Derives.refl _⟩
     · refine ⟨β ++ q, ContextFreeGrammar.Produces.trans_derives
@@ -413,10 +406,6 @@ variable {g : ContextFreeGrammar T} {eof : T}
 theorem followStep_followSet : followStep g eof (followSet g eof) = followSet g eof :=
   OrderHom.map_lfp ⟨followStep g eof, followStep_monotone g eof⟩
 
-theorem followSet_le {F : Symbol T g.NT → Set T} (h : followStep g eof F ≤ F) :
-    followSet g eof ≤ F :=
-  OrderHom.lfp_le _ h
-
 theorem eof_mem_followSet_initial : eof ∈ followSet g eof (Symbol.nonterminal g.initial) := by
   rw [← followStep_followSet]
   exact Or.inl ⟨rfl, rfl⟩
@@ -442,7 +431,7 @@ private theorem exists_derives_of_mem_followSet (hg : ∀ A : g.NT, IsReachable 
   have hle : followSet g eof ≤ fun X ↦ {a | ∃ α β : List (Symbol T g.NT),
       g.Derives [Symbol.nonterminal g.initial, Symbol.terminal eof]
         (α ++ [X, Symbol.terminal a] ++ β)} := by
-    refine followSet_le ?_
+    refine OrderHom.lfp_le _ ?_
     rintro X a (⟨rfl, rfl⟩ | ⟨r, hr, α, β, hout, hfirst | ⟨hnull, μ, ν, hder⟩⟩)
     · exact ⟨[], [], by simpa using ContextFreeGrammar.Derives.refl _⟩
     · obtain ⟨μ, ν, hreach⟩ := hg r.input
