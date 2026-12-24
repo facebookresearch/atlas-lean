@@ -124,7 +124,7 @@ Source: this auxiliary definition is introduced here using finite matrix/Fourier
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
+unit-circle twists, when present in this statement, are defined here. -/
 noncomputable def siteAnnihilation (j : ZMod N) : Operator N :=
   annihilation ((ZMod.finEquiv N).symm j)
 
@@ -185,7 +185,7 @@ Source: this auxiliary definition is introduced here using finite matrix/Fourier
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
+unit-circle twists, when present in this statement, are defined here. -/
 noncomputable def siteCreation (j : ZMod N) : Operator N :=
   creation ((ZMod.finEquiv N).symm j)
 
@@ -242,10 +242,10 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 Define the unit-circle twist $t_q$: it is $e^{i\pi/N}$ in even spin parity and $1$ in odd spin
 parity.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing].
 
-The source assumes an even number of sites. The odd-length boundary convention is derived here.
+The source assumes an even number of sites. The odd-length boundary convention is defined here.
 For the zero-length definition, both parity choices give $1$, because real division by zero is
 defined to be zero. The physical boundary interpretation requires positive length. -/
 noncomputable def boundaryTwist (N : ℕ) (odd : Bool) : Circle :=
@@ -303,7 +303,7 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k$, the Fourier annihilator is $d_{t,k}$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (38), p. 12)][mbeng2024quantumIsing]. The arbitrary unit-circle twist is generalized here. -/
 noncomputable def fourierAnnihilation (q : Circle) (k : ZMod N) : Operator N :=
   (Real.sqrt N : ℂ)⁻¹ •
@@ -365,7 +365,7 @@ Source: this auxiliary definition is introduced here using finite matrix/Fourier
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
+unit-circle twists, when present in this statement, are defined here. -/
 noncomputable def fourierCreation (q : Circle) (k : ZMod N) : Operator N :=
   (fourierAnnihilation q k).conjTranspose
 
@@ -422,11 +422,11 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 For every unit-circle $t$ and matrix family $\Psi$, define its inverse transform to be $\mathcal
 I_t\Psi$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (38), p. 12)][mbeng2024quantumIsing].
 
 The source assumes even length and the two physical momentum sectors.
-Odd lengths and an arbitrary unit-circle twist are derived here. -/
+Odd lengths and an arbitrary unit-circle twist are defined here. -/
 noncomputable def inverseFourier (q : Circle) (Ψ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
   (q : ℂ) ^ j.val • ((Real.sqrt N : ℂ) • (ZMod.dft.symm Ψ j))
@@ -500,7 +500,7 @@ Source: this auxiliary definition is introduced here using finite matrix/Fourier
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
+unit-circle twists, when present in this statement, are defined here. -/
 noncomputable def fourierCoefficient (q : Circle) (k j : ZMod N) : ℂ :=
   (Real.sqrt N : ℂ)⁻¹ * (q : ℂ)⁻¹ ^ j.val * ZMod.stdAddChar (-(j * k))
 
@@ -1362,10 +1362,10 @@ lemma antiperiodic_twist_sq :
 $p_0(k)=-k-1$ for even parity and $p_1(k)=-k$ for odd parity. For $N=0$, the same formulas
 define maps on $\mathbb Z$; no finite-chain interpretation is claimed for that case.
 
-Source: the label formula is derived here using the momentum sectors in [G. B. Mbeng, A.
+Source: the label convention is defined here using the momentum sectors in [G. B. Mbeng, A.
 Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3, (39)–(40), pp.
 12–13)][mbeng2024quantumIsing]. The source uses even positive length; odd lengths and the
-zero-length label case are derived here. -/
+zero-length label case are defined here. -/
 def partner (odd : Bool) (k : ZMod N) : ZMod N := if odd then -k else -k - 1
 
 omit [NeZero N] in
@@ -1433,7 +1433,7 @@ Source: this auxiliary definition is introduced here using finite matrix/Fourier
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
+unit-circle twists, when present in this statement, are defined here. -/
 noncomputable def modePhase (odd : Bool) (k : ZMod N) : ℂ :=
   (boundaryTwist N odd : ℂ) * ZMod.stdAddChar k
 
@@ -1658,7 +1658,7 @@ Source: this auxiliary definition is introduced here using finite matrix/Fourier
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
+unit-circle twists, when present in this statement, are defined here. -/
 noncomputable def translatedSite (q : Circle) (Φ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
   ((q : ℂ) ^ j.val * (q : ℂ) * (q : ℂ)⁻¹ ^ (j + 1).val) • Φ (j + 1)
@@ -2285,7 +2285,7 @@ Source: this auxiliary definition is introduced here using finite matrix/Fourier
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
+unit-circle twists, when present in this statement, are defined here. -/
 noncomputable def siteBond (odd : Bool) (j : ZMod N) : Operator N :=
   siteCreation j * translatedSite (boundaryTwist N odd) siteAnnihilation j +
     siteCreation j * translatedSite (boundaryTwist N odd) siteCreation j
@@ -2297,7 +2297,7 @@ definition is the absolute value of the integer label, so $s_q(j)=(-1)^{q+1}$ fo
 labels; this case is an algebraic
 definition, without a finite-chain interpretation.
 
-Source: the finite-chain boundary convention follows [G. B. Mbeng, A. Russomanno and G. E.
+Source: defined here. Conventions: the finite-chain boundary convention follows [G. B. Mbeng, A. Russomanno and G. E.
 Santoro, *The quantum Ising chain for beginners* (§3, (37), p. 12)][mbeng2024quantumIsing].
 The source uses even positive lengths; odd lengths and the zero-length case are defined here.
 -/
@@ -2412,7 +2412,7 @@ Source: this auxiliary definition is introduced here using finite matrix/Fourier
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
+unit-circle twists, when present in this statement, are defined here. -/
 noncomputable def momentumBond (odd : Bool) (k : ZMod N) : Operator N :=
   modePhase odd k • (fourierCreation (boundaryTwist N odd) k *
     fourierAnnihilation (boundaryTwist N odd) k +
@@ -2620,7 +2620,7 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For $N=n+1\ge1$ and real $J,h$, define the Fourier Hamiltonian $L_q$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (41), p. 13)][mbeng2024quantumIsing].
 
 The source uses even lengths. The Fourier Hamiltonian for odd lengths is defined here. -/
