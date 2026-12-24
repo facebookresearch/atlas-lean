@@ -64,17 +64,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The remaining statement is the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`) to TREEWIDTH.
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.TreewidthTreewidthMemNP`. The polynomial-time reduction from SAT is
+proved in `CSLibExt.Complexity.NPComplete.TreewidthHardness`. `TreewidthCubicWanted` still imports
+this module.
 -/
-
-/-- **SAT reduces to TREEWIDTH.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Arnborg, Corneil and Proskurowski (1987); Bodlaender et al.
-(2025), Section 2. -/
-public theorem_wanted satDec_polyManyOneRed_treewidth :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec treewidthDec
 
 end MetaMathlibExt.Complexity.NPComplete.Treewidth
