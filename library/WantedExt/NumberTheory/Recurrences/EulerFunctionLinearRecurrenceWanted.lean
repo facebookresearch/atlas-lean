@@ -15,6 +15,7 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import MathlibExt.NumberTheory.RoughNumberSieve
 public import MathlibExt.NumberTheory.Recurrences.EulerFunctionLinearRecurrence
 public import MathlibExt.NumberTheory.Recurrences.EulerFunctionLinearRecurrenceCardAbsLeDominantRootPowLeSqrt
+public import MathlibExt.NumberTheory.Recurrences.EulerFunctionLinearRecurrenceCardTotientSigmaInequalityFailsLeDivLog
 
 /-!
 Statements from Luca and Manape on the Euler function of linearly recurrent sequences.
@@ -52,39 +53,6 @@ public theorem_wanted zero_set_card_le_exp_exp_exp (E : LinearRecurrence ℂ) (U
     {n : ℕ | 1 ≤ n ∧ U n = 0}.Finite ∧
       ({n : ℕ | 1 ≤ n ∧ U n = 0}.ncard : ℝ) ≤
         Real.exp (Real.exp (Real.exp (3 * E.order * Real.log E.order)))
-
-/-- **Euler's function and the sum of divisors along a linear recurrence.** Let
-$(U_n)_{n \ge 1}$ be a sequence of integers satisfying
-$U_{m+k} = c_0 U_m + c_1 U_{m+1} + \dots + c_{k-1} U_{m+k-1}$ for all $m \ge 1$, with integer
-coefficients $c_i$, where the order $k$ of this recurrence is minimal among all linear recurrences
-with integer coefficients satisfied by $(U_n)_{n \ge 1}$. Suppose the recurrence is nondegenerate:
-no complex root of its characteristic polynomial $X^k - c_{k-1} X^{k-1} - \dots - c_0$ is $0$, and
-no quotient of two distinct complex roots is a root of unity. Suppose also that there is no
-polynomial $P$ with rational coefficients such that $|U_n| = P(n)$ for all sufficiently large $n$.
-Let $\varphi$ be Euler's totient function and $\sigma(m)$ the sum of the positive divisors of $m$,
-with $\varphi(0) = \sigma(0) = 0$. Then there are real constants $x_0$ and $C$ such that for every
-real $x \ge x_0$, the number of integers $1 \le n \le x$ with $\varphi(|U_n|) < |U_{\varphi(n)}|$
-is at most $C x / \log x$, and the number of integers $1 \le n \le x$ with
-$|U_{\sigma(n)}| < \sigma(|U_n|)$ is at most $C x / \log x$.
-
-Source: Florian Luca and Makoko Campbell Manape, *On the Euler Function of Linearly Recurrence
-Sequences*, Fibonacci Quarterly 62 (2024), Article 62-4/luca09162024rev2,
-Theorem 1 (`fq-2024-luca09162024rev2-thm-1`). -/
-public theorem_wanted card_totient_sigma_inequality_fails_le_div_log (E : LinearRecurrence ℤ)
-    (U : ℕ → ℤ) (hU : E.IsSolution (fun n => U (n + 1)))
-    (hmin : ∀ E' : LinearRecurrence ℤ, E'.IsSolution (fun n => U (n + 1)) → E.order ≤ E'.order)
-    (hnd : ∀ α β : ℂ, (E.charPoly.map (Int.castRingHom ℂ)).IsRoot α →
-      (E.charPoly.map (Int.castRingHom ℂ)).IsRoot β →
-      α ≠ 0 ∧ (α ≠ β → ∀ m : ℕ, 0 < m → (α / β) ^ m ≠ 1))
-    (hpoly : ¬ ∃ P : Polynomial ℚ, ∀ᶠ n in atTop, ((|U n| : ℤ) : ℚ) = P.eval (n : ℚ)) :
-    ∃ x₀ C : ℝ, ∀ x : ℝ, x₀ ≤ x →
-      ((Finset.Icc 1 ⌊x⌋₊).filter (fun n =>
-          ((Nat.totient (U n).natAbs : ℕ) : ℤ) < |U (Nat.totient n)|)).card ≤
-          C * x / Real.log x ∧
-        ((Finset.Icc 1 ⌊x⌋₊).filter (fun n =>
-          |U (ArithmeticFunction.sigma 1 n)| <
-            ((ArithmeticFunction.sigma 1 (U n).natAbs : ℕ) : ℤ))).card ≤
-          C * x / Real.log x
 
 end
 
