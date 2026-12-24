@@ -149,19 +149,4 @@ public def_wanted inverseUnitPullbackExact (h : RelativeScope p B X Y f)
       (inverseRing (J := proTopology p Y.left PY) (T := proTopology p X.left PX) Q.functor S)
       (inverseUnit (J := proTopology p Y.left PY) (T := proTopology p X.left PX) Q.functor S)
 
-/-- The normalized derived adjunction along the unit to an inverse-image ring. -/
-public def_wanted inverseUnitDerivedAdjunction (h : RelativeScope p B X Y f)
-    (S : Sheaf (proTopology p Y.left PY) CommRingCat.{1}) [EnoughInjectives (Modules S)]
-    [EnoughInjectives (Modules (inverseRing (J := proTopology p Y.left PY)
-      (T := proTopology p X.left PX) Q.functor S))]
-    [(pushforward Q.functor S (inverseRing (J := proTopology p Y.left PY)
-      (T := proTopology p X.left PX) Q.functor S)
-      (inverseUnit (J := proTopology p Y.left PY) (T := proTopology p X.left PX) Q.functor S)).IsRightAdjoint]
-    [PullbackSourceUnit Q.functor S
-      (inverseRing (J := proTopology p Y.left PY) (T := proTopology p X.left PX) Q.functor S)
-      (inverseUnit (J := proTopology p Y.left PY) (T := proTopology p X.left PX) Q.functor S)] :
-    DerivedAdjunctionSource Q.functor S
-      (inverseRing (J := proTopology p Y.left PY) (T := proTopology p X.left PX) Q.functor S)
-      (inverseUnit (J := proTopology p Y.left PY) (T := proTopology p X.left PX) Q.functor S)
-
 end WantedExt.AlgebraicGeometry.RelativeIntegralPeriodComparison
