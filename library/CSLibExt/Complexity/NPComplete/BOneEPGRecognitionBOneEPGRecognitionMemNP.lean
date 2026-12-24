@@ -37,9 +37,9 @@ open BkVPGRecognition (BkVPGInstance Graph GridAdj IsGridPath bends WellFormed)
 
 section Helpers
 
-private abbrev Point := ℕ × ℕ
+abbrev Point := ℕ × ℕ
 
-private def axis (d : Bool) (p : Point) : ℕ := if d then p.2 else p.1
+def axis (d : Bool) (p : Point) : ℕ := if d then p.2 else p.1
 
 private def atPoint (d : Bool) (x y : ℕ) : Point := if d then (y, x) else (x, y)
 
@@ -53,7 +53,7 @@ private theorem point_axes {d : Bool} {p q : Point}
     (h : axis d p = axis d q) (k : axis (!d) p = axis (!d) q) : p = q := by
   cases d <;> exact Prod.ext (by first | exact h | exact k) (by first | exact h | exact k)
 
-private def Step (d s : Bool) (p q : Point) : Prop :=
+def Step (d s : Bool) (p q : Point) : Prop :=
   axis (!d) p = axis (!d) q ∧
     if s then axis d p + 1 = axis d q else axis d q + 1 = axis d p
 
@@ -255,7 +255,7 @@ private theorem edges_append {d s : Bool} {p a : Point} {l : List Point}
   | nil => rfl
   | cons _ _ ih => simp [edges, ih]
 
-private def Between (a b k : ℕ) : Prop := min a b ≤ k ∧ k < max a b
+def Between (a b k : ℕ) : Prop := min a b ≤ k ∧ k < max a b
 
 private def UnitIn (d : Bool) (p q u v : Point) : Prop :=
   Step d true u v ∧ axis (!d) u = axis (!d) p ∧ Between (axis d p) (axis d q) (axis d u)
@@ -292,21 +292,21 @@ private theorem run_edges {d s : Bool} {p q u v : Point} {l : List Point}
     simp only [hx, edges, List.mem_cons, Prod.mk.injEq]
     cases s <;> simp only [Bool.false_eq_true, ↓reduceIte] at * <;> tauto
 
-private structure Shape where
+structure Shape where
   x : ℕ
   y : ℕ
   xEnd : ℕ
   yEnd : ℕ
 
-private def Shape.corner (a : Shape) : Point := (a.x, a.y)
+def Shape.corner (a : Shape) : Point := (a.x, a.y)
 
-private def Shape.tip (a : Shape) (d : Bool) : Point :=
+def Shape.tip (a : Shape) (d : Bool) : Point :=
   if d then (a.x, a.yEnd) else (a.xEnd, a.y)
 
-private def Shape.has (a : Shape) (d : Bool) (k z : ℕ) : Prop :=
+def Shape.has (a : Shape) (d : Bool) (k z : ℕ) : Prop :=
   z = axis (!d) a.corner ∧ Between (axis d a.corner) (axis d (a.tip d)) k
 
-private def Realizes (P : List Point) (a : Shape) : Prop :=
+def Realizes (P : List Point) (a : Shape) : Prop :=
   ∀ u v, ((u, v) ∈ P.zip P.tail ∨ (v, u) ∈ P.zip P.tail) ↔
     ∃ d, (Step d true u v ∧ a.has d (axis d u) (axis (!d) u)) ∨
       (Step d true v u ∧ a.has d (axis d v) (axis (!d) v))
@@ -329,7 +329,7 @@ private theorem runs_realize {p a q : Point} {l r : List Point} {d s t : Bool}
         simp only [Between, min_comm m n, max_comm m n]]
   exact or_comm
 
-private theorem shape_of_path {P : List Point} (h : IsGridPath P) (hb : bends P ≤ 1) :
+theorem shape_of_path {P : List Point} (h : IsGridPath P) (hb : bends P ≤ 1) :
     ∃ a, Realizes P a := by
   cases P with
   | nil => exact (h.1 rfl).elim
@@ -337,7 +337,7 @@ private theorem shape_of_path {P : List Point} (h : IsGridPath P) (hb : bends P 
     obtain ⟨d, s, t, a, q, xs, ys, rfl, hs, ht, -, -⟩ := decompose p l h.2.1 h.2.2 hb
     exact ⟨_, runs_realize hs ht⟩
 
-private theorem path_of_shape (a : Shape) :
+theorem path_of_shape (a : Shape) :
     ∃ P, IsGridPath P ∧ bends P ≤ 1 ∧ Realizes P a := by
   obtain ⟨l, hl⟩ := run_exists false (decide (a.xEnd ≤ a.x)) (a.tip false) a.corner
     rfl (by simp [Shape.tip, Shape.corner, axis]; omega)
@@ -346,7 +346,7 @@ private theorem path_of_shape (a : Shape) :
   exact ⟨_, ⟨by simp, runs_nodup hl hr, runs_chain hl hr⟩, run_turns hl hr,
     by simpa [Shape.tip, Shape.corner] using runs_realize hl hr⟩
 
-private def Overlap (a b c d : ℕ) : Prop :=
+def Overlap (a b c d : ℕ) : Prop :=
   min a b < max a b ∧ min c d < max c d ∧ min a b < max c d ∧ min c d < max a b
 
 private theorem overlap_iff (a b c d : ℕ) :
@@ -360,7 +360,7 @@ private theorem overlap_iff (a b c d : ℕ) :
     unfold Overlap
     omega
 
-private def Touch (a b : Shape) : Prop :=
+def Touch (a b : Shape) : Prop :=
   (a.y = b.y ∧ Overlap a.x a.xEnd b.x b.xEnd) ∨
     (a.x = b.x ∧ Overlap a.y a.yEnd b.y b.yEnd)
 
@@ -375,7 +375,7 @@ private theorem step_not_flip {d : Bool} {u v : Point} (h : Step d true u v) :
   have hk : axis d v + 1 = axis d u := k.2
   omega
 
-private theorem shares_iff {P Q : List Point} {a b : Shape} (ha : Realizes P a)
+theorem shares_iff {P Q : List Point} {a b : Shape} (ha : Realizes P a)
     (hb : Realizes Q b) : SharesGridEdge P Q ↔ Touch a b := by
   have H : SharesGridEdge P Q ↔ ∃ u v,
       ((u, v) ∈ P.zip P.tail ∨ (v, u) ∈ P.zip P.tail) ∧
