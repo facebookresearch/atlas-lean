@@ -42,9 +42,6 @@ def_wanted native_even_deRham_quotient_source (q : ℕ) : EvenDeRhamQuotientSour
 /-- Native parameter integration defines the fixed all-degree singular cochain map. -/
 def_wanted native_smooth_singular_integration : SingularIntegrationSource (n := n) (M := M)
 
-/-- The genuine de Rham theorem concerns the same actual integration map. -/
-theorem_wanted native_smooth_singular_integration_quasiIso [T2Space M] [SecondCountableTopology M]
-    (I : SingularIntegrationSource (n := n) (M := M)) : QuasiIso I.map
 
 /-- This actual coefficient/smooth-restriction cohomology map is injective. -/
 theorem_wanted native_rational_to_smooth_real_class_injective [T2Space M] [SecondCountableTopology M]

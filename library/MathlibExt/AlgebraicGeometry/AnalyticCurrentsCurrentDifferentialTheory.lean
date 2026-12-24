@@ -164,7 +164,7 @@ private theorem chart_form_transition (n q : ℕ) (M : Type) [TopologicalSpace M
   exact congrArg (alpha.val ⟨(extChartAt 𝓘(ℝ, Coordinates n) a).symm w, by trivial⟩)
     (congrArg (fun L : Coordinates n →L[ℝ] Coordinates n ↦ L ∘ v) hcomp.symm)
 
-private theorem chart_derivative (n q : ℕ) (M : Type) [TopologicalSpace M]
+theorem chart_derivative (n q : ℕ) (M : Type) [TopologicalSpace M]
     [ChartedSpace (Coordinates n) M] [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
     [ExteriorTheory ℝ (Coordinates n) M]
     (alpha : GlobalForms ℝ (Coordinates n) M q) (a : M) (z : Coordinates n)
