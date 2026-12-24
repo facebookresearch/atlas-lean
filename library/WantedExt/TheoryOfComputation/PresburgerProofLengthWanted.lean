@@ -10,8 +10,9 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.FirstOrder.NaturalDeduction
+public import CSLibExt.TheoryOfComputation.PresburgerLowerBoundDefs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Computability.TuringMachine.Computable
-public import WantedExt.TheoryOfComputation.FischerRabinWanted
 
 @[expose] public section
 

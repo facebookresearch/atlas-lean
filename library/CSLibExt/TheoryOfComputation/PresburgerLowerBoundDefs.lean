@@ -6,14 +6,32 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Fischer–Rabin lower bound for Presburger arithmetic
--/
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.ModelTheory.Semantics
+
+/-!
+# Presburger sentences, their binary code, and one-tape Turing machines
+
+The definitions in which the Fischer–Rabin lower bound for Presburger arithmetic is stated.
+
+* `FRLang` is the first-order language with the constants `0` and `1`, the binary function `+` and
+  no relation but equality; `PATheory` is the set of its sentences that hold in `ℕ`.
+* `encodeSentence` is a binary prefix code. Terms have the tags `00` (variable), `100` (zero), `101`
+  (one) and `11` (sum); formulas have the tags `00` (falsity), `01` (equation), `10` (implication)
+  and `11` (universal quantifier). Variables are innermost-first de Bruijn indices, written by
+  `encNat` as their binary digits, preceded by the number of digits in unary and a zero.
+  `sentenceLength` is the number of bits, and `PACodes` is the set of codes of true sentences.
+* `FRDetTM` and `FRNTM` are deterministic and nondeterministic machines with one tape, whose cells
+  hold a bit or are blank (`none`). The input stands on an otherwise blank tape and the head starts
+  on its first bit. `detRun` and `ndRun` give the configurations after a number of steps.
+* `DetDecides M` and `NdDecides M` say that `M` decides `PACodes`: a deterministic machine halts on
+  every input, with the right answer; a nondeterministic one has an accepting halted computation
+  exactly on the inputs in `PACodes`.
+* `DetNeedsMoreThan M φ k` says that `M` is still running after `k` steps on the code of `φ`, and
+  `NdNeedsMoreThan M φ k` that `φ` is true and no computation of `M` on its code halts and accepts
+  within `k` steps.
+-/
 
 @[expose] public section
 
@@ -134,32 +152,5 @@ def NdDecides (M : FRNTM) : Prop :=
 def NdNeedsMoreThan (M : FRNTM) (φ : FRLang.Sentence) (k : ℕ) : Prop :=
   φ ∈ PATheory ∧ ∀ j ≤ k, ∀ c ∈ ndRun M (ndInit M (encodeSentence φ)) j,
     ndStep M c = [] → M.accept c.state = false
-
-/-- **Fischer–Rabin lower bound for Presburger arithmetic.** Let `PATheory` be the set of
-sentences in the first-order language with `+` and the constants `0`, `1` that hold in `ℕ`,
-with sentences written in a fixed binary prefix code using innermost-first de Bruijn indices.
-There is a constant `c > 0` such that every decision procedure for `PATheory` — every
-deterministic program `M` with `DetDecides M` (halting with the correct accept/reject answer on
-every binary input) and every nondeterministic program `M` with `NdDecides M` (accepting exactly
-`PACodes`: an accepting halted computation exists iff the input codes a true sentence), for
-single-tape Turing machines on `{0, 1}` (tape cells `Option Bool`, with `none` the blank) — has
-a threshold `n₀` such that for every `n > n₀`, some sentence `φ` of binary length `n` needs more
-than `2 ^ (2 ^ (c * n))` computation steps: in the deterministic case `DetNeedsMoreThan` (still
-running after `k` steps) holds for some `k` above that bound, and in the nondeterministic case the
-hard `φ` is true (`φ ∈ PATheory`) and `NdNeedsMoreThan` (no accepting halted computation within `k`
-steps, so the shortest accepting computation exceeds `k`) holds for some `k` above that bound.
-The cited result motivates this formulation; no comparison of encodings is asserted.
-Source: M. J. Fischer and M. O. Rabin, "Super-exponential complexity of Presburger
-arithmetic", MIT Project MAC Technical Memorandum 43, 1974, also in Complexity of Computation,
-SIAM-AMS Proceedings 7:27–41, 1974, Section 1, Theorem 1 and the remark after it on
-nondeterministic algorithms, and Section 2 on the model of algorithms;
-transcription at https://en.wikisource.org/wiki/Index:Super-exponential_Complexity_of_Presburger_Arithmetic_by_Fischer_and_Rabin_(1974)_-_MIT-LCS-TM-043.pdf -/
-public theorem_wanted fischer_rabin_presburger : ∃ c : ℝ, 0 < c ∧
-    (∀ M : FRDetTM, DetDecides M → ∃ n₀, ∀ n > n₀, ∃ φ : FRLang.Sentence,
-      sentenceLength φ = n ∧ ∃ k : ℕ,
-        DetNeedsMoreThan M φ k ∧ (2 : ℝ) ^ ((2 : ℝ) ^ (c * (n : ℝ))) < (k : ℝ)) ∧
-    (∀ M : FRNTM, NdDecides M → ∃ n₀, ∀ n > n₀, ∃ φ : FRLang.Sentence,
-      sentenceLength φ = n ∧ ∃ k : ℕ,
-        NdNeedsMoreThan M φ k ∧ (2 : ℝ) ^ ((2 : ℝ) ^ (c * (n : ℝ))) < (k : ℝ))
 
 end Cslib.Logic.FischerRabinWanted
