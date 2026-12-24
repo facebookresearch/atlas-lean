@@ -39,9 +39,6 @@ open MathlibExt.AlgebraicGeometry.SpaceGeometricDGHomSources
 
 universe u
 
-/-- Supply native sheafification/Γ-ring sheaf proofs on the actual space chart site. -/
-def_wanted native_algebraic_space_site_source (X : SourceSpace.{u}) : SiteSource X
-
 /-- Adapt the native small étale source for all actual quotient spaces. -/
 def_wanted native_algebraic_space_source_theory : SourceTheory.{u}
 
