@@ -8,8 +8,9 @@ subgroup such as $\mathrm{SO}(V)$), with standard module $V$; let $U$ be a direc
 for $\mathrm{GL}(V)$, of its dual; let $\mathcal{P}(U)$ be the algebra of polynomial functions on $U$ (Howe's
 $\mathcal{A}(U^\vee, 0) = S(U^\vee)$: his $S(U)$ is the algebra of polynomial functions on $U^\vee$; replacing $U$ by $U^\vee$
 exchanges the copies of $V$ and $V^\vee$, and $V \cong V^\vee$ for the orthogonal and symplectic groups), with the action of $G$ and of the Weyl algebra of polynomial-coefficient
-differential operators; and let $\Gamma'$ be the Lie algebra spanned by the quadratic elements of the Weyl
-algebra that are fixed by the group $G$ (for the standard orthogonal example, up to scaling, $r^2$, the Laplacian
+differential operators; and let $\Gamma'$ be the Lie algebra spanned by the
+[quadratic elements of the Weyl algebra](../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/structure-of-the-weyl-algebra/quadratic-elements.md)
+that are fixed by the group $G$ (for the standard orthogonal example, up to scaling, $r^2$, the Laplacian
 $\Delta$ and the shifted Euler operator $E + N/2$ with $N = \dim U$, since $[\Delta, r^2] = 4E + 2N$), decomposed as $\Gamma'^{(2,0)} \oplus \Gamma'^{(1,1)} \oplus \Gamma'^{(0,2)}$ into
 multiplication, degree-preserving and differentiation operators.
 
