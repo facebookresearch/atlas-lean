@@ -21,6 +21,7 @@ Linear and branching-time temporal logics interpreted over infinite words and tr
 
 - [Counting temporal logics](counting-temporal-logics/README.md)
 - [Interval temporal logics](interval-temporal-logics/README.md)
+- [Synthesis games on intervals](synthesis-games-on-intervals/README.md)
 - [Quantitative temporal logics](quantitative-temporal-logics/README.md)
 - [Strategy logic](strategy-logic/README.md)
 - [Temporal logics on data words](temporal-logics-on-data-words/README.md)
