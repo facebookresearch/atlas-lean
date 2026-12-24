@@ -35,17 +35,25 @@ $\det(\alpha) > 0$, in the form $\mu \circ [\Gamma' \alpha \Gamma]_2 = \delta\{\
 
 - [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for the behaviour of $\delta$ under sums and composition
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for $T_n = T_m T_q$
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for $\xi_n = \xi_m \xi_q$
+- [The $\mathbb{C}$-linearity of $\mu$ and its description by Abel–Jacobi pullback](cusp-forms-as-one-forms-on-the-modular-jacobian.md)
+- [The right action $g \mid T_n = (g \mid T_m) \mid T_q$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-t.md),
+  with $q$ the largest divisor of $n$ prime to $N$ and $m = n/q$
+- [The single double coset of $\operatorname{diag}(1,m)$ defining $T_m$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-tm.md)
+- [Finiteness of the set of double cosets indexing $T_q$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/finitely-many-double-cosets-in-the-hecke-operator-tq.md)
+- [The sum $g \mid T_q = \sum_\beta (g \mid [\Gamma \beta \Gamma]_2)$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-tq-apply-eq-sum.md),
+  with one representative per double coset of integral matrices $\beta$ satisfying
+  $\det \beta = q$ and $\beta \equiv \operatorname{diag}(1,q) \pmod N$
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for $\xi_n = \xi_m \xi_q$,
+  with $\xi_m$ attached to the same diagonal matrix as $T_m$ and $\xi_q = \sum_\beta \{\Gamma \beta \Gamma\}$ over the same double cosets as $T_q$
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The commutative diagrams (7.2.2) and (7.2.6) of Shimura's *Introduction*, as cited by Shimura (1973),
+p. 525, remain to be linked. For the correspondence with maps $\pi_1$ and $\pi_2$ induced by
+$z \mapsto z$ and $z \mapsto \alpha z$, respectively, the missing comparisons on holomorphic differentials are:
 
-- the commutative diagrams (7.2.2) and (7.2.6) of Shimura's *Introduction*, from which (1.3) follows, as cited
-  by Shimura (1973), p. 525;
-- the passage from (1.3) to $\mu \circ T_n = \delta\xi_n \circ \mu$ through the definitions $T_n = T_m T_q$,
-  $T_q = \sum_\beta [\Gamma \beta \Gamma]_2$, $\xi_n = \xi_m \xi_q$ and $\xi_q = \sum_\beta \{\Gamma \beta \Gamma\}$, with the order of
-  composition fixed by the right action $g \mapsto g \mid T_n$ and the reversal of products by $\delta$.
+- the identification of $[\Gamma \alpha \Gamma]_2$ under $g \mapsto g(z)\,dz$ with pullback along $\pi_2$ followed by trace along $\pi_1$;
+- the identification of $\delta((\pi_2)_* \circ \pi_1^*)$ under Abel–Jacobi pullback with the same operator on differentials of $X_\Gamma$.
 
 ## Sources
 
