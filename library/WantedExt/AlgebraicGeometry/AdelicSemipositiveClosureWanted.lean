@@ -14,8 +14,15 @@ public import MathlibExt.AlgebraicGeometry.ComplexPointResidueEvaluation
 /-!
 # Hermitian degree and semipositive completion construction requests
 
-The ground base, native curve degrees, whole model hermitian metric,
-original quotient operations and exact positivity predicates are fixed.
+The requests include assembling archimedean points from prescribed places and classifying model
+curves. On finite horizontal curves they ask for integral sections with finite cokernel and for
+independence of the horizontal degree from the chosen section. For schemes proper over a field,
+they ask that the cohomology of a line bundle and of the structure sheaf be finite-dimensional
+in degrees 0 and 1.
+
+In the fixed-gauge completion, the requests relate strong nefness, nefness and integrability
+and concern isometries and tensor products. Preservation of these properties under pullback is
+requested for morphisms with quasi-projective source and under boundary domination.
 No metric on an arbitrary open is asserted to extend to a model.
 Modelled on Yuan--Zhang, arXiv:2105.13587v9, Sections 1.1.4, 2.5--2.6 and A.4.1.
 The completion is the fixed-gauge completion of `BoundaryMetricCompletionModels`, not
@@ -34,15 +41,6 @@ open MathlibExt.AlgebraicGeometry.PlacewiseMetrizedLineModels
 open MathlibExt.AlgebraicGeometry.ArithmeticModelHermitianMetrics
 open MathlibExt.AlgebraicGeometry.HermitianModelRestrictions
 open MathlibExt.AlgebraicGeometry.ArithmeticModelCurveDegrees
-
-/-- The source archimedean normalization is fixed on every ground-field scalar. -/
-public def_wanted complexPointExtension {K : Type} [Field K] {A : AdelicField K}
-    {X : Over (Spec (.of K))} (v : A.places) (N : StandardArchimedeanPlace (A := A) v)
-    (p : MathlibExt.AlgebraicGeometry.ValuedLineFibres.Point (A.completion v) (placeScheme A X v)) :
-    {E : ComplexPointExtension (A := A) (X := X) v p // ∀ a : A.completion v,
-      E.embedding (MathlibExt.AlgebraicGeometry.ValuedLineFibres.completionUnit _ _ p
-        (MathlibExt.AlgebraicGeometry.BerkovichAnalytification.scalarMap _ _ p.schemePoint a)) =
-          N.embedding a}
 
 /-- Given the actual standard places, every archimedean valued point has a normalized extension. -/
 public def_wanted archimedeanPoints {K : Type} [Field K] {A : AdelicField K}
