@@ -9,4 +9,4 @@ largest normal subgroup of $G$ contained in $H$.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.38 (S. F. Kamornikov); resolution: S. F. Kamornikov and O. L. Shemetkova, On a question concerning the intersection of Φ-isolators of finite soluble groups, J. Algebra 641 (2024), 1-8, doi:10.1016/j.jalgebra.2023.11.029, the Kourovka Notebook (21st issue) marks 19.38 solved: Yes, it is true, https://arxiv.org/abs/1401.0300v49.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Problem 19.38 (S. F. Kamornikov), recorded there as answered in the affirmative (not read; unverified); resolution: S. F. Kamornikov and O. L. Shemetkova, On a question concerning the intersection of Φ-isolators of finite soluble groups, J. Algebra 641 (2024), 1-8, doi:10.1016/j.jalgebra.2023.11.029.
