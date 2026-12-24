@@ -52,6 +52,8 @@ to 3-TRP and to 2-TRP. The proof that 3-TRP belongs to NP is in
 `CSLibExt.Complexity.NPComplete.TantrixRotationPuzzleThreeColorMemNP`.
 Membership for 2-TRP, `twoColor_mem_NP`, is proved in
 `CSLibExt.Complexity.NPComplete.TantrixRotationPuzzleTwoColorMemNP`.
+The reduction to 2-TRP, `satDec_polyManyOneRed_twoColor`, is stated and proved in
+`CSLibExt.Complexity.NPComplete.TantrixRotationPuzzleTwoColorHardness` instead.
 -/
 
 /-- **SAT reduces to The three-color Tantrix rotation puzzle (3-TRP).** The reduction is
@@ -61,13 +63,5 @@ For the underlying NP-hardness result: Baumeister and Rothe (2009). -/
 public theorem_wanted satDec_polyManyOneRed_threeColor :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec threeColorDec
-
-/-- **SAT reduces to The two-color Tantrix rotation puzzle (2-TRP).** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Baumeister and Rothe (2009). -/
-public theorem_wanted satDec_polyManyOneRed_twoColor :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoColorDec
 
 end MetaMathlibExt.Complexity.NPComplete.TantrixRotationPuzzleThreeTwoColors
