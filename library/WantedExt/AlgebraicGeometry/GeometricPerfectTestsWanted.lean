@@ -62,10 +62,6 @@ variable (O : ∀ Z : Scheme.{u}, EtaleStructureSource Z) [SourceTheory.{u}]
   (D : ProperSpaceSituation.{u}) (T : AffineProperFamily D)
   (S : ScalarLinearitySource T.ring (affineProperProjection D T))
 
-/-- Construct a small model of all actual native perfect tests, with the complete lifted Hom comparison. -/
-def_wanted native_small_perfect_test_model (C : CochainLiftModel T.ring) :
-  SmallPerfectTestModel O L J R S C
-
 variable (U : RestrictionModel (perfectIntoQCoh O L J R S))
   (Q : CofibrantReplacement (qcohDGCategory O L J R S))
 
