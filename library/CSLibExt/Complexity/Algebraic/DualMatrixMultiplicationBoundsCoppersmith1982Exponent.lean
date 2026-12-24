@@ -98,7 +98,11 @@ private theorem cell (a b : Option Bool) (i j u v : Bool)
     | none => simp
     | some b => cases a <;> cases b <;> cases j <;> simp [eq_comm]
 
-private theorem interpolate [Infinite F] (d : ℕ) :
+/-- **Interpolation at zero from nonzero points.** Let $F$ be an infinite field and $d$ a natural
+number. There are nonzero points $t_0, \dots, t_d \in F$ and weights $w_0, \dots, w_d \in F$ such
+that $p(0) = \sum_{i=0}^{d} p(t_i)\, w_i$ for every polynomial $p$ over $F$ of degree at most
+$d$. -/
+public theorem interpolate [Infinite F] (d : ℕ) :
     ∃ t w : Fin (d + 1) → F, (∀ i, t i ≠ 0) ∧
       ∀ p : F[X], p.natDegree ≤ d → p.eval 0 = ∑ i, p.eval (t i) * w i := by
   classical

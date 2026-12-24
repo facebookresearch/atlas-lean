@@ -52,14 +52,6 @@ Source: C15b/LG2012 abstract, Le Gall's 2012 improvement is strict. -/
 theorem_wanted leGall2012StrictLower :
     ∀ (F : Type u) [Field F], ENNReal.ofReal ((30298 : ℝ) / 100000) < dualCircuitExponent F
 
-/-- **Le Gall–Urrutia bound on the dual exponent.** For every field $F$, the dual matrix
-multiplication exponent $\alpha(F)$ of the arithmetic-circuit model satisfies
-$\alpha(F) \ge 0.31389$.
-
-Source: C15b/LGU2018 Section 1.2, the fourth-power lower bound is weak. -/
-theorem_wanted leGallUrrutia2018Lower :
-    ∀ (F : Type u) [Field F], ENNReal.ofReal ((31389 : ℝ) / 100000) ≤ dualCircuitExponent F
-
 /-- **Williams–Xu–Xu–Zhou bound on the dual exponent.** For every field $F$, the dual matrix
 multiplication exponent $\alpha(F)$ of the arithmetic-circuit model satisfies
 $\alpha(F) > 0.321334$.
