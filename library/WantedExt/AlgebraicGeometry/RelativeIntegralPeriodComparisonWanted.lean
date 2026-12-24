@@ -17,10 +17,11 @@ The comparison of integral relative Theorem 8.8(i) (`RelativeIntegralPeriodCompa
 also uses the derived pullback of `B_dR⁺`-modules along the relative map, whose exactness (a
 flatness of `B_dR⁺` on `X` over the inverse image of `B_dR⁺` on `Y`) is not established; the
 comparison isomorphism and its scalar square are therefore not requested here, so as not to make a
-request conditional on a hypothesis that may fail. What is requested are the exactness statements
-that do hold: the scalar extension of `Ẑ_p`-modules, and the module inverse image along the unit to
-an inverse-image ring (the sheaf inverse image), with their normalized derived adjunctions. They
-discharge the corresponding hypotheses of the Gauss–Manin and higher-association requests.
+request conditional on a hypothesis that may fail. Two exactness requests remain: scalar extension
+of `Ẑ_p`-modules and module inverse image along the unit to an inverse-image ring. The third request
+is the normalized derived adjunction along that unit, assuming its `PullbackSourceUnit`.
+`RelativeIntegralPeriodCoefficientDerivedAdjunction` constructs the coefficient adjunction
+separately, assuming coefficient exactness.
 
 The higher-lisse guard (`RelativeIntegralPeriodComparison.HigherLisseAt`) is that ACTUAL native
 R^i f_* L is lisse in the sense of `ProEtaleIntegralLisseModules.IsLisse`, locally a finite
@@ -128,13 +129,6 @@ variable [∀ U : AnalyticProObjectSites.Etale p X.left,
 is the inverse image of `Ẑ_p` on `Y`, so the derived pullback is computed termwise. -/
 public def_wanted coefficientPullbackExact (h : RelativeScope p B X Y f) :
     PullbackSourceUnit Q.functor (Zhat p Y.left PY) (Zhat p X.left PX)
-      (coefficientScalar p K B X Y f PX PY E Q N PS)
-
-/-- The normalized derived adjunction of `Ẑ_p`-modules along the relative pro-étale map. -/
-public def_wanted coefficientDerivedAdjunction (h : RelativeScope p B X Y f)
-    [PullbackSourceUnit Q.functor (Zhat p Y.left PY) (Zhat p X.left PX)
-      (coefficientScalar p K B X Y f PX PY E Q N PS)] :
-    DerivedAdjunctionSource Q.functor (Zhat p Y.left PY) (Zhat p X.left PX)
       (coefficientScalar p K B X Y f PX PY E Q N PS)
 
 /-- For a proper smooth morphism $f : X \to Y$ of smooth, locally Noetherian analytic spaces over
