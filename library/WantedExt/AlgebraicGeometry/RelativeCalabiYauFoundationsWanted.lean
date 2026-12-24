@@ -85,12 +85,6 @@ theorem_wanted smooth_dg_trace_duality (k : Type u) [Field k] (C : DGCat k)
     (F : FreeDiagonalSystem C) (P : BarDiagonalModel D F) (I : InverseDualModel P)
     (T : TraceMixedModel C) (E : TraceEvaluationModel P I T) : QuasiIso E.comparison
 
-/-- Extract the fixed degree -n module map from the actual negative-cyclic class. -/
-def_wanted negative_cyclic_left_cy_map (k : Type u) [Field k] (C : DGCat k)
-    (D : EnvelopingModuleModel (diagonal C)) (F : FreeDiagonalSystem C)
-    (P : BarDiagonalModel D F) (I : InverseDualModel P) (T : TraceMixedModel C)
-    (E : TraceEvaluationModel P I T) (N : NegativeTraceModel T) (R : NegativeProjectionModel N)
-    (n : ℤ) (a : NegativeCYClass N n) : LeftCYMapModel E R n a
 
 
 /-- The projective module cone retains its actual native cochain matrix in every point and arrow. -/
