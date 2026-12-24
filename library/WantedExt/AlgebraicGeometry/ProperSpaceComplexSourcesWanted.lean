@@ -20,7 +20,9 @@ by unrestricted ordinary complexes. Geometric Yoneda/moduli comparison
 and its equivalence remain separate source bindings and proof goals.
 
 Every ring, chart, tensor test, inverse-image unit and graded Hom map
-is fixed by its public native/source-normalized contract.
+is fixed by its public native/source-normalized contract. Given `EtaleStructureSource S`
+for every scheme `S` and `SiteSource X` for the chosen space `X`, restriction to one chart
+is constructed. Assembling these restrictions into a system remains a request.
 References: Stacks 03G8, 06YY, 0DKN, 0DKR, 0DLD and 0DLE;
 AxiomMath/Stacks c496df0d9beea9deaeabcea8492605f9a0a2313b.
 -/
@@ -52,10 +54,6 @@ def_wanted native_algebraic_space_pullback_system [SourceTheory.{u}] : PullbackS
 /-- Adapt the completed native fibre-product source to a presentation of this exact pullback sheaf. -/
 def_wanted native_space_fibre_presentation (X Y : SourceSpace.{u}) (f : X ⟶ Y)
     (T : Scheme.{u}) (g : represented.obj T ⟶ Y.sheaf) : SpaceModel (pullback (sheafMap f) g)
-
-/-- Construct the actual source chart inclusion and exact Γ-module restriction. -/
-def_wanted native_space_chart_restriction (O : ∀ S : Scheme.{u}, EtaleStructureSource S)
-    (X : SourceSpace.{u}) [SiteSource X] (U : EtaleChart X) : ChartRestrictionSource O U
 
 /-- Assemble the same source restriction on every actual chart and every scheme test. -/
 def_wanted native_space_chart_restriction_system
