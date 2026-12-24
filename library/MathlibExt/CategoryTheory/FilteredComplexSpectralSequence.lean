@@ -8,12 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.Algebra.Homology.SpectralSequence.Basic
-public import Mathlib.CategoryTheory.Filtration.Basic
-public import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplex
+public import MathlibExt.CategoryTheory.FilteredComplexSpectralSequence.Pages
+
+/-!
+# The spectral sequence of a filtered chain complex
+
+An increasing integer-indexed filtration by subcomplexes of an integer-indexed chain complex of
+modules over an arbitrary ring gives a homological spectral sequence. Page zero consists of the
+associated graded complexes. On positive pages the differential takes a representative to its
+boundary. Each successor page is identified with the homology of the preceding page, without any
+boundedness or convergence hypothesis.
+
+## References
+
+* [C. A. Weibel, *An Introduction to Homological Algebra* (§5.4)][weibel1994homological]
+  (not read; unverified).
+* [The Stacks Project Authors, *The Stacks Project* (Tag 012K, Definition 12.24.1 and
+  Lemma 12.24.2)][stacks-project] (not read; unverified).
+-/
 
 @[expose] public noncomputable section
 
@@ -23,37 +35,7 @@ open _root_.CategoryTheory _root_.CategoryTheory.Limits
 
 universe u v
 
-/-- The degreewise submodule specified by a filtration of a chain complex. -/
-def filtrationPiece {R : Type u} [Ring R] {C : ChainComplex (ModuleCat.{v} R) ℤ}
-    (F : Filtration C ℤ) (p n : ℤ) : Submodule R (C.X n) :=
-  LinearMap.range ((F.ι.app p).f n).hom
-
-/-- The associated graded complex in filtration degree `p`, using the existing
-interval-quotient construction. -/
-abbrev gradedComplex {R : Type u} [Ring R] {C : ChainComplex (ModuleCat.{v} R) ℤ}
-    (F : Filtration C ℤ) (p : ℤ) : ChainComplex (ModuleCat.{v} R) ℤ :=
-  (Abelian.SpectralObject.intervalQuotientFunctor F.diagram).obj
-    (ComposableArrows.mk₁ (homOfLE (show p - 1 ≤ p by omega)))
-
-/-- The canonical projection onto the consecutive quotient complex. -/
-def gradedProjection {R : Type u} [Ring R] {C : ChainComplex (ModuleCat.{v} R) ℤ}
-    (F : Filtration C ℤ) (p : ℤ) : F.obj p ⟶ gradedComplex F p :=
-  cokernel.π (F.diagram.map (homOfLE (show p - 1 ≤ p by omega)))
-
-/-- The representatives in filtration degree `p` whose boundary lies `r` levels lower. -/
-def pageCycles {R : Type u} [Ring R] {C : ChainComplex (ModuleCat.{v} R) ℤ}
-    (F : Filtration C ℤ) (r p n : ℤ) : Submodule R (C.X n) :=
-  filtrationPiece F p n ⊓
-    (filtrationPiece F (p - r) (n - 1)).comap (C.d n (n - 1)).hom
-
-/-- The relations on page `r ≥ 1`: lower-filtration `(r - 1)`-cycles and boundaries
-of elements at filtration level `p + r - 1`, restricted to the representative submodule. -/
-def pageRelations {R : Type u} [Ring R] {C : ChainComplex (ModuleCat.{v} R) ℤ}
-    (F : Filtration C ℤ) (r p n : ℤ) : Submodule R (pageCycles F r p n) :=
-  (pageCycles F (r - 1) (p - 1) n ⊔
-    (filtrationPiece F p n ⊓
-      (filtrationPiece F (p + r - 1) (n + 1)).map (C.d (n + 1) n).hom)).comap
-    (pageCycles F r p n).subtype
+open Construction
 
 /-- The homological spectral sequence of an increasing filtration of an integer-indexed
 chain complex of modules over an arbitrary ring. A `Filtration C ℤ` consists of nested
@@ -73,7 +55,8 @@ https://doi.org/10.1017/CBO9781139644136.006; Stacks Project, Section 12.24,
 Definition 12.24.1 and Lemma 12.24.2, https://stacks.math.columbia.edu/tag/012K,
 revision `a04446e57ec1fbc252a871afcec7752fb2807b14`, with cochain indexing reversed.
 -/
-public def_wanted filtered_complex_spectral_sequence
+@[nolint defsWithUnderscore]
+public def filtered_complex_spectral_sequence
     {R : Type u} [Ring R] (C : ChainComplex (ModuleCat.{v} R) ℤ)
     (F : Filtration C ℤ) :
     { E : SpectralSequence (ModuleCat.{v} R)
@@ -120,6 +103,48 @@ public def_wanted filtered_complex_spectral_sequence
             ∃ x' : pageCycles F r p (p + q),
               π r p q hr x' = π r p q hr x ∧
               C.d (p + q) (p + q - 1) x'.val ∈
-                filtrationPiece F (p - r - 1) (p + q - 1)) }
+                filtrationPiece F (p - r - 1) (p + q - 1)) } := by
+  let π (r p q : ℤ) := ModuleCat.ofHom ((pageEquiv F r (p, q)).toLinearMap ∘ₗ cl F r p (p + q))
+  refine ⟨sequence F, fun _ _ => Iso.refl _, fun p q => ((gradedCoordinates F p).successor
+    (p + q)).symm, fun r p q _ => π r p q, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro p q
+    exact (Category.comp_id _).trans ((zeroPage_d F p q (q - 1)).trans
+      (Category.id_comp ((gradedComplex F p).d (p + q) (p + (q - 1)))).symm)
+  · intro r p q _
+    refine ⟨(pageEquiv F r (p, q)).surjective.comp (pageRelations F r p (p + q)).mkQ_surjective,
+      ?_⟩
+    change LinearMap.ker ((pageEquiv F r (p, q)).toLinearMap ∘ₗ cl F r p (p + q)) = _
+    rw [LinearEquiv.ker_comp, Submodule.ker_mkQ]
+  · intro p q x
+    let P := pageCoordinates F 0
+    let G := gradedCoordinates F p
+    let y := weaken F 0 p (p + q) x
+    refine ⟨preimage F 0 p _ y, G.lift _ x, P.lift (p, q) x, preimage_val F y,
+      (G.lift_val _ x).symm, P.lift_val (p, q) x, ?_, P.successor_class (p, q) x⟩
+    exact (G.classMap (p + q)).quotKerEquivOfSurjective_apply_mk (G.classMap_surjective _) x
+  · intro r p q _ x
+    let h := step_rel r p q
+    exact ⟨boundary F r _ _ _ _ (step_p h) (step_n h) x, rfl,
+      pageEquiv_comm F h (cl F r _ _ x)⟩
+  · intro r p q _ x
+    let P := pageCoordinates F r
+    exact ⟨weaken F r _ _ x, P.lift (p, q) x, rfl, P.lift_val (p, q) x,
+      congrArg (pageEquiv F (r + 1) (p, q)) (P.successor_class (p, q) x)⟩
+  · intro r p q _ x
+    let h := step_rel r p q
+    change (page F r).d _ _ (pageEquiv F r (p, q) (cl F r _ _ x)) = 0 ↔ _
+    rw [pageEquiv_comm F h, map_eq_zero_iff _ (pageEquiv F r _).injective]
+    constructor
+    · intro hx
+      obtain ⟨y, hy⟩ := adjust F _ _ x hx
+      refine ⟨weaken F r _ _ y, congrArg (pageEquiv F r (p, q)) hy, ?_⟩
+      rw [show p - r - 1 = p - (r + 1) by omega]
+      exact y.property.2
+    · rintro ⟨x', he, hx'⟩
+      have heq := (pageEquiv F r (p, q)).injective he
+      rw [← heq]
+      rw [show p - r - 1 = p - (r + 1) by omega] at hx'
+      let y : pageCycles F (r + 1) p (p + q) := ⟨x'.val, x'.property.1, hx'⟩
+      exact quotientD_weaken F _ _ y
 
 end MathlibExt.CategoryTheory.FilteredComplexesWanted
