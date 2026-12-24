@@ -32,18 +32,18 @@ The internal Hom of the coefficient tensor and the right adjoint of the
 request, while β-pullback right-adjoint existence enters universally via
 `hBetaPull`. No unit of the quotient adjunctions is assumed invertible.
 
-The structural classes assumed below are not free hypotheses: each is supplied
-by a direct request, and the statements are conditional only on those requests.
-`CompactSheafSource` is `IndSheafSourceRequests.actual_compact_sheaf_source`;
+The two `OrdinaryInverseMonoidalSource` hypotheses below, for the projections to `X` and to the
+projective line, are proved by `actual_ordinary_inverse_monoidal` in
+`MathlibExt.AlgebraicGeometry.OrdinaryInverseMonoidal`. The other named structural requests are
+as follows. `CompactSheafSource` is `IndSheafSourceRequests.actual_compact_sheaf_source`;
 `IndSpaceSource`, `DifferentialBetaSource` and `OppositeDifferentialBetaSource`
 are `actual_ind_space_context`, `actual_differential_beta_ring` and
 `actual_opposite_differential_beta_ring` (NativeAnalyticIndConstructionWanted);
 the cotangent calculus is in HarmonicHolomorphicModulesWanted; and
-`ProjectiveComplexSource`, `ProductComplexSource`, `OrdinaryInverseMonoidalSource`
-and `PulledBetaRingSource` are requested in ProjectiveProductSourceRequests. The
-complex-structure classes pin the standard structures (their coordinate maps
-and projections are holomorphic), so the statements do not depend on the chosen
-instance. The meromorphic coefficient algebra closure is proved.
+`ProjectiveComplexSource`, `ProductComplexSource` and `PulledBetaRingSource` are requested in
+ProjectiveProductSourceRequests. The complex-structure classes pin the standard structures:
+their coordinate maps and projections are holomorphic, so the statements do not depend on the
+chosen instance. The meromorphic coefficient algebra closure is proved.
 
 Source: DK1311.2374v2 Proposition9.5.1, Theorem9.5.3.
 -/
