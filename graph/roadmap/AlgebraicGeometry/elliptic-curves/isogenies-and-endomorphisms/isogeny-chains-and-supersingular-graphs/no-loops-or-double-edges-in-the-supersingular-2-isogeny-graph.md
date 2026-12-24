@@ -12,6 +12,8 @@ Since $p\equiv 1\pmod{12}$, every supersingular curve also has automorphism grou
 ## Depends on
 
 - [Supersingular elliptic curves](../../elliptic-curves-over-finite-fields/supersingular-elliptic-curves/is-supersingular.md)
+- [Isogenies of elliptic curves and their degrees](../isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
+- [Automorphism groups of elliptic curves](../endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md)
 - [Every finite subgroup is the kernel of a separable isogeny](../isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
 - [Supersingular l-isogeny graphs](../../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/supersingular-isogeny-graph.md)
 
@@ -22,12 +24,26 @@ Since $p\equiv 1\pmod{12}$, every supersingular curve also has automorphism grou
 - [Supersingularity is an isogeny invariant](../isogenies-of-elliptic-curves/supersingularity-is-an-isogeny-invariant.md)
 - [Multiplication by m has degree m squared](../isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md)
 - [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../elliptic-curves-over-finite-fields/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
+- [Frobenius factorization and separability of isogenies](../isogenies-of-elliptic-curves/frobenius-factorization-of-an-isogeny.md)
+- [The kernel of a nonzero isogeny has order its separable degree](../isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
+- [Degrees of isogenies multiply under composition](../isogenies-of-elliptic-curves/degree-is-multiplicative.md)
+- [Existence and uniqueness of the dual isogeny](../isogenies-of-elliptic-curves/dual-isogeny.md)
+- [Composition, sum and double-dual rules for dual isogenies](../isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md)
+- [Discriminant bound for a nonnegative integral quadratic without adjacent zeros](../../elliptic-curves-over-finite-fields/hasse-bound/sq-le-four-mul-of-quadratic-nonnegative.md)
+- [Supersingular $j$-invariants and geometric isomorphism classes](../../elliptic-curves-over-finite-fields/supersingular-elliptic-curves/number-of-supersingular-j-invariants.md)
 - [The Deuring correspondence between supersingular curves and maximal orders](../../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/deuring-correspondence.md)
 - [The quaternion algebra ramified at p and infinity and its maximal orders](../../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/quaternion-algebra-bp.md)
+- [Fundamental discriminant](../../../../NumberTheory/congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/is-fundamental-discriminant.md)
+- [A fundamental discriminant that is a square in a quadratic field is its discriminant](../../../../NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-orders-over-the-integers/discr-eq-of-sq-eq-fundamental.md)
+- [Quadratic Dirichlet character of a fundamental discriminant](../../../../NumberTheory/congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md)
+- [Decomposition of rational primes in a quadratic field](../../../../NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md)
+- [Base change to a finite completion as a product of completions](../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/completion-tensor-product-alg-equiv.md)
+- [A product basis for the tensor product of free modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md)
+- [Every division ring is a domain](../../../../Algebra/associative-algebras/embedding-domains-in-skew-fields/division-rings-are-domains.md)
 
-## Expansion
+## Remarks
 
-A non-scalar endomorphism $\alpha$ of degree $d$ satisfies $\alpha^2-t\alpha+d=0$ with $t\in\mathbb{Z}$ and $t^2<4d$, so $\mathbb{Q}(\alpha)$ is an imaginary quadratic field contained in $\operatorname{End}(E)\otimes\mathbb{Q}$, which for supersingular $E$ is the quaternion algebra over $\mathbb{Q}$ ramified exactly at $p$ and $\infty$. A quadratic field embeds in that algebra only if $p$ does not split in it. Item 1: an endomorphism of degree $2$ is non-scalar, since $\deg[m]=m^2$ is never $2$; $t\in\{0,\pm1,\pm2\}$ and the discriminants $t^2-8$ give the fields $\mathbb{Q}(\sqrt{-2})$, $\mathbb{Q}(\sqrt{-7})$, $\mathbb{Q}(\sqrt{-1})$. Item 2: $E'$ is supersingular, being isogenous to $E$, and two $2$-isogenies $E\to E'$ with different kernels are two inequivalent chains of length $1$, so by the page on equal-length paths (with $n=1$, using $p\equiv1\pmod{12}$) they give a non-scalar $\alpha$ of degree $4$, so $t\in\{0,\pm1,\pm2,\pm3\}$ and the fields are $\mathbb{Q}(\sqrt{-1})$, $\mathbb{Q}(\sqrt{-15})$, $\mathbb{Q}(\sqrt{-3})$, $\mathbb{Q}(\sqrt{-7})$. The congruence $p\equiv1$ modulo $8$, $3$, $5$ and $7$ makes $p$ split in all of these, by quadratic reciprocity, a contradiction. A good expansion adds pages for the characteristic polynomial $\alpha^2-t\alpha+\deg\alpha$ of an endomorphism, and for the criterion that a quadratic field embeds in a quaternion algebra over $\mathbb{Q}$ exactly when no ramified place splits in it.
+The source's claims beyond the statement above.
 
 Charles, Goren and Lauter give this example for $\ell=2$ (cycles of length $2$, plus loops). Costache, Feigon, Lauter, Massierer and Puskás state the weaker claim that $p\equiv1\pmod{420}$ excludes double edges, which drops the loop condition at $\mathbb{Q}(\sqrt{-2})$.
 
