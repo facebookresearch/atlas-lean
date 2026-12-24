@@ -72,10 +72,6 @@ def_wanted classical_affine_etale_module_source
   AffineEtaleModuleSource O A
 
 
-/-- Choose an actual point of the scalar-category Reedy frame. -/
-def_wanted classical_scalar_frame_point (k : Type u) [CommRing k]
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) : ScalarFramePoint R
-
 /-- Transport only the native endpoint equalities of every edge's actual interval image. -/
 def_wanted classical_scalar_frame_edge_maps (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
