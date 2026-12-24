@@ -1,8 +1,7 @@
 # Geometric tail and finite mean of the absorption time
 
 Let $P$ be a stochastic matrix on a finite nonempty set $S$, and let
-$\mathbb P_x$ be the law of its Markov chain started at $x$. Let $A$ be
-closed: $P(a,y)=0$ for $a\in A$ and $y\notin A$. Write
+$\mathbb P_x$ be the law of its Markov chain started at $x$. Let $A \subseteq S$ be any subset. Write
 $T=\inf\{n\ge 0:X_n\in A\}$, with $\inf\varnothing=\infty$.
 Suppose that $\mathbb P_x(T<\infty)>0$ for every $x\notin A$. There
 are an integer $N\ge 1$ and a real $0<\delta<1$, independent of $x$,

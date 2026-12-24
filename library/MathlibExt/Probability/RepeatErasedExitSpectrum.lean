@@ -73,7 +73,6 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §4.2, Theorem 4.17, p. 93. Vadhan considers avoidance probabilities for walks. The inverse
 problem for repeat-erased first-exit data is proved here. -/
 theorem identify (S T Z : Finset ℝ) (m : ℕ) (hm : 2 ≤ m) (s : S.card = m) (t : T.card = m)
-    (_neg : ∀ x ∈ S ∪ T, x < 0) (_settings : ∀ z ∈ Z, z ∈ Set.Ioo (0 : ℝ) 1)
     (many : 2 * m ≤ Z.card)
     (a b : ℝ) (pa : 0 < a) (data : ∀ z ∈ Z, ∃ y, readout S a z y ∧ readout T b z y) :
     a=b ∧ S=T := by

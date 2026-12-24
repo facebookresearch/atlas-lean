@@ -773,9 +773,7 @@ theorem overflow_of_util_gt_one {ι : Type*} [Fintype ι] [LinearOrder ι]
     (produceSchedule tasks (deadlineRule tasks)) a b hlt)
 
 theorem edf_window_served_eq_length {ι : Type*} [Fintype ι] [LinearOrder ι]
-    [DecidableEq ι] (tasks : TaskSet ι) (T : ℕ)
-    (hT : firstOverflow tasks (produceSchedule tasks (deadlineRule tasks)) =
-      some T) :
+    [DecidableEq ι] (tasks : TaskSet ι) (T : ℕ) :
     (insideRequests tasks (windowStart tasks T) T).sum (fun p =>
           receivedWork tasks (produceSchedule tasks (deadlineRule tasks)) p.1
             p.2 T) =
@@ -1116,7 +1114,7 @@ theorem edf_feasible_iff_util_le_one {ι : Type*} [Fintype ι] [LinearOrder ι]
     obtain ⟨iw, kw, hdeadw, hrow⟩ := hovT
     have hmemw : (iw, kw) ∈ insideRequests tasks (windowStart tasks T) T :=
       overflow_mem_inside tasks T iw kw hdeadw hrow
-    have hserved := edf_window_served_eq_length tasks T hT.symm
+    have hserved := edf_window_served_eq_length tasks T
     have hdemand := inside_demand_le_util_mul_window tasks
       (windowStart tasks T) T
     have hhub : ((T - windowStart tasks T : ℕ) : ℚ) * utilization tasks ≤

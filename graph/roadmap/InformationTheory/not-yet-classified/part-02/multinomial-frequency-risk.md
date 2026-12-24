@@ -1,6 +1,6 @@
 # Exact quadratic risk of empirical frequencies and square-root smoothing
 
-Take $n>0$ independent samples from a law $p$ on $k>0$ categories. Under the sum of squared
+Take $n>0$ and a real vector $p$ summing to $1$ on $k>0$ categories. Under the sum of squared
 coordinate errors, empirical frequencies have expected loss $(1-\sum_i p_i^2)/n$, at most
 $(1-1/k)/n$. Instead add $\sqrt n/k$ to each count and divide by $n+\sqrt n$. The resulting
 law has the same risk $(1-1/k)/(1+\sqrt n)^2$ for every source law, including those with zero
