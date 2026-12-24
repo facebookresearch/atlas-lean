@@ -16,13 +16,12 @@ once, not once per Fermat-test base.
 
 ## Proof depends on
 
-- [Convergence for odd base-2 pseudoprimes](odd-pseudoprime-reciprocal-sum.md), sufficient for qualitative convergence after proving the subset relation.
+- [Carmichael numbers as Fermat pseudoprimes to every coprime base](../../../primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/carmichael-numbers/is-carmichael-number-iff-coprime.md).
+- [Oddness of Carmichael numbers](../../../primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/carmichael-numbers/is-carmichael-odd.md).
+- [Reciprocal sum of odd base-2 pseudoprimes](odd-pseudoprime-reciprocal-sum.md), with bound $33$ (for qualitative convergence only).
 
 ## Expansion
 
-Connect the existing Carmichael predicate to this coprime-base formulation,
-and show that Carmichael numbers are odd and are base-2 pseudoprimes.
-Subset comparison proves convergence but only inherits the bound $33$.
 For the sharper bound $28$, expand the Carmichael-specific estimates of
 Bayless–Kinlaw and their explicit tail control. Link those prerequisites
 before exposing the numerical bound as a proof task.
