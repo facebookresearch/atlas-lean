@@ -8,9 +8,23 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.ModelTheory.AffineBetweenness
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import MathlibExt.ModelTheory.AffineBetweenness
+
+/-!
+# Lines and flats in restricted affine betweenness structures
+
+`affineBetweennessStructures n` describes lines, linearly regular flats, and local linear extension
+for subsets of real Euclidean space of positive finite dimension `n + 1`. Betweenness is equality
+in the triangle inequality, and a unary mark is a subset of the restricted domain. The unrestricted
+expansion theory consists of sentences true for every unary mark; the finite-predicate theory
+consists of sentences true for every finite unary mark.
+
+## References
+
+* [A. Kuusisto, J. Meyers, and J. Virtema, *Undecidable First-Order Theories of Affine Geometries*
+  (§2.3)][kuusisto2013undecidable].
+-/
 
 @[expose] public section
 
@@ -88,6 +102,17 @@ linearly in dimension $m$ if there are a linearly regular $m$-flat $S$, a point 
 $T$, and a radius $r>0$ such that every $u$ in $S$ with $d(x,u)<r$ belongs to $T$. A unary mark is
 any subset of $T$, including the empty subset; the unrestricted and finite expansion theories
 consist of the sentences true for every mark and for every finite mark, respectively. -/
-def_wanted affineBetweennessStructures (n : ℕ) : AffineBetweennessData n
+def affineBetweennessStructures (n : ℕ) : AffineBetweennessData n where
+  between_iff _ P x := expansion_between_iff P x
+  mark_iff _ _ _ := Iff.rfl
+  unaryTheory_iff T φ := by simp [unaryExpansionTheory, theoryOfExpansions]
+  finiteTheory_iff _ _ := Iff.rfl
+  -- Each predicate is the right-hand side of its defining equivalence.
+  isLine := _
+  isLine_iff _ _ := Iff.rfl
+  isRegularFlat := _
+  isRegularFlat_iff _ _ := Iff.rfl
+  extendsLinearly := _
+  extendsLinearly_iff _ _ := Iff.rfl
 
 end MathlibExt.Logic.AffineBetweennessStructuresWanted
