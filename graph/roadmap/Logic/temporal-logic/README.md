@@ -24,5 +24,6 @@ Linear and branching-time temporal logics interpreted over infinite words and tr
 - [Quantitative temporal logics](quantitative-temporal-logics/README.md)
 - [Strategy logic](strategy-logic/README.md)
 - [Temporal logics on data words](temporal-logics-on-data-words/README.md)
+- [MTL and TPTL on ω-data words](mtl-and-tptl-on-data-words/README.md)
 - [Temporal logics with atoms](temporal-logics-with-atoms/README.md)
 - [Extensions of LTL with counting and data](extensions-of-ltl-with-counting-and-data/README.md)
