@@ -10,6 +10,8 @@ Constraint system, label cover and independent set games played by players shari
 - [Entangled constraint satisfaction problems without a weak near-unanimity polymorphism are RE-complete in the non-TVF, Boolean and 3-coloring cases](entangled-csps-with-np-complete-constraints-are.md)
 - [Independent set games](independent-set-games.md)
 - [Game graph of a synchronous game](game-graph-of-a-synchronous-game.md)
+- [Diagonally dominant question distributions](diagonally-dominant-question-distributions.md)
+- [Synchronous quantum strategies and value](synchronous-quantum-value.md)
 - [Tracial von Neumann algebras](tracial-von-neumann-algebras.md)
 - [Orthogonalization for normal states](orthogonalization-for-normal-states.md)
 - [Stability of almost projective positive contractions](stability-of-almost-projective-positive-contractions.md)
