@@ -32,6 +32,7 @@ history, counting walks between two time slices; the expansion checks that it ap
 - Prove that a self-avoiding closed path that is homologically nontrivial in the spatial directions has at least $L$ space-like edges (stated without proof in Dennis, Kitaev, Landahl and Preskill, 2001, arXiv:quant-ph/0110143v1, §V.B, p. 20).
 - Prove that the number of self-avoiding polygons on the cubic lattice with $\ell$ edges and a specified starting site is at most $P_3(\ell)\,\mu_3^{\ell}$ for a polynomial $P_3$ (used without proof in Dennis, Kitaev, Landahl and Preskill, 2001, arXiv:quant-ph/0110143v1, §V.C, eq. (58), p. 20, citing N. Madras and G. Slade, *The Self-Avoiding Walk*, 1996, and C. Vanderzande, *Lattice Models of Polymers*, 1998).
 - Prove that summing the [fixed-path bound](probability-that-a-fixed-cycle-lies-in-the-error-plus-the-correction.md) over the starting sites of the slab and over the self-avoiding polygons with $H\ge L$ space-like and $V$ time-like edges bounds the failure probability by the starting-site count times $\sum_V\sum_{H\ge L} n_{\mathrm{SAP}}(H,V)\,(4p(1-p))^{H/2}(4q(1-q))^{V/2}$, where $n_{\mathrm{SAP}}(H,V)$ counts the polygons with those edge numbers through a given site (Dennis, Kitaev, Landahl and Preskill, 2001, arXiv:quant-ph/0110143v1, §V.B, eqs. (54)–(55), pp. 19–20).
+- One further prerequisite is a finite-slab bound on the failure probability in terms of counts of open self-avoiding walks on the cubic lattice with $H$ space-like and $V$ time-like steps.
 
 ## Depends on
 
@@ -41,6 +42,9 @@ history, counting walks between two time slices; the expansion checks that it ap
 ## Proof depends on
 
 - [The probability that a fixed cycle lies in the error plus the correction](probability-that-a-fixed-cycle-lies-in-the-error-plus-the-correction.md): the weighted bound for a fixed self-avoiding closed spacetime path contained in $E + E'$ on the finite record.
+- [Self-avoiding paths in nontrivial closed walks](../toric-code-spacetime-paths/nontrivial-closed-walks.md)
+- [Spatial length of a nontrivial spacetime path](../toric-code-spacetime-paths/spatial-length.md)
+- [Fekete's lemma](../../../Analysis/sequences-and-series/convergence/real-sequences-and-subsequences/fekete-s-subadditive-lemma/the-normalised-limit-of-a-subadditive-sequence.md): the limit for the normalised logarithms of the cubic-lattice walk counts.
 
 ## Related topics
 
