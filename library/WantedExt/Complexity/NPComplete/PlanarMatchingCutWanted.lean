@@ -55,12 +55,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted planarMatchingCut_mem_NP :
     planarMatchingCutDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MATCHING CUT on planar graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Bonsma (2009). -/
-public theorem_wanted satDec_polyManyOneRed_planarMatchingCut :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec planarMatchingCutDec
-
 end MetaMathlibExt.Complexity.NPComplete.PlanarMatchingCut
