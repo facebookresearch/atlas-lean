@@ -18,3 +18,4 @@ The guarded, two-variable guarded and fluted fragments of first-order logic and 
 - [A domino criterion for conservative reduction classes](domino-criterion-for-conservative-reductions.md)
 - [Guarded tile constraints for a sentence characterizing grids](guarded-tile-constraints-for-grids.md)
 - [Three guarded variables and one functional relation characterize grids](three-guarded-variables-characterize-grids.md)
+- [Grid tilings from square completion](grid-tilings-from-square-completion.md)
