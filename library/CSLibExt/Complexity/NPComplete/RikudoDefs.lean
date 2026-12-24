@@ -16,10 +16,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # RIKUDO: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.RikudoWanted` use, moved
-here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.RikudoWanted` states the problem and the encoding conventions that
-these definitions follow.
+A finite board is listed in nonnegative axial coordinates. A solution numbers the cells from
+one to the board size, respecting the given numbers and links. Successive numbers must occupy
+adjacent cells. `rikudoDec` rejects malformed boards and inputs that fail to decode.
 
 Source:
 V.-H. Nguyen and K. Perrot, "Rikudo is NP-complete", Theoretical Computer Science 910 (2022),
