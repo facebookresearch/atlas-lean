@@ -115,12 +115,6 @@ def_wanted dg_diagram_biproduct_lift (k : Type u) [Field k] (C : DGCat k)
     (M N V : RightModule k C) (Q : ModuleBiproductModel M N) (a : V ⟶ M) (b : V ⟶ N) :
   ModuleBiproductLiftModel Q a b
 
-/-- The native cone descent has its full degree -1 homotopy block fixed. -/
-def_wanted dg_diagram_cone_desc (k : Type u) [Field k] (C : DGCat k)
-    (M N V : RightModule k C) (f : M ⟶ N) (Q : ModuleConeModel f) (b : N ⟶ V)
-    (h : DGHom k (-1) M V) (boundary : dgDifferential k (-1) h = moduleCycle (f ≫ b)) :
-  ModuleConeDescModel f Q b h boundary
-
 /-- For closed maps $f : M \to N$ and $g : M' \to N'$ of right DG modules over a DG category $C$
 over a field $k$, with cone models $Q$ of $f$ and $Q'$ of $g$, closed maps $a : M \to M'$ and
 $b : N \to N'$, and a degree $-1$ map $h : M \to N'$ with $dh = b \circ f - g \circ a$: a map from
