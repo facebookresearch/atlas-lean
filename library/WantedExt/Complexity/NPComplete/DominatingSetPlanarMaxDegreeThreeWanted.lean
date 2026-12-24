@@ -66,13 +66,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted dominatingSetPlanarMaxDegreeThree_mem_NP :
     dominatingSetPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to DOMINATING SET on planar graphs of maximum degree 3.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT2], comment; Zverovich and
-Zverovich (1995). -/
-public theorem_wanted satDec_polyManyOneRed_dominatingSetPlanarMaxDegreeThree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec dominatingSetPlanarMaxDegreeThreeDec
-
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThree
