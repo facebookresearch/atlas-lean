@@ -16,12 +16,10 @@ doi:10.1089/cmb.1998.5.423.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HPFoldingDefs
-
-@[expose] public section
+import CSLibExt.Complexity.NPComplete.HPFolding.Reduction
 
 namespace MetaMathlibExt.Complexity.NPComplete.HPFolding
 
@@ -57,8 +55,9 @@ preserves the decision on every bit string.
 
 For the underlying NP-hardness result: Crescenzi, Goldman, Papadimitriou, Piccolboni, and
 Yannakakis (1998). -/
-public theorem_wanted satDec_polyManyOneRed_hpFolding2D :
+public theorem satDec_polyManyOneRed_hpFolding2D :
     Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (hpFoldingDec 2)
+      Cslib.CookLevin.satDec (hpFoldingDec 2) :=
+  ⟨_, Strips.encode_poly, Strips.answer⟩
 
 end MetaMathlibExt.Complexity.NPComplete.HPFolding
