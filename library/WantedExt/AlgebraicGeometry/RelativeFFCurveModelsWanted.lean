@@ -57,11 +57,6 @@ public def_wanted affineCurveFamily (I : IntegerPresentation p C) : Family p C I
 public def_wanted affineRelativeBase (S : Base p C) :
     MathlibExt.AlgebraicGeometry.RelativePerfectoidBases.AffineModel p C S
 
-/-- Label the original small open atlas by the same original residue-linear affine pairs. -/
-public def_wanted labelledAtlas
-    (S : MathlibExt.AlgebraicGeometry.RelativePerfectoidBases.Space p C) :
-    MathlibExt.AlgebraicGeometry.RelativePerfectoidBases.LabelledAtlas p C S
-
 /-- Generic source gluing realizes the fixed affine-overlap colimit and every normalized map. -/
 public def_wanted globalCurveFamily (I : IntegerPresentation p C) (A : Family p C I) :
     MathlibExt.AlgebraicGeometry.GlobalFFCurveModels.Family p C I A
