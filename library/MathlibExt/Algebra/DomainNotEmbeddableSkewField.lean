@@ -12,14 +12,20 @@ LICENSE file in the root directory of this source tree.
 Kourovka Notebook, Archive of Solved Problems, Problem 1.4 (A. I. Mal'cev; L. A. Bokut'): does there
 exist a ring without zero divisors which is not embeddable in a skew field, while the multiplicative
 semigroup of its non-zero elements is embeddable in a group?
+
+Here the domain consists of binary series on words with restricted transitions. A product
+of rectangular matrices obstructs a skew field embedding. To embed the multiplicative
+monoid, divide comparable factors by successive approximation, then extend multiplication
+by irreducibles to permutations.
 -/
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Field.Defs
 public import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
 public import Mathlib.Algebra.Ring.Hom.Defs
+import MathlibExt.Algebra.WordSeries.Division
+import MathlibExt.Algebra.WordSeries.Obstruction
 
 @[expose] public section
 
@@ -57,7 +63,10 @@ resolution: L. A. Bokut', Soviet Math. Dokl. 8 (1967), 901-904; A. Bowtell, On a
 Mal'cev, J. Algebra 7 (1967), 126-139; A. Klein, Rings nonembeddable in fields with multiplicative
 semigroups embeddable in groups, J. Algebra 7 (1967), 100-125, Kourovka Archive, Problem 1.4 (Yes).
 -/
-public theorem_wanted existsDomainGroupEmbeddableNotSkewFieldEmbeddable_holds :
-    existsDomainGroupEmbeddableNotSkewFieldEmbeddable
+public theorem existsDomainGroupEmbeddableNotSkewFieldEmbeddable_holds :
+    existsDomainGroupEmbeddableNotSkewFieldEmbeddable := by
+  refine ⟨WordSeries.Series, inferInstance, inferInstance, ?_, WordSeries.Series.embeds⟩
+  rintro ⟨D, _, f, hf⟩
+  exact WordSeries.Series.not_injective f hf
 
 end MathlibExt.Algebra.DomainNotEmbeddableSkewFieldKourovka1Problem4Wanted
