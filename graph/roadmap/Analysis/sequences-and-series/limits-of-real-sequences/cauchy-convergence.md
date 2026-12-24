@@ -2,15 +2,11 @@
 
 A real sequence $(x_n)_{n\ge1}$ has a limit in $\mathbb R$ if and only if the sequence is Cauchy.
 
-## Expansion
-
-- Prove that for a [Cauchy sequence](cauchy.md) with [limit superior and limit inferior](limsup-liminf.md) $a = \limsup_{n\to\infty} x_n$, $b = \liminf_{n\to\infty} x_n$ and [subsequences](subsequence.md) $x_{n_i} \to a$, $x_{m_i} \to b$ (which exist by [Subsequences attaining the limit superior and limit inferior](limsup-liminf-subsequences.md)), one has $|a - b| < \varepsilon$ for every $\varepsilon > 0$ (Lebl, 2026, §2.4, proof of Theorem 2.4.5, p. 85).
-
 ## Depends on
 
 - [Real sequences](real-sequence.md)
 - [Convergence to a real limit](limit.md)
-- [The Cauchy condition for real sequences](cauchy.md)
+- [The Cauchy condition for pairwise distances on tails](../../../Topology/metric-spaces/the-metric-cauchy-criterion/pairwise-distances-on-sufficiently-late-tails.md)
 
 ## Proof depends on
 
@@ -22,6 +18,8 @@ A real sequence $(x_n)_{n\ge1}$ has a limit in $\mathbb R$ if and only if the se
 - [Subsequences attaining the limit superior and limit inferior](limsup-liminf-subsequences.md)
 - [Convergence criterion using the limit superior and limit inferior](limsup-liminf-convergence.md)
 - [Subsequences of a real sequence](subsequence.md)
+- [Convergence of a Cauchy family from a convergent reindexing](cauchy-reindexing.md)
+- [Uniqueness of a Hausdorff limit](unique-limit.md)
 
 ## Sources
 

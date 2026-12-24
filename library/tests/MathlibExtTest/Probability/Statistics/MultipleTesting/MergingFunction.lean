@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.MultipleTesting.MergingFunction
+import MathlibExt.Probability.Statistics.MultipleTesting.GeneralizedMeanMerging
 
 @[expose] public section
 
@@ -96,14 +97,8 @@ noncomputable def maxFn (K : ℕ) (p : Fin K → I) : ℝ :=
   ⨆ k, (p k : ℝ)
 
 /-- For `K ≥ 1` the maximum is a merging function: it is at least `p_1`. -/
-theorem isMergingFunction_maxFn {K : ℕ} (hK : K ≠ 0) : IsMergingFunction (maxFn K) := by
-  have : Nonempty (Fin K) := ⟨⟨0, Nat.pos_of_ne_zero hK⟩⟩
-  refine ⟨fun p q h => ciSup_mono (Finite.bddAbove_range _) fun k => h k,
-    Measurable.iSup fun k => measurable_subtype_coe.comp (measurable_pi_apply k),
-    fun p => le_ciSup_of_le (Finite.bddAbove_range _) ⟨0, Nat.pos_of_ne_zero hK⟩ (p _).2.1,
-    fun Ω _ μ _ U hU => ?_⟩
-  exact (isValidPValue_of_hasLaw_uniform (hU ⟨0, Nat.pos_of_ne_zero hK⟩)).mono_ae
-    (ae_of_all _ fun ω => le_ciSup (Finite.bddAbove_range (fun k => (U k ω : ℝ))) _)
+theorem isMergingFunction_maxFn {K : ℕ} (hK : K ≠ 0) : IsMergingFunction (maxFn K) :=
+  isMergingFunction_iSup hK
 
 /-- For `K ≥ 1` and `a ∈ (0, 1)`, `a · max` is not a merging function: with every `U k` the same
 uniform variable, `ℙ(a · max_k U_k ≤ a / 2) = 1 / 2 > a / 2`. -/

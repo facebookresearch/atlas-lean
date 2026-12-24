@@ -91,13 +91,16 @@ theorem betaFamily_nonempty_sets :
     betaFamily {A : Set S | A.Nonempty} = Set.univ :=
   Set.eq_univ_of_forall fun _ _ hA => Ultrafilter.nonempty_of_mem hA
 
-/-- **Ultrafilters inside a Ramsey family form a closed set.** Let $F$ be a family of subsets of a
-set $S$ with the Ramsey property. Then the set $\beta(F)$ of ultrafilters on $S$ all of whose
-members lie in $F$ is closed in the space $\beta S$ of all ultrafilters on $S$.
+/-- **Ultrafilters inside a set family form a closed set.** Let $F$ be any family of subsets of a
+set $S$. Then the set $\beta(F)$ of ultrafilters on $S$ all of whose members lie in $F$ is closed
+in the space $\beta S$ of all ultrafilters on $S$.
+
+De and Debnath state Theorem 3 for Ramsey families; the general case for any family $F$ of subsets
+of $S$ is proved here.
 
 Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
 25 (2025), Article A4, Theorem 3 (`integers-2025-A4-thm-3`). -/
-theorem isClosed_betaFamily {F : Set (Set S)} (_hF : IsRamseyFamily F) :
+theorem isClosed_betaFamily {F : Set (Set S)} :
     IsClosed (betaFamily F) := by
   rw [← isOpen_compl_iff, isOpen_iff_forall_mem_open]
   intro p hp
@@ -233,7 +236,8 @@ theorem betaFamily_isSubsemigroup_iff [Semigroup S] {F : Set (Set S)}
       obtain ⟨q, hq, hHq⟩ := (mem_iff_exists_mem_betaFamily hF _).mp (hfinite _ hHA)
       refine ⟨q, hq, Set.mem_iInter₂.mpr fun x hx => ?_⟩
       exact Filter.mem_of_superset hHq (Set.biInter_subset_of_mem (Finset.mem_image_of_mem _ hx))
-    obtain ⟨q, hq, hqC⟩ := (isClosed_betaFamily hF).isCompact.inter_iInter_nonempty C hC hCfinite
+    obtain ⟨q, hq, hqC⟩ :=
+      (isClosed_betaFamily (F := F)).isCompact.inter_iInter_nonempty C hC hCfinite
     apply hmul p hp q hq E
     apply (Ultrafilter.eventually_mul p q (· ∈ E)).mpr
     exact Filter.mem_of_superset hAp fun x hx => Set.mem_iInter.mp hqC ⟨x, hx⟩

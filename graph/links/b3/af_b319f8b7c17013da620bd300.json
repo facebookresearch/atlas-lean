@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/replicator-dynamics/interior-equilibrium-iff.md"}], "id": "af_b319f8b7c17013da620bd300", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ThreeGroupReplicator.interior_equilibrium_iff"}}]}

@@ -63,12 +63,6 @@ lemma arr_routingResidue_of_reach (ω : ConfigSpace (Sym2 (Site d))) {a x : Site
     ava_AvoidingRoutingResidue ω x :=
   ⟨StatMech.Walls.bkm_witness_ne_zero ω hinf, hinf, a, hadj, (mem_cluster.mpr hc.symm)⟩
 
-lemma arr_avoidingAttachment_of_reach (ω : ConfigSpace (Sym2 (Site d))) {a x : Site d}
-    (hadj : (hypercubicLattice d).Adj 0 a) (hc : Connected d (removeSite 0 ω) a x)
-    (hinf : (cluster d (removeSite 0 ω) x).Infinite) :
-    cla_AvoidingAttachment ω x :=
-  ava_avoidingAttachment ω x (arr_routingResidue_of_reach ω hadj hc hinf)
-
 lemma arr_three_residues_of_reachOrigin (ω : ConfigSpace (Sym2 (Site d)))
     (h : mco_ThreeClustersReachOrigin ω) :
     ∃ x₁ x₂ x₃ : Site d, ava_AvoidingRoutingResidue ω x₁ ∧

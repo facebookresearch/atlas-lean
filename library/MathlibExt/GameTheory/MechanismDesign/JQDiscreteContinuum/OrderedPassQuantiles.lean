@@ -120,7 +120,7 @@ theorem innerCurveEq_quantile_data {rr : ℕ → ℝ → ℝ} {lam vv d : ℕ �
           p / (1 + odds (rr i) p) < vv i / (1 + vv i / lam i) :=
         fun p hpx => h.rev p ⟨hpx.1, hpx.2.trans_le hub⟩
       have hlt := share_lt_pot h.concave h.cont h.zero h.one_lt hint h.lam_pos
-        hF h.lin hrev hp hsel
+        hF h.lin hrev hsel
       rw [innerCurveEq_of_lt hp hlt]
       exact after (state_interior h hint hub hp hsel)
     · by_cases hfull : buyerPot (rr i) (vv i) ≤ d i

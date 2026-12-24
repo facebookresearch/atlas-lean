@@ -50,7 +50,7 @@ example : (2700 : ℝ) * (10000 + 1000 + 4500) + 3300 * (40000 - 10000 - 4500)
 example : (2700 : ℝ) * (10000 + 1000 + 2700 * 1000 / (3300 - 2700))
       + 3300 * (40000 - 10000 - 2700 * 1000 / (3300 - 2700))
     = 2700 * 10000 + 3300 * (40000 - 10000) :=
-  EarthScience.airy_root_pressure_eq_signed (by norm_num) (by norm_num)
+  EarthScience.airy_root_pressure_eq_signed (by norm_num)
 
 /-- Numeric physical Airy column: `T = 10000`, `D = 40000` and root `4500`
 satisfy the thickness hypotheses, the mantle below the root is `25500` thick,
@@ -67,7 +67,7 @@ example : (0 : ℝ) ≤ 40000 - 10000 - 4500 ∧
 /-- Numeric converse: equal pressure at root `4500` forces the formula. -/
 example : (4500 : ℝ) = 2700 * 1000 / (3300 - 2700) := by
   apply EarthScience.airy_root_of_pressure_eq_signed (ρc := 2700) (ρm := 3300) (h := 1000)
-    (T := 10000) (D := 40000) (r := 4500) (by norm_num) (by norm_num)
+    (T := 10000) (D := 40000) (r := 4500) (by norm_num)
   norm_num
 
 /-- Numeric physical converse: the same column, with the thickness hypotheses. -/
@@ -88,7 +88,7 @@ example : (0 : ℝ) ≤ (2700 : ℝ) * 0 / (3300 - 2700) :=
 pressure expressions. -/
 example : (1 : ℝ) * (10 + 1 + 1 * 1 / (2 - 1)) + 2 * (5 - 10 - 1 * 1 / (2 - 1))
     = 1 * 10 + 2 * (5 - 10) :=
-  EarthScience.airy_root_pressure_eq_signed (by norm_num) (by norm_num)
+  EarthScience.airy_root_pressure_eq_signed (by norm_num)
 
 /-- That elevated column has mantle thickness `D - T - r = -6`, so it fails the
 compensation-depth hypothesis `T + r ≤ D` of `airy_root_pressure_eq`. -/

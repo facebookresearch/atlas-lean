@@ -23,10 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.ClusteringWanted
+public import CSLibExt.Complexity.NPComplete.ClusteringSumOfDistancesDefs
 
 @[expose] public section
 
@@ -41,7 +38,7 @@ INSTANCE: a finite set `X`, a distance `d(x, y) ∈ ℤ₀⁺` for each pair `x,
 positive integers `K` and `B`. QUESTION: is there a partition of `X` into disjoint sets
 `X₁, ..., X_K` such that the sum, over all `Xᵢ`, of `Σ_{x, y ∈ Xᵢ} d(x, y)` is at most `B`?
 
-This is the variant of CLUSTERING ([MS9], `ClusteringWanted`) that bounds the total
+This is the variant of CLUSTERING ([MS9], `ClusteringDefs`) that bounds the total
 within-cluster distance instead of every within-cluster distance. The instance type, the
 distance `Clustering.distance` and `Clustering.WellFormed` (a square symmetric matrix with zero
 diagonal, `0 < K`, `0 < B`) are the parent's, unchanged, and the partition is, as there, a
@@ -59,13 +56,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some surjective assignment `c` of the `n` elements to `K` parts makes the sum, over the
-parts `Xⱼ = {x : c x = j}`, of `Σ_{x, y ∈ Xⱼ} d(x, y)` at most `B`. -/
-def ClusteringSumOfDistancesFeasible (i : ClusteringInstance) : Prop :=
-  ∃ c : Fin i.1.length → Fin i.2.1, Function.Surjective c ∧
-    ∑ j : Fin i.2.1, ∑ x ∈ Finset.univ.filter (fun x => c x = j),
-      ∑ y ∈ Finset.univ.filter (fun y => c y = j), Clustering.distance i x y ≤ i.2.2
 
 open Classical in
 /-- CLUSTERING with the sum of within-cluster distances as a decision problem over

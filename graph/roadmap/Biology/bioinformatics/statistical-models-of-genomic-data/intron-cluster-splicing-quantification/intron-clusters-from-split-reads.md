@@ -1,10 +1,7 @@
 # Intron clusters and their quantification from split reads
 
 Work in one already chosen
-overlap group on one strand. `hoverlap` requires connectivity through overlapping closed
-genomic intervals, using the smaller and larger endpoint even on the reverse strand.
-`intron r` is the ordered donor–acceptor pair of a split-read
-alignment; `hstrand` fixes its strand. `hobserved` says that `s` contains exactly the distinct
+overlap group on one strand. `intron r` is the ordered donor–acceptor pair of a split-read alignment (dropping the strand-constancy and interval-overlap-connectivity hypotheses `hstrand` and `hoverlap` is derived here). `hobserved` says that `s` contains exactly the distinct
 introns supported by reads meeting the minimum exon overhang on both sides. Finite alignment
 sets and finitely many samples express the finite observed data needed for pooled sums and
 terminating deletion rounds; the site type need not be finite. The input set `s` is then exactly

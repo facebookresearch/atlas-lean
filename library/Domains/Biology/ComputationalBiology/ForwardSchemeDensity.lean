@@ -103,12 +103,6 @@ end
 
 /-! ### Uniform averages over strings -/
 
-private theorem uniformProb_eq_expect' [Fintype α] (n : ℕ) (P : (Fin n → α) → Prop)
-    [DecidablePred P] : uniformProb n P = 𝔼 c : Fin n → α, (if P c then (1 : ℝ) else 0) := by
-  rw [uniformProb, Finset.expect_eq_sum_div_card, Finset.card_univ, Finset.sum_boole,
-    Nat.card_eq_fintype_card, Fintype.card_subtype, Fintype.card_fun, Fintype.card_fin]
-  norm_cast
-
 private theorem expect_comp_embedding [Fintype α] [Nonempty α] {ι κ : Type*} [Fintype ι]
     [DecidableEq ι] [Fintype κ] [DecidableEq κ] (e : ι ↪ κ) (g : (ι → α) → ℝ) :
     𝔼 s : κ → α, g (s ∘ e) = 𝔼 c : ι → α, g c := by
@@ -359,7 +353,7 @@ public theorem forwardDensityBound_le_uniformProb_charged [Fintype α] [Nonempty
       if f x ≤ f y then (1 : ℝ) else 0)]
     exact half_add_le_expect_expect_le f
   have hsum : ((w : ℝ) + k) * uniformProb (w + k) (Charged f) = 𝔼 s : Fin N → α, J s := by
-    rw [uniformProb_eq_expect']
+    rw [uniformProb_eq_expect]
     simp only [hJdef, Finset.expect_sum_comm]
     rw [Finset.sum_congr rfl fun i _ => expect_comp_embedding (ctxEmb' i)
       (fun c => if Charged f c then (1 : ℝ) else 0)]

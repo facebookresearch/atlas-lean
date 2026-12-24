@@ -16,11 +16,16 @@ Accordance for deadlock freedom and for responsiveness is decidable when a bound
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Labeled environment of an open net](open-net-environment.md)
+- [Stop-dead traces for deadlock freedom](stop-dead-traces.md)
+- [Stop-dead traces for responsiveness](responsive-stop-dead-traces.md)
+- [Accordance with no final markings detects absence of a weakly terminating controller](weak-termination-empty-finals-reduction.md)
 
 ## Expansion
 
-For deadlock freedom and responsiveness, the authors reduce from the halting problem of two-counter machines. From a machine they build two labeled nets that weakly simulate it, with "cheating" transitions that can fire wrongly at a zero test, and turn them into open nets by making visible actions interface places. Using trace-based characterizations of accordance (stop-dead semantics for deadlock freedom, a variant for responsiveness, and impossible futures for the precongruences), the two nets accord exactly when the machine does not halt. For weak termination they reduce from the undecidable question whether an open net has a weakly terminating controller: a net with no final markings has no such controller, and it accords with a given net $N$ exactly when $N$ has none. A good expansion links pages for the trace-based characterizations of accordance used here (stop-dead semantics, its variant for responsiveness, and impossible futures) and for the undecidability of whether an open net has a weakly terminating controller.
+The labeled environment supplies the interpretation of open-net traces, and the two stop-dead definitions specify the trace sets for deadlock freedom and responsiveness. The remaining reduction steps are to construct two labeled nets simulating a two-counter machine, including zero branches that can fire incorrectly and transitions that detect those branches; to convert the constructed nets into open nets by replacing visible actions with interface places while preserving the relevant traces; and to show that the resulting nets accord exactly on nonhalting inputs. The deadlock-freedom and responsiveness characterizations by trace inclusion (Theorems 10 and 17) remain prerequisites distinct from the trace definitions. For the two responsive precongruences, the remaining ingredients are the impossible-futures characterization and its final-marking variant, the bisimilarity and language-inclusion implications used to obtain the nonhalting comparison, and the coincidence of the two precongruences on nets with no final markings. For weak termination, the empty-final-set comparison supplies the reduction; the remaining prerequisite is the undecidability of whether an open net has any weakly terminating controller.
 
 ## Sources
 

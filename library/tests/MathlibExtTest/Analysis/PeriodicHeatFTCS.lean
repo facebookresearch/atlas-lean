@@ -57,8 +57,7 @@ example :
     (∃ c : ZMod 3 → ℝ, updateMatrix 3 (1 / 4) = Matrix.circulant c) ∧
     (∃ j : ZMod 3, ‖impulse 3‖ = ‖impulse 3 j‖ ∧
       ∀ k : ZMod 3, ‖impulse 3 k‖ ≤ ‖impulse 3‖) := by
-  have h := periodic_heat_ftcs 3 (by decide) (spatialStep 3 ^ 2 / 4) (1 / 4)
-    (timeStep_pos 3 (by decide)) (by norm_num) (mesh_ratio 3 (by decide)) (impulse 3)
+  have h := periodic_heat_ftcs 3 (by decide) (1 / 4) (impulse 3)
   refine ⟨?_, ?_, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1 (impulse 3)⟩
   · simpa using h.1 (-1)
   · rw [h.2.1]
@@ -71,8 +70,7 @@ example : ∃ u : ℕ → ZMod 3 → ℂ, u 0 = impulse 3 ∧
     u 1 2 = (1 + Complex.I) / 4 ∧
     ∀ n : ℕ, u (n + 1) =
       (updateMatrix 3 (1 / 4)).map (fun a : ℝ => (a : ℂ)) *ᵥ u n := by
-  have h := periodic_heat_ftcs 3 (by decide) (spatialStep 3 ^ 2 / 4) (1 / 4)
-    (timeStep_pos 3 (by decide)) (by norm_num) (mesh_ratio 3 (by decide)) (impulse 3)
+  have h := periodic_heat_ftcs 3 (by decide) (1 / 4) (impulse 3)
   obtain ⟨u, hu, hf, hg, hm⟩ := h.2.2.2.2.2
   refine ⟨u, hu, ?_, ?_, ?_, hm⟩
   · rw [hf 0 0, hu]
@@ -94,8 +92,7 @@ example : ∃ u : ℕ → ZMod 2 → ℂ, u 0 = impulse 2 ∧
     u 1 1 = (1 + Complex.I) / 2 ∧
     ∀ n : ℕ, u (n + 1) =
       (updateMatrix 2 (1 / 4)).map (fun a : ℝ => (a : ℂ)) *ᵥ u n := by
-  have h := periodic_heat_ftcs 2 (by decide) (spatialStep 2 ^ 2 / 4) (1 / 4)
-    (timeStep_pos 2 (by decide)) (by norm_num) (mesh_ratio 2 (by decide)) (impulse 2)
+  have h := periodic_heat_ftcs 2 (by decide) (1 / 4) (impulse 2)
   obtain ⟨u, hu, hf, hg, hm⟩ := h.2.2.2.2.2
   refine ⟨u, hu, ?_, ?_, hm⟩
   · rw [hf 0 0, hu]

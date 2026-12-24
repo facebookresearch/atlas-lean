@@ -18,9 +18,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 /-!
 # HULL NUMBER OF BIPARTITE GRAPHS: definitions
 
-These are the definitions that the statements of
-`WantedExt.Complexity.NPComplete.HullNumberBipartiteWanted` use, moved here from that module so that
-their proofs can import them from `CSLibExt`.
+Definitions for the decision problem HULL NUMBER OF BIPARTITE GRAPHS, used by
+`CSLibExt.Complexity.NPComplete.HullNumberBipartiteMemNP` and
+`CSLibExt.Complexity.NPComplete.HullNumberBipartiteHardness`.
 
 INSTANCE: a bipartite graph `G = (V, E)` (finite, simple, undirected) and a positive integer `K`.
 QUESTION: is the hull number of `G` at most `K`, that is, is there a set `S ⊆ V` with `|S| ≤ K`

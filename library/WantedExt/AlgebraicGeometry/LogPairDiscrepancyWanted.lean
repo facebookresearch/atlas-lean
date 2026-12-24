@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.LogPairs
+public import MathlibExt.AlgebraicGeometry.LogPairDiscrepancyCanonicalData
 public import MathlibExt.AlgebraicGeometry.LogPairDiscrepancyCanonicalFrameIndependence
 public import MathlibExt.AlgebraicGeometry.LogPairDiscrepancyDiscrepancyAdjointIndependence
 public import MathlibExt.AlgebraicGeometry.LogPairDiscrepancyDiscrepancyModelIndependence
@@ -43,15 +44,6 @@ namespace WantedExt.AlgebraicGeometry.LogPairDiscrepancyWanted
 open MathlibExt.AlgebraicGeometry.LogPairs
 
 universe u
-
-/-- Canonical data on a normal variety: for a field $k$ of characteristic zero and a normal variety
-$V$ of dimension $n$ over $k$ (integral, Noetherian, separated, locally of finite type and
-quasi-compact, with integrally closed local rings), canonical data on $V$ (recording that $k$ is
-perfect): a nonzero rational top form together with, at every codimension-one point $p$, a basis of
-the top Kähler forms of the local ring at $p$ and its image basis of the rational top forms, such
-that the orders of the form in these bases are nonzero at only finitely many points. -/
-public def_wanted canonical_data (k : Type u) [Field k] [CharZero k]
-    (n : ℕ) (V : NormalVariety k n) : CanonicalData V
 
 /-- Every proper birational model of a log pair carries the canonical comparison data: for a field
 $k$ of characteristic zero and a log pair $P$ over $k$, every proper birational morphism

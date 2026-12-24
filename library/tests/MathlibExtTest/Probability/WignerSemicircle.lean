@@ -56,13 +56,12 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     (X : ℕ → ℕ → Ω → ℝ) (hmeas : ∀ i j, Measurable (X i j))
     (hindep : iIndepFun (fun ij : {p : ℕ × ℕ // p.1 ≤ p.2} => X ij.val.1 ij.val.2) μ)
     (hiid : ∀ i j i' j', i ≤ j → i' ≤ j' → IdentDistrib (X i j) (X i' j') μ μ)
-    (hint : ∀ i j, i ≤ j → Integrable (X i j) μ)
     (hsq : ∀ i j, i ≤ j → Integrable (fun ω => X i j ω ^ 2) μ)
     (hmean : ∀ i j, i ≤ j → ∫ ω, X i j ω ∂μ = 0)
     (hvar : ∀ i j, i ≤ j → ∫ ω, X i j ω ^ 2 ∂μ = 1) :
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ => ∫ x, Real.cos x ∂(empiricalSpectralMeasureHerm
         (wignerMatrix_isHermitian X (n + 1) ω)).map (fun x : ℝ => x / Real.sqrt (n + 1 : ℕ)))
       atTop (𝓝 (∫ x, Real.cos x ∂semicircleLaw)) := by
-  filter_upwards [wigner_semicircle μ X hmeas hindep hiid hint hsq hmean hvar] with ω hω
+  filter_upwards [wigner_semicircle μ X hmeas hindep hiid hsq hmean hvar] with ω hω
   exact hω Real.cos Real.continuous_cos
     ⟨1, fun x => (Real.norm_eq_abs _).trans_le (Real.abs_cos_le_one x)⟩

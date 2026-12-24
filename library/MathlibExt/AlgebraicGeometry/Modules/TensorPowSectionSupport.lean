@@ -831,10 +831,6 @@ lemma pullbackSection_app (U : X.Opens) :
     ((pullbackStructureModuleIso F).inv.app (F ⁻¹ᵁ U) (toUnitSection (F ⁻¹ᵁ U) 1)) = _
   rw [h2, map_localPullback]
 
-@[deprecated "Use `AlgebraicGeometry.Scheme.Hom.resLE_comp_ι`." (since := "2026-12-15")]
-lemma G_comp {U : X.Opens} {Ω : X'.Opens} (hΩ : Ω ≤ F ⁻¹ᵁ U) :
-    F.resLE U Ω hΩ ≫ U.ι = Ω.ι ≫ F := Scheme.Hom.resLE_comp_ι F hΩ
-
 def triv {U : X.Opens} (τ : M.restrict U.ι ≅ 𝟙_ (U : Scheme.{u}).Modules) {Ω : X'.Opens}
     (hΩ : Ω ≤ F ⁻¹ᵁ U) :
     ((Scheme.Modules.pullback F).obj M).restrict Ω.ι ≅ 𝟙_ (Ω : Scheme.{u}).Modules :=

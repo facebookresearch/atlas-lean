@@ -8,3 +8,7 @@ Exactly solvable dynamics and structure results of nonrelativistic quantum mecha
 - [Lattice hopping models](lattice-hopping-models/README.md)
 - [Schrödinger wave mechanics](schrodinger-wave-mechanics/README.md)
 - [Superconducting order parameter](superconducting-order-parameter/README.md)
+
+## Short-time survival measurements
+
+- [Energy-tail tests for the short-time survival probability](energy-tail-tests-for-short-time-survival.md)

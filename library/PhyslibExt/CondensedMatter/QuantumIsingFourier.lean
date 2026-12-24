@@ -120,7 +120,7 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 For each cyclic site label $j$, the site annihilator is $c_j$ using its representative in
 $\{0,\ldots,N-1\}$.
 
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
@@ -181,7 +181,7 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 For each cyclic site label $j$, the site creator is $c_j^\dagger$ using its representative in
 $\{0,\ldots,N-1\}$.
 
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
@@ -247,7 +247,7 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain 
 
 The source assumes an even number of sites. The odd-length boundary convention is derived here.
 For the zero-length definition, both parity choices give $1$, because real division by zero is
-defined to be zero. The boundary interpretation requires positive length. -/
+defined to be zero. The physical boundary interpretation requires positive length. -/
 noncomputable def boundaryTwist (N : ℕ) (odd : Bool) : Circle :=
   if odd then 1 else Circle.exp (Real.pi / N)
 
@@ -361,7 +361,7 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k$, the Fourier creator is $d_{t,k}^\dagger$.
 
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
@@ -431,55 +431,12 @@ noncomputable def inverseFourier (q : Circle) (Ψ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
   (q : ℂ) ^ j.val • ((Real.sqrt N : ℂ) • (ZMod.dft.symm Ψ j))
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For every positive $N$, the complex scalar $\sqrt N$ is nonzero.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma sqrt_ne_zero : (Real.sqrt N : ℂ) ≠ 0 := by
+/- Positive chain length gives a nonzero Fourier normalization. -/
+private lemma sqrt_ne_zero : (Real.sqrt N : ℂ) ≠ 0 := by
   exact_mod_cast (Real.sqrt_pos.mpr (by exact_mod_cast NeZero.pos N)).ne'
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For all cyclic sites $j,k$, $c_jc_k^\dagger+c_k^\dagger c_j=\delta_{jk}I$, where $\delta_{jk}=1$
-exactly when $j=k$ and is zero otherwise.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma site_annihilation_creation_car (j k : ZMod N) :
+/- The cyclicly labelled site operators obey the same canonical anticommutation relations. -/
+private lemma site_annihilation_creation_car (j k : ZMod N) :
     siteAnnihilation j * siteCreation k + siteCreation k * siteAnnihilation j =
       if j = k then (1 : Operator N) else 0 := by
   have heq : ((ZMod.finEquiv N).symm j = (ZMod.finEquiv N).symm k) ↔ j = k :=
@@ -539,7 +496,7 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k,j$, the Fourier coefficient is $C_t(k,j)$.
 
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
@@ -610,57 +567,15 @@ lemma character_orthogonality (k l : ZMod N) :
   simpa only [ZMod.card, sub_eq_zero, Nat.cast_ite, Nat.cast_zero, eq_comm] using
     AddChar.sum_mulShift (ψ := ZMod.stdAddChar) (l - k) (ZMod.isPrimitive_stdAddChar N)
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For each cyclic label $j$, $\overline{\chi(j)}=\chi(-j)$.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma character_conj (j : ZMod N) :
+/- Complex conjugation reverses the standard character. -/
+private lemma character_conj (j : ZMod N) :
     starRingEnd ℂ (ZMod.stdAddChar j) = ZMod.stdAddChar (-j) := by
   rw [AddChar.map_neg_eq_inv]
   have hn : ‖ZMod.stdAddChar j‖ = 1 := Circle.norm_coe (ZMod.toCircle j)
   exact (Complex.inv_eq_conj hn).symm
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For all $|t|=1$ and cyclic $k,j$, $\overline{C_t(k,j)}=R^{-1}t^{\langle j\rangle}\chi(jk)$.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma coefficient_conj (q : Circle) (k j : ZMod N) :
+/- Conjugation reverses the phase of the normalized Fourier coefficient. -/
+private lemma coefficient_conj (q : Circle) (k j : ZMod N) :
     starRingEnd ℂ (fourierCoefficient q k j) =
       (Real.sqrt N : ℂ)⁻¹ * (q : ℂ) ^ j.val * ZMod.stdAddChar (j * k) := by
   have hq : starRingEnd ℂ (q : ℂ) = (q : ℂ)⁻¹ :=
@@ -668,29 +583,8 @@ lemma coefficient_conj (q : Circle) (k j : ZMod N) :
   simp only [fourierCoefficient, map_mul, map_pow, map_inv₀, Complex.conj_ofReal,
     hq, inv_inv, character_conj, neg_neg]
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For all $|t|=1$ and cyclic $k,l,j$, $C_t(k,j)\overline{C_t(l,j)}=R^{-2}\chi(j(l-k))$.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma coefficient_mul_conj (q : Circle) (k l j : ZMod N) :
+/- The common twist cancels in the row inner product. -/
+private lemma coefficient_mul_conj (q : Circle) (k l j : ZMod N) :
     fourierCoefficient q k j * starRingEnd ℂ (fourierCoefficient q l j) =
       (Real.sqrt N : ℂ)⁻¹ ^ 2 * ZMod.stdAddChar (j * (l - k)) := by
   rw [coefficient_conj, fourierCoefficient]
@@ -707,30 +601,8 @@ lemma coefficient_mul_conj (q : Circle) (k l j : ZMod N) :
         (ZMod.stdAddChar (-(j * k)) * ZMod.stdAddChar (j * l)) := by ring
     _ = _ := by rw [hp, mul_one, hc]
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For all $|t|=1$ and cyclic $k,l$, $\sum_jC_t(k,j)\overline{C_t(l,j)}=\delta_{kl}$, where
-$\delta_{kl}=1$ exactly when $k=l$ and is zero otherwise.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma coefficient_orthogonality (q : Circle) (k l : ZMod N) :
+/- The Fourier coefficient rows are orthonormal, for every positive chain length. -/
+private lemma coefficient_orthogonality (q : Circle) (k l : ZMod N) :
     ∑ j : ZMod N, fourierCoefficient q k j * starRingEnd ℂ (fourierCoefficient q l j) =
       if k = l then (1 : ℂ) else 0 := by
   simp only [coefficient_mul_conj]
@@ -945,29 +817,14 @@ lemma site_annihilation_adjoint (j : ZMod N) :
     (siteAnnihilation j).conjTranspose = siteCreation j :=
   annihilation_adjoint ((ZMod.finEquiv N).symm j)
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
+/- The creation operator has the conjugate Fourier coefficients.
 
-For all $|t|=1$ and cyclic $k$, $d_{t,k}^\dagger=\sum_j\overline{C_t(k,j)}c_j^\dagger$.
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
 
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma fourierCreation_apply (q : Circle) (k : ZMod N) :
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
+private lemma fourierCreation_apply (q : Circle) (k : ZMod N) :
     fourierCreation q k = ∑ j : ZMod N,
       starRingEnd ℂ (fourierCoefficient q k j) • siteCreation j := by
   rw [fourierCreation, fourierAnnihilation_apply, Matrix.conjTranspose_sum]
@@ -1261,11 +1118,8 @@ theorem boundaryTwist_pow (odd : Bool) :
   · simp [boundaryTwist]
 
 omit [NeZero N] in
-/-- For every natural number $N$, including $N=0$, $(\sqrt N)^2=N$ after embedding both sides into
-$\mathbb C$.
-
-Source: this auxiliary algebraic statement is derived here. -/
-lemma normalization_sq : (Real.sqrt N : ℂ) ^ 2 = (N : ℂ) := by
+/- The normalization squares to the chain length. -/
+private lemma normalization_sq : (Real.sqrt N : ℂ) ^ 2 = (N : ℂ) := by
   exact_mod_cast Real.sq_sqrt (Nat.cast_nonneg N : (0 : ℝ) ≤ N)
 
 /-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
@@ -1575,7 +1429,7 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every sector $q$ and cyclic $k$, define the translation phase $\lambda_{q,k}$.
 
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
@@ -1731,30 +1585,8 @@ theorem field_hamiltonian_fourier (q : Circle) (h : ℝ) :
 
 /-! ## B. Cyclic translation, hopping and pairing -/
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For all $|t|=1$ and cyclic $j$, $t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}$ is $1$ if
-$\langle j\rangle+1<N$, and is $t^N$ otherwise.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma advance_coefficient (q : Circle) (j : ZMod N) :
+/- The scalar needed for advancing a gauged site by one step, including the wrap bond. -/
+private lemma advance_coefficient (q : Circle) (j : ZMod N) :
     (q : ℂ) ^ j.val * (q : ℂ) * (q : ℂ)⁻¹ ^ (j + 1).val =
       if j.val + 1 < N then 1 else (q : ℂ) ^ N := by
   have hv : (j + 1).val = (j.val + 1) % N := by
@@ -1822,7 +1654,7 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 For a matrix family $\Phi$ and unit-circle $t$, define its scalar-boundary translation
 $T_t\Phi$.
 
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
@@ -1831,30 +1663,13 @@ noncomputable def translatedSite (q : Circle) (Φ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
   ((q : ℂ) ^ j.val * (q : ℂ) * (q : ℂ)⁻¹ ^ (j + 1).val) • Φ (j + 1)
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
+/- Site translation is ordinary in the interior and acquires the parity sign at the wrap bond.
 
-For either $q=0,1$, every matrix family $\Phi$ and cyclic $j$, $T_{t_q}\Phi(j)=\Phi(j+1)$ if
-$\langle j\rangle+1<N$, and $T_{t_q}\Phi(j)=(-1)^{q+1}\Phi(0)$ otherwise.
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37), p. 12)][mbeng2024quantumIsing].
 
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma translatedSite_boundary (odd : Bool) (Φ : ZMod N → Operator N) (j : ZMod N) :
+The source assumes an even number of sites. The odd-length boundary convention is derived here. -/
+private lemma translatedSite_boundary (odd : Bool) (Φ : ZMod N → Operator N) (j : ZMod N) :
     translatedSite (boundaryTwist N odd) Φ j =
       if j.val + 1 < N then Φ (j + 1) else (if odd then (1 : ℂ) else -1) • Φ 0 := by
   rw [translatedSite, advance_coefficient, boundaryTwist_pow]
@@ -1867,30 +1682,8 @@ lemma translatedSite_boundary (odd : Bool) (Φ : ZMod N → Operator N) (j : ZMo
       simp
     simp [hs, hz]
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For every cyclic family of matrices $\Phi$ and mode $k$,
-$\sum_j\chi(-jk)\Phi(j+1)=\chi(k)\sum_j\chi(-jk)\Phi(j)$. These transforms are unnormalized.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma dft_shift (Φ : ZMod N → Operator N) (k : ZMod N) :
+/- Mathlib's Fourier transform turns a cyclic site shift into multiplication by a character. -/
+private lemma dft_shift (Φ : ZMod N → Operator N) (k : ZMod N) :
     ZMod.dft (fun j : ZMod N => Φ (j + 1)) k =
       ZMod.stdAddChar k • ZMod.dft Φ k := by
   calc
@@ -2079,29 +1872,8 @@ theorem hopping_fourier (odd : Bool) :
         Matrix.mul_smul]
       rfl
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For cyclic $j,k$, $\chi(jk)=\chi(k)^{\langle j\rangle}$.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma character_mul (j k : ZMod N) :
+/- Multiplication in a cyclic site label is the corresponding character power. -/
+private lemma character_mul (j k : ZMod N) :
     ZMod.stdAddChar (j * k) = ZMod.stdAddChar k ^ j.val := by
   have h : j.val • k = j * k := by
     rw [nsmul_eq_mul, ZMod.natCast_zmod_val]
@@ -2297,29 +2069,8 @@ lemma coefficient_partner_conj (odd : Bool) (k j : ZMod N) :
   simp only [coefficient_phase, map_mul, map_pow, map_inv₀, Complex.conj_ofReal,
     modePhase_conj, inv_inv, modePhase_partner]
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For either $q=0,1$ and cyclic $k$, $\sum_jC_{t_q}(k,j)c_j^\dagger=d_{t_q,p_q(k)}^\dagger$.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma creation_partner (odd : Bool) (k : ZMod N) :
+/- Transforming the creation site family with annihilation phases gives the opposite mode. -/
+private lemma creation_partner (odd : Bool) (k : ZMod N) :
     (∑ j : ZMod N, fourierCoefficient (boundaryTwist N odd) k j • siteCreation j) =
       fourierCreation (boundaryTwist N odd) (partner odd k) := by
   simp only [fourierCreation_apply, coefficient_partner_conj]
@@ -2401,32 +2152,8 @@ theorem pairing_fourier (odd : Bool) :
 
 /-! ## C. Scalar-boundary and physical spin Hamiltonians -/
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For every natural $n$, put $N=n+1$. For arbitrary matrix families $A_j,B_j$ on the $N$-site
-computational space and either $q=0,1$, the cyclic sum $\sum_jA_jT_{t_q}B(j)$ is
-$\sum_{j=0}^{N-2}A_jB_{j+1}+(-1)^{q+1}A_{N-1}B_0$. For $N=1$ the interior sum is empty and the
-closing self-bond is retained.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma sum_translated (n : ℕ) (odd : Bool)
+/- Splitting the cyclic scalar-boundary sum retains the last-to-first bond. -/
+private lemma sum_translated (n : ℕ) (odd : Bool)
     (A B : Fin (n + 1) → Operator (n + 1)) :
     (∑ j : ZMod (n + 1), A ((ZMod.finEquiv (n + 1)).symm j) *
       translatedSite (boundaryTwist (n + 1) odd)
@@ -2455,32 +2182,8 @@ lemma sum_translated (n : ℕ) (odd : Bool)
     rw [heq]
   · simp only [Fin.val_last, lt_self_iff_false, ↓reduceIte, Matrix.mul_smul]
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For every natural $n$, put $N=n+1$. For real $J,h$ and either $q=0,1$, the full-space
-scalar-boundary operator $K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0$ is
-$-h\sum_jZ_j+iJ\sum_jb_jT_{t_q}a(j)$. All cyclic directed bonds, including the one-site
-self-bond, are counted.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma sector_hamiltonian_cyclic (n : ℕ) (J h : ℝ) (odd : Bool) :
+/- The scalar-boundary Hamiltonian in cyclic Majorana form, on the qubit space. -/
+private lemma sector_hamiltonian_cyclic (n : ℕ) (J h : ℝ) (odd : Bool) :
     sectorHamiltonian n J h odd =
       -(h : ℂ) • (∑ j : Fin (n + 1), spinZ j) +
         (Complex.I * (J : ℂ)) • (∑ j : ZMod (n + 1),
@@ -2501,14 +2204,8 @@ lemma sector_hamiltonian_cyclic (n : ℕ) (J h : ℝ) (odd : Bool) :
   cases odd <;> simp only [Bool.false_eq_true, ↓reduceIte, smul_smul, mul_one, mul_neg_one]
   all_goals exact add_assoc _ _ _
 
-/-- For any natural $N$ and distinct sites $j,l$, define $a_j=(\prod_{s<j}Z_s)X_j$,
-$b_j=(\prod_{s<j}Z_s)Y_j$, $Y_j=iX_jZ_j$, $c_j=(a_j+ib_j)/2$ and $c_j^\dagger=(a_j-ib_j)/2$ on
-$\mathbb C^{\{0,1\}^N}$. Then $ib_ja_l=-(c_j^\dagger c_l+c_j^\dagger c_l^\dagger+(c_j^\dagger
-c_l+c_j^\dagger c_l^\dagger)^\dagger)$. The assertion is vacuous when there are no two distinct
-sites.
-
-Source: this auxiliary algebraic statement is derived here. -/
-lemma majorana_bond {N : ℕ} (j l : Fin N) (hne : j ≠ l) :
+/- For distinct sites the Majorana bond equals hopping plus pairing and its adjoint. -/
+private lemma majorana_bond {N : ℕ} (j l : Fin N) (hne : j ≠ l) :
     Complex.I • (majoranaY j * majoranaX l) =
       -(creation j * annihilation l + creation j * creation l +
         (creation j * annihilation l + creation j * creation l).conjTranspose) := by
@@ -2584,7 +2281,7 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 Define the site bond $b_q^{\rm site}(j)=c_j^\dagger T_{t_q}c(j)+c_j^\dagger
 T_{t_q}c^\dagger(j)$.
 
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
@@ -2602,55 +2299,27 @@ definition, without a finite-chain interpretation.
 
 Source: the finite-chain boundary convention follows [G. B. Mbeng, A. Russomanno and G. E.
 Santoro, *The quantum Ising chain for beginners* (§3, (37), p. 12)][mbeng2024quantumIsing].
-The source uses even positive lengths; odd lengths and the zero-length case are defined here. -/
+The source uses even positive lengths; odd lengths and the zero-length case are defined here.
+-/
 noncomputable def boundaryCoefficient (odd : Bool) (j : ZMod N) : ℂ :=
   if j.val + 1 < N then 1 else if odd then 1 else -1
 
 omit [NeZero N] in
-/-- For any natural $N$, cyclic label $j$ and $q=0,1$, define $s_q(j)=1$ when $\langle
-j\rangle+1<N$, and $s_q(j)=(-1)^{q+1}$ otherwise. Then $\overline{s_q(j)}=s_q(j)$. This does not
-require a positive length.
-
-Source: this auxiliary algebraic statement is derived here. -/
-lemma boundaryCoefficient_star (odd : Bool) (j : ZMod N) :
+/- The physical boundary coefficient is real. -/
+private lemma boundaryCoefficient_star (odd : Bool) (j : ZMod N) :
     star (boundaryCoefficient odd j) = boundaryCoefficient odd j := by
   unfold boundaryCoefficient
   split_ifs <;> simp
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For either $q=0,1$, every matrix family $\Phi$ and cyclic $j$, $T_{t_q}\Phi(j)=s_q(j)\Phi(j+1)$,
-where $s_q(j)=1$ in the interior and $(-1)^{q+1}$ at the closing bond.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma translatedSite_scalar (odd : Bool) (Φ : ZMod N → Operator N) (j : ZMod N) :
+/- Scalar form of a physical parity-boundary site translation. -/
+private lemma translatedSite_scalar (odd : Bool) (Φ : ZMod N → Operator N) (j : ZMod N) :
     translatedSite (boundaryTwist N odd) Φ j = boundaryCoefficient odd j • Φ (j + 1) := by
   rw [translatedSite, advance_coefficient, boundaryTwist_pow]
   rfl
 
 omit [NeZero N] in
-/-- For every natural $N\ge2$ and cyclic $j\in\mathbb Z/N\mathbb Z$, $j\ne j+1$. No separate
-positivity hypothesis is needed.
-
-Source: this auxiliary algebraic statement is derived here. -/
-lemma neighbor_ne (hN : 2 ≤ N) (j : ZMod N) : j ≠ j + 1 := by
+/- Every neighbor is distinct on a chain of at least two sites. -/
+private lemma neighbor_ne (hN : 2 ≤ N) (j : ZMod N) : j ≠ j + 1 := by
   have h1 : (1 : ZMod N) ≠ 0 := by
     have hv : (1 : ZMod N).val = 1 := by
       simpa only [Nat.cast_one] using
@@ -2661,31 +2330,8 @@ lemma neighbor_ne (hN : 2 ≤ N) (j : ZMod N) : j ≠ j + 1 := by
   intro hj
   exact h1 (add_left_cancel (hj.symm.trans (add_zero j).symm))
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For $N\ge2$, either $q=0,1$ and cyclic $j$, define $B_q(j)=c_j^\dagger T_{t_q}c(j)+c_j^\dagger
-T_{t_q}c^\dagger(j)$. Then $ib_jT_{t_q}a(j)=-(B_q(j)+B_q(j)^\dagger)$, including the signed
-closing directed bond.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma site_majorana_bond (hN : 2 ≤ N) (odd : Bool) (j : ZMod N) :
+/- The local Majorana interaction is hopping plus pairing and its adjoint. -/
+private lemma site_majorana_bond (hN : 2 ≤ N) (odd : Bool) (j : ZMod N) :
     Complex.I • (majoranaY ((ZMod.finEquiv N).symm j) *
       translatedSite (boundaryTwist N odd)
         (fun l => majoranaX ((ZMod.finEquiv N).symm l)) j) =
@@ -2700,31 +2346,8 @@ lemma site_majorana_bond (hN : 2 ≤ N) (odd : Bool) (j : ZMod N) :
   simp only [siteCreation, siteAnnihilation, smul_neg, smul_add,
     Matrix.conjTranspose_add]
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For $N\ge2$ and either $q=0,1$, put $B_q(j)=c_j^\dagger T_{t_q}c(j)+c_j^\dagger
-T_{t_q}c^\dagger(j)$. Then $i\sum_jb_jT_{t_q}a(j)=-(\sum_jB_q(j)+(\sum_jB_q(j))^\dagger)$; every
-cyclic directed bond is retained.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma cyclic_majorana_bonds (hN : 2 ≤ N) (odd : Bool) :
+/- The cyclic Majorana interaction summed over every directed bond. -/
+private lemma cyclic_majorana_bonds (hN : 2 ≤ N) (odd : Bool) :
     Complex.I • (∑ j : ZMod N, majoranaY ((ZMod.finEquiv N).symm j) *
       translatedSite (boundaryTwist N odd)
         (fun l => majoranaX ((ZMod.finEquiv N).symm l)) j) =
@@ -2785,7 +2408,7 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the momentum bond $B_{q,k}$.
 
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
 Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
 The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
@@ -2796,31 +2419,8 @@ noncomputable def momentumBond (odd : Bool) (k : ZMod N) : Operator N :=
       fourierCreation (boundaryTwist N odd) k *
         fourierCreation (boundaryTwist N odd) (partner odd k))
 
-/-- For a positive integer $N$, use cyclic labels $j,k\in\mathbb Z/N\mathbb Z$
-with representatives $\langle j\rangle\in\{0,\ldots,N-1\}$.
-On the finite computational function space $\mathbb C^{\{0,1\}^N}$,
-let $I$ be the identity, $X_j|x\rangle=|x+e_j\rangle$,
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, and $Y_j=iX_jZ_j$.
-Define $a_j=(\prod_{l<j}Z_l)X_j$, $b_j=(\prod_{l<j}Z_l)Y_j$,
-$c_j=(a_j+ib_j)/2$, and $c_j^\dagger=(a_j-ib_j)/2$.
-For $|t|=1$, set $R=\sqrt N$, $\chi(k)=e^{2\pi ik/N}$,
-$C_t(k,j)=R^{-1}t^{-\langle j\rangle}\chi(-jk)$,
-$d_{t,k}=\sum_jC_t(k,j)c_j$, and
-$T_t\Phi(j)=t^{\langle j\rangle}t\,t^{-\langle j+1\rangle}\Phi(j+1)$.
-For $q=0,1$, let $t_0=e^{i\pi/N}$, $t_1=1$,
-$p_0(k)=-k-1$, $p_1(k)=-k$, and $\lambda_q(k)=t_q\chi(k)$.
-Here $q=0$ is even parity and $q=1$ is odd parity.
-
-For either $q=0,1$, let $B_q(j)=c_j^\dagger T_{t_q}c(j)+c_j^\dagger T_{t_q}c^\dagger(j)$ and
-$M_q(k)=\lambda_q(k)(d_{t_q,k}^\dagger d_{t_q,k}+d_{t_q,k}^\dagger d_{t_q,p_q(k)}^\dagger)$.
-Then $\sum_jB_q(j)=\sum_kM_q(k)$ for every positive $N$, including $N=1$.
-
-Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
-Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
-The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
-unit-circle twists, when present in this statement, are derived here. -/
-lemma bond_sum_fourier (odd : Bool) :
+/- The local hopping/pair creation sum is the physical momentum-space bond sum. -/
+private lemma bond_sum_fourier (odd : Bool) :
     (∑ j : ZMod N, siteBond odd j) = ∑ k : ZMod N, momentumBond odd k := by
   simp only [siteBond, Finset.sum_add_distrib]
   rw [hopping_fourier, pairing_fourier]

@@ -48,9 +48,6 @@ open CochainComplex.HomComplex
 
 universe u
 
-/-- Assemble the actual all-object cyclic Hom bar, with its fixed faces, units and rotation. -/
-def_wanted dg_category_cyclic_bar (k : Type u) [Field k] (C : DGCat k) : CyclicBarModel C
-
 /-- Assemble the actual direct-sum Hochschild trace with its fixed differential. -/
 def_wanted dg_category_hochschild_trace (k : Type u) [Field k] (C : DGCat k) : TraceTotalModel C
 

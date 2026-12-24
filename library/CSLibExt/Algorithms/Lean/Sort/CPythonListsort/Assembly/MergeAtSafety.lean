@@ -117,21 +117,6 @@ private theorem Array.setNextFromSuccessor_eraseSuccessor {α}
   rw [Array.eraseIdx_set_gt (by omega)]
   exact Array.set_getElem_succ_eraseIdx_succ (xs := xs) (i := i + 1) h
 
-private theorem pendingRunRead_safe (state : MergeState κ ν) (index : Int)
-    (hindex : 0 ≤ index ∧ index.toNat < state.pending.size) :
-    MovementTraceSafe (TraceResult.pendingRunRead? state index) := by
-  constructor
-  · simp [TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess]
-  · simp [TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess]
-  · rw [TraceResult.trace_pendingRunRead]
-    simpa [AccessTrace.allAccessesInBounds, AccessTrace.singletonAccess,
-      AccessEvent.InBounds] using
-        (show 0 ≤ index ∧ index < Int.ofNat state.pending.size from
-          ⟨hindex.1, (Int.toNat_lt hindex.1).mp hindex.2⟩)
-  · simp [TraceResult.trace_pendingRunRead,
-      AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
-      AccessEvent.TempPayloadLive]
-
 private theorem pendingRunWrite_safe (state : MergeState κ ν) (index : Int)
     (run : PendingRun)
     (hindex : 0 ≤ index ∧ index.toNat < state.pending.size) :
@@ -145,19 +130,6 @@ private theorem pendingRunWrite_safe (state : MergeState κ ν) (index : Int)
         (show 0 ≤ index ∧ index < Int.ofNat state.pending.size from
           ⟨hindex.1, (Int.toNat_lt hindex.1).mp hindex.2⟩)
   · simp [TraceResult.trace_pendingRunWrite,
-      AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
-      AccessEvent.TempPayloadLive]
-
-private theorem sortSliceKeysRead_safe (slice : SortSlice κ ν) (index : Int)
-    (hindex : SortSlice.IndexInBounds slice index) :
-    MovementTraceSafe (TraceResult.sortSliceKeysRead? slice index) := by
-  constructor
-  · simp [TraceResult.trace_sortSliceKeysRead, AccessTrace.singletonAccess]
-  · simp [TraceResult.trace_sortSliceKeysRead, AccessTrace.singletonAccess]
-  · rw [TraceResult.trace_sortSliceKeysRead]
-    simpa [AccessTrace.allAccessesInBounds, AccessTrace.singletonAccess,
-      AccessEvent.InBounds, SortSlice.IndexInBounds] using hindex
-  · simp [TraceResult.trace_sortSliceKeysRead,
       AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
       AccessEvent.TempPayloadLive]
 
@@ -176,18 +148,6 @@ private theorem movementTraceSafe_recordSuccessPolicyEvent {α}
       tempLive :=
         (TraceResult.tempPayloadAccessesLive_recordSuccessPolicyEvent
           current event).2 h.tempLive }
-
-private theorem pendingRunRead_result_of_bounds (state : MergeState κ ν)
-    (index : Nat) (hindex : index < state.pending.size) :
-    (TraceResult.pendingRunRead? state (Int.ofNat index)).result =
-      some state.pending[index] := by
-  change (TraceResult.pendingRunRead? state (Int.ofNat index)).erase = _
-  rw [TraceResult.erase_pendingRunRead]
-  have hnonnegative : 0 ≤ Int.ofNat index := Int.natCast_nonneg _
-  rw [if_pos hnonnegative]
-  have htoi : (Int.ofNat index).toNat = index := rfl
-  rw [htoi]
-  exact Array.getElem?_eq_getElem hindex
 
 private theorem pendingRunWrite_result_of_bounds (state : MergeState κ ν)
     (index : Nat) (run : PendingRun) (hindex : index < state.pending.size) :
@@ -218,16 +178,6 @@ private theorem sortSlice_read_ofNat_eq_some (slice : SortSlice κ ν)
   have htoi : (Int.ofNat index).toNat = index := rfl
   rw [htoi]
   exact Array.getElem?_eq_getElem hindex
-
-private theorem TraceResult.bind_result_of_eq_some {α β}
-    (current : TraceResult α) (next : α → TraceResult β) (value : α)
-    (hresult : current.result = some value) :
-    (current.bind next).result = (next value).result := by
-  change (current.bind next).erase = (next value).erase
-  rw [TraceResult.erase_bind]
-  change current.result.bind (fun item => (next item).result) = _
-  rw [hresult]
-  rfl
 
 private theorem pySSize_slt_zero_of_nonnegative_positive (x : PySSize)
     (hnonnegative : x.Nonnegative) (hpositive : 0 < x.toNat) :
@@ -384,7 +334,7 @@ private theorem mergeAtPendingUpdateTraced_safe (state : MergeState κ ν)
         (TraceResult.pendingRunRead? written (Int.ofNat (i + 2))).result =
           some last := by
       simpa [last] using
-        (pendingRunRead_result_of_bounds written (i + 2) hiTwo)
+        (TraceResult.pendingRunRead_result_of_bounds written (i + 2) hiTwo)
     have hreadSafe :
         MovementTraceSafe
           (TraceResult.pendingRunRead? written (Int.ofNat (i + 2))) :=
@@ -441,7 +391,7 @@ theorem mergeAtPendingUpdateTraced_thirdLast_access_order
       (TraceResult.pendingRunRead? written
         (Int.ofNat (i + 2))).result = some last := by
     simpa [last] using
-      pendingRunRead_result_of_bounds written (i + 2) hiTwo
+      TraceResult.pendingRunRead_result_of_bounds written (i + 2) hiTwo
   rw [TraceResult.trace_bind, hreadResult]
   simp [TraceResult.trace_pendingRunRead,
     TraceResult.trace_pendingRunWrite, TraceResult.map,
@@ -1371,7 +1321,7 @@ theorem prepareMergeAtTraced_safe
     omega
   have hleftReadResult :
       (TraceResult.pendingRunRead? pre (Int.ofNat i)).result = some left := by
-    simpa [left] using pendingRunRead_result_of_bounds pre i hi
+    simpa [left] using TraceResult.pendingRunRead_result_of_bounds pre i hi
   have hleftReadSafe :
       MovementTraceSafe
         (TraceResult.pendingRunRead? pre (Int.ofNat i)) :=
@@ -1381,7 +1331,7 @@ theorem prepareMergeAtTraced_safe
       (TraceResult.pendingRunRead? pre (Int.ofNat (i + 1))).result =
         some right := by
     simpa [right] using
-      pendingRunRead_result_of_bounds pre (i + 1) hiOne
+      TraceResult.pendingRunRead_result_of_bounds pre (i + 1) hiOne
   have hrightReadSafe :
       MovementTraceSafe
         (TraceResult.pendingRunRead? pre (Int.ofNat (i + 1))) :=

@@ -83,6 +83,6 @@ example : mxd_martingaleHC_statement (1 / 2) :=
 
 example : (0 : ℝ) ≤ (maxInfl (bernoulliWeight (3 / 4)) andInd) ^ ((1 / 2 : ℝ) / (2 - 1 / 2))
     * totalInfl (bernoulliWeight (3 / 4)) andInd :=
-  hcq_lowRange_nonvacuous (by norm_num) (by norm_num) andFun (by norm_num) (by norm_num)
+  hcq_lowRange_nonvacuous (by norm_num) (by norm_num) andFun
 
 end StatMechTest.BooleanFunctions

@@ -6,8 +6,7 @@ conditional form.
 The content is in the hypotheses: `hderiv` (derivative formula), `hcov` (OSSS inequality with
 revealment), `hcRf` (positive lower bound on the prefactors), `hident` (normalization relating `Σ_n`
 and `Sgn`), `hθmono` (monotonicity in `β`) and `hSpoly` (`Σ_n(β) ≤ n^{1-α}`, the subcritical case).
-The differential inequality is derived from these, and the integration is proved. `_hJ` and `_hxpos`
-are not used.
+The differential inequality is derived from these, and the integration is proved. Positivity hypotheses on `J` and `x` are not needed.
 
 Fidelity: the integration lemma uses the rate `n / Σ_n` with constant `1`. `hident` forces
 `Sgn = Σ_n c_R (1 - θ_n) / 4`, so `hcov` then asks for `∑_e Cov_e ≥ n θ_n / (c_R Σ_n)`. That is

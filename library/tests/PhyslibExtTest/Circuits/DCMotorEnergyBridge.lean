@@ -71,7 +71,7 @@ example : deriv (fun s => storedEnergy 4 ∅ {2} (fun _ => (7 : ℝ))
     (fun _ => 2) (motorIncidenceᵀ *ᵥ motorPotentials 4 1 s 1 s)
     (fun _ => s)) 1 = 2 := by
   have h := deriv_motorNetwork_storedEnergy (R := 1) (L := 2) (ke := 1)
-    (by norm_num) (by norm_num) (fun _ => (7 : ℝ)) (u := fun _ => 4)
+    (fun _ => (7 : ℝ)) (u := fun _ => 4)
     (i := fun s => s) (ω := fun s => s) (t := 1) differentiableAt_id
     (by norm_num [deriv_id''])
   convert h using 1

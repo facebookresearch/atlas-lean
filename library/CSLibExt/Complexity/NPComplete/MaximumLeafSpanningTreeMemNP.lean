@@ -13,6 +13,7 @@ public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
@@ -228,8 +229,8 @@ private theorem check_sound {i : MaximumLeafSpanningTreeInstance} {c : Certifica
     · exact absurd het (not_or.2 h)
     · exact h
 
-/-- In a connected graph on `n` vertices, distances are below `n`. -/
-private theorem dist_lt_of_connected {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G.Connected)
+-- In a connected graph on `n` vertices, distances are below `n`.
+theorem dist_lt_of_connected {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G.Connected)
     (u v : Fin n) : G.dist u v < n := by
   obtain ⟨p, hp, hlen⟩ := hG.exists_path_of_dist u v
   have := hp.length_lt

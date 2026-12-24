@@ -744,8 +744,7 @@ and $|\alpha_i(n) - G_i(n)| < 1/2$. Then there are $c > 0$ and $N'$ such that fo
 and $1 \le i \le d$ we have $|\alpha_i(n)| \ge c \gamma_i^n$, and for every $1 \le j \le d$ with
 $j \ne i$ both $|\alpha_i(n) - \alpha_j(n)|$ and $|\alpha_i(n) - G_j(n)|$ are at least
 $c |\delta_d|^n$ if $\{i, j\} = \{d - 1, d\}$, and at least $c \max(\gamma_i, \gamma_j)^n$
-otherwise. By Hilgart’s Lemma 1, the offsets from the matching integer centres tend to zero.
-The half-unit bound distinguishes the labels even when two centres differ by one.
+otherwise.
 
 Source: Tobias Hilgart, *On Split Families of Thue Equations with Linear Recurrence Sequences as
 Factors*, INTEGERS 25 (2025), Article A35, Lemma 2 (`integers-2025-A35-lem-2`), including its last

@@ -131,9 +131,9 @@ theorem constant_targets_emulated :
               q * Real.tanh (P (x t, (fun _ => -3) + u₀ t) i) =
                 K (x t, (fun _ => -3) + u₀ t) i) := by
   obtain ⟨K, h, hK, hh, B, hB, hcomp, htrack⟩ :=
-    universality_of_feedback_linearizable_circuits 2 (by norm_num) orders
-      (fun _ => by norm_num [orders]) (chainDrift 2 orders) fields drift_smooth
-      (fun _ => contDiff_const) chains_linearizable coupled coupled_smooth
+    universality_of_feedback_linearizable_circuits 2 orders
+      (fun _ => by norm_num [orders]) (chainDrift 2 orders) fields
+      chains_linearizable coupled coupled_smooth
   obtain ⟨q, hq, P, hP, hPbound, hPexact⟩ := hcomp 3 (by norm_num)
   obtain ⟨u₀, x, hE, hbound⟩ := htrack forcing target target_solution
   have hfeedback : ∀ t, 0 ≤ t → ∀ i, |K (x t, forcing t + u₀ t) i| ≤ B 3 :=
@@ -329,9 +329,9 @@ theorem decaying_targets_emulated :
               q * Real.tanh (P (x t, (fun i => ((i.val : ℝ) - 2) * Real.exp (-t)) + u₀ t) i) =
                 K (x t, (fun i => ((i.val : ℝ) - 2) * Real.exp (-t)) + u₀ t) i) := by
   obtain ⟨K, h, hK, hh, B, hB, hcomp, htrack⟩ :=
-    universality_of_feedback_linearizable_circuits 2 (by norm_num) orders
-      (fun _ => by norm_num [orders]) circuitDrift circuitFields circuit_smooth
-      (fun _ => contDiff_const) circuit_linearizable coupled coupled_smooth
+    universality_of_feedback_linearizable_circuits 2 orders
+      (fun _ => by norm_num [orders]) circuitDrift circuitFields
+      circuit_linearizable coupled coupled_smooth
   obtain ⟨q, hq, P, hP, hPbound, hPexact⟩ := hcomp 3 (by norm_num)
   obtain ⟨u₀, x, hE, hbound⟩ := htrack decayForcing decayTarget decay_solution
   have hfeedback : ∀ t, 0 ≤ t → ∀ i, |K (x t, decayForcing t + u₀ t) i| ≤ B 3 :=

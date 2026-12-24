@@ -9,13 +9,30 @@ both nonnegative exactly under the inward condition above, $K_b = 2L$ on polynom
 $Lf = \frac12 x(1 - x) f'' + \frac12(\theta_1 - \theta x) f'$, $\theta = \theta_1 + \theta_2$. The degree-$n$ diagonal entry is $-n(n - 1 + \theta) = -2\lambda_n$, matching, when $\theta_1, \theta_2 > 0$, the [monomial identity](../../wright-fisher-diffusion-with-mutation/mutation-generator-on-monomials.md) of $L$; for
 $b = 0$, $K_0 = 2L_0$. On each finite-dimensional space of polynomials of degree at most $n$, the matrix exponentials satisfy $e^{tK_b} = e^{2tL}$ for all $t\ge0$.
 
-## Expansion
-
-A proof page must establish the monomial identity, the invariance of each space of polynomials of degree at most $n$, the identity $K_b=2L$ there, and the resulting matrix-exponential identity. The statement is algebraic; relating $e^{tL}$ to the transition semigroup of the diffusion is a separate result.
-
 ## Depends on
 
 - [Generator of the Wright–Fisher diffusion with selection and mutation](../../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator.md)
+- [Wright–Fisher generator with two-way mutation](../../wright-fisher-diffusion-with-mutation/mutation-generator.md)
+- [Neutral Wright–Fisher generator $L_0$ on polynomials](poly-generator.md)
+- [Upper triangularity as block triangularity with singleton blocks in index order](../../../../../LinearAlgebra/determinants-and-matrix-identities/block-determinants-and-schur-complements/block-upper-triangular-matrices/zeros-across-strictly-lower-block-labels.md)
+- [Operator exponential on a real Banach space](../../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/exponential-of-a-bounded-operator-is-a-uniformly-continuous-group.md)
+
+## Proof depends on
+
+- [Equality of the zero-selection generator and the mutation generator](../../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator-zero-left.md)
+- [Monomial action and triangularity of the mutation generator for $\theta_1,\theta_2>0$](../../wright-fisher-diffusion-with-mutation/mutation-generator-on-monomials.md)
+- [Equality of the mutation generator at zero rates and the neutral generator](../../wright-fisher-diffusion-with-mutation/mutation-generator-zero-zero.md)
+- [Agreement of the polynomial and function versions of the neutral generator](eval-poly-generator.md)
+- [Action of the neutral generator on monomials](../wright-fisher-diffusion/generator-pow.md)
+- [Derivative of a polynomial function as the evaluation of its formal derivative](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/differentiation-of-polynomial-functions/evaluating-the-formal-derivative.md)
+- [Coefficients of the formal derivative](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md)
+
+## Expansion
+
+- The monomial coefficients and upper triangular restriction of $L$ to each space of polynomials of degree at most $n$ when one or both mutation rates vanish.
+- The identity $K_b=2L$ on each invariant space for every inward affine drift, the monomial identity for $K_b$ and the resulting matrix-exponential identity $e^{tK_b}=e^{2tL}$.
+
+The statement is algebraic; relating $e^{tL}$ to the transition semigroup of the diffusion is a separate result.
 
 ## Sources
 

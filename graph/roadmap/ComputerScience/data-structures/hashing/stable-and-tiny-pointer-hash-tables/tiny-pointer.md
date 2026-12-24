@@ -4,7 +4,8 @@ A *dereference table* with load factor $1 - \delta$ manages an array of $n$ slot
 
 ## Depends on
 
-- [Stable hash tables](stable-hash-table.md)
+- [Position-stable hash tables](position-stable-hash-tables.md)
+- [Load Factor](load-factor.md)
 
 ## Sources
 

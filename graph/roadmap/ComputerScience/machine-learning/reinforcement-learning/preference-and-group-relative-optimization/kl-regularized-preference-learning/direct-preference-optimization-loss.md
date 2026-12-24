@@ -6,15 +6,18 @@ Let $\mathcal{D} = \{(x^{(i)}, y_w^{(i)}, y_l^{(i)})\}_{i=1}^{N}$, with $N \ge 1
 
 $$\mathcal{L}_{\mathrm{DPO}}(\pi_\theta; \pi_{\mathrm{ref}}) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \log \sigma\Bigl(\beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\mathrm{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\mathrm{ref}}(y_l \mid x)}\Bigr),$$
 
-the average over $\mathcal{D}$; it is the [Bradley–Terry negative log-likelihood](bradley-terry-and-plackett-luce-models.md) $\mathcal{L}_R(\hat r_\theta, \mathcal{D})$ of the implicit reward. For finite nonempty prompt and response sets $X$ and $Y$, a prompt distribution $\rho$, a behavior policy $\mu$, and preference probabilities $p^*(y \succ y' \mid x) \in [0,1]$, define the population DPO loss for full-support policies $\pi$ and $\pi_{\mathrm{ref}}$, satisfying $\pi(y \mid x) > 0$ and $\pi_{\mathrm{ref}}(y \mid x) > 0$ for every $x \in X$ and $y \in Y$, by
+the average over $\mathcal{D}$; it is the [Bradley–Terry negative log-likelihood](../bradley-terry-loss.md) $\mathcal{L}_R(\hat r_\theta, \mathcal{D})$ of the implicit reward. For finite nonempty prompt and response sets $X$ and $Y$, a prompt distribution $\rho$, a behavior policy $\mu$, and preference probabilities $p^*(y \succ y' \mid x) \in [0,1]$, define the population DPO loss for full-support policies $\pi$ and $\pi_{\mathrm{ref}}$, satisfying $\pi(y \mid x) > 0$ and $\pi_{\mathrm{ref}}(y \mid x) > 0$ for every $x \in X$ and $y \in Y$, by
 
 $$\mathcal{L}_{\mathrm{DPO}}(\pi) = -\mathbb{E}_{x \sim \rho,\ y, y' \sim \mu(\cdot \mid x)}\Bigl[p^*(y \succ y' \mid x) \log \sigma\Bigl(\beta \log \frac{\pi(y \mid x)}{\pi_{\mathrm{ref}}(y \mid x)} - \beta \log \frac{\pi(y' \mid x)}{\pi_{\mathrm{ref}}(y' \mid x)}\Bigr)\Bigr],$$
 
-that is, the population Bradley–Terry loss of $\hat r = \beta \log(\pi/\pi_{\mathrm{ref}})$. For datasets of rankings, the Plackett–Luce version replaces $\log \sigma(\cdot)$ by the logarithm of the Plackett–Luce probability of the observed ranking computed with the implicit rewards.
+that is, the [population Bradley–Terry loss](../bradley-terry-population-loss.md) of $\hat r = \beta \log(\pi/\pi_{\mathrm{ref}})$. For datasets of rankings, the [Plackett–Luce](../plackett-luce.md) version replaces $\log \sigma(\cdot)$ by the logarithm of the Plackett–Luce probability of the observed ranking computed with the implicit rewards.
 
 ## Depends on
 
-- [Bradley–Terry and Plackett–Luce preference models](bradley-terry-and-plackett-luce-models.md)
+- [Bradley–Terry preference model](../bradley-terry.md)
+- [Bradley–Terry negative log-likelihood of a comparison dataset](../bradley-terry-loss.md)
+- [Population Bradley–Terry loss](../bradley-terry-population-loss.md)
+- [Plackett–Luce ranking model](../plackett-luce.md)
 
 ## Proof depends on
 

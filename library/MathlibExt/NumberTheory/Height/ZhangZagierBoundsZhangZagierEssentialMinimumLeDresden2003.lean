@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.Height.ZhangZagier
-import MathlibExt.NumberTheory.Height.LogHeightAlgebraMap
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -56,38 +55,6 @@ private theorem absoluteValue_eq_one_of_pow_eq_one {K : Type*} [Field K] (v : Ab
     (x : K) (n : ℕ) (hn : n ≠ 0) (hx : x ^ n = 1) : v x = 1 := by
   apply (pow_left_inj₀ (v.nonneg x) zero_le_one hn).mp
   simp only [← map_pow, hx, map_one, one_pow]
-
-private theorem absLogHeight_eq_normalized_logHeight (L : IntermediateField ℚ (AlgebraicClosure ℚ))
-    [NumberField L] (x : L) :
-    absLogHeight₁ (x : AlgebraicClosure ℚ) = Height.logHeight₁ x / finrank ℚ L := by
-  classical
-  have hx : IsIntegral ℚ (x : AlgebraicClosure ℚ) :=
-    (Algebra.IsAlgebraic.isAlgebraic (x : AlgebraicClosure ℚ)).isIntegral
-  let F := IntermediateField.adjoin ℚ {(x : AlgebraicClosure ℚ)}
-  let : FiniteDimensional ℚ F := IntermediateField.adjoin.finiteDimensional hx
-  let : NumberField F := {}
-  have hFL : F ≤ L := IntermediateField.adjoin_le_iff.mpr (by
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    exact hy ▸ x.property)
-  let : Algebra F L := (IntermediateField.inclusion hFL).toRingHom.toAlgebra
-  let : IsScalarTower ℚ F L := IsScalarTower.of_algebraMap_eq' (by
-    apply RingHom.ext_rat)
-  have hp := Height.logHeight_algebraMap (K := F) (L := L)
-    ![AdjoinSimple.gen ℚ (x : AlgebraicClosure ℚ), 1]
-  have hmap : (fun i : Fin 2 => algebraMap F L
-      (![AdjoinSimple.gen ℚ (x : AlgebraicClosure ℚ), 1] i)) = ![x, 1] := by
-    ext i
-    fin_cases i <;> rfl
-  rw [hmap, ← Height.logHeight₁_eq_logHeight, ← Height.logHeight₁_eq_logHeight] at hp
-  have hd := finrank_mul_finrank ℚ F L
-  have hF : (finrank ℚ F : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
-  have hL : (finrank F L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
-  rw [absLogHeight₁, absMulHeight₁, dite_eq_left hx,
-    Real.log_rpow (Height.mulHeight₁_pos _), ← Height.logHeight₁_eq_log_mulHeight₁]
-  change (finrank ℚ F : ℝ)⁻¹ * Height.logHeight₁ (AdjoinSimple.gen ℚ (x : AlgebraicClosure ℚ)) = _
-  rw [hp, ← hd, Nat.cast_mul]
-  field_simp
 
 private theorem logHeight_pair_le {K : Type*} [Field K] [NumberField K]
     (x : K) (n : ℕ) (hn : n ≠ 0) (hx : x ^ n = 1) :
@@ -136,8 +103,8 @@ private theorem absLogHeight_pair_le (x : AlgebraicClosure ℚ) (n : ℕ)
   classical
   have hxalg : IsIntegral ℚ x := (Algebra.IsAlgebraic.isAlgebraic x).isIntegral
   let L := IntermediateField.adjoin ℚ {x}
-  let : FiniteDimensional ℚ L := IntermediateField.adjoin.finiteDimensional hxalg
-  let : NumberField L := {}
+  let hfin : FiniteDimensional ℚ L := IntermediateField.adjoin.finiteDimensional hxalg
+  let hnf : NumberField L := {}
   let y : L := AdjoinSimple.gen ℚ x
   have hy : y ^ n = 1 := Subtype.ext hx
   have hm : (((1 - y : L) : AlgebraicClosure ℚ)) = 1 - x := rfl

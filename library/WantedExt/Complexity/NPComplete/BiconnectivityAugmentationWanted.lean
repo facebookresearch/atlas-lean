@@ -49,11 +49,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **BICONNECTIVITY AUGMENTATION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted biconnectivityAugmentation_mem_NP :
-    biconnectivityAugmentationDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to BICONNECTIVITY AUGMENTATION.** The reduction is polynomial-time and preserves
 the decision on every bit string.
 

@@ -22,19 +22,13 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.CliqueThreeIntervalDefs
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.IntervalNumberAtMostKWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.CliqueThreeInterval
-
-open MetaMathlibExt.Complexity.NPComplete.IntervalNumberAtMostK (IsMultipleIntervalGraph)
 
 /-!
 # CLIQUE on 3-interval graphs is NP-complete
@@ -58,42 +52,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The definitions are in `CSLibExt.Complexity.NPComplete.CliqueThreeIntervalDefs` and membership in
+`Cslib.Complexity.NP` is proved in `CSLibExt.Complexity.NPComplete.CliqueThreeIntervalMemNP`. This
+module states the remaining polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev CliqueThreeIntervalInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : CliqueThreeIntervalInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), `0 < K ≤ n`, and the
-graph is a `3`-interval graph. -/
-def WellFormed (i : CliqueThreeIntervalInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧ IsMultipleIntervalGraph 3 (Graph i)
-
-/-- The graph has a clique of size `K` or more. -/
-def CliqueThreeIntervalFeasible (i : CliqueThreeIntervalInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), i.2.2 ≤ S.card ∧ (Graph i).IsClique (S : Set (Fin i.1))
-
-open Classical in
-/-- CLIQUE on 3-interval graphs as a decision problem over bitstrings. -/
-noncomputable def cliqueThreeIntervalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CliqueThreeIntervalInstance) x with
-  | some i => decide (WellFormed i ∧ CliqueThreeIntervalFeasible i)
-  | none => false
-
-/-- **CLIQUE on 3-interval graphs belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted cliqueThreeInterval_mem_NP :
-    cliqueThreeIntervalDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CLIQUE on 3-interval graphs.** The reduction is polynomial-time and preserves
 the decision on every bit string.

@@ -17,7 +17,7 @@ Track labels as linear polynomials in two unknowns. A collision between distinct
 
 ## Proof depends on
 
-- [Shoup's generic lower bound for discrete logarithms](../../hardness-assumptions/shoup-s-generic-lower-bound-for-discrete.md)
+- [Shoup Generic Dlog Lower Bound](../../hardness-assumptions/shoup-generic-dlog-lower-bound.md)
 - [Fundamental lemma of game playing for stateful oracle handlers](../../../security-games/identical-until-bad-oracle-handlers/fundamental-lemma-for-stateful-handlers.md)
 
 ## Sources

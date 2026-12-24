@@ -1,8 +1,4 @@
-# Turing reducibility is reflexive
+# Reflexivity of Turing reducibility
 
-Every predicate $P$ on the natural numbers is Turing
-reducible to itself.
-
-## Sources
-
-- R. I. Soare, *Recursively Enumerable Sets and Degrees*, Springer, 1987.
+Let $f \colon \mathbb{N} \rightharpoonup \mathbb{N}$ be a partial function. Then $f$ is Turing
+reducible to itself ($f \le_T f$).

@@ -87,7 +87,7 @@ the union of the translates `((R i)⁻¹) • 𝓕` unfold into sums over `i` of
 integrals over `𝓕`, for both `ℝ≥0∞`-valued and Bochner integrals. -/
 theorem setLIntegral_iUnion_inv_smul_eq_and_setIntegral_eq_of_leftCosetRepresentatives
     {G X ι : Type*} [Group G] [MulAction G X] [MeasurableSpace X] [Countable ι]
-    (μ : Measure X) (Γ₁ Γ₂ : Subgroup G) (_hle : Γ₂ ≤ Γ₁) [Countable Γ₁]
+    (μ : Measure X) (Γ₁ Γ₂ : Subgroup G) [Countable Γ₁]
     [MeasurableSpace G] [MeasurableSMul G X] [SMulInvariantMeasure G X μ]
     (𝓕 : Set X) (h𝓕 : IsFundamentalDomain Γ₁ 𝓕 μ)
     (R : ι → Γ₁) (hR : ∀ γ : Γ₁, ∃! i, ((R i)⁻¹ * γ : G) ∈ Γ₂) :

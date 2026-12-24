@@ -21,6 +21,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import CSLibExt.Complexity.NPComplete.PlanarKMeansDefs
 
 @[expose] public section
 
@@ -55,18 +56,8 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- A rational number: the positive and negative parts of its numerator, and its denominator. -/
-abbrev RatCode := (ℕ × ℕ) × ℕ
-
-/-- The value of a rational code. -/
-def RatCode.val (q : RatCode) : ℚ := ((q.1.1 : ℤ) - q.1.2 : ℤ) / (q.2 : ℚ)
-
 /-- An instance: the points (pairs of rational coordinates), `k`, and the bound `R`. -/
 abbrev PlanarKMeansInstance := List (RatCode × RatCode) × ℕ × RatCode
-
-/-- A point of the instance as an element of the Euclidean plane. -/
-noncomputable def point (p : RatCode × RatCode) : EuclideanSpace ℝ (Fin 2) :=
-  !₂[(p.1.val : ℝ), (p.2.val : ℝ)]
 
 /-- Well-formedness of an instance: all denominators are positive and `k ≥ 1`. -/
 def WellFormed (i : PlanarKMeansInstance) : Prop :=

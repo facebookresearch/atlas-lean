@@ -56,11 +56,6 @@ example : ((Measure.uniformOfFinset (Finset.univ : Finset (Fin 4)))[|{i | testS 
     fun _ => (Set.toFinite _).measurableSet
   have hS : Measurable testS := Measurable.of_discrete
   have hGfinite : (Set.range testG).Finite := Set.finite_range testG
-  have hSfinite : (Set.range testS).Finite := Set.finite_range testS
-  have hSbounds : ∀ ω : Fin 4, testS ω ∈ Set.Icc (0 : ℝ) 1 := by
-    intro i
-    unfold testS
-    by_cases hi : i = 3 <;> simp [hi]
   have hBin : {i : Fin 4 | testS i = 0} = {0, 1, 2} := by
     ext i
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -195,7 +190,8 @@ example : ((Measure.uniformOfFinset (Finset.univ : Finset (Fin 4)))[|{i | testS 
     rw [Measure.real_def, cond_apply hA1meas, Set.inter_comm, ENNReal.toReal_mul, ENNReal.toReal_inv, hA1real, hEA1real]
     norm_num
   have hmain := MathlibExt.ComputerScience.ScoreBinMixture.event_probability_eq_sum_site_weight_mul_rate
-    (Measure.uniformOfFinset (Finset.univ : Finset (Fin 4))) testY testG testS hY hG hS hGfinite hSfinite hSbounds 0 hs ({0, 1} : Finset (Fin 3)) hI
+    (Measure.uniformOfFinset (Finset.univ : Finset (Fin 4))) testY testG testS hY hG hS
+      hGfinite 0 hs ({0, 1} : Finset (Fin 3)) hI
   simp only at hmain
   rw [hmain]
   have hcoe : (∑ g : ↥(({0, 1} : Finset (Fin 3))),

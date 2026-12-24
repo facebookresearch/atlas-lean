@@ -61,15 +61,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+Membership in NP, `optimalLeftDeepJoinTreeCrossProducts_mem_NP`, is proved in
+`CSLibExt.Complexity.NPComplete.OptimalLeftDeepJoinTreeCrossProductsMemNP`.
+
+The remaining statement is a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted optimalLeftDeepJoinTreeCrossProducts_mem_NP :
-    optimalLeftDeepJoinTreeCrossProductsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS.** The reduction is
 polynomial-time and preserves the decision on every bit string.

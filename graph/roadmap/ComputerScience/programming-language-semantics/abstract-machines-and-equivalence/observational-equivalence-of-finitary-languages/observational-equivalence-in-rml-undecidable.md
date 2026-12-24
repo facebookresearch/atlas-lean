@@ -15,11 +15,12 @@ By earlier work, observational equivalence is also undecidable at every third-or
 
 ## Proof depends on
 
-None.
+- [Complete plays characterize observational equivalence in Reduced ML](rml-observational-equivalence-and-complete-plays.md)
+- [The halting problem for Q-machines is undecidable](q-machine-halting-is-undecidable.md)
 
 ## Expansion
 
-The proofs use game semantics: observational equivalence coincides with equality of the sets of complete plays of the terms' strategies. The authors build terms of the given type whose complete plays correspond to runs of a Turing-complete machine model, adapting Murawski's proof of undecidability at the type $(\mathsf{unit} \to \mathsf{unit}) \to (\mathsf{unit} \to \mathsf{unit}) \to \mathsf{unit}$ to the type $(\mathsf{unit} \to \mathsf{unit}) \to \mathsf{unit} \to \mathsf{unit}$; this adapts to every type described in the theorem. A good expansion links pages for the full abstraction of the game model of RML, that observational equivalence coincides with equality of the sets of complete plays, and for the undecidable machine model whose runs these plays encode.
+A remaining proof prerequisite is the reduction from Q-machine halting to RML observational inequivalence at the indicated types.
 
 ## Sources
 

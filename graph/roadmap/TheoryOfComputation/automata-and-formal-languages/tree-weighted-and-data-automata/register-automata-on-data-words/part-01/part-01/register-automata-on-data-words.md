@@ -10,13 +10,9 @@ The *DRA membership problem* asks, given an NRA $A$, whether $L(A)=L(B)$ for som
 
 NRA languages are not closed under complement and NRA universality is undecidable, already with two registers, while DRA languages are closed under complement; a data language is a DRA language iff it and its complement are NRA languages. With one register, inclusion of an NRA in a one-register NRA is decidable, though not primitive recursive.
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
+For the register automaton model that writes at most one register per step, the library proves [DRA closure under complement](../part-14/compl.md) and, over equality atoms, [the NRA and co-NRA characterization of DRA languages](../../part-02/part-08/dra-recognizable-iff-nra-and-co-nra.md). In this model over infinite equality atoms and a nonempty finite alphabet, an NRA recognizes [last repetition](../part-07/is-one-nrarecognizable-last-repeated.md) but no NRA recognizes [its complement](../part-07/not-is-nrarecognizable-compl-last-repeat.md).
 
 ## Sources
 

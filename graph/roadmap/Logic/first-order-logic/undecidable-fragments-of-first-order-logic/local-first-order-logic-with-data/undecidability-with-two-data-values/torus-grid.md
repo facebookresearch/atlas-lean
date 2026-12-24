@@ -10,14 +10,6 @@ $$
 
 The source prints the vertical relation as $V_m = \{((i, j), (i, j')) \mid i' - i \equiv 1 \bmod m\}$ (p. 1:23); the page uses $j' - j$, as Otto does, whose vertical relation of $\mathcal G_m$ relates $(p, q)$ to $(p, q')$ when $q' - q \equiv 1 \bmod m$ (Section 2.2, p. 8 of the copy).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - B. Bollig, A. Sangnier and O. Stietel, "On the Satisfiability of Local First-Order Logics with Data", *Logical Methods in Computer Science* 20(3), 2024, paper 1, pp. 1:1–1:42, <https://doi.org/10.46298/lmcs-20(3:1)2024>; read as arXiv:2307.00831v4, <https://arxiv.org/abs/2307.00831v4>, which is the journal's typeset version with its page numbers: Section 3.2.1 (p. 1:23).

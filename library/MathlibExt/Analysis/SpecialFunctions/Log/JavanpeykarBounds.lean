@@ -54,13 +54,14 @@ theorem log_two_mul_pi_lt_two : Real.log (2 * π) < 2 := by
   rw [Real.log_lt_iff_lt_exp (by positivity), h2]
   nlinarith
 
-/-- **Javanpeykar, Lemma 2.4.3.** Let `a > 0` and `b ≤ 1` be real numbers. Then for every real
+/-- **Javanpeykar, Lemma 2.4.3.** Let `a > 0` and `b` be real numbers. Then for every real
 number `x ≥ b`,
 `x - a log max(1, x) ≥ x / 2 + min(b / 2, a - a log(2a))`.
 
 A. Javanpeykar, *Polynomial bounds for Arakelov invariants of Belyi curves*, Algebra Number
-Theory 8 (2014), Lemma 2.4.3, p. 101. The proof here does not use `b ≤ 1`. -/
-theorem half_add_min_le_sub_mul_log_max_one {a b : ℝ} (ha : 0 < a) (_hb : b ≤ 1) {x : ℝ}
+Theory 8 (2014), Lemma 2.4.3, p. 101, assumes `b ≤ 1`; the general statement for arbitrary
+real `b` is derived here. -/
+theorem half_add_min_le_sub_mul_log_max_one {a b : ℝ} (ha : 0 < a) {x : ℝ}
     (hx : b ≤ x) :
     x / 2 + min (b / 2) (a - a * Real.log (2 * a)) ≤ x - a * Real.log (max 1 x) := by
   rcases le_total x 1 with hx1 | hx1

@@ -38,7 +38,6 @@ Discovery of DNA motifs made of several short components separated by gaps of va
 - [Gap Span Prod cons succ](gap-span-prod-cons-succ.md)
 - [Gap Span Prod pos](gap-span-prod-pos.md)
 - [Sequence Support le suffix](sequence-support-le-suffix.md)
-- [Weighted Support le suffix mul](weighted-support-le-suffix-mul.md)
 - [Quorum le suffix mul](quorum-le-suffix-mul.md)
 - [Quorum div le suffix](quorum-div-le-suffix.md)
 - [Letter](letter.md)

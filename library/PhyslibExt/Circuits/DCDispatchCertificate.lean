@@ -346,11 +346,10 @@ lemma ratPrimal_feasible_iff (nN nE nG : ℕ) (tail head : Fin nE → Fin nN)
     rw [h, ratLpMatrix_map, ← castVec_ratEncode]
     rfl
   constructor
-  · rintro ⟨h0, h1⟩
+  · rintro ⟨_, h1⟩
     have hf := decode_feasible nN nE nG tail head (castVec b) gbus (castVec d) ref
       (castVec pmin) (castVec pmax) (castVec fmin) (castVec fmax)
       (encode nN nG (castVec pg) (castVec θ))
-      (fun i => by rw [← hx]; exact_mod_cast h0 i)
       (fun j => by rw [← hm, ← hr]; exact_mod_cast h1 j)
     rwa [decodeGeneration_encode, decodeAngle_encode] at hf
   · intro h

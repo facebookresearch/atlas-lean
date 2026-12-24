@@ -430,9 +430,6 @@ lemma integrable_prod_obs (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃
   rw [abs_mul]
   exact mul_le_mul (hfC _) (StatMech.OSSS.GrandCoupling.abs_coord_le_one e _) (abs_nonneg _) hCf0
 
-lemma sum_eq_mean (μ : ConfigSpace E → ℝ) (g : ConfigSpace E → ℝ) :
-    ∑ x, g x * μ x = Lindeberg.mean μ g := rfl
-
 lemma step_le_two_cov {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (hμ1 : ∑ ω, μ ω = 1) (hmono : IsMonotonicMeasure μ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (hf : Monotone f) {Cf : ℝ} (hfC : ∀ ω, |f ω| ≤ Cf)

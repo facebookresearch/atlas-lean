@@ -23,12 +23,12 @@ public import Mathlib.Data.Set.Card
 namespace Polynomial
 
 /-- **Polynomial value sets under the Chinese remainder theorem.** For an integer polynomial
-$f$, the number of distinct values it takes modulo a product of coprime positive moduli is the
-product of the two value-set sizes. This counts each image point once, not each root.
+$f$, the number of distinct values it takes modulo a product of coprime natural moduli is the
+product of the two value-set sizes (Conrad states positive moduli; allowing zero moduli is
+derived here). This counts each image point once, not each root.
 
 Source: K. Conrad, [*The Chinese remainder theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/crt.pdf), §4, Theorem 4.12, p. 7, with the two-modulus proof illustrated in Theorem 4.5, p. 6. -/
-public theorem ncard_values_crt (f : ℤ[X]) {m n : ℕ} (_hm : m ≠ 0) (_hn : n ≠ 0)
-    (h : m.Coprime n) :
+public theorem ncard_values_crt (f : ℤ[X]) {m n : ℕ} (h : m.Coprime n) :
     (Set.range (fun x : ZMod (m*n) => f.aeval x)).ncard =
       (Set.range (fun x : ZMod m => f.aeval x)).ncard *
         (Set.range (fun x : ZMod n => f.aeval x)).ncard := by

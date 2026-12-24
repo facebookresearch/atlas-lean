@@ -172,13 +172,6 @@ lemma lmg_axisAssignment_of_neighbour_witnesses (ω : ConfigSpace (Sym2 (Site d)
   ⟨⟨hjd12, hjd13, hjd23⟩, crr_runsAlongAxis_of_neighbour ω j₁ hi1,
     crr_runsAlongAxis_of_neighbour ω j₂ hi2, crr_runsAlongAxis_of_neighbour ω j₃ hi3⟩
 
-lemma lmg_neighbour_witnesses_distinct {j₁ j₂ j₃ : Fin d}
-    (hjd12 : j₁ ≠ j₂) (hjd13 : j₁ ≠ j₃) (hjd23 : j₂ ≠ j₃) :
-    (hrHD_rayPt j₁ 1 : Site d) ≠ hrHD_rayPt j₂ 1 ∧
-      (hrHD_rayPt j₁ 1 : Site d) ≠ hrHD_rayPt j₃ 1 ∧
-      (hrHD_rayPt j₂ 1 : Site d) ≠ hrHD_rayPt j₃ 1 :=
-  ⟨hrHD_rayPt_one_ne_of_ne hjd12, hrHD_rayPt_one_ne_of_ne hjd13, hrHD_rayPt_one_ne_of_ne hjd23⟩
-
 end Percolation
 
 end StatMech

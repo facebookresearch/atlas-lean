@@ -59,6 +59,6 @@ example : KKLHypercontractive (1 / 2) 0 := klo_logOptimisation klo_deltaUpgrade_
 
 /-- `klo_one_sub_pow_le` at `x = 1/2`, `k = 3`: `1 - 1/8 ≤ 1/2 · 3`. -/
 example : 1 - (1 / 2 : ℝ) ^ 3 ≤ (1 - 1 / 2) * (3 : ℕ) :=
-  klo_one_sub_pow_le _ (by norm_num) (by norm_num) 3
+  klo_one_sub_pow_le _ (by norm_num) 3
 
 end StatMechTest.BooleanFunctions

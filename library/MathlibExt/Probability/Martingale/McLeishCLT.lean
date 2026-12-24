@@ -89,9 +89,10 @@ applies the one-dimensional theorem to the weighted arrays `a n k X n k`,
 * T82 assumes the predictable quadratic variation `∑ E[ξ n j² | 𝓕 n j] → t`, while
   `tendstoInDistribution_fdd_martingaleDifference_floor` also asks for the realized
   `∑ ξ n j² → t` (`hRQV`). `tendstoInDistribution_fdd_martingaleDifference_floor_condVar` in
-  `MathlibExt.Probability.Martingale.ConditionalVarianceCLT` drops `hRQV`. Two inputs that T82
-  does not assume remain hypotheses of both: `hZm`, measurability of the limit
-  `Zc : Ω' → C([0,1])` (T82 assumes only `AEMeasurable Zc`), and `hZ`, that `Zc` has the
+  `MathlibExt.Probability.Martingale.ConditionalVarianceCLT` drops `hRQV`. For the limit
+  `Zc : Ω' → C([0,1])`, `tendstoInDistribution_fdd_martingaleDifference_floor` asks, like T82,
+  only for `AEMeasurable Zc`, while the `_condVar` form asks for measurability. One input that T82
+  does not assume remains a hypothesis of both: `hZ`, that `Zc` has the
   centered Gaussian finite-dimensional laws of Brownian motion (covariance `min s u`). T82 takes
   an arbitrary a.e.-measurable `Zc` together with `hT81`, so supplying `hT81` from these
   theorems also needs a proof that the chosen limit has these Brownian laws.
@@ -147,13 +148,23 @@ private lemma norm_one_add_mul_I_mul_exp_le (y : ℝ) :
   have h4 : 0 ≤ ‖(1 : ℂ) + (y : ℂ) * Complex.I‖ * Real.exp (-(y ^ 2 / 2)) := by positivity
   nlinarith
 
-/-- **Third-order comparison.** For `|y| ≤ 1`,
+/-- **Third-order comparison.** For real `y`,
 `‖e^{iy} - (1 + iy) e^{-y²/2}‖ ≤ 2 |y|³`: both sides agree with `1 + iy - y²/2` to second
 order. -/
-private lemma norm_exp_mul_I_sub_le (y : ℝ) (hy : |y| ≤ 1) :
+private lemma norm_exp_mul_I_sub_le (y : ℝ) :
     ‖Complex.exp ((y : ℂ) * Complex.I) -
         ((1 : ℂ) + (y : ℂ) * Complex.I) * ((Real.exp (-(y ^ 2 / 2)) : ℝ) : ℂ)‖ ≤
       2 * |y| ^ 3 := by
+  by_cases hy : |y| ≤ 1
+  swap
+  · rw [not_le] at hy
+    have h1 : ‖Complex.exp ((y : ℂ) * Complex.I) -
+        ((1 : ℂ) + (y : ℂ) * Complex.I) * ((Real.exp (-(y ^ 2 / 2)) : ℝ) : ℂ)‖ ≤ 2 := by
+      refine (norm_sub_le _ _).trans ?_
+      rw [Complex.norm_exp_ofReal_mul_I]
+      linarith [norm_one_add_mul_I_mul_exp_le y]
+    have h2 : 1 ≤ |y| ^ 3 := one_le_pow₀ hy.le
+    linarith
   have hxn : ‖(y : ℂ) * Complex.I‖ = |y| := by simp
   -- first piece: `e^{iy}` against its quadratic Taylor polynomial
   have hA : ‖Complex.exp ((y : ℂ) * Complex.I) - (1 + (y : ℂ) * Complex.I - (y : ℂ) ^ 2 / 2)‖
@@ -261,8 +272,16 @@ private lemma abs_exp_neg_sub_exp_neg_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ 
   nlinarith
 
 /-- `a b ≤ c a² + c⁻¹ b²` in `ℝ≥0∞`, for `c ≠ 0, ∞`. -/
-private lemma ennreal_mul_le_add (a b c : ℝ≥0∞) (hc0 : c ≠ 0) (hct : c ≠ ∞) :
+private lemma ennreal_mul_le_add (a b c : ℝ≥0∞) :
     a * b ≤ c * a ^ 2 + c⁻¹ * b ^ 2 := by
+  rcases eq_or_ne c 0 with rfl | hc0
+  · rcases eq_or_ne b 0 with rfl | hb
+    · simp
+    · simp [hb]
+  rcases eq_or_ne c ∞ with rfl | hct
+  · rcases eq_or_ne a 0 with rfl | ha
+    · simp
+    · simp [ha]
   rcases le_total (c * a) b with h | h
   · have ha : a ≤ c⁻¹ * b := by
       calc a = c⁻¹ * (c * a) := by rw [← mul_assoc, ENNReal.inv_mul_cancel hc0 hct, one_mul]
@@ -380,7 +399,7 @@ lemma sum_range_cut_le (c : ℕ → ℝ) {K : ℝ} (hK : 0 ≤ K) (m : ℕ) :
       exact ⟨by linarith [ih.2], by linarith [ih.2]⟩
 
 /-- The stopped quadratic variation is at most `K + M`. -/
-private lemma sum_sq_stopX_le (X : ℕ → Ω → ℝ) {K M : ℝ} (hK : 0 ≤ K) (hM : 0 ≤ M)
+private lemma sum_sq_stopX_le (X : ℕ → Ω → ℝ) {K M : ℝ} (hKM : 0 ≤ K + M)
     (ω : Ω) (k : ℕ)
     (hXM : ∀ j < k, X j ω ^ 2 ≤ M) :
     ∑ j ∈ range k, stopX X K j ω ^ 2 ≤ qvPrefix X k ω ∧
@@ -437,9 +456,23 @@ private lemma stronglyMeasurable_stopProd (hX : ∀ k, StronglyMeasurable[F (k +
   exact stronglyMeasurable_const.add
     ((Complex.continuous_ofReal.comp_stronglyMeasurable h1).mul stronglyMeasurable_const)
 
-private lemma norm_stopProd_le (X : ℕ → Ω → ℝ) {K M : ℝ} (hK : 0 ≤ K) (hM : 0 ≤ M) (t : ℝ)
+private lemma norm_stopProd_le (X : ℕ → Ω → ℝ) {K M : ℝ} (hM : 0 ≤ M) (t : ℝ)
     (ω : Ω) (k : ℕ) (hXM : ∀ j < k, X j ω ^ 2 ≤ M) :
     ‖stopProd X K t k ω‖ ≤ 1 + Real.exp (t ^ 2 * K) * (1 + t ^ 2 * M) := by
+  by_cases hK : 0 ≤ K
+  swap
+  · have hP : stopProd X K t k ω = 1 := by
+      unfold stopProd
+      refine Finset.prod_eq_one fun j _ => ?_
+      unfold stopX
+      split_ifs with h
+      · exact absurd ((show (0 : ℝ) ≤ qvPrefix X j ω from
+          sum_nonneg fun _ _ => sq_nonneg _).trans h) hK
+      · simp
+    rw [hP, norm_one]
+    have h1 : 0 ≤ Real.exp (t ^ 2 * K) * (1 + t ^ 2 * M) :=
+      mul_nonneg (Real.exp_pos _).le (by positivity)
+    linarith
   have h1 := (stopProd_bound X hK hM t ω k hXM).2
   rw [← norm_stopProd_sq] at h1
   nlinarith [sq_nonneg (‖stopProd X K t k ω‖ - 1)]
@@ -450,23 +483,47 @@ integrable `M`, the stopped product satisfies `E[∏_{k<m} (1 + i t X'_k)] = 1`.
 keeps every partial product bounded on the event where the next factor is still active, so each
 step `E[P_k · i t X'_k] = 0` is a genuine conditional-expectation identity. -/
 private lemma integral_stopProd [IsProbabilityMeasure μ]
-    (hX : ∀ k, StronglyMeasurable[F (k + 1)] (X k)) (hint : ∀ k, Integrable (X k) μ)
-    (hmd : ∀ k, μ[X k | F k] =ᵐ[μ] 0) {K : ℝ} (hK : 0 ≤ K) (t : ℝ) (m : ℕ) (Mx : Ω → ℝ)
-    (hMx : Integrable Mx μ) (hMx0 : ∀ ω, 0 ≤ Mx ω) (hXM : ∀ ω, ∀ j < m, X j ω ^ 2 ≤ Mx ω) :
+    (hX : ∀ k, StronglyMeasurable[F (k + 1)] (X k))
+    (hmd : ∀ k, μ[X k | F k] =ᵐ[μ] 0) {K : ℝ} (t : ℝ) (m : ℕ) (Mx : Ω → ℝ)
+    (hMx : Integrable Mx μ) (hXM : ∀ ω, ∀ j < m, X j ω ^ 2 ≤ Mx ω) :
     ∫ ω, stopProd X K t m ω ∂μ = 1 := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp [stopProd]
+  have hMx0 : ∀ ω, 0 ≤ Mx ω := fun ω => (sq_nonneg _).trans (hXM ω 0 hm)
+  have hint : ∀ k < m, Integrable (X k) μ := fun k hk =>
+    Integrable.mono' ((integrable_const 1).add hMx) ((hX k).mono (F.le _)).aestronglyMeasurable
+      (ae_of_all _ fun ω => by
+        rw [Real.norm_eq_abs]
+        have h1 := hXM ω k hk
+        have h2 : |X k ω| ≤ 1 + X k ω ^ 2 := by
+          rw [← sq_abs]; nlinarith [abs_nonneg (X k ω)]
+        change |X k ω| ≤ 1 + Mx ω
+        linarith)
+  by_cases hK : 0 ≤ K
+  swap
+  · have hP : ∀ ω, stopProd X K t m ω = 1 := fun ω => by
+      unfold stopProd
+      refine Finset.prod_eq_one fun j _ => ?_
+      unfold stopX
+      split_ifs with h
+      · exact absurd ((show (0 : ℝ) ≤ qvPrefix X j ω from
+          sum_nonneg fun _ _ => sq_nonneg _).trans h) hK
+      · simp
+    simp [hP]
   have hPint : ∀ k ≤ m, Integrable (stopProd X K t k) μ := by
     intro k hk
     refine Integrable.mono' ((integrable_const 1).add
       (((integrable_const 1).add (hMx.const_mul (t ^ 2))).const_mul (Real.exp (t ^ 2 * K))))
       ((stronglyMeasurable_stopProd hX K t k).mono (F.le k)).aestronglyMeasurable
       (ae_of_all _ fun ω => ?_)
-    exact norm_stopProd_le X hK (hMx0 ω) t ω k fun j hj => hXM ω j (by omega)
+    exact norm_stopProd_le X (hMx0 ω) t ω k fun j hj => hXM ω j (by omega)
   suffices h : ∀ k ≤ m, ∫ ω, stopProd X K t k ω ∂μ = 1 from h m le_rfl
   intro k
   induction k with
   | zero => intro _; simp [stopProd]
   | succ k ih =>
     intro hk
+    have hintk : Integrable (X k) μ := hint k (by omega)
     set g : Ω → ℂ := fun ω =>
       if qvPrefix X k ω ≤ K then (t : ℂ) * Complex.I * stopProd X K t k ω else 0 with hg
     have hsplit : stopProd X K t (k + 1) = fun ω => stopProd X K t k ω + (X k • g) ω := by
@@ -495,15 +552,15 @@ private lemma integral_stopProd [IsProbabilityMeasure μ]
         nlinarith [sq_nonneg (‖stopProd X K t k ω‖ - 1)]
       · simp only [norm_zero, hC]; positivity
     have hXg : Integrable (X k • g) μ := by
-      refine Integrable.mono' ((hint k).norm.const_mul C)
-        ((hint k).aestronglyMeasurable.smul (hgsm.mono (F.le k)).aestronglyMeasurable)
+      refine Integrable.mono' (hintk.norm.const_mul C)
+        (hintk.aestronglyMeasurable.smul (hgsm.mono (F.le k)).aestronglyMeasurable)
         (ae_of_all _ fun ω => ?_)
       change ‖X k ω • g ω‖ ≤ _
       rw [norm_smul, mul_comm C]
       exact mul_le_mul_of_nonneg_left (hgbd ω) (norm_nonneg _)
     have hzero : ∫ ω, (X k • g) ω ∂μ = 0 := by
       rw [← integral_condExp (F.le k)]
-      have h1 := condExp_smul_of_aestronglyMeasurable_right (hint k) hXg
+      have h1 := condExp_smul_of_aestronglyMeasurable_right hintk hXg
         hgsm.aestronglyMeasurable
       have h2 : (μ[X k | F k] • g) =ᵐ[μ] 0 := by
         filter_upwards [hmd k] with ω hω
@@ -525,7 +582,7 @@ private lemma abs_stopX_le (X : ℕ → Ω → ℝ) (K : ℝ) (k : ℕ) (ω : Ω
 a cubic remainder, by the distance from `e^{-t² ∑ X'²/2}` to `c` times `‖T'‖`, and, off the
 event that all increments are `≤ ε`, by `1 + ‖T'‖`. -/
 private lemma norm_charTerm_sub_le (X : ℕ → Ω → ℝ) (K t v ε : ℝ) (m : ℕ) (ω : Ω)
-    (hε0 : 0 ≤ ε) (hε : |t| * ε ≤ 1) (hv : 0 ≤ v) :
+    (hε0 : 0 ≤ ε) :
     ‖Complex.exp (((t * ∑ k ∈ range m, stopX X K k ω : ℝ) : ℂ) * Complex.I) -
         ((Real.exp (-(v * t ^ 2 / 2)) : ℝ) : ℂ) * stopProd X K t m ω‖ ≤
       2 * |t| ^ 3 * ε * ∑ k ∈ range m, stopX X K k ω ^ 2 +
@@ -536,7 +593,6 @@ private lemma norm_charTerm_sub_le (X : ℕ → Ω → ℝ) (K t v ε : ℝ) (m 
   set T := stopProd X K t m ω with hT
   set r : ℝ := Real.exp (-(v * t ^ 2 / 2)) with hr
   set r' : ℝ := Real.exp (-(t ^ 2 / 2 * ∑ k ∈ range m, stopX X K k ω ^ 2)) with hr'
-  have hr1 : r ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg t])
   have hr0 : 0 < r := Real.exp_pos _
   have hsq0 : 0 ≤ ∑ k ∈ range m, stopX X K k ω ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
   by_cases hG : ω ∈ smallSet X m ε
@@ -544,18 +600,15 @@ private lemma norm_charTerm_sub_le (X : ℕ → Ω → ℝ) (K t v ε : ℝ) (m 
     rw [Set.indicator_of_notMem hnot]
     simp only [add_zero]
     set y : ℕ → ℝ := fun k => t * stopX X K k ω with hy
-    have hyk : ∀ k ∈ range m, |y k| ≤ 1 ∧ |y k| ^ 3 ≤ |t| ^ 3 * ε * stopX X K k ω ^ 2 := by
+    have hyk : ∀ k ∈ range m, |y k| ^ 3 ≤ |t| ^ 3 * ε * stopX X K k ω ^ 2 := by
       intro k hk
       have hXk : |stopX X K k ω| ≤ ε := (abs_stopX_le X K k ω).trans (hG k hk)
       have ht0 := abs_nonneg t
-      have hs0 := abs_nonneg (stopX X K k ω)
-      refine ⟨?_, ?_⟩
-      · rw [hy, abs_mul]; exact (mul_le_mul_of_nonneg_left hXk ht0).trans hε
-      · rw [hy, abs_mul, mul_pow, ← sq_abs (stopX X K k ω)]
-        have : |stopX X K k ω| ^ 3 = |stopX X K k ω| * |stopX X K k ω| ^ 2 := by ring
-        rw [this, mul_assoc]
-        refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg ht0 3)
-        exact mul_le_mul_of_nonneg_right hXk (sq_nonneg _)
+      rw [hy, abs_mul, mul_pow, ← sq_abs (stopX X K k ω)]
+      have : |stopX X K k ω| ^ 3 = |stopX X K k ω| * |stopX X K k ω| ^ 2 := by ring
+      rw [this, mul_assoc]
+      refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg ht0 3)
+      exact mul_le_mul_of_nonneg_right hXk (sq_nonneg _)
     have hA : Complex.exp (((t * ∑ k ∈ range m, stopX X K k ω : ℝ) : ℂ) * Complex.I) =
         ∏ k ∈ range m, Complex.exp (((y k : ℝ) : ℂ) * Complex.I) := by
       rw [← Complex.exp_sum, mul_sum, Complex.ofReal_sum, sum_mul]
@@ -578,21 +631,24 @@ private lemma norm_charTerm_sub_le (X : ℕ → Ω → ℝ) (K t v ε : ℝ) (m 
         (fun k _ => norm_one_add_mul_I_mul_exp_le _)).trans ?_
       rw [mul_sum]
       refine sum_le_sum fun k hk => ?_
-      refine (norm_exp_mul_I_sub_le (y k) (hyk k hk).1).trans ?_
-      have := (hyk k hk).2
+      refine (norm_exp_mul_I_sub_le (y k)).trans ?_
+      have := hyk k hk
       nlinarith
     · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
   · have hin : ω ∈ (smallSet X m ε)ᶜ := hG
     rw [Set.indicator_of_mem hin]
     simp only [Pi.one_apply]
     have h1 : ‖Complex.exp (((t * ∑ k ∈ range m, stopX X K k ω : ℝ) : ℂ) * Complex.I) -
-        (r : ℂ) * T‖ ≤ 1 + ‖T‖ := by
+        (r : ℂ) * T‖ ≤ 1 + r * ‖T‖ := by
       refine (norm_sub_le _ _).trans ?_
       rw [Complex.norm_exp_ofReal_mul_I, norm_mul, Complex.norm_real, Real.norm_eq_abs,
         abs_of_pos hr0]
-      nlinarith [norm_nonneg T]
+    have hr'1 : r' ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith [mul_nonneg (sq_nonneg t) hsq0])
+    have hrr : r ≤ |r' - r| + 1 := by
+      have := neg_abs_le (r' - r)
+      linarith
     have h2 : 0 ≤ 2 * |t| ^ 3 * ε * ∑ k ∈ range m, stopX X K k ω ^ 2 := by positivity
-    nlinarith [abs_nonneg (r' - r), norm_nonneg T]
+    nlinarith [abs_nonneg (r' - r), norm_nonneg T, mul_le_mul_of_nonneg_right hrr (norm_nonneg T)]
 
 private lemma measurableSet_smallSet {X : ℕ → Ω → ℝ} (hX : ∀ k, StronglyMeasurable (X k))
     (m : ℕ) (ε : ℝ) : MeasurableSet (smallSet X m ε) := by
@@ -608,9 +664,9 @@ characteristic function of the stopped row sum at `t` is within an explicit erro
 and probabilities of the events where the increments are not all `≤ ε` or the stopped
 quadratic variation's Gaussian factor is more than `η` away from `e^{-v t²/2}`. -/
 private lemma row_bound [IsProbabilityMeasure μ]
-    (hX : ∀ k, StronglyMeasurable[F (k + 1)] (X k)) (hint : ∀ k, Integrable (X k) μ)
+    (hX : ∀ k, StronglyMeasurable[F (k + 1)] (X k))
     (hmd : ∀ k, μ[X k | F k] =ᵐ[μ] 0) {K : ℝ} (hK : 0 ≤ K) (t v ε η lam : ℝ) (hv : 0 ≤ v)
-    (hε0 : 0 ≤ ε) (hε : |t| * ε ≤ 1) (hη : 0 ≤ η) (hlam : 0 < lam) (m : ℕ) (Mx : Ω → ℝ)
+    (hε0 : 0 ≤ ε) (hη : 0 ≤ η) (hlam : 0 < lam) (m : ℕ) (Mx : Ω → ℝ)
     (hMx : Integrable Mx μ) (hMx0 : ∀ ω, 0 ≤ Mx ω) (hXM : ∀ ω, ∀ j < m, X j ω ^ 2 ≤ Mx ω) :
     ‖∫ ω, Complex.exp (((t * ∑ k ∈ range m, stopX X K k ω : ℝ) : ℂ) * Complex.I) ∂μ -
         ((Real.exp (-(v * t ^ 2 / 2)) : ℝ) : ℂ)‖ ≤
@@ -643,7 +699,7 @@ private lemma row_bound [IsProbabilityMeasure μ]
     Integrable.mono' ((integrable_const 1).add
       (((integrable_const 1).add (hMx.const_mul (t ^ 2))).const_mul (Real.exp (t ^ 2 * K))))
       hTsm.aestronglyMeasurable
-      (ae_of_all _ fun ω => norm_stopProd_le X hK (hMx0 ω) t ω m (hXM ω))
+      (ae_of_all _ fun ω => norm_stopProd_le X (hMx0 ω) t ω m (hXM ω))
   have hT2int : Integrable (fun ω => ‖T ω‖ ^ 2) μ :=
     Integrable.mono' (((integrable_const 1).add (hMx.const_mul (t ^ 2))).const_mul
       (Real.exp (t ^ 2 * K))) (hTsm.norm.pow 2).aestronglyMeasurable
@@ -654,7 +710,7 @@ private lemma row_bound [IsProbabilityMeasure μ]
     Integrable.mono' ((integrable_const K).add hMx) hQsm.aestronglyMeasurable
       (ae_of_all _ fun ω => by
         rw [Real.norm_eq_abs, abs_of_nonneg (sum_nonneg fun _ _ => sq_nonneg _)]
-        exact (sum_sq_stopX_le X hK (hMx0 ω) ω m (hXM ω)).2)
+        exact (sum_sq_stopX_le X (add_nonneg hK (hMx0 ω)) ω m (hXM ω)).2)
   have hEint : Integrable (fun ω =>
       Complex.exp (((t * ∑ k ∈ range m, stopX X K k ω : ℝ) : ℂ) * Complex.I)) μ := by
     refine Integrable.of_bound (C := 1) ?_ (ae_of_all _ fun ω => ?_)
@@ -663,7 +719,7 @@ private lemma row_bound [IsProbabilityMeasure μ]
         (Finset.stronglyMeasurable_fun_sum _ fun k _ => hstopsm k))).mul stronglyMeasurable_const
     · rw [Complex.norm_exp_ofReal_mul_I]
   -- reduce to the defect `e^{itS'} - r T'`
-  have hmean := integral_stopProd hX hint hmd hK t m Mx hMx hMx0 hXM
+  have hmean := integral_stopProd hX hmd (K := K) t m Mx hMx hXM
   have hred : ∫ ω, Complex.exp (((t * ∑ k ∈ range m, stopX X K k ω : ℝ) : ℂ) * Complex.I) ∂μ -
       (r : ℂ) = ∫ ω, (Complex.exp (((t * ∑ k ∈ range m, stopX X K k ω : ℝ) : ℂ) * Complex.I) -
         (r : ℂ) * T ω) ∂μ := by
@@ -676,7 +732,7 @@ private lemma row_bound [IsProbabilityMeasure μ]
   have hpt : ∀ ω, ‖Complex.exp (((t * ∑ k ∈ range m, stopX X K k ω : ℝ) : ℂ) * Complex.I) -
       (r : ℂ) * T ω‖ ≤ H ω := by
     intro ω
-    refine (norm_charTerm_sub_le X K t v ε m ω hε0 hε hv).trans ?_
+    refine (norm_charTerm_sub_le X K t v ε m ω hε0).trans ?_
     simp only [hH]
     set a := |r' ω - r| with ha
     set b := Gᶜ.indicator (1 : Ω → ℝ) ω with hb
@@ -721,7 +777,7 @@ private lemma row_bound [IsProbabilityMeasure μ]
     (ae_of_all _ hpt)).trans ?_
   have hIQ : ∫ ω, Q ω ∂μ ≤ K + ∫ ω, Mx ω ∂μ := by
     have h := integral_mono (g := fun ω => K + Mx ω) hQint ((integrable_const K).add hMx) fun ω =>
-      (sum_sq_stopX_le X hK (hMx0 ω) ω m (hXM ω)).2
+      (sum_sq_stopX_le X (add_nonneg hK (hMx0 ω)) ω m (hXM ω)).2
     rwa [integral_add (integrable_const K) hMx, integral_const, probReal_univ, one_smul] at h
   have hIT : ∫ ω, ‖T ω‖ ^ 2 ∂μ ≤ Real.exp (t ^ 2 * K) * (1 + t ^ 2 * ∫ ω, Mx ω ∂μ) := by
     have h := integral_mono (g := fun ω => Real.exp (t ^ 2 * K) * (1 + t ^ 2 * Mx ω)) hT2int
@@ -843,7 +899,7 @@ private lemma tendstoInMeasure_sum {κ : Type*} (s : Finset κ) {f : κ → ℕ 
       (ih fun i hi => hf i (mem_insert_of_mem hi))
 
 /-- A limit in probability of nonnegative random variables is nonnegative. -/
-private lemma nonneg_of_tendstoInMeasure [IsProbabilityMeasure μ] {f : ℕ → Ω → ℝ} {q : ℝ}
+private lemma nonneg_of_tendstoInMeasure [NeZero μ] {f : ℕ → Ω → ℝ} {q : ℝ}
     (hf : TendstoInMeasure μ f atTop fun _ => q) (h0 : ∀ n ω, 0 ≤ f n ω) : 0 ≤ q := by
   by_contra hq
   push Not at hq
@@ -852,8 +908,8 @@ private lemma nonneg_of_tendstoInMeasure [IsProbabilityMeasure μ] {f : ℕ → 
     intro n; ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true, Real.dist_eq]
     rw [abs_of_nonneg (by linarith [h0 n ω])]; linarith [h0 n ω]
-  simp only [huniv, measure_univ] at h
-  exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds h)
+  simp only [huniv] at h
+  exact NeZero.ne μ (Measure.measure_univ_eq_zero.mp (tendsto_nhds_unique tendsto_const_nhds h))
 
 end InMeasure
 
@@ -890,7 +946,7 @@ private lemma sum_stopX_eq (X : ℕ → Ω → ℝ) {K : ℝ} {m : ℕ} {ω : Ω
 
 /-- Stopping changes the characteristic function by at most twice the probability that the
 quadratic variation exceeds the stopping level. -/
-private lemma norm_integral_exp_sub_stop_le [IsProbabilityMeasure μ] (X : ℕ → Ω → ℝ)
+private lemma norm_integral_exp_sub_stop_le [IsFiniteMeasure μ] (X : ℕ → Ω → ℝ)
     (hX : ∀ k, StronglyMeasurable (X k)) (K t : ℝ) (m : ℕ) :
     ‖∫ ω, Complex.exp (((t * ∑ k ∈ range m, X k ω : ℝ) : ℂ) * Complex.I) ∂μ -
         ∫ ω, Complex.exp (((t * ∑ k ∈ range m, stopX X K k ω : ℝ) : ℂ) * Complex.I) ∂μ‖ ≤
@@ -1045,11 +1101,6 @@ theorem tendstoInDistribution_martingale_mcLeish [IsProbabilityMeasure μ]
   have hlam0 : 0 < lam := by positivity
   set ε : ℝ := min (1 / (|t| + 1)) (δ / (6 * (2 * |t| ^ 3 * (K + Bℝ) + 1))) with hε
   have hε0 : 0 < ε := lt_min (by positivity) (by positivity)
-  have hεt : |t| * ε ≤ 1 := by
-    have h1 : ε ≤ 1 / (|t| + 1) := min_le_left _ _
-    have h2 : |t| * (1 / (|t| + 1)) ≤ 1 := by
-      rw [mul_one_div, div_le_one (by positivity)]; linarith
-    exact (mul_le_mul_of_nonneg_left h1 (abs_nonneg t)).trans h2
   have hεc : 2 * |t| ^ 3 * ε * (K + Bℝ) ≤ δ / 6 := by
     have h1 : ε ≤ δ / (6 * (2 * |t| ^ 3 * (K + Bℝ) + 1)) := min_le_right _ _
     have hD : 0 ≤ 2 * |t| ^ 3 * (K + Bℝ) := by positivity
@@ -1071,7 +1122,7 @@ theorem tendstoInDistribution_martingale_mcLeish [IsProbabilityMeasure μ]
     ext ω; simp [smallSet]
   rw [hsmallEq] at hsn
   have hrow := row_bound (μ := μ) (F := F n) (X := X n) (fun k => (hinc n k).1)
-    (fun k => (hinc n k).2.1) (fun k => (hinc n k).2.2) hK0 t v ε η lam hv0 hε0.le hεt hη0.le
+    (fun k => (hinc n k).2.2) hK0 t v ε η lam hv0 hε0.le hη0.le
     hlam0 (r n) (Mx n) hMint (hMx0 n) (hMxf n).2.2
   have hstop := norm_integral_exp_sub_stop_le (μ := μ) (X n) (hXsm n) K t (r n)
   have hBset := measureReal_mono (μ := μ) (gaussFactor_subset (X n) K t v η (r n) hv0)
@@ -1282,7 +1333,7 @@ private lemma tendstoInDistribution_linComb [IsProbabilityMeasure μ]
     (hqv : ∀ s, TendstoInMeasure μ (fun n ω => ∑ k ∈ range (N n s), X n k ω ^ 2) atTop
       (fun _ => A s))
     {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
-    (Z : ι → Ω' → ℝ) (hZm : ∀ s, Measurable (Z s))
+    (Z : ι → Ω' → ℝ) (hZm : ∀ s, AEMeasurable (Z s) P')
     (hZ : ∀ (I : Finset ι) (c : I → ℝ), P'.map (fun ω => ∑ s : I, c s * Z s ω) =
       gaussianReal 0 (∑ s : I, ∑ u : I, c s * c u * A (min (s : ι) u)).toNNReal)
     (I : Finset ι) (c : I → ℝ) :
@@ -1380,8 +1431,8 @@ private lemma tendstoInDistribution_linComb [IsProbabilityMeasure μ]
     nlinarith [abs_nonneg (X n k ω)]
   have h1 := tendstoInDistribution_martingale_mcLeish Y F r hmartY hL2Y hmaxY q.toNNReal hqv'
   have hZc : AEMeasurable (fun ω => ∑ s : I, c s * Z s ω) P' :=
-    (Finset.measurable_fun_sum (Finset.univ : Finset I) fun s _ =>
-      (hZm (s : ι)).const_mul (c s)).aemeasurable
+    Finset.aemeasurable_fun_sum (Finset.univ : Finset I) fun s _ =>
+      (hZm (s : ι)).const_mul (c s)
   have hlaw : (⟨P'.map (fun ω => ∑ s : I, c s * Z s ω), inferInstance⟩ :
       ProbabilityMeasure ℝ) = ⟨(gaussianReal 0 q.toNNReal).map id, inferInstance⟩ := by
     apply ProbabilityMeasure.toMeasure_injective
@@ -1424,7 +1475,7 @@ theorem tendstoInDistribution_fdd_martingale_mcLeish [IsProbabilityMeasure μ]
     (hqv : ∀ s, TendstoInMeasure μ (fun n ω => ∑ k ∈ range (N n s), X n k ω ^ 2) atTop
       (fun _ => A s))
     {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
-    (Z : ι → Ω' → ℝ) (hZm : ∀ s, Measurable (Z s))
+    (Z : ι → Ω' → ℝ) (hZm : ∀ s, AEMeasurable (Z s) P')
     (hZ : ∀ (I : Finset ι) (c : I → ℝ), P'.map (fun ω => ∑ s : I, c s * Z s ω) =
       gaussianReal 0 (∑ s : I, ∑ u : I, c s * c u * A (min (s : ι) u)).toNNReal)
     (I : Finset ι) :
@@ -1435,8 +1486,8 @@ theorem tendstoInDistribution_fdd_martingale_mcLeish [IsProbabilityMeasure μ]
   set V : ℕ → Ω → EuclideanSpace ℝ I := fun n ω =>
     WithLp.toLp 2 (I.restrict fun s => ∑ k ∈ range (N n s), X n k ω) with hV
   set W : Ω' → EuclideanSpace ℝ I := fun ω => WithLp.toLp 2 (I.restrict fun s => Z s ω) with hW
-  have hWm : Measurable W :=
-    (WithLp.measurable_toLp 2 _).comp (Measurable.of_eval fun s : I => hZm (s : ι))
+  have hWm : AEMeasurable W P' :=
+    (WithLp.measurable_toLp 2 _).comp_aemeasurable (AEMeasurable.of_eval fun s : I => hZm (s : ι))
   have hVm : ∀ n, Measurable (V n) := fun n =>
     (WithLp.measurable_toLp 2 _).comp (Measurable.of_eval fun s : I =>
       Finset.measurable_fun_sum (range (N n (s : ι))) fun k _ => hXm n k)
@@ -1447,7 +1498,7 @@ theorem tendstoInDistribution_fdd_martingale_mcLeish [IsProbabilityMeasure μ]
     refine sum_congr rfl fun s _ => ?_
     rw [PiLp.toLp_apply, Real.inner_apply, mul_comm]
   have hVW : TendstoInDistribution V atTop W (fun _ => μ) P' := by
-    refine TendstoInDistribution.of_inner hWm.aemeasurable (fun n => (hVm n).aemeasurable)
+    refine TendstoInDistribution.of_inner hWm (fun n => (hVm n).aemeasurable)
       fun c => ?_
     have h := tendstoInDistribution_linComb X F r hmart hL2 hmax N hN hNr A hqv Z hZm hZ I
       (fun s => c s)
@@ -1473,7 +1524,7 @@ theorem tendstoInDistribution_fdd_martingale_lindeberg [IsProbabilityMeasure μ]
     (hqv : ∀ s, TendstoInMeasure μ (fun n ω => ∑ k ∈ range (N n s), X n k ω ^ 2) atTop
       (fun _ => A s))
     {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
-    (Z : ι → Ω' → ℝ) (hZm : ∀ s, Measurable (Z s))
+    (Z : ι → Ω' → ℝ) (hZm : ∀ s, AEMeasurable (Z s) P')
     (hZ : ∀ (I : Finset ι) (c : I → ℝ), P'.map (fun ω => ∑ s : I, c s * Z s ω) =
       gaussianReal 0 (∑ s : I, ∑ u : I, c s * c u * A (min (s : ι) u)).toNNReal)
     (I : Finset ι) :
@@ -1489,13 +1540,13 @@ hypothesis `hT81` of the martingale functional CLT `tendstoInDistribution_arrayS
 (`MathlibExt.Probability.Martingale.MartingaleTightness`, roadmap task T82).
 
 Row `n` of `ξ` is a square-integrable martingale difference sequence for `𝓕 n` (the array
-hypotheses of T82) satisfying `LindebergConditionTriangular`. Three inputs that T82 does not
+hypotheses of T82) satisfying `LindebergConditionTriangular`. Two inputs that T82 does not
 assume are explicit hypotheses here:
 * `hRQV`: the realized quadratic variation `∑_{j < ⌊n t⌋} ξ n j²` tends to `t` in probability
   (T82 assumes the predictable form `∑_{j < ⌊n t⌋} E[ξ n j² | 𝓕 n j] → t`);
-* `hZm`: `Z` is measurable (T82 assumes only `AEMeasurable Z P'`);
 * `hZ`: `Z` has the centered Gaussian finite-dimensional laws of Brownian motion, covariance
   `min s u`.
+The hypothesis `hZm`, that `Z` is almost everywhere measurable, is the one T82 also takes.
 
 Then for every finite set of times `I ⊆ [0,1]`,
 `(∑_{i < ⌊n t⌋} ξ n i)_{t ∈ I} → (Z t)_{t ∈ I}` in distribution. This is
@@ -1508,7 +1559,7 @@ theorem tendstoInDistribution_fdd_martingaleDifference_floor [IsProbabilityMeasu
     (hLind : LindebergConditionTriangular ξ μ)
     (hRQV : ∀ t : Set.Icc (0 : ℝ) 1, TendstoInMeasure μ
       (fun (n : ℕ) ω => ∑ j ∈ Finset.range ⌊(n : ℝ) * t.1⌋₊, ξ n j ω ^ 2) atTop (fun _ => t.1))
-    (Z : Ω' → C(Set.Icc (0 : ℝ) 1, ℝ)) (hZm : Measurable Z)
+    (Z : Ω' → C(Set.Icc (0 : ℝ) 1, ℝ)) (hZm : AEMeasurable Z P')
     (hZ : ∀ (I : Finset (Set.Icc (0 : ℝ) 1)) (c : I → ℝ),
       P'.map (fun ω => ∑ s : I, c s * Z ω s) = gaussianReal 0
         (∑ s : I, ∑ u : I, c s * c u * (min (s : Set.Icc (0 : ℝ) 1) u).1).toNNReal) :
@@ -1532,7 +1583,7 @@ theorem tendstoInDistribution_fdd_martingaleDifference_floor [IsProbabilityMeasu
   exact tendstoInDistribution_fdd_martingale_lindeberg (ι := Set.Icc (0 : ℝ) 1) ξ 𝓕 hmart
     (fun n k _ => (hL2 n k).integrable_sq) hLind (fun n t => ⌊(n : ℝ) * t.1⌋₊) hN hNn
     (fun t => t.1) hRQV (fun s ω => Z ω s)
-    (fun s => (continuous_eval_const s).measurable.comp hZm) hZ I
+    (fun s => (continuous_eval_const s).measurable.comp_aemeasurable hZm) hZ I
 
 end Main
 

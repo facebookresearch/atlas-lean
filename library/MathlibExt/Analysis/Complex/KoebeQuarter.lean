@@ -42,6 +42,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.Complex.LogOnBall
 
 @[expose] public section
 
@@ -53,78 +54,6 @@ section
 namespace MathlibExt.Analysis.Complex.KoebeQuarterWanted
 
 open MeasureTheory
-
-private theorem exists_log_of_ne_zero_on_ball
-    (c : ℂ) (R : ℝ) (g : ℂ → ℂ)
-    (hg : DifferentiableOn ℂ g (Metric.ball c R))
-    (hne : ∀ z ∈ Metric.ball c R, g z ≠ 0)
-    (a : ℂ) (ha : Complex.exp a = g c)
-    (hmem : c ∈ Metric.ball c R) :
-    ∃ L : ℂ → ℂ, DifferentiableOn ℂ L (Metric.ball c R) ∧ L c = a ∧
-      ∀ z ∈ Metric.ball c R, Complex.exp (L z) = g z := by
-  have hopen : IsOpen (Metric.ball c R) := Metric.isOpen_ball
-  have hR : 0 < R := by
-    rw [Metric.mem_ball, dist_self] at hmem
-    exact hmem
-  have hg' : DifferentiableOn ℂ (deriv g) (Metric.ball c R) :=
-    hg.deriv hopen
-  have hlog : DifferentiableOn ℂ (fun z => deriv g z / g z) (Metric.ball c R) :=
-    hg'.div hg hne
-  have hexact : Complex.IsExactOn (fun z => deriv g z / g z) (Metric.ball c R) :=
-    hlog.isExactOn_ball
-  obtain ⟨L, hLc, hL⟩ := hexact.with_val_at c a
-  refine ⟨L, ?_, hLc, ?_⟩
-  · exact (fun z hz => (hL z hz).differentiableAt.differentiableWithinAt)
-  · have hE : ∀ z ∈ Metric.ball c R, Complex.exp (-L z) * g z = 1 := by
-      have hEderiv : ∀ z ∈ Metric.ball c R,
-          HasDerivAt (fun w => Complex.exp (-L w) * g w) 0 z := by
-        intro z hz
-        have h1 : HasDerivAt L (deriv g z / g z) z := hL z hz
-        have hexp : HasDerivAt (fun w => Complex.exp (-L w))
-            (-Complex.exp (-L z) * (deriv g z / g z)) z := by
-          have hneg : HasDerivAt (fun w => -L w) (-(deriv g z / g z)) z :=
-            h1.neg
-          have := hneg.cexp
-          simpa [mul_comm] using this
-        have hg1 : HasDerivAt g (deriv g z) z :=
-          hg.hasDerivAt (hopen.mem_nhds hz)
-        have hmul := hexp.mul hg1
-        have hgz : g z ≠ 0 := hne z hz
-        have hzero : -Complex.exp (-L z) * (deriv g z / g z) * g z +
-            Complex.exp (-L z) * deriv g z = 0 := by
-          field_simp
-          ring
-        have hfun : ((fun w => Complex.exp (-L w)) * g) = (fun w => Complex.exp (-L w) * g w) := rfl
-        rw [hfun] at hmul
-        rw [hzero] at hmul
-        exact hmul
-      have hEdiff : DifferentiableOn ℂ (fun w => Complex.exp (-L w) * g w) (Metric.ball c R) :=
-        fun z hz => (hEderiv z hz).differentiableAt.differentiableWithinAt
-      have hEqOn : Set.EqOn (deriv (fun w => Complex.exp (-L w) * g w)) 0 (Metric.ball c R) := by
-        intro w hw
-        have h := (hEderiv w hw).deriv
-        simpa using h
-      have hconst : ∀ x ∈ Metric.ball c R, ∀ y ∈ Metric.ball c R,
-          (fun w => Complex.exp (-L w) * g w) x = (fun w => Complex.exp (-L w) * g w) y := by
-        intro x hx y hy
-        exact hopen.is_const_of_deriv_eq_zero
-          (convex_ball c R |>.isPreconnected) hEdiff hEqOn hx hy
-      have hEc : Complex.exp (-L c) * g c = 1 := by
-        rw [← ha]
-        rw [← Complex.exp_add]
-        simp [hLc]
-      intro z hz
-      have hcc := hconst z hz c hmem
-      simpa [hEc] using hcc
-    intro z hz
-    have h1 := hE z hz
-    have hexp0 : Complex.exp (-L z) ≠ 0 := Complex.exp_ne_zero _
-    have h2 : Complex.exp (-L z) * g z = Complex.exp (-L z) * Complex.exp (L z) := by
-      rw [h1]
-      rw [← Complex.exp_add]
-      simp
-    have h3 : g z = Complex.exp (L z) := (mul_left_cancel₀ hexp0 h2)
-    exact h3.symm
 
 private theorem exists_sqrt_of_univalent
     (f : ℂ → ℂ)

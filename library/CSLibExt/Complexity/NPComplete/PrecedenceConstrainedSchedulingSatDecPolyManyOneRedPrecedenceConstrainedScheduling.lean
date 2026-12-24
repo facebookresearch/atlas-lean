@@ -1558,6 +1558,24 @@ private theorem reduce_correct (x : Bits) :
       rw [dec_noInst, Bool.eq_false_iff, ne_eq, col3Dec_encodeE_eq_true]
       exact fun h => hb h.1
 
+-- The output of `reduce` is the encoding of an instance with no processors, or of a well-formed
+-- instance with at most as many processors as tasks.
+private theorem reduce_shape (x : Bits) : ∃ i : PrecedenceConstrainedSchedulingInstance,
+    reduce x = bitEncode i ∧ (i.2.1 = 0 ∨ (WellFormed i ∧ i.2.1 ≤ i.1.length)) := by
+  by_cases hv : valid x = true
+  · have hf : fmt x = true := by
+      simp only [valid, Bool.and_eq_true] at hv
+      exact hv.1
+    obtain ⟨n, es, rfl⟩ := encodeE_of_fmt hf
+    refine ⟨inst n es, ?_, Or.inr ⟨wellFormed_inst n es, ?_⟩⟩
+    · simp only [reduce, hv, ↓reduceIte, read_encodeE, convert_eq]
+    · rw [len_inst]
+      change procs n ≤ tot n
+      unfold procs tot
+      omega
+  · refine ⟨noInst, ?_, Or.inl rfl⟩
+    simp only [reduce, Bool.eq_false_iff.mpr hv, Bool.false_eq_true, ↓reduceIte]
+
 end Helpers
 
 /-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING.** The reduction is polynomial-time and
@@ -1570,5 +1588,18 @@ public theorem satDec_polyManyOneRed_precedenceConstrainedScheduling :
     := ⟨fun x => reduce (Cslib.Complexity.Karp.reduceCol x),
     Cslib.Complexity.Karp.isPolyTime_reduceCol.comp polyReduce,
     fun x => (Cslib.Complexity.Karp.satDec_eq_col3Dec_reduceCol x).trans (reduce_correct _)⟩
+
+-- The same reduction, with the shape of its outputs: each is the encoding of an instance with no
+-- processors or of a well-formed instance with at most as many processors as tasks.
+public theorem exists_polyManyOneRed_shape :
+    ∃ f : List Bool → List Bool, MetaMathlibExt.ComplexityTheory.IsPolyTime f ∧ ∀ x,
+      Cslib.CookLevin.satDec x = precedenceConstrainedSchedulingDec (f x) ∧
+      ∃ i : PrecedenceConstrainedSchedulingInstance,
+        f x = MetaMathlibExt.BitstringEncoding.bitEncode i ∧
+          (i.2.1 = 0 ∨ (WellFormed i ∧ i.2.1 ≤ i.1.length)) :=
+  ⟨fun x => reduce (Cslib.Complexity.Karp.reduceCol x),
+    Cslib.Complexity.Karp.isPolyTime_reduceCol.comp polyReduce,
+    fun x => ⟨(Cslib.Complexity.Karp.satDec_eq_col3Dec_reduceCol x).trans (reduce_correct _),
+      reduce_shape _⟩⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedScheduling

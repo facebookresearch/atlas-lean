@@ -18,10 +18,12 @@ Combine the exponential upper and lower bounds, the linear lower bound for class
 
 - [Realizable distributions, learning curves and universal rates](universal-rate.md)
 - [Infinite Littlestone trees](infinite-littlestone-tree.md)
-- [VCL trees and the VCL dimension](vcl-tree.md)
+- [Infinite VCL trees](vcl-trees/infinite-vcl-tree.md)
 
 ## Proof depends on
 
+- [Finite VC dimension rules out infinite VCL trees](vcl-trees/finite-vc-no-infinite-vcl-tree.md)
+- [An infinite VCL tree gives an infinite Littlestone tree](../../has-infinite-littlestone-tree-of-has-inf.md)
 - [Classes with no infinite Littlestone tree are learnable at exponential rate](exponential-rate-upper-bound.md)
 - [No class with three concepts is learnable faster than exponentially](exponential-rate-lower-bound.md)
 - [An infinite Littlestone tree forbids rates faster than linear](infinite-littlestone-tree-linear-lower-bound.md)

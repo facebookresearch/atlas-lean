@@ -7,7 +7,7 @@
 - [Adding reactions adds their enthalpies](hess-add.md)
 - [Scaling a reaction scales its enthalpy](hess-smul.md)
 - [Doubling a reaction doubles its enthalpy](hess-double.md)
-- [The zero reaction has zero enthalpy](reaction-enthalpy-zero.md)
+- [Zero-preserving homomorphisms map zero to zero](reaction-enthalpy-zero.md)
 - [Hess's law for linear combinations of reactions](hess-law.md)
 
 ## Formation enthalpies and the reference-state convention

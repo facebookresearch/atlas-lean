@@ -3,15 +3,6 @@
 Let $E/F$ be a field extension. Then $E$ has a transcendence basis over $F$, and any two transcendence bases of $E$
 over $F$ have the same cardinality, whether they are finite or infinite.
 
-## Depends on
-
-- [Transcendence basis](transcendence-basis.md)
-
-## Proof depends on
-
-- [A transcendence basis between an independent set and a generating set](transcendence-basis-between-an-independent-set-and-a-generating-set.md)
-- [Transitivity of integrality](../../../RingTheory/integral-extensions/integrality-transitive.md)
-
 ## Remarks
 
 - Mathlib's [`IsTranscendenceBasis.lift_cardinalMk_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/TranscendenceBasis.lean#L428 "IsTranscendenceBasis.lift_cardinalMk_eq")

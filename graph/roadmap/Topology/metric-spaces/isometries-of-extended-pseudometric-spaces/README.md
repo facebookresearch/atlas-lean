@@ -9,3 +9,4 @@ The map $x\mapsto(x,0)$ from the real line into the Euclidean plane preserves ev
 ## Statements
 
 - [Exact preservation of extended distances (`Isometry`)](exact-preservation-of-extended-distances.md)
+- [Isometries of extended pseudometric spaces are continuous](continuity-of-isometries.md)

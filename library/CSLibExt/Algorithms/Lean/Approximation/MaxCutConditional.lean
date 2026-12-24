@@ -129,10 +129,6 @@ def maxCutWeight [DecidableEq V] (w : Sym2 V → R) : R :=
 
 variable {G} {w : Sym2 V → R}
 
-theorem cutWeight_le_maxCutWeight [DecidableEq V] (x : V → Bool) :
-    cutWeight G w x ≤ maxCutWeight G w :=
-  le_sup' (cutWeight G w) (mem_univ x)
-
 theorem exists_cutWeight_eq_maxCutWeight [DecidableEq V] :
     ∃ x, cutWeight G w x = maxCutWeight G w := by
   obtain ⟨x, -, hx⟩ := exists_mem_eq_sup' univ_nonempty (cutWeight G w)

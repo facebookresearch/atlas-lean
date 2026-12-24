@@ -103,3 +103,36 @@ example : dist (pt (-(16 / 3)) 0) f ≠
   rw [infDist_ellipseDirectrix f _ hu, EuclideanSpace.dist_eq]
   norm_num [f, u, pt, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
     Fin.sum_univ_two, vsub_eq_sub]
+
+-- The bundled statement: the point `(3, 4)` lies on the focus–directrix locus of the example.
+example : x ∈ {X : Plane |
+    dist X f = (3 / 5) * Metric.infDist X (ellipseDirectrix f u (16 / 3) : Set Plane)} := by
+  rw [((ellipse_focus_directrix (E := Plane) (P := Plane)).1 f u (3 / 5) (16 / 3) hu
+    (by norm_num) (by norm_num) (by norm_num)).2.1, Set.mem_ofPred_eq, hother, hfirst, hsecond,
+    hsemimajor]
+  norm_num
+
+-- The eccentricity is the ratio of the focal separation to the major axis: `3/5 = 6/10`.
+private theorem hfocal : dist f (pt 6 0) = 6 := by
+  have h := ((ellipse_focus_directrix (E := Plane) (P := Plane)).1 f u (3 / 5) (16 / 3) hu
+    (by norm_num) (by norm_num) (by norm_num)).2.2
+  rw [hother, hsemimajor] at h
+  linarith
+
+-- The converse part for the foci `(0, 0)` and `(6, 0)` and major axis `10` gives back
+-- eccentricity `3/5` and directrix distance `16/3`, and `(3, 4)` satisfies the property.
+example : ∃ v : Plane, ‖v‖ = 1 ∧
+    dist x f = (3 / 5) * Metric.infDist x (ellipseDirectrix f v (16 / 3) : Set Plane) := by
+  have hne : f ≠ pt 6 0 := by
+    intro h
+    have := hfocal
+    rw [h, dist_self] at this
+    norm_num at this
+  obtain ⟨v, hv, -, -, -, -, -, hiff⟩ :=
+    (ellipse_focus_directrix (E := Plane) (P := Plane)).2 f (pt 6 0) 5 hne
+      (by rw [hfocal]; norm_num)
+  refine ⟨v, hv, ?_⟩
+  have h := (hiff x).2 (by rw [hfirst, hsecond]; norm_num)
+  simp only [hfocal] at h
+  norm_num at h ⊢
+  exact h

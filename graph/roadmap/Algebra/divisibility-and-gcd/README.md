@@ -1,5 +1,11 @@
 # Divisibility and greatest common divisors
 
+## Sequences
+
+- [Recovering a strong divisibility sequence from successive least common multiples](strong-divisibility-and-successive-lcms/README.md)
+
+## Elements and finite families
+
 - [Prime elements in a commutative monoid with zero](prime-elements.md)
 - [Irreducible elements in a monoid](irreducible-elements.md)
 - [A prime divisor of a product of primes](a-prime-divisor-of-a-product-of-primes/README.md)
@@ -17,3 +23,4 @@
 - [The submonoid of primal elements](the-submonoid-of-primal-elements/README.md)
 - [The universal property of a finite least common multiple](the-universal-property-of-a-finite-least-common/README.md)
 - [Two-sided non-zero-divisors](two-sided-non-zero-divisors/README.md)
+- [Hereditary atomicity of Laurent polynomial rings](hereditary-atomicity-of-laurent-polynomial-rings/README.md)

@@ -14,13 +14,9 @@ $$\mathcal R_c = \frac{a\beta}{c+d} + \frac{pc\beta}{(c+d)B_1} + \frac{bc\beta(1
 
 The disease-free equilibrium is $V^0 = (\lambda/d, 0,0,0,0,0)$.
 
-**Equilibria.** The system has a unique endemic equilibrium $V^* = (S^*, E^*, I^*, A^*, Q^*, R^*)$ if and only if $\mathcal R_c > 1$; then $\mathcal R_c = S^0/S^*$ with $S^0 = \lambda/d$, and $E^* = \lambda(\mathcal R_c - 1)/((c+d)\mathcal R_c)$.
-
-**Local stability.** $V^0$ is locally asymptotically stable if $\mathcal R_c < 1$, linearly stable if $\mathcal R_c = 1$, and unstable if $\mathcal R_c > 1$.
-
 **Theorem (uniform persistence with explicit bound).** Let $\mathcal R_c > 1$, $m = \max\{a, b, 1\}$, $B = \min\{B_1, B_2\}$, $S^0 = \lambda/d$, and
 
-$$I^* = \frac{pc\lambda(\mathcal R_c - 1)}{B_1(c+d)\mathcal R_c}, \qquad A^* = \frac{(1-p)c\lambda(\mathcal R_c - 1)}{B_2(c+d)\mathcal R_c}.$$
+$$E^* = \frac{\lambda(\mathcal R_c - 1)}{(c+d)\mathcal R_c}, \qquad I^* = \frac{pc\lambda(\mathcal R_c - 1)}{B_1(c+d)\mathcal R_c}, \qquad A^* = \frac{(1-p)c\lambda(\mathcal R_c - 1)}{B_2(c+d)\mathcal R_c}.$$
 
 Fix $\theta \in (0,1)$ and $\eta \in (\theta, 1)$, and put $T = \max\{T_1 + T_2,\ \alpha\}$ with
 

@@ -64,13 +64,13 @@ example (τ : Matrix (Fin 1) (Fin 1) ℂ) (hτ : 0 < (τ 0 0).im) :
   finrank_periodLattice_one ((mem_upperHalfSpace_one_iff τ).2 hτ)
 
 -- The hypothesis on the imaginary part can also be read off a positive quadratic form.
-example {g : ℕ} (E F : Matrix (Fin g) (Fin g) ℂ) (hE : IsUnit E.det)
+example {g : ℕ} (E F : Matrix (Fin g) (Fin g) ℂ)
     (hIm : ∀ v : Fin g → ℝ, v ≠ 0 → 0 < v ⬝ᵥ ((E⁻¹ * F).map Complex.im *ᵥ v)) :
     Module.finrank ℤ (periodLattice E F) = 2 * g :=
-  finrank_periodLattice hE (MetaMathlibExt.Matrix.isUnit_det_of_dotProduct_pos hIm)
+  finrank_periodLattice (MetaMathlibExt.Matrix.isUnit_det_of_dotProduct_pos hIm)
 
 -- Degenerate case `g = 0`: the lattice in `ℂ^0` has rank `0`.
 example : Module.finrank ℤ (periodLattice (1 : Matrix (Fin 0) (Fin 0) ℂ) 0) = 0 :=
-  finrank_periodLattice (by simp) (by simp)
+  finrank_periodLattice (by simp)
 
 end MathlibExtTest.Analysis.Complex.SiegelLattice

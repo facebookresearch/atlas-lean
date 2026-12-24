@@ -14,9 +14,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # MINIMUM LENGTH GENERATOR SEQUENCE: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MinimumLengthGeneratorSequenceWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+These are the definitions used by the reduction from SAT in
+`CSLibExt.Complexity.NPComplete.MinimumLengthGeneratorSequenceHardness` and by the membership
+proof in `CSLibExt.Complexity.NPComplete.MinimumLengthGeneratorSequenceMemNP`.
 
 INSTANCE: a set `{gᵢ : 1 ≤ i ≤ k}` of generators of a permutation group `G`, a target
 permutation `P ∈ G`, and a positive integer `K`.

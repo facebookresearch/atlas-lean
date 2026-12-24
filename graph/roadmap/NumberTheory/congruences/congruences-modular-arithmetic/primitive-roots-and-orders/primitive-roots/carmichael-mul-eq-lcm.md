@@ -1,7 +1,7 @@
 # Carmichael's function on coprime products
 
-For coprime natural numbers $m, n > 1$,
-the Carmichael function $\lambda$ satisfies
+For coprime natural numbers $m, n$ (Huang and Li state $m, n > 1$; extending to arbitrary
+coprime natural numbers is derived here), the Carmichael function $\lambda$ satisfies
 $\lambda(mn) = \operatorname{lcm}(\lambda(m), \lambda(n))$.
 
 ## Sources

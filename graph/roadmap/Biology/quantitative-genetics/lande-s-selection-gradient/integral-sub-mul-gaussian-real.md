@@ -1,6 +1,6 @@
 # Stein's lemma in Lande's form
 
-Let $\mu \in \mathbb{R}$ and $v > 0$, and let $g : \mathbb{R} \to \mathbb{R}$ be differentiable everywhere with derivative $g'$, such that $g$, $z \mapsto (z - \mu)\, g(z)$ and $g'$ are integrable with respect to the normal distribution $N(\mu, v)$. Then
+Let $\mu \in \mathbb{R}$ and $v \ge 0$, and let $g : \mathbb{R} \to \mathbb{R}$ be differentiable everywhere with derivative $g'$ integrable with respect to the normal distribution $N(\mu, v)$ (Stein states $v > 0$ and integrability of $g$ and $(z - \mu) g(z)$; allowing $v = 0$ and dropping those explicit integrability hypotheses is derived here). Then
 
 $$\int (z - \mu)\, g(z) \, dN(\mu, v)(z) = v \int g'(z) \, dN(\mu, v)(z)$$
 

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.RelativeWittUnramifiedNormalization
+public import MathlibExt.AlgebraicGeometry.RelativeWittLatticeTransport
 public import MathlibExt.AlgebraicGeometry.RelativeWittGroupIndModels
 
 /-!
@@ -18,8 +18,8 @@ Source: Zhu, arXiv:1407.8519v3, formula (0.1.2), pp. 2--3,
 Theorem 1.4, p. 9, Proposition 1.20, p. 16, and Section 1.4.
 All perfect residue-field and coefficient hypotheses are explicit.
 
-The direct `W(R)` lattice transport uses the actual proved tensor and
-localized ring equivalences. The general reductive target is the
+The direct `W(R)` lattice transport `unramifiedLatticeTransport` is implemented in
+`MathlibExt.AlgebraicGeometry.RelativeWittLatticeTransport`. The general reductive target is the
 original fpqc positive-loop quotient. Finite convolution maps retain
 the actual twisted quotient, native multiplication, proper scheme fibres
 and every transition/colimit square. Generic etale quotient descent and
@@ -33,23 +33,9 @@ namespace WantedExt.AlgebraicGeometry.RelativeWittSourceComparisons
 
 open _root_.CategoryTheory _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry.RelativeWittCoefficientDVRModels
-open MathlibExt.AlgebraicGeometry.RelativeWittLatticeModels
 open MathlibExt.AlgebraicGeometry.RelativeWittUnramifiedNormalization
 open MathlibExt.AlgebraicGeometry.RelativeWittGroupIndModels
 open MathlibExt.AlgebraicGeometry.ReductiveGroupSchemeModels
-
-/-- Transport of lattices to Witt vectors: let $p$ be a prime, $k$ a perfect field of characteristic
-$p$ (its Frobenius $x ↦ x^p$ is bijective), $n ∈ ℕ$, and `D` a scalar extension, along maps of
-perfect $k$-algebras, of the lattices in $(W(R) ⊗_{W(k)} W(k))[1/p]^n$. Then for every perfect
-$k$-algebra $R$ there is a bijection from these lattices to the finite projective $W(R)$-lattices in
-$W(R)[1/p]^n$, given on coordinates by the ring isomorphism $(W(R) ⊗_{W(k)} W(k))[1/p] ≅ W(R)[1/p]$,
-that carries the scalar extension `D` along $R → S$ to the $W(S)$-span of the image under
-$W(R)[1/p] → W(S)[1/p]$ and preserves each bound $N$ (`LatticeComparison`). -/
-public def_wanted unramifiedLatticeTransport
-    (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p]
-    (perfect : Function.Bijective (fun x : k ↦ x ^ p)) (n : ℕ)
-    (D : ScalarExtension p k (WittVector p k) (p : WittVector p k) n) :
-    LatticeComparison p k n D
 
 /-- The unramified lattice model over a perfect field: for a prime $p$, a perfect field $k$ of
 characteristic $p$ (its Frobenius $x ↦ x^p$ is bijective) and $n ∈ ℕ$, an `UnramifiedModel`: a

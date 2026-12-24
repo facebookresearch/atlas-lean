@@ -15,6 +15,9 @@ Michaliszyn, Otop and Witkowski give a universal first-order frame sentence with
 - [Subformula type of a world](unimodal-subformula-type.md)
 - [Positive modal successor checks in the quasi-tree search](quasi-tree-modal-successor-checks.md)
 - [Repetition bound for subformula subsets](subformula-type-repeat-bound.md)
+- [Ramified completion of a rooted unravelling](ramified-unravelling-completion.md)
+- [Ramified unravelling completion preserves the Γ₂ frame condition](ramified-completion-preserves-gamma-two.md)
+- [Ramified unravelling completion preserves global modal truth over Γ₂](ramified-completion-preserves-global-truth.md)
 
 ## Sources
 

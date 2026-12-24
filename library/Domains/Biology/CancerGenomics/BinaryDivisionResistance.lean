@@ -141,7 +141,7 @@ private lemma lintegral_multinomial (N : ℕ) (q : Fin (m + 1)) :
   simp_rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
   rw [tsum_eq_sum (s := piAntidiag univ N) fun n hn => by
     rw [multinomial_apply, multinomialReal_of_notMem hn, ENNReal.ofReal_zero, mul_zero]]
-  rw [← sum_mul_multinomialReal hα₁ hα₀ q, ENNReal.ofReal_sum_of_nonneg fun n _ =>
+  rw [← sum_mul_multinomialReal hα₁ q, ENNReal.ofReal_sum_of_nonneg fun n _ =>
     mul_nonneg (Nat.cast_nonneg _) (multinomialReal_nonneg hα₀ n)]
   refine sum_congr rfl fun n _ => ?_
   rw [multinomial_apply, ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]

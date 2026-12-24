@@ -18,7 +18,7 @@ Restricting a functorial factorization to initial or terminal arrows gives
 the chosen replacement functors and their natural trivial-fibration counit
 and trivial-cofibration unit. The replacements remain on the original category.
 
-Adapted from the Formal-Math development by Tsutomu Okano and Avocado.
+Adapted from the Formal-Math development by Tsutomu Okano.
 -/
 
 @[expose] public section

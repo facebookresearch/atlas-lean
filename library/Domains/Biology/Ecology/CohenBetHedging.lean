@@ -126,12 +126,11 @@ Source: Model provenance — D. Cohen, "Optimizing reproduction in a randomly va
 J. Theor. Biol. 12 (1966) 119–129, doi:10.1016/0022-5193(66)90188-3; criterion derived from the
 left derivative at `H = 1`. -/
 theorem full_germination_optimal_iff {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (s : ℝ) (hs₀ : 0 < s) (hs₁ : s < 1) (Y : Ω → ℝ)
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (s : ℝ) (hs₀ : 0 < s) (Y : Ω → ℝ)
     (hY : Measurable Y) (hpos : ∀ ω, 0 < Y ω) (hlog : Integrable (fun ω => Real.log (Y ω)) μ)
     (hinv : Integrable (fun ω => (Y ω)⁻¹) μ) :
     (∀ H : ℝ, 0 ≤ H → H ≤ 1 → growthRate μ Y s H ≤ growthRate μ Y s 1) ↔
       s * ∫ ω, (Y ω)⁻¹ ∂μ ≤ 1 := by
-  have _modelBound : s < 1 := hs₁
   have hrho1 : growthRate μ Y s 1 = ∫ ω, Real.log (Y ω) ∂μ := by
     simp [growthRate]
   have hu_int : Integrable (fun ω => s * (Y ω)⁻¹ - 1) μ :=

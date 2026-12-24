@@ -134,8 +134,7 @@ https://doi.org/10.1137/1.9780898717839; J. C. Strikwerda, *Finite Difference
 Schemes and Partial Differential Equations*, 2nd ed., SIAM, 2004, §6.3,
 pp. 139–142, https://doi.org/10.1137/1.9780898717938. -/
 public theorem periodic_heat_ftcs (N : ℕ) (hN : 2 ≤ N)
-    (Δt r : ℝ) (hΔt : 0 < Δt) (hr : 0 < r)
-    (hRatio : r = Δt / spatialStep N ^ 2) (u₀ : ZMod N → ℂ) :
+    (r : ℝ) (u₀ : ZMod N → ℂ) :
     letI : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le (by decide : 0 < 2) hN)⟩
     (∀ k : ℤ, gridPoint N (k : ZMod N) =
       (↑((k : ℝ) * spatialStep N) : AddCircle (2 * Real.pi))) ∧
@@ -155,9 +154,6 @@ public theorem periodic_heat_ftcs (N : ℕ) (hN : 2 ≤ N)
           (1 - 2 * (r : ℂ)) * u n j + (r : ℂ) * u n (j + 1)) ∧
       (∀ n : ℕ, u (n + 1) =
         (updateMatrix N r).map (fun a : ℝ => (a : ℂ)) *ᵥ u n) := by
-  have _hΔt := hΔt
-  have _hr := hr
-  have _hRatio := hRatio
   let : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le (by decide : 0 < 2) hN)⟩
   refine ⟨gridPoint_intCast N, secondDifference_mulVec N, update_isSymm N r,
     update_circulant N r, ?_, ?_⟩

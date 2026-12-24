@@ -174,7 +174,7 @@ lemma ocd_agreesOff_psiExt (ψ : ConfigSpace (Sym2 Vout)) (ω : ConfigSpace (Sym
 
 /-- A configuration that agrees with `ψ` off the inner edges is the gluing of `ψ` with its own
 restriction. -/
-lemma ocd_psiExt_innerRestrict_of_agreesOff (hι : Function.Injective ιV)
+lemma ocd_psiExt_innerRestrict_of_agreesOff
     {ψ ρ : ConfigSpace (Sym2 Vout)}
     (hρ : AgreesOff (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ ρ) :
     ocd_psiExt ιV ψ (ocd_innerRestrict ιV ρ) = ρ := by
@@ -198,7 +198,7 @@ lemma ocd_condFibre_eq_image_psiExt (hι : Function.Injective ιV) (ψ : ConfigS
   constructor
   · intro hρ
     exact ⟨ocd_innerRestrict ιV ρ, Finset.mem_univ _,
-      ocd_psiExt_innerRestrict_of_agreesOff hι hρ⟩
+      ocd_psiExt_innerRestrict_of_agreesOff hρ⟩
   · rintro ⟨ω, _, rfl⟩
     exact ocd_agreesOff_psiExt ψ ω
 
@@ -659,7 +659,7 @@ lemma ocd_numClustersBC_psiExt (hι : Function.Injective ιV) (hadjm : ocd_AdjMa
 -/
 
 /-- The image of the edges of `G_in` is the set of inner edges of `G_out`. -/
-lemma ocd_innerEdge_image_edgeFinset (hι : Function.Injective ιV)
+lemma ocd_innerEdge_image_edgeFinset
     (hadjm : ocd_AdjMatch Gin Gout ιV) :
     Gin.edgeFinset.image (ocd_innerEdge ιV)
       = Gout.edgeFinset.filter (· ∈ Set.range (ocd_innerEdge ιV)) := by
@@ -707,7 +707,7 @@ lemma ocd_edgeProduct_psiExt (hι : Function.Injective ιV) (hadjm : ocd_AdjMatc
   rw [← Finset.prod_filter_mul_prod_filter_not Gout.edgeFinset
     (fun e => e ∈ Set.range (ocd_innerEdge ιV))]
   congr 1
-  · rw [← ocd_innerEdge_image_edgeFinset hι hadjm,
+  · rw [← ocd_innerEdge_image_edgeFinset hadjm,
       Finset.prod_image (fun a _ b _ h => ocd_innerEdge_injective ιV hι h)]
     refine Finset.prod_congr rfl (fun e _ => ?_)
     rw [ocd_psiExt_innerEdge hι]
@@ -810,8 +810,8 @@ lemma ocd_condBcProb_psiExt_sum_eq_inducedBox (hι : Function.Injective ιV)
 omit [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- If the induced wiring is coarser than the clique on `∂_in`, the induced-wiring measure is
 dominated by the wired measure on `G_in` (for `q ≥ 1`). -/
-lemma ocd_condBcProb_psiExt_dominated (hι : Function.Injective ιV)
-    (hadjm : ocd_AdjMatch Gin Gout ιV) (bdryIn : Vin → Prop) [DecidablePred bdryIn]
+lemma ocd_condBcProb_psiExt_dominated
+    (bdryIn : Vin → Prop) [DecidablePred bdryIn]
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (ψ : ConfigSpace (Sym2 Vout))
     (hwire : ocd_inducedWiring Gout ιV bdryOut ψ ≤ StatMech.Lattice.boundaryCliqueGraph bdryIn)
@@ -826,8 +826,7 @@ lemma ocd_condBcProb_psiExt_dominated (hι : Function.Injective ιV)
 
 omit [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- The free FK measure on `G_in` is dominated by every induced-wiring measure (for `q ≥ 1`). -/
-lemma ocd_free_le_inducedBcProb (hι : Function.Injective ιV)
-    (hadjm : ocd_AdjMatch Gin Gout ιV)
+lemma ocd_free_le_inducedBcProb
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (ψ : ConfigSpace (Sym2 Vout))
     {A : Set (ConfigSpace (Sym2 Vin))} (hA : IsIncreasing A) :
@@ -859,7 +858,8 @@ lemma ocd_free_le_condBcProb_innerRestrict
     ext ω
     simp only [Set.mem_preimage, ocd_innerRestrict_psiExt hι]
   rw [hpre]
-  exact ocd_free_le_inducedBcProb hι hadjm hp hp1 hq ψ hA
+  exact ocd_free_le_inducedBcProb (Gout := Gout) (ιV := ιV) (bdryOut := bdryOut)
+    hp hp1 hq ψ hA
 
 /-!
 ## E. Averaging over outside configurations
@@ -998,7 +998,8 @@ lemma ocd_condBcProb_innerRestrict_le (hι : Function.Injective ιV)
     ext ω
     simp only [Set.mem_preimage, ocd_innerRestrict_psiExt hι]
   rw [hpre]
-  exact ocd_condBcProb_psiExt_dominated hι hadjm bdryIn hp hp1 hq ψ hwire hA
+  exact ocd_condBcProb_psiExt_dominated (Gout := Gout) (ιV := ιV) (bdryOut := bdryOut)
+    bdryIn hp hp1 hq ψ hwire hA
 
 /-- Domination of the restricted outer wired measure by the inner wired measure on increasing
 events, when every induced wiring is coarser than the clique on `∂_in` (for `q ≥ 1`). -/
@@ -1148,7 +1149,7 @@ lemma ocd_latticeWired_inner_dominated [Fintype Sin] [Fintype Sout]
 omit [DecidableEq Vin] in
 /-- The pullback of "all edges of `t` are open" under restriction is "all edges of `ι(t)` are
 open". -/
-lemma ocd_innerRestrict_preimage_multiOpenEvent (hι : Function.Injective ιV)
+lemma ocd_innerRestrict_preimage_multiOpenEvent
     (t : Finset (Sym2 Vin)) :
     ocd_innerRestrict ιV ⁻¹' (med_genericMultiOpenEvent t)
       = med_genericMultiOpenEvent (t.image (ocd_innerEdge ιV)) := by
@@ -1176,7 +1177,7 @@ lemma ocd_latticeWired_multiMass_dominated [Fintype Sin] [Fintype Sout]
           (wiredFkProb (SimpleGraph.comap Subtype.val (hypercubicLattice d)) bdryIn p q) t := by
   have hdom := ocd_latticeWired_inner_dominated ιV hιval hιinj bdryOut bdryIn hmargin hbdryIn
     hp hp1 hq (A := med_genericMultiOpenEvent t) (med_genericMultiOpenEvent_increasing t)
-  rw [ocd_innerRestrict_preimage_multiOpenEvent hιinj t] at hdom
+  rw [ocd_innerRestrict_preimage_multiOpenEvent (ιV := ιV) t] at hdom
   exact hdom
 
 end FK

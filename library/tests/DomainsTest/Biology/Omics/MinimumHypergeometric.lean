@@ -166,7 +166,7 @@ example :
 example :
     (Measure.uniformOfFinset (labelVectors 3 1)).real {v | mHGScore 3 1 v ≤ ((1 / 3 : ℝ))} =
       1 / 3 := by
-  rw [(mHGScore_exact_pValue (by norm_num) (by norm_num) (by norm_num)).1, Nat.cast_one,
+  rw [(mHGScore_exact_pValue (by norm_num)).1, Nat.cast_one,
     avoidingPathCount_example]
   norm_num [Nat.choose]
 

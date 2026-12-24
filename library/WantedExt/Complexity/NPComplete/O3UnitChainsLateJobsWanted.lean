@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.O3UnitChainsLateJobsDefs
+public import CSLibExt.Complexity.NPComplete.O3UnitChainsLateJobsSatDecPolyManyOneRedO3UnitChainsLateJobs
 
 @[expose] public section
 
@@ -82,14 +83,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 certificate checkable in polynomial time. -/
 public theorem_wanted o3UnitChainsLateJobs_mem_NP :
     o3UnitChainsLateJobsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to OPEN SHOP `O3|p_ij=1;chains|ΣU_i`.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Brucker and Knust's classification (strongly NP-hard),
-citing Timkovsky (2003). -/
-public theorem_wanted satDec_polyManyOneRed_o3UnitChainsLateJobs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec o3UnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.O3UnitChainsLateJobs

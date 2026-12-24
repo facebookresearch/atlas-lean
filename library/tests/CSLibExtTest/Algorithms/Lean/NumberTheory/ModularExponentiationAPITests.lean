@@ -44,13 +44,13 @@ open Cslib.Algorithms.Lean.ModularExponentiation
 #check @modularExponentiation_time_independent
 #check @modularExponentiation_time_bounds
 
-example (a b n : Nat) (hn : 0 < n) :
+example (a b n : Nat) :
     (modularExponentiation a b n).ret % n = a ^ b % n :=
-  modularExponentiation_ret_mod a b n hn
+  modularExponentiation_ret_mod a b n
 
-example (a b n : Nat) (hb : 0 < b) (hn : 0 < n) :
+example (a b n : Nat) (hb : 0 < b) :
     (modularExponentiation a b n).ret = a ^ b % n :=
-  modularExponentiation_correct a b n hb hn
+  modularExponentiation_correct a b n hb
 
 example (a n : Nat) : modularExponentiation a 0 n = ⟨1, 0⟩ :=
   modularExponentiation_zero a n

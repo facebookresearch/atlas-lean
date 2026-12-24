@@ -14,6 +14,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import MathlibExt.Combinatorics.Words.WordCounting
 
 /-!
 # Context energy of random minimizers
@@ -91,6 +92,7 @@ namespace Domains.Biology.ComputationalBiology.MinimizerContextEnergy
 
 open Finset Filter Topology
 open scoped BigOperators
+open MetaMathlibExt.WordCounting (card_image_range_succ)
 open Domains.Biology.ComputationalBiology.ModMinimizer
 open Domains.Biology.ComputationalBiology.ForwardSchemeDensity
 open Domains.Biology.ComputationalBiology.RandomMinimizerDensity
@@ -284,42 +286,6 @@ public theorem secondWindow_context {w k m : ℕ} (s : Fin (m + (w + k - 1)) →
 
 /-! ### Counting selected positions by charged contexts -/
 
-private theorem card_image_range' (a : ℕ → ℕ) (m : ℕ) (ha : ∀ i < m, a i ≤ a (i + 1)) :
-    ((range (m + 1)).image a).card = 1 + ((range m).filter (fun i => a i ≠ a (i + 1))).card := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have ih' := ih (fun i hi => ha i (by omega))
-    have hmono : ∀ j ≤ m, a j ≤ a m := by
-      intro j hj
-      have key : ∀ d, j + d ≤ m → a j ≤ a (j + d) := by
-        intro d
-        induction d with
-        | zero => intro _; exact le_rfl
-        | succ d ihd => intro hd; exact (ihd (by omega)).trans (ha _ (by omega))
-      simpa [Nat.add_sub_cancel' hj] using key (m - j) (by omega)
-    have hmem : a (m + 1) ∈ (range (m + 1)).image a ↔ a m = a (m + 1) := by
-      constructor
-      · intro hx
-        obtain ⟨j, hj, hjx⟩ := Finset.mem_image.mp hx
-        have := hmono j (by simp at hj; omega)
-        have := ha m (by omega)
-        omega
-      · intro hx
-        exact Finset.mem_image.mpr ⟨m, by simp, hx⟩
-    have hf : (range (m + 1)).filter (fun i => a i ≠ a (i + 1)) =
-        if a m ≠ a (m + 1) then insert m ((range m).filter (fun i => a i ≠ a (i + 1)))
-        else (range m).filter (fun i => a i ≠ a (i + 1)) := by
-      rw [Finset.range_add_one, Finset.filter_insert]
-    rw [Finset.range_add_one (n := m + 1), Finset.image_insert, hf]
-    by_cases hm : a m = a (m + 1)
-    · rw [Finset.card_insert_of_mem (hmem.mpr hm), ih']
-      simp [hm]
-    · rw [Finset.card_insert_of_notMem (fun hx => hm (hmem.mp hx)), ih']
-      simp only [ne_eq, hm, not_false_eq_true, ↓reduceIte]
-      rw [Finset.card_insert_of_notMem (by simp)]
-      ring
-
 /-- **Selected positions are counted by charged contexts.** For a forward sampling scheme `f`
 and a string `s` of length `m + (w + k - 1)`, the number of distinct positions that `f` selects
 in the windows of `s` is the number of charged contexts of `s` plus `1`.
@@ -346,7 +312,7 @@ public theorem selectedCount_eq_chargedCount_add_one {w k m : ℕ}
     rw [hsel i hi.le, hsel (i + 1) hi, ← firstWindow_context s i hi,
       ← secondWindow_context s i hi]
     omega
-  rw [selectedCount, card_image_range' _ m hmono, add_comm, chargedCount, Finset.card_filter,
+  rw [selectedCount, card_image_range_succ _ m hmono, add_comm, chargedCount, Finset.card_filter,
     Finset.card_filter, Finset.sum_range]
   congr 1
   exact Finset.sum_congr rfl (fun i _ => if_congr (hstep i i.2) rfl rfl)
@@ -413,12 +379,6 @@ public theorem numDistinctTmers_eq_iff_not_hasRepeatedTmer [DecidableEq α] {n :
 
 /-! ### Uniformly random orders and the energy of a context -/
 
-private theorem randomOrder_injective'' [Fintype α] [DecidableEq α] {t : ℕ}
-    (π : Equiv.Perm (Fin t → α)) : Function.Injective (randomOrder π) := by
-  intro x y h
-  simp only [randomOrder, Nat.cast_inj] at h
-  exact π.injective ((Fintype.equivFin _).injective (Fin.ext h))
-
 private theorem minimizerPos_ne_of_tmer_eq {n t : ℕ} (ord : (Fin t → α) → ℝ) (s : Fin n → α)
     {p : ℕ} (hp : p + t ≤ n) (z : Fin p)
     (hz : tmer s t z (by have := z.2; omega) = tmer s t p hp) : minimizerPos ord s ≠ p := by
@@ -443,7 +403,7 @@ private theorem minimizerPos_randomOrder_eq_iff' [Fintype α] [DecidableEq α] {
   · intro hle
     refine minimizerPos_eq _ s p hp hle (fun z hz hzp => lt_of_le_of_ne (hle z hz) ?_)
     intro heq
-    exact hfirst ⟨z, hzp⟩ (randomOrder_injective'' π heq).symm
+    exact hfirst ⟨z, hzp⟩ (randomOrder_injective π heq).symm
 
 private theorem card_filter_minimizerPos_eq' [Fintype α] [DecidableEq α] {n t : ℕ}
     (s : Fin n → α) {p : ℕ} (hp : p + t ≤ n)

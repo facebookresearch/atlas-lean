@@ -15,6 +15,19 @@ $$T_{\mathrm{syn}} = \frac{1}{\tau\varepsilon\delta}\,\ln\frac{\sigma_{\mathrm{o
 
 Consequently any prescribed period $T_{\mathrm{syn}} > 0$ is obtained by choosing $\delta = \ln(\sigma_{\mathrm{on}}/\sigma_0)/(\tau\varepsilon T_{\mathrm{syn}})$, with all other parameters fixed.
 
+## Depends on
+
+- [GnRH network equations](../is-solution-on.md)
+- [Predicted time with the reset gate off](../off-time.md)
+
+## Proof depends on
+
+- [Scaling invariance of network solutions](../scale-iff.md)
+- [First threshold passage with the reset gate off](../first-hit.md)
+- [Choice of growth rate for a prescribed off time](../tune-off-time.md)
+- Fast-reset estimates for the duration of a synchronized episode and the signal at release.
+- Control of the interval between successive calcium peaks in the sharp-switch limit, including the timing of threshold crossings relative to synchronization.
+
 ## Expansion
 
 Item 1 follows by substituting $\sigma \mapsto \alpha\sigma$: the $\sigma$-equation is linear-affine in $(\sigma, \sigma_0)$ and $\phi_{\mathrm{syn}}$ depends on $\rho_{\mathrm{syn}}(\sigma - \sigma_{\mathrm{on}})$, so the rescaled system is identical in the original variables. For item 2, during a synchronization episode the reset term dominates ($\gamma \gg \varepsilon\delta$) and drives $\sigma$ quickly to the quasi-equilibrium $\bar\sigma = \gamma\sigma_0/(\gamma - \delta\varepsilon) = \sigma_0 + O(\varepsilon\delta/\gamma)$. Once mean calcium falls below $\mathrm{Ca}_{\mathrm{desyn}}$, the switch $\phi_\sigma$ is off and $\sigma' = \tau\delta\varepsilon\,\sigma$, so $\sigma(t) = \sigma_0 e^{\tau\varepsilon\delta t}$ reaches $\sigma_{\mathrm{on}}$ after time $\ln(\sigma_{\mathrm{on}}/\sigma_0)/(\tau\varepsilon\delta)$, when the next episode starts. The hour-scale pulse period is therefore set by a single slow growth rate rather than by the faster individual calcium oscillations, which remain asynchronous between episodes.

@@ -40,8 +40,8 @@ are exactly the bases of a matroid on the resources.
   most `rk`, every sequence of best-response moves has at most `n² m rk` moves, and at most
   `n² rk` when all resources have the same delay function.
 
-The converse, Theorem 3.1 of Ackermann, Röglin and Vöcking, is stated in
-`WantedExt.GameTheory.MatroidCongestionGameWanted`.
+The converse, Theorem 3.1 of Ackermann, Röglin and Vöcking, is proved in
+`MathlibExt.GameTheory.NonMatroidCongestionGame`.
 
 ## Implementation notes
 

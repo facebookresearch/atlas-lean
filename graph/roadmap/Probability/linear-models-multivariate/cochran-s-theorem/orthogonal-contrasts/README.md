@@ -7,6 +7,8 @@ In a one-way layout, a contrast is a linear combination of the group means whose
 - [Orthogonal contrasts](orthogonal-contrasts.md)
 - [Vector of a contrast in the space of observations](contrast-vector-in-observation-space.md)
 - [Sums of squares of orthogonal subspaces add](sums-of-squares-of-orthogonal-subspaces-add.md)
+- [Projection sum of squares in orthogonal directions](projection-sum-of-squares-in-orthogonal-directions.md)
 - [Vectors of a complete set of orthogonal contrasts form an orthogonal basis](orthogonal-contrast-vectors-form-a-basis.md)
 - [The between-group sum of squares is the squared length of a projection](between-group-sum-of-squares-as-a-projection.md)
+- [Splitting off one contrast from the between-group sum of squares](splitting-off-one-contrast.md)
 - [Sums of squares of a complete set of orthogonal contrasts add to the between-group sum of squares](orthogonal-contrast-sums-of-squares-add-to-the-between-group-sum.md)

@@ -138,7 +138,7 @@ private theorem card_even (s : ℕ) (hs : 6 < s) : Nat.card (FixedDiagram (4 + 2
     · intro i j h
       have he := congrArg (fun z : FixedDiagram (4 + 2 * s) ↦ z.1.1) h
       have hp := shape_injective (l := [s - (i.val + 1), i.val + 1])
-        (l' := [s - (j.val + 1), j.val + 1]) rfl he
+        (l' := [s - (j.val + 1), j.val + 1]) he
       apply Fin.ext
       simpa using congrArg (fun z : List ℕ => z.getD 1 0) hp
     · intro z

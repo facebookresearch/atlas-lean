@@ -247,16 +247,6 @@ theorem cycleHasLeftFace_of_exitFaceUp_cycle_through_leftEdge
   refine ⟨c, hcyc, leftExitFaceUp (ω := ω) hfin, c.fst_mem_support_of_mem_edges hedge,
     leftExitFaceUp_coord0_nonpos (ω := ω) hfin⟩
 
-theorem anchoredCycleExists_of_exitFaceUp_cycle_through_leftEdge
-    (hfin : (cluster 2 ω (origin 2)).Finite)
-    (c : (faceBoundaryGraph (cluster 2 ω (origin 2))).Walk
-        (exitFaceUp (ω := ω) hfin) (exitFaceUp (ω := ω) hfin))
-    (hcyc : c.IsCycle)
-    (hedge : s(leftExitFaceUp (ω := ω) hfin, leftExitFaceDown (ω := ω) hfin) ∈ c.edges) :
-    AnchoredCycleExists ω hfin :=
-  anchoredCycleExists_of_leftFace (ω := ω) hfin
-    (cycleHasLeftFace_of_exitFaceUp_cycle_through_leftEdge (ω := ω) hfin c hcyc hedge)
-
 theorem pcAnchoredEnclosure_of_exitFaceUp_cycle_through_leftEdge
     (h : ∀ (ω : ConfigSpace (Sym2 (Site 2))) (hfin : (cluster 2 ω (origin 2)).Finite),
         ∃ c : (faceBoundaryGraph (cluster 2 ω (origin 2))).Walk

@@ -17,6 +17,7 @@ public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityExistsGamma0LowerUnipotentTZpowDecomposition
 public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionModFourPrimeFamily
 public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionModFourSinglePrime
+public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionSevenSelfSimilarity
 
 /-!
 # Arithmetic density of ℓ-regular overpartitions (statements)
@@ -25,10 +26,8 @@ Statement-only targets from Murugan P and Fathima S. N, *Arithmetic Density of C
 ℓ-Regular Overpartitions*. `A_ℓ(n)` is `regularOverpartitionCount ℓ n`, counted with the
 existing `Nat.Overpartition` structure.
 
-`regularOverpartition_mod_four_prime_family` is proved in
-`MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionModFourPrimeFamily`.
-`regularOverpartition_mod_four_single_prime` is proved in
-`MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionModFourSinglePrime`.
+The public imports provide `regularOverpartition_mod_four_prime_family`,
+`regularOverpartition_mod_four_single_prime`, and `regularOverpartition_seven_self_similarity`.
 -/
 
 namespace MetaMathlibExt
@@ -123,20 +122,6 @@ public theorem_wanted regularOverpartition_three_mul_two_power_many_primes
             (regularOverpartitionCount (3 * 2 ^ α)
               ((∏ i, ps i) * n / 24))
             0
-
-/--
-**Self-similarity modulo 7 of 7-regular overpartition counts.** Write $A_7(m)$ for the number
-of overpartitions of $m$ none of whose parts is divisible by $7$. For all natural numbers $n$
-and $k$, $A_7(7^{2k}(4n+3)) \equiv A_7(4n+3) \pmod 7$.
-
-Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
-INTEGERS 25 (2025), Article A3, Theorem 7.
--/
-public theorem_wanted regularOverpartition_seven_self_similarity
-    (n k : ℕ) :
-    Nat.ModEq 7
-      (regularOverpartitionCount 7 (7 ^ (2 * k) * (4 * n + 3)))
-      (regularOverpartitionCount 7 (4 * n + 3))
 
 end
 

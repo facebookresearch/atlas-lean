@@ -20,3 +20,4 @@ Holomorphic and meromorphic functions of one and several complex variables: Cauc
 - [Phragmen-Lindelof principle](phragmen-lindelof-principle/README.md)
 - [Differential equations in the complex domain](differential-equations-in-the-complex-domain/README.md)
 - [Unit Four Sum](one-add-add-add-eq-zero-iff.md)
+- [Riemann sphere and the multivalued logarithm](riemann-sphere-and-multivalued-logarithm/README.md)

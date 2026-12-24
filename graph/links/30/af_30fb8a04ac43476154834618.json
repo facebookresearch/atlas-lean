@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/reaction-diffusion-on-concentration-dependent-growing-domains/mass-balance-iff.md"}], "id": "af_30fb8a04ac43476154834618", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.GrowingDomain.massBalance_iff"}}]}

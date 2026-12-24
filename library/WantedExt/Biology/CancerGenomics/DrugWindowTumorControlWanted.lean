@@ -18,16 +18,18 @@ Kovtanyuk, Kuttler, Koshel and Chebotarev's results on the anti-tumor therapy mo
 `Domains.Biology.CancerGenomics.DrugWindowTumorControl`: on a bounded open tissue domain
 `Ω ⊆ ℝⁿ` over `(0, T)`, the tumor density `y` solves `y_t - ∇ · (k ∇y) = d(s) y`, `y = 0` on `∂Ω`,
 `y(0) = y₀`, driven by the drug concentration `s` of the supply `u`, `s' + M₀ s = u`, `s(0) = 0`
-(`DrugWindowConcentration.drugConcentration`). Under hypotheses (i)–(ii) (`Model.Hypotheses`):
+(`DrugWindowConcentration.drugConcentration`).
 
-* the state equation has a unique weak solution for every supply `u ∈ L²(0, T)` (Lemma 2);
-* under the window compatibility condition (6) (`Problem.WindowCompatible`), Problem (P), the
-  minimization of `J(y, u) = ½ ‖y‖²_{L²(Q)} + (λ / 2) ‖u‖²_{L²(0, T)}` subject to the therapeutic
-  window `s ≤ s₊` on `(0, T)` and `s ≥ s₋` on `(t₀, T)`, has a solution (Theorem 1);
-* for every `ε > 0` the penalized Problem (P_ε) has a solution (Theorem 2), and under (6) its
-  solutions converge, along a sequence `ε → 0⁺`, to a solution of (P) (Theorem 3);
-* for `d` continuously differentiable, every solution of (P_ε) has a unique adjoint state solving
-  the dual system (9)–(10), and the optimal supply is `u_ε = λ⁻¹ p₂` (Theorem 4).
+`Domains.Biology.CancerGenomics.DrugWindowTumorControlExistsIsOptimal` proves existence of a
+constrained optimal control under condition (6) (`exists_isOptimal`, Theorem 1) and the penalized
+optimality system for continuously differentiable `d` (`exists_isAdjointState`, Theorem 4).
+Under the standing hypotheses, the three results below remain wanted:
+
+* `existsUnique_isState`: for each supply `u ∈ L²(0, T)`, the state equation has a unique weak
+  solution (Lemma 2);
+* `exists_isPenaltyOptimal`: for every `ε > 0`, the penalized problem has a solution (Theorem 2);
+* `exists_tendsto_isOptimal`: under condition (6), penalized solutions converge along a sequence
+  `ε → 0⁺` to a constrained optimal solution (Theorem 3).
 
 The penalty approximation assumes (6) as well: its argument compares the penalized solutions
 with a solution of (P), which Theorem 1 provides under (6). The statements are made for every
@@ -112,32 +114,5 @@ public theorem_wanted exists_tendsto_isOptimal {n : ℕ} (P : Problem n) (hP : P
           (𝓝 0) ∧
         Tendsto (fun m => ∫ t in Ioo 0 P.T,
           (drugConcentration P.M₀ (U (ε m)) t - drugConcentration P.M₀ u t) ^ 2) atTop (𝓝 0)
-
-/-- **Optimality system of the penalized tumor-control problem.** Let the problem `P` satisfy
-(i)–(ii) with `λ > 0`, `s₋ > 0` and `t₀ > 0` (`Problem.Hypotheses`), and let the growth rate `d` be
-continuously differentiable, as the derivative `d'` in equation (10) requires. Let `ε > 0` and let
-`(y, g, u)` solve the penalized Problem (P_ε) (`Problem.IsPenaltyOptimal`), with concentration
-`s = drugConcentration M₀ u`. Then there is an adjoint state `(p₁, h₁, p₂)`
-(`Problem.IsAdjointState`) solving the dual system
-`-p₁' + A p₁ - d(s) p₁ = -y`, `p₁(T) = 0`, and
-`-p₂' + M₀ p₂ + ε⁻¹ f₁'(s) + ε⁻¹ χ(s, t) = d'(s) (y, p₁)`, `p₂(T) = 0`,
-where `A = -∇ · (k ∇ ·)` with Dirichlet conditions, `f₁'(s) = 2 (s - s₊)₊`,
-`χ(s, t) = -2 (s₋ - s)₊` for `t ≥ t₀` and `0` for `t < t₀`, and `(y, p₁)(t) = ∫_Ω y p₁ dx`; the
-optimal supply is `u = λ⁻¹ p₂` almost everywhere on `(0, T)`; and the adjoint state is unique:
-every adjoint state agrees with `(p₁, h₁)` almost everywhere on `Q` and with `p₂` on `[0, T]`.
-
-Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
-anti-tumor therapy model*, arXiv:2407.08345 (2024), Theorem 4, equations (9) and (10),
-https://doi.org/10.48550/arXiv.2407.08345. -/
-public theorem_wanted exists_isAdjointState {n : ℕ} (P : Problem n) (hP : P.Hypotheses)
-    (hd : ContDiff ℝ 1 P.d) {ε : ℝ} (hε : 0 < ε) {y : ℝ → EuclideanSpace ℝ (Fin n) → ℝ}
-    {g : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {u : ℝ → ℝ}
-    (h : P.IsPenaltyOptimal ε y g u) :
-    ∃ p₁ h₁ p₂, P.IsAdjointState ε y u p₁ h₁ p₂ ∧
-      u =ᵐ[volume.restrict (Ioo 0 P.T)] (fun t => p₂ t / P.controlCost) ∧
-      ∀ q₁ k₁ q₂, P.IsAdjointState ε y u q₁ k₁ q₂ →
-        Function.uncurry q₁ =ᵐ[volume.restrict (cylinder P.Ω P.T)] Function.uncurry p₁ ∧
-          Function.uncurry k₁ =ᵐ[volume.restrict (cylinder P.Ω P.T)] Function.uncurry h₁ ∧
-          EqOn q₂ p₂ (Icc 0 P.T)
 
 end WantedExt.Biology.CancerGenomics.DrugWindowTumorControlWanted

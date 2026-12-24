@@ -28,7 +28,28 @@ left eigenvector is $(0, 1)$ and right eigenvector $(2(1 - S), 2 - S)$.
 ## Proof depends on
 
 - [Inbreeding coefficient under partial self-fertilization](../inbreeding-and-regular-systems-of-mating/inbreeding-under-partial-selfing.md)
+- [Inbreeding coefficient is the kinship of the parents](../../quantitative-genetics/pedigree-kinship-and-inbreeding/inbreeding-of-parents-eq-some.md)
+- [Self-kinship under gene dropping](../../quantitative-genetics/pedigree-kinship-and-inbreeding/gene-drop-kinship-self.md)
+- [Eigenvalues are the roots of the characteristic polynomial](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/has-eigenvalue-iff-is-root-charpoly.md)
+- [Characteristic polynomial in rank two](../../../LinearAlgebra/linear-maps-and-duality/similarity-invariants-of-linear-maps/trace-and-determinant/charpoly-of-finrank-eq-two.md)
+- [Two positive roots of a real quadratic](../../../Algebra/zeros-of-polynomials/set-of-pos-quadratic-eq-zero-eq-pair.md)
+- [The derivative of a continuous implicitly defined function](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-solution/has-deriv-at-of-implicit.md)
+- [The punctured slope criterion](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivatives-as-limits-of-divided-differences/the-punctured-slope-criterion.md)
 
 ## Sources
 
 - J. Felsenstein, *Theoretical Evolutionary Genetics*, University of Washington (2019 edition), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section VI.6 (the recursion method with non-identity probabilities $h_t$ within and $k_t$ between individuals, used there for a population in which selfing is not allowed). The partial-selfing recursion and its eigenvalue are derived above.
+- J. Felsenstein, *Theoretical Evolutionary Genetics*, University of Washington (December 2019), §VI.6,
+  pp. 265–266, (VI-26) and (VI-31): the between-individual update without selfing and the conversion
+  from the non-identity multiplier to effective size.
+- E. Pollak, “On the theory of partially inbreeding finite populations. I. Partial selfing”, *Genetics*
+  117 (1987), 353–360, abstract (Europe PMC, PMID 3666446). For selfing probability $\beta \gg 1/N$,
+  Pollak reports $N_e=N'/(1+F_{IS})$, where $N'$ is the reciprocal of the probability that gametes
+  sampled from distinct offspring share a parent and $F_{IS}$ is the infinite-population equilibrium
+  inbreeding coefficient.
+- D. Kogan, D. Diamantidis, J. Wakeley and W.-T. L. Fan, *Correlation of coalescence times in a diploid
+  Wright-Fisher model with recombination and selfing*, [arXiv:2310.12435v1](https://arxiv.org/abs/2310.12435v1)
+  (2023), §1, p. 3 (the single-locus formula $N(2-s)/2$), §2.1, p. 4 and §3.1, Figure 3, p. 7
+  (parent sampling and the one-locus transition matrix). Their $s_N$ counts all single-parent births,
+  so it corresponds to $S+(1-S)/N$ here, not $S$. The recursion and the eigenvalue asymptotic for
+  the sampling convention above are derived here.

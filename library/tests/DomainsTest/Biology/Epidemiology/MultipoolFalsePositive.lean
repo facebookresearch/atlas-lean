@@ -50,7 +50,7 @@ private theorem positive_mass (ρ : unitInterval) (hρ : 0 < (ρ : ℝ)) :
     (declaredPositive pools 0) ≠ 0 := by
   classical
   let μ := setBernoulli (Set.univ : Set (Fin 3)) ρ
-  have ht := falsePositiveProbability_le 3 2 2 3 pools ρ 0 (by decide) multipool
+  have ht := falsePositiveProbability_le 3 2 2 3 pools ρ 0 multipool
   have hs : ({(Set.univ : Set (Fin 3))} : Set (Set (Fin 3))) ⊆ declaredPositive pools 0 := by
     rintro s rfl
     exact ht.1 _ (Set.mem_univ _)
@@ -62,12 +62,12 @@ private theorem positive_mass (ρ : unitInterval) (hρ : 0 < (ρ : ℝ)) :
   simp [μ, h, measureReal_def] at hp
 
 example : ({0, 1} : Set (Fin 3)) ∈ declaredPositive pools 0 := by
-  exact (falsePositiveProbability_le 3 2 2 3 pools rate 0 (by decide) multipool).1 _ (by simp)
+  exact (falsePositiveProbability_le 3 2 2 3 pools rate 0 multipool).1 _ (by simp)
 
 example : (cond (setBernoulli (Set.univ : Set (Fin 3)) rate)
     {s | (0 : Fin 3) ∉ s}).real (declaredPositive pools 0) = 1 / 4 := by
   have h := (falsePositiveProbability_le 3 2 2 3 pools rate 0
-    (by decide) multipool).2.1 (by norm_num [rate])
+    multipool).2.1 (by norm_num [rate])
   convert h using 1; norm_num [rate]
 
 /-- `DomainsTest.Biology.MultipoolFalsePositive.trianglePosterior` computes the posterior
@@ -79,13 +79,13 @@ private theorem trianglePosterior :
   change (cond (setBernoulli (Set.univ : Set (Fin 3)) rate)
     (declaredPositive pools 0)).real {s | (0 : Fin 3) ∉ s} = 1 / 5
   have h := (falsePositiveProbability_le 3 2 2 3 pools rate 0
-    (by decide) multipool).2.2.1 (positive_mass rate (by norm_num [rate]))
+    multipool).2.2.1 (positive_mass rate (by norm_num [rate]))
   convert h using 1; norm_num [rate]
 
 example : (cond (setBernoulli (Set.univ : Set (Fin 3)) rate)
     (declaredPositive pools 0)).real {s | (0 : Fin 3) ∉ s} ≤ 1 / 4 := by
   apply (falsePositiveProbability_le 3 2 2 3 pools rate 0
-    (by decide) multipool).2.2.2 (1 / 4) (by norm_num) (by norm_num [rate])
+    multipool).2.2.2 (1 / 4) (by norm_num) (by norm_num [rate])
     (by norm_num [rate]) (by norm_num) (by norm_num)
   norm_num [rate]
   apply (div_le_iff_of_neg (Real.log_neg (by norm_num : (0 : ℝ) < 1 / 2)
@@ -98,12 +98,12 @@ private noncomputable def interiorRate : unitInterval := ⟨1 / 4, by norm_num�
 
 example : ({0, 2} : Set (Fin 3)) ∈ declaredPositive pools 0 := by
   exact (falsePositiveProbability_le 3 2 2 3 pools interiorRate 0
-    (by decide) multipool).1 _ (by simp)
+    multipool).1 _ (by simp)
 
 example : (cond (setBernoulli (Set.univ : Set (Fin 3)) interiorRate)
     {s | (0 : Fin 3) ∉ s}).real (declaredPositive pools 0) = 1 / 16 := by
   have h := (falsePositiveProbability_le 3 2 2 3 pools interiorRate 0
-    (by decide) multipool).2.1 (by norm_num [interiorRate])
+    multipool).2.1 (by norm_num [interiorRate])
   convert h using 1; norm_num [interiorRate]
 
 /-- `DomainsTest.Biology.MultipoolFalsePositive.triangleInteriorPosterior` computes the
@@ -112,13 +112,13 @@ private theorem triangleInteriorPosterior :
     (cond (setBernoulli (Set.univ : Set (Fin 3)) interiorRate)
       (declaredPositive pools 0)).real {s | (0 : Fin 3) ∉ s} = 3 / 19 := by
   have h := (falsePositiveProbability_le 3 2 2 3 pools interiorRate 0
-    (by decide) multipool).2.2.1 (positive_mass interiorRate (by norm_num [interiorRate]))
+    multipool).2.2.1 (positive_mass interiorRate (by norm_num [interiorRate]))
   convert h using 1; norm_num [interiorRate]
 
 example : (cond (setBernoulli (Set.univ : Set (Fin 3)) interiorRate)
     (declaredPositive pools 0)).real {s | (0 : Fin 3) ∉ s} ≤ 1 / 5 := by
   apply (falsePositiveProbability_le 3 2 2 3 pools interiorRate 0
-    (by decide) multipool).2.2.2 (1 / 5) (by norm_num) (by norm_num [interiorRate])
+    multipool).2.2.2 (1 / 5) (by norm_num) (by norm_num [interiorRate])
     (by norm_num [interiorRate]) (by norm_num) (by norm_num)
   norm_num [interiorRate]
   apply (div_le_iff_of_neg (Real.log_neg (by norm_num : (0 : ℝ) < 1 / 4)

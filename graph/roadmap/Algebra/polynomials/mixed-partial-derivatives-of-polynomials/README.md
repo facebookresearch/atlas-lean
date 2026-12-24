@@ -7,4 +7,11 @@
 - [Mixed differential along a concatenated list](mixed-differential-append.md)
 - [Partial derivatives commute with the mixed differential](pderiv-mixed-differential.md)
 - [A plane curve singular at a point lies in the square of the ideal of the point](mem-span-x-sub-c-sq-of-eval-eq-zero-of-e.md)
-- [Sum of root multiplicities on a finite grid](sum-of-root-multiplicities-on-a-grid.md)
+
+## Multiplicity on a grid
+
+- [Multivariate Hasse derivative](hasse-multiplicity-at-a-point.md)
+- [Loss of multiplicity under a Hasse derivative](multiplicity-after-a-hasse-derivative.md)
+- [Multiplicity under restriction to an affine line](multiplicity-on-an-affine-line.md)
+- [Sum of multiplicities on a coordinate line](multiplicity-sum-on-a-coordinate-line.md)
+- [Sum of root multiplicities on a finite grid](multiplicity-schwartz-zippel-bound.md)

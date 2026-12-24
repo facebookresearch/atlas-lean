@@ -21,6 +21,8 @@ auxiliary section with the slopes of adelic vector bundles (§6).
 - [Orthogonal abelian subvariety and the addition isogeny](orthogonal-abelian-subvariety.md)
 - [Hermite constants: Minkowski's first theorem and explicit bounds](hermite-constant-bounds.md)
 - [Covolume of the lattice of periods](covolume-of-the-period-lattice.md)
+- [Covolume and the Pfaffian of the Riemann form](covolume-and-riemann-pfaffian.md)
+- [The kernel of a polarization as a quotient of period lattices](polarization-kernel-and-period-lattice.md)
 - [Complex conjugation is an antilinear isometry of the tangent spaces](complex-conjugation-isometry.md)
 - [Matrix lemma for polarized abelian varieties](matrix-lemma-for-polarized-abelian-varieties.md)
 - [Injectivity diameter under an isogeny](injectivity-diameter-under-isogeny.md)

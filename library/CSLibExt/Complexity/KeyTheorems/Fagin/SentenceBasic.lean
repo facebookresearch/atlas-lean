@@ -36,18 +36,18 @@ theorem mem_blk {b m x : ℕ} : x ∈ blk b m ↔ b ≤ x ∧ x < b + m := by
 
 @[simp] theorem length_blk (b m : ℕ) : (blk b m).length = m := by simp [blk]
 
-theorem nodup_blk (b m : ℕ) : (blk b m).Nodup :=
-  List.Nodup.map (add_right_injective b) List.nodup_range
-
 theorem blk_ne_nil {b m : ℕ} (h : 0 < m) : blk b m ≠ [] := by
   intro h'; have := length_blk b m; rw [h'] at this; simp at this; omega
 
 theorem names_blk {b m f : ℕ} (h : b + m ≤ f) : Names (blk b m) f :=
-  ⟨nodup_blk b m, fun x hx => by rw [mem_blk] at hx; omega⟩
+  ⟨List.Nodup.map (add_right_injective b) List.nodup_range,
+    fun x hx => by rw [mem_blk] at hx; omega⟩
 
 theorem names_blk2 {b m b' m' f : ℕ} (h : b + m ≤ f) (h' : b' + m' ≤ f)
     (hd : b + m ≤ b' ∨ b' + m' ≤ b) : Names (blk b m ++ blk b' m') f := by
-  refine ⟨List.nodup_append.2 ⟨nodup_blk b m, nodup_blk b' m', ?_⟩, ?_⟩
+  refine ⟨List.nodup_append.2
+    ⟨List.Nodup.map (add_right_injective b) List.nodup_range,
+      List.Nodup.map (add_right_injective b') List.nodup_range, ?_⟩, ?_⟩
   · intro x hx y hy; rw [mem_blk] at hx hy; omega
   · intro x hx
     rcases List.mem_append.1 hx with hx | hx <;> rw [mem_blk] at hx <;> omega
@@ -70,7 +70,7 @@ theorem map_blk_upds_out (ρ : ℕ → α) {b m b' m' : ℕ} (v : List α)
 
 theorem map_blk_upds_self (ρ : ℕ → α) (b m : ℕ) {v : List α} (hv : v.length = m) :
     (blk b m).map (upds ρ (blk b m) v) = v :=
-  map_upds ρ (nodup_blk b m) (by rw [length_blk]; exact hv)
+  map_upds ρ (List.Nodup.map (add_right_injective b) List.nodup_range) (by simp [hv])
 
 theorem eval_alls_blk {S : ℕ → List α → Prop} (b m : ℕ) (φ : NFO) (ρ : ℕ → α) :
     Eval S (alls (blk b m) φ) ρ ↔ ∀ v : List α, v.length = m → Eval S φ (upds ρ (blk b m) v) := by

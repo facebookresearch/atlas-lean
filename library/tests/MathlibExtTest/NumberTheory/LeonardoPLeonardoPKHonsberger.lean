@@ -22,7 +22,7 @@ example : leonardoPK 4 2 3 * leonardoPK 4 2 3 +
     _ = ((2 : ℤ) + 1) * leonardoPK 4 2 (3 + 2 + 1) -
         (2 : ℤ) * (leonardoPK 4 2 (3 + 4) + leonardoPK 4 2 (2 + 4 + 1)) +
         (4 : ℤ) * 2 ^ 2 + (2 : ℤ) :=
-      leonardoPK_honsberger 4 2 3 2 (by decide) (by decide) (by decide) (by decide)
+      leonardoPK_honsberger 4 2 3 2 (by decide)
     _ = -1 := by decide
 
 -- All nonnegative arguments beyond the initial block, with `p = 2`.
@@ -33,7 +33,7 @@ example : leonardoPK 2 3 4 * leonardoPK 2 3 6 +
     _ = ((3 : ℤ) + 1) * leonardoPK 2 3 (4 + 5 + 1) -
         (3 : ℤ) * (leonardoPK 2 3 (4 + 2) + leonardoPK 2 3 (5 + 2 + 1)) +
         (2 : ℤ) * 3 ^ 2 + (3 : ℤ) :=
-      leonardoPK_honsberger 2 3 4 5 (by decide) (by decide) (by decide) (by decide)
+      leonardoPK_honsberger 2 3 4 5 (by decide)
     _ = 247 := by decide
 
 -- Outside both bounds `p ≤ m + 1` and `p ≤ n + 2`: with `p = 4` and `m = n = 1` the arguments
@@ -50,7 +50,7 @@ example : leonardoPK 4 2 1 * leonardoPK 4 2 2 +
     _ = ((2 : ℤ) + 1) * leonardoPK 4 2 (1 + 1 + 1) -
         (2 : ℤ) * (leonardoPK 4 2 (1 + 4) + leonardoPK 4 2 (1 + 4 + 1)) +
         (4 : ℤ) * 2 ^ 2 + (2 : ℤ) :=
-      leonardoPK_honsberger 4 2 1 1 (by decide) (by decide) (by decide) (by decide)
+      leonardoPK_honsberger 4 2 1 1 (by decide)
     _ = -1 := by decide
 
 end MathlibExtTest.NumberTheory.LeonardoPLeonardoPKHonsberger

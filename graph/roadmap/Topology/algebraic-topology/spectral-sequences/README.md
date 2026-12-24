@@ -4,6 +4,8 @@ The Serre spectral sequence relates the homology or cohomology of a fibration to
 
 ## Concepts
 
+- [Lifting a disk homotopy with prescribed boundary values](relative-disk-lifting.md) allows control of the boundary in a path pullback.
+- [Homotopy invariance of singular cohomology](cohomology-homotopy-invariance.md) compares the restrictions at the ends of a constant side of a homotopy square.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md) describe what a loop in the base does to the homology of a fibre.
 - [Homological Leray–Serre spectral sequence](homological-serre-spectral-sequence.md) computes homology of a total space from its base and fibres.
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md) gives the cohomological version, including its edge maps.

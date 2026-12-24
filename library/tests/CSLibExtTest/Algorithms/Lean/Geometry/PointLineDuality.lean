@@ -76,4 +76,27 @@ private theorem crossing_join :
   have h := (intersection_iff_dual_eq_span _ _ hn (2, 4)).mp (by norm_num)
   simpa using h
 
+-- `(1,4)` lies above `y = 2x+1`; its dual line `y = x-4` passes below the dual point `(2,-1)`.
+private theorem above_reverses :
+    ∃ q ∈ (pointLineDuality (1, 4)).val.val, q.1 = 2 ∧ q.2 < -1 := by
+  have h := ((reversesOrder_and_preservesIncidence.1 (1, 4) (graph 2 1)).1).mp
+    ⟨(1, 3), by norm_num, rfl, by norm_num⟩
+  simpa using h
+
+-- `y = 3x-2` and `y = x+2` meet only at `(2,4)`, whose dual line passes through `(3,2)` and
+-- `(1,-2)`.
+private theorem unique_crossing (q : ℝ × ℝ) :
+    q ∈ (graph 3 (-2)).val.val ∧ q ∈ (graph 1 2).val.val ↔ q = (2, 4) :=
+  ((reversesOrder_and_preservesIncidence.2.1 3 (-2) 1 2 (by norm_num) (2, 4)).mpr
+    (by norm_num)) q
+
+-- Two distinct points of the vertical line `x = 1`, the first repeated: no nonvertical line
+-- contains them, and their dual lines, which are parallel, share no point.
+private theorem vertical_pair_no_common_point : ¬ ∃ q : ℝ × ℝ,
+    q ∈ (pointLineDuality (1, 0)).val.val ∧ q ∈ (pointLineDuality (1, 0)).val.val ∧
+      q ∈ (pointLineDuality (1, 1)).val.val := by
+  rw [← reversesOrder_and_preservesIncidence.2.2]
+  rintro ⟨L, h₀, -, h₁⟩
+  exact no_same_x_join ⟨L, h₀, h₁⟩
+
 end Cslib.Algorithms.Lean.Geometry.PointLineDualityTest

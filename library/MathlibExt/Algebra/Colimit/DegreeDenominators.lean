@@ -88,10 +88,6 @@ def fractionTower (hd : ∀ n, 0 < d n) : Coordinates (fractions d) where
 def fractionIso (hd : ∀ n, 0 < d n) : colimit (diagram (fun n => (d n : ℤ))) ≅
     ModuleCat.of ℤ (fractions d) := (fractionTower d hd).iso
 
-lemma fractionIso_read (hd : ∀ n, 0 < d n) (n : ℕ) (z : ℤ) :
-    ((fractionIso d hd).hom (colimit.ι (diagram (fun j => (d j : ℤ))) n z) : ℚ) =
-      (z : ℚ) / denominator d n := congrArg Subtype.val ((fractionTower d hd).iso_stage n z)
-
 /-- **Comparison of embedded positive degree colimits.** One such subgroup of the rationals
 is contained in another if and only if each initial denominator product of the first divides
 some initial product of the second. The inclusions in this criterion use the marked stage-zero

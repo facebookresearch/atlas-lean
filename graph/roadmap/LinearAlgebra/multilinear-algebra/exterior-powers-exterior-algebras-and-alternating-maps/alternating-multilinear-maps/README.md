@@ -9,6 +9,7 @@ This definition does not rely on division by two. Swapping arguments and changin
 ## Statements
 
 - [Vanishing on a repeated argument](vanishing-on-a-repeated-argument.md) (`AlternatingMap`)
+- [Swapping two inputs of an alternating map](swapping-two-inputs-of-an-alternating-map.md)
 
 ## In Mathlib
 

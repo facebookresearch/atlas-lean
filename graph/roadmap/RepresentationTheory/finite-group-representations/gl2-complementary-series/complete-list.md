@@ -21,15 +21,19 @@ There are $q^2-1$ isomorphism classes in total.
 - [The one-dimensional representation of a character](../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
 - [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
+- [The representation of finite GL₂ induced from two diagonal characters](../principal-series-of-gl2-over-finite-fields/borel-induced-representation.md)
+- [Decomposition for two equal diagonal characters](../principal-series-of-gl2-over-finite-fields/equal-parameters.md)
 
 ## Proof depends on
 
 - [Number of irreducible characters](../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md)
 - [Irreducible realization of the complementary-series virtual class](irreducible-realization.md)
-
-## Expansion
-
-Missing statement prerequisites: the Borel induction indexed by two diagonal characters and its decomposition for a repeated character. Missing proof prerequisites: the determinant-character classification, the degree and irreducibility in the unequal-parameter case, the isomorphism criteria in both cases, and the conjugacy-class count.
+- [One-dimensional complex representations of finite GL₂ in odd characteristic](../principal-series-of-gl2-over-finite-fields/determinant-characters.md)
+- [Dimension of the representation induced from two diagonal characters](../principal-series-of-gl2-over-finite-fields/degree.md)
+- [Irreducibility for two distinct diagonal characters](../principal-series-of-gl2-over-finite-fields/distinct-parameters.md)
+- [Unordered pairs classify the unequal-parameter principal series](../principal-series-of-gl2-over-finite-fields/unordered-parameters.md)
+- [The dimension-q constituent determines the repeated diagonal character](../principal-series-of-gl2-over-finite-fields/equal-parameter-isomorphism.md)
+- [Conjugacy classes of GL₂ over a finite field of odd order](../principal-series-of-gl2-over-finite-fields/conjugacy-classes.md)
 
 ## Sources
 

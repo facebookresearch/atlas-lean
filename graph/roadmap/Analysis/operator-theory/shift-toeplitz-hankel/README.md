@@ -11,3 +11,4 @@ Unilateral, bilateral and weighted shifts and their spectra, indices and numeric
 - [Toeplitz operators](toeplitz-operators/README.md)
 - [Weighted shifts](weighted-shifts/README.md)
 - [The bilateral shift on ℓ² of the integers](bilateral-shift-on-l2-z/README.md)
+- [Shift powers and adjoint convergence](shift-powers-and-adjoint-convergence/README.md)

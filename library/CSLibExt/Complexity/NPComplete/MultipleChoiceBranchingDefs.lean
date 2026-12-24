@@ -16,9 +16,25 @@ public import Mathlib.Logic.Relation
 /-!
 # MULTIPLE CHOICE BRANCHING: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.MultipleChoiceBranchingWanted` use, moved here unchanged so that
-their proofs can import them.
+INSTANCE: a directed graph `G = (V, A)`, a weight `w(a) ∈ Z⁺` for each arc `a ∈ A`, a partition
+of `A` into disjoint sets `A₁, A₂, ..., Aₘ`, and a positive integer `K`. QUESTION: is there a
+subset `A' ⊆ A` with `∑_{a ∈ A'} w(a) ≥ K` such that no two arcs in `A'` enter the same vertex,
+`A'` contains no cycles, and `A'` contains at most one arc from each of the `Aᵢ`,
+`1 ≤ i ≤ m`?
+
+Vertices are `0, ..., n - 1`. Each arc carries the index of its partition class, so the classes
+`Aᵢ` (arcs with equal class index) are disjoint and cover `A`. `A'` is a sublist of the arc
+list. "No cycles" is the absence of a directed cycle: no vertex reaches itself by a nonempty
+`Relation.TransGen` path along arcs of `A'`. Weights use the canonical binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.MultipleChoiceBranchingMemNP`, and the polynomial-time many-one
+reduction from SAT in
+`CSLibExt.Complexity.NPComplete.MultipleChoiceBranchingSatDecPolyManyOneRedMultipleChoiceBranching`.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

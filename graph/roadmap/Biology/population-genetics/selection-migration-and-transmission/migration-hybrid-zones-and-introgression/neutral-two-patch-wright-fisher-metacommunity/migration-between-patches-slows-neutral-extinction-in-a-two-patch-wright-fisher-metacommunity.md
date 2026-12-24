@@ -18,8 +18,22 @@ $$L_du(x)=\frac{x_1(1-x_1)}{2}\,u_{x_1x_1}+\frac{x_2(1-x_2)}{2d}\,u_{x_2x_2}-\ka
 ## Depends on
 
 - [Neutral Wright–Fisher transition matrix](../../../wright-fisher-markov-chain/wright-fisher.md)
+- [Finite two-patch parameters](chain.md)
+- [One-step count probabilities](transition.md)
+- [Two-patch differential operator](generator.md)
+- [Merged-patch profile](merged.md)
 
 ## Proof depends on
+
+- [Normalisation and nonnegativity of the transition probabilities](stochastic.md)
+- [Absorbing extinction states](absorbing.md)
+- Consistency of the rescaled two-patch transition operator on twice continuously differentiable functions.
+- Parabolic and elliptic comparison for the degenerate two-patch operator with data at the extinction states.
+- Existence of the parabolic solution and uniform convergence of the rescaled chain expectations on finite time intervals.
+- The discrete mean absorption time equation and identification of a convergent interpolation limit with the elliptic solution.
+- [Boundary values of the merged-patch profile](merged-corners.md)
+- [Merged-patch subsolution inequality](merged-subsolution.md)
+- Extinction time estimates for vanishing exchange rate and for vanishing second-patch size ratio.
 
 ## Expansion
 

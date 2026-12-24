@@ -419,7 +419,7 @@ lemma abfd_aizenmanBarsky_of_core (s : Finset E) (p : ℝ → E → ℝ)
       (∀ e ∈ s, 0 ≤ pivotalProbV (paramOn s (qField h) (p β)) A e * Real.exp (-h))
       ∧ (0 ≤ deriv (fun h => M β h) h)) :
     AizenmanBarskyInequality M J := by
-  apply aizenmanBarskyInequality_of_russo_bk M J hJ0
+  apply aizenmanBarskyInequality_of_russo_bk M J
   intro β h
   obtain ⟨hinfl_nn, hdMdh_nn⟩ := hfield_nn β h
   have hMfield : (fun h => M β h) = fun h => probV (paramOn s (qField h) (p β)) A := by

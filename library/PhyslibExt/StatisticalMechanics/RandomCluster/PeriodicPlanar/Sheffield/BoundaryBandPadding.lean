@@ -569,10 +569,9 @@ overlap. -/
   simp [boundaryBandPreferenceColor, hnot, hposition]
 
 /-- A `true` position satisfies `opposite ≤ preferred + ε`, given that preferred scores in the lower
-band are at least `p` with `1 - p ≤ ε`. The hypotheses `_hepsilon` and `_hsep` are not used. -/
+band are at least `p` with `1 - p ≤ ε`. -/
 lemma boundaryBandPreferenceColor_true_imp
     {margin extent position : Nat} {epsilon preferred opposite p : Real}
-    (_hepsilon : 0 ≤ epsilon) (_hsep : 2 * margin < extent)
     (hopposite : opposite ≤ 1)
     (hlower : position ≤ margin → p ≤ preferred)
     (hdefect : 1 - p ≤ epsilon)
@@ -588,10 +587,10 @@ lemma boundaryBandPreferenceColor_true_imp
     exact of_decide_eq_true hdecide
 
 /-- A `false` position satisfies `preferred ≤ opposite + ε`, given that opposite scores in the upper
-band are at least `p` with `1 - p ≤ ε`. The hypothesis `_hsep` is not used. -/
+band are at least `p` with `1 - p ≤ ε`. -/
 lemma boundaryBandPreferenceColor_false_imp
     {margin extent position : Nat} {epsilon preferred opposite p : Real}
-    (hepsilon : 0 ≤ epsilon) (_hsep : 2 * margin < extent)
+    (hepsilon : 0 ≤ epsilon)
     (hpreferred : preferred ≤ 1)
     (hupper : extent ≤ position + margin → p ≤ opposite)
     (hdefect : 1 - p ≤ epsilon)

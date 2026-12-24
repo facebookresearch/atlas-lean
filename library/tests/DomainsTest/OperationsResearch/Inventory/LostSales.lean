@@ -68,4 +68,17 @@ example : sales 0 0 Fin.elim0 (fun _ => 3) (fun _ => 2) 0 = 2 ∧
     pipelineTotal 0 Fin.elim0 (fun _ => 3) 1 = 0 := by
   norm_num [tsub_eq_iff_eq_add_of_le, sales, available, stock, receipt_zero_lead, pipelineTotal_zero]
 
+-- At the first stockout the pipeline is the same, but only backlogging deducts all five.
+example : stockTrace 1 1 due orders demands 1 + P 1 = 0 ∧ (I 1 : ℝ) + P 1 = 3 := by
+  have h := stock_and_pipeline_balance 1 due orders demands 0
+  rw [(h.1 1).2, (h.2 1).2]
+  norm_num [stockTrace_zero, stock_zero, pipelineTotal, pipeline, receipt, due, orders, demands,
+    sales, available]
+
+-- At zero lead time the first order arrives immediately even with an initial backlog.
+example (q d : ℕ → NNReal) :
+    stockTrace (-1) 0 Fin.elim0 q d 1 = -1 + ((q 0 : ℝ) - (d 0 : ℝ)) := by
+  simpa only [pipelineTotal_zero, add_zero, stockTrace_zero] using
+    ((stock_and_pipeline_balance 0 Fin.elim0 q d 0).1 (-1)).2
+
 end Inventory.LostSales
