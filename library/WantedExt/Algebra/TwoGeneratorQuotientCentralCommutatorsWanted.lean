@@ -14,7 +14,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.QuotientGroup.Defs
-public import WantedExt.GroupTheory.FreeGroupIsolatedBiOrderKourovka12Problem51Wanted
+public import MathlibExt.GroupTheory.FreeGroupIsolatedBiOrderKourovka12Problem51
 
 @[expose] public section
 
