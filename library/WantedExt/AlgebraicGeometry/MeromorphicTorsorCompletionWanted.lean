@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.MeromorphicCompletionRefinements
 public import MathlibExt.AlgebraicGeometry.ReductiveGroupSchemeModels
 public import MathlibExt.AlgebraicGeometry.AnalyticProObjectSites
+public import MathlibExt.AlgebraicGeometry.MeromorphicAlgebraizedIntegralFrame
 public import MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletionGenericRefinementComp
 public import MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletionGenericRefinementIdentity
 public import MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletionPositiveRefinementIdentity
@@ -19,16 +20,28 @@ public import MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletionRefineInte
 /-!
 # Source constructions for actual meromorphic torsor completion
 
-These outputs construct original all-test algebraized frames and the
-punctured comparison on the computed completed torsors. Strong
-noetherianity is imposed on the actual whole pole chart; reductivity
-retains native affine, finite-presentation, smooth and geometric
-connectedness hypotheses. Refinement uses actual source maps, every
-finite quotient and native fpqc pullback.
+The completed meromorphic comparison assumes a reductive group over the coefficient field,
+torsor descent and pullback preservation, and a pole chart whose whole chart is strongly
+Noetherian. Given an algebraization, source frames and preservation of torsors by fpqc pullback
+along completion, it requires two more hypotheses: the parameter is a unit on the puncture and
+the map from the meromorphic ring to punctured sections is injective.
 
-No desired Hecke equivalence, v-stack assertion or classification is
-requested or assumed here. Source: Fargues--Scholze,
-arXiv:2102.13459v4, Sections III.3 and VI.1; Beauville--Laszlo descent.
+The five refinement requests start with a pole-chart refinement. It induces coefficient maps on
+finite quotients and, given torsor descent, restricts an integral frame to the refined chart.
+The restriction square additionally uses a coefficient refinement and preservation of torsors
+along the completed coefficient map.
+Refining completed torsors uses strongly Noetherian whole charts, reductivity, algebraizations,
+fpqc preservation along both completions and source frames on both charts. Refining local Hecke
+data also uses the restriction square, the completion refinement and completed comparisons,
+with parameter invertibility and injectivity on both punctures.
+
+These requests concern Beauville--Laszlo descent. They neither ask for nor assume a Hecke
+equivalence, a v-stack assertion or a classification.
+
+## References
+
+* [L. Fargues and P. Scholze, *Geometrization of the local Langlands correspondence*
+  (§§III.3 and VI.1)][fargues-scholze-geometrization-v4] (not read; unverified).
 -/
 
 set_option autoImplicit false
@@ -42,25 +55,6 @@ open AnalyticGroupTorsorSites AnalyticBundlePrestackModels AnalyticBundleModific
 open AnalyticMeromorphicCoordinates MeromorphicHeckeModels AffinoidTorsorAlgebraizationModels
 open CompletedTorsorSourceFrames MeromorphicCompletionRefinements AnalyticProObjectSites
 open MeromorphicCoefficientCompletion
-
-/-- Algebraization of an integral frame: for a prime $p$, a reductive group scheme $G$ over a field
-$E$ with torsor descent `H` and pullback preservation `P` on $E$-spaces, a map $d : D \to X$ of
-$E$-spaces with a puncture `U`, a pole chart `Q` at `U` whose whole chart is strongly Noetherian, an
-algebraization `A` of $G$-bundles on `Q`, a $G$-bundle $N$ on $X$ and an integral frame `f` of $N$
-over `Q`: an isomorphism from the algebraized torsor of $N$ restricted to `Q` (over the spectrum of
-the chart's coefficient ring) to the trivial torsor, which on every analytic test of `Q` agrees with
-`f` through the comparison of `A`. -/
-public def_wanted algebraizedIntegralFrame (p : ℕ) [Fact p.Prime]
-    (E : Type) [Field E] (G : Over (Spec (.of E))) [GrpObj G]
-    [ReductiveGroupSchemeModels.IsReductive (Spec (.of E)) G]
-    (H : ∀ V : ESpace p E, GroupDescent p E G V)
-    (P : PullbackPreservation p E G H)
-    {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
-    (Q : PoleChart p E d U)
-    (hQ : IsStronglyNoetherian p (wholePoleChart p E d U Q).pair)
-    (A : Algebraization p E G H Q.space)
-    (N : Bundles p E G H X) (f : IntegralFrame p E G H d U Q N) :
-    AlgebraizedFrame p E G H P d U Q A N f
 
 /-- The completed meromorphic comparison: for a prime $p$, a reductive group scheme $G$ over a field
 $E$ with torsor descent `H` and pullback preservation `P` on $E$-spaces, a map $d : D \to X$ of
