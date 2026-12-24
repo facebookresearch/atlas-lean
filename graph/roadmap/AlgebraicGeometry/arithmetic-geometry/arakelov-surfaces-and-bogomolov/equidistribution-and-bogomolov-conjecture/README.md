@@ -5,6 +5,8 @@ Generic sequences of small points, the Szpiro–Ullmo–Zhang arithmetic equidis
 ## Pages
 
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
+- [Smooth tests for weak convergence at an archimedean place](smooth-tests-for-weak-convergence.md)
+- [First variation of an arithmetic self-intersection](first-variation-of-arithmetic-self-intersection.md)
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
 - [Ullmo's theorem: the Bogomolov conjecture for curves](ullmo-bogomolov-conjecture-for-curves.md)
 - [Zhang's theorem: the Bogomolov conjecture for abelian varieties](zhang-bogomolov-conjecture-for-abelian-varieties.md)
