@@ -493,9 +493,15 @@ private theorem gadj_ne {es : List (ℕ × ℕ)} {v w a b : ℕ} (h : gadj es v 
   unfold gadj at h
   split_ifs at h <;> simp_all
 
-private theorem colorable_of_feasN {n : ℕ} {es : List (ℕ × ℕ)} (hf : FeasN n es) :
+-- It suffices that the first slot is not overfull and the middle slot is not underfull.
+-- This weaker cut condition also applies when jobs are spread over several time steps.
+private theorem colorable_of_cut {n : ℕ} {es : List (ℕ × ℕ)} (σ : ℕ → ℕ)
+    (c0 : ((Finset.range (tot n)).filter fun t => σ t = 0).card ≤ procs n)
+    (c1 : procs n ≤ ((Finset.range (tot n)).filter fun t => σ t = 1).card)
+    (hfin : ∀ t < tot n, σ t ≤ 2) (hprec : ∀ x y, Pr n es x y → σ x + 1 ≤ σ y) :
     (edgeGraph n es).Colorable 3 := by
-  obtain ⟨σ, hcap, hfin, hprec⟩ := hf
+  by_cases hn : n ≤ 3
+  · exact ((edgeGraph n es).colorable_of_fintype).mono (by simpa using hn)
   have o1 : 3 * n ≤ bB n := by unfold bB; omega
   have o2 : bB n < bL n := by unfold bB bL; omega
   have o3 : bL n < bT n := by unfold bL bT; omega
@@ -536,27 +542,20 @@ private theorem colorable_of_feasN {n : ℕ} {es : List (ℕ × ℕ)} (hf : Feas
         Or.inl rfl⟩))
       omega
   -- counting
-  have hbound : ∀ t ∈ Finset.range (tot n), σ t ≤ 2 := fun t ht =>
-    hfin t (Finset.mem_range.1 ht)
-  have htot := count3 σ _ hbound
-  rw [Finset.card_range] at htot
-  have c0 := hcap 0
-  have c1 := hcap 1
-  have c2 := hcap 2
   have e0 := card_slots n σ 0
-  have e2 := card_slots n σ 2
+  have e1 := card_slots n σ 1
   rw [card_none pp, card_const p0, card_const p1, card_const p2] at e0
-  rw [card_none pv, card_const p0, card_const p1, card_const p2] at e2
-  simp only [↓reduceIte, OfNat.ofNat_ne_zero, OfNat.zero_ne_ofNat, one_ne_zero,
-    OfNat.one_ne_ofNat] at e0 e2
-  have hpairs := count3 σ (Finset.Ico (3 * n) (bB n)) (fun t ht => by
+  rw [card_const p0, card_const p1, card_const p2] at e1
+  simp only [↓reduceIte, OfNat.ofNat_ne_zero, one_ne_zero, OfNat.ofNat_ne_one,
+    zero_ne_one] at e0 e1
+  have hverts := count3 σ (Finset.Ico 0 (3 * n)) (fun t ht => by
     rw [Finset.mem_Ico] at ht
     exact hfin t (by omega))
-  rw [card_none pp, Nat.card_Ico] at hpairs
+  rw [card_none pv, Nat.card_Ico] at hverts
   set V0 := (Finset.Ico 0 (3 * n)).filter fun t => σ t = 0 with hV0
   set P1 := (Finset.Ico (3 * n) (bB n)).filter fun t => σ t = 1 with hP1
-  have hV0c : V0.card = n := by unfold tot procs bB bL bT at *; omega
-  have hP1c : P1.card = n * n - n := by unfold tot procs bB bL bT at *; omega
+  have hvle : V0.card ≤ n := by unfold procs bB bL at *; omega
+  have hple : n * n + V0.card ≤ P1.card + 2 * n := by unfold procs bL bT at *; omega
   have memV0 : ∀ g, g < 3 * n → σ g = 0 → g ∈ V0 := fun g h1 h2 =>
     Finset.mem_filter.2 ⟨Finset.mem_Ico.2 ⟨Nat.zero_le _, h1⟩, h2⟩
   let cond : ℕ × ℕ → Prop := fun p => gadj es (p.1 / 3) (p.2 / 3) (p.1 % 3) (p.2 % 3) = true
@@ -590,10 +589,24 @@ private theorem colorable_of_feasN {n : ℕ} {es : List (ℕ × ℕ)} (hf : Feas
         exact hg
       · simp only [e1, e2, e3, e4]
   have hle := (Finset.card_le_card hsub).trans Finset.card_image_le
+  -- With `a` chosen vertices, at most `a(a - 1)` pairs can occupy the middle slot.
+  -- Its lower bound forces `(n - a)(n + a - 2) ≤ 0`.
+  have hfilter := Finset.card_le_card (Finset.filter_subset cond V0.offDiag)
+  have hV0c : V0.card = n := by
+    have hpair := hle.trans hfilter
+    rw [Finset.offDiag_card] at hpair
+    have hs := Nat.le_mul_self V0.card
+    have hsq : n * n + 2 * V0.card ≤ V0.card * V0.card + 2 * n := by omega
+    by_contra hne
+    have hlt := Nat.mul_lt_mul_of_pos_left (show 2 < n by omega)
+      (show 0 < n - V0.card by omega)
+    rw [Nat.sub_mul, Nat.sub_mul] at hlt
+    have := Nat.mul_le_mul_right V0.card hvle
+    rw [Nat.mul_comm n V0.card] at this
+    omega
   have hoff : V0.offDiag.card = n * n - n := by rw [Finset.offDiag_card, hV0c]
   have hall : ∀ p ∈ V0.offDiag, cond p := by
     apply Finset.filter_card_eq
-    have := Finset.card_le_card (Finset.filter_subset cond V0.offDiag)
     omega
   have hdiff : ∀ g ∈ V0, ∀ h ∈ V0, g ≠ h → g / 3 ≠ h / 3 ∧
       (g % 3 ≠ h % 3 ∨ adj es (g / 3) (h / 3) = false) := by
@@ -647,6 +660,17 @@ private theorem colorable_of_feasN {n : ℕ} {es : List (ℕ × ℕ)} (hf : Feas
     rcases hr with hr | hr
     · exact h2.1 hr
     · exact h2.2 hr
+
+private theorem colorable_of_feasN {n : ℕ} {es : List (ℕ × ℕ)} (hf : FeasN n es) :
+    (edgeGraph n es).Colorable 3 := by
+  obtain ⟨σ, hcap, hfin, hprec⟩ := hf
+  refine colorable_of_cut σ (hcap 0) ?_ hfin hprec
+  have htot := count3 σ (Finset.range (tot n)) fun t ht => hfin t (Finset.mem_range.1 ht)
+  rw [Finset.card_range] at htot
+  have c0 := hcap 0
+  have c2 := hcap 2
+  unfold tot procs at *
+  omega
 
 /-! ### From a 3-coloring to a schedule -/
 
@@ -1558,21 +1582,48 @@ private theorem reduce_correct (x : Bits) :
       rw [dec_noInst, Bool.eq_false_iff, ne_eq, col3Dec_encodeE_eq_true]
       exact fun h => hb h.1
 
--- The output of `reduce` is the encoding of an instance with no processors, or of a well-formed
--- instance with at most as many processors as tasks.
-private theorem reduce_shape (x : Bits) : ∃ i : PrecedenceConstrainedSchedulingInstance,
-    reduce x = bitEncode i ∧ (i.2.1 = 0 ∨ (WellFormed i ∧ i.2.1 ≤ i.1.length)) := by
-  by_cases hv : valid x = true
-  · have hf : fmt x = true := by
+/-- **Three-slot reduction with a cut criterion.** SAT reduces in polynomial time to precedence
+constrained scheduling, preserving the answer on all bit strings. Each output encodes either an
+instance with no processors or a well-formed instance with `3m` tasks on `m` processors and
+deadline three. In the latter case any precedence-respecting assignment to slots `0, 1, 2`
+putting at most `m` tasks in slot `0` and at least `m` in slot `1` implies feasibility, even
+without the other capacity bounds. -/
+public theorem exists_polyManyOneRed_threeSlots :
+    ∃ f : List Bool → List Bool, IsPolyTime f ∧ ∀ x,
+      Cslib.CookLevin.satDec x = precedenceConstrainedSchedulingDec (f x) ∧
+      ∃ i : PrecedenceConstrainedSchedulingInstance, f x = bitEncode i ∧
+        (i.2.1 = 0 ∨ (WellFormed i ∧ i.1.length = 3 * i.2.1 ∧ i.2.2.2 = 3 ∧
+          ∀ σ : Task i → ℕ, (running i σ 0).card ≤ i.2.1 → i.2.1 ≤ (running i σ 1).card →
+            (∀ t, σ t ≤ 2) → (∀ s t, Prec i s t → σ s + 1 ≤ σ t) →
+            PrecedenceConstrainedSchedulingFeasible i)) := by
+  refine ⟨fun x => reduce (reduceCol x), isPolyTime_reduceCol.comp polyReduce, fun x =>
+    ⟨(satDec_eq_col3Dec_reduceCol x).trans (reduce_correct _), ?_⟩⟩
+  dsimp only
+  generalize reduceCol x = y
+  by_cases hv : valid y = true
+  · have hf : fmt y = true := by
       simp only [valid, Bool.and_eq_true] at hv
       exact hv.1
     obtain ⟨n, es, rfl⟩ := encodeE_of_fmt hf
-    refine ⟨inst n es, ?_, Or.inr ⟨wellFormed_inst n es, ?_⟩⟩
+    refine ⟨inst n es, ?_, Or.inr ⟨wellFormed_inst n es, ?_, rfl, ?_⟩⟩
     · simp only [reduce, hv, ↓reduceIte, read_encodeE, convert_eq]
     · rw [len_inst]
-      change procs n ≤ tot n
+      change tot n = 3 * procs n
       unfold procs tot
       omega
+    · intro σ c0 c1 hfin hprec
+      rw [card_running _ (unit_inst n es), len_inst] at c0 c1
+      apply (feasible_iff n es).2
+      apply feasN_of_colorable
+      refine colorable_of_cut (sExt _ σ) c0 c1 ?_ ?_
+      · intro t ht
+        have ht' : t < (inst n es).1.length := by rwa [len_inst]
+        simpa only [sExt, ht', ↓reduceDIte] using hfin ⟨t, ht'⟩
+      · intro x y hxy
+        obtain ⟨hx, hy⟩ := Pr_bounds hxy
+        rw [← len_inst n es] at hx hy
+        simpa only [sExt, hx, hy, ↓reduceDIte] using
+          hprec ⟨x, hx⟩ ⟨y, hy⟩ ((prec_inst n es _ _).2 hxy)
   · refine ⟨noInst, ?_, Or.inl rfl⟩
     simp only [reduce, Bool.eq_false_iff.mpr hv, Bool.false_eq_true, ↓reduceIte]
 
@@ -1596,10 +1647,10 @@ public theorem exists_polyManyOneRed_shape :
       Cslib.CookLevin.satDec x = precedenceConstrainedSchedulingDec (f x) ∧
       ∃ i : PrecedenceConstrainedSchedulingInstance,
         f x = MetaMathlibExt.BitstringEncoding.bitEncode i ∧
-          (i.2.1 = 0 ∨ (WellFormed i ∧ i.2.1 ≤ i.1.length)) :=
-  ⟨fun x => reduce (Cslib.Complexity.Karp.reduceCol x),
-    Cslib.Complexity.Karp.isPolyTime_reduceCol.comp polyReduce,
-    fun x => ⟨(Cslib.Complexity.Karp.satDec_eq_col3Dec_reduceCol x).trans (reduce_correct _),
-      reduce_shape _⟩⟩
+          (i.2.1 = 0 ∨ (WellFormed i ∧ i.2.1 ≤ i.1.length)) := by
+  obtain ⟨f, hf, h⟩ := exists_polyManyOneRed_threeSlots
+  refine ⟨f, hf, fun x => ?_⟩
+  obtain ⟨he, i, hi, hs⟩ := h x
+  exact ⟨he, i, hi, hs.imp_right fun ⟨hw, hl, _⟩ => ⟨hw, by omega⟩⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedScheduling
