@@ -53,9 +53,5 @@ public def_wanted imageDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpa
     [PreservesFiniteLimits (pullback E f)] [ModuleInjectives E] :
     ImageDerivedAdjunction E f
 
-/-- Derived global sections of a derived direct image. -/
-public def_wanted sectionsDerivedNormalization (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X Y : Scheme} (p : X ⟶ Y) [ModuleInjectives E]
-    [SectionsPushforwardNormalization E p] : SectionsDerivedNormalization E p
 
 end WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted
