@@ -46,23 +46,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The remaining request is membership in `Cslib.Complexity.NP`. The reduction from SAT is proved
+in `CSLibExt.Complexity.NPComplete.MinimumMaximalMatchingPlanarDegreeThreeHardness`.
 -/
 
 /-- **MINIMUM MAXIMAL MATCHING belongs to NP on planar graphs of maximum degree 3.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted minimumMaximalMatchingPlanarDegreeThree_mem_NP :
     minimumMaximalMatchingPlanarDegreeThreeDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM MAXIMAL MATCHING on planar graphs of maximum degree 3.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT10]; Yannakakis and Gavril
-(1980). -/
-public theorem_wanted satDec_polyManyOneRed_minimumMaximalMatchingPlanarDegreeThree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumMaximalMatchingPlanarDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumMaximalMatchingPlanarDegreeThree
