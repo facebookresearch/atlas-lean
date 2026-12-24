@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.RightDifferentialCoefficientModels
 public import MathlibExt.AlgebraicGeometry.CoefficientPerverseModels
 public import MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualGradedEulerLocalNilpotence
 public import MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualNearbyEulerComposition
+public import MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualRightGradedVOperators
 public import MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualVanishingEulerComposition
 
 /-!
@@ -24,6 +25,8 @@ construct their normalized coefficient and graded operators and prove
 their literal Euler identities; the local nilpotence of the graded Euler
 operators is proved in
 `MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualGradedEulerLocalNilpotence`.
+The graded operators `actual_right_graded_v_operators` are constructed in
+`MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualRightGradedVOperators`.
 The nearby Euler composition `actual_nearby_euler_composition` is proved in
 `MathlibExt.AlgebraicGeometry.RightHodgeSourceRequestsActualNearbyEulerComposition`.
 They do not assert regular holonomicity,
@@ -57,19 +60,5 @@ def_wanted actual_right_coefficient_operator (k : Type) [CommRing k]
     (M : Type) [TopologicalSpace M] (O : (Opens M)ᵒᵖ ⥤ CommAlgCat.{0} k)
     [HasSheafify (Opens.grothendieckTopology M) RingCat.{0}]
     (P : NaturalOperator k M O) (N : RightModule k M O) : CoefficientOperator k M O P N
-
-variable (k : Type) [CommRing k] [Algebra ℚ k] (M : Type) [TopologicalSpace M]
-  (O : (Opens M)ᵒᵖ ⥤ CommAlgCat.{0} k)
-  [HasSheafify (Opens.grothendieckTopology M) RingCat.{0}]
-  [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
-  [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
-  [∀ U : Opens M, HasWeakSheafify ((Opens.grothendieckTopology M).over U) AddCommGrpCat.{0}]
-  [∀ U : Opens M, ((Opens.grothendieckTopology M).over U).WEqualsLocallyBijective AddCommGrpCat.{0}]
-  (C : CoordinateDerivation k M O) (N : RightModule k M O)
-  (V : RationalVFiltration k M O C N)
-
-/-- The original t, partial and right Euler actions descend to their actual native V-cokernels. -/
-def_wanted actual_right_graded_v_operators : GradedVOperators k M O C N V
-
 
 end WantedExt.AlgebraicGeometry.RightHodgeSourceRequests
