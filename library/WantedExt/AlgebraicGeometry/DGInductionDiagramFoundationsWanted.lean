@@ -16,6 +16,7 @@ public import MathlibExt.CategoryTheory.DGModuleBarDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleUniversalConeModels
 public import MathlibExt.CategoryTheory.DGCoherentIndexModels
 public import MathlibExt.AlgebraicGeometry.DGModuleBiproductDesc
+public import MathlibExt.CategoryTheory.DGRestrictionComposition
 
 /-!
 # Wanted actual induction coherence and whole-diagram bar constructions
@@ -59,13 +60,6 @@ public noncomputable abbrev dg_restriction_identity (k : Type u) [Field k] (A : 
     RestrictionIdentityModel A T R :=
   MathlibExt.CategoryTheory.DGRestrictionIdentity.dg_restriction_identity k A T R
 
-
-/-- Restriction composition keeps the same actual transported object and module action. -/
-def_wanted dg_restriction_composition (k : Type u) [Field k] (A B C : DGCat k)
-    (f : A ⟶ B) (g : B ⟶ C) (Tf : EnvelopingMap f) (Tg : EnvelopingMap g)
-    (Tfg : EnvelopingMap (f ≫ g)) (Rf : RestrictionModel Tf.functor)
-    (Rg : RestrictionModel Tg.functor) (Rfg : RestrictionModel Tfg.functor) :
-  RestrictionCompositionModel f g Tf Tg Tfg Rf Rg Rfg
 
 /-- Induction composition is the native adjunction transpose of the actual composite units. -/
 def_wanted dg_induction_composition (k : Type u) [Field k] (A B C : DGCat k)
