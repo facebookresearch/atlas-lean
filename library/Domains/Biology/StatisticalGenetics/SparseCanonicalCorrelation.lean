@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import CSLibExt.MachineLearning.Regression.LeastSquares
 public import Domains.Biology.StatisticalGenetics.LDScore
+public import Domains.Biology.StatisticalGenetics.SparseCanonicalCorrelation.Update
 public import Mathlib.Analysis.SpecialFunctions.Artanh
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
+import Mathlib.Topology.Instances.Matrix
 
 /-! # Sparse canonical correlation cross-tissue features -/
 
@@ -21,40 +23,6 @@ namespace WantedExt.Biology.SparseCanonicalCorrelationWanted
 
 open Matrix Finset
 open Cslib.MachineLearning.LeastSquares
-
-/-- Squared Euclidean length, independent of the sup norm on function spaces. -/
-noncomputable def squareLength {p : ℕ} (w : Fin p → ℝ) : ℝ :=
-  ∑ i, w i ^ 2
-
-/-- A weight vector `w` is feasible for the bound `c` when its squared Euclidean length is at most
-`1` and its `ℓ₁` norm `∑ i, |w i|` is at most `c` (the diagonal CCA constraint). -/
-def Feasible {p : ℕ} (c : ℝ) (w : Fin p → ℝ) : Prop :=
-  squareLength w ≤ 1 ∧ ∑ i, |w i| ≤ c
-
-/-- The CCA cross-product objective `uᵀ C v`, that is `u ⬝ᵥ (C *ᵥ v)`, for a cross-product matrix
-`C` and weight vectors `u` and `v`. -/
-noncomputable def objective {p₁ p₂ : ℕ} (C : Matrix (Fin p₁) (Fin p₂) ℝ)
-    (u : Fin p₁ → ℝ) (v : Fin p₂ → ℝ) : ℝ :=
-  u ⬝ᵥ (C *ᵥ v)
-
-/-- For `t ≥ 0`, the soft threshold `softThreshold t z` minimizes `(z - s) ^ 2 + 2 * t * |s|` over
-all real `s`, and it is `0` when `|z| ≤ t`. -/
-theorem softThreshold_certificate (t z : ℝ) (ht : 0 ≤ t) :
-    (∀ s : ℝ, (z - softThreshold t z) ^ 2 + 2 * t * |softThreshold t z| ≤
-      (z - s) ^ 2 + 2 * t * |s|) ∧ (|z| ≤ t → softThreshold t z = 0) := by
-  refine ⟨fun s => softThreshold_le ht z s, ?_⟩
-  intro hz
-  have h := abs_le.mp hz
-  simp only [softThreshold, not_lt.mpr h.2, not_lt.mpr h.1, ite_false]
-
-/-- An exact coordinate maximum with a soft threshold KKT certificate. Strictly subthreshold
-coordinates vanish, including when the Euclidean multiplier is zero and ties remain. -/
-def IsSparseUpdate {p : ℕ} (z : Fin p → ℝ) (c : ℝ) (w : Fin p → ℝ) : Prop :=
-  Feasible c w ∧ (∀ w', Feasible c w' → w' ⬝ᵥ z ≤ w ⬝ᵥ z) ∧
-    ∃ t μ : ℝ, 0 ≤ t ∧ 0 ≤ μ ∧
-      (∀ i, softThreshold t (z i) = μ * w i) ∧
-      t * ((∑ i, |w i|) - c) = 0 ∧ μ * (squareLength w - 1) = 0 ∧
-      ∀ i, |z i| < t → w i = 0
 
 /-- Alternating maximization until convergence to weights optimal in both coordinates.
 The limit is a coordinatewise fixed point, with no assertion of global joint optimality. -/
@@ -173,6 +141,183 @@ noncomputable def Workflow.features {n p₁ p₂ m k : ℕ}
     (result : Workflow G X grid permutations) : Option (Fin 3 → Fin n → ℝ) :=
   result.selected.map fun q r => X *ᵥ ((result.fits.original q).run r).weights.2
 
+end WantedExt.Biology.SparseCanonicalCorrelationWanted
+
+end
+
+namespace WantedExt.Biology.SparseCanonicalCorrelationWanted
+
+open Matrix Finset
+open Cslib.MachineLearning.LeastSquares
+
+section Construction
+
+open Filter NormedSpace SoftThresholdBlock WithLp
+open scoped InnerProductSpace
+
+variable {p₁ p₂ : ℕ} (C : Matrix (Fin p₁) (Fin p₂) ℝ) {c : ℝ × ℝ}
+
+local notation "E" p => EuclideanSpace ℝ (Fin p)
+
+private lemma compact_feasible (p : ℕ) (b : ℝ) : IsCompact (feasible (ι := Fin p) b) := by
+  have h : Continuous (mass (ι := Fin p)) :=
+    continuous_finsetSum _ fun i _ => (PiLp.continuous_apply 2 (fun _ : Fin p => ℝ) i).abs
+  apply (isCompact_closedBall (0 : E p) 1).of_isClosed_subset
+  · exact (isClosed_le continuous_norm continuous_const).inter (isClosed_le h continuous_const)
+  · intro x hx
+    simpa [Metric.mem_closedBall] using hx.1
+
+private lemma exists_joint (hc : 0 ≤ c.1 ∧ 0 ≤ c.2) :
+    ∃ u : E p₁, ∃ v : E p₂, u ∈ feasible c.1 ∧ v ∈ feasible c.2 ∧
+      ∀ x ∈ feasible c.1, ∀ y ∈ feasible c.2,
+        objective C x.ofLp y.ofLp ≤ objective C u.ofLp v.ofLp := by
+  have hu₀ : (0 : E p₁) ∈ feasible c.1 := by simpa [feasible, mass] using hc.1
+  have hv₀ : (0 : E p₂) ∈ feasible c.2 := by simpa [feasible, mass] using hc.2
+  have hcont : Continuous fun z : (E p₁) × (E p₂) => objective C z.1.ofLp z.2.ofLp :=
+    ((PiLp.continuous_ofLp 2 _).comp continuous_fst).dotProduct
+      (continuous_const.matrix_mulVec ((PiLp.continuous_ofLp 2 _).comp continuous_snd))
+  obtain ⟨⟨u, v⟩, ⟨hu, hv⟩, hm⟩ := ((compact_feasible p₁ c.1).prod
+    (compact_feasible p₂ c.2)).exists_isMaxOn ⟨(0, 0), hu₀, hv₀⟩ hcont.continuousOn
+  exact ⟨u, v, hu, hv, fun x hx y hy => @hm (x, y) ⟨hx, hy⟩⟩
+
+-- Choose the initial direction together with the maximizer. Retain joint optimality in the
+-- choice predicate: an arbitrary coordinatewise fixed point need not maximize the objective.
+private lemma exists_start (hp₂ : 0 < p₂) (hc : 0 ≤ c.1 ∧ 0 ≤ c.2) :
+    ∃ u : E p₁, ∃ v e : E p₂, u ∈ feasible c.1 ∧ v ∈ feasible c.2 ∧ ‖e‖ = 1 ∧
+      IsMaxOn (inner ℝ (toLp 2 (C *ᵥ e.ofLp))) (feasible c.1) u ∧
+      ∀ x ∈ feasible c.1, ∀ y ∈ feasible c.2,
+        objective C x.ofLp y.ofLp ≤ objective C u.ofLp v.ofLp := by
+  obtain ⟨u, v, hu, hv, hmax⟩ := exists_joint C hc
+  by_cases hz : objective C u.ofLp v.ofLp = 0
+  · -- This also handles a zero tissue budget: the first update still sees a unit vector.
+    let e : E p₂ := PiLp.single 2 ⟨0, hp₂⟩ 1
+    let b := min 1 c.2
+    have hb : 0 ≤ b := le_min zero_le_one hc.2
+    have he : ‖e‖ = 1 := by simp [e, PiLp.norm_single]
+    have hbfeas : b • e ∈ feasible c.2 := by
+      constructor
+      · rw [norm_smul, he, mul_one, Real.norm_eq_abs, abs_of_nonneg hb]
+        exact min_le_left ..
+      · have hm : mass e = 1 := by simp [e, mass, PiLp.single_apply, apply_ite abs]
+        rw [show mass (b • e) = |b| * mass e by
+          simp only [mass, PiLp.smul_apply, smul_eq_mul, abs_mul, mul_sum], hm, mul_one,
+          abs_of_nonneg hb]
+        exact min_le_right ..
+    let a : E p₁ := toLp 2 (C *ᵥ e.ofLp)
+    have hu₀ : (0 : E p₁) ∈ feasible c.1 := by simpa [feasible, mass] using hc.1
+    obtain ⟨hx, hs⟩ := block_optimal a hc.1
+    refine ⟨block a c.1, b • e, e, hx, hbfeas, he, hs, fun x hx' y hy => ?_⟩
+    have hnonneg : 0 ≤ objective C (block a c.1).ofLp e.ofLp := by
+      simpa [EuclideanSpace.inner_eq_star_dotProduct, a, objective] using hs hu₀
+    refine (hmax x hx' y hy).trans ?_
+    rw [hz, objective, ofLp_smul, mulVec_smul, dotProduct_smul, smul_eq_mul]
+    exact mul_nonneg hb hnonneg
+  · have hvne : v ≠ 0 := by intro h; apply hz; simp [h, objective]
+    refine ⟨u, v, normalize v, hu, hv, norm_normalize hvne, ?_, hmax⟩
+    intro x hx
+    simpa [EuclideanSpace.inner_eq_star_dotProduct, NormedSpace.normalize, mulVec_smul,
+      dotProduct_smul, objective] using
+      mul_le_mul_of_nonneg_left (hmax x hx v hv) (inv_nonneg.mpr (norm_nonneg v))
+
+private noncomputable def fit (hp₂ : 0 < p₂) (hc : 0 ≤ c.1 ∧ 0 ≤ c.2) : AlternatingRun C c := by
+  let start := exists_start C hp₂ hc
+  let u := start.choose
+  let v := start.choose_spec.choose
+  let e := start.choose_spec.choose_spec.choose
+  obtain ⟨hu, hv, he, hfirst, hm⟩ := start.choose_spec.choose_spec.choose_spec
+  have hleft : IsSparseUpdate (C *ᵥ v.ofLp) c.1 u.ofLp := by
+    apply IsSparseUpdate.of_isMaxOn (a := toLp 2 (C *ᵥ v.ofLp)) (u := u) hc.1 hu
+    intro x hx
+    simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+    exact hm x hx v hv
+  have hright : IsSparseUpdate (Cᵀ *ᵥ u.ofLp) c.2 v.ofLp := by
+    apply IsSparseUpdate.of_isMaxOn (a := toLp 2 (Cᵀ *ᵥ u.ofLp)) (u := v) hc.2 hv
+    intro y hy
+    simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
+      dotProduct_transpose_mulVec]
+    exact hm u hu y hy
+  exact {
+    u := fun _ => u.ofLp
+    v := fun s => if s = 0 then e.ofLp else v.ofLp
+    initial_unit := by
+      rw [ite_eq_left rfl, squareLength, ← EuclideanSpace.real_norm_sq_eq, he, one_pow]
+    genotype_update := fun s => by
+      split
+      · exact IsSparseUpdate.of_isMaxOn hc.1 hu hfirst
+      · exact hleft
+    tissue_update := fun _ => hright
+    weights := (u.ofLp, v.ofLp)
+    genotype_limit := tendsto_const_nhds
+    tissue_limit := tendsto_const_nhds.congr' <| (eventually_ne_atTop 0).mono fun _ hs =>
+      (ite_eq_right hs).symm
+    genotype_optimal := hleft
+    tissue_optimal := hright }
+
+-- Stack the entries column by column into one regression with a single coefficient.
+-- Existence of a least-squares solution does not require a nonzero design column.
+private lemma exists_residual (u : Fin p₁ → ℝ) (v : Fin p₂ → ℝ) :
+    ∃ C', IsResidual C C' u v := by
+  let e := Fintype.equivFin (Fin p₂ × Fin p₁)
+  let A : Matrix (Fin (Fintype.card (Fin p₂ × Fin p₁))) (Fin 1) ℝ :=
+    fun k _ => u (e.symm k).2 * v (e.symm k).1
+  let y := fun k => C (e.symm k).2 (e.symm k).1
+  have heq (θ : Fin 1 → ℝ) : rss A y θ = componentRSS C u v (θ 0) := by
+    rw [rss_eq_sum, ← e.sum_comp, Fintype.sum_prod_type, componentRSS]
+    refine sum_congr rfl fun j _ => ?_
+    erw [rss_eq_sum]
+    refine sum_congr rfl fun i _ => ?_
+    simp only [A, y, Equiv.symm_apply_apply, mulVec, dotProduct, Fin.sum_univ_one]
+    ring
+  obtain ⟨θ, hθ⟩ := exists_rss_le A y
+  refine ⟨fun i j => C i j - θ 0 * u i * v j, θ 0, fun d => ?_, fun _ _ => rfl⟩
+  simpa only [heq] using hθ (fun _ => d)
+
+private noncomputable def threeFits (hp₂ : 0 < p₂) (hc : 0 ≤ c.1 ∧ 0 ≤ c.2) :
+    ThreePairs C c := by
+  let r₀ := fit C hp₂ hc
+  let s₀ := exists_residual C r₀.weights.1 r₀.weights.2
+  let r₁ := fit s₀.choose hp₂ hc
+  let s₁ := exists_residual s₀.choose r₁.weights.1 r₁.weights.2
+  let r₂ := fit s₁.choose hp₂ hc
+  refine { cross := ![C, s₀.choose, s₁.choose]
+           initial_cross := rfl
+           run := Fin.cases r₀ (Fin.cases r₁ (Fin.cases r₂ fun i => i.elim0))
+           residual := ?_ }
+  intro i
+  fin_cases i
+  · exact s₀.choose_spec
+  · exact s₁.choose_spec
+
+end Construction
+
+private noncomputable def fitWorkflow (n p₁ p₂ m k : ℕ)
+    (G : Matrix (Fin n) (Fin p₁) ℝ) (X : Matrix (Fin n) (Fin p₂) ℝ)
+    (_hG : MathlibExt.Biology.StatisticalGenetics.LDScore.IsStandardized G)
+    (_hX : MathlibExt.Biology.StatisticalGenetics.LDScore.IsStandardized X)
+    (_hn : 2 ≤ n) (_hp₁ : 0 < p₁) (hp₂ : 0 < p₂) (_hm : 0 < m) (_hk : 0 < k)
+    (grid : Fin m → ℝ × ℝ)
+    (hgrid : ∀ q, 0 ≤ (grid q).1 ∧ 0 ≤ (grid q).2)
+    (permutations : Fin k → Equiv.Perm (Fin n)) :
+    Workflow G X grid permutations := by
+  classical
+  -- Standardization, sample counts and positive dimensions specify the application. Only the
+  -- initial unit direction needs a positive dimension; selection also works on an empty grid.
+  let fits : TuningRuns G X grid permutations := {
+    original := fun q => threeFits (Gᵀ * X) hp₂ (hgrid q)
+    permuted := fun q r => fit (Gᵀ * permuteRows X (permutations r)) hp₂ (hgrid q) }
+  let valid := univ.filter fits.Valid
+  by_cases h : valid.Nonempty
+  · let best := valid.exists_max_image fits.score h
+    let ties := valid.filter fun j => fits.score j = fits.score best.choose
+    have ht : ties.Nonempty := ⟨best.choose, mem_filter.mpr ⟨best.choose_spec.1, rfl⟩⟩
+    refine ⟨fits, some (ties.min' ht), ?_⟩
+    obtain ⟨hv, he⟩ := mem_filter.mp (ties.min'_mem ht)
+    refine ⟨(mem_filter.mp hv).2, fun j hj => ?_, fun j hj hj' => ?_⟩
+    · rw [he]
+      exact best.choose_spec.2 j (mem_filter.mpr ⟨mem_univ _, hj⟩)
+    · exact ties.min'_le j (mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, hj⟩, hj'.trans he⟩)
+  · exact ⟨fits, none, fun j hj => h ⟨j, mem_filter.mpr ⟨mem_univ _, hj⟩⟩⟩
+
 /-- **Sparse canonical correlation cross-tissue features.** Construct the diagonal penalized
 CCA workflow for standardized cis-genotypes and expression, with cross product `Gᵀ * X` and
 objective `uᵀ (Gᵀ * X) v`. Replace classical Gram normalization by Euclidean squared lengths
@@ -201,7 +346,7 @@ converged fits; it supplies no proof that arbitrary initializations converge.
 Sources: H. Feng et al., PLoS Genetics 17 (2021), e1008973, Methods “sCCA” and “sCCA-TWAS”,
 https://doi.org/10.1371/journal.pgen.1008973; D. M. Witten, R. Tibshirani and T. Hastie,
 Biostatistics 10 (2009), 515–534, https://doi.org/10.1093/biostatistics/kxp008. -/
-public def_wanted sparseCanonicalCorrelationFeatures (n p₁ p₂ m k : ℕ)
+public noncomputable def sparseCanonicalCorrelationFeatures (n p₁ p₂ m k : ℕ)
     (G : Matrix (Fin n) (Fin p₁) ℝ) (X : Matrix (Fin n) (Fin p₂) ℝ)
     (hG : MathlibExt.Biology.StatisticalGenetics.LDScore.IsStandardized G)
     (hX : MathlibExt.Biology.StatisticalGenetics.LDScore.IsStandardized X)
@@ -209,6 +354,7 @@ public def_wanted sparseCanonicalCorrelationFeatures (n p₁ p₂ m k : ℕ)
     (grid : Fin m → ℝ × ℝ)
     (hgrid : ∀ q, 0 ≤ (grid q).1 ∧ 0 ≤ (grid q).2)
     (permutations : Fin k → Equiv.Perm (Fin n)) :
-    Workflow G X grid permutations
+    Workflow G X grid permutations :=
+  fitWorkflow n p₁ p₂ m k G X hG hX hn hp₁ hp₂ hm hk grid hgrid permutations
 
 end WantedExt.Biology.SparseCanonicalCorrelationWanted
