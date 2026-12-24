@@ -20,3 +20,4 @@ Context-free grammars, Chomsky and Greibach normal forms, ambiguity, parsing alg
 - [LR(1) grammars](lr-1-grammars/README.md)
 - [Semantic LL(1) predictive parsing](semantic-ll-1-predictive-parsing/README.md)
 - [Grammars and pushdown automata for specific languages](grammars-for-specific-languages/README.md)
+- [Valiant's theorem: context-free recognition in the time of Boolean matrix multiplication](valiant-context-free-parsing.md)

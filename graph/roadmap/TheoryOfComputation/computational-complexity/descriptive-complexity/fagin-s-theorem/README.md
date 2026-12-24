@@ -11,3 +11,4 @@
 - [Isomorphism-closed graph classes](fagin-iso-closed.md)
 - [Existential second-order definable graph classes](fagin-esodefinable.md)
 - [Fagin's theorem: NP is existential second-order logic](fagin.md)
+- [Ajtai–Fagin theorem: directed reachability is not expressible in Monadic NP](ajtai-fagin-monadic-np.md)

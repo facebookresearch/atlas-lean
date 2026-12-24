@@ -15,3 +15,4 @@ Time and space hierarchy theorems and diagonalization against time-bounded machi
 - [Learning versus pseudorandomness](learning-versus-pseudorandomness/README.md)
 - [Meta-complexity barriers and unprovability](meta-complexity-barriers-and-unprovability/README.md)
 - [Proof Complexity Bounds and Barrier Frontiers](proof-complexity-and-barrier-frontiers/README.md)
+- [Paul–Pippenger–Szemerédi–Trotter theorem: $\mathsf{DTIME}(n) \subsetneq \mathsf{NTIME}(n)$](paul-pippenger-szemeredi-trotter.md)

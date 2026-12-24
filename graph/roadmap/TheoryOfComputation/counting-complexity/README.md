@@ -24,3 +24,4 @@
 - [Counting Dichotomies and Holographic Methods](counting-dichotomies-and-holographic-methods/README.md)
 - [Permanents of subdivided cycle covers](cycle-cover-subdivision/README.md)
 - [Counting surviving vertex masks for reliability](vertex-reliability/README.md)
+- [Jerrum–Valiant–Vazirani theorem: equivalence of approximate counting and almost-uniform sampling](jerrum-valiant-vazirani-counting-sampling.md)
