@@ -88,11 +88,6 @@ def_wanted dg_module_left_dual (k : Type u) [Field k] (C : DGCat k)
     (M : DGDerivedModules k (enveloping C C)) : ModuleLeftDualModel C M
 
 
-/-- Restriction of the actual representable uses both native DG Hom-factor maps. -/
-def_wanted dg_representable_restriction (k : Type u) [Field k] (A B : DGCat k) (f : A ⟶ B)
-    (T : EnvelopingMap f) (R : RestrictionModel T.functor) (x : A) (y : Aᵒᵖ) :
-  RepresentableRestrictionMapModel f T R x y
-
 /-- Source Lemma4.2 supplies the actual unit-normalized left-duality base-change mate. -/
 def_wanted smooth_dg_duality_base_change (k : Type u) [Field k] (A B : DGCat k) (f : A ⟶ B)
     (T : EnvelopingMap f) (R : RestrictionModel T.functor) (L : ExtensionModel T.functor R)
