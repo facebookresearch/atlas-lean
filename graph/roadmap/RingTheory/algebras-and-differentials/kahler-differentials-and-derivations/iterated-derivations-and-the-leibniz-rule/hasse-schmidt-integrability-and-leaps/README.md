@@ -37,6 +37,7 @@ For a polynomial presentation $R/I$, two questions arise at each length. Which i
 
 ## The prime-characteristic obstruction
 
+- [Bivariate substitution and the mixed coefficients of a Hasse–Schmidt correction](bivariate-correction.md)
 - [A weighted correction isolates a higher component modulo an ideal](weighted-correction.md)
 - [Integrating an early component with control of the final operator](extracting-a-first-component.md)
 - [Leaps can occur only at powers of the characteristic](possible-leap-lengths.md)
