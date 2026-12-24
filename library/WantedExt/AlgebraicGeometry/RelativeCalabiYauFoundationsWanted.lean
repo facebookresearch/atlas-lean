@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Algebra.Homology.DGCategoryHochschildTrace
 public import MathlibExt.CategoryTheory.DGCoproductFunctor
 public import MathlibExt.CategoryTheory.DGModuleDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
@@ -48,9 +49,6 @@ open MathlibExt.Algebra.Homology.RelativeCyclicGluing
 open CochainComplex.HomComplex
 
 universe u
-
-/-- Assemble the actual direct-sum Hochschild trace with its fixed differential. -/
-def_wanted dg_category_hochschild_trace (k : Type u) [Field k] (C : DGCat k) : TraceTotalModel C
 
 /-- Construct the actual Connes mixed map on that same all-object bar total. -/
 def_wanted dg_category_mixed_trace (k : Type u) [Field k] (C : DGCat k) : TraceMixedModel C
