@@ -27,6 +27,11 @@ example : transform (1, []) = (2, [(0, 1)], 2) := by decide
 example : transform (3, [(1, 0), (1, 2)]) = (4, [(0, 2), (0, 3), (1, 3), (2, 3)], 4) := by
   decide
 
+-- The validated complement omits the universal vertex and rejects bad or oversized inputs.
+example : validatedComplement (3, [(1, 0), (1, 2)]) = (3, [(0, 2)]) := by decide
+example : validatedComplement (2, [(0, 1), (1, 0)]) = (0, []) := by decide
+example : validatedComplement (2 ^ 30, [(0, 1)]) = (0, []) := by decide
+
 -- A single edge on three vertices passes the size guard. The isolated vertex in the input
 -- is adjacent to every other vertex in the output.
 example : transform (3, [(0, 1)]) = (4, [(0, 2), (0, 3), (1, 2), (1, 3), (2, 3)], 4) := by

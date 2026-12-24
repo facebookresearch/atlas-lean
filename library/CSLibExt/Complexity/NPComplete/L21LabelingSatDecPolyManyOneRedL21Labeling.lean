@@ -8,13 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs
 public import CSLibExt.Complexity.NPComplete.L21LabelingDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedHardness
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Basic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.Nodup
 import MathlibExt.Computability.TuringMachine.Composition
@@ -324,6 +325,75 @@ private theorem polyTransform : PolyRaw transform := by
         (pair (comp fst snd) snd))
   have hfilter := polyFilter (p := fun g => missing g.2) hprod polyPairTests.2
   exact pair polyVertexCount (pair hfilter polyVertexCount)
+
+/-- **Validated complement for undirected Hamiltonian path.** For an input graph on `n` vertices
+with `m` listed edges, return the graph on the same vertices listing its nonedges in increasing
+orientation. Return the empty graph instead if the input is malformed or `n > 2 * m + 1`. -/
+public def validatedComplement (g : HamiltonianPathUndirectedInstance) :
+    HamiltonianPathUndirectedInstance :=
+  let n := if valid g then g.1 else 0
+  (n, (build n g.2).2.1)
+
+/-- **Hamiltonian paths as orders avoiding nonedges.** The validated complement has at most
+`2 * g.2.length + 1` vertices and lists each nonedge on these vertices once, smaller endpoint
+first. The input is well formed and has a Hamiltonian path exactly when the output is nonempty
+and has a permutation in which no listed pair occupies consecutive positions in either order. -/
+public theorem validatedComplement_spec (g : HamiltonianPathUndirectedInstance) :
+    let n := (validatedComplement g).1
+    let es := (validatedComplement g).2
+    n ≤ 2 * g.2.length + 1 ∧ es.Nodup ∧
+      (∀ u v, (u, v) ∈ es ↔ u < v ∧ v < n ∧ (u, v) ∉ g.2 ∧ (v, u) ∉ g.2) ∧
+      ((HamiltonianPathUndirected.WellFormed g ∧ HamiltonianPathUndirectedFeasible g) ↔
+        0 < n ∧ ∃ r : Fin n → Fin n, Function.Injective r ∧ ∀ u v : Fin n, (u.val, v.val) ∈ es →
+          (r u).val + 1 ≠ (r v).val ∧ (r v).val + 1 ≠ (r u).val) := by
+  simp only [validatedComplement]
+  refine ⟨?_, (List.nodup_range.product List.nodup_range).filter _, ?_, ?_⟩
+  · split
+    · exact ((valid_iff g).mp ‹valid g = true›).2
+    · exact Nat.zero_le _
+  · intro u v
+    rw [mem_build]
+    exact ⟨fun h => ⟨h.2.2.1, h.2.1, h.2.2.2⟩, fun h => ⟨h.1.trans h.2.1, h.2.1, h.1, h.2.2⟩⟩
+  by_cases h : valid g = true
+  · have hw := ((valid_iff g).mp h).1
+    rw [ite_eq_left h, and_iff_right hw, and_iff_right hw.1, path_iff_positions g.1 g.2]
+    refine exists_congr fun r => and_congr_right fun _ => ?_
+    constructor
+    · intro ha u v huv
+      obtain ⟨_, _, _, h₁, h₂⟩ := mem_build.mp huv
+      exact ⟨fun h => (ha u v h).2.elim h₁ h₂, fun h => (ha v u h).2.elim h₂ h₁⟩
+    · intro ha u v h
+      have hne : u ≠ v := by rintro rfl; omega
+      refine ⟨hne, ?_⟩
+      by_contra! hno
+      rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hlt
+      · exact (ha u v (mem_build.mpr ⟨u.isLt, v.isLt, hlt, hno⟩)).1 h
+      · exact (ha v u (mem_build.mpr ⟨v.isLt, u.isLt, hlt, hno.2, hno.1⟩)).2 h
+  · rw [ite_eq_right h]
+    exact ⟨fun hp => (h ((valid_iff g).mpr ⟨hp.1, order_bound hp.1.1 hp.2⟩)).elim,
+      fun hf => (lt_irrefl 0 hf.1).elim⟩
+
+/-- **Computing the validated complement.** On canonical encodings the vertex list and the
+ordered nonedges of the validated complement can be produced in polynomial time. -/
+public theorem polyValidatedComplement : PolyRaw fun g =>
+    (List.range (validatedComplement g).1, (validatedComplement g).2) := by
+  have hn : PolyRaw fun g => (validatedComplement g).1 := by
+    refine (PolyRaw.ite (comp (pair polyVertexCount (const 0)) natEq) (const 0)
+      (fst (α := ℕ) (β := Edges))).congr fun g => ?_
+    cases h : valid g <;> simp [vertexCount, validatedComplement, h]
+  have hv : PolyRaw fun g => List.range (validatedComplement g).1 := by
+    refine PolyRaw.range hn (Polynomial.C 2 * Polynomial.X + Polynomial.C 1) fun g => ?_
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_X, PolyRaw.encode_prod g, List.length_append]
+    have hsize : (validatedComplement g).1 ≤ 2 * g.2.length + 1 := (validatedComplement_spec g).1
+    have := PolyRaw.length_le_encode_list g.2
+    omega
+  have hprod : PolyRaw fun g => (List.range (validatedComplement g).1).product
+      (List.range (validatedComplement g).1) :=
+    PolyRaw.listFlatMap (f := fun g i => (List.range (validatedComplement g).1).map (Prod.mk i)) hv
+      (PolyRaw.listMap (f := fun q j => (q.2, j)) (comp fst hv) (pair (comp fst snd) snd))
+  have ho := polyFilter (p := fun g => missing g.2) hprod polyPairTests.2
+  exact pair hv ho
 
 private def reducePath (x : List Bool) : List Bool :=
   bitEncode ((bitDecode (α := HamiltonianPathUndirectedInstance) x).elim (0, [], 0) transform)
