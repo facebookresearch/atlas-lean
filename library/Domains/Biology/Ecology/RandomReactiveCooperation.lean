@@ -119,7 +119,7 @@ theorem hasLongRunCooperation_of_abs_mul_lt_one {s₁ s₂ : I × I}
     HasLongRunCooperation s₁ s₂
       ((s₁.2 + ((s₁.1 : ℝ) - s₁.2) * s₂.2) / (1 - ((s₁.1 : ℝ) - s₁.2) * ((s₂.1 : ℝ) - s₂.2))) :=
   fun v₀ => ((ReactiveDonationGame.tendsto_reactive_cooperation_and_payoff_of_abs_mul_lt_one
-    s₁.1 s₁.2 s₂.1 s₂.2 (b := 2) (c := 1) one_pos one_lt_two h).1 v₀).1
+    s₁.1 s₁.2 s₂.1 s₂.2 (b := 2) (c := 1) h).1 v₀).1
 
 section Expectation
 

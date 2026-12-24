@@ -89,7 +89,6 @@ example : (∑ S : Finset (Fin 1), 4 * (S.card : ℝ) * (1 - 1 / 2) ^ (S.card - 
         (fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0) S) ^ 2)
     ≤ 1 := by
   have h := vgp_master_holds_on_dictator (p := 1 / 2) (u := 1 / 2) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)
   rwa [vgp_dictator_maxInfl (by norm_num) (by norm_num), Real.one_rpow,
     vgp_dictator_totalInfl (by norm_num) (by norm_num), one_mul] at h
 

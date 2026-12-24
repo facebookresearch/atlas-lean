@@ -6,8 +6,7 @@ $\{0, \dots, n-1\}$ with exactly $m$ excedances (points $i$ with $\sigma(i) > i$
 cycles (fixed points counted as cycles of length one) have length greater than $r$, and for
 natural numbers $a$, $b$ let $C_{a,b}$ be the circular Eulerian number, the number of
 permutations of $\{0, \dots, a-1\}$, $a \ge 1$, that consist of a single cycle through all
-points and have exactly $b$ excedances ($C_{0,b} = 0$). If $r \ge 1$, $m \le n$ and
-$n \ge r + 1$, then
+points and have exactly $b$ excedances ($C_{0,b} = 0$). If $r \ge 1$ (for any $n, m \in \mathbb{N}$; the source also assumes $m \le n$ and $n \ge r + 1$, and the cases outside those bounds are derived here), then
 
 $$A^r_{n+1,m} = \sum_{j=r}^{n} \binom{n}{j} \sum_{i=1}^{m} C_{j+1,i} A^r_{n-j,m-i}.$$
 

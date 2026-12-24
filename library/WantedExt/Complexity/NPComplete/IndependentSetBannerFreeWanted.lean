@@ -34,17 +34,12 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted
+public import CSLibExt.Complexity.NPComplete.IndependentSetBannerFreeDefs
+public import CSLibExt.Complexity.NPComplete.IndependentSetBannerFreeMemNP
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.IndependentSetBannerFree
-
-open TriangleFreeIndependentSet (TriangleFreeIndependentSetInstance Graph
-  TriangleFreeIndependentSetFeasible)
 
 /-!
 # INDEPENDENT SET on P-free (banner-free) graphs is NP-complete
@@ -78,36 +73,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from INDEPENDENT SET (`Cslib.Complexity.Karp.indSetDec`).
+`graphP`, `WellFormed` and `independentSetBannerFreeDec` are defined in
+`CSLibExt.Complexity.NPComplete.IndependentSetBannerFreeDefs`, on the instance type, graph and
+question of `CSLibExt.Complexity.NPComplete.IndependentSetDefs`. Of the two halves of
+NP-completeness described in `WantedExt/README.md`, the module states the polynomial-time
+many-one reduction `Cslib.Complexity.PolyManyOneRed` from INDEPENDENT SET
+(`Cslib.Complexity.Karp.indSetDec`).
+`independentSetBannerFree_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.IndependentSetBannerFreeMemNP`.
 -/
-
-/-- ISGCI's small graph `P` (the banner, graph6 `DrG`): the cycle `0, 1, 3, 2` with the pendant
-vertex `4` attached at `2`. -/
-def graphP : SimpleGraph (Fin 5) :=
-  Cslib.Complexity.Karp.edgeGraph 5 [(0, 1), (0, 2), (1, 3), (2, 3), (2, 4)]
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range) with no induced `P`,
-and `0 < K ≤ |V|`. -/
-def WellFormed (i : TriangleFreeIndependentSetInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    ¬ graphP.IsIndContained (Graph i) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- INDEPENDENT SET on `P`-free graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetBannerFreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TriangleFreeIndependentSetInstance) x with
-  | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
-  | none => false
-
-/-- **INDEPENDENT SET on `P`-free (banner-free) graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted independentSetBannerFree_mem_NP :
-    independentSetBannerFreeDec ∈ Cslib.Complexity.NP
 
 /-- **INDEPENDENT SET reduces to INDEPENDENT SET on `P`-free (banner-free) graphs.** The reduction
 is polynomial-time and preserves the decision on every bit string.

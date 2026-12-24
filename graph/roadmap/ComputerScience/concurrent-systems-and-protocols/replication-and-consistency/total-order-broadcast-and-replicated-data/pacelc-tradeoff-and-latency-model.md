@@ -4,7 +4,7 @@ The PACELC formulation extends the CAP partition trade-off to partition-free exe
 
 Abadi's *PACELC principle* classifies replicated data systems along two orthogonal regimes:
 
-- **Partition regime (`P -> A vs C`).** When a network partition occurs, a replicated read/write service must trade off availability against atomic consistency ([the CAP theorem](../the-cap-theorem.md)).
+- **Partition regime (`P -> A vs C`).** When a network partition occurs, a replicated read/write service must trade off availability against atomic consistency ([The CAP theorem](../cap-theorem/the-cap-theorem.md)).
 - **Normal (else) regime (`E -> L vs C`).** Even when the network operates reliably without partitions or failures, a system must trade off operation response latency against strong consistency (such as [linearizability](../../shared-memory-objects/linearizability.md) versus [sequential consistency](../../shared-memory-objects/shared-memory-synchronization/sequential-consistency-of-concurrent-histories.md) or weaker eventual models).
 
 To make the normal-regime latency trade-off mathematically precise, Attiya and Welch model a *timed memory-consistency system (MCS)* over a finite set $P$ of processes with local real-time clocks $C_p : \mathbb{R} \to \mathbb{R}$ and reliable point-to-point channels:
@@ -15,13 +15,13 @@ To make the normal-regime latency trade-off mathematically precise, Attiya and W
 
 ## Depends on
 
-- [The CAP theorem](../the-cap-theorem.md)
+- [The CAP theorem](../cap-theorem/the-cap-theorem.md)
 - [Linearizability](../../shared-memory-objects/linearizability.md)
 - [Sequential consistency of concurrent histories](../../shared-memory-objects/shared-memory-synchronization/sequential-consistency-of-concurrent-histories.md)
 
 ## Proof depends on
 
-- [The CAP theorem](../the-cap-theorem.md)
+- [The CAP theorem](../cap-theorem/the-cap-theorem.md)
 - [Linearizability](../../shared-memory-objects/linearizability.md)
 - [Sequential consistency of concurrent histories](../../shared-memory-objects/shared-memory-synchronization/sequential-consistency-of-concurrent-histories.md)
 

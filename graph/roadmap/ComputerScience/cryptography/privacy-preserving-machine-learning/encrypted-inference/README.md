@@ -45,7 +45,7 @@ Polynomial models and networks evaluated under homomorphic encryption and packed
 - [Hypercube Rotation pow dim](hypercube-rotation-pow-dim.md)
 - [Exists diagonals of columnwise](exists-diagonals-of-columnwise.md)
 - [Dimension Size](dimension-size.md)
-- [Dimension Size dvd order Of](dimension-size-dvd-order-of.md)
+- [The order of a homomorphic image divides the order of the element](dimension-size-dvd-order-of.md)
 - [Hypercube Coordinates](hypercube-coordinates.md)
 - [Hypercube Coordinates Of CRT](hypercube-coordinates-of-crt.md)
 - [Hypercube Coordinates Of CRT slots apply](hypercube-coordinates-of-crt-slots-apply.md)

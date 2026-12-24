@@ -8,3 +8,12 @@ and is a palindrome. Its length is $2k+(c\bmod 2)$. Radius zero is admissible at
 it gives the empty factor at a gap and a singleton at a letter, so the empty word has one center
 with radius zero. See Apostolico, Breslauer, and Galil, “Parallel detection of all palindromes in a
 string,” §1, for the even and odd radii.
+
+Write $\mathrm{rad}_w(c)$ for this radius. The function $c \mapsto \mathrm{rad}_w(c)$ gives
+all $2n+1$ maximal palindromic radii of $w$.
+
+## See also
+
+- [Characterization of the maximal radius](is-greatest-maximal-palindromic-radius.md)
+- [The center of a palindromic factor](palindromic-factor-radius.md)
+- [Recovering a longest palindromic factor](longest-palindromic-factor-of-maximal-ce.md)

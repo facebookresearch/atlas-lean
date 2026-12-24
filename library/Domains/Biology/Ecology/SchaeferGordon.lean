@@ -30,7 +30,7 @@ total cost, yielding a unique positive zero-rent bionomic equilibrium iff `c / (
 
 ## Main results
 
-* `naturalIncrease_le`: for `k₁ > 0` and `L > 0`, `naturalIncrease k₁ L P ≤ k₁ * L ^ 2 / 4` with
+* `naturalIncrease_le`: for `k₁ > 0` and any `L : ℝ`, `naturalIncrease k₁ L P ≤ k₁ * L ^ 2 / 4` with
   equality iff `P = L / 2`.
 * `bionomicEquilibrium_iff`: for `r, K, q, π, c > 0`, a bionomic equilibrium exists iff
   `c / (π * q) < K`, and whenever it exists it is uniquely given by `P = c / (π * q)` and
@@ -52,15 +52,14 @@ namespace Domains.Biology.Ecology.SchaeferGordon
 growth parameter `k₁`, maximum population `L`, and stock level `P`. -/
 def naturalIncrease (k₁ L P : ℝ) : ℝ := k₁ * P * (L - P)
 
-/-- **Schaefer's maximum equilibrium catch** (Schaefer 1954): for every `k₁ > 0`, `L > 0`, and
-stock level `P : ℝ`, `naturalIncrease k₁ L P ≤ k₁ * L ^ 2 / 4`, with equality if and only if
-`P = L / 2`.
+/-- **Schaefer's maximum equilibrium catch** (Schaefer 1954): for every `k₁ > 0`, any real `L`
+(no `L > 0` assumption is needed for completing the square), and every `P : ℝ`,
+`naturalIncrease k₁ L P ≤ k₁ * L ^ 2 / 4`, with equality if and only if `P = L / 2`.
 
 Source: Schaefer (1954). -/
-theorem naturalIncrease_le (k₁ L : ℝ) (hk₁ : 0 < k₁) (hL : 0 < L) (P : ℝ) :
+theorem naturalIncrease_le (k₁ L : ℝ) (hk₁ : 0 < k₁) (P : ℝ) :
     naturalIncrease k₁ L P ≤ k₁ * L ^ 2 / 4 ∧
       (naturalIncrease k₁ L P = k₁ * L ^ 2 / 4 ↔ P = L / 2) := by
-  have _ := hL
   have hsq : k₁ * L ^ 2 / 4 - naturalIncrease k₁ L P = k₁ * (P - L / 2) ^ 2 := by
     simp only [naturalIncrease]
     ring

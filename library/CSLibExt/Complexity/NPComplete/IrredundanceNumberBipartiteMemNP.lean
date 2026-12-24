@@ -16,7 +16,7 @@ import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.Finset.Sort
@@ -83,8 +83,8 @@ private def arcs (P : Bits → Bits → Bits → Bool) (c E : Bits) : Bool :=
   allF (fun k e => P k (firstFrame e) (afterFrame e) && P k (afterFrame e) (firstFrame e)) c E
 
 /-- The comparison with the semantic predicate need only hold for entries of the decoded list. -/
-private theorem allF_iff {α : Type} [BitstringEncoding α] {P : Bits → Bits → Bool}
-    {c X : Bits} {xs : List α} (hX : bitDecode X = some xs) (Q : α → Prop)
+public theorem allF_iff {α : Type} [BitstringEncoding α] {P : List Bool → List Bool → Bool}
+    {c X : List Bool} {xs : List α} (hX : bitDecode X = some xs) (Q : α → Prop)
     (h : ∀ b a, a ∈ xs → bitDecode b = some a → (P c b = true ↔ Q a)) :
     allF P c X = true ↔ ∀ a ∈ xs, Q a := by
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hX

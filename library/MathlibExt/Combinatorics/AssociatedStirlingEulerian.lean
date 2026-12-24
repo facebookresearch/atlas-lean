@@ -809,26 +809,23 @@ $\{0, \dots, n-1\}$ with exactly $m$ excedances (points $i$ with $\sigma(i) > i$
 cycles (fixed points counted as cycles of length one) have length greater than $r$, and for
 natural numbers $a$, $b$ let $C_{a,b}$ be the circular Eulerian number, the number of
 permutations of $\{0, \dots, a-1\}$, $a \ge 1$, that consist of a single cycle through all
-points and have exactly $b$ excedances ($C_{0,b} = 0$). If $r \ge 1$, $m \le n$ and
-$n \ge r + 1$, then
+points and have exactly $b$ excedances ($C_{0,b} = 0$). If $r \ge 1$, then for all natural numbers
+$n$ and $m$,
 $$A^r_{n+1,m} = \sum_{j=r}^{n} \binom{n}{j} \sum_{i=1}^{m} C_{j+1,i} A^r_{n-j,m-i}.$$
 
 The hypothesis $r \ge 1$ is needed: for $r = 0$, $n = 1$, $m = 0$ the left side is
 $A^0_{2,0} = 1$ (the identity) while the right side is $0$, every inner sum over $1 \le i \le 0$
-being empty.
+being empty. The narrower case $m \le n$ and $n \ge r + 1$ is the earlier restricted signature;
+the cases outside those bounds are derived here.
 
 Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
 Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
 (2025), Article 25.5.7, Theorem 31 (`jis-2025-25.5.7-thm-31`). -/
-theorem rAssociatedStirlingEulerian_succ (r n m : ℕ) (hr : 1 ≤ r)
-    (hm : m ≤ n) (hn : r + 1 ≤ n) :
+theorem rAssociatedStirlingEulerian_succ (r n m : ℕ) (hr : 1 ≤ r) :
     rAssociatedStirlingEulerian r (n + 1) m =
       ∑ j ∈ Finset.Icc r n, n.choose j *
         ∑ i ∈ Finset.Icc 1 m,
           circularEulerian (j + 1) i * rAssociatedStirlingEulerian r (n - j) (m - i) := by
-  -- The bijection uses only the assumption excluding fixed points.
-  have _ := hm
-  have _ := hn
   classical
   rw [← card_associatedWithExcedances]
   let e : ConvolutionCase r n m ≃ AssociatedWithExcedances r (n + 1) m :=

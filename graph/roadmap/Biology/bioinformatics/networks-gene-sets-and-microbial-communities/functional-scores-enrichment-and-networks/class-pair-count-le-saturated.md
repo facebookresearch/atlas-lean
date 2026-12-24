@@ -1,5 +1,3 @@
-# Class Pair Count le saturated
+# Cardinality of finite sets is monotone under inclusion
 
-For finite atoms `A`, positions `pos : A → X` in a pseudometric space, labels `ℓ : A → L`,
-`δ : ℝ`, and `p : Sym2 L`, `classPairCount pos ℓ δ p ≤ #{{x, y} | x ≠ y, {ℓ x, ℓ y} = p}`.
-The right side counts unordered pairs without a distance cutoff. Equality on `A, L` is decidable.
+For any two finite sets $s$ and $t$ with $s \subseteq t$, $|s| \le |t|$.

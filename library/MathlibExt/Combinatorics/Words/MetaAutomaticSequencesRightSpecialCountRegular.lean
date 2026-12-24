@@ -134,71 +134,11 @@ private theorem regular_shift {k : ℕ} {f : ℕ → ℤ}
     rw [Nat.mul_add, Nat.mul_one]
     omega
 
-private theorem complexity_succ_eq_add_rightSpecial (a : ℕ → Bool) (n : ℕ) :
-    wordFactorComplexity a (n + 1) =
-      wordFactorComplexity a n + (rightSpecialFactors a n).ncard := by
-  let append (b : Bool) (u : Fin n → Bool) := Fin.snoc (α := fun _ => Bool) u b
-  let prefixes (b : Bool) := append b ⁻¹' InfiniteWord.factorSet a (n + 1)
-  have hUnion : prefixes false ∪ prefixes true = InfiniteWord.factorSet a n := by
-    ext u
-    constructor
-    · rintro (hu | hu)
-      all_goals
-        obtain ⟨i, hi⟩ := hu
-        refine ⟨i, funext fun j => ?_⟩
-        simpa only [append, Fin.snoc_castSucc, InfiniteWord.factor_apply, Fin.val_castSucc]
-          using congrFun hi j.castSucc
-    · rintro ⟨i, rfl⟩
-      have hsnoc : append (a (i + n)) (InfiniteWord.factor a n i) =
-          InfiniteWord.factor a (n + 1) i :=
-        Fin.snoc_init_self (α := fun _ => Bool) (InfiniteWord.factor a (n + 1) i)
-      have hm : InfiniteWord.factor a n i ∈ prefixes (a (i + n)) := ⟨i, hsnoc.symm⟩
-      cases hb : a (i + n) with
-      | false => exact Or.inl (hb ▸ hm)
-      | true => exact Or.inr (hb ▸ hm)
-  have hInter : prefixes false ∩ prefixes true = rightSpecialFactors a n := by
-    ext u
-    constructor
-    · rintro ⟨hfalse, htrue⟩ b
-      cases b
-      · exact hfalse
-      · exact htrue
-    · intro h
-      exact ⟨h false, h true⟩
-  have hFactors : append false '' prefixes false ∪ append true '' prefixes true =
-      InfiniteWord.factorSet a (n + 1) := by
-    ext v
-    constructor
-    · rintro (⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩) <;> exact hu
-    · intro hv
-      have hsnoc : append (v (Fin.last n)) (Fin.init (α := fun _ => Bool) v) = v :=
-        Fin.snoc_init_self v
-      have hprefix : Fin.init (α := fun _ => Bool) v ∈ prefixes (v (Fin.last n)) := by
-        change append (v (Fin.last n)) (Fin.init (α := fun _ => Bool) v) ∈
-          InfiniteWord.factorSet a (n + 1)
-        rwa [hsnoc]
-      have hm : v ∈ append (v (Fin.last n)) '' prefixes (v (Fin.last n)) :=
-        ⟨_, hprefix, hsnoc⟩
-      cases hb : v (Fin.last n) with
-      | false => exact Or.inl (hb ▸ hm)
-      | true => exact Or.inr (hb ▸ hm)
-  have hDisjoint : Disjoint (append false '' prefixes false) (append true '' prefixes true) := by
-    refine Set.disjoint_left.mpr ?_
-    rintro _ ⟨u, _, rfl⟩ ⟨v, _, hv⟩
-    exact Bool.noConfusion (Fin.snoc_inj.mp hv).2
-  have hCount := Set.ncard_union_add_ncard_inter (prefixes false) (prefixes true)
-  unfold wordFactorComplexity
-  rw [← hFactors, Set.ncard_union_eq hDisjoint]
-  rw [Set.ncard_image_of_injective _ (Fin.snoc_left_injective (α := fun _ => Bool) false),
-    Set.ncard_image_of_injective _ (Fin.snoc_left_injective (α := fun _ => Bool) true)]
-  rw [hUnion, hInter] at hCount
-  exact hCount.symm
-
 private theorem rightSpecial_count_int_difference (a : ℕ → Bool) (n : ℕ) :
     ((rightSpecialFactors a n).ncard : ℤ) =
       (wordFactorComplexity a (n + 1) : ℤ) - (wordFactorComplexity a n : ℤ) := by
   have h := congrArg (fun x : ℕ => (x : ℤ))
-    (complexity_succ_eq_add_rightSpecial a n)
+    (wordFactorComplexity_succ_eq_add_ncard_rightSpecialFactors a n)
   push_cast at h
   omega
 

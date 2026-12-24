@@ -393,8 +393,7 @@ from $x$, is measurable. -/
 theorem measurable_markovExpectation
     (S : Type*) [MeasurableSpace S] [StandardBorelSpace S] [Nonempty S]
     (κ : Kernel S S) [IsMarkovKernel κ]
-    (Y : (ℕ → S) → ℝ) (hY_meas : @Measurable _ _ MeasurableSpace.pi _ Y)
-    (_hY_bdd : ∃ C : ℝ, ∀ ω, |Y ω| ≤ C) :
+    (Y : (ℕ → S) → ℝ) (hY_meas : @Measurable _ _ MeasurableSpace.pi _ Y) :
     Measurable (markovExpectation S κ Y) := by
   let K := Kernel.traj (X := fun _ : ℕ => S) (markovLiftKernel κ) 0
   let e := MeasurableEquiv.piUnique (fun _ : ↥(Finset.Iic 0) => S)
@@ -450,7 +449,6 @@ theorem integral_shiftPath_traj_eq_markovExpectation
     (μ : Measure S) [IsFiniteMeasure μ]
     (κ : Kernel S S) [IsMarkovKernel κ]
     (Y : (ℕ → S) → ℝ) (hY_meas : @Measurable _ _ MeasurableSpace.pi _ Y)
-    (_hY_bdd : ∃ C : ℝ, ∀ ω, |Y ω| ≤ C)
     (n : ℕ) (x₀ : (_i : ↥(Finset.Iic n)) → S) :
     ∫ ω, Y (shiftPath n ω) ∂(Kernel.traj (X := fun _ : ℕ => S) (markovLiftKernel κ) n x₀) =
       ∫ ω, Y ω ∂(MarkovChainPathMeasure S (Measure.dirac (x₀ ⟨n, Finset.mem_Iic.mpr le_rfl⟩)) κ) := by

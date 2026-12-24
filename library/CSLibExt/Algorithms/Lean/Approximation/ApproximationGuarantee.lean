@@ -115,11 +115,6 @@ def IsRandomizedMaxApproximation (P : OptProblem) (p : Polynomial ℕ)
     (A : List Bool × List Bool → List Bool) (α : ℝ) : Prop :=
   IsApproximation P .maximize (.randomized p A) α
 
--- The scalar comparison underlying the two maximization conventions.
-theorem maxThreshold_iff_factor {α : ℝ} (hα : 0 < α) (opt value : ℝ) :
-    (α ≤ 1 ∧ α * opt ≤ value) ↔ (1 ≤ α⁻¹ ∧ opt / α⁻¹ ≤ value) := by
-  rw [one_le_inv₀ hα, div_inv_eq_mul, mul_comm opt α]
-
 /-- A positive threshold `α` gives the same deterministic maximization guarantee as the
 reciprocal factor `α⁻¹`. The time and feasibility requirements are unchanged, and the optimum
 is never a divisor. -/

@@ -314,9 +314,11 @@ private lemma dot_site {N : ℕ} (v : Basis N) (j : Fin N) : v ⬝ᵥ siteMask j
   classical
   simp [dotProduct, siteMask, mul_ite]
 
+/-- The underlying Pauli string of either Majorana, before its complex scalar. -/
 private def stringMask {N : ℕ} (j : Fin N) (b : Bool) : Basis N :=
   prefixMask j + if b then siteMask j else 0
 
+/-- The unsigned XZ string underlying the two Jordan–Wigner Majoranas. -/
 private noncomputable def core {N : ℕ} (j : Fin N) (b : Bool) : Operator N :=
   pauliXZ (siteMask j) (stringMask j b)
 
@@ -345,35 +347,13 @@ private lemma majoranaX_core {N : ℕ} (j : Fin N) : majoranaX j = core j false 
 private lemma majoranaY_core {N : ℕ} (j : Fin N) : majoranaY j = Complex.I • core j true := by
   simp [majoranaY, core, stringMask]
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every site $j$, $a_j^2=I$.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma majoranaX_square {N : ℕ} (j : Fin N) : majoranaX j * majoranaX j = 1 := by
+/- Each first Majorana squares to the identity on the computational basis. -/
+private lemma majoranaX_square {N : ℕ} (j : Fin N) : majoranaX j * majoranaX j = 1 := by
   rw [majoranaX_core, core_square]
   simp
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every site $j$, $b_j^2=I$.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma majoranaY_square {N : ℕ} (j : Fin N) : majoranaY j * majoranaY j = 1 := by
+/- Each second Majorana squares to the identity on the computational basis. -/
+private lemma majoranaY_square {N : ℕ} (j : Fin N) : majoranaY j * majoranaY j = 1 := by
   rw [majoranaY_core, Matrix.smul_mul, Matrix.mul_smul, smul_smul, core_square]
   simp [Complex.I_mul_I]
 
@@ -402,19 +382,9 @@ theorem majoranaXY_same {N : ℕ} (j : Fin N) :
     rw [← add_assoc, mask_add_self, zero_add]
   simp [prefixMask, mask_add_self, hz]
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every site $j$, $b_ja_j=-iZ_j$.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma majoranaYX_same {N : ℕ} (j : Fin N) :
+/- On `N` qubits, for every site `j`, `b_j a_j = -i Z_j`, where
+`a_j = (∏_{r<j} Z_r) X_j`, `b_j = (∏_{r<j} Z_r) Y_j` and `Z_j` is `+1` on bit `0`. -/
+private lemma majoranaYX_same {N : ℕ} (j : Fin N) :
     majoranaY j * majoranaX j = (-Complex.I) • spinZ j := by
   unfold majoranaX majoranaY spinZ
   rw [Matrix.smul_mul, pauliXZ_mul, dot_site]
@@ -656,37 +626,15 @@ private lemma pauli_adjoint {N : ℕ} (a b : Basis N) :
   · rw [ite_eq_right (fun hh => h (hiff.mp hh)), ite_eq_right h]
     simp
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every site $j$, $a_j^\dagger=a_j$, with complex conjugate transpose.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma majoranaX_adjoint {N : ℕ} (j : Fin N) :
+/- The first Majorana is self-adjoint in the computational-basis representation. -/
+private lemma majoranaX_adjoint {N : ℕ} (j : Fin N) :
     (majoranaX j).conjTranspose = majoranaX j := by
   unfold majoranaX
   rw [pauli_adjoint, dot_site]
   simp [prefixMask]
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every site $j$, $b_j^\dagger=b_j$, with complex conjugate transpose.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma majoranaY_adjoint {N : ℕ} (j : Fin N) :
+/- The second Majorana is self-adjoint in the computational-basis representation. -/
+private lemma majoranaY_adjoint {N : ℕ} (j : Fin N) :
     (majoranaY j).conjTranspose = majoranaY j := by
   unfold majoranaY
   rw [Matrix.conjTranspose_smul, pauli_adjoint, dot_site]
@@ -716,36 +664,14 @@ theorem annihilation_adjoint {N : ℕ} (j : Fin N) :
     majoranaX_adjoint, majoranaY_adjoint]
   simp [Complex.star_def, sub_eq_add_neg]
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every site $j$, $X_j^\dagger=X_j$, with complex conjugate transpose.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma spinX_adjoint {N : ℕ} (j : Fin N) : (spinX j).conjTranspose = spinX j := by
+/- Pauli `X` is self-adjoint on the full computational basis. -/
+private lemma spinX_adjoint {N : ℕ} (j : Fin N) : (spinX j).conjTranspose = spinX j := by
   unfold spinX
   rw [pauli_adjoint]
   simp
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every site $j$, $Z_j^\dagger=Z_j$, with complex conjugate transpose.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma spinZ_adjoint {N : ℕ} (j : Fin N) : (spinZ j).conjTranspose = spinZ j := by
+/- Pauli `Z` is self-adjoint on the full computational basis. -/
+private lemma spinZ_adjoint {N : ℕ} (j : Fin N) : (spinZ j).conjTranspose = spinZ j := by
   unfold spinZ
   rw [pauli_adjoint]
   simp
@@ -1104,19 +1030,8 @@ private lemma prefix_zero (n : ℕ) : prefixMask (0 : Fin (n + 1)) = 0 := by
   funext k
   simp [prefixMask]
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every $N\geq0$, $P^2=I$.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma parity_square (N : ℕ) : parity N * parity N = 1 := by
+/- Total fermion parity squares to the identity on the full computational basis. -/
+private lemma parity_square (N : ℕ) : parity N * parity N = 1 := by
   unfold parity
   rw [pauliXZ_mul]
   simp [mask_add_self, pauli_zero]
@@ -1306,19 +1221,8 @@ theorem spin_hamiltonian_eq (n : ℕ) (J h : ℝ) :
       mul_neg_one, neg_neg]
   rw [hc]
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every site $j$, $PZ_j=Z_jP$.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma parity_spinZ {N : ℕ} (j : Fin N) :
+/- Pauli `Z` commutes with total parity. -/
+private lemma parity_spinZ {N : ℕ} (j : Fin N) :
     parity N * spinZ j = spinZ j * parity N := by
   unfold parity spinZ
   rw [pauliXZ_mul, pauliXZ_mul]
@@ -1479,38 +1383,17 @@ lemma parity_projector_square (N : ℕ) (odd : Bool) :
       Matrix.one_mul, Matrix.mul_one, parity_square]
   all_goals module
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every $N\geq0$, $P_0P_1=0$.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma parity_projectors_mul (N : ℕ) :
+/- For every natural `N`, on `N` qubits, `P₀ P₁ = 0`, where
+`P₀ = (I + P)/2`, `P₁ = (I - P)/2` and `P = ∏_{j=0}^{N-1} Z_j`. -/
+private lemma parity_projectors_mul (N : ℕ) :
     parityProjector N false * parityProjector N true = 0 := by
   simp only [parityProjector, Bool.false_eq_true, ↓reduceIte, one_smul, neg_one_smul]
   simp only [Matrix.smul_mul, Matrix.mul_smul, add_mul, mul_add, mul_neg,
     Matrix.one_mul, Matrix.mul_one, parity_square]
   module
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every $N\geq0$ and $q\in\{0,1\}$, $PP_q=(-1)^qP_q$.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma parity_projector_eigen (N : ℕ) (odd : Bool) :
+/- Total parity acts as `+1` on the even projector and `-1` on the odd projector. -/
+private lemma parity_projector_eigen (N : ℕ) (odd : Bool) :
     parity N * parityProjector N odd =
       (if odd then (-1 : ℂ) else 1) • parityProjector N odd := by
   cases odd <;>
@@ -1599,21 +1482,11 @@ theorem sector_boundary (n : ℕ) (J h : ℝ) (odd : Bool) :
   rw [hb]
   cases odd <;> simp [sub_eq_add_neg, neg_smul, smul_neg]
 
-/-- For $N\in\mathbb N$ let $B_N=(\mathbb Z/2\mathbb Z)^N$ be the computational labels and let all
-operators be complex matrices on $B_N$, with identity $I$. For a site $j$,
-$X_j|x\rangle=|x+e_j\rangle$ and $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, with bit addition modulo
-two. Put $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$, $b_j=(\prod_{r<j}Z_r)Y_j$ and
-$P=\prod_jZ_j$. For $q\in\{0,1\}$ set $P_q=(I+(-1)^qP)/2$, where $q=0$ is even fermion parity
-and $q=1$ is odd. Statements with a site label require that site to exist.
-
-For every $N=n+1\geq1$, real $J,h$ and $q\in\{0,1\}$, define
-$H=-J\sum_{j=0}^{N-2}X_jX_{j+1}-JX_{N-1}X_0-h\sum_{j=0}^{N-1}Z_j$. Then $HP_q=P_qH$, including
-the one-site self-bond and both directed bonds of the two-site ring.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10)][mbeng2024quantumIsing] supplies the spin, fermion and
-parity conventions. This finite-matrix identity is derived here. -/
-lemma hamiltonian_projector_commute (n : ℕ) (J h : ℝ) (odd : Bool) :
+/- For every natural `n`, real `J`, `h` and parity `q`, `H P_q = P_q H`
+on `n + 1` qubits, where
+`H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j`,
+`P₀ = (I + ∏_{j=0}^n Z_j)/2` and `P₁ = (I - ∏_{j=0}^n Z_j)/2`. -/
+private lemma hamiltonian_projector_commute (n : ℕ) (J h : ℝ) (odd : Bool) :
     spinHamiltonian n J h * parityProjector (n + 1) odd =
       parityProjector (n + 1) odd * spinHamiltonian n J h := by
   cases odd <;>

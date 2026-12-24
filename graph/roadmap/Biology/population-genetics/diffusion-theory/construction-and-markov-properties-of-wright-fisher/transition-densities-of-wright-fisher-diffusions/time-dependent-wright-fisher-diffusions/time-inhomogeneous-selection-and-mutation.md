@@ -12,16 +12,27 @@ Running the process on the genetic clock $A(t) = \int_0^t\nu(s)^{-1}ds$, which m
 
 ## Depends on
 
+- [Time-inhomogeneous martingale problem](../../../fixation-and-absorption-in-the-wright-fisher-dif/time-inhomogeneous-martingale-problem.md)
+- [Wright–Fisher generator with selection and two-way mutation](../../../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator.md) for the normalization $\nu\equiv 1$
+- [Hitting time from a specified starting time](hitting-time-from-a-starting-time.md) for the target $\{1\}$, starting at $t$
+- [Filtrations, stopping times and the stopped process](../../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 - [Time-changed neutral diffusion under deterministic population-size change: construction and fixation](../../../fixation-and-absorption-in-the-wright-fisher-dif/time-changed-neutral-diffusion-under-determinist.md)
 - [Fixation probability in a population of changing size](../../../fixation-and-absorption-in-the-wright-fisher-dif/fixation-probability-in-a-population-of-changing-size.md)
 
+## Proof depends on
+
+- [A visit bounds the hitting time from above](hitting-time-bound-from-membership.md): the direction from $X_T=1$ to $\tau_1\le T$.
+- [Closed preimages under continuous maps](../../../../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-iff-closed-preimages.md) and [attainment of the infimum of a nonempty closed set bounded below](least-time-in-a-closed-set.md), for the first visit.
+- [Hitting times of closed sets by continuous adapted processes](../../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md), for the stopping-time property with time measured from the start.
+- [Reduction to the selection generator at zero mutation](../../../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator-zero-zero.md)
+- [Absorption at zero](absorption-at-zero-under-constant-selection.md) and [absorption at one](absorption-at-one-under-constant-selection.md) in the case $\nu\equiv 1$, constant $\alpha$ and no mutation.
+- [Derivative of an integral with variable upper limit](../../../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md) and the [chain rule](../../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md) for the clock calculation.
+- [Deterministic clock change for the neutral generator](../../../fixation-and-absorption-in-the-wright-fisher-dif/deterministic-clock-change-for-martingale-proble.md)
+- [Moment equations for the Wright–Fisher frequency spectrum under changing population size](../../../poisson-random-field-model/frequency-spectra-and-demographic-inference/moment-equations-for-the-frequency-spectrum.md) for the constant-selection case of Evans, Shvets and Slatkin.
+
 ## Expansion
 
-1. Time-dependent drifts from selection and mutation, and the associated evolution family.
-2. The backward equation for the fixation probability by time $T$ and its boundary and terminal conditions, when both endpoints are absorbing ($\theta_1 = \theta_2 = 0$).
-3. With mutation: the probability of first hitting $1$ by time $T$, via the process stopped at $\tau_1$ and its boundary data, kept distinct from the terminal-occupancy probability $P_{x,t}(X_T = 1)$ of the unstopped process.
-4. The transformation of the selection and mutation drifts under the genetic clock.
-5. The moment equations of Evans, Shvets and Slatkin for constant selection and varying size, stated in [Moment equations for the Wright–Fisher frequency spectrum under changing population size](../../../poisson-random-field-model/frequency-spectra-and-demographic-inference/moment-equations-for-the-frequency-spectrum.md).
+Specify the hypotheses on the time-dependent coefficients for the evolution family and the change of clock with drift. Without mutation, establish absorption for varying coefficients and the backward equation with its boundary and terminal data. With mutation, give the boundary problem for first passage to $1$, keeping the behavior at $0$ distinct from stopping at $1$.
 
 ## Sources
 

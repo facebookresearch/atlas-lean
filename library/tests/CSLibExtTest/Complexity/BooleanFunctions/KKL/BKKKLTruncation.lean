@@ -69,7 +69,7 @@ example {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
     vgp_dictator_maxInfl hp0 hp1, vgp_dictator_totalInfl hp0 hp1, ← ptn_sigma_sq hp0 hp1] at h
   linarith
 
-example (p : ℝ) : ∀ S : Finset (Fin 3), 2 ≤ S.card →
+example (p : ℝ) : ∀ S : Finset (Fin 3),
     ptn_coeff p (fun ω => if (fun _ => false : ConfigSpace (Fin 3) → Bool) ω then (1 : ℝ) else 0)
       S = 0 :=
   bkt_degree1_witness p

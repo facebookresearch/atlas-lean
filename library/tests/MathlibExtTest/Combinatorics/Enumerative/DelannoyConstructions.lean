@@ -114,6 +114,31 @@ example : (genDelannoyUpper 1 2 4 : ℤ) - genDelannoyUpper 1 2 3 = 18 := by
 -- At the lower family's boundary m = n = k, the first binomial factor is always one.
 example : genDelannoyLower 3 3 3 = 8 := by decide
 
+-- The horizontal sum of the entries 8 and 18 is twice the index-zero entry 13.
+example : genDelannoyLower 1 2 2 + genDelannoyLower 1 2 3 = 26 := by
+  rw [(genDelannoyLower_relations 1 2 2 le_rfl (by decide) (by decide)).1]
+  decide
+
+-- The vertical sum of the entries 8 and 12 is the index-two entry at (3, 3).
+example : genDelannoyLower 1 2 2 + genDelannoyLower 1 3 2 = 20 := by
+  rw [(genDelannoyLower_relations 1 2 2 le_rfl (by decide) (by decide)).2.1]
+  decide
+
+-- At the boundary m = n = k, the horizontal difference 12 - 4 is twice D_1(1, 2) = 4.
+example : (genDelannoyLower 2 2 3 : ℤ) - genDelannoyLower 2 2 2 = 8 := by
+  rw [(genDelannoyLower_relations 2 2 2 (by decide) le_rfl le_rfl).2.2.1]
+  decide
+
+-- With k = 1 < n = 2, the vertical difference 8 - 4 is the index-two entry at (2, 2).
+example : (genDelannoyLower 1 2 2 : ℤ) - genDelannoyLower 1 1 2 = 4 := by
+  rw [(genDelannoyLower_relations 1 1 2 le_rfl le_rfl (by decide)).2.2.2 (by decide)]
+  decide
+
+-- At n = k the fourth identity fails: D_1(2, 1) - D_1(1, 1) = 2 - 2, but the truncated sum
+-- D_2(2, 1) is 2.
+example : (genDelannoyLower 1 2 1 : ℤ) - genDelannoyLower 1 1 1 ≠ genDelannoyLower 2 2 1 := by
+  decide
+
 -- At the first positive column, the sum of consecutive natural numbers is odd.
 example (n : ℕ) : n + (n + 1) ≡ 1 [MOD 2] := by
   simpa using choose_add_choose_succ_modEq_two n 1 le_rfl

@@ -57,3 +57,24 @@ example : ¬ ∃ π, IsMMsBalanceDistribution 2 6 3 π := by
     (by norm_num) (by norm_num)
   rw [h.1]
   norm_num
+
+-- One server with no arrivals: a balance distribution exists, and it is the point mass at zero.
+example : ∃ π : ℕ → ℝ, ((∀ n, 0 ≤ π n) ∧ HasSum π 1 ∧ ∀ n, 0 * π n = 2 * π (n + 1)) ∧
+    π 0 = 1 ∧ ∀ n, π (n + 1) = 0 := by
+  have h := mm1_balance_distribution (arrival := 0) (service := 2) le_rfl (by norm_num)
+  obtain ⟨π, hπ⟩ := h.1.mpr (by norm_num)
+  refine ⟨π, hπ, ?_, fun n ↦ ?_⟩
+  · simpa using h.2 π hπ 0
+  · simpa using h.2 π hπ (n + 1)
+
+-- One server at half load: the masses are `(1 / 2) ^ (n + 1)`.
+example (π : ℕ → ℝ) (hπ : (∀ n, 0 ≤ π n) ∧ HasSum π 1 ∧ ∀ n, 1 * π n = 2 * π (n + 1))
+    (n : ℕ) : π n = (1 / 2) ^ (n + 1) := by
+  rw [(mm1_balance_distribution (arrival := 1) (service := 2) (by norm_num)
+    (by norm_num)).2 π hπ n]
+  ring
+
+-- One server at capacity, `λ = μ`: no balance distribution exists.
+example : ¬ ∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧ HasSum π 1 ∧ ∀ n, 3 * π n = 3 * π (n + 1) := by
+  rw [(mm1_balance_distribution (arrival := 3) (service := 3) (by norm_num) (by norm_num)).1]
+  exact lt_irrefl 3

@@ -32,7 +32,7 @@ $$
 Contact tracing enters through $\alpha_u$ (traced exposed moved to quarantine) and $\sigma_a$
 (detected asymptomatic cases moved to isolation); $\theta_j \in [0,1]$ is the residual
 susceptibility of quarantined susceptibles and $\psi_q$ the rate at which they are released. The
-model has a line of disease-free equilibria $(S_u(0), 0, \dots, 0)$.
+model has a line of disease-free equilibria $(S_u(0), 0, \dots, 0)$ for $S_u(0) > 0$ (which holds for every parameter tuple $P$ without requiring the epidemiological admissibility inequalities).
 
 ## Expansion
 
@@ -43,6 +43,8 @@ $\lambda S_u$. Face masks act on both acquisition and onward transmission and ar
 single factor $1 - \epsilon_M c_M$ multiplying $\beta$, while social distancing lowers $\beta$
 itself. There is no birth, death from other causes or waning immunity, so the system is of
 Kermack–McKendrick type and admits final-size relations.
+
+Ngonghala et al. (2020) assume epidemiological admissibility inequalities on the parameters; the more general statement for every parameter tuple $P$ is derived here.
 
 ## Sources
 

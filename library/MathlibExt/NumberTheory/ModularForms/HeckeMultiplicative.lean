@@ -160,12 +160,6 @@ theorem exists_mul_coprime {N n₀ : ℕ} (hn₀ : n₀ ≠ 0) :
     exact Nat.Coprime.pow_left _
       ((Nat.Prime.coprime_iff_not_dvd (Nat.prime_of_mem_primeFactors hp.1)).2 hp.2)
 
--- A number prime to `N` is prime to every `m` whose prime factors divide `N`.
-theorem coprime_of_coprime {N m n : ℕ} (hm : ∀ p : ℕ, p.Prime → p ∣ m → p ∣ N)
-    (hn : n.Coprime N) : n.Coprime m :=
-  Nat.coprime_of_dvd fun p hp hpn hpm ↦
-    (Nat.Prime.coprime_iff_not_dvd hp).1 (Nat.Coprime.coprime_dvd_left hpn hn) (hm p hp hpm)
-
 /-- **Hecke eigenvalues make the coefficients multiplicative.** Let `c : ℕ → R` satisfy
 `c (p n) + b p · c (n / p) = a p · c n` for every prime `p ∤ N` and every `n`, where `c (n / p)` is
 read as `0` when `p ∤ n` (`IsHeckeRec a b N c`), as the `q`-coefficients of an eigenvector of the
@@ -186,7 +180,8 @@ theorem exists_mul_eq_mul_heckeMult {N : ℕ} {c : ℕ → R} (hc : IsHeckeRec a
       ∀ n : ℕ, n ≠ 0 → n.Coprime N → c (m * n) = c m * heckeMult a b n := by
   obtain ⟨m, n', rfl, hm, hn'⟩ := exists_mul_coprime (N := N) hn₀
   have hall : ∀ n : ℕ, n ≠ 0 → n.Coprime N → c (m * n) = c m * heckeMult a b n :=
-    fun n hn hnN ↦ mul_eq_mul_heckeMult hc m n hn hnN (coprime_of_coprime hm hnN)
+    fun n hn hnN ↦ mul_eq_mul_heckeMult hc m n hn hnN (Nat.coprime_of_dvd fun p hp hpn hpm ↦
+      (Nat.Prime.coprime_iff_not_dvd hp).1 (Nat.Coprime.coprime_dvd_left hpn hnN) (hm p hp hpm))
   refine ⟨m, left_ne_zero_of_mul hn₀, fun h ↦ hc₀ ?_, hm, hall⟩
   rw [hall n' (right_ne_zero_of_mul hn₀) hn', h, zero_mul]
 

@@ -17,3 +17,6 @@ Fixed-point arithmetic, truncation, comparison and sign tests on additive shares
 - [Query-independent preprocessing for secret-shared linear layers](preprocessed-linear-layer-shares.md)
 - [Affine evaluation on encrypted vectors](affine-evaluation-on-encrypted-vectors.md)
 - [Reconstruction of preprocessed linear-layer shares](linear-layer-share-reconstruction.md)
+- [Ideal sum-of-uniforms output law of PRandInt](prandint-ideal-sum-law.md)
+- [Statistical distance bound for a bounded uniform mask](bounded-uniform-additive-masking.md)
+- [Statistical distance bound for the ideal split truncation mask](split-mask-additive-hiding.md)

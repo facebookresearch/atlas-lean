@@ -903,20 +903,25 @@ private theorem measurable_maruyamaAbove (σ x : ℝ) : Measurable (maruyamaAbov
   unfold maruyamaAbove
   split_ifs <;> fun_prop
 
-/-- `Ψ₁` is integrable on `[0, x]` (it is bounded by `2`). -/
-theorem intervalIntegrable_maruyamaBelow (σ : ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
-    IntervalIntegrable (maruyamaBelow σ) volume 0 x := by
-  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hx.1]
-  refine Measure.integrableOn_of_bounded (M := 2) measure_Ioc_lt_top.ne
-    (measurable_maruyamaBelow σ).aestronglyMeasurable
-    (ae_restrict_of_forall_mem measurableSet_Ioc fun z hz => ?_)
-  rcases (hz.2.trans hx.2).eq_or_lt with rfl | hz1
+/-- `‖Ψ₁(z)‖ ≤ 2` for every `σ` and every `z ∈ (0, 1]`. -/
+private theorem norm_maruyamaBelow_le_two (σ : ℝ) {z : ℝ} (hz : z ∈ Ioc (0 : ℝ) 1) :
+    ‖maruyamaBelow σ z‖ ≤ 2 := by
+  rcases hz.2.eq_or_lt with rfl | hz1
   · exact maruyamaBelow_one_le σ
   have hz' : z ∈ Ioo (0 : ℝ) 1 := ⟨hz.1, hz1⟩
   rw [Real.norm_of_nonneg (maruyamaBelow_pos σ hz').le]
   rcases eq_or_ne σ 0 with rfl | hσ
   · simp [maruyamaBelow]
   · exact (maruyamaBelow_lt hσ hz').le.trans (by simp [maruyamaBelow])
+
+/-- `Ψ₁` is integrable on `[0, x]` (it is bounded by `2`). -/
+theorem intervalIntegrable_maruyamaBelow (σ : ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
+    IntervalIntegrable (maruyamaBelow σ) volume 0 x := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hx.1]
+  exact Measure.integrableOn_of_bounded (M := 2) measure_Ioc_lt_top.ne
+    (measurable_maruyamaBelow σ).aestronglyMeasurable
+    (ae_restrict_of_forall_mem measurableSet_Ioc fun z hz =>
+      norm_maruyamaBelow_le_two σ ⟨hz.1, hz.2.trans hx.2⟩)
 
 /-- `Ψ₂` is integrable on `[x, 1]` for `x ∈ (0, 1)` (it is bounded by `2 / (1 - x)`). -/
 theorem intervalIntegrable_maruyamaAbove (σ : ℝ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
@@ -953,23 +958,30 @@ theorem meanAge_neg (σ : ℝ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) : meanAge 
     · simp
     · exact maruyamaAbove_neg σ hx ⟨hx.1.trans hz.1, hz1⟩
 
+/-- For `x ∈ (0, 1)`: if `Ψ₁` for `τ` is strictly below `Ψ₁` for `σ` on `(0, x)`, and `Ψ₂` for `τ`
+is strictly below `Ψ₂` for `σ` on `(x, 1)`, then `meanAge τ x < meanAge σ x`. -/
+private theorem meanAge_lt_of_forall_lt {σ τ x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1)
+    (hB : ∀ z ∈ Ioo 0 x, maruyamaBelow τ z < maruyamaBelow σ z)
+    (hA : ∀ z ∈ Ioo x 1, maruyamaAbove τ x z < maruyamaAbove σ x z) :
+    meanAge τ x < meanAge σ x := by
+  have hb (s : ℝ) := intervalIntegrable_maruyamaBelow s (Ioo_subset_Icc_self hx)
+  have ha (s : ℝ) := intervalIntegrable_maruyamaAbove s hx
+  have I1 := intervalIntegral.intervalIntegral_pos_of_pos_on ((hb σ).sub (hb τ))
+    (fun z hz => sub_pos.2 (hB z hz)) hx.1
+  have I2 := intervalIntegral.intervalIntegral_pos_of_pos_on ((ha σ).sub (ha τ))
+    (fun z hz => sub_pos.2 (hA z hz)) hx.2
+  rw [intervalIntegral.integral_sub (hb σ) (hb τ)] at I1
+  rw [intervalIntegral.integral_sub (ha σ) (ha τ)] at I2
+  unfold meanAge
+  linarith
+
 /-- **The Maruyama effect (Kiezun et al. 2013).** For `σ ≠ 0` and `x ∈ (0, 1)`, an allele under
 selection, advantageous or deleterious, is on average strictly younger than a neutral allele at
 the same frequency. -/
 theorem meanAge_lt {σ x : ℝ} (hσ : σ ≠ 0) (hx : x ∈ Ioo (0 : ℝ) 1) :
-    meanAge σ x < meanAge 0 x := by
-  have hb0 := intervalIntegrable_maruyamaBelow 0 (Ioo_subset_Icc_self hx)
-  have hbσ := intervalIntegrable_maruyamaBelow σ (Ioo_subset_Icc_self hx)
-  have ha0 := intervalIntegrable_maruyamaAbove 0 hx
-  have haσ := intervalIntegrable_maruyamaAbove σ hx
-  have I1 := intervalIntegral.intervalIntegral_pos_of_pos_on (hb0.sub hbσ)
-    (fun z hz => sub_pos.2 (maruyamaBelow_lt hσ ⟨hz.1, hz.2.trans hx.2⟩)) hx.1
-  have I2 := intervalIntegral.intervalIntegral_pos_of_pos_on (ha0.sub haσ)
-    (fun z hz => sub_pos.2 (maruyamaAbove_lt hσ hx.1 hz.1 hz.2)) hx.2
-  rw [intervalIntegral.integral_sub hb0 hbσ] at I1
-  rw [intervalIntegral.integral_sub ha0 haσ] at I2
-  unfold meanAge
-  linarith
+    meanAge σ x < meanAge 0 x :=
+  meanAge_lt_of_forall_lt hx (fun _ hz => maruyamaBelow_lt hσ ⟨hz.1, hz.2.trans hx.2⟩)
+    (fun _ hz => maruyamaAbove_lt hσ hx.1 hz.1 hz.2)
 
 /-- Mean value bound `u(z) ≤ z u'(z) e^{2|σ|}` for `z ∈ (0, 1]`. -/
 private theorem kimuraFixation_le_mul (σ : ℝ) {z : ℝ} (hz : z ∈ Ioc (0 : ℝ) 1) :
@@ -1070,14 +1082,6 @@ theorem tendsto_integral_ageDensity (σ : ℝ) {x : ℝ} (hx : x ∈ Ioo (0 : �
       intro z hz
       rw [uIoc_of_le hp.1.le] at hz
       exact norm_ageDensity_le σ hz.1 hz.2 hpx.le hx.2 (hz.2.trans hp2)
-    have hbnd1 : ∀ z ∈ uIoc (0 : ℝ) p, ‖maruyamaBelow σ z‖ ≤ 2 := by
-      intro z hz
-      rw [uIoc_of_le hp.1.le] at hz
-      have hz' : z ∈ Ioo (0 : ℝ) 1 := ⟨hz.1, hz.2.trans_lt (hpx.trans hx.2)⟩
-      rw [Real.norm_of_nonneg (maruyamaBelow_pos σ hz').le]
-      rcases eq_or_ne σ 0 with rfl | hσ
-      · simp [maruyamaBelow]
-      · exact (maruyamaBelow_lt hσ hz').le.trans (by simp [maruyamaBelow])
     have hmeas : Measurable fun z => ageDensity σ p x z := by
       unfold ageDensity selectionGreen
       have := continuous_kimuraFixation σ
@@ -1104,14 +1108,15 @@ theorem tendsto_integral_ageDensity (σ : ℝ) {x : ℝ} (hx : x ∈ Ioo (0 : �
       (intervalIntegral.integral_congr_uIoo heq1).symm
     have e2 : ∫ z in x..1, ageDensity σ p x z = ∫ z in x..1, maruyamaAbove σ x z :=
       (intervalIntegral.integral_congr_uIoo heq2).symm
-    have hb0 : IntervalIntegrable (maruyamaBelow σ) volume 0 p :=
-      hb.mono_set (by
-        rw [uIcc_of_le hx.1.le, uIcc_of_le hp.1.le]; exact Icc_subset_Icc le_rfl hpx.le)
+    have hb0 := intervalIntegrable_maruyamaBelow σ ⟨hp.1.le, (hpx.trans hx.2).le⟩
     rw [← intervalIntegral.integral_add_adjacent_intervals (hi0.trans hi1) hi2,
       ← intervalIntegral.integral_add_adjacent_intervals hi0 hi1, e1, e2, meanAge,
       ← intervalIntegral.integral_add_adjacent_intervals hb0 hb']
     have n1 := intervalIntegral.norm_integral_le_of_norm_le_const hbnd
-    have n2 := intervalIntegral.norm_integral_le_of_norm_le_const hbnd1
+    have n2 : ‖∫ z in (0 : ℝ)..p, maruyamaBelow σ z‖ ≤ 2 * |p - 0| :=
+      intervalIntegral.norm_integral_le_of_norm_le_const fun z hz => by
+        rw [uIoc_of_le hp.1.le] at hz
+        exact norm_maruyamaBelow_le_two σ ⟨hz.1, hz.2.trans (hpx.trans hx.2).le⟩
     rw [sub_zero, abs_of_pos hp.1] at n1 n2
     calc ‖(∫ z in (0 : ℝ)..p, ageDensity σ p x z) + (∫ z in p..x, maruyamaBelow σ z) +
           (∫ z in x..1, maruyamaAbove σ x z) - ((∫ z in (0 : ℝ)..p, maruyamaBelow σ z) +
@@ -1290,19 +1295,10 @@ theorem maruyamaAbove_lt_of_lt {σ τ x z : ℝ} (hσ : 0 ≤ σ) (hστ : σ < 
 strictly decreasing in `σ ≥ 0`. Kiezun et al. (2013, Figure 1b) show this numerically from the
 closed forms; here it is proved. -/
 theorem meanAge_lt_meanAge_of_lt {σ τ x : ℝ} (hσ : 0 ≤ σ) (hστ : σ < τ)
-    (hx : x ∈ Ioo (0 : ℝ) 1) : meanAge τ x < meanAge σ x := by
-  have hbσ := intervalIntegrable_maruyamaBelow σ (Ioo_subset_Icc_self hx)
-  have hbτ := intervalIntegrable_maruyamaBelow τ (Ioo_subset_Icc_self hx)
-  have haσ := intervalIntegrable_maruyamaAbove σ hx
-  have haτ := intervalIntegrable_maruyamaAbove τ hx
-  have I1 := intervalIntegral.intervalIntegral_pos_of_pos_on (hbσ.sub hbτ)
-    (fun z hz => sub_pos.2 (maruyamaBelow_lt_of_lt hσ hστ ⟨hz.1, hz.2.trans hx.2⟩)) hx.1
-  have I2 := intervalIntegral.intervalIntegral_pos_of_pos_on (haσ.sub haτ)
-    (fun z hz => sub_pos.2 (maruyamaAbove_lt_of_lt hσ hστ hx.1 hz.1 hz.2)) hx.2
-  rw [intervalIntegral.integral_sub hbσ hbτ] at I1
-  rw [intervalIntegral.integral_sub haσ haτ] at I2
-  unfold meanAge
-  linarith
+    (hx : x ∈ Ioo (0 : ℝ) 1) : meanAge τ x < meanAge σ x :=
+  meanAge_lt_of_forall_lt hx
+    (fun _ hz => maruyamaBelow_lt_of_lt hσ hστ ⟨hz.1, hz.2.trans hx.2⟩)
+    (fun _ hz => maruyamaAbove_lt_of_lt hσ hστ hx.1 hz.1 hz.2)
 
 /-- **Stronger selection, younger alleles**, for either sign of selection: if `|σ| < |τ|` then
 an allele at frequency `x ∈ (0, 1)` under selection `τ` is on average strictly younger than one

@@ -159,10 +159,6 @@ lemma integrable_exp_logFitness (ν : Measure ℝ) [IsFiniteMeasure ν] :
         rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _), fitness]
     _ ≤ 1 := P.fitness_le_one x
 
-theorem integral_fitness_pos (ν : Measure ℝ) [IsProbabilityMeasure ν] :
-    0 < ∫ x, P.fitness x ∂ν :=
-  integral_exp_pos (P.integrable_exp_logFitness ν)
-
 theorem isProbabilityMeasure_select (ν : Measure ℝ) [IsProbabilityMeasure ν] :
     IsProbabilityMeasure (P.select ν) :=
   isProbabilityMeasure_tilted (P.integrable_exp_logFitness ν)

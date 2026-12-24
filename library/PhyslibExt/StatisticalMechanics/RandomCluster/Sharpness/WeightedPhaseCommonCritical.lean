@@ -91,7 +91,7 @@ private lemma boxMultiOpenEvent_preimage_eq_generic (N m : Nat) (hNm : N <= m)
     ocd_innerRestrict (flc_incl (box_mono d hNm)) ⁻¹' cdc_boxMultiOpenEvent N t =
       med_genericMultiOpenEvent (t.image (innerEdgeLE d hNm)) := by
   rw [med_boxMultiOpenEvent_eq N t]
-  exact ocd_innerRestrict_preimage_multiOpenEvent (flc_incl_injective (box_mono d hNm)) t
+  exact ocd_innerRestrict_preimage_multiOpenEvent (ιV := flc_incl (box_mono d hNm)) t
 
 lemma weightedPhaseFiniteMeasure_relabel
     {P : Type*}
@@ -217,7 +217,7 @@ private lemma wiredMultiMassProb_le_of_subset
     (A := A) (fmu_multiOpen_isIncreasing _)
   have hpre : ocd_innerRestrict iota ⁻¹' A =
       med_genericMultiOpenEvent (E.image (ocd_innerEdge iota)) :=
-    ocd_innerRestrict_preimage_multiOpenEvent (flc_incl_injective hsub) E
+    ocd_innerRestrict_preimage_multiOpenEvent (ιV := iota) E
   rw [hpre] at hdom
   exact hdom
 

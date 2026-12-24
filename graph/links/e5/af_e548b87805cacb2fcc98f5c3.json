@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/phase-field-models-of-tumor-growth/cell-rate.md"}], "id": "af_e548b87805cacb2fcc98f5c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationDynamics.MultiphaseTumourNutrient.Model.cellRate"}}]}

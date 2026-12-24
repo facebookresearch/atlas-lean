@@ -12,3 +12,7 @@ The circle fitted to a smooth plane curve at a point measures its bending there,
 - [Length of the curvature-center path](curvature-center-path-length.md)
 - [Strict nesting of osculating discs](strictly-nested-osculating-discs.md)
 - [Positive strictly monotone curvature implies injectivity](positive-monotone-curvature-injectivity.md)
+- [A line at one-sided contact is tangent](one-sided-line-contact.md)
+- [A prescribed tangent direction selects an exposed face](convex-tangent-fibers.md)
+- [An unbounded convex boundary turns by at most half a revolution](unbounded-convex-boundary-turn.md)
+- [A simple arc on one side of its chord bends toward it somewhere](simple-arc-lens-lemma.md)

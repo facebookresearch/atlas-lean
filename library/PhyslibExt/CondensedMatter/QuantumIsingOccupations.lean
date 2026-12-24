@@ -165,20 +165,8 @@ theorem number_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (number J h odd k).conjTranspose = number J h odd k := by
   simp only [number, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-
-For every label $k$, $F_k^\dagger=F_k$.
-
-Source: derived here. -/
-lemma modeFlip_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
+/- The canonical flip is Hermitian. -/
+private lemma modeFlip_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (modeFlip J h odd k).conjTranspose = modeFlip J h odd k := by
   simp only [modeFlip, Matrix.conjTranspose_add, Matrix.conjTranspose_conjTranspose, add_comm]
 
@@ -257,20 +245,8 @@ theorem number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
   · exact (creation_number_commute J h odd k l hkl).mul_left
       (annihilation_number_commute J h odd k l hkl)
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-
-For distinct labels $k\ne l$, $F_kn_l=n_lF_k$.
-
-Source: derived here. -/
-lemma modeFlip_number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
+/- A mode flip preserves every other occupation. -/
+private lemma modeFlip_number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     (hkl : k ≠ l) : Commute (modeFlip J h odd k) (number J h odd l) :=
   (annihilation_number_commute J h odd k l hkl).add_left
     (creation_number_commute J h odd k l hkl)
@@ -356,21 +332,8 @@ Source: defined here. -/
 noncomputable def selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) : Operator N :=
   if b then number J h odd k else vacancy J h odd k
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
-
-For every label $k$ and bit $b$, $S_k(b)^2=S_k(b)$.
-
-Source: derived here. -/
-lemma selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+/- Every choice is an idempotent projection. -/
+private lemma selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b * selected J h odd k b = selected J h odd k b := by
   cases b
   · change (1 - number J h odd k) * (1 - number J h odd k) = 1 - number J h odd k
@@ -380,21 +343,8 @@ lemma selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
       _ = _ := by rw [number_idempotent]; simp
   · exact number_idempotent J h odd k
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
-
-For every label $k$ and bit $b$, $S_k(b)+S_k(1-b)=I$.
-
-Source: derived here. -/
-lemma selected_add_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+/- Occupancy and vacancy exhaust the mode. -/
+private lemma selected_add_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b + selected J h odd k (!b) = 1 := by
   cases b <;> dsimp [selected, vacancy] <;> noncomm_ring
 
@@ -454,21 +404,8 @@ lemma modeFlip_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
       _ = _ := by dsimp [vacancy]; noncomm_ring
   · exact modeFlip_number J h odd k
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
-
-For distinct labels $k\ne l$ and any bit $b$, $F_kS_l(b)=S_l(b)F_k$.
-
-Source: derived here. -/
-lemma modeFlip_selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
+/- A canonical flip commutes with the projections of every other mode. -/
+private lemma modeFlip_selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     (hkl : k ≠ l) (b : Bool) :
     Commute (modeFlip J h odd k) (selected J h odd l b) := by
   have hc := (modeFlip_number_commute J h odd k l hkl).eq
@@ -503,23 +440,6 @@ noncomputable def occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod
   s.noncommProd (fun k => selected J h odd k (config k))
     (fun k _ l _ _ => selected_commute J h odd k l (config k) (config l))
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
-For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
-put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
-Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
-
-For every configuration $\sigma$, $P_{\varnothing,\sigma}=I$.
-
-Source: derived here. -/
 @[simp]
 lemma occupationProjector_empty (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     occupationProjector J h odd ∅ config = 1 := by rfl
@@ -547,47 +467,15 @@ lemma occupationProjector_insert (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
       selected J h odd k (config k) * occupationProjector J h odd s config := by
   exact Finset.noncommProd_insert_of_notMem _ _ _ _ hk
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
-For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
-put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
-Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
-
-For every label $k$ and bit $b$, $S_k(b)P_{s,\sigma}=P_{s,\sigma}S_k(b)$.
-
-Source: derived here. -/
-lemma selected_occupationProjector_commute (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
+/- Each selected mode commutes with every joint projection. -/
+private lemma selected_occupationProjector_commute (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (b : Bool) (config : ZMod N → Bool) :
     Commute (selected J h odd k b) (occupationProjector J h odd s config) := by
   exact Finset.noncommProd_commute _ _ _ _
     (fun l _ => selected_commute J h odd k l b (config l))
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
-For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
-put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
-Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
-
-If $k\notin s$, then $F_kP_{s,\sigma}=P_{s,\sigma}F_k$.
-
-Source: derived here. -/
-lemma modeFlip_occupationProjector_commute (J h : ℝ) (odd : Bool)
+/- A flip outside the selected subset preserves its joint projection. -/
+private lemma modeFlip_occupationProjector_commute (J h : ℝ) (odd : Bool)
     (s : Finset (ZMod N)) (k : ZMod N) (hk : k ∉ s) (config : ZMod N → Bool) :
     Commute (modeFlip J h odd k) (occupationProjector J h odd s config) := by
   exact Finset.noncommProd_commute _ _ _ _
@@ -686,21 +574,8 @@ theorem occupationProjector_full_trace (J h : ℝ) (odd : Bool) (config : ZMod N
 
 /-! ## C. Orthogonality, rank and resolution of the identity -/
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
-
-For every label $k$ and bit $b$, $S_k(b)^\dagger=S_k(b)$.
-
-Source: derived here. -/
-lemma selected_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+/- Each selected occupation is Hermitian. -/
+private lemma selected_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     (selected J h odd k b).conjTranspose = selected J h odd k b := by
   cases b
   · change (1 - number J h odd k).conjTranspose = 1 - number J h odd k
@@ -798,21 +673,8 @@ theorem occupationProjector_full_ne_zero (J h : ℝ) (odd : Bool) (config : ZMod
   exact zero_ne_one ht
 
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
-
-For every label $k$ and bit $b$, $n_kS_k(b)=S_k(b)$ if $b=1$ and $n_kS_k(b)=0$ if $b=0$.
-
-Source: derived here. -/
-lemma number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+/- The number projection extracts the bit encoded by a selected mode projection. -/
+private lemma number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     number J h odd k * selected J h odd k b =
       if b then selected J h odd k b else 0 := by
   cases b
@@ -820,24 +682,8 @@ lemma number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     rw [mul_sub, mul_one, number_idempotent, sub_self]
   · exact number_idempotent J h odd k
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
-For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
-put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
-Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
-
-If $k\in s$, then $S_k(\sigma_k)P_{s\setminus\{k\},\sigma}=P_{s,\sigma}$.
-
-Source: derived here. -/
-lemma selected_mul_occupationProjector_erase (J h : ℝ) (odd : Bool)
+/- Extract one occupied or vacant factor from a joint projection. -/
+private lemma selected_mul_occupationProjector_erase (J h : ℝ) (odd : Bool)
     (s : Finset (ZMod N)) (k : ZMod N) (hk : k ∈ s) (config : ZMod N → Bool) :
     selected J h odd k (config k) * occupationProjector J h odd (s.erase k) config =
       occupationProjector J h odd s config := by
@@ -870,21 +716,8 @@ theorem number_occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N)
     ← Matrix.mul_assoc, number_selected]
   cases config k <;> simp
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
-
-For every label $k$ and bit $b$, $S_k(b)S_k(1-b)=0$.
-
-Source: derived here. -/
-lemma selected_mul_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+/- Complementary selected projections annihilate one another. -/
+private lemma selected_mul_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b * selected J h odd k (!b) = 0 := by
   have hc := selected_add_complement J h odd k b
   have he : selected J h odd k (!b) = 1 - selected J h odd k b :=

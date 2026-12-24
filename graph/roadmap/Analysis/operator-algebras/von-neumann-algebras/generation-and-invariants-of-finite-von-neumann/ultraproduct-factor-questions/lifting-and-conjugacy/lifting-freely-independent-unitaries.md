@@ -10,7 +10,7 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 ## Definitions and scope
 
-Use [Finite-order independence and lifting unitaries](../independence-and-lifting-conventions.md).
+Use [independence of unitaries](../independence-of-unitaries.md) and the quantifier conventions for [coordinatewise independent lifts](../coordinatewise-independent-lifts.md).
 
 **Editorial setting.** Read the ambient algebras as II$_1$ factors in this topic. The individual source question leaves that type implicit; no result is asserted here for all tracial von Neumann algebras.
 
@@ -21,7 +21,9 @@ No separability or finiteness hypotheses beyond those in the question are assume
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
-- [Finite-order independence and lifting unitaries](../independence-and-lifting-conventions.md)
+- [Independence of unitaries](../independence-of-unitaries.md)
+- [Unitary lifts in a tracial ultraproduct](../unitary-lifts.md)
+- [Coordinatewise independent lifts](../coordinatewise-independent-lifts.md)
 
 ## Proof depends on
 

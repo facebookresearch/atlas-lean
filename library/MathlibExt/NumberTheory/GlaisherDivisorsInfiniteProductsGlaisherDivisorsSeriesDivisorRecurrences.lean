@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
+public import MathlibExt.NumberTheory.SquareRepresentationCongruences
 import Mathlib.Algebra.Ring.Int.Parity
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.RingTheory.PowerSeries.WellKnown
@@ -202,7 +203,8 @@ private lemma alternating_cofactor_eq_odd_divisors (n : ℕ) : dG n = dB n := by
   have h := even_divisors_eq_twice_even_cofactors n
   linarith
 
-private lemma square_coeff_count (n : ℕ) : coeff n squareThetaSeries =
+/-- The square theta coefficient counts all integer square roots, without an interval bound. -/
+public theorem coeff_squareThetaSeries_eq_ncard (n : ℕ) : coeff n squareThetaSeries =
     ((Set.ncard {k : ℤ | k ^ 2 = (n : ℤ)} : ℕ) : ℤ) := by
   have hs : {k : ℤ | k ^ 2 = (n : ℤ)} =
       ↑((Icc (-(n : ℤ)) n).filter (fun k : ℤ ↦ k ^ 2 = (n : ℤ))) := by
@@ -364,8 +366,8 @@ public theorem glaisher_divisors_series_divisor_recurrences (n : ℕ) :
         overpartitionOdd_square_recurrence.theta_mul_rescale_genFun
     have h := (series_divisor_calculus (rescale (-1 : ℤ) O)
       (fun i ↦ (-1 : ℤ) ^ i * (2 * (dD i))) hR).1 squareThetaSeries hInvR n
-    simpa only [square_coeff_count, pow_succ, mul_neg_one, neg_mul, neg_neg, mul_assoc]
-      using h
+    simpa only [coeff_squareThetaSeries_eq_ncard, pow_succ, mul_neg_one, neg_mul, neg_neg,
+      mul_assoc] using h
   · let f (k : ℕ) := k * (k + 1) / 2
     let T : ℤ⟦X⟧ := PowerSeries.mk fun i ↦ (Set.ncard {k : ℕ | f k = i} : ℤ)
     let S : ℤ⟦X⟧ := PowerSeries.mk fun i ↦ (-1 : ℤ) ^ i * (Set.ncard {k : ℕ | f k = i} : ℤ)

@@ -33,7 +33,7 @@ example : (fun x : ℕ => ∑ l ∈ Icc 1 x,
     fun x : ℕ => alternatingZeta 3 ^ 2 * (x : ℝ) ^ 7 * Real.log x ^ 2 / 448 := by
   have h := (sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     (α := 2) (m := 2) (p := 3) (q := 3) (y := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).1
+    (by decide) (by decide) (by decide)).1
   norm_num [Nat.factorial] at h
   simpa only [one_div] using h
 
@@ -43,7 +43,7 @@ example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => Nat.nth Nat.Prime
     fun x : ℕ => alternatingZeta 3 ^ 2 * (x : ℝ) ^ 7 / (448 * Real.log x ^ 5) := by
   have h := (sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     (α := 2) (m := 2) (p := 3) (q := 3) (y := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).2.1
+    (by decide) (by decide) (by decide)).2.1
   norm_num [Nat.factorial] at h
   simpa only [one_div] using h
 
@@ -53,7 +53,7 @@ example : (fun x : ℕ => ∑ l ∈ Icc 1 x,
     fun x : ℕ => (x : ℝ) ^ 5 * Real.log x ^ 4 / 80 := by
   have h := (sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     (α := 2) (m := 2) (p := 3) (q := 3) (y := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).2.2.1
+    (by decide) (by decide) (by decide)).2.2.1
   norm_num [Nat.factorial] at h
   simpa only [one_div] using h
 
@@ -63,7 +63,7 @@ example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => Nat.nth Nat.Prime
     fun x : ℕ => (x : ℝ) ^ 5 / (80 * Real.log x) := by
   have h := (sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     (α := 2) (m := 2) (p := 3) (q := 3) (y := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).2.2.2.1
+    (by decide) (by decide) (by decide)).2.2.2.1
   norm_num [Nat.factorial] at h
   simpa only [one_div] using h
 
@@ -75,7 +75,7 @@ example : (fun x : ℕ => ∑ l ∈ Icc 1 x,
       (x : ℝ) ^ 5 * Real.log x ^ 2 / 20 := by
   have h := (sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     (α := 2) (m := 2) (p := 3) (q := 3) (y := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).2.2.2.2.1
+    (by decide) (by decide) (by decide)).2.2.2.2.1
   norm_num [Nat.factorial] at h
   simpa only [one_div] using h
 
@@ -87,7 +87,7 @@ example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => Nat.nth Nat.Prime
       (x : ℝ) ^ 5 / (20 * Real.log x ^ 3) := by
   have h := (sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     (α := 2) (m := 2) (p := 3) (q := 3) (y := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).2.2.2.2.2.1
+    (by decide) (by decide) (by decide)).2.2.2.2.2.1
   norm_num [Nat.factorial] at h
   simpa only [one_div] using h
 
@@ -98,7 +98,7 @@ example : (fun x : ℕ => ∑ l ∈ Icc 1 x,
       (x : ℝ) ^ 5 * Real.log x ^ 2 / 20 := by
   have h := (sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     (α := 2) (m := 2) (p := 3) (q := 3) (y := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).2.2.2.2.2.2.1
+    (by decide) (by decide) (by decide)).2.2.2.2.2.2.1
   norm_num [Nat.factorial] at h
   simpa only [one_div] using h
 
@@ -109,7 +109,7 @@ example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => Nat.nth Nat.Prime
       (x : ℝ) ^ 5 / (20 * Real.log x ^ 3) := by
   have h := (sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     (α := 2) (m := 2) (p := 3) (q := 3) (y := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).2.2.2.2.2.2.2
+    (by decide) (by decide) (by decide)).2.2.2.2.2.2.2
   norm_num [Nat.factorial] at h
   simpa only [one_div] using h
 
@@ -120,7 +120,7 @@ example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter
     fun x : ℕ => (x : ℝ) ^ 3 / (12 * Real.log x ^ (-1 : ℤ)) := by
   have h := (sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     (α := 2) (m := 2) (p := 3) (q := 3) (y := 1)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).2.2.2.1
+    (by decide) (by decide) (by decide)).2.2.2.1
   norm_num [Nat.factorial] at h
   simpa only [zpow_neg_one] using h
 

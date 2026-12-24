@@ -365,11 +365,8 @@ cancels the first stage's added noise, the chain's noise factor is not
 lemma noiseFactor_twoStageOutput_anticorrelated_ne {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} (kB T0 B G1 G2 F1 F2 : ℝ) (hkB : 0 < kB)
     (hT0 : 0 < T0) (hB : 0 < B) (hG1 : 0 < G1) (hG2 : 0 < G2) (hF1 : 1 < F1)
-    (hF2 : 1 ≤ F2) (X₀ W₁ : Ω → ℝ) (hX₀ : MemLp X₀ 2 μ) (hW₁ : MemLp W₁ 2 μ)
-    (h₀₁ : cov[X₀, W₁; μ] = 0) (hN₀ : Var[X₀; μ] = thermalNoisePower kB T0 B)
-    (hN₁ : Var[W₁; μ] = addedNoisePower G1 F1 (thermalNoisePower kB T0 B))
-    (hN₂ : Var[fun ω => -(Real.sqrt G2 * W₁ ω); μ] =
-      addedNoisePower G2 F2 (thermalNoisePower kB T0 B)) :
+    (hF2 : 1 ≤ F2) (X₀ W₁ : Ω → ℝ)
+    (hN₀ : Var[X₀; μ] = thermalNoisePower kB T0 B) :
     noiseFactor (G1 * G2) (thermalNoisePower kB T0 B)
         Var[twoStageOutput G1 G2 X₀ W₁ (fun ω => -(Real.sqrt G2 * W₁ ω)); μ] ≠
       F1 + (F2 - 1) / G1 := by

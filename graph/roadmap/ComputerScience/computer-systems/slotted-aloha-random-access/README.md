@@ -8,3 +8,6 @@
 - [Uniform Poisson approximation of the pseudo-Bayesian drifts](pseudo-bayesian-uniform-drift-limit.md)
 - [Service exceeds arrivals at the drift-balance ratio](pseudo-bayesian-drift-balance-ratio.md)
 - [Regional drift bounds for pseudo-Bayesian Aloha](pseudo-bayesian-regional-drift-bounds.md)
+- [Slot outcome probabilities under Poisson attempts](poisson-slotted-outcome-probabilities.md)
+- [Collision window for unit-length packets](unit-packet-collision-window.md)
+- [Pure Aloha success probability from adjacent gaps](pure-aloha-success-from-two-gaps.md)

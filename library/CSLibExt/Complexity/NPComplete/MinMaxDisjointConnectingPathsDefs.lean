@@ -17,9 +17,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # MINIMUM MAXIMUM DISJOINT CONNECTING PATHS: definitions
 
-These are the definitions that the statements of
-`WantedExt.Complexity.NPComplete.MinMaxDisjointConnectingPathsWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+These are the definitions of MINIMUM MAXIMUM DISJOINT CONNECTING PATHS: its instances, the graph
+and edge lengths, well-formedness, feasibility and the decision problem.
 
 INSTANCE: a graph `G = (V, E)`, a length function `l : E → ℕ`, a pair of vertices `s, t ∈ V`,
 and a positive integer `K`.

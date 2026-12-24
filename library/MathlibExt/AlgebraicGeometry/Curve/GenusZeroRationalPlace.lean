@@ -39,9 +39,8 @@ The proof: `ℓ(P) = deg P + 1 - g = 2` by Riemann's equality in large degree, w
 form a space of dimension $1$. (In genus $0$ the hypothesis `hRR` also gives `ℓ(0) = 1`, so the
 constants are all of `L(0)`.)
 
-Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, author's version
-(<https://www.jmilne.org/math/Books/ectext6.pdf>), Theorem I.4.13, p. 37, and the argument in the
-proof of Proposition I.4.10, p. 35; The Stacks Project, Proposition 53.10.4 (Tag 0C6U),
+Source: [J. S. Milne, *Elliptic Curves* (Theorem I.4.13, p. 37, and the argument in the proof of
+Proposition I.4.10, p. 35)][milne2006elliptic]; The Stacks Project, Proposition 53.10.4 (Tag 0C6U),
 characterization of the projective line. -/
 public theorem exists_mem_lSpace_single_notMem_range_of_riemannRoch [IsCurveOver K F]
     (hRR : ∃ W : Divisor K F, ∀ D : Divisor K F,

@@ -284,7 +284,7 @@ private theorem tri_div_sub (x k q r : ℕ) (hrk : r ≤ k)
   · have h1 : (q + 1) * k = q * k + k := by ring
     omega
 
-private theorem tri_div_add (x k q r : ℕ) (_hk : 0 < k) (hrk : r ≤ k)
+private theorem tri_div_add (x k q r : ℕ) (hrk : r ≤ k)
     (hlo : q * k + 1 ≤ x) (hhi : x ≤ q * k + r) : (x + k - 1) / k = q + 1 := by
   apply Nat.div_eq_of_lt_le
   · have h1 : (q + 1) * k = q * k + k := by ring
@@ -485,7 +485,7 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
       omega
     have hVhi : v % a ≤ q * k + r := by omega
     have hWe : (v % a + k - 1) / k = q + 1 :=
-      tri_div_add _ _ _ _ hk hrk hVlo hVhi
+      tri_div_add _ _ _ _ hrk hVlo hVhi
     rw [hWe] at hHeq
     refine ⟨v % a, by omega, by omega, ?_⟩
     have hdivq : (v % a - 1) / k = q := tri_div_sub _ _ _ _ hrk hVlo hVhi
@@ -519,7 +519,7 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
     have hxhi : x ≤ q * k + r := by omega
     have hdivq : (x - 1) / k = q := tri_div_sub x k q r hrk hxlo hxhi
     have hdivq1 : (x + k - 1) / k = q + 1 :=
-      tri_div_add x k q r hk hrk hxlo hxhi
+      tri_div_add x k q r hrk hxlo hxhi
     have ehq : h * q * a = h * a * q := by ring
     have hyUV : h * a * ((x - 1) / k) + (h - 1) * a + d * x
         = (h * q + (h - 1)) * a + x * d := by

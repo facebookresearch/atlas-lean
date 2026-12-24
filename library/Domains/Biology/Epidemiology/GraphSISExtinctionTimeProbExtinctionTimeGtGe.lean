@@ -378,7 +378,9 @@ private lemma sis_empty_diag {V : Type*} [Fintype V] [DecidableEq V]
   simp [sisRateMatrix, jumpRate]
 
 /-- **Slow die-out** (Ganesh, Massoulié and Towsley 2005, Theorem 4.1, Eq. (6), with the error
-term made explicit). Let `G` be a finite connected graph on `n` vertices, let `2 ≤ m ≤ n / 2`,
+term made explicit). Let `G` be any finite graph on `V` and let `2 ≤ m`
+(neither connectedness of `G` nor
+`m ≤ |V| / 2` is needed),
 let `β > 0` with `β η(G, m) > 1`, and put `r = 1 / (β η(G, m))`. Run the SIS process with
 infection rate `β` and recovery rate `1` from any nonempty set `X₀` (`hQ` records that its rate
 matrix is a rate matrix). Then the extinction time `τ` satisfies
@@ -388,8 +390,8 @@ matrix is a rate matrix). Then the extinction time `τ` satisfies
 Source: A. Ganesh, L. Massoulié and D. Towsley, "The effect of network topology on the spread of
 epidemics", in *Proceedings of IEEE INFOCOM 2005*, vol. 2, pp. 1455–1466, Theorem 4.1,
 doi:10.1109/INFCOM.2005.1498374. -/
-public theorem prob_extinctionTime_gt_ge (G : SimpleGraph V) (hG : G.Connected) (m : ℕ)
-    (hm : 2 ≤ m) (hmn : m ≤ Fintype.card V / 2) (β : ℝ) (hβ : 0 < β)
+public theorem prob_extinctionTime_gt_ge (G : SimpleGraph V) (m : ℕ)
+    (hm : 2 ≤ m) (β : ℝ) (hβ : 0 < β)
     (hη : 1 < β * isoperimetric G m) (hQ : IsRateMatrix (sisRateMatrix G β 1))
     (X₀ : Finset V) (hX₀ : X₀.Nonempty) :
     (1 - 1 / (β * isoperimetric G m)) / Real.exp 1 *
@@ -398,8 +400,6 @@ public theorem prob_extinctionTime_gt_ge (G : SimpleGraph V) (hG : G.Connected) 
         ENNReal.ofReal (⌊(β * isoperimetric G m) ^ (m - 1)⌋₊ / (2 * m)) <
           ctmcHittingTime (sisRateMatrix G β 1) X₀ {∅} ω}
     := by
-  have _ := hG
-  have _ := hmn
   let a := β * isoperimetric G m
   let r := 1 / a
   let c := 2 * (m : ℝ) * r ^ (m - 1)

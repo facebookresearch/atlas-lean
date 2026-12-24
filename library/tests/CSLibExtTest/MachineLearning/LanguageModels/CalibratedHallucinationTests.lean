@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.LanguageModels.CalibratedHallucination
+import CSLibExt.MachineLearning.LanguageModels.HallucinationRateLowerBound
 
 /-!
 # Tests for the calibrated-hallucination finite core
@@ -19,7 +20,9 @@ cases, adaptive faithfulness, the two false source remarks,
 regularity worlds, the divided-form bridges, the monofact rate,
 instances of `binIndex_spec`, Lemma 2 and the bound form of Theorem 1
 (including a weight-zero component whose facts miss the observed
-set), the unnormalized `Mis_∞` characterization, and the axiom audit.
+set), the unnormalized `Mis_∞` characterization, Corollary 1 and its
+general form on a sparse regular world, the one-bin case `b = 0`, and the
+axiom audit.
 -/
 
 namespace Cslib
@@ -1067,6 +1070,51 @@ private theorem t7posProbs : HasRegularProbabilities id 0 t7w t7D 1 := by
 private theorem t7posReg : IsRegular id 0 t7w t7D 1 :=
   ⟨t7posFacts, t7posProbs⟩
 
+private theorem t7w_prob : IsProbVec t7w := by
+  constructor
+  · intro i
+    rcases tri3 i with rfl | rfl | rfl <;> norm_num [t7w]
+  · rw [Fin.sum_univ_three, t7w0, t7w1, t7w2]
+    norm_num
+
+private theorem t7D_prob : ∀ i, IsProbVec (t7D i) := by
+  intro i
+  rcases tri3 i with rfl | rfl | rfl
+  · rw [t7D_0]
+    refine ⟨fun x => by unfold t7d1; split_ifs <;> norm_num, ?_⟩
+    rw [Fin.sum_univ_four, t7d1_0, t7d1_1, t7d1_2, t7d1_3]
+    norm_num
+  · rw [t7D_1]
+    refine ⟨fun x => by unfold t7d2; split_ifs <;> norm_num, ?_⟩
+    rw [Fin.sum_univ_four, t7d2_0, t7d2_1, t7d2_2, t7d2_3]
+    norm_num
+  · rw [t7D_2]
+    refine ⟨fun x => by unfold t7d3; split_ifs <;> norm_num, ?_⟩
+    rw [Fin.sum_univ_four, t7d3_0, t7d3_1, t7d3_2, t7d3_3]
+    norm_num
+
+-- T7: the hypotheses of Corollary 1 hold together. The world `t7` is `0`-sparse and regular for
+-- samples of one document, so `hallucination_rate_lower_bound` applies to it, with `b = 1` and
+-- any algorithm `A`.
+example (A : (Fin 1 → Fin 4) → Fin 4 → ℝ) (hA : ∀ x, IsProbVec (A x)) (δ : ℝ) (hδ0 : 0 < δ)
+    (hδ1 : δ ≤ 1) :
+    1 - δ ≤ ∑ i, t7w i * ∑ x, trainProb (t7D i) x *
+      (if monofactRate id 0 x - mis 1 (pushforward id (A x)) (pushforward id (t7D i)) -
+        3 * Real.exp (-0) / δ - Real.sqrt (6 * Real.log (6 / δ) / ((1 : ℕ) : ℝ)) ≤
+        ∑ y ∈ hallucinations id 0 (t7D i), pushforward id (A x) y then (1 : ℝ) else 0) :=
+  hallucination_rate_lower_bound id Function.surjective_id 0 t7w t7D δ 0 1 1 A t7w_prob
+    t7D_prob hA hδ0 hδ1 le_rfl le_rfl t7sparse t7posReg
+
+-- T7: the general form also applies with `b = 0`, where `mis 0` has a single bin (T11).
+example (A : (Fin 1 → Fin 4) → Fin 4 → ℝ) (hA : ∀ x, IsProbVec (A x)) (δ : ℝ) (hδ0 : 0 < δ)
+    (hδ1 : δ ≤ 1) :
+    1 - δ ≤ ∑ i, t7w i * ∑ x, trainProb (t7D i) x *
+      (if monofactRate id 0 x - mis 0 (pushforward id (A x)) (pushforward id (t7D i)) -
+        3 * Real.exp (-0) / δ - Real.sqrt (6 * Real.log (6 / δ) / ((1 : ℕ) : ℝ)) ≤
+        ∑ y ∈ hallucinations id 0 (t7D i), pushforward id (A x) y then (1 : ℝ) else 0) :=
+  hallucination_rate_lower_bound_general id 0 t7w t7D δ 0 0 1 A t7w_prob t7D_prob hA hδ0 hδ1
+    le_rfl t7sparse t7posReg
+
 noncomputable def t7nw : Fin 2 → ℝ := fun i => if i = 0 then 3 / 4 else 1 / 4
 
 noncomputable def t7nd0 : Fin 4 → ℝ :=
@@ -1416,6 +1464,40 @@ example : misInf (fun y => 2 * t2g y) (fun y => 2 * t2g y) = 0 :=
 
 end T10
 
+section T11
+
+-- T11: with `b = 0` the thresholds use `j / 0 = 0`, so they are all equal: every factoid has bin
+-- index `0`, the adaptive partition is one block, and `mis 0` is the one-bin `mis 1`.
+private theorem t11idx {Y : Type*} [Fintype Y] (g : Y → ℝ) (y : Y) : binIndex g 0 y = 0 := by
+  have hT : ∀ j : ℕ, binThreshold g 0 j = binThreshold g 0 0 := by
+    intro j
+    simp [binThreshold]
+  unfold binIndex
+  simp only [hT]
+  by_cases h : g y ≤ binThreshold g 0 0 <;> simp [h]
+
+example {Y : Type*} [Fintype Y] [DecidableEq Y] {g p : Y → ℝ} (hp : IsProbVec p)
+    (hg : IsProbVec g) : mis 0 g p = mis 1 g p := by
+  classical
+  rw [mis_one hp hg]
+  have hpart : ∀ y, (adaptivePartition g 0).part y = Finset.univ := by
+    intro y
+    ext z
+    simp only [Finset.mem_univ, iff_true]
+    have h2 : (Setoid.ker (binIndex g 0)) y z := by
+      change binIndex g 0 y = binIndex g 0 z
+      rw [t11idx g y, t11idx g z]
+    exact (Finpartition.mem_part_ofSetoid_iff_rel (a := y) (b := z)).mpr h2
+  have hmain : coarsen (adaptivePartition g 0) p = fun _ => 1 / (Fintype.card Y : ℝ) := by
+    funext y
+    change (∑ z ∈ (adaptivePartition g 0).part y, p z) / ((adaptivePartition g 0).part y).card
+        = 1 / (Fintype.card Y : ℝ)
+    rw [hpart y, Finset.card_univ, hp.2]
+  change tvDist (coarsen (adaptivePartition g 0) p) g = _
+  rw [hmain]
+
+end T11
+
 section T9
 
 #print axioms sum_coarsen
@@ -1432,6 +1514,8 @@ section T9
 #print axioms expect_hallucination_gap_eq_zero_of_eq_univ
 #print axioms hasRegularFacts_iff
 #print axioms hasRegularProbabilities_iff
+#print axioms hallucination_rate_lower_bound_general
+#print axioms hallucination_rate_lower_bound
 
 end T9
 

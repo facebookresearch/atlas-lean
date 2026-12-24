@@ -173,11 +173,8 @@ public theorem exists_weightedZeroSumFree_pi_zmod {r : ℕ} (n : Fin r → ℕ) 
 
 end exists_weightedZeroSumFree_pi_zmod_prime_pow
 
--- `hp`, `hmono`, `hc` and `hce` are hypotheses of the source statement, kept for fidelity; the
--- construction works for every weight bound.
-set_option linter.unusedVariables false in
 /-- **Long weighted zero-sum free sequences in abelian $p$-groups.** Let $p$ be a prime, let
-$r \ge 1$, let $e_1 \le e_2 \le \dots \le e_r$ be natural numbers and let
+$r \ge 1$, let $e_1, \dots, e_r$ be natural numbers and let
 $G = \mathbb{Z}/p^{e_1}\mathbb{Z} \oplus \dots \oplus \mathbb{Z}/p^{e_r}\mathbb{Z}$. Let $c$ be a
 natural number with $1 \le c \le e_1$ and put $\beta = \lceil p^{e_1}/(p^c - 1) \rceil - 1$. Then
 there is a sequence $s$ over $G$ of length $\sum_{i=1}^{r} (\lceil p^{e_i}/\beta \rceil - 1)$ that
@@ -185,13 +182,15 @@ is $\{1, \dots, \beta\}$-weighted zero-sum free: for every non-empty set $I$ of 
 weights $a_i \in \{1, \dots, \beta\}$, the weighted sum $\sum_{i \in I} a_i s_i$ is non-zero.
 
 In particular the $\{1, \dots, \beta\}$-weighted Davenport constant of $G$ is at least
-$1 + \sum_{i=1}^{r} (\lceil p^{e_i}/\beta \rceil - 1)$.
+$1 + \sum_{i=1}^{r} (\lceil p^{e_i}/\beta \rceil - 1)$. Primality of $p$ and $1 \le c \le e_1$
+are retained so $p^c - 1 > 0$ and $\beta \ge 1$ keep the ceiling quotients well defined, even
+though Lean's totalized natural-number division lets the construction avoid them.
 
 Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
 Constants*, INTEGERS 26 (2026), Article A89, Lemma 3 (`integers-2026-A89-lem-3`). -/
 public theorem exists_weightedZeroSumFree_pi_zmod_prime_pow (p r c : ℕ)
-    (hp : p.Prime) (hr : 0 < r) (e : Fin r → ℕ) (hmono : Monotone e) (hc : 1 ≤ c)
-    (hce : c ≤ e ⟨0, hr⟩) :
+    (_hp : p.Prime) (hr : 0 < r) (e : Fin r → ℕ) (_hc : 1 ≤ c)
+    (_hce : c ≤ e ⟨0, hr⟩) :
     ∃ s : List ((i : Fin r) → ZMod (p ^ e i)),
       s.length = ∑ i, (p ^ e i ⌈/⌉ (p ^ e ⟨0, hr⟩ ⌈/⌉ (p ^ c - 1) - 1) - 1) ∧
         IsWeightedZeroSumFree (Finset.Icc 1 (p ^ e ⟨0, hr⟩ ⌈/⌉ (p ^ c - 1) - 1)) s :=

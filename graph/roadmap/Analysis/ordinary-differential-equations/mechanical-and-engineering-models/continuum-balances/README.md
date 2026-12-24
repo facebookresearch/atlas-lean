@@ -4,6 +4,7 @@
 
 - [Discrete Balance apply](discrete-balance-apply.md)
 - [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md)
+- [Two nondecreasing energies for interval wave equations](two-nondecreasing-energies-for-interval-wave-equations.md)
 
 ## B.2. Divergence-form diffusion with variable diffusivity
 

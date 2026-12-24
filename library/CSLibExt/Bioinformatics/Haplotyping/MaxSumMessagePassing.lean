@@ -155,9 +155,6 @@ noncomputable def originPrior : Bool → ℝ := fun _ => 1 / 2
 theorem hapPrior_false_add_true (j : Fin m) : hapPrior j false + hapPrior j true = 1 := by
   by_cases hj : (j : ℕ) = 0 <;> norm_num [hapPrior, hj]
 
-theorem originPrior_false_add_true : originPrior false + originPrior true = 1 := by
-  norm_num [originPrior]
-
 /-- **Read data for single-individual haplotyping.** An instance with $n$ reads and $m$
 heterozygous sites, numbered from $0$: a phasing matrix $M \in \{0, 1, -\}^{n \times m}$, where
 $M_{ij}$ is the allele that read $i$ shows at site $j$, or $-$ if read $i$ does not cover $j$,

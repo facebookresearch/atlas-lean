@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-distances-consensus-and-supertrees/exists-convex-refinement.md"}], "id": "af_4587359a48a31dd66849ece2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Phylogenetics.ParsimonySplits.exists_convex_refinement"}}]}

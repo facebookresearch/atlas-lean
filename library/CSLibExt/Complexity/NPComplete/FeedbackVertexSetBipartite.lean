@@ -38,16 +38,18 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory FeedbackVer
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
-private abbrev Arc := ℕ × ℕ × ℕ
+/-- A child label, its parent label and the depth of the child. -/
+public abbrev Arc := ℕ × ℕ × ℕ
 private abbrev Certificate := List (ℕ × ℕ) × List ℕ × List Arc
 
 /-- The endpoints of the edge agree with the child and parent in either order. -/
-private def represents (e : ℕ × ℕ) (r : Arc) : Bool :=
+@[expose] public def represents (e : ℕ × ℕ) (r : Arc) : Bool :=
   (decide (e.1 = r.1) && decide (e.2 = r.2.1)) ||
     (decide (e.2 = r.1) && decide (e.1 = r.2.1))
 
-/-- A common child forces a common parent; a parent has smaller depth than its child. -/
-private def agree (r s : Arc) : Bool :=
+/-- Records with the same child must give the same parent. If the parent in `r` is the
+child in `s`, the depth in `s` must be strictly smaller than the depth in `r`. -/
+@[expose] public def agree (r s : Arc) : Bool :=
   (!decide (r.1 = s.1) || decide (r.2.1 = s.2.1)) &&
     (!decide (r.2.1 = s.1) || decide (s.2.2 < r.2.2))
 
@@ -61,7 +63,9 @@ private def check (i : FeedbackVertexSetInstance) (c : Certificate) : Bool :=
 
 /-! ## Soundness of the forest certificate -/
 
-private theorem forest_of_arcs {V : Type} {G : SimpleGraph V} (f : V → ℕ)
+/-- A graph whose edges are covered by consistent parent records on injective vertex labels
+is a forest. Extra records are allowed. -/
+public theorem forest_of_arcs {V : Type} {G : SimpleGraph V} (f : V → ℕ)
     (hf : Function.Injective f) (R : List Arc)
     (hedge : ∀ u v, G.Adj u v → ∃ r ∈ R, represents (f u, f v) r = true)
     (hp : ∀ r ∈ R, ∀ s ∈ R, agree r s = true) : G.IsAcyclic := by
@@ -125,7 +129,9 @@ private theorem check_sound {i : FeedbackVertexSetInstance} {c : Certificate}
 
 /-! ## Rooting the surviving forest -/
 
-private theorem forest_depth {V : Type} [Fintype V] {G : SimpleGraph V} (hg : G.IsAcyclic) :
+/-- A finite forest admits depths below its order, unequal across edges, with at most one
+strictly shallower neighbour at each vertex. -/
+public theorem forest_depth {V : Type} [Fintype V] {G : SimpleGraph V} (hg : G.IsAcyclic) :
     ∃ d : V → ℕ, (∀ v, d v < Fintype.card V) ∧ (∀ v w, G.Adj v w → d v ≠ d w) ∧
       ∀ v w z, G.Adj v w → G.Adj v z → d w < d v → d z < d v → w = z := by
   classical
@@ -388,24 +394,39 @@ private theorem polyVerify : IsPolyTime verify := by
   simp only [pair, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
     StreamScan.unframeBits_encode, verify]
 
+/-- Bipartite feedback vertex set has a quadratic witness bound and a polynomial-time verifier
+that is sound even on longer witnesses. -/
+public theorem exists_verifier :
+    ∃ V : List Bool × List Bool → Bool, IsPolyTime V ∧
+      (∀ x, feedbackVertexSetBipartiteDec x →
+        ∃ w : List Bool, w.length ≤ 64 * (x.length + 1) ^ 2 ∧ V (x, w)) ∧
+      ∀ x w, V (x, w) → feedbackVertexSetBipartiteDec x := by
+  classical
+  refine ⟨verify, polyVerify, ?_, ?_⟩
+  · intro x h
+    cases hx : bitDecode (α := FeedbackVertexSetInstance) x with
+    | none => simp [feedbackVertexSetBipartiteDec, hx] at h
+    | some i =>
+      obtain ⟨n, es, K⟩ := i
+      simp only [feedbackVertexSetBipartiteDec, hx, decide_eq_true_eq] at h
+      obtain ⟨c, hc, hlen⟩ := check_complete hx h.1 h.2
+      exact ⟨bitEncode c, hlen, (verify_eq hx (bitDecode_bitEncode c)).trans hc⟩
+  · intro x w h
+    cases hx : bitDecode (α := FeedbackVertexSetInstance) x with
+    | none => simp [verify, hx] at h
+    | some i =>
+      simp only [feedbackVertexSetBipartiteDec, hx, decide_eq_true_eq]
+      cases hw : bitDecode (α := Certificate) w with
+      | none => simp [verify, hw] at h
+      | some c => exact check_sound ((verify_eq hx hw).symm.trans h)
+
 /-- **FEEDBACK VERTEX SET on bipartite graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem feedbackVertexSetBipartite_mem_NP :
     feedbackVertexSetBipartiteDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := FeedbackVertexSetInstance) x with
-  | none => simp [feedbackVertexSetBipartiteDec, hx, verify]
-  | some i =>
-    obtain ⟨n, es, K⟩ := i
-    simp only [feedbackVertexSetBipartiteDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hlen⟩ := check_complete hx hw hf
-      exact ⟨bitEncode c, by simpa using hlen, (verify_eq hx (bitDecode_bitEncode c)).trans hc⟩
-    · rintro ⟨w, -, h⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at h
-      | some c => exact check_sound ((verify_eq hx hw).symm.trans h)
+  obtain ⟨V, hp, hc, hs⟩ := exists_verifier
+  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 2, V, hp, fun x => ⟨?_, ?_⟩⟩
+  · simpa using hc x
+  · exact fun ⟨w, _, h⟩ => hs x w h
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetBipartite

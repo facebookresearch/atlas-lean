@@ -26,7 +26,7 @@ commutes with derivation by mapping source resolutions.
 -/
 
 /-
-Authorship of the adapted portions: @toskua, Avocado.
+Authorship of the adapted portions: @toskua.
 -/
 
 @[expose] public section

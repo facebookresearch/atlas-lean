@@ -1,23 +1,36 @@
 # Model checking strategy logic with imperfect information is undecidable
 
-Model checking strategy logic with imperfect information is undecidable: no algorithm decides whether a given finite concurrent game structure with observations satisfies a given $\mathrm{SL}_{ii}$ sentence.
+In strategy logic with imperfect information ($\mathrm{SL}_{ii}$), each strategy quantifier specifies an observation. A strategy chosen by that quantifier must prescribe the same action after any two finite plays with the same sequence of observations (synchronous perfect recall). The finite sets of atomic propositions, agents, strategy variables and observation symbols are part of the input (Berthon et al., Sections II.B–C, Definitions 1–3).
 
-**Theorem (Berthon, Maubert, Murano, Rubin and Vardi).** The model-checking problem for [strategy logic with imperfect information](strategy-logic-with-imperfect-information.md) is undecidable: there is no algorithm that, given an $\mathrm{SL}_{ii}$ sentence $\Phi$ and a finite concurrent game structure with imperfect information $\mathcal{G}$, decides whether $\mathcal{G} \models \Phi$.
+**Theorem (Berthon, Maubert, Murano, Rubin and Vardi).** The model-checking problem for [Strategy logic with imperfect information](strategy-logic-with-imperfect-information.md) is undecidable: there is no algorithm that, given an $\mathrm{SL}_{ii}$ sentence $\Phi$ and a finite concurrent game structure with imperfect information $\mathcal{G}$, decides whether $\mathcal{G} \models \Phi$.
 
-The source isolates *hierarchical instances*, in which the observations attached to quantifiers become finer as one goes down the syntax tree of $\Phi$, and proves model checking decidable on them. The model-checking problem for the companion logic QCTL* with imperfect information under the tree semantics is also undecidable (proved in the same source by a reduction from the monadic second-order theory of the binary tree extended with the equal-length predicate).
+Here $\mathcal{G} \models \Phi$ means that $\Phi$ holds on the one-position play consisting of the initial position of $\mathcal{G}$ (Section II.C, after Definition 3).
 
 ## Depends on
 
 - [Strategy logic with imperfect information](strategy-logic-with-imperfect-information.md)
+- [Formula](formula-2.md)
+- [Model](model.md)
+- [Indistinguishable](indistinguishable.md)
+- [Uniform](uniform.md)
+- [Semantics](semantics.md)
+- [True In](true-in-2.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
+- [Concurrent game structures with partial observation](atlsc-satisfiability-under-partial-observation/concurrent-game-structure-with-partial-observation.md)
+- [All Strategies](all-strategies.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-Deciding whether a coalition of players with imperfect information has a winning strategy in a multi-player game with a reachability objective is undecidable (Peterson, Reif and Azhar). The source states that this problem easily reduces to $\mathrm{SL}_{ii}$ model checking: such a game is a finite concurrent game structure with one observation per player, and the existence of a winning strategy for the coalition can be expressed by an $\mathrm{SL}_{ii}$ sentence that quantifies existentially over strategies of the coalition members with their observations, universally over strategies of the opponents with the identity observation, binds the agents and asks for $F\,\mathit{goal}$.
+- **Undecidability of coalition reachability.** In a finite multiplayer game with imperfect information, can the members of a given coalition each choose a strategy based on their own observation history so that every play consistent with those strategies from the initial position visits a designated target set? Berthon et al. cite Peterson, Reif and Azhar for the undecidability of this problem (Section II.D, paragraph before Theorem 1, reference [17]).
+- **Expressibility of coalition reachability.** There is an effective translation of such a game, coalition and target set into a finite model and an $\mathrm{SL}_{ii}$ sentence. The model satisfies the sentence exactly when the coalition can force a visit to the target set (Berthon et al., Section II.D, paragraph before Theorem 1, and Section II.E, Proposition 2, reachability case).
+
+## Remarks
+
+The source's claims beyond the statement above. Berthon et al. prove that model checking is decidable for *hierarchical instances*: whenever one strategy quantifier lies within the scope of another, the inner observation relation is a subset of the outer one (Section II.D, Definition 4 and Theorem 2). They also prove that model checking the companion logic $\mathrm{QCTL}^{*}_{ii}$ (quantified $\mathrm{CTL}^{*}$ with imperfect information) is undecidable under tree semantics (Section III.D, Theorem 3).
 
 ## Sources
 

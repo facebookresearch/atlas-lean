@@ -1,30 +1,26 @@
 # Generalized Sellke construction and final size of a degree-heterogeneous epidemic
 
-**Model (discrete heterogeneous stochastic epidemic).** A population of $N$ individuals is given. Individual $i$ has an integer *degree* $K_i \sim D$ (probabilities $d_k$), an infectious period $T_i \sim \Gamma$ with values in $[0,\infty)$, and a state $X_i(t) \in \{S, I, R\}$. Each pair $i, j$ makes contacts at the points of a Poisson process of rate $\tau K_i K_j$; a contact between a susceptible and an infective makes the susceptible infective, and an individual infected at time $t$ is removed at time $t + T_i$. All degrees, periods and contact processes are independent.
+**Model (discrete heterogeneous stochastic epidemic).** In a population of $N$ individuals, take independent nonnegative integer degrees $K_i$ with common law $D$ (probabilities $d_k$), independent infectious periods $T_i$ with common law $\Gamma$ on $[0,\infty)$, and an initial set of infectives (possibly fixed). These three inputs are independent. Everyone else starts susceptible. Given the degrees and initial set, unordered pairs $i,j$ make contacts at the points of independent Poisson processes of rates $\tau K_i K_j$, with $\tau\ge 0$. A contact with an infective makes a susceptible infective. Write $X_i(t)\in\{S,I,R\}$ for the state: an individual infected at $a$ is infective on $[a,a+T_i)$ and removed thereafter, immediately if $T_i=0$. Initial infectives have $a=0$.
 
-**Sellke construction.** Give each initially susceptible individual a *resistance* $Q_i \sim \mathrm{Exp}(K_i)$, independent of everything else, and give initial infectives resistance $0$. Define the *infectious pressure*
+**Sellke construction.** Given the degrees and initial set, give each initially susceptible individual an independent resistance $Q_i\sim\mathrm{Exp}(K_i)$, taking $Q_i=\infty$ for degree zero. Give initial infectives resistance $0$. The resistances, contact processes and periods are mutually independent conditional on the degrees and initial set. Define the *infectious pressure*
 
 $$ \Lambda(t) = \tau \int_0^t \sum_{j=1}^N K_j\, \mathbf 1_{\{X_j(u) = I\}}\, du, $$
 
-and let a susceptible become infective at the first time $t$ with $Q_i < \Lambda(t)$.
+equivalently $\tau$ times the sum of the degrees weighted by the time each individual has spent infective by $t$. The infection time of a susceptible is $\inf\{t\ge 0:Q_i<\Lambda(t)\}$, with $\inf\varnothing=\infty$ denoting no infection.
 
-**Lemma.** The Sellke construction and the epidemic above, with the same $D$, $\Gamma$, $N$, $\tau$ and initial states, are equal in law.
+**Lemma.** The Sellke construction and the epidemic above admit a joint realisation with the same degrees, periods and initial set. They give the same law for the state process.
 
-**Theorem (final size).** Let $Z = \lim_{t\to\infty} \sum_{j=1}^N \mathbf 1_{\{X_j(t) = R\}}$ be the final number of removed individuals. Sample degrees, resistances and infectious periods as in the Sellke construction and index individuals so that $Q_1 \le Q_2 \le \dots \le Q_N$ (initial infectives first). Then
+**Theorem (final size).** Let $Z = \lim_{t\to\infty} \sum_{j=1}^N \mathbf 1_{\{X_j(t) = R\}}$ be the final number of removed individuals. Sample degrees, resistances and infectious periods as in the Sellke construction and index individuals so that $Q_1 \le Q_2 \le \dots \le Q_N$ (initial infectives first). Then almost surely
 
-$$ Z = \min\Big\{ i \ :\ Q_{i+1} > \tau \sum_{j=1}^{i} K_j T_j \Big\}, $$
+$$ Z = \min\Big\{ 0\le i\le N \ :\ Q_{i+1} > \tau \sum_{j=1}^{i} K_j T_j \Big\}, $$
 
-with the convention $Q_{N+1} = \infty$.
+with $Q_{N+1} = \infty$ and the empty sum equal to zero.
 
-**Markovian limit.** If $\Gamma = \mathrm{Exp}(\gamma)$ and $m$ initial infectives are chosen uniformly, the counts $S_k, I_k$ of susceptibles and infectives of degree $k$ form a Markov chain with transitions $(S_k, I_k) \to (S_k - 1, I_k + 1)$ at rate $\tau k S_k \sum_l l I_l$ and $I_k \to I_k - 1$ at rate $\gamma I_k$. For a finite degree set and $D$ independent of $N$, with $\beta = \tau N$, the proportions $s_k = \mathbb E[S_k/N]$, $\iota_k = \mathbb E[I_k/N]$ converge as $N \to \infty$ to the solution of
+**Markovian limit.** If $\Gamma = \mathrm{Exp}(\gamma)$ with $\gamma>0$ and $m\le N$ initial infectives are chosen uniformly, the counts $S_k, I_k$ of susceptibles and infectives of degree $k$ form a continuous-time Markov chain with transitions $(S_k, I_k) \to (S_k - 1, I_k + 1)$ at rate $\tau k S_k \sum_l l I_l$ and $I_k \to I_k - 1$ at rate $\gamma I_k$. For $D$ supported on a finite set of degrees $0,\ldots,L-1$, hold $D,m$ and $\beta = \tau N$ fixed. At each fixed time the expected proportions $\mathbb E[S_k/N]$, $\mathbb E[I_k/N]$ converge as $N \to \infty$ to the solution $(s_k,\iota_k)$ from $(\mathbf d,\mathbf 0)$ of
 
-$$ \frac{ds_k}{dt} = -\beta k s_k \sum_l l\, \iota_l, \qquad \frac{d\iota_k}{dt} = \beta k s_k \sum_l l\, \iota_l - \gamma \iota_k, $$
+$$ \frac{ds_k}{dt} = -\beta k s_k \sum_l l\, \iota_l, \qquad \frac{d\iota_k}{dt} = \beta k s_k \sum_l l\, \iota_l - \gamma \iota_k. $$
 
-whose disease-free state $(\mathbf d, \mathbf 0)$ is unstable with growth rate $r = \beta\, \mathbb E_D[K^2] - \gamma$ when $r > 0$.
-
-## Expansion
-
-Since $\Pr(Q_i > q) = e^{-K_i q}$, the conditional probability of escaping infection during $[t, t+\delta t]$ given escape up to $t$ is $\exp(-K_i(\Lambda(t+\delta t) - \Lambda(t))) = 1 - \tau K_i \sum_j K_j \mathbf 1_{\{X_j(t)=I\}}\,\delta t + o(\delta t)$, matching the Poisson contact hazard in the original model, which gives the lemma. In the Sellke picture individuals are infected in increasing order of resistance, and the total pressure accumulated by the first $i$ infected individuals over their whole infectious periods is $\tau \sum_{j \le i} K_j T_j$; the epidemic stops at the first $i$ for which the next resistance exceeds this pressure. Evaluating the final size thus needs only sorting and a cumulative sum, which makes large final-size samples cheap and allows heavy-tailed degree laws such as a truncated Zipf law, where the second moment $\mathbb E_D[K^2]$ grows with the truncation point and the reproduction number $\rho = \beta\,\mathbb E_D[K^2]\,\mathbb E_\Gamma[T]$ loses its threshold role at finite size. The ODE limit follows from Kurtz's theorem for density-dependent Markov chains after writing the rates as $N$ times functions of $S_k/N$ and $I_k/N$.
+The disease-free state $(\mathbf d, \mathbf 0)$ is an equilibrium. When $r = \beta\, \mathbb E_D[K^2] - \gamma > 0$, it is Lyapunov unstable in the region $s_k,\iota_k\ge 0$, $s_k+\iota_k\le d_k$. The growth rate $r$ is an eigenvalue of the linearisation $J$ at this equilibrium, with $w(Jv)=r w(v)$ for the degree-weighted infective component $w(v)=\sum_k k v_{I,k}$ of each perturbation $v=(v_S,v_I)$.
 
 ## Sources
 

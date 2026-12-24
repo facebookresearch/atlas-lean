@@ -43,14 +43,7 @@ This node is still to be broken down. A good expansion states and links:
   Z(C))! \ge 2^{15}$, $[k_1 : \mathbb{Q}] \le 4(9g)^{4g} [k : \mathbb{Q}]$, and the heights
   $h_F(C), h_F(C') \le M + \frac{3}{2} g$, obtained from $h_F(C_{i,j}) \ge -\frac{3}{2} \dim
   C_{i,j}$ and the additivity of $h_F$ on $A'''$ and $A''$ (p. 2098);
-- the Galois trace argument $\Lambda(\operatorname{Hom}_K(A, B)) \le [K_1 : K]\,
-  \Lambda(\operatorname{Hom}_{K_1}(A, B))$ for a finite Galois extension $K_1/K$ (Lemme 3.3,
-  pp. 2070–2071);
-- the submultiplicativity $\Lambda(\operatorname{Hom}_K(A, B)) \le \Lambda(\operatorname{Hom}_K(A,
-  C))\, \Lambda(\operatorname{Hom}_K(C, B))$ when $A$ or $B$ is isogenous to an abelian subvariety
-  of $C$ (Lemme 3.4, p. 2071), from $|\psi \circ \varphi| \le |\psi| |\varphi|$ (Proposition 2.7,
-  p. 2066);
-- for item 2, these two lemmas with the isometry given by the Rosati involution between
+- for item 2, Lemmes 3.3 and 3.4 with the isometry given by the Rosati involution between
   $\operatorname{Hom}_{k_1}(Z(A''), Z(A'''))$ and $\operatorname{Hom}_{k_1}(Z(A'''), Z(A''))$ for
   principal polarizations (p. 2066), and the orthogonal decomposition of
   $\operatorname{Hom}_{k_1}(Z(A'''), Z(A))$ into copies of the lattices
@@ -83,6 +76,10 @@ This node is still to be broken down. A good expansion states and links:
 - [Raynaud's estimate for the Faltings height under
   isogeny](../stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md), item 2, for $h_F(A''') =
   \sum_{i,j} n_i m_{i,j} h_F(C_{i,j})$ and the analogue for $A''$
+- [Galois descent bound for the last minimum of a homomorphism lattice](last-minimum-under-galois-descent.md),
+  for $k_1/K$ in item 2
+- [Submultiplicativity of last minima of homomorphism lattices](last-minimum-under-composition.md),
+  with intermediate variety $Z(A''')$ for $\Lambda$ and $\Lambda'$ in item 2
 
 ## Sources
 
@@ -90,3 +87,5 @@ This node is still to be broken down. A good expansion states and links:
   <https://doi.org/10.1215/00127094-2782528>: §9, pp. 2097–2099 (the setting, pp. 2097–2098; $M$
   and $P$, p. 2098; Lemme 9.1 with its proof, p. 2098; Lemme 9.2, p. 2098, with its proof, p. 2099);
   Lemmes 3.3 and 3.4, pp. 2070–2071; Proposition 2.7 and the isometry before it, p. 2066.
+- É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014), 2057–2108:
+  proof of Lemme 9.2, p. 2099 (application of Lemmes 3.3 and 3.4 to the three last minima).

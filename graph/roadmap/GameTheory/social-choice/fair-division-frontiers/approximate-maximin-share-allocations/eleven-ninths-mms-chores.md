@@ -12,7 +12,7 @@ After reduction to ordered instances, the algorithm builds bundles one at a time
 
 ## Proof depends on
 
-- [Reduction to ordered instances for maximin share approximation](ordered-instance-reduction-mms.md)
+- [Reduction to ordered instances for the maximin share](../ordered-instance-reduction/ordered-instance-reduction.md)
 
 ## Sources
 

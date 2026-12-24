@@ -106,16 +106,16 @@ theorem share_le_pot {v ub D : ℝ} (hvub : v ≤ ub)
 
 /-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < ub`, `lam > 0`,
 `(valueLaw r).real (Iio p) < 1` on `(0, ub)`, `odds r p = p / lam` on `(0, v]`, `p / (1 + odds r
-p) < v / (1 + v / lam)` for `p ∈ (v, ub)`, `D > 0`, and `D ≤ buyerPotC r v q` for all `q < ub`,
-we have `D < buyerPot r v`. -/
+p) < v / (1 + v / lam)` for `p ∈ (v, ub)`, and `D ≤ buyerPotC r v q` for all `q < ub` (for any
+real `D`; dropping `D > 0` is derived here), we have `D < buyerPot r v`. -/
 theorem share_lt_pot {lam v ub D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv1 : 1 < v) (hvub : v < ub) (hlam : 0 < lam)
     (hF : ∀ p ∈ Ioo 0 ub, (valueLaw r).real (Iio p) < 1)
     (hlin : ∀ p ∈ Ioc 0 v, odds r p = p / lam)
     (hrev : ∀ p ∈ Ioo v ub, p / (1 + odds r p) < v / (1 + v / lam))
-    (hDpos : 0 < D) (hsel : ∀ q, q < ub → D ≤ buyerPotC r v q) : D < buyerPot r v := by
-  obtain ⟨-, hl, -, -⟩ := share_consequences hr hc hr0 hv1 hvub hlam hF hlin hrev hDpos hsel
+    (hsel : ∀ q, q < ub → D ≤ buyerPotC r v q) : D < buyerPot r v := by
+  obtain ⟨-, hl, -, -⟩ := share_consequences hr hc hr0 hv1 hvub hlam hF hlin hrev hsel
   rw [buyerPot_eq_log_of_odds hr hc hr0.ge (by linarith) hlam (hlin v ⟨by linarith, le_rfl⟩)]
   exact lt_log_of_hl hlam hl
 
@@ -461,7 +461,7 @@ theorem innerPass_le_positive_support {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv
     by_cases hdi : 0 < d i
     · rcases lt_or_eq_of_le (hvub i hin) with hlt | heq
       · rw [innerCurveEq_of_lt hdi (share_lt_pot (hr i hin) (hc i hin) (hr0 i hin) (hv1 i hin)
-          hlt (hlam i hin) (hF i hin hdi) (hlin i hin) (hrev i hin hdi) hdi (hsel i hin hdi))]
+          hlt (hlam i hin) (hF i hin hdi) (hlin i hin) (hrev i hin hdi) (hsel i hin hdi))]
         exact buyerPot_share_Ioc (hr i hin) (hc i hin) (hr0 i hin) (hv1 i hin) hlt
           (hlam i hin) (hF i hin hdi) (hlin i hin) (hrev i hin hdi) hdi (hsel i hin hdi) ⟨hp0, hp.2⟩
       · have hlin' : ∀ x ∈ Ioc 0 ub, odds (rr i) x = x / lam i := by
@@ -531,7 +531,7 @@ theorem innerPass_le_positive_support {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv
     rcases lt_or_eq_of_le (hvub k hk) with hlt | heq
     · -- interior: `v_k < ū`
       rw [innerCurveEq_of_lt hdk (share_lt_pot (hr k hk) (hc k hk) (hr0 k hk) (hv1 k hk) hlt
-        (hlam k hk) (hF k hk hdk) (hlin k hk) (hrev k hk hdk) hdk (hsel k hk hdk))]
+        (hlam k hk) (hF k hk hdk) (hlin k hk) (hrev k hk hdk) (hsel k hk hdk))]
       exact lemma20_E1_share ((Finset.range n).erase k) (hybridCurveEq rr vv d ub k)
         (qo := fun i => if i < k then qnew i else qold i) (qs := qs)
         hvs (hvvs k hk) (hvγs k hk) hk1' hγlt hγk (hRstep k hk) hdk (hdDs k hk) hδ0 hδ1 hκ0 hκ1

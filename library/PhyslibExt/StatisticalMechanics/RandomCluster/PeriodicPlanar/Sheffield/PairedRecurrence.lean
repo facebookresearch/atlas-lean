@@ -8143,19 +8143,19 @@ lemma PeriodicPlaneEmbedding.uniformTemplateAdjacentBoundaryBandCrossingRadius_o
     exact boundaryBandPreferenceColor_eq_false_of_upper (hwidthSep n) hv
   · intro n v hv
     apply boundaryBandPreferenceColor_true_imp
-      (sub_nonneg.mpr (hp n)) (hheightSep n) measureReal_le_one
+      measureReal_le_one
       (fun h => hbottom n v h) (le_refl _) hv
   · intro n v hv
     apply boundaryBandPreferenceColor_false_imp
-      (sub_nonneg.mpr (hp n)) (hheightSep n) measureReal_le_one
+      (sub_nonneg.mpr (hp n)) measureReal_le_one
       (fun h => htop n v h) (le_refl _) hv
   · intro n v hv
     apply boundaryBandPreferenceColor_true_imp
-      (sub_nonneg.mpr (hp n)) (hwidthSep n) measureReal_le_one
+      measureReal_le_one
       (fun h => hleft n v h) (le_refl _) hv
   · intro n v hv
     apply boundaryBandPreferenceColor_false_imp
-      (sub_nonneg.mpr (hp n)) (hwidthSep n) measureReal_le_one
+      (sub_nonneg.mpr (hp n)) measureReal_le_one
       (fun h => hright n v h) (le_refl _) hv
 
 lemma PeriodicPlaneEmbedding.uniformTemplateAdjacentBoundaryBandCrossingRadius_of_pairMerge

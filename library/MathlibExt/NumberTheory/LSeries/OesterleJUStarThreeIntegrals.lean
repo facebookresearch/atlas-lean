@@ -176,7 +176,6 @@ Here `≤` is the order of `ComplexOrder`. This is `norm_oesterleIntegral_le_thr
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, (3.4.3)–(3.4.6) (p. 317). -/
 theorem norm_oesterleIntegral_le_threeIntegrals_of_reducedForms {d : ℤ}
-    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
     (hd : 4 < d)
     {M : ℝ} (hM : 0 < M) {U : ℝ} (hU : 1 ≤ U) {σ : ℝ} (hσ : 1 < σ) (ψ g : ℕ → ℂ)
     (hψ : ∀ n ≠ 0, ‖ψ n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤ zetaTwoSqCoeffs n)

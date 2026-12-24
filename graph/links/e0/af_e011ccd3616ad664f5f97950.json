@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemics-on-networks/transition-marginals.md"}], "id": "af_e011ccd3616ad664f5f97950", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DiscreteNetworkSIRS.transition_marginals"}}]}

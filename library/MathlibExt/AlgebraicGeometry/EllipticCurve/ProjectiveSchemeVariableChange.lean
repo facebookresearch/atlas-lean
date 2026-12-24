@@ -47,9 +47,8 @@ charts `Z ≠ 0` to the affine variable change `A_W → A_{C • W}`, `x ↦ u²
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), p. 52: the isomorphism
-  `(x : y : z) ↦ (u² x + r z : u³ y + s u² x + t z : z)` between the curves of the two
+* [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52)][milne2021elliptic]: the
+  isomorphism `(x : y : z) ↦ (u² x + r z : u³ y + s u² x + t z : z)` between the curves of the two
   Weierstrass equations.
 -/
 
@@ -126,11 +125,10 @@ Weierstrass curve over a commutative ring `R`, with homogeneous Weierstrass poly
 `C = (u, r, s, t)` be a variable change. Then, in `R[X, Y, Z]`,
 `F_W(u² X + r Z, u³ Y + u² s X + t Z, Z) = u⁶ F_{C • W}(X, Y, Z)`.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), p. 52: the map
-`(x : y : z) ↦ (u² x + r z : u³ y + s u² x + t z : z)` between the curves of the two equations;
-the identity follows by expansion, over any commutative ring (the field hypothesis of the source
-is not used). -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52)][milne2021elliptic]:
+the map `(x : y : z) ↦ (u² x + r z : u³ y + s u² x + t z : z)` between the curves of the two
+equations; the identity follows by expansion, over any commutative ring (the field hypothesis of
+the source is not used). -/
 theorem projectiveSubst_polynomial (W : WeierstrassCurve R) (C : VariableChange R) :
     projectiveSubst C W.toProjective.polynomial =
       MvPolynomial.C ((C.u : R) ^ 6) * (C • W).toProjective.polynomial := by
@@ -339,10 +337,10 @@ zero sections (`zeroSection_comp_projectiveSchemeVariableChangeIso_hom`) and res
 affine charts to the affine variable change
 (`affineChart_comp_projectiveSchemeVariableChangeIso_hom`).
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), p. 52 (the map, there over a
-field for curves with nonzero discriminant; neither hypothesis is used here). The converse part of
-the source (every isomorphism fixing `O` has this form) is not proved here. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52)][milne2021elliptic]
+(the map, there over a field for curves with nonzero discriminant; neither hypothesis is used
+here). The converse part of the source (every isomorphism fixing `O` has this form) is not proved
+here. -/
 noncomputable def projectiveSchemeVariableChangeIso (C : VariableChange R) :
     (C • W).ProjectiveScheme ≅ W.ProjectiveScheme where
   hom := Proj.map (W.projectiveGradedVariableChange C)
@@ -443,9 +441,8 @@ curve over a commutative ring `R` and `C` a variable change. The composite of th
 `O = [0 : 1 : 0]` of `C • W` with `projectiveSchemeVariableChangeIso W C` is the zero section
 of `W`.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), p. 52 (the isomorphism sends
-`O` to `O`). -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52)][milne2021elliptic]
+(the isomorphism sends `O` to `O`). -/
 theorem zeroSection_comp_projectiveSchemeVariableChangeIso_hom (C : VariableChange R) :
     (C • W).zeroSection ≫ (W.projectiveSchemeVariableChangeIso C).hom = W.zeroSection := by
   have hu' : IsUnit ((C • W).evalZeroSectionAux ((C • W).projectiveCoordinate 1)) := by
@@ -586,8 +583,7 @@ chart `Spec A_{C • W} → Proj S_{C • W}` (image `D₊(Z)`) with
 `A_W → A_{C • W}`, `x ↦ u² x' + r`, `y ↦ u³ y' + u² s x' + t`, followed by the affine chart
 `Spec A_W → Proj S_W`.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), p. 52. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52)][milne2021elliptic]. -/
 theorem affineChart_comp_projectiveSchemeVariableChangeIso_hom (C : VariableChange R) :
     (C • W).affineChart ≫ (W.projectiveSchemeVariableChangeIso C).hom =
       Spec.map (CommRingCat.ofHom (W.affineVariableChange C)) ≫ W.affineChart := by

@@ -31,7 +31,7 @@
 - [Perron-Frobenius for primitive stochastic matrices](perron-frobenius-primitive.md)
 
 - [Geometric return tail for a finite irreducible Markov chain](geometric-return-tail-for-a-finite-irreducible-markov-chain.md)
-- [Stationary law from a return cycle](stationary-law-from-a-return-cycle.md)
+- [Stationary law from a return cycle](../../stationary-laws-reversibility-and-absorption-in-finite-chains/stationary-law-from-return-cycle.md)
 - [Occupation strong law for a finite irreducible Markov chain](occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
 
 - [Bridge between finite-chain encodings](bridge-between-finite-chain-encodings.md)

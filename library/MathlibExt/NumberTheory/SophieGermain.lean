@@ -336,7 +336,7 @@ private theorem pow_ne_exponent_mod_two_mul_add_one (p : ℕ) (hp2 : 2 ≤ p)
 
 private theorem case_q_dvd_x (p x y z : ℕ)
     (hp_odd : Odd p) (hpprime : Nat.Prime p) (hqprime : Nat.Prime (2 * p + 1))
-    (hx0 : 0 < x) (hy0 : 0 < y) (_hz0 : 0 < z)
+    (hx0 : 0 < x) (hy0 : 0 < y)
     (hxy : Nat.Coprime x y) (hyz : Nat.Coprime y z) (hxz : Nat.Coprime x z)
     (h : x ^ p + y ^ p = z ^ p)
     (hpx : ¬ p ∣ x) (hpy : ¬ p ∣ y) (hpz : ¬ p ∣ z)
@@ -755,9 +755,9 @@ theorem sophieGermain (p x y z : ℕ) :
     omega
   have hqxyz := sgDvd x y z p (2 * p + 1) hqprime rfl hpprime.pos h hq7
   rcases hqxyz with hqx | hqy | hqz
-  · exact case_q_dvd_x p x y z hp_odd hpprime hqprime hx0 hy0 hz0 hxy hyz hxz
+  · exact case_q_dvd_x p x y z hp_odd hpprime hqprime hx0 hy0 hxy hyz hxz
       h hpx hpy hpz hqx
-  · exact case_q_dvd_x p y x z hp_odd hpprime hqprime hy0 hx0 hz0 hxy.symm
+  · exact case_q_dvd_x p y x z hp_odd hpprime hqprime hy0 hx0 hxy.symm
       hxz hyz ((add_comm _ _).trans h) hpy hpx hpz hqy
   · exact case_q_dvd_z p x y z hp_odd hpprime hqprime hx0 hy0 hz0 hxy hyz hxz
       h hpx hpy hpz hqz

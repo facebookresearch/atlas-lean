@@ -168,17 +168,15 @@ theorem gd_linear_rate {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
 
 /-- Linear convergence of gradient descent for the Mathlib gradient map:
 for `0 < μ ≤ L`, if `f` is differentiable with `L`-Lipschitz gradient and
-satisfies the Polyak-Łojasiewicz inequality at a global minimizer `xstar`,
-then descent with step `1 / L` satisfies
-`f (x_k) - f xstar ≤ (1 - μ / L)^k * (f (x_0) - f xstar)`.
-The minimizer hypothesis `_hmin` is kept for statement compatibility with
-the linked page and is not used in the proof. -/
+satisfies the Polyak-Łojasiewicz inequality at `xstar` (dropping the global
+minimizer assumption on `xstar` is derived here), then descent with step `1 / L`
+satisfies `f (x_k) - f xstar ≤ (1 - μ / L)^k * (f (x_0) - f xstar)`. -/
 theorem gd_linear_rate_gradient_of_pl {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E]
     {f : E → ℝ} {L μ : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
     (hdiff : Differentiable ℝ f)
     (hlip : LipschitzWith ⟨L, le_of_lt (lt_of_lt_of_le hμ hμL)⟩ (gradient f))
-    (xstar : E) (_hmin : ∀ y, f xstar ≤ f y)
+    (xstar : E)
     (hpl : ∀ x, 2 * μ * (f x - f xstar) ≤ ‖gradient f x‖ ^ 2)
     (x0 : E) (k : ℕ) :
     f (gdIter (gradient f) L x0 k) - f xstar

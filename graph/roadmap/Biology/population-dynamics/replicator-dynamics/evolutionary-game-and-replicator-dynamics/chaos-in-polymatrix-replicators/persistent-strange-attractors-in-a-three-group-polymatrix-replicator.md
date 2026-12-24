@@ -27,6 +27,20 @@ After time reversal the homoclinic orbit to the saddle-focus satisfies Shilnikov
 ## Depends on
 
 - [Solution of the replicator equation](../../is-solution.md)
+- [Reduced field of a three-group polymatrix game](../../reduced-field.md)
+- [Normalized three-group payoffs](../../game.md)
+
+## Proof depends on
+
+- [Two-strategy reduction](../../field-pair.md)
+- [Invariance of the cube and its faces](../../cube-invariant.md)
+- [The polynomial three-group replicator](../../reduced-field-game.md)
+- [Interior equilibrium of the polynomial three-group replicator](../../interior-equilibrium-iff.md)
+- The Belyakov transition and supercritical Hopf bifurcations of Lemma 5.
+- The numerical hypotheses of Facts 1–5, including the Lyapunov exponent, saddle-focus spectrum and nearby homoclinic orbit.
+- Shilnikov's horseshoes at a saddle-focus homoclinic orbit.
+- Persistence of horseshoes and density of dissipative homoclinic tangencies in the unfolding.
+- Hénon-like return maps near tangencies and the Mora–Viana positive-measure theorem.
 
 ## Sources
 

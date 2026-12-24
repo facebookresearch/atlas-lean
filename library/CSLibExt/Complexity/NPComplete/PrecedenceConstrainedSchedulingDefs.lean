@@ -16,9 +16,9 @@ public import Mathlib.Order.Defs.Unbundled
 /-!
 # PRECEDENCE CONSTRAINED SCHEDULING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+These are the definitions that the statements that PRECEDENCE CONSTRAINED SCHEDULING belongs to
+NP and that SAT reduces to it in polynomial time use, kept in `CSLibExt` so that their proofs can
+import them.
 `PrecedenceConstrainedSchedulingDeadlineThreeDefs`,
 `PrecedenceConstrainedSchedulingHierarchicParallelDefs`,
 `PrecedenceConstrainedSchedulingOpposingForestsDefs`,

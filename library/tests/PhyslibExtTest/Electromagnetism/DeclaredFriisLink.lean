@@ -20,7 +20,6 @@ namespace PhyslibExtTest.Electromagnetism.DeclaredFriisLink
 through the declared flux and aperture to the Friis value. -/
 example : (8 : ℝ) * 1 / (4 * π * 1 ^ 2) * (1 * 2 ^ 2 / (4 * π)) =
     8 * 1 * 1 * (2 / (4 * π * 1)) ^ 2 :=
-  receivedPower_eq_friis (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) rfl rfl rfl
+  receivedPower_eq_friis (by norm_num) (by norm_num) rfl rfl rfl
 
 end PhyslibExtTest.Electromagnetism.DeclaredFriisLink

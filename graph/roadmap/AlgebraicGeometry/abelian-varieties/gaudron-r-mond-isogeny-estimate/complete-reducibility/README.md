@@ -15,6 +15,7 @@ non-isogenous ones.
 - [Reduced identity component of a closed subgroup of an abelian variety](reduced-identity-component-of-a-subgroup.md)
 - [Dimension of the kernel of a homomorphism of abelian varieties](dimension-of-the-kernel-of-a-homomorphism.md)
 - [Identity and composites of isogenies](identity-and-composites-of-isogenies.md)
+- [A finite commutative group scheme over a field is killed by its order](finite-commutative-group-scheme-killed-by-its-order.md)
 - [The kernel of an isogeny is killed by its degree](kernel-of-an-isogeny-is-killed-by-its-degree.md)
 - [An isogeny is the quotient by its kernel](isogeny-is-the-quotient-by-its-kernel.md)
 - [Multiplication by n factors through an isogeny whose kernel it kills](multiplication-by-n-factors-through-an-isogeny.md)

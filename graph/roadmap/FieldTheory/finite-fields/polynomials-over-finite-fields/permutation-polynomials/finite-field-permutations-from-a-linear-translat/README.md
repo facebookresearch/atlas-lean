@@ -13,6 +13,7 @@ The map $x\mapsto x+\gamma f(x)$ changes a point along a single direction $\gamm
 - [Linear translator of a finite-field function](linear-translator.md)
 - [Scalar constraint for a collision of a translator map](translator-collision-scalar.md)
 - [Constancy on translator lines at parameter minus one](translator-line-constancy.md)
+- [Iterates of a finite-field map defined by a linear translator](iterate-formula.md)
 
 ## Sources
 

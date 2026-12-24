@@ -103,7 +103,7 @@ example : ∃ C : ℝ, 0 < C ∧ (∀ ε : ℝ, 0 < ε → eluderDimension zeroO
     Asymptotics.IsBigOWith C (𝓝[>] (0 : ℝ))
       (fun ε : ℝ ↦ ((eluderDimension zeroOrOne ε).toNat : ℝ))
       (fun ε : ℝ ↦ ((1 : ℕ) : ℝ) * Real.log (1 / ε)) := by
-  obtain ⟨C, hC, h⟩ := eluderDimension_linear 1 1 zero_le_one zero_le_one
+  obtain ⟨C, hC, h⟩ := eluderDimension_linear 1 1 zero_le_one
   exact ⟨C, hC, h Unit 1 oneFeature zeroOrOne norm_oneFeature_le zeroOrOne_linear⟩
 
 /-! ### The explicit bound for linear models -/

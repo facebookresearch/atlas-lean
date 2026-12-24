@@ -62,8 +62,7 @@ public theorem event_probability_eq_sum_site_weight_mul_rate
     (Y : Ω → Bool) (G : Ω → Γ) (S : Ω → ℝ)
     (hY : MeasurableSet {ω | Y ω = true})
     (hG : ∀ g, MeasurableSet {ω | G ω = g}) (hS : Measurable S)
-    (hGfinite : (Set.range G).Finite) (hSfinite : (Set.range S).Finite)
-    (hSbounds : ∀ ω, S ω ∈ Set.Icc (0 : ℝ) 1)
+    (hGfinite : (Set.range G).Finite)
     (s : ℝ) (hs : 0 < Q {ω | S ω = s})
     (I : Finset Γ) (hI : ∀ g, g ∈ I ↔ 0 < Q {ω | G ω = g ∧ S ω = s}) :
     let w : I → ℝ := fun g => (Q[|{ω | S ω = s}]).real {ω | G ω = g.1}
@@ -71,8 +70,6 @@ public theorem event_probability_eq_sum_site_weight_mul_rate
       (Q[|{ω | G ω = g.1 ∧ S ω = s}]).real {ω | Y ω = true}
     (Q[|{ω | S ω = s}]).real {ω | Y ω = true} = ∑ g : I, w g * r g := by
   simp only
-  have _ := hSfinite
-  have _ := hSbounds
   have _ := hs
   have hB : MeasurableSet {ω | S ω = s} := hS (measurableSet_singleton s)
   have hA : ∀ g : Γ, MeasurableSet {ω | G ω = g ∧ S ω = s} :=

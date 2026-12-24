@@ -314,8 +314,7 @@ theorem certifiedLowerBound_le_sdpCost (nN nE k : ℕ) (P : CurrentLimitedOPF nN
   have h := MathlibExt.Analysis.Convex.FactoredSDPLowerBound.factored_certificate_lower_bound
     nN (6 * nN + nE) 0 k (objectiveMatrix nN nE P) (objectiveOffset nN nE P)
     (liftedCoeff nN nE P) (liftedBound nN nE P) (fun j => Fin.elim0 j) (fun j => Fin.elim0 j)
-    (objectiveMatrix_isHermitian nN nE P) (liftedCoeff_isHermitian nN nE P)
-    (fun j => Fin.elim0 j) (liftedMultiplier nN nE k cert) (fun _ => 0) cert.factor
+    (liftedMultiplier nN nE k cert) (fun _ => 0) cert.factor
     (liftedMultiplier_nonneg nN nE k cert hnonneg)
     (by rw [← hfactor, dualSlack_eq_lifted]; simp)
     W hW'.1 hW'.2 (fun j => Fin.elim0 j)

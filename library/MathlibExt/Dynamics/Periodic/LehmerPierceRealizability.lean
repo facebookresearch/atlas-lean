@@ -1356,8 +1356,10 @@ public theorem isRealizable_bernoulli_den :
     (fun p hp => lprBernoulliLocal p hp)
 
 /--
-Every Lehmer--Pierce sequence, for monic `f ∈ ℤ[X]` with `1 ≤ f.natDegree` and
-`Res(f, Xⁿ − 1) ≠ 0` for all `n ≥ 1`, is everywhere locally realizable and hence realizable, the Fibonacci sequence is locally realizable at primes congruent
+Every Lehmer--Pierce sequence, for monic `f ∈ ℤ[X]` with `Res(f, Xⁿ − 1) ≠ 0` for all `n ≥ 1`
+(Everest, van der Poorten, Puri, and Ward assume `1 ≤ f.natDegree`; allowing constant monic `f = 1`
+is derived here), is everywhere locally realizable and hence realizable, the Fibonacci sequence is
+locally realizable at primes congruent
 to `\pm1` modulo 5, and the denominator sequence of `B_{2n}` is everywhere
 locally realizable and hence realizable.
 
@@ -1367,11 +1369,9 @@ Article 02.2.3, Theorem (label bernoulliandmersenne), lines 354–361,
 https://cs.uwaterloo.ca/journals/JIS/VOL5/Ward/ward2.tex
 
 The Lehmer--Pierce term is `|Res(f, X^n - 1)|`; realizability is
-periodic-point counting for an endomorphism.
-
--/
+periodic-point counting for an endomorphism. -/
 public theorem lehmerPierce_fibonacci_bernoulli_local_realizability :
-    ∀ (f : Polynomial ℤ), f.Monic → 1 ≤ f.natDegree →
+    ∀ (f : Polynomial ℤ), f.Monic →
       (∀ n : ℕ, 0 < n → Polynomial.resultant f (Polynomial.X ^ n - 1) ≠ 0) →
       let IsRealizable : (ℕ → ℕ) → Prop :=
         fun u => ∃ (X : Type) (T : X → X), ∀ n : ℕ, 0 < n →
@@ -1386,7 +1386,7 @@ public theorem lehmerPierce_fibonacci_bernoulli_local_realizability :
       ((∀ p : ℕ, Nat.Prime p → IsLocalAt LP p) ∧ IsRealizable LP) ∧
         (∀ p : ℕ, Nat.Prime p → (p % 5 = 1 ∨ p % 5 = 4) → IsLocalAt Nat.fib p) ∧
         ((∀ p : ℕ, Nat.Prime p → IsLocalAt B p) ∧ IsRealizable B) := by
-  intro f hf _hdeg hres
+  intro f hf hres
   exact ⟨⟨fun p hp => isLocallyRealizableAt_lehmerPierce f hf hres p hp,
     isRealizable_lehmerPierce f hf hres⟩,
     fun p hp h5 => isLocallyRealizableAt_fib p hp h5,

@@ -30,8 +30,9 @@ open Asymptotics Filter Finset
 @[expose] public section
 
 
-/-- **Prime-weighted power sums of type III alternating hyperharmonic numbers.** Let
-$\alpha, m, p, y \ge 1$ and $q \ge 2$ be integers. Let $p_\ell$ be the $\ell$-th prime
+/-- **Prime-weighted power sums of type III alternating hyperharmonic numbers.**
+Let $\alpha, m \ge 0$, $p, y \ge 1$, and $q \ge 2$ be integers (Li assumes $\alpha, m \ge 1$;
+extending to $\alpha, m \in \mathbb{N}$ is derived here). Let $p_\ell$ be the $\ell$-th prime
 ($p_1 = 2$), let $H_n^{(s,r,3)}$ be the signed iterated partial sum of order $r$, with alternating
 signs, of the alternating generalized harmonic numbers
 $\bar H_n^{(s)} = \sum_{j=1}^{n} (-1)^{j-1} j^{-s}$, let $\zeta(q) = \sum_{n \ge 1} n^{-q}$, and
@@ -58,7 +59,7 @@ Source: Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024),
 Article 24.4.1, Theorem 17 (`jis-2024-24.4.1-thm-17`). -/
 public theorem sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     {α m p q y : ℕ}
-    (hα : 1 ≤ α) (hm : 1 ≤ m) (hp : 1 ≤ p) (hy : 1 ≤ y) (hq : 2 ≤ q) :
+    (hp : 1 ≤ p) (hy : 1 ≤ y) (hq : 2 ≤ q) :
     let pr : ℕ → ℕ := fun l => Nat.nth Nat.Prime (l - 1)
     let ζq : ℝ := ∑' i : ℕ, 1 / (i : ℝ) ^ q
     let HIII := fun (s : ℝ) (r n : ℕ) =>
@@ -109,7 +110,7 @@ public theorem sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
   simpa only [hpr, Nat.sub_self, Nat.factorial_zero, Nat.cast_one, one_pow, mul_zero,
     pow_zero, one_mul, mul_one] using
     (sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
-      (k := 1) hα hm le_rfl hp hy hq)
+      (k := 1) le_rfl hp hy hq)
 
 
 end

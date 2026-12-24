@@ -62,7 +62,9 @@ $f : M \to \mathbb R^2$ be a $C^1$ vector field. A *transversal arc* is the imag
 of a smooth parametrization $s = (s_1, s_2)$ of an open interval $I$, homeomorphic onto its image
 and with nonvanishing velocity, such that for every parameter value $r$ the field
 $f = (f_1, f_2)$ satisfies
+
 $$s'_1(r) f_2(s(r)) - s'_2(r) f_1(s(r)) \ne 0.$$
+
 The order along $\Sigma$ is the one induced by the interval parameter. Here the arc is given by
 $I$ and $s$, and $\Sigma = s(I)$; the field is a function on the whole plane, of which only the
 values on $\Sigma$ matter.

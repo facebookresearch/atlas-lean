@@ -14,7 +14,7 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 Use [Sequential commutation orbits and diameter](../sequential-commutation-conventions.md).
 
-Use [Finite-order independence and lifting unitaries](../independence-and-lifting-conventions.md).
+Use [Independence of unitaries](../independence-of-unitaries.md).
 
 The moment conditions use positive powers. If a convention includes zero in $\mathbb N$, replace those two occurrences by $k\geq1$: the zero power would force $E_B(1)=0$.
 
@@ -22,7 +22,7 @@ The moment conditions use positive powers. If a convention includes zero in $\ma
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Sequential commutation orbits and diameter](../sequential-commutation-conventions.md)
-- [Finite-order independence and lifting unitaries](../independence-and-lifting-conventions.md)
+- [Independence of unitaries](../independence-of-unitaries.md)
 
 ## Proof depends on
 

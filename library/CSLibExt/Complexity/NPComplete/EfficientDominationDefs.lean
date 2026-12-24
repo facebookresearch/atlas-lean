@@ -16,8 +16,9 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # EFFICIENT DOMINATION (PERFECT CODE): definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.EfficientDominationWanted`
-use, moved here unchanged so that their proofs can import them.
+These are the definitions of EFFICIENT DOMINATION (PERFECT CODE) used by
+`CSLibExt.Complexity.NPComplete.EfficientDominationHardness` and
+`CSLibExt.Complexity.NPComplete.EfficientDominationMemNP`.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), EFFICIENT DOMINATION; D.

@@ -18,6 +18,7 @@ import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Words.WordCounting
 
 /-!
 # Local selection of word occurrences
@@ -49,6 +50,7 @@ namespace Cslib.Bioinformatics.LocalKmerSelectionDensity
 
 open Finset Filter Topology
 open scoped BigOperators
+open MetaMathlibExt.WordCounting (card_blocks_eq_le)
 
 variable {α β : Type*} {k s d n : ℕ}
 
@@ -639,44 +641,6 @@ theorem hasDensity_randomMinimizer [Fintype α] [Nonempty α] (hk : 0 < k) (d : 
 private def repeated {n : ℕ} (S : Fin n → α) (t : ℕ) : Prop :=
   ∃ x y, ∃ hx : x + t ≤ n, ∃ hy : y + t ≤ n, x ≠ y ∧ subword S x hx = subword S y hy
 
-private theorem card_pair_le [Fintype α] {n t x y : ℕ} (hxy : x < y) (hy : y + t ≤ n) :
-    Nat.card {s : Fin n → α // ∀ j : Fin t, ∀ h₁ h₂, s ⟨x + j, h₁⟩ = s ⟨y + j, h₂⟩} ≤
-      Fintype.card α ^ (n - t) := by
-  classical
-  let g : Fin (n - t) → Fin n := fun q =>
-    if h : (q : ℕ) < y then ⟨q, by omega⟩ else ⟨q + t, by omega⟩
-  rw [Nat.card_eq_fintype_card]
-  have hinj : Function.Injective (fun s : {s : Fin n → α //
-      ∀ j : Fin t, ∀ h₁ h₂, s ⟨x + j, h₁⟩ = s ⟨y + j, h₂⟩} => fun q => s.1 (g q)) := by
-    intro s s' hss
-    apply Subtype.ext
-    have key : ∀ v : ℕ, ∀ hv : v < n, s.1 ⟨v, hv⟩ = s'.1 ⟨v, hv⟩ := by
-      intro v
-      induction v using Nat.strong_induction_on with
-      | _ v ih =>
-        intro hv
-        by_cases h1 : v < y
-        · have := congrFun hss ⟨v, by omega⟩
-          simpa [g, h1] using this
-        by_cases h2 : y + t ≤ v
-        · have := congrFun hss ⟨v - t, by omega⟩
-          have hg : g ⟨v - t, by omega⟩ = ⟨v, hv⟩ := by
-            simp only [g, show ¬ (v - t < y) by omega, ↓reduceDIte]
-            ext
-            simp only
-            omega
-          simpa [hg] using this
-        · have e1 : s.1 ⟨x + (v - y), by omega⟩ = s.1 ⟨y + (v - y), by omega⟩ :=
-            s.2 ⟨v - y, by omega⟩ _ _
-          have e2 : s'.1 ⟨x + (v - y), by omega⟩ = s'.1 ⟨y + (v - y), by omega⟩ :=
-            s'.2 ⟨v - y, by omega⟩ _ _
-          have hp : (⟨v, hv⟩ : Fin n) = ⟨y + (v - y), by omega⟩ := Fin.ext (by simp; omega)
-          rw [hp, ← e1, ← e2]
-          exact ih _ (by omega) _
-    funext p
-    exact key p.1 p.2
-  simpa [Fintype.card_fun, Fintype.card_fin] using Fintype.card_le_of_injective _ hinj
-
 private theorem card_repeated_le [Fintype α] (n t : ℕ) :
     Nat.card {s : Fin n → α // repeated s t} ≤
       (n + 1 - t) ^ 2 * Fintype.card α ^ (n - t) := by
@@ -698,7 +662,7 @@ private theorem card_repeated_le [Fintype α] (n t : ℕ) :
   have hQ : ∀ p ∈ P, (Q p).card ≤ Fintype.card α ^ (n - t) := by
     intro p hp
     simp only [P, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hp
-    have := card_pair_le (α := α) (n := n) (t := t) hp.2 (by omega)
+    have := card_blocks_eq_le (α := α) (n := n) (t := t) hp.2 (by omega)
     rwa [Nat.card_eq_fintype_card, Fintype.card_subtype] at this
   have hP : P.card ≤ (n + 1 - t) ^ 2 := by
     calc P.card ≤ ((range (n + 1 - t)) ×ˢ (range (n + 1 - t))).card := Finset.card_filter_le _ _

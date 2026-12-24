@@ -33,7 +33,23 @@ So the eradication threshold is the same for the exact chain and both approximat
 
 ## Depends on
 
+- [Network SIRS transition matrix](../transition.md)
+- [Network SIRS mean-field update](../mean-field.md)
+- [Linear SIRS update](../linear-step.md)
 - [Spectral radius and die-out of SIS epidemics on graphs](../../stochastic-epidemic-models/sis-extinction-times-on-finite-graphs/prob-ne-empty-le.md)
+
+## Proof depends on
+
+- [Stochasticity of the network SIRS transition matrix](../transition-mem-row-stochastic.md)
+- [Absorbing configurations of network SIRS](../transition-self-eq-one-iff.md)
+- [Absorption without loss of immunity](../transition-self-of-no-infection.md)
+- [One-step SIRS marginals from a fixed configuration](../transition-marginals.md)
+- [Mean-field comparison for network SIRS](../mean-field-le-linear-step.md)
+- Linear domination of exact SIRS marginals for arbitrary initial laws.
+- Spectral decay of powers of the block SIRS update below threshold.
+- Total variation bounds from the non-susceptible marginals.
+- Existence and uniqueness of the endemic fixed point above threshold.
+- Disease-free stability and mixing bounds for both immunization rules.
 
 ## Expansion
 

@@ -10,10 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ThreeColorabilityC6FreeDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PairProjection
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -73,7 +73,7 @@ private theorem isPolyTime_pairEqRaw :
     (polyNatEq (polyAfterFrame.comp polyAfterFrame) (polyFirstFrame.comp polyAfterFrame))
 
 /-- The value of the frame at a raw index of a raw list of numbers. -/
-private theorem decodeNat_frameAt {r : List Bool} {row : List ℕ} (hr : bitDecode r = some row)
+theorem decodeNat_frameAt {r : List Bool} {row : List ℕ} (hr : bitDecode r = some row)
     (j : List Bool) : decodeNat (frameAt j r) = row.getD (decodeNat j) 0 := by
   rw [decode_list_nat] at hr
   obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp hr

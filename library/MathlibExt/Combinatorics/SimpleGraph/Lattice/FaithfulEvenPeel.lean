@@ -45,10 +45,6 @@ namespace Lattice
 theorem jcx_faceCount_eq_nullity_add_one {V : Type*}
     (K : SimpleGraph V) : faceCount K = nullity K + 1 := rfl
 
-theorem jcx_nullity_bot {V : Type*} [Finite V] :
-    nullity (⊥ : SimpleGraph V) = 0 :=
-  nullity_eq_zero_of_isAcyclic (isAcyclic_bot)
-
 theorem jcx_whb_bot_card :
     Nat.card (whb_faceRegion (⊥ : SimpleGraph (Site 2))).ConnectedComponent = 1 := by
   classical

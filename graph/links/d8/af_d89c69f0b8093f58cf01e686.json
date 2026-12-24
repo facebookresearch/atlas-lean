@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/evolution-of-latency-under-superinfection/mutant-block.md"}], "id": "af_d89c69f0b8093f58cf01e686", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.Epidemiology.LatencySuperinfection.Parameters.mutant_block"}}]}

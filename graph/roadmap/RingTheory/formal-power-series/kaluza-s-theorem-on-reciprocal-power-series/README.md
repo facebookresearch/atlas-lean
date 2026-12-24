@@ -10,4 +10,6 @@
 ## Operations that preserve reciprocal signs
 
 - [Reciprocal signs for positive combinations and Hadamard products](positive-combinations-and-hadamard-products.md)
+- [Log-convexity of the binomial convolution](binomial-convolution-log-convex.md)
+- [Log-convexity of the rising-factorial convolution](rising-factorial-convolution-log-convex.md)
 - [Reciprocal signs for two weighted convolutions](weighted-convolutions.md)

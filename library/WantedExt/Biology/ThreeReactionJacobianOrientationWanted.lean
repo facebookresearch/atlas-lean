@@ -17,6 +17,7 @@ public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
+public import Domains.Biology.Dynamics.ThreeReactionJacobianOrientationRankTwoSaddlesNoNonnegPeriodicOrbit
 
 /-!
 # Orientation formula for the Jacobian determinant of three-reaction networks
@@ -34,24 +35,6 @@ namespace WantedExt.Biology.ThreeReactionJacobianOrientationWanted
 
 open scoped Matrix
 open MathlibExt.Biology.Dynamics.ComplexBalanced
-
-/-- The stoichiometric matrix of a network: column `j` is the reaction vector
-`prod j - src j`. -/
-def stoichMatrix {n m : ℕ} (N : ReactionNetwork (Fin n) (Fin m)) : Matrix (Fin n) (Fin m) ℝ :=
-  fun i j => (N.prod j i : ℝ) - N.src j i
-
-/-- The reduced Jacobian determinant: the determinant of the Jacobian of the mass-action field
-with rate constants `κ` at `xbar`, acting on the stoichiometric subspace. It is `0` when the
-Jacobian does not map that subspace into itself. -/
-noncomputable def reducedJacobianDet {n m : ℕ} (N : ReactionNetwork (Fin n) (Fin m))
-    (κ : Fin m → ℝ) (xbar : Fin n → ℝ) : ℝ := by
-  classical
-  exact
-    let J := (fderiv ℝ (N.massActionField κ) xbar).toLinearMap
-    let S := N.stoichiometricSubspace
-    if hJ : ∀ v ∈ S, J v ∈ S then
-      LinearMap.det (LinearMap.codRestrict S (J.comp S.subtype) (fun c => hJ _ c.2))
-    else 0
 
 /-- The `2 × 2` minor of `Γt` on rows `i, j` (both columns). -/
 def minor2 {n : ℕ} (Γt : Matrix (Fin n) (Fin 2) ℝ) (i j : Fin n) : ℝ :=
@@ -75,13 +58,6 @@ def SameOrientation (q p : Fin 3 → (Fin 2 → ℝ)) : Prop :=
 opposite signs. -/
 def OppositeOrientation (q p : Fin 3 → (Fin 2 → ℝ)) : Prop :=
   triangleDet q * triangleDet p < 0
-
-/-- The autonomous system `ẋ = f x` has a periodic orbit in the nonnegative orthant: a
-nonconstant `T`-periodic global integral curve taking values in the closed nonnegative
-orthant, boundary included. -/
-def HasNonnegPeriodicOrbit {n : ℕ} (f : (Fin n → ℝ) → (Fin n → ℝ)) : Prop :=
-  ∃ T : ℝ, ∃ γ : ℝ → Fin n → ℝ, 0 < T ∧ IsIntegralCurve γ (fun _ x => f x) ∧
-    (∀ t, γ (t + T) = γ t) ∧ (∃ t, γ t ≠ γ 0) ∧ ∀ t i, 0 ≤ γ t i
 
 /-- **Orientation formula for the Jacobian determinant of three-reaction networks.**
 Let `N` be a mass-action network with `n` species and three reactions, with
@@ -160,27 +136,5 @@ public theorem_wanted threeReaction_orientationFormula :
           DifferentiableAt ℝ (N.massActionField κ) xbar →
           LinearMap.det (fderiv ℝ (N.massActionField κ) xbar).toLinearMap < 0) ∧
         ¬ HasNonnegPeriodicOrbit (N.massActionField κ)))
-
-/-- **Saddles rule out periodic orbits in rank-two mass-action networks.** Let `N` be a
-mass-action network with nonnegative-integer source and product complexes, any number of
-reactions, a stoichiometric subspace of dimension two, no trivial species (every row of the
-stoichiometric matrix is nonzero) and positive rate constants `κ`. If the reduced Jacobian
-determinant is negative at every positive equilibrium, so that every positive equilibrium is a
-saddle, then the system has no periodic orbit in the closed nonnegative orthant.
-
-Source: M. Banaji, B. Boros, J. Hofbauer, "Oscillations in three-reaction quadratic
-mass-action systems", Studies in Applied Mathematics (2024), Section 3.1,
-https://doi.org/10.1111/sapm.12639. -/
-public theorem_wanted rankTwo_saddles_noNonnegPeriodicOrbit :
-    ∀ (n m : ℕ) (N : ReactionNetwork (Fin n) (Fin m)) (κ : Fin m → ℝ),
-      Module.finrank ℝ N.stoichiometricSubspace = 2 →
-      (∀ i, ∃ j, stoichMatrix N i j ≠ 0) →
-      (∀ j, 0 < κ j) →
-      (∀ (xbar : Fin n → ℝ),
-        (∀ i, 0 < xbar i) →
-        N.massActionField κ xbar = 0 →
-        DifferentiableAt ℝ (N.massActionField κ) xbar →
-        reducedJacobianDet N κ xbar < 0) →
-      ¬ HasNonnegPeriodicOrbit (N.massActionField κ)
 
 end WantedExt.Biology.ThreeReactionJacobianOrientationWanted

@@ -39,9 +39,4 @@ theorem_wanted quasicategory_core_kan (X : SSet) [SSet.Quasicategory X] :
 def_wanted categorical_fibrant_diagram_replacement (J : Type v) [Category.{w} J]
     (D : J ⥤ SSet.{max u v w}) : CategoricalDiagramReplacement.{u, v, w} D
 
-/-- The native limit of the categorical replacement is a quasicategory. -/
-theorem_wanted categorical_homotopy_limit_quasicategory (J : Type v) [Category.{w} J]
-    (D : J ⥤ SSet.{max u v w}) (R : CategoricalDiagramReplacement.{u, v, w} D) :
-  SSet.Quasicategory (homotopyLimit.{u, v, w} R)
-
 end WantedExt.AlgebraicGeometry.QuasicategoricalModelsWanted

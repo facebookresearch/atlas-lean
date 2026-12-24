@@ -73,9 +73,8 @@ private noncomputable def testWeights : Convexity.StdSimplex ℝ (Fin 2 × Fin 2
 /-- The mash theorem instantiated on the test model. -/
 private abbrev testThm :=
   mash_mixture_prior_and_marginal_likelihood 2 2 2 2
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    testS testS_pos testC testC_pos testC_diag testU testU_psd testΩ testΩ_pos
-    testΩ_order testWeights
+    testS testS_pos testC testC_pos testU testU_psd testΩ testΩ_pos
+    testWeights
 
 -- The uniform mixture prior is a probability measure.
 example : IsProbabilityMeasure

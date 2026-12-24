@@ -45,15 +45,10 @@ example : ∃ θ : K, orderOf θ = 8 ∧
   rw [Nat.card_units, hc] at hg
   have hθ : orderOf (g : K) = Fintype.card K - 1 := by
     rw [orderOf_units, hg, Fintype.card_eq_nat_card, hc]
-  have hdeg (k : ℕ) (hk : Nat.Coprime 8 k) : (minpoly F ((g : K) ^ k)).natDegree = 2 := by
-    apply degree_of_order_eight
-    rw [← Units.val_pow_eq_pow_val, orderOf_units, orderOf_pow, hg, hk.gcd_eq_one, Nat.div_one]
   refine ⟨g, by rwa [orderOf_units], ?_, ?_⟩
   · apply zModAffinelyEquivalent_boseSet (by decide) (GaloisField.finrank 3 (by decide)) hθ
-      (hdeg 1 (by decide)) (hdeg 5 (by decide))
     exact Or.inl (by decide)
   · apply zModAffinelyEquivalent_boseSet (by decide) (GaloisField.finrank 3 (by decide)) hθ
-      (hdeg 3 (by decide)) (hdeg 1 (by decide))
     exact Or.inr (Or.inr ⟨1, by rw [ZMod.ringChar_zmod_n]; decide⟩)
 
 -- At height zero a negative residue uses its absolute value as exponent.

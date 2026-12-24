@@ -1,21 +1,19 @@
 # Epsilon-complementary slackness implies near-optimality
 
-If $\sigma$ and $p$ satisfy $\varepsilon$-complementary slackness, then
+Let $c(i,j)$ be integer costs
+and $p(j)$ integer object prices, for persons $i$ and objects $j$ in $\{0,\dots,n-1\}$, and let
+a permutation $\sigma$ of $\{0,\dots,n-1\}$ and the prices $p$ satisfy epsilon-complementary
+slackness with a real tolerance $\varepsilon$ (which includes $\varepsilon \ge 0$). Then for
+every permutation $\tau$ of $\{0,\dots,n-1\}$,
 
 $$
-\sum_i c(i, \sigma(i)) \le \sum_i c(i, \tau(i)) + n\varepsilon
+\sum_i c(i,\sigma(i)) \le \sum_i c(i,\tau(i)) + n\varepsilon .
 $$
 
-for every permutation $\tau$. In particular, if all costs are multiples of $n + 1$ and $\varepsilon = 1$, then $\sigma$ is optimal.
-
-## Proof sketch
-
-Summing the slackness inequalities and using that both $\sigma$ and $\tau$ are bijections, the prices cancel: $\sum_i c(i, \sigma(i)) - n\varepsilon \le \sum_i u_i + \sum_j p_j - \sum_j p_j \le \sum_i c(i, \tau(i))$. With scaled costs the gap $n < n+1$ is below the smallest positive cost difference.
-
-## Depends on
-
-- [Epsilon-complementary slackness for the assignment problem](epsilon-complementary-slackness.md)
+In particular, if every cost $c(i,j)$ is a multiple of $n+1$ and $\varepsilon = 1$, then
+$\sum_i c(i,\sigma(i)) \le \sum_i c(i,\tau(i))$ for every permutation $\tau$, so $\sigma$ is
+optimal. For $n = 0$ both sums are empty.
 
 ## Sources
 
-- D. P. Bertsekas, "Network Optimization: Continuous and Discrete Models", Athena Scientific, 1998.
+- D. P. Bertsekas, *Network Optimization: Continuous and Discrete Models*, Athena Scientific (1998) (not read; unverified). The proof is derived here.

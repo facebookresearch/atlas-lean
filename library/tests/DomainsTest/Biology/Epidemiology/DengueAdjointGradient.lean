@@ -88,21 +88,16 @@ private theorem concrete_gradient :
     exact (by fun_prop : Continuous (fun t : ℝ => (2 - t) • timing)).intervalIntegrable 0 2
   have hmain := Domains.Biology.dengue_adjoint_gradient
     1 1 2 (by norm_num) (fun _ => 2) univ isOpen_univ (mem_univ _)
-    1 (fun _ => 2) (fun _ => 2) (fun _ => 1) (fun _ => 1)
-    (fun _ => 1) (fun _ => 1) (fun _ => 1)
-    (fun y _ => adult y) ?_ ?_ ?_ ?_ residual ?_ state velocity ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    (fun _ => 1) (fun _ => 0) ?_ rfl
-    (fun _ => ContinuousLinearMap.id ℝ State) ?_ ?_ ?_ ?_
-    adjoint ?_ ?_ ?_ ?_ ?_ hgrad
+    (fun y _ => adult y) ?_ ?_ ?_ residual ?_ state velocity ?_ ?_ ?_ ?_ ?_ ?_
+    (fun _ => 1) ?_
+    (fun _ => ContinuousLinearMap.id ℝ State) ?_ ?_ ?_
+    adjoint ?_ ?_ ?_ ?_ hgrad
   · have hi : (∫ t in (0 : ℝ)..2, (2 - t)) = 2 := by
       rw [intervalIntegral.integral_sub (f := fun _ : ℝ => (2 : ℝ))
         (g := fun t : ℝ => t) intervalIntegrable_const
         (continuous_id.intervalIntegrable 0 2)]
       norm_num
     simpa only [gradient_integrand, intervalIntegral.integral_smul_const, hi] using hmain
-  · intro y t
-    simp [adult]
-    ring
   · intro t ht
     exact adult.contDiff
   · exact (adult.continuous.comp continuous_fst).continuousOn
@@ -119,12 +114,6 @@ private theorem concrete_gradient :
     fun_prop
   · intro t ht
     exact injection.differentiable (fun _ => 2)
-  · simp only [velocity, ContinuousLinearMap.fderiv]
-    exact continuousOn_const
-  · intro q hq t ht
-    change HasDerivAt (fun s => (fun _ => 1) + s • injection q) (injection q) t
-    simpa only [one_smul, id_eq] using ((hasDerivAt_id t).smul_const (injection q)).const_add
-      (fun _ => 1)
   · intro dp t ht
     simpa only [state_fderiv, velocity, ContinuousLinearMap.fderiv,
       smul_apply, one_smul, id_eq] using (hasDerivAt_id t).smul_const (injection dp)
@@ -140,17 +129,12 @@ private theorem concrete_gradient :
   · intro t ht
     rw [deriv_const]
     exact hasDerivAt_const t (ContinuousLinearMap.id ℝ State)
-  · rw [deriv_const']
-    exact continuousOn_const
   · change ContinuousOn (fun t : ℝ => (t - 2) • adult) (Icc 0 2)
     fun_prop
   · intro t ht
     rw [adjoint_deriv]
     change HasDerivAt (fun s : ℝ => (s - 2) • adult) adult t
     simpa only [one_smul, id_eq] using ((hasDerivAt_id t).sub_const 2).smul_const adult
-  · have hd : deriv adjoint = (fun _ => adult) := funext adjoint_deriv
-    rw [hd]
-    exact continuousOn_const
   · intro t ht
     have hy : fderiv ℝ (fun y => residual y (velocity (fun _ => 2) t)
         (fun _ => 2) t) (state (fun _ => 2) t) = 0 :=

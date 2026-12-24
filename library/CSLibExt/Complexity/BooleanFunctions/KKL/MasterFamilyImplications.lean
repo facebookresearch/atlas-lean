@@ -129,12 +129,6 @@ theorem mfp_singleBit_q_in_12_value : mfp_SingleBitQIn12 (1 / 2) := by
   rw [hcoeff] at hval
   exact hval
 
-theorem mfp_singleBit_route_dead {p : ℝ} (H : mfp_SingleBitQIn12 p)
-    {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) (u₀ v₀ : ℝ) :
-    ((1 - p) * u₀ + p * v₀) ^ 2 + (1 - u) * (p * (1 - p)) * (u₀ - v₀) ^ 2
-      ≤ ((1 - p) * |u₀| ^ (2 - u) + p * |v₀| ^ (2 - u)) ^ (2 / (2 - u)) :=
-  H u hu0 hu1 u₀ v₀
-
 /-- The open residue implies the Kesten form: the new composition open residue
 → martingale hypercontractivity → rho-optimisation → KKL hypercontractivity.
 The log-gain and martingale steps themselves are `vgp2_kkl_logGain_of_master` and

@@ -133,10 +133,6 @@ lemma cla_boxClusterAttachment_of_boxAvoiding {n : ℕ}
     cla_clusterAttachment_of_avoidingAttachment ω x₂ ha2,
     cla_clusterAttachment_of_avoidingAttachment ω x₃ ha3⟩
 
-lemma cla_boxMengerAttachment_of_boxAvoiding {n : ℕ}
-    (h : cla_BoxAvoidingAttachment d n) : bmm_BoxMengerAttachment d n :=
-  bma_boxMengerAttachment (cla_boxClusterAttachment_of_boxAvoiding h)
-
 lemma cla_disjointRouting_of_boxAvoiding {n : ℕ}
     (h : cla_BoxAvoidingAttachment d n) : hrHD_DisjointRouting d n :=
   bma_disjointRouting_of_clusterAttachment (cla_boxClusterAttachment_of_boxAvoiding h)

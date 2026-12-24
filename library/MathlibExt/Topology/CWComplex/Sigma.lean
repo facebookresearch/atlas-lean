@@ -47,17 +47,14 @@ theorem sigmaMap_apply (n : ℕ) (c : Σ i, cell (univ : Set (X i)) n) (z : Fin 
     sigmaMap n c z = ⟨c.1, map n c.2 z⟩ := by
   simp [sigmaMap]
 
-theorem coe_sigmaMap (n : ℕ) (c : Σ i, cell (univ : Set (X i)) n) :
-    (sigmaMap n c : (Fin n → ℝ) → Σ i, X i) = Sigma.mk c.1 ∘ map n c.2 :=
-  funext (sigmaMap_apply n c)
-
 theorem sigmaMap_source (n : ℕ) (c : Σ i, cell (univ : Set (X i)) n) :
     (sigmaMap n c).source = ball 0 1 := by
   simp [sigmaMap, PartialEquiv.trans_source, source_eq]
 
 theorem image_sigmaMap (n : ℕ) (c : Σ i, cell (univ : Set (X i)) n) (s : Set (Fin n → ℝ)) :
     sigmaMap n c '' s = Sigma.mk c.1 '' (map n c.2 '' s) := by
-  rw [coe_sigmaMap, image_comp]
+  rw [funext (sigmaMap_apply n c)]
+  exact image_comp (Sigma.mk c.1) (map n c.2) s
 
 variable [∀ i, T2Space (X i)]
 
@@ -75,7 +72,7 @@ def sigma : CWComplex (univ : Set (Σ i, X i)) where
   map := sigmaMap
   source_eq := sigmaMap_source
   continuousOn n c := by
-    rw [coe_sigmaMap]
+    rw [funext (sigmaMap_apply n c)]
     exact continuous_sigmaMk.comp_continuousOn (continuousOn n c.2)
   continuousOn_symm n c := by
     have : Nonempty (X c.1) := ⟨map n c.2 0⟩

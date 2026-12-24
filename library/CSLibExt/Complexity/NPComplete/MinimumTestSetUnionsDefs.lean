@@ -21,7 +21,7 @@ a union of members of `C` (the comment's variant: `C'` can contain unions of sub
 well as subsets in `C`), such that for each pair of distinct elements `u, v ∈ S` there is some
 set `c ∈ C'` that contains exactly one of `u` and `v`?
 
-The instance is that of `MinimumTestSetWanted`: `S = {0, …, n - 1}`, and `C` is a list of
+The instance is that of `MinimumTestSetDefs`: `S = {0, …, n - 1}`, and `C` is a list of
 duplicate-free lists of elements of `S`. A test of `C'` is given by the sublist `t` of `C` whose
 union it is (a single member of `C` is the union of a one-element sublist); an element lies in
 that test when it lies in some member of `t`. `WellFormed` adds that the members of `C` are

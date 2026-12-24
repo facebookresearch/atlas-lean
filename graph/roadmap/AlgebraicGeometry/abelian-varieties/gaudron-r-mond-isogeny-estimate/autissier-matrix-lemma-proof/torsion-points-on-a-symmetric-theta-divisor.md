@@ -18,12 +18,6 @@ functions](bost-bound-by-theta-integrals.md) (Théorème 8.1 of *Théorème des 
 minimaux d'isogénies*), where the points of $A[N]$ on $E$ are those at which
 [Lemme 8.3](neron-tate-height-and-normalized-theta-at-a-point.md) does not apply.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- Raynaud's theorem, for the divisor $E$, from a source that settles it;
-
 ## Depends on
 
 - [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
@@ -34,6 +28,8 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+- [Raynaud's theorem on torsion points (Manin–Mumford)](torsion-points-on-a-theta-divisor-proof/manin-mumford.md),
+  applied to the support of $E$ over $\bar k$
 - [Points of order dividing N on a translate of a strict abelian subvariety](torsion-points-on-a-theta-divisor-proof/torsion-points-on-a-translate-of-a-strict-abelian-subvariety.md),
   for the bound on each translate
 
@@ -51,3 +47,7 @@ most $N^{2g - 2}$ points of $A[N]$.
   version read, <https://arxiv.org/abs/1105.1230v1>: §8, the symmetric representative of $L$ and
   its divisor $E$, p. 35; the proof of Théorème 8.1, with $t_N = \operatorname{card}(A[N] \cap E)$,
   Raynaud's theorem and $t_N = O(N^{2g - 2})$, pp. 36–37.
+- R. Pink and D. Roessler, *On Hrushovski's proof of the Manin-Mumford conjecture*, Proceedings of
+  the International Congress of Mathematicians, Beijing 2002, vol. I, 539–546;
+  [authors' version of 13 September 2002](https://people.math.ethz.ch/~pink/ftp/PR1.pdf),
+  §1, Theorem 1.1, p. 1 (the finite cover by translates).

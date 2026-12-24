@@ -320,9 +320,9 @@ private theorem membership (k : ℕ) : allKSimplicialRecognitionDec k ∈ Cslib.
     simp only [allKSimplicialRecognitionDec, hx, decide_eq_true_eq]
     exact ⟨hi, labels_of_rules hc⟩
 
-/-- **ALL-K-SIMPLICIAL GRAPH RECOGNITION belongs to NP for every fixed `K ≥ 3`.** A yes-instance
+/-- **ALL-K-SIMPLICIAL GRAPH RECOGNITION belongs to NP for every fixed `k : ℕ`.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem allKSimplicialRecognition_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+public theorem allKSimplicialRecognition_mem_NP (k : ℕ) :
     allKSimplicialRecognitionDec k ∈ Cslib.Complexity.NP :=
   membership k
 

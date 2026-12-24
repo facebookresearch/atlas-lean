@@ -83,12 +83,11 @@ def bc94_GenuineTrifExistence (μ : Measure (ConfigSpace (Sym2 (Site d)))) : Pro
 /-! ## B. Results -/
 
 lemma bc94_count_bound_under_top (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (_hN : numInfiniteClusters d ω = ⊤) (h : bst_BoxOpenForest ω n) :
+    (h : bst_BoxOpenForest ω n) :
     bc48_Tcount_classical d ω n ≤ boxSV_boundaryCard d n :=
   le_trans (bc89_genuineTcount_le_Tcount ω n) (bst_Tcount_le_boundary_of_boxOpenForest ω n h)
 
 lemma bc94_count_bound_under_ge_two (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (hn : 1 ≤ n)
-    (_hN : 2 ≤ numInfiniteClusters d ω)
     (hcanon : ∀ x, x ∈ box d n → IsTrifurcation d ω x → IsEncounterPoint d ω x)
     (harmbox : ∀ x, x ∈ box d n → IsTrifurcation d ω x →
       ∀ a, (openSubgraph d ω).Adj x a → (cluster d (removeSite x ω) a).Infinite → a ∈ box d n) :
@@ -135,7 +134,7 @@ lemma bc94_circularity_contrast (ω : ConfigSpace (Sym2 (Site d))) (L n : ℕ) :
       bc48_Tcount_classical d ω n ≤ boxSV_boundaryCard d n) := by
   refine ⟨⟨fun hN y' => bc93_no_badBox_of_le_one ω L hN y', ?_⟩, ?_⟩
   · intro y' h; exact bc93_two_le_numInfinite_of_badBox ω L h
-  · intro hN h; exact bc94_count_bound_under_top ω n hN h
+  · intro _ h; exact bc94_count_bound_under_top ω n h
 
 /-! ## C. Summary -/
 
@@ -161,7 +160,7 @@ lemma bc94_status :
       numInfiniteClusters 2 bc60_upperLines = ⊤) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro μ hexist hpos; exact bc94_forward_density_uses_top μ hexist hpos
-  · intro ω n hN h; exact bc94_count_bound_under_top ω n hN h
+  · intro ω n _ h; exact bc94_count_bound_under_top ω n h
   · intro ω n hn hcanon harmbox; exact bc90_genuineTcount_le_boundary_of_genuine_armsInBox ω n hn hcanon harmbox
   · intro μ _ hprob0 hexist; exact bc94_exclude_top_of_density μ hprob0 hexist
   · intro ω L n; exact bc94_circularity_contrast ω L n

@@ -14,6 +14,8 @@ These are conceptual prerequisites (network formation and imine chemistry), not 
 
 - [Gel point of a branching polymerization](../network-formation-and-swelling/gel-point-of-a-branching-polymerization.md)
 - [pH dependence of imine-crosslinked adhesives (empirical)](../degradable-and-responsive-release/ph-dependence-of-imine-crosslinked-adhesives.md)
+- [Microsphere surface coverage as an aldehyde-affinity proxy](microsphere-surface-coverage-as-an-aldehyde-affinity-proxy.md)
+- [Adhesive-regime area per unit interfacial length](adhesive-regime-area-per-unit-interfacial-length.md)
 
 ## Proof depends on
 
@@ -21,7 +23,8 @@ None.
 
 ## Expansion
 
-A model would need: a surface-reaction balance between material aldehydes (consumed by network amines and tissue amines) and tissue amine density, a link from interfacial crosslink density to interfacial modulus, a validated relation between the microsphere proxy and true amine density, and a dose–response for aldehyde-related tissue reaction. Each is a hypothesis requiring data.
+
+Microsphere surface coverage quantifies the assay's aldehyde-affinity readout, while adhesive-regime area per unit interfacial length describes interface morphology. Neither measures interfacial crosslink density. A quantitative model still needs a calibrated relation between coverage and tissue amine density, a balance that accounts for aldehydes consumed by network and tissue amines, a validated relation between interfacial crosslink density and modulus, and a dose–response for aldehyde-related tissue reaction.
 
 ## Sources
 

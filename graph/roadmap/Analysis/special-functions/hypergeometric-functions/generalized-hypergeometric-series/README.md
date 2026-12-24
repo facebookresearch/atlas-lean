@@ -19,3 +19,5 @@
 - [Rising factorials at admissible lower parameters are nonzero](lower-parameters-admissible-asc-pochhamm.md)
 - [Terminating generalized hypergeometric series are summable](summable-hypergeometric-of-neg-coe-nat-m.md)
 - [Terminating generalized hypergeometric series are finite sums](generalized-hypergeometric-tsum-eq-finse.md)
+- [Kummer equation for the complex hypergeometric series](kummer-equation-for-the-complex-hypergeometric-series.md)
+- [Two branches of Kummer asymptotics on the positive imaginary axis](two-branches-of-kummer-asymptotics-on-the-positive-imaginary-axis.md)

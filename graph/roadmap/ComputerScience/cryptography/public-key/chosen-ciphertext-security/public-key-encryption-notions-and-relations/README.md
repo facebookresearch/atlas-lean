@@ -1,6 +1,6 @@
 # Public-Key Encryption Notions and Their Relations
 
-- [Bitwise encryption of multi-bit messages from single-bit CPA security](bitwise-encryption-multi-bit-cpa.md)
+- [Bitwise encryption of multi-bit messages from single-bit CPA security](../../homomorphic-encryption/pub-cpasecure-bitwise-scheme-direct.md)
 - [Circular Adversary](circular-adversary.md)
 - [Circular Exp](circular-exp.md)
 - [With Encrypted Secret Key](with-encrypted-secret-key.md)
@@ -19,3 +19,8 @@
 - [1CCA security implies multi-challenge CCA security](one-cca-implies-multi-challenge-cca.md)
 - [An ignored ciphertext bit breaks CCA security](sloppy-cca-counterexample.md)
 - [KEM–DEM hybrid encryption is CCA secure](kem-dem-hybrid-cca.md)
+
+## Sources
+
+- S. Goldwasser and S. Micali, "Probabilistic Encryption", Journal of Computer and System Sciences 28(2), 1984.
+- J. Katz and Y. Lindell, "Introduction to Modern Cryptography", 3rd edition, CRC Press, 2020.

@@ -121,19 +121,19 @@ end card_productIn_period
 
 open card_productIn_period
 
--- The proof does not use `hK`; it is kept so that the statement is the wanted one.
-set_option linter.unusedVariables false in
 /-- **Counting periodic tuples with product in a conjugation-closed set.** Let $G$ be a finite
 group, let $K \subseteq G$ satisfy $g c g^{-1} \in K$ for all $g \in G$ and $c \in K$, let
 $n \ge 1$ and let $k$ be a divisor of $n$. The number of tuples
 $x = (x_0, \dots, x_{n-1}) \in G^n$ with $x_0 x_1 \cdots x_{n-1} \in K$ and $x_{i+k} = x_i$ for
-all $i$ (indices taken mod $n$) is $\#\{a \in G : a^{n/k} \in K\} \cdot |G|^{k-1}$.
+all $i$ (indices taken mod $n$) is $\#\{a \in G : a^{n/k} \in K\} \cdot |G|^{k-1}$. The source
+hypothesis `_hK` is retained with a leading underscore because the counting bijection holds for
+every subset $K \subseteq G$ without using conjugation invariance.
 
 Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
 Journal of Integer Sequences 29 (2026), Article 26.4.6, Lemma 23
 (`jis-2026-26.4.6-lem-23`). -/
 public theorem card_productIn_period (G : Type*) [Group G] [Fintype G] (K : Set G)
-    (hK : ∀ g k, k ∈ K → g * k * g⁻¹ ∈ K) (n k : ℕ) (hn : 0 < n) (hk : k ∣ n) :
+    (_hK : ∀ g k, k ∈ K → g * k * g⁻¹ ∈ K) (n k : ℕ) (hn : 0 < n) (hk : k ∣ n) :
     Set.ncard {x : Fin n → G | (List.ofFn x).prod ∈ K ∧ x ∘ ⇑((finRotate n) ^ k) = x} =
       Set.ncard {a : G | a ^ (n / k) ∈ K} * Fintype.card G ^ (k - 1) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m * k := ⟨n / k, (Nat.div_mul_cancel hk).symm⟩

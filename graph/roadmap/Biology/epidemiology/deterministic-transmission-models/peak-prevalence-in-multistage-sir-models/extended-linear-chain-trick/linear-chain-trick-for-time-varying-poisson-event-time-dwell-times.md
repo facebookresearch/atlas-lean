@@ -1,10 +1,10 @@
 # Linear chain trick for dwell times given by Poisson-process $k$-th event times with time-varying rate
 
-**Setting.** Let $k \ge 1$, $x_0, y_0 \ge 0$, and let the rate $r$ and the inflows $\mathcal I_X, \mathcal I_Y$ be nonnegative on $[0, \infty)$ and integrable on every $[0, T]$. Write $m(t,\tau) = \int_\tau^t r(s)\,ds$,
+**Setting.** Let $k \ge 1$, $x_0 \ge 0$, $y_0 \in \mathbb R$, let $r$ and $\mathcal I_X$ be nonnegative on $[0, \infty)$ and integrable on every $[0, T]$, and let $\mathcal I_Y$ be integrable on every $[0, T]$. Write $m(t,\tau) = \int_\tau^t r(s)\,ds$,
 
 $$ u_j(t,\tau) = \frac{m(t,\tau)^{j-1}}{(j-1)!}\,e^{-m(t,\tau)} \ (j \ge 1), \qquad \mathcal S^k(t,\tau) = \sum_{j=1}^k u_j(t,\tau), \qquad h^k(t,\tau) = r(t)\,u_k(t,\tau). $$
 
-Let the survival function $S_Y(t,\tau)$ of the state Y be measurable in $\tau \in [0, t]$ for each $t \ge 0$, take values in $[0, 1]$ for $0 \le \tau \le t$, satisfy $S_Y(\tau,\tau) = 1$, and be nonincreasing in $t \ge \tau$. A *solution* of $\dot f = v$ from $f(a) = b$ is a function $f$ with $f(a) = b$ that is absolutely continuous on every $[a, T]$ and has derivative $v(t)$ for almost every $t > a$. The *mean-field equations* for $(x, y)$ require, for every $t \ge 0$, that the integrands below be integrable on $[0, t]$ and that
+Let $S_Y : \mathbb R \times \mathbb R \to \mathbb R$ be an arbitrary kernel for state Y. A *solution* of $\dot f = v$ from $f(a) = b$ is a function $f$ with $f(a) = b$ that is absolutely continuous on every $[a, T]$ and has derivative $v(t)$ for almost every $t > a$. The *mean-field equations* for $(x, y)$ require, for every $t \ge 0$, that the integrands below be integrable on $[0, t]$ and that
 
 $$ x(t) = x_0\,\mathcal S^k(t,0) + \int_0^t \mathcal I_X(s)\,\mathcal S^k(t,s)\,ds, \qquad y(t) = y_0 S_Y(t,0) + \int_0^t \Big(\mathcal I_Y(\tau) + x_0 h^k(\tau,0) + \int_0^\tau \mathcal I_X(s)\,h^k(\tau,s)\,ds\Big) S_Y(t,\tau)\,d\tau. $$
 
@@ -22,6 +22,10 @@ $$ \dot x_1 = \mathcal I_X(t) - r(t)\,x_1, \quad x_1(0) = x_0, \qquad \dot x_j =
 ## Remarks
 
 The source's claims beyond the statement above. In the preprint arXiv:1808.07571v1, Hurtado and Kirosingh give, in their Eqs. (8), the density ($h^k_r$), survival function ($S^k_r$) and CDF ($H^k_r \equiv 1 - S^k_r$) of the time of the $k$th event of a Poisson process with rate $r(t)$ started at some time $\tau < t$ (Section 2.1), noting that nonhomogeneous Poisson processes include the homogeneous ones (Section 2.1), and recall that an Erlang($r$, $k$) distribution describes the waiting time until the $k$th event of a homogeneous Poisson process with rate $r$ (Section 1). For the Erlang case they read the stages probabilistically: each particle sits in exactly one of the $k$ sub-states of $X = X_1 \cup \dots \cup X_k$, being in $X_i$ while it waits for the $i$th event (Section 1). Their Definition 1 (Section 3.1.2), the weak memorylessness property: if the event has not happened by time $s > \tau$, the remaining time $T_s \equiv T - s \mid T > s$ has the first-event-time distribution of a shifted, otherwise identical Poisson process. After Theorem 3 they add that, as before, the $y(t)$ equation (37c) can be reduced further to ODEs, for instance by Corollary 1 (Section 3.4).
+
+The cited Lemma 2 and Theorem 3 of Hurtado and Kirosingh assume nonnegative initial amounts and
+inflows and a measurable survival function $S_Y$ with values in $[0, 1]$, $S_Y(\tau, \tau) = 1$,
+and nonincreasing in $t \ge \tau$; the general statement without those assumptions is proved here.
 
 ## Sources
 

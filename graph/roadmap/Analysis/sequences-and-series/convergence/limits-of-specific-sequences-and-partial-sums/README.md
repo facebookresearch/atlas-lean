@@ -2,6 +2,8 @@
 
 - [Partial sums of $a_k + 1/a_k$](x-seq.md)
 - [The reciprocals of $\sum_{k=0}^{n} (a_k + 1/a_k)$ tend to zero](tendsto-one-div-sum-add-inv-zero.md)
+- [Geometric upper bound from successive inequalities](le-geom.md)
+- [When powers in an ordered field tend to zero](tendsto-pow-at-top-nhds-zero-iff.md)
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](geometric-series-convergence.md)
 - [Uniform convergence of the complex geometric series on closed subdiscs](uniform-convergence-of-the-complex-geometric-series.md)
 - [Profile](profile.md)

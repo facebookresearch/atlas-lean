@@ -69,7 +69,7 @@ theorem contDiff_F : ContDiff ℝ 1 F := by
 
 theorem nash_iff (x : ∀ i, ↥(S i)) :
     IsPureNash (fun i y => -u i y) x ↔ ∀ y, Φ y ≤ Φ x :=
-  isPureNash_iff_forall_potential_le S (fun _ => ⟨0, Set.mem_Icc.2 ⟨le_rfl, zero_le_one⟩⟩)
+  isPureNash_iff_forall_potential_le S
     (fun _ => convex_Icc 0 1) u Φ F Set.univ isOpen_univ (Set.subset_univ _)
     (contDiff_F.contDiffOn) (fun _ => rfl) F_concave exact x
 

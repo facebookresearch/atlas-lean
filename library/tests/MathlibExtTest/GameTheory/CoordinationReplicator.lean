@@ -287,8 +287,9 @@ example : chartInvLin (0 : Fin 2) (0 : Fin 2) (fun _ => 3, fun _ => -1) =
 
 -- On the tangent space, the inverse chart undoes the chart.
 example : chartInvLin (0 : Fin 2) (0 : Fin 2)
-    (chartLin 0 0 ((![1, -1], ![2, -2]) : (Fin 2 → ℝ) × (Fin 2 → ℝ))) = (![1, -1], ![2, -2]) :=
-  chartInvLin_chartLin (by rw [mem_tangentSpace]; norm_num [Fin.sum_univ_two]) 0 0
+    (chartLin 0 0 ((![1, -1], ![2, -2]) : (Fin 2 → ℝ) × (Fin 2 → ℝ))) = (![1, -1], ![2, -2]) := by
+  have huniv : (Finset.univ : Finset {i : Fin 2 // i ≠ 0}) = {⟨1, by decide⟩} := by decide
+  ext i <;> fin_cases i <;> simp [chartInvLin, chartLin, extendSumZero, huniv]
 
 -- The chart Jacobian at `(e₀, e₀)`, in the chart that drops the coordinate `0` of each player,
 -- is `9/11` times the identity, as the tangent Jacobian is.

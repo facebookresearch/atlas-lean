@@ -21,6 +21,7 @@ passes from the fibres to $S$.
 - [Is Separated](is-separated.md)
 - [Is Finite Type Over Field](is-finite-type-over-field.md)
 - [Group schemes over a base](group-schemes-over-a-base.md)
+- [Flatness at one point of a group scheme homomorphism](flatness-at-one-point-of-a-group-scheme-homomorphism.md)
 - [Surjective homomorphisms onto reduced group schemes are flat](surjective-homomorphisms-onto-reduced-groups-are-flat.md)
 - [Tangent space at the identity of a group scheme](tangent-space-at-the-identity.md)
 - [Étaleness of multiplication by n on an abelian variety](etale-homomorphisms-of-smooth-groups.md)

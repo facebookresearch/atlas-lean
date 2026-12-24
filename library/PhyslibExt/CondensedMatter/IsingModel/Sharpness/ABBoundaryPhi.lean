@@ -759,8 +759,6 @@ lemma abb_origEdge_endpoints_some {V : Type*}
 
 lemma abbPairToSite_mem_boundaryEdges {d n : Nat}
     {S : Finset (Option (sctBox d n))}
-    (_hocc : (mpiSurfaceEvent (withGhost (sctBoxGraph d n))
-      (abbTarget d n) S).Nonempty)
     {q : Option (sctBox d n) × Option (sctBox d n)}
     (hq : q ∈ abbPhysicalBoundaryPairs d n S) :
     abbPairToSite d n q ∈ boundaryEdges d (abbSiteSurface d n S) := by
@@ -849,7 +847,7 @@ lemma image_abbPhysicalBoundaryPairs {d n : Nat}
   constructor
   · intro he
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp he
-    exact abbPairToSite_mem_boundaryEdges hocc hq
+    exact abbPairToSite_mem_boundaryEdges hq
   · intro he
     obtain ⟨q, hq, hqe⟩ := exists_abbPhysicalBoundaryPair hn hocc he
     exact Finset.mem_image.mpr ⟨q, hq, hqe⟩

@@ -50,15 +50,10 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. An integer coordinate is a pair
 `(p, q)` of naturals standing for `p - q`.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The remaining target is a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`). Membership in NP, `constrainedTriangulation_mem_NP`, is proved
+in `CSLibExt.Complexity.NPComplete.ConstrainedTriangulationMemNP`.
 -/
-
-/-- **CONSTRAINED TRIANGULATION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted constrainedTriangulation_mem_NP :
-    constrainedTriangulationDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CONSTRAINED TRIANGULATION.** The reduction is polynomial-time and preserves
 the decision on every bit string.

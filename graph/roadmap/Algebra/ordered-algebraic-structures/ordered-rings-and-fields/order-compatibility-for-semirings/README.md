@@ -9,6 +9,7 @@ The restriction to nonnegative multipliers is essential: unlike addition, arbitr
 ## Statements
 
 - [Order compatibility for semirings](statement.md) — `IsOrderedRing`.
+- [Twice a product is at most the sum of the squares](twice-a-product-and-the-sum-of-squares.md)
 
 ## In Mathlib
 

@@ -67,3 +67,19 @@ example {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1 / 2) :
   have h := hquad (1 / 2) (by norm_num) hlo t ht (by norm_num; exact ht₁)
   norm_num at h ⊢
   exact h
+
+-- At θ = p = 1/2 and α = β = 1 the weight bound reads 1/16 ≤ 1/4.
+example : ((1 / 2 : ℝ) * (1 - 1 / 2)) ^ 2 ≤
+    (1 / 2 - 1 / 2 : ℝ) ^ 2 / (1 * 1) + 1 / 2 * (1 - 1 / 2) :=
+  letendre_margin_le_weight (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
+
+-- With β = 1 the base condition only involves t = 0, and halving α gives the margin 1/16.
+example {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1 / 2) :
+    ((1 / 2 : ℝ) * (1 - 1 / 2)) ^ 2 * 1 ≤ ((1 / 2 - t) / (1 / 2)) ^ 2 - (1 / 4 - t) / (1 / 2) :=
+  letendre_margin_le_quadratic_of_le_div (β := 1) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) le_rfl (by norm_num)
+    (fun s hs hs₁ => by
+      obtain rfl : s = 0 := by linarith
+      norm_num)
+    ht (by linarith)

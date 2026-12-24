@@ -201,7 +201,7 @@ theorem jfc_flankingFaces {p q : Site 2} (hpq : (hypercubicLattice 2).Adj p q) :
       rw [e1, e2, Sym2.eq_swap]
 
 theorem jfc_flankingEdge_present (P : PlanarZ2Subgraph) (K : SimpleGraph P.V) {x y : P.V}
-    (hadjG : P.G.Adj x y) (hnotK : ¬ K.Adj x y) {f0 g0 : Site 2}
+    (hnotK : ¬ K.Adj x y) {f0 g0 : Site 2}
     (hfg : (hypercubicLattice 2).Adj f0 g0)
     (hshared : sharedPrimalEdge f0 g0 = s(P.emb x, P.emb y)) :
     s(f0, g0) ∈ (whb_faceRegion (jei_pushGraph P K)).edgeSet := by
@@ -312,7 +312,7 @@ theorem jfc_whb_count_of_sync (P : PlanarZ2Subgraph) (hsync : jfc_WhbSync P) :
       have hlatpq : (hypercubicLattice 2).Adj p q := P.isSub hadjG
       obtain ⟨f0, g0, hfg, hshared⟩ := jfc_flankingFaces hlatpq
       have hpres : s(f0, g0) ∈ (whb_faceRegion (jei_pushGraph P K')).edgeSet :=
-        jfc_flankingEdge_present P K' hadjG hnotK' hfg hshared
+        jfc_flankingEdge_present P K' hnotK' hfg hshared
       have hfinSup :
           Finite (whb_faceRegion (jei_pushGraph P K' ⊔ edge p q)).ConnectedComponent := by
         rw [← hpushEq]; exact hfinK

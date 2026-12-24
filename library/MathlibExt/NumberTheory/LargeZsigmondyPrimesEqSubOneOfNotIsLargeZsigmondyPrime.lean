@@ -41,15 +41,15 @@ def IsLargeZsigmondyPrime (a b n p : ℕ) : Prop :=
   IntegerSequence.IsPrimitivePrimeDivisor (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n p ∧
     ((p : ℤ) ^ 2 ∣ (a : ℤ) ^ n - (b : ℤ) ^ n ∨ n + 1 < p)
 
-set_option linter.unusedVariables false in
-/-- **A Zsigmondy prime $q$ that is not large satisfies $n = q - 1$.** Let $a > b$ be coprime
-positive integers and let $n \ge 2$. If $q$ is a primitive prime divisor of the term $a^n - b^n$
-of the integer sequence $(a^m - b^m)_{m \ge 0}$ and $q$ is not a large Zsigmondy prime for
-$(a, b, n)$, then $n = q - 1$.
+/-- **A Zsigmondy prime $q$ that is not large satisfies $n = q - 1$.** Let $a, b$ be coprime
+natural numbers and let $n \in \mathbb{N}$. If $q$ is a primitive prime divisor of the term
+$a^n - b^n$ of the integer sequence $(a^m - b^m)_{m \ge 0}$ and $q$ is not a large Zsigmondy
+prime for $(a, b, n)$, then $n = q - 1$.
 
-Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 6. -/
-theorem eq_sub_one_of_not_isLargeZsigmondyPrime {a b n q : ℕ} (hb : 0 < b)
-    (hba : b < a) (hcop : a.Coprime b) (hn : 2 ≤ n)
+Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 6.
+The source assumes $0 < b < a$ and $n \ge 2$; the general coprime case is derived here. -/
+theorem eq_sub_one_of_not_isLargeZsigmondyPrime {a b n q : ℕ}
+    (hcop : a.Coprime b)
     (hq : IntegerSequence.IsPrimitivePrimeDivisor (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q)
     (hql : ¬ IsLargeZsigmondyPrime a b n q) :
     n = q - 1 := by

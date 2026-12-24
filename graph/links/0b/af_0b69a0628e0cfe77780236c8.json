@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/function-spaces/uniform-approximation-and-function-algebras/the-common-zero-of-a-separating-function-algebra.md"}], "id": "af_0b69a0628e0cfe77780236c8", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "ContinuousMap.ker_evalStarAlgHom_eq_closure_adjoin_id", "relation": "variant"}]}}}

@@ -75,9 +75,9 @@ theorem klo_var_eq (φ : ConfigSpace ι → Bool) :
   linarith
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- Bernoulli's inequality in the form `1 - x^k ≤ k (1 - x)` for `0 ≤ x` (the hypothesis
-`x ≤ 1` is not needed). See also `one_add_mul_le_pow`. -/
-theorem klo_one_sub_pow_le (x : ℝ) (h0 : 0 ≤ x) (_h1 : x ≤ 1) (k : ℕ) :
+/-- Bernoulli's inequality in the form `1 - x^k ≤ k (1 - x)` for `0 ≤ x`.
+See also `one_add_mul_le_pow`. -/
+theorem klo_one_sub_pow_le (x : ℝ) (h0 : 0 ≤ x) (k : ℕ) :
     1 - x ^ k ≤ (1 - x) * k := by
   have h := one_add_mul_le_pow (show (-2 : ℝ) ≤ x - 1 by linarith) k
   rw [add_sub_cancel] at h
@@ -87,7 +87,7 @@ omit [Fintype ι] [DecidableEq ι] in
 theorem klo_one_sub_rhopow (ρ : ℝ) (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) (k : ℕ) :
     1 - (ρ ^ k) ^ 2 ≤ (1 - ρ ^ 2) * k := by
   rw [← pow_mul, mul_comm, pow_mul]
-  exact klo_one_sub_pow_le (ρ ^ 2) (sq_nonneg _) (by nlinarith) k
+  exact klo_one_sub_pow_le (ρ ^ 2) (sq_nonneg _) k
 
 theorem klo_var_sub_damped_le (φ : ConfigSpace ι → Bool) (ρ : ℝ) (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) :
     (∑ S ∈ (univ.erase (∅ : Finset ι)),

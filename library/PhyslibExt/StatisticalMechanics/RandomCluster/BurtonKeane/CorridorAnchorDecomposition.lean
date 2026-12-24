@@ -94,13 +94,6 @@ lemma bc3_corridorUnion_eq_pairwiseSeparated_wiring (ω : ConfigSpace (Sym2 (Sit
        ¬ Connected d (removeSite 0 (forceOpenFinset (bc3_corridorUnion j₁ j₂ j₃ L₁ L₂ L₃) ω))
           (hrHD_rayPt j₂ 1) (hrHD_rayPt j₃ 1)) := Iff.rfl
 
-lemma bc3_anchor_decomp_corridor (j₁ j₂ j₃ : Fin d) (L₁ L₂ L₃ : ℕ)
-    (ω : ConfigSpace (Sym2 (Site d))) (x z : Site d)
-    (h : Connected d (forceOpenFinset (bc3_corridorUnion j₁ j₂ j₃ L₁ L₂ L₃) ω) x z) :
-    Connected d ω x z ∨
-      ∃ a ∈ Percolation.anchorSites (bc3_corridorUnion j₁ j₂ j₃ L₁ L₂ L₃), Connected d ω a z :=
-  Percolation.anchor_decomp _ ω x z h
-
 lemma bc3_origin_mem_anchorSites_corridor (j : Fin d) (L : ℕ) :
     (0 : Site d) ∈ Percolation.anchorSites (hrHD_corridorEdges j (L + 1)) := by
   refine ⟨s(hrHD_rayPt j (0 : ℤ), hrHD_rayPt j ((0 : ℤ) + 1)),

@@ -1,36 +1,43 @@
 # Chebyshev polynomials of the second kind at Lucas-number arguments
 
-Let $U_n$ be the Chebyshev polynomial of the second kind, normalized by $U_0(x)=1$, $U_1(x)=2x$ and $U_{n+2}(x)=2xU_{n+1}(x)-U_n(x)$. Write $F_p$ and $L_p$ for the Fibonacci and Lucas numbers. Both sequences satisfy $a_{p+2}=a_{p+1}+a_p$, with initial pairs $(0,1)$ and $(2,1)$, respectively. Negative indices are allowed: for $r\ge 1$, $F_{-r}=(-1)^{r-1}F_r$ and $L_{-r}=(-1)^r L_r$.
+Let $U_n$ be the $n$-th Chebyshev polynomial of the second kind, with
+$U_0(x)=1$, $U_1(x)=2x$ and $U_{k+2}(x)=2xU_{k+1}(x)-U_k(x)$ for
+$x\in\mathbb C$ and integers $k\ge 0$. The Fibonacci and Lucas sequences
+$(F_k)$ and $(L_k)$ both satisfy $a_{k+2}=a_{k+1}+a_k$ for integers $k\ge 0$,
+with initial pairs $(0,1)$ and $(2,1)$, respectively.
+For positive integers $r$, set $F_{-r}=(-1)^{r-1}F_r$ and $L_{-r}=(-1)^rL_r$.
 
-Fix a positive integer $n$. If $p$ is a nonzero even integer, then
+Let $n$ be a positive integer and $p$ a nonzero integer. Then $F_p\ne 0$.
+For even $p$,
 
 $$
 U_n\!\left(\frac{L_p}{2}\right)=\frac{F_{p(n+1)}}{F_p}.
 $$
 
-If $p$ is an odd integer, the argument and the value acquire different factors of the imaginary unit $i$ ($i^2=-1$):
+For odd $p$, with $i$ the imaginary unit ($i^2=-1$),
 
 $$
-U_n\!\left(\frac{i L_p}{2}\right)=i^n\frac{F_{p(n+1)}}{F_p}.
+U_n\!\left(\frac{iL_p}{2}\right)=i^n\frac{F_{p(n+1)}}{F_p}.
 $$
 
 ## Depends on
 
-- [Coefficients of the Chebyshev polynomials of the second kind](chebyshev-u-coeff-eq-binomial-sum.md), for the ordinary family $U_n$ rather than a modified Chebyshev family.
+- [Definition of the Chebyshev polynomials of the second kind](chebyshev-u.md)
 - [Fibonacci numbers extended to negative indices](../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/sury-s-identity-and-its-extensions/fib-at-int.md)
 - [Lucas numbers at integer indices](../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/sury-s-identity-and-its-extensions/lucas-at-int.md)
 
 ## Proof depends on
 
-- [Binet formula for generalized Fibonacci sequences](../../../NumberTheory/linear-recurrences/second-order-sequences/horadam-and-generalized-fibonacci-sequences/generalized-fibonacci-binet.md), with recurrence coefficient $1$ and initial pair $(0,1)$, for $F_r$ at nonnegative indices.
-- [Binet's formula for the Lucas numbers](../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/cb-lucas-binet.md), for the sum of the powers of the same two roots at nonnegative indices.
-- [Product of the roots of $T^2 - XT - 1$](../../../NumberTheory/linear-recurrences/fibonacci-polynomials/binet-formulas-for-fibonacci-and-lucas-polynomia/root-mul-other.md), specialized at $X=1$: the Fibonacci Binet roots have product $-1$, so their $p$th powers have product $(-1)^p$.
-- [Binet formula for second-order linear recurrences](../../../NumberTheory/linear-recurrences/recurrence-theory/binet-closed-form-second-order.md), applied to $U_n(z)$ with characteristic polynomial $t^2-2zt+1$.
-
-## Expansion
-
-Specialize the Binet expressions in equations (1) and (5) of Adegoke–Frontczak–Goy (p. 2) to the two Lucas-number arguments in Lemma 27. Track the factor $i^n$ in the odd case and justify division by $F_p$ for signed nonzero $p$.
+- [The zero of the integer-indexed Fibonacci sequence](fibonacci-zero.md)
+- [Binet’s formula for natural indices](../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/the-limit-of-successive-fibonacci-ratios/binet-s-formula-for-natural-indices.md)
+- [Binet's formula for the Lucas numbers](../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/cb-lucas-binet.md)
+- [Product of the roots of $T^2-XT-1$](../../../NumberTheory/linear-recurrences/fibonacci-polynomials/binet-formulas-for-fibonacci-and-lucas-polynomia/root-mul-other.md) at $X=1$
+- [The square root of 5 is nonzero](../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/sqrt5-ne.md)
+- [Evaluation of a second-kind Chebyshev polynomial at the mean of a reciprocal pair](chebyshev-u-reciprocal-pair.md)
 
 ## Sources
 
-- Kunle Adegoke, Robert Frontczak and Taras Goy, [*Binomial Fibonacci Sums from Chebyshev Polynomials*](https://cs.uwaterloo.ca/journals/JIS/VOL26/Goy/goy12.pdf), *Journal of Integer Sequences* **26** (2023), Article 23.9.6. The two evaluations are the first two identities of Lemma 27, p. 15; the sequence conventions and the normalization of $U_n$ are on p. 2.
+- [Kunle Adegoke, Robert Frontczak and Taras Goy, *Binomial Fibonacci Sums from Chebyshev Polynomials*, Journal of Integer Sequences 26 (2023), Article 23.9.6 (Lemma 27, first two identities, p. 15; conventions and equations (1) and (5), p. 2)][adegoke2023binomial].
+- Mathlib, [`Int.fib_eq_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/Fib/Basic.lean#L88 "Int.fib_eq_zero"), for the nonvanishing of the denominator.
+
+[adegoke2023binomial]: https://cs.uwaterloo.ca/journals/JIS/VOL26/Goy/goy12.pdf

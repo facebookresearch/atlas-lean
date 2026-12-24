@@ -1361,60 +1361,21 @@ lemma bandVector_partner (J h : ℝ) (odd : Bool) (k : ZMod N) :
     rw [modePhase_partner, Complex.inv_eq_conj (modePhase_norm odd k)]
   apply Complex.ext <;> simp [bandVector, hp]
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-Let $\lambda_k=e^{i\theta_{q,k}}$ and $\varepsilon_k=|w_k|$.
-
-$\varepsilon_{p_q(k)}=\varepsilon_k$ for every label $k$.
-
-Source: derived here. -/
-lemma bandEnergy_partner (J h : ℝ) (odd : Bool) (k : ZMod N) :
+/- Opposite momenta have the same physical band energy. -/
+private lemma bandEnergy_partner (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bandEnergy J h odd (partner odd k) = bandEnergy J h odd k := by
   simp only [bandEnergy, bandVector_partner, Complex.norm_conj]
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-Let $\lambda_k=e^{i\theta_{q,k}}$ and $\varepsilon_k=|w_k|$.
-
-$u_{p_q(k)}=u_k$ for every label $k$.
-
-Source: derived here. -/
-lemma mixingCos_partner (J h : ℝ) (odd : Bool) (k : ZMod N) :
+/- The real mixing coefficient is unchanged at the partner momentum. -/
+private lemma mixingCos_partner (J h : ℝ) (odd : Bool) (k : ZMod N) :
     mixingCos J h odd (partner odd k) = mixingCos J h odd k := by
   simp only [mixingCos, bandVector_partner, Complex.arg_conj]
   split_ifs with ha
   · rw [ha]
   · simp only [neg_div, Real.cos_neg]
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-Let $\lambda_k=e^{i\theta_{q,k}}$ and $\varepsilon_k=|w_k|$.
-
-$u_k(v_k+v_{p_q(k)})=0$ for every label $k$.
-
-Source: derived here. -/
-lemma mixing_pair_cancellation (J h : ℝ) (odd : Bool) (k : ZMod N) :
+/- Pairing amplitudes cancel canonically, also on the negative-real-axis chart. -/
+private lemma mixing_pair_cancellation (J h : ℝ) (odd : Bool) (k : ZMod N) :
     mixingCos J h odd k *
       (mixingSin J h odd k + mixingSin J h odd (partner odd k)) = 0 := by
   simp only [mixingCos, mixingSin, bandVector_partner, Complex.arg_conj]
@@ -1948,21 +1909,8 @@ private lemma sum_partner {V : Type*} [AddCommMonoid V] (odd : Bool) (f : ZMod N
     ⟨partner odd, partner odd, partner_partner odd, partner_partner odd⟩
   exact Equiv.sum_comp e f
 
-/-- For $N\ge2$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-Let $\lambda_k=e^{i\theta_{q,k}}$ and $\varepsilon_k=|w_k|$.
-
-The sum over all labels satisfies $\sum_k\lambda_k=0$.
-
-Source: derived here. -/
-lemma sum_modePhase (hN : 2 ≤ N) (odd : Bool) :
+/- The translation phases sum to zero for every chain with at least two sites. -/
+private lemma sum_modePhase (hN : 2 ≤ N) (odd : Bool) :
     ∑ k : ZMod N, modePhase odd k = 0 := by
   have : Fact (1 < N) := ⟨by omega⟩
   have hc : ∑ k : ZMod N, ZMod.stdAddChar k = 0 := by
@@ -1970,21 +1918,8 @@ lemma sum_modePhase (hN : 2 ≤ N) (odd : Bool) :
       character_orthogonality (0 : ZMod N) (1 : ZMod N)
   simp only [modePhase, ← Finset.mul_sum, hc, mul_zero]
 
-/-- For $N\ge2$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-Let $\lambda_k=e^{i\theta_{q,k}}$ and $\varepsilon_k=|w_k|$.
-
-The sum over all labels satisfies $\sum_k\operatorname{Re}(\lambda_k)=0$.
-
-Source: derived here. -/
-lemma sum_modePhase_re (hN : 2 ≤ N) (odd : Bool) :
+/- The real translation phases also sum to zero, fixing the energy constant. -/
+private lemma sum_modePhase_re (hN : 2 ≤ N) (odd : Bool) :
     ∑ k : ZMod N, (modePhase odd k).re = 0 := by
   simpa only [Complex.re_sum, Complex.zero_re] using
     congrArg Complex.re (sum_modePhase hN odd)
@@ -2013,25 +1948,8 @@ private lemma momentumBond_cartesian (odd : Bool) (k : ZMod N) :
   unfold momentumBond
   conv_lhs => rw [hp, add_smul]
 
-/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
-of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
-Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
-and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
-$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
-$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
-Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
-$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
-real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
-Let $\lambda_k=e^{i\theta_{q,k}}$ and $\varepsilon_k=|w_k|$.
-
-Define $A_k=\operatorname{Re}(w_k)(d_k^\dagger d_k+d_{p_q(k)}^\dagger d_{p_q(k)}-I)
--i\operatorname{Im}(w_k)(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$ and
-$B_k=\lambda_k(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$.
-Then $A_k=2h(d_k^\dagger d_k+d_{p_q(k)}^\dagger d_{p_q(k)}-I)
--J(B_k+B_{p_q(k)}+(B_k+B_{p_q(k)})^\dagger)+2J\operatorname{Re}(\lambda_k)I$.
-
-Source: derived here. -/
-lemma paired_hamiltonian_bonds (J h : ℝ) (odd : Bool) (k : ZMod N) :
+/- A paired energy is the two physical bond contributions plus their constant shift. -/
+private lemma paired_hamiltonian_bonds (J h : ℝ) (odd : Bool) (k : ZMod N) :
     pairedHamiltonian J h odd k =
       (2 * (h : ℂ)) •
         (fourierCreation (boundaryTwist N odd) k * fourierAnnihilation (boundaryTwist N odd) k +

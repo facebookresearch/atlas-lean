@@ -55,16 +55,6 @@ private structure MergeForceCollapseLoopCorrectnessPost
   consumedFrame : SortSlice.EqualOutsideRange pre.data result.state.data
     pre.basekeys scanned
 
-private theorem traceResult_bind_result_of_eq_some {α β}
-    (current : TraceResult α) (next : α → TraceResult β) (value : α)
-    (hresult : current.result = some value) :
-    (current.bind next).result = (next value).result := by
-  change (current.bind next).erase = (next value).erase
-  rw [TraceResult.erase_bind]
-  change current.result.bind (fun item => (next item).result) = _
-  rw [hresult]
-  rfl
-
 /-- Semantic loop invariant for the real collapse recursion.  Every recursive
 step obtains its next state from `mergeAt_correct`; no independent abstract
 merge transition is assumed. -/
@@ -125,8 +115,8 @@ private theorem mergeForceCollapseLoop_correct
             (mergeForceCollapseLoopTraced? (remaining + 1) state).result =
               some result := by
           simp only [mergeForceCollapseLoopTraced?, hmany, if_true]
-          rw [traceResult_bind_result_of_eq_some _ _ i hindexResult]
-          rw [traceResult_bind_result_of_eq_some _ _ merged
+          rw [TraceResult.bind_result_of_eq_some _ _ i hindexResult]
+          rw [TraceResult.bind_result_of_eq_some _ _ merged
             hmerged.safety.resultEq]
           rw [if_pos hmergeSuccess]
           exact hrest.resultEq

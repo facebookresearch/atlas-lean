@@ -43,7 +43,7 @@ public theorem empirical_pearson_support {X : Type*} [Fintype X] [Nonempty X] [D
   have calcRisk p (hp : valid p) : risk p = (((univ.filter (fun j => 0 < p j)).card : ℝ)-1)/n := by
     have moment j : ∑ c ∈ piAntidiag univ n, ((c j : ℝ)-n*p j)^2*multinomialReal n p c =
         n*(p j-(p j)^2) := by
-      simpa [sq] using sum_covariance_multinomialReal (N := n) hp.2 hp.1 j j
+      simpa [sq] using sum_covariance_multinomialReal (N := n) hp.2 j j
     have row j : (∑ c ∈ piAntidiag univ n, multinomialReal n p c * (((c j:ℝ)/n-p j)^2/p j))=
         ((if 0 < p j then (1:ℝ) else 0)-p j)/n := by
       by_cases pos : 0 < p j
@@ -56,7 +56,7 @@ public theorem empirical_pearson_support {X : Type*} [Fintype X] [Nonempty X] [D
     simp
   refine ⟨fun p hp => ⟨?_,calcRisk p hp⟩,?_⟩
   · intro c hc hc0 j hz; by_contra ne
-    have h := sum_mul_multinomialReal (N := n) hp.2 hp.1 j
+    have h := sum_mul_multinomialReal (N := n) hp.2 j
     have ub := single_le_sum (fun a _ => mul_nonneg (Nat.cast_nonneg (a j))
       (multinomialReal_nonneg (N := n) hp.1 a)) hc
     rw [hz,mul_zero] at h

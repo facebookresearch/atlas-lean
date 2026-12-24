@@ -24,4 +24,6 @@ The [Nielsen–Schreier theorem](../../free-groups-and-actions-on-trees/nielsen-
 
 - [The maximal-tree basis of the fundamental group of a graph](maximal-tree-basis-of-a-graph.md)
 - [Rank of the fundamental group of a finite connected graph](rank-by-vertices-and-edges.md)
-- [A nontrivial normal subgroup of infinite index in a finitely generated free group is not finitely generated](normal-subgroups-of-infinite-index.md)
+- [Reduced loops for a finitely generated subgroup visit only finitely many right cosets](finite-cosets-on-reduced-loops.md)
+- [Reduced loops for a nontrivial normal subgroup visit every right coset](normal-subgroup-loops-visit-every-coset.md)
+- [A nontrivial normal subgroup of infinite index in a finitely generated free group is not finitely generated](infinite-index-normal-subgroup-not-finitely-generated.md)
