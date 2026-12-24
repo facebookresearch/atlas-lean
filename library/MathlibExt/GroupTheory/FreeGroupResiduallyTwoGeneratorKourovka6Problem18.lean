@@ -16,8 +16,8 @@ free group residually in 𝔎?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.FreeGroup.Basic
+import MathlibExt.GroupTheory.ResidualClassConstruction
 
 @[expose] public section
 
@@ -50,6 +50,23 @@ def freeGroupResiduallyInTwoGeneratorClass : Prop :=
     ∀ w : FreeGroup (Fin 2), w ≠ 1 →
       ∃ i, ∃ φ : FreeGroup (Fin 2) →* K i, Function.Surjective φ ∧ φ w ≠ 1
 
+open scoped commutatorElement
+
+-- Use a different witness from the historical example. The word that obstructs surjections
+-- is nontrivial already on a pair of transpositions in the symmetric group of degree three.
+private theorem word_ne_one :
+    ⁅FreeGroup.of (0 : Fin 2), FreeGroup.of (1 : Fin 2)⁆ ^ 2 ≠ 1 := by
+  let σ : Fin 2 → Equiv.Perm (Fin 3) := fun i =>
+    if i = 0 then Equiv.swap 0 1 else Equiv.swap 1 2
+  intro h
+  have he := congrArg (FreeGroup.lift σ) h
+  rw [map_pow, map_commutatorElement, FreeGroup.lift_apply_of, FreeGroup.lift_apply_of,
+    map_one] at he
+  change ⁅Equiv.swap (0 : Fin 3) 1, Equiv.swap (1 : Fin 3) 2⁆ ^ 2 = 1 at he
+  have := congrArg (fun p : Equiv.Perm (Fin 3) => p 0) he
+  revert this
+  decide
+
 /--
 Resolved false: the Kourovka Archive answers 6.18 "Not always", citing Pride (1973): some class of
 `2`-generator groups generates the variety of all groups while the free group of rank `2` is not
@@ -62,7 +79,20 @@ t]ⁿ⟩ (n > 1) a free group F is residually {G} if and only if the rank of F i
 free group of rank 2 is not residually {G}; Kourovka Archive, Problem 6.18: Not always (Pride),
 https://doi.org/10.1017/S0004972700041174.
 -/
-public theorem_wanted freeGroupResiduallyInTwoGeneratorClass_refuted :
-    ¬ freeGroupResiduallyInTwoGeneratorClass
+public theorem freeGroupResiduallyInTwoGeneratorClass_refuted :
+    ¬ freeGroupResiduallyInTwoGeneratorClass := by
+  intro h
+  obtain ⟨G, hG, hgen, ⟨f, hf⟩, hrel⟩ := KleinHNN.exists_group
+  have sep (w : FreeGroup ℕ) (hw : w ≠ 1) : ∃ _i : Unit, ∃ φ : FreeGroup ℕ →* G, φ w ≠ 1 :=
+    ⟨(), f, by simpa using hf.ne hw⟩
+  obtain ⟨_, φ, hsurj, hne⟩ := h Unit (fun _ => G) (fun _ => hgen) sep _ word_ne_one
+  let a (i : Fin 2) := φ (FreeGroup.of i)
+  have he : φ = FreeGroup.lift a := MonoidHom.ext fun _ => FreeGroup.lift_unique φ (fun _ => rfl)
+  have hr : Set.range a = {a 0, a 1} := Set.ext fun _ => by
+    simp [Set.mem_range, Fin.exists_fin_succ, eq_comm]
+  rw [he, FreeGroup.lift_surjective_iff_closure_range_eq_top, hr] at hsurj
+  apply hne
+  rw [map_pow, map_commutatorElement]
+  exact hrel _ _ hsurj
 
 end MathlibExt.GroupTheory.FreeGroupResiduallyTwoGeneratorKourovka6Problem18Wanted
