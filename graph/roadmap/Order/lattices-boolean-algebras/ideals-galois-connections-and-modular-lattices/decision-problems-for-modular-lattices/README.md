@@ -3,6 +3,7 @@
 Algorithmic questions about equations in modular lattices and in lattices of subspaces of vector spaces: consistency of conjunctions of equations, word problems and equational theories.
 
 - [The consistency problem for modular lattices is unsolvable](consistency-problem-for-modular-lattices.md)
+- [A single equation for a finite system in modular ortholattices](single-equation-in-modular-ortholattices.md)
 - [Satisfiability of an equation in finite-dimensional Hilbert space ortholattices is undecidable](equations-in-hilbert-space-ortholattices.md)
 - [A finitely presented modular ortholattice with unsolvable word problem](word-problem-for-modular-ortholattices.md)
 - [The equational theory of finite modular lattices is undecidable in a bounded number of variables](equational-theory-of-finite-modular-lattices.md)
