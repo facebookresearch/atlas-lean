@@ -514,7 +514,7 @@ page.
 Source: the instances are those of R. M. Karp, U. V. Vazirani and V. V. Vazirani, "An optimal
 algorithm for on-line bipartite matching", STOC 1990, Section 3, read in Vazirani's own copy. The
 bound is derived here. -/
-theorem harmonic_upper_bound_triangular {n : ℕ} (_hn : 1 ≤ n) (A : OnlineMatcher n) {s : ℕ}
+theorem harmonic_upper_bound_triangular {n : ℕ} (A : OnlineMatcher n) {s : ℕ}
     (hs : s ≤ n) :
     (∀ π : Equiv.Perm (Fin n), IsPerfect (triangular π) (List.ofFn π)) ∧
       (∑ π : Equiv.Perm (Fin n), (matched A [] [] (triangular π) : ℝ)) / n.factorial ≤

@@ -84,7 +84,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure
       (gaussianReal 3 (noiseVariance 2)) P := by
   obtain ⟨horth, hint⟩ := iqPair_isOrthonormalOn 2 1 (by norm_num) le_rfl
   simpa using (iqProjection_correct P 2 1 _ horth hint 0 1 (by decide) rfl rfl ![3, 4] Z 2
-    (by norm_num) hZ hind).2.2.1
+    hZ hind).2.2.1
 
 /-- Sufficiency on the first-carrier I/Q pair on `[0, 2]` at `N0 = 2`:
 the two correlator outputs are a sufficient statistic for the
