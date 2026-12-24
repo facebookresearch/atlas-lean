@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.KourovkaNotebookShared
-public import WantedExt.GroupTheory.SchmidtSubgroupsPrimeSubnormalKourovka18Problem30Wanted
+public import MathlibExt.GroupTheory.SchmidtSubgroup
 
 @[expose] public section
 
