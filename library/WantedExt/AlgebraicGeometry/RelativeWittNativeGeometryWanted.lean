@@ -13,20 +13,19 @@ public import MathlibExt.AlgebraicGeometry.RelativeWittGeneralLinearOrbits
 /-!
 # Native relative Witt-lattice and ind-space construction requests
 
+`generalLinearPointRealization` asks for the points of the determinant-localized coordinate scheme
+on every algebra over an arbitrary commutative ring `B`. It has no Witt or DVR hypotheses.
+
+The other four requests concern lattices over perfect test algebras for a perfect residue field
+of characteristic `p` and a complete finite totally ramified Witt DVR. They ask for the proper
+ind-perfection stages, their colimit realization, loop coordinates and the fpqc quotient
+comparison. All four take the supplied scalar-extension data `D` as input. The colimit request
+also takes the stages. Both the loop and quotient requests take the point realization `P` and the
+matrix action `A`; the quotient request additionally takes the orbit coordinates `O`.
+
 Source: Zhu, arXiv:1407.8519v3, formula (0.1.2), pp. 2--3,
 Sections 0.5 and 1.2.1, pp. 6--9, Theorems 0.1 and 1.4,
-and Proposition 1.20, p. 16. The residue field remains an arbitrary
-perfect characteristic-p field. The coefficient ring is the original
-complete finite totally ramified Witt DVR; every map is the original
-Witt tensor map or its uniformizer localization.
-
-The generic general-linear point realization is the normalized native
-integration dictionary for its determinant-localized coordinate scheme.
-The lattice and ind-space requests retain the exact functors, every
-perfect-algebra test including zero, actual proper algebraic-space
-deperfections, and closed transition maps. The loop coordinates and
-quotient comparison take the matrix action as input. The algebraic
-space carrier and etale quotient descent are completed source inputs.
+and Proposition 1.20, p. 16 (not read; unverified).
 
 These requests do not assert the construction or its proof. Geometric
 Satake, equivariant perverse categories, coefficient/dual-group and
@@ -49,10 +48,6 @@ open MathlibExt.AlgebraicGeometry.NativeGeneralLinearSchemeCoordinates
 variable (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p]
   (B : Type) [CommRing B] [IsDomain B] [Algebra (WittVector p k) B] (pi : B)
   (n : ℕ)
-
-/-- Construct the original finite-projective lattice scalar-extension functor. -/
-public def_wanted latticeScalarExtension (C : CoefficientData p k B pi) :
-    ScalarExtension p k B pi n
 
 variable (D : ScalarExtension p k B pi n)
 
