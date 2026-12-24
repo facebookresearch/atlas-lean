@@ -242,7 +242,8 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 Define the unit-circle twist $t_q$: it is $e^{i\pi/N}$ in even spin parity and $1$ in odd spin
 parity.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising
+chain for beginners*
 (§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing].
 
 The source assumes an even number of sites. The odd-length boundary convention is defined here.
@@ -303,7 +304,8 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k$, the Fourier annihilator is $d_{t,k}$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising
+chain for beginners*
 (§3, (38), p. 12)][mbeng2024quantumIsing]. The arbitrary unit-circle twist is generalized here. -/
 noncomputable def fourierAnnihilation (q : Circle) (k : ZMod N) : Operator N :=
   (Real.sqrt N : ℂ)⁻¹ •
@@ -422,7 +424,8 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 For every unit-circle $t$ and matrix family $\Psi$, define its inverse transform to be $\mathcal
 I_t\Psi$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising
+chain for beginners*
 (§3, (38), p. 12)][mbeng2024quantumIsing].
 
 The source assumes even length and the two physical momentum sectors.
@@ -2297,7 +2300,8 @@ definition is the absolute value of the integer label, so $s_q(j)=(-1)^{q+1}$ fo
 labels; this case is an algebraic
 definition, without a finite-chain interpretation.
 
-Source: defined here. Conventions: the finite-chain boundary convention follows [G. B. Mbeng, A. Russomanno and G. E.
+Source: defined here. Conventions: the finite-chain boundary convention follows [G. B. Mbeng, A.
+Russomanno and G. E.
 Santoro, *The quantum Ising chain for beginners* (§3, (37), p. 12)][mbeng2024quantumIsing].
 The source uses even positive lengths; odd lengths and the zero-length case are defined here.
 -/
@@ -2620,7 +2624,8 @@ Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For $N=n+1\ge1$ and real $J,h$, define the Fourier Hamiltonian $L_q$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising
+chain for beginners*
 (§3, (41), p. 13)][mbeng2024quantumIsing].
 
 The source uses even lengths. The Fourier Hamiltonian for odd lengths is defined here. -/

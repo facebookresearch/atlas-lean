@@ -432,8 +432,10 @@ Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
 
 This defines the joint configuration matrix $P_{s,\sigma}$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The finite-spin configuration projector is defined here for every positive length and both sectors. -/
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising
+chain for beginners*
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The finite-spin configuration projector is defined
+here for every positive length and both sectors. -/
 noncomputable def occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) : Operator N :=
   s.noncommProd (fun k => selected J h odd k (config k))
