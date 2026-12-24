@@ -85,19 +85,6 @@ public def_wanted almostFrobeniusUnit (M : TorsionModel p P π)
     (F : FrobeniusModel p P π h M) (U : UnitInductionModel p P π M)
     (A : CompactUnit p P π h M F U) : AlmostUnit p P π h M F U A
 
-/-- The actual clopen-idempotent coefficient map on a qualified disconnected chart, for a
-pseudouniformizer dividing `p` (without `π ∣ p` no unital map to `A⁺/π` from an `𝔽_p`-algebra
-exists; Mann, Defs. 3.9.10, 3.9.21). -/
-public def_wanted localFpScalars (hdiv : π.element ∣ (p : P.pair.plus))
-    (hP : IsStrictlyTotallyDisconnected p P) : FpScalarModel p P π
-
-/-- The clopen-idempotent coefficient map `localFpScalars` for the pseudouniformizer $\pi$ of the
-strictly totally disconnected affine untilting $P$ (`hP`), applied to the divisibility hypothesis
-$\pi \mid p$ (`hdiv`). -/
-private def check_localFpScalars (hdiv : π.element ∣ (p : P.pair.plus))
-    (hP : IsStrictlyTotallyDisconnected p P) : DefWanted (FpScalarModel p P π) :=
-  localFpScalars p P π hdiv hP
-
 variable (M : TorsionModel p P π) (F : FrobeniusModel p P π h M)
   (E : Enhancement p P π h M F) (U : UnitInductionModel p P π M)
   (A : CompactUnit p P π h M F U) (V : AlmostUnit p P π h M F U A)
