@@ -6,16 +6,6 @@ Under the common concurrent-read, concurrent-write (CRCW) rule, several processo
 
 In a work-depth description the number of parallel operations can vary from round to round. Time counts rounds and work counts the operations across all rounds. Within a round, reads of a cell precede writes to that cell.
 
-## Depends on
-
-- [PRAM program step](../pram-steps-memory-access-legality-and-pointer-ju/pram-prog.md)
-- [CRCW-Common legality of a PRAM step](../pram-steps-memory-access-legality-and-pointer-ju/common-legal.md)
-- [Priority CRCW step function](../pram-steps-memory-access-legality-and-pointer-ju/step-crcw.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - U. Vishkin, [*Thinking in Parallel: Some Basic Data-Parallel Algorithms and Techniques*](https://users.umiacs.umd.edu/~vishkin/PUBLICATIONS/classnotes.pdf), University of Maryland, 12 October 2010, §2.1, pp. 8–9, for the unit operations and common write rule; §2.2, pp. 12–13, for work-depth accounting and read order; §8.1, pp. 53–54, for retaining unmarked cells.

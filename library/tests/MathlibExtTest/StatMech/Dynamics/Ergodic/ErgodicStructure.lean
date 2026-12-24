@@ -32,6 +32,6 @@ example : InvariantsTrivial (id : Unit → Unit) (Measure.dirac ()) :=
 
 example : (Measure.dirac ())[(fun _ : Unit => (1 : ℝ)) | MeasurableSpace.invariants id]
     =ᵐ[Measure.dirac ()] fun _ => ∫ _, (1 : ℝ) ∂(Measure.dirac ()) :=
-  condExp_invariants_ae_eq_mean ergodic_id_unit (integrable_const _)
+  condExp_invariants_ae_eq_mean ergodic_id_unit
 
 end MathlibExtTest.StatMech.Dynamics.Ergodic.ErgodicStructure

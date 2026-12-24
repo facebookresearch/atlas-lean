@@ -30,20 +30,22 @@ $b_{12}=b_{23}=b_{31}=1/2$ and the opposite entries $-1/2$.
 Every pair is biased, but $p=(1/3,1/3,1/3)$ is fixed, since every row sum is
 zero. This is an exact counterexample in the stated deterministic model.
 
+## Depends on
+
+- [Random union of two gametes with the same allele frequencies](../../hardy-weinberg-law/iid-genotype.md)
+- [One generation of two-way mutation](../../diffusion-theory/wright-fisher-diffusion-with-mutation/mutated-freq.md)
+- [One generation of haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
+
 ## Proof depends on
 
+- [Probabilities of ordered genotypes under random union](../../hardy-weinberg-law/iid-genotype-apply.md)
+- [Averaging transmission probabilities over genotypes](../../../../Probability/distributions/discrete/sampling-in-two-stages-with-probability-mass-fun/binding-a-probability-mass-function-to-a-family.md)
+- [Factoring out a common frequency in the recursion and the cyclic example](../../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md)
+- [Termwise comparison of finite sums for nonnegativity](../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
+- [Cancellation of antisymmetric pair contributions to the total frequency](../../../../Physics/classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/sum-pairwise-antisymmetric-eq-zero.md)
 - [Allele frequency change under meiotic drive without viability differences](../one-locus-selection-dynamics/meiotic-drive-without-viability-differences.md)
-
-## Expansion
-
-Random union gives heterozygote frequency $2p_ip_j$; multiplying by its
-transmission probability gives the recursion. Nonnegativity follows either
-from this expression or from $\sum_jb_{ij}p_j\ge-1$. Normalization follows
-from $\sum_{i,j}p_ib_{ij}p_j=0$ by antisymmetry. The cyclic example is checked
-by substitution. Finite-population noise, generic initial conditions and
-long-term multiallelic behavior require separately stated hypotheses and
-results. No source-specific multiallelic extinction theorem is asserted here.
 
 ## Sources
 
 - T. Nagylaki, "Evolution of a large population under gene conversion", PNAS 80 (1983), 5941–5945, <https://doi.org/10.1073/pnas.80.19.5941>, abstract. It says that analytical and numerical investigation "indicates" its multiallelic conclusions and discusses random perturbations. The explicit reduced transmission model and counterexample above are derived here; the abstract is not treated as an exception-free theorem for all initial states.
+- T. Nagylaki, *Evolution of a large population under gene conversion*, PNAS 80 (1983), 5941–5945, [abstract](https://pmc.ncbi.nlm.nih.gov/articles/PMC390193/) (PMC390193.1, first two sentences), for the random-mating and discrete-generation conventions only. The recursion and its consequences, including the cyclic counterexample, are derived here from the stated transmission rule.

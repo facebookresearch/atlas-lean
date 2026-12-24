@@ -569,10 +569,6 @@ theorem chartLin_chartInvLin (i₀ : M) (j₀ : N)
   Prod.ext (funext fun i => extendSumZero_apply_ne a.1 i)
     (funext fun j => extendSumZero_apply_ne a.2 j)
 
-theorem chartInvLin_chartLin {v : (M → ℝ) × (N → ℝ)} (hv : v ∈ tangentSpace M N) (i₀ : M)
-    (j₀ : N) : chartInvLin i₀ j₀ (chartLin i₀ j₀ v) = v :=
-  Prod.ext (extendSumZero_funLeft hv.1) (extendSumZero_funLeft hv.2)
-
 -- The inverse chart through a pair `r` of mixed strategies, `a ↦ r + L (a - P r)` with `P =
 -- chartLin i₀ j₀` and `L = chartInvLin i₀ j₀`, gives the coordinate `x_{i₀}` the value `1 - ∑_{i ≠
 -- i₀} aᵢ`, as in Mehta, Panageas and Piliouras (2015, Section 5).
@@ -636,7 +632,8 @@ theorem charpoly_chartJacobian {r : (M → ℝ) × (N → ℝ)} (hr : payoff B r
       invFun := fun a => ⟨chartInvLin i₀ j₀ a, chartInvLin_mem i₀ j₀ a⟩
       map_add' := fun s t => by simp
       map_smul' := fun c t => by simp
-      left_inv := fun t => Subtype.ext (chartInvLin_chartLin t.2 i₀ j₀)
+      left_inv := fun t =>
+        Subtype.ext (Prod.ext (extendSumZero_funLeft t.2.1) (extendSumZero_funLeft t.2.2))
       right_inv := fun a => chartLin_chartInvLin i₀ j₀ a }
   have h : chartJacobian B r i₀ j₀ = e.conj (tangentJacobian B r) := by
     refine LinearMap.ext fun a => ?_

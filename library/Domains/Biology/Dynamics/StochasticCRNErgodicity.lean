@@ -838,7 +838,7 @@ The product-form law enters through `isStationaryMasterSolution_poissonWeight` (
 Craciun & Kurtz 2010, Theorem 4.1); positive recurrence and the limit come from
 `IsRegenerative.ergodic` (renewal–reward and the strong law of large numbers). -/
 theorem ergodic_of_isComplexBalanced {N : ComplexBalanced.ReactionNetwork S ρ} {κ : ρ → ℝ}
-    (_hκ : ∀ r, 0 ≤ κ r) {c : S → ℝ} (hcb : N.IsComplexBalanced κ c) (hc : ∀ s, 0 < c s)
+    {c : S → ℝ} (hcb : N.IsComplexBalanced κ c) (hc : ∀ s, 0 < c s)
     {X : ℝ → Ω → (S → ℕ)} (hX : Measurable (uncurry X)) (hnonexp : NoExplosion P X)
     (htransfer : NoExplosion P X → ∀ p : (S → ℕ) → ℝ, (∀ x, 0 ≤ p x) → HasSum p 1 →
       IsStationaryMasterSolution N κ p → P.map (X 0) = countLaw p →
@@ -864,11 +864,10 @@ theorem ergodic_of_isComplexBalanced {N : ComplexBalanced.ReactionNetwork S ρ} 
 from a fixed state) regenerates with cycle lengths and cycle rewards distributed as those of the
 stationary chain of `ergodic_of_isComplexBalanced` (the strong Markov property makes all
 cycles after the first entrance into `x₀` copies of one another), its time averages converge
-almost surely to the same product-form means. As there, the rate constants are nonnegative
-(`_hκ`). -/
+almost surely to the same product-form means. -/
 theorem ergodic_of_isComplexBalanced_of_identDistrib
     {N : ComplexBalanced.ReactionNetwork S ρ} {κ : ρ → ℝ}
-    (_hκ : ∀ r, 0 ≤ κ r) {c : S → ℝ} (hcb : N.IsComplexBalanced κ c) (hc : ∀ s, 0 < c s)
+    {c : S → ℝ} (hcb : N.IsComplexBalanced κ c) (hc : ∀ s, 0 < c s)
     {X : ℝ → Ω → (S → ℕ)} (hX : Measurable (uncurry X)) (hnonexp : NoExplosion P X)
     (htransfer : NoExplosion P X → ∀ p : (S → ℕ) → ℝ, (∀ x, 0 ≤ p x) → HasSum p 1 →
       IsStationaryMasterSolution N κ p → P.map (X 0) = countLaw p →

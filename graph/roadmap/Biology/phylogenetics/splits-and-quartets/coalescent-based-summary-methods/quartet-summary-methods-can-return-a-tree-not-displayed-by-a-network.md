@@ -18,7 +18,7 @@ then under the network multispecies coalescent the tree $S = (((A,E),B),C,D)$, w
 
 - [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
 - [Total quartet support of a tree](../quartet-support-and-determination-of-trees-by-qu/quartet-score.md)
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../coalescent-theory/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
+- [Gene-tree topology weights under independent inheritance](../../../coalescent-theory/multispecies-coalescent/fixed-network-coalescent/network-gene-tree-weight.md)
 
 ## Expansion
 

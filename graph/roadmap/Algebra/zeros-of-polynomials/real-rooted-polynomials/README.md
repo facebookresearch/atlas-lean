@@ -1,6 +1,7 @@
 # Real-rooted polynomials
 
 - [Real-rooted polynomials](is-real-rooted.md)
+- [Second quotients and real-rooted polynomials](second-quotients-and-real-rooted-polynomials/README.md)
 - [Conjugation-invariant polynomials with roots in the closed lower half-plane are real-rooted](is-real-rooted-of-map-star-eq-self-of-ro.md)
 - [Largest real part of a root](max-real-root.md)
 - [Schur–Szegő composition](schur-szego-composition/README.md)
@@ -15,3 +16,4 @@
 - [Monic real-rooted polynomials have nonnegative real part from the largest root on](eval-re-nonneg-of-max-real-root-le.md)
 - [The coefficient log-concavity transform](coefficient-log-concavity-transform/README.md)
 - [Rolle's theorem for polynomials with real zeros](splits-derivative.md)
+- [Rigid moduli orders of real-rooted polynomials](rigid-moduli-orders-of-real-rooted-polynomials/README.md)

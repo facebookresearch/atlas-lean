@@ -9,6 +9,7 @@
 - [First maximum index on a common CRCW PRAM](common-crcw-first-maximum.md)
 - [Reduction of CRCW simulation to EREW sorting](reduction-of-crcw-simulation-to-erew-sorting.md)
 - [Simulating a CRCW PRAM on an EREW PRAM](simulating-a-crcw-pram-on-an-erew-pram.md)
+- [Unit Op](unit-op.md)
 - [Read Runs](read-runs.md)
 - [Read Run Heads pairwise](read-run-heads-pairwise.md)
 - [Read Replies](read-replies.md)

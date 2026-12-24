@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
@@ -121,7 +123,7 @@ independent. -/
 noncomputable def cellLaw (m : ℝ≥0) : Measure CellNoise :=
   (volume : Measure I).prod ((volume : Measure I).prod (poissonMeasure m))
 
-instance (m : ℝ≥0) : IsProbabilityMeasure (cellLaw m) := by
+instance instIsProbabilityMeasureCellNoiseCellLaw (m : ℝ≥0) : IsProbabilityMeasure (cellLaw m) := by
   unfold cellLaw
   infer_instance
 
@@ -129,7 +131,7 @@ instance (m : ℝ≥0) : IsProbabilityMeasure (cellLaw m) := by
 noncomputable def noiseLaw (m : ℝ≥0) : Measure Noise :=
   Measure.infinitePi fun _ : Cell ↦ cellLaw m
 
-instance (m : ℝ≥0) : IsProbabilityMeasure (noiseLaw m) := by
+instance instIsProbabilityMeasureNoiseNoiseLaw (m : ℝ≥0) : IsProbabilityMeasure (noiseLaw m) := by
   unfold noiseLaw
   infer_instance
 
@@ -297,15 +299,19 @@ private theorem measurableSet_isAlive (N₀ : ℕ) (b d t : ℝ) (c : Cell) :
     (measurableSet_lt measurable_const
       ((measurable_birthTime b d c.1 c.2).add (measurable_lifetime b d c)))
 
-private theorem isBorn_lt {N₀ : ℕ} {b d : ℝ} {ω : Noise} {i : ℕ} :
+/-- A cell that is born descends from one of the `N₀` founders. -/
+theorem isBorn_lt {N₀ : ℕ} {b d : ℝ} {ω : Noise} {i : ℕ} :
     ∀ {p : List Bool}, IsBorn N₀ b d ω i p → i < N₀
   | [], h => h
   | _ :: _, h => isBorn_lt h.1
 
-private theorem measurable_negLog (r : ℝ) : Measurable fun x : I ↦ -Real.log (x : ℝ) / r :=
+/-- The scaled negative logarithm of the unit-interval clock coordinate is measurable. -/
+theorem measurable_negLog (r : ℝ) : Measurable fun x : I ↦ -Real.log (x : ℝ) / r :=
   ((Real.measurable_log.comp measurable_subtype_coe).neg).div_const _
 
-private theorem hasLaw_negLog {r : ℝ} (hr : 0 < r) :
+/-- For `r > 0`, applying `u ↦ -log u / r` to a uniform clock gives an exponential lifetime
+of rate `r`. -/
+theorem hasLaw_negLog {r : ℝ} (hr : 0 < r) :
     HasLaw (fun x : I ↦ -Real.log (x : ℝ) / r) (expMeasure r) volume := by
   have := isProbabilityMeasure_expMeasure hr
   refine ⟨(measurable_negLog r).aemeasurable, Measure.ext_of_Iic _ _ fun y ↦ ?_⟩

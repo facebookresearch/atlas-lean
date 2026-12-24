@@ -367,16 +367,6 @@ theorem absoluteDifferential_smul_differentials (n : ℕ) (r : A) (a : Fin n →
       exteriorPower.ιMulti A (n + 1) (Fin.cons (D ℤ A r) (fun i => D ℤ A (a i))) :=
   differential_smul_differentials ℤ A n r a
 
-theorem absoluteDifferential_squared (n : ℕ) (x : Forms ℤ A n) :
-    absoluteDifferential A p (n + 1) (absoluteDifferential A p n x) = 0 :=
-  differential_squared ℤ A n x
-
-theorem absoluteDifferential_leibniz (m n : ℕ) (x : Forms ℤ A m) (y : Forms ℤ A n) :
-    (absoluteDifferential A p (m + n) (wedge ℤ A m n x y) : E ℤ A) =
-      (absoluteDifferential A p m x : E ℤ A) * (y : E ℤ A) +
-        (-1 : ℤˣ) ^ m • ((x : E ℤ A) * (absoluteDifferential A p n y : E ℤ A)) :=
-  differential_leibniz ℤ A m n x y
-
 theorem absoluteDifferential_naturality {B : Type*} [CommRing B]
     [Algebra (ZMod p) B] [Algebra A B]
     (n : ℕ) (x : Forms ℤ A n) :

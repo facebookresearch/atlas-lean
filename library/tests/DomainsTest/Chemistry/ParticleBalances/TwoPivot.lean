@@ -16,7 +16,7 @@ open Domains.Chemistry.ParticleBalances.TwoPivot
 -- An interior point with unequal weights gives a strictly positive excess.
 example : (2 / 3 : ℝ) * 1 + (1 / 3 : ℝ) * 4 = 2 ∧
     (2 / 3 : ℝ) * 1 ^ 2 + (1 / 3 : ℝ) * 4 ^ 2 - 2 ^ 2 = 2 := by
-  have h := two_pivot_moments 1 4 2 (by norm_num) (by norm_num)
+  have h := two_pivot_moments 1 4 2 (by norm_num)
   have hm := h.2.1
   have hs := h.2.2.2.1
   change ((4 - 2) / (4 - 1) : ℝ) * 1 + ((2 - 1) / (4 - 1) : ℝ) * 4 = 2 at hm
@@ -27,8 +27,8 @@ example : (2 / 3 : ℝ) * 1 + (1 / 3 : ℝ) * 4 = 2 ∧
 
 -- An endpoint lies in the nonnegative-weight interval.
 example : 0 ≤ ((4 - 4) / (4 - 1) : ℝ) ∧ 0 ≤ ((4 - 1) / (4 - 1) : ℝ) :=
-  (two_pivot_moments 1 4 4 (by norm_num) (by norm_num)).2.2.1.mpr ⟨by norm_num, le_rfl⟩
+  (two_pivot_moments 1 4 4 (by norm_num)).2.2.1.mpr ⟨by norm_num, le_rfl⟩
 
 -- To the right of the interval, the first weight is negative.
 example : ((4 - 5) / (4 - 1) : ℝ) < 0 :=
-  (two_pivot_moments 1 4 5 (by norm_num) (by norm_num)).2.2.2.2.2.2.2 (by norm_num)
+  (two_pivot_moments 1 4 5 (by norm_num)).2.2.2.2.2.2.2 (by norm_num)

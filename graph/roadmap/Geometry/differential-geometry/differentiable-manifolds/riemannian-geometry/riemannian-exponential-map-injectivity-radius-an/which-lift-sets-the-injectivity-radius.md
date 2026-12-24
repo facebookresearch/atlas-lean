@@ -59,6 +59,8 @@ The ordinary distance test also distinguishes the two sets. Use the lift represe
 - [Distance-realising segments](../../../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-segment.md)
 - [Metric and geodesic completeness](../hopf-rinow-theorem/hopf-rinow.md)
 - [Uniqueness of the Levi-Civita connection](../levi-civita-connection/levi-civita-exists-unique.md)
+- [Lifting a concatenation of paths](../../../../../Topology/algebraic-topology/homotopy-theory/homotopy-lifting-for-covering-spaces/lifting-a-concatenation-of-paths.md)
+- [Recognizing a path lift](../../../../../Topology/algebraic-topology/homotopy-theory/homotopy-lifting-for-covering-spaces/recognizing-a-path-lift.md)
 
 ## Sources
 

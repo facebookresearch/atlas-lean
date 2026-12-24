@@ -28,6 +28,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+public import CSLibExt.Complexity.NPComplete.MaxBisectionPlanarDefs
 
 @[expose] public section
 
@@ -70,13 +71,6 @@ from SAT (`Cslib.CookLevin.satDec`).
 the vertices `0, ..., n - 1`) whose graph is planar, and `0 < K`. -/
 def WellFormed (i : MaxCutInstance) : Prop :=
   MaxCut.WellFormed i ∧ (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1).IsPlanar ∧ 0 < i.2.2
-
-/-- A bisection: a side `A = S` with `|A| = ⌊|V| / 2⌋` (so `B = V - S` has `|B| = |A|` or
-`|B| = |A| + 1`), and at least `K` edges with one endpoint in `A` and the other in `B`. -/
-def MaxBisectionFeasible (i : MaxCutInstance) : Prop :=
-  ∃ S : Finset ℕ, (∀ v ∈ S, v < i.1) ∧ S.card = i.1 / 2 ∧
-    ∃ cut : List (ℕ × ℕ), cut.Sublist i.2.1 ∧ i.2.2 ≤ cut.length ∧
-      ∀ e ∈ cut, (e.1 ∈ S ∧ e.2 ∉ S) ∨ (e.1 ∉ S ∧ e.2 ∈ S)
 
 open Classical in
 /-- MAXIMUM BISECTION on planar graphs as a decision problem over bitstrings. -/

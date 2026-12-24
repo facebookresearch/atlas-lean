@@ -116,10 +116,6 @@ lemma inner_gramSchmidt_eq_norm_sq {E ι : Type*} [NormedAddCommGroup E]
   refine sum_eq_zero fun i hi => ?_
   rw [inner_smul_right, gramSchmidt_orthogonal ℝ b (mem_Iio.1 hi).ne', mul_zero]
 
-lemma inner_gramSchmidt_self_eq (A : Matrix m (Fin k) ℝ) (j : Fin k) :
-    inner ℝ (gramSchmidt ℝ (colVec A) j) (colVec A j) = ‖gramSchmidt ℝ (colVec A) j‖ ^ 2 :=
-  inner_gramSchmidt_eq_norm_sq (colVec A) j
-
 /-- The diagonal of `qrR A` is positive when the columns are linearly independent:
 `r_jj = ‖v_j‖`, the norm of the `j`-th Gram–Schmidt vector. -/
 theorem qrR_diag_pos {A : Matrix m (Fin k) ℝ} (h : LinearIndependent ℝ Aᵀ) (j : Fin k) :
@@ -127,7 +123,8 @@ theorem qrR_diag_pos {A : Matrix m (Fin k) ℝ} (h : LinearIndependent ℝ Aᵀ)
   have hli : LinearIndependent ℝ (colVec A) := linearIndependent_colVec h
   have hne : gramSchmidt ℝ (colVec A) j ≠ 0 := gramSchmidt_ne_zero j hli
   have hpos : 0 < ‖gramSchmidt ℝ (colVec A) j‖ := norm_pos_iff.2 hne
-  simp only [qrR, of_apply, gramSchmidtNormed, inner_smul_left, inner_gramSchmidt_self_eq]
+  simp only [qrR, of_apply, gramSchmidtNormed, inner_smul_left,
+    inner_gramSchmidt_eq_norm_sq (colVec A) j]
   simp only [conj_trivial]
   simp only [RCLike.ofReal_real_eq_id, id_eq]
   positivity

@@ -1,7 +1,7 @@
 # Théorème 4.1 of Deligne–Serre, conditional on three explicit hypotheses
 
 Let `N ≥ 1`, let
-`ε` be a Dirichlet character mod `N` with `ε(-1) = -1`, and let `f ≠ 0` be a form of weight one on
+`ε` be a Dirichlet character mod `N`, and let `f ≠ 0` be a form of weight one on
 `Γ₁(N)` with nebentypus `ε` on `Γ₀(N)` that is an eigenvector of the `T_p`, `p ∤ N`, with
 eigenvalues `a p`. Then there is a continuous representation `ρ : Gal(ℚ̄/ℚ) → GL₂(ℂ)` with finite
 image, trivial on the inertia groups at the primes `p ∤ N`, with `Tr ρ(σ) = a p` and
@@ -23,8 +23,7 @@ combination of the twisted divisor sums `n ↦ ∑_{d ∣ n} ψ(n/d) φ(d)`, for
 of levels dividing `M` with `ψ φ = χ`, and of their dilations by the divisors `t` of `M`, and
 that a cusp form of this shape is zero. A cusp form is `exists_galoisRep_of_cuspForm`
 (§8.2–8.7), and any other form is `exists_galoisRep_of_not_cuspForm_unconditional` (§8.1), where
-Hecke's description of the eigenvalues is the theorem `eisensteinEigenvaluesWeightOne`. The
-hypothesis `ε(-1) = -1` holds for every nonzero form of type `(1, ε)` and is not used.
+Hecke's description of the eigenvalues is the theorem `eisensteinEigenvaluesWeightOne`. Deligne and Serre state `ε(-1) = -1`, which holds automatically for every nonzero form of type `(1, ε)` and is omitted here (derived here).
 
 ## Sources
 

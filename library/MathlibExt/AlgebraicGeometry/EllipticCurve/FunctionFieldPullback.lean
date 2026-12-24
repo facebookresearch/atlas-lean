@@ -858,12 +858,6 @@ theorem transEquiv_genericY (S : (W⁄K).Point) :
     transEquiv W K S (genericY W K) = (genericPoint W K + Point.baseChange K _ S).yc := by
   rw [genericY, transEquiv_algebraMap, pointHom_mk_Y]
 
-theorem map_transEquiv_genericPoint (S : (W⁄K).Point) :
-    Point.map (transEquiv W K S : (W⁄K).FunctionField →ₐ[K] (W⁄K).FunctionField) (genericPoint W K)
-        =
-      genericPoint W K + Point.baseChange K _ S := by
-  rw [coe_transEquiv, map_transPull_genericPoint]
-
 theorem transEquiv_add (S T : (W⁄K).Point) :
     transEquiv W K (S + T) = (transEquiv W K T).trans (transEquiv W K S) := by
   apply AlgEquiv.ext

@@ -428,8 +428,10 @@ theorem degenerateHarmonicRank_succ (lam α : ℝ) (m r : ℕ) :
   simp only [← rank, L, PowerSeries.coeff_mk]
 
 set_option linter.unusedVariables false in
-/-- **Partial sums of degenerate harmonic numbers of rank as a convolution.** Let $\lambda > 0$
-and $\alpha > 0$ be real and let $n$ and $r$ be natural numbers. Write $H_\lambda(k, r, \alpha)$
+/-- **Partial sums of degenerate harmonic numbers of rank as a convolution.**
+Let $\lambda, \alpha \in \mathbb{R}$ (Duran, Ömür and Koparal assume $\lambda, \alpha > 0$;
+extending to all real $\lambda, \alpha$ is derived here) and let $n$ and $r$ be natural numbers.
+Write $H_\lambda(k, r, \alpha)$
 for the generalized degenerate harmonic numbers of rank $r$ and $H_{m,\lambda}(\alpha)$ for the
 generalized degenerate harmonic numbers. Then
 $$\sum_{k=0}^{n} H_\lambda(k, r+1, \alpha) =
@@ -438,8 +440,7 @@ $$\sum_{k=0}^{n} H_\lambda(k, r+1, \alpha) =
 Source: Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and
 Their Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, Theorem 4
 (`integers-2024-A41-thm-4`). -/
-theorem degenerateHarmonicRank_succ_partial_sum {lam α : ℝ}
-    (hlam : 0 < lam) (hα : 0 < α) (n r : ℕ) :
+theorem degenerateHarmonicRank_succ_partial_sum {lam α : ℝ} (n r : ℕ) :
     ∑ k ∈ Finset.range (n + 1), degenerateHarmonicRank lam α k (r + 1) =
       ∑ k ∈ Finset.range (n + 1),
         generalizedDegenerateHarmonic lam α (n - k) * degenerateHarmonicRank lam α k r := by

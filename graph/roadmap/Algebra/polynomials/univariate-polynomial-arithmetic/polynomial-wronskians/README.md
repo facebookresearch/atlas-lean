@@ -1,4 +1,9 @@
 # Polynomial Wronskians
+## Appell sequences
+
+- [Partition-indexed Appell Wronskians](partition-indexed-appell-wronskians/README.md)
+
+## Other polynomial Wronskians
 
 - [Wronskian bounds for sums of shifted powers](vanishing-orders-of-shifted-power-sums/README.md)
 - [Wronskian of a finite family of polynomials](polynomial-wronskian.md)

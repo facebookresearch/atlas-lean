@@ -153,9 +153,6 @@ lemma innerBdry_boxVertIncl (d n : ℕ) (x : boxVerts d n) :
   unfold innerBdry boxBoundary
   simp only [boxVertIncl_val, isInnerVert_boxVertIncl, true_and]
 
-lemma innerBdry_isInnerVert (d n : ℕ) {v : boxVerts d (n + 1)} (h : innerBdry d n v) :
-    IsInnerVert d n v := h.1
-
 /-- The open subgraph of `crossExt ω` in `Λ_{n+1}` with the boundary of `Λ_n` wired. -/
 noncomputable def crossWiredGraph (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVerts d n))) :
     SimpleGraph (boxVerts d (n + 1)) :=

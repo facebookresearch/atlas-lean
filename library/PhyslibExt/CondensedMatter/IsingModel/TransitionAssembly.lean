@@ -106,18 +106,6 @@ lemma ita_isingBetaC_eq (d : ℕ) (hd : 2 ≤ d)
     (mfc_magPercoId d (le_trans (by norm_num) hd) hisingBox)
     (ita_hFKsub_of_atCriticality d hθpc) hpc1
 
-lemma ita_isingBetaC_pos (d : ℕ) (hd : 2 ≤ d)
-    (hisingBox : ∀ β, 0 < β → ∀ n, 1 ≤ n → fvMagnetization d β n
-        = esWiredOnePoint (boxGraph d (n + 1)) (boxBoundary d (n + 1)) (0 : Fin 2)
-            (pOfBeta β) (boxOrigin d (n + 1)))
-    (hθpc : ∀ (hp : 0 < FK.fkPc d 2) (hp1 : FK.fkPc d 2 < 1),
-      FK.fkTheta d hp hp1 (by norm_num : (0 : ℝ) < 2) (q := 2) = 0)
-    (hpc1 : FK.fkPc d 2 < 1) :
-    0 < IsingFK.betaC (magnetization d) :=
-  isingBetaC_pos_of_fkPc_lt_one d hd
-    (mfc_magPercoId d (le_trans (by norm_num) hd) hisingBox)
-    (ita_hFKsub_of_atCriticality d hθpc) hpc1
-
 end Ising
 
 end StatMech

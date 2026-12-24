@@ -15,9 +15,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Maps
 /-!
 # PARTITION INTO ISOMORPHIC SUBGRAPHS (induced form): definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PartitionIntoInducedIsomorphicSubgraphsWanted` use, moved here so
-that their proofs can import them.
+These definitions are shared by the reduction in
+`CSLibExt.Complexity.NPComplete.PartitionIntoInducedIsomorphicSubgraphs` and the membership proof in
+`CSLibExt.Complexity.NPComplete.PartitionIntoInducedIsomorphicSubgraphsMemNP`.
 
 INSTANCE: graphs `G = (V, E)` and `H = (V', E')` with `|V| = q|V'|` for some positive integer
 `q`. QUESTION: can the vertices of `G` be partitioned into `q` disjoint sets `V₁, ..., V_q` such

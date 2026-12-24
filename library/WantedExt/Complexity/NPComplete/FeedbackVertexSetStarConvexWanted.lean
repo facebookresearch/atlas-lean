@@ -70,13 +70,4 @@ polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
 (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **SAT reduces to FEEDBACK VERTEX SET on star convex bipartite graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Jiang, Liu, Ren and Xu (2011); Garey and Johnson (1979),
-[GT7]; ISGCI, class `gc_1151`. -/
-public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetStarConvex :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec feedbackVertexSetStarConvexDec
-
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetStarConvex

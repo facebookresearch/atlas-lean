@@ -207,7 +207,7 @@ private theorem choose_mul_modEq_add (p a k : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p
       exact Nat.coprime_of_lt_prime (by omega) (by omega) hp
     exact hp.coprime_iff_not_dvd.mp hc hdiv
   apply Nat.ModEq.cancel_right_of_coprime (hcop.pow_left _)
-  rw [choose_mul_prod_ascFactorial p a k hp hk]
+  rw [choose_mul_prod_ascFactorial p a k hp]
   -- Multiplication by the binomial coefficient contributes its own power of `p`.
   apply (hprod.mul_left' _).of_dvd
   rw [pow_add, mul_comm]

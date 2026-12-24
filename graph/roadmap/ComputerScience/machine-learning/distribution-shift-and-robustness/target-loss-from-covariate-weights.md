@@ -2,17 +2,11 @@
 
 To transport the loss of a fixed predictor, a change in the frequency of inputs can be corrected by an input-density ratio.
 
-**Theorem (importance-weighted risk under covariate shift).** Under source law $P$ and target law $Q$, let $X\in\mathbb R^d$ have respective densities $p_X,q_X$ with respect to Lebesgue measure and let $Y\in\{0,1\}$. Assume $Q_X\ll P_X$ and choose a common version of the conditional label law on the target support (the two conditional laws agree $Q_X$-almost everywhere). Fix a measurable predictor $f$ and a measurable **nonnegative** loss $L=\ell(X,Y,f(X))$ with finite target mean. Let the finite importance ratio be $w(x)=q_X(x)/p_X(x)$ where $p_X(x)>0$, set to zero on source-null exceptions. With these almost-everywhere conventions,
+**Theorem (importance-weighted risk under covariate shift).** Let $P_X$ and $Q_X$ be source and target probability laws on $\mathbb R^d$ with measurable finite nonnegative Lebesgue densities $p_X$ and $q_X$, and let $\kappa_P, \kappa_Q$ be Markov conditional label kernels on $\{0, 1\}$ forming joint laws $P = P_X \otimes \kappa_P$ and $Q = Q_X \otimes \kappa_Q$. Assume $Q_X \ll P_X$ and that $\kappa_P = \kappa_Q$ $Q_X$-almost everywhere. Let $w(x) = q_X(x) / p_X(x)$ where $p_X(x) > 0$, set to $0$ where $p_X(x) = 0$. Then for any predictor $f$ and real-valued loss $L = \ell(X, Y, f(X))$, the totalized real Bochner integrals (returning $0$ when the integrand is not integrable) satisfy
 
 $$
 \mathbb E_Q[L]=\mathbb E_P[w(X)L].
 $$
-
-## Expansion
-
-Proof prerequisites:
-
-- [Change of measure for importance weights](../bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/integral-weight-mul.md), applied to the source conditional mean loss on the feature space.
 
 ## Sources
 

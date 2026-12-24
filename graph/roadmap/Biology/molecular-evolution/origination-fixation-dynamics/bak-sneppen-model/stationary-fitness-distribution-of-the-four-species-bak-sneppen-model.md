@@ -1,33 +1,26 @@
 # Stationary fitness distribution of the four-species Bak–Sneppen model
 
-**Model.** For $n \ge 3$ species arranged on a cycle, the state is a fitness vector $\mathbf{f}_k = (f_{1,k},\dots,f_{n,k}) \in [0,1]^n$. At each step the index $\nu$ of the minimal fitness is found, and $f_\nu$ together with the fitnesses of its two cyclic neighbours are replaced by independent $\mathrm{Uniform}[0,1]$ variables; the other $n-3$ fitnesses are kept. This is a Markov chain on $[0,1]^n$.
-
-**Qualitative facts.** For every $n$ the chain is uniformly ergodic, so it has a unique stationary distribution $\mu_n$. For $n \ge 4$, started from i.i.d. uniform fitnesses, every finite-time distribution has a piecewise polynomial density with rational coefficients; after one step the density is $\sum_{\nu=1}^n p(\min \mathbf{x}_{]\nu[})$ with $p(x) = x(\tfrac13x^2 - x + 1)$, where $\mathbf{x}_{]\nu[}$ denotes the coordinates other than $\nu$ and its two neighbours.
-
-**Theorem ($n = 4$).** Let
+Consider four sites $1, 2, 3, 4$ on a cycle, the site opposite site $m$ being site $m + 2$ (indices
+modulo $4$), and fitness vectors $x = (x_1, x_2, x_3, x_4) \in [0,1]^4$. One step of the
+four-species Bak–Sneppen model goes from $x$ as follows: let $m$ be the least index with
+$x_m = \min_j x_j$; the next state keeps the fitness $x_{m+2}$ of the site opposite $m$ and gives
+the other three sites independent fitnesses, each uniformly distributed on $[0,1]$. Let
 
 $$
 q(x) = \frac32\,\frac{x\,\big(3 - x(3-x)\big)}{\big(3 - x(3 - x(3-x))\big)^2}, \qquad 0 \le x \le 1 .
 $$
 
-The stationary distribution of the four-species Bak–Sneppen model is
+This Markov chain on $[0,1]^4$ has a unique invariant probability measure $\mu_4$, and
 
 $$
-\mu_4(d^4\mathbf{x}) = \Big[\sum_{\nu=1}^4 q(x_\nu)\Big]\,\mathbf 1_{[0,1]^4}(\mathbf{x})\,d^4\mathbf{x},
+\mu_4(d^4 x) = \Big[\sum_{\nu=1}^4 q(x_\nu)\Big]\,\mathbf 1_{[0,1]^4}(x)\,d^4 x .
 $$
 
-and the asymptotic fitness distribution at a fixed site has density
-
-$$
-\frac{d}{dx}\,\mathbb{P}(f_{1,\infty} \le x) = \Big(\frac34 + q(x)\Big)\,\mathbf 1_{[0,1]}(x).
-$$
-
-For $n = 5$ the stationary density is determined by coefficients satisfying an explicit linear recurrence.
-
-## Expansion
-
-For $n = 4$ only one coordinate survives each step (the one opposite the minimum), so the density after $k$ steps has the form $\sum_\nu q_k(x_\nu)$ with $q_k(x) = \sum_i \alpha_{k,i}x^i$ a polynomial. Applying the transition kernel gives a linear recursion for the coefficients: $\alpha_{k,0} = 0$, $\alpha_{k+1,1} = 2\sum_j \alpha_{k,j}/(j+1)$, and for $i \ge 4$, $\alpha_{k+1,i} = \tfrac{i+1}{i}\alpha_{k,i-1} - \tfrac{i+1}{i-1}\alpha_{k,i-2} + \tfrac13\tfrac{i+1}{i-2}\alpha_{k,i-3}$. Each coefficient stabilizes after finitely many steps ($\alpha_{k,i} = \beta_i$ for $k \ge i+1$), $q_k \to q = \sum_i \beta_i x^i$ uniformly, and summing the generating function of the limiting recursion gives the closed form. Uniform ergodicity identifies the limit with $\mu_4$.
+Under $\mu_4$, the fitness at each fixed site has the density $\big(\tfrac34 + q(x)\big)\,\mathbf 1_{[0,1]}(x)$.
+From every initial probability distribution on $[0,1]^4$, the probability that the fitness at a
+fixed site after $k$ steps lies in a Borel set $B \subseteq \mathbb{R}$ converges, as $k \to \infty$,
+to the probability of $B$ under this density.
 
 ## Sources
 
-- Eckhard Schlemm, "Asymptotic fitness distribution in the Bak-Sneppen model of biological evolution with four species", *Journal of Statistical Physics* 148 (2012), 191–203, <https://doi.org/10.1007/s10955-012-0538-2>; preprint arXiv:1207.0108, <https://doi.org/10.48550/arXiv.1207.0108>. Numbering of the arXiv version: Section 2 (Propositions 1–2), Section 3 (Propositions 3–4, Theorem 1), Section 4 (Proposition 5).
+- Eckhard Schlemm, "Asymptotic fitness distribution in the Bak-Sneppen model of biological evolution with four species", *Journal of Statistical Physics* 148 (2012), 191–203, <https://doi.org/10.1007/s10955-012-0538-2>; read in arXiv:1207.0108v1, <https://arxiv.org/abs/1207.0108v1>: Section 2, pp. 2–3 (the model, Eq. (2.2), and Proposition 1, uniform ergodicity, with its consequences: a unique invariant distribution and convergence in total variation); Section 3, Proposition 4, Eq. (3.3), p. 5, and Theorem 1, Eqs. (3.4)–(3.5), p. 6. The source leaves ties unspecified and assumes an absolutely continuous initial distribution, and it omits the technical details of the proof of Proposition 1; it does not treat the least-index rule for ties or initial distributions under which ties have positive probability.

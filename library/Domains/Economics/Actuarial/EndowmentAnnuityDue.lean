@@ -49,7 +49,7 @@ At `n = 0` the two finite sums are empty and only the survivor benefit remains. 
 also applies at `v = 1`. See E. A. Valdez, *Annuities*, slides 10–11. -/
 theorem endowment_annuityDue_identity {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] {T : Ω → ℝ≥0} (hT : Measurable T)
-    (n : ℕ) (v : ℝ) (_hv : 0 < v) (h₀ : P.real {ω | 0 < T ω} = 1) :
+    (n : ℕ) (v : ℝ) (h₀ : P.real {ω | 0 < T ω} = 1) :
     let S (k : ℕ) := P.real {ω | (k : ℝ≥0) < T ω}
     let A : ℝ := ∫ ω, ∑ k ∈ range n,
       {x | (k : ℝ≥0) < T x ∧ T x ≤ ((k + 1 : ℕ) : ℝ≥0)}.indicator (fun _ ↦ v ^ (k + 1)) ω ∂P

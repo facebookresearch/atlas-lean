@@ -13,15 +13,6 @@ $$\mathbb P_x(T>mN)\le (1-\delta)^m.$$
 The mean $\mathbb E_x T$ is finite for every $x$. For a start in $A$,
 $T=0$ by definition, regardless of later transitions within $A$.
 
-## Depends on
-
-- [Finite-state Markov chain with a given transition matrix](is-finite-markov-chain.md)
-- [Canonical Markov chain measure](../../construction-of-markov-chains/markov-chain-measure.md)
-
-## Proof depends on
-
-- [Markov property of the path law](../../markov-and-strong-markov-properties/markov-property-full.md)
-
 ## Informally uses
 
 - [Geometric return tail for a finite irreducible Markov chain](../../mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/geometric-return-tail-for-a-finite-irreducible-markov-chain.md): the proof below applies its argument to the modified chain.

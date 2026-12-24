@@ -10,7 +10,6 @@ Relations between formal theories and their structures: first-order languages of
 - [Zero-one law for first-order logic](zero-one-law-for-first-order-logic/README.md)
 - [WS1S: syntax, semantics and Gödel numbering](ws1s-syntax-semantics-and-g-del-numbering/README.md)
 
-- [Decidability of the real exponential field](decidability-of-the-real-exponential-field.md)
 - [Decidability of Laurent series fields in positive characteristic](decidability-of-laurent-series-fields-in-positive-characteristic.md)
 - [Vaught's conjecture](categoricity-and-stability/vaught-s-conjecture.md)
 - [The Bodirsky–Pinsker infinite-domain CSP dichotomy conjecture](bodirsky-pinsker-infinite-domain-csp-conjecture.md)

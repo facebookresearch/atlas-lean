@@ -184,7 +184,7 @@ lemma indicator_const_on_fibre {F : Finset (Sym2 V)} {B : Set (ConfigSpace (Sym2
 
 lemma condBcProb_sum_outside {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     {F : Finset (Sym2 V)} {B : Set (ConfigSpace (Sym2 V))} (hB : DependsOnOutside F B)
-    {ψ : ConfigSpace (Sym2 V)} (_hψ : projOff F ψ = ψ) :
+    {ψ : ConfigSpace (Sym2 V)} :
     (∑ ρ, B.indicator (fun _ => (1 : ℝ)) ρ * condBcProb G C p q F ψ ρ)
       = B.indicator (fun _ => (1 : ℝ)) ψ := by
   classical
@@ -245,7 +245,7 @@ private lemma bcProb_inter_outside_fibre_terms {p q : ℝ} (hp : 0 < p) (hp1 : p
     ring
   · rw [bcProb_fibre_decompose G C hp hp1 hq F B]
     refine Finset.sum_congr rfl fun ψ hψ => ?_
-    rw [condBcProb_sum_outside G C hp hp1 hq hB (Finset.mem_filter.mp hψ).2]
+    rw [condBcProb_sum_outside G C hp hp1 hq hB]
   · intro ψ
     exact mul_nonneg (Finset.sum_nonneg fun σ _ => bcProb_nonneg G C hp hp1 hq σ)
       (Set.indicator_nonneg (fun _ _ => zero_le_one) ψ)

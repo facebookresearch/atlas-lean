@@ -18,19 +18,28 @@ If moreover $G$ is full-dimensional, then
 ## Depends on
 
 - [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
+- [Complexes of a chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/complexes.md)
 - [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
+- [Stoichiometric compatibility class](../../chemical-reaction-network-theory/persistence-of-mass-action-systems/stoichiometric-compatibility-class.md)
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
-- [Static absolute concentration robustness](static-and-dynamic-absolute-concentration-robustness.md), including the existence of a positive steady state
+- [Static absolute concentration robustness](static-and-dynamic-absolute-concentration-robustness.md)
 
 ## Proof depends on
 
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Analyticity of the mass-action field](../mass-action-systems/mass-action/mass-action-field-cont-diff.md)
+- [Values in the stoichiometric subspace](../mass-action-systems/mass-action/mass-action-field-mem.md)
+- [Boundary sign of mass-action kinetics](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/invariant-regions/mass-action-field-nonneg-of-eq-zero.md)
+- [Monomolecular networks are not nondegenerately multistationary](../../chemical-reaction-network-theory/monomolecular-networks-are-not-nondegenerately-multistationary.md)
+- [Mass action as a linear map on monomials](../disguised-toric-locus/toric-steady-states/mass-action-field-eq-sigma-map.md)
+- [Horn–Jackson: one equilibrium per compatibility class](../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
+- [Deficiency-one theorem, uniqueness](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/deficiency-one-theorem/eq-of-pos-steady-state.md)
 
-## Expansion
+## Remarks
+
+The source's claims beyond the statement above.
 
 *Proof in the source.* Part 3 is Lemma 3.20 of the source; parts 1, 2 and 5 are its Theorem 4.1, proved in its Section 4; part 4 is its Theorem 5.1, proved in its Section 5. The bounds are attained by an explicit two-dimensional network with three species, three reactant complexes and five complexes (Example 4.10 of the source).
-
-*Proof prerequisites.* Lemma 3.20, Theorem 4.1 and Theorem 5.1 of the source, with the lemmas they use.
 
 *Related.* The definitions of nondegenerate steady state ($df_\kappa(x^*)$ maps $S$ onto $S$) and of nondegenerate multistationarity are those used in [monomolecular networks are not nondegenerately multistationary](../../../systems-biology/chemical-reaction-network-theory/monomolecular-networks-are-not-nondegenerately-multistationary.md). The ACR definition here also requires a positive steady state, as in Definition 2.7(1); Remark 2.8 discusses conventions that omit this existence requirement. See also [absolute concentration robustness](../../../systems-biology/reaction-network-structure/absolute-concentration-robustness/README.md).
 

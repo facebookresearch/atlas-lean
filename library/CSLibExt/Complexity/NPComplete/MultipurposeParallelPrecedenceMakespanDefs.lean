@@ -16,9 +16,10 @@ public import CSLibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespanDefs
 /-!
 # MULTIPURPOSE-MACHINE PARALLEL SCHEDULING WITH PRECEDENCE AND UNIT TIMES: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipurposeParallelPrecedenceMakespanWanted` use, moved here from
-that module so that their proofs can import them from `CSLibExt`.
+These are the definitions of the decision problem whose NP membership
+`CSLibExt.Complexity.NPComplete.MultipurposeParallelPrecedenceMakespanMemNP` proves and whose
+reduction from SAT `CSLibExt.Complexity.NPComplete.MultipurposeParallelPrecedenceMakespanHardness`
+proves.
 `MultipurposeUniformMachinesUnitChainsMakespanDefs` builds on them.
 
 INSTANCE: `m` identical parallel machines (`m` part of the input); jobs `1, …, n`, each with

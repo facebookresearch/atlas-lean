@@ -22,7 +22,7 @@ isomorphism. This file introduces that predicate on top of the upstream
 presentation `SSet.HomotopyCategory.homMk`. In the nerve of an ordinary category,
 this predicate is equivalent to invertibility of the corresponding morphism.
 
-The original Formal-Math development is by Tsutomu Okano and Avocado.
+The original Formal-Math development is by Tsutomu Okano.
 -/
 
 @[expose] public section

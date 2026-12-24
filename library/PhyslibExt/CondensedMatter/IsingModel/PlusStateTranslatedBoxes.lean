@@ -178,13 +178,6 @@ lemma itb_plusState_isTranslationInvariant_of_offCentre {β : ℝ} (hβ : 0 ≤ 
   obtain ⟨φ, hφ, hconv⟩ := plusState_isInfiniteVolumeState d β h
   exact itb_homogeneous_of_offCentre hβ hh g hφ hconv (hdom g)
 
-lemma itb_plusState_isInvariantExtremePoint_of_offCentre (hd : 1 ≤ d) {β : ℝ} (hβ : 0 ≤ β) {h : ℝ}
-    (hh : 0 ≤ h) (hdom : ∀ g : Multiplicative (Site d), itb_OffCentreDomination β h g) :
-    StatMech.FK.IsInvariantExtremePoint (G := Multiplicative (Site d))
-      (plusState d β h : Measure (ConfigSpace (Site d))) :=
-  icb_plusState_isInvariantExtremePoint hd hβ hh
-    (itb_plusState_isTranslationInvariant_of_offCentre hβ hh hdom)
-
 lemma itb_plusState_isErgodic_of_offCentre (hd : 1 ≤ d) {β : ℝ} (hβ : 0 ≤ β) {h : ℝ}
     (hh : 0 ≤ h) (hdom : ∀ g : Multiplicative (Site d), itb_OffCentreDomination β h g) :
     IsErgodic (G := Multiplicative (Site d))

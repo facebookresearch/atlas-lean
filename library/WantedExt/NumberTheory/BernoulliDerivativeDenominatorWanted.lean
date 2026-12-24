@@ -18,6 +18,14 @@ public import MathlibExt.NumberTheory.Bernoulli.OddRadical
 public import MathlibExt.NumberTheory.Bernoulli.PolynomialDenominatorRadical
 public import MathlibExt.NumberTheory.BernoulliDerivativeDenominatorBernoulliDerivativeIntegralIff
 public import MathlibExt.NumberTheory.Bernoulli.KellnerDerivativeImplications
+public import MathlibExt.NumberTheory.BernoulliDerivativeDenominatorLargePartEventuallyGtDescFactorial
+
+/-!
+# Remaining targets for Bernoulli polynomial denominators
+
+These statements concern the asymptotic count of large prime factors, equality with the radical,
+and the indices with integral higher derivatives.
+-/
 
 namespace MetaMathlibExt
 
@@ -76,18 +84,6 @@ public theorem_wanted bernoulliIntegralDerivativeIndices_finite_and_mono :
     (∀ k : ℕ, 1 ≤ k → (bernoulliIntegralDerivativeIndices k).Finite) ∧
     ∀ k : ℕ, 1 ≤ k →
       bernoulliIntegralDerivativeIndices k ⊆ bernoulliIntegralDerivativeIndices (k + 1)
-
-/-- **$\mathbb{D}^+_n$ eventually exceeds every fixed rising product.** Write $s_p(n)$ for the sum
-of the base-$p$ digits of $n$ and let $\mathbb{D}^+_n$ be the product of the primes $p$ with
-$p^2 > n$ and $s_p(n) \ge p$. For every $k \ge 1$ there is $N$ such that
-$\mathbb{D}^+_n > (n + 1)(n + 2) \cdots (n + k)$ for all $n > N$.
-
-Source: Bernd C. Kellner, *On the Finiteness of Bernoulli Polynomials Whose Derivative Has Only
-Integral Coefficients*, Journal of Integer Sequences 27 (2024), Article 24.2.8, Lemma 18
-(`jis-2024-24.2.8-lem-18`). -/
-public theorem_wanted bernoulliDiffDenominatorLargePart_eventually_gt_descFactorial (k : ℕ)
-    (hk : 1 ≤ k) :
-    ∃ N : ℕ, ∀ n, N < n → (n + k).descFactorial k < bernoulliDiffDenominatorLargePart n
 
 end
 

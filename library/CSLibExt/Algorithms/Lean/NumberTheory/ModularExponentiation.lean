@@ -154,10 +154,11 @@ theorem modularExponentiation_time_odd (a b n : Nat) (hodd : b % 2 ≠ 0) :
       (modularExponentiation a (b - 1) n).time + 1 := by
   rw [modularExponentiation_odd a b n hodd]
 
-/-- **Modular exponentiation is correct up to reduction.** For natural numbers $a$, $b$, $n$
-with $n > 0$, including $b = 0$, the value $r$ returned by modular exponentiation on base $a$,
-exponent $b$ and modulus $n$ satisfies $r \bmod n = a^b \bmod n$. -/
-theorem modularExponentiation_ret_mod (a b n : Nat) (_hn : 0 < n) :
+/-- **Modular exponentiation is correct up to reduction.** For natural numbers $a$, $b$, $n$,
+including $b = 0$ and $n = 0$ (with the convention $r \bmod 0 = r$; dropping $n > 0$ is derived
+here), the value $r$ returned by modular exponentiation on base $a$, exponent $b$ and modulus $n$
+satisfies $r \bmod n = a^b \bmod n$. -/
+theorem modularExponentiation_ret_mod (a b n : Nat) :
     (modularExponentiation a b n).ret % n = a ^ b % n := by
   induction b using Nat.strongRecOn with
   | ind b ih =>
@@ -190,14 +191,15 @@ theorem modularExponentiation_ret_mod (a b n : Nat) (_hn : 0 < n) :
           rw [Nat.mod_mod, Nat.mul_mod, ih (b - 1) hsub]
           rw [← Nat.mul_mod, hpow]
 
-/-- **Modular exponentiation with a reduced base.** For natural numbers $a$, $b$, $n$ with
-$n > 0$, the value $r$ returned by modular exponentiation on base $a$, exponent $b$ and
-modulus $n$ satisfies $r \bmod n = (a \bmod n)^b \bmod n$. -/
-theorem modularExponentiation_ret_mod_base (a b n : Nat) (hn : 0 < n) :
+/-- **Modular exponentiation with a reduced base.** For natural numbers $a$, $b$, $n$ (with the
+convention $r \bmod 0 = r$; dropping $n > 0$ is derived here), the value $r$ returned by modular
+exponentiation on base $a$, exponent $b$ and modulus $n$ satisfies
+$r \bmod n = (a \bmod n)^b \bmod n$. -/
+theorem modularExponentiation_ret_mod_base (a b n : Nat) :
     (modularExponentiation a b n).ret % n = (a % n) ^ b % n := by
   calc
     (modularExponentiation a b n).ret % n = a ^ b % n :=
-      modularExponentiation_ret_mod a b n hn
+      modularExponentiation_ret_mod a b n
     _ = (a % n) ^ b % n := Nat.pow_mod a b n
 
 /-- **Modular exponentiation returns a reduced value.** For natural numbers $a$, $b$, $n$ with
@@ -213,22 +215,22 @@ theorem modularExponentiation_ret_is_reduced (a b n : Nat) (hb : 0 < b) :
     exact Nat.mod_mod _ _
 
 /-- **Correctness of modular exponentiation.** For natural numbers $a$, $b$, $n$ with $b > 0$
-and $n > 0$, the value returned by modular exponentiation on base $a$, exponent $b$ and
-modulus $n$ equals $a^b \bmod n$. -/
-theorem modularExponentiation_correct (a b n : Nat) (hb : 0 < b) (hn : 0 < n) :
+(with the convention $r \bmod 0 = r$; dropping $n > 0$ is derived here), the value returned by
+modular exponentiation on base $a$, exponent $b$ and modulus $n$ equals $a^b \bmod n$. -/
+theorem modularExponentiation_correct (a b n : Nat) (hb : 0 < b) :
     (modularExponentiation a b n).ret = a ^ b % n := by
   calc
     (modularExponentiation a b n).ret =
         (modularExponentiation a b n).ret % n :=
       (modularExponentiation_ret_is_reduced a b n hb).symm
-    _ = a ^ b % n := modularExponentiation_ret_mod a b n hn
+    _ = a ^ b % n := modularExponentiation_ret_mod a b n
 
 /-- **Modular exponentiation returns a value below the modulus.** For natural numbers $a$, $b$,
 $n$ with $b > 0$ and $n > 0$, the value returned by modular exponentiation on base $a$,
 exponent $b$ and modulus $n$ is less than $n$. -/
 theorem modularExponentiation_lt (a b n : Nat) (hb : 0 < b) (hn : 0 < n) :
     (modularExponentiation a b n).ret < n := by
-  rw [modularExponentiation_correct a b n hb hn]
+  rw [modularExponentiation_correct a b n hb]
   exact Nat.mod_lt _ hn
 
 /-- **Modular exponentiation returns the least residue.** For natural numbers $a$, $b$, $n$ with
@@ -237,7 +239,7 @@ and modulus $n$ satisfies $r = a^b \bmod n$ and $r < n$. -/
 theorem modularExponentiation_is_leastResidue (a b n : Nat) (hb : 0 < b) (hn : 0 < n) :
     (modularExponentiation a b n).ret = a ^ b % n ∧
       (modularExponentiation a b n).ret < n :=
-  ⟨modularExponentiation_correct a b n hb hn,
+  ⟨modularExponentiation_correct a b n hb,
     modularExponentiation_lt a b n hb hn⟩
 
 /-- **Least residue at exponent zero.** For all natural numbers $a$ and $n$ with $n > 1$, the value

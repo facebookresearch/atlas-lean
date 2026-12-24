@@ -1,4 +1,4 @@
-# Reliable Threshold spec
+# The least natural number satisfying a decidable predicate satisfies the predicate
 
-`x*` is a multiplicity `x ≥ 2` at which the histogram has positive slope:
-`h (x* - 1) < h x*`.
+Let $p$ be a decidable predicate on $\mathbb{N}$ for which there exists at least one natural
+number $n$ with $p(n)$. Then the least such natural number satisfies $p$.

@@ -18,14 +18,6 @@ Let $\mathcal D \subsetneq \mathbb{Z}^n$ be a set of nonzero primitive integer v
 
 Proposition 3.3 of the source gives a second description of demand types, by the changes in demand as prices move between unique demand regions; this page states no such result and uses only the definition by facet normals.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None. The description of $L_u$, its facets, their normals and the unique demand regions is derived inline from the definitions.
-
 ## Sources
 
 - E. Baldwin and P. Klemperer, "Understanding preferences: \"demand types\", and the existence of equilibrium with indivisibilities", *Econometrica* 87(3):867–932, 2019, <https://doi.org/10.3982/ECTA13693>: Section 2.1 (valuations), Section 2.2 (demand sets, Definition 2.1 of the locus of indifference prices, Definition 2.2 of unique demand regions and facets) and Section 3.1 (Definition 3.1 and Proposition 3.3).

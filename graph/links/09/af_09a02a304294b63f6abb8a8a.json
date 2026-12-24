@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cell-and-tissue-dynamics/is-solution-const-iff.md"}], "id": "af_09a02a304294b63f6abb8a8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.DistributedDelayStemCell.isSolution_const_iff"}}]}

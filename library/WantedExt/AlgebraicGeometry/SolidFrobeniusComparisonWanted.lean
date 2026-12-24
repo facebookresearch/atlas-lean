@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Condensed.SolidOverconvergentRHModels
+public import MathlibExt.Condensed.SolidFpUnitHomFunctor
 public import MathlibExt.Condensed.DiamondEtaleCoefficientOperations
 
 /-!
@@ -18,6 +18,9 @@ The residue ring is the given untilt's A-plus/pi, with pi dividing p.
 Frobenius is its literal p-th-power map. Geometric extension, the
 coefficient unit, all module actions, full mapping fibres and the Hom
 adjunction are normalized against the prescribed native source maps.
+
+`MathlibExt.Condensed.SolidFpUnitHomFunctor` implements `fpUnitHomFunctor`.
+The local RH adjunction below takes the unit-Hom functor as a parameter.
 
 The local source is the actual Fp function ring on a strictly totally
 disconnected original chart. Full faithfulness and the perfect-object
@@ -108,12 +111,7 @@ variable (M : TorsionModel p P π) (F : FrobeniusModel p P π h M)
 and zero homotopy component. -/
 public def_wanted fpUnitFunctor : UnitFunctor p P π h M F E U A V S
 
-variable (B : UnitFunctor p P π h M F E U A V S)
-
-/-- The right adjoint is literal Hom from the fixed unit, with all original postcomposition maps. -/
-public def_wanted fpUnitHomFunctor : UnitHomFunctor p P π h M F B
-
-variable (R : UnitHomFunctor p P π h M F B)
+variable (B : UnitFunctor p P π h M F E U A V S) (R : UnitHomFunctor p P π h M F B)
 
 /-- Construct the local RH adjunction to the prescribed unit-Hom functor, up to quasi-isomorphism
 of Hom complexes. -/

@@ -16,18 +16,24 @@ $$
 
 and no sequential procedure has Bayes risk smaller by more than a factor $1 + o(1)$.
 
-## Expansion
-
-The node needs: log-likelihood ratios under adaptive designs as sums of conditionally independent increments with drifts $I(\theta, \vartheta; e_n)$; a lower bound on $\mathbb{E}_\theta N$ for any procedure whose error probabilities are $O(c\log(1/c))$, obtained by a change of measure and Wald's identity for adaptively chosen experiments; the observation that strictly positive losses for wrong decisions force such small error probabilities (with zero terminal losses the problem would be trivial); the max-min characterization of $I(\theta)$; and the analysis of Chernoff's procedure, showing the MLE stabilizes quickly so that the empirical experiment frequencies follow $\lambda(\theta)$ and the boundary is crossed after about $-\log c/I(\theta)$ steps.
-
 ## Depends on
 
 - [Wald–Wolfowitz theorem: optimality of the SPRT](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-wald-wolfowitz.md)
+- [Adaptive experiments and sequential tests](adaptive-experiments-and-sequential-tests.md)
+- [Max–min information and experiment selection](max-min-experiment-selection.md)
 
 ## Proof depends on
 
 - [Wald–Wolfowitz theorem: optimality of the SPRT](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-wald-wolfowitz.md)
+- [Adaptive experiments and sequential tests](adaptive-experiments-and-sequential-tests.md)
+- [Max–min information and experiment selection](max-min-experiment-selection.md)
+- [Stopped likelihood ratios and Wald's identity for adaptive experiments](stopped-adaptive-likelihood-ratios.md)
+- [Sample size and loss bounds for adaptive tests](adaptive-test-sample-size-lower-bound.md)
+- [Stabilization of maximum likelihood under max–min sampling](max-min-likelihood-stabilization.md)
+- [Crossing a strict likelihood boundary under max–min sampling](max-min-boundary-crossing.md)
 
 ## Sources
+
+- S. Nitinawarat, G. Atia and V. V. Veeravalli, *Controlled Sensing for Multihypothesis Testing* (2013), §§II–III, pp. 2–3, (1)–(3), §IV.A–B, pp. 5–6, (13)–(14) and Theorem 3, and Appendix B.2, p. 12, (62). The [arXiv:1205.0858v6 listing](https://arxiv.org/abs/1205.0858v6) records acceptance for *Transactions on Automatic Control* (listing read 2026-12-22). This supplies the model and max–min rule; Theorem 3 analyzes a modified test with occasional uniform sampling, and (14) uses a non-strict boundary.
 
 - H. Chernoff, "Sequential design of experiments", *The Annals of Mathematical Statistics*, 1959, Theorems 1 and 2, <https://doi.org/10.1214/aoms/1177706205>.

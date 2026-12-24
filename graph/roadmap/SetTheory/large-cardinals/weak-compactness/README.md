@@ -11,3 +11,8 @@ Characterizations of [weakly compact cardinals](../is-weakly-compact.md) and the
 - [Not is Aronszajn Tree At iff](not-is-aronszajn-tree-at-iff.md)
 - [Tree property in terms of chains](has-tree-property-iff.md)
 - [Exists chain](exists-chain.md)
+- [Linear order property](linear-order-property.md)
+- [Weak compactness in partition notation](is-weakly-compact-iff-partition-relation.md)
+- [Weak compactness from partition relations](is-weakly-compact-of-forall-partition-re.md)
+- [Weakly compact cardinals are inaccessible](is-inaccessible.md)
+- [Linear orders at a weakly compact cardinal](has-linear-order-property.md)

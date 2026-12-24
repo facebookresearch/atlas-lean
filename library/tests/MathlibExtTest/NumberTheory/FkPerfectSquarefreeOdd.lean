@@ -19,12 +19,12 @@ open MathlibExt.NumberTheory.FkPerfectWanted
 -- The empty prime set gives 1, which has no proper divisors.
 example : ¬ IsNearFkPerfect 2 1 := by
   simpa only [Finset.prod_empty] using
-    not_isNearFkPerfect_prod_primes 2 (by decide) ∅ (by simp)
+    not_isNearFkPerfect_prod_primes 2 ∅ (by simp)
 
 -- The parity argument also applies to a singleton set.
 example : ¬ IsNearFkPerfect 2 3 := by
   simpa only [Finset.prod_singleton] using
-    not_isNearFkPerfect_prod_primes 2 (by decide) {3} (by
+    not_isNearFkPerfect_prod_primes 2 {3} (by
       intro p hp
       simp only [Finset.mem_singleton] at hp
       subst p
@@ -33,7 +33,7 @@ example : ¬ IsNearFkPerfect 2 3 := by
 -- A composite squarefree input, with an odd exponent.
 example : ¬ IsNearFkPerfect 3 15 := by
   change ¬ IsNearFkPerfect 3 (3 * 5)
-  have h := not_isNearFkPerfect_prod_primes 3 (by decide) {3, 5} (by
+  have h := not_isNearFkPerfect_prod_primes 3 {3, 5} (by
     intro p hp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hp
     rcases hp with rfl | rfl <;> decide)

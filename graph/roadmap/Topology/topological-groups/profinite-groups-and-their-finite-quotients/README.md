@@ -9,6 +9,7 @@ An open normal subgroup gives a discrete quotient, which is finite by compactnes
 ## Statements
 
 - [Profinite groups (`ProfiniteGrp`)](profinite-groups.md)
+- [Closed subgroups as profinite groups](closed-subgroups-as-profinite-groups.md): the group structure and topology on a closed subgroup.
 
 ## In Mathlib
 

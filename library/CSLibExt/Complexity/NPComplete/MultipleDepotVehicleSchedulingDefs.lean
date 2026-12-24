@@ -14,9 +14,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # MULTIPLE-DEPOT VEHICLE SCHEDULING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipleDepotVehicleSchedulingWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+These definitions are used by the membership proof in
+`CSLibExt.Complexity.NPComplete.MultipleDepotVehicleSchedulingMemNP` and the hardness proof in
+`CSLibExt.Complexity.NPComplete.MultipleDepotVehicleSchedulingHardness`.
 
 INSTANCE: trips `T_0, …, T_{n-1}`, trip `T_i` with starting time `σ_i` and ending time
 `τ_i > σ_i`; the time `θ_{ij}` a vehicle needs from the end location of `T_i` to the start

@@ -12,18 +12,22 @@ The theorem concerns all transition systems. Van Benthem's theorem also holds re
 
 ## Depends on
 
+
 - [Bisimulation](../../bisimulation/bisimulation.md)
 - [Formulas of the modal μ-calculus](../mu-formula.md)
+- [Monadic second-order logic over transition systems](mso-over-transition-systems.md)
 
 ## Proof depends on
+
 
 - [μ-automata have the expressive power of the modal μ-calculus](mu-automata-are-equivalent-to-the-mu-calculus.md)
 - [Bisimulation](../../bisimulation/bisimulation.md)
 - [Formulas of the modal μ-calculus](../mu-formula.md)
+- [The ω-expansion of a rooted transition model](omega-expansion-of-a-rooted-model.md)
 
 ## Expansion
 
-Needs a page for MSO over transition systems (multi-relation structures), the ω-expansion construction and its bisimilarity with the original model, and Walukiewicz's automata characterization of MSO on trees of arbitrary branching.
+Needs a lemma proving that the root of the ω-expansion is bisimilar to the root of the original transition model, and Walukiewicz’s automata characterization of MSO on trees of arbitrary branching.
 
 ## Sources
 

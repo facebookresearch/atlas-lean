@@ -4,7 +4,7 @@ In the *front-yard/back-yard* paradigm, a hash table for up to $n$ keys consists
 
 ## Depends on
 
-- [Stable hash tables](stable-hash-table.md)
+- [Position-stable hash tables](position-stable-hash-tables.md)
 
 ## Sources
 

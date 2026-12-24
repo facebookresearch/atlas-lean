@@ -158,10 +158,6 @@ lemma lhc_not_forestLeafSelection_of_clawTrace (ω : ConfigSpace (Sym2 (Site d))
   have hge := lhc_two_le_trace_of_forestLeafSelection ω n x₀ hconn h
   omega
 
-lemma lhc_clawTrace_excludes_forestLeafSelection (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (hclaw : lhc_ConnectedClawTrace ω n) (h : str_ForestLeafSelection ω n) : False :=
-  lhc_not_forestLeafSelection_of_clawTrace ω n hclaw h
-
 lemma lhc_clawTrace_card_consistent {T : ℕ} (hT : 3 ≤ T) :
     T + 2 ≤ T + 2 ∧ T + 2 < 2 * T :=
   ⟨le_refl _, by omega⟩

@@ -36,7 +36,7 @@ namespace StatMechTest.BooleanFunctions
 open StatMech StatMech.OSSS StatMech.Probability
 
 example : 0 < (1 - 1 / 2) - (1 - 1 / 2) * (4 * (3 / 4) * (1 - 3 / 4) : ℝ) :=
-  mfp2_noiseGap_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  mfp2_noiseGap_pos (by norm_num) (by norm_num)
 
 /-- The per-coordinate sum of `mfp2_PerCoordHighNoise` is `frh_perCoordWeight`. -/
 lemma mfp2t_perCoordSum_eq {p u : ℝ} (hu : u ≤ 1) (φ : ConfigSpace Bool → Bool) (e : Bool) :

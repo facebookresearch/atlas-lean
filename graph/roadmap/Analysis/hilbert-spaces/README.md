@@ -7,6 +7,7 @@ Geometry of inner product spaces: nearest-point projections, orthonormal and Hil
 - [Derivatives of the norm](derivatives-of-the-norm/README.md)
 - [Frames in Hilbert spaces](frames-in-hilbert-spaces/README.md)
 - [Hilbert projection theorem](hilbert-projection-theorem/README.md)
+- [Orthogonal reflections](orthogonal-reflections/README.md)
 - [Kirszbraun theorem](kirszbraun-theorem/README.md)
 - [Weak lower semicontinuity and minimisation in Hilbert space](weak-lower-semicontinuity-and-minimization/README.md)
 - [Opial property](opial-property/README.md)

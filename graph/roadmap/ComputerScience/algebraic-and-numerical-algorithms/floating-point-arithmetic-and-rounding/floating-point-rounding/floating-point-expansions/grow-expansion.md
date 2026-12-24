@@ -4,11 +4,12 @@ Let $p \ge 3$, let $e = \sum_{i=1}^m e_i$ be a [nonoverlapping expansion](nonove
 
 $$h = e + b,$$
 
-whose components are in order of increasing magnitude (except that any $h_i$ may be zero). If $e$ is nonadjacent and ties are broken to even, $h$ is nonadjacent.
+whose components are in order of increasing magnitude (except that any $h_i$ may be zero). If $e$ is [nonadjacent](nonadjacent-expansion.md) and ties are broken to even, $h$ is nonadjacent.
 
 ## Depends on
 
 - [Nonoverlapping floating-point expansion](nonoverlapping-expansion.md)
+- [Nonadjacent floating-point expansion](nonadjacent-expansion.md)
 - [Error-free transformation of a sum (TwoSum, FastTwoSum)](../error-free-transformation-of-a-sum.md)
 
 ## Proof depends on

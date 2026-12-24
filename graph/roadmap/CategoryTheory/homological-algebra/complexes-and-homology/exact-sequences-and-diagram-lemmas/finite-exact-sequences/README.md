@@ -9,6 +9,7 @@ For a string with only one arrow there is no middle object to test. When the cat
 ## Statements
 
 - [Finite exact sequences — definition](statement.md) (`CategoryTheory.ComposableArrows.Exact`)
+- [The cokernel and kernel in four consecutive terms of an exact sequence](cokernel-kernel-isomorphism-in-four-terms.md) (`CategoryTheory.ComposableArrows.Exact.cokerIsoKer`)
 
 ## In Mathlib
 

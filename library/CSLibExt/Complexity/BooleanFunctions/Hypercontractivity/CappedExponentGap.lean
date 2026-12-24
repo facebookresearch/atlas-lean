@@ -269,7 +269,7 @@ theorem hcq_martingaleHC_of_lowRange {q : ℝ} (H : hcq_lowRangeResidue q) :
   cvg_martingaleHC_of_smallDelta (hcq_smallDelta_of_lowRange H)
 
 /-- At `u = 1` (`q' = 1`) the gap condition holds. -/
-theorem hcq_dominated_nonempty {p δ : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (_hδ0 : 0 < δ) (_hδ1 : δ ≤ 1) :
+theorem hcq_dominated_nonempty {p δ : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
     4 * (ptn_sigma p) ^ 2 ≤ δ ^ ((1 : ℝ) / (2 - 1) - (2 / (1 : ℝ) - 1)) := by
   have hgap : (1 : ℝ) / (2 - 1) - (2 / (1 : ℝ) - 1) = 0 := by norm_num
   rw [hgap, Real.rpow_zero]
@@ -352,7 +352,7 @@ theorem hcq_antecedent_not_tautology {p δ : ℝ} (hp : 1 / 2 < p) (hp1 : p < 1)
 /-- The right side `δ^{u/(2-u)} ∑ₑ Infₑ` of the capped estimate is nonnegative. -/
 theorem hcq_lowRange_nonvacuous {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     {E : Type} [Fintype E] [DecidableEq E] [Nonempty E] (φ : ConfigSpace E → Bool)
-    {u : ℝ} (_hu0 : 0 < u) (_hu1 : u < 1) :
+    {u : ℝ} :
     (0 : ℝ)
       ≤ (maxInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0)) ^ (u / (2 - u))
         * totalInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) := by

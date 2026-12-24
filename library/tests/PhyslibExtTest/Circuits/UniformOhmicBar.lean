@@ -65,7 +65,6 @@ example : terminalCurrent (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 2)
     norm_num
   · norm_num
   · norm_num
-  · norm_num
   · intro p _
     rfl
   · intro p _

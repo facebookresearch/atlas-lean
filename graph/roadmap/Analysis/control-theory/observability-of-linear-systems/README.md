@@ -2,8 +2,10 @@
 
 - [Observability Gramian of a time-varying linear system](observability-gramian-time-varying.md)
 - [Observability of discrete-time linear systems over a finite horizon](observability-rank-condition-discrete-time.md)
+- [A planar observation of the free wave determines the even part of its initial velocity](planar-wave-observations-determine-the-even-velocity.md)
 
 - [Observer error convergence and observer pole assignment](observer-error-convergence-and-observer-pole-assignment.md)
 - [Observer-based stabilization: the separation principle](observer-based-stabilization-separation-principle.md)
+- [Recovering initial velocity from one displacement snapshot of an interval wave](velocity-recovery-from-one-interval-wave-snapshot.md)
 - [Vanishing forcing of a stable system, and finite cost under detectability](finite-cost-implies-state-convergence-under-detectability.md)
 - [Sharp observation time for a moving circle wave sensor](sharp-observation-time-for-a-moving-circle-wave-sensor.md)

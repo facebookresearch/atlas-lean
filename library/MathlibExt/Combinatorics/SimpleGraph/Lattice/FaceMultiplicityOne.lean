@@ -84,17 +84,6 @@ theorem emb_faceMultiplicityOne_of_kingSaturated (K : Set (Site 2))
     usc_FaceMultiplicityOne K a :=
   emb_faceMultiplicityOne_of_noDiagTouch K a (npm_noDiagTouch_of_kingSaturated h)
 
-theorem emb_fullUnitCell_faceMultiplicityOne
-    (a : {e : Dart // IsBoundaryDart ({![0, 0], ![1, 0], ![0, 1], ![1, 1]} : Set (Site 2)) e}) :
-    usc_FaceMultiplicityOne ({![0, 0], ![1, 0], ![0, 1], ![1, 1]} : Set (Site 2)) a :=
-  emb_faceMultiplicityOne_of_kingSaturated _ a npm_kingSaturated_example
-
-theorem emb_unitCell_faceMultiplicityOne : usc_FaceMultiplicityOne unitCell ucBase :=
-  usc_unitCell_faceMultiplicityOne
-
-theorem emb_domino_faceMultiplicityOne : usc_FaceMultiplicityOne domino dmBase :=
-  usc_domino_faceMultiplicityOne
-
 theorem emb_orbit_isCycle_of_noDiagTouch (K : Set (Site 2))
     (a : {e : Dart // IsBoundaryDart K e}) (hp : 3 ≤ dartOrbitPeriod K a)
     (h : npd_NoDiagTouch K) :

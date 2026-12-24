@@ -190,8 +190,9 @@ private theorem existsUnique_evenOdd_reciprocal_aux (h : ℤ[X]) (k : ℕ)
     exact (hunique a b j hj).1
 
 /-- **Even–odd decomposition of a reciprocal polynomial.** Let $h \in \mathbb{Z}[x]$ be a
-reciprocal polynomial of degree $2k$, irreducible over $\mathbb{Q}$, such that
-$h \ne g(x^2)$ for every $g \in \mathbb{Z}[x]$. Then there is exactly one $h_e \in \mathbb{Z}[x]$
+reciprocal polynomial of degree $2k$ such that $h \ne g(x^2)$ for every $g \in \mathbb{Z}[x]$
+(Banerjee and Kundu also assume $h$ is irreducible over $\mathbb{Q}$; dropping irreducibility is
+derived here). Then there is exactly one $h_e \in \mathbb{Z}[x]$
 for which there is exactly one $h_o \in \mathbb{Z}[x]$ for which there is exactly one natural
 number $\ell$ such that $h_e$ and $h_o$ are reciprocal, $\ell$ is odd and positive,
 $\deg h_e = k$, $\deg h_o = \max(k - \ell, 0)$, $h(x) = h_e(x^2) + x^\ell h_o(x^2)$ and
@@ -205,8 +206,7 @@ Source: Pradipto Banerjee and Amit Kundu, "On an
 Irreducibility Question Concerning Palindromic
 Non-cyclotomic 0,1-Polynomials", INTEGERS 24 (2024),
 Article A71, Lemma 1. -/
-theorem existsUnique_evenOdd_reciprocal (h : ℤ[X]) (k : ℕ)
-    (_hirr : Irreducible (h.map (Int.castRingHom ℚ))) (hrec : IsReciprocalPoly h)
+theorem existsUnique_evenOdd_reciprocal (h : ℤ[X]) (k : ℕ) (hrec : IsReciprocalPoly h)
     (hdeg : h.natDegree = 2 * k)
     (hnsq : ¬ ∃ g : ℤ[X], h = g.comp (X ^ 2)) :
     ∃! he : ℤ[X], ∃! ho : ℤ[X], ∃! l : ℕ,

@@ -1162,10 +1162,10 @@ private theorem med_aux_outcome_expect_NDE_eq (M : FiniteSCM α n U)
   rw [mul_div_assoc, mul_div_assoc, hProb]
 
 /-- **The mediation formula** (P01, Theorem 2 with eq. (17); P14, Corollary 1, eq. (14a)) for
-distinct nodes `t ≠ m`, under the four no-confounding conditions H1-H4 and support positivity.
-Positivity (`hposW`, `hposZ`) is stated in neither source. -/
+nodes `t, m` (dropping `t ≠ m` is derived here), under the four no-confounding conditions H1-H4
+and support positivity. Positivity (`hposW`, `hposZ`) is stated in neither source. -/
 theorem nde_eq_mediationFormulaNDE (M : FiniteSCM α n U)
-    (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m) (y : Fin n)
+    (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (y : Fin n)
     (W : Finset (Fin n)) (g : α → ℝ) (x xstar : α)
     -- (H1) no X-Y confounding given W
     (hXY : ∀ x' ∈ ({x, xstar} : Finset α), ∀ z : α,
@@ -1323,10 +1323,10 @@ theorem nde_eq_mediationFormulaNDE (M : FiniteSCM α n U)
     rw [hCE_x, hCE_xstar, hMed]
 
 /-- The mediation formula for the natural indirect effect (P01, Theorem 4, eqs. (25)-(26); P14,
-eq. (14b)): for distinct nodes `t ≠ m`, H1 and H2 at `x*`, H3 at `x` and `x*`, the cross-world
-condition (25), and positivity in both directions. -/
+eq. (14b)): for nodes `t, m` (dropping `t ≠ m` is derived here), H1 and H2 at `x*`, H3 at `x`
+and `x*`, the cross-world condition (25), and positivity in both directions. -/
 theorem nie_eq_mediationFormulaNIE (M : FiniteSCM α n U)
-    (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m) (y : Fin n)
+    (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (y : Fin n)
     (W : Finset (Fin n)) (g : α → ℝ) (x xstar : α)
     (hXY : ∀ z : α, NoiseCondIndep μ (fun u => M.counterfactual₂ t xstar m z u y)
       (fun u => M.solve u t) (fun u (i : W) => M.solve u i))
@@ -1825,7 +1825,7 @@ theorem nde_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
         exact ⟨h.1, h.2, hWtrue v⟩
     rw [hEq2]
     exact hConseq
-  have hGen := nde_eq_mediationFormulaNDE M μ htm y ∅ g x xstar
+  have hGen := nde_eq_mediationFormulaNDE M μ y ∅ g x xstar
     hXY_gen hZY_gen hXZ_gen hcross_gen hposW_gen hposZ_gen
   have hEq : mediationFormulaNDE (M.inducedLaw μ) t m y ∅ g x xstar =
       ∑ z : α,
@@ -2179,7 +2179,7 @@ theorem nie_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
         exact ⟨h.1, h.2, hWtrue v⟩
     rw [hEq2]
     exact hConseq
-  have hGen := nie_eq_mediationFormulaNIE M μ htm y ∅ g x xstar
+  have hGen := nie_eq_mediationFormulaNIE M μ y ∅ g x xstar
     hXY_gen hZY_gen hXZ_gen hcross_gen hposW_gen hposZ_gen
   have hEq : mediationFormulaNIE (M.inducedLaw μ) t m y ∅ g x xstar =
       ∑ z : α, lawMean (M.inducedLaw μ) g y (fun v => v t = xstar ∧ v m = z) *
@@ -2304,7 +2304,7 @@ theorem nde_eq_mediationFormulaNDE_of_notAffected (M : FiniteSCM α n U)
       lawProb (M.inducedLaw μ) (fun v => v t = xstar ∧ v m = z ∧ (fun i : W => v i) = w) ≠ 0 →
       lawProb (M.inducedLaw μ) (fun v => v t = x ∧ v m = z ∧ (fun i : W => v i) = w) ≠ 0) :
     M.nde μ t m y g x xstar = mediationFormulaNDE (M.inducedLaw μ) t m y W g x xstar := by
-  exact nde_eq_mediationFormulaNDE M μ htm y W g x xstar hXY hZY hXZ hcross hposW hposZ
+  exact nde_eq_mediationFormulaNDE M μ y W g x xstar hXY hZY hXZ hcross hposW hposZ
 
 /-- The mediation formula for the natural indirect effect with the nondescendant premise in
 parent-closed form (`W ⊆ S` for a parent-closed `S` avoiding `t` and `m`, stronger than P14's
@@ -2333,7 +2333,7 @@ theorem nie_eq_mediationFormulaNIE_of_notAffected (M : FiniteSCM α n U)
       lawProb (M.inducedLaw μ) (fun v => v t = x ∧ v m = z ∧ (fun i : W => v i) = w) ≠ 0 →
       lawProb (M.inducedLaw μ) (fun v => v t = xstar ∧ v m = z ∧ (fun i : W => v i) = w) ≠ 0) :
     M.nie μ t m y g x xstar = mediationFormulaNIE (M.inducedLaw μ) t m y W g x xstar := by
-  exact nie_eq_mediationFormulaNIE M μ htm y W g x xstar hXY hZY hXZ hcross hposW hposZ
+  exact nie_eq_mediationFormulaNIE M μ y W g x xstar hXY hZY hXZ hcross hposW hposZ
 
 /-- The mediation formula for the natural direct effect under P14's **A-1** as published:
 `W` is not affected by the treatment (for every `i ∈ W`, the value at `i` is the same
@@ -2362,7 +2362,7 @@ theorem nde_eq_mediationFormulaNDE_a1 (M : FiniteSCM α n U)
       lawProb (M.inducedLaw μ) (fun v => v t = xstar ∧ v m = z ∧ (fun i : W => v i) = w) ≠ 0 →
       lawProb (M.inducedLaw μ) (fun v => v t = x ∧ v m = z ∧ (fun i : W => v i) = w) ≠ 0) :
     M.nde μ t m y g x xstar = mediationFormulaNDE (M.inducedLaw μ) t m y W g x xstar := by
-  exact nde_eq_mediationFormulaNDE M μ htm y W g x xstar hXY hZY hXZ hcross hposW hposZ
+  exact nde_eq_mediationFormulaNDE M μ y W g x xstar hXY hZY hXZ hcross hposW hposZ
 
 /-- The mediation formula for the natural indirect effect under P14's **A-1** as published
 (`W` not affected by the treatment), for distinct nodes `t ≠ m`, under H1 and H2 at `x*`, H3
@@ -2390,7 +2390,7 @@ theorem nie_eq_mediationFormulaNIE_a1 (M : FiniteSCM α n U)
       lawProb (M.inducedLaw μ) (fun v => v t = x ∧ v m = z ∧ (fun i : W => v i) = w) ≠ 0 →
       lawProb (M.inducedLaw μ) (fun v => v t = xstar ∧ v m = z ∧ (fun i : W => v i) = w) ≠ 0) :
     M.nie μ t m y g x xstar = mediationFormulaNIE (M.inducedLaw μ) t m y W g x xstar := by
-  exact nie_eq_mediationFormulaNIE M μ htm y W g x xstar hXY hZY hXZ hcross hposW hposZ
+  exact nie_eq_mediationFormulaNIE M μ y W g x xstar hXY hZY hXZ hcross hposW hposZ
 
 end Identification
 

@@ -28,6 +28,16 @@ On the standard basis of $\ell^2(\mathbb Z)$, the unweighted forward shift sends
 
 ## Weighted translation
 
-- [What the two tails of a weighted shift determine](tail-limits-of-weighted-shifts.md)
+For bounded complex weights $(w_j)_{j\in\mathbb Z}$ the forward shift on
+$\ell^2(\mathbb Z;\mathbb C)$ sends $e_j$ to $w_j e_{j+1}$. We write it as
+$T=SD_w$: first multiply each coordinate by its weight, then translate one
+place to the right.
 
-For the unweighted circle and the two-limit comparison, see E. D’Aniello and M. Maiuriello, [“On the spectrum of weighted shifts”](https://doi.org/10.1007/s13398-022-01328-z), *RACSAM* **117** (2023), article 4, Propositions 2.13 and 3.5–3.6. The compact example is worked out in F. Paulin, [*Compléments de théorie spectrale et d’analyse harmonique*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf), 2018–2019, E.35, pp. 140, 167–168.
+- [Power norms of a bilateral weighted shift](power-norms-of-a-bilateral-weighted-shift.md)
+- [Compactness of a bilateral weighted shift](compactness-of-a-bilateral-weighted-shift.md)
+- [Eigenvector coordinates of a bilateral weighted shift](eigenvector-coordinates-of-a-bilateral-weighted-shift.md)
+- [Point spectrum of a bilateral weighted shift with two tail limits](point-spectrum-with-two-tail-limits.md)
+- [Spectrum of an invertible bilateral weighted shift with two tail limits](spectrum-with-two-tail-limits.md)
+- [Paulin’s compact shift with alternating weights](paulin-compact-alternating-shift.md)
+
+For the unweighted circle and the two-limit comparison, see Emma D’Aniello and Martina Maiuriello, [*On the spectrum of weighted shifts*](https://arxiv.org/pdf/2210.01510v1), arXiv:2210.01510v1 (2022), Proposition 2.2.8, p. 7, and Propositions 3.2.1–3.2.2, pp. 14–20. The [University of Campania publication record](https://iris.unicampania.it/handle/11591/483529) lists the paper in *RACSAM* **117** (2023). The compact example is from Frédéric Paulin, [*Compléments de théorie spectrale et d’analyse harmonique*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf), 2018–2019, E.35, pp. 140, 167–168.

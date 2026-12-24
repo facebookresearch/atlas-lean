@@ -15,15 +15,15 @@ import MathlibExt.NumberTheory.WolstenholmeBinomialExtension
 open MetaMathlibExt
 
 -- At the diagonal, the shifted numerator and denominator have identical factors.
-example (p m : ℕ) (hp : p.Prime) (hm : 1 ≤ m) :
+example (p m : ℕ) (hp : p.Prime) :
     (1 : ℚ) = (∏ j ∈ Finset.range m, (((j + 1) * p - 1).choose (p - 1) : ℚ)) /
       ∏ j ∈ Finset.range m, (((j + 1) * p - 1).choose (p - 1) : ℚ) := by
   simpa only [Nat.sub_self, Nat.zero_add, Nat.choose_self, Nat.cast_one, one_mul] using
-    (choose_mul_prime_eq_prod_div_prod p m m hp hm le_rfl).1
+    (choose_mul_prime_eq_prod_div_prod p m m hp le_rfl).1
 
 -- With two blocks at the smallest prime, both denominator products exceed one.
 example : (70 : ℚ) = 6 * (5 * 7) / (1 * 3) ∧ (70 : ℚ) = (15 * 28) / (1 * 6) := by
-  have h := choose_mul_prime_eq_prod_div_prod 2 2 4 Nat.prime_two (by decide) (by decide)
+  have h := choose_mul_prime_eq_prod_div_prod 2 2 4 Nat.prime_two (by decide)
   simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul] at h
   exact h
 
@@ -34,7 +34,7 @@ example : (9 : ℕ).choose 6 * (∏ j ∈ Finset.range 2, (j * 3 + 1).ascFactori
 
 example : (9 : ℕ).choose 6 * (∏ j ∈ Finset.range 2, (j * 3 + 1).ascFactorial 2) =
     (3 : ℕ).choose 2 * (∏ j ∈ Finset.range 2, ((1 + j) * 3 + 1).ascFactorial 2) :=
-  choose_mul_prod_ascFactorial 3 1 2 Nat.prime_three (by decide)
+  choose_mul_prod_ascFactorial 3 1 2 Nat.prime_three
 
 -- For the first derivative of a quadratic term over ℚ₂, the multiplier is two.
 example (x : ℚ_[2]) : ‖x + x‖ ≤ ‖x‖ := by

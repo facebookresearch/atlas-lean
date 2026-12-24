@@ -20,8 +20,7 @@ For a period pair `ω₁, ω₂` with lattice `Λ`, the half-periods `ω₁ / 2`
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>: Chapter III, §3, proof of Lemma 3.6, p. 95.
+* [J. S. Milne, *Elliptic Curves* (Chapter III, §3, proof of Lemma 3.6, p. 95)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -58,8 +57,8 @@ complex numbers `ω₁, ω₂` that are linearly independent over `ℝ`, with la
 `g₃` its invariants. Let `u₁ = ω₁ / 2`, `u₂ = ω₂ / 2`, `u₃ = (ω₁ + ω₂) / 2` and `eₖ = ℘(uₖ)` for
 `k = 1, 2, 3`. Then for `k = 1, 2, 3`, `uₖ ∉ Λ`, `℘'(uₖ) = 0` and `4 eₖ³ - g₂ eₖ - g₃ = 0`.
 
-Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter III, §3, proof of Lemma 3.6, p. 95. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, proof of Lemma 3.6,
+p. 95)][milne2021elliptic]. -/
 theorem half_period_values :
     ∀ u ∈ ({L.ω₁ / 2, L.ω₂ / 2, (L.ω₁ + L.ω₂) / 2} : Set ℂ),
       u ∉ L.lattice ∧ ℘'[L] u = 0 ∧ 4 * ℘[L] u ^ 3 - L.g₂ * ℘[L] u - L.g₃ = 0 := by

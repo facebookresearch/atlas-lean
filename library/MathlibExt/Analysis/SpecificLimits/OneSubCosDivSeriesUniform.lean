@@ -48,7 +48,8 @@ On a bounded interval the quadratic cosine bound gives a summable majorant for t
 namespace MathlibExt.Analysis.SpecificLimits.OneSubCosDivSeriesUniformWanted
 
 /-- **Uniform convergence of $\sum (1 - \cos(x/n))$ on compact intervals.** For all real numbers
-$a < b$ there is a function $g : \mathbb{R} \to \mathbb{R}$ such that the partial sums
+$a, b$ (MA-ProofBench states $a < b$; dropping $a < b$ is derived here) there is a function
+$g : \mathbb{R} \to \mathbb{R}$ such that the partial sums
 $\sum_{n=1}^{N} \bigl(1 - \cos(x/n)\bigr)$ converge to $g(x)$ uniformly for $x \in [a, b]$ as
 $N \to \infty$.
 
@@ -58,10 +59,10 @@ Convergence and divergence of infinite limiting processes),
 -/
 public theorem tendstoUniformlyOn_sum_one_sub_cos_div
     (f : ℕ → ℝ → ℝ) (hf : ∀ n x, f n x = 1 - Real.cos (x / (n + 1))) :
-    ∀ a b : ℝ, a < b → ∃ g : ℝ → ℝ,
+    ∀ a b : ℝ, ∃ g : ℝ → ℝ,
         TendstoUniformlyOn
           (fun N x => ∑ n ∈ Finset.range N, f n x) g Filter.atTop (Set.Icc a b) := by
-  intro a b _
+  intro a b
   let R := max |a| |b|
   have hsum : Summable (fun n : ℕ => (R ^ 2 / 2) / ((n : ℝ) + 1) ^ 2) := by
     apply Summable.of_norm

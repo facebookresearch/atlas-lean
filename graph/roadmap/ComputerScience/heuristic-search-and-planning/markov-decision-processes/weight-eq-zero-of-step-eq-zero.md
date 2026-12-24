@@ -1,5 +1,5 @@
-# A zero-probability step gives zero path weight
+# A finite product with a zero factor equals zero
 
-In a state-reward MDP `M` with
-countable states and finite actions, if step `i` of the first-hit path `p` has probability
-zero under `σ`, the entire path has weight zero.
+Let $M$ be a commutative monoid with zero, $\alpha$ a type, $s$ a finite subset of $\alpha$,
+$f \colon \alpha \to M$ a function, and $i \in s$ such that $f(i) = 0$. Then
+$\prod_{j \in s} f(j) = 0$.

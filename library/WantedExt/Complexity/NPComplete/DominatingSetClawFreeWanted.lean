@@ -72,13 +72,4 @@ bounded certificate checkable in polynomial time. -/
 public theorem_wanted dominatingSetClawFree_mem_NP :
     dominatingSetClawFreeDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to DOMINATING SET for claw-free graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT2]; Yannakakis and Gavril
-(1980). -/
-public theorem_wanted satDec_polyManyOneRed_dominatingSetClawFree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec dominatingSetClawFreeDec
-
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetClawFree

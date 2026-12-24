@@ -9,7 +9,7 @@ module
 
 import CSLibExt.Biology.ComputationalBiology.ShortestSuperstringTGreedy
 -- Reuse the inputs and the runs of MGREEDY of the tests of MGREEDY's bound.
-import all CSLibExtTest.Biology.ComputationalBiology.ShortestSuperstringMGreedy
+import CSLibExtTest.Biology.ComputationalBiology.ShortestSuperstringMGreedy
 
 /-!
 # Tests for TGREEDY's 3-approximation

@@ -58,7 +58,7 @@ example :
   have hderiv : fderiv ℝ saddle 0 = saddle := saddle.fderiv
   obtain ⟨U, hU, hzero, _, _, rfl, rfl, h⟩ := stable_unstable_manifolds_exist
     2 saddle 0 saddle.contDiff.contDiffAt (map_zero saddle)
-    (hderiv.symm ▸ saddle_hyperbolic) (hderiv.symm ▸ saddle_invertible)
+    (hderiv.symm ▸ saddle_hyperbolic)
   exact ⟨U, hU, hzero, h⟩
 
 -- An eigenvalue on the unit circle is excluded, including with multiplicity two.

@@ -70,10 +70,10 @@ quotient of adelic `GL(2)` by its centre and equips it with a Haar measure.
   adelic `GL(2)` is injective; by `Matrix.GeneralLinearGroup.center_eq_range_scalar` its range is
   the centre.
 * `NumberField.AdelicCentre.adelicPGLHaar_image_pos` and
-  `NumberField.AdelicCentre.adelicPGLHaar_image_lt_top_of_subset`: for a number field `K` and `R`
-  a free `ℤ`-module of finite rank, the image in adelic `PGL(2)` of a set containing a nonempty
-  open set has positive Haar measure, and the image of a set contained in a compact set times the
-  centre has finite Haar measure.
+  `NumberField.AdelicCentre.adelicPGLHaar_image_lt_top_of_subset`: for a Dedekind domain `R` with
+  fraction field `K` whose adelic `PGL(2)` is a locally compact topological group, the image in
+  adelic `PGL(2)` of a set containing a nonempty open set has positive Haar measure, and the image
+  of a set contained in a compact set times the centre has finite Haar measure.
 -/
 
 @[expose] public section
@@ -622,9 +622,9 @@ instances: it is a topological group (`QuotientGroup.instIsTopologicalGroup`), r
 Hausdorff because the centre is closed (`isClosed_center`, `QuotientGroup.instT3Space`), and
 locally compact when `AdeleRing R K` is (`QuotientGroup.instLocallyCompactSpace`), as for
 `R = 𝓞 K` over a number field `K` (`NumberField.AdeleRing.locallyCompactSpace`). Given those two
-instances, `adelicPGLHaar` is a Haar measure on it; the results about it in the section
-`NumberFieldCase` also assume that `K` is a number field and that `R` is a free `ℤ`-module of
-finite rank. The generic measure bounds before that section need neither.
+instances, `adelicPGLHaar` is a Haar measure on it, and all three `adelicPGLHaar` results in the
+section `NumberFieldCase` require only those Dedekind-domain, fraction-field, and locally compact
+topological-group assumptions (not `[NumberField K]` or finite-rank freeness of `R` over `ℤ`).
 -/
 
 namespace NumberField.AdelicCentre
@@ -725,10 +725,7 @@ assume that adelic `PGL(2)` is a topological group and locally compact (the inst
 `adelicPGLHaar R K` is a Haar measure for the Borel measurable space `pglBorel R K`: Mathlib's
 `MeasureTheory.Measure.haar`, which gives measure `1` to an arbitrarily chosen positive compact
 set. Mathlib's quotient-group instances supply the first assumption for every such `R`, and the
-second when `AdeleRing R K` is locally compact, as for `R = 𝓞 K` over a number field `K`. The
-results about `adelicPGLHaar` (`isHaarMeasure_adelicPGLHaar`, `adelicPGLHaar_image_pos`,
-`adelicPGLHaar_image_lt_top_of_subset`) also assume that `K` is a number field and that `R` is a
-free `ℤ`-module of finite rank. -/
+second when `AdeleRing R K` is locally compact, as for `R = 𝓞 K` over a number field `K`. -/
 def adelicPGLHaar [IsTopologicalGroup (AdelicPGL2 R K)]
     [LocallyCompactSpace (AdelicPGL2 R K)] :
     @Measure (AdelicPGL2 R K) (pglBorel R K) := by
@@ -736,10 +733,10 @@ def adelicPGLHaar [IsTopologicalGroup (AdelicPGL2 R K)]
   haveI := borelSpace_pglBorel R K
   exact Measure.haar
 
+omit [Module.Free ℤ R] [Module.Finite ℤ R] [NumberField K] in
 /-- **`adelicPGLHaar` is a Haar measure.** In the setting of `adelicPGLHaar` (`R` a Dedekind domain
-with fraction field `K`, and adelic `PGL(2)` a locally compact topological group), with `K` a
-number field and `R` a free `ℤ`-module of finite rank, `adelicPGLHaar R K` is a Haar measure on
-adelic `PGL(2)`. -/
+with fraction field `K`, and adelic `PGL(2)` a locally compact topological group),
+`adelicPGLHaar R K` is a Haar measure on adelic `PGL(2)`. -/
 theorem isHaarMeasure_adelicPGLHaar [IsTopologicalGroup (AdelicPGL2 R K)]
     [LocallyCompactSpace (AdelicPGL2 R K)] :
     @Measure.IsHaarMeasure (AdelicPGL2 R K) _ _ (pglBorel R K) (adelicPGLHaar R K) := by
@@ -747,10 +744,11 @@ theorem isHaarMeasure_adelicPGLHaar [IsTopologicalGroup (AdelicPGL2 R K)]
   haveI := borelSpace_pglBorel R K
   exact Measure.isHaarMeasure_haarMeasure _
 
+omit [Module.Free ℤ R] [Module.Finite ℤ R] [NumberField K] in
 /-- **Positivity of `adelicPGLHaar` on open images.** In the setting of `adelicPGLHaar` (`R` a
 Dedekind domain with fraction field `K`, and adelic `PGL(2)` a locally compact topological group),
-with `K` a number field and `R` a free `ℤ`-module of finite rank, the image in adelic `PGL(2)` of a
-set of adelic `GL(2)` that contains a nonempty open set has positive `adelicPGLHaar` measure. -/
+the image in adelic `PGL(2)` of a set of adelic `GL(2)` that contains a nonempty open set has
+positive `adelicPGLHaar` measure. -/
 theorem adelicPGLHaar_image_pos [IsTopologicalGroup (AdelicPGL2 R K)]
     [LocallyCompactSpace (AdelicPGL2 R K)] {D : Set (GL (Fin 2) (AdeleRing R K))}
     (h : ∃ U : Set (GL (Fin 2) (AdeleRing R K)), IsOpen U ∧ U.Nonempty ∧ U ⊆ D) :
@@ -760,11 +758,11 @@ theorem adelicPGLHaar_image_pos [IsTopologicalGroup (AdelicPGL2 R K)]
   haveI := isHaarMeasure_adelicPGLHaar R K
   exact measure_image_mk_pos R K _ h
 
+omit [Module.Free ℤ R] [Module.Finite ℤ R] [NumberField K] in
 /-- **Finite `adelicPGLHaar` measure modulo the centre.** In the setting of `adelicPGLHaar` (`R` a
 Dedekind domain with fraction field `K`, and adelic `PGL(2)` a locally compact topological group),
-with `K` a number field and `R` a free `ℤ`-module of finite rank: if `D ⊆ C * Z` for a compact set
-`C` and the centre `Z` of adelic `GL(2)`, then the image of `D` in adelic `PGL(2)` has finite
-`adelicPGLHaar` measure. -/
+if `D ⊆ C * Z` for a compact set `C` and the centre `Z` of adelic `GL(2)`, then the image of `D`
+in adelic `PGL(2)` has finite `adelicPGLHaar` measure. -/
 theorem adelicPGLHaar_image_lt_top_of_subset [IsTopologicalGroup (AdelicPGL2 R K)]
     [LocallyCompactSpace (AdelicPGL2 R K)] {D C : Set (GL (Fin 2) (AdeleRing R K))} (hC :
   IsCompact C)

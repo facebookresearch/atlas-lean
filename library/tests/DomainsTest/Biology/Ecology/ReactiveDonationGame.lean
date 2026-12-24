@@ -211,7 +211,7 @@ example :
     Tendsto (fun t => v t ⬝ᵥ ![1, -1, 2, 0]) atTop (𝓝 (2 / 7)) := by
   have h := tendsto_reactive_cooperation_and_payoff_of_abs_mul_lt_one
     zeroProb oneProb threeQuarters zeroProb
-    (b := 2) (c := 1) (by norm_num) (by norm_num) (by norm_num [zeroProb, oneProb, threeQuarters])
+    (b := 2) (c := 1) (by norm_num [zeroProb, oneProb, threeQuarters])
   have hlim := h.1 (Convexity.StdSimplex.single (R := ℝ) (1 : Fin 4))
   norm_num [zeroProb, oneProb, threeQuarters, Convexity.StdSimplex.weights_single,
     Finsupp.single_eq_pi_single] at hlim ⊢

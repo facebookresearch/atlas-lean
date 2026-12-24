@@ -8,3 +8,4 @@ A rational function can be written in terms of either of two polynomials without
 - [A common composite generates the field intersection](polynomial-field-generator.md)
 - [A common composite of least degree generates both intersections](intersection-generator.md)
 - [Equal reduced composites have proportional numerators](proportional-substituted-numerators.md)
+- [A nonzero constant composite has constant outer polynomial](constant-composite.md)

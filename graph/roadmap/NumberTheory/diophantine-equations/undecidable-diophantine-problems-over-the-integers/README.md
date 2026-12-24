@@ -2,9 +2,14 @@
 
 Undecidability of Hilbert's tenth problem with few unknowns and bounded degree over the integers, the natural numbers and the Gaussian integers, of Diophantine sentences with restricted quantifier prefixes over the integers, the natural numbers and the positive integers, of Diophantine equations with unknowns restricted to squares or polygonal numbers, and of Diophantine problems over arithmetic structures on the positive integers.
 
+- [Hilbert's tenth problem over the integers is undecidable](h10-over-z.md)
 - [The Diophantine problem over the positive integers with addition and x·2^y is undecidable](diophantine-problem-over-addition-and-x-2-y.md)
 - [Diophantine equations with unknowns restricted to squares or polygonal numbers are undecidable with seventeen or eighteen unknowns](diophantine-equations-over-squares-and-polygonal-numbers.md)
-- [Diophantine sentences over the positive integers with prefix ∃∃∀∃ are undecidable](exists-exists-forall-exists-over-n-undecidable.md)
+- [A bounded positivity test for a multiple in an open interval](bounded-positivity-test-for-an-interval-multiple.md)
+- [One bounded product test for simultaneous interval conditions](shifted-product-test-for-interval-multiples.md)
+- [Two nonnegative parameters represent enumerable sets by intervals](two-parameter-interval-representation-of-enumerable-sets.md)
+- [Bounded polynomial positivity represents every recursively enumerable set](bounded-polynomial-positivity-represents-enumerable-sets.md)
+- [The ∃∃∀∃ prefix for polynomial equations over the positive integers is undecidable](undecidability-of-the-positive-integer-eeae-prefix.md)
 - [Twelve mixed quantifier prefixes over integer Diophantine equations are undecidable](mixed-quantifier-prefixes-over-z-undecidable.md)
 - [Hilbert's tenth problem over the integers is undecidable with eleven unknowns and degree at most 1.69·10^63](h10-over-z-with-eleven-unknowns.md)
 - [Diophantine sentences over the integers with prefixes ∀⁹∃³ and ∀¹⁰∃² are undecidable](forall-exists-prefixes-over-z-undecidable.md)

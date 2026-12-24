@@ -15,6 +15,9 @@ Multivariate expressivity bounds and depth-width tradeoffs for feedforward netwo
 - [Shallow ridge-network class with a fixed number of units](shallow-ridge-network-class.md)
 - [Equal-width binary-tree networks](equal-width-binary-tree-networks.md)
 - [Hidden-unit count of an equal-width binary-tree network](equal-width-binary-tree-unit-count.md)
+- [Affine transfer of an ellipsoid approximation to a ball](ellipsoid-to-ball-approximation-transfer.md)
+- [Signed radial shell sums as differences of ball indicators](signed-radial-shell-ball-decomposition.md)
+- [Width and squared error for networks approximating signed radial shells](signed-shell-network-approximation.md)
 
 ## Related topics
 

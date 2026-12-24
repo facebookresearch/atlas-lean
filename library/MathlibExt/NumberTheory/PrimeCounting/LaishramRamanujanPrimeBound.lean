@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.NumberTheory.Chebyshev
 public import MathlibExt.NumberTheory.PrimeCounting.RamanujanPrime
 import MathlibExt.NumberTheory.PrimeCounting.ExplicitPrimeEstimates
 import Mathlib.Analysis.SpecialFunctions.Log.Monotone
@@ -123,7 +124,9 @@ private lemma primeCounting_upper {x : ℝ} (hx : 65536 ≤ x)
   field_simp at h
   linarith [(theta_bounds_of_65536_le x hx).1]
 
-private lemma theta_difference (a b : ℕ) (hab : a ≤ b) :
+/-- **Chebyshev theta on an interval.** For natural endpoints `a ≤ b`, the increase in theta is
+at most the number of primes in `(a, b]` times `log b`. -/
+public lemma _root_.Chebyshev.theta_difference (a b : ℕ) (hab : a ≤ b) :
     theta b - theta a ≤ (b.primeCounting - a.primeCounting : ℝ) * log b := by
   have hsub := Nat.primesLE_mono hab
   rw [theta_eq_sum_primesLE_log, theta_eq_sum_primesLE_log,

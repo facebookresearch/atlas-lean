@@ -1,6 +1,6 @@
 # Presentations of the dihedral group
 
-Let $n\ge3$ and let $D_n$ be the dihedral group of order $2n$, with elements $r_i,s_i$ for $i\in\mathbb{Z}/n\mathbb{Z}$ and $r_ir_j=r_{i+j}$, $r_is_j=s_{j-i}$, $s_ir_j=s_{i+j}$, $s_is_j=r_{j-i}$. Then $a\mapsto r_1$, $b\mapsto s_0$ defines an isomorphism
+Let $n \in \mathbb{N}$ and let $D_n$ be the dihedral group, of order $2n$ for $n \ge 1$ and infinite for $n = 0$, with elements $r_i,s_i$ for $i\in\mathbb{Z}/n\mathbb{Z}$ and $r_ir_j=r_{i+j}$, $r_is_j=s_{j-i}$, $s_ir_j=s_{i+j}$, $s_is_j=r_{j-i}$. Then $a\mapsto r_1$, $b\mapsto s_0$ defines an isomorphism
 
 $$
 D_n\cong\langle a,b\mid a^n,\ b^2,\ baba\rangle ,
@@ -20,6 +20,8 @@ Statement prerequisites:
 Proof prerequisites:
 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](universal-property-of-presented-groups.md)
+
+Milne and Löh state these presentations for $n \ge 3$; the statement for every $n \in \mathbb{N}$ is proved here.
 
 ## Sources
 

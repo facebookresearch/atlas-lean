@@ -80,18 +80,19 @@ private lemma affine_count (hF : ringChar F ≠ 2) (a : Fin 3 → Fˣ) :
   rw [binary_cancellation hF (d := d) (div_ne_zero (neg_ne_zero.mpr (a 1).ne_zero) (a 0).ne_zero)]
   simp [pow_two]
 
-/-- **Points on a smooth plane conic.** The isotropic lines of a nondegenerate ternary
-quadratic form over an odd finite field of order $q$ form a smooth projective conic with
-exactly $q+1$ rational points.
+/-- **Points on a smooth plane conic.** The isotropic lines of a nondegenerate quadratic form on
+a three-dimensional vector space over an odd finite field of order $q$ form a smooth projective
+conic with exactly $q+1$ rational points.
 
 Source: M. Hubenthal, [*Maximal subspaces of zeros of quadratic forms over finite fields*](https://www.whitman.edu/documents/Academics/Mathematics/hubentjm.pdf),
 §6, Theorem 6 and the zero count, pp. 13–16, for the affine count. The projective count is
 derived by grouping the nonzero zeros into lines. -/
 public theorem card_smooth_projective_conic {V : Type*} [AddCommGroup V] [Module F V]
-    [FiniteDimensional F V] [Invertible (2 : F)] (Q : QuadraticForm F V)
+    [Invertible (2 : F)] (Q : QuadraticForm F V)
     (hQ : (QuadraticMap.associated (R := F) Q).SeparatingLeft) (h₃ : Module.finrank F V = 3) :
     Nat.card {p : ℙ F V // Q p.rep = 0} = Fintype.card F + 1 := by
   classical
+  have : FiniteDimensional F V := Module.finite_of_finrank_eq_succ h₃
   have hF : ringChar F ≠ 2 := by
     intro he; apply (isUnit_of_invertible (2 : F)).ne_zero
     simpa [he] using CharP.cast_eq_zero F (ringChar F)

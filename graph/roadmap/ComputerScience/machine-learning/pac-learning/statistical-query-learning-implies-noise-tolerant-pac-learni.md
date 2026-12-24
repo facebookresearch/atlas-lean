@@ -6,16 +6,15 @@ c(x))]$. If a concept class is efficiently learnable from statistical queries (w
 evaluation time polynomially bounded), then it is efficiently PAC learnable under random classification
 noise of every rate $\eta < 1/2$, with running time polynomial in $1/(1-2\eta)$ and the usual parameters.
 
-## Expansion
-
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
-
-- Statement prerequisite: PAC learning under random classification noise of rate eta < 1/2.
-
 ## Depends on
 
+
 - [Efficient PAC learning of representation classes](computational-complexity-of-learning/efficient-pac-learning-of-representation-classes.md)
+- [Efficient PAC learning under random classification noise](pac-learning-with-classification-noise.md)
+
+## Proof depends on
+
+- [Recovering a clean query probability from noisy labels](recover-clean-query-probability.md)
 
 ## Sources
 

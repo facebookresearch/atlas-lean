@@ -209,6 +209,17 @@ private theorem sum_tails (n r : ℕ) (hr : 1 ≤ r) :
 
 end sigmaMexOverpartition_eq_sum_shifted_count
 
+open sigmaMexOverpartition_eq_sum_shifted_count in
+/-- **Monotonicity of overpartition counts.** For natural numbers $m \le n$, the number of
+overpartitions of $m$ is at most the number of overpartitions of $n$. -/
+public theorem overpartitionCount_mono : Monotone overpartitionCount := by
+  apply monotone_nat_of_le_succ
+  intro n
+  have h : tailCount (n + 1) 1 1 = overpartitionCount n := by
+    simpa [staircase_sum] using tailCount_eq (n + 1) 1 1 le_rfl
+  rw [← h]
+  exact Fintype.card_subtype_le _
+
 open sigmaMexOverpartition_eq_sum_shifted_count Finset in
 /--
 **The r-mex sum of overpartitions as a sum of overpartition counts.** Let $n$ and $r$ be

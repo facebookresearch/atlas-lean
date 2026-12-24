@@ -23,6 +23,7 @@ Let $R$ be a commutative local ring. It is Henselian if and only if each commuta
 - [Product decompositions and idempotents](../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)
 - [Finite algebras over Henselian local rings](finite-algebras-over-henselian-local-rings.md)
 - [Henselianity from finite algebra decompositions](henselianity-from-finite-algebra-decompositions.md)
+- [Ring equivalence between two one-element structures](../../../Algebra/rings-and-fields/ring-equivalence-of-singletons.md)
 
 ## Sources
 

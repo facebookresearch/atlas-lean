@@ -89,10 +89,6 @@ lemma Zpow_eq {Ω : Type*} [Fintype Ω] (β : ℝ) (E : Ω → ℝ) (n : ℕ) :
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [Finset.mul_sum, Real.exp_sum]
 
-lemma Zpow_pos {Ω : Type*} [Fintype Ω] [Nonempty Ω] (β : ℝ) (E : Ω → ℝ) (n : ℕ) :
-    0 < Zpow β E n :=
-  Z_pos β _
-
 /-- The sequence `log Z_n` for `n` independent copies. -/
 noncomputable def logZSeq {Ω : Type*} [Fintype Ω] (β : ℝ) (E : Ω → ℝ) (n : ℕ) : ℝ :=
   Real.log (Zpow β E n)

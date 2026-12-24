@@ -1389,7 +1389,7 @@ private theorem exists_shrunk_partner {Outcome : Type*} [Fintype Outcome]
 theorem exists_dominated_pure_pair_of_approxMaxDivLE_both
 {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
 (P Q : PMF Outcome) (eps delta : ℝ)
-(heps : 0 ≤ eps) (hdelta : 0 ≤ delta) (hdelta_lt : delta < 1)
+(heps : 0 ≤ eps) (hdelta_lt : delta < 1)
 (hPQ : approxMaxDivLE P Q eps delta)
 (hQP : approxMaxDivLE Q P eps delta) :
 ∃ P₀ Q₀ : PMF Outcome,
@@ -1399,7 +1399,6 @@ maxDivLE P₀ Q₀ eps ∧ maxDivLE Q₀ P₀ eps ∧
   classical
   have ha1 : (1:ℝ) ≤ Real.exp eps := Real.one_le_exp heps
   have hapos : (0:ℝ) < Real.exp eps := Real.exp_pos eps
-  have _hdelta_nonneg : 0 ≤ delta := hdelta
   have hp_nonneg : ∀ w : Outcome, 0 ≤ (P w).toReal :=
     fun w => ENNReal.toReal_nonneg
   have hq_nonneg : ∀ w : Outcome, 0 ≤ (Q w).toReal :=

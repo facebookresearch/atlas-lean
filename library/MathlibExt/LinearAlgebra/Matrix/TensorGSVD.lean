@@ -357,11 +357,6 @@ def significance {I J : Type*} [Fintype I] [Fintype J] (R : Matrix I J ℝ)
     (a : I) (p : J) : ℝ :=
   R a p ^ 2 / (∑ i, ∑ j, R i j ^ 2)
 
-/-- If $\sum_{i,j}R_{ij}^2\ne0$, then $\sum_{a,p}R_{ap}^2/\sum_{i,j}R_{ij}^2=1$. -/
-theorem sum_significance {I J : Type*} [Fintype I] [Fintype J] (R : Matrix I J ℝ)
-    (h : (∑ i, ∑ j, R i j ^ 2) ≠ 0) : ∑ a, ∑ p, significance R a p = 1 := by
-  simpa only [significance, div_eq_mul_inv, ← Finset.sum_mul] using div_self h
-
 /-- For the data $U_i$, $\sigma_i$, $V$ of `g`, $U_1^TAV^{-T}=\operatorname{diag}(\sigma_1)$ and
 $U_2^TBV^{-T}=\operatorname{diag}(\sigma_2)$. This uses the right basis of `g` itself, not an
 independently chosen matched-mode basis. -/

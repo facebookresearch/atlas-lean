@@ -18,17 +18,21 @@ In a balanced one-way layout with $g$ groups of $m \ge 1$ observations, let $c_1
 
 - [Sums of squares of a complete set of orthogonal contrasts add to the between-group sum of squares](orthogonal-contrasts/orthogonal-contrast-sums-of-squares-add-to-the-between-group-sum.md): the case $q = g - 1$ of the equality, for any group sizes.
 - [Vector of a contrast in the space of observations](orthogonal-contrasts/contrast-vector-in-observation-space.md)
+- [Projection sum of squares in orthogonal directions](orthogonal-contrasts/projection-sum-of-squares-in-orthogonal-directions.md): in observation space the directions are the vectors $t(c_k)$ and the input is $y$; in the balanced group-means formulation the directions are $c_k$ and the input is $\sqrt m\,(\bar y_1,\ldots,\bar y_g)$.
+- [Splitting off one contrast from the between-group sum of squares](orthogonal-contrasts/splitting-off-one-contrast.md): the bound for $q=1$, including unequal group sizes.
 - [Sums of squares of orthogonal subspaces add](orthogonal-contrasts/sums-of-squares-of-orthogonal-subspaces-add.md)
 - [Vectors of a complete set of orthogonal contrasts form an orthogonal basis](orthogonal-contrasts/orthogonal-contrast-vectors-form-a-basis.md)
 - [The between-group sum of squares is the squared length of a projection](orthogonal-contrasts/between-group-sum-of-squares-as-a-projection.md)
 - [Orthogonal projection onto the line of a unit vector](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md)
 - [Sum-of-squares split for nested projections](analysis-of-variance/sum-sq-split-nested.md)
+- [An orthogonal projection determines its subspace](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/projection-determines-subspace.md): for the equality condition with the quantifier over all response vectors.
+- [A linearly independent family is no larger than a finite spanning set](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/linear-independent-le-span.md): for the number of directions needed to span the contrast subspace.
 
 ## Expansion
 
-The equality for $q = g - 1$, for any group sizes, has its own page under `## Proof depends on`. A sound expansion adds settled pages for the remaining clauses:
+The complete-family equality and the projection identity and bound for a single contrast have separate pages. The projection formula under `## Proof depends on` concerns arbitrary orthogonal directions. The remaining statements to settle in the one-way layout are:
 
-- for $1 \le q < g - 1$ nonzero mutually orthogonal contrasts, that $\sum_k SS(c_k)$ is the squared length of the orthogonal projection of the response vector onto the span of the contrasts' vectors in the space of observations, and so at most the between-group sum of squares;
+- for $2 \le q < g - 1$, that $\sum_k SS(c_k)$ is the squared length of the projection of $y$ onto the span of $t(c_1),\ldots,t(c_q)$ in observation space and is at most the between-group sum of squares;
 - that equality for every response vector forces $q = g - 1$;
 - in the balanced case, that this squared length is the squared length of the projection of $\sqrt m\,(\bar y_1, \dots, \bar y_g)$ onto the span of $c_1, \dots, c_q$ in $\mathbb R^g$; for unequal group sizes the statement above does not say onto which span the group means are projected.
 

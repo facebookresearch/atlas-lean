@@ -128,13 +128,6 @@ theorem jcu_discreteJordan_imp_orbitFaceNoPinch (K : Set (Site 2))
   intro i hi j hj hface
   rw [hsimple i hi j hj hface]
 
-theorem jcu_orbitFaceNoPinch_imp_simple (K : Set (Site 2))
-    (a : {e : Dart // IsBoundaryDart K e}) (h : OrbitFaceNoPinch K a)
-    {i j : ℕ} (hi : i ∈ Set.Iio (dartOrbitPeriod K a)) (hj : j ∈ Set.Iio (dartOrbitPeriod K a))
-    (hface : dartFace ((dartNext K)^[i] a.1) = dartFace ((dartNext K)^[j] a.1)) :
-    (dartNext K)^[i] a.1 = (dartNext K)^[j] a.1 :=
-  dartFace_eq_of_dir_eq (h i hi j hj hface) hface
-
 theorem jcu_twoPathsCross_of_floodFill_ii (ω : ConfigSpace (Sym2 (Site 2)))
     (α β m m' c d : ℤ) (xB : Site 2) (hxB : xB ∈ rect m m' c d)
     (hii : ∀ y : Site 2, y ∈ rect α β c d → y 0 = β →

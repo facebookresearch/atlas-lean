@@ -109,10 +109,6 @@ lemma clusterRadiusMoment_summable (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Sit
     Summable (fun n : ℕ => (n : ℝ) ^ d' * crossProb d p hp n) :=
   (clusterRadiusDomination p hp S hoS hphi L hL hSbox).summand_summable d'
 
-lemma clusterRadiusMoment_nonneg (p : ℝ≥0) (hp : p ≤ 1) (d' : ℕ) :
-    0 ≤ clusterMoment (fun n => crossProb d p hp n) d' :=
-  clusterMoment_nonneg (fun n => crossProb_nonneg d p hp n) d'
-
 /-! ## C. Cluster size -/
 
 lemma crossingEvent_eq_cluster_not_subset (n : ℕ)

@@ -33,7 +33,7 @@ example (N : ℕ) (hN : 1 < N) (C : ℂ) (r : ℤ)
           ((Polynomial.C C).eval ((N : ℂ) ^ s) * (N : ℂ) ^ ((r : ℂ) * s)) *
             ((N : ℂ) ^ ((m : ℂ) * (-s)) * P.eval ((N : ℂ) ^ s)) *
               Qd.eval ((N : ℂ) ^ (-s)))) :
-    ∀ (P Pd Q Qd : Polynomial ℂ) (m md : ℤ) (σ σd : ℝ), Q ≠ 0 → Qd ≠ 0 →
+    ∀ (P Pd Q Qd : Polynomial ℂ) (m md : ℤ) (σ σd : ℝ),
       (∀ s : ℂ, σ < s.re →
         (∑ j, κ j * A j s) * Q.eval ((N : ℂ) ^ (-s)) =
           (N : ℂ) ^ ((m : ℂ) * s) * P.eval ((N : ℂ) ^ (-s))) →
@@ -66,7 +66,7 @@ example (N : ℕ) (hN : 1 < N) (C : ℂ) (r : ℤ)
           ((Polynomial.C C).eval ((N : ℂ) ^ s) * (N : ℂ) ^ ((r : ℂ) * s)) *
             ((N : ℂ) ^ ((m : ℂ) * (-s)) * P.eval ((N : ℂ) ^ s)) *
               Qd.eval ((N : ℂ) ^ (-s)))) :
-    ∀ (P Pd Q Qd : Polynomial ℂ) (m md : ℤ) (σ σd : ℝ), Q ≠ 0 → Qd ≠ 0 →
+    ∀ (P Pd Q Qd : Polynomial ℂ) (m md : ℤ) (σ σd : ℝ),
       (∀ s : ℂ, σ < s.re →
         (∑ j, κ j * A j s) * Q.eval ((N : ℂ) ^ (-s)) =
           (N : ℂ) ^ ((m : ℂ) * s) * P.eval ((N : ℂ) ^ (-s))) →

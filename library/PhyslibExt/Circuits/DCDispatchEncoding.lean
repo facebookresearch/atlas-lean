@@ -474,11 +474,12 @@ theorem encode_feasible (nN nE nG : ℕ) (tail head : Fin nE → Fin nN) (b : Fi
     simp only [Pi.neg_apply]
     exact neg_le_neg (hflow e).1
 
-/-- A feasible point of the canonical LP decodes to a feasible dispatch. -/
+/-- Any vector `x` satisfying `lpMatrix *ᵥ x ≤ lpRhs` decodes to a feasible dispatch (no
+nonnegativity hypothesis `0 ≤ x` is needed). -/
 theorem decode_feasible (nN nE nG : ℕ) (tail head : Fin nE → Fin nN) (b : Fin nE → ℝ)
     (gbus : Fin nG → Fin nN) (d : Fin nN → ℝ) (ref : Fin nN)
     (pmin pmax : Fin nG → ℝ) (fmin fmax : Fin nE → ℝ)
-    (x : Fin (numVars nN nG) → ℝ) (hx : ∀ i, 0 ≤ x i)
+    (x : Fin (numVars nN nG) → ℝ)
     (hAx : ∀ j, (lpMatrix nN nE nG tail head b gbus ref *ᵥ x) j ≤
       lpRhs nN nE nG d pmin pmax fmin fmax j) :
     IsDispatchFeasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax
@@ -587,8 +588,8 @@ theorem dispatchFeasible_iff_exists_lp (nN nE nG : ℕ) (tail head : Fin nE → 
   · intro h
     obtain ⟨hnn, hle⟩ := encode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax pg θ h
     exact ⟨_, hnn, hle, decodeGeneration_encode nN nG pg θ, decodeAngle_encode nN nG pg θ⟩
-  · rintro ⟨x, hx, hAx, rfl, rfl⟩
-    exact decode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax x hx hAx
+  · rintro ⟨x, _, hAx, rfl, rfl⟩
+    exact decode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax x hAx
 
 /-- The dispatch problem is feasible exactly when the canonical LP is. -/
 theorem dispatch_nonempty_iff_lp_nonempty (nN nE nG : ℕ) (tail head : Fin nE → Fin nN)
@@ -602,20 +603,18 @@ theorem dispatch_nonempty_iff_lp_nonempty (nN nE nG : ℕ) (tail head : Fin nE �
   · rintro ⟨pg, θ, h⟩
     obtain ⟨hnn, hle⟩ := encode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax pg θ h
     exact ⟨_, hnn, hle⟩
-  · rintro ⟨x, hx, hAx⟩
-    exact ⟨_, _, decode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax x hx hAx⟩
+  · rintro ⟨x, _, hAx⟩
+    exact ⟨_, _, decode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax x hAx⟩
 
 /-! ## F. Optimality transfer -/
 
-/-- An optimal point of the canonical LP decodes to a generation whose cost
-is at most that of every feasible dispatch; the decoded dispatch is feasible
-by `decode_feasible`, so it is a minimum-cost feasible dispatch. -/
+/-- Any vector `x` whose LP objective is at least that of every feasible LP point decodes to a
+generation whose cost is at most that of every feasible dispatch (feasibility of `x` itself is
+not needed for this cost bound). -/
 theorem decode_optimal (nN nE nG : ℕ) (tail head : Fin nE → Fin nN) (b : Fin nE → ℝ)
     (gbus : Fin nG → Fin nN) (d : Fin nN → ℝ) (ref : Fin nN)
     (pmin pmax : Fin nG → ℝ) (fmin fmax : Fin nE → ℝ) (cost : Fin nG → ℝ)
-    (x : Fin (numVars nN nG) → ℝ) (hx : ∀ i, 0 ≤ x i)
-    (hAx : ∀ j, (lpMatrix nN nE nG tail head b gbus ref *ᵥ x) j ≤
-      lpRhs nN nE nG d pmin pmax fmin fmax j)
+    (x : Fin (numVars nN nG) → ℝ)
     (hopt : ∀ x' : Fin (numVars nN nG) → ℝ, (∀ i, 0 ≤ x' i) →
       (∀ j, (lpMatrix nN nE nG tail head b gbus ref *ᵥ x') j ≤
         lpRhs nN nE nG d pmin pmax fmin fmax j) →
@@ -647,8 +646,8 @@ theorem encode_optimal (nN nE nG : ℕ) (tail head : Fin nE → Fin nN) (b : Fin
         lpObjective nN nG cost ⬝ᵥ x' ≤ lpObjective nN nG cost ⬝ᵥ encode nN nG pg θ := by
   obtain ⟨hnn, hle⟩ := encode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax pg θ h
   refine ⟨hnn, hle, ?_⟩
-  intro x' hx' hAx'
-  have hdec := decode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax x' hx' hAx'
+  intro x' _ hAx'
+  have hdec := decode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax x' hAx'
   have hle' := hopt _ _ hdec
   rw [lpObjective_dotProduct, lpObjective_encode]
   linarith
@@ -682,8 +681,8 @@ theorem dispatch_encoding_correct (nN nE nG : ℕ) (tail head : Fin nE → Fin n
     obtain ⟨hnn, hle⟩ := encode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax pg θ h
     exact ⟨hnn, hle, decodeGeneration_encode nN nG pg θ, decodeAngle_encode nN nG pg θ,
       lpObjective_encode nN nG cost pg θ⟩
-  · intro x hx hAx
-    exact ⟨decode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax x hx hAx,
+  · intro x _ hAx
+    exact ⟨decode_feasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax x hAx,
       lpObjective_dotProduct nN nG cost x⟩
 
 end PhyslibExt.Circuits.DCDispatchEncoding

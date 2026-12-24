@@ -311,7 +311,7 @@ private lemma p_singleton (R : AkraBazziRecurrence T g
 `c < logb b a` gives the two-sided order `n ^ logb b a`. -/
 theorem master_lt (R : AkraBazziRecurrence T g
     (fun _ : Unit => a) (fun _ => b⁻¹) (fun _ => r))
-    (hb : 1 < b) (_hc : 0 ≤ c) (hg : g =Θ[atTop] (fun x : ℝ => x ^ c))
+    (hb : 1 < b) (hg : g =Θ[atTop] (fun x : ℝ => x ^ c))
     (h : c < logb b a) : T =Θ[atTop] (fun n : ℕ => (n : ℝ) ^ logb b a) := by
   have hp := p_singleton R hb
   simpa only [hp] using isTheta_rpow_of_exponent_lt R hg (by rwa [hp])
@@ -320,7 +320,7 @@ theorem master_lt (R : AkraBazziRecurrence T g
 exponents contributes a logarithmic factor, including when both exponents are zero. -/
 theorem master_eq (R : AkraBazziRecurrence T g
     (fun _ : Unit => a) (fun _ => b⁻¹) (fun _ => r))
-    (hb : 1 < b) (_hc : 0 ≤ c) (hg : g =Θ[atTop] (fun x : ℝ => x ^ c))
+    (hb : 1 < b) (hg : g =Θ[atTop] (fun x : ℝ => x ^ c))
     (h : c = logb b a) : T =Θ[atTop] (fun n : ℕ => (n : ℝ) ^ c * log n) := by
   exact isTheta_rpow_mul_log_of_exponent_eq R hg (h.trans (p_singleton R hb).symm)
 
@@ -328,7 +328,7 @@ theorem master_eq (R : AkraBazziRecurrence T g
 `logb b a < c` gives the two-sided order `n ^ c`; no one-step toll regularity is needed. -/
 theorem master_gt (R : AkraBazziRecurrence T g
     (fun _ : Unit => a) (fun _ => b⁻¹) (fun _ => r))
-    (hb : 1 < b) (_hc : 0 ≤ c) (hg : g =Θ[atTop] (fun x : ℝ => x ^ c))
+    (hb : 1 < b) (hg : g =Θ[atTop] (fun x : ℝ => x ^ c))
     (h : logb b a < c) : T =Θ[atTop] (fun n : ℕ => (n : ℝ) ^ c) := by
   exact isTheta_rpow_of_exponent_gt R hg (by rwa [p_singleton R hb])
 

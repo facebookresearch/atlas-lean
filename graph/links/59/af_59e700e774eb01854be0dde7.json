@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/csp-semantic-models/the-traces-model.md"}], "id": "af_59e700e774eb01854be0dde7", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/csp-semantic-models/the-traces-model.md"}], "id": "af_59e700e774eb01854be0dde7", "object": [{"location": {"declaration": "Cslib.LTS.cspTracesModel"}}]}

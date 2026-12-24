@@ -237,7 +237,9 @@ theorem solvesBinomials_iff_monomial_ratios (y : C → S → ℕ) {M : Submodule
     have heq := (div_eq_div_iff (hp c) (hb c)).mp (h c c' (hc.trans hc'.symm))
     simpa only [hc, mul_comm] using heq
 
-private theorem solvesBinomials_iff_mem_ker (y : C → S → ℕ) {κ : C → C → ℝ} {ι : Type*}
+/-- Under Condition 3.1, a concentration solves the block binomials exactly when its vector of
+complex monomials is in the kernel of the rate map. -/
+theorem solvesBinomials_iff_mem_ker (y : C → S → ℕ) {κ : C → C → ℝ} {ι : Type*}
     (b : Module.Basis ι ℝ (LinearMap.ker (sigmaMap y κ))) {part : C → ι}
     (h31 : Condition31 y κ b part) (x : S → ℝ) :
     SolvesBinomials y b part x ↔ (fun c => ∏ s, x s ^ y c s) ∈ LinearMap.ker (sigmaMap y κ) := by

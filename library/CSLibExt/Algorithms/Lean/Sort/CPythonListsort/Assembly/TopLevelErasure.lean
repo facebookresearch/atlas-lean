@@ -28,19 +28,6 @@ universe u v
 
 variable {κ : Type u} {ν : Type v}
 
-private theorem topLevelErase_bind_reachable
-    {α β : Type*}
-    (traced : TraceResult α) (raw : Option α)
-    (nextTraced : α → TraceResult β) (next : α → Option β)
-    (hsource : traced.erase = raw)
-    (hnext : ∀ value, raw = some value →
-      (nextTraced value).erase = next value) :
-    (traced.bind nextTraced).erase = raw.bind next := by
-  rw [TraceResult.erase_bind, hsource]
-  cases hraw : raw with
-  | none => simp
-  | some value => simpa [hraw] using hnext value hraw
-
 /-- Raw-domain erasure for the recursive `merge_lo` phase driver. -/
 theorem erase_mergeLoLoopTraced (fuel : Nat)
     (machine : MergeLoMachine κ ν) (phase : MergeLoPhase) :
@@ -54,14 +41,14 @@ theorem erase_mergeLoLoopTraced (fuel : Nat)
           simp only [mergeLoLoopTraced?, mergeLoLoop?]
           split
           · rfl
-          · apply topLevelErase_bind_reachable
+          · apply TraceResult.erase_bind_congr
               (TraceResult.tempPayloadRead? machine.state.a
                 (Int.ofNat machine.aPos))
               (mergeLoTempRead? machine.state.a machine.aPos)
               _ _ ((TraceResult.erase_tempPayloadRead _ _).trans
                 (mergeTempRead_ofNat _ _))
             intro firstA _
-            apply topLevelErase_bind_reachable
+            apply TraceResult.erase_bind_congr
               (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos)
               (machine.state.data.read? machine.bPos)
               _ _ (TraceResult.erase_sortSliceKeysRead _ _)
@@ -69,7 +56,7 @@ theorem erase_mergeLoLoopTraced (fuel : Nat)
             by_cases hcompare :
                 iflt machine.state.key_compare firstB.key firstA.key = true
             · simp only [hcompare, if_true]
-              apply topLevelErase_bind_reachable
+              apply TraceResult.erase_bind_congr
                 (mergeLoCopyBIncrTraced? machine)
                 (mergeLoCopyBIncr? machine)
                 _ _ (erase_mergeLoCopyBIncrTraced machine)
@@ -86,7 +73,7 @@ theorem erase_mergeLoLoopTraced (fuel : Nat)
                 · simp only [hthreshold]
                   exact ih _ _
             · simp only [hcompare]
-              apply topLevelErase_bind_reachable
+              apply TraceResult.erase_bind_congr
                 (mergeLoCopyAIncrTraced? machine)
                 (mergeLoCopyAIncr? machine)
                 _ _ (erase_mergeLoCopyAIncrTraced machine)
@@ -121,7 +108,7 @@ theorem erase_mergeLoTraced
     · simp only [hguard, if_true]
       rfl
     · simp only [hguard, if_false]
-      apply topLevelErase_bind_reachable
+      apply TraceResult.erase_bind_congr
         (mainToTempMemcpyTraced? (.lo .initialDataToTemp)
           mergeLoInitialDataToTempPermit na
           (mergeGetmem state (BitVec.ofNat 64 na)).state 0 ssa)
@@ -138,7 +125,7 @@ theorem erase_mergeLoTraced
           na := na
           nb := nb
           minGallop := copied.min_gallop }
-      apply topLevelErase_bind_reachable
+      apply TraceResult.erase_bind_congr
         (mergeLoCopyBIncrTraced? machine)
         (mergeLoCopyBIncr? machine)
         _ _ (erase_mergeLoCopyBIncrTraced machine)

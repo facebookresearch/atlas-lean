@@ -11,6 +11,7 @@ Related reading: [Polynomials in one variable over a semiring](../polynomial-rin
 ## Statements
 
 - [The subsemiring of polynomials that lift](image-subsemiring.md)
+- [Polynomial evaluation along successive coefficient maps](evaluation-along-successive-coefficient-maps.md)
 - [A polynomial lifts exactly when all its coefficients lift](coefficient-test.md)
 - [Surjective coefficient maps lift every polynomial](surjective-coefficients.md)
 - [A lift with the same nonzero coefficient positions](same-support.md)

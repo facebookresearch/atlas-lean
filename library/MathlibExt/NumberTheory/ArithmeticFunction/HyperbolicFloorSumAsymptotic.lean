@@ -543,9 +543,10 @@ public theorem hyperbolic_floor_sum_asymptotic_isBigO_id
 ordered factorizations $n = n_1 \cdots n_r$ of $n$ into $r$ positive factors. Let
 $P(t) = \sum_j a_j t^j$ be a real polynomial with
 $\sum_{1 \le n \le x} \tau_r(n) - x P(\log x) = O(x^{1 - 1/r} (\log x)^{r-2})$ as $x \to \infty$.
-Let $f$ be a nonnegative real function on the natural numbers such that, for some real $\alpha$
-with $0 \le \alpha < 1$, $f(n) = O(n^\alpha)$ as $n \to \infty$, and, for some real $\beta \ge 0$,
-$\sum_{1 \le n \le x} f(n) = O(x (\log \log x)^\beta)$ as $x \to \infty$. For $i \ge 0$ let
+Let $f : \mathbb{N} \to \mathbb{R}$ satisfy $f(n) = O(n^\alpha)$ as $n \to \infty$ for some
+$0 \le \alpha < 1$, and let $\beta \ge 0$ (neither $f \ge 0$ nor the partial-sum bound
+$\sum_{1 \le n \le x} f(n) = O(x (\log \log x)^\beta)$ is needed here, since the $O(x)$ remainder
+of `hyperbolic_floor_sum_asymptotic_isBigO_id` already implies the bound). For $i \ge 0$ let
 $$C_i = \sum_{n \ge 1} f(n) \left( \frac{(\log n)^i}{n} - \frac{(\log (n+1))^i}{n+1} \right).$$
 Then, as $x \to \infty$,
 $$\sum_{1 \le n \le x} f(\lfloor x/n \rfloor) \, \tau_r(n) = x \sum_{j=0}^{r-1} \sum_{i=0}^{j}
@@ -564,11 +565,9 @@ public theorem hyperbolic_floor_sum_asymptotic
         (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, ((Nat.finMulAntidiag r n).card : ℝ)) -
           x * P.eval (Real.log x)) =O[atTop]
         fun x : ℝ => x ^ (1 - 1 / (r : ℝ)) * Real.log x ^ (r - 2))
-    (f : ℕ → ℝ) (hf0 : ∀ n, 0 ≤ f n) (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1)
+    (f : ℕ → ℝ) (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1)
     (hf : (fun n : ℕ => f n) =O[atTop] fun n : ℕ => (n : ℝ) ^ α)
-    (β : ℝ) (hβ : 0 ≤ β)
-    (hsum : (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n) =O[atTop]
-        fun x : ℝ => x * Real.log (Real.log x) ^ β) :
+    (β : ℝ) (hβ : 0 ≤ β) :
     (fun x : ℝ =>
         (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f ⌊x / n⌋₊ * ((Nat.finMulAntidiag r n).card : ℝ)) -
           x * ∑ j ∈ Finset.range r, ∑ i ∈ Finset.range (j + 1),
@@ -577,8 +576,6 @@ public theorem hyperbolic_floor_sum_asymptotic
                 (Real.log (n + 1) ^ i / (n + 1) - Real.log (n + 2) ^ i / (n + 2))) *
               Real.log x ^ (j - i)) =O[atTop]
       fun x : ℝ => x * Real.log x ^ (r - 2) * Real.log (Real.log x) ^ β := by
-  have _ := hf0
-  have _ := hsum
   refine (hyperbolic_floor_sum_asymptotic_isBigO_id r hr P hP f α hα0 hα1 hf).trans ?_
   apply IsBigO.of_bound'
   filter_upwards [eventually_ge_atTop (1 : ℝ), Real.tendsto_log_atTop.eventually_ge_atTop 1,

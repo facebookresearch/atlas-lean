@@ -10,7 +10,7 @@ module
 public import PhyslibExt.CondensedMatter.QuantumIsingCritical
 
 /-!
-# Actual critical quantum Ising transverse magnetization
+# Critical quantum Ising transverse magnetization
 
 ## i. Overview
 
@@ -24,7 +24,7 @@ bound. Odd lengths and the doubled two-site bond are included.
 
 ## ii. Key results
 
-* `vacuum_fourier_occupation_trace`: actual Fourier occupation means.
+* `vacuum_fourier_occupation_trace`: Fourier occupation means.
 * `vacuum_transverseSpin_trace`: total Pauli mean from Fourier Parseval.
 * `critical_transverse_magnetization`: the exact finite chain average.
 * `critical_ground_transverse_certificate`: an explicit physical ground density.
@@ -32,7 +32,7 @@ bound. Odd lengths and the doubled two-site bond are included.
 
 ## iii. Table of contents
 
-* A. Empty-state matrices and actual occupation traces.
+* A. Empty-state matrices and occupation traces.
 * B. Total transverse Pauli observable and critical evaluation.
 * C. Physical periodic-spin ground density and thermodynamic limit.
 
@@ -40,9 +40,10 @@ bound. Odd lengths and the doubled two-site bond are included.
 
 [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21; §8, (230), p. 55)][mbeng2024quantumIsing].
-The finite-chain evaluation is derived here from the actual occupation
-resolution. The convention is Z = I − 2c†c, consistent with (230) and (234).
+§3.1.2, (82)–(83), pp. 21–22; §8, Problem 9, (230), p. 55)][mbeng2024quantumIsing].
+The finite-chain magnetization and its limit are derived here from the occupation
+resolution. The source supplies the vacuum Green-function and transverse-spin
+conventions; it does not supply the finite closed form or its limit.
 -/
 
 @[expose] public section

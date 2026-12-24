@@ -181,16 +181,6 @@ lemma lma_attachData_of_three_reachesRay (ω : ConfigSpace (Sym2 (Site d)))
     (lma_clusterAttachment_of_reachesRay ω x₂ j₂ h2)
     (lma_clusterAttachment_of_reachesRay ω x₃ j₃ h3)
 
-lemma lma_threeClustersReachOrigin_of_three_reachesRay (ω : ConfigSpace (Sym2 (Site d)))
-    (x₁ x₂ x₃ : Site d) (j₁ j₂ j₃ : Fin d)
-    (hcd12 : cluster d ω x₁ ≠ cluster d ω x₂) (hcd13 : cluster d ω x₁ ≠ cluster d ω x₃)
-    (hcd23 : cluster d ω x₂ ≠ cluster d ω x₃)
-    (h1 : lma_ClusterReachesRay ω x₁ j₁) (h2 : lma_ClusterReachesRay ω x₂ j₂)
-    (h3 : lma_ClusterReachesRay ω x₃ j₃) :
-    ∃ W : Finset (Sym2 (Site d)), mco_ThreeClustersReachOrigin (forceOpenFinset W ω) :=
-  tex_threeClustersReachOrigin ω x₁ x₂ x₃ ⟨hcd12, hcd13, hcd23⟩
-    (lma_attachData_of_three_reachesRay ω x₁ x₂ x₃ j₁ j₂ j₃ hcd12 hcd13 hcd23 h1 h2 h3)
-
 /-- In every configuration of `threeMeetBox d n` (infinitely many infinite clusters, three of them
 distinct and meeting `B_n`), any three box sites in distinct infinite clusters reach the origin
 along corridors on three axes. -/

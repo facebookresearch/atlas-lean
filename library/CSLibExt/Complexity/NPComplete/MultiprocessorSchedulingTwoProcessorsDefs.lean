@@ -15,9 +15,10 @@ public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
 /-!
 # MULTIPROCESSOR SCHEDULING with two processors: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultiprocessorSchedulingTwoProcessorsWanted` use, moved here from
-that module so that their proofs can import them from `CSLibExt`.
+These are the definitions that the NP-completeness results for this problem use: membership in
+NP is proved in `CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingTwoProcessors`, and the
+reduction from SAT in
+`CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingTwoProcessorsHardness`.
 
 The restriction of MULTIPROCESSOR SCHEDULING to instances with `m = 2` processors: given tasks
 with lengths `l(t) ∈ ℤ⁺` and a deadline `D ∈ ℤ⁺`, is there a `2`-processor schedule

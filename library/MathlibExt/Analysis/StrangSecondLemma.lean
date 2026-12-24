@@ -23,10 +23,12 @@ import Mathlib.Analysis.Normed.Operator.Bilinear
 
 * `MathlibExt.Analysis.InnerProductSpace.StrangLemma.strang_second_lemma`
   bounds the error in a common normed space by the best-approximation error
-  and the normalized consistency residual. The continuous space is a real
-  Hilbert space with an injective linear embedding; the discrete space is
-  finite-dimensional with an isometric embedding. The bilinear form is
-  bounded with a positive constant and coercive on the discrete space with
+  and the normalized consistency residual. The continuous space `V` is a real
+  inner product space with an arbitrary linear map `JV : V →ₗ[ℝ] H`; the
+  discrete space `Vh` is a real normed space with a linear isometry
+  `Jh : Vh →ₗᵢ[ℝ] H`, and `Fh : Vh →L[ℝ] ℝ` is continuous linear (neither
+  completeness, finite dimension, nor injectivity of `JV` is required). The
+  bilinear form is bounded with a positive constant and coercive on `Vh` with
   a positive constant, and the discrete solution satisfies its variational
   equation. The proof bounds the residual supremum, estimates the error for
   each competitor using coercivity, and passes to the infimum.
@@ -43,18 +45,17 @@ public section
 namespace MathlibExt.Analysis.InnerProductSpace.StrangLemma
 
 /-- **Strang's second lemma for nonconforming finite element methods.** Let `V`
-be a real Hilbert space, let `Vh` be a finite-dimensional space not necessarily
-contained in `V`, and let `H` be the sum space `V(h) = V + Vh` carrying the
-mesh-dependent norm as its norm. `JV` is the injective linear embedding of `V`
-into `H` and `Jh` is the isometric embedding of `Vh` into `H`; the
-mesh-dependent norm on `H` need not agree with the Hilbert-space norm of `V`.
-Let `ah : H →L[ℝ] H →L[ℝ] ℝ` be bounded on `H` with constant `M > 0` and
-uniformly coercive on `Vh` with constant `α > 0`, and let `uh ∈ Vh` solve the
-discrete problem `ah (Jh uh) (Jh vh) = Fh vh` for all `vh ∈ Vh`. Then the
-error, measured in the mesh-dependent norm, is bounded by the
+be a real inner product space, let `Vh` and `H` be real normed spaces (neither
+completeness nor finite dimension is required), let `JV : V →ₗ[ℝ] H` be a
+linear map (not required to be injective), and let `Jh : Vh →ₗᵢ[ℝ] H` be a
+linear isometry. Let `ah : H →L[ℝ] H →L[ℝ] ℝ` be bounded on `H` with constant
+`M > 0` and uniformly coercive on `Vh` with constant `α > 0`, let
+`Fh : Vh →L[ℝ] ℝ` be continuous linear, and let `uh ∈ Vh` solve the discrete
+equation `ah (Jh uh) (Jh vh) = Fh vh` for all `vh ∈ Vh`. Then for every `u ∈ V`
+the error `‖JV u - Jh uh‖` in `H` is bounded by the
 best-approximation error plus the nonconforming consistency error:
 `‖JV u - Jh uh‖ ≤ (1 + M / α) * ⨅ vh, ‖JV u - Jh vh‖ + (1 / α) * ⨆ wh ≠ 0, ‖ah (JV u) (Jh wh) - Fh
-wh‖ / ‖Jh wh‖`.
+wh‖ / ‖Jh wh‖` (when `Vh = {0}`, the residual supremum is taken to be zero).
 
 See S. C. Brenner and L. R. Scott, *The Mathematical Theory of Finite Element
 Methods*, 3rd ed., (10.1.1) Lemma, p. 272, which states this estimate when `H`
@@ -62,10 +63,10 @@ is a Hilbert space containing `V` and `Vh`; the statement here generalises it to
 a normed space `H`. See also P. G. Ciarlet, *The Finite Element Method for
 Elliptic Problems*, Theorem 4.2.2. -/
 public theorem strang_second_lemma
-    {V Vh H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
-    [NormedAddCommGroup Vh] [NormedSpace ℝ Vh] [FiniteDimensional ℝ Vh]
+    {V Vh H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [NormedAddCommGroup Vh] [NormedSpace ℝ Vh]
     [NormedAddCommGroup H] [NormedSpace ℝ H]
-    (JV : V →ₗ[ℝ] H) (hJV : Function.Injective JV) (Jh : Vh →ₗᵢ[ℝ] H)
+    (JV : V →ₗ[ℝ] H) (Jh : Vh →ₗᵢ[ℝ] H)
     (ah : H →L[ℝ] H →L[ℝ] ℝ) (Fh : Vh →L[ℝ] ℝ)
     {M α : ℝ} (hM : 0 < M) (hα : 0 < α)
     (hbound : ∀ v w, ‖ah v w‖ ≤ M * ‖v‖ * ‖w‖)
@@ -75,7 +76,6 @@ public theorem strang_second_lemma
       + (1 / α) * ⨆ (wh : Vh) (_ : wh ≠ 0), ‖ah (JV u) (Jh wh) - Fh wh‖ / ‖Jh wh‖
     := by
   classical
-  have _ := hJV
   let R : Vh →L[ℝ] ℝ := (ah (JV u)).comp Jh.toContinuousLinearMap - Fh
   let S := ⨆ (wh : Vh) (_ : wh ≠ 0), ‖ah (JV u) (Jh wh) - Fh wh‖ / ‖Jh wh‖
   have hR (wh : Vh) : R wh = ah (JV u) (Jh wh) - Fh wh := by

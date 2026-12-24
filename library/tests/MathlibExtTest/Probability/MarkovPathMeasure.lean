@@ -95,7 +95,7 @@ theorem translation_path_laws :
         Q = P) := by
   obtain ⟨P, hprob, hm, hinit, hce, huniq⟩ :=
     MathlibExt.Probability.MarkovPathMeasure.exists_unique_pathMeasure
-      translation translation_zero translation_add translation_measurable initial
+      translation translation_zero translation_add initial
   let _ : IsProbabilityMeasure P := hprob
   refine ⟨P, hprob, hinit, ?_, ?_, ?_, ?_, ?_, ?_, huniq⟩
   · change P ((fun ω => ω 0) ⁻¹' ({0} : Set ℝ)) = _

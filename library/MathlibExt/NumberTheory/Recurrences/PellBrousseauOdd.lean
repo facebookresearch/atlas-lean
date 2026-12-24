@@ -43,7 +43,7 @@ private lemma pell_step (m : ℕ) (hm : Odd m) (n : ℕ) :
   have hm_pos : 0 < m := by
     obtain ⟨j, hj⟩ := hm
     omega
-  have h := (subsequence_secondOrderRecurrence params w hw m 0 hm_pos).1 n
+  have h := (subsequence_secondOrderRecurrence params w hw m 0).1 n
   change (pellNumber (m * (n + 2) + 0) : ℤ) =
     lucasV params m * pellNumber (m * (n + 1) + 0) - (-1 : ℤ) ^ m * pellNumber (m * n + 0) at h
   simp only [Nat.add_zero, hm.neg_one_pow, neg_one_mul, sub_neg_eq_add] at h

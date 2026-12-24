@@ -78,9 +78,6 @@ noncomputable def ubfSplit (n t : ℕ) :
       (({i : Fin n // (i : ℕ) < t} → ℝ) × ({i : Fin n // ¬ (i : ℕ) < t} → ℝ)) :=
   MeasurableEquiv.piEquivPiSubtypeProd (fun _ : Fin n => ℝ) (fun i => (i : ℕ) < t)
 
-lemma ubfSplit_apply_fst (n t : ℕ) (U : Fin n → ℝ) (i : {i : Fin n // (i : ℕ) < t}) :
-    ((ubfSplit n t) U).1 i = U (i : Fin n) := rfl
-
 lemma ubfSplit_apply_snd (n t : ℕ) (U : Fin n → ℝ) (i : {i : Fin n // ¬ (i : ℕ) < t}) :
     ((ubfSplit n t) U).2 i = U (i : Fin n) := rfl
 

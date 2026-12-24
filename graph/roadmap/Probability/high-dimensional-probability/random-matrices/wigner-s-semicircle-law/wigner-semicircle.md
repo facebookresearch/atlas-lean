@@ -3,7 +3,7 @@
 Let $(\Omega, \mu)$ be a probability space and let
 $X_{ij} : \Omega \to \mathbb{R}$, for $i, j \in \mathbb{N}$, be measurable functions. Suppose that
 the family $(X_{ij})_{i \le j}$ is mutually independent, that all $X_{ij}$ with $i \le j$ have the
-same distribution, and that for $i \le j$ both $X_{ij}$ and $X_{ij}^2$ are integrable with
+same distribution, and that for $i \le j$ the squares $X_{ij}^2$ are integrable (integrability of $X_{ij}$ follows automatically; dropping explicit integrability of $X_{ij}$ is derived here) with
 $\mathbb{E}[X_{ij}] = 0$ and $\mathbb{E}[X_{ij}^2] = 1$. For $n \ge 1$ and
 $\omega \in \Omega$, let $W_n(\omega)$ be the $n \times n$ Wigner matrix of $X$ and let
 $L_n(\omega)$ be the image of its empirical spectral measure under $x \mapsto x / \sqrt{n}$, that

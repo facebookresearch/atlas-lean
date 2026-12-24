@@ -89,6 +89,7 @@ A good expansion has pages for:
 - [Arithmetic Chow groups](arithmetic-chow-group.md)
 - [Arithmetic intersection product](arithmetic-intersection-product.md)
 - [Arithmetic degree and arithmetic intersection numbers](arithmetic-intersection-numbers.md), for $\hat c_1$ of hermitian line bundles
+- [Closed immersion of schemes](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/closed-and-open-immersions/closed-immersion-of-schemes.md)
 
 ## Proof depends on
 

@@ -431,10 +431,9 @@ theorem tendstoInDistribution_sqrt_mul_sub_of_estimatingEquation
 /-- **Asymptotic normality of consistent roots of the likelihood equation** (Cramér's
 conditions). Let `p θ` be positive
 densities with respect to `ν`, and on the ball of radius `δ > 0` about `θ₀` let each `p θ` be
-measurable with `∫ p θ dν = 1`, so that the family is a statistical model there (as in
-`FisherInformation.cramerRao`). The proof uses measurability only at `θ₀` and does not use the
-normalization `_hp_int`: the limit theorem holds for roots of any criterion with these
-derivatives.
+measurable (Cramér, Lehmann–Casella, and van der Vaart also assume `∫ p θ dν = 1`; dropping that
+normalization hypothesis is derived here, since the limit theorem holds for roots of any criterion
+with these derivatives).
 Let `X 0, X 1, …` be i.i.d. with law `p θ₀ ν`. Assume that on the same ball the log-likelihood
 `log p θ x` is differentiable in `θ` for every `x` (so that `score p θ x` is its true derivative
 there, not Lean's junk value `0` of `deriv` at a nondifferentiable point) and the score
@@ -455,7 +454,6 @@ Theorem 5.41. -/
 theorem tendstoInDistribution_sqrt_mul_sub_of_likelihoodEquation
     {ν : Measure 𝓧} {p : ℝ → 𝓧 → ℝ} {θ₀ δ : ℝ} (hδ : 0 < δ)
     (hp_pos : ∀ θ x, 0 < p θ x) (hp_meas : ∀ θ ∈ Metric.ball θ₀ δ, Measurable (p θ))
-    (_hp_int : ∀ θ ∈ Metric.ball θ₀ δ, ∫ x, p θ x ∂ν = 1)
     {X : ℕ → Ω → 𝓧} (hX_law : ∀ i, HasLaw (X i) (lawOf ν p θ₀) P) (hX_indep : iIndepFun X P)
     (hℓ_diff : ∀ x, ∀ θ ∈ Metric.ball θ₀ δ, DifferentiableAt ℝ (fun t => Real.log (p t x)) θ)
     (hs_diff : ∀ x, ∀ θ ∈ Metric.ball θ₀ δ, DifferentiableAt ℝ (fun t => score p t x) θ)

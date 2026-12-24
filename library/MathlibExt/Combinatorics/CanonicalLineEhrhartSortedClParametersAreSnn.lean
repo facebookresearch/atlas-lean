@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.CanonicalLineEhrhart
+public import MathlibExt.Combinatorics.CanonicalLineModelRootAsymptotic
 import Mathlib
-import MathlibExt.Combinatorics.CanonicalLineModelRootAsymptotic
 
 /-!
 # Small sorted canonical-line parameters
@@ -90,6 +90,24 @@ private theorem hStarCoeff_eq_coeff (f : Polynomial ℂ) (i : ℕ) :
   rw [coeff_one_sub_pow, PowerSeries.coeff_mk, Nat.cast_sub (by
     have := Finset.mem_range.mp hj
     omega)]
+
+/-- **The h-star coefficients of a binomial polynomial.** Let $j \le n$ be natural numbers and
+let $\binom{X+n-j}{n} = \frac{1}{n!}\prod_{k=0}^{n-1}(X + n - j - k)$ be the complex binomial
+polynomial. Its $h^*$-coefficients are $h^*_i = 1$ for $i = j$ and $h^*_i = 0$ for every other
+natural number $i$: since $\sum_{k \ge 0} \binom{k+n-j}{n} t^k = t^j / (1-t)^{n+1}$, its
+$h^*$-polynomial is $t^j$.
+
+Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
+INTEGERS 25 (2025), Article A68, Equation (1).
+-/
+public theorem hStarCoeff_complexBinomialPolynomial (n j i : ℕ) (hj : j ≤ n) :
+    hStarCoeff (complexBinomialPolynomial ((n : ℤ) - j) n) i = if i = j then 1 else 0 := by
+  have hdeg : (complexBinomialPolynomial ((n : ℤ) - j) n).natDegree = n := by
+    rw [complexBinomialPolynomial, smul_eq_C_mul,
+      natDegree_C_mul (inv_ne_zero (by exact_mod_cast Nat.factorial_ne_zero n)),
+      natDegree_prod_of_monic _ _ (fun k _ => monic_X_add_C _)]
+    simp only [natDegree_X_add_C, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
+  rw [hStarCoeff_eq_coeff, hdeg, starSeries_binomial n j hj, PowerSeries.coeff_X_pow]
 
 private inductive BinomialCone (n : ℕ) : Polynomial ℂ → Prop
   | term (j : ℕ) (hj : j ≤ n) (a : ℝ) (ha : 0 ≤ a) :

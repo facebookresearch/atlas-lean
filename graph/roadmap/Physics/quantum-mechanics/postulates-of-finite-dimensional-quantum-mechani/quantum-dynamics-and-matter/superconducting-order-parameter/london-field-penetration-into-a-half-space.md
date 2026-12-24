@@ -2,7 +2,7 @@
 
 In the London model of a superconductor, a magnetic field parallel to the flat surface of a half-space decays inside as $B_0e^{-x/\lambda}$, with penetration depth $\lambda=\sqrt{m/(\mu_0nq^2)}$, provided the field stays bounded.
 
-**Theorem.** Let $\mu_0,n,m>0$, $q\ne0$ and $\lambda=\sqrt{m/(\mu_0nq^2)}$. Let $b:[0,\infty)\to\mathbb R$ be continuous, twice continuously differentiable on $(0,\infty)$ and bounded, with $b(0)=B_0$, and on the half-space $x>0$ of $\mathbb R^3$ let $B=(0,0,b(x))$ and let $J$ be a continuously differentiable vector field such that
+**Theorem.** Let $\mu_0,n,m>0$, $q\ne0$ and $\lambda=\sqrt{m/(\mu_0nq^2)}$. Let $b:[0,\infty)\to\mathbb R$ be continuous, twice continuously differentiable on $(0,\infty)$ and bounded, with $b(0)=B_0$, and on the half-space $x>0$ of $\mathbb R^3$ let $B=(0,0,b(x))$ and let $J$ be a vector field (no separate $C^1$ hypothesis on $J$ is needed beyond $C^2$ regularity of $b$ and the curl equations) such that
 
 $$
 \nabla\times B=\mu_0J\qquad\text{and}\qquad\nabla\times J=-\frac{nq^2}m\,B .

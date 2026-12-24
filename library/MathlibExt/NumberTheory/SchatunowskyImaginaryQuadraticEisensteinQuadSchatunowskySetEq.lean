@@ -278,11 +278,6 @@ private theorem normForm_ne (c d n : ℤ) (hn : n % 3 = 2) : c ^ 2 - c * d + d ^
   simp only [Nat.cast_ofNat, hn]
   rfl
 
-private theorem absNorm_span_mul {K : Type*} [Field K] [NumberField K] (x y : 𝓞 K) :
-    Ideal.absNorm (Ideal.span {x * y}) =
-      Ideal.absNorm (Ideal.span {x}) * Ideal.absNorm (Ideal.span {y}) := by
-  rw [← Ideal.span_singleton_mul_span_singleton, map_mul]
-
 private theorem isUnit_of_absNorm_eq_one {K : Type*} [Field K] [NumberField K] {x : 𝓞 K}
     (h : Ideal.absNorm (Ideal.span {x}) = 1) : IsUnit x := by
   rw [Ideal.absNorm_eq_one_iff, Ideal.span_singleton_eq_top] at h
@@ -1040,23 +1035,9 @@ private theorem two_dvd_of_norm_four {K : Type*} [Field K] [NumberField K] (E : 
   push_cast
   ring
 
-private theorem assoc_of_dvd_of_norm_eq {K : Type*} [Field K] [NumberField K] {x γ : 𝓞 K}
-    (h : x ∣ γ) (hn : Ideal.absNorm (Ideal.span {x}) = Ideal.absNorm (Ideal.span {γ}))
-    (hγ : γ ≠ 0) : Associated x γ := by
-  obtain ⟨δ, rfl⟩ := h
-  have hpos := absNorm_pos_of_ne_zero hγ
-  rw [absNorm_span_mul] at hn hpos
-  have hx : 0 < Ideal.absNorm (Ideal.span {x}) := Nat.pos_of_mul_pos_right hpos
-  have hδ : Ideal.absNorm (Ideal.span {δ}) = 1 := by
-    have : Ideal.absNorm (Ideal.span {x}) * Ideal.absNorm (Ideal.span {δ}) =
-        Ideal.absNorm (Ideal.span {x}) * 1 := by rw [mul_one]; exact hn.symm
-    exact Nat.eq_of_mul_eq_mul_left hx this
-  exact associated_mul_unit_right x δ (isUnit_of_absNorm_eq_one hδ)
-
 private theorem assoc_pi_of_norm_three {K : Type*} [Field K] [NumberField K] (E : EisModel K)
     {x : 𝓞 K} (h : Ideal.absNorm (Ideal.span {x}) = 3) : Associated (E.ζ - 1) x :=
-  assoc_of_dvd_of_norm_eq (pi_dvd_of_norm_three E h) (by rw [absNorm_pi E, h])
-    (ne_zero_of_absNorm_pos (by omega))
+  associated_of_dvd_of_absNorm_eq (pi_dvd_of_norm_three E h) (by rw [absNorm_pi E, h])
 
 private theorem norm_X1 {K : Type*} [Field K] [NumberField K] (E : EisModel K) (γ : 𝓞 K) :
     Ideal.absNorm (Ideal.span {(E.ζ - 1) * γ}) = 3 * Ideal.absNorm (Ideal.span {γ}) := by

@@ -21,7 +21,8 @@ Through the specification of `baselineFiniteMixtureModel`:
 * a model with one type, one state and the action `1` chosen surely is baseline; its all-ones
   history of three periods has probability `1`, a history that chooses `0` has probability `0`,
   and summing its adjusted three-period law over the later actions gives `F* = 1`;
-* a model whose transition never reaches some state is not baseline.
+* a model whose transition never reaches some state is not baseline;
+* the first two periods of a baseline model with three periods form a baseline model.
 -/
 
 open WantedExt.Economics.BaselineFiniteMixtureDynamicDiscreteChoices
@@ -86,6 +87,11 @@ example : stuckModel ∉ (baselineFiniteMixtureModel Bool 1).models 2 := by
   rintro ⟨-, -, -, hpos, -⟩
   have h := hpos 1 one_pos (fun _ => (true, true)) false
   simp [stuckModel] at h
+
+-- The first two periods of a baseline model with three periods form a baseline model.
+example {X : Type*} {M : ℕ} (q : ModelData X M 3) (hq : IsBaseline X M 3 q) :
+    IsBaseline X M 2 (truncateModel X M 3 2 (by decide) q) :=
+  isBaseline_truncateModel (by decide) (by decide) q hq
 
 end
 

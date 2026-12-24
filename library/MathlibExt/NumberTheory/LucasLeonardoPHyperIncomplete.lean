@@ -60,7 +60,7 @@ private theorem lucasLeonardoP_eq_weighted_sum (p m : ℕ) (hp : 1 ≤ p) (hm : 
     rw [lucasLeonardoP_eq_leonardoPK p m hp, hprev]
     linear_combination (p : ℤ) * hrec
   have hclosed : (lucasLeonardoP p m : ℚ) = (p + 1) * (S m + p * S (m - p - 1)) - p := by
-    rw [hscaled, leonardoPK_eq p p m hp hp, leonardoPK_eq p p (m - p - 1) hp hp]
+    rw [hscaled, leonardoPK_eq p p m hp, leonardoPK_eq p p (m - p - 1) hp]
     push_cast
     rw [hfib m, hfib (m - p - 1)]
     ring

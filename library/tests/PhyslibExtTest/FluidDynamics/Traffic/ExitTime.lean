@@ -250,8 +250,7 @@ example {N Fin Fout : ℕ → ℝ} {dt : ℝ≥0} {A D : ℝ≥0 → ℝ≥0}
         - (D ((n : ℝ≥0) * dt) : ℝ) ∧ A 0 = 0 := by
   have _ := hFin
   have _ := hFout
-  have h := cumulative_link_inventory N Fin Fout (dt : ℝ)
-    (NNReal.coe_nonneg dt) hstep n
+  have h := cumulative_link_inventory N Fin Fout (dt : ℝ) hstep n
   constructor
   · simpa [hA n, hD n] using h
   · have h0 := hA 0

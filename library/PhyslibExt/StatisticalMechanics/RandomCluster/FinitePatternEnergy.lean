@@ -742,7 +742,7 @@ lemma cFE_pow_mul_bcEvent_le_pattern_inter
   have hfm : 0 ≤ ∑ sigma ∈ condFibre I psi, bcProb G C p q sigma :=
     Finset.sum_nonneg (fun sigma _ =>
       bcProb_nonneg G C hp hp1 (zero_lt_one.trans_le hq) sigma)
-  rw [condBcProb_sum_outside G C hp hp1 (zero_lt_one.trans_le hq) hB hpsi.2,
+  rw [condBcProb_sum_outside G C hp hp1 (zero_lt_one.trans_le hq) hB,
     condBcProb_cross_outside G C hB]
   have hpat := cFE_pow_le_condBcProb_pattern G C hp hp1 hq I eta psi
   by_cases hpsiB : psi ∈ B

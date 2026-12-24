@@ -190,22 +190,20 @@ private theorem formationRate_sub_eq_mulVec [Fintype S] [Fintype ρ] (c u : S �
       _ = _ := by rw [← expSlope_mul]; ring
 
 /-- **Injectivity criterion for natural-number coefficients** (the case of natural-number
-coefficients of Craciun–Feinberg 2005, Theorem 3.1). Let `N` be a network whose complexes have
-natural-number coefficients, with finitely many species and reactions, with no reaction from a
-complex to itself and at most one reaction between two complexes, operated with an outflow
-reaction for every species. Then `N` is injective if and only if the Jacobian determinant
-`det (∂p_N/∂c (c, k))` is nonzero for all positive concentrations `c` and all positive rate
-constants `k`.
+coefficients of Craciun–Feinberg 2005, Theorem 3.1). Let `N` be any network whose complexes have
+natural-number coefficients, with finitely many species and reactions (no looplessness or
+simplicity assumption on reactions is needed), operated with an outflow reaction for every
+species. Then `N` is injective if and only if the Jacobian determinant `det (∂p_N/∂c (c, k))` is
+nonzero for all positive concentrations `c` and all positive rate constants `k`.
+
+Craciun and Feinberg (2005, Theorem 3.1) assume looplessness and simplicity of reactions; the
+more general statement without those assumptions is derived here.
 
 Source: G. Craciun, M. Feinberg, SIAM J. Appl. Math. 65 (2005) 1526–1546, Theorem 3.1. -/
-public theorem isInjective_iff_jacobianDet_ne_zero [Fintype S] [DecidableEq S] [Fintype ρ]
-    (hloop : ∀ r, N.src r ≠ N.prod r)
-    (hsimple : Function.Injective fun r => (N.src r, N.prod r)) :
+public theorem isInjective_iff_jacobianDet_ne_zero [Fintype S] [DecidableEq S] [Fintype ρ] :
     IsInjective N ↔ ∀ (c : S → ℝ) (k : ρ ⊕ S → ℝ), (∀ s, 0 < c s) → (∀ i, 0 < k i) →
       aeval (Sum.elim c k) (jacobianDetPoly N) ≠ 0 := by
   classical
-  have _ := hloop
-  have _ := hsimple
   constructor
   · intro hinj c k hc hk hzero
     rw [aeval_jacobianDetPoly] at hzero

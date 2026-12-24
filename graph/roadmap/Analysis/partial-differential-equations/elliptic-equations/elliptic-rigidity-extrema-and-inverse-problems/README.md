@@ -5,6 +5,7 @@
 - [A nonflat one-homogeneous Bernoulli minimizer in dimension seven](nonflat-one-phase-bernoulli-minimizer-in-seven.md)
 - [Nonuniqueness of bounded measurable scalar conductivities in three dimensions, as a statement](scalar-conductivity-nonuniqueness-for-full-boundary-data.md)
 - [Strict interior hot-spots bound on smooth simply connected planar domains](strict-hot-spots-on-simply-connected-planar-domains.md)
+- [Axial separation in elliptic and parabolic cylindrical coordinates](axial-separation-in-elliptic-and-parabolic-cylinders.md)
 - [The first Dirichlet level of multiplicity three on the square](first-triple-dirichlet-level-on-the-square.md)
 - [Opening a nodal crossing inside a square eigenspace](opening-a-nodal-crossing-inside-a-square-eigenspace.md)
 - [Subcritical Hénon–Lane–Emden nonexistence off the origin](subcritical-henon-lane-emden-nonexistence.md)

@@ -83,13 +83,6 @@ lemma bc7_cut_no_crossing {ω : ConfigSpace (Sym2 (Site d))} {x y : Site d}
         ¬ IsOpenEdge d (removeSite 0 ω) u v :=
   fun _ hu _ hv huv => hne (bc7_cut_no_crossing_pair hu hv huv)
 
-lemma bc7_cut_no_crossing_set {ω : ConfigSpace (Sym2 (Site d))} {x y u v : Site d}
-    (hne : cluster d (removeSite 0 ω) x ≠ cluster d (removeSite 0 ω) y)
-    (hu : u ∈ cluster d (removeSite 0 ω) x)
-    (huv : IsOpenEdge d (removeSite 0 ω) u v) :
-    v ∉ cluster d (removeSite 0 ω) y :=
-  fun hv => bc7_cut_no_crossing hne hu hv huv
-
 lemma bc7_cut_edge_stays_in_cluster {ω : ConfigSpace (Sym2 (Site d))} {x u v : Site d}
     (hu : u ∈ cluster d (removeSite 0 ω) x)
     (huv : IsOpenEdge d (removeSite 0 ω) u v) :

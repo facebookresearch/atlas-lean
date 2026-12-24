@@ -27,9 +27,7 @@ open WantedExt.Biology.CompoundCueLearningWanted
 
 -- An absent cue keeps its strength, here with strengths `(3, -2)` and outcome `5`.
 example : simultaneousUpdate (![1, 0] : Fin 2 → ℝ) ![3, -2] ![1 / 2, 1 / 2] (1 / 2) 5 1 = -2 :=
-  (rescorlaWagner_update_properties ![1, 0] ![3, -2] ![1 / 2, 1 / 2] (1 / 2) 5
-    (fun i => by fin_cases i <;> simp) (fun i => by fin_cases i <;> norm_num)
-    (by norm_num)).1 1 rfl
+  (rescorlaWagner_update_properties ![1, 0] ![3, -2] ![1 / 2, 1 / 2] (1 / 2) 5).1 1 rfl
 
 -- The worked two-cue example, with salience `1/2` and learning rate `1/2`.
 example :
@@ -37,17 +35,15 @@ example :
         (fun _ => 1 / 4) ∧
       simultaneousUpdate (fun _ => 1) (fun i : Fin 2 => if i = 0 then 1 else 0)
           (fun _ => (1 / 2 : ℝ)) (1 / 2) 1 = (fun i => if i = 0 then 1 else 0) :=
-  (rescorlaWagner_update_properties ![1, 0] ![0, 0] ![0, 0] 0 0
-    (fun i => by fin_cases i <;> simp) (fun i => by fin_cases i <;> norm_num)
-    (by norm_num)).2.2 _ _ (fun _ => by norm_num) (by norm_num) (fun _ => by norm_num)
+  (rescorlaWagner_update_properties ![1, 0] ![0, 0] ![0, 0] 0 0).2.2 _ _
+    (fun _ => by norm_num) (by norm_num) (fun _ => by norm_num)
 
 -- A fully predicted outcome changes no strength.
 example :
     simultaneousUpdate (fun _ : Fin 3 => (1 : ℝ)) ![1 / 2, 1 / 4, 1 / 4] (fun _ => 1 / 2)
         (1 / 2) 1 = ![1 / 2, 1 / 4, 1 / 4] := by
   refine (rescorlaWagner_update_properties (fun _ : Fin 3 => (1 : ℝ)) ![1 / 2, 1 / 4, 1 / 4]
-    (fun _ => 1 / 2) (1 / 2) 1 (fun _ => Or.inr rfl) (fun _ => by norm_num)
-    (by norm_num)).2.1 ?_
+    (fun _ => 1 / 2) (1 / 2) 1).2.1 ?_
   simp [predictionError, Fin.sum_univ_three]
   norm_num
 

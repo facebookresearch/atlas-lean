@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/binary-length-and-powers-of-two.md"}], "id": "af_39b179f8c69654d69081b117", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Nat.size_le", "module": "Mathlib.Data.Nat.Size"}}]}

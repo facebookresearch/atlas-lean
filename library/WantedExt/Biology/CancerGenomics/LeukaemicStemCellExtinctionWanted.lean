@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.LeukaemicStemCellExtinction
+public import Domains.Biology.CancerGenomics.LeukaemicStemCellExtinctionNotZeroStableOfOneLtReproductionNumber
 
 /-!
 # Extinction threshold of the leukaemic stem cell model
@@ -41,6 +42,9 @@ solutions from arbitrarily small initial data.
   Model for Chronic Myelegenous Leukemia", arXiv:0909.0637 (2009),
   <https://doi.org/10.48550/arXiv.0909.0637>, Section 3.3 (Approximation 3, equations
   (3.10)–(3.12)) and Proposition 5.5 with its following Remark.
+
+Proved targets (`not_zeroStable_of_one_lt_reproductionNumber`) are re-exported via the
+module header above.
 -/
 
 open Domains.Biology.CancerGenomics.LeukaemicStemCellExtinction
@@ -60,19 +64,5 @@ steady state is globally attractive: every nonnegative solution has `A(t) → 0`
 Source: Doumic-Jauffret, Kim and Perthame, arXiv:0909.0637 (2009), Proposition 5.5. -/
 theorem_wanted zeroGloballyAttractive_of_reproductionNumber_le_one (M : Model)
     (h : M.reproductionNumber ≤ 1) : M.ZeroGloballyAttractive
-
-/-- **Instability above the threshold** (Doumic-Jauffret, Kim and Perthame, Proposition 5.5).
-In the leukaemic stem cell model
-(`Model`: maturation speed `ρd > 0`, net division rate `b > 0`, return rate `α(x, A)` continuous,
-positive, strictly decreasing in `A` and tending to `0`, and activation rate `ω(y)` continuous,
-positive, strictly decreasing in `y` and tending to `0`, on `x ∈ [0, 1]` and `A, y ≥ 0`), if
-`ℛ = (1/ρd) ∫₀¹ α(x, 0) exp ((1/ρd) ∫₀ˣ (b - α(s, 0)) ds) dx > 1`, then the zero steady state is
-unstable: it is not Lyapunov stable among nonnegative solutions for the total population
-`A(t) + ∫₀¹ Ω(x, t) dx`. The source's proof of Proposition 5.5 uses a bound on `∂α/∂A`, which
-`Model` does not assume: it does not require `α` to be differentiable in `A`.
-
-Source: Doumic-Jauffret, Kim and Perthame, arXiv:0909.0637 (2009), Proposition 5.5. -/
-theorem_wanted not_zeroStable_of_one_lt_reproductionNumber (M : Model)
-    (h : 1 < M.reproductionNumber) : ¬ M.ZeroStable
 
 end WantedExt.Biology.CancerGenomics.LeukaemicStemCellExtinctionWanted

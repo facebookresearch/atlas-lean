@@ -6,14 +6,19 @@ In an isolation-with-migration model, two populations descend from a panmictic a
 
 - [Structured coalescent for n lineages with a general migration matrix](structured-coalescent-for-n-lineages-with-a-gene.md)
 - [Transition rates of the two-lineage structured coalescent](rate.md)
+- [Exact structured-coalescent likelihood and its approximations](exact-versus-approximate-structured-likelihood.md)
+- [Rate matrix of Kingman's partition-valued coalescent](../partition-valued-kingman-coalescent/partition-rate.md)
+- [The density of a complete coalescent genealogy](../site-frequency-spectrum/infinite-sites-sampling-formula/coalescent-likelihood-and-computation/complete-genealogy-density.md)
+
+## Proof depends on
+
+- [Probability of no event in a fixed interval for a finite family of independent hazard clocks](../../../Probability/nonparametric-survival/reliability-and-monitoring/volume-next-wait-gt.md)
 
 ## Expansion
 
-1. The piecewise history: epochs with population sizes and migration rates, and the relabelling of lineages at a split.
-2. The structured coalescent within an epoch for $n$ lineages and the density of a genealogy with labelled migration events.
-3. The composition of epoch densities across the split.
-4. The gene-tree likelihood as an integral over migration histories, and its approximation by Markov chain Monte Carlo.
-5. Tests of no migration and of symmetric migration from one or several loci, as separate statements.
+1. The $n$-lineage history density with epoch-specific population sizes and migration rates: its factorisation at the split, with a no-event factor up to the boundary and an ancestral density conditional on the relabelled surviving lineages.
+2. The likelihood of a gene tree with branch lengths as an integral over compatible migration histories and its Markov chain Monte Carlo approximation.
+3. Separate tests of no ongoing migration and of symmetric migration from one or several loci.
 
 ## Sources
 

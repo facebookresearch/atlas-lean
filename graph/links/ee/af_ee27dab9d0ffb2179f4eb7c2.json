@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/econometric-theory/partial-identification/iv-propensity-eq.md"}], "id": "af_ee27dab9d0ffb2179f4eb7c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.WeaklySeparableIVModel.ivPropensity_eq"}}]}

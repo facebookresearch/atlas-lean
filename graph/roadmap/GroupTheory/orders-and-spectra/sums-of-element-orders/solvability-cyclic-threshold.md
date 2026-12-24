@@ -14,6 +14,8 @@ then $G$ is solvable (its derived series reaches $1$). The endpoint is sharp: $\
 - [Comparison with the cyclic group](cyclic-comparison-ratio.md)
 - [Solvable group](../../soluble-finite-groups/solvable-group.md)
 - [Sum of element orders of a finite group](sum-of-element-orders.md)
+- [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
+- [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 
 ## Proof depends on
 
@@ -26,14 +28,38 @@ then $G$ is solvable (its derived series reaches $1$). The endpoint is sharp: $\
 - [Equality in the direct-product order-sum bound](direct-product-equality.md)
 - [Order-sum bound under a normal quotient](normal-quotient-bound.md)
 - [Lucchini's index bound for the core of a proper cyclic subgroup](cyclic-core-index-bound.md)
+- [Burnside's $p^a q^b$ theorem](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/burnside-paqb.md), for orders with at most two distinct prime divisors
+- [An extension of solvable groups is solvable](../../soluble-finite-groups/derived-series-and-solvability/an-extension-of-solvable-groups-is-solvable.md)
+- [Feit–Thompson theorem: finite groups of odd order are solvable](../../soluble-finite-groups/derived-series-and-solvability/feit-thompson-theorem.md)
+- [Indices multiply along a subgroup chain](../../group-basics/coset-spaces-and-quotient-groups/multiplicativity-of-index-in-a-subgroup-chain/indices-multiply-along-a-subgroup-chain.md)
+- [The number of Sylow p-subgroups is the index of the normalizer of one of them](../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-is-the-index-of-a-normalizer.md)
+- [The number of Sylow p-subgroups is congruent to 1 modulo p](../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-is-congruent-to-one.md)
+- [A unique Sylow p-subgroup is normal](../../sylow-and-hall-subgroups/sylow-theorems/a-unique-sylow-subgroup-is-normal.md)
+- [Burnside's normal p-complement theorem](../../sylow-and-hall-subgroups/transfer-and-normal-p-complements/burnside-normal-p-complement-theorem.md)
+- [A cyclic Sylow subgroup for the smallest prime has a normal complement](../../sylow-and-hall-subgroups/transfer-and-normal-p-complements/cyclic-sylow-subgroup-for-the-smallest-prime.md)
+- [A simple group of order 60 is isomorphic to A₅](../../finite-simple-groups/composition-series-and-the-holder-program/a-simple-group-of-order-sixty-is-isomorphic-to-a5.md)
+- [Conjugacy classes of the alternating group on five letters](../../permutation-groups/symmetric-groups/conjugacy-and-class-splitting/classes-in-a-five.md)
+- [The order of a permutation of a finite set is the least common multiple of its cycle lengths](../../permutation-groups/symmetric-groups/cycles-and-transpositions/order-of-a-permutation-is-the-lcm-of-its-cycle-lengths.md)
+- [An alternating group on a finite set of at least five points equals its commutator subgroup](../../soluble-finite-groups/derived-series-and-solvability/solvability-of-symmetric-and-alternating-groups/alternating-group-equals-its-commutator-subgroup.md)
 
 ## Expansion
 
-Expand the induction on the number of prime divisors of $|G|$: treat the trivial group and the prime-power case, use Burnside’s two-prime theorem, and show that quotienting by a normal cyclic Sylow subgroup preserves the strict ratio inequality and allows solvability to lift. Without such a Sylow subgroup, justify the solvability reduction from a cyclic subgroup of index less than $2p$, where $p$ is the largest prime divisor of $|G|$. This requires the separate cyclic-sum estimate for $p\ge13$ and, among the remaining prime sets, the odd-order theorem and the exclusion using Suzuki groups when $3$ does not divide $|G|$.
+For $|G|>1$, write $p$ for its largest prime divisor. The remaining results are:
 
-The linked cyclic-index estimate gives the numerical bound but does not settle the cases. For $\{2,3,5\}$, treat indices $10,12,15,16,18$, including the maximal-subgroup and normal-complement arguments, the prime-power-index criterion, and the cyclic-core quotient arguments of orders $60$, $120$, and $180$, with their central-extension and order-sum estimates. For $\{2,3,7\}$, treat index $16$ by the prime-power-index criterion and index $14$ by the cyclic-core argument and the order-$168$ quotient estimate. For $\{2,3,5,7\}$, account for indices $14,15,16,18,20,21$, including the Sylow-normalizer constraints and forbidden Sylow counts. For $\{2,3,11\}$, $\{2,3,5,11\}$, and $\{2,3,7,11\}$, complete the application of the index-less-than-$2p$ reduction. For $\{2,3,5,7,11\}$, rule out index $22$ using the forbidden count of Sylow $7$-subgroups.
+- Preservation of the strict cyclic-comparison inequality in quotients by normal cyclic Sylow subgroups.
+- The lower bound for the cyclic order sum when $p\ge13$.
+- Solvability of groups with a cyclic subgroup of index less than $2p$ and no nontrivial normal cyclic Sylow subgroup.
+- The Suzuki group exclusion for nonsolvable groups with $3\nmid |G|$ and $p\le11$.
+- The solvability criteria for a cyclic maximal subgroup and for a cyclic subgroup of prime-power index.
+- The structure and order-sum bounds for nonsolvable quotients by the core of a cyclic subgroup: orders $60$ and $120$ at index $12$, order $180$ at index $18$, and order $168$ at index $14$.
+- The central-extension and order-sum bounds for cyclic kernels with quotient $A_5$.
+- The forbidden Sylow counts at indices $15$ and $21$ for the prime set $\{2,3,5,7\}$, and the exclusion of $22$ Sylow $7$-subgroups at index $22$ for $\{2,3,5,7,11\}$.
 
-Keep the strict hypothesis $\rho(G)>211/1617$. The group $A_5$ attains equality and is not solvable. Remark 3.1 gives further equality examples $A_5\times C_m$ for positive integers $m$ coprime to $30$; these examples are not a classification.
+## Remarks
+
+The source's claims beyond the statement above.
+
+Remark 3.1 gives further equality examples $A_5\times C_m$ for positive integers $m$ coprime to $30$; these examples are not a classification.
 
 ## Sources
 
