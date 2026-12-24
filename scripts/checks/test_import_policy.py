@@ -172,6 +172,11 @@ class CommandTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name, "repo")
+        # The checker runs in this process and reads its git environment from here; a caller that forbids lazy
+        # fetches (GIT_NO_LAZY_FETCH=1) would stop a blobless clone from downloading, so the fixture clears it.
+        saved = os.environ.pop("GIT_NO_LAZY_FETCH", None)
+        if saved is not None:
+            self.addCleanup(os.environ.__setitem__, "GIT_NO_LAZY_FETCH", saved)
         self.write(self.FILES)
 
     def write(self, files: dict[str, str]) -> None:
