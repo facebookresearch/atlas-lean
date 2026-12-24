@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Lie.Semisimple.Defs
 public import Mathlib.Geometry.Manifold.Algebra.LieGroup
 public import Mathlib.Geometry.Manifold.GroupLieAlgebra
@@ -59,7 +58,7 @@ Chapter 4, §4.1, Definition 4.1.9 and Definition 4.3.1, https://deductivepress.
 M. S. Raghunathan, *Discrete Subgroups of Lie Groups*, Springer, 1972, Chapter I, §1,
 https://doi.org/10.1007/978-3-642-86426-1. The invariant measure is required to be
 nonzero, as in the standard lattice definition in these sources. -/
-public def_wanted lattices (G : Type*) [Group G] [TopologicalSpace G]
+public noncomputable def lattices (G : Type*) [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [LocallyCompactSpace G] [SecondCountableTopology G]
     [T2Space G] [MeasurableSpace G] [BorelSpace G]
     (μ : Measure G) [μ.IsHaarMeasure] :
@@ -82,6 +81,19 @@ public def_wanted lattices (G : Type*) [Group G] [TopologicalSpace G]
             N.Normal → IsClosed (N : Set (Subgroup.connectedComponentOfOne G)) →
             ¬ IsCompact (N : Set (Subgroup.connectedComponentOfOne G)) →
             Dense ((Γ : Set G) *
-              (Subtype.val '' (N : Set (Subgroup.connectedComponentOfOne G))))) }
+              (Subtype.val '' (N : Set (Subgroup.connectedComponentOfOne G))))) } :=
+  let isLattice (Γ : Subgroup G) : Prop := DiscreteTopology Γ ∧
+    letI : MeasurableSpace (G ⧸ Γ) := borel (G ⧸ Γ)
+    ∃ ν : Measure (G ⧸ Γ), ν ≠ 0 ∧ IsFiniteMeasure ν ∧
+      ν.Regular ∧ SMulInvariantMeasure G (G ⧸ Γ) ν
+  ⟨{ isLattice
+     isUniform Γ := isLattice Γ ∧ CompactSpace (G ⧸ Γ)
+     isNonuniform Γ := isLattice Γ ∧ ¬ CompactSpace (G ⧸ Γ)
+     isIrreducible Γ := isLattice Γ ∧ ¬ CompactSpace G ∧
+       ∀ N : Subgroup (Subgroup.connectedComponentOfOne G),
+         N.Normal → IsClosed (N : Set (Subgroup.connectedComponentOfOne G)) →
+         ¬ IsCompact (N : Set (Subgroup.connectedComponentOfOne G)) →
+         Dense ((Γ : Set G) * (Subtype.val '' (N : Set (Subgroup.connectedComponentOfOne G)))) },
+    fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ _ _ _ _ => Iff.rfl⟩
 
 end WantedExt.Geometry.LatticesWanted
