@@ -9,11 +9,9 @@ For a full-dimensional convex polytope in $\mathbb R^3$, two admissible unit pro
 
 ## Proof depends on
 
+- [A polytope has finitely many faces](../../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/faces-finite.md), for finiteness of the facet set.
+- [Fewer subspaces than field elements](../../../../../LinearAlgebra/linear-maps-and-duality/a-small-union-of-proper-subspaces-cannot-cover/fewer-subspaces-than-field-elements.md), for a vector outside a finite union of proper subspaces of $\mathbb R^3$.
 - [Orthogonal crossing of one parallel class of facet planes](orthogonal-crossing-of-one-facet-plane-class.md): at a direction on exactly one of the distinct circles, the local normal arc changes only the signs for that parallel class.
-
-## Expansion
-
-Supply the global construction for the two prescribed admissible endpoints. It must avoid every intersection of two distinct facet-direction circles, meet the circles at only finitely many crossing times, and accommodate the local orthogonal arcs without introducing extra crossings. The local normal perturbation alone does not produce this path.
 
 ## Sources
 
