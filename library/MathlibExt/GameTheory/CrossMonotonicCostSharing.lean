@@ -104,12 +104,6 @@ def restrict (c : CoopGame Agent) (S : Finset Agent) : CoopGame S where
 
 namespace CostSharingScheme
 
--- The shares of a coalition `T ⊆ S` in `S` sum to at most those of `T` in `T`.
-theorem sum_share_le_of_subset {ξ : CostSharingScheme Agent} (hcm : ξ.IsCrossMonotonic)
-    {S T : Finset Agent} (hTS : T ⊆ S) :
-    ∑ j : T, ξ.share S ⟨j, hTS j.2⟩ ≤ ∑ j : T, ξ.share T j :=
-  Finset.sum_le_sum fun j _ => hcm T S hTS j
-
 -- For every coalition `S`, the shares `ξ(S, ·)` lie in the `γ`-core of the restriction of `c` to
 -- `S`.
 theorem isGammaCore_restrict {c : CoopGame Agent} {γ : ℝ} {ξ : CostSharingScheme Agent}
@@ -140,7 +134,7 @@ theorem isGammaCore_restrict {c : CoopGame Agent} {γ : ℝ} {ξ : CostSharingSc
       rw [this]
       exact hy
     rw [hsum]
-    exact (sum_share_le_of_subset hcm hT'S).trans (hbb T').2
+    exact (Finset.sum_le_sum fun j _ => hcm T' S hT'S j).trans (hbb T').2
 
 /-- **Cross-monotonic schemes induce approximate-core allocations.** Let $\xi$ be a
 $\gamma$-budget-balanced cross-monotonic cost-sharing scheme for a cost-sharing game $c$ on a
@@ -168,7 +162,7 @@ theorem isGammaCore_of_isCrossMonotonic [Fintype Agent] {c : CoopGame Agent} {γ
   · calc ∑ j ∈ S, ξ.share univ ⟨j, mem_univ j⟩
         = ∑ j : S, ξ.share univ ⟨j, subset_univ S j.2⟩ :=
           (Finset.sum_coe_sort S fun j => ξ.share univ ⟨j, mem_univ j⟩).symm
-      _ ≤ ∑ j : S, ξ.share S j := sum_share_le_of_subset hcm (subset_univ S)
+      _ ≤ ∑ j : S, ξ.share S j := Finset.sum_le_sum fun j _ => hcm S univ (subset_univ S) j
       _ ≤ c.charFun (S : Set Agent) := (hbb S).2
 
 end CostSharingScheme

@@ -98,12 +98,12 @@ lemma cstrLinearSystem_output_eq (V Q k C : ℝ) (x : Fin 1 → ℝ) (u : ℝ) :
   left
   rfl
 
-set_option linter.unusedVariables false in
-/-- **Exact deviation correspondence.** Around an equilibrium pair, the
-CSTR right-hand side at the deviated state and inlet is the mapped
-linear-system field, with no remainder term. -/
-lemma cstr_deviation_field_eq {V Q k css cinss x u : ℝ} (hV : 0 < V)
-    (hQ : 0 < Q) (hk : 0 ≤ k)
+/-- **Exact deviation correspondence.** For tank volume `V > 0` and any real
+flow rate `Q` and reaction rate `k`, around an equilibrium pair the CSTR
+right-hand side at the deviated state and inlet is the mapped linear-system
+field, with no remainder term. Positivity of `V` is retained so `Q / V` is a
+well-defined ratio, though Lean's totalized division lets the proof avoid it. -/
+lemma cstr_deviation_field_eq {V Q k css cinss x u : ℝ} (_hV : 0 < V)
     (hss : (Q / V) * (cinss - css) - k * css = 0) :
     ![(Q / V) * ((cinss + u) - (css + x)) - k * (css + x)] =
       (cstrLinearSystem V Q k 1).field ![x] u := by

@@ -67,7 +67,7 @@ example : ∃ k : ℕ, (0 : ℝ)
     ≤ ((maxInfl (bernoulliWeight (3 / 4)) andInd) ^ ((1 / 2 : ℝ) / (2 - 1 / 2))
         - 4 * (3 / 4) * (1 - 3 / 4) * (1 - 1 / 2) ^ k)
       * totalInfl (bernoulliWeight (3 / 4)) andInd :=
-  dtr_residue_c0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) andFun
+  dtr_residue_c0 (by norm_num) (by norm_num) (by norm_num) andFun
     (by rw [maxInfl_andInd_p]; positivity)
 
 /-- `dtr_lowDegreeResidue q` for `q ≤ 1/2` holds vacuously. -/

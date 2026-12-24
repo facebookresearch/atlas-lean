@@ -159,11 +159,6 @@ theorem isGood_of_append {u y : V} (R : G.Walk u y) (q : G.Walk y d) (h : I.IsGo
   | nil => exact h
   | cons h' R ih => exact ih q h.2
 
--- A good walk that is not trivial is permitted.
-theorem mem_permitted_of_isGood_cons {u v : V} (h : G.Adj u v) (q : G.Walk v d)
-    (hg : I.IsGood (Walk.cons h q)) : Walk.cons h q ∈ I.permitted u :=
-  hg.1
-
 -- A walk from a vertex of `F` that is the route `σ` selects there follows `σ`.
 theorem follows_of_map_eq {σ : (u : V) → Option Route(I, u)} {F : Set V} {v : V} (hv : v ∈ F)
     (q : G.Walk v d) (hq : (σ v).map Subtype.val = some q) : I.Follows σ F q := by

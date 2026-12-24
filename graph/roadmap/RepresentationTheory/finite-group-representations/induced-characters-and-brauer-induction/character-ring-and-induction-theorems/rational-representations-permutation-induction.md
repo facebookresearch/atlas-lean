@@ -19,14 +19,16 @@ Here $\mathbf 1_{C_j}$ is the trivial character; its induction is the permutatio
 
 ## Proof depends on
 
-None.
+- [Induced class function by right coset representatives](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-eq-sum-right-coset-rep.md), for the coset formula over the rationals
+- [Transitivity of induction](../induced-induced.md)
+- [Rational permutation character on the cosets of a subgroup](../../../../GroupTheory/characters-of-finite-groups/permutation-characters/perm-char-2.md)
 
 ## Expansion
 
-- Define $R_{\mathbb Q}(G)$ as the character ring of the rational representations of $G$, the group of $\mathbb Z$-linear combinations of characters of finite-dimensional representations of $G$ over $\mathbb Q$ (Boltje, 1990, §3, p. 57).
-- Define the *Artin exponent* of $G$ as $A(G)=\min\{d\in\mathbb N : d\cdot R_{\mathbb Q}(G)\subseteq\sum_{H}\operatorname{Ind}_H^G R_{\mathbb Q}(H)\}$, the sum running over the cyclic subgroups $H$ of $G$ (Boltje, 1990, §3, before (3.15), p. 57).
-- Prove that for a finite cyclic group $H$ the group $R_{\mathbb Q}(H)$ is spanned over $\mathbb Z$ by the permutation characters $\operatorname{Ind}_K^H\mathbf 1_K$ for the subgroups $K\le H$ (used without proof in Boltje, 1990, §3, before (3.15), p. 57, citing C. W. Curtis and I. Reiner, *Methods of representation theory II*, Wiley, 1987, (76.6)).
-- Prove that the Artin exponent $A(G)$ divides $|G|$ (Boltje, 1990, (3.5) and Theorem (3.17)(a)).
+- The character ring $R_{\mathbb Q}(G)$ of rational representations: the $\mathbb Z$-span of the characters of finite-dimensional representations of $G$ over $\mathbb Q$ (Boltje, 1990, §3, p. 57).
+- The Artin exponent $A(G)$: the least positive integer $d$ such that $d R_{\mathbb Q}(G)\subseteq\sum_H\operatorname{Ind}_H^G R_{\mathbb Q}(H)$, where $H$ ranges over the cyclic subgroups of $G$ (Boltje, 1990, §3, before (3.15), p. 57).
+- Generation of $R_{\mathbb Q}(H)$ as a $\mathbb Z$-module by the permutation characters $\operatorname{Ind}_K^H\mathbf 1_K$ for $K\le H$, when $H$ is a finite cyclic group (used without proof in Boltje, 1990, §3, before (3.15), p. 57, citing C. W. Curtis and I. Reiner, *Methods of representation theory II*, Wiley, 1987, (76.6)).
+- Divisibility of the group order by the Artin exponent: $A(G)\mid |G|$ (Boltje, 1990, (3.5) and Theorem (3.17)(a)).
 
 ## Sources
 

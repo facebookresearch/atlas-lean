@@ -19,7 +19,7 @@ The source states: "Proposition 1: Under view-based knowledge interpretations, t
 
 ## Proof depends on
 
-- [Common knowledge as a greatest fixed point](../common-knowledge-as-a-greatest-fixed-point.md)
+- [Common knowledge as a greatest fixed point](../common-knowledge/greatest-fixed-point.md)
 - [Distribution axiom K](../valid-know-dist.md)
 - [Truth axiom T](../valid-know-truth.md)
 - [Positive introspection axiom 4](../valid-know-pos.md)

@@ -1,8 +1,8 @@
 # Linear Hebbian correlation plasticity and unbounded norm growth
 
-Under the unnormalized linear Hebbian rate rule driven by a positive semidefinite input correlation matrix, the synaptic weight norm diverges exponentially whenever the initial weight has a nonzero component in a positive eigenspace, and, when the leading eigenvalue is simple and the initial weight has a nonzero leading component, the normalized weight converges to the signed leading eigenvector.
+Under the unnormalized linear Hebbian rate rule driven by a positive semidefinite input correlation matrix, the synaptic weight norm diverges exponentially whenever the initial weight has a nonzero component in a positive eigenspace, and, when $\lambda_1 > \lambda_k$ for every $k \ne 1$ and $e_1^\top w_0 \ne 0$, the normalized weight converges to $\operatorname{sgn}(e_1^\top w_0)\, e_1$.
 
-**Theorem.** Let $Q \in \mathbb{R}^{n \times n}$ ($n \ge 1$) be a real symmetric positive semidefinite input correlation matrix $Q = \mathbb{E}[u u^\top] \succeq 0$ with eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n \ge 0$ and orthonormal eigenvectors $e_1, \dots, e_n$. Let $\tau_w > 0$, and consider the averaged linear Hebbian ODE for the postsynaptic response $v = w^\top u$:
+**Theorem.** Let $Q \in \mathbb{R}^{n \times n}$ ($n \ge 1$) be a real matrix with real eigenvalues $\lambda_1, \dots, \lambda_n$ and an orthonormal eigenbasis $e_1, \dots, e_n$ (no positive-semidefiniteness, ordering, or nonnegativity assumptions on $\lambda_k$ are needed). Let $\tau_w > 0$, and consider the averaged linear Hebbian ODE for the postsynaptic response $v = w^\top u$:
 
 $$
 \tau_w \frac{dw}{dt} = \mathbb{E}[v\, u] = Q w, \qquad w(0) = w_0 \in \mathbb{R}^n.
@@ -16,7 +16,7 @@ $$
 
 2. Whenever $w_0$ has a nonzero projection onto any eigenspace with $\lambda_k > 0$, the Euclidean norm diverges exponentially: $\|w(t)\|_2 \to \infty$ as $t \to \infty$.
 
-3. If the top eigenvalue is simple ($\lambda_1 > \lambda_2$) and $e_1^\top w_0 \ne 0$, then the normalized weight vector converges to the signed principal eigenvector:
+3. If $\lambda_1 > \lambda_k$ for every $k \ne 1$ and $e_1^\top w_0 \ne 0$, then the normalized weight vector converges to the signed eigenvector at index $1$:
 
     $$
     \lim_{t \to \infty} \frac{w(t)}{\|w(t)\|_2} = \operatorname{sgn}(e_1^\top w_0)\, e_1.
@@ -25,6 +25,8 @@ $$
 ## Remarks
 
 The source's claims beyond the statement above. Gerstner, Kistler, Naud and Paninski, *Neuronal Dynamics*, §19.3.2: the weight vector turns towards the principal component while its norm increases without limit; Hebbian-learning variants such as Oja's rule (19.7) normalize the weight vector's length and leave its direction unchanged.
+
+Dayan–Abbott and Gerstner et al. assume a positive semidefinite correlation matrix and eigenvalue ordering; the more general statement without those assumptions is derived here.
 
 ## Sources
 

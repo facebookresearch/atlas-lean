@@ -25,6 +25,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Computability.Ackermann
+public import MathlibExt.Combinatorics.ContinuousTuranPlanarOpen
 public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
 public import MathlibExt.Combinatorics.ContinuousTuranDiscreteLowerBound
 
@@ -45,17 +46,7 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Open patterns have quadratic continuous Turán number.** For every nonempty open set
-$P \subseteq \mathbb{R}^2$, $\operatorname{opx}(n, P) = \Theta(n^2)$ as the real number $n$ tends
-to infinity.
-
-The paper does not assume that $P$ is nonempty. The assumption is needed, since
-$\operatorname{opx}(n, \emptyset) = 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.5
-(`integers-2024-A1-thm-4-5`). -/
-public theorem_wanted opx_open_isTheta {P : Set (ℝ × ℝ)} (hP : IsOpen P) (hne : P.Nonempty) :
-    (fun n : ℝ => opx n P) =Θ[Filter.atTop] (fun n : ℝ => n ^ 2)
+-- For the whole open pattern, see `opx_open_isTheta` in `ContinuousTuranPlanarOpen`.
 
 /-- **Continuous Turán number of the equal-sign pattern.** Let $s > 0$ and $c > 0$ be real numbers
 and let $P_{s,2,c} = [0, s] \times \{c, 2c\}$ be the equal-sign pattern, two horizontal segments of

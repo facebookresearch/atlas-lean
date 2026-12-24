@@ -344,14 +344,6 @@ private theorem core_run {n : ℕ} (k : ℕ) (a : Equiv.Perm (Fin (n + k)))
       (PermutationFixedPadding.time n m (table q).length)) (B + 1))
   cases drop <;> exact h
 
-/- The pre-sized call preserves both tables, both sizes, and the unary radius. -/
-theorem run_sized {n : ℕ} (k : ℕ) (a : Equiv.Perm (Fin (n + k)))
-    (q : Equiv.Perm (Fin n)) (r : ℕ) (v : Bool) :
-    RunLe (prog false) (sizedTime n (n + k) (table a).length (table q).length r)
-      ⟨some (.pad (.identity .init)), v, sizedBoundary (table a) (table q) r n (n + k)⟩
-      ⟨some (.done (accepts k a q r)), false, sizedBoundary (table a) (table q) r n (n + k)⟩ :=
-  core_run k a q r false v
-
 /- Count both degrees from the canonical encoded tables and restore the three-stack layout. -/
 theorem run {n : ℕ} (k : ℕ) (a : Equiv.Perm (Fin (n + k)))
     (q : Equiv.Perm (Fin n)) (r : ℕ) (v : Bool) :

@@ -91,12 +91,8 @@ private theorem centred_families_distinct :
     change Matrix.transpose A = A
     ext i j
     fin_cases i <;> fin_cases j <;> rfl
-  have hA0 : A ≠ 0 := by
-    intro h
-    have hh := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
-    norm_num [A] at hh
   have hc : IsCentre A (vec 0 0) 0 := by simp [IsCentre, vec]
-  have ht := euclidean_congruence_quadratic_equations 2 (by norm_num) A A hA hA hA0 hA0
+  have ht := euclidean_congruence_quadratic_equations 2 A A hA hA
     (vec 0 0) (vec 0 0) 0 5
   intro h
   obtain hcases := ht.2.2.2.2.mp h
@@ -119,10 +115,6 @@ private theorem uncentred_magnitude_fixed :
     change Matrix.transpose A = A
     ext i j
     fin_cases i <;> fin_cases j <;> rfl
-  have hA0 : A ≠ 0 := by
-    intro h
-    have hh := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) h
-    norm_num [A] at hh
   have hu : kernelComponent A (vec 0 1) = vec 0 1 := uncentred_kernelComponent 1
   have hv : kernelComponent A (vec 0 2) = vec 0 2 := uncentred_kernelComponent 2
   have hunorm : ‖kernelComponent A (vec 0 1)‖ = 1 := by
@@ -136,7 +128,7 @@ private theorem uncentred_magnitude_fixed :
     intro h
     rw [h, norm_zero] at hunorm
     norm_num at hunorm
-  have ht := euclidean_congruence_quadratic_equations 2 (by norm_num) A A hA hA hA0 hA0
+  have ht := euclidean_congruence_quadratic_equations 2 A A hA hA
     (vec 0 1) (vec 0 2) 0 0
   intro h
   rcases ht.2.2.2.2.mp h with ⟨a, a', ha, ha', hf, hg, hσ⟩ |

@@ -1,8 +1,9 @@
 # Polynomial value sets under the Chinese remainder theorem
 
 For an integer polynomial
-$f$, the number of distinct values it takes modulo a product of coprime positive moduli is the
-product of the two value-set sizes. This counts each image point once, not each root.
+$f$, the number of distinct values it takes modulo a product of coprime natural moduli is the
+product of the two value-set sizes (Conrad states positive moduli; allowing zero moduli is
+derived here). This counts each image point once, not each root.
 
 ## Sources
 

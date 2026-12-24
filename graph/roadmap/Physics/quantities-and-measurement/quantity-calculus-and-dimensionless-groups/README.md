@@ -58,7 +58,7 @@
 - [Quantity kinds of the same dimension](same-dimension.md)
 - [A ratio is dimensionless exactly for equal dimensions](is-dimensionless-div-iff.md)
 - [Logarithm of a ratio of like quantities](log-ratio.md)
-- [The logarithm of a ratio is a difference of logarithms](log-ratio-eq-log-sub-log.md)
+- [Real logarithm of a quotient](log-ratio-eq-log-sub-log.md)
 - [The log-ratio of a value to itself is zero](log-ratio-self.md)
 - [The log-ratio of products is the sum of log-ratios](log-ratio-mul-mul.md)
 - [Log-ratios are invariant under common scaling](log-ratio-mul-left.md)

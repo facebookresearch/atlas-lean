@@ -8,7 +8,7 @@ The matrix family is $2^{-\ell}$-universal and a uniform group element has min-e
 
 ## Depends on
 
-- [Secure key derivation function for a group](secure-key-derivation-function.md)
+- [Secure key derivation for a group family with a public seed](is-secure-group-kdf.md)
 
 ## Proof depends on
 

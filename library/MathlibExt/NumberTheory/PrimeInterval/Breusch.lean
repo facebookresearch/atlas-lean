@@ -52,10 +52,6 @@ def UpperIneq (n : ℕ) : Prop :=
   logF9 n ≤ (18900/279 + 18900/657 + 18900/963 : ℝ) * n
     * Real.log 3.4 + Real.sqrt ((2100:ℝ)*n) * Real.log ((2100:ℝ)*n)
 
-/-- Deprecated alias for `UpperIneq`. -/
-@[deprecated (since := "2026-10-21"), nolint defsWithUnderscore]
-alias upper_ineq := UpperIneq
-
 /-- **Breusch's prime chain.** The chain is the list of the following 111 natural numbers, in
 order:
 

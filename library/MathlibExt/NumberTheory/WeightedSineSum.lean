@@ -570,7 +570,8 @@ public theorem sum_abs_sin_mul_div_lt (K : ℕ) (hK : 1 ≤ K) (ξ : ℝ) :
 set_option maxHeartbeats 800000 in
 -- The ratio bound uses several ring normalizations with cast natural denominators.
 /-- **Bound for a sum of sine ratios.** Let $q$, $K$ and $B$ be natural numbers with
-$1 \le K < q$ and $B \ge 1$, and let $\gamma$ be the Euler–Mascheroni constant. Then
+$1 \le K < q$ and $B \in \mathbb{N}$ (the source takes $B \ge 1$; at $B = 0$ the sum is $0$ and
+the right-hand side is positive), and let $\gamma$ be the Euler–Mascheroni constant. Then
 $$
 \sum_{k=1}^{K} \frac{|\sin(\pi B k / q)|}{|\sin(\pi k / q)|} <
 \frac{2}{\pi^2} q \log K + \frac{2q}{\pi^2}(\gamma + \log 2) + \frac{q}{\pi} \cdot \frac{K}{q - K} +
@@ -579,13 +580,11 @@ $$
 
 Source: Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25
 (2025), Article A48, Lemma 3.5 (`integers-2025-A48-lem-3-5`). -/
-public theorem sum_abs_sin_div_abs_sin_lt (q K B : ℕ) (hK : 1 ≤ K) (hKq : K < q)
-    (hB : 1 ≤ B) :
+public theorem sum_abs_sin_div_abs_sin_lt (q K B : ℕ) (hK : 1 ≤ K) (hKq : K < q) :
     ∑ k ∈ Icc 1 K, |Real.sin (Real.pi * B * k / q)| / |Real.sin (Real.pi * k / q)| <
       2 / Real.pi ^ 2 * q * Real.log K +
           2 * q / Real.pi ^ 2 * (Real.eulerMascheroniConstant + Real.log 2) +
         q / Real.pi * (K / ((q : ℝ) - K)) + 5 * q / (Real.pi ^ 2 * K) := by
-  have _ := hB
   have hKpos : (0 : ℝ) < K := by exact_mod_cast (show 0 < K by omega)
   have hKqr : (K : ℝ) < q := by exact_mod_cast hKq
   have hgap : 0 < (q : ℝ) - K := sub_pos.mpr hKqr

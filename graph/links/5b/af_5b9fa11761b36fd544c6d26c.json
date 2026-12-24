@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemics-on-networks/transition-self-eq-one-iff.md"}], "id": "af_5b9fa11761b36fd544c6d26c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DiscreteNetworkSIRS.transition_self_eq_one_iff"}}]}

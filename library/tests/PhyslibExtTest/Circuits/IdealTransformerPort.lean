@@ -22,7 +22,7 @@ namespace PhyslibExtTest.Circuits.IdealTransformerPort
 through the public lemma. -/
 example : netPortPower 6 4 3 (-8) = 0 :=
   netPortPower_eq_zero_of_idealTransformer (n := 2) (V1 := 6) (V2 := 3)
-    (I1 := 4) (I2 := -8) (by norm_num) (by norm_num) (by norm_num)
+    (I1 := 4) (I2 := -8) (by norm_num) (by norm_num)
 
 /-- The adapter at the same values. -/
 example : idealTransformerPort 2 3 4 = (6, -8) :=

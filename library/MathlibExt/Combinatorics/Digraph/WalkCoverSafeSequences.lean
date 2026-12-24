@@ -376,8 +376,8 @@ private theorem path_split (h : G.IsPathBetween u v p) (hx : x ∈ p) :
   obtain ⟨p₁, p₂, rfl⟩ := List.append_of_mem hx
   exact ⟨p₁, p₂, rfl, path_of_append h⟩
 
-/- Loop erasure: every walk contains a path with the same ends as a subsequence. -/
-private theorem walk_exists_path (h : G.IsWalkBetween u v w) :
+/-- Every directed walk contains a simple path with the same endpoints as a sublist. -/
+theorem IsWalkBetween.exists_isPathBetween_sublist (h : G.IsWalkBetween u v w) :
     ∃ p, G.IsPathBetween u v p ∧ p <+ w := by
   induction w generalizing u with
   | nil => exact absurd rfl (walk_ne_nil h)
@@ -407,7 +407,7 @@ private theorem walk_exists_path (h : G.IsWalkBetween u v w) :
 private theorem reaches_exists_path (h : Relation.ReflTransGen G.Adj u v) :
     ∃ p, G.IsPathBetween u v p := by
   obtain ⟨w, hw⟩ := reflTransGen_iff_exists_isWalkBetween.1 h
-  obtain ⟨p, hp, -⟩ := walk_exists_path hw
+  obtain ⟨p, hp, -⟩ := IsWalkBetween.exists_isPathBetween_sublist hw
   exact ⟨p, hp⟩
 
 private theorem walk_pairwise_reaches (hw : G.IsWalkBetween u v w) :
@@ -482,7 +482,7 @@ private theorem sDom_of_before {p₁ p₂ : List V} {x y : V}
   obtain ⟨p₃, p₄, rfl⟩ := List.append_of_mem hy
   have e : p₁ ++ x :: (p₃ ++ y :: p₄) = (p₁ ++ x :: p₃) ++ y :: p₄ := by simp
   have hsuf := (walk_of_append (e ▸ hp.1)).2
-  obtain ⟨r, hr, hrs⟩ := walk_exists_path (walk_append hq.1 hsuf)
+  obtain ⟨r, hr, hrs⟩ := IsWalkBetween.exists_isPathBetween_sublist (walk_append hq.1 hsuf)
   have hxr : x ∈ q ++ p₄ := hrs.subset (hx r hr)
   rcases List.mem_append.1 hxr with h | h
   · exact hxq h
@@ -780,8 +780,8 @@ theorem IsSTGraph.extension_sublist (hG : G.IsSTGraph s t) {w : List V}
     (hw : G.IsWalkBetween s t w) (hv : v ∈ w) : G.extension s t v <+ w := by
   classical
   obtain ⟨w₁, w₂, rfl, h₁, h₂⟩ := walk_split hw hv
-  obtain ⟨p, hp, hps⟩ := walk_exists_path h₁
-  obtain ⟨q, hq, hqs⟩ := walk_exists_path h₂
+  obtain ⟨p, hp, hps⟩ := IsWalkBetween.exists_isPathBetween_sublist h₁
+  obtain ⟨q, hq, hqs⟩ := IsWalkBetween.exists_isPathBetween_sublist h₂
   obtain ⟨q', rfl⟩ := List.head?_eq_some_iff.1 hq.1.2.1
   have hT : (G.tDomTreePath t v).tail = q'.filter fun x => decide (G.TDominates t x v) := by
     rw [tDomTreePath_eq_filter hG hq, List.filter_cons_of_pos (by simpa using tDom_refl t v)]
@@ -1017,7 +1017,7 @@ private theorem tDom_tParent_of_immS (hG : G.IsSTGraph s t) (h : G.IsImmSDominat
   obtain ⟨hP, hxP⟩ := not_imp.1 hP
   have hQ : ∀ Q, G.IsWalkBetween u w Q → G.tParent t u ∈ Q := by
     intro Q hQ
-    obtain ⟨R, hR, hRs⟩ := walk_exists_path (walk_append hQ hP.1)
+    obtain ⟨R, hR, hRs⟩ := IsWalkBetween.exists_isPathBetween_sublist (walk_append hQ hP.1)
     rcases List.mem_append.1 (hRs.subset (hxu.2.1 R hR)) with h' | h'
     · exact h'
     · exact absurd (List.mem_of_mem_tail h') hxP
@@ -1079,7 +1079,7 @@ private theorem eq_domT_of_ancestor (hG : G.IsSTGraph s t) {k : ℕ}
         exact walk_head_mem hP.1
       obtain ⟨S, hS⟩ := reaches_exists_path (hG.reaches_from_source w)
       obtain ⟨S₁, S₂, rfl, -, hS₂⟩ := path_split hS (hw.2.1 S hS)
-      obtain ⟨R, hR, hRs⟩ := walk_exists_path (walk_append hS₂.1 hP.1)
+      obtain ⟨R, hR, hRs⟩ := IsWalkBetween.exists_isPathBetween_sublist (walk_append hS₂.1 hP.1)
       rcases List.mem_append.1 (hRs.subset (hvu R hR)) with h' | h'
       · exact absurd ((suffix_sub S₁ S₂ u).subset h') (not_mem_of_sDom hwv hwv' hS)
       · exact List.mem_of_mem_tail h'
@@ -1090,7 +1090,7 @@ private theorem eq_domT_of_ancestor (hG : G.IsSTGraph s t) {k : ℕ}
         exact hvu P hP
       obtain ⟨P₁, P₂, rfl, hP₁, -⟩ := path_split hP (hvu P hP)
       obtain ⟨Q, hQ⟩ := reaches_exists_path (hG.reaches_from_source u)
-      obtain ⟨R, hR, hRs⟩ := walk_exists_path (walk_append hQ.1 hP₁.1)
+      obtain ⟨R, hR, hRs⟩ := IsWalkBetween.exists_isPathBetween_sublist (walk_append hQ.1 hP₁.1)
       rcases List.mem_append.1 (hRs.subset (hwv R hR)) with h' | h'
       · exact absurd h' (not_mem_of_sDom hw.2.1 hw.1 hQ)
       · exact (prefix_sub P₁ P₂ v).subset (List.mem_of_mem_tail h')

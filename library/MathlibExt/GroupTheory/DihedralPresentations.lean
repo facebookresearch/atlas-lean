@@ -307,16 +307,19 @@ private lemma normalForms_injective : Function.Injective
     have hc : (i.val : ZMod n) = (j.val : ZMod n) := by simpa only [neg_neg] using hn
     exact congrArg Sum.inr (cast_injective hc)
 
-/-- For `n ≥ 3`, the rotation–reflection isomorphism sends `a` to `r 1` and `b` to `sr 0`,
-and the two-reflection isomorphism sends `x` to `sr 0` and `y` to `sr 1`. The `2n`
+/-- For any natural number `n`, the rotation–reflection isomorphism sends `a` to `r 1` and `b` to
+`sr 0`, and the two-reflection isomorphism sends `x` to `sr 0` and `y` to `sr 1`. The `2n`
 representatives `a^i` and `a^i * b` for `0 ≤ i < n` are pairwise distinct in the first
 presented group, expressed by a single injection from `Fin n ⊕ Fin n`.
+
+Milne and Löh state these presentations for `n ≥ 3`; the statement for every `n : ℕ` is proved
+here.
 
 See J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), v4.01,
 Example 2.9 (PDF p. 36). For the first presentation, see also Clara Löh,
 [*Geometric Group Theory*](https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf),
 Example 1.2.20 (PDF p. 33). -/
-public theorem presentations (_hn : 3 ≤ n) :
+public theorem presentations :
     rotationReflectionEquiv n aₙ = r 1 ∧ rotationReflectionEquiv n bₙ = sr 0 ∧
     reflectionEquiv n xₙ = sr 0 ∧ reflectionEquiv n yₙ = sr 1 ∧
     Function.Injective

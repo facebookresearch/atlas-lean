@@ -71,13 +71,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted coveringIntegerProgramming_mem_NP :
     coveringIntegerProgrammingDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to COVERING INTEGER PROGRAMMING.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM COVERING INTEGER PROGRAMMING;
-Srinivasan (1999); Karp (1972). -/
-public theorem_wanted satDec_polyManyOneRed_coveringIntegerProgramming :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec coveringIntegerProgrammingDec
-
 end MetaMathlibExt.Complexity.NPComplete.CoveringIntegerProgramming

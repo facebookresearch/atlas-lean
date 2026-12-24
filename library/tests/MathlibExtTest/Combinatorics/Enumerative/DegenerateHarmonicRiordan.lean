@@ -40,7 +40,7 @@ example (α : ℝ) (n : ℕ) : generalizedDegenerateHarmonic 0 α n = 0 := by
 -- At rank zero and index two, only the middle term of the convolution contributes.
 example {lam α : ℝ} (hlam : 0 < lam) (hα : 0 < α) :
     ∑ k ∈ Finset.range 3, degenerateHarmonicRank lam α k 1 = (1 / α) ^ 2 := by
-  rw [degenerateHarmonicRank_succ_partial_sum hlam hα 2 0]
+  rw [degenerateHarmonicRank_succ_partial_sum 2 0]
   norm_num [Finset.sum_range_succ, degenerateHarmonicRank_zero_right,
     generalizedDegenerateHarmonic_zero, harmonic_one hlam.ne' hα.ne', pow_two]
 

@@ -433,7 +433,7 @@ lemma ocd_edgeProductW_psiExt (hiota : Function.Injective iota)
   rw [← Finset.prod_filter_mul_prod_filter_not Gout.edgeFinset
     (fun e => e ∈ Set.range (ocd_innerEdge iota))]
   congr 1
-  · rw [← ocd_innerEdge_image_edgeFinset hiota hadjm,
+  · rw [← ocd_innerEdge_image_edgeFinset hadjm,
       Finset.prod_image
         (fun a _ b _ h => ocd_innerEdge_injective iota hiota h)]
     refine Finset.prod_congr rfl (fun e he => ?_)

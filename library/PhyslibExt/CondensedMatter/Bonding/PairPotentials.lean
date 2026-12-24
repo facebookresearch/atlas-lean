@@ -143,7 +143,7 @@ private lemma lj_upow_twelve (σ r₀ : ℝ) (hσ : 0 < σ)
 /-- Lennard-Jones energy at its minimum: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
 potential `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has `φ(r₀) = -ε`. -/
 
-lemma lennardJones_eq_at_min (ε σ r₀ : ℝ) (hε : 0 < ε) (hσ : 0 < σ)
+lemma lennardJones_eq_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
     (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
     4 * ε * ((σ / r₀) ^ 12 - (σ / r₀) ^ 6) = -ε := by
   rw [lj_upow_twelve σ r₀ hσ hr₀, lj_upow_six σ r₀ hσ hr₀]
@@ -166,7 +166,7 @@ private lemma lj_hasDerivAt (ε σ r : ℝ) (hr : r ≠ 0) :
 /-- Lennard-Jones equilibrium condition: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
 potential `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has `φ'(r₀) = 0`. -/
 
-lemma lennardJones_deriv_at_min (ε σ r₀ : ℝ) (hε : 0 < ε) (hσ : 0 < σ)
+lemma lennardJones_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
     (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
     HasDerivAt (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6)) 0 r₀ := by
   have hr0 : r₀ ≠ 0 := ne_of_gt (lj_r0_pos σ r₀ hσ hr₀)
@@ -194,7 +194,7 @@ private lemma lj_term_hasDerivAt (σ r : ℝ) (hr : r ≠ 0) (c : ℝ) (k : ℕ)
 /-- Lennard-Jones stiffness: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the potential
 `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has bond stiffness `S₀ = φ''(r₀) = 72 ε / (2^(1/3) σ²)`. -/
 
-lemma lennardJones_second_deriv_at_min (ε σ r₀ : ℝ) (hε : 0 < ε) (hσ : 0 < σ)
+lemma lennardJones_second_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
     (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
     HasDerivAt (deriv (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6)))
       (72 * ε / (Real.rpow 2 (1 / 3) * σ ^ 2)) r₀ := by
@@ -280,7 +280,7 @@ noncomputable def bondModulusEstimate (S₀ r₀ : ℝ) : ℝ := S₀ / r₀
 /-- For `ε > 0` and `σ > 0`, the bond-model estimate at the Lennard-Jones stiffness
 `S₀ = 72 ε / (2^(1/3) σ²)` and spacing `r₀ = 2^(1/6) σ` equals `72 ε / (√2 σ³)`. -/
 
-lemma bondModulusEstimate_lennardJones (ε σ : ℝ) (hε : 0 < ε) (hσ : 0 < σ) :
+lemma bondModulusEstimate_lennardJones (ε σ : ℝ) (hσ : 0 < σ) :
     bondModulusEstimate (72 * ε / (Real.rpow 2 (1 / 3) * σ ^ 2)) (Real.rpow 2 (1 / 6) * σ) =
       72 * ε / (Real.sqrt 2 * σ ^ 3) := by
   have hBA : Real.rpow 2 (1 / 3) * Real.rpow 2 (1 / 6) = Real.sqrt 2 := by

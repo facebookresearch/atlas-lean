@@ -55,17 +55,15 @@ private theorem scaled_fibonacciP (p k : ℕ) (hp : 1 ≤ p) (m : ℕ) :
       omega
 
 /-- **Generalized Leonardo $p$-numbers in terms of Fibonacci $p$-numbers.** For all natural
-numbers $p$, $k$ and $n$ with $p \ge 1$ and $k \ge 1$, the generalized Leonardo $p$-number
+numbers $p$, $k$ and $n$ with $p \ge 1$ (Kuhapatanakul and Ruankong state $k \ge 1$; extending
+to $k = 0$ is derived here), the generalized Leonardo $p$-number
 $\mathcal{L}_{p,k}(n)$ and the Fibonacci $p$-number $F_p(n+1)$ satisfy
 $\mathcal{L}_{p,k}(n) = (k+1)F_p(n+1) - k$.
 
 Source: "On Generalized Leonardo `p`-Numbers", Journal
 of Integer Sequences 27 (2024), Article 24.4.6, Theorem 2. -/
-theorem leonardoPK_eq (p k n : ℕ) (hp : 1 ≤ p)
-    (hk : 1 ≤ k) :
+theorem leonardoPK_eq (p k n : ℕ) (hp : 1 ≤ p) :
     leonardoPK p k n = ((k : ℤ) + 1) * (MetaMathlibExt.fibonacciP p (n + 1) : ℤ) - (k : ℤ) := by
-  -- Positivity of k is part of the published statement, not needed by the recurrence proof.
-  have _ := hk
   rw [scaled_fibonacciP p k hp n, add_sub_cancel_right]
 
 /-- **Sums of $p+1$ consecutive Fibonacci $p$-numbers.** Let $p \ge 1$ and $n \ge 1$ be natural

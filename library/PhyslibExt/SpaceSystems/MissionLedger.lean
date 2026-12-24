@@ -52,9 +52,10 @@ two burns compose through their remaining fractions,
 `(1 - fuel ve d₁) (1 - fuel ve d₂) = 1 - fuel ve (d₁ + d₂)`, and a burn from mass `a` to mass
 `b ≤ a` consumes `1 - b / a`. Under them the burns consume `fuel ve (cost)`, which the net change
 would understate, and a cost within a budget consumes at most the budget's fuel, for every `ve`
-since that cost is a sum of norms; at a positive exhaust speed the remaining mass fraction over the
-burns of admissible stage masses is `1 - fuel ve (cost)`, with the nonnegative cost of the stage
-increments. Equal exhaust speed is required for the composition. These are fuel and resource
+since that cost is a sum of norms; for any real exhaust speed `ve` the remaining mass fraction
+over the burns of admissible stage masses is `1 - fuel ve (cost)` (with nonnegative stage
+increments when `ve > 0`). Equal exhaust speed is required for the composition. These are fuel
+and resource
 statements only: no trajectory and no transfer optimality.
 
 ## ii. Key results
@@ -388,16 +389,14 @@ lemma fuel_burnCost {E : Type*} [SeminormedAddCommGroup E] {fuel : ℝ → ℝ �
   rw [hc]
   exact hmono hB
 
-/-- **Fuel consumption of actual stage masses.** At a positive exhaust speed `ve`, for a
+/-- **Fuel consumption of actual stage masses.** At any real exhaust speed `ve`, for a
 consumed-fraction functional that consumes nothing on a zero burn, composes burns at `ve`, and
 consumes `1 - b / a` on the ideal increment `ve log (a / b)` of a burn from mass `a` to mass
 `b ≤ a`, the remaining mass fraction over the burns of admissible stage masses is
-`1 - fuel ve (cost)`, the cost being the sum of the stage increments, each nonnegative
-(`stageIncrement_nonneg`); jettisoned masses enter no factor. The identity does not use the sign
-of `ve`, which restricts the statement to burn costs: at a negative `ve` the premises can hold
-while every increment is negative. -/
+`1 - fuel ve (cost)`, the cost being the sum of the stage increments; jettisoned masses enter
+no factor. -/
 lemma stage_remaining_fraction {fuel : ℝ → ℝ → ℝ} {ve : ℝ} {m₀ m₁ : ℕ → ℝ} {n : ℕ}
-    (_hve : 0 < ve) (hzero : fuel ve 0 = 0)
+    (hzero : fuel ve 0 = 0)
     (hcomp : ∀ d₁ d₂, (1 - fuel ve d₁) * (1 - fuel ve d₂) = 1 - fuel ve (d₁ + d₂))
     (hburn : ∀ a b, 0 < b → b ≤ a → 1 - fuel ve (ve * Real.log (a / b)) = b / a)
     (hst : AdmissibleStageMasses m₀ m₁ n) :

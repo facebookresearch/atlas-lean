@@ -24,6 +24,11 @@ The source's claims beyond the statement above. Remark 29 (p. 7) explains that n
 
 - [Entailment in TEL◯ coincides with derivability](entailment-iff-derivable.md)
 - [From future TEL◯-TBoxes to unary conjunctive grammars](future-tbox-to-unary-conjunctive-grammar.md)
+- [The length of a power of a word](../../../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/varieties-and-algebraic-characterizations/eilenberg-varieties-pseudovarieties-and-sch-tzen/length-to-list-pow.md)
+
+## Informally uses
+
+- [Binary length and powers of two](../../../../../SetTheory/number-systems/binary-length-and-powers-of-two.md)
 
 ## Expansion
 

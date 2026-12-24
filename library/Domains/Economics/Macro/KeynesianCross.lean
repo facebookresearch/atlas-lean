@@ -41,9 +41,8 @@ def IsKeynesianEquilibrium (c A Y : ℝ) : Prop :=
 Keynesian-cross equilibrium condition, then `Y = A / (1 - c)`. The multiplier is
 `1 / (1 - c)`: each unit of autonomous expenditure supports `1 / (1 - c)` units of output.
 This solves a scalar linear equation with field algebra; it is not a new fixed-point theorem. -/
-theorem keynesianCross_solution {c A Y : ℝ} (hc : 0 ≤ c) (hc1 : c < 1)
+theorem keynesianCross_solution {c A Y : ℝ} (hc1 : c < 1)
     (h : IsKeynesianEquilibrium c A Y) : Y = A / (1 - c) := by
-  have _hc := hc
   unfold IsKeynesianEquilibrium at h
   have hne : (1 : ℝ) - c ≠ 0 := sub_ne_zero.mpr (ne_of_gt hc1)
   field_simp
@@ -52,10 +51,9 @@ theorem keynesianCross_solution {c A Y : ℝ} (hc : 0 ≤ c) (hc1 : c < 1)
 /-- **Multiplier form (MA06.T01).** For `0 ≤ c < 1`, two equilibria with the same `c` differ by
 the multiplier
 times the change in autonomous expenditure: `Y₂ - Y₁ = (A₂ - A₁) / (1 - c)`. -/
-theorem keynesianCross_multiplier {c A₁ A₂ Y₁ Y₂ : ℝ} (hc : 0 ≤ c) (hc1 : c < 1)
+theorem keynesianCross_multiplier {c A₁ A₂ Y₁ Y₂ : ℝ} (hc1 : c < 1)
     (h₁ : IsKeynesianEquilibrium c A₁ Y₁) (h₂ : IsKeynesianEquilibrium c A₂ Y₂) :
     Y₂ - Y₁ = (A₂ - A₁) / (1 - c) := by
-  have _hc := hc
   unfold IsKeynesianEquilibrium at h₁ h₂
   have hne : (1 : ℝ) - c ≠ 0 := sub_ne_zero.mpr (ne_of_gt hc1)
   field_simp

@@ -60,10 +60,6 @@ private noncomputable def varyingAlbedo : BudykoSellersModel :=
     (fun _ _ h => min_le_min_left _ (max_le_max_left _ (by linarith)))
 
 -- A nonconstant albedo changes the slope, even though the parameters C, S, A and B are unchanged.
-private theorem varying_eq : varyingAlbedo.IsEquilibrium 0 := by
-  norm_num [varyingAlbedo, model, clipped, BudykoSellersModel.IsEquilibrium,
-    BudykoSellersModel.netFlux, BudykoSellersModel.meanSolarInput]
-
 example : deriv varyingAlbedo.netFlux 0 = -1 / 2 := by
   let f : ℝ → ℝ := fun t => 1 / 2 - t / 4
   have hc : Continuous f := continuous_const.sub (continuous_id.div_const 4)
@@ -77,7 +73,7 @@ example : deriv varyingAlbedo.netFlux 0 = -1 / 2 := by
     simpa only [id_eq] using ((hasDerivAt_id (0 : ℝ)).div_const 4).const_sub (1 / 2)
   have hcl := hd.congr_of_eventuallyEq hagree
   have hα : DifferentiableAt ℝ varyingAlbedo.albedo 0 := hcl.differentiableAt
-  have hs := (varyingAlbedo.equilibrium_feedback varying_eq hα).1.deriv
+  have hs := (varyingAlbedo.equilibrium_feedback hα).1.deriv
   change deriv varyingAlbedo.netFlux 0 =
     -varyingAlbedo.meanSolarInput * deriv clipped 0 - 1 at hs
   rw [hcl.deriv] at hs

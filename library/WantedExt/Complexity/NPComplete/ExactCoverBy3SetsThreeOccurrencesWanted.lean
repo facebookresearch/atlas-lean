@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ExactCoverBy3SetsThreeOccurrencesDefs
+public import CSLibExt.Complexity.NPComplete.ExactCoverBy3SetsThreeOccurrencesMemNP
 
 @[expose] public section
 
@@ -62,15 +63,13 @@ NP-completeness is split into the two statements that `WantedExt/README.md` ("Sp
 NP-completeness proof") describes: membership of `exactCoverBy3SetsThreeOccurrencesDec` in
 `Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
 to `exactCoverBy3SetsThreeOccurrencesDec` from SAT (`Cslib.CookLevin.satDec`), which is already
-proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
-turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
-membership into NP-completeness.
+proved NP-complete. This module states the reduction; membership,
+`exactCoverBy3SetsThreeOccurrences_mem_NP`, is proved in
+`CSLibExt.Complexity.NPComplete.ExactCoverBy3SetsThreeOccurrencesMemNP`.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction
+into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
-
-/-- **EXACT COVER BY 3-SETS with at most three occurrences per element belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted exactCoverBy3SetsThreeOccurrences_mem_NP :
-    exactCoverBy3SetsThreeOccurrencesDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to EXACT COVER BY 3-SETS with at most three occurrences per element.** The
 reduction is polynomial-time and preserves the decision on every bit string.

@@ -15,7 +15,7 @@ Reference-free measures of genome-assembly accuracy and completeness computed fr
 - [The phred scale](quality-value-eq-coe-iff.md)
 - [QV `30` is accuracy `99.9%`](quality-value-eq-thirty-iff.md)
 - [QV `40` is accuracy `99.99%`](quality-value-eq-forty-iff.md)
-- [Reliable Threshold spec](reliable-threshold-spec.md)
+- [The least natural number satisfying a decidable predicate satisfies the predicate](reliable-threshold-spec.md)
 - [Kmer Histogram le of lt reliable Threshold](kmer-histogram-le-of-lt-reliable-thresho.md)
 - [Some read `k`-mer is reliable](reliable-kmers-nonempty.md)
 - [Completeness mem Icc](completeness-mem-icc.md)

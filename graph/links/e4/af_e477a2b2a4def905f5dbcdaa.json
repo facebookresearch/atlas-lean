@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/evolution-of-latency-under-superinfection/equal-latency-neutral.md"}], "id": "af_e477a2b2a4def905f5dbcdaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.Epidemiology.LatencySuperinfection.Parameters.equal_latency_neutral"}}]}

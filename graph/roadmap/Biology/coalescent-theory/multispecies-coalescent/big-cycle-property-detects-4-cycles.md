@@ -20,7 +20,8 @@ Let $N^+$ be a metric rooted level-1 network on $X$ under the network multispeci
 ## Proof depends on
 
 - [Quartet concordance factors depend only on the unrooted quartet network](quartet-concordance-factors-depend-only-on-the-unrooted-quartet-network.md)
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](network-multispecies-coalescent-fixed-network-ge.md)
+- [Gene-tree topology weights under independent inheritance](fixed-network-coalescent/network-gene-tree-weight.md)
+- [Two lineages at one reticulation](fixed-network-coalescent/two-lineages-at-one-reticulation.md)
 
 ## Expansion
 

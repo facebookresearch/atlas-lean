@@ -83,11 +83,6 @@ noncomputable def bc67_contractedLattice (ω : ConfigSpace (Sym2 (Site d))) (L :
 
 /-! ## B. Results -/
 
-lemma bc67_contractedLattice_adj (ω : ConfigSpace (Sym2 (Site d))) (L : ℕ) (y a b : Site d) :
-    (bc67_contractedLattice ω L y).Adj a b ↔
-      (openSubgraph d (removeSites (bc61_boxAround d L y) ω)).Adj a b :=
-  Iff.rfl
-
 lemma bc67_Gn_deletion_eq_removeSites (ω : ConfigSpace (Sym2 (Site d))) (L : ℕ) (y a b : Site d) :
     (bc67_contractedLattice ω L y).Reachable a b ↔
       Connected d (removeSites (bc61_boxAround d L y) ω) a b :=

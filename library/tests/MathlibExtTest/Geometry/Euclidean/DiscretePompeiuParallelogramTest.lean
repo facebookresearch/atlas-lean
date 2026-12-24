@@ -20,8 +20,7 @@ private theorem translatedUnitSquare (f : ℂ → ℂ)
       f (x + u) + f (x + u * 2) + f (x + u * (1 + Complex.I)) +
         f (x + u * (2 + Complex.I)) = 0) :
     ∀ z : ℂ, f z = 0 := by
-  have hpar : (1 : ℂ).re * Complex.I.im - (1 : ℂ).im * Complex.I.re ≠ 0 := by simp
-  apply Complex.parallelogram_discrete_pompeiu 1 1 Complex.I hpar f
+  apply Complex.parallelogram_discrete_pompeiu 1 1 Complex.I f
   simpa only [mul_one, one_add_one_eq_two] using hf
 
 -- The cancellation hypothesis is satisfiable for this square.

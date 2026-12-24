@@ -284,10 +284,6 @@ noncomputable def pullFrequencies [NeZero k] (n : ℕ) : Kernel (History k n) (F
   if n = 0 then Kernel.const _ (Measure.dirac 0)
   else (Kernel.const _ Measure.count).withDensity fun h i ↦ (pullCount i h : ℝ≥0∞) / n
 
-theorem pullFrequencies_zero [NeZero k] (h : History k 0) :
-    pullFrequencies 0 h = Measure.dirac 0 := by
-  simp [pullFrequencies]
-
 private theorem pullFrequencies_apply_of_ne_zero [NeZero k] {n : ℕ} (hn : n ≠ 0)
     (h : History k n) (s : Finset (Fin k)) :
     pullFrequencies n h s = ∑ i ∈ s, (pullCount i h : ℝ≥0∞) / n := by

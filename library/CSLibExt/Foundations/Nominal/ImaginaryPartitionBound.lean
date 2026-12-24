@@ -57,44 +57,6 @@ section Splits
 variable {G Imag X : Type*} [Group G] [MulAction G Imag] [DecidableEq Imag]
   [MulAction G X] [DclNominalSet G Imag X]
 
-private theorem nat_le_of_two_pow_le_mul_pow_dcl {a d k n : ℕ}
-    (h : 2 ^ n ≤ 2 ^ a * (d * n + 1) ^ k) :
-    n ≤ 2 * (a + 2 * k * (d + 1) * k) := by
-  by_cases hk : k = 0
-  · subst k
-    simp only [pow_zero, mul_one] at h
-    have hle := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp h
-    omega
-  · let q : ℕ := n / (2 * k)
-    have h2kq_le : 2 * k * q ≤ n := Nat.mul_div_le n (2 * k)
-    have hn_lt : n < 2 * k * (q + 1) := by
-      have hmod : n % (2 * k) < 2 * k := Nat.mod_lt n (by omega)
-      have hdiv : 2 * k * q + n % (2 * k) = n := Nat.div_add_mod n (2 * k)
-      have hmul : 2 * k * (q + 1) = 2 * k * q + 2 * k := Nat.mul_succ _ _
-      omega
-    have hbase : d * n + 1 ≤ (2 * k * (d + 1)) * 2 ^ q := by
-      have h1 : d * n + 1 ≤ (d + 1) * (n + 1) := by nlinarith
-      calc d * n + 1 ≤ (d + 1) * (n + 1) := h1
-        _ ≤ (d + 1) * (2 * k * (q + 1)) := Nat.mul_le_mul_left (d + 1) hn_lt
-        _ = (2 * k * (d + 1)) * (q + 1) := by ring
-        _ ≤ (2 * k * (d + 1)) * 2 ^ q := Nat.mul_le_mul_left _ Nat.lt_two_pow_self
-    have hpow : (d * n + 1) ^ k ≤ (2 * k * (d + 1)) ^ k * 2 ^ (k * q) := by
-      calc (d * n + 1) ^ k ≤ ((2 * k * (d + 1)) * 2 ^ q) ^ k := Nat.pow_le_pow_left hbase k
-        _ = (2 * k * (d + 1)) ^ k * (2 ^ q) ^ k := mul_pow _ _ _
-        _ = (2 * k * (d + 1)) ^ k * 2 ^ (k * q) := by rw [← pow_mul, mul_comm q k]
-    let b := 2 * k * (d + 1)
-    have hb : b ≤ 2 ^ b := Nat.lt_two_pow_self.le
-    have hle : 2 ^ n ≤ 2 ^ (a + b * k + k * q) := by
-      calc 2 ^ n ≤ 2 ^ a * (d * n + 1) ^ k := h
-        _ ≤ 2 ^ a * (b ^ k * 2 ^ (k * q)) := Nat.mul_le_mul_left _ hpow
-        _ ≤ 2 ^ a * ((2 ^ b) ^ k * 2 ^ (k * q)) :=
-            Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hb _))
-        _ = _ := by rw [← pow_mul, ← mul_assoc, ← pow_add, ← pow_add]
-    have hexp := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hle
-    have h2 : 2 * (k * q) ≤ n := by simpa only [Nat.mul_assoc] using h2kq_le
-    change n ≤ 2 * (a + b * k)
-    omega
-
 /-- **Partition bound over `DclSystem`** (building on Klin, Lasota and Toruńczyk, FoSSaCS 2021):
 for a `DclNominalSet` `X` over `(G, Imag)` with `[DecidableEq Imag]` and a `G`-invariant family `ℱ`
 of `DclFSSet`s with at most `l` orbits under `G` and `(sys.dclSupp F).card ≤ d` for all `F ∈ ℱ`,
@@ -264,7 +226,7 @@ theorem card_le_of_isFinitePartition (sys : DclSystem G Imag)
       _ ≤ dclSplitOrbitBound sys.univBound l d *
             (d * P.card + 1) ^ splitSupportBound (2 * d) l d :=
           Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.succ_le_succ hScard) _)
-  exact nat_le_of_two_pow_le_mul_pow_dcl h2pow
+  exact nat_le_of_two_pow_le_mul_pow h2pow
 
 @[simp]
 theorem dclPartitionSizeBound_ofPerm (Atom : Type*) [Infinite Atom] [DecidableEq Atom] (l d : ℕ) :

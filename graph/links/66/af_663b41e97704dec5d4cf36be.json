@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-distances-consensus-and-supertrees/maximum-parsimony-distance.md"}], "id": "af_663b41e97704dec5d4cf36be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Phylogenetics.ParsimonySplits.maximumParsimonyDistance"}}]}

@@ -24,6 +24,7 @@ so they form a Cauchy sequence, which converges by completeness; continuity of $
 - [Summable mixed composition bound](summable-mixed-composition-bound.md): controls independently varying parameters in each block.
 - [Distance to a fixed point from one displacement](distance-to-a-fixed-point-from-one-displacement.md): distance estimate for comparing fixed points.
 - [Continuity from comparison at one fixed point](continuity-from-comparison-at-one-fixed-point.md): uniform contraction principle and its parameter estimate.
+- [Error bounds for iteration with varying parameters](error-bounds-for-iteration-with-varying-parameters.md): one-step and accumulated errors relative to the limiting fixed point.
 - [Iteration with a convergent parameter sequence](iteration-with-a-convergent-parameter-sequence.md): iteration while the parameter converges.
 - [The fixed point of a contracting iterate](the-fixed-point-of-a-contracting-iterate.md): identifies the fixed point of an iterate.
 - [Contracting blocks with independent parameters](contracting-blocks-with-independent-parameters.md): continuity of finite compositions.

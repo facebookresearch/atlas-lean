@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/stochastic-cell-biology-transport-and-inference/maximal-current.md"}], "id": "af_5e07656d041e56ed59f76982", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MFALK.MotorDensity.maximal_current"}}]}

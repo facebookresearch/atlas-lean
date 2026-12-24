@@ -104,11 +104,7 @@ example : (Matrix.of ![row p₀, row p₂, row p₁, row !₂[1, 1]]).det = -8 :
 
 -- Client: a positive determinant implies the lifted center is below the plane.
 example : z !₂[1, 1] < height !₂[1, 1] := by
-  have hs : (!₂[1, 1] : Plane) ∉ Set.range triangle.points := by
-    rintro ⟨i, hi⟩
-    have h₀ := congrArg (fun u : Plane => u 0) hi
-    fin_cases i <;> norm_num [triangle] at h₀
-  obtain ⟨_, hbelow, hdet⟩ := inside_circumcircle_iff_below_paraboloid_plane triangle !₂[1, 1] hs
+  obtain ⟨_, hbelow, hdet⟩ := inside_circumcircle_iff_below_paraboloid_plane triangle !₂[1, 1]
   apply (hbelow height height_interpolates).mp
   refine (hdet ?_).mpr ?_
   · norm_num [triangle, cross_apply]

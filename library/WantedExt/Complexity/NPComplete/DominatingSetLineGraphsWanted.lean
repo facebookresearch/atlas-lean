@@ -58,11 +58,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **DOMINATING SET belongs to NP for line graphs.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted dominatingSetLineGraphs_mem_NP :
-    dominatingSetLineGraphsDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to DOMINATING SET for line graphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 

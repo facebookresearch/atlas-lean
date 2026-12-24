@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /-
 Ported from fairinternal/formal-math at `e4e4de3e175eab51e689706fcab2456068d90482`.
 
-Original formalization by Adam Kiezun, with contributions by Metamate
+Original formalization by Adam Kiezun, with further contributions
 (consolidation commit `f204b2a6`, PR #9859); ported with attribution.
 -/
 

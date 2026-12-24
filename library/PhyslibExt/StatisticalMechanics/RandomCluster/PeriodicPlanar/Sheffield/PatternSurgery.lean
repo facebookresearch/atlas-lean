@@ -147,15 +147,6 @@ lemma exists_primal_dual_open_iff_disjoint
       exact D.setPattern_primalDualOpenPattern_dual
         primal dual hcompat omega he
 
-lemma setPattern_primalDualOpenPattern_of_not_mem
-    (D : PeriodicPlanarDualPair P Pdual)
-    (primal : Finset (Sym2 V)) (dual : Finset (Sym2 W))
-    (omega : ConfigSpace (Sym2 V)) {e : Sym2 V}
-    (he : e ∉ D.primalDualPatternSupport primal dual) :
-    setPattern (D.primalDualPatternSupport primal dual)
-        (D.primalDualOpenPattern primal dual) omega e = omega e := by
-  exact setPattern_of_not_mem (D.primalDualOpenPattern primal dual) he omega
-
 /-! ## B. Rerouting walks around modified edges -/
 
 lemma setPattern_primalDualOpenPattern_preserves_walks

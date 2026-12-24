@@ -14,7 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.SatVerifierSpec
 import Mathlib.Data.List.Perm.Subperm
@@ -117,7 +117,7 @@ private theorem polyCity : IsPolyTime fun s => city (firstFrame s) (afterFrame s
 
 /-! ### Reading the matrix -/
 
-private theorem decode_at {α : Type} [BitstringEncoding α] {d : α}
+public theorem decode_at {α : Type} [BitstringEncoding α] {d : α}
     (hd : bitDecode [] = some d) {x : List Bool} {xs : List α}
     (hx : bitDecode x = some xs) (a : List Bool) :
     bitDecode (frameAt a x) = some (xs.getD (decodeNat a) d) := by

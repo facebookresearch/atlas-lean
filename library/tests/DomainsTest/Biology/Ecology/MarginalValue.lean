@@ -84,7 +84,7 @@ private lemma twoPatch_rate_at_one :
 example (t : Bool → ℝ) (ht : ∀ b, 0 ≤ t b) :
     intakeRate twoWeights (fun _ => mmGain) 1 t ≤ 1 / 4 := by
   rw [← twoPatch_rate_at_one]
-  refine isMaxOn_of_deriv_eq twoWeights twoWeights_pos twoWeights_sum (fun _ => mmGain)
+  refine isMaxOn_of_deriv_eq twoWeights twoWeights_pos (fun _ => mmGain)
     mmGain_isGainFamily 1 zero_lt_one (fun _ => 1) (fun _ => zero_lt_one) ?_ t ht
   intro _
   rw [twoPatch_rate_at_one, (mmGain_hasDerivAt zero_lt_one).deriv]
@@ -93,7 +93,7 @@ example (t : Bool → ℝ) (ht : ∀ b, 0 ≤ t b) :
 -- Edge case at boundary `t = (0, 0)`: intake rate is `0 ≤ 1 / 4`.
 example : intakeRate twoWeights (fun _ => mmGain) 1 (fun _ => 0) ≤ 1 / 4 := by
   rw [← twoPatch_rate_at_one]
-  refine isMaxOn_of_deriv_eq twoWeights twoWeights_pos twoWeights_sum (fun _ => mmGain)
+  refine isMaxOn_of_deriv_eq twoWeights twoWeights_pos (fun _ => mmGain)
     mmGain_isGainFamily 1 zero_lt_one (fun _ => 1) (fun _ => zero_lt_one) ?_
     (fun _ => 0) (fun _ => le_rfl)
   intro _
@@ -105,19 +105,19 @@ example : deriv mmGain 1 = 1 / 4 := by
   have hmax : ∀ t : Bool → ℝ, (∀ b, 0 ≤ t b) →
       intakeRate twoWeights (fun _ => mmGain) 1 t ≤
         intakeRate twoWeights (fun _ => mmGain) 1 (fun _ => 1) := by
-    refine isMaxOn_of_deriv_eq twoWeights twoWeights_pos twoWeights_sum (fun _ => mmGain)
+    refine isMaxOn_of_deriv_eq twoWeights twoWeights_pos (fun _ => mmGain)
       mmGain_isGainFamily 1 zero_lt_one (fun _ => 1) (fun _ => zero_lt_one) ?_
     intro _
     rw [twoPatch_rate_at_one, (mmGain_hasDerivAt zero_lt_one).deriv]
     norm_num
   rw [← twoPatch_rate_at_one]
-  exact deriv_eq_intakeRate_of_isMaxOn twoWeights twoWeights_pos twoWeights_sum (fun _ => mmGain)
+  exact deriv_eq_intakeRate_of_isMaxOn twoWeights twoWeights_pos (fun _ => mmGain)
     mmGain_isGainFamily 1 zero_lt_one (fun _ => 1) (fun _ => zero_lt_one) hmax true
 
 -- Uniqueness: any nonnegative allocation attaining intake rate `1 / 4` equals `(1, 1)`.
 example (t : Bool → ℝ) (ht : ∀ b, 0 ≤ t b)
     (heq : intakeRate twoWeights (fun _ => mmGain) 1 t = 1 / 4) : t = fun _ => 1 := by
-  refine eq_of_intakeRate_eq twoWeights twoWeights_pos twoWeights_sum (fun _ => mmGain)
+  refine eq_of_intakeRate_eq twoWeights twoWeights_pos (fun _ => mmGain)
     mmGain_isGainFamily (fun _ => mmGain_strictConcaveOn) 1 zero_lt_one (fun _ => 1)
     (fun _ => zero_lt_one) ?_ t ht (heq.trans twoPatch_rate_at_one.symm)
   intro _

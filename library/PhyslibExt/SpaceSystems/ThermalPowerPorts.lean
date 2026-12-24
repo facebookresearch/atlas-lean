@@ -867,7 +867,7 @@ theorem glued_continuous {C Krad : ℝ} {m : ℕ} {τ : ℕ → ℝ}
 the fundamental theorem of calculus applied to the piecewise
 solution. -/
 theorem glued_integral_on_piece {C Krad : ℝ} (hC : 0 < C) {m : ℕ}
-    {τ : ℕ → ℝ} (hτ : StrictMono τ) {Q : ℕ → ℝ} {T : ℝ → ℝ}
+    {τ : ℕ → ℝ} {Q : ℕ → ℝ} {T : ℝ → ℝ}
     (hcont : ∀ j : ℕ, j < m →
       ContinuousOn T (Set.Icc (τ j) (τ (j + 1))))
     (hode : ∀ j : ℕ, j < m → ∀ t : ℝ, t ∈ Set.Ioo (τ j) (τ (j + 1)) →
@@ -875,7 +875,6 @@ theorem glued_integral_on_piece {C Krad : ℝ} (hC : 0 < C) {m : ℕ}
     {j : ℕ} (hj : j < m) {t : ℝ} (ht : t ∈ Set.Icc (τ j) (τ (j + 1))) :
     T t - T (τ j) =
       ∫ s in τ j..t, radiatorRate C Krad (Q j) (T s) := by
-  have _ := hτ
   have _ : C ≠ 0 := ne_of_gt hC
   have hTpiece : ContinuousOn T (Set.Icc (τ j) (τ (j + 1))) := hcont j hj
   have hpow : ContinuousOn (fun s => (T s) ^ 4) (Set.Icc (τ j) (τ (j + 1))) :=
@@ -1091,6 +1090,6 @@ lemma batteryHeat_glued {C Krad ηc ηd : ℝ} (hC : 0 < C) {m : ℕ} {τ : ℕ 
   constructor
   · exact glued_continuous hτ hcont hode
   · intro j hj t ht
-    exact glued_integral_on_piece hC hτ hcont hode hj ht
+    exact glued_integral_on_piece hC hcont hode hj ht
 
 end ThermalPowerPorts

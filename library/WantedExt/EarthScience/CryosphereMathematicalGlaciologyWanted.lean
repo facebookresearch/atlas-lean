@@ -14,13 +14,12 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Constructions.Pi
-public import Mathlib.MeasureTheory.Function.EssSup
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Cryosphere and mathematical glaciology
 
-Formal target statements for four results on the standard continuum models of glacier and
+Formal target statements for three results on the standard continuum models of glacier and
 ice-sheet flow:
 
 1. **Schoof's marine ice-sheet instability theorem** (Schoof 2007): steady grounding lines of
@@ -31,9 +30,7 @@ ice-sheet flow:
 2. **Vialov–Nye–Halfar shallow-ice profiles** (Nye 1952; Vialov 1958; Halfar 1981; Bueler et
    al. 2005): the explicit Vialov steady profile, the Nye perfectly plastic profile, and the
    Halfar self-similar spreading solution of the isothermal shallow-ice equation.
-3. **Iken's bound** (Iken 1981; Schoof 2005): with water-filled cavities, the mean basal drag
-   over a periodic bed is at most `N tan β_max`.
-4. **Röthlisberger's channel equilibrium** (Röthlisberger 1972): a melting and creep-closing
+3. **Röthlisberger's channel equilibrium** (Röthlisberger 1972): a melting and creep-closing
    subglacial channel has a unique steady state, whose effective pressure increases with
    discharge.
 -/
@@ -355,52 +352,6 @@ public theorem_wanted vialov_nye_halfar_shallow_ice_sheet
           (𝓝 x₀) (𝓝 0)) ∧
       H 0 t₀ = H₀ ∧
       (n = 3 → d = 2 → halfarAlpha n (d : ℝ) = 1 / 9 ∧ β = 1 / 18))
-
-/-! ## Iken's bound on basal drag with cavitation -/
-
--- Overburden ice pressure. $p_i = \frac{1}{\ell} \int_0^\ell P(x)\,dx$.
-private def overburdenPressure (ℓ : ℝ) (P : ℝ → ℝ) : ℝ :=
-  (1 / ℓ) * ∫ x in (0 : ℝ)..ℓ, P x
-
--- Mean basal drag. $\tau_b = \frac{1}{\ell} \int_0^\ell P(x)\, s'(x)\,dx$.
-private def meanBasalDrag (ℓ : ℝ) (P s : ℝ → ℝ) : ℝ :=
-  (1 / ℓ) * ∫ x in (0 : ℝ)..ℓ, P x * deriv s x
-
-/-- **Iken's bound on basal drag with cavitation.**
-Let $\ell > 0$ and $p_w \in \mathbb{R}$, and let $b, s, P : \mathbb{R} \to \mathbb{R}$ be the bed,
-the lower ice surface and the normal pressure, with $b$ and $s$ Lipschitz and $\ell$-periodic,
-$b \le s$, $P \ge 0$ and integrable on $[0, \ell]$, $P = p_w$ wherever $b < s$, and $P \ge p_w$
-wherever $s = b$. Let $\tan\beta_{\max}$ be the essential supremum of $b'$ over $\mathbb{R}$, and
-assume $\tan\beta_{\max} > 0$. Put $p_i = \frac{1}{\ell}\int_0^\ell P$ and $N = p_i - p_w$, and
-assume $N \ge 0$. Then the mean basal drag $\tau_b = \frac{1}{\ell}\int_0^\ell P\,s'$ satisfies
-$\tau_b \le N\tan\beta_{\max}$.
-
-Sources:
-- A. Iken, The effect of the subglacial water pressure on the sliding velocity of a glacier in an
-  idealized numerical model, *Journal of Glaciology* 27 (1981), no. 97, pp. 407-421,
-  [DOI:10.3189/s0022143000011448](https://doi.org/10.3189/s0022143000011448), at the derivation of
-  the upper bound on the basal shear stress of a glacier sliding over a bed with water-filled
-  cavities, the effective pressure times the tangent of the steepest stoss-side bed slope, for the
-  bound $\tau_b\leq N\tan\beta_{\max}$ (not read; unverified).
-- C. Schoof, The effect of cavitation on glacier sliding, *Proceedings of the Royal Society A*
-  461 (2005), no. 2055, pp. 609-627,
-  [DOI:10.1098/rspa.2004.1350](https://doi.org/10.1098/rspa.2004.1350), at the formulation of
-  steady frictionless sliding with cavitation over a periodic bed and the section proving that
-  the steady drag obeys Iken's bound at every sliding speed, for the setup, the bound and the
-  last sentence (not read; unverified). -/
-public theorem_wanted iken_bound_subglacial_basal_cavitation
-    (ℓ pw tanβmax : ℝ) (b s P : ℝ → ℝ)
-    (hℓ : 0 < ℓ)
-    (hb : ∃ K, LipschitzWith K b) (hs : ∃ K, LipschitzWith K s)
-    (hbper : Function.Periodic b ℓ) (hsper : Function.Periodic s ℓ)
-    (hsb : ∀ x : ℝ, b x ≤ s x)
-    (htan : tanβmax = essSup (deriv b) volume) (htan_pos : 0 < tanβmax)
-    (hPint : IntervalIntegrable P volume 0 ℓ)
-    (hPnonneg : ∀ x : ℝ, 0 ≤ P x)
-    (hcavity : ∀ x : ℝ, b x < s x → P x = pw)
-    (hcontact : ∀ x : ℝ, s x = b x → pw ≤ P x)
-    (hN : 0 ≤ overburdenPressure ℓ P - pw) :
-    meanBasalDrag ℓ P s ≤ (overburdenPressure ℓ P - pw) * tanβmax
 
 /-! ## Röthlisberger subglacial channel equilibrium -/
 

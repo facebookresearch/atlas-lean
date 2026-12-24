@@ -1,7 +1,7 @@
 # Oesterlé's Proposition 1 c): the bound for $J_3$
 
 With $d$, $h$, $Q_d^{\mathrm{réd}}$, $a(q)$, $M$, $\gamma$, $U$ and the integrals $J_1$, $J_2$, $J_3$ of
-[Oesterlé's (3.4.3)](j-u-star-three-integrals.md), and $\sigma > 1$:
+[Oesterlé's (3.4.3)](j-u-star-three-integrals.md), and $\sigma > 1$ (holding for every integer $d > 4$; dropping the fundamental-discriminant hypothesis on $-d$ is derived here):
 
 $$J_3 \le c_6 \frac{h^2}{\sqrt d}, \qquad c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4M)).$$
 

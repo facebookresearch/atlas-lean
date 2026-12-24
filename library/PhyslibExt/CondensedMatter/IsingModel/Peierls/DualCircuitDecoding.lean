@@ -393,10 +393,6 @@ lemma peierlsContourCircuitData_of_geometryResidue {n ℓ : ℕ}
   obtain ⟨hfin, hconn, j, hj, haxis⟩ := h K hKconn hKlen
   exact ⟨K, hKbox, hKcross, hKlen, hfin, hconn, j, hj, haxis⟩
 
-lemma axisContourDualCircuit_of_geometryResidue {n ℓ : ℕ}
-    (h : ContourGeometryResidue n ℓ) : AxisContourDualCircuit 2 n ℓ :=
-  axisContourDualCircuit_of_circuitData (peierlsContourCircuitData_of_geometryResidue h)
-
 lemma contourSubsetCountBound_of_geometryResidue {n ℓ : ℕ}
     (h : ContourGeometryResidue n ℓ) : ContourSubsetCountBound 2 n ℓ :=
   contourSubsetCountBound_of_circuitData (peierlsContourCircuitData_of_geometryResidue h)

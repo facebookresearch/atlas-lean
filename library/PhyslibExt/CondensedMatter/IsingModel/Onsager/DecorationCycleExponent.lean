@@ -65,83 +65,37 @@ lemma ons_internalPath_unique
     (hqint : ∀ d ∈ q.darts, ons_decInternalAdj d.fst d.snd)
     (hp : p.IsPath) (hq : q.IsPath) :
     p = q := by
-  let pp := p.support.map (fun x ↦ x.2)
-  let qq := q.support.map (fun x ↦ x.2)
-  have hppne : pp ≠ [] := by simp [pp]
-  have hqqne : qq ≠ [] := by simp [qq]
-  have hppchain : List.IsChain (SimpleGraph.pathGraph 4).Adj pp := by
-    apply (ons_support_directions_isChain_portLine p hpint).imp
-    intro x y hxy
-    rw [SimpleGraph.pathGraph_adj]
-    exact hxy
-  have hqqchain : List.IsChain (SimpleGraph.pathGraph 4).Adj qq := by
-    apply (ons_support_directions_isChain_portLine q hqint).imp
-    intro x y hxy
-    rw [SimpleGraph.pathGraph_adj]
-    exact hxy
-  have hpsite := ons_internalWalk_support_site p hpint
-  have hqsite := ons_internalWalk_support_site q hqint
-  have hppnodup : pp.Nodup := by
-    apply hp.support_nodup.map_on
-    intro x hx y hy hxy
-    apply Prod.ext
-    · exact (hpsite x hx).trans (hpsite y hy).symm
-    · exact hxy
-  have hqqnodup : qq.Nodup := by
-    apply hq.support_nodup.map_on
-    intro x hx y hy hxy
-    apply Prod.ext
-    · exact (hqsite x hx).trans (hqsite y hy).symm
-    · exact hxy
-  let ppWalk : (SimpleGraph.pathGraph 4).Walk a b :=
-    (SimpleGraph.Walk.ofSupport pp hppne hppchain).copy
-      (by simp [pp]) (by simp [pp])
-  let qqWalk : (SimpleGraph.pathGraph 4).Walk a b :=
-    (SimpleGraph.Walk.ofSupport qq hqqne hqqchain).copy
-      (by simp [qq]) (by simp [qq])
-  have hppath : ppWalk.IsPath := by
-    rw [SimpleGraph.Walk.isPath_def]
-    simpa [ppWalk] using hppnodup
-  have hqpath : qqWalk.IsPath := by
-    rw [SimpleGraph.Walk.isPath_def]
-    simpa [qqWalk] using hqqnodup
-  have hwalk : ppWalk = qqWalk := by
-    exact congrArg Subtype.val
-      (((SimpleGraph.isAcyclic_pathGraph 4).subsingleton_path _ _).elim
-        ⟨ppWalk, hppath⟩ ⟨qqWalk, hqpath⟩)
-  have hports : pp = qq := by
-    have hs := congrArg SimpleGraph.Walk.support hwalk
-    simpa [ppWalk, qqWalk] using hs
+  -- The port line pulled back to decorated vertices, restricted to the darts at `site`.
+  let H : SimpleGraph (ons_Dart L) := (SimpleGraph.pathGraph 4).comap Prod.snd
+  let S : Set (ons_Dart L) := {x | x.1 = site}
+  have hacyc : (H.induce S).IsAcyclic := by
+    let f : S ↪ Fin 4 := ⟨fun x ↦ x.1.2, fun x y hxy ↦
+      Subtype.ext (Prod.ext (x.2.trans y.2.symm) hxy)⟩
+    exact (SimpleGraph.isAcyclic_pathGraph 4).of_comap f
+  -- An internal walk transfers to `H` and then lifts to `H.induce S`.
+  have hedges : ∀ w : (ons_decGraph L).Walk (site, a) (site, b),
+      (∀ d ∈ w.darts, ons_decInternalAdj d.fst d.snd) → ∀ e ∈ w.edges, e ∈ H.edgeSet := by
+    intro w hwint e he
+    rw [SimpleGraph.Walk.edges_eq_map_darts, List.mem_map] at he
+    obtain ⟨d, hd, rfl⟩ := he
+    show H.Adj d.fst d.snd
+    rw [SimpleGraph.comap_adj, SimpleGraph.pathGraph_adj]
+    exact (hwint d hd).2
+  let liftToSite (w : (ons_decGraph L).Walk (site, a) (site, b))
+      (hwint : ∀ d ∈ w.darts, ons_decInternalAdj d.fst d.snd) :
+      (H.induce S).Walk ⟨(site, a), rfl⟩ ⟨(site, b), rfl⟩ :=
+    (w.transfer H (hedges w hwint)).induce S (by
+      rw [SimpleGraph.Walk.support_transfer]
+      exact ons_internalWalk_support_site w hwint)
+  have hlift : liftToSite p hpint = liftToSite q hqint :=
+    congrArg Subtype.val ((hacyc.subsingleton_path _ _).elim
+      ⟨liftToSite p hpint, by simpa [liftToSite] using hp⟩
+      ⟨liftToSite q hqint, by simpa [liftToSite] using hq⟩)
+  have htransfer : p.transfer H (hedges p hpint) = q.transfer H (hedges q hqint) := by
+    simpa [liftToSite] using
+      congrArg (SimpleGraph.Walk.map (SimpleGraph.Embedding.induce S).toHom) hlift
   apply SimpleGraph.Walk.ext_support
-  calc
-    p.support = pp.map (fun mu ↦ (site, mu)) := by
-      change p.support =
-        (p.support.map (fun x ↦ x.2)).map (fun mu ↦ (site, mu))
-      rw [List.map_map]
-      symm
-      calc
-        p.support.map (fun x ↦ (site, x.2)) =
-            p.support.map id := by
-          apply List.map_congr_left
-          intro x hx
-          apply Prod.ext
-          · exact (hpsite x hx).symm
-          · rfl
-        _ = p.support := List.map_id _
-    _ = qq.map (fun mu ↦ (site, mu)) := by rw [hports]
-    _ = q.support := by
-      change (q.support.map (fun x ↦ x.2)).map
-          (fun mu ↦ (site, mu)) = q.support
-      rw [List.map_map]
-      calc
-        q.support.map (fun x ↦ (site, x.2)) =
-            q.support.map id := by
-          apply List.map_congr_left
-          intro x hx
-          apply Prod.ext
-          · exact (hqsite x hx).symm
-          · rfl
-        _ = q.support := List.map_id _
+  simpa using congrArg SimpleGraph.Walk.support htransfer
 
 lemma ons_decPortChainPath_internal
     (L : ℕ) [Fact (2 < L)] (site : ZMod L × ZMod L)

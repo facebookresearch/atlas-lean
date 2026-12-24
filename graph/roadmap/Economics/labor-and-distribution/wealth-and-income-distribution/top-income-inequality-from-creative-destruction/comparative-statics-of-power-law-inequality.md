@@ -1,11 +1,11 @@
 
 # Comparative statics of power-law inequality
 
-In the [entrepreneur model](entrepreneurs-with-geometric-brownian-productivity.md), with the [optimal effort](optimal-entrepreneurial-effort.md) $e^* = \Omega - \beta(\rho + \delta + \bar\delta)/\varphi > 0$ and the [Pareto exponent](the-stationary-income-distribution-is-pareto.md) $\xi^*$, write
+In the [entrepreneur model](entrepreneurs-with-geometric-brownian-productivity.md), with $\Omega = 1 - \tau$, the [optimal effort](optimal-entrepreneurial-effort.md) $e^* = \Omega - \beta(\rho + \delta + \bar\delta)/\varphi > 0$ and the [Pareto exponent](the-stationary-income-distribution-is-pareto.md) $\xi^*$, write
 
 $$\tilde\mu = \varphi (1 - \tau) - \beta (\rho + \delta + \bar\delta) - \tfrac12 \sigma^2.$$
 
-Then power-law inequality $\eta^* = 1/\xi^*$:
+Then [power-law inequality](../../../not-yet-classified/jones-kim-entrepreneurs/is-power-law-inequality.md) $\eta^* = 1/\xi^*$:
 
 - strictly increases with $\varphi$;
 - strictly decreases with $\tau$, $\beta$, $\delta$ and $\bar\delta$.
@@ -15,6 +15,7 @@ As $\sigma \to 0$ with the other parameters fixed, $\xi^* \to \bar\delta/\mu$, t
 ## Depends on
 
 - [Entrepreneurs with geometric Brownian productivity](entrepreneurs-with-geometric-brownian-productivity.md)
+- [Power-law inequality](../../../not-yet-classified/jones-kim-entrepreneurs/is-power-law-inequality.md)
 - [Optimal entrepreneurial effort](optimal-entrepreneurial-effort.md)
 - [The stationary income distribution is Pareto](the-stationary-income-distribution-is-pareto.md)
 

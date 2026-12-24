@@ -10,15 +10,14 @@ Let $A$ be a commutative ring with identity and let $S$ be a multiplicatively cl
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
 - [The elements integral over a commutative ring form a subalgebra](../../algebraic-integers-ring.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Injectivity of localization at non-zero-divisors](../../../ideals-and-constructions/localization-of-rings-and-modules/injectivity-at-non-zero-divisors.md)
+- [Monic polynomials of fixed degree](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/monic-polynomials-of-fixed-degree/statement.md)
 
 ## Proof depends on
 
 - [A root test for absolute integral closedness](root-test.md)
 - [The elements integral over a commutative ring form a subalgebra](../../algebraic-integers-ring.md)
-
-## Expansion
-
-One still needs the embedding into the localization at regular elements and compatibility of evaluating a monic polynomial with that embedding.
+- [Polynomial evaluation along successive coefficient maps](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lifting-polynomials-through-coefficient-maps/evaluation-along-successive-coefficient-maps.md)
 
 ## Related results
 

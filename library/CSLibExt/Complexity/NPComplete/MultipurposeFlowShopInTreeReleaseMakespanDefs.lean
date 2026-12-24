@@ -15,9 +15,9 @@ public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakes
 /-!
 # MPM FLOW SHOP, IN-TREE, RELEASE DATES (FMPM|intree; r_i; p_ij = 1|C_max): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipurposeFlowShopInTreeReleaseMakespanWanted` use, moved here
-from that module so that their proofs can import them from `CSLibExt`.
+These definitions are shared by the membership proof in
+`MultipurposeFlowShopInTreeReleaseMakespanMemNP` and the reduction from SAT in
+`MultipurposeFlowShopInTreeReleaseMakespanHardness`.
 `MultipurposeOpenShopOutTreeReleaseMakespanDefs` builds on them.
 
 INSTANCE: machines `M_1, …, M_m`; an MPM flow shop with `r ≥ 1` stages and machine sets

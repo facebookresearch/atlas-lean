@@ -28,6 +28,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
 public import WantedExt.Complexity.NPComplete.SteinerTreeWanted
+public import CSLibExt.Complexity.NPComplete.SteinerTreeLineGraphsSatDecPolyManyOneRedSteinerTreeLineGraphs
 
 @[expose] public section
 
@@ -62,43 +63,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP` (`steinerTreeLineGraphs_mem_NP`) and a polynomial-time many-one reduction
-`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
-`satDec_polyManyOneRed_steinerTreeLineGraphs`. `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied
-to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
-`Cslib.Complexity.NPComplete.mk` combines it with membership.
+The polynomial-time many-one reduction is proved and re-exported by the module
+header above; only NP membership remains wanted here.
 -/
-
-/-- Well-formedness of an instance: the parent's (simple weighted edge list, terminals listed
-once and below `n`), every edge weight is 1, the graph is a line graph, `K` is positive, and the
-graph has a vertex. -/
-def WellFormed (i : SteinerTreeInstance) : Prop :=
-  SteinerTree.WellFormed i ∧ (∀ e ∈ i.2.1, e.2.2 = 1) ∧
-    MetaMathlibExt.SimpleGraph.IsLineGraph (SteinerTree.Graph i i.2.1) ∧ 0 < i.2.2.2 ∧
-      0 < i.1
-
-open Classical in
-/-- STEINER TREE IN GRAPHS (unit weights) for line graphs as a decision problem over bitstrings. -/
-noncomputable def steinerTreeLineGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SteinerTreeInstance) x with
-  | some i => decide (WellFormed i ∧ SteinerTreeFeasible i)
-  | none => false
 
 /-- **STEINER TREE IN GRAPHS with unit weights belongs to NP for line graphs.** A yes-instance has
 a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted steinerTreeLineGraphs_mem_NP :
     steinerTreeLineGraphsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to STEINER TREE IN GRAPHS with unit weights for line graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND12]; Johnson, NP-completeness
-column (1985), Table 1; Bodlaender et al. (2021). -/
-public theorem_wanted satDec_polyManyOneRed_steinerTreeLineGraphs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec steinerTreeLineGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeLineGraphs

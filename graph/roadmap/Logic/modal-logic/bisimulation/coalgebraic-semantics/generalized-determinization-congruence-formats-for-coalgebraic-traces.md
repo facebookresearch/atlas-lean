@@ -6,9 +6,11 @@ Given a [set endofunctor](coalgebra-of-a-set-endofunctor.md) and a monad $P$ (fo
 
 ## Depends on
 
+
 - [Coalgebra of a set endofunctor and behavioural equivalence](coalgebra-of-a-set-endofunctor.md)
 - [GSOS rules are natural transformations](gsos-rules-as-natural-transformations.md)
 - [Abstract GSOS: universal semantics and bisimilarity as a congruence](abstract-gsos-bisimilarity-is-a-congruence.md)
+- [Completed traces in the powerset Kleisli category](completed-traces-in-kleisli-powerset.md)
 
 ## Proof depends on
 
@@ -16,7 +18,9 @@ None.
 
 ## Expansion
 
-This node records an open question in bialgebraic operational semantics. A good expansion adds separate settled pages for: coalgebraic trace semantics in order-enriched Kleisli categories (Hasuo, Jacobs, and Sokolova); generalized determinization in Eilenberg–Moore categories; De Simone laws over Kleisli categories and compositionality for classical and almost-surely terminating probabilistic trace semantics (Jourde, Urbat, Goncharov, Tsampas, and Forster, CONCUR 2026); the counterexample showing De Simone rules do not yield $\mathrm{EM}(P)$-morphisms; lax bialgebras for weak bisimilarity and cool formats (Bonchi, Petrişan, Pous, and Rot, CONCUR 2015); and the companion open extensions noted in CONCUR 2026 (non-almost-surely terminating probabilistic / infinite traces, stateful and higher-order trace formats, and fibrational formats for trace distance). This page stays a question until a settling source resolves it.
+The [completed trace map](completed-traces-in-kleisli-powerset.md) covers labelled transition systems with explicit termination; the general Hasuo–Jacobs–Sokolova construction via final coalgebras in order-enriched Kleisli categories remains separate. The [pre-De Simone law](pre-de-simone-law.md) and the [powerset De Simone law](powerset-de-simone-law.md) give the underlying law and its additional naturality condition in the nondeterministic case. The general affine-part condition, the Kleisli congruence theorem, and its applications to classical De Simone rules and almost-surely terminating probabilistic specifications remain separate steps. The [lax bialgebra definition](lax-bialgebra-on-preorders.md) supplies the ordered compatibility condition, not the weak-bisimulation up-to-context result for cool formats.
+
+The Eilenberg–Moore route still calls for separate accounts of generalized determinization and the counterexample showing that De Simone rules need not induce Eilenberg–Moore morphisms. The companion questions concern probabilistic systems without almost-sure termination and infinite traces, stateful and higher-order trace formats, and fibrational formats for trace distance. Neither a congruence format arising via generalized determinization nor an impossibility theorem for that route follows from the Kleisli results.
 
 ## What would settle it
 

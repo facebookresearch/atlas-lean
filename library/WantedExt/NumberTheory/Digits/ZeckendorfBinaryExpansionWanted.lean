@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryRank
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBlockCountRecurrence
 public import MathlibExt.NumberTheory.Digits.ZeckendorfFundamentalSequence
 public import MathlibExt.NumberTheory.Digits.ZeckendorfMaxBlockScaling
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionIsZeckendorfCollectionPeriodic
 public import MathlibExt.NumberTheory.Digits.ZeckendorfPeriodicBlocks
 public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockCount
 public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockLex
@@ -46,6 +47,8 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStar
 
 Statement-only targets from Sungkon Chang, *Distribution of Zeckendorf Expressions*,
 INTEGERS 25 (2025), Article A25 (texts checked against arXiv:2308.12872v1, Lemmas 1.2 and 1.5).
+The theorem `isZeckendorfCollection_periodic` is proved in
+`MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionIsZeckendorfCollectionPeriodic`.
 The theorem `exists_prefix_eq_of_lStar_near` is proved in
 `MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear`.
 The theorem `existsUnique_lStar_fundamentalSequence` is proved in
@@ -100,21 +103,6 @@ Section 2 (arXiv:2308.12872v1, Section 2.2). -/
 public theorem IsZeckendorfCollection.zero_mem {E : Set (ℕ →₀ ℕ)} (h : IsZeckendorfCollection E) :
     0 ∈ E :=
   h.1
-
-/-- **Periodic collections are Zeckendorf collections.** Let $L = (e_1, \dots, e_N)$ be a list of
-natural numbers with $N \ge 2$ and $e_1 \ne 0$, and let $E$ be the periodic Zeckendorf collection
-determined by $L$ (the sums of finitely many $L$-blocks with pairwise disjoint support
-intervals). Index coefficient functions from $1$ and let $\beta^n$ be the basis coefficient
-function with entry $1$ at index $n$. Then $E$ is a Zeckendorf collection, and for every
-$n \ge 2$ the immediate predecessor of $\beta^n$ in $E$ is the maximal $L$-block $\theta^n$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 4 (`integers-2025-A25-thm-4`; arXiv:2308.12872v1, Section 2.2, quoting Chang 2021). -/
-public theorem_wanted isZeckendorfCollection_periodic (L : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) :
-    IsZeckendorfCollection (periodicZeckendorfCollection L) ∧
-      ∀ m, 1 ≤ m → IsImmediatePredecessor (periodicZeckendorfCollection L)
-        (Finsupp.single m 1) (periodicTheta L m)
 
 /-- **The counting function $z$ vanishes for $x \le 0$.** Let $E$ be a set of finitely supported
 coefficient functions and $H$ a sequence of natural numbers, and for real $x$ let $z(x)$ be the

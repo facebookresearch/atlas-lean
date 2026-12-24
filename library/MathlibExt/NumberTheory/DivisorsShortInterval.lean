@@ -263,11 +263,12 @@ public theorem isGreatest_letendreXi {θ η : ℝ} (h₁ : θ ^ 2 ≤ η) (h₂ 
       (by nlinarith) (by linarith) (by linarith)
     rwa [admissible_reflect, letendreXi_reflect hθ] at href
 
-namespace exists_alpha_with_margin
+/-- **Weight bound for Letendre's margin.** Let $\theta$ and $p$ be real numbers in $[0, 1]$, and
+let $\alpha$ and $\beta$ be real numbers with $0 < \alpha\beta \le 1$. Then
+$(\theta(1 - \theta))^2 \le (\theta - p)^2/(\alpha\beta) + p(1 - p)$.
 
-/-- With the relative position `p` fixed, the improvement from shrinking the interval
-has a uniform lower bound coming from the two endpoint values `θ ^ 2` and `(1 - θ) ^ 2`. -/
-private theorem margin_le_weight {θ p α β : ℝ} (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
+Source: derived here. -/
+public theorem letendre_margin_le_weight {θ p α β : ℝ} (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
     (hp : 0 ≤ p) (hp₁ : p ≤ 1) (hαβ : 0 < α * β) (hαβ₁ : α * β ≤ 1) :
     (θ * (1 - θ)) ^ 2 ≤ (θ - p) ^ 2 / (α * β) + p * (1 - p) := by
   have hprod := mul_nonneg hθ (sub_nonneg.mpr hθ₁)
@@ -279,14 +280,22 @@ private theorem margin_le_weight {θ p α β : ℝ} (hθ : 0 ≤ θ) (hθ₁ : �
   nlinarith only [mul_nonneg (sub_nonneg.mpr hp₁) (sub_nonneg.mpr hleft),
     mul_nonneg hp (sub_nonneg.mpr hright), le_div_self (sq_nonneg (θ - p)) hαβ hαβ₁]
 
-/-- Compare the quadratic at the same relative position in intervals of lengths `1 - α`
-and `1 - β`. -/
-private theorem rescale {θ η δ α β : ℝ} (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
+/-- **Rescaling Letendre's quadratic.** Let $\theta$, $\eta$, $\delta$, $\alpha$ and $\beta$ be
+real numbers with $0 \le \theta \le 1$, $\delta \ge 0$, $\alpha > 0$, $0 < \beta \le 1$ and
+$1 + \delta \le \beta / \alpha$, and suppose that $((\theta - t)/\beta)^2 - (\eta - t)/\beta \ge 0$
+for every real number $t$ with $0 \le t \le 1 - \beta$. Then
+$((\theta - t)/\alpha)^2 - (\eta - t)/\alpha \ge (\theta(1 - \theta))^2 \delta$ for every real
+number $t$ with $0 \le t \le 1 - \alpha$.
+
+Source: derived here. -/
+public theorem letendre_margin_le_quadratic_of_le_div {θ η δ α β : ℝ} (hθ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
     (hδ : 0 ≤ δ) (hα : 0 < α) (hβ : 0 < β) (hβ₁ : β ≤ 1) (hratio : 1 + δ ≤ β / α)
     (hbase : ∀ t : ℝ, 0 ≤ t → t ≤ 1 - β →
       0 ≤ ((θ - t) / β) ^ 2 - (η - t) / β)
     {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1 - α) :
     (θ * (1 - θ)) ^ 2 * δ ≤ ((θ - t) / α) ^ 2 - (η - t) / α := by
+  -- Compare the quadratic at the same relative position of `t` in `[0, 1 - α]` and in
+  -- `[0, 1 - β]`, and bound the difference with `letendre_margin_le_weight`.
   obtain ⟨p, hp, hp₁, rfl⟩ : ∃ p : ℝ, 0 ≤ p ∧ p ≤ 1 ∧ t = (1 - α) * p := by
     rcases ht.eq_or_lt with rfl | htpos
     · exact ⟨0, le_rfl, zero_le_one, by simp⟩
@@ -296,7 +305,7 @@ private theorem rescale {θ η δ α β : ℝ} (hθ : 0 ≤ θ) (hθ₁ : θ ≤
   let s := (1 - β) * p
   have hs := hbase s (mul_nonneg (sub_nonneg.mpr hβ₁) hp)
     (mul_le_of_le_one_right (sub_nonneg.mpr hβ₁) hp₁)
-  have hw := margin_le_weight hθ hθ₁ hp hp₁ (mul_pos hα hβ)
+  have hw := letendre_margin_le_weight hθ hθ₁ hp hp₁ (mul_pos hα hβ)
     ((mul_le_of_le_one_left hβ.le (by linarith)).trans hβ₁)
   calc
     (θ * (1 - θ)) ^ 2 * δ ≤
@@ -306,9 +315,6 @@ private theorem rescale {θ η δ α β : ℝ} (hθ : 0 ≤ θ) (hθ₁ : θ ≤
       le_add_of_nonneg_right (mul_nonneg (div_nonneg hβ.le hα.le) hs)
     _ = _ := by dsimp [s]; field_simp; ring
 
-end exists_alpha_with_margin
-
-open exists_alpha_with_margin in
 /-- **Exponents with a margin in Letendre's inequality.** Let $\xi(\theta, \eta)$ denote Letendre's
 saving exponent, and let $\theta$, $\eta$ and $\delta$ be real numbers with $0 \le \delta \le 1$,
 $\eta < \theta < 1$ and $0 < \theta^2 - (\theta(1 - \theta))^2 \delta \le \eta$. Then there is a
@@ -343,7 +349,7 @@ public theorem exists_alpha_with_margin {θ η δ : ℝ}
   · dsimp only [β]
     nlinarith only [mul_nonneg hδ₀ (sub_nonneg.mpr hβ₁), sq_nonneg δ]
   · intro α hα hαA t ht ht₁
-    apply rescale hθ.le h₃.le hδ₀ hα hβ hβ₁ _ _ ht ht₁
+    apply letendre_margin_le_quadratic_of_le_div hθ.le h₃.le hδ₀ hα hβ hβ₁ _ _ ht ht₁
     · exact (le_div_iff₀ hα).2 (by simpa only [mul_comm] using (le_div_iff₀ hd).1 hαA)
     · intro s hs hs₁
       have h := hquad β hβ le_rfl s hs hs₁

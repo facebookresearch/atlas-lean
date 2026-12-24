@@ -55,6 +55,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for the last
   minimum, which is bounded by exhibiting elements $q_j \circ \psi$ that span
   $\operatorname{Hom}_K(A, B) \otimes \mathbb{Q}$
+- [Twice a product is at most the sum of the squares](../../../Algebra/ordered-algebraic-structures/ordered-rings-and-fields/order-compatibility-for-semirings/twice-a-product-and-the-sum-of-squares.md)
 
 ## Sources
 

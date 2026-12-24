@@ -26,6 +26,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceTotalCompletionTimeDefs
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceTotalCompletionTimeSatDecPolyManyOneRedMultipurposeFlowShopPrecedenceTotalCompletionTime
 
 @[expose] public section
 
@@ -70,14 +71,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 certificate checkable in polynomial time. -/
 public theorem_wanted multipurposeFlowShopPrecedenceTotalCompletionTime_mem_NP :
     multipurposeFlowShopPrecedenceTotalCompletionTimeDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to `FMPM|prec; p_ij = 1|ΣC_i`.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Brucker (2007), Chapter 10 and Table 5.3; Lenstra and
-Rinnooy Kan (1978); Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted satDec_polyManyOneRed_multipurposeFlowShopPrecedenceTotalCompletionTime :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multipurposeFlowShopPrecedenceTotalCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceTotalCompletionTime

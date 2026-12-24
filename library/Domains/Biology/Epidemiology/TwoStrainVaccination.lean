@@ -406,29 +406,26 @@ theorem strainOneEq_nonneg (hβ₁ : 0 < β₁) (hγ : 0 < γ) (hν : 0 ≤ ν) 
 
 /-! #### Next-generation numbers -/
 
-theorem strainNumber_zero (hγ : 0 < γ) (x : Fin 4 → ℝ) (hF : 0 ≤ β₁ / N * x 0) :
-    strainNumber β₁ β₂ γ N x 0 = β₁ / N * x 0 / γ := by
-  have h1 : (fun t : ℝ => newInfections β₁ β₂ N x (Pi.single 0 t) 0) =
-      fun t => β₁ / N * x 0 * t := by
+/-- The strain-`i` next-generation number at `x` is `c / γ` when the strain-`i` new-infection
+rate is linear, `t ↦ c t`, in the strain-`i` infectives, with `c ≥ 0` and `γ > 0`. -/
+private theorem strainNumber_of_linear (hγ : 0 < γ) (x : Fin 4 → ℝ) (i : Fin 2) (c : ℝ)
+    (hc : 0 ≤ c) (h : ∀ t : ℝ, newInfections β₁ β₂ N x (Pi.single i t) i = c * t) :
+    strainNumber β₁ β₂ γ N x i = c / γ := by
+  have h1 : (fun t : ℝ => newInfections β₁ β₂ N x (Pi.single i t) i) = fun t => c * t :=
+    funext h
+  have h2 : (fun t : ℝ => transfers γ (Pi.single i t) i) = fun t => γ * t := by
     funext t
-    simp [newInfections]
-  have h2 : (fun t : ℝ => transfers γ (Pi.single 0 t) 0) = fun t => γ * t := by
-    funext t
-    simp [transfers]
+    fin_cases i <;> simp [transfers]
   rw [strainNumber, h1, h2]
-  simpa using SIS.R0_eq hF hγ
+  simpa using SIS.R0_eq hc hγ
+
+theorem strainNumber_zero (hγ : 0 < γ) (x : Fin 4 → ℝ) (hF : 0 ≤ β₁ / N * x 0) :
+    strainNumber β₁ β₂ γ N x 0 = β₁ / N * x 0 / γ :=
+  strainNumber_of_linear hγ x 0 (β₁ / N * x 0) hF fun t => by simp [newInfections]
 
 theorem strainNumber_one (hγ : 0 < γ) (x : Fin 4 → ℝ) (hF : 0 ≤ β₂ / N * (x 0 + x 3)) :
-    strainNumber β₁ β₂ γ N x 1 = β₂ / N * (x 0 + x 3) / γ := by
-  have h1 : (fun t : ℝ => newInfections β₁ β₂ N x (Pi.single 1 t) 1) =
-      fun t => β₂ / N * (x 0 + x 3) * t := by
-    funext t
-    simp [newInfections]
-  have h2 : (fun t : ℝ => transfers γ (Pi.single 1 t) 1) = fun t => γ * t := by
-    funext t
-    simp [transfers]
-  rw [strainNumber, h1, h2]
-  simpa using SIS.R0_eq hF hγ
+    strainNumber β₁ β₂ γ N x 1 = β₂ / N * (x 0 + x 3) / γ :=
+  strainNumber_of_linear hγ x 1 (β₂ / N * (x 0 + x 3)) hF fun t => by simp [newInfections]
 
 private theorem R0_diagonal {a b γ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hγ : 0 < γ) :
     NextGenerationMatrix.R0 (diagonal ![a, b]) (diagonal ![γ, γ]) = max (a / γ) (b / γ) := by

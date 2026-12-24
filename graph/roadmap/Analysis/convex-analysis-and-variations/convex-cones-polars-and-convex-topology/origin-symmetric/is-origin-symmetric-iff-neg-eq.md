@@ -1,3 +1,3 @@
 # Is Origin Symmetric iff neg eq
 
-Origin symmetry is invariance under pointwise negation.
+In a type with a negation, origin symmetry is invariance under pointwise negation.

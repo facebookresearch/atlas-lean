@@ -45,21 +45,34 @@ $\mathbb{A}_F^\times / F^\times$ attached to $E/F$ by class field theory.
 
 ## Expansion
 
-A good expansion has pages for the statements of cyclic base change and automorphic induction, for the
-solvable case, and for the trace formula comparison with its inputs (the twisted trace formula, the
-fundamental lemma for base change, the local base change of representations), citing J. Arthur and
-L. Clozel, *Simple Algebras, Base Change, and the Advanced Theory of the Trace Formula*, Annals of
-Mathematics Studies 120, Princeton University Press, 1989, openly available as no. 30 of Arthur's collected
-works: Chapter 3, (2.1)–(2.4), p. 200, Theorem 3.1, p. 201, Definition 4.1 and Theorem 4.2, p. 202, and Theorem 6.2
-with its construction, pp. 215–217; Chapter 1, §§4, 6 and 7; Chapter 2, Theorems A and B, with the gap at p. 196
-that Arthur points out.
+The [cyclic base change pages](cyclic-base-change/README.md) distinguish three statements in
+Arthur–Clozel, Chapter 3. Theorem 3.1 compares two cuspidal representations over the **same** field
+and does not assume prime degree; the linked page treats unitary cuspidal representations.
+Theorem 4.2 gives weak lifting and descent in prime degree. The pages for Definition 6.1 and
+Theorem 6.2 cover cyclic extensions of number fields of prime degree, where (6.1)–(6.2) specify
+both unramified splitting types. A composite-degree version would also need the intermediate
+splitting rule left to the reader in §6(iii).
 
-It also writes out these steps of its own proof:
+The [twisted trace formula and the fundamental lemma for cyclic base change](twisted-trace-formula-and-fundamental-lemma-for-base-change.md)
+cover the invariant twisted formula, its Paley–Wiener condition and Kottwitz's unit elements.
+The local pages distinguish the [spherical Hecke algebra](cyclic-base-change/spherical-fundamental-lemma.md)
+from [tempered lifting](cyclic-base-change/local-tempered-base-change.md). The comparison pages
+separate the [geometric terms](cyclic-base-change/geometric-comparison.md), including the density gap
+on p. 196, the [spectral terms](cyclic-base-change/spectral-comparison.md) and the
+[discrete identity](cyclic-base-change/discrete-trace-comparison.md). Chapter 3 has separate pages
+for [cuspidal twists](cyclic-base-change/cuspidal-twists.md) and the
+[partial L-function identity](cyclic-base-change/partial-l-functions.md).
 
-- the comparison of the invariant trace formula of $\mathrm{GL}_n$ over $F$ with the $\sigma$-twisted trace formula of $\mathrm{R}_{E/F}\mathrm{GL}_n$, through the matching of twisted orbital integrals by the norm map, the extension of the fundamental lemma from unit elements to spherical Hecke functions with the simple forms of the two trace formulas (Arthur–Clozel, Chapter 1, §4), the local base change lifting (Chapter 1, §§6–7) and the averaging over the twists by powers of $\eta$ (Clozel's ICM report, §2, Theorems 2.1–2.3, Theorem 2.3 being the identity of traces; Arthur, §26, pp. 189–191).
+It remains to separate the solvable tower assertion above from the cyclic theorems. Chapter 3,
+p. 215 uses induction in stages with cyclic total extension. The proof of Proposition 7.2, p. 221,
+iterates Theorem 6.2 starting with a character. Neither passage states the full solvable assertion
+for both maps. A separate statement page needs a source for that assertion in its own right.
 
 ## Depends on
 
+- [Automorphic representations induced from unitary cuspidal data](cyclic-base-change/induced-from-cuspidal.md), for the class of representations on which the two operations act
+- [Weak base change for GLₙ](cyclic-base-change/weak-base-change.md), for the almost-everywhere condition in the cyclic case
+- [Automorphic induction at unramified places in prime degree](cyclic-base-change/automorphic-induction-parameters.md), for the split and inert formulas
 - [Jacquet–Shalika classification of automorphic representations of GLₙ](jacquet-shalika-classification.md), for induced cuspidal (isobaric) representations and their Satake parameters
 - [Global reciprocity law](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for the character $\eta$ attached to $E/F$
 - [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for the Satake parameters of unramified representations, for the description of automorphic induction at the unramified places
@@ -67,12 +80,22 @@ It also writes out these steps of its own proof:
 
 ## Proof depends on
 
+- [Weak lifting and descent in prime degree](cyclic-base-change/weak-lifting-and-descent.md), for the two cuspidal cases and descent of stable representations
+- [Automorphic induction for a cyclic extension of prime degree](cyclic-base-change/cyclic-automorphic-induction.md), for the prime-degree construction from these descents
 - [Rankin–Selberg L-functions for GLₙ × GLₘ](rankin-selberg-l-functions-for-gl-n.md), for the operations on Rankin–Selberg $L$-functions which, with the identity of traces (26.8), establish all the assertions of the theorem, existence included (Arthur, §26, p. 190); not for the comparison of orbital integrals itself
 - [Jacquet–Shalika classification of automorphic representations of GLₙ](jacquet-shalika-classification.md), for the uniqueness of an isobaric sum of unitary cuspidal representations with given Satake parameters at almost all places, which gives the uniqueness of the extended maps; this is not ordinary multiplicity one for cusp forms
 - [The twisted trace formula and the fundamental lemma for cyclic base change of GLₙ](twisted-trace-formula-and-fundamental-lemma-for-base-change.md), for the invariant twisted trace formula, under the twisted trace Paley–Wiener condition that Arthur and Clozel verify in this case (Chapter 1, §7, Proposition 7.1, p. 72), and for Kottwitz's fundamental lemma for unit elements, from which the comparison starts; the gap in the density argument of Arthur and Clozel (p. 196) is filled by Arthur's "A stable trace formula III", Lemma 8.2 (Arthur, §26, p. 191)
 - [Mœglin–Waldspurger classification of the discrete spectrum of GLₙ](moeglin-waldspurger-classification-of-the-discrete-spectrum.md), for the extension of base change, after the Arthur–Clozel theorem, to the representations occurring in the discrete spectrum, not for the Arthur–Clozel theorem itself
 
 ## Sources
+
+- J. Arthur and L. Clozel, *Simple Algebras, Base Change, and the Advanced Theory of the Trace Formula*,
+  Annals of Mathematics Studies 120, Princeton University Press, 1989,
+  <https://www.claymath.org/library/cw/arthur/pdf/30.pdf>, Introduction, pp. viii–xi; Chapter 1,
+  Theorem 4.5, pp. 39–40, (4.4)–(4.7), pp. 43–44, Theorem 6.2, p. 51 and Proposition 7.1, p. 72;
+  Chapter 2, Theorems A and B, pp. 108 and 134, §17, pp. 196–198; Chapter 3, (2.1)–(2.4), p. 200,
+  Theorem 3.1, p. 201, Definition 4.1, Theorem 4.2 and Lemma 4.3, pp. 202–204, Definition 6.1 and
+  Theorem 6.2 with its construction, pp. 214–217, and the proof of Proposition 7.2, p. 221.
 
 - J. Arthur, "An introduction to the trace formula", in *Harmonic Analysis, the Trace Formula, and
   Shimura Varieties*, Clay Math. Proc. 4, American Mathematical Society, 2005, 1–263,

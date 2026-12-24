@@ -1,7 +1,6 @@
 # A polynomial-size receiver has negligible bias toward a chosen coin
 
-Assume a bijective family on binary words has polynomial-size forward circuits and every
-polynomial-size inverter family succeeds only with negligible probability. Then for every
+Assume a family of functions on binary words has the property that every polynomial-size inverter family succeeds only with negligible probability (Arora and Barak assume bijectivity and polynomial-size forward circuits; dropping both hypotheses is derived here). Then for every
 polynomial-size receiver and either target (even chosen separately at each width), its excess
 probability above one half of obtaining that target with an honest sender is negligible. The
 associated parity predictor adds at most one NOT gate; an empty reply is not a successful toss.

@@ -55,10 +55,6 @@ variable {d : ℕ}
 
 /-! ## A. Ray cells -/
 
-lemma bc2_rayCell_distinct_of_ne' {i j : Fin d} (h : i ≠ j) {s t : ℤ} (ht : t ≠ 0) :
-    (hrHD_rayPt i s : Site d) ≠ hrHD_rayPt j t :=
-  (hrHD_rayPt_disjoint_of_ne (Ne.symm h) ht).symm
-
 lemma bc2_rayCell_eq_iff_origin {i j : Fin d} (h : i ≠ j) (s t : ℤ) :
     (hrHD_rayPt i s : Site d) = hrHD_rayPt j t ↔ (s = 0 ∧ t = 0) := by
   constructor

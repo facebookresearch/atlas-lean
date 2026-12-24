@@ -5,23 +5,19 @@ whose version it returns (or the initial version), with the following definition
 
 ## Expansion
 
-A sound expansion has separate pages for:
+1. **Snapshot-isolation timestamps.** Specify transaction start and commit times in the snapshot-isolation model, separately from the commit and abort events of a general multiversion history.
+2. **Comparison with the monoversion image.** Distinguish one-copy serializability from view serializability of the monoversion image. Erasing version labels can change the producing write associated with a read of an older version, and view equivalence also compares final writes.
+3. **Single-version embedding.** Define the embedding that assigns each read to the latest preceding write of its item, using the initial version if there is no such write. Show that view serializability implies one-copy serializability of the embedding, but not conversely: with the initial version of $x$ understood, $r_1[x]\,w_2[x]\,w_1[x]\,c_1\,c_2$ has a one-copy serializable embedding witnessed by $T_1$ before $T_2$, but is not view serializable. Show that the two criteria coincide on embedded histories if the serial witness must also preserve the last writer of each written item.
 
-1. **Commit and abort,** and for snapshot isolation start and commit times, in multiversion histories.
-2. **Monoversion image:** replacing each version by its item.
-3. **One-copy serializability (1SR):** a multiversion history is 1SR if its committed projection is
-   equivalent, that is, has the same operations and the same reads-from relation on versions, to a one-copy
-   serial history: a serial multiversion history in which each transaction reads every item from itself or
-   from the last preceding transaction that writes it. Equivalently, the committed projection has the same
-   reads-from relation as some serial single-version history; final writes are not compared, since no
-   version is overwritten. 1SR is not view serializability of the monoversion image, which can differ when
-   reads see older versions.
-4. **Embedding:** a single-version history embeds as the multiversion history whose version function picks
-   the latest preceding write. If the single-version history is view serializable, its embedding is 1SR. The
-   converse fails because one-copy equivalence ignores final writes: $r_1[x]\,w_2[x]\,w_1[x]\,c_1\,c_2$ embeds
-   as a 1SR history, equivalent to running $T_1$ before $T_2$, but is not view serializable. Requiring in
-   addition that each item's last version in the history be written by the transaction that writes it last
-   in the serial history makes the two notions coincide on embedded histories.
+## Depends on
+
+- [Multiversion histories with commit and abort events](multiversion-history-with-terminal-events.md)
+- [Monoversion image of a multiversion history](monoversion-image.md)
+- [One-copy serializability of multiversion histories](one-copy-serializability.md)
+
+## Proof depends on
+
+- [Serial single-version witnesses for one-copy serializability](one-copy-serializability-single-version.md)
 
 ## Sources
 

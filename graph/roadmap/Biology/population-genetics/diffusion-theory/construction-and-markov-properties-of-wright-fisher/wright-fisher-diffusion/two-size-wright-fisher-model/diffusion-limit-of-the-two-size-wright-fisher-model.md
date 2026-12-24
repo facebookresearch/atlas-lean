@@ -14,6 +14,21 @@ with $B$ a standard Brownian motion.
 
 The sequential sampling is a renewal process: the cost increments are i.i.d., equal to $\vartheta$ with probability $p=\rho_R(x)$ and to $1$ otherwise, with mean $\mu(p)=1-(1-\vartheta)p$, and the generation size is the first passage time $\tau(R)$ of the cost walk above $R$, about $R/\mu(p)$. The new type-0 proportion is the fraction of $\vartheta$-steps among the first $\tau(R)$ steps. Its conditional mean differs from $p$ at order $1/R$ because of the overshoot: the final, stopping step is size-biased towards the larger cost $1$, so the last individual is more likely to be type 1, which produces the drift $-(1-\vartheta)x(1-x)$ that favours large individuals even under neutrality ($\rho\equiv0$). The variance is $p(1-p)/\tau(R)\approx p(1-p)\mu(p)/R$, giving the diffusion coefficient $x(1-x)(1-(1-\vartheta)x)$: smaller individuals are more numerous, so drift is weaker when they are common. The proof needs renewal theorems (distribution of the stopping summand, $L^p$-convergence of $R/\tau(R)$) holding uniformly in $p\in[0,1]$ (Propositions 3.1 and 3.6). In the variant the overshoot step is discarded, removing the bias.
 
+## Depends on
+
+- [Joint law of the next population size and frequency](../generation-law.md)
+- [Drift and Brownian coefficients for both stopping rules](../coefficients.md)
+
+## Proof depends on
+
+- [First passage and overshoot bounds](../first-passage-spec.md)
+- [Last fitting prefix and nonempty population for $R\ge 1$](../last-fit-spec.md)
+- [Mean cost of a draw](../integral-cost.md)
+- [Square of the Brownian coefficient](../coefficients-snd.md)
+- Uniform renewal limits for the stopping summand and for $R/\tau(R)$ in $L^p$.
+- Uniform one-generation moment estimates for both stopping rules.
+- Well-posedness of both limiting diffusions and a diffusion approximation theorem for the rescaled chains.
+
 ## Sources
 
 - G. Alsmeyer, F. Cordero and H. Dopmeyer, "A two-size Wright–Fisher model: asymptotic analysis via uniform renewal theory", Stochastic Processes and their Applications 192 (2026), 104812, <https://doi.org/10.1016/j.spa.2025.104812>. Numbering as in the preprint arXiv:2502.03056v2, <https://arxiv.org/abs/2502.03056v2>: Theorem 2.1, Theorem 2.2, Proposition 3.1, Proposition 3.6, Proposition 4.1.

@@ -74,7 +74,8 @@ theorem roundingChain {V : Type*} [Fintype V] [DecidableEq V] {E : Finset (Finse
   have hS := thresholdSet_isVertexCover hk hrank hx.1
   obtain ⟨hy, hcost⟩ := integral_relaxation hD w
   refine ⟨hS, hL ▸ greedyPrune_subset E L, greedyPrune_isVertexCover (hL ▸ hS),
-    hL ▸ greedyPrune_weight_le E L hw, thresholdSet_weight_le hk hw (fun v => (hx.1.1 v).1), ?_⟩
+    hL ▸ Finset.sum_le_sum_of_subset_of_nonneg (greedyPrune_subset E L) fun v _ _ => hw v,
+    thresholdSet_weight_le hk hw (fun v => (hx.1.1 v).1), ?_⟩
   exact mul_le_mul_of_nonneg_left ((hx.2 _ hy).trans_eq hcost) (Nat.cast_nonneg k)
 
 /-- For finite molecule and contig types with decidable equality, let `E` be the conflicts from

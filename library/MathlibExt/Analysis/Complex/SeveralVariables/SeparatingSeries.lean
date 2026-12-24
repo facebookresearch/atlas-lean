@@ -155,17 +155,15 @@ used.
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (§2.6, proof of Theorem 2.6.3,
 implication (iii) to (i), p. 101; Definition 2.6.1, p. 98; Exercise 2.6.14,
 p. 102)][lebl2026scv]. -/
-@[nolint unusedArguments]
 public theorem exists_separating_series_of_hull_exhaustion {n : ℕ}
-    {U : Set (Fin n → ℂ)} (hU : IsPseudoconvexDomain n U) (hU_ne : U ≠ Set.univ)
+    {U : Set (Fin n → ℂ)} (hU : IsPseudoconvexDomain n U)
     (K : ℕ → Set (Fin n → ℂ)) (hK_nonempty : ∀ j ≥ 1, (K j).Nonempty)
     (hK_compact : ∀ j ≥ 1, IsCompact (K j)) (hK_sub : ∀ j ≥ 1, K j ⊆ U)
     (hK_hull : ∀ j ≥ 1, {z ∈ U | ∀ h : (Fin n → ℂ) → ℂ, DifferentiableOn ℂ h U →
       ‖h z‖ ≤ sSup ((fun w ↦ ‖h w‖) '' K j)} = K j)
     (hK_strict : ∀ j ≥ 1, K j ⊂ K (j + 1))
     (hK_exhaust : ∀ L ⊆ U, IsCompact L → ∃ j ≥ 1, L ⊆ K j)
-    (p : ℕ → Fin n → ℂ) (hp_one : p 1 ∈ K 1) (hp : ∀ j ≥ 2, p j ∈ K j \ K (j - 1))
-    (q : Fin n → ℂ) (hq : q ∈ frontier U) (hpq : Tendsto p atTop (𝓝 q)) :
+    (p : ℕ → Fin n → ℂ) (hp_one : p 1 ∈ K 1) (hp : ∀ j ≥ 2, p j ∈ K j \ K (j - 1)) :
     ∃ f : ℕ → (Fin n → ℂ) → ℂ, (∀ j ≥ 1, DifferentiableOn ℂ (f j) U) ∧ f 1 = 1 ∧
       (∀ j : ℕ, 2 ≤ j → supNormOn (f j) (K (j - 1)) ≤ (2⁻¹ : ℝ≥0∞) ^ j ∧
         (j : ℝ) + ‖∑ k ∈ Finset.Ico 1 j, f k (p j)‖ ≤ ‖f j (p j)‖) ∧

@@ -11,6 +11,7 @@ Localizations of commutative rings at submonoids, at prime ideals and away from 
 - [Rational numerator and denominator conventions agree up to sign](rational-numerator-and-denominator-conventions-a/README.md)
 - [Localization at a prime ideal](localization-at-a-prime-ideal/README.md)
 - [Standard open immersions of semiring algebras](standard-open-immersions-of-semiring-algebras/README.md)
+- [Injectivity of localization at non-zero-divisors](injectivity-at-non-zero-divisors.md)
 - [Localization at non-zero-divisors preserves ring cardinality](localization-at-non-zero-divisors-preserves-ring/README.md)
 - [Inversion identifies the denominator image with its inverse submonoid](inversion-identifies-the-denominator-image-with/README.md)
 - [Elements made invertible by localization](elements-made-invertible-by-localization/README.md)

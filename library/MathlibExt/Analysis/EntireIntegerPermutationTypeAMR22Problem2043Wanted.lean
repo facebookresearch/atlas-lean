@@ -83,57 +83,54 @@ private theorem f_add_int_mul_six (z : ℂ) (q : ℤ) : f (z + 6 * q) = f z + 6 
   rw [h, Complex.cos_add_int_mul_two_pi]
   ring
 
-private theorem f_zero : f 0 = -2 := by
+/-- Linden's function at a real point `x`, given the value `c` of the real cosine
+`cos (π (x - 2) / 3)`: `f x = x + 4 c`. -/
+private theorem f_ofReal (x c : ℝ) (hc : Real.cos (Real.pi * (x - 2) / 3) = c) :
+    f x = ((x + 4 * c : ℝ) : ℂ) := by
   unfold f
-  have h : (↑Real.pi * ((0 : ℂ) - 2) / 3 : ℂ) = ((Real.pi * ((0 : ℝ) - 2) / 3 : ℝ) : ℂ) := by
-    push_cast; ring
+  rw [← hc]
+  push_cast
+  ring
+
+private theorem f_zero : f 0 = -2 := by
   have hc : Real.cos (Real.pi * ((0 : ℝ) - 2) / 3) = -1 / 2 := by
     have : Real.pi * ((0 : ℝ) - 2) / 3 = -(Real.pi - Real.pi / 3) := by ring
     rw [this, Real.cos_neg, Real.cos_pi_sub, Real.cos_pi_div_three]; norm_num
-  rw [h, ← Complex.ofReal_cos, hc]; push_cast; ring
+  convert f_ofReal 0 (-1 / 2) hc using 1
+  norm_num
 
 private theorem f_one : f 1 = 3 := by
-  unfold f
-  have h : (↑Real.pi * ((1 : ℂ) - 2) / 3 : ℂ) = ((Real.pi * ((1 : ℝ) - 2) / 3 : ℝ) : ℂ) := by
-    push_cast; ring
   have hc : Real.cos (Real.pi * ((1 : ℝ) - 2) / 3) = 1 / 2 := by
     have : Real.pi * ((1 : ℝ) - 2) / 3 = -(Real.pi / 3) := by ring
     rw [this, Real.cos_neg, Real.cos_pi_div_three]
-  rw [h, ← Complex.ofReal_cos, hc]; push_cast; ring
+  convert f_ofReal 1 (1 / 2) hc using 1
+  norm_num
 
 private theorem f_two : f 2 = 6 := by
-  unfold f
-  have h : (↑Real.pi * ((2 : ℂ) - 2) / 3 : ℂ) = ((Real.pi * ((2 : ℝ) - 2) / 3 : ℝ) : ℂ) := by
-    push_cast; ring
   have hc : Real.cos (Real.pi * ((2 : ℝ) - 2) / 3) = 1 := by simp
-  rw [h, ← Complex.ofReal_cos, hc]; push_cast; ring
+  convert f_ofReal 2 1 hc using 1
+  norm_num
 
 private theorem f_three : f 3 = 5 := by
-  unfold f
-  have h : (↑Real.pi * ((3 : ℂ) - 2) / 3 : ℂ) = ((Real.pi * ((3 : ℝ) - 2) / 3 : ℝ) : ℂ) := by
-    push_cast; ring
   have hc : Real.cos (Real.pi * ((3 : ℝ) - 2) / 3) = 1 / 2 := by
     have : Real.pi * ((3 : ℝ) - 2) / 3 = Real.pi / 3 := by ring
     rw [this, Real.cos_pi_div_three]
-  rw [h, ← Complex.ofReal_cos, hc]; push_cast; ring
+  convert f_ofReal 3 (1 / 2) hc using 1
+  norm_num
 
 private theorem f_four : f 4 = 2 := by
-  unfold f
-  have h : (↑Real.pi * ((4 : ℂ) - 2) / 3 : ℂ) = ((Real.pi * ((4 : ℝ) - 2) / 3 : ℝ) : ℂ) := by
-    push_cast; ring
   have hc : Real.cos (Real.pi * ((4 : ℝ) - 2) / 3) = -1 / 2 := by
     have : Real.pi * ((4 : ℝ) - 2) / 3 = Real.pi - Real.pi / 3 := by ring
     rw [this, Real.cos_pi_sub, Real.cos_pi_div_three]; norm_num
-  rw [h, ← Complex.ofReal_cos, hc]; push_cast; ring
+  convert f_ofReal 4 (-1 / 2) hc using 1
+  norm_num
 
 private theorem f_five : f 5 = 1 := by
-  unfold f
-  have h : (↑Real.pi * ((5 : ℂ) - 2) / 3 : ℂ) = ((Real.pi * ((5 : ℝ) - 2) / 3 : ℝ) : ℂ) := by
-    push_cast; ring
   have hc : Real.cos (Real.pi * ((5 : ℝ) - 2) / 3) = -1 := by
     have : Real.pi * ((5 : ℝ) - 2) / 3 = Real.pi := by ring
     rw [this, Real.cos_pi]
-  rw [h, ← Complex.ofReal_cos, hc]; push_cast; ring
+  convert f_ofReal 5 (-1) hc using 1
+  norm_num
 
 private theorem f_small (r : ℤ) (h0 : 0 ≤ r) (h6 : r < 6) : f (r : ℂ) = ((g r : ℤ) : ℂ) := by
   have hr : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 4 ∨ r = 5 := by omega
@@ -165,29 +162,27 @@ private theorem g_injective : Function.Injective g := by
   unfold g at h
   split_ifs at h <;> omega
 
-private theorem g_surjective (t : ℤ) : ∃ n : ℤ, g n = t := by
+/-- Every integer `t` is a value `g n`, and the preimage `n` can be taken positive when `t` is
+positive. -/
+private theorem g_surjective_with_pos_preimage (t : ℤ) : ∃ n : ℤ, g n = t ∧ (1 ≤ t → 1 ≤ n) := by
   have hr : t % 6 = 0 ∨ t % 6 = 1 ∨ t % 6 = 2 ∨ t % 6 = 3 ∨ t % 6 = 4 ∨ t % 6 = 5 := by omega
   rcases hr with h | h | h | h | h | h
-  · exact ⟨t - 4, by unfold g; split_ifs <;> omega⟩
-  · exact ⟨t + 4, by unfold g; split_ifs <;> omega⟩
-  · exact ⟨t + 2, by unfold g; split_ifs <;> omega⟩
-  · exact ⟨t - 2, by unfold g; split_ifs <;> omega⟩
-  · exact ⟨t + 2, by unfold g; split_ifs <;> omega⟩
-  · exact ⟨t - 2, by unfold g; split_ifs <;> omega⟩
+  · exact ⟨t - 4, by unfold g; split_ifs <;> omega, by omega⟩
+  · exact ⟨t + 4, by unfold g; split_ifs <;> omega, by omega⟩
+  · exact ⟨t + 2, by unfold g; split_ifs <;> omega, by omega⟩
+  · exact ⟨t - 2, by unfold g; split_ifs <;> omega, by omega⟩
+  · exact ⟨t + 2, by unfold g; split_ifs <;> omega, by omega⟩
+  · exact ⟨t - 2, by unfold g; split_ifs <;> omega, by omega⟩
+
+private theorem g_surjective (t : ℤ) : ∃ n : ℤ, g n = t :=
+  (g_surjective_with_pos_preimage t).imp fun _ h => h.1
 
 private theorem g_pos (n : ℤ) (h : 1 ≤ n) : 1 ≤ g n := by
   unfold g
   split_ifs <;> omega
 
-private theorem g_surjective_pos (t : ℤ) (ht : 1 ≤ t) : ∃ n : ℤ, 1 ≤ n ∧ g n = t := by
-  have hr : t % 6 = 0 ∨ t % 6 = 1 ∨ t % 6 = 2 ∨ t % 6 = 3 ∨ t % 6 = 4 ∨ t % 6 = 5 := by omega
-  rcases hr with h | h | h | h | h | h
-  · exact ⟨t - 4, by omega, by unfold g; split_ifs <;> omega⟩
-  · exact ⟨t + 4, by omega, by unfold g; split_ifs <;> omega⟩
-  · exact ⟨t + 2, by omega, by unfold g; split_ifs <;> omega⟩
-  · exact ⟨t - 2, by omega, by unfold g; split_ifs <;> omega⟩
-  · exact ⟨t + 2, by omega, by unfold g; split_ifs <;> omega⟩
-  · exact ⟨t - 2, by omega, by unfold g; split_ifs <;> omega⟩
+private theorem g_surjective_pos (t : ℤ) (ht : 1 ≤ t) : ∃ n : ℤ, 1 ≤ n ∧ g n = t :=
+  (g_surjective_with_pos_preimage t).imp fun _ h => ⟨h.2 ht, h.1⟩
 
 private theorem transcendental : Complex.IsTranscendental f := by
   rintro ⟨p, hp⟩

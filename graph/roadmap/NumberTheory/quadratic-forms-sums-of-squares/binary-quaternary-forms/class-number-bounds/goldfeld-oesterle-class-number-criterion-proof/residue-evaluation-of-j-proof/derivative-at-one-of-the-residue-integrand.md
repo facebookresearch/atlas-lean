@@ -1,7 +1,6 @@
 # The derivative at $1$ of the residue numerator
 
-Let $-d$ be the discriminant of an imaginary quadratic field, with $d > 4$
-([fundamental imaginary quadratic discriminant](../../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)), and let $M$, $\gamma(s) = M^s \Gamma(s)^2$, $\Psi$ and, for real $U$, $G(U, s)$ be as in
+Let $d > 4$ be an integer (dropping the fundamental-discriminant hypothesis on $-d$ is derived here), and let $M$, $\gamma(s) = M^s \Gamma(s)^2$, $\Psi$ and, for real $U$, $G(U, s)$ be as in
 [Oesterlé's fundamental identity](../../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), and suppose that the holomorphic extension of $\Psi$ has a simple
 zero at $s = 1$: $\Psi(s) = (s - 1)\Psi_1(s)$ with $\Psi_1$ holomorphic at $1$ and $\Psi_1(1) \ne 0$. Put
 $\varphi = \gamma \Psi_1$, $c_1 = \varphi(1) = M \Psi_1(1)$, $c_2 = \varphi'(1)/\varphi(1)$ and

@@ -15,8 +15,8 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -58,10 +58,10 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 /-! ### The check on decoded instances -/
 
 -- An entry of the grid: the index of a tile and its number of quarter turns.
-private abbrev Entry := ℕ × ℕ
+public abbrev Entry := ℕ × ℕ
 
 -- The certificate: the rows of the grid, from the top, each from the left.
-private abbrev Certificate := List (List Entry)
+public abbrev Certificate := List (List Entry)
 
 -- The tile `a` turned `t` quarter turns; a number of turns of at least `3` counts as `3`.
 private def rot (t : ℕ) (a : ℕ × ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ × ℕ :=
@@ -96,7 +96,7 @@ private def rowsOk (T : List (ℕ × ℕ × ℕ × ℕ)) (r r' : List Entry) : B
   decide (r' = []) || (decide (r.length = r'.length) && (r.zip r').all fun q => vOk T q.1 q.2)
 
 -- The tile indices of a grid, row by row.
-private def indices (G : Certificate) : List ℕ := G.flatten.map Prod.fst
+@[expose] public def indices (G : Certificate) : List ℕ := G.flatten.map Prod.fst
 
 -- The check of a grid `G` against a decoded instance `(T, h, w)`.
 private def check (i : EdgeMatchingPuzzleInstance) (G : Certificate) : Bool :=
@@ -326,7 +326,7 @@ private theorem sidesOf_decode {a : List Bool} {t : ℕ × ℕ × ℕ × ℕ}
     Option.some.inj h₄]
 
 -- A raw tile turned a quarter turn.
-private def rotateRaw (a : List Bool) : List Bool :=
+@[expose] public def rotateRaw (a : List Bool) : List Bool :=
   delimit (afterFrame (afterFrame (afterFrame a))) ++ (delimit (firstFrame a) ++
     (delimit (firstFrame (afterFrame a)) ++ firstFrame (afterFrame (afterFrame a))))
 
@@ -335,11 +335,11 @@ private theorem sidesOf_rotateRaw (a : List Bool) :
   simp [sidesOf, rotateRaw, rotate]
 
 -- Two raw natural numbers with the same value.
-private def natEqB (a b : List Bool) : Bool := decide (decodeNat a = decodeNat b)
+@[expose] public def natEqB (a b : List Bool) : Bool := decide (decodeNat a = decodeNat b)
 
 -- A raw tile turned by the value `t` of a raw number of quarter turns; a value of at least `3`
 -- counts as `3`.
-private def rotRaw (t a : List Bool) : List Bool :=
+@[expose] public def rotRaw (t a : List Bool) : List Bool :=
   if natEqB t [] then a else if natEqB t [true] then rotateRaw a
     else if natEqB t [false, true] then rotateRaw (rotateRaw a)
       else rotateRaw (rotateRaw (rotateRaw a))
@@ -354,7 +354,7 @@ private theorem sidesOf_rotRaw (t a : List Bool) :
 
 -- A raw list that decodes is the concatenation of the frames of raw payloads, one for each
 -- element.
-private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
+public theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
     (h : bitDecode r = some as) :
     ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
       List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
@@ -378,7 +378,7 @@ private theorem sidesOf_frameAt {T : List Bool} {ts : List (ℕ × ℕ × ℕ ×
 
 -- The raw tile of a raw entry `e = δ(j) t`: the frame `j` of the raw tiles `T`, turned by the
 -- value of `t`.
-private def tileRaw (T e : List Bool) : List Bool :=
+@[expose] public def tileRaw (T e : List Bool) : List Bool :=
   rotRaw (afterFrame e) (frameAt (firstFrame e) T)
 
 private theorem sidesOf_tileRaw {T e : List Bool} {ts : List (ℕ × ℕ × ℕ × ℕ)} {a : Entry}
@@ -432,7 +432,7 @@ private def idxFinish : Bool × Bool × Option Bool → List Bool
   | (_, _, l) => if l = some false then [true] else []
 
 -- The canonical codes of the tile indices of a raw grid, one frame each, row by row.
-private def idxCodes (g : List Bool) : List Bool :=
+public def idxCodes (g : List Bool) : List Bool :=
   FrameMap.frameMap idxStep idxFinish (false, false, none) (unframeBits g)
 
 -- The check on a raw instance `x` and a raw grid `g`.
@@ -601,7 +601,7 @@ private theorem scan_idxStep_entry {p : List Bool} {a : Entry} (h : bitDecode p 
   | none => simp [idxFinish, FramedCNF.normalizeNat, hl]
   | some c => cases c <;> simp [idxFinish, FramedCNF.normalizeNat, hl]
 
-private theorem idxCodes_eq {g : List Bool} {G : Certificate} (h : bitDecode g = some G) :
+public theorem idxCodes_eq {g : List Bool} {G : Certificate} (h : bitDecode g = some G) :
     idxCodes g = bitEncode (indices G) := by
   obtain ⟨L, hL, hf⟩ := unframe_grid h
   rw [idxCodes, hL, FrameMap.frameMap_frames]
@@ -612,7 +612,7 @@ private theorem idxCodes_eq {g : List Bool} {G : Certificate} (h : bitDecode g =
   | nil => rfl
   | cons ha _ ih => simp [scan_idxStep_entry ha, ih]
 
-private theorem countCheck_codes (js : List ℕ) :
+public theorem countCheck_codes (js : List ℕ) :
     FrameCount.countCheck false (bitEncode js) [true, true] =
       js.all fun j => decide (¬ 2 ≤ js.count j) := by
   have hinj : Function.Injective encodeNat := Function.LeftInverse.injective decode_encodeNat
@@ -679,11 +679,11 @@ private theorem polyRotRaw {t a : List Bool → List Bool} (ht : IsPolyTime t)
       (polyIte (polyNatEq ht (polyConst [false, true])) (polyRotateRaw (polyRotateRaw ha))
         (polyRotateRaw (polyRotateRaw (polyRotateRaw ha)))))
 
-private theorem polyTileRaw {T e : List Bool → List Bool} (hT : IsPolyTime T)
+public theorem polyTileRaw {T e : List Bool → List Bool} (hT : IsPolyTime T)
     (he : IsPolyTime e) : IsPolyTime fun s => tileRaw (T s) (e s) :=
   polyRotRaw (he.comp polyAfterFrame) (polyFrameAt (he.comp polyFirstFrame) hT)
 
-private theorem polyIdxCodes : IsPolyTime idxCodes :=
+public theorem polyIdxCodes : IsPolyTime idxCodes :=
   (polyBlocks _ _ _).comp (FrameMap.polyFrameMap _ _ _)
 
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
@@ -758,7 +758,7 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) (M : ℕ)
+public theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) (M : ℕ)
     (h : ∀ a ∈ l, (bitEncode a).length ≤ M) : (bitEncode l).length ≤ l.length * (2 * M + 1) := by
   induction l with
   | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _

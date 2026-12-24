@@ -24,9 +24,7 @@ example : MetaMathlibExt.lucasUPeriod MetaMathlibExt.fibonacciLucasParams (Nat.l
     Nat.lcm (MetaMathlibExt.lucasUPeriod MetaMathlibExt.fibonacciLucasParams 3)
       (MetaMathlibExt.lucasUPeriod MetaMathlibExt.fibonacciLucasParams 5) :=
   (MetaMathlibExt.lucasUPeriod_lcm MetaMathlibExt.fibonacciLucasParams 3 5
-    (by decide) (by decide) (by
-      change IsCoprime ((3 * 5 : ℕ) : ℤ) (-1 : ℤ)
-      exact ⟨0, -1, by decide⟩)).1
+    (by decide) (by decide)).1
 
 /-- Restricted periods at Fibonacci parameters distribute over `Nat.lcm 3 5`. -/
 example : MetaMathlibExt.lucasURestrictedPeriod MetaMathlibExt.fibonacciLucasParams
@@ -34,9 +32,7 @@ example : MetaMathlibExt.lucasURestrictedPeriod MetaMathlibExt.fibonacciLucasPar
     Nat.lcm (MetaMathlibExt.lucasURestrictedPeriod MetaMathlibExt.fibonacciLucasParams 3)
       (MetaMathlibExt.lucasURestrictedPeriod MetaMathlibExt.fibonacciLucasParams 5) :=
   (MetaMathlibExt.lucasUPeriod_lcm MetaMathlibExt.fibonacciLucasParams 3 5
-    (by decide) (by decide) (by
-      change IsCoprime ((3 * 5 : ℕ) : ℤ) (-1 : ℤ)
-      exact ⟨0, -1, by decide⟩)).2.1
+    (by decide) (by decide)).2.1
 
 /-- Both second iterates at Fibonacci parameters distribute over `Nat.lcm 3 5`. -/
 example : ((MetaMathlibExt.lucasUPeriod MetaMathlibExt.fibonacciLucasParams)^[2]
@@ -51,26 +47,24 @@ example : ((MetaMathlibExt.lucasUPeriod MetaMathlibExt.fibonacciLucasParams)^[2]
         ((MetaMathlibExt.lucasURestrictedPeriod MetaMathlibExt.fibonacciLucasParams)^[2]
           5)) :=
   (MetaMathlibExt.lucasUPeriod_lcm MetaMathlibExt.fibonacciLucasParams 3 5
-    (by decide) (by decide) (by
-      change IsCoprime ((3 * 5 : ℕ) : ℤ) (-1 : ℤ)
-      exact ⟨0, -1, by decide⟩)).2.2 2 (by decide)
+    (by decide) (by decide)).2.2 2 (by decide)
 
 /-- The full period at `m` divides the full period at `Nat.lcm m n`. -/
 theorem period_dvd_period_lcm (params : MetaMathlibExt.LucasSequenceParams) (m n : ℕ)
-    (hm : 0 < m) (hn : 0 < n) (hmn : IsCoprime ((m * n : ℕ) : ℤ) params.q) :
+    (hm : 0 < m) (hn : 0 < n) :
     MetaMathlibExt.lucasUPeriod params m ∣
       MetaMathlibExt.lucasUPeriod params (Nat.lcm m n) := by
-  have h := (MetaMathlibExt.lucasUPeriod_lcm params m n hm hn hmn).1
+  have h := (MetaMathlibExt.lucasUPeriod_lcm params m n hm hn).1
   rw [h]
   exact Nat.dvd_lcm_left _ _
 
 /-- The restricted period at `m` divides the restricted period at `Nat.lcm m n`. -/
 theorem restrictedPeriod_dvd_restrictedPeriod_lcm
     (params : MetaMathlibExt.LucasSequenceParams) (m n : ℕ)
-    (hm : 0 < m) (hn : 0 < n) (hmn : IsCoprime ((m * n : ℕ) : ℤ) params.q) :
+    (hm : 0 < m) (hn : 0 < n) :
     MetaMathlibExt.lucasURestrictedPeriod params m ∣
       MetaMathlibExt.lucasURestrictedPeriod params (Nat.lcm m n) := by
-  have h := (MetaMathlibExt.lucasUPeriod_lcm params m n hm hn hmn).2.1
+  have h := (MetaMathlibExt.lucasUPeriod_lcm params m n hm hn).2.1
   rw [h]
   exact Nat.dvd_lcm_left _ _
 

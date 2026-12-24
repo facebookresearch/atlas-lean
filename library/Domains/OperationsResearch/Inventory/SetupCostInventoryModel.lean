@@ -67,11 +67,6 @@ For a probability measure and an integrable cost, this is the expected cost afte
 Lean's Bochner integral equals `0` when the integrand is not integrable. -/
 def expectedCost (μ : Measure ℝ) (f : ℝ → ℝ) (y : ℝ) : ℝ := ∫ w, f (y - w) ∂μ
 
-/-- Deterministic demand `w` evaluates the expected cost at the remaining stock `y - w`. -/
-lemma expectedCost_dirac (w : ℝ) (f : ℝ → ℝ) (y : ℝ) :
-    expectedCost (Measure.dirac w) f y = f (y - w) :=
-  integral_dirac _ _
-
 /-- Cost at post-order stock `y` before subtracting the current-stock term or charging setup:
 `c * y` plus the integrals, against `μ`, of the period and continuation costs after demand. -/
 def postOrderCost (μ : Measure ℝ) (b h c : ℝ) (next : ℝ → ℝ) (y : ℝ) : ℝ :=

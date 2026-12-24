@@ -82,7 +82,6 @@ applied to the negative extension. -/
 public theorem isPureNash_iff_forall_potential_le
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (S : ι → Set ℝ)
-    (hNonempty : ∀ i, (S i).Nonempty)
     (hConvex : ∀ i, Convex ℝ (S i))
     (u : ι → (∀ i, ↥(S i)) → ℝ)
     (Φ : (∀ i, ↥(S i)) → ℝ)
@@ -96,7 +95,6 @@ public theorem isPureNash_iff_forall_potential_le
     (hExact : IsExactPotential (fun i x => -u i x) (fun x => -Φ x))
     (x : ∀ i, ↥(S i)) :
     IsPureNash (fun i y => -u i y) x ↔ ∀ y : ∀ i, ↥(S i), Φ y ≤ Φ x := by
-  have _ := hNonempty
   set x' : ι → ℝ := fun i => (x i : ℝ) with hx'
   have hx'mem : x' ∈ Set.pi Set.univ S := fun i _ => (x i).2
   have hΦF : F x' = Φ x := hRestrict x

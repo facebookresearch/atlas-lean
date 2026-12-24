@@ -65,3 +65,8 @@
 - [Observer Argument](observer-argument.md)
 - [Field](field-3.md)
 - [Riccati Matrix](riccati-matrix.md)
+- [Linearized infected subsystem with stable transitions](infection-linearization.md)
+- [Stability threshold for scaled transitions](is-hurwitz-add-smul-iff.md)
+- [Basic reproduction number as a stability infimum](r0-eq-stability-infimum.md)
+- [Basic reproduction number as a positive-vector infimum](r0-eq-positive-vector-infimum.md)
+- [Comparison of reproduction numbers under intervention](r0-le-of-entrywise-le.md)

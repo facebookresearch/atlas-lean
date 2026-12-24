@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 /-
 Copyright (c) 2026 @junekim623, Muse. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: @junekim623, Muse, @toskua, Avocado
+Authors: @junekim623, Muse, @toskua
 -/
 
 module

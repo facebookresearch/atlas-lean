@@ -2,11 +2,6 @@
 
 Let $X$ be a finite set and let $\sigma$ be a permutation of $X$. Call two [cycles](cycle.md) of $X$ *disjoint* if no element of $X$ is moved by both of them; disjoint cycles commute. Then there is a finite set $C$ of pairwise disjoint cycles of $X$ whose product, taken in any order, is $\sigma$, and $C$ is unique: every finite set of pairwise disjoint cycles of $X$ whose product is $\sigma$ equals $C$. For $\sigma$ the identity, $C$ is the empty set, whose product is the identity.
 
-## Depends on
-
-- [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
-- [Cycle: a nonidentity permutation whose moved points form one orbit](cycle.md)
-
 ## Remarks
 
 Mathlib's [`Equiv.Perm.cycleFactorsFinset_eq_finset`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Cycle/Factors.lean#L509 "Equiv.Perm.cycleFactorsFinset_eq_finset") states the result for a permutation of a finite type in the following form: a finite set of permutations is the set of cycle factors of $\sigma$ that Mathlib attaches to $\sigma$ if and only if its elements are cycles, pairwise disjoint, with product $\sigma$.

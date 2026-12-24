@@ -42,6 +42,27 @@ open NumberField
 
 namespace MetaMathlibExt
 
+/-- The principal ideal norm is multiplicative on the ring of integers. -/
+theorem absNorm_span_mul {K : Type*} [Field K] [NumberField K] (x y : 𝓞 K) :
+    Ideal.absNorm (Ideal.span {x * y}) =
+      Ideal.absNorm (Ideal.span {x}) * Ideal.absNorm (Ideal.span {y}) := by
+  rw [← Ideal.span_singleton_mul_span_singleton, map_mul]
+
+/-- If one algebraic integer divides another of equal principal ideal norm, they are associates. -/
+theorem associated_of_dvd_of_absNorm_eq {K : Type*} [Field K] [NumberField K] {x y : 𝓞 K}
+    (h : x ∣ y) (hn : Ideal.absNorm (Ideal.span {x}) = Ideal.absNorm (Ideal.span {y})) :
+    Associated x y := by
+  obtain ⟨z, rfl⟩ := h
+  by_cases hx : x = 0
+  · simp [hx]
+  have hpos : 0 < Ideal.absNorm (Ideal.span {x}) := by
+    rwa [Nat.pos_iff_ne_zero, ne_eq, Ideal.absNorm_eq_zero_iff, Ideal.span_singleton_eq_bot]
+  rw [absNorm_span_mul] at hn
+  apply associated_mul_unit_right
+  rw [← Ideal.span_singleton_eq_top, ← Ideal.absNorm_eq_one_iff]
+  apply Nat.eq_of_mul_eq_mul_left hpos
+  simpa only [mul_one] using hn.symm
+
 /-- **Norm of the $n$-th prime.** Let $K$ be a number field with ring of integers $\mathcal{O}_K$.
 For $n \ge 1$, $N(\pi_n)$ is the $n$-th smallest natural number that is the absolute norm of some
 nonzero prime ideal of $\mathcal{O}_K$, each such norm counted once however many prime ideals
@@ -405,11 +426,8 @@ theorem quadSchatunowskySet_norm_bound_and_finite {K : Type*} [Field K]
   by_contra hle
   exact hbound α (Nat.lt_of_not_le hle) hα
 
--- The degree and total-complexity hypotheses belong to the source statement; the proof uses
--- only class number one.
-set_option linter.unusedVariables false in
-/-- **Large elements of a Schatunowsky set lie in all small prime ideals.** Let $K$ be an
-imaginary quadratic field of class number $1$. For $\alpha \in \mathcal{O}_K$ let $N(\alpha)$ be
+/-- **Large elements of a Schatunowsky set lie in all small prime ideals.** Let $K$ be a number
+field of class number $1$. For $\alpha \in \mathcal{O}_K$ let $N(\alpha)$ be
 the absolute norm of the ideal $(\alpha)$. Put $N(\pi_0) = 1$ and, for $n \ge 1$, let $N(\pi_n)$
 be the $n$-th smallest number that is the norm of a nonzero prime ideal of $\mathcal{O}_K$. For
 a natural number $\ell$, let $Q_\ell$ be the set of $\alpha \in \mathcal{O}_K$ with
@@ -418,11 +436,14 @@ $1 < N(\beta) < N(\alpha)$ has at most $\ell$ prime ideal factors, counted with 
 For natural numbers $\ell$ and $n$, if $\alpha \in Q_\ell$ and $N(\pi_n)^{\ell+1} < N(\alpha)$,
 then $\alpha$ lies in every nonzero prime ideal of $\mathcal{O}_K$ of norm at most $N(\pi_n)$.
 
+The cited Lemma 4 of Nakai, Sasaki, and Yoshida is stated for imaginary quadratic fields
+of class number $1$; the general case for any number field of class number $1$ is proved here.
+
 Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
 Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Lemma 4
 (`integers-2026-A110-lem-4`). -/
 theorem mem_prime_of_mem_quadSchatunowskySet {K : Type*} [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) [IsTotallyComplex K] (hK1 : classNumber K = 1) (ℓ n : ℕ)
+    (hK1 : classNumber K = 1) (ℓ n : ℕ)
     (α : 𝓞 K) (hα : α ∈ quadSchatunowskySet K ℓ)
     (hn : quadPrimeNorm K n ^ (ℓ + 1) < Ideal.absNorm (Ideal.span {α})) :
     ∀ P : Ideal (𝓞 K), P.IsPrime → P ≠ ⊥ → Ideal.absNorm P ≤ quadPrimeNorm K n → α ∈ P :=
@@ -530,7 +551,7 @@ theorem quadSchatunowskySet_eq_iUnion {K : Type*} [Field K] [NumberField K]
       have hmin : ¬ Ideal.absNorm (Ideal.span {α}) ≤ quadPrimeNorm K (n - 1) ^ (ℓ + 1) :=
         Nat.find_min hex (by omega)
       exact not_le.mp hmin
-    have hsmall := mem_prime_of_mem_quadSchatunowskySet hK hK1 ℓ (n - 1) α hα hlow
+    have hsmall := mem_prime_of_mem_quadSchatunowskySet hK1 ℓ (n - 1) α hα hlow
     have hnmem : n ∈ Finset.Icc 1 n₀ := Finset.mem_Icc.mpr ⟨hn_ge, hn_le⟩
     exact Set.mem_iUnion₂_of_mem hnmem ⟨hlow, hspec, hsmall⟩
   · intro hα

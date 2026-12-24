@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.CentralBinomialBetaPartialFractions
 public import MathlibExt.NumberTheory.HyperharmonicEulerCentralBinomial
 public import MathlibExt.NumberTheory.HyperharmonicEulerSums
 public import MathlibExt.NumberTheory.HyperharmonicEulerSumsCentralBinomOddHarmonicSubDivChooseHalfSqTsum
+public import MathlibExt.NumberTheory.WeightedOddHarmonicPeriods
 
 namespace MetaMathlibExt
 
@@ -70,23 +71,6 @@ public theorem_wanted hyperharmonicEulerSum_half_mem_eulerSumPeriodAlgebra (k p 
     Summable (fun n : ℕ =>
         generalizedHyperharmonic (n + k) k r / (((n + k : ℕ) : ℂ) + (c + 1 / 2)) ^ (p : ℤ)) ∧
       hyperharmonicEulerSum k r p (c + 1 / 2) ∈ eulerSumPeriodAlgebra
-
-/-- **Odd harmonic central binomial sums with weight $\binom{n}{m}$ at integer shifts.** Let
-$k, m \ge 0$ and $p > m$ be integers, let $a$ be an integer with $a > -k$, and let $O_n(k)$
-denote the depth-$k$ odd harmonic number. Then the series of real numbers
-$$\sum_{n \ge 0} \binom{n}{m} \frac{\binom{2n}{n} O_n(k)}{4^n (n + a)^p}$$
-converges, and its sum lies in the algebra $\mathbb{Q}[\log 2, \pi^2, \zeta(3), \zeta(5), \dots]$
-viewed inside $\mathbb{C}$. The terms with $n < k$ are $0$, since $O_n(k) = 0$ for $n < k$, so
-this is also the sum over $n \ge k$.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 4, first part (`integers-2026-A81-cor-4`). -/
-public theorem_wanted choose_centralBinom_oddMultipleHarmonic_sum_mem_eulerSumPeriodAlgebra
-    (k p m : ℕ) (hmp : m < p) (a : ℤ) (ha : -(k : ℤ) < a) :
-    Summable (fun n : ℕ => (n.choose m : ℝ) * ((2 * n).choose n : ℝ) *
-        oddMultipleHarmonic k n / (4 ^ n * ((n : ℝ) + a) ^ p)) ∧
-      ((∑' n : ℕ, (n.choose m : ℝ) * ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
-          (4 ^ n * ((n : ℝ) + a) ^ p) : ℝ) : ℂ) ∈ eulerSumPeriodAlgebra
 
 /-- **Quarter-shift hyperharmonic Euler sums.** Let $k \ge 0$ and $0 \le r < p$ be integers, and
 let $a$ be a complex number with $a \in \tfrac14 + \mathbb{Z}$ or $a \in \tfrac34 + \mathbb{Z}$.

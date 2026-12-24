@@ -236,16 +236,6 @@ lemma bc3_forcedCorridorRouting_of_disjoint (ω : ConfigSpace (Sym2 (Site d)))
   ⟨j₁, j₂, j₃, L₁, L₂, L₃, ⟨hj12, hj13, hj23⟩, ⟨hi1, hi2, hi3⟩,
     bc3_pairwiseSeparated_of_corridorClustersDisjoint ω j₁ j₂ j₃ L₁ L₂ L₃ h⟩
 
-lemma bc3_csc_of_disjoint (ω : ConfigSpace (Sym2 (Site d)))
-    {j₁ j₂ j₃ : Fin d} {L₁ L₂ L₃ : ℕ} (hj12 : j₁ ≠ j₂) (hj13 : j₁ ≠ j₃) (hj23 : j₂ ≠ j₃)
-    (hi1 : (cluster d (removeSite 0 ω) (hrHD_rayPt j₁ ((L₁ : ℤ) + 1))).Infinite)
-    (hi2 : (cluster d (removeSite 0 ω) (hrHD_rayPt j₂ ((L₂ : ℤ) + 1))).Infinite)
-    (hi3 : (cluster d (removeSite 0 ω) (hrHD_rayPt j₃ ((L₃ : ℤ) + 1))).Infinite)
-    (h : bc3_CorridorClustersDisjoint ω j₁ j₂ j₃ L₁ L₂ L₃) :
-    csc_DistinctClusterCorridors ω :=
-  bc2_csc_of_forcedCorridorRouting ω
-    (bc3_forcedCorridorRouting_of_disjoint ω hj12 hj13 hj23 hi1 hi2 hi3 h)
-
 /-! ## D. The empty configuration -/
 
 lemma bc3_cluster_bot_singleton (x : Site d) (_hx : x ≠ 0) :

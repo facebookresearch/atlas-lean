@@ -21,10 +21,10 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
-public import WantedExt.Complexity.NPComplete.IntervalGraphCompletionWanted
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.AchromaticNumberWanted
+public import CSLibExt.Complexity.NPComplete.AchromaticNumberIntervalGraphsDefs
 
 @[expose] public section
 
@@ -44,7 +44,7 @@ This is ACHROMATIC NUMBER (`AchromaticNumberWanted`) restricted to interval grap
 
 An interval graph is the intersection graph of closed intervals on the real line, the
 repository's `IntervalGraphCompletion.IsIntervalGraph` (from
-`IntervalGraphCompletionWanted`, also used by `IntervalGraphSandwichWanted`). Bodlaender proves
+`IntervalGraphCompletionDefs`, also used by `IntervalGraphSandwichWanted`). Bodlaender proves
 ACHROMATIC NUMBER NP-complete for cographs and for interval graphs.
 
 The instance and the question are those of `AchromaticNumberWanted`, reused unchanged: vertex count,
@@ -58,29 +58,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from
+SAT (`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved by
+`achromaticNumberIntervalGraphs_mem_NP` in
+`CSLibExt.Complexity.NPComplete.AchromaticNumberIntervalGraphsMemNP`; the definitions are in
+`CSLibExt.Complexity.NPComplete.AchromaticNumberIntervalGraphsDefs`.
 -/
-
-/-- Well-formedness of an instance: a well-formed ACHROMATIC NUMBER instance whose graph is
-an interval graph, with `0 < K`. -/
-def WellFormed (i : AchromaticNumberInstance) : Prop :=
-  AchromaticNumber.WellFormed i ∧
-    IsIntervalGraph (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1) ∧ 0 < i.2.2
-
-open Classical in
-/-- ACHROMATIC NUMBER OF INTERVAL GRAPHS as a decision problem over bitstrings. -/
-noncomputable def achromaticNumberIntervalGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := AchromaticNumberInstance) x with
-  | some i => decide (WellFormed i ∧ AchromaticNumber.AchromaticNumberFeasible i)
-  | none => false
-
-/-- **ACHROMATIC NUMBER OF INTERVAL GRAPHS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted achromaticNumberIntervalGraphs_mem_NP :
-    achromaticNumberIntervalGraphsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to ACHROMATIC NUMBER OF INTERVAL GRAPHS.** The reduction is polynomial-time and
 preserves the decision on every bit string.

@@ -16,9 +16,8 @@ public import CSLibExt.Complexity.NPComplete.TwoMachineFlowShopReleaseDatesDefs
 /-!
 # OPEN SHOP O2|r_i|Cmax: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.TwoMachineOpenShopReleaseDatesWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+The NP membership proof and the reduction from SAT use the same schedule constraints
+and bitstring decision problem defined here.
 
 INSTANCE: two machines `M₁, M₂` in an open shop and jobs `j`, each consisting of an operation of
 length `p₁ⱼ ∈ ℤ₀⁺` on `M₁` and an operation of length `p₂ⱼ ∈ ℤ₀⁺` on `M₂`, which may be processed

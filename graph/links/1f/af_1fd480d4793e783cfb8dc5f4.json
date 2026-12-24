@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/criteria-for-lp-membership/compact-and-bounded-set-tests-for-local-lp.md"}], "id": "af_1fd480d4793e783cfb8dc5f4", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "MeasureTheory.locallyIntegrableOn_iff", "relation": "variant"}]}}}

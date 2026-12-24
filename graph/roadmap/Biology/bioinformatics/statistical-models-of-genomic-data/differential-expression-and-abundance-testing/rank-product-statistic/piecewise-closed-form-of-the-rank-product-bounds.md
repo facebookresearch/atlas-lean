@@ -22,10 +22,6 @@ and the parameters $(\alpha,\beta,\gamma,\delta,\varepsilon)$ obey explicit line
 
 The source says that setting $\Delta$ to $0$ or $1$ gives the recursion for the lower and the upper bound, respectively (Methods, after Eq (4)). For $\Delta = 0$ that is its recursion (3), and the lower bound it claims for it fails (see [Null distribution recursion and integral bounds for the rank product](null-distribution-recursion-and-integral-bounds-for-the-rank-product.md)).
 
-## Depends on
-
-- [Null distribution recursion and integral bounds for the rank product](null-distribution-recursion-and-integral-bounds-for-the-rank-product.md)
-
 ## Expansion
 
 Splitting at $\rho = n$ and at $\rho/r = n^{k-1-(j-1)}$ removes the nonlinear limits $\min(\rho,n)$ and $\max(1,\rho/n)$: each piece now integrates functions of the form $\rho(\log(\rho/\lambda))^\alpha$, and $\int (\rho/r)(\log(\rho/(r\lambda)))^\alpha dr$ is again of that form with $\alpha$ raised by one, which is why the family is closed under the recursion. Computing $\tilde G_{kj}$ requires only the nodes $(k',j')$ on a lattice above $(k,j)$, so its value at any $\rho$ costs a number of operations polynomial in $k$ and independent of $\rho$ and $n$.

@@ -36,7 +36,7 @@ or derive the `K` values from a thermodynamic model.
 Source for the objective: Adewumi, *Phase Relations in Reservoir Engineering*, §13.2. -/
 public theorem flash_balance_rachford_rice {ι : Type*} [Fintype ι] (F L V : ℝ)
     (z K x y : ι → ℝ) (hF : 0 < F) (hflow : F = L + V)
-    (hβ : 0 ≤ V / F ∧ V / F ≤ 1) (_hz₀ : ∀ i, 0 ≤ z i) (hz : ∑ i, z i = 1)
+    (hβ : 0 ≤ V / F ∧ V / F ≤ 1) (hz : ∑ i, z i = 1)
     (hK : ∀ i, 0 < K i) (hmix : ∀ i, F * z i = L * x i + V * y i)
     (heq : ∀ i, y i = K i * x i) :
     let β := V / F

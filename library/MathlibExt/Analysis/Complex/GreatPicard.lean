@@ -27,6 +27,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Algebra.Order.Round
 import Mathlib.Topology.Algebra.Order.Field
+import MathlibExt.Analysis.Complex.LogOnBall
 
 @[expose] public section
 
@@ -46,79 +47,6 @@ def IsEssentialIsolatedSingularityAt (f : ℂ → ℂ) (c : ℂ) : Prop :=
   (∃ r : ℝ, 0 < r ∧ DifferentiableOn ℂ f (Metric.ball c r \ {c})) ∧
   ¬ (∃ l : ℂ, Tendsto f (𝓝[≠] c) (𝓝 l)) ∧
   ¬ Tendsto (fun z => ‖f z‖) (𝓝[≠] c) Filter.atTop
-
-/-- Principal logarithm of a nowhere-zero holomorphic function on a ball. -/
-private theorem gp_exists_log
-    (c : ℂ) (R : ℝ) (g : ℂ → ℂ)
-    (hg : DifferentiableOn ℂ g (Metric.ball c R))
-    (hne : ∀ z ∈ Metric.ball c R, g z ≠ 0)
-    (a : ℂ) (ha : Complex.exp a = g c)
-    (hmem : c ∈ Metric.ball c R) :
-    ∃ L : ℂ → ℂ, DifferentiableOn ℂ L (Metric.ball c R) ∧ L c = a ∧
-      ∀ z ∈ Metric.ball c R, Complex.exp (L z) = g z := by
-  have hopen : IsOpen (Metric.ball c R) := Metric.isOpen_ball
-  have hR : 0 < R := by
-    rw [Metric.mem_ball, dist_self] at hmem
-    exact hmem
-  have hg' : DifferentiableOn ℂ (deriv g) (Metric.ball c R) :=
-    hg.deriv hopen
-  have hlog : DifferentiableOn ℂ (fun z => deriv g z / g z) (Metric.ball c R) :=
-    hg'.div hg hne
-  have hexact : Complex.IsExactOn (fun z => deriv g z / g z) (Metric.ball c R) :=
-    hlog.isExactOn_ball
-  obtain ⟨L, hLc, hL⟩ := hexact.with_val_at c a
-  refine ⟨L, ?_, hLc, ?_⟩
-  · exact (fun z hz => (hL z hz).differentiableAt.differentiableWithinAt)
-  · have hE : ∀ z ∈ Metric.ball c R, Complex.exp (-L z) * g z = 1 := by
-      have hEderiv : ∀ z ∈ Metric.ball c R,
-          HasDerivAt (fun w => Complex.exp (-L w) * g w) 0 z := by
-        intro z hz
-        have h1 : HasDerivAt L (deriv g z / g z) z := hL z hz
-        have hexp : HasDerivAt (fun w => Complex.exp (-L w))
-            (-Complex.exp (-L z) * (deriv g z / g z)) z := by
-          have hneg : HasDerivAt (fun w => -L w) (-(deriv g z / g z)) z :=
-            h1.neg
-          have := hneg.cexp
-          simpa [mul_comm] using this
-        have hg1 : HasDerivAt g (deriv g z) z :=
-          hg.hasDerivAt (hopen.mem_nhds hz)
-        have hmul := hexp.mul hg1
-        have hgz : g z ≠ 0 := hne z hz
-        have hzero : -Complex.exp (-L z) * (deriv g z / g z) * g z +
-            Complex.exp (-L z) * deriv g z = 0 := by
-          field_simp
-          ring
-        have hfun : ((fun w => Complex.exp (-L w)) * g) = (fun w => Complex.exp (-L w) * g w) := rfl
-        rw [hfun] at hmul
-        rw [hzero] at hmul
-        exact hmul
-      have hEdiff : DifferentiableOn ℂ (fun w => Complex.exp (-L w) * g w) (Metric.ball c R) :=
-        fun z hz => (hEderiv z hz).differentiableAt.differentiableWithinAt
-      have hEqOn : Set.EqOn (deriv (fun w => Complex.exp (-L w) * g w)) 0 (Metric.ball c R) := by
-        intro w hw
-        have h := (hEderiv w hw).deriv
-        simpa using h
-      have hconst : ∀ x ∈ Metric.ball c R, ∀ y ∈ Metric.ball c R,
-          (fun w => Complex.exp (-L w) * g w) x = (fun w => Complex.exp (-L w) * g w) y := by
-        intro x hx y hy
-        exact hopen.is_const_of_deriv_eq_zero
-          (convex_ball c R |>.isPreconnected) hEdiff hEqOn hx hy
-      have hEc : Complex.exp (-L c) * g c = 1 := by
-        rw [← ha]
-        rw [← Complex.exp_add]
-        simp [hLc]
-      intro z hz
-      have hcc := hconst z hz c hmem
-      simpa [hEc] using hcc
-    intro z hz
-    have h1 := hE z hz
-    have hexp0 : Complex.exp (-L z) ≠ 0 := Complex.exp_ne_zero _
-    have h2 : Complex.exp (-L z) * g z = Complex.exp (-L z) * Complex.exp (L z) := by
-      rw [h1]
-      rw [← Complex.exp_add]
-      simp
-    have h3 : g z = Complex.exp (L z) := (mul_left_cancel₀ hexp0 h2)
-    exact h3.symm
 
 /-- Every real is within 2 of a point whose `Real.cosh` squares to a natural. -/
 private theorem gp_real_cosh_sq_near (x : ℝ) :
@@ -395,7 +323,7 @@ private theorem gp_schottky_aux (g : ℂ → ℂ) (ζ₀ : ℂ) (ρ : ℝ)
     have h2 : ‖(2 : ℂ)‖ = 2 := by norm_num
     rw [norm_mul, norm_mul, h2, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos hpi, Complex.norm_I, mul_one]
-  obtain ⟨L₁, hL₁diff, hL₁0, hL₁exp⟩ := gp_exists_log ζ₀ ρ g hg h0
+  obtain ⟨L₁, hL₁diff, hL₁0, hL₁exp⟩ := exists_log_of_ne_zero_on_ball ζ₀ ρ g hg h0
     (Complex.log (g ζ₀)) (Complex.exp_log (h0 ζ₀ hmem)) hmem
   have hFdiff : DifferentiableOn ℂ (fun ζ => L₁ ζ / (2 * Real.pi * Complex.I))
       (Metric.ball ζ₀ ρ) := hL₁diff.div_const _
@@ -425,14 +353,14 @@ private theorem gp_schottky_aux (g : ℂ → ℂ) (ζ₀ : ℂ) (ρ : ℝ)
     have hFV := hFint ζ hζ 1
     rw [Int.cast_one] at hFV
     exact hFV h_eq
-  obtain ⟨L₂, hL₂diff, hL₂0, hL₂exp⟩ := gp_exists_log ζ₀ ρ
+  obtain ⟨L₂, hL₂diff, hL₂0, hL₂exp⟩ := exists_log_of_ne_zero_on_ball ζ₀ ρ
     (fun ζ => L₁ ζ / (2 * Real.pi * Complex.I)) hFdiff hFne
     (Complex.log (L₁ ζ₀ / (2 * Real.pi * Complex.I)))
     (Complex.exp_log (hFne ζ₀ hmem)) hmem
   have hFm1diff : DifferentiableOn ℂ
       (fun ζ => L₁ ζ / (2 * Real.pi * Complex.I) - 1) (Metric.ball ζ₀ ρ) :=
     hFdiff.sub_const _
-  obtain ⟨L₃, hL₃diff, hL₃0, hL₃exp⟩ := gp_exists_log ζ₀ ρ
+  obtain ⟨L₃, hL₃diff, hL₃0, hL₃exp⟩ := exists_log_of_ne_zero_on_ball ζ₀ ρ
     (fun ζ => L₁ ζ / (2 * Real.pi * Complex.I) - 1) hFm1diff hFm1
     (Complex.log (L₁ ζ₀ / (2 * Real.pi * Complex.I) - 1))
     (Complex.exp_log (hFm1 ζ₀ hmem)) hmem
@@ -484,7 +412,7 @@ private theorem gp_schottky_aux (g : ℂ → ℂ) (ζ₀ : ℂ) (ρ : ℝ)
     apply mul_left_cancel₀ (hGne ζ hζ)
     rw [mul_inv_cancel₀ (hGne ζ hζ)]
     exact (hST ζ hζ).symm
-  obtain ⟨H, hHdiff, hH0, hHexp⟩ := gp_exists_log ζ₀ ρ
+  obtain ⟨H, hHdiff, hH0, hHexp⟩ := exists_log_of_ne_zero_on_ball ζ₀ ρ
     (fun ζ => Complex.exp (L₂ ζ / 2) - Complex.exp (L₃ ζ / 2)) hGdiff hGne
     (Complex.log (Complex.exp (L₂ ζ₀ / 2) - Complex.exp (L₃ ζ₀ / 2)))
     (Complex.exp_log (hGne ζ₀ hmem)) hmem

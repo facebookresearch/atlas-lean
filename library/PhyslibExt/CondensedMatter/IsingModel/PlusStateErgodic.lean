@@ -152,26 +152,31 @@ lemma gv_mk_mem_bondTouch {S : Finset (Site d)} {x y : Site d}
     · exact ⟨x, h, gv_nbr_mem_ball hadj⟩
     · exact ⟨y, h, gv_self_mem_ball y⟩
 
+/-- A bond lies in `gvBondTouch S` iff it is `s(x, y)` for adjacent sites `x, y` at least one of
+which lies in `S`. -/
+private lemma gv_mem_bondTouch_iff {S : Finset (Site d)} {e : Sym2 (Site d)} :
+    e ∈ gvBondTouch S ↔ ∃ x y, (hypercubicLattice d).Adj x y ∧ (x ∈ S ∨ y ∈ S) ∧ s(x, y) = e := by
+  constructor
+  · intro he
+    rw [gvBondTouch, Finset.mem_image] at he
+    obtain ⟨p, hp, rfl⟩ := he
+    rw [Finset.mem_filter] at hp
+    exact ⟨p.1, p.2, hp.2.1, hp.2.2, rfl⟩
+  · rintro ⟨x, y, hadj, htouch, rfl⟩
+    exact gv_mk_mem_bondTouch hadj htouch
+
 lemma gv_bondTouch_subset_edgeSet (S : Finset (Site d)) :
     ∀ e ∈ gvBondTouch S, e ∈ (hypercubicLattice d).edgeSet := by
   intro e he
-  rw [gvBondTouch, Finset.mem_image] at he
-  obtain ⟨p, hp, rfl⟩ := he
-  rw [Finset.mem_filter] at hp
+  obtain ⟨x, y, hadj, -, rfl⟩ := gv_mem_bondTouch_iff.mp he
   rw [SimpleGraph.mem_edgeSet]
-  exact hp.2.1
+  exact hadj
 
 lemma gv_bondTouch_subset {Sin Sout : Finset (Site d)} (hsub : Sin ⊆ Sout) :
     gvBondTouch Sin ⊆ gvBondTouch Sout := by
   intro e he
-  rw [gvBondTouch, Finset.mem_image] at he
-  obtain ⟨p, hp, rfl⟩ := he
-  rw [Finset.mem_filter] at hp
-  obtain ⟨_, hadj, htouch⟩ := hp
-  refine gv_mk_mem_bondTouch hadj ?_
-  rcases htouch with h | h
-  · exact Or.inl (hsub h)
-  · exact Or.inr (hsub h)
+  obtain ⟨x, y, hadj, htouch, rfl⟩ := gv_mem_bondTouch_iff.mp he
+  exact gv_mk_mem_bondTouch hadj (htouch.imp (fun h => hsub h) (fun h => hsub h))
 
 /-! ## B. Finite-volume measures on finite sets -/
 
@@ -480,16 +485,21 @@ lemma gv_bond_glue_ovr_eq_of_notMem {Sin Sout : Finset (Site d)} (hsub : Sin ⊆
         show spin (gvGlue η Sout (gvOvr hsub σ τ)) b = spin (gvGlue η Sout σ) b from by
           unfold spin; rw [gvGlue_ovr_eq_off hsub η σ τ hb]]
 
+/-- If `s ⊆ t` and `f = g` on `t \ s`, then `∑_t f - ∑_t g = ∑_s f - ∑_s g`. -/
+private lemma gv_sum_sub_sum_eq_of_subset {ι : Type*} {s t : Finset ι} (hst : s ⊆ t)
+    (f g : ι → ℝ) (hfg : ∀ i ∈ t, i ∉ s → f i = g i) :
+    ∑ i ∈ t, f i - ∑ i ∈ t, g i = ∑ i ∈ s, f i - ∑ i ∈ s, g i := by
+  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+  exact (Finset.sum_subset hst (fun i hit his => by rw [hfg i hit his, sub_self])).symm
+
 lemma gv_bond_sum_diff_eq {Sin Sout : Finset (Site d)} (hsub : Sin ⊆ Sout)
     (η : ConfigSpace (Site d)) (σ : {x // x ∈ Sout} → Bool) (τ : {x // x ∈ Sin} → Bool) :
     (∑ e ∈ gvBondTouch Sout, bond (gvGlue η Sout (gvOvr hsub σ τ)) e)
         - (∑ e ∈ gvBondTouch Sout, bond (gvGlue η Sout σ) e)
       = (∑ e ∈ gvBondTouch Sin, bond (gvGlue η Sout (gvOvr hsub σ τ)) e)
-        - (∑ e ∈ gvBondTouch Sin, bond (gvGlue η Sout σ) e) := by
-  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
-  refine (Finset.sum_subset (gv_bondTouch_subset hsub) (fun e heM heN => ?_)).symm
-  have heE : e ∈ (hypercubicLattice d).edgeSet := gv_bondTouch_subset_edgeSet Sout e heM
-  rw [gv_bond_glue_ovr_eq_of_notMem hsub η σ τ heE heN, sub_self]
+        - (∑ e ∈ gvBondTouch Sin, bond (gvGlue η Sout σ) e) :=
+  gv_sum_sub_sum_eq_of_subset (gv_bondTouch_subset hsub) _ _ (fun e heM heN =>
+    gv_bond_glue_ovr_eq_of_notMem hsub η σ τ (gv_bondTouch_subset_edgeSet Sout e heM) heN)
 
 lemma gv_spin_sum_diff_eq {Sin Sout : Finset (Site d)} (hsub : Sin ⊆ Sout)
     (η : ConfigSpace (Site d)) (σ : {x // x ∈ Sout} → Bool) (τ : {x // x ∈ Sin} → Bool) :
@@ -497,10 +507,9 @@ lemma gv_spin_sum_diff_eq {Sin Sout : Finset (Site d)} (hsub : Sin ⊆ Sout)
         - (∑ x ∈ Sout, spin (gvGlue η Sout σ) x)
       = (∑ x ∈ Sin, spin (gvGlue η Sout (gvOvr hsub σ τ)) x)
         - (∑ x ∈ Sin, spin (gvGlue η Sout σ) x) := by
-  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
-  refine (Finset.sum_subset hsub (fun x hxM hxN => ?_)).symm
+  refine gv_sum_sub_sum_eq_of_subset hsub _ _ (fun x _ hxN => ?_)
   unfold spin
-  rw [gvGlue_ovr_eq_off hsub η σ τ hxN, sub_self]
+  rw [gvGlue_ovr_eq_off hsub η σ τ hxN]
 
 lemma gv_energy_decomp {Sin Sout : Finset (Site d)} (hsub : Sin ⊆ Sout)
     (η : ConfigSpace (Site d)) (h : ℝ) (σ : {x // x ∈ Sout} → Bool) (τ : {x // x ∈ Sin} → Bool) :
@@ -663,14 +672,9 @@ lemma iptp_gvBondTouch_boxFinset (n : ℕ) :
     gvBondTouch (boxFinset d n) = bondFinsetTouch d n := by
   apply Finset.Subset.antisymm
   · intro e he
-    rw [gvBondTouch, Finset.mem_image] at he
-    obtain ⟨p, hp, rfl⟩ := he
-    rw [Finset.mem_filter] at hp
-    obtain ⟨_, hadj, htouch⟩ := hp
-    refine StatMech.Lattice.mk_mem_bondFinsetTouch hadj ?_
-    rcases htouch with h | h
-    · exact Or.inl (mem_boxFinset.mp h)
-    · exact Or.inr (mem_boxFinset.mp h)
+    obtain ⟨x, y, hadj, htouch, rfl⟩ := gv_mem_bondTouch_iff.mp he
+    exact StatMech.Lattice.mk_mem_bondFinsetTouch hadj
+      (htouch.imp mem_boxFinset.mp mem_boxFinset.mp)
   · intro e he
     rw [bondFinsetTouch, Finset.mem_image] at he
     obtain ⟨p, hp, rfl⟩ := he
@@ -704,10 +708,9 @@ lemma iptp_gvWeight_box (n : ℕ) (η : ConfigSpace (Site d)) (β h : ℝ)
 lemma iptp_gvZ_box (n : ℕ) (η : ConfigSpace (Site d)) (β h : ℝ) :
     gvZ η (boxFinset d n) β h = fvZ η n (bondFinsetTouch d n) β h := by
   unfold gvZ fvZ
-  rw [← Equiv.sum_comp (Equiv.arrowCongr (iptp_boxEquiv d n) (Equiv.refl Bool))
-    (fun τ => gvWeight η (boxFinset d n) β h τ)]
-  refine Finset.sum_congr rfl (fun τ _ => ?_)
-  rw [← iptp_gvWeight_box n η β h τ]; rfl
+  exact (Fintype.sum_equiv (Equiv.arrowCongr (iptp_boxEquiv d n) (Equiv.refl Bool))
+    (fvWeight η n (bondFinsetTouch d n) β h) (gvWeight η (boxFinset d n) β h)
+    (fun τ => (iptp_gvWeight_box n η β h τ).symm)).symm
 
 lemma iptp_gvProb_box (n : ℕ) (η : ConfigSpace (Site d)) (β h : ℝ)
     (τ : {x // x ∈ box d n} → Bool) :
@@ -718,14 +721,10 @@ lemma iptp_gvProb_box (n : ℕ) (η : ConfigSpace (Site d)) (β h : ℝ)
 lemma iptp_gvMeasure_eq_fvMeasure (n : ℕ) (η : ConfigSpace (Site d)) (β h : ℝ) :
     gvMeasure η (boxFinset d n) β h = fvMeasure η n (bondFinsetTouch d n) β h := by
   unfold gvMeasure fvMeasure
-  rw [← Equiv.sum_comp (Equiv.arrowCongr (iptp_boxEquiv d n) (Equiv.refl Bool))
-    (fun τ => ENNReal.ofReal (gvProb η (boxFinset d n) β h τ)
-      • Measure.dirac (gvGlue η (boxFinset d n) τ))]
-  refine Finset.sum_congr rfl (fun τ _ => ?_)
-  rw [show gvProb η (boxFinset d n) β h ((Equiv.arrowCongr (iptp_boxEquiv d n) (Equiv.refl Bool)) τ)
-        = fvProb η n (bondFinsetTouch d n) β h τ from iptp_gvProb_box n η β h τ,
-    show gvGlue η (boxFinset d n) ((Equiv.arrowCongr (iptp_boxEquiv d n) (Equiv.refl Bool)) τ)
-        = glue η τ from iptp_gvGlue_box n η τ]
+  refine (Fintype.sum_equiv (Equiv.arrowCongr (iptp_boxEquiv d n) (Equiv.refl Bool)) _ _
+    (fun τ => ?_)).symm
+  rw [← iptp_gvProb_box n η β h τ, ← iptp_gvGlue_box n η τ]
+  rfl
 
 lemma iptp_gvPlusMeasure_eq_plusMeasure (n : ℕ) (β h : ℝ) :
     gvPlusMeasure (boxFinset d n) β h = (plusMeasure d n β h : Measure (ConfigSpace (Site d))) := by
@@ -748,15 +747,10 @@ lemma iptp_gvBondTouch_image_subset (g : Multiplicative (Site d)) (S : Finset (S
   intro e he
   rw [Finset.mem_image] at he
   obtain ⟨e0, he0, rfl⟩ := he
-  rw [gvBondTouch, Finset.mem_image] at he0
-  obtain ⟨p, hp, rfl⟩ := he0
-  rw [Finset.mem_filter] at hp
-  obtain ⟨_, hadj, htouch⟩ := hp
+  obtain ⟨x, y, hadj, htouch, rfl⟩ := gv_mem_bondTouch_iff.mp he0
   rw [smul_sym2_mk]
-  refine gv_mk_mem_bondTouch ((hyper_adj_smul g p.1 p.2).mpr hadj) ?_
-  rcases htouch with h | h
-  · exact Or.inl (Finset.mem_image_of_mem _ h)
-  · exact Or.inr (Finset.mem_image_of_mem _ h)
+  exact gv_mk_mem_bondTouch ((hyper_adj_smul g x y).mpr hadj)
+    (htouch.imp (Finset.mem_image_of_mem _) (Finset.mem_image_of_mem _))
 
 lemma iptp_gvBondTouch_image (g : Multiplicative (Site d)) (S : Finset (Site d)) :
     gvBondTouch (S.image (fun x => g • x)) = (gvBondTouch S).image (fun e => g • e) := by
@@ -822,10 +816,9 @@ lemma iptp_gvWeight_shift (g : Multiplicative (Site d)) (S : Finset (Site d)) (�
 lemma iptp_gvZ_shift (g : Multiplicative (Site d)) (S : Finset (Site d)) (β h : ℝ) :
     gvZ (plusField d) (S.image (fun x => g • x)) β h = gvZ (plusField d) S β h := by
   unfold gvZ
-  rw [← Equiv.sum_comp (Equiv.arrowCongr (iptp_transInteriorEquiv g S) (Equiv.refl Bool))
-    (fun τ => gvWeight (plusField d) (S.image (fun x => g • x)) β h τ)]
-  refine Finset.sum_congr rfl (fun τ _ => ?_)
-  rw [← iptp_gvWeight_shift g S β h τ]; rfl
+  exact (Fintype.sum_equiv (Equiv.arrowCongr (iptp_transInteriorEquiv g S) (Equiv.refl Bool))
+    (gvWeight (plusField d) S β h) (gvWeight (plusField d) (S.image (fun x => g • x)) β h)
+    (fun τ => (iptp_gvWeight_shift g S β h τ).symm)).symm
 
 lemma iptp_gvProb_shift (g : Multiplicative (Site d)) (S : Finset (Site d)) (β h : ℝ)
     (τ : {x // x ∈ S} → Bool) :
@@ -847,18 +840,11 @@ lemma iptp_gvMeasure_map_shift (g : Multiplicative (Site d)) (S : Finset (Site d
       = gvMeasure (plusField d) (S.image (fun x => g • x)) β h := by
   unfold gvMeasure
   rw [iptp_map_sum_aux _ (ConfigSpace.measurable_shift g)]
-  rw [← Equiv.sum_comp (Equiv.arrowCongr (iptp_transInteriorEquiv g S) (Equiv.refl Bool))
-    (fun τ => ENNReal.ofReal (gvProb (plusField d) (S.image (fun x => g • x)) β h τ)
-      • Measure.dirac (gvGlue (plusField d) (S.image (fun x => g • x)) τ))]
-  refine Finset.sum_congr rfl (fun τ _ => ?_)
+  refine Fintype.sum_equiv (Equiv.arrowCongr (iptp_transInteriorEquiv g S) (Equiv.refl Bool)) _ _
+    (fun τ => ?_)
   rw [Measure.map_smul _ (ConfigSpace.measurable_shift g).aemeasurable, Measure.map_dirac (gvGlue
-      (plusField d) S τ)]
-  rw [show gvProb (plusField d) (S.image (fun x => g • x)) β h
-        ((Equiv.arrowCongr (iptp_transInteriorEquiv g S) (Equiv.refl Bool)) τ)
-        = gvProb (plusField d) S β h τ from iptp_gvProb_shift g S β h τ,
-    show gvGlue (plusField d) (S.image (fun x => g • x))
-        ((Equiv.arrowCongr (iptp_transInteriorEquiv g S) (Equiv.refl Bool)) τ)
-        = ConfigSpace.shift g (gvGlue (plusField d) S τ) from (iptp_gvGlue_shift g S τ).symm]
+      (plusField d) S τ), ← iptp_gvProb_shift g S β h τ, iptp_gvGlue_shift g S τ]
+  rfl
 
 lemma iptp_gvPlus_real_shift (g : Multiplicative (Site d)) (S : Finset (Site d)) (β h : ℝ)
     (T : Finset (Site d)) :

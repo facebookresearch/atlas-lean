@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/fitzhugh-nagumo-model/field-eq-linearized-drift-add-remainder.md"}], "id": "af_1285b83fd1937761af0c7eba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.FitzHughNagumo.field_eq_linearizedDrift_add_remainder"}}]}

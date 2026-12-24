@@ -410,7 +410,6 @@ Here `φ(s) = Σ φ_n n^{-s}` is the `LSeries` of the cast coefficients, the lin
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, (3.4.3)–(3.4.6) (p. 317). -/
 theorem dominatingIntegral_le_threeIntegrals_of_reducedForms {d : ℤ}
-    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
     (hd : 4 < d)
     {M : ℝ} (hM : 0 < M) {U : ℝ} (hU : 0 < U) {σ : ℝ} (hσ : 1 < σ) :
     (1 / (2 * Real.pi)) • ∫ t : ℝ,

@@ -187,19 +187,6 @@ def targetArrowCounitIso (n : ℕ) (a : Arrow (Index n ⥤ C)) :
       ((diagramEquiv n C).inverse.mapArrow.obj a) ≅ a :=
   (Functor.mapArrowEquivalence (diagramEquiv n C)).counitIso.app a
 
-theorem sourceArrowUnitIso_hom_fields (n : ℕ) (a : Arrow ((Source n)ᵒᵖ ⥤ C)) :
-    (sourceArrowUnitIso n a).hom.left = (diagramEquiv n C).unitIso.hom.app a.left ∧
-    (sourceArrowUnitIso n a).hom.right = (diagramEquiv n C).unitIso.hom.app a.right := ⟨rfl, rfl⟩
-
-theorem sourceArrowUnitIso_inv_fields (n : ℕ) (a : Arrow ((Source n)ᵒᵖ ⥤ C)) :
-    (sourceArrowUnitIso n a).inv.left = (diagramEquiv n C).unitIso.inv.app a.left ∧
-    (sourceArrowUnitIso n a).inv.right = (diagramEquiv n C).unitIso.inv.app a.right := ⟨rfl, rfl⟩
-
-theorem targetArrowCounitIso_hom_fields (n : ℕ) (a : Arrow (Index n ⥤ C)) :
-    (targetArrowCounitIso n a).hom.left = (diagramEquiv n C).counitIso.hom.app a.left ∧
-    (targetArrowCounitIso n a).hom.right =
-        (diagramEquiv n C).counitIso.hom.app a.right := ⟨rfl, rfl⟩
-
 theorem targetArrowCounitIso_inv_fields (n : ℕ) (a : Arrow (Index n ⥤ C)) :
     (targetArrowCounitIso n a).inv.left = (diagramEquiv n C).counitIso.inv.app a.left ∧
     (targetArrowCounitIso n a).inv.right =

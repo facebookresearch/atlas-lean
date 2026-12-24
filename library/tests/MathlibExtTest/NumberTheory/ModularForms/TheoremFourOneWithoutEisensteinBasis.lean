@@ -18,7 +18,7 @@ open scoped MatrixGroups
 -- nonzero vector is an eigenvector of every `ρ(σ)`.
 example (hDel : DeligneSerre67.Deligne61) (hCheb : ChebotarevDensity)
     (hΓ : ∀ (M : ℕ) [NeZero M], ModularForm.HasIntegralStructureGamma1 M 1)
-    (N : ℕ) [NeZero N] (ε : DirichletCharacter ℂ N) (hε : ε (-1) = -1)
+    (N : ℕ) [NeZero N] (ε : DirichletCharacter ℂ N)
     (f : ModularForm (Gamma1 N) 1) (hf : f ≠ 0)
     (hfε : ∀ γ : SL(2, ℤ), γ ∈ Gamma0 N → ∀ τ : UpperHalfPlane,
       f (γ • τ) =
@@ -33,7 +33,7 @@ example (hDel : DeligneSerre67.Deligne61) (hCheb : ChebotarevDensity)
       ∀ w : Fin 2 → ℂ, w ≠ 0 → ∃ σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ, ∀ c : ℂ,
         (ρ σ : Matrix (Fin 2) (Fin 2) ℂ).mulVec w ≠ c • w := by
   obtain ⟨ρ, hcont, hfin, -, hirr⟩ :=
-    exists_galoisRep_of_weight_one' hDel hCheb hΓ N ε hε f hf hfε a ha
+    exists_galoisRep_of_weight_one' hDel hCheb hΓ N ε f hf hfε a ha
   exact ⟨ρ, hcont, hfin, hirr.2 hc⟩
 
 -- Under the three hypotheses, the representation of a weight-one eigenform that is not a cusp form
@@ -41,7 +41,7 @@ example (hDel : DeligneSerre67.Deligne61) (hCheb : ChebotarevDensity)
 -- elements over a prime `p ∤ N` are `a p`.
 example (hDel : DeligneSerre67.Deligne61) (hCheb : ChebotarevDensity)
     (hΓ : ∀ (M : ℕ) [NeZero M], ModularForm.HasIntegralStructureGamma1 M 1)
-    (N : ℕ) [NeZero N] (ε : DirichletCharacter ℂ N) (hε : ε (-1) = -1)
+    (N : ℕ) [NeZero N] (ε : DirichletCharacter ℂ N)
     (f : ModularForm (Gamma1 N) 1) (hf : f ≠ 0)
     (hfε : ∀ γ : SL(2, ℤ), γ ∈ Gamma0 N → ∀ τ : UpperHalfPlane,
       f (γ • τ) =
@@ -60,7 +60,7 @@ example (hDel : DeligneSerre67.Deligne61) (hCheb : ChebotarevDensity)
       ∃ w : Fin 2 → ℂ, w ≠ 0 ∧ ∀ σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ, ∃ c : ℂ,
         (ρ σ : Matrix (Fin 2) (Fin 2) ℂ).mulVec w = c • w := by
   obtain ⟨ρ, hcont, -, hfrob, hirr⟩ :=
-    exists_galoisRep_of_weight_one' hDel hCheb hΓ N ε hε f hf hfε a ha
+    exists_galoisRep_of_weight_one' hDel hCheb hΓ N ε f hf hfε a ha
   refine ⟨ρ, hcont, fun p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ ↦ ((hfrob p hp hpN 𝔭 h𝔭 hp𝔭).2 σ hσ).1, ?_⟩
   by_contra h
   push Not at h

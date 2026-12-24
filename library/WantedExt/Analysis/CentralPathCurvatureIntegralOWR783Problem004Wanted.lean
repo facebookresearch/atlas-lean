@@ -26,6 +26,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import MathlibExt.Analysis.Convex.LinearProgrammingCentralPath
+public import MathlibExt.Analysis.CentralPathCurvatureIntegralOWR783Problem004CurvatureIntegralBoundedByAHolds
 
 @[expose] public section
 
@@ -71,23 +72,6 @@ noncomputable def chiBar {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
 noncomputable def chiBarStar {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   sInf {r | ∃ d : Fin n → ℝ, (∀ i, 0 < d i) ∧ r = chiBar (A * Matrix.diagonal d)}
 
-/-- The Sonnevend–Stoer–Zhao curvature `κ(ν) = ‖ν ẋ(ν) ∘ ṡ(ν)‖^{1/2}` of a path `ν ↦ (x(ν), s(ν))`
-(Euclidean norm, as in the report and Monteiro–Tsuchiya §1 and (7); `∘` the componentwise product).
-The dots are Mathlib's `deriv` in `ν`: the derivative where `x` (respectively `s`) is differentiable
-at `ν` and `0` where it is not. So the formula is defined for arbitrary paths and has its classical
-meaning where the path is differentiable, as the central path is under the standing assumptions. -/
-noncomputable def curvature {n : ℕ} (x s : ℝ → Fin n → ℝ) (ν : ℝ) : ℝ :=
-  Real.sqrt (Real.sqrt (∑ i, (ν * deriv x ν i * deriv s ν i) ^ 2))
-
-/-- First question: the curvature integral `F(∞, 0) = ∫₀^∞ κ(ν)/ν dν` of the central path is
-bounded by a quantity depending only on `A` (not on `b`, `c`). The integral is the Lebesgue integral
-of a nonnegative function in `ℝ≥0∞`, so no finiteness is presupposed. -/
-def curvatureIntegralBoundedByA : Prop :=
-  ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ), A.rank = m → ∃ K : ℝ, ∀ (b : Fin m → ℝ)
-    (c : Fin n → ℝ), StandingAssumptions A b c → ∀ (x s : ℝ → Fin n → ℝ) (y : ℝ → Fin m → ℝ),
-      (∀ ν, 0 < ν → IsCentralPathPoint A b c ν (x ν) (y ν) (s ν)) →
-        ∫⁻ ν in Ioi (0 : ℝ), ENNReal.ofReal (curvature x s ν / ν) ≤ ENNReal.ofReal K
-
 /-- Second, more specific question (the conjecture of the report): there is an absolute constant
 `C > 0` such that for all `A ∈ ℝ^{m×n}`, `b`, `c` satisfying the standing assumptions
 (`rank A = m`, strictly feasible primal and dual), with `(x(ν), y(ν), s(ν))` the central path of
@@ -100,23 +84,6 @@ def curvatureIntegralBigO : Prop :=
       (∀ ν, 0 < ν → IsCentralPathPoint A b c ν (x ν) (y ν) (s ν)) →
         ∫⁻ ν in Ioi (0 : ℝ), ENNReal.ofReal (curvature x s ν / ν) ≤
           ENNReal.ofReal (C * (n : ℝ) ^ (7 / 2 : ℝ) * Real.log (chiBarStar A + n))
-
-/--
-Resolved true: by Monteiro–Tsuchiya's Theorem 2.4, `F(∞, 0)` is bounded by `C n^{3.5} log(χ̄*_A +
-n)`, a quantity depending only on `A`. Source: Oberwolfach Report 2/2005, Optimization and
-Applications (Oberwolfach, 2005), DOI 10.4171/OWR/2005/02, pp. 121-124 (T. Tsuchiya, joint with R.
-D. C. Monteiro); resolution: R. D. C. Monteiro and T. Tsuchiya, A strong bound on the integral of
-the central path curvature and its relationship with the iteration-complexity of primal-dual
-path-following LP algorithms, Math. Program. 115 (2008), 105-149, DOI 10.1007/s10107-007-0141-5
-(preprint Optimization Online 2005/09/1221), §2.1: assumptions A.1 (strictly feasible primal and
-dual) and A.2 (rows of A linearly independent), curvature κ(ν) = ‖ν ẋ(ν) ṡ(ν)‖^{1/2} (7) with the
-Euclidean norm, I(ν_f, ν_i) = ∫ κ(ν)/ν dν (10), Prop. 2.3(b) (χ̄_A = max ‖G⁻¹A‖ over m × m
-nonsingular submatrices); Theorem 2.4: I(0, ∞) ≤ O(n^{3.5} log(χ̄*_A + n)) with χ̄*_A = inf {χ̄_{AD}
-: D positive diagonal}; Lemma 2.1(ii): if κ vanishes somewhere it vanishes everywhere (the case
-excluded by A.3, where the integral is 0),
-https://optimization-online.org/wp-content/uploads/2005/09/1221.pdf.
--/
-public theorem_wanted curvatureIntegralBoundedByA_holds : curvatureIntegralBoundedByA
 
 /--
 Resolved true: Monteiro and Tsuchiya prove `F(∞, 0) = I(0, ∞) ≤ O(n^{3.5} log(χ̄*_A + n))`, the

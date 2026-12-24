@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinimumTestSetUnionsDefs
+public import CSLibExt.Complexity.NPComplete.MinimumTestSetUnionsMemNP
 
 @[expose] public section
 
@@ -38,7 +39,7 @@ a union of members of `C` (the comment's variant: `C'` can contain unions of sub
 well as subsets in `C`), such that for each pair of distinct elements `u, v ∈ S` there is some
 set `c ∈ C'` that contains exactly one of `u` and `v`?
 
-The instance is that of `MinimumTestSetWanted`: `S = {0, …, n - 1}`, and `C` is a list of
+The instance is that of `MinimumTestSetDefs`: `S = {0, …, n - 1}`, and `C` is a list of
 duplicate-free lists of elements of `S`. A test of `C'` is given by the sublist `t` of `C` whose
 union it is (a single member of `C` is the union of a one-element sublist); an element lies in
 that test when it lies in some member of `t`. `WellFormed` adds that the members of `C` are
@@ -49,15 +50,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP`, `minimumTestSetUnions_mem_NP`, is
+proved in `CSLibExt.Complexity.NPComplete.MinimumTestSetUnionsMemNP`.
 -/
-
-/-- **MINIMUM TEST SET with unions of tests belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted minimumTestSetUnions_mem_NP :
-    minimumTestSetUnionsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MINIMUM TEST SET with unions of tests.** The reduction is polynomial-time and
 preserves the decision on every bit string.

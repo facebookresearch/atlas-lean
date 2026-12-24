@@ -150,7 +150,6 @@ term of (3.2.1)). -/
 theorem analyticAt_residueNumerator_of_fundamental
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     (U : ℝ) {d : ℤ}
-    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
     (hd : 4 < d) {M : ℝ}
     (hM : 0 < M) {Ψ₁ : ℂ → ℂ} (hΨ₁ : AnalyticAt ℂ Ψ₁ 1) (hΨ₁1 : Ψ₁ 1 ≠ 0) :
     AnalyticAt ℂ

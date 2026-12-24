@@ -37,10 +37,14 @@ namespace MetaMathlibExt
 
 namespace quadraticPackingPolynomial_staircase_congruence
 
-private def InCone (m n : ℕ) (x y : ℤ) : Prop :=
+/-- **The integer cone of slope $n/m$.** The integer point $(x, y)$ lies in the cone
+$0 \le y$, $m y \le n x$. -/
+@[expose] public def InCone (m n : ℕ) (x y : ℤ) : Prop :=
   0 ≤ y ∧ m * y ≤ n * x
 
-private theorem cone_mem {m n : ℕ} (hm : 0 < m) {x y : ℤ} (h : InCone m n x y) :
+/-- **Cone points are sector lattice points.** For $m > 0$, an integer point of the cone
+$0 \le y$, $m y \le n x$ lies in the sector lattice points of slope $n / m$. -/
+public theorem cone_mem {m n : ℕ} (hm : 0 < m) {x y : ℤ} (h : InCone m n x y) :
     ((x : ℝ), (y : ℝ)) ∈ sectorLatticePoints ((n : ℝ) / m) := by
   refine ⟨x, y, rfl, by exact_mod_cast h.1, ?_⟩
   rw [div_mul_eq_mul_div, le_div_iff₀ (by exact_mod_cast hm : 0 < (m : ℝ)), mul_comm]
@@ -105,10 +109,14 @@ private theorem integral_coefficients {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {P :
   rw [hA, hB, hC, hD, hE, hF, h]
   ring
 
-private def poly (A B C D E F x y : ℤ) : ℤ :=
+/-- **The integral quadratic polynomial with the given coefficients.** Its value at $(x, y)$ is
+$A x^2 + 2 B x y + C y^2 + D x + E y + F$. -/
+@[expose] public def poly (A B C D E F x y : ℤ) : ℤ :=
   A * x ^ 2 + 2 * B * x * y + C * y ^ 2 + D * x + E * y + F
 
-private def QuadInjective (Q : ℤ → ℤ → ℤ) : Prop :=
+/-- **Injectivity on the nonnegative quadrant.** The integer function $Q$ of two variables takes
+distinct values at distinct points with nonnegative coordinates. -/
+@[expose] public def QuadInjective (Q : ℤ → ℤ → ℤ) : Prop :=
   ∀ {x y u v : ℤ}, 0 ≤ x → 0 ≤ y → 0 ≤ u → 0 ≤ v → Q x y = Q u v → x = u ∧ y = v
 
 -- An invertible Hessian gives two symmetric integral points of equal value.
@@ -187,7 +195,10 @@ private theorem no_null_ray {A B C D E F a b : ℤ}
   have hz : s ^ 2 * (b * u - a * v) = 0 := by linear_combination a * hy - b * hx
   exact (mul_ne_zero (pow_ne_zero _ hs) huv) hz
 
-private theorem positive_coefficients {A B C D E F : ℤ}
+/-- **The coefficients of an injective nonnegative quadratic.** If the quadratic polynomial with
+coefficients $A, B, C, D, E, F$ is injective on the nonnegative quadrant and nonnegative on the
+nonnegative $x$-axis, then $A > 0$, $B > 0$ and $A C = B^2$. -/
+public theorem positive_coefficients {A B C D E F : ℤ}
     (hinj : QuadInjective (poly A B C D E F))
     (hnonneg : ∀ x ≥ 0, 0 ≤ poly A B C D E F x 0) :
     0 < A ∧ 0 < B ∧ A * C = B ^ 2 := by
@@ -211,13 +222,18 @@ private theorem positive_coefficients {A B C D E F : ℤ}
   exact no_null_ray (a := -B) (b := A) hinj (by omega) hA (Or.inr hA')
     (by ring) (by linear_combination hsing)
 
-private def rows (r : ℕ) : Finset (ℕ × ℕ) :=
+/-- **The first rows of the plane.** The pairs of natural numbers $(i, j)$ with $i + j < r$. -/
+public def rows (r : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.range r).biUnion Finset.antidiagonal
 
-private theorem mem_rows {r : ℕ} {p : ℕ × ℕ} : p ∈ rows r ↔ p.1 + p.2 < r := by
+/-- **Membership in the first rows.** A pair $(i, j)$ lies in `rows r` exactly when
+$i + j < r$. -/
+public theorem mem_rows {r : ℕ} {p : ℕ × ℕ} : p ∈ rows r ↔ p.1 + p.2 < r := by
   simp [rows, Finset.mem_antidiagonal]
 
-private theorem rows_card (r : ℕ) : (rows r).card * 2 = r * (r + 1) := by
+/-- **The number of pairs in the first rows.** Twice the number of pairs $(i, j)$ with
+$i + j < r$ is $r (r + 1)$. -/
+public theorem rows_card (r : ℕ) : (rows r).card * 2 = r * (r + 1) := by
   induction r with
   | zero => simp [rows]
   | succ r ih =>
@@ -292,7 +308,9 @@ private theorem count_diagonals {L : Type} [Fintype L] {a c : ℕ}
 
 -- At height nv + r the leftmost abscissa is mv + ⌈mr/n⌉. This partitions the sector
 -- into n copies of the nonnegative quadrant.
-private def baseX (m n : ℕ) (r : Fin n) : ℤ := -(-(m * (r : ℕ) : ℤ) / n)
+/-- **The first abscissa on a row of the cone.** For a residue $r$ modulo $n$, the least integer
+$x$ with $m r \le n x$, namely $\lceil m r / n \rceil$. -/
+public def baseX (m n : ℕ) (r : Fin n) : ℤ := -(-(m * (r : ℕ) : ℤ) / n)
 
 private theorem baseX_le {m n : ℕ} (hn : 0 < n) (r : Fin n) (x : ℤ) :
     baseX m n r ≤ x ↔ m * (r : ℕ) ≤ (n : ℤ) * x := by
@@ -300,10 +318,14 @@ private theorem baseX_le {m n : ℕ} (hn : 0 < n) (r : Fin n) (x : ℤ) :
   rw [neg_le, Int.le_ediv_iff_mul_le (by exact_mod_cast hn)]
   constructor <;> intro h <;> linarith
 
-private def conePoint (m n : ℕ) (p : Fin n × ℕ × ℕ) : ℝ × ℝ :=
+/-- **Coordinates of the sector lattice points.** The point of the cone of slope $n / m$ with
+residue class $r$ of its ordinate and offsets $u$ and $v$ along the row and along the cone. -/
+@[expose] public def conePoint (m n : ℕ) (p : Fin n × ℕ × ℕ) : ℝ × ℝ :=
   ((baseX m n p.1 : ℝ) + p.2.1 + p.2.2 * m, (p.2.2 : ℝ) * n + (p.1 : ℕ))
 
-private theorem conePoint_bij {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
+/-- **The cone coordinates are a bijection.** For $m, n > 0$, `conePoint m n` is a bijection
+onto the sector lattice points of slope $n / m$. -/
+public theorem conePoint_bij {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
     Set.BijOn (conePoint m n) Set.univ (sectorLatticePoints ((n : ℝ) / m)) := by
   have : NeZero n := ⟨hn.ne'⟩
   constructor
@@ -341,11 +363,15 @@ private theorem conePoint_bij {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
     · change (v : ℝ) * n + (r : ℕ) = y
       exact_mod_cast hv
 
-private def refineCoords (n a b : ℕ) :
+/-- **Refining the cone coordinates.** Splits the two offsets of a cone point by the residues
+modulo $b$ and $a$. -/
+@[expose] public def refineCoords (n a b : ℕ) :
     ((Fin n × Fin b × Fin a) × ℕ × ℕ) → Fin n × ℕ × ℕ :=
   fun ⟨⟨r, s, t⟩, u, v⟩ => (r, u * b + s, v * a + t)
 
-private theorem refineCoords_bij (n a b : ℕ) [NeZero a] [NeZero b] :
+/-- **Refining the cone coordinates is a bijection.** For $a, b \ne 0$, `refineCoords n a b` is
+bijective. -/
+public theorem refineCoords_bij (n a b : ℕ) [NeZero a] [NeZero b] :
     Function.Bijective (refineCoords n a b) := by
   constructor
   · rintro ⟨⟨r, s, t⟩, u, v⟩ ⟨⟨r', s', t'⟩, u', v'⟩ h

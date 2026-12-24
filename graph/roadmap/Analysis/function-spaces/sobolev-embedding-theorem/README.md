@@ -19,3 +19,4 @@
 - [Endpoint traces of interval Sobolev derivatives](endpoint-traces-of-interval-sobolev-derivatives/README.md)
 - [Smooth representative from all local Sobolev orders](smooth-representative-from-all-local-sobolev-orders.md)
 - [Volume bound for zero-boundary Sobolev functions](volume-bound-for-zero-boundary-sobolev-functions.md)
+- [Sobolev oscillation on cubes](sobolev-oscillation-on-cubes/README.md)

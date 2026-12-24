@@ -83,14 +83,12 @@ theorem agnosticFiniteClass_isPACLearner
     (F : Fin M → (α × Bool) → ℝ)
     (hF : ∀ j p, F j p = if h j p.1 ≠ p.2 then (1 : ℝ) else (0 : ℝ))
     (herr : ∀ j, MeasurableSet {p : α × Bool | h j p.1 ≠ p.2})
-    {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 2)
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    {ε : ℝ} (hε0 : 0 < ε)
+    {δ : ℝ} (hδ0 : 0 < δ)
     (hm_log : Real.log (2 * (M : ℝ) / δ) / (2 * ε ^ 2) ≤ (m : ℝ))
     (ε' δ' : Set.Ioo (0 : ℝ≥0) 1)
     (hε' : (ε'.val : ℝ) = 2 * ε) (hδ' : (δ'.val : ℝ) = δ) :
     IsPACLearnerFor m ε' δ' (Set.range h) Set.univ := by
-  have _ : ε < 1 / 2 := hε1
-  have _ : δ < 1 := hδ1
   have hMpos : (0 : ℝ) < (M : ℝ) := Nat.cast_pos.mpr (NeZero.pos M)
   have h2Mpos : (0 : ℝ) < 2 * (M : ℝ) := by linarith
   have hdivpos : (0 : ℝ) < 2 * (M : ℝ) / δ := div_pos h2Mpos hδ0

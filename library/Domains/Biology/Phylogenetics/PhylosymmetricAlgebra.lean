@@ -145,12 +145,6 @@ theorem mrca_mem (hH : IsHierarchy univ H) (x y : X) : mrca H x y ∈ H := by
   rw [this]
   exact hm.1
 
--- The most recent common ancestor is characterized as the smallest cluster containing both.
-theorem mrca_eq_of {x y : X} {C : Finset X} (hC : C ∈ H) (hx : x ∈ C) (hy : y ∈ C)
-    (hmin : ∀ D ∈ H, x ∈ D → y ∈ D → C ⊆ D) : mrca H x y = C :=
-  Finset.Subset.antisymm (mrca_subset hC hx hy) fun _ hz => mem_mrca.2 fun D hD hxD hyD =>
-    hmin D hD hxD hyD hz
-
 omit [Fintype X] in
 private theorem mem_children {C E : Finset X} :
     E ∈ children H C ↔ E ∈ H ∧ E ⊂ C ∧ ∀ F ∈ H, E ⊂ F → ¬ F ⊂ C := by
@@ -508,9 +502,6 @@ private theorem rateMatrix_apply_of_ne {α : ℝ} {x y : X} (hxy : x ≠ y) :
 
 theorem rateMatrix_mulVec_one (α : ℝ) : rateMatrix H ω α *ᵥ 1 = 0 :=
   neg_lapMatrix_mulVec_one _
-
-theorem rateMatrix_transpose (α : ℝ) : (rateMatrix H ω α)ᵀ = rateMatrix H ω α :=
-  neg_lapMatrix_transpose _
 
 -- `Q_α` is the sum of the matrices of the non-leaf vertices of rate `α`.
 private theorem rateMatrix_eq_sum (hH : IsHierarchy univ H) (α : ℝ) :

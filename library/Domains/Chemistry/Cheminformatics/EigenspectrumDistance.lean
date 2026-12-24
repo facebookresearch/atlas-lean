@@ -167,10 +167,6 @@ theorem coe_magnitudeSortedSpectrum (M : Matrix ι ι ℝ) :
     (magnitudeSortedSpectrum M : Multiset ℝ) = M.charpoly.roots :=
   Multiset.sort_eq _ _
 
-theorem pairwise_magnitudeSortedSpectrum (M : Matrix ι ι ℝ) :
-    (magnitudeSortedSpectrum M).Pairwise MagnitudeOrder :=
-  Multiset.pairwise_sort _ _
-
 /-- **The tie rule determines the sorted spectrum.** For a real square matrix $M$ indexed by a
 finite type and a list $\ell = (\ell_1, \dots, \ell_k)$ of real numbers, $\ell$ is the
 magnitude-sorted spectrum of $M$ if and only if $\ell$ lists the real roots of the characteristic
@@ -186,9 +182,9 @@ theorem eq_magnitudeSortedSpectrum_iff {M : Matrix ι ι ℝ} {l : List ℝ} :
       (l : Multiset ℝ) = M.charpoly.roots ∧ l.Pairwise MagnitudeOrder := by
   constructor
   · rintro rfl
-    exact ⟨coe_magnitudeSortedSpectrum M, pairwise_magnitudeSortedSpectrum M⟩
+    exact ⟨coe_magnitudeSortedSpectrum M, Multiset.pairwise_sort _ _⟩
   · rintro ⟨hl, hp⟩
-    refine List.Perm.eq_of_pairwise' hp (pairwise_magnitudeSortedSpectrum M) ?_
+    refine List.Perm.eq_of_pairwise' hp (Multiset.pairwise_sort _ _) ?_
     rw [← Multiset.coe_eq_coe, hl, coe_magnitudeSortedSpectrum]
 
 theorem length_magnitudeSortedSpectrum_le (M : Matrix ι ι ℝ) :

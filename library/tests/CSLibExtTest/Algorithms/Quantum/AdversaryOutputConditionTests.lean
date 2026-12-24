@@ -158,7 +158,7 @@ theorem smoke_quadForm_two_point :
       inner ℂ (ψEx x) (ψEx y)‖ ≤
         2 * Real.sqrt (0 * (1 - 0)) *
           ‖ΓEx.map (fun r : ℝ => (r : ℂ))‖ :=
-  adversary_quadForm_le fEx ψEx uEx hdecompEx horthoEx hunitEx (le_refl 0)
+  adversary_quadForm_le fEx ψEx uEx hdecompEx horthoEx hunitEx
     (by norm_num) herrEx ΓEx hΓEx αEx hαEx
 
 /-- Smoke test: the operator-norm bound on the two-point example. -/
@@ -167,7 +167,7 @@ theorem smoke_hadamard_two_point :
       2 * Real.sqrt (0 * (1 - 0)) *
         ‖ΓEx.map (fun r : ℝ => (r : ℂ))‖ :=
   norm_hadamard_gramMatrix_le fEx ψEx uEx hdecompEx horthoEx hunitEx
-    (le_refl 0) (by norm_num) herrEx ΓEx hΓEx
+    (by norm_num) herrEx ΓEx hΓEx
 
 #print axioms inner_eq_cross_terms
 #print axioms norm_inner_le_of_ne
