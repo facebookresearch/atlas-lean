@@ -23,3 +23,4 @@
 ## Emptiness of an LBA on computable input slices is undecidable
 
 - [Emptiness of a linear bounded automaton on computable input slices is undecidable](exists-is-lba-not-computable-pred-forall.md)
+- [Context-sensitive grammars for halting on fenced input slices](context-sensitive-grammars-for-fenced-slices.md)
