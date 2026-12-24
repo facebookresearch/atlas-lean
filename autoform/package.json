@@ -7,7 +7,7 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "jsdom": "26.1.0",
+    "jsdom": "31.3.0",
     "terser": "5.51.2"
   }
 }
