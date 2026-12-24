@@ -85,10 +85,6 @@ public def_wanted almostFrobeniusUnit (M : TorsionModel p P π)
     (F : FrobeniusModel p P π h M) (U : UnitInductionModel p P π M)
     (A : CompactUnit p P π h M F U) : AlmostUnit p P π h M F U A
 
-/-- The enhancement fixes complete native fibre Homs and every signed composition component. -/
-public def_wanted phiEnhancement (M : TorsionModel p P π)
-    (F : FrobeniusModel p P π h M) : Enhancement p P π h M F
-
 /-- The actual clopen-idempotent coefficient map on a qualified disconnected chart, for a
 pseudouniformizer dividing `p` (without `π ∣ p` no unital map to `A⁺/π` from an `𝔽_p`-algebra
 exists; Mann, Defs. 3.9.10, 3.9.21). -/
