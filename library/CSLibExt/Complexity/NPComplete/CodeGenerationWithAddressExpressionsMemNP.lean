@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -69,6 +70,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressi
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers (isEmpty_eq)
 open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit polyPair)
 open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
 open Cslib.Complexity.Karp (encodeSS)
@@ -199,9 +201,6 @@ private def checkRaw (x w : List Bool) : Bool :=
       (firstFrame x) (afterFrame w)
 
 /-! ### The raw check reads the decoded instance -/
-
-private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, decodeNat_eq_zero_iff, List.isEmpty_iff]
 
 private theorem add3_eq (a b c t : List Bool) :
     add3 a b c t = decide (decodeNat a + decodeNat b + decodeNat c = decodeNat t) := by

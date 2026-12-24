@@ -17,6 +17,23 @@ where $\delta>0$ is the loss rate by death and differentiation, cells re-enter t
 
 Linearizing at $x^*$ with $\tau_{\min}=0$ gives a characteristic equation of the form $\lambda+\delta+\beta^*=2\beta^*\frac{1-e^{-\lambda\tau}}{\lambda\tau}$; purely imaginary roots $\lambda=i\omega$ lead to the equations $\sin$ and $\cos$ of $\omega\tau$ whose solvability is controlled by the extrema of $\sin x/x$, which is where $u_0$ and the points $x_k$ enter. Delay-independent stability holds when the right-hand side cannot balance the left for real frequencies. At each crossing the sign of $d\operatorname{Re}\lambda/d\tau$ is determined by which interval $(x_k,x_{k+1})$ contains $\omega_c\tau_c$, giving destabilizing and restabilizing crossings and the Hopf bifurcation at the first destabilizing one.
 
+## Depends on
+
+- [Solutions of the uniformly distributed stem cell equation](../is-solution.md)
+- [Lyapunov stability for delay equations](../../../../Dynamics/smooth-dynamics/stability-of-equilibria/is-lyapunov-stable-2.md)
+- [Local asymptotic stability for delay equations](../../../../Dynamics/smooth-dynamics/stability-of-equilibria/is-locally-asymptotically-stable.md)
+
+## Proof depends on
+
+- [Existence threshold for a positive equilibrium](../exists-positive-equilibrium-iff.md)
+- [Positive equilibrium formula](../positive-equilibrium-iff.md)
+- [Derivative of the entry flux at a positive equilibrium](../has-deriv-at-entry-flux.md)
+- Global stability of the zero solution for subcritical entry rates.
+- Linearized stability and instability for nonlinear distributed-delay equations.
+- Characteristic roots and transversal crossings for the uniform delay kernel.
+- Hopf bifurcation for distributed-delay equations.
+- Bounds on the critical delay and oscillation period for the stated parameters.
+
 ## Sources
 
 - M. Adimy, F. Crauste, S. Ruan, "Stability and Hopf bifurcation in a mathematical model of pluripotent stem cell dynamics", arXiv:0904.2491 (2009), Section 2 (model, Proposition 2.1, parameter values), Theorems 3.1–3.3, Lemma 4.1, Propositions 4.1–4.2, Theorem 4.1 and Corollary 4.1, <https://doi.org/10.48550/arXiv.0904.2491>.

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 
 /-
-Author: @toskua, Avocado
+Author: @toskua
 
 Portions of this file are adapted from:
 

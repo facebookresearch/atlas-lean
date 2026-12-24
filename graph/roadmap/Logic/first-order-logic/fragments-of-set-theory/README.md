@@ -9,6 +9,7 @@ Satisfiability of quantifier-restricted fragments of set theory with ordered pai
 - [Satisfiability of $\forall^{\pi}_{0,2}$-formulas is in NEXP, and NP-complete for bounded quantifier prefixes](satisfiability-in-nexp-and-np-for-bounded-prefixes.md)
 - [Normalized $\forall^{\pi}_{0,2}$-conjunctions with two domain literals](two-domain-literal-conjunctions.md)
 - [Peano systems relative to a pairing function](peano-system.md)
+- [Every Peano system is isomorphic to the natural numbers with zero and successor](peano-system-isomorphism.md)
 - [The Peano-system formula](peano-system-formula.md)
 - [Models of the Peano-system formula are Peano systems](models-of-is-peano-are-peano-systems.md)
 - [The Zermelo numerals with Kuratowski pairs satisfy the Peano-system formula](zermelo-numerals-satisfy-the-peano-system-formula.md)

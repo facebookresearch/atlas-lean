@@ -119,6 +119,12 @@ private lemma logMul_iterate_apply (F : SelbergClassFunction) (k n : ℕ) :
     rw [Function.iterate_succ_apply', LSeries.logMul, ih, pow_succ']
     ring
 
+/-- A constant `C` in the Ramanujan bound `‖F.coeff m‖ ≤ C * m ^ 1` for all `m` satisfies
+`1 ≤ C`, since `F.coeff 1 = 1`. -/
+private lemma one_le_of_ramanujan (F : SelbergClassFunction) {C : ℝ}
+    (hC : ∀ m : ℕ, ‖F.coeff m‖ ≤ C * (m : ℝ) ^ (1 : ℝ)) : 1 ≤ C := by
+  simpa [F.coeff_one] using hC 1
+
 private lemma norm_logMul_iterate_le (F : SelbergClassFunction) (k n : ℕ) (hn : 1 ≤ n)
     (C : ℝ) (hC : ∀ m : ℕ, ‖F.coeff m‖ ≤ C * (m : ℝ) ^ (1 : ℝ)) :
     ‖(LSeries.logMul^[k] F.coeff) n‖ ≤ C * (n : ℝ) ^ (k + 1) := by
@@ -134,24 +140,24 @@ private lemma norm_logMul_iterate_le (F : SelbergClassFunction) (k n : ℕ) (hn 
     pow_le_pow_left₀ (Real.log_nonneg hnR) hlogle k
   have hC1 : ‖F.coeff n‖ ≤ C * (n : ℝ) := by
     simpa using hC n
-  have hC0 : 0 ≤ C := by
-    have := hC 1
-    rw [F.coeff_one] at this
-    exact le_trans zero_le_one (by simpa using this)
+  have hC0 : 0 ≤ C := zero_le_one.trans (one_le_of_ramanujan F hC)
   calc (Real.log n) ^ k * ‖F.coeff n‖
       ≤ (n : ℝ) ^ k * (C * (n : ℝ)) :=
         mul_le_mul h1 hC1 (norm_nonneg _) (by positivity)
     _ = C * (n : ℝ) ^ (k + 1) := by rw [pow_succ]; ring
 
+/-- If `1 < s.re`, then the abscissa of absolute convergence of the Dirichlet series of the
+coefficients of `F` is less than `s.re`. -/
+private lemma abscissaOfAbsConv_coeff_lt_re (F : SelbergClassFunction) {s : ℂ}
+    (hs : 1 < s.re) : LSeries.abscissaOfAbsConv F.coeff < s.re := by
+  have habs := LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable
+    (f := F.coeff) (x := 1) (fun y hy ↦ (F.lseries y (by simpa using hy)).1)
+  exact habs.trans_lt (EReal.coe_lt_coe hs)
+
 private lemma iteratedDeriv_eq (F : SelbergClassFunction) (k : ℕ) {s : ℂ}
     (hs : 1 < s.re) :
     iteratedDeriv k F.toFun s = (-1) ^ k * LSeries (LSeries.logMul^[k] F.coeff) s := by
-  obtain ⟨y, hy1, hy2⟩ := exists_between hs
-  have hsum : LSeriesSummable F.coeff (y : ℂ) := (F.lseries (y : ℂ) (by simpa using hy1)).1
-  have habs : LSeries.abscissaOfAbsConv F.coeff < s.re := by
-    have hle := hsum.abscissaOfAbsConv_le
-    simp only [Complex.ofReal_re] at hle
-    exact hle.trans_lt (by exact_mod_cast hy2)
+  have habs := abscissaOfAbsConv_coeff_lt_re F hs
   have hEqOn : Set.EqOn F.toFun (LSeries F.coeff) {z : ℂ | 1 < z.re} :=
     fun z hz ↦ (F.lseries z hz).2.symm
   have hopen : IsOpen {z : ℂ | 1 < z.re} :=
@@ -162,12 +168,7 @@ private lemma iteratedDeriv_eq (F : SelbergClassFunction) (k : ℕ) {s : ℂ}
 
 private lemma summable_logMul_iterate (F : SelbergClassFunction) (k : ℕ) {s : ℂ}
     (hs : 1 < s.re) : LSeriesSummable (LSeries.logMul^[k] F.coeff) s := by
-  obtain ⟨y, hy1, hy2⟩ := exists_between hs
-  have hsum : LSeriesSummable F.coeff (y : ℂ) := (F.lseries (y : ℂ) (by simpa using hy1)).1
-  have habs : LSeries.abscissaOfAbsConv F.coeff < s.re := by
-    have hle := hsum.abscissaOfAbsConv_le
-    simp only [Complex.ofReal_re] at hle
-    exact hle.trans_lt (by exact_mod_cast hy2)
+  have habs := abscissaOfAbsConv_coeff_lt_re F hs
   have habs' : LSeries.abscissaOfAbsConv (LSeries.logMul^[k] F.coeff) < s.re := by
     rw [LSeries.abscissaOfAbsConv_logPowMul]
     exact habs
@@ -211,11 +212,7 @@ private lemma norm_term_le (F : SelbergClassFunction) (k : ℕ) {s : ℂ}
   refine hstep.trans ?_
   have hpow : (n : ℝ) ^ (k + 3) = (n : ℝ) ^ (k + 1) * (n : ℝ) ^ 2 := by
     rw [show k + 3 = (k + 1) + 2 by omega, pow_add]
-  have hC0 : 0 ≤ C := by
-    have h1 := hC 1
-    rw [F.coeff_one] at h1
-    have : (1:ℝ) ≤ C := by simpa using h1
-    linarith
+  have hC0 : 0 ≤ C := zero_le_one.trans (one_le_of_ramanujan F hC)
   calc C * (n : ℝ) ^ (k + 1) / (n : ℝ) ^ s.re
       = C * (1 / (n : ℝ) ^ 2) * ((n : ℝ) ^ (s.re - (k : ℝ) - 3))⁻¹ := by
         rw [hsplit, hpow]
@@ -241,11 +238,7 @@ private lemma tsum_norm_term_le (F : SelbergClassFunction) (k : ℕ) {s : ℂ}
     rcases eq_or_ne n 0 with rfl | hn0
     · simp
     rcases eq_or_ne n 1 with rfl | hn1
-    · have hC0 : 0 ≤ C := by
-        have h1 := hC 1
-        rw [F.coeff_one] at h1
-        have hle1 : (1:ℝ) ≤ C := by simpa using h1
-        linarith
+    · have hC0 : 0 ≤ C := zero_le_one.trans (one_le_of_ramanujan F hC)
       have hg : (LSeries.logMul^[k] F.coeff) 1 = 0 := by
         have hlog : Complex.log ((1 : ℕ) : ℂ) = 0 := by simp
         rw [logMul_iterate_apply, hlog, zero_pow (by omega : k ≠ 0), zero_mul]
@@ -270,7 +263,7 @@ private lemma exists_tsum_norm_term_lt (F : SelbergClassFunction) (k : ℕ) (hk 
     ∃ E : ℝ, 1 < E ∧ ∀ s : ℂ, E ≤ s.re →
       (∑' n, ‖LSeries.term (LSeries.logMul^[k] F.coeff) s n‖) < ε := by
   obtain ⟨C, hC⟩ := F.ramanujan 1 one_pos
-  have hC1 : (1 : ℝ) ≤ C := by simpa [F.coeff_one] using hC 1
+  have hC1 : (1 : ℝ) ≤ C := one_le_of_ramanujan F hC
   have hCpos : 0 < C := zero_lt_one.trans_le hC1
   have hD : 0 < C * (Real.pi ^ 2 / 6) := by positivity
   obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one (div_pos hε hD) (by norm_num : (1 / 2 : ℝ) < 1)
@@ -295,11 +288,7 @@ private lemma norm_tsum_update_le (F : SelbergClassFunction) (k : ℕ) {s : ℂ}
     (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (hmin : ∀ n, 2 ≤ n → n < ℓ → F.coeff n = 0) :
     ‖∑' n, Function.update (LSeries.term (LSeries.logMul^[k] F.coeff) s) ℓ 0 n‖ ≤
       C * (Real.pi ^ 2 / 6) * (((ℓ + 1 : ℕ) : ℝ) ^ (s.re - (k : ℝ) - 3))⁻¹ := by
-  have hC0 : 0 ≤ C := by
-    have h1 := hC 1
-    rw [F.coeff_one] at h1
-    have hle1 : (1:ℝ) ≤ C := by simpa using h1
-    linarith
+  have hC0 : 0 ≤ C := zero_le_one.trans (one_le_of_ramanujan F hC)
   have hQnonneg : 0 ≤ (((ℓ + 1 : ℕ) : ℝ) ^ (s.re - (k : ℝ) - 3))⁻¹ :=
     inv_nonneg.mpr (Real.rpow_nonneg (by positivity) _)
   have hsum := summable_logMul_iterate F k hs1
@@ -402,7 +391,7 @@ theorem exists_no_aPoint_right (F : SelbergClassFunction)
     · obtain ⟨n₀, hn₀, hcoeff₀⟩ := h
       classical
       obtain ⟨C, hC⟩ := F.ramanujan 1 one_pos
-      have hC1 : (1 : ℝ) ≤ C := by simpa [F.coeff_one] using hC 1
+      have hC1 : (1 : ℝ) ≤ C := one_le_of_ramanujan F hC
       have hCpos : 0 < C := zero_lt_one.trans_le hC1
       have hex : ∃ n, 2 ≤ n ∧ F.coeff n ≠ 0 := ⟨n₀, hn₀, hcoeff₀⟩
       set ℓ : ℕ := Nat.find hex with hℓdef

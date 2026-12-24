@@ -44,16 +44,15 @@ public theorem rightSpecialFactors_const_false (n : ℕ) :
   have := congrFun hi (Fin.last n)
   simp at this
 
-set_option linter.unusedVariables false in
-/-- **First difference of the factor complexity of a binary word.** Let $a$ be an infinite word
-over $\{0, 1\}$, let $p_a$ be its factor complexity, and let $\mathrm{RS}_a(n)$ be the set of
-right-special factors of $a$ of length $n$. Then for every $n \ge 1$,
-$p_a(n+1) = p_a(n) + \#\mathrm{RS}_a(n)$.
+/-- **First difference of the factor complexity of a binary word, for every length.** Let $a$
+be an infinite word over $\{0, 1\}$, let $p_a$ be its factor complexity, and let
+$\mathrm{RS}_a(n)$ be the set of right-special factors of $a$ of length $n$. Then for every
+$n \ge 0$, $p_a(n+1) = p_a(n) + \#\mathrm{RS}_a(n)$.
 
 Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Lemma 27 (`jis-2026-26.4.1-lem-27`). -/
-public theorem wordFactorComplexity_succ_eq_add_rightSpecial (a : ℕ → Bool) (n : ℕ)
-    (hn : 1 ≤ n) :
+Integer Sequences 29 (2026), Article 26.4.1, Lemma 27 (`jis-2026-26.4.1-lem-27`), for $n \ge 1$;
+the case $n = 0$ is derived here. -/
+public theorem wordFactorComplexity_succ_eq_add_ncard_rightSpecialFactors (a : ℕ → Bool) (n : ℕ) :
     wordFactorComplexity a (n + 1) =
       wordFactorComplexity a n + (rightSpecialFactors a n).ncard := by
   let append (b : Bool) (u : Fin n → Bool) := Fin.snoc (α := fun _ => Bool) u b
@@ -112,6 +111,20 @@ public theorem wordFactorComplexity_succ_eq_add_rightSpecial (a : ℕ → Bool) 
     Set.ncard_image_of_injective _ (Fin.snoc_left_injective (α := fun _ => Bool) true)]
   rw [hUnion, hInter] at hCount
   exact hCount.symm
+
+set_option linter.unusedVariables false in
+/-- **First difference of the factor complexity of a binary word.** Let $a$ be an infinite word
+over $\{0, 1\}$, let $p_a$ be its factor complexity, and let $\mathrm{RS}_a(n)$ be the set of
+right-special factors of $a$ of length $n$. Then for every $n \ge 1$,
+$p_a(n+1) = p_a(n) + \#\mathrm{RS}_a(n)$.
+
+Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
+Integer Sequences 29 (2026), Article 26.4.1, Lemma 27 (`jis-2026-26.4.1-lem-27`). -/
+public theorem wordFactorComplexity_succ_eq_add_rightSpecial (a : ℕ → Bool) (n : ℕ)
+    (hn : 1 ≤ n) :
+    wordFactorComplexity a (n + 1) =
+      wordFactorComplexity a n + (rightSpecialFactors a n).ncard :=
+  wordFactorComplexity_succ_eq_add_ncard_rightSpecialFactors a n
 
 end
 

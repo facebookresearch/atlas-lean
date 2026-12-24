@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cell-and-tissue-dynamics/daughter-flux.md"}], "id": "af_40d10679d2916d1d2715dac4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.DistributedDelayStemCell.daughterFlux"}}]}

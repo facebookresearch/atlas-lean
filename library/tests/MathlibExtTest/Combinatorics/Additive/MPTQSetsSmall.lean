@@ -35,7 +35,7 @@ example : 5 ≤ (({-1944, -864, -648, -162, -96, 12, 27, 36, 108, 144, 243} : Fi
     Finset.image_image₂_distrib fun a b => Rat.cast_mul a b
   have hd : (S / S).image ((↑) : ℚ → ℝ) = S.image (↑) / S.image (↑) :=
     Finset.image_image₂_distrib fun a b => Rat.cast_div a b
-  refine five_le_card_of_isMPTQSet_of_neg ⟨by simp [hS], ?_⟩ ⟨-1944, by simp [hS], by norm_num⟩
+  refine five_le_card_of_isMPTQSet_of_neg ⟨by simp [hS], ?_⟩
   rw [← hm, ← hd, Finset.card_image_of_injective _ Rat.cast_injective,
     Finset.card_image_of_injective _ Rat.cast_injective, hS]
   decide +kernel

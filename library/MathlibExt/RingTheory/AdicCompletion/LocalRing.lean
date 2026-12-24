@@ -198,12 +198,6 @@ variable {k : Type*} [CommRing k] [Algebra k A] {B : Type*} [CommRing B] [IsLoca
   [Algebra k B]
 variable (Φ : AdicCompletion (maximalIdeal A) A ≃ₐ[k] B)
 
-@[deprecated IsLocalRing.maximalIdeal_comap +typeChanged (since := "2026-11-12")]
-theorem comap_maximalIdeal_algEquiv :
-    (maximalIdeal B).comap (Φ : AdicCompletion (maximalIdeal A) A →+* B)
-      = maximalIdeal (AdicCompletion (maximalIdeal A) A) :=
-  IsLocalRing.maximalIdeal_comap _
-
 theorem map_maximalIdeal_algEquiv :
     (maximalIdeal (AdicCompletion (maximalIdeal A) A)).map
         (Φ : AdicCompletion (maximalIdeal A) A →+* B) = maximalIdeal B := by

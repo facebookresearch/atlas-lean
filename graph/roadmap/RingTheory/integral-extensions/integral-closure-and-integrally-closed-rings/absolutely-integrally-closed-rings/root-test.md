@@ -17,10 +17,8 @@ The second condition asks for one root of each such polynomial, not a root of th
 
 - [Absolutely integrally closed ring](definition.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Expansion
-
-The missing inputs are division by a monic linear factor at a root and reduction to the monic quotient of degree one less.
+- [The factor theorem for a linear polynomial](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/factor-theorem.md)
+- [Monicity and degree of a right factor](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/monic-polynomials-of-fixed-degree/monic-right-factor.md)
 
 ## Related results
 

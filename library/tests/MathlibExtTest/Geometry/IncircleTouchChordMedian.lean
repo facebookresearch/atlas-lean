@@ -110,4 +110,27 @@ example :
   refine ⟨?_, concurrency_unique _⟩
   norm_num [axisTriangle, dist_eq_norm, PiLp.norm_single]
 
+/-- For the right triangle with vertices `(0, 0)`, `(3, 0)` and `(0, 4)`, whose sides opposite
+the vertices have lengths `5`, `4` and `3`, the incenter weights are `5 / 12`, `1 / 3` and
+`1 / 4`. -/
+example :
+    (axisTriangle 3 4 (by norm_num) (by norm_num)).excenterWeights ∅ =
+      ![5 / 12, 1 / 3, 1 / 4] := by
+  set t := axisTriangle 3 4 (by norm_num) (by norm_num)
+  have ha : dist (t.points 1) (t.points 2) = 5 := by
+    change dist (EuclideanSpace.single 0 (3 : ℝ) : EuclideanSpace ℝ (Fin 2))
+      (EuclideanSpace.single 1 4) = 5
+    rw [EuclideanSpace.dist_eq, Fin.sum_univ_two]
+    simp [Real.dist_eq]
+    rw [show (3 : ℝ) ^ 2 + 4 ^ 2 = 5 ^ 2 by norm_num]
+    exact Real.sqrt_sq (by norm_num)
+  have hb : dist (t.points 2) (t.points 0) = 4 := by
+    change dist (EuclideanSpace.single 1 (4 : ℝ) : EuclideanSpace ℝ (Fin 2)) 0 = 4
+    simp [dist_eq_norm, PiLp.norm_single]
+  have hc : dist (t.points 0) (t.points 1) = 3 := by
+    change dist (0 : EuclideanSpace ℝ (Fin 2)) (EuclideanSpace.single 0 3) = 3
+    simp [dist_eq_norm, PiLp.norm_single]
+  rw [Affine.Triangle.excenterWeights_empty_eq, ha, hb, hc]
+  norm_num
+
 end MathlibExtTest.Geometry.IncircleTouchChordMedian

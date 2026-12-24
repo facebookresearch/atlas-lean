@@ -193,13 +193,6 @@ theorem greedyPrune_isVertexCover [DecidableEq V] {E : Finset (Finset V)} {L : L
   exact Finset.not_disjoint_iff.mp fun hd =>
     Finset.not_disjoint_iff.mpr (hL e he) (disjoint_scan he L hd)
 
-/-- Given any finite edge family `E`, any list `L` on vertices with decidable equality,
-and weights `w` with `0 ≤ w v` for every `v`, the weight of `greedyPrune E L` is at most
-the weight of `L.toFinset`. -/
-theorem greedyPrune_weight_le [DecidableEq V] (E : Finset (Finset V)) (L : List V)
-    {w : V → ℝ} (hw : ∀ v, 0 ≤ w v) : coverWeight w (greedyPrune E L) ≤ coverWeight w L.toFinset :=
-  Finset.sum_le_sum_of_subset_of_nonneg (greedyPrune_subset E L) fun v _ _ => hw v
-
 /-- Let `V` be finite with decidable equality, `0 < k`, every `e ∈ E` have at most `k`
 vertices, `w` be pointwise nonnegative, `x` be an optimal fractional cover of `E` for `w`,
 and `L.toFinset = thresholdSet x k`. Then `greedyPrune E L` covers `E`, and its weight is
@@ -212,7 +205,8 @@ theorem greedyPrune_k_approx [Fintype V] [DecidableEq V] {E : Finset (Finset V)}
   refine ⟨greedyPrune_isVertexCover (hL ▸ thresholdSet_isVertexCover hk hrank hx.1), ?_⟩
   intro C hC
   calc
-    coverWeight w (greedyPrune E L) ≤ coverWeight w L.toFinset := greedyPrune_weight_le E L hw
+    coverWeight w (greedyPrune E L) ≤ coverWeight w L.toFinset :=
+      Finset.sum_le_sum_of_subset_of_nonneg (greedyPrune_subset E L) fun v _ _ => hw v
     _ = coverWeight w (thresholdSet x k) := congrArg _ hL
     _ ≤ k * coverWeight w C := thresholdSet_le_any_cover hk hw hx hC
 

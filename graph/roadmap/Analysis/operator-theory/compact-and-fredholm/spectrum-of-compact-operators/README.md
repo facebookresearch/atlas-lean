@@ -5,6 +5,7 @@
 - [Invariance of spans of eigenvectors](map-mem-span-prefix.md)
 - [Riesz separation for nested spans](exists-unit-vector-far.md)
 - [Finiteness of eigenvalues of a compact operator bounded away from zero](finite-eigenvalues-of-ge.md)
+- [A diverging potential-to-weight ratio excludes essential Sturm–Liouville spectrum](confinement-by-a-diverging-potential-to-weight-ratio.md)
 - [Eigenvalues of a compact operator tend to zero along any injective sequence](tendsto-eigenvalue-of-injective.md)
 - [A compact operator on an infinite-dimensional space is not a unit](not-is-unit-of-is-compact-operator.md)
 - [A compact operator on an infinite-dimensional Banach space is not bijective](not-bijective-of-is-compact-operator.md)

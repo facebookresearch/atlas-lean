@@ -57,8 +57,8 @@ theorem twoPoint_poisson_moments :
     change P[(fun n ↦ C n ^ 2) ∘ Prod.fst] - 1 ^ 2 = 1
     rw [hn.integral_comp (mC.pow_const 2).aestronglyMeasurable, integral_bernoulliMeasure]
     norm_num [half, C]
-  obtain ⟨hmem, hmean, hvar⟩ := compoundPoisson_moments hn.aemeasurable hn₂ hx hi hnx
-  obtain ⟨-, hlt⟩ := compoundPoisson_overdispersion hn.aemeasurable hn₂ hx hi hnx
+  obtain ⟨hmem, hmean, hvar⟩ := compoundPoisson_moments hn₂ hx hi hnx
+  obtain ⟨-, hlt⟩ := compoundPoisson_overdispersion hn₂ hx hi hnx
   refine ⟨hmem, hmean.trans ?_, hvar.trans ?_, hlt (by norm_num) (by rw [hvn]; norm_num)⟩
   · rw [hen]
     norm_num
@@ -82,7 +82,7 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} [IsProbabilityMeas
     change Var[(fun n : ℕ ↦ (n : ℝ)) ∘ N; Q] = _
     rw [← variance_map mC.aemeasurable hN.aemeasurable, hN.map_eq,
       variance_natCast_poissonMeasure]
-  obtain ⟨-, hmean, hvar⟩ := compoundPoisson_moments hN.aemeasurable hN₂ hY hiid hNY
+  obtain ⟨-, hmean, hvar⟩ := compoundPoisson_moments hN₂ hY hiid hNY
   refine ⟨hmean.trans (by rw [hE]), hvar.trans ?_⟩
   rw [hE, hV]
   ring

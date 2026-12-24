@@ -1,0 +1,88 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Topology.Quotient.ProjectiveTorus.Assembly
+public import Mathlib.Topology.Homeomorph.Quotient
+import Mathlib.Tactic
+
+/-!
+# The coordinatewise circle action and its orbit quotient
+-/
+
+public noncomputable section
+open Set Function Convexity Projectivization
+open scoped LinearAlgebra.Projectivization
+namespace Topology.ProjectiveTorus
+
+variable {ι : Type*}
+
+scoped instance coordComm : SMulCommClass (ι → Circle) ℂ (ι → ℂ) :=
+  SMulCommClass.symm _ _ _
+
+lemma continuous_action : Continuous (fun u : (ι → Circle) × ℙ ℂ (ι → ℂ) => u.1 • u.2) := by
+  have quotient := isOpenQuotientMap_mk' (K := ℂ) (V := ι → ℂ)
+  rw [← (IsOpenQuotientMap.id.prodMap quotient).continuous_comp_iff]
+  apply Projectivization.continuous_mk _; apply continuous_pi; intro i
+  change Continuous fun u : (ι → Circle) × {v : ι → ℂ // v ≠ 0} => (u.1 i : ℂ) * u.2.val i
+  exact (continuous_subtype_val.comp ((continuous_apply i).comp continuous_fst)).mul
+    ((continuous_apply i).comp (continuous_subtype_val.comp continuous_snd))
+
+lemma continuous_rotate (g : ι → Circle) : Continuous (fun p : ℙ ℂ (ι → ℂ) => g • p) :=
+  continuous_action.comp (continuous_const.prodMk continuous_id)
+
+variable [Fintype ι]
+
+lemma weights_rotate (p : ℙ ℂ (ι → ℂ)) (g : ι → Circle) : weights (g • p) = weights p := by
+  induction p using Projectivization.ind with | h v hv =>
+    apply StdSimplex.ext; ext i; simp only [smul_mk,weights_mk,act_mass,act_coord,norm_mul,
+      Circle.norm_coe,one_mul]
+
+lemma rotate_assemble (t : StdSimplex ℝ ι) (g h : ι → Circle) :
+    g • assemble t h = assemble t (g*h) := by
+  unfold assemble; rw [smul_mk]; simp only [mul_smul]
+
+lemma representation (p : ℙ ℂ (ι → ℂ)) : ∃ g : ι → Circle, assemble (weights p) g = p := by
+  induction p using Projectivization.ind with | h v hv => exact ⟨_,rebuild v hv⟩
+
+/-- **Two complex projective points have the same weights precisely on one coordinate torus orbit.**
+The torus acts by independent unit complex multipliers on homogeneous coordinates. Two points
+of finite complex projective space have the same normalized squared coordinate norms exactly
+when one is a coordinatewise torus translate of the other, including when some coordinates vanish.
+
+Source: Derived here. -/
+theorem orbit_test (p q : ℙ ℂ (ι → ℂ)) : weights p = weights q ↔
+    p ∈ MulAction.orbit (ι → Circle) q := by
+  constructor
+  · intro e; obtain ⟨g,hg⟩ := representation p; obtain ⟨h,hh⟩ := representation q
+    use g*h⁻¹; change (g*h⁻¹) • q = p
+    rw [← hh, rotate_assemble, inv_mul_cancel_right, ← e]; exact hg
+  · rintro ⟨g,rfl⟩; exact weights_rotate q g
+
+private lemma quotient_weights : IsQuotientMap (weights (ι := ι)) :=
+  IsQuotientMap.of_inverse section_read.1 continuous_weights (fun t ↦ section_read.2 t 1)
+
+/-- **The orbit space of the coordinate torus on complex projective space is the closed simplex.**
+Quotienting finite complex projective space by independent coordinate phases gives the real
+standard simplex on the coordinate set. The marked homeomorphism sends each orbit to its
+normalized squared coordinate norms, and the projection is an open quotient map.
+
+Source: Derived here. -/
+def simplex_quotient : Quotient (MulAction.orbitRel (ι → Circle) (ℙ ℂ (ι → ℂ))) ≃ₜ StdSimplex ℝ ι :=
+  let f : C(ℙ ℂ (ι → ℂ), StdSimplex ℝ ι) := ⟨weights,continuous_weights⟩
+  (Homeomorph.Quotient.congrRight (r' := Setoid.ker f) fun p q => (orbit_test p q).symm).trans
+    (IsQuotientMap.homeomorph (f := f) quotient_weights)
+
+lemma quotient_read (p : ℙ ℂ (ι → ℂ)) : simplex_quotient (Quotient.mk _ p) = weights p := by rfl
+
+lemma weights_quotient : IsOpenQuotientMap (weights (ι := ι)) := by
+  let : ContinuousConstSMul (ι → Circle) (ℙ ℂ (ι → ℂ)) := ⟨continuous_rotate⟩
+  exact simplex_quotient.isOpenQuotientMap.comp MulAction.isOpenQuotientMap_quotientMk
+
+end Topology.ProjectiveTorus

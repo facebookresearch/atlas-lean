@@ -143,7 +143,7 @@ private lemma decayLipschitz (lam : ℝ) (t₀ T : ℝ) :
 `x' = -λ * x` on `[0, T]`, by direct reuse of
 `ODE.exists_explicitEuler_localTruncationError_le` (existential constant, as in the
 source lemma). -/
-lemma decay_local_truncation_le {lam T : ℝ} (hlam : 0 < lam) (hT : 0 < T) :
+lemma decay_local_truncation_le {lam T : ℝ} (hT : 0 < T) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ h ∈ Set.Ioc (0 : ℝ) T, ∀ t ∈ Set.Icc (0 : ℝ) T, t + h ≤ T →
       ‖Real.exp (-lam * (t + h)) - (Real.exp (-lam * t) + h • (-lam * Real.exp (-lam * t)))‖ ≤
         C * h ^ 2 := by
@@ -163,7 +163,7 @@ lemma decay_local_truncation_le {lam T : ℝ} (hlam : 0 < lam) (hT : 0 < T) :
 on `[0, T]` with explicit Lipschitz constant `|λ|`, by direct reuse of
 `MathlibExt.Analysis.ODE.ExplicitEulerWanted.explicit_euler_first_order_convergence`
 (existential constant, as in the source lemma). -/
-lemma decay_global_convergence {lam T : ℝ} (hlam : 0 < lam) (hT : 0 < T) :
+lemma decay_global_convergence {lam T : ℝ} (hT : 0 < T) :
     ∃ x : ℝ → ℝ, x 0 = 1 ∧ (∀ t ∈ Set.Icc (0 : ℝ) T, HasDerivAt x (-lam * x t) t) ∧
       ∃ C : ℝ, ∀ h ∈ Set.Ioc (0 : ℝ) T, ∀ X : ℕ → ℝ, X 0 = 1 →
         (∀ n, X (n + 1) = X n + h • (-lam * X n)) →
@@ -380,10 +380,10 @@ private lemma decay_solution_unique {lam T : ℝ} (hT : 0 ≤ T) {x y : ℝ → 
 /-- Certified first-order error bound for scalar-decay Euler iterates against the
 exact solution `Real.exp (-λ * (n * h))`, derived from the reused
 global-convergence theorem (existential constant, as in the source lemma). -/
-lemma decay_euler_error_le {lam T : ℝ} (hlam : 0 < lam) (hT : 0 < T) :
+lemma decay_euler_error_le {lam T : ℝ} (hT : 0 < T) :
     ∃ C : ℝ, ∀ h ∈ Set.Ioc (0 : ℝ) T, ∀ n : ℕ, (n : ℝ) * h ≤ T →
       |(1 - lam * h) ^ n - Real.exp (-lam * ((n : ℝ) * h))| ≤ C * h := by
-  obtain ⟨x, hx0, hx, C, hC⟩ := decay_global_convergence hlam hT
+  obtain ⟨x, hx0, hx, C, hC⟩ := decay_global_convergence hT
   have hexp_deriv : ∀ t ∈ Set.Icc (0 : ℝ) T,
       HasDerivAt (fun t : ℝ => Real.exp (-lam * t)) (-lam * Real.exp (-lam * t)) t :=
     fun t _ => hasDerivAt_decayExp lam t

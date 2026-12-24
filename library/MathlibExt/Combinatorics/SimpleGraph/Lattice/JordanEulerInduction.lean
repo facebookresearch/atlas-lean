@@ -137,10 +137,6 @@ theorem jei_pushGraph_edgeSet_finite (P : PlanarZ2Subgraph) (K : SimpleGraph P.V
     obtain ⟨x, y, hK, rfl, rfl⟩ := he
     exact ⟨s(x, y), by simp⟩
 
-theorem jei_pushGraph_regionComponents_finite (P : PlanarZ2Subgraph) (K : SimpleGraph P.V) :
-    Finite (regionGraph (jei_pushGraph P K)).ConnectedComponent :=
-  jei_regionComponents_finite _ (jei_pushGraph_edgeSet_finite P K)
-
 theorem jei_pushGraph_sup_edge (P : PlanarZ2Subgraph) (K : SimpleGraph P.V) (x y : P.V)
     (hne : x ≠ y) :
     jei_pushGraph P (K ⊔ edge x y) = jei_pushGraph P K ⊔ edge (P.emb x) (P.emb y) := by

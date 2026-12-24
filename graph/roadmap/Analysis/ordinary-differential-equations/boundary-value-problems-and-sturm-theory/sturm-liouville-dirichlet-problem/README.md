@@ -14,6 +14,7 @@
 - [Single-mode heat-equation solution](single-mode-heat-equation-solution/README.md)
 - [Green functions for second-order Dirichlet problems](green-functions-for-dirichlet-problems/README.md)
 - [Two-solution Green kernels on the line](two-solution-green-kernels-on-the-line/README.md)
+- [Analytic choices of Sturm–Liouville solutions](analytic-choices-of-sturm-liouville-solutions/README.md)
 - [Spectral theory of regular Sturm–Liouville problems](regular-sturm-liouville-spectral-theory/README.md)
 - [Minimal and maximal Sturm–Liouville domains](minimal-and-maximal-sturm-liouville-domains/README.md)
 - [Direct and adjoint Dirichlet Green kernels](direct-and-adjoint-dirichlet-green-kernels/README.md)
@@ -21,3 +22,4 @@
 - [Mean-corrected Dirichlet form approximation](mean-corrected-dirichlet-form-approximation/README.md)
 - [Formal adjoints and endpoint conditions](formal-adjoints-and-endpoint-conditions/README.md)
 - [Boundary data for Sturm–Liouville operators](boundary-data-for-sturm-liouville-operators/README.md)
+- [Spectral carriers from endpoint subordinacy](spectral-carriers-from-endpoint-subordinacy/README.md)

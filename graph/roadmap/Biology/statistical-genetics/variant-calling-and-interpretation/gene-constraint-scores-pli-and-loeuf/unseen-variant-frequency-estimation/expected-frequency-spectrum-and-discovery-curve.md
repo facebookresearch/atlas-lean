@@ -1,6 +1,6 @@
 # Expected frequency spectrum and discovery curve of a variant-frequency histogram
 
-Let a class of variant sites have population frequencies described by a **frequency histogram** $h$: a finite set $X \subset (0,1]$ and numbers $h(x) \ge 0$, where $h(x)$ is the number of sites whose non-reference allele has population frequency $x$. Sample $k$ alleles independently, so that a site of frequency $x$ is seen in $i$ of them with probability $\mathrm{bin}(x,k,i) = \binom{k}{i} x^i (1-x)^{k-i}$, independently across sites. Let $F_i$ be the number of sites observed in exactly $i$ of the $k$ alleles, $1 \le i \le k$ (the sample site frequency spectrum). Then:
+Let a class of variant sites have population frequencies described by a **frequency histogram** $h$: a finite set $X \subset (0,1]$ and natural counts $h(x)$ on $X$ (values of $h$ outside $X$ do not enter the sums over $X$). Sample $k$ alleles independently, so that a site of frequency $x$ is seen in $i$ of them with probability $\mathrm{bin}(x,k,i) = \binom{k}{i} x^i (1-x)^{k-i}$, independently across sites. Let $F_i$ be the number of sites observed in exactly $i$ of the $k$ alleles, $1 \le i \le k$ (the sample site frequency spectrum). Then:
 
 1. **Expected spectrum.** $\mathbb E[F_i] = \sum_{x \in X} h(x)\,\mathrm{bin}(x,k,i)$.
 2. **Discovery curve.** The expected number of distinct variants observed in a sample of $N$ alleles is

@@ -54,11 +54,10 @@ example : imports mkt 20 - imports mkt 25 = 15 := by
 /-- The total welfare change is `-75/2`. -/
 example : consumerSurplusChange mkt 20 5 + producerSurplusChange mkt 20 5
     + tariffRevenue mkt 20 5 = -75 / 2 := by
-  have ht : (0 : ℝ) ≤ 5 := by norm_num
   have hint : supply mkt (20 + 5) ≤ demand mkt (20 + 5) := by
     simp only [mkt, supply, demand]
     norm_num
-  have h := welfare_change_tariff (m := mkt) (Pw := 20) (t := 5) ht hint
+  have h := welfare_change_tariff (m := mkt) (Pw := 20) (t := 5) hint
   rw [mkt_b, mkt_d] at h
   norm_num at h
   linear_combination h

@@ -20,18 +20,6 @@ with initial condition the formula in item 2. Summing over $s_1,\dots,s_{k-1}$ g
 
 The range is sharp: $\ell_1 \ge \lceil n/2 \rceil$ always and $\ell_1 \le n-1$, the maximum being attained when a child of the root is a leaf.
 
-## Depends on
-
-- [Ranked labeled history](../../../coalescent-theory/ranked-labeled-histories-of-coalescent-trees/ranked-history.md)
-
-## Proof sketch
-
-The proof passes through permutations. The classical bijection $t \mapsto \pi_t = (\pi_{t_L}, r(t), \pi_{t_R})$ (in-order reading of node ranks) sends ordered histories of size $n$ to permutations of $\{1,\dots,n-1\}$; an internal node is the parent of a leaf exactly when its rank is a *non-peak* entry of $\pi_t$, so $\ell_k$ is the $k$th largest non-peak entry. A known recursion for the number of permutations with a prescribed peak set gives the counts $h_n$ of ordered histories with prescribed largest external lengths:
-
-$$h_{n+1}(\ell_1=s) = 2(n-s+1)\,h_n(\ell_1<s) + (n-s)(n-s+1)\,h_{n-1}(\ell_1<s),$$
-
-and $h_n(\ell_1<s) = (s-1)!\,(s-2)!/(2s-n-2)!$ is verified by checking that it satisfies the induced recurrence with the boundary values $0$ at $s=\lceil n/2\rceil$ and $(n-1)!$ at $s=n$. Dividing by $(n-1)!$ gives items 1–3. Biologically, external branches carry the singleton mutations of the site frequency spectrum under the infinite-sites model, so $\ell_1$ measures the layer depth over which the most singleton-rich gene copy has been accumulating private mutations.
-
 ## Sources
 
 - Filippo Disanto and Michael Fuchs, "Distribution of External Branch Lengths in Yule Histories", *The Electronic Journal of Combinatorics* 30 (2023), P3.23, <https://doi.org/10.37236/11438>. Preprint version: arXiv:2208.04804 (2022), Section 3, Proposition 1, and the distribution function displayed at the start of Section 4, <https://doi.org/10.48550/arXiv.2208.04804>.

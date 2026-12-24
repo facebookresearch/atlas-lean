@@ -192,12 +192,6 @@ lemma backbone_currentConnected (n : Current V) (a b : V)
   classical
   exact isBackbonePath_currentConnected G (backbone G n a b h)
 
-lemma backbone_edge_odd (n : Current V) (a b : V)
-    [LinearOrder (IsBackbonePath G n a b)]
-    (h : Nonempty (IsBackbonePath G n a b)) {e : Sym2 V}
-    (he : e ∈ (backbone G n a b h).1.edges) : Odd (n e) :=
-  isBackbonePath_edge_odd G (backbone G n a b h) he
-
 /-! ## C. Removing a backbone -/
 
 /-- The current `n` with one unit removed from each traversal of an edge of `p`. -/

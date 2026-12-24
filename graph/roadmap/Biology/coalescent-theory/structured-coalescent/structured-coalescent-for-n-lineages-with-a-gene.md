@@ -11,16 +11,26 @@ In the island model, $q_{ij} = m/(d - 1)$ for $i \ne j$; then $M_{\mathrm{mig}} 
 
 ## Depends on
 
+- [Set partitions of a labeled sample](../partition-valued-kingman-coalescent/sample-partition.md)
+- [Partition obtained by merging two blocks](../partition-valued-kingman-coalescent/is-merge.md)
+- [Rate matrix](../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
+- [Path of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
+- [Hitting time of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time.md)
+- [Irreducible stochastic matrix](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
 - [Closed-form mean coalescence times in the island model](mean-coalescence-time.md)
 
 ## Proof depends on
 
+- [Number of fixed-cardinality subsets](../../../SetTheory/finite-sets/card-powerset-card.md)
+- [Strong lumpability onto the image of a finite Markov chain](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md)
 - [Rate matrix of Kingman's partition-valued coalescent](../partition-valued-kingman-coalescent/partition-rate.md)
+- [Transition rates of the two-lineage structured coalescent](rate.md)
 
 ## Expansion
 
-1. The rate matrix on deme-labelled partitions and its lumping to deme counts.
-2. Checks: $d = 1$ recovers [the rate matrix of Kingman's partition-valued coalescent](../partition-valued-kingman-coalescent/partition-rate.md). Two lineages in the symmetric island model recover the pair-state rates of [the island model](mean-coalescence-time.md). The island specialization of the per-lineage rate is $M_{\mathrm{mig}}/(2(d - 1))$ to each other deme.
+1. The rate matrix on deme-labelled partitions and its intertwining with the rate matrix on attainable vectors of lineage counts by deme.
+2. The relation between irreducibility of backward migration and almost sure finiteness of the time to a single block for a nonempty sample.
+3. Agreement with Kingman's partition rates for $d = 1$ and $c_1 = 1$, and with the two-lineage pair-state rates in the symmetric island model for $d \ge 2$ and all $c_i = 1$, with migration rate $M_{\mathrm{mig}}/(2(d - 1))$ per lineage to each other deme.
 
 ## Sources
 

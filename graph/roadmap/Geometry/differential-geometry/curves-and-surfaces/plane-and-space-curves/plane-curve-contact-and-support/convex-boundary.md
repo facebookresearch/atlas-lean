@@ -4,21 +4,26 @@ The same supporting line can touch a convex body along an entire segment. As the
 
 ## Expansion
 
-- For a smooth boundary of a closed planar convex region with interior, the tangent line at any boundary point is its unique supporting line there: the region is in one of the two closed half-planes it bounds. This is uniqueness of a line at a point, not of a point on a line.
-- On a compact convex boundary traversed positively **once** by a smooth embedding of the circle, the points with a prescribed oriented unit tangent $u$ form the face minimising height in the left normal direction to $u$. Its preimage is a single parameter or a closed interval in the parameter circle.
-- For that traversal a lifted tangent angle is nondecreasing and gains exactly $2\pi$ over one lap, so the unsigned turning is $2\pi$. A flat face gives a constant interval of the lift. Travelling several times around the same image does not have this once-around conclusion.
-- If a proper smooth embedded copy of the real line is the whole boundary of an unbounded closed convex region with interior, orient it with the region to its left. A ray contained in the region restricts all tangent directions to one closed semicircle; they traverse an interval of it monotonically, and the total unsigned turn is at most $\pi$.
-- Let a smooth simple arc run from $p$ to $q$ with $p\ne q$, with every other point strictly to the right of the directed line $pq$. Its signed curvature is positive somewhere; a left-side arc has negative curvature somewhere. The strict assertion fails without simplicity, and comparison just with a parallel supporting line gives only a weak sign.
-- A smooth Jordan boundary encloses a convex region exactly when its signed curvature has one weak sign throughout. With the region on the left the sign is nonnegative; strict positivity is not necessary.
-- If a nonstraight smooth simple arc has nonnegative signed curvature and its endpoints realise the diameter of its image, adding their chord gives the boundary of a convex region. For a straight segment the enclosed region degenerates to the segment.
-- A compact smooth simple plane arc with $|k|\ge1$ has diameter at most two. Self-intersecting arcs with this lower curvature bound can have arbitrarily large diameter. A smooth simple closed plane curve of diameter greater than two must attain $|k|<1$.
-- For a **closed convex** regular $C^2$ boundary of a compact planar convex region, curvature at least one gives an enclosing unit disc. The Euclidean Blaschke comparison places the entire region in the unit disc tangent at any chosen boundary point, on the inward-normal side. This uses a closed convex boundary, not just an arc with the same pointwise bound.
+- Show that each smooth boundary point of a closed planar convex region with interior admits a supporting line. The one-sided contact lemma identifies any such line with the tangent and hence gives uniqueness of the line at the point, not uniqueness of the contact point along the line.
+- For a smooth embedding traversing a compact convex boundary positively once, show that a lifted tangent angle is nondecreasing and gains exactly $2\pi$, so the unsigned turn is $2\pi$. A flat face gives a constant interval of the lift. The once-around conclusion does not apply to a multiple traversal.
+- Record the two limits of the strict lens conclusion: without simplicity the strict curvature sign can fail, and comparison only with a parallel supporting line gives a weak sign.
+- Prove that a smooth Jordan curve encloses a convex region if and only if its signed curvature has one weak sign throughout. With the region on the left the sign is nonnegative; strict positivity is unnecessary.
+- For a nonstraight smooth simple arc with nonnegative signed curvature whose endpoints realize the diameter of its image, show that the arc and its chord bound a convex region. For a straight arc the region degenerates to the segment.
+- Show that a compact smooth simple arc with $|k|\ge 1$ has diameter at most two, whereas self-intersecting arcs with this same lower bound can have arbitrarily large diameter. A smooth simple closed curve of diameter greater than two must have a point with $|k|<1$.
+- Establish the Euclidean Blaschke comparison for a closed convex regular $C^2$ boundary of a compact planar convex region with curvature at least one: at every boundary point, the closed unit disc tangent there on the inward-normal side contains the entire region. In particular there is an enclosing unit disc. The closed convex boundary hypothesis is essential to this comparison; the same curvature bound on an arc is not a substitute.
 
 ## Depends on
 
 - [One-sided curvature comparison](side-of-contact.md)
 - [Convex bodies in Euclidean space](../../../../convex-geometry/convex-bodies/hyperplane-sections/hyperplane-slicing-problem/is-convex-body.md)
 - [Tangent angles in arclength](../hopf-s-umlaufsatz/is-tangent-angle-lift.md)
+
+## Proof depends on
+
+- [A line at one-sided contact is tangent](one-sided-line-contact.md)
+- [A prescribed tangent direction selects an exposed face](convex-tangent-fibers.md)
+- [An unbounded convex boundary turns by at most half a revolution](unbounded-convex-boundary-turn.md)
+- [A simple arc on one side of its chord bends toward it somewhere](simple-arc-lens-lemma.md)
 
 ## Sources
 

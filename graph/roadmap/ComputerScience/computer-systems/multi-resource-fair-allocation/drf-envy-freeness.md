@@ -13,7 +13,7 @@ $$u_i(A_i)\ge u_i(A_j)\qquad(i,j\in N).$$
 ## Depends on
 
 - [Task demands of the Leontief multi-resource allocation model](leontief-multi-resource-allocation-model.md)
-- [Dominant resource fairness mechanism](dominant-resource-fairness-mechanism.md)
+- [Dominant resource fairness mechanism](dominant-resource-fairness-allocation-rule.md)
 
 ## Proof depends on
 

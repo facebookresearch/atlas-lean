@@ -147,13 +147,6 @@ lemma fps_twoSidedPrivateFar_of_privateArm (ω : ConfigSpace (Sym2 (Site d))) (n
   obtain ⟨hprivy, _⟩ := hpair y hybox htriy x hxbox htri (Ne.symm hxy) hconn.symm
   exact ⟨hprivx, hprivy, Or.inl hfarx⟩
 
-lemma fps_eitherCut_sep_via_farY_only (ω : ConfigSpace (Sym2 (Site d)))
-    {x y bx by_ : Site d}
-    (hprivy : ¬ Connected d (removeSite y ω) by_ x)
-    (hfary : Connected d (removeSite y ω) bx x) :
-    ¬ Connected d (removeSite y ω) bx by_ :=
-  fps_cutY_sep_of_privateFar_y ω hprivy hfary
-
 lemma fps_twoSidedPrivateFar_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hno : ∀ x, x ∈ box d n → ¬ IsTrifurcation d ω x) :
     fps_TwoSidedPrivateFar ω n := by

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.Height.SchurSiegelSmyth
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -33,6 +34,125 @@ open scoped BigOperators NNReal Topology
 open Filter Finset Polynomial Set
 
 namespace MathlibExt.NumberTheory.SchurSiegelSmyth
+
+/-- The conjugates of a totally positive algebraic integer have a positive real enumeration
+that preserves sums and whose Vandermonde determinant has norm at least one. -/
+lemma exists_conjugates_vandermonde {α : ℂ} (hα : IsTotallyPositive α) :
+    ∃ x : Fin (degree α) → ℝ, (∀ i, 0 < x i) ∧
+      (∀ i, ((x i : ℝ) : ℂ) ∈ conjugates α) ∧
+      (∀ f : ℝ → ℝ, (∑ i, f (x i)) = ((conjugates α).map (fun z ↦ f z.re)).sum) ∧
+      (∑ i, x i) = (trace α).re ∧ 1 ≤ ‖(Matrix.vandermonde fun i ↦ (x i : ℂ)).det‖ := by
+  classical
+  let hQ : IsIntegral ℚ α := hα.1.tower_top
+  let pb := IntermediateField.adjoin.powerBasis hQ
+  let powerBasisFinite := pb.finite
+  let roots : Finset ℂ :=
+    ⟨conjugates α, Polynomial.nodup_roots (minpoly.irreducible hQ).separable.map⟩
+  have hcard : roots.card = degree α := IsAlgClosed.card_aroots_eq_natDegree
+  let ix := (roots.equivFinOfCardEq hcard).symm
+  let x : Fin (degree α) → ℝ := fun i ↦ (ix i : ℂ).re
+  have hroot (i : Fin (degree α)) : (ix i : ℂ) ∈ conjugates α := (ix i).property
+  have hreal (i : Fin (degree α)) : (x i : ℂ) = (ix i : ℂ) :=
+    Complex.ext rfl (hα.2 _ (hroot i)).1.symm
+  refine ⟨x, fun i ↦ (hα.2 _ (hroot i)).2, ?_, ?_, ?_, ?_⟩
+  · intro i
+    rw [hreal]
+    exact hroot i
+  · intro f
+    change _ = (roots.val.map (fun z ↦ f z.re)).sum
+    rw [← Finset.sum_eq_multiset_sum]
+    exact (ix.sum_comp fun i ↦ f (i : ℂ).re).trans (Finset.sum_coe_sort roots (fun z ↦ f z.re))
+  · change (∑ i, x i) = roots.val.sum.re
+    rw [Finset.sum_val roots, Complex.re_sum]
+    exact (ix.sum_comp fun i ↦ (i : ℂ).re).trans (Finset.sum_coe_sort roots Complex.re)
+  let e := ix.trans (IntermediateField.algHomAdjoinIntegralEquiv (K := ℂ) ℚ hQ).symm
+  have he (i : Fin (degree α)) : e i pb.gen = (x i : ℂ) := by
+    change (IntermediateField.algHomAdjoinIntegralEquiv (K := ℂ) ℚ hQ).symm
+        ⟨(ix i : ℂ), hroot i⟩ pb.gen = _
+    rw [IntermediateField.adjoin.powerBasis_gen,
+      IntermediateField.algHomAdjoinIntegralEquiv_symm_apply_gen]
+    exact (hreal i).symm
+  have hg : IsIntegral ℤ pb.gen := by
+    apply (isIntegral_algebraMap_iff (B := ℂ)).mp
+    simpa [pb, IntermediateField.algebraMap_apply] using hα.1
+  have hD := Algebra.discr_isIntegral ℚ (b := pb.basis) fun i ↦ by
+    rw [pb.basis_eq_pow]
+    exact hg.pow _
+  obtain ⟨m, hm⟩ := IsIntegrallyClosed.isIntegral_iff.mp hD
+  have hm0 : m ≠ 0 := by
+    intro h0
+    apply Algebra.discr_not_zero_of_basis ℚ pb.basis
+    simpa [h0] using hm.symm
+  let e' : Fin pb.dim ≃ _ := e
+  have hdisc := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ pb.basis e'
+  rw [Algebra.embeddingsMatrixReindex_eq_vandermonde ℂ pb e', Matrix.det_transpose]
+    at hdisc
+  change (algebraMap ℚ ℂ) (Algebra.discr ℚ pb.basis) =
+    (Matrix.vandermonde fun i ↦ e i pb.gen).det ^ 2 at hdisc
+  rw [show (fun i ↦ e i pb.gen) = (fun i ↦ (x i : ℂ)) from funext he, ← hm,
+    ← IsScalarTower.algebraMap_apply] at hdisc
+  have hnorm := congrArg norm hdisc
+  simp only [norm_pow, eq_intCast, Complex.norm_intCast] at hnorm
+  have h1 : (1 : ℝ) ≤ |(m : ℝ)| := by exact_mod_cast Int.one_le_abs hm0
+  nlinarith [norm_nonneg (Matrix.vandermonde fun i ↦ (x i : ℂ)).det]
+
+/-- Only finitely many totally positive algebraic integers have degree at most `N` and absolute
+trace below a given positive threshold. -/
+lemma finite_of_bounded_degree_trace (N : ℕ) {ρ : ℝ} (hρ : 0 < ρ) :
+    {α : ℂ | IsTotallyPositive α ∧ absoluteTrace α < ρ ∧ degree α ≤ N}.Finite := by
+  let B : ℝ≥0 := ⟨Real.exp (N * ρ), (Real.exp_pos _).le⟩
+  let P : Set ℤ[X] := {p | p.natDegree ≤ N ∧ (p.map (Int.castRingHom ℂ)).mahlerMeasure ≤ B} \ {0}
+  have hP : P.Finite := (Polynomial.finite_mahlerMeasure_le N B).sdiff
+  refine (hP.biUnion (t := fun p ↦ {z : ℂ | (p.map (Int.castRingHom ℂ)).IsRoot z})
+    (fun p hp ↦ ?_)).subset ?_
+  · exact Polynomial.finite_setOfPred_isRoot
+      ((Polynomial.map_ne_zero_iff Int.cast_injective).mpr (by simpa using hp.2))
+  · rintro α ⟨hα, htrace, hdeg⟩
+    let p := minpoly ℤ α
+    let q := p.map (Int.castRingHom ℂ)
+    have hmap : q = (minpoly ℚ α).map (algebraMap ℚ ℂ) := by
+      rw [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hα.1, Polynomial.map_map]
+      rfl
+    have hm : p.Monic := minpoly.monic hα.1
+    have hqm : q.Monic := hm.map _
+    have hqd : q.natDegree = degree α := by
+      rw [hmap, (minpoly.monic hα.1.tower_top).natDegree_map]
+      rfl
+    have hroots : q.roots = conjugates α := by rw [hmap]; rfl
+    have hsum : (q.roots.map Complex.re).sum = (trace α).re := by
+      rw [hroots, trace]
+      exact (map_multiset_sum Complex.reAddGroupHom _).symm
+    have ht : (trace α).re ≤ N * ρ := by
+      have hp : (0 : ℝ) < degree α := by exact_mod_cast degree_pos_of_isIntegral_int hα.1
+      have ht := (div_lt_iff₀ hp).mp htrace
+      have hb : (degree α : ℝ) ≤ N := by exact_mod_cast hdeg
+      exact ht.le.trans (by rw [mul_comm ρ]; gcongr)
+    have hM : q.mahlerMeasure ≤ B := calc
+      _ = (q.roots.map (fun z ↦ max 1 ‖z‖)).prod := by
+        simp [mahlerMeasure_eq_leadingCoeff_mul_prod_roots, hqm.leadingCoeff]
+      _ ≤ (q.roots.map (fun z ↦ Real.exp z.re)).prod := by
+        apply Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity)
+        intro z hz
+        rw [hroots] at hz
+        obtain ⟨him, hp⟩ := hα.2 z hz
+        have hreal : (z.re : ℂ) = z := by
+          apply Complex.ext <;> simp [him]
+        have hnorm : ‖z‖ = z.re := by
+          simpa only [Complex.norm_real, Real.norm_of_nonneg hp.le] using congrArg norm hreal.symm
+        rw [hnorm]
+        exact max_le (by linarith [Real.add_one_le_exp z.re])
+          (by linarith [Real.add_one_le_exp z.re])
+      _ = Real.exp (trace α).re := by
+        rw [← hsum, Real.exp_multiset_sum, Multiset.map_map]
+        rfl
+      _ ≤ B := Real.exp_le_exp.mpr ht
+    have hpd : p.natDegree = degree α := (hm.natDegree_map _).symm.trans hqd
+    have hroot : q.IsRoot α := by
+      apply (mem_roots hqm.ne_zero).mp
+      rw [hroots]
+      exact self_mem_conjugates hα.1
+    exact Set.mem_iUnion₂.mpr ⟨p, ⟨⟨hpd.le.trans hdeg, hM⟩, by simpa using hm.ne_zero⟩, hroot⟩
+
 namespace schur1918LowerBound_wanted
 
 -- These polynomials encode the derivatives of the generating function.
@@ -141,55 +261,6 @@ private lemma norm_derivativePolynomial_eval_le {x r : ℝ} (hx : 0 ≤ x) (hr :
   have h := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le n hr hd hc
   have h0 : (1 : ℂ) + 0 ≠ 0 := by simp
   simpa [iteratedDeriv_generatingFunction n (x : ℂ) h0, generatingFunction, reciprocal] using h
-
--- The integral power basis gives a nonzero integer equal to the square of the determinant.
-private lemma conjugates_vandermonde {α : ℂ} (hα : IsTotallyPositive α) :
-    ∃ x : Fin (degree α) → ℝ, (∀ i, 0 < x i) ∧
-      (∑ i, x i) = (trace α).re ∧ 1 ≤ ‖(Matrix.vandermonde fun i ↦ (x i : ℂ)).det‖ := by
-  classical
-  let hQ : IsIntegral ℚ α := hα.1.tower_top
-  let pb := IntermediateField.adjoin.powerBasis hQ
-  let := pb.finite
-  let roots : Finset ℂ :=
-    ⟨conjugates α, Polynomial.nodup_roots (minpoly.irreducible hQ).separable.map⟩
-  have hcard : roots.card = degree α := IsAlgClosed.card_aroots_eq_natDegree
-  let ix := (roots.equivFinOfCardEq hcard).symm
-  let x : Fin (degree α) → ℝ := fun i ↦ (ix i : ℂ).re
-  have hroot (i : Fin (degree α)) : (ix i : ℂ) ∈ conjugates α := (ix i).property
-  refine ⟨x, fun i ↦ (hα.2 _ (hroot i)).2, ?_, ?_⟩
-  · change (∑ i, x i) = roots.val.sum.re
-    rw [Finset.sum_val roots, Complex.re_sum]
-    exact (ix.sum_comp fun i ↦ (i : ℂ).re).trans (Finset.sum_coe_sort roots Complex.re)
-  let e := ix.trans (IntermediateField.algHomAdjoinIntegralEquiv (K := ℂ) ℚ hQ).symm
-  have he (i : Fin (degree α)) : e i pb.gen = (x i : ℂ) := by
-    change (IntermediateField.algHomAdjoinIntegralEquiv (K := ℂ) ℚ hQ).symm
-        ⟨(ix i : ℂ), hroot i⟩ pb.gen = _
-    rw [IntermediateField.adjoin.powerBasis_gen,
-      IntermediateField.algHomAdjoinIntegralEquiv_symm_apply_gen]
-    exact (Complex.re_add_im _).symm.trans (by simp [x, (hα.2 _ (hroot i)).1])
-  have hg : IsIntegral ℤ pb.gen := by
-    apply (isIntegral_algebraMap_iff (B := ℂ)).mp
-    simpa [pb, IntermediateField.algebraMap_apply] using hα.1
-  have hD := Algebra.discr_isIntegral ℚ (b := pb.basis) fun i ↦ by
-    rw [pb.basis_eq_pow]
-    exact hg.pow _
-  obtain ⟨m, hm⟩ := IsIntegrallyClosed.isIntegral_iff.mp hD
-  have hm0 : m ≠ 0 := by
-    intro h0
-    apply Algebra.discr_not_zero_of_basis ℚ pb.basis
-    simpa [h0] using hm.symm
-  let e' : Fin pb.dim ≃ _ := e
-  have hdisc := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ pb.basis e'
-  rw [Algebra.embeddingsMatrixReindex_eq_vandermonde ℂ pb e', Matrix.det_transpose]
-    at hdisc
-  change (algebraMap ℚ ℂ) (Algebra.discr ℚ pb.basis) =
-    (Matrix.vandermonde fun i ↦ e i pb.gen).det ^ 2 at hdisc
-  rw [show (fun i ↦ e i pb.gen) = (fun i ↦ (x i : ℂ)) from funext he, ← hm,
-    ← IsScalarTower.algebraMap_apply] at hdisc
-  have hnorm := congrArg norm hdisc
-  simp only [norm_pow, eq_intCast, Complex.norm_intCast] at hnorm
-  have h1 : (1 : ℝ) ≤ |(m : ℝ)| := by exact_mod_cast Int.one_le_abs hm0
-  nlinarith [norm_nonneg (Matrix.vandermonde fun i ↦ (x i : ℂ)).det]
 
 private lemma norm_det_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ)
     (a b : Fin n → ℝ)
@@ -418,62 +489,6 @@ private lemma eventually_vandermonde_bound_lt_one {ρ : ℝ} (hρ : 0 < ρ)
   have hnsmall' := mul_lt_mul_of_pos_right hnsmall hnr
   nlinarith
 
--- Northcott's theorem for integer polynomials handles the remaining bounded degrees.
-private lemma finite_of_bounded_degree_trace (N : ℕ) {ρ : ℝ} (hρ : 0 < ρ) :
-    {α : ℂ | IsTotallyPositive α ∧ absoluteTrace α < ρ ∧ degree α ≤ N}.Finite := by
-  let B : ℝ≥0 := ⟨Real.exp (N * ρ), (Real.exp_pos _).le⟩
-  let P : Set ℤ[X] := {p | p.natDegree ≤ N ∧ (p.map (Int.castRingHom ℂ)).mahlerMeasure ≤ B} \ {0}
-  have hP : P.Finite := (Polynomial.finite_mahlerMeasure_le N B).sdiff
-  refine (hP.biUnion (t := fun p ↦ {z : ℂ | (p.map (Int.castRingHom ℂ)).IsRoot z})
-    (fun p hp ↦ ?_)).subset ?_
-  · exact Polynomial.finite_setOfPred_isRoot
-      ((Polynomial.map_ne_zero_iff Int.cast_injective).mpr (by simpa using hp.2))
-  · rintro α ⟨hα, htrace, hdeg⟩
-    let p := minpoly ℤ α
-    let q := p.map (Int.castRingHom ℂ)
-    have hmap : q = (minpoly ℚ α).map (algebraMap ℚ ℂ) := by
-      rw [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hα.1, Polynomial.map_map]
-      rfl
-    have hm : p.Monic := minpoly.monic hα.1
-    have hqm : q.Monic := hm.map _
-    have hqd : q.natDegree = degree α := by
-      rw [hmap, (minpoly.monic hα.1.tower_top).natDegree_map]
-      rfl
-    have hroots : q.roots = conjugates α := by rw [hmap]; rfl
-    have hsum : (q.roots.map Complex.re).sum = (trace α).re := by
-      rw [hroots, trace]
-      exact (map_multiset_sum Complex.reAddGroupHom _).symm
-    have ht : (trace α).re ≤ N * ρ := by
-      have hp : (0 : ℝ) < degree α := by exact_mod_cast degree_pos_of_isIntegral_int hα.1
-      have ht := (div_lt_iff₀ hp).mp htrace
-      have hb : (degree α : ℝ) ≤ N := by exact_mod_cast hdeg
-      exact ht.le.trans (by rw [mul_comm ρ]; gcongr)
-    have hM : q.mahlerMeasure ≤ B := calc
-      _ = (q.roots.map (fun z ↦ max 1 ‖z‖)).prod := by
-        simp [mahlerMeasure_eq_leadingCoeff_mul_prod_roots, hqm.leadingCoeff]
-      _ ≤ (q.roots.map (fun z ↦ Real.exp z.re)).prod := by
-        apply Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity)
-        intro z hz
-        rw [hroots] at hz
-        obtain ⟨him, hp⟩ := hα.2 z hz
-        have hreal : (z.re : ℂ) = z := by
-          apply Complex.ext <;> simp [him]
-        have hnorm : ‖z‖ = z.re := by
-          simpa only [Complex.norm_real, Real.norm_of_nonneg hp.le] using congrArg norm hreal.symm
-        rw [hnorm]
-        exact max_le (by linarith [Real.add_one_le_exp z.re])
-          (by linarith [Real.add_one_le_exp z.re])
-      _ = Real.exp (trace α).re := by
-        rw [← hsum, Real.exp_multiset_sum, Multiset.map_map]
-        rfl
-      _ ≤ B := Real.exp_le_exp.mpr ht
-    have hpd : p.natDegree = degree α := (hm.natDegree_map _).symm.trans hqd
-    have hroot : q.IsRoot α := by
-      apply (mem_roots hqm.ne_zero).mp
-      rw [hroots]
-      exact self_mem_conjugates hα.1
-    exact Set.mem_iUnion₂.mpr ⟨p, ⟨⟨hpd.le.trans hdeg, hM⟩, by simpa using hm.ne_zero⟩, hroot⟩
-
 private lemma isAdmissible_of_lt {ρ : ℝ} (hρ : 0 < ρ)
     (hρ' : ρ < Real.sqrt (Real.exp 1)) : IsAdmissible ρ := by
   obtain ⟨N, hN⟩ := eventually_atTop.mp (eventually_vandermonde_bound_lt_one hρ hρ')
@@ -481,7 +496,7 @@ private lemma isAdmissible_of_lt {ρ : ℝ} (hρ : 0 < ρ)
   rintro α ⟨hα, ht⟩
   refine ⟨hα, ht, ?_⟩
   by_contra! hd
-  obtain ⟨x, hx, hsum, hdet⟩ := conjugates_vandermonde hα
+  obtain ⟨x, hx, _, _, hsum, hdet⟩ := exists_conjugates_vandermonde hα
   have hn : (0 : ℝ) < degree α := by exact_mod_cast degree_pos_of_isIntegral_int hα.1
   have htrace : ∑ i, x i ≤ degree α * ρ := by
     rw [hsum, mul_comm]

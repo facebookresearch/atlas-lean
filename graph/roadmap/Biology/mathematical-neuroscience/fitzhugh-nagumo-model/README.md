@@ -113,3 +113,15 @@
 - [For b, ε > 0 and vr² ≤ 4, nonconstant periodic orbits enter the window](exists-mem-pulse-window-of-periodic.md)
 - [Travelling pulses in nerve models](travelling-pulses-in-nerve-models/README.md)
 - [Interspike intervals in the stochastic FitzHugh–Nagumo model](interspike-intervals-in-the-stochastic-fitzhugh-nagumo-model/README.md)
+
+## FitzHugh–Nagumo coefficients near rest
+
+- [Linearized Drift](linearized-drift.md)
+- [Drift Remainder](drift-remainder.md)
+- [Field eq linearized Drift add remainder](field-eq-linearized-drift-add-remainder.md)
+- [Remainder Modulus](remainder-modulus.md)
+- [Tendsto remainder Modulus](tendsto-remainder-modulus.md)
+- [Norm drift Remainder le](norm-drift-remainder-le.md)
+- [Channel Noise](channel-noise.md)
+- [Coeff](coeff.md)
+- [Coeff add sub](coeff-add-sub.md)

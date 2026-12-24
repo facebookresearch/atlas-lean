@@ -3,6 +3,7 @@
 - [Rate matrices of finite continuous-time Markov chains](rate-matrices-of-finite-continuous-time-markov-c/README.md)
 - [The transition semigroup of a finite continuous-time Markov chain](the-transition-semigroup-of-a-finite-continuous/README.md)
 - [Finite continuous-time Markov chains as path processes](finite-continuous-time-markov-chains-as-path-pro/README.md)
+- [Poisson construction of finite Markov chains by random maps](poisson-maps-for-finite-markov-chains.md)
 - [A finite occupancy chain with symmetric rate perturbations](a-finite-occupancy-chain-with-symmetric-rate-per/README.md)
 - [Forward Kolmogorov flows of time-dependent rate matrices](forward-kolmogorov-flows-of-time-dependent-rate/README.md)
 - [Hitting times of finite continuous-time Markov chains](hitting-times-of-finite-continuous-time-markov-c/README.md)

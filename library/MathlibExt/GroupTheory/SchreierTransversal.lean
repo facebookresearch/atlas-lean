@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
--- AI-assisted original formalization: Avocado; responsible human author: @toskua.
+-- Responsible human author: @toskua.
 module
 
 public import Mathlib.GroupTheory.Complement

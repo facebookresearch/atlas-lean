@@ -4,7 +4,7 @@ Let $X_1,X_2,\ldots$ be i.i.d. real random variables on a probability space. Put
 
 ## Background
 
-- [Lindley's recursion and the maximum of the random walk](lindley-recursion-and-the-maximum-of-the-reversed-walk.md) gives the finite-time maximum representation when the recursion starts empty.
+- [Reversal identifies the finite-horizon workload law](finite-horizon-lindley-reversal-law.md) gives the finite-time maximum representation when the recursion starts empty.
 
 The dependent-increment stationary construction of Loynes is a separate result. This statement concerns invariance only, not uniqueness or convergence from another initial law.
 

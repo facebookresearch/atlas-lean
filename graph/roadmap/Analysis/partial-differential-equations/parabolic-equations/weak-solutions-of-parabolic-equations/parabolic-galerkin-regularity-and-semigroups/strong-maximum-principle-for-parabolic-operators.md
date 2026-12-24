@@ -2,7 +2,7 @@
 
 A classical subsolution of a second-order uniformly parabolic equation with nonnegative zeroth-order coefficient on a connected cylinder that attains a nonnegative maximum at an interior or top-boundary point must be constant at all earlier times.
 
-Let $U \subseteq \mathbb{R}^n$ be a bounded, connected, open set, let $T > 0$, let $U_T = U \times (0, T]$, and let $\Gamma_T = \overline{U_T} \setminus U_T$ be the parabolic boundary. Let $Lu = -\sum_{i,j} a^{ij}(x,t) u_{x_i x_j} + \sum_i b^i(x,t) u_{x_i} + c(x,t) u$ be uniformly elliptic with symmetric $a^{ij} = a^{ji}$ and continuous bounded coefficients on $U_T$. Suppose $u \in C^{2,1}(U_T) \cap C(\overline{U_T})$ satisfies $u_t + Lu \le 0$ in $U_T$.
+Let $U \subseteq \mathbb{R}^n$ be a connected open set (dropping boundedness of $U$ is derived here), let $T > 0$, let $U_T = U \times (0, T]$, and let $\Gamma_T = \overline{U_T} \setminus U_T$ be the parabolic boundary. Let $Lu = -\sum_{i,j} a^{ij}(x,t) u_{x_i x_j} + \sum_i b^i(x,t) u_{x_i} + c(x,t) u$ be uniformly elliptic with symmetric $a^{ij} = a^{ji}$ and bounded coefficients on $U_T$ (dropping continuity of $a^{ij}, b^i, c$ and of $Du, D^2 u, u_t$ is derived here). Suppose $u \in C^{2,1}(U_T) \cap C(\overline{U_T})$ satisfies $u_t + Lu \le 0$ in $U_T$.
 
 1. If $c \equiv 0$ in $U_T$ and $u$ attains its maximum $M = \max_{\overline{U_T}} u$ at $(x_0, t_0) \in U_T$, then $u(x, t) = M$ for all $(x, t) \in U \times (0, t_0]$.
 2. If $c \ge 0$ in $U_T$ and $u$ attains a nonnegative maximum $M = \max_{\overline{U_T}} u \ge 0$ at $(x_0, t_0) \in U_T$, then $u(x, t) = M$ for all $(x, t) \in U \times (0, t_0]$.

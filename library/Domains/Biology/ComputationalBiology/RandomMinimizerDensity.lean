@@ -82,21 +82,6 @@ variable {α : Type*}
 
 /-! ### Charged contexts of a minimizer -/
 
-private theorem tmer_congr' {n t x x' : ℕ} (s : Fin n → α) (h : x = x') (hx : x + t ≤ n)
-    (hx' : x' + t ≤ n) : tmer s t x hx = tmer s t x' hx' := by
-  subst h
-  rfl
-
-private theorem tmer_secondWindow' {w k t : ℕ} (c : Fin (w + k) → α) (x : ℕ)
-    (h : x + 1 + t ≤ w + k) :
-    tmer (secondWindow c) t x (by omega) = tmer c t (x + 1) h := by
-  funext j
-  simp only [tmer, secondWindow]
-  congr 1
-  ext
-  simp only
-  omega
-
 /-- **Charged contexts of a minimizer.** For `w ≥ 1`, an order `ord` on `k`-mers and a context
 `c` of `w + k` characters with first window `W` and second window `W'`, the context is charged
 for the minimizer `minimizerScheme hw ord` if and only if the minimizer selects the first `k`-mer
@@ -123,10 +108,10 @@ public theorem charged_minimizerScheme_iff {w k : ℕ} (hw : 0 < w) (ord : (Fin 
     simp only [not_or] at hcon
     obtain ⟨ha0, hbw⟩ := hcon
     have e1 : tmer (secondWindow c) k (a - 1) (by omega) = tmer c k a (by omega) := by
-      rw [tmer_secondWindow' c (a - 1) (by omega)]
-      exact tmer_congr' c (by omega) _ _
+      rw [tmer_secondWindow c (a - 1) (by omega)]
+      exact tmer_congr c (by omega) _ _
     have e2 : tmer (secondWindow c) k b hb = tmer c k (b + 1) (by omega) :=
-      tmer_secondWindow' c b (by omega)
+      tmer_secondWindow c b (by omega)
     have e3 : tmer (firstWindow c) k a ha = tmer c k a (by omega) := rfl
     have e4 : tmer (firstWindow c) k (b + 1) (by omega) = tmer c k (b + 1) (by omega) := rfl
     rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
@@ -168,12 +153,6 @@ public theorem charged_minimizerScheme_iff_minimizerPos {w k : ℕ} (hw : 0 < w)
 
 /-! ### Uniformly random orders -/
 
-private theorem randomOrder_injective' [Fintype α] [DecidableEq α] {t : ℕ}
-    (π : Equiv.Perm (Fin t → α)) : Function.Injective (randomOrder π) := by
-  intro x y h
-  simp only [randomOrder, Nat.cast_inj] at h
-  exact π.injective ((Fintype.equivFin _).injective (Fin.ext h))
-
 private theorem minimizerPos_randomOrder_eq_iff [Fintype α] [DecidableEq α] {n t : ℕ}
     (π : Equiv.Perm (Fin t → α)) (s : Fin n → α) (hs : ¬ HasRepeatedTmer s t) {p : ℕ}
     (hp : p + t ≤ n) :
@@ -186,7 +165,7 @@ private theorem minimizerPos_randomOrder_eq_iff [Fintype α] [DecidableEq α] {n
   · intro hle
     refine minimizerPos_eq _ s p hp hle (fun z hz hzp => lt_of_le_of_ne (hle z hz) ?_)
     intro heq
-    exact hs ⟨p, z, hp, hz, (Nat.ne_of_lt hzp).symm, randomOrder_injective' π heq⟩
+    exact hs ⟨p, z, hp, hz, (Nat.ne_of_lt hzp).symm, randomOrder_injective π heq⟩
 
 private theorem card_filter_minimizerPos_eq [Fintype α] [DecidableEq α] {n t : ℕ}
     (s : Fin n → α) (hs : ¬ HasRepeatedTmer s t) {p : ℕ} (hp : p + t ≤ n) :
@@ -302,12 +281,6 @@ public theorem expect_charged_of_not_hasRepeatedTmer [Fintype α] [DecidableEq �
 
 /-! ### Density of the random minimizer -/
 
-private theorem uniformProb_eq_expect'' [Fintype α] (n : ℕ) (P : (Fin n → α) → Prop)
-    [DecidablePred P] : uniformProb n P = 𝔼 c : Fin n → α, (if P c then (1 : ℝ) else 0) := by
-  rw [uniformProb, Finset.expect_eq_sum_div_card, Finset.card_univ, Finset.sum_boole,
-    Nat.card_eq_fintype_card, Fintype.card_subtype, Fintype.card_fun, Fintype.card_fin]
-  norm_cast
-
 /-- **Density of the random minimizer as a charged-context probability.** For a finite nonempty
 alphabet `α` and `w ≥ 1`, the random minimizer, the minimizer `minimizerScheme hw (randomOrder π)`
 for a uniformly random permutation `π` of the `k`-mers, has as density over both the random
@@ -349,7 +322,7 @@ public theorem expect_uniformProb_charged_bounds [Fintype α] [DecidableEq α] [
           2 / ((w : ℝ) + 1) := by
   classical
   have hq0 : (0 : ℝ) ≤ 2 / ((w : ℝ) + 1) := by positivity
-  simp only [uniformProb_eq_expect'']
+  simp only [uniformProb_eq_expect]
   rw [Finset.expect_comm]
   have hX0 : ∀ c : Fin (w + k) → α, (0 : ℝ) ≤ 𝔼 π : Equiv.Perm (Fin k → α),
       (if Charged (minimizerScheme hw (randomOrder π)) c then (1 : ℝ) else 0) :=

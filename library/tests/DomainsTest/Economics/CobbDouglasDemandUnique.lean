@@ -44,7 +44,7 @@ theorem test_unique_eq_four_one (x : Fin 2 → ℝ)
     norm_num
   have h := cobbDouglasDemand_unique (ι := Fin 2) (A := 1)
     (a := ![1/2, 1/2]) (w := ![1, 4]) (x := x) (q := 2)
-    (by norm_num) ha hsum hw (by norm_num) hx hout hopt
+    (by norm_num) ha hsum hw hx hout hopt
   rw [test_demand] at h
   exact h
 
@@ -74,7 +74,7 @@ theorem test_off_demand_cost_ne_eight :
     rw [hcon, test_cost]
   have h := cobbDouglasDemand_unique (ι := Fin 2) (A := 1)
     (a := ![1/2, 1/2]) (w := ![1, 4]) (x := ![8, 1/2]) (q := 2)
-    (by norm_num) ha hsum hw (by norm_num) hx hout hopt
+    (by norm_num) ha hsum hw hx hout hopt
   rw [test_demand] at h
   have h0 : ((![8, 1/2] : Fin 2 → ℝ) 0) = ((![4, 1] : Fin 2 → ℝ) 0) := by rw [h]
   simp at h0
@@ -107,7 +107,7 @@ theorem test_zero_input_cannot_produce_two :
     rw [hdot, test_cost]
   have h := cobbDouglasDemand_unique (ι := Fin 2) (A := 1)
     (a := ![1/2, 1/2]) (w := ![1, 4]) (x := ![0, 2]) (q := 2)
-    (by norm_num) ha hsum hw (by norm_num) hx hout hopt
+    (by norm_num) ha hsum hw hx hout hopt
   rw [test_demand] at h
   have h0 : ((![0, 2] : Fin 2 → ℝ) 0) = ((![4, 1] : Fin 2 → ℝ) 0) := by rw [h]
   simp at h0

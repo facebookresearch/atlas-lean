@@ -22,17 +22,9 @@ namespace MathlibExtTest.Biology.StatisticalGenetics.SelectionGradient
 
 For `g x = x`, Stein's lemma reads `𝔼[(z - μ) z] = v`. -/
 
-example (μ : ℝ) (v : ℝ≥0) (hv : v ≠ 0) : ∫ x, (x - μ) * x ∂gaussianReal μ v = v := by
-  have hid : Integrable (fun x : ℝ => x) (gaussianReal μ v) :=
-    (memLp_id_gaussianReal 1).integrable le_rfl
-  have hsq : Integrable (fun x : ℝ => x * x) (gaussianReal μ v) := by
-    simpa [sq] using (memLp_id_gaussianReal 2).integrable_sq
-  have hxg : Integrable (fun x : ℝ => (x - μ) * x) (gaussianReal μ v) := by
-    refine (hsq.sub (hid.const_mul μ)).congr (Filter.Eventually.of_forall fun x => ?_)
-    simp only [Pi.sub_apply]
-    ring
-  rw [integral_sub_mul_gaussianReal hv (g := fun x => x) (g' := fun _ => 1)
-    (fun x => hasDerivAt_id x) hid hxg (integrable_const 1)]
+example (μ : ℝ) (v : ℝ≥0) : ∫ x, (x - μ) * x ∂gaussianReal μ v = v := by
+  rw [integral_sub_mul_gaussianReal (g := fun x => x) (g' := fun _ => 1)
+    (fun x => hasDerivAt_id x) (integrable_const 1)]
   simp
 
 /-! ### Constant fitness: no selection -/
@@ -61,7 +53,7 @@ example (μ : ℝ) (v : ℝ≥0) (hv : v ≠ 0) :
 example (μ : ℝ) (v : ℝ≥0) (hv : v ≠ 0) :
     selectionDifferential (fun _ => 1) μ v / v = 0 := by
   rw [selectionDifferential_div_eq (W' := fun _ => 0) (fun z => hasDerivAt_const z 1)
-    ⟨1, fun _ => by simp⟩ hv (integrable_const 0)]
+    hv (integrable_const 0)]
   simp
 
 /-- Junk value outside the domain: zero fitness has zero mean fitness, and the selection

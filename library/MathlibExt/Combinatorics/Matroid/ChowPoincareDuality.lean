@@ -558,7 +558,7 @@ theorem disjoint_deletionSummand_coloopSummand (hic : M.IsColoop i)
   · rwa [gradedPiece_eq_bot _ hr' hq, Submodule.mem_bot] at hb
   refine hPD.eq_zero_of_deg_mul q hq b hb fun b' hb' => ?_
   rw [← chowDegree_xOf_mul_deletionPullback_mul_of_isColoop hic hr hr']
-  exact chowDegree_deletionSummand_mul_deletionSummand_of_isColoop hic hr hr' hy ⟨b', hb', rfl⟩
+  exact chowDegree_deletionSummand_mul_deletionSummand_of_isColoop hr hr' hy ⟨b', hb', rfl⟩
 
 /-- **The semi-small decomposition, `i` a coloop: independence**: let $M$ be a finite loopless
 matroid with ground set $E$, and let `i` be a coloop of $M$ with $E \setminus \{i\}$ nonempty. Then

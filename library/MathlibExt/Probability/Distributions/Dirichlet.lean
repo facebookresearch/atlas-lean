@@ -101,12 +101,10 @@ theorem multiBeta_pos {n : ℕ} {α : Fin n → ℝ} (hα : ∀ i, 0 < α i) (hn
 
 theorem measurableSet_cornerSimplex (n : ℕ) :
     MeasurableSet {x : Fin n → ℝ | (∀ i, 0 < x i) ∧ ∑ i, x i < 1} := by
-  have h1 : MeasurableSet {x : Fin n → ℝ | ∀ i, 0 < x i} := by
-    simp only [ofPred_forall]
-    exact MeasurableSet.iInter fun i ↦ measurableSet_lt measurable_const (by fun_prop)
   have h2 : MeasurableSet {x : Fin n → ℝ | ∑ i, x i < 1} :=
     measurableSet_lt (f := fun x : Fin n → ℝ ↦ ∑ i, x i) (by fun_prop) measurable_const
-  exact h1.inter h2
+  exact (MeasurableSet.univ_pi' (t := fun _ : Fin n ↦ Set.Ioi (0 : ℝ))
+    (fun _ ↦ measurableSet_Ioi)).inter h2
 
 theorem measurable_dirichletDensity {n : ℕ} (α : Fin (n + 1) → ℝ) :
     Measurable (dirichletDensity α) := by
@@ -333,6 +331,14 @@ theorem isProbabilityMeasure_dirichletMeasure {n : ℕ} {α : Fin (n + 1) → �
   simp only [mul_one, lintegral_dirichletDensity hα]
   exact ENNReal.div_self (by simp [multiBeta_pos hα (Nat.succ_ne_zero n)]) ENNReal.ofReal_ne_top
 
+/-- If $x \in \mathbb{R}^n$ has positive coordinates and $\sum_{i=0}^{n-1} x_i < 1$, then all
+$n + 1$ coordinates of its simplex completion are positive. -/
+private theorem simplexCompletion_pos {n : ℕ} {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
+    (hs : ∑ i, x i < 1) (i : Fin (n + 1)) : 0 < simplexCompletion x i := by
+  suffices hpos : ∀ j, 0 < simplexCompletion x j from hpos i
+  rw [Fin.forall_iff_castSucc]
+  simpa [simplexCompletion] using And.intro (sub_pos.mpr hs) hx
+
 /-- **The Dirichlet distribution is concentrated on the open simplex.** For every $n$ and every
 parameter vector $\alpha \in \mathbb{R}^{n+1}$, almost every $\theta \in \mathbb{R}^{n+1}$ with
 respect to the Dirichlet distribution $\mathrm{Dir}(\alpha)$ is a probability vector with positive
@@ -345,19 +351,13 @@ theorem ae_dirichletMeasure {n : ℕ} (α : Fin (n + 1) → ℝ) :
     have hx' : dirichletDensity α x ≠ 0 := fun h ↦ hx (by simp [h])
     unfold dirichletDensity at hx'
     split_ifs at hx' with h
-    · refine Fin.lastCases ?_ (fun j ↦ ?_) i
-      · simp only [simplexCompletion, Fin.snoc_last]
-        linarith [h.2]
-      · simp only [simplexCompletion, Fin.snoc_castSucc]
-        exact h.1 j
+    · exact simplexCompletion_pos h.1 h.2 i
     · exact absurd rfl hx'
-  · have h1 : MeasurableSet {θ : Fin (n + 1) → ℝ | ∀ i, 0 < θ i} := by
-      simp only [ofPred_forall]
-      exact MeasurableSet.iInter fun i ↦ measurableSet_lt measurable_const (by fun_prop)
-    have h2 : MeasurableSet {θ : Fin (n + 1) → ℝ | ∑ i, θ i = 1} :=
+  · have h2 : MeasurableSet {θ : Fin (n + 1) → ℝ | ∑ i, θ i = 1} :=
       measurableSet_eq_fun (f := fun θ : Fin (n + 1) → ℝ ↦ ∑ i, θ i) (by fun_prop)
         measurable_const
-    exact h1.inter h2
+    exact (MeasurableSet.univ_pi' (t := fun _ : Fin (n + 1) ↦ Set.Ioi (0 : ℝ))
+      (fun _ ↦ measurableSet_Ioi)).inter h2
 
 /-- **Multiplying the Dirichlet density by a multinomial likelihood.** Let
 $\alpha = (\alpha_0, \dots, \alpha_n) \in \mathbb{R}^{n+1}$ and let $k = (k_0, \dots, k_n)$ be
@@ -375,12 +375,7 @@ theorem dirichletDensity_mul_prod_pow {n : ℕ} (α : Fin (n + 1) → ℝ) (k : 
   unfold dirichletDensity
   split_ifs with h
   · have hS : 0 < 1 - ∑ i, x i := sub_pos.mpr h.2
-    have hθ : ∀ i, 0 ≤ simplexCompletion x i := fun i ↦ by
-      refine Fin.lastCases ?_ (fun j ↦ ?_) i
-      · simp only [simplexCompletion, Fin.snoc_last]
-        exact hS.le
-      · simp only [simplexCompletion, Fin.snoc_castSucc]
-        exact (h.1 j).le
+    have hθ : ∀ i, 0 ≤ simplexCompletion x i := fun i ↦ (simplexCompletion_pos h.1 h.2 i).le
     simp_rw [← ENNReal.ofReal_pow (hθ _)]
     rw [← ENNReal.ofReal_prod_of_nonneg fun i _ ↦ pow_nonneg (hθ i) _,
       ← ENNReal.ofReal_mul (mul_nonneg (Finset.prod_nonneg fun j _ ↦ rpow_nonneg (h.1 j).le _)

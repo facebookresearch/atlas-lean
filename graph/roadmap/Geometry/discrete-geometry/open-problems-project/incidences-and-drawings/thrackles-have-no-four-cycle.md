@@ -11,4 +11,4 @@ A finite simple graph that admits a [topological thrackle drawing](topological-t
 
 ## Sources
 
-- L. Lovász, J. Pach, and M. Szegedy, [*On Conway’s Thrackle Conjecture*](https://doi.org/10.1007/PL00009322), *Discrete & Computational Geometry* 18 (1997), 369–376, §2, Lemma 2.1(i), p. 371; [author copy](https://lovasz.web.elte.hu/morepapers/thrackle.pdf). The remark after Lemma 2.3 explicitly excludes Lemma 2.1(i) from the statements extended to generalized thrackles.
+- L. Lovász, J. Pach, and M. Szegedy, [*On Conway’s Thrackle Conjecture*](https://doi.org/10.1007/PL00009322), *Discrete & Computational Geometry* 18 (1997), 369–376, §2, Lemma 2.1(i), p. 371; author copy. The remark after Lemma 2.3 explicitly excludes Lemma 2.1(i) from the statements extended to generalized thrackles.

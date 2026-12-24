@@ -71,15 +71,19 @@ upstream demand and downstream supply. -/
 noncomputable def faceFlux (v w kj kup kdown : ℝ) : ℝ :=
   min (demand v w kj kup) (supply v w kj kdown)
 
+/-- The capacity is nonnegative when `0 < v`, `0 < w` and `0 ≤ kj`. -/
+private lemma capacity_nonneg {v w kj : ℝ} (hv : 0 < v) (hw : 0 < w) (hkj : 0 ≤ kj) :
+    0 ≤ capacity v w kj := by
+  unfold capacity
+  positivity
+
 /-- On admissible densities (`0 ≤ k ≤ kj` in both cells) with positive
 speeds, the face flux is nonnegative. -/
 theorem faceFlux_nonneg_of_le {v w kj kup kdown : ℝ}
     (hv : 0 < v) (hw : 0 < w) (hkj : 0 ≤ kj)
     (hup : 0 ≤ kup ∧ kup ≤ kj) (hdown : 0 ≤ kdown ∧ kdown ≤ kj) :
     0 ≤ faceFlux v w kj kup kdown := by
-  have hcap : 0 ≤ capacity v w kj :=
-    div_nonneg (mul_nonneg (mul_nonneg hv.le hw.le) hkj) (add_pos hv hw).le
-  unfold faceFlux demand supply
+  have hcap := capacity_nonneg hv hw hkj
   exact le_min (le_min (mul_nonneg hv.le hup.1) hcap)
     (le_min (mul_nonneg hw.le (sub_nonneg.mpr hdown.2)) hcap)
 
@@ -100,20 +104,15 @@ densities. -/
 theorem demand_nonneg_le {v w kj k : ℝ} (hv : 0 < v) (hw : 0 < w)
     (hkj : 0 ≤ kj) (hk : 0 ≤ k) :
     0 ≤ demand v w kj k ∧ demand v w kj k ≤ capacity v w kj := by
-  have hcap : 0 ≤ capacity v w kj :=
-    div_nonneg (mul_nonneg (mul_nonneg hv.le hw.le) hkj) (add_pos hv hw).le
-  unfold demand
-  exact ⟨le_min (mul_nonneg hv.le hk) hcap, min_le_right _ _⟩
+  exact ⟨le_min (mul_nonneg hv.le hk) (capacity_nonneg hv hw hkj), min_le_right _ _⟩
 
 /-- Supply is nonnegative and capacity-bounded on admissible
 densities. -/
 theorem supply_nonneg_le {v w kj k : ℝ} (hv : 0 < v) (hw : 0 < w)
     (hkj : 0 ≤ kj) (hk : k ≤ kj) :
     0 ≤ supply v w kj k ∧ supply v w kj k ≤ capacity v w kj := by
-  have hcap : 0 ≤ capacity v w kj :=
-    div_nonneg (mul_nonneg (mul_nonneg hv.le hw.le) hkj) (add_pos hv hw).le
-  unfold supply
-  exact ⟨le_min (mul_nonneg hw.le (sub_nonneg.mpr hk)) hcap, min_le_right _ _⟩
+  exact ⟨le_min (mul_nonneg hw.le (sub_nonneg.mpr hk)) (capacity_nonneg hv hw hkj),
+    min_le_right _ _⟩
 
 /-- The capacity is attained at the critical density
 `kc = w * kj / (v + w)` from both branches. -/

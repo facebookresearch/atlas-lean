@@ -13,6 +13,7 @@ public import MathlibExt.MeasureTheory.Measure.PiWithDensity
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.MeasureTheory.Constructions.Pi
+import MathlibExt.Topology.Instances.ENNReal
 
 /-!
 # Wald's inequalities for the sequential probability ratio test
@@ -177,19 +178,6 @@ theorem setLIntegral_infinitePi_coord (P₀ : Measure X) [IsProbabilityMeasure P
   simp only [hf, hg, Set.indicator, hFdep, hudep, Function.update_self]
   split_ifs <;> simp
 
-private theorem enat_toENNReal_eq_tsum (k : ℕ∞) :
-    (k : ℝ≥0∞) = ∑' n : ℕ, if (n : ℕ∞) < k then 1 else 0 := by
-  induction k using ENat.recTopCoe with
-  | top =>
-    simp only [ENat.natCast_lt_top, ite_true, ENat.toENNReal_top]
-    exact (ENNReal.tsum_const_eq_top_of_ne_zero one_ne_zero).symm
-  | coe m =>
-    rw [tsum_eq_sum (s := range m)]
-    · rw [sum_congr rfl (g := fun _ => (1 : ℝ≥0∞)) fun n hn => by simp [mem_range.1 hn]]
-      simp
-    · intro n hn
-      simpa using hn
-
 /-- **Tail-sum formula for a random time.** For a measure `μ` on `Ω` and a random time
 `T : Ω → WithTop ℕ` such that every event `{n < T}` is measurable, the lower integral of `T`, read
 in `ℝ≥0∞` with `⊤ ↦ ∞`, is `∑_{n ≥ 0} μ {n < T}`. -/
@@ -199,7 +187,7 @@ theorem lintegral_enat_eq_tsum {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
   have hpt : ∀ ω, ((show ℕ∞ from T ω) : ℝ≥0∞) =
       ∑' n : ℕ, {ω | (n : WithTop ℕ) < T ω}.indicator 1 ω := by
     intro ω
-    refine (enat_toENNReal_eq_tsum (T ω)).trans ?_
+    refine (ENat.toENNReal_eq_tsum_ite_lt (T ω)).trans ?_
     congr 1
     funext n
     simp only [Set.indicator, Set.mem_ofPred_eq, Pi.one_apply]
@@ -243,7 +231,9 @@ theorem isStoppingTime_sprtTime (P₀ P₁ : Measure X) [IsProbabilityMeasure P�
   (adapted_llrSum P₀ P₁ h₁₀ h₀₁).isStoppingTime_hittingAfter
     (measurableSet_Iic.union measurableSet_Ici)
 
-private theorem ae_rnDeriv_coord (P₀ P₁ : Measure X) [IsProbabilityMeasure P₀]
+/-- If `P₀ ≪ P₁` are probability measures, then almost surely for the law of an i.i.d.
+sequence with law `P₀`, every coordinate `ω i` has `0 < P₁.rnDeriv P₀ (ω i) < ∞`. -/
+theorem ae_infinitePi_rnDeriv_pos_lt_top (P₀ P₁ : Measure X) [IsProbabilityMeasure P₀]
     [IsProbabilityMeasure P₁] (h₀₁ : P₀ ≪ P₁) :
     ∀ᵐ ω ∂Measure.infinitePi (fun _ : ℕ => P₀),
       ∀ i, 0 < P₁.rnDeriv P₀ (ω i) ∧ P₁.rnDeriv P₀ (ω i) < ∞ := by
@@ -295,7 +285,7 @@ private theorem infinitePi_sprtStop_eq_tsum {P₀ P₁ : Measure X} [IsProbabili
   refine ⟨tsum_congr fun n => ?_, tsum_congr fun n => (setLIntegral_const _ _).symm⟩
   rw [infinitePi_apply_eq_setLIntegral_prod_rnDeriv P₀ P₁ h₁₀ n (hEn n)]
   refine setLIntegral_congr_fun_ae (hEm n) ?_
-  filter_upwards [ae_rnDeriv_coord P₀ P₁ h₀₁] with ω hω _
+  filter_upwards [ae_infinitePi_rnDeriv_pos_lt_top P₀ P₁ h₀₁] with ω hω _
   exact prod_rnDeriv_eq_ofReal_exp P₀ P₁ h₁₀ h₀₁ n hω
 
 /-- **Wald's inequality on the acceptance of the null hypothesis.** For the SPRT with

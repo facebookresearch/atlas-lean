@@ -37,39 +37,39 @@ open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
 
-private abbrev Edge := ℕ × ℕ
-private abbrev Edges := List Edge
-private abbrev Bits := List Bool
+public abbrev Edge := ℕ × ℕ
+public abbrev Edges := List Edge
+public abbrev Bits := List Bool
 
 /-! ## Tests on decoded inputs -/
 
 variable {X A B : Type} [BitstringEncoding X] [BitstringEncoding A] [BitstringEncoding B]
 
-private def Reads (f : X → A) : Prop :=
+@[expose] public def Reads (f : X → A) : Prop :=
   ∃ F : Bits → Bits, IsPolyTime F ∧ ∀ s x, bitDecode s = some x → bitDecode (F s) = some (f x)
 
-private def Test (P : X → Prop) : Prop :=
+@[expose] public def Test (P : X → Prop) : Prop :=
   ∃ F : Bits → Bool, IsPolyTime F ∧ ∀ s x, bitDecode s = some x → (F s = true ↔ P x)
 
-private theorem readsId : Reads (fun x : X => x) :=
+public theorem readsId : Reads (fun x : X => x) :=
   ⟨id, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun _ _ h => h⟩
 
-private theorem readsConst (a : A) : Reads (fun _ : X => a) :=
+public theorem readsConst (a : A) : Reads (fun _ : X => a) :=
   ⟨_, polyConst (bitEncode a), fun _ _ _ => bitDecode_bitEncode _⟩
 
-private theorem Reads.fst {f : X → A × B} (h : Reads f) : Reads (fun x => (f x).1) := by
+public theorem Reads.fst {f : X → A × B} (h : Reads f) : Reads (fun x => (f x).1) := by
   obtain ⟨_, hp, he⟩ := h
   exact ⟨_, hp.comp polyFirstFrame, fun s x hs => (decode_pair_fields (he s x hs)).1⟩
 
-private theorem Reads.snd {f : X → A × B} (h : Reads f) : Reads (fun x => (f x).2) := by
+public theorem Reads.snd {f : X → A × B} (h : Reads f) : Reads (fun x => (f x).2) := by
   obtain ⟨_, hp, he⟩ := h
   exact ⟨_, hp.comp polyAfterFrame, fun s x hs => (decode_pair_fields (he s x hs)).2⟩
 
-private theorem Reads.weaken {f : X → A} (h : Reads f) : Reads (fun x : X × B => f x.1) := by
+public theorem Reads.weaken {f : X → A} (h : Reads f) : Reads (fun x : X × B => f x.1) := by
   obtain ⟨_, hp, he⟩ := h
   exact ⟨_, polyFirstFrame.comp hp, fun _ _ hs => he _ _ (decode_pair_fields hs).1⟩
 
-private theorem Reads.pair {f : X → A} {g : X → B} (hf : Reads f) (hg : Reads g) :
+public theorem Reads.pair {f : X → A} {g : X → B} (hf : Reads f) (hg : Reads g) :
     Reads (fun x => (f x, g x)) := by
   obtain ⟨_, hp, he⟩ := hf
   obtain ⟨_, hq, hd⟩ := hg
@@ -81,17 +81,17 @@ variable {P Q : X → Prop}
 private theorem Test.congr (h : Test P) (he : ∀ x, P x ↔ Q x) : Test Q := by
   rwa [← show P = Q from funext fun x => propext (he x)]
 
-private theorem Test.both (hp : Test P) (hq : Test Q) : Test (fun x => P x ∧ Q x) := by
+public theorem Test.both (hp : Test P) (hq : Test Q) : Test (fun x => P x ∧ Q x) := by
   obtain ⟨_, hf, he⟩ := hp
   obtain ⟨_, hg, hd⟩ := hq
   exact ⟨_, IsPolyTime.combine Bool.and hf hg, fun s x hs =>
     by simp [he s x hs, hd s x hs]⟩
 
-private theorem Test.neg (hp : Test P) : Test (fun x => ¬P x) := by
+public theorem Test.neg (hp : Test P) : Test (fun x => ¬P x) := by
   obtain ⟨_, hf, he⟩ := hp
   exact ⟨_, polyNotB hf, fun s x hs => by simp [← he s x hs]⟩
 
-private theorem Test.either (hp : Test P) (hq : Test Q) : Test (fun x => P x ∨ Q x) := by
+public theorem Test.either (hp : Test P) (hq : Test Q) : Test (fun x => P x ∨ Q x) := by
   obtain ⟨_, hf, he⟩ := hp
   obtain ⟨_, hg, hd⟩ := hq
   exact ⟨_, IsPolyTime.combine Bool.or hf hg, fun s x hs =>
@@ -111,21 +111,21 @@ private theorem Test.every {V : Type} [Finite V] {R : X → V → Prop}
   | empty => simpa using (Test.fixed (X := X) True)
   | @insert a s _ ih => simpa using (h a).both ih
 
-private theorem Reads.eq {f g : X → ℕ} (hf : Reads f) (hg : Reads g) :
+public theorem Reads.eq {f g : X → ℕ} (hf : Reads f) (hg : Reads g) :
     Test (fun x => f x = g x) := by
   obtain ⟨_, hp, he⟩ := hf
   obtain ⟨_, hq, hd⟩ := hg
   refine ⟨_, polyNatEq hp hq, fun s x hs => ?_⟩
   simp only [decide_eq_true_eq, Option.some.inj (he s x hs), Option.some.inj (hd s x hs)]
 
-private theorem Reads.lt {f g : X → ℕ} (hf : Reads f) (hg : Reads g) :
+public theorem Reads.lt {f g : X → ℕ} (hf : Reads f) (hg : Reads g) :
     Test (fun x => f x < g x) := by
   obtain ⟨_, hp, he⟩ := hf
   obtain ⟨_, hq, hd⟩ := hg
   refine ⟨_, polyNatLt hp hq, fun s x hs => ?_⟩
   simp only [decide_eq_true_eq, Option.some.inj (he s x hs), Option.some.inj (hd s x hs)]
 
-private theorem Reads.someEntry {l : X → List A} {R : X → A → Prop} (hl : Reads l)
+public theorem Reads.someEntry {l : X → List A} {R : X → A → Prop} (hl : Reads l)
     (hr : Test (fun x : X × A => R x.1 x.2)) : Test (fun x => ∃ a ∈ l x, R x a) := by
   classical
   obtain ⟨L, hp, he⟩ := hl
@@ -140,13 +140,13 @@ private theorem Reads.someEntry {l : X → List A} {R : X → A → Prop} (hl : 
       (by simp [bitDecode_prod_eq, undelimit_delimit, hs, hb])).trans decide_eq_true_iff.symm)
   simp [h]
 
-private theorem Reads.allEntries {l : X → List A} {R : X → A → Prop} (hl : Reads l)
+public theorem Reads.allEntries {l : X → List A} {R : X → A → Prop} (hl : Reads l)
     (hr : Test (fun x : X × A => R x.1 x.2)) : Test (fun x => ∀ a ∈ l x, R x a) := by
   exact (hl.someEntry (R := fun x a => ¬ R x a) hr.neg).neg.congr fun x => by simp
 
 /-! ## Searching for an induced copy -/
 
-private def Link (es : Edges) (u v : ℕ) : Prop :=
+@[expose] public def Link (es : Edges) (u v : ℕ) : Prop :=
   u ≠ v ∧ ((u, v) ∈ es ∨ (v, u) ∈ es)
 
 private theorem Reads.arc {l : X → Edges} {u v : X → ℕ} (hl : Reads l) (hu : Reads u)
@@ -157,7 +157,7 @@ private theorem Reads.arc {l : X → Edges} {u v : X → ℕ} (hl : Reads l) (hu
   intro x
   simp
 
-private theorem Reads.link {l : X → Edges} {u v : X → ℕ} (hl : Reads l) (hu : Reads u)
+public theorem Reads.link {l : X → Edges} {u v : X → ℕ} (hl : Reads l) (hu : Reads u)
     (hv : Reads v) : Test (fun x => Link (l x) (u x) (v x)) :=
   (hu.eq hv).neg.both ((hl.arc hu hv).either (hl.arc hv hu))
 
@@ -297,7 +297,7 @@ private theorem simple_iff (n : ℕ) (es : Edges) :
     exact (hw e he).2.2.2 (h.symm ▸ hf)
 
 open GraphColoring.Verification in
-private theorem testSimple {n : X → ℕ} {es : X → Edges} (hn : Reads n) (he : Reads es) :
+public theorem testSimple {n : X → ℕ} {es : X → Edges} (hn : Reads n) (he : Reads es) :
     Test (fun x => DominatingSet.WellFormed (n x, es x, n x)) := by
   obtain ⟨I, hp, hi⟩ := hn.pair (he.pair hn)
   obtain ⟨E, hq, hg⟩ := he
@@ -372,12 +372,12 @@ private theorem Reads.budget {k : X → ℕ} {l : X → Edges} (hk : Reads k) (h
 
 -- Each row points from one omitted vertex to its dominator. Simplicity and the functional
 -- dependency together give distinct first coordinates, so counting rows suffices.
-private def Covers (i : DominatingSetInstance) (c : Edges) : Prop :=
+@[expose] public def Covers (i : DominatingSetInstance) (c : Edges) : Prop :=
   DominatingSet.WellFormed (i.1, c, i.1) ∧ i.1 ≤ i.2.2 + c.length ∧
     ∀ e ∈ c, Link i.2.1 e.1 e.2 ∧
       ∀ d ∈ c, e.2 ≠ d.1 ∧ (e.1 = d.1 → e.2 = d.2)
 
-private theorem testCovers : Test (fun p : DominatingSetInstance × Edges => Covers p.1 p.2) := by
+public theorem testCovers : Test (fun p : DominatingSetInstance × Edges => Covers p.1 p.2) := by
   have i := (readsId (X := DominatingSetInstance × Edges)).fst
   have c := (readsId (X := DominatingSetInstance × Edges)).snd
   have e := (readsId (X := (DominatingSetInstance × Edges) × Edge)).snd
@@ -388,7 +388,7 @@ private theorem testCovers : Test (fun p : DominatingSetInstance × Edges => Cov
   refine c.weaken.allEntries (Test.both (e.snd.weaken.eq d.fst).neg ?_)
   exact ((e.fst.weaken.eq d.fst).neg.either (e.snd.weaken.eq d.snd)).congr fun _ => by tauto
 
-private theorem covers_sound {i : DominatingSetInstance} {c : Edges} (h : Covers i c) :
+public theorem covers_sound {i : DominatingSetInstance} {c : Edges} (h : Covers i c) :
     DominatingSetFeasible i := by
   obtain ⟨⟨hnd, hw⟩, hk, hr⟩ := h
   have hd : (c.map Prod.fst).Nodup := hnd.map_on fun e he d hd heq =>
@@ -417,7 +417,7 @@ private theorem covers_sound {i : DominatingSetInstance} {c : Edges} (h : Covers
         Link, u, h₁] using hl
   · exact .inl (Finset.mem_compl.mpr hv)
 
-private theorem covers_complete {i : DominatingSetInstance} (h : DominatingSetFeasible i) :
+public theorem covers_complete {i : DominatingSetInstance} (h : DominatingSetFeasible i) :
     ∃ c, Covers i c := by
   classical
   obtain ⟨S, hk, hs⟩ := h
@@ -453,7 +453,7 @@ private theorem covers_complete {i : DominatingSetInstance} (h : DominatingSetFe
         (Fin.ext h)⟩
 
 open Cslib.Complexity.FramedCNF in
-private theorem covers_length {x : Bits} {i : DominatingSetInstance} {c : Edges}
+public theorem covers_length {x : Bits} {i : DominatingSetInstance} {c : Edges}
     (hx : bitDecode x = some i) (h : Covers i c) :
     (bitEncode c).length ≤ 15 * (x.length + 1) ^ 2 := by
   obtain ⟨n, es, k⟩ := i

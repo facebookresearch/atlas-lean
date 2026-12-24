@@ -192,7 +192,7 @@ example (T : ℝ) (hT : 0 ≤ T) :
       T = 300 := by
   constructor
   · intro h
-    exact radiator_equilibrium_unique (by norm_num) (by norm_num) (by norm_num) (by norm_num) hT
+    exact radiator_equilibrium_unique (by norm_num) (by norm_num) hT
       (by norm_num) h (by norm_num)
   · rintro rfl
     norm_num
@@ -267,8 +267,7 @@ example : ∃ hbox : ∀ t ∈ Set.Icc (0 : ℝ) 4, exampleCorrelation.Applies
 -- `100 W/m²` with surroundings at `200 K`.
 example : ∃ T : ℝ, 0 ≤ T ∧
     0.8 * 5.670374419e-8 * T ^ 4 = 100 + 0.8 * 5.670374419e-8 * 200 ^ 4 :=
-  radiator_equilibrium_exists (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
+  radiator_equilibrium_exists (by norm_num) (by norm_num) (by norm_num)
 
 /-- `20000 < hstar < 35000` for the profile of these tests: `hstar = 7000 log 34.3`, with
 `exp (20 / 7) ≤ (7 / 6) ^ 20 < 34.3` and `34.3 < (3 / 2) ^ 10 ≤ exp 5`. -/

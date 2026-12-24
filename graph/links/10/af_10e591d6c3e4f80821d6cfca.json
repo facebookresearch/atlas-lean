@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemics-on-networks/transition-self-of-no-infection.md"}], "id": "af_10e591d6c3e4f80821d6cfca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DiscreteNetworkSIRS.transition_self_of_no_infection"}}]}

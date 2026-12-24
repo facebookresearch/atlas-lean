@@ -15,8 +15,8 @@ public import CSLibExt.Complexity.NPComplete.WeightedRadiusTreesDefs
 /-!
 # WEIGHTED RADIUS with 0/1 lengths and K = 1: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.WeightedRadiusZeroOneWanted`
-use, moved here unchanged so that their proofs can import them.
+These are the definitions of WEIGHTED RADIUS with 0/1 lengths and K = 1: the well-formedness of
+its instances and the decision problem.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

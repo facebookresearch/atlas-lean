@@ -77,11 +77,6 @@ structure IsReverse (t u : List α) (q r : Interval) : Prop where
   starts : (label t q).reverse <+: label u r
   width : r.hi - r.lo = q.hi - q.lo
 
-/-- Internal gaps use the zero-based LCP array of the suffix-array library. -/
-theorem lcpArray_gap (t : List α) {k : ℕ} (hk : k + 1 < t.length) :
-    (lcpArray t).getD k 0 = lcp (row t k) (row t (k + 1)) :=
-  getD_adjLcp_eq_lcp t (suffixArray t) k (by rwa [suffixArray_length])
-
 private theorem common_le {x y : List α} (hx : w <+: x) (hy : w <+: y) :
     w.length ≤ lcp x y := by
   apply le_lcp_iff.mpr

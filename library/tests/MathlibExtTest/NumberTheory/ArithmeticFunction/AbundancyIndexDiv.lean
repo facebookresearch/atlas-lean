@@ -23,3 +23,10 @@ example : abundancyIndex 12 / abundancyIndex 6 ≤ 5 / 4 := by
   have h := abundancyIndex_div_le 12 2 2 (by decide) Nat.prime_two (by decide) (by decide +kernel)
   norm_num at h
   exact h
+
+-- Apply the factorization form without separate proofs of positivity or primality.
+example : abundancyIndex 45 / abundancyIndex 15 ≤ 10 / 9 := by
+  have h := abundancyIndex_div_le_of_factorization 45 3 2 (ha := by decide)
+    (hpa := by decide +kernel)
+  norm_num at h
+  exact h

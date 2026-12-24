@@ -142,7 +142,7 @@ theorem witness_eq_false_iff {n a : ℕ} (hn : 2 < n) :
   obtain ⟨_, hodd⟩ := twoAdicSplit_spec (n - 1) (by omega)
   have hu : 0 < (twoAdicSplit (n - 1)).2 := by omega
   simp only [witness, ret_bind]
-  rw [modularExponentiation_correct a _ n hu (by omega)]
+  rw [modularExponentiation_correct a _ n hu]
   refine witnessLoop_eq_false_of hn _ _ (Nat.mod_lt _ (by omega)) ?_
   rcases h with h | ⟨i, hi, h⟩
   · exact Or.inl h

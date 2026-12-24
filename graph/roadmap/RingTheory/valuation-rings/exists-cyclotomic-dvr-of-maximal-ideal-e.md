@@ -2,8 +2,8 @@
 
 Let `W₀` be a complete discrete valuation ring whose maximal ideal is generated
 by a rational prime `q`, let `k` be a field of characteristic `q`, and let
-`res₀ : W₀ →+* k` be a surjective ring homomorphism whose kernel is the maximal
-ideal of `W₀`. Then there are a complete discrete valuation ring `𝒪` that is a
+`res₀ : W₀ →+* k` be a surjective ring homomorphism (its kernel is automatically
+the maximal ideal of `W₀` since `W₀` is local). Then there are a complete discrete valuation ring `𝒪` that is a
 `W₀`-algebra, an element `ζ` of `𝒪` with `∑ i < q, ζ ^ i = 0` (a root of the
 `q`-th cyclotomic polynomial) and a ring homomorphism `res : 𝒪 →+* k` such that:
 

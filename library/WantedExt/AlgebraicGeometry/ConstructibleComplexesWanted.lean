@@ -48,14 +48,6 @@ public instance_wanted constructible_isTriangulated (k : Type) [Field k]
     (X : ComplexScheme) [IsComplexVariety X] :
     (ConstructibleComplexes.boundedConstructible k X).IsTriangulated
 
-/-- Algebraic inverse image preserves bounded constructibility. -/
-public theorem_wanted constructible_pullback (k : Type) [Field k]
-    (X Y : ComplexScheme) [IsComplexVariety X] [IsComplexVariety Y] (f : X ⟶ Y)
-    (K : CoefficientDerived k (space Y))
-    (hK : ConstructibleComplexes.boundedConstructible k Y K) :
-    ConstructibleComplexes.boundedConstructible k X
-      ((derivedPullback k (spaceMap f)).obj K)
-
 /-- Proper algebraic direct image preserves bounded constructibility. -/
 public theorem_wanted constructible_proper_pushforward (k : Type) [Field k]
     (X Y : ComplexScheme) [IsComplexVariety X] [IsComplexVariety Y] (f : X ⟶ Y)

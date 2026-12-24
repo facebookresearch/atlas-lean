@@ -51,10 +51,9 @@ preperiod is `v` and the primitive period is `ord_w(2)`. Around it:
   `F_{v-1}`: Lemma 17 gives `ord_p(2) = 2^v`, so `8 ∣ p - 1`.
 
 Several statements are more general than in the paper: every modulus in
-Lemmas 2 and 4, every exponent `i` in Lemma 8 and Proposition 13, no
+Lemmas 2, 4 and 6, every exponent `i` in Lemma 8 and Proposition 13, no
 positivity of `α, β` in Lemma 10, and a free starting point `h` in
-Proposition 18. Each docstring records how. Lemma 6 keeps the paper's
-hypothesis that `p` is prime although its proof does not use it.
+Proposition 18. Each docstring records how.
 
 ## Main results
 
@@ -237,16 +236,18 @@ theorem fermatNumber_not_modEq_add_of_le (m i j : ℕ) (hij : i ≤ j)
   rw [add_right_comm] at this
   exact h t ht this
 
-set_option linter.unusedVariables false in
-/-- Coincidences among Fermat residues: if `h` and `k` are the preperiod and
-period of `n ↦ F_n mod p` (tail from `h` periodic with period `k`, no earlier
-tail periodic, every period of the tail from `h` a multiple of `k`), then for
-`i < j`, `F_i ≡ F_j (mod p)` if and only if `i ≥ h` and `i ≡ j (mod k)`.
+/-- Coincidences among Fermat residues: for any modulus `p : ℕ` (including
+composite `p` and `p = 0`, where congruence modulo `0` is equality and no
+positive tail period exists), if `h` and
+`k` are the preperiod and period of `n ↦ F_n mod p` (tail from `h` periodic with
+period `k`, no earlier tail periodic, every period of the tail from `h` a
+multiple of `k`), then for `i < j`, `F_i ≡ F_j (mod p)` if and only if `i ≥ h`
+and `i ≡ j (mod k)`.
 
 Source: Jiří Klaška, *Fermat Numbers Modulo a Prime*, Journal of Integer
 Sequences 28 (2025), Article 25.8.7, Lemma 6 (`jis-2025-25.8.7-lem-6`).
 Proves `Wanted` entry `fermatNumber_modEq_iff_preperiod_period`. -/
-theorem fermatNumber_modEq_iff_preperiod_period (p : ℕ) (hp : p.Prime)
+theorem fermatNumber_modEq_iff_preperiod_period (p : ℕ)
     (h k : ℕ) (hk : 0 < k)
     (hper : Function.Periodic
       (fun n : ℕ => (Nat.fermatNumber (h + n) : ZMod p)) k)

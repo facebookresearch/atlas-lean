@@ -8,7 +8,7 @@ Append a fresh block (distinct from every block in the list) to each distinct me
 
 ## Depends on
 
-- [Prefix-free pseudorandom function](../pseudorandom-function-constructions/prefix-free-pseudorandom-function.md)
+- [Extendable prefix-free pseudorandom function](../pseudorandom-function-constructions/extendable-prefix-free-prf.md)
 - [Computational universal hash function](computational-universal-hash.md)
 
 ## Proof depends on

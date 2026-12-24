@@ -2007,18 +2007,6 @@ def compose (G : CubeGadget I) (F : CubeGadget J) : CubeGadget (I × J) where
     (G.compose F).H.det = G.H.det * F.H.det ^ Fintype.card I :=
   det_composeMatrix G F
 
-theorem compose_apply (G : CubeGadget I) (F : CubeGadget J)
-    (p q : I) (k l : J) :
-    (G.compose F).H (p, k) (q, l) =
-      if l = F.anchor then F.H k F.anchor * G.H p q
-      else if p = q then F.H k l else 0 :=
-  composeMatrix_apply G F p q k l
-
-theorem compose_mulVec (G : CubeGadget I) (F : CubeGadget J)
-    (x : I × J → ℚ) (p : I) (k : J) :
-    ((G.compose F).H *ᵥ x) (p, k) = (F.H *ᵥ childInput G F x p) k :=
-  composeMatrix_mulVec G F x p k
-
 omit [DecidableEq J] in
 /-- Reindexing a matrix transports its action on coordinate vectors. -/
 theorem reindexMatrix_mulVec (G : CubeGadget I) (e : I ≃ J) (x : J → ℚ) :
@@ -2192,10 +2180,6 @@ theorem iterate_strip (G : CubeGadget I) (k : ℕ) (x : IterIndex I k → ℚ)
     |x (iterAnchor G.anchor k)| < 1 := by
   simpa only [iterate_anchor] using
     (G.iterate k).strip x (by simpa only [iterate_anchor] using hint) hshort
-
-theorem iterate_admissible (G : CubeGadget I) (k : ℕ) (z : IterIndex I k → ℤ)
-    (hshort : ∀ i, |((G.iterate k).H *ᵥ (fun j => (z j : ℚ))) i| < 1) : z = 0 :=
-  (G.iterate k).admissible z hshort
 
 /-- A standard finite-index version, convenient for taking matrix minors. -/
 noncomputable def iterateFin (G : CubeGadget I) (k : ℕ) :

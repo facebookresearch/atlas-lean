@@ -285,7 +285,7 @@ $x \le 2^{\ell_x}$ and of $2^\ell - \lfloor (2^\ell - x) / 2^{\ell_D} \rfloor$ o
 Source: Payman Mohassel and Yupeng Zhang, *SecureML: A System for Scalable Privacy-Preserving
 Machine Learning*, IEEE S&P 2017, §IV-A, Theorem 1, proved in Appendix B; additive sharing as
 in their §II. -/
-theorem local_share_truncation (_hℓ : ℓx + 1 < ℓ) (_hD : ℓD ≤ ℓx) {x : ZMod (2 ^ ℓ)}
+theorem local_share_truncation {x : ZMod (2 ^ ℓ)}
     (hx : x.val ≤ 2 ^ ℓx ∨ 2 ^ ℓ - 2 ^ ℓx ≤ x.val) :
     (∀ r : ZMod (2 ^ ℓ), 2 ^ ℓx ≤ r.val → r.val < 2 ^ ℓ - 2 ^ ℓx →
       ∃ e ∈ ({-1, 0, 1} : Set ℤ),

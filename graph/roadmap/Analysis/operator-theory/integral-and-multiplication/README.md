@@ -24,3 +24,4 @@ Volterra and kernel integral operators, Cesàro and Hilbert operators, multiplic
 - [Potential domains for the Dirichlet Laplacian](potential-domains-for-the-dirichlet-laplacian/README.md)
 - [Schur Test Operator Matrix](tsum-norm-tsum-apply-sq-le-of-schur-test.md)
 - [The Volterra operator and the image of the unit ball](volterra-operator-unit-ball/README.md)
+- [Exact domain of a composition of unbounded spectral integrals](composition-domain-for-unbounded-spectral-integrals.md)

@@ -291,10 +291,6 @@ When every list ends, entry $v$ is the suffix sum of node $v$. -/
 def listSums (succ : Fin n → Option (Fin n)) (x : Fin n → M) : Array M :=
   (roundsTab succ x (Nat.clog 2 n)).2
 
-theorem size_listSums (succ : Fin n → Option (Fin n)) (x : Fin n → M) :
-    (listSums succ x).size = n := by
-  rw [listSums, roundsTab_eq, tabulate, Array.size_ofFn]
-
 /-- **Pointer jumping computes all suffix sums in $\lceil \log_2 n \rceil$ rounds.** Let
 $\mathrm{succ}$ be a partial successor function on nodes $0, \dots, n-1$ under which every list
 ends, that is, from every node, the node reached in $n$ steps along $\mathrm{succ}$ is undefined,

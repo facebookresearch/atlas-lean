@@ -43,12 +43,12 @@ theorem color_three : boundaryBandPreferenceColor 1 4 3 0 1 1 = false := by
 
 -- A `true` position satisfies the preference inequality.
 example : (1 : ℝ) ≤ 1 + 0 :=
-  boundaryBandPreferenceColor_true_imp (p := 1) le_rfl (by norm_num) le_rfl (fun _ => le_rfl)
+  boundaryBandPreferenceColor_true_imp (p := 1) le_rfl (fun _ => le_rfl)
     (by norm_num) color_zero
 
 -- A `false` position satisfies the opposite inequality.
 example : (1 : ℝ) ≤ 1 + 0 :=
-  boundaryBandPreferenceColor_false_imp (p := 1) le_rfl (by norm_num) le_rfl (fun _ => le_rfl)
+  boundaryBandPreferenceColor_false_imp (p := 1) le_rfl le_rfl (fun _ => le_rfl)
     (by norm_num) color_three
 
 open PeriodicPlaneEmbedding in

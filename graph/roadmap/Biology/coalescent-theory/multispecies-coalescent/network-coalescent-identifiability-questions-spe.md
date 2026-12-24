@@ -1,12 +1,12 @@
 # Identifiability of networks under the network multispecies coalescent
 
-This page covers a research programme: identifiability of the network topology and of the inheritance probabilities $\gamma$ from the distribution of gene trees, or of quartets, under the [network multispecies coalescent](network-multispecies-coalescent-fixed-network-ge.md), for explicitly stated classes of networks.
+This page covers a research programme: identifiability of the network topology and of the inheritance probabilities $\gamma$ from the distribution of gene trees, or of quartets, under the [network multispecies coalescent](fixed-network-coalescent/network-gene-tree-weight.md), for explicitly stated classes of networks.
 
 Each question fixes its network class and its data type, gene trees or quartet concordance factors, before it is stated.
 
 ## Depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](network-multispecies-coalescent-fixed-network-ge.md)
+- [Gene-tree topology weights under independent inheritance](fixed-network-coalescent/network-gene-tree-weight.md)
 
 ## Expansion
 
@@ -14,7 +14,7 @@ Split the programme into separately stated results, one per question, each with 
 
 Prerequisites:
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](network-multispecies-coalescent-fixed-network-ge.md)
+- [Gene-tree topology weights under independent inheritance](fixed-network-coalescent/network-gene-tree-weight.md)
 
 ## Sources
 

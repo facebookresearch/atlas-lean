@@ -7,9 +7,17 @@ A monic polynomial over a commutative ring need not split over that ring. Its sp
 - [The coefficient presentation of the splitting algebra](presentation.md)
 - [The universal roots give a complete factorization](universal-factorization.md)
 - [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
-- [Complete factorizations over a ring need not be unique](nonunique-factorizations.md)
 - [Uniqueness with the universal roots fixed in order](uniqueness.md)
 - [Reordering the universal roots gives algebra automorphisms](permuting-universal-roots.md)
+
+## Nonuniqueness over a ring with a nonzero square-zero element
+
+- [The indeterminate as a polynomial](indeterminate.md)
+- [The constant polynomial map](constant-polynomial-map.md)
+- [Powers of constant polynomials](constant-polynomial-powers.md)
+- [When a constant polynomial is nonzero](nonzero-constant-polynomial.md)
+- [Factoring a difference of squares](difference-of-squares.md)
+- [Two factorizations of the square of an indeterminate](square-zero-factorizations.md)
 
 ## Adjoining the roots one at a time
 
@@ -23,7 +31,7 @@ A monic polynomial over a commutative ring need not split over that ring. Its sp
 
 ## Related results
 
-For the coefficient identities, see [Elementary symmetric polynomials](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/elementary-polynomials.md), [Viète’s formulas for a product of linear factors](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/vieta.md). A different problem over a field is treated in [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md).
+For the coefficient identities, see [Expansion of a product of affine linear polynomials](../../../Algebra/polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-eq-sum.md), [Elementary symmetric polynomials](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/elementary-polynomials.md), and [Viète’s formulas for a product of linear factors](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/vieta.md). A different problem over a field is treated in [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md).
 
 ## Sources
 

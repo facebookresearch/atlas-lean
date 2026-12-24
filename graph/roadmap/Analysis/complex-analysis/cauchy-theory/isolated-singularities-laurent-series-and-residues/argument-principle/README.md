@@ -5,6 +5,7 @@ The following three theorems use a common contour: a positively oriented, piecew
 [Residue theorem for a simple closed curve](../residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md). If the function is holomorphic except at isolated singularities and none is on the path, only finitely many lie inside. Each contributes $2\pi i$ times its residue to the integral. At a singularity $a$ the residue is the coefficient of $(z-a)^{-1}$ in the Laurent expansion; see [Residue of a function at a point](../residue-theorem/residue.md) for the circle-integral definition.
 
 [Argument principle for a simple closed curve](argument-principle.md). For a meromorphic $f$ with neither zeros nor poles on the path, the integral of $f'/f$ divided by $2\pi i$ gives the number of enclosed zeros minus the number of enclosed poles. Each zero counts with its multiplicity and each pole with its order. For the winding-number interpretation, see [Argument principle on a piecewise-smooth Jordan contour](argument-principle-on-a-piecewise-smooth-jordan-contour.md).
+- [Divisors and boundary moduli on a circular annulus](divisors-and-boundary-moduli-on-a-circular-annulus.md)
 
 [Rouché's theorem for a simple closed curve](../rouch-s-theorem/rouche.md). If $f$ and $g$ are holomorphic in the region and $|g|<|f|$ everywhere on the path, $f+g$ and $f$ have the same number of zeros inside, counting multiplicity.
 

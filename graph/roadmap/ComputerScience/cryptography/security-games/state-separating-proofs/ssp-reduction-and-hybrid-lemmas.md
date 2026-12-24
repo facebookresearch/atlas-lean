@@ -8,7 +8,7 @@
 
 ## Depends on
 
-- [Packages and composition in state-separating proofs](ssp-packages.md)
+- [Packages with an initial state law and separate imports, and their composition](state-packages.md)
 - [Coupling of two probability measures](../../../../MeasureTheory/optimal-transport/kantorovich-duality/is-coupling.md)
 
 ## Proof depends on

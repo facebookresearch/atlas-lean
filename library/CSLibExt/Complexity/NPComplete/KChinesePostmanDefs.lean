@@ -14,8 +14,9 @@ public import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsDefs
 /-!
 # k-CHINESE POSTMAN: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.KChinesePostmanWanted` use,
-moved here so that their proofs can import them.
+These are the definitions of k-CHINESE POSTMAN used by
+`CSLibExt.Complexity.NPComplete.KChinesePostmanMemNP` and
+`CSLibExt.Complexity.NPComplete.KChinesePostmanSatDecPolyManyOneRedKChinesePostman`.
 
 INSTANCE: a multigraph `G = (V, E)`, an initial vertex `s ∈ V`, a length `l(e) ∈ ℕ` for each
 `e ∈ E`, a positive integer `k`, and a positive integer `K`. QUESTION: is there a collection of

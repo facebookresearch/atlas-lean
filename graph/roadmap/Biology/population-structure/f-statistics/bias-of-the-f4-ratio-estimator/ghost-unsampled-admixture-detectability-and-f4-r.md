@@ -26,27 +26,63 @@ For the proxy ratio, direct calculation gives
 
 $$f_4(A,O;G,Y)=2,\quad f_4(A,O;B,Y)=1,\quad f_4(A,O;X',Y)=0.$$
 
-The last cancellation is essential: the mixture baseline is $X'$, not $Y$. Bilinearity yields
+$$f_4(A,O;X,Y)=2\alpha,\qquad f_4(A,O;X,Y)/f_4(A,O;B,Y)=3/5=2\alpha.$$
 
-$$f_4(A,O;X,Y)=\alpha f_4(A,O;G,Y)+(1-\alpha)f_4(A,O;X',Y)=2\alpha,$$
-
-so $f_4(A,O;X,Y)/f_4(A,O;B,Y)=3/5=2\alpha$. To use the existing [bias-factor identity](f4-ratio-eq-mul-div.md), first take its mixture baseline to be $X'$; the zero contrast then allows replacement of $X'$ by $Y$ in these f4 expressions. It would be incorrect to assume $w_X=\alpha w_G+(1-\alpha)w_Y$. The factor is $2$ because $A$ shares both $g$ and $g_2$ with $G$, but only $g$ with $B$. The proxy equality required for [ratio identification](../patterson-s-f-statistics/f4-ratio.md) fails even though the denominator is nonzero.
+The proxy equality required for [ratio identification](../patterson-s-f-statistics/f4-ratio.md) fails even though the denominator is nonzero.
 
 ## Depends on
 
 - [Admixture-graph drift model](../patterson-s-f-statistics/drift-model.md)
+- [Population frequencies in the drift model](../patterson-s-f-statistics/freq.md)
+- [f2 statistic](../patterson-s-f-statistics/f2.md)
+- [f3 statistic](../patterson-s-f-statistics/f3.md)
 - [f4 statistic](../patterson-s-f-statistics/f4.md)
+- [Boolean cube](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/bool-cube.md)
+- [Sign of a Boolean coordinate](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/cube-val.md)
+- [Law of independent fair coins](../../../../ComputerScience/randomized-algorithms/probabilistic-analysis-tools/fair-law.md)
 
 ## Proof depends on
 
+- [The fair law is uniform](../../../../ComputerScience/randomized-algorithms/probabilistic-analysis-tools/fair-law-eq-uniform-on.md)
+- [Independence of the coordinate bits](../../../../ComputerScience/randomized-algorithms/probabilistic-analysis-tools/i-indep-fun-fair-law.md)
+- [Independence under coordinatewise measurable maps](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-comp.md)
+- [Uniform average on the Boolean cube](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/expect-eq-sum-div-two-pow.md)
+- [Coordinate signs as singleton characters](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/cube-chi-singleton.md)
+- [Orthogonality of the cube characters](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/sum-cube-chi-mul-cube-chi-eq-ite.md)
+- [Absolute value of each sign](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/abs-cube-val.md)
+- [Frequencies of mixtures with no private drift](../abba-baba-test-and-f-statistic-estimators/freq-eq-sum-of-weight-eq-sum.md)
+- [f2 in the drift model](../patterson-s-f-statistics/f2-freq.md)
 - [f3 in the drift model](../patterson-s-f-statistics/f3-freq.md)
 - [f4 in the drift model](../patterson-s-f-statistics/f4-freq.md)
+- [Zero f4 for edge-disjoint paths](../patterson-s-f-statistics/f4-eq-zero-of-disjoint.md)
+- [Negative f3 as a certificate of nonbinary target weights](../negative-f3-as-a-test-of-admixture/exists-weight-ne-zero-ne-one-of-f3-neg.md)
+- [Affine mixtures in the first argument of f4](../abba-baba-test-and-f-statistic-estimators/f4-affine-combination-2.md)
+- [Exchanging the two pairs in f4](../patterson-s-f-statistics/f4-comm-pairs.md)
+- [Reversing the second pair in f4](../patterson-s-f-statistics/f4-swap-right.md)
+- [Equality of f4 contrasts from a vanishing f4](f4-sister-iff-f4-eq-zero.md)
 - [Bias factor of the f4 ratio in the drift model](f4-ratio-eq-mul-div.md)
-
-## Related
-
+- [When the f4 ratio equals the admixture proportion](f4-ratio-eq-iff.md)
 - [f4-ratio estimation of the admixture proportion](../patterson-s-f-statistics/f4-ratio.md)
+
+## Expansion
+
+The general identities leave a joint verification for this particular graph.
+A proof must use the same twelve signs for the edge moments, the bounds at
+all vertices after rescaling, and the statistics at both scales.
 
 ## Sources
 
-- N. Patterson et al., *Ancient admixture in human history*, Genetics 192 (2012), 1065–1093, <https://pmc.ncbi.nlm.nih.gov/articles/PMC3522152/>, sections on the three-population test, D-statistics and f4-ratio estimation, especially equations (4)–(5). These provide the definitions and interpretation; the explicit graph, arithmetic and bounded realization above are derived here.
+The explicit graph, its numerical statistics and the bounded realization are derived here.
+
+- M. Lipson, *Applying f4-statistics and admixture graphs: theory and examples*,
+  Molecular Ecology Resources 20 (2020), 1658–1667,
+  [author manuscript PMC11563031.1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11563031/):
+  for the f-statistic definitions and conventions for mixtures and path overlaps,
+  XML paragraphs P4–P7 (including display FD2) and Figure 1 caption (not read; unverified);
+  for quartet ambiguity, proxy choice and the negative-f3 test,
+  XML paragraphs P9–P11 and P24–P25 (not read; unverified).
+- The mathlib Community, *mathlib4*, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`,
+  [`MeasureTheory.MemLp.of_discrete`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/LpSeminorm/Basic.lean#L1019-L1021)
+  and [`MeasureTheory.integral_fintype`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Bochner/SumMeasure.lean#L206-L210)
+  for square integrability and integration on the finite sign space.
+- N. Patterson et al., *Ancient admixture in human history*, Genetics 192 (2012), 1065–1093, <https://pmc.ncbi.nlm.nih.gov/articles/PMC3522152/>, sections on the three-population test, D-statistics and f4-ratio estimation, especially equations (4)–(5) (not read; unverified).

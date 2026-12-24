@@ -14,7 +14,7 @@ open IntegerSequence MetaMathlibExt
 
 example : 3 % 2 = 1 := by
   apply primitivePrimeDivisor_pow_sub_one_mod_eq_one (a := 2) (n := 2) (p := 3)
-    (ha := by decide) (hn := by decide)
+    (hn := by decide)
   refine ⟨by decide, by decide, by decide, by decide, ?_⟩
   intro s hs hlt
   have h : s = 1 := by omega
@@ -23,7 +23,7 @@ example : 3 % 2 = 1 := by
 
 example : 5 % 4 = 1 := by
   apply primitivePrimeDivisor_pow_sub_one_mod_eq_one (a := 2) (n := 4) (p := 5)
-    (ha := by decide) (hn := by decide)
+    (hn := by decide)
   refine ⟨by decide, by decide, by decide, by decide, ?_⟩
   intro s hs hlt
   have h : s = 1 ∨ s = 2 ∨ s = 3 := by omega

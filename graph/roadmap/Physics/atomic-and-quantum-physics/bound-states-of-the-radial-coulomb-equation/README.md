@@ -13,3 +13,4 @@ This folder covers the reduced half-line Coulomb operator, its regular power ser
 - [Exponential lower bound for nonterminating Kummer radial series](nonterminating-kummer-series-exponential-lower-bound.md)
 - [Virial theorem exclusion of nonnegative Coulomb eigenvalues](virial-exclusion-of-nonnegative-coulomb-eigenvalues.md)
 - [Endpoint uniqueness and simplicity of Sturm–Liouville eigenvalues](sturm-liouville-endpoint-uniqueness-and-simplicity.md)
+- [Generalized Laguerre square integral with shifted weight](generalized-laguerre-square-integral-with-shifted-weight.md)

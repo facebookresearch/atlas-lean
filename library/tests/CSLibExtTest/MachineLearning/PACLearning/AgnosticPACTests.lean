@@ -237,7 +237,7 @@ example : IsAgnosticPACLearnerFor zeroOneLoss 5 briE briE
       (fun j p =>
         if (fun _ : Fin 1 => fun _ : Bool => true) j p.1 ≠ p.2 then (1 : ℝ) else 0)
       (fun j p => rfl) (fun _ => MeasurableSet.of_discrete)
-      (ε := 2 / 5) (by norm_num) (by norm_num) (δ := 4 / 5) (by norm_num) (by norm_num)
+      (ε := 2 / 5) (by norm_num) (δ := 4 / 5) (by norm_num)
       bridge_log briE briE bridge_eps bridge_del
   have hne : (Set.range (fun _ : Fin 1 => fun _ : Bool => true)).Nonempty :=
     ⟨fun _ => true, 0, rfl⟩

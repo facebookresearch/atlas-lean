@@ -32,23 +32,19 @@ namespace DomainsTest.Biology.IdenticalConditionBatch
 
 private def design : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 0; 1, 1, 1; 1, 2, 2]
 
-private theorem intercept : ∀ i, design i 0 = 1 := by
-  intro i
-  fin_cases i <;> rfl
-
 private theorem identical : ∀ i, design i 1 = design i 2 := by
   intro i
   fin_cases i <;> rfl
 
 example : design.rank < 3 :=
   (WantedExt.Biology.IdenticalConditionBatchWanted.rank_lt_three_and_nonidentifiable
-    3 design intercept identical).1
+    3 design identical).1
 
 example : design.mulVec ![2, 5, 4] = design.mulVec ![2, 3, 6] ∧
     (5 : ℝ) ≠ 3 ∧ (4 : ℝ) ≠ 6 := by
   have h :=
     (WantedExt.Biology.IdenticalConditionBatchWanted.rank_lt_three_and_nonidentifiable
-      3 design intercept identical).2 ![2, 3, 6] 2 (by norm_num)
+      3 design identical).2 ![2, 3, 6] 2 (by norm_num)
   convert h using 1 <;> norm_num
 
 example : (![2, 5, 4] : Fin 3 → ℝ) 0 = (![2, 3, 6] : Fin 3 → ℝ) 0 := rfl
@@ -57,7 +53,7 @@ example : (![2, 5, 4] : Fin 3 → ℝ) ≠ ![2, 3, 6] ∧
     design.mulVec ![2, 5, 4] = design.mulVec ![2, 3, 6] := by
   have h :=
     (WantedExt.Biology.IdenticalConditionBatchWanted.rank_lt_three_and_nonidentifiable
-      3 design intercept identical).2 ![2, 3, 6] 2 (by norm_num)
+      3 design identical).2 ![2, 3, 6] 2 (by norm_num)
   refine ⟨?_, ?_⟩
   · intro heq
     have hcoord := congrFun heq 1

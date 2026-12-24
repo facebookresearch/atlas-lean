@@ -17,7 +17,7 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 Either coordinate suffices for a preimage. The pair of vertices of two
 zero-simplices does not lie in the corner of their boundary inclusions.
 
-The original Formal-Math development is by Tsutomu Okano and Avocado.
+The original Formal-Math development is by Tsutomu Okano.
 -/
 
 open CategoryTheory MonoidalCategory Opposite

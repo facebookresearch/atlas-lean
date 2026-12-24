@@ -8,6 +8,7 @@ For the definition, see [Order of an element of a group](order-of-an-element.md)
 - [Order of an element of a group](order-of-an-element.md)
 - [Subgroup bounds for the minimum element order](subgroup-bounds-for-the-minimum-element-order/README.md)
 - [A cyclic subgroup index bound from the cyclic-comparison ratio](cyclic-comparison-forces-small-index.md)
+- [Multiplication by an integer coprime to the group order is a bijection](multiplication-by-a-coprime-integer-is-bijective.md)
 
 ## In Mathlib
 

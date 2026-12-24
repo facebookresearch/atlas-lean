@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -70,6 +71,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationParallelAssignments
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers (isEmpty_eq)
 open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyScan polyPair polyAppend polyDelimit)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
@@ -303,9 +305,6 @@ private theorem decodeNat_frameAt {x : List Bool} {as : List ℕ} (h : bitDecode
       List.getElem_map]
   · rw [List.getD_eq_default _ _ (not_lt.mp hj), List.getD_eq_default _ _ (by simpa using hj)]
     rfl
-
-private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
-  rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_iff, decodeNat_eq_zero_iff]
 
 /-- An operand `v`, read on `delimit (delimit P ++ M) ++ pu`, for the positions `P` and the
 weights `M`. -/

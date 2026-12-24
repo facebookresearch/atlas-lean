@@ -64,7 +64,7 @@ public theorem exists_idempotent_mem_of_decreasing_sequence [Semigroup S]
     ∃ p ∈ betaFamily F, p * p = p ∧ A ∈ p := by
   let K (n : ℕ) : Set (Ultrafilter S) := betaFamily F ∩ {p | C n ∈ p}
   have hclosed (n : ℕ) : IsClosed (K n) :=
-    (isClosed_betaFamily hF).inter (ultrafilter_isClosed_basic _)
+    (isClosed_betaFamily (F := F)).inter (ultrafilter_isClosed_basic _)
   have hnonempty (n : ℕ) : (K n).Nonempty := (mem_iff_exists_mem_betaFamily hF _).mp (hCF n)
   have hinter : (⋂ n, K n).Nonempty :=
     IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed K

@@ -38,7 +38,11 @@ For a semester course with worked problems, start with [Social choice and rank a
 
 ## Research directions
 
-- [Optimal maximin-share approximation](optimal-maximin-share-approximation.md)
+- [Maximin shares for additive goods](maximin-shares-for-additive-goods.md)
+- [Eleven goods with two valuation types](eleven-goods-with-two-valuation-types.md)
+- [Each agent in the eleven-good instance has maximin share 21](eleven-good-instance-has-maximin-shares-of-21.md)
+- [The best minimum received value in the eleven-good instance is 20](eleven-good-instance-has-best-minimum-value-20.md)
+- [The universal maximin-share guarantee for goods is at most 20/21](universal-maximin-share-upper-bound-for-goods.md)
 - [Optimal metric distortion of randomized voting](optimal-metric-distortion-of-randomized-voting.md)
 - [Condorcet dimension](condorcet-dimension.md)
 - [Maximum size of Condorcet domains](maximum-size-of-condorcet-domains.md)

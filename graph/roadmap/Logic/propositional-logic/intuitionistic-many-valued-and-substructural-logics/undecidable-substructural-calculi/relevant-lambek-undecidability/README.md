@@ -4,6 +4,7 @@ Kanovich, Kuznetsov and Scedrov prove that derivability in the [Lambek calculus 
 
 - [Lambek calculi extended by Buszkowski rules](buszkowski-rule-extensions.md)
 - [Cut is admissible for Buszkowski rule extensions](cut-admissibility.md)
+- [A binary normal form for unrestricted grammar reachability](binary-grammar-normal-form.md)
 - [Buszkowski rule extensions describe recursively enumerable languages](recursively-enumerable-languages.md)
 - [A fixed Buszkowski rule extension has undecidable derivability](fixed-extension-undecidability.md)
 - [Formulas coding Buszkowski rules](buszkowski-rule-codes.md)

@@ -28,10 +28,8 @@ private theorem rank_values :
   constructor
   · rw [degenerateHarmonicRank_zero_right, generalizedDegenerateHarmonic_succ 2 2 1]
     norm_num [harmonic_one, choose_two_two]
-  · have h₁ := degenerateHarmonicRank_succ_partial_sum (lam := 2) (α := 2)
-      (by norm_num) (by norm_num) 1 0
-    have h₂ := degenerateHarmonicRank_succ_partial_sum (lam := 2) (α := 2)
-      (by norm_num) (by norm_num) 2 0
+  · have h₁ := degenerateHarmonicRank_succ_partial_sum (lam := 2) (α := 2) 1 0
+    have h₂ := degenerateHarmonicRank_succ_partial_sum (lam := 2) (α := 2) 2 0
     norm_num [sum_range_succ, degenerateHarmonicRank_zero_left, degenerateHarmonicRank_zero_right,
       generalizedDegenerateHarmonic_zero, harmonic_one] at h₁ h₂
     linarith

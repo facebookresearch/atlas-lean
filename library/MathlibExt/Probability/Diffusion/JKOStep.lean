@@ -736,18 +736,20 @@ end
 
 open scoped ContDiff
 
--- The fixed statement includes the standing assumptions on the potential from the JKO scheme.
-set_option linter.unusedVariables false in
 /-- **Existence and uniqueness of the JKO step.** Let `Ψ : E → ℝ` be smooth (`C^∞`), nonnegative,
 with `|∇Ψ| ≤ C (Ψ + 1)`, and let `β > 0` and `h > 0`. For every admissible `ρ₀` (absolutely
 continuous with finite second moment) there is exactly one admissible `ρ` minimizing
 `½ W₂(ρ₀, ρ)² + h F(ρ)` over the admissible set, where `F(ρ) = ∫ Ψ ρ + β⁻¹ ∫ ρ log ρ`
 (R. Jordan, D. Kinderlehrer and F. Otto, *The variational formulation of the Fokker–Planck
-equation*, SIAM J. Math. Anal. 29 (1998), Proposition 4.1, under the assumptions of Section 4). -/
+equation*, SIAM J. Math. Anal. 29 (1998), Proposition 4.1, under the assumptions of Section 4).
+
+The source assumptions `_hΨ0` and `_hΨgrad` are retained with leading underscores: `JKOScheme`
+integrates `ENNReal.ofReal (Ψ x)` (`max (Ψ x) 0`), so the proof does not use them directly while
+the theorem remains aligned with the nonnegativity and growth assumptions of `JKOSchemeWanted`. -/
 public theorem existsUnique_isJKOStep {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    {Ψ : E → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) (hΨ0 : ∀ x, 0 ≤ Ψ x)
-    (hΨgrad : ∃ C : ℝ, ∀ x, ‖fderiv ℝ Ψ x‖ ≤ C * (Ψ x + 1))
+    {Ψ : E → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) (_hΨ0 : ∀ x, 0 ≤ Ψ x)
+    (_hΨgrad : ∃ C : ℝ, ∀ x, ‖fderiv ℝ Ψ x‖ ≤ C * (Ψ x + 1))
     {β h : ℝ} (hβ : 0 < β) (hh : 0 < h) (ρ₀ : ProbabilityMeasure E) (hρ₀ : IsAdmissible ρ₀) :
     ∃! ρ : ProbabilityMeasure E, IsJKOStep Ψ β h ρ₀ ρ :=
   step_of_plan hΨ.continuous hβ hh hρ₀

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/econometric-theory/partial-identification/ivlike-spec.md"}], "id": "af_3499210e31077551234bcd28", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Economics.WeaklySeparableIVModel.IVLikeSpec"}}]}

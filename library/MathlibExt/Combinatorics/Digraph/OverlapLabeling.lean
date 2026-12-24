@@ -258,7 +258,7 @@ Let `|T| = |T'| = L`, `|A₀| = L` and `|B| = L + 1`, and let `c` not occur in `
 Source: R. Chikhi, P. Medvedev, M. Milanič, S. Raskhodnikova, *On the readability of overlap
 digraphs*, arXiv:1504.04616 (2015), Appendix A.3, proof of Lemma 3.5. -/
 theorem not_overlapsBy_append_of_lt {A₀ T T' B : List α} {c : α} {L i : ℕ}
-    (hT : T.length = L) (hT' : T'.length = L) (hA : A₀.length = L) (hB : B.length = L + 1)
+    (hT : T.length = L) (hT' : T'.length = L) (hA : A₀.length = L)
     (hc : c ∉ T') (hi : L < i) (hi' : i < 2 * L + 1) :
     ¬ OverlapsBy (A₀ ++ [c] ++ T) (T' ++ B) i := by
   rintro ⟨-, -, -, h⟩
@@ -300,7 +300,7 @@ theorem exists_overlapsBy_append_iff {A₀ T T' B : List α} {c : α} {L : ℕ}
     rcases le_or_gt i L with hi | hi
     · exact Or.inl ((overlapsBy_append_iff_of_le hT hT' hA' hB hi).mp h)
     · rcases lt_or_ge i (2 * L + 1) with hi' | hi'
-      · exact absurd h (not_overlapsBy_append_of_lt hT hT' hA hB hc hi hi')
+      · exact absurd h (not_overlapsBy_append_of_lt hT hT' hA hc hi hi')
       · exact Or.inr (le_antisymm (h.le_left.trans hlen.le) hi')
   have full : OverlapsBy (A₀ ++ [c] ++ T) (T' ++ B) (2 * L + 1) ↔
       A₀ ++ [c] ++ T = T' ++ B := by
@@ -569,54 +569,65 @@ section HubRule
 
 variable {α : Type*}
 
-private theorem drop_eq_drop_of_le {x x' : List α} {n m j : ℕ} (hm : m ≤ n)
+private theorem drop_eq_drop_of_le {x x' : List α} {n m j : ℕ}
     (hj : j ≤ m) (h : x.drop (n - m) = x'.drop (n - m)) :
     x.drop (n - j) = x'.drop (n - j) := by
-  have e : n - j = n - m + (m - j) := by omega
-  rw [e, ← List.drop_drop, ← List.drop_drop, h]
+  rcases le_or_gt m n with hm | hm
+  · have e : n - j = n - m + (m - j) := by omega
+    rw [e, ← List.drop_drop, ← List.drop_drop, h]
+  · rw [show n - m = 0 by omega, List.drop_zero, List.drop_zero] at h
+    rw [h]
 
 private theorem take_eq_take_of_le {y y' : List α} {m j : ℕ} (hj : j ≤ m)
     (h : y.take m = y'.take m) : y.take j = y'.take j := by
   rw [← min_eq_left hj, ← List.take_take, ← List.take_take, h]
 
 private theorem overlapsBy_congr_left {x x' y : List α} {n m j : ℕ} (hx : x.length = n)
-    (hx' : x'.length = n) (hm : m ≤ n) (hj : j ≤ m) (h : x.drop (n - m) = x'.drop (n - m)) :
+    (hx' : x'.length = n) (hj : j ≤ m) (h : x.drop (n - m) = x'.drop (n - m)) :
     OverlapsBy x y j ↔ OverlapsBy x' y j := by
   unfold OverlapsBy
-  rw [hx, hx', drop_eq_drop_of_le hm hj h]
+  rw [hx, hx', drop_eq_drop_of_le hj h]
 
-private theorem overlapsBy_congr_right {x y y' : List α} {n m j : ℕ} (hy : y.length = n)
-    (hy' : y'.length = n) (hj : j ≤ m) (h : y.take m = y'.take m) :
+private theorem overlapsBy_congr_right {x y y' : List α} {m j : ℕ}
+    (hj : j ≤ m) (h : y.take m = y'.take m) :
     OverlapsBy x y j ↔ OverlapsBy x y' j := by
+  have hl : min m y.length = min m y'.length := by
+    rw [← List.length_take, ← List.length_take, h]
   unfold OverlapsBy
-  rw [hy, hy', take_eq_take_of_le hj h]
+  rw [take_eq_take_of_le hj h]
+  constructor
+  · rintro ⟨h0, h1, h2, h3⟩
+    exact ⟨h0, h1, by omega, h3⟩
+  · rintro ⟨h0, h1, h2, h3⟩
+    exact ⟨h0, h1, by omega, h3⟩
 
 private theorem ov_congr_left {x x' y : List α} {n m j : ℕ} (hx : x.length = n)
-    (hx' : x'.length = n) (hm : m ≤ n) (hj0 : 0 < j) (hj : j ≤ m)
+    (hx' : x'.length = n) (hj0 : 0 < j) (hj : j ≤ m)
     (h : x.drop (n - m) = x'.drop (n - m)) : ov x y = j ↔ ov x' y = j := by
-  rw [ov_eq_iff hj0, ov_eq_iff hj0, overlapsBy_congr_left hx hx' hm hj h]
+  rw [ov_eq_iff hj0, ov_eq_iff hj0, overlapsBy_congr_left hx hx' hj h]
   refine and_congr_right fun _ => forall_congr' fun j' => imp_congr_right fun hj' => ?_
-  rw [overlapsBy_congr_left hx hx' hm (by omega) h]
+  rw [overlapsBy_congr_left hx hx' (by omega) h]
 
-private theorem ov_congr_right {x y y' : List α} {n m j : ℕ} (hy : y.length = n)
-    (hy' : y'.length = n) (hj0 : 0 < j) (hj : j ≤ m) (h : y.take m = y'.take m) :
+private theorem ov_congr_right {x y y' : List α} {m j : ℕ}
+    (hj0 : 0 < j) (hj : j ≤ m) (h : y.take m = y'.take m) :
     ov x y = j ↔ ov x y' = j := by
-  rw [ov_eq_iff hj0, ov_eq_iff hj0, overlapsBy_congr_right hy hy' hj h]
+  rw [ov_eq_iff hj0, ov_eq_iff hj0, overlapsBy_congr_right hj h]
   refine and_congr_right fun _ => forall_congr' fun j' => imp_congr_right fun hj' => ?_
-  rw [overlapsBy_congr_right hy hy' (by omega) h]
+  rw [overlapsBy_congr_right (by omega) h]
 
 private theorem drop_eq_take_of_ov_eq {x y : List α} {n i : ℕ} (hx : x.length = n)
-    (hi : 0 < i) (h : ov x y = i) : x.drop (n - i) = y.take i := by
+    (h : ov x y = i) : x.drop (n - i) = y.take i := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi
+  · rw [Nat.sub_zero, List.take_zero, ← hx, List.drop_length]
   have := overlapsBy_ov (h ▸ hi : 0 < ov x y)
   rw [h] at this
   rw [← hx]
   exact this.2.2.2
 
-private theorem le_of_ov_eq {x y : List α} {n i : ℕ} (hx : x.length = n) (hi : 0 < i)
+private theorem le_of_ov_eq {x y : List α} {n i : ℕ} (hx : x.length = n)
     (h : ov x y = i) : i ≤ n := by
-  have := overlapsBy_ov (h ▸ hi : 0 < ov x y)
-  rw [h] at this
-  exact hx ▸ this.le_left
+  rw [← h, ← hx]
+  exact ov_le_length_left
 
 /-- **The overlap decomposition satisfies the HUB rule.**
 If `ℓs`, `ℓp` form an overlap labeling of length `r` of `R : S → P → Prop`, then
@@ -637,25 +648,24 @@ theorem isHUBDecomposition_ovDecomposition {S P : Type*} {R : S → P → Prop}
     rw [isBicliqueUnion_iff]
     intro u u' v v' h1 h2 h3
     rw [hlayer i hi] at h1 h2 h3 ⊢
-    have e1 := drop_eq_take_of_ov_eq (hs u) hi h1
-    have e2 := drop_eq_take_of_ov_eq (hs u') hi h2
-    have hin := le_of_ov_eq (hs u) hi h1
-    exact (ov_congr_left (hs u) (hs u') hin hi le_rfl (e1.trans e2.symm)).mpr h3
+    have e1 := drop_eq_take_of_ov_eq (hs u) h1
+    have e2 := drop_eq_take_of_ov_eq (hs u') h2
+    exact (ov_congr_left (hs u) (hs u') hi le_rfl (e1.trans e2.symm)).mpr h3
   · intro i hi2 hik j hj1 hji
     have hi : 1 ≤ i := by omega
     refine ⟨fun u u' _ ⟨v, hv⟩ htw y => ?_, fun v v' _ ⟨u, hu⟩ htw x => ?_⟩
     · have hv' := (htw v).mp hv
       rw [hlayer i hi] at hv hv'
-      have e := (drop_eq_take_of_ov_eq (hs u) hi hv).trans
-        (drop_eq_take_of_ov_eq (hs u') hi hv').symm
+      have e := (drop_eq_take_of_ov_eq (hs u) hv).trans
+        (drop_eq_take_of_ov_eq (hs u') hv').symm
       rw [hlayer j hj1, hlayer j hj1]
-      exact ov_congr_left (hs u) (hs u') (le_of_ov_eq (hs u) hi hv) hj1 hji.le e
+      exact ov_congr_left (hs u) (hs u') hj1 hji.le e
     · have hu' := (htw u).mp hu
       rw [hlayer i hi] at hu hu'
-      have e := (drop_eq_take_of_ov_eq (hs u) hi hu).symm.trans
-        (drop_eq_take_of_ov_eq (hs u) hi hu')
+      have e := (drop_eq_take_of_ov_eq (hs u) hu).symm.trans
+        (drop_eq_take_of_ov_eq (hs u) hu')
       rw [hlayer j hj1, hlayer j hj1]
-      exact ov_congr_right (hp v) (hp v') hj1 hji.le e
+      exact ov_congr_right hj1 hji.le e
 
 end HubRule
 

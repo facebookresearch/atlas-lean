@@ -41,11 +41,5 @@ example :
 example (hpos : 0 < ∑ S ∈ univ.filter (fun S => S.erase false = {true}),
     hospitalMass incidence 1 (noTrigger 1) S) :
     hospitalFrequency incidence 1 (noTrigger 1) (fun S => S.erase false = {true}) false = 1 / 3 := by
-  refine hospitalFrequency_eq_of_rate_zero incidence (noTrigger 1) 1 ?_ ?_ ?_ ?_ ?_ ?_ false
+  exact hospitalFrequency_eq_of_rate_zero incidence (noTrigger 1) 1 false
     (by norm_num [noTrigger]) (· = {true}) hpos
-  · intro i; cases i <;> norm_num [incidence]
-  · intro i; cases i <;> norm_num [incidence]
-  · intro i; cases i <;> norm_num [noTrigger]
-  · intro i; cases i <;> norm_num [noTrigger]
-  · norm_num
-  · norm_num

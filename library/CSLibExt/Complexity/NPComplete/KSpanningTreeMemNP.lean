@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -80,6 +81,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.KSpanningTree
 open BoundedDiameterSpanningTree (BoundedDiameterSpanningTreeInstance endpoints Graph weight)
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers (posRaw notEmpty_eq)
 open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit polyPair)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
@@ -728,10 +730,6 @@ private def tagPairRaw (c e' t' : List Bool) : Bool :=
 private def tagRowRaw (c e t : List Bool) : Bool :=
   all2 tagPairRaw (delimit e ++ t) (firstFrame c) (afterFrame c)
 
-/-- A positive binary natural, read on `delimit c ++ p`. -/
-private def posRaw (_c p : List Bool) : Bool :=
-  !p.isEmpty
-
 /-- The tag `a` is below the tag `b`, or `b` is the end marker `[]`. -/
 private def tagLtRaw (_c a b : List Bool) : Bool :=
   b.isEmpty || decide (decodeNat a < decodeNat b)
@@ -797,13 +795,6 @@ private def verify (q : List Bool × List Bool) : Bool :=
 private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
-
-private theorem not_isEmpty_eq (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
-  cases p with
-  | nil => rfl
-  | cons b p =>
-    have h := (decodeNat_eq_zero_iff (b :: p)).not.mpr (List.cons_ne_nil b p)
-    simp [Nat.pos_iff_ne_zero, h]
 
 private theorem not_decide_lt (a b : ℕ) : (!decide (a < b)) = decide (b ≤ a) := by
   by_cases h : a < b
@@ -913,7 +904,7 @@ private theorem tagsOkRaw_eq {E T : List Bool} {es : List Edge} {ts : List ℕ}
     tagsOkRaw E T = tagsOk es ts := by
   unfold tagsOkRaw tagsOk
   rw [all2_decode hE hT fun e t edge tag he ht => tagRowRaw_eq hE hT he ht,
-    allF_decode hT fun p a hp => by rw [posRaw, not_isEmpty_eq, decodeNat_eq_of_decode hp]]
+    allF_decode hT fun p a hp => by rw [posRaw, notEmpty_eq, decodeNat_eq_of_decode hp]]
   congr 1
   cases hpos : ts.all fun t => decide (0 < t)
   · rfl
@@ -991,7 +982,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : BoundedDiameterSpanningTreeIn
     simp only [frameLt, undelimitBlocks_flatten_delimit, List.length_cons,
       decodeNat_eq_of_decode hk, hl, Nat.lt_succ_iff]
   simp only [checkRaw, check]
-  rw [not_isEmpty_eq, not_decide_lt, not_isEmpty_eq, allF_decode hE fun e edge he =>
+  rw [notEmpty_eq, not_decide_lt, notEmpty_eq, allF_decode hE fun e edge he =>
       edgeOkRaw_eq _ e he, tagsOkRaw_eq hE hT, hkR,
     allF_decode hR fun r rr hr => recOkRaw_eq _ _ r hr,
     chainRaw_eq (Q := fun p q => stepOk E R p q = true) hR

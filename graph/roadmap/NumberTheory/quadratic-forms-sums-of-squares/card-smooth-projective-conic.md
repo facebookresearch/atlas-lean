@@ -1,8 +1,8 @@
 # Points on a smooth plane conic
 
-The isotropic lines of a nondegenerate ternary
-quadratic form over an odd finite field of order $q$ form a smooth projective conic with
-exactly $q+1$ rational points.
+The isotropic lines of a nondegenerate quadratic form on
+a three-dimensional vector space over an odd finite field of order $q$ form a smooth projective
+conic with exactly $q+1$ rational points.
 
 ## Sources
 

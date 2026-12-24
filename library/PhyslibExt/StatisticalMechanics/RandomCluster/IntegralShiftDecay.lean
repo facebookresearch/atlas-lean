@@ -67,12 +67,6 @@ noncomputable def isd_decayFun (μ : ℕ → ProbabilityMeasure (ConfigSpace (Sy
     (g : Multiplicative (Site d)) (f : (ConfigSpace (Sym2 (Site d))) →ᵇ ℝ) (n : ℕ) : ℝ :=
   (∫ x, f x ∂(μ n : Measure _)) - (∫ x, f (shift g x) ∂(μ n : Measure _))
 
-lemma isd_integral_comp_shift (μ : ProbabilityMeasure (ConfigSpace (Sym2 (Site d))))
-    (g : Multiplicative (Site d)) (f : (ConfigSpace (Sym2 (Site d))) →ᵇ ℝ) :
-    (∫ x, (f.compContinuous ⟨shift g, continuous_shift g⟩) x ∂(μ : Measure _))
-      = ∫ x, f (shift g x) ∂(μ : Measure _) := by
-  simp only [compContinuous_apply, ContinuousMap.coe_mk]
-
 lemma isd_decayFun_sub_le (μ : ℕ → ProbabilityMeasure (ConfigSpace (Sym2 (Site d))))
     (g : Multiplicative (Site d)) (f f' : (ConfigSpace (Sym2 (Site d))) →ᵇ ℝ) (n : ℕ) :
     |isd_decayFun μ g f n - isd_decayFun μ g f' n| ≤ 2 * ‖f - f'‖ := by

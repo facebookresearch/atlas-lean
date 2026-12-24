@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/distance-of-a-quantum-code/erasure-correction-from-distance.md"}], "id": "af_6753d320c6939a47d6fc789a", "object": [{"location": {"declaration": "Cslib.CodingTheory.QuantumCode.isCorrectable_onQubits_of_distance"}}]}

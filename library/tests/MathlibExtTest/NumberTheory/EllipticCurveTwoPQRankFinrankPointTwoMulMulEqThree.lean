@@ -22,19 +22,19 @@ private abbrev curve (r : ℕ) : WeierstrassCurve ℚ :=
 example (hparity : Odd (Module.finrank ℤ (⟨0, 0, 0, -650422, 0⟩ :
     WeierstrassCurve ℚ).toProjective.Point)) :
     Module.finrank ℤ (⟨0, 0, 0, -650422, 0⟩ : WeierstrassCurve ℚ).toProjective.Point = 3 :=
-  MetaMathlibExt.finrank_point_two_mul_mul_eq_three (r := 1) (by norm_num) (by norm_num)
+  MetaMathlibExt.finrank_point_two_mul_mul_eq_three (r := 1) (by norm_num)
     (by norm_num) _ (by norm_num) hparity
 
 -- `r = 10`: the primes `p = 28409` and `q = 56827`.
 example (hparity : Odd (Module.finrank ℤ (curve 10).toProjective.Point)) :
     Module.finrank ℤ (curve 10).toProjective.Point = 3 :=
-  MetaMathlibExt.finrank_point_two_mul_mul_eq_three (r := 10) (by norm_num) (by norm_num)
+  MetaMathlibExt.finrank_point_two_mul_mul_eq_three (r := 10) (by norm_num)
     (by norm_num) _ rfl hparity
 
 -- Under the parity hypothesis the rank is not one, unlike the cases of Theorem 1 (i).
 example (hparity : Odd (Module.finrank ℤ (curve 17).toProjective.Point)) :
     Module.finrank ℤ (curve 17).toProjective.Point ≠ 1 := by
-  rw [MetaMathlibExt.finrank_point_two_mul_mul_eq_three (r := 17) (by norm_num) (by norm_num)
+  rw [MetaMathlibExt.finrank_point_two_mul_mul_eq_three (r := 17) (by norm_num)
     (by norm_num) _ rfl hparity]
   decide
 

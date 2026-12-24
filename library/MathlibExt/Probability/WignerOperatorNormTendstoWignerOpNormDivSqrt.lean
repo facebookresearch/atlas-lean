@@ -145,7 +145,7 @@ public theorem tendsto_wigner_opNorm_div_sqrt
     := by
   filter_upwards [wigner_opNorm_le_two_add μ X _hX_meas _hX_indep _hX_iid _hX_int
     _hX_sq_int _hX_four_int _hX_mean _hX_var,
-    wigner_semicircle μ X _hX_meas _hX_indep _hX_iid _hX_int _hX_sq_int _hX_mean _hX_var]
+    wigner_semicircle μ X _hX_meas _hX_indep _hX_iid _hX_sq_int _hX_mean _hX_var]
     with ω hu hl
   apply tendsto_order.mpr
   constructor

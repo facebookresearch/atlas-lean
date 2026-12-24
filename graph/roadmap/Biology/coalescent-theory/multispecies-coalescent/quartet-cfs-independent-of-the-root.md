@@ -21,11 +21,11 @@ paths from $\mathrm{LSA}(Y)$ to the taxa of $Y$.
 ## Depends on
 
 - [Hard and soft anomalous networks under the network multispecies coalescent](anomalous-networks-under-correlated-inheritance.md)
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](network-multispecies-coalescent-fixed-network-ge.md)
+- [Lineage process under independent inheritance](fixed-network-coalescent/lineage-process.md)
 
 ## Proof depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](network-multispecies-coalescent-fixed-network-ge.md)
+- [Zero-one inheritance gives the displayed species-tree law](fixed-network-coalescent/zero-one-displayed-tree-law.md)
 - [Quartet concordance factors depend only on the unrooted quartet network](quartet-concordance-factors-depend-only-on-the-unrooted-quartet-network.md)
 
 ## Expansion

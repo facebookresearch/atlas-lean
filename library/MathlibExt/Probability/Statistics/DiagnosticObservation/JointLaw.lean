@@ -126,40 +126,42 @@ theorem diagnostic_test_masses {Ω : Type*} [MeasurableSpace Ω]
   have h := diagnostic_predictive_values μ hD hT hTP hFN hFP hTN
   exact ⟨h.1, h.2.1⟩
 
-set_option linter.unusedVariables false in
 /-- **Positive predictive value.** For a probability measure `μ`,
 measurable disease and positive-test events `D` and `T` (`hD`, `hT`) and the joint-mass
 hypotheses `hTP`, `hFN`, `hFP` and `hTN`, which express the four joint masses through the
 prevalence `π`, the sensitivity `se` and the specificity `sp`, under the nonzero
-test-positive denominator hypothesis (`hden`), the conditional ratio
+test-positive denominator hypothesis (`_hden`), the conditional ratio
 `μ.real (D ∩ T) / μ.real T` is the predictive value
-`π * se / (π * se + (1 - π) * (1 - sp))`. -/
+`π * se / (π * se + (1 - π) * (1 - sp))`. Lean's totalized real division (`0 / 0 = 0`) does
+not need `_hden` in the proof, so it is `_`-prefixed while retained so the theorem is not
+read on null conditioning events. -/
 theorem diagnostic_ppv {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {D T : Set Ω} {π se sp : ℝ}
     (hD : MeasurableSet D) (hT : MeasurableSet T)
     (hTP : μ.real (D ∩ T) = π * se) (hFN : μ.real (D ∩ Tᶜ) = π * (1 - se))
     (hFP : μ.real (Dᶜ ∩ T) = (1 - π) * (1 - sp))
     (hTN : μ.real (Dᶜ ∩ Tᶜ) = (1 - π) * sp)
-    (hden : π * se + (1 - π) * (1 - sp) ≠ 0) :
+    (_hden : π * se + (1 - π) * (1 - sp) ≠ 0) :
     μ.real (D ∩ T) / μ.real T = π * se / (π * se + (1 - π) * (1 - sp)) := by
   have h := diagnostic_predictive_values μ hD hT hTP hFN hFP hTN
   exact h.2.2.1
 
-set_option linter.unusedVariables false in
 /-- **Negative predictive value.** For a probability measure `μ`,
 measurable disease and positive-test events `D` and `T` (`hD`, `hT`) and the joint-mass
 hypotheses `hTP`, `hFN`, `hFP` and `hTN`, which express the four joint masses through the
 prevalence `π`, the sensitivity `se` and the specificity `sp`, under the nonzero
-test-negative denominator hypothesis (`hden`), the conditional ratio
+test-negative denominator hypothesis (`_hden`), the conditional ratio
 `μ.real (Dᶜ ∩ Tᶜ) / μ.real Tᶜ` is the predictive value
-`(1 - π) * sp / ((1 - π) * sp + π * (1 - se))`. -/
+`(1 - π) * sp / ((1 - π) * sp + π * (1 - se))`. Lean's totalized real division (`0 / 0 = 0`)
+does not need `_hden` in the proof, so it is `_`-prefixed while retained so the theorem is
+not read on null conditioning events. -/
 theorem diagnostic_npv {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {D T : Set Ω} {π se sp : ℝ}
     (hD : MeasurableSet D) (hT : MeasurableSet T)
     (hTP : μ.real (D ∩ T) = π * se) (hFN : μ.real (D ∩ Tᶜ) = π * (1 - se))
     (hFP : μ.real (Dᶜ ∩ T) = (1 - π) * (1 - sp))
     (hTN : μ.real (Dᶜ ∩ Tᶜ) = (1 - π) * sp)
-    (hden : (1 - π) * sp + π * (1 - se) ≠ 0) :
+    (_hden : (1 - π) * sp + π * (1 - se) ≠ 0) :
     μ.real (Dᶜ ∩ Tᶜ) / μ.real Tᶜ =
       (1 - π) * sp / ((1 - π) * sp + π * (1 - se)) := by
   have h := diagnostic_predictive_values μ hD hT hTP hFN hFP hTN

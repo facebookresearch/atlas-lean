@@ -158,7 +158,7 @@ public theorem forall_clearedFE_sum_smul_of_forall_clearedFE_of_forall_rational
             Q.eval ((N : ℂ) ^ s) =
           ((Polynomial.C C).eval ((N : ℂ) ^ s) * (N : ℂ) ^ ((r : ℂ) * s)) *
             ((N : ℂ) ^ ((m : ℂ) * (-s)) * P.eval ((N : ℂ) ^ s)) * Qd.eval ((N : ℂ) ^ (-s)))) :
-    ∀ (P Pd Q Qd : Polynomial ℂ) (m md : ℤ) (σ σd : ℝ), Q ≠ 0 → Qd ≠ 0 →
+    ∀ (P Pd Q Qd : Polynomial ℂ) (m md : ℤ) (σ σd : ℝ),
       (∀ s : ℂ, σ < s.re →
         (∑ j, κ j * A j s) * Q.eval ((N : ℂ) ^ (-s)) = (N : ℂ) ^ ((m : ℂ) * s) * P.eval ((N : ℂ) ^
           (-s))) →
@@ -172,7 +172,7 @@ public theorem forall_clearedFE_sum_smul_of_forall_clearedFE_of_forall_rational
           ((Polynomial.C C).eval ((N : ℂ) ^ s) * (N : ℂ) ^ ((r : ℂ) * s)) *
             ((N : ℂ) ^ ((m : ℂ) * (-s)) * P.eval ((N : ℂ) ^ s)) * Qd.eval ((N : ℂ) ^ (-s)) := by
   classical
-  intro P Pd Q Qd m md σ σd hQ hQd hA hB
+  intro P Pd Q Qd m md σ σd hA hB
   choose Pj Pdj Qj Qdj mj mdj σj σdj hQj hQdj hAj hBj hFEj using hj
   have hN0 : (N : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
   have hpow0 : ∀ z : ℂ, (N : ℂ) ^ z ≠ 0 := fun z => Complex.cpow_ne_zero_iff.2 (Or.inl hN0)

@@ -12,10 +12,15 @@ import MathlibExt.NumberTheory.IntegerComplexityLogBound
 
 open MathlibExt.NumberTheory.IntegerComplexityWanted
 
+-- The total bound is sharp at zero.
+example : Real.logb 2 (1 + (0 : ℕ)) = (cx 0 : ℝ) := by
+  refine le_antisymm (logb_two_add_one_le_all 0) ?_
+  simp [cx, Real.logb]
+
 -- The lower bound is sharp at the smallest positive integer.
 example : Real.logb 2 (1 + 1) = (cx 1 : ℝ) := by
   apply le_antisymm
-  · simpa only [Nat.cast_one] using logb_two_add_one_le 1 le_rfl
+  · simpa only [Nat.cast_one] using logb_two_add_one_le 1 (hn := le_rfl)
   · norm_num [show cx 1 = 1 from IntegerComplexity.complexity_one,
       Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
 

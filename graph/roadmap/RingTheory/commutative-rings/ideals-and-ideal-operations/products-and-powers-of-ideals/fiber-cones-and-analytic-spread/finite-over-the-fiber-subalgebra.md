@@ -19,6 +19,7 @@ The finiteness on the right is for the whole fiber cone of $I$, not just its deg
 - [The fiber cone of an ideal](fiber-cone.md)
 - [Finitely generated module](../../../../modules/finitely-generated-module.md)
 - [Nakayama's lemma for finitely generated submodules](../../../../local-rings/nakayama-lemma.md)
+- [Finite generation in a tower of scalars](../../../../modules/finitely-generated-modules-and-submodules/finite-generation-in-a-tower-of-scalars.md), for the passage from finiteness of $F(I^n)$ over $B$ and of $F(I)$ over $F(I^n)$ to finiteness of the whole fiber cone over $B$.
 
 ## Expansion
 

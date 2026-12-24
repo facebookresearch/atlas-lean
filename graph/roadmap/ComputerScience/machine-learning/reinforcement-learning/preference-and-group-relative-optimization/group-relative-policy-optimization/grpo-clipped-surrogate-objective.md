@@ -32,7 +32,7 @@ None.
 
 Iterative GRPO takes several gradient steps on each sampled batch and periodically resets $\pi_{\mathrm{ref}}$ to the current policy. After the first step on a batch the advantage statistics no longer describe the policy being optimized, which is one reason Mroueh et al. treat GRPO with sample reuse as off-policy. The per-sequence average $1/|o_i|$ is one of several weightings in use: Fontana et al. tabulate variants that average over all tokens of the group, use the constant weight $1/G$, or mask some responses, and show that sequence-dependent weights bias the gradient on shared prefixes ([shared-prefix gradients under group weights](shared-prefix-gradients-under-group-weights.md)). With length-normalized weights at $\theta = \theta_{\mathrm{old}}$, the reward-driven part of the surrogate's value is a multiple of $\sum_i \hat A_i = 0$, so the value of the surrogate is not a measure of reward improvement.
 
-Maximizing this clipped objective is motivated by the [GRPO policy improvement lower bound](grpo-policy-improvement-lower-bound.md), which concerns the unclipped importance-weighted advantage under a total variation constraint, but no improvement guarantee is proved for the clipped objective itself.
+The bound in [GRPO reward improvement averaged over prompts](grpo-improvement-averaged-over-prompts.md) motivates this objective but applies to the unclipped importance-weighted advantage, not to the clipped objective itself.
 
 ## Sources
 

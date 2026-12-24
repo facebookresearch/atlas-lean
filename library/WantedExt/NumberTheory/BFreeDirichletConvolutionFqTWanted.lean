@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.FunctionField.BFreeConvolution
 public import MathlibExt.NumberTheory.FunctionField.DivisorEuler
 public import MathlibExt.NumberTheory.FunctionField.KappaPowMoebius
 public import MathlibExt.NumberTheory.FunctionField.MonicConvolution
+public import MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumModOneIsBigO
 public import MathlibExt.NumberTheory.FunctionField.MonicCount
 public import MathlibExt.NumberTheory.FunctionField.MonicPerron
 
@@ -237,21 +238,6 @@ public theorem bFreeDivisorSum_zero {F : Type*} [Field F] (κ : F[X] → ℕ)
       exact ⟨monic_one, by simp, isBFree_one κ hκ⟩
   rw [bFreeDivisorSum, hset, finsum_mem_singleton, monicDivisorCount_one]
 
-/-- **B-free divisor sum in an arithmetic progression.** For a field $F$, a function
-$\kappa : F[T] \to \mathbb{N}$, natural numbers $h$ and $N$, and $a, m \in F[T]$, the natural
-number $\tilde D_{\kappa,h}(N, a, m)$ is the sum of $d_h(f)$ over the monic $B_\kappa$-free
-$f \in F[T]$ of degree at most $N$ with $f \equiv a \pmod m$, that is, with $m$ dividing $f - a$.
-Here $d_h(f)$ is the number of $h$-tuples of monic polynomials with product $f$, and $f$ is
-$B_\kappa$-free when no $P^{\kappa(P)}$ with $P$ monic irreducible divides it. The sum is finite
-when $F$ is finite; it is taken to be $0$ if infinitely many of its terms are nonzero.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of
-`D̃_{B_κ,h}(N, a, m)`. -/
-public noncomputable def bFreeDivisorSumMod {F : Type*} [Field F] (κ : F[X] → ℕ) (h N : ℕ)
-    (a m : F[X]) : ℕ :=
-  ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ N ∧ IsBFree κ f ∧ m ∣ f - a}, monicDivisorCount h f
-
 /-- **The progression sum modulo 1 is the full sum.** Let $F$ be a field, let
 $\kappa : F[T] \to \mathbb{N}$, and let $h$ and $N$ be natural numbers. Write
 $\tilde D_{\kappa,h}(N)$ for the sum of $d_h(f)$ over the monic $B_\kappa$-free $f \in F[T]$ of
@@ -302,36 +288,6 @@ public theorem_wanted bFreeDivisorSum_isBigO_of_le_two {F : Type*} [Field F] [Fi
             (1 - 1 / fqNorm (P : F[X]) ^ κ P *
               ((Nat.choose (h + κ P - 1) (κ P) : ℝ) +
                 1 / fqNorm (P : F[X]) * (1 - (Nat.choose (h + κ P - 1) (κ P) : ℝ))))) / N
-
-/-- **Asymptotic count of B-free polynomials in an arithmetic progression.** Let $F$ be a finite
-field with $q$ elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\kappa$
-assign a natural number to each polynomial in $F[T]$, with $\kappa(P) \ge 2$ for every monic
-irreducible $P$; let $\kappa_{\min}$ be the minimum of $\kappa(P)$ over the monic irreducible $P$.
-Let $m \ne 0$ and $a$ be polynomials in $F[T]$ with $a$ coprime to $m$, and let
-$\tilde D_{\kappa,1}(N, a, m)$ be the sum of $d_1(f)$ (which is $1$ for monic $f$) over the monic
-$B_\kappa$-free $f$ of degree at most $N$ with $f \equiv a \pmod m$, where $f$ is $B_\kappa$-free
-when no $P^{\kappa(P)}$ with $P$ monic irreducible divides it. Then for every $\varepsilon > 0$,
-$$
-\tilde D_{\kappa,1}(N, a, m) -
-\frac{q^N}{(1 - 1/q) \, |m|} \prod_{P \nmid m} \bigl(1 - |P|^{-\kappa(P)}\bigr) =
-O\bigl(q^{(1/\kappa_{\min} + \varepsilon) N}\bigr)
-$$
-as $N \to \infty$, the product running over the monic irreducible $P$ not dividing $m$.
-
-The paper's statement does not list the hypothesis $m \ne 0$; it is implicit, since $m$ is the
-modulus of a progression.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 3, first formula
-(`integers-2026-A80-thm-3`). -/
-public theorem_wanted bFreeDivisorSumMod_one_isBigO {F : Type*} [Field F] [Fintype F]
-    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {a m : F[X]}
-    (hm : m ≠ 0) (ham : IsCoprime a m) {ε : ℝ} (hε : 0 < ε) :
-    (fun N : ℕ => (bFreeDivisorSumMod κ 1 N a m : ℝ) -
-        (Fintype.card F : ℝ) ^ N / ((1 - 1 / (Fintype.card F : ℝ)) * fqNorm m) *
-          ∏' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
-            (1 - 1 / fqNorm (P : F[X]) ^ κ P))
-      =O[atTop] fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε) * N)
 
 /-- **Asymptotic for the B-free divisor function in an arithmetic progression.** Let $F$ be a
 finite field with $q$ elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let

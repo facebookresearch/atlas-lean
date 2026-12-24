@@ -17,7 +17,7 @@ To recognize a Quillen equivalence, it suffices to check the adjoint-map
 criterion on bifibrant sources and fibrant targets. A trivial cofibration
 into a fibrant replacement of the original cofibrant source gives the reduction.
 
-The original Formal-Math development is by Tsutomu Okano and Avocado.
+The original Formal-Math development is by Tsutomu Okano.
 -/
 
 open CategoryTheory CategoryTheory.Limits HomotopicalAlgebra MorphismProperty

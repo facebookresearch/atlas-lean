@@ -101,22 +101,14 @@ lemma ons_loopWeight_eq_firstReturn_prod {E : Type*} [Fintype E] [DecidableEq E]
 lemma ons_summable_bucketE_of_count {L : ℕ} [NeZero L] (x ω : ℂ) (e : ons_Dart L) {z : ℂ}
     (hz : ‖z‖ < 1) (hcount : ∀ n : ℕ, ons_bucketE L x ω e n = z ^ (n + 1)) :
     Summable (fun n : ℕ => ons_bucketE L x ω e n / ((n : ℂ) + 1)) := by
-  have hfun : (fun n : ℕ => ons_bucketE L x ω e n / ((n : ℂ) + 1))
-      = (fun n : ℕ => z ^ (n + 1) / ((n : ℂ) + 1)) := by
-    funext n; rw [hcount n]
-  rw [hfun]
+  simp only [hcount]
   exact (Complex.hasSum_taylorSeries_neg_log' hz).summable
 
 lemma ons_hlam {L : ℕ} [NeZero L] [Fact (2 < L)] (x ω : ℂ) (e : ons_Dart L) {z : ℂ}
     (hz : ‖z‖ < 1) (hcount : ∀ n : ℕ, ons_bucketE L x ω e n = z ^ (n + 1)) :
     ∃ lam : ℂ,
-      Complex.exp (- ∑' n : ℕ, ons_bucketE L x ω e n / ((n : ℂ) + 1)) = 1 - lam := by
-  refine ⟨z, ?_⟩
-  have hcong : (∑' n : ℕ, ons_bucketE L x ω e n / ((n : ℂ) + 1))
-      = ∑' k : ℕ, z ^ (k + 1) / ((k : ℂ) + 1) := by
-    apply tsum_congr; intro n; rw [hcount n]
-  rw [hcong]
-  exact ons_lemma4_exp hz
+      Complex.exp (- ∑' n : ℕ, ons_bucketE L x ω e n / ((n : ℂ) + 1)) = 1 - lam :=
+  ⟨z, (ons_lemma4_of_factorization hz (ons_bucketE L x ω e) hcount).2⟩
 
 lemma ons_det_final_of_count {L : ℕ} [NeZero L] [Fact (2 < L)] (x ω : ℂ)
     (hω : ω ^ 2 = Complex.I) (e : ons_Dart L)
@@ -126,11 +118,7 @@ lemma ons_det_final_of_count {L : ℕ} [NeZero L] [Fact (2 < L)] (x ω : ℂ)
     (1 - ons_KWmat L x ω).det
       = Complex.exp (- ∑' n : ℕ, ons_bucketN L x ω e n / ((n : ℂ) + 1)) * (1 - z) ^ 2 := by
   have hB := ons_summable_bucketE_of_count x ω e hz hcount
-  have hlam : Complex.exp (- ∑' n : ℕ, ons_bucketE L x ω e n / ((n : ℂ) + 1)) = 1 - z := by
-    have hcong : (∑' n : ℕ, ons_bucketE L x ω e n / ((n : ℂ) + 1))
-        = ∑' k : ℕ, z ^ (k + 1) / ((k : ℂ) + 1) := by
-      apply tsum_congr; intro n; rw [hcount n]
-    rw [hcong]; exact ons_lemma4_exp hz
+  have hlam := (ons_lemma4_of_factorization hz (ons_bucketE L x ω e) hcount).2
   exact ons_det_eq_A_mul_sq x ω hω e hspec hB hN z hlam
 
 end StatMech.Onsager

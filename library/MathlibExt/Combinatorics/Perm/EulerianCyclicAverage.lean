@@ -75,9 +75,9 @@ theorem descentBinomial_rotation_average_two
         (descentNumber (σ * finRotate (n + 2) ^ r.val))).eval 2) = _
     rw [sum_descentNumber_rotations σ
       (fun d => (descentBinomialPolynomial (n + 2) d).eval 2), hcyc, Nat.add_sub_cancel]
-    rw [descentBinomialPolynomial_eval_two (n + 2) (descentNumber π) (by omega) (by omega),
-      descentBinomialPolynomial_eval_two (n + 2) (descentNumber π + 1) (by omega) (by omega),
-      descentBinomialPolynomial_eval_two (n + 1) (descentNumber π) (by omega) hd]
+    rw [descentBinomialPolynomial_eval_two (n + 2) (descentNumber π) (by omega),
+      descentBinomialPolynomial_eval_two (n + 2) (descentNumber π + 1) (by omega),
+      descentBinomialPolynomial_eval_two (n + 1) (descentNumber π) hd]
     by_cases h₀ : descentNumber π = 0
     · rw [h₀]
       simp only [zero_add, zero_ne_one, if_true, if_false, Nat.add_sub_cancel,

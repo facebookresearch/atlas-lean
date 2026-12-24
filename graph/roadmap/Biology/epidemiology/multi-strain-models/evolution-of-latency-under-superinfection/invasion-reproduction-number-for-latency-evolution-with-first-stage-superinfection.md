@@ -34,6 +34,27 @@ Without superinfection the mutant's fitness is its basic reproduction number tim
 ## Depends on
 
 - [Evolutionary branching point](../../../population-dynamics/classification-of-adaptive-dynamics-singular-str/branching-point.md)
+- [Parameters of the two-stage latency model](parameters.md)
+- [First-stage transmission at a given latency](transmission.md)
+- [First-stage progression at a given latency](progression.md)
+- [Resident SIIRS vector field](resident-field.md)
+- [Basic reproduction ratio of the resident](basic-ratio.md)
+- [Endemic state formula for the resident](endemic-state.md)
+- [New infections in the mutant block](mutant-infections.md)
+- [Transfers in the mutant block](mutant-transfers.md)
+- [Next-generation reproduction number](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+
+## Proof depends on
+
+- [Unique endemic equilibrium of the resident SIIRS system](endemic-equilibrium-iff.md)
+- [Two-stage mutant equations in a fixed resident environment](mutant-block.md)
+- [Mutant reproduction number and linear invasion criterion](mutant-reproduction-number.md)
+- [Neutrality at equal latencies](equal-latency-neutral.md)
+- [Convergence stability](../../../population-dynamics/classification-of-adaptive-dynamics-singular-str/convergence-stable-iff-and-gradient.md)
+- [ESS-stability](../../../population-dynamics/classification-of-adaptive-dynamics-singular-str/uninvadable-of-syy-neg-and-invadable-of.md)
+- Local stability of the endemic SIIRS equilibrium.
+- Sign and zero classification of the latency selection gradient, including both trait boundaries.
+- Curvature and convergence stability at the interior singular latencies in each superinfection regime.
 
 ## Sources
 

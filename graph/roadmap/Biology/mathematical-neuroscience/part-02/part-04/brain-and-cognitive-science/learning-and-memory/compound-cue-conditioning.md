@@ -2,7 +2,7 @@
 
 Rescorla–Wagner conditioning updates the strength of each cue present on a trial using the *same* prediction error. A previously learned cue can therefore block learning about a new cue even when both are paired with an outcome.
 
-For finitely many cues let $x_i\in\{0,1\}$ indicate presence, $V_i$ be the pretrial associative strengths, $\lambda$ the outcome magnitude on this trial, and $\alpha_i,\beta\in[0,1]$ the cue salience and outcome learning-rate parameters. For the elemental model without extra context or compound-specific cues, the simultaneous update is
+For finitely many cues let $x_i, V_i, \alpha_i, \beta, \lambda \in \mathbb{R}$ denote the cue indicators, pretrial associative strengths, cue saliences, outcome learning rate, and outcome magnitude (the absent-cue and zero-error clauses hold for arbitrary reals $x_i, \alpha_i, \beta$, while the two-cue clause keeps $\alpha_i, \beta \in [0, 1]$). For the elemental model without extra context or compound-specific cues, the simultaneous update is
 
 $$
 \delta=\lambda-\sum_j x_jV_j,\qquad V_i^{\rm new}=V_i+\alpha_i\beta x_i\delta.

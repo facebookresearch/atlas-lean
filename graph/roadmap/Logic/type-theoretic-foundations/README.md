@@ -1,7 +1,7 @@
 # Type-theoretic foundations
 
 - [Intuitionistic type theory](intuitionistic-type-theory.md)
-- [Judgments and universes for intensional type theory](intensional-judgments-and-universes.md)
+- [Syntax and judgments of intensional type theory](syntax-and-judgments-of-intensional-type-theory/README.md)
 - [Dependent functions and application](dependent-functions-and-application.md)
 - [Dependent pairs and projections](dependent-pairs-and-projections.md)
 - [Identity types and reflexivity](identity-types-and-reflexivity.md)

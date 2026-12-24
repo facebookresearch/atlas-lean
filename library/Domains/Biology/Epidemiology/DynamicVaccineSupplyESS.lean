@@ -1398,7 +1398,7 @@ private theorem mem_box_of_rho_eq_one (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 
   have hcont : ContinuousOn γ (Icc 0 t) :=
     fun s hs => (hγ s hs.1).continuousAt.continuousWithinAt
   have hTB := MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap (v := fun _ => F) (f := γ')
-    (g := γ) (g' := fun s => F (γ s)) (K := KL) (ε := 0) (δ := 0) (margin := m) (T := t) ht le_rfl
+    (g := γ) (g' := fun s => F (γ s)) (K := KL) (ε := 0) (δ := 0) (margin := m) (T := t) le_rfl
     hmpos (by rw [gronwallBound_ε0_δ0]; exact hmpos)
     (fun s hs => hKL.mono (Metric.closedBall_subset_cthickening (hγ'B s hs.1) m)) hcont'
     (fun s hs => (hγ' s hs.1).hasDerivWithinAt) hcont

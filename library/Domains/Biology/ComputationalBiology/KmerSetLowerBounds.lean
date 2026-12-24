@@ -52,7 +52,7 @@ constructor mapping `S` to a bit string and a query that reads only that bit str
   (`IsLinear.exists_isUnitig`, with the base `CompactedDeBruijn.IsUnitig`): for `σ ≥ 2` and
   `n ≥ 1`, a navigational structure for linear sets (`IsLinearNavigationalStructure`) stores some
   linear set of `n` `(n + 1)`-mers in at least `⌊log₂ σ^{n - 1}⌋` bits, `2n - 2` bits for
-  `σ = 4`, so `2n (1 - ε)` bits once `n ε ≥ 1`, and for every `ε > 0` some `n` needs them
+  `σ = 4`, so `2n (1 - ε)` bits once `n ε ≥ 1`, and for every `ε > 0` some `n ≥ 1` needs them
   (`exists_log_le_length_of_isLinearNavigationalStructure`,
   `exists_two_mul_sub_two_le_length_of_isLinearNavigationalStructure`,
   `exists_le_length_of_isLinearNavigationalStructure`).
@@ -1355,22 +1355,22 @@ theorem exists_two_mul_sub_two_le_length_of_isLinearNavigationalStructure
   omega
 
 /-- **Linear sets need `2n (1 - ε)` bits (`σ = 4`).** Over a `4`-letter alphabet and for every
-`ε > 0` there are `n` and `k` such that every navigational data structure for linear sets of
+`ε > 0` there are `n ≥ 1` and `k` such that every navigational data structure for linear sets of
 `k`-mers stores some linear set `S` of exactly `n` `k`-mers in at least `2n (1 - ε)` bits.
-The proof takes `k = n + 1` with `n ε ≥ 1` in
-`exists_two_mul_sub_two_le_length_of_isLinearNavigationalStructure`; the source builds its
-witnesses with `k` logarithmic in `n` instead, by a counting argument.
 
 Source: R. Chikhi, A. Limasset, S. Jackman, J. T. Simpson and P. Medvedev, *On the
 representation of de Bruijn graphs*, J. Comput. Biol. 22(5) (2015) 336–352
 (arXiv:1401.5383v4), Section 6, Theorem 2 (here `n` and `k` do not depend on the structure). -/
 theorem exists_le_length_of_isLinearNavigationalStructure (hα : Fintype.card α = 4) {ε : ℝ}
     (hε : 0 < ε) :
-    ∃ n k, ∀ (const : Finset (List α) → List Bool)
+    ∃ n k, 1 ≤ n ∧ ∀ (const : Finset (List α) → List Bool)
       (neighb : List Bool → List α → Finset (List α)),
       IsLinearNavigationalStructure k const neighb →
         ∃ S ⊆ kmerUniverse α k, IsLinear k S ∧ S.card = n ∧
           2 * n * (1 - ε) ≤ (const S).length := by
+  -- Take `k = n + 1` with `n ε ≥ 1` in
+  -- `exists_two_mul_sub_two_le_length_of_isLinearNavigationalStructure`; the source builds its
+  -- witnesses with `k` logarithmic in `n` instead, by a counting argument.
   set n : ℕ := ⌈1 / ε⌉₊ + 1 with hn
   have hn1 : 1 ≤ n := by omega
   have hnε : 1 ≤ n * ε := by
@@ -1379,7 +1379,7 @@ theorem exists_le_length_of_isLinearNavigationalStructure (hα : Fintype.card α
     have h2 : (n : ℝ) = ⌈1 / ε⌉₊ + 1 := by rw [hn]; push_cast; ring
     rw [h2]
     nlinarith
-  refine ⟨n, n + 1, fun const neighb h => ?_⟩
+  refine ⟨n, n + 1, hn1, fun const neighb h => ?_⟩
   obtain ⟨S, hS, hlin, hcard, hlen⟩ :=
     exists_two_mul_sub_two_le_length_of_isLinearNavigationalStructure hα hn1 h
   refine ⟨S, hS, hlin, hcard, ?_⟩

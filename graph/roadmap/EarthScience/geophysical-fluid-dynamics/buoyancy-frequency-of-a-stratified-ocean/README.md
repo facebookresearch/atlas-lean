@@ -7,3 +7,4 @@
 - [Algebraic identity for the buoyancy frequency of a linear profile](neg-div-mul-deriv-linear-profile.md)
 - [Sign of the squared buoyancy frequency in a stratified fluid](brunt-vaisala-sq-sign-ocean.md)
 - [Buoyancy frequency of a linear profile and its stability signs](brunt-vaisala-from-gradient.md)
+- [Turbulent plumes, thermals and gravity currents](buoyant-plumes-and-gravity-currents/README.md)

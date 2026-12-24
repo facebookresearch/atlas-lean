@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/large-cardinals/weak-compactness/is-weakly-compact-of-forall-partition-re.md"}], "id": "af_14db5911bd28df2e0c78a4c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isWeaklyCompact_of_forall_partitionRelation"}}]}

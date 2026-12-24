@@ -18,7 +18,7 @@ open MetaMathlibExt MathlibExt.NumberTheory.JosephusWanted
 -- Compute the values from Euler's recurrence, without the high-extremal formulas.
 private theorem three_values : josephus 3 3 = 2 ∧ josephus 3 4 = 1 ∧
     josephus 3 5 = 4 ∧ josephus 3 6 = 1 := by
-  have h1 := josephus_one 3 (by decide)
+  have h1 := josephus_one 3
   have h2 := josephus_succ 3 1 (by decide) (by decide)
   norm_num [h1] at h2
   have h3 := josephus_succ 3 2 (by decide) (by decide)
@@ -33,7 +33,7 @@ private theorem three_values : josephus 3 3 = 2 ∧ josephus 3 4 = 1 ∧
 
 private theorem four_values : josephus 4 6 = 5 ∧ josephus 4 7 = 2 ∧
     josephus 4 8 = 6 ∧ josephus 4 9 = 1 := by
-  have h1 := josephus_one 4 (by decide)
+  have h1 := josephus_one 4
   have h2 := josephus_succ 4 1 (by decide) (by decide)
   norm_num [h1] at h2
   have h3 := josephus_succ 4 2 (by decide) (by decide)

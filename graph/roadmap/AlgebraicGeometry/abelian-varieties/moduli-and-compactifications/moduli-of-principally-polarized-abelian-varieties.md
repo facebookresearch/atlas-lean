@@ -57,6 +57,15 @@ unitary Shimura varieties](toroidal-compactifications-of-unitary-shimura-varieti
 - [Mumford's construction of degenerating abelian varieties](mumford-construction-of-degenerating-abelian-varieties.md),
   for the totally toric case of the inverse of the degeneration data, which Faltings and Chai
   generalize
+- [Polarized degeneration data and Mumford's inverse construction](polarized-degeneration-data.md),
+  for the equivalence over a complete normal noetherian domain with an isotrivial torus on the
+  closed subscheme
+- [Projective toroidal compactifications of integral PEL models](projective-toroidal-compactifications-of-integral-pel-models.md),
+  for the semi-abelian extensions, the boundary divisor and the projective spectrum description
+  at a prime with neat level away from it, for projective compatible cone data
+- [Koecher's principle for formally canonical sheaves](koecher-principle-for-formally-canonical-sheaves.md),
+  for extension of sections under Lan's hypotheses, with the exception for opens meeting the
+  boundary in dimension one
 
 ## Sources
 
@@ -79,6 +88,12 @@ unitary Shimura varieties](toroidal-compactifications-of-unitary-shimura-varieti
 - K.-W. Lan, "Integral models of toroidal compactifications with projective cone decompositions",
   <https://www.kwlan.org/articles/cpt-ram-nbl.pdf>: Definition 2.2, Remark 2.3, Theorem 6.1,
   Corollaries 6.6 and 6.7, and Theorem 8.7 (Koecher's principle, with its hypotheses).
+- K.-W. Lan, [*Arithmetic compactifications of PEL-type Shimura varieties*](https://www.kwlan.org/articles/cpt-PEL-type-thesis.pdf),
+  Harvard PhD thesis (2008), submitted version: §4.1, Definitions 4.2.1.1, 4.4.2 and 4.4.6,
+  Theorem 4.4.18 (polarized equivalence).
+- K.-W. Lan, [*Integral models of toroidal compactifications with projective cone decompositions*](https://www.kwlan.org/articles/cpt-ram-nbl.pdf),
+  IMRN 2017, no. 11, 3237–3280, author's corrected compilation: Definitions 2.1 and 2.7,
+  Theorem 6.1(1)–(2), Corollary 6.7, Definition 8.5 and Theorem 8.7.
 - K. Madapusi Pera, "Toroidal compactifications of integral models of Shimura varieties of Hodge
   type", arXiv:1211.1731: introduction, Theorem 2.
 - D. Mumford, "An analytic construction of degenerating abelian varieties over complete rings",

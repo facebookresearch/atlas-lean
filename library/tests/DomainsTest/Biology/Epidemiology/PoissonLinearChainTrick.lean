@@ -79,16 +79,11 @@ private theorem certificate (x y : ℝ → ℝ) :
           ODESolution y (fun t => (1 : ℝ) + (1 : ℝ) * z 2 t - μ t * y t) 0 3)) :=
   Domains.Biology.Epidemiology.PoissonLinearChainTrick.meanField_iff_stageChain
     (fun _ => 1) (fun _ => 1) (fun _ => 1) (fun t τ => Real.exp (τ - t))
-    2 2 3 x y (by norm_num) (by norm_num) (by norm_num)
-    (by intros; norm_num) (by intros; norm_num) (by intros; norm_num)
+    2 2 3 x y (by norm_num) (by norm_num)
+    (by intros; norm_num) (by intros; norm_num)
     (by intros; exact intervalIntegrable_const)
     (by intros; exact intervalIntegrable_const)
     (by intros; exact intervalIntegrable_const)
-    (by intros; exact
-      (by fun_prop : Continuous (fun τ : ℝ => Real.exp (τ - _))).aestronglyMeasurable)
-    (by intro τ t _ ht; exact ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.mpr (sub_nonpos.mpr ht)⟩)
-    (by intros; simp)
-    (by intro τ _ a _ b _ hab; exact Real.exp_le_exp.mpr (by linarith))
 
 private theorem concrete_chain : StageChain (fun _ => 1) (fun _ => 1) 2 2 stages := by
   constructor

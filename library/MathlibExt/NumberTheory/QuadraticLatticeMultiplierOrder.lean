@@ -34,15 +34,16 @@ private lemma pair_mem {K : Type*} [Field K] (t x : K) :
 
 /-- **The primitive quadratic relation determines the multiplier order of a lattice.**
 Let $K$ have rational basis $1,\tau$, and suppose $a\tau^2+b\tau+c=0$ for relatively prime
-integer coefficients $a,b,c$ with $a>0$. The elements of $K$ preserving the additive lattice
+integer coefficients $a,b,c$. The elements of $K$ preserving the additive lattice
 $L=\mathbb Z+\mathbb Z\tau$ by multiplication form precisely $\mathbb Z+\mathbb Z(a\tau)$,
 which is also the ring $\mathbb Z[a\tau]$.
 
 Source: P. L. Clark, [*8430 Handout 4*](https://web.archive.org/web/20140323152928id_/http://math.uga.edu/~pete/8430notes4.pdf),
-Lemma 4, p. 4, identifies the multiplier order in both of these forms. -/
+Lemma 4, p. 4, identifies the multiplier order in both of these forms (under $a > 0$; the
+statement for arbitrary $a \in \mathbb{Z}$ is proved here). -/
 public theorem quadratic_lattice_multiplier_order_leading_coefficient {K : Type*} [Field K]
     [Algebra ℚ K] (e : Module.Basis (Fin 2) ℚ K) (he : e 0 = 1) (t : K) (ht : e 1 = t)
-    (a b c : ℤ) (_ha : 0 < a) (hp : a.gcd (b.gcd c) = 1) (hf : (a : K) * t ^ 2 + b * t + c = 0) :
+    (a b c : ℤ) (hp : a.gcd (b.gcd c) = 1) (hf : (a : K) * t ^ 2 + b * t + c = 0) :
     let L := span ℤ ({1,t} : Set K)
     ∀ x : K, ((∀ y ∈ L, x*y ∈ L) ↔ x ∈ span ℤ ({1,(a:K)*t} : Set K)) ∧
       (x ∈ span ℤ ({1,(a:K)*t} : Set K) ↔ x ∈ Algebra.adjoin ℤ {(a:K)*t}) := by

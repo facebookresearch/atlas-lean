@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/distance-of-a-quantum-code/twice-as-many-located-errors.md"}], "id": "af_14cd36234bf81f26f1b907fd", "object": [{"location": {"declaration": "Cslib.CodingTheory.QuantumCode.isCorrectable_two_mul_located_of_unknownErrors"}}]}

@@ -5,3 +5,5 @@
 - [Comparison test for improper integrals](improper-integral-comparison-test.md)
 - [Limit comparison test for improper integrals](improper-integral-limit-comparison-test.md)
 - [Integrability of a decaying exponential on a half-line](integrability-of-a-decaying-exponential-on-a-half-line.md)
+- [Integrability of a decaying complex exponential](integrability-of-a-decaying-complex-exponential.md)
+- [Integral of a decaying complex exponential](integral-of-a-decaying-complex-exponential.md)

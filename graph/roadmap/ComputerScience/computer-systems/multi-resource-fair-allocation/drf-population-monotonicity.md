@@ -13,7 +13,7 @@ If $k$ was the only user, there is no comparison to make.
 ## Depends on
 
 - [Task demands of the Leontief multi-resource allocation model](leontief-multi-resource-allocation-model.md)
-- [Dominant resource fairness mechanism](dominant-resource-fairness-mechanism.md)
+- [Dominant resource fairness mechanism](dominant-resource-fairness-allocation-rule.md)
 
 ## Proof depends on
 

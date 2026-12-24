@@ -269,7 +269,7 @@ private theorem half_lt_ellipticalQuadratic (hS : 0 ≤ S)
 /- The length bound: let the features have norms at most `L ≥ 0` and the parameters of the
 functions of `F` norms at most `S ≥ 0`, and let `ε > 0`. Every list admissible for `F` at `ε` has
 length at most `d (8 log(1 + L² (4S² + 1) / ε²) + 8 log 8)`. -/
-private theorem length_le_of_admissible (hL : 0 ≤ L) (hS : 0 ≤ S) (hφ : ∀ a, ‖φ a‖ ≤ L)
+private theorem length_le_of_admissible (hS : 0 ≤ S) (hφ : ∀ a, ‖φ a‖ ≤ L)
     (hF : ∀ f ∈ F, ∃ ρ : EuclideanSpace ℝ (Fin d), ‖ρ‖ ≤ S ∧ ∀ a, f a = inner ℝ (φ a) ρ)
     {ε : ℝ} (hε : 0 < ε) {xs : List A} (hxs : Admissible F ε xs) :
     (xs.length : ℝ) ≤
@@ -303,7 +303,7 @@ private theorem length_le_of_admissible (hL : 0 ≤ L) (hS : 0 ≤ S) (hφ : ∀
     simp only [features, hk', ↓reduceDIte, ofLp_dotProduct_self]
     exact pow_le_pow_left₀ (norm_nonneg _) (hφ _) 2
   have hcard : 0 < Fintype.card (Fin d) := by simpa using hd
-  obtain ⟨h1, h2⟩ := elliptical_potential_lemma hV0 (features φ xs) hL τ ha hcard
+  obtain ⟨h1, h2⟩ := elliptical_potential_lemma hV0 (features φ xs) τ ha hcard
   -- each potential exceeds `1/2`
   have hpot : (τ : ℝ) * (1 / 2) ≤
       ∑ k ∈ Finset.range τ, ellipticalPotential (lam • 1) (features φ xs) k := by
@@ -423,7 +423,7 @@ functions of `F` norms at most `S > 0`, and let `ε > 0`. Every list admissible 
 length at most `3d (e / (e - 1)) log((1 + (2LS/ε)²) 3)`. With `λ = ε'² / (4S²)`, every element
 has `q_k > 1/2`, so `q_k / (1 + q_k) ≥ 1/3`; the determinant gain and the determinant–trace
 inequality give `τ / 3 ≤ d log(1 + τ L² / (d λ))`. -/
-private theorem length_le_explicit (hL : 0 ≤ L) (hS : 0 < S) (hφ : ∀ a, ‖φ a‖ ≤ L)
+private theorem length_le_explicit (hS : 0 < S) (hφ : ∀ a, ‖φ a‖ ≤ L)
     (hF : ∀ f ∈ F, ∃ ρ : EuclideanSpace ℝ (Fin d), ‖ρ‖ ≤ S ∧ ∀ a, f a = inner ℝ (φ a) ρ)
     {ε : ℝ} (hε : 0 < ε) {xs : List A} (hxs : Admissible F ε xs) :
     (xs.length : ℝ) ≤
@@ -471,7 +471,7 @@ private theorem length_le_explicit (hL : 0 ≤ L) (hS : 0 < S) (hφ : ∀ a, ‖
     simp only [features, hk', ↓reduceDIte, ofLp_dotProduct_self]
     exact pow_le_pow_left₀ (norm_nonneg _) (hφ _) 2
   have hcard : 0 < Fintype.card (Fin d) := by simpa using hd
-  have hratio := log_det_ellipticalGram_ratio_le hV0 (features φ xs) hL τ ha hcard
+  have hratio := log_det_ellipticalGram_ratio_le hV0 (features φ xs) τ ha hcard
   have htr : (lam • (1 : Matrix (Fin d) (Fin d) ℝ)).trace = lam * d := by
     rw [Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
   have hdet : (lam • (1 : Matrix (Fin d) (Fin d) ℝ)).det ^ ((Fintype.card (Fin d) : ℝ)⁻¹) =
@@ -528,7 +528,7 @@ linear-model example.
 Source: C. Jin, Q. Liu and S. Miryoosefi, *Bellman Eluder Dimension: New Rich Classes of RL
 Problems, and Sample-Efficient Algorithms*, NeurIPS (2021), arXiv:2102.00815, §2.2, for
 independence and Eluder dimension. -/
-public theorem eluderDimension_linear (L S : ℝ) (hL : 0 ≤ L) (hS : 0 ≤ S) :
+public theorem eluderDimension_linear (L S : ℝ) (hS : 0 ≤ S) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (A : Type u) (d : ℕ) (φ : A → EuclideanSpace ℝ (Fin d)) (F : Set (A → ℝ))
         (hφ : ∀ a, ‖φ a‖ ≤ L)
@@ -551,7 +551,7 @@ public theorem eluderDimension_linear (L S : ℝ) (hL : 0 ≤ L) (hS : 0 ≤ S) 
   have hdim : ∀ ε, 0 < ε → eluderDimension F ε ≤ (⌊R ε⌋₊ : ℕ∞) := fun ε hε ↦ by
     refine sSup_le fun n ⟨xs, hxs, hn⟩ ↦ ?_
     rw [hn, Nat.cast_le]
-    exact Nat.le_floor (length_le_of_admissible hL hS hφ hF hε hxs)
+    exact Nat.le_floor (length_le_of_admissible hS hφ hF hε hxs)
   have htoNat : ∀ ε, 0 < ε → ((eluderDimension F ε).toNat : ℝ) ≤ R ε := fun ε hε ↦ by
     have h := ENat.toNat_le_toNat (hdim ε hε) (ENat.natCast_ne_top _)
     rw [ENat.toNat_natCast] at h
@@ -648,7 +648,6 @@ public theorem eluderDimension_linear_le {A : Type u} {p : ℕ}
     obtain ⟨f, hfF, g, hgF, -, hgap⟩ := hind0
     obtain ⟨θf, hθf, hf⟩ := hF f hfF
     obtain ⟨θg, hθg, hg⟩ := hF g hgF
-    have hCφ : 0 ≤ Cφ := (norm_nonneg _).trans (hφ (xs.get ⟨0, hpos⟩))
     have hCθ : 0 < Cθ := by
       rcases (norm_nonneg θf).trans hθf |>.lt_or_eq with h | h
       · exact h
@@ -657,7 +656,7 @@ public theorem eluderDimension_linear_le {A : Type u} {p : ℕ}
         have hg0 : θg = 0 := norm_le_zero_iff.1 (h ▸ hθg)
         rw [hf, hg, hf0, hg0, inner_zero_right, sub_zero, abs_zero] at hgap
         linarith
-    exact length_le_explicit hCφ hCθ hφ hF hε ⟨ε', hεε', hind⟩
+    exact length_le_explicit hCθ hφ hF hε ⟨ε', hεε', hind⟩
   have hdim : eluderDimension F ε ≤ (⌊R + 1⌋₊ : ℕ∞) := by
     refine sSup_le fun n ⟨xs, hxs, hn⟩ ↦ ?_
     rw [hn, Nat.cast_le]

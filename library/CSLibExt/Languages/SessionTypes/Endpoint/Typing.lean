@@ -82,23 +82,28 @@ theorem HasType.finiteLinear {n : Nat} {Δ : Context} {p : Proc}
     (h : HasType n Δ p) : FiniteLinear p := by
   induction h <;> simp_all [FiniteLinear]
 
+/-- Any protocol whose guarded head is completed is admissible at a
+single nil-owned slot, including completed regular graph cursors. -/
+theorem HasType.nil_singleton_completed {n : Nat} {e : Key} {c : Capability}
+    (he : e.name.ClosedAt n) (hc : c.protocol.unfold = .done) :
+    HasType n (Finmap.singleton e c) .nil := by
+  apply HasType.nil
+  · intro d t ht
+    have hd := (Finmap.mem_singleton _ _ _).mp (Finmap.mem_of_lookup_eq_some ht)
+    subst d
+    have htc : t = c := Context.unique ht Finmap.lookup_singleton_eq
+    exact htc ▸ hc
+  · intro d hd
+    have hde := (Finmap.mem_singleton _ _ _).mp hd
+    exact hde ▸ he
+
 /-- A recorded completed capability is admissible at nil; an active one
 would fail the completed-context premise. -/
 theorem HasType.nil_singleton {n k : Nat} {e : Key}
     (he : e.name.ClosedAt n) :
-    HasType n (Finmap.singleton e ⟨k, .done⟩) .nil := by
-  apply HasType.nil
-  · intro d c hc
-    have hd : d = e :=
-      (Finmap.mem_singleton d e _).mp (Finmap.mem_of_lookup_eq_some hc)
-    subst d
-    simp only [Finmap.lookup_singleton_eq, Option.some.injEq] at hc
-    subst c
-    rfl
-  · intro d hd
-    have h := (Finmap.mem_singleton d e _).mp hd
-    subst d
-    exact he
+    HasType n (Finmap.singleton e ⟨k, .done⟩) .nil :=
+  -- The special case of `nil_singleton_completed` for a literal `.done` protocol.
+  HasType.nil_singleton_completed (c := ⟨k, .done⟩) he rfl
 
 /-- Every output subject is backed by an owned role, never merely by a
 passive name in the ambient data scope. -/
@@ -166,20 +171,5 @@ theorem HasType.nil_inv {n : Nat} {Δ : Context} (h : HasType n Δ .nil) :
     Δ.Completed ∧ (∀ e ∈ Δ, e.name.ClosedAt n) := by
   cases h with
   | nil hc hs => exact ⟨hc, hs⟩
-
-/-- Any protocol whose guarded head is completed is admissible at a
-single nil-owned slot, including completed regular graph cursors. -/
-theorem HasType.nil_singleton_completed {n : Nat} {e : Key} {c : Capability}
-    (he : e.name.ClosedAt n) (hc : c.protocol.unfold = .done) :
-    HasType n (Finmap.singleton e c) .nil := by
-  apply HasType.nil
-  · intro d t ht
-    have hd := (Finmap.mem_singleton _ _ _).mp (Finmap.mem_of_lookup_eq_some ht)
-    subst d
-    have htc : t = c := Context.unique ht Finmap.lookup_singleton_eq
-    exact htc ▸ hc
-  · intro d hd
-    have hde := (Finmap.mem_singleton _ _ _).mp hd
-    exact hde ▸ he
 
 end Cslib.SessionTypes.Endpoint

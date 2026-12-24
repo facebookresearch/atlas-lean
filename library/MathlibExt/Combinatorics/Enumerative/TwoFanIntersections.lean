@@ -43,7 +43,8 @@ namespace TwoFan
 private def ray (a θ : ℝ) : Set (ℝ × ℝ) :=
   {X | ∃ r : ℝ, 0 ≤ r ∧ X = (a + r * cos θ, r * sin θ)}
 
-private noncomputable def angle (n j : ℕ) : ℝ := 2 * π * j / n
+/-- The angle of ray `j` in a regular fan of `n` rays, measured from its initial direction. -/
+@[expose] public noncomputable def angle (n j : ℕ) : ℝ := 2 * π * j / n
 
 private def upperIndices (n : ℕ) : Finset ℕ := Finset.Icc 1 ((n - 1) / 2)
 
@@ -51,8 +52,9 @@ private theorem mem_upperIndices {n j : ℕ} : j ∈ upperIndices n ↔ 0 < j �
   simp only [upperIndices, Finset.mem_Icc]
   omega
 
-private theorem angle_mem_Ioo {n j : ℕ} (hj : j ∈ upperIndices n) :
-    0 < angle n j ∧ angle n j < π := by
+/-- The upper-half-plane ray indices give angles strictly between `0` and `π`. -/
+public theorem angle_mem_Ioo {n j : ℕ} (hj : j ∈ Finset.Icc 1 ((n - 1) / 2)) :
+    angle n j ∈ Set.Ioo 0 π := by
   obtain ⟨hj, hjn⟩ := mem_upperIndices.mp hj
   have hn : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hj' : (0 : ℝ) < j := by exact_mod_cast hj
@@ -289,7 +291,8 @@ private theorem reflect_involutive : Function.Involutive reflect := by
   intro X
   simp [reflect]
 
-private theorem angle_complement {n j : ℕ} (hj : j ≤ n) (hn : 0 < n) :
+/-- Complementary ray indices have angles adding to one full turn. -/
+public theorem angle_complement {n j : ℕ} (hj : j ≤ n) (hn : 0 < n) :
     angle n (n - j) = 2 * π - angle n j := by
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   simp only [angle, Nat.cast_sub hj]

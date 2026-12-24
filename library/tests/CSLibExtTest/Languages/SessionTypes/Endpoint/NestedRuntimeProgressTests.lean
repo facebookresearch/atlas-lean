@@ -29,7 +29,7 @@ private theorem extra_typed (r : Role) : Runtime.HasType 1 (services r) ∅ extr
   simp only [Finmap.union_empty] at hb
   have hn : Runtime.HasType 1 (services r) ∅ nested := Runtime.HasType.serve
     ⟨⟨710, rfl, Finmap.mem_of_lookup_eq_some (sender_declared r)⟩,
-      ⟨711, rfl, Finmap.mem_of_lookup_eq_some (receiver_declared r)⟩⟩
+      ⟨711, rfl, Finmap.mem_of_lookup_eq_some (Finmap.lookup_insert _)⟩⟩
     hb Context.completed_empty (fun _ he => False.elim (Finmap.notMem_empty he))
     (separated_empty _)
   have hp := (Runtime.HasType.cong_iff

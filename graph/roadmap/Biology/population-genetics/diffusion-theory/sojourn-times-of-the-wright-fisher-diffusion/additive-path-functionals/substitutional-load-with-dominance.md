@@ -12,14 +12,6 @@ The source's claims beyond the statement above. For a haploid population in whic
 
 Other pages state related results: Haldane's deterministic total of these fractions is the [cost of a gene substitution under haploid selection](../../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/cost-of-a-gene-substitution-under-haploid-selection.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Kimura and T. Maruyama, The substitutional load in a finite population, *Heredity* 24 (1969), 101–114, <https://doi.org/10.1038/hdy.1969.10>: §3, the paragraph containing (3.2), p. 106; for the haploid case §2, (2.3), p. 102.

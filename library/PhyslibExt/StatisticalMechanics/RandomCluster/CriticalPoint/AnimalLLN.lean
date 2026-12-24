@@ -245,12 +245,6 @@ lemma subGreedyAnimalValue_le {𝒜 : ℕ → Finset (Finset V)} {w : V → ℝ}
     exact sum_le_greedyAnimalValue w (hsub n hS)
   · exact greedyAnimalValue_nonneg hw o n
 
-lemma subGreedyAnimalValue_le_card_mul {𝒜 : ℕ → Finset (Finset V)} {w : V → ℝ}
-    {M : ℝ} (hw : ∀ v, 0 ≤ w v) (hM : ∀ v, w v ≤ M) (hM0 : 0 ≤ M) (o : V)
-    (hsub : ∀ n, 𝒜 n ⊆ animalsLE o n) (n : ℕ) :
-    subGreedyAnimalValue 𝒜 w n ≤ M * n :=
-  (subGreedyAnimalValue_le hw o hsub n).trans (greedyAnimalValue_le_card_mul hM hM0 o n)
-
 end BeffaraDC
 
 end StatMech
