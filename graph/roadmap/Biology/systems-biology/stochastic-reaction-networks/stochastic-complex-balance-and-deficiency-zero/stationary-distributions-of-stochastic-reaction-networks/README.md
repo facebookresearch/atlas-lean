@@ -1,3 +1,5 @@
 # Stationary distributions of stochastic reaction networks
 
-- [Foster–Lyapunov criteria for stationary distributions of continuous-time Markov chains](foster-lyapunov-criteria-for-continuous-time-markov-chains.md)
+- [Foster–Lyapunov regularity criterion](foster-lyapunov-regularity-criterion.md)
+- [Drift criterion for boundedness in probability](drift-criterion-for-boundedness-in-probability.md)
+- [Foster–Lyapunov exponential ergodicity criterion](foster-lyapunov-exponential-ergodicity-criterion.md)
