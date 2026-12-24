@@ -9,7 +9,7 @@ even when the limiting level is the essential threshold rather than an isolated 
 ## Depends on
 
 - [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the perturbation is measured in the norm on bounded linear maps, not in the strong operator topology.
-- [Singular sequences and the essential spectrum of a self-adjoint operator](../../spectral-theory/spectrum-of-self-adjoint-operators/singular-sequences.md): the essential spectrum, whose bottom is the threshold in the definition of $E_k$; for a bounded self-adjoint operator it is the spectrum minus the isolated eigenvalues of finite multiplicity.
+- [Singular sequences and the essential spectrum](../../spectral-theory/spectrum-of-self-adjoint-operators/mem-essential-spectrum-tfae.md): the essential spectrum, whose bottom is the threshold in the definition of $E_k$; for a bounded self-adjoint operator it is the spectrum minus the isolated eigenvalues of finite multiplicity.
 - [Eigenspace of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md): a discrete eigenvalue contributes the dimension of its eigenspace to the count.
 
 ## Proof depends on
