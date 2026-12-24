@@ -11,6 +11,8 @@ Constraint system, label cover and independent set games played by players shari
 - [Independent set games](independent-set-games.md)
 - [Game graph of a synchronous game](game-graph-of-a-synchronous-game.md)
 - [Tracial von Neumann algebras](tracial-von-neumann-algebras.md)
+- [Orthogonalization for normal states](orthogonalization-for-normal-states.md)
+- [Stability of almost projective positive contractions](stability-of-almost-projective-positive-contractions.md)
 - [Stability of approximate projection-valued measurements](stability-of-approximate-projection-valued-measurements.md)
 - [Gap preservation for independent set games](gap-preservation-for-independent-set-games.md)
 - [Constant-question synchronous games are RE-complete](constant-question-synchronous-games-are-re-complete.md)
