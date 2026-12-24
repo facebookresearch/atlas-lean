@@ -13,11 +13,18 @@ By contrast, the two-variable guarded fragment extended by number restrictions, 
 
 ## Proof depends on
 
-None.
+- [Three guarded variables and one functional relation characterize grids](three-guarded-variables-characterize-grids.md)
+- [Guarded tile constraints for a sentence characterizing grids](guarded-tile-constraints-for-grids.md)
+- [A domino criterion for conservative reduction classes](domino-criterion-for-conservative-reductions.md)
+- [Periodic tiling and failure to tile are recursively inseparable](periodic-tiling-and-failure-to-tile-are-inseparable.md)
 
 ## Expansion
 
-Grädel proves more: $\mathrm{GF}^3$ without equality together with one functionality statement is a conservative reduction class (Theorem 5.8 of the author's copy), so satisfiability and finite satisfiability are both undecidable. The proof expands finite grids by ternary relations composed of the horizontal and vertical successors, which serve as guards, and characterizes grids in the sense of Lemma 5.7; Theorem 5.6 then applies, which uses that the domino systems admitting a periodic tiling of $\mathbb N \times \mathbb N$ and those admitting no tiling are recursively inseparable (Gurevich and Koryakov). A good expansion links pages for this inseparability, for Theorem 5.6 and for the grid characterization. Functionality and transitivity are the two features of expressive modal and description logics that lie outside the guarded fragment; for transitivity, see [the two-variable guarded fragment with two transitive relations](gf2-with-two-transitive-relations-is.md).
+What remains is an effective coding of the sentences of this fragment and a closure result for adjoining the guarded tile constraints with fresh unary symbols, keeping three variable names and the single functionality requirement.
+
+## Remarks
+
+The source's claims beyond the statement above. Grädel proves that even $\mathrm{GF}^3$ without equality together with one functionality statement is a [conservative reduction class](domino-criterion-for-conservative-reductions.md) (Theorem 5.8 of the author's copy). For the extension by transitivity, see [the two-variable guarded fragment with two transitive relations](gf2-with-two-transitive-relations-is.md).
 
 ## Sources
 
