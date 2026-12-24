@@ -14,10 +14,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # PIPE MANIA: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.PipeManiaWanted` use, moved
-here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.PipeManiaWanted` states the problem and the encoding conventions
-that these definitions follow.
+The board, route conditions, and bit-string decision problem used in
+`CSLibExt.Complexity.NPComplete.PipeManiaNPComplete`.
 
 Source:
 G. Viglietta, "Gaming is a hard job, but someone has to do it!", Theory of Computing Systems
