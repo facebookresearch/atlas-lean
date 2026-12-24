@@ -21,13 +21,12 @@ The source's claims beyond the statement above. From Theorems 3.1 and 3.2 and Pr
 - [Satisfiability over products of ω with difference frames is in Σ¹₁](omega-times-difference-satisfiability-is-in-sigma-1-1.md)
 - [The Büchi problem for counter machines](buchi-problem-for-counter-machines.md)
 - [A counter machine has a computation visiting a state infinitely often exactly when its formula ψ is satisfiable over products of ω with difference frames](psi-satisfiable-iff-buchi-computation.md)
-- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [The Büchi problem is Σ¹₁-hard even for two counters and at most two transitions per state](buchi-hardness-for-labelled-counter-machines.md)
+- [The Büchi formula is computable and has modal depth four](computable-buchi-formula.md)
 
 ## Expansion
 
-The upper bound is the page on membership in $\Sigma^1_1$, itself a node still to expand. For the lower bound, Hampson's thesis maps a counter machine $\mathcal M$ and a state $\ell$ to the formula $\psi_{\mathcal M, \ell}$, which is satisfiable over these products exactly when $\mathcal M$ has a computation in which $\ell$ occurs infinitely often, and cites Alur and Henzinger for the $\Sigma^1_1$-hardness of that Büchi problem; composing many-one reductions then gives the theorem. This page becomes ready once pages state three steps, all to go under `## Proof depends on`: that the counter machines defined in this folder have a $\Sigma^1_1$-hard [Büchi problem](buchi-problem-for-counter-machines.md), from a settled source; that the map $(\mathcal M, \ell) \mapsto \psi_{\mathcal M, \ell}$ is computable, which the thesis takes for granted in the proof of its Theorem 8.14 (p. 125); and that many-one reductions compose, which Mathlib proves as `ManyOneReducible.trans`. Alur and Henzinger prove the hardness for nondeterministic two-counter machines, as the page [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md) states for the same machines; a translation of those machines into counter machines given by labelled transitions, preserving computations that visit a designated instruction infinitely often, would carry it over.
-
-Hampson and Kurucz prove the lower bound with a reduction of their recurrence problem for counter machines through their Claim 3.5 and Lemma 3.7 (pp. 10–12); the pages follow the thesis instead.
+The remaining proof prerequisite is transitivity of many-one reducibility, `ManyOneReducible.trans` in `Mathlib.Computability.Reduce`. Its page belongs under `## Proof depends on`.
 
 ## Sources
 
