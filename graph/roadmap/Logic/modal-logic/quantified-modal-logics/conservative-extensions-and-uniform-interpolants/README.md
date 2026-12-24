@@ -6,6 +6,9 @@ Conservative extensions, strong conservative extensions and uniform interpolants
 - [Model conservative extensions in Q¹S5 and Q¹K](model-conservative-extension.md)
 - [A model conservative extension is a strong conservative extension](model-conservative-extensions-are-strong.md)
 - [A Q¹S5 formula with no uniform interpolant in the signature of a, p₁ and p₂](q1s5-formula-without-uniform-interpolant.md)
+- [Chain formulas entailed by a ∧ φ₀ in Q¹S5](chain-formulas-entailed-by-a-and-phi-0-in-q1s5.md)
+- [Chain formulas in the finite chain models of Q¹S5](chain-formulas-in-finite-q1s5-chain-models.md)
+- [An ultraproduct of the finite chain models satisfies a ∧ φ₀ for a suitable b](ultraproduct-of-finite-q1s5-chain-models.md)
 - [A Q¹K formula with no uniform interpolant in the signature of a, p₁ and p₂](q1k-formula-without-uniform-interpolant.md)
 
 ## Sources
