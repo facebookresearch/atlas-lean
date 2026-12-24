@@ -1,3 +1,5 @@
 # Model predictive control of the SEIR model
 
-- [Admissible set and MPC convergence for the constrained SEIR model](admissible-set-and-mpc-convergence-for-the-constrained-seir-model.md)
+- [Disease elimination from the SEIR admissible set](disease-elimination-from-the-seir-admissible-set.md)
+- [Robust invariance of the safe box in SEIR](robust-invariance-of-the-safe-box-in-seir.md)
+- [Relaxed Lyapunov inequality for SEIR MPC](relaxed-lyapunov-inequality-for-seir-mpc.md)
