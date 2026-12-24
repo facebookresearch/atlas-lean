@@ -7,11 +7,31 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.ModelTheory.Semantics
 public import Mathlib.Data.W.Basic
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Data.Rat.Defs
+
+/-!
+# Bottom-up register automata over an algebra
+
+A bottom-up register automaton reads a finite ranked tree from the leaves to the root. At each
+node it applies one of its transitions for the node's symbol, which sends the states of the
+children to a state and updates its registers by polynomial functions of the registers of the
+children; at the root a state may emit a polynomial function of the registers. An automaton is
+deterministic when each symbol and each tuple of child states admit at most one transition, and
+functional when every tree has at most one output. Deterministic automata are functional.
+
+## Main statements
+
+* `Cslib.BottomUpRegisterAutomataWanted.bottom_up_register_automata_deterministic_functional`:
+  every deterministic bottom-up register automaton is functional.
+
+## References
+
+* [Adrien Boiret, Radosław Piórkowski and Janusz Schmude, *Reducing Transducer Equivalence to
+  Register Automata Problems Solved by "Hilbert Method"*][boiret2018hilbert] (not read; unverified)
+-/
 
 @[expose] public section
 
@@ -133,6 +153,31 @@ noncomputable def compositionAlgebra : RegisterAlgebra (Polynomial ℚ) where
           else if i = 1 then xs 0 * xs 1 else (xs 0).comp (xs 1)
       RelMap := fun r => Empty.elim r }
 
+end Cslib.BottomUpRegisterAutomataWanted
+
+end
+
+public section
+
+namespace Cslib.BottomUpRegisterAutomataWanted
+
+-- A deterministic automaton reaches at most one state, with one register valuation, on each tree.
+private theorem BottomUpRegisterAutomaton.reaches_unique {A State Symbol : Type*}
+    {alg : RegisterAlgebra A} (M : BottomUpRegisterAutomaton alg State Symbol)
+    (hM : M.Deterministic) {t : M.Tree} {q q' : State} {rs rs' : Fin M.registers → A}
+    (h : M.Reaches t q rs) (h' : M.Reaches t q' rs') : q = q' ∧ rs = rs' := by
+  induction h generalizing q' rs' with
+  | step a d hd ts rs₀ hchildren ih =>
+    cases h' with
+    | step a' d' hd' ts' rs₀' hchildren' =>
+      have hpair : ∀ i, d.children i = d'.children i ∧ rs₀ i = rs₀' i :=
+        fun i => ih i (hchildren' i)
+      have hc : d.children = d'.children := funext fun i => (hpair i).1
+      have hr : rs₀ = rs₀' := funext fun i => (hpair i).2
+      have hdd : d = d' := hM a d d' hd hd' hc
+      subst hdd hr
+      exact ⟨rfl, rfl⟩
+
 /-- Bottom-up register automata over an algebra use the finite transition model
 and inductive semantics above; every deterministic such automaton is functional.
 This includes zero registers, nullary input symbols, and partial transitions and outputs.
@@ -144,9 +189,16 @@ Source: Adrien Boiret, Radosław Piórkowski and Janusz Schmude,
 doi:10.4230/LIPIcs.FSTTCS.2018.48; arXiv:1806.04361v2, Section 2
 (algebras, polynomial functions, register automata) and Section 4
 (polynomials with composition). -/
-theorem_wanted bottom_up_register_automata_deterministic_functional
+theorem bottom_up_register_automata_deterministic_functional
     {A State Symbol : Type*} (alg : RegisterAlgebra A)
     (M : BottomUpRegisterAutomaton alg State Symbol) (hM : M.Deterministic) :
-    M.Functional
+    M.Functional := by
+  rintro t y z ⟨q, rs, f, hr, hf, rfl⟩ ⟨q', rs', f', hr', hf', rfl⟩
+  obtain ⟨rfl, rfl⟩ := M.reaches_unique hM hr hr'
+  rw [hf] at hf'
+  cases hf'
+  rfl
 
 end Cslib.BottomUpRegisterAutomataWanted
+
+end
