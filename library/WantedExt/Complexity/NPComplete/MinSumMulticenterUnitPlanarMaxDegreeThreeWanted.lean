@@ -63,13 +63,4 @@ degree 3.** A yes-instance has a polynomially bounded certificate checkable in p
 public theorem_wanted minSumMulticenterUnitPlanarMaxDegreeThree_mem_NP :
     minSumMulticenterUnitPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MIN-SUM MULTICENTER with unit weights and lengths on planar graphs of maximum
-degree 3.** The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND51], comment; Kariv and Hakimi
-(1979). -/
-public theorem_wanted satDec_polyManyOneRed_minSumMulticenterUnitPlanarMaxDegreeThree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minSumMulticenterUnitPlanarMaxDegreeThreeDec
-
 end MetaMathlibExt.Complexity.NPComplete.MinSumMulticenterUnitPlanarMaxDegreeThree
