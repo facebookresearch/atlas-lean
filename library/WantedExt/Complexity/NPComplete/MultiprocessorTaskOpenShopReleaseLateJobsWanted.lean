@@ -64,7 +64,7 @@ task per stage `j`, and the task of stage `j` needs the processor set `μ_j`. Br
 polynomial cases of the class as `OMPT|p_ij = 1; stages = r|…`, with the number `r` of stages as a
 parameter, and his algorithm for them fixes, for each order of the stages, how many jobs pass the
 stages in that order, which presupposes stage-dependent sets. Task-dependent sets `μ_ij` with no
-precedence between the tasks of a job, as in `MultiprocessorTaskOpenShopThreeJobsWanted`, are the
+precedence between the tasks of a job, as in `MultiprocessorTaskOpenShopThreeJobsDefs`, are the
 general shop with MPT without task precedences; both readings contain the classical special case
 `μ_j = {M_j}` that carries the NP-hardness. A stage set may be empty, as `μ_j ⊆ {M_1, …, M_m}`
 allows.

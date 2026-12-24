@@ -87,7 +87,7 @@ public theorem leonardoPK_eq_incomplete_add_hyper (p n k : ℕ) (hp : 1 ≤ p)
       rw [Nat.add_mul, Nat.add_mul, Nat.one_mul, Nat.mul_comm p k, Nat.mul_comm p i]
       omega
     rw [htop, Nat.add_comm k i]
-  rw [leonardoPK_eq p p N hp hp, fibonacciP_succ_eq_sum_choose p N hp, Nat.cast_sum,
+  rw [leonardoPK_eq p p N hp, fibonacciP_succ_eq_sum_choose p N hp, Nat.cast_sum,
     hdiv, Finset.sum_range_add, htail, incompleteLeonardoP, hyperLeonardoP, Nat.sub_add_cancel hk]
   simp only [Nat.mul_comm p]
   ring

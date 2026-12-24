@@ -111,12 +111,6 @@ lemma bc49_precursor_subset_force_classicalTrif (a₁ a₂ a₃ : Site d) :
   exact bc49_isClassicalTrifurcation_of_neighbors ω a₁ a₂ a₃ hne hadj1 hadj2 hadj3
     hinf1 hinf2 hinf3 hsep12 hsep13 hsep23
 
-lemma bc49_classicalTrif_of_precursor_mem (ω : ConfigSpace (Sym2 (Site d)))
-    (a₁ a₂ a₃ : Site d) (hω : ω ∈ NeighborTrifPrecursor d a₁ a₂ a₃) :
-    IsEncounterPoint d
-      (forceOpenFinset {s((0:Site d), a₁), s((0:Site d), a₂), s((0:Site d), a₃)} ω) 0 :=
-  bc49_precursor_subset_force_classicalTrif a₁ a₂ a₃ hω
-
 lemma bc49_classicalTrif_pos_of_precursor_pos
     (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ) (a₁ a₂ a₃ : Site d)

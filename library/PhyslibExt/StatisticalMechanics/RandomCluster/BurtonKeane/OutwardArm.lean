@@ -144,16 +144,6 @@ lemma fld_globalForestArms_of_outwardArm (ω : ConfigSpace (Sym2 (Site d))) (n :
       rw [hbval y hybox htriy]; exact hspecy.2.2 x hxT hxy
     exact fld_separate_of_outward_far ω n hxT hyT hxy haout hfar
 
-lemma fld_armEnds_disjoint_of_outward (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    {x y a a' : Site d}
-    (hxT : x ∈ tfc_trifFinset ω n) (hyT : y ∈ tfc_trifFinset ω n) (hxy : x ≠ y)
-    (haout : ∀ z ∈ tfc_trifFinset ω n, z ≠ x → ¬ Connected d (removeSite x ω) a z)
-    (hfar : Connected d (removeSite x ω) a' y) :
-    Disjoint (daep_globalCutArmEnds (tfc_trifFinset ω n) ω n a)
-      (daep_globalCutArmEnds (tfc_trifFinset ω n) ω n a') :=
-  daep_globalCutArmEnds_disjoint_of_disconnected (tfc_trifFinset ω n) ω n
-    (fld_separate_of_outward_far ω n hxT hyT hxy haout hfar)
-
 lemma fld_Tcount_le_boundary_of_outwardArm (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hn : 1 ≤ n) (h : fld_OutwardArm ω n) :
     Tcount d ω n ≤ boxSV_boundaryCard d n :=

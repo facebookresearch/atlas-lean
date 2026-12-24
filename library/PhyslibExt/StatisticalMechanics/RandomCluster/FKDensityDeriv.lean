@@ -198,20 +198,6 @@ lemma fdd_eq_rightDeriv_of_bracket_rightContinuous {g a : ℝ → ℝ} (hg : Con
   filter_upwards [self_mem_nhdsWithin] with y (hy : t < y)
   exact hbound y hy
 
-lemma fdd_free_is_leftDeriv_of_leftContinuous (N : ℕ)
-    (Gn : ℕ → SimpleGraph (boxVerts d N)) [∀ n, DecidableRel (Gn n).Adj]
-    (hE : ∀ n, 0 < (Gn n).edgeFinset.card)
-    (g : ℝ → ℝ) (hg : ConvexOn ℝ univ g)
-    (hlim : ∀ t, Tendsto (fun n => ivp2_ambientTiltLogZ (Gn n) 2 t) atTop (𝓝 (g t)))
-    (hcol : fpd_AvgDensityCollapse d N Gn)
-    (e' : Sym2 (boxVerts d N)) (he' : e' ∈ (boxGraph d N).edgeFinset) (t : ℝ)
-    (hlc : ContinuousWithinAt
-      (fun s => freeEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic s)) (Iio t) t) :
-    freeEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t) = pressureLeftDeriv g t :=
-  fdd_eq_leftDeriv_of_bracket_leftContinuous hg
-    (fun s => fdd_leftDeriv_le_freeDensity N Gn hE g hg hlim hcol e' he' s)
-    (fun s => fdd_freeDensity_le_rightDeriv N Gn hE g hg hlim hcol e' he' s) hlc
-
 /-! ## D. Wired densities and right derivatives -/
 
 /-- The wired `q = 2` density of every edge of `Λ_N` at `p = logistic(t)` is at most the right

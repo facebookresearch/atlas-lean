@@ -533,10 +533,8 @@ private theorem qBit_kfoldFanoutIndex_slot {k n m a i q : ℕ} (hi : i < k) (hq 
       intro x hx y hy hxy
       have hx' : x < n := List.mem_range.mp hx
       have hy' : y < n := List.mem_range.mp hy
-      have hx'' : x < n + m + a := by omega
-      have hy'' : y < n + m + a := by omega
       by_contra hne
-      exact (kfoldCopyPos_injOn hi0 x y hx'' hy'' hne) hxy
+      exact (kfoldCopyPos_injOn hi0 x y hne) hxy
     · apply List.Nodup.pairwise_of_forall_ne List.nodup_range
       intro i1 hi1 i2 hi2 hne
       simp only [Function.onFun]
@@ -918,7 +916,7 @@ private theorem kfold_oneCopy_update {n m a k : ℕ} {gs : List QGate}
   have hinj : ∀ q q', q < n + m + a → q' < n + m + a → q ≠ q' →
       kfoldCopyPos k n m a t q ≠
         kfoldCopyPos k n m a t q' :=
-    kfoldCopyPos_injOn ht
+    fun q q' _ _ => kfoldCopyPos_injOn ht q q'
   have hπ : ∀ q, q < n + m + a →
       kfoldCopyPos k n m a t q <
         n + k * m + kfoldAncilla k n a := by

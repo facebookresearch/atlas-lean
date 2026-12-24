@@ -2,7 +2,7 @@
 
 Let
 $I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
-sets of reals. For natural numbers $n \ge 3$, $m \ge 2$, $d \ge 2$ and $x \ge 2n - 1$, the set
+sets of reals. For natural numbers $n \ge 3$, $m \in \mathbb{N}$ (the source assumes $m \ge 2$; the cases $m = 0, 1$ are derived here), $d \ge 2$ and $x \ge 2n - 1$, the set
 $I_n \cup J(x, m, d)$ is not an MSTD set.
 
 ## Sources

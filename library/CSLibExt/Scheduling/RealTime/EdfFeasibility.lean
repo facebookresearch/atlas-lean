@@ -414,11 +414,8 @@ private theorem card_mul_le_window_mul_util (A c t W : ℕ) (h : A * t ≤ W)
 
 theorem edf_no_idle_before_overflow {ι : Type*} [Fintype ι] [LinearOrder ι]
     [DecidableEq ι] (tasks : TaskSet ι) (T : ℕ)
-    (hT : firstOverflow tasks (produceSchedule tasks (deadlineRule tasks)) =
-      some T)
     (s : ℕ) (hlo : windowStart tasks T ≤ s) (hhi : s < T) :
     produceSchedule tasks (deadlineRule tasks) s ≠ none := by
-  clear hT
   intro hcon
   have hnone :=
     (produceSchedule_idle_iff tasks (deadlineRule tasks) s).mp hcon
@@ -432,12 +429,9 @@ theorem edf_no_idle_before_overflow {ι : Type*} [Fintype ι] [LinearOrder ι]
 
 theorem edf_window_serves_early_deadlines {ι : Type*} [Fintype ι] [LinearOrder ι]
     [DecidableEq ι] (tasks : TaskSet ι) (T : ℕ)
-    (hT : firstOverflow tasks (produceSchedule tasks (deadlineRule tasks)) =
-      some T)
     (s : ℕ) (hlo : windowStart tasks T ≤ s) (hhi : s < T) (i : ι)
     (hs : produceSchedule tasks (deadlineRule tasks) s = some i) :
     ∃ k, currentRequest tasks i s = some k ∧ deadline tasks i k ≤ T := by
-  clear hT
   obtain ⟨k, hcr, _, hdl, _⟩ := slot_serves_inside tasks T s hlo hhi i hs
   exact ⟨k, hcr, hdl⟩
 
@@ -880,7 +874,7 @@ theorem edf_window_served_eq_length {ι : Type*} [Fintype ι] [LinearOrder ι]
     · intro hs
       rw [Finset.mem_Ico] at hs
       obtain ⟨hw1, hw2⟩ := hs
-      have hbusy := edf_no_idle_before_overflow tasks T hT s hw1 hw2
+      have hbusy := edf_no_idle_before_overflow tasks T s hw1 hw2
       obtain ⟨i, hi⟩ := Option.ne_none_iff_exists.mp hbusy
       obtain ⟨k, hcr, _, hdl, hrel⟩ :=
         slot_serves_inside tasks T s hw1 hw2 i hi.symm

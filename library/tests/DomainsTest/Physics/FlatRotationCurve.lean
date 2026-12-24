@@ -57,7 +57,7 @@ private lemma finite_cutoff (r : ℝ) (hr : r ∈ Ioo 0 1) :
     √(r * ‖g (EuclideanSpace.single 0 r)‖) = √(4 * π) := by
   obtain ⟨hm, hn, hb, hi⟩ := profile_hypotheses (measurableSet_Ioo (a := (0 : ℝ)) (b := 1))
   have h := flatRotationCurve zero_lt_one (show 0 < √(4 * π) by positivity)
-    ((1 : ℝ) : WithTop ℝ) (WithTop.coe_pos.mpr zero_lt_one) _ hm hn hb hi
+    ((1 : ℝ) : WithTop ℝ) _ hm hn hb hi
   refine (h.1.trans h.2.1).mpr ?_ r ⟨hr.1, WithTop.coe_lt_coe.mpr hr.2⟩
   simp only [WithTop.coe_lt_coe]
   filter_upwards [ae_restrict_mem (measurableSet_Ioo (a := (0 : ℝ)) (b := 1))] with s hs
@@ -70,7 +70,7 @@ private lemma infinite_mass :
     ρ 1 = 0 ∧ Tendsto (fun r => 4 * π * ∫ s in (0 : ℝ)..r, ρ s * s ^ 2) atTop atTop := by
   obtain ⟨hm, hn, hb, hi⟩ := profile_hypotheses (measurableSet_singleton (1 : ℝ)).compl
   have h := flatRotationCurve zero_lt_one (show 0 < √(4 * π) by positivity)
-    ⊤ (WithTop.coe_lt_top 0) _ hm hn hb hi
+    ⊤ _ hm hn hb hi
   refine ⟨by simp [profile], (h.2.2.2 rfl ?_).2⟩
   filter_upwards [ae_restrict_of_ae (volume.ae_ne (1 : ℝ))] with s hs
   rw [profile, indicator_of_mem (show s ∈ ({1} : Set ℝ)ᶜ from hs), sq_sqrt (by positivity), mul_one]

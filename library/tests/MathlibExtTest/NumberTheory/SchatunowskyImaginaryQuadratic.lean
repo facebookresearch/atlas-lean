@@ -87,11 +87,11 @@ example {K : Type*} [Field K] [NumberField K]
 
 -- Large elements lie in every nonzero prime ideal of small norm.
 example {K : Type*} [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) [IsTotallyComplex K] (hK1 : classNumber K = 1) (ℓ n : ℕ)
+    (hK1 : classNumber K = 1) (ℓ n : ℕ)
     {α : 𝓞 K} (hα : α ∈ quadSchatunowskySet K ℓ)
     (hn : quadPrimeNorm K n ^ (ℓ + 1) < Ideal.absNorm (Ideal.span {α}))
     {P : Ideal (𝓞 K)} (hP : P.IsPrime) (hbot : P ≠ ⊥) (hle : Ideal.absNorm P ≤ quadPrimeNorm K n) :
     α ∈ P :=
-  mem_prime_of_mem_quadSchatunowskySet hK hK1 ℓ n α hα hn P hP hbot hle
+  mem_prime_of_mem_quadSchatunowskySet hK1 ℓ n α hα hn P hP hbot hle
 
 end MathlibExtTest.SchatunowskyImaginaryQuadratic

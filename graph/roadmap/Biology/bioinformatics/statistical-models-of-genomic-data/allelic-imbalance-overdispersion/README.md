@@ -56,7 +56,7 @@ Calibration of allelic imbalance estimates from RNA sequencing against technical
 - [Strict Mono match](strict-mono-match.md)
 - [Emission nonneg](emission-nonneg.md)
 - [Emission pos](emission-pos.md)
-- [Log unaligned Penalty](log-unaligned-penalty.md)
+- [Natural logarithm of a natural-number power](log-unaligned-penalty.md)
 - [Pair Likelihood nonneg](pair-likelihood-nonneg.md)
 - [Reads Likelihood eq prod](reads-likelihood-eq-prod.md)
 - [Reads Likelihood nonneg](reads-likelihood-nonneg.md)

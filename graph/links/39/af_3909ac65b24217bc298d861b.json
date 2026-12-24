@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/large-cardinals/weak-compactness/has-linear-order-property.md"}], "id": "af_3909ac65b24217bc298d861b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsWeaklyCompact.hasLinearOrderProperty"}}]}

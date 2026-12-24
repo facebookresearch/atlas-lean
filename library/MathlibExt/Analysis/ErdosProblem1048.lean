@@ -20,10 +20,18 @@ module
 
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.Set.Card
 import Mathlib.Analysis.Normed.Module.Connected
+import MathlibExt.Analysis.ErdosProblem1048.Components
 
 /-!
-# The monomial case of Erdős problem 1048
+# Two proved cases of Erdős problem 1048
+
+For `n ≥ 1` the component of the closed unit sublevel set of `zⁿ` containing `0` has diameter
+`2`. For `r > 1` and `n ≥ 1` the closed unit sublevel set of `zⁿ - rⁿ` has exactly `n` connected
+components: by `MathlibExt.Analysis.ErdosProblem1048.Components.rootPiece_decomposition` they are
+the `n` rotated copies of the image of the closed unit disc around `rⁿ` under the principal `n`-th
+root.
 -/
 
 @[expose] public section
@@ -68,5 +76,56 @@ public theorem monomialDiameter_holds : monomialDiameter := by
     (Metric.mem_closedBall_self zero_le_one)]
   apply (ENNReal.toReal_eq_toReal_iff' Metric.isBounded_closedBall.ediam_ne_top (by simp)).mp
   rw [← Metric.diam, Metric.diam_closedBall_eq _ zero_le_one, mul_one, ENNReal.toReal_ofNat]
+
+/-- **Sublevel sets of zⁿ - rⁿ have n components.**
+The statement that, for every real $r > 1$ and every natural number $n \ge 1$, the closed sublevel
+set $\{ z \in \mathbb{C} : |z^n - r^n| \le 1 \}$ has exactly $n$ connected components.
+
+Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z) = z^n - r^n$,
+the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
+as $n \to \infty$. -/
+def componentCount : Prop :=
+  ∀ (r : ℝ) (_hr : 1 < r) (n : ℕ) (_hn : 1 ≤ n)
+    (f : ℂ[X]) (_hf : f = (X : ℂ[X]) ^ n - C ((r : ℂ) ^ n)),
+    {C : Set ℂ | ∃ z ∈ levelSet f, C = connectedComponentIn (levelSet f) z}.ncard = n
+
+/-- **Sublevel sets of zⁿ - rⁿ with r > 1 have n components.**
+For every real $r > 1$ and every natural number $n \ge 1$, the closed sublevel set
+$\{ z \in \mathbb{C} : |z^n - r^n| \le 1 \}$ has exactly $n$ connected components.
+
+Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z) = z^n - r^n$,
+the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
+as $n \to \infty$. -/
+public theorem componentCount_holds : componentCount := by
+  intro r hr n hn f hf
+  subst hf
+  obtain ⟨hcover, hpiece, hcomp, hdisj⟩ :=
+    MathlibExt.Analysis.ErdosProblem1048.Components.rootPiece_decomposition hr hn
+  have hS : levelSet ((X : ℂ[X]) ^ n - C ((r : ℂ) ^ n)) =
+      {z : ℂ | ‖z ^ n - (r : ℂ) ^ n‖ ≤ 1} := by
+    ext z
+    simp [levelSet]
+  rw [hS]
+  have hset : {S : Set ℂ | ∃ z ∈ {z : ℂ | ‖z ^ n - (r : ℂ) ^ n‖ ≤ 1},
+      S = connectedComponentIn {z : ℂ | ‖z ^ n - (r : ℂ) ^ n‖ ≤ 1} z} =
+      Set.range (fun k : Fin n =>
+        MathlibExt.Analysis.ErdosProblem1048.Components.rootPiece r n k) := by
+    ext S
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      obtain ⟨k, hk, hzk⟩ := hcover z hz
+      exact ⟨⟨k, hk⟩, (hcomp k hk z hzk).symm⟩
+    · rintro ⟨⟨k, hk⟩, rfl⟩
+      obtain ⟨z, hz⟩ := (hpiece k).1
+      exact ⟨z, (hpiece k).2 hz, (hcomp k hk z hz).symm⟩
+  rw [hset, Set.ncard_range_of_injective, Nat.card_eq_fintype_card, Fintype.card_fin]
+  rintro ⟨j, hj⟩ ⟨k, hk⟩ hjk
+  have hjk' : MathlibExt.Analysis.ErdosProblem1048.Components.rootPiece r n j =
+      MathlibExt.Analysis.ErdosProblem1048.Components.rootPiece r n k := hjk
+  obtain ⟨z, hz⟩ := (hpiece j).1
+  by_contra hne
+  exact Set.disjoint_left.1 (hdisj j hj k hk fun h => hne (Fin.ext h)) hz (hjk' ▸ hz)
 
 end MathlibExt.Analysis.ErdosProblem1048Wanted

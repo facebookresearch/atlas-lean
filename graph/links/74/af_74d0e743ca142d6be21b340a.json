@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/replicator-dynamics/field-pair.md"}], "id": "af_74d0e743ca142d6be21b340a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ThreeGroupReplicator.field_pair"}}]}

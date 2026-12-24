@@ -12,3 +12,4 @@
 - [Separated radial modes in a finite cylinder](separated-radial-modes-in-a-finite-cylinder/README.md)
 - [Resonant coefficients of Bessel solutions](resonant-coefficients-of-bessel-solutions/README.md)
 - [Bessel kernels of free spectral cutoffs](bessel-kernels-of-free-spectral-cutoffs/README.md)
+- [Spherical Bessel modes in a ball](spherical-bessel-modes-in-a-ball/README.md)

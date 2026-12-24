@@ -9,6 +9,7 @@ A map to the product remembers its component to each factor, with no compatibili
 ## Statements
 
 - [Existence of an indexed product](existence-of-an-indexed-product.md) — `CategoryTheory.Limits.HasProduct`.
+- [Projections of a map between reindexed products](projections-of-a-map-between-reindexed-products.md) (`CategoryTheory.Limits.Pi.map'_comp_π`)
 
 ## In Mathlib
 

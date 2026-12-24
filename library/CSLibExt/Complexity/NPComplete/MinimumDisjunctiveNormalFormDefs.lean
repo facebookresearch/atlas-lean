@@ -29,9 +29,9 @@ public import CSLibExt.Complexity.KeyTheorems.KarpLubyDefs
 /-!
 # MINIMUM DISJUNCTIVE NORMAL FORM: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.MinimumDisjunctiveNormalFormWanted` uses, moved here from that
-module so that its proof can import them from `CSLibExt`.
+These are the definitions that the statements of
+`CSLibExt.Complexity.NPComplete.MinimumDisjunctiveNormalFormMemNP` and
+`CSLibExt.Complexity.NPComplete.MinimumDisjunctiveNormalForm.Hardness` use.
 
 INSTANCE: a set `U = {u₁, …, uₙ}` of variables, a set `A ⊆ {T, F}ⁿ` of truth assignments, and
 a positive integer `K`. QUESTION: is there a disjunctive normal form expression `E` over `U`,

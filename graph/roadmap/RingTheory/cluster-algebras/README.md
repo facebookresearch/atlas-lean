@@ -6,6 +6,7 @@ Cluster algebras of Fomin and Zelevinsky: exchange matrices and matrix mutation,
 - [Linear independence of cluster monomials](linear-independence-of-cluster-monomials.md)
 - [Seed mutation and the Laurent phenomenon](seed-mutation-and-the-laurent-phenomenon/README.md)
 - [Units and irreducible cluster variables](units-and-irreducible-cluster-variables/README.md)
+- [Bangle and bracelet bases](bangle-and-bracelet-bases/README.md)
 - [Cluster algebras of rank two](cluster-algebras-of-rank-two/README.md)
 - [Divisor class groups of Krull cluster algebras](divisor-class-groups-of-krull-cluster-algebras/README.md)
 - [Finite type criterion for cluster algebras](finite-cluster-variables-iff.md)

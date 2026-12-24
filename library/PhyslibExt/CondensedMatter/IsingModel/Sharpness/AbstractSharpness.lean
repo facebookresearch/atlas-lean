@@ -64,7 +64,7 @@ lemma susceptibility_fixed_point {S φ χ : ℝ} (hφ1 : φ < 1)
 
 lemma finite_susceptibility {V : Type*} (origin : V) (corr : V → V → ℝ)
     (hcorr_nonneg : ∀ x z, 0 ≤ corr x z)
-    (cardS : ℕ) (φ : ℝ) (_hφ0 : 0 ≤ φ) (hφ1 : φ < 1)
+    (cardS : ℕ) (φ : ℝ) (hφ1 : φ < 1)
     (hsimon : ∀ Λ : Finset V,
       (∑ z ∈ Λ, corr origin z) ≤ (cardS : ℝ) + φ * ((cardS : ℝ) / (1 - φ))) :
     Summable (corr origin) ∧ (∑' x, corr origin x) ≤ (cardS : ℝ) / (1 - φ) := by
@@ -156,7 +156,7 @@ lemma ising_sharpness {V : Type*} (origin : V) (β_c : ℝ) (hβc : 0 < β_c)
     (hineq : ∀ β ∈ Set.Ioi β_c, (2 / β) * (1 - (m β) ^ 2) ≤ deriv (fun β => (m β) ^ 2) β)
     (hzero : m β_c = 0) (hmnonneg : ∀ β ∈ Set.Ici β_c, 0 ≤ m β)
     (hcorr_nonneg : ∀ x z, 0 ≤ corr x z)
-    (cardS : ℕ) (φ : ℝ) (hφ0 : 0 ≤ φ) (hφ1 : φ < 1)
+    (cardS : ℕ) (φ : ℝ) (hφ1 : φ < 1)
     (hsimon : ∀ Λ : Finset V,
       (∑ z ∈ Λ, corr origin z) ≤ (cardS : ℝ) + φ * ((cardS : ℝ) / (1 - φ))) :
     (∀ β, β_c < β → Real.sqrt (1 - (β_c / β) ^ 2) ≤ m β) ∧
@@ -164,7 +164,7 @@ lemma ising_sharpness {V : Type*} (origin : V) (β_c : ℝ) (hβc : 0 < β_c)
   refine ⟨?_, ?_⟩
   · intro β hβ
     exact StatMech.Sharpness.meanfield_lower_bound β_c hβc m hcont hdiff hineq hzero hmnonneg hβ.le
-  · exact finite_susceptibility origin corr hcorr_nonneg cardS φ hφ0 hφ1 hsimon
+  · exact finite_susceptibility origin corr hcorr_nonneg cardS φ hφ1 hsimon
 
 end IsingSharp
 

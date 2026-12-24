@@ -30,8 +30,7 @@ example (x : Array Bool) :
 example (x : Array Bool) (n : Nat) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] :
   (∀ k : Nat, (hamiltonianCycleToTsp x).ret[k]? = x[k]?.map Bool.not) ∧
-  (x.size = n * n →
-    (∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j))) →
+  (    (∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j))) →
     (∀ i j : Fin n,
       ((hamiltonianCycleToTsp x).ret[i.val * n + j.val]?).map Bool.toNat =
         some (if G.Adj i j then 0 else 1)) ∧
@@ -40,8 +39,8 @@ example (x : Array Bool) (n : Nat) (G : SimpleGraph (Fin n))
       (hamiltonianCycleToTsp x).ret[i.val * n + j.val]? =
         (hamiltonianCycleToTsp x).ret[j.val * n + i.val]?)) := by
   refine ⟨fun k => hamiltonianCycleToTsp_getElem? x k, ?_⟩
-  intro hsize henc
-  exact hamiltonianCycleToTsp_costs x n G hsize henc
+  intro henc
+  exact hamiltonianCycleToTsp_costs x n G henc
 
 example (x : Array Bool) :
   (hamiltonianCycleToTsp x).time = 2 * x.size := by
@@ -49,7 +48,6 @@ example (x : Array Bool) :
 
 example (x : Array Bool) (n : Nat) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] :
-  x.size = n * n →
   (∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j))) →
   ∀ (a : Fin n) (p : G.Walk a a), p.IsHamiltonianCycle →
     (p.mapLe (show G ≤ SimpleGraph.completeGraph (Fin n) from le_top)).IsHamiltonianCycle ∧
@@ -58,12 +56,11 @@ example (x : Array Bool) (n : Nat) (G : SimpleGraph (Fin n))
       (p.mapLe (show G ≤ SimpleGraph.completeGraph (Fin n) from le_top)).darts.mapM
         (fun d => ((hamiltonianCycleToTsp x).ret[d.fst.val * n + d.snd.val]?).map Bool.toNat) =
           some costs ∧ costs.sum = 0 := by
-  intro hsize henc a p hp
-  exact hamiltonianCycleToTsp_forward x n G hsize henc a p hp
+  intro henc a p hp
+  exact hamiltonianCycleToTsp_forward x n G henc a p hp
 
 example (x : Array Bool) (n : Nat) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] :
-  x.size = n * n →
   (∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j))) →
   ∀ (a : Fin n) (p : (SimpleGraph.completeGraph (Fin n)).Walk a a),
     p.IsHamiltonianCycle →
@@ -72,12 +69,11 @@ example (x : Array Bool) (n : Nat) (G : SimpleGraph (Fin n))
         ((hamiltonianCycleToTsp x).ret[d.fst.val * n + d.snd.val]?).map Bool.toNat) =
         some costs ∧ costs.sum ≤ 0) →
     ∃ q : G.Walk a a, q.IsHamiltonianCycle ∧ q.support = p.support := by
-  intro hsize henc a p hp hcost
-  exact hamiltonianCycleToTsp_reverse x n G hsize henc a p hp hcost
+  intro henc a p hp hcost
+  exact hamiltonianCycleToTsp_reverse x n G henc a p hp hcost
 
 example (x : Array Bool) (n : Nat) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] :
-  x.size = n * n →
   (∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j))) →
   ((∃ (a : Fin n) (p : G.Walk a a), p.IsHamiltonianCycle) ↔
     ∃ (a : Fin n) (p : (SimpleGraph.completeGraph (Fin n)).Walk a a),
@@ -85,7 +81,7 @@ example (x : Array Bool) (n : Nat) (G : SimpleGraph (Fin n))
         p.darts.mapM (fun d =>
           ((hamiltonianCycleToTsp x).ret[d.fst.val * n + d.snd.val]?).map Bool.toNat) =
           some costs ∧ costs.sum ≤ 0) := by
-  intro hsize henc
-  exact hamiltonianCycleToTsp_iff x n G hsize henc
+  intro henc
+  exact hamiltonianCycleToTsp_iff x n G henc
 
 end HamiltonianCycleToTspAPITests

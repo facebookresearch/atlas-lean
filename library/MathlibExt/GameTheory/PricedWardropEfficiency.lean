@@ -132,24 +132,22 @@ private theorem isPricedWardrop_iff_isMinOn {ℓ : ι → ℝ → ℝ} {p : ι �
   classical
   have hfeas : ∀ y, (routingWithOutside ℓ p R).IsFeasible (fun _ => d) (flowWithOutside d y) ↔
       y ∈ pricedFeasible d := fun y => feasible_withOutside_iff ℓ p d R y
-  have hd : x ∈ pricedFeasible d → 0 ≤ d := fun hx =>
-    (Finset.sum_nonneg fun i _ => hx.1 i).trans hx.2
-  have key := fun hd : 0 ≤ d =>
+  have key :=
     ((routingWithOutside ℓ p R).isWardrop_iff_isMinOn_beckmannPotential_and_edgeFlow_unique
-      (fun _ => d) (fun _ => hd) (continuousOn_latency_withOutside p R hc)
+      (fun _ => d) (continuousOn_latency_withOutside p R hc)
       (monotoneOn_latency_withOutside p R hm)).1
   unfold IsPricedWardrop
   constructor
   · rintro ⟨-, -, -, hF, hW⟩
     have hx := (hfeas x).1 hF
     refine ⟨hx, isMinOn_iff.2 fun y hy => ?_⟩
-    have := isMinOn_iff.1 (((key (hd hx)) _ hF).1 hW) _ ((hfeas y).2 hy)
+    have := isMinOn_iff.1 ((key _ hF).1 hW) _ ((hfeas y).2 hy)
     rw [beckmannPotential_withOutside ℓ p R d hx, beckmannPotential_withOutside ℓ p R d hy]
       at this
     linarith
   · rintro ⟨hx, hmin⟩
     have hF := (hfeas x).2 hx
-    refine ⟨hc, hm, hp, hF, ((key (hd hx)) _ hF).2 (isMinOn_iff.2 fun g hg => ?_)⟩
+    refine ⟨hc, hm, hp, hF, (key _ hF).2 (isMinOn_iff.2 fun g hg => ?_)⟩
     have hg' : g = flowWithOutside d (fun i => g (some i)) := eq_flowWithOutside hg
     have hgK : (fun i => g (some i)) ∈ pricedFeasible d := (hfeas _).1 (hg' ▸ hg)
     rw [hg', beckmannPotential_withOutside ℓ p R d hx,

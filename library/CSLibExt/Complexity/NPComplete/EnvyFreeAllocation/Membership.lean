@@ -10,16 +10,16 @@ module
 
 public import CSLibExt.Complexity.NPComplete.EnvyFreeAllocationDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.CookLevin
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.BinaryNatEncoding
 import MathlibExt.Computability.TuringMachine.Iteration
 
@@ -63,14 +63,16 @@ open Cslib.Complexity.FramedCNF (normalizeNat)
 
 /-! ### Polynomial-time maps on raw bit strings -/
 
-private theorem polyId : IsPolyTime (fun x : List Bool => x) :=
+-- The identity map is polynomial-time.
+public theorem polyId : IsPolyTime (fun x : List Bool => x) :=
   ⟨Turing.idComputableInPolyTime bitEncode⟩
 
 private theorem polyPairOf {f g : List Bool → List Bool} (hf : IsPolyTime f)
     (hg : IsPolyTime g) : IsPolyTime (fun x => (f x, g x)) :=
   ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
 
-private theorem bitEncode_bits_append (x y : List Bool) :
+-- The bit-string encoding of an appended bit string.
+public theorem bitEncode_bits_append (x y : List Bool) :
     bitEncode (x ++ y) = bitEncode x ++ bitEncode y := by
   change (((x ++ y).map bitEncode).map delimit).flatten =
     ((x.map bitEncode).map delimit).flatten ++ ((y.map bitEncode).map delimit).flatten
@@ -86,7 +88,8 @@ private theorem length_bitEncode_bits (x : List Bool) : (bitEncode x).length = 3
     change 2 * 1 + 1 + _ = _
     omega
 
-private theorem polyToRaw : IsPolyTime (fun q : List Bool × List Bool => delimit q.1 ++ q.2) := by
+-- Framing the first part of a pair of bit strings and appending the second is polynomial-time.
+public theorem polyToRaw : IsPolyTime (fun q : List Bool × List Bool => delimit q.1 ++ q.2) := by
   have hc : IsPolyTime (fun q : List Bool × List Bool => q.1 ++ q.2) := by
     apply polyEncoded (polyField true true)
     rintro ⟨x, y⟩
@@ -119,7 +122,8 @@ private theorem polyIte {p : List Bool → Bool} {f : List Bool → List Bool}
   funext s
   exact (gate_cons (p s) (f s)).symm
 
-private theorem polyAnd {p q : List Bool → Bool} (hp : IsPolyTime p) (hq : IsPolyTime q) :
+-- The conjunction of two polynomial-time tests is polynomial-time.
+public theorem polyAnd {p q : List Bool → Bool} (hp : IsPolyTime p) (hq : IsPolyTime q) :
     IsPolyTime (fun s => p s && q s) :=
   IsPolyTime.combine Bool.and hp hq
 
@@ -134,14 +138,14 @@ private theorem polyIf {p : List Bool → Bool} {f g : List Bool → List Bool}
   funext s
   cases p s <;> simp
 
-/-- A scan that emits nothing before its end computes a left fold. -/
-private theorem scan_silent {Q : Type} (step : Q → Bool → Q) (fin : Q → List Bool) :
+-- A scan that emits nothing before its end computes a left fold.
+public theorem scan_silent {Q : Type} (step : Q → Bool → Q) (fin : Q → List Bool) :
     ∀ (q : Q) (s : List Bool), scan (fun q b => (step q b, [])) fin q s = fin (s.foldl step q)
   | _, [] => rfl
   | q, b :: s => by simp [scan, scan_silent step fin (step q b) s]
 
-/-- A Boolean left fold with finitely many states is polynomial-time. -/
-private theorem polyFold {Q : Type} [Finite Q] (step : Q → Bool → Q) (q₀ : Q) (out : Q → Bool) :
+-- A Boolean left fold with finitely many states is polynomial-time.
+public theorem polyFold {Q : Type} [Finite Q] (step : Q → Bool → Q) (q₀ : Q) (out : Q → Bool) :
     IsPolyTime (fun s : List Bool => out (s.foldl step q₀)) := by
   apply polyDecode
   have h : scan (fun q b => (step q b, [])) (fun q => [out q]) q₀ =
@@ -162,18 +166,20 @@ private theorem polyIsEmpty : IsPolyTime (fun s : List Bool => s.isEmpty) := by
 
 /-! ### Guarded steps -/
 
-/-- Apply `f` when `go` holds and `f` lengthens its input by at most two bits; otherwise keep
-the input. Every guarded step meets the length condition of `IsPolyTime.iterate`. -/
-private def guard (go : List Bool → Bool) (f : List Bool → List Bool) (s : List Bool) :
+-- Apply `f` when `go` holds and `f` lengthens its input by at most two bits; otherwise keep the
+-- input. Every guarded step meets the length condition of `IsPolyTime.iterate`.
+public def guard (go : List Bool → Bool) (f : List Bool → List Bool) (s : List Bool) :
     List Bool :=
   if go s && decide ((f s).length ≤ (s ++ [false, false]).length) then f s else s
 
-private theorem polyGuard {go : List Bool → Bool} {f : List Bool → List Bool}
+-- A guarded step of polynomial-time maps is polynomial-time.
+public theorem polyGuard {go : List Bool → Bool} {f : List Bool → List Bool}
     (hgo : IsPolyTime go) (hf : IsPolyTime f) : IsPolyTime (guard go f) :=
   polyIf (polyAnd hgo ((polyPairOf (polyAppend polyId (polyConst [false, false])) hf).comp
     polyLengthLe)) hf polyId
 
-private theorem length_guard (go : List Bool → Bool) (f : List Bool → List Bool)
+-- A guarded step lengthens its input by at most two bits.
+public theorem length_guard (go : List Bool → Bool) (f : List Bool → List Bool)
     (s : List Bool) : (guard go f s).length ≤ s.length + 2 := by
   unfold guard
   split
@@ -182,43 +188,64 @@ private theorem length_guard (go : List Bool → Bool) (f : List Bool → List B
     simpa using h.2
   · omega
 
-private theorem guard_of {go : List Bool → Bool} {f : List Bool → List Bool} {s : List Bool}
+-- A guarded step whose test holds and whose map is short applies the map.
+public theorem guard_of {go : List Bool → Bool} {f : List Bool → List Bool} {s : List Bool}
     (hgo : go s = true) (hf : (f s).length ≤ s.length + 2) : guard go f s = f s := by
   simp [guard, hgo, hf]
 
-private theorem guard_not {go : List Bool → Bool} {f : List Bool → List Bool} {s : List Bool}
+-- A guarded step whose test fails keeps its input.
+public theorem guard_not {go : List Bool → Bool} {f : List Bool → List Bool} {s : List Bool}
     (hgo : go s = false) : guard go f s = s := by
   simp [guard, hgo]
 
 /-! ### Frames and fields -/
 
-/-- The raw frames of a list of payloads. -/
-private def frames (ps : List (List Bool)) : List Bool := (ps.map delimit).flatten
+-- The raw frames of a list of payloads.
+public def frames (ps : List (List Bool)) : List Bool := (ps.map delimit).flatten
 
-@[simp] private theorem frames_nil : frames [] = [] := rfl
+-- No payloads give no frames.
+@[simp] public theorem frames_nil : frames [] = [] := by
+  simp [frames]
 
-@[simp] private theorem frames_cons (p : List Bool) (ps : List (List Bool)) :
-    frames (p :: ps) = delimit p ++ frames ps := rfl
+-- The frames of a payload followed by more payloads.
+@[simp] public theorem frames_cons (p : List Bool) (ps : List (List Bool)) :
+    frames (p :: ps) = delimit p ++ frames ps := by
+  simp [frames]
 
-/-- A layout of framed fields followed by a raw last field. -/
-private def lay : List (List Bool) → List Bool → List Bool
+-- Unfolding `frames`.
+public theorem frames_eq (ps : List (List Bool)) : frames ps = (ps.map delimit).flatten := by
+  simp [frames]
+
+-- A layout of framed fields followed by a raw last field.
+public def lay : List (List Bool) → List Bool → List Bool
   | [], t => t
   | f :: fs, t => delimit f ++ lay fs t
 
+-- Unfolding `lay` on no framed fields.
+public theorem lay_nil (t : List Bool) : lay [] t = t := by
+  simp [lay]
+
+-- Unfolding `lay` on a first framed field.
+public theorem lay_cons (f : List Bool) (fs : List (List Bool)) (t : List Bool) :
+    lay (f :: fs) t = delimit f ++ lay fs t := by
+  simp [lay]
+
 -- `cut` is the field scan `field` of `PolynomialEncoding.StreamScan` with its definition in reach:
 -- the loops below also use its value on the empty string and its length on any string.
-private def splitStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
+public def splitStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
   | none, b => (none, if right then [b] else [])
   | some false, b => (if b then some true else none, [])
   | some true, b => (some false, if left then [b] else [])
 
-/-- The payload of the first frame (`left`), the suffix after it (`right`), or both. -/
-private def cut (left right : Bool) : List Bool → List Bool :=
+-- The payload of the first frame (`left`), the suffix after it (`right`), or both.
+public def cut (left right : Bool) : List Bool → List Bool :=
   scan (splitStep left right) (fun _ => []) (some false)
 
-private theorem polyCut (left right : Bool) : IsPolyTime (cut left right) := polyScan _ _ _
+-- The first-frame splitter is polynomial-time.
+public theorem polyCut (left right : Bool) : IsPolyTime (cut left right) := polyScan _ _ _
 
-private theorem cut_delimit (left right : Bool) (p r : List Bool) :
+-- The first-frame splitter on a framed payload followed by a suffix.
+public theorem cut_delimit (left right : Bool) (p r : List Bool) :
     cut left right (delimit p ++ r) = (if left then p else []) ++ (if right then r else []) := by
   have tail : scan (splitStep left right) (fun _ => []) none r = if right then r else [] := by
     induction r with
@@ -229,15 +256,20 @@ private theorem cut_delimit (left right : Bool) (p r : List Bool) :
   | cons b p ih =>
     cases left <;> simp_all [cut, delimit, scan, splitStep]
 
-private theorem cut_nil (left right : Bool) : cut left right [] = [] := rfl
+-- The first-frame splitter on the empty string.
+public theorem cut_nil (left right : Bool) : cut left right [] = [] := by
+  simp [cut, scan]
 
-private theorem cut_fst (p r : List Bool) : cut true false (delimit p ++ r) = p := by
+-- The payload of the first frame.
+public theorem cut_fst (p r : List Bool) : cut true false (delimit p ++ r) = p := by
   simp [cut_delimit]
 
-private theorem cut_snd (p r : List Bool) : cut false true (delimit p ++ r) = r := by
+-- The suffix after the first frame.
+public theorem cut_snd (p r : List Bool) : cut false true (delimit p ++ r) = r := by
   simp [cut_delimit]
 
-private theorem length_cut_le (left right : Bool) (s : List Bool) :
+-- The first-frame splitter never lengthens its input.
+public theorem length_cut_le (left right : Bool) (s : List Bool) :
     (cut left right s).length ≤ s.length := by
   have h : ∀ (q : Option Bool) (s : List Bool),
       (scan (splitStep left right) (fun _ => []) q s).length ≤ s.length := by
@@ -252,20 +284,34 @@ private theorem length_cut_le (left right : Bool) (s : List Bool) :
       omega
   exact h _ s
 
-/-- The suffix of a raw string after its first `k` frames. -/
-private def suf : ℕ → List Bool → List Bool
+-- The suffix of a raw string after its first `k` frames.
+public def suf : ℕ → List Bool → List Bool
   | 0, s => s
   | k + 1, s => suf k (cut false true s)
 
-/-- The payload of the frame after the first `k` frames. -/
-private def fld (k : ℕ) (s : List Bool) : List Bool := cut true false (suf k s)
+-- The payload of the frame after the first `k` frames.
+public def fld (k : ℕ) (s : List Bool) : List Bool := cut true false (suf k s)
 
-private theorem polySuf (k : ℕ) : IsPolyTime (suf k) := by
+-- Unfolding `suf` at zero frames.
+public theorem suf_zero (s : List Bool) : suf 0 s = s := by
+  simp [suf]
+
+-- Unfolding `suf` at one more frame.
+public theorem suf_succ (k : ℕ) (s : List Bool) : suf (k + 1) s = suf k (cut false true s) := by
+  simp [suf]
+
+-- Unfolding `fld`.
+public theorem fld_eq (k : ℕ) (s : List Bool) : fld k s = cut true false (suf k s) := by
+  simp [fld]
+
+-- The suffix after the first `k` frames is polynomial-time.
+public theorem polySuf (k : ℕ) : IsPolyTime (suf k) := by
   induction k with
   | zero => exact polyId
   | succ k ih => exact (polyCut false true).comp ih
 
-private theorem polyFld (k : ℕ) : IsPolyTime (fld k) :=
+-- The payload of the frame after the first `k` frames is polynomial-time.
+public theorem polyFld (k : ℕ) : IsPolyTime (fld k) :=
   (polySuf k).comp (polyCut true false)
 
 private theorem delimit_ne_nil (p : List Bool) : delimit p ≠ [] := by
@@ -277,7 +323,8 @@ private theorem delimit_eq (p : List Bool) :
   | nil => rfl
   | cons b p ih => simp [delimit, ih]
 
-private theorem length_frames_le (ps : List (List Bool)) (B : ℕ)
+-- The frames of payloads of at most `B` bits.
+public theorem length_frames_le (ps : List (List Bool)) (B : ℕ)
     (h : ∀ p ∈ ps, p.length ≤ B) : (frames ps).length ≤ ps.length * (2 * B + 1) := by
   induction ps with
   | nil => simp
@@ -486,7 +533,8 @@ private theorem normList_eq (ns : List (List Bool)) :
   rw [normList_frames, Cslib.Complexity.PolynomialEncoding.encode_decoded_nat_blocks]
   simp [frames, List.map_map, Function.comp_def]
 
-private theorem encodeSS_eq (as : List ℕ) (t : ℕ) :
+-- The SUBSET-SUM encoding as a framed target followed by the encoded numbers.
+public theorem encodeSS_eq (as : List ℕ) (t : ℕ) :
     encodeSS as t = delimit (encodeNat t) ++ bitEncode as := by
   rw [bitEncode_natList]
   rfl
@@ -575,19 +623,22 @@ private theorem qOK_frames (uR dR : List Bool) (ns : List (List Bool)) (T : List
 
 /-! ### The inner loop: one player against every bundle -/
 
-private theorem polyLay4 {a b c d t : List Bool → List Bool} (ha : IsPolyTime a)
+-- A layout of four framed fields and a last field is polynomial-time.
+public theorem polyLay4 {a b c d t : List Bool → List Bool} (ha : IsPolyTime a)
     (hb : IsPolyTime b) (hc : IsPolyTime c) (hd : IsPolyTime d) (ht : IsPolyTime t) :
     IsPolyTime (fun s => lay [a s, b s, c s, d s] (t s)) :=
   polyAppend (ha.comp polyDelimit) <| polyAppend (hb.comp polyDelimit) <|
     polyAppend (hc.comp polyDelimit) <| polyAppend (hd.comp polyDelimit) ht
 
-private theorem lay4 (a b c d t : List Bool) :
+-- The fields of a layout of four framed fields and a last field.
+public theorem lay4 (a b c d t : List Bool) :
     fld 0 (lay [a, b, c, d] t) = a ∧ fld 1 (lay [a, b, c, d] t) = b ∧
       fld 2 (lay [a, b, c, d] t) = c ∧ fld 3 (lay [a, b, c, d] t) = d ∧
       suf 4 (lay [a, b, c, d] t) = t := by
   simp [fld, suf, lay, cut_fst, cut_snd]
 
-private theorem length_lay4 (a b c d t : List Bool) :
+-- The length of a layout of four framed fields and a last field.
+public theorem length_lay4 (a b c d t : List Bool) :
     (lay [a, b, c, d] t).length =
       2 * a.length + 2 * b.length + 2 * c.length + 2 * d.length + 4 + t.length := by
   simp only [lay, List.length_append, length_delimit]
@@ -1004,7 +1055,8 @@ private theorem bundleUtility_eq {i : EnvyFreeAllocationInstance}
 
 private theorem decode_nat (p : List Bool) : bitDecode (α := ℕ) p = some (decodeNat p) := rfl
 
-private theorem decode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+-- Decoding a pair: split off the first frame, then decode both parts.
+public theorem decode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (x : List Bool) :
     bitDecode (α := α × β) x = (match undelimit x with
       | none => none
@@ -1012,7 +1064,8 @@ private theorem decode_pair {α β : Type} [BitstringEncoding α] [BitstringEnco
         | some a, some b => some (a, b)
         | _, _ => none) := rfl
 
-private theorem decode_pair_delimit {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+-- Decoding a framed first part followed by a second part.
+public theorem decode_pair_delimit {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {p r : List Bool} {a : α} {b : β} (ha : bitDecode p = some a) (hb : bitDecode r = some b) :
     bitDecode (α := α × β) (delimit p ++ r) = some (a, b) := by
   rw [decode_pair, undelimit_delimit]
@@ -1160,8 +1213,8 @@ private theorem checkT_sound {x w : List Bool} (h : checkT (delimit x ++ w) = tr
 
 /-! ### Completeness -/
 
-/-- Every successful list decoding comes from a list of frames. -/
-private theorem decode_list_some {α : Type} [BitstringEncoding α] {x : List Bool}
+-- Every successful list decoding comes from a list of frames.
+public theorem decode_list_some {α : Type} [BitstringEncoding α] {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) :
     ∃ ps : List (List Bool), x = frames ps ∧
       List.Forall₂ (fun p a => bitDecode (α := α) p = some a) ps as := by
@@ -1221,7 +1274,8 @@ private theorem onehot_count {n : ℕ} (a : Fin n) :
   rw [List.count_ofFn]
   simp [Finset.filter_eq]
 
-private theorem suf_frames : ∀ (p : ℕ) (bs : List (List Bool)),
+-- The suffix of a list of frames after its first `p` frames.
+public theorem suf_frames : ∀ (p : ℕ) (bs : List (List Bool)),
     suf p (frames bs) = frames (bs.drop p)
   | 0, _ => rfl
   | p + 1, [] => by simpa [suf, cut_nil] using suf_frames p []
@@ -1275,7 +1329,8 @@ private theorem rowCore_complete {m p : ℕ} {os : List (List Bool)} (hos : os.l
       Computability.decode_encodeNat, Computability.decode_encodeNat, decide_eq_true_eq]
     exact hin k (by simpa using hk)
 
-private theorem length_le_frames {r : List Bool} {rs : List (List Bool)} (h : r ∈ rs) :
+-- A payload is no longer than the frames of a list that contains it.
+public theorem length_le_frames {r : List Bool} {rs : List (List Bool)} (h : r ∈ rs) :
     r.length ≤ (frames rs).length := by
   induction rs with
   | nil => simp at h

@@ -386,10 +386,11 @@ theorem mem_latentsInto_of_edge_mem (H : Finset {i : Fin n // i ∉ L}) (l j : F
 
 omit [Fintype α] [DecidableEq α] [Nonempty α] in
 /-- **Latents reaching the two sides of a split are disjoint.** For a Bayesian network with latent
-node set $L$, let $T \subseteq H$ be sets of observed nodes such that no bidirected edge of the
-latent projection joins a node of $T$ to a node of $H \setminus T$. Then the latents reaching $T$
-and the latents reaching $H \setminus T$ (`latentsInto`) are disjoint sets. -/
-theorem disjoint_latentsInto_sdiff (H T : Finset {i : Fin n // i ∉ L}) (_hTH : T ⊆ H)
+node set $L$, let $T, H$ be sets of observed nodes (dropping $T \subseteq H$ is derived here) such
+that no bidirected edge of the latent projection joins a node of $T$ to a node of $H \setminus T$.
+Then the latents reaching $T$ and the latents reaching $H \setminus T$ (`latentsInto`) are disjoint
+sets. -/
+theorem disjoint_latentsInto_sdiff (H T : Finset {i : Fin n // i ∉ L})
     (hsep : ∀ u ∈ T, ∀ w ∈ H \ T, ¬ (b.latentProjection L).bidir.Adj u w) :
     Disjoint (b.latentsInto L T) (b.latentsInto L (H \ T)) := by
   rw [Finset.disjoint_left]
@@ -627,7 +628,7 @@ theorem qFactor_eq_mul_of_not_adj {H T : Finset {i : Fin n // i ∉ L}} (hTH : T
   have hLH : b.latentsInto L H = b.latentsInto L T ∪ b.latentsInto L (H \ T) :=
     b.latentsInto_union_sdiff L H T hTH
   have hdisjL : Disjoint (b.latentsInto L T) (b.latentsInto L (H \ T)) :=
-    b.disjoint_latentsInto_sdiff L H T hTH hsep
+    b.disjoint_latentsInto_sdiff L H T hsep
   have hLTsub : b.latentsInto L T ⊆ b.latentsInto L H := by
     rw [hLH]
     exact Finset.subset_union_left

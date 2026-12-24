@@ -10,6 +10,7 @@ For an integral inclusion of commutative rings with identity, primes lie over pr
 - [A prime of an integral extension is maximal exactly when its contraction is](maximality-in-integral-extensions.md)
 - [Incomparability for integral extensions](incomparability.md)
 - [Lying over for injective integral ring maps](lying-over.md)
+- [Localizing at a prime of an integral extension](localizing-at-a-prime-of-an-integral-extension/README.md)
 - [Going up for integral ring maps](going-up.md)
 - [Going down for integral extensions of a normal domain](going-down-normal-domain.md)
 - [Spectral tests for perinormality](spectral-tests-for-perinormality/README.md)

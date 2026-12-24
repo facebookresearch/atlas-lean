@@ -31,8 +31,8 @@ map is measurable for every `f` (`measurable_lmcUpdate`), since the gradient of 
 Borel measurable, so the pushforward is the genuine image law, never `Measure.map`'s fallback for
 non-measurable maps (an arbitrary Dirac mass), and the step is again a probability measure
 (`isProbabilityMeasure_lmcStep`). One step from a point is computed in
-`lmcStep_dirac`. The `W₂` convergence of the iterates for strongly log-concave targets is recorded
-in `WantedExt/Probability/LangevinMonteCarloWanted.lean`.
+`lmcStep_dirac`. The `W₂` convergence of the iterates for strongly log-concave targets is proved
+in `MathlibExt/Probability/LangevinMonteCarlo/WassersteinConvergence.lean`.
 -/
 
 @[expose] public section

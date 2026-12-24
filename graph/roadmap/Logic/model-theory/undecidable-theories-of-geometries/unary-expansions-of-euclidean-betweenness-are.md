@@ -13,7 +13,7 @@ This refutes a conjecture of Aiello and van Benthem.
 
 ## Proof depends on
 
-- [Labelled recurrence grids are uniformly interpretable in Euclidean Cartesian frames](labelled-recurrence-grids-are-interpretable-in-euclidean-cartesian-frames.md)
+- [Labelled recurrence grids are uniformly interpretable in Euclidean Cartesian frames](recurrence-grid-interpretation-in-euclidean-frames.md)
 
 ## Expansion
 

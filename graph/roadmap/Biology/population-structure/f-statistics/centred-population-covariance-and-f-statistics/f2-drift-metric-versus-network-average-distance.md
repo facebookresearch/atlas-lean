@@ -18,11 +18,26 @@ which differ by $\gamma(1 - \gamma)(p + q) > 0$ whenever $0 < \gamma < 1$ and $p
 ## Depends on
 
 - [Admixture-graph drift model](../patterson-s-f-statistics/drift-model.md)
+- [Admixture graph and its parent probabilities](../../admixture-graph-models/admixture-graphs/admixture-graph.md)
+- [Lineage weight of an edge](../../admixture-graph-models/admixture-graphs/weight.md)
+- [Drift lengths in the model induced by the graph](../../admixture-graph-models/admixture-graphs/drift-model.md)
+- [Population frequencies in the drift model](../patterson-s-f-statistics/freq.md)
+- [f2 statistic](../patterson-s-f-statistics/f2.md)
+- [Root-ward paths of a lineage](../../admixture-graph-models/admixture-graphs/paths.md)
+- [Probability of a root-ward path](../../admixture-graph-models/admixture-graphs/path-prob.md)
+- [Tree-shaped admixture graph](../../admixture-graph-models/admixture-graphs/is-tree.md)
+- [Binary loadings of a drift model](../patterson-s-f-statistics/has-binary-loadings.md)
+- [Root-to-population lineage on a tree](../patterson-s-f-statistics/lineage.md)
+- [Average network distance over displayed trees](../../../phylogenetics/inference-and-comparison/phylogenetic-network-identifiability-and-geometry/identifiability-of-phylogenetic-networks-from-average-distances/average-distance-on-a-phylogenetic-network.md)
 
 ## Proof depends on
 
 - [f2 in the drift model](../patterson-s-f-statistics/f2-freq.md)
+- [Path-sum formula for lineage weights](../../admixture-graph-models/admixture-graphs/weight-eq-sum-paths.md)
+- [A tree-shaped admixture graph has binary loadings](../../admixture-graph-models/admixture-graphs/has-binary-loadings-of-is-tree.md)
+- [f2 as a symmetric-difference drift length under binary loadings](../patterson-s-f-statistics/f2-eq-sum-symm-diff.md)
 
 ## Sources
 
 - J. Xu and C. Ané, "Identifiability of local and global features of phylogenetic networks from average distances", arXiv:2110.11814, Definition 7.
+- Jingcheng Xu and Cécile Ané, *Identifiability of local and global features of phylogenetic networks from average distances*, arXiv:2110.11814v2 (2022), §2.1, Definition 3 (p. 7) and §2.2, pp. 10–11 (tree extraction and Definition 7), for the inheritance probabilities and average distance only.

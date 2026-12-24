@@ -204,12 +204,6 @@ lemma tffa_twoFoldClawConfig_of_sixArmCover (ω : ConfigSpace (Sym2 (Site d))) (
 def tffa_LeafDisjointSelection (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) : Prop :=
   str_ForestLeafSelection ω n
 
-lemma tffa_spanningTreeLeafCount_of_leafDisjoint (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (h : tffa_LeafDisjointSelection ω n)
-    (hbase : (∀ x, x ∈ box d n → ¬ IsTrifurcation d ω x) → flc2_SpanningTreeLeafCount ω n) :
-    flc2_SpanningTreeLeafCount ω n :=
-  str_spanningTreeLeafCount_of_forestLeafSelection ω n h hbase
-
 lemma tffa_leafDisjoint_of_twoFoldForestArms (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hn : 1 ≤ n) (h : tfh_TwoFoldForestArms ω n) :
     tffa_LeafDisjointSelection ω n :=

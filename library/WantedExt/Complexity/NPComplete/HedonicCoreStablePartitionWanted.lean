@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HedonicCoreStablePartitionDefs
+public import CSLibExt.Complexity.NPComplete.HedonicCoreStablePartitionSatDecPolyManyOneRedHedonicCoreStablePartition
 
 @[expose] public section
 
@@ -53,22 +54,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The polynomial-time many-one reduction is proved and re-exported by the module
+header above; only NP membership remains wanted here.
 -/
 
 /-- **CORE STABLE PARTITION EXISTENCE in hedonic games (individually rational encoding) belongs to
 NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted hedonicCoreStablePartition_mem_NP :
     hedonicCoreStablePartitionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to CORE STABLE PARTITION EXISTENCE in hedonic games (individually rational
-encoding).** The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Ballester (2004); Woeginger (2013), Theorem 3.2. -/
-public theorem_wanted satDec_polyManyOneRed_hedonicCoreStablePartition :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hedonicCoreStablePartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.HedonicCoreStablePartition

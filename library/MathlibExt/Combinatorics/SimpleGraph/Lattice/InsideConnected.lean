@@ -178,12 +178,6 @@ theorem two_components_of_hubs {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a
     (hInOff_of_interiorHub Vc hoffIn hubIn)
     (hOutOff_of_exteriorHub Vc hoffOut hubOut)
 
-theorem minimalLoop_inside_sameRegion_offSupport (K : Set (Site 2))
-    (a : {e : Dart // IsBoundaryDart K e}) {x y : Site 2}
-    (h : (offSupport (mpl_orbitLoop K a)).Reachable x y) (hx : x ∉ (mpl_orbitLoop K a).support) :
-    (x ∈ jec_leftRegion (mpl_orbitLoop K a) ↔ y ∈ jec_leftRegion (mpl_orbitLoop K a)) :=
-  inside_sameRegion_offSupport (mpl_orbitLoop K a) h hx
-
 theorem minimalLoop_hInOff_of_interiorHub (K : Set (Site 2))
     (a : {e : Dart // IsBoundaryDart K e})
     (hoff : ∀ s ∈ jec_leftRegion (mpl_orbitLoop K a), s ∉ (mpl_orbitLoop K a).support)

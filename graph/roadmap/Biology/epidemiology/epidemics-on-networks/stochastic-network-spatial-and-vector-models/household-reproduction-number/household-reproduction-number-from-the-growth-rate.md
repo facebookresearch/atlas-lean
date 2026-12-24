@@ -12,20 +12,6 @@ $$R_*(r) = \frac{\mu}{\sum_i \mu_i\, R(r)^{-i}}, \qquad R_G(r) = \frac{1}{\sum_i
 
 Without within-household transmission ($\mu_1 = \mu = 1$) these reduce to $R_* = R_G = R(r)$.
 
-## Depends on
-
-- [Reproductive number from growth rate and generation interval](../../../reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/reproduction-number.md)
-- [Reed–Frost chain probabilities in size-biased households](reed-frost-chain-probabilities-in-size-biased-households.md)
-- [Case reproduction number as a smoothed instantaneous reproduction number](../../../epidemic-inference-and-testing/epidemic-inference-and-surveillance/case-and-instantaneous-reproduction-numbers/case-reproduction-number-as-a-smoothed-instantaneous-reproduction-number.md)
-
-## Proof depends on
-
-- [Euler–Lotka equation for the reproductive number](../../../reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/renewal-exp-iff-reproduction-number.md)
-
-## Expansion
-
-A generation-$i$ case is infected at a time distributed as $w^{[i-1]}$ after the household's index case, and then infects outside the household with profile $R_G w$, so its contribution to the household's outward infectiousness is $R_G (w^{[i-1]} * w) = R_G w^{[i]}$. Summing over the household gives the household infectiousness $R_G \sum_i \mu_i w^{[i]}$, whose total mass is $R_G \mu$ (item 1) and whose normalized shape is $w_*$ (item 2). The exponential growth rate is the same for individual and household incidence, so the Euler–Lotka relation applied at the household level gives $R_* = 1/\int e^{-r\tau} w_*(\tau)\, d\tau$. The Laplace transform of a convolution is the product of transforms, so $\int e^{-r\tau} w^{[i]} = R(r)^{-i}$, which yields item 3. Ignoring saturation of within-household generation times overestimates $R_*$; putting all secondary household cases in generation 2 ($\mu_2' = \sum_{i \ge 2}\mu_i$) gives a practical lower bound.
-
 ## Sources
 
 - C. Fraser, *Estimating individual and household reproduction numbers in an emerging epidemic*, PLoS ONE (2007). <https://doi.org/10.1371/journal.pone.0000758> (PMCID: PMC1950082). Methods, Equations (1)–(12) and (22)–(39).

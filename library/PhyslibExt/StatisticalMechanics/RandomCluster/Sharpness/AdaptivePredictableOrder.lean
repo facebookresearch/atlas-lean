@@ -89,7 +89,7 @@ lemma realizedList_take_succ_eq_of_agree {R : Finset E} (S : CausalOrder R)
 
 lemma prefixSet_realizedEquiv_eq_take
     (S : CausalOrder (Finset.univ : Finset E)) (base : ConfigSpace E)
-    (m : ℕ) (_hm : m ≤ Fintype.card E) :
+    (m : ℕ) :
     prefixSet (realizedEquiv S base : Fin (Fintype.card E) → E) m =
       ((realizedList S base).take m).toFinset := by
   ext e
@@ -117,7 +117,7 @@ lemma realizedEquiv_predictable
     AdaptiveCodingLaw.PredictableOrder (fun x => realizedEquiv S x) := by
   intro x y t hxy
   have hagree : Agree ((realizedList S x).take (t : ℕ)).toFinset x y := by
-    rw [← prefixSet_realizedEquiv_eq_take S x t t.isLt.le]
+    rw [← prefixSet_realizedEquiv_eq_take S x t]
     exact hxy
   have ht : (t : ℕ) < (Finset.univ : Finset E).card := by
     simp
@@ -288,9 +288,8 @@ lemma prefixSet_decisionTree_realizedEquiv_queried (T : DecisionTree E)
         Fin (Fintype.card E) → E)
       (T.queried base).card = T.queried base := by
   rw [prefixSet_realizedEquiv_eq_take]
-  · simpa using realizedList_take_queried_extendDecisionTree
-      T base base Finset.univ (by simp)
-  · simpa using Finset.card_le_card (Finset.subset_univ (T.queried base))
+  simpa using realizedList_take_queried_extendDecisionTree
+    T base base Finset.univ (by simp)
 
 lemma stopVal_decisionTree_realizedEquiv_le_queried_card
     (mu : ConfigSpace E → ℝ) (T : DecisionTree E) (base : ConfigSpace E)

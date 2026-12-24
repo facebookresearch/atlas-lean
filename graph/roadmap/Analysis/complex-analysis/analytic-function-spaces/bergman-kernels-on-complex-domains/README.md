@@ -10,3 +10,5 @@ These pages cover square-integrable holomorphic functions on domains, uniform co
 - [Conjugate symmetry and holomorphy of the volume Bergman kernel](holomorphy-and-conjugate-symmetry.md)
 - [Compact-uniform orthonormal basis expansion of the volume Bergman kernel](orthonormal-expansion-of-the-kernel.md)
 - [The volume Bergman kernel is bounded on compact products](compact-product-bound.md)
+- [Orthonormal expansion of a Bergman kernel slice in norm](kernel-slice-orthonormal-expansion-in-norm.md)
+- [The Bergman kernel diagonal is the sum of squared basis values](kernel-diagonal-basis-sum.md)

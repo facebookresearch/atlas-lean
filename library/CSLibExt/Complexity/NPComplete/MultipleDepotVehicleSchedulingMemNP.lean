@@ -45,7 +45,7 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw pol
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MaximumWeightConnectedSubgraph (frames_of_decode length_encode_list_le)
 
-private abbrev Word := List Bool
+public abbrev Word := List Bool
 
 /-! ### A ripple adder followed by a summation loop -/
 
@@ -287,13 +287,13 @@ private theorem emit_step (f : Word → Word) (c p r pad out : Word)
 variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
 
 -- Correctness is on all successful decodes, not just canonical inputs.
-private def Calc (f : A → B) : Prop :=
+@[expose] public def Calc (f : A → B) : Prop :=
   ∃ g : Word → Word, IsPolyTime g ∧ ∀ {x a}, bitDecode x = some a → bitDecode (g x) = some (f a)
 
-private def Test (P : A → Prop) : Prop :=
+@[expose] public def Test (P : A → Prop) : Prop :=
   ∃ g : Word → Bool, IsPolyTime g ∧ ∀ {x a}, bitDecode x = some a → (g x = true ↔ P a)
 
-private theorem decodeAppend {x y : Word} {a b : List A}
+public theorem decodeAppend {x y : Word} {a b : List A}
     (hx : bitDecode x = some a) (hy : bitDecode y = some b) :
     bitDecode (x ++ y) = some (a ++ b) := by
   obtain ⟨bs, rfl, hbs⟩ := frames_of_decode hx
@@ -304,7 +304,7 @@ private theorem decodeAppend {x y : Word} {a b : List A}
     rw [List.map_cons, List.flatten_cons, List.append_assoc, decode_list_delimit, hb, ih]
     rfl
 
-private theorem decodePair {x y : Word} {a : A} {b : B}
+public theorem decodePair {x y : Word} {a : A} {b : B}
     (hx : bitDecode x = some a) (hy : bitDecode y = some b) :
     bitDecode (delimit x ++ y) = some (a, b) := by
   unfold bitDecode BitstringEncoding.instProd
@@ -383,48 +383,48 @@ private theorem collect (F : A × B × List B → List C) (G : A → List B → 
   rw [hz, List.nil_append]
   exact hdec
 
-private theorem Calc.ident : Calc (fun a : A => a) :=
+public theorem Calc.ident : Calc (fun a : A => a) :=
   ⟨id, Cslib.Complexity.isPolyTime_id, fun h => h⟩
 
-private theorem Calc.const (b : B) : Calc (fun _ : A => b) :=
+public theorem Calc.const (b : B) : Calc (fun _ : A => b) :=
   ⟨_, polyConst (bitEncode b), fun _ => bitDecode_bitEncode _⟩
 
-private theorem Calc.comp {f : A → B} {g : B → C} (hf : Calc f) (hg : Calc g) :
+public theorem Calc.comp {f : A → B} {g : B → C} (hf : Calc f) (hg : Calc g) :
     Calc (fun a => g (f a)) := by
   obtain ⟨_, hp, h⟩ := hf
   obtain ⟨_, hq, h'⟩ := hg
   exact ⟨_, hp.comp hq, fun hd => h' (h hd)⟩
 
-private theorem Calc.fst {f : A → B × C} (hf : Calc f) : Calc (fun a => (f a).1) := by
+public theorem Calc.fst {f : A → B × C} (hf : Calc f) : Calc (fun a => (f a).1) := by
   obtain ⟨_, hp, h⟩ := hf
   exact ⟨_, hp.comp polyFirstFrame, fun hd => (decode_pair_fields (h hd)).1⟩
 
-private theorem Calc.snd {f : A → B × C} (hf : Calc f) : Calc (fun a => (f a).2) := by
+public theorem Calc.snd {f : A → B × C} (hf : Calc f) : Calc (fun a => (f a).2) := by
   obtain ⟨_, hp, h⟩ := hf
   exact ⟨_, hp.comp polyAfterFrame, fun hd => (decode_pair_fields (h hd)).2⟩
 
-private theorem Calc.pair {f : A → B} {g : A → C} (hf : Calc f) (hg : Calc g) :
+public theorem Calc.pair {f : A → B} {g : A → C} (hf : Calc f) (hg : Calc g) :
     Calc (fun a => (f a, g a)) := by
   obtain ⟨_, hp, h⟩ := hf
   obtain ⟨_, hq, h'⟩ := hg
   exact ⟨_, polyPack hp hq, fun hd => decodePair (h hd) (h' hd)⟩
 
-private theorem Calc.single {f : A → B} (hf : Calc f) : Calc (fun a => [f a]) := by
+public theorem Calc.single {f : A → B} (hf : Calc f) : Calc (fun a => [f a]) := by
   obtain ⟨u, hp, h⟩ := hf
   refine ⟨_, polyPack hp (polyConst []), fun hd => ?_⟩
   rw [decode_list_delimit, h hd]
   rfl
 
-private theorem Test.and {P Q : A → Prop} (hp : Test P) (hq : Test Q) :
+public theorem Test.and {P Q : A → Prop} (hp : Test P) (hq : Test Q) :
     Test (fun a => P a ∧ Q a) := by
   obtain ⟨_, hf, h⟩ := hp
   obtain ⟨_, hg, h'⟩ := hq
   exact ⟨_, combine Bool.and hf hg, fun hd => by rw [Bool.and_eq_true, h hd, h' hd]⟩
 
-private theorem Test.congr {P Q : A → Prop} (hp : Test P) (h : ∀ a, P a ↔ Q a) : Test Q :=
+public theorem Test.congr {P Q : A → Prop} (hp : Test P) (h : ∀ a, P a ↔ Q a) : Test Q :=
   (funext fun a => propext (h a) : P = Q) ▸ hp
 
-private theorem Test.branch {P : A → Prop} [DecidablePred P] (hp : Test P)
+public theorem Test.branch {P : A → Prop} [DecidablePred P] (hp : Test P)
     {f g : A → B} (hf : Calc f) (hg : Calc g) : Calc (fun a => if P a then f a else g a) := by
   obtain ⟨_, ht, h⟩ := hp
   obtain ⟨_, hu, h'⟩ := hf
@@ -435,7 +435,7 @@ private theorem Test.branch {P : A → Prop} [DecidablePred P] (hp : Test P)
   · exact h' hd
   · exact h'' hd
 
-private theorem Calc.lt {f g : A → ℕ} (hf : Calc f) (hg : Calc g) :
+public theorem Calc.lt {f g : A → ℕ} (hf : Calc f) (hg : Calc g) :
     Test (fun a => f a < g a) := by
   obtain ⟨u, hu, h⟩ := hf
   obtain ⟨v, hv, h'⟩ := hg
@@ -448,7 +448,7 @@ private theorem Calc.le {f g : A → ℕ} (hf : Calc f) (hg : Calc g) :
   refine ⟨_, polyNotB hu, fun hd => ?_⟩
   rw [Bool.not_eq_true', ← Bool.not_eq_true, h hd, not_lt]
 
-private theorem Calc.eq {f g : A → ℕ} (hf : Calc f) (hg : Calc g) :
+public theorem Calc.eq {f g : A → ℕ} (hf : Calc f) (hg : Calc g) :
     Test (fun a => f a = g a) := by
   obtain ⟨_, hu, h⟩ := hf
   obtain ⟨_, hv, h'⟩ := hg
@@ -478,7 +478,7 @@ private theorem Calc.sum {f : A → List ℕ} (hf : Calc f) : Calc (fun a => (f 
   rw [length_bitEncode_bits, List.length_append, length_delimit]
   omega
 
-private theorem Calc.getD {f : A → List B} {g : A → ℕ} (hf : Calc f) (hg : Calc g) (d : B) :
+public theorem Calc.getD {f : A → List B} {g : A → ℕ} (hf : Calc f) (hg : Calc g) (d : B) :
     Calc (fun a => (f a).getD (g a) d) := by
   obtain ⟨u, hu, h⟩ := hf
   obtain ⟨v, hv, h'⟩ := hg
@@ -492,7 +492,7 @@ private theorem Calc.getD {f : A → List B} {g : A → ℕ} (hf : Calc f) (hg :
   · simp only [hl, decide_false, Bool.false_eq_true, ite_false,
       List.getD_eq_default _ _ (le_of_not_gt hl), bitDecode_bitEncode]
 
-private theorem Calc.all {f : A → List B} (hf : Calc f) {P : A → B → Prop}
+public theorem Calc.all {f : A → List B} (hf : Calc f) {P : A → B → Prop}
     (hp : Test (fun q : A × B => P q.1 q.2)) : Test (fun a => ∀ b ∈ f a, P a b) := by
   classical
   obtain ⟨u, hu, h⟩ := hf
@@ -509,19 +509,19 @@ private theorem Calc.all {f : A → List B} (hf : Calc f) {P : A → B → Prop}
   rw [id_eq, allF_decode (h hd) he]
   simp
 
-private theorem Calc.flatMap {f : A → List B} (hf : Calc f) {g : A → B → List C}
+public theorem Calc.flatMap {f : A → List B} (hf : Calc f) {g : A → B → List C}
     (hg : Calc (fun q : A × B => g q.1 q.2)) : Calc (fun a => (f a).flatMap (g a)) := by
   have t := Calc.ident (A := A × B × List B)
   exact (Calc.ident.pair hf).comp (collect (fun q => g q.1 q.2.1)
     (fun a bs => bs.flatMap (g a)) ((t.fst.pair t.snd.fst).comp hg) (fun _ => rfl)
     (fun _ _ _ => List.flatMap_cons))
 
-private theorem Calc.map {f : A → List B} (hf : Calc f) {g : A → B → C}
+public theorem Calc.map {f : A → List B} (hf : Calc f) {g : A → B → C}
     (hg : Calc (fun q : A × B => g q.1 q.2)) : Calc (fun a => (f a).map (g a)) := by
   have h := hf.flatMap (g := fun a b => [g a b]) hg.single
   simpa only [List.map_eq_flatMap] using h
 
-private theorem Calc.length {f : A → List B} (hf : Calc f) : Calc (fun a => (f a).length) := by
+public theorem Calc.length {f : A → List B} (hf : Calc f) : Calc (fun a => (f a).length) := by
   have h := (hf.map (g := fun _ _ => (1 : ℕ)) (Calc.const 1)).sum
   simpa [List.map_const', List.sum_replicate] using h
 
@@ -565,7 +565,7 @@ private theorem Calc.neighbors {f : A → List ℕ} (hf : Calc f) :
   intro a b l
   cases l <;> simp [List.getD_eq_getElem?_getD]
 
-private theorem Calc.forIndices {f : A → List B} (hf : Calc f) {P : A → ℕ → Prop}
+public theorem Calc.forIndices {f : A → List B} (hf : Calc f) {P : A → ℕ → Prop}
     (hp : Test (fun q : A × ℕ => P q.1 q.2)) : Test (fun a => ∀ d < (f a).length, P a d) :=
   (hf.indices.all (P := P) hp).congr fun _ => by simp
 
@@ -576,7 +576,7 @@ private theorem Calc.count {f : A → List ℕ} (hf : Calc f) {g : A → ℕ} (h
   simpa only [List.count_eq_length_filter, beq_eq_decide] using h
 
 -- Test multiplicities on both supports; elsewhere both counts vanish.
-private theorem Calc.perm {f g : A → List ℕ} (hf : Calc f) (hg : Calc g) :
+public theorem Calc.perm {f g : A → List ℕ} (hf : Calc f) (hg : Calc g) :
     Test (fun a => (f a).Perm (g a)) := by
   have t := Calc.ident (A := A × ℕ)
   let P (a : A) (b : ℕ) := (f a).count b = (g a).count b

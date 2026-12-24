@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/evolution-of-latency-under-superinfection/resident-field.md"}], "id": "af_4d9d9bf0c37ace13fe5c5fe1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.Epidemiology.LatencySuperinfection.Parameters.residentField"}}]}

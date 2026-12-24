@@ -159,9 +159,9 @@ theorem ae_eq_mean_of_invariants [IsProbabilityMeasure μ]
   rw [hint]; exact hc
 
 /-- For ergodic `T`, the conditional expectation on the invariant σ-algebra is a.e. the mean
-`∫ f dμ`. The integrability hypothesis is not used. -/
+`∫ f dμ` (no integrability assumption on `f` is needed; derived here). -/
 theorem condExp_invariants_ae_eq_mean [IsProbabilityMeasure μ]
-    (hT : Ergodic T μ) (_hf : Integrable f μ) :
+    (hT : Ergodic T μ) :
     μ[f | MeasurableSpace.invariants T] =ᵐ[μ] fun _ => ∫ x, f x ∂μ := by
   have hm : MeasurableSpace.invariants T ≤ ‹MeasurableSpace α› := MeasurableSpace.invariants_le T
   have h := ae_eq_mean_of_invariants hT (f := μ[f | MeasurableSpace.invariants T])

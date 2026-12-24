@@ -86,10 +86,6 @@ theorem update_vv_ne {i j : ℕ} (h : i ≠ j) (a : α) :
     Function.update ρ (D.vv i) a (D.vv j) = ρ (D.vv j) :=
   Function.update_of_ne (by unfold Data.vv; omega) _ _
 
-theorem map_upds_blk_lt {xs : List ℕ} {b m : ℕ} (h : ∀ x ∈ xs, x < b) (v : List α) :
-    xs.map (upds ρ (blk b m) v) = xs.map ρ :=
-  List.map_congr_left fun x hx => upds_blk_out ρ v (Or.inl (h x hx))
-
 theorem names_nb {j : ℕ} (hj : j < 16) : Names (D.nb j) D.fr := by
   have := nb_end_le D hj
   unfold Data.nb; exact names_blk (by unfold Data.fr Data.vb; omega)
@@ -241,10 +237,12 @@ theorem eval_horner (hS : Std D S) (hL : Large D (n := n)) (cs : List ℕ)
     have hk : 0 < D.k2 := by have := hL.k2_ge; omega
     have hxsm : ∀ (ρ' : ℕ → Fin n) (b m : ℕ) (v : List (Fin n)), f ≤ b →
         xs.map (upds ρ' (blk b m) v) = xs.map ρ' :=
-      fun ρ' b m v hb => map_upds_blk_lt ρ' (fun x hx => by have := hxf x hx; omega) v
+      fun ρ' b m v hb =>
+        List.map_congr_left fun x hx => upds_blk_out ρ' v (Or.inl (by have := hxf x hx; omega))
     have houtm : ∀ (ρ' : ℕ → Fin n) (b m : ℕ) (v : List (Fin n)), f ≤ b →
         out.map (upds ρ' (blk b m) v) = out.map ρ' :=
-      fun ρ' b m v hb => map_upds_blk_lt ρ' (fun x hx => by have := hof.2 x hx; omega) v
+      fun ρ' b m v hb =>
+        List.map_congr_left fun x hx => upds_blk_out ρ' v (Or.inl (by have := hof.2 x hx; omega))
     have hnz : Names (blk f D.k2) (f + 3 * D.k2) := names_blk (by omega)
     have hnc : Names (blk (f + 2 * D.k2) D.k2) (f + 3 * D.k2) := names_blk (by omega)
     have hxf' : ∀ x ∈ xs, x < f + 3 * D.k2 := fun x hx => by have := hxf x hx; omega

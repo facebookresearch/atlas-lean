@@ -355,6 +355,78 @@ public theorem genDelannoyUpper_succ_right_sub (k m n : ℕ) (hm : 1 ≤ m) :
   simp only [Nat.add_sub_cancel] at hv ⊢
   omega
 
+/-- Horizontal sum identity for the lower generalized Delannoy numbers: Pascal's rule on the
+second binomial factor splits `D_k(m, n + 1)` into `D_(k-1)(m, n)` and a remainder, and Pascal's
+rule on the first factor merges that remainder with `D_k(m, n)` into `D_(k-1)(m, n)`, for `1 ≤ k`,
+`k ≤ m` and `k ≤ n`. -/
+private theorem genDelannoyLower_add_succ_right (k m n : ℕ) (hk : 1 ≤ k) (hm : k ≤ m)
+    (hn : k ≤ n) :
+    genDelannoyLower k m n + genDelannoyLower k m (n + 1) = 2 * genDelannoyLower (k - 1) m n := by
+  obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  simp only [Nat.add_sub_cancel]
+  have hsplit : genDelannoyLower (s + 1) m (n + 1) = genDelannoyLower s m n +
+      ∑ j ∈ range (n + 1), (m + n - s - (j + 1)).choose (n - s) * n.choose j := by
+    have htop : m + (n + 1) - (s + 1) = m + n - s := by omega
+    have hbot : n + 1 - (s + 1) = n - s := by omega
+    simpa only [genDelannoyLower, htop, hbot, Nat.cast_id, Nat.mul_comm] using
+      sum_choose_succ_mul (fun j _ ↦ (m + n - s - j).choose (n - s)) n
+  rw [hsplit, add_left_comm, two_mul]
+  congr 1
+  unfold genDelannoyLower
+  rw [← sum_add_distrib]
+  refine sum_congr rfl fun j hj ↦ ?_
+  have hj' := mem_range.mp hj
+  rw [← Nat.add_mul, show m + n - (s + 1) - j = m + n - s - (j + 1) by omega,
+    show m + n - s - j = m + n - s - (j + 1) + 1 by omega,
+    show n - s = n - (s + 1) + 1 by omega, Nat.choose_succ_succ']
+
+/-- Vertical sum identity for the lower generalized Delannoy numbers, for all indices: Pascal's
+rule on the second binomial factor of `D_(k+1)(m + 1, n + 1)`, where the truncated subtractions
+agree because `m + n + 1 - k - (j + 1) = m + n - k - j` for all natural numbers. -/
+private theorem genDelannoyLower_add_succ_left (k m n : ℕ) :
+    genDelannoyLower k m n + genDelannoyLower k (m + 1) n =
+      genDelannoyLower (k + 1) (m + 1) (n + 1) := by
+  have htop : m + 1 + (n + 1) - (k + 1) = m + n + 1 - k := by omega
+  have htop' : m + 1 + n - k = m + n + 1 - k := by omega
+  have hbot : n + 1 - (k + 1) = n - k := by omega
+  have hshift (j : ℕ) : m + n + 1 - k - (j + 1) = m + n - k - j := by omega
+  rw [add_comm (genDelannoyLower k m n)]
+  simpa only [genDelannoyLower, htop, htop', hbot, hshift, Nat.cast_id, Nat.mul_comm] using
+    (sum_choose_succ_mul (fun j _ ↦ (m + n + 1 - k - j).choose (n - k)) n).symm
+
+/-- The four relationship identities for `D_k` (`k ≥ 1`, `m, n ≥ k`):
+`D_k(m, n) + D_k(m, n + 1) = 2 D_(k-1)(m, n)`, `D_k(m, n) + D_k(m + 1, n) = D_(k+1)(m + 1, n + 1)`,
+`D_k(m, n + 1) - D_k(m, n) = 2 D_(k-1)(m - 1, n)`, `D_k(m + 1, n) - D_k(m, n) = D_(k+1)(m + 1, n)`.
+The fourth identity additionally requires `k < n`, so that its right-hand side is in the
+intended domain of `D_(k+1)`.
+
+Source: Steven Edwards and William Griffiths, *Delannoy Constructions*, Journal
+of Integer Sequences 27 (2024), Article 24.1.8, Theorem 7
+(`jis-2024-24.1.8-thm-7`). -/
+public theorem genDelannoyLower_relations (k m n : ℕ) (hk : 1 ≤ k) (hm : k ≤ m) (hn : k ≤ n) :
+    genDelannoyLower k m n + genDelannoyLower k m (n + 1) = 2 * genDelannoyLower (k - 1) m n ∧
+      genDelannoyLower k m n + genDelannoyLower k (m + 1) n =
+        genDelannoyLower (k + 1) (m + 1) (n + 1) ∧
+      (genDelannoyLower k m (n + 1) : ℤ) - genDelannoyLower k m n =
+        2 * genDelannoyLower (k - 1) (m - 1) n ∧
+      (k < n → (genDelannoyLower k (m + 1) n : ℤ) - genDelannoyLower k m n =
+        genDelannoyLower (k + 1) (m + 1) n) := by
+  have hh := genDelannoyLower_add_succ_right k m n hk hm hn
+  have hv := genDelannoyLower_add_succ_left k m n
+  refine ⟨hh, hv, ?_, fun hkn ↦ ?_⟩
+  · -- The vertical sum at `(k - 1, m - 1, n)` rewrites `D_k(m, n + 1)`.
+    obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le' hk
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (hk.trans hm)
+    have hv' := genDelannoyLower_add_succ_left s m n
+    simp only [Nat.add_sub_cancel] at hh ⊢
+    omega
+  · -- The horizontal sum at `(k + 1, m + 1, n)`, which needs `k + 1 ≤ n`, rewrites
+    -- `D_(k+1)(m + 1, n + 1)`.
+    have hh' := genDelannoyLower_add_succ_right (k + 1) (m + 1) n (Nat.le_add_left 1 k)
+      (Nat.add_le_add_right hm 1) hkn
+    simp only [Nat.add_sub_cancel] at hh'
+    omega
+
 /-- **Parity of a sum of adjacent binomial coefficients.** For all natural numbers $n$ and $k$
 with $k \ge 1$, $\binom{n}{k} + \binom{n+1}{k} \equiv \binom{n}{k-1} \pmod 2$.
 

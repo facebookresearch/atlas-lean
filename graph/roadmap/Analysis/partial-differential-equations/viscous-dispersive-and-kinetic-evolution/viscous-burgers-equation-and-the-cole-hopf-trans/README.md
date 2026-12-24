@@ -10,6 +10,7 @@
 - [Exponential growth of the derivative of the anchored heat profile](initial-heat-profile-deriv-has-exp-growt.md)
 - [Positive-time C² regularity of the Cole–Hopf field of an exponentially growing profile](burgers-from-heat-cont-diff-on-of-exp-gr.md)
 - [The Cole–Hopf field of an exponentially growing positive profile solves Burgers](burgers-from-heat-burgers-of-exp-growth.md)
+- [Decaying error-function profiles for viscous Burgers flow](decaying-error-function-profiles-for-viscous-burgers.md)
 - [Initial recovery of the logarithmic derivative for exponentially growing profiles](burgers-from-heat-tendsto-zero-of-exp-gr.md)
 - [Recovery of a bounded continuous initial velocity](burgers-solution-tendsto-zero-of-bounded.md)
 - [Positive-time C² regularity for bounded continuous initial velocity](burgers-solution-cont-diff-on-of-bounded.md)

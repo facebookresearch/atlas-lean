@@ -21,11 +21,20 @@ This answers a question of Anscombe and Fehm on existentially undecidable hensel
 
 ## Proof depends on
 
+
 - [An existentially decidable field with an existentially undecidable quadratic extension](existentially-undecidable-quadratic-extension.md)
+- [A quadratic lift that preserves the residue field](totally-ramified-quadratic-lift.md)
+- [Adjoining a square root of p gives the prescribed quadratic residue extension](residue-after-adjoining-root-of-p.md)
+- [An existential ring formula for the valuation ring in Dittmann’s construction](existential-formula-for-valuation-ring.md)
+- [An existential ring formula for the maximal ideal in Dittmann’s construction](existential-formula-for-maximal-ideal.md)
 
 ## Expansion
 
-Take $K$ existentially decidable of characteristic $p$ with an existentially undecidable separable quadratic extension $L = K(\alpha)$, $a = \alpha^2 - \alpha \in K$, and with $\mathbb{F}_p$ having finite relative algebraic closure in $K$. Let $(F,v)$ be the complete discretely valued field of characteristic $0$ with residue field $K$ and uniformizer $p$, let $b \in F$ lift $a$, and set $E = F(\sqrt{p(1+4b)})$. Then $E/F$ is totally ramified, so $Ev = K$. The field $E(\sqrt{p})$ has residue field $L$, and its valuation ring and maximal ideal are existentially definable by Hensel's lemma, so $L$ is existentially interpretable in $E(\sqrt{p})$, which is quantifier-freely interpretable in $E$. Hence $E$ is existentially undecidable. Clause 3 holds because the relative algebraic closure of $\mathbb{Q}_p$ in $E$ is a finite extension of $\mathbb{Q}_p$, and local fields of characteristic $0$ have decidable theories.
+Use the finite-constant-field refinement of the quadratic-extension construction (Corollary 4.4): take an existentially decidable field $K$ of characteristic $p$ with an existentially undecidable separable quadratic extension $L/K$ such that the subfield of elements of $K$ algebraic over $\mathbb F_p$ is finite. Choose a generator $\alpha$ with $a=\alpha^2-\alpha\in K$. Use the existence of a complete discretely valued field $(F,v)$ of characteristic zero with residue field $K$ and uniformizer $p$. Lift $a$ to $b$ in its valuation ring and put $E=F(\sqrt{p(1+4b)})$. Completeness under finite extension gives completeness of $E$. The ramification lemma gives $Ev=K$; the residue lemma gives $Mv\cong L$ for $M=E(\sqrt p)$, with $M$ complete and its value group equal to $\tfrac12\mathbb Z$ when $v(p)=1$.
+
+Apply the two existential formulas to interpret $L$ as the quotient of the valuation ring of $M$ by its maximal ideal. For integral representatives, equality in the quotient means their difference belongs to the maximal ideal; inequality means their difference has an inverse in the valuation ring. Since $Mv$ is quadratic over $Ev$, $M\ne E$. Interpret $M$ quantifier-free in $E$ using coordinates in the basis $1,\sqrt p$. The resulting effective translations of existential ring sentences transfer undecidability from $L$ to $M$ and then to $E$.
+
+To decide whether a rational-coefficient polynomial has a zero in $E$, identify $\mathbb Q_p$ with the closure of $\mathbb Q$ in $F$. Apply the fundamental equality for finite extensions of $\mathbb Q_p$, using the uniformizer $p$ and the finite constant field in $K$, to bound the degrees of finite subextensions of the relative algebraic closure of $\mathbb Q_p$ in $F$. This gives finiteness of that closure, and finiteness persists in the finite extension $E/F$. A polynomial in $\mathbb Q[X]$ has a zero in $E$ exactly when it has a zero in this finite extension of $\mathbb Q_p$ inside $E$, whose first-order theory is decidable.
 
 ## Sources
 

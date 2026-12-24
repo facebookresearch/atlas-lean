@@ -39,6 +39,9 @@ space of newforms (Chapter I, §9, after (9.2)).
 - [Rankin $L$-series of a newform and an ideal class](rankin-l-series-of-a-newform-and-an-ideal-class.md)
 - [Petersson pairing of cusp forms for Γ₀(N)](../modular-forms/petersson-inner-product-and-l-functions/petersson-inner-product/petersson.md)
 - [Primitive forms of type (k, ε) on Γ₀(N)](../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/primitive-forms-of-type-k-epsilon.md), with $k = 2$ and $\varepsilon = 1$, for the newforms and oldforms
+- [Quadratic Dirichlet character of a fundamental discriminant](../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md), for the character $\varepsilon$ of $K$.
+- [Cusp form](../modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the weight-two form $\Phi_{\mathcal A}$ on $\Gamma_0(N)$.
+- [Divisor sum at exponent one](../../arithmetic-functions/divisor-totient-functions/the-sum-of-divisors-function/divisor-power-sums/divisor-sum-at-exponent-one.md), for $\sigma_1(m)$ in the coefficient formula.
 
 ## Proof depends on
 

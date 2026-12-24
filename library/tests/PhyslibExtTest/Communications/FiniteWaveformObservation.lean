@@ -131,7 +131,7 @@ example :
         (synthesize ![inPhaseWaveform 2 1, quadratureWaveform 2 1]
           (Pi.single 0 (Real.sqrt 4 * ((-1 : ℤ) : ℝ)))) = 4 := by
   obtain ⟨horth, hint⟩ := iqPair_isOrthonormalOn 2 1 (by norm_num) le_rfl
-  exact antipodalSignal_energy 2 _ horth hint 0 4 (by norm_num) (-1) (Or.inr rfl)
+  exact antipodalSignal_energy 2 _ horth 0 4 (by norm_num) (-1) (Or.inr rfl)
 
 /-- BPSK on the in-phase axis at `Eb = 1`, `N0 = 2`: the sign detector
 on the projection errs with probability `Q(1)`. -/

@@ -312,8 +312,7 @@ lemma ons_decExpandedDartList_edges
         (fun t => (ons_decEdgeRoute L u w huw).edges ++ t) ih
 
 lemma ons_decEdgeMicroDarts_isChain
-    (L : ℕ) (d e : ons_Dart L)
-    (_hde : (ons_decGraph L).Adj d e) :
+    (L : ℕ) (d e : ons_Dart L) :
     List.IsChain
       (fun a b : ons_Dart (8 * L) =>
         ons_dirStep (8 * L) a.2 a.1 = b.1)
@@ -362,7 +361,7 @@ lemma ons_decExpandedDartList_isChain
   | @cons u w v huw p ih =>
       rw [ons_decExpandedDartList, SimpleGraph.Walk.darts_cons,
         List.flatMap_cons]
-      apply (ons_decEdgeMicroDarts_isChain L u w huw).append ih
+      apply (ons_decEdgeMicroDarts_isChain L u w).append ih
       intro a ha b hb
       calc
         ons_dirStep (8 * L) a.2 a.1 = ons_decEmbedVertex L w :=

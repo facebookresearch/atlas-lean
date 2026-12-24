@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/has-fderiv-at-act-sisfield.md"}], "id": "af_6d18a87925f6653bacf5bd1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.ActSIS.hasFDerivAt_actSISField"}}]}

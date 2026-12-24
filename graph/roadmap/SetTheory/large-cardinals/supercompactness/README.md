@@ -7,7 +7,10 @@ Supercompact cardinals, defined by normal fine ultrafilters on the sets $P_\kapp
 - [A cardinal is $\kappa$-supercompact if and only if it is measurable](kappa-supercompact-iff-measurable.md)
 - [Supercompactness from embeddings of initial segments of the cumulative hierarchy](supercompactness-via-rank-initial-segments.md)
 - [Kunen inconsistency](kunen-inconsistency.md)
-- [No elementary self-embedding of a rank segment two levels above an ordinal](kunen-inconsistency-at-rank-plus-two.md)
+- [A nonidentity elementary self-embedding of a rank segment moves an ordinal](critical-point-of-a-rank-self-embedding.md)
+- [Critical sequence of a rank self-embedding](critical-sequence-of-a-rank-self-embedding.md)
+- [A rank self-embedding acts term by term on sequences shorter than its critical point](short-sequences-under-rank-self-embeddings.md)
+- [Every elementary self-embedding of $V_{\lambda+2}$ is the identity](kunen-inconsistency-at-rank-plus-two.md)
 - [No large set of fixed points for an embedding of models of height λ+2](no-large-set-of-fixed-points-at-height-lambda-plus-two.md)
 - [Diagonal intersections characterize normality](is-normal-fine-ultrafilter-iff-diagonal.md)
 

@@ -1,8 +1,7 @@
 # Lattice step of the billiard unfolding in a rectangle
 
 For a natural number $j$, let
-$\varepsilon_j = 1$ if $j$ is odd and $\varepsilon_j = 0$ if $j$ is even. Let $a, b > 0$ be real
-numbers with $a n = b m$ for some positive integers $m, n$. Then there are a real number $t > 0$
+$\varepsilon_j = 1$ if $j$ is odd and $\varepsilon_j = 0$ if $j$ is even. Let $a > 0$ and $b \in \mathbb{R}$ with $a n = b m$ for some positive integers $m, n$ (which automatically implies $b > 0$; dropping the explicit $b > 0$ hypothesis is derived here). Then there are a real number $t > 0$
 and natural numbers $k > 0$, $l > 0$ and $N$ such that $t = k a = l b$, $N + 2 = k + l$, $k$ and
 $l$ are coprime, and the point $(\varepsilon_k a, \varepsilon_l b)$ is one of $(a, 0)$, $(0, b)$,
 $(a, b)$.

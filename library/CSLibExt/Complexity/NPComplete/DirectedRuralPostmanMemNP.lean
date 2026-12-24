@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -55,6 +56,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.DirectedRuralPostman
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers (isEmpty_eq)
 open Cslib.Complexity.PolynomialEncoding.StreamScan (scan field polyField field_delimit polyPair
   polyAppend polyDelimit polyBlocks unframeBits unframeBits_encode)
 open Cslib.Complexity.PolynomialEncoding (blocks_decode_sound decoded_pair_parts decode_list_nat
@@ -206,12 +208,6 @@ private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {a
   obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨ps, blocks_decode_sound hps,
     List.mapM_eq_some_iff_forall₂.mp hm⟩
-
--- The raw payload `p` of a natural number is empty exactly when it encodes `0`.
-private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
-  cases p with
-  | nil => rfl
-  | cons b p => simp [decodeNat_eq_zero_iff]
 
 /-- The tail `u` of an arc, read on its raw payload `δ(u) δ(v) l`. -/
 private def arcFrom (a : List Bool) : List Bool := firstFrame a

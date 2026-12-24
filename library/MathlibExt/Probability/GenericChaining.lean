@@ -175,6 +175,16 @@ private theorem encard_range_le_card [Fintype T] {β : Type*} (f : T → β) :
   rw [this, Set.encard_coe_eq_coe_finsetCard]
   exact_mod_cast Finset.card_image_le.trans (by simp)
 
+/-- **`N_n` dominates `n`.** If `m ≤ n` then `m ≤ N_n`; in particular `card T ≤ N_n` as soon as
+`card T ≤ n`. -/
+private theorem le_chainingCard_of_le {m n : ℕ} (h : m ≤ n) : m ≤ chainingCard n := by
+  rcases Nat.eq_zero_or_pos n with rfl | hpos
+  · omega
+  · unfold chainingCard
+    rw [ite_eq_right hpos.ne']
+    exact h.trans ((Nat.lt_two_pow_self).le.trans
+      (Nat.pow_le_pow_right (by norm_num) (Nat.lt_two_pow_self).le))
+
 /-- **`γ_α` is finite on a finite space** (Talagrand, *Upper and Lower Bounds for Stochastic
 Processes*, 2nd ed., 2021, Definition 2.7.3; compare Exercise 2.7.5). If `T` is finite and `d`
 is a finite distance function vanishing on the diagonal, then `γ_α(T, d) < ∞`: refine to
@@ -203,21 +213,13 @@ theorem gammaFunctional_lt_top [Finite T] (α : ℝ) (d : T → T → ℝ≥0∞
           · simp [Set.range_eq_empty]
           · rw [Set.range_const]; simpa using one_le_chainingCard n }
   refine lt_of_le_of_lt (iInf_le _ A) ?_
-  have hsmall : ∀ n, Fintype.card T ≤ n → Fintype.card T ≤ chainingCard n := by
-    intro n hn
-    rcases Nat.eq_zero_or_pos n with rfl | hpos
-    · omega
-    · unfold chainingCard
-      rw [ite_eq_right hpos.ne']
-      exact hn.trans ((Nat.lt_two_pow_self).le.trans
-        (Nat.pow_le_pow_right (by norm_num) (Nat.lt_two_pow_self).le))
   have hterm : ∀ t, ∑' n : ℕ, (2 : ℝ≥0∞) ^ ((n : ℝ) / α) * diamWith d (A.cell n t)
       = ∑ n ∈ range (Fintype.card T),
           (2 : ℝ≥0∞) ^ ((n : ℝ) / α) * diamWith d (A.cell n t) := by
     intro t
     refine tsum_eq_sum fun n hn => ?_
     have hn' : Fintype.card T ≤ n := by simpa using hn
-    have : A.cell n t = {t} := ite_eq_left (hsmall n hn')
+    have : A.cell n t = {t} := ite_eq_left (le_chainingCard_of_le hn')
     simp [this, diamWith, hdiag]
   simp_rw [hterm]
   have hfin : ∀ t, ∑ n ∈ range (Fintype.card T),
@@ -525,6 +527,32 @@ private theorem two_rpow_half (n : ℕ) :
   rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
   ring_nf
 
+/-- **Counting the links of a chain.** Let `T` be a finite type with decidable equality, let
+`G n` be finsets of `T` with `card (G n) ≤ 2^{2^n}` for every `n`, and let
+`φ : ℕ → T → T` satisfy `φ n t ∈ G n` for all `t` and all `n ≤ card T`. Then for every
+`i ≤ card T` there are at most `2^{2^{i+2}}` distinct pairs `(φ (i+1) t, φ i t)`. -/
+private theorem card_image_link_le [Fintype T] [DecidableEq T] (G : ℕ → Finset T)
+    (hG : ∀ n, (G n).card ≤ 2 ^ 2 ^ n) (φ : ℕ → T → T)
+    (hφ : ∀ n < Fintype.card T + 1, ∀ t, φ n t ∈ G n) :
+    ∀ i < Fintype.card T + 1,
+      (Finset.univ.image fun t => (φ (i + 1) t, φ i t)).card ≤ 2 ^ 2 ^ (i + 2) := by
+  intro i hi
+  by_cases hi1 : i + 1 < Fintype.card T + 1
+  · have hsub : (Finset.univ.image fun t => (φ (i + 1) t, φ i t)) ⊆ G (i + 1) ×ˢ G i := by
+      intro q hq
+      obtain ⟨t, -, rfl⟩ := Finset.mem_image.mp hq
+      exact Finset.mem_product.mpr ⟨hφ _ hi1 t, hφ _ hi t⟩
+    refine (Finset.card_le_card hsub).trans ?_
+    rw [Finset.card_product]
+    calc _ ≤ 2 ^ 2 ^ (i + 1) * 2 ^ 2 ^ i := Nat.mul_le_mul (hG _) (hG _)
+      _ ≤ 2 ^ 2 ^ (i + 1) * 2 ^ 2 ^ (i + 1) :=
+          Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num)
+            (Nat.pow_le_pow_right (by norm_num) (Nat.le_succ i)))
+      _ = 2 ^ 2 ^ (i + 2) := by rw [← pow_add]; congr 1; ring
+  · refine Finset.card_image_le.trans ?_
+    rw [Finset.card_univ]
+    exact (le_chainingCard_of_le (by omega)).trans (chainingCard_le_two_pow (i + 2))
+
 /-- **Generic chaining bound** (Talagrand, *Upper and Lower Bounds for Stochastic Processes*,
 2nd ed., 2021, Theorem 2.7.11, through Theorem 2.7.2 and (2.34)). Let `T` be a finite nonempty
 metric space and `(X_t)_{t ∈ T}` a process of integrable, centred (`E X_t = 0`) random variables
@@ -565,30 +593,8 @@ theorem integral_iSup_le_gammaTwo [MetricSpace T] [Finite T] [Nonempty T] (P : M
       by simp
     rw [this, Set.encard_coe_eq_coe_finsetCard] at h2
     exact_mod_cast h2
-  have hcard : ∀ i < M,
-      (Finset.univ.image fun t => (φ (i + 1) t, φ i t)).card ≤ 2 ^ 2 ^ (i + 2) := by
-    intro i hi
-    by_cases hi1 : i + 1 < M
-    · have hsub : (Finset.univ.image fun t => (φ (i + 1) t, φ i t)) ⊆
-          (Finset.univ.image (rep (i + 1))) ×ˢ (Finset.univ.image (rep i)) := by
-        intro q hq
-        obtain ⟨t, -, rfl⟩ := Finset.mem_image.mp hq
-        simp [φ, hi1, hi]
-      refine (Finset.card_le_card hsub).trans ?_
-      rw [Finset.card_product]
-      calc _ ≤ 2 ^ 2 ^ (i + 1) * 2 ^ 2 ^ i := Nat.mul_le_mul (hrepcard _) (hrepcard _)
-        _ ≤ 2 ^ 2 ^ (i + 1) * 2 ^ 2 ^ (i + 1) :=
-            Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num)
-              (Nat.pow_le_pow_right (by norm_num) (Nat.le_succ i)))
-        _ = 2 ^ 2 ^ (i + 2) := by rw [← pow_add]; congr 1; ring
-    · refine Finset.card_image_le.trans ?_
-      rw [Finset.card_univ]
-      have hiM : i + 1 = M := by omega
-      have h1 : Fintype.card T < 2 ^ Fintype.card T := Nat.lt_two_pow_self
-      have h2 : Fintype.card T ≤ 2 ^ (i + 2) :=
-        (Nat.lt_two_pow_self (n := Fintype.card T)).le.trans
-          (Nat.pow_le_pow_right (by norm_num) (by omega))
-      exact h1.le.trans (Nat.pow_le_pow_right (by norm_num) h2)
+  have hcard := card_image_link_le (fun n => Finset.univ.image (rep n)) hrepcard φ
+    fun n (hn : n < M) t => by simp [φ, hn]
   -- bound the chain sum by `√2 · SA`
   have hchain : ENNReal.ofReal (⨆ t, ∑ i ∈ range M, √2 ^ (i + 1) * dist (φ (i + 1) t) (φ i t))
       ≤ ENNReal.ofReal √2 * SA := by
@@ -725,29 +731,8 @@ theorem integral_iSup_le_dudley [MetricSpace T] [Finite T] [Nonempty T] (P : Mea
   have hMid : ∀ t, φ M t = t := fun t => by simp [φ]
   have hFcard' : ∀ n, (F n).card ≤ 2 ^ 2 ^ n := fun n =>
     (hFcard n).trans (chainingCard_le_two_pow n)
-  have hcard : ∀ i < M,
-      (Finset.univ.image fun t => (φ (i + 1) t, φ i t)).card ≤ 2 ^ 2 ^ (i + 2) := by
-    intro i hi
-    by_cases hi1 : i + 1 < M
-    · have hsub : (Finset.univ.image fun t => (φ (i + 1) t, φ i t)) ⊆ F (i + 1) ×ˢ F i := by
-        intro q hq
-        obtain ⟨t, -, rfl⟩ := Finset.mem_image.mp hq
-        simp only [φ, ite_eq_left hi1, ite_eq_left hi, Finset.mem_product]
-        exact ⟨hnearF _ _, hnearF _ _⟩
-      refine (Finset.card_le_card hsub).trans ?_
-      rw [Finset.card_product]
-      calc _ ≤ 2 ^ 2 ^ (i + 1) * 2 ^ 2 ^ i := Nat.mul_le_mul (hFcard' _) (hFcard' _)
-        _ ≤ 2 ^ 2 ^ (i + 1) * 2 ^ 2 ^ (i + 1) :=
-            Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num)
-              (Nat.pow_le_pow_right (by norm_num) (Nat.le_succ i)))
-        _ = 2 ^ 2 ^ (i + 2) := by rw [← pow_add]; congr 1; ring
-    · refine Finset.card_image_le.trans ?_
-      rw [Finset.card_univ]
-      have h1 : Fintype.card T < 2 ^ Fintype.card T := Nat.lt_two_pow_self
-      have h2 : Fintype.card T ≤ 2 ^ (i + 2) :=
-        (Nat.lt_two_pow_self (n := Fintype.card T)).le.trans
-          (Nat.pow_le_pow_right (by norm_num) (by omega))
-      exact h1.le.trans (Nat.pow_le_pow_right (by norm_num) h2)
+  have hcard := card_image_link_le F hFcard' φ fun n (hn : n < M) t => by
+    simp only [φ, ite_eq_left hn]; exact hnearF n t
   have hcore := ofReal_integral_iSup_le_of_chain P X hX hint hcen hinc M (by omega) φ c h0 hMid
     hcard
   -- every link is at most `e_{n} + e_{n-1}`
@@ -810,15 +795,8 @@ theorem tsum_entropyNumber_lt_top [MetricSpace T] [Finite T] :
   have := Fintype.ofFinite T
   have hzero : ∀ n, Fintype.card T ≤ n → entropyNumber (edist : T → T → ℝ≥0∞) n = 0 := by
     intro n hn
-    have hcardn : Fintype.card T ≤ chainingCard n := by
-      rcases Nat.eq_zero_or_pos n with rfl | hpos
-      · omega
-      · unfold chainingCard
-        rw [ite_eq_right (hpos.ne')]
-        exact hn.trans ((Nat.lt_two_pow_self).le.trans
-          (Nat.pow_le_pow_right (by norm_num) (Nat.lt_two_pow_self).le))
     refine le_antisymm ?_ zero_le
-    refine (iInf₂_le (Finset.univ : Finset T) (by simpa using hcardn)).trans ?_
+    refine (iInf₂_le (Finset.univ : Finset T) (by simpa using le_chainingCard_of_le hn)).trans ?_
     exact iSup_le fun t => (iInf₂_le t (Finset.mem_univ t)).trans (by simp)
   have hfin : ∀ n, entropyNumber (edist : T → T → ℝ≥0∞) n < ⊤ := by
     intro n

@@ -68,9 +68,20 @@ I.13.10–I.13.11 are the case of kernels of order prime to the characteristic.
 - [Smith normal form with a divisibility chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/exists-smith-normal-form-dvd-chain.md),
   for the reduction of a nonsingular integral matrix to elementary divisors, applied to the image of
   $\alpha$ in $\mathbb{Z}^r$, in the degree formula of 4 (van der Geer–Moonen, (11.28) (i))
+- [Riemann–Roch for a line bundle on an abelian variety](riemann-roch-for-a-line-bundle.md),
+  for the self-intersection formula in 2
+- [Degree of the homomorphism associated to a line bundle](degree-of-the-homomorphism-associated-to-a-line-bundle.md),
+  for the degree formula in 2 and 3
+- [Vanishing theorem for a line bundle on an abelian variety](vanishing-for-a-line-bundle.md),
+  for the unique nonvanishing cohomology degree in 3
+- [Multiplication by n factors through an isogeny whose kernel it kills](../gaudron-r-mond-isogeny-estimate/complete-reducibility/multiplication-by-n-factors-through-an-isogeny.md),
+  for the factorization with $n = \deg(f)$ in the isogeny-kernel case of 5 (its item 2)
 
 ## Sources
 
+- J. S. Milne, *Abelian Varieties*, revised 2 January 2022,
+  <https://www.jmilne.org/math/xnotes/AVs.pdf>: §8, the paragraph after the proof of Proposition 8.1,
+  p. 12, and Theorem 13.3(a)–(c), p. 25.
 - G. van der Geer and B. Moonen, *Abelian Varieties*, book draft, Chapter VI, "The Picard scheme of
   an abelian variety", <https://www.math.ru.nl/personal/bmoonen/BookAV/DualAV1.pdf>: Theorem (6.18),
   p. 95; and Chapter XI, "Polarizations and Weil pairings",

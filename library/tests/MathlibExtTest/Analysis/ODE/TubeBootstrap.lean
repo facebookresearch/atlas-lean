@@ -34,7 +34,7 @@ example :
     (v := fun _ _ => (0 : ℝ))
     (f := fun _ : ℝ => (0 : ℝ)) (g := fun _ : ℝ => (1 / 2 : ℝ))
     (g' := fun _ : ℝ => (0 : ℝ)) (K := 0) (ε := 0) (δ := 1) (margin := 2)
-    (T := 3) (by norm_num) (by norm_num) (by norm_num)
+    (T := 3) (by norm_num) (by norm_num)
     (by simp [gronwallBound])
     (fun _ _ => (LipschitzWith.const (0 : ℝ)).lipschitzOnWith)
     continuousOn_const

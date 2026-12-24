@@ -15,10 +15,6 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 /-!
 # PARTITION INTO CLIQUES on line graphs of triangle-free graphs: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PartitionIntoCliquesLineGraphTriangleFreeWanted` use, moved here so
-that their proofs can import them.
-
 INSTANCE: a graph `G = (V, E)` that is the line graph of a triangle-free graph, and a positive
 integer `K ≤ |V|`. QUESTION: can the vertices of `G` be partitioned into `k ≤ K` sets each of
 which induces a complete graph?

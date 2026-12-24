@@ -122,8 +122,8 @@ public theorem_wanted exists_distinct_sumFree_containers (δ : ℝ) (hδ : 0 < �
 /-- **Random sum-free sets.** For a finite abelian group $G$ let $\mu(G)$ be the size of a
 largest sum-free subset of $G$. Let $(G_n)_{n \ge 0}$ be finite abelian groups with
 $|G_i| < |G_j|$ and $\mu(G_i)/|G_i| = \mu(G_j)/|G_j|$ whenever $i < j$. Then for every
-$\varepsilon > 0$ there is $C > 0$ such that for every real sequence $(p_n)$ with
-$C |G_n|^{-1/2} \le p_n \le 1$ for all $n$, the probability that the largest sum-free subset
+$\varepsilon > 0$ there is $C > 0$ such that for every sequence $(p_n)$ in $[0, 1]$ with
+$C |G_n|^{-1/2} \le p_n$ for all large enough $n$, the probability that the largest sum-free subset
 of the binomial random subset $G_{n,p_n}$ has size within $\varepsilon \mu(G_n) p_n$ of
 $\mu(G_n) p_n$ tends to $1$ as $n \to \infty$. Here $G_{n,p}$ contains each element of $G_n$
 independently with probability $p$, so this probability is
@@ -139,7 +139,8 @@ public theorem_wanted tendsto_prob_largestSumFreeCard_random (G : ℕ → Type)
         (largestSumFreeCard (Set.univ : Set (G j)) : ℝ) / Fintype.card (G j))
     (ε : ℝ) (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ p : ℕ → ℝ,
-      (∀ n, C * (Fintype.card (G n) : ℝ) ^ (-(1 / 2 : ℝ)) ≤ p n) → (∀ n, p n ≤ 1) →
+      (∀ᶠ n in atTop, C * (Fintype.card (G n) : ℝ) ^ (-(1 / 2 : ℝ)) ≤ p n) →
+      (∀ n, 0 ≤ p n ∧ p n ≤ 1) →
       Tendsto (fun n => ∑ S : Finset (G n),
           (p n) ^ S.card * (1 - p n) ^ (Fintype.card (G n) - S.card) *
             (if |(largestSumFreeCard (S : Set (G n)) : ℝ) -
@@ -162,34 +163,6 @@ public theorem_wanted maxSumFreeCount_elementary_two_three :
       Tendsto (fun k : ℕ => (maxSumFreeCount (Fin k → ZMod 3) : ℝ) /
         (3 : ℝ) ^ ((3 : ℝ) ^ k / 9) - ((3 : ℝ) ^ k - 3) * ((3 : ℝ) ^ k - 1) / 3)
         atTop (nhds 0)
-
-/-- **Sharp upper bound on maximal distinct sum-free sets.** Write $f^*_{\max}(G)$ for the number
-of maximal distinct sum-free subsets of an abelian group $G$. There is a natural number $C$ such
-that for every real $\eta > 0$ there is $n_0$ with the following property. Let $r_1, r_2 \ge 0$
-with $r = r_1 + r_2 \ge 1$, let $\alpha_1, \dots, \alpha_{r_1} \ge 2$, let $K$ be a finite
-abelian group of odd order, and let
-$G = \mathbb{Z}_{2^{\alpha_1}} \oplus \dots \oplus \mathbb{Z}_{2^{\alpha_{r_1}}} \oplus
-\mathbb{Z}_2^{r_2} \oplus K$ have order $n$. If $n \ge n_0$ and $n / 2^r \ge C$, then
-$$f^*_{\max}(G) \le (2^{2r-1} + 2^{r+r_1-1} - 2^{r+1} + 2^{r_1})\, 2^{n/4} +
-(2^r - 2^{r_1} + \eta)\, 2^{n/4 - 2^{r-2}}.$$
-
-Source: Nathanaël Hassler and Andrew Treglown, *Notes on Sum-Free Sets in Abelian Groups*,
-INTEGERS 26 (2026), Article A97, Theorem 5 (`integers-2026-A97-thm-5`). -/
-public theorem_wanted maxDistinctSumFreeCount_le_sharp :
-    ∃ C : ℕ, ∀ η : ℝ, 0 < η → ∃ n₀ : ℕ, ∀ (r₁ r₂ : ℕ) (α : Fin r₁ → ℕ) (K : Type)
-      [AddCommGroup K] [Fintype K], 1 ≤ r₁ + r₂ → (∀ i, 2 ≤ α i) → Odd (Fintype.card K) →
-      n₀ ≤ Fintype.card (((i : Fin r₁) → ZMod (2 ^ α i)) × (Fin r₂ → ZMod 2) × K) →
-      (C : ℝ) ≤ (Fintype.card (((i : Fin r₁) → ZMod (2 ^ α i)) × (Fin r₂ → ZMod 2) × K) : ℝ) /
-        2 ^ (r₁ + r₂) →
-      (maxDistinctSumFreeCount
-          (((i : Fin r₁) → ZMod (2 ^ α i)) × (Fin r₂ → ZMod 2) × K) : ℝ) ≤
-        ((2 : ℝ) ^ (2 * (r₁ + r₂) - 1) + 2 ^ (r₁ + r₂ + r₁ - 1) - 2 ^ (r₁ + r₂ + 1) + 2 ^ r₁) *
-            (2 : ℝ) ^ ((Fintype.card
-              (((i : Fin r₁) → ZMod (2 ^ α i)) × (Fin r₂ → ZMod 2) × K) : ℝ) / 4) +
-          ((2 : ℝ) ^ (r₁ + r₂) - 2 ^ r₁ + η) *
-            (2 : ℝ) ^ ((Fintype.card
-              (((i : Fin r₁) → ZMod (2 ^ α i)) × (Fin r₂ → ZMod 2) × K) : ℝ) / 4 -
-                (2 : ℝ) ^ ((r₁ + r₂ : ℝ) - 2))
 
 /-- **Sharp lower bound on maximal distinct sum-free sets.** Write $f^*_{\max}(G)$ for the number
 of maximal distinct sum-free subsets of an abelian group $G$. There is a natural number $C$ such

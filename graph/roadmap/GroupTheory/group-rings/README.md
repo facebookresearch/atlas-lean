@@ -8,6 +8,7 @@ Group rings and group algebras: unit and zero-divisor questions (Kaplansky unit 
 - [Faithful irreducible representations of soluble groups](faithful-irreducible-representations-of-soluble/README.md)
 - [Group-ring powers in fields](group-ring-powers-in-fields/README.md)
 - [Inversion on commutative group rings](inversion-on-commutative-group-rings/README.md)
+- [The integer group ring of a torsion-free abelian group is a domain](integral-group-ring-of-a-torsion-free-abelian-group.md)
 - [Jordan decomposition in integral group rings](jordan-decomposition-in-integral-group-rings/README.md)
 - [Kaplansky's unit conjecture](kaplansky-s-unit-conjecture/README.md)
 - [Ore condition for group algebras](ore-condition-for-group-algebras/README.md)

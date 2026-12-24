@@ -19,12 +19,12 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class "triang
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.PolarityDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
-public import WantedExt.Complexity.NPComplete.ClusterDeletionWanted
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.CompleteMultipartite
 public import Mathlib.Combinatorics.SimpleGraph.Maps
@@ -45,7 +45,7 @@ Polarity (Tyshkevich and Chernyak, 1985) generalizes bipartite and split graphs.
 induces (Mathlib's `G.induce A`) a complete multipartite graph, Mathlib's
 `SimpleGraph.IsCompleteMultipartite` (non-adjacency is transitive); the rest `B = Aᶜ` induces a
 disjoint union of cliques, i.e. a cluster graph: every two distinct vertices in the same connected
-component are adjacent, the predicate `ClusterDeletion.IsClusterGraph` of `ClusterDeletionWanted`,
+component are adjacent, the predicate `ClusterDeletion.IsClusterGraph` of `ClusterDeletionDefs`,
 which is reused here (as in `ThreeColorabilityMonopolarWanted`, whose monopolar graphs are the
 polar graphs with `A` independent). Either part may be empty. Triangle-freeness belongs to the
 instance class, so it is a conjunct of `WellFormed`: Mathlib's `CliqueFree 3`. Churchley and Huang
@@ -67,11 +67,6 @@ abbrev PolarityTriangleFreeInstance := ℕ × List (ℕ × ℕ)
 /-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
 def Graph (i : PolarityTriangleFreeInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-/-- `G` is polar: its vertex set splits into a part `A` inducing a complete multipartite graph and
-the rest `Aᶜ`, which induces a disjoint union of cliques (a cluster graph). -/
-def IsPolar {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∃ A : Set V, (G.induce A).IsCompleteMultipartite ∧ ClusterDeletion.IsClusterGraph (G.induce Aᶜ)
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
 duplicate edges in either orientation, no self-loops, endpoints in range), and the graph is

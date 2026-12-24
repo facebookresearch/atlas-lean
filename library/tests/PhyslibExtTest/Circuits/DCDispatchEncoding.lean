@@ -111,9 +111,9 @@ example :
       (∀ j, (lpMatrix 2 1 1 tl hd bb gb 0 *ᵥ x') j ≤
         lpRhs 2 1 1 dd (fun _ => 0) (fun _ => 2) (fun _ => -5) (fun _ => 5) j) →
       lpObjective 2 1 (fun _ => 3) ⬝ᵥ x' ≤ -3 := by
-  intro x' hx' hAx'
+  intro x' _ hAx'
   have hdec := decode_feasible 2 1 1 tl hd bb gb dd 0 (fun _ => 0) (fun _ => 2)
-    (fun _ => -5) (fun _ => 5) x' hx' hAx'
+    (fun _ => -5) (fun _ => 5) x' hAx'
   rw [lpObjective_dotProduct]
   simp only [dispatchCost, dotProduct, Finset.univ_unique, Fin.default_eq_zero,
     Finset.sum_singleton]

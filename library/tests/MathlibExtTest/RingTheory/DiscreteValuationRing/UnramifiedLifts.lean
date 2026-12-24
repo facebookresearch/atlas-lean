@@ -20,48 +20,35 @@ universe u
 /-- `exactSource` consumer with the original binders. -/
 private theorem exactSource_charP
     {r : ℕ} [Fact r.Prime]
-    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪] (hdvr : IsDiscreteValuationRing 𝒪)
-    (π : 𝒪) (hπ : Irreducible π) (hcomplete : IsAdicComplete (Ideal.span {π}) 𝒪)
-    (hres : Nat.card (𝒪 ⧸ Ideal.span {π}) = r)
-    (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
+    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪]
+    (π : 𝒪) (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
     (Onr : Type u) [CommRing Onr] [IsDomain Onr] [CharZero Onr] [Algebra 𝒪 Onr]
-    (hOnr_complete : IsAdicComplete (Ideal.span {algebraMap 𝒪 Onr π}) Onr)
     (hOnr_max : (Ideal.span {algebraMap 𝒪 Onr π}).IsMaximal)
-    (hOnr_alg : ∀ x : Onr, ∃ p : Polynomial 𝒪, p.Monic ∧
-      Polynomial.aeval x p ∈ Ideal.span {algebraMap 𝒪 Onr π})
     (hOnr_closed : ∀ p : Polynomial Onr, p.Monic → 0 < p.natDegree →
       ∃ x : Onr, Polynomial.eval x p ∈ Ideal.span {algebraMap 𝒪 Onr π}) :
     CharP (Onr ⧸ Ideal.span {algebraMap 𝒪 Onr π}) r ∧
       ∀ a : Onr ⧸ Ideal.span {algebraMap 𝒪 Onr π},
         ∃ b : Onr ⧸ Ideal.span {algebraMap 𝒪 Onr π}, b ^ r = a :=
   IsDiscreteValuationRing.charP_residue_and_forall_exists_pow_eq
-    𝒪 hdvr π hπ hcomplete hres hunr Onr hOnr_complete hOnr_max hOnr_alg hOnr_closed
+    𝒪 π hunr Onr hOnr_max hOnr_closed
 
 /-- `exactSource` consumer with the original binders. -/
 private theorem exactSource_ringHomExt
     {r : ℕ} [Fact r.Prime]
-    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪] (hdvr : IsDiscreteValuationRing 𝒪)
-    (π : 𝒪) (hπ : Irreducible π) (hcomplete : IsAdicComplete (Ideal.span {π}) 𝒪)
+    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪]
+    (π : 𝒪) (hπ : Irreducible π)
     (hres : Nat.card (𝒪 ⧸ Ideal.span {π}) = r)
     (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
     (C : Type u) [CommRing C] (hC : IsNilpotent ((r : ℕ) : C)) (f g : 𝒪 →+* C) : f = g :=
   IsDiscreteValuationRing.ringHom_ext_of_isNilpotent_natCast
-    𝒪 hdvr π hπ hcomplete hres hunr C hC f g
+    𝒪 π hπ hres hunr C hC f g
 
 /-- `exactSource` consumer with the original binders. -/
 private theorem exactSource_existsRingHom
     {r : ℕ} [Fact r.Prime]
-    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪] (hdvr : IsDiscreteValuationRing 𝒪)
-    (π : 𝒪) (hπ : Irreducible π) (hcomplete : IsAdicComplete (Ideal.span {π}) 𝒪)
-    (hres : Nat.card (𝒪 ⧸ Ideal.span {π}) = r)
-    (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
+    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪]
+    (π : 𝒪) (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
     (Onr : Type u) [CommRing Onr] [IsDomain Onr] [CharZero Onr] [Algebra 𝒪 Onr]
-    (hOnr_complete : IsAdicComplete (Ideal.span {algebraMap 𝒪 Onr π}) Onr)
-    (hOnr_max : (Ideal.span {algebraMap 𝒪 Onr π}).IsMaximal)
-    (hOnr_alg : ∀ x : Onr, ∃ p : Polynomial 𝒪, p.Monic ∧
-      Polynomial.aeval x p ∈ Ideal.span {algebraMap 𝒪 Onr π})
-    (hOnr_closed : ∀ p : Polynomial Onr, p.Monic → 0 < p.natDegree →
-      ∃ x : Onr, Polynomial.eval x p ∈ Ideal.span {algebraMap 𝒪 Onr π})
     (k : Type u) [Field k] [CharP k r] [PerfectRing k r]
     (ρ₁ : Onr →+* k) (hρ₁ : Function.Surjective ρ₁)
     (hker : RingHom.ker ρ₁ = Ideal.span {algebraMap 𝒪 Onr π}) :
@@ -73,52 +60,42 @@ private theorem exactSource_existsRingHom
       (∀ w : WittVector r k, f w = 0 ↔
         w ∈ Ideal.span {((r : ℕ) : WittVector r k) ^ N}) :=
   IsDiscreteValuationRing.exists_ringHom_wittVector_surjective_and_ker_eq_of_ker_eq_span
-    𝒪 hdvr π hπ hcomplete hres hunr Onr hOnr_complete hOnr_max hOnr_alg hOnr_closed
-    k ρ₁ hρ₁ hker
+    𝒪 π hunr Onr k ρ₁ hρ₁ hker
 
 /-- `exactSource` consumer with the original binders. -/
 private theorem exactSource_existsUniqueAlgHom
     {r : ℕ} [Fact r.Prime]
-    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪] (hdvr : IsDiscreteValuationRing 𝒪)
-    (π : 𝒪) (hπ : Irreducible π) (hcomplete : IsAdicComplete (Ideal.span {π}) 𝒪)
+    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪]
+    (π : 𝒪) (hπ : Irreducible π)
     (hres : Nat.card (𝒪 ⧸ Ideal.span {π}) = r)
     (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
     (Onr : Type u) [CommRing Onr] [IsDomain Onr] [CharZero Onr] [Algebra 𝒪 Onr]
-    (hOnr_complete : IsAdicComplete (Ideal.span {algebraMap 𝒪 Onr π}) Onr)
     (hOnr_max : (Ideal.span {algebraMap 𝒪 Onr π}).IsMaximal)
-    (hOnr_alg : ∀ x : Onr, ∃ p : Polynomial 𝒪, p.Monic ∧
-      Polynomial.aeval x p ∈ Ideal.span {algebraMap 𝒪 Onr π})
     (hOnr_closed : ∀ p : Polynomial Onr, p.Monic → 0 < p.natDegree →
       ∃ x : Onr, Polynomial.eval x p ∈ Ideal.span {algebraMap 𝒪 Onr π})
     (B : Type u) [CommRing B] [Algebra 𝒪 B] (B₀ : Type u) [CommRing B₀] [Algebra 𝒪 B₀]
     (p : B →ₐ[𝒪] B₀)
-    (hB : IsNilpotent (algebraMap 𝒪 B π)) (hB₀ : IsNilpotent (algebraMap 𝒪 B₀ π))
+    (hB : IsNilpotent (algebraMap 𝒪 B π))
     (hp : Function.Surjective p) (hsq : ∀ s t : B, p s = 0 → p t = 0 → s * t = 0)
     (ψ₀ : Onr →ₐ[𝒪] B₀) :
     ∃! ψ : Onr →ₐ[𝒪] B, p.comp ψ = ψ₀ :=
   IsDiscreteValuationRing.existsUnique_algHom_comp_eq_of_surjective_of_isNilpotent
-    𝒪 hdvr π hπ hcomplete hres hunr Onr hOnr_complete hOnr_max hOnr_alg hOnr_closed
-    B B₀ p hB hB₀ hp hsq ψ₀
+    𝒪 π hπ hres hunr Onr hOnr_max hOnr_closed B B₀ p hB hp hsq ψ₀
 
 /-- Higher-universe consumer in `Type 1`. -/
 private theorem exactSource_charP_type1
     {r : ℕ} [Fact r.Prime]
-    (𝒪 : Type 1) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪] (hdvr : IsDiscreteValuationRing 𝒪)
-    (π : 𝒪) (hπ : Irreducible π) (hcomplete : IsAdicComplete (Ideal.span {π}) 𝒪)
-    (hres : Nat.card (𝒪 ⧸ Ideal.span {π}) = r)
-    (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
+    (𝒪 : Type 1) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪]
+    (π : 𝒪) (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
     (Onr : Type 1) [CommRing Onr] [IsDomain Onr] [CharZero Onr] [Algebra 𝒪 Onr]
-    (hOnr_complete : IsAdicComplete (Ideal.span {algebraMap 𝒪 Onr π}) Onr)
     (hOnr_max : (Ideal.span {algebraMap 𝒪 Onr π}).IsMaximal)
-    (hOnr_alg : ∀ x : Onr, ∃ p : Polynomial 𝒪, p.Monic ∧
-      Polynomial.aeval x p ∈ Ideal.span {algebraMap 𝒪 Onr π})
     (hOnr_closed : ∀ p : Polynomial Onr, p.Monic → 0 < p.natDegree →
       ∃ x : Onr, Polynomial.eval x p ∈ Ideal.span {algebraMap 𝒪 Onr π}) :
     CharP (Onr ⧸ Ideal.span {algebraMap 𝒪 Onr π}) r ∧
       ∀ a : Onr ⧸ Ideal.span {algebraMap 𝒪 Onr π},
         ∃ b : Onr ⧸ Ideal.span {algebraMap 𝒪 Onr π}, b ^ r = a :=
   IsDiscreteValuationRing.charP_residue_and_forall_exists_pow_eq
-    𝒪 hdvr π hπ hcomplete hres hunr Onr hOnr_complete hOnr_max hOnr_alg hOnr_closed
+    𝒪 π hunr Onr hOnr_max hOnr_closed
 
 /-- Boundary example: without a nilpotence hypothesis, ring maps need not
 agree; evaluation at `0` and at `1` differ on `ℤ[X] → ℤ`. -/

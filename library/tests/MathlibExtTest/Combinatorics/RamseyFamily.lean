@@ -19,7 +19,7 @@ private theorem contains_true_isRamseyFamily : IsRamseyFamily {A : Set Bool | tr
 
 -- The singleton {false} excludes the principal ultrafilter at false even from the closure.
 example : (pure false : Ultrafilter Bool) ∉ closure (betaFamily {A : Set Bool | true ∈ A}) := by
-  rw [(isClosed_betaFamily contains_true_isRamseyFamily).closure_eq]
+  rw [(isClosed_betaFamily (F := {A : Set Bool | true ∈ A})).closure_eq]
   intro h
   exact Bool.noConfusion (h {false} (by simp))
 

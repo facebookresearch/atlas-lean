@@ -23,8 +23,22 @@ The Moran process is therefore a time-rescaled entropy-dissipating gradient flow
 ## Depends on
 
 - [Moran process as a stochastic matrix](../../../../moran-model/moran-matrix.md)
+- [Q-process kernel](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/kernel.md)
+- [Rescaled transient law](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/rescaled-law.md)
 
 ## Proof depends on
+
+- [Irreducibility of the Q-process kernel](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/kernel-is-irreducible.md)
+- [Stochasticity and stationary law](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/stationary.md)
+- [Uniqueness of the stationary law](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/stationary-unique.md)
+- [Micro-reversibility and detailed balance](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/detailed-balance-iff.md)
+- [Exponential evolution of weighted transient mass](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/weighted-mass-eq-exp.md)
+- [Normalization of the rescaled law](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/rescaled-law-probability.md)
+- [Forward equation for the rescaled law](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/has-deriv-at-rescaled-law.md)
+- Identification of the Q-process with conditioning on non-absorption.
+- Micro-reversibility of admissible chains with two absorbing states and tridiagonal core.
+- Maas's entropy gradient-flow theorem for finite irreducible reversible Markov chains.
+- Reconstruction of the absorbed components from the transient trajectory and initial data.
 
 ## Expansion
 

@@ -8,6 +8,13 @@ A classical binomial ring is a commutative ring $A$ with identity whose additive
 - [The binomial coefficient operation on a binomial structure](binomial-coefficient-operation.md)
 - [Vandermonde’s identity for commuting binomial arguments](vandermonde-for-commuting-elements.md)
 - [Unital homomorphisms preserve binomial coefficients](homomorphisms-preserve-binomial-operations.md)
+
+## The Frobenius criterion
+
+- [A shift changes falling factorials into rising factorials](factorial-shift.md)
+- [The Fermat polynomial takes integer values](fermat-polynomial.md)
+- [The prime exponent in a factorial from the digit sum](factorial-digit-sum.md)
+- [Prime congruences imply factorial divisibility](factorial-divisibility-from-prime-congruences.md)
 - [Identity Frobenius modulo every prime characterizes classical binomial rings](frobenius-criterion-for-binomial-rings.md)
 
 ## Integer-valued polynomials

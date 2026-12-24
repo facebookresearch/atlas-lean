@@ -2,7 +2,7 @@
 
 The least $n$ for which some two-dimensional subspace of $n$ qubits has
 [distance at least $2$](../distance-of-a-quantum-code/has-distance-at-least.md), equivalently
-[corrects one erasure](../distance-of-a-quantum-code/distance-d-code-corrects-d-minus-1-erasures.md) (any error on one
+[corrects one erasure](../distance-of-a-quantum-code/erasure-correction-from-distance.md) (any error on one
 known qubit), is $n = 4$. For $n = 4$ the span of
 
 $$|\bar 0\rangle = \tfrac{1}{\sqrt 2}(|0000\rangle + |1111\rangle), \qquad |\bar 1\rangle = \tfrac{1}{\sqrt 2}(|1001\rangle + |0110\rangle)$$
@@ -26,12 +26,12 @@ ready once both are linked under Proof depends on.
 ## Depends on
 
 - [Distance of a quantum code (lower bound)](../distance-of-a-quantum-code/has-distance-at-least.md)
-- [A code of distance $d$ corrects $d - 1$ erasures](../distance-of-a-quantum-code/distance-d-code-corrects-d-minus-1-erasures.md)
+- [A code of distance $d$ corrects $d - 1$ erasures](../distance-of-a-quantum-code/erasure-correction-from-distance.md)
 
 ## Proof depends on
 
 - [Necessity of the Knill–Laflamme conditions](../knill-laflamme-conditions/knill-laflamme-of-is-correctable.md)
-- [A code of distance $d$ corrects $d - 1$ erasures](../distance-of-a-quantum-code/distance-d-code-corrects-d-minus-1-erasures.md)
+- [A code of distance $d$ corrects $d - 1$ erasures](../distance-of-a-quantum-code/erasure-correction-from-distance.md)
 
 ## Background
 

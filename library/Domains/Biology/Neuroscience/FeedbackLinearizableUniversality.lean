@@ -318,6 +318,9 @@ memoryless feedback per equation. Its one-channel instance is the scalar theorem
 Solutions are classical on `[0, ∞)`, with right derivatives at zero; inputs are unrestricted
 functions for which such a target solution exists. No fading-memory hypothesis is needed.
 
+Neither `0 < k` nor separate smoothness hypotheses on `f` and `g` are needed beyond
+`IsFeedbackLinearizable k n f g`.
+
 Source: W. Maass, P. Joshi, E. D. Sontag, "Computational aspects of feedback in neural circuits",
 PLoS Computational Biology (2007), Theoretical Analysis, Theorem 1 and the bounded-feedback
 paragraph after it, and Methods, "Definition of feedback equivalence", "Definition of the class
@@ -326,9 +329,8 @@ S_n", and Corollary 3, https://doi.org/10.1371/journal.pcbi.0020165.
 Source: E. D. Sontag, Mathematical Control Theory, second edition (1998),
 Definition 5.3.1 and Lemma 5.3.5. -/
 public theorem universality_of_feedback_linearizable_circuits
-    (k : ℕ) (hk : 0 < k) (n : Fin k → ℕ) (hn : ∀ i, 0 < n i)
+    (k : ℕ) (n : Fin k → ℕ) (hn : ∀ i, 0 < n i)
     (f : State k n → State k n) (g : Fin k → State k n → State k n)
-    (hf : ContDiff ℝ ∞ f) (hg : ∀ i, ContDiff ℝ ∞ (g i))
     (hlinear : IsFeedbackLinearizable k n f g)
     (G : State k n → (Fin k → ℝ)) (hG : ContDiff ℝ ∞ G) :
     ∃ K : State k n × (Fin k → ℝ) → (Fin k → ℝ),
@@ -351,9 +353,6 @@ public theorem universality_of_feedback_linearizable_circuits
                 (∀ t, 0 ≤ t → ∀ i (j : Fin (n i)), |jet k n z t i j| ≤ c) →
                 ∀ t, 0 ≤ t → ∀ i, |K (x t, u t + u₀ t) i| ≤ B c
     := by
-  have _ := hk
-  have _ := hf
-  have _ := hg
   classical
   obtain ⟨T, α, β, hT, hTi, hα, hβ, _, hdrift, hinput⟩ := hlinear
   let K : State k n × (Fin k → ℝ) → (Fin k → ℝ) :=

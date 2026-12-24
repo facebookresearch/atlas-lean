@@ -280,7 +280,7 @@ lemma fkc_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (s q : ℝ) (hq : 1 ≤
     intro j
     have hNb : N j ≤ ((2 ^ d + 2) * (2 * d * d) : ℝ) * (4 * (agl_K j : ℝ) + 3) ^ (d - 1) := by
       simp only [hN]
-      have hJ := qp_Jset_card_le d (agl_K j) hd
+      have hJ := qp_Jset_card_le d (agl_K j)
       rw [show (2 * d * (qp_Jset d (agl_K j)).card
           + (2 ^ d + 1) * (2 * d * (qp_Jset d (agl_K j)).card))
           = (2 ^ d + 2) * (2 * d * (qp_Jset d (agl_K j)).card) by ring]

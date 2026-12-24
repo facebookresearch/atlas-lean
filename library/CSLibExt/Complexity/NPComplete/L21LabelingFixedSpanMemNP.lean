@@ -27,8 +27,7 @@ certificate we check that some integer lies strictly between the labels on each 
 that distinct neighbors of a vertex have different labels. Both tests use only comparisons
 and loops over framed lists; the possible intermediate integers form a fixed list.
 
-The argument works for every `K`. The lower bound `4` in `l21LabelingFixedSpan_mem_NP`
-comes from the NP-completeness statement, not the membership argument.
+The membership theorem `l21LabelingFixedSpan_mem_NP` holds for every natural number `K`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.L21LabelingFixedSpan
@@ -326,9 +325,9 @@ private theorem memNP (K : ℕ) : l21LabelingFixedSpanDec K ∈ Cslib.Complexity
       obtain ⟨cs, -, hc, he⟩ := (verify_iff K hx).mp hv
       exact check_sound hc he
 
-/-- **L(2,1)-LABELING WITH FIXED SPAN `K` belongs to NP for every fixed `K ≥ 4`.** A yes-instance
+/-- **L(2,1)-LABELING WITH FIXED SPAN `K` belongs to NP for every fixed `K : ℕ`.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem l21LabelingFixedSpan_mem_NP (K : ℕ) (_hK : 4 ≤ K) :
+public theorem l21LabelingFixedSpan_mem_NP (K : ℕ) :
     l21LabelingFixedSpanDec K ∈ Cslib.Complexity.NP :=
   memNP K
 

@@ -354,7 +354,7 @@ private theorem exists_nat_dvd_of_not_large {a b n : ℕ} (hb : 0 < b) (hba : b 
         (Nat.odd_iff.mpr (by omega)) hn0).2.2.1 ⟨β, hβ2, hnβ⟩
       rw [padicValInt_dvd_iff, hv]
       omega
-    · have heq := eq_sub_one_of_not_isLargeZsigmondyPrime hb hba hcop (by omega) hprim (H p)
+    · have heq := eq_sub_one_of_not_isLargeZsigmondyPrime hcop hprim (H p)
       refine ⟨?_, hsq fun h => H p ⟨hprim, Or.inl (h.trans hΦdvd)⟩⟩
       have : p = n + 1 := by
         have := hp.two_le

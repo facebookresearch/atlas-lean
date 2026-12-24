@@ -1,6 +1,10 @@
 # Lindley recursion
 
-- [Lindley's recursion and the maximum of the random walk](lindley-recursion-and-the-maximum-of-the-reversed-walk.md)
+- [Lindley workload started from zero](empty-start-lindley-workload.md)
+- [Running and all-time maxima of a walk](running-and-all-time-walk-maxima.md)
+- [Forward and reversed walk maxima have the same law](forward-and-reversed-walk-maxima-have-the-same-law.md)
+- [Finiteness of the walk supremum for service-minus-interarrival increments](finiteness-criterion-for-the-all-time-walk-maximum.md)
+- [Reversal identifies the finite-horizon workload law](finite-horizon-lindley-reversal-law.md)
 - [Stationary workload for stationary ergodic increments](loynes-stationary-workload-for-ergodic-increments.md)
 - [The supremum of the random walk is a stationary law of Lindley's recursion](stationary-law-of-the-lindley-recursion.md)
 - [Stationary waiting and queue-length averages in the M/G/1 queue](stationary-waiting-and-queue-length-averages.md)

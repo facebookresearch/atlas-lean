@@ -67,16 +67,10 @@ Encoding: the instance is decoded from a bitstring with the repository's canonic
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobsMemNP`.
 -/
-
-/-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted number of late
-jobs (`P2;S1|p_i=1|Σw_iU_i`) belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted twoMachineSingleServerUnitWeightedLateJobs_mem_NP :
-    twoMachineSingleServerUnitWeightedLateJobsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted
 number of late jobs (`P2;S1|p_i=1|Σw_iU_i`).** The reduction is polynomial-time and preserves the

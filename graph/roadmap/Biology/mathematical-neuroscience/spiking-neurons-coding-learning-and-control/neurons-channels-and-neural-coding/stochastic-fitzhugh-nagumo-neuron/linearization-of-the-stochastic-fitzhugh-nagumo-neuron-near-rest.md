@@ -27,6 +27,23 @@ For (ii), the difference $X_t-X_e-\bar X_t$ is driven only by the nonlinear rema
 ## Depends on
 
 - [The FitzHugh–Nagumo vector field](../../../fitzhugh-nagumo-model/field.md)
+- [Rest states](../../../fitzhugh-nagumo-model/is-equilibrium.md)
+- [The Jacobian](../../../fitzhugh-nagumo-model/jacobian.md) and [its action on displacements](../../../fitzhugh-nagumo-model/linearized-drift.md)
+- [Recovery-channel noise](../../../fitzhugh-nagumo-model/coeff.md)
+- [The drift remainder](../../../fitzhugh-nagumo-model/drift-remainder.md) and [its radius factor](../../../fitzhugh-nagumo-model/remainder-modulus.md)
+- [The Stratonovich integral](../../../../../Probability/stochastic-calculus/stochastic-differential-equations/ito-stratonovich-capstone/stratonovich-integral-for-continuous-semimartingales.md)
+
+## Proof depends on
+
+- [The drift decomposition at equilibrium](../../../fitzhugh-nagumo-model/field-eq-linearized-drift-add-remainder.md)
+- [The local Euclidean remainder bound](../../../fitzhugh-nagumo-model/norm-drift-remainder-le.md) and [vanishing of the radius factor](../../../fitzhugh-nagumo-model/tendsto-remainder-modulus.md)
+- [The translated noise coefficient](../../../fitzhugh-nagumo-model/coeff-add-sub.md)
+- Global well-posedness and the cocycle property for the Stratonovich system.
+- A random absorbing set and the pullback attractor criterion.
+- Exponential decay of the stable linear flow and the additive pathwise error bound up to exit.
+- Stopped mean-square estimates for multiplicative noise and for the approximation with frozen noise.
+- [Baxendale–Greenwood averaging for a noisy linear focus](../../single-neuron-dynamics-and-excitability/morris-lecar-subthreshold-dynamics/ornstein-uhlenbeck-modulated-rotation-near-the-stochastic-morris-lecar-rest-point.md)
+- The radial equation for the planar Ornstein–Uhlenbeck process.
 
 ## Sources
 

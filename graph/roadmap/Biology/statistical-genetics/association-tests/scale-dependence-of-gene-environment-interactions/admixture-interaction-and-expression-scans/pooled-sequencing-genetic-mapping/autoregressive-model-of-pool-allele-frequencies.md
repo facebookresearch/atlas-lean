@@ -21,16 +21,26 @@ and the Rauch–Tung–Striebel backward recursion gives the smoothed laws $x_i 
 - [Stationary distribution](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
 - [Reversible stochastic matrix](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-reversible.md)
 - [Kalman filter step](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/step.md): the filtering recursion of item 4
+- [Pool count transition](../../pool-transition.md)
+- [Forward moments](../../pool-filter.md)
+- [Backward moments](../../pool-smoother.md)
 
 ## Proof depends on
 
+- [Reversibility of the pool count chain](../../pool-transition-reversible.md)
+- [Gaussian switch counts](../../gaussian-switch.md)
+- [Stationary Gaussian law](../../gaussian-stationary.md)
+- [Binomial fraction moments](../../fraction-moments.md)
+- [Gaussian read fraction](../../gaussian-read.md)
+- [Scalar Kalman step](../../filter-step-eq.md)
 - [Detailed balance implies stationarity](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance-is-stationary.md): stationarity of $\mathrm{Bin}(N, \tfrac12)$
 - [Variance of an AR(1) step with equal input and output variances](../../../../../../Probability/point-processes/stationary-ar-1-variance/stationary-ar1-variance.md): the stationary variance $1/(4N)$
 - [The Kalman filter gives the conditional law given the whole observation history](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/kalman-filter-is-the-full-history-posterior.md): the filtered laws
+- [Linear-Gaussian conditioning](../../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-linear-add-of-indep-fun.md): the one-step backward conditional law. The full recursion also requires the fixed-interval smoothing identity for stochastic transitions and observation histories with missing blocks.
 
 ## Expansion
 
-Each of the $N x_i$ carriers of the first allele switches parental origin across the boundary with probability $r$, and likewise for the others, which gives the discrete transition. If the individuals' origins in block $i$ are independent fair coins, each still is after an independent flip with probability $r$, so $\mathrm{Bin}(N,\tfrac12)$ is stationary; each individual's origin is a reversible two-state chain, and so is the count. In the Gaussian version the stationary variance $V$ solves $V = (1-2r)^2 V + r(1-r)/N$, so $V = r(1-r)/(N(1 - (1-2r)^2)) = 1/(4N)$. The continuous model removes the $O(N^2 L)$ cost of forward–backward recursions over $N + 1$ discrete states, so inference time no longer depends on the pool size; Edwards and Gifford (MULTIPOOL) use the discrete chain for small pools and the Kalman version for large ones.
+The discrete model requires detailed balance for the count chain. The continuous model requires Gaussian stationarity, binomial fraction moments and the filtering and smoothing laws.
 
 ## Sources
 

@@ -108,7 +108,7 @@ theorem offline_value :
 /-- Greedy's bound applies to this input, and holds with equality. -/
 example : (∑ j, min (tight.budget j) (∑ t ∈ offline j, tight.bid t j)) / 2 ≤
     (run .truncated alwaysFirst tight.budget (List.ofFn tight.bid)).revenue :=
-  greedy_half_competitive tight (fun t j => by fin_cases t <;> fin_cases j <;> norm_num [tight])
+  greedy_half_competitive tight
     alwaysFirst alwaysFirst_greedy offline offline_disjoint
 
 example : (∑ j, min (tight.budget j) (∑ t ∈ offline j, tight.bid t j)) / 2 =

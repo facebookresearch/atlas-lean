@@ -26,7 +26,7 @@ example :
     rotationReflectionEquiv 3 (b₃ * a₃) = sr 1 ∧
     reflectionEquiv 3 (x₃ * y₃) = r 1 ∧
     reflectionEquiv 3 (y₃ * x₃) = r 2 := by
-  obtain ⟨ha, hb, hx, hy, _⟩ := presentations 3 (by decide)
+  obtain ⟨ha, hb, hx, hy, _⟩ := presentations 3
   refine ⟨?_, ?_, ?_, ?_⟩
   · calc
       _ = r 1 * sr 0 := by rw [map_mul, ha, hb]
@@ -40,13 +40,13 @@ example :
       _ = r 2 := congrArg r zero_sub_one_three
 
 example : a₃ ^ (1 : ℕ) ≠ a₃ ^ (2 : ℕ) := by
-  obtain ⟨_, _, _, _, hinj⟩ := presentations 3 (by decide)
+  obtain ⟨_, _, _, _, hinj⟩ := presentations 3
   intro h
   have hidx : (Sum.inl (1 : Fin 3) : Fin 3 ⊕ Fin 3) = Sum.inl 2 := hinj h
   exact (by decide : (Sum.inl (1 : Fin 3) : Fin 3 ⊕ Fin 3) ≠ Sum.inl 2) hidx
 
 example : a₃ ^ (1 : ℕ) ≠ a₃ ^ (2 : ℕ) * b₃ := by
-  obtain ⟨_, _, _, _, hinj⟩ := presentations 3 (by decide)
+  obtain ⟨_, _, _, _, hinj⟩ := presentations 3
   intro h
   have hidx : (Sum.inl (1 : Fin 3) : Fin 3 ⊕ Fin 3) = Sum.inr 2 := hinj h
   cases hidx

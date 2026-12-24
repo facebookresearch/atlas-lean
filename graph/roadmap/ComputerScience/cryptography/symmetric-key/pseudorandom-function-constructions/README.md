@@ -7,7 +7,6 @@
 - [Append Block](append-block.md)
 - [Extendable](extendable.md)
 - [Extendable prefix-free pseudorandom function](extendable-prefix-free-prf.md)
-- [Prefix-free pseudorandom function](prefix-free-pseudorandom-function.md)
 - [Pseudorandom coins derived from a pseudorandom function](pseudorandom-coins-from-a-prf.md)
 - [RAM model for several independent PRF keys](ram-model-for-several-independent-prf-keys/README.md)
 - [Several independent keys of a pseudorandom function](multi-key-prf-hybrid.md)

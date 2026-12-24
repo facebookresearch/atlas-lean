@@ -7,7 +7,7 @@ $$
 x\,u''(x)+2u'(x)+u(x)=0 \quad \text{for all } x>0.
 $$
 
-If $u(x) \ne 0$ for some $x>0$, then $u$ has infinitely many zeros in $(1,\infty)$.
+Then $u$ has infinitely many zeros in $(1,\infty)$ (MA-ProofBench assumes $u(x) \ne 0$ for some $x > 0$; allowing the identically zero solution is derived here).
 
 ## Sources
 

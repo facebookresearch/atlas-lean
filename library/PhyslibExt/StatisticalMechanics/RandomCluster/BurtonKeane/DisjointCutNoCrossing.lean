@@ -103,13 +103,6 @@ lemma bc8_disjoint_of_cut_ne {ω : ConfigSpace (Sym2 (Site d))} {x y : Site d}
 
 /-! ## B. No crossing -/
 
-lemma bc8_cut_no_crossing_of_disconnected {ω : ConfigSpace (Sym2 (Site d))} {x y : Site d}
-    (h : ¬ Connected d (removeSite 0 ω) x y) :
-    ∀ ⦃u : Site d⦄, u ∈ cluster d (removeSite 0 ω) x →
-      ∀ ⦃v : Site d⦄, v ∈ cluster d (removeSite 0 ω) y →
-        ¬ IsOpenEdge d (removeSite 0 ω) u v :=
-  bc7_cut_no_crossing (bc8_cut_ne_iff_disconnected.mpr h)
-
 /-- The cut clusters of `x` and `y` differ iff `x` and `y` are disconnected iff the clusters are
 disjoint, and no open edge joins them when they differ. -/
 def bc8_NoCrossing (ω : ConfigSpace (Sym2 (Site d))) (x y : Site d) : Prop :=

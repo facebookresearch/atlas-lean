@@ -20,7 +20,6 @@ intersection graphs of paths on a grid", Journal of Graph Algorithms and Applica
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.GraphColoringBZeroVPGDefs
 
@@ -59,23 +58,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states membership in `Cslib.Complexity.NP`, one half of NP-completeness described in
+`WantedExt/README.md`.
 -/
 
 /-- **GRAPH K-COLORABILITY ON B₀-VPG GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted graphColoringBZeroVPG_mem_NP :
     graphColoringBZeroVPGDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to GRAPH K-COLORABILITY ON B₀-VPG GRAPHS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Asinowski, Cohen,
-Golumbic, Limouzy, Lipshteyn, and Stern (2012), Theorem 8. -/
-public theorem_wanted satDec_polyManyOneRed_graphColoringBZeroVPG :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec graphColoringBZeroVPGDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphColoringBZeroVPG

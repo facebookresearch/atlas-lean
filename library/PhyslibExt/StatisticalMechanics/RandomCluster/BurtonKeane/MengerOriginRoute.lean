@@ -90,11 +90,6 @@ lemma bc20_mapWalk_support (d m : ℕ) (ω : ConfigSpace (Sym2 (Site d)))
       = (p.support).map (Embedding.induce (G := openSubgraph d ω) (box d m)).toHom :=
   Walk.support_map _ _
 
-lemma bc20_connected_of_boxWalk (d m : ℕ) (ω : ConfigSpace (Sym2 (Site d)))
-    {u v : box d m} (p : (bc20_boxGraph d m ω).Walk u v) :
-    Connected d ω (u : Site d) (v : Site d) :=
-  (bc20_mapWalk d m ω p).reachable
-
 lemma bc20_boxWalk_support_mem_box (d m : ℕ) (ω : ConfigSpace (Sym2 (Site d)))
     {u v : box d m} (p : (bc20_boxGraph d m ω).Walk u v) :
     ∀ z ∈ (bc20_mapWalk d m ω p).support, z ∈ box d m := by

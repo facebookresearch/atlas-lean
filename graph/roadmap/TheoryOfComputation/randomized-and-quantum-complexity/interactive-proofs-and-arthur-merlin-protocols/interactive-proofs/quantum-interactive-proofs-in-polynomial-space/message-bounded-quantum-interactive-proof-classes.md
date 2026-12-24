@@ -4,8 +4,9 @@ For a polynomially bounded $m(n)$ and $0 \le s < c \le 1$, a promise problem $(L
 
 ## Depends on
 
-- [Quantum interactive proofs (QIP) and IP subset QIP](../../../quantum-complexity-classes-and-hamiltonians/quantum-interactive-proofs-and-ip-subset-qip.md)
 - [Quantum interaction semantics](../../../quantum-complexity-classes-and-hamiltonians/quantum-interaction-semantics.md)
+- [Polynomial-time computable functions](../../../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [Quantum channel](../../../../../QuantumInformation/quantum-operations/quantum-channel.md)
 
 ## Sources
 

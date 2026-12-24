@@ -57,7 +57,8 @@ theorem buyerPot_nonneg_all (r : ℝ → ℝ) {p : ℝ} (hp : 0 ≤ p) : 0 ≤ b
 
 /-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < ub`, `lam > 0`,
 `(valueLaw r).real (Iio p) < 1` on `(0, ub)`, `odds r p = p / lam` on `(0, v]`, `p / (1 + odds r
-p) < v / (1 + v / lam)` for `p ∈ (v, ub)`, `D > 0`, and `D ≤ buyerPotC r v q` for all `q < ub`:
+p) < v / (1 + v / lam)` for `p ∈ (v, ub)`, and `D ≤ buyerPotC r v q` for all `q < ub` (for any
+real `D`; dropping `D > 0` is derived here):
 we have `sellQuantile r v < 1`, `0 < exp (-D) * lam - (1 - exp (-D))`, `0 < exp (-D) * p - (1 -
 exp (-D)) * odds r p` on `(0, ub)`, and `D ≤ buyerPot r q` on `[v, ub)`. -/
 theorem share_consequences {r : ℝ → ℝ} {lam v ub D : ℝ}
@@ -66,7 +67,7 @@ theorem share_consequences {r : ℝ → ℝ} {lam v ub D : ℝ}
     (hF : ∀ p ∈ Ioo 0 ub, (valueLaw r).real (Iio p) < 1)
     (hlin : ∀ p ∈ Ioc 0 v, odds r p = p / lam)
     (hrev : ∀ p ∈ Ioo v ub, p / (1 + odds r p) < v / (1 + v / lam))
-    (_hDpos : 0 < D) (hshare_sel : ∀ q, q < ub → D ≤ buyerPotC r v q) :
+    (hshare_sel : ∀ q, q < ub → D ≤ buyerPotC r v q) :
     sellQuantile r v < 1 ∧ 0 < Real.exp (-D) * lam - (1 - Real.exp (-D)) ∧
       (∀ p ∈ Ioo 0 ub, 0 < Real.exp (-D) * p - (1 - Real.exp (-D)) * odds r p) ∧
       ∀ q ∈ Ico v ub, D ≤ buyerPot r q := by
@@ -121,7 +122,7 @@ theorem buyerPot_share_Ioc {r : ℝ → ℝ} {lam v ub D : ℝ}
     (hDpos : 0 < D) (hshare_sel : ∀ q, q < ub → D ≤ buyerPotC r v q) {p : ℝ}
     (hp : p ∈ Ioc 0 ub) : buyerPot (diminishCurve r D ub) p = buyerPot r p - D := by
   obtain ⟨hsv1, hl, hpot, hselq⟩ :=
-    share_consequences hr hc hr0 hv1 hvub hlam hF hlin hrev hDpos hshare_sel
+    share_consequences hr hc hr0 hv1 hvub hlam hF hlin hrev hshare_sel
   exact buyerPot_diminishCurve_Ioc hr hc hr0 hv1 hvub hlam hl hF hlin hpot hDpos.le hsv1 hselq hp
 
 /-! ### The zero-share identity and the `γ` ordering -/
@@ -289,7 +290,7 @@ theorem innerPass {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs γ
   · -- positive share
     have hγlt : γ (k + 1) < γ k := gamma_lt_of_pos hk1 hk1' (hRstep k hk) hdk
     have hsv1 := (share_consequences (hr k hk) (hc k hk) (hr0 k hk) (hv1 k hk) (hvub k hk)
-      (hlam k hk) (hF k hk) (hlin k hk) (hrev k hk) hdk (hsel k hk hdk)).1
+      (hlam k hk) (hF k hk) (hlin k hk) (hrev k hk) (hsel k hk hdk)).1
     have hubγ' : ub ≤ γ (k + 1) := by
       have hsl := hslackAll ub ⟨(hvub k hk).le, le_rfl⟩
       rw [← buyerPot_eq'] at hsl

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/stochastic-ratio-dependent-predator-prey-diffusion/sfe-factor.md"}], "id": "af_e926f0604993c8da05131df6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.RatioDependentPredatorPrey.sfeFactor"}}]}

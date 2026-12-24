@@ -13,10 +13,10 @@ Statements from Sela Fried, "Proofs of Ten Conjectures From the OEIS", *Journal 
 Sequences* 29 (2026), Article 26.1.8
 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.html>).
 
-Stated: Theorem 5 (arithmetic progressions of `[n]`), Theorem 6 (digit insertion and the digit sum),
-Lemmas 9-11 and Theorem 12 (the ceiling of `cot (π / (2m))`), Theorem 14 and Corollary 15
-(cevians), and Theorem 16 and Corollaries 17 and 21 (intersections and regions in the two-fan
-construction). Theorems 18 and 20 and Corollary 19 stay blocked (see the source audit table).
+The two remaining targets are Theorem 14 and Corollary 15 on regions cut by cevians and their
+intersection points. The imports include the intersection counts for two fans (Theorem 16 and
+Corollary 17) and the region count for two equal fans (Corollary 21). Theorems 18 and 20 and
+Corollary 19 stay blocked (see the source audit table).
 
 Proved in `MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity`, which this
 module imports: Lemma 1 (`fried_alternating_binomial_identity`) and Theorem 2
@@ -52,6 +52,7 @@ public import MathlibExt.Combinatorics.Enumerative.RepeatingDecimalRatio
 public import MathlibExt.Combinatorics.Enumerative.TriangularNearSquareBeattySqrtTwo
 public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour
 public import MathlibExt.NumberTheory.Digits.DecimalDigitInsertion
+public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesTwoFanRegionCountDiag
 public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersections
 public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersectionsDiag
 
@@ -97,30 +98,6 @@ public theorem_wanted cevian_max_regions_intersection_count (A B C : ℝ × ℝ)
     ∀ c : Fin n → Set (ℝ × ℝ), (∀ i, IsCevian (c i)) →
       Nat.card (ConnectedComponents ↥(interior T \ ⋃ i, c i)) = ⌈((n + 1) * (n + 2) : ℚ) / 3⌉₊ →
         {X | X ∈ interior T ∧ ∃ i j, i ≠ j ∧ X ∈ c i ∧ X ∈ c j}.ncard = n ^ 2 / 3
-
-/-- **Blomberg's conjecture on regions cut out by two equal fans.** Let $n \ge 3$, $P = (-1, 0)$
-and $Q = (1, 0)$. From $P$ draw the $n$ closed rays at angles $\pi - 2\pi s/n$ for $0 \le s < n$,
-and from $Q$ the $n$ closed rays at angles $2\pi t/n$ for $0 \le t < n$, and let $U$ be the union
-of these rays. Then there is a real $R_0$ such that for every real $R \ge R_0$, if $K_R$ is the
-convex hull of the points of $U$ on the circle $x^2 + y^2 = R^2$, the interior of $K_R$ minus $U$
-has $(n^2 + 8n - 5)/4$ connected components for odd $n$ and $(n^2 + 2n)/4$ for even $n$
-(A338041).
-
-The points lie on the circle, so $K_R$ is the polygon joining consecutive points, and the
-connected components are the regions into which the rays cut it.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Corollary 21 (`jis-2026-26.1.8-cor-21`). -/
-public theorem_wanted two_fan_region_count_diag (n : ℕ) (hn : 3 ≤ n) :
-    let rayP : ℕ → Set (ℝ × ℝ) := fun s => {X | ∃ r : ℝ, 0 ≤ r ∧
-      X = (-1 + r * Real.cos (Real.pi - 2 * Real.pi * s / n), r * Real.sin (Real.pi - 2 * Real.pi * s / n))}
-    let rayQ : ℕ → Set (ℝ × ℝ) := fun t => {X | ∃ r : ℝ, 0 ≤ r ∧
-      X = (1 + r * Real.cos (2 * Real.pi * t / n), r * Real.sin (2 * Real.pi * t / n))}
-    let rays : Set (ℝ × ℝ) := (⋃ s ∈ Finset.range n, rayP s) ∪ ⋃ t ∈ Finset.range n, rayQ t
-    ∃ R₀ : ℝ, ∀ R ≥ R₀,
-      (Nat.card (ConnectedComponents
-          ↥(interior (convexHull ℝ {X | X.1 ^ 2 + X.2 ^ 2 = R ^ 2 ∧ X ∈ rays}) \ rays)) : ℚ) =
-        if Odd n then ((n : ℚ) ^ 2 + 8 * n - 5) / 4 else ((n : ℚ) ^ 2 + 2 * n) / 4
 
 end
 

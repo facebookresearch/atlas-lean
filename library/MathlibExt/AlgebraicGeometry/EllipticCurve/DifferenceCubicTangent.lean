@@ -38,7 +38,7 @@ Source: posed as an exercise in F. Lemmermeyer,
 [*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1 (not read; unverified), via the tangent
 at $(2,1)$. The general factorization and coordinates are derived here. -/
 public theorem difference_cubic_tangent_third_point {K : Type*} [Field K]
-    (r s : K) (_hN : r ^ 3 - s ^ 3 ≠ 0) (hD : r ^ 3 + s ^ 3 ≠ 0) :
+    (r s : K) (hD : r ^ 3 + s ^ 3 ≠ 0) :
     let N := r^3-s^3
     let D := r^3+s^3
     let T := -3*r*s/D

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 
--- Author: @toskua, Avocado
+-- Author: @toskua
 import MathlibExt.CategoryTheory.Enriched.FreeEvaluation
 
 set_option autoImplicit false

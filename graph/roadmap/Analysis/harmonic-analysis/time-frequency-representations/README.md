@@ -5,6 +5,7 @@ Translation and modulation operators on $L^2(\mathbb{R}^d)$, the Heisenberg comm
 - [Plancherel inner-product identity on $L^2$](plancherel-inner-product-identity.md)
 - [$L^2$ Fourier transforms as limits of integrals over balls](l2-fourier-transforms-as-limits-of-integrals-over-balls.md)
 - [Fourier transform of a Gaussian on a real inner product space](gaussian-fourier-transform.md)
+- [Signature phase in the transform of a quadratic chirp](signature-phase-in-the-transform-of-a-quadratic-chirp.md)
 - [Translation, modulation, and time-frequency shift operators](time-frequency-shift-operators.md)
 - [Heisenberg commutation relations and Fourier intertwining](heisenberg-commutation-relations.md)
 - [Short-Time Fourier Transform](short-time-fourier-transform.md)

@@ -21,9 +21,8 @@ open MathlibExt.Economics.Macro.KeynesianCross
 expenditure `100`, equilibrium output `200`. Prove by applying `keynesianCross_solution`. -/
 theorem keynesianCross_example {Y : ℝ} (h : IsKeynesianEquilibrium (1 / 2) 100 Y) :
     Y = 200 := by
-  have hc : (0 : ℝ) ≤ 1 / 2 := by norm_num
   have hc1 : (1 / 2 : ℝ) < 1 := by norm_num
-  have hsol := keynesianCross_solution hc hc1 h
+  have hsol := keynesianCross_solution hc1 h
   norm_num at hsol
   exact hsol
 
@@ -34,9 +33,8 @@ theorem keynesianCross_multiplier_example {Y₁ Y₂ : ℝ}
     (h₁ : IsKeynesianEquilibrium (1 / 2) 100 Y₁)
     (h₂ : IsKeynesianEquilibrium (1 / 2) 120 Y₂) :
     Y₂ - Y₁ = 40 := by
-  have hc : (0 : ℝ) ≤ 1 / 2 := by norm_num
   have hc1 : (1 / 2 : ℝ) < 1 := by norm_num
-  have hmul := keynesianCross_multiplier hc hc1 h₁ h₂
+  have hmul := keynesianCross_multiplier hc1 h₁ h₂
   norm_num at hmul
   exact hmul
 

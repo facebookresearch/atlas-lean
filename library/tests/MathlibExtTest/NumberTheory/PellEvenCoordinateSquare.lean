@@ -13,5 +13,5 @@ import MathlibExt.NumberTheory.PellEvenCoordinateSquare
 open MetaMathlibExt
 
 example : ∃ a b : ℕ, 0<a ∧ 0<b ∧ a^2=1+3*b^2 ∧ 7=a^2+3*b^2 ∧ 4=2*a*b :=
-  (pell_even_coordinate_square_iff (by decide : Nat.Prime 3) (by decide) (by decide)
+  (pell_even_coordinate_square_iff (by decide : Nat.Prime 3) (by decide)
     (by decide) (by decide)).mp ⟨2,rfl⟩

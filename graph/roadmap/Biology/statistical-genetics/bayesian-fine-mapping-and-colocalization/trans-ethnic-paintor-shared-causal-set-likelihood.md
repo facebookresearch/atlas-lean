@@ -1,6 +1,6 @@
 # Trans-ethnic fine-mapping with a shared causal set and a logistic annotation prior
 
-For populations $p = 1, \dots, P$ and a locus of $M$ SNPs, let $Z_p \in \mathbb{R}^M$ be the marginal association Z-scores, $\Sigma_p$ the population-specific LD (Pearson correlation) matrix, assumed positive definite, and $\lambda_p \in \mathbb{R}^M$ the non-centrality parameters (NCPs) of the SNPs if causal, $\lambda_{pj} = \beta_{pj}\sqrt{\operatorname{Var}(G_{pj}) N_p}/\sigma_e$. Let $C \in \{0,1\}^M$ indicate the causal SNPs and $A_j$ a vector of functional annotations of SNP $j$.
+For populations $p = 1, \dots, P$ and a locus of $M$ SNPs, let $Z_p \in \mathbb{R}^M$ be the marginal association Z-scores, $\Sigma_p$ a positive-definite population-specific symmetric matrix (unit diagonal is not required), and $\lambda_p \in \mathbb{R}^M$ the non-centrality parameters (NCPs) of the SNPs if causal, $\lambda_{pj} = \beta_{pj}\sqrt{\operatorname{Var}(G_{pj}) N_p}/\sigma_e$. Let $C \in \{0,1\}^M$ indicate the causal SNPs and $A_j$ a vector of functional annotations of SNP $j$.
 
 **Model.**
 
@@ -21,6 +21,8 @@ The mean $\Sigma_p(\lambda_p \circ C)$ is the LD-induced NCP: a tag SNP $j$ inhe
 Statement prerequisites:
 
 - [Posterior inclusion probability](pip.md)
+
+Kichaev and Pasaniuc (2015) assume unit-diagonal LD correlation matrices; the statement for arbitrary positive-definite matrices $\Sigma_p$ is derived here.
 
 ## Sources
 

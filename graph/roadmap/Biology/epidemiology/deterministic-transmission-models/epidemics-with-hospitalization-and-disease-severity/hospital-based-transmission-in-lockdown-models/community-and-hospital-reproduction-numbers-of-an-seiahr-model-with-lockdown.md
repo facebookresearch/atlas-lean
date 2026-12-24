@@ -34,12 +34,6 @@ In the next-generation construction the infected compartments are $(E,I_S,I_A,H)
 
 The statements are the positivity proposition and boundedness lemma, the DFE stability lemma and theorem, and the endemic-equilibrium theorem of the source's supplementary analysis, together with its main-text $\mathcal R_0$ decomposition.
 
-## Proof depends on
-
-- [Threshold theorem, stability half, conditional decay form](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/global-solution-decay-of-r0-lt-one.md)
-- [Threshold theorem, instability half, spectral form](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-jacobian-of-one-lt-r0.md)
-- [Lyapunov's indirect method, instability](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
-
 ## Sources
 
 - T. Sardar, S. Rana, "Effective lockdown and role of hospital-based COVID-19 transmission in some Indian states: An outbreak risk analysis", arXiv:2005.01149 (2020). <https://doi.org/10.48550/arXiv.2005.01149>

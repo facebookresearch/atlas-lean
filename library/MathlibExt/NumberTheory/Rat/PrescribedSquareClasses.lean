@@ -29,9 +29,8 @@ The proof follows the source: put `y = ± ∏_{p ∈ S} p^{v_p(x_p)}`, so that `
 larger than every prime of `S`, and take `q = p₀ y`. A unit of `ℤ_p` congruent to `1` modulo
 `p^{e_p}` is a square (Hensel's lemma), which gives the square classes.
 
-Source: A. V. Sutherland, *Introduction to Arithmetic Geometry*, MIT 18.782 (Fall 2013),
-Lecture 11, Lemma 11.11 (statement on p. 3, proof on p. 4),
-<https://math.mit.edu/classes/18.782/2013fa/LectureNotes11.pdf>.
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, Lemma 11.11,
+statement on p. 3, proof on p. 4)][sutherland2013ag-lec11].
 -/
 
 namespace Rat.Place
@@ -93,8 +92,8 @@ that, for every `v ∈ S`, the image of `q` in `ℚ_v` equals `x v * y ^ 2` for 
 (that is, `q ∈ x_v ℚ_v^{×2}`), and `|q|_p = 1` for every prime `p ≠ p₀` whose finite place is
 not in `S`.
 
-Source: A. V. Sutherland, MIT 18.782 (Fall 2013), Lecture 11, Lemma 11.11 (p. 3) and its proof
-(p. 4), <https://math.mit.edu/classes/18.782/2013fa/LectureNotes11.pdf>. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, Lemma 11.11,
+p. 3, and its proof, p. 4)][sutherland2013ag-lec11]. -/
 theorem exists_mem_squareClass (S : Finset Place) (x : (v : S) → (CompletedField v.1)ˣ) :
     ∃ (q : ℚ) (p₀ : Nat.Primes), q ≠ 0 ∧ Place.finite p₀ ∉ S ∧
       (∀ v : S, ∃ y : CompletedField v.1, embedding v.1 q = x v * y ^ 2) ∧

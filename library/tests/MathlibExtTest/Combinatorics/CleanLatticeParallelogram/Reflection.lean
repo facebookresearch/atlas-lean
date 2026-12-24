@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Mathlib.LinearAlgebra.Basis.Fin
 import MathlibExt.Combinatorics.CleanLatticeParallelogram.Reflection
 
 /-! # Point reflection on the shared antidiagonal of the unit square -/
@@ -21,10 +20,6 @@ example :
       interior (latticeParallelogram (1, 0) (0, 1)) := by
   let u : ℝ × ℝ := (1, 0)
   let v : ℝ × ℝ := (0, 1)
-  have huv : LinearIndependent ℝ ![u, v] := by
-    convert (Module.Basis.finTwoProd ℝ).linearIndependent using 1
-    ext i : 1
-    fin_cases i <;> simp [u, v]
   have htriangle : ((1 / 4, 3 / 4) : ℝ × ℝ) ∈ convexHull ℝ {0, u, v} := by
     have hu := subset_convexHull ℝ {0, u, v} (by simp : u ∈ _)
     have hv := subset_convexHull ℝ {0, u, v} (by simp : v ∈ _)
@@ -37,5 +32,5 @@ example :
     · rintro ⟨x, y⟩ ⟨hx, hy⟩
       exact ⟨x, y, hx.1.le, hx.2.le, hy.1.le, hy.2.le, by simp [u, v]⟩
     · norm_num [Set.mem_prod, Set.mem_Ioo]
-  have h := (antidiagonal_triangle_bijOn huv).mapsTo ⟨htriangle, hinterior⟩
+  have h := (antidiagonal_triangle_bijOn (u := u) (v := v)).mapsTo ⟨htriangle, hinterior⟩
   convert h using 1 <;> norm_num [u, v]

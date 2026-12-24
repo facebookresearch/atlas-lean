@@ -457,10 +457,6 @@ theorem jce_empty_closedContour :
   rw [Nat.even_iff, Finset.card_filter, Fin.sum_univ_four]
   simp only [Finset.mem_coe, Finset.notMem_empty, ite_false, add_zero]
 
-theorem jce_empty_closedEven :
-    wcl_ClosedEven (jce_edgeFlip (∅ : Finset (Sym2 (Site 2)))) :=
-  jce_edgeFlip_closedEven jce_horizStepResidue_holds ∅ jce_empty_closedContour
-
 theorem jce_singleEdge_not_closedContour :
     ¬ jce_ClosedContour
       (({s(![(0:ℤ), 0], ![1, 0])} : Finset (Sym2 (Site 2))) : Set (Sym2 (Site 2))) := by

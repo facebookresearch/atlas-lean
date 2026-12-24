@@ -21,12 +21,6 @@ $\mathcal{M} \otimes \mathcal{P}_0$, which the prover on $\mathcal{P}_0$ applies
 probability of every prover. Over this fixed dimension the prover's unitaries form a compact set on which the acceptance probability
 is continuous, so the supremum is attained.
 
-## Expansion
-
-A good expansion adds a page for each pending prerequisite below.
-
-- Proof prerequisite: Stinespring dilation of a channel between finite-dimensional spaces, with an environment of finite dimension.
-
 ## Depends on
 
 - [Quantum interaction semantics](quantum-interaction-semantics.md)
@@ -34,6 +28,7 @@ A good expansion adds a page for each pending prerequisite below.
 ## Proof depends on
 
 - [Purification and unitary equivalence of purifications](../../../QuantumInformation/quantum-foundations/purification-and-unitary-equivalence-of-purifications.md)
+- [Finite-dimensional Stinespring dilation of a quantum channel](../../../Analysis/operator-algebras/completely-positive-maps-and-kraus-families/finite-dimensional-stinespring-dilation.md)
 
 ## Sources
 

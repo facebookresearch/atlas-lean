@@ -788,13 +788,12 @@ end IsoInv
 end CerednikDrinfeld.FormalOmega.QuadrupleUnique
 
 open CerednikDrinfeld.FormalOmega.QuadrupleUniqueAux in
-set_option linter.unusedVariables false in
 /-- Two Drinfeld quadruples of the same Deligne datum with the same lattices `N₀` and `N₁` at
 every point are isomorphic. -/
 theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.IsQuadrupleOf.isIsomorphic_of_N_eq
     {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K]
-    [Algebra 𝒪 K] {π : 𝒪} (hπ : Irreducible π)
-    {B : Type} [CommRing B] [Algebra 𝒪 B] (hB : IsNilpotent (algebraMap 𝒪 B π))
+    [Algebra 𝒪 K] {π : 𝒪}
+    {B : Type} [CommRing B] [Algebra 𝒪 B]
     {Q : DrinfeldDatum (K := K) π B} {d : DeligneDatum (K := K) π B} (h : Q.IsQuadrupleOf d)
     (Q' : DrinfeldDatum (K := K) π B) (h' : Q'.IsQuadrupleOf d)
     (h₀ : ∀ x : PrimeSpectrum B, Q.N₀ x = Q'.N₀ x)
@@ -877,7 +876,7 @@ theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.IsQuadrupleOf.isQuadrupleOf_i
     (Q' : DrinfeldDatum (K := K) π B) : Q'.IsQuadrupleOf d ↔ Q'.IsIsomorphic Q := by
   constructor
   · intro h'
-    exact DrinfeldDatum.IsQuadrupleOf.isIsomorphic_of_N_eq hπ hB h Q' h'
+    exact DrinfeldDatum.IsQuadrupleOf.isIsomorphic_of_N_eq h Q' h'
       (fun x => (DrinfeldDatum.IsQuadrupleOf.N_eq_of_isQuadrupleOf hπ hB h Q' h' x).1)
       (fun x => (DrinfeldDatum.IsQuadrupleOf.N_eq_of_isQuadrupleOf hπ hB h Q' h' x).2)
   · rintro ⟨e⟩

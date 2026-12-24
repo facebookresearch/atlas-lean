@@ -188,13 +188,6 @@ lemma numClusters_wired_sandwich {V : Type*} [Fintype V] [DecidableEq V]
   ⟨numClustersWired_le_numClustersFree G bdry ω,
     numClustersFree_le_numClustersWired_add G bdry ω⟩
 
-lemma box_numClusters_wired_sandwich (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVerts d n))) :
-    numClustersWired (boxGraph d n) (boxBoundary d n) ω ≤ numClustersFree (boxGraph d n) ω
-      ∧ numClustersFree (boxGraph d n) ω
-          ≤ numClustersWired (boxGraph d n) (boxBoundary d n) ω
-              + (Finset.univ.filter (boxBoundary d n)).card :=
-  numClusters_wired_sandwich (boxGraph d n) (boxBoundary d n) ω
-
 end FK
 
 end StatMech

@@ -27,16 +27,12 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilitySegmentIntersectionDefs
 public import WantedExt.Complexity.NPComplete.SegmentIntersectionCliqueWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeColorabilitySegmentIntersection
-
-open SegmentIntersectionClique (Seg toPoint segPoints)
 
 /-!
 # GRAPH 3-COLORABILITY of segment intersection graphs is NP-complete
@@ -68,42 +64,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT. The definitions are in
+`CSLibExt.Complexity.NPComplete.ThreeColorabilitySegmentIntersectionDefs`, and membership in NP is
+proved in `CSLibExt.Complexity.NPComplete.ThreeColorabilitySegmentIntersectionMemNP`.
 -/
-
-/-- An instance: the list of segments. -/
-abbrev ThreeColorabilitySegmentIntersectionInstance := List Seg
-
-/-- The intersection graph of the segments: `SegmentIntersectionClique.Graph`, whose bound
-component (here `0`) does not affect the graph. -/
-def Graph (i : ThreeColorabilitySegmentIntersectionInstance) : SimpleGraph (Fin i.length) :=
-  SegmentIntersectionClique.Graph (i, 0)
-
-/-- Well-formedness of an instance: every segment has distinct endpoints, and the segments are
-pairwise distinct as point sets. -/
-def WellFormed (i : ThreeColorabilitySegmentIntersectionInstance) : Prop :=
-  (∀ σ ∈ i, toPoint σ.1 ≠ toPoint σ.2) ∧ (i.map segPoints).Nodup
-
-/-- The intersection graph of the segments is `3`-colorable. -/
-def ThreeColorabilitySegmentIntersectionFeasible
-    (i : ThreeColorabilitySegmentIntersectionInstance) : Prop :=
-  (Graph i).Colorable 3
-
-open Classical in
-/-- GRAPH 3-COLORABILITY of segment intersection graphs as a decision problem over bitstrings. -/
-noncomputable def threeColorabilitySegmentIntersectionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ThreeColorabilitySegmentIntersectionInstance) x with
-  | some i => decide (WellFormed i ∧ ThreeColorabilitySegmentIntersectionFeasible i)
-  | none => false
-
-/-- **GRAPH 3-COLORABILITY of segment intersection graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted threeColorabilitySegmentIntersection_mem_NP :
-    threeColorabilitySegmentIntersectionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to GRAPH 3-COLORABILITY of segment intersection graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.

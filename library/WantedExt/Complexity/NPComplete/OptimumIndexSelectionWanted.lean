@@ -44,7 +44,7 @@ an indexing set is a `Finset (Fin k)`.
 Comer proves OISP NP-complete (Theorem 1) by a reduction from 3-SAT whose files take only the
 values `0` and `1` ("the result is strong in that it applies even if the attribute values are
 restricted to the binary range"); the files here are unrestricted. For binary files the problem
-is MINIMUM TEST SET (`MinimumTestSetWanted`) with the records as the elements and the attributes
+is MINIMUM TEST SET (`MinimumTestSetDefs`) with the records as the elements and the attributes
 as the tests; with more than two values an attribute is one test that separates every pair of
 records with different values. Membership in NP: the indexing set is the certificate.
 

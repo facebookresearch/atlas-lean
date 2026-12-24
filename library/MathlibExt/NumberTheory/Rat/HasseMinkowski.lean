@@ -144,9 +144,9 @@ $x \neq 0$ in $\mathbb{Q}_p^n$ for every prime $p$.
 
 The coefficients may be $0$, and $n$ may be $0$ (then no side holds).
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, Lecture
-11, Theorem 11.12 and its proof, pp. 4–5, for diagonal forms, to which the proof there first
-reduces, <https://math.mit.edu/classes/18.782/2013fa/LectureNotes11.pdf>. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, Theorem 11.12
+and its proof, pp. 4–5)][sutherland2013ag-lec11], for diagonal forms, to which the proof there
+first reduces. -/
 theorem exists_diagonal_eq_zero_iff_forall_local {n : ℕ} (a : Fin n → ℚ) :
     (∃ x : Fin n → ℚ, x ≠ 0 ∧ ∑ i, a i * x i ^ 2 = 0) ↔
       (∃ x : Fin n → ℝ, x ≠ 0 ∧ ∑ i, (a i : ℝ) * x i ^ 2 = 0) ∧
@@ -382,9 +382,8 @@ The proof diagonalizes the form over $\mathbb{Q}$ (`QuadraticForm.equivalent_wei
 carries the change of variables to $\mathbb{R}$ and each $\mathbb{Q}_p$, and applies
 `Rat.exists_diagonal_eq_zero_iff_forall_local`.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, Lecture
-11, Theorem 11.12 and its proof, pp. 4–5, which first reduces to diagonal forms,
-<https://math.mit.edu/classes/18.782/2013fa/LectureNotes11.pdf>. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, Theorem 11.12
+and its proof, pp. 4–5)][sutherland2013ag-lec11], which first reduces to diagonal forms. -/
 theorem exists_quadratic_eq_zero_iff_forall_local {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) :
     (∃ x : Fin n → ℚ, x ≠ 0 ∧ ∑ i, ∑ j, A i j * x i * x j = 0) ↔
       (∃ x : Fin n → ℝ, x ≠ 0 ∧ ∑ i, ∑ j, (A i j : ℝ) * x i * x j = 0) ∧

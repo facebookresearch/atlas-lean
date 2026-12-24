@@ -225,7 +225,7 @@ private theorem zarGlue_eq_of_pow_smul_eq {B : Type*} [CommRing B] {M : Type*} [
 
 /-- Zariski gluing of modules along a finite cover `D(f i)` given cocycle data. -/
 theorem IsLocalizedModule.exists_forall_isLocalizedModule_comp_eq_of_span_eq_top
-    {B : Type u} [CommRing B] {k : ℕ} (f : Fin k → B) (hf : Ideal.span (Set.range f) = ⊤)
+    {B : Type u} [CommRing B] {k : ℕ} (f : Fin k → B)
     (M : Fin k → Type u) [∀ i, AddCommGroup (M i)] [∀ i, Module B (M i)]
     (hM : ∀ i, IsLocalizedModule (Submonoid.powers (f i)) (LinearMap.id : M i →ₗ[B] M i))
     (M₂ : Fin k → Fin k → Type u) [∀ i j, AddCommGroup (M₂ i j)] [∀ i j, Module B (M₂ i j)]

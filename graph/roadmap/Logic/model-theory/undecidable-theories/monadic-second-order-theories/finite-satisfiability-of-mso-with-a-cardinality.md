@@ -16,11 +16,12 @@ For the signature $\{<\}$ alone the problem is decidable (Proposition 4.1).
 
 ## Proof depends on
 
-None.
+- [Non-definable cardinality relations define quasi-equicardinality on finite orderings](non-definable-cardinality-relations-define-quasi-equicardinality-on-finite-orderings.md)
 
 ## Expansion
 
-First, for $R = \mathrm{EqCard}$ the defining formulas for $+$ and $\times$ remain correct on every $\mathcal{M}_q$, so the problem reduces from Trakhtenbrot's undecidability of satisfiability over finite orderings with the restricted graphs of $+$ and $\times$ (Propositions 4.2 and 4.4). For general $R$ the infinite-case definition of $\mathrm{EqCard}$ fails, because the auxiliary sets range only over the finite domain. Instead a "quasi-equicardinality" relation $\varphi$ is $\{<,R\}$-definable (Proposition 4.6): it implies equicardinality and agrees with it on an arbitrarily large initial segment of a large enough $\mathcal{M}_q$. A sentence $G$ over $\{<,\mathrm{EqCard}\}$ is mapped to "there is a nonempty initial segment $X$ on which $\varphi(Y,Y)$ holds for all $Y \subseteq X$, and $G$ holds relativized to $X$ with $\mathrm{EqCard}$ replaced by $\varphi$"; this is satisfiable iff $G$ is.
+- Prove that satisfiability of monadic second-order sentences over the finite orderings $[0, q)$ with the graphs of addition and multiplication restricted to $[0, q)$ is undecidable (stated without proof in Bès, Proposition 4.2, citing Trakhtenbrot).
+- Prove that fixed monadic second-order formulas over $<$ and equicardinality define the graphs of addition and multiplication restricted to $[0, q)$ in every finite ordering $[0, q)$ (stated without proof in Bès, proof of Proposition 4.4).
 
 ## Sources
 

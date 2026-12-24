@@ -9,10 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import MathlibExt.NumberTheory.SquareRepresentationCongruences
 import MathlibExt.NumberTheory.ArithmeticFunction.FourTriangularNumbers
 import MathlibExt.NumberTheory.GlaisherPartitionSigmaConvolutionModFive
 import MathlibExt.NumberTheory.SumSquares.JacobiFourSquares
-import MathlibExt.NumberTheory.SquareRepresentationCongruences
 import MathlibExt.NumberTheory.TriangularRepresentationWindow
 import MathlibExt.RingTheory.PowerSeries.PowerRecursion
 import Mathlib.RingTheory.PowerSeries.Expand
@@ -36,6 +36,20 @@ open PowerSeries Finset
 open scoped ArithmeticFunction.sigma
 
 namespace MetaMathlibExt
+
+/-- In positive degree, the square theta coefficient is two at a square and zero otherwise. -/
+public theorem coeff_squareThetaSeries_of_pos (i : ℕ) (hi : 0 < i) :
+    coeff i squareThetaSeries = if IsSquare i then 2 else 0 := by
+  have h : i ∈ (Icc 1 i).image (fun j => j ^ 2) ↔ IsSquare i := by
+    constructor
+    · rintro hm
+      obtain ⟨j, _, rfl⟩ := mem_image.mp hm
+      exact ⟨j, sq j⟩
+    · rintro ⟨j, rfl⟩
+      exact mem_image.mpr ⟨j, mem_Icc.mpr ⟨Nat.pos_of_ne_zero (left_ne_zero_of_mul hi.ne'),
+        Nat.le_mul_self j⟩, sq j⟩
+  simp only [coeff_squareThetaSeries, ite_eq_right hi.ne', h]
+
 namespace GlaisherPower
 
 noncomputable section
@@ -480,18 +494,6 @@ private lemma sq_rec (A : PowerSeries ℤ) (hA : coeff 0 A = 1) (k n : ℕ) (hk 
   rw [hs] at h
   linear_combination h
 
-private lemma thetaCoeff (i : ℕ) (hi : 0 < i) :
-    coeff i squareThetaSeries = if IsSquare i then 2 else 0 := by
-  have h : i ∈ (Icc 1 i).image (fun j => j ^ 2) ↔ IsSquare i := by
-    constructor
-    · rintro hm
-      obtain ⟨j, _, rfl⟩ := mem_image.mp hm
-      exact ⟨j, sq j⟩
-    · rintro ⟨j, rfl⟩
-      exact mem_image.mpr ⟨j, mem_Icc.mpr ⟨Nat.pos_of_ne_zero (left_ne_zero_of_mul hi.ne'),
-        Nat.le_mul_self j⟩, sq j⟩
-  simp only [coeff_squareThetaSeries, ite_eq_right hi.ne', h]
-
 private lemma theta_four_coeff (n : ℕ) :
     coeff n (squareThetaSeries ^ 4) = (if n = 0 then 1 else 0) + 8 * S n := by
   rw [theta_four, map_add, coeff_one, coeff_ofNat_mul, coeff_S]
@@ -519,10 +521,10 @@ private lemma second (n : ℕ) (hn : 0 < n) : (n : ℤ) * S n - 2 * ∑ j ∈ Ic
   have h := sq_rec squareThetaSeries coeff_squareThetaSeries_small.1 4 n (by decide) hn 8 S
     (fun _ => 1) (by simp [S]) theta_four_coeff (by
       intro j hj
-      rw [thetaCoeff _ (by positivity),
+      rw [coeff_squareThetaSeries_of_pos _ (by positivity),
         ite_eq_left (show IsSquare (j ^ 2) from ⟨j, sq j⟩), mul_one])
-    (fun i hi h => by rw [thetaCoeff i hi, ite_eq_right h])
-  rw [thetaCoeff n hn] at h
+    (fun i hi h => by rw [coeff_squareThetaSeries_of_pos i hi, ite_eq_right h])
+  rw [coeff_squareThetaSeries_of_pos n hn] at h
   norm_num only [Nat.cast_ofNat, Int.reduceAdd, one_mul] at h
   split_ifs at h ⊢ <;> linarith only [h]
 
@@ -546,13 +548,15 @@ private lemma fourth (n : ℕ) (hn : 0 < n) : (n : ℤ) * tilde n - 2 * ∑ j �
     (fun j => (-1) ^ j) (by simp [tilde])
     theta_eight_coeff (by
       intro j hj
-      rw [coeff_rescale, thetaCoeff _ (by positivity),
+      rw [coeff_rescale, coeff_squareThetaSeries_of_pos _ (by positivity),
         ite_eq_left (show IsSquare (j ^ 2) from ⟨j, sq j⟩), mul_comm]
       congr 1
       exact neg_one_pow_congr (by simp [sq, Nat.even_mul]))
-    (fun i hi h => by rw [coeff_rescale, thetaCoeff i hi, ite_eq_right h, mul_zero])
-  rw [coeff_rescale, thetaCoeff n hn, show (-1 : ℤ) ^ n = -((-1 : ℤ) ^ (n - 1)) by
-    conv_lhs => rw [← Nat.sub_add_cancel hn, pow_succ, mul_neg_one]] at h
+    (fun i hi h => by
+      rw [coeff_rescale, coeff_squareThetaSeries_of_pos i hi, ite_eq_right h, mul_zero])
+  rw [coeff_rescale, coeff_squareThetaSeries_of_pos n hn,
+    show (-1 : ℤ) ^ n = -((-1 : ℤ) ^ (n - 1)) by
+      conv_lhs => rw [← Nat.sub_add_cancel hn, pow_succ, mul_neg_one]] at h
   norm_num only [Nat.cast_ofNat, Int.reduceAdd] at h
   split_ifs at h ⊢ <;> linarith only [h]
 

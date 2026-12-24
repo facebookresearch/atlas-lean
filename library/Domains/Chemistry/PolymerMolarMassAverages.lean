@@ -132,9 +132,12 @@ Source: derived here, for the polydispersity index of University of Cambridge Do
 *Polymer Basics*, “Molecular Weight”, subsection “Polydispersity Index”,
 https://www.doitpoms.ac.uk/tlplib/polymerbasics/mw.php, which is stated there for the averages
 over the numbers $N_i$ of molecules of molecular weight $M_i$, $i = 1, 2, \dots$: the index is
-never below one, and it reaches one only when every molecule has the same weight. The converse,
-that one common molar mass of the occupied classes gives dispersity one, and the form in terms of
-the sums are derived here. -/
+never below one, and it reaches one only when every molecule has the same weight. The same text
+appears in Engineering LibreTexts, *Materials Science, TLP Library II*, 16: Polymer Basics,
+16.a10: Molecular Weight,
+https://eng.libretexts.org/Bookshelves/Materials_Science/TLP_Library_II/16%3A_Polymer_Basics/16.a10%3A_Molecular_Weight.
+The converse, that one common molar mass of the occupied classes gives dispersity one, and the
+form in terms of the sums are derived here. -/
 theorem molarMassAverages_one_le_dispersity_and_eq_one_iff {I : Type*} [Fintype I] (N : I → ℕ)
     (M : I → ℝ) (hN : 0 < ∑ i, N i) (hM : ∀ i, 0 < M i) :
     let A := (molarMassAverages N M hN hM).1

@@ -307,8 +307,7 @@ public theorem lucasU_two_mul_div_add_two (L : LucasSequenceParams) (hP : L.p �
         L.q ^ 2 * (lucasU L (2 * n) / L.p) := by
   have hquot (j : ℕ) : L.p * (lucasU L (2 * j) / L.p) = lucasU L (2 * j) :=
     Int.mul_ediv_cancel' ((p_dvd_lucasU_two_mul_and_lucasV_of_odd L).1 j)
-  have hs := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L)
-    2 0 (by decide)).1 n
+  have hs := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 0).1 n
   have hv2 : lucasV L 2 = L.p ^ 2 - 2 * L.q := by simp only [lucasV]; ring
   simp only [Nat.add_zero, hv2] at hs
   apply mul_left_cancel₀ hP

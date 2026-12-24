@@ -47,7 +47,7 @@ example : clock.chronologicalTime (3 / 2) = 41 / 3 ∧
 
 -- Outside the normalized interval the algebraic extension is not an admissible age.
 example : clock.chronologicalTime (3 / 2) ∉ Set.Icc 0 clock.diagnosis := by
-  rw [clock.chronologicalTime_mem_Icc_iff]
+  rw [← clock.molecularTime_mem_Icc_iff, clock.molecularTime_chronologicalTime]
   norm_num [Set.mem_Icc]
 
 -- Each limiting clock, including acceleration already present at age zero, gives linear ages.

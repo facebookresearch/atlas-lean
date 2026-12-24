@@ -2411,33 +2411,6 @@ private theorem movementTraceSafe_of_gallopTraceSafe {α}
     MovementTraceSafe execution := by
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩
 
-private theorem mergeHiTempReadTraced_safe (storage : TempStorage κ ν)
-    (index : Int) (hindex : TempIndexInBounds storage index)
-    (hlive : storage.Live) :
-    MovementTraceSafe (TraceResult.tempPayloadRead? storage index) := by
-  constructor
-  · simp [TraceResult.trace_tempPayloadRead, AccessTrace.singletonAccess]
-  · simp [TraceResult.trace_tempPayloadRead, AccessTrace.singletonAccess]
-  · rw [TraceResult.trace_tempPayloadRead]
-    simpa [AccessTrace.allAccessesInBounds, AccessTrace.singletonAccess,
-      AccessEvent.InBounds, TempIndexInBounds] using hindex
-  · rw [TraceResult.trace_tempPayloadRead]
-    simpa [AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
-      AccessEvent.TempPayloadLive, TempStorage.Live] using hlive
-
-private theorem mergeHiMainKeyReadTraced_safe (slice : SortSlice κ ν)
-    (index : Int) (hindex : SortSlice.IndexInBounds slice index) :
-    MovementTraceSafe (TraceResult.sortSliceKeysRead? slice index) := by
-  constructor
-  · simp [TraceResult.trace_sortSliceKeysRead, AccessTrace.singletonAccess]
-  · simp [TraceResult.trace_sortSliceKeysRead, AccessTrace.singletonAccess]
-  · rw [TraceResult.trace_sortSliceKeysRead]
-    simpa [AccessTrace.allAccessesInBounds, AccessTrace.singletonAccess,
-      AccessEvent.InBounds, SortSlice.IndexInBounds] using hindex
-  · simp [TraceResult.trace_sortSliceKeysRead,
-      AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
-      AccessEvent.TempPayloadLive]
-
 private theorem mainDataCopyDecr_temp_eq_of_result
     (state : MergeState κ ν) (dst src : Int)
     (result : MergeHiDataCursorResult κ ν)
@@ -2999,7 +2972,7 @@ private theorem mergeHiGallopBTraced_safe
     change (TraceResult.sortSliceKeysRead? afterB.state.data afterB.ssa).erase =
       some left
     simpa using hleft
-  have hleftSafe := mergeHiMainKeyReadTraced_safe afterB.state.data afterB.ssa
+  have hleftSafe := sortSliceKeysRead_safe afterB.state.data afterB.ssa
     hssa
   have hprefixInitialized : MergeHiTempPrefixInitialized afterB.state.a
       afterB.nb := by
@@ -3272,7 +3245,7 @@ private theorem mergeHiGallopRoundTraced_safe
     simpa [adjusted, state] using hright
   have hrightSafe : MovementTraceSafe
       (TraceResult.tempPayloadRead? state.a cursor.ssb) := by
-    apply mergeHiTempReadTraced_safe
+    apply tempPayloadRead_safe
     · simpa [adjusted, state] using hadjustedInv.ssbInBounds hnbPositive
     · simpa [adjusted, state] using hadjustedInv.tempLive
   have hvalid :
@@ -3533,7 +3506,7 @@ private theorem mergeHiLoopTraced_safe
                   cursor.ssb).erase = some right
                 rw [erase_mergeTempRead]
                 exact hright
-              have hrightSafe := mergeHiTempReadTraced_safe cursor.state.a
+              have hrightSafe := tempPayloadRead_safe cursor.state.a
                 cursor.ssb (hinvariant.ssbInBounds hnbPositive)
                 hinvariant.tempLive
               rcases SortSlice.read_eq_some_of_indexInBounds cursor.state.data
@@ -3544,7 +3517,7 @@ private theorem mergeHiLoopTraced_safe
                     cursor.ssa).result = some left := by
                 change cursor.state.data.read? cursor.ssa = some left
                 exact hleft
-              have hleftSafe := mergeHiMainKeyReadTraced_safe
+              have hleftSafe := sortSliceKeysRead_safe
                 cursor.state.data cursor.ssa (hinvariant.ssaInBounds hna)
               let tracedAfterLeft := fun (rightEntry entry : SortSliceEntry κ ν) =>
                 if iflt cursor.state.key_compare rightEntry.key entry.key then
@@ -3821,62 +3794,6 @@ private theorem mergeHiLoopTraced_safe
 
 /-! ## Concrete trace-witness composition -/
 
-private theorem mergeHiHasAccess_bind_left {α β}
-    (current : TraceResult α) (next : α → TraceResult β)
-    (kind : AccessKind) (region : AccessRegion)
-    (hcurrent : current.trace.HasAccess kind region) :
-    (current.bind next).trace.HasAccess kind region := by
-  rw [TraceResult.trace_bind]
-  cases current.result with
-  | none => exact hcurrent
-  | some value => exact hcurrent.compose_left
-
-private theorem mergeHiHasAccess_bind_right {α β}
-    (current : TraceResult α) (next : α → TraceResult β)
-    (value : α) (kind : AccessKind) (region : AccessRegion)
-    (hresult : current.result = some value)
-    (hnext : (next value).trace.HasAccess kind region) :
-    (current.bind next).trace.HasAccess kind region := by
-  rw [TraceResult.trace_bind, hresult]
-  exact hnext.compose_right
-
-private theorem mergeHiHasTempAccess_bind_left {α β}
-    (current : TraceResult α) (next : α → TraceResult β)
-    (kind : AccessKind) (hcurrent : current.trace.HasTempAccess kind) :
-    (current.bind next).trace.HasTempAccess kind := by
-  rcases hcurrent with ⟨backing, hcurrent⟩
-  exact ⟨backing, mergeHiHasAccess_bind_left current next kind
-    (.tempPayload backing) hcurrent⟩
-
-private theorem mergeHiHasTempAccess_bind_right {α β}
-    (current : TraceResult α) (next : α → TraceResult β)
-    (value : α) (kind : AccessKind)
-    (hresult : current.result = some value)
-    (hnext : (next value).trace.HasTempAccess kind) :
-    (current.bind next).trace.HasTempAccess kind := by
-  rcases hnext with ⟨backing, hnext⟩
-  exact ⟨backing, mergeHiHasAccess_bind_right current next value kind
-    (.tempPayload backing) hresult hnext⟩
-
-private theorem mergeHiTempPayloadRead_hasTempAccess
-    (storage : TempStorage κ ν) (index : Int) :
-    (TraceResult.tempPayloadRead? storage index).trace.HasTempAccess .read := by
-  refine ⟨storage.backing, ?_⟩
-  refine ⟨AccessEvent.mk .read (.tempPayload storage.backing) index
-    storage.cells.size, ?_, rfl, rfl⟩
-  simp [TraceResult.trace_tempPayloadRead, AccessTrace.singletonAccess]
-
-private theorem mergeHiTempToMainCell_hasTempRead
-    (state : MergeState κ ν) (mainDst tempSrc : Int) :
-    (tempToMainCellTraced? state mainDst tempSrc).trace.HasTempAccess .read := by
-  have hkey : (tempToMainKeyTraced? state mainDst tempSrc).trace.HasTempAccess
-      .read := by
-    unfold tempToMainKeyTraced?
-    exact mergeHiHasTempAccess_bind_left _ _ .read
-      (mergeHiTempPayloadRead_hasTempAccess state.a tempSrc)
-  unfold tempToMainCellTraced?
-  exact mergeHiHasTempAccess_bind_left _ _ .read hkey
-
 private theorem mergeHiSucceedTraced_hasTempRead
     (origin : MergeState κ ν) (request : Nat)
     (cursor : MergeHiCursor κ ν)
@@ -3948,8 +3865,8 @@ private theorem mergeHiCopyATraced_hasTempRead
       hinvariant.tempInvariant hinvariant.tempLive hinvariant.valuesMode
       hdst hsrc with ⟨shifted, hshift⟩
   rw [mergeHiCopyATraced?, if_pos htail]
-  exact mergeHiHasTempAccess_bind_right _ _ shifted .read hshift.success
-    (mergeHiTempToMainCell_hasTempRead shifted
+  exact hasTempAccess_bind_right _ _ shifted .read hshift.success
+    (tempToMainCellTraced_hasTempRead shifted
       (cursor.dest - Int.ofNat cursor.na) cursor.ssb)
 
 private theorem mergeHiInitialLoop_hasTempRead
@@ -3960,8 +3877,8 @@ private theorem mergeHiInitialLoop_hasTempRead
   have hterminal : ¬ (cursor.na = 0 ∨ cursor.nb = 0) := by omega
   have hone : ¬ cursor.nb = 1 := by omega
   rw [mergeHiLoopTraced?, if_neg hterminal, if_neg hone, hphase]
-  exact mergeHiHasTempAccess_bind_left _ _ .read
-    (mergeHiTempPayloadRead_hasTempAccess cursor.state.a cursor.ssb)
+  exact hasTempAccess_bind_left _ _ .read
+    (tempPayloadRead_hasTempAccess cursor.state.a cursor.ssb)
 
 /-- The allocation performed at the `merge_hi` entry.  Naming it once keeps
 the allocation/copy stage and later entry-erasure stage definitionally in
@@ -4318,7 +4235,7 @@ private theorem mergeHi_lockstep
       erase_mergeHiCopyDataDecrTraced] using hafterForced
   have hafterCopyRead :
       (mergeHiTracedAfterCopy call copied).trace.HasTempAccess .read := by
-    apply mergeHiHasTempAccess_bind_right
+    apply hasTempAccess_bind_right
       (mergeHiCopyDataDecrTraced? copied
         (call.ssb + Int.ofNat (call.nb - 1))
         (call.ssa + Int.ofNat (call.na - 1)))
@@ -4432,7 +4349,7 @@ private theorem mergeHi_observables
   have hinputEvent :
       (mergeHiTraced? call.state call.ssa call.ssb call.na
         call.nb).trace.HasAccess .read .inputKeys := by
-    have hprefixed := mergeHiHasAccess_bind_left
+    have hprefixed := hasAccess_bind_left
       (mainToTempMemcpyTraced? (.hi .initialDataToTemp)
         mergeHiInitialDataToTempPermit call.nb
         (mergeHiAllocated call).state 0 call.ssb)
@@ -4443,7 +4360,7 @@ private theorem mergeHi_observables
   have htempWriteEvent :
       (mergeHiTraced? call.state call.ssa call.ssb call.na
         call.nb).trace.HasTempAccess .write := by
-    have hprefixed := mergeHiHasTempAccess_bind_left
+    have hprefixed := hasTempAccess_bind_left
       (mainToTempMemcpyTraced? (.hi .initialDataToTemp)
         mergeHiInitialDataToTempPermit call.nb
         (mergeHiAllocated call).state 0 call.ssb)
@@ -4454,7 +4371,7 @@ private theorem mergeHi_observables
   have htempReadEvent :
       (mergeHiTraced? call.state call.ssa call.ssb call.na
         call.nb).trace.HasTempAccess .read := by
-    have hprefixed := mergeHiHasTempAccess_bind_right
+    have hprefixed := hasTempAccess_bind_right
       (mainToTempMemcpyTraced? (.hi .initialDataToTemp)
         mergeHiInitialDataToTempPermit call.nb
         (mergeHiAllocated call).state 0 call.ssb)
@@ -4472,7 +4389,7 @@ private theorem mergeHi_observables
   intro hvalues
   have hallocatedValues : (mergeHiAllocated call).state.a.hasValues = true :=
     hprepared.allocation.valuesMode.trans hvalues
-  have hprefixed := mergeHiHasAccess_bind_left
+  have hprefixed := hasAccess_bind_left
     (mainToTempMemcpyTraced? (.hi .initialDataToTemp)
       mergeHiInitialDataToTempPermit call.nb
       (mergeHiAllocated call).state 0 call.ssb)

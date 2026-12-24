@@ -52,3 +52,19 @@ that does not change either quantity.
 
 - [Poisson equations with a reachable boundary](exists-unique-poisson.md)
 - [Second-order expansion of absorption probabilities in a parameter](is-big-o-lim-under-pow-apply-sub-sub.md)
+
+## The Q-process on the transient states of a finite chain
+
+- [Kernel](kernel.md)
+- [Kernel nonneg](kernel-nonneg.md)
+- [Kernel is Irreducible](kernel-is-irreducible.md)
+- [Kernel mem row Stochastic](kernel-mem-row-stochastic.md)
+- [Vec Mul kernel](vec-mul-kernel.md)
+- [Stationary](stationary.md)
+- [Stationary unique](stationary-unique.md)
+- [Detailed Balance iff](detailed-balance-iff.md)
+- [Rescaled Law](rescaled-law.md)
+- [Has Deriv At weighted Mass](has-deriv-at-weighted-mass.md)
+- [Weighted Mass eq exp](weighted-mass-eq-exp.md)
+- [Rescaled Law probability](rescaled-law-probability.md)
+- [Has Deriv At rescaled Law](has-deriv-at-rescaled-law.md)

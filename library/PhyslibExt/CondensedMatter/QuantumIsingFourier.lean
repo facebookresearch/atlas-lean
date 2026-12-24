@@ -67,7 +67,7 @@ open QuantumIsingJordanWigner
 
 variable {N : ℕ} [NeZero N]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -78,8 +78,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -92,25 +98,37 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For each cyclic site label $j$, the site annihilator is $c_j$ using its representative in
 $\{0,\ldots,N-1\}$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 noncomputable def siteAnnihilation (j : ZMod N) : Operator N :=
   annihilation ((ZMod.finEquiv N).symm j)
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -121,8 +139,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -135,25 +159,37 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For each cyclic site label $j$, the site creator is $c_j^\dagger$ using its representative in
 $\{0,\ldots,N-1\}$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 noncomputable def siteCreation (j : ZMod N) : Operator N :=
   creation ((ZMod.finEquiv N).symm j)
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -164,8 +200,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -178,25 +220,38 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the unit-circle twist $t_q$: it is $e^{i\pi/N}$ in even spin parity and $1$ in odd spin
 parity.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+
+The source assumes an even number of sites. The odd-length boundary convention is derived here.
+For the zero-length definition, both parity choices give $1$, because real division by zero is
+defined to be zero. The physical boundary interpretation requires positive length. -/
 noncomputable def boundaryTwist (N : ℕ) (odd : Bool) : Circle :=
   if odd then 1 else Circle.exp (Real.pi / N)
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -207,8 +262,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -221,25 +282,34 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k$, the Fourier annihilator is $d_{t,k}$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*, arXiv:2009.09208v2 (2024)
-(§3, (38), p. 12)][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (38), p. 12)][mbeng2024quantumIsing]. The arbitrary unit-circle twist is generalized here. -/
 noncomputable def fourierAnnihilation (q : Circle) (k : ZMod N) : Operator N :=
   (Real.sqrt N : ℂ)⁻¹ •
     ZMod.dft (fun j : ZMod N => (q : ℂ)⁻¹ ^ j.val • siteAnnihilation j) k
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -250,8 +320,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -264,24 +340,36 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k$, the Fourier creator is $d_{t,k}^\dagger$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 noncomputable def fourierCreation (q : Circle) (k : ZMod N) : Operator N :=
   (fourierAnnihilation q k).conjTranspose
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -292,8 +380,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -306,21 +400,33 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and matrix family $\Psi$, define its inverse transform to be $\mathcal
 I_t\Psi$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (38), p. 12)][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 noncomputable def inverseFourier (q : Circle) (Ψ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
   (q : ℂ) ^ j.val • ((Real.sqrt N : ℂ) • (ZMod.dft.symm Ψ j))
@@ -338,7 +444,7 @@ private lemma site_annihilation_creation_car (j k : ZMod N) :
   simpa only [siteAnnihilation, siteCreation, heq] using
     annihilation_creation_car ((ZMod.finEquiv N).symm j) ((ZMod.finEquiv N).symm k)
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -349,8 +455,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -363,24 +475,36 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k,j$, the Fourier coefficient is $C_t(k,j)$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 noncomputable def fourierCoefficient (q : Circle) (k j : ZMod N) : ℂ :=
   (Real.sqrt N : ℂ)⁻¹ * (q : ℂ)⁻¹ ^ j.val * ZMod.stdAddChar (-(j * k))
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -391,8 +515,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -405,20 +535,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For cyclic labels $k,l$, $\sum_je^{2\pi ij(l-k)/N}=N\delta_{kl}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 lemma character_orthogonality (k l : ZMod N) :
     ∑ j : ZMod N, ZMod.stdAddChar (j * (l - k)) =
       if k = l then (N : ℂ) else 0 := by
@@ -471,7 +613,7 @@ private lemma coefficient_orthogonality (q : Circle) (k l : ZMod N) :
     rw [← hs, ← mul_pow, inv_mul_cancel₀ (sqrt_ne_zero (N := N)), one_pow]
   split_ifs <;> simp only [hn, mul_zero]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -482,8 +624,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -496,20 +644,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k$, $d_{t,k}=\sum_jC_t(k,j)c_j$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (38), p.
-12)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 lemma fourierAnnihilation_apply (q : Circle) (k : ZMod N) :
     fourierAnnihilation q k = ∑ j : ZMod N,
       fourierCoefficient q k j • siteAnnihilation j := by
@@ -520,7 +680,7 @@ lemma fourierAnnihilation_apply (q : Circle) (k : ZMod N) :
   congr 1
   ring
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -531,8 +691,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -545,20 +711,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $j$, $\mathcal I_t(d_t)(j)=c_j$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (38), p.
-12)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem inverse_fourier (q : Circle) (j : ZMod N) :
     inverseFourier q (fourierAnnihilation q) j = siteAnnihilation j := by
   have hf : fourierAnnihilation q = (Real.sqrt N : ℂ)⁻¹ •
@@ -578,7 +756,7 @@ theorem inverse_fourier (q : Circle) (j : ZMod N) :
       _ = 1 := by rw [hs, hp, one_mul]
   rw [hscalar, one_smul]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -589,8 +767,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -603,20 +787,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every cyclic $j$, $c_j^\dagger$ is the adjoint of $c_j$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 lemma site_annihilation_adjoint (j : ZMod N) :
     (siteAnnihilation j).conjTranspose = siteCreation j :=
   annihilation_adjoint ((ZMod.finEquiv N).symm j)
@@ -653,7 +849,7 @@ private lemma weighted_anticommutator (f g : ZMod N → ℂ)
   intro k _
   rw [mul_comm]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -664,8 +860,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -678,21 +880,33 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k,l$, $d_{t,k}d_{t,l}^\dagger+d_{t,l}^\dagger
 d_{t,k}=\delta_{kl}I$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (38), p.
-12)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem fourier_annihilation_creation_car (q : Circle) (k l : ZMod N) :
     fourierAnnihilation q k * fourierCreation q l +
       fourierCreation q l * fourierAnnihilation q k =
@@ -703,7 +917,7 @@ theorem fourier_annihilation_creation_car (q : Circle) (k l : ZMod N) :
   rw [← Finset.sum_smul, coefficient_orthogonality]
   split_ifs <;> simp
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -714,8 +928,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -728,20 +948,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k,l$, $d_{t,k}d_{t,l}+d_{t,l}d_{t,k}=0$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (38), p.
-12)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem fourier_annihilation_car (q : Circle) (k l : ZMod N) :
     fourierAnnihilation q k * fourierAnnihilation q l +
       fourierAnnihilation q l * fourierAnnihilation q k = 0 := by
@@ -751,7 +983,7 @@ theorem fourier_annihilation_car (q : Circle) (k l : ZMod N) :
     annihilation_car ((ZMod.finEquiv N).symm j) ((ZMod.finEquiv N).symm r)
   simp only [hcar, smul_zero, Finset.sum_const_zero]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -762,8 +994,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -776,21 +1014,33 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $k,l$, $d_{t,k}^\dagger d_{t,l}^\dagger+d_{t,l}^\dagger
 d_{t,k}^\dagger=0$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (38), p.
-12)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem fourier_creation_car (q : Circle) (k l : ZMod N) :
     fourierCreation q k * fourierCreation q l +
       fourierCreation q l * fourierCreation q k = 0 := by
@@ -798,7 +1048,7 @@ theorem fourier_creation_car (q : Circle) (k l : ZMod N) :
   simpa only [fourierCreation, Matrix.conjTranspose_add, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_zero, add_comm] using h
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -809,8 +1059,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -823,20 +1079,31 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For $q\in\{0,1\}$, $t_q^N=-(-1)^q$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (37)–(40), pp.
-12–13)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing].
+
+The source assumes an even number of sites. The identity for odd lengths is derived here. -/
 theorem boundaryTwist_pow (odd : Bool) :
     (boundaryTwist N odd : ℂ) ^ N = if odd then 1 else -1 := by
   cases odd
@@ -855,7 +1122,7 @@ omit [NeZero N] in
 private lemma normalization_sq : (Real.sqrt N : ℂ) ^ 2 = (N : ℂ) := by
   exact_mod_cast Real.sq_sqrt (Nat.cast_nonneg N : (0 : ℝ) ≤ N)
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -866,8 +1133,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -880,20 +1153,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$ and cyclic $j,l$, $\sum_k\overline{C_t(k,j)}C_t(k,l)=\delta_{jl}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 lemma coefficient_column_orthogonality (q : Circle) (j l : ZMod N) :
     ∑ k : ZMod N, starRingEnd ℂ (fourierCoefficient q k j) * fourierCoefficient q k l =
       if j = l then (1 : ℂ) else 0 := by
@@ -945,7 +1230,7 @@ private lemma sum_fourier_pairing (q : Circle) (A B : ZMod N → Operator N) :
       simp only [coefficient_column_orthogonality, ite_smul, one_smul, zero_smul]
       simp
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -956,8 +1241,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -970,27 +1261,39 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$, $\sum_jc_j^\dagger c_j=\sum_kd_{t,k}^\dagger d_{t,k}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (38)–(41), pp.
-12–13)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (38)–(41), pp. 12–13)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem total_occupation_fourier (q : Circle) :
     ∑ k : ZMod N, fourierCreation q k * fourierAnnihilation q k =
       ∑ j : ZMod N, siteCreation j * siteAnnihilation j := by
   simp only [fourierCreation_apply, fourierAnnihilation_apply]
   exact sum_fourier_pairing q siteCreation siteAnnihilation
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1001,8 +1304,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1015,20 +1324,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 The even-sector twist satisfies $t_0^2=e^{2\pi i/N}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 lemma antiperiodic_twist_sq :
     (boundaryTwist N false : ℂ) ^ 2 = ZMod.stdAddChar (1 : ZMod N) := by
   simp only [boundaryTwist, Bool.false_eq_true, ↓reduceIte, Circle.coe_exp]
@@ -1037,91 +1358,26 @@ lemma antiperiodic_twist_sq :
   push_cast
   ring
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
-$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
-The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
-Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
-$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
-Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
-$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+/-- For every natural $N$, cyclic label $k\in\mathbb Z/N\mathbb Z$ and parity $q=0,1$, define
+$p_0(k)=-k-1$ for even parity and $p_1(k)=-k$ for odd parity. For $N=0$, the same formulas
+define maps on $\mathbb Z$; no finite-chain interpretation is claimed for that case.
 
-Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
-For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
-The inverse transform of a matrix family $\Psi$ is
-$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
-Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
-where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
-For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
-$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
-The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
-Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
-$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
-for real $J,h$.
-
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
-The closing bond includes the one-site self-bond and both bonds of the two-site ring.
-For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
-Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
-
-The opposite-momentum map is $p_q$, with cyclic arithmetic.
-
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: the label formula is derived here using the momentum sectors in [G. B. Mbeng, A.
+Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3, (39)–(40), pp.
+12–13)][mbeng2024quantumIsing]. The source uses even positive length; odd lengths and the
+zero-length label case are derived here. -/
 def partner (odd : Bool) (k : ZMod N) : ZMod N := if odd then -k else -k - 1
 
 omit [NeZero N] in
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
-$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
-The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
-Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
-$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
-Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
-$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+/-- For every natural $N$, parity $q=0,1$ and $k\in\mathbb Z/N\mathbb Z$, $p_q(p_q(k))=k$, where
+$p_0(k)=-k-1$ and $p_1(k)=-k$. For $N=0$ the labels are integers and the same involution
+identity holds.
 
-Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
-For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
-The inverse transform of a matrix family $\Psi$ is
-$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
-Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
-where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
-For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
-$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
-The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
-Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
-$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
-for real $J,h$.
-
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
-The closing bond includes the one-site self-bond and both bonds of the two-site ring.
-For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
-Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
-
-For every sector $q$ and cyclic $k$, $p_q(p_q(k))=k$.
-
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: the involution is derived here from cyclic-label arithmetic. -/
 lemma partner_partner (odd : Bool) (k : ZMod N) : partner odd (partner odd k) = k := by
   cases odd <;> simp [partner]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1132,8 +1388,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1146,24 +1408,36 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every sector $q$ and cyclic $k$, define the translation phase $\lambda_{q,k}$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 noncomputable def modePhase (odd : Bool) (k : ZMod N) : ℂ :=
   (boundaryTwist N odd : ℂ) * ZMod.stdAddChar k
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1174,8 +1448,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1188,20 +1468,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every sector $q$ and cyclic $k$, $\lambda_{q,p_q(k)}=\lambda_{q,k}^{-1}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 lemma modePhase_partner (odd : Bool) (k : ZMod N) :
     modePhase odd (partner odd k) = (modePhase odd k)⁻¹ := by
   cases odd
@@ -1216,7 +1508,7 @@ lemma modePhase_partner (odd : Bool) (k : ZMod N) :
     field_simp
   · simp [modePhase, partner, boundaryTwist, AddChar.map_neg_eq_inv]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1227,8 +1519,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1241,20 +1539,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For real $h$ and every unit-circle $t$, $-h\sum_jZ_j=2h\sum_kd_{t,k}^\dagger d_{t,k}-hNI$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (34)–(41), pp.
-12–13)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (34)–(41), pp. 12–13)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem field_hamiltonian_fourier (q : Circle) (h : ℝ) :
     -(h : ℂ) • (∑ j : Fin N, spinZ j) =
       (2 * (h : ℂ)) • (∑ k : ZMod N, fourierCreation q k * fourierAnnihilation q k) -
@@ -1291,7 +1601,7 @@ private lemma advance_coefficient (q : Circle) (j : ZMod N) :
   · have hb : j.val + 1 = N := by omega
     rw [ite_eq_right hs, hv, hb, Nat.mod_self, pow_zero, mul_one, ← pow_succ, hb]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1302,8 +1612,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1316,21 +1632,33 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For a matrix family $\Phi$ and unit-circle $t$, define its scalar-boundary translation
 $T_t\Phi$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 noncomputable def translatedSite (q : Circle) (Φ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
   ((q : ℂ) ^ j.val * (q : ℂ) * (q : ℂ)⁻¹ ^ (j + 1).val) • Φ (j + 1)
@@ -1378,7 +1706,7 @@ private lemma dft_shift (Φ : ZMod N → Operator N) (k : ZMod N) :
       congr 1
       ring_nf
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1389,8 +1717,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1403,21 +1737,33 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every unit-circle $t$, matrix family $\Phi$ and cyclic $k$,
 $\sum_jC_t(k,j)T_t\Phi(j)=te^{2\pi ik/N}\sum_jC_t(k,j)\Phi(j)$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (38)–(41), pp.
-12–13)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (38)–(41), pp. 12–13)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 lemma fourier_translation (q : Circle) (Φ : ZMod N → Operator N) (k : ZMod N) :
     (∑ j : ZMod N, fourierCoefficient q k j • translatedSite q Φ j) =
       ((q : ℂ) * ZMod.stdAddChar k) •
@@ -1450,7 +1796,7 @@ lemma fourier_translation (q : Circle) (Φ : ZMod N → Operator N) (k : ZMod N)
       congr 1
       ring
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1461,8 +1807,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1475,20 +1827,31 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For either sector $q$, $\sum_jc_j^\dagger T_{t_q}c(j)=\sum_k\lambda_{q,k}d_k^\dagger d_k$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (41), p.
-13)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (41), p. 13)][mbeng2024quantumIsing].
+
+The source assumes an even number of sites. The identity for odd lengths is derived here. -/
 theorem hopping_fourier (odd : Bool) :
     (∑ j : ZMod N, siteCreation j *
       translatedSite (boundaryTwist N odd) siteAnnihilation j) =
@@ -1516,7 +1879,7 @@ private lemma character_mul (j k : ZMod N) :
     rw [nsmul_eq_mul, ZMod.natCast_zmod_val]
   rw [← h, AddChar.map_nsmul_eq_pow]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1527,8 +1890,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1541,20 +1910,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every sector $q$ and cyclic $k,j$, $C_{t_q}(k,j)=N^{-1/2}\lambda_{q,k}^{-j}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 lemma coefficient_phase (odd : Bool) (k j : ZMod N) :
     fourierCoefficient (boundaryTwist N odd) k j =
       (Real.sqrt N : ℂ)⁻¹ * (modePhase odd k)⁻¹ ^ j.val := by
@@ -1562,7 +1943,7 @@ lemma coefficient_phase (odd : Bool) (k j : ZMod N) :
     inv_pow, mul_inv_rev, mul_pow]
   ring
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1573,8 +1954,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1587,27 +1974,39 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every sector $q$ and cyclic $k$, $\overline{\lambda_{q,k}}=\lambda_{q,k}^{-1}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 lemma modePhase_conj (odd : Bool) (k : ZMod N) :
     starRingEnd ℂ (modePhase odd k) = (modePhase odd k)⁻¹ := by
   have hn : ‖modePhase odd k‖ = 1 := by
     simp [modePhase, ZMod.stdAddChar_apply]
   exact (Complex.inv_eq_conj hn).symm
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1618,8 +2017,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1632,20 +2037,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every sector $q$ and cyclic $k,j$, $\overline{C_{t_q}(p_q(k),j)}=C_{t_q}(k,j)$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 lemma coefficient_partner_conj (odd : Bool) (k j : ZMod N) :
     starRingEnd ℂ (fourierCoefficient (boundaryTwist N odd) (partner odd k) j) =
       fourierCoefficient (boundaryTwist N odd) k j := by
@@ -1658,7 +2075,7 @@ private lemma creation_partner (odd : Bool) (k : ZMod N) :
       fourierCreation (boundaryTwist N odd) (partner odd k) := by
   simp only [fourierCreation_apply, coefficient_partner_conj]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1669,8 +2086,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1683,21 +2106,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For either sector $q$, $\sum_jc_j^\dagger T_{t_q}c^\dagger(j)=\sum_k\lambda_{q,k}d_k^\dagger
 d_{p_q(k)}^\dagger$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§3, (41), p.
-13)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (41), p. 13)][mbeng2024quantumIsing].
+
+The source assumes an even number of sites. The identity for odd lengths is derived here. -/
 theorem pairing_fourier (odd : Bool) :
     (∑ j : ZMod N, siteCreation j * translatedSite (boundaryTwist N odd) siteCreation j) =
       ∑ k : ZMod N, modePhase odd k •
@@ -1794,7 +2228,7 @@ private lemma majorana_bond {N : ℕ} (j l : Fin N) (hne : j ≠ l) :
   rw [ha, hm]
   module
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1805,8 +2239,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1819,64 +2259,48 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the site bond $b_q^{\rm site}(j)=c_j^\dagger T_{t_q}c(j)+c_j^\dagger
 T_{t_q}c^\dagger(j)$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 noncomputable def siteBond (odd : Bool) (j : ZMod N) : Operator N :=
   siteCreation j * translatedSite (boundaryTwist N odd) siteAnnihilation j +
     siteCreation j * translatedSite (boundaryTwist N odd) siteCreation j
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
-$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
-The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
-$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
-Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
-$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
-Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
-$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+/-- For every natural $N$, parity $q=0,1$ and cyclic label $j$, define $s_q(j)=1$ if $\langle
+j\rangle+1<N$, and $s_q(j)=(-1)^{q+1}$ otherwise. For positive $N$, $\langle
+j\rangle\in\{0,\ldots,N-1\}$ is the chosen representative. For $N=0$, the value used by the
+definition is the absolute value of the integer label, so $s_q(j)=(-1)^{q+1}$ for all integer
+labels; this case is an algebraic
+definition, without a finite-chain interpretation.
 
-Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
-For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
-The inverse transform of a matrix family $\Psi$ is
-$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
-Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
-where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
-For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
-$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
-The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
-Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
-$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
-for real $J,h$.
-
-Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
-The closing bond includes the one-site self-bond and both bonds of the two-site ring.
-For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
-Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
-
-Define the boundary multiplier to be $1$ for $j<N-1$ and $-(-1)^q$ for $j=N-1$.
-
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: the finite-chain boundary convention follows [G. B. Mbeng, A. Russomanno and G. E.
+Santoro, *The quantum Ising chain for beginners* (§3, (37), p. 12)][mbeng2024quantumIsing].
+The source uses even positive lengths; odd lengths and the zero-length case are defined here.
+-/
 noncomputable def boundaryCoefficient (odd : Bool) (j : ZMod N) : ℂ :=
   if j.val + 1 < N then 1 else if odd then 1 else -1
 
@@ -1932,7 +2356,7 @@ private lemma cyclic_majorana_bonds (hN : 2 ≤ N) (odd : Bool) :
   simp only [Finset.smul_sum, site_majorana_bond hN, Finset.sum_neg_distrib,
     Finset.sum_add_distrib, Matrix.conjTranspose_sum]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1943,8 +2367,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -1957,20 +2387,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 Define the momentum bond $B_{q,k}$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+Source: this auxiliary definition is introduced here using finite matrix/Fourier conventions.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 noncomputable def momentumBond (odd : Bool) (k : ZMod N) : Operator N :=
   modePhase odd k • (fourierCreation (boundaryTwist N odd) k *
     fourierAnnihilation (boundaryTwist N odd) k +
@@ -1984,7 +2426,7 @@ private lemma bond_sum_fourier (odd : Bool) :
   rw [hopping_fourier, pairing_fourier]
   simp only [momentumBond, smul_add, Finset.sum_add_distrib]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -1995,8 +2437,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -2009,20 +2457,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For $N=n+1\ge2$, real $J,h$ and either sector $q$, $K_q=L_q$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*, arXiv:2009.09208v2 (2024)
-(§3, (41), p. 13)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (41), p. 13)][mbeng2024quantumIsing]. Odd lengths and exceptional momenta are included
+here.
+
+The source uses an even number of sites. The identities for odd lengths are derived here. -/
 theorem sector_hamiltonian_fourier (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     sectorHamiltonian n J h odd =
       (2 * (h : ℂ)) • (∑ k : ZMod (n + 1),
@@ -2043,7 +2503,7 @@ theorem sector_hamiltonian_fourier (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : B
   rw [hi, cyclic_majorana_bonds hN odd, bond_sum_fourier]
   simp only [smul_neg, sub_eq_add_neg]
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -2054,8 +2514,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -2068,20 +2534,32 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For real $J,h$, the one-site periodic spin Hamiltonian is $H=-JI-hZ_0$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*,
- arXiv:2009.09208v2 (2024), §3, (37)–(41), pp. 12–13][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+Source: the displayed auxiliary identity is derived here from finite matrix/Fourier algebra.
+Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§3, (37)–(41), pp. 12–13)][mbeng2024quantumIsing].
+The source uses even lengths and the two physical momentum sectors; odd lengths and arbitrary
+unit-circle twists, when present in this statement, are derived here. -/
 theorem spin_hamiltonian_one_site (J h : ℝ) :
     spinHamiltonian 0 J h = -(J : ℂ) • (1 : Operator 1) - (h : ℂ) • spinZ 0 := by
   unfold spinHamiltonian openSpinHamiltonian
@@ -2090,7 +2568,7 @@ theorem spin_hamiltonian_one_site (J h : ℝ) :
   rw [Fin.sum_univ_zero, Fin.sum_univ_one, spinX_square]
   module
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -2101,8 +2579,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -2115,20 +2599,31 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For $N=n+1\ge1$ and real $J,h$, define the Fourier Hamiltonian $L_q$.
 
-Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (41), p. 13)][mbeng2024quantumIsing].
-The finite matrix formulation and this definition are introduced here. The odd-length
-extension is derived here. -/
+
+The source uses even lengths. The Fourier Hamiltonian for odd lengths is defined here. -/
 noncomputable def momentumHamiltonian (n : ℕ) (J h : ℝ) (odd : Bool) : Operator (n + 1) :=
   (2 * (h : ℂ)) • (∑ k : ZMod (n + 1),
     fourierCreation (boundaryTwist (n + 1) odd) k *
@@ -2137,7 +2632,7 @@ noncomputable def momentumHamiltonian (n : ℕ) (J h : ℝ) (odd : Bool) : Opera
       (J : ℂ) • ((∑ k : ZMod (n + 1), momentumBond odd k) +
         (∑ k : ZMod (n + 1), momentumBond odd k).conjTranspose)
 
-/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+/-- On the finite computational function space $\mathcal H_N=\mathbb C^{\{0,1\}^N}$, use the basis
 $|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
 The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
 $Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
@@ -2148,8 +2643,14 @@ $\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
 Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
 For any $t\in\mathbb C$ with $|t|=1$, define
-$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
-d_{t,k}=\sum_jC_t(k,j)c_j.$$
+
+
+$$
+C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.
+$$
+
+
 The inverse transform of a matrix family $\Psi$ is
 $\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
 Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
@@ -2162,20 +2663,31 @@ $L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
 for real $J,h$.
 
 Let $N=n+1\ge1$ and $J,h\in\mathbb R$. On $\mathcal H_N$, define
-$$H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
-H=H_{\rm open}-JX_{N-1}X_0.$$
+
+
+$$
+H_{\rm open}=-J\sum_{j=0}^{N-2}X_jX_{j+1}-h\sum_jZ_j,\qquad
+H=H_{\rm open}-JX_{N-1}X_0.
+$$
+
+
 The closing bond includes the one-site self-bond and both bonds of the two-site ring.
 For $q\in\{0,1\}$, put $P_q=(I+(-1)^qP)/2$ and
-$$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
+
+
+$$
+K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.
+$$
+
+
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For $N=n+1\ge2$, real $J,h$ and either sector $q$, $HP_q=L_qP_q$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
-Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§2, (31)–(33), p. 11; §3, (41), p. 13)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. -/
+
+The source uses an even number of sites. The identities for odd lengths are derived here. -/
 theorem spin_hamiltonian_fourier (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     spinHamiltonian n J h * parityProjector (n + 1) odd =
       momentumHamiltonian n J h odd * parityProjector (n + 1) odd := by

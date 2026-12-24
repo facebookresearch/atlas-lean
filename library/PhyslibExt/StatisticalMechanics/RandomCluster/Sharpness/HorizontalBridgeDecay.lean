@@ -191,10 +191,6 @@ lemma hbg_fkProb_flipE {e : Sym2 V} (he : e ∉ G.edgeFinset) (ω : ConfigSpace 
   unfold fkProb
   rw [fkWeight_flipE G p q he ω]
 
-lemma fkMean_flip (g : ConfigSpace (Sym2 V) → ℝ) (e : Sym2 V) :
-    fkMean G p q g = ∑ ω, g (flipE e ω) * fkProb G p q (flipE e ω) :=
-  (Equiv.sum_comp (flipEquiv e) (fun ω => g ω * fkProb G p q ω)).symm
-
 lemma fkMean_mul_coord_off {e : Sym2 V} (he : e ∉ G.edgeFinset)
     (f : ConfigSpace (Sym2 V) → ℝ) (hf : ∀ ω, f (flipE e ω) = f ω) :
     fkMean G p q (fun ω => f ω * coordR e ω) = fkMean G p q f / 2 :=

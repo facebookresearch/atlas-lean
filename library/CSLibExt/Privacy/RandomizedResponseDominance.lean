@@ -123,7 +123,7 @@ theorem rr_exists_channel_of_kovpair (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
         (∀ w, (1 - delta) * (Q0 w).toReal ≤ (Q w).toReal) := by
     rcases lt_or_eq_of_le hδ1 with hδlt | hδeq
     · exact MaxDivergenceDecomposition.exists_dominated_pure_pair_of_approxMaxDivLE_both
-        P Q eps delta hε hδ0 hδlt hPQ hQP
+        P Q eps delta hε hδlt hPQ hQP
     · refine ⟨P, P, ?_, ?_, ?_, ?_⟩
       · intro w
         have hx : (0 : ℝ) ≤ (P w).toReal := ENNReal.toReal_nonneg

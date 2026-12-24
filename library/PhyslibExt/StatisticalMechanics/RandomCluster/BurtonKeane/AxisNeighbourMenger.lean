@@ -206,7 +206,7 @@ lemma bc56_offAxisLine_cluster_infinite :
 lemma bc56_lp_zero_mem_box : bc56_lp 0 ∈ box 2 2 := by
   rw [mem_box]; intro i; fin_cases i <;> simp [bc56_lp]
 
-lemma bc56_offAxisLine_height_step {u v : Site 2} (_hu : u 1 = 2)
+lemma bc56_offAxisLine_height_step {u v : Site 2}
     (hadj : (openSubgraph 2 bc56_offAxisLine).Adj u v) : v 1 = 2 := by
   classical
   obtain ⟨_, hopen⟩ := hadj
@@ -222,7 +222,7 @@ lemma bc56_offAxisLine_height_invariant {u y : Site 2} (hu : u 1 = 2)
   obtain ⟨w⟩ := h
   induction w with
   | nil => exact hu
-  | @cons a b c hab w' ih => exact ih (bc56_offAxisLine_height_step hu hab)
+  | @cons a b c hab w' ih => exact ih (bc56_offAxisLine_height_step hab)
 
 lemma bc56_offAxisLine_no_originNbr :
     ∀ a : Site 2, (hypercubicLattice 2).Adj 0 a → a ∉ cluster 2 bc56_offAxisLine (bc56_lp 0) := by

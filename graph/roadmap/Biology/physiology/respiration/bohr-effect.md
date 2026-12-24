@@ -14,6 +14,7 @@ hemoglobin changes how much carbon dioxide blood carries, is a different effect 
 ## Depends on
 
 - [Oxygen–hemoglobin dissociation curve](oxygen-hemoglobin-dissociation-curve.md), for the curve and $P_{50}$
+- [Bicarbonate buffer of blood](bicarbonate-buffer-of-blood.md), for the carbonic acid equilibrium linking carbon dioxide tension to blood pH
 
 ## Proof depends on
 
@@ -28,3 +29,4 @@ range of the dependence of $P_{50}$ on pH, and any quantitative coefficient, mus
 
 - J. G. Betts et al., *Anatomy and Physiology 2e*, OpenStax, 2022: Section 22.5, Transport of Gases, "Function of Hemoglobin" (lower pH promotes oxygen dissociation, higher pH inhibits it; carbon dioxide lowers pH through carbonic acid; temperature and 2,3-BPG as further factors), <https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases>.
 - S. Arora and P. Tantia, "Physiology of oxygen transport and its determinants in intensive care unit", *Indian Journal of Critical Care Medicine* 23(Suppl 3) (2019), S172–S177, <https://doi.org/10.5005/jp-journals-10071-23246>; open-access text read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC6785823/>, section "Arterial oxygen content" (rightward and leftward shifts of the curve with $P_{aCO_2}$, pH, temperature and 2,3-DPG; $P_{50}$ as the measure of a shift).
+- T. Habib, A. Nair, S. Murphy, H. Saeed and N. Ishaya, "Mastering blood gas interpretation: A practical guide for primary care providers", *South African Family Practice* 67(1) (2025), 6058, Equation 1 and the following paragraph (arterial pH in terms of bicarbonate concentration and carbon dioxide partial pressure; the $pK_a$ of carbonic acid), [Europe PMC full text](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12067511/fullTextXML).

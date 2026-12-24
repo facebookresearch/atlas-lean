@@ -10,3 +10,4 @@ The identity coset is the first place to look when a map is to descend to a quot
 
 - [Inducing a homomorphism on a quotient group](inducing-a-homomorphism-on-a-quotient-group.md) — `QuotientGroup.lift`.
 - [Factoring through the kernel gives an injection](factoring-through-the-kernel-gives-an-injection.md) — specialises the factorisation to the full kernel of a group homomorphism and shows the induced map is injective.
+- [Quotient by the kernel from a choice of lifts](quotient-by-the-kernel-from-a-section.md): the inverse of the induced isomorphism when a section of the original map is given.

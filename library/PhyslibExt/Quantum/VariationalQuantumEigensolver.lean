@@ -444,7 +444,7 @@ Y. Cao et al., *Quantum Chemistry in the Age of Quantum Computing*, Chemical Rev
 10856–10915, Section 5.1, steps 1–4 (arXiv:1812.09976v2),
 https://doi.org/10.1021/acs.chemrev.8b00803. -/
 public theorem variationalQuantumEigensolver {q m L : ℕ} (M : Model q m L)
-    (shots : Fin L → ℕ) (hshots : ∀ l, 0 < shots l) (θ₀ : Fin m → ℝ)
+    (shots : Fin L → ℕ) (θ₀ : Fin m → ℝ)
     (update : List ((Fin m → ℝ) × ℝ) → (Fin m → ℝ)) (steps : ℕ) (hsteps : 0 < steps) :
     (∀ θ,
       IsNormalized (prepared M θ) ∧
@@ -492,7 +492,6 @@ public theorem variationalQuantumEigensolver {q m L : ℕ} (M : Model q m L)
         expectationValue M'.hamiltonian ψ < sInf (sectorEnergies M' S))
     := by
   classical
-  have _positiveShots := hshots
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro θ
     refine ⟨prepared_normalized M θ, ?_, energy_expansion M θ,

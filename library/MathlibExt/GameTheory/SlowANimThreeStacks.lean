@@ -68,14 +68,14 @@ private theorem move_to_uniform (p : Fin 3 → ℕ) (hp : p ∉ uniformPositions
 end slowANim_one_two_three_isP_iff
 
 open slowANim_one_two_three_isP_iff in
-set_option linter.unusedVariables false in
 /-- **P-positions of Slow $\{1,2\}$-Nim on three stacks.** In Slow $A$-Nim with $A = \{1, 2\}$
-on three stacks, let $p = (p_0, p_1, p_2)$ be a position with $p_0 \le p_1 \le p_2$. Then $p$
+on three stacks, let $p = (p_0, p_1, p_2)$ be a position. Then $p$
 is a P-position if and only if its three stack heights are all even or all odd.
 
 Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
-Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Theorem 3. -/
-public theorem slowANim_one_two_three_isP_iff (p : Fin 3 → ℕ) (hp : Monotone p) :
+Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Theorem 3
+(the order of the stacks does not matter). -/
+public theorem slowANim_one_two_three_isP_iff (p : Fin 3 → ℕ) :
     SpragueGrundy.IsP (slowANimGame 3 {1, 2}) p ↔ (∀ i, Even (p i)) ∨ ∀ i, Odd (p i) := by
   let G := slowANimGame 3 {1, 2}
   have hP := slowANimIsP_one_two_isPPositionSet 3

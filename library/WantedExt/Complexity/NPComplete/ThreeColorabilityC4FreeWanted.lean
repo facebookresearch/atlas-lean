@@ -23,20 +23,11 @@ doi:10.1017/S0963548398003678.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ChromaticNumberHFreeGraphsWanted
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityC4FreeDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityC4Free
-
-open MetaMathlibExt.Complexity.NPComplete.GraphColoring (GraphColoringInstance)
 
 /-!
 # 3-COLORABILITY OF C4-FREE GRAPHS is NP-complete
@@ -69,37 +60,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP`. The polynomial-time reduction from SAT,
+`satDec_polyManyOneRed_threeColorabilityC4Free`, is proved in
+`CSLibExt.Complexity.NPComplete.ThreeColorabilityC4FreeHardness`.
 -/
-
-/-- Well-formedness of an instance: a well-formed CHROMATIC NUMBER OF H-FREE GRAPHS instance for
-`H = C_4` (a simple edge list, a positive bound, and no induced `C_4` in the graph) whose bound
-is `K = 3`. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  ChromaticNumberHFreeGraphs.WellFormed (SimpleGraph.cycleGraph 4) i ∧ i.2.2 = 3
-
-open Classical in
-/-- 3-COLORABILITY OF C4-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def threeColorabilityC4FreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
 
 /-- **3-COLORABILITY OF C4-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem_wanted threeColorabilityC4Free_mem_NP :
     threeColorabilityC4FreeDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to 3-COLORABILITY OF C4-FREE GRAPHS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Král', Kratochvíl, Tuza
-and Woeginger (2001); Emden-Weinert, Hougardy and Kreuter (1998). -/
-public theorem_wanted satDec_polyManyOneRed_threeColorabilityC4Free :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec threeColorabilityC4FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityC4Free

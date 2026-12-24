@@ -152,13 +152,6 @@ theorem jvp_evenPeel_of_steps (P : PlanarZ2Subgraph)
   obtain ⟨K', hK'leK, hcc', hlt, hface⟩ := hveb K hKle hcc hKne
   exact ⟨K', hK'leK.trans hKle, hcc', hlt, hface, hreg K K' hKle hK'leK hcc hcc' hlt hface⟩
 
-theorem jvp_faithfulCountResidue_of_steps
-    (h : ∀ (P : PlanarZ2Subgraph), jeb_EvenDegreeSubgraph P →
-      jvp_VeblenStep P ∧ jvp_RegionStep P) :
-    jeb_FaithfulCountResidue :=
-  jcx_faithfulCountResidue_of_evenPeel
-    (fun P hP => jvp_evenPeel_of_steps P (h P hP).1 (h P hP).2)
-
 theorem jvp_veblenStep_unitSquare : jvp_VeblenStep jbc_Pce := by
   classical
   intro K hKle hcc hKne

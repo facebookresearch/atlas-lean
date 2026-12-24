@@ -19,30 +19,9 @@ import Mathlib.Data.Nat.ModEq
 /-!
 # MGREEDY is a 4-approximation
 
-Blum, Jiang, Li, Tromp and Yannakakis (1994), Section 3: for a substring-free set `S` of strings,
-MGREEDY repeatedly chooses strings `s, t` (possibly equal) of maximum overlap; it replaces them
-by their merge if `s ≠ t` and moves `s` to a finished set `T` if `s = t`. Every concatenation of
-the strings of `T` is a common superstring of `S` of length at most `4 OPT(S)`
-(`mgreedy_le_four_opt`; `mgreedy_le_four_opt_of_nodup` also allows `S` to be empty).
-
-Write `per(t) = |t| - ov(t, t)`: the least period of `t`, and the weight of the cycle that a
-finished string `t` closes. The proof follows the source's cycle-cover argument.
-
-* A merge of a maximum-overlap pair keeps the working list substring-free, and the overlaps of
-  the merge with the other strings are those of its ends. With the Monge property of overlaps
-  (the source's Lemma 7), an exchange argument shows that MGREEDY gains at least the total
-  overlap of every assignment of the working strings: its cycle cover is optimal (Theorem 10).
-  Reading a shortest superstring from left to right gives a Hamiltonian path, so
-  `Σ_{t ∈ T} per(t) ≤ OPT(S)`.
-* When MGREEDY finishes `t`, no other working string `y` fits the periodic pattern of `t`: as
-  neither of `t`, `y` contains the other, `ov(t, y)` would then exceed `ov(t, t)`, the maximum
-  overlap. With the periodicity lemma of Fine and Wilf (`List.HasPeriod.gcd`), two distinct
-  finished strings `r`, `r'` share no factor of length `per(r) + per(r')`. The source derives this
-  bound (Lemma 9) from the optimality of the cycle cover; here it comes from the greedy rule.
-* Each finished string `t` contains a string `f_t` of `S` with `ov(t, t) ≤ |f_t|`. The
-  occurrences of the `f_t` in a shortest superstring, shrunk by `per(t)` at both ends, are
-  disjoint, so `Σ |f_t| ≤ OPT(S) + 2 Σ per(t)` and `Σ |t| ≤ Σ per(t) + Σ |f_t| ≤ 4 OPT(S)`, as in
-  the proof of Theorem 8.
+For a substring-free input without repetitions, concatenating the finished strings of MGREEDY
+in any order gives a common superstring of length at most four times the optimum. The bound
+`mgreedy_le_four_opt_of_nodup` includes the empty input.
 
 ## References
 
@@ -64,17 +43,19 @@ private theorem overlap_le_sub_one {α : Type*} [DecidableEq α] (s t : List α)
     overlap s t ≤ min s.length t.length - 1 :=
   overlapAux_le s t _
 
-private theorem drop_overlap {α : Type*} [DecidableEq α] (s t : List α) :
+/-- The suffix realizing the proper overlap is the matching prefix of the second string. -/
+public theorem drop_overlap {α : Type*} [DecidableEq α] (s t : List α) :
     s.drop (s.length - overlap s t) = t.take (overlap s t) :=
   (overlapAux_match s t _ (Nat.sub_le _ _)).2.2
 
-private theorem le_overlap {α : Type*} [DecidableEq α] {s t : List α} {k : ℕ}
+/-- A matching suffix and prefix of admissible length bound the proper overlap from below. -/
+public theorem le_overlap {α : Type*} [DecidableEq α] {s t : List α} {k : ℕ}
     (hk : k ≤ min s.length t.length - 1) (h : s.drop (s.length - k) = t.take k) :
     k ≤ overlap s t :=
   overlapAux_ge s t _ k ⟨by omega, by omega, h⟩ hk (Nat.sub_le _ _)
 
 /-- A witnessed proper overlap bounds `overlap` from below. -/
-private theorem le_overlap_append {α : Type*} [DecidableEq α] {a v b : List α}
+public theorem le_overlap_append {α : Type*} [DecidableEq α] {a v b : List α}
     (ha : a ≠ []) (hb : b ≠ []) : v.length ≤ overlap (a ++ v) (v ++ b) := by
   have := List.length_pos_of_ne_nil ha
   have := List.length_pos_of_ne_nil hb
@@ -83,15 +64,18 @@ private theorem le_overlap_append {α : Type*} [DecidableEq α] {a v b : List α
     omega
   · simp
 
-private theorem overlap_nil_left {α : Type*} [DecidableEq α] (t : List α) :
+/-- The empty string has zero overlap with any successor. -/
+public theorem overlap_nil_left {α : Type*} [DecidableEq α] (t : List α) :
     overlap [] t = 0 := by
   simp [overlap, overlapAux]
 
-private theorem overlap_nil_right {α : Type*} [DecidableEq α] (s : List α) :
+/-- Every string has zero overlap with the empty string. -/
+public theorem overlap_nil_right {α : Type*} [DecidableEq α] (s : List α) :
     overlap s [] = 0 := by
   simp [overlap, overlapAux]
 
-private theorem overlap_lt_left {α : Type*} [DecidableEq α] {s : List α} (t : List α)
+/-- A proper overlap uses fewer than all the letters of a nonempty first string. -/
+public theorem overlap_lt_left {α : Type*} [DecidableEq α] {s : List α} (t : List α)
     (hs : s ≠ []) : overlap s t < s.length := by
   have := List.length_pos_of_ne_nil hs
   have := overlap_le_sub_one s t
@@ -103,7 +87,8 @@ private theorem overlap_lt_right {α : Type*} [DecidableEq α] (s : List α) {t 
   have := overlap_le_sub_one s t
   omega
 
-private theorem overlap_le_left {α : Type*} [DecidableEq α] (s t : List α) :
+/-- A proper overlap never exceeds the length of its first string. -/
+public theorem overlap_le_left {α : Type*} [DecidableEq α] (s t : List α) :
     overlap s t ≤ s.length := by
   have := overlap_le_sub_one s t
   omega
@@ -114,7 +99,7 @@ private theorem overlap_le_right {α : Type*} [DecidableEq α] (s t : List α) :
   omega
 
 /-- The overlap of two nonempty strings as a decomposition `s = a v`, `t = v b`. -/
-private theorem overlap_decomp {α : Type*} [DecidableEq α] {s t : List α} (hs : s ≠ [])
+public theorem overlap_decomp {α : Type*} [DecidableEq α] {s t : List α} (hs : s ≠ [])
     (ht : t ≠ []) : ∃ a v b, a ≠ [] ∧ b ≠ [] ∧ s = a ++ v ∧ t = v ++ b ∧
       v.length = overlap s t := by
   have h1 := overlap_lt_left t hs
@@ -132,7 +117,8 @@ private theorem overlap_decomp {α : Type*} [DecidableEq α] {s t : List α} (hs
 
 /-! ### Merges -/
 
-private theorem mergeStr_eq {α : Type*} [DecidableEq α] (s t : List α) :
+/-- The merge appends the part of the second string beyond the overlap to the first string. -/
+public theorem mergeStr_eq {α : Type*} [DecidableEq α] (s t : List α) :
     mergeStr s t = s ++ t.drop (overlap s t) := by
   have h := List.take_append_drop (s.length - overlap s t) s
   rw [drop_overlap] at h
@@ -141,16 +127,19 @@ private theorem mergeStr_eq {α : Type*} [DecidableEq α] (s t : List α) :
         rw [List.take_append_drop]; rfl
     _ = s ++ t.drop (overlap s t) := by rw [← List.append_assoc, h]
 
+/-- A merge begins with its first argument. -/
 private theorem prefix_mergeStr {α : Type*} [DecidableEq α] (s t : List α) :
     s <+: mergeStr s t := by
   rw [mergeStr_eq]
   exact List.prefix_append _ _
 
+/-- A merge ends with its second argument. -/
 private theorem suffix_mergeStr {α : Type*} [DecidableEq α] (s t : List α) :
     t <:+ mergeStr s t :=
   List.suffix_append _ _
 
-private theorem length_mergeStr {α : Type*} [DecidableEq α] (s t : List α) :
+/-- The length saved by merging two strings equals their overlap. -/
+public theorem length_mergeStr {α : Type*} [DecidableEq α] (s t : List α) :
     (mergeStr s t).length + overlap s t = s.length + t.length := by
   have := overlap_le_left s t
   simp only [mergeStr, List.length_append, List.length_take]
@@ -158,7 +147,8 @@ private theorem length_mergeStr {α : Type*} [DecidableEq α] (s t : List α) :
 
 /-! ### Positions in the working list -/
 
-private theorem perm_eraseTwo {α : Type*} (L : List (List α)) {i j : Fin L.length}
+/-- Removing two distinct positions leaves precisely the other entries, up to permutation. -/
+public theorem perm_eraseTwo {α : Type*} (L : List (List α)) {i j : Fin L.length}
     (hij : i ≠ j) : L.Perm (L.get i :: L.get j :: eraseTwo L i j) := by
   have hp : (List.finRange L.length).Perm
       (i :: j :: (List.finRange L.length).filter (fun k => k ≠ i ∧ k ≠ j)) := by
@@ -174,11 +164,30 @@ private theorem perm_eraseTwo {α : Type*} (L : List (List α)) {i j : Fin L.len
   rw [List.map_get_finRange] at this
   exact this
 
+/-- Every input string of a run of GREEDY is a factor of its result. -/
+public theorem greedy_infix {α : Type*} [DecidableEq α] {L : List (List α)} {r : List α}
+    (h : GreedyReaches L r) : ∀ z ∈ L, z <:+: r := by
+  induction h with
+  | single s =>
+    intro z hz
+    rw [List.mem_singleton.mp hz]
+  | step L i j hij hmax r h ih =>
+    intro z hz
+    rcases List.mem_cons.mp ((perm_eraseTwo L hij).subset hz) with hz | hz
+    · rw [hz]
+      exact (prefix_mergeStr _ _).isInfix.trans (ih _ List.mem_cons_self)
+    rcases List.mem_cons.mp hz with hz | hz
+    · rw [hz]
+      exact (suffix_mergeStr _ _).isInfix.trans (ih _ List.mem_cons_self)
+    · exact ih z (List.mem_cons_of_mem _ hz)
+
+/-- Moving the entry at `i` to the front and retaining the other entries gives a permutation. -/
 private theorem perm_eraseIdx {α : Type*} (L : List (List α)) (i : Fin L.length) :
     L.Perm (L.get i :: L.eraseIdx i) := by
   simpa using (List.getElem_cons_eraseIdx_perm i.2).symm
 
-private theorem forall_mem_of_forall_get {α : Type*} [DecidableEq α] {L : List (List α)}
+/-- An overlap bound for every pair of indices holds for every pair of entries. -/
+public theorem forall_mem_of_forall_get {α : Type*} [DecidableEq α] {L : List (List α)}
     {c : ℕ} (h : ∀ i' j' : Fin L.length, overlap (L.get i') (L.get j') ≤ c) :
     ∀ a ∈ L, ∀ b ∈ L, overlap a b ≤ c := by
   intro a ha b hb
@@ -190,14 +199,15 @@ private theorem substringFree_of_subset {α : Type*} {L L' : List (List α)}
     (h : SubstringFree L) (hsub : L' ⊆ L) : SubstringFree L' :=
   fun s hs t ht hst => h s (hsub hs) t (hsub ht) hst
 
-private theorem not_infix_of_ne {α : Type*} {L : List (List α)} (hfree : SubstringFree L)
+/-- In a substring-free list, one of two distinct entries cannot occur inside the other. -/
+public theorem not_infix_of_ne {α : Type*} {L : List (List α)} (hfree : SubstringFree L)
     {a b : List α} (ha : a ∈ L) (hb : b ∈ L) (hab : a ≠ b) : ¬ a <:+: b :=
   fun h => hab (hfree a ha b hb h)
 
 /-! ### Overlaps with merged strings -/
 
 /-- Extending `x` to the right does not change its overlaps with a string not containing it. -/
-private theorem overlap_append_right {α : Type*} [DecidableEq α] {z x : List α} (e : List α)
+public theorem overlap_append_right {α : Type*} [DecidableEq α] {z x : List α} (e : List α)
     (h : ¬ x <:+: z) : overlap z (x ++ e) = overlap z x := by
   have hx : x ≠ [] := by
     rintro rfl
@@ -226,7 +236,7 @@ private theorem overlap_append_right {α : Type*} [DecidableEq α] {z x : List �
     exact le_overlap_append ha (by simp [hb])
 
 /-- Extending `y` to the left does not change its overlaps with a string not containing it. -/
-private theorem overlap_append_left {α : Type*} [DecidableEq α] {y z : List α} (e : List α)
+public theorem overlap_append_left {α : Type*} [DecidableEq α] {y z : List α} (e : List α)
     (h : ¬ y <:+: z) : overlap (e ++ y) z = overlap y z := by
   have hy : y ≠ [] := by
     rintro rfl
@@ -277,11 +287,11 @@ private theorem greedy_factor {α : Type*} [DecidableEq α] {x e P z Q : List α
       simp only [List.length_append] at hP
       omega
 
-/-- One merge step of MGREEDY, in the normal form `x :: y :: rest`: the new working list is
-again substring-free, and overlaps with the merge are those of its ends. -/
-private theorem merge_inv {α : Type*} [DecidableEq α] {x y : List α} {rest : List (List α)}
+/-- In a substring-free list without repetitions, merging `x` with `y` preserves both properties
+and the overlaps at the two ends if `overlap x z ≤ overlap x y` for every remaining `z`. -/
+public theorem merge_inv {α : Type*} [DecidableEq α] {x y : List α} {rest : List (List α)}
     (hnd : (x :: y :: rest).Nodup) (hfree : SubstringFree (x :: y :: rest))
-    (hmax : ∀ a ∈ x :: y :: rest, ∀ b ∈ x :: y :: rest, overlap a b ≤ overlap x y) :
+    (hmax : ∀ z ∈ rest, overlap x z ≤ overlap x y) :
     (mergeStr x y :: rest).Nodup ∧ SubstringFree (mergeStr x y :: rest) ∧
       (∀ z ∈ rest, overlap z (mergeStr x y) = overlap z x) ∧
       (∀ w ∈ rest, overlap (mergeStr x y) w = overlap y w) ∧
@@ -315,7 +325,7 @@ private theorem merge_inv {α : Type*} [DecidableEq α] {x y : List α} {rest : 
     rintro z hz ⟨P, Q, hPQ⟩
     by_cases hP : P.length + o < x.length
     · exact greedy_factor (hm1 ▸ hPQ.symm) hP (hzx z hz).1 (hzx z hz).2
-        (hmax x hmx z (hmr z hz))
+        (hmax z hz)
     · have h2 : x.take (x.length - o) ++ y = P ++ (z ++ Q) := by
         rw [← hm2, hPQ.symm, List.append_assoc]
       rcases List.append_eq_append_iff.mp h2 with ⟨as, -, hy'⟩ | ⟨bs, hc, hzQ⟩
@@ -388,7 +398,7 @@ private theorem merge_inv {α : Type*} [DecidableEq α] {x y : List α} {rest : 
 
 /-- The **Monge property** of overlaps: if `ov(x, y)` is at least `ov(x, b)` and `ov(a, y)`, then
 `ov(x, y) + ov(a, b) ≥ ov(x, b) + ov(a, y)`. -/
-private theorem monge {α : Type*} [DecidableEq α] (x y a b : List α)
+public theorem monge {α : Type*} [DecidableEq α] (x y a b : List α)
     (h1 : overlap x b ≤ overlap x y) (h2 : overlap a y ≤ overlap x y) :
     overlap x b + overlap a y ≤ overlap x y + overlap a b := by
   have hc1 := overlap_le_sub_one x y
@@ -432,35 +442,48 @@ private theorem pairOv_perm {α : Type*} [DecidableEq α] {M M' : List (List α 
   (h.map _).sum_eq
 
 /-- Total length of a list of strings. -/
-private def tlen {α : Type*} (L : List (List α)) : ℕ :=
+public def tlen {α : Type*} (L : List (List α)) : ℕ :=
   (L.map List.length).sum
 
-private theorem tlen_cons {α : Type*} (x : List α) (L : List (List α)) :
+/-- Prepending a word adds its length to the total length. -/
+public theorem tlen_cons {α : Type*} (x : List α) (L : List (List α)) :
     tlen (x :: L) = x.length + tlen L := by
   simp [tlen]
 
-private theorem tlen_perm {α : Type*} {L L' : List (List α)} (h : L.Perm L') :
+/-- Permuting a list of words preserves its total length. -/
+public theorem tlen_perm {α : Type*} {L L' : List (List α)} (h : L.Perm L') :
     tlen L = tlen L' :=
   (h.map _).sum_eq
 
 /-- The **least period** `|t| - ov(t, t)` of a nonempty `t`: the weight of the cycle that `t`
 closes. -/
-private def per {α : Type*} [DecidableEq α] (t : List α) : ℕ :=
+public def per {α : Type*} [DecidableEq α] (t : List α) : ℕ :=
   t.length - overlap t t
 
-private theorem per_add_overlap {α : Type*} [DecidableEq α] (t : List α) :
+/-- The least period and proper self-overlap partition the length. -/
+public theorem per_add_overlap {α : Type*} [DecidableEq α] (t : List α) :
     per t + overlap t t = t.length := by
   have := overlap_le_left t t
   unfold per
   omega
 
 /-- Total weight of a list of finished strings. -/
-private def wt {α : Type*} [DecidableEq α] (T : List (List α)) : ℕ :=
+public def wt {α : Type*} [DecidableEq α] (T : List (List α)) : ℕ :=
   (T.map per).sum
 
 private theorem wt_cons {α : Type*} [DecidableEq α] (t : List α) (T : List (List α)) :
     wt (t :: T) = per t + wt T := by
   simp [wt]
+
+/-- Total length splits into total period and total proper self-overlap. -/
+public theorem tlen_eq_wt_add {α : Type*} [DecidableEq α] (L : List (List α)) :
+    tlen L = wt L + (L.map fun t => overlap t t).sum := by
+  induction L with
+  | nil => rfl
+  | cons t L ih =>
+    rw [tlen_cons, wt_cons, List.map_cons, List.sum_cons, ih]
+    have := per_add_overlap t
+    omega
 
 /-- The greedy pair can be put into any assignment without lowering its total overlap. -/
 private theorem exchange {α : Type*} [DecidableEq α] {L : List (List α)}
@@ -563,7 +586,8 @@ private theorem run_assign {α : Type*} [DecidableEq α] {L T R : List (List α)
       substringFree_of_subset hfree (fun z hz => hp.symm.subset hz)
     have hmax'' : ∀ a ∈ x :: y :: rest, ∀ b ∈ x :: y :: rest, overlap a b ≤ overlap x y :=
       fun a ha b hb => hmax' a (hp.symm.subset ha) b (hp.symm.subset hb)
-    obtain ⟨hnd2, hfree2, hK2, hK3, hK4⟩ := merge_inv hnd' hfree' hmax''
+    obtain ⟨hnd2, hfree2, hK2, hK3, hK4⟩ := merge_inv hnd' hfree' fun z hz =>
+      hmax'' _ List.mem_cons_self _ (by simp [hz])
     obtain ⟨M₁, e1, e2, hle⟩ := exchange (h1.trans hp) (h2.trans hp) List.mem_cons_self
       (List.mem_cons_of_mem _ List.mem_cons_self) hmax''
     obtain ⟨M', f1, f2, heq⟩ := contract_merge e1 e2 hK2 hK3 hK4
@@ -594,7 +618,7 @@ private theorem run_assign {α : Type*} [DecidableEq α] {L T R : List (List α)
 /-! ### A superstring gives an assignment -/
 
 /-- Total overlap of the consecutive strings of a list. -/
-private def pathOv {α : Type*} [DecidableEq α] : List (List α) → ℕ
+public def pathOv {α : Type*} [DecidableEq α] : List (List α) → ℕ
   | a :: b :: l => overlap a b + pathOv (b :: l)
   | _ => 0
 
@@ -649,9 +673,9 @@ private theorem length_le_add_overlap {α : Type*} [DecidableEq α] {s h w : Lis
     rw [List.take_append_drop, List.length_drop] at this
     omega
 
-/-- **A superstring is at least as long as a Hamiltonian path** through the strings it contains,
-ordered by occurrence: `Σ |s| ≤ |x| + Σ ov(consecutive)`. -/
-private theorem exists_path {α : Type*} [DecidableEq α] (x : List α) :
+/-- For a substring-free list without repetitions, the occurrences in any common superstring `x`
+give a Hamiltonian path with `Σ |s| ≤ |x| + Σ ov(consecutive)`. -/
+public theorem exists_path {α : Type*} [DecidableEq α] (x : List α) :
     ∀ S : List (List α), S.Nodup → SubstringFree S → (∀ s ∈ S, s <:+: x) →
       ∃ π : List (List α), π.Perm S ∧ ∃ d, (∀ h ∈ π.head?, h <+: x.drop d) ∧
         tlen S + d ≤ x.length + pathOv π := by
@@ -709,7 +733,7 @@ private theorem exists_path {α : Type*} [DecidableEq α] (x : List α) :
 
 /-- The weight of MGREEDY's cycle cover is at most the length of any common superstring:
 `CYC ≤ OPT` together with the optimality of MGREEDY's cover. -/
-private theorem wt_le_length {α : Type*} [DecidableEq α] {S R : List (List α)}
+private theorem weight_bound {α : Type*} [DecidableEq α] {S R : List (List α)}
     (hR : MGreedyReaches S [] R) (hnd : S.Nodup) (hfree : SubstringFree S) {x : List α}
     (hx : IsSuperstring x S) : wt R ≤ x.length := by
   obtain ⟨π, hπ, d, -, hlen⟩ := exists_path x S hnd hfree hx
@@ -729,7 +753,8 @@ private theorem wt_le_length {α : Type*} [DecidableEq α] {S R : List (List α)
 
 /-! ### Periods -/
 
-private theorem one_le_per {α : Type*} [DecidableEq α] {t : List α} (ht : t ≠ []) :
+/-- The least period of a nonempty word is positive. -/
+public theorem one_le_per {α : Type*} [DecidableEq α] {t : List α} (ht : t ≠ []) :
     1 ≤ per t := by
   have := overlap_lt_left t ht
   unfold per
@@ -815,13 +840,15 @@ private theorem per_eq_of_common {α : Type*} [DecidableEq α] {r r' u : List α
 
 /-- `y` fits the periodic pattern of `t`: `y` is a factor of the infinite power of the period
 word of `t`. -/
-private def Compat {α : Type*} [DecidableEq α] (t y : List α) : Prop :=
+public def Compat {α : Type*} [DecidableEq α] (t y : List α) : Prop :=
   ∃ d, ∀ k < y.length, y[k]? = t[(d + k) % per t]?
 
-private theorem compat_self {α : Type*} [DecidableEq α] (t : List α) : Compat t t :=
+/-- A word fits its own periodic pattern. -/
+public theorem compat_self {α : Type*} [DecidableEq α] (t : List α) : Compat t t :=
   ⟨0, fun k hk => by rw [Nat.zero_add, List.HasPeriod.getElem?_mod _ _ _ (hasPeriod_per t) hk]⟩
 
-private theorem Compat.infix {α : Type*} [DecidableEq α] {t m x : List α} (h : Compat t m)
+/-- Every factor of a word fitting a periodic pattern fits that pattern too. -/
+public theorem Compat.infix {α : Type*} [DecidableEq α] {t m x : List α} (h : Compat t m)
     (hx : x <:+: m) : Compat t x := by
   obtain ⟨d, hd⟩ := h
   obtain ⟨P, Q, rfl⟩ := hx
@@ -914,7 +941,7 @@ private theorem not_compat {α : Type*} [DecidableEq α] {x y : List α}
 /-! ### The invariant of a run -/
 
 /-- The invariant of a run of MGREEDY from `S` with working list `L` and finished list `T`. -/
-private structure Inv {α : Type*} [DecidableEq α] (S L T : List (List α)) : Prop where
+public structure Inv {α : Type*} [DecidableEq α] (S L T : List (List α)) : Prop where
   nodup : L.Nodup
   free : SubstringFree L
   cover : ∀ s ∈ S, ∃ z, (z ∈ L ∨ z ∈ T) ∧ s <:+: z
@@ -923,7 +950,8 @@ private structure Inv {α : Type*} [DecidableEq α] (S L T : List (List α)) : P
   compatL : ∀ t ∈ T, ∀ y ∈ L, ¬ Compat t y
   compatT : T.Pairwise (fun a b => ¬ Compat b a)
 
-private theorem inv_init {α : Type*} [DecidableEq α] {S : List (List α)} (hnd : S.Nodup)
+/-- A substring-free starting list without repetitions satisfies the MGREEDY invariant. -/
+public theorem inv_init {α : Type*} [DecidableEq α] {S : List (List α)} (hnd : S.Nodup)
     (hfree : SubstringFree S) : Inv S S [] where
   nodup := hnd
   free := hfree
@@ -933,7 +961,8 @@ private theorem inv_init {α : Type*} [DecidableEq α] {S : List (List α)} (hnd
   compatL _ ht := absurd ht List.not_mem_nil
   compatT := List.Pairwise.nil
 
-private theorem Inv.perm {α : Type*} [DecidableEq α] {S L L' T : List (List α)}
+/-- Reordering the working list preserves the MGREEDY invariant. -/
+public theorem Inv.perm {α : Type*} [DecidableEq α] {S L L' T : List (List α)}
     (hI : Inv S L T) (h : L.Perm L') : Inv S L' T where
   nodup := h.nodup_iff.mp hI.nodup
   free := substringFree_of_subset hI.free h.symm.subset
@@ -947,11 +976,13 @@ private theorem Inv.perm {α : Type*} [DecidableEq α] {S L L' T : List (List α
   compatL t ht y hy := hI.compatL t ht y (h.symm.subset hy)
   compatT := hI.compatT
 
-private theorem inv_merge {α : Type*} [DecidableEq α] {S T : List (List α)} {x y : List α}
+/-- Merging a maximum-overlap pair in the working list preserves the MGREEDY invariant. -/
+public theorem inv_merge {α : Type*} [DecidableEq α] {S T : List (List α)} {x y : List α}
     {rest : List (List α)} (hI : Inv S (x :: y :: rest) T)
     (hmax : ∀ a ∈ x :: y :: rest, ∀ b ∈ x :: y :: rest, overlap a b ≤ overlap x y) :
     Inv S (mergeStr x y :: rest) T := by
-  obtain ⟨hnd2, hfree2, hK2, hK3, hK4⟩ := merge_inv hI.nodup hI.free hmax
+  obtain ⟨hnd2, hfree2, hK2, hK3, hK4⟩ := merge_inv hI.nodup hI.free fun z hz =>
+    hmax _ List.mem_cons_self _ (by simp [hz])
   have hx : x ∈ x :: y :: rest := List.mem_cons_self
   have hy : y ∈ x :: y :: rest := List.mem_cons_of_mem _ List.mem_cons_self
   have hr : ∀ z ∈ rest, z ∈ x :: y :: rest := fun z hz =>
@@ -992,7 +1023,8 @@ private theorem inv_merge {α : Type*} [DecidableEq α] {S T : List (List α)} {
     · exact fun hc => hI.compatL t ht x hx (hc.infix (prefix_mergeStr x y).isInfix)
     · exact hI.compatL t ht w (hr w hw)
 
-private theorem inv_finish {α : Type*} [DecidableEq α] {S T : List (List α)} {x : List α}
+/-- A working word of maximum self-overlap may be finished if no pair has greater overlap. -/
+public theorem inv_finish {α : Type*} [DecidableEq α] {S T : List (List α)} {x : List α}
     {rest : List (List α)} (hI : Inv S (x :: rest) T)
     (hmax : ∀ a ∈ x :: rest, ∀ b ∈ x :: rest, overlap a b ≤ overlap x x) :
     Inv S rest (x :: T) := by
@@ -1025,7 +1057,8 @@ private theorem inv_finish {α : Type*} [DecidableEq α] {S T : List (List α)} 
         (not_infix_of_ne hI.free (hr y hy) hx (Ne.symm hne)) (hmax _ hx _ (hr y hy))
     · exact hI.compatL t ht y (hr y hy)
 
-private theorem run_inv {α : Type*} [DecidableEq α] {S L T R : List (List α)}
+/-- The MGREEDY invariant holds at termination whenever it holds at the start of the run. -/
+public theorem run_inv {α : Type*} [DecidableEq α] {S L T R : List (List α)}
     (h : MGreedyReaches L T R) (hI : Inv S L T) : Inv S [] R := by
   induction h with
   | done T => exact hI
@@ -1041,7 +1074,7 @@ private theorem run_inv {α : Type*} [DecidableEq α] {S L T R : List (List α)}
       hmax' a (hp.symm.subset ha) b (hp.symm.subset hb))
 
 /-- The finished strings are distinct: each fits its own periodic pattern. -/
-private theorem Inv.nodup_fin {α : Type*} [DecidableEq α] {S L T : List (List α)}
+public theorem Inv.nodup_fin {α : Type*} [DecidableEq α] {S L T : List (List α)}
     (hI : Inv S L T) : T.Nodup := by
   refine hI.compatT.imp ?_
   intro a b h hab
@@ -1096,7 +1129,8 @@ private theorem common_lt {α : Type*} [DecidableEq α] {R : List (List α)}
   · exact h c2
   · exact h c1
 
-private theorem window_infix {α : Type*} {x F : List α} {a s e : ℕ}
+/-- A window lying between the ends of an occurrence of `F` is an infix of `F`. -/
+public theorem window_infix {α : Type*} {x F : List α} {a s e : ℕ}
     (hF : (x.drop a).take F.length = F) (has : a ≤ s) (he : e ≤ a + F.length) :
     (x.drop s).take (e - s) <:+: F := by
   have h : (F.drop (s - a)).take (e - s) = (x.drop s).take (e - s) := by
@@ -1107,7 +1141,7 @@ private theorem window_infix {α : Type*} {x F : List α} {a s e : ℕ}
   exact (List.take_prefix _ _).isInfix.trans (List.drop_suffix _ _).isInfix
 
 /-- An infix of `x` starts at some position `a` of `x`. -/
-private theorem exists_window_of_infix {α : Type*} {f x : List α} (h : f <:+: x) :
+public theorem exists_window_of_infix {α : Type*} {f x : List α} (h : f <:+: x) :
     ∃ a, (x.drop a).take f.length = f ∧ a + f.length ≤ x.length := by
   obtain ⟨P, Q, hPQ⟩ := h
   refine ⟨P.length, ?_, ?_⟩
@@ -1183,12 +1217,38 @@ private theorem packing {α : Type*} [DecidableEq α] {S R : List (List α)}
         Finset.sum_congr rfl fun r _ => (hcard r).symm
     _ ≤ x.length := hle
 
-private theorem exists_opt {α : Type*} (S : List (List α)) :
+/-- A shortest common superstring exists. -/
+public theorem exists_opt {α : Type*} (S : List (List α)) :
     ∃ x, IsSuperstring x S ∧ x.length = optLength S := by
   have h : ({n | ∃ x, IsSuperstring x S ∧ x.length = n} : Set ℕ).Nonempty :=
     ⟨S.flatten.length, show ∃ x, IsSuperstring x S ∧ x.length = S.flatten.length from
       ⟨S.flatten, fun _ hs => List.infix_of_mem_flatten hs, rfl⟩⟩
   exact Nat.sInf_mem h
+
+/-- For an MGREEDY run on a substring-free list without repetitions, the total period of the
+finished strings is at most the length of any common superstring of the input. Adding three times
+that total period to the superstring length bounds the total length of the finished strings. -/
+public theorem wt_le_length {α : Type*} [DecidableEq α] {S R : List (List α)}
+    (hR : MGreedyReaches S [] R) (hnd : S.Nodup) (hfree : SubstringFree S) {x : List α}
+    (hx : IsSuperstring x S) : wt R ≤ x.length ∧ tlen R ≤ x.length + 3 * wt R := by
+  refine ⟨weight_bound hR hnd hfree hx, ?_⟩
+  have hI := run_inv hR (inv_init hnd hfree)
+  choose! F hFS hFT hFov using hI.prefT
+  choose! A hA using fun r (hr : r ∈ R) => exists_window_of_infix (hx (F r) (hFS r hr))
+  have hpack := packing hfree hI.nodup_fin x F A hFS hA fun r hr r' hr' hrr u hu hu' =>
+    common_lt hI.compatT hr hr' hrr (hu.trans (hFT r hr).isInfix)
+      (hu'.trans (hFT r' hr').isInfix)
+  have hpt : ∀ r ∈ R, r.length ≤ ((F r).length - 2 * per r) + 3 * per r := by
+    intro r hr
+    have := per_add_overlap r
+    have := hFov r hr
+    omega
+  calc (R.map List.length).sum
+      ≤ (R.map fun r => ((F r).length - 2 * per r) + 3 * per r).sum := List.sum_le_sum hpt
+    _ = (R.map fun r => (F r).length - 2 * per r).sum + 3 * wt R := by
+        rw [List.sum_map_add, List.sum_map_mul_left]
+        rfl
+    _ ≤ x.length + 3 * wt R := Nat.add_le_add_right hpack _
 
 section
 
@@ -1217,26 +1277,11 @@ public theorem mgreedy_le_four_opt_of_nodup (S : List (List α)) (hnd : S.Nodup)
       (List.infix_of_mem_flatten (hT'.symm.subset (hz.resolve_left List.not_mem_nil)))
   obtain ⟨x, hx, hxlen⟩ := exists_opt S
   have hW := wt_le_length hT hnd hfree hx
-  choose! F hFS hFT hFov using hI.prefT
-  choose! A hA using fun r (hr : r ∈ T) => exists_window_of_infix (hx (F r) (hFS r hr))
-  have hpack := packing hfree hI.nodup_fin x F A hFS hA fun r hr r' hr' hrr u hu hu' =>
-    common_lt hI.compatT hr hr' hrr (hu.trans (hFT r hr).isInfix)
-      (hu'.trans (hFT r' hr').isInfix)
-  have hlen : T'.flatten.length = (T.map List.length).sum := by
+  have hlen : T'.flatten.length = tlen T := by
     rw [List.length_flatten]
     exact (hT'.map _).sum_eq
   rw [hlen, ← hxlen]
-  have hpt : ∀ r ∈ T, r.length ≤ ((F r).length - 2 * per r) + 3 * per r := by
-    intro r hr
-    have := per_add_overlap r
-    have := hFov r hr
-    omega
-  calc (T.map List.length).sum
-      ≤ (T.map fun r => ((F r).length - 2 * per r) + 3 * per r).sum := List.sum_le_sum hpt
-    _ = (T.map fun r => (F r).length - 2 * per r).sum + 3 * wt T := by
-        rw [List.sum_map_add, List.sum_map_mul_left]
-        rfl
-    _ ≤ 4 * x.length := by omega
+  omega
 
 -- `hne` is kept from the wanted statement; `mgreedy_le_four_opt_of_nodup` does not need it.
 set_option linter.unusedVariables false in

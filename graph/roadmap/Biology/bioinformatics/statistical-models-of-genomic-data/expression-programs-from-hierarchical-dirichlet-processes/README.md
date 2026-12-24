@@ -4,3 +4,4 @@ Nonparametric Bayesian models that decompose a compendium of expression samples 
 
 - [Three-level hierarchical Dirichlet process model of expression programs](three-level-hierarchical-dirichlet-process-model-of-expression-programs.md)
 - [Entropy generality score of an expression program](entropy-generality-score-of-an-expression-program.md)
+- [Shared atoms of the three-level expression program model](ae-shared-atoms.md)

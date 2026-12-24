@@ -8,7 +8,7 @@ For conjugate encryption, averaging over $m$ moves the pad $r$ into the winning 
 
 ## Depends on
 
-- [Unclonable encryption](unclonable-encryption.md)
+- [Unclonable encryption, search and indistinguishability security](unclonable-security.md)
 - [The quantum random oracle model](../security-games/quantum-random-oracle-techniques/quantum-random-oracle-model.md)
 
 ## Proof depends on

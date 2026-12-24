@@ -1789,7 +1789,7 @@ lemma crr_verticalCrossing_of_barrierConnectsRows
   exact walk_induce_reachable (openSubgraph 2 (fci_faceDualConfig ω))
     (rect 0 (n - 1) (-1) n) wopen hsupport hbot htop
 
-lemma crr_horizontalCrossing_faceBand_subset (n : ℤ) (_hn : 0 < n) :
+lemma crr_horizontalCrossing_faceBand_subset (n : ℤ) :
     horizontalCrossingEvent 0 (n + 1) 0 (n - 1) ⊆
       horizontalCrossingEvent 0 (n + 1) 0 n := by
   intro eta heta
@@ -1835,7 +1835,7 @@ lemma crr_faceRectVertical_real_le_square (n : ℤ) (hn : 0 < n)
       simpa using cti_horizontalCrossing_translation_invariant (-1) n 0 (n - 1)
         (![1, 0] : Site 2) hmeasThin
     _ ≤ halfMeasure.real (horizontalCrossingEvent 0 (n + 1) 0 n) :=
-      measureReal_mono (crr_horizontalCrossing_faceBand_subset n hn)
+      measureReal_mono (crr_horizontalCrossing_faceBand_subset n)
     _ ≤ halfMeasure.real (horizontalCrossingEvent 0 n 0 n) :=
       bxa_horizontalCrossing_real_mono_width hn (by omega)
 

@@ -15,6 +15,7 @@ public import Mathlib.NumberTheory.Divisors
 public import Mathlib.Algebra.Order.Field.Rat
 public import MathlibExt.NumberTheory.CoveringSystem
 public import MathlibExt.NumberTheory.CoveringSystem.DiscardPrimePower
+public import MathlibExt.NumberTheory.CoveringSystem.MinFive
 public import MathlibExt.NumberTheory.CoveringSystem.MinSeven
 public import MathlibExt.NumberTheory.CoveringSystem.MirskyNewman
 public import MathlibExt.NumberTheory.CoveringSystem.SwapResidues
@@ -54,19 +55,6 @@ public theorem_wanted exists_modulus_ge_108_of_distinct_covering_min_five
     (classes : Finset (ℤ × ℕ)) (hcov : Int.IsCoveringSystem classes)
     (hdist : Set.InjOn Prod.snd (classes : Set (ℤ × ℕ))) (hmin : ∀ c ∈ classes, 5 ≤ c.2)
     (hfive : ∃ c ∈ classes, c.2 = 5) : ∃ c ∈ classes, 108 ≤ c.2
-
-/-- **Least common multiple of a covering system with minimum modulus five.** Let $C$ be a
-distinct covering system: a finite set of congruences $x \equiv r \pmod m$ with
-$r \in \mathbb{Z}$ and $m \in \mathbb{N}$, no two with the same modulus, such that every integer
-satisfies at least one of them. If every modulus of $C$ is at least $5$ and some modulus equals
-$5$, then the least common multiple of the moduli of $C$ is at least $1440$.
-
-Source: Jonah Klein, *On a Conjecture of Krukenberg and a Problem of Dalton and Trifonov*,
-INTEGERS 26 (2026), Article A38, Theorem 3 (`integers-2026-A38-thm-3`). -/
-public theorem_wanted lcm_moduli_ge_1440_of_distinct_covering_min_five
-    (classes : Finset (ℤ × ℕ)) (hcov : Int.IsCoveringSystem classes)
-    (hdist : Set.InjOn Prod.snd (classes : Set (ℤ × ℕ))) (hmin : ∀ c ∈ classes, 5 ≤ c.2)
-    (hfive : ∃ c ∈ classes, c.2 = 5) : 1440 ≤ classes.lcm Prod.snd
 
 /-- **Least common multiple of a covering system with minimum modulus six.** Let $C$ be a
 distinct covering system: a finite set of congruences $x \equiv r \pmod m$ with

@@ -103,11 +103,6 @@ lemma triangularSharpConstant_le_one (beta0 : Real)
   unfold triangularSharpConstant
   nlinarith
 
-lemma one_le_inv_triangularSharpConstant (beta0 : Real)
-    (hbeta0 : 0 <= beta0) : 1 <= 1 / triangularSharpConstant beta0 :=
-  one_le_one_div (triangularSharpConstant_pos beta0)
-    (triangularSharpConstant_le_one beta0 hbeta0)
-
 open scoped Classical in
 lemma triangularOuterInnerTheta_eq_activeBCMean
     (n : Nat) (hn : 1 <= n) (q beta : Real) :

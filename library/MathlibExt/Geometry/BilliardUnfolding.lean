@@ -24,8 +24,10 @@ namespace MathlibExt.Geometry.ScottishBook147Wanted
 
 /--
 **Lattice step of the billiard unfolding in a rectangle.** For a natural number $j$, let
-$\varepsilon_j = 1$ if $j$ is odd and $\varepsilon_j = 0$ if $j$ is even. Let $a, b > 0$ be real
-numbers with $a n = b m$ for some positive integers $m, n$. Then there are a real number $t > 0$
+$\varepsilon_j = 1$ if $j$ is odd and $\varepsilon_j = 0$ if $j$ is even.
+Let $a > 0$ and $b \in \mathbb{R}$ with $a n = b m$ for some positive integers $m, n$
+(which automatically implies $b > 0$; dropping the explicit $b > 0$ hypothesis is derived here).
+Then there are a real number $t > 0$
 and natural numbers $k > 0$, $l > 0$ and $N$ such that $t = k a = l b$, $N + 2 = k + l$, $k$ and
 $l$ are coprime, and the point $(\varepsilon_k a, \varepsilon_l b)$ is one of $(a, 0)$, $(0, b)$,
 $(a, b)$.
@@ -42,13 +44,13 @@ argument for polygonal billiards, see e.g. S. Tabachnikov, Geometry and
 Billiards.
 -/
 theorem billiardUnfoldingDiagonalLemma :
-    ∀ a b : ℝ, 0 < a → 0 < b →
+    ∀ a b : ℝ, 0 < a →
       (∃ m n : ℕ, 0 < m ∧ 0 < n ∧ a * (n : ℝ) = b * (m : ℝ)) →
       ∃ t : ℝ, ∃ k l N : ℕ, 0 < t ∧ 0 < k ∧ 0 < l ∧ t = (k : ℝ) * a ∧
         t = (l : ℝ) * b ∧ N + 2 = k + l ∧ Nat.Coprime k l ∧
         (if k % 2 = 1 then a else 0, if l % 2 = 1 then b else 0) ∈
           ({(a, 0), (0, b), (a, b)} : Set (ℝ × ℝ)) := by
-  intro a b ha _ ⟨m, n, hm, hn, hab⟩
+  intro a b ha ⟨m, n, hm, hn, hab⟩
   obtain ⟨g, k, l, hg, hcop, rfl, rfl⟩ := Nat.exists_coprime' (Nat.gcd_pos_of_pos_left m hn)
   have hk := Nat.pos_of_mul_pos_right hn
   have hl := Nat.pos_of_mul_pos_right hm

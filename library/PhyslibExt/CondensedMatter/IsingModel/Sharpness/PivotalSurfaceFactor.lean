@@ -72,7 +72,7 @@ lemma internal_edge_ne_boundary {S : Finset (Site d)} {x y : Site d}
 lemma pivotal_of_surface_imp_withinConn {n : ℕ} {ω : ConfigSpace (Sym2 (Site d))}
     {S : Finset (Site d)} (hS : surfaceSet d n ω = S) (h0S : origin d ∈ S)
     {x y : Site d} (hadj : (hypercubicLattice d).Adj x y)
-    (hxS : x ∈ S) (_hybox : y ∈ box d n) (hyS : y ∉ S)
+    (hxS : x ∈ S) (hyS : y ∉ S)
     (hpiv : IsPivotal (s(x, y) : Sym2 (Site d)) (boxCrossingEvent d n) ω) :
     ω ∈ withinConnEvent d (S : Set (Site d)) (origin d) x := by
   classical
@@ -143,7 +143,7 @@ lemma pivotal_surface_event_eq_withinConn {n : ℕ} {S : Finset (Site d)}
     obtain ⟨_, _, h1S, h2S, _⟩ := boundaryEdges_outer he
     have hadj := boundaryEdges_adj he
     have h2box := boundaryEdges_snd_mem_box hn hSinner he
-    exact ⟨pivotal_of_surface_imp_withinConn hsurf h0S hadj h1S h2box h2S hpiv, hsurf⟩
+    exact ⟨pivotal_of_surface_imp_withinConn hsurf h0S hadj h1S h2S hpiv, hsurf⟩
   · intro h
     have hs := withinConn_surf_subset_pivotalClosed h0S hSinner hn he h
     exact ⟨hs.1.1, hs.2⟩

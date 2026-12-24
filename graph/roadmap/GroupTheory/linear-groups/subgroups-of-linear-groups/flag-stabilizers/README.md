@@ -7,7 +7,7 @@ A complete flag determines two groups: its stabilizer and the subgroup acting tr
 - [Sylow p-subgroups of GL(V) from complete flags over the field of p elements](sylow-subgroups-from-complete-flags.md)
 - [A complete flag over a field of prime order is an additive composition series](additive-composition-series-of-a-complete-flag.md)
 - [The stabilizer of a complete flag is solvable](solvability-of-a-complete-flag-stabilizer.md)
-- [The unipotent subgroup and quotient of the two-dimensional triangular group](two-dimensional-upper-triangular-group.md)
+- [The unipotent subgroup and quotient of the two-dimensional triangular group](../../../not-yet-classified/flag-stabilizers/upper-triangular-two-unipotent.md)
 - [The center of the upper unitriangular group in degree three](center-of-the-three-dimensional-unitriangular-group.md)
 
 For the coordinate Sylow subgroup see [Upper unitriangular matrices form a Sylow p-subgroup of GL_n(F_p)](../../../sylow-and-hall-subgroups/applications-of-the-sylow-theorems/unitriangular-matrices-form-a-sylow-subgroup-of-gl-n-over-f-p.md); for stabilizers of partial flags see [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](../../parabolic-subgroups-and-rational-bruhat-decomposition.md).

@@ -226,11 +226,6 @@ lemma mpi_connEventSet_determined_internal (S : Finset V) (o : V) (B : Set V) :
       mpi_connWithin_transfer (omega := omega') (omega' := omega) G
         (fun e he => hagree e he) hconn⟩
 
-omit [DecidableRel G.Adj] [Fintype V] [DecidableEq V] in
-lemma mpi_connEvent_determined_internal (S : Finset V) (o x : V) :
-    DeterminedBy (connEvent G (S : Set V) o {x}) (mpiInternalEdges (S : Set V)) :=
-  mpi_connEventSet_determined_internal G S o {x}
-
 omit [DecidableEq V] [DecidableRel G.Adj] in
 lemma mpi_target_not_mem_blockedSet (B : Set V) (omega : ConfigSpace (Sym2 V))
     {b : V} (hb : b ∈ B) : b ∉ mpiBlockedSet G B omega := by
@@ -346,7 +341,7 @@ lemma mpi_conn_surface_factor (beta : ℝ) (J : Sym2 V → ℝ)
         wprob (shk_edgeLaw beta J) (mpiSurfaceEvent G B S) := by
   exact wprob_inter_eq_mul_of_determined _ _ disjoint_compl_right
     (shk_edgeLaw beta J) (shk_edgeLaw_sum_one beta J)
-    (mpi_connEvent_determined_internal G S o x)
+    (mpi_connEventSet_determined_internal G S o {x})
     (mpi_surfaceEvent_determined_exterior G B S)
 
 /-! ## C. The quantity `φ` and the surface decomposition -/

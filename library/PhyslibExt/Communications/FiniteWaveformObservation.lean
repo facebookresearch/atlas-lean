@@ -540,12 +540,10 @@ theorem iqProjection_correct {Ω ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-! ## E. Antipodal signalling and the sign-detector error -/
 
-set_option linter.unusedVariables false in
 /-- Antipodal signal energy: amplitude `sqrt Eb` times a label `±1` on
 one axis has energy `Eb`. -/
 lemma antipodalSignal_energy {ι : Type*} [Fintype ι] [DecidableEq ι] (T : ℝ)
     (φ : ι → ℝ → ℝ) (horth : IsOrthonormalOn T φ)
-    (hint : ∀ i j, IntervalIntegrable (fun t => φ i t * φ j t) volume 0 T)
     (i0 : ι) (Eb : ℝ) (hEb : 0 ≤ Eb) (s : ℤ) (hs : s = 1 ∨ s = -1) :
     waveformInner T (synthesize φ (Pi.single i0 (Real.sqrt Eb * (s : ℝ))))
       (synthesize φ (Pi.single i0 (Real.sqrt Eb * (s : ℝ)))) = Eb := by

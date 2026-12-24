@@ -224,6 +224,18 @@ private theorem isMidpoint_zero_two : realPlane.IsMidpoint (0, 0) (2, 0) (1, 0) 
 example (P M : ℝ × ℝ) : realPlane.IsMidpoint P P M ↔ M = P := by
   simp [WuStructure.IsMidpoint]
 
+-- In any metric Wu plane, the equal-endpoint construction gives the unique midpoint.
+example {Pt Ln : Type*} {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) (A : Pt) :
+    ∃! M, S.IsMidpoint A A M := by
+  have hA : S.IsMidpoint A A A := Or.inl ⟨rfl, rfl⟩
+  exact ⟨A, hA, fun _ hM ↦ hS.isMidpoint_unique hM hA⟩
+
+-- A perpendicular bisector passes through every constructed midpoint, not just its witness.
+example {Pt Ln : Type*} {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) {A B M : Pt} {ℓ : Ln}
+    (hℓ : S.IsPerpendicularBisector A B ℓ) (hM : S.IsMidpoint A B M) : S.Inc M ℓ := by
+  obtain ⟨-, N, _, hN, -, -, hNℓ, -⟩ := hℓ
+  exact hS.isMidpoint_unique hN hM ▸ hNℓ
+
 -- Every choice in the construction gives `(1, 0)` and no other point.
 example (M : ℝ × ℝ) : realPlane.IsMidpoint (0, 0) (2, 0) M ↔ M = (1, 0) := by
   rw [show realPlane.IsMidpoint (0, 0) (2, 0) M ↔ _ from

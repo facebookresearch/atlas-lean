@@ -176,7 +176,7 @@ theorem etp_escape_structure_box {a : Site 2} (Vc : (hypercubicLattice 2).Walk a
   have hCbox : (-M < q 0 - 1 ∧ q 0 - 1 ≤ M) ∧ (-M < q 1 - 1 ∧ q 1 - 1 ≤ M) := by
     rw [hM]; exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩
   obtain ⟨hW, hSsup⟩ :=
-    kns_escape_axials_onSupport Vc hsat hTsub hqI hqnT M hmin hqbox hWbox hSbox
+    kns_escape_axials_onSupport Vc hsat hqI hqnT M hmin hqbox hWbox hSbox
   exact ⟨T, hseedT, hTsub, hsat, M, q, hqI, hqnT, hmin, hW, hSsup, hqbox, hCbox⟩
 
 /-- `kns_EscapeThickPoint` implies `etp_EscapeWallThick`. -/

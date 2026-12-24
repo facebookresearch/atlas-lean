@@ -258,8 +258,7 @@ public theorem IsDiscreteValuationRing.exists_cyclotomic_dvr_of_maximalIdeal_eq_
     [IsAdicComplete (IsLocalRing.maximalIdeal W₀) W₀]
     (hW₀ : IsLocalRing.maximalIdeal W₀ = Ideal.span {(q : W₀)})
     (k : Type v) [Field k] [CharP k q]
-    (res₀ : W₀ →+* k) (hres₀ : Function.Surjective res₀)
-    (_hker₀ : RingHom.ker res₀ = IsLocalRing.maximalIdeal W₀) :
+    (res₀ : W₀ →+* k) (hres₀ : Function.Surjective res₀) :
     ∃ (𝒪 : Type u) (_ : CommRing 𝒪) (_ : IsDomain 𝒪) (_ : IsDiscreteValuationRing 𝒪)
       (_ : Algebra W₀ 𝒪)
       (_ : IsAdicComplete (IsLocalRing.maximalIdeal 𝒪) 𝒪) (ζ : 𝒪) (res : 𝒪 →+* k),

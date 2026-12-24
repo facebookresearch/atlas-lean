@@ -1,5 +1,5 @@
-# Compute a first-hit path weight from its step weights
+# Congruence of products over finite sets
 
-In a state-reward MDP `M`
-with countable states and finite actions, if the transition probability under `σ` at
-step `i` of `p` is `w i` for every step, then the path weight is the product of `w`.
+Let $\beta$ be a commutative monoid, $\alpha$ a type, $s_1, s_2$ finite subsets of $\alpha$
+with $s_1 = s_2$, and $f, g \colon \alpha \to \beta$ functions such that $f(x) = g(x)$ for
+every $x \in s_2$. Then $\prod_{x \in s_1} f(x) = \prod_{x \in s_2} g(x)$.

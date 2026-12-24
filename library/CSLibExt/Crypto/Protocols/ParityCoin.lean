@@ -150,8 +150,9 @@ theorem receiver_predictor {n : ℕ} (f : (Fin n → Bool) → (Fin n → Bool))
   unfold normalize; split <;> simp
 
 /-- **A polynomial-size receiver has negligible bias toward a chosen coin.**
-Assume a bijective family on binary words has polynomial-size forward circuits and every
-polynomial-size inverter family succeeds only with negligible probability. Then for every
+Assume a family of functions on binary words has the property that every polynomial-size inverter
+family succeeds only with negligible probability (Arora and Barak assume bijectivity and
+polynomial-size forward circuits; dropping both hypotheses is derived here). Then for every
 polynomial-size receiver and either target (even chosen separately at each width), its excess
 probability above one half of obtaining that target with an honest sender is negligible. The
 associated parity predictor adds at most one NOT gate; an empty reply is not a successful toss.
@@ -161,16 +162,13 @@ Source: Arora and Barak, 8 January 2007 draft, §10.4.4, p. 202, and Theorem 10.
 with hard-core parity security in the nonuniform gate-list model; no concrete inversion-time
 exponent or fairness conditioned on completion is asserted. -/
 theorem receiver_bias (f : (n : ℕ) → (Fin n → Bool) → (Fin n → Bool))
-    (bij : ∀ n, Function.Bijective (f n))
-    (forward : ∃ p : Polynomial ℕ, ∀ n, ∃ C : List GLGate, C.length ≤ p.eval n ∧
-      ∀ x, glCircuitOutputs C (List.ofFn x) n = List.ofFn (f n x))
     (oneway : ∀ (D : (n : ℕ) → List GLGate) (q : Polynomial ℕ),
       (∀ n, (D n).length ≤ q.eval n) → Negligible (fun n ↦ invertSucc (D n) (f n)))
     (C : (n : ℕ) → List GLGate) (p : Polynomial ℕ) (bound : ∀ n, (C n).length ≤ p.eval n)
     (target : ℕ → Bool) :
     Negligible (fun n ↦ max 0 (forceProb (f n) (C n) (target n) - 1 / 2)) := by
   simp_rw [reduction]
-  apply goldreich_levin f bij forward oneway _ (p + 1)
+  apply goldreich_levin f oneway _ (p + 1)
   intro n; have h := bound n; simp only [Polynomial.eval_add, Polynomial.eval_one]
   unfold normalize; split <;> simp <;> omega
 
