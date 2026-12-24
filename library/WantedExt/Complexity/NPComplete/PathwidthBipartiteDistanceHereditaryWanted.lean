@@ -33,6 +33,7 @@ public import WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import CSLibExt.Complexity.NPComplete.PathwidthBipartiteDistanceHereditaryPathwidthBipartiteDistanceHereditaryMemNP
 
 @[expose] public section
 
@@ -68,35 +69,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP membership is proved and re-exported by the module header above; only the
+polynomial-time many-one reduction remains wanted here.
 -/
-
-/-- `G` is distance-hereditary: every connected induced subgraph preserves distances. -/
-def IsDistanceHereditary {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∀ S : Set V, (G.induce S).Connected → ∀ u v : S, (G.induce S).dist u v = G.dist u v
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), the graph is bipartite
-and distance-hereditary, and `0 < K`. -/
-def WellFormed (i : PathwidthChordalGraphsInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (Graph i).IsBipartite ∧ IsDistanceHereditary (Graph i) ∧ 0 < i.2.2
-
-open Classical in
-/-- PATHWIDTH OF BIPARTITE DISTANCE-HEREDITARY GRAPHS as a decision problem over bitstrings. -/
-noncomputable def pathwidthBipartiteDistanceHereditaryDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PathwidthChordalGraphsInstance) x with
-  | some i => decide (WellFormed i ∧ PathwidthChordalGraphsFeasible i)
-  | none => false
-
-/-- **PATHWIDTH OF BIPARTITE DISTANCE-HEREDITARY GRAPHS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted pathwidthBipartiteDistanceHereditary_mem_NP :
-    pathwidthBipartiteDistanceHereditaryDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to PATHWIDTH OF BIPARTITE DISTANCE-HEREDITARY GRAPHS.** The reduction is
 polynomial-time and preserves the decision on every bit string.
