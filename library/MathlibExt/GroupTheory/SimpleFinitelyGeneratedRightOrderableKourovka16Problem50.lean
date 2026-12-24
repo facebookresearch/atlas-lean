@@ -16,9 +16,13 @@ right-orderable groups equal to their derived subgroup.)
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.GroupTheory.Subgroup.Simple
+import Mathlib.Data.Rat.Denumerable
+import Mathlib.Order.PiLex
+import MathlibExt.GroupTheory.OrderedSwitch.Displacement
+
+open OrderedSwitch
 
 @[expose] public section
 
@@ -66,6 +70,27 @@ Corollary 1.5 (finitely generated simple left orderable groups exist; by the abs
 left or right orderable); Kourovka Archive, Problem 16.50 (Yes, such groups do exist),
 https://arxiv.org/abs/1807.06478.
 -/
-public theorem_wanted existsSimpleFGRightOrderable_holds : existsSimpleFGRightOrderable
+public theorem existsSimpleFGRightOrderable_holds : existsSimpleFGRightOrderable := by
+  refine ⟨switches, inferInstance, switches_simple, switches_fg, ?_⟩
+  -- Compare inverse permutations at the first argument where they differ.
+  obtain ⟨e, he⟩ := exists_surjective_nat ℚ
+  let F : switches → Lex (ℕ → ℚ) := fun g ↦ toLex (fun n ↦ g.val.symm (e n))
+  have inj : Function.Injective F := by
+    intro a b h
+    apply Subtype.ext
+    apply inv_injective
+    apply Equiv.Perm.ext
+    intro x
+    obtain ⟨n, rfl⟩ := he x
+    exact congrFun (toLex.injective h) n
+  let _ := LinearOrder.lift' F inj
+  refine ⟨(· ≤ ·), inferInstance, fun a b c h ↦ ?_⟩
+  rcases h.eq_or_lt with rfl | hlt
+  · exact le_rfl
+  apply le_of_lt
+  change F a < F b at hlt
+  obtain ⟨n, hn, h⟩ := hlt
+  have m : StrictMono c.val.symm := switches_inc (switches.inv_mem c.property)
+  exact ⟨n, fun j hj ↦ congrArg c.val.symm (hn j hj), m h⟩
 
 end MathlibExt.GroupTheory.SimpleFinitelyGeneratedRightOrderableKourovka16Problem50Wanted
