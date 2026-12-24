@@ -74,11 +74,6 @@ realization and full Hom adjunction. -/
 public def_wanted discreteUnitInduction (M : TorsionModel p P π) :
     UnitInductionModel p P π M
 
-/-- The compact linearization is fixed by the actual geometric unit mate. -/
-public def_wanted compactFrobeniusUnit (M : TorsionModel p P π)
-    (F : FrobeniusModel p P π h M) (hF : IsGeometricallyNormalized p P π F)
-    (U : UnitInductionModel p P π M) : CompactUnit p P π h M F U
-
 /-- The actual almost-local coefficient phi unit retains its
 localization and linearization square. -/
 public def_wanted almostFrobeniusUnit (M : TorsionModel p P π)
