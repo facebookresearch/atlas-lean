@@ -18,6 +18,10 @@ public import MathlibExt.AlgebraicGeometry.MotivicCanonicalPowerBetaPrimeC
 These are construction and comparison requests on the actual native
 finite-cycle sheaf, quotient torsors, permutation/cokernel bundles,
 coefficient cones, Thom classes and geometric classifying colimit.
+Over any field, the approximation request asks for the free-locus quotients of a finite group
+with specified constant-group geometry and the zero-block maps between stages.
+Over a perfect field $k$ with a prime $ℓ$ invertible in $k$, the requests for existence and
+uniqueness of the based prime class take a basepoint of the approximation of $BS_ℓ$ as input.
 They do not assume P^0, Cartan, Bockstein identities or operation laws
 as fields of a provider.
 
@@ -58,11 +62,6 @@ open MotivicCanonicalPowerModels MotivicPowerCoefficients MotivicPowerSuspension
 def_wanted geometricFiniteGroupApproximation (k H : Type) [Field k] [Group H] [Fintype H]
     [Gconst : ConstantGroupGeometry (k := k) (H := H)] :
     GeometricApproximation (k := k) (H := H)
-
-/-- The actual regular identity vector represents the trivial torsor point. -/
-def_wanted geometricTrivialTorsorPoint (k H : Type) [Field k] [Group H] [Fintype H]
-    [Gconst : ConstantGroupGeometry (k := k) (H := H)] (P : SmoothProductSystem k)
-    (G : GeometricApproximation (k := k) (H := H)) : BasedApproximation P G
 
 /-- The permutation bundle diagram of $S_ℓ$: for a field $k$, a prime $ℓ$, the given constant group
 geometry of the symmetric group $S_ℓ$ (`Gconst`) and a geometric approximation `G` of its
