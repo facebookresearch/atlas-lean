@@ -126,16 +126,6 @@ theorem_wanted cohnKleinbergSzegedyUmans2005Upper :
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((241 : ℝ) / 100)
 
-/-- **Stothers–Davie bound on the matrix multiplication exponent.** For every field $F$, the
-square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.373689703$.
-
-Source: C15a [S2010, DS2013], bound `2.373689703`. -/
-theorem_wanted stothersDavie2013Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((2373689703 : ℝ) / 1000000000)
-
 /-- **Vassilevska Williams's 2012 bound on the matrix multiplication exponent.** For every
 field $F$, the square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model
 satisfies $\omega(F) \le 2.372873$.
