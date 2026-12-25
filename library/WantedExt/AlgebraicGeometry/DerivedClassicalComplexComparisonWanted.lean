@@ -92,10 +92,6 @@ def_wanted classical_ordinary_complex_source_system (k : Type u) [CommRing k]
     (P : StrictPerfectSystem N S) (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
     (L : EtalePullbackSystem O) : OrdinaryComplexSourceSystem r P O L
 
-/-- Native scheme tilde pullback agrees with actual coefficient extension on 1 tensor x. -/
-def_wanted classical_tilde_affine_pullback_source (A B : CommRingCat.{u}) (f : A ⟶ B) :
-  TildeAffinePullbackSource f
-
 /-- Construct the coefficient maps with their actual module unit and all-test étale adjunction mates. -/
 def_wanted classical_coefficient_map_system (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
