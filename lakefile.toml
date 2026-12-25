@@ -1,7 +1,7 @@
 name = "atlas"
 version = "0.1.0"
 keywords = ["math", "formalization"]
-defaultTargets = ["MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"]
+defaultTargets = ["MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt", "Publications", "VerifiedSoftware"]
 testDriver = "MathlibExtTest"
 
 [leanOptions]
@@ -85,3 +85,14 @@ name = "PhyslibExtTest"
 srcDir = "library/tests"
 globs = ["PhyslibExtTest.+"]
 leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModule = false, pp.mvars.anonymous = false }
+
+# Paper-specific formalizations and verified program models.
+[[lean_lib]]
+name = "Publications"
+srcDir = "publications"
+globs = ["Publications.+"]
+
+[[lean_lib]]
+name = "VerifiedSoftware"
+srcDir = "verified-software"
+globs = ["VerifiedSoftware.+"]

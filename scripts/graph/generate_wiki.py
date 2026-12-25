@@ -148,6 +148,8 @@ LIBRARIES = {
     },
     "Domains": {"MaterialsScience": "Physics", "OperationsResearch": "Economics",
                 "Transport": "Economics", "Urban": "Economics"},
+    "Publications": {},
+    "VerifiedSoftware": {"CPythonListsort": "ComputerScience"},
     "WantedExt": {"Complexity": "TheoryOfComputation", "Computation": "TheoryOfComputation", "ModelTheory": "Logic"},
 }
 # The libraries' sources live under library/, each in the folder lakefile.toml gives as its srcDir: the libraries
@@ -160,6 +162,10 @@ SOURCE_FOLDER = "library"
 def source_folder(library: str) -> str:
     """The folder of *library*'s modules, relative to the repository root (lakefile.toml's srcDir, as
     scripts/check_lake_surface.py requires it)."""
+    if library == "Publications":
+        return "publications/Publications"
+    if library == "VerifiedSoftware":
+        return "verified-software/VerifiedSoftware"
     return f"{SOURCE_FOLDER}/tests/{library}" if library.endswith("Test") else f"{SOURCE_FOLDER}/{library}"
 
 
@@ -190,7 +196,7 @@ def module_parts(path: str | Path) -> tuple[str, ...]:
     parts = Path(path).with_suffix("").parts
     if parts[:2] == (SOURCE_FOLDER, "tests") and len(parts) > 2:
         return parts[2:]
-    return parts[1:] if parts[:1] == (SOURCE_FOLDER,) and len(parts) > 1 else parts
+    return parts[1:] if len(parts) > 1 and parts[0] in {SOURCE_FOLDER, "publications", "verified-software"} else parts
 # Declarations inside a `mutual` block are indented; `declaration_lines` takes indented matches only there, or
 # where the Lean index puts a declaration.
 V2_DECLARATION = re.compile(

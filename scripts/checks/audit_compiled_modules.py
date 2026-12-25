@@ -17,12 +17,16 @@ import threading
 import time
 
 ROOTS = ('CSLibExt', 'CSLibExtTest', 'MathlibExt', 'MathlibExtTest',
-         'PhyslibExt', 'PhyslibExtTest', 'Domains', 'DomainsTest', 'WantedExt')
+         'PhyslibExt', 'PhyslibExtTest', 'Domains', 'DomainsTest', 'WantedExt', 'Publications', 'VerifiedSoftware')
 
 
 def source_dir(library: str) -> str:
     """The folder of a library's modules (lakefile.toml's srcDir, as scripts/check_lake_surface.py requires it):
     library/<name>, or library/tests/<name> for a test library."""
+    if library == 'Publications':
+        return 'publications/Publications'
+    if library == 'VerifiedSoftware':
+        return 'verified-software/VerifiedSoftware'
     return f'library/tests/{library}' if library.endswith('Test') else f'library/{library}'
 
 
@@ -31,7 +35,7 @@ def module_of(path: str) -> str:
     parts = path.removesuffix('.lean').split('/')
     if parts[:2] == ['library', 'tests'] and len(parts) > 2:
         parts = parts[2:]
-    elif parts[:1] == ['library'] and len(parts) > 1:
+    elif parts[0] in ('library', 'publications', 'verified-software') and len(parts) > 1:
         parts = parts[1:]
     return '.'.join(parts)
 BATCH_SIZE = 1024

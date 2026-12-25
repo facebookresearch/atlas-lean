@@ -1040,7 +1040,8 @@ jobs:
             }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml',
             'scripts/graph/dump_v2_dependencies.lean', 'scripts/checks/list_v2_modules.sh', 'build/mathlib-names.txt',
             'library/MathlibExt/**/*.lean', 'library/CSLibExt/**/*.lean', 'library/PhyslibExt/**/*.lean',
-            'library/Domains/**/*.lean', 'library/WantedExt/**/*.lean') }}
+            'library/Domains/**/*.lean', 'library/WantedExt/**/*.lean',
+            'publications/Publications/**/*.lean', 'verified-software/VerifiedSoftware/**/*.lean') }}
 
       # Its peak memory and time, as a notice anyone can read: what decides whether the standard runner will do.
       - name: Dump the declarations' dependencies

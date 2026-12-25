@@ -1339,7 +1339,8 @@ class CIWorkLists(unittest.TestCase):
         # Only a dump made here is saved, under the key it was looked up by.
         script = (HERE.parent / "checks" / "list_v2_modules.sh").read_text()
         libraries = re.search(r"libraries=\(([A-Za-z][A-Za-z0-9 ]*)\)", script)  # its default list
-        globs = ", ".join(f"'library/{'tests/' if library.endswith('Test') else ''}{library}/**/*.lean'"
+        roots = {"Publications": "publications", "VerifiedSoftware": "verified-software"}
+        globs = ", ".join(f"'{roots.get(library, 'library')}/{library}/**/*.lean'"
                           for library in libraries.group(1).split())
         self.assertIn("key: work-lists-dump-${{ github.event_name == 'workflow_dispatch' && "
                       "inputs.work_lists_runner || '16-core-ubuntu' }}-${{ hashFiles('lean-toolchain', "

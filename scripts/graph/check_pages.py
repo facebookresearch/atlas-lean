@@ -146,7 +146,7 @@ def use_folder(name: str) -> None:
 
 SCHEMA = "atlas-check-pages/v1"
 # The libraries the explorer shows (docs/graph/rules.md): the Lean files whose declarations pages credit.
-LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
+LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt", "Publications", "VerifiedSoftware")
 REGULAR = ("100644", "100755")
 SYMLINK = "120000"
 SHOWN = 100

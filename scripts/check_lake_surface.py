@@ -191,8 +191,10 @@ def main() -> None:
         "PhyslibExt",
         "Domains",
         "WantedExt",
+        "Publications",
+        "VerifiedSoftware",
     ]:
-        fail("root default targets must be MathlibExt, CSLibExt, PhyslibExt, Domains, and WantedExt")
+        fail("root default targets must be MathlibExt, CSLibExt, PhyslibExt, Domains, WantedExt, Publications, and VerifiedSoftware")
     if config.get("testDriver") != "MathlibExtTest":
         fail("root test driver must be MathlibExtTest")
 
@@ -226,6 +228,8 @@ def main() -> None:
         "Domains": ["Domains.+"],
         "DomainsTest": ["DomainsTest.+"],
         "WantedExt": ["WantedExt.+"],
+        "Publications": ["Publications.+"],
+        "VerifiedSoftware": ["VerifiedSoftware.+"],
     }
     libraries = config.get("lean_lib")
     if not isinstance(libraries, list) or not all(
@@ -239,7 +243,7 @@ def main() -> None:
     if len(names) != len(set(names)) or set(names) != set(expected_globs):
         fail(
             "root Lean libraries must be CSLibExt, CSLibExtTest, "
-            "MathlibExt, MathlibExtTest, PhyslibExt, PhyslibExtTest, Domains, DomainsTest, and WantedExt"
+            "MathlibExt, MathlibExtTest, PhyslibExt, PhyslibExtTest, Domains, DomainsTest, WantedExt, Publications, and VerifiedSoftware"
         )
 
     allowed_library_keys = {"name", "srcDir", "globs", "leanOptions"}
@@ -251,7 +255,9 @@ def main() -> None:
         if library.get("globs") != expected_globs[name]:
             fail(f"{name} must use only its matching source glob")
         # The libraries' sources are under library/, the test libraries' under library/tests/.
-        src_dir = "library/tests" if name.endswith("Test") else "library"
+        src_dir = {"Publications": "publications", "VerifiedSoftware": "verified-software"}.get(
+            name, "library/tests" if name.endswith("Test") else "library"
+        )
         if library.get("srcDir") != src_dir:
             fail(f"{name} must keep its sources in {src_dir}/{name} (srcDir = \"{src_dir}\")")
 

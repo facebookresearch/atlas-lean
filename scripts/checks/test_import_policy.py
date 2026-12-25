@@ -60,7 +60,12 @@ def names(pairs) -> set[tuple[str, str]]:
 
 class PolicyTests(unittest.TestCase):
     def test_the_policy_of_check_axioms(self):
-        self.assertEqual(len(POLICY.roots), 9)
+        self.assertEqual(len(POLICY.roots), 11)
+        self.assertIn(("CSLibExtTest", "VerifiedSoftware"), names(POLICY.allowed))
+        self.assertIn(("Publications", "MathlibExt"), names(POLICY.allowed))
+        self.assertNotIn(("CSLibExt", "VerifiedSoftware"), names(POLICY.allowed))
+        self.assertEqual(import_policy.module_of("verified-software/VerifiedSoftware/Example.lean"),
+                         ("VerifiedSoftware", "Example"))
         self.assertEqual({target for source, target in names(POLICY.allowed) if source == "MathlibExt"}, set())
         self.assertIn(("CSLibExt", "MathlibExt"), names(POLICY.allowed))
         self.assertIn(("MathlibExtTest", "MathlibExt"), names(POLICY.allowed))

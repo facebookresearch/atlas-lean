@@ -14,9 +14,8 @@ A paper's folder holds:
   allows.
 
 A paper's reusable results go into [`library/`](../library/), where other
-developments can import them, rather than staying in its folder. No Lake library
-builds Lean files placed here yet, and the repository's checks refuse them: Lean
-here needs a library declared in `lakefile.toml` and in the checks that list the
-libraries.
+developments can import them, rather than staying in its folder. Paper-specific
+Lean modules go under `publications/Publications/`. Build them with
+`lake build Publications`.
 
 There are no papers here yet.

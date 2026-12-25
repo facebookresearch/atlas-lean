@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 LIBRARIES = (
     "CSLibExt", "CSLibExtTest", "MathlibExt", "MathlibExtTest", "PhyslibExt", "PhyslibExtTest",
-    "Domains", "DomainsTest", "WantedExt",
+    "Domains", "DomainsTest", "WantedExt", "Publications", "VerifiedSoftware",
 )
 
 
@@ -18,7 +18,9 @@ class HealthEnumerationTests(unittest.TestCase):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.root = Path(scratch.name)
-        folders = [f"library/tests/{library}" if library.endswith("Test") else f"library/{library}" for library in LIBRARIES]
+        roots = {"Publications": "publications", "VerifiedSoftware": "verified-software"}
+        folders = [f"{roots.get(library, 'library/tests' if library.endswith('Test') else 'library')}/{library}"
+                   for library in LIBRARIES]
         for folder in (*folders, "scripts/checks", "bin", "home", "tmp"):
             (self.root / folder).mkdir(parents=True)
         for path in ("scripts/checks/check_health.sh", "scripts/checks/check_wanted_modules.py",
@@ -26,11 +28,10 @@ class HealthEnumerationTests(unittest.TestCase):
             shutil.copyfile(ROOT / path, self.root / path)
         (self.root / "bin/python3").symlink_to(sys.executable)
         find = self.root / "bin/find"
-        # The symlink enumeration, nine library folders then `-type l -print`, is the one this fakes; any other
-        # listing, as the layout check's, is the real one.
+        # Mock symlink enumeration only. Forward the separate layout scan to find.
         find.write_text(
             '#!/bin/bash\n'
-            'if [[ "$#" = 12 && "$1" = library/CSLibExt && "${10}" = -type && "${11}" = l && "${12}" = -print ]]; then\n'
+            f'if [[ "$#" = {len(folders) + 3} && "$1" = library/CSLibExt && "${{@: -3}}" = "-type l -print" ]]; then\n'
             '  if [[ "$FIND_OUTPUT" != "" ]]; then printf "%s\\n" "$FIND_OUTPUT"; fi\n'
             '  exit "$FIND_STATUS"\n'
             'fi\n'
