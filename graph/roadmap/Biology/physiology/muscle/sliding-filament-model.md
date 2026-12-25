@@ -10,7 +10,13 @@ its myofibrils, shorten.
 
 ## Depends on
 
+- [Partition of an interval](../../../Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/partition.md): the ordered Z-line positions in the geometric model of a chain.
+- [Finite sum](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md): the sum of the individual sarcomere length changes.
+
 ## Proof depends on
+
+- [Additivity of subinterval lengths](../../../Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/sum-sub-eq.md): the total length between the outermost Z lines.
+- [Telescoping of successive differences](../../../Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/telescope-sum-of-embedding.md): the difference of the endpoint displacements, with no ordering assumption on the displacements.
 
 ## Expansion
 
