@@ -151,6 +151,37 @@ public theorem intervalIntegrable_cos_half_cpow_mul_sin_half_cpow (u v : ℂ)
       volume 0 π :=
   (halfAngle_integrable_and_beta u v hu hv).1
 
+/-- **Integrability of whole-angle trigonometric powers.** For every natural number $m$ and every
+complex number $v$ with $\operatorname{Re} v > -1$, the product $\cos^m x \, \sin(x)^v$ is
+interval integrable on $[0, \pi]$, where $\sin(x)^v$ is the principal complex power of the
+nonnegative real $\sin x$.
+
+Source: derived here from the half-angle integrability of
+[K. Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*
+(Lemma 1, eqs. (10)–(11), p. 4)][adegoke2026knuth]. -/
+public theorem intervalIntegrable_cos_pow_mul_sin_cpow (m : ℕ) (v : ℂ) (hv : -1 < v.re) :
+    IntervalIntegrable (fun x : ℝ ↦ (Real.cos x : ℂ) ^ m * (Real.sin x : ℂ) ^ v)
+      volume 0 π := by
+  let f (x : ℝ) : ℂ := (Real.cos x : ℂ) ^ m * (Real.sin x : ℂ) ^ v
+  have hm : -1 < (m : ℂ).re := by
+    rw [Complex.natCast_re]
+    linarith [Nat.cast_nonneg (α := ℝ) m]
+  have hHalf : IntervalIntegrable (fun x : ℝ ↦ f (x / 2)) volume 0 π := by
+    simpa only [f, Complex.cpow_natCast] using (halfAngle_integrable_and_beta m v hm hv).1
+  have hUndo (x : ℝ) : 2 * x / 2 = x := by ring
+  have hLeft : IntervalIntegrable f volume 0 (π / 2) := by
+    simpa only [hUndo, zero_div] using hHalf.comp_mul_left (c := 2)
+  have hReflect (x : ℝ) : f (π - x) = (-1 : ℂ) ^ m * f x := by
+    simp only [f, Real.cos_pi_sub, Real.sin_pi_sub, Complex.ofReal_neg]
+    rw [← neg_one_mul (Real.cos x : ℂ), mul_pow, mul_assoc]
+  have hmid : π - π / 2 = π / 2 := by ring
+  have hReflected : IntervalIntegrable (fun x ↦ f (π - x)) volume (π / 2) π := by
+    simpa only [hmid, sub_zero] using (hLeft.comp_sub_left π).symm
+  have hReflectBack : (fun x ↦ (-1 : ℂ) ^ m * f (π - x)) = f := by
+    funext x
+    rw [← hReflect (π - x), sub_sub_cancel]
+  exact hLeft.trans (hReflectBack ▸ hReflected.const_mul ((-1 : ℂ) ^ m))
+
 /-- For `-1 < z.re`, the Gamma value `Γ(z / 2 + 1)` is nonzero. -/
 private lemma gamma_half_add_one_ne_zero (z : ℂ) (hz : -1 < z.re) :
     Complex.Gamma (z / 2 + 1) ≠ 0 :=
@@ -243,22 +274,17 @@ public theorem integral_cos_pow_mul_sin_cpow (m : ℕ) (v : ℂ) (hv : -1 < v.re
   have hm : -1 < (m : ℂ).re := by
     rw [Complex.natCast_re]
     linarith [Nat.cast_nonneg (α := ℝ) m]
-  have hHalf : IntervalIntegrable (fun x : ℝ ↦ f (x / 2)) volume 0 π := by
-    simpa only [f, Complex.cpow_natCast] using (halfAngle_integrable_and_beta m v hm hv).1
-  have hUndo (x : ℝ) : 2 * x / 2 = x := by ring
-  have hLeft : IntervalIntegrable f volume 0 (π / 2) := by
-    simpa only [hUndo, zero_div] using hHalf.comp_mul_left (c := 2)
+  have hInt : IntervalIntegrable f volume 0 π := intervalIntegrable_cos_pow_mul_sin_cpow m v hv
+  have hmidMem : π / 2 ∈ uIcc (0 : ℝ) π :=
+    mem_uIcc.mpr (Or.inl ⟨by positivity, half_le_self Real.pi_pos.le⟩)
+  have hLeft : IntervalIntegrable f volume 0 (π / 2) :=
+    hInt.mono_set (uIcc_subset_uIcc left_mem_uIcc hmidMem)
+  have hRight : IntervalIntegrable f volume (π / 2) π :=
+    hInt.mono_set (uIcc_subset_uIcc hmidMem right_mem_uIcc)
   have hReflect (x : ℝ) : f (π - x) = (-1 : ℂ) ^ m * f x := by
     simp only [f, Real.cos_pi_sub, Real.sin_pi_sub, Complex.ofReal_neg]
     rw [← neg_one_mul (Real.cos x : ℂ), mul_pow, mul_assoc]
   have hmid : π - π / 2 = π / 2 := by ring
-  have hReflected : IntervalIntegrable (fun x ↦ f (π - x)) volume (π / 2) π := by
-    simpa only [hmid, sub_zero] using (hLeft.comp_sub_left π).symm
-  have hReflectBack : (fun x ↦ (-1 : ℂ) ^ m * f (π - x)) = f := by
-    funext x
-    rw [← hReflect (π - x), sub_sub_cancel]
-  have hRight : IntervalIntegrable f volume (π / 2) π :=
-    hReflectBack ▸ hReflected.const_mul ((-1 : ℂ) ^ m)
   have hReverse : (∫ x in (0 : ℝ)..π / 2, f (π - x)) = ∫ x in π / 2..π, f x := by
     simpa only [hmid, sub_zero] using
       (intervalIntegral.integral_comp_sub_left (a := 0) (b := π / 2) f π)
