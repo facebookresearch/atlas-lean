@@ -47,24 +47,6 @@ Which Are Again Perrin*, INTEGERS 25 (2025), Article A70, Theorem 3
 public theorem_wanted perrinSequence_ne_perrinNeg_sq {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
     (perrinSequence n : ℤ) ≠ perrinNeg m ^ 2
 
-/-- **Negative-index Perrin numbers equal to plus or minus a negative-index Perrin square.** Let
-$R_{-k}$ denote the Perrin sequence extended to negative indices. The pairs of positive integers
-$(n, m)$ with $R_{-n} = R_{-m}^2$ or $R_{-n} = -R_{-m}^2$ are exactly the pairs with
-$n, m \in \{1, 2, 7, 11, 29\}$, together with $(5, 3)$, $(5, 6)$, $(5, 20)$, $(18, 8)$ and
-$(18, 16)$.
-
-Here $R_{-m} = \pm 1$ for $m \in \{1, 2, 7, 11, 29\}$, while
-$R_{-5} = 4 = R_{-3}^2 = R_{-6}^2 = R_{-20}^2$ and $R_{-18} = 25 = R_{-8}^2 = R_{-16}^2$.
-
-Source: Karen J. Sacanamboy, Eric F. Bravo, and Jhon J. Bravo, *Perrin Squares
-Which Are Again Perrin*, INTEGERS 25 (2025), Article A70, Theorem 4
-(`integers-2025-A70-thm-4`). -/
-public theorem_wanted perrinNeg_eq_pm_perrinNeg_sq :
-    {nm : ℕ × ℕ | 0 < nm.1 ∧ 0 < nm.2 ∧
-      (perrinNeg nm.1 = perrinNeg nm.2 ^ 2 ∨ perrinNeg nm.1 = -(perrinNeg nm.2 ^ 2))} =
-      ({1, 2, 7, 11, 29} : Set ℕ) ×ˢ ({1, 2, 7, 11, 29} : Set ℕ) ∪
-        {(5, 3), (5, 6), (5, 20), (18, 8), (18, 16)}
-
 /-- **Size of the Perrin numbers at negative indices.** Let $\alpha$ be a real number with
 $\alpha^3 = \alpha + 1$ (the real root of $X^3 - X - 1$), and let $R_{-k}$ denote the Perrin
 sequence extended to negative indices. For every integer $k \ge 6$,
