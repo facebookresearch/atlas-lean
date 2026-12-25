@@ -5,25 +5,17 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
-/-
-# Jordan boundary of a cubic parameter component
-
-`AMR-052-0019` (Stony Brook (1992), McMullen III.2): for
-`f_λ(z) = λ z^2 + z^3`, `∂U` is a Jordan curve, where `U` is the
-parameter component with both finite critical points in the immediate
-basin of zero.
--/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import Mathlib.Topology.Basic
-public import Mathlib.Topology.Connected.Basic
-public import Mathlib.Topology.MetricSpace.Basic
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic
+import Mathlib.Topology.Separation.Connected
+import MathlibExt.Dynamics.CubicParameterJordanBoundary.Boundary
+import MathlibExt.Dynamics.CubicParameterJordanBoundary.Cluster
+import MathlibExt.Dynamics.CubicParameterJordanBoundary.Param
+import MathlibExt.Dynamics.CubicParameterJordanBoundary.Periodic
 
 @[expose] public section
 
@@ -113,6 +105,70 @@ Source: [AMR-052-0019], Stony Brook open problems (1992), McMullen III.2. -/
 def conjecture : Prop :=
   ∀ U : Set ℂ, IsParameterComponent U → IsJordanCurve (frontier U)
 
+open Set Metric Filter Topology Bornology
+open MathlibExt.Dynamics.CubicParameterJordanBoundary
+
+private theorem isImmediateBasin_iff {lam : ℂ} {V : Set ℂ} :
+    IsImmediateBasin lam V ↔ V = immBasin lam := by
+  constructor
+  · rintro ⟨h0, hs, hc, hm⟩
+    exact (subset_immBasin hc.isPreconnected h0 hs).antisymm
+      (hm _ (zero_mem_immBasin lam) (immBasin_subset lam) (isConnected_immBasin lam))
+  · rintro rfl
+    exact ⟨zero_mem_immBasin lam, immBasin_subset lam, isConnected_immBasin lam,
+      fun W h0 hs hc => subset_immBasin hc.isPreconnected h0 hs⟩
+
+private theorem isCriticalPoint_iff {lam c : ℂ} : IsCriticalPoint lam c ↔ c = 0 ∨ c = crit lam := by
+  have hd : HasDerivAt (cubicFamily lam) (c * (3 * c + 2 * lam)) c := hasDerivAt_cub lam c
+  constructor
+  · intro h
+    rcases mul_eq_zero.1 (hd.unique h) with h0 | h0
+    · exact Or.inl h0
+    · right; unfold crit; linear_combination h0 / 3
+  · rintro (rfl | rfl)
+    · exact hd.congr_deriv (by ring)
+    · exact hd.congr_deriv (by unfold crit; ring)
+
+private theorem parameterSet_eq : parameterSet = paramSet := by
+  ext lam
+  simp only [parameterSet, isImmediateBasin_iff, isCriticalPoint_iff, mem_ofPred_eq,
+    exists_eq_left, forall_eq_or_imp, forall_eq, zero_mem_immBasin, true_and]
+  rfl
+
+private theorem IsParameterComponent.eq_connectedComponentIn {U : Set ℂ}
+    (hU : IsParameterComponent U) {lam : ℂ} (hl : lam ∈ U) :
+    U = connectedComponentIn paramSet lam := by
+  obtain ⟨-, hs, hc, hm⟩ := hU
+  rw [parameterSet_eq] at hs hm
+  have h1 : U ⊆ connectedComponentIn paramSet lam :=
+    hc.isPreconnected.subset_connectedComponentIn hl hs
+  exact (hm _ h1 (connectedComponentIn_subset _ _)
+    (isConnected_connectedComponentIn_iff.2 (hs hl))).symm
+
+private theorem IsParameterComponent.isParamComp {U : Set ℂ} (hU : IsParameterComponent U) :
+    IsParamComp U := by
+  obtain ⟨lam, hl⟩ := hU.1
+  rw [hU.eq_connectedComponentIn hl]
+  exact isParamComp_connectedComponentIn (parameterSet_eq ▸ hU.2.1 hl)
+
+private theorem subsingleton_clusterAt {U : Set ℂ} {Ψ Θ : ℂ → ℂ}
+    (h : IsParam U Ψ Θ) {ζ : ℂ} (hζ : ζ ∈ sphere (0 : ℂ) 1) : (clusterAt Ψ ζ).Subsingleton := by
+  have hconn : IsPreconnected (clusterAt Ψ ζ) :=
+    isPreconnected_clusterAt h.diff.continuousOn
+      (h.comp.isBounded.subset h.maps.image_subset)
+  have hfin : (clusterAt Ψ ζ).Finite → (clusterAt Ψ ζ).Subsingleton := fun hf => by
+    by_contra hcon
+    exact hconn.infinite_of_nontrivial (Set.not_subsingleton_iff.1 hcon) hf
+  by_cases hper : ∃ p, 0 < p ∧ (ζ ^ 2) ^ 2 ^ p = ζ ^ 2
+  · obtain ⟨p, hp, he⟩ := hper
+    exact hfin (h.periodic hζ hp he)
+  by_cases hdy : ∃ m : ℕ, (ζ ^ 2) ^ 2 ^ m = 1
+  · obtain ⟨m, hm⟩ := hdy
+    refine hfin (h.dyadic hζ (fun h1 => ?_) hm)
+    exact hper ⟨1, one_pos, by simp [h1]⟩
+  · push Not at hper hdy
+    exact h.aperiodic hζ hper hdy
+
 /-- **Roesch's theorem on the boundaries of cubic parameter components.** For the cubic family
 $f_\lambda(z) = \lambda z^2 + z^3$ with $\lambda \in \mathbb{C}$, the boundary of every parameter
 component is a Jordan curve. Here a parameter component is a connected component of the set of
@@ -130,6 +186,19 @@ order, Ann. Sci. Ecole Norm. Sup. (4) 40 (2007), arXiv:math/0612172,
 https://arxiv.org/abs/math/0612172. Moved from
 `OpenConjectures/Dynamics/CubicParameterJordanBoundary`.
 -/
-public theorem_wanted conjecture_holds : conjecture
+public theorem conjecture_holds : conjecture := by
+  intro U hU
+  obtain ⟨Ψ, Θ, h⟩ := hU.isParamComp.exists_isParam
+  have hb : IsBounded (Ψ '' ball 0 1) := h.comp.isBounded.subset h.maps.image_subset
+  have hex : ∀ ζ : ℂ, ∃ w, ζ ∈ sphere (0 : ℂ) 1 → clusterAt Ψ ζ = {w} := fun ζ => by
+    by_cases hζ : ζ ∈ sphere (0 : ℂ) 1
+    · obtain ⟨w, hw⟩ := clusterAt_nonempty hb hζ
+      exact ⟨w, fun _ => (subsingleton_clusterAt h hζ).eq_singleton_of_mem hw⟩
+    · exact ⟨0, fun h' => absurd h' hζ⟩
+  choose g hg using hex
+  have hlim : ∀ ζ ∈ sphere (0 : ℂ) 1, Tendsto Ψ (𝓝[ball 0 1] ζ) (𝓝 (g ζ)) := fun ζ hζ =>
+    tendsto_of_clusterAt_subset hb (hg ζ hζ).le
+  exact exists_circle_param_frontier h.comp.isOpen h.diff.continuousOn h.maps
+    h.diff_inv.continuousOn h.maps_inv h.right_inv h.left_inv hlim (h.injOn_boundary hlim)
 
 end MathlibExt.Dynamics.CubicParameterJordanBoundaryWanted
