@@ -32,14 +32,14 @@ into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
 and placed the declarations in the `MathlibExt.Dynamics.BourgainErgodicWanted` namespace.
-Mathematical
-statements are unchanged. Source: J. Bourgain, *Pointwise ergodic theorems for arithmetic sets*,
+Mathematical statements are unchanged. This file replaces the wanted theorem with a proof.
+Source: J. Bourgain, *Pointwise ergodic theorems for arithmetic sets*,
 Publ. Math. IHÉS 69 (1989). Knill, *Some fundamental theorems in mathematics*, §173.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib
+import MathlibExt.Dynamics.BourgainErgodic.Limits
 
 @[expose] public section
 
@@ -49,12 +49,12 @@ namespace Dynamics.BourgainErgodic
 /-!
 # Bourgain's polynomial ergodic theorem
 
-`bourgain_polynomial_ergodic`: for every integer-polynomial iterate sequence and
-every `L^p` (`p > 1`) function, the polynomial ergodic averages
-`(1/n) ∑_{k<n} f(T^[a k] x)` converge pointwise almost everywhere. Trusted
-helpers (`IsIntegerPolynomialSequence`, `polynomialErgodicAverage`) are
-non-holes. Mathlib has Birkhoff's ergodic theorem but not Bourgain's polynomial
-extension. Category-(b) candidate from §173 of the Knill survey.
+We first prove convergence along `scale m i = ⌊2^(i/(m+1))⌋`. On a block of these indices,
+compare the polynomial averages with decreasing weights on progressions. The error is small
+in the first moment by cyclic Fourier estimates and transference. The comparison periods are
+nested. The successive changes have summable tails, and each fixed period gives almost-everywhere
+convergence by Birkhoff. For nonnegative inputs, interpolation between adjacent indices gives
+the full sequence because the grids share the powers of two. Subtraction handles signed inputs.
 -/
 
 open Filter Finset Function MeasureTheory
@@ -80,9 +80,7 @@ noncomputable def polynomialErgodicAverage (a : ℕ → ℕ) (T : X → X) (f : 
     (n : ℕ) (x : X) : ℝ :=
   (n : ℝ)⁻¹ * ∑ k ∈ range n, f (T^[a k] x)
 
-/- Bourgain's polynomial ergodic theorem: for every integer-polynomial
-iterate sequence and every `L^p`, `p > 1`, function, the polynomial ergodic
-averages converge pointwise almost everywhere. -/
+open PolynomialAverages in
 /-- **Bourgain's polynomial ergodic theorem.** Let $(X, \mu)$ be a probability space, let
 $T : X \to X$ be a measure-preserving map, let $a : \mathbb{N} \to \mathbb{N}$ be an integer
 polynomial sequence, and let $f : X \to \mathbb{R}$ be a function in $L^p(\mu)$ for some
@@ -94,14 +92,47 @@ iterate of $T$, converge to $F(x)$ as $n \to \infty$.
 Source: J. Bourgain, *Pointwise ergodic theorems for arithmetic sets*, Publ. Math. IHÉS 69
 (1989). Knill, *Some fundamental theorems in mathematics*, §173. Via leanprover/lean-eval@38361be,
 problem `bourgain_polynomial_ergodic`. -/
-public theorem_wanted bourgain_polynomial_ergodic
+public theorem bourgain_polynomial_ergodic
     [IsProbabilityMeasure μ] {p : ℝ≥0∞} (hp : 1 < p) (hp_ne_top : p ≠ ∞)
     {T : X → X} (hT : MeasurePreserving T μ μ)
     {a : ℕ → ℕ} (ha : IsIntegerPolynomialSequence a)
     {f : X → ℝ} (hf : MemLp f p μ) :
     ∃ F : X → ℝ,
       ∀ᵐ x ∂μ,
-        Tendsto (fun n : ℕ => polynomialErgodicAverage a T f (n + 1) x) atTop (𝓝 (F x))
+        Tendsto (fun n : ℕ => polynomialErgodicAverage a T f (n + 1) x) atTop (𝓝 (F x)) := by
+  obtain ⟨P, hP⟩ := ha
+  by_cases h : P.natDegree = 0
+  · have hc : ∀ i, a i = a 0 := by
+      intro i
+      rw [(hP i).2, (hP 0).2, Polynomial.eq_C_of_natDegree_eq_zero h]
+      simp
+    refine ⟨fun x => f (T^[a 0] x), ae_of_all _ fun x => ?_⟩
+    have heq (n : ℕ) : polynomialErgodicAverage a T f (n + 1) x = f (T^[a 0] x) := by
+      simp only [polynomialErgodicAverage, hc, sum_const, card_range, nsmul_eq_mul]
+      field_simp
+    simp_rw [heq]
+    exact tendsto_const_nhds
+  let b : Poly := ⟨P, fun i => (hP i).1, Nat.pos_of_ne_zero h⟩
+  have hab : a = b.seq := funext fun i => (hP i).2
+  have hpos (g : X → ℝ) (hg : MemLp g p μ) (hg' : ∀ x, 0 ≤ g x) :
+      ∀ᵐ x ∂μ, ∃ c : ℝ, Tendsto (fun n : ℕ => polynomialErgodicAverage a T g (n + 1) x)
+        atTop (𝓝 c) := by
+    filter_upwards [ae_all_iff.mpr (fun m => geometric_limit_ae b m hT hp hp_ne_top hg)] with x hx
+    simp only [orbit_avg, ← hab] at hx
+    exact squeeze_averages (fun j => g (T^[a j] x)) (fun j => hg' _) hx
+  let v (x : X) (n : ℕ) := polynomialErgodicAverage a T f (n + 1) x
+  refine ⟨fun x => limUnder atTop (v x), ?_⟩
+  filter_upwards [hpos _ (hf.norm.add hf) (fun x => by
+    change 0 ≤ ‖f x‖ + f x
+    rw [Real.norm_eq_abs]; linarith [neg_le_abs (f x)]), hpos _ hf.norm (fun x => norm_nonneg _)]
+    with x hx hy
+  obtain ⟨c, hc⟩ := hx
+  obtain ⟨d, hd⟩ := hy
+  have hv : Tendsto (v x) atTop (𝓝 (c - d)) := by
+    convert hc.sub hd using 1
+    ext n
+    simp [v, polynomialErgodicAverage, sum_add_distrib, mul_add]
+  exact hv.limUnder_eq.symm ▸ hv
 
 end Dynamics.BourgainErgodic
 
