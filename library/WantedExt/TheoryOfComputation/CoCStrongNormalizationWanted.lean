@@ -96,7 +96,10 @@ where `A` is `.var 0` under one binder and `.var 1` under two.
 
 ## The task
 
-Prove six things about this system.
+Six statements about this system. Only `strong_normalization` is still wanted; the others are
+proved in the modules `Typing` (`typing_polyId`, `typing_polyId_app`), `Reduction`
+(`step_polyId_app`), `SubjectReduction` (`subject_reduction`) and `Consistency` (`consistency`) of
+`CSLibExt.Languages.LambdaCalculus.CoC`.
 
 * `typing_polyId`: the term above really does have the type above. This one is short.
 * `typing_polyId_app`: applying it to `False` is well typed, exercising `Typing.app`.
@@ -153,17 +156,6 @@ leanprover/lean-eval@38361be, problem `coc_strong_normalization`.
 -/
 public theorem_wanted strong_normalization (Γ : List Tm) (t A : Tm) :
     Typing Γ t A → SN t
-
-/- The system is logically consistent: `Π (P : Prop). P` is not inhabited. -/
-/--
-**Consistency of CCω.** No closed term has type $\Pi (P : \mathrm{Prop}).\, P$: there is no term
-$t$ with $\vdash t : \Pi (P : \mathrm{Prop}).\, P$ in the empty context.
-
-Source: Coquand and Huet, 'The calculus of constructions' (1988); Zhaohui Luo, 'An Extended
-Calculus of Constructions' (1990); Bruno Barras, 'Sets in Coq, Coq in Sets' (2010). Via
-leanprover/lean-eval@38361be, problem `coc_strong_normalization`.
--/
-public theorem_wanted consistency : ¬ ∃ t : Tm, Typing [] t (.pi (.srt .prop) (.var 0))
 
 end CoCStrongNormalization
 end ProgramVerification
