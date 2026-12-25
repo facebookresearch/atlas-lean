@@ -24,11 +24,13 @@ For any divisor-product factorization of the Lucas polynomials, this module prov
 that the exponent of the atom indexed by `d ≥ 2` in `lucasFactorial n` is `n / d`.
 Specialization to geometric sums and cyclotomic polynomials gives the upper bound;
 the divisor-product identity gives the lower bound. It also proves the floor
-inequality for rational quotients of arbitrary integers, including a zero denominator.
+inequality for rational quotients of arbitrary integers, extending the nonzero-denominator
+case from the source to `d = 0` using Lean's totalised rational division (`x / 0 = 0`).
 
-Source: Kendra Killpatrick, "Super FiboCatalan Numbers and Their Lucas Analogues",
-Journal of Integer Sequences 28 (2025), Article 25.5.8, Lemma 2
-(quoted from Sagan and Tirrell, Lemma 3.1).
+## References
+
+* [K. Killpatrick, *Super FiboCatalan Numbers and Their Lucas Analogues*
+  (§2, Lemma 2, p. 5)][killpatrick2025superfibocatalan] (quoting Sagan and Tirrell, Lemma 3.1).
 -/
 
 @[expose] public section
@@ -143,9 +145,10 @@ $P(d)^{\lfloor n/d \rfloor + 1}$ does not;
 $\lfloor m/d \rfloor + \lfloor n/d \rfloor \le \lfloor (m+n)/d \rfloor$, with quotients taken in
 the rationals and division by zero defined as zero.
 
-Source: Kendra Killpatrick, *Super FiboCatalan Numbers and Their Lucas Analogues*,
-Journal of Integer Sequences 28 (2025), Article 25.5.8, Lemma 2
-(quoted from Sagan and Tirrell, Lemma 3.1). -/
+Source: [K. Killpatrick, *Super FiboCatalan Numbers and Their Lucas Analogues*
+(§2, Lemma 2, p. 5)][killpatrick2025superfibocatalan] (quoting Sagan and Tirrell, Lemma 3.1)
+for (1) and the $d \neq 0$ case of (2); the $d = 0$ case of (2) is a Lean extension derived here
+using totalised rational division ($x / 0 = 0$). -/
 public theorem lucasAtom_pow_dvd_lucasFactorial (P : ℕ → MvPolynomial (Fin 2) ℤ)
     (hP : ∀ n, 1 ≤ n → lucasPoly n = ∏ d ∈ n.divisors, P d) :
     (∀ d n : ℕ, 2 ≤ d →
