@@ -16,6 +16,7 @@ public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissecti
 public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular
+public import MathlibExt.NumberTheory.MockThetaOddSeries
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
@@ -27,9 +28,11 @@ Some Mock Theta Functions*, INTEGERS 25 (2025), Article A72. The statement
 `eulerProduct_cube_p_dissection` is proved in
 `MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection`, the statement
 `mockThetaV_coeff_six_mul_add_five_mod_three` is proved in
-`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree`, and the
-statement `mockThetaV_six_mul_add_five_eq_sum_regular` is proved in
-`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular`.
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree`,
+the statement `mockThetaV_six_mul_add_five_eq_sum_regular` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular`,
+and the statement `mockThetaV_odd_generatingFunction` is proved in
+`MathlibExt.NumberTheory.MockThetaOddSeries`.
 
 `f_k = (q^k; q^k)_∞` is `qEulerProduct k`, written `𝔣 k` (the paper's `ℓ_k`). Quotients of
 Euler products use `invOfUnit` (every `f_k`, `k ≥ 1`, has constant coefficient `1`);
@@ -46,17 +49,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **Generating function for the odd-indexed coefficients of $v(q)$.** Let $P_v(n)$ be the
-coefficient of $q^n$ in the eighth-order mock theta function $v(q)$, and for $k \ge 1$ let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series,
-$f_1 f_2 \sum_{n \ge 0} P_v(2n+1) q^n = f_4^3$, that is,
-$\sum_{n \ge 0} P_v(2n+1) q^n = f_4^3 / (f_1 f_2)$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 1 (`integers-2025-A72-thm-1`). -/
-public theorem_wanted mockThetaV_odd_generatingFunction :
-    𝔣 1 * 𝔣 2 * PowerSeries.mk (fun n => coeff (2 * n + 1) mockThetaV) = 𝔣 4 ^ 3
 
 /-- **Infinite family of congruences modulo 2 for $v(q)$.** Let $P_v(n)$ be the coefficient of
 $q^n$ in the eighth-order mock theta function $v(q)$, and for $k \ge 1$ let
