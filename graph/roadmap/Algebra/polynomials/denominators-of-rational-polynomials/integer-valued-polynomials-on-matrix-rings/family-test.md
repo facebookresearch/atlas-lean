@@ -4,6 +4,9 @@ Let $D$ be an integral domain with fraction field $K$, let $n\ge1$, and let $\ma
 
 ## Depends on
 
+- [Fraction classes of an integral domain form a field](../../../rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Monic polynomials of fixed degree](../../univariate-polynomial-arithmetic/monic-polynomials-of-fixed-degree/statement.md)
 - [Scalar polynomials taking integral matrix values](matrix-values.md)
 - [Matrices with prescribed characteristic polynomial](prescribed-polynomial.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
@@ -14,7 +17,7 @@ Let $D$ be an integral domain with fraction field $K$, let $n\ge1$, and let $\ma
 
 ## Expansion
 
-Apply the single-class test to each class in the union defining the selected matrices, as in Peruginelli, Proposition 2.1, p. 562.
+The equivalence between integer-valuedness on the union $M_n^{\mathcal P}(D)$ and integer-valuedness on each class $M_n^p(D)$ for $p\in\mathcal P$, as in Peruginelli, Proposition 2.1, p. 562 (not read; unverified).
 
 ## Sources
 
