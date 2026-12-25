@@ -89,11 +89,6 @@ def_wanted relative_cy_coproduct_square_operators (k : Type u) [Field k] (A B X 
 def_wanted relative_cy_cospan_cyclic_data (k : Type u) [Field k] (P : Cospan (k := k))
     (S : NegativeTraceSystem k) (n : ℤ) (D : ModuleData P S n) : CyclicData D
 
-/-- Class-induced matrices and signed boundary maps are constructed without nondegeneracy inputs. -/
-def_wanted relative_cy_cospan_class_maps (k : Type u) [Field k] (P : Cospan (k := k))
-    (S : NegativeTraceSystem k) (n : ℤ) (D : ModuleData P S n) (T : CyclicData D)
-    (a : CyclicData.Compatible (P := P) (S := S) (n := n)) : CospanClassMaps T a
-
 /-- The native source-to-sum conversion negates every Y relative-class matrix block. -/
 def_wanted relative_cy_negative_class_maps (k : Type u) [Field k] (A B : DGCat k)
     (S : NegativeTraceSystem k) (f : A ⟶ B) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
