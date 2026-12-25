@@ -100,10 +100,6 @@ public def_wanted source_corestriction (K L : Type) [Field K] [Field L]
     [Algebra K L] [FiniteDimensional K L] (σ : L →ₐ[K] SeparableClosure K)
     (P : FiniteFieldPair K L σ) : NormalizedCorestriction K L σ P
 
-/-- Supply actual unramified Frobenius layers at every positive degree. -/
-public def_wanted source_unramified_layer (K : Type) [Field K] [ValuativeRel K]
-    [TopologicalSpace K] [IsNonarchimedeanLocalField K]
-    (n : BrauerArithmeticCompletion.Modulus) : UnramifiedLayerData K n.val
 
 
 /-- For a nonarchimedean local field $K$: a local invariant normalized by arithmetic Frobenius
@@ -308,10 +304,6 @@ private def check_source_local_invariant (K : Type) [Field K] [ValuativeRel K]
 private def check_real_invariant_comparison :
     DefWanted (Br ℝ ≃+ (invariantRestriction 2).ker) := real_invariant_comparison
 
-private def check_source_unramified_layer (K : Type) [Field K] [ValuativeRel K]
-    [TopologicalSpace K] [IsNonarchimedeanLocalField K]
-    (n : BrauerArithmeticCompletion.Modulus) : DefWanted (UnramifiedLayerData K n.val) :=
-  source_unramified_layer K n
 
 private def check_source_residue_field_data (k : Type) [Field k] [PerfectField k]
     (X : FieldScheme k) : DefWanted (∀ x : ZeroPoint X, ResidueFieldData X x) :=
