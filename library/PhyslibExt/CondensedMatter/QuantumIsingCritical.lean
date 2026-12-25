@@ -113,8 +113,7 @@ Source: derived here. -/
 lemma sin_halfAngle_pos : 0 < Real.sin (halfAngle N) :=
   Real.sin_pos_of_pos_of_lt_pi halfAngle_pos halfAngle_lt_pi
 
-/- For N ≥ 1, Σ_{k=0}^{N−1} sin(πk/N + π/(2N)) = 1/sin(π/(2N)).
-This finite sine identity is derived using Mathlib's `Real.sin_mul_sum_sin`. -/
+/- For N ≥ 1, Σ_{k=0}^{N−1} sin(πk/N + π/(2N)) = 1/sin(π/(2N)). -/
 private lemma critical_sine_sum_antiperiodic :
     ∑ k ∈ Finset.range N, Real.sin (Real.pi / N * k + halfAngle N) =
       1 / Real.sin (halfAngle N) := by
@@ -130,8 +129,7 @@ private lemma critical_sine_sum_antiperiodic :
   apply (eq_div_iff (ne_of_gt sin_halfAngle_pos)).mpr
   simpa [mul_comm] using h
 
-/- For N ≥ 1, Σ_{k=0}^{N−1} sin(πk/N) = cos(π/(2N))/sin(π/(2N)).
-The k = 0 term is included. The proof uses Mathlib's `Real.sin_mul_sum_sin`. -/
+/- For N ≥ 1, Σ_{k=0}^{N−1} sin(πk/N) = cos(π/(2N))/sin(π/(2N)). -/
 private lemma critical_sine_sum_periodic :
     ∑ k ∈ Finset.range N, Real.sin (Real.pi / N * k) =
       Real.cos (halfAngle N) / Real.sin (halfAngle N) := by
@@ -181,8 +179,7 @@ private lemma negativeFixedCount_critical (J : ℝ) (hJ : 0 ≤ J) (odd : Bool) 
   rfl
 
 /- For N ≥ 1 and h = J ≥ 0, the canonical vacuum sign δ_q=(−1)^m_q
-is +1 in both momentum sectors. This sign alone does not imply that the
-empty configuration satisfies the prescribed original-spin parity. -/
+is +1 in both momentum sectors. -/
 private lemma vacuumSign_critical (J : ℝ) (hJ : 0 ≤ J) (odd : Bool) :
     vacuumSign (N := N) J J odd = 1 := by
   rw [vacuumSign_eq_neg_one_pow, negativeFixedCount_critical J hJ]
@@ -249,9 +246,8 @@ private lemma occupationEnergy_lower_bound (J h : ℝ) (odd : Bool) (config : ZM
     Finset.sum_const_zero, zero_sub]
   linarith
 
-/- For N=n+1≥2 and h=J≥0, a nonzero Hermitian idempotent Q on the
-original N-qubit space satisfies H Q = E₀(∅) Q. This is attainment of the
-even empty occupation energy; its global lower bound is proved separately. -/
+/- For N=n+1≥2 and h=J≥0, there is a nonzero Hermitian idempotent Q on the
+original N-qubit space satisfying H Q = E₀(∅) Q. -/
 private lemma critical_even_spin_eigenprojection (n : ℕ) (hn : 1 ≤ n) (J : ℝ) (hJ : 0 ≤ J) :
     ∃ Q : Operator (n + 1), Q ≠ 0 ∧ Q * Q = Q ∧ Q.IsHermitian ∧
       spinHamiltonian n J J * Q =
@@ -458,7 +454,7 @@ private lemma critical_empty_energy_order (J : ℝ) (hJ : 0 ≤ J) (odd : Bool) 
 
 /- For N ≥ 1, h=J≥0 and any σ:ZMod N→Bool in either momentum sector,
 −2J/sin(π/(2N)) ≤ E_q(σ). The inequality holds whether or not σ satisfies
-physical parity, and follows from the finite band energies. -/
+physical parity. -/
 private lemma critical_occupation_lower_bound (J : ℝ) (hJ : 0 ≤ J) (odd : Bool)
     (config : ZMod N → Bool) :
     -(2 * J / Real.sin (halfAngle N)) ≤ occupationEnergy J J odd config := by
@@ -475,7 +471,7 @@ private lemma critical_occupation_lower_bound (J : ℝ) (hJ : 0 ≤ J) (odd : Bo
 /- For N ≥ 1, arbitrary real J,h and σ:ZMod N→Bool, the original-spin
 projection Q_q(σ)=P_qE_q(σ) is positive semidefinite, including when it is zero.
 Here q=0,1 for odd=false,true, P_q=(I+(−1)^q∏_j Z_j)/2 and E_q(σ)
-is the canonical occupation projection. This follows from Hermitian idempotence. -/
+is the canonical occupation projection. -/
 private lemma physicalStateProjector_posSemidef (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     (physicalStateProjector J h odd config).PosSemidef := by
@@ -506,7 +502,7 @@ lemma parityProjector_physicalStateProjector (J h : ℝ) (odd : Bool)
 /- For N=n+1≥2 and arbitrary real J,h,e, the original-spin matrix
 H−eI equals Σ_q Σ_σ (E_q(σ)−e) Q_q(σ), with both physical parity sectors
 and all Boolean occupation configurations included. Nonphysical configurations
-contribute zero projections. This shifted finite resolution is derived here. -/
+contribute zero projections. -/
 private lemma spinHamiltonian_shifted_physical_resolution (n : ℕ) (hn : 1 ≤ n)
     (J h e : ℝ) :
     spinHamiltonian n J h - (e : ℂ) • (1 : Operator (n + 1)) =
@@ -595,8 +591,7 @@ private lemma periodicZeroOccupation_count :
   classical
   simp [occupationCount, periodicZeroOccupation]
 
-/- For N ≥ 1 and h=J≥0, the periodic label k=0 has band energy zero.
-This follows from ε₁,0=4J sin 0. -/
+/- For N ≥ 1 and h=J≥0, the periodic label k=0 has band energy zero. -/
 private lemma critical_periodic_zero_band (J : ℝ) (hJ : 0 ≤ J) :
     bandEnergy (N := N) J J true 0 = 0 := by
   rw [bandEnergy_critical J hJ]

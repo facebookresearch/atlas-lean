@@ -57,7 +57,7 @@ namespace PhyslibExt.CondensedMatter.QuantumIsingMagnetization
 
 variable {N : ℕ} [NeZero N]
 
-/-! ## A. Empty-state matrices and actual occupation traces -/
+/-! ## A. Empty-state matrices and occupation traces -/
 
 /-- **Bogoliubov vacuum projector of the Ising chain.** For $N\ge1$, real $J,h$ and a sector
 $q\in\{0,1\}$, work on the complex $2^N$-dimensional space of $N$ qubits. Let $X_j,Y_j,Z_j$ be
@@ -98,7 +98,7 @@ occupation projector satisfies Q_q† = Q_q.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
+§3.1.2, (82)–(83), pp. 21–22)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
 private lemma vacuum_hermitian (J h : ℝ) (odd : Bool) :
@@ -110,7 +110,7 @@ the Bogoliubov number operator annihilates the empty projector: n_k Q_q = 0.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
+§3.1.2, (82)–(83), pp. 21–22)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
 private lemma number_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
@@ -119,11 +119,11 @@ private lemma number_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
     number_occupationProjector J h odd Finset.univ k (Finset.mem_univ k) (fun _ => false)
 
 /- For N ≥ 1, any real J and h, twist q and mode k,
-γ_k n_k = γ_k for n_k = γ†_k γ_k, by the concrete CAR and γ_k² = 0.
+γ_k n_k = γ_k for n_k = γ†_k γ_k.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
+§3.1.2, (82)–(83), pp. 21–22)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
 private lemma annihilator_number (J h : ℝ) (odd : Bool) (k : ZMod N) :
@@ -161,12 +161,11 @@ lemma annihilator_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
     _ = 0 := by rw [number_vacuum, mul_zero]
 
 /- For N ≥ 1, any real J and h, twist q and mode k,
-the partner annihilator η_k also satisfies η_k Q_q = 0, with the
-self-partner convention included.
+the partner annihilator η_k satisfies η_k Q_q = 0.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
+§3.1.2, (82)–(83), pp. 21–22)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
 private lemma partner_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
@@ -226,11 +225,11 @@ lemma inverse_bogoliubov (J h : ℝ) (odd : Bool) (k : ZMod N) :
     _ = _ := by rw [hn, one_smul]
 
 /- For N ≥ 1, any real J and h, twist q and mode k,
-tr(γ†_k η†_k Q_q) = 0 in the actual empty-state density matrix.
+tr(γ†_k η†_k Q_q) = 0.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
+§3.1.2, (82)–(83), pp. 21–22)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
 private lemma vacuum_pair_creation_trace (J h : ℝ) (odd : Bool) (k : ZMod N) :
@@ -240,11 +239,11 @@ private lemma vacuum_pair_creation_trace (J h : ℝ) (odd : Bool) (k : ZMod N) :
     Matrix.trace_zero]
 
 /- For N ≥ 1, any real J and h, twist q and mode k,
-η_k η†_k Q_q = Q_q, using the partner CAR and η_k Q_q = 0.
+η_k η†_k Q_q = Q_q.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
+§3.1.2, (82)–(83), pp. 21–22)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
 private lemma partner_creation_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
@@ -303,7 +302,6 @@ noncomputable def transverseSpin : Operator N :=
 
 /- For N ≥ 1, the original total transverse observable satisfies
 Σ_j Z_j = N I − 2 Σ_j c†_j c_j as an equality of original-spin matrices.
-In particular, the occupation-to-Pauli conversion retains the factor 2.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
@@ -399,10 +397,9 @@ lemma mixing_difference_critical (J : ℝ) (hJ : 0 < J) (k : ZMod N) :
         sub_zero, add_zero, modePhase_re, Real.cos_two_mul_eq_one_sub]
       ring
 
-/- For N ≥ 1, positive J and h = J, the actual antiperiodic
+/- For N ≥ 1, positive J and h = J, the antiperiodic
 empty-state density has total transverse-spin mean
 tr((Σ_j Z_j) Q_0) = 1/sin(π/(2N)).
-The physical periodic-spin ground interpretation is proved for N ≥ 2 below.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
@@ -447,8 +444,7 @@ theorem critical_transverse_magnetization (J : ℝ) (hJ : 0 < J) :
 /-! ## C. Physical periodic-spin ground density and thermodynamic limit -/
 
 /- For N ≥ 1 and h = J ≥ 0, the antiperiodic empty projector
-equals the physical even occupation projector. This equality includes J = 0
-and does not assert the positive-coupling magnetization formula there.
+equals the physical even occupation projector.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
