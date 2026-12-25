@@ -44,10 +44,6 @@ open MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels
 variable (K : Type) [NormedField K] (X : Over (Spec (.of K)))
   (L M : X.left.Modules)
 
-/-- Construct the actual tensor fibre isomorphism from its native local-section tensor map. -/
-public def_wanted lineTensorFibre (hL : IsLineBundle L) (hM : IsLineBundle M) :
-    TensorFibre K X L M
-
 /-- Construct tensor norms on the literal tensor line, normalized on every pure tensor. -/
 public def_wanted lineTensorMetric (F : TensorFibre K X L M)
     (N : MetrizedLine K X L) (P : MetrizedLine K X M) : TensorMetric K X L M F N P
