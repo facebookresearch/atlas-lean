@@ -68,10 +68,6 @@ def_wanted classical_affine_etale_module_source
     (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (A : CommRingCat.{u}) :
   AffineEtaleModuleSource O A
 
-/-- Adapt the native pullback-pasting comparisons, fixing their action on every test section. -/
-def_wanted classical_etale_pushforward_coherence
-    (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (L : EtalePullbackSystem O) :
-  EtalePushforwardCoherence L
 
 /-- Normalize N(const A) by its actual Moore coefficient projection in every degree. -/
 def_wanted classical_ordinary_coefficient_source (k : Type u) [CommRing k]
