@@ -316,3 +316,32 @@ example : knuthOldSum 2 (-1 / 2) = 2 / 3 := by
     show (-(1 / 2) : ℂ) / 2 = -(1 / 4) by norm_num, hcomp,
     gammaBinom_at_one (3 / 4) (by norm_num [Complex.div_ofNat_re])]
   norm_num [show (2 : ℕ).choose (2 / 2) = 2 by decide]
+
+private noncomputable def evenGammaBinomialLhs (n : ℕ) (v : ℝ) : ℂ :=
+  ∑ k ∈ range (n + 1),
+    ((2 * n).choose (2 * k) : ℂ) * ((2 * (n - k)).choose (n - k) : ℂ) *
+      gammaBinom (2 * k + v) ((2 * k + v) / 2) *
+      (gammaBinom ((2 * n + v) / 2) ((n : ℂ) - k))⁻¹
+
+-- Both even indices are present at n = 2. Changing v changes the two weights.
+example : evenGammaBinomialLhs 2 0 = 24 := by
+  rw [evenGammaBinomialLhs, sum_choose_two_mul_gammaBinom_even 2 0 (by norm_num)]
+  norm_num [sum_range_succ, gammaBinom, Nat.choose, Nat.factorial]
+
+example : evenGammaBinomialLhs 2 2 = 48 := by
+  rw [evenGammaBinomialLhs, sum_choose_two_mul_gammaBinom_even 2 2 (by norm_num)]
+  norm_num [sum_range_succ, gammaBinom, Nat.choose, Nat.factorial]
+
+-- Degree zero retains the term at k = 0 even for the negative parameters.
+example (v : ℝ) (hv : -1 < v) : evenGammaBinomialLhs 0 v = gammaBinom v (v / 2) := by
+  have hz : -1 < (((v : ℂ) / 2).re) := by
+    rw [Complex.div_ofNat_re, Complex.ofReal_re]
+    linarith
+  rw [evenGammaBinomialLhs, sum_choose_two_mul_gammaBinom_even 0 v hv]
+  norm_num [sum_range_succ, gammaBinom_at_zero (v / 2) hz]
+
+-- Whole-angle integrability holds even at singular negative sine exponents > -1.
+example : IntervalIntegrable
+    (fun x : ℝ ↦ (Real.cos x : ℂ) ^ 2 * (Real.sin x : ℂ) ^ (-1 / 2 : ℂ))
+    MeasureTheory.volume 0 Real.pi :=
+  intervalIntegrable_cos_pow_mul_sin_cpow 2 (-1 / 2) (by norm_num)
