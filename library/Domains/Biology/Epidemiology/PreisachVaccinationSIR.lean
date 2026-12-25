@@ -71,7 +71,8 @@ with `I*` (`IsInitialState`), where `v⁰ = vNat + ∬_Π ν q`; all of them hav
 
 Existence and uniqueness of solutions are not proved. The Poincaré–Bendixson-type alternative
 (Theorem 1) and the absence of periodic orbits for convex, narrow hysteresis loops (Theorem 2)
-are recorded in `WantedExt.Biology.Epidemiology.PreisachVaccinationSIRWanted`.
+are proved in `Domains.Biology.Epidemiology.PreisachVaccinationSIRComplete`
+(`tendsto_endemic_or_periodicOrbit`, `tendsto_endemic_of_hasConvexLoops`).
 
 ## References
 
