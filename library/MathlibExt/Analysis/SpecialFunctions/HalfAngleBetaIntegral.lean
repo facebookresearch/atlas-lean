@@ -156,9 +156,9 @@ complex number $v$ with $\operatorname{Re} v > -1$, the product $\cos^m x \, \si
 interval integrable on $[0, \pi]$, where $\sin(x)^v$ is the principal complex power of the
 nonnegative real $\sin x$.
 
-Source: derived here from the half-angle integrability of Lemma 1 in Kunle Adegoke,
-*A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*, INTEGERS 26 (2026),
-Article A19 (`integers-2026-A19-lem-1`). -/
+Source: derived here from the half-angle integrability of
+[K. Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*
+(Lemma 1, eqs. (10)–(11), p. 4)][adegoke2026knuth]. -/
 public theorem intervalIntegrable_cos_pow_mul_sin_cpow (m : ℕ) (v : ℂ) (hv : -1 < v.re) :
     IntervalIntegrable (fun x : ℝ ↦ (Real.cos x : ℂ) ^ m * (Real.sin x : ℂ) ^ v)
       volume 0 π := by

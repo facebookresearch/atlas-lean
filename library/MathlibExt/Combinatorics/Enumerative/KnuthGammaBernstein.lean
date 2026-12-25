@@ -39,13 +39,11 @@ integrates against a sine power. The odd cosine moments vanish.
 
 ## References
 
-* Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*,
-  INTEGERS 26 (2026), Article A19, pp. 1–24: Corollary 2, equations (16) and (17) (p. 7);
-  Theorem 11, part 2, equation (38) (p. 13), using Lemma 1 (equations (10) and (11));
-  Corollary 3; Theorem 13, equation (44) (p. 16);
-  Theorem 15, equation (50) (p. 17); Theorem 17, first identity (p. 18);
-  Theorem 19, equation (56) (p. 20); and Proposition 7, equation (62) (p. 23).
-  https://math.colgate.edu/~integers/aa19/aa19.pdf.
+* [K. Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*
+  (Corollary 2, eqs. (16)–(17), p. 7; Theorem 11, part 2, eq. (38), p. 13, using Lemma 1,
+  eqs. (10)–(11), p. 4; Corollary 3, p. 15; Theorem 13, eq. (44), p. 16; Theorem 15, eq. (50),
+  p. 17; Theorem 17, first identity, p. 18; Theorem 19, eq. (56), p. 20; and Proposition 7,
+  eq. (62), p. 23)][adegoke2026knuth].
   For real $v > -1$, the alternating identity of Corollary 3 (p. 15) is the case
   `p = q = id` of equation (38).
   Corollary 1 is equation (15) (p. 7).
@@ -1027,8 +1025,8 @@ $$
 
 This is equation (56) of the source.
 
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 19 (`integers-2026-A19-thm-19`). -/
+Source: [K. Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*
+(Theorem 19, eq. (56), p. 20)][adegoke2026knuth]. -/
 public theorem sum_choose_two_mul_gammaBinom_even (n : ℕ) (v : ℝ) (hv : -1 < v) :
     ∑ k ∈ range (n + 1),
         ((2 * n).choose (2 * k) : ℂ) * ((2 * (n - k)).choose (n - k) : ℂ) *
