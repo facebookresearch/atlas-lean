@@ -16,10 +16,21 @@ whose elementary theory is decidable?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.RE
 public import MathlibExt.GroupTheory.FormationVarietyPGroupsKourovka11Problem21
 public import MathlibExt.GroupTheory.PrenexSentenceShared
+import CSLibExt.Logics.FirstOrder.NonAbelianVarietyElementaryTheoryKourovka4Problem63.Templates
+import Mathlib.Computability.Reduce
+
+/-!
+## Proof
+
+Fix a counter program with undecidable domain. Each input gives a sentence excluding an
+initial path in a system of relations closed under the instructions. A halting run forces the
+sentence in every group. Otherwise the reachable configurations provide a countermodel:
+interpret their incidence graph in a subgroup of a power of a non-abelian model of the laws.
+Only the path length varies in the reduction.
+-/
 
 @[expose] public section
 
@@ -72,7 +83,21 @@ undecidable elementary theory, Algebra and Logic 17 (1978), 13-17 (cited in the 
 every non-abelian variety of groups has an undecidable elementary theory,
 https://doi.org/10.1007/BF01670119.
 -/
-public theorem_wanted existsNonAbelianVarietyWithDecidableTheory_refuted :
-    ¬ existsNonAbelianVarietyWithDecidableTheory
+public theorem existsNonAbelianVarietyWithDecidableTheory_refuted :
+    ¬ existsNonAbelianVarietyWithDecidableTheory := by
+  rintro ⟨W, ⟨G, inst, hG, a, b, hab⟩, dec⟩
+  obtain ⟨B, instB, hB, ⟨c⟩⟩ := Cslib.GroupInterpretation.exists_coeff hG hab
+  obtain ⟨P, hP⟩ := Cslib.Decidability.exists_not_tm2Decidable_dom_counterEval
+  obtain ⟨f, hf, he⟩ := Cslib.GroupInterpretation.Machine.sentences P
+  apply hP
+  apply Cslib.Decidability.tm2Decidable_iff_computablePred.mpr
+  refine ComputablePred.computable_of_manyOneReducible ⟨f, hf.to_comp, fun n ↦ ?_⟩ dec
+  constructor
+  · intro h H _ _
+    exact (he n H).mpr fun g z ↦ Cslib.GroupInterpretation.Machine.avoid_of_halt g h z
+  · intro h
+    by_contra hn
+    obtain ⟨H, instH, hH, g, z, bad⟩ := Cslib.GroupInterpretation.Machine.countermodel hB c hn
+    exact bad ((he n H).mp (h H hH) g z)
 
 end MathlibExt.GroupTheory.NonAbelianVarietyElementaryTheoryKourovka4Problem63Wanted
