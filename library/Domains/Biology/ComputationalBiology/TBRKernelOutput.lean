@@ -8,12 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.TBRDistanceShared
 public import CSLibExt.Complexity.NPComplete.TBRDistanceDefs
 
 /-!
-# A `9k - 8` leaf kernel for TBR distance
+# Correctness of a TBR kernel output
 -/
 
 @[expose] public section
@@ -21,7 +20,6 @@ public import CSLibExt.Complexity.NPComplete.TBRDistanceDefs
 namespace WantedExt.Biology.TBRKernelWanted
 
 open MetaMathlibExt.Complexity.NPComplete.TBRDistance
-open MetaMathlibExt.ComplexityTheory
 open WantedExt.Biology.ComputationalBiology.TBRAgreementForestWanted
 
 /-- For phylogenetic trees `T`, `T′` on `m` taxa and a parameter `k`, the output
@@ -42,28 +40,5 @@ def KernelOutputCorrect {m : ℕ} {T T' : TreeData}
       (tbrDist (toTree hT) (toTree hT') ≤ k ↔
         tbrDist (toTree hT₁) (toTree hT₁') ≤ k₁) ∧
       m₁ ≤ 9 * k - 8
-
-/-- **A `9k - 8` leaf kernel for TBR distance.** One polynomial-time algorithm, given two
-unrooted binary phylogenetic trees on a common finite leaf set and `k ≥ 2`, either correctly
-decides whether their TBR distance is at most `k`, or returns two such trees on a common new
-leaf set and a parameter `k₁ ≤ k`, preserving the decision answer with at most `9 * k - 8`
-leaves. The leaf bound uses the original parameter.
-
-Finite leaf sets are numbered as `Fin m`; trees use the existing `TreeData` representation.
-Polynomial time is measured in the canonical bitstring encodings of the input and tagged
-output. Parameters are nonnegative integers represented by naturals; for `k ≥ 2`, natural
-subtraction in `9 * k - 8` agrees with integer subtraction. No lower bound of two is imposed
-on the output parameter or on either leaf count.
-
-Source: Steven Kelk, Simone Linz and Ruben Meuwese, "Deep kernelization for the Tree
-Bisection and Reconnection (TBR) distance in phylogenetics", Journal of Computer and System
-Sciences 142 (2024), 103519, https://doi.org/10.1016/j.jcss.2024.103519;
-Theorem 6, Section 4, in the numbering of arXiv:2206.04451. -/
-public theorem_wanted tbr_kernelization :
-    ∃ algorithm : TBRDistanceInstance → Bool × Bool × TBRDistanceInstance,
-      IsPolyTime algorithm ∧
-      ∀ (m : ℕ) (T T' : TreeData) (k : ℕ)
-        (hT : IsPhyloTree m T) (hT' : IsPhyloTree m T'),
-        2 ≤ k → KernelOutputCorrect hT hT' k (algorithm (m, T, T', k))
 
 end WantedExt.Biology.TBRKernelWanted
