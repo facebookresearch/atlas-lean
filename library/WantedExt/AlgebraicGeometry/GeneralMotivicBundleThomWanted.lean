@@ -196,17 +196,6 @@ public theorem_wanted native_base_thom_isomorphism [PerfectField k]
     Function.Bijective (baseThomAction N B I Q F J V T₀ K F₀ D H M₁ hF U₀
       G Δ t p q A₁)
 
-/-- The actual finite-cycle coefficient section vanishes on the original nonzero complement. -/
-public theorem_wanted native_finite_bundle_complement_null
-    (X : SmoothScheme k) (M L : X.scheme.left.Modules) (d e n : ℕ)
-    (G : BundleGeometry X M d) (G_L : BundleGeometry X L e)
-    (G_S : BundleGeometry X (M ⊞ L) n)
-    (φ : (M ⊞ L) ≅ SheafOfModules.free (R := X.scheme.left.ringCatSheaf) (Fin n))
-    (C_G : ∀ z : G.RelativeGenerator, CycleGeometry A G G_L G_S φ z)
-    (A₁ : ModuleCat.{1} ℤ) (z : RelativeCoefficientCycles G A₁) :
-    ComplementNull (D₀ := D₀) (G₀ := G₀) (R := R)
-      A G G_L G_S φ N Q Msec C_G A₁ z
-
 /-- Voevodsky, Construction 5.1 (class of a finite relative cycle): let $k$ be a perfect field,
 and fix the given motivic interface data, whose affine-to-Tate comparison has the properties of
 the canonical one (`CanonicalAffineSource`). Let $X$ be a smooth $k$-scheme, $G$ and $G_L$
