@@ -16,25 +16,29 @@ import Mathlib.Data.Nat.Prime.Factorial
 /-!
 # A deficit for the largest least factor of a factorial
 
-Defines `t(n)`, the largest `t` such that `n!` is a product of exactly `n` natural factors each
-at least `t`, and proves `t(n)/n ≤ 1/e - c/log n` for some `c > 0` and infinitely many `n`.
+For positive `n`, defines `t(n)`, the largest `t` such that `n!` is a product of exactly `n`
+natural factors each at least `t` (at `n = 0`, the empty product equals `0! = 1` for every `t`,
+so no greatest threshold exists and `sSup` in `ℕ` defaults to `0`), and proves
+`t(n)/n ≤ 1/e - c/log n` for some `c > 0` and infinitely many `n`.
 The proof uses all sufficiently large even `n`.
 The proof combines the prime number theorem for the theta function with Stirling's bound.
 
 ## References
 
-* [T. F. Bloom, *Erdős Problems* (Problem 391)][bloom2025erdos391].
-* [B. Alexeev, E. Conway, M. Rosenfeld, A. Sutherland, T. Tao, M. Uhr and K. Ventullo,
-  *Decomposing a factorial into large factors*
-  (arXiv:2503.20170v4, abstract)][alexeev2026factorialv4];
-  [Mathematics of Computation (2026)][alexeev2026factorial].
+* T. F. Bloom, *Erdős Problems*, Problem 391, second question,
+  https://www.erdosproblems.com/391.
+* B. Alexeev, E. Conway, M. Rosenfeld, A. Sutherland, T. Tao, M. Uhr and K. Ventullo,
+  *Decomposing a factorial into large factors*, arXiv:2503.20170v4 (2026),
+  Theorem 1.3(iv), eqs. (1.4)–(1.5), pp. 2–3, https://arxiv.org/abs/2503.20170v4.
 -/
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.FactorialLargeFactorsErdosProblem391Wanted
 
-/-- `t(n)`: the largest `t` such that `n! = a₁ ⋯ aₙ` with every factor `aᵢ ≥ t`. -/
+/-- For positive `n`, `t(n)` is the largest `t` such that `n! = a₁ ⋯ aₙ` with every factor
+`aᵢ ≥ t`. At `n = 0`, the empty product equals `0! = 1` for every `t`, so no greatest
+threshold exists and `sSup` in `ℕ` defaults to `0`. -/
 noncomputable def largestLeastFactor (n : ℕ) : ℕ :=
   sSup {t : ℕ | ∃ a : Fin n → ℕ, ∏ i, a i = Nat.factorial n ∧ ∀ i, t ≤ a i}
 
@@ -278,13 +282,12 @@ $t(n)/n \le 1/e-c/\log n$ for infinitely many $n$.
 Alexeev, Conway, Rosenfeld, Sutherland, Tao, Uhr and Ventullo answered this second question
 of Erdős Problem 391 in 2025. Their asymptotic formula is stronger than the bound stated here.
 
-Source: [T. F. Bloom, *Erdős Problems* (Problem 391, second question)][bloom2025erdos391].
+Source: T. F. Bloom, *Erdős Problems*, Problem 391, second question,
+https://www.erdosproblems.com/391.
 
-Source: [B. Alexeev, E. Conway, M. Rosenfeld, A. Sutherland, T. Tao, M. Uhr and K. Ventullo,
-*Decomposing a factorial into large factors*
-(arXiv:2503.20170v4, abstract)][alexeev2026factorialv4]; journal edition
-[B. Alexeev et al., *Decomposing a factorial into large factors*
-(Mathematics of Computation, 2026)][alexeev2026factorial].
+Source: B. Alexeev, E. Conway, M. Rosenfeld, A. Sutherland, T. Tao, M. Uhr and K. Ventullo,
+*Decomposing a factorial into large factors*, arXiv:2503.20170v4 (2026),
+Theorem 1.3(iv), eqs. (1.4)–(1.5), pp. 2–3, https://arxiv.org/abs/2503.20170v4.
 -/
 public theorem largestLeastFactorDeficit_holds : largestLeastFactorDeficit := by
   refine ⟨1 / (320 * Real.exp 1), by positivity, ?_⟩

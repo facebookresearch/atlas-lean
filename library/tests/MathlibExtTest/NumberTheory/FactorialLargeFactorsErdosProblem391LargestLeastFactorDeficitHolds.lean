@@ -19,10 +19,11 @@ logarithms and denominators.
 
 ## References
 
-* [T. F. Bloom, *Erdős Problems* (Problem 391)][bloom2025erdos391].
-* [B. Alexeev, E. Conway, M. Rosenfeld, A. Sutherland, T. Tao, M. Uhr and K. Ventullo,
-  *Decomposing a factorial into large factors*
-  (arXiv:2503.20170v4, abstract)][alexeev2026factorialv4].
+* T. F. Bloom, *Erdős Problems*, Problem 391, second question,
+  https://www.erdosproblems.com/391.
+* B. Alexeev, E. Conway, M. Rosenfeld, A. Sutherland, T. Tao, M. Uhr and K. Ventullo,
+  *Decomposing a factorial into large factors*, arXiv:2503.20170v4 (2026),
+  Theorem 1.3(iv), eqs. (1.4)–(1.5), pp. 2–3, https://arxiv.org/abs/2503.20170v4.
 -/
 
 namespace MathlibExtTest.NumberTheory
