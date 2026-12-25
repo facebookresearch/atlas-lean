@@ -108,16 +108,6 @@ def_wanted smooth_dg_duality_base_change (k : Type u) [Field k] (A B : DGCat k) 
     (FA : FreeDiagonalSystem A) (PA : BarDiagonalModel DA FA) (IA : InverseDualModel PA)
     (J : ModuleLeftDualModel B (pushedDiagonal L PA)) : DualBaseChangeModel L PA IA J
 
-/-- The actual dual counit is normalized by Hom precomposition on every representable. -/
-def_wanted dg_dual_counit (k : Type u) [Field k] (A B : DGCat k) (f : A ⟶ B)
-    (T : EnvelopingMap f) (R : RestrictionModel T.functor) (L : ExtensionModel T.functor R)
-    (DA : EnvelopingModuleModel (diagonal A)) (DB : EnvelopingModuleModel (diagonal B))
-    (FA : FreeDiagonalSystem A) (FB : FreeDiagonalSystem B)
-    (PA : BarDiagonalModel DA FA) (PB : BarDiagonalModel DB FB)
-    (F : BarRestrictionMapModel f T R PA PB) (c : BarCounitModel L F)
-    (IB : InverseDualModel PB) (J : ModuleLeftDualModel B (pushedDiagonal L PA)) :
-  DualCounitModel L c IB J
-
 /-- The common category-level trace/dual construction data contain no Calabi-Yau condition. -/
 def_wanted dg_cy_category_data (k : Type u) [Field k] (S : NegativeTraceSystem k)
     (C : DGCat k) : CYCategoryData S C
