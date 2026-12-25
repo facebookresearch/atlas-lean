@@ -52,12 +52,6 @@ open scoped Manifold ContDiff
 variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n) M]
   {r : ℕ}
 
-/-- The actual integrable bar connection admits new local holomorphic frames. -/
-def_wanted pluriharmonic_local_holomorphic_frame [T2Space M] [SecondCountableTopology M]
-    [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
-    (B : SmoothComplexBundle n M r) (h : HermitianMetric B) (A : SmoothConnection B)
-    (hh : IsPluriharmonic B h A) (x : M) : LocalHolomorphicFrame B h A x
-
 /-- These same genuine frames identify the actual holomorphic kernel with finite free O-modules. -/
 def_wanted harmonic_holomorphic_frame_kernel
     [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
