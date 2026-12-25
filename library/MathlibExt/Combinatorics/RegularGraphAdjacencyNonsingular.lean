@@ -16,10 +16,12 @@ probability tending to `1` as `n` tends to infinity.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import MathlibExt.Combinatorics.RegularResidues
+import Mathlib.Data.Nat.Prime.Infinite
+import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
@@ -85,6 +87,26 @@ singular in R) ≤ n^(-c) for n sufficiently large (directed and undirected d-re
 1.1: by a contiguity argument the results hold for the uniform model,
 https://arxiv.org/abs/1807.06465.
 -/
-public theorem_wanted regularGraphAdjacencyNonsingular_holds : regularGraphAdjacencyNonsingular
+public theorem regularGraphAdjacencyNonsingular_holds : regularGraphAdjacencyNonsingular := by
+  intro d hd
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  -- Fix the prime before taking the limit. The simplicity bound is independent of this prime.
+  let B := 5 * Real.exp (2 * ((d : ℝ) + 1) * d) ^ 2
+  obtain ⟨k, hk⟩ := exists_nat_gt (B / ε)
+  obtain ⟨p, hkp, prime⟩ := Nat.exists_infinite_primes (max k (d + 1))
+  have : Fact p.Prime := ⟨prime⟩
+  have hp : d < p := (le_max_right k (d+1)).trans hkp
+  have pp : (0 : ℝ) < p := Nat.cast_pos.mpr prime.pos
+  have bound : B / p < ε := by
+    rw [div_lt_iff₀ pp, mul_comm, ← div_lt_iff₀ hε]
+    exact hk.trans_le (Nat.cast_le.mpr ((le_max_left _ _).trans hkp))
+  rw [eventually_inf_principal]
+  filter_upwards [RegularPairing.kernel_bound d p hd hp, eventually_ge_atTop (8 * (d + 1))]
+    with n h hn he
+  have pos : 0 < n * d := Nat.mul_pos (by omega) (by omega)
+  have large : 8 * ((d + 1) * d) ≤ n * d := by rw [← mul_assoc]; gcongr
+  rw [Real.dist_eq]
+  exact (RegularPairing.transfer pos he large (h he)).trans_lt bound
 
 end MathlibExt.Combinatorics.RegularGraphAdjacencyNonsingularOWR12861Problem026Wanted
