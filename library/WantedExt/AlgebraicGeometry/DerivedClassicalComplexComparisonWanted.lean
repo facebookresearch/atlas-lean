@@ -95,15 +95,6 @@ def_wanted classical_coefficient_map_system (k : Type u) [CommRing k]
   CoefficientMapSystem Z
 
 
-/-- Construct the classical groupoid comparison, fixing every actual vertex and edge image. -/
-def_wanted classical_complex_groupoid_comparison (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
-    (I : ScalarFrameInterval r) (P : StrictPerfectSystem N S) (A : CommAlgCat.{u} k)
-    (F : ScalarFrameEdgeMaps I P A) (C : OrdinaryCoefficientSource N A) (V : OrdinaryModuleSource C)
-    (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (L : EtalePullbackSystem O)
-    (J : AffineEtaleModuleSource O (ordinaryRing A)) : ClassicalComplexComparison F V L J
-
 /-- Equivalence is a theorem about the actual constructed functor on the correct restricted locus. -/
 theorem_wanted classical_complex_groupoid_comparison_equivalence (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
