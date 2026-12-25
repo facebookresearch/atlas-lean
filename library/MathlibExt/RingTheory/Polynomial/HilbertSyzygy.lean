@@ -454,9 +454,10 @@ private theorem hs_field (k : Type u) [Field k] [Small.{v} k] :
   exact (projective_iff_hasProjectiveDimensionLE_zero _).mp
     ((IsProjective.iff_projective (N : Type v)).mp hproj)
 
-/-- Uniform bound `n` over `MvPolynomial (Fin n) k`. -/
-private theorem hs_mvPolynomial (k : Type u) [Field k] [Small.{v} k] (n : ℕ) :
-    hs_AllLE.{u, v} (R := MvPolynomial (Fin n) k) n := by
+/-- Over the polynomial ring in `n` variables over a field `k` small in universe `v`,
+every module in that universe has projective dimension at most `n`. -/
+public theorem hs_mvPolynomial (k : Type u) [Field k] [Small.{v} k]
+    (n : ℕ) : ∀ M : ModuleCat.{v} (MvPolynomial (Fin n) k), HasProjectiveDimensionLE M n := by
   induction n with
   | zero =>
       exact hs_ringEquiv (MvPolynomial.isEmptyRingEquiv k (Fin 0)) 0 (hs_field k)

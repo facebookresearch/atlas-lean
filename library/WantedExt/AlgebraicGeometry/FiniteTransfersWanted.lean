@@ -37,11 +37,6 @@ coordinates. -/
 def_wanted finite_correspondence_projection (k : Type) [Field k]
     (U X Y : SmoothScheme k) (g : Generator U X) (h : Generator X Y) : CompositionProjection g h
 
-/-- The actual Tor/residue-degree kernel has bounded finite-length generic Tor and finite image
-supports. -/
-def_wanted finite_correspondence_intersection (k : Type) [Field k]
-    (U X Y : SmoothScheme k) (g : Generator U X) (h : Generator X Y) : CompositionGeometry g h
-
 def_wanted finite_correspondence_composition_system (k : Type) [Field k] : CompositionSystem k
 
 /-- All components of an actual scheme graph give its integral transfer cycle. -/
