@@ -66,3 +66,9 @@ example : let E := trivialBundle ZSpec 2
     (f.val.app (op ⊤)).hom (3 : Γ(ZSpec, ⊤))) T.scalar_trace
   rw [two_nsmul] at h
   exact h.trans (show (3 : Γ(ZSpec, ⊤)) + 3 = 6 by norm_num)
+
+-- The localization statement also applies to the empty basis in rank zero.
+example (f : Γ(ZSpec, ⊤)) :
+    IsLocalizedModule.Away f
+      ((trivialBundle ZSpec 0).val.map (homOfLE (ZSpec.basicOpen_le f)).op).hom :=
+  basic_restriction (free_bundle _ 0) (isAffineOpen_top _) f
