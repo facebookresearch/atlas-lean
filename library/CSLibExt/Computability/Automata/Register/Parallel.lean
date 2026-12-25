@@ -117,6 +117,52 @@ for some finite register bound. Applied to an NRA's language, this is unbounded 
 def IsDRALanguage (L : Language (S × Atom)) : Prop :=
   ∃ b, IsDRALanguageWithAtMost b L
 
+private theorem IsDeterministic.step_subsingleton {A : ParallelRegisterAutomaton S Atom k n}
+    (hA : A.IsDeterministic) (c : Config (Fin n) Atom k) (p : S × Atom) :
+    (A.toNFA.step c p).Subsingleton := by
+  rintro d₁ ⟨t, ht, htsrc, htlab, htholds, rfl⟩ d₂ ⟨u, hu, husrc, hulab, huholds, rfl⟩
+  have htu := hA.2 t ht u hu (htsrc.trans husrc.symm) (htlab.trans hulab.symm)
+    ⟨c.regs, p.2, htholds, huholds⟩
+  rw [htu.1, htu.2]
+
+private theorem path_end_eq {α σ : Type*} {M : NFA α σ}
+    (hstep : ∀ s a, (M.step s a).Subsingleton) :
+    ∀ {c d₁ d₂ : σ} {x : List α}, M.Path c d₁ x → M.Path c d₂ x → d₁ = d₂
+  | _, _, _, _, .nil _, .nil _ => rfl
+  | c, _, _, a :: _, .cons _ _ _ _ _ h₁ p₁, .cons _ _ _ _ _ h₂ p₂ => by
+    obtain rfl := hstep c a h₁ h₂
+    exact path_end_eq hstep p₁ p₂
+
+private theorem path_eq {α σ : Type*} {M : NFA α σ}
+    (hstep : ∀ s a, (M.step s a).Subsingleton) :
+    ∀ {c d : σ} {x : List α} (p₁ p₂ : M.Path c d x), p₁ = p₂
+  | _, _, _, .nil _, .nil _ => rfl
+  | c, _, a :: _, .cons _ _ _ _ _ h₁ p₁, .cons _ _ _ _ _ h₂ p₂ => by
+    obtain rfl := hstep c a h₁ h₂
+    congr 1
+    exact path_eq hstep p₁ p₂
+
+/-- Over a finite alphabet and countably infinite equality atoms, a deterministic register
+machine with simultaneous writes has at most one run on each finite data word, including the
+empty word. A run starts in an initial configuration and need not be accepting.
+
+Source: [L. Clemente, S. Lasota and R. Piórkowski, *Determinisability of register and timed
+automata* (§3)][clemente2022determinisability] (not read; unverified). -/
+theorem subsingleton_runs {S Atom : Type*} [Finite S] [Countable Atom] [Infinite Atom]
+    {k n : ℕ} (A : ParallelRegisterAutomaton S Atom k n) (hA : A.IsDeterministic)
+    (w : DataWord S Atom) :
+    Subsingleton (Σ c : A.toNFA.start, Σ d, A.toNFA.Path c.val d w.toList) := by
+  refine ⟨fun ⟨⟨c₁, hc₁⟩, d₁, p₁⟩ ⟨⟨c₂, hc₂⟩, d₂, p₂⟩ => ?_⟩
+  have hstart : c₁ = c₂ := by
+    obtain ⟨q₁, hq₁, rfl⟩ := hc₁
+    obtain ⟨q₂, hq₂, rfl⟩ := hc₂
+    obtain ⟨q₀, -, huniq⟩ := hA.1
+    rw [huniq q₁ hq₁, huniq q₂ hq₂]
+  subst hstart
+  obtain rfl := path_end_eq hA.step_subsingleton p₁ p₂
+  obtain rfl := path_eq hA.step_subsingleton p₁ p₂
+  rfl
+
 end ParallelRegisterAutomaton
 
 end Cslib.Automata.Register
