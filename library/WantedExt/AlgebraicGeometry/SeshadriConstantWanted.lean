@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Real.Sqrt
 public import MathlibExt.AlgebraicGeometry.SeshadriConstant
+public import MathlibExt.AlgebraicGeometry.SeshadriConstantCilibertoMiranda2011
 public import MathlibExt.AlgebraicGeometry.SeshadriConstantEckl2008
 public import MathlibExt.AlgebraicGeometry.SeshadriConstantSubmaximalUpperBoundWanted
 
@@ -23,9 +24,9 @@ open MathlibExt.AlgebraicGeometry.SeshadriConstant
 /-!
 # Catalogue bounds for the ten-point Seshadri constant
 
-This file records the three remaining catalogue lower bounds for `C₇₄` as proof requests against
-`seshadriConstant10`. The imported modules prove Eckl's 2008 lower bound and the submaximal
-upper bound.
+This file records the two remaining catalogue lower bounds for `C₇₄` as proof requests against
+`seshadriConstant10`. The imported modules prove Eckl's 2008 lower bound, Ciliberto and Miranda's
+2011 lower bound and the submaximal upper bound.
 The Lean constant is the supremum over injective
 affine ten-point configurations of the infimum of degree over summed
 multiplicities. Harbourne--Roé define the generic constant by this
@@ -47,14 +48,6 @@ $177/560$.
 Source: Harbourne--Roé (2009), nef divisor bound `177/560`. -/
 theorem_wanted harbourneRoe2009LowerBound_wanted :
     (177 / 560 : ℝ) ≤ seshadriConstant10
-
-/-- **Ciliberto–Miranda lower bound for the ten-point Seshadri constant.**
-The generic ten-point Seshadri constant of $\mathbb{P}^2$, in the affine-chart model, is at least
-$55/174$.
-
-Source: Ciliberto--Miranda (2011), degeneration bound `55/174`. -/
-theorem_wanted cilibertoMiranda2011LowerBound_wanted :
-    (55 / 174 : ℝ) ≤ seshadriConstant10
 
 /-- **Eckl's 2011 lower bound for the ten-point Seshadri constant.**
 The generic ten-point Seshadri constant of $\mathbb{P}^2$, in the affine-chart model, is at least
