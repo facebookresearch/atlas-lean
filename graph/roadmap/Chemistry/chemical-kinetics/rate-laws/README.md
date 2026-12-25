@@ -107,7 +107,10 @@
 
 ## Diffusion-controlled reactions
 
-- [Collins–Kimball rate constant for a partially absorbing sphere](debye-smoluchowski-diffusion-limited-rate-constant.md)
+- [Collins–Kimball radiation boundary condition](collins-kimball-radiation-boundary-condition.md)
+- [Steady radial current with nonzero contact concentration](steady-radial-current-with-contact-concentration.md)
+- [Collins–Kimball rate constant without an interaction potential](collins-kimball-rate-constant-zero-potential.md)
+- [Collins–Kimball rate constant for a partially absorbing sphere](collins-kimball-rate-constant.md)
 
 ## Lagergren pseudo-first-order sorption
 
