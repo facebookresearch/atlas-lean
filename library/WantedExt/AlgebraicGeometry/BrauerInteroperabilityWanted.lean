@@ -53,11 +53,6 @@ public def_wanted source_absolute_galois_compact (K : Type) [Field K] :
     CompactSpace (Field.absoluteGaloisGroup K)
 
 
-/-- Every actual native two-cocycle has a finite Galois geometric Čech realization.
-The same actual cover is used for its section, cochain and triple-point values. -/
-public def_wanted source_geometric_cocycle_realization (K : Type) [Field K]
-    (c : TwoCocycles K) : GeometricCocycleRealization K c
-
 /-- Construct the field comparison normalized on the fixed geometric Ext roof
 of every actual two-cocycle, with no independent class map to adjust its sign. -/
 public def_wanted source_field_gm_comparison (K : Type) [Field K] : FieldGmComparison K
@@ -274,10 +269,6 @@ public theorem_wanted completed_evaluation_on_cycles
 private def check_source_absolute_galois_compact (K : Type) [Field K] :
     DefWanted (CompactSpace (Field.absoluteGaloisGroup K)) := source_absolute_galois_compact K
 
-
-private def check_source_geometric_cocycle_realization (K : Type) [Field K]
-    (c : TwoCocycles K) : DefWanted (GeometricCocycleRealization K c) :=
-  source_geometric_cocycle_realization K c
 
 private def check_source_field_gm_comparison (K : Type) [Field K] :
     DefWanted (FieldGmComparison K) := source_field_gm_comparison K
