@@ -100,18 +100,6 @@ theorem_wanted native_reconstructed_higgs_pluriharmonic {r : ℕ} (B : SmoothCom
     (h : HermitianMetric B) (H : HolomorphicHiggsField B)
     (C : ConnectionRealization B (reconstructedConnection B h H.value)) : IsPluriharmonic B h C.connection
 
-/-- The inverse comparison preserves the actual theta and the entire same smooth scalar realization. -/
-def_wanted native_inverse_higgs_kernel_comparison
-    (S : HolomorphicSmoothInclusionSource (n := n) (M := M))
-    (T : TensorAssociatorSource (n := n) (M := M)) (W : CotangentWedgeSource (n := n) (M := M))
-    (E : HiggsModule T W) (R : HiggsRealization S E) (h : HermitianMetric R.physical.bundle)
-    (C : ConnectionRealization R.physical.bundle
-      (reconstructedConnection R.physical.bundle h R.geometry.value))
-    [SectionCalculus R.physical.bundle (unitaryPart R.physical.bundle h C.connection)]
-    [BarMultiplicationCalculus R.physical.bundle h C.connection]
-    [KernelSheafCondition R.physical.bundle h C.connection]
-    (H : HarmonicHiggsModel R.physical.bundle h C.connection) : HiggsKernelComparison S E R h C H
-
 /-- Part of the nonabelian Hodge correspondence: let $M$ be a compact, connected, nonempty,
 Hausdorff, second-countable complex manifold modelled on $\mathbb{C}^n$ (smooth as a real
 manifold) with a Kähler form $\eta$, and let $A$ be a flat connection on a smooth complex vector
