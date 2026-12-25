@@ -94,10 +94,6 @@ def_wanted native_coefficient_perfect_test_pullback
 
 variable (V : TestPullbackDGSource R (frameTestCategory UL F) FB.functor)
 
-/-- Construct the geometric enveloping module with literal test Hom values, coefficient actions and all target Hom maps. -/
-def_wanted native_geometric_enveloping_yoneda :
-  GeometricEnvelopingYoneda O L J C D B SB UL T F (N := N) A Q FB SA R V
-
 variable (Y : GeometricEnvelopingYoneda O L J C D B SB UL T F (N := N) A Q FB SA R V)
   (I : CofibrantReplacement (qcohDGCategory O L J C SA))
 
