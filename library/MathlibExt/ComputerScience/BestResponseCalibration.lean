@@ -244,7 +244,8 @@ private theorem fiber_gain_le_two_mul_abs_calibrationError {A : Type*} {T : ℕ}
 
 open scoped Classical in
 /-- Best responding to binary forecasts with a fixed selector on a finite nonempty action set
-has total swap regret at most twice the unnormalized ℓ₁ calibration error. The sum runs over
+with utilities in `[0, 1]` has total swap regret at most twice the unnormalized ℓ₁ calibration
+error. The sum runs over
 distinct observed forecast values; its two counts are the number of positive outcomes and the
 number of rounds at that value. Deterministic play is represented by `Pi.single`, and utilities
 are converted to losses by `1 - u`. The hypothesis `_hp` that the forecasts lie in `[0, 1]` is
