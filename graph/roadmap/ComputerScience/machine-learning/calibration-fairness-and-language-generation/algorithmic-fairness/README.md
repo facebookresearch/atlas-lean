@@ -3,7 +3,10 @@
 - [Group fairness criteria for scores and classifiers](group-fairness-criteria-for-scores-and-classifiers.md)
 - [Kleinberg–Mullainathan–Raghavan trade-off theorem](kleinbergmullainathanraghavan-trade-off-theorem.md)
 - [Predictive parity versus error-rate balance](predictive-parity-versus-error-rate-balance.md)
-- [Predictive parity, error-rate balance and their relations](remaining-clauses-of-group-fairness-criteria-for-risk-scores.md)
+- [Predictive parity](predictive-parity.md)
+- [Error-rate balance](error-rate-balance.md)
+- [Error-rate balance and equalized odds](error-rate-balance-and-equalized-odds.md)
+- [Calibration within groups implies predictive parity](calibration-within-groups-implies-predictive-parity.md)
 - [Individual fairness as a Lipschitz condition](is-lipschitz-fair.md)
 - [Constant classifiers are individually fair](is-lipschitz-fair-const.md)
 - [Fair classifiers are close outcome by outcome](abs-outcome-sub-le-of-fair.md)
@@ -47,3 +50,9 @@
 - [Feasible Flow bdd Below](feasible-flow-bdd-below.md)
 - [Maximal Bias le flow Inf le earthmover](maximal-bias-le-flow-inf-le-earthmover.md)
 - [Maximal bias is attained](exists-is-lipschitz-fair-gap-eq-maximal.md)
+
+## Sources for predictive parity, error-rate balance and their relations
+
+- Inherent Trade-Offs in the Fair Determination of Risk Scores — Kleinberg, Mullainathan, Raghavan (arXiv:1609.05807), conditions (A),(B),(C) (not read; unverified). <https://arxiv.org/pdf/1609.05807>
+- Fair prediction with disparate impact — Alexandra Chouldechova (arXiv:1703.00056, ar5iv), Definitions 1-4 and the remark after Definition 2 on binary scores (not read; unverified). <https://ar5iv.labs.arxiv.org/html/1703.00056>
+- Equality of Opportunity in Supervised Learning — Hardt, Price, Srebro, NeurIPS 2016, Definition 2.1 and its binary reformulation (not read; unverified). <https://home.ttic.edu/~nati/Publications/HardtPriceSrebro2016.pdf>
