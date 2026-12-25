@@ -6,19 +6,13 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# p_c < 1 for groups of intermediate growth (AimPL Amenability of discrete groups, Problem 3.7)
-
-AimPL, Amenability of discrete groups, Problem 3.7: is `ρ_c < 1` for all groups of intermediate
-growth?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Cayley
 public import MathlibExt.GroupTheory.GroupGrowth
 public import MathlibExt.Probability.ProductBondPercolation
+import MathlibExt.Probability.IntermediateGrowthPcBelowOneAIMGeometricGroupTheoryProblem107.Contours
+import MathlibExt.Probability.IntermediateGrowthPcBelowOneAIMGeometricGroupTheoryProblem107.Switches
 
 @[expose] public section
 
@@ -64,7 +58,12 @@ super-linear growth (limsup |B_r(x)|/r = ∞) has p_c(G) < 1, in particular ever
 finitely generated group of super-linear growth, answering a conjecture of Benjamini and Schramm;
 intermediate growth is super-linear, https://doi.org/10.1215/00127094-2020-0036.
 -/
-public theorem_wanted intermediateGrowthPercolationThreshold_holds :
-    intermediateGrowthPercolationThreshold
+public theorem intermediateGrowthPercolationThreshold_holds :
+    intermediateGrowthPercolationThreshold := by
+  intro G _ _ ι _ P hn _hsub
+  have : Infinite G := ⟨fun _ => hn P.hasPolynomialGrowth_of_finite⟩
+  by_cases h : CayleyBonds.sparse P
+  · exact CayleyBonds.slow_percolation P h hn
+  · exact CayleyBonds.fast_percolation P h
 
 end MathlibExt.Probability.IntermediateGrowthPcBelowOneAIMGeometricGroupTheoryProblem107Wanted
