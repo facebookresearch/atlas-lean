@@ -6,12 +6,9 @@ Let $f\colon X \to Y$ be a homotopy equivalence of topological spaces. Then for 
 
 Choose a homotopy inverse $g\colon Y \to X$, so that $g \circ f \simeq \mathrm{id}_X$ and $f \circ g \simeq \mathrm{id}_Y$. Homotopic maps induce equal homomorphisms on singular homology, and induced homomorphisms are functorial, so $g_* f_* = (g f)_* = (\mathrm{id}_X)_* = \mathrm{id}$ and likewise $f_* g_* = \mathrm{id}$. Hence $f_*$ is an isomorphism with inverse $g_*$.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Homotopy equivalence: a continuous map $\varphi\colon X \to Y$ between topological spaces with a continuous map $\psi\colon Y \to X$ (a homotopy inverse) such that $\psi \circ \varphi \simeq \mathrm{id}_X$ and $\varphi \circ \psi \simeq \mathrm{id}_Y$.
-
 ## Depends on
 
+- [Homotopy equivalence](../../homotopy-theory/mapping-cylinders/homotopy-equivalence.md)
 - [Singular chain complex functor](../singular-chain-complex-functor.md)
 
 ## Proof depends on
