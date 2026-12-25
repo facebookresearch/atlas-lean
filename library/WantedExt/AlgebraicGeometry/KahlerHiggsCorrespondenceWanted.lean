@@ -89,13 +89,6 @@ used to define these objects. -/
 def_wanted native_determinant_degree_theory [CompactSpace M] [T2Space M] [SecondCountableTopology M]
     [ConnectedSpace M] (S : HolomorphicSmoothInclusionSource (n := n) (M := M)) : DeterminantDegreeTheory S
 
-/-- The exact harmonic theta and bar-kernel sheaf form the general native Higgs object. -/
-def_wanted native_harmonic_kernel_higgs_adapter {r : ℕ} (B : SmoothComplexBundle n M r)
-    (h : HermitianMetric B) (A : SmoothConnection B)
-    [SectionCalculus B (unitaryPart B h A)] [BarMultiplicationCalculus B h A] [KernelSheafCondition B h A]
-    (T : TensorAssociatorSource (n := n) (M := M)) (W : CotangentWedgeSource (n := n) (M := M))
-    (hh : IsPluriharmonic B h A) (H : HarmonicHiggsModel B h A) : HarmonicKernelHiggsAdapter (T := T) (W := W) B h A H
-
 /-- Every actual harmonic-kernel section maps through the native scalar unit to its original smooth section. -/
 def_wanted native_harmonic_kernel_smooth_extension {r : ℕ} (B : SmoothComplexBundle n M r)
     (h : HermitianMetric B) (A : SmoothConnection B)
