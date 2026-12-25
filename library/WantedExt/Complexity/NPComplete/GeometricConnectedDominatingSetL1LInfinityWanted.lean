@@ -47,7 +47,7 @@ the comment of [ND48], stated in one module with one `theorem_wanted` each. The 
 and the question has the same shape: `P'` dominates the distance-`B` graph of `P`
 (`SimpleGraph.IsDominating`), and the subgraph induced on `P'` is `SimpleGraph.Connected`; only
 the distance changes. The two distances are those of the [ND23] comment variants on the same
-point encoding: `rectilinearDist` of `RectilinearTravelingSalesmanWanted` and `chebyshevDist` of
+point encoding: `rectilinearDist` of `RectilinearTravelingSalesmanDefs` and `chebyshevDist` of
 `GeometricTravelingSalesmanLInfinityWanted`. As in the Euclidean problem, the empty point set is
 a no-instance.
 
