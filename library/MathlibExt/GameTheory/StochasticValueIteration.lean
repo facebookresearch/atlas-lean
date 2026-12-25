@@ -32,7 +32,8 @@ private theorem value_mono {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   simpa only [splitObjective_dotProduct_splitLift] using
     rowObjective_le_value hm hn (isRowLPFeasible_splitLift B p hrow)
 
-private theorem value_bound {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+-- The value of a matrix game moves by at most `d` when every entry moves by at most `d`.
+theorem abs_matrixGameValue_sub_le {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (A B : Matrix (Fin m) (Fin n) ℝ) (d : ℝ) (h : ∀ i j, |A i j - B i j| ≤ d) :
     |matrixGameValue A - matrixGameValue B| ≤ d := by
   have calc' (C D : Matrix (Fin m) (Fin n) ℝ) (hc : ∀ i j, C i j ≤ D i j + d) :
@@ -77,7 +78,7 @@ theorem exists_unique_value (hm : ∀ s, 0 < m s) (hn : ∀ s, 0 < n s)
   have con : ContractingWith q (update g P) := by
     refine ⟨hq, LipschitzWith.of_dist_le_mul fun v w => ?_⟩
     apply (dist_pi_le_iff (mul_nonneg q.2 dist_nonneg)).2
-    intro s; rw [Real.dist_eq]; apply value_bound (hm s) (hn s); intro i j
+    intro s; rw [Real.dist_eq]; apply abs_matrixGameValue_sub_le (hm s) (hn s); intro i j
     change |(g s i j + ∑ t, P s i j t * v t) - (g s i j + ∑ t, P s i j t * w t)| ≤ _
     rw [add_sub_add_left_eq_sub, ← sum_sub_distrib]
     simp_rw [← mul_sub]
