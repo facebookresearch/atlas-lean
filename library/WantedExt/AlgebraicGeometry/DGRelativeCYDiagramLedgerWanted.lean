@@ -73,18 +73,6 @@ def_wanted relative_cy_coproduct_split_context (k : Type u) [Field k] (A B X : D
     (E : RelativeCYContext S f DA DX) (F : RelativeCYContext S g DB DX)
     (EF : RelativeCYContext S U.functor DP DX) : CoproductSplitContext P f g U DA DB DP DX E F EF
 
-/-- The four coproduct-square arrows are normalized by native shifts and signed cone blocks. -/
-def_wanted relative_cy_coproduct_square_operators (k : Type u) [Field k] (A B X : DGCat k)
-    (S : NegativeTraceSystem k) (P : DGCoproductModel A B) (f : A ⟶ X) (g : B ⟶ X)
-    (U : CoproductFunctorModel P f g) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
-    (DP : CYCategoryData S P.category) (DX : CYCategoryData S X)
-    (E : RelativeCYContext S f DA DX) (F : RelativeCYContext S g DB DX)
-    (EF : RelativeCYContext S U.functor DP DX) (K : CoproductSplitContext P f g U DA DB DP DX E F EF)
-    (n : ℤ) (C : RelativeConeContext EF n)
-    (SA : CofibrantShiftModel (⟨DA.bar.module, DA.bar.cofibrant⟩) (1 - n))
-    (SB : CofibrantShiftModel (⟨DB.bar.module, DB.bar.cofibrant⟩) (1 - n)) :
-  CoproductSquareOperators K n C SA SB
-
 /-- The normalized cyclic coproduct maps and signed full relative cone gluing are actual constructions. -/
 def_wanted relative_cy_cospan_cyclic_data (k : Type u) [Field k] (P : Cospan (k := k))
     (S : NegativeTraceSystem k) (n : ℤ) (D : ModuleData P S n) : CyclicData D
