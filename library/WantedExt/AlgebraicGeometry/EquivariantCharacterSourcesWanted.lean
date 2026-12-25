@@ -33,11 +33,6 @@ open LinearizedLineBundles TorusFixedSchemeModels AlgebraicBundleGeometry
 alias actual_integer_character :=
   MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
 
-/-- Realize that same prescribed module as its actual represented section line. -/
-def_wanted actual_character_line {X : Over base} [ModObj Gm X]
-    (Q : EquivariantSource X) (chi : Character Gm) (M : CharacterModule Q chi) :
-    {L : CharacterLine Q chi // L.sections = M}
-
 /-- Torus weight summands over a connected noetherian fixed scheme have constant ranks. -/
 def_wanted actual_torus_weight_decomposition {X F : Over base} [ModObj Gm X]
     [IsNoetherian F.left] [ConnectedSpace F.left] (E : X.left.Modules) (r : ℕ)
