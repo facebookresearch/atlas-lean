@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.LorentzianMul
-import MathlibExt.Combinatorics.StableLorentzian
-import Mathlib.Tactic.Positivity
+import MathlibExt.Combinatorics.Lorentzian.Defs
+import MathlibExt.Combinatorics.Matroid.LorentzianShared
 
 /-! # Products of Lorentzian polynomials: tests across degrees 0 to 4 -/
 
@@ -25,27 +25,13 @@ open MathlibExt.Combinatorics.LorentzianToolboxWanted
 private lemma linear_mem_L {n : ℕ} (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i) :
     (⟨∑ i, c i • X i, Submodule.sum_mem _ fun i _ =>
       Submodule.smul_mem _ (c i) (isHomogeneous_X ℝ i)⟩ : H n 1) ∈ L n 1 := by
-  refine stable_mem_L _ ?_ fun m => ?_
-  · by_cases hz : (∑ i, c i • X i : MvPolynomial (Fin n) ℝ) = 0
-    · exact Or.inl hz
-    right
-    intro z hval
-    have hex : ∃ i, c i ≠ 0 := by
-      by_contra hall
-      push Not at hall
-      exact hz (by simp [hall])
-    obtain ⟨i₀, hi₀⟩ := hex
-    have him := congrArg Complex.im hval
-    simp only [Function.comp_def, map_sum, map_smul, aeval_X, Complex.im_sum,
-      Complex.real_smul, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-      add_zero, Complex.zero_im] at him
-    have hpos : 0 < ∑ i, c i * (z i : ℂ).im :=
-      Finset.sum_pos' (fun i _ => mul_nonneg (hc i) (z i).im_pos.le)
-        ⟨i₀, Finset.mem_univ _, mul_pos (lt_of_le_of_ne (hc i₀) (Ne.symm hi₀))
-          (z i₀).im_pos⟩
-    linarith
-  · simp only [coeff_sum, coeff_smul, smul_eq_mul, coeff_X]
+  let p : H n 1 := ⟨∑ i, c i • X i, Submodule.sum_mem _ fun i _ =>
+    Submodule.smul_mem _ (c i) (isHomogeneous_X ℝ i)⟩
+  have hcoeff : ∀ m, 0 ≤ p.1.coeff m := by
+    intro m
+    simp only [p, coeff_sum, coeff_smul, smul_eq_mul, coeff_X]
     exact Finset.sum_nonneg fun i _ => mul_nonneg (hc i) (by split_ifs <;> norm_num)
+  exact ⟨MathlibExt.Combinatorics.Lorentzian.isStable_of_isHomogeneous_one p.2 hcoeff, hcoeff⟩
 
 private noncomputable def linA : H 3 1 :=
   ⟨X 0 + X 1, (isHomogeneous_X ℝ 0).add (isHomogeneous_X ℝ 1)⟩
@@ -102,9 +88,7 @@ example : (⟨(constTwo 0).1 * (constTwo 0).1,
 example : (⟨(constTwo 3).1 * quadAB.1, (constTwo 3).2.mul quadAB.2⟩ : H 3 2) ∈ L 3 2 :=
   mem_L_mul (constTwo 3) (constTwo_mem 3) quadAB quadAB_mem _ rfl
 
-example : (⟨(0 : H 3 1).1 * quadAB.1, (0 : H 3 1).2.mul quadAB.2⟩ : H 3 3) ∈ L 3 3 := by
-  let z : H 3 1 := 0
-  have hz0 : z.1 = 0 := rfl
-  exact mem_L_mul z ⟨Or.inl hz0, fun m => by simp [hz0]⟩ quadAB quadAB_mem _ rfl
+example : (⟨(0 : H 3 1).1 * quadAB.1, (0 : H 3 1).2.mul quadAB.2⟩ : H 3 3) ∈ L 3 3 :=
+  mem_L_mul (0 : H 3 1) (zero_mem_L 3 1 0 rfl) quadAB quadAB_mem _ rfl
 
 end MathlibExtTest.Combinatorics.LorentzianMul

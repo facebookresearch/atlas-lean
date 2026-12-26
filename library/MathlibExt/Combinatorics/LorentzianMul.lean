@@ -18,8 +18,11 @@ import MathlibExt.Combinatorics.Matroid.LorentzianShared
 /-!
 # Products of Lorentzian polynomials
 
-Proof of Corollary 2.32 of P. Brändén and J. Huh, *Lorentzian polynomials*, Ann. of Math. 192
-(2020), 821–891 (`MathlibExt.Combinatorics.LorentzianToolboxWanted.mem_L_mul`).
+Proves closure of Lorentzian polynomials under multiplication
+(`MathlibExt.Combinatorics.LorentzianToolboxWanted.mem_L_mul`), the Lorentzian closure step in
+the proof of Corollary 2.32 (p. 847) of P. Brändén and J. Huh, *Lorentzian polynomials*, Ann. of
+Math. 192 (2020), 821–891 (which states the corollary for strongly log-concave homogeneous
+polynomials, equivalent via Theorem 2.30).
 For `f ∈ L n d` and `g ∈ L m e`, the external product `f(x) g(y)` in disjoint variables lies in
 `L (n + m) (d + e)` by induction on `d + e`: stability holds in degree at most two, and in
 higher degrees M-convexity of the product support and closure under partial derivatives yield the
@@ -61,29 +64,6 @@ private lemma isMConvex_support_of_mem_L {n d : ℕ} {f : H n d} (hf : f ∈ L n
   · exact MathlibExt.Combinatorics.Lorentzian.isMConvex_support_of_isRayleigh f.isHomogeneous
       (MathlibExt.Combinatorics.Lorentzian.isRayleigh_of_mem_closure_strict
         (MathlibExt.Combinatorics.Lorentzian.mem_closure_strict_of_mem_L hn hf))
-
-private lemma isHomogeneous_rename {ι κ : Type*} (f : ι → κ)
-    {p : MvPolynomial ι ℝ} {d : ℕ}
-    (hp : p.IsHomogeneous d) : (rename f p).IsHomogeneous d := by
-  classical
-  intro m hm
-  have hsum : rename f p =
-      ∑ c ∈ p.support, monomial (c.mapDomain f) (p.coeff c) := by
-    conv_lhs => rw [p.as_sum, map_sum]
-    simp [rename_monomial]
-  rw [hsum, coeff_sum] at hm
-  obtain ⟨c, hc, hmc⟩ := Finset.exists_ne_zero_of_sum_ne_zero hm
-  rw [coeff_monomial] at hmc
-  split_ifs at hmc with heq
-  · subst heq
-    have hc' : c.degree = d := by
-      simpa only [Pi.one_def, ← degree_eq_weight_one] using
-        hp (MvPolynomial.mem_support_iff.mp hc)
-    rw [Pi.one_def, ← degree_eq_weight_one]
-    change (c.mapDomain f).sum (fun _ k => k) = d
-    rw [Finsupp.sum_mapDomain_index (fun _ => rfl) (fun _ _ _ => rfl)]
-    exact hc'
-  · exact absurd rfl hmc
 
 private lemma fin_add_cases {n m : ℕ} (k : Fin (n + m)) :
     (∃ i : Fin n, k = Fin.castAdd m i) ∨ (∃ j : Fin m, k = Fin.natAdd n j) := by
@@ -199,49 +179,26 @@ private lemma coeff_tensor {n m : ℕ} (p : MvPolynomial (Fin n) ℝ) (q : MvPol
       exact absurd ha hpc
     · rfl
 
-private lemma pderiv_rename_of_injective {ι κ : Type*} (f : ι → κ) (hf : Function.Injective f)
-    (p : MvPolynomial ι ℝ) (i : ι) :
-    pderiv (f i) (rename f p) = rename f (pderiv i p) := by
-  classical
-  induction p using MvPolynomial.induction_on with
-  | C r => simp
-  | add p q hp hq => simp only [map_add, hp, hq]
-  | mul_X p j hp =>
-    simp only [map_mul, rename_X, pderiv_mul, pderiv_X, Pi.single_apply, hp, hf.eq_iff]
-    split_ifs <;> simp
-
-private lemma pderiv_rename_eq_zero {ι κ : Type*} (f : ι → κ) {k : κ}
-    (hk : k ∉ Set.range f)
-    (p : MvPolynomial ι ℝ) :
-    pderiv k (rename f p) = 0 := by
-  classical
-  induction p using MvPolynomial.induction_on with
-  | C r => simp
-  | add p q hp hq => simp only [map_add, hp, hq, add_zero]
-  | mul_X p j hp =>
-    have hne : f j ≠ k := fun h => hk ⟨j, h⟩
-    simp [map_mul, rename_X, pderiv_X, hne, hp]
-
 private lemma pderiv_castAdd_tensor {n m : ℕ} (p : MvPolynomial (Fin n) ℝ)
     (q : MvPolynomial (Fin m) ℝ) (i : Fin n) :
     pderiv (Fin.castAdd m i)
         (rename (Fin.castAdd m) p * rename (Fin.natAdd n) q) =
       rename (Fin.castAdd m) (pderiv i p) * rename (Fin.natAdd n) q := by
-  have hdisj : Fin.castAdd m i ∉ Set.range (Fin.natAdd n) := by
-    rintro ⟨j, hj⟩
+  have hzero : pderiv (Fin.castAdd m i) (rename (Fin.natAdd n) q) = 0 := by
+    refine pderiv_eq_zero_of_notMem_vars fun hmem => ?_
+    obtain ⟨j, -, hj⟩ := mem_vars_rename (Fin.natAdd n) q hmem
     exact absurd (congrArg Fin.val hj) (by simp; omega)
-  rw [pderiv_mul, pderiv_rename_of_injective _ (Fin.castAdd_injective n m),
-    pderiv_rename_eq_zero _ hdisj, mul_zero, add_zero]
+  rw [pderiv_mul, pderiv_rename (Fin.castAdd_injective n m), hzero, mul_zero, add_zero]
 
 private lemma pderiv_natAdd_tensor {n m : ℕ} (p : MvPolynomial (Fin n) ℝ)
     (q : MvPolynomial (Fin m) ℝ) (j : Fin m) :
     pderiv (Fin.natAdd n j) (rename (Fin.castAdd m) p * rename (Fin.natAdd n) q) =
       rename (Fin.castAdd m) p * rename (Fin.natAdd n) (pderiv j q) := by
-  have hdisj : Fin.natAdd n j ∉ Set.range (Fin.castAdd m) := by
-    rintro ⟨i, hi⟩
+  have hzero : pderiv (Fin.natAdd n j) (rename (Fin.castAdd m) p) = 0 := by
+    refine pderiv_eq_zero_of_notMem_vars fun hmem => ?_
+    obtain ⟨i, -, hi⟩ := mem_vars_rename (Fin.castAdd m) p hmem
     exact absurd (congrArg Fin.val hi) (by simp; omega)
-  rw [pderiv_mul, pderiv_rename_of_injective _ (Fin.natAdd_injective m n),
-    pderiv_rename_eq_zero _ hdisj, zero_mul, zero_add]
+  rw [pderiv_mul, pderiv_rename (Fin.natAdd_injective m n), hzero, zero_mul, zero_add]
 
 private lemma isMConvex_tensor {n m : ℕ} {J₁ : Set (Fin n →₀ ℕ)}
     {J₂ : Set (Fin m →₀ ℕ)}
@@ -379,8 +336,7 @@ public theorem mem_L_mul {n d e : ℕ} (f : H n d) (hf : f ∈ L n d) (g : H n e
     (h : H n (d + e)) (hh : h.1 = f.1 * g.1) : h ∈ L n (d + e) := by
   let fg : H (n + n) (d + e) :=
     ⟨rename (Fin.castAdd n) f.1 * rename (Fin.natAdd n) g.1,
-      (isHomogeneous_rename (Fin.castAdd n) f.2).mul
-        (isHomogeneous_rename (Fin.natAdd n) g.2)⟩
+      f.2.rename_isHomogeneous.mul g.2.rename_isHomogeneous⟩
   have hfg : fg ∈ L (n + n) (d + e) := mem_L_tensor (d + e) d e rfl f hf g hg fg rfl
   let A : Matrix (Fin (n + n)) (Fin n) ℝ :=
     Fin.addCases (fun i j => if i = j then 1 else 0) (fun i j => if i = j then 1 else 0)
