@@ -16,7 +16,8 @@ finitely generated sparse group that has undecidable word problem?
 
 module
 
-public import Batteries.Util.ProofWanted
+import MathlibExt.GroupTheory.SparseGroupUndecidableWordProblemKourovka7Problem24.Shift
+import MathlibExt.GroupTheory.SparseGroupUndecidableWordProblemKourovka7Problem24.Layers
 public import MathlibExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Defs
 public import MathlibExt.GroupTheory.WordProblemSolvableShared
 
@@ -61,7 +62,7 @@ def sparseGroupUndecidableWordProblem : Prop :=
     Function.Surjective φ ∧ IsSparse G ∧ ¬ WordProblemSolvable φ
 
 /--
-Resolved true: the Kourovka Archive answers 7.24 "Yes, such groups do exist", giving a free group of
+Resolved true: a free group of
 the variety `N₃A` (nilpotent of class at most `3` by abelian) as an example: every subvariety of
 `N₃A` is finitely based by Krasil'nikov (1991), so there are only countably many, and the word
 problem is undecidable by Kharlampovich (1988). Kharlampovich's paper (zbMATH Zbl 0662.17003) proves
@@ -72,10 +73,12 @@ Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Prob
 (A. V. Kuznetsov); resolution: A. N. Krasil'nikov, The identities of a group with nilpotent
 commutator subgroup are finitely based, Math. USSR-Izv. 37 (1991), 539-553; O. G. Kharlampovich, The
 equality problem in the variety ZN₂A, Sov. Math. 32, no. 11 (1988), 136-140, Kourovka Archive,
-Problem 7.24: Yes, such groups do exist, for example a free group of N₃A: every subvariety of N₃A is
+Problem 7.24: for example a free group of N₃A: every subvariety of N₃A is
 finitely based (Krasil'nikov), hence there are only countably many, and its word problem is
 undecidable (Kharlampovich), https://doi.org/10.1070/IM1991v037n03ABEH002158.
 -/
-public theorem_wanted sparseGroupUndecidableWordProblem_holds : sparseGroupUndecidableWordProblem
+public theorem sparseGroupUndecidableWordProblem_holds : sparseGroupUndecidableWordProblem := by
+  obtain ⟨G, g, φ, hφ, hu, h⟩ := SparseShift.exists_group
+  exact ⟨G, g, 3, φ, hφ, SparseLayers.countable_laws G h, hu⟩
 
 end MathlibExt.GroupTheory.SparseGroupUndecidableWordProblemKourovka7Problem24Wanted
