@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/parametrized-recursion/uncurry-comp-param-step.md"}], "id": "af_7e5b21ff6f9e1e920788e197", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.StructuralSetTheory.NaturalNumbersObject.uncurry_comp_paramStep"}}]}
