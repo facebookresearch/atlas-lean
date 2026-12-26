@@ -12,7 +12,8 @@ public import MathlibExt.Dynamics.Periodic.SharkovskyOrbit
 /-!
 # Odd periods and a two-cycle
 
-A two-cycle lies to the left of a fixed point. For a larger odd target n,
+The lower point of a two-cycle lies to the left of a fixed point.
+For a larger odd target n,
 take the leftmost point of the segment with any odd return time at most n.
 If its minimal period were shorter, two extra iterates would force another
 such return strictly to its left. This excludes every proper divisor at once.
