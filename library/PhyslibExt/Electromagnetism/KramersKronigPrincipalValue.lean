@@ -14,6 +14,8 @@ import Mathlib.Tactic.Ring
 /-!
 # A joint principal value for a boundary response
 
+The arc limits and endpoint corrections give the joint complex principal value.
+
 ## i. Overview
 
 The two arc estimates have independent limits. To pass from a large semicircle

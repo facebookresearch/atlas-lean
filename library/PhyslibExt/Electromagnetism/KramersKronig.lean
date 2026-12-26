@@ -14,6 +14,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The Kramers–Kronig dispersion relations
 
+This module assembles the full-line and half-line relations and the passive static sum rule.
+
 ## i. Overview
 
 Pulling the Cauchy integral back to a logarithmic rectangle gives independent

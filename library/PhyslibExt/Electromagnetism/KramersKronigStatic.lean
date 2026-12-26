@@ -14,6 +14,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # Static susceptibility of a passive response
 
+The passive static sum rule follows from the limit of integrals over positive windows.
+
 ## i. Overview
 
 The positive windows eventually cover every positive frequency. For a passive

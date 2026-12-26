@@ -14,6 +14,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Folding a principal value onto positive frequencies
 
+Reflection at a positive pole leaves a regular correction over the excluded interval.
+
 ## i. Overview
 
 At a positive pole, reflection leaves a regular integral over the excluded

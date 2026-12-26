@@ -15,6 +15,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The positive-frequency Kramers–Kronig kernels
 
+Parity gives the positive-frequency kernels, with a separate argument at zero.
+
 ## i. Overview
 
 At a nonzero frequency, fold the full-line relations at its absolute value.

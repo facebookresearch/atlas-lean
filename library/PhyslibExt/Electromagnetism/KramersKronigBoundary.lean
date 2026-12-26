@@ -13,6 +13,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # Real and imaginary parts of the joint principal value
 
+Real and imaginary projections give the two full-line principal-value formulas.
+
 ## i. Overview
 
 Each truncated interval stays away from the pole. Continuity there permits both

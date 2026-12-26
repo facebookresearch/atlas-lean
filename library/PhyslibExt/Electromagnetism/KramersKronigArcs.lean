@@ -15,6 +15,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # Semicircle estimates at the boundary and at infinity
 
+These estimates control the inner and outer semicircle integrals separately.
+
 ## i. Overview
 
 The angular measure has mass π independent of the radius. Continuity on the closed

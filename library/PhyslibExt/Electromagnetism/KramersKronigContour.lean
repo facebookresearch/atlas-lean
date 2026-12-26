@@ -14,6 +14,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # A half-annulus identity for boundary values
 
+A logarithmic rectangle relates the two real-axis segments to the semicircular arcs.
+
 ## i. Overview
 
 Pull back the Cauchy kernel at a real frequency by `z ↦ ω + exp z`. The Jacobian
