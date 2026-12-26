@@ -3091,11 +3091,11 @@ jointly. `HasLaw` includes almost-everywhere measurability of each coordinate.
 The last equality relates the ordered law to the existing full-space `betaEnsemble`
 by restriction to the chamber and multiplication by `N! `.
 
-Sources: G. W. Anderson, A. Guionnet and O. Zeitouni, *An Introduction to Random
-Matrices*, Cambridge University Press (2010), §2.5, Theorem 2.5.2,
-https://doi.org/10.1017/CBO9780511801334; T. Tao, *Topics in Random Matrix Theory*,
-AMS (2012), §2.6, https://doi.org/10.1090/gsm/132.
--/
+Source: [G. W. Anderson, A. Guionnet and O. Zeitouni, *An Introduction to Random Matrices*
+(§2.5, Theorem 2.5.2 and Remark 2.5.3)][anderson2010randommatrices], rescaled by dividing
+matrix entries by `√N` (so the Gaussian weight is `exp(-(β N / 4) ∑ x_i^2)` rather than the
+unscaled `exp(-(β / 4) ∑ x_i^2)` in Theorem 2.5.2, and the full-space `betaEnsemble` law
+relates to the ordered chamber law by the factor `N!` as in Remark 2.5.3). -/
 theorem joint_eigenvalue_density_gaussian {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] {N : ℕ} (hN : 0 < N)
     (β : ℝ) (hβ : β = 1 ∨ β = 2) (H : Ω → Matrix (Fin N) (Fin N) ℂ)
