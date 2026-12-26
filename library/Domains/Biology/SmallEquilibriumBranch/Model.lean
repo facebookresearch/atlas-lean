@@ -7,13 +7,19 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Topology.Connected.Basic
+
+/-!
+# Stationary immune fields and growth-fragmentation profiles
+
+The response functions are regular only near zero. The size operator acts on the whole
+function space, while its eigenpair equation is imposed on the open size interval.
+-/
 
 @[expose] public section
 
@@ -161,45 +167,5 @@ def EquilibriumPhase {d : ℕ} (m : ImmuneModel d) (A : GrowthFragmentation)
       (fun y => m.K y • gradient (fun w => -m.f μ * m.Φ w) y) x = m.f μ * m.σ x) ∧
     ∀ x ∈ frontier m.Ω,
       ⟪m.K x • gradientWithin (fun w => -m.f μ * m.Φ w) (closure m.Ω) x, m.ν x⟫ = 0
-
-/-- Small-tumour equilibrium phases: a positive kill threshold admits a positive, increasing mass
-branch and stationary immune fields. Mass uniqueness is local: among masses in `(0, μStar)` with
-classical positive stationary fields. No uniqueness of the field tuple is asserted. For a
-mass-conserving growth-fragmentation operator with positive normalized principal profile `N`, a
-principal eigenvalue below the threshold gives an equilibrium with size profile
-`μ̄₁(lambda) N / ∫ z N` and mass `μ̄₁(lambda)`. This refinement uses `EquilibriumPhase`, which is
-specialized to zero protumour growth enhancement (`b₁ = 0`).
-
-This is a classical formulation with an explicit bounded connected domain, locally `C³`
-boundary, `C²` spatial coefficients, responses `C²` only on some `[0, ε]` with `ε > 0`,
-`C³` potential, and uniform positive diffusion. These regularity assumptions specify the
-solution class; they are additional to the terse statement. Responses remain nonnegative
-and nondecreasing on the entire nonnegative half-line, permitting the source's threshold
-cytokine law with a kink at positive mass. Size profiles are differentiable on `(0, b)` and
-right-continuous at zero; no finite derivative of the growth rate at zero is required,
-so the source's Gompertz growth law is permitted. The positive radius `μStar` specifies
-the neighbourhood of the small-tumour result. Nonzero activation and kill weights are
-continuous and positive somewhere in the interior. The nonnegative, nonzero kill-weight
-condition is needed by the source's proof although omitted from its Theorem 1.
-At zero, response derivatives are taken within the nonnegative mass half-line.
-
-Source: K. Atsou, F. Anjuère, V. M. Braud and T. Goudon, "A size and space structured model of
-tumor growth describes a key role for protumor immune cells in breaking equilibrium states
-in tumorigenesis", PLoS ONE (2021), e0259291, equations (12), (21)–(23), Theorem 1,
-https://doi.org/10.1371/journal.pone.0259291. -/
-theorem_wanted smallTumour_equilibrium_exists (d : ℕ) (m : ImmuneModel d)
-    (hm : Admissible m) (hΦ : IsPotential m) :
-    ∃ ℓStar μStar : ℝ, 0 < ℓStar ∧ 0 < μStar ∧ ∃ μBar : ℝ → ℝ,
-      StrictMonoOn μBar (Ioo 0 ℓStar) ∧
-      (∀ ℓ ∈ Ioo 0 ℓStar, μBar ℓ ∈ Ioo 0 μStar ∧
-        ∃ C C_r : Space d → ℝ, ∃ I : ℝ, Stationary m (μBar ℓ) ℓ C C_r I ∧
-          ∀ μ ∈ Ioo 0 μStar,
-            (∃ C' C_r' : Space d → ℝ, ∃ I' : ℝ, Stationary m μ ℓ C' C_r' I') →
-            μ = μBar ℓ) ∧
-      ∀ (A : GrowthFragmentation) (lambda : ℝ) (N : ℝ → ℝ),
-        MassConserving A → PrincipalEigenpair A lambda N → lambda ∈ Ioo 0 ℓStar →
-        ∃ C C_r : Space d → ℝ, ∃ I : ℝ, Stationary m (μBar lambda) lambda C C_r I ∧
-          EquilibriumPhase m A (μBar lambda)
-            (fun z => μBar lambda / (∫ y in Ioo 0 A.b, y * N y) * N z) C C_r I
 
 end WantedExt.Biology.SmallTumourEquilibriumWanted
