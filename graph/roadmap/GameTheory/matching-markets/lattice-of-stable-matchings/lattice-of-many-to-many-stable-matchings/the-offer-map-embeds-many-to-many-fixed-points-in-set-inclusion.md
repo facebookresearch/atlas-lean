@@ -26,15 +26,15 @@ and dually for $\nu \wedge \nu'$.
 - For $V$: let $f \in V(w, \nu \vee \nu')$, and say $(\nu \vee \nu')(f) = \nu(f)$, which is weakly preferred to $\nu'(f)$. Then $f \in V(w, \nu)$, and strong substitutability gives $f \in V(w, \nu')$. Conversely, $f$ in both sets is in $V(w, \nu \vee \nu')$ because $(\nu \vee \nu')(f)$ is $\nu(f)$ or $\nu'(f)$.
 - The statements for meets are symmetric. They give part 1.
 
-*Sublattice.* Let $\nu_1, \nu_2 \in \mathcal E(P)$ and $\nu = \nu_1 \vee \nu_2$, a matching by assumption. We show $T\nu = \nu$.
+*Sublattice.* Let $\nu_1, \nu_2 \in \mathcal E(P)$ and $\nu = \nu_1 \vee \nu_2$, a matching by assumption. We show $(T\nu)(f) = \nu(f)$ for every firm $f$.
 
 - Suppose $(T\nu)(f) \ne \nu(f)$, and say $\nu(f) = \nu_1(f)$, which is weakly preferred to $\nu_2(f)$.
 - For $w \in \nu_1(f)$, individual rationality gives $f \in \mathrm{Ch}(\nu_1(w) \cup \{f\}, P(w))$, and $\nu_1(w)$ is weakly preferred to $\nu(w)$. So strong substitutability gives $w \in U(f, \nu)$. Thus $\nu(f) \subseteq U(f, \nu)$, and $(T\nu)(f) \not\subseteq \nu(f)$.
 - Let $w \in (T\nu)(f) \setminus \nu(f)$. Substitutability gives $w \in \mathrm{Ch}(\nu_1(f) \cup \{w\}, P(f))$, and strong substitutability then gives the same with $\nu_2(f)$. So $f \in V(w, \nu_i)$ for both $i$.
 - Also $w \in U(f, \nu)$, so $f \in \mathrm{Ch}(\nu(w) \cup \{f\}, P(w))$. Let $i$ be such that $\nu(w) = \nu_i(w)$. As $w \notin \nu(f)$ and $\nu$ is a matching, $f \notin \nu_i(w)$. Then $\nu_i(w) \cup \{f\} \subseteq V(w, \nu_i)$ contains a set better than $\nu_i(w) = \mathrm{Ch}(V(w, \nu_i), P(w))$, a contradiction.
-- The case of a worker, and the meet, are symmetric.
+- Exchanging firms and workers reverses $\le$ and turns $\vee$ into $\wedge$, so the same argument covers a worker of the meet. It does not cover a worker of the join, or the image of that case under the exchange, a firm of the meet.
 
-So $\nu \in \mathcal E(P)$, and the join of $\nu_1, \nu_2$ in $\mathcal E(P)$ is their join among all pre-matchings, and the same holds for meets. Each $R(a)$ is a total order, so the pre-matchings under $\le$ are a product of chains, with the workers' chains reversed, and $\vee$, $\wedge$ are its componentwise join and meet. A product of chains is distributive, and so is each of its sublattices.
+Granting those two cases, $T\nu = \nu$, so $\nu \in \mathcal E(P)$, and the join of $\nu_1, \nu_2$ in $\mathcal E(P)$ is their join among all pre-matchings, and the same holds for meets. Each $R(a)$ is a total order, so the pre-matchings under $\le$ are a product of chains, with the workers' chains reversed, and $\vee$, $\wedge$ are its componentwise join and meet. A product of chains is distributive, and so is each of its sublattices.
 
 *Isomorphism.* If $\psi\nu = \psi\nu'$ for $\nu, \nu' \in \mathcal E(P)$, then $T\nu = T\nu'$, so $\nu = \nu'$. So $\psi$ is one-to-one on $\mathcal E(P)$. A one-to-one lattice homomorphism is an isomorphism onto its image, which is closed under $\sqcup$ and $\sqcap$.
 
