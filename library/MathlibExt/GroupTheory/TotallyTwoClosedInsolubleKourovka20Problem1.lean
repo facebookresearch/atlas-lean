@@ -18,10 +18,10 @@ totally `2`-closed groups with nontrivial Fitting subgroup?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Action.Faithful
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.GroupTheory.Solvable
+import MathlibExt.GroupTheory.TwoClosedSL.AllActions
 
 @[expose] public section
 
@@ -64,12 +64,15 @@ def insolubleTotallyTwoClosedWithNontrivialFitting : Prop :=
   ∃ (G : Type) (_ : Group G), Finite G ∧ ¬ Group.IsSolvable G ∧ IsTotallyTwoClosed G ∧
     ∃ N : Subgroup G, N.Normal ∧ Group.IsNilpotent N ∧ N ≠ ⊥
 
+-- The proof below uses SL(2, 13), not the example described in the source credit.
+open MathlibExt.GroupTheory.TwoClosedSL Subgroup
+
 /--
 **A finite insoluble totally 2-closed group with nontrivial Fitting subgroup.** There exists a
 finite group $G$ that is not soluble, is totally $2$-closed, and has a nontrivial nilpotent normal
 subgroup (equivalently, a nontrivial Fitting subgroup).
 
-The Kourovka Notebook (21st issue) answers Problem 20.1 "Yes, there are". Kinyon and Urban (an
+Kinyon and Urban (an
 AI-generated solution confirmed by G. Tracey) prove that $J_1 \times C_{13}$ is totally $2$-closed
 (Section 3.34, Lemma 3.11), insoluble and has Fitting subgroup $C_{13}$; the Notebook also obtains
 $J_1 \times C_p$ for primes $p \in \lbrace 13, 17 \rbrace$ or $p > 19$ from Theorem 1.1 of
@@ -87,7 +90,12 @@ Notebook (21st issue) also derives J1 × C_p (p ∈ {13, 17} or p > 19) from The
 Arezoomand-Iranmanesh-Praeger-Tracey and Theorem 2 and Proposition 2 of Abdollahi-Arezoomand,
 https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
 -/
-public theorem_wanted insolubleTotallyTwoClosedWithNontrivialFitting_holds :
-    insolubleTotallyTwoClosedWithNontrivialFitting
+public theorem insolubleTotallyTwoClosedWithNontrivialFitting_holds :
+    insolubleTotallyTwoClosedWithNontrivialFitting := by
+  refine ⟨Matrix.SpecialLinearGroup (Fin 2) (ZMod 13), inferInstance, inferInstance,
+    not_solvable, ?_, zpowers (-1), normal_of_le_center (zpowers_le.mpr neg_one_mem_center),
+    CommGroup.isNilpotent, mt zpowers_eq_bot.mp neg_one_ne⟩
+  intro Ω _ hf σ hp
+  exact faithful_action_agreement hf hp
 
 end MathlibExt.GroupTheory.TotallyTwoClosedInsolubleKourovka20Problem1Wanted

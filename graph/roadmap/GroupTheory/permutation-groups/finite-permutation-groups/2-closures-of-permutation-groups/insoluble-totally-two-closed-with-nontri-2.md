@@ -4,7 +4,7 @@ There exists a
 finite group $G$ that is not soluble, is totally $2$-closed, and has a nontrivial nilpotent normal
 subgroup (equivalently, a nontrivial Fitting subgroup).
 
-The Kourovka Notebook (21st issue) answers Problem 20.1 "Yes, there are". Kinyon and Urban
+Kinyon and Urban
 prove that $J_1 \times C_{13}$ is totally $2$-closed
 (Section 3.34, Lemma 3.11), insoluble and has Fitting subgroup $C_{13}$; the Notebook also obtains
 $J_1 \times C_p$ for primes $p \in \lbrace 13, 17 \rbrace$ or $p > 19$ from Theorem 1.1 of
