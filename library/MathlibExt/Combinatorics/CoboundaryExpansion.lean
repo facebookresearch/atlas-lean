@@ -28,34 +28,38 @@ Main definitions:
 * `coboundaryDist`, `coboundaryExpansion`, `IsCoboundaryExpander`: distance of a binary cochain
   to the coboundary subspace, the coboundary expansion constant $h^i(X)$ for $0 \le i < d$, and
   the $\varepsilon$-coboundary expander predicate.
-* `cocycleDist`, `cocycleExpansion`, `cosystole`, `IsCosystolicExpander`: distance to cocycles,
-  the cocycle expansion constant, the $i$-th cosystole (`EReal`, equal to `⊤` when $H^i = 0$),
-  and the $(\varepsilon, \mu)$-cosystolic expander predicate.
-* `completeComplexFaces`, `completeComplex`: the $d$-skeleton $\Delta_n^{(d)}$ of the full
-  simplex on `Finset.range n` with uniform top-face law.
-* `simplicialRealization`, `closedSimplex`, `vertexPoint`, `HasTopologicalOverlap`: the
-  barycentric geometric realization $|K|$ of a finite simplicial complex `K` and Gromov's
-  $c$-topological overlap property for continuous maps $|K| \to \mathbb{R}^d$.
+* `cocycleDist`, `cocycleExpansion`, `cosystole`, `IsCosystolicExpanderAt`, `IsCosystolicExpander`:
+  distance to cocycles, the cocycle expansion constant, the $i$-th cosystole (`EReal`, equal to
+  `⊤` when $Z^i = B^i$), and the per-degree and global $(\varepsilon, \mu)$-cosystolic expander
+  predicates.
+* `completeComplexFaces`, `completeComplex`: the skeleton of dimension at most $d$ on
+  `Finset.range n`, and the $d$-complex $\Delta_n^{(d)}$ with uniform top-face law when
+  $d + 1 \le n$.
+* `simplicialRealization`, `closedSimplex`, `vertexPoint`, `HasTopologicalOverlap`,
+  `HasUniformTopologicalOverlap`: the barycentric geometric realization $|K|$ of a finite simplicial
+  complex `K` and the weighted-mass and uniform-fraction $c$-topological overlap properties for
+  continuous maps $|K| \to \mathbb{R}^d$.
 
-Deferred results (`linial_meshulam_complete`, `gromov_topological_overlap`) live in
+Deferred results (`linial_meshulam_complete`, `gromov_topological_overlap`,
+`gromov_topological_overlap_uniform`) live in
 `WantedExt.Combinatorics.CoboundaryExpansionWanted`.
 
 ## References
 
 * [N. Linial and R. Meshulam][linial2006homological],
   *Homological connectivity of random 2-complexes*, Combinatorica 26 (2006), 475–487.
-* [R. Meshulam and N. Wallach][meshulam2009homological],
+* [R. Meshulam and N. Wallach][meshulam2006homologicalv1],
   *Homological connectivity of random $k$-dimensional complexes*,
-  Random Structures Algorithms 34 (2009), 408–417.
+  arXiv:math/0609773v1 (Random Structures Algorithms 34 (2009), 408–417).
 * [M. Gromov][gromov2010singularities],
   *Singularities, expanders and topology of maps. Part 2*, Geom. Funct. Anal. 20 (2010), 416–526.
 * [D. Dotterrer, T. Kaufman, and U. Wagner][dotterrer2016expansion],
   *On Expansion and Topological Overlap*, SoCG 2016 / arXiv:1506.04558.
 * [S. Evra and T. Kaufman][evra2016bounded],
   *Bounded degree cosystolic expanders of every dimension*, STOC 2016 / arXiv:1510.00839.
-* [T. Kaufman, D. Kazhdan, and A. Lubotzky][kaufman2016isoperimetric],
-  *Isoperimetric inequalities for Ramanujan complexes and topological expanders*,
-  Geom. Funct. Anal. 26 (2016) / arXiv:1408.6351.
+* [T. Kaufman, D. Kazhdan, and A. Lubotzky][kaufman2014ramanujanv1],
+  *Ramanujan Complexes and bounded degree topological expanders*,
+  arXiv:1408.6351v1 (FOCS 2014, 484–493).
 * [A. Lubotzky][lubotzky2018high],
   *High dimensional expanders*, Proc. ICM 2018 / arXiv:1712.02526.
 -/
@@ -202,7 +206,7 @@ private theorem card_powersetCard_inter_pair {σ ρ : Finset ℕ} {k : ℕ}
 codimension-$1$ faces of $\sigma$, which cancel modulo $2$.
 
 Sources:
-- [R. Meshulam and N. Wallach, §1, p. 409][meshulam2009homological].
+- [R. Meshulam and N. Wallach, §1, printed p. 2][meshulam2006homologicalv1].
 - [A. Lubotzky, §2.1][lubotzky2018high]. -/
 theorem coboundary_coboundary {K : Finset (Finset ℕ)} (hK : IsSimplicialComplex K)
     (k : ℕ) (f : BinaryCochain K k) :
@@ -259,7 +263,7 @@ consists solely of the constant `0` and constant `1` cochains.
 
 Sources:
 - [D. Dotterrer, T. Kaufman, and U. Wagner, §1 ("Cellular Cochains")][dotterrer2016expansion],
-  eq. (2) and footnote 1. -/
+  eq. (2) and footnote 2. -/
 theorem coboundaries_zero_eq (K : Finset (Finset ℕ)) (hK : IsSimplicialComplex K) :
     (coboundaries K 0 : Set (BinaryCochain K 1)) = {0, 1} := by
   by_cases hne : K.Nonempty
@@ -553,8 +557,8 @@ vanishes.
 
 Sources:
 - [D. Dotterrer, T. Kaufman, and U. Wagner, §1, Lemma 4][dotterrer2016expansion].
-- [T. Kaufman, D. Kazhdan, and A. Lubotzky, §3][kaufman2016isoperimetric], remarks following
-  Theorem 3.1.
+- [T. Kaufman, D. Kazhdan, and A. Lubotzky, §II, Definition II.1 and §I, remarks following
+  Theorem I.6][kaufman2014ramanujanv1].
 - [A. Lubotzky, §3.2][lubotzky2018high]. -/
 theorem coboundaryExpansion_pos_iff_subsingleton_reducedCohomology
     {K : Finset (Finset ℕ)} {d i : ℕ} (X : PureWeightedComplex K d) (hi : i < d) :
@@ -744,9 +748,14 @@ theorem coboundaryExpansion_le_cocycleExpansion {K : Finset (Finset ℕ)} {d i :
     _ ≤ weightedNorm X hi (coboundary K (i + 1) f) :=
         (le_coboundaryExpansion_iff X hi _).mp le_rfl f
 
-/-- **Cosystole.** For $0 \le i \le d$, `cosystole X hi` is the minimum weighted norm of a
-nontrivial $i$-cocycle $z \in Z^i(K; \mathbb{F}_2) \setminus B^i(K; \mathbb{F}_2)$, valued in
-`EReal` so that empty $Z^i \setminus B^i$ (when $\tilde{H}^i = 0$) evaluates to $\top$.
+/-- **Cosystole.** For $0 \le i < d$ with $Z^i(K; \mathbb{F}_2) \setminus B^i(K; \mathbb{F}_2)$
+nonempty, `cosystole X hi` is the minimum weighted norm of a nontrivial $i$-cocycle
+$z \in Z^i(K; \mathbb{F}_2) \setminus B^i(K; \mathbb{F}_2)$.
+
+As library conventions beyond Evra–Kaufman (which restricts to $0 \le i < d$ with
+$Z^i \setminus B^i$ nonempty), `cosystole X hi` also allows the top degree $i = d$ (`hi : i ≤ d`)
+and takes values in `EReal` so that empty $Z^i \setminus B^i$ (when $\tilde{H}^i = 0$)
+evaluates to $\top$.
 
 Sources:
 - [S. Evra and T. Kaufman, §2.4, Definition 2.14][evra2016bounded].
@@ -762,17 +771,44 @@ theorem le_cosystole_iff {K : Finset (Finset ℕ)} {d i : ℕ}
       ∀ z ∈ cocycles K i, z ∉ coboundaries K i → μ ≤ weightedNorm X hi z := by
   simp only [cosystole, le_iInf_iff, EReal.coe_le_coe_iff, Subtype.forall, and_imp]
 
-/-- **Cosystolic expander.** A pure weighted $d$-dimensional simplicial complex $X$ is an
-$(\varepsilon, \mu)$-cosystolic expander if in every dimension $0 \le i < d$ it has cocycle
-expansion at least $\varepsilon$ and cosystole at least $\mu$.
+/-- **Per-degree cosystolic expander.** For $0 \le i < d$, a pure weighted $d$-dimensional
+simplicial complex $X$ is an $(\varepsilon, \mu)$-cosystolic expander in dimension $i$ if it has
+$i$-th cocycle expansion at least $\varepsilon$ and $i$-th cosystole at least $\mu$.
+
+As library conventions beyond Evra–Kaufman (which requires $\varepsilon, \mu > 0$ on nonempty
+$Z^i \setminus B^i$), $\varepsilon, \mu : \mathbb{R}$ are unrestricted real thresholds, and when
+$Z^i = B^i$ the cosystole condition holds vacuously via `⊤`.
+
+Sources:
+- [S. Evra and T. Kaufman, §2.4, Definition 2.15][evra2016bounded].
+- [A. Lubotzky, §3.2, Definition 3.6][lubotzky2018high]. -/
+def IsCosystolicExpanderAt {K : Finset (Finset ℕ)} {d i : ℕ}
+    (X : PureWeightedComplex K d) (hi : i < d) (ε μ : ℝ) : Prop :=
+  ε ≤ cocycleExpansion X hi ∧ (μ : EReal) ≤ cosystole X hi.le
+
+theorem isCosystolicExpanderAt_iff {K : Finset (Finset ℕ)} {d i : ℕ}
+    (X : PureWeightedComplex K d) (hi : i < d) (ε μ : ℝ) :
+    IsCosystolicExpanderAt X hi ε μ ↔
+      (∀ f : BinaryCochain K (i + 1),
+        ε * cocycleDist X hi.le f ≤ weightedNorm X hi (coboundary K (i + 1) f)) ∧
+      (∀ z : BinaryCochain K (i + 1),
+        z ∈ cocycles K i → z ∉ coboundaries K i → μ ≤ weightedNorm X hi.le z) := by
+  simp only [IsCosystolicExpanderAt, le_cocycleExpansion_iff, le_cosystole_iff]
+
+/-- **Global cosystolic expander.** A pure weighted $d$-dimensional simplicial complex $X$ is an
+$(\varepsilon, \mu)$-cosystolic expander if `IsCosystolicExpanderAt X hi ε μ` holds in every
+dimension $0 \le i < d$.
+
+As library conventions, this quantifies globally over all $0 \le i < d$ with uniform
+unrestricted real thresholds $\varepsilon, \mu : \mathbb{R}$, whereas Evra–Kaufman fixes
+$\varepsilon, \mu > 0$ per dimension or globally.
 
 Sources:
 - [S. Evra and T. Kaufman, §2.4, Definition 2.15][evra2016bounded].
 - [A. Lubotzky, §3.2, Definition 3.6][lubotzky2018high]. -/
 def IsCosystolicExpander {K : Finset (Finset ℕ)} {d : ℕ}
     (X : PureWeightedComplex K d) (ε μ : ℝ) : Prop :=
-  (∀ (i : ℕ) (hi : i < d), ε ≤ cocycleExpansion X hi) ∧
-  (∀ (i : ℕ) (hi : i < d), (μ : EReal) ≤ cosystole X hi.le)
+  ∀ (i : ℕ) (hi : i < d), IsCosystolicExpanderAt X hi ε μ
 
 theorem isCosystolicExpander_iff {K : Finset (Finset ℕ)} {d : ℕ}
     (X : PureWeightedComplex K d) (ε μ : ℝ) :
@@ -781,7 +817,7 @@ theorem isCosystolicExpander_iff {K : Finset (Finset ℕ)} {d : ℕ}
         ε * cocycleDist X hi.le f ≤ weightedNorm X hi (coboundary K (i + 1) f)) ∧
       (∀ (i : ℕ) (hi : i < d) (z : BinaryCochain K (i + 1)),
         z ∈ cocycles K i → z ∉ coboundaries K i → μ ≤ weightedNorm X hi.le z) := by
-  simp only [IsCosystolicExpander, le_cocycleExpansion_iff, le_cosystole_iff]
+  simp only [IsCosystolicExpander, isCosystolicExpanderAt_iff, forall_and]
 
 /-- Every $\varepsilon$-coboundary expander with $\varepsilon > 0$ is an
 $(\varepsilon, \mu)$-cosystolic expander for every $\mu$, because all reduced cohomologies
@@ -790,8 +826,8 @@ theorem IsCoboundaryExpander.isCosystolicExpander {K : Finset (Finset ℕ)} {d :
     {X : PureWeightedComplex K d} {ε : ℝ} (hε : 0 < ε) (h : IsCoboundaryExpander X ε)
     (μ : ℝ) :
     IsCosystolicExpander X ε μ := by
-  refine ⟨fun i hi => (h i hi).trans (coboundaryExpansion_le_cocycleExpansion X hi), ?_⟩
   intro i hi
+  refine ⟨(h i hi).trans (coboundaryExpansion_le_cocycleExpansion X hi), ?_⟩
   rw [le_cosystole_iff]
   intro z hzc hzb
   exfalso
@@ -812,8 +848,8 @@ for all $\mu$) and has vanishing reduced binary cohomology in dimensions $0 \le 
 Sources:
 - [D. Dotterrer, T. Kaufman, and U. Wagner, §1, Lemma 4][dotterrer2016expansion].
 - [S. Evra and T. Kaufman, §2.4][evra2016bounded].
-- [T. Kaufman, D. Kazhdan, and A. Lubotzky, §3][kaufman2016isoperimetric], remarks following
-  Theorem 3.1. -/
+- [T. Kaufman, D. Kazhdan, and A. Lubotzky, §II, Definition II.1 and §I, remarks following
+  Theorem I.6][kaufman2014ramanujanv1]. -/
 theorem isCoboundaryExpander_iff_isCosystolicExpander {K : Finset (Finset ℕ)} {d : ℕ}
     (X : PureWeightedComplex K d) {ε : ℝ} (hε : 0 < ε) :
     IsCoboundaryExpander X ε ↔
@@ -824,7 +860,7 @@ theorem isCoboundaryExpander_iff_isCosystolicExpander {K : Finset (Finset ℕ)} 
     refine ⟨h.isCosystolicExpander hε 1, fun i hi => ?_⟩
     exact (coboundaryExpansion_pos_iff_subsingleton_reducedCohomology X hi).mp
       (lt_of_lt_of_le hε (h i hi))
-  · rintro ⟨⟨hcos, _⟩, hsub⟩ i hi
+  · rintro ⟨hcos, hsub⟩ i hi
     have hcomap : (coboundaries K i).comap (cocycles K i).subtype = ⊤ :=
       Submodule.Quotient.subsingleton_iff.mp (hsub i hi)
     have hzc_eq : cocycles K i = coboundaries K i := by
@@ -842,18 +878,20 @@ theorem isCoboundaryExpander_iff_isCosystolicExpander {K : Finset (Finset ℕ)} 
       rw [hcz]
       exact coboundaryDist_le_weightedNorm X hi.le f (hzc_eq ▸ hz)
     rw [hdist]
-    exact (le_cocycleExpansion_iff X hi ε).mp (hcos i hi) f
+    exact (le_cocycleExpansion_iff X hi ε).mp (hcos i hi).1 f
 
 end CosystolicExpansionDefs
 
 section CompleteComplex
 
-/-- **Faces of the complete $d$-dimensional simplicial complex on $n$ vertices.** Consists of
-all subsets of `{0, ..., n - 1}` of cardinality at most `d + 1`.
+/-- **Faces of the complete skeleton of dimension at most $d$ on $n$ vertices.** Consists of
+all subsets of `{0, ..., n - 1}` of cardinality at most `d + 1`; this equals the $d$-skeleton
+$\Delta_n^{(d)}$ when $d + 1 \le n$ and the full powerset of `Finset.range n` otherwise, so
+without `d + 1 ≤ n` it need not contain a $d$-face.
 
 Sources:
 - [N. Linial and R. Meshulam (2006)][linial2006homological] (not read; unverified).
-- [R. Meshulam and N. Wallach, §1, p. 409][meshulam2009homological]. -/
+- [R. Meshulam and N. Wallach, §1, printed p. 2][meshulam2006homologicalv1]. -/
 def completeComplexFaces (n d : ℕ) : Finset (Finset ℕ) :=
   (Finset.range n).powerset.filter fun σ => σ.card ≤ d + 1
 
@@ -906,7 +944,7 @@ is $\Delta_n^{(d)}$ on `Finset.range n` equipped with the uniform probability la
 $(d+1)$-vertex top simplices.
 
 Sources:
-- [R. Meshulam and N. Wallach, §1, p. 409][meshulam2009homological].
+- [R. Meshulam and N. Wallach, §1, printed p. 2][meshulam2006homologicalv1].
 - [A. Lubotzky, §3.2, Theorem 3.4][lubotzky2018high]. -/
 noncomputable def completeComplex (n d : ℕ) (hn : d + 1 ≤ n) :
     PureWeightedComplex (completeComplexFaces n d) d :=
@@ -931,7 +969,8 @@ def simplicialRealization (K : Finset (Finset ℕ)) : Type :=
   {x : K.biUnion id → ℝ //
     (∀ v, 0 ≤ x v) ∧ (∑ v, x v = 1) ∧ ∃ σ ∈ K, ∀ v, x v ≠ 0 → v.1 ∈ σ}
 
-instance (K : Finset (Finset ℕ)) : TopologicalSpace (simplicialRealization K) :=
+instance instTopologicalSpaceSimplicialRealization (K : Finset (Finset ℕ)) :
+    TopologicalSpace (simplicialRealization K) :=
   inferInstanceAs (TopologicalSpace {x : K.biUnion id → ℝ //
     (∀ v, 0 ≤ x v) ∧ (∑ v, x v = 1) ∧ ∃ σ ∈ K, ∀ v, x v ≠ 0 → v.1 ∈ σ})
 
@@ -991,11 +1030,13 @@ theorem isClosed_closedSimplex (K : Finset (Finset ℕ)) (σ : Finset ℕ) :
   · exact isClosed_univ
   · exact isClosed_singleton.preimage ((continuous_apply v).comp continuous_subtype_val)
 
-instance (K : Finset (Finset ℕ)) : T2Space (simplicialRealization K) :=
+instance instT2SpaceSimplicialRealization (K : Finset (Finset ℕ)) :
+    T2Space (simplicialRealization K) :=
   inferInstanceAs (T2Space {x : K.biUnion id → ℝ //
     (∀ v, 0 ≤ x v) ∧ (∑ v, x v = 1) ∧ ∃ σ ∈ K, ∀ v, x v ≠ 0 → v.1 ∈ σ})
 
-instance (K : Finset (Finset ℕ)) : CompactSpace (simplicialRealization K) := by
+instance instCompactSpaceSimplicialRealization (K : Finset (Finset ℕ)) :
+    CompactSpace (simplicialRealization K) := by
   let S : Set (K.biUnion id → ℝ) :=
     {x | (∀ v, 0 ≤ x v) ∧ (∑ v, x v = 1) ∧ ∃ σ ∈ K, ∀ v, x v ≠ 0 → v.1 ∈ σ}
   have hsub : S ⊆ Set.pi Set.univ fun _ => Set.Icc 0 1 := by
@@ -1046,16 +1087,17 @@ instance (K : Finset (Finset ℕ)) : CompactSpace (simplicialRealization K) := b
     (isCompact_univ_pi fun _ => isCompact_Icc).of_isClosed_subset hclosed hsub
   exact isCompact_iff_compactSpace.mp hcomp
 
-/-- **Topological overlap property.** A pure weighted $d$-dimensional simplicial complex $X$ has
-the $c$-topological overlap property if for every continuous map
+/-- **Weighted topological overlap property.** A pure weighted $d$-dimensional simplicial complex
+`X` has the weighted $c$-topological overlap property if for every continuous map
 $f : |K| \to \mathbb{R}^d$, there exists a point $p \in \mathbb{R}^d$ covered by images of
-top $d$-simplices of total `topLaw`-weight at least $c$.
+top $d$-simplices of total `topLaw`-weight at least $c$. For uniform `PureWeightedComplex`, this
+agrees with `HasUniformTopologicalOverlap K d c` (`hasTopologicalOverlap_uniform_iff`).
 
 Sources:
 - [M. Gromov, Geom. Funct. Anal. 20 (2010), 416–526][gromov2010singularities]
   (not read; unverified).
 - [D. Dotterrer, T. Kaufman, and U. Wagner, §1, eq. (1) and Theorem 8][dotterrer2016expansion].
-- [A. Lubotzky, §3.1, Definition 3.1][lubotzky2018high]. -/
+- [A. Lubotzky, §3.1, Definition 3.1][lubotzky2018high], for the uniform special case. -/
 noncomputable def HasTopologicalOverlap {K : Finset (Finset ℕ)} {d : ℕ}
     (X : PureWeightedComplex K d) (c : ℝ) : Prop :=
   ∀ f : C(simplicialRealization K, EuclideanSpace ℝ (Fin d)),
@@ -1063,6 +1105,49 @@ noncomputable def HasTopologicalOverlap {K : Finset (Finset ℕ)} {d : ℕ}
       letI := Classical.propDecidable
       c ≤ ∑ σ : facesOfCard K (d + 1),
         if p ∈ f '' closedSimplex K σ.1 then (X.topLaw σ).toReal else 0
+
+/-- **Uniform topological overlap property.** A finite simplicial complex `K` has the uniform
+$c$-topological overlap property in dimension $d$ if for every continuous map
+$f : |K| \to \mathbb{R}^d$, there exists a point $p \in \mathbb{R}^d$ covered by images of at
+least a $c$-fraction of its $(d+1)$-vertex top simplices, expressed as
+$c \cdot |X(d)| \le |\{\sigma \in X(d) : p \in f(|\sigma|)\}|$.
+
+Sources:
+- [M. Gromov, Geom. Funct. Anal. 20 (2010), 416–526][gromov2010singularities]
+  (not read; unverified).
+- [A. Lubotzky, §3.1, Definition 3.1][lubotzky2018high]. -/
+def HasUniformTopologicalOverlap (K : Finset (Finset ℕ)) (d : ℕ) (c : ℝ) : Prop :=
+  ∀ f : C(simplicialRealization K, EuclideanSpace ℝ (Fin d)),
+    ∃ p : EuclideanSpace ℝ (Fin d),
+      letI := Classical.propDecidable
+      c * ((facesOfCard K (d + 1)).card : ℝ) ≤
+        ((Finset.univ.filter fun σ : facesOfCard K (d + 1) =>
+          p ∈ f '' closedSimplex K σ.1).card : ℝ)
+
+theorem hasTopologicalOverlap_uniform_iff {K : Finset (Finset ℕ)} {d : ℕ}
+    (hK : IsSimplicialComplex K)
+    (hc : ∀ τ ∈ K, ∃ σ : facesOfCard K (d + 1), τ ⊆ σ.1)
+    (hne : (facesOfCard K (d + 1)).Nonempty) (c : ℝ) :
+    HasTopologicalOverlap (PureWeightedComplex.uniform hK hc hne) c ↔
+      HasUniformTopologicalOverlap K d c := by
+  classical
+  have hcard_pos : (0 : ℝ) < (facesOfCard K (d + 1)).card := by
+    exact_mod_cast Finset.card_pos.mpr hne
+  refine forall_congr' fun f => exists_congr fun p => ?_
+  have htop : ∀ σ : facesOfCard K (d + 1),
+      ((PureWeightedComplex.uniform hK hc hne).topLaw σ).toReal =
+        ((facesOfCard K (d + 1)).card : ℝ)⁻¹ := by
+    intro σ
+    simp [PureWeightedComplex.uniform, PureWeightedComplexOfRank.uniform,
+      PMF.uniformFintype_apply, ENNReal.toReal_inv]
+  have hsum : (∑ σ : facesOfCard K (d + 1),
+      if p ∈ f '' closedSimplex K σ.1
+      then ((PureWeightedComplex.uniform hK hc hne).topLaw σ).toReal else 0) =
+      ((Finset.univ.filter fun σ : facesOfCard K (d + 1) =>
+        p ∈ f '' closedSimplex K σ.1).card : ℝ) /
+        ((facesOfCard K (d + 1)).card : ℝ) := by
+    simp_rw [htop, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
+  rw [hsum, le_div_iff₀ hcard_pos]
 
 end TopologicalOverlap
 

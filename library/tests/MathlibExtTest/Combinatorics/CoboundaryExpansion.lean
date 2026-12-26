@@ -133,6 +133,32 @@ example : ∀ μ : ℝ, IsCosystolicExpander X1 (coboundaryExpansion X1 (by omeg
     exact le_rfl
   exact hexp.isCosystolicExpander X1_expansion_pos μ
 
+example : ∀ μ : ℝ,
+    IsCosystolicExpanderAt X1 (by omega : 0 < 1)
+      (coboundaryExpansion X1 (by omega : 0 < 1)) μ := by
+  intro μ
+  have hexp : IsCoboundaryExpander X1 (coboundaryExpansion X1 (by omega : 0 < 1)) := by
+    intro i hi
+    have hi0 : i = 0 := by omega
+    subst hi0
+    exact le_rfl
+  exact hexp.isCosystolicExpander X1_expansion_pos μ 0 (by omega)
+
+example : ∀ f : BinaryCochain K1 1,
+    coboundaryExpansion X1 (by omega : 0 < 1) * cocycleDist X1 (by omega : 0 ≤ 1) f ≤
+      weightedNorm X1 (by omega : 0 < 1) (coboundary K1 1 f) := by
+  intro f
+  have hexp : IsCoboundaryExpander X1 (coboundaryExpansion X1 (by omega : 0 < 1)) := by
+    intro i hi
+    have hi0 : i = 0 := by omega
+    subst hi0
+    exact le_rfl
+  have hAt : IsCosystolicExpanderAt X1 (by omega : 0 < 1)
+      (coboundaryExpansion X1 (by omega : 0 < 1)) 1 :=
+    hexp.isCosystolicExpander X1_expansion_pos 1 0 (by omega)
+  exact (isCosystolicExpanderAt_iff X1 (by omega : 0 < 1)
+    (coboundaryExpansion X1 (by omega : 0 < 1)) 1).mp hAt |>.1 f
+
 end CompleteTwoVertices
 
 section DisconnectedCosystolicVsCoboundary
@@ -296,18 +322,15 @@ example : ∃ ε μ : ℝ, 0 < ε ∧ 0 < μ ∧
     exact hz₀b ((weightedNorm_eq_zero_iff X2 (by omega : 0 ≤ 1) z₀).mp heq.symm ▸
       Submodule.zero_mem _)
   refine ⟨ε, μ, hε, hμ, ?_, ?_⟩
-  · refine ⟨fun i hi => ?_, fun i hi => ?_⟩
-    · have hi0 : i = 0 := by omega
-      subst hi0
-      dsimp [ε]
-      exact le_rfl
-    · have hi0 : i = 0 := by omega
-      subst hi0
-      rw [le_cosystole_iff]
-      intro z hzc hzb
-      exact @ciInf_le ℝ S _ (fun z' : S => weightedNorm X2 (by omega : 0 ≤ 1) z'.1)
-        ⟨0, Set.forall_mem_range.mpr fun _ => weightedNorm_nonneg X2 (by omega : 0 ≤ 1) _⟩
-        ⟨z, hzc, hzb⟩
+  · intro i hi
+    have hi0 : i = 0 := by omega
+    subst hi0
+    refine ⟨le_rfl, ?_⟩
+    rw [le_cosystole_iff]
+    intro z hzc hzb
+    exact @ciInf_le ℝ S _ (fun z' : S => weightedNorm X2 (by omega : 0 ≤ 1) z'.1)
+      ⟨0, Set.forall_mem_range.mpr fun _ => weightedNorm_nonneg X2 (by omega : 0 ≤ 1) _⟩
+      ⟨z, hzc, hzb⟩
   · intro hcob
     have hpos := lt_of_lt_of_le hε (hcob 0 (by omega))
     have hsub := (coboundaryExpansion_pos_iff_subsingleton_reducedCohomology X2 (by omega)).mp hpos
@@ -375,6 +398,44 @@ example : vertexPoint K2 0 (by decide) ∈ closedSimplex K2 {0, 1} ∧
 
 example : CompactSpace (simplicialRealization K2) ∧ T2Space (simplicialRealization K2) :=
   ⟨inferInstance, inferInstance⟩
+
+-- Check uniform overlap equivalence and the `d = 0`, `c = 1` uniform specialization.
+example : HasUniformTopologicalOverlap (completeComplexFaces 1 0) 0 1 :=
+  (hasTopologicalOverlap_uniform_iff
+    (completeComplexFaces_isSimplicialComplex 1 0)
+    (completeComplexFaces_covers 1 0 (by omega))
+    (completeComplexFaces_nonempty 1 0 (by omega)) 1).mp (by
+      simpa [completeComplex] using
+        (show HasTopologicalOverlap (completeComplex 1 0 (by omega)) 1 from by
+          classical
+          intro f
+          refine ⟨0, ?_⟩
+          have hmem : ∀ σ : facesOfCard (completeComplexFaces 1 0) 1,
+              (0 : EuclideanSpace ℝ (Fin 0)) ∈
+                f '' closedSimplex (completeComplexFaces 1 0) σ.1 := by
+            intro σ
+            have hσ_mem : σ.1 ∈ completeComplexFaces 1 0 := (Finset.mem_filter.mp σ.2).1
+            have hσ_card : σ.1.card = 1 := (Finset.mem_filter.mp σ.2).2
+            obtain ⟨v, hv⟩ := Finset.card_eq_one.mp hσ_card
+            have hvσ : v ∈ σ.1 := hv ▸ Finset.mem_singleton_self v
+            have hvU : v ∈ (completeComplexFaces 1 0).biUnion id :=
+              Finset.mem_biUnion.mpr ⟨σ.1, hσ_mem, hvσ⟩
+            exact ⟨vertexPoint (completeComplexFaces 1 0) v hvU,
+              vertexPoint_mem_closedSimplex hvU hvσ, Subsingleton.elim _ _⟩
+          have htot : (∑ σ : facesOfCard (completeComplexFaces 1 0) 1,
+              ((completeComplex 1 0 (by omega)).topLaw σ).toReal) = 1 := by
+            have htsum : ∑ σ : facesOfCard (completeComplexFaces 1 0) 1,
+                (completeComplex 1 0 (by omega)).topLaw σ = 1 := by
+              simpa using (completeComplex 1 0 (by omega)).topLaw.tsum_coe
+            have htoReal : (∑ σ : facesOfCard (completeComplexFaces 1 0) 1,
+                ((completeComplex 1 0 (by omega)).topLaw σ).toReal) =
+                (∑ σ : facesOfCard (completeComplexFaces 1 0) 1,
+                  (completeComplex 1 0 (by omega)).topLaw σ).toReal :=
+              (ENNReal.toReal_sum fun σ _ =>
+                (completeComplex 1 0 (by omega)).topLaw.apply_ne_top σ).symm
+            rw [htoReal, htsum, ENNReal.toReal_one]
+          simp_rw [hmem, ite_true]
+          exact htot.ge))
 
 end TopologicalOverlapTrivialEdgeCase
 
