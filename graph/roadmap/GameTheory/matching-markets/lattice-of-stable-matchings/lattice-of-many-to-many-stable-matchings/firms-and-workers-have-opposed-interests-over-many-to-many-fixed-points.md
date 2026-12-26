@@ -13,6 +13,7 @@ In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-
 ## Proof depends on
 
 - [Fixed points of the many-to-many operator are individually rational matchings](../../many-to-many-stability/fixed-points-of-the-many-to-many-operator-are-individually-rational-matchings.md)
+- [Strongly substitutable preferences are substitutable](../../stable-matching-mechanisms-and-incentives/setwise-stability-in-many-to-many-markets/strongly-substitutable-preferences-are-substitutable.md)
 
 *Part 1.* Suppose some firm has $\nu'(f) \mathrel{P(f)} \nu(f)$, and let $C = \mathrm{Ch}(\nu(f) \cup \nu'(f), P(f))$, which is weakly preferred to $\nu'(f)$, hence strictly to $\nu(f)$.
 
@@ -22,7 +23,7 @@ In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-
 - As $\nu'(w)$ is choice-closed and contains $f$, $f \in \mathrm{Ch}(\nu'(w) \cup \{f\}, P(w))$. Strong substitutability gives $f \in \mathrm{Ch}(\nu(w) \cup \{f\}, P(w))$, a set that differs from $\nu(w)$ and is therefore strictly better than it.
 - But $\nu(w) \cup \{f\} \subseteq V(w, \nu)$ and $\nu(w) = \mathrm{Ch}(V(w, \nu), P(w))$, a contradiction.
 
-*Part 2.* With both sides strongly substitutable the model is symmetric, and the same argument applies with firms and workers exchanged.
+*Part 2.* The workers' preferences are strongly substitutable, hence substitutable. So when the firms' preferences are strongly substitutable too, the hypotheses of part 1 hold with firms and workers exchanged, and the same argument applies.
 
 ## Sources
 
