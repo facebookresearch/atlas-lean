@@ -8,15 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.GoOrGrowHaptotaxis
+import Domains.Biology.CancerGenomics.GoOrGrowEntropy.Classical
+import Domains.Biology.CancerGenomics.GoOrGrowEntropy.Equations
 
 /-!
 # Global weak solutions of a go-or-grow model with haptotaxis and repellence
 
 Kolbe, Sfakianakis, Stinner, Surulescu and Lenz's global existence theorem for the go-or-grow
 tumour invasion model of `Domains.Biology.CancerGenomics.GoOrGrowHaptotaxis`, together with the
-bounds on the regularized solutions from which it is built.
+bounds on positive classical solutions of the regularized problem. The weak existence proof
+uses discrete entropy estimates independently of the classical bounds.
 
 ## References
 
@@ -57,7 +59,7 @@ Then:
 Source: N. Kolbe, N. Sfakianakis, C. Stinner, C. Surulescu and J. Lenz, "Modeling multiple
 taxis: tumor invasion with phenotypic heterogeneity, haptotaxis, and unilateral interspecies
 repellence", arXiv:2005.01444 (2020), Section 3, Theorem 3.2 and Lemma 3.4 ((3.13)–(3.15)). -/
-theorem_wanted exists_globalWeakSolution_of_small_repellence {n : ℕ} (hn1 : 1 ≤ n)
+theorem exists_globalWeakSolution_of_small_repellence {n : ℕ} (hn1 : 1 ≤ n)
     (hn3 : n ≤ 3) {Ω : Set (E n)} {ρ : E n → ℝ} (hΩ : IsSmoothBoundedDomain Ω ρ)
     (P : Parameters) {D : ℝ → ℝ → ℝ → ℝ} (hD : DiffusivityAssumption D)
     {m₀ p₀ v₀ : E n → ℝ} (h₀ : InitialData Ω m₀ p₀ v₀) {θ : ℝ} (hθ : max 2 (n : ℝ) < θ)
@@ -79,6 +81,11 @@ theorem_wanted exists_globalWeakSolution_of_small_repellence {n : ℕ} (hn1 : 1 
       (∀ x ∈ closure Ω, ∀ t : ℝ, 0 ≤ t → 0 < m x t ∧ 0 < p x t ∧ 0 < v x t) →
       ∀ t : ℝ, 0 ≤ t →
         (∀ x ∈ closure Ω, p x t ≤ pBound P Ω p₀ε ∧ v x t ≤ vBound Ω v₀ε) ∧
-          (∫ x in Ω, m x t) ≤ massBound P Ω p₀ε m₀ε
+          (∫ x in Ω, m x t) ≤ massBound P Ω p₀ε m₀ε := by
+  -- Neither the lower dimension bound nor the size of the exponent is needed in this proof.
+  let M : EntropyModel n := ⟨Ω, ρ, hΩ, P, D, hD, p₀ε, v₀ε, C₂, hC₂, hDC₂, hc₂⟩
+  refine ⟨M.weak_existence hn3 h₀ hε hpb hvb, ?_⟩
+  intro ε he m p v hs hpos t ht
+  exact M.classical_bounds hpb hvb hmb he hs hpos ht
 
 end WantedExt.Biology.CancerGenomics.GoOrGrowHaptotaxisWanted
