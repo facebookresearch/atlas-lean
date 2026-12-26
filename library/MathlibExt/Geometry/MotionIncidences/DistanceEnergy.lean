@@ -16,9 +16,11 @@ f(u_i)² ≪_ε n^{3 + ε}`.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import MathlibExt.Geometry.Metric
+import MathlibExt.Geometry.MotionIncidences.MotionCount
+import MathlibExt.Geometry.MotionIncidences.CrossingBound
+import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
@@ -51,6 +53,39 @@ Proposition 2.2: the number of quadruples (p₁, p₂, p₃, p₄) of points wit
 is ≲ N³ log N; erdosproblems.com/95: Guth and Katz proved ∑ f(u_i)² ≪ n³ log n,
 https://arxiv.org/abs/1011.4105.
 -/
-public theorem_wanted distanceEnergyBound_holds : distanceEnergyBound
+public theorem distanceEnergyBound_holds : distanceEnergyBound := by
+  intro ε hε
+  let p := (1 + ε) / 2
+  have hp : 1 / 2 < p := by unfold p; linarith
+  obtain ⟨C, hC, hc⟩ := MotionIncidences.crossing_bound hp
+  refine ⟨1 + C, ?_⟩
+  intro A
+  have ht := (MotionIncidences.sum_sq_le_quadruples A).trans
+    (MotionIncidences.quadruples_le A)
+  have hb := hc (MotionIncidences.motions A)
+  rw [MotionIncidences.card_motions, Nat.cast_pow] at hb
+  calc
+    _ ≤ (A.card : ℝ) ^ 3 + (MotionIncidences.edges (MotionIncidences.motions A)).card := by
+          exact_mod_cast ht
+    _ ≤ (A.card : ℝ) ^ 3 + C * (A.card : ℝ) ^ 2 * ((A.card : ℝ) ^ 2) ^ p :=
+          add_le_add_right hb _
+    _ ≤ _ := by
+          by_cases hz : A.card = 0
+          · rw [hz, Nat.cast_zero, zero_pow (by decide : 3 ≠ 0), zero_pow (by decide : 2 ≠ 0),
+              mul_zero, zero_mul, add_zero]
+            positivity
+          have hn : (1 : ℝ) ≤ A.card := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hz
+          have hn' : (0 : ℝ) < A.card := by linarith
+          have h₁ : (A.card : ℝ) ^ 3 ≤ (A.card : ℝ) ^ (3 + ε) := by
+            rw [← Real.rpow_natCast]
+            apply Real.rpow_le_rpow_of_exponent_le hn
+            push_cast
+            linarith
+          have h₂ : (A.card : ℝ) ^ (3 + ε) =
+              (A.card : ℝ) ^ 2 * ((A.card : ℝ) ^ 2) ^ p := by
+            rw [show 3 + ε = 2 + 2 * p by unfold p; ring, Real.rpow_add hn',
+              Real.rpow_mul hn'.le, Real.rpow_two]
+          rw [add_mul, one_mul, mul_assoc C, ← h₂]
+          exact add_le_add_left h₁ _
 
 end MathlibExt.Geometry.DistanceMultiplicityEnergyErdosProblem95Wanted
