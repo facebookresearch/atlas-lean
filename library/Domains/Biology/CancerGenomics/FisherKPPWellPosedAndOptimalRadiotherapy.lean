@@ -8,8 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.FisherKPPRadiotherapy
+import Domains.Biology.CancerGenomics.FisherKPPWeakEvolution.Optimal
+import Domains.Biology.CancerGenomics.FisherKPPWeakEvolution.Variation
+import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+import Mathlib.Tactic.Linarith
 
 /-!
 # Well-posedness and optimal radiotherapy of a Fisher–KPP brain-tumour model
@@ -37,11 +40,39 @@ open MeasureTheory Set Function
 open scoped ENNReal
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open Domains.Biology.CancerGenomics.FisherKPPRadiotherapy
-
-@[expose] public section
+open Domains.Biology.CancerGenomics.FisherKPPWeakEvolution
 
 namespace WantedExt.Biology.CancerGenomics.FisherKPPRadiotherapyWanted
 
+private lemma restrict_growth {d : ℕ} (Ω : Set (E d)) (T : ℝ) :
+    cylinder Ω T ≤ volume.restrict (Ioi 0 ×ˢ Ω) := by
+  rw [cylinder_eq]
+  exact Measure.restrict_mono (Set.prod_mono_left Ioo_subset_Ioi_self) le_rfl
+
+private lemma constant_upper {d : ℕ} {Ω : Set (E d)} (hΩ : IsSmoothBoundedDomain Ω) (hd : d ≤ 3)
+    {T d₀ b : ℝ} (hT : 0 < T) {D u₀ : E d → ℝ} {a u : ℝ → E d → ℝ}
+    (hD : IsAdmissibleDiffusivity Ω D d₀) (ha : MemLp (uncurry a) ⊤ (cylinder Ω T))
+    (ha' : 0 ≤ᵐ[cylinder Ω T] uncurry a) (h0 : MemLp u₀ 2 (volume.restrict Ω))
+    (hb : 1 ≤ b) (hinit : ∀ᵐ r ∂(volume.restrict Ω), u₀ r ≤ b)
+    (hu : IsFisherKPPWeakSolution Ω D a u₀ T u) : ∀ᵐ p ∂cylinder Ω T, u p.1 p.2 ≤ b := by
+  obtain ⟨A, hA, hdiff⟩ := diffusion_exists hD
+  have he : FisherPath A T a u₀ u := carries_fisher hΩ hd hT hD.memLp_top hA ha h0 hu
+  have hB : ∀ᵐ p ∂cylinder Ω T, |a p.1 p.2| ≤ lpNorm (uncurry a) ⊤ (cylinder Ω T) :=
+    ae_le_lpNorm_exponent_top ha
+  have h := he.affine hΩ hd hT hdiff hA lpNorm_nonneg hB (m := 0) hinit (by
+    filter_upwards [ha'] with p hp
+    simp only [mul_zero, add_zero]
+    exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hp (zero_le_one.trans hb))
+      (sub_nonpos.mpr hb))
+  refine ae_cylinder (p := fun z => z ≤ b) measurableSet_Iic
+    (fisher_mem hu).aestronglyMeasurable ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+  simpa using h t (Ioo_subset_Icc_self ht)
+
+@[expose] public section
+
+set_option maxHeartbeats 900000 in
+-- Apply the five results with their original quantifier order and cylinder conventions.
 /-- **Well-posedness and optimal radiotherapy control of a Fisher–KPP brain-tumour model**
 (Chugunova, Ji, Taranets and Vasylyeva, Theorems 3.1–3.4, Corollary 3.1, Theorems 8.1–8.3 and
 Lemma 8.2). Let `Ω ⊂ ℝ^d`, `d ∈ {1, 2, 3}`, be a bounded domain with smooth boundary
@@ -110,7 +141,7 @@ every admissible dose is optimal.
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), Definition 3.1, Theorems 3.1–3.4, Corollary 3.1,
 Remark 3.2, Section 4.2 and (2.4), (8.1)–(8.4), Theorems 8.1–8.3, Lemma 8.2, (8.13) and (8.14). -/
-public theorem_wanted fisherKPP_wellPosed_and_optimalRadiotherapy {d : ℕ} (hd₁ : 1 ≤ d)
+public theorem fisherKPP_wellPosed_and_optimalRadiotherapy {d : ℕ} (hd₁ : 1 ≤ d)
     (hd₃ : d ≤ 3) {Ω : Set (E d)} (hΩ : IsSmoothBoundedDomain Ω) :
     -- 1. Local well-posedness, with the local log-entropy regularity; 2. local boundedness.
     (∀ d₀ K A : ℝ, 0 < d₀ → ∃ T₁ > 0,
@@ -192,6 +223,90 @@ public theorem_wanted fisherKPP_wellPosed_and_optimalRadiotherapy {d : ℕ} (hd�
               (∀ᵐ p ∂(volume.restrict (Ioo 0 T ×ˢ Ω)),
                 κ < switchingFunction Φ u p.1 p.2 → R p.1 p.2 = 0) ∧
               (volume.restrict (Ioo 0 T ×ˢ Ω) {p | switchingFunction Φ u p.1 p.2 = κ} = 0 →
-                ∀ᵐ p ∂(volume.restrict (Ioo 0 T ×ˢ Ω)), R p.1 p.2 = 0 ∨ R p.1 p.2 = M)
+                ∀ᵐ p ∂(volume.restrict (Ioo 0 T ×ˢ Ω)), R p.1 p.2 = 0 ∨ R p.1 p.2 = M) := by
+  -- Specialize the estimates, which require only the upper dimension bound,
+  -- to the positive dimensions in the statement.
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hd₁)
+  have hvol : volume Ω ≠ ⊤ := hΩ.isBounded.measure_lt_top.ne
+  have : IsFiniteMeasure (volume.restrict Ω) := isFiniteMeasure_restrict.mpr hvol
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro d₀ K A hd₀
+    obtain ⟨T, hT, H⟩ := local_existence hΩ hd₃ hd₀ K (abs_nonneg A)
+    refine ⟨T, hT, ?_, ?_⟩
+    · intro D a u₀ hD ha hb hi hn hk
+      have hm := ha.mono_measure (restrict_growth Ω T)
+      have hl := (hb.filter_mono (ae_mono (restrict_growth Ω T))).mono
+        (fun _ h => h.trans (le_abs_self A))
+      refine ⟨H T ⟨hT, le_rfl⟩ D a u₀ hD hm hl hi hk,
+        fun _ _ => fisher_unique hΩ hd₃ hT hD hm hi, ?_, ?_⟩
+      · intro u hu
+        rw [← cylinder_eq]
+        exact fisher_nonneg hΩ hd₃ hT hD hm hi hn hu
+      · intro hlog u hu
+        rw [← cylinder_eq]
+        exact fisher_entropy hΩ hd₃ hT hD hm hi hlog hu
+    · intro U₀
+      let U := max 1 U₀
+      obtain ⟨δ, hδ, h⟩ := bounded_regimes hΩ hd₃ hd₀ K (abs_nonneg A) (le_max_left 1 U₀)
+      let S := min T δ
+      have hS := lt_min hT hδ
+      refine ⟨S, ⟨hS, min_le_left _ _⟩, 2 * U, ?_⟩
+      intro D a u₀ hD ha hb hi hn hk hu
+      have hs := restrict_growth Ω S
+      have hl := (hb.filter_mono (ae_mono hs)).mono (fun _ h => h.trans (le_abs_self A))
+      obtain ⟨hex, hbound⟩ := h S hS D a u₀ hD (ha.mono_measure hs) hl hi hn hk
+        (hu.mono fun _ h => h.trans (le_max_right _ _)) (Or.inl (min_le_right _ _))
+      refine ⟨hex, fun u hw => ?_⟩
+      rw [← cylinder_eq]
+      exact (hbound u hw).mono fun _ h => (abs_of_nonneg h.1).le.trans h.2
+  · intro D d₀ a u₀ hD ha hlog T hT
+    have hm := ha.mono_measure (restrict_growth Ω T)
+    have hn : 0 ≤ᵐ[volume.restrict Ω] u₀ := hlog.2.1.mono fun _ h => h.1.le
+    have hu : ∀ᵐ r ∂(volume.restrict Ω), u₀ r ≤ 1 := hlog.2.1.mono fun _ h => h.2.le
+    have hi : MemLp u₀ 2 (volume.restrict Ω) := MemLp.of_bound hlog.1 1 (by
+      filter_upwards [hlog.2.1] with r hr
+      rw [Real.norm_eq_abs, abs_of_pos hr.1]; exact hr.2.le)
+    refine ⟨global_fisher hΩ hd₃ hT hD hm hi hn (Or.inr hu),
+      fun _ _ => fisher_unique hΩ hd₃ hT hD hm hi, fun u hw => ?_⟩
+    obtain ⟨hb, he, -⟩ := fisher_entropy hΩ hd₃ hT hD hm hi hlog hw
+    rw [← cylinder_eq]
+    exact ⟨hb, he⟩
+  · intro D d₀ a u₀ hD ha ha' hi hn T hT
+    have hm := ha.mono_measure (restrict_growth Ω T)
+    have hp := ha'.filter_mono (ae_mono (restrict_growth Ω T))
+    refine ⟨global_fisher hΩ hd₃ hT hD hm hi hn (Or.inl hp),
+      fun _ _ => fisher_unique hΩ hd₃ hT hD hm hi, ?_, ?_, ?_⟩
+    · intro u hu
+      rw [← cylinder_eq]; exact fisher_nonneg hΩ hd₃ hT hD hm hi hn hu
+    · intro hb
+      let b := max 1 (lpNorm u₀ ⊤ (volume.restrict Ω))
+      have h0 : ∀ᵐ r ∂(volume.restrict Ω), u₀ r ≤ b := (ae_le_lpNorm_exponent_top hb).mono
+        fun _ h => (le_abs_self _).trans (h.trans (le_max_right _ _))
+      refine ⟨b, fun u hu => ?_⟩
+      rw [← cylinder_eq]
+      have hub := constant_upper hΩ hd₃ hT hD hm hp hi (le_max_left _ _) h0 hu
+      filter_upwards [hub, fisher_nonneg hΩ hd₃ hT hD hm hi hn hu] with p h1 h2
+      exact (abs_of_nonneg h2).le.trans h1
+    · intro hb u hu
+      rw [← cylinder_eq]; exact constant_upper hΩ hd₃ hT hD hm hp hi le_rfl hb hu
+  · intro D d₀ ρ M u₀ hD hρ hM hi hn
+    obtain ⟨δ, hδ, U, H⟩ := treatment_exists hΩ hd₃ hD hρ hM hi hn
+    refine ⟨δ, hδ, fun T Γ hT hΓ hcap hcase => ?_⟩
+    have h := H T Γ hT hcase
+    have hpos := hΩ.hasSmoothBoundary.isOpen.measure_ne_zero volume hΩ.isConnected.nonempty
+    have hne := (exists_isAdmissibleDose_iff hpos hvol hT hM hΓ).mpr hcap
+    refine ⟨fun R hR => ⟨h.solve R hR, fun _ _ => fisher_unique hΩ hd₃ hT hD
+      (dose_rate hΩ hρ hR).1 h.initial⟩, h.optimal hne, fun R u hopt => ?_⟩
+    have hadj := h.adjoint hopt.1 hopt.2.1
+    rw [cylinder_eq] at hadj
+    refine ⟨hadj, fun Φ hΦ => ?_, fun Φ hΦ _ _ => ?_⟩
+    · have hmin := (h.necessary hopt hΦ).2
+      rw [cylinder_eq] at hmin
+      exact hmin
+    · obtain ⟨hg, hmin⟩ := h.necessary hopt hΦ
+      rw [cylinder_eq] at hg hmin
+      exact exists_threshold_of_minimizes hvol hopt.1 hg hmin
+
+end
 
 end WantedExt.Biology.CancerGenomics.FisherKPPRadiotherapyWanted
