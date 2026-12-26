@@ -25,6 +25,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Milankovitch–Berger insolation
 
+Compare daily insolation, annual averages and half-year energy along an elliptic orbit.
+
 ## i. Overview
 
 A half-turn of true longitude reverses the solar declination. Reflecting
