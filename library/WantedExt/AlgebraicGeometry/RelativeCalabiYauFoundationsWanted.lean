@@ -140,11 +140,6 @@ def_wanted dg_morita_cospan_pushout (k : Type u) [Field k] (R : DGFrameSystem k)
     (B X Y : DGCat k) (f : B ⟶ X) (g : B ⟶ Y) (P : CospanResolution f g) :
   MoritaPushoutModel R P.resolvedF P.resolvedG
 
-/-- Construct the actual counit-cone objects and target shifts, with no relative class assumption. -/
-def_wanted relative_cy_cone_context (k : Type u) [Field k] (A B : DGCat k)
-    (S : NegativeTraceSystem k) (f : A ⟶ B) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
-    (F : RelativeCYContext S f DA DB) (n : ℤ) : RelativeConeContext F n
-
 /-- The relative class gives its actual boundary, null-homotopy and fixed counit-cone maps. -/
 def_wanted relative_cy_class_maps (k : Type u) [Field k] (A B : DGCat k)
     (S : NegativeTraceSystem k) (f : A ⟶ B) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
