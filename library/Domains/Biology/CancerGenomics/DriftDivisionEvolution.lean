@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Domains.Biology.CancerGenomics.DriftDivisionFokkerPlanck
+public import Domains.Biology.CancerGenomics.DriftDivisionEvolution.Classical
 
 /-!
 # Well-posedness of the drift–division Fokker–Planck equation
@@ -19,6 +18,13 @@ drift–division tumour model of `Domains.Biology.CancerGenomics.DriftDivisionFo
 the power decay bound (3.21) on the daughter-trait density, the evolution of every initial
 probability density in the domain is honest above the death rate `m₀`, and above
 `m₁ = max {m₀, m_*}` a weighted norm, which bounds the expected number of cells, does not grow.
+
+The proof works on the closed subspace of symmetric states. Each free resolvent step uses
+a smooth approximation of its input, so the division gain need not be differentiable.
+A weighted estimate controls the total mass of the successive gains. The scaled resolvents
+are positive contractions, and their Poisson averages converge to the classical solution.
+This argument only needs the death rate to be positive for honesty and above the extinction
+threshold for the weighted estimate. In particular, it does not use `hb` or `hG`.
 
 ## References
 
@@ -84,7 +90,7 @@ regular representatives and the terms of $L$ are those of the model module, foll
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.4, Theorem 3.3, with
 formulas (3.21), (3.27)–(3.31) and the notion of classical solution stated before it,
 <https://arxiv.org/abs/2003.09342>. -/
-public theorem_wanted honest_wellPosed_and_weightedBound (G : DaughterDensity) {b β : ℝ}
+public theorem honest_wellPosed_and_weightedBound (G : DaughterDensity) {b β : ℝ}
     (hb : 0 < b) (hβ : 3 ≤ β) (hG : G.DecayBound b β) {m : ℝ} (hm : honestyThreshold b β < m) :
     -- 1. closability
     (∀ f h h' : StateSpace, (f, h) ∈ closure (generatorGraph G m) →
@@ -100,6 +106,23 @@ public theorem_wanted honest_wellPosed_and_weightedBound (G : DaughterDensity) {
       ∀ f : ℝ → StateSpace, f 0 = f₀ → IsClassicalSolution G m f →
         (∀ t : ℝ, 0 ≤ t → IsPositive (f t)) →
         ∃ α : ℝ, 0 < α ∧ ∃ σ : ℝ, 0 < σ ∧
-          ∀ t : ℝ, 0 < t → weightedNorm σ α (f t) ≤ weightedNorm σ α f₀)
+          ∀ t : ℝ, 0 < t → weightedNorm σ α (f t) ≤ weightedNorm σ α f₀) := by
+  -- Discard the two decay assumptions explicitly, retaining the original statement.
+  have _ := hb
+  have _ := hG
+  have hm' : 0 < m := by
+    refine lt_of_le_of_lt ?_ hm
+    unfold honestyThreshold
+    split
+    · exact div_nonneg (mul_nonneg (by linarith) (by linarith)) (by linarith)
+    · exact le_rfl
+  obtain ⟨α, σ, hα, hσ, hslack, he⟩ := choose_parameters G hm'
+  have h : Rates G m σ α := ⟨hm', hσ, hα, hslack⟩
+  refine ⟨h.single_valued, ?_, ?_⟩
+  · intro f₀ hf₀
+    obtain ⟨f, h₀, hf, hp, hu⟩ := h.honest hf₀
+    exact ⟨f, h₀, hf, hp, fun g hg₀ hg _ => hu g hg₀ hg⟩
+  · intro hs f₀ hf₀ f h₀ hf _
+    exact ⟨α, hα, σ, hσ, fun _ ht => h.stable (he (max_lt_iff.mp hs).2) hf₀ h₀ hf ht.le⟩
 
 end WantedExt.Biology.CancerGenomics.DriftDivisionFokkerPlanckWanted
