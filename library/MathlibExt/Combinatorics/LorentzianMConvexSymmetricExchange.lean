@@ -8,13 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.LorentzianPolynomials
+
+import MathlibExt.Combinatorics.Matroid.MConvexExchange
 
 /-! # The symmetric exchange property of M-convex sets
 
-A statement-only request: the exchange property that defines M-convex sets implies its symmetric
-form, in which the reverse exchange also stays in the set.
+The exchange property that defines M-convex sets implies its symmetric form, in which the
+reverse exchange also stays in the set.
 -/
 
 @[expose] public section
@@ -33,10 +34,11 @@ Source: P. Brändén and J. Huh, *Lorentzian polynomials*, arXiv:1902.03719v8, S
 which calls this the symmetric exchange property, states that it is equivalent to the exchange
 property, and refers for a proof to K. Murota, *Discrete Convex Analysis*, SIAM, 2003,
 Chapter 4 (not read; unverified). -/
-theorem_wanted isMConvex_symmetric_exchange {n : ℕ} {J : Set (Fin n →₀ ℕ)} (hJ : IsMConvex J)
+theorem isMConvex_symmetric_exchange {n : ℕ} {J : Set (Fin n →₀ ℕ)} (hJ : IsMConvex J)
     {α β : Fin n →₀ ℕ} (hα : α ∈ J) (hβ : β ∈ J) {i : Fin n} (hi : β i < α i) :
     ∃ j, α j < β j ∧ α - Finsupp.single i 1 + Finsupp.single j 1 ∈ J ∧
-      β - Finsupp.single j 1 + Finsupp.single i 1 ∈ J
+      β - Finsupp.single j 1 + Finsupp.single i 1 ∈ J :=
+  MathlibExt.Combinatorics.Matroid.MConvex.IsMConvex.symm_exchange hJ hα hβ hi
 
 end LorentzianPolynomials
 
