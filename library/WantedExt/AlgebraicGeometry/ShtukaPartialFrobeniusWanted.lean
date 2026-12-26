@@ -16,16 +16,13 @@ public import MathlibExt.AlgebraicGeometry.ShtukaPartialFrobenius
 /-!
 # Pole partial-Frobenius on actual right shtukas
 
-Prove that the fixed module pushout defines the new rank-`r` family.
-The shifted pole graph and the unchanged zero graph must be disjoint.
-The base family is smooth over `F_p`, so its Frobenius pullback is exact.
-
 The underlying product Frobenius, bundles, graphs, right-shtuka category,
-candidate pushout and its maps are completed code. Injectivity and the
-shifted graph-line cokernel are source-covered base-change facts
-(`pullbackConditions`), combined with the canonical cokernel map of the
-actual flipped pushout square. The main requested result is the remaining
-geometric local-freeness/rank.
+candidate pushout and its maps are completed code, and local freeness of
+the rotated pushout (`partialFrobeniusModification`) is proved in
+`MathlibExt.AlgebraicGeometry.ShtukaPartialFrobeniusPartialFrobeniusModification`.
+The remaining wanted statement here is `pullbackConditions`: injectivity of
+the Frobenius pullback of `j` and identification of its cokernel as the
+pushforward of a line bundle along the shifted pole graph.
 
 References: Patrick Bieker, *Compactification of level maps of moduli
 spaces of Drinfeld shtukas*, Definition 2.2 and Remark 2.3, pp. 3–4.
@@ -54,21 +51,5 @@ bundle on $S$ along the graph of the shifted pole $\mathrm{Frob}_X \circ \mathrm
 public theorem_wanted pullbackConditions
     (p : ℕ) [Fact p.Prime] (X S : PrimeFieldScheme p) [IsSeparated X.hom] (r : ℕ)
     (A : Shtuka p X S r) : A.PullbackConditions
-
-/-- Partial Frobenius at the pole: let $p$ be a prime, $X$ an $\mathbb{F}_p$-scheme that is proper,
-smooth of relative dimension one and geometrically connected, $S$ a smooth $\mathbb{F}_p$-scheme,
-$r > 0$, and $A$ a right shtuka of rank $r$ on $X \times S$ (rank-$r$ vector bundles $E$, $E'$ with
-injections $j : E \to E'$ and $t : (\mathrm{id} \times \mathrm{Frob}_S)^* E \to E'$ whose cokernels
-are pushforwards of line bundles on $S$ along the graphs of the pole and the zero), such that the
-graphs of the shifted pole $\mathrm{Frob}_X \circ \mathrm{pole}$ and of the zero are disjoint. Then
-the pushout of $t$ and of $(\mathrm{id} \times \mathrm{Frob}_S)^* j$, the second bundle of the
-rotated shtuka, is a vector bundle of rank $r$. -/
-public theorem_wanted partialFrobeniusModification
-    (p : ℕ) [Fact p.Prime] (X S : PrimeFieldScheme p)
-    [IsProper X.hom] [SmoothOfRelativeDimension 1 X.hom]
-    [GeometricallyConnected X.hom] [Smooth S.hom]
-    (r : ℕ) (hr : 0 < r) (A : Shtuka p X S r)
-    (hlegs : Disjoint (Set.range (graph A.rotationPole))
-      (Set.range (graph A.zero))) : IsVectorBundle A.rotationModule r
 
 end WantedExt.AlgebraicGeometry.ShtukaPartialFrobenius
