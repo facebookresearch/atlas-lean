@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/fundamental-solutions-of-the-laplacian/kelvin-transform-preserves-harmonicity.md"}], "id": "af_fef35a5e51f39ac31b617985", "object": [{"location": {"declaration": "MetaMathlibExt.harmonicOnNhd_kelvinTransform", "module": "MathlibExt.Analysis.PDE.KelvinTransform"}}]}

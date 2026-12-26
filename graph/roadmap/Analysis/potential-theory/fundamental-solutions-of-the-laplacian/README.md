@@ -18,3 +18,4 @@
 - [Newtonian potentials of volume sources](newtonian-potentials-of-volume-sources/README.md)
 - [The planar logarithmic kernel by descent from the Coulomb kernel](subtracting-the-reference-line-in-coulomb-descent.md)
 - [Harmonic equations in space coordinates](harmonic-equations-in-space-coordinates/README.md)
+- [The Kelvin transform preserves harmonicity](kelvin-transform-preserves-harmonicity.md)
