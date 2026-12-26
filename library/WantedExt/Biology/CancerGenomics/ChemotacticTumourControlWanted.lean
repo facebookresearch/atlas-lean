@@ -148,20 +148,6 @@ public theorem_wanted derivatives_lipschitz (M : Model) (hM : M.Assumptions) (R 
           √(∫ z in M.Q, ((ν z - ν' z) ^ 2 + (ψ z - ψ' z) ^ 2 + (ρ z - ρ' z) ^ 2)) ≤
             K * √(M.l2NormSq (u - u')) * √(M.l2NormSq h) * √(M.l2NormSq k)
 
-/-- **Well-posedness of the tumour adjoint system.** Under `Model.Assumptions` and (C1)–(C3), for
-every `ū ∈ U_ad` with strong solution `(μ̄, φ̄, σ̄)`, the adjoint system (5.4)–(5.8) has a solution
-`(p, q, r)`, unique up to null sets of `Q`.
-
-Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, Theorem 5.2. -/
-public theorem_wanted exists_unique_adjointSolution (M : Model) (hM : M.Assumptions)
-    (c : CostData) (hc : c.Assumptions M) (B : ControlBox) (hB : B.Assumptions M) (ū : Control)
-    (hū : ū ∈ M.admissibleControls B) (μb φb σb : SpaceTime → ℝ)
-    (hy : M.IsStateSolution ū μb φb σb) :
-    (∃ p q r : SpaceTime → ℝ, M.IsAdjointSolution c ū μb φb σb p q r) ∧
-      ∀ p q r p' q' r' : SpaceTime → ℝ, M.IsAdjointSolution c ū μb φb σb p q r →
-        M.IsAdjointSolution c ū μb φb σb p' q' r' → p =ᵐ[volume.restrict M.Q] p' ∧
-          q =ᵐ[volume.restrict M.Q] q' ∧ r =ᵐ[volume.restrict M.Q] r'
-
 /-- **First-order necessary optimality condition for chemotactic tumour control.** Under
 `Model.Assumptions` and (C1)–(C3), if `ū ∈ U_ad` with strong solution `(μ̄, φ̄, σ̄)` minimizes the
 cost over `U_ad` and `(p, q, r)` solves the adjoint system, then, with `d = (-𝕙(φ̄) p, r)`,
