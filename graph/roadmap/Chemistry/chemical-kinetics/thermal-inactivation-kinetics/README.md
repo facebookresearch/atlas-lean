@@ -5,4 +5,6 @@
 - [Log-linear inactivation under time-varying temperature](log-linear-inactivation-under-time-varying-temperature.md)
 - [Cold-point dominance and heating dose bound](cold-point-dominance-and-heating-dose-bound.md)
 - [Minimum freezing time from a latent-energy account](minimum-freezing-time-from-a-latent-energy-account.md)
-- [Free-boundary freezing](free-boundary-freezing.md)
+- [Two-phase Stefan freezing with convective or Dirichlet boundary cooling](two-phase-convective-stefan-freezing-threshold.md)
+- [Plank's quasistatic freezing-time formula for symmetric bodies](planks-quasistatic-freezing-time-formula.md)
+- [Comparison of Plank's freezing time with the lumped latent-energy and one-phase Neumann bounds](plank-time-comparison-with-lumped-and-neumann-bounds.md)
