@@ -744,13 +744,10 @@ Resolved false: the Kourovka Archive answers 19.98(a) "No, not always", as follo
 construction in the proof of Theorem H of de la Salle and Tessera (and (b) likewise, since the
 problem notes that every `Γ` in (a) is `k`-contractible). Source: E. I. Khukhro and V. D. Mazurov
 (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49
-(2026), Archive of Solved Problems, Problem 19.98 (V. I. Trofimov); resolution: M. de la Salle and
-R. Tessera, Characterizing a vertex-transitive graph by a large ball, J. Topology 12 (2019), 705-743
-(arXiv:1508.02247), Theorem H: for a finitely presented H = G ⋊ Q with G finitely generated and
-H²(G, ℤ/2ℤ) infinite (e.g. H = F₂ × F₂) and a suitable extension of H by ℤ/2ℤ, there are, for every
-R, continuum many pairwise non-isometric vertex-transitive graphs that are R-locally one of its
-Cayley graphs; Kourovka Archive, Problem 19.98: (a) No, not always, and (b) No, not always, as
-follows from the construction in the proof of Theorem H, https://arxiv.org/abs/1508.02247.
+(2026), Archive of Solved Problems, Problem 19.98 (V. I. Trofimov): (a) No, not always, and (b) No,
+not always, as follows from the construction in the proof of Theorem H of M. de la Salle and
+R. Tessera, *Characterizing a vertex-transitive graph by a large ball*, J. Topology 12 (2019),
+705–743 (arXiv:1508.02247).
 -/
 public theorem finitelyManySymmetricalExtensions_refuted :
     ¬ finitelyManySymmetricalExtensions :=
