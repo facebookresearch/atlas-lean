@@ -16,8 +16,9 @@ and only if `p (N - 2) ≥ N + 2`.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
+import MathlibExt.Analysis.PDE.EntireHeatThreshold.Assembly
+import MathlibExt.Analysis.PDE.EntireHeatThreshold.Iteration
 
 @[expose] public section
 
@@ -63,6 +64,13 @@ p_S (that is, p(n - 2) < n + 2) and n ≥ 1, u_t - Δu = u^p in ℝⁿ × ℝ ha
 solution; the source notes that (3) has positive steady states if and only if p(N - 2) ≥ N + 2,
 https://arxiv.org/abs/2003.13223.
 -/
-public theorem_wanted positiveSolutionIffSupercritical_holds : positiveSolutionIffSupercritical
+public theorem positiveSolutionIffSupercritical_holds : positiveSolutionIffSupercritical := by
+  intro N hN p hp
+  constructor
+  · rintro ⟨u, hu, hn, he⟩
+    exact PDE.EntireHeatThreshold.necessary_exponent hp hu hn (fun z => he z.1 z.2)
+  · intro hcrit
+    obtain ⟨f, _, _, hu, hn, he⟩ := PDE.EntireHeatThreshold.stationary_solution hN hp hcrit
+    exact ⟨fun z => f (‖z.1‖ ^ 2 / 2), hu, fun z => (hn z).1, fun x t => he (x, t)⟩
 
 end MathlibExt.Analysis.ParabolicLiouvilleCriticalExponentOWR1050Problem012Wanted
