@@ -37,4 +37,4 @@ Graduate physical chemistry and chemical kinetics.
 - M. R. Roussel, *Foundations of Chemical Kinetics*, IOP Publishing, 2023, [doi:10.1088/978-0-7503-5321-2](https://doi.org/10.1088/978-0-7503-5321-2), Section 11.4.1, pp. 11-14 to 11-20 (not read; unverified).
 - P. Debye, *Reaction rates in ionic solutions*, *Trans. Electrochem. Soc.* 82 (1942), 265–272, [doi:10.1149/1.3071413](https://doi.org/10.1149/1.3071413), Eq. (5) (not read; unverified).
 - M. von Smoluchowski, *Versuch einer mathematischen Theorie der Koagulationskinetik kolloider Lösungen*, *Z. Phys. Chem.* 92 (1917), 129–168 (not read; unverified).
-- Own result: existence, uniqueness on $[R, \infty)$, and strict positivity of the steady profile, the $k_r \to \infty$ limit, and the first-hand derivation of the combined rate constant with an interaction potential from the open-access sources above (Roussel 2023, Section 11.4.1 is carried over unverified above) are derived here.
+- Own result: existence, uniqueness on $[R, \infty)$, and strict positivity of the steady radial profile, together with the $k_r \to \infty$ limit derived from the closed-form rate constant, are derived here.
