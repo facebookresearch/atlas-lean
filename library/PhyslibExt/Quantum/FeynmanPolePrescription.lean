@@ -23,6 +23,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The Feynman pole prescription in one energy variable
 
+Evaluate the scalar energy integral and determine where the damped kernels converge uniformly.
+
 ## i. Overview
 
 For a pole below the real axis, the exponentially damped function of absolute time
@@ -33,12 +35,19 @@ Joint continuity on compact rectangles gives uniform convergence on bounded time
 On the whole line each damped kernel vanishes at infinity, whereas the limiting kernel
 has constant positive modulus.
 
-## ii. Key result
+## ii. Key results
 
 - `WantedExt.Physics.feynman_polePrescription` evaluates the scalar energy integral,
   locates the poles, and describes the convergence as the damping tends to zero.
 
-## iii. References
+## iii. Table of contents
+
+- A. Absolute integrability
+- B. Fourier inversion
+- C. Uniform convergence on bounded sets
+- D. The pole prescription
+
+## iv. References
 
 - R. P. Feynman, [*The Theory of Positrons*](https://doi.org/10.1103/PhysRev.76.749),
   equation (17) and section 6, equations (31)–(33). The energy contour in the discussion
@@ -51,7 +60,7 @@ open scoped Real
 
 namespace WantedExt.Physics
 
-/-! ### Absolute integrability -/
+/-! ## A. Absolute integrability -/
 
 -- Each factor of the denominator is at least the distance of its pole from the real axis.
 private lemma quadratic_bound {z : ℂ} (hz : z.im < 0) (p : ℝ) :
@@ -87,7 +96,7 @@ private lemma propagator_integrable {z : ℂ} (hz : z.im < 0) (t : ℝ) :
   have he : ‖exp (-I * (p : ℂ) * (t : ℂ))‖ = 1 := by simp [Complex.norm_exp]
   simpa only [norm_div, he, one_div, norm_inv] using (quadratic_bound hz p).2
 
-/-! ### Fourier inversion -/
+/-! ## B. Fourier inversion -/
 
 /-- The damped exponential in the time coordinate used for Mathlib's Fourier transform. -/
 private noncomputable def polePulse (z : ℂ) (x : ℝ) : ℂ :=
@@ -183,7 +192,7 @@ private lemma pole_integral {z : ℂ} (hz : z.im < 0) (t : ℝ) :
   ring_nf
   simp
 
-/-! ### Uniform convergence on bounded sets -/
+/-! ## C. Uniform convergence on bounded sets -/
 
 /-- The closed form of the scalar kernel with energy `E` and damping parameter `δ`. -/
 private noncomputable def poleKernel (E δ t : ℝ) : ℂ :=
@@ -231,6 +240,8 @@ private lemma pole_not_uniform {E : ℝ} (hE : 0 < E) :
   have hdist := hclose t
   rw [dist_eq_norm] at hdist
   linarith [norm_sub_norm_le (poleKernel E 0 t) (poleKernel E δ t), hc0 t]
+
+/-! ## D. The pole prescription -/
 
 /-- **Feynman's pole prescription for the scalar energy integral.**
 Let $E>0$ and $0<\delta<E$ be real, and put $E_\delta=E-i\delta$.
