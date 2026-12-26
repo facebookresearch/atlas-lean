@@ -332,7 +332,7 @@ def localConormalCoefficientFormsEquiv (q : ℕ) :
   let eExterior : M ⊗[S] (⋀[S]^q (S ⊗[E] Ω)) ≃ₗ[S]
       M ⊗[S] (S ⊗[E] (⋀[E]^q Ω)) :=
     TensorProduct.congr (LinearEquiv.refl S M)
-      (exteriorPower.baseChangeEquiv E S Ω q).symm
+      (exteriorPower.baseChangeEquiv E Ω S q).symm
   let eCancel := TensorProduct.AlgebraTensorModule.cancelBaseChange E S S M (⋀[E]^q Ω)
   let hμ : Function.Surjective (algebraMap E A) := diagonalMultiplication_surjective k A
   let eDiagonal := exteriorPower.surjectiveScalarCoefficientEquivWithActor E A M Ω hμ S q

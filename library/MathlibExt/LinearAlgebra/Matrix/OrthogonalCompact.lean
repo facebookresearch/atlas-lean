@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Basic
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Topology.Algebra.Group.Matrix
 public import Mathlib.Topology.Algebra.Star.Unitary
 
 /-!
@@ -65,17 +66,6 @@ theorem ContinuousLinearMap.isCompact_unitary {𝕜 E : Type*} [RCLike 𝕜] [No
 namespace Matrix
 
 variable (n : Type*) [Fintype n] [DecidableEq n] (𝕜 : Type*) [RCLike 𝕜]
-
-/-- The special unitary group `Matrix.specialUnitaryGroup n 𝕜` (unitary matrices of determinant
-`1`) is a closed subset of `Matrix n n 𝕜`, for `𝕜 = ℝ` or `ℂ`. -/
-theorem isClosed_specialUnitaryGroup :
-    IsClosed (specialUnitaryGroup n 𝕜 : Set (Matrix n n 𝕜)) := by
-  have h : (specialUnitaryGroup n 𝕜 : Set (Matrix n n 𝕜)) =
-      (unitaryGroup n 𝕜 : Set (Matrix n n 𝕜)) ∩ det ⁻¹' {1} := by
-    ext A
-    exact mem_specialUnitaryGroup_iff
-  rw [h]
-  exact isClosed_unitary.inter (isClosed_singleton.preimage continuous_id.matrix_det)
 
 /-- **The unitary group is compact.** For a finite type `n` and `𝕜 = ℝ` or `ℂ`, the unitary
 group `Matrix.unitaryGroup n 𝕜` is a compact subset of `Matrix n n 𝕜`. -/

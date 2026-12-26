@@ -52,7 +52,7 @@ variable [Algebra.FormallyEtale A B]
 /-- Formally étale scalar extension gives the original exterior-form equivalence in every degree. -/
 def tensorFormsEquivOfFormallyEtale (n : ℕ) :
     B ⊗[A] Forms R A n ≃ₗ[B] Forms R B n :=
-  (exteriorPower.baseChangeEquiv A B Ω[A⁄R] n).trans
+  (exteriorPower.baseChangeEquiv A Ω[A⁄R] B n).trans
     (exteriorPower.mapEquiv B (B ⊗[A] Ω[A⁄R]) n
       (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale R A B))
 
@@ -61,7 +61,7 @@ theorem tensorFormsEquivOfFormallyEtale_tmul_ιMulti (n : ℕ) (b : B) (v : Fin 
     tensorFormsEquivOfFormallyEtale R A B n (b ⊗ₜ[A] exteriorPower.ιMulti A n v) =
       b • formsMap R A B n (exteriorPower.ιMulti A n v) := by
   rw [tensorFormsEquivOfFormallyEtale, LinearEquiv.trans_apply,
-    exteriorPower.baseChangeEquiv_apply_tmul_ιMulti, map_smul,
+    exteriorPower.baseChangeEquiv_tmul_ιMulti, map_smul,
     exteriorPower.mapEquiv_apply_ιMulti, formsMap_ιMulti]
   congr 2
   funext i

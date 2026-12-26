@@ -260,8 +260,8 @@ theorem determinantalIdeal_baseChange
     Ideal.map (algebraMap R S) (f.determinantalIdeal r) =
       (f.baseChange S).determinantalIdeal r := by
   rw [determinantalIdeal, coefficientIdeal_baseChange]
-  let eM := exteriorPower.baseChangeEquiv R S M r
-  let eN := exteriorPower.baseChangeEquiv R S N r
+  let eM := exteriorPower.baseChangeEquiv R M S r
+  let eN := exteriorPower.baseChangeEquiv R N S r
   have hnat : eN.toLinearMap.comp ((exteriorPower.map r f).baseChange S) =
       (exteriorPower.map r (f.baseChange S)).comp eM.toLinearMap := by
     simpa only [eM, eN, exteriorPower.baseChangeEquiv_toLinearMap] using
