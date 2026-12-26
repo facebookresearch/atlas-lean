@@ -16,6 +16,7 @@ roots are real, with `max_{θ ∈ [0, 2π]} |f(θ)| = 1`. Then `∫_0^{2π} |f(�
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.RealRootedTrigPolynomialIntegral.Reduction
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 @[expose] public section
@@ -33,10 +34,6 @@ Q(z)` with `Q(0) ≠ 0`, the roots of `f` correspond to the roots of `Q`, so the
 with the formal-conjectures statement `ErdosProblems/225.lean` (normalized by `n ≥ 1`, `c₀ c_n ≠ 0`,
 equivalent; no code imported).
 -/
-
-/-- The trigonometric polynomial `f(θ) = ∑_{k=0}^n c_k e^{ikθ}`, as a function of complex `θ`. -/
-noncomputable def trigPoly (n : ℕ) (c : ℕ → ℂ) (θ : ℂ) : ℂ :=
-  ∑ k ∈ Finset.range (n + 1), c k * Complex.exp (Complex.I * k * θ)
 
 /--
 **Erdős Problem 225 on the $L^1$ norm of real-rooted trigonometric polynomials.**
