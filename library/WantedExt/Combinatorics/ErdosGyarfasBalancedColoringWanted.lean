@@ -41,9 +41,9 @@ Source: P. Erdős and A. Gyárfás, *Split and balanced colorings of complete gr
 Mathematics **200** (1999), 79–86, https://doi.org/10.1016/S0012-365X(98)00323-9; W. Howe,
 G. Huffman, J. Kohlmeyer and L. Kruer, *The balanced colouring conjecture of Erdős and Gyárfás*,
 preprint v1 (2026), Theorem 1, p. 1, https://hexagonmath.org/pdf/2612.03219v1#page=1, with the Lean
-theorem `Erdos617.erdos_617` in `Lean/Erdos617.lean`, lines 30–51, at commit
+theorem `Erdos617.erdos_617` in `Lean/Erdos617.lean`, lines 30–52, at commit
 `609ef9b72d6d8bcdb7fa8d2207f61ee0ffe61cdf`,
-https://github.com/H0W4RD-dev/erdos-617-proof/blob/609ef9b72d6d8bcdb7fa8d2207f61ee0ffe61cdf/Lean/Erdos617.lean#L30-L51;
+https://github.com/H0W4RD-dev/erdos-617-proof/blob/609ef9b72d6d8bcdb7fa8d2207f61ee0ffe61cdf/Lean/Erdos617.lean#L30-L52;
 D. Davis, P. Ivanisvili, T. Tao and contributors, *Optimization Constants in Mathematics* (2026),
 constant 101a at commit `e43a740f04d2439fee8818e1def909ad3f679ae9`,
 https://github.com/teorth/optimizationproblems/blob/e43a740f04d2439fee8818e1def909ad3f679ae9/constants/101a.md. -/
