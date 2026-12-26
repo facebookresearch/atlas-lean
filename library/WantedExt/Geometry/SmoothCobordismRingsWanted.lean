@@ -13,7 +13,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Geometry.Manifold.Bordism
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
-public import WantedExt.Geometry.OutwardFirstBoundaryOrientationWanted
+public import MathlibExt.Geometry.OutwardFirstBoundaryOrientation
 
 /-!
 # Unoriented and oriented smooth cobordism rings
