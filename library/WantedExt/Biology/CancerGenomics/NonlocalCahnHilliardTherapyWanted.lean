@@ -291,31 +291,6 @@ public theorem_wanted controlToState_frechet (M : Model N) (ρΩ : (ℝ^N) → �
         ENNReal.ofReal ε * (eLpNorm (uncurry du) 2 (cylinder M.Ω M.T) +
           eLpNorm (uncurry dv) 2 (cylinder M.Ω M.T))
 
-/-- **Well-posedness of the adjoint system** (Fornoni, Theorem 5.7). Assume `N ∈ {2, 3}`,
-`Ω = {ρΩ < 0}` is a bounded connected `C²` domain, `T > 0`, hypotheses A1–A7, B1, B2, no
-chemotaxis (`χ = 0`), C1–C4, C5 (compatible `H²` initial data with fields), and let
-`(ū, v̄) ∈ 𝒰_ad × 𝒱_ad` with strong solution `(φ̄, μ̄, σ̄)`. Then the backward adjoint system
-(`ControlProblem.IsAdjointSolution`) has a weak solution `(p, r)`, and any two weak solutions
-agree a.e. on `Q_T`.
-
-Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
-tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Theorem 5.7. -/
-public theorem_wanted exists_unique_adjoint (M : Model N) (ρΩ : (ℝ^N) → ℝ)
-    (hN : N = 2 ∨ N = 3) (hΩ : IsC2Domain M.Ω ρΩ) (hT : 0 < M.T)
-    (hM : M.StandingHypotheses) (hB1 : M.B1) (hB2 : M.B2) (hχ : M.χ = 0)
-    (C : ControlProblem N) (hC1 : C.C1) (hC2 : C.C2 M) (hC3 : C.C3 M) (hC4 : M.C4)
-    {φ₀ σ₀ : (ℝ^N) → ℝ} {Gφ₀ Gσ₀ : (ℝ^N) → ℝ^N} {Hφ₀ Hσ₀ : (ℝ^N) → (ℝ^N) → ℝ^N}
-    (hC5 : M.IsCompatibleH2 φ₀ σ₀ Gφ₀ Hφ₀ Gσ₀ Hσ₀) {ub vb : ℝ → (ℝ^N) → ℝ}
-    (hub : ub ∈ C.Uad M) (hvb : vb ∈ C.Vad M) {φb μb σb : SpaceTimeField N}
-    (hS : M.IsStrongSolution ub vb φ₀ σ₀ φb μb σb) :
-    (∃ (p r : ℝ → (ℝ^N) → ℝ) (Dp Dr : ℝ → (ℝ^N) → ℝ^N),
-      C.IsAdjointSolution M ub φb.val μb.val σb.val p r Dp Dr) ∧
-    ∀ (p r p' r' : ℝ → (ℝ^N) → ℝ) (Dp Dr Dp' Dr' : ℝ → (ℝ^N) → ℝ^N),
-      C.IsAdjointSolution M ub φb.val μb.val σb.val p r Dp Dr →
-      C.IsAdjointSolution M ub φb.val μb.val σb.val p' r' Dp' Dr' →
-      ∀ᵐ z ∂(cylinder M.Ω M.T), p z.1 z.2 = p' z.1 z.2 ∧ r z.1 z.2 = r' z.1 z.2
-
 /-- **First-order necessary optimality condition** (Fornoni, Theorem 5.9). Assume `N ∈ {2, 3}`,
 `Ω = {ρΩ < 0}` is a bounded connected `C²` domain, `T > 0`, hypotheses A1–A7, B1, B2, no
 chemotaxis (`χ = 0`), C1–C4, C5 (compatible `H²` initial data with fields), let `(ū, v̄)` be an
