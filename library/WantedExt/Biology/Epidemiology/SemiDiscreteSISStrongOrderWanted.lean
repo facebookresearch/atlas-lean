@@ -99,7 +99,7 @@ structure IsSISSolution {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsPr
     IsItoApproximable P F (fun u ω => σ * (K - I u ω) * I u ω) t
   /-- The SIS integral equation with the `L²` Itô integral. -/
   equation : ∀ t : ℝ≥0, ∀ᵐ ω ∂P, I t ω = I₀
-    + ∫ u in (0 : ℝ)..t, (sisEta β b γ * I u.toNNReal ω - β / K * (I u.toNNReal ω) ^ 2)
+    + (∫ u in (0 : ℝ)..t, (sisEta β b γ * I u.toNNReal ω - β / K * (I u.toNNReal ω) ^ 2))
     + itoIntegral P F B (fun u ω => σ * (K - I u ω) * I u ω) t ω
 
 /-- **Strong order 1 of the semi-discrete exponential scheme** (Kiouvrekis–Stamatiou,
@@ -134,7 +134,7 @@ theorem_wanted strongOrder_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
       (∀ t : ℝ≥0,
         IsItoApproximable P F (fun u ω => σ * K * transZ K I u ω) t) ∧
       (∀ t : ℝ≥0, ∀ᵐ ω ∂P, transZ K I t ω = I₀ / (K - I₀)
-        + ∫ u in (0 : ℝ)..t, sisFhat K β b γ σ (transZ K I u.toNNReal ω)
+        + (∫ u in (0 : ℝ)..t, sisFhat K β b γ σ (transZ K I u.toNNReal ω))
         + itoIntegral P F B (fun u ω => σ * K * transZ K I u ω) t ω) ∧
       (∀ p : ℝ, ∃ M : ℝ, ∀ t : ℝ≥0, (t : ℝ) ≤ T →
         Integrable (fun ω => (transZ K I t ω) ^ p) P ∧
