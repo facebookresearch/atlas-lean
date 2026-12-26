@@ -16,7 +16,8 @@ is virtually free?
 
 module
 
-public import Batteries.Util.ProofWanted
+public import MathlibExt.GroupTheory.SmallCriticalExponent.Hyperboloid
+public import MathlibExt.GroupTheory.SelbergFiniteIndexTorsionFree
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
 public import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
@@ -64,6 +65,70 @@ def smallCriticalExponentVirtuallyFree : Prop :=
     (∃ s : ℝ, s < ε ∧ Summable fun A : Γ => Real.exp (-s * displacement (A : GL (Fin (n + 1)) ℝ))) →
     ∃ H : Subgroup Γ, H.FiniteIndex ∧ IsFreeGroup H
 
+open MathlibExt.Hyperbolic
+
+private theorem time_column {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
+    (matrixToLin A (1, 0)).1 = A 0 0 := by
+  have he : coordEquiv n (1, 0) = Pi.single 0 1 := by
+    funext i
+    cases i using Fin.cases <;> simp [coordEquiv]
+  have h := coordEquiv_matrixToLin A (1, 0)
+  rw [he, Matrix.mulVec_single_one] at h
+  exact congrFun h 0
+
+private theorem positive_lorentz {n : ℕ} {A : GL (Fin (n + 1)) ℝ}
+    (h : IsHyperbolicIsometry A) : IsPositiveLorentzMap (matrixToLin A.val) := by
+  have hj : lorentzForm n = lorentzSignature n := by
+    unfold lorentzForm lorentzSignature
+    congr 1
+    funext i
+    cases i using Fin.cases <;> simp
+  have hl := (isLorentzMap_matrixToLin_iff A.val).mpr (by rw [← hj]; exact h.1)
+  exact (isPositiveLorentzMap_iff hl).mpr (by rw [time_column]; exact h.2)
+
+-- The convergence assumption already forces proper discontinuity, so this stronger form
+-- does not need a separate hypothesis on the topology of the matrix subgroup.
+private theorem virtually_free {n : ℕ} (Γ : Subgroup (GL (Fin (n + 1)) ℝ))
+    (hΓ : ∀ A ∈ Γ, IsHyperbolicIsometry A) (hfg : Γ.FG)
+    (hs : ∃ s : ℝ, s < 1 / 8 ∧ Summable fun A : Γ => Real.exp (-s * displacement A.val)) :
+    ∃ H : Subgroup Γ, H.FiniteIndex ∧ IsFreeGroup H := by
+  obtain ⟨H, hf, ht⟩ := LinearGroupFinitenessWanted.selberg_finiteIndex_torsionFree Γ
+    ((Group.fg_iff_subgroup_fg Γ).mpr hfg)
+  refine ⟨H, hf, ?_⟩
+  let A (g : H) := g.val.val.val
+  have hL (g : H) : IsPositiveLorentzMap (matrixToLin (A g)) :=
+    positive_lorentz (hΓ g.val.val g.val.property)
+  let : MulAction H (Hyperboloid n) := {
+    smul := fun g => Hyperboloid.restrict (hL g)
+    one_smul := by
+      intro x
+      apply Hyperboloid.ext
+      apply (coordEquiv n).injective
+      change coordEquiv n (matrixToLin (1 : Matrix _ _ ℝ) x) = coordEquiv n x
+      rw [coordEquiv_matrixToLin, Matrix.one_mulVec]
+    mul_smul := by
+      intro g k x
+      apply Hyperboloid.ext
+      apply (coordEquiv n).injective
+      change coordEquiv n (matrixToLin (A g * A k) x) =
+        coordEquiv n (matrixToLin (A g) (matrixToLin (A k) x))
+      rw [coordEquiv_matrixToLin, coordEquiv_matrixToLin, coordEquiv_matrixToLin,
+        Matrix.mulVec_mulVec] }
+  have : IsIsometricSMul H (Hyperboloid n) := ⟨fun g => Hyperboloid.isometry_restrict (hL g)⟩
+  let o := Hyperboloid.origin n
+  have he (g : H) : displacement g.val.val = dist o (g • o) := by
+    unfold displacement
+    rw [← Real.arcosh_cosh (dist_nonneg (x := o) (y := g • o)), Hyperboloid.cosh_dist_origin]
+    change Real.arcosh (A g 0 0) = Real.arcosh (matrixToLin (A g) (Hyperboloid.origin n)).1
+    rw [Hyperboloid.coe_origin, time_column]
+  obtain ⟨s, hs, hsum⟩ := hs
+  apply OrbitPotential.isFreeGroup_of_summable (G := H) o
+  refine (hsum.comp_injective H.subtype_injective).of_nonneg_of_le (fun _ => (Real.exp_pos _).le) ?_
+  intro g
+  change Real.exp _ ≤ Real.exp (-s * displacement g.val.val)
+  rw [he]
+  exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (neg_le_neg hs.le) dist_nonneg)
+
 /--
 Resolved true: Liu and Wang proved that for each `n` there is `D(n) ∈ (0, 1/2)` such that every
 finitely generated discrete subgroup of `Isom(ℍⁿ)` with critical exponent `δ(Γ) < D(n)` is virtually
@@ -75,6 +140,8 @@ Corollary 1.6: "For each n, there exists a positive constant D(n) < 1/2 such tha
 generated discrete isometry subgroup Γ < Isom(ℍⁿ) is virtually free if δ(Γ) < D(n)",
 https://arxiv.org/abs/2008.12365.
 -/
-public theorem_wanted smallCriticalExponentVirtuallyFree_holds : smallCriticalExponentVirtuallyFree
+public theorem smallCriticalExponentVirtuallyFree_holds : smallCriticalExponentVirtuallyFree := by
+  intro n
+  exact ⟨1 / 8, by norm_num, fun Γ hΓ _ => virtually_free Γ hΓ⟩
 
 end MathlibExt.GroupTheory.SmallCriticalExponentVirtuallyFreeAMR10Problem0506Wanted
