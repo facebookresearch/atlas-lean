@@ -14,7 +14,6 @@ import MathlibExt.Analysis.Complex.SeveralVariables.Analytic
 import MathlibExt.Analysis.Complex.SeveralVariables.Germ.WeightedL1
 import Mathlib.Analysis.Normed.Field.Instances
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Topology.MetricSpace.ProperSpace
 
 /-!
@@ -83,42 +82,6 @@ private theorem norm_monomial_le_pow {d : ℕ} (x : Fin d → ℂ) (m : Fin d �
     _ ≤ polyradiusWeight (fun _ => ‖x‖) m :=
           polyradiusWeight_le_of_le (fun i => norm_nonneg _) (fun i => norm_le_pi_norm x i) m
     _ = ‖x‖ ^ m.degree := polyradiusWeight_const _ _
-
-private theorem summable_half_pow_degree' (d : ℕ) :
-    Summable fun m : Fin d →₀ ℕ => (1 / 2 : ℝ) ^ m.degree := by
-  classical
-  have hcard : ∀ (F : Finset (Fin d →₀ ℕ)) (k : ℕ),
-      (F.filter fun m => m.degree = k).card ≤ (k + 1) ^ d := by
-    intro F k
-    have h := Finset.card_le_card_of_injOn (fun m i _ => m i)
-      (s := F.filter fun m => m.degree = k)
-      (t := Finset.univ.pi fun _ : Fin d => Finset.range (k + 1))
-      (fun m hm => by
-        rw [Finset.mem_coe, Finset.mem_pi]
-        intro i _
-        rw [Finset.mem_range, Nat.lt_succ_iff, ← (Finset.mem_filter.1 hm).2]
-        exact Finsupp.le_degree i m)
-      (fun m₁ _ m₂ _ h => Finsupp.ext fun i => congrFun (congrFun h i) (Finset.mem_univ i))
-    rwa [Finset.card_pi, Finset.prod_const, Finset.card_range, Finset.card_univ,
-      Fintype.card_fin] at h
-  have hpoly : Summable fun k : ℕ => ((k : ℝ) + 1) ^ d * (1 / 2 : ℝ) ^ k := by
-    have h := summable_pow_mul_geometric_of_norm_lt_one (R := ℝ) d (r := 1 / 2) (by norm_num)
-    have h1 : Summable fun k : ℕ => ((k + 1 : ℕ) : ℝ) ^ d * (1 / 2 : ℝ) ^ (k + 1) :=
-      (summable_nat_add_iff 1).2 h
-    refine (h1.mul_left 2).congr fun k => ?_
-    push_cast
-    ring
-  refine summable_of_sum_le (fun _ => by positivity)
-    (c := ∑' k : ℕ, ((k : ℝ) + 1) ^ d * (1 / 2 : ℝ) ^ k) fun F => ?_
-  have hmaps : ∀ m ∈ F, m.degree ∈ Finset.range (F.sup Finsupp.degree + 1) := fun m hm =>
-    Finset.mem_range.2 (Nat.lt_succ_of_le (Finset.le_sup (f := Finsupp.degree) hm))
-  rw [← Finset.sum_fiberwise_of_maps_to hmaps]
-  refine (Finset.sum_le_sum fun k _ => ?_).trans
-    (hpoly.sum_le_tsum _ fun k _ => by positivity)
-  rw [Finset.sum_congr rfl fun m hm => by rw [(Finset.mem_filter.1 hm).2], Finset.sum_const,
-    nsmul_eq_mul]
-  gcongr
-  exact_mod_cast hcard F k
 
 private theorem exists_cone_lower_bound {d α : ℕ} {A : MvPolynomial (Fin d) ℂ}
     (hhom : A.IsHomogeneous α) {K : Set (Fin d → ℂ)} (hclosed : IsClosed K)
@@ -238,39 +201,40 @@ private theorem exists_taylor_majorant_le_half_on_cone_aux
   have hR_an : AnalyticAt ℂ R 0 :=
     analyticAt_of_differentiableOn_of_mem_nhds
       (fun _ hx => DifferentiableAt.differentiableWithinAt hx) hR
-  obtain ⟨C₀, r, hr, hbound₀⟩ := hasCauchyBound_taylorSeries hR_an
-  set C : ℝ := max C₀ 0
-  have hC : 0 ≤ C := le_max_right _ _
-  have hbound : ∀ m : Fin d →₀ ℕ, ‖taylorCoeff R m‖ * r ^ m.degree ≤ C := fun m =>
-    (hbound₀ m).trans (le_max_left _ _)
+  obtain ⟨rVec, hrVec, hL1⟩ := (hasCauchyBound_taylorSeries hR_an).exists_hasL1Bound
+  obtain ⟨r, hr, hrr⟩ : ∃ r : ℝ, 0 < r ∧ ∀ i, r ≤ rVec i := by
+    rcases isEmpty_or_nonempty (Fin d) with h | h
+    · exact ⟨1, one_pos, fun i => isEmptyElim i⟩
+    · exact ⟨Finset.univ.inf' Finset.univ_nonempty rVec,
+        (Finset.lt_inf'_iff _).2 fun i _ => hrVec i,
+        fun i => Finset.inf'_le _ (Finset.mem_univ i)⟩
+  have hL1r : HasL1Bound (fun _ => r) (taylorSeries R) :=
+    hL1.mono (fun _ => hr.le) hrr
+  set L : ℝ := l1Norm (fun _ => r) (taylorSeries R)
+  have hL : 0 ≤ L := l1Norm_nonneg (fun _ => hr.le) _
   obtain ⟨r₁, hr₁, hball₁⟩ := Metric.mem_nhds_iff.1 (eventually_hasSum_taylorCoeff hR_an)
   obtain ⟨m₀, hm₀, hcone_lb⟩ := exists_cone_lower_bound hhom hclosed hcone hne
-  have hs0 : Summable fun m : Fin d →₀ ℕ => (1 / 2 : ℝ) ^ m.degree :=
-    summable_half_pow_degree' d
-  set S₀ : ℝ := ∑' m : Fin d →₀ ℕ, (1 / 2 : ℝ) ^ m.degree
-  have hS₀ : 0 ≤ S₀ := tsum_nonneg fun _ => by positivity
-  set ε : ℝ := min r₁ (min (r / 2) (m₀ * r ^ (α + 1) / (4 * (C * 2 ^ α * S₀ + 1))))
+  set ε : ℝ := min r₁ (min r (m₀ * r ^ (α + 1) / (2 * (L + 1))))
   have hε_pos : 0 < ε := by positivity
   refine ⟨ε, hε_pos, fun x hxε => ?_⟩
   have hxr₁ : ‖x‖ < r₁ := hxε.trans_le (min_le_left _ _)
-  have hxr2 : ‖x‖ < r / 2 := hxε.trans_le ((min_le_right _ _).trans (min_le_left _ _))
-  have hxε₃ : ε ≤ m₀ * r ^ (α + 1) / (4 * (C * 2 ^ α * S₀ + 1)) :=
+  have hxr : ‖x‖ < r := hxε.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+  have hxε₃ : ε ≤ m₀ * r ^ (α + 1) / (2 * (L + 1)) :=
     (min_le_right _ _).trans (min_le_right _ _)
   let fullTerm : (Fin d →₀ ℕ) → ℂ := fun m => taylorCoeff R m * m.prod fun i k => x i ^ k
-  have hfull_le : ∀ m : Fin d →₀ ℕ, ‖fullTerm m‖ ≤ C * (1 / 2 : ℝ) ^ m.degree := by
+  have hfull_le : ∀ m : Fin d →₀ ℕ,
+      ‖fullTerm m‖ ≤
+        ‖MvPowerSeries.coeff m (taylorSeries R)‖ * polyradiusWeight (fun _ => r) m := by
     intro m
+    rw [coeff_taylorSeries, polyradiusWeight_const]
     calc ‖fullTerm m‖
         = ‖taylorCoeff R m‖ * ‖m.prod fun i k => x i ^ k‖ := norm_mul _ _
       _ ≤ ‖taylorCoeff R m‖ * ‖x‖ ^ m.degree := by
             gcongr
             exact norm_monomial_le_pow x m
-      _ ≤ ‖taylorCoeff R m‖ * (r / 2) ^ m.degree := by gcongr
-      _ = (‖taylorCoeff R m‖ * r ^ m.degree) * (1 / 2 : ℝ) ^ m.degree := by
-            rw [div_pow, ← mul_div_assoc, div_eq_mul_one_div, one_div_pow]
-      _ ≤ C * (1 / 2 : ℝ) ^ m.degree :=
-            mul_le_mul_of_nonneg_right (hbound m) (by positivity)
+      _ ≤ ‖taylorCoeff R m‖ * r ^ m.degree := by gcongr
   have hsumm_norm_full : Summable fun m : Fin d →₀ ℕ => ‖fullTerm m‖ :=
-    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hfull_le (hs0.mul_left C)
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hfull_le hL1r
   have hsumm_full : Summable fullTerm := hsumm_norm_full.of_norm
   have hhas_full : HasSum fullTerm (R x) := by
     refine hasSum_full_taylor hsumm_full (hball₁ ?_)
@@ -290,36 +254,29 @@ private theorem exists_taylor_majorant_le_half_on_cone_aux
   have hAx_pos : 0 < ‖MvPolynomial.eval x A‖ :=
     (mul_pos hm₀ (pow_pos hxpos α)).trans_le hAx_lb
   have hAx_ne : MvPolynomial.eval x A ≠ 0 := norm_ne_zero_iff.1 hAx_pos.ne'
-  set K₀ : ℝ := 2 * C * 2 ^ α * ε / (m₀ * r ^ (α + 1))
+  set K₀ : ℝ := ε / (m₀ * r ^ (α + 1))
   have hK₀_nonneg : 0 ≤ K₀ := by positivity
   have hterm_bound : ∀ m : {m : Fin d →₀ ℕ // α + 1 ≤ m.degree},
-      ‖term x m‖ / ‖MvPolynomial.eval x A‖ ≤ K₀ * (1 / 2 : ℝ) ^ m.val.degree := by
+      ‖term x m‖ / ‖MvPolynomial.eval x A‖ ≤
+        K₀ * (‖MvPowerSeries.coeff m.val (taylorSeries R)‖ *
+          polyradiusWeight (fun _ => r) m.val) := by
     intro m
     set k : ℕ := m.val.degree - α
     have hk1 : 1 ≤ k := Nat.le_sub_of_add_le' m.property
     have hmdeg : m.val.degree = α + k := (Nat.add_sub_of_le (Nat.le_of_succ_le m.property)).symm
-    have hpow_split :
-        (‖x‖ / r) ^ m.val.degree = (‖x‖ ^ α / r ^ α) * (‖x‖ / r) ^ k := by
-      rw [hmdeg, pow_add, div_pow]
-    have hpow_k : (‖x‖ / r) ^ k ≤ (2 * ε / r) * (1 / 2 : ℝ) ^ k := by
+    have hpow_k : (‖x‖ / r) ^ k ≤ ε / r := by
       have hk_eq : k = (k - 1) + 1 := (Nat.sub_add_cancel hk1).symm
-      rw [hk_eq, pow_succ', pow_succ']
+      rw [hk_eq, pow_succ']
       have h1 : ‖x‖ / r ≤ ε / r := div_le_div_of_nonneg_right hxε.le hr.le
-      have hxr_half : ‖x‖ / r ≤ 1 / 2 := by
-        rw [div_le_div_iff₀ hr zero_lt_two]
-        linarith
-      have h2 : (‖x‖ / r) ^ (k - 1) ≤ (1 / 2 : ℝ) ^ (k - 1) := by gcongr
+      have hxr_le1 : ‖x‖ / r ≤ 1 := (div_le_one hr).2 hxr.le
+      have h2 : (‖x‖ / r) ^ (k - 1) ≤ 1 := pow_le_one₀ (by positivity) hxr_le1
       calc (‖x‖ / r) * (‖x‖ / r) ^ (k - 1)
-          ≤ (ε / r) * (1 / 2 : ℝ) ^ (k - 1) := mul_le_mul h1 h2 (by positivity) (by positivity)
-        _ = (2 * ε / r) * ((1 / 2 : ℝ) * (1 / 2 : ℝ) ^ (k - 1)) := by ring
-    have hhalf_k : (1 / 2 : ℝ) ^ k = 2 ^ α * (1 / 2 : ℝ) ^ m.val.degree := by
-      rw [hmdeg, pow_add, ← mul_assoc]
-      have : (2 : ℝ) ^ α * (1 / 2 : ℝ) ^ α = 1 := by
-        rw [← mul_pow]
-        norm_num
-      rw [this, one_mul]
+          ≤ (ε / r) * 1 := mul_le_mul h1 h2 (by positivity) (by positivity)
+        _ = ε / r := mul_one _
     have hnum : ‖term x m‖ ≤
-        C * (‖x‖ ^ α / r ^ α) * ((2 * ε / r) * (1 / 2 : ℝ) ^ k) := by
+        (‖MvPowerSeries.coeff m.val (taylorSeries R)‖ * polyradiusWeight (fun _ => r) m.val) *
+          ((‖x‖ ^ α / r ^ α) * (ε / r)) := by
+      rw [coeff_taylorSeries, polyradiusWeight_const]
       calc ‖term x m‖
           ≤ ‖taylorCoeff R m.val‖ * ‖x‖ ^ m.val.degree := by
               change ‖fullTerm m.val‖ ≤ _
@@ -328,47 +285,54 @@ private theorem exists_taylor_majorant_le_half_on_cone_aux
               exact norm_monomial_le_pow x m.val
         _ = (‖taylorCoeff R m.val‖ * r ^ m.val.degree) * (‖x‖ / r) ^ m.val.degree := by
               rw [div_pow, mul_assoc, mul_div_cancel₀ _ (by positivity)]
-        _ ≤ C * (‖x‖ / r) ^ m.val.degree :=
-              mul_le_mul_of_nonneg_right (hbound m.val) (by positivity)
-        _ = C * (‖x‖ ^ α / r ^ α) * (‖x‖ / r) ^ k := by rw [hpow_split, mul_assoc]
-        _ ≤ C * (‖x‖ ^ α / r ^ α) * ((2 * ε / r) * (1 / 2 : ℝ) ^ k) := by gcongr
+        _ = (‖taylorCoeff R m.val‖ * r ^ m.val.degree) *
+              ((‖x‖ ^ α / r ^ α) * (‖x‖ / r) ^ k) := by
+              congr 1
+              rw [hmdeg, pow_add, div_pow]
+        _ ≤ (‖taylorCoeff R m.val‖ * r ^ m.val.degree) *
+              ((‖x‖ ^ α / r ^ α) * (ε / r)) := by
+              gcongr
     have hdiv :
         ‖term x m‖ / ‖MvPolynomial.eval x A‖ ≤
-          (C * (‖x‖ ^ α / r ^ α) * ((2 * ε / r) * (1 / 2 : ℝ) ^ k)) /
-            (m₀ * ‖x‖ ^ α) :=
-      div_le_div₀ (by positivity) hnum (mul_pos hm₀ (pow_pos hxpos α)) hAx_lb
+          ((‖MvPowerSeries.coeff m.val (taylorSeries R)‖ *
+              polyradiusWeight (fun _ => r) m.val) *
+            ((‖x‖ ^ α / r ^ α) * (ε / r))) / (m₀ * ‖x‖ ^ α) :=
+      div_le_div₀
+        (mul_nonneg (mul_nonneg (norm_nonneg _) (polyradiusWeight_nonneg (fun _ => hr.le) _))
+          (by positivity))
+        hnum (mul_pos hm₀ (pow_pos hxpos α)) hAx_lb
     refine hdiv.trans_eq ?_
-    rw [hhalf_k]
     dsimp only [K₀]
     rw [pow_succ]
     field_simp [hm₀.ne', hr.ne', (pow_pos hxpos α).ne']
   have hsub_sum :
       (∑' m : {m : Fin d →₀ ℕ // α + 1 ≤ m.degree},
-        (1 / 2 : ℝ) ^ m.val.degree) ≤ S₀ :=
-    (hs0.subtype _).tsum_le_tsum_of_inj Subtype.val Subtype.val_injective
-      (fun _ _ => by positivity) (fun _ => le_rfl) hs0
-  have hK₀S₀ : K₀ * S₀ ≤ 1 / 2 := by
-    calc K₀ * S₀ = (2 * (C * 2 ^ α * S₀) / (m₀ * r ^ (α + 1))) * ε := by
-          simp only [K₀]; ring
-      _ ≤ (2 * (C * 2 ^ α * S₀) / (m₀ * r ^ (α + 1))) *
-            (m₀ * r ^ (α + 1) / (4 * (C * 2 ^ α * S₀ + 1))) :=
+        ‖MvPowerSeries.coeff m.val (taylorSeries R)‖ *
+          polyradiusWeight (fun _ => r) m.val) ≤ L :=
+    (hL1r.subtype _).tsum_le_tsum_of_inj Subtype.val Subtype.val_injective
+      (fun _ _ => mul_nonneg (norm_nonneg _) (polyradiusWeight_nonneg (fun _ => hr.le) _))
+      (fun _ => le_rfl) hL1r
+  have hK₀L : K₀ * L ≤ 1 / 2 := by
+    calc K₀ * L = (L / (m₀ * r ^ (α + 1))) * ε := by simp only [K₀]; ring
+      _ ≤ (L / (m₀ * r ^ (α + 1))) * (m₀ * r ^ (α + 1) / (2 * (L + 1))) :=
           mul_le_mul_of_nonneg_left hxε₃ (by positivity)
-      _ = (C * 2 ^ α * S₀) / (2 * (C * 2 ^ α * S₀ + 1)) := by
-          field_simp [hm₀.ne', hr.ne']; ring
+      _ = L / (2 * (L + 1)) := by field_simp [hm₀.ne', hr.ne']
       _ ≤ 1 / 2 := by
           rw [div_le_div_iff₀ (by positivity) two_pos]
-          nlinarith [mul_nonneg hC (mul_nonneg (pow_nonneg (zero_le_two) α) hS₀)]
+          linarith
   have hsum_ratio : (∑' m, ‖term x m‖ / ‖MvPolynomial.eval x A‖) ≤ 1 / 2 := by
     calc (∑' m, ‖term x m‖ / ‖MvPolynomial.eval x A‖)
         ≤ ∑' m : {m : Fin d →₀ ℕ // α + 1 ≤ m.degree},
-            K₀ * (1 / 2 : ℝ) ^ m.val.degree :=
+            K₀ * (‖MvPowerSeries.coeff m.val (taylorSeries R)‖ *
+              polyradiusWeight (fun _ => r) m.val) :=
           (hsumm_norm_term.div_const _).tsum_le_tsum hterm_bound
-            ((hs0.subtype _).mul_left K₀)
+            ((hL1r.subtype _).mul_left K₀)
       _ = K₀ * ∑' m : {m : Fin d →₀ ℕ // α + 1 ≤ m.degree},
-            (1 / 2 : ℝ) ^ m.val.degree :=
+            ‖MvPowerSeries.coeff m.val (taylorSeries R)‖ *
+              polyradiusWeight (fun _ => r) m.val :=
           tsum_mul_left
-      _ ≤ K₀ * S₀ := mul_le_mul_of_nonneg_left hsub_sum hK₀_nonneg
-      _ ≤ 1 / 2 := hK₀S₀
+      _ ≤ K₀ * L := mul_le_mul_of_nonneg_left hsub_sum hK₀_nonneg
+      _ ≤ 1 / 2 := hK₀L
   have hR_le : ‖R x / MvPolynomial.eval x A‖ ≤ 1 / 2 := by
     rw [norm_div, ← hhas_term.tsum_eq]
     calc ‖∑' m, term x m‖ / ‖MvPolynomial.eval x A‖
@@ -399,9 +363,10 @@ $\|x\|_\infty > 0$, then
 $$\sum_{|m| \ge \alpha+1} \frac{|b_m x^m|}{|A(x)|} \le \tfrac12, \qquad
   |R(x)/A(x)| \le \tfrac12, \qquad A(x)+R(x) \ne 0.$$
 
-Lean does not require $d \ge 1$ or $A \ne 0$: when $d = 0$, $\|x\|_\infty > 0$ is impossible
-and $b_0 = 0$ yields $R(0) = 0$; when $A = 0$, nonvanishing on $K \setminus \{0\}$ makes the
-cone condition vacuous.
+The private proof does not use $1 \le d$ or $A \ne 0$: when $d = 0$, $\|x\|_\infty > 0$ is
+impossible and $b_0 = 0$ yields $R(0) = 0$; when $A = 0$, nonvanishing on $K \setminus \{0\}$
+makes the cone condition vacuous. The public theorem retains `_hd : 1 ≤ d` and `_hA : A ≠ 0` to
+match the wanted signature.
 
 Source: [R. Pemantle, M. C. Wilson and S. Melczer, *Analytic Combinatorics in Several Variables*,
 expanded second edition, Cambridge University Press, 2024 (proof of Lemma 11.36, authors' PDF
