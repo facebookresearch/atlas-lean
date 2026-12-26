@@ -10,19 +10,17 @@ LICENSE file in the root directory of this source tree.
 # Tori cannot collapse to an interval (AimPL nnsectcurvature Problem 2.8)
 
 AimPL: Manifolds with non-negative sectional curvature (AIM workshop, September 2007, problem list
-compiled by M. Kerin), Problem 2.8 (Problem 19 of the PDF version of the list): "Can an
-`n`-dimensional torus collapse to an interval? (The answer to this question is "No", essentially
-settled at the workshop.)"
+compiled by M. Kerin), Problem 2.8 (Problem 19 of the PDF version of the list).
 -/
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.Manifold.Riemannian.Curvature
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
 public import Mathlib.Topology.MetricSpace.GromovHausdorff
+import MathlibExt.Geometry.TorusCollapse.IntervalGap
 
 @[expose] public section
 
@@ -73,17 +71,21 @@ def toriCannotCollapseToInterval : Prop :=
     ¬ Tendsto (fun i ↦ GromovHausdorff.ghDist (M i) (Set.Icc (0 : ℝ) L)) atTop (𝓝 0)
 
 /--
-Resolved true (the answer to "can an n-dimensional torus collapse to an interval?" is no): metrics
+Resolved true: metrics
 of sectional curvature `≥ -1` on the standard `n`-torus never Gromov-Hausdorff converge to an
 interval `[0, L]`. Source: AimPL, Manifolds with non-negative sectional curvature, Problem 2.8
-(Kerin's 2007 list, Problem 19), whose own note records the answer "No"; resolution: S. Zamora, Tori
-can't collapse to an interval, Electron. Res. Arch. 29 (2021), no. 4, 2637-2644, Theorem 1.7 ('Let
-g_n be a sequence of Riemannian metrics of sectional curvature ≥ -1 in the m-dimensional torus M.
-Then it cannot happen that the sequence (M, g_n) converges in the Gromov-Hausdorff sense to an
-interval [0, L]'; abstract: manifolds 'diffeomorphic to the standard m-dimensional torus', 'a closed
-interval'), https://doi.org/10.3934/era.2021005. The case n = 2 is earlier: M. G. Katz, Torus cannot
+(Kerin's 2007 list, Problem 19); resolution: S. Zamora, Tori
+can't collapse to an interval, Electron. Res. Arch. 29 (2021), no. 4, 2637-2644, Theorem 1.7,
+https://doi.org/10.3934/era.2021005. The case n = 2 is earlier: M. G. Katz, Torus cannot
 collapse to a segment, J. Geom. 111 (2020), Paper No. 13, https://doi.org/10.1007/s00022-020-0525-8.
 -/
-public theorem_wanted toriCannotCollapseToInterval_holds : toriCannotCollapseToInterval
+public theorem toriCannotCollapseToInterval_holds : toriCannotCollapseToInterval := by
+  intro n L _ hL M _ _ _ _ _ _ _ _ hT hK h
+  obtain ⟨δ, hd, hg⟩ := TorusCollapse.interval_gap n hL
+  obtain ⟨i, hi⟩ := (h.eventually (gt_mem_nhds hd)).exists
+  obtain ⟨p, hp, hs, he⟩ := hT i
+  obtain ⟨A⟩ := TorusCollapse.has_lift hp hs
+    (fun x y => (he x y).trans (TorusCollapse.shift_iff x y)) (hK i)
+  exact (hg (M i) A).not_gt hi
 
 end MathlibExt.Geometry.ToriCannotCollapseToIntervalAIMTopologyProblem232Wanted
