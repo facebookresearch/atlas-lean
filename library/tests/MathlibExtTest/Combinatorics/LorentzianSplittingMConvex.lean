@@ -284,4 +284,107 @@ private theorem multiterm_degTwo_splitting :
       have := congrArg (fun a : Fin 3 →₀ ℕ => a 1) h; simp at this
     simp [AddMonoidAlgebra.coeff_add, hd1, hd2, hd3, hd4]
 
+/-- Exercise both exchange branches in the split support `w₀ (w₁ + w₂) + (w₁ + w₂)^2`:
+from `(0,2,0)` towards `(0,0,2)` at coordinate `1`, and from `(1,1,0)` towards `(0,0,2)`
+at coordinate `0`, checking both land at `(0,1,1)` in the split output support. -/
+private theorem multiterm_degTwo_exchange :
+    ∃ g : H 3 2,
+      g.1 = X 0 * (X 1 + X 2) + (X 1 + X 2) ^ 2 ∧
+        (∃ j : Fin 3, (single (1 : Fin 3) 2 : Fin 3 →₀ ℕ) j <
+            (single (2 : Fin 3) 2 : Fin 3 →₀ ℕ) j ∧
+          (single (1 : Fin 3) 2 - single 1 1 + single j 1 : Fin 3 →₀ ℕ) =
+            single 1 1 + single 2 1 ∧
+          single (1 : Fin 3) 1 + single 2 1 ∈ g.1.support) ∧
+        (∃ j : Fin 3, (single (0 : Fin 3) 1 + single 1 1 : Fin 3 →₀ ℕ) j <
+            (single (2 : Fin 3) 2 : Fin 3 →₀ ℕ) j ∧
+          (single (0 : Fin 3) 1 + single 1 1 - single 0 1 + single j 1 : Fin 3 →₀ ℕ) =
+            single 1 1 + single 2 1 ∧
+          single (1 : Fin 3) 1 + single 2 1 ∈ g.1.support) := by
+  obtain ⟨g, hEq, hM, _, _⟩ := multiterm_degTwo_splitting
+  have hExp : g.1 =
+      monomial (single 0 1 + single 1 1) 1 + monomial (single 0 1 + single 2 1) 1 +
+        monomial (single 1 2) 1 + monomial (single 1 1 + single 2 1) 2 +
+        monomial (single 2 2) 1 := by
+    rw [hEq]
+    have h01 : (X (0 : Fin 3) * X 1 : MvPolynomial (Fin 3) ℝ) =
+        monomial (single 0 1 + single 1 1) 1 := X_mul_X_eq_monomial 0 1
+    have h02 : (X (0 : Fin 3) * X 2 : MvPolynomial (Fin 3) ℝ) =
+        monomial (single 0 1 + single 2 1) 1 := X_mul_X_eq_monomial 0 2
+    have h11 : (X (1 : Fin 3) : MvPolynomial (Fin 3) ℝ) ^ 2 = monomial (single 1 2) 1 :=
+      X_pow_eq_monomial
+    have h12 : (2 : MvPolynomial (Fin 3) ℝ) * (X 1 * X 2) =
+        monomial (single 1 1 + single 2 1) 2 := by
+      rw [show (2 : MvPolynomial (Fin 3) ℝ) = C 2 from rfl, X_mul_X_eq_monomial,
+        C_mul_monomial, mul_one]
+    have h22 : (X (2 : Fin 3) : MvPolynomial (Fin 3) ℝ) ^ 2 = monomial (single 2 2) 1 :=
+      X_pow_eq_monomial
+    calc
+      (X 0 * (X 1 + X 2) + (X 1 + X 2) ^ 2 : MvPolynomial (Fin 3) ℝ) =
+          X 0 * X 1 + X 0 * X 2 + X 1 ^ 2 + 2 * (X 1 * X 2) + X 2 ^ 2 := by ring
+      _ = _ := by rw [h01, h02, h11, h12, h22]
+  have hMem020 : single (1 : Fin 3) 2 ∈ (g.1.support : Set (Fin 3 →₀ ℕ)) := by
+    rw [Finset.mem_coe, MvPolynomial.mem_support_iff, hExp]
+    have hd1 : single (0 : Fin 3) 1 + single 1 1 ≠ single 1 2 := fun h => by
+      have := congrArg (fun a : Fin 3 →₀ ℕ => a 0) h; simp at this
+    have hd2 : single (0 : Fin 3) 1 + single 2 1 ≠ single 1 2 := fun h => by
+      have := congrArg (fun a : Fin 3 →₀ ℕ => a 0) h; simp at this
+    have hd3 : single (1 : Fin 3) 1 + single 2 1 ≠ single 1 2 := fun h => by
+      have := congrArg (fun a : Fin 3 →₀ ℕ => a 2) h; simp at this
+    have hd4 : single (2 : Fin 3) 2 ≠ single 1 2 := single_ne_of_ne (by decide) (by decide)
+    simp [AddMonoidAlgebra.coeff_add, hd1, hd2, hd3, hd4]
+  have hMem002 : single (2 : Fin 3) 2 ∈ (g.1.support : Set (Fin 3 →₀ ℕ)) := by
+    rw [Finset.mem_coe, MvPolynomial.mem_support_iff, hExp]
+    have hd1 : single (0 : Fin 3) 1 + single 1 1 ≠ single 2 2 := fun h => by
+      have := congrArg (fun a : Fin 3 →₀ ℕ => a 0) h; simp at this
+    have hd2 : single (0 : Fin 3) 1 + single 2 1 ≠ single 2 2 := fun h => by
+      have := congrArg (fun a : Fin 3 →₀ ℕ => a 0) h; simp at this
+    have hd3 : single (1 : Fin 3) 2 ≠ single 2 2 := single_ne_of_ne (by decide) (by decide)
+    have hd4 : single (1 : Fin 3) 1 + single 2 1 ≠ single 2 2 := fun h => by
+      have := congrArg (fun a : Fin 3 →₀ ℕ => a 1) h; simp at this
+    simp [AddMonoidAlgebra.coeff_add, hd1, hd2, hd3, hd4]
+  have hMem110 : single (0 : Fin 3) 1 + single 1 1 ∈ (g.1.support : Set (Fin 3 →₀ ℕ)) := by
+    rw [Finset.mem_coe, MvPolynomial.mem_support_iff, hExp]
+    have hd1 : single (0 : Fin 3) 1 + single 2 1 ≠ single 0 1 + single 1 1 := fun h => by
+      have := congrArg (fun a : Fin 3 →₀ ℕ => a 2) h; simp at this
+    have hd2 : single (1 : Fin 3) 2 ≠ single 0 1 + single 1 1 := fun h => by
+      have := congrArg (fun a : Fin 3 →₀ ℕ => a 0) h; simp at this
+    have hd3 : single (1 : Fin 3) 1 + single 2 1 ≠ single 0 1 + single 1 1 := fun h => by
+      have := congrArg (fun a : Fin 3 →₀ ℕ => a 0) h; simp at this
+    have hd4 : single (2 : Fin 3) 2 ≠ single 0 1 + single 1 1 := fun h => by
+      have := congrArg (fun a : Fin 3 →₀ ℕ => a 0) h; simp at this
+    simp [AddMonoidAlgebra.coeff_add, hd1, hd2, hd3, hd4]
+  obtain ⟨j₁, hj₁_lt, hj₁_mem⟩ :=
+    hM.1 (single 1 2) hMem020 (single 2 2) hMem002 1 (by simp)
+  have hj₁_eq : j₁ = 2 := by
+    fin_cases j₁
+    · simp at hj₁_lt
+    · simp at hj₁_lt
+    · rfl
+  have hVec₁ : single (1 : Fin 3) 2 - single 1 1 + single j₁ 1 = single 1 1 + single 2 1 := by
+    subst hj₁_eq
+    ext k
+    fin_cases k <;> simp
+  obtain ⟨j₂, hj₂_lt, hj₂_mem⟩ :=
+    hM.1 (single 0 1 + single 1 1) hMem110 (single 2 2) hMem002 0 (by simp)
+  have hj₂_eq : j₂ = 2 := by
+    fin_cases j₂
+    · simp at hj₂_lt
+    · simp at hj₂_lt
+    · rfl
+  have hVec₂ :
+      single (0 : Fin 3) 1 + single 1 1 - single 0 1 + single j₂ 1 =
+        single 1 1 + single 2 1 := by
+    subst hj₂_eq
+    ext k
+    fin_cases k <;> simp
+  have hSupp₁ : single (1 : Fin 3) 1 + single 2 1 ∈ g.1.support := by
+    rw [← hVec₁]
+    exact hj₁_mem
+  have hSupp₂ : single (1 : Fin 3) 1 + single 2 1 ∈ g.1.support := by
+    rw [← hVec₂]
+    exact hj₂_mem
+  exact ⟨g, hEq,
+    ⟨j₁, hj₁_lt, hVec₁, hSupp₁⟩,
+    ⟨j₂, hj₂_lt, hVec₂, hSupp₂⟩⟩
+
 end MathlibExtTest.Combinatorics.LorentzianSplittingMConvex

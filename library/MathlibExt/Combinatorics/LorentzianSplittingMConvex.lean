@@ -44,19 +44,20 @@ private lemma splitProj_castSucc (m : ℕ) (i : Fin (m + 1)) :
     splitProj m i.castSucc = i :=
   Fin.lastCases_castSucc i
 
+private lemma mapDomain_apply_eq_sum {ι κ : Type*} [Fintype ι] [DecidableEq κ]
+    (f : ι → κ) (a : ι →₀ ℕ) (k : κ) :
+    a.mapDomain f k = ∑ i : ι, if f i = k then a i else 0 := by
+  rw [Finsupp.mapDomain_apply, Finsupp.sum_of_support_subset _ (Finset.subset_univ _) _]
+  · simp [Finsupp.single_apply]
+  · simp
+
 private lemma mapDomain_splitProj_apply {m : ℕ} (γ : Fin (m + 2) →₀ ℕ) :
     (γ.mapDomain (splitProj m)) (Fin.last m) =
         γ (Fin.last m).castSucc + γ (Fin.last (m + 1)) ∧
       ∀ i : Fin m, (γ.mapDomain (splitProj m)) i.castSucc = γ i.castSucc.castSucc := by
   classical
-  have hApply : ∀ x : Fin (m + 1),
-      γ.mapDomain (splitProj m) x =
-        ∑ j : Fin (m + 2), if splitProj m j = x then γ j else 0 := fun x => by
-    rw [Finsupp.mapDomain_apply, Finsupp.sum_of_support_subset _ (Finset.subset_univ _) _]
-    · simp [Finsupp.single_apply]
-    · simp
   constructor
-  · rw [hApply, Fin.sum_univ_castSucc, splitProj_last, Fin.sum_univ_castSucc]
+  · rw [mapDomain_apply_eq_sum, Fin.sum_univ_castSucc, splitProj_last, Fin.sum_univ_castSucc]
     simp only [splitProj_castSucc, ↓reduceIte]
     have hInit :
         ∑ i : Fin m, (if i.castSucc = Fin.last m then γ i.castSucc.castSucc else 0) = 0 := by
@@ -64,7 +65,7 @@ private lemma mapDomain_splitProj_apply {m : ℕ} (γ : Fin (m + 2) →₀ ℕ) 
       simp [(Fin.castSucc_lt_last i).ne]
     rw [hInit, zero_add]
   · intro i₀
-    rw [hApply, Fin.sum_univ_castSucc, splitProj_last, Fin.sum_univ_castSucc]
+    rw [mapDomain_apply_eq_sum, Fin.sum_univ_castSucc, splitProj_last, Fin.sum_univ_castSucc]
     simp only [splitProj_castSucc]
     have hNe₁ : Fin.last m ≠ i₀.castSucc := (Fin.castSucc_lt_last i₀).ne.symm
     simp only [hNe₁, ↓reduceIte, add_zero]
@@ -86,16 +87,8 @@ private lemma splitVec_apply {m : ℕ} (α : Fin (m + 1) →₀ ℕ) (k : ℕ) :
       splitVec m α k (Fin.last m).castSucc = α (Fin.last m) - k ∧
       ∀ i : Fin m, splitVec m α k i.castSucc.castSucc = α i.castSucc := by
   classical
-  have hSum : ∀ (s : Finset (Fin m)) (j : Fin (m + 2)),
-      (∑ i ∈ s, Finsupp.single i.castSucc.castSucc (α i.castSucc)) j =
-        ∑ i ∈ s, Finsupp.single i.castSucc.castSucc (α i.castSucc) j := by
-    intro s j
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert a s ha ih =>
-      simp only [Finset.sum_insert ha, Finsupp.coe_add, Pi.add_apply, ih]
   refine ⟨?_, ?_, ?_⟩
-  · simp only [splitVec, Finsupp.coe_add, Pi.add_apply, hSum Finset.univ]
+  · simp only [splitVec, Finsupp.coe_add, Pi.add_apply, Finsupp.finsetSum_apply]
     have h0 :
         ∑ i : Fin m, Finsupp.single i.castSucc.castSucc (α i.castSucc) (Fin.last (m + 1)) =
           0 := by
@@ -108,7 +101,7 @@ private lemma splitVec_apply {m : ℕ} (α : Fin (m + 1) →₀ ℕ) (k : ℕ) :
       Finsupp.single_eq_of_ne (by simp [Fin.ext_iff])
     rw [h0, h1]
     simp
-  · simp only [splitVec, Finsupp.coe_add, Pi.add_apply, hSum Finset.univ]
+  · simp only [splitVec, Finsupp.coe_add, Pi.add_apply, Finsupp.finsetSum_apply]
     have h0 :
         ∑ i : Fin m, Finsupp.single i.castSucc.castSucc (α i.castSucc) (Fin.last m).castSucc =
           0 := by
@@ -121,7 +114,7 @@ private lemma splitVec_apply {m : ℕ} (α : Fin (m + 1) →₀ ℕ) (k : ℕ) :
     rw [h0, h1]
     simp
   · intro i₀
-    simp only [splitVec, Finsupp.coe_add, Pi.add_apply, hSum Finset.univ]
+    simp only [splitVec, Finsupp.coe_add, Pi.add_apply, Finsupp.finsetSum_apply]
     have h0 :
         ∑ i : Fin m, Finsupp.single i.castSucc.castSucc (α i.castSucc) i₀.castSucc.castSucc =
           α i₀.castSucc := by
@@ -174,17 +167,7 @@ private lemma splitVec_eq_iff {m : ℕ} {α : Fin (m + 1) →₀ ℕ} {k : ℕ}
 private lemma prod_castSucc_X_pow (m : ℕ) (α : Fin (m + 1) →₀ ℕ) :
     (∏ i : Fin m, (X i.castSucc.castSucc : MvPolynomial (Fin (m + 2)) ℝ) ^ α i.castSucc) =
       monomial (∑ i : Fin m, Finsupp.single i.castSucc.castSucc (α i.castSucc)) 1 := by
-  classical
-  have hAux : ∀ s : Finset (Fin m),
-      (∏ i ∈ s, (X i.castSucc.castSucc : MvPolynomial (Fin (m + 2)) ℝ) ^ α i.castSucc) =
-        monomial (∑ i ∈ s, Finsupp.single i.castSucc.castSucc (α i.castSucc)) 1 := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert a s ha ih =>
-      rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, X_pow_eq_monomial,
-        monomial_mul_monomial, one_mul]
-  exact hAux Finset.univ
+  simp_rw [X_pow_eq_monomial, ← monomial_sum_one]
 
 private lemma bind₁_monomial_splitting (m : ℕ) (α : Fin (m + 1) →₀ ℕ) (c : ℝ) :
     bind₁ (splitMap m) (monomial α c) =
@@ -266,13 +249,6 @@ private lemma coeff_splitting (m : ℕ) (p : MvPolynomial (Fin (m + 1)) ℝ)
   simp_rw [coeff_splitting_monomial]
   rw [← Finset.mul_sum, ← coeff_sum, ← p.as_sum]
 
-private lemma mapDomain_apply_splitProj {ι κ : Type*} [Fintype ι] [DecidableEq κ]
-    (f : ι → κ) (a : ι →₀ ℕ) (k : κ) :
-    a.mapDomain f k = ∑ i : ι, if f i = k then a i else 0 := by
-  rw [Finsupp.mapDomain_apply, Finsupp.sum_of_support_subset _ (Finset.subset_univ _) _]
-  · simp [Finsupp.single_apply]
-  · simp
-
 private lemma mapDomain_exchange {ι κ : Type*} (f : ι → κ) (a : ι →₀ ℕ)
     {i j : ι} (hi : 0 < a i) :
     (a - Finsupp.single i 1 + Finsupp.single j 1).mapDomain f =
@@ -294,7 +270,7 @@ private lemma isMConvex_preimage_mapDomain {ι κ : Type*} [Finite ι] (f : ι �
       (hstrict : a.mapDomain f k < b.mapDomain f k ∨ f i = k) :
       ∃ j, f j = k ∧ a j < b j := by
     by_contra! h
-    simp only [mapDomain_apply_splitProj] at hk hstrict
+    simp only [mapDomain_apply_eq_sum] at hk hstrict
     have le : ∀ t : ι, (if f t = k then b t else 0) ≤ (if f t = k then a t else 0) := by
       intro t
       by_cases ht : f t = k
