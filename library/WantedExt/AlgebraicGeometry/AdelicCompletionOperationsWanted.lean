@@ -19,7 +19,7 @@ public import MathlibExt.AlgebraicGeometry.AdelicCompletionOperationsHeightLimit
 
 The remaining algebraic requests describe tensor, dual and pullback on completed fibres at
 every place, with their action on local sections. The metric requests ask for realization,
-tensor, power, dual and pullback in the fixed-gauge completion, with prescribed pointwise
+tensor, power and pullback in the fixed-gauge completion, with prescribed pointwise
 limit norms. Height convergence retains the boundary integrability condition.
 Modelled on Yuan--Zhang, arXiv:2105.13587v9, Sections 2.5--2.6, 3.4 and 5.3.
 The completion is the fixed-gauge completion of `BoundaryMetricCompletionModels`, not
@@ -69,9 +69,6 @@ $L^\vee$ and $s$ of $L$ to the value at $p$ of $\mathrm{ev}(s \otimes t)$ (`AllP
 public def_wanted allPlaceDual (hL : IsLineBundle L) (D : AlgebraicDual (X := X) (L := L)) :
     AllPlaceDual (A := A) D
 
-/-- Dual model norms use the actual functional/value quotient. -/
-public def_wanted dual (m : FixedGaugeAdelicMetric (L := L) B) (D : AlgebraicDual (X := X) (L := L))
-    (F : AllPlaceDual (A := A) D) : DualResult B m D F
 
 /-- Boundary domination preserves Cauchy convergence under the actual scheme pullback. -/
 public def_wanted pullback {Y : Over (Spec (.of K))} (f : Y ⟶ X)

@@ -138,6 +138,28 @@ private lemma pairing_natural {T T' : S.Modules} (f : T ⟶ T')
   rw [adj.homEquiv_naturality_left]
   exact PresheafOfModules.curry_naturality_left _ _
 
+/-- Every line bundle `P` on a scheme has a line bundle `N` and a pairing of `P` and `N` with values
+in the structure sheaf such that every local frame of `P` pairs to `1` with some section of `N` on
+the same open. -/
+public theorem exists_dualPairing {P : S.Modules} (hP : IsLineBundle P) :
+    ∃ (N : S.Modules) (_ : IsLineBundle N)
+      (b : CurvePositivity.moduleTensor S P N ⟶ structureModule S),
+        ∀ (U : S.Opens) (s : Γ(P, U)), IsFrameOn s U → ∃ t : Γ(N, U),
+          b.app U (MetrizedFibrePowerModels.tensorSectionAt P N U s t) = (1 : Γ(S, U)) := by
+  let N := dualSheaf P
+  let α : P.val ⊗ N.val ⟶ (structureModule S).val := PresheafOfModules.uncurry (𝟙 N.val)
+  let e := (NativeTensorComparisons.moduleAdjunction S).homEquiv
+    ((forgetModules S).obj P ⊗ (forgetModules S).obj N) (structureModule S)
+  refine ⟨N, dual_isLine hP, e.symm α, fun U s hs ↦ ⟨dualFrame hs, ?_⟩⟩
+  have hα := e.apply_symm_apply α
+  rw [Adjunction.homEquiv_unit] at hα
+  refine (congrArg (fun φ : P.val ⊗ N.val ⟶ (structureModule S).val ↦
+    φ.app (op U) (s ⊗ₜ dualFrame hs)) hα).trans ?_
+  have hs' : (1 : Γ(S, U)) • P.presheaf.map (homOfLE le_rfl).op s = s := by
+    rw [one_smul]
+    exact congrArg (fun φ ↦ φ s) (P.presheaf.map_id (op U))
+  exact (congrArg (coord hs le_rfl) hs'.symm).trans (coord_smul_frame hs le_rfl 1)
+
 /-- The actual algebraic dual is fixed by full module-sheaf evaluation. It needs no norm on `K`. -/
 public def lineDual (K : Type) [Field K] (X : Over (Spec (.of K))) (L : X.left.Modules)
     (hL : IsLineBundle L) : DualLine K X L where
