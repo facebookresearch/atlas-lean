@@ -6,19 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# A Ramsey-Turán problem for `K₄` (Erdős Problem 615)
-
-Erdős Problem 615 (Erdős, Hajnal, Simonovits, Sós and Szemerédi): does there exist some constant `c
-> 0` such that if `G` is a graph with `n` vertices and at least `(1/8 - c) n²` edges then `G` must
-contain either a `K₄` or an independent set on at least `n / log n` vertices?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+import MathlibExt.GraphTheory.AntipodalGrid.TwoGridGraph
+import MathlibExt.GraphTheory.AntipodalGrid.GridParameters
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+
+open MathlibExt.GraphTheory.AntipodalGrid
+
+/-!
+# Ramsey–Turán graphs from finite grids
+
+We give counterexamples for arbitrarily large orders, as needed to refute the eventual
+claim. We do not formalize the stronger asymptotic result cited in the statement.
+-/
 
 @[expose] public section
 
@@ -53,6 +57,19 @@ Y. Zhao, The critical window for the classical Ramsey-Turán problem, Combinator
 erdosproblems.com/615: the answer is no; rt(n; 4, n e^{-f(n)}) ≥ (1/8 - o(1)) n² whenever f(n) =
 o(√(log n / log log n)), https://www.erdosproblems.com/615.
 -/
-public theorem_wanted ramseyTuranKFourLogIndependence_refuted : ¬ ramseyTuranKFourLogIndependence
+public theorem ramseyTuranKFourLogIndependence_refuted : ¬ ramseyTuranKFourLogIndependence := by
+  rintro ⟨c, hc, h⟩
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 h
+  obtain ⟨t, d, ht, hd, hbig, hsize, hgap, hr⟩ := grid_parameters hc N
+  obtain ⟨n, hn, hn', G, hfree, hi, he⟩ := two_grid (by omega : 0 < t) hd hr
+  have he' : (1 / 8 - c) * (n : ℝ) ^ 2 ≤ G.edgeSet.ncard := by
+    have h₁ : (↑(t - 3) : ℝ) * (n : ℝ) ^ 2 ≤ 8 * (t : ℝ) * G.edgeSet.ncard := by
+      exact_mod_cast he
+    rw [Nat.cast_sub ht, Nat.cast_ofNat] at h₁
+    have ht' : 0 < t := by omega
+    apply le_of_mul_le_mul_left _ (by positivity : 0 < 8 * (t : ℝ))
+    linarith only [h₁, mul_le_mul_of_nonneg_right hgap (sq_nonneg (n : ℝ))]
+  exact (below_log hbig hn hn' hi).not_ge ((hN n (hsize.trans hn) G he').resolve_left
+    (not_not.mpr hfree))
 
 end MathlibExt.GraphTheory.RamseyTuranKFourErdosProblem615Wanted
