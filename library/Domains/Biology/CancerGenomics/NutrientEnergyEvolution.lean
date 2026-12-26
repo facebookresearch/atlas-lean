@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Domains.Biology.CancerGenomics.NonlocalCahnHilliardNutrient
+public import Domains.Biology.CancerGenomics.NutrientEnergyEvolution.Stability
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Well-posedness of the nonlocal Cahn–Hilliard–nutrient tumour model
@@ -30,6 +30,10 @@ the uniqueness of weak solutions that it gives.
 -/
 
 open MeasureTheory Set
+open Domains.Biology.CancerGenomics.NutrientEnergyEvolution
+open Domains.Biology.CancerGenomics.NutrientEnergyEvolution.Kernel
+open Domains.Biology.CancerGenomics.NutrientEnergyEvolution.LowerBound
+open Domains.Biology.CancerGenomics.NutrientEnergyEvolution.Uniform
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open Domains.Biology.CancerGenomics.NonlocalCahnHilliardNutrient
 
@@ -37,6 +41,8 @@ open Domains.Biology.CancerGenomics.NonlocalCahnHilliardNutrient
 
 namespace WantedExt.Biology.CancerGenomics.NonlocalCahnHilliardNutrientWanted
 
+set_option maxHeartbeats 950000 in
+-- The three clauses transport the graph and energy conclusions to spatial representatives.
 /-- **Well-posedness of weak solutions of the nonlocal Cahn–Hilliard–nutrient tumour model**
 (Frigeri, Lam and Rocca, Theorems 2.1 and 2.2). Let `p` be the data of the model (`Params`), with
 domain `Ω` a bounded connected `C²` domain of `ℝ³` (`IsBoundedC2Domain`), constants `A > 0`,
@@ -75,7 +81,7 @@ the chemical potential and `S` for the source term of a weak solution (`Params.I
 Source: S. Frigeri, K. F. Lam and E. Rocca, arXiv:1703.03553v1, Section 2.1, Theorem 2.1 (energy
 inequality (2.3), energy (2.4)) under Assumption 2.1 (A1)–(A8) and Theorem 2.2 (estimates (2.5)
 and (2.6)) under (A3), Assumption 2.2 (B1)–(B3) and (A8). -/
-theorem_wanted weakSolutions_wellPosed (p : Params) (T : ℝ) (hT : 0 < T)
+theorem weakSolutions_wellPosed (p : Params) (T : ℝ) (hT : 0 < T)
     (hΩ : IsBoundedC2Domain p.Ω) (hA : 0 < p.A) (hB : 0 < p.B) (hχ : 0 ≤ p.χ) :
     (∀ q : ℝ, p.ExistenceHypotheses q → ∀ φ₀ σ₀ : E 3 → ℝ, p.IsAdmissibleInitialData φ₀ σ₀ →
       ∃ (φ σ : ℝ → E 3 → ℝ) (Dφ Dσ Dμ : Fin 3 → ℝ → E 3 → ℝ),
@@ -115,6 +121,70 @@ theorem_wanted weakSolutions_wellPosed (p : Params) (T : ℝ) (hT : 0 < T)
         p.IsAdmissibleInitialData φ₀ σ₀ →
         p.IsWeakSolution T φ₀ σ₀ φ₁ σ₁ Dφ₁ Dσ₁ Dμ₁ →
         p.IsWeakSolution T φ₀ σ₀ φ₂ σ₂ Dφ₂ Dσ₂ Dμ₂ →
-        ∀ t ∈ Icc 0 T, φ₁ t =ᵐ[volume.restrict p.Ω] φ₂ t ∧ σ₁ t =ᵐ[volume.restrict p.Ω] σ₂ t)
+        ∀ t ∈ Icc 0 T, φ₁ t =ᵐ[volume.restrict p.Ω] φ₂ t ∧ σ₁ t =ᵐ[volume.restrict p.Ω] σ₂ t) := by
+  -- The estimates use absolute values of the coupling and hold for either sign.
+  have _hχ := hχ
+  constructor
+  · intro q hq f g hfg
+    obtain ⟨m⟩ := exists_model hΩ hA hB hq.kernel hq.convexity
+    let z := pair (hfg.1.toLp f) (hfg.2.2.toLp g)
+    have hf : ⇑(coord p.Ω 0 z) =ᵐ[volume.restrict p.Ω] f := by
+      filter_upwards [coord_ae 0 z, pair_ae (hfg.1.toLp f) (hfg.2.2.toLp g), hfg.1.coeFn_toLp]
+        with x hx hp he
+      exact hx.trans (hp.1.trans he)
+    have hg : ⇑(coord p.Ω 1 z) =ᵐ[volume.restrict p.Ω] g := by
+      filter_upwards [coord_ae 1 z, pair_ae (hfg.1.toLp f) (hfg.2.2.toLp g), hfg.2.2.coeFn_toLp]
+        with x hx hp he
+      exact hx.trans (hp.2.trans he)
+    have hz := (m.energy_eq z hf hg).1.2 hfg.2.1
+    obtain ⟨F⟩ := family m hq hT z hz
+    obtain ⟨e⟩ := evolution F hq hT
+    obtain ⟨h⟩ := fluxes e hq
+    let dφ := fun i t x => project (derivative p.Ω 0 i) e.Z (t, x)
+    let dσ := fun i t x => project (derivative p.Ω 1 i) e.Z (t, x)
+    let dμ := fun i t x => project (derivative p.Ω 0 i) e.Y (t, x)
+    let D := p.dissipation (e.rep 0) (e.rep 1) dφ dσ dμ
+    have he : D =ᵐ[cylinder p.Ω T] fun w => ∑ i, h.d i w ^ 2 := h.dissipation_eq hq
+    have hs (t) (ht : t ≤ T) : (∫ w in Ioo 0 t ×ˢ p.Ω, D w) = h.spent t := by
+      have sub : cylinder p.Ω t ≤ cylinder p.Ω T := by
+        rw [← restrict_slab ht]; exact Measure.restrict_le_self
+      rw [← cylinder_eq, integral_congr_ae (he.filter_mono (ae_mono sub)),
+        integral_finsetSum _ (fun i _ => (Lp.memLp (h.d i)).integrable_sq.mono_measure sub)]
+      rfl
+    have he₀ := (m.energy_eq z hf hg).2 hz
+    have ht (t) (h' : t ∈ Ioc 0 T) :=
+      (m.energy_eq (e.u t) (e.slice 0 t) (e.slice 1 t)).2
+        (h.decrease hq (Ioc_subset_Icc_self h')).1
+    refine ⟨e.rep 0, e.rep 1, dφ, dσ, dμ, h.solution hq hf hg, ?_, ?_, ?_⟩
+    · rw [IntegrableOn, ← cylinder_eq]
+      exact (integrable_finsetSum _ (fun i _ => (Lp.memLp (h.d i)).integrable_sq)).congr he.symm
+    · intro t ht'
+      obtain ⟨hfin, hle⟩ := h.decrease hq (Ioc_subset_Icc_self ht')
+      refine ⟨(m.energy_eq (e.u t) (e.slice 0 t) (e.slice 1 t)).1.1 hfin, ?_⟩
+      rw [← ht t ht', hs _ ht'.2, ← he₀]
+      exact hle
+    · intro hq'
+      obtain ⟨⟨k, hl⟩, h₁, h₂⟩ := Chain.dual h hq hq' hT
+      have hc := Chain.continuous_state h hq hl
+      refine ⟨h₁, h₂, Chain.continuous_rep e hc 0, Chain.continuous_rep e hc 1, ?_⟩
+      intro t ht'
+      rw [← ht t ht', hs _ ht'.2, ← he₀]
+      exact Chain.equality h hq hl (Ioc_subset_Icc_self ht')
+  constructor
+  · intro r hr R
+    obtain ⟨m⟩ := exists_model hΩ hA hB hr.kernel hr.convexity
+    obtain ⟨C, hc, h⟩ := Stability.dependence m hr hT R
+    refine ⟨C, hc, ?_⟩
+    intro f g f' g' φ σ φ' σ' dφ dσ dμ dφ' dσ' dμ' _ _ h₁ h₂ hw hv t ht
+    let w : Stability.Trace p T := ⟨f, g, φ, σ, dφ, dσ, dμ, h₁⟩
+    let v : Stability.Trace p T := ⟨f', g', φ', σ', dφ', dσ', dμ', h₂⟩
+    have h' := h w v hw hv t (Ioc_subset_Icc_self ht)
+    have he : (∫ s in Ioc 0 t, ‖w.diff v s‖ ^ 2) = _ := (w.distance v).2 t ht.2
+    rw [w.time_norm v hΩ (Ioc_subset_Icc_self ht), he, w.initial_norm v hΩ hT] at h'
+    exact h'
+  · intro r hr f g φ σ φ' σ' dφ dσ dμ dφ' dσ' dμ' _ h₁ h₂ t ht
+    obtain ⟨m⟩ := exists_model hΩ hA hB hr.kernel hr.convexity
+    exact Stability.unique m hr hT ⟨f, g, φ, σ, dφ, dσ, dμ, h₁⟩
+      ⟨f, g, φ', σ', dφ', dσ', dμ', h₂⟩ rfl rfl ht
 
 end WantedExt.Biology.CancerGenomics.NonlocalCahnHilliardNutrientWanted
