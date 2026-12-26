@@ -108,7 +108,7 @@ theorem_wanted exists_pos_forall_annealedProb (p : ℕ → ℝ) (hp : ∀ k, 0 �
     (hα : 3 < α) (hasymp : Tendsto (fun k : ℕ => p k / (C * (k : ℝ) ^ (-α))) atTop (𝓝 1))
     (lam : ℝ) (hlam : 0 < lam)
     (hQ : ∀ n (G : SimpleGraph (Fin n)), IsRateMatrix (contactRateMatrix G lam)) :
-    ∃ q > 0, ∀ δ > 0, ∀ ε > 0, ∀ᶠ n : ℕ in atTop, ∀ t : ℝ≥0,
+    ∃ q > 0, ∀ δ : ℝ, 0 < δ → ∀ ε > 0, ∀ᶠ n : ℕ in atTop, ∀ t : ℝ≥0,
       (t : ℝ) ≤ Real.exp ((n : ℝ) ^ (1 - δ)) → 1 - ε ≤ annealedProb p lam hQ n t q
 
 end WantedExt.Biology.Epidemiology.PowerLawContactProcessWanted
