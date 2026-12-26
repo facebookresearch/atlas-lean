@@ -15,8 +15,10 @@ doubly transitive permutation group with a periodic stabilizer of a point?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
+
+import MathlibExt.GroupTheory.PeriodicStabilizer.Action
+import MathlibExt.GroupTheory.PeriodicStabilizer.Union
 
 @[expose] public section
 
@@ -57,7 +59,14 @@ centralizers, the point stabilizers of its action on the involutions, have bound
 positive answer to the paper's Question 2 (Kourovka 10.64); the Kourovka Notebook (21st issue) marks
 10.64 solved, https://arxiv.org/abs/2509.11958.
 -/
-public theorem_wanted doublyTransitiveNonperiodicPeriodicStabilizer_holds :
-    doublyTransitiveNonperiodicPeriodicStabilizer
+public theorem doublyTransitiveNonperiodicPeriodicStabilizer_holds :
+    doublyTransitiveNonperiodicPeriodicStabilizer := by
+  obtain ⟨a, inf⟩ := PeriodicStabilizer.initial
+  obtain ⟨G, _, M, t, nonperiodic, periodic, cover, sep⟩ :=
+    PeriodicStabilizer.periodic_union a inf
+  refine ⟨G, G ⧸ M, _, inferInstance, PeriodicStabilizer.faithful sep,
+    PeriodicStabilizer.two_transitive cover, nonperiodic, ↑(1 : G), ?_⟩
+  rw [MulAction.stabilizer_quotient]
+  exact periodic
 
 end MathlibExt.GroupTheory.DoublyTransitivePeriodicStabilizerKourovka10Problem64Wanted
