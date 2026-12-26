@@ -20,9 +20,10 @@ adding the future block to the causal state gives no further information about t
 ## References
 
 * C. R. Shalizi and J. P. Crutchfield, *Computational mechanics: Pattern and prediction,
-  structure and simplicity*, arXiv:cond-mat/9907176v2 (2000), §V, Theorem 1 and Corollary 1,
-  p. 13, https://arxiv.org/abs/cond-mat/9907176v2; published in *Journal of Statistical Physics*
-  104 (2001), no. 3–4, 817–879, https://doi.org/10.1023/A:1010388907793.
+  structure and simplicity*, arXiv:cond-mat/9907176v2 (2000), §V, p. 13, Theorem 1,
+  eqs. (42)–(43), and Corollary 1, eq. (44) (finite-block conditional-independence
+  consequence), https://arxiv.org/abs/cond-mat/9907176v2; journal edition *Journal of
+  Statistical Physics* 104 (2001), no. 3–4, 817–879 (not read; unverified).
 -/
 
 @[expose] public section
@@ -53,7 +54,7 @@ public theorem future_adds_no_information {S : Type*} [Fintype S] [MeasurableSpa
     finiteMutualInformation p = finiteMutualInformation (p.map fun t => (t.1, t.2.2))
     := by
   rw [finiteMutualInformation_chain_rule,
-    MathlibExt.Dynamics.CausalStatesPrescient.causalStates_prescient
+    WantedExt.Dynamics.CausalStatesPrescient.causalStates_prescient
       μ hstat κ hcons L M p hmeas hp, add_zero]
 
 end MathlibExtTest.Dynamics.CausalStatesPrescient

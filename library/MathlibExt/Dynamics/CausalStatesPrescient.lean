@@ -21,20 +21,21 @@ finite future block are conditionally independent given the causal state.
 
 ## Main results
 
-* `MathlibExt.Dynamics.CausalStatesPrescient.causalStates_prescient`: the conditional mutual
+* `WantedExt.Dynamics.CausalStatesPrescient.causalStates_prescient`: the conditional mutual
   information of the finite past and future blocks given the causal state vanishes.
 
 ## References
 
 * C. R. Shalizi and J. P. Crutchfield, *Computational mechanics: Pattern and prediction,
-  structure and simplicity*, arXiv:cond-mat/9907176v2 (2000), §V, Theorem 1 and Corollary 1,
-  p. 13, https://arxiv.org/abs/cond-mat/9907176v2; published in *Journal of Statistical Physics*
-  104 (2001), no. 3–4, 817–879, https://doi.org/10.1023/A:1010388907793.
+  structure and simplicity*, arXiv:cond-mat/9907176v2 (2000), §V, p. 13, Theorem 1,
+  eqs. (42)–(43), and Corollary 1, eq. (44) (finite-block conditional-independence
+  consequence), https://arxiv.org/abs/cond-mat/9907176v2; journal edition *Journal of
+  Statistical Physics* 104 (2001), no. 3–4, 817–879 (not read; unverified).
 -/
 
 @[expose] public section
 
-namespace MathlibExt.Dynamics.CausalStatesPrescient
+namespace WantedExt.Dynamics.CausalStatesPrescient
 
 open MeasureTheory ProbabilityTheory InformationTheory
 open MathlibExt.Dynamics.ComputationalMechanics
@@ -91,9 +92,10 @@ Lean surrogate for sufficiency, via `finiteConditionalMutualInformation_eq_zero_
 hypothesis `_hprob` that `μ` is a probability measure is the source's; the proof does not use it.
 
 Source: C. R. Shalizi and J. P. Crutchfield, *Computational mechanics: Pattern and prediction,
-structure and simplicity*, arXiv:cond-mat/9907176v2 (2000), §V, Theorem 1 and Corollary 1, p. 13,
-https://arxiv.org/abs/cond-mat/9907176v2; published in *Journal of Statistical Physics* 104
-(2001), no. 3–4, 817–879, https://doi.org/10.1023/A:1010388907793. -/
+structure and simplicity*, arXiv:cond-mat/9907176v2 (2000), §V, p. 13, Theorem 1, eqs. (42)–(43),
+and Corollary 1, eq. (44) (finite-block conditional-independence consequence),
+https://arxiv.org/abs/cond-mat/9907176v2; journal edition *Journal of Statistical Physics* 104
+(2001), no. 3–4, 817–879 (not read; unverified). -/
 public theorem causalStates_prescient {S : Type*} [Fintype S] [MeasurableSpace S]
     [MeasurableSingletonClass S] (μ : Measure (ℤ → S)) [_hprob : IsProbabilityMeasure μ]
     (hstat : MeasurePreserving (fun x : ℤ → S => fun i => x (i + 1)) μ μ)
@@ -194,4 +196,4 @@ public theorem causalStates_prescient {S : Type*} [Fintype S] [MeasurableSpace S
   rw [h_atom, h_ac, h_c, h_bc]
   ac_rfl
 
-end MathlibExt.Dynamics.CausalStatesPrescient
+end WantedExt.Dynamics.CausalStatesPrescient
