@@ -11,7 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.SerializabilityOfDatabaseHistoriesDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Composition
@@ -176,13 +176,17 @@ private theorem rawHeadD {α : Type} [BitstringEncoding α] :
       simpa [length_delimit] using congrArg List.length he
     simp [PolyRaw.encode_pair, PolyRaw.encode_cons, ne]
 
-private theorem rawGetD {α : Type} [BitstringEncoding α] (d : α) :
+/-- On an encoded list and index, return the entry or a fixed default in raw
+polynomial time by `PolyRaw.dropTakeOne` and a head lookup. -/
+public theorem rawGetD {α : Type} [BitstringEncoding α] (d : α) :
     PolyRaw (fun p : List α × ℕ => p.1.getD p.2 d) :=
   ((PolyRaw.dropTakeOne.pair (PolyRaw.const d)).comp rawHeadD).congr fun ⟨l, j⟩ => by
     simp [List.headD_eq_head?_getD, List.head?_eq_getElem?, List.getElem?_drop,
       List.getD_eq_getElem?_getD]
 
-private theorem rawAll {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+/-- For a raw polynomial-time list and a raw polynomial-time predicate on
+the input and one entry, testing all entries takes raw polynomial time by `PolyRaw.foldl`. -/
+public theorem rawAll {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {l : α → List β} {p : α × β → Bool} (hl : PolyRaw l) (hp : PolyRaw p) :
     PolyRaw (fun a => (l a).all fun b => p (a, b)) := by
   have step := PolyRaw.boolOp Bool.and (PolyRaw.fst (α := Bool) (β := Bool)) PolyRaw.snd
@@ -204,7 +208,9 @@ private theorem rawFilter {α β : Type} [BitstringEncoding α] [BitstringEncodi
   | nil => rfl
   | cons b bs ih => cases h : p (a, b) <;> simp [h, ih]
 
-private theorem rawEq {α : Type} [BitstringEncoding α] {f g : α → ℕ}
+/-- Boolean equality of two raw polynomial-time natural-number outputs is
+raw polynomial-time by `PolyRaw.natEq`. -/
+public theorem rawEq {α : Type} [BitstringEncoding α] {f g : α → ℕ}
     (hf : PolyRaw f) (hg : PolyRaw g) : PolyRaw (fun a => f a == g a) :=
   ((hf.pair hg).comp PolyRaw.natEq).congr fun _ => Bool.eq_iff_iff.mpr (by simp)
 
