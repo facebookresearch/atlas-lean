@@ -70,7 +70,7 @@ private def allowed (s : State) (y : Entry) : Prop := match s with
   | .fixed a => if y.2 then y.1 = a else y.1 = 0
   | .locked a => y.2 = true ∧ y.1 ≤ a
 
-private instance (s y) : Decidable (allowed s y) := by
+private instance instDecidableAllowed (s y) : Decidable (allowed s y) := by
   cases s <;> cases y with | mk a b => cases b <;> unfold allowed <;> infer_instance
 
 private def next (v : Bool) (s : State) (x : Entry) : State := match s with
@@ -104,7 +104,7 @@ private def Good (v : Bool) (p : ℕ) (s : State) {n} (w : Fin n → Entry) : Pr
   (∀ i, (w i).1 ≤ p + i.val ∧ allowed s (w i)) ∧ ∀ i j, i < j → pair v (w i) (w j)
 
 private abbrev Words (v p s n) := {w : Fin n → Entry // Good v p s w}
-private instance (v p s n) : Finite (Words v p s n) :=
+private instance instFiniteWords (v p s n) : Finite (Words v p s n) :=
   Finite.of_injective (fun w i ↦ (⟨(w.val i).1, by have := (w.property.1 i).1; omega⟩,
     (w.val i).2) : Words v p s n → Fin n → Fin (p + n + 1) × Bool) (by
     intro a b h; apply Subtype.ext; funext i; exact Prod.ext
