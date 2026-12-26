@@ -14,7 +14,7 @@ open HeatConduction
 
 namespace PhyslibExtTest.HeatTransfer.DepthEquationCharacteristicRoots
 
--- With unit conductivity and scale, both signs occur and there is no third root.
+-- With unit thermal diffusivity and scale, both signs occur and there is no third root.
 example (r : ℂ) : r ^ 2 - Complex.I * 2 = 0 ↔
     r = -(1 + Complex.I) ∨ r = 1 + Complex.I := by
   simpa using (depth_equation_characteristic_roots (k := 1) (ω := 2) (β := 1)
