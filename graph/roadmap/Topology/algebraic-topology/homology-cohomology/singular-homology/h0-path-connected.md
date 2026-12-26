@@ -10,6 +10,7 @@ Since $X$ is nonempty, $\varepsilon$ is surjective. Each $0$-chain is a cycle. B
 
 - [Integral singular homology](../hurewicz-theorem/integral-homology.md)
 - [Path-connected space](../../../general-topology/connectedness/path-connected-space.md)
+- [Singular chain complex functor](../singular-chain-complex-functor.md)
 
 ## Proof depends on
 
@@ -17,4 +18,6 @@ Since $X$ is nonempty, $\varepsilon$ is surjective. Each $0$-chain is a cycle. B
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
+- [Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (author's online edition, PDF dated 26 October 2022; §2.1, Proposition 2.7 and proof, pp. 109–110)][hatcher2022online].
+
+[hatcher2022online]: https://pi.math.cornell.edu/~hatcher/AT/AT.pdf
