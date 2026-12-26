@@ -33,9 +33,12 @@ is represented by a function `W : ℝ → ℝ → ℝ` of which only the values 
   §2.2; BCLSV, Definition 2.1).
 
 The Lovász–Szegedy limit theorem is proved in
-`MathlibExt.Combinatorics.SimpleGraph.GraphLimits.LimitTheorem`; the other main theorems of the
-theory (compactness, uniqueness) are recorded as wanted results in
-`WantedExt.Combinatorics.SimpleGraph.GraphLimitsWanted`.
+`MathlibExt.Combinatorics.SimpleGraph.GraphLimits.LimitTheorem`, compactness in
+`MathlibExt.Combinatorics.SimpleGraph.GraphLimitsExistsSubseqTendstoCutDistance`,
+uniqueness up to cut distance zero in
+`MathlibExt.Combinatorics.SimpleGraph.GraphLimits.CutDistanceEqZeroIff`, and
+equivalence of left and cut-distance convergence in
+`MathlibExt.Combinatorics.SimpleGraph.GraphLimits.LeftConvergence`.
 -/
 
 @[expose] public section

@@ -41,44 +41,12 @@ open MathlibExt.Combinatorics.FinitelyForcibleOptimumOWR4212Problem011Wanted (Is
 open IntervalGrid
 open StatMech.Probability (unitMeasure)
 
--- Pullbacks on the unit interval act coordinatewise on the product integral.
-private lemma density_pullback {k : ℕ} (F : SimpleGraph (Fin k)) [DecidableRel F.Adj]
-    {W : ℝ → ℝ → ℝ} (hW : IsGraphon W) (φ : UnitIntervalMP) :
-    graphonHomDensity F (fun x y => W (φ.1 x) (φ.1 y)) = graphonHomDensity F W := by
-  let μ := unitMeasure
-  let f (x : Fin k → ℝ) := ∏ i : Fin k, ∏ j : Fin k,
-    if i < j ∧ F.Adj i j then W (x i) (x j) else 1
-  have hf : Measurable f := by
-    refine Finset.measurable_prod _ fun i _ => Finset.measurable_prod _ fun j _ => ?_
-    split_ifs
-    · exact hW.1.comp (f := fun x : Fin k → ℝ => (x i, x j))
-        ((measurable_pi_apply i).prodMk (measurable_pi_apply j))
-    · exact measurable_const
-  have hφ := measurePreserving_pi (fun _ : Fin k => μ) (fun _ : Fin k => μ) (fun _ => φ.2)
-  simp only [graphonHomDensity, volume_pi, Measure.restrict_pi_pi]
-  change (∫ x, f (fun i => φ.1 (x i)) ∂Measure.pi fun _ => μ) = ∫ x, f x ∂Measure.pi fun _ => μ
-  rw [← integral_map hφ.measurable.aemeasurable hf.aestronglyMeasurable, hφ.map_eq]
-
 private lemma density_eq_of_cutDistance_zero {U W : ℝ → ℝ → ℝ} (hU : IsGraphon U)
     (hW : IsGraphon W) (h : cutDistance U W = 0) (k : ℕ) (F : SimpleGraph (Fin k))
     [DecidableRel F.Adj] : graphonHomDensity F U = graphonHomDensity F W := by
-  let idMP : UnitIntervalMP := ⟨id, MeasurePreserving.id _⟩
-  have hn : Nonempty UnitIntervalMP := ⟨idMP⟩
-  have pull {K : ℝ → ℝ → ℝ} (hK : IsGraphon K) (φ : UnitIntervalMP) :
-      IsGraphon (fun x y => K (φ.1 x) (φ.1 y)) :=
-    ⟨hK.1.comp (f := Prod.map φ.1 φ.1) (φ.2.measurable.prodMap φ.2.measurable),
-      fun _ _ => hK.2.1 _ _, fun _ _ => hK.2.2 _ _⟩
-  have bound (p : UnitIntervalMP × UnitIntervalMP) :=
-    abs_graphonHomDensity_sub_le F (pull hU p.1) (pull hW p.2)
-  simp only [density_pullback F hU, density_pullback F hW] at bound
-  refine sub_eq_zero.mp (abs_nonpos_iff.mp ?_)
-  by_cases hc : F.edgeFinset.card = 0
-  · simpa [hc] using bound (idMP, idMP)
-  · have hc' : (0 : ℝ) < F.edgeFinset.card := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hc)
-    have hb : |graphonHomDensity F U - graphonHomDensity F W| / F.edgeFinset.card ≤
-        cutDistance U W := le_ciInf fun p => (div_le_iff₀ hc').mpr
-          (by simpa [mul_comm] using bound p)
-    rwa [h, div_le_iff₀ hc', zero_mul] at hb
+  have hb := abs_graphonHomDensity_sub_le_cutDistance F hU hW
+  rw [h, mul_zero, abs_nonpos_iff, sub_eq_zero] at hb
+  exact hb
 
 -- Edge masks use the strict upper triangle, with one entry per unordered edge.
 private abbrev Pairs (k : ℕ) := Finset (Fin k × Fin k)

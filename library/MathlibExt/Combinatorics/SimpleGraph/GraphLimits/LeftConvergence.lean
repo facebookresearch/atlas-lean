@@ -44,53 +44,11 @@ open StatMech.Probability
 
 section HomDensity
 
-private lemma isGraphon_pullback {K : ℝ → ℝ → ℝ}
-    (hK : IsGraphon K) (φ : UnitIntervalMP) :
-    IsGraphon (fun x y => K (φ.1 x) (φ.1 y)) :=
-  ⟨hK.1.comp (f := Prod.map φ.1 φ.1) (φ.2.measurable.prodMap φ.2.measurable),
-    fun _ _ => hK.2.1 _ _, fun _ _ => hK.2.2 _ _⟩
-
-private lemma graphonHomDensity_pullback {k : ℕ} (F : SimpleGraph (Fin k)) [DecidableRel F.Adj]
-    {W : ℝ → ℝ → ℝ} (hW : IsGraphon W) (φ : UnitIntervalMP) :
-    graphonHomDensity F (fun x y => W (φ.1 x) (φ.1 y)) = graphonHomDensity F W := by
-  let f (x : Fin k → ℝ) := ∏ i : Fin k, ∏ j : Fin k,
-    if i < j ∧ F.Adj i j then W (x i) (x j) else 1
-  have hf : Measurable f := by
-    refine Finset.measurable_prod _ fun i _ => Finset.measurable_prod _ fun j _ => ?_
-    split_ifs
-    · exact hW.1.comp (f := fun x : Fin k → ℝ => (x i, x j))
-        ((measurable_pi_apply i).prodMk (measurable_pi_apply j))
-    · exact measurable_const
-  have hφ := measurePreserving_pi (fun _ : Fin k => unitMeasure)
-    (fun _ : Fin k => unitMeasure) (fun _ => φ.2)
-  simp only [graphonHomDensity, volume_pi, Measure.restrict_pi_pi]
-  change (∫ x, f (fun i => φ.1 (x i)) ∂Measure.pi fun _ => unitMeasure) =
-    ∫ x, f x ∂Measure.pi fun _ => unitMeasure
-  rw [← integral_map hφ.measurable.aemeasurable hf.aestronglyMeasurable, hφ.map_eq]
-
 private lemma graphonCutNorm_nonneg (f : ℝ → ℝ → ℝ) : 0 ≤ graphonCutNorm f :=
   Real.iSup_nonneg fun _ => abs_nonneg _
 
 private lemma cutDistance_nonneg (U W : ℝ → ℝ → ℝ) : 0 ≤ cutDistance U W :=
   Real.iInf_nonneg fun _ => graphonCutNorm_nonneg _
-
-private lemma abs_graphonHomDensity_sub_le_cutDistance {k : ℕ} (F : SimpleGraph (Fin k))
-    [DecidableRel F.Adj] {U W : ℝ → ℝ → ℝ} (hU : IsGraphon U) (hW : IsGraphon W) :
-    |graphonHomDensity F U - graphonHomDensity F W| ≤
-      F.edgeFinset.card * cutDistance U W := by
-  by_cases hc : F.edgeFinset.card = 0
-  · have h0 := abs_graphonHomDensity_sub_le F hU hW
-    simp only [hc, Nat.cast_zero, zero_mul] at h0 ⊢
-    exact h0
-  · have hc' : (0 : ℝ) < F.edgeFinset.card := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hc)
-    have : Nonempty (UnitIntervalMP × UnitIntervalMP) :=
-      ⟨(⟨id, MeasurePreserving.id _⟩, ⟨id, MeasurePreserving.id _⟩)⟩
-    rw [← div_le_iff₀' hc']
-    refine le_ciInf fun p => ?_
-    rw [div_le_iff₀' hc']
-    have hb := abs_graphonHomDensity_sub_le F (isGraphon_pullback hU p.1)
-      (isGraphon_pullback hW p.2)
-    simpa only [graphonHomDensity_pullback F hU, graphonHomDensity_pullback F hW] using hb
 
 private lemma tendsto_graphonHomDensity_of_tendsto_cutDistance
     {W : ℕ → ℝ → ℝ → ℝ} {W' : ℝ → ℝ → ℝ}
@@ -155,97 +113,10 @@ private lemma graphonCutNorm_le_integral {f : ℝ → ℝ → ℝ}
   exact IntervalGrid.abs_setIntegral_le_integral_abs
     (ContinuousFKG.integrable_of_bdd squareMeasure hf fun p => hb p.1 p.2) q
 
-private lemma exists_setIntegral {a g : ℝ → ℝ} (ha : Measurable a)
-    (ha01 : ∀ x, a x ∈ Icc (0 : ℝ) 1) (hg : Measurable g) (hgi : Integrable g unitMeasure) :
-    ∃ S : Set ℝ, MeasurableSet S ∧
-      |∫ x, a x * g x ∂unitMeasure| ≤ |∫ x in S, g x ∂unitMeasure| := by
-  have upper (f : ℝ → ℝ) (hf : Measurable f) (hi : Integrable f unitMeasure) :
-      (∫ x, a x * f x ∂unitMeasure) ≤ ∫ x in {x | 0 ≤ f x}, f x ∂unitMeasure := by
-    have hs : MeasurableSet {x | 0 ≤ f x} := measurableSet_le measurable_const hf
-    rw [← integral_indicator hs]
-    refine integral_mono (hi.bdd_mul ha.aestronglyMeasurable
-      (.of_forall fun x => by simpa [Real.norm_eq_abs, abs_of_nonneg (ha01 x).1] using (ha01 x).2))
-      (hi.indicator hs) fun x => ?_
-    by_cases hx : 0 ≤ f x
-    · simpa [Set.indicator, hx] using mul_le_of_le_one_left hx (ha01 x).2
-    · simpa [Set.indicator, hx] using mul_nonpos_of_nonneg_of_nonpos (ha01 x).1 (le_of_not_ge hx)
-  by_cases h : 0 ≤ ∫ x, a x * g x ∂unitMeasure
-  · refine ⟨{x | 0 ≤ g x}, measurableSet_le measurable_const hg, ?_⟩
-    rw [abs_of_nonneg h]
-    exact (upper g hg hgi).trans (le_abs_self _)
-  · refine ⟨{x | 0 ≤ -g x}, measurableSet_le measurable_const hg.neg, ?_⟩
-    rw [abs_of_neg (lt_of_not_ge h)]
-    have hn := upper (fun x => -g x) hg.neg hgi.neg
-    simp only [mul_neg, integral_neg] at hn
-    exact hn.trans (neg_le_abs _)
-
-private lemma rectangle_le_cutNorm {d : ℝ × ℝ → ℝ} (hb : ∀ z, |d z| ≤ 1)
-    {S T : Set ℝ} (hS : MeasurableSet S) (hT : MeasurableSet T) :
-    |∫ z, d z ∂(unitMeasure.restrict S).prod (unitMeasure.restrict T)| ≤
-      graphonCutNorm (fun x y => d (x, y)) := by
-  let p : CutPair := ⟨(S ∩ Icc 0 1, T ∩ Icc 0 1), hS.inter measurableSet_Icc,
-    hT.inter measurableSet_Icc, inter_subset_right, inter_subset_right⟩
-  have cut_eq (q : CutPair) :
-      (unitMeasure.restrict q.1.1).prod (unitMeasure.restrict q.1.2) =
-        volume.restrict (q.1.1 ×ˢ q.1.2) := by
-    rw [unitMeasure, Measure.restrict_restrict q.2.1, Measure.restrict_restrict q.2.2.1,
-      inter_eq_left.mpr q.2.2.2.1, inter_eq_left.mpr q.2.2.2.2, Measure.prod_restrict]
-    rfl
-  have bound (q : CutPair) : |∫ z in q.1.1 ×ˢ q.1.2, d z| ≤ 1 := by
-    rw [← cut_eq]
-    have h := norm_integral_le_of_norm_le_const (f := d) (C := 1)
-      (μ := (unitMeasure.restrict q.1.1).prod (unitMeasure.restrict q.1.2))
-      (.of_forall fun z => by simpa only [Real.norm_eq_abs] using hb z)
-    simp only [Real.norm_eq_abs, one_mul] at h
-    apply h.trans
-    rw [Measure.prod_restrict, measureReal_restrict_apply_univ]
-    exact measureReal_le_one
-  have hp := le_ciSup (f := fun q : CutPair => |∫ z in q.1.1 ×ˢ q.1.2, d z|)
-    ⟨1, by simpa [upperBounds] using bound⟩ p
-  change _ ≤ ⨆ q : CutPair, |∫ z in q.1.1 ×ˢ q.1.2, d z|
-  simpa [unitMeasure, Measure.restrict_restrict hS, Measure.restrict_restrict hT,
-    Measure.prod_restrict, p, Measure.volume_eq_prod] using hp
-
-private lemma weighted_cut_bound {d : ℝ × ℝ → ℝ}
-    (hd : Measurable d) (hb : ∀ z, |d z| ≤ 1)
-    {a b : ℝ → ℝ} (ha : Measurable a) (ha01 : ∀ x, a x ∈ Icc (0 : ℝ) 1)
-    (hB : Measurable b) (hb01 : ∀ y, b y ∈ Icc (0 : ℝ) 1) :
-    |∫ z, a z.1 * (b z.2 * d z) ∂squareMeasure| ≤ graphonCutNorm (fun x y => d (x, y)) := by
-  let f (z : ℝ × ℝ) := b z.2 * d z
-  have hf : Measurable f := (hB.comp measurable_snd).mul hd
-  have hfb (z : ℝ × ℝ) : |f z| ≤ 1 := by
-    rw [abs_mul]
-    have hbz : |b z.2| ≤ 1 := by simpa [abs_of_nonneg (hb01 z.2).1] using (hb01 z.2).2
-    simpa using mul_le_mul hbz (hb z) (abs_nonneg _) zero_le_one
-  have hfull := ContinuousFKG.integrable_of_bdd squareMeasure
-    ((ha.comp measurable_fst).mul hf) fun z => by
-      change |a z.1 * f z| ≤ 1
-      rw [abs_mul]
-      have haz : |a z.1| ≤ 1 := by simpa [abs_of_nonneg (ha01 z.1).1] using (ha01 z.1).2
-      simpa using mul_le_mul haz (hfb z) (abs_nonneg _) zero_le_one
-  change |∫ z, a z.1 * f z ∂squareMeasure| ≤ _
-  rw [integral_prod (fun z => a z.1 * f z) hfull]
-  simp_rw [integral_const_mul]
-  have hfi := ContinuousFKG.integrable_of_bdd squareMeasure hf hfb
-  obtain ⟨S, hS, h₁⟩ := exists_setIntegral ha ha01
-    (hf.stronglyMeasurable.integral_prod_right'.measurable) hfi.integral_prod_left
-  apply h₁.trans
-  have hfS := ContinuousFKG.integrable_of_bdd
-    ((unitMeasure.restrict S).prod unitMeasure) hf hfb
-  rw [← integral_prod f hfS, integral_prod_symm f hfS]
-  simp only [f, integral_const_mul]
-  have hdS := ContinuousFKG.integrable_of_bdd
-    ((unitMeasure.restrict S).prod unitMeasure) hd hb
-  obtain ⟨T, hT, h₂⟩ := exists_setIntegral hB hb01
-    (hd.stronglyMeasurable.integral_prod_left'.measurable) hdS.integral_prod_right
-  apply h₂.trans
-  rw [← integral_prod_symm d (ContinuousFKG.integrable_of_bdd _ hd hb)]
-  exact rectangle_le_cutNorm hb hS hT
-
 private lemma exists_rnDeriv_weight {R : Set ℝ} (hR : MeasurableSet R) (hR1 : R ⊆ Icc 0 1)
     (σ : UnitIntervalMP) :
     ∃ w : ℝ → ℝ, Measurable w ∧ (∀ u, w u ∈ Icc (0 : ℝ) 1) ∧
-      ∀ (g : ℝ → ℝ), Measurable g → (∀ u, |g u| ≤ 1) →
+      ∀ (g : ℝ → ℝ), Measurable g →
         ∫ x in R, g (σ.1 x) ∂volume = ∫ u, w u * g u ∂unitMeasure := by
   let ν : Measure ℝ := (unitMeasure.restrict R).map σ.1
   have hνle : ν ≤ unitMeasure :=
@@ -254,7 +125,7 @@ private lemma exists_rnDeriv_weight {R : Set ℝ} (hR : MeasurableSet R) (hR1 : 
   have hνrn : ν.rnDeriv unitMeasure ≤ᵐ[unitMeasure] 1 := Measure.rnDeriv_le_one_of_le hνle
   let w : ℝ → ℝ := fun u => min 1 ((ν.rnDeriv unitMeasure u).toReal)
   refine ⟨w, measurable_const.min (Measure.measurable_rnDeriv ν unitMeasure).ennreal_toReal,
-    fun u => ⟨le_min zero_le_one ENNReal.toReal_nonneg, min_le_left _ _⟩, fun g hg hgb => ?_⟩
+    fun u => ⟨le_min zero_le_one ENNReal.toReal_nonneg, min_le_left _ _⟩, fun g hg => ?_⟩
   have hR_eq : volume.restrict R = unitMeasure.restrict R := by
     rw [unitMeasure, Measure.restrict_restrict hR, inter_eq_left.mpr hR1]
   have hwae : w =ᵐ[unitMeasure] fun u => (ν.rnDeriv unitMeasure u).toReal := by
@@ -295,28 +166,12 @@ private lemma graphonCutNorm_comp_mp {K : ℝ → ℝ → ℝ}
     have hinner : ∀ x : ℝ, (∫ y in T, K (σ.1 x) (σ.1 y)) =
         ∫ v, wT v * K (σ.1 x) v ∂unitMeasure := fun x =>
       hwTint (fun y => K (σ.1 x) y) (hK.comp (measurable_const.prodMk measurable_id))
-        (fun y => hKb _ _)
     simp_rw [hinner]
     let G : ℝ → ℝ := fun u => ∫ v, wT v * K u v ∂unitMeasure
     have hGm : Measurable G :=
       ((hwTm.comp measurable_snd).mul hK).stronglyMeasurable.integral_prod_right'.measurable
-    have hGb : ∀ u, |G u| ≤ 1 := fun u => by
-      have hiG : Integrable (fun v => wT v * K u v) unitMeasure :=
-        ContinuousFKG.integrable_of_bdd unitMeasure
-          (hwTm.mul (hK.comp (measurable_const.prodMk measurable_id)))
-          fun v => by
-            rw [abs_mul]
-            have h1 : |wT v| ≤ 1 := by simpa [abs_of_nonneg (hwT01 v).1] using (hwT01 v).2
-            simpa using mul_le_mul h1 (hKb u v) (abs_nonneg _) zero_le_one
-      calc |G u| ≤ ∫ v, |wT v * K u v| ∂unitMeasure := abs_integral_le_integral_abs
-        _ ≤ ∫ _v, (1 : ℝ) ∂unitMeasure :=
-          integral_mono hiG.abs (integrable_const 1) fun v => by
-            rw [abs_mul]
-            have h1 : |wT v| ≤ 1 := by simpa [abs_of_nonneg (hwT01 v).1] using (hwT01 v).2
-            simpa using mul_le_mul h1 (hKb u v) (abs_nonneg _) zero_le_one
-        _ = 1 := by simp
     change (∫ x in S, G (σ.1 x)) = _
-    rw [hwSint G hGm hGb]
+    rw [hwSint G hGm]
     have hprodInt :
         Integrable (fun p : ℝ × ℝ => wS p.1 * (wT p.2 * K p.1 p.2)) squareMeasure :=
       ContinuousFKG.integrable_of_bdd squareMeasure
@@ -332,7 +187,7 @@ private lemma graphonCutNorm_comp_mp {K : ℝ → ℝ → ℝ}
     refine integral_congr_ae (.of_forall fun u => ?_)
     dsimp only [G]
     rw [integral_const_mul]
-  rw [hrw]
+  rw [hrw, squareMeasure, StatMech.Probability.unitMeasure]
   exact weighted_cut_bound hK (fun p => hKb p.1 p.2) hwSm hwS01 hwTm hwT01
 
 end CutNormTools

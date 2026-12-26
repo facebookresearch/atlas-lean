@@ -111,32 +111,62 @@ private lemma norm_mul_le_one {x y : ℝ} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤
   rw [norm_mul]
   simpa using mul_le_mul hx hy (norm_nonneg _) zero_le_one
 
--- First choose a sign set for each marginal, using Fubini between the two choices.
-private lemma weighted_cut_bound {d : ℝ × ℝ → ℝ} (hd : Measurable d) (hb : ∀ z, ‖d z‖ ≤ 1)
-    {a b : ℝ → ℝ} (ha : IsWeight a) (hB : IsWeight b) :
-    |∫ z, a z.1 * (b z.2 * d z) ∂unitMeasure.prod unitMeasure| ≤
+-- A `[0, 1]`-weighted integral of a `[-1, 1]`-bounded kernel is bounded by the cut norm.
+lemma weighted_cut_bound {d : ℝ × ℝ → ℝ} (hd : Measurable d) (hb : ∀ z, |d z| ≤ 1)
+    {a b : ℝ → ℝ} (ha : Measurable a) (ha01 : ∀ x, a x ∈ Icc (0 : ℝ) 1)
+    (hB : Measurable b) (hb01 : ∀ y, b y ∈ Icc (0 : ℝ) 1) :
+    |∫ z, a z.1 * (b z.2 * d z)
+      ∂(volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1))| ≤
       graphonCutNorm (fun x y => d (x, y)) := by
+  let haW : IsWeight a := ⟨ha, ha01⟩
+  let hBW : IsWeight b := ⟨hB, hb01⟩
+  have hbN : ∀ z, ‖d z‖ ≤ 1 := fun z => by simpa only [Real.norm_eq_abs] using hb z
   let f (z : ℝ × ℝ) := b z.2 * d z
-  have hf : Measurable f := (hB.1.comp measurable_snd).mul hd
-  have hfb (z : ℝ × ℝ) : ‖f z‖ ≤ 1 := norm_mul_le_one (hB.norm_le _) (hb z)
+  have hf : Measurable f := (hB.comp measurable_snd).mul hd
+  have hfb (z : ℝ × ℝ) : ‖f z‖ ≤ 1 := norm_mul_le_one (hBW.norm_le _) (hbN z)
   have hfull := integrable_of_unit_bound (μ := unitMeasure.prod unitMeasure)
-    ((ha.1.comp measurable_fst).mul hf) (fun z => norm_mul_le_one (ha.norm_le _) (hfb z))
+    ((ha.comp measurable_fst).mul hf) (fun z => norm_mul_le_one (haW.norm_le _) (hfb z))
   change |∫ z, a z.1 * f z ∂unitMeasure.prod unitMeasure| ≤ _
   rw [integral_prod (fun z => a z.1 * f z) hfull]
   simp_rw [integral_const_mul]
   have hfi := integrable_of_unit_bound (μ := unitMeasure.prod unitMeasure) hf hfb
-  obtain ⟨S, hS, h₁⟩ := exists_setIntegral ha
+  obtain ⟨S, hS, h₁⟩ := exists_setIntegral haW
     (hf.stronglyMeasurable.integral_prod_right'.measurable) hfi.integral_prod_left
   apply h₁.trans
   have hfS := integrable_of_unit_bound (μ := (unitMeasure.restrict S).prod unitMeasure) hf hfb
   rw [← integral_prod f hfS, integral_prod_symm f hfS]
   simp only [f, integral_const_mul]
-  have hdS := integrable_of_unit_bound (μ := (unitMeasure.restrict S).prod unitMeasure) hd hb
-  obtain ⟨T, hT, h₂⟩ := exists_setIntegral hB
+  have hdS := integrable_of_unit_bound (μ := (unitMeasure.restrict S).prod unitMeasure) hd hbN
+  obtain ⟨T, hT, h₂⟩ := exists_setIntegral hBW
     (hd.stronglyMeasurable.integral_prod_left'.measurable) hdS.integral_prod_right
   apply h₂.trans
-  rw [← integral_prod_symm d (integrable_of_unit_bound hd hb)]
-  exact rectangle_le_cutNorm hb hS hT
+  rw [← integral_prod_symm d (integrable_of_unit_bound hd hbN)]
+  exact rectangle_le_cutNorm hbN hS hT
+
+-- Pulling back a graphon along a measure-preserving map of `[0, 1]` preserves `IsGraphon`.
+lemma isGraphon_pullback {K : ℝ → ℝ → ℝ} (hK : IsGraphon K) (φ : UnitIntervalMP) :
+    IsGraphon (fun x y => K (φ.1 x) (φ.1 y)) :=
+  ⟨hK.1.comp (f := Prod.map φ.1 φ.1) (φ.2.measurable.prodMap φ.2.measurable),
+    fun _ _ => hK.2.1 _ _, fun _ _ => hK.2.2 _ _⟩
+
+-- Pullbacks on `[0, 1]` preserve graphon homomorphism densities.
+lemma graphonHomDensity_pullback {k : ℕ} (F : SimpleGraph (Fin k)) [DecidableRel F.Adj]
+    {W : ℝ → ℝ → ℝ} (hW : IsGraphon W) (φ : UnitIntervalMP) :
+    graphonHomDensity F (fun x y => W (φ.1 x) (φ.1 y)) = graphonHomDensity F W := by
+  let μ := unitMeasure
+  let f (x : Fin k → ℝ) := ∏ i : Fin k, ∏ j : Fin k,
+    if i < j ∧ F.Adj i j then W (x i) (x j) else 1
+  have hf : Measurable f := by
+    refine Finset.measurable_prod _ fun i _ => Finset.measurable_prod _ fun j _ => ?_
+    split_ifs
+    · exact hW.1.comp (f := fun x : Fin k → ℝ => (x i, x j))
+        ((measurable_pi_apply i).prodMk (measurable_pi_apply j))
+    · exact measurable_const
+  have hφ := measurePreserving_pi (fun _ : Fin k => μ) (fun _ : Fin k => μ) (fun _ => φ.2)
+  simp only [graphonHomDensity, volume_pi, Measure.restrict_pi_pi]
+  change (∫ x, f (fun i => φ.1 (x i)) ∂Measure.pi fun _ => μ) =
+    ∫ x, f x ∂Measure.pi fun _ => μ
+  rw [← integral_map hφ.measurable.aemeasurable hf.aestronglyMeasurable, hφ.map_eq]
 
 private noncomputable abbrev cubeMeasure (k : ℕ) : Measure (Fin k → ℝ) :=
   Measure.pi fun _ => unitMeasure
@@ -244,7 +274,9 @@ private lemma single_edge_bound {k : ℕ} (u v : Fin k) (huv : u < v)
         change d (_, _) * edgeProduct s K (resample u v φ z) = _
         rw [hab]
         simp [r, resample, huv.ne, mul_comm, mul_left_comm]
-      simpa only [heq, Real.norm_eq_abs] using weighted_cut_bound hd hb ha hB
+      simpa only [heq, Real.norm_eq_abs] using
+        weighted_cut_bound hd (fun z => by simpa only [Real.norm_eq_abs] using hb z)
+          ha.1 ha.2 hB.1 hB.2
 
 private def orientedEdges {k : ℕ} (F : SimpleGraph (Fin k)) [DecidableRel F.Adj] :
     Finset (Fin k × Fin k) :=
@@ -341,5 +373,24 @@ theorem abs_graphonHomDensity_sub_le {k : ℕ} (F : SimpleGraph (Fin k))
   have htW : graphonHomDensity F W = t ∅ := by simp [density_eq_integral, t, E, K]
   rw [htU, htW, ← card_orientedEdges]
   exact telescope E (Finset.Subset.refl _)
+
+-- Homomorphism densities differ by at most the number of edges times the cut distance.
+lemma abs_graphonHomDensity_sub_le_cutDistance {k : ℕ} (F : SimpleGraph (Fin k))
+    [DecidableRel F.Adj] {U W : ℝ → ℝ → ℝ} (hU : IsGraphon U) (hW : IsGraphon W) :
+    |graphonHomDensity F U - graphonHomDensity F W| ≤
+      F.edgeFinset.card * cutDistance U W := by
+  by_cases hc : F.edgeFinset.card = 0
+  · have h0 := abs_graphonHomDensity_sub_le F hU hW
+    simp only [hc, Nat.cast_zero, zero_mul] at h0 ⊢
+    exact h0
+  · have hc' : (0 : ℝ) < F.edgeFinset.card := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hc)
+    have : Nonempty (UnitIntervalMP × UnitIntervalMP) :=
+      ⟨(⟨id, MeasurePreserving.id _⟩, ⟨id, MeasurePreserving.id _⟩)⟩
+    rw [← div_le_iff₀' hc']
+    refine le_ciInf fun p => ?_
+    rw [div_le_iff₀' hc']
+    have hb := abs_graphonHomDensity_sub_le F (isGraphon_pullback hU p.1)
+      (isGraphon_pullback hW p.2)
+    simpa only [graphonHomDensity_pullback F hU, graphonHomDensity_pullback F hW] using hb
 
 end MathlibExt.Combinatorics.SimpleGraph.GraphLimitsWanted
