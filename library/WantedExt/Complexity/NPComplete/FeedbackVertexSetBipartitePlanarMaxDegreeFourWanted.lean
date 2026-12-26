@@ -24,6 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarMaxDegreeFourDefs
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -74,35 +75,9 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed instance of FEEDBACK VERTEX SET on planar
-graphs of maximum degree 4 whose graph is bipartite, with `0 < K ≤ n`. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSetPlanarMaxDegreeFour.WellFormed i ∧ (Graph i).IsBipartite ∧ 0 < i.2.2 ∧
-    i.2.2 ≤ i.1
-
-open Classical in
-/-- FEEDBACK VERTEX SET on bipartite planar graphs of maximum degree 4 as a decision problem over
-bitstrings. -/
-noncomputable def feedbackVertexSetBipartitePlanarMaxDegreeFourDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
-
 /-- **FEEDBACK VERTEX SET on bipartite planar graphs of maximum degree 4 belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted feedbackVertexSetBipartitePlanarMaxDegreeFour_mem_NP :
     feedbackVertexSetBipartitePlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FEEDBACK VERTEX SET on bipartite planar graphs of maximum degree 4.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: per ISGCI (graphclasses.org, class gc_1153, bipartite ∩
-maximum degree 4 ∩ planar), Feedback vertex set is NP-complete, citing its reference note 1593
-(Feedback vertex set is NP-complete on planar graphs of maximum degree 4, and subdividing each edge
-once gives the bipartite case; V. B. Le). -/
-public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetBipartitePlanarMaxDegreeFour :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec feedbackVertexSetBipartitePlanarMaxDegreeFourDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarMaxDegreeFour
