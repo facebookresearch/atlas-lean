@@ -6,18 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# The lattice of locally finite varieties of groups (Kourovka Notebook Problem 6.14)
-
-Only the first lattice remains here. The statement and refutation for all varieties of groups
-are in `MathlibExt.GroupTheory.VarietyLatticeNotLocallyFiniteKourovka6Problem14`.
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.GroupVarietyShared
 public import MathlibExt.GroupTheory.VarietyLatticeNotLocallyFiniteKourovka6Problem14
+import MathlibExt.GroupTheory.LocallyFiniteVarietyLattice.ShiftLattice
+
+/-!
+# The lattice of locally finite varieties of groups
+
+The two axes, diagonal, and shift in the binary sequence construction
+give a finite family of law subgroups with infinite lattice closure.
+Their common laws ensure local finiteness for each generator.
+-/
 
 @[expose] public section
 
@@ -55,16 +56,28 @@ def locallyFiniteVarietiesLatticeLocallyFinite : Prop :=
     (∀ N ∈ S, IsFullyInvariant N ∧ IsLocallyFiniteVariety N) → (latticeClosure S).Finite
 
 /--
-Resolved false: the Kourovka Archive answers 6.14 "No, they are not", citing Anokhin (1999); for the
+Resolved false: the Kourovka Archive answers 6.14, citing Anokhin (1999); for the
 first lattice, some finite set of locally finite varieties of groups generates an infinite
 sublattice. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
 Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.14
 (A. V. Kuznetsov); resolution: M. I. Anokhin, Embedding lattices in lattices of varieties of groups,
 Izv. Math. 63, no. 4 (1999), 649-665, Corollary 1.2 (the lattice of locally finite group varieties
 is not locally finite), as stated in the zbMATH review Zbl 0966.20015; Kourovka Archive, Problem
-6.14: No, they are not (Anokhin), https://doi.org/10.1070/IM1999v063n04ABEH000250.
+6.14 (Anokhin), https://doi.org/10.1070/IM1999v063n04ABEH000250.
 -/
-public theorem_wanted locallyFiniteVarietiesLatticeLocallyFinite_refuted :
-    ¬ locallyFiniteVarietiesLatticeLocallyFinite
+public theorem locallyFiniteVarietiesLatticeLocallyFinite_refuted :
+    ¬ locallyFiniteVarietiesLatticeLocallyFinite := by
+  obtain ⟨A, B, D, S, f, hi, hf⟩ :=
+    MathlibExt.GroupTheory.LocallyFiniteVarietyLattice.shift_sequence
+  let N := MathlibExt.GroupTheory.LocallyFiniteVarietyLattice.laws
+  intro hall
+  have h : (latticeClosure ({N A, N B, N D, N S} : Set (Subgroup (FreeGroup ℕ)))).Finite := by
+    apply hall _ (by simp)
+    intro M hM
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hM
+    rcases hM with rfl | rfl | rfl | rfl <;>
+      exact ⟨MathlibExt.GroupTheory.LocallyFiniteVarietyLattice.laws_invariant _,
+        MathlibExt.GroupTheory.LocallyFiniteVarietyLattice.laws_finite _⟩
+  exact Set.infinite_range_of_injective hi (h.subset (Set.range_subset_iff.mpr hf))
 
 end MathlibExt.GroupTheory.VarietyLatticeNotLocallyFiniteKourovka6Problem14Wanted
