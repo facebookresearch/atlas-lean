@@ -28,34 +28,34 @@ private def reply (I : Finset (Fin n)) : Equiv.Perm (Fin n) :=
   (S I.card)⁻¹.extendDomain (I.orderIsoOfFin rfl).toEquiv
 
 private theorem guess_one_eq_reply (π : Equiv.Perm (Fin n)) :
-    permWordleGuess S π 1 = ⇑(reply S π.support) := by
-  have hI : (Finset.univ.filter fun i => id i ≠ π i) = π.support := by
+    permWordleGuess S π 1 = ⇑(reply S π.supportFinset) := by
+  have hI : (Finset.univ.filter fun i => id i ≠ π i) = π.supportFinset := by
     ext i
     simp [ne_comm]
   change permuteAlong (Finset.univ.filter fun i => id i ≠ π i) rfl (S _) id = _
   rw [hI]
   funext i
-  by_cases hi : i ∈ π.support
+  by_cases hi : i ∈ π.supportFinset
   · simp [reply, permuteAlong, hi, Equiv.Perm.extendDomain_apply_subtype _ _ hi]
   · simp [reply, permuteAlong, hi, Equiv.Perm.extendDomain_apply_not_subtype _ _ hi]
 
 private theorem support_reply
     (hS : ∀ m, 2 ≤ m → m ≤ n → ∀ k : Fin m, S m k ≠ k)
-    (I : Finset (Fin n)) (hI : 2 ≤ I.card) : (reply S I).support = I := by
+    (I : Finset (Fin n)) (hI : 2 ≤ I.card) : (reply S I).supportFinset = I := by
   let e := (I.orderIsoOfFin rfl).toEquiv
-  have hfull : (S I.card)⁻¹.support = Finset.univ := by
-    rw [Equiv.Perm.support_inv]
+  have hfull : (S I.card)⁻¹.supportFinset = Finset.univ := by
+    rw [Equiv.Perm.supportFinset_inv]
     exact Finset.eq_univ_of_forall fun k =>
-      Equiv.Perm.mem_support.mpr (hS _ hI (card_finset_fin_le I) k)
-  change ((S I.card)⁻¹.extendDomain e).support = I
-  rw [Equiv.Perm.support_extend_domain, hfull]
+      Equiv.Perm.mem_supportFinset_iff.mpr (hS _ hI (card_finset_fin_le I) k)
+  change ((S I.card)⁻¹.extendDomain e).supportFinset = I
+  rw [Equiv.Perm.supportFinset_extend_domain, hfull]
   ext i
   simp only [Finset.mem_map, Finset.mem_univ, true_and, Equiv.asEmbedding_apply]
   exact ⟨fun ⟨k, hk⟩ => hk ▸ (e k).property,
     fun hi => ⟨e.symm ⟨i, hi⟩, congrArg Subtype.val (e.apply_symm_apply ⟨i, hi⟩)⟩⟩
 
 private theorem solvedIn_two_iff (π : Equiv.Perm (Fin n)) :
-    PermWordleSolvedIn S π 2 ↔ reply S π.support = π ∧ π ≠ 1 := by
+    PermWordleSolvedIn S π 2 ↔ reply S π.supportFinset = π ∧ π ≠ 1 := by
   change (1 ≤ 2 ∧ permWordleGuess S π 1 = ⇑π ∧ ∀ j < 1, permWordleGuess S π j ≠ ⇑π) ↔ _
   simp only [Nat.one_le_ofNat, true_and, guess_one_eq_reply, Equiv.coe_inj, Nat.lt_one_iff,
     forall_eq]
@@ -75,7 +75,7 @@ private theorem solvedIn_reply
 private def supportEquiv
     (hS : ∀ m, 2 ≤ m → m ≤ n → ∀ k : Fin m, S m k ≠ k) :
     {π : Equiv.Perm (Fin n) // PermWordleSolvedIn S π 2} ≃ {I : Finset (Fin n) // 2 ≤ I.card} where
-  toFun π := ⟨π.val.support, Equiv.Perm.two_le_card_support_of_ne_one (f := π.val)
+  toFun π := ⟨π.val.supportFinset, Equiv.Perm.two_le_card_supportFinset_of_ne_one (f := π.val)
     ((solvedIn_two_iff S π.val).mp π.property).2⟩
   invFun I := ⟨reply S I.val, solvedIn_reply S hS I.val I.property⟩
   left_inv π := by

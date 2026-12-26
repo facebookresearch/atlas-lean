@@ -70,7 +70,7 @@ theorem memLp_of_polynomial_decay_ae
         _ ≤ q * p.toReal := mul_le_mul_of_nonneg_left hp_ge_one (by linarith)
     have hint : Integrable (fun x : ℝ => (1 + ‖x‖) ^ (-(q * p.toReal))) volume :=
       integrable_one_add_norm hqp
-    show eLpNorm f p volume < ⊤
+    rw [memLp_iff_eLpNorm_of_ne_zero hp_ne_zero]
     rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp_ne_zero hp_top hf_meas]
     calc ∫⁻ (x : ℝ), ‖f x‖ₑ ^ p.toReal ∂volume
         ≤ ∫⁻ (x : ℝ), ENNReal.ofReal

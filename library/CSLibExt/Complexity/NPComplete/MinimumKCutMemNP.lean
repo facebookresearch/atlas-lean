@@ -546,7 +546,9 @@ private theorem sumRaw_eq (t a s : List Bool) {L : List Bool} {ls : List (ℕ ×
     rw [hbs, frameMap_frames, hmap, hthird]
     simp
   have hlen := hf.length_eq
-  rw [sumRaw, hinst, frameMarks_frames]
+  rw [sumRaw, hinst]
+  dsimp only
+  rw [frameMarks_frames]
   have hss : ((normalizeNat t ::
       normalizeNat a :: (ls.map fun e => encodeNat e.2.2) ++
         [normalizeNat s]).map delimit).flatten =

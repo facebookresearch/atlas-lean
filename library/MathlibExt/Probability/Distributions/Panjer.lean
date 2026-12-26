@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import MathlibExt.Probability.InfinitelyDivisible
 public import MathlibExt.Probability.ProbabilityGeneratingFunction
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.Tactic

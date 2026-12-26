@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.NumberTheory.Bernoulli.PolyBernoulliPoly
 public import MathlibExt.NumberTheory.HeightOneMultipleZetaSeries
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Height one multiple zeta series weighted by powers of a natural number

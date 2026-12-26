@@ -75,7 +75,7 @@ private lemma rank_cast {m : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) :
   have he : f '' T = Set.range (A.map (Int.cast : ℤ → ℝ)).col := by
     change f '' Set.range A.col = _
     rw [← Set.range_comp]; rfl
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols, ← he]
+  rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col, ← he]
   refine ((span ℤ T).equivMapOfInjective f hi).finrank_eq.trans ?_
   rw [map_span]
   exact hr.symm
@@ -124,7 +124,7 @@ private lemma perp_rank (σ : Cone n) (hr : IsRational σ) :
   have e := (LinearMap.ker A.mulVecLin).finrank_quotient_add_finrank
   rw [A.mulVecLin.quotKerEquivRange.finrank_eq] at e
   rw [hker, coneDimension, hspan, ← B.rank_eq_finrank_span_row, ← rank_cast A, add_comm]
-  simpa only [Matrix.rank, finrank_pi, Fintype.card_fin] using e
+  simpa only [Matrix.finrank_range_mulVecLin, finrank_pi, Fintype.card_fin] using e
 
 private lemma face_dim_lt {δ σ : Cone n} (h : δ.IsFaceOf σ) (hne : δ ≠ σ) :
     coneDimension δ < coneDimension σ := by
@@ -635,7 +635,8 @@ private lemma dim_piece_le {F : FiniteFan n} (M : Model F) (s t : F.Face) :
     have hx : Algebra.trdeg ℂ A ≤ Algebra.trdeg ℂ (AddMonoidAlgebra ℂ (perpendicular s.val)) := by
       change Algebra.trdeg ℂ (CoordinateRing ℂ t.val ⧸ orbitIdeal F s t) ≤ _
       rw [perpMap_ker h]
-      exact trdeg_le_of_injective (Ideal.kerLiftAlg _) (Ideal.kerLiftAlg_injective _)
+      exact trdeg_le_of_injective (Ideal.kerLiftAlg (perpMap h.le))
+        (Ideal.kerLiftAlg_injective (perpMap h.le))
     rw [lattice_algebra_trdeg] at hx
     have e := perp_rank s.val (F.rational _ s.property)
     have he : Module.finrank ℤ (perpendicular s.val) = n - coneDimension s.val := by omega

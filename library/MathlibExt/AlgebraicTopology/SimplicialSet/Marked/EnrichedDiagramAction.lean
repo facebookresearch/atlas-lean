@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.EnrichedDiagram
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.EnrichedDiagram
 
 /-!
 # The whole native action of a marked enriched diagram
@@ -18,6 +20,8 @@ restriction formulas read the original marked prism, with the same
 source vertex and coefficient. These are action laws, not assumptions
 of a diagram model or straightening comparison.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u v

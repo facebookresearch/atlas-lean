@@ -98,7 +98,7 @@ theorem memLp_two_and_eLpNorm_two_le_of_bounded_of_memLp_one
     rw [htwo]
     exact ENNReal.rpow_lt_top_of_nonneg (by positivity)
       (ne_of_lt (hmul.trans_lt (lt_top_iff_ne_top.mpr hfinite)))
-  refine ⟨hLp, ?_⟩
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero (by norm_num : (2 : ENNReal) ≠ 0)).mpr hLp, ?_⟩
   rw [htwo, ← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow]
   calc
     _ ≤ Real.sqrt (ENNReal.ofReal M * eLpNorm f 1).toReal :=

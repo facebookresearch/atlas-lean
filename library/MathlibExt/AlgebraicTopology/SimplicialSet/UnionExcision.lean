@@ -76,7 +76,7 @@ theorem isIso_chainComplexMap_of_isPushout (h : IsPushout P.hom f.hom.left f.hom
   have hd : relπ R Q ≫ d.hom = cokernel.π b :=
     hb.comp_coconePointUniqueUpToIso_hom _ WalkingParallelPair.one
   have hs := F.map_isPushout h
-  let c := cokernel.map t b (F.map f.hom.left) (F.map f.hom.right) hs.w
+  let c := cokernel.map t b (F.map f.hom.left) (F.map f.hom.right) hs.w.symm
   have : IsIso c := isIso_cokernel_map_of_isPushout hs
   apply IsIso.of_isIso_fac_right (f := d.hom) (h := e.hom ≫ c)
   have : Epi (relπ R P) := inferInstanceAs (Epi (P.chainComplexπ R))

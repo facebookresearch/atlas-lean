@@ -51,7 +51,7 @@ def composeMap (A B X Y : Type u) [CompleteLattice A] [CompleteLattice B]
     Maps (Maps A B) (Maps X Y) := by
   let c (f : Maps A B) : Maps X Y :=
     ⟨out.1 ∘ f.1 ∘ arg.1, (arg.2.comp f.2).comp out.2⟩
-  refine ⟨c, ScottContinuous.of_map_sSup ?_⟩
+  refine ⟨c, UpperScottContinuous.of_map_sSup ?_⟩
   intro s hne hd
   apply Subtype.ext
   funext x
@@ -113,7 +113,7 @@ private def pair_comp (A B C : Type u) [CompleteLattice A] [CompleteLattice B]
   approx c := (r.emb.2.monotone (q.approx _)).trans (r.approx c)
 
 private def pair_id (A : Type u) [CompleteLattice A] : ProjectionPair A A :=
-  ⟨⟨id, ScottContinuous.id⟩, ⟨id, ScottContinuous.id⟩, fun _ => rfl, fun _ => le_rfl⟩
+  ⟨⟨id, UpperScottContinuous.id⟩, ⟨id, UpperScottContinuous.id⟩, fun _ => rfl, fun _ => le_rfl⟩
 
 private def between (A : Type u) [CompleteLattice A]
     (q : ProjectionPair A (Maps A A)) {i j : ℕ} (h : i ≤ j) :
@@ -238,9 +238,9 @@ private theorem directed_coord (A : Type u) [CompleteLattice A]
 
 private def limitPair (A : Type u) [CompleteLattice A]
     (q : ProjectionPair A (Maps A A)) (n : ℕ) : ProjectionPair (Level A n) (Limit A q) where
-  emb := ⟨insert A q n, ScottContinuous.of_map_sSup fun _ _ _ =>
+  emb := ⟨insert A q n, UpperScottContinuous.of_map_sSup fun _ _ _ =>
     (insert_gc A q n).l_sSup_eq_sSup_image⟩
-  proj := ⟨coord A q n, ScottContinuous.of_map_sSup fun s hne hd =>
+  proj := ⟨coord A q n, UpperScottContinuous.of_map_sSup fun s hne hd =>
     directed_coord A q s hne hd n⟩
   retract := move_diagonal A q n
   approx := insert_below A q n
@@ -270,8 +270,8 @@ private theorem continuous_of_retract (A B : Type u) [CompleteLattice A] [Comple
   rintro _ ⟨b, hb, rfl⟩
   apply le_sSup
   have hc : Continuous (fun z : WithScott A => toScott (q.emb.1 (ofScott z))) :=
-    (IsScott.scottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
-      q.emb.2.scottContinuousOn
+    (IsScott.upperScottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
+      q.emb.property.upperScottContinuousOn
   refine interior_maximal
     (t := (fun z : WithScott A => toScott (q.emb.1 (ofScott z))) ⁻¹'
       interior {z : WithScott B | b ≤ ofScott z}) ?_
@@ -290,8 +290,8 @@ private theorem levels_continuous (A : Type u) [CompleteLattice A]
   let r : ProjectionPair A D :=
     ⟨⟨i, hi⟩, ⟨p, hp⟩, fun a => congrFun hpi a, fun d => hip d⟩
   let t : ProjectionPair (Maps D D) D :=
-    ⟨⟨e.symm, ScottContinuous.of_map_sSup fun s _ _ => by rw [e.symm.map_sSup, sSup_image]⟩,
-      ⟨e, ScottContinuous.of_map_sSup fun s _ _ => by rw [e.map_sSup, sSup_image]⟩,
+    ⟨⟨e.symm, UpperScottContinuous.of_map_sSup fun s _ _ => by rw [e.symm.map_sSup, sSup_image]⟩,
+      ⟨e, UpperScottContinuous.of_map_sSup fun s _ _ => by rw [e.map_sSup, sSup_image]⟩,
       fun f => e.apply_symm_apply f, fun d => (e.symm_apply_apply d).le⟩
   have h : ∀ k, Nonempty (ProjectionPair (Level A k) D) := by
     intro k
@@ -348,8 +348,8 @@ private theorem limit_continuous (A : Type u) [CompleteLattice A]
   rintro _ ⟨a, ha, rfl⟩
   apply le_sSup
   have hc : Continuous (fun z : WithScott (Limit A q) => toScott (coord A q n (ofScott z))) :=
-    (IsScott.scottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
-      (limitPair A q n).proj.2.scottContinuousOn
+    (IsScott.upperScottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
+      (limitPair A q n).proj.property.upperScottContinuousOn
   exact interior_maximal
     (t := (fun z : WithScott (Limit A q) => toScott (coord A q n (ofScott z))) ⁻¹'
       interior {z : WithScott (Level A n) | a ≤ ofScott z})
@@ -542,8 +542,8 @@ public theorem exists_orderIso_scottContinuous_self_of_projectionPair
           (∀ n a, (proj n).1 ((incl n).1 a) = a) ∧
           (∀ n x, (incl n).1 ((proj n).1 x) ≤ x) ∧
           ∃ e : Limit A q ≃o Maps (Limit A q) (Limit A q),
-            ScottContinuous (fun x => e x) ∧
-            ScottContinuous (fun f => e.symm f) ∧
+            UpperScottContinuous (fun x => e x) ∧
+            UpperScottContinuous (fun f => e.symm f) ∧
             (∀ x y, (e x).1 y =
               ⨆ n, (incl n).1 ((coord A q (n + 1) x).1 ((proj n).1 y))) ∧
             (∀ f, e.symm f =
@@ -555,21 +555,21 @@ public theorem exists_orderIso_scottContinuous_self_of_projectionPair
               (∀ f, h.symm (toScott f) = toScott (e.symm f))
     := by
   let e := scottIso A q
-  have he : ScottContinuous (fun x => e x) :=
-    ScottContinuous.of_map_sSup fun s _ _ => by rw [e.map_sSup, sSup_image]
-  have hi : ScottContinuous (fun f => e.symm f) :=
-    ScottContinuous.of_map_sSup fun s _ _ => by rw [e.symm.map_sSup, sSup_image]
+  have he : UpperScottContinuous (fun x => e x) :=
+    UpperScottContinuous.of_map_sSup fun s _ _ => by rw [e.map_sSup, sSup_image]
+  have hi : UpperScottContinuous (fun f => e.symm f) :=
+    UpperScottContinuous.of_map_sSup fun s _ _ => by rw [e.symm.map_sSup, sSup_image]
   let h : WithScott (Limit A q) ≃ₜ WithScott (Maps (Limit A q) (Limit A q)) :=
     { toFun := fun x => toScott (e (ofScott x))
       invFun := fun f => toScott (e.symm (ofScott f))
       left_inv := fun x => e.symm_apply_apply x
       right_inv := fun f => e.apply_symm_apply f
       continuous_toFun :=
-        (IsScott.scottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
-          he.scottContinuousOn
+        (IsScott.upperScottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
+          he.upperScottContinuousOn
       continuous_invFun :=
-        (IsScott.scottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
-          hi.scottContinuousOn }
+        (IsScott.upperScottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
+          hi.upperScottContinuousOn }
   exact ⟨limitLattice A q, rfl, limit_continuous A q hA,
     fun n => (limitPair A q n).emb, fun n => (limitPair A q n).proj,
     fun _ _ => rfl, fun n => (limitPair A q n).retract,

@@ -162,7 +162,7 @@ private theorem qCoeff_comp_smul {d : ℕ} {F : ℍ → ℂ}
     convert hs using 1
     ext m
     simp [hc, Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hd)]
-  have key := UpperHalfPlane.qExpansion_coeff_unique (show QExpFn from G)
+  have key := UpperHalfPlane.qExpansion_coeff_unique (f := (show QExpFn from G))
     one_pos han hsum n
   show (qExpansion 1 G).coeff n = if d ∣ n then (qExpansion 1 F).coeff (n / d) else 0
   exact key.symm

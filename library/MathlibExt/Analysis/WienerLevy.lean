@@ -75,7 +75,7 @@ $n \in \mathbb{Z}$, is summable in $\mathbb{C}$.
 For complex families, summability is equivalent to $\sum_{n \in \mathbb{Z}} |\hat f(n)| < \infty$,
 so these are the functions with absolutely convergent Fourier series. -/
 def InWienerAlgebra (f : C(AddCircle T, ℂ)) : Prop :=
-  Summable (fourierCoeff f)
+  Summable (AddCircle.fourierCoeff f)
 
 open MathlibExt.Analysis.WienerOneOverFWanted.Analysis.WienerOneOverF
   (wienerSubalgebra wiener_inverse_closed exists_comp_of_hasFPowerSeriesOnBall)
@@ -87,16 +87,16 @@ open scoped NNReal ENNReal
 open MathlibExt.Analysis.Fourier.AddCircle.FourierUniqueness
 
 /-- The real part of the first Fourier character, centred at `x₀`. -/
-private def cosAt (x₀ x : AddCircle T) : ℝ := (fourier 1 (x - x₀) : ℂ).re
+private def cosAt (x₀ x : AddCircle T) : ℝ := (AddCircle.fourier 1 (x - x₀) : ℂ).re
 
 omit [Fact (0 < T)] in
 private theorem continuous_cosAt (x₀ : AddCircle T) : Continuous (cosAt x₀) :=
-  Complex.continuous_re.comp ((fourier 1).continuous.comp (continuous_sub_right x₀))
+  Complex.continuous_re.comp ((AddCircle.fourier 1).continuous.comp (continuous_sub_right x₀))
 
 omit [Fact (0 < T)] in
 private theorem cosAt_coe (y₀ y : ℝ) :
     cosAt (y₀ : AddCircle T) (y : AddCircle T) = Real.cos (2 * π * (y - y₀) / T) := by
-  rw [cosAt, ← AddCircle.coe_sub, fourier_coe_apply]
+  rw [cosAt, ← AddCircle.coe_sub, AddCircle.fourier_coe_apply]
   have h : 2 * (π : ℂ) * Complex.I * ((1 : ℤ) : ℂ) * ((y - y₀ : ℝ) : ℂ) / (T : ℂ)
       = ((2 * π * (y - y₀) / T : ℝ) : ℂ) * Complex.I := by
     push_cast
@@ -104,8 +104,8 @@ private theorem cosAt_coe (y₀ y : ℝ) :
   rw [h, Complex.exp_ofReal_mul_I_re]
 
 omit [Fact (0 < T)] in
-private theorem norm_fourier_one (z : AddCircle T) : ‖(fourier 1 z : ℂ)‖ = 1 := by
-  rw [fourier_apply]
+private theorem norm_fourier_one (z : AddCircle T) : ‖(AddCircle.fourier 1 z : ℂ)‖ = 1 := by
+  rw [AddCircle.fourier_apply]
   exact Circle.norm_coe _
 
 omit [Fact (0 < T)] in
@@ -118,7 +118,7 @@ private theorem cosAt_self (x₀ : AddCircle T) : cosAt x₀ x₀ = 1 := by
 
 private theorem eq_of_cosAt_eq_one {x₀ x : AddCircle T} (h : cosAt x₀ x = 1) : x = x₀ := by
   have hT : T ≠ 0 := ne_of_gt (Fact.out : (0 : ℝ) < T)
-  set z : ℂ := fourier 1 (x - x₀) with hz
+  set z : ℂ := AddCircle.fourier 1 (x - x₀) with hz
   have hre : z.re = 1 := h
   have him : z.im = 0 :=
     Complex.abs_re_eq_norm.mp (by rw [hre, hz, norm_fourier_one, abs_one])
@@ -211,7 +211,7 @@ private theorem bump_mem (x₀ : AddCircle T) (α β : ℝ) : InWienerAlgebra (b
     obtain ⟨y, rfl⟩ := QuotientAddGroup.mk_surjective x
     rw [liftPeriodicContinuousMap_coe]
     exact congrArg (fun t : ℝ => ((step α β t : ℝ) : ℂ)) (cosAt_coe y₀ y)
-  change Summable (fourierCoeff (bump _ α β))
+  change Summable (AddCircle.fourierCoeff (bump _ α β))
   rw [heq, funext (fourierCoeff_liftPeriodicContinuousMap hT hper hF.continuous)]
   exact hsum
 

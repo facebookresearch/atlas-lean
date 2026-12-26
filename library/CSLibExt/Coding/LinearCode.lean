@@ -155,15 +155,14 @@ theorem ofGenerator_le_ofParityCheck_iff {G : Matrix κ ι F} {H : Matrix ρ ι 
 omit [DecidableEq κ] in
 theorem finrank_ofGenerator (G : Matrix κ ι F) : finrank F (ofGenerator G) = G.rank := by
   have h : G.vecMulLinear = Gᵀ.mulVecLin := LinearMap.ext fun x ↦ (mulVec_transpose G x).symm
-  rw [← rank_transpose, ofGenerator, h, Matrix.rank]
+  rw [← rank_transpose, ofGenerator, h, Matrix.finrank_range_mulVecLin]
 
 omit [Fintype κ] [DecidableEq κ] in
 theorem finrank_ofParityCheck (H : Matrix ρ ι F) :
     finrank F (ofParityCheck H) = Fintype.card ι - H.rank := by
   have := LinearMap.finrank_range_add_finrank_ker H.mulVecLin
-  rw [Module.finrank_fintype_fun_eq_card] at this
+  rw [Matrix.finrank_range_mulVecLin, Module.finrank_fintype_fun_eq_card] at this
   unfold ofParityCheck
-  unfold Matrix.rank
   omega
 
 omit [DecidableEq κ] in

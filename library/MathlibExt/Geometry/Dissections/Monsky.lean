@@ -714,12 +714,12 @@ private theorem monsky_exists_valuation_int_le_one_two_lt_one :
     ⟨fun x y h ↦ Int.cast_injective (congrArg Subtype.val h),
       RingHom.rangeRestrict_surjective _⟩
   let J : Ideal ℤ := Ideal.span {2}
-  let I : Ideal A := J.comap e.symm
+  let I : Ideal A := J.comap e.symm.toRingHom
   have hJ : J ≠ ⊤ := by
     dsimp only [J]
     rw [ne_eq, Ideal.span_singleton_eq_top]
     norm_num [Int.isUnit_iff]
-  have hI : I ≠ ⊤ := Ideal.comap_ne_top e.symm hJ
+  have hI : I ≠ ⊤ := Ideal.comap_ne_top e.symm.toRingHom hJ
   obtain ⟨V, hAV, hnonunits⟩ :=
     Ideal.image_subset_nonunits_valuationSubring I hI
   refine ⟨V, ?_, ?_⟩

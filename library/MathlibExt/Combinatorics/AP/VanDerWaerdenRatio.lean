@@ -585,6 +585,7 @@ lemma recurrenceOfMonic_charPoly {R : Type*} [CommRing R] {P : Polynomial R}
   -- Replace the `Fintype (Fin (recurrenceOfMonic P).order)` instance coming from
   -- `LinearRecurrence.charPoly` by the canonical `Fintype (Fin P.natDegree)` one, which the
   -- rewrites below match against. The two are definitionally equal.
+  simp only [eq_comm (a := n)]
   show ((if P.natDegree = n then (1 : R) else 0) -
       ∑ x : Fin P.natDegree, if (x : ℕ) = n then -P.coeff (x : ℕ) else 0) = P.coeff n
   by_cases hn : n = P.natDegree

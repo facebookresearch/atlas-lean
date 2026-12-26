@@ -31,7 +31,7 @@ construction, with the finite Vandermonde test as its hint); see (0.21), p. 14, 
 sequence space, and the separability example on p. 18.
 https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=32 -/
 theorem_wanted geometric_sequences_linearIndependent :
-    ∃ v : ↥(Set.Ioo (0 : ℝ) 1) → ↥(lp (fun _ : ℕ => ℂ) 1),
+    ∃ v : ↥(Set.Ioo (0 : ℝ) 1) → lp (fun _ : ℕ => ℂ) 1,
       (∀ r n, v r n = ((r.val ^ n : ℝ) : ℂ)) ∧
         LinearIndependent ℂ v ∧ Uncountable ↥(Set.Ioo (0 : ℝ) 1)
 

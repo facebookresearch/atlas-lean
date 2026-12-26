@@ -226,7 +226,7 @@ lemma flankFacesSym_mem_edgeSet {K : Set (Site 2)} {e : Sym2 (Site 2)}
   classical
   obtain ⟨hedge, hstr⟩ := he
   induction e with
-  | h p q =>
+  | mk p q =>
     rw [SimpleGraph.mem_edgeSet] at hedge
     obtain ⟨f, g, hfg, hfgadj⟩ := flankFaces_latAdj hedge
     rw [flankFacesSym_mk]
@@ -243,7 +243,7 @@ lemma symPrimalSym_mem_boundaryEdgeSet {K : Set (Site 2)} {e : Sym2 (Site 2)}
     (he : e ∈ (faceBoundaryGraph K).edgeSet) : symPrimalSym e ∈ boundaryEdgeSet K := by
   classical
   induction e with
-  | h f g =>
+  | mk f g =>
     rw [SimpleGraph.mem_edgeSet] at he
     rw [symPrimalSym_mk, symPrimal_eq_shared he.1]
     rw [faceBoundaryGraph_adj_iff_boundaryEdgeSet] at he
@@ -253,8 +253,9 @@ lemma symPrimalSym_injOn_edges (K : Set (Site 2)) :
     Set.InjOn symPrimalSym ((faceBoundaryGraph K).edgeSet) := by
   intro e1 he1 e2 he2 heq
   induction e1 with
-  | h f1 g1 => induction e2 with
-    | h f2 g2 =>
+  | mk f1 g1 =>
+    induction e2 with
+    | mk f2 g2 =>
       rw [SimpleGraph.mem_edgeSet] at he1 he2
       have hl1 : flankFacesSym (symPrimal f1 g1) = s(f1, g1) := flankFacesSym_symPrimal he1.1
       have hl2 : flankFacesSym (symPrimal f2 g2) = s(f2, g2) := flankFacesSym_symPrimal he2.1

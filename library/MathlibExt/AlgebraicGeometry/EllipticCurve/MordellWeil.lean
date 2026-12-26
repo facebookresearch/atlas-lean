@@ -1224,8 +1224,8 @@ private lemma mwValuationMod_two_eq_one_of_dvd {R K : Type*} [CommRing R]
     (h : (2 : ℤ) ∣ mwOrd v a) :
     v.valuationOfNeZeroMod 2
       ((QuotientGroup.mk' (powMonoidHom 2 : Kˣ →* Kˣ).range) a) = 1 := by
-  erw [IsDedekindDomain.HeightOneSpectrum.valuationOfNeZeroMod,
-    MonoidHom.comp_apply, QuotientGroup.map_mk']
+  change v.valuationOfNeZeroMod 2 (QuotientGroup.mk a) = 1
+  rw [v.valuationOfNeZeroMod_mk]
   change Multiplicative.ofAdd
     ((Multiplicative.toAdd (v.valuationOfNeZero a) : ℤ) : ZMod 2) = 1
   change ((Multiplicative.toAdd (v.valuationOfNeZero a) : ℤ) : ZMod 2) = 0
@@ -1256,10 +1256,15 @@ private lemma mwOrd_eq_count {R K : Type*} [CommRing R]
     field_simp
   rw [FractionalIdeal.count_well_defined K v
     (FractionalIdeal.spanSingleton_ne_zero_iff.mpr a.ne_zero) hspan]
-  change -(-((Associates.mk v.asIdeal).count
-      (Associates.mk (Ideal.span {r} : Ideal R)).factors : ℤ) -
-      -((Associates.mk v.asIdeal).count
-        (Associates.mk (Ideal.span {(d : R)} : Ideal R)).factors : ℤ)) = _
+  have hs : IsLocalization.mk' K r d = (a : K) :=
+    IsLocalization.mk'_sec (M := R⁰) (S := K) (a : K)
+  have hr : r ≠ 0 := by
+    intro h
+    exact a.ne_zero (hs.symm.trans (by rw [h, IsLocalization.mk'_zero]))
+  have hdR : (d : R) ≠ 0 := nonZeroDivisors.coe_ne_zero d
+  rw [mwOrd, v.toAdd_valuationOfNeZero_eq_log, ← hs, v.valuation_of_mk',
+    WithZero.log_div (v.intValuation_ne_zero r hr) (v.intValuation_ne_zero' d),
+    v.intValuation_if_neg hr, v.intValuation_if_neg hdR, WithZero.log_exp, WithZero.log_exp]
   ring
 
 private lemma mwBad_finite {R K : Type*} [CommRing R]

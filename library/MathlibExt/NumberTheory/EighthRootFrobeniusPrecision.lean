@@ -132,7 +132,12 @@ public theorem eighth_root_frobenius_precision_at_odd_primes (K : Type*) [Field 
     induction j with
     | zero => simp
     | succ j ih => rw [pow_succ,mul_smul,act,smul_pow',ih,← pow_mul,pow_succ]
-  have et : (sigma^r) • t = u := by dsimp only [t,u]; rw [smul_add,smul_pow',iter,pow_right_comm]
+  have et : (sigma^r) • t = u := by
+    let f := MulSemiringAction.toRingHom (K ≃ₐ[ℚ] K) (𝓞 K) (sigma ^ r)
+    change f (z + z ^ 7) = z ^ p ^ r + (z ^ 7) ^ p ^ r
+    rw [map_add, map_pow]
+    change (sigma ^ r) • z + ((sigma ^ r) • z) ^ 7 = _
+    rw [iter, pow_right_comm]
   refine ⟨⟨sigma,act,et⟩,t2,u2,char,?_⟩
   have exactTwo (a b : ℤ) (lo : a^2 ∣ b) (hi : ¬a^3 ∣ b) (k : ℕ) : a^k ∣ b ↔ k≤2 := by
     constructor

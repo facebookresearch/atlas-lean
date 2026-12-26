@@ -92,7 +92,7 @@ lemma continuous_spin_glue (n : ℕ) (τ : {x // x ∈ box d n} → Bool) (x : S
 lemma continuous_bond_glue (n : ℕ) (τ : {x // x ∈ box d n} → Bool) (e : Sym2 (Site d)) :
     Continuous (fun ω : ConfigSpace (Site d) => bond (glue ω τ) e) := by
   induction e using Sym2.inductionOn with
-  | hf x y => simp only [bond_mk]; exact (continuous_spin_glue n τ x).mul (continuous_spin_glue n τ
+  | mk x y => simp only [bond_mk]; exact (continuous_spin_glue n τ x).mul (continuous_spin_glue n τ
       y)
 
 lemma continuous_fvEnergy (n : ℕ) (B : Finset (Sym2 (Site d))) (h : ℝ)

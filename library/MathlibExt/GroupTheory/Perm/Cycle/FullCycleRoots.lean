@@ -93,8 +93,8 @@ private theorem sign_fullCycle [Fintype α] [DecidableEq α] [Nonempty α] {p : 
     let := h
     have hn : (_root_.Set.univ : Set α).Nontrivial := Set.nontrivial_univ
     have hp' := isCycle_iff_exists_isCycleOn.mpr ⟨_root_.Set.univ, hn, hp, by simp⟩
-    have hs : p.support = Finset.univ := Finset.eq_univ_of_forall fun x =>
-      mem_support.mpr (hp.apply_ne hn (Set.mem_univ x))
+    have hs : p.supportFinset = Finset.univ := Finset.eq_univ_of_forall fun x =>
+      mem_supportFinset_iff.mpr (hp.apply_ne hn (Set.mem_univ x))
     simpa [hs] using hp'.sign
 
 section Ratios

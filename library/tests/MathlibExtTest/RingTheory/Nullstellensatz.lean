@@ -21,13 +21,13 @@ example :
     (vanishingIdeal ℂ {fun _ : Fin 1 => (0 : ℂ)} :
       Ideal (MvPolynomial (Fin 1) ℂ)) =
       RingHom.ker (aeval (fun _ : Fin 1 => (0 : ℂ)) :
-        MvPolynomial (Fin 1) ℂ →ₐ[ℂ] ℂ) :=
+        MvPolynomial (Fin 1) ℂ →ₐ[ℂ] ℂ).toRingHom :=
   vanishingIdeal_singleton_eq_ker_aeval 1 _
 
 /-- The kernel of evaluation at `0` is a maximal ideal of `ℂ[x]`. -/
 example :
     (RingHom.ker (aeval (fun _ : Fin 1 => (0 : ℂ)) :
-      MvPolynomial (Fin 1) ℂ →ₐ[ℂ] ℂ)).IsMaximal := by
+      MvPolynomial (Fin 1) ℂ →ₐ[ℂ] ℂ).toRingHom).IsMaximal := by
   exact (isMaximal_iff_eq_ker_aeval 1 _).mpr ⟨fun _ => 0, rfl⟩
 
 -- Generic API example: the generalized Nullstellensatz over a Jacobson ring.

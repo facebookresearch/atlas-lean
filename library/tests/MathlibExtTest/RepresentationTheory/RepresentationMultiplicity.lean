@@ -10,6 +10,7 @@ module
 
 import MathlibExt.RepresentationTheory.RepresentationMultiplicity
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.DirectSum.Finite
 import Mathlib.RepresentationTheory.Character
 import Mathlib.GroupTheory.Perm.Sign
 import Mathlib.Tactic

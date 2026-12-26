@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.AccessibleSets
+import Mathlib.Tactic.IntervalCases
 import Mathlib.Algebra.Order.Round
 import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.Linarith

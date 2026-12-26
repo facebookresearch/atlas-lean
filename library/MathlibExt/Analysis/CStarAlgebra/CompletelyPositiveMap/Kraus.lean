@@ -16,6 +16,7 @@ public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.Choi
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Vec
 
 @[expose] public section
 

@@ -21,7 +21,7 @@ example : HasSum (fun n : ℤ ↦ (0 : ℂ) ^ n.natAbs) 1 := by
   simpa [poissonKernel_def] using hasSum_poissonKernel_circle (r := 0) le_rfl zero_lt_one 1
 
 -- A negative frequency has the same radial damping as the positive frequency of that magnitude.
-example : fourierCoeff (fun x : AddCircle (1 : ℝ) ↦
+example : AddCircle.fourierCoeff (fun x : AddCircle (1 : ℝ) ↦
     (poissonKernel 0 (((1 / 2 : ℝ) : ℂ) * toCircle x) 1 : ℂ)) (-2) = 1 / 4 := by
   rw [fourierCoeff_poissonKernel_circle (by norm_num) (by norm_num)]
   norm_num
@@ -29,5 +29,5 @@ example : fourierCoeff (fun x : AddCircle (1 : ℝ) ↦
 -- Even at zero damping radius, the resulting Fourier mean is continuous on the entire circle.
 example (f : Lp ℂ 1 (haarAddCircle (T := (1 : ℝ)))) :
     Continuous (fun x : AddCircle (1 : ℝ) ↦
-      ∑' n : ℤ, (0 : ℂ) ^ n.natAbs * fourierCoeff f n * fourier n x) :=
+      ∑' n : ℤ, (0 : ℂ) ^ n.natAbs * AddCircle.fourierCoeff f n * AddCircle.fourier n x) :=
   (uniformly_convergent_abel_fourier (r := 0) le_rfl zero_lt_one f).2.2

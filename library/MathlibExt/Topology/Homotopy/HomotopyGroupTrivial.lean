@@ -141,18 +141,18 @@ open HomotopyGroup
 `HomotopyGroup N X x` and `HomotopyGroup N Y (e x)`. -/
 def homotopyGroupEquiv (e : X ≃ₜ Y) (N : Type*) (x : X) :
     HomotopyGroup N X x ≃ HomotopyGroup N Y (e x) where
-  toFun := mapOfEq (e : C(X, Y)) rfl
-  invFun := mapOfEq (e.symm : C(Y, X)) (e.symm_apply_apply x)
+  toFun := mapOfEq e.toContinuousMap rfl
+  invFun := mapOfEq e.symm.toContinuousMap (e.symm_apply_apply x)
   left_inv q := by
     induction q using Quotient.inductionOn with | h p => ?_
-    exact congrArg _ (GenLoop.ext _ _ fun t ↦ by simp)
+    exact congrArg _ (GenLoop.ext _ _ fun t ↦ e.symm_apply_apply (p t))
   right_inv q := by
     induction q using Quotient.inductionOn with | h p => ?_
-    exact congrArg _ (GenLoop.ext _ _ fun t ↦ by simp)
+    exact congrArg _ (GenLoop.ext _ _ fun t ↦ e.apply_symm_apply (p t))
 
 @[simp]
 theorem coe_homotopyGroupEquiv (e : X ≃ₜ Y) (N : Type*) (x : X) :
-    ⇑(e.homotopyGroupEquiv N x) = mapOfEq (e : C(X, Y)) rfl :=
+    ⇑(e.homotopyGroupEquiv N x) = mapOfEq e.toContinuousMap rfl :=
   rfl
 
 /-- A homeomorphism `e : X ≃ₜ Y` induces a group isomorphism between the homotopy groups
@@ -160,11 +160,11 @@ theorem coe_homotopyGroupEquiv (e : X ≃ₜ Y) (N : Type*) (x : X) :
 def homotopyGroupMulEquiv (e : X ≃ₜ Y) (N : Type*) [DecidableEq N] [Nonempty N] (x : X) :
     HomotopyGroup N X x ≃* HomotopyGroup N Y (e x) where
   __ := e.homotopyGroupEquiv N x
-  map_mul' := (mapOfEqMonoidHom (N := N) (e : C(X, Y)) rfl).map_mul
+  map_mul' := (mapOfEqMonoidHom (N := N) e.toContinuousMap rfl).map_mul
 
 @[simp]
 theorem coe_homotopyGroupMulEquiv (e : X ≃ₜ Y) (N : Type*) [DecidableEq N] [Nonempty N]
-    (x : X) : ⇑(e.homotopyGroupMulEquiv N x) = mapOfEq (e : C(X, Y)) rfl :=
+    (x : X) : ⇑(e.homotopyGroupMulEquiv N x) = mapOfEq e.toContinuousMap rfl :=
   rfl
 
 /-- The homotopy group `HomotopyGroup N X x` is trivial if and only if `HomotopyGroup N Y (e x)` is

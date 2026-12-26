@@ -31,8 +31,20 @@ private lemma exists_clock : ∃ ν : ProbabilityMeasure R₊,
   let E := expMeasure 1
   have : IsProbabilityMeasure E := isProbabilityMeasure_expMeasure one_pos
   let f := fun d : R₊ ↦ (d.val : ℝ)
-  have he : MeasurableEmbedding f := (MeasurableEmbedding.subtype_coe measurableSet_Ici).comp
-    (MeasurableEmbedding.subtype_coe measurableSet_Ioi)
+  have hcoe : MeasurableEmbedding (fun d : ℝ≥0 ↦ (d : ℝ)) := by
+    apply NNReal.isEmbedding_coe.measurableEmbedding
+    have hrange : range (fun d : ℝ≥0 ↦ (d : ℝ)) = Ici 0 := by
+      ext x
+      constructor
+      · rintro ⟨d, rfl⟩
+        exact NNReal.coe_nonneg d
+      · intro hx
+        exact ⟨x.toNNReal, coe_toNNReal x hx⟩
+    rw [hrange]
+    exact measurableSet_Ici
+  have hpos : MeasurableEmbedding (Subtype.val : R₊ → ℝ≥0) :=
+    MeasurableEmbedding.subtypeVal (measurableSet_Ioi (a := (0 : ℝ≥0)))
+  have he : MeasurableEmbedding f := hcoe.comp hpos
   have hr : range f = Ioi 0 := by
     ext x; constructor
     · rintro ⟨d, rfl⟩; exact_mod_cast d.property

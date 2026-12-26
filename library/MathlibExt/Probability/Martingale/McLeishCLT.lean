@@ -1433,10 +1433,11 @@ private lemma tendstoInDistribution_linComb [IsProbabilityMeasure μ]
   have hZc : AEMeasurable (fun ω => ∑ s : I, c s * Z s ω) P' :=
     Finset.aemeasurable_fun_sum (Finset.univ : Finset I) fun s _ =>
       (hZm (s : ι)).const_mul (c s)
-  have hlaw : (⟨P'.map (fun ω => ∑ s : I, c s * Z s ω), inferInstance⟩ :
-      ProbabilityMeasure ℝ) = ⟨(gaussianReal 0 q.toNNReal).map id, inferInstance⟩ := by
+  have hlaw : (P'.map (fun ω => ∑ s : I, c s * Z s ω)).toProbabilityMeasure =
+      ((gaussianReal 0 q.toNNReal).map id).toProbabilityMeasure := by
     apply ProbabilityMeasure.toMeasure_injective
-    simp only [ProbabilityMeasure.coe_mk, Measure.map_id]
+    change P'.map (fun ω => ∑ s : I, c s * Z s ω) = (gaussianReal 0 q.toNNReal).map id
+    rw [Measure.map_id]
     exact hZ I c
   have hfun : (fun n ω => ∑ s : I, c s * ∑ k ∈ range (N n s), X n k ω) =
       fun n ω => ∑ k ∈ range (r n), Y n k ω := funext fun n => funext (hsum n)

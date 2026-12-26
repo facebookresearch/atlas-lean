@@ -37,7 +37,7 @@ choi, completely positive map, cstar algebra
 @[expose] public section
 
 open Matrix
-open scoped Matrix.Norms.L2Operator CStarAlgebra MatrixOrder
+open scoped Matrix.Norms.L2Operator CStarAlgebra ComplexOrder MatrixOrder
 
 namespace LinearMap
 

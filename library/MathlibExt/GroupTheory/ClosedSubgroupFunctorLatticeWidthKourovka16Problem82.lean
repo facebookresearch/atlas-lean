@@ -11,6 +11,7 @@ module
 public import Mathlib.GroupTheory.Nilpotent
 import Mathlib.Logic.Equiv.Nat
 import Mathlib.SetTheory.Cardinal.Basic
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Width of the lattice of closed subgroup functors (Kourovka Notebook Problem 16.82)

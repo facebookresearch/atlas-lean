@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # The second-order divided difference of a holomorphic function
@@ -65,12 +66,12 @@ theorem differentiableOn_iterate_dslope {f : ℂ → ℂ} {Ω : Set ℂ} {a : �
 `fₖ(a) = f⁽ᵏ⁾(a)/k!`, the `k`-th Taylor coefficient of `f` at `a`, for every `k`. -/
 theorem iterate_dslope_self {f : ℂ → ℂ} {a : ℂ} (hf : AnalyticAt ℂ f a) (k : ℕ) :
     (swap dslope a)^[k] f a = iteratedDeriv k f a / k ! := by
-  obtain ⟨p, hp⟩ := hf
+  obtain ⟨p, r, hpr⟩ := hf
+  have hp : HasFPowerSeriesAt f p a := ⟨r, hpr⟩
   have hcoeff : (swap dslope a)^[k] f a = p.coeff k :=
     calc (swap dslope a)^[k] f a = (FormalMultilinearSeries.fslope^[k] p).coeff 0 :=
           ((hp.has_fpower_series_iterate_dslope_fslope k).coeff_zero 1).symm
       _ = p.coeff k := by rw [FormalMultilinearSeries.coeff_iterate_fslope, zero_add]
-  obtain ⟨r, hpr⟩ := hp
   have hfac := hpr.factorial_smul 1 k
   simp only [iteratedFDeriv_apply_eq_iteratedDeriv_mul_prod, Finset.prod_const_one, one_smul,
     nsmul_eq_mul] at hfac

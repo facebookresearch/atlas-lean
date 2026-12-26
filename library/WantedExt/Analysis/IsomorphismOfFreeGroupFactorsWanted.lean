@@ -38,12 +38,12 @@ def reindexL2 {ι : Type*} (e : ι ≃ ι) :
     change Memℓp (fun i ↦ f (e i)) 2
     rw [memℓp_gen_iff (by norm_num)]
     simpa [Function.comp_def] using
-      (e.summable_iff.mpr ((memℓp_gen_iff (by norm_num)).mp f.property))⟩
+      (e.summable_iff.mpr ((memℓp_gen_iff (p := 2) (by norm_num)).mp f.memℓp))⟩
   invFun f := ⟨fun i ↦ f (e.symm i), by
     change Memℓp (fun i ↦ f (e.symm i)) 2
     rw [memℓp_gen_iff (by norm_num)]
     simpa [Function.comp_def] using
-      (e.symm.summable_iff.mpr ((memℓp_gen_iff (by norm_num)).mp f.property))⟩
+      (e.symm.summable_iff.mpr ((memℓp_gen_iff (p := 2) (by norm_num)).mp f.memℓp))⟩
   left_inv f := by
     apply lp.ext
     funext i

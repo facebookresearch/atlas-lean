@@ -126,6 +126,7 @@ private theorem le_best {n x d r : ℕ} {s : Finset ℕ} (hx : Encodes x s) (hs 
   | zero => omega
   | succ k ih =>
     rw [best]
+    dsimp only
     split
     · omega
     rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hr) with rfl | h

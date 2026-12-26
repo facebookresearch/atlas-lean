@@ -641,6 +641,7 @@ private theorem mem_spectrum_vecMulVec (a b : Fin 2 → ℂ) {z : ℂ} (hz : z �
 private theorem spectralRadius_vecMulVec (a b : Fin 2 → ℂ) :
     spectralRadius ℂ (vecMulVec a b) = (‖b ⬝ᵥ a‖₊ : ℝ≥0∞) := by
   rw [spectralRadius_eq_of_unital]
+  simp only [eNorm_eq_nnNorm]
   apply le_antisymm
   · refine iSup₂_le fun z hz => ?_
     by_cases h0 : z = 0

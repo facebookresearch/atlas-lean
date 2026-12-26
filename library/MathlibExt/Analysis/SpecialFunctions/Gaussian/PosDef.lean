@@ -68,7 +68,7 @@ theorem integral_exp_neg_two_pi_dotProduct_mulVec
     rw [det_transpose]
     rcases mul_self_eq_one_iff.mp h with h1 | h1 <;> simp [h1]
   have hmap : Measure.map (toLin' Uᵀ) (volume : Measure (Fin g → ℝ)) = volume := by
-    rw [Real.map_matrix_volume_pi_eq_smul_volume_pi (by
+    rw [Matrix.toLin'_apply', Real.map_matrix_volume_pi_eq_smul_volume_pi (by
       intro h0; rw [h0, abs_zero] at hdetU; exact zero_ne_one hdetU)]
     rw [abs_inv, hdetU, inv_one, ENNReal.ofReal_one, one_smul]
   set h : (Fin g → ℝ) → ℝ := fun x ↦ Real.exp (-2 * π * ∑ i, ev i * x i ^ 2) with hh

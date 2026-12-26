@@ -826,11 +826,7 @@ private lemma rowDiffIntervalSquare :
       HomotopyCategory.spectralObjectMappingCone, HomotopyCategory.composableArrowsFunctor,
       ComposableArrows.isoMk₁, CochainComplex.mappingCone.map_id,
       CategoryTheory.Functor.map_id]
-    let t := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
-      (CochainComplex.mappingConeCompTriangle f g)
-    change F.shiftMap (t.mor₃ ≫ 𝟙 _) (-1) 0 rfl = F.shiftMap t.mor₃ (-1) 0 rfl
-    exact congrArg (fun u : t.obj₃ ⟶ t.obj₁⟦(1 : ℤ)⟧ => F.shiftMap u (-1) 0 rfl)
-      (Category.comp_id t.mor₃)
+    rfl
   change a₁ ≫ m = db ≫ a₀
   have hm₁ := congrArg
     (fun t : (A.H (-1)).obj (ComposableArrows.mk₁ g) ⟶ stepCone.homology (-1) => t ≫ m)

@@ -87,8 +87,9 @@ private lemma diagonal_monomial (m i j n : ℕ) (c : ℤ) :
   classical
   rw [add_comm (1 : P), add_pow, sum_mul, coeff_sum]
   have h (k : ℕ) :
-      Finsupp.single (0 : Vars) k + (Finsupp.single 1 i + Finsupp.single 2 j) = xyzPowN n ↔
+      xyzPowN n = Finsupp.single (0 : Vars) k + (Finsupp.single 1 i + Finsupp.single 2 j) ↔
         k = n ∧ i = n ∧ j = n := by
+    rw [eq_comm]
     constructor
     · intro he
       have h0 := DFunLike.congr_fun he 0

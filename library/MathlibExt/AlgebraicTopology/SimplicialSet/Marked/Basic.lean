@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import Mathlib.AlgebraicTopology.SimplicialSet.Basic
-import Mathlib.CategoryTheory.Adjunction.Basic
+module
+
+public import Mathlib.AlgebraicTopology.SimplicialSet.Basic
+public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
 # The actual marked simplicial-set carrier
@@ -19,6 +21,8 @@ Minimal and maximal markings give the two genuine forgetful adjunctions.
 This carrier construction does not assert a marked model structure or
 straightening equivalence.
 -/
+
+@[expose] public section
 
 universe u
 

@@ -183,7 +183,7 @@ private theorem shift_neg_shift (a b : F) (Q : F[X][X]) :
   exact congrArg (fun f : F[X][X] →+* F[X][X] => f Q) this
 
 private theorem map_span_le_pointIdeal (a b : F) :
-    Ideal.map (shift (-a) (-b)) (Ideal.span {C X, X}) ≤ pointIdeal a b := by
+    Ideal.map (shift (-a) (-b)).toRingHom (Ideal.span {C X, X}) ≤ pointIdeal a b := by
   rw [Ideal.map_span, Ideal.span_le]
   rintro _ ⟨g, hg, rfl⟩
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
@@ -221,7 +221,8 @@ Rudra and Sudan, *Essential Coding Theory* (draft of August 26, 2025), that the 
 needs: the multiplicity conditions are linear conditions on the coefficients of `Q`. -/
 theorem hasRootMult_of_coeff {Q : F[X][X]} {a b : F} {r : ℕ}
     (hQ : ∀ i j, i + j < r → ((shift a b Q).coeff j).coeff i = 0) : HasRootMult Q a b r := by
-  have h := Ideal.mem_map_of_mem (shift (-a) (-b)) (mem_span_pow hQ)
+  have h := Ideal.mem_map_of_mem (shift (-a) (-b)).toRingHom (mem_span_pow hQ)
+  change shift (-a) (-b) (shift a b Q) ∈ _ at h
   rw [shift_neg_shift, Ideal.map_pow] at h
   exact Ideal.pow_right_mono (map_span_le_pointIdeal a b) r h
 

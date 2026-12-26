@@ -315,13 +315,13 @@ private lemma triangle_mem {Y G : Type} [TopologicalSpace Y] [FunLike G Y X]
     gen (pathSimplex p₀) - gen (pathSimplex p₁) + gen (pathSimplex p₂) ∈ B X := by
   have hδ : ∀ (i : Fin 3) {a b : X} (γ : Path a b),
       (∀ w, g (r (face i w)) = γ (StdSimplex.homeomorphI w)) →
-        (S X).δ i (ofMap₂ ((g : C(Y, X)).comp r)) = pathSimplex γ := by
+        (S X).δ i (ofMap₂ ((ContinuousMap.ofClass g).comp r)) = pathSimplex γ := by
     intro i a b γ h
     rw [δ_ofMap₂, pathSimplex]
     congr 1
     ext w
     exact h w
-  have h := boundary_mem (ofMap₂ ((g : C(Y, X)).comp r))
+  have h := boundary_mem (ofMap₂ ((ContinuousMap.ofClass g).comp r))
   rwa [hδ 0 p₀ h₀, hδ 1 p₁ h₁, hδ 2 p₂ h₂] at h
 
 private lemma trans_mem {a b c : X} (p : Path a b) (q : Path b c) :

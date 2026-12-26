@@ -233,7 +233,7 @@ theorem exists_closed_eulerian (G : SimpleGraph V) [DecidableRel G.Adj] (hconn :
   obtain ⟨w, z, hwz, hwsup⟩ :
       ∃ w z : V, Gpp.Adj w z ∧ w ∈ p.support := by
     induction e₀ with
-    | h a₀ b₀ =>
+    | mk a₀ b₀ =>
       rw [SimpleGraph.mem_edgeSet] at he₀Gpp
       by_cases ha₀ : a₀ ∈ p.support
       · exact ⟨a₀, b₀, he₀Gpp, ha₀⟩
@@ -343,7 +343,7 @@ lemma exists_closed_eulerian_of_finite_support
     SimpleGraph.Walk.IsTrail.map emb.injective hp, ?_⟩
   intro e he
   induction e with
-  | h a b =>
+  | mk a b =>
     rw [SimpleGraph.mem_edgeSet] at he
     have haT : a ∈ (T : Set V) := hsupp he.mem_support_left
     have hbT : b ∈ (T : Set V) := hsupp he.symm.mem_support_left

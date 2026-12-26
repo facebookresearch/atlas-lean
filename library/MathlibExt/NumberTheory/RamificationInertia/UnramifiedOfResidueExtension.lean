@@ -154,7 +154,7 @@ theorem exists_isFiniteUnramified_residueField_algEquiv {A : Type u} [CommRing A
     Algebra.IsIntegral.isLocalHom A (integralClosure A E)
   refine ⟨E, hE, hD, hL, ⟨AlgEquiv.trans ?_ ι⟩⟩
   let r := IsLocalRing.ResidueField.mapAlgEquiv c
-  refine AlgEquiv.ofRingEquiv (f := r.toRingEquiv) fun x => ?_
+  refine AlgEquiv.ofCommutes r.toRingEquiv fun x => ?_
   obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective x
   rw [IsLocalRing.ResidueField.algebraMap_residue, IsLocalRing.ResidueField.algebraMap_residue]
   exact r.commutes a

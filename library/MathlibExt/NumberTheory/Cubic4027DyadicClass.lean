@@ -691,7 +691,9 @@ private lemma boundedRep (c : ClassGroup (𝓞 K)) (dim : finrank ℚ K = 3)
     rw [dim] at e; by_contra ne; have z : InfinitePlace.nrComplexPlaces K = 0 := by omega
     have sign := sign_discr K; rw [D, z] at sign; contradiction
   obtain ⟨I, rep, le⟩ := exists_ideal_in_class_of_norm_le c
-  refine ⟨I, rep, ?_⟩; rw [dim, places, D] at le
+  refine ⟨I, rep, ?_⟩
+  dsimp only [NumberField.minkowskiNormBound] at le
+  rw [dim, places, D] at le
   have sqrt : Real.sqrt 4027 < 63.5 := by
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 4027)]
   norm_num [Nat.factorial] at le

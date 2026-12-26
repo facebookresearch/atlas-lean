@@ -269,7 +269,7 @@ theorem doctorChoice_unique {d : D} {S T : Finset X} {x y : X}
 /-- Only the doctor's own acceptable contracts matter. -/
 theorem doctorChoice_congr {d : D} {S T : Finset X} (h : ∀ y ∈ m.dpref d, y ∈ S ↔ y ∈ T) :
     m.doctorChoice d S = m.doctorChoice d T :=
-  List.find?_congr fun a ha => by simp [h a ha]
+  List.find?_congr rfl fun a ha => by simp [h a ha]
 
 theorem mem_chooseD {S : Finset X} {x : X} :
     x ∈ m.chooseD S ↔ m.doctorChoice (m.doctor x) S = some x := by

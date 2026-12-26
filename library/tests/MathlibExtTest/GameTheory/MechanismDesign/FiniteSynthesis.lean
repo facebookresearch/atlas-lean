@@ -91,7 +91,7 @@ example : ¬ IsBayesIncentiveCompatible
   unfold interimUtility at bad
   rw [allProfiles] at bad
   norm_num [Finset.sum_filter, Finsupp.single_apply, val, pair, Function.update_apply,
-    pff, pft, ptt, ptf, pftt, pttt] at bad
+    pff, Ne.symm pff, pft, ptt, ptf, pftt, pttt] at bad
 
 /-- Expected net collections, not the sum of the outcome values: the first agent's subsidy is
 paid three quarters of the time. -/

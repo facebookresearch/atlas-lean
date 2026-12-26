@@ -20,6 +20,7 @@ import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Tabulate
+import Mathlib.Data.List.Flatten
 
 /-!
 # SAT reduces to MULTIPLE-DEPOT VEHICLE SCHEDULING

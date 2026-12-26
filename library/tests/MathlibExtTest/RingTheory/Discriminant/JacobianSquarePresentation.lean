@@ -58,7 +58,10 @@ private noncomputable abbrev φ : MvPolynomial (Fin 1) ℤ ≃ₐ[ℤ] ℤ[X] :=
 
 private theorem φ_X : φ (MvPolynomial.X 0) = X := by simp [φ]
 
-private theorem φ_f : φ (f 0) = g := by simp [φ, f, g]
+private theorem φ_f : φ (f 0) = g := by
+  change φ (MvPolynomial.X 0 ^ 2 - MvPolynomial.C 2) = X ^ 2 - Polynomial.C 2
+  rw [map_sub, map_pow, φ_X]
+  exact congrArg (fun p : ℤ[X] => X ^ 2 - p) (φ.commutes (2 : ℤ))
 
 /-- The presentation of `ℤ[X] ⧸ (X ^ 2 - 2)` by `X₀ ^ 2 - 2`. -/
 private noncomputable def e :

@@ -79,7 +79,8 @@ theorem rank_fromBlocks_zero₁₂_zero₂₁ {m n p q : Type*} [Fintype m] [Fin
     cases i with
     | inl i => simp [e₁, e₂, fromBlocks_mulVec]; rfl
     | inr i => simp [e₁, e₂, fromBlocks_mulVec]; rfl
-  rw [rank, rank, rank, hcomp, LinearMap.range_comp, LinearMap.range_comp, LinearEquiv.range,
+  simp only [← Matrix.finrank_range_mulVecLin]
+  rw [hcomp, LinearMap.range_comp, LinearMap.range_comp, LinearEquiv.range,
     Submodule.map_top, LinearMap.range_prodMap, LinearEquiv.finrank_map_eq,
     (Submodule.prodEquiv _ _).finrank_eq, Module.finrank_prod]
 
@@ -89,7 +90,7 @@ theorem rank_eq_zero_iff {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n K
   classical
   constructor
   · intro h
-    rw [rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
+    rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
     ext i j
     have := congrArg (fun f => f (Pi.single j 1) i) h
     simpa [mulVecLin_apply, mulVec_single] using this

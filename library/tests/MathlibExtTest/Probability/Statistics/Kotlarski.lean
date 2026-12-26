@@ -13,6 +13,7 @@ import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Topology.Algebra.Module.Cardinality
 import Mathlib.Tactic
+import Mathlib.Topology.Baire.CompleteMetrizable
 
 /-! # Repeated-measurement tests with zeros of the observed characteristic function -/
 

@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.Frobenius
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.Algebra.Polynomial.Eval.Irreducible
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
 namespace MetaMathlibExt
 open NumberField Ideal IntermediateField IsGalois Module Polynomial
 open scoped IntermediateField Pointwise

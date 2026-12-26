@@ -121,24 +121,24 @@ section Cotangent
 
 variable {𝒪 : Type*} [CommRing 𝒪] {R : Type*} [CommRing R] [Algebra 𝒪 R] (π : R →ₐ[𝒪] 𝒪)
 
-private theorem smul_cotangent_eq (r : R) (m : (RingHom.ker π).Cotangent) : r • m = (π r) • m := by
-  obtain ⟨x, rfl⟩ := (RingHom.ker π).toCotangent_surjective m
+private theorem smul_cotangent_eq (r : R) (m : (RingHom.ker π.toRingHom).Cotangent) : r • m = (π r) • m := by
+  obtain ⟨x, rfl⟩ := (RingHom.ker π.toRingHom).toCotangent_surjective m
   rw [← IsScalarTower.algebraMap_smul R (π r), ← sub_eq_zero, ← sub_smul, ← map_smul,
     Ideal.toCotangent_eq_zero, sq]
   refine Ideal.mul_mem_mul ?_ x.2
   simp [RingHom.mem_ker]
 
-variable {n : ℕ} (a : Fin n → R) (hI : Ideal.span (Set.range a) = RingHom.ker π)
+variable {n : ℕ} (a : Fin n → R) (hI : Ideal.span (Set.range a) = RingHom.ker π.toRingHom)
 
-private def gen (i : Fin n) : RingHom.ker π := ⟨a i, hI ▸ Ideal.subset_span (Set.mem_range_self i)⟩
+private def gen (i : Fin n) : RingHom.ker π.toRingHom := ⟨a i, hI ▸ Ideal.subset_span (Set.mem_range_self i)⟩
 
 @[scoped simp] private theorem coe_gen (i : Fin n) : (gen π a hI i : R) = a i := rfl
 
-private noncomputable def psi : (Fin n → 𝒪) →ₗ[𝒪] (RingHom.ker π).Cotangent :=
-  Fintype.linearCombination 𝒪 (fun i => (RingHom.ker π).toCotangent (gen π a hI i))
+private noncomputable def psi : (Fin n → 𝒪) →ₗ[𝒪] (RingHom.ker π.toRingHom).Cotangent :=
+  Fintype.linearCombination 𝒪 (fun i => (RingHom.ker π.toRingHom).toCotangent (gen π a hI i))
 
 private theorem psi_apply (w : Fin n → 𝒪) :
-    psi π a hI w = (RingHom.ker π).toCotangent (∑ i, algebraMap 𝒪 R (w i) • gen π a hI i) := by
+    psi π a hI w = (RingHom.ker π.toRingHom).toCotangent (∑ i, algebraMap 𝒪 R (w i) • gen π a hI i) := by
   simp only [psi, Fintype.linearCombination_apply, map_sum, map_smul]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [IsScalarTower.algebraMap_smul]
@@ -146,30 +146,30 @@ private theorem psi_apply (w : Fin n → 𝒪) :
 include hI in
 private theorem psi_surjective : Function.Surjective (psi π a hI) := by
   intro m
-  obtain ⟨x, rfl⟩ := (RingHom.ker π).toCotangent_surjective m
+  obtain ⟨x, rfl⟩ := (RingHom.ker π.toRingHom).toCotangent_surjective m
   have hx : (x : R) ∈ Ideal.span (Set.range a) := by rw [hI]; exact x.2
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun R).mp hx
   refine ⟨fun i => π (c i), ?_⟩
   rw [psi_apply]
   have hx' : x = ∑ i, c i • gen π a hI i := by
     apply Subtype.ext
-    simp [← hc]
+    simpa only [Submodule.coe_sum, Submodule.coe_smul, gen] using hc.symm
   rw [hx', map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_smul, map_smul, IsScalarTower.algebraMap_smul, ← smul_cotangent_eq]
 
 private theorem exists_syzygy_of_psi_eq_zero (w : Fin n → 𝒪) (hw : psi π a hI w = 0) :
-    ∃ c : Fin n → R, (∀ i, c i ∈ RingHom.ker π) ∧
+    ∃ c : Fin n → R, (∀ i, c i ∈ RingHom.ker π.toRingHom) ∧
       ∑ i, (algebraMap 𝒪 R (w i) - c i) * a i = 0 := by
   classical
   rw [psi_apply, Ideal.toCotangent_eq_zero] at hw
-  have h2 : (RingHom.ker π) ^ 2 = (RingHom.ker π) • Ideal.span (Set.range a) := by
+  have h2 : (RingHom.ker π.toRingHom) ^ 2 = (RingHom.ker π.toRingHom) • Ideal.span (Set.range a) := by
     rw [sq, hI]; rfl
   rw [h2] at hw
   have hw' : (∑ i, algebraMap 𝒪 R (w i) * a i) ∈
-      (RingHom.ker π) • Submodule.span R (Set.range a) := by
+      (RingHom.ker π.toRingHom) • Submodule.span R (Set.range a) := by
     convert hw using 1
-    simp [Algebra.smul_def]
+    simp only [Submodule.coe_sum, Submodule.coe_smul, gen, smul_eq_mul]
   obtain ⟨cf, hcf, hsum⟩ := (Submodule.mem_ideal_smul_span_iff_exists_sum _ _ _).mp hw'
   refine ⟨fun i => cf i, hcf, ?_⟩
   rw [Finsupp.sum_fintype _ _ (by simp)] at hsum
@@ -178,7 +178,7 @@ private theorem exists_syzygy_of_psi_eq_zero (w : Fin n → 𝒪) (hw : psi π a
   simp [smul_eq_mul]
 
 private theorem det_mem_eta (v : Fin n → (Fin n → 𝒪)) (hv : ∀ j, psi π a hI (v j) = 0) :
-    (Matrix.of fun i j => v j i).det ∈ (RingHom.ker π).annihilator.map π := by
+    (Matrix.of fun i j => v j i).det ∈ (RingHom.ker π.toRingHom).annihilator.map π.toRingHom := by
   classical
   choose C hC hCsum using fun j => exists_syzygy_of_psi_eq_zero π a hI (v j) (hv j)
   let V : Matrix (Fin n) (Fin n) R := Matrix.of fun j i => algebraMap 𝒪 R (v j i) - C j i
@@ -192,7 +192,7 @@ private theorem det_mem_eta (v : Fin n → (Fin n → 𝒪)) (hv : ∀ j, psi π
     simp only [Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.mulVec_zero, Pi.zero_apply] at h
     rw [Matrix.smul_mulVec, Matrix.one_mulVec] at h
     simpa using h
-  have hann : V.det ∈ (RingHom.ker π).annihilator := by
+  have hann : V.det ∈ (RingHom.ker π.toRingHom).annihilator := by
     rw [← hI, show Ideal.span (Set.range a) = Submodule.span R (Set.range a) from rfl,
       Submodule.mem_annihilator_span]
     rintro ⟨_, ⟨i, rfl⟩⟩
@@ -219,9 +219,9 @@ private theorem basisFun_det_eq {n : ℕ} (v : Fin n → (Fin n → 𝒪)) :
   rw [Basis.det_apply]
   congr 1
 
-private theorem length_quotient_eta_le_length_cotangent (π : R →ₐ[𝒪] 𝒪) (hfg : (RingHom.ker π).FG) :
-    Module.length 𝒪 (𝒪 ⧸ (RingHom.ker π).annihilator.map π) ≤
-      Module.length 𝒪 (RingHom.ker π).Cotangent := by
+private theorem length_quotient_eta_le_length_cotangent (π : R →ₐ[𝒪] 𝒪) (hfg : (RingHom.ker π.toRingHom).FG) :
+    Module.length 𝒪 (𝒪 ⧸ (RingHom.ker π.toRingHom).annihilator.map π.toRingHom) ≤
+      Module.length 𝒪 (RingHom.ker π.toRingHom).Cotangent := by
   classical
   obtain ⟨s, hs⟩ := hfg
   set n := s.card
@@ -230,11 +230,11 @@ private theorem length_quotient_eta_le_length_cotangent (π : R →ₐ[𝒪] �
     ext x; constructor
     · rintro ⟨i, rfl⟩; exact (s.equivFin.symm i).2
     · intro hx; exact ⟨s.equivFin ⟨x, hx⟩, by simp [a]⟩
-  have hI : Ideal.span (Set.range a) = RingHom.ker π := by rw [hrange, hs]
+  have hI : Ideal.span (Set.range a) = RingHom.ker π.toRingHom := by rw [hrange, hs]
   set ψ := psi π a hI
   have hψ := psi_surjective π a hI
   set N := LinearMap.ker ψ
-  have hΦ : Module.length 𝒪 (RingHom.ker π).Cotangent = Module.length 𝒪 ((Fin n → 𝒪) ⧸ N) :=
+  have hΦ : Module.length 𝒪 (RingHom.ker π.toRingHom).Cotangent = Module.length 𝒪 ((Fin n → 𝒪) ⧸ N) :=
     ((ψ.quotKerEquivOfSurjective hψ).length_eq).symm
   rw [hΦ]
   set e := Pi.basisFun 𝒪 (Fin n)
@@ -248,7 +248,7 @@ private theorem length_quotient_eta_le_length_cotangent (π : R →ₐ[𝒪] �
         Module.length 𝒪 (𝒪 ⧸ Ideal.span {∏ i, c i}) := by
       rw [(Submodule.quotientEquivPiSpan N e h).length_eq, Module.length_pi_of_fintype,
         length_quotient_span_prod _ _ (fun i _ => hc i)]
-    have hprod : (∏ i, c i) ∈ (RingHom.ker π).annihilator.map π := by
+    have hprod : (∏ i, c i) ∈ (RingHom.ker π.toRingHom).annihilator.map π.toRingHom := by
       let v : Fin n → (Fin n → 𝒪) :=
         fun j => (Submodule.smithNormalFormBotBasis e h j : (Fin n → 𝒪))
       have hv : ∀ j, ψ (v j) = 0 := fun j =>
@@ -265,7 +265,7 @@ private theorem length_quotient_eta_le_length_cotangent (π : R →ₐ[𝒪] �
     rw [hlen]
     refine Module.length_le_of_surjective
       (Submodule.mapQ (Ideal.span {∏ i, c i})
-        ((RingHom.ker π).annihilator.map π) LinearMap.id ?_) ?_
+        ((RingHom.ker π.toRingHom).annihilator.map π.toRingHom) LinearMap.id ?_) ?_
     · simpa [Ideal.span_le] using hprod
     · intro y; obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
       exact ⟨Submodule.Quotient.mk y, rfl⟩
@@ -285,9 +285,9 @@ private theorem length_quotient_eta_le_length_cotangent (π : R →ₐ[𝒪] �
       intro o
       refine ⟨Submodule.Quotient.mk (o • snf.bM i), ?_⟩
       simp [lam]
-    calc Module.length 𝒪 (𝒪 ⧸ (RingHom.ker π).annihilator.map π)
+    calc Module.length 𝒪 (𝒪 ⧸ (RingHom.ker π.toRingHom).annihilator.map π.toRingHom)
         ≤ Module.length 𝒪 𝒪 := Module.length_le_of_surjective
-            (Submodule.mkQ ((RingHom.ker π).annihilator.map π)) (Submodule.mkQ_surjective _)
+            (Submodule.mkQ ((RingHom.ker π.toRingHom).annihilator.map π.toRingHom)) (Submodule.mkQ_surjective _)
       _ ≤ Module.length 𝒪 ((Fin n → 𝒪) ⧸ N) := Module.length_le_of_surjective lam hlam
 
 end Main
@@ -303,24 +303,29 @@ public theorem AlgHom.length_quotient_congruenceIdeal_le_length_cotangent
     {𝒪 : Type*} {R : Type*} {T : Type*} [CommRing 𝒪] [IsDomain 𝒪] [IsPrincipalIdealRing 𝒪]
     [CommRing R] [Algebra 𝒪 R] [CommRing T] [Algebra 𝒪 T]
     (φ : R →ₐ[𝒪] T) (hφ : Function.Surjective φ) (πR : R →ₐ[𝒪] 𝒪) (πT : T →ₐ[𝒪] 𝒪)
-    (hπ : πT.comp φ = πR) (hfg : (RingHom.ker πR).FG) :
-    Module.length 𝒪 (𝒪 ⧸ (RingHom.ker πT).annihilator.map πT) ≤
-      Module.length 𝒪 (RingHom.ker πR).Cotangent := by
-  have hη : (RingHom.ker πR).annihilator.map πR ≤ (RingHom.ker πT).annihilator.map πT := by
+    (hπ : πT.comp φ = πR) (hfg : (RingHom.ker πR.toRingHom).FG) :
+    Module.length 𝒪 (𝒪 ⧸ (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom) ≤
+      Module.length 𝒪 (RingHom.ker πR.toRingHom).Cotangent := by
+  have hη : (RingHom.ker πR.toRingHom).annihilator.map πR.toRingHom ≤ (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom := by
     refine Ideal.map_le_iff_le_comap.mpr fun x hx => ?_
-    rw [Ideal.mem_comap, show πR x = πT (φ x) from (AlgHom.congr_fun hπ x).symm]
+    rw [Ideal.mem_comap]
+    change πR x ∈ _
+    rw [show πR x = πT (φ x) from (AlgHom.congr_fun hπ x).symm]
     refine Ideal.mem_map_of_mem _ ?_
     rw [Submodule.mem_annihilator] at hx ⊢
     intro t ht
     obtain ⟨r, rfl⟩ := hφ t
-    have hr : r ∈ RingHom.ker πR := by
-      rw [RingHom.mem_ker, ← AlgHom.congr_fun hπ r]; exact ht
+    have hr : r ∈ RingHom.ker πR.toRingHom := by
+      rw [RingHom.mem_ker]
+      change πR r = 0
+      rw [← AlgHom.congr_fun hπ r]
+      exact ht
     rw [smul_eq_mul, ← map_mul, ← smul_eq_mul, hx r hr, map_zero]
-  calc Module.length 𝒪 (𝒪 ⧸ (RingHom.ker πT).annihilator.map πT)
-      ≤ Module.length 𝒪 (𝒪 ⧸ (RingHom.ker πR).annihilator.map πR) :=
+  calc Module.length 𝒪 (𝒪 ⧸ (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom)
+      ≤ Module.length 𝒪 (𝒪 ⧸ (RingHom.ker πR.toRingHom).annihilator.map πR.toRingHom) :=
         Module.length_le_of_surjective
           (Submodule.mapQ _ _ LinearMap.id (by simpa using hη))
           (by intro y; obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
               exact ⟨Submodule.Quotient.mk y, rfl⟩)
-    _ ≤ Module.length 𝒪 (RingHom.ker πR).Cotangent :=
+    _ ≤ Module.length 𝒪 (RingHom.ker πR.toRingHom).Cotangent :=
         AlgHomCotangentAux.length_quotient_eta_le_length_cotangent πR hfg

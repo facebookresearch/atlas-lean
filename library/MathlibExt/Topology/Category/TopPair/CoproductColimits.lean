@@ -70,7 +70,7 @@ theorem mapSigmaIso_hom_ι
   rw [← Category.assoc]
   change (Sigma.ι _ i ≫ (PreservesCoproduct.iso F P).inv) ≫
       F.map (sigmaIsoSigma P).hom = _
-  rw [PreservesCoproduct.inv_hom, Limits.ι_comp_sigmaComparison]
+  rw [PreservesCoproduct.iso_inv, Limits.ι_comp_sigmaComparison]
   rw [← F.map_comp, sigmaIsoSigma_hom_ι]
 
 /-- Shape-wide coproducts from the direct family instance via `natIsoFunctor`. -/

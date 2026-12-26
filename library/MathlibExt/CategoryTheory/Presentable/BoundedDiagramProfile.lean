@@ -12,6 +12,7 @@ module
 public import MathlibExt.CategoryTheory.Presentable.FunctorPresentability
 public import MathlibExt.CategoryTheory.Presentable.DiagramCompactnessCardinal
 public import MathlibExt.CategoryTheory.SmallObject.EndpointProfile
+import Mathlib.CategoryTheory.Presentable.StrongGenerator
 
 /-!
 # A common compactness profile on the original diagram category

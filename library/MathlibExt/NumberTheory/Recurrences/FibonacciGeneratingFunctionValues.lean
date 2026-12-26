@@ -18,6 +18,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Integer values of the generalized Fibonacci generating function

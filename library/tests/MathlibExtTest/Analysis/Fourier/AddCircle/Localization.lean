@@ -40,14 +40,14 @@ example (f : S → ℂ) (hf : Integrable f m) (h : f =ᶠ[𝓝 0] (fun _ ↦ Com
   tendsto_partialFourierSum_sub_of_eventuallyEq hf (integrable_const Complex.I) h
 
 -- The first nonconstant character satisfies the real-increment estimate at zero.
-example : Tendsto (fun N ↦ partialFourierSum (fourier 1 : C(S, ℂ)) N 0) atTop
-    (𝓝 ((fourier 1 : C(S, ℂ)) 0)) := by
+example : Tendsto (fun N ↦ partialFourierSum (AddCircle.fourier 1 : C(S, ℂ)) N 0) atTop
+    (𝓝 ((AddCircle.fourier 1 : C(S, ℂ)) 0)) := by
   apply tendsto_partialFourierSum_of_local_lipschitz
-    ((fourier 1 : C(S, ℂ)).continuous.integrable_of_hasCompactSupport
+    ((AddCircle.fourier 1 : C(S, ℂ)).continuous.integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)) 0
     (δ := 1) (M := 2 * Real.pi) zero_lt_one (by positivity)
   intro t _
-  rw [zero_add, fourier_eval_zero, fourier_coe_apply]
+  rw [zero_add, AddCircle.fourier_eval_zero, AddCircle.fourier_coe_apply]
   have he : 2 * (Real.pi : ℂ) * Complex.I * (1 : ℤ) * t / 1 =
       Complex.I * ((2 * Real.pi * t : ℝ) : ℂ) := by push_cast; ring
   rw [Complex.ofReal_one, he]

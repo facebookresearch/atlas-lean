@@ -152,8 +152,8 @@ private theorem tendstoInDistribution_of_map_eq {β : ℕ → Type*} [∀ n, Mea
   forall_aemeasurable := h.forall_aemeasurable
   aemeasurable_limit := hZ'
   tendsto := by
-    have he : (⟨P''.map Z', inferInstance⟩ : ProbabilityMeasure ℝ) =
-        ⟨P'.map Z, inferInstance⟩ := Subtype.ext heq.symm
+    have he : (P''.map Z').toProbabilityMeasure = (P'.map Z).toProbabilityMeasure :=
+      Subtype.ext heq.symm
     rw [he]
     exact h.tendsto
 

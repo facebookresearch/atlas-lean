@@ -10,6 +10,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.GroupTheory.Torsion
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 /-!
 # Traces under a dihedral action
@@ -58,7 +59,7 @@ theorem smul_sum_smul_eq_of_mul_eq_inv_mul (H : Subgroup G) [Fintype H] {τ : G}
       refine Fintype.sum_equiv e _ _ fun h => ?_
       simp [e, mul_smul]
     calc τ • ∑ h : H, (h : G) • y = ∑ h : H, (h : G)⁻¹ • τ • y := by
-          rw [smul_sum]
+          rw [Finset.smul_sum]
           refine Fintype.sum_congr _ _ fun h => ?_
           rw [← mul_smul, ← mul_smul, hτ h h.2]
       _ = (ε : ℤ) • ∑ h : H, (h : G) • y + ∑ h : H, (h : G)⁻¹ • t := by

@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Time and space bounds and deterministic classes on CSLib's multi-tape model

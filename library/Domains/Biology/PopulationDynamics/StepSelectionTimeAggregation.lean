@@ -405,7 +405,7 @@ private theorem positivePart_normalizer_two {y : ℝ} (hy : 0 ≤ y) :
   have hmap : (gaussianReal 0 1).map (s * ·) = gaussianReal 0 2 := by
     rw [gaussianReal_map_const_mul, mul_zero, mul_one]
     congr 1
-    exact Subtype.ext hs2
+    exact NNReal.eq hs2
   rw [positivePart_normalizer_shift, positivePart_normalizer_shift, ← hmap,
     integral_map (by fun_prop) (by dsimp [positivePart]; fun_prop), ← integral_const_mul]
   have hi : Integrable (fun z : ℝ => z) (gaussianReal 0 1) :=

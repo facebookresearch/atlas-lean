@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Dynamics.BirkhoffSum.Integrable
+import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
 import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 import Mathlib.Topology.Algebra.Group.SubmonoidClosure
@@ -232,11 +233,11 @@ private theorem eigenfunction_of_bounded_sums (α β D : ℝ)
 
 private theorem nonzero_coefficient (f : AddCircle (1 : ℝ) → ℂ)
     (hf : MemLp f 2 haarAddCircle) (hnorm : ∀ᵐ x ∂haarAddCircle, ‖f x‖ = 1) :
-    ∃ n : ℤ, fourierCoeff f n ≠ 0 := by
+    ∃ n : ℤ, AddCircle.fourierCoeff f n ≠ 0 := by
   by_contra! h
-  have hcoeff : fourierCoeff hf.toLp = fourierCoeff f :=
-    fourierCoeff_congr_ae hf.coeFn_toLp
-  have hparseval := hasSum_sq_fourierCoeff hf.toLp
+  have hcoeff : AddCircle.fourierCoeff hf.toLp = AddCircle.fourierCoeff f :=
+    AddCircle.fourierCoeff_congr_ae hf.coeFn_toLp
+  have hparseval := AddCircle.hasSum_sq_fourierCoeff hf.toLp
   have hint : (∫ x : AddCircle (1 : ℝ), ‖(hf.toLp f) x‖ ^ 2 ∂haarAddCircle) = 1 := by
     calc
       _ = ∫ _ : AddCircle (1 : ℝ), (1 : ℝ) ∂haarAddCircle := by
@@ -250,27 +251,27 @@ private theorem nonzero_coefficient (f : AddCircle (1 : ℝ) → ℂ)
 
 private theorem coefficient_translate (f : AddCircle (1 : ℝ) → ℂ)
     (a : AddCircle (1 : ℝ)) (n : ℤ) :
-    fourierCoeff (fun x ↦ f (x + a)) n = fourier n a * fourierCoeff f n := by
+    AddCircle.fourierCoeff (fun x ↦ f (x + a)) n = AddCircle.fourier n a * AddCircle.fourierCoeff f n := by
   have hchar (x : AddCircle (1 : ℝ)) :
-      fourier n a * fourier (-n) (x + a) = fourier (-n) x := by
-    have hmul : fourier n a * fourier (-n) a = 1 := by
-      rw [← fourier_add]
+      AddCircle.fourier n a * AddCircle.fourier (-n) (x + a) = AddCircle.fourier (-n) x := by
+    have hmul : AddCircle.fourier n a * AddCircle.fourier (-n) a = 1 := by
+      rw [← AddCircle.fourier_add]
       simp
-    have hadd : fourier (-n) (x + a) = fourier (-n) x * fourier (-n) a := by
-      simp only [fourier_apply, zsmul_add, toCircle_add, Circle.coe_mul]
+    have hadd : AddCircle.fourier (-n) (x + a) = AddCircle.fourier (-n) x * AddCircle.fourier (-n) a := by
+      simp only [AddCircle.fourier_apply, zsmul_add, toCircle_add, Circle.coe_mul]
     rw [hadd, mul_left_comm, hmul, mul_one]
   calc
     _ = ∫ x : AddCircle (1 : ℝ),
-        fourier n a * (fourier (-n) (x + a) * f (x + a)) ∂haarAddCircle := by
-      simp only [fourierCoeff, smul_eq_mul]
+        AddCircle.fourier n a * (AddCircle.fourier (-n) (x + a) * f (x + a)) ∂haarAddCircle := by
+      simp only [AddCircle.fourierCoeff, smul_eq_mul]
       congr 1
       funext x
       rw [← mul_assoc, hchar]
-    _ = fourier n a * ∫ x : AddCircle (1 : ℝ),
-        fourier (-n) (x + a) * f (x + a) ∂haarAddCircle := integral_const_mul _ _
-    _ = fourier n a * fourierCoeff f n := by
+    _ = AddCircle.fourier n a * ∫ x : AddCircle (1 : ℝ),
+        AddCircle.fourier (-n) (x + a) * f (x + a) ∂haarAddCircle := integral_const_mul _ _
+    _ = AddCircle.fourier n a * AddCircle.fourierCoeff f n := by
       congr 1
-      exact integral_add_right_eq_self (fun x ↦ fourier (-n) x * f x) a
+      exact integral_add_right_eq_self (fun x ↦ AddCircle.fourier (-n) x * f x) a
 
 private theorem length_mem_of_eigenfunction (α β : ℝ)
     (f : AddCircle (1 : ℝ) → ℂ) (hf : MemLp f 2 haarAddCircle)
@@ -280,11 +281,11 @@ private theorem length_mem_of_eigenfunction (α β : ℝ)
         (toCircle (β : AddCircle (1 : ℝ)) : ℂ) * f x) :
     ∃ k j : ℤ, β = k * α + j := by
   obtain ⟨k, hk⟩ := nonzero_coefficient f hf hnorm
-  have heq : fourier k (α : AddCircle (1 : ℝ)) * fourierCoeff f k =
-      (toCircle (β : AddCircle (1 : ℝ)) : ℂ) * fourierCoeff f k := by
+  have heq : AddCircle.fourier k (α : AddCircle (1 : ℝ)) * AddCircle.fourierCoeff f k =
+      (toCircle (β : AddCircle (1 : ℝ)) : ℂ) * AddCircle.fourierCoeff f k := by
     rw [← coefficient_translate]
-    exact (congrFun (fourierCoeff_congr_ae hrotate) k).trans
-      (fourierCoeff.const_mul _ _ _)
+    exact (congrFun (AddCircle.fourierCoeff_congr_ae hrotate) k).trans
+      (AddCircle.fourierCoeff_const_mul _ _ _)
   have hcircle : toCircle (k • (α : AddCircle (1 : ℝ))) =
       toCircle (β : AddCircle (1 : ℝ)) :=
     Subtype.coe_injective (mul_right_cancel₀ hk heq)

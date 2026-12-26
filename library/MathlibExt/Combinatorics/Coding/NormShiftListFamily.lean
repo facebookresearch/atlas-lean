@@ -105,7 +105,7 @@ theorem norm_rank (F E : Type*) [Field F] [Fintype F] [Field E] [Fintype E] [Alg
     rw [FiniteField.algebraMap_norm_eq_pow, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, hc,
       ← Nat.geomSum_eq Fintype.one_lt_card]
     exact expand (F := F) m x y
-  rw [hM, Matrix.rank, Matrix.mulVecLin_mul,
+  rw [hM, ← Matrix.finrank_range_mulVecLin, Matrix.mulVecLin_mul,
     LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr hB.mulVec_surjective),
     LinearMap.finrank_range_of_inj hA, Module.finrank_pi, Fintype.card_finset, Fintype.card_fin]
 
@@ -134,7 +134,7 @@ theorem exists_norm_shift_family (F E : Type*) [Field F] [Fintype F] [Field E] [
   let M : Matrix E E E := fun x y ↦ algebraMap F E (Algebra.norm F (x+y))
   have h := norm_rank F E m hc
   change M.rank = 2 ^ m at h
-  rw [Matrix.rank_eq_finrank_span_cols] at h
+  rw [← Matrix.finrank_span_range_col] at h
   obtain ⟨B,hB,hcard,_,hlin⟩ := Submodule.exists_finset_span_eq_linearIndepOn E (Set.range M.col)
   rw [h] at hcard
   choose shift hshift using (fun t : B ↦ hB t.property)

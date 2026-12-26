@@ -566,7 +566,8 @@ private theorem spectralMulExtend_memLp
     (T : E →L[ℂ] E) (hT : IsSelfAdjoint T) (i : spectralMulIndexSet T hT)
     (f : Lp ℂ 2 (spectralMulMeasure T hT (i : E))) :
     MemLp (spectralMulExtend T hT i f) 2 (spectralMulSumMeasure T hT) := by
-  rw [memLp_iff, spectralMulExtend_eLpNorm]
+  rw [memLp_iff_eLpNorm_of_ne_zero (by norm_num : (2 : ℝ≥0∞) ≠ 0),
+    spectralMulExtend_eLpNorm]
   exact Lp.eLpNorm_lt_top f
 
 set_option maxHeartbeats 800000 in

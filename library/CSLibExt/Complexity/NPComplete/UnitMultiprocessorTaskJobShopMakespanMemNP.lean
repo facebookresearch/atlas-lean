@@ -302,7 +302,17 @@ private theorem compatible_iff {a b : Bits} {e f : Entry}
       show decodeNat q = N from Option.some.inj hq]
   rw [compatible, Bool.or_eq_true, hdis, show decodeNat (firstFrame a) = u from Option.some.inj hu,
     show decodeNat (firstFrame b) = v from Option.some.inj hv]
-  by_cases h : u = v <;> simp [h, Ne]
+  have hflag : (!decide (u = v)) = true ↔ u ≠ v := by
+    by_cases h : u = v <;> simp [h]
+  rw [hflag]
+  constructor
+  · rintro (hne | hsep) M hM N hN hMN
+    · exact hne
+    · exact (hsep M hM N hN hMN).elim
+  · intro hh
+    by_cases h : u = v
+    · exact Or.inr fun M hM N hN hMN => hh M hM N hN hMN h
+    · exact Or.inl h
 
 private theorem check_iff {x w : Bits} {i : UnitMultiPurposeJobShopInstance} {C : Certificate}
     (hx : bitDecode x = some i) (hw : bitDecode w = some C) : check x w = true ↔

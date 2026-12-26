@@ -767,6 +767,7 @@ private def decodeTerm (n : Nat) : Option TermSpec := termStep (scan termStep n)
 private theorem decodeTerm_pair (tag k : Nat) :
     decodeTerm (Nat.pair tag k) = termNode tag k (decodeTerm k) := by
   conv_lhs => rw [decodeTerm, termStep, length_scan, Nat.unpair_pair]
+  dsimp only
   by_cases h : tag = 2
   · congr 1
     exact scan_get termStep none (payload_lt tag k (by omega))
@@ -836,6 +837,7 @@ private theorem decodeFormula_pair (m tag k : Nat) :
     have hl := (Nat.unpair_left_le k).trans_lt hk
     have hr := (Nat.unpair_right_le k).trans_lt hk
     conv_lhs => rw [decodeFormula, formulaStep, length_scan, Nat.unpair_pair]
+    dsimp only
     rw [scan_get (formulaStep m) none hl, scan_get (formulaStep m) none hr,
       scan_get (formulaStep m) none hk]
     rfl

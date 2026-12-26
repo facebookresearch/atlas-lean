@@ -312,12 +312,12 @@ public theorem annihilator_ker_eq_span_det
     (π : (MvPowerSeries (Fin n) 𝒪 ⧸ Ideal.span (Set.range f)) →ₐ[𝒪] 𝒪)
     (hπ : (π : _ →+* 𝒪).comp (Ideal.Quotient.mk (Ideal.span (Set.range f))) =
       constantCoeff) :
-    (RingHom.ker π).annihilator =
+    (RingHom.ker π.toRingHom).annihilator =
         Ideal.span {Ideal.Quotient.mk (Ideal.span (Set.range f)) g.det} ∧
-      (RingHom.ker π).annihilator.map π =
+      (RingHom.ker π.toRingHom).annihilator.map π.toRingHom =
         Ideal.span {(g.map constantCoeff).det} := by
   classical
-  have hπ' : ∀ q, π (Ideal.Quotient.mk _ q) = constantCoeff q := fun q => by
+  have hπ' : ∀ q, π.toRingHom (Ideal.Quotient.mk _ q) = constantCoeff q := fun q => by
     have := RingHom.congr_fun hπ q
     simpa using this
   have hJI : Ideal.span (Set.range f) ≤
@@ -326,7 +326,7 @@ public theorem annihilator_ker_eq_span_det
     rintro _ ⟨i, rfl⟩
     rw [hf i]
     exact Ideal.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩)
-  have hker : RingHom.ker π =
+  have hker : RingHom.ker π.toRingHom =
       (Ideal.span (Set.range (X : Fin n → MvPowerSeries (Fin n) 𝒪))).map
       (Ideal.Quotient.mk (Ideal.span (Set.range f))) := by
     ext t
@@ -342,7 +342,7 @@ public theorem annihilator_ker_eq_span_det
       TateDetAnnihilator.isWeaklyRegular_mvPowerSeries n p fun i => LinearMap.charpoly_monic _,
       fun i => TateDetAnnihilator.aeval_X_charpoly_mem _ i⟩
   obtain ⟨hcolon, -⟩ := Ideal.colon_span_eq_sup_span_det_of_isWeaklyRegular X f g hf hy
-  have hann : (RingHom.ker π).annihilator =
+  have hann : (RingHom.ker π.toRingHom).annihilator =
       Ideal.span {Ideal.Quotient.mk (Ideal.span (Set.range f)) g.det} := by
     rw [hker, TateDetAnnihilator.annihilator_map_mk_eq, hcolon, Ideal.map_sup,
       Ideal.map_quotient_self, bot_sup_eq, Ideal.map_span, Set.image_singleton]

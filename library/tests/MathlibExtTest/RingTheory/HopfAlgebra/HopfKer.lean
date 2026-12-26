@@ -194,7 +194,8 @@ example {k : Type*} [CommRing k] [Nontrivial k] :
   rintro ⟨hsurj, -⟩
   obtain ⟨z, hz⟩ := hsurj (1 ⊗ₜ single gen 1)
   let ψ : k ⊗[k] MonoidAlgebra k (Multiplicative (ZMod 2)) →ₗ[k] k :=
-    Finsupp.lapply gen ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap ∘ₗ
+    FunLike.evalLinearMap k (Multiplicative (ZMod 2) →₀ k) gen ∘ₗ
+      (MonoidAlgebra.coeffLinearEquiv k).toLinearMap ∘ₗ
       (TensorProduct.lid k _).toLinearMap
   have h0 : ∀ w, ψ (canMap (Bialgebra.unitBialgHom k _) w) = 0 := by
     intro w
@@ -203,7 +204,7 @@ example {k : Type*} [CommRing k] [Nontrivial k] :
       have hab : a ⊗ₜ[k] b = (a * b) • ((1 : k) ⊗ₜ[k] (1 : k)) := by
         rw [← TensorProduct.smul_tmul_smul, smul_eq_mul, smul_eq_mul, mul_one, mul_one]
       rw [hab, map_smul, canMap_tmul_one, map_smul]
-      simp [ψ, one_def]
+      simp [ψ, one_def, Ne.symm gen_ne_one]
     | add x y hx hy => rw [map_add, map_add, hx, hy, add_zero]
   have h1 : ψ (1 ⊗ₜ single gen 1) = 1 := by simp [ψ]
   exact one_ne_zero (h1.symm.trans (hz ▸ h0 z))

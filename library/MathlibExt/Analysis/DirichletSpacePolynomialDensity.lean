@@ -16,6 +16,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
+import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.RemovableSingularity
@@ -348,7 +349,8 @@ private lemma tendsto_lintegral_dilate {F : ℂ → ℂ} (hFm : Measurable F)
     refine lintegral_congr fun z => ?_
     by_cases hz : z ∈ ball (0 : ℂ) 1 <;> simp [G, hz]
   have hGLp : MemLp G 2 volume := by
-    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+      eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
       ENNReal.ofNat_ne_top hGm.aestronglyMeasurable]
     simpa [hGint] using hF
   rw [ENNReal.tendsto_nhds_zero]

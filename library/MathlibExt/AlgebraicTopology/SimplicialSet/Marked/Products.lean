@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Basic
-import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Basic
+public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 
 /-!
 # The original Cartesian product of marked simplicial sets
@@ -18,6 +20,8 @@ projected edges are marked. The original projections and simultaneous
 lift give the full marked Hom universal property. The same product maps
 retain their whole underlying tensor maps, identities and composition.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

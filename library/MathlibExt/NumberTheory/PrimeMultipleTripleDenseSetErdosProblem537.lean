@@ -16,6 +16,7 @@ import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.NumberTheory.PrimeCounting
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # Equal prime multiples in dense sets (Erdős Problem 537)

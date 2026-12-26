@@ -732,7 +732,7 @@ private theorem factorization_prod_map_eq_count {X : Type*} [DecidableEq X]
       rw [Finsupp.single_apply, ite_eq_left rfl, Multiset.count_cons_self, ih,
         add_comm]
     · rw [Finsupp.single_apply,
-        ite_eq_right (fun hcontra => h (hinj hcontra)),
+        ite_eq_right (fun hcontra => h (hinj hcontra).symm),
         Multiset.count_cons_of_ne (Ne.symm h), ih, zero_add]
 
 private theorem meanAgg_log_pos {X : Type*} (g : X → ℕ)

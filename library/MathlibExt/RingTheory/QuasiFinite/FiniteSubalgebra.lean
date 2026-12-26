@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.RingTheory.ZariskisMainTheorem
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # A finite subalgebra adapted to finitely many quasi-finite primes

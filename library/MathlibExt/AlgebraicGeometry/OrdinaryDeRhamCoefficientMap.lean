@@ -131,6 +131,7 @@ private def cochainMap : D.X ⟶ restrictComplex (algebraMap R S) E :=
       apply LinearMap.ext
       intro x
       apply (coord N (n + 1)).injective
+      symm
       change coord N (n + 1) (E.X.d n (n + 1) (component M N f n x)) =
         coord N (n + 1) (component M N f (n + 1 : ℕ) (D.X.d n (n + 1) x))
       rw [coord_d, coord_component, coord_component, coord_d, forms_d]

@@ -56,21 +56,27 @@ public theorem AlgHom.length_cotangent_le_and_congruenceIdeal_le_of_surjective
     [CommRing R] [Algebra 𝒪 R] [CommRing T] [Algebra 𝒪 T]
     (φ : R →ₐ[𝒪] T) (hφ : Function.Surjective φ) (πR : R →ₐ[𝒪] 𝒪) (πT : T →ₐ[𝒪] 𝒪)
     (hπ : πT.comp φ = πR) :
-    Module.length 𝒪 (RingHom.ker πT).Cotangent ≤
-        Module.length 𝒪 (RingHom.ker πR).Cotangent ∧
-      (RingHom.ker πR).annihilator.map πR ≤ (RingHom.ker πT).annihilator.map πT := by
-  have hmem : ∀ r, r ∈ RingHom.ker πR ↔ φ r ∈ RingHom.ker πT := fun r => by
-    rw [RingHom.mem_ker, RingHom.mem_ker, ← AlgHom.congr_fun hπ r]; rfl
-  have hcomap : RingHom.ker πR ≤ (RingHom.ker πT).comap φ := fun r hr =>
+    Module.length 𝒪 (RingHom.ker πT.toRingHom).Cotangent ≤
+        Module.length 𝒪 (RingHom.ker πR.toRingHom).Cotangent ∧
+      (RingHom.ker πR.toRingHom).annihilator.map πR.toRingHom ≤ (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom := by
+  have hmem : ∀ r, r ∈ RingHom.ker πR.toRingHom ↔ φ r ∈ RingHom.ker πT.toRingHom := fun r => by
+    rw [RingHom.mem_ker, RingHom.mem_ker]
+    change πR r = 0 ↔ πT (φ r) = 0
+    rw [← AlgHom.congr_fun hπ r]
+    rfl
+  have hcomap : RingHom.ker πR.toRingHom ≤ (RingHom.ker πT.toRingHom).comap φ.toRingHom := fun r hr =>
     Ideal.mem_comap.mpr ((hmem r).mp hr)
   constructor
   · refine Module.length_le_of_surjective (Ideal.mapCotangent _ _ φ hcomap) ?_
     intro m
-    obtain ⟨⟨t, ht⟩, rfl⟩ := (RingHom.ker πT).toCotangent_surjective m
+    obtain ⟨⟨t, ht⟩, rfl⟩ := (RingHom.ker πT.toRingHom).toCotangent_surjective m
     obtain ⟨r, rfl⟩ := hφ t
-    exact ⟨(RingHom.ker πR).toCotangent ⟨r, (hmem r).mpr ht⟩, by simp⟩
+    refine ⟨(RingHom.ker πR.toRingHom).toCotangent ⟨r, (hmem r).mpr ht⟩, ?_⟩
+    exact Ideal.mapCotangent_toCotangent _ _ φ hcomap ⟨r, (hmem r).mpr ht⟩
   · refine Ideal.map_le_iff_le_comap.mpr fun x hx => ?_
-    rw [Ideal.mem_comap, show πR x = πT (φ x) from (AlgHom.congr_fun hπ x).symm]
+    rw [Ideal.mem_comap]
+    change πR x ∈ _
+    rw [show πR x = πT (φ x) from (AlgHom.congr_fun hπ x).symm]
     refine Ideal.mem_map_of_mem _ ?_
     rw [Submodule.mem_annihilator] at hx ⊢
     intro t ht
@@ -83,10 +89,10 @@ public theorem AlgHom.congruenceIdeal_ne_bot_of_isReduced
     {𝒪 : Type*} {T : Type*} [CommRing 𝒪] [IsDomain 𝒪]
     [CommRing T] [Algebra 𝒪 T] [Module.Finite 𝒪 T] [IsNoetherianRing T] [IsReduced T]
     (πT : T →ₐ[𝒪] 𝒪) :
-    (RingHom.ker πT).annihilator.map πT ≠ ⊥ := by
+    (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom ≠ ⊥ := by
   classical
-  set 𝔭 : Ideal T := RingHom.ker πT with h𝔭def
-  have h𝔭prime : 𝔭.IsPrime := RingHom.ker_isPrime πT
+  set 𝔭 : Ideal T := RingHom.ker πT.toRingHom with h𝔭def
+  have h𝔭prime : 𝔭.IsPrime := RingHom.ker_isPrime πT.toRingHom
   have hcomap : 𝔭.comap (algebraMap 𝒪 T) = ⊥ := by
     refine le_bot_iff.mp fun a ha => ?_
     rw [Ideal.mem_comap, h𝔭def, RingHom.mem_ker] at ha
@@ -138,7 +144,7 @@ public theorem AlgHom.congruenceIdeal_ne_bot_of_isReduced
       exact hQ𝔭 (le_antisymm hQle h𝔭leQ)
   obtain ⟨t, htI, ht𝔭⟩ := IsConcreteLE.not_le_iff_exists.mp hI_not_le
   intro hbot
-  have hmem : πT t ∈ (RingHom.ker πT).annihilator.map πT :=
+  have hmem : πT t ∈ (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom :=
     Ideal.mem_map_of_mem _ (hI_ann htI)
   rw [hbot, Ideal.mem_bot] at hmem
   exact ht𝔭 (by rw [h𝔭def, RingHom.mem_ker]; exact hmem)

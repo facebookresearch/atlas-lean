@@ -792,7 +792,7 @@ public theorem elementaryMode_determined_by_support {M R : Type*} [Fintype M] [F
   · have hnull := LinearMap.finrank_range_add_finrank_ker NR.mulVecLin
     rw [hdim, Module.finrank_fintype_fun_eq_card] at hnull
     have hle : NR.rank ≤ N.rank := Matrix.rank_submatrix_le N id Subtype.val
-    have hrank : NR.rank = Module.finrank ℝ (LinearMap.range NR.mulVecLin) := rfl
+    have hrank := (Matrix.finrank_range_mulVecLin NR).symm
     omega
   · have := Matrix.rank_le_card_height N
     omega

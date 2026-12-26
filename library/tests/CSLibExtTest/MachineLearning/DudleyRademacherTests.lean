@@ -205,7 +205,7 @@ private lemma scale0_eq : dudleyScale 0 = (1 / 2 : ℝ≥0) := by
   have hs0 : ((dudleyScale 0 : ℝ≥0) : ℝ) = 1 / 2 := by
     simp only [dudleyScale, NNReal.coe_inv, NNReal.coe_pow, NNReal.coe_ofNat]
     norm_num
-  apply Subtype.ext
+  apply Nonneg.ext
   change ((dudleyScale 0 : ℝ≥0) : ℝ) = ((1 / 2 : ℝ≥0) : ℝ)
   rw [hs0]
   norm_num

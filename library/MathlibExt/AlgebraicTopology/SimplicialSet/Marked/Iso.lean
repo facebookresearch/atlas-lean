@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Basic
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Basic
 
 /-!
 # Strict isomorphisms of the actual marked carriers
@@ -17,6 +19,8 @@ when it preserves and reflects the specified edge set. The inverse is the
 same original simplicial inverse, and no replacement or model certificate
 is used. Comap along an isomorphism is the corresponding literal transport.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

@@ -359,21 +359,21 @@ theorem rTensor_not_mem_lineBaseChange_sup (M : FullLattice 𝒪 K)
     (N : Submodule B (latticeBaseChange 𝒪 K B M))
     (hN : Module.Invertible B (latticeBaseChange 𝒪 K B M ⧸ N)) (𝔭' : Ideal B') [𝔭'.IsPrime]
     (x : latticeBaseChange 𝒪 K B M)
-    (hx : x ∉ N ⊔ (Ideal.comap f 𝔭' • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M))) :
+    (hx : x ∉ N ⊔ (Ideal.comap f.toRingHom 𝔭' • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M))) :
     LinearMap.rTensor (↥M.1) f.toLinearMap x ∉
       lineBaseChange f M N ⊔ (𝔭' • ⊤ : Submodule B' (latticeBaseChange 𝒪 K B' M)) := by
   let : Algebra B B' := f.toAlgebra
   have : IsScalarTower 𝒪 B B' := IsScalarTower.of_algebraMap_eq fun r => (f.commutes r).symm
   have hq : N.mkQ x ∉
-      (Ideal.comap f 𝔭' • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M ⧸ N)) := by
+      (Ideal.comap f.toRingHom 𝔭' • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M ⧸ N)) := by
     intro hq
     apply hx
-    have : x ∈ ((Ideal.comap f 𝔭' • ⊤ :
+    have : x ∈ ((Ideal.comap f.toRingHom 𝔭' • ⊤ :
         Submodule B (latticeBaseChange 𝒪 K B M)).map N.mkQ).comap N.mkQ := by
       rw [Submodule.mem_comap, Submodule.map_smul'', Submodule.map_top, Submodule.range_mkQ]
       exact hq
     rwa [Submodule.comap_map_mkQ] at this
-  obtain ⟨φ, hφ⟩ := exists_linearMap_apply_not_mem (Ideal.comap f 𝔭') (N.mkQ x) hq
+  obtain ⟨φ, hφ⟩ := exists_linearMap_apply_not_mem (Ideal.comap f.toRingHom 𝔭') (N.mkQ x) hq
   let ψ : latticeBaseChange 𝒪 K B' M →ₗ[B'] B' :=
     (AlgebraTensorModule.rid B B' B').toLinearMap ∘ₗ (φ.baseChange B') ∘ₗ quotBaseChange B' M N
   have hψx : ψ (LinearMap.rTensor (↥M.1) f.toLinearMap x) = f (φ (N.mkQ x)) := by
@@ -388,7 +388,9 @@ theorem rTensor_not_mem_lineBaseChange_sup (M : FullLattice 𝒪 K)
   intro hmem
   obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp hmem
   apply hφ
-  rw [Ideal.mem_comap, ← hψx, ← hyz, map_add, hψN y hy, zero_add]
+  rw [Ideal.mem_comap]
+  change f (φ (N.mkQ x)) ∈ 𝔭'
+  rw [← hψx, ← hyz, map_add, hψN y hy, zero_add]
   simpa [smul_eq_mul, Ideal.mul_top] using Submodule.smul_top_le_comap_smul_top 𝔭' ψ hz
 
 /-- The base change of a Deligne datum along an `𝒪`-algebra map `f : B →ₐ[𝒪] B'`: its line at
@@ -410,7 +412,9 @@ def DeligneDatum.map (d : DeligneDatum (K := K) π B) : DeligneDatum (K := K) π
     intro x _
     exact rTensor_actBaseChange f (scalarGL c) M x
   nondeg 𝔭' h𝔭' := by
-    obtain ⟨M', M, h, hπ, h1, h2⟩ := d.nondeg (Ideal.comap f 𝔭') (Ideal.IsPrime.comap f)
+    letI : 𝔭'.IsPrime := h𝔭'
+    obtain ⟨M', M, h, hπ, h1, h2⟩ :=
+      d.nondeg (Ideal.comap f.toRingHom 𝔭') (Ideal.IsPrime.comap f.toRingHom)
     refine ⟨M', M, h, hπ, fun v hv => ?_, fun v' hv' => ?_⟩
     · rw [← rTensor_one_tmul f M v]
       exact rTensor_not_mem_lineBaseChange_sup f M (d.line M) (d.invertible M) 𝔭' _ (h1 v hv)

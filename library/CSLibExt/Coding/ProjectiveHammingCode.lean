@@ -138,7 +138,7 @@ private theorem rank_parityCheck (r : ℕ) : (parityCheck F r).rank = r := by
   classical
   have h : Function.Surjective (parityCheck F r).mulVecLin := fun v ↦
     let ⟨w,hw,_⟩ := one_error F v; ⟨w,hw⟩
-  rw [rank, LinearMap.range_eq_top.mpr h, finrank_top, finrank_fintype_fun_eq_card,
+  rw [← Matrix.finrank_range_mulVecLin, LinearMap.range_eq_top.mpr h, finrank_top, finrank_fintype_fun_eq_card,
     Fintype.card_fin]
 
 /-- **Dimension.** With $n$ projective columns and $r$ syndrome coordinates, the code has

@@ -147,14 +147,16 @@ theorem exists_ne_zero_forall_smul_eq_algHom
     {K A V : Type*} [Field K] [CommRing A] [Algebra K A] [AddCommGroup V] [Module K V]
     [Module A V] [IsScalarTower K A V] [Module.Finite K V] [FaithfulSMul A V]
     (χ : A →ₐ[K] K) : ∃ v : V, v ≠ 0 ∧ ∀ a : A, a • v = χ a • v := by
-  have hsurj : Function.Surjective χ := fun c => ⟨algebraMap K A c, χ.commutes c⟩
-  have hmax : (RingHom.ker χ).IsMaximal := RingHom.ker_isMaximal_of_surjective χ hsurj
+  have hsurj : Function.Surjective χ.toRingHom := fun c => ⟨algebraMap K A c, χ.commutes c⟩
+  have hmax : (RingHom.ker χ.toRingHom).IsMaximal :=
+    RingHom.ker_isMaximal_of_surjective χ.toRingHom hsurj
   obtain ⟨v, hv, hkill⟩ :=
-    exists_ne_zero_forall_mem_smul_eq_zero (K := K) (V := V) (RingHom.ker χ) hmax
+    exists_ne_zero_forall_mem_smul_eq_zero (K := K) (V := V) (RingHom.ker χ.toRingHom) hmax
   refine ⟨v, hv, fun a => ?_⟩
-  have hmem : a - algebraMap K A (χ a) ∈ RingHom.ker χ := by
-    rw [RingHom.mem_ker, map_sub, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply,
-      sub_self]
+  have hmem : a - algebraMap K A (χ a) ∈ RingHom.ker χ.toRingHom := by
+    rw [RingHom.mem_ker]
+    change χ (a - algebraMap K A (χ a)) = 0
+    rw [map_sub, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply, sub_self]
   have := hkill _ hmem
   rw [sub_smul, sub_eq_zero, algebraMap_smul] at this
   exact this

@@ -229,7 +229,7 @@ private lemma rank_adjMatrix_eq_deleteIncidenceSet_add_two [DecidableRel G.Adj] 
         exacts [⟨0, rfl⟩, ⟨1, rfl⟩]
     have := finrank_span_eq_card hli
     rwa [hrange, Fintype.card_fin] at this
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols, hspan]
+  rw [← Matrix.finrank_span_range_col A, ← Matrix.finrank_span_range_col A', hspan]
   have := Submodule.finrank_sup_add_finrank_inf_eq W (Submodule.span K {e, b})
   rw [hdisj, finrank_bot, hpair] at this
   omega

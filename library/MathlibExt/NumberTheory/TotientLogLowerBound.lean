@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-!
 # An elementary lower bound for Euler's totient

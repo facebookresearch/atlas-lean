@@ -56,7 +56,12 @@ private theorem regular_singleton {A : Type*} (w : List A) :
   | cons a w ih =>
     have h : ({[a]} : Language A) * {w} = {a :: w} := by
       ext z
-      simp [Language.mem_mul, eq_comm]
+      constructor
+      · intro hz
+        obtain ⟨u, hu, v, hv, rfl⟩ := Language.mem_mul.mp hz
+        exact congrArg₂ List.append (show u = [a] from hu) (show v = w from hv)
+      · intro hz
+        exact Language.mem_mul.mpr ⟨[a], rfl, w, rfl, (show z = a :: w from hz).symm⟩
     rw [← h]
     exact Cslib.Language.IsRegular.mul (Cslib.Language.IsRegular.char a) ih
 

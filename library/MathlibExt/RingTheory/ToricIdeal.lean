@@ -53,7 +53,7 @@ def toricMap (T : X → d →₀ ℕ) : MvPolynomial X k →ₐ[k] MvPolynomial 
 /-- **Toric ideal.** The kernel `I_T` of the monomial map `x ↦ t^{T(x)}`
 (Diaconis–Sturmfels 1998, Section 3.1). -/
 def toricIdeal (T : X → d →₀ ℕ) : Ideal (MvPolynomial X k) :=
-  RingHom.ker (toricMap k T)
+  RingHom.ker (toricMap k T).toRingHom
 
 /-- **Binomials of a toric model.** The set of binomials `x^a - x^b` whose exponent vectors have
 the same sufficient statistic, `∑ a(x) T(x) = ∑ b(x) T(x)`. Up to a monomial factor these are the

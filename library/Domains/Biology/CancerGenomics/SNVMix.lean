@@ -373,7 +373,7 @@ theorem auxiliary_le_emStep {T : ℕ} (p : Prior) (x : Fin T → Site) (old : Pa
 /-- One-hot indicators reproduce the number of sites assigned to a class. -/
 theorem counts_indicators_sites {T : ℕ} (x : Fin T → Site) (g : Fin T → Fin 3) (k : Fin 3) :
     (counts x (indicators g) k).sites = (univ.filter fun i => g i = k).card := by
-  simp [counts, indicators, StdSimplex.single, Finsupp.single_apply, sum_boole]
+  simp [counts, indicators, StdSimplex.single, Finsupp.single_apply, sum_boole, eq_comm]
 
 /-- The assignment update with the *indicator-weighted* counts: equation (3) for the class
 weights and the conjugate Beta ratio for each nonflat component. This is not asserted to be a

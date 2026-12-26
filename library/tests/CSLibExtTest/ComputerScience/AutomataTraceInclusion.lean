@@ -102,10 +102,10 @@ example : [3] ∉ chain.finiteTraces := by
   have hs0 : s = 0 := hs
   subst s
   cases hm with
-  | refl => simp at hlabels
+  | refl => simp [List.reduceOption] at hlabels
   | @stepL _ a u labels _ hstep _ =>
     have ha : a = some 1 := by simpa [chain] using hstep.2
     subst a
-    simp at hlabels
+    simp [List.reduceOption] at hlabels
 
 end CSLibExtTest.ComputerScience.AutomataTraceInclusion

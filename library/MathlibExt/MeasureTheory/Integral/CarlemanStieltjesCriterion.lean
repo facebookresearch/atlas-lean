@@ -949,8 +949,10 @@ private lemma carleman_memLp_id_nat {σ : Measure ℝ} (n : ℕ)
     (h : Integrable (fun x : ℝ => |x| ^ n) σ) : MemLp id n σ := by
   by_cases hn : n = 0
   · subst n
+    have : IsFiniteMeasure σ := (integrable_const_iff_isFiniteMeasure
+      (one_ne_zero : (1 : ℝ) ≠ 0)).mp (by simpa only [pow_zero] using h)
     simpa only [Nat.cast_zero] using
-      (memLp_zero_iff_aestronglyMeasurable.mpr (by fun_prop : AEStronglyMeasurable id σ))
+      (memLp_zero_iff.mpr ⟨aestronglyMeasurable_id, measure_lt_top σ _⟩ : MemLp id 0 σ)
   apply (integrable_norm_rpow_iff (f := id) (by fun_prop) (by exact_mod_cast hn) (by simp)).mp
   simpa only [id_eq, Real.norm_eq_abs, ENNReal.toReal_natCast, Real.rpow_natCast] using h
 
@@ -960,8 +962,12 @@ private lemma carleman_memLp_sqrt_map (σ : Measure ℝ) [IsProbabilityMeasure �
     MemLp id n (σ.map Real.sqrt) := by
   by_cases hn : n = 0
   · subst n
-    simpa only [Nat.cast_zero] using (memLp_zero_iff_aestronglyMeasurable.mpr
-      (by fun_prop : AEStronglyMeasurable id (σ.map Real.sqrt)))
+    have : IsProbabilityMeasure (σ.map Real.sqrt) :=
+      (Measure.isProbabilityMeasure_map_iff Real.continuous_sqrt.measurable.aemeasurable).2
+        inferInstance
+    simpa only [Nat.cast_zero] using
+      (memLp_zero_iff.mpr ⟨aestronglyMeasurable_id, measure_lt_top _ _⟩ :
+        MemLp id 0 (σ.map Real.sqrt))
   rw [memLp_map_measure_iff (by fun_prop) Real.continuous_sqrt.measurable.aemeasurable]
   have hnpos : 0 < n := Nat.pos_of_ne_zero hn
   have hintn := hint n hnpos

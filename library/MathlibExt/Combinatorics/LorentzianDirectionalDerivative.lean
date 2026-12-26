@@ -14,6 +14,7 @@ import MathlibExt.Combinatorics.StableLorentzian
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.MvPolynomial.Basic
 
 /-!
 # Directional derivatives of Lorentzian polynomials
@@ -45,7 +46,7 @@ variable {n : ℕ}
 private lemma directional_nn {p : MvPolynomial (Fin n) ℝ} (hp : NN p)
     {a : Fin n → ℝ} (ha : ∀ i, 0 ≤ a i) : NN (∑ i, a i • pderiv i p) := by
   intro m
-  simp only [coeff_sum, coeff_smul, smul_eq_mul]
+  simp only [coeff_sum, MvPolynomial.coeff_smul, smul_eq_mul]
   exact Finset.sum_nonneg fun i _ => mul_nonneg (ha i) (partial_nn hp i m)
 
 private lemma directional_support {p : MvPolynomial (Fin n) ℝ} (hp : NN p)
@@ -53,7 +54,7 @@ private lemma directional_support {p : MvPolynomial (Fin n) ℝ} (hp : NN p)
     m ∈ (∑ i, a i • pderiv i p : MvPolynomial (Fin n) ℝ).support ↔
       ∃ i, a i ≠ 0 ∧ m + single i 1 ∈ p.support := by
   simp only [← partial_mem]
-  simp only [MvPolynomial.mem_support_iff, coeff_sum, coeff_smul, smul_eq_mul,
+  simp only [MvPolynomial.mem_support_iff, coeff_sum, MvPolynomial.coeff_smul, smul_eq_mul,
     ne_eq, Finset.sum_eq_zero_iff_of_nonneg (fun i _ => mul_nonneg (ha i) (partial_nn hp i m)),
     Finset.mem_univ, forall_true_left, not_forall, mul_eq_zero, not_or]
 
@@ -312,7 +313,7 @@ theorem mem_L_directional_derivative {n d : ℕ} (a : Fin n → ℝ) (ha : ∀ i
       refine ⟨(hyp_iff_stable g hgn).mp ?_, hgn⟩
       have he : g.hessian = cubicMatrix f a := by
         ext i j
-        simp only [hessian_entry, hg, map_sum, Derivation.map_smul, coeff_sum, coeff_smul,
+        simp only [hessian_entry, hg, map_sum, Derivation.map_smul, coeff_sum, MvPolynomial.coeff_smul,
           smul_eq_mul, cubicMatrix]
         rfl
       rw [he]

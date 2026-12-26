@@ -77,7 +77,7 @@ lemma numClustersBC_setOpen_bounds (e : Sym2 V) (omega : ConfigSpace (Sym2 V)) :
   · obtain ⟨a, b, hab, rfl⟩ : ∃ a b, G.Adj a b ∧ e = s(a, b) := by
       rw [SimpleGraph.mem_edgeFinset] at he
       induction e with
-      | h a b => exact ⟨a, b, he, rfl⟩
+      | mk a b => exact ⟨a, b, he, rfl⟩
     let H : SimpleGraph V := openSub G (setClosed s(a, b) omega) ⊔ C
     have hopen : openSub G (setOpen s(a, b) omega) ⊔ C =
         H ⊔ SimpleGraph.edge a b := by

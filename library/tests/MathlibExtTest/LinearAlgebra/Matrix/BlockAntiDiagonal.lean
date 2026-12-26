@@ -77,6 +77,7 @@ private theorem spectralRadius_L_mul_M : spectralRadius ℂ ((L * M).map (algebr
   rw [L_mul_M, spectralRadius, quasispectrum_eq_spectrum_union_zero, Matrix.spectrum_smul_one,
     Set.union_singleton, iSup_insert, iSup_singleton]
   simp
+  norm_num [eNorm_eq_nnNorm]
 
 /-- `ρ(M L) = ρ(L M) = 2`, although `M L` is `2 × 2` and `L M` is `1 × 1`. -/
 example : spectralRadius ℂ ((M * L).map (algebraMap ℝ ℂ)) = 2 := by

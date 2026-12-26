@@ -81,7 +81,7 @@ private theorem coeff_formOf {R : Type*} [CommRing R] {n t : ℕ}
     (formOf c).coeff a.val = c a := by
   classical
   simp only [formOf, coeff_sum, coeff_monomial, ← Subtype.ext_iff]
-  exact Fintype.sum_ite_eq' a c
+  exact Fintype.sum_ite_eq a c
 
 private theorem formOf_coeff {R : Type*} [CommRing R] {n t : ℕ}
     (F : MvPolynomial (Fin (n + 1)) R)
@@ -99,7 +99,7 @@ private theorem formOf_coeff {R : Type*} [CommRing R] {n t : ℕ}
     apply Finset.sum_eq_zero
     rintro b -
     have hab : b.val ≠ a := fun h ↦ ha (h ▸ b.property)
-    exact ite_eq_right hab
+    exact ite_eq_right (Ne.symm hab)
 
 private def genericForm {n : ℕ} (d : Fin (n + 1) → ℕ) (i : Fin (n + 1)) :
     MvPolynomial (Fin (n + 1)) (MvPolynomial (CoefficientIndex n d) ℤ) :=
@@ -198,7 +198,7 @@ private theorem macaulay_pure {R : Type*} [CommRing R] {n : ℕ} (d : Fin (n + 1
   ext a b
   change (matrixRow i _ a).coeff b.val = _
   rw [matrixRow, X_pow_eq_monomial, monomial_mul_monomial, rowShift_add, coeff_monomial]
-  simp [Matrix.one_apply, Subtype.ext_iff]
+  simp [Matrix.one_apply, Subtype.ext_iff, eq_comm]
 
 private theorem map_macaulay {R : Type*} [CommRing R] {n : ℕ} {d : Fin (n + 1) → ℕ}
     (i : Fin (n + 1)) (F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R)
@@ -322,7 +322,7 @@ private theorem macaulay_entry_degree {n : ℕ} {d : Fin (n + 1) → ℕ} (i : F
     monomial_mul_monomial, one_mul, coeff_sum, coeff_monomial]
   apply IsWeightedHomogeneous.sum
   intro c _
-  by_cases hc : rowShift i a + c.val = b.val
+  by_cases hc : b.val = rowShift i a + c.val
   · rw [ite_eq_left hc]
     exact isWeightedHomogeneous_X (R := ℤ)
       (fun c : CoefficientIndex n d ↦ if c.1 = i then (1 : ℕ) else 0)
@@ -390,8 +390,8 @@ private theorem eval_chartForm_chartCoeffs {R : Type*} [CommRing R] {n : ℕ}
     unfold chartForm
     congr 1
     funext a
-    rw [coeff_sub, coeff_monomial, coeff_formOf]
-    rfl
+    rw [MvPolynomial.coeff_sub, coeff_monomial, coeff_formOf]
+    simp only [chartCoeffs, chartForm, eq_comm]
   rw [hform, map_sub, eval_monomial,
     Finsupp.prod_single_index (h := fun j e ↦ x j ^ e) (pow_zero _),
     hx, one_pow, mul_one, sub_self]
@@ -690,7 +690,7 @@ private theorem exists_nonzero_multiple_det {k : Type*} [Field k] [IsAlgClosed k
     ext a b
     have hr := congrArg (fun P : MvPolynomial (Fin (n + 1)) k ↦ P.coeff b.val) (hrows a)
     simpa [L, Finset.sum_apply, coeff_sum, coeff_C_mul, coeff_monomial, Matrix.one_apply,
-      Subtype.ext_iff] using hr
+      Subtype.ext_iff, eq_comm] using hr
   -- Expand the determinant of the identity in these rows by multilinearity.
   refine ⟨t, ht, ?_⟩
   by_contra! hdet
@@ -821,30 +821,36 @@ private theorem killPrefix_succ_comp {k : Type*} [CommRing k] (m l : ℕ)
   · simp only [h, ↓reduceIte, killPrefix_X]
 
 private theorem le_height_ker_killPrefix {k : Type*} [Field k] (m : ℕ) :
-    ∀ l ≤ m + 1, (l : ℕ∞) ≤ (RingHom.ker (killPrefix (k := k) m l)).height := by
+    ∀ l ≤ m + 1, (l : ℕ∞) ≤
+      (RingHom.ker (killPrefix (k := k) m l).toRingHom).height := by
   intro l
   induction l with
   | zero => intro _; simp
   | succ l ih =>
     intro hl
-    have := RingHom.ker_isPrime (killPrefix (k := k) m l)
-    have := RingHom.ker_isPrime (killPrefix (k := k) m (l + 1))
-    have hlt : RingHom.ker (killPrefix (k := k) m l) <
-        RingHom.ker (killPrefix (k := k) m (l + 1)) := by
+    have := RingHom.ker_isPrime (killPrefix (k := k) m l).toRingHom
+    have := RingHom.ker_isPrime (killPrefix (k := k) m (l + 1)).toRingHom
+    have hlt : RingHom.ker (killPrefix (k := k) m l).toRingHom <
+        RingHom.ker (killPrefix (k := k) m (l + 1)).toRingHom := by
       refine lt_of_le_of_ne ?_ ?_
       · intro P hP
         rw [RingHom.mem_ker] at hP ⊢
+        change killPrefix m l P = 0 at hP
+        change killPrefix m (l + 1) P = 0
         rw [← killPrefix_succ_comp, hP, map_zero]
       · intro heq
         have hmem : (X ⟨l, by omega⟩ : MvPolynomial (Fin (m + 1)) k) ∈
-            RingHom.ker (killPrefix (k := k) m (l + 1)) := by
-          rw [RingHom.mem_ker, killPrefix_X]
-          simp
-        rw [← heq, RingHom.mem_ker, killPrefix_X] at hmem
-        simp [X_ne_zero] at hmem
+            RingHom.ker (killPrefix (k := k) m (l + 1)).toRingHom := by
+          rw [RingHom.mem_ker]
+          change killPrefix m (l + 1) (X ⟨l, by omega⟩) = 0
+          simp [killPrefix_X]
+        rw [← heq, RingHom.mem_ker] at hmem
+        change killPrefix m l (X ⟨l, by omega⟩) = 0 at hmem
+        simp [killPrefix_X, X_ne_zero] at hmem
     have h2 := Ideal.height_add_one_le_of_lt_of_isPrime hlt
     rw [Nat.cast_succ]
-    calc (l : ℕ∞) + 1 ≤ (RingHom.ker (killPrefix (k := k) m l)).height + 1 := by
+    calc (l : ℕ∞) + 1 ≤
+        (RingHom.ker (killPrefix (k := k) m l).toRingHom).height + 1 := by
           gcongr
           exact ih (by omega)
       _ ≤ _ := h2
@@ -877,7 +883,7 @@ private theorem exists_common_nonzero_zero {k : Type*} [Field k] [IsAlgClosed k]
         exact hi (hx (G i) (Ideal.subset_span (Set.mem_range_self i)))
       simp [hx0]
     exact (hPprime.radical_le_iff.mpr hP.1.2) hrad
-  have hker : RingHom.ker (killPrefix (k := k) m (m + 1)) ≤ P := by
+  have hker : RingHom.ker (killPrefix (k := k) m (m + 1)).toRingHom ≤ P := by
     intro f hf
     have hcomp : (Ideal.Quotient.mkₐ k P).comp (killPrefix m (m + 1)) =
         Ideal.Quotient.mkₐ k P := by
@@ -888,7 +894,8 @@ private theorem exists_common_nonzero_zero {k : Type*} [Field k] [IsAlgClosed k]
       exact (Ideal.Quotient.eq_zero_iff_mem.mpr (hX j)).symm
     rw [← Ideal.Quotient.eq_zero_iff_mem]
     change Ideal.Quotient.mkₐ k P f = 0
-    rw [← hcomp, AlgHom.comp_apply, RingHom.mem_ker.mp hf, map_zero]
+    have hf₀ : killPrefix m (m + 1) f = 0 := RingHom.mem_ker.mp hf
+    rw [← hcomp, AlgHom.comp_apply, hf₀, map_zero]
   have hlow := (le_height_ker_killPrefix (k := k) m (m + 1) le_rfl).trans (Ideal.height_mono hker)
   have hup := Ideal.height_le_encard_of_mem_minimalPrimes_span hP
   have hcard : (Set.range G).encard ≤ m := by
@@ -1191,9 +1198,9 @@ private theorem gradeHom_coeff {σ : Type*} (w : σ → ℕ) (P : MvPolynomial �
   | monomial α r =>
     rw [gradeHom_monomial, Polynomial.coeff_monomial_apply]
     split_ifs with h
-    · exact ((isWeightedHomogeneous_monomial w α r h).weightedHomogeneousComponent_same).symm
+    · exact ((isWeightedHomogeneous_monomial w α r h.symm).weightedHomogeneousComponent_same).symm
     · exact ((isWeightedHomogeneous_monomial w α r rfl).weightedHomogeneousComponent_ne k
-        (Ne.symm h)).symm
+        h).symm
   | add p q hp hq => rw [map_add, Polynomial.coeff_add, hp, hq, map_add]
 
 private theorem eval_one_gradeHom {σ : Type*} (w : σ → ℕ) (P : MvPolynomial σ ℤ) :
@@ -1217,7 +1224,7 @@ private theorem exists_isWeightedHomogeneous_of_mul_eq {σ : Type*} (w : σ → 
     split_ifs with h
     · subst h
       exact hD.weightedHomogeneousComponent_same
-    · exact hD.weightedHomogeneousComponent_ne k (Ne.symm h)
+    · exact hD.weightedHomogeneousComponent_ne k h
   have hne (A B : MvPolynomial σ ℤ) (hAB : A * B = D) : gradeHom w A ≠ 0 := by
     intro h
     have h1 := eval_one_gradeHom w A

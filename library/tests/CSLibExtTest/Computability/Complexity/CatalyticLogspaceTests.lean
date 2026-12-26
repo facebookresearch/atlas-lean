@@ -408,7 +408,6 @@ example {State : Type} (tm : MultiTapeTM 2 Bool State) (c T : ℕ) (x τ o : Lis
   intro h
   have h0 := h.work_space (RelSeries.singleton _ (catalyticStart tm.q₀ x τ)) rfl
   simp [MultiTapeNTM.RunPath.spaceUsedByTape, MultiTapeNTM.RunPath.visitedByTapeHead] at h0
-  exact Finset.univ_nonempty.ne_empty h0
 
 /-- No machine with a catalytic tape, a random tape and one work tape (tape `2`) has a zero-error
 run in work space `0`. -/
@@ -417,7 +416,6 @@ example {State : Type} (tm : MultiTapeTM 3 Bool State) (c T : ℕ) (x τ ρ : Li
   intro h
   have h0 := h.work_space (RelSeries.singleton _ (randomizedStart tm.q₀ x τ ρ)) rfl
   simp [MultiTapeNTM.RunPath.spaceUsedByTape, MultiTapeNTM.RunPath.visitedByTapeHead] at h0
-  exact Finset.univ_nonempty.ne_empty h0
 
 /-! ### Machines that break a catalytic constraint -/
 

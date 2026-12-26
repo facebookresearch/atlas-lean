@@ -90,7 +90,8 @@ theorem tendsto_eLpNorm_highExponent_finiteMeasure {X E : Type*} [MeasurableSpac
   · rw [H]
     exact tendsto_eLpNorm_top_of_infinite_essSup hf H
   · have hb : MemLp (fun x ↦ ‖f x‖) ∞ μ := by
-      rwa [memLp_iff, eLpNorm_norm f hf, lt_top_iff_ne_top]
+      rwa [memLp_iff_eLpNorm_of_ne_zero (by simp : (∞ : ℝ≥0∞) ≠ 0),
+        eLpNorm_norm f hf, lt_top_iff_ne_top]
     open MathlibExt.Analysis.FunctionalAnalysis.LpNormTendstoEssSupWanted in
       simpa only [eLpNorm_norm f hf] using
         tendsto_eLpNorm_atTop_eLpNorm_top_of_isFiniteMeasure (measure_lt_top μ univ) hb

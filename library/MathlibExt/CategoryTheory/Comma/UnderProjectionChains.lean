@@ -94,7 +94,12 @@ theorem projectionChain (U : Fin (n + 1) ⥤ Under X) (F : Fin (n + 1) ⥤ C)
     (projectionChain_obj U F h) ?_
   intro i j f
   apply Under.UnderMorphism.ext
-  simpa only [Under.comp_right, Under.eqToHom_right, Under.forget_obj, Under.forget_map,
+  change (U ⋙ Under.forget X).map f = (Under.forget X).map
+    (eqToHom (projectionChain_obj U F h i) ≫
+      (chainFromInitialArrow F (projectionInitialArrow U F h)).map f ≫
+      eqToHom (projectionChain_obj U F h j).symm)
+  rw [Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
+  simpa only [Under.forget_obj, Under.forget_map,
     Functor.comp_map, Functor.comp_obj, chainFromInitialArrow_map, chainFromInitialArrow_right]
     using Functor.congr_hom h f
 

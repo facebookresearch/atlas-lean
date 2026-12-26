@@ -20,16 +20,16 @@ example : finSet 5 = {0, 2} := by
   simp
 
 /-- The identity is recovered from its graph. -/
-example : app (graph id) = id := app_graph ScottContinuous.id
+example : app (graph id) = id := app_graph UpperScottContinuous.id
 
 /-- A constant function is recovered from its graph, at a concrete argument. -/
 example : app (graph fun _ => ({0} : Set ℕ)) ∅ = {0} :=
-  congrFun (app_graph (f := fun _ : Set ℕ => ({0} : Set ℕ)) (ScottContinuous.const _)) ∅
+  congrFun (app_graph (f := fun _ : Set ℕ => ({0} : Set ℕ)) (UpperScottContinuous.const _)) ∅
 
 /-- The graph-model application is jointly Scott-continuous (non-vacuity of the joint
 statement: specialise it to the diagonal). -/
-example : ScottContinuous fun x : Set ℕ => app x x :=
-  (ScottContinuous.id.prodMk ScottContinuous.id).comp scottContinuous_app
+example : UpperScottContinuous fun x : Set ℕ => app x x :=
+  (UpperScottContinuous.id.prodMk UpperScottContinuous.id).comp scottContinuous_app
 
 /-- `u ⊆ graph (app u)` at a concrete set. -/
 example : ({Nat.pair 3 1} : Set ℕ) ⊆ graph (app {Nat.pair 3 1}) := subset_graph_app _

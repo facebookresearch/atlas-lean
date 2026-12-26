@@ -12,6 +12,7 @@ public import Mathlib.RingTheory.WittVector.Teichmuller
 public import Mathlib.RingTheory.WittVector.Truncated
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
+public import Mathlib.FieldTheory.Perfect
 import Mathlib.RingTheory.AdicCompletion.Topology
 import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt

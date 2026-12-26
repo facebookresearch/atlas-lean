@@ -27,7 +27,6 @@ theorem bernoulli_four_for_medianGenocchiOdd : bernoulli 4 = -1 / 30 := by
   have c2 : Nat.choose 5 2 = 10 := by decide
   rw [c2] at h
   norm_num at h ⊢
-  linarith
 
 /-- The sixth Bernoulli number, used for an independent small-value check. -/
 theorem bernoulli_six_for_medianGenocchiOdd : bernoulli 6 = 1 / 42 := by
@@ -44,7 +43,6 @@ theorem bernoulli_six_for_medianGenocchiOdd : bernoulli 6 = 1 / 42 := by
   have c4 : Nat.choose 7 4 = 35 := by decide
   rw [c2, c4] at h
   norm_num at h ⊢
-  linarith
 
 /-- The eighth Bernoulli number, used for an independent small-value check. -/
 theorem bernoulli_eight_for_medianGenocchiOdd : bernoulli 8 = -1 / 30 := by

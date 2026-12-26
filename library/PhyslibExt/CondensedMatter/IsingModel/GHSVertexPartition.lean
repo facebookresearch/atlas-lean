@@ -226,7 +226,7 @@ lemma ghsvp_vertexEdges_inter (E : Finset (Sym2 W)) (S T : Finset W) :
     ghsvp_vertexEdges E (S ∩ T) = ghsvp_vertexEdges E S ∩ ghsvp_vertexEdges E T := by
   ext e
   induction e with
-  | h a b => simp [ghsvp_vertexEdges, Sharpness.edgeInside, and_assoc, and_left_comm, and_comm]
+  | mk a b => simp [ghsvp_vertexEdges, Sharpness.edgeInside, and_assoc, and_left_comm, and_comm]
 
 lemma ghsvp_vertexZ_logSupermodular (E : Finset (Sym2 W)) (J : Sym2 W -> Real)
     (hJ : forall e, 0 <= J e) (hnd : ∀ e ∈ E, ¬ e.IsDiag) (S T : Finset W) :
@@ -330,7 +330,7 @@ lemma ghsvp_wJ_mergeConfig_independent (E : Finset (Sym2 W)) (J : Sym2 W -> Real
     have hins := (Finset.mem_filter.mp he).2
     congr 1
     induction e with
-    | h x y =>
+    | mk x y =>
       rw [bond_mk, bond_mk]
       have hx : x ∈ S := hins x (by simp)
       have hy : y ∈ S := hins y (by simp)
@@ -421,7 +421,7 @@ lemma ghsvp_edgeInside_map_some_iff (A : Finset V) (e : Sym2 V) :
     Sharpness.edgeInside (ghsvp_fieldSet A) (Sym2.map some e) ↔
       Sharpness.edgeInside A e := by
   induction e with
-  | h x y => simp [Sharpness.edgeInside, ghsvp_fieldSet, ghsvp_someSet]
+  | mk x y => simp [Sharpness.edgeInside, ghsvp_fieldSet, ghsvp_someSet]
 
 lemma ghsvp_origEdges_filter_fieldSet (G : SimpleGraph V) [DecidableRel G.Adj]
     (A : Finset V) :
@@ -438,7 +438,7 @@ lemma ghsvp_ghostEdges_filter_fieldSet (A : Finset V) :
       A.image (fun x => s(some x, none)) := by
   ext e
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [Finset.mem_filter]
     rcases x with _ | x <;> rcases y with _ | y <;>
       simp [FieldGhostDict.ghostEdges, Sharpness.edgeInside,
@@ -472,7 +472,7 @@ lemma ghsvp_fieldSet_couplingSum (G : SimpleGraph V) [DecidableRel G.Adj]
     · apply Finset.sum_congr rfl
       intro e _
       induction e with
-      | h x y =>
+      | mk x y =>
         rw [Sym2.map_mk, ghostCoupling_some_some, bond_mk, bond_mk]
         rfl
     · intro a _ b _ hab
@@ -512,7 +512,7 @@ lemma ghsvp_edgeInside_map_someSet_iff (A : Finset V) (e : Sym2 V) :
     Sharpness.edgeInside (ghsvp_someSet A) (Sym2.map some e) ↔
       Sharpness.edgeInside A e := by
   induction e with
-  | h x y => simp [Sharpness.edgeInside, ghsvp_someSet]
+  | mk x y => simp [Sharpness.edgeInside, ghsvp_someSet]
 
 lemma ghsvp_origEdges_filter_someSet (G : SimpleGraph V) [DecidableRel G.Adj]
     (A : Finset V) :
@@ -528,7 +528,7 @@ lemma ghsvp_ghostEdges_filter_someSet (A : Finset V) :
     (FieldGhostDict.ghostEdges V).filter (Sharpness.edgeInside (ghsvp_someSet A)) = ∅ := by
   ext e
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [Finset.mem_filter]
     rcases x with _ | x <;> rcases y with _ | y <;>
       simp [FieldGhostDict.ghostEdges, Sharpness.edgeInside, ghsvp_someSet]
@@ -552,7 +552,7 @@ lemma ghsvp_someSet_weight_eq (G : SimpleGraph V) [DecidableRel G.Adj]
     congr 2
     funext e
     induction e with
-    | h x y =>
+    | mk x y =>
       rw [Sym2.map_mk, ghostCoupling_some_some, bond_mk, bond_mk]
       rfl
   · intro a _ b _ hab
@@ -678,7 +678,7 @@ lemma ghsvp_subsetMass_logSupermodular (G : SimpleGraph V) [DecidableRel G.Adj]
   have hJ2 : forall e, 0 <= J2 e := by
     intro e
     induction e with
-    | h a b =>
+    | mk a b =>
       rcases a with _ | a <;> rcases b with _ | b <;>
         simp [J2, ghostCoupling] <;> positivity
   have hnd : ∀ e ∈ (withGhost G).edgeFinset, ¬ e.IsDiag := by

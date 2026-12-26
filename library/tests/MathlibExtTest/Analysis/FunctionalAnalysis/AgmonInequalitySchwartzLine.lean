@@ -35,6 +35,6 @@ example : ∃ C > 0, ∃ f : SchwartzMap ℝ ℝ,
   intro h
   have hzero : (0 : SchwartzMap ℝ ℝ).toLp ⊤ volume = 0 := by
     simp [SchwartzMap.toLp, FunLike.coe_zero]
-  have hf : f = 0 := SchwartzMap.injective_toLp ⊤ volume (h.trans hzero.symm)
+  have hf : f = 0 := SchwartzMap.injective_toLp ENNReal.top_ne_zero volume (h.trans hzero.symm)
   have hcenter : f 0 = 1 := bump.one_of_mem_closedBall (Metric.mem_closedBall_self zero_le_one)
   simp [hf] at hcenter

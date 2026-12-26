@@ -92,7 +92,9 @@ private theorem packed_spec (a b : Fin n → ℕ) (k : Fin n) (T) :
   have fresh := (pm k).not.mpr (not_not_intro rfl)
   refine ⟨(List.perm_ext_iff_of_nodup (List.nodup_cons.mpr ⟨fresh,nd⟩) (List.nodup_finRange n)).mpr
     (fun i => by simp [pm,Classical.em]),?_⟩
-  rw [packed,scan_eq a b (rank a b) _ nd ord,List.sum_toFinset b nd |>.symm,setEq]
+  rw [packed]
+  dsimp only
+  rw [scan_eq a b (rank a b) _ nd ord, List.sum_toFinset b nd |>.symm, setEq]
   simp only [List.map_cons,List.cons.injEq]; refine ⟨by simp [pivotPlan],?_⟩
   apply List.map_congr_left; intro i m; simp [pivotPlan,(pm i).mp m]
 

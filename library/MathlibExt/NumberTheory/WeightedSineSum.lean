@@ -305,50 +305,50 @@ private theorem one_le_intCast_sq (n : ℤ) (hn : n ≠ 0) : (1 : ℝ) ≤ (n : 
     nlinarith [sq_nonneg ((n : ℝ) + 1)]
 
 private theorem fourierCoeff_absSin_eq_on (n : ℤ) :
-    fourierCoeff absSinCircle n =
-      fourierCoeffOn Real.pi_pos (fun x => (↑(Real.sin x) : ℂ)) n := by
-  rw [fourierCoeff_eq_intervalIntegral absSinCircle n 0, fourierCoeffOn_eq_integral]
+    AddCircle.fourierCoeff absSinCircle n =
+      AddCircle.fourierCoeffOn Real.pi_pos (fun x => (↑(Real.sin x) : ℂ)) n := by
+  rw [AddCircle.fourierCoeff_eq_intervalIntegral absSinCircle n 0, AddCircle.fourierCoeffOn_eq_integral]
   simp only [zero_add, sub_zero, absSinCircle_coe]
   refine congrArg (fun z : ℂ => (1 / Real.pi) • z) ?_
   apply intervalIntegral.integral_congr
   rw [uIcc_of_le Real.pi_pos.le]
   intro x hx
-  simp only [fourier_coe_apply, sub_zero,
+  simp only [AddCircle.fourier_coe_apply, sub_zero,
     abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hx.1 hx.2)]
 
 private theorem fourierCoeff_absSin (n : ℤ) :
-    fourierCoeff absSinCircle n = (sineCoeff n : ℂ) := by
+    AddCircle.fourierCoeff absSinCircle n = (sineCoeff n : ℂ) := by
   rw [fourierCoeff_absSin_eq_on]
   by_cases hn : n = 0
   · subst n
-    rw [fourierCoeffOn_eq_integral]
-    simp only [neg_zero, fourier_zero, one_smul, sub_zero, intervalIntegral.integral_ofReal,
+    rw [AddCircle.fourierCoeffOn_eq_integral]
+    simp only [neg_zero, AddCircle.fourier_zero, one_smul, sub_zero, intervalIntegral.integral_ofReal,
       integral_sin, Real.cos_zero, Real.cos_pi, sineCoeff_zero]
     rw [Complex.real_smul]
     push_cast
     ring
-  · let s : ℂ := fourierCoeffOn Real.pi_pos (fun x => (↑(Real.sin x) : ℂ)) n
-    let c : ℂ := fourierCoeffOn Real.pi_pos (fun x => (↑(Real.cos x) : ℂ)) n
+  · let s : ℂ := AddCircle.fourierCoeffOn Real.pi_pos (fun x => (↑(Real.sin x) : ℂ)) n
+    let c : ℂ := AddCircle.fourierCoeffOn Real.pi_pos (fun x => (↑(Real.cos x) : ℂ)) n
     let A : ℂ := -2 * Real.pi * Complex.I * n
     have hA : A ≠ 0 := by
       dsimp [A]
       exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num)
         (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)) Complex.I_ne_zero) (by exact_mod_cast hn)
     have hs : s = 1 / A * (-(Real.pi : ℂ) * c) := by
-      have h := fourierCoeffOn_of_hasDerivAt Real.pi_pos hn
+      have h := AddCircle.fourierCoeffOn_of_hasDerivAt Real.pi_pos hn
         (f := fun x => (↑(Real.sin x) : ℂ)) (f' := fun x => (↑(Real.cos x) : ℂ))
         (fun x _ => (Real.hasDerivAt_sin x).ofReal_comp)
         ((Complex.continuous_ofReal.comp Real.continuous_cos).intervalIntegrable _ _)
       simpa [s, c, A, neg_mul] using h
     have hc : c = 1 / A * (-2 + (Real.pi : ℂ) * s) := by
-      have h := fourierCoeffOn_of_hasDerivAt Real.pi_pos hn
+      have h := AddCircle.fourierCoeffOn_of_hasDerivAt Real.pi_pos hn
         (f := fun x => (↑(Real.cos x) : ℂ)) (f' := fun x => -(↑(Real.sin x) : ℂ))
         (fun x _ => by simpa using (Real.hasDerivAt_cos x).ofReal_comp)
         ((Complex.continuous_ofReal.comp Real.continuous_sin).neg.intervalIntegrable _ _)
-      have hneg : fourierCoeffOn Real.pi_pos (fun x => -(↑(Real.sin x) : ℂ)) n = -s := by
-        simpa [s] using fourierCoeffOn.const_mul (fun x => (↑(Real.sin x) : ℂ)) (-1) n Real.pi_pos
+      have hneg : AddCircle.fourierCoeffOn Real.pi_pos (fun x => -(↑(Real.sin x) : ℂ)) n = -s := by
+        simpa [s] using AddCircle.fourierCoeffOn_const_mul (fun x => (↑(Real.sin x) : ℂ)) (-1) n Real.pi_pos
       rw [hneg] at h
-      simp only [sub_zero, AddCircle.coe_zero, fourier_eval_zero, one_mul, Real.cos_pi,
+      simp only [sub_zero, AddCircle.coe_zero, AddCircle.fourier_eval_zero, one_mul, Real.cos_pi,
         Real.cos_zero, Complex.ofReal_neg, Complex.ofReal_one, Complex.ofReal_zero,
         mul_neg, sub_neg_eq_add] at h
       convert h using 2
@@ -377,7 +377,7 @@ private theorem sineCoeff_nonpos (n : ℤ) (hn : n ≠ 0) : sineCoeff n ≤ 0 :=
   exact div_nonpos_of_nonneg_of_nonpos (by norm_num)
     (mul_nonpos_of_nonneg_of_nonpos Real.pi_pos.le h)
 
-private theorem fourierCoeff_absSin_summable : Summable (fourierCoeff absSinCircle) := by
+private theorem fourierCoeff_absSin_summable : Summable (AddCircle.fourierCoeff absSinCircle) := by
   have hBound := (hasSum_ite_eq (0 : ℤ) (2 / Real.pi)).summable.add
     (((Real.summable_one_div_int_pow (p := 2)).2 (by decide)).mul_left (2 / Real.pi))
   apply Summable.of_norm_bounded hBound
@@ -398,8 +398,8 @@ private theorem fourierCoeff_absSin_summable : Summable (fourierCoeff absSinCirc
       _ = (2 / Real.pi) * (1 / (n : ℝ)^2) := by ring
 
 private theorem fourier_pi_re (n : ℤ) (x : ℝ) :
-    (fourier n (x : AddCircle Real.pi)).re = Real.cos (2 * (n : ℝ) * x) := by
-  rw [fourier_coe_apply, ← Complex.exp_ofReal_mul_I_re]
+    (AddCircle.fourier n (x : AddCircle Real.pi)).re = Real.cos (2 * (n : ℝ) * x) := by
+  rw [AddCircle.fourier_coe_apply, ← Complex.exp_ofReal_mul_I_re]
   congr 2
   push_cast
   field_simp [Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
@@ -407,7 +407,7 @@ private theorem fourier_pi_re (n : ℤ) (x : ℝ) :
 private theorem hasSum_sineCoeff_cos (x : ℝ) :
     HasSum (fun n : ℤ => sineCoeff n * Real.cos (2 * (n : ℝ) * x)) |Real.sin x| := by
   have h := Complex.reCLM.hasSum
-    (has_pointwise_sum_fourier_series_of_summable fourierCoeff_absSin_summable
+    (AddCircle.hasSum_fourier_series_apply_of_summable fourierCoeff_absSin_summable
       (x : AddCircle Real.pi))
   convert h using 1
   · funext n

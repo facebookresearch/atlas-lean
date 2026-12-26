@@ -27,6 +27,7 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import MathlibExt.Analysis.Calculus.DerivSignNearPoint
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pi

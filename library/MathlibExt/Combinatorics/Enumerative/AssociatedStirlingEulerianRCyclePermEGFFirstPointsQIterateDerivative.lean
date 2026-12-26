@@ -120,8 +120,8 @@ private theorem card_mul_cycleQuotientCount {r n : ℕ} (hr : 2 ≤ r)
   have hmoved (i : Fin n) : σ i ≠ i := fun hi => by
     have := hfixed i hi
     omega
-  have hs : σ.support = Finset.univ :=
-    Finset.eq_univ_of_forall fun i => Equiv.Perm.mem_support.mpr (hmoved i)
+  have hs : σ.supportFinset = Finset.univ :=
+    Finset.eq_univ_of_forall fun i => Equiv.Perm.mem_supportFinset_iff.mpr (hmoved i)
   have : IsEmpty (Function.fixedPoints σ) := ⟨fun i => hmoved i.val i.property⟩
   have ht : σ.cycleType = Multiset.replicate σ.cycleType.card r :=
     Multiset.eq_replicate.mpr ⟨rfl, hlength⟩

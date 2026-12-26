@@ -120,7 +120,7 @@ private lemma enforceable (k : ℕ) [NeZero k] (lam : EuclideanSpace ℝ (Fin (k
     refine ⟨.single (Fin.last k), fun b => ?_⟩
     rw [inner_sum_calibrationPayoff]
     simp only [Convexity.StdSimplex.weights_single, Finsupp.single_apply]
-    rw [Finset.sum_eq_single (Fin.last k) (fun a _ ha => by simp [Ne.symm ha])
+    rw [Finset.sum_eq_single (Fin.last k) (fun a _ ha => by simp [ha])
       (by simp)]
     simp only [ite_true, one_mul, Fin.val_last, div_self hk]
     have := hb b
@@ -130,7 +130,7 @@ private lemma enforceable (k : ℕ) [NeZero k] (lam : EuclideanSpace ℝ (Fin (k
     refine ⟨.single 0, fun b => ?_⟩
     rw [inner_sum_calibrationPayoff]
     simp only [Convexity.StdSimplex.weights_single, Finsupp.single_apply]
-    rw [Finset.sum_eq_single 0 (fun a _ ha => by simp [Ne.symm ha]) (by simp)]
+    rw [Finset.sum_eq_single 0 (fun a _ ha => by simp [ha]) (by simp)]
     simp only [ite_true, one_mul, Fin.val_zero, Nat.cast_zero, zero_div, sub_zero]
     have := hb b
     nlinarith
@@ -148,8 +148,8 @@ private lemma enforceable (k : ℕ) [NeZero k] (lam : EuclideanSpace ℝ (Fin (k
   rw [inner_sum_calibrationPayoff]
   simp only [Convexity.StdSimplex.weights_duple, Finsupp.add_apply, Finsupp.single_apply,
     add_mul, Finset.sum_add_distrib]
-  rw [Finset.sum_eq_single i.castSucc (fun a _ ha => by simp [Ne.symm ha]) (by simp),
-    Finset.sum_eq_single i.succ (fun a _ ha => by simp [Ne.symm ha]) (by simp)]
+  rw [Finset.sum_eq_single i.castSucc (fun a _ ha => by simp [ha]) (by simp),
+    Finset.sum_eq_single i.succ (fun a _ ha => by simp [ha]) (by simp)]
   simp only [ite_true, Fin.val_castSucc, Fin.val_succ]
   -- the value is `(−w / k) (u / (u − w)) ≤ −w / k = ⟪λ, −eᵢ₊₁ / k⟫ ≤ ρ`
   have hval : -w / (u - w) * (((if b then 1 else 0) - ((i : ℕ) : ℝ) / k) * u) +

@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.LorentzianPolynomials
 import MathlibExt.Algebra.MvPolynomial.Stable
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -246,7 +247,7 @@ private lemma partial_pos {p : MvPolynomial (Fin n) ℝ} (hs : Stable p) (hn : N
   have hF (t : ℝ) : F (t : ℂ) = ((eval (fun j => x j + t) (pderiv i p) /
       eval (fun j => x j + t) p : ℝ) : ℂ) := by simp [F, hQ, hP]
   have hd (t : ℝ) (ht : 0 ≤ t) : DifferentiableAt ℂ F (t : ℂ) := by
-    apply Q.differentiableAt.div P.differentiableAt
+    apply (Polynomial.differentiableAt Q).div (Polynomial.differentiableAt P)
     rw [hP, Complex.ofReal_ne_zero]
     rcases ht.eq_or_lt with rfl | h
     · simpa using hp.ne'

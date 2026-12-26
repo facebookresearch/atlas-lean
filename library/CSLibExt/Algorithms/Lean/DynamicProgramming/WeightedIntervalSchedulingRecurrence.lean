@@ -19,6 +19,7 @@ public import Mathlib.Order.Interval.Set.Disjoint
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Set.Monotone
 import Mathlib.Data.List.Sort
+import Mathlib.Algebra.Order.Monoid.NatCast
 
 /-!
 # Weighted interval scheduling by dynamic programming
@@ -405,14 +406,14 @@ private theorem predSearch_time (key : ℕ → τ) (x : τ) (lo hi : ℕ) :
   fun_induction predSearch key x lo hi with
   | case1 lo hi h hc ih =>
     simp only [time_bind, time_tick]
-    have hpos : 0 < Nat.clog 2 (hi + 1 - lo) := Nat.clog_pos one_lt_two (by omega)
+    have hpos : 0 < Nat.clog 2 (hi + 1 - lo) := Nat.clog_pos (by decide : (1 : ℕ) < 2) (by omega)
     have hhalf := Cslib.Algorithms.Lean.TimeM.clog2_half_le (hi + 1 - lo)
     have hmono : Nat.clog 2 (hi + 1 - (lo + hi + 1) / 2) ≤ Nat.clog 2 ((hi + 1 - lo + 1) / 2) :=
       Nat.clog_mono_right 2 (by omega)
     omega
   | case2 lo hi h hc ih =>
     simp only [time_bind, time_tick]
-    have hpos : 0 < Nat.clog 2 (hi + 1 - lo) := Nat.clog_pos one_lt_two (by omega)
+    have hpos : 0 < Nat.clog 2 (hi + 1 - lo) := Nat.clog_pos (by decide : (1 : ℕ) < 2) (by omega)
     have hhalf := Cslib.Algorithms.Lean.TimeM.clog2_half_le (hi + 1 - lo)
     have hmono : Nat.clog 2 ((lo + hi + 1) / 2 - 1 + 1 - lo) ≤
         Nat.clog 2 ((hi + 1 - lo + 1) / 2) :=

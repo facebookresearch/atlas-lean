@@ -40,7 +40,7 @@ theorem density_units (y : ℝ) : gaussianPDFReal 0 1 ((y - 8) / 3) =
     3 * gaussianPDFReal 8 9 y := by
   have h := gaussianPDFReal_inv_mul (μ := 0) (v := 1) (c := (3 : ℝ)) (by norm_num) (y - 8)
   norm_num [← div_eq_inv_mul, gaussianPDFReal_sub] at h
-  rw [show (9 : ℝ≥0) = ⟨9, by norm_num⟩ from by apply Subtype.ext; norm_num [NNReal.coe_mk],
+  rw [show (9 : ℝ≥0) = ⟨9, by norm_num⟩ from by exact NNReal.eq (show (9 : ℝ) = 9 from rfl),
     show (y - 8) / 3 = 1 / 3 * (y - 8) by ring]
   exact h
 /-- All four distinct physical endpoints contribute with their signs for an asymmetric pair. -/

@@ -141,7 +141,7 @@ instance : Subsingleton (RegularFunctions X d) := by
     ext U g
     apply ContMDiffMap.ext
     intro p
-    exact (h₁ U g p).trans (h₂ U g p).symm
+    exact (h₁ U.unop g p).trans (h₂ U.unop g p).symm
   subst this
   rfl
 

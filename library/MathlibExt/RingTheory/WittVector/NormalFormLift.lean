@@ -309,6 +309,7 @@ variable {C : Type*} [CommRing C] [Algebra R C] (e : Module.Basis (Fin (N + 1)) 
 theorem repr_mul_unit (he : e 0 = 1) (j k : Fin (N + 1)) :
     e.repr (e 0 * e j) k = if j = k then 1 else 0 := by
   rw [he, one_mul, e.repr_self, Finsupp.single_apply]
+  exact ite_cond_congr (propext eq_comm)
 
 theorem repr_mul_comm (i j k : Fin (N + 1)) : e.repr (e i * e j) k = e.repr (e j * e i) k := by
   rw [mul_comm]
@@ -392,7 +393,7 @@ theorem repr_sum_smul (c : Fin (N + 1) → R) (m : Fin (N + 1)) :
   · rw [map_smul, Finsupp.smul_apply, e.repr_self, Finsupp.single_apply, if_pos rfl, smul_eq_mul,
       mul_one]
   · intro k _ hk
-    rw [map_smul, Finsupp.smul_apply, e.repr_self, Finsupp.single_apply, if_neg hk, smul_zero]
+    rw [map_smul, Finsupp.smul_apply, e.repr_self, Finsupp.single_apply, if_neg (Ne.symm hk), smul_zero]
   · intro h; exact absurd (Finset.mem_univ m) h
 
 end Homs
@@ -802,6 +803,7 @@ theorem main (b : Module.Basis (Fin (n + 1)) K[X] B) (d : Fin (n + 1) → ℕ)
     with hγdef
   have hγ0 : ∀ j k, γ 0 j k = if j = k then 1 else 0 := fun j k => by
     simp only [hγdef, hb0, one_mul, b.repr_self, Finsupp.single_apply]
+    exact ite_cond_congr (propext eq_comm)
   have hγc : ∀ i j k, γ i j k = γ j i k := fun i j k => by simp only [hγdef, mul_comm]
   have hdle : ∀ m, d m ≤ 2 := fun m => by
     by_cases hm : m = 0
@@ -1109,9 +1111,6 @@ theorem main
   have hvB0 : vB j₀ = 1 := by rw [hvB]; simp [j₀]
   have hP0 : ∀ j : Fin d, vB.repr (e i₀) j = if j = j₀ then 1 else 0 := fun j => by
     rw [he, ← hvB0, vB.repr_self, Finsupp.single_apply]
-    by_cases h : j = j₀
-    · rw [if_pos h, if_pos h.symm]
-    · rw [if_neg h, if_neg (Ne.symm h)]
   let P' : ι → Fin d → R' := fun i j =>
     if i = i₀ then (if j = j₀ then 1 else 0) else s (vB.repr (e i) j)
   have hP' : ∀ i j, π (P' i j) = vB.repr (e i) j := by
@@ -1444,7 +1443,7 @@ def basedHom (he : e 0 = 1) {R₂ : Type*} [CommRing R₂] (T : Table R₂ N) (f
       Finsupp.single_apply]
     by_cases h : k = 0
     · subst h; simp
-    · rw [if_neg (Ne.symm h), if_neg h, map_zero]
+    · simp only [if_neg h, map_zero]
   map_mul' x y := by
     ext1; funext m
     simp only [TAlg.coord_mk, TAlg.coord_mul]
@@ -1667,7 +1666,7 @@ theorem main
       b.repr_self, Finsupp.smul_apply, Finsupp.single_apply, Pi.single_apply, smul_eq_mul]
     by_cases h : k = 0
     · subst h; simp
-    · rw [if_neg (Ne.symm h), if_neg h, mul_zero, map_zero]
+    · simp only [if_neg h, mul_zero, map_zero]
   have hredC_alg : ∀ r : Rl, redC (algebraMap Rl Cl r) = algebraMap κ (TAlg Tκ) (lam r) := by
     intro r
     ext1; funext k
@@ -2205,6 +2204,7 @@ theorem main
     with hγBdef
   have hγB1 : ∀ j k, γB 0 j k = if j = k then 1 else 0 := fun j k => by
     simp only [hγBdef, hb0, one_mul, b.repr_self, Finsupp.single_apply]
+    exact ite_cond_congr (propext eq_comm)
   have hγBc : ∀ i j k, γB i j k = γB j i k := fun i j k => by simp only [hγBdef, mul_comm]
   have hγBa : ∀ i j l m, ∑ k, γB i j k * γB k l m = ∑ k, γB j l k * γB i k m := repr_mul_assoc b
   have HγB := H_of_table d γB hγB1 hγBc hdeg
@@ -2569,9 +2569,6 @@ theorem repr_basis_eq_single (i : Fin (N + 1)) :
     (fun k => bF.repr (bF i) k) = (Pi.single i 1 : Fin (N + 1) → L) := by
   funext k
   rw [bF.repr_self, Finsupp.single_apply, Pi.single_apply]
-  by_cases h : k = i
-  · subst h; simp
-  · rw [if_neg (Ne.symm h), if_neg h]
 
 include hγL in
 theorem repr_mul (x y : F) (m : Fin (N + 1)) :

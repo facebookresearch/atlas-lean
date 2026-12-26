@@ -6,10 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Store interfaces adapted from:
+
+`Cslib/Languages/Mech/LocalComputation.lean` (CSLib, `22b39634cb3dc80d829683ad1f65c5680b722309`).
+Copyright (c) 2026 Fabrizio Montesi. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Fabrizio Montesi
+-/
+
 module
 
 public import Cslib.Foundations.Semantics.LTS.Basic
-public import Cslib.Languages.Mech.LocalComputation
+public import Cslib.Languages.Mech.Common.GlobalStore
 public import Mathlib.Data.Finset.Basic
 
 /-!
@@ -27,6 +36,22 @@ updating one located variable come from `Cslib.Mech`.
 -/
 
 @[expose] public section
+
+namespace Cslib.Mech
+
+/-- The global calculus uses a single value type for every local variable. -/
+abbrev LocalStore (Var Val : Type*) := Var → Val
+
+/-- Each participant has a separate local store of the same type. -/
+abbrev GlobalStore (Pid Var Val : Type*) := Pid → LocalStore Var Val
+
+instance {Pid Var Val : Type*} [DecidableEq Pid] [DecidableEq Var] :
+    HasSubstitution (GlobalStore Pid Var Val) (Pid × Var) Val where
+  subst σ address value :=
+    let S : Sig Pid := fun _ ↦ { VarName := Var, VarType := fun _ ↦ Val }
+    Sig.Store.write (S := S) σ address.1 ⟨address.2, rfl⟩ value
+
+end Cslib.Mech
 
 namespace Cslib.GlobalCalculus
 

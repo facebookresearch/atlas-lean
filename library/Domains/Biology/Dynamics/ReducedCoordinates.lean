@@ -102,11 +102,8 @@ private theorem presentation_facts {M R : Type*} [Fintype M] [Fintype R]
     have hdim := L.mulVecLin.finrank_range_add_finrank_ker
     have hLp : L.rank = p := by simpa using hL.rank_matrix
     have hbound : q ≤ Fintype.card M := by simpa [hq] using N.rank_le_card_height
-    change L.rank + Module.finrank ℝ (LinearMap.ker L.mulVecLin) =
-      Module.finrank ℝ (M → ℝ) at hdim
-    rw [hLp, Module.finrank_pi] at hdim
-    change N.rank = Module.finrank ℝ (LinearMap.ker L.mulVecLin)
-    rw [hq]
+    rw [Matrix.finrank_range_mulVecLin, hLp, Module.finrank_pi] at hdim
+    rw [Matrix.finrank_range_mulVecLin, hq]
     omega
   have hLB : L * B = 0 := by
     ext i j

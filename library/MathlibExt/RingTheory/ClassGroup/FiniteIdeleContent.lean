@@ -33,11 +33,10 @@ removed and the names restated in Mathlib style.
 module
 
 public import Mathlib.RingTheory.ClassGroup.Basic
-public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 public import Mathlib.RingTheory.DedekindDomain.Factorization
 public import Mathlib.RingTheory.DedekindDomain.FiniteAdeleRing
-
-import Mathlib.RingTheory.DedekindDomain.SelmerGroup
 
 @[expose] public section
 
@@ -150,10 +149,10 @@ private theorem expAt_eq_zero_of_integral {v : HeightOneSpectrum R} {x : (Finite
 private theorem finite_support_expAt (x : (FiniteAdeleRing R K)ˣ) :
     {v : HeightOneSpectrum R | expAt R K v x ≠ 0}.Finite := by
   have hx : ∀ᶠ v in Filter.cofinite,
-      (x : FiniteAdeleRing R K) v ∈ v.adicCompletionIntegers K := (x : FiniteAdeleRing R K).2
+      (x : FiniteAdeleRing R K) v ∈ v.adicCompletionIntegers K := (x : FiniteAdeleRing R K).property
   have hxi : ∀ᶠ v in Filter.cofinite,
       ((x⁻¹ : (FiniteAdeleRing R K)ˣ) : FiniteAdeleRing R K) v ∈ v.adicCompletionIntegers K :=
-    ((x⁻¹ : (FiniteAdeleRing R K)ˣ) : FiniteAdeleRing R K).2
+    ((x⁻¹ : (FiniteAdeleRing R K)ˣ) : FiniteAdeleRing R K).property
   have hboth := hx.and hxi
   rw [Filter.eventually_cofinite] at hboth
   refine hboth.subset ?_
@@ -250,39 +249,29 @@ fraction field `K`, for a height-one prime `v` (a nonzero prime ideal of `R`) an
 theorem count_spanSingleton_eq_neg_log_valuation (v : HeightOneSpectrum R) (u : Kˣ) :
     FractionalIdeal.count K v (FractionalIdeal.spanSingleton R⁰ (u : K)) =
       -log (v.valuation K (u : K)) := by
-  classical
-  rw [← valuationOfNeZeroToFun_eq v u]
-  set n : R := (IsLocalization.sec R⁰ (u : K)).1 with hn
-  set d : ↥R⁰ := (IsLocalization.sec R⁰ (u : K)).2 with hd
-  have hsec : (u : K) * algebraMap R K (d : R) = algebraMap R K n :=
-    IsLocalization.sec_spec R⁰ (u : K)
-  have hd0 : algebraMap R K (d : R) ≠ 0 :=
-    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors d.2
-  have h_aJ : FractionalIdeal.spanSingleton R⁰ (u : K) =
-      FractionalIdeal.spanSingleton R⁰ ((algebraMap R K (d : R)))⁻¹ * ↑(Ideal.span {n}) := by
-    rw [FractionalIdeal.coeIdeal_span_singleton,
-      FractionalIdeal.spanSingleton_mul_spanSingleton]
-    congr 1
-    field_simp
-    linear_combination hsec
-  rw [FractionalIdeal.count_well_defined K v
-    (FractionalIdeal.spanSingleton_ne_zero_iff.mpr u.ne_zero) h_aJ]
-  show _ = -log ((valuationOfNeZeroToFun v u : Multiplicative ℤ) : ℤᵐ⁰)
-  rw [valuationOfNeZeroToFun]
-  simp only [← hn, ← hd]
-  rw [show ((Multiplicative.ofAdd _ : Multiplicative ℤ) : ℤᵐ⁰) = exp _ from rfl, log_exp]
+  obtain ⟨n, d, hu⟩ := IsLocalization.exists_mk'_eq R⁰ (u : K)
+  have hne : IsLocalization.mk' K n d ≠ 0 := by rw [hu]; exact u.ne_zero
+  have hn : n ≠ 0 := IsFractionRing.mk'_eq_zero_iff_eq_zero.not.mp hne
+  have h_aJ : FractionalIdeal.spanSingleton R⁰ (IsLocalization.mk' K n d) =
+      FractionalIdeal.spanSingleton R⁰ (algebraMap R K (d : R))⁻¹ * ↑(Ideal.span {n}) := by
+    rw [FractionalIdeal.coeIdeal_span_singleton, ← map_mul, IsFractionRing.mk'_eq_div,
+      div_eq_mul_inv, mul_comm]
+  rw [← hu, FractionalIdeal.count_well_defined K v
+    (FractionalIdeal.spanSingleton_ne_zero_iff.mpr hne) h_aJ, valuation_of_mk',
+    intValuation_if_neg _ hn, intValuation_if_neg _ (nonZeroDivisors.coe_ne_zero d),
+    ← exp_sub, log_exp]
   ring
 
 private lemma valued_coe_eq_valuation (v : HeightOneSpectrum R) (k : K) :
     Valued.v ((algebraMap K (FiniteAdeleRing R K) k) v) = v.valuation K k := by
-  show Valued.v ((k : v.adicCompletion K)) = _
+  change Valued.v ((k : v.adicCompletion K)) = _
   exact valuedAdicCompletion_eq_valuation' v k
 
 private theorem expAt_principal (v : HeightOneSpectrum R) (u : Kˣ) :
     expAt R K v (Units.map (algebraMap K (FiniteAdeleRing R K) : K →* FiniteAdeleRing R K) u) =
       -log (v.valuation K (u : K)) := by
   unfold expAt
-  rw [Units.coe_map, MonoidHom.coe_coe, valued_coe_eq_valuation]
+  rw [Units.coe_map, MonoidHom.coe_ofClass, valued_coe_eq_valuation]
 
 private theorem contentHom_principal (u : Kˣ) :
     contentHom R K (Units.map (algebraMap K (FiniteAdeleRing R K) : K →* FiniteAdeleRing R K) u)
@@ -296,7 +285,7 @@ private theorem contentHom_principal (u : Kˣ) :
     intro v
     rw [count_assocIdeal, count_spanSingleton_eq_neg_log_valuation, expAt_principal]
   simp only [Units.val_mk0, key]
-  rw [FractionalIdeal.coe_spanSingleton]
+  rw [FractionalIdeal.coeToSubmodule_spanSingleton]
   exact ⟨⟨(u : K), rfl⟩⟩
 
 private lemma expAt_eq_zero_of_mem_unitIdeles {x : (FiniteAdeleRing R K)ˣ} (h : x ∈ unitIdeles R K)
@@ -332,13 +321,14 @@ public theorem ker_contentHom_eq :
     obtain ⟨a, ha⟩ := hx.principal
     have ha' : assocIdeal R K x = FractionalIdeal.spanSingleton R⁰ a := by
       apply FractionalIdeal.coeToSubmodule_injective
-      show (assocIdeal R K x : Submodule R K) = (FractionalIdeal.spanSingleton R⁰ a : Submodule R K)
-      rw [FractionalIdeal.coe_spanSingleton]
+      change (assocIdeal R K x : Submodule R K) =
+        (FractionalIdeal.spanSingleton R⁰ a : Submodule R K)
+      rw [FractionalIdeal.coeToSubmodule_spanSingleton]
       simpa using ha
     have ha0 : a ≠ 0 := by
       intro h0
       apply assocIdeal_ne_zero R K x
-      rw [ha', h0, FractionalIdeal.spanSingleton_zero]
+      rw [ha', h0, map_zero]
     set u : Kˣ := Units.mk0 a ha0 with hu
     set p : (FiniteAdeleRing R K)ˣ :=
       Units.map (algebraMap K (FiniteAdeleRing R K) : K →* FiniteAdeleRing R K) u with hp
@@ -380,14 +370,13 @@ public theorem contentHom_surjective : Function.Surjective (contentHom R K) := b
   set n : HeightOneSpectrum R → ℕ :=
     fun v => (FractionalIdeal.count K v (I : FractionalIdeal R⁰ K)).toNat with hn_def
   have hn : ∀ v, (n v : ℤ) = FractionalIdeal.count K v (I : FractionalIdeal R⁰ K) := fun v =>
-    Int.toNat_of_nonneg (FractionalIdeal.count_coe_nonneg K v _)
+    Int.toNat_of_nonneg (FractionalIdeal.count_coeIdeal_nonneg K v _)
   have hfin : ∀ᶠ v in Filter.cofinite, n v = 0 :=
     (FractionalIdeal.finite_factors (I : FractionalIdeal R⁰ K)).mono fun v hv => by
       simp [hn_def, hv]
   have hval : ∀ v : HeightOneSpectrum R,
       Valued.v ((algebraMap K (FiniteAdeleRing R K) (π v)) v) = exp (-1 : ℤ) := fun v => by
     rw [valued_coe_eq_valuation, hπ v]
-
   set a : (v : HeightOneSpectrum R) → v.adicCompletion K :=
     fun v => (algebraMap K (FiniteAdeleRing R K) (π v)) v with ha_def
   have hva : ∀ v, Valued.v (a v) = exp (-1 : ℤ) := fun v => hval v
@@ -403,14 +392,14 @@ public theorem contentHom_surjective : Function.Surjective (contentHom R K) := b
     ⟨fun v => a v ^ n v, Filter.Eventually.of_forall fun v =>
       (mem_adicCompletionIntegers R K v).mpr (by
         rw [map_pow]
-        exact pow_le_one₀ zero_le' (hale v))⟩
+        exact pow_le_one₀ zero_le (hale v))⟩
   let g : FiniteAdeleRing R K :=
     ⟨fun v => (a v)⁻¹ ^ n v, hfin.mono fun v hv => by
       simp only at hv ⊢
       rw [hv, pow_zero]
       exact one_mem _⟩
   have hfg : f * g = 1 := RestrictedProduct.ext _ _ fun v => by
-    show a v ^ n v * (a v)⁻¹ ^ n v = 1
+    change a v ^ n v * (a v)⁻¹ ^ n v = 1
     rw [← mul_pow, mul_inv_cancel₀ (ha0 v), one_pow]
   have hgf : g * f = 1 := by rw [mul_comm]; exact hfg
   set j : (FiniteAdeleRing R K)ˣ := ⟨f, g, hfg, hgf⟩ with hj
@@ -418,7 +407,7 @@ public theorem contentHom_surjective : Function.Surjective (contentHom R K) := b
   have hexp : ∀ w : HeightOneSpectrum R, expAt R K w j =
       FractionalIdeal.count K w (I : FractionalIdeal R⁰ K) := fun w => by
     rw [← hn w, expAt]
-    show -log (Valued.v (a w ^ n w)) = _
+    change -log (Valued.v (a w ^ n w)) = _
     rw [map_pow, hva w, log_exp_neg_one_pow, neg_neg]
   have hassoc : assocIdeal R K j = (I : FractionalIdeal R⁰ K) := by
     apply fractionalIdeal_eq_of_count_eq R K (assocIdeal_ne_zero R K j)

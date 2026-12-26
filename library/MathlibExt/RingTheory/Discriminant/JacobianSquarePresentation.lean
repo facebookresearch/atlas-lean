@@ -63,6 +63,7 @@ removed and the names restated in Mathlib style. The localization step reuses
 
 module
 
+import Mathlib.Algebra.FiveLemma
 import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.Algebra.MvPolynomial.PDeriv
@@ -3333,12 +3334,10 @@ open scoped TensorProduct
 
 section
 
-private theorem main (A : Type*) [CommRing A] [IsArtinianRing A] (𝔫 : Ideal A) [h𝔫 : 𝔫.IsMaximal]
-    (N : ℕ) (hN : (Ideal.jacobson (⊥ : Ideal A)) ^ N = ⊥) :
-    Nonempty ((A ⧸ 𝔫 ^ N) ≃ₐ[A] Localization.AtPrime 𝔫) := by
+private theorem localizationKer_le_pow (A : Type*) [CommRing A]
+    (𝔫 : Ideal A) [h𝔫 : 𝔫.IsMaximal] (N : ℕ) :
+    RingHom.ker (algebraMap A (Localization.AtPrime 𝔫)) ≤ 𝔫 ^ N := by
   classical
-  let f : A →ₐ[A] Localization.AtPrime 𝔫 := Algebra.ofId A _
-  have hf : Function.Surjective f := IsArtinianRing.localization_surjective 𝔫.primeCompl _
   have hcomax : ∀ s : A, s ∉ 𝔫 → Ideal.span {s} ⊔ 𝔫 ^ N = ⊤ := by
     intro s hs
     apply Ideal.sup_pow_eq_top
@@ -3347,56 +3346,73 @@ private theorem main (A : Type*) [CommRing A] [IsArtinianRing A] (𝔫 : Ideal A
       rw [h]
       exact Ideal.mem_sup_left (Ideal.mem_span_singleton_self s)
     exact h𝔫.out.2 _ hlt
-  have hker : RingHom.ker f = 𝔫 ^ N := by
-    ext a
-    rw [RingHom.mem_ker]
-    change algebraMap A (Localization.AtPrime 𝔫) a = 0 ↔ _
-    rw [IsLocalization.map_eq_zero_iff 𝔫.primeCompl]
-    constructor
-    · rintro ⟨⟨s, hs⟩, hsa⟩
-      have h1 : (1 : A) ∈ Ideal.span {s} ⊔ 𝔫 ^ N := by rw [hcomax s hs]; trivial
-      obtain ⟨u, hu, n, hn, hun⟩ := Submodule.mem_sup.1 h1
-      obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.1 hu
-      have : a = a * n := by
-        calc a = a * (c * s + n) := by rw [hun, mul_one]
-          _ = c * (s * a) + a * n := by ring
-          _ = a * n := by rw [hsa, mul_zero, zero_add]
-      rw [this]
-      exact Ideal.mul_mem_left _ _ hn
-    · intro ha
-      let T : Finset (Ideal A) := (IsArtinianRing.setOfPred_isMaximal_finite A).toFinset.erase 𝔫
-      have hT : ∀ M ∈ T, M.IsMaximal ∧ M ≠ 𝔫 := fun M hM => by
-        rw [Finset.mem_erase, Set.Finite.mem_toFinset, Set.mem_ofPred_eq] at hM
-        exact ⟨hM.2, hM.1⟩
-      have hcop : IsCoprime (∏ M ∈ T, M ^ N) 𝔫 := by
-        refine IsCoprime.prod_left fun M hM => ?_
-        refine IsCoprime.pow_left ?_
-        rw [Ideal.isCoprime_iff_sup_eq]
-        exact (hT M hM).1.coprime_of_ne h𝔫 (hT M hM).2
-      rw [Ideal.isCoprime_iff_sup_eq] at hcop
-      have h1 : (1 : A) ∈ (∏ M ∈ T, M ^ N) ⊔ 𝔫 := by rw [hcop]; trivial
-      obtain ⟨s, hs, n, hn, hsn⟩ := Submodule.mem_sup.1 h1
-      have hs𝔫 : s ∉ 𝔫 := fun h => h𝔫.ne_top ((Ideal.eq_top_iff_one _).2
-          (by rw [← hsn]; exact Ideal.add_mem _ h hn))
-      refine ⟨⟨s, hs𝔫⟩, ?_⟩
-      have hall : (∏ M ∈ T, M ^ N) * 𝔫 ^ N ≤ Ideal.jacobson (⊥ : Ideal A) ^ N := by
-        have hprod : (∏ M ∈ T, M ^ N) * 𝔫 ^ N = (∏ M ∈ insert 𝔫 T, M) ^ N := by
-          rw [Finset.prod_insert (Finset.notMem_erase 𝔫 _), mul_pow, Finset.prod_pow, mul_comm]
-        rw [hprod]
-        refine Ideal.pow_right_mono ?_ N
-        refine le_trans Ideal.prod_le_inf ?_
-        rw [Ideal.jacobson]
-        refine le_sInf fun J hJ => Finset.inf_le ?_
-        rw [Finset.mem_insert]
-        by_cases hJ𝔫 : J = 𝔫
-        · exact Or.inl hJ𝔫
-        · refine Or.inr ?_
-          rw [Finset.mem_erase, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
-          exact ⟨hJ𝔫, hJ.2⟩
-      have hmem : s * a ∈ Ideal.jacobson (⊥ : Ideal A) ^ N := hall (Ideal.mul_mem_mul hs ha)
-      rw [hN, Ideal.mem_bot] at hmem
-      simpa using hmem
-  exact ⟨(Ideal.quotientEquivAlgOfEq A hker.symm).trans (Ideal.quotientKerAlgEquivOfSurjective hf)⟩
+  intro a ha
+  rw [RingHom.mem_ker, IsLocalization.map_eq_zero_iff 𝔫.primeCompl] at ha
+  obtain ⟨⟨s, hs⟩, hsa⟩ := ha
+  have h1 : (1 : A) ∈ Ideal.span {s} ⊔ 𝔫 ^ N := by rw [hcomax s hs]; trivial
+  obtain ⟨u, hu, n, hn, hun⟩ := Submodule.mem_sup.1 h1
+  obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.1 hu
+  have : a = a * n := by
+    calc a = a * (c * s + n) := by rw [hun, mul_one]
+      _ = c * (s * a) + a * n := by ring
+      _ = a * n := by rw [hsa, mul_zero, zero_add]
+  rw [this]
+  exact Ideal.mul_mem_left _ _ hn
+
+private theorem pow_le_localizationKer (A : Type*) [CommRing A] [IsArtinianRing A]
+    (𝔫 : Ideal A) [h𝔫 : 𝔫.IsMaximal] (N : ℕ)
+    (hN : (Ideal.jacobson (⊥ : Ideal A)) ^ N = ⊥) :
+    𝔫 ^ N ≤ RingHom.ker (algebraMap A (Localization.AtPrime 𝔫)) := by
+  classical
+  intro a ha
+  rw [RingHom.mem_ker, IsLocalization.map_eq_zero_iff 𝔫.primeCompl]
+  let T : Finset (Ideal A) := (IsArtinianRing.setOfPred_isMaximal_finite A).toFinset.erase 𝔫
+  have hT : ∀ M ∈ T, M.IsMaximal ∧ M ≠ 𝔫 := fun M hM => by
+    rw [Finset.mem_erase, Set.Finite.mem_toFinset, Set.mem_ofPred_eq] at hM
+    exact ⟨hM.2, hM.1⟩
+  have hcop : IsCoprime (∏ M ∈ T, M ^ N) 𝔫 := by
+    refine IsCoprime.prod_left fun M hM => ?_
+    refine IsCoprime.pow_left ?_
+    rw [Ideal.isCoprime_iff_sup_eq]
+    exact (hT M hM).1.coprime_of_ne h𝔫 (hT M hM).2
+  rw [Ideal.isCoprime_iff_sup_eq] at hcop
+  have h1 : (1 : A) ∈ (∏ M ∈ T, M ^ N) ⊔ 𝔫 := by rw [hcop]; trivial
+  obtain ⟨s, hs, n, hn, hsn⟩ := Submodule.mem_sup.1 h1
+  have hs𝔫 : s ∉ 𝔫 := fun h => h𝔫.ne_top ((Ideal.eq_top_iff_one _).2
+      (by rw [← hsn]; exact Ideal.add_mem _ h hn))
+  refine ⟨⟨s, hs𝔫⟩, ?_⟩
+  have hall : (∏ M ∈ T, M ^ N) * 𝔫 ^ N ≤ Ideal.jacobson (⊥ : Ideal A) ^ N := by
+    have hprod : (∏ M ∈ T, M ^ N) * 𝔫 ^ N = (∏ M ∈ insert 𝔫 T, M) ^ N := by
+      rw [Finset.prod_insert (Finset.notMem_erase 𝔫 _), mul_pow, Finset.prod_pow, mul_comm]
+    rw [hprod]
+    refine Ideal.pow_right_mono ?_ N
+    refine le_trans Ideal.prod_le_inf ?_
+    rw [Ideal.jacobson]
+    refine le_sInf fun J hJ => Finset.inf_le ?_
+    rw [Finset.mem_insert]
+    by_cases hJ𝔫 : J = 𝔫
+    · exact Or.inl hJ𝔫
+    · refine Or.inr ?_
+      rw [Finset.mem_erase, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+      exact ⟨hJ𝔫, hJ.2⟩
+  have hmem : s * a ∈ Ideal.jacobson (⊥ : Ideal A) ^ N := hall (Ideal.mul_mem_mul hs ha)
+  rw [hN, Ideal.mem_bot] at hmem
+  simpa using hmem
+
+private theorem main (A : Type*) [CommRing A] [IsArtinianRing A] (𝔫 : Ideal A) [h𝔫 : 𝔫.IsMaximal]
+    (N : ℕ) (hN : (Ideal.jacobson (⊥ : Ideal A)) ^ N = ⊥) :
+    Nonempty ((A ⧸ 𝔫 ^ N) ≃ₐ[A] Localization.AtPrime 𝔫) := by
+  classical
+  let f : A →ₐ[A] Localization.AtPrime 𝔫 := Algebra.ofId A _
+  have hf : Function.Surjective f :=
+    IsArtinianRing.localization_surjective 𝔫.primeCompl (Localization.AtPrime 𝔫)
+  let I : Ideal A := RingHom.ker f.toRingHom
+  have hker : I = 𝔫 ^ N :=
+    le_antisymm (localizationKer_le_pow A 𝔫 N) (pow_le_localizationKer A 𝔫 N hN)
+  let e : (A ⧸ 𝔫 ^ N) ≃ₐ[A] (A ⧸ I) := Ideal.quotientEquivAlgOfEq A hker.symm
+  let e' : (A ⧸ I) ≃ₐ[A] Localization.AtPrime 𝔫 :=
+    Ideal.quotientKerAlgEquivOfSurjective (f := f) hf
+  exact ⟨e.trans e'⟩
 
 end
 
@@ -3559,7 +3575,7 @@ private lemma evalX_mapP (p : MvPolynomial (Fin m) R) :
 noncomputable def deltaInv : Q (fS f S) →ₐ[S] S ⊗[R] Q f :=
   Ideal.Quotient.liftₐ _ (evalX f S) (by
     intro p hp
-    have hle : Ideal.span (Set.range (fS f S)) ≤ RingHom.ker (evalX f S) := by
+    have hle : Ideal.span (Set.range (fS f S)) ≤ RingHom.ker (evalX f S).toRingHom := by
       rw [Ideal.span_le]
       rintro _ ⟨i, rfl⟩
       have h0 : Ideal.Quotient.mk (Ideal.span (Set.range f)) (f i) = 0 :=
@@ -3588,11 +3604,20 @@ noncomputable def delta : S ⊗[R] Q f ≃ₐ[S] Q (fS f S) :=
   AlgEquiv.ofAlgHom (deltaFwd f S) (deltaInv f S) (deltaFwd_comp_deltaInv f S)
       (deltaInv_comp_deltaFwd f S)
 
+private noncomputable def deltaLinear : S ⊗[R] Q f ≃ₗ[S] Q (fS f S) where
+  toEquiv := (delta f S).toEquiv
+  map_add' := (delta f S).map_add
+  map_smul' := fun r x => by
+    change delta f S (r • x) = r • delta f S x
+    exact map_smul (delta f S) r x
+
+private lemma deltaLinear_apply (x : S ⊗[R] Q f) : deltaLinear f S x = delta f S x := rfl
+
 lemma isBaseChange : IsBaseChange S (iota f S).toLinearMap :=
-  IsBaseChange.of_equiv (delta f S).toLinearEquiv fun x => by simp [delta]
+  IsBaseChange.of_equiv (deltaLinear f S) fun x => by simp [deltaLinear_apply, delta]
 
 private lemma finite_baseChange [Module.Finite R (Q f)] : Module.Finite S (Q (fS f S)) :=
-  Module.Finite.equiv (delta f S).toLinearEquiv
+  Module.Finite.equiv (deltaLinear f S)
 
 private lemma key (φ : Module.Dual R (Q f)) (φ' : Module.Dual S (Q (fS f S)))
     (h : ∀ p : MvPolynomial (Fin m) R, φ' (Ideal.Quotient.mk _ (mapP S p)) =
@@ -3620,7 +3645,7 @@ private lemma gamma_tmul (φ : Module.Dual R (Q f)) (x : Q f) :
   simpa [gamma] using this
 
 private lemma square :
-    (delta f S).toLinearEquiv.toLinearMap ∘ₗ (theta f a).baseChange S
+    (deltaLinear f S).toLinearMap ∘ₗ (theta f a).baseChange S
       = (theta (fS f S) (aS a S)) ∘ₗ (gamma f S).toLinearMap := by
   apply TensorProduct.AlgebraTensorModule.ext
   intro s φ
@@ -3630,8 +3655,7 @@ private lemma square :
   rw [hs, map_smul, map_smul]
   congr 1
   simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
-      LinearMap.baseChange_tmul,
-    AlgEquiv.toLinearEquiv_apply]
+    LinearMap.baseChange_tmul, deltaLinear_apply]
   change deltaFwd f S (1 ⊗ₜ theta f a φ) = _
   rw [deltaFwd_tmul, one_smul]
   change iota f S (theta f a φ) = theta (fS f S) (aS a S) (gamma f S (1 ⊗ₜ φ))
@@ -3643,7 +3667,7 @@ private lemma bijective_iff :
     Function.Bijective (theta (fS f S) (aS a S)) ↔ Function.Bijective ((theta f a).baseChange S) :=
         by
   have hsq := square f a S
-  have hfun : ⇑(theta (fS f S) (aS a S)) = (delta f S).toLinearEquiv ∘ (theta f a).baseChange S ∘
+  have hfun : ⇑(theta (fS f S) (aS a S)) = (deltaLinear f S) ∘ (theta f a).baseChange S ∘
       (gamma f S).symm := by
     funext ω
     have := congr($hsq ((gamma f S).symm ω))
@@ -4164,14 +4188,27 @@ private theorem exists_local_model (ξ : Fin m → K) (𝔫 : Ideal A) [𝔫.IsM
     rw [Ideal.map_bot] at hj
     rw [← hj, ← Ideal.map_pow, hN, Ideal.map_bot]
   obtain ⟨e₁⟩ := JacobianSquarePresentation.ArtinianQuotientPow.solution _ 𝔫' N hN'
-  have : Module.Finite K (Localization.AtPrime 𝔫') := Module.Finite.equiv
-      (e₁.restrictScalars K).toLinearEquiv
+  let A' := P ⧸ Ideal.span (Set.range g')
+  let e₁K : (A' ⧸ 𝔫' ^ N) ≃ₐ[K] Localization.AtPrime 𝔫' :=
+    AlgEquiv.ofCommutes e₁.toRingEquiv (fun r => by
+      change e₁ (algebraMap K (A' ⧸ 𝔫' ^ N) r) = algebraMap K (Localization.AtPrime 𝔫') r
+      rw [IsScalarTower.algebraMap_apply K A' (A' ⧸ 𝔫' ^ N),
+        IsScalarTower.algebraMap_apply K A' (Localization.AtPrime 𝔫')]
+      exact e₁.commutes (algebraMap K A' r))
+  let e₁lin : ((P ⧸ Ideal.span (Set.range g')) ⧸ 𝔫' ^ N) ≃ₗ[K]
+      Localization.AtPrime 𝔫' :=
+    { toEquiv := e₁K.toEquiv
+      map_add' := e₁K.map_add
+      map_smul' := fun r x => by
+        change e₁K (r • x) = r • e₁K x
+        exact map_smul e₁K r x }
+  have : Module.Finite K (Localization.AtPrime 𝔫') := Module.Finite.equiv e₁lin
   obtain ⟨e₂, he₂⟩ :=
     MvPolynomial.exists_algEquiv_localization_atPrime_mvPowerSeries_quotient_apply_mk K g' 𝔫' h𝔫'X
   have hfin : Module.Finite K (MvPowerSeries (Fin m) K ⧸ Ideal.span (Set.range f)) :=
     Module.Finite.equiv e₂.toLinearEquiv
   let Φ : (A ⧸ 𝔫 ^ N) ≃ₐ[K] (MvPowerSeries (Fin m) K ⧸ Ideal.span (Set.range f)) :=
-    (τN.trans (e₁.restrictScalars K)).trans e₂
+    (τN.trans e₁K).trans e₂
   have hdet : ((σ (Matrix.det (Matrix.of (bAt b ξ))) : P) : MvPowerSeries (Fin m) K) =
       Matrix.det q := by
     let ρ : P →+* MvPowerSeries (Fin m) K := MvPolynomial.coeToMvPowerSeries.ringHom.comp
@@ -4180,16 +4217,16 @@ private theorem exists_local_model (ξ : Fin m → K) (𝔫 : Ideal A) [𝔫.IsM
     rw [hρ, RingHom.map_det]
     congr 1
   refine ⟨q, f, hf, hfin, Φ, ?_⟩
-  have he₁ : ∀ x, e₁ (Ideal.Quotient.mk (𝔫' ^ N) x) = algebraMap _ (Localization.AtPrime 𝔫') x :=
-    fun x => e₁.commutes x
+  have he₁ : ∀ x : A', e₁K (Ideal.Quotient.mk (𝔫' ^ N) x) =
+      algebraMap A' (Localization.AtPrime 𝔫') x := fun x => e₁.commutes x
   calc Φ (Ideal.Quotient.mk (𝔫 ^ N) (Ideal.Quotient.mk (Ideal.span (Set.range g))
-      (Matrix.det (Matrix.of (bAt b ξ))))) = e₂ (e₁.restrictScalars K (τN (Ideal.Quotient.mk (𝔫 ^ N)
+      (Matrix.det (Matrix.of (bAt b ξ))))) = e₂ (e₁K (τN (Ideal.Quotient.mk (𝔫 ^ N)
           (Ideal.Quotient.mk (Ideal.span (Set.range g)) (Matrix.det (Matrix.of (bAt b ξ))))))) :=
               rfl
     _ = e₂ (algebraMap _ (Localization.AtPrime 𝔫')
           (Ideal.Quotient.mk (Ideal.span (Set.range g'))
               (σ (Matrix.det (Matrix.of (bAt b ξ)))))) := by
-        rw [AlgEquiv.restrictScalars_apply, hτN, hτ, he₁]
+        rw [hτN, hτ, he₁]
     _ = Ideal.Quotient.mk (Ideal.span (Set.range f)) (Matrix.det q) := by
         rw [he₂, hdet]
 

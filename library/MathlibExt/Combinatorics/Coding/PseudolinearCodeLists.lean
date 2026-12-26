@@ -239,8 +239,8 @@ theorem bad_fraction_le_rpow [Fintype F] [DecidableEq F] [Fintype J] [Nonempty J
   have hV : 0 ≤ V := Nat.cast_nonneg _
   calc _ ≤ (q : ℝ) ^ n * (M : ℝ) ^ L * (exp (n * H) / (q : ℝ) ^ n) ^ L := by gcongr
        _ = exp (n * log q + L * log M + L * (n * H - n * log q)) := by
-         rw [exp_add, exp_add, exp_nat_mul (log (M : ℝ)), exp_log hM,
-           exp_nat_mul (n * H - n * log q), exp_sub, hden]
+         rw [exp_add, exp_add, exp_natCast_mul L (log (M : ℝ)), exp_log hM,
+           exp_natCast_mul L (n * H - n * log q), exp_sub, hden]
        _ ≤ _ := by
          rw [rpow_def_of_pos hq₀]
          apply exp_le_exp.mpr

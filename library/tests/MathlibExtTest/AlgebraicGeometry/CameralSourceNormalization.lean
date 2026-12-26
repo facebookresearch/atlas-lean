@@ -35,14 +35,15 @@ open scoped TensorProduct Matrix
 
 abbrev B := TrivSqZeroExt ℚ ℚ
 
-def reflection : B ≃ₐ[ℚ] B where
-  toFun x := TrivSqZeroExt.inl x.fst - TrivSqZeroExt.inr x.snd
-  invFun x := TrivSqZeroExt.inl x.fst - TrivSqZeroExt.inr x.snd
-  left_inv x := by ext <;> simp
-  right_inv x := by ext <;> simp
-  map_add' x y := by ext <;> simp [sub_add_sub_comm]
-  map_mul' x y := by ext <;> simp [sub_eq_add_neg, add_comm]
-  commutes' x := by ext <;> simp [TrivSqZeroExt.algebraMap_eq_inl']
+def reflection : B ≃ₐ[ℚ] B :=
+  AlgEquiv.ofCommutes
+    { toFun x := TrivSqZeroExt.inl x.fst - TrivSqZeroExt.inr x.snd
+      invFun x := TrivSqZeroExt.inl x.fst - TrivSqZeroExt.inr x.snd
+      left_inv x := by ext <;> simp
+      right_inv x := by ext <;> simp
+      map_add' x y := by ext <;> simp [sub_add_sub_comm]
+      map_mul' x y := by ext <;> simp [sub_eq_add_neg, add_comm] }
+    (fun _ ↦ by ext <;> simp [TrivSqZeroExt.algebraMap_eq_inl'])
 
 def epsilon : B := TrivSqZeroExt.inr 1
 

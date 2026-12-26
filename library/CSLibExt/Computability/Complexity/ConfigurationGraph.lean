@@ -13,6 +13,9 @@ public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Cslib.Computability.Machines.Turing.MultiTape.TapeLemmas
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Configuration graph of a space-bounded machine

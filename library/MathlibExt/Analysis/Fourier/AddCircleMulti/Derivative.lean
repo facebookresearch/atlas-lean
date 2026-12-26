@@ -344,11 +344,11 @@ private theorem periodize_coe (Ψ : (Fin D → ℝ) → ℂ) (x : Fin D → ℝ)
 private theorem mFourier_neg_coe (m : Fin D → ℤ) (x : Fin D → ℝ) :
     UnitAddTorus.mFourier (-m) (fun j => (x j : AddCircle (1 : ℝ)))
       = ∏ j, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (x j : ℂ)) := by
-  change (∏ i, fourier ((-m) i) ((fun j => (x j : AddCircle (1 : ℝ))) i))
+  change (∏ i, AddCircle.fourier ((-m) i) ((fun j => (x j : AddCircle (1 : ℝ))) i))
       = ∏ j, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (x j : ℂ))
   apply Finset.prod_congr rfl
   intro j _
-  simp only [Pi.neg_apply, fourier_apply, fourier_coe_apply']
+  simp only [Pi.neg_apply, AddCircle.fourier_apply, AddCircle.fourier_coe_apply']
   congr 1
   push_cast
   ring_nf
@@ -488,12 +488,12 @@ private theorem insertCoord_apply_succAbove {n : ℕ} (j : Fin (n + 1)) (t : ℝ
   Fin.insertNth_apply_succAbove (α := fun _ : Fin (n + 1) => ℝ) j t y i
 
 private theorem fourier_coe_exp {T : ℝ} (n : ℤ) (t : ℝ) :
-    (fourier n) (t : AddCircle T)
+    (AddCircle.fourier n) (t : AddCircle T)
       = Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (n : ℂ) * (t : ℂ) / (T : ℂ)) := by
-  simp only [fourier_apply, fourier_coe_apply']
+  simp only [AddCircle.fourier_apply, AddCircle.fourier_coe_apply']
 
 private theorem fourier_neg_coe (n : ℤ) (t : ℝ) :
-    (fourier (-n)) (t : AddCircle (1 : ℝ))
+    (AddCircle.fourier (-n)) (t : AddCircle (1 : ℝ))
       = Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (n : ℂ) * (t : ℂ)) := by
   rw [fourier_coe_exp]
   congr 1
@@ -606,8 +606,8 @@ private theorem mFourierCoeff_eq_integral_whole {Φ : (Fin D → ℝ) → ℂ} (
 private theorem integral_exp_mul_eq_fourierCoeffOn (g : ℝ → ℂ) (n : ℤ)
     (hg : ∀ t, t ∉ Set.Ioo (0 : ℝ) 1 → g t = 0) :
     ∫ t : ℝ, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (n : ℂ) * (t : ℂ)) * g t
-      = fourierCoeffOn (by norm_num : (0 : ℝ) < 1) g n := by
-  have hfc := fourierCoeffOn_eq_integral g n (by norm_num : (0 : ℝ) < 1)
+      = AddCircle.fourierCoeffOn (by norm_num : (0 : ℝ) < 1) g n := by
+  have hfc := AddCircle.fourierCoeffOn_eq_integral g n (by norm_num : (0 : ℝ) < 1)
   simp only [sub_zero, div_one, one_smul] at hfc
   rw [hfc, ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Set.Icc (0 : ℝ) 1)
       (fun t ht => by rw [hg t (fun h => ht (Set.Ioo_subset_Icc_self h)), mul_zero]),
@@ -661,14 +661,14 @@ private theorem inner_ibp {n : ℕ} {Ψ : (Fin (n + 1) → ℝ) → ℂ}
       (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))) (m j) hφ'0,
     integral_exp_mul_eq_fourierCoeffOn (fun t => Ψ (insertCoord j t y)) (m j) hφ0]
   by_cases hm : m j = 0
-  · have hzero : fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
+  · have hzero : AddCircle.fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
           (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))) (m j) = 0 := by
-      have hfc := fourierCoeffOn_eq_integral
+      have hfc := AddCircle.fourierCoeffOn_eq_integral
         (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))) 0
         (by norm_num : (0 : ℝ) < 1)
       simp only [sub_zero, div_one, one_smul, neg_zero] at hfc
       rw [hm, hfc]
-      simp only [fourier_zero, one_smul]
+      simp only [AddCircle.fourier_zero, one_smul]
       have hIntDeriv : IntervalIntegrable
           (deriv (fun t => Ψ (insertCoord j t y))) volume 0 1 := by
         rw [show deriv (fun t => Ψ (insertCoord j t y))
@@ -684,14 +684,14 @@ private theorem inner_ibp {n : ℕ} {Ψ : (Fin (n + 1) → ℝ) → ℂ}
       rw [hφ0 1 (by simp), hφ0 0 (by simp), sub_self]
     rw [hzero]
     simp [hm]
-  · have hIBP := fourierCoeffOn_of_hasDerivAt (by norm_num : (0 : ℝ) < 1) hm
+  · have hIBP := AddCircle.fourierCoeffOn_of_hasDerivAt (by norm_num : (0 : ℝ) < 1) hm
       (fun x _ => hderiv x) hφ'int
     have hφ1 : Ψ (insertCoord j 1 y) = 0 := hφ0 1 (by simp)
     have hφ0' : Ψ (insertCoord j 0 y) = 0 := hφ0 0 (by simp)
-    have hfour0 : (fourier (-(m j))) ((0 : ℝ) : AddCircle ((1 : ℝ) - 0)) = 1 := by
+    have hfour0 : (AddCircle.fourier (-(m j))) ((0 : ℝ) : AddCircle ((1 : ℝ) - 0)) = 1 := by
       have hcoe : ((0 : ℝ) : AddCircle ((1 : ℝ) - 0)) = 0 := by
         rw [sub_zero]; simp
-      rw [hcoe, fourier_eval_zero]
+      rw [hcoe, AddCircle.fourier_eval_zero]
     simp only [hφ1, hφ0', sub_zero, hfour0, one_mul, mul_zero, sub_self,
       Complex.ofReal_one, Complex.ofReal_zero] at hIBP
     have hc : (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ)) ≠ 0 := by
@@ -701,16 +701,16 @@ private theorem inner_ibp {n : ℕ} {Ψ : (Fin (n + 1) → ℝ) → ℂ}
       have h4 : ((m j : ℤ) : ℂ) ≠ 0 := by exact_mod_cast hm
       exact mul_ne_zero (mul_ne_zero (mul_ne_zero h1 h2) h3) h4
     have h2 : (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ))
-          * fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
+          * AddCircle.fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
               (fun t => Ψ (insertCoord j t y)) (m j)
-        = - fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
+        = - AddCircle.fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
             (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))) (m j) := by
       rw [hIBP]
       rw [← mul_assoc, mul_one_div_cancel hc, one_mul, zero_sub]
-    have h3 : fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
+    have h3 : AddCircle.fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
           (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))) (m j)
         = - ((-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ))
-            * fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
+            * AddCircle.fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
                 (fun t => Ψ (insertCoord j t y)) (m j)) := by
       have h := congrArg Neg.neg h2
       simp only [neg_neg] at h

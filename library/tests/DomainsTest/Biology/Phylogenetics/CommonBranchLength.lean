@@ -167,7 +167,8 @@ example :
   have hs : ({2, 3, 4} : Finset (Fin 5)).card = 3 := by decide
   rw [harcs, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
     Finset.sum_insert (by decide), Finset.sum_singleton]
-  simp only [hbelow, testLeaves, h1, h2, h3, h4, hs]
+  simp only [hbelow]
+  simp only [testLeaves, h1, h2, h3, h4, hs]
   norm_num [testWeight, Nat.choose]
 
 -- An expectation over the attached set of samples is the expectation over the samples.

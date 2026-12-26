@@ -555,6 +555,7 @@ private theorem flood_eq_iterate (board : TakFiveMask) (fuel : ℕ) (r : TakFive
   | zero => rfl
   | succ n ih =>
     rw [Function.iterate_succ_apply, flood]
+    dsimp only
     split
     · rename_i h
       have hf : floodStep board r = r := (beq_iff_eq.mp h).symm
@@ -577,6 +578,7 @@ private theorem flood_fixed (board : TakFiveMask) (fuel : ℕ) (r : TakFiveMask)
     exact Finset.mem_univ _
   | succ n ih =>
     rw [flood]
+    dsimp only
     split
     · exact (beq_iff_eq.mp (by assumption)).symm
     · rename_i hne
@@ -597,6 +599,7 @@ private theorem flood_sound (board edge : TakFiveMask) (n : ℕ) (r : TakFiveMas
   | zero => exact hr
   | succ n ih =>
     rw [flood]
+    dsimp only
     split
     · exact hr
     · apply ih
@@ -612,6 +615,7 @@ private theorem flood_seed (board : TakFiveMask) (n : ℕ) (r : TakFiveMask) :
   | zero => exact fun _ h => h
   | succ n ih =>
     rw [flood]
+    dsimp only
     split
     · exact fun _ h => h
     · exact (floodStep_subset board r).trans (ih _)

@@ -547,7 +547,7 @@ theorem sum_edgeFinset_eq {M : Type*} [AddCommMonoid M] (ht : ParentTree par roo
       exact no_return ht (show 0 < 2 by omega) h3.symm hu1
   · intro e he
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
         rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, SimpleGraph.fromRel_adj] at he
         rcases he.2 with h | h
         · have hb : b ≠ root := by rintro rfl; rw [ht.root_none] at h; simp at h
@@ -616,7 +616,7 @@ private theorem edgeFinset_pathGraphOf (H : List (Fin n)) (hnd : H.Nodup) :
     (pathGraphOf H).edgeFinset = ((steps H).map fun p => s(p.1, p.2)).toFinset := by
   ext e
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
       simp only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, SimpleGraph.fromRel_adj,
         List.mem_toFinset, List.mem_map]
       constructor

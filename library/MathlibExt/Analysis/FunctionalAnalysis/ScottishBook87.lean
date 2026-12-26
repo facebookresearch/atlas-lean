@@ -272,7 +272,7 @@ private lemma norm_bound_of_tails [IsFiniteMeasure μ] {a b : ℝ} {γ : ℝ≥0
     ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul, mul_one_div_cancel hg.ne',
     ENNReal.rpow_one] at hn
   have hfin := ENNReal.mul_ne_top hK hf.eLpNorm_lt_top.ne
-  refine ⟨hn.trans_lt hfin.lt_top, ?_⟩
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero hγ).2 (hn.trans_lt hfin.lt_top), ?_⟩
   simpa only [ENNReal.toReal_mul] using ENNReal.toReal_mono hfin hn
 
 set_option linter.unusedVariables false in

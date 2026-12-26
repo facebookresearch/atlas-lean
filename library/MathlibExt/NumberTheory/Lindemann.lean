@@ -16,12 +16,14 @@ import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Nat.Prime.Int
 import Mathlib.NumberTheory.Transcendental.Lindemann.AnalyticalPart
+import Mathlib.RingTheory.Localization.Integral
 import Mathlib.RingTheory.MvPolynomial.Symmetric.FundamentalTheorem
 import Mathlib.RingTheory.Polynomial.Vieta
 import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.Order.Floor
 
 @[expose] public section
 
@@ -490,7 +492,7 @@ private theorem hl_exists_fiber_sum_ne_zero (n : ℕ) (a : Fin n → ℂ)
         rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply,
           ite_eq_right]
         intro hcon
-        exact hi ((hiff i).mp hcon)
+        exact hi ((hiff i).mp hcon.symm)
       have h1 : (⟨B.natDegree, Nat.lt_succ_self B.natDegree⟩
             : Fin (B.natDegree + 1)) ∉ Finset.univ →
           (AddMonoidAlgebra.single
@@ -584,6 +586,7 @@ private theorem hl_exists_fiber_sum_ne_zero (n : ℕ) (a : Fin n → ℂ)
           (∏ j, B.coeff (k j).val)).coeff z := by
       intro k _
       rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+      simp only [eq_comm]
     exact Finset.sum_congr rfl hterm
   by_contra hcon
   push Not at hcon

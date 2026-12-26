@@ -207,10 +207,12 @@ variable {B : Type} [CommRing B] [Algebra 𝒪 B]
 private theorem cov_rTensor_mem_sup {B' : Type} [CommRing B'] [Algebra 𝒪 B'] (f : B →ₐ[𝒪] B')
     (M : FullLattice 𝒪 K) (N : Submodule B (latticeBaseChange 𝒪 K B M)) (𝔭' : Ideal B')
     (x : latticeBaseChange 𝒪 K B M)
-    (hx : x ∈ N ⊔ (Ideal.comap f 𝔭' • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M))) :
+    (hx : x ∈ N ⊔
+      (Ideal.comap f.toRingHom 𝔭' • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M))) :
     LinearMap.rTensor (↥M.1) f.toLinearMap x ∈
       lineBaseChange f M N ⊔ (𝔭' • ⊤ : Submodule B' (latticeBaseChange 𝒪 K B' M)) := by
-  have aux : ∀ t ∈ (Ideal.comap f 𝔭' • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M)),
+  have aux : ∀ t ∈ (Ideal.comap f.toRingHom 𝔭' • ⊤ :
+      Submodule B (latticeBaseChange 𝒪 K B M)),
       LinearMap.rTensor (↥M.1) f.toLinearMap t ∈
         (𝔭' • ⊤ : Submodule B' (latticeBaseChange 𝒪 K B' M)) := by
     intro t ht
@@ -228,7 +230,7 @@ private theorem cov_rTensor_mem_sup {B' : Type} [CommRing B'] [Algebra 𝒪 B'] 
 private theorem cov_edgeNondegAt_of_map {B' : Type} [CommRing B'] [Algebra 𝒪 B']
     (f : B →ₐ[𝒪] B') (D : DeligneDatum (K := K) π B) (𝔭' : Ideal B') (M' M : FullLattice 𝒪 K)
     (h : (DeligneDatum.map π f D).EdgeNondegAt π 𝔭' M' M) :
-    D.EdgeNondegAt π (Ideal.comap f 𝔭') M' M := by
+    D.EdgeNondegAt π (Ideal.comap f.toRingHom 𝔭') M' M := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, h2, fun v hv hmem => h3 v hv ?_, fun v' hv' hmem => h4 v' hv' ?_⟩
   · have := cov_rTensor_mem_sup f M (D.line M) 𝔭' _ hmem
@@ -413,7 +415,8 @@ theorem DeligneDatum.exists_finite_cover_isPullback_inEdgeChart_of_finite
     have hmax := hch (IsLocalRing.maximalIdeal Bp) inferInstance
     rw [hd'] at hmax
     have := cov_edgeNondegAt_of_map π (IsScalarTower.toAlgHom 𝒪 B Bp) _ _ _ _ hmax
-    rwa [show Ideal.comap (IsScalarTower.toAlgHom 𝒪 B Bp) (IsLocalRing.maximalIdeal Bp) =
+    rwa [show Ideal.comap (IsScalarTower.toAlgHom 𝒪 B Bp).toRingHom
+      (IsLocalRing.maximalIdeal Bp) =
       𝔭.asIdeal from Localization.AtPrime.under_maximalIdeal (I := 𝔭.asIdeal)] at this
   choose hsel hhsel using hloc
   let U : PrimeSpectrum B → Set (PrimeSpectrum B) := fun 𝔭 =>

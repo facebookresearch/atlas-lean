@@ -288,7 +288,6 @@ theorem exists_variance_traceMoment_le {Ω : Type*} [MeasurableSpace Ω] (μ : M
   have hcov := covariance_fun_sum_fun_sum (μ := μ)
     (X := fun w : Fin k → Fin n => walkProd X (fun s => (w s : ℕ)))
     (Y := fun w : Fin k → Fin n => walkProd X (fun s => (w s : ℕ))) hL hL
-  simp only at hcov
   rw [hT, variance_const_mul, ← covariance_self hY.aemeasurable, hcov]
   have hS : ∑ w₁ : Fin k → Fin n, ∑ w₂ : Fin k → Fin n,
       cov[walkProd X (fun s => (w₁ s : ℕ)), walkProd X (fun s => (w₂ s : ℕ)); μ] ≤

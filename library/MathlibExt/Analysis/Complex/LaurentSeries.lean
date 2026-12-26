@@ -61,15 +61,15 @@ private lemma coeff_eq {f : ℂ → ℂ} {c : ℂ} {r R s t : ℝ}
       fun h ↦ hw.1.2 (ball_subset_closedBall h)⟩).symm
 
 private lemma fourier_two_pi (n : ℤ) (θ : ℝ) :
-    fourier n (θ : AddCircle (2 * π)) = exp (θ * I) ^ n := by
-  rw [fourier_coe_apply, ← exp_int_mul, ofReal_mul, ofReal_ofNat]
+    AddCircle.fourier n (θ : AddCircle (2 * π)) = exp (θ * I) ^ n := by
+  rw [AddCircle.fourier_coe_apply, ← exp_int_mul, ofReal_mul, ofReal_ofNat]
   congr 1
   field_simp [Real.pi_ne_zero]
 
 private lemma fourierCoeff_circle (f : ℂ → ℂ) (c : ℂ) {s : ℝ} (hs : 0 < s) (n : ℤ) :
-    fourierCoeffOn two_pi_pos (f ∘ circleMap c s) n = (s : ℂ) ^ n * coeff f c s n := by
+    AddCircle.fourierCoeffOn two_pi_pos (f ∘ circleMap c s) n = (s : ℂ) ^ n * coeff f c s n := by
   have hs' : (s : ℂ) ≠ 0 := ofReal_ne_zero.mpr hs.ne'
-  rw [fourierCoeffOn_eq_integral, sub_zero, coeff, circleAverage]
+  rw [AddCircle.fourierCoeffOn_eq_integral, sub_zero, coeff, circleAverage]
   simp only [one_div, smul_eq_mul, real_smul]
   rw [mul_left_comm ((s : ℂ) ^ n)]
   congr 1

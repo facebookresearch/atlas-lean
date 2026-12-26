@@ -41,7 +41,7 @@ private theorem one_edit : thresholdEditingDec (bitEncode (path 1)) = true := by
         ({s(1, 3)} : Set (Sym2 (Fin 4))) := by
       intro e
       induction e using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         rw [Set.mem_symmDiff, mem_edgeSet, mem_edgeSet, Set.mem_singleton_iff, Sym2.eq_iff]
         fin_cases a <;> fin_cases b <;> simp [H, edgeGraph]
     exact (Set.ncard_le_ncard sub).trans (Set.ncard_singleton _).le

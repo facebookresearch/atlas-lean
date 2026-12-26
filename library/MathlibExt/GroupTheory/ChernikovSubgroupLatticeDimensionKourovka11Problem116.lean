@@ -134,7 +134,7 @@ private theorem minimalInfiniteDivisible (Q : Type*) [AddCommGroup Q] [Infinite 
     have hfin : Finite (m.range.map c) := Set.finite_coe_iff.mpr
       ((Set.finite_coe_iff.mp hm).image c)
     exact not_finite_iff_infinite.mpr hinf (heq ▸ hfin))
-  exact ⟨AddGroup.divisibleByIntOfDivisibleByNat Q⟩
+  exact ⟨AddGroup.divisibleByIntOfDivisibleByNat⟩
 
 private theorem splitsMinimal (A : Type*) [AddCommGroup A] (P : Submodule ℤ A) [Infinite P]
     (hP : ∀ K : AddSubgroup P, K ≠ ⊤ → Finite K) :

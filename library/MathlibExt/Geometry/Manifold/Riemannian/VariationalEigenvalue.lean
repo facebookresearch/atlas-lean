@@ -155,7 +155,7 @@ theorem dirichletEnergy_const (I : ModelWithCorners ℝ E H) {M : Type uM}
       simp
     · exact norm_nonneg (0 : TangentSpace I x →L[ℝ] ℝ)
   have hnn0 : ∀ x : M, ‖(0 : TangentSpace I x →L[ℝ] ℝ)‖₊ = 0 :=
-    fun (x : M) => Subtype.ext (hreal0 x)
+    fun (x : M) => Nonneg.ext (hreal0 x)
   have h0 : ∀ x : M, (‖mvfderiv I (fun _ => c) x‖ₑ : ℝ≥0∞) = 0 := by
     intro (x : M)
     rw [hder x, eNorm_eq_nnNorm, hnn0 x]
@@ -478,7 +478,7 @@ theorem dirichletEnergy_vectorSpace {F : Type uF} [NormedAddCommGroup F]
         ((‖fderiv ℝ u x‖₊ : ℝ≥0) : ℝ) := by
       rw [coe_nnNorm, coe_nnNorm, hnorm]
     have hnn : ‖mvfderiv 𝓘(ℝ, F) u x‖₊ = ‖fderiv ℝ u x‖₊ :=
-      Subtype.ext hcoe
+      Nonneg.ext hcoe
     have henorm : (‖mvfderiv 𝓘(ℝ, F) u x‖ₑ : ℝ≥0∞) = ‖fderiv ℝ u x‖ₑ := by
       rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm, hnn]
     rw [henorm]

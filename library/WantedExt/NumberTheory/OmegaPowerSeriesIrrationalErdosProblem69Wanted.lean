@@ -16,6 +16,7 @@ prime divisors of `n`.)
 module
 
 public import Batteries.Util.ProofWanted
+public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.NumberTheory.Real.Irrational
 
 @[expose] public section

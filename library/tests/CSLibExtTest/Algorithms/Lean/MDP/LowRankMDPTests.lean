@@ -323,7 +323,7 @@ noncomputable def Kmove : Kernel (Bool × Bool) Bool := Kernel.deterministic Pro
 
 theorem dirac_compProd_πtrue (a : Bool) : Measure.dirac a ⊗ₘ πtrue = Measure.dirac (a, true) := by
   ext s hs
-  rw [Measure.dirac_compProd_apply hs, πtrue, Kernel.const_apply,
+  rw [Measure.dirac_compProd_apply s, πtrue, Kernel.const_apply,
     Measure.dirac_apply' _ (measurable_prodMk_left hs), Measure.dirac_apply' _ hs]
   rfl
 

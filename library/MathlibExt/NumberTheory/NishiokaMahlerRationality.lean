@@ -509,7 +509,7 @@ private theorem finite_support_of_rotations (k : ℕ) (hk : 2 ≤ k) (G : ℂ⟦
     have hcoeff := congrArg (fun p : ℂ[X] => p.coeff (j : ℕ)) hP
     rw [coeff_zero] at hcoeff
     simpa only [P, finsetSum_coeff, coeff_monomial, Finsupp.single_apply, Fin.val_inj,
-      Finset.sum_ite_eq', Finset.mem_univ, ite_true] using hcoeff
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true] using hcoeff
   have hdim := hli.fintype_card_le_finrank
   rw [Fintype.card_fin] at hdim
   omega

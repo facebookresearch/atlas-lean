@@ -93,8 +93,8 @@ private theorem roucheCapelli_span_cols_eq_of_rank_eq {m n K : Type*} [Fintype n
               Matrix m (n ⊕ Fin 1) K).col)) :=
     FiniteDimensional.span_of_finite K (Set.finite_range _)
   apply Submodule.eq_of_le_of_finrank_eq (roucheCapelli_span_cols_le_augmented A b)
-  rw [← Matrix.rank_eq_finrank_span_cols A,
-    ← Matrix.rank_eq_finrank_span_cols
+  rw [Matrix.finrank_span_range_col A,
+    Matrix.finrank_span_range_col
       (Matrix.of (fun i => Sum.elim (A i) (fun _ : Fin 1 => b i)) :
         Matrix m (n ⊕ Fin 1) K)]
   exact hrank
@@ -124,8 +124,8 @@ theorem rouche_capelli {m n : Type*} [Fintype n] {K : Type*} [Field K]
   rw [roucheCapelli_solvable_iff_mem_span_cols A b]
   constructor
   · intro hb
-    rw [Matrix.rank_eq_finrank_span_cols A,
-      Matrix.rank_eq_finrank_span_cols
+    rw [← Matrix.finrank_span_range_col A,
+      ← Matrix.finrank_span_range_col
         (Matrix.of (fun i => Sum.elim (A i) (fun _ : Fin 1 => b i)) :
           Matrix m (n ⊕ Fin 1) K),
       roucheCapelli_span_augmented_eq_of_mem A b hb]

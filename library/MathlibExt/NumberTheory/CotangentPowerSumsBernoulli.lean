@@ -105,7 +105,6 @@ private theorem expand_evenBernoulliSeries :
     · by_cases hn1 : n = 1
       · subst hn1
         simp [bernoulliPowerSeries]
-        norm_num
       · have hlt : 1 < n := by
           rcases hodd with ⟨k, hk⟩
           omega

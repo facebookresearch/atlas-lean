@@ -672,10 +672,10 @@ private theorem sub_add_single_comm (v : Fin (n + 1) →₀ ℕ) {l c' : Fin (n 
   ext x
   simp only [Finsupp.coe_add, Finsupp.coe_tsub, Pi.add_apply, Pi.sub_apply, Finsupp.single_apply]
   rcases eq_or_ne l x with rfl | h1
-  · simp [Ne.symm hlc]
+  · simp [hlc, Ne.symm hlc]
   · rcases eq_or_ne c' x with rfl | h2
-    · simp [h1, add_assoc]
-    · simp [h1, h2]
+    · simp [h1, Ne.symm h1, add_assoc]
+    · simp [h1, Ne.symm h1, h2, Ne.symm h2]
 
 private theorem T_subset_Bplus
     (hstab : ∀ u ∈ X, ∀ l : Fin (n + 1), (l : ℕ) < w → 1 ≤ u l →

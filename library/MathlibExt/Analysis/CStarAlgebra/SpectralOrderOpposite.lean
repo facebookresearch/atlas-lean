@@ -11,38 +11,20 @@ Author: @toskua
 -/
 module
 
+public import Mathlib.Algebra.Algebra.Spectrum.Quasispectrum
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # Spectral order and opposite C-star algebras
 
-This file proves that quasiregularity, quasispectra, self-adjointness, and the
-canonical spectral order are compatible with passing between a C-star algebra
-and its opposite algebra.
+Using the Mathlib result `MulOpposite.isQuasiregular_op_iff`, this file proves
+compatibility of quasispectra, self-adjointness, and the canonical spectral order
+with passing between a C-star algebra and its opposite algebra.
 -/
 
 @[expose] public section
 
 namespace MulOpposite
-
-/-- **Quasiregularity in an opposite ring.** For a nonunital ring `B` and `a ∈ B`, the element `op(a)`
-is quasiregular in `Bᵐᵒᵖ` exactly when `a` is quasiregular in `B`. -/
-theorem isQuasiregular_op_iff {B : Type*} [NonUnitalRing B] (a : B) :
-    IsQuasiregular (op a) ↔ IsQuasiregular a := by
-  simp only [isQuasiregular_iff]
-  constructor
-  · rintro ⟨y, h1, h2⟩
-    refine ⟨unop y, ?_, ?_⟩
-    · apply op_injective
-      simpa [add_comm] using h2
-    · apply op_injective
-      simpa [add_comm] using h1
-  · rintro ⟨y, h1, h2⟩
-    refine ⟨op y, ?_, ?_⟩
-    · apply unop_injective
-      simpa [add_comm] using h2
-    · apply unop_injective
-      simpa [add_comm] using h1
 
 /-- **Quasispectrum in an opposite ring.** For a commutative semiring `R`, a nonunital ring `B` carrying
 an `R`-module structure, and `a ∈ B`, the quasispectrum over `R` of `op(a)` equals that of `a`. -/
@@ -55,11 +37,11 @@ theorem quasispectrum_op {R B : Type*} [CommSemiring R]
   · intro h hr hq
     apply h hr
     rw [show -(hr.unit⁻¹ • op a) = op (-(hr.unit⁻¹ • a)) by rfl]
-    exact (isQuasiregular_op_iff (-(hr.unit⁻¹ • a))).2 hq
+    exact (MulOpposite.isQuasiregular_op_iff (x := -(hr.unit⁻¹ • a))).2 hq
   · intro h hr hq
     apply h hr
     rw [show -(hr.unit⁻¹ • op a) = op (-(hr.unit⁻¹ • a)) by rfl] at hq
-    exact (isQuasiregular_op_iff (-(hr.unit⁻¹ • a))).1 hq
+    exact (MulOpposite.isQuasiregular_op_iff (x := -(hr.unit⁻¹ • a))).1 hq
 
 /-- **Quasispectrum restriction in an opposite ring.** For commutative semirings `R,S` with an
 `R`-algebra structure on `S`, a nonunital ring `B` carrying module structures over both scalars, an

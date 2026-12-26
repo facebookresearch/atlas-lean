@@ -128,21 +128,16 @@ def middleKernelCokernelSequenceMap (φ : S ⟶ T) (hS : S.IsComplex) (hT : T.Is
       (Nat.le_succ 0) ((0 : Fin 4).isLt)) (T.map' 0 1
       (Nat.le_succ 0) ((0 : Fin 4).isLt))
       (app' φ 0 (by decide)) (app' φ 1 (by decide))
-      (naturality' φ 0 1 (by decide) (by decide)))
+      (naturality' φ 0 1 (by decide) (by decide)).symm)
     (app' φ 2 (by decide))
     (kernel.map (S.map' 3 4
       (Nat.le_succ 3) (Nat.le_refl 4)) (T.map' 3 4
       (Nat.le_succ 3) (Nat.le_refl 4)) (app' φ 3 (by decide)) (app' φ 4 (by decide))
       (naturality' φ 3 4 (by decide) (by decide))) ?_ ?_
-  · exact cokernel.map_desc (S.map' 0 1
-    (Nat.le_succ 0) ((0 : Fin 4).isLt)) (S.map' 1 2
-    (Nat.le_succ 1) ((1 : Fin 4).isLt)) (hS.zero 0)
-      (T.map' 0 1
-        (Nat.le_succ 0) ((0 : Fin 4).isLt)) (T.map' 1 2
-        (Nat.le_succ 1) ((1 : Fin 4).isLt)) (hT.zero 0)
-      (app' φ 0 (by decide)) (app' φ 1 (by decide)) (app' φ 2 (by decide))
-      (naturality' φ 0 1 (by decide) (by decide))
-      (naturality' φ 1 2 (by decide) (by decide))
+  · exact cokernel.map_desc _ _ (hT.zero 0) _ _ (hS.zero 0)
+      (app' φ 2 (by decide)) (app' φ 1 (by decide)) (app' φ 0 (by decide))
+      (naturality' φ 1 2 (by decide) (by decide)).symm
+      (naturality' φ 0 1 (by decide) (by decide)).symm
   · dsimp only [middleKernelCokernelSequence]
     apply (cancel_mono (kernel.ι (T.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4)))).1
     rw [Category.assoc, kernel.lift_ι]

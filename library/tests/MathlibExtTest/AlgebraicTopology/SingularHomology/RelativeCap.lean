@@ -95,8 +95,9 @@ private lemma marked_constant (s : T _⦋1⦌) : T.δ 0 s = T.δ 1 s := by
   let f := TopCat.toSSetObj₁Equiv s
   have h := (isPreconnected_range f.hom.continuous).subsingleton
     (Set.mem_range_self (1 : X)) (Set.mem_range_self (0 : X))
-  apply TopCat.toSSetObj₀Equiv.injective
-  simpa [f] using h
+  have hs : TopCat.toSSetObj₁Equiv.symm f = s := TopCat.toSSetObj₁Equiv.symm_apply_apply s
+  rw [← hs, TopCat.δ_zero_toSSetObj₁Equiv.symm, TopCat.δ_one_toSSetObj₁Equiv.symm]
+  exact congrArg TopCat.toSSetObj₀Equiv.symm h
 
 private lemma kills_marked : ι.f 1 ≫ C.d 1 0 ≫ height = 0 := by
   rw [← Category.assoc, ι.comm, Category.assoc]

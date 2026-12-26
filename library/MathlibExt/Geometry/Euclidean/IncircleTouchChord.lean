@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Projection
 public import Mathlib.Geometry.Euclidean.Incenter.Basic
+public import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 import Mathlib.Geometry.Euclidean.Volume.Triangle
 import Mathlib.Tactic.FieldSimp

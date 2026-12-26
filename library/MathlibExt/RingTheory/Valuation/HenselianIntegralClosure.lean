@@ -441,7 +441,7 @@ private theorem exists_rep [Algebra.IsAlgebraic E F] (O : ValuationSubring E)
       calc O'.valuation (algebraMap E F (A i)) * O'.valuation x ^ (i - (k + 1))
           ≤ O'.valuation (algebraMap E F (A i)) * 1 := by
             gcongr
-            exact pow_le_one₀ zero_le' hvx
+            exact pow_le_one₀ zero_le hvx
         _ = O'.valuation (algebraMap E F (A i)) := mul_one _
         _ < 1 := hklt i (Finset.mem_range.mpr hi'.2) (by omega)
 
@@ -660,7 +660,7 @@ private lemma isIntegral_inv_of_valuation_eq_one (O : ValuationSubring K) [Hense
     rfl
 
   let P : Ideal S := Ideal.comap φ (maximalIdeal V)
-  haveI hPprime : P.IsPrime := Ideal.comap_isPrime φ (maximalIdeal V)
+  haveI hPprime : P.IsPrime := Ideal.comap_isPrime (maximalIdeal V) φ
   have hPO : Ideal.comap (algebraMap O S) P = maximalIdeal O := by
     ext o
     change φ (algebraMap O S o) ∈ maximalIdeal V ↔ _

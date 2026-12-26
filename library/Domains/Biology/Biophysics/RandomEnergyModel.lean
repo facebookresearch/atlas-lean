@@ -131,7 +131,7 @@ public noncomputable def randomEnergyModel (N M : ℕ) (γ E₀ ΔE kB : ℝ)
     funext E
     simp [gaussianPDF, ENNReal.ofReal_mul (Nat.cast_nonneg M)]
   have hv : (⟨ΔE ^ 2, sq_nonneg ΔE⟩ : NNReal) ≠ 0 := fun h =>
-    (pow_pos hΔE 2).ne' (congrArg Subtype.val h)
+    (pow_pos hΔE 2).ne' (congrArg (fun x : NNReal => (x : ℝ)) h)
   obtain ⟨hprob, hindep, hlaw⟩ := hpi ⟨ΔE ^ 2, sq_nonneg ΔE⟩
   have hlog : 0 ≤ 2 * (N : ℝ) * Real.log γ := by
     have := Real.log_nonneg hγ.le

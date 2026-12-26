@@ -691,7 +691,8 @@ private theorem exp_pow_le (p : ℝ) (d : ℕ)
     pow_le_pow_left₀ h_exp_nonneg h_exp_neg d
   have h_exp_pow_eq : Real.exp (-y) ^ d = Real.exp (-(Real.exp 1 * p * (d : ℝ) / (1 - Real.exp
       1 * p))) := by
-    have h1 : Real.exp (-y) ^ d = Real.exp ((d : ℝ) * (-y)) := (Real.exp_nat_mul (-y) d).symm
+    have h1 : Real.exp (-y) ^ d = Real.exp ((d : ℝ) * (-y)) :=
+      (Real.exp_natCast_mul d (-y)).symm
     have hexp_eq : (d : ℝ) * (-y) = -(Real.exp 1 * p * (d : ℝ) / (1 - Real.exp 1 * p)) := by
       rw [hy_def]
       field_simp

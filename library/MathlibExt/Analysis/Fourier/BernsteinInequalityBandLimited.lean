@@ -184,8 +184,9 @@ public theorem exists_norm_deriv_toLp_le_of_support_fourier_subset_ball :
   calc
     _ ≤ ‖k.toLp 1 volume‖ * ‖f.toLp p volume‖ := by
       simp only [SchwartzMap.norm_toLp, ← ENNReal.toReal_mul]
-      exact ENNReal.toReal_mono (ENNReal.mul_ne_top (k.memLp 1 volume).eLpNorm_ne_top
-        (f.memLp p volume).eLpNorm_ne_top) (convolution_bound k f hp)
+      have hp₀ : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
+      exact ENNReal.toReal_mono (ENNReal.mul_ne_top (k.memLp 1 one_ne_zero volume).eLpNorm_ne_top
+        (f.memLp p hp₀ volume).eLpNorm_ne_top) (convolution_bound k f hp)
     _ ≤ _ := mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) (norm_nonneg _)
 
 end MathlibExt.Analysis.Fourier.BernsteinInequalityBandLimitedWanted

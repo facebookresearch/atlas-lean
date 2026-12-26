@@ -314,6 +314,13 @@ variable (J : GrothendieckTopology C) [J.Subcanonical]
   (U : I → Sheaf J (Type max u v w)) (X : Sheaf J (Type max u v w))
   (p : (i : I) → U i ⟶ X)
 
+local instance instTestHasCoproduct : HasCoproduct U := by
+  letI : HasColimitsOfShape (Discrete I) (Type max u v w) :=
+    Types.hasColimitsOfShape (J := Discrete I)
+  let h : HasColimitsOfShape (Discrete I) (Sheaf J (Type max u v w)) :=
+    Sheaf.instHasColimitsOfShape (J := J) (K := Discrete I)
+  exact h.has_colimit (Discrete.functor U)
+
 -- The iff uses exactly the value-universe bound and the covering-sieve condition.
 example :
     Epi (Sigma.desc p) ↔
@@ -322,14 +329,14 @@ example :
           ∀ ⦃W : C⦄ (g : W ⟶ V), R g →
             ∃ (i : I) (y : J.uliftYoneda.{max u w}.obj W ⟶ U i),
               J.uliftYoneda.map g ≫ x = y ≫ p i) :=
-  J.epi_sigmaDesc_iff_uliftYoneda_locally_factors U X p
+  J.epi_sigmaDesc_iff_uliftYoneda_locally_factors (ι := I) U X p
 
 example [Epi (Sigma.desc p)] (V : C) (x : J.uliftYoneda.{max u w}.obj V ⟶ X) :
     ∃ R : Sieve V, R ∈ J V ∧
       ∀ ⦃W : C⦄ (g : W ⟶ V), R g →
         ∃ (i : I) (y : J.uliftYoneda.{max u w}.obj W ⟶ U i),
           J.uliftYoneda.map g ≫ x = y ≫ p i :=
-  J.uliftYoneda_locally_factors_of_epi_sigmaDesc U X p V x
+  J.uliftYoneda_locally_factors_of_epi_sigmaDesc (ι := I) U X p V x
 
 -- The canonical cover consists of the actual category-of-elements legs.
 example :

@@ -83,7 +83,7 @@ example : ¬ IsH1 (univ : Set (E 1)) 0 (fun _ _ => 1) := by
   rintro ⟨-, h⟩
   have h₀ : MemLp (fun _ : E 1 => (1 : ℝ)) 2 volume := by
     simpa [Measure.restrict_univ] using (h 0).1
-  rw [memLp_const_iff two_ne_zero ENNReal.ofNat_ne_top] at h₀
+  rw [memLp_const_iff ENNReal.ofNat_ne_top] at h₀
   rcases h₀ with h₁ | h₁
   · exact one_ne_zero h₁
   · rw [measure_univ_of_isAddLeftInvariant] at h₁

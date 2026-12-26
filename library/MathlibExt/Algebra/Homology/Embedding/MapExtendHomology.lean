@@ -181,9 +181,8 @@ theorem mapHomologicalComplexExtendIso_homology_inv
   let ε := (HomologicalComplex.mapHomologyFunctorIso (c := c) j F).app K
   have h := mapHomologicalComplexExtendIso_homology F e K j j' hj
   have hIso : α ≪≫ β ≪≫ γ = δ ≪≫ ε := Iso.ext h
-  have hInv := congrArg Iso.inv hIso
-  dsimp [α, β, γ, δ, ε] at hInv
-  simpa only [Category.assoc, HomologicalComplex.homologyFunctor_map,
-    HomologicalComplex.extendHomologyFunctorIso_inv_app] using hInv.symm
+  change ε.inv ≫ δ.inv = γ.inv ≫ β.inv ≫ α.inv
+  rw [← Category.assoc]
+  exact congrArg Iso.inv hIso.symm
 
 end CategoryTheory.Functor

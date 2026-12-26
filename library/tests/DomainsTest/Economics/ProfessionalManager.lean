@@ -108,10 +108,15 @@ example : ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ w ∈ Set.Ici (0 : ℝ),
     (by norm_num) (by norm_num)
   have hleast := h.2.2.2.2.2.1
   have hunique := h.2.2.2.2.2.2.1
-  norm_num at hleast hunique
   intro α hα w hw m hm hp hmon he
-  exact ⟨hleast α hα.1 hα.2 w hw m hm.1 hm.2 hp hmon he,
-    hunique α hα.1 hα.2 w hw m hm.1 hm.2 hp hmon he⟩
+  have he' : professionalWelfare 2 8 w (3 / 8) m =
+      2 - 1 / 2 - 8 / 2 * (3 / 8 - (1 / 2) / 2) ^ 2 := by
+    norm_num
+    exact he
+  have hαmin := hleast α hα w hw m hm hp hmon he'
+  have hwm := hunique α hα w hw m hm hp hmon he'
+  norm_num at hαmin hwm
+  exact ⟨hαmin, hwm⟩
 
 example : managerParticipates 2 (1 / 2) (1 / 8) (3 / 8) (1 / 4) ∧
     (1 / 4 : ℝ) = min (3 / 8) (1 * 2 / 8) ∧

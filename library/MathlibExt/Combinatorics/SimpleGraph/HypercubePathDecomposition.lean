@@ -225,10 +225,10 @@ private lemma IsEdgePartition.box {V : Type*} {W : Type*} {I : Type*} {J : Type*
     simp [E, Sym2.map_map]
   have lc (i : I) (w : W) : Sym2.map Prod.snd (E (.inl (i, w))) = s(w, w) := by
     dsimp [E]
-    induction e i using Sym2.inductionOn with | hf a b => rfl
+    induction e i using Sym2.inductionOn with | mk a b => rfl
   have rc (v : V) (j : J) : Sym2.map Prod.fst (E (.inr (v, j))) = s(v, v) := by
     dsimp [E]
-    induction f j using Sym2.inductionOn with | hf a b => rfl
+    induction f j using Sym2.inductionOn with | mk a b => rfl
   refine ⟨?_, ?_⟩
   · intro a b hab
     change E a = E b at hab
@@ -273,7 +273,7 @@ private lemma IsEdgePartition.box {V : Type*} {W : Type*} {I : Type*} {J : Type*
       | inr i => exact right_mem i.1 i.2
     · intro ha
       induction a using Sym2.inductionOn with
-      | hf a b =>
+      | mk a b =>
         rcases (G □ H).mem_edgeSet.mp ha with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · obtain ⟨i, hi⟩ := h.exists (G.mem_edgeSet.mpr h1)
           refine ⟨.inl (i, a.2), ?_⟩
@@ -529,7 +529,7 @@ private lemma translatedPrefix_partition {q : ℕ} (b : ZMod 2) :
       exact (binaryCube q).mem_edgeSet.mpr (bitFlip_adj j _)
     · intro he
       induction e using Sym2.inductionOn with
-      | hf x y =>
+      | mk x y =>
         obtain ⟨j, rfl⟩ := cube_adj_iff_flip.mp ((binaryCube q).mem_edgeSet.mp he)
         let z := x - cubePrefix q j.val
         have hx : cubePrefix q j.val + z = x := by dsimp [z]; abel
@@ -776,7 +776,7 @@ private def squareSystem : CycleSystem squareGraph 4 Unit where
       exact Prod.ext (Subsingleton.elim _ _) hxy
     · ext e
       induction e using Sym2.inductionOn with
-      | hf x y =>
+      | mk x y =>
         constructor
         · rintro ⟨⟨i, w⟩, h⟩
           rcases sym_eq.mp h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -1339,7 +1339,7 @@ private lemma fullCubeLeg_edges {q : ℕ} :
         exact (G.boxProdRight G v.1).toHom.map_mem_edgeSet (G.mem_edgeSet.mpr (padj v.2 j))
     · intro he
       induction e using Sym2.inductionOn with
-      | hf x y =>
+      | mk x y =>
         rcases (G □ G).mem_edgeSet.mp he with ⟨ha, heq⟩ | ⟨ha, heq⟩
         · obtain ⟨⟨z, j⟩, hz⟩ := (translatedPrefix_partition (-parity x.2)).exists (G.mem_edgeSet.mpr ha)
           refine ⟨((z.val, x.2), j), ?_⟩
@@ -1399,7 +1399,7 @@ private lemma sharpEdges_partition {V : Type*} {c : ℕ} (hc : 0 < c) (G : Simpl
   have ht (a : Bool × G.edgeSet) : sharpEdges c G (.inr a) ∈ (sharpGraph c G).edgeSet := by
     rcases a with ⟨b, e, he⟩
     induction e using Sym2.inductionOn with
-    | hf x y =>
+    | mk x y =>
       apply (sharpGraph c G).mem_edgeSet.mpr
       refine Or.inr ⟨rfl, ?_, G.mem_edgeSet.mp he⟩
       cases b <;> simp [sharpEnd]
@@ -1424,7 +1424,7 @@ private lemma sharpEdges_partition {V : Type*} {c : ℕ} (hc : 0 < c) (G : Simpl
         change s(a.2.castSucc, a.2.succ) =
           Sym2.map (fun _ => sharpEnd c b.1) b.2.val at hh
         have he : Sym2.map (fun _ : V => sharpEnd c b.1) b.2.val = s(sharpEnd c b.1, sharpEnd c b.1) := by
-          induction b.2.val using Sym2.inductionOn with | hf x y => rfl
+          induction b.2.val using Sym2.inductionOn with | mk x y => rfl
         rw [he] at hh
         have hij : a.2.castSucc = a.2.succ := by
           rcases sym_eq.mp hh with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> exact h1.trans h2.symm
@@ -1454,7 +1454,7 @@ private lemma sharpEdges_partition {V : Type*} {c : ℕ} (hc : 0 < c) (G : Simpl
         have hm (x : Bool × G.edgeSet) :
             Sym2.map Prod.fst (sharpEdges c G (.inr x)) = s(sharpEnd c x.1, sharpEnd c x.1) := by
           dsimp [sharpEdges]
-          induction x.2.val using Sym2.inductionOn with | hf u v => rfl
+          induction x.2.val using Sym2.inductionOn with | mk u v => rfl
         rw [hm, hm] at hf
         have hb := sharpEnd_injective hc ((sym_eq.mp hf).elim And.left And.left)
         exact congrArg Sum.inr (Prod.ext hb hab)
@@ -1466,7 +1466,7 @@ private lemma sharpEdges_partition {V : Type*} {c : ℕ} (hc : 0 < c) (G : Simpl
       | inr a => exact ht a
     · intro he
       induction e using Sym2.inductionOn with
-      | hf x y =>
+      | mk x y =>
         rcases (sharpGraph c G).mem_edgeSet.mp he with ⟨h, heq⟩ | ⟨hi, he, ha⟩
         · rcases h with h | h
           · let j : Fin c := ⟨x.1.val, by have := y.1.is_lt; omega⟩
@@ -1770,7 +1770,7 @@ private lemma cube_zero_paths (m : ℕ) : PathPartition (binaryCube 0) m := by
     exact i.elim0
   · ext e
     induction e using Sym2.inductionOn with
-    | hf x y =>
+    | mk x y =>
       constructor
       · rintro ⟨⟨i, j⟩, _⟩
         exact i.elim0
@@ -2298,7 +2298,7 @@ private lemma cubeEdge_partition (q : ℕ) : IsEdgePartition (binaryCube q)
       exact (binaryCube q).mem_edgeSet.mpr (bitFlip_adj _ _)
     · intro he
       induction e using Sym2.inductionOn with
-      | hf x y =>
+      | mk x y =>
         obtain ⟨i, rfl⟩ := cube_adj_iff_flip.mp ((binaryCube q).mem_edgeSet.mp he)
         by_cases hx : parity x = 0
         · exact ⟨(i, ⟨x, hx⟩), rfl⟩
@@ -2533,7 +2533,7 @@ private lemma stretch_edges_partition {q d : ℕ} (hq : Odd q) (hd : Odd d) :
   constructor
   · rintro ⟨e, he⟩
     induction e using Sym2.inductionOn with
-    | hf x y =>
+    | mk x y =>
       obtain ⟨⟨i, j⟩, rfl⟩ := cube_adj_iff_flip.mp ((cubeGraph _).mem_edgeSet.mp he)
       obtain ⟨z, e, he⟩ := stretch_edge_cover hd x i j
       exact ⟨(z, e, j), Subtype.ext he⟩
@@ -2667,7 +2667,7 @@ private lemma pathGraph_edgePartition (m : ℕ) :
     exact SimpleGraph.pathGraph_adj.mpr (Or.inl rfl)
   · intro he
     induction e using Sym2.inductionOn with
-    | hf a b =>
+    | mk a b =>
       rcases SimpleGraph.pathGraph_adj.mp
           ((SimpleGraph.pathGraph (m + 1)).mem_edgeSet.mp he) with hab | hab
       · let j : Fin m := ⟨a.val, by have := b.is_lt; omega⟩

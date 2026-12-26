@@ -259,7 +259,7 @@ not in `L²`, so it has no weak derivative in the sense of `IsL2WeakDerivOn`, al
 theorem not_isL2WeakDerivOn_one_univ :
     ¬ IsL2WeakDerivOn (univ : Set (E 1)) (Pi.single 0 1) (fun _ => (1 : ℝ)) (fun _ => 0) := by
   rintro ⟨h, -, -⟩
-  rw [Measure.restrict_univ, memLp_const_iff (by norm_num) (by norm_num)] at h
+  rw [Measure.restrict_univ, memLp_const_iff (by norm_num)] at h
   have htop : volume (univ : Set (E 1)) = ⊤ := measure_univ_of_isAddLeftInvariant volume
   rcases h with h | h
   · norm_num at h

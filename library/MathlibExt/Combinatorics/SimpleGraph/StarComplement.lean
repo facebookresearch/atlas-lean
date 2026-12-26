@@ -247,8 +247,11 @@ public theorem spectralStarSet_neighborhoods (star : G.IsSpectralStarSet μ X)
   have le := Fintype.card_le_of_injective f (fun i j h => inj (congrArg Subtype.val h))
   have card : Fintype.card (Outside X) = Fintype.card V - X.card := by
     simp
-  have all := Fintype.card_subtype_compl (fun t : Finset (Outside X) => t = ∅)
-  simp [all, Fintype.card_finset, card] at le
+  have all : Fintype.card {t : Finset (Outside X) // t ≠ ∅} =
+      Fintype.card (Finset (Outside X)) - Fintype.card {t : Finset (Outside X) // t = ∅} :=
+    Fintype.card_subtype_compl (fun t : Finset (Outside X) => t = ∅)
+  have he : Fintype.card {t : Finset (Outside X) // t = ∅} = 1 := by simp
+  rw [all, Fintype.card_finset, card, he, Fintype.card_coe] at le
   have pos : 0 < 2 ^ (Fintype.card V - X.card) := pow_pos (by decide) _
   omega
 
@@ -288,8 +291,7 @@ public theorem exists_spectralStarSet : ∃ X : Finset V, G.IsSpectralStarSet μ
     change (μ • (1 : Matrix V V ℝ) - G.adjMatrix ℝ) *ᵥ v = _ ↔ _
     rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero]; exact eq_comm
   have dim := M.mulVecLin.finrank_range_add_finrank_ker
-  rw [ker, Module.finrank_pi] at dim
-  change M.rank + finrank ℝ (E G μ) = Fintype.card V at dim
+  rw [ker, Module.finrank_pi, Matrix.finrank_range_mulVecLin] at dim
   refine ⟨sᶜ, ?_, ?_⟩
   · change finrank ℝ (E G μ) = sᶜ.card; rw [Finset.card_compl, hs]; omega
   · let e : Outside sᶜ ≃ s := Equiv.subtypeEquivRight (fun _ => by simp)

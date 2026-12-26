@@ -59,7 +59,7 @@ theorem balanced_maximum_influence_barrier {n : ℕ} (hn : 0 < n) (f : BoolCube 
       norm_num [h,e,abs_mul,cubeChi_singleton]
   have term S : 2*c S^2 ≤ (S.card:ℝ)*c S^2+(∑ i : Fin n,if S={i} then c {i}^2 else 0) := by
     by_cases z : S=∅
-    · simp [z,ce]
+    · simp [z, ce, eq_comm (a := (∅ : Finset (Fin n)))]
     by_cases h : S.card=1
     · obtain ⟨i,rfl⟩ := card_eq_one.mp h; simp; linarith
     · have two : 2 ≤ (S.card:ℝ) := by

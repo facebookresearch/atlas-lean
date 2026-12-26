@@ -277,7 +277,8 @@ theorem rank_laplacian_dart_add_card_connectedComponent {w : Sym2 V → ℝ}
   have hV : Module.finrank ℝ (V → ℝ) = Fintype.card V := Module.finrank_pi ℝ
   have hrn := LinearMap.finrank_range_add_finrank_ker L.mulVecLin
   rw [hV] at hrn
-  have hrank : L.rank = Module.finrank ℝ L.mulVecLin.range := rfl
+  have hrank : L.rank = Module.finrank ℝ L.mulVecLin.range :=
+    (Matrix.finrank_range_mulVecLin L).symm
   rw [hrank, Nat.card_eq_fintype_card, hcard, ← hfin]
   exact hrn
 

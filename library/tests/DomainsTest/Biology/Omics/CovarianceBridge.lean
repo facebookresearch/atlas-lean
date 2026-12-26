@@ -104,8 +104,7 @@ example : (center Y).rank = 0 ∧ Y.rank = 1 ∧ Y.rank = (center Y).rank + 1 :=
   have hpos : 0 < Y.rank := by
     rw [Nat.pos_iff_ne_zero]
     intro h
-    unfold Matrix.rank at h
-    rw [Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
+    rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
     have := congrFun (LinearMap.congr_fun h (Pi.single 0 1)) 0
     simp [Y, mulVec, dotProduct] at this
   refine ⟨hc, by omega, by omega⟩

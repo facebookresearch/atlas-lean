@@ -355,7 +355,7 @@ lemma ons_decoratedSpinPolynomial_coeff
     rw [MvPolynomial.coeff_monomial]
     split_ifs with heq
     · have hval : D'.1 = D.1 :=
-        ons_finsetExponent_injective heq
+        ons_finsetExponent_injective heq.symm
       exact (hne (Subtype.ext hval)).elim
     · rfl
 

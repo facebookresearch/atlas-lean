@@ -43,8 +43,22 @@ private lemma ratio (r : ℕ)
   have P : ((p:ℚ_[p])^r)=(n:ℚ_[p])+1 := by exact_mod_cast N.symm
   have fac : (n.factorial:ℚ_[p])≠0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
   change _*((p:ℚ_[p])^(r/2)/(p:ℚ_[p])^r*Ring.choose (x:ℚ_[p]) n)=_
-  rw [← N,P];field_simp
-  apply mul_right_cancel₀ fac;linear_combination (norm:=ring_nf) -((p:ℚ_[p])^(r/2))*H
+  have hp0 : (p : ℚ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr hp.out.ne_zero
+  have hn0 : (n : ℚ_[p]) + 1 ≠ 0 := by
+    rw [← P]
+    exact pow_ne_zero r hp0
+  have hchoose : Ring.choose ((x : ℚ_[p]) + 1) (n + 1) * ((n : ℚ_[p]) + 1) =
+      ((x : ℚ_[p]) + 1) * Ring.choose (x : ℚ_[p]) n := by
+    apply mul_right_cancel₀ fac
+    calc
+      _ = Ring.choose ((x : ℚ_[p]) + 1) (n + 1) * (((n : ℚ_[p]) + 1) * n.factorial) := by ring
+      _ = Ring.choose (x : ℚ_[p]) n * n.factorial * ((x : ℚ_[p]) + 1) := H
+      _ = _ := by ring
+  rw [← N, P]
+  calc
+    _ = (p : ℚ_[p]) ^ (r / 2) *
+        (((x : ℚ_[p]) + 1) * Ring.choose (x : ℚ_[p]) n / ((n : ℚ_[p]) + 1)) := by ring
+    _ = _ := by rw [← hchoose, mul_div_cancel_right₀ _ hn0]
 private lemma normP : ‖(p:ℚ_[p])‖=(p:ℝ)⁻¹ := by simpa only [one_div] using Padic.norm_p (p:=p)
 private lemma inverseBound (r : ℕ) (x : ℤ_[p]) (X : (x : ℚ_[p]) + 1 ≠ 0) :
     ‖t r x‖≤(p:ℝ)⁻¹^(r/2)/‖(x:ℚ_[p])+1‖ := by

@@ -81,14 +81,14 @@ lemma withGhost_edgeFinset_eq : (withGhost G).edgeFinset = origEdges G ∪ ghost
   ext e
   rw [mem_edgeFinset, Finset.mem_union]
   induction e with
-  | h a b =>
+  | mk a b =>
     simp only [origEdges, ghostEdges, Finset.mem_image, mem_edgeFinset, SimpleGraph.mem_edgeSet,
       mem_univ, true_and]
     rcases a with _ | x <;> rcases b with _ | y
     · constructor
       · intro h; exact absurd h (by trivial)
       · rintro (⟨e1, _, he⟩ | ⟨x, hx⟩)
-        · induction e1 with | h c d => rw [Sym2.map_mk, Sym2.eq_iff] at he; simp_all
+        · induction e1 with | mk c d => rw [Sym2.map_mk, Sym2.eq_iff] at he; simp_all
         · rw [Sym2.eq_iff] at hx; simp_all
     · constructor
       · intro _; right; exact ⟨y, by rw [Sym2.eq_swap]⟩
@@ -101,10 +101,11 @@ lemma withGhost_edgeFinset_eq : (withGhost G).edgeFinset = origEdges G ∪ ghost
       · intro h; left; exact ⟨s(x, y), h, by rw [Sym2.map_mk]⟩
       · rintro (⟨e1, he1, he⟩ | ⟨z, hz⟩)
         · induction e1 with
-          | h c d => rw [Sym2.map_mk, Sym2.eq_iff] at he
-                     rcases he with ⟨h1, h2⟩ | ⟨h1, h2⟩
-                     · rw [Option.some_inj.mp h1, Option.some_inj.mp h2] at he1; exact he1
-                     · rw [Option.some_inj.mp h1, Option.some_inj.mp h2] at he1; exact he1.symm
+          | mk c d =>
+            rw [Sym2.map_mk, Sym2.eq_iff] at he
+            rcases he with ⟨h1, h2⟩ | ⟨h1, h2⟩
+            · rw [Option.some_inj.mp h1, Option.some_inj.mp h2] at he1; exact he1
+            · rw [Option.some_inj.mp h1, Option.some_inj.mp h2] at he1; exact he1.symm
         · rw [Sym2.eq_iff] at hz; simp_all
 
 lemma disjoint_orig_ghost : Disjoint (origEdges G) (ghostEdges V) := by
@@ -114,7 +115,7 @@ lemma disjoint_orig_ghost : Disjoint (origEdges G) (ghostEdges V) := by
   obtain ⟨e1, he1, rfl⟩ := he
   obtain ⟨x, hx⟩ := hg
   induction e1 with
-  | h a b => rw [Sym2.map_mk, Sym2.eq_iff] at hx; rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp_all
+  | mk a b => rw [Sym2.map_mk, Sym2.eq_iff] at hx; rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp_all
 
 /-! ## B. The ghost coupling -/
 
@@ -139,7 +140,7 @@ omit [Fintype V] [DecidableEq V] in
 omit [Fintype V] [DecidableEq V] in
 lemma bond_map_some (s : ConfigSpace (Option V)) (e : Sym2 V) :
     bond s (Sym2.map some e) = bond (fun x => s (some x)) e := by
-  induction e with | h x y => rw [Sym2.map_mk, bond_mk, bond_mk]; rfl
+  induction e with | mk x y => rw [Sym2.map_mk, bond_mk, bond_mk]; rfl
 
 lemma ghost_bondSum (h β : ℝ) (J : Sym2 V → ℝ) (s : ConfigSpace (Option V)) :
     (∑ e ∈ (withGhost G).edgeFinset, ghostCoupling h β J e * bond s e)
@@ -150,7 +151,7 @@ lemma ghost_bondSum (h β : ℝ) (J : Sym2 V → ℝ) (s : ConfigSpace (Option V
   · rw [origEdges, Finset.sum_image]
     · refine Finset.sum_congr rfl (fun e _ => ?_)
       induction e with
-      | h x y => rw [Sym2.map_mk]; simp only [ghostCoupling_some_some]
+      | mk x y => rw [Sym2.map_mk]; simp only [ghostCoupling_some_some]
     · intro a _ b _ hab; exact Sym2.map.injective (Option.some_injective V) hab
   · rw [ghostEdges, Finset.sum_image]
     · rw [Finset.mul_sum]
@@ -187,7 +188,7 @@ lemma spin_flipV (s : ConfigSpace V) (v : V) : spin (flipV s) v = - spin s v := 
 
 omit [Fintype V] [DecidableEq V] in
 lemma bond_flipV (s : ConfigSpace V) (e : Sym2 V) : bond (flipV s) e = bond s e := by
-  induction e with | h x y => rw [bond_mk, bond_mk, spin_flipV, spin_flipV]; ring
+  induction e with | mk x y => rw [bond_mk, bond_mk, spin_flipV, spin_flipV]; ring
 
 omit [Fintype V] [DecidableEq V] in
 lemma flipV_involutive : Function.Involutive (flipV (V := V)) := by

@@ -87,7 +87,7 @@ theorem map_ιTotal_comp_mapTotalXIso_hom
     (PreservesCoproduct.iso F (fun i : TotalFiber c₁ c₂ c₁₂ i₁₂ =>
       (K.X i.val.1).X i.val.2)).inv]
   rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  simpa only [PreservesCoproduct.inv_hom] using
+  simpa only [PreservesCoproduct.iso_inv] using
     (ι_comp_sigmaComparison F (fun i : TotalFiber c₁ c₂ c₁₂ i₁₂ =>
       (K.X i.val.1).X i.val.2) ⟨(i₁, i₂), h⟩).symm
 
@@ -298,7 +298,7 @@ theorem map_ιTotal_comp_mapTotalXIsoOfHasTotal_hom
     (PreservesCoproduct.iso G (L.toGradedObject.mapObjFun
       (ComplexShape.π s₁ s₂ s₁₂) j₁₂)).inv]
   rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  simpa only [PreservesCoproduct.inv_hom] using
+  simpa only [PreservesCoproduct.iso_inv] using
     (ι_comp_sigmaComparison G (L.toGradedObject.mapObjFun
       (ComplexShape.π s₁ s₂ s₁₂) j₁₂) ⟨(j₁, j₂), h⟩).symm
 

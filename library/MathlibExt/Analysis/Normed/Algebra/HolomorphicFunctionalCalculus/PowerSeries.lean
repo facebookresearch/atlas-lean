@@ -15,6 +15,7 @@ public import MathlibExt.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.B
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 import Mathlib.Analysis.Analytic.Polynomial
 import Mathlib.Topology.MetricSpace.Pseudo.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Scalar power series and locally uniform Riesz limits
@@ -176,7 +177,7 @@ theorem tendsto_rieszFunctionalCalculus_of_tendstoLocallyUniformlyOn
         (HolomorphicNearSpectrum.ofFunction a f
           ((hf.analyticOnNhd hG).mono hσG)))) := by
   obtain ⟨D, hD⟩ := GridFilling.exists_isAdmissibleFor
-    (spectrum.isCompact a) hG hσG
+    (spectrum.isCompact ℂ a) hG hσG
   have hcompactTrace : IsCompact D.reducedTrace := by
     rw [GridFilling.reducedTrace]
     exact D.boundaryEdges.isCompact_biUnion fun e _ ↦

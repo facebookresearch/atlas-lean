@@ -346,9 +346,8 @@ private theorem cqMajorants_smul (K : Set E) (x : E) (g : C(K, ℝ)) {c : ℝ}
         have r : (c • ψ) (↑y : E) = c • ψ ↑y := rfl
         rw [r, smul_eq_mul]
         ring
-      simp only [ContinuousMap.smul_apply, smul_eq_mul]
-      rw [e]
-      exact h2
+      change c * g y ≤ (c • ψ) (↑y : E) + c * d
+      exact e.symm ▸ h2
     · rw [← hcs]
       have r : (c • ψ) (x : E) = c * ψ x := by
         have r0 : (c • ψ) (x : E) = c • ψ x := rfl

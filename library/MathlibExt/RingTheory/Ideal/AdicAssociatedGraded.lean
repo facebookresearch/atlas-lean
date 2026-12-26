@@ -379,13 +379,18 @@ noncomputable def adicPowMapEquiv (e : R ≃+* S) (I : Ideal R) (n : ℕ) :
       ((I.map (e : R →+* S)) ^ n : Ideal S) := by
   let _ := RingHomInvPair.of_ringEquiv e
   let _ := RingHomInvPair.symm (e : R →+* S) (e.symm : S →+* R)
+  have hpow : (I ^ n).map e.toRingHom = (I.map e.toRingHom) ^ n :=
+    Ideal.map_pow e.toRingHom I n
   exact
     { toFun := fun x ↦ ⟨e x, by
-        rw [← Ideal.map_pow]
-        exact Ideal.mem_map_of_mem e x.2⟩
+        change e.toRingHom (x : R) ∈ (I.map e.toRingHom) ^ n
+        rw [← hpow]
+        exact Ideal.mem_map_of_mem e.toRingHom (show (x : R) ∈ I ^ n from x.property)⟩
       invFun := fun y ↦ ⟨e.symm y, by
-        rw [Ideal.symm_apply_mem_of_equiv_iff, Ideal.map_pow]
-        exact y.2⟩
+        have hy : (y : S) ∈ (I ^ n).map e.toRingHom := hpow.symm ▸ y.property
+        obtain ⟨x, hx, he⟩ := (Ideal.mem_map_iff_of_surjective e.toRingHom e.surjective).mp hy
+        have hxy : x = e.symm y := e.injective (he.trans (e.apply_symm_apply y).symm)
+        exact hxy ▸ hx⟩
       left_inv := fun x ↦ Subtype.ext (e.symm_apply_apply x)
       right_inv := fun y ↦ Subtype.ext (e.apply_symm_apply y)
       map_add' := fun x y ↦ Subtype.ext (e.map_add x y)
@@ -472,8 +477,9 @@ theorem adicGradedPieceMapEquiv_symbol (e : R ≃+* S)
     I.adicGradedPieceMapEquiv e n (I.adicSymbol n x) =
       (I.map (e : R →+* S)).adicSymbol n
         ⟨e x, by
-          rw [← Ideal.map_pow]
-          exact Ideal.mem_map_of_mem e x.2⟩ :=
+          change e.toRingHom (x : R) ∈ (I.map e.toRingHom) ^ n
+          rw [← Ideal.map_pow e.toRingHom I n]
+          exact Ideal.mem_map_of_mem e.toRingHom (show (x : R) ∈ I ^ n from x.property)⟩ :=
   rfl
 
 private theorem adicGradedPieceMapEquiv_one (e : R ≃+* S)
@@ -586,8 +592,9 @@ theorem adicAssociatedGradedMapEquiv_of_symbol (e : R ≃+* S)
         (fun n ↦ (I.map (e : R →+* S)).adicGradedPiece n) n
         ((I.map (e : R →+* S)).adicSymbol n
           ⟨e x, by
-            rw [← Ideal.map_pow]
-            exact Ideal.mem_map_of_mem e x.2⟩) := by
+            change e.toRingHom (x : R) ∈ (I.map e.toRingHom) ^ n
+            rw [← Ideal.map_pow e.toRingHom I n]
+            exact Ideal.mem_map_of_mem e.toRingHom (show (x : R) ∈ I ^ n from x.property)⟩) := by
   change (DirectSum.congrAddEquiv
       (fun n ↦ I.adicGradedPieceMapEquiv e n))
       (DirectSum.of I.adicGradedPiece n (I.adicSymbol n x)) = _

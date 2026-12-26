@@ -16,7 +16,7 @@ public import MathlibExt.Order.OmegaCompletePartialOrder.ContinuousHom
 /-!
 # Scott-continuous function spaces and Kleene's fixed-point theorem for dcpos
 
-Mathlib's `ScottContinuous` is continuity for *directed* suprema, and
+Mathlib's `UpperScottContinuous` is continuity for *directed* suprema, and
 `CompletePartialOrder` is a pointed directed-complete partial order (dcpo). Mathlib's
 function-space and fixed-point API for domains is stated for ω-chains instead
 (`OmegaCompletePartialOrder.ContinuousHom`, `fixedPoints.iterateChain`). This file adds the
@@ -60,8 +60,8 @@ preorder and `β` a pointed dcpo. If `F` is a directed set of Scott-continuous m
 (pointwise order), then `x ↦ ⨆ f ∈ F, f x` is Scott-continuous (Abramsky and Jung, *Domain
 Theory*, Handbook of Logic in Computer Science vol. 3 (1994), Proposition 2.1.18). -/
 theorem scottContinuous_sSup_image_of_directedOn {F : Set (α → β)}
-    (hF : DirectedOn (· ≤ ·) F) (hcont : ∀ f ∈ F, ScottContinuous f) :
-    ScottContinuous fun x => sSup ((fun f => f x) '' F) := by
+    (hF : DirectedOn (· ≤ ·) F) (hcont : ∀ f ∈ F, UpperScottContinuous f) :
+    UpperScottContinuous fun x => sSup ((fun f => f x) '' F) := by
   have hmono : Monotone fun x => sSup ((fun f => f x) '' F) := by
     intro x y hxy
     refine (directedOn_image_apply hF x).sSup_le ?_
@@ -99,10 +99,10 @@ member of a set `s` of maps between complete lattices is Scott-continuous, so is
 supremum `sSup s`; hence the Scott-continuous maps form a complete join-subsemilattice of all
 maps (D. Scott, *Continuous Lattices*, Oxford PRG-7 (1971), proof of Theorem 3.3: "arbitrary
 ⊔ are [computed pointwise]", stated there for continuous lattices and topological continuity; the
-statement here is for all complete lattices and Mathlib's `ScottContinuous`). -/
+statement here is for all complete lattices and Mathlib's `UpperScottContinuous`). -/
 theorem scottContinuous_sSup [CompleteLattice α] [CompleteLattice β] {s : Set (α → β)}
-    (hs : ∀ f ∈ s, ScottContinuous f) : ScottContinuous (sSup s) := by
-  refine ScottContinuous.of_map_sSup fun d hne hd => ?_
+    (hs : ∀ f ∈ s, UpperScottContinuous f) : UpperScottContinuous (sSup s) := by
+  refine UpperScottContinuous.of_map_sSup fun d hne hd => ?_
   have h : ∀ f ∈ s, f (sSup d) = ⨆ x ∈ d, f x := fun f hf => by
     rw [(hs f hf).map_sSup hne hd, sSup_image]
   simp only [sSup_apply, sSup_image, iSup_subtype']
@@ -118,14 +118,14 @@ variable [CompletePartialOrder α] {f : α → α}
 /-- **Kleene's supremum for dcpos is the repository's least fixed point.** For a Scott-continuous
 self-map `f` of a pointed dcpo, `⨆ n, f^[n] ⊥` is, by definition, the least fixed point
 `ContinuousHom.lfp` of `f` viewed as an ω-Scott-continuous map. -/
-theorem iSup_iterate_bot_eq_lfp (hf : ScottContinuous f) :
+theorem iSup_iterate_bot_eq_lfp (hf : UpperScottContinuous f) :
     ⨆ n, f^[n] ⊥ = ContinuousHom.lfp (ContinuousHom.ofFun f hf.ωScottContinuous) := rfl
 
 /-- **Kleene's fixed-point theorem for pointed dcpos.** If `f` is a Scott-continuous self-map of a
 pointed dcpo, then `⨆ n, f^[n] ⊥` is a fixed point of `f` (Abramsky and Jung, *Domain Theory*,
 Handbook of Logic in Computer Science vol. 3 (1994), Theorem 2.1.19 (1); D. Scott, *Continuous
 Lattices*, Oxford PRG-7 (1971), Proposition 3.14, for continuous lattices). -/
-theorem map_iSup_iterate_bot (hf : ScottContinuous f) : f (⨆ n, f^[n] ⊥) = ⨆ n, f^[n] ⊥ := by
+theorem map_iSup_iterate_bot (hf : UpperScottContinuous f) : f (⨆ n, f^[n] ⊥) = ⨆ n, f^[n] ⊥ := by
   rw [iSup_iterate_bot_eq_lfp hf]
   exact ContinuousHom.lfp_eq (ContinuousHom.ofFun f hf.ωScottContinuous)
 
@@ -133,7 +133,7 @@ theorem map_iSup_iterate_bot (hf : ScottContinuous f) : f (⨆ n, f^[n] ⊥) = �
 pointed dcpo and `f a ≤ a`, then `⨆ n, f^[n] ⊥ ≤ a`; so `⨆ n, f^[n] ⊥` is the least fixed point, and
 even the least prefixed point, of `f` (Abramsky and Jung, *Domain Theory*, Handbook of Logic in
 Computer Science vol. 3 (1994), Theorem 2.1.19 (1)). -/
-theorem iSup_iterate_bot_le (hf : ScottContinuous f) {a : α} (ha : f a ≤ a) :
+theorem iSup_iterate_bot_le (hf : UpperScottContinuous f) {a : α} (ha : f a ≤ a) :
     ⨆ n, f^[n] ⊥ ≤ a := by
   rw [iSup_iterate_bot_eq_lfp hf]
   exact ContinuousHom.lfp_le (ContinuousHom.ofFun f hf.ωScottContinuous) ha

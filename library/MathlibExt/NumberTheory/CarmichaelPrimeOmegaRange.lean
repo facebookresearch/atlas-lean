@@ -402,7 +402,8 @@ public theorem exists_pool (C : ℝ) (hCpos : 0 < C)
   have h𝒜card : 𝒜.card = 2 ^ Q.card - 1 := by
     have : 𝒜 = Q.powerset.erase ∅ := by
       ext A
-      simp [h𝒜, Finset.nonempty_iff_ne_empty, and_comm]
+      simp only [h𝒜, Finset.mem_filter, Finset.mem_erase, Finset.mem_powerset,
+        Finset.ne_empty_iff_nonempty, and_comm]
     rw [this, Finset.card_erase_of_mem (Finset.empty_mem_powerset Q), Finset.card_powerset]
   have hQmem : Q ∈ 𝒜 := by simp [h𝒜, hQne]
   have hK1le : 1 ≤ K := (hkA_pos Q hQmem).trans (hkA_le Q hQmem)

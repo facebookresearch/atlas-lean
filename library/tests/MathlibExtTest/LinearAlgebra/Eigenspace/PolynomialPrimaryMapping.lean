@@ -67,6 +67,8 @@ example (c : ℂ) : (aeval T (C c)).charpoly.roots = {c, c, c, c} := by
 example (μ : ℂ) (h : ∀ l : T.Eigenvalues, (l : ℂ) ^ 2 ≠ μ) :
     (T ^ 2).maxGenEigenspace μ = ⊥ := by
   have he := (maxGenEigenspace_aeval_directSum T (X ^ 2) μ).2
-  have : IsEmpty {l : T.Eigenvalues // (X ^ 2 : ℂ[X]).eval (l : ℂ) = μ} :=
-    ⟨fun l => h l.val (by simpa using l.property)⟩
-  simpa using he
+  have hbot : (⨆ l : {l : T.Eigenvalues // (X ^ 2 : ℂ[X]).eval (l : ℂ) = μ},
+      T.maxGenEigenspace (l.val : ℂ)) = ⊥ := by
+    apply bot_unique
+    exact iSup_le fun l => (h l.val (by simpa using l.property)).elim
+  simpa only [map_pow, aeval_X] using he.trans hbot

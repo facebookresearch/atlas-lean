@@ -545,7 +545,8 @@ theorem independentFormationCount_eq {κ ι : Type*} [Fintype ι] (z : ι → �
   have h := (balanceMatrix z B).mulVecLin.finrank_range_add_finrank_ker
   rw [Module.finrank_fintype_fun_eq_card] at h
   have hr : (balanceMatrix z B).rank =
-      Module.finrank ℚ (LinearMap.range (balanceMatrix z B).mulVecLin) := rfl
+      Module.finrank ℚ (LinearMap.range (balanceMatrix z B).mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin (balanceMatrix z B)).symm
   unfold independentFormationCount
   omega
 
@@ -570,7 +571,8 @@ theorem independentFormationCount_eq_of_charge_eq {κ ι : Type*} [Fintype ι] [
     exact hdot
   have h := B.mulVecLin.finrank_range_add_finrank_ker
   rw [Module.finrank_fintype_fun_eq_card] at h
-  have hr : B.rank = Module.finrank ℚ (LinearMap.range B.mulVecLin) := rfl
+  have hr : B.rank = Module.finrank ℚ (LinearMap.range B.mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin B).symm
   unfold independentFormationCount
   rw [hker]
   omega

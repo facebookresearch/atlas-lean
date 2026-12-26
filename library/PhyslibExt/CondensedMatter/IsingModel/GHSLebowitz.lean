@@ -195,7 +195,7 @@ lemma ghsL_bond_add_mate (q a : ConfigSpace V) (e : Sym2 V) :
       else if Sharpness.edgeInside (ghsLAgreeFinset q)ᶜ e then 2 * bond a e
       else 0 := by
   induction e with
-  | h x y =>
+  | mk x y =>
       simp only [bond_mk]
       unfold ghsLMate spin Sharpness.edgeInside
       by_cases hx : q x <;> by_cases hy : q y <;>
@@ -225,7 +225,7 @@ lemma ghsL_bondSum_split (q a : ConfigSpace V) :
   by_cases hA : Sharpness.edgeInside (ghsLAgreeFinset q) e
   · have hAc : ¬ Sharpness.edgeInside (ghsLAgreeFinset q)ᶜ e := by
       induction e with
-      | h x y => simp_all [Sharpness.edgeInside]
+      | mk x y => simp_all [Sharpness.edgeInside]
     simp [hA, hAc]
   · by_cases hAc : Sharpness.edgeInside (ghsLAgreeFinset q)ᶜ e
     · simp [hA, hAc]
@@ -348,7 +348,7 @@ lemma ghsLTWeight_split (β h : ℝ) (q a : ConfigSpace V) :
     intro e he
     have hi := (Finset.mem_filter.mp he).2
     induction e with
-    | h x y =>
+    | mk x y =>
         have hx : q x = true := mem_ghsLAgreeFinset q x |>.mp (hi x (by simp))
         have hy : q y = true := mem_ghsLAgreeFinset q y |>.mp (hi y (by simp))
         simp only [bond_mk]
@@ -374,7 +374,7 @@ lemma ghsLUWeight_split (β : ℝ) (q a : ConfigSpace V) :
     intro e he
     have hi := (Finset.mem_filter.mp he).2
     induction e with
-    | h x y =>
+    | mk x y =>
         have hx : ¬ q x = true := by
           simpa using (Finset.mem_compl.mp (hi x (by simp)))
         have hy : ¬ q y = true := by
@@ -1004,7 +1004,7 @@ theorem ghsL_threePoint (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h) (o : V) :
   by_cases hoe : o ∈ e
   · exact ghsThreePoint_of_mem G β h hβ hh o e he hoe
   · induction e with
-    | h x y =>
+    | mk x y =>
         have hox : o ≠ x := by
           intro h
           subst x
@@ -1028,7 +1028,7 @@ lemma ghsL_threePoint_of_fibres (β h : ℝ) (o : V)
     GHSThreePointSym G β h o := by
   intro e _
   induction e with
-  | h x y => exact ghsL_pair_of_fibres G β h o x y hlattice (hfactor x y) (huu x) (ht y)
+  | mk x y => exact ghsL_pair_of_fibres G β h o x y hlattice (hfactor x y) (huu x) (ht y)
 
 end Ising
 

@@ -155,7 +155,7 @@ private theorem multiSpecies_radius :
     rw [Matrix.mem_spectrum_iff_isRoot_charpoly, hc]
     simp [Polynomial.IsRoot, sub_eq_zero]
   simp only [spectralRadius_eq_of_unital, hs, iSup_or, iSup_sup_eq]
-  norm_num
+  norm_num [eNorm_eq_nnNorm, nnNorm_div, ENNReal.coe_div]
 
 /-- `DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.oneStage_R0_sq` gives the
 squared reproduction number with positive transmission, incubation, and recovery. -/

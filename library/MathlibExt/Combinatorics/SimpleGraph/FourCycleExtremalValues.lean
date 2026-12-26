@@ -105,7 +105,7 @@ private lemma triangleGraph_degree (hf : (cycleGraph 4).Free G) (v : V) :
       simp [triangleGraph, hvw, Finset.Nonempty, and_comm]
     split
     · next h => have := card_pos.mpr (hp.mp h); omega
-    · next h => simpa [nonempty_iff_ne_empty] using mt hp.mpr h
+    · next h => exact card_eq_zero.mpr (not_nonempty_iff_eq_empty.mp (mt hp.mpr h))
   rw [sum_congr rfl coeff, sum_boole]
   rw [← card_neighborFinset_eq_degree]
   congr 1

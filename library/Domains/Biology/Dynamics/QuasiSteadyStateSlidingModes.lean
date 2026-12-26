@@ -204,7 +204,7 @@ private theorem monomial_exp_eq {n : ℕ} (c : ℝ) (α : Fin n → ℕ) (u : Fi
   congr 1
   calc ∏ i, Real.exp (u i) ^ α i
       = ∏ i, Real.exp ((α i : ℝ) * u i) :=
-        Finset.prod_congr rfl (fun i _ => (Real.exp_nat_mul (u i) (α i)).symm)
+        Finset.prod_congr rfl (fun i _ => (Real.exp_natCast_mul (α i) (u i)).symm)
     _ = Real.exp (∑ i, (α i : ℝ) * u i) := (Real.exp_sum _ _).symm
 
 /-- A monomial with positive coefficient is positive on `exp` of log coordinates. -/

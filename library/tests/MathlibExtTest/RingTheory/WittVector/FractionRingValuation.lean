@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.RingTheory.WittVector.FractionRingValuation
+import Mathlib.Algebra.Field.ZMod
 
 /-!
 # Tests for the `p`-adic valuation on the fraction field of Witt vectors

@@ -104,7 +104,7 @@ def ffAlgEquiv (M : CurveModel K L) :
     letI := M.functionFieldAlgebra
     L ≃ₐ[K] M.C.functionField :=
   letI := M.functionFieldAlgebra
-  AlgEquiv.ofRingEquiv (f := M.ffEquiv) M.ffEquiv_algebraMap
+  AlgEquiv.ofCommutes M.ffEquiv M.ffEquiv_algebraMap
 
 theorem ffAlgEquiv_apply (M : CurveModel K L) (f : L) : M.ffAlgEquiv f = M.ffEquiv f := rfl
 

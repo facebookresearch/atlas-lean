@@ -36,6 +36,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.GroupTheory.Complement
 
 @[expose] public section
 

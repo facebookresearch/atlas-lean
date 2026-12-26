@@ -241,15 +241,15 @@ public theorem
   have B := Gal.galActionHom_bijective_of_prime_degree I (by rw [N]; decide) (by omega)
   have S := Gal.card_complex_roots_eq_card_real_add_card_not_gal_inv f
   rw [Set.toFinset_card,Set.toFinset_card,C,R] at S
-  change 5=3+(h c).support.card at S
-  have cs : (h c).IsSwap := Perm.card_support_eq_two.mp (by omega)
+  change 5 = 3 + (h c).supportFinset.card at S
+  have cs : (h c).IsSwap := Perm.card_supportFinset_eq_two.mp (by omega)
   let _ : Fact (Nat.Prime 19) := ⟨by decide⟩
   have se : (F.map (Int.castRingHom (ZMod 19))).Separable := by simpa [F,quint] using separable19
   obtain ⟨Q,g,M,LO,fg,fc,_⟩ := frob (F:=F) (by dsimp [F,quint]; monicity!) 19 se I.separable
   have s : Fintype.card (Function.fixedPoints (h g))=3 := by
     rw [fc,← Nat.card_eq_fintype_card]; simpa [F,quint,IsRoot] using three19
   have swap : (h g).IsSwap := by
-    rw [← Perm.card_support_eq_two,← Perm.sum_cycleType]; rw [Perm.card_fixedPoints,C] at s; omega
+    rw [← Perm.card_supportFinset_eq_two,← Perm.sum_cycleType]; rw [Perm.card_fixedPoints,C] at s; omega
   have ic := Perm.isConj_iff_cycleType_eq.mpr
     ((Perm.isSwap_iff_cycleType.mp swap).trans (Perm.isSwap_iff_cycleType.mp cs).symm)
   have conj : IsConj g c := by

@@ -483,7 +483,7 @@ private lemma keyWrite_find {Key : Type u} {Satellite : Type v} {capacity : Nat}
         (((keyWrite store s key hs).get x).map (fun node => node.payload.1) = some key)) =
       ids.find? (fun x => decide
         ((store.get x).map (fun node => node.payload.1) = some key)) := by
-  apply List.find?_congr
+  apply List.find?_congr rfl
   intro x hx
   have hsx : s ≠ x := fun he => hsnot (he ▸ hx)
   rw [keyWrite_get, ite_eq_right hsx]

@@ -473,7 +473,7 @@ noncomputable def ofSimpleGraph : RegularIncidence (Fin G.edgeFinset.card) V d w
     have he := G.mem_edgeFinset.mp (G.edgeFinset.equivFin.symm i).2
     generalize ((G.edgeFinset.equivFin.symm i : G.edgeFinset) : Sym2 V) = e at he ⊢
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       have hab : a ≠ b := G.ne_of_adj (G.mem_edgeSet.mp he)
       have : (univ.filter fun v => v ∈ s(a, b)) = {a, b} := by
         ext v; simp [Sym2.mem_iff]

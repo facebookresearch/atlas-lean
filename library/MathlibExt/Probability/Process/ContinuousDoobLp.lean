@@ -50,7 +50,7 @@ private lemma finite_tail [IsFiniteMeasure μ] {ℱ : Filtration ℝ≥0 m} {X :
   let Fs : Filtration ℕ m :=
     ⟨fun k ↦ ℱ (τ k), fun _ _ h ↦ ℱ.mono (hτ h), fun k ↦ ℱ.le (τ k)⟩
   have hdisc : Submartingale (fun k ↦ X (τ k)) Fs μ :=
-    ⟨fun k ↦ hX.stronglyMeasurable _, fun _ _ hij ↦ hX.ae_le_condExp (hτ hij),
+    ⟨fun k ↦ hX.stronglyMeasurable _, fun {i j} hij ↦ hX.ae_le_condExp (hτ hij),
       fun k ↦ hX.integrable _⟩
   have hmax (ω : Ω) : (Finset.range (s.card + 1)).sup' Finset.nonempty_range_add_one
       (fun k ↦ X (τ k) ω) = s.sup' ⟨t, ht⟩ X ω := by

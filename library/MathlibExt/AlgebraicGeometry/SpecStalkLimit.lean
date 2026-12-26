@@ -65,7 +65,7 @@ instance : IsCodirectedOrder (AffineOpenNhds S s) := by
     (show s ∈ a.1 ⊓ b.1 from ⟨a.2.2, b.2.2⟩)
   exact ⟨⟨W, hW, hsW⟩, fun x hx => (hle hx).1, fun x hx => (hle hx).2⟩
 
-instance : IsCofiltered (AffineOpenNhds S s) := isCofiltered_of_directed_ge_nonempty _
+instance : IsCofiltered (AffineOpenNhds S s) := inferInstance
 
 instance : IsConnected (AffineOpenNhds S s) := IsCofiltered.isConnected _
 

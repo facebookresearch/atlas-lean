@@ -138,7 +138,7 @@ theorem Martingale.uniformIntegrable_stoppedProcess_of_uniformIntegrable
     UniformIntegrable (stoppedProcess f τ) 1 μ := by
   have hg_int : Integrable (ℱ.limitProcess f μ) μ :=
     (Filtration.memLp_limitProcess_of_eLpNorm_bdd hui.aestronglyMeasurable
-      hui.iSup_eLpNorm_lt).integrable le_rfl
+      hui.iSup_eLpNorm_lt one_ne_zero).integrable le_rfl
   have hcond : UniformIntegrable (fun n => μ[ℱ.limitProcess f μ |
       (IsStoppingTime.min (isStoppingTime_const ℱ (n : ℕ)) hτ).measurableSpace]) 1 μ :=
     hg_int.uniformIntegrable_condExp
@@ -160,7 +160,7 @@ theorem Martingale.integral_stoppedValueAtTop_eq_of_uniformIntegrable
     (∫ ω, stoppedValueAtTop f τ ω ∂μ = ∫ ω, ℱ.limitProcess f μ ω ∂μ) := by
   have hg_int : Integrable (ℱ.limitProcess f μ) μ :=
     (Filtration.memLp_limitProcess_of_eLpNorm_bdd hui.aestronglyMeasurable
-      hui.iSup_eLpNorm_lt).integrable le_rfl
+      hui.iSup_eLpNorm_lt one_ne_zero).integrable le_rfl
   have hUIstop : UniformIntegrable (stoppedProcess f τ) 1 μ :=
     hmart.uniformIntegrable_stoppedProcess_of_uniformIntegrable hui τ hτ
   -- The stopped process converges a.e. to the stopped value at `τ`.
@@ -227,12 +227,12 @@ theorem Martingale.integral_stoppedValueAtTop_eq_of_uniformIntegrable
   have hL1 : Tendsto (fun n => eLpNorm (stoppedProcess f τ n - stoppedValueAtTop f τ) 1 μ)
       atTop (𝓝 0) := by
     refine tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top
-      hUIstop.aestronglyMeasurable (hUIstop.memLp_of_ae_tendsto hae_stop) hUIstop.1 ?_
+      hUIstop.aestronglyMeasurable (hUIstop.memLp_of_ae_tendsto hae_stop one_ne_zero) hUIstop.1 ?_
     exact tendstoInMeasure_of_tendsto_ae hUIstop.aestronglyMeasurable hae_stop
   have hIntTendsto : Tendsto (fun n => ∫ ω, stoppedProcess f τ n ω ∂μ) atTop
       (𝓝 (∫ ω, stoppedValueAtTop f τ ω ∂μ)) := by
     refine tendsto_integral_of_L1' (stoppedValueAtTop f τ)
-      (Filter.Eventually.of_forall fun n => (hUIstop.memLp n).integrable le_rfl) hL1
+      (Filter.Eventually.of_forall fun n => (hUIstop.memLp one_ne_zero n).integrable le_rfl) hL1
   have hInt_eq0 : ∫ ω, stoppedValueAtTop f τ ω ∂μ = ∫ ω, f 0 ω ∂μ := by
     have hseq : (fun n : ℕ => ∫ ω, stoppedProcess f τ n ω ∂μ) =
         fun _ : ℕ => ∫ ω, f 0 ω ∂μ := funext hInt_stop

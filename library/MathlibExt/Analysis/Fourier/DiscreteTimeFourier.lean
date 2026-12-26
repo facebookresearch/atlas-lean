@@ -47,7 +47,7 @@ open MathlibExt.Analysis.WienerOneOverFWanted.Analysis.WienerOneOverF (InWienerA
 continuous function $X(\nu)=\sum_{n\in\mathbb Z}x_n e^{-2\pi i\nu n}$ on $\mathbb R/\mathbb Z$,
 with the sum taken in the supremum norm. -/
 noncomputable def dtft (x : ℓ¹(ℤ, ℂ)) : C(UnitAddCircle, ℂ) :=
-  ∑' n : ℤ, x n • fourier (T := (1 : ℝ)) (-n)
+  ∑' n : ℤ, x n • AddCircle.fourier (T := (1 : ℝ)) (-n)
 
 private lemma summable_input_norm (x : ℓ¹(ℤ, ℂ)) : Summable fun n : ℤ => ‖x n‖ :=
   MathlibExt.Analysis.Normed.Lp.DualC0.summable_norm_lp_one x
@@ -56,31 +56,31 @@ private lemma summable_input_norm (x : ℓ¹(ℤ, ℂ)) : Summable fun n : ℤ =
 $\sum_{n\in\mathbb Z}x_n e^{-2\pi i\nu n}$ converges unconditionally to `dtft x` in the
 supremum norm on $\mathbb R/\mathbb Z$. -/
 lemma hasSum_dtft (x : ℓ¹(ℤ, ℂ)) :
-    HasSum (fun n : ℤ => x n • fourier (T := (1 : ℝ)) (-n)) (dtft x) := by
+    HasSum (fun n : ℤ => x n • AddCircle.fourier (T := (1 : ℝ)) (-n)) (dtft x) := by
   apply Summable.hasSum
   apply Summable.of_norm
-  simpa only [norm_smul, fourier_norm, mul_one] using summable_input_norm x
+  simpa only [norm_smul, AddCircle.fourier_norm, mul_one] using summable_input_norm x
 
 /-- **Absolute convergence at a frequency.** If $x\in\ell^1$ and $\nu\in\mathbb R/\mathbb Z$,
 then $\sum_{n\in\mathbb Z}|x_n e^{-2\pi i\nu n}|$ is finite. -/
 lemma summable_norm_dtft_term (x : ℓ¹(ℤ, ℂ)) (u : UnitAddCircle) :
-    Summable fun n : ℤ => ‖x n * fourier (-n) u‖ := by
-  simpa only [norm_mul, fourier_apply, Circle.norm_coe, mul_one] using summable_input_norm x
+    Summable fun n : ℤ => ‖x n * AddCircle.fourier (-n) u‖ := by
+  simpa only [norm_mul, AddCircle.fourier_apply, Circle.norm_coe, mul_one] using summable_input_norm x
 
 /-- **Evaluation of the discrete-time Fourier transform.** For $x\in\ell^1$ and
 $\nu\in\mathbb R/\mathbb Z$, `dtft x` at $\nu$ equals the scalar series
 $\sum_{n\in\mathbb Z} x_n e^{-2\pi i\nu n}$. -/
 lemma dtft_apply (x : ℓ¹(ℤ, ℂ)) (u : UnitAddCircle) :
-    dtft x u = ∑' n : ℤ, x n * fourier (-n) u := by
+    dtft x u = ∑' n : ℤ, x n * AddCircle.fourier (-n) u := by
   have h := (ContinuousMap.evalCLM ℂ u).hasSum (hasSum_dtft x)
   exact h.tsum_eq.symm
 
 /-- **Supremum-norm bound for the discrete-time Fourier transform.** For $x\in\ell^1$,
 $\|X\|_\infty\le\|x\|_1$. -/
 lemma norm_dtft_le (x : ℓ¹(ℤ, ℂ)) : ‖dtft x‖ ≤ ‖x‖ := by
-  have hs : Summable fun n : ℤ => ‖x n • fourier (T := (1 : ℝ)) (-n)‖ := by
-    simpa only [norm_smul, fourier_norm, mul_one] using summable_input_norm x
-  simpa only [dtft, norm_smul, fourier_norm, mul_one, tsum_norm_l1] using
+  have hs : Summable fun n : ℤ => ‖x n • AddCircle.fourier (T := (1 : ℝ)) (-n)‖ := by
+    simpa only [norm_smul, AddCircle.fourier_norm, mul_one] using summable_input_norm x
+  simpa only [dtft, norm_smul, AddCircle.fourier_norm, mul_one, tsum_norm_l1] using
     (norm_tsum_le_tsum_norm hs)
 
 /-- **The discrete-time Fourier transform at a real frequency.** For $x\in\ell^1$ and
@@ -92,7 +92,7 @@ lemma dtft_coe_real (x : ℓ¹(ℤ, ℂ)) (ν : ℝ) :
   rw [dtft_apply]
   congr 1
   funext n
-  rw [fourier_coe_apply]
+  rw [AddCircle.fourier_coe_apply]
   congr 2
   simp only [Int.cast_neg, Complex.ofReal_one, div_one]
   ring
@@ -115,16 +115,16 @@ lemma periodic_dtft_real (x : ℓ¹(ℤ, ℂ)) :
 $n\in\mathbb Z$, the $n$-th Fourier coefficient of `dtft x` is $x_{-n}$. The sign follows
 from the use of negative characters in the forward transform. -/
 lemma fourierCoeff_dtft (x : ℓ¹(ℤ, ℂ)) (n : ℤ) :
-    fourierCoeff (dtft x) n = x (-n) := by
+    AddCircle.fourierCoeff (dtft x) n = x (-n) := by
   have hs : Summable fun k : ℤ => ‖x (-k)‖ :=
     (Equiv.neg ℤ).summable_iff.mpr (summable_input_norm x)
-  have h := congrFun (fourierCoeff_tsum_fourier_smul (T := (1 : ℝ)) hs) n
+  have h := congrFun (AddCircle.fourierCoeff_tsum_fourier_smul (T := (1 : ℝ)) hs) n
   rw [← h]
   congr 1
   funext u
   rw [dtft_apply]
   simpa only [Equiv.neg_apply, neg_neg, smul_eq_mul, mul_comm] using
-    ((Equiv.neg ℤ).tsum_eq (fun k : ℤ => x k * fourier (-k) (u : UnitAddCircle))).symm
+    ((Equiv.neg ℤ).tsum_eq (fun k : ℤ => x k * AddCircle.fourier (-k) (u : UnitAddCircle))).symm
 
 /-- **Wiener-algebra membership of the discrete-time Fourier transform.** If $x\in\ell^1$,
 then the Fourier coefficients of `dtft x` are absolutely summable. -/
@@ -140,13 +140,13 @@ lemma dtft_inversion (x : ℓ¹(ℤ, ℂ)) (n : ℤ) :
     (∫ ν in (0 : ℝ)..1, dtft x (ν : UnitAddCircle) *
       Complex.exp (2 * Real.pi * Complex.I * (ν : ℂ) * n)) = x n := by
   calc
-    _ = fourierCoeff (dtft x) (-n) := by
-      rw [fourierCoeff_eq_intervalIntegral _ _ 0]
+    _ = AddCircle.fourierCoeff (dtft x) (-n) := by
+      rw [AddCircle.fourierCoeff_eq_intervalIntegral _ _ 0]
       simp only [zero_add, one_div, inv_one, one_smul, neg_neg, smul_eq_mul]
       apply intervalIntegral.integral_congr
       intro ν _
-      change _ = fourier (T := (1 : ℝ)) n (ν : UnitAddCircle) * dtft x (ν : UnitAddCircle)
-      rw [fourier_coe_apply]
+      change _ = AddCircle.fourier (T := (1 : ℝ)) n (ν : UnitAddCircle) * dtft x (ν : UnitAddCircle)
+      rw [AddCircle.fourier_coe_apply]
       simp only [Complex.ofReal_one, div_one]
       ring_nf
     _ = x n := by rw [fourierCoeff_dtft, neg_neg]
@@ -159,7 +159,7 @@ lemma dtft_eq_zTransform (x : ℓ¹(ℤ, ℂ)) (u : UnitAddCircle) :
   rw [dtft_apply, zTransform]
   congr 1
   funext n
-  simp only [zTerm, fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow]
+  simp only [zTerm, AddCircle.fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow]
 
 private lemma unit_mem_roc (x : ℓ¹(ℤ, ℂ)) (u : UnitAddCircle) :
     (AddCircle.toCircle u : ℂ) ∈ roc x := by

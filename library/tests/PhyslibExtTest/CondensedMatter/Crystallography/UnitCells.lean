@@ -82,7 +82,7 @@ example : leftHandedCubic.basisMatrix.det = -1 := by
   simp [Matrix.det_fin_three]
 
 -- But the cell volume is still 1.
-example : volume (parallelepiped leftHandedCubic.primitiveVector) = 1 := by
+example : volume (parallelepiped ℝ leftHandedCubic.primitiveVector) = 1 := by
   rw [BravaisLattice.volume_parallelepiped_primitiveVector]
   have hdet : leftHandedCubic.basisMatrix.det = -1 := by
     show (!![0, 1, 0; 1, 0, 0; 0, 0, 1] : Matrix (Fin 3) (Fin 3) ℝ).det = -1
@@ -90,8 +90,8 @@ example : volume (parallelepiped leftHandedCubic.primitiveVector) = 1 := by
   rw [hdet, show |(-1 : ℝ)| = 1 by norm_num, ENNReal.ofReal_one]
 
 -- Volume is preserved under the shear relabeling.
-example : volume (parallelepiped shearedCubic.primitiveVector)
-    = volume (parallelepiped (BravaisLattice.simpleCubic 1 one_pos).primitiveVector) :=
+example : volume (parallelepiped ℝ shearedCubic.primitiveVector)
+    = volume (parallelepiped ℝ (BravaisLattice.simpleCubic 1 one_pos).primitiveVector) :=
   BravaisLattice.volume_parallelepiped_eq_of_lattice_eq _ _ lattice_shearedCubic.symm
 
 /-! ### FCC and BCC counts -/

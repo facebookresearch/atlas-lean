@@ -254,8 +254,11 @@ def monoidCharacteristicMap {P Q : CommMonCat.{w}} (f : P ⟶ Q) :
     (CommGrpCat.forget₂CommMonAdj.counit.app Q)
     (terminal.from (unitFunctor.obj Q))
     f (𝟙 _) (unitFunctor.map f)
-    (by simpa only [Functor.id_map] using
-      (CommGrpCat.forget₂CommMonAdj.counit.naturality f).symm)
+    (by
+      change CommGrpCat.forget₂CommMonAdj.counit.app P ≫ (𝟭 CommMonCat).map f =
+        (CommMonCat.units ⋙ forget₂ CommGrpCat CommMonCat).map f ≫
+          CommGrpCat.forget₂CommMonAdj.counit.app Q
+      exact (CommGrpCat.forget₂CommMonAdj.counit.naturality f).symm)
     (by apply terminal.hom_ext)
 
 end Monoids

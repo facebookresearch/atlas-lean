@@ -82,7 +82,7 @@ transitive closure. The order is inclusion.
 Source: D. Kozen, *On Hoare Logic and Kleene Algebra with Tests*, ACM TOCL 1(1), 2000,
 pp. 60–76, §2.2 (https://www.cs.cornell.edu/~kozen/Papers/Hoare.pdf). -/
 scoped instance instSetRelKleeneAlgebra (α : Type*) : KleeneAlgebra (SetRel α α) where
-  __ := instSetRel α
+  __ := (inferInstance : RelationAlgebra (SetRel α α))
   zero := ∅
   add := (· ∪ ·)
   zero_add := bot_sup_eq

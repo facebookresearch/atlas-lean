@@ -46,7 +46,7 @@ variable {A B C : Type u} [CompleteLattice A] [CompleteLattice B] [CompleteLatti
 
 /-- Scott-continuous maps, ordered pointwise. -/
 abbrev Maps (A B : Type u) [Preorder A] [Preorder B] :=
-  {f : A → B // ScottContinuous f}
+  {f : A → B // UpperScottContinuous f}
 
 @[instance_reducible, local instance] def mapsSupSet : SupSet (Maps A B) where
   sSup s := ⟨sSup (Subtype.val '' s),
@@ -71,7 +71,7 @@ private def eval (x : A) : sSupHom (Maps A B) B where
   toFun f := f.val x
   map_sSup' s := by rw [maps_sSup_apply, sSup_image]
 
-private theorem scott (f : sSupHom A B) : ScottContinuous f :=
+private theorem scott (f : sSupHom A B) : UpperScottContinuous f :=
   .of_map_sSup fun _ _ _ => map_sSup f _
 
 private def joinHom (f : A → B)
@@ -93,7 +93,7 @@ private structure Pair (A B : Type u) [CompleteLattice A] [CompleteLattice B] wh
   approx (y : B) : emb (proj y) ≤ y
 
 private def basePair : Pair A (Maps A A) where
-  emb := joinHom (fun x => ⟨Function.const A x, ScottContinuous.const x⟩)
+  emb := joinHom (fun x => ⟨Function.const A x, UpperScottContinuous.const x⟩)
     fun g => Subtype.ext (funext fun x => by rw [maps_iSup_apply]; rfl)
   proj := eval ⊥
   retract _ := rfl
@@ -132,16 +132,16 @@ private def above (x : A) : Set (WithScott A) := interior {z | x ≤ ofScott z}
 
 private theorem way_le {x y : A} (h : WayBelow x y) : x ≤ y := interior_subset h
 
-private theorem way_from_map (p : A → B) (hp : ScottContinuous p) {x y : A} {b : B}
+private theorem way_from_map (p : A → B) (hp : UpperScottContinuous p) {x y : A} {b : B}
     (hb : WayBelow b (p y)) (h : ∀ z, b ≤ p z → x ≤ z) : WayBelow x y := by
   have hc : Continuous (fun z : WithScott A => toScott (p (ofScott z))) :=
-    (IsScott.scottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
-      (show ScottContinuousOn univ _ from hp.scottContinuousOn)
+    (IsScott.upperScottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
+      (show UpperScottContinuousOn univ _ from hp.upperScottContinuousOn)
   exact interior_maximal (t := (fun z => toScott (p (ofScott z))) ⁻¹' above b)
     (fun z hz => h _ (interior_subset hz)) (isOpen_interior.preimage hc) hb
 
 private theorem map_approximants (hA : IsContinuousLattice A) (f : A → B)
-    (hf : ScottContinuous f) (x : A) :
+    (hf : UpperScottContinuous f) (x : A) :
     f x = ⨆ a ∈ {a | WayBelow a x}, f a := by
   let s := {a | WayBelow a x}
   have hne : s.Nonempty := ⟨⊥, interior_maximal (t := univ) (fun _ _ => bot_le)
@@ -467,9 +467,10 @@ that the topology of `[D → D]` is its Scott topology (Theorem 3.3), so the ord
 carries the same information. -/
 theorem exists_orderIso_scottContinuous_self (D₀ : Type u) [CompleteLattice D₀]
     (h₀ : IsContinuousLattice D₀) :
-    ∃ (D : Type u) (_ : CompleteLattice D) (_ : D ≃o {f : D → D // ScottContinuous f})
+    ∃ (D : Type u) (_ : CompleteLattice D) (_ : D ≃o {f : D → D // UpperScottContinuous f})
       (e : D₀ → D) (p : D → D₀),
-      IsContinuousLattice D ∧ ScottContinuous e ∧ ScottContinuous p ∧ p ∘ e = id ∧ e ∘ p ≤ id := by
+      IsContinuousLattice D ∧ UpperScottContinuous e ∧ UpperScottContinuous p ∧
+      p ∘ e = id ∧ e ∘ p ≤ id :=by
   exact ⟨Limit D₀, limitLattice, limitIso, incl 0, coord 0, limit_continuous h₀,
     scott (incl 0), scott (coord 0), funext (proj_incl 0), incl_proj_le 0⟩
 

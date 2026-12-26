@@ -42,6 +42,7 @@ public import Mathlib.RingTheory.WittVector.Identities
 public import Mathlib.RingTheory.WittVector.Domain
 public import Mathlib.NumberTheory.Basic
 public import Mathlib.Tactic.Ring
+import Mathlib.FieldTheory.Finite.Basic
 
 /-!
 # Witt vectors: ghost components, Frobenius, and coefficient bounds
@@ -104,7 +105,6 @@ private theorem ghost_succ_sub_mem (σ : R →+* R)
   exact Ideal.add_mem _ (Ideal.sum_mem _ hterm)
     (Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _))
 
-omit [Fact p.Prime] in
 /-- If the Witt vectors `x` and `y` over a commutative ring `R` have the same coefficients
 of index `i < n`, then for every `m` the partial ghost sums
 `∑ i ∈ Finset.range n, p ^ i * coeff i ^ p ^ (m - i)` of `x` and `y` are equal. -/

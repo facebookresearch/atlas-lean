@@ -388,7 +388,7 @@ theorem candidates_ratCast :
     (Q.ratCast K).candidates = Q.candidates.map (fun q : ℚ => (q : K)) := by
   simp only [candidates, List.map_cons, Rat.cast_zero, List.map_filterMap]
   congr 1
-  apply List.filterMap_congr
+  apply List.filterMap_congr rfl
   intro i _
   simp only [ratCast, Rat.cast_pos, Rat.cast_le]
   split <;> simp [Rat.cast_div]

@@ -34,7 +34,8 @@ private lemma fp_eq {A : Type*} [Monoid A] (a : A) (n : ℕ) : fp a n=a^n := by
     | succ n =>
       rw [fp,ih _ (by omega)]; split <;> rename_i hp
       · rw [←pow_add]; congr 1; omega
-      · rw [←pow_add,←pow_succ]; congr 1; omega
+      · dsimp only
+        rw [←pow_add,←pow_succ]; congr 1; omega
 private def seg (N o : ℕ) : ℕ → ZMod N
   | 0 => 1
   | k+1 => seg N o k*((o+k+1:ℕ):ZMod N)

@@ -168,13 +168,13 @@ section instances
 
 private instance : IsDomain ↥(TRng F t) := Subalgebra.isDomain _
 
-private def TRngEquiv (ht : Transcendental ℂ t) : (↥F)[X] ≃ₐ[↥F] ↥(TRng F t) :=
-  Polynomial.algEquivOfTranscendental ↥F t
-    (ht.restrictScalars (FaithfulSMul.algebraMap_injective ↥F ℂ))
+private def TRngEquiv (ht : Transcendental ℂ t) : (↥F)[X] ≃+* ↥(TRng F t) :=
+  (Polynomial.algEquivOfTranscendental ↥F t
+    (ht.restrictScalars (FaithfulSMul.algebraMap_injective ↥F ℂ))).toRingEquiv
 
 private theorem isPrincipalIdealRing_TRng (ht : Transcendental ℂ t) :
     IsPrincipalIdealRing ↥(TRng F t) :=
-  IsPrincipalIdealRing.of_surjective (TRngEquiv F t ht).toRingEquiv.toRingHom
+  IsPrincipalIdealRing.of_surjective (TRngEquiv F t ht).toRingHom
     (TRngEquiv F t ht).surjective
 
 private theorem finiteDimensional_KFldT (hSfin : S.Finite)

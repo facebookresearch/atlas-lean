@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import MathlibExt.Analysis.Approximation.ChebyshevSeries
 
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.RealDeriv

@@ -85,7 +85,8 @@ private theorem stoppedValue_ae_eq_terminal {Ω : Type*} [MeasurableSpace Ω]
     simpa only [ρ, stoppedValue, ← WithTop.coe_min, WithTop.untopA, WithTop.untopD_coe,
       min_eq_left hrn] using
       (tendsto_roundUp (r ω)).min (tendsto_const_nhds (x := n))
-  have hint := ((hM.integrable n).uniformIntegrable_condExp hm).memLp_of_ae_tendsto hlim
+  have hint :=
+    ((hM.integrable n).uniformIntegrable_condExp hm).memLp_of_ae_tendsto hlim one_ne_zero
   have hmeas := (measurable_stoppedValue
     (hM.stronglyAdapted.isStronglyProgressive_of_continuous hcont) hτ).stronglyMeasurable
   have hsub : hτ.measurableSpace ≤ ⨅ k, m k :=

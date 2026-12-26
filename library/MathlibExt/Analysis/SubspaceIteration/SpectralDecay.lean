@@ -67,7 +67,10 @@ theorem tendsto_scaled_pow_of_mem_maxGenEigenspace {E : Type*} [instNorm : Norme
     rw [← heq, norm_mul] at hlt
     change ‖z‖ < 1
     exact (mul_lt_mul_iff_right₀ (norm_pos_iff.mpr hτ)).mp (by simpa only [mul_one] using hlt)
-  have hρ : spectralRadius ℂ (e g) < 1 := spectrum.spectralRadius_lt_of_forall_lt _ hspec
+  have hρ : spectralRadius ℂ (e g) < 1 :=
+    spectrum.spectralRadius_lt_of_forall_lt _ fun z hz => by
+      rw [eNorm_eq_nnNorm, ENNReal.coe_lt_coe]
+      exact hspec z hz
   have hp := (summable_of_spectralRadius_lt_one (e g) hρ).tendsto_atTop_zero
   have happ : Continuous (fun L : S →L[ℂ] S ↦ ((L y : S) : E)) := by fun_prop
   have hlim := (happ.tendsto 0).comp hp

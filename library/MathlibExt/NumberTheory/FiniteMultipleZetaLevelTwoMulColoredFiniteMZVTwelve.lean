@@ -55,7 +55,7 @@ private lemma bernoulli_coeff_integral (p n : ℕ) [Fact p.Prime] (hn : n + 1 < 
   · apply (Rat.padicValuation p).integer.mul_mem
     · by_cases h : n - i = 1
       · rw [h, _root_.bernoulli_one]
-        change Rat.padicValuation p (-1 / 2 : ℚ) ≤ 1
+        change Rat.padicValuation p (-(2 : ℚ)⁻¹) ≤ 1
         rw [Rat.padicValuation_le_one_iff]
         norm_num
         exact Nat.not_dvd_of_pos_of_lt (by decide) (by omega)

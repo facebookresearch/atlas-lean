@@ -235,7 +235,7 @@ theorem contDiffOn_one_iff_lineDeriv_single {f : (Fin n → ℝ) → F} {U : Set
       exact ((h i).1 y hy).hasLineDerivAt
     have hLc : ContinuousOn L U := by
       refine continuousOn_finsetSum _ fun i _ => ?_
-      exact (ContinuousLinearMap.smulRightL ℝ (Fin n → ℝ) F
+      exact (StrongDual.smulRightL ℝ (Fin n → ℝ) F
         (ContinuousLinearMap.proj (R := ℝ) i)).continuous.comp_continuousOn
           (h i).2
     rw [← zero_add 1, contDiffOn_succ_iff_fderiv_of_isOpen hU]

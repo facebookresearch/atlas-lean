@@ -12,6 +12,13 @@ public import CSLibExt.Logics.TreeAutomata
 import Cslib.Foundations.Data.OmegaSequence.Init
 import Mathlib.Data.List.Infix
 import Mathlib.Order.BooleanAlgebra.Set
+import Mathlib.Data.Finite.Prod
+import Mathlib.Data.Finite.Set
+import Mathlib.Data.Fintype.Basic
+import Mathlib.Order.Filter.Finite
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Muller, Rabin and Streett tree automata recognize the same sets
@@ -172,8 +179,9 @@ private theorem rounds_iff (Q : Type*) [Finite Q] (S : Set Q) (x : ℕ → Q)
       | succ n hn ih =>
         rw [hstep n, roundStep, ite_eq_right (hN n (by omega))]
         exact Or.inl ih
+    have hS : S.Finite := Set.toFinite S
     have hfull : ∀ᶠ n in atTop, a n = S :=
-      ((Set.toFinite S).eventually_all.mpr hmem).mono fun n hn =>
+      (hS.eventually_all.mpr hmem).mono fun n hn =>
         Set.Subset.antisymm (ha n) hn
     obtain ⟨n, hn, hnot⟩ := (hfull.and (not_frequently.mp hr)).exists
     exact hnot hn
@@ -351,26 +359,28 @@ private theorem monitorStreett_language (Q A : Type*) [Finite Q] [Finite A]
       augmented_trans Q A M t ρ hr⟩, ?_⟩
     exact (monitor_streett_success Q A M (augmented Q ρ) (augmented_child Q ρ)).mpr hs
 
+universe w
+
 private theorem muller_rabin (Q A : Type*) [Finite Q] [Finite A]
     (M : MullerTreeAutomaton Q A) :
-    ∃ (Q' : Type*) (_ : Finite Q') (R : RabinTreeAutomaton Q' A),
+    ∃ (Q' : Type w) (_ : Finite Q') (R : RabinTreeAutomaton Q' A),
       R.language = M.language := by
   classical
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin Q
-  refine ⟨ULift (Fin n) × Memory (ULift (Fin n)), inferInstance,
-    monitorRabin (ULift (Fin n)) A (reindexMuller Q (ULift (Fin n)) A
-      (e.trans Equiv.ulift.symm) M), ?_⟩
+  let Q' := ULift.{w} (Fin n)
+  refine ⟨Q' × Memory Q', inferInstance,
+    monitorRabin Q' A (reindexMuller Q Q' A (e.trans Equiv.ulift.symm) M), ?_⟩
   exact (monitorRabin_language _ A _).trans (reindexMuller_language Q _ A _ M)
 
 private theorem muller_streett (Q A : Type*) [Finite Q] [Finite A]
     (M : MullerTreeAutomaton Q A) :
-    ∃ (Q' : Type*) (_ : Finite Q') (S : StreettTreeAutomaton Q' A),
+    ∃ (Q' : Type w) (_ : Finite Q') (S : StreettTreeAutomaton Q' A),
       S.language = M.language := by
   classical
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin Q
-  refine ⟨ULift (Fin n) × Memory (ULift (Fin n)), inferInstance,
-    monitorStreett (ULift (Fin n)) A (reindexMuller Q (ULift (Fin n)) A
-      (e.trans Equiv.ulift.symm) M), ?_⟩
+  let Q' := ULift.{w} (Fin n)
+  refine ⟨Q' × Memory Q', inferInstance,
+    monitorStreett Q' A (reindexMuller Q Q' A (e.trans Equiv.ulift.symm) M), ?_⟩
   exact (monitorStreett_language _ A _).trans (reindexMuller_language Q _ A _ M)
 
 private theorem chain_f_mono (Q A : Type*) [Finite Q] [Finite A]
@@ -415,7 +425,7 @@ private theorem cell_odd (Q A : Type*) [Finite Q] [Finite A]
     (P : ParityTreeAutomaton Q A) (k : ℕ) (hk : k < P.n) :
     P.parityCell (2 * k + 1) =
       P.E ⟨k, hk⟩ \ (if _h : k = 0 then ∅ else P.F ⟨k - 1, by omega⟩) := by
-  have hn : k ≠ P.n := by omega
+  have hn : 2 * k ≠ 2 * P.n := by omega
   simp [ParityTreeAutomaton.parityCell, hn, hk]
 
 private theorem lower_cell_subset (Q A : Type*) [Finite Q] [Finite A]

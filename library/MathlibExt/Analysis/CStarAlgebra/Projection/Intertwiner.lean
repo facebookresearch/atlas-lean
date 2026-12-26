@@ -75,7 +75,7 @@ theorem norm_intertwiner_le_one (p : StarProjection A) (v : A)
     (hp : (p : A) = star v * v) : ‖v‖ ≤ 1 := by
   have hnorm : ‖v‖ * ‖v‖ ≤ 1 := by
     rw [← CStarRing.norm_star_mul_self, ← hp]
-    exact IsStarProjection.norm_le (p : A) p.property
+    exact IsStarProjection.norm_le p.property
   nlinarith [norm_nonneg v]
 
 /-- **Difference bound for adjoint products.** Let `A` be a nonunital complex C*-algebra. For `x,y ∈ A`,

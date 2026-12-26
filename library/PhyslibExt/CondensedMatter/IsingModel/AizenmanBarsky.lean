@@ -270,7 +270,7 @@ lemma deriv_magnetization_beta_eq (β h : ℝ) (o : V) :
   apply Finset.sum_congr rfl
   intro e _
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [cov3sym_mk]; rfl
 
 /-! ## D. The GHS-type bound -/

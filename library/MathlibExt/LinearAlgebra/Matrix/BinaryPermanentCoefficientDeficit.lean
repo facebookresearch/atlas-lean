@@ -68,11 +68,12 @@ private lemma coeff_eq (a b : N k l → R) :
   rw [Finset.prod_add (fun i ↦ C (a i) * X (0 : Fin 2)) (fun i ↦ C (b i) * X 1), coeff_sum,
     powerset_univ]
   simp_rw [singleprod, monomial_mul_monomial, coeff_monomial]
-  have expEq (s : Finset (N k l)) : expn s.card sᶜ.card = expn k l ↔ s.card = k := by
+  have expEq (s : Finset (N k l)) : expn k l = expn s.card sᶜ.card ↔ s.card = k := by
+    rw [eq_comm]
     constructor
     · intro e; simpa [expn] using congrArg (fun x : Fin 2 →₀ ℕ ↦ x 0) e
     · intro e; rw [show sᶜ.card = l by rw [card_compl, e, Fintype.card_fin]; omega, e]
-  change (∑ s, if expn s.card sᶜ.card = expn k l then wt a s * wt b sᶜ else 0) = _
+  change (∑ s, if expn k l = expn s.card sᶜ.card then wt a s * wt b sᶜ else 0) = _
   simp_rw [expEq]; rw [← sum_filter]; exact sum_subtype _ (by simp) _
 
 private abbrev Idx (k l : ℕ) := Part k l × Perm (Fin k) × Perm (Fin l)

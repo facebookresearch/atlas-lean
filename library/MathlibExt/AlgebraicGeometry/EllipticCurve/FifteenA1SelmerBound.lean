@@ -36,6 +36,7 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.Data.Rat.Defs
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 @[expose] public section

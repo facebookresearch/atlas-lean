@@ -835,7 +835,7 @@ private theorem positive_image {d : ℕ} (μ : Measure (Space d)) [IsProbability
   have hL : (∫ x, ‖f x‖ ^ 2) ≤ volume.real U := by
     rw [← integral_indicator_one hU.measurableSet]
     refine integral_mono ((memLp_two_iff_integrable_sq_norm f.continuous.aestronglyMeasurable).mp
-      (f.memLp 2 volume)) ?_ ?_
+      (f.memLp 2 (by norm_num) volume)) ?_ ?_
     · apply (integrable_indicator_iff hU.measurableSet).mpr
       exact integrableOn_const (C := (1 : ℝ)) hfin
     intro x

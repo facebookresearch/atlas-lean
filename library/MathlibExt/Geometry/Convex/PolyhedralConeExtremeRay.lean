@@ -57,7 +57,8 @@ private theorem submatrix_mulVec_apply (A : Matrix ι D ℝ) (p : ι → Prop) (
 /-- Rank–nullity for the linear map of a matrix. -/
 private theorem rank_add_finrank_ker {κ : Type*} (B : Matrix κ D ℝ) :
     B.rank + finrank ℝ (LinearMap.ker B.mulVecLin) = Fintype.card D := by
-  rw [Matrix.rank, LinearMap.finrank_range_add_finrank_ker, Module.finrank_fintype_fun_eq_card]
+  rw [← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_add_finrank_ker,
+    Module.finrank_fintype_fun_eq_card]
 
 /-- **Rank criterion for extreme rays of a pointed polyhedral cone.** Let `A` be a real matrix with
 finitely many rows, indexed by `ι`, and columns indexed by `D`, and let

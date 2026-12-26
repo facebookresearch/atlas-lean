@@ -428,7 +428,7 @@ private theorem escape_conjugate (r a c : ℝ) (x : ℝ × ℝ) (hx : x ∈ posi
       _ = _ := by ring
   have hrad : spectralRadius ℂ L = ‖z‖₊ := by
     rw [spectralRadius_eq_of_unital, spectrum.scalar_eq]
-    simp
+    simp [eNorm_eq_nnNorm]
   obtain ⟨ε, hε, hescape⟩ :=
     MathlibExt.Analysis.PDE.SemilinearFlow.Instability.exists_escape_of_spectralRadius_eq
       (G := G) (x₀ := 0) (L := L) (ν := z) (v := (1 : ℂ))

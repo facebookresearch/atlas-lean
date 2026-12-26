@@ -31,7 +31,7 @@ private theorem marked_hep : ({z} : Set Z).HasHomotopyExtensionProperty.{0, 0} :
   let r : C(I × S, Y) := f.comp ⟨fun t ↦ Sum.inr t.2, continuous_inr.comp continuous_snd⟩
   let k : C((I × Unit) ⊕ (I × S), Y) := ⟨Sum.elim l r, continuous_sum_dom.mpr
     ⟨l.continuous, r.continuous⟩⟩
-  refine ⟨k.comp (ofClass Homeomorph.prodSumDistrib), ?_, ?_⟩
+  refine ⟨k.comp ⟨Homeomorph.prodSumDistrib, Homeomorph.prodSumDistrib.continuous⟩, ?_, ?_⟩
   · rintro (⟨⟩ | w); exact h₀ ⟨z, rfl⟩; rfl
   · rintro t ⟨w, hw⟩; obtain rfl : w = z := hw; rfl
 

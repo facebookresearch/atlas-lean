@@ -10,6 +10,7 @@ module
 
 import Mathlib.LinearAlgebra.Vandermonde
 import MathlibExt.Analysis.Complex.ConfluentDeterminantLimit
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 open Complex Finset Filter Topology
 open scoped Nat

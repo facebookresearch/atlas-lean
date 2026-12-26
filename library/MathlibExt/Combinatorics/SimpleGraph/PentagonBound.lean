@@ -338,8 +338,7 @@ private theorem card_pentagonSubgraph [Fintype (PentagonSubgraph G)] :
     Fintype.card (PentagonSubgraph G) = G.copyCount Pentagon := by
   classical
   unfold copyCount
-  apply Fintype.card_of_subtype
-  simp
+  simp only [← Nat.card_eq_fintype_card]
 
 private theorem copy_count_le :
     G.copyCount Pentagon * 10 ≤ #{x : Fin 5 → V | (pattern G x).cycle} := by

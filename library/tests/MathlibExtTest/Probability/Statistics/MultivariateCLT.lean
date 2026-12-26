@@ -41,7 +41,7 @@ example {Ω Ω' : Type*} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpace Ω'}
     TendstoInDistribution (fun (n : ℕ) ω ↦ (√n)⁻¹ * (∑ k ∈ range n, X k ω - n * P[X 0]))
       atTop Y (fun _ ↦ P) P' := by
   simpa [smul_eq_mul, nsmul_eq_mul] using
-    tendstoInDistribution_inv_sqrt_smul_sum_sub hY hYlaw hX hindep hident
+    tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner hY hYlaw hX hindep hident
 
 /-! ### Degenerate case: a constant sequence converges to `0` -/
 
@@ -53,7 +53,7 @@ example (c : EuclideanSpace ℝ (Fin 2)) :
           n • ∫ _, c ∂(Measure.infinitePi fun _ : ℕ ↦ gaussianReal 0 1)))
       atTop (fun _ : Unit ↦ (0 : EuclideanSpace ℝ (Fin 2)))
       (fun _ ↦ Measure.infinitePi fun _ : ℕ ↦ gaussianReal 0 1) (Measure.dirac ()) := by
-  refine tendstoInDistribution_inv_sqrt_smul_sum_sub (X := fun _ _ ↦ c) aemeasurable_const
+  refine tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner (X := fun _ _ ↦ c) aemeasurable_const
     (fun t ↦ ⟨aemeasurable_const, ?_⟩) (memLp_const c)
     (iIndepFun_infinitePi (X := fun _ (_ : ℝ) ↦ c) fun _ ↦ measurable_const)
     fun _ ↦ IdentDistrib.refl aemeasurable_const
@@ -74,7 +74,7 @@ example {Ω Ω' : Type*} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpace Ω'}
     TendstoInDistribution
       (fun (n : ℕ) ω ↦ (√n)⁻¹ • (∑ k ∈ range n, X k ω - n • ∫ ω, X 0 ω ∂P))
       atTop Y (fun _ ↦ P) P' :=
-  tendstoInDistribution_inv_sqrt_smul_sum_sub hY hYlaw hX hindep hident
+  tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner hY hYlaw hX hindep hident
 
 /-- The mean form, in dimension `1`, for i.i.d. `N(0, 1)` block summaries: the limit has
 covariance `1` in the `1` direction. -/

@@ -164,7 +164,7 @@ private lemma ent_map_le {α β : Type*} (p : Dist α) (f : α → β) : ent (p.
 private lemma map_congr {α β : Type*} (p : Dist α) {f g : α → β}
     (h : ∀ x, p.weights x ≠ 0 → f x = g x) : p.map f = p.map g := by
   apply StdSimplex.ext
-  exact Finsupp.mapDomain_congr (fun x hx => h x (Finsupp.mem_support_iff.mp hx))
+  exact Finsupp.mapDomain_congr rfl (fun x hx => h x (Finsupp.mem_support_iff.mp hx))
 
 private lemma ent_map_eq {α β : Type*} (p : Dist α) (f : α → β) (g : β → α)
     (h : ∀ x, p.weights x ≠ 0 → g (f x) = x) : ent (p.map f) = ent p := by
@@ -695,7 +695,7 @@ private lemma dist_single {G : Type*} [AddCommGroup G] (p : Dist G) (a : G) : di
     by_cases hy : a = y
     · subst y
       simp [eq_comm, Finsupp.mem_support_iff]
-    · simp [hy]
+    · simp [hy, Ne.symm hy]
   unfold dist diff
   rw [hp, StdSimplex.map_map, ent_single,
     ent_map_inj p (fun x => x - a) (sub_left_injective)]

@@ -46,7 +46,7 @@ variable {K : Type*} [Field K] [NumberField K] {O : Subalgebra ℤ K}
 /-- The conductor of an order contains a nonzero element of the order. -/
 private theorem exists_ne_zero_mem_conductor (hO : NumberField.IsOrder K O) :
     ∃ z : O, z ≠ 0 ∧ z ∈ ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-      (Subalgebra.inclusion hO.le_integralClosure) := by
+      (Subalgebra.inclusion hO.le_integralClosure).toRingHom := by
   have : Module.Finite ℤ (integralClosure ℤ K) :=
     inferInstanceAs (Module.Finite ℤ (NumberField.RingOfIntegers K))
   have := hO.isLocalization
@@ -327,12 +327,12 @@ theorem exists_eq_spanSingleton_mul_prod_of_finrank_eq_two [IsFractionRing O K]
       (∀ p ∈ s, p.IsPrime ∧ IsUnit (p : FractionalIdeal O⁰ K) ∧
         (Nat.card (O ⧸ p)).Prime ∧ ¬ Nat.card (O ⧸ p) ∣ M ∧
         p ⊔ ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-          (Subalgebra.inclusion hO.le_integralClosure) = ⊤) ∧
+          (Subalgebra.inclusion hO.le_integralClosure).toRingHom = ⊤) ∧
       (I : FractionalIdeal O⁰ K) =
         FractionalIdeal.spanSingleton O⁰ x * ((s.prod : Ideal O) : FractionalIdeal O⁰ K) := by
   classical
   set c := ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-    (Subalgebra.inclusion hO.le_integralClosure) with hc
+    (Subalgebra.inclusion hO.le_integralClosure).toRingHom with hc
   obtain ⟨z, hz0, hzc⟩ := exists_ne_zero_mem_conductor hO
   have hM0 : (M : O) ≠ 0 := by
     intro h

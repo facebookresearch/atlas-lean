@@ -93,7 +93,8 @@ private theorem emission_mass (b : Bool) (j z : Fin 4) : (emission b j z).toReal
       (if rightRead j = z then 1 - leftChance b j else 0) := by
   unfold emission
   rw [PMF.ofFintype_apply, ENNReal.toReal_ofReal (StdSimplex.weights_nonneg _)]
-  by_cases hz : rightRead j = z <;> simp [StdSimplex.weights_duple, Finsupp.single_apply, hz]
+  by_cases hz : rightRead j = z <;>
+    simp [StdSimplex.weights_duple, Finsupp.single_apply, hz, eq_comm]
 
 -- Both normalized kernels have exactly the same support on each of the four actual paths.
 private theorem compatible (b : Bool) (j z : Fin 4) :

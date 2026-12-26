@@ -124,7 +124,7 @@ private lemma replacement_path {V : Type*} [DecidableEq V] {G : SimpleGraph V}
     have hd : ∀ e ∈ S, d e = 0 := by
       intro e he
       induction e using Sym2.inductionOn with
-      | hf x y =>
+      | mk x y =>
         have hxy : K.Adj x y := ⟨he, (G.mem_edgeSet.mp (hSG _ he)).ne⟩
         have heq : K.Reachable u x ↔ K.Reachable u y :=
           ⟨fun h => h.trans hxy.reachable, fun h => h.trans hxy.symm.reachable⟩

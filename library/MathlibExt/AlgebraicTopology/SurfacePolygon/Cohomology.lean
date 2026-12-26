@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
+public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import MathlibExt.AlgebraicTopology.SurfacePolygon.Model
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases

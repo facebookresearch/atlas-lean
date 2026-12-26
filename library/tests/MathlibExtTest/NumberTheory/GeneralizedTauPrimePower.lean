@@ -55,7 +55,7 @@ private theorem trunc_pentagonal : trunc 7 (pentagonalSeries ℤ) =
   by_cases h : m < 7
   · interval_cases m <;> norm_num [c₀, c₁, c₂, c₅, cz]
   · have hm (i : ℕ) (hi : i < 7) : m ≠ i := by omega
-    simp [h, hm 0 (by decide), (hm 1 (by decide)).symm, hm 2 (by decide), hm 5 (by decide)]
+    simp [h, hm 0 (by decide), hm 1 (by decide), hm 2 (by decide), hm 5 (by decide)]
 
 -- Compute tau over the integers by powering a low-degree polynomial, without Frobenius.
 private theorem tau_low_degree (k m : ℕ) (hm : m < 7) :

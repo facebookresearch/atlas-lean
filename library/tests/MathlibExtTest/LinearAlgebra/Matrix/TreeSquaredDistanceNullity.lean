@@ -100,7 +100,7 @@ private theorem pathFive_sqDist_rank : pathFiveSqDist.rank = 3 := by
 private theorem pathFive_sqDist_nullity :
     Module.finrank ℚ (LinearMap.ker pathFiveSqDist.mulVecLin) = 2 := by
   have h := pathFiveSqDist.mulVecLin.finrank_range_add_finrank_ker
-  rw [← Matrix.rank, pathFive_sqDist_rank, Module.finrank_fintype_fun_eq_card,
+  rw [Matrix.finrank_range_mulVecLin, pathFive_sqDist_rank, Module.finrank_fintype_fun_eq_card,
     Fintype.card_fin] at h
   omega
 

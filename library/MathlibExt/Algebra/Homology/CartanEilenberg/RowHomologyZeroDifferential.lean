@@ -63,7 +63,7 @@ noncomputable def rowHomologyZeroCoordinateMap (a : ℕ) :
     (P.rowHomologyZeroCoforkIsColimit (a + 1))
     ((P.termResolution 0).complex.d (a + 1) a ≫
       P.rowHomologyZeroProjection a)
-    condition).1
+    condition).val
 
 /-- The explicit quotient projections characterize the descended coordinate
 map. -/

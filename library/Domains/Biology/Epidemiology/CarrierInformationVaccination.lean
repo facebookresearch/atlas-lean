@@ -485,8 +485,8 @@ theorem R0_eq (hβ : 0 ≤ p.β) (hε : 0 ≤ p.ε) (hμ : 0 ≤ p.μ) (hσ : 0 
   rw [NextGenerationMatrix.R0, newInfectionMatrix_mul_inv h₁.ne' h₂.ne', spectralRadius,
     quasispectrum_eq_spectrum_union_zero, hspec, Set.union_singleton,
     Set.insert_eq_of_mem (by simp), iSup_insert, iSup_singleton]
-  simp only [nnNorm_zero, ENNReal.coe_zero, zero_le, sup_of_le_left]
-  rw [ENNReal.coe_toReal, coe_nnNorm, Complex.norm_real, Real.norm_of_nonneg hr0]
+  rw [eNorm_zero, max_eq_left zero_le, eNorm_eq_nnNorm, ENNReal.coe_toReal, coe_nnNorm,
+    Complex.norm_real, Real.norm_of_nonneg hr0]
 
 -- `F - V` is Hurwitz iff `R₀ < 1` (the next-generation threshold), for `β, ε, μ, σ ≥ 0`,
 -- `μ + ν₀ > 0`, `σ + δ + μ > 0` and `ρ + μ + d > 0`.

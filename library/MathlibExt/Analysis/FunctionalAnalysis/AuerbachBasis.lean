@@ -275,10 +275,5 @@ theorem exists_auerbach_basis_biorthogonal [FiniteDimensional 𝕜 E] :
   intro i j
   change (b.repr (b j)) i = if i = j then 1 else 0
   rw [Module.Basis.repr_self, Finsupp.single_apply]
-  by_cases h : i = j
-  · subst j
-    rfl
-  · have hji : j ≠ i := fun hij => h (Eq.symm hij)
-    rw [ite_eq_right h, ite_eq_right hji]
 
 end MathlibExt.Analysis.FunctionalAnalysis.AuerbachBasis

@@ -73,7 +73,7 @@ private noncomputable def singletonEquiv {K : Type*} [Field K] {ι : Type*}
     right_inv := fun x => by rfl
     map_mul' := fun _ _ => by rfl
     map_add' := fun _ _ => by rfl
-    commutes' := fun _ => by rfl }
+    map_smul' := fun _ _ => rfl }
 
 /-- A surjective algebra map from a finite product of fields to a field factors
 through exactly one coordinate. -/

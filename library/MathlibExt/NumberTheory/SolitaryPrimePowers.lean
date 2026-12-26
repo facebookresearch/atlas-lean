@@ -13,6 +13,7 @@ import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Prime powers are solitary

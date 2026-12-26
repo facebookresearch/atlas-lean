@@ -295,7 +295,7 @@ theorem tendstoInDistribution_sqrt_mean_of_clusterEE :
       gaussianReal_const_mul HasLaw.id t
     have hnn : ((NNReal.mk (t ^ 2) (sq_nonneg t)) * 1) =
         (t * t).toNNReal := by
-      refine Subtype.ext ?_
+      refine NNReal.eq ?_
       simp only [mul_one, pow_two]
       exact (Real.coe_toNNReal _ (mul_self_nonneg t)).symm
     rwa [mul_zero, hnn] at h

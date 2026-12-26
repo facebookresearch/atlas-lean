@@ -141,7 +141,7 @@ lemma isSpinMonomial_spin (x : V) : IsSpinMonomial (fun s => spin s x) := by
 omit [DecidableEq V] in
 lemma isSpinMonomial_bond (e : Sym2 V) : IsSpinMonomial (fun s => bond s e) := by
   induction e with
-  | h a b =>
+  | mk a b =>
     have : (fun s : ConfigSpace V => bond s s(a, b))
         = (fun s => (fun s => spin s a) s * (fun s => spin s b) s) := by
       funext s; rw [bond_mk]

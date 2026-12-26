@@ -126,7 +126,7 @@ private theorem changeNumber_not {V : Type} [Fintype V] (G : SimpleGraph V) (σ 
   congr 1
   refine filter_congr fun e _ => ?_
   induction e using Sym2.ind with
-  | h u v => simp [Changed]
+  | mk u v => simp [Changed]
 
 /-- **Exchanging the two states keeps the parsimony score.** For a graph $G$ on a finite set of
 vertices $V$, a placement $\ell : X \to V$ of a set of taxa $X$ at vertices and a binary character

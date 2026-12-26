@@ -133,7 +133,9 @@ theorem firstRow_eq (ys : List α) :
         gotohContGapY_nil_left, gapRunCost]
       rfl
   | cons b ys ih =>
-      rw [firstRow, ih, List.tails_cons, List.map_cons, headD_map_tails]
+      rw [firstRow, ih, List.tails_cons, List.map_cons]
+      dsimp only
+      rw [headD_map_tails]
       congr 1
       simp only [cellSpec, gotohContNone_nil_left, gotohContGapX_nil_left,
         gotohContGapY_nil_left, List.length_cons]
@@ -161,7 +163,9 @@ theorem nextRow_eq (a : α) (xs ys : List α) :
       simp [gapCost, add_comm]
   | cons b ys ih =>
       rw [List.tails_cons, List.map_cons, List.map_cons, nextRow, List.tail_cons, ih,
-        List.headD_cons, headD_map_tails, headD_map_tails]
+        List.headD_cons]
+      dsimp only
+      rw [headD_map_tails, headD_map_tails]
       congr 1
       simp only [step, cellSpec]
       rw [gotohContNone_eq, gotohContGapX_eq, gotohContGapY_eq]

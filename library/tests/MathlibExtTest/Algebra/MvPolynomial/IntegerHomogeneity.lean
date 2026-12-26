@@ -149,7 +149,7 @@ theorem finiteCharBoundary :
     simp only [map_sub, map_pow, eval_X, f2Square, sub_self]
   · intro h
     have hc := h.coeff_eq_zero (d := Finsupp.single () 2) (by simp)
-    rw [coeff_sub, X_pow_eq_monomial] at hc
+    rw [MvPolynomial.coeff_sub, X_pow_eq_monomial] at hc
     norm_num [X, coeff_monomial] at hc
 
 /-- Characteristic zero alone does not prevent a polynomial from vanishing
@@ -168,7 +168,7 @@ theorem zeroDivisorBoundary :
     · simp [f2Square]
   · intro h
     have hc := h.coeff_eq_zero (d := Finsupp.single () 2) (by simp)
-    rw [coeff_C_mul, coeff_sub, X_pow_eq_monomial] at hc
+    rw [coeff_C_mul, MvPolynomial.coeff_sub, X_pow_eq_monomial] at hc
     norm_num [X, coeff_monomial] at hc
 
 /-- Explicit characteristic-zero and zero-divisor witnesses in the product. -/

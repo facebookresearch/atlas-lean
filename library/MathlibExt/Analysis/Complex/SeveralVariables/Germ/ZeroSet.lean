@@ -286,10 +286,10 @@ theorem vanishesOn_comapEquiv_iff (A : (Fin n → ℂ) ≃L[ℂ] (Fin n → ℂ)
 theorem eventually_mem_zeroSet_map_iff (A : (Fin n → ℂ) ≃L[ℂ] (Fin n → ℂ))
     (I : Ideal (holomorphicGerms n)) :
     ∀ᶠ z in 𝓝 (0 : Fin n → ℂ),
-      z ∈ zeroSet (I.map (comapEquiv A)) ↔ A z ∈ zeroSet I := by
+      z ∈ zeroSet (I.map (comapEquiv A).toRingHom) ↔ A z ∈ zeroSet I := by
   classical
-  have hspan : Ideal.span (((generators I).image (comapEquiv A) : Finset _) :
-      Set (holomorphicGerms n)) = I.map (comapEquiv A) := by
+  have hspan : Ideal.span (((generators I).image (comapEquiv A).toRingHom : Finset _) :
+      Set (holomorphicGerms n)) = I.map (comapEquiv A).toRingHom := by
     rw [Finset.coe_image, ← Ideal.map_span, span_generators]
   have hrep : ∀ g ∈ generators I, ∀ᶠ z in 𝓝 (0 : Fin n → ℂ),
       analyticRep (comapEquiv A g) z = analyticRep g (A z) :=
@@ -304,7 +304,7 @@ theorem eventually_mem_zeroSet_map_iff (A : (Fin n → ℂ) ≃L[ℂ] (Fin n →
 vanishes on the zero set of the transformed ideal. -/
 theorem vanishesOn_comapEquiv_zeroSet_map_iff (A : (Fin n → ℂ) ≃L[ℂ] (Fin n → ℂ))
     (I : Ideal (holomorphicGerms n)) (g : holomorphicGerms n) :
-    VanishesOn (comapEquiv A g) (zeroSet (I.map (comapEquiv A))) ↔ VanishesOn g (zeroSet I) := by
+    VanishesOn (comapEquiv A g) (zeroSet (I.map (comapEquiv A).toRingHom)) ↔ VanishesOn g (zeroSet I) := by
   rw [← vanishesOn_comapEquiv_iff A g (zeroSet I)]
   have h := eventually_mem_zeroSet_map_iff A I
   exact ⟨fun hv => hv.mono (h.mono fun z hz hzA => hz.2 hzA),

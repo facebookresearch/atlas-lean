@@ -69,8 +69,8 @@ private lemma weightsFace (p : D 1) (j : Fin 3) (i : Fin 3) :
     (StdSimplex.map (δ j) p).weights i =
       (if j.succAbove 0 = i then p.weights 0 else 0) +
         (if j.succAbove 1 = i then p.weights 1 else 0) := by
-  simp [StdSimplex.weights_map,Finsupp.mapDomain_fintype,Fin.sum_univ_two,Finsupp.single_apply,
-    SimplexCategory.δ_apply]
+  simp [StdSimplex.weights_map, Finsupp.mapDomain_fintype, Fin.sum_univ_two, Finsupp.single_apply,
+    SimplexCategory.δ_apply, eq_comm]
 
 private lemma face_tri (p : D 1) :
     flat (StdSimplex.map (δ (2 : Fin 3)) p) = first (StdSimplex.homeomorphI p) ∧

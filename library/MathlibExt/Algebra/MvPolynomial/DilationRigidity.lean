@@ -61,7 +61,7 @@ private theorem coeff_bind₁_C_mul_X_aux {σ R : Type*} [CommSemiring R]
     ring
   conv_lhs => rw [Q.as_sum, map_sum, coeff_sum]
   simp_rw [key, coeff_monomial]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   split_ifs with hm
   · rfl
   · rw [notMem_support_iff.1 hm, mul_zero]
@@ -186,9 +186,9 @@ public theorem exists_eq_C_mul_X_add_X_pow_of_totalDegree_le_of_forall_eval_eq_p
     ext m
     rw [coeff_monomial]
     split_ifs with hm
-    · rw [← hm, hc]
+    · rw [hm, hc]
     · by_contra hq
-      exact hm (hcoef m hq).symm
+      exact hm (hcoef m hq)
   refine ⟨c, ?_⟩
   rw [hPQ, hQ, map_mul, bind₁_C_right, map_pow, bind₁_X_right]
   rfl

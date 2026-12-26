@@ -194,7 +194,7 @@ theorem kouMarkowskyBerman_two_approx [Fintype V] {G : SimpleGraph V} (hG : G.Co
   have hpe : ∀ e ∈ T.edgeFinset, ∑ x ∈ pe e, w x ≤ d.edgeCost (e.map Subtype.val) := by
     intro e he
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       have h : T.Adj a b := mem_edgeFinset.mp he
       have hpath : pe s(a, b) ⊆ (P a b h).edges.toFinset := by
         intro x hx
@@ -224,7 +224,7 @@ theorem kouMarkowskyBerman_two_approx [Fintype V] {G : SimpleGraph V} (hG : G.Co
     _ ≤ 2 * ∑ e ∈ U.edgeFinset, w (e.map Subtype.val) := by
       gcongr with e he
       induction e using Sym2.ind with
-      | h x y =>
+      | mk x y =>
         rw [Sym2.map_mk, Costs.edgeCost_mk]
         exact shortestPathCosts_le_of_adj w (hUG x y (mem_edgeFinset.mp he))
 

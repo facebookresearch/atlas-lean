@@ -24,6 +24,7 @@ import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # Limits of bounded analytic functions along rotated non-tangential arcs

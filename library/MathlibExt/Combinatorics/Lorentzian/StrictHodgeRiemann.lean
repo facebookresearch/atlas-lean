@@ -168,7 +168,7 @@ private theorem eval_nonneg_of_coeff_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ 
 
 theorem coeff_dirDeriv_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coeff m) {u : σ → ℝ}
     (hu : 0 ≤ u) (m : σ →₀ ℕ) : 0 ≤ (dirDeriv u p).coeff m := by
-  simp only [dirDeriv, coeff_sum, coeff_smul, smul_eq_mul]
+  simp only [dirDeriv, coeff_sum, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
   exact Finset.sum_nonneg fun i _ => mul_nonneg (hu i) (coeff_pderiv_nonneg hp i m)
 
 theorem coeff_foldr_dirDeriv_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coeff m)
@@ -192,7 +192,7 @@ theorem coeff_dirDeriv_pos {p : MvPolynomial σ ℝ} {d : ℕ} (hp : ∀ m, 0 �
     (hu : u ∈ posCone) (m : σ →₀ ℕ) (hm : Finsupp.weight 1 m = d) :
     0 < (dirDeriv u p).coeff m := by
   obtain ⟨k, hk⟩ := exists_pos_of_mem_posCone hu
-  simp only [dirDeriv, coeff_sum, coeff_smul, smul_eq_mul]
+  simp only [dirDeriv, coeff_sum, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
   exact Finset.sum_pos' (fun i _ => mul_nonneg (hu.1 i) (coeff_pderiv_nonneg hp i m))
     ⟨k, Finset.mem_univ _, mul_pos hk (coeff_pderiv_pos hpd k m hm)⟩
 

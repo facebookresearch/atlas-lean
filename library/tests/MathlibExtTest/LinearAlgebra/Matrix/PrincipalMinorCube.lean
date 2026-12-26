@@ -28,7 +28,8 @@ private def faceData (top : ℤ) (s : Finset (Fin 4)) : ℤ :=
   if s = univ then top else 0
 
 example : ∀ S : Finset (Fin 3), minor A ({0} ∪ S.map outer) = faceData 47 ({0} ∪ S.map outer) := by
-  decide
+  intro S
+  fin_cases S <;> decide
 
 -- Changing just the top minor by one breaks the relation, so the zero in the first test is
 -- genuine cancellation, not a face on which all the quartic monomials vanish.

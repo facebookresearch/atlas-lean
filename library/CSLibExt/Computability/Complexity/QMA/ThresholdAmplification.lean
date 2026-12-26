@@ -178,7 +178,7 @@ private theorem amplify_exp_le_inv_two_pow {k p : ℕ} {d : ℝ}
     have hpos : (0 : ℝ) < (2 : ℝ) ^ p := by positivity
     have h2e : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
     have hpow : (2 : ℝ) ^ p ≤ (Real.exp 1) ^ p := pow_le_pow_left₀ (by norm_num) h2e p
-    have hexpn : (Real.exp 1) ^ p = Real.exp ((p : ℝ) * 1) := (Real.exp_nat_mul 1 p).symm
+    have hexpn : (Real.exp 1) ^ p = Real.exp ((p : ℝ) * 1) := (Real.exp_natCast_mul p 1).symm
     have hle : (p : ℝ) * 1 ≤ (k : ℝ) * d ^ 2 / 2 := by linarith [hk]
     have hexple : Real.exp ((p : ℝ) * 1) ≤ Real.exp ((k : ℝ) * d ^ 2 / 2) :=
       Real.exp_le_exp.mpr hle

@@ -109,7 +109,7 @@ theorem volume_basis_inclusion_eq_det_projection {n d : ℕ} (A : Matrix (Fin n)
   let H := R * G⁻¹ * Rᵀ
   have top : LinearMap.range G.mulVecLin = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [← rank, show G = Aᵀ * A from rfl, rank_transpose_mul_self, hA, Module.finrank_pi,
+    rw [Matrix.finrank_range_mulVecLin, show G = Aᵀ * A from rfl, rank_transpose_mul_self, hA, Module.finrank_pi,
       Fintype.card_fin]
   have unit : IsUnit G := mulVec_surjective_iff_isUnit.mp (LinearMap.range_eq_top.mp top)
   have detUnit := (isUnit_iff_isUnit_det _).mp unit

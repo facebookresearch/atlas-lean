@@ -562,15 +562,15 @@ private theorem spectralRadius_fromBlocks_zero₁₂ {ι κ : Type*} [Fintype ι
     ext z
     simp only [Set.mem_union, mem_spectrum_fromBlocks_zero₁₂]
   rw [hs]
-  simp only [Set.mem_union, iSup_or, iSup_sup_eq, iSup_singleton, nnNorm_zero,
-    ENNReal.coe_zero, zero_sup, sup_comm]
+  simp only [Set.mem_union, iSup_or, iSup_sup_eq, iSup_singleton, eNorm_zero,
+    zero_sup, sup_comm]
 
 private theorem spectralRadius_matrix_ne_top {ι : Type*} [Fintype ι] (M : Matrix ι ι ℂ) :
     spectralRadius ℂ M ≠ ⊤ := by
   classical
   let _ : NormedRing (Matrix ι ι ℂ) := Matrix.linftyOpNormedRing
   let _ : NormedAlgebra ℂ (Matrix ι ι ℂ) := Matrix.linftyOpNormedAlgebra
-  exact ne_top_of_le_ne_top ENNReal.coe_ne_top (spectralRadius_le_nnNorm M)
+  exact ne_top_of_le_ne_top eNorm_ne_top (spectralRadius_le_eNorm ℂ M)
 
 private theorem Vfull_inverse (α μ ω γ ξE ξI δ q p c : ℝ) (η : ℝ → ℝ) (ε : ℝ)
     (hb : IsUnit (Vb α μ ω γ ξE ξI δ)) (hw : IsUnit (Vw ε q p c)) :

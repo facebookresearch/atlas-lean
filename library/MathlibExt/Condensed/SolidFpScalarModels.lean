@@ -7,6 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Types.Colimits
+public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.FieldTheory.Finite.Basic
 public import MathlibExt.Condensed.SolidWeakPerfectModels
 public import MathlibExt.AlgebraicGeometry.PerfectoidGeometricBounds
@@ -58,6 +60,10 @@ def IsStrictlyTotallyDisconnected : Prop :=
     ∀ (I : Type 1) (U : I → Affine p) (f : ∀ i, U i ⟶ P.tilt.pair),
       (∀ i, MathlibExt.AlgebraicGeometry.PerfectoidLocalModels.IsEtale p (f i)) →
       IsVCover p P.tilt.pair U f →
+      letI : HasColimitsOfShape (Discrete I) (VSheaf p) := by
+        haveI : HasWeakSheafify (topology p) (Type 1) := inferInstance
+        haveI : HasColimitsOfShape (Discrete I) (Type 1) := inferInstance
+        exact Sheaf.instHasColimitsOfShape (J := topology p) (D := Type 1)
       ∃ s : affineSheaf p P.tilt.pair ⟶ ∐ (fun i ↦ affineSheaf p (U i)),
         s ≫ Sigma.desc (fun i ↦ affineMap p (f i)) = 𝟙 _
 

@@ -45,7 +45,7 @@ example {φ : B →ₐ[R] B} {Q : Ideal B} (h : φ.IsArithFrobAt Q) (f : ℕ)
 example {σ : G} {Q : Ideal B} (ι : C →ₐ[R] B) (ρ : G →* H)
     (hcompat : ∀ (g : G) (c : C), ι (ρ g • c) = g • ι c)
     (h : IsArithFrobAt R σ Q) :
-    IsArithFrobAt R (ρ σ) (Q.comap ι) :=
+    IsArithFrobAt R (ρ σ) (Q.comap ι.toRingHom) :=
   h.comap ι ρ hcompat
 
 /-- Two elements satisfying the same powered congruence differ by an
@@ -68,8 +68,8 @@ satisfying the restricted congruence. -/
 example {σ : G} {Q : Ideal B} (ι : C →ₐ[R] B) (ρ : G →* H)
     (hcompat : ∀ (g : G) (c : C), ι (ρ g • c) = g • ι c)
     (h : IsArithFrobAt R σ Q) {τ : H}
-    (hτ : ∀ x : C, τ • x - x ^ Nat.card (R ⧸ (Q.comap ι).under R) ∈ Q.comap ι)
-    (hbot : (Q.comap ι).inertia H = ⊥) : ρ σ = τ :=
+    (hτ : ∀ x : C, τ • x - x ^ Nat.card (R ⧸ (Q.comap ι.toRingHom).under R) ∈ Q.comap ι.toRingHom)
+    (hbot : (Q.comap ι.toRingHom).inertia H = ⊥) : ρ σ = τ :=
   h.eq_comap_of_forall_smul_sub_pow_mem_of_inertia_eq_bot ι ρ hcompat hτ hbot
 
 /-- The residue-field cardinality at `⊥` in `ZMod 2` over itself is `2`. -/

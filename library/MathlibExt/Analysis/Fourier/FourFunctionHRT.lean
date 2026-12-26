@@ -90,8 +90,8 @@ private theorem schwartz_shift (a : ℝ) (f : SchwartzMap ℝ ℂ) :
   apply Lp.ext
   filter_upwards [coe_shift a (f.toLp 2),
     (measurePreserving_add_right volume a).quasiMeasurePreserving.ae_eq_comp
-      (f.coeFn_toLp 2 volume),
-    (f.compSubConstCLM ℂ (-a)).coeFn_toLp 2] with x hx hy hz
+      (f.coeFn_toLp (p := 2) two_ne_zero volume),
+    (f.compSubConstCLM ℂ (-a)).coeFn_toLp (p := 2) two_ne_zero] with x hx hy hz
   simpa using hx.trans (hy.trans (by simpa using hz.symm))
 
 private theorem point_shift (g : ℝ → ℂ) (a x : ℝ) :
@@ -125,12 +125,12 @@ private theorem shift_of_schwartz {T : L2 → L2} (hT : Continuous T) {t : (ℝ 
 private theorem ft_shift (a : ℝ) (f : L2) : 𝓕 (shift a f) = modulate a (𝓕 f) := by
   refine shift_of_schwartz continuous_fourier (t := 𝓕) (fun g ↦ ?_) a a (point_shift · a) f
   rw [SchwartzMap.toLp_fourier_eq, ← SchwartzMap.fourier_coe]
-  exact (𝓕 g).coeFn_toLp 2
+  exact (𝓕 g).coeFn_toLp (p := 2) two_ne_zero
 
 private theorem ift_shift (a : ℝ) (f : L2) : 𝓕⁻ (shift a f) = modulate (-a) (𝓕⁻ f) := by
   refine shift_of_schwartz continuous_fourierInv (t := 𝓕⁻) (fun g ↦ ?_) a (-a) (fun g x ↦ ?_) f
   · rw [SchwartzMap.toLp_fourierInv_eq, ← SchwartzMap.fourierInv_coe]
-    exact (𝓕⁻ g).coeFn_toLp 2
+    exact (𝓕⁻ g).coeFn_toLp (p := 2) two_ne_zero
   · simpa [Real.fourierInv_eq_fourier_neg, neg_mul, mul_neg] using point_shift g a (-x)
 
 /-- Almost everywhere, the representative of the combination `a • f₀ + b • f₁ + c • f₂ + d • f₃`
@@ -286,7 +286,7 @@ private theorem no_periodic_weight {u p : ℝ → ℝ≥0∞} {T : ℝ} (hT : 0 
 private theorem square_integral_fin (F : Lp ℂ 2 (volume : Measure ℝ)) :
     (∫⁻ x, ‖F x‖ₑ ^ 2) ≠ ∞ := by
   simpa using (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top
-    (f := (F : ℝ → ℂ)) two_ne_zero ENNReal.ofNat_ne_top (Lp.memLp F)).ne
+    (f := (F : ℝ → ℂ)) two_ne_zero ENNReal.ofNat_ne_top (Lp.memLp F).eLpNorm_lt_top).ne
 
 private theorem orbit_decay (F : Lp ℂ 2 (volume : Measure ℝ)) :
     ∀ᵐ x, Tendsto (fun n : ℤ ↦ ‖F (x + n)‖) cofinite (𝓝 0) := by

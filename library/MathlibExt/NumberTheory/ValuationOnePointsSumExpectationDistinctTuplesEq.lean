@@ -286,8 +286,7 @@ private theorem rank_eq_of_exists_mulVec_eq {k : ℕ} {p : ℕ}
     exact add_mem (LinearMap.mem_range.mpr ⟨_, rfl⟩) hsmul
   have hrr : LinearMap.range B.mulVecLin = LinearMap.range C.mulVecLin :=
     le_antisymm hCge hCle
-  unfold Matrix.rank
-  rw [hrr]
+  rw [← Matrix.finrank_range_mulVecLin B, ← Matrix.finrank_range_mulVecLin C, hrr]
 
 open scoped Matrix in
 /-- Equal ranks for a matrix and its augmentation give a solution. -/
@@ -297,7 +296,8 @@ private theorem exists_mulVec_eq_of_rank_eq {k : ℕ} {p : ℕ} [Fact p.Prime]
     (h : B.rank = C.rank) : ∃ v, C *ᵥ v = -d := by
   have hCle := range_le_of_submatrix hCB
   have hrr : LinearMap.range C.mulVecLin = LinearMap.range B.mulVecLin :=
-    Submodule.eq_of_le_of_finrank_eq hCle h.symm
+    Submodule.eq_of_le_of_finrank_eq hCle (by
+      simpa only [Matrix.finrank_range_mulVecLin] using h.symm)
   have hdB : d ∈ LinearMap.range B.mulVecLin := by
     rw [LinearMap.mem_range]
     refine ⟨Pi.single 2 1, ?_⟩
@@ -318,7 +318,8 @@ private theorem card_sol_eq_pow {k : ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]
       Fintype.card { v : Fin 2 → ZMod p // C *ᵥ v = e } := (Fintype.card_subtype _).symm
   have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
   rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  have hrank : C.rank = Module.finrank (ZMod p) ↥(LinearMap.range C.mulVecLin) := rfl
+  have hrank : C.rank = Module.finrank (ZMod p) ↥(LinearMap.range C.mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin C).symm
   have hker : Module.finrank (ZMod p) ↥(LinearMap.ker C.mulVecLin) = 2 - C.rank := by omega
   let σ : { v : Fin 2 → ZMod p // C *ᵥ v = e } ≃ ↥(LinearMap.ker C.mulVecLin) :=
     { toFun := fun v => ⟨v.1 - v₀, by

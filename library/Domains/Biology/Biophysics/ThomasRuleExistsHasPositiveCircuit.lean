@@ -76,15 +76,15 @@ private theorem prod_cycle_le_zero {m : ℕ} {M : Matrix (Fin m) (Fin m) ℝ}
 nonpositive. -/
 private theorem prod_support_cycle_le_zero {m : ℕ} {M : Matrix (Fin m) (Fin m) ℝ}
     (h : ¬HasPositiveCircuit M) {S : Finset (Fin m)} (c : Equiv.Perm S) (hc : c.IsCycle) :
-    ∏ i ∈ c.support, M ((c i : S) : Fin m) ((i : S) : Fin m) ≤ 0 := by
+    ∏ i ∈ c.supportFinset, M ((c i : S) : Fin m) ((i : S) : Fin m) ≤ 0 := by
   have hcc := hc
   obtain ⟨x₀, hx₀, -⟩ := hcc
-  have h2 : 2 ≤ c.support.card := hc.two_le_card_support
-  have hne : c.support.card ≠ 0 := by omega
+  have h2 : 2 ≤ c.supportFinset.card := hc.two_le_card_supportFinset
+  have hne : c.supportFinset.card ≠ 0 := by omega
   obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hne
   rw [Nat.succ_eq_add_one] at hk
-  have hx₀mem : x₀ ∈ c.support := Equiv.Perm.mem_support.mpr hx₀
-  have hpow_mem : ∀ t : ℕ, (c ^ t) x₀ ∈ c.support := by
+  have hx₀mem : x₀ ∈ c.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hx₀
+  have hpow_mem : ∀ t : ℕ, (c ^ t) x₀ ∈ c.supportFinset := by
     intro t
     induction t with
     | zero => simpa using hx₀mem
@@ -92,7 +92,7 @@ private theorem prod_support_cycle_le_zero {m : ℕ} {M : Matrix (Fin m) (Fin m)
       have h1 : (c ^ (t + 1)) x₀ = c ((c ^ t) x₀) := by
         rw [pow_succ', Equiv.Perm.mul_apply]
       rw [h1]
-      rw [Equiv.Perm.mem_support] at ih ⊢
+      rw [Equiv.Perm.mem_supportFinset_iff] at ih ⊢
       exact fun hcon => ih (c.injective hcon)
   have hinj : Function.Injective (fun j : Fin (k + 1) => (c ^ j.val) x₀) := by
     intro a b hab
@@ -111,12 +111,12 @@ private theorem prod_support_cycle_le_zero {m : ℕ} {M : Matrix (Fin m) (Fin m)
     have h2v : (j + 1).val = (j.val + 1) % (k + 1) := by simp [Fin.val_add]
     have hmod : (j.val + 1) % (k + 1) = (j.val + 1) % orderOf c := by rw [hord]
     rw [h1, h2v, hmod, pow_mod_orderOf]
-  have himg : c.support = Finset.univ.image (fun j : Fin (k + 1) => (c ^ j.val) x₀) := by
+  have himg : c.supportFinset = Finset.univ.image (fun j : Fin (k + 1) => (c ^ j.val) x₀) := by
     ext y
     simp only [Finset.mem_image, Finset.mem_univ, true_and]
     constructor
     · intro hy
-      rw [Equiv.Perm.mem_support] at hy
+      rw [Equiv.Perm.mem_supportFinset_iff] at hy
       obtain ⟨t, ht⟩ := hc.exists_pow_eq hx₀ hy
       have hlt : t % (k + 1) < k + 1 := Nat.mod_lt _ (Nat.succ_pos _)
       refine ⟨⟨t % (k + 1), hlt⟩, ?_⟩
@@ -131,7 +131,7 @@ private theorem prod_support_cycle_le_zero {m : ℕ} {M : Matrix (Fin m) (Fin m)
   have hle : (∏ j : Fin (k + 1),
       M ((((c ^ (j + 1).val) x₀ : S)) : Fin m) ((((c ^ j.val) x₀ : S)) : Fin m)) ≤ 0 :=
     prod_cycle_le_zero h k _ hinjV
-  have heq : (∏ i ∈ c.support, M ((c i : S) : Fin m) ((i : S) : Fin m))
+  have heq : (∏ i ∈ c.supportFinset, M ((c i : S) : Fin m) ((i : S) : Fin m))
       = ∏ j : Fin (k + 1),
         M ((((c ^ (j + 1).val) x₀ : S)) : Fin m) ((((c ^ j.val) x₀ : S)) : Fin m) := by
     rw [himg, Finset.prod_image hinj.injOn]
@@ -171,17 +171,17 @@ private theorem principalMinor_nonneg {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
   have hA : ∀ p q : ↥S, A p q = -M (p : Fin m) (q : Fin m) := fun p q => rfl
   have hCyc : ∀ c ∈ σ.cycleFactorsFinset, c.IsCycle :=
     fun c hc => (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1
-  have hEval : ∀ c ∈ σ.cycleFactorsFinset, ∀ a ∈ c.support, c a = σ a :=
+  have hEval : ∀ c ∈ σ.cycleFactorsFinset, ∀ a ∈ c.supportFinset, c a = σ a :=
     fun c hc => (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).2
   have hDisj := Equiv.Perm.cycleFactorsFinset_pairwise_disjoint σ
   have hDisjS : (↑σ.cycleFactorsFinset : Set (Equiv.Perm ↥S)).PairwiseDisjoint
-      (fun c => c.support) := by
+      (fun c => c.supportFinset) := by
     intro c hc d hd hcd
-    exact Equiv.Perm.Disjoint.disjoint_support (hDisj hc hd hcd)
-  have hSup : σ.support = σ.cycleFactorsFinset.biUnion (fun c => c.support) := by
+    exact Equiv.Perm.Disjoint.disjoint_supportFinset (hDisj hc hd hcd)
+  have hSup : σ.supportFinset = σ.cycleFactorsFinset.biUnion (fun c => c.supportFinset) := by
     ext x
     rw [Finset.mem_biUnion]
-    exact Equiv.Perm.mem_support_iff_mem_support_of_mem_cycleFactorsFinset
+    exact Equiv.Perm.mem_supportFinset_iff_mem_supportFinset_of_mem_cycleFactorsFinset
   have hSign : σ.sign = ∏ c ∈ σ.cycleFactorsFinset, c.sign := by
     have hprod := Equiv.Perm.cycleFactorsFinset_noncommProd σ
     have hmap := Finset.map_noncommProd σ.cycleFactorsFinset id
@@ -192,54 +192,54 @@ private theorem principalMinor_nonneg {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
   have hSignR : ((σ.sign : ℤˣ) : ℝ)
       = ∏ c ∈ σ.cycleFactorsFinset, ((c.sign : ℤˣ) : ℝ) := by
     rw [hSign, Units.coe_prod, Int.cast_prod]
-  have hbi : (∏ x ∈ σ.support, A (σ x) x)
-      = ∏ c ∈ σ.cycleFactorsFinset, ∏ i ∈ c.support, A (σ i) i := by
+  have hbi : (∏ x ∈ σ.supportFinset, A (σ x) x)
+      = ∏ c ∈ σ.cycleFactorsFinset, ∏ i ∈ c.supportFinset, A (σ i) i := by
     rw [hSup, Finset.prod_biUnion hDisjS]
-  have hfix : ∏ i ∈ Finset.univ \ σ.support, A (σ i) i
-      = ∏ i ∈ Finset.univ \ σ.support, -M (i : Fin m) (i : Fin m) := by
+  have hfix : ∏ i ∈ Finset.univ \ σ.supportFinset, A (σ i) i
+      = ∏ i ∈ Finset.univ \ σ.supportFinset, -M (i : Fin m) (i : Fin m) := by
     apply Finset.prod_congr rfl
     intro i hi
     have hii : σ i = i :=
-      Equiv.Perm.notMem_support.mp (Finset.mem_sdiff.mp hi).2
+      Equiv.Perm.notMem_supportFinset_iff.mp (Finset.mem_sdiff.mp hi).2
     rw [hii, hA]
-  have hcycEq : ∀ c ∈ σ.cycleFactorsFinset, ∏ i ∈ c.support, A (σ i) i
-      = ∏ i ∈ c.support, -M ((c i : ↥S) : Fin m) ((i : ↥S) : Fin m) := by
+  have hcycEq : ∀ c ∈ σ.cycleFactorsFinset, ∏ i ∈ c.supportFinset, A (σ i) i
+      = ∏ i ∈ c.supportFinset, -M ((c i : ↥S) : Fin m) ((i : ↥S) : Fin m) := by
     intro c hc
     apply Finset.prod_congr rfl
     intro i hi
     rw [← hEval c hc i hi, hA]
   have hmaster : ((σ.sign : ℤˣ) : ℝ) * ∏ i, A (σ i) i
-      = (∏ i ∈ Finset.univ \ σ.support, -M (i : Fin m) (i : Fin m))
+      = (∏ i ∈ Finset.univ \ σ.supportFinset, -M (i : Fin m) (i : Fin m))
         * ∏ c ∈ σ.cycleFactorsFinset,
-          (((c.sign : ℤˣ) : ℝ) * ∏ i ∈ c.support, -M (c i) i) := by
+          (((c.sign : ℤˣ) : ℝ) * ∏ i ∈ c.supportFinset, -M (c i) i) := by
     have h1 : (∏ i, A (σ i) i)
-        = (∏ x ∈ Finset.univ \ σ.support, A (σ x) x) * ∏ x ∈ σ.support, A (σ x) x :=
+        = (∏ x ∈ Finset.univ \ σ.supportFinset, A (σ x) x) * ∏ x ∈ σ.supportFinset, A (σ x) x :=
       (Finset.prod_sdiff (Finset.subset_univ _)).symm
-    have h2 : (∏ c ∈ σ.cycleFactorsFinset, ∏ i ∈ c.support, A (σ i) i)
-        = ∏ c ∈ σ.cycleFactorsFinset, ∏ i ∈ c.support, -M (c i) i :=
+    have h2 : (∏ c ∈ σ.cycleFactorsFinset, ∏ i ∈ c.supportFinset, A (σ i) i)
+        = ∏ c ∈ σ.cycleFactorsFinset, ∏ i ∈ c.supportFinset, -M (c i) i :=
       Finset.prod_congr rfl (fun c hc => hcycEq c hc)
     rw [h1, hfix, hbi, h2, hSignR, Finset.prod_mul_distrib]
     ring
-  have hfixNonneg : 0 ≤ ∏ i ∈ Finset.univ \ σ.support, -M (i : Fin m) (i : Fin m) := by
+  have hfixNonneg : 0 ≤ ∏ i ∈ Finset.univ \ σ.supportFinset, -M (i : Fin m) (i : Fin m) := by
     refine Finset.prod_nonneg (fun i _ => ?_)
     exact neg_nonneg.mpr (diag_le_zero h (i : Fin m))
   have hcycNonneg : ∀ c ∈ σ.cycleFactorsFinset,
-      0 ≤ ((c.sign : ℤˣ) : ℝ) * ∏ i ∈ c.support, -M (c i) i := by
+      0 ≤ ((c.sign : ℤˣ) : ℝ) * ∏ i ∈ c.supportFinset, -M (c i) i := by
     intro c hc
     have hP := prod_support_cycle_le_zero h c (hCyc c hc)
-    have hprod : (∏ i ∈ c.support, -M (c i) i)
-        = (-1 : ℝ) ^ c.support.card * ∏ i ∈ c.support, M (c i) i :=
+    have hprod : (∏ i ∈ c.supportFinset, -M (c i) i)
+        = (-1 : ℝ) ^ c.supportFinset.card * ∏ i ∈ c.supportFinset, M (c i) i :=
       Finset.prod_neg _
-    have hsign : ((c.sign : ℤˣ) : ℝ) = -(-1 : ℝ) ^ c.support.card := by
+    have hsign : ((c.sign : ℤˣ) : ℝ) = -(-1 : ℝ) ^ c.supportFinset.card := by
       have hs := (hCyc c hc).sign
       rw [hs]
       simp [Units.val_neg, Units.val_pow_eq_pow_val]
-    have hk : ((-1 : ℝ) ^ c.support.card) * ((-1 : ℝ) ^ c.support.card) = 1 := by
+    have hk : ((-1 : ℝ) ^ c.supportFinset.card) * ((-1 : ℝ) ^ c.supportFinset.card) = 1 := by
       rw [← pow_add]
       exact Even.neg_one_pow ⟨_, rfl⟩
     rw [hprod, hsign]
-    calc (0 : ℝ) ≤ -(∏ i ∈ c.support, M (c i) i) := neg_nonneg.mpr hP
-      _ = -(-1) ^ c.support.card * ((-1) ^ c.support.card * ∏ i ∈ c.support, M (c i) i) := by
+    calc (0 : ℝ) ≤ -(∏ i ∈ c.supportFinset, M (c i) i) := neg_nonneg.mpr hP
+      _ = -(-1) ^ c.supportFinset.card * ((-1) ^ c.supportFinset.card * ∏ i ∈ c.supportFinset, M (c i) i) := by
           rw [neg_mul, ← mul_assoc, hk, one_mul]
   rw [hmaster]
   exact mul_nonneg hfixNonneg (Finset.prod_nonneg hcycNonneg)

@@ -156,7 +156,7 @@ private theorem forall_pow_le_iff (π : Equiv.Perm (Fin n)) (i : Fin n) :
     (∀ k < n, i ≤ (π ^ k) i) ↔ ∀ j, π.SameCycle i j → i ≤ j := by
   constructor
   · intro h j hj
-    by_cases hi : i ∈ π.support
+    by_cases hi : i ∈ π.supportFinset
     · obtain ⟨k, hk, rfl⟩ := hj.exists_pow_eq_of_mem_support hi
       exact h k (lt_of_lt_of_le hk ((card_le_univ _).trans (by simp)))
     · exact le_of_eq (hj.eq_of_left (Equiv.Perm.notMem_support.mp hi))
@@ -259,7 +259,7 @@ private theorem isLinearChordDiagram_iff_cycleType {m : ℕ} (π : Equiv.Perm (F
   have hsum := π.sum_cycleType
   constructor
   · intro h
-    have hs : π.support = univ := eq_univ_of_forall fun i => mem_support.mpr (h i).1
+    have hs : π.supportFinset = univ := eq_univ_of_forall fun i => mem_supportFinset_iff.mpr (h i).1
     have hpow : π ^ 2 = 1 := Equiv.ext fun i => (h i).2
     have htype := cycleType_of_pow_prime_eq_one hpow
     rw [htype, hs] at hsum
@@ -268,11 +268,11 @@ private theorem isLinearChordDiagram_iff_cycleType {m : ℕ} (π : Equiv.Perm (F
   · intro h
     have hpow : π ^ 2 = 1 := pow_prime_eq_one_iff.mpr fun c hc =>
       Multiset.eq_of_mem_replicate (h ▸ hc)
-    have hs : π.support = univ := by
+    have hs : π.supportFinset = univ := by
       apply eq_univ_of_card
       simp [← hsum, h, mul_comm]
     intro i
-    exact ⟨mem_support.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
+    exact ⟨mem_supportFinset_iff.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
 
 -- The same condition read on the set partition of the cycles: `m` blocks of size `2`.
 private theorem isLinearChordDiagram_iff_parts {m : ℕ} (π : Equiv.Perm (Fin (2 * m))) :
@@ -280,7 +280,7 @@ private theorem isLinearChordDiagram_iff_parts {m : ℕ} (π : Equiv.Perm (Fin (
   rw [isLinearChordDiagram_iff_cycleType]
   constructor
   · intro h
-    have hs : #π.support = 2 * m := by
+    have hs : #π.supportFinset = 2 * m := by
       rw [← Equiv.Perm.sum_cycleType, h, Multiset.sum_replicate, smul_eq_mul, mul_comm]
     rw [Equiv.Perm.parts_partition, h, hs, Fintype.card_fin, Nat.sub_self,
       Multiset.replicate_zero, add_zero]

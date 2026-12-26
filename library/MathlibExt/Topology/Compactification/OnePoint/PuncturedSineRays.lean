@@ -75,7 +75,7 @@ private lemma intrinsic (x : D) (hx : x.val.val = w) (start : x = along ⟨1, ze
     rw [hx] at j'; exact barrier (j'.trans ((bar_connected.joinedIn _ hb _
       ⟨0,by norm_num,rfl⟩).mono subset_union_right))
   let height (t : ℝ≥0) : Ioc (0 : ℝ) 1 := ⟨1 / ((t : ℝ)+1),by positivity,
-    (div_le_one (by positivity)).mpr (by linarith [t.prop])⟩
+    (div_le_one (by positivity)).mpr (by linarith [t.property])⟩
   let f (t : ℝ≥0) : pathComponent x := ⟨along (height t),jg _⟩
   have hc : Continuous f := (along.continuous.comp (show Continuous height by
     dsimp [height]; fun_prop (disch := intro t; positivity))).subtype_mk _

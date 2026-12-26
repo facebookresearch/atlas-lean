@@ -59,7 +59,8 @@ private theorem finrank_ker_mulVecLin (m r : ℕ) (S : Matrix (Fin m) (Fin r) �
     Module.finrank ℝ (LinearMap.ker S.mulVecLin) = r - S.rank := by
   have hrn := LinearMap.finrank_range_add_finrank_ker S.mulVecLin
   rw [Module.finrank_fin_fun ℝ] at hrn
-  have hrank : S.rank = Module.finrank ℝ (LinearMap.range S.mulVecLin) := rfl
+  have hrank : S.rank = Module.finrank ℝ (LinearMap.range S.mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin S).symm
   omega
 
 /-- Rank-nullity for the left nullspace:
@@ -116,7 +117,8 @@ private theorem sup_flux_eq_top (m r : ℕ) (S : Matrix (Fin m) (Fin r) ℝ) :
   have hinf := inf_flux_eq_bot m r S
   rw [hinf, finrank_bot, finrank_ker_mulVecLin m r S] at hsup
   have hrange : Module.finrank ℝ (LinearMap.range Sᵀ.mulVecLin) = S.rank := by
-    have hrank : Sᵀ.rank = Module.finrank ℝ (LinearMap.range Sᵀ.mulVecLin) := rfl
+    have hrank : Sᵀ.rank = Module.finrank ℝ (LinearMap.range Sᵀ.mulVecLin) :=
+      (Matrix.finrank_range_mulVecLin Sᵀ).symm
     have htrans : Sᵀ.rank = S.rank := Matrix.rank_transpose S
     omega
   rw [hrange] at hsup
@@ -125,7 +127,8 @@ private theorem sup_flux_eq_top (m r : ℕ) (S : Matrix (Fin m) (Fin r) ℝ) :
     rw [Module.finrank_fin_fun ℝ]
     have hrn := LinearMap.finrank_range_add_finrank_ker S.mulVecLin
     rw [Module.finrank_fin_fun ℝ] at hrn
-    have hrank : S.rank = Module.finrank ℝ (LinearMap.range S.mulVecLin) := rfl
+    have hrank : S.rank = Module.finrank ℝ (LinearMap.range S.mulVecLin) :=
+      (Matrix.finrank_range_mulVecLin S).symm
     omega
   exact Submodule.eq_top_of_finrank_eq hfin
 

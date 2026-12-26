@@ -86,10 +86,10 @@ noncomputable def biprodQuotientMap
       apply biprod.hom_ext'
       · simp only [biprod.inl_desc_assoc,
           biprod.inl_map_assoc, biprod.inl_desc]
-        exact ha
+        exact ha.symm
       · simp only [biprod.inr_desc_assoc,
           biprod.inr_map_assoc, biprod.inr_desc]
-        exact hx)
+        exact hx.symm)
 
 /-- The induced biproduct-quotient map computes on the canonical cokernel
 projection. -/
@@ -121,7 +121,7 @@ noncomputable def imageQuotientMap
     Arrow.homMk' β τ hb.symm
   exact cokernel.map (imageCompMap a b) (imageCompMap a' b')
     (image.map sqAB) (image.map sqB)
-    (imageCompMap_naturality a b a' b' sqAB sqB rfl)
+    (imageCompMap_naturality a b a' b' sqAB sqB rfl).symm
 
 /-- The induced nested-image-quotient map computes on the canonical cokernel
 projection. -/

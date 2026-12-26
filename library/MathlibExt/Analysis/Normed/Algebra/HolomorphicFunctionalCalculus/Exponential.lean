@@ -60,9 +60,7 @@ theorem rieszFunctionalCalculus_exp (a : A) :
     rw [← NormedSpace.expSeries_eq_ofScalars ℂ ℂ,
       NormedSpace.expSeries_radius_eq_top]
   have hfinite : spectralRadius ℂ a < (⊤ : ENNReal) := by
-    have hle : spectralRadius ℂ a ≤ (‖a‖₊ : ENNReal) :=
-      spectralRadius_le_nnNorm a
-    exact hle.trans_lt ENNReal.coe_lt_top
+    exact (spectralRadius_le_eNorm (𝕜 := ℂ) a).trans_lt eNorm_lt_top
   have h : spectralRadius ℂ a <
       (FormalMultilinearSeries.ofScalars ℂ c).radius := by
     rw [hradius]

@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import MathlibExt.Algebra.Polynomial.BelyiPolynomials
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Moving finitely many rational points to `0`, `1` and `∞`

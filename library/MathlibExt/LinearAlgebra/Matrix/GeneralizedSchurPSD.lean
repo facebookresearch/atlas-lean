@@ -52,7 +52,7 @@ private lemma range_le (A : Matrix m m ℝ) (B : Matrix m n ℝ) (C : Matrix n n
     rw [mulVecLin_mul]; exact range_comp_le_range ..
   have same : range (Fᵀ * F).mulVecLin = range Fᵀ.mulVecLin := by
     apply Submodule.eq_of_le_of_finrank_eq (left F)
-    change (Fᵀ * F).rank = Fᵀ.rank; rw [rank_transpose_mul_self, rank_transpose]
+    simp only [Matrix.finrank_range_mulVecLin, rank_transpose_mul_self, rank_transpose]
   rw [ha, hb, same, mulVecLin_mul]; exact range_comp_le_range ..
 
 private lemma solve (A : Matrix m m ℝ) (B : Matrix m n ℝ)

@@ -242,8 +242,7 @@ theorem rank_center_le (X : Matrix (Fin n) (Fin p) ℝ) : (center X).rank ≤ n 
       finrank_span_singleton fun h => by simpa using congrFun h ⟨0, hn⟩
     have hrn := LinearMap.finrank_range_add_finrank_ker (center X)ᵀ.mulVecLin
     have hmono := Submodule.finrank_mono hker
-    rw [Module.finrank_fin_fun] at hrn
-    unfold Matrix.rank
+    rw [Module.finrank_fin_fun, Matrix.finrank_range_mulVecLin] at hrn
     omega
 
 /-- With at most one sample the sample covariance is `0`. -/

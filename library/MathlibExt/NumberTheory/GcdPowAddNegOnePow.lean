@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Int.GCD
+import Mathlib.Algebra.Divisibility.Basic
+import Mathlib.Algebra.Group.Int.Defs
 
 /-!
 # Coprimality of a power plus a signed multiple

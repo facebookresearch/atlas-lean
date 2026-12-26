@@ -299,7 +299,7 @@ theorem prod_and_isUnit_of_sup_conductor_eq_top (hO : NumberField.IsOrder K O) {
       IsUnit (b : FractionalIdeal O⁰ K) := by
   have := hO.isFractionRing
   set c := ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-    (Subalgebra.inclusion hO.le_integralClosure) with hc
+    (Subalgebra.inclusion hO.le_integralClosure).toRingHom with hc
   suffices H : ∀ n : ℕ, ∀ b : Ideal O, Nat.card (O ⧸ b) = n → b ≠ ⊥ → b ⊔ c = ⊤ →
       ∃ s : Multiset (Ideal O),
         (∀ p ∈ s, p.IsPrime ∧ IsUnit (p : FractionalIdeal O⁰ K)) ∧ s.prod = b by

@@ -473,8 +473,7 @@ private lemma card_kerFinset_of_linearIndependent {n j : ℕ} (v : Fin j → Fin
     have := LinearIndependent.rank_matrix (M := Matrix.of v) hv
     simpa using this
   have h := LinearMap.finrank_range_add_finrank_ker (Matrix.of v).mulVecLin
-  rw [Module.finrank_fin_fun] at h
-  rw [Matrix.rank] at hrank
+  rw [Module.finrank_fin_fun, Matrix.finrank_range_mulVecLin] at h
   omega
 
 /-- The number of `ψ` whose kernel contains `j` given independent vectors. -/

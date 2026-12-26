@@ -107,13 +107,14 @@ private lemma band_ker (b : Bool) (w : entries A (oneBand b) 1) : readBand A b w
   · rintro ⟨u,rfl⟩; have hu : u = Finsupp.single (just b) (u (just b)) := by
       apply DFunLike.ext; intro i; rw [Subtype.ext (a2 := just b) i.property]; simp
     conv_lhs => rw [hu,rel_single]
-    simp [readBand]
+    simp [readBand, Finsupp.lapply_apply]
 
 def seamIso : H A noBand 1 ≃ₗ[ℤ] A := compareOne A (readSeam A)
-  (fun v => ⟨Finsupp.single none v,by simp [readSeam]⟩) (seam_ker A)
+  (fun v => ⟨Finsupp.single none v, by simp [readSeam, Finsupp.lapply_apply]⟩) (seam_ker A)
 
 def bandIso (b : Bool) : H A (oneBand b) 1 ≃ₗ[ℤ] A := compareOne A (readBand A b)
-  (fun v => ⟨Finsupp.single (some (just b)) v, by simp [readBand]⟩) (band_ker A b)
+  (fun v => ⟨Finsupp.single (some (just b)) v,
+    by simp [readBand, Finsupp.lapply_apply]⟩) (band_ker A b)
 
 lemma seam_read (w) : seamIso A (edgeClass A noBand w) = w none := compare_read ..
 lemma band_read (b : Bool) (w) : bandIso A b (edgeClass A (oneBand b) w) =

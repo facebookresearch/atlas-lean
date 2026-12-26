@@ -17,6 +17,7 @@ import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 import Mathlib.RingTheory.SimpleRing.Congr
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # The dimension of a central simple algebra is a square

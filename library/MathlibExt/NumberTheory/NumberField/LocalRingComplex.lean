@@ -50,7 +50,7 @@ noncomputable instance : Algebra (𝓞 K) (localRing σK v) :=
 
 /-- The isomorphism `locEquiv σK v`, `x ↦ σK x`, as an isomorphism of `𝓞 K`-algebras. -/
 noncomputable def locAlgEquiv : locSub v ≃ₐ[𝓞 K] localRing σK v :=
-  { locEquiv σK v with commutes' := fun _ ↦ rfl }
+  AlgEquiv.ofCommutes (locEquiv σK v) fun _ ↦ rfl
 
 instance : IsLocalization.AtPrime (localRing σK v) v.asIdeal :=
   have : IsLocalization v.asIdeal.primeCompl (locSub v) :=

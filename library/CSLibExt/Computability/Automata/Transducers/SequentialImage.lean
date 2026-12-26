@@ -112,7 +112,7 @@ theorem sequential_transducer_image_isRegular {State In Out : Type*}
     intro ys
     change (∃ xs ∈ D.accepts, S.Translates xs ys) ↔ ys ∈ (⨆ r ∈ S.accept, V r)
     simp only [_root_.Language.mem_iSup, V, _root_.Language.mem_mul,
-      _root_.Language.mem_singleton]
+      Set.mem_singleton_iff]
     constructor
     · rintro ⟨xs, hx, hr, rfl⟩
       refine ⟨_, hr, _, ⟨_, rfl, _, ?_, rfl⟩, _, rfl, rfl⟩

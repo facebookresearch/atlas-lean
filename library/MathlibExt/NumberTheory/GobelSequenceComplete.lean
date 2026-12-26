@@ -678,7 +678,7 @@ private lemma coeff_eq_bell_sum {k : ℕ} (hk : 2 ≤ k) (r : ℕ) :
   have hX : ∀ j ∈ (Finset.univ : Finset (Fin r)),
       (X : ℝ[X]) ∣ monomial ((j : ℕ) + 1) (b j) := by
     intro j _
-    rw [X_dvd_iff, coeff_monomial_apply, ite_eq_right (Nat.succ_ne_zero _)]
+    rw [X_dvd_iff, coeff_monomial_apply, ite_eq_right (Ne.symm (Nat.succ_ne_zero _))]
   have hdvd : (X : ℝ[X]) ^ (r + 1) ∣
       expPoly k r - ∏ j : Fin r, expTrunc r (monomial ((j : ℕ) + 1) (b j)) := by
     rw [expPoly_eq_expTrunc, hlp]
@@ -709,10 +709,10 @@ private lemma coeff_eq_bell_sum {k : ℕ} (hk : 2 ≤ k) (r : ℕ) :
   simp_rw [prod_monomial_eq, coeff_monomial_apply]
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl fun m _ => ?_
-  split_ifs with h
-  · refine Finset.prod_congr rfl fun j _ => ?_
-    simp only [b, moment_eq_tsum_nat hk]
-  · rfl
+  by_cases h : (∑ j : Fin r, ((j : ℕ) + 1) * m j) = r
+  · rw [if_pos h.symm, if_pos h]
+    exact Finset.prod_congr rfl (fun j _ => by simp only [b, moment_eq_tsum_nat hk])
+  · rw [if_neg (Ne.symm h), if_neg h]
 
 end GobelExpansionComplete
 

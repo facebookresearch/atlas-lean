@@ -158,9 +158,9 @@ private theorem third_guess (π : Equiv.Perm (Fin n)) (hπ : ∀ i, π i ≠ i) 
 
 private theorem missed_card_iff (π : Equiv.Perm (Fin n)) :
     2 ≤ (missed π).card ↔ ⇑(finRotate n).symm ≠ ⇑π := by
-  have hs : missed π = (finRotate n * π).support := by
+  have hs : missed π = (finRotate n * π).supportFinset := by
     ext i
-    simp only [missed, mem_filter, mem_univ, true_and, Equiv.Perm.mem_support,
+    simp only [missed, mem_filter, mem_univ, true_and, Equiv.Perm.mem_supportFinset_iff,
       Equiv.Perm.mul_apply, ne_eq]
     rw [(finRotate n).symm_apply_eq, eq_comm (a := i)]
   constructor
@@ -169,7 +169,7 @@ private theorem missed_card_iff (π : Equiv.Perm (Fin n)) :
     simp [missed] at hc
   · intro he
     rw [hs]
-    apply Equiv.Perm.two_le_card_support_of_ne_one
+    apply Equiv.Perm.two_le_card_supportFinset_of_ne_one
     intro h
     apply he
     funext i

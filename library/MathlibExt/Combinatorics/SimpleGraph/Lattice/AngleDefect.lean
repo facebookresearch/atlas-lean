@@ -134,7 +134,7 @@ theorem wad_endpoints_card {K : Finset Cell} {e : Sym2 Vtx} (he : e ∈ regEdges
     ((regVerts K).filter (fun v => v ∈ e)).card = 2 := by
   classical
   induction e with
-  | h a b =>
+  | mk a b =>
     have hne : a ≠ b := by
       have h := wad_edge_not_diag he
       rw [Sym2.mk_isDiag_iff] at h; exact h

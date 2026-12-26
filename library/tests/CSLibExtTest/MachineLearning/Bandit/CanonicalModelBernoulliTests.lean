@@ -147,7 +147,7 @@ theorem map_arms_canonicalLaw_winStayLoseShift (p : Fin 2 → I) :
         (Prod.mk (d, (0 : Fin 2))) := by
     intro d
     refine Measure.ext fun s hs => ?_
-    rw [Measure.dirac_compProd_apply hs, Measure.map_apply measurable_prodMk_left hs]
+    rw [Measure.dirac_compProd_apply s, Measure.map_apply measurable_prodMk_left hs]
   have hmk : ∀ d : History 2 0,
       Measurable (Prod.mk (d, (0 : Fin 2)) : ℝ → (History 2 0 × Fin 2) × ℝ) :=
     fun _ => measurable_prodMk_left

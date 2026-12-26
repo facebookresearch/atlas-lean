@@ -20,6 +20,7 @@ import Mathlib.NumberTheory.Divisors
 import Mathlib.RingTheory.Polynomial.Basic
 import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicity
 import Mathlib.Tactic.LinearCombination
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 
 /-!
 # Lifting Gauss and Jacobi sums along finite field extensions

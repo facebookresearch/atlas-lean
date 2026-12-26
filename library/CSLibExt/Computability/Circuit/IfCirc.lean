@@ -140,9 +140,12 @@ private theorem eval_seedProgram (i : Fin n) (p : Program signature n g) (x : Fi
   induction p with
   | empty => rfl
   | gate p l ih =>
-    simp only [seedProgram, Program.eval, ih]
-    rcases l with ⟨op, w⟩
-    cases op <;> rfl
+    funext j
+    refine Fin.lastCases ?_ (fun k => ?_) j
+    · simp only [seedProgram, Program.eval_gate_last, ih]
+      rcases l with ⟨op, w⟩
+      cases op <;> rfl
+    · simp only [seedProgram, Program.eval_gate_castSucc, ih]
 
 private def nandLine (a b : Wire n g) : Line Nand n g :=
   ⟨(), fun i => if i = 0 then a else b⟩

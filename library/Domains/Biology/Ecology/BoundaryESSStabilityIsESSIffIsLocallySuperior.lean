@@ -261,7 +261,8 @@ public theorem isESS_iff_isLocallySuperior (A : Matrix ι ι ℝ) (p : ι → �
     have huniv : (Finset.univ : Finset ι).Nonempty := by
       by_contra hcon
       have hempty : (Finset.univ : Finset ι) = ∅ := by
-        simpa [Finset.nonempty_iff_ne_empty] using hcon
+        by_contra hne
+        exact hcon (Finset.ne_empty_iff_nonempty.mp hne)
       have hp1 : ∑ i, p i = 1 := hp.2
       rw [hempty, Finset.sum_empty] at hp1
       exact one_ne_zero hp1.symm

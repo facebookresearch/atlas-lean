@@ -118,7 +118,7 @@ lemma ghsThreePoint_of_mem (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h) (o : V)
     (e : Sym2 V) (he : e ∈ G.edgeFinset) (hoe : o ∈ e) :
     cov3sym G β h o e ≤ ghsBoundSym G β h o e := by
   induction e with
-  | h x y =>
+  | mk x y =>
     have hxy : x ≠ y := by
       have := (SimpleGraph.mem_edgeFinset).mp he
       exact (SimpleGraph.Adj.ne this)

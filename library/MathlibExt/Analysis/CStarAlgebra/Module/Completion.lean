@@ -101,19 +101,19 @@ private def completionInputCoeffCLM (a : A) : E →L[ℂ] E := by
         intro x y
         apply heq
         intro w
-        simp only [CStarModule.inner_op_smul_right, CStarModule.inner_add_right, mul_add]
+        simp only [CStarModule.inner_smul_right, CStarModule.inner_add_right, mul_add]
       map_smul' := by
         intro c x
         apply heq
         intro w
-        simp only [CStarModule.inner_op_smul_right,
+        simp only [CStarModule.inner_smul_right,
           CStarModule.inner_smul_right_complex, mul_smul_comm, RingHom.id_apply] }
   exact f.mkContinuous ‖a‖ fun x => by
     change ‖a • x‖ ≤ ‖a‖ * ‖x‖
     apply (sq_le_sq₀ (norm_nonneg (a • x))
       (mul_nonneg (norm_nonneg a) (norm_nonneg x))).mp
     rw [CStarModule.norm_sq_eq (A := A) (x := a • x),
-      CStarModule.inner_op_smul_left, CStarModule.inner_op_smul_right]
+      CStarModule.inner_smul_left, CStarModule.inner_smul_right]
     calc
       ‖a * inner A x x * star a‖ ≤ ‖a * inner A x x‖ * ‖star a‖ :=
         norm_mul_le _ _
@@ -227,7 +227,7 @@ theorem completionInnerSL_coeff_smul_right (a : A) (x y : UniformSpace.Completio
   intro u v
   rw [← coe_completion_coeff_smul a v,
     completionInnerSL_apply_coe_coe, completionInnerSL_apply_coe_coe]
-  exact CStarModule.inner_op_smul_right
+  exact CStarModule.inner_smul_right
 
 /--
 Let A be a possibly nonunital complex C*-algebra with a star-compatible partial order. Let E be
@@ -249,7 +249,7 @@ def completionCStarModule : CStarModule A (UniformSpace.Completion E) where
   inner_self := by
     intro x
     exact completionInnerSL_self_eq_zero_iff (A := A) (E := E) x
-  inner_op_smul_right := by
+  inner_smul_right := by
     intro a x y
     exact completionInnerSL_coeff_smul_right (A := A) (E := E) a x y
   inner_smul_right_complex := by

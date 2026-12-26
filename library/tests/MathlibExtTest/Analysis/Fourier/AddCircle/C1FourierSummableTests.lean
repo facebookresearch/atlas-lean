@@ -114,8 +114,9 @@ theorem cos_fourierCoeff_three_le (hT : (0:ℝ) < 2 * Real.pi) :
     (fun x => cos_hasDerivAt_complex x) hf' (n := 3) (by norm_num)
   have h3 : |((3 : ℤ) : ℝ)| = 3 := by norm_num
   rw [h3] at hnorm
+  change ‖AddCircle.fourierCoeffOn hT (fun x => (Real.cos x : ℂ)) 3‖ ≤ 1 / 3
   rw [hnorm]
-  have hbound : ‖fourierCoeffOn hT (fun x => -(Real.sin x : ℂ)) 3‖ ≤ 1 := by
+  have hbound : ‖AddCircle.fourierCoeffOn hT (fun x => -(Real.sin x : ℂ)) 3‖ ≤ 1 := by
     have hC : ∀ x ∈ Set.Icc (0:ℝ) (2 * Real.pi), ‖(-(Real.sin x : ℂ))‖ ≤ 1 := by
       intro x _
       have h1 : ‖(-(Real.sin x : ℂ))‖ = |Real.sin x| := by
@@ -125,7 +126,7 @@ theorem cos_fourierCoeff_three_le (hT : (0:ℝ) < 2 * Real.pi) :
     have h := norm_fourierCoeffOn_le_of_bound hT hC 3
     simpa using h
   calc (2 * Real.pi / (2 * Real.pi * 3)) *
-        ‖fourierCoeffOn hT (fun x => -(Real.sin x : ℂ)) 3‖
+        ‖AddCircle.fourierCoeffOn hT (fun x => -(Real.sin x : ℂ)) 3‖
       ≤ (2 * Real.pi / (2 * Real.pi * 3)) * 1 :=
         mul_le_mul_of_nonneg_left hbound (by positivity)
     _ = 1 / 3 := by

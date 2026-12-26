@@ -117,14 +117,14 @@ theorem map_comp {L : Type*} [Semiring L] [Bialgebra k L]
 direction. -/
 noncomputable def mapEquiv (e : H ≃ₐc[k] K) :
     ConvolutionDual k K ≃ₐc[k] ConvolutionDual k H :=
-  BialgEquiv.ofBialgHom (map k e) (map k e.symm)
+  BialgEquiv.ofBialgHom (map k e.toBialgHom) (map k e.symm.toBialgHom)
     (by rw [← map_comp, BialgEquiv.symm_comp, map_id])
     (by rw [← map_comp, BialgEquiv.comp_symm, map_id])
 
 /-- The forward map of the dual equivalence is the dual morphism. -/
 @[simp]
 theorem mapEquiv_apply (e : H ≃ₐc[k] K) (phi : ConvolutionDual k K) :
-    mapEquiv k e phi = map k e phi :=
+    mapEquiv k e phi = map k e.toBialgHom phi :=
   (rfl)
 
 /-- The inverse of the dual equivalence is induced by the inverse bialgebra equivalence. -/
@@ -132,8 +132,7 @@ theorem mapEquiv_apply (e : H ≃ₐc[k] K) (phi : ConvolutionDual k K) :
 theorem mapEquiv_symm (e : H ≃ₐc[k] K) :
     (mapEquiv k e).symm = mapEquiv k e.symm := by
   unfold mapEquiv
-  rw [BialgEquiv.ofBialgHom_symm]
-  congr 1
+  rw [BialgEquiv.ofBialgHom_symm] <;> congr 1
 
 end Map
 
@@ -275,8 +274,8 @@ theorem evalBialgEquiv_symm_apply_apply
 /-- Evaluation into the double dual is natural in finite projective bialgebras. -/
 theorem evalBialgEquiv_naturality {K : Type w} [Semiring K] [Bialgebra k K]
     [Module.Finite k K] [Module.Projective k K] (f : H →ₐc[k] K) :
-    (evalBialgEquiv k K : K →ₐc[k] ConvolutionDual k (ConvolutionDual k K)).comp f =
-      (map k (map k f)).comp (evalBialgEquiv k H) := by
+    (evalBialgEquiv k K).toBialgHom.comp f =
+      (map k (map k f)).comp (evalBialgEquiv k H).toBialgHom := by
   ext x phi
   simp
 

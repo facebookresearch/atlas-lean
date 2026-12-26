@@ -143,7 +143,7 @@ private lemma slice_terminalSeries {d : ℕ} (hd : 1 ≤ d) (F : Series) (m : �
   intro n
   rw [coeff_slice]
   simp only [terminalSeries, coeff_mk, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial,
-    Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_range]
+    Finsupp.single_apply, Finset.sum_ite_eq, Finset.mem_range]
   by_cases h : m < n + 1
   · by_cases hm : m = 0 <;> simp [h, hm]
   · have hdm : m ≤ d * m := Nat.le_mul_of_pos_left m hd

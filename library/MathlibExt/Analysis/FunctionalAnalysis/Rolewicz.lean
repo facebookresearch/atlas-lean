@@ -24,6 +24,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Baire.CompleteMetrizable
 
 /-!
 # Rolewicz's theorem: multiples of the backward shift are hypercyclic

@@ -191,7 +191,7 @@ noncomputable def iccToNNReal (t : Set.Icc (0 : ℝ) 1) : ℝ≥0 :=
   ⟨t.val, t.2.1⟩
 
 private lemma continuous_iccToNNReal : Continuous iccToNNReal := by
-  exact continuous_subtype_val.subtype_mk _
+  exact continuous_subtype_val.nonnegMk fun t => t.2.1
 
 private noncomputable def donskerBrownianPath {Ω' : Type*} (B : ℝ≥0 → Ω' → ℝ) (ω : Ω') :
     C(Set.Icc (0 : ℝ) 1, ℝ) := by
@@ -1653,7 +1653,7 @@ private lemma donsker_normalized_psum_tail_tendsto
     simp only [htarget]
     exact measure_ne_top _ _
   have hreal := (ENNReal.continuousAt_toReal hfinite).tendsto.comp hmeasure
-  simpa only [ProbabilityMeasure.coe_mk, hsource, htarget, measureReal_def, W, F,
+  simpa only [Measure.coe_toProbabilityMeasure, hsource, htarget, measureReal_def, W, F,
     Function.comp_def] using hreal
 
 private lemma donsker_normalized_psum_tail_eventually
@@ -2322,9 +2322,7 @@ private lemma donsker_process_tendstoInDistribution
     have hfd := finsetEval_tendstoInDistribution X hMeas hIndep hIdent hMemLp
       hMean hVar B hB.toIsPreBrownianReal I
     have hmap : ∀ n, (laws n).map e =
-        (⟨P.map (fun ω => I.restrict (fun t => donskerProcess n X ω t)),
-          inferInstance⟩ :
-          ProbabilityMeasure (I → ℝ)) := by
+        (P.map (fun ω => I.restrict (fun t => donskerProcess n X ω t))).toProbabilityMeasure := by
       intro n
       apply ProbabilityMeasure.toMeasure_injective
       change (P.map (fun ω => donskerProcess n X ω)).map e =
@@ -2333,9 +2331,7 @@ private lemma donsker_process_tendstoInDistribution
         (donskerProcess_measurable X hMeas n)]
       rfl
     have hlim : limitLaw.map e =
-        (⟨P'.map (fun ω => I.restrict (fun t => B (iccToNNReal t) ω)),
-          inferInstance⟩ :
-          ProbabilityMeasure (I → ℝ)) := by
+        (P'.map (fun ω => I.restrict (fun t => B (iccToNNReal t) ω))).toProbabilityMeasure := by
       apply ProbabilityMeasure.toMeasure_injective
       change (P'.map (donskerBrownianPath B)).map e =
         P'.map (fun ω => I.restrict (fun t => B (iccToNNReal t) ω))

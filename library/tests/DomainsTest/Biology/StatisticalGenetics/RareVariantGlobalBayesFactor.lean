@@ -112,10 +112,14 @@ private theorem concreteResult (π₀ : ℝ) (hπ₀ : π₀ ∈ Set.Icc (0 : �
       split
       · norm_num
       · split <;> norm_num)
-    (by norm_num [weights])
+    (by norm_num [weights,
+      show (∅ : Finset (Fin 2)) ≠ {0} by decide,
+      show (∅ : Finset (Fin 2)) ≠ {1} by decide])
     (by
       rw [sum_subsets_two]
       norm_num [weights,
+        show (∅ : Finset (Fin 2)) ≠ {0} by decide,
+        show (∅ : Finset (Fin 2)) ≠ {1} by decide,
         show ({0} : Finset (Fin 2)) ≠ {1} by decide,
         show ({0, 1} : Finset (Fin 2)) ≠ {0} by decide,
         show ({0, 1} : Finset (Fin 2)) ≠ {1} by decide])

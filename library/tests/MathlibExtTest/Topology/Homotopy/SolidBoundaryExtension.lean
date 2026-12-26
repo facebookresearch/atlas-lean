@@ -24,9 +24,9 @@ example : Nonempty (Extensions rim) ∧ IsEmpty (Extensions (ContinuousMap.id B)
   exact one_ne_zero ((meridian_snd 0).symm.trans h)
 
 -- Interchanging longitude and meridian fails even for maps into the SOLID target.
-example : IsEmpty (Extensions (rim.comp (Homeomorph.prodComm T T : C(B, B)))) := by
+example : IsEmpty (Extensions (rim.comp (Homeomorph.prodComm T T).toContinuousMap)) := by
   refine ⟨fun F ↦ ?_⟩
-  let b := rim.comp (Homeomorph.prodComm T T : C(B, B))
+  let b := rim.comp (Homeomorph.prodComm T T).toContinuousMap
   have h := (solid_iff b 0).mp ⟨F⟩
   have eq : ContinuousMap.fst.comp b = ContinuousMap.snd :=
     ContinuousMap.ext fun z ↦ (rim_apply z.2 z.1).1

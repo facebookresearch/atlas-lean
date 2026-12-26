@@ -70,7 +70,9 @@ theorem full_source {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X] :
   have f (y : X) : flatOut (fun (x : X) (_ : Unit) ↦ x) univ y = (Fintype.card X : ℝ)⁻¹ := by
     have he : ((univ : Finset X) ×ˢ (univ : Finset Unit)).filter (fun z ↦ z.1 = y) = {(y,())} := by
       ext ⟨x,u⟩; simp
-    simp [flatOut, he]
+    unfold flatOut
+    rw [he]
+    simp
   simp [collision, f, sq, Fintype.card_ne_zero]
 
 end CollisionSeedObstructionTest

@@ -311,10 +311,10 @@ theorem isWeightedHomogeneous_wittNSMul (n k : ℕ) :
     (n • MvPolynomial.X (0 : Fin 1) : MvPolynomial (Fin 1) ℤ) 1
     (fun m => by
       rw
-          [map_nsmul, MvPolynomial.bind₁_X_right, one_mul, nsmul_eq_mul, ← map_natCast
+          [map_nsmul, MvPolynomial.aeval_X, one_mul, nsmul_eq_mul, ← map_natCast
               MvPolynomial.C]
       have h0 := isWeightedHomogeneous_rename_wittPolynomial p (fun _ : Fin 1 => 1) 0 m
-      rw [one_mul] at h0
+      rw [← wittPolynomial_eq_sum_C_mul_X_pow, one_mul] at h0
       exact h0.C_mul _) k
   rwa [one_mul] at h
 
@@ -347,10 +347,9 @@ theorem hasSubst_nsmulFam (n : ℕ) : HasSubst (nsmulFam p R n) := by
 
 omit hp in
 private theorem peval_tautological (φ : MvPolynomial (Fin 1 × ℕ) ℤ) :
-    WittVector.peval φ ![(WittVector.mk p fun m => (MvPolynomial.X (0, m) :
-      MvPolynomial (Fin 1 × ℕ) ℤ)).coeff] = φ := by
-  have hid : Function.uncurry ![(WittVector.mk p fun m => (MvPolynomial.X (0, m) :
-      MvPolynomial (Fin 1 × ℕ) ℤ)).coeff] = (MvPolynomial.X : Fin 1 × ℕ → _) := by
+    WittVector.peval φ ![fun m => MvPolynomial.X (0, m)] = φ := by
+  have hid : Function.uncurry ![fun m => (MvPolynomial.X (0, m) :
+      MvPolynomial (Fin 1 × ℕ) ℤ)] = (MvPolynomial.X : Fin 1 × ℕ → _) := by
     funext ⟨i, m⟩
     fin_cases i; rfl
   change MvPolynomial.aeval _ φ = φ
@@ -647,7 +646,7 @@ theorem coeff_one_curve [Φ.IsComm] (f : CartierModule p Φ) (j : Fin d) :
         ext n
         by_cases hn : n = 0
         · subst hn; simp
-        · rw [Finsupp.single_apply, ite_eq_right (Ne.symm hn)]
+        · rw [Finsupp.single_apply, ite_eq_right hn]
           by_contra hne
           exact hn (hsupp n (Finsupp.mem_support_iff.mpr hne))
       have hk : e 0 ≠ 1 := fun h1 => he (by rw [he0, h1])

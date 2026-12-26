@@ -144,8 +144,7 @@ private lemma gramValues {A : Type*} [CommRing A] {x y : A} (h9 : x ^ 9 = 1)
   simp only [Matrix.trace, Matrix.diag, Algebra.leftMulMatrix_eq_repr_mul, product,
     map_sum, map_smul, Finset.sum_apply', Finsupp.smul_apply, Basis.repr_self,
     Finsupp.single_apply]
-  change (∑ a : I, ∑ t : I, (c9 _ t.1 * c5 _ t.2) • (if t = a then (1 : ℤ) else 0)) = _
-  simp only [smul_ite, smul_zero, Int.smul_one_eq_cast, Int.cast_id, Finset.sum_ite_eq',
+  simp only [smul_ite, smul_zero, Int.smul_one_eq_cast, Int.cast_id, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
   rw [Fintype.sum_prod_type]; simp only [gram, g9, g5, Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_comm

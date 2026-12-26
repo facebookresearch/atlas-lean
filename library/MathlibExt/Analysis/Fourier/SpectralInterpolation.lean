@@ -47,31 +47,31 @@ noncomputable def discreteCoeff (N : ℕ) [NeZero N]
 noncomputable def truncation (M : ℕ)
     (u : C(AddCircle (2 * Real.pi), ℂ)) : AddCircle (2 * Real.pi) → ℂ :=
   fun x => ∑ k ∈ Finset.Icc (-(M : ℤ)) ((M : ℤ) - 1),
-    fourierCoeff (⇑u) k • (fourier k) x
+    AddCircle.fourierCoeff (⇑u) k • (AddCircle.fourier k) x
 
 noncomputable def sampledFourierSum (N M : ℕ) [NeZero N]
     (u : C(AddCircle (2 * Real.pi), ℂ)) : AddCircle (2 * Real.pi) → ℂ :=
   fun x => ∑ k ∈ Finset.Icc (-(M : ℤ)) ((M : ℤ) - 1),
-    discreteCoeff N u k • (fourier k) x
+    discreteCoeff N u k • (AddCircle.fourier k) x
 
 noncomputable def symmetricDeriv (N M : ℕ) [NeZero N]
     (u : C(AddCircle (2 * Real.pi), ℂ)) : AddCircle (2 * Real.pi) → ℂ :=
   fun x => ∑ k ∈ Finset.Icc (-(M : ℤ) + 1) ((M : ℤ) - 1),
-    (Complex.I * (k : ℂ) * discreteCoeff N u k) • (fourier k) x
+    (Complex.I * (k : ℂ) * discreteCoeff N u k) • (AddCircle.fourier k) x
 
 noncomputable def symmetricSampledFourierSum (N M : ℕ) [NeZero N]
     (u : C(AddCircle (2 * Real.pi), ℂ)) : AddCircle (2 * Real.pi) → ℂ :=
   fun x => (∑ k ∈ Finset.Icc (-(M : ℤ) + 1) ((M : ℤ) - 1),
-      discreteCoeff N u k • (fourier k) x) +
+      discreteCoeff N u k • (AddCircle.fourier k) x) +
     (((1 / 2 : ℂ) * discreteCoeff N u (-(M : ℤ))) •
-      ((fourier (-(M : ℤ))) x + (fourier (M : ℤ)) x))
+      ((AddCircle.fourier (-(M : ℤ))) x + (AddCircle.fourier (M : ℤ)) x))
 
 private abbrev Torus := AddCircle (2 * Real.pi)
 
 private theorem mode_at_node {N : ℕ} [NeZero N] (j : ZMod N) (k : ℤ) :
-    fourier k (gridNode N j : Torus) = ZMod.stdAddChar ((k : ZMod N) * j) := by
+    AddCircle.fourier k (gridNode N j : Torus) = ZMod.stdAddChar ((k : ZMod N) * j) := by
   have hcast : (k : ZMod N) * j = ((k * (j.val : ℤ) : ℤ) : ZMod N) := by simp
-  rw [hcast, ZMod.stdAddChar_coe, fourier_coe_apply]
+  rw [hcast, ZMod.stdAddChar_coe, AddCircle.fourier_coe_apply]
   congr 1
   unfold gridNode
   push_cast
@@ -80,9 +80,9 @@ private theorem mode_at_node {N : ℕ} [NeZero N] (j : ZMod N) (k : ℤ) :
 -- The normalized discrete character sum is the indicator of one residue class.
 private theorem mode_filter {N : ℕ} [NeZero N] (r k : ℤ) (c : ℂ) :
     (N : ℂ)⁻¹ * (∑ j : ZMod N, ZMod.stdAddChar (-(j * (k : ZMod N))) *
-      (c • fourier r (gridNode N j : Torus))) = if (r : ZMod N) = k then c else 0 := by
+      (c • AddCircle.fourier r (gridNode N j : Torus))) = if (r : ZMod N) = k then c else 0 := by
   have h (j : ZMod N) : ZMod.stdAddChar (-(j * (k : ZMod N))) *
-        (c • fourier r (gridNode N j : Torus)) =
+        (c • AddCircle.fourier r (gridNode N j : Torus)) =
       c * ZMod.stdAddChar (((r : ZMod N) - (k : ZMod N)) * j) := by
     rw [mode_at_node, smul_eq_mul, mul_left_comm, ← AddChar.map_add_eq_mul]
     congr 2
@@ -95,11 +95,12 @@ private theorem mode_filter {N : ℕ} [NeZero N] (r k : ℤ) (c : ℂ) :
     simp [hz, he]
 
 private theorem alias_sum {N : ℕ} [NeZero N] (u : C(Torus, ℂ)) (k : ℤ)
-    (hsum : Summable (fun r : ℤ => ‖fourierCoeff (⇑u) r‖))
-    (hpoint : ∀ x : Torus, HasSum (fun r : ℤ => fourierCoeff (⇑u) r • fourier r x) (u x)) :
-    discreteCoeff N u k = fourierCoeff (⇑u) k +
-      ∑' m : {m : ℤ // m ≠ 0}, fourierCoeff (⇑u) (k + (m : ℤ) * (N : ℤ)) := by
-  let c := fourierCoeff (⇑u)
+    (hsum : Summable (fun r : ℤ => ‖AddCircle.fourierCoeff (⇑u) r‖))
+    (hpoint : ∀ x : Torus,
+      HasSum (fun r : ℤ => AddCircle.fourierCoeff (⇑u) r • AddCircle.fourier r x) (u x)) :
+    discreteCoeff N u k = AddCircle.fourierCoeff (⇑u) k +
+      ∑' m : {m : ℤ // m ≠ 0}, AddCircle.fourierCoeff (⇑u) (k + (m : ℤ) * (N : ℤ)) := by
+  let c := AddCircle.fourierCoeff (⇑u)
   let index := fun m : ℤ => k + m * (N : ℤ)
   have hinj : Function.Injective index := fun _ _ h =>
     mul_right_cancel₀ (NeZero.ne (N : ℤ)) (add_left_cancel h)
@@ -126,46 +127,50 @@ private theorem alias_sum {N : ℕ} [NeZero N] (u : C(Torus, ℂ)) (k : ℤ)
   rfl
 
 private def poly (s : Finset ℤ) (a : ℤ → ℂ) : C(Torus, ℂ) :=
-  ⟨fun x => ∑ k ∈ s, a k • fourier k x, by fun_prop⟩
+  ⟨fun x => ∑ k ∈ s, a k • AddCircle.fourier k x, by fun_prop⟩
 
 private theorem coeff_poly (s : Finset ℤ) (a : ℤ → ℂ) (k : ℤ) :
-    fourierCoeff (⇑(poly s a)) k = if k ∈ s then a k else 0 := by
+    AddCircle.fourierCoeff (⇑(poly s a)) k = if k ∈ s then a k else 0 := by
   classical
-  let term := fun n : ℤ => a n • (⇑(fourier (T := 2 * Real.pi) n) : Torus → ℂ)
+  let term := fun n : ℤ => a n • (⇑(AddCircle.fourier (T := 2 * Real.pi) n) : Torus → ℂ)
   have he : ⇑(poly s a) = ∑ n ∈ s, term n := by ext x; simp [poly, term]
   have ht (n : ℤ) : Integrable (term n) AddCircle.haarAddCircle :=
-    ((fourier n).continuous.const_smul (a n)).integrable_of_hasCompactSupport
+    ((AddCircle.fourier n).continuous.const_smul (a n)).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
-  rw [he, fourierCoeff.sum s term (fun n _ => ht n), Finset.sum_apply]
-  simp only [term, fourierCoeff.const_smul, fourierCoeff_fourier, Pi.single_apply, smul_eq_mul]
+  rw [he, AddCircle.fourierCoeff_sum s term (fun n _ => ht n), Finset.sum_apply]
+  simp only [term, AddCircle.fourierCoeff_const_smul, AddCircle.fourierCoeff_fourier,
+    Pi.single_apply, smul_eq_mul]
   simp [mul_ite]
 
 private theorem coeff_sub (f g : C(Torus, ℂ)) (k : ℤ) :
-    fourierCoeff (⇑(f - g)) k = fourierCoeff (⇑f) k - fourierCoeff (⇑g) k := by
+    AddCircle.fourierCoeff (⇑(f - g)) k =
+      AddCircle.fourierCoeff (⇑f) k - AddCircle.fourierCoeff (⇑g) k := by
   have hint (v : C(Torus, ℂ)) : Integrable (⇑v) AddCircle.haarAddCircle :=
     v.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have he : fourierCoeff (⇑((f - g) + g)) k = fourierCoeff (⇑(f - g)) k + fourierCoeff (⇑g) k :=
-    congrFun (fourierCoeff.add (hint (f - g)) (hint g)) k
+  have he : AddCircle.fourierCoeff (⇑((f - g) + g)) k =
+      AddCircle.fourierCoeff (⇑(f - g)) k + AddCircle.fourierCoeff (⇑g) k :=
+    congrFun (AddCircle.fourierCoeff_add (hint (f - g)) (hint g)) k
   rw [sub_add_cancel] at he
   rw [he, add_sub_cancel_right]
 
-private theorem parseval (v : C(Torus, ℂ)) : HasSum (fun k => ‖fourierCoeff (⇑v) k‖ ^ 2)
+private theorem parseval (v : C(Torus, ℂ)) : HasSum (fun k => ‖AddCircle.fourierCoeff (⇑v) k‖ ^ 2)
     (∫ x, ‖v x‖ ^ 2 ∂AddCircle.haarAddCircle) := by
   let v₂ := ContinuousMap.toLp 2 AddCircle.haarAddCircle ℂ v
-  have hs := hasSum_sq_fourierCoeff v₂
+  have hs := AddCircle.hasSum_sq_fourierCoeff v₂
   have he : (∫ x, ‖v₂ x‖ ^ 2 ∂AddCircle.haarAddCircle) =
       ∫ x, ‖v x‖ ^ 2 ∂AddCircle.haarAddCircle := by
     apply integral_congr_ae
     filter_upwards [ContinuousMap.coeFn_toLp (p := 2) AddCircle.haarAddCircle (𝕜 := ℂ) v] with x hx
     rw [show v₂ x = v x from hx]
   rw [← he]
-  simpa only [v₂, fourierCoeff_toLp] using hs
+  simpa only [v₂, AddCircle.fourierCoeff_toLp] using hs
 
 private theorem split_error (s : Finset ℤ) (u : C(Torus, ℂ)) (a : ℤ → ℂ) :
     (∫ x, ‖(u - poly s a) x‖ ^ 2 ∂AddCircle.haarAddCircle) =
-      (∫ x, ‖(u - poly s (fourierCoeff (⇑u))) x‖ ^ 2 ∂AddCircle.haarAddCircle) +
-      (∫ x, ‖(poly s (fourierCoeff (⇑u)) - poly s a) x‖ ^ 2 ∂AddCircle.haarAddCircle) := by
-  let p := poly s (fourierCoeff (⇑u))
+      (∫ x, ‖(u - poly s (AddCircle.fourierCoeff (⇑u))) x‖ ^ 2 ∂AddCircle.haarAddCircle) +
+      (∫ x, ‖(poly s (AddCircle.fourierCoeff (⇑u)) - poly s a) x‖ ^ 2
+        ∂AddCircle.haarAddCircle) := by
+  let p := poly s (AddCircle.fourierCoeff (⇑u))
   -- In coefficient space the two errors have disjoint supports.
   have hparts := (parseval (u - p)).add (parseval (p - poly s a))
   refine (parseval (u - poly s a)).unique (hparts.congr_fun ?_)
@@ -174,22 +179,23 @@ private theorem split_error (s : Finset ℤ) (u : C(Torus, ℂ)) (a : ℤ → �
   by_cases hk : k ∈ s <;> simp [hk]
 
 private theorem mode_deriv (k : ℤ) (x : ℝ) :
-    HasDerivAt (fun y : ℝ => fourier k (y : Torus))
-      (Complex.I * (k : ℂ) * fourier k (x : Torus)) x := by
-  convert hasDerivAt_fourier (2 * Real.pi) k x using 1
+    HasDerivAt (fun y : ℝ => AddCircle.fourier k (y : Torus))
+      (Complex.I * (k : ℂ) * AddCircle.fourier k (x : Torus)) x := by
+  convert AddCircle.hasDerivAt_fourier (2 * Real.pi) k x using 1
   push_cast
   field_simp [Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
 
 private theorem poly_deriv (s : Finset ℤ) (a : ℤ → ℂ) (x : ℝ) :
-    HasDerivAt (fun y : ℝ => ∑ k ∈ s, a k • fourier k (y : Torus))
-      (∑ k ∈ s, (Complex.I * k * a k) • fourier k (x : Torus)) x := by
+    HasDerivAt (fun y : ℝ => ∑ k ∈ s, a k • AddCircle.fourier k (y : Torus))
+      (∑ k ∈ s, (Complex.I * k * a k) • AddCircle.fourier k (x : Torus)) x := by
   apply HasDerivAt.fun_sum
   intro k _
   simpa only [smul_eq_mul, mul_assoc, mul_left_comm, mul_comm] using
     (mode_deriv k x).const_mul (a k)
 
 private theorem nyquist {N M : ℕ} [NeZero N] (hN : N = 2 * M) (j : ZMod N) :
-    fourier (-(M : ℤ)) (gridNode N j : Torus) = fourier (M : ℤ) (gridNode N j : Torus) := by
+    AddCircle.fourier (-(M : ℤ)) (gridNode N j : Torus) =
+      AddCircle.fourier (M : ℤ) (gridNode N j : Torus) := by
   have h : (M : ZMod N) + M = 0 := by
     rw [← Nat.cast_add, ← two_mul, ← hN, ZMod.natCast_self]
   simp only [mode_at_node, Int.cast_neg, Int.cast_natCast, neg_eq_of_add_eq_zero_left h]
@@ -218,7 +224,7 @@ private theorem symmetric_real {N : ℕ} [NeZero N] (M : ℕ) (u : C(Torus, ℂ)
     (hu : ∀ x, (u x).im = 0) (x : Torus) : (symmetricDeriv N M u x).im = 0 := by
   apply Complex.conj_eq_iff_im.mp
   simp only [symmetricDeriv, smul_eq_mul, map_sum, map_mul, Complex.conj_I, map_intCast,
-    conj_discreteCoeff u hu, ← fourier_neg]
+    conj_discreteCoeff u hu, ← AddCircle.fourier_neg]
   apply Finset.sum_nbij' (fun k : ℤ => -k) (fun k : ℤ => -k)
   · intro k hk
     simp only [Finset.mem_Icc] at hk ⊢
@@ -257,23 +263,23 @@ theorem spectralInterpolationAliasingIdentity
     {N M : ℕ} [NeZero N]
     (hN : N = 2 * M) (hM : 1 ≤ M)
     (u : C(AddCircle (2 * Real.pi), ℂ))
-    (hsum : Summable (fun k : ℤ => ‖fourierCoeff (⇑u) k‖))
+    (hsum : Summable (fun k : ℤ => ‖AddCircle.fourierCoeff (⇑u) k‖))
     (hpoint : ∀ x : AddCircle (2 * Real.pi),
-      HasSum (fun k : ℤ => fourierCoeff (⇑u) k • (fourier k) x) (u x)) :
+      HasSum (fun k : ℤ => AddCircle.fourierCoeff (⇑u) k • (AddCircle.fourier k) x) (u x)) :
     (∀ k : ℤ, k ∈ Finset.Icc (-(M : ℤ)) ((M : ℤ) - 1) →
-      discreteCoeff N u k = fourierCoeff (⇑u) k +
-        ∑' (m : { m : ℤ // m ≠ 0 }), fourierCoeff (⇑u) (k + (m : ℤ) * (N : ℤ)))
+      discreteCoeff N u k = AddCircle.fourierCoeff (⇑u) k +
+        ∑' (m : { m : ℤ // m ≠ 0 }), AddCircle.fourierCoeff (⇑u) (k + (m : ℤ) * (N : ℤ)))
     ∧ ((∫ t, ‖⇑u t - sampledFourierSum N M u t‖ ^ 2 ∂AddCircle.haarAddCircle) =
         (∫ t, ‖⇑u t - truncation M u t‖ ^ 2 ∂AddCircle.haarAddCircle) +
         (∫ t, ‖truncation M u t - sampledFourierSum N M u t‖ ^ 2 ∂AddCircle.haarAddCircle))
     ∧ ((∀ x : ℝ, deriv (fun y : ℝ => sampledFourierSum N M u (↑y : AddCircle (2 * Real.pi))) x =
           ∑ k ∈ Finset.Icc (-(M : ℤ)) ((M : ℤ) - 1),
-            (Complex.I * (k : ℂ) * discreteCoeff N u k) • (fourier k) (↑x : AddCircle (2 *
+            (Complex.I * (k : ℂ) * discreteCoeff N u k) • (AddCircle.fourier k) (↑x : AddCircle (2 *
               Real.pi)))
         ∧ (∀ k : ℤ, k ∈ Finset.Icc (-(M : ℤ)) ((M : ℤ) - 1) → k ≠ -(M : ℤ) →
-            fourierCoeff (symmetricDeriv N M u) k =
+            AddCircle.fourierCoeff (symmetricDeriv N M u) k =
               Complex.I * (k : ℂ) * discreteCoeff N u k)
-        ∧ fourierCoeff (symmetricDeriv N M u) (-(M : ℤ)) = 0
+        ∧ AddCircle.fourierCoeff (symmetricDeriv N M u) (-(M : ℤ)) = 0
         ∧ (∀ j : ZMod N, symmetricDeriv N M u (↑(gridNode N j) : AddCircle (2 * Real.pi)) =
             deriv (fun y : ℝ => symmetricSampledFourierSum N M u (↑y : AddCircle (2 * Real.pi)))
               (gridNode N j))
@@ -282,9 +288,9 @@ theorem spectralInterpolationAliasingIdentity
   let retained := Finset.Icc (-(M : ℤ)) ((M : ℤ) - 1)
   let interior := Finset.Icc (-(M : ℤ) + 1) ((M : ℤ) - 1)
   let d := discreteCoeff N u
-  have hc (k : ℤ) (hk : k ∈ retained) : fourierCoeff (symmetricDeriv N M u) k =
+  have hc (k : ℤ) (hk : k ∈ retained) : AddCircle.fourierCoeff (symmetricDeriv N M u) k =
       if k = -(M : ℤ) then 0 else Complex.I * k * d k := by
-    change fourierCoeff (⇑(poly interior (fun n => Complex.I * n * d n))) k = _
+    change AddCircle.fourierCoeff (⇑(poly interior (fun n => Complex.I * n * d n))) k = _
     rw [coeff_poly]
     by_cases he : k = -(M : ℤ)
     · subst k

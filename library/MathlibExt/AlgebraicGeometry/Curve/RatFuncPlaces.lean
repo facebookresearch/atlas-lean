@@ -233,7 +233,7 @@ theorem surjective_residueOfHeightOneSpectrum (w : HeightOneSpectrum K[X]) :
 def residueFieldEquivOfHeightOneSpectrum (w : HeightOneSpectrum K[X]) :
     (K[X] ⧸ w.asIdeal) ≃ₐ[K]
       (Place.ofHeightOneSpectrum (K := K) (F := RatFunc K) w).ResidueField := by
-  refine AlgEquiv.ofRingEquiv (f := (Ideal.quotEquivOfEq
+  refine AlgEquiv.ofCommutes ((Ideal.quotEquivOfEq
     (ker_residueOfHeightOneSpectrum K w).symm).trans
     (RingHom.quotientKerEquivOfSurjective (surjective_residueOfHeightOneSpectrum K w))) ?_
   intro a

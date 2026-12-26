@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.InternalHomAdjunction
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Iso
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.InternalHomAdjunction
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Iso
 
 /-!
 # Native marked product symmetry and the original left-product adjunction
@@ -18,6 +20,8 @@ their supplied marked-edge predicates. Its native natural isomorphism
 transports the existing product/internal-Hom adjunction to left products.
 No new internal-Hom construction or marked model is introduced.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

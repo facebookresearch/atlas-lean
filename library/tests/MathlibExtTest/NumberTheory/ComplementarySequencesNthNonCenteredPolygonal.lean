@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.ComplementarySequencesNthNonCenteredPolygonal
+import Mathlib.Data.Nat.Sqrt
 
 /-!
 # Tests for the non-centered polygonal numbers

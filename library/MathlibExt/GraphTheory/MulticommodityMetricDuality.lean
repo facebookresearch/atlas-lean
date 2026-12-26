@@ -163,8 +163,8 @@ private theorem lower_routes (lam : ℝ≥0) : Routable N lam ↔ ∃ f : Routes
       simp [load, off, capacityAt, h]
   · rintro ⟨f, nf, sends, ok⟩
     let k := fun i ↦ (lam : ℝ) * N.demand i / vol N f i
-    have den (i : I) : 0 ≤ vol N f i := (mul_nonneg lam.prop (N.demand i).prop).trans (sends i)
-    have nk (i) : 0 ≤ k i := div_nonneg (mul_nonneg lam.prop (N.demand i).prop) (den i)
+    have den (i : I) : 0 ≤ vol N f i := (mul_nonneg lam.property (N.demand i).property).trans (sends i)
+    have nk (i) : 0 ≤ k i := div_nonneg (mul_nonneg lam.property (N.demand i).property) (den i)
     have small (i) : k i ≤ 1 := by
       by_cases zero : vol N f i = 0
       · simp [k, zero]
@@ -179,7 +179,7 @@ private theorem lower_routes (lam : ℝ≥0) : Routable N lam ↔ ∃ f : Routes
                     · have both := sends i
                       rw [h] at both
                       simpa [k, h] using
-                        (both.antisymm (mul_nonneg lam.prop (N.demand i).prop)).symm
+                        (both.antisymm (mul_nonneg lam.property (N.demand i).property)).symm
                     · exact div_mul_cancel₀ _ h
     · intro e
       apply le_trans _ (show load N f e.val ≤ (N.capacity e : ℝ) by

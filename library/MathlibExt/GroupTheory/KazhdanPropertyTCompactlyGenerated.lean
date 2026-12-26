@@ -53,7 +53,7 @@ private noncomputable def quasiRegular : Representation ℂ G (lp (fun _ : G ⧸
         exact (memℓp_gen_iff h2).2
           ((Equiv.summable_iff (MulAction.toPerm g⁻¹ : Equiv.Perm (G ⧸ H))).2
             ((memℓp_gen_iff h2).1 f.2))⟩
-      map_add' := fun f f' => by ext x; simp; rfl
+      map_add' := fun f f' => by ext x; simp
       map_smul' := fun c f => by ext x; simp }
   map_one' := by ext f x; simp
   map_mul' g h := by ext f x; simp [mul_smul]
@@ -156,6 +156,7 @@ public theorem hasPropertyT_compactly_generated {G : Type u} [TopologicalSpace G
   have hfin : Finite (G ⧸ H) := by
     have h2 : 0 < (2 : ENNReal).toReal := by norm_num
     have hs := (memℓp_gen_iff h2).1 ξ.2
+    change Summable (fun x : G ⧸ H => ‖ξ x‖ ^ (2 : ENNReal).toReal) at hs
     simp only [hconst] at hs
     exact Finite.of_summable_const (by positivity) hs
   -- The compact set `Q ∪ U` together with coset representatives generates `G`.

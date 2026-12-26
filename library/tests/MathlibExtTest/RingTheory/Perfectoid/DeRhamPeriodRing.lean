@@ -49,7 +49,7 @@ example : fontaineThetaBDeRhamPlus p (algebraMap 𝔸 𝔹⁺ (xi p)) = 0 := by
   rw [fontaineThetaBDeRhamPlus_algebraMap_wittVector, fontaineTheta_xi]
   rfl
 
-example : RingHom.ker (fontaineThetaBDeRhamPlus p) = span {algebraMap 𝔸 𝔹⁺ (xi p)} :=
+example : RingHom.ker (fontaineThetaBDeRhamPlus p).toRingHom = span {algebraMap 𝔸 𝔹⁺ (xi p)} :=
   ker_fontaineThetaBDeRhamPlus p
 
 -- The Galois action on `B_dR` is the map induced by the action on `𝓞_ℂ_[p]`, fixes `ℚ_[p]`, and
@@ -113,7 +113,7 @@ example (K : IntermediateField ℚ_[p] (PadicAlgCl p)) [FiniteDimensional ℚ_[p
 -- Lifting embeddings through a henselian residue map, in the generic form.
 example {K R Ω L : Type*} [Field K] [CommRing R] [Algebra K R] [Field Ω] [Algebra K Ω] [Field L]
     [Algebra K L] [FiniteDimensional K L] [Algebra.IsSeparable K L] [IsDomain R]
-    (θ : R →ₐ[K] Ω) (hsurj : Function.Surjective θ) [HenselianRing R (RingHom.ker θ)]
+    (θ : R →ₐ[K] Ω) (hsurj : Function.Surjective θ) [HenselianRing R (RingHom.ker θ.toRingHom)]
     (hunit : ∀ y, θ y ≠ 0 → IsUnit y) (ι : L →ₐ[K] Ω) :
     ∃! ι₀ : L →ₐ[K] R, θ.comp ι₀ = ι := by
   obtain ⟨ι₀, h⟩ := AlgHom.exists_comp_eq_of_henselianRing θ hsurj hunit ι

@@ -39,6 +39,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Complex.AbsMax
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
 
 /-!

@@ -111,8 +111,8 @@ theorem integrable_kernel_mul_and_exists_clm_integral_operator
       ae_lt_top' hSectionPowerMeas hPowerFinite.ne] with x hx hfin
     have heq : eLpNorm (fun y => K (x, y)) p μ = sectionBound x :=
       eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_ne_top hx
-    exact ⟨memLp_iff.mpr (heq.trans_lt (ENNReal.rpow_lt_top_of_nonneg (by positivity) hfin.ne)),
-      heq⟩
+    refine ⟨(memLp_iff_eLpNorm_of_ne_zero hp0).2 ?_, heq⟩
+    exact heq.trans_lt (ENNReal.rpow_lt_top_of_nonneg (by positivity) hfin.ne)
   have hBoundMeas : AEStronglyMeasurable sectionBound μ :=
     (hSectionPowerMeas.pow_const _).aestronglyMeasurable
   have hBound : eLpNorm sectionBound p μ = eLpNorm K p (μ.prod μ) := by
@@ -145,7 +145,7 @@ theorem integrable_kernel_mul_and_exists_clm_integral_operator
       _ = eLpNorm K p (μ.prod μ) * eLpNorm f q μ := by
         rw [eLpNorm_const_mul_ennreal hBoundMeas, hBound, mul_comm]
   have hLp (f : Lp ℝ q μ) : MemLp (T f) p μ :=
-    memLp_iff.mpr ((hEstimate f).trans_lt
+    (memLp_iff_eLpNorm_of_ne_zero hp0).2 ((hEstimate f).trans_lt
       (ENNReal.mul_lt_top hK.eLpNorm_lt_top (Lp.eLpNorm_lt_top f)))
   let A : Lp ℝ q μ →ₗ[ℝ] Lp ℝ p μ :=
     { toFun := fun f => (hLp f).toLp (T f)

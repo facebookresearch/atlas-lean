@@ -152,11 +152,11 @@ example : (simpleCubic.relabel shear isUnit_det_shear).positions = Set.range int
   rw [BravaisCrystal.positions_relabel, positions_simpleCubic]
 
 -- The simple cubic cell has volume `1`, before and after the shear.
-example : volume (parallelepiped simpleCubic.primitiveVector) = 1 := by
+example : volume (parallelepiped ℝ simpleCubic.primitiveVector) = 1 := by
   rw [BravaisLattice.volume_parallelepiped_primitiveVector]
   simp [simpleCubic, simpleCubicLattice]
 
-example : volume (parallelepiped (simpleCubic.relabel shear isUnit_det_shear).primitiveVector) =
+example : volume (parallelepiped ℝ (simpleCubic.relabel shear isUnit_det_shear).primitiveVector) =
     1 := by
   rw [BravaisCrystal.relabel_toBravaisLattice, BravaisLattice.volume_parallelepiped_relabel,
     BravaisLattice.volume_parallelepiped_primitiveVector]

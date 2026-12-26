@@ -481,11 +481,11 @@ private theorem polyOfRow_coeff (L : ℕ → ℕ → ℝ)
   rw [polyOfRow, hSum]
   have hEq : (∑ k ∈ Finset.range (n + 1),
       (Polynomial.monomial k (L n k)).coeff j) =
-      ∑ k ∈ Finset.range (n + 1), (if k = j then L n k else 0) := by
+      ∑ k ∈ Finset.range (n + 1), (if j = k then L n k else 0) := by
     apply Finset.sum_congr rfl
     intro k _
     rw [Polynomial.coeff_monomial_apply]
-  rw [hEq, Finset.sum_ite_eq']
+  rw [hEq, Finset.sum_ite_eq]
   by_cases hj : j ∈ Finset.range (n + 1)
   · rw [ite_eq_left hj]
   · rw [ite_eq_right hj]
@@ -613,18 +613,16 @@ private theorem polyOfRow_one (L : ℕ → ℕ → ℝ)
     Polynomial.coeff_C]
   by_cases hk0 : k = 0
   · rw [ite_eq_left hk0]
-    have hk1 : ¬ (1 : ℕ) = k := by omega
+    have hk1 : k ≠ 1 := by omega
     rw [ite_eq_right hk1]
     rw [hk0, h10]
     ring
   · rw [ite_eq_right hk0]
     by_cases hk1 : k = 1
-    · have h1k : (1 : ℕ) = k := by omega
-      rw [ite_eq_left h1k]
+    · rw [ite_eq_left hk1]
       rw [hk1, hDiag 1]
       ring
-    · have h1k : ¬ (1 : ℕ) = k := by omega
-      rw [ite_eq_right h1k, sub_self]
+    · rw [ite_eq_right hk1, sub_self]
       exact hTri 1 k (by omega)
 
 /-- Three-term recurrence for rows under the coefficient recurrence. -/
@@ -1189,7 +1187,7 @@ private theorem orthogonal_to_recurrence (d h : PowerSeries ℝ) (L : ℕ → �
         have hC := congrArg (fun Q : Polynomial ℝ => Q.coeff 0) hp1
         rw [hPL 1 0, Polynomial.coeff_sub, Polynomial.coeff_X,
           Polynomial.coeff_C] at hC
-        have h1 : ¬ (1 : ℕ) = 0 := by omega
+        have h1 : (0 : ℕ) ≠ 1 := by omega
         rw [ite_eq_right h1, ite_eq_left rfl] at hC
         rw [hlam] at hC
         linarith [hC]

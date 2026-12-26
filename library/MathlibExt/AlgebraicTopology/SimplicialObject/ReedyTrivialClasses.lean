@@ -709,8 +709,8 @@ private noncomputable def latchingAttachmentMap
     (stratumBoundaryToOld Y n m) (stratumBoundaryToObjects Y n m)
     (filteredLatchingMap f n m) (stratumObjectsMap f n m)
     (stratumBoundaryMap f n m)
-    (stratumBoundaryToOld_naturality f n m)
-    (stratumBoundaryToObjects_naturality f n m)
+    (stratumBoundaryToOld_naturality f n m).symm
+    (stratumBoundaryToObjects_naturality f n m).symm
 
 private noncomputable instance latchingPredecessor_finite
     {n m : ℕ} (a : latchingIndexDegree n m) : Finite (latchingPredecessor n m a) :=
@@ -1369,8 +1369,8 @@ private noncomputable def rawToStandardAttachmentMap
     (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m)
     (stratumBoundaryToOld X n m) (stratumBoundaryToObjects X n m)
     (𝟙 _) (𝟙 _) (rawStratumBoundariesIso X n m).hom
-    (by simpa using rawBoundaryToOld_eq X n m)
-    (by simpa using rawBoundaryToObjects_eq X n m)
+    (by simpa using (rawBoundaryToOld_eq X n m).symm)
+    (by simpa using (rawBoundaryToObjects_eq X n m).symm)
 
 private noncomputable instance rawToStandardAttachmentMap_isIso
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :

@@ -41,7 +41,7 @@ private theorem matching_edges :
     (matching.val.edgeSet : Set (Sym2 (Fin 6))) = ↑pairs := by
   ext e
   induction e using Sym2.ind with
-  | h v w =>
+  | mk v w =>
     rw [Subgraph.mem_edgeSet]
     rfl
 

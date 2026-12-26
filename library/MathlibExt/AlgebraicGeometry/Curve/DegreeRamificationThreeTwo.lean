@@ -148,9 +148,9 @@ private theorem degree_eq_finrank_ratFunc {K F : Type*} [Field K] [Field F] [Alg
       exact_mod_cast w.ramificationIndex_pos (F := RatFunc K)
     rw [hD, Divisor.pullback_apply, Place.ord_restrict, Finsupp.single_apply]
     split_ifs with h
-    · rw [← h, ord_placeInfty_X, mul_neg_one, neg_neg, mul_one]
+    · rw [h, ord_placeInfty_X, mul_neg_one, neg_neg, mul_one]
       exact max_eq_right (by omega)
-    · have := ord_X_nonneg_of_ne_placeInfty (Ne.symm h)
+    · have := ord_X_nonneg_of_ne_placeInfty h
       have : 0 ≤ (w.ramificationIndex (RatFunc K) : ℤ) * (w.restrict (RatFunc K)).ord RatFunc.X :=
         mul_nonneg (by omega) this
       rw [mul_zero]
@@ -270,7 +270,7 @@ theorem six_mul_degree_eq_mul_finrank_of_forall_eq_weightFloor_of_ord_eq_three_t
   have hP : ∀ v : Place k F, P v = max 0 (-v.ord y) := by
     intro v
     simp only [P, Finsupp.finsetSum_apply, Finsupp.single_apply]
-    rw [Finset.sum_ite_eq' T v]
+    rw [Finset.sum_ite_eq T v]
     by_cases hv : v ∈ T
     · rw [ite_eq_left hv, max_eq_right]; have := (hT v).1 hv; omega
     · rw [ite_eq_right hv, max_eq_left]; have := (hT v).not.1 hv; omega

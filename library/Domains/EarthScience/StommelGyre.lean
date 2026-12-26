@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.TangentCone.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.ContDiff
 import Mathlib.Topology.Order.DenselyOrdered
 
@@ -78,7 +79,7 @@ private lemma stommel_continuousOn_slice_fst {g : ℝ × ℝ → ℝ} (hLx : 0 <
     ContinuousOn (fun p : ℝ × ℝ => derivWithin (fun x => g (x, p.2)) (Icc 0 Lx) p.1)
       (Icc 0 Lx ×ˢ Icc 0 Ly) := by
   have hu : UniqueDiffOn ℝ (Icc 0 Lx ×ˢ Icc 0 Ly) :=
-    (uniqueDiffOn_Icc hLx).prod (uniqueDiffOn_Icc hLy)
+    UniqueDiffOn.prod (uniqueDiffOn_Icc hLx) (uniqueDiffOn_Icc hLy)
   refine ((hg.continuousOn_fderivWithin hu le_rfl).clm_apply
     (continuousOn_const (c := ((1 : ℝ), (0 : ℝ))))).congr ?_
   rintro ⟨a, b⟩ ⟨ha, hb⟩
@@ -91,7 +92,7 @@ private lemma stommel_continuousOn_slice_snd {g : ℝ × ℝ → ℝ} (hLx : 0 <
     ContinuousOn (fun p : ℝ × ℝ => derivWithin (fun y => g (p.1, y)) (Icc 0 Ly) p.2)
       (Icc 0 Lx ×ˢ Icc 0 Ly) := by
   have hu : UniqueDiffOn ℝ (Icc 0 Lx ×ˢ Icc 0 Ly) :=
-    (uniqueDiffOn_Icc hLx).prod (uniqueDiffOn_Icc hLy)
+    UniqueDiffOn.prod (uniqueDiffOn_Icc hLx) (uniqueDiffOn_Icc hLy)
   refine ((hg.continuousOn_fderivWithin hu le_rfl).clm_apply
     (continuousOn_const (c := ((0 : ℝ), (1 : ℝ))))).congr ?_
   rintro ⟨a, b⟩ ⟨ha, hb⟩

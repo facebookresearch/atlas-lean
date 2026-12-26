@@ -16,7 +16,7 @@ open MetaMathlibExt
 
 -- At `n = 0`, the kernel has no positive index and the progression's only weight is zero.
 example : (sumDistinctPartsModEq 1 0 0 : ℤ) = 0 := by
-  simpa using sumDistinctPartsModEq_twiceSquare_eq_oddDistinct 1 0 0 (by decide)
+  simpa [Finset.sum_filter] using sumDistinctPartsModEq_twiceSquare_eq_oddDistinct 1 0 0 (by decide)
 
 private theorem oddDistincts_zero : (Nat.Partition.oddDistincts 0).card = 1 := by
   simp [Nat.Partition.oddDistincts, Nat.Partition.odds, Nat.Partition.distincts,

@@ -166,8 +166,9 @@ theorem eaw_exists_vertEdge {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
       · exact hnm
       · rw [show (⟨1, by norm_num⟩ : Fin 2) = (1 : Fin 2) from rfl, hrow n (by omega),
           hrow m (by omega)]
-    exact hcyc.getVert_injOn' (show n ≤ L - 1 by simpa [hL] using hn)
-      (show m ≤ L - 1 by simpa [hL] using hm) hgvn
+    have hn' : n < Vc.length := by rw [← hL]; omega
+    have hm' : m < Vc.length := by rw [← hL]; omega
+    exact hcyc.getVert_injOn' (Set.mem_Iio.mpr hn') (Set.mem_Iio.mpr hm') hgvn
 
 /-- If `(c, r)`–`(c, r + 1)` is an edge of a closed walk with no repeated edges and no vertical edge
 of the walk lies left of column `c`, the ray going left from `(c + 1, r + 1)` crosses the walk

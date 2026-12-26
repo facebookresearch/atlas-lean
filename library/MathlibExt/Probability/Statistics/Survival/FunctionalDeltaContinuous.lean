@@ -692,7 +692,7 @@ theorem continuous_mem_closure_bvPaths (hτ : 0 ≤ τ) {h : 𝔻[τ]} (hc : Con
     memℓp_infty ⟨C, by rintro _ ⟨t, rfl⟩; exact hC t t.2⟩
   set y : 𝔻[τ] := ⟨_, hmem⟩ with hydef
   have hy : ∀ t ∈ Set.Icc (0 : ℝ) τ, toFun y t = p.eval t := fun t ht => by
-    rw [toFun_of_mem y ht]
+    rw [toFun_of_mem y ht, hydef, lp.coe_mk]
   refine ⟨y, ⟨_, IsControl.congr (exists_control_of_boundedVariationOn
     (boundedVariationOn_polynomial_eval p hτ)) fun t ht => (hy t ht).symm⟩, ?_⟩
   rw [dist_eq_norm]

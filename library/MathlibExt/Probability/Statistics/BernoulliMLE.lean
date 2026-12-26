@@ -13,13 +13,13 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Finset.Card
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Basic.ENNReal.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 import MathlibExt.InformationTheory.FiniteEntropy
 public import MathlibExt.Probability.Statistics.Sufficiency.BernoulliSample
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Bernoulli likelihood is maximized at the sample proportion
@@ -49,6 +49,21 @@ maximizes it (`bernoulliFamily_dens_isMaxOn`), strictly when both outcomes are p
 open Finset
 
 open scoped ENNReal
+
+namespace PMF
+
+/-- The Bernoulli mass on `Bool`, with probability `q` at `true` and `1 - q` at `false`. -/
+noncomputable def bernoulli (q : NNReal) (hq : q ≤ 1) : PMF Bool :=
+  PMF.ofFintype (fun b => ↑(bif b then q else 1 - q)) (by
+    rw [Fintype.sum_bool]
+    change (q : ℝ≥0∞) + ((1 - q : NNReal) : ℝ≥0∞) = 1
+    rw [← ENNReal.coe_add, add_tsub_cancel_of_le hq, ENNReal.coe_one])
+
+/-- The mass at a Boolean outcome in a Bernoulli trial. -/
+theorem bernoulli_apply (q : NNReal) (hq : q ≤ 1) (b : Bool) :
+    bernoulli q hq b = ↑(bif b then q else 1 - q) := rfl
+
+end PMF
 
 namespace MathlibExt.Probability.Statistics.BernoulliMLE
 

@@ -65,7 +65,7 @@ theorem hull_dimension (A : Matrix I J F) :
   change finrank F ↥(C ⊓ dual C) + _ = _
   rw [← heq, ← (D.equivMapOfInjective E inj).finrank_eq]
   have hr := LinearMap.finrank_range_add_finrank_ker (1 + A * Aᵀ).mulVecLin
-  rw [Module.finrank_fintype_fun_eq_card] at hr
+  rw [Matrix.finrank_range_mulVecLin, Module.finrank_fintype_fun_eq_card] at hr
   exact (Nat.add_comm ..).trans hr
 
 /-- **Self-duality test for a systematic generator.** Over a field $F$, take a square matrix

@@ -12,6 +12,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 public import Mathlib.Algebra.Homology.SingleHomology
 public import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexHomology
 public import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
+import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 import Mathlib.CategoryTheory.Limits.Types.Pushouts
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks

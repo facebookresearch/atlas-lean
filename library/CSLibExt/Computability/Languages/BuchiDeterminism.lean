@@ -18,6 +18,9 @@ Authors: Ching-Tsun Chou
 module
 
 public import Cslib.Computability.Languages.OmegaRegularLanguage
+public import Cslib.Computability.Languages.ExampleEventuallyZero
+import Cslib.Computability.Automata.DA.Buchi
+import Cslib.Computability.Automata.DA.ToNA
 
 /-!
 # Nondeterministic Büchi automata are more expressive than deterministic ones

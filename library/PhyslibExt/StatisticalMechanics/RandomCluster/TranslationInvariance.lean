@@ -320,9 +320,7 @@ lemma BoxSym.lift_innerEdgeLE (S : BoxSym d) {N m : ℕ} (h : N ≤ m) (eb : Sym
     Sym2.map (S.lift m) (innerEdgeLE d h eb) = innerEdgeLE d h (Sym2.map (S.lift N) eb) := by
   unfold innerEdgeLE
   rw [Sym2.map_map, Sym2.map_map]
-  apply Sym2.map_congr
-  intro z _
-  exact S.lift_boxVertInclLE h z
+  exact Sym2.map_congr rfl fun z _ => S.lift_boxVertInclLE h z
 
 /-!
 ### E.2. Invariance of the edge densities

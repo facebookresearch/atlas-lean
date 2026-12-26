@@ -15,6 +15,7 @@ public import CSLibExt.Languages.LambdaCalculus.DeBruijn.Stlc.CslibEmbedding
 import Cslib.Languages.LambdaCalculus.LocallyNameless.Stlc.StrongNorm
 public import Cslib.Foundations.Relation.Basic
 public import Cslib.Languages.LambdaCalculus.LocallyNameless.Untyped.FullBeta
+import Cslib.Foundations.Relation.Attr
 
 /-!
 # Full beta termination for embedded intrinsic STLC terms

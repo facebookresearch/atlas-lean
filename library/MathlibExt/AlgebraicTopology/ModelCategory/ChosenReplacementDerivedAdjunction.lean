@@ -99,13 +99,19 @@ theorem right_projection (r : FibrantReplacementData (C := D)) :
 /-- On the image of an original arrow `f`, the morphism of `left adj q` is `(projection D).map
 (L.map (q.Q.map f))`. -/
 theorem left_map (q : CofibrantReplacementData (C := C)) {X Y : C} (f : X ⟶ Y) :
-    (left adj q).map ((projection C).map f) = (projection D).map (L.map (q.Q.map f)) :=
+    (left adj q).map ((projection C).map f) =
+      eqToHom (Functor.congr_obj (left_projection adj q) X) ≫
+        (projection D).map (L.map (q.Q.map f)) ≫
+          eqToHom (Functor.congr_obj (left_projection adj q) Y).symm :=
   Functor.congr_hom (left_projection adj q) f
 
 /-- On the image of an original arrow `f`, the morphism of `right adj r` is `(projection C).map
 (R.map (r.R.map f))`. -/
 theorem right_map (r : FibrantReplacementData (C := D)) {X Y : D} (f : X ⟶ Y) :
-    (right adj r).map ((projection D).map f) = (projection C).map (R.map (r.R.map f)) :=
+    (right adj r).map ((projection D).map f) =
+      eqToHom (Functor.congr_obj (right_projection adj r) X) ≫
+        (projection C).map (R.map (r.R.map f)) ≫
+          eqToHom (Functor.congr_obj (right_projection adj r) Y).symm :=
   Functor.congr_hom (right_projection adj r) f
 
 /-- From `projection C ⋙ left adj q` to `L ⋙ projection D`, compose `(eqToIso (left_projection
@@ -124,23 +130,20 @@ def rightComparison (r : FibrantReplacementData (C := D)) :
   (Functor.leftUnitor (R ⋙ projection C)).inv ≫ whiskerRight r.r (R ⋙ projection C) ≫
     (eqToIso (right_projection adj r)).inv
 
-/-- At `X`, the component of `leftComparison adj q` is `(projection D).map (L.map (q.q.app X))`.
--/
+/-- The original left comparison component, with the projected source identified. -/
 theorem leftComparison_app (q : CofibrantReplacementData (C := C)) (X : C) :
-    (leftComparison adj q).app X = (projection D).map (L.map (q.q.app X)) := by
+    (leftComparison adj q).app X =
+      eqToHom (Functor.congr_obj (left_projection adj q) X) ≫
+        (projection D).map (L.map (q.q.app X)) := by
   simp only [leftComparison, NatTrans.comp_app, eqToIso.hom, eqToHom_app, Functor.whiskerRight_app,
-    Functor.leftUnitor_hom_app]
-  change eqToHom rfl ≫ (projection D).map (L.map (q.q.app X)) = _
-  exact Category.id_comp _
+    Functor.leftUnitor_hom_app, Functor.comp_map, Functor.comp_obj, Functor.id_obj, Category.comp_id]
 
-/-- At `Y`, the component of `rightComparison adj r` is `(projection C).map (R.map (r.r.app
-Y))`. -/
+/-- The original right comparison component, with the projected target identified. -/
 theorem rightComparison_app (r : FibrantReplacementData (C := D)) (Y : D) :
-    (rightComparison adj r).app Y = (projection C).map (R.map (r.r.app Y)) := by
+    (rightComparison adj r).app Y = (projection C).map (R.map (r.r.app Y)) ≫
+      eqToHom (Functor.congr_obj (right_projection adj r) Y).symm := by
   simp only [rightComparison, NatTrans.comp_app, Functor.leftUnitor_inv_app, Category.id_comp,
-    Functor.whiskerRight_app, eqToIso.inv, eqToHom_app]
-  change (projection C).map (R.map (r.r.app Y)) ≫ eqToHom rfl = _
-  exact Category.comp_id _
+    Functor.whiskerRight_app, Functor.comp_map, eqToIso.inv, eqToHom_app]
 
 include adj in
 /-- The localizer morphism of cofibrant objects in `C` derives `L ⋙ projection D`: weak maps in
@@ -178,7 +181,9 @@ theorem leftComparison_isIso (q : CofibrantReplacementData (C := C))
   let : WeakEquivalence (q.q.app X) := (weakEquivalence_iff _).mpr (q.q_trivialFibration X).2
   let : WeakEquivalence (L.map (q.q.app X)) :=
     Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_cofibrant (adj := adj) _
-  exact Localization.inverts (projection D) (weakEquivalences D) _ (mem_weakEquivalences _)
+  let _ : IsIso ((projection D).map (L.map (q.q.app X))) :=
+    Localization.inverts (projection D) (weakEquivalences D) _ (mem_weakEquivalences _)
+  infer_instance
 
 /-- If `Y` is fibrant, the comparison component `(projection C).map (R.map (r.r.app Y))` is an
 isomorphism. -/
@@ -190,7 +195,9 @@ theorem rightComparison_isIso (r : FibrantReplacementData (C := D))
   let : WeakEquivalence (r.r.app Y) := (weakEquivalence_iff _).mpr (r.r_trivialCofibration Y).2
   let : WeakEquivalence (R.map (r.r.app Y)) :=
     Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_fibrant (adj := adj) _
-  exact Localization.inverts (projection C) (weakEquivalences C) _ (mem_weakEquivalences _)
+  let _ : IsIso ((projection C).map (R.map (r.r.app Y))) :=
+    Localization.inverts (projection C) (weakEquivalences C) _ (mem_weakEquivalences _)
+  infer_instance
 
 /-- For the weak equivalences of `C`, `left adj q` is the left derived functor of `L ⋙
 projection D` with comparison `leftComparison adj q`. -/
@@ -298,65 +305,25 @@ theorem counit_fac (Y : D) :
   exact adj.derivedε_fac_app (weakEquivalences D)
     (leftComparison adj q) (rightComparison adj r) Y
 
-/-- The chosen derived unit at the image of `X`, followed by `(right adj r).map ((projection
-D).map (L.map (q.q.app X)))`, equals `(projection C).map (adj.unit.app X ≫ R.map (r.r.app (L.obj
-X)))`. -/
+/-- The original derived unit word, at the endpoints identified by the chosen projections. -/
 theorem unit_original_word (X : C) :
     (chosenAdjunction adj q r).unit.app ((projection C).obj X) ≫
-        (right adj r).map ((projection D).map (L.map (q.q.app X))) =
-      (projection C).map (adj.unit.app X ≫ R.map (r.r.app (L.obj X))) := by
-  let X' := (projection C).obj X
-  let LX := (projection D).obj (L.obj X)
-  let eta := (chosenAdjunction adj q r).unit.app X'
-  have ha : (leftComparison adj q).app X =
-      (projection D).map (L.map (q.q.app X)) := leftComparison_app adj q X
-  have hb : (rightComparison adj r).app (L.obj X) =
-      (projection C).map (R.map (r.r.app (L.obj X))) := rightComparison_app adj r (L.obj X)
-  let a : X' ⟶ (right adj r).obj LX :=
-    eta ≫ (right adj r).map ((leftComparison adj q).app X)
-  let b : X' ⟶ (right adj r).obj LX :=
-    (projection C).map (adj.unit.app X) ≫ (rightComparison adj r).app (L.obj X)
-  let c : X' ⟶ (right adj r).obj LX :=
-    (projection C).map (adj.unit.app X) ≫ (projection C).map (R.map (r.r.app (L.obj X)))
-  have h₀ : eta ≫ (right adj r).map ((projection D).map (L.map (q.q.app X))) = a :=
-    (congrArg (fun k : (left adj q).obj X' ⟶ LX => eta ≫ (right adj r).map k) ha).symm
-  have h₁ : a = b := unit_fac adj q r X
-  have h₂ : b = c :=
-    congrArg (fun k : (projection C).obj (R.obj (L.obj X)) ⟶ (right adj r).obj LX =>
-      (projection C).map (adj.unit.app X) ≫ k) hb
-  have h₃ : c = (projection C).map (adj.unit.app X ≫ R.map (r.r.app (L.obj X))) :=
-    ((projection C).map_comp _ _).symm
-  exact h₀.trans (h₁.trans (h₂.trans h₃))
+        (right adj r).map (eqToHom (Functor.congr_obj (left_projection adj q) X) ≫
+          (projection D).map (L.map (q.q.app X))) =
+      (projection C).map (adj.unit.app X ≫ R.map (r.r.app (L.obj X))) ≫
+        eqToHom (Functor.congr_obj (right_projection adj r) (L.obj X)).symm := by
+  simpa only [leftComparison_app, rightComparison_app, Functor.map_comp, Category.assoc] using
+    unit_fac adj q r X
 
-/-- The map `(left adj q).map ((projection C).map (R.map (r.r.app Y)))` followed by the chosen
-derived counit at the image of `Y` equals `(projection D).map (L.map (q.q.app (R.obj Y)) ≫
-adj.counit.app Y)`. -/
+/-- The original derived counit word, at the endpoints identified by the chosen projections. -/
 theorem counit_original_word (Y : D) :
-    (left adj q).map ((projection C).map (R.map (r.r.app Y))) ≫
+    (left adj q).map ((projection C).map (R.map (r.r.app Y)) ≫
+        eqToHom (Functor.congr_obj (right_projection adj r) Y).symm) ≫
         (chosenAdjunction adj q r).counit.app ((projection D).obj Y) =
-      (projection D).map (L.map (q.q.app (R.obj Y)) ≫ adj.counit.app Y) := by
-  let Y' := (projection D).obj Y
-  let RY := (projection C).obj (R.obj Y)
-  let epsilon := (chosenAdjunction adj q r).counit.app Y'
-  have hb : (rightComparison adj r).app Y =
-      (projection C).map (R.map (r.r.app Y)) := rightComparison_app adj r Y
-  have ha : (leftComparison adj q).app (R.obj Y) =
-      (projection D).map (L.map (q.q.app (R.obj Y))) := leftComparison_app adj q (R.obj Y)
-  let a : (left adj q).obj RY ⟶ Y' :=
-    (left adj q).map ((rightComparison adj r).app Y) ≫ epsilon
-  let b : (left adj q).obj RY ⟶ Y' :=
-    (leftComparison adj q).app (R.obj Y) ≫ (projection D).map (adj.counit.app Y)
-  let c : (left adj q).obj RY ⟶ Y' :=
-    (projection D).map (L.map (q.q.app (R.obj Y))) ≫ (projection D).map (adj.counit.app Y)
-  have h₀ : (left adj q).map ((projection C).map (R.map (r.r.app Y))) ≫ epsilon = a :=
-    (congrArg (fun k : RY ⟶ (right adj r).obj Y' => (left adj q).map k ≫ epsilon) hb).symm
-  have h₁ : a = b := counit_fac adj q r Y
-  have h₂ : b = c :=
-    congrArg (fun k : (left adj q).obj RY ⟶ (projection D).obj (L.obj (R.obj Y)) =>
-      k ≫ (projection D).map (adj.counit.app Y)) ha
-  have h₃ : c = (projection D).map (L.map (q.q.app (R.obj Y)) ≫ adj.counit.app Y) :=
-    ((projection D).map_comp _ _).symm
-  exact h₀.trans (h₁.trans (h₂.trans h₃))
+      eqToHom (Functor.congr_obj (left_projection adj q) (R.obj Y)) ≫
+        (projection D).map (L.map (q.q.app (R.obj Y)) ≫ adj.counit.app Y) := by
+  simpa only [leftComparison_app, rightComparison_app, Functor.map_comp, Category.assoc] using
+    counit_fac adj q r Y
 
 /-- For `f : L.obj X ⟶ Y`, the chosen derived adjunct of `(leftComparison adj q).app X ≫
 (projection D).map f` is `(projection C).map (adj.homEquiv X Y f) ≫ (rightComparison adj r).app

@@ -66,7 +66,7 @@ def ofOpenEmbedding (i : C(X, Y)) (hi : IsOpenEmbedding i) : NeighborhoodRetract
   domain := range i
   isOpen_domain := hi.isOpen_range
   mem_domain := mem_range_self
-  retract := hi.isEmbedding.toHomeomorph.symm
+  retract := hi.isEmbedding.toHomeomorph.symm.toContinuousMap
   retract_apply := hi.isEmbedding.toHomeomorph_symm_apply
 
 private abbrev intoDomain : C(X, h.domain) :=
@@ -144,7 +144,8 @@ author's online edition, Appendix, p. 527. -/
 theorem NeighborhoodExtensor.nonempty_retraction_of_closedEmbedding
     (h : NeighborhoodExtensor.{u, w} X) [NormalSpace Z] (j : C(X, Z)) (hj : IsClosedEmbedding j) :
     Nonempty (NeighborhoodRetraction j) := by
-  obtain ⟨U, hU, hsub, r, hr⟩ := h Z (range j) hj.isClosed_range hj.isEmbedding.toHomeomorph.symm
+  obtain ⟨U, hU, hsub, r, hr⟩ := h Z (range j) hj.isClosed_range
+    hj.isEmbedding.toHomeomorph.symm.toContinuousMap
   refine ⟨⟨U, hU, fun x ↦ hsub (mem_range_self x), r, fun x ↦ ?_⟩⟩
   exact (hr ⟨j x, mem_range_self x⟩).trans (hj.isEmbedding.toHomeomorph_symm_apply x)
 

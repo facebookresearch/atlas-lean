@@ -247,7 +247,7 @@ private theorem liesOver_comap_ringEquiv (ε : T₁ ≃+* T₂) (hε : ∀ a : A
   algebraMap A T₂ a)
     (Q : Ideal T₂) (P : Ideal A) [Q.LiesOver P] :
     (Q.comap ε.toRingHom).LiesOver P :=
-  Ideal.comap_liesOver Q P (AlgEquiv.ofRingEquiv (f := ε) hε)
+  Ideal.comap_liesOver Q P (AlgEquiv.ofCommutes ε hε).toAlgHom
 
 end Transport
 
@@ -421,14 +421,14 @@ private theorem claim (n : ℕ) :
       · rintro Q₂ ⟨hQ₂, hQ₂P, hgQ₂⟩
         haveI := hQ₂
         haveI := hQ₂P
-        exact ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₂ P'' ε, hgQ₂⟩
+        exact ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₂ P'' ε.toAlgHom, hgQ₂⟩
       · rintro Q₂ Q₃ - - h
         exact Ideal.comap_injective_of_surjective _ εr.surjective h
       · rintro Q₁ ⟨hQ₁, hQ₁P, hgQ₁⟩
         haveI := hQ₁
         haveI := hQ₁P
         refine ⟨Q₁.comap εr.symm.toRingHom,
-          ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₁ P'' ε.symm, ?_⟩, ?_⟩
+          ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₁ P'' ε.symm.toAlgHom, ?_⟩, ?_⟩
         · show εr.symm (εr (idemJoin a₁ e₁)) ∈ Q₁
           rw [RingEquiv.symm_apply_apply]
           exact hgQ₁

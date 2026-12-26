@@ -14,6 +14,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 import MathlibExt.LinearAlgebra.GeneralizedEigenvalueInterlacing
 import MathlibExt.LinearAlgebra.Matrix.BorderedDeterminant
 import Mathlib.Data.List.OfFn
+import Mathlib.Data.Fin.Tuple.Sort
 
 /-! # Sturm counts from leading principal minors
 

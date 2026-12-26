@@ -297,8 +297,6 @@ private theorem load_valid : Tile.Valid returnsValue testValue testEffect testSt
   change Op 0 at actual
   cases actual
   simp [tile, Tile.emit_mk, returnsValue, literalValue, testStep, putTemp, testValue, opValue]
-  intro t h
-  simp [outside_ne h]
 
 private theorem binary_valid {id : Id} (which : id = .mul ∨ id = .add) :
     Tile.Valid returnsValue testValue testEffect testStep (tile id) := by
@@ -316,8 +314,6 @@ private theorem binary_valid {id : Id} (which : id = .mul ∨ id = .add) :
     have h0 : reg (addr ++ [0]) = testValue (xs 0) s := ready ⟨0, Nat.zero_lt_succ 1⟩
     have h1 : reg (addr ++ [1]) = testValue (xs 1) s := ready ⟨1, Nat.lt_succ_self 1⟩
     simp [tile, Tile.emit_mk, returnsValue, testStep, putTemp, testValue, opValue, h0, h1]
-    intro t h
-    simp [outside_ne h]
 
 private theorem write_valid : Tile.Valid returnsValue testValue testEffect testStep (tile .write) := by
   apply Tile.Valid.intro

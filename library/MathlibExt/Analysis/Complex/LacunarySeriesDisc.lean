@@ -39,6 +39,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Regularity of a lacunary series on the unit disc

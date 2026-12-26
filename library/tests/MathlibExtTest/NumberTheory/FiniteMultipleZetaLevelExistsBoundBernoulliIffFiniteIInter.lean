@@ -34,12 +34,13 @@ example (hfin : {p : ℕ | p.Prime ∧ ∀ k ∈ Finset.Icc 3 9, Odd k →
 
 -- Condition (a) at `p = 5`: the witness `k = 3` works, since `num(B_2) = 1`.
 example : ¬ ((5 : ℕ) : ℤ) ∣ (bernoulli' (5 - 3)).num := by
-  rw [show 5 - 3 = 2 from rfl, bernoulli'_two, one_div, Rat.inv_ofNat_num]; decide
+  rw [show 5 - 3 = 2 from rfl, bernoulli'_two, Rat.inv_ofNat_num]
+  decide
 
 -- Condition (a) at `p = 7`: the witness `k = 3` works, since `num(B_4) = -1`.
 example : ¬ ((7 : ℕ) : ℤ) ∣ (bernoulli' (7 - 3)).num := by
-  rw [show 7 - 3 = 4 from rfl, bernoulli'_four, neg_div, Rat.num_neg_eq_neg_num, one_div,
-    Rat.inv_ofNat_num]; decide
+  rw [show 7 - 3 = 4 from rfl, bernoulli'_four, Rat.num_neg_eq_neg_num, Rat.inv_ofNat_num]
+  decide
 
 -- Edge case of condition (b): a prime `p ≤ M` with `M` odd is never in the set,
 -- because the index `k = M` violates `k < p`.

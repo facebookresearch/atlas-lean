@@ -68,7 +68,7 @@ public theorem schur_factorial_irreducible_prime_power {p e n : ℕ} (hp : p.Pri
   let b (i : ℕ) : ℤ := a i * ((n.factorial / i.factorial : ℕ) : ℤ)
   let g : ℤ[X] := ∑ i ∈ range (n + 1), monomial i (b i)
   have hc (i : ℕ) : g.coeff i = if i ≤ n then b i else 0 := by
-    simp only [g, finsetSum_coeff, coeff_monomial_apply, sum_ite_eq', mem_range, Nat.lt_succ_iff]
+    simp only [g, finsetSum_coeff, coeff_monomial_apply, sum_ite_eq, mem_range, Nat.lt_succ_iff]
   have hcoeff (i : ℕ) (hi : i ≤ n) : g.coeff i = b i := by simp [hc, hi]
   have hl : g.coeff n = 1 := by
     rw [hcoeff n le_rfl]; dsimp only [b]; rw [haₙ, Nat.div_self n.factorial_pos]; simp
@@ -110,7 +110,7 @@ public theorem schur_factorial_irreducible_prime_power {p e n : ℕ} (hp : p.Pri
   have ident : (∑ i ∈ range (n + 1), monomial i ((a i : ℚ) / i.factorial)) =
       C ((n.factorial : ℚ)⁻¹) * g.map (Int.castRingHom ℚ) := by
     ext i; rw [finsetSum_coeff, coeff_C_mul, coeff_map]
-    simp only [coeff_monomial_apply, sum_ite_eq',
+    simp only [coeff_monomial_apply, sum_ite_eq,
       mem_range, Nat.lt_succ_iff, Int.coe_castRingHom]
     split_ifs with hi
     · rw [hscale i hi]; field_simp

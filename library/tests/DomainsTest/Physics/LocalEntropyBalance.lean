@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all Domains.Physics.LocalEntropyBalance
-import Batteries.Tactic.Lint.Misc
+import Batteries.Linter.Misc
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 
@@ -71,4 +71,4 @@ info: 7 unused arguments:
   argument 29: (hJ_sum : ∑ α, J α z = 0)
 -/
 #guard_msgs in
-run_meta (← Batteries.Tactic.Lint.unusedArguments.test ``local_entropy_balance).forM Lean.logInfo
+run_meta (← Batteries.Linter.unusedArguments.test ``local_entropy_balance).forM Lean.logInfo

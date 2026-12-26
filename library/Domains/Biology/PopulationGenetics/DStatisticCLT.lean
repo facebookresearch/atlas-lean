@@ -516,7 +516,7 @@ private theorem num_tendstoInDistrib {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
       ∫ x, f x ∂(Measure.map (fun ω => ∑ i ∈ Finset.range M, arrayZ μ (numX models) M i ω) μ) :=
     fun M => (integral_map (hSmeas M) f.continuous.aestronglyMeasurable).symm
   have hgauss : gaussianReal 0 1 = gaussianReal 0 ⟨(1 : ℝ) ^ 2, sq_nonneg (1 : ℝ)⟩ := by
-    have h1 : (1 : NNReal) = ⟨(1 : ℝ) ^ 2, sq_nonneg (1 : ℝ)⟩ := Subtype.ext (one_pow 2).symm
+    have h1 : (1 : NNReal) = ⟨(1 : ℝ) ^ 2, sq_nonneg (1 : ℝ)⟩ := NNReal.eq (one_pow 2).symm
     rw [h1]
   have h := hCLT f
   simp only [← hmap] at h

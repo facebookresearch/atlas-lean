@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Languages.StaticAnalysis.Houdini
+import Mathlib.Data.Finset.Card
 
 /-! # Tests for inductiveness of a Houdini candidate conjunction -/
 

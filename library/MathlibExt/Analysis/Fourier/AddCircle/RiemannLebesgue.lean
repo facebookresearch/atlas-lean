@@ -66,18 +66,18 @@ the Bochner integral, an integral whose integrand is not integrable is $0$, and 
 $E$-valued integral when $E$ is not complete. -/
 theorem norm_fourierCoeff_le_integral_norm {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] {f : AddCircle T → E} (n : ℤ) :
-    ‖fourierCoeff f n‖ ≤
+    ‖AddCircle.fourierCoeff f n‖ ≤
       ∫ t, ‖f t‖ ∂(AddCircle.haarAddCircle (T := T)) := by
-  have hdef : fourierCoeff f n =
-      ∫ t, fourier (-n) t • f t ∂(AddCircle.haarAddCircle (T := T)) := rfl
+  have hdef : AddCircle.fourierCoeff f n =
+      ∫ t, AddCircle.fourier (-n) t • f t ∂(AddCircle.haarAddCircle (T := T)) := rfl
   rw [hdef]
-  calc ‖∫ t, fourier (-n) t • f t ∂(AddCircle.haarAddCircle (T := T))‖
-      ≤ ∫ t, ‖fourier (-n) t • f t‖ ∂(AddCircle.haarAddCircle (T := T)) :=
+  calc ‖∫ t, AddCircle.fourier (-n) t • f t ∂(AddCircle.haarAddCircle (T := T))‖
+      ≤ ∫ t, ‖AddCircle.fourier (-n) t • f t‖ ∂(AddCircle.haarAddCircle (T := T)) :=
         MeasureTheory.norm_integral_le_integral_norm _
     _ = ∫ t, ‖f t‖ ∂(AddCircle.haarAddCircle (T := T)) := by
         apply MeasureTheory.integral_congr_ae
         filter_upwards with t
-        rw [norm_smul, fourier_apply, Circle.norm_coe, one_mul]
+        rw [norm_smul, AddCircle.fourier_apply, Circle.norm_coe, one_mul]
 
 /-- **Riemann–Lebesgue for continuous functions.** Let $T > 0$ and let $\mu$ be the Haar
 probability measure on the circle $\mathbb{R}/T\mathbb{Z}$. For every continuous function
@@ -88,20 +88,20 @@ along the cofinite filter on $\mathbb{Z}$.
 The proof uses Parseval's identity in $L^2(\mu)$: the sequence $|\hat g(n)|^2$ is summable, so
 it tends to $0$. -/
 theorem tendsto_fourierCoeff_cofinite_of_continuous {g : C(AddCircle T, ℂ)} :
-    Tendsto (fun n : ℤ => fourierCoeff g n) cofinite (𝓝 0) := by
-  have hsum : Summable (fun n : ℤ => ‖fourierCoeff g n‖ ^ 2) := by
-    have h := (hasSum_sq_fourierCoeff
+    Tendsto (fun n : ℤ => AddCircle.fourierCoeff g n) cofinite (𝓝 0) := by
+  have hsum : Summable (fun n : ℤ => ‖AddCircle.fourierCoeff g n‖ ^ 2) := by
+    have h := (AddCircle.hasSum_sq_fourierCoeff
       (ContinuousMap.toLp (E := ℂ) 2 (AddCircle.haarAddCircle (T := T)) ℂ g)).summable
-    exact h.congr fun n => by rw [fourierCoeff_toLp]
-  have hsq : Tendsto (fun n : ℤ => ‖fourierCoeff g n‖ ^ 2) cofinite (𝓝 0) :=
+    exact h.congr fun n => by rw [AddCircle.fourierCoeff_toLp]
+  have hsq : Tendsto (fun n : ℤ => ‖AddCircle.fourierCoeff g n‖ ^ 2) cofinite (𝓝 0) :=
     hsum.tendsto_cofinite_zero
-  have hnorm : Tendsto (fun n : ℤ => ‖fourierCoeff g n‖) cofinite (𝓝 0) := by
-    have hsqrt : Tendsto (fun n : ℤ => Real.sqrt (‖fourierCoeff g n‖ ^ 2))
+  have hnorm : Tendsto (fun n : ℤ => ‖AddCircle.fourierCoeff g n‖) cofinite (𝓝 0) := by
+    have hsqrt : Tendsto (fun n : ℤ => Real.sqrt (‖AddCircle.fourierCoeff g n‖ ^ 2))
         cofinite (𝓝 (Real.sqrt 0)) :=
       (Real.continuous_sqrt.tendsto (0 : ℝ)).comp hsq
     rw [Real.sqrt_zero] at hsqrt
-    have heq : (fun n : ℤ => Real.sqrt (‖fourierCoeff g n‖ ^ 2)) =
-        (fun n : ℤ => ‖fourierCoeff g n‖) :=
+    have heq : (fun n : ℤ => Real.sqrt (‖AddCircle.fourierCoeff g n‖ ^ 2)) =
+        (fun n : ℤ => ‖AddCircle.fourierCoeff g n‖) :=
       funext fun n => Real.sqrt_sq (norm_nonneg _)
     rwa [heq] at hsqrt
   exact tendsto_zero_iff_norm_tendsto_zero.mpr hnorm
@@ -113,7 +113,7 @@ $\hat f(n) = \int e^{-2\pi i n t / T} f(t)\,d\mu(t)$ tend to $0$ as $|n| \to \in
 along the cofinite filter on $\mathbb{Z}$. -/
 theorem tendsto_fourierCoeff_cofinite {f : AddCircle T → ℂ}
     (hf : Integrable f (AddCircle.haarAddCircle (T := T))) :
-    Tendsto (fun n : ℤ => fourierCoeff f n) cofinite (𝓝 0) := by
+    Tendsto (fun n : ℤ => AddCircle.fourierCoeff f n) cofinite (𝓝 0) := by
   rw [NormedAddGroup.tendsto_nhds_zero]
   intro ε hε
   obtain ⟨g, hg_int, hg⟩ :=
@@ -126,22 +126,22 @@ theorem tendsto_fourierCoeff_cofinite {f : AddCircle T → ℂ}
   have hg' : Integrable (G : AddCircle T → ℂ) (AddCircle.haarAddCircle (T := T)) := by
     rw [hcoe]
     exact hg
-  have hG : Tendsto (fun n : ℤ => fourierCoeff G n) cofinite (𝓝 0) :=
+  have hG : Tendsto (fun n : ℤ => AddCircle.fourierCoeff G n) cofinite (𝓝 0) :=
     tendsto_fourierCoeff_cofinite_of_continuous
   rw [NormedAddGroup.tendsto_nhds_zero] at hG
   filter_upwards [hG (ε / 2) (by linarith)] with n hn
-  have hdiff : ‖fourierCoeff f n - fourierCoeff G n‖ ≤ ε / 2 := by
-    have h1 := fourierCoeff.add (f := f - (G : AddCircle T → ℂ))
+  have hdiff : ‖AddCircle.fourierCoeff f n - AddCircle.fourierCoeff G n‖ ≤ ε / 2 := by
+    have h1 := AddCircle.fourierCoeff_add (f := f - (G : AddCircle T → ℂ))
       (g := (G : AddCircle T → ℂ)) (hf.sub hg') hg'
     rw [sub_add_cancel] at h1
-    have hsub : fourierCoeff f n - fourierCoeff G n =
-        fourierCoeff (f - (G : AddCircle T → ℂ)) n := by
+    have hsub : AddCircle.fourierCoeff f n - AddCircle.fourierCoeff G n =
+        AddCircle.fourierCoeff (f - (G : AddCircle T → ℂ)) n := by
       have h2 := congr_fun h1 n
       simp only [Pi.add_apply] at h2
       rw [h2]
       exact add_sub_cancel_right _ _
     rw [hsub]
-    calc ‖fourierCoeff (f - (G : AddCircle T → ℂ)) n‖
+    calc ‖AddCircle.fourierCoeff (f - (G : AddCircle T → ℂ)) n‖
         ≤ ∫ t, ‖(f - (G : AddCircle T → ℂ)) t‖
             ∂(AddCircle.haarAddCircle (T := T)) :=
           norm_fourierCoeff_le_integral_norm n
@@ -151,10 +151,12 @@ theorem tendsto_fourierCoeff_cofinite {f : AddCircle T → ℂ}
           apply MeasureTheory.integral_congr_ae
           filter_upwards with t
           simp [Pi.sub_apply]
-  calc ‖fourierCoeff f n‖
-      ≤ ‖fourierCoeff f n - fourierCoeff G n‖ + ‖fourierCoeff G n‖ := by
-        conv_lhs => rw [show fourierCoeff f n =
-          (fourierCoeff f n - fourierCoeff G n) + fourierCoeff G n from by abel]
+  calc ‖AddCircle.fourierCoeff f n‖
+      ≤ ‖AddCircle.fourierCoeff f n - AddCircle.fourierCoeff G n‖ +
+          ‖AddCircle.fourierCoeff G n‖ := by
+        conv_lhs => rw [show AddCircle.fourierCoeff f n =
+          (AddCircle.fourierCoeff f n - AddCircle.fourierCoeff G n) +
+            AddCircle.fourierCoeff G n from by abel]
         exact norm_add_le _ _
     _ < ε / 2 + ε / 2 := add_lt_add_of_le_of_lt hdiff hn
     _ = ε := by ring
@@ -168,7 +170,7 @@ $$\hat f(n) = \frac{1}{b - a} \int_a^b e^{-2\pi i n x / (b - a)} f(x)\,dx,$$
 tend to $0$ as $|n| \to \infty$, that is, along the cofinite filter on $\mathbb{Z}$. -/
 theorem tendsto_fourierCoeffOn_cofinite {a b : ℝ} (hab : a < b)
     {f : ℝ → ℂ} (hf : IntervalIntegrable f volume a b) :
-    Tendsto (fun n : ℤ => fourierCoeffOn hab f n) cofinite (𝓝 0) := by
+    Tendsto (fun n : ℤ => AddCircle.fourierCoeffOn hab f n) cofinite (𝓝 0) := by
   have : Fact (0 < b - a) := ⟨sub_pos.mpr hab⟩
   have hInt : Integrable f (volume.restrict (Set.Ioc a b)) := hf.1
   have hmem : MemLp f 1 (volume.restrict (Set.Ioc a (a + (b - a)))) := by

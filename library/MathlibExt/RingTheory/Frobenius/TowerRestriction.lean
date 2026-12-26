@@ -136,14 +136,17 @@ theorem pow_smul_sub_pow_mem (h : IsArithFrobAt R σ Q) :
 is a Frobenius at `Q`, then `ρ σ` is a Frobenius at `Q.comap ι`. -/
 theorem comap (ι : C →ₐ[R] B) (ρ : G →* H)
     (hcompat : ∀ (g : G) (c : C), ι (ρ g • c) = g • ι c)
-    (h : IsArithFrobAt R σ Q) : IsArithFrobAt R (ρ σ) (Q.comap ι) := by
-  have hunder : (Q.comap ι).under R = Q.under R := by
+    (h : IsArithFrobAt R σ Q) : IsArithFrobAt R (ρ σ) (Q.comap ι.toRingHom) := by
+  have hunder : (Q.comap ι.toRingHom).under R = Q.under R := by
     rw [Ideal.under, Ideal.under]
     ext x
-    simp only [Ideal.mem_comap, ι.commutes]
+    simp only [Ideal.mem_comap]
+    change ι (algebraMap R C x) ∈ Q ↔ algebraMap R B x ∈ Q
+    rw [ι.commutes]
   intro c
-  show (ρ σ) • c - c ^ Nat.card (R ⧸ (Q.comap ι).under R) ∈ Q.comap ι
+  show (ρ σ) • c - c ^ Nat.card (R ⧸ (Q.comap ι.toRingHom).under R) ∈ Q.comap ι.toRingHom
   rw [hunder, Ideal.mem_comap]
+  change ι ((ρ σ) • c - c ^ Nat.card (R ⧸ Q.under R)) ∈ Q
   have hmap : ι ((ρ σ) • c - c ^ Nat.card (R ⧸ Q.under R))
       = σ • ι c - (ι c) ^ Nat.card (R ⧸ Q.under R) := by
     rw [map_sub, map_pow, hcompat]
@@ -174,10 +177,10 @@ theorem eq_comap_of_forall_smul_sub_pow_mem_of_inertia_eq_bot
     (hcompat : ∀ (g : G) (c : C), ι (ρ g • c) = g • ι c)
     (h : IsArithFrobAt R σ Q)
     {τ : H}
-    (hτ : ∀ x : C, τ • x - x ^ Nat.card (R ⧸ (Q.comap ι).under R) ∈ Q.comap ι)
-    (hbot : (Q.comap ι).inertia H = ⊥) : ρ σ = τ := by
+    (hτ : ∀ x : C, τ • x - x ^ Nat.card (R ⧸ (Q.comap ι.toRingHom).under R) ∈ Q.comap ι.toRingHom)
+    (hbot : (Q.comap ι.toRingHom).inertia H = ⊥) : ρ σ = τ := by
   have hrest : ∀ x : C,
-      (ρ σ) • x - x ^ Nat.card (R ⧸ (Q.comap ι).under R) ∈ Q.comap ι :=
+      (ρ σ) • x - x ^ Nat.card (R ⧸ (Q.comap ι.toRingHom).under R) ∈ Q.comap ι.toRingHom :=
     h.comap ι ρ hcompat
   have hmem := Ideal.mem_inertia_of_forall_smul_sub_pow_mem hrest hτ
   rw [hbot] at hmem

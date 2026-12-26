@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.QuadraticForms.RootLattice
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 
 /-!
 # Tests for roots of binary quadratic forms and their lattices
@@ -24,7 +25,7 @@ open UpperHalfPlane ModularGroup
 
 open scoped MatrixGroups
 
-theorem root_I : ((1 : ℤ) : ℂ) * (I : ℂ) ^ 2 + ((0 : ℤ) : ℂ) * (I : ℂ) + ((1 : ℤ) : ℂ) = 0 := by
+theorem root_I : ((1 : ℤ) : ℂ) * (UpperHalfPlane.I : ℂ) ^ 2 + ((0 : ℤ) : ℂ) * (UpperHalfPlane.I : ℂ) + ((1 : ℤ) : ℂ) = 0 := by
   simp
 
 theorem gcd_one_zero_one : Int.gcd (Int.gcd 1 0 : ℤ) 1 = 1 := by decide
@@ -33,18 +34,18 @@ theorem discrim_one_zero_one : discrim (1 : ℤ) 0 1 = -4 := by norm_num [discri
 
 -- The endomorphism ring of `ℤ + ℤi` is `ℤ + ℤi`, an order of discriminant `-4`.
 example :
-    ((PeriodPair.ofTau (I : ℂ) (im_ne_zero_of_root (by norm_num [discrim]) root_I)).endomorphismRing :
-        Set ℂ) = {z | ∃ m n : ℤ, z = m + n * ((1 : ℤ) * (I : ℂ))} :=
+    ((PeriodPair.ofTau (UpperHalfPlane.I : ℂ) (im_ne_zero_of_root (by norm_num [discrim]) root_I)).endomorphismRing :
+        Set ℂ) = {z | ∃ m n : ℤ, z = m + n * ((1 : ℤ) * (UpperHalfPlane.I : ℂ))} :=
   (endomorphismRing_ofTau gcd_one_zero_one (by norm_num [discrim]) root_I).1
 
-example : (((1 : ℤ) : ℂ) * (I : ℂ) - (starRingEnd ℂ) (((1 : ℤ) : ℂ) * (I : ℂ))) ^ 2 = -4 := by
+example : (((1 : ℤ) : ℂ) * (UpperHalfPlane.I : ℂ) - (starRingEnd ℂ) (((1 : ℤ) : ℂ) * (UpperHalfPlane.I : ℂ))) ^ 2 = -4 := by
   have h := (endomorphismRing_ofTau gcd_one_zero_one (by norm_num [discrim]) root_I).2.2
   rw [h, discrim_one_zero_one]
   norm_num
 
 -- `x² + y²` is Gauss reduced, so `i` lies in the half-open fundamental domain.
-example : (I : ℍ).re ∈ Set.Ico (-(1 / 2) : ℝ) (1 / 2) ∧ 1 ≤ ‖((I : ℍ) : ℂ)‖ ∧
-    (0 < (I : ℍ).re → 1 < ‖((I : ℍ) : ℂ)‖) :=
+example : (UpperHalfPlane.I : ℍ).re ∈ Set.Ico (-(1 / 2) : ℝ) (1 / 2) ∧ 1 ≤ ‖((UpperHalfPlane.I : ℍ) : ℂ)‖ ∧
+    (0 < (UpperHalfPlane.I : ℍ).re → 1 < ‖((UpperHalfPlane.I : ℍ) : ℂ)‖) :=
   (isGaussReduced_iff_root_mem (by norm_num) (by norm_num [discrim]) root_I).mp
     ⟨by norm_num, by norm_num [discrim], by norm_num, le_rfl, fun _ ↦ le_rfl⟩
 
@@ -54,7 +55,7 @@ example : ¬ IsGaussReduced 1 (-1) 1 := fun h ↦ by
   norm_num at this
 
 -- `i` lies in Mathlib's closed fundamental domain.
-example : (I : ℍ) ∈ fd :=
+example : (UpperHalfPlane.I : ℍ) ∈ fd :=
   (root_mem_fd_iff (by norm_num) root_I).mpr ⟨by norm_num, le_rfl⟩
 
 -- The substitution `S = [[0, -1], [1, 0]]` fixes `x² + y²`.

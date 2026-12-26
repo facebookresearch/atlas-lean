@@ -104,7 +104,7 @@ lemma numClusters_setClosed_le_setOpen_succ (e : Sym2 V) (ω : ConfigSpace (Sym2
   · obtain ⟨i0, j0, hadj, heq⟩ : ∃ i j, G.Adj i j ∧ e = s(i, j) := by
       rw [SimpleGraph.mem_edgeFinset] at he
       induction e with
-      | h i j => exact ⟨i, j, he, rfl⟩
+      | mk i j => exact ⟨i, j, he, rfl⟩
     rw [numClusters_eq_finrank, numClusters_eq_finrank]
     set f : (V → ℝ) →ₗ[ℝ] ℝ :=
       { toFun := fun x => x i0 - x j0

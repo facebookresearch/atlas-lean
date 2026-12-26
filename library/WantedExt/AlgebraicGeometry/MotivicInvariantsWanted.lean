@@ -249,49 +249,11 @@ end BirationalMap
 
 variable {X Y : Scheme.{u}}
 
-lemma PartialMap.id_domain : (PartialMap.id X).domain = ⊤ := rfl
-
-lemma PartialMap.id_hom : (PartialMap.id X).hom = X.topIso.hom := by
-  rw [Hom.toPartialMap_hom, Category.comp_id]
-
 set_option backward.defeqAttrib.useBackward true in
 instance isDominant_toPartialMap_hom (f : X.PartialIso Y) : IsDominant f.toPartialMap.hom := by
   dsimp only [PartialIso.toPartialMap_domain, PartialIso.toPartialMap_hom]
   have := Opens.isDominant_ι f.dense_target
   infer_instance
-
-@[simp]
-lemma Opens.morphismRestrict_ι {X : Scheme.{u}} (U : X.Opens) :
-    U.ι ∣_ U = Scheme.homOfLE _ U.ι_preimage_self.le ≫ (⊤ : Opens U).ι := by
-  simp [← cancel_mono U.ι]
-
-set_option backward.isDefEq.respectTransparency.types false in
-lemma PartialIso.toPartialMap_comp_symm [PreirreducibleSpace X] [Nonempty Y] (f : X.PartialIso Y) :
-    f.toPartialMap.comp f.symm.toPartialMap =
-      (PartialMap.id X).restrict f.source f.dense_source le_top := by
-  ext1
-  · change f.source.ι ''ᵁ f.iso.hom ⁻¹ᵁ f.target.ι ⁻¹ᵁ f.target = f.source
-    rw [Opens.ι_preimage_self, Hom.preimage_top, Opens.ι_image_top]
-  · change (f.source.ι.isoImage (f.iso.hom ⁻¹ᵁ f.target.ι ⁻¹ᵁ f.target)).inv ≫
-      (f.iso.hom ≫ f.target.ι) ∣_ f.target ≫ f.iso.inv ≫ f.source.ι = _
-    simp_rw [morphismRestrict_comp, Opens.morphismRestrict_ι, homOfLE_ι,
-      morphismRestrict_ι, Category.assoc, Iso.hom_inv_id_assoc, Hom.isoImage_inv_ι, isoOfEq_hom,
-      PartialMap.restrict_hom, PartialMap.id_domain, PartialMap.id_hom, topIso_hom, homOfLE_ι]
-    exact (X.homOfLE_ι _).symm
-
-set_option backward.isDefEq.respectTransparency.types false in
-lemma PartialIso.symm_toPartialMap_comp [Nonempty X] [PreirreducibleSpace Y] (f : X.PartialIso Y) :
-    f.symm.toPartialMap.comp f.toPartialMap =
-      (PartialMap.id Y).restrict f.target f.dense_target le_top := by
-  ext1
-  · change f.target.ι ''ᵁ f.iso.inv ⁻¹ᵁ f.source.ι ⁻¹ᵁ f.source = f.target
-    rw [Opens.ι_preimage_self, Hom.preimage_top, Opens.ι_image_top]
-  · change (f.target.ι.isoImage (f.iso.inv ⁻¹ᵁ f.source.ι ⁻¹ᵁ f.source)).inv ≫
-      (f.iso.inv ≫ f.source.ι) ∣_ f.source ≫ f.iso.hom ≫ f.target.ι = _
-    simp_rw [morphismRestrict_comp, Opens.morphismRestrict_ι, homOfLE_ι,
-      morphismRestrict_ι, Category.assoc, Iso.inv_hom_id_assoc, Hom.isoImage_inv_ι, isoOfEq_hom,
-      PartialMap.restrict_hom, PartialMap.id_domain, PartialMap.id_hom, topIso_hom, homOfLE_ι]
-    exact (Y.homOfLE_ι _).symm
 
 variable [IrreducibleSpace X] [IrreducibleSpace Y]
 

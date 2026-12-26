@@ -48,6 +48,8 @@ private noncomputable def step (c : ℝ) : StieltjesFunction ℝ where
       rw [ite_eq_right (not_lt.mpr hy_ge), ite_eq_right (not_lt.mpr hx)]
       simp [hε]
 
+private theorem step_apply (c x : ℝ) : step c x = if x < c then 0 else 1 := rfl
+
 /-- The step function has the endpoint limits of the distribution of a point mass. -/
 private theorem step_isDistributionFunction (c : ℝ) : IsDistributionFunction (step c) where
   tendsto_atBot := by
@@ -115,12 +117,12 @@ example (G : StieltjesFunction ℝ) (a b : ℝ) :
 /-- The closed right endpoint includes the unit jump at `c`. -/
 example (c : ℝ) : (step c).measure (Ioc (c - 1) c) = 1 := by
   rw [StieltjesFunction.measure_Ioc]
-  simp [step, show c - 1 < c by linarith]
+  simp [step_apply, show c - 1 < c by linarith]
 
 /-- An interval open at the jump excludes its mass. -/
 example (c : ℝ) : (step c).measure (Ioc c (c + 1)) = 0 := by
   rw [StieltjesFunction.measure_Ioc]
-  simp [step, show ¬c + 1 < c by linarith]
+  simp [step_apply, show ¬c + 1 < c by linarith]
 
 /-- Both endpoint limits give the point-mass Stieltjes measure total mass one. -/
 example (c : ℝ) : (step c).measure univ = 1 := by
@@ -138,7 +140,7 @@ example (F : StieltjesFunction ℝ) (hF : IsDistributionFunction F) (x : ℝ) :
 
 /-- The escaping family has different distributions already at indices zero and one. -/
 example : step 0 0 = 1 ∧ step 1 0 = 0 := by
-  simp [step]
+  norm_num [step_apply]
 
 /-- For each fixed real argument, point masses at `n` converge to zero. -/
 example (x : ℝ) : Tendsto (fun n : ℕ => step (n : ℝ) x) atTop (𝓝 0) := by
@@ -146,7 +148,7 @@ example (x : ℝ) : Tendsto (fun n : ℕ => step (n : ℝ) x) atTop (𝓝 0) := 
   refine Tendsto.congr' ?_ tendsto_const_nhds
   filter_upwards [eventually_atTop.mpr ⟨N, fun _ hn => hn⟩] with n hn
   have hx : x < (n : ℝ) := lt_of_lt_of_le hN (by exact_mod_cast hn)
-  simp [step, hx]
+  simp [step_apply, hx]
 
 /-- Point masses at `-n` converge to one at every fixed real argument. -/
 example (x : ℝ) : Tendsto (fun n : ℕ => step (-(n : ℝ)) x) atTop (𝓝 1) := by
@@ -155,7 +157,7 @@ example (x : ℝ) : Tendsto (fun n : ℕ => step (-(n : ℝ)) x) atTop (𝓝 1) 
   filter_upwards [eventually_atTop.mpr ⟨N, fun _ hn => hn⟩] with n hn
   have hcast : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hx : ¬x < -(n : ℝ) := by linarith
-  simp [step, hx]
+  simp [step_apply, hx]
 
 /-- The zero limit is a Stieltjes function but fails the distribution limit at `+∞`. -/
 example : ¬IsDistributionFunction (StieltjesFunction.const ℝ 0) := by
@@ -180,7 +182,7 @@ example : ¬IsDistributionFunction (StieltjesFunction.const ℝ 1) := by
 #print axioms ProbabilityTheory.IsDistributionFunction.le_one
 #print axioms ProbabilityTheory.IsDistributionFunction.mem_Icc
 #print axioms StieltjesFunction
-#print axioms StieltjesFunction.instCoeFun
+#print axioms StieltjesFunction.instFunLikeReal
 #print axioms Monotone.stieltjesFunction
 #print axioms step
 #print axioms step_isDistributionFunction

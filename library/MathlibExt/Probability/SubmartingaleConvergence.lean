@@ -68,10 +68,10 @@ theorem Submartingale.integral_mono
     {ℱ : Filtration ℕ m0} {X : ℕ → Ω → ℝ}
     (hsub : Submartingale X ℱ μ) {i j : ℕ} (hij : i ≤ j) :
     ∫ ω, X i ω ∂μ ≤ ∫ ω, X j ω ∂μ := by
-  have h_ae := hsub.2.1 i j hij
+  have h_ae := hsub.condExp_ae_ge hij
   calc ∫ ω, X i ω ∂μ
       ≤ ∫ ω, μ[X j | ↑(ℱ i)] ω ∂μ :=
-        integral_mono_ae (hsub.2.2 i) integrable_condExp h_ae
+        integral_mono_ae (hsub.integrable i) integrable_condExp h_ae
     _ = ∫ ω, X j ω ∂μ := integral_condExp (ℱ.le i) (μ := μ)
 
 /-- **L¹ bound for a submartingale with bounded positive parts.** Let $(X_n)_{n \ge 0}$ be a
@@ -88,7 +88,7 @@ theorem Submartingale.integral_norm_le
     (hsub : Submartingale X ℱ μ)
     (hbdd : ∀ n, ∫ ω, (X n ω)⁺ ∂μ ≤ C) (n : ℕ) :
     ∫ ω, ‖X n ω‖ ∂μ ≤ 2 * C - ∫ ω, X 0 ω ∂μ := by
-  have hint := hsub.2.2
+  have hint := hsub.integrable
   have hmax : Integrable (fun ω => (X n ω)⁺) μ := (hint n).sup (integrable_zero _ _ μ)
   have key : ∫ ω, ‖X n ω‖ ∂μ = 2 * ∫ ω, (X n ω)⁺ ∂μ - ∫ ω, X n ω ∂μ := by
     have kk : ∀ ω, ‖X n ω‖ = 2 * (X n ω)⁺ - X n ω := by
@@ -117,7 +117,7 @@ theorem Submartingale.exists_ae_tendsto_of_posPart_bdd
     (hbdd : ∀ n, ∫ ω, (X n ω)⁺ ∂μ ≤ C) :
     ∃ X_inf : Ω → ℝ, Integrable X_inf μ ∧
       ∀ᵐ ω ∂μ, Tendsto (fun n => X n ω) atTop (𝓝 (X_inf ω)) := by
-  have hint : ∀ n, Integrable (X n) μ := hsub.2.2
+  have hint : ∀ n, Integrable (X n) μ := hsub.integrable
   have h_norm_bdd := hsub.integral_norm_le hbdd
   set B := (2 * C - ∫ ω, X 0 ω ∂μ).toNNReal
   have h_eLpNorm : ∀ n, eLpNorm (X n) 1 μ ≤ ↑B := by
@@ -131,7 +131,7 @@ theorem Submartingale.exists_ae_tendsto_of_posPart_bdd
   have hasm : ∀ n, AEStronglyMeasurable (X n) μ :=
     fun n => ((hsub.1 n).mono (ℱ.le n)).aestronglyMeasurable
   have hint_lim : Integrable (ℱ.limitProcess X μ) μ :=
-    memLp_one_iff_integrable.mp (Filtration.memLp_limitProcess_of_eLpNorm_bdd hasm h_iSup)
+    memLp_one_iff_integrable.mp (Filtration.memLp_limitProcess_of_eLpNorm_bdd hasm h_iSup one_ne_zero)
   exact ⟨ℱ.limitProcess X μ, hint_lim, hconv⟩
 
 /-- **Supermartingale almost-sure convergence theorem.** Let $(X_n)_{n \ge 0}$ be a real-valued

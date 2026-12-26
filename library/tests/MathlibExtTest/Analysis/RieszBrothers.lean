@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Analysis.RieszBrothers
 import Mathlib.MeasureTheory.VectorMeasure.WithDensityVec
+import Mathlib.MeasureTheory.Group.Integral
 
 /-! # Tests for the F. and M. Riesz theorem -/
 
@@ -54,8 +55,8 @@ example : complexHaar Set.univ = 1 ∧
       (fourier_add_half_inv_index (by exact_mod_cast (Nat.ne_zero_of_lt hn)) (by norm_num))
 
 -- The point mass at the origin fails the moment hypothesis already at frequency one.
-example : ∫ᵛ z, fourier (1 : ℤ) z ∂[ContinuousLinearMap.mul ℝ ℂ;
+example : ∫ᵛ z, AddCircle.fourier (1 : ℤ) z ∂[ContinuousLinearMap.mul ℝ ℂ;
     VectorMeasure.dirac (0 : UnitAddCircle) (1 : ℂ)] = 1 := by
-  simp
+  simp [AddCircle.fourier_eval_zero]
 
 end MathlibExtTest.Analysis.RieszBrothers

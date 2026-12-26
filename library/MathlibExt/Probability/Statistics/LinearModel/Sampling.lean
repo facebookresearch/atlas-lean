@@ -214,9 +214,9 @@ theorem rank_eq_trace_of_mul_self {n : Type*} [Fintype n]
   classical
   have hidem : IsIdempotentElem A.mulVecLin := by
     rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.mulVecLin_mul, hA]
-  rw [Matrix.rank, ← (LinearMap.IsIdempotentElem.isProj_range _ hidem).trace,
-    ← Matrix.trace_toLin'_eq]
-  rfl
+  rw [← Matrix.finrank_range_mulVecLin,
+    ← (LinearMap.IsIdempotentElem.isProj_range _ hidem).trace,
+    ← Matrix.trace_toLin'_eq, Matrix.toLin'_apply']
 
 theorem trace_residualMatrix (hX : IsUnit (Xᵀ * X)) :
     (residualMatrix X).trace = Fintype.card m - Fintype.card k := by

@@ -89,10 +89,10 @@ example :
   have h0 : kPermFixedPointCount 3 2 0 = 0 := by
     rw [count_derangements_by_cycleType, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro σ _ ⟨hc, hder⟩
-    have hs : σ.support = Finset.univ := by
+    have hs : σ.supportFinset = Finset.univ := by
       ext x
-      simp [Equiv.Perm.mem_support, hder x]
-    have hthree : σ.IsThreeCycle := card_support_eq_three_iff.mp (by simp [hs])
+      simp [Equiv.Perm.mem_supportFinset_iff, hder x]
+    have hthree : σ.IsThreeCycle := card_supportFinset_eq_three_iff.mp (by simp [hs])
     simp [hthree.cycleType] at hc
   have h1 : kPermFixedPointCount 3 2 1 = 3 := by
     have hd : kPermFixedPointCount 2 1 0 = 1 := by

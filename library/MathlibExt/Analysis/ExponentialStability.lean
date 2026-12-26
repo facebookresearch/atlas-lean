@@ -127,7 +127,11 @@ private theorem trajectory_deriv {ι : Type*} [Fintype ι] [DecidableEq ι]
       (A *ᵥ (NormedSpace.exp (t • A) *ᵥ v)) t := by
   let f := LinearMap.toContinuousLinearMap A.toLin'
   have h := (hasDerivAt_exp_smul_const' (𝕂 := ℝ) f t).clm_apply (hasDerivAt_const t v)
-  simpa [Matrix.exp_to_clm, f] using h
+  have hExp (s : ℝ) (w : ι → ℝ) :
+      (NormedSpace.exp (s • LinearMap.toContinuousLinearMap A.mulVecLin)) w =
+        NormedSpace.exp (s • A) *ᵥ w := by
+    simpa only [Matrix.toLin'_apply'] using Matrix.exp_to_clm A s w
+  simpa [hExp, f] using h
 
 private theorem trajectory_unique {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (ξ : ℝ → ι → ℝ)

@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -67,7 +68,8 @@ private theorem finiteSurface (h : IsSmoothBoundedDomain Ω) :
   let L := fderiv ℝ ρ x
   have hn : L.toLinearMap ≠ 0 := fun e => hreg x (hz x hx)
     (ContinuousLinearMap.ext fun y => LinearMap.congr_fun e y)
-  obtain ⟨u, hu⟩ := LinearMap.surjective_iff_ne_zero.mpr hn 1
+  obtain ⟨u, hu⟩ :=
+    surjective_of_ne_zero_of_finrank_eq_one (K := ℝ) (by simp) hn 1
   change L u = 1 at hu
   let P := LinearMap.ker L.toLinearMap
   have hdim : (Module.finrank ℝ P : ℝ) = n - 1 := by

@@ -274,7 +274,7 @@ theorem norm_inner_conj_sub_le {n : Type*} [Fintype n] [DecidableEq n]
   rw [hTop] at e2
   have hU1 : ‖U‖ ≤ 1 := norm_mem_unitaryGroup_le_one hU
   have hV1 : ‖V‖ ≤ 1 := norm_mem_unitaryGroup_le_one hV
-  have hP1 : ‖P‖ ≤ 1 := IsStarProjection.norm_le P hP
+  have hP1 : ‖P‖ ≤ 1 := IsStarProjection.norm_le hP
   have hdecomp : (star U * P * U) - (star V * P * V)
       = (star U - star V) * P * U + star V * P * (U - V) := by
     simp only [sub_mul, mul_sub]

@@ -57,7 +57,7 @@ private def toTransportMap (f : C(E, D)) (hf : q ∘ f = p) : TransportMap hp hq
     apply ConcreteCategory.hom_ext
     intro e
     apply Subtype.ext
-    let L := hp.liftPath γ e.val (γ.source.trans e.2.symm)
+    let L := hp.liftPath γ.toContinuousMap e.val (γ.source.trans e.2.symm)
     have hl : q ∘ (f.comp L) = γ := by
       change (q ∘ f) ∘ L = _
       rw [hf]
@@ -222,7 +222,7 @@ public theorem existsUnique_homeomorph_of_monodromy (f : p ⁻¹' {x} ≃ q ⁻�
   let t : E ≃ₜ D := ⟨⟨F, I, fun e ↦ DFunLike.congr_fun left e, fun d ↦ DFunLike.congr_fun right d⟩,
     F.continuous, I.continuous⟩
   refine ⟨t, ⟨hF, he⟩, fun b ⟨hb, hb'⟩ ↦ Homeomorph.ext fun e ↦ ?_⟩
-  exact DFunLike.congr_fun (agree hp hq x (f := (b : C(E, D))) (f' := F) hb hF
+  exact DFunLike.congr_fun (agree hp hq x (f := b.toContinuousMap) (f' := F) hb hF
     (fun z ↦ (hb' z).trans (he z).symm)) e
 
 private def deckPerm (x : X) : deck p →* Equiv.Perm (p ⁻¹' {x}) where
@@ -257,7 +257,7 @@ public theorem exists_deckEquivMonodromyCentralizer :
   · intro g h eqn
     have he (e : p ⁻¹' {x}) : (g : E ≃ₜ E) e = (h : E ≃ₜ E) e :=
       congrArg (fun k ↦ ((Subtype.val k : Equiv.Perm (p ⁻¹' {x})) e).val) eqn
-    have hh := agree hp hp x (f := ((g : E ≃ₜ E) : C(E, E))) (f' := ((h : E ≃ₜ E) : C(E, E)))
+    have hh := agree hp hp x (f := g.val.toContinuousMap) (f' := h.val.toContinuousMap)
       g.2 h.2 he
     exact Subtype.ext (Homeomorph.ext (fun z ↦ DFunLike.congr_fun hh z))
   · intro σ

@@ -838,7 +838,7 @@ theorem coxMPLE_bootstrap_consistent (ht : Function.Injective t) (hc : Function.
   have hcovω : ∀ᵐ ω ∂P, ∀ i, (X i ω).2.2 ∈ Set.range c := ae_all_iff.2 hcov
   refine ⟨?_, ?_⟩
   · -- sampling law: multivariate CLT, the delta method for the chart root, then the chart
-    have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub
+    have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner
       (X := fun i ω => obsVec t c (X i ω)) hZ hZlaw hmem hindep' hident'
     have hclt' : TendstoInDistribution
         (fun (n : ℕ) ω => √(n : ℝ) • (sampleMeanVec (fun i => obsVec t c (X i ω)) n - θ))

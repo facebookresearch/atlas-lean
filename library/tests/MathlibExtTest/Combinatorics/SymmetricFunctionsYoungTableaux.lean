@@ -35,7 +35,7 @@ theorem MvPolynomial.omegaAlgHom_esymm_two :
   have h := MvPolynomial.esymmAlgEquiv_symm_apply (σ := Fin 2) ℤ
     (show Fintype.card (Fin 2) = 2 from rfl) 1
   rw [MvPolynomial.omegaAlgHom, AlgHom.comp_apply,
-    AlgEquiv.coe_algHom]
+    AlgEquiv.coe_toAlgHom]
   erw [h, MvPolynomial.aeval_X]
   rfl
 
@@ -167,30 +167,30 @@ theorem symmetricScalarProduct_values :
   simp only [ha, hP, hQ]
   refine ⟨?_, ?_, ?_⟩
   · rw [Finset.sum_eq_single (Finsupp.single 0 2)]
-    · simp [MvPolynomial.coeff_X_pow, s20]
+    · simp [MvPolynomial.coeff_X_pow, Ne.symm s20]
     · intro b hb hne
       rw [Finset.mem_filter] at hb
-      simp [MvPolynomial.coeff_X_pow, Ne.symm hne,
-        (bad b hb.2).1]
+      simp [MvPolynomial.coeff_X_pow, hne,
+        Ne.symm (bad b hb.2).1]
     · intro h
       exfalso
       apply h
       rw [Finset.mem_filter, MvPolynomial.mem_support_iff]
-      refine ⟨by simp [MvPolynomial.coeff_X_pow, s20], ?_⟩
+      refine ⟨by simp [MvPolynomial.coeff_X_pow, Ne.symm s20], ?_⟩
       intro i j hij
       fin_cases i <;> fin_cases j <;> simp_all
   · rw [Finset.sum_eq_single
       (Finsupp.single 0 2 + Finsupp.single 1 1)]
-    · simp [MvPolynomial.coeff_monomial, e12]
+    · simp [MvPolynomial.coeff_monomial, Ne.symm e12]
     · intro b hb hne
       rw [Finset.mem_filter] at hb
-      simp [MvPolynomial.coeff_monomial, Ne.symm hne,
-        (bad b hb.2).2]
+      simp [MvPolynomial.coeff_monomial, hne,
+        Ne.symm (bad b hb.2).2]
     · intro h
       exfalso
       apply h
       rw [Finset.mem_filter, MvPolynomial.mem_support_iff]
-      refine ⟨by simp [MvPolynomial.coeff_monomial, e12], ?_⟩
+      refine ⟨by simp [MvPolynomial.coeff_monomial, Ne.symm e12], ?_⟩
       intro i j hij
       fin_cases i <;> fin_cases j <;> simp_all
   · refine Finset.sum_eq_zero fun b hb => ?_
@@ -209,9 +209,9 @@ theorem symmetricScalarProduct_values :
         intro h
         have := congrArg (fun g : Fin 2 →₀ ℕ => g 0) h
         simp at this
-      simp [MvPolynomial.coeff_monomial, h1, h2]
-    · simp [MvPolynomial.coeff_X_pow, Ne.symm hb0,
-        (bad b hb.2).1]
+      simp [MvPolynomial.coeff_monomial, Ne.symm h1, Ne.symm h2]
+    · simp [MvPolynomial.coeff_X_pow, hb0,
+        Ne.symm (bad b hb.2).1]
 
 -- Combinatorics 497: Skew Shape
 

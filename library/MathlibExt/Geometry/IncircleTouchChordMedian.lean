@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Geometry.Euclidean.Incenter.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.Midpoint
+public import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 import Mathlib.Geometry.Euclidean.Volume.Triangle
 import Mathlib.Analysis.Normed.Affine.Convex

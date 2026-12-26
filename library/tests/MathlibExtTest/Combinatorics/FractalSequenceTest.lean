@@ -115,6 +115,7 @@ private theorem diagPos_diagUnpair (n : ℕ) :
   | zero => rfl
   | succ n ih =>
     rw [diagUnpair]
+    dsimp only
     split_ifs with hj
     · have ih' : triangle (diagUnpair n).1 + (diagUnpair n).1 = n := by
         simpa [diagPos, hj] using ih

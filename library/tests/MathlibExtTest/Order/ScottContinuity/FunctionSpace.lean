@@ -15,24 +15,24 @@ open MathlibExt.Order.ScottContinuity.FunctionSpace
 
 /-- The pointwise supremum of the directed pair `{x ↦ ∅, id}` of Scott-continuous maps on
 `Set ℕ` is Scott-continuous. -/
-example : ScottContinuous fun x : Set ℕ =>
+example : UpperScottContinuous fun x : Set ℕ =>
     sSup ((fun f : Set ℕ → Set ℕ => f x) '' ({fun _ => ∅, id} : Set (Set ℕ → Set ℕ))) := by
   refine scottContinuous_sSup_image_of_directedOn ?_ ?_
   · rintro f (rfl | rfl) g (rfl | rfl)
     all_goals exact ⟨id, Or.inr rfl, fun x => by simp, fun x => by simp⟩
   · rintro f (rfl | rfl)
-    · exact ScottContinuous.const _
-    · exact ScottContinuous.id
+    · exact UpperScottContinuous.const _
+    · exact UpperScottContinuous.id
 
 /-- Arbitrary pointwise suprema of Scott-continuous maps between complete lattices. -/
-example : ScottContinuous (sSup ({fun _ => ∅, id} : Set (Set ℕ → Set ℕ))) := by
+example : UpperScottContinuous (sSup ({fun _ => ∅, id} : Set (Set ℕ → Set ℕ))) := by
   refine scottContinuous_sSup ?_
   rintro f (rfl | rfl)
-  · exact ScottContinuous.const _
-  · exact ScottContinuous.id
+  · exact UpperScottContinuous.const _
+  · exact UpperScottContinuous.id
 
-private theorem scottContinuous_sup_zero : ScottContinuous fun x : Set ℕ => x ⊔ {0} :=
-  (ScottContinuous.id.prodMk (ScottContinuous.const {0})).comp ScottContinuous.sup₂
+private theorem scottContinuous_sup_zero : UpperScottContinuous fun x : Set ℕ => x ⊔ {0} :=
+  (UpperScottContinuous.id.prodMk (UpperScottContinuous.const {0})).comp UpperScottContinuous.sup
 
 /-- Kleene: the least fixed point of `x ↦ x ∪ {0}` on `Set ℕ` is `{0}`. -/
 example : (⨆ n, (fun x : Set ℕ => x ⊔ {0})^[n] ⊥) = {0} := by

@@ -79,7 +79,7 @@ private theorem nested_trace {A B : Finset α} (h : Nested A B) (Y : Finset α) 
 
 private theorem mem_prune {Y D : Finset α} {H : Clusters α} :
     D ∈ prune Y H ↔ D.Nonempty ∧ ∃ K ∈ H, K ∩ Y = D := by
-  simp [prune, Finset.nonempty_iff_ne_empty]
+  simp only [prune, Finset.mem_erase, Finset.mem_image, Finset.ne_empty_iff_nonempty]
 
 private theorem trace_mem {Y K : Finset α} {S : Clusters α} (hk : K ∈ S)
     (hn : (K ∩ Y).Nonempty) : K ∩ Y ∈ prune Y S := mem_prune.mpr ⟨hn, K, hk, rfl⟩

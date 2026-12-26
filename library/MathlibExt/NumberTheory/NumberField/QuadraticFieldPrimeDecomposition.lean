@@ -108,7 +108,8 @@ theorem primeDecomposition_split_of_kroneckerSym_discr (hK : finrank ℚ K = 2) 
     ∃ P Q : Ideal (integralClosure ℤ K), P ≠ Q ∧ P.IsPrime ∧ Q.IsPrime ∧
       Ideal.span {(p : integralClosure ℤ K)} = P * Q ∧
       Ideal.absNorm P = p ∧ Ideal.absNorm Q = p ∧
-      ∀ σ : K ≃ₐ[ℚ] K, σ ≠ 1 → Q = P.map (galRestrict ℤ ℚ K (integralClosure ℤ K) σ) := by
+      ∀ σ : K ≃ₐ[ℚ] K, σ ≠ 1 → Q = P.map (galRestrict ℤ ℚ K (integralClosure ℤ K) σ :
+      integralClosure ℤ K →+* integralClosure ℤ K) := by
   obtain ⟨ω, b, c, hω, hroot⟩ := exists_adjoin_eq_top hK
   rw [discr_eq_of_adjoin_eq_top hK hω hroot] at h
   exact quadraticPrimeDecomposition_split hK hω hroot hp h
@@ -128,9 +129,9 @@ theorem primeDecomposition_inert_of_kroneckerSym_discr (hK : finrank ℚ K = 2) 
 
 private theorem absNorm_map_ringEquiv {R S : Type*} [CommRing R] [CommRing S] [IsDedekindDomain R]
     [IsDedekindDomain S] [Infinite R] [Infinite S] (e : R ≃+* S) (I : Ideal R) :
-    Ideal.absNorm (I.map e) = Ideal.absNorm I := by
+    Ideal.absNorm (I.map (e : R →+* S)) = Ideal.absNorm I := by
   rw [Ideal.absNorm_apply, Ideal.absNorm_apply, Submodule.cardQuot_apply, Submodule.cardQuot_apply]
-  exact Nat.card_congr (Ideal.quotientEquiv I (I.map e) e rfl).toEquiv.symm
+  exact Nat.card_congr (Ideal.quotientEquiv I (I.map (e : R →+* S)) e rfl).toEquiv.symm
 
 /-- The ring isomorphism from `integralClosure ℤ K` to `𝓞 K` over `K`. -/
 private noncomputable abbrev toRingOfIntegers : integralClosure ℤ K ≃+* 𝓞 K :=
@@ -138,13 +139,14 @@ private noncomputable abbrev toRingOfIntegers : integralClosure ℤ K ≃+* 𝓞
 
 omit [NumberField K] in
 private theorem map_toRingOfIntegers_span (p : ℕ) :
-    (Ideal.span {(p : integralClosure ℤ K)}).map (toRingOfIntegers (K := K)) =
+    (Ideal.span {(p : integralClosure ℤ K)}).map (toRingOfIntegers (K := K) : integralClosure ℤ K →+* 𝓞 K) =
       Ideal.span {(p : 𝓞 K)} := by
   rw [Ideal.map_span, Set.image_singleton, map_natCast]
 
 private theorem map_toRingOfIntegers_galRestrict (σ : K ≃ₐ[ℚ] K) (P : Ideal (integralClosure ℤ K)) :
-    (P.map (galRestrict ℤ ℚ K (integralClosure ℤ K) σ)).map (toRingOfIntegers (K := K)) =
-      (P.map (toRingOfIntegers (K := K))).map (galRestrict ℤ ℚ K (𝓞 K) σ) := by
+    (P.map (galRestrict ℤ ℚ K (integralClosure ℤ K) σ :
+      integralClosure ℤ K →+* integralClosure ℤ K)).map (toRingOfIntegers (K := K) : integralClosure ℤ K →+* 𝓞 K) =
+      (P.map (toRingOfIntegers (K := K) : integralClosure ℤ K →+* 𝓞 K)).map (galRestrict ℤ ℚ K (𝓞 K) σ : 𝓞 K →+* 𝓞 K) := by
   change Ideal.map (toRingOfIntegers (K := K) : integralClosure ℤ K →+* 𝓞 K)
       (Ideal.map ((galRestrict ℤ ℚ K (integralClosure ℤ K) σ : integralClosure ℤ K ≃ₐ[ℤ] _) :
         integralClosure ℤ K →+* integralClosure ℤ K) P) =
@@ -182,27 +184,29 @@ theorem primeDecomposition_kroneckerSym_discr (hK : finrank ℚ K = 2) {p : ℕ}
     (MetaMathlibExt.kroneckerSym (discr K) p = 1 →
       ∃ P Q : Ideal (𝓞 K), P ≠ Q ∧ P.IsPrime ∧ Q.IsPrime ∧
         Ideal.span {(p : 𝓞 K)} = P * Q ∧ Ideal.absNorm P = p ∧ Ideal.absNorm Q = p ∧
-        ∀ σ : K ≃ₐ[ℚ] K, σ ≠ 1 → Q = P.map (galRestrict ℤ ℚ K (𝓞 K) σ)) ∧
+        ∀ σ : K ≃ₐ[ℚ] K, σ ≠ 1 → Q = P.map (galRestrict ℤ ℚ K (𝓞 K) σ : 𝓞 K →+* 𝓞 K)) ∧
     (MetaMathlibExt.kroneckerSym (discr K) p = -1 →
       (Ideal.span {(p : 𝓞 K)}).IsPrime ∧ Ideal.absNorm (Ideal.span {(p : 𝓞 K)}) = p ^ 2) := by
   set e := toRingOfIntegers (K := K)
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
   · obtain ⟨P, hP, hspan, hnorm⟩ := primeDecomposition_ramified_of_kroneckerSym_discr hK hp h
-    refine ⟨P.map e, Ideal.map_isPrime_of_equiv e, ?_, ?_⟩
+    refine ⟨P.map (e : integralClosure ℤ K →+* 𝓞 K), Ideal.map_isPrime_of_equiv e, ?_, ?_⟩
     · rw [← map_toRingOfIntegers_span, hspan, Ideal.map_pow]
     · rw [absNorm_map_ringEquiv, hnorm]
   · obtain ⟨P, Q, hPQ, hP, hQ, hspan, hnP, hnQ, hσ⟩ :=
       primeDecomposition_split_of_kroneckerSym_discr hK hp h
-    refine ⟨P.map e, Q.map e, ?_, Ideal.map_isPrime_of_equiv e, Ideal.map_isPrime_of_equiv e, ?_,
-      ?_, ?_, fun σ hσ1 => ?_⟩
+    refine ⟨P.map (e : integralClosure ℤ K →+* 𝓞 K),
+      Q.map (e : integralClosure ℤ K →+* 𝓞 K), ?_,
+      Ideal.map_isPrime_of_equiv e, Ideal.map_isPrime_of_equiv e, ?_, ?_, ?_, fun σ hσ1 => ?_⟩
     · intro hEq
       apply hPQ
-      rw [← Ideal.comap_map_of_bijective e e.bijective (I := P), hEq,
-        Ideal.comap_map_of_bijective e e.bijective]
+      rw [← Ideal.comap_map_of_bijective (e : integralClosure ℤ K →+* 𝓞 K) e.bijective (I := P), hEq,
+        Ideal.comap_map_of_bijective (e : integralClosure ℤ K →+* 𝓞 K) e.bijective]
     · rw [← map_toRingOfIntegers_span, hspan, Ideal.map_mul]
     · rw [absNorm_map_ringEquiv, hnP]
     · rw [absNorm_map_ringEquiv, hnQ]
-    · rw [hσ σ hσ1, map_toRingOfIntegers_galRestrict]
+    · rw [hσ σ hσ1]
+      exact map_toRingOfIntegers_galRestrict σ P
   · obtain ⟨hprime, hnorm⟩ := primeDecomposition_inert_of_kroneckerSym_discr hK hp h
     rw [← map_toRingOfIntegers_span]
     exact ⟨Ideal.map_isPrime_of_equiv e, by rw [absNorm_map_ringEquiv, hnorm]⟩

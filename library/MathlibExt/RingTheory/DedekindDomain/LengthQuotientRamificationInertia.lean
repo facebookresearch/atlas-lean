@@ -145,7 +145,7 @@ private theorem exists_subalgebra_finite_locallyPrincipal :
       rw [hx, mul_zero, mul_zero]
 
   set 𝔮 : Ideal B := 𝔫.comap incl with h𝔮
-  haveI : 𝔮.IsPrime := Ideal.comap_isPrime incl 𝔫
+  haveI : 𝔮.IsPrime := (inferInstance : 𝔫.IsPrime).comap incl
 
   have hfrac : ∀ z : κ, ∃ b : B, ∃ c : C, c ≠ 0 ∧ z * algebraMap C κ c = b := by
     intro z

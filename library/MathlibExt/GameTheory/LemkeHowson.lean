@@ -928,7 +928,7 @@ private lemma optimal_iff {ι : Type*} [Fintype ι] (p : ι → ℝ) (z : StdSim
     obtain ⟨imax, -, himax⟩ := univ.exists_max_image p ⟨i, mem_univ i⟩
     have h1 := h (StdSimplex.single imax)
     simp only [StdSimplex.weights_single, Finsupp.single_apply, ite_mul, one_mul, zero_mul,
-      sum_ite_eq, mem_univ, ite_true] at h1
+      sum_ite_eq', mem_univ, ite_true] at h1
     have h2 : ∑ k, z.weights k * p k < ∑ k, z.weights k * p imax := by
       apply sum_lt_sum
       · exact fun k _ => mul_le_mul_of_nonneg_left (himax k (mem_univ k)) (z.weights_nonneg k)

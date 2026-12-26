@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.List.SplitBy
 import Mathlib.MeasureTheory.Group.Arithmetic
 import Mathlib.MeasureTheory.Measure.Real
+import Mathlib.Data.List.Flatten
 
 /-!
 # Mixing for Zeckendorf block variations

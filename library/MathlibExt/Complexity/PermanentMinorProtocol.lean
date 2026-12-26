@@ -200,7 +200,9 @@ private theorem upper [Fintype F] [DecidableEq F] : ∀ (n : ℕ) (v : Fin n ↪
     (k : F) (P : Prover F n), acceptance n v A k P ≤ 1
   | 0, _, _, _, _ | 1, _, _, _, _ | 2, _, _, _, _ => by simp [acceptance]; split <;> norm_num
   | j + 3, v, A, k, P => by
-    rw [acceptance]; split
+    rw [acceptance]
+    dsimp only
+    split
     · apply Finset.expect_le univ_nonempty
       intro r _; exact upper (j + 2) _ _ _ _
     · norm_num
@@ -229,7 +231,9 @@ private theorem false_bound [Fintype F] [DecidableEq F] : ∀ (n : ℕ) (v : Fin
     let p := truth v A
     let c : ℝ := budget (j + 2) / (Fintype.card F : ℝ)
     have hc : 0 ≤ c := by dsimp [c]; positivity
-    rw [acceptance]; split
+    rw [acceptance]
+    dsimp only
+    split
     · rename_i htest
       have hne : g ≠ p := by
         intro he
@@ -281,7 +285,10 @@ private theorem branch_exact {F : Type*} : ∀ (n : ℕ) (P : Prover F n) (r : F
     branchSize n P r = (budget n + (n - 2), n - 2)
   | 0, _, _ | 1, _, _ | 2, _, _ => rfl
   | j + 3, P, r => by
-    rw [branchSize, branch_exact (j + 2), budget, Fintype.card_fin]; congr 1; omega
+    rw [branchSize]
+    dsimp only
+    rw [branch_exact (j + 2), budget, Fintype.card_fin]
+    congr 1 <;> omega
 
 /-- **Cubic communication budget and linear challenge count.**
 For any type $F$ of symbols and any $n$-square claim, on every full branch of the protocol the

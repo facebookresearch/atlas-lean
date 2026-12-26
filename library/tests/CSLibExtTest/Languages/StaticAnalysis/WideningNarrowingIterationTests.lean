@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Languages.StaticAnalysis.WideningNarrowingIteration
+import Mathlib.Data.Set.Lattice
 import Mathlib.Order.BourbakiWitt
+import Mathlib.Order.CompletePartialOrder
 
 /-! # Boundary cases for guarded widening and narrowing -/
 

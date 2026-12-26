@@ -191,7 +191,7 @@ private theorem le_length_add_one {n : ℕ} {E : List (ℕ × ℕ)}
   have hsub : G.edgeSet ⊆ ↑((E.map g).toFinset) := by
     intro s hs
     induction s using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [SimpleGraph.mem_edgeSet] at hs
       obtain ⟨-, h1 | h1⟩ := (SimpleGraph.fromRel_adj _ _ _).1 hs
       · exact Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map.2 ⟨_, h1, hg a b⟩))

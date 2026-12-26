@@ -26,8 +26,9 @@ private def evZero : MvPolynomial (Fin 1) ℝ →ₐ[ℝ] ℝ := aeval (fun _ : 
 
 private theorem ker_evZero : RingHom.ker evZero.toRingHom = I := by
   classical
-  have h : I = RingHom.ker (aeval (fun _ : Fin 1 ↦ (0 : MvPolynomial (Fin 1) ℝ))) := by
-    simpa only [Set.image_univ, Set.compl_univ, Set.mem_empty_iff_false, ite_false] using
+  have h : I = RingHom.ker (RingHomClass.toRingHom
+      (aeval (R := ℝ) (fun _ : Fin 1 ↦ (0 : MvPolynomial (Fin 1) ℝ)))) := by
+    simpa only [idealOfVars, Set.image_univ, Set.compl_univ, Set.mem_empty_iff_false, ite_false] using
       (span_X_image_eq_ker_aeval_ite_mem (R := ℝ) (Set.univ : Set (Fin 1)))
   have hc : (Algebra.ofId ℝ (MvPolynomial (Fin 1) ℝ)).comp evZero =
       aeval (fun _ : Fin 1 ↦ (0 : MvPolynomial (Fin 1) ℝ)) := by

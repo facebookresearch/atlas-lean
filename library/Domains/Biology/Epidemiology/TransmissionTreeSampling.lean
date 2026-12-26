@@ -113,7 +113,7 @@ private theorem fork_weight (x y : TipRow) (t : Addr) :
 private theorem row_support (T : Tree) (p t : Addr) :
     (tipRow T p).weight t ≠ 0 ↔ ∃ i ∈ leafAddrs T, p ++ i = t := by
   induction T generalizing p with
-  | nil => simp [row_nil, Finsupp.single_apply, leafAddrs]
+  | nil => simp [row_nil, Finsupp.single_apply, leafAddrs, eq_comm]
   | node _ l r ihl ihr =>
     have hn (a b : ℕ) : a + b ≠ 0 ↔ a ≠ 0 ∨ b ≠ 0 := by omega
     rw [row_node, fork_weight, hn, mul_ne_zero_iff, mul_ne_zero_iff,

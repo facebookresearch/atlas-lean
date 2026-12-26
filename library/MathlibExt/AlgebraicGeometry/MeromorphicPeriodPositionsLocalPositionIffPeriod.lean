@@ -168,9 +168,8 @@ private def testAlgEquiv (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : Coeffi
     (FormalRing p E.field d U Q ≃ₐ[E.field] DeRhamPlus p V.chart.refinement.untilt.affine.pair) := by
   letI := (positiveScalars p E.field d U Q).toAlgebra
   letI := V.scalar.map.toAlgebra
-  exact
-    { (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary) with
-      commutes' := fun a => B.scalars a }
+  exact AlgEquiv.ofCommutes
+    (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary) B.scalars
 
 private def testIso (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
     (R : AffineRealization p) (I : IntegerPresentation p K)

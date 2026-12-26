@@ -210,6 +210,7 @@ private lemma indexing_apply {n : ℕ} (t : S E _⦋n⦌) (g : G) :
   change evalEquiv p hq.isCoveringMap s z ((evalEquiv p hq.isCoveringMap s z).symm _) = _
   rw [Equiv.apply_symm_apply]
   apply (hq.fiberEquivGroup e).injective
+  change (hq.fiberEquivGroup e) ((hq.fiberEquivGroup e).symm g) = _
   rw [Equiv.apply_symm_apply]
   symm
   exact (hq.fiberEquivGroup_eq_iff e _ g).mpr rfl

@@ -126,10 +126,10 @@ omit [FiniteDimensional ℝ E] in
 private theorem continuous_rankOne_self :
     Continuous fun s : E => InnerProductSpace.rankOne ℝ s s := by
   have e : (fun s : E => InnerProductSpace.rankOne ℝ s s) =
-      fun s => ContinuousLinearMap.smulRightL ℝ E E (innerSL ℝ s) s := by
+      fun s => StrongDual.smulRightL ℝ E E (innerSL ℝ s) s := by
     funext s; ext v; simp
   rw [e]
-  exact (ContinuousLinearMap.smulRightL ℝ E E).continuous₂.comp
+  exact (StrongDual.smulRightL ℝ E E).continuous₂.comp
     ((innerSL ℝ).continuous.prodMk continuous_id)
 
 /-- The **Fisher information operator** of the family `p` at `θ`: the second moment
@@ -408,9 +408,9 @@ theorem _root_.MeasureTheory.TendstoInDistribution.of_map_eq {F : Type*} [Topolo
   forall_aemeasurable := h.forall_aemeasurable
   aemeasurable_limit := hZ
   tendsto := by
-    have e : (⟨P''.map Z, inferInstance⟩ : ProbabilityMeasure F) =
-        ⟨P'.map Y, inferInstance⟩ :=
-      Subtype.ext hmap.symm
+    have e : (P''.map Z).toProbabilityMeasure = (P'.map Y).toProbabilityMeasure := by
+      apply ProbabilityMeasure.toMeasure_injective
+      simpa only [Measure.coe_toProbabilityMeasure] using hmap.symm
     rw [e]; exact h.tendsto
 
 omit [IsProbabilityMeasure P] [IsProbabilityMeasure P'] in
@@ -467,8 +467,8 @@ vector `Y` all of whose projections `⟪Y, t⟫` are `N(0, ⟪I(θ₀) t, t⟫)`
 be singular here.
 
 Source: Lehmann & Casella (1998), §6.5; van der Vaart (1998), ch. 5; obtained from the
-multivariate CLT `ProbabilityTheory.tendstoInDistribution_inv_sqrt_smul_sum_sub` (Cramér–Wold
-reduction to the scalar CLT). -/
+multivariate CLT `ProbabilityTheory.tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner`
+(Cramér–Wold reduction to the scalar CLT). -/
 theorem tendstoInDistribution_score {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ₀ : E}
     {X : ℕ → Ω → 𝓧} (hX_law : ∀ i, HasLaw (X i) (lawOf ν p θ₀) P) (hX_indep : iIndepFun X P)
     (hs_meas : Measurable (score p θ₀))
@@ -486,7 +486,7 @@ theorem tendstoInDistribution_score {ν : Measure 𝓧} {p : E → 𝓧 → ℝ}
     (⟨hXm i, hXm 0, (hX_law i).map_eq.trans (hX_law 0).map_eq.symm⟩ :
       IdentDistrib (X i) (X 0) P P).comp hs_meas
   have hL2 : MemLp (score p θ₀ ∘ X 0) 2 P := (hX_law 0).memLp_comp hs
-  have h := tendstoInDistribution_inv_sqrt_smul_sum_sub (X := fun i => score p θ₀ ∘ X i)
+  have h := tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner (X := fun i => score p θ₀ ∘ X i)
     hY_meas (fun t => by
       rw [show (fun ω => ⟪(score p θ₀ ∘ X 0) ω, t⟫) = fun ω => ⟪score p θ₀ (X 0 ω), t⟫ from rfl,
         variance_inner_score (hX_law 0) hs_meas hs_sq hs_mean t]
@@ -704,7 +704,7 @@ theorem tendstoInDistribution_inv_sqrt_smul_sum_comp {μX : Measure 𝓧} {X : �
     change ∫ ω, ((fun x => ⟪g x, t⟫ ^ 2) ∘ X 0) ω ∂P = _
     rw [(hX_law 0).integral_comp (f := fun x => ⟪g x, t⟫ ^ 2)
       (hinner.pow_const 2).aestronglyMeasurable]
-  have h := tendstoInDistribution_inv_sqrt_smul_sum_sub (X := fun i => g ∘ X i)
+  have h := tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner (X := fun i => g ∘ X i)
     hY_meas (fun t => by rw [hvar t]; exact hY t)
     hL2 (hX_indep.comp (fun _ => g) fun _ => hg) hident
   have hmean : ∫ ω, g (X 0 ω) ∂P = 0 := by

@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Basic
-import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplexOne
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Basic
+public import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplexOne
 
 /-!
 # The native fully marked interval classifies marked original edges
@@ -18,6 +20,8 @@ the original identity simplex. A marked edge therefore gives a unique
 marked map out of the maximally marked interval, with the whole original
 Yoneda map retained.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

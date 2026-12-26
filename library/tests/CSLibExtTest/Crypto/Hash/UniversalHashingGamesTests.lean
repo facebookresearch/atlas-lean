@@ -71,7 +71,9 @@ example : winProb (collisionGame hash (PMF.pure p02)) = 0 := by
 example : winProb (collisionGame hash ((uniformOfFintype Bool).map
     fun b => if b then p02 else p01)) = 1 / 4 := by
   rw [winProb_collisionGame_map, tsum_fintype, Fintype.sum_bool]
-  norm_num [uniformOfFintype_apply, collision_keys_01, collision_keys_02]
+  simp only [ite_true, Bool.false_eq_true, ite_false]
+  rw [collision_keys_01, collision_keys_02]
+  norm_num [uniformOfFintype_apply]
 
 open Classical in
 private theorem difference_keys_01_zero :
@@ -107,7 +109,9 @@ example : winProb (differenceGame hash (PMF.pure (p01, 1))) = 0 := by
 example : winProb (differenceGame hash ((uniformOfFintype Bool).map
     fun b => (p01, if b then 1 else -1))) = 1 / 4 := by
   rw [winProb_differenceGame_map, tsum_fintype, Fintype.sum_bool]
-  norm_num [uniformOfFintype_apply, difference_keys_01_neg, difference_keys_01_pos]
+  simp only [ite_true, Bool.false_eq_true, ite_false]
+  rw [difference_keys_01_neg, difference_keys_01_pos]
+  norm_num [uniformOfFintype_apply]
 
 -- Only false can be a colliding key on a distinct pair, since the true-key hash is injective.
 open Classical in

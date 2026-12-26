@@ -118,7 +118,9 @@ private theorem bisect_spec (n b : ℕ) (hb : b ≠ 0) (k lo hi : ℕ)
       omega
     have hhi' : hi = (lo + 2 ^ k) + 2 ^ k := by
       simpa [pow_succ, Nat.mul_two, Nat.add_assoc] using hwidth
-    rw [bisect, hmid, cappedPow_spec (Nat.succ_pos n)]
+    rw [bisect, hmid]
+    dsimp only
+    rw [cappedPow_spec (Nat.succ_pos n)]
     change (⟨_, _⟩ : TimeM (ℕ × ℕ) ℕ) = _
     have htest : min (n + 1) ((lo + 2 ^ k) ^ b) < n + 1 ↔ lo + 2 ^ k ≤ Nat.nthRoot b n := by
       rw [Nat.le_nthRoot_iff hb]
@@ -179,7 +181,9 @@ private theorem scan_spec (n m : ℕ) :
   | one => simp [scan, show ¬ ∃ b : ℕ, 2 ≤ b ∧ b ≤ 1 ∧ (Nat.nthRoot b n) ^ b = n by omega]
   | more b _ ih =>
     have hb : b + 2 ≠ 0 := by omega
-    rw [scan, bisect_spec n (b + 2) hb _ _ _ (Nat.zero_add _).symm (Nat.zero_le _)
+    rw [scan]
+    dsimp only
+    rw [bisect_spec n (b + 2) hb _ _ _ (Nat.zero_add _).symm (Nat.zero_le _)
       (root_lt_upper n _ hb), cappedPow_spec (Nat.succ_pos n)]
     simp only [TimeM.ret_bind]
     have heq : min (n + 1) ((Nat.nthRoot (b + 2) n) ^ (b + 2)) = n ↔
@@ -208,7 +212,9 @@ private theorem scan_cost (n m limit : ℕ) (hm : m ≤ limit) :
   | more b _ ih =>
     dsimp only
     have hb : b + 2 ≠ 0 := by omega
-    rw [scan, bisect_spec n (b + 2) hb _ _ _ (Nat.zero_add _).symm (Nat.zero_le _)
+    rw [scan]
+    dsimp only
+    rw [bisect_spec n (b + 2) hb _ _ _ (Nat.zero_add _).symm (Nat.zero_le _)
       (root_lt_upper n _ hb), cappedPow_spec (Nat.succ_pos n)]
     have hstep : (2 * (b + 2) + 4) * (n.log2 + 1) + 2 * (b + 2) + 4 ≤
         (2 * limit + 4) * (n.log2 + 1) + 2 * limit + 4 := by

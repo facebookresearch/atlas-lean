@@ -368,9 +368,10 @@ private abbrev padicPlace (p : ℕ) (hp : p.Prime) : HeightOneSpectrum (𝓞 ℚ
 
 private theorem natCast_mem_padicPlace (p : ℕ) (hp : p.Prime) :
     (p : 𝓞 ℚ) ∈ (padicPlace p hp).asIdeal := by
-  show (p : 𝓞 ℚ) ∈ (Ideal.span {((p : ℕ) : ℤ)}).map (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm
-  have h := Ideal.mem_map_of_mem (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm
-    (Ideal.mem_span_singleton_self ((p : ℕ) : ℤ))
+  let e : ℤ →+* 𝓞 ℚ := (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm.toRingHom
+  change (p : 𝓞 ℚ) ∈ (Ideal.span {(p : ℤ)}).map e
+  have h : e (p : ℤ) ∈ (Ideal.span {(p : ℤ)}).map e :=
+    Ideal.mem_map_of_mem e (Ideal.mem_span_singleton_self (p : ℤ))
   rwa [map_natCast] at h
 
 private theorem functional_mem_adicCompletionIntegers {Λ : Submodule ℤ ℍ[ℚ, a, b]}

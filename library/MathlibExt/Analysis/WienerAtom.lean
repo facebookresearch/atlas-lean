@@ -60,17 +60,17 @@ $\mathbb{T} = \mathbb{R}/2\pi\mathbb{Z}$ and an integer $k$, the $k$-th Fourier 
 $\mu$ is $\hat\mu_k = \int_{\mathbb{T}} e^{ikx} \, d\mu(x)$. -/
 noncomputable def fourierCoeffMeasure (μ : Measure (AddCircle (2 * Real.pi)))
     (k : ℤ) : ℂ :=
-  ∫ x, fourier k x ∂μ
+  ∫ x, AddCircle.fourier k x ∂μ
 
 local notation "Torus" => AddCircle (2 * Real.pi)
 
 private noncomputable def kernel (N : ℕ) (p : Torus × Torus) : ℂ :=
-  (1 / (N : ℂ)) * ∑ k ∈ Finset.Ico 1 (N + 1), fourier (k : ℤ) (p.1 - p.2)
+  (1 / (N : ℂ)) * ∑ k ∈ Finset.Ico 1 (N + 1), AddCircle.fourier (k : ℤ) (p.1 - p.2)
 
 private theorem norm_kernel_le (N : ℕ) (p : Torus × Torus) : ‖kernel N p‖ ≤ 1 := by
-  have hsum : ‖∑ k ∈ Finset.Ico 1 (N + 1), fourier (k : ℤ) (p.1 - p.2)‖ ≤ N := by
+  have hsum : ‖∑ k ∈ Finset.Ico 1 (N + 1), AddCircle.fourier (k : ℤ) (p.1 - p.2)‖ ≤ N := by
     refine (norm_sum_le _ _).trans ?_
-    simp [fourier_apply, Circle.norm_coe]
+    simp [AddCircle.fourier_apply, Circle.norm_coe]
   rw [kernel, norm_mul, norm_div, norm_one, Complex.norm_natCast]
   exact (mul_le_mul_of_nonneg_left hsum (by positivity)).trans (by
     rcases eq_or_ne N 0 with rfl | h
@@ -94,8 +94,8 @@ private theorem tendsto_kernel (p : Torus × Torus) :
       apply AddCircle.injective_toCircle (by positivity)
       apply Subtype.ext
       simpa [z] using hz
-    have hpow (k : ℕ) : fourier (k : ℤ) (p.1 - p.2) = z ^ k := by
-      simp [z, fourier_apply, AddCircle.toCircle_nsmul]
+    have hpow (k : ℕ) : AddCircle.fourier (k : ℤ) (p.1 - p.2) = z ^ k := by
+      simp [z, AddCircle.fourier_apply, AddCircle.toCircle_nsmul]
     simp only [kernel, hpow, geom_sum_Ico hz (Nat.le_add_left 1 _), pow_one]
     apply tendsto_one_div_atTop_nhds_zero_nat.zero_mul_isBoundedUnder_le
     refine ⟨2 / ‖z - 1‖, eventually_map.mpr <| Eventually.of_forall fun N ↦ ?_⟩
@@ -106,14 +106,15 @@ private theorem tendsto_kernel (p : Torus × Torus) :
     simpa [norm_pow, hnorm, one_add_one_eq_two] using norm_sub_le (z ^ (N + 1)) z
 
 private theorem integral_fourier_sub (μ : Measure Torus) [IsProbabilityMeasure μ] (k : ℤ) :
-    ∫ p : Torus × Torus, fourier k (p.1 - p.2) ∂μ.prod μ =
+    ∫ p : Torus × Torus, AddCircle.fourier k (p.1 - p.2) ∂μ.prod μ =
       (‖fourierCoeffMeasure μ k‖ ^ 2 : ℝ) := by
   have h (p : Torus × Torus) :
-      fourier k (p.1 - p.2) = fourier k p.1 * conj (fourier k p.2) := by
-    simp only [fourier_apply, sub_eq_add_neg, smul_add, smul_neg, AddCircle.toCircle_add,
+      AddCircle.fourier k (p.1 - p.2) =
+        AddCircle.fourier k p.1 * conj (AddCircle.fourier k p.2) := by
+    simp only [AddCircle.fourier_apply, sub_eq_add_neg, smul_add, smul_neg, AddCircle.toCircle_add,
       Circle.coe_mul, AddCircle.toCircle_neg, Circle.coe_inv_eq_conj]
   simp_rw [h]
-  rw [integral_prod_mul (fourier k) (fun y ↦ conj (fourier k y)), integral_conj,
+  rw [integral_prod_mul (AddCircle.fourier k) (fun y ↦ conj (AddCircle.fourier k y)), integral_conj,
     Complex.mul_conj, Complex.sq_norm, fourierCoeffMeasure]
 
 private theorem integral_kernel (μ : Measure Torus) [IsProbabilityMeasure μ] (N : ℕ) :
@@ -129,8 +130,8 @@ private theorem integral_kernel (μ : Measure Torus) [IsProbabilityMeasure μ] (
     all_goals (intros; first | trivial | omega)
   · intro k _
     have : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
-    have hc : Continuous (fun p : Torus × Torus ↦ fourier (k : ℤ) (p.1 - p.2)) :=
-      (fourier (k : ℤ)).continuous.comp (continuous_fst.sub continuous_snd)
+    have hc : Continuous (fun p : Torus × Torus ↦ AddCircle.fourier (k : ℤ) (p.1 - p.2)) :=
+      (AddCircle.fourier (k : ℤ)).continuous.comp (continuous_fst.sub continuous_snd)
     exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 private theorem measure_diagonal (μ : Measure Torus) [IsProbabilityMeasure μ] :

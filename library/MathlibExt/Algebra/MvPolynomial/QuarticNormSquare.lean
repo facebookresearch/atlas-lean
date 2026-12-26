@@ -44,7 +44,7 @@ import Mathlib.Algebra.MvPolynomial.Rename
 import Mathlib.Algebra.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.NumberTheory.Real.Irrational
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.CharZero.Infinite
 import Mathlib.RingTheory.Polynomial.Basic

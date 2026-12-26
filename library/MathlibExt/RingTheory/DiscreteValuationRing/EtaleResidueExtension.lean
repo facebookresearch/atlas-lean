@@ -161,7 +161,7 @@ private theorem adjoinRoot_exists_isLocalRing_etale_residueField_algEquiv_of_isA
       show e2 (algebraMap R (AdjoinRoot (Polynomial.map (residue R) f)) r) = _
       rw [h3, AlgEquiv.commutes]
     rw [h1, h2]
-  let ι : ResidueField W ≃ₐ[ResidueField R] AdjoinRoot g := AlgEquiv.ofRingEquiv hι
+  let ι : ResidueField W ≃ₐ[ResidueField R] AdjoinRoot g := AlgEquiv.ofCommutes ιr hι
   haveI : Algebra.IsSeparable (ResidueField R) (ResidueField W) :=
     AlgEquiv.Algebra.isSeparable ι.symm
   have hmapσ : Ideal.map (algebraMap R W) 𝔪 = maximalIdeal W := by rw [hmaxJ, hσ]
@@ -242,11 +242,14 @@ theorem algHom_bijective {R : Type*} [CommRing R] [IsDomain R] {f : R[X]} (hf : 
     rw [AdjoinRoot.algebraMap_eq]
     exact AdjoinRoot.of.injective_of_degree_ne_zero hf1
   have hinj : Function.Injective φ := by
+    change Function.Injective φ.toRingHom
     rw [RingHom.injective_iff_ker_eq_bot]
     apply Ideal.eq_bot_of_under_eq_bot (R := R)
     rw [Ideal.under_def, eq_bot_iff]
     intro r hr
-    rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.commutes] at hr
+    rw [Ideal.mem_comap, RingHom.mem_ker] at hr
+    change φ (algebraMap R (AdjoinRoot f) r) = 0 at hr
+    rw [AlgHom.commutes] at hr
     rw [Ideal.mem_bot]
     exact (map_eq_zero_iff _ hinjR).mp hr
   refine ⟨hinj, ?_⟩
@@ -385,7 +388,7 @@ theorem finite_algEquiv : Finite (W' W k ≃ₐ[W] W' W k) := by
     rw [aeval_algHom_apply, AdjoinRoot.aeval_eq, AdjoinRoot.mk_self, map_zero]
   · intro γ₁ γ₂ h
     simp only [Subtype.mk.injEq] at h
-    exact AlgEquiv.coe_algHom_injective (AdjoinRoot.algHom_ext h)
+    exact AlgEquiv.coe_toAlgHom_injective (AdjoinRoot.algHom_ext h)
 
 end Construction
 
@@ -430,7 +433,7 @@ noncomputable def autEquivRoots : (W' W k ≃ₐ[W] W' W k) ≃ rootsW' W k wher
     rw [aeval_algHom_apply, AdjoinRoot.aeval_eq, AdjoinRoot.mk_self, map_zero]⟩
   invFun a := autOfRoot W k a
   left_inv γ := by
-    apply AlgEquiv.coe_algHom_injective
+    apply AlgEquiv.coe_toAlgHom_injective
     apply AdjoinRoot.algHom_ext
     exact autOfRoot_root W k _
   right_inv a := Subtype.ext (autOfRoot_root W k a)

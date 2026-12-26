@@ -71,7 +71,7 @@ example (K : Type*) [Field K] [NumberField K] (hK : 2 ≤ Module.finrank ℚ K) 
     Nat.card ((NumberField.orderOfConductor K 6) ⧸
       (((NumberField.orderOfConductor K 6).comap (integralClosure ℤ K).val).conductorIdeal.comap
         (Subalgebra.inclusion
-          (NumberField.isOrder_orderOfConductor (K := K) 6 (by norm_num)).le_integralClosure)))ˣ =
+          (NumberField.isOrder_orderOfConductor (K := K) 6 (by norm_num)).le_integralClosure).toRingHom))ˣ =
       2 := by
   rw [NumberField.natCard_units_quotient_orderOfConductor 6 (by norm_num) hK, totient_six]
 
@@ -81,7 +81,7 @@ example (K : Type*) [Field K] [NumberField K] (hK : 2 ≤ Module.finrank ℚ K) 
       (Int.castRingHom ((NumberField.orderOfConductor K 6) ⧸
         (((NumberField.orderOfConductor K 6).comap (integralClosure ℤ K).val).conductorIdeal.comap
           (Subalgebra.inclusion
-            (NumberField.isOrder_orderOfConductor (K := K) 6 (by norm_num)).le_integralClosure))))
+            (NumberField.isOrder_orderOfConductor (K := K) 6 (by norm_num)).le_integralClosure).toRingHom)))
       fun _ ha => RingHom.mem_ker.mp
         ((NumberField.ker_intCastRingHom_quotient_orderOfConductor 6 (by norm_num) hK).ge ha)) :=
   NumberField.quotientLift_intCastRingHom_bijective_orderOfConductor 6 (by norm_num) hK

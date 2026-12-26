@@ -177,7 +177,8 @@ private abbrev primePlace (p : ℕ) [hp : Fact p.Prime] : HeightOneSpectrum (�
 
 private theorem asIdeal_primePlace (p : ℕ) [Fact p.Prime] :
     (primePlace p).asIdeal = Ideal.span {(p : 𝓞 ℚ)} := by
-  change Ideal.map (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm (Ideal.span {((p : ℕ) : ℤ)}) = _
+  change Ideal.map (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm.toRingHom
+    (Ideal.span {((p : ℕ) : ℤ)}) = _
   rw [Ideal.map_span, Set.image_singleton, map_natCast]
 
 private theorem intValuation_primePlace_le_iff (p : ℕ) [Fact p.Prime] (n : ℤ) (k : ℕ) :

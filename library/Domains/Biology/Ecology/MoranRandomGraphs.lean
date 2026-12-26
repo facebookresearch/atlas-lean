@@ -498,7 +498,8 @@ private theorem measure_not_good_le (hμ0 : μ (Set.Iio 0) = 0) {n : ℕ} {L Δ 
     · have := h3 j
       simp only [hclip, sum_sub_distrib, sum_const, hcols j, nsmul_eq_mul] at this
       exact this
-    · have hS : S ∈ T := by simp [T, hS0, hSU]
+    · have hS : S ∈ T := by
+        simp [T, Finset.ne_empty_iff_nonempty.mp hS0, hSU]
       have := h4 S hS
       rw [integral_indicator_Ici, sum_sub_distrib, sum_const, card_product, nsmul_eq_mul] at this
       push_cast at this

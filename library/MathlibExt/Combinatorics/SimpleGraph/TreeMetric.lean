@@ -398,7 +398,7 @@ private lemma Rooted.avoid_iff {V : Type} (T : Rooted V) {c : V} (hc : c ≠ T.r
 private lemma Rooted.mem_edgeSet {V : Type} (T : Rooted V) (e : Sym2 V) :
     e ∈ T.graph.edgeSet ↔ ∃ c, c ≠ T.root ∧ s(c, T.par c) = e := by
   induction e using Sym2.ind with
-  | h u v =>
+  | mk u v =>
     rw [SimpleGraph.mem_edgeSet, T.graph_adj]
     constructor
     · rintro (⟨hu, rfl⟩ | ⟨hv, rfl⟩)

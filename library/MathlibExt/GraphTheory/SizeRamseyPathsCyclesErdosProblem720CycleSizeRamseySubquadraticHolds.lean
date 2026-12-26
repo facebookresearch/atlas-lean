@@ -979,7 +979,7 @@ private theorem exists_joined_graph (n c D : ℕ) (hn : 1 ≤ n) (hc : 2 ≤ c)
           Set (Sym2 (Fin (c * n)))) := by
       intro e he
       induction e using Sym2.ind with
-      | h u v =>
+      | mk u v =>
         rw [SimpleGraph.mem_edgeSet, SimpleGraph.fromRel_adj] at he
         obtain ⟨-, ⟨i, hi⟩ | ⟨i, hi⟩⟩ := he
         · exact mem_coe.2 (mem_image.2 ⟨(u, i), mem_univ _, by simp [hi]⟩)

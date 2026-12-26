@@ -140,7 +140,8 @@ theorem memLp_convolution_circle {p : ℝ≥0∞} (hp : 1 ≤ p) (hf : Integrabl
         lpNorm f 1 haarAddCircle * lpNorm g p haarAddCircle := by
   have h := eLpNorm_convolution_circle_le hp hf hg
   have hfin := ENNReal.mul_ne_top (memLp_one_iff_integrable.mpr hf).eLpNorm_ne_top hg.eLpNorm_ne_top
-  refine ⟨h.trans_lt hfin.lt_top, ?_⟩
+  have hp₀ : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero hp₀).2 (h.trans_lt hfin.lt_top), ?_⟩
   simpa only [lpNorm, ENNReal.toReal_mul] using ENNReal.toReal_mono hfin h
 
 end AddCircle

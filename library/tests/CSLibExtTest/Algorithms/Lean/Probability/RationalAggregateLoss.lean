@@ -59,9 +59,6 @@ private theorem t_convLaw_weights (L1 L2 : RationalLossLaw) :
 private theorem t_single_apply_eq (a b n : ℕ) (v : ℚ) :
     Finsupp.single (a + b) v n = if n = a + b then v else 0 := by
   rw [Finsupp.single_apply]
-  by_cases h : a + b = n
-  · rw [ite_eq_left h, ite_eq_left h.symm]
-  · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
 
 private theorem t_convWeights_apply_sum (w1 w2 : ℕ →₀ ℚ) (n : ℕ) :
     convWeights w1 w2 n

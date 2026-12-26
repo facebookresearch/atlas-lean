@@ -25,7 +25,7 @@ This is the usual topology on the homeomorphism group; Mathlib has no
 `TopologicalSpace` instance on `Homeomorph`, so it is supplied here. -/
 local instance homeomorphTopologicalSpace {X : Type*} [TopologicalSpace X] :
     TopologicalSpace (X ≃ₜ X) :=
-  TopologicalSpace.induced (fun h : X ≃ₜ X => ((h : C(X, X)), (h.symm : C(X, X))))
+  TopologicalSpace.induced (fun h : X ≃ₜ X => (h.toContinuousMap, h.symm.toContinuousMap))
     inferInstance
 
 /--

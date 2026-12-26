@@ -183,7 +183,7 @@ private theorem blockB
   have : Algebra.FiniteType A₀ ↥B := (Subalgebra.fg_iff_finiteType B).mp hBfg
   have : IsNoetherianRing ↥B := Algebra.FiniteType.isNoetherianRing A₀ ↥B
   set 𝔮 : Ideal ↥B := ℜ.comap (inclB O B) with h𝔮def
-  have h𝔮p : 𝔮.IsPrime := Ideal.comap_isPrime _ ℜ
+  have h𝔮p : 𝔮.IsPrime := (inferInstance : ℜ.IsPrime).comap (inclB O B)
   obtain ⟨V, hV, hndom⟩ :=
     hcomp 𝔮 h𝔮p (map_maximalIdeal_le_comap_inclB A₀ O hAO hAOloc B ℜ hℜ) h𝔮
   let R := (LocalSubring.ofPrime (Algebra.adjoin ↥O (B : Set F)).toSubring ℜ).toSubring

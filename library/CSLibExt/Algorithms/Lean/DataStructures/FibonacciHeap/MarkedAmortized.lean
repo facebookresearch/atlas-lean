@@ -1192,7 +1192,8 @@ private theorem carry_spec [LinearOrder α] {h : Heap α} {x : Nat} {bins : List
             · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ ha)
           · simp only [List.length_cons]
             omega
-          · change (out.filterMap id).length + (c + 1) = (y :: bs.filterMap id).length + 1
+          · change (out.filterMap id).length + c = (bs.filterMap id).length + 1 at co
+            change (out.filterMap id).length + (c + 1) = (y :: bs.filterMap id).length + 1
             simp only [List.length_cons]
             omega
 
@@ -1265,6 +1266,10 @@ private theorem scan_spec [LinearOrder α] {h : Heap α} {bins : List (Option Na
         simp only [hs]
         refine ⟨sg, fg, live.trans frame.live, key.trans frame.key,
           fun _ hz => frame.marks (marks hz), wo, ?_⟩
+        change (out.filterMap id).length + c = (suf.filterMap id).length + 1 at count
+        change (out'.filterMap id).length + c' = xs.length + ((pre ++ out).filterMap id).length
+          at count'
+        change (out'.filterMap id).length + (c + c') = (x :: xs).length + (bins.filterMap id).length
         have np := congrArg List.length parts
         simp only [List.filterMap_append, List.length_append] at np count'
         simp only [List.length_cons]

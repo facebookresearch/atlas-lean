@@ -13,6 +13,7 @@ import MathlibExt.NumberTheory.Recurrences.LucasCompanionSquare
 import MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility
 import MathlibExt.NumberTheory.Recurrences.LucasRecurrenceShift
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
+import Mathlib.Data.ZMod.Units
 
 /-! # From strong Lucas to Frobenius pseudoprimes when $Q = \pm 1$
 

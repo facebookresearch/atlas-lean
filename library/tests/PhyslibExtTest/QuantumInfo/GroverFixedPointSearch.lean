@@ -45,7 +45,10 @@ example : mark.rank = 2 ∧ mark (0, 0) (1, 0) = 1 / 2 := by
   have tr : mark.trace = 2 := by
     norm_num [Matrix.trace, mark, Fintype.sum_prod_type, Fin.sum_univ_two]
   rw [tr] at ht
-  exact ⟨by exact_mod_cast ht.symm, by norm_num [mark, Matrix.one_apply]⟩
+  have hr : mark.rank = 2 := by
+    rw [← Matrix.finrank_range_mulVecLin]
+    exact_mod_cast ht.symm
+  exact ⟨hr, by norm_num [mark, Matrix.one_apply]⟩
 
 -- Starting at |00⟩ gives failure 1/2, 1/8 after one step, and 1/512 after four queries.
 example : let s := Ket.basis ((0 : Fin 2), (0 : Fin 2))

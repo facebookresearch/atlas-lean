@@ -15,10 +15,10 @@ public import MathlibExt.RingTheory.AdicCompletion.LocalRing
 open AdicCompletion IsLocalRing
 
 example (A : Type*) [CommRing A] (I : Ideal A) (hI : I.FG) (n : ℕ) :
-    RingHom.ker (evalₐ I n) = (I ^ n).map (algebraMap A (AdicCompletion I A)) :=
+    RingHom.ker (evalₐ I n).toRingHom = (I ^ n).map (algebraMap A (AdicCompletion I A)) :=
   AdicCompletion.ker_evalₐ_eq_map_pow I hI n
 
 example (A : Type*) [CommRing A] [IsLocalRing A] [IsNoetherianRing A] (n : ℕ) :
     maximalIdeal (AdicCompletion (maximalIdeal A) A) ^ n =
-      RingHom.ker (evalₐ (maximalIdeal A) n) :=
+      RingHom.ker (evalₐ (maximalIdeal A) n).toRingHom :=
   AdicCompletion.maximalIdeal_pow_eq_ker_evalₐ n

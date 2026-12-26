@@ -12,6 +12,7 @@ public import Mathlib.Computability.DFA
 import Mathlib.Computability.MyhillNerode
 import Mathlib.Order.Preorder.Finite
 import Cslib.Computability.Languages.RegularLanguage
+import Mathlib.Data.Set.Insert
 
 /-!
 # Equal or reversed borders with a nonempty gap
@@ -157,7 +158,7 @@ is given here. -/
 theorem isRegular_gappedReverseBorder : gappedReverseBorder.IsRegular := by
   let piece (b : Bool) : Language Bool := {[b]} * (1 : Language Bool)ᶜ * {[b]}
   have hp (b : Bool) (s : List Bool) : s ∈ piece b ↔ ∃ y, y ≠ [] ∧ s = b :: (y ++ [b]) := by
-    simp only [piece, mem_mul, mem_singleton]
+    simp only [piece, mem_mul, Set.mem_singleton_iff]
     constructor
     · rintro ⟨_, ⟨_, rfl, y, hy, rfl⟩, _, rfl, rfl⟩
       exact ⟨y, hy, rfl⟩

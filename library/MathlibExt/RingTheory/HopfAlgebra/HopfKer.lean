@@ -187,14 +187,18 @@ theorem map_antipode (π : A →ₐc[R] B) (a : A) : π (antipode R a) = antipod
     refine WithConv.ext (LinearMap.ext fun x => ?_)
     rw [(ℛ R x).convMul_apply, LinearMap.convOne_def]
     simp only [g, h, LinearMap.comp_apply]
-    have := sum_mul_antipode_eq_algebraMap_counit ((ℛ R x).induced π)
+    have := sum_mul_antipode_eq_algebraMap_counit ((ℛ R x).induced π.toCoalgHom)
     simp only [Coalgebra.Repr.induced_index, Coalgebra.Repr.induced_left,
       Coalgebra.Repr.induced_right, Function.comp_apply] at this
     have e : ∀ i, (π : A →ₐc[R] B).toLinearMap ((ℛ R x).left i) * antipode R ((π : A →ₐc[R]
       B).toLinearMap ((ℛ R x).right i))
         = π ((ℛ R x).left i) * antipode R (π ((ℛ R x).right i)) := fun i => rfl
-    simp only [e, this, CoalgHomClass.counit_comp_apply]
-    rfl
+    change (∑ i ∈ (ℛ R x).index, π ((ℛ R x).left i) * antipode R (π ((ℛ R x).right i))) =
+      algebraMap R B (Coalgebra.counit (R := R) (π x)) at this
+    rw [CoalgHomClass.counit_comp_apply] at this
+    simp only [e]
+    change _ = algebraMap R B (Coalgebra.counit (R := R) x)
+    exact this
   have := left_inv_eq_right_inv hfh hhg
   have := congr((WithConv.ofConv $this) a)
   simp only [f, g, LinearMap.comp_apply] at this
@@ -214,7 +218,7 @@ theorem coaction_eq_map (a : A) :
   rw [coaction_apply]
   induction Coalgebra.comul (R := R) a using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
-  | tmul x y => simp [Algebra.TensorProduct.map_tmul]; rfl
+  | tmul x y => simp [Algebra.TensorProduct.map_tmul]
 
 theorem coaction_repr {a : A} {ι : Type*} (𝓡 : Coalgebra.Repr R a ι) :
     coaction π a = ∑ i ∈ 𝓡.index, 𝓡.left i ⊗ₜ[R] π (𝓡.right i) := by

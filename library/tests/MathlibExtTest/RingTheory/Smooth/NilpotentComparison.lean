@@ -22,8 +22,8 @@ private theorem exactSource
     [Algebra.FormallySmooth R A] [Algebra.FormallySmooth R A']
     (g : A →ₐ[R] A₀) (g' : A' →ₐ[R] A₀)
     (hg : Function.Surjective g) (hg' : Function.Surjective g')
-    (hkg : RingHom.ker g = I.map (algebraMap R A))
-    (hkg' : RingHom.ker g' = I.map (algebraMap R A')) :
+    (hkg : RingHom.ker g.toRingHom = I.map (algebraMap R A))
+    (hkg' : RingHom.ker g'.toRingHom = I.map (algebraMap R A')) :
     ∃ e : A ≃ₐ[R] A', g'.comp (e : A →ₐ[R] A') = g :=
   Algebra.FormallySmooth.exists_algEquiv_comp_eq_of_isNilpotent_of_ker_eq_map
     I hI g g' hg hg' hkg hkg'
@@ -36,8 +36,8 @@ example
     [Algebra.FormallySmooth R A] [Algebra.FormallySmooth R A']
     (g : A →ₐ[R] A₀) (g' : A' →ₐ[R] A₀)
     (hg : Function.Surjective g) (hg' : Function.Surjective g')
-    (hkg : RingHom.ker g = I.map (algebraMap R A))
-    (hkg' : RingHom.ker g' = I.map (algebraMap R A')) :
+    (hkg : RingHom.ker g.toRingHom = I.map (algebraMap R A))
+    (hkg' : RingHom.ker g'.toRingHom = I.map (algebraMap R A')) :
     ∃ e : A ≃ₐ[R] A', g'.comp (e : A →ₐ[R] A') = g :=
   Algebra.FormallySmooth.exists_algEquiv_comp_eq_of_isNilpotent_of_ker_eq_map
     I hI g g' hg hg' hkg hkg'
@@ -51,8 +51,8 @@ example
     [Algebra.FormallySmooth R A] [Algebra.FormallySmooth R A']
     (g : A →ₐ[R] A₀) (g' : A' →ₐ[R] A₀)
     (hg : Function.Surjective g) (hg' : Function.Surjective g')
-    (hkg : RingHom.ker g = (⊥ : Ideal R).map (algebraMap R A))
-    (hkg' : RingHom.ker g' = (⊥ : Ideal R).map (algebraMap R A')) :
+    (hkg : RingHom.ker g.toRingHom = (⊥ : Ideal R).map (algebraMap R A))
+    (hkg' : RingHom.ker g'.toRingHom = (⊥ : Ideal R).map (algebraMap R A')) :
     ∃ e : A ≃ₐ[R] A', g'.comp (e : A →ₐ[R] A') = g :=
   Algebra.FormallySmooth.exists_algEquiv_comp_eq_of_isNilpotent_of_ker_eq_map
     ⊥ ⟨1, pow_one ⊥⟩ g g' hg hg' hkg hkg'

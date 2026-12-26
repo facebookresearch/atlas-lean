@@ -310,8 +310,9 @@ private theorem tendstoInDistribution_of_map_limit_eq {Ω₁ Ω₁' Ω₂' : Typ
     (heq : ν₁.map Z₁ = ν₂.map Z₂) :
     TendstoInDistribution Y atTop Z₂ (fun _ => μ₁) ν₂ := by
   refine ⟨h.forall_aemeasurable, hZ₂, ?_⟩
-  have hlim : (⟨ν₂.map Z₂, inferInstance⟩ : ProbabilityMeasure ℝ) =
-      ⟨ν₁.map Z₁, inferInstance⟩ := Subtype.ext heq.symm
+  have hlim : (ν₂.map Z₂).toProbabilityMeasure = (ν₁.map Z₁).toProbabilityMeasure := by
+    apply ProbabilityMeasure.toMeasure_injective
+    simpa only [Measure.coe_toProbabilityMeasure] using heq.symm
   rw [hlim]
   exact h.tendsto
 
@@ -778,7 +779,7 @@ theorem ae_tendstoInDistribution_bootstrapVec_of_hasStrictFDerivAt {F : Type*}
 /-- **Bootstrap consistency for the multivariate mean.** For iid square-integrable random
 vectors in a finite-dimensional real inner product space and a centred Gaussian `Z` with the
 covariance of `X 0`, the sampling distribution of `(√n)⁻¹ • (∑_{k<n} X k - n • E X)`, which
-equals `√n (x̄ₙ - E X)` (multivariate CLT, `tendstoInDistribution_inv_sqrt_smul_sum_sub`),
+equals `√n (x̄ₙ - E X)` (multivariate CLT, `tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner`),
 and, for almost every data sequence, the
 conditional law of the bootstrap statistic `√n (x̄*ₙ - x̄ₙ)` have the same limit law, that of
 `Z`. The covariance may be singular. -/
@@ -794,7 +795,7 @@ theorem bootstrap_consistent_mean (X : ℕ → Ω → E) (hint : MemLp (X 0) 2 P
       ∀ᵐ ω ∂P, TendstoInDistribution
         (fun (n : ℕ) ω' => √(n : ℝ) • (bootMeanVec n ω' - sampleMeanVec (fun i => X i ω) n))
         atTop Z (fun _ => world (fun i => X i ω)) μ' :=
-  ⟨tendstoInDistribution_inv_sqrt_smul_sum_sub hZ hZlaw hint hindep hident,
+  ⟨tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner hZ hZlaw hint hindep hident,
     ae_tendstoInDistribution_bootMeanVec X hint (fun _ _ hij => hindep.indepFun hij) hident hZ
       hZlaw⟩
 

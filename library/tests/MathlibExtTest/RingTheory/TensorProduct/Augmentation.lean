@@ -41,7 +41,7 @@ example (r : R) : εA (algebraMap R A r) = r := AlgHom.leftInverse_algebraMap ε
 
 example : Function.Surjective εA := (AlgHom.leftInverse_algebraMap εA).surjective
 
-example : (RingHom.ker εA).IsAugmentation R := AlgHom.isAugmentation_ker εA
+example : (RingHom.ker εA.toRingHom).IsAugmentation R := AlgHom.isAugmentation_ker εA
 
 example (a : A) (b : B) : augmentRight (A := A) εB (a ⊗ₜ[R] b) = εB b • a :=
   augmentRight_tmul εB a b
@@ -59,30 +59,30 @@ example : productMap εA εB = εA.comp (augmentRight εB) := productMap_eq_comp
 
 example : productMap εA εB = εB.comp (augmentLeft εA) := productMap_eq_comp_augmentLeft εA εB
 
-example : RingHom.ker (productMap εA εB) =
-    (RingHom.ker εA).map (includeLeft : A →ₐ[R] A ⊗[R] B) ⊔
-      (RingHom.ker εB).map (includeRight : B →ₐ[R] A ⊗[R] B) :=
+example : RingHom.ker (productMap εA εB).toRingHom =
+    (RingHom.ker εA.toRingHom).map (includeLeft : A →ₐ[R] A ⊗[R] B).toRingHom ⊔
+      (RingHom.ker εB.toRingHom).map (includeRight : B →ₐ[R] A ⊗[R] B).toRingHom :=
   productMap_ker εA εB
 
-example : RingHom.ker (augmentRight (A := A) εB) =
-    (RingHom.ker εB).map (includeRight : B →ₐ[R] A ⊗[R] B) :=
+example : RingHom.ker (augmentRight (A := A) εB).toRingHom =
+    (RingHom.ker εB.toRingHom).map (includeRight : B →ₐ[R] A ⊗[R] B).toRingHom :=
   augmentRight_ker εB
 
 example (d : ℕ) :
-    (RingHom.ker (productMap εA εB) ^ d).comap (includeLeft : A →ₐ[R] A ⊗[R] B) =
-      RingHom.ker εA ^ d :=
+    (RingHom.ker (productMap εA εB).toRingHom ^ d).comap (includeLeft : A →ₐ[R] A ⊗[R] B).toRingHom =
+      RingHom.ker εA.toRingHom ^ d :=
   comap_includeLeft_ker_productMap_pow εA εB d
 
 example (d : ℕ) :
-    (RingHom.ker (productMap εA εB) ^ d).comap (includeRight : B →ₐ[R] A ⊗[R] B) =
-      RingHom.ker εB ^ d :=
+    (RingHom.ker (productMap εA εB).toRingHom ^ d).comap (includeRight : B →ₐ[R] A ⊗[R] B).toRingHom =
+      RingHom.ker εB.toRingHom ^ d :=
   comap_includeRight_ker_productMap_pow εA εB d
 
-example {m n : ℕ} (hA : RingHom.ker εA ^ (m + 1) = ⊥) (hB : RingHom.ker εB ^ (n + 1) = ⊥) :
-    RingHom.ker (productMap εA εB) ^ (m + n + 1) = ⊥ :=
+example {m n : ℕ} (hA : RingHom.ker εA.toRingHom ^ (m + 1) = ⊥) (hB : RingHom.ker εB.toRingHom ^ (n + 1) = ⊥) :
+    RingHom.ker (productMap εA εB).toRingHom ^ (m + n + 1) = ⊥ :=
   productMap_ker_pow_eq_bot εA εB hA hB
 
-example {d : ℕ} (h : RingHom.ker εB ^ d = ⊥) : RingHom.ker (augmentRight (A := A) εB) ^ d = ⊥ :=
+example {d : ℕ} (h : RingHom.ker εB.toRingHom ^ d = ⊥) : RingHom.ker (augmentRight (A := A) εB).toRingHom ^ d = ⊥ :=
   augmentRight_ker_pow_eq_bot εB h
 
 /-- The ideal lemmas for ring maps over a semiring of scalars. -/
@@ -105,12 +105,15 @@ abbrev D : Type := DualNumber ℚ
 /-- The augmentation `a + b ε ↦ a` of the dual numbers. -/
 noncomputable abbrev εD : D →ₐ[ℚ] ℚ := TrivSqZeroExt.fstHom ℚ ℚ ℚ
 
-theorem ker_εD_sq : RingHom.ker εD ^ 2 = ⊥ := TrivSqZeroExt.kerIdeal_sq ℚ ℚ
+theorem ker_εD_sq : RingHom.ker εD.toRingHom ^ 2 = ⊥ := TrivSqZeroExt.kerIdeal_sq ℚ ℚ
 
-theorem ker_εD_le_nilradical : RingHom.ker εD ≤ nilradical D := fun x hx ↦
-  mem_nilradical.mpr ⟨2, by simpa [ker_εD_sq] using Ideal.pow_mem_pow hx 2⟩
+theorem ker_εD_le_nilradical : RingHom.ker εD.toRingHom ≤ nilradical D := by
+  intro x hx
+  have h : x ^ 2 ∈ RingHom.ker εD.toRingHom ^ 2 := Ideal.pow_mem_pow hx 2
+  rw [ker_εD_sq, Ideal.mem_bot] at h
+  exact mem_nilradical.mpr ⟨2, h⟩
 
-theorem eps_mem_ker : (DualNumber.eps : D) ∈ RingHom.ker εD := by
+theorem eps_mem_ker : (DualNumber.eps : D) ∈ RingHom.ker εD.toRingHom := by
   simp [RingHom.mem_ker, DualNumber.fst_eps]
 
 theorem eps_ne_zero : (DualNumber.eps : D) ≠ 0 := by
@@ -118,15 +121,17 @@ theorem eps_ne_zero : (DualNumber.eps : D) ≠ 0 := by
   have h' := congrArg TrivSqZeroExt.snd h
   simp [DualNumber.snd_eps] at h'
 
-example : (RingHom.ker εD).IsAugmentation ℚ := AlgHom.isAugmentation_ker εD
+example : (RingHom.ker εD.toRingHom).IsAugmentation ℚ := AlgHom.isAugmentation_ker εD
 
 example : εD (algebraMap ℚ D 3) = 3 := AlgHom.leftInverse_algebraMap εD 3
 
 /-- Doubling the dual coordinate preserves the augmentation, hence every power of its kernel. -/
-example : (RingHom.ker εD ^ 2).map
-      (TrivSqZeroExt.map ((2 : ℚ) • LinearMap.id : ℚ →ₗ[ℚ] ℚ) : D →ₐ[ℚ] D) ≤
-    RingHom.ker εD ^ 2 :=
-  Ideal.map_ker_pow_le_ker_pow εD εD _ (fun x ↦ TrivSqZeroExt.fst_map _ x) 2
+example : (RingHom.ker εD.toRingHom ^ 2).map
+      (TrivSqZeroExt.map ((2 : ℚ) • LinearMap.id : ℚ →ₗ[ℚ] ℚ) : D →ₐ[ℚ] D).toRingHom ≤
+    RingHom.ker εD.toRingHom ^ 2 :=
+  Ideal.map_ker_pow_le_ker_pow εD.toRingHom εD.toRingHom
+    (TrivSqZeroExt.map ((2 : ℚ) • LinearMap.id : ℚ →ₗ[ℚ] ℚ) : D →ₐ[ℚ] D).toRingHom
+    (fun x ↦ TrivSqZeroExt.fst_map _ x) 2
 
 example : augmentRight (A := D) εD (DualNumber.eps ⊗ₜ[ℚ] (TrivSqZeroExt.inl 3 + DualNumber.eps)) =
     (3 : ℚ) • DualNumber.eps := by
@@ -151,24 +156,24 @@ theorem eps_tmul_eps_ne_zero : (DualNumber.eps ⊗ₜ[ℚ] DualNumber.eps : D �
   exact one_ne_zero h'
 
 theorem eps_tmul_one_mem_ker :
-    (DualNumber.eps ⊗ₜ[ℚ] (1 : D) : D ⊗[ℚ] D) ∈ RingHom.ker (productMap εD εD) := by
+    (DualNumber.eps ⊗ₜ[ℚ] (1 : D) : D ⊗[ℚ] D) ∈ RingHom.ker (productMap εD εD).toRingHom := by
   rw [productMap_ker]
   exact Ideal.mem_sup_left (Ideal.mem_map_of_mem _ eps_mem_ker)
 
 theorem one_tmul_eps_mem_ker :
-    ((1 : D) ⊗ₜ[ℚ] DualNumber.eps : D ⊗[ℚ] D) ∈ RingHom.ker (productMap εD εD) := by
+    ((1 : D) ⊗ₜ[ℚ] DualNumber.eps : D ⊗[ℚ] D) ∈ RingHom.ker (productMap εD εD).toRingHom := by
   rw [productMap_ker]
   exact Ideal.mem_sup_right (Ideal.mem_map_of_mem _ eps_mem_ker)
 
 /-- The bound `1 + 1 + 1 = 3` for the augmentation ideal of `D ⊗[ℚ] D` is attained: the square
 of the ideal contains the nonzero element `ε ⊗ ε`, while its cube vanishes. -/
-example : RingHom.ker (productMap εD εD) ^ (1 + 1 + 1) = ⊥ :=
+example : RingHom.ker (productMap εD εD).toRingHom ^ (1 + 1 + 1) = ⊥ :=
   productMap_ker_pow_eq_bot εD εD ker_εD_sq ker_εD_sq
 
-example : RingHom.ker (productMap εD εD) ^ 2 ≠ ⊥ := by
+example : RingHom.ker (productMap εD εD).toRingHom ^ 2 ≠ ⊥ := by
   intro h
-  have hsq : RingHom.ker (productMap εD εD) ^ 2 =
-      RingHom.ker (productMap εD εD) * RingHom.ker (productMap εD εD) := by
+  have hsq : RingHom.ker (productMap εD εD).toRingHom ^ 2 =
+      RingHom.ker (productMap εD εD).toRingHom * RingHom.ker (productMap εD εD).toRingHom := by
     rw [show (2 : ℕ) = 1 + 1 from rfl, Submodule.pow_succ, Submodule.pow_one]
   have hmem := Ideal.mul_mem_mul eps_tmul_one_mem_ker one_tmul_eps_mem_ker
   rw [← hsq, tmul_mul_tmul, mul_one, one_mul, h, Ideal.mem_bot] at hmem
@@ -176,19 +181,19 @@ example : RingHom.ker (productMap εD εD) ^ 2 ≠ ⊥ := by
 
 /-- `ε ⊗ 1` lies in the augmentation ideal of `D ⊗[ℚ] D` but not in its square. -/
 example : (includeLeft : D →ₐ[ℚ] D ⊗[ℚ] D) DualNumber.eps ∈
-      RingHom.ker (productMap εD εD) ^ 1 ∧
+      RingHom.ker (productMap εD εD).toRingHom ^ 1 ∧
     (includeLeft : D →ₐ[ℚ] D ⊗[ℚ] D) DualNumber.eps ∉
-      RingHom.ker (productMap εD εD) ^ 2 := by
+      RingHom.ker (productMap εD εD).toRingHom ^ 2 := by
   rw [includeLeft_mem_ker_productMap_pow_iff, includeLeft_mem_ker_productMap_pow_iff, pow_one,
     ker_εD_sq, Ideal.mem_bot]
   exact ⟨eps_mem_ker, eps_ne_zero⟩
 
 example : (includeRight : D →ₐ[ℚ] D ⊗[ℚ] D) DualNumber.eps ∉
-    RingHom.ker (productMap εD εD) ^ 2 := by
+    RingHom.ker (productMap εD εD).toRingHom ^ 2 := by
   rw [includeRight_mem_ker_productMap_pow_iff, ker_εD_sq, Ideal.mem_bot]
   exact eps_ne_zero
 
-example : RingHom.ker (augmentRight (A := D) εD) ^ 2 = ⊥ :=
+example : RingHom.ker (augmentRight (A := D) εD).toRingHom ^ 2 = ⊥ :=
   augmentRight_ker_pow_eq_bot εD ker_εD_sq
 
 /-- Every algebra map `D ⊗[ℚ] D → ℚ` kills `1 ⊗ ε`, since `ℚ` is reduced. -/
@@ -206,7 +211,7 @@ example : augmentLeft (B := D) εD ≠
   exact eps_ne_zero h'
 
 /-- A nil augmentation kernel lies in the Jacobson radical. -/
-theorem ker_εD_le_jacobson : RingHom.ker εD ≤ Ring.jacobson D :=
+theorem ker_εD_le_jacobson : RingHom.ker εD.toRingHom ≤ Ring.jacobson D :=
   ker_εD_le_nilradical.trans (nilradical_le_jacobson D)
 
 example : IsUnit (TrivSqZeroExt.inl 3 + DualNumber.eps : D) :=
@@ -221,13 +226,13 @@ example : ¬ IsUnit (DualNumber.eps : D) := fun h ↦
 noncomputable abbrev εP : PowerSeries ℚ →ₐ[ℚ] ℚ := (PowerSeries.constantCoeff (R := ℚ)).toRatAlgHom
 
 /-- The kernel of `εP` lies in the Jacobson radical of `ℚ⟦X⟧`, as `εP` reflects units. -/
-theorem ker_εP_le_jacobson : RingHom.ker εP ≤ Ring.jacobson (PowerSeries ℚ) := by
+theorem ker_εP_le_jacobson : RingHom.ker εP.toRingHom ≤ Ring.jacobson (PowerSeries ℚ) := by
   have : IsLocalHom (PowerSeries.constantCoeff (R := ℚ)) :=
     ⟨fun _ h ↦ PowerSeries.isUnit_iff_constantCoeff.mpr h⟩
   exact RingHom.ker_le_jacobson_of_isLocalHom (PowerSeries.constantCoeff (R := ℚ))
 
 /-- The kernel of `εP` is not nil: it contains `X`, which is not nilpotent. -/
-example : PowerSeries.X ∈ RingHom.ker εP ∧ ¬ IsNilpotent (PowerSeries.X : PowerSeries ℚ) :=
+example : PowerSeries.X ∈ RingHom.ker εP.toRingHom ∧ ¬ IsNilpotent (PowerSeries.X : PowerSeries ℚ) :=
   ⟨by simp, fun h ↦ PowerSeries.X_ne_zero (h.eq_zero)⟩
 
 example : IsUnit (1 + PowerSeries.X : PowerSeries ℚ) :=

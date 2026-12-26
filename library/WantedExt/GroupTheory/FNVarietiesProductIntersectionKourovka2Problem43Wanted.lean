@@ -52,7 +52,7 @@ abbrev RelativelyFreeGroup (L : Set (FreeGroup ℕ)) (n : ℕ) : Type :=
 
 /-- A group is free abelian: multiplicatively isomorphic to a free abelian group. -/
 def IsFreeAbelianGroup (Q : Type) [Group Q] : Prop :=
-  ∃ X : Type, Nonempty (Q ≃* Multiplicative (FreeAbelianGroup X))
+  ∃ X : Type, Nonempty (Q ≃* Multiplicative (FreeAddCommGroup X))
 
 /-- `G` is an `FN`-group: the factors `γᵢ G / γᵢ₊₁ G` of the lower central series are free abelian
 and `⋂ᵢ γᵢ G = 1` (`(⊤ : Subgroup G).lowerCentralSeries i` is `γᵢ₊₁ G`). -/

@@ -374,7 +374,7 @@ private theorem exists_ae_tendsto_of_forall_quadVar_le [IsProbabilityMeasure μ]
   filter_upwards [hg_conv] with ω hω hbnd
   have hτ_top : τ ω = ⊤ := by
     rw [hτ_def]
-    simp only [leastGE, hittingAfter_eq_top_iff]
+    rw [leastGE, Function.hittingAfter_eq_top_iff]
     intro j _
     simp only [Set.mem_Ici, not_le]
     have hle := hbnd (j + 1)

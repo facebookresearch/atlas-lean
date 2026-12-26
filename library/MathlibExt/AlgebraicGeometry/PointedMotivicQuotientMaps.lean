@@ -43,7 +43,7 @@ def cofiberMap {X Y X' Y' : PointedSpaces (k := k)} (a : X ⟶ Y) (b : X' ⟶ Y'
   Under.homMk
     (pushout.map a.right (isTerminalTensorUnit.from X.right)
       b.right (isTerminalTensorUnit.from X'.right) v.right (𝟙 _) u.right
-      (congrArg Under.Hom.right h) (isTerminalTensorUnit.hom_ext _ _))
+      (congrArg Under.Hom.right h).symm (isTerminalTensorUnit.hom_ext _ _))
     (by simp [cofiber, pushout.map])
 
 end MathlibExt.AlgebraicGeometry.PointedMotivicQuotientMaps

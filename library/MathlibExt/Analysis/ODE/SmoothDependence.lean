@@ -164,7 +164,7 @@ theorem hasFDerivAt_solutions_initial (hU : IsOpen U) (hU₀ : IsOpen U₀) (hJ 
   have hba : 0 ≤ b - a := by linarith [htab.1, htab.2]
   have hG : 0 ≤ G :=
     div_nonneg (sub_nonneg.mpr (Real.one_le_exp (mul_nonneg hK.le hba))) hK.le
-  have hL0 : (0 : ℝ) ≤ L := L.2
+  have hL0 : (0 : ℝ) ≤ L := L.val_nonneg
   rw [hasFDerivAt_iff_isLittleO, isLittleO_iff]
   intro c hc
   set ε := c / ((L + 1) * (G + 1))
@@ -264,7 +264,7 @@ theorem hasFDerivAt_solutions (hU : IsOpen U) (hU₀ : IsOpen U₀) (hJ : IsOpen
   have hnhds : J ×ˢ U₀ ∈ 𝓝 (t, x) := (hJ.prod hU₀).mem_nhds ⟨ht, hx⟩
   have hθc := continuousOn_solutions_of_contDiffOn hU hJ hJc hV hmaps hθ₀ hθ ht₀
   have hsr : Continuous fun v : E ↦ (1 : ℝ →L[ℝ] ℝ).smulRight v :=
-    (ContinuousLinearMap.smulRightL ℝ ℝ E (1 : ℝ →L[ℝ] ℝ)).continuous
+    (StrongDual.smulRightL ℝ ℝ E (1 : ℝ →L[ℝ] ℝ)).continuous
   have hVθ : ContinuousAt (fun q ↦ V (θ q)) (t, x) :=
     (hV.continuousOn.continuousAt (hU.mem_nhds (hmaps ⟨ht, hx⟩))).comp
       (hθc.continuousAt hnhds)
@@ -299,7 +299,7 @@ private lemma contDiffOn_succ_solutions_of_contDiffOn (n : ℕ) (hU : IsOpen U) 
   refine ContDiffOn.congr (f := fun q ↦ ((1 : ℝ →L[ℝ] ℝ).smulRight (V (θ q))).coprod
     (linearSolutionOperator (fun q ↦ fderiv ℝ V (θ q)) t₀ q)) ?_ fun q hq ↦ (hD q hq).fderiv
   have h1 : ContDiffOn ℝ n (fun q ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (V (θ q))) (J ×ˢ U₀) :=
-    (ContinuousLinearMap.smulRightL ℝ ℝ E (1 : ℝ →L[ℝ] ℝ)).contDiff.comp_contDiffOn hVθ
+    (StrongDual.smulRightL ℝ ℝ E (1 : ℝ →L[ℝ] ℝ)).contDiff.comp_contDiffOn hVθ
   exact (ContinuousLinearMap.coprodEquivL (S := ℝ)).contDiff.comp_contDiffOn (h1.prodMk hW)
 
 /-- **The solutions are `C¹`.** Under the hypotheses of `ODE.hasFDerivAt_solutions_initial`, `θ` is

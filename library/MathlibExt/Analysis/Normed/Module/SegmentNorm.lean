@@ -316,7 +316,8 @@ private def eval (v : V) : SegmentVector V →ₗ[ℝ] ℝ :=
 private theorem norm_eval_le (v : V) (u : SegmentVector V) :
     ‖eval v u‖ ≤ 1 * ‖(u : Completion (SegmentVector V))‖ := by
   obtain ⟨w, rfl⟩ := (ofFinsupp (V := V)).surjective u
-  simpa [eval, Real.norm_eq_abs, Completion.norm_coe] using abs_apply_le_norm w v
+  simpa [eval, Finsupp.lapply_apply, Real.norm_eq_abs, Completion.norm_coe] using
+    abs_apply_le_norm w v
 
 /-- **Extended coordinate evaluation.** For a partially ordered type, the continuous
 real-linear functional on the disjoint-segment norm completion extending evaluation at `v`. -/
@@ -327,7 +328,7 @@ def coordinate (v : V) : StrongDual ℝ (Completion (SegmentVector V)) :=
 finitely supported real vector gives its original value at that coordinate. -/
 @[simp] theorem coordinate_apply (v : V) (u : V →₀ ℝ) :
     coordinate v (ofFinsupp u : Completion (SegmentVector V)) = u v := by
-  simpa [coordinate, eval] using LinearMap.extendOfNorm_eq
+  simpa [coordinate, eval, Finsupp.lapply_apply] using LinearMap.extendOfNorm_eq
     (f := eval v) (e := (Completion.toComplₗᵢ (𝕜 := ℝ)).toLinearMap)
     Completion.denseRange_coe ⟨1, norm_eval_le v⟩ (ofFinsupp u)
 

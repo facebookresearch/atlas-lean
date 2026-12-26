@@ -330,8 +330,8 @@ theorem R0_eq (hγ : 0 ≤ γ) (hκ : 0 < κ) (hB : 0 ≤ ρ * β₁ + (1 - ρ) 
     rw [e, mul_eq_zero, sub_eq_zero, or_comm]
   rw [NextGenerationMatrix.R0, hK, spectralRadius, quasispectrum_eq_spectrum_union_zero, hspec,
     Set.union_singleton, Set.insert_eq_of_mem (by simp), iSup_insert, iSup_singleton]
-  simp only [nnNorm_zero, ENNReal.coe_zero, zero_le, sup_of_le_left]
-  rw [ENNReal.coe_toReal, coe_nnNorm, Complex.norm_real,
+  rw [eNorm_zero, max_eq_left zero_le, eNorm_eq_nnNorm, ENNReal.coe_toReal, coe_nnNorm,
+    Complex.norm_real,
     Real.norm_of_nonneg (div_nonneg hB hκ.le)]
   rfl
 

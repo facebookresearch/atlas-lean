@@ -26,7 +26,7 @@ example
     (hdiv : ∀ d : R, d ≠ 0 → ∀ y : H, ∃ z : H, d • (z * (1 - e)) = y * (1 - e))
     (S : Type) [CommRing S] [Algebra R S]
     (πf : H →ₐ[R] S) (hπf : Function.Surjective πf)
-    (hkerf : RingHom.ker πf = Ideal.span {1 - e})
+    (hkerf : RingHom.ker πf.toRingHom = Ideal.span {1 - e})
     (β : K ⊗[R] H) (hβf : β * ((1 : K) ⊗ₜ[R] f) = β)
     (a : S) (hβa : Algebra.TensorProduct.map (AlgHom.id K K) πf β = (1 : K) ⊗ₜ[R] a) :
     ∃ h : H, β = (1 : K) ⊗ₜ[R] h ∧ πf h = a :=
@@ -42,7 +42,7 @@ example
     (hdiv : ∀ d : R, d ≠ 0 → ∀ y : H, ∃ z : H, d • (z * (1 - e)) = y * (1 - e))
     (S : Type uS) [CommRing S] [Algebra R S]
     (πf : H →ₐ[R] S) (hπf : Function.Surjective πf)
-    (hkerf : RingHom.ker πf = Ideal.span {1 - e})
+    (hkerf : RingHom.ker πf.toRingHom = Ideal.span {1 - e})
     (β : K ⊗[R] H)
     (a : S) (hβa : Algebra.TensorProduct.map (AlgHom.id K K) πf β = (1 : K) ⊗ₜ[R] a) :
     ∃ h : H, β = (1 : K) ⊗ₜ[R] h ∧ πf h = a :=

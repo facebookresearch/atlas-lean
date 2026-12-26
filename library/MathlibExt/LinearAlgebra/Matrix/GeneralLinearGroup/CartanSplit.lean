@@ -203,7 +203,7 @@ the inverse of `Matrix.diagonalAlgHom` onto its range (`Matrix.diag_diagonal`), 
 noncomputable def diagonalSubalgebraEquiv : diagonalSubalgebra F ≃ₐ[F] F × F :=
   (AlgEquiv.ofLeftInverse (g := Matrix.diag)
       (f := Matrix.diagonalAlgHom (n := Fin 2) (α := F) F) Matrix.diag_diagonal).symm.trans
-    (AlgEquiv.ofRingEquiv (f := RingEquiv.piFinTwo fun _ => F) fun _ => rfl)
+    (AlgEquiv.ofCommutes (RingEquiv.piFinTwo fun _ => F) fun _ => rfl)
 
 variable (F) in
 /-- The diagonal subalgebra of $M_2(F)$ has dimension $2$. -/

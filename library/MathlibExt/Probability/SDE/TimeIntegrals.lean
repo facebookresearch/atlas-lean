@@ -138,6 +138,7 @@ theorem memLp_timeIntegral {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure 
     MemLp (fun ω ↦ ∫ s in (0 : ℝ)..t, H s.toNNReal ω) 2 P := by
   have hmeas := (IsProgressive.adapted_timeIntegral hH t).mono (F.le t) le_rfl
   have hm := hmeas.aestronglyMeasurable (μ := P)
+  rw [memLp_iff_eLpNorm_of_ne_zero (by norm_num : (2 : ℝ≥0∞) ≠ 0)]
   apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
     (by norm_num) (by norm_num) hm).2
   simpa only [ENNReal.toReal_ofNat, ENNReal.rpow_two] using

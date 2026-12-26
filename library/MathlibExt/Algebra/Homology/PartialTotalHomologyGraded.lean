@@ -306,7 +306,7 @@ theorem partialTotalHomologyGradedπ_comp_succIsoImageCokernel_hom
         (B.partialTotalHomologyFiltrationObjIsoImage n m).hom
         (B.partialTotalHomologyFiltrationObjIsoImage n (m + 1)).hom
         (B.partialTotalHomologyFiltrationAdjacentHom_succ_comp_objIsoImage_hom
-          n m) =
+          n m).symm =
     (B.partialTotalHomologyFiltrationObjIsoImage n (m + 1)).hom ≫
       cokernel.π
         (B.partialTotalHomologyFiltrationImageMap n (Nat.le_succ m))

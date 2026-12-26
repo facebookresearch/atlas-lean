@@ -701,7 +701,9 @@ private theorem checkRaw_eq {x w : List Bool} {i : DirectedPathCoverInstance} {c
   obtain ⟨en, -, ek⟩ := inst_fields hx
   obtain ⟨eP, ea, eb, es, eT⟩ := cert_fields hw
   have eS := unframe_decode eP
-  rw [checkRaw, check, wfR_eq hx, frameCountEq_decode eP, frameCountEq_decode eS, add3Ok_eq,
+  rw [checkRaw, check]
+  dsimp only
+  rw [wfR_eq hx, frameCountEq_decode eP, frameCountEq_decode eS, add3Ok_eq,
     addOk_eq, normNats eS, nodupR_eq, ea, eb, es, eT, en, ek,
     allF_decode eP (Q := fun q => q.all fun v => decide (v < i.1)) fun b q hb => by
       rw [pathLtR, allF_decode hb fun v k hv => by rw [vertR, decodeNat_eq_of_decode hv, en]],

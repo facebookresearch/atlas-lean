@@ -144,6 +144,7 @@ theorem filterIntrons_eq_iterate {Site : Type*} [DecidableEq Site] (t : Threshol
   | zero => rfl
   | succ n ih =>
     rw [filterIntrons, Function.iterate_succ_apply]
+    dsimp only
     split
     · rename_i h
       rw [h, Function.iterate_fixed h]

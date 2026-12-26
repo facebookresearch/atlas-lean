@@ -115,7 +115,7 @@ private theorem chain_rank_one {V : Type*} [Finite V]
       revert e
       rintro ⟨e, he⟩
       induction e using Sym2.inductionOn with
-      | hf a b =>
+      | mk a b =>
         simp only [Sym2.toFinset_mk_eq, Finset.mem_insert, Finset.mem_singleton]
         intro x hx y hy hxy
         have hab := (G.mem_edgeSet).mp he

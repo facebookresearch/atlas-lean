@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.ComputerScience.IC3FrameInvariants
+import Mathlib.Data.Fintype.Basic
 
 /-!
 # Tests for frame invariants of IC3
@@ -38,6 +39,11 @@ namespace CSLibExtTest.ComputerScience.IC3FrameInvariants
 private abbrev system : Cslib.LTS (Fin 4) Unit where
   Tr s _ t := (s.val = 0 ∧ t.val = 1) ∨ (s.val = 1 ∧ t.val = 1) ∨
     (s.val = 2 ∧ t.val = 3)
+
+private instance (s : Fin 4) (a : Unit) (t : Fin 4) : Decidable (system.Tr s a t) := by
+  change Decidable ((s.val = 0 ∧ t.val = 1) ∨ (s.val = 1 ∧ t.val = 1) ∨
+    (s.val = 2 ∧ t.val = 3))
+  infer_instance
 
 private abbrev initial : Set (Fin 4) := {s | s.val = 0}
 

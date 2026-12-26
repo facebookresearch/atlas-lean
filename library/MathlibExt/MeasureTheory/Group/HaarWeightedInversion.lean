@@ -155,7 +155,7 @@ theorem integral_modularCharacter_smul_inv_of_hasCompactSupport
   let L : G → G → E := fun s x =>
     (Measure.modularCharacter s : ℝ) • (ψ x • F (x * s⁻¹))
   have hδ : Continuous (fun s : G => (Measure.modularCharacter s : ℝ)) :=
-    continuous_subtype_val.comp Measure.continuous_modularCharacter
+    NNReal.continuous_coe.comp (Measure.continuous_modularCharacter (G := G))
   let invSnd := (Homeomorph.refl G).prodCongr (Homeomorph.inv G)
   let e := (invSnd.trans (Homeomorph.shearMulRight G)).trans invSnd
   have hLJ : L.uncurry =

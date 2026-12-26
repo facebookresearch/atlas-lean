@@ -110,7 +110,8 @@ public theorem fleck_dvd_sum_choose {p : ℕ} (hp : p.Prime) {j n : ℕ} (_hj : 
     change (-(AddMonoidAlgebra.single (1 : ZMod p) (1 : ℤ)))^k = _
     rw [← AddMonoidAlgebra.single_neg, AddMonoidAlgebra.single_pow]; simp
   rw [hxk, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-  simp only [ZMod.natCast_eq_natCast_iff]
+  have hsym : j ≡ k [MOD p] ↔ k ≡ j [MOD p] := ⟨Nat.ModEq.symm, Nat.ModEq.symm⟩
+  simp only [ZMod.natCast_eq_natCast_iff, hsym]
   split_ifs <;> simp
 
 end Nat

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 public import MathlibExt.NumberTheory.ModularForms.GammaFundamentalSet
+public import Mathlib.MeasureTheory.Group.FundamentalDomain
 
 /-!
 # The strip and the tiles over `Γ∞ \ SL(2, ℤ)` as fundamental domains for the translations

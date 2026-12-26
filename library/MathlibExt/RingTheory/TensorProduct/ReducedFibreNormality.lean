@@ -236,7 +236,7 @@ public theorem Algebra.TensorProduct.isDomain_and_isIntegrallyClosed_of_isReduce
   have e3 := Algebra.TensorProduct.cancelBaseChange R R' R' (R' ⧸ Ideal.span {ϖ}) B
   let g₀ : R' →ₐ[R] k' := IsScalarTower.toAlgHom R R' k'
   have hg₀ : Function.Surjective g₀ := hk
-  have hkerg : RingHom.ker g₀ = Ideal.span {ϖ} := hker
+  have hkerg : RingHom.ker g₀.toRingHom = Ideal.span {ϖ} := hker
   let eI : (R' ⧸ Ideal.span {ϖ}) ≃ₐ[R] k' :=
     (Ideal.quotientEquivAlgOfEq R hkerg.symm).trans (Ideal.quotientKerAlgEquivOfSurjective hg₀)
   have e4 := Algebra.TensorProduct.congr eI (AlgEquiv.refl (R := R) (A₁ := B))

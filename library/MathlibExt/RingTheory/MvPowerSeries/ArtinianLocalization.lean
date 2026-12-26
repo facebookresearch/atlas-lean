@@ -189,7 +189,7 @@ public theorem exists_algEquiv_localization_atPrime_mvPowerSeries_quotient_apply
         rw [MvPolynomial.coe_C]; rfl }
   have hι : ∀ p, ι p = (p : MvPowerSeries (Fin m) K) := fun _ => rfl
   have hJmap : (Ideal.span (Set.range fun i => (g i : MvPowerSeries (Fin m) K))) =
-      (Ideal.span (Set.range g)).map ι := by
+      (Ideal.span (Set.range g)).map ι.toRingHom := by
     rw [Ideal.map_span]
     congr 1
     ext f
@@ -291,7 +291,8 @@ public theorem exists_algEquiv_localization_atPrime_mvPowerSeries_quotient_apply
       exact htx
     have hqJ : (q : MvPowerSeries (Fin m) K) * (MvPowerSeries.X i) ^ (N + 1) ∈
         (Ideal.span (Set.range fun i => (g i : MvPowerSeries (Fin m) K))) := by
-      have := Ideal.mem_map_of_mem ι hqI
+      have this := Ideal.mem_map_of_mem ι.toRingHom hqI
+      change ι (q * MvPolynomial.X i ^ (N + 1)) ∈ _ at this
       rw [← hJmap, map_mul, map_pow, hι, hι, MvPolynomial.coe_X] at this
       exact this
     exact (Ideal.unit_mul_mem_iff_mem

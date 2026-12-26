@@ -34,7 +34,7 @@ local instance (priority := 100) roosCofreeClientCoefficientProducts
     {J : Type u₁} [Category.{v₁} J]
     {B : Type u₂} [Category.{v₂} B] [HasProducts.{max u₁ v₁} B] :
     HasProductsOfShape J B :=
-  (Limits.hasProducts_shrink.{u₁, v₁, v₂, u₂} (C := B)) J
+  (Limits.hasProducts_shrink.{u₁, v₁, v₂, u₂} (C := B)).hasLimitsOfShape_discrete J
 
 variable {I : Type u₁} [Category.{v₁} I]
   {A : Type u₂} [Category.{v₂} A] [HasProducts.{max u₁ v₁} A]

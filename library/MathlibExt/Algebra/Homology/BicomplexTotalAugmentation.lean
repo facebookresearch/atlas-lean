@@ -228,7 +228,7 @@ of d_K,1,0 and d_L,1,0 exist as chain complexes. The commuting square with colum
 induces firstColumnCokernelMap f : coker(d_K,1,0) → coker(d_L,1,0). -/
 def firstColumnCokernelMap (f : K ⟶ L) :
     firstColumnCokernel K ⟶ firstColumnCokernel L :=
-  cokernel.map (K.d 1 0) (L.d 1 0) (f.f 1) (f.f 0) (f.comm 1 0).symm
+  cokernel.map (K.d 1 0) (L.d 1 0) (f.f 1) (f.f 0) (f.comm 1 0)
 
 omit [K.HasTotal (ComplexShape.down ℕ)] in
 /-- Let C be preadditive and f : K → L a map of nonnegative chain bicomplexes with the two

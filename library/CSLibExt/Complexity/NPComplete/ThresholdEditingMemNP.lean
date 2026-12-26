@@ -81,7 +81,7 @@ private theorem edit_cost (n : ℕ) (D : Edges) : (edgeGraph n D).edgeSet.ncard 
   have sub : Sym2.map Fin.val '' (edgeGraph n D).edgeSet ⊆ (↑L.toFinset : Set (Sym2 ℕ)) := by
     rintro _ ⟨e, he, rfl⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [mem_edgeSet, edgeGraph, fromRel_adj] at he
       simp only [L, Finset.mem_coe, List.mem_toFinset, List.mem_map, Sym2.map_mk]
       rcases he.2 with h | h

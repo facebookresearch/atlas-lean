@@ -263,7 +263,7 @@ private theorem det_parentMatrix_of_isRootedMap {V : Type*} [Fintype V] [Decidab
          (if ((j.1 : { v : V // v ≠ root }) : V) = f (i.1 : { v : V // v ≠ root })
           then 1 else 0)) := by
       rw [Matrix.toSquareBlock_def]
-      simp only [Matrix.of_apply, parentMatrix, Matrix.of_apply]
+      simp only [Matrix.toBlock_apply, parentMatrix, Matrix.of_apply]
     have hrank_eq : hrank ((i.1 : { v : V // v ≠ root }) : V) =
         hrank ((j.1 : { v : V // v ≠ root }) : V) := by
       have h2 := i.2.trans j.2.symm

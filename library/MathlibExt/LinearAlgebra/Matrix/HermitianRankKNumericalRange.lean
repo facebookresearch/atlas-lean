@@ -73,7 +73,8 @@ private lemma exists_range_vanishing {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℂ
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
   have hdim : Module.finrank ℂ (Fin m → ℂ) < Module.finrank ℂ V := by
-    simpa [Module.finrank_fintype_fun_eq_card, V, Matrix.rank] using hm
+    simpa only [Module.finrank_fintype_fun_eq_card, Fintype.card_fin, V,
+      Matrix.finrank_range_mulVecLin] using hm
   obtain ⟨x, hx, hne⟩ := (LinearMap.ker f).ne_bot_iff.mp
     (LinearMap.ker_ne_bot_of_finrank_lt hdim)
   exact ⟨x.val, x.property, fun h ↦ hne (Subtype.ext h), fun j ↦ congrFun (f.mem_ker.mp hx) j⟩

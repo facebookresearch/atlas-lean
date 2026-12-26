@@ -4877,7 +4877,7 @@ theorem frobTwist_add {B : Type} [CommRing B] [Algebra 𝒪 B] (m n : ℤ) (ψ :
     intro x
     rw [add_comm m n, ← AlgEquiv.mul_apply, ← zpow_add]
   ext x
-  simp only [frobTwist, AlgHom.comp_apply, AlgEquiv.coe_algHom, hcomm]
+  simp only [frobTwist, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, hcomm]
 
 end FormalOmega
 end CerednikDrinfeld

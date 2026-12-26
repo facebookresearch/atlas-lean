@@ -126,9 +126,9 @@ variable [HasCokernel (K.d 1 0)] [HasCokernel (L.d 1 0)]
 theorem homologyZeroIsoCokernel_naturality (φ : K ⟶ L) :
     HomologicalComplex.homologyMap φ 0 ≫ (homologyZeroIsoCokernel L).hom =
       (homologyZeroIsoCokernel K).hom ≫
-        cokernel.map (K.d 1 0) (L.d 1 0) (φ.f 1) (φ.f 0) (φ.comm 1 0).symm := by
+        cokernel.map (K.d 1 0) (L.d 1 0) (φ.f 1) (φ.f 0) (φ.comm 1 0) := by
   have hp : cokernel.π (K.d 1 0) ≫
-        cokernel.map (K.d 1 0) (L.d 1 0) (φ.f 1) (φ.f 0) (φ.comm 1 0).symm =
+        cokernel.map (K.d 1 0) (L.d 1 0) (φ.f 1) (φ.f 0) (φ.comm 1 0) =
       φ.f 0 ≫ cokernel.π (L.d 1 0) :=
     cokernel.π_desc (K.d 1 0) (φ.f 0 ≫ cokernel.π (L.d 1 0)) (by
       rw [← Category.assoc, ← φ.comm 1 0, Category.assoc, cokernel.condition, comp_zero])
@@ -136,7 +136,7 @@ theorem homologyZeroIsoCokernel_naturality (φ : K ⟶ L) :
   change homologyZeroClass K ≫
       (HomologicalComplex.homologyMap φ 0 ≫ (homologyZeroIsoCokernel L).hom) =
     homologyZeroClass K ≫ ((homologyZeroIsoCokernel K).hom ≫
-      cokernel.map (K.d 1 0) (L.d 1 0) (φ.f 1) (φ.f 0) (φ.comm 1 0).symm)
+      cokernel.map (K.d 1 0) (L.d 1 0) (φ.f 1) (φ.f 0) (φ.comm 1 0))
   calc
     _ = (homologyZeroClass K ≫ HomologicalComplex.homologyMap φ 0) ≫
         (homologyZeroIsoCokernel L).hom := (Category.assoc _ _ _).symm
@@ -146,7 +146,7 @@ theorem homologyZeroIsoCokernel_naturality (φ : K ⟶ L) :
     _ = φ.f 0 ≫ cokernel.π (L.d 1 0) := by
       rw [Category.assoc, homologyZeroIsoCokernel_class]
     _ = cokernel.π (K.d 1 0) ≫
-        cokernel.map (K.d 1 0) (L.d 1 0) (φ.f 1) (φ.f 0) (φ.comm 1 0).symm := hp.symm
+        cokernel.map (K.d 1 0) (L.d 1 0) (φ.f 1) (φ.f 0) (φ.comm 1 0) := hp.symm
     _ = _ := by rw [← Category.assoc, homologyZeroIsoCokernel_class]
 
 end Naturality

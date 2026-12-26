@@ -23,6 +23,7 @@ import Mathlib.RingTheory.AlgebraicIndependent.Basic
 import Mathlib.Tactic.TypeStar
 import MathlibExt.Analysis.Normed.Module.RankLowerSemicontinuous
 import MathlibExt.Geometry.Manifold.Sard
+import Mathlib.Topology.Baire.CompleteMetrizable
 
 /-!
 # Edge count of generically globally rigid graphs

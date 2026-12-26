@@ -348,7 +348,7 @@ lemma ghsDV_of_three_replica_nonneg (β h : ℝ) (o : V)
     GHSThreePointSym G β h o := by
   intro e he
   induction e with
-  | h x y =>
+  | mk x y =>
     exact (ghsDV_ghs_iff_three_replica_nonneg G β h o x y).mpr (hsign _ he x y rfl)
 
 end Ising

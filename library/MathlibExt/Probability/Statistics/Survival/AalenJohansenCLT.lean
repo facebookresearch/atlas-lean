@@ -35,7 +35,7 @@ survival `Ŝ(j)` and the Aalen–Johansen cumulative incidences `F̂_c(j)` of al
 ## Main results
 
 * `exists_tendstoInDistribution_empiricalMean`: the cell-count multivariate CLT
-  `√n (empiricalMean - cellMean μ) → A`, from `tendstoInDistribution_inv_sqrt_smul_sum_sub`.
+  `√n (empiricalMean - cellMean μ) → A`, from `tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner`.
 * `exists_tendstoInDistribution_estimator`, `tendstoInDistribution_estimator`: **joint CLT** for
   any i.i.d. law `μ` with `P(min T C ≥ m) ≠ 0`: `√n (estimator - ajMap m (cellMean μ))` converges in
   distribution to a Gaussian vector `Y` whose linear combinations `∑ₐ sₐ Yₐ` have variance

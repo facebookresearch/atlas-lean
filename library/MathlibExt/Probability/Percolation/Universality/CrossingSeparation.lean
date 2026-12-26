@@ -155,7 +155,7 @@ theorem crossingSeparatesH_of_crossingArcSides (ω : ConfigSpace (Sym2 (Site 2))
     rw [hz]; exact ⟨0, rfl⟩
   obtain ⟨e, hemem, hebd⟩ := hbd
   induction e with
-  | h u v =>
+  | mk u v =>
     have hu_supp : u ∈ wL.support := wL.fst_mem_support_of_mem_edges hemem
     have hv_supp : v ∈ wL.support := wL.snd_mem_support_of_mem_edges hemem
     obtain ⟨u', hu'_mem, hu'_eq⟩ := liftWalk_support_mem ω (rect α β c d) wH hu_supp

@@ -516,12 +516,12 @@ private theorem brownian_remainder (hW : IsPreBrownianReal W P) (σ : ℝ)
       (∫ ω, R ω ^ 2 ∂P) = Real.exp (σ ^ 2 * ((t : ℝ)/n)) - 1 - σ ^ 2 * ((t : ℝ)/n) := by
   dsimp only
   have h := hW.hasLaw_sub (grid t n (k+1)) (grid t n k)
-  have hv : nndist (grid t n (k+1) : ℝ) (grid t n k : ℝ) = t/n := by
+  have hv : nnDist (grid t n (k+1) : ℝ) (grid t n k : ℝ) = t/n := by
     apply NNReal.coe_injective
-    rw [coe_nndist, Real.dist_eq, grid_step, abs_of_nonneg (by positivity), NNReal.coe_div,
+    rw [coe_nnDist, Real.dist_eq, grid_step, abs_of_nonneg (by positivity), NNReal.coe_div,
       NNReal.coe_natCast]
   change HasLaw (fun ω ↦ W (grid t n (k+1)) ω - W (grid t n k) ω)
-    (gaussianReal 0 (nndist (grid t n (k+1) : ℝ) (grid t n k : ℝ))) P at h
+    (gaussianReal 0 (nnDist (grid t n (k+1) : ℝ) (grid t n k : ℝ))) P at h
   rw [hv] at h
   obtain ⟨hm, h0, h2⟩ := gaussian_remainder σ (t/n)
   refine ⟨h.memLp_comp hm, ?_, ?_⟩

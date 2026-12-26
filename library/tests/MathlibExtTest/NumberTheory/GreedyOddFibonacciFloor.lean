@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.GreedyOddFibonacciFloor
+import Mathlib.Tactic.IntervalCases
 
 open Finset MetaMathlibExt
 

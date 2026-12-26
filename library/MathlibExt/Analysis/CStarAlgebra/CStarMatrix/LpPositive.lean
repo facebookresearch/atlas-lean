@@ -198,7 +198,7 @@ theorem nonneg_of_lpCoordinate_nonneg (M : CStarMatrix J J (lp B ∞)) :
     have hEntry := congrArg (fun Q : CStarMatrix J J (B i) => Q a b) hRoot
     simpa only [CStarMatrix.mul_apply, CStarMatrix.star_apply,
       CStarMatrix.ofMatrix_apply, Matrix.of_apply, P, lp.infty_coeFn_mul,
-      lp.coeFn_star, lp.coeFn_sum, Pi.star_apply, Pi.mul_apply, Finset.sum_apply,
+      lp.coeFn_star, lp.coeFn_sum, lp.coe_mk, Pi.star_apply, Pi.mul_apply, Finset.sum_apply,
       lpCoordinate_apply] using hEntry.symm
   exact CStarAlgebra.nonneg_iff_eq_star_mul_self.mpr ⟨P, hFactor⟩
 

@@ -138,14 +138,15 @@ private theorem weakDeriv_smul {U : Set (E n)} {m : Fin n → ℕ} {u g : E n �
   simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul, hg.2.2 φ hφ]
   ring
 
-private theorem exists_weakDeriv_memLp {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)}
+private theorem exists_finite_weakDeriv {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)}
     {u : E n → ℝ} (hu : MemSobolevOn k p U u) {m : Fin n → ℕ} (hm : m ∈ multiIndices n k) :
-    ∃ g, IsWeakDerivOn U m u g ∧ MemLp g p (volume.restrict (U : Set (E n))) := by
+    ∃ g, IsWeakDerivOn U m u g ∧ AEStronglyMeasurable g (volume.restrict U) ∧
+      eLpNorm g p (volume.restrict U) < ⊤ := by
   have hlt : weakDerivNorm U p m u < ⊤ :=
     (Finset.single_le_sum (fun _ _ => zero_le) hm).trans_lt hu.2
   obtain ⟨g, hg⟩ := iInf_lt_iff.mp hlt
   obtain ⟨hcond, hfin⟩ := iInf_lt_iff.mp hg
-  exact ⟨g, hcond.2, hfin⟩
+  exact ⟨g, hcond.2, hcond.1, hfin⟩
 
 private theorem memSobolevOn_iff_of_aeEq {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)} {u v : E n → ℝ}
     (h : u =ᵐ[volume.restrict U] v) : MemSobolevOn k p U u ↔ MemSobolevOn k p U v := by
@@ -159,11 +160,10 @@ private theorem sobolevNorm_add_le {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)} (h
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_le_sum
   intro m hm
-  obtain ⟨g, hgu, hg⟩ := exists_weakDeriv_memLp hu hm
-  obtain ⟨h, hhv, hh⟩ := exists_weakDeriv_memLp hv hm
-  rw [weakDerivNorm_eq hU hgu hg.aestronglyMeasurable,
-    weakDerivNorm_eq hU hhv hh.aestronglyMeasurable,
-    weakDerivNorm_eq hU (weakDeriv_add hgu hhv) (hg.add hh).aestronglyMeasurable]
+  obtain ⟨g, hgu, hg, -⟩ := exists_finite_weakDeriv hu hm
+  obtain ⟨h, hhv, hh, -⟩ := exists_finite_weakDeriv hv hm
+  rw [weakDerivNorm_eq hU hgu hg, weakDerivNorm_eq hU hhv hh,
+    weakDerivNorm_eq hU (weakDeriv_add hgu hhv) (hg.add hh)]
   exact eLpNorm_add_le hp
 
 private theorem sobolevNorm_smul {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)} (hU : IsOpen U)
@@ -173,9 +173,8 @@ private theorem sobolevNorm_smul {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)} (hU 
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro m hm
-  obtain ⟨g, hgu, hg⟩ := exists_weakDeriv_memLp hu hm
-  rw [weakDerivNorm_eq hU hgu hg.aestronglyMeasurable,
-    weakDerivNorm_eq hU (weakDeriv_smul hgu c) (hg.const_smul c).aestronglyMeasurable]
+  obtain ⟨g, hgu, hg, -⟩ := exists_finite_weakDeriv hu hm
+  rw [weakDerivNorm_eq hU hgu hg, weakDerivNorm_eq hU (weakDeriv_smul hgu c) (hg.const_smul c)]
   simpa only [ofReal_norm] using eLpNorm_const_smul c g p (volume.restrict U)
 
 private theorem eLpNorm_le_sobolevNorm {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)} (hU : IsOpen U)

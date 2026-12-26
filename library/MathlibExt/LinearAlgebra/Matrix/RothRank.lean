@@ -96,9 +96,7 @@ private lemma onto_of_rank (hr : (block A B C).rank = A.rank + B.rank) :
   have hA := A.mulVecLin.finrank_range_add_finrank_ker
   have hB := B.mulVecLin.finrank_range_add_finrank_ker
   have hπ := (project A B C).finrank_range_add_finrank_ker
-  change (block A B C).rank + _ = _ at hM
-  change A.rank + _ = _ at hA
-  change B.rank + _ = _ at hB
+  rw [Matrix.finrank_range_mulVecLin] at hM hA hB
   simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_sum] at hM hA hB
   rw [(kerEquiv A B C).finrank_eq] at hπ
   apply LinearMap.range_eq_top.mp; apply Submodule.eq_top_of_finrank_eq; omega

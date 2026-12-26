@@ -19,6 +19,7 @@ import Mathlib.RingTheory.Nilpotent.Lemmas
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NthRewrite
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 /-!
 # Nonabelian subgroups of p-th powers for odd primes

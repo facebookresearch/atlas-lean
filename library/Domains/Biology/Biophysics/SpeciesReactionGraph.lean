@@ -297,7 +297,7 @@ open Equiv Equiv.Perm Finset
 
 private noncomputable def supportTerm {I : Type*} [DecidableEq I] [Fintype I]
     (A : Matrix I I ℝ) (p : Perm I) : ℝ :=
-  ((sign p : ℤ) : ℝ) * ∏ i ∈ p.support, A (p i) i
+  ((sign p : ℤ) : ℝ) * ∏ i ∈ p.supportFinset, A (p i) i
 
 private noncomputable def determinantTerm {I : Type*} [DecidableEq I] [Fintype I]
     (A : Matrix I I ℝ) (p : Perm I) : ℝ :=
@@ -306,11 +306,11 @@ private noncomputable def determinantTerm {I : Type*} [DecidableEq I] [Fintype I
 private lemma supportTerm_mul {I : Type*} [DecidableEq I] [Fintype I]
     (A : Matrix I I ℝ) {p q : Perm I} (h : p.Disjoint q) :
     supportTerm A (p * q) = supportTerm A p * supportTerm A q := by
-  have hp (i) (hi : i ∈ p.support) : (p * q) i = p i := by
-    rw [mul_apply, (h i).resolve_left (mem_support.mp hi)]
-  have hq (i) (hi : i ∈ q.support) : (p * q) i = q i := by
-    rw [h.commute.eq, mul_apply, (h i).resolve_right (mem_support.mp hi)]
-  rw [supportTerm, h.support_mul, prod_union h.disjoint_support,
+  have hp (i) (hi : i ∈ p.supportFinset) : (p * q) i = p i := by
+    rw [mul_apply, (h i).resolve_left (mem_supportFinset_iff.mp hi)]
+  have hq (i) (hi : i ∈ q.supportFinset) : (p * q) i = q i := by
+    rw [h.commute.eq, mul_apply, (h i).resolve_right (mem_supportFinset_iff.mp hi)]
+  rw [supportTerm, h.supportFinset_mul, prod_union h.disjoint_supportFinset,
     prod_congr rfl (fun i hi => congrArg (fun j => A j i) (hp i hi)),
     prod_congr rfl (fun i hi => congrArg (fun j => A j i) (hq i hi))]
   simp [supportTerm, map_mul]
@@ -318,26 +318,26 @@ private lemma supportTerm_mul {I : Type*} [DecidableEq I] [Fintype I]
 
 private lemma detTerm_eq {I : Type*} [DecidableEq I] [Fintype I]
     (A : Matrix I I ℝ) (p : Perm I) :
-    determinantTerm A p = supportTerm A p * ∏ i ∈ p.supportᶜ, A i i := by
-  rw [determinantTerm, ← prod_mul_prod_compl p.support (fun i => A (p i) i), supportTerm,
+    determinantTerm A p = supportTerm A p * ∏ i ∈ p.supportFinsetᶜ, A i i := by
+  rw [determinantTerm, ← prod_mul_prod_compl p.supportFinset (fun i => A (p i) i), supportTerm,
     mul_assoc]
   congr 2
   apply prod_congr rfl
   intro i hi
-  rw [notMem_support.mp (mem_compl.mp hi)]
+  rw [notMem_supportFinset_iff.mp (mem_compl.mp hi)]
 
 private lemma detTerm_mul {I : Type*} [DecidableEq I] [Fintype I] (A : Matrix I I ℝ)
-    {p c : Perm I} (hd : p.Disjoint c) (h1 : ∀ i ∈ c.support, A i i = 1) :
+    {p c : Perm I} (hd : p.Disjoint c) (h1 : ∀ i ∈ c.supportFinset, A i i = 1) :
     determinantTerm A (p * c) = supportTerm A c * determinantTerm A p := by
-  have hcomp : (p * c).supportᶜ = p.supportᶜ \ c.support := by
-    rw [hd.support_mul]
+  have hcomp : (p * c).supportFinsetᶜ = p.supportFinsetᶜ \ c.supportFinset := by
+    rw [hd.supportFinset_mul]
     ext i
     simp
-  have hsub : c.support ⊆ p.supportᶜ := by
+  have hsub : c.supportFinset ⊆ p.supportFinsetᶜ := by
     intro i hi
-    exact mem_compl.mpr fun hp => Finset.disjoint_left.mp hd.disjoint_support hp hi
-  have hprod : ∏ i ∈ c.support, A i i = 1 := prod_eq_one h1
-  have he : (∏ i ∈ (p * c).supportᶜ, A i i) = ∏ i ∈ p.supportᶜ, A i i := by
+    exact mem_compl.mpr fun hp => Finset.disjoint_left.mp hd.disjoint_supportFinset hp hi
+  have hprod : ∏ i ∈ c.supportFinset, A i i = 1 := prod_eq_one h1
+  have he : (∏ i ∈ (p * c).supportFinsetᶜ, A i i) = ∏ i ∈ p.supportFinsetᶜ, A i i := by
     rw [hcomp, ← prod_sdiff hsub, hprod, mul_one]
   rw [detTerm_eq, supportTerm_mul A hd, he, detTerm_eq]
   ring
@@ -355,16 +355,16 @@ private lemma supportTerm_nonneg {I : Type*} [DecidableEq I] [Fintype I]
       (ihq fun c hc => h c (mem_union_right _ hc))
 
 private lemma disjoint_iff_fixed {I : Type*} [DecidableEq I] [Fintype I] (p c : Perm I) :
-    p.Disjoint c ↔ ∀ i ∈ c.support, p i = i := by
+    p.Disjoint c ↔ ∀ i ∈ c.supportFinset, p i = i := by
   constructor
-  · exact fun h i hi => (h i).resolve_right (mem_support.mp hi)
+  · exact fun h i hi => (h i).resolve_right (mem_supportFinset_iff.mp hi)
   · intro h i
-    exact (em (c i = i)).elim Or.inr fun hn => Or.inl (h i (mem_support.mpr hn))
+    exact (em (c i = i)).elim Or.inr fun hn => Or.inl (h i (mem_supportFinset_iff.mpr hn))
 
 private lemma det_nonneg_of_negative_cycles {I : Type*} [DecidableEq I] [Fintype I]
     (A : Matrix I I ℝ) (hdiag : ∀ i, 0 ≤ A i i)
     (hbal : ∀ c : Perm I, c.IsCycle → supportTerm A c < 0 →
-      supportTerm A c = -1 ∧ ∀ i ∈ c.support, A i i = 1)
+      supportTerm A c = -1 ∧ ∀ i ∈ c.supportFinset, A i i = 1)
     (hdis : ∀ c q : Perm I, c.IsCycle → q.IsCycle →
       supportTerm A c < 0 → supportTerm A q < 0 → c ≠ q → c.Disjoint q) :
     0 ≤ A.det := by
@@ -390,8 +390,8 @@ private lemma det_nonneg_of_negative_cycles {I : Type*} [DecidableEq I] [Fintype
     rw [mem_active, mem_active]
     by_cases hq : q.IsCycle ∧ supportTerm A q < 0
     · have hdq := hdis q c hq.1 hc hq.2 hn he
-      have heq (i) (hi : i ∈ q.support) : (p * c) i = p i := by
-        rw [mul_apply, (hdq i).resolve_left (mem_support.mp hi)]
+      have heq (i) (hi : i ∈ q.supportFinset) : (p * c) i = p i := by
+        rw [mul_apply, (hdq i).resolve_left (mem_supportFinset_iff.mp hi)]
       simp only [mem_cycleFactorsFinset_iff, disjoint_iff_fixed, hq.1, hq.2, true_and]
       exact or_congr (forall₂_congr fun i hi => by rw [heq i hi])
         (forall₂_congr fun i hi => by rw [heq i hi])
@@ -620,21 +620,21 @@ private lemma AlternatingCycle.stor {I : Type*} {N : SRNetwork S ρ}
 
 private structure CycleOrbit {I : Type*} [DecidableEq I] [Fintype I] (p : Perm I) where
   length : ℕ
-  enumerate : Fin (length + 1) ≃ p.support
+  enumerate : Fin (length + 1) ≃ p.supportFinset
   next : ∀ i, (enumerate (i + 1)).val = p (enumerate i).val
 
 private noncomputable def cycleOrbit {I : Type*} [DecidableEq I] [Fintype I]
     {p : Perm I} (hc : p.IsCycle) : CycleOrbit p := by
   classical
-  let a := hc.nonempty_support.choose
-  have ha : a ∈ p.support := hc.nonempty_support.choose_spec
-  have hcycle : p.IsCycleOn (p.support : Set I) := by
-    simpa only [coe_support_eq_set_support] using hc.isCycleOn
-  let k := p.support.card - 1
-  have hcard : k + 1 = p.support.card := by
-    have := hc.two_le_card_support
+  let a := hc.nonempty_supportFinset.choose
+  have ha : a ∈ p.supportFinset := hc.nonempty_supportFinset.choose_spec
+  have hcycle : p.IsCycleOn (p.supportFinset : Set I) := by
+    simpa only [coe_supportFinset_eq_support] using hc.isCycleOn
+  let k := p.supportFinset.card - 1
+  have hcard : k + 1 = p.supportFinset.card := by
+    have := hc.two_le_card_supportFinset
     omega
-  let f : Fin (k + 1) → p.support := fun i => ⟨(p ^ i.val) a, pow_apply_mem_support.mpr ha⟩
+  let f : Fin (k + 1) → p.supportFinset := fun i => ⟨(p ^ i.val) a, pow_apply_mem_supportFinset.mpr ha⟩
   have hfi : Function.Injective f := by
     intro i j hij
     apply Fin.ext
@@ -648,10 +648,10 @@ private noncomputable def cycleOrbit {I : Type*} [DecidableEq I] [Fintype I]
   intro i
   change (p ^ (i + 1).val) a = p ((p ^ i.val) a)
   have hval : (i + 1).val = (i.val + 1) % (k + 1) := by
-    have hk : 1 < k + 1 := by rw [hcard]; exact hc.two_le_card_support
+    have hk : 1 < k + 1 := by rw [hcard]; exact hc.two_le_card_supportFinset
     rw [Fin.val_add, Fin.val_one']
     exact congrArg (fun n => (i.val + n) % (k + 1)) (Nat.mod_eq_of_lt hk)
-  have he : (i.val + 1) % (k + 1) = (i.val + 1) % p.support.card :=
+  have he : (i.val + 1) % (k + 1) = (i.val + 1) % p.supportFinset.card :=
     congrArg (fun n => (i.val + 1) % n) hcard
   rw [hval, he]
   change _ = (p * p ^ i.val) a
@@ -661,12 +661,12 @@ private noncomputable def cycleOrbit {I : Type*} [DecidableEq I] [Fintype I]
 private noncomputable def Matching.permCycle {I : Type*} [DecidableEq I] [Fintype I]
     {N : SRNetwork S ρ} (M : Matching (I := I) N)
     (h1 : ∀ k (C : N.Cycle k), C.IsOCycle ∨ C.IsSCycle)
-    {p : Perm I} (E : CycleOrbit p) (hn : ∀ i ∈ p.support, M.matrix (p i) i ≠ 0) :
+    {p : Perm I} (E : CycleOrbit p) (hn : ∀ i ∈ p.supportFinset, M.matrix (p i) i ≠ 0) :
     AlternatingCycle M E.length := by
   let f : Fin (E.length + 1) → I := fun i => (E.enumerate i).val
   let b : Fin (E.length + 1) → Bool := fun i => M.outSide (f (i + 1)) (f i)
   have hf : Function.Injective f := Subtype.val_injective.comp E.enumerate.injective
-  have hp (i) : f i ∈ p.support := (E.enumerate i).prop
+  have hp (i) : f i ∈ p.supportFinset := (E.enumerate i).prop
   have hstep (i) : f (i + 1) = p (f i) := E.next i
   refine ⟨⟨fun i => M.sp (f i), fun i => M.rx (f i), fun i => M.side (f i), b,
     M.sp.injective.comp hf, M.rx.injective.comp hf, fun i => M.positive (f i), ?_, ?_⟩,
@@ -675,7 +675,7 @@ private noncomputable def Matching.permCycle {I : Type*} [DecidableEq I] [Fintyp
     exact (M.entry_of_ne_zero h1 (hstep i ▸ hn (f i) (hp i))).1
   · intro i hi
     have he := M.sp.injective (congrArg Prod.fst hi)
-    exact mem_support.mp (hp i) ((hstep i).symm.trans he.symm)
+    exact mem_supportFinset_iff.mp (hp i) ((hstep i).symm.trans he.symm)
 
 private def Matching.parallelCycle {I : Type*} {N : SRNetwork S ρ}
     (M : Matching (I := I) N) (i : I) (h : 0 < M.entry i i (!(M.side i))) :
@@ -688,7 +688,7 @@ private lemma Matching.permCycle_term {I : Type*} [DecidableEq I] [Fintype I]
     {N : SRNetwork S ρ} (M : Matching (I := I) N)
     (h1 : ∀ k (C : N.Cycle k), C.IsOCycle ∨ C.IsSCycle)
     {p : Perm I} (hc : p.IsCycle) (E : CycleOrbit p)
-    (hn : ∀ i ∈ p.support, M.matrix (p i) i ≠ 0) :
+    (hn : ∀ i ∈ p.supportFinset, M.matrix (p i) i ≠ 0) :
     let C := (M.permCycle h1 E hn).cycle
     supportTerm M.matrix p = -((-1 : ℝ) ^ C.numCPairs) *
       ∏ i, ((N.coeff (C.outEdge i) : ℝ) / N.coeff (C.inEdge i)) := by
@@ -712,7 +712,7 @@ private lemma Matching.permCycle_term {I : Type*} [DecidableEq I] [Fintype I]
     unfold Matching.matrix
     cases hi : M.side j <;> cases ho : M.outSide t j <;>
       simp_all <;> ring
-  have hprod : (∏ j ∈ p.support, -M.matrix (p j) j) = ∏ i, sg i * ratio i := by
+  have hprod : (∏ j ∈ p.supportFinset, -M.matrix (p j) j) = ∏ i, sg i * ratio i := by
     rw [← prod_coe_sort]
     refine Fintype.prod_equiv E.enumerate.symm _ _ ?_
     intro j
@@ -721,10 +721,10 @@ private lemma Matching.permCycle_term {I : Type*} [DecidableEq I] [Fintype I]
     simp [sg, Finset.prod_ite, Cycle.numCPairs]
   change supportTerm M.matrix p = -((-1 : ℝ) ^ C.numCPairs) * ∏ i, ratio i
   rw [Finset.prod_mul_distrib, hsg] at hprod
-  have he : ((↑(↑(-(-1 : ℤˣ) ^ p.support.card) : ℤ)) : ℝ) =
-      -((-1 : ℝ) ^ p.support.card) := by simp
+  have he : ((↑(↑(-(-1 : ℤˣ) ^ p.supportFinset.card) : ℤ)) : ℝ) =
+      -((-1 : ℝ) ^ p.supportFinset.card) := by simp
   calc
-    supportTerm M.matrix p = -(∏ i ∈ p.support, -M.matrix (p i) i) := by
+    supportTerm M.matrix p = -(∏ i ∈ p.supportFinset, -M.matrix (p i) i) := by
       rw [supportTerm, hc.sign, he, Finset.prod_neg, neg_mul]
     _ = _ := by rw [hprod, neg_mul]
 
@@ -732,7 +732,7 @@ private lemma Matching.negative_perm_cycle {I : Type*} [DecidableEq I] [Fintype 
     {N : SRNetwork S ρ} (M : Matching (I := I) N)
     (h1 : ∀ k (C : N.Cycle k), C.IsOCycle ∨ C.IsSCycle)
     {p : Perm I} (hc : p.IsCycle) (E : CycleOrbit p)
-    (hn : ∀ i ∈ p.support, M.matrix (p i) i ≠ 0)
+    (hn : ∀ i ∈ p.supportFinset, M.matrix (p i) i ≠ 0)
     (hneg : supportTerm M.matrix p < 0) :
     (M.permCycle h1 E hn).cycle.IsECycle ∧ supportTerm M.matrix p = -1 := by
   classical
@@ -762,7 +762,7 @@ private lemma Matching.negative_perm_cycle {I : Type*} [DecidableEq I] [Fintype 
 
 private lemma Matching.term_entries_ne_zero {I : Type*} [DecidableEq I] [Fintype I]
     {N : SRNetwork S ρ} (M : Matching (I := I) N) {p : Perm I}
-    (hneg : supportTerm M.matrix p < 0) (i : I) (hi : i ∈ p.support) :
+    (hneg : supportTerm M.matrix p < 0) (i : I) (hi : i ∈ p.supportFinset) :
     M.matrix (p i) i ≠ 0 := by
   intro he
   rw [supportTerm, prod_eq_zero (f := fun j => M.matrix (p j) j) hi he, mul_zero] at hneg
@@ -799,11 +799,11 @@ private lemma Matching.det_nonneg {I : Type*} [DecidableEq I] [Fintype I]
       intro hsub
       obtain ⟨b, hb, hb'⟩ := D.out_mem C (i := 0) (hsub (Or.inr ⟨0, rfl⟩))
       have hstep : C.index (b + 1) = p (C.index b) := E.next b
-      have hm : p (C.index b) ≠ C.index b := mem_support.mp (E.enumerate b).prop
+      have hm : p (C.index b) ≠ C.index b := mem_supportFinset_iff.mp (E.enumerate b).prop
       exact hm (hstep.symm.trans (hb'.symm.trans hb))
     exact h2 0 E.length D.cycle C.cycle hd he (D.stor C hcommon hnsub)
   · intro p q hp hq hnp hnq hpq
-    rw [disjoint_iff_disjoint_support, Finset.disjoint_left]
+    rw [disjoint_iff_disjoint_supportFinset, Finset.disjoint_left]
     intro i hip hiq
     let E := cycleOrbit hp
     let F := cycleOrbit hq
@@ -817,7 +817,7 @@ private lemma Matching.det_nonneg {I : Type*} [DecidableEq I] [Fintype I]
       exact ⟨a, b, (congrArg Subtype.val ha).trans (congrArg Subtype.val hb).symm⟩
     have hnsub : ¬ C.cycle.edges ⊆ D.cycle.edges := by
       intro hsub
-      have hstep (x) (hx : x ∈ p.support) : x ∈ q.support ∧ p x = q x := by
+      have hstep (x) (hx : x ∈ p.supportFinset) : x ∈ q.supportFinset ∧ p x = q x := by
         obtain ⟨a, ha⟩ := E.enumerate.surjective ⟨x, hx⟩
         obtain ⟨b, hb, hb'⟩ := C.out_mem D (i := a) (hsub (Or.inr ⟨a, rfl⟩))
         have hea : C.index a = x := congrArg Subtype.val ha
@@ -827,7 +827,7 @@ private lemma Matching.det_nonneg {I : Type*} [DecidableEq I] [Fintype I]
           p x = C.index (a + 1) := by rw [← hea]; exact (E.next a).symm
           _ = D.index (b + 1) := hb'
           _ = q x := by rw [← heb]; exact F.next b
-      exact hpq (hp.support_congr hq (fun x hx => (hstep x hx).1)
+      exact hpq (hp.supportFinset_congr hq (fun x hx => (hstep x hx).1)
         (fun x hx => (hstep x hx).2))
     exact h2 E.length F.length C.cycle D.cycle hc hd (C.stor D hcommon hnsub)
 

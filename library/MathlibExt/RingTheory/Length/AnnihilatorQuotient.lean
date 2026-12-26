@@ -154,7 +154,7 @@ theorem length_ne_top_of_forall_isMaximal_mem_support
   have hdim : Ring.KrullDimLE 0 Q := Ring.KrullDimLE.mk₀ fun q hq => by
     let _ : q.IsPrime := hq
     let p : PrimeSpectrum R :=
-      ⟨q.comap (Ideal.Quotient.mk I), Ideal.comap_isPrime _ q⟩
+      ⟨q.comap (Ideal.Quotient.mk I), q.comap_isPrime _⟩
     have hIp : I ≤ p.asIdeal := by
       intro x hx
       change Ideal.Quotient.mk I x ∈ q

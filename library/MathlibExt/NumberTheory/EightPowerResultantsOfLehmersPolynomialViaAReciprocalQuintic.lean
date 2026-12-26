@@ -108,7 +108,9 @@ private theorem certified (n : ℕ) (a : Array (Array ℚ)) (v : ℚ)
   induction n generalizing a v with
   | zero => rw [Matrix.det_fin_zero]; exact Option.some.inj h
   | succ n ih =>
-    rw [computeDet] at h; split_ifs at h with z
+    rw [computeDet] at h
+    dsimp only at h
+    split_ifs at h with z
     simp only [Option.map_eq_some_iff] at h
     obtain ⟨d, he, eq⟩ := h; have l := ih _ _ he; rw [round] at l; rw [detStep _ z, l];
     exact eq

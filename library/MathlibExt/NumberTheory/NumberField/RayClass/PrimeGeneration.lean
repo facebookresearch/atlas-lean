@@ -206,16 +206,16 @@ Source: direct native counterpart of ATLAS `freeGroupToCoprime_ker_le_commutator
 lines 429--487). The prime basis-vector computation at source lines 416--427 is replaced by
 `FractionalIdeal.factorizationMulEquiv_primeUnitFractionalIdeal`. The proof builds the ATLAS
 retraction to the abelianization through `FractionalIdeal.factorizationMulEquiv`,
-`Finsupp.comapDomain.addMonoidHom`, `Finsupp.toFreeAbelianGroup`, and `Abelianization.of`;
+`Finsupp.comapDomain.addMonoidHom`, `Finsupp.toFreeAddCommGroup`, and `Abelianization.of`;
 the retraction itself stays private to this proof. -/
 theorem freeGroupToCoprime_ker_le_commutator :
     MonoidHom.ker m.freeGroupToCoprime ≤
       commutator (FreeGroup m.CoprimePrimes) := by
   set φ : (IsDedekindDomain.HeightOneSpectrum (𝓞 K) →₀ ℤ) →+
       Additive (Group.Abelianization (FreeGroup m.CoprimePrimes)) :=
-    (FreeAbelianGroup.lift (fun a : m.CoprimePrimes =>
+    (FreeAddCommGroup.lift (fun a : m.CoprimePrimes =>
       Additive.ofMul (Group.Abelianization.of (FreeGroup.of a)))).comp
-      (Finsupp.toFreeAbelianGroup.comp (Finsupp.comapDomain.addMonoidHom
+      (Finsupp.toFreeAddCommGroup.comp (Finsupp.comapDomain.addMonoidHom
         (Subtype.val_injective :
           Function.Injective (Subtype.val : m.CoprimePrimes →
             IsDedekindDomain.HeightOneSpectrum (𝓞 K))))) with hφ
@@ -242,8 +242,8 @@ theorem freeGroupToCoprime_ker_le_commutator :
     rw [m.primeCoprimeUnit_val,
       FractionalIdeal.factorizationMulEquiv_primeUnitFractionalIdeal, hφ]
     simp only [AddMonoidHom.comp_apply, Finsupp.comapDomain.addMonoidHom_apply,
-      Finsupp.comapDomain_single, Finsupp.toFreeAbelianGroup_single, one_smul,
-      FreeAbelianGroup.lift_apply_of, toMul_ofMul]
+      Finsupp.comapDomain_single, Finsupp.toFreeAddCommGroup_single, one_smul,
+      FreeAddCommGroup.lift_apply_of, toMul_ofMul]
   intro x hx
   rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   rw [MonoidHom.mem_ker] at hx

@@ -11,6 +11,7 @@ module
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.InflationDirectSystem
 public import Mathlib.Topology.Algebra.ClopenNhdofOne
 public import Mathlib.Topology.LocallyConstant.Basic
+import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Continuous cochains with discrete coefficients come from finite quotients
@@ -168,11 +169,12 @@ private lemma exists_ι_eq [CompactSpace G] [ZeroDimensionalSpace G] (A : TopRep
       (((IsLocallyConstant.iff_continuous x').2 x'.continuous).range_finite).to_subtype
     choose U y hy using fun r : Set.range x' ↦ exists_ι_eq A hA m r.1
     have : Nonempty (OpenNormalSubgroup G)ᵒᵈ := ⟨OrderDual.toDual V⟩
-    obtain ⟨M, hM⟩ := Finite.exists_le fun r : Set.range x' ↦ OrderDual.toDual (U r)
+    have finiteValues := Set.finite_range fun r : Set.range x' ↦ OrderDual.toDual (U r)
+    obtain ⟨M, hM⟩ := finiteValues.bddAbove
     let W : OpenNormalSubgroup G := V ⊓ OrderDual.ofDual M
     have hWV : W.toSubgroup ≤ V.toSubgroup := fun _ hg ↦ (inf_le_left : W ≤ V) hg
     have hWU : ∀ r, W.toSubgroup ≤ (U r).toSubgroup := fun r _ hg ↦
-      ((inf_le_right : W ≤ OrderDual.ofDual M).trans (hM r)) hg
+      ((inf_le_right : W ≤ OrderDual.ofDual M).trans (hM (Set.mem_range_self r))) hg
     have key : ∀ g : G, ∃ z, ι W.toSubgroup A m z = x' g := fun g ↦ by
       obtain ⟨z, hz⟩ := exists_ι_eq_of_le W.toOpenSubgroup.isOpen (hWU ⟨x' g, g, rfl⟩) A m
         (y ⟨x' g, g, rfl⟩)

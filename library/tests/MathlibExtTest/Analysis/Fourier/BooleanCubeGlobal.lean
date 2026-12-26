@@ -20,7 +20,7 @@ open MeasureTheory StatMech
 open scoped BigOperators
 
 local notation "biasedLaw(" p ")" =>
-  bernoulliProductMeasure (Subtype.mk (p : ℝ) (le_of_lt (And.left (Subtype.property p))) : NNReal)
+  bernoulliProductMeasure (Nonneg.mk (p : ℝ) (le_of_lt (And.left (Subtype.property p))) : NNReal)
     (le_of_lt (And.right (Subtype.property p)))
 
 private noncomputable def quarter : Set.Ioo (0 : ℝ) 1 := ⟨1 / 4, by norm_num⟩

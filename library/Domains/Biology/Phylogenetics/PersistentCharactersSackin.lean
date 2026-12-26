@@ -245,7 +245,9 @@ has the Fitch set `{1}`. -/
 private theorem achievable_true_iff_fitchSetAt (f : Fin N → Bool) :
     ∀ (t : PlaneTree (Fin N)) (w : List Bool), fitchUnionNodes f t = {w} →
       (Achievable t true 0 1 f ↔ ∀ y ∈ t.nodes, ¬ w <+: y → fitchSetAt f t y = {true})
-  | .leaf a, w, hU => by simp [fitchUnionNodes_leaf] at hU
+  | .leaf a, w, hU => by
+    rw [fitchUnionNodes_leaf] at hU
+    exact ((Finset.singleton_nonempty w).ne_empty hU.symm).elim
   | .node l r, [], hU => by
     have hroot := (nil_mem_fitchUnionNodes f l r).1 (by simp [hU])
     have hl : fitchUnionNodes f l = ∅ := Finset.eq_empty_of_forall_notMem fun p hp => by

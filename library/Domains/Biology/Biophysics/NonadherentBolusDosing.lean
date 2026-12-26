@@ -1013,7 +1013,8 @@ private lemma protocolLimit_of (p : unitInterval) {α D F V kₑ τ c₀ : ℝ} 
   have hAmem : ∀ K : ℕ, 1 ≤ K → MemLp (amplitude α q) K (adherenceLaw p) := by
     intro K hK
     have hK' : (1 : ℝ≥0∞) ≤ K := by exact_mod_cast hK
-    have hE : eLpNorm (fun ξ => dose q ξ 0) K (adherenceLaw p) < ∞ := hmom K hK
+    have hE : eLpNorm (fun ξ => dose q ξ 0) K (adherenceLaw p) < ∞ :=
+      (hmom K hK).eLpNorm_lt_top
     have hbound : ∀ N, eLpNorm (fun ξ => ∑ n ∈ Finset.range N, α ^ n * dose q ξ (-(n : ℤ)))
         K (adherenceLaw p) ≤
         ENNReal.ofReal (1 - α)⁻¹ * eLpNorm (fun ξ => dose q ξ 0) K (adherenceLaw p) := by
@@ -1043,6 +1044,7 @@ private lemma protocolLimit_of (p : unitInterval) {α D F V kₑ τ c₀ : ℝ} 
         _ = ENNReal.ofReal (1 - α)⁻¹ * eLpNorm (fun ξ => dose q ξ 0) K (adherenceLaw p) := by
             rw [ENNReal.tsum_mul_right, ← ENNReal.ofReal_tsum_of_nonneg
               (fun n => pow_nonneg hα0.le n) hgeom, tsum_geometric_of_lt_one hα0.le hα1]
+    refine (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le hK')).2 ?_
     calc eLpNorm (amplitude α q) K (adherenceLaw p)
         ≤ atTop.liminf fun N => eLpNorm
             (fun ξ => ∑ n ∈ Finset.range N, α ^ n * dose q ξ (-(n : ℤ))) K (adherenceLaw p) :=
@@ -1209,8 +1211,9 @@ private lemma memLp_misses (p : unitInterval) (hp : 0 < (p : ℝ)) (hp1 : (p : �
     MemLp (fun ξ => dose (.misses f) ξ 0) K (adherenceLaw p) := by
   have hXm := measurable_missHistory_full 0
   have hK0 : (K : ℝ≥0∞) ≠ 0 := by exact_mod_cast (show K ≠ 0 by omega)
-  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hK0 (ENNReal.natCast_ne_top K)
-    (measurable_dose _ 0).aestronglyMeasurable]
+  rw [memLp_iff_eLpNorm_of_ne_zero hK0,
+    eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hK0 (ENNReal.natCast_ne_top K)
+      (measurable_dose _ 0).aestronglyMeasurable]
   simp only [ENNReal.toReal_natCast, ENNReal.rpow_natCast, dose]
   rw [← lintegral_map (f := fun x : ℤ => ‖f x‖ₑ ^ K) (measurable_of_countable _) hXm,
     lintegral_countable']

@@ -48,7 +48,9 @@ private theorem window (v a d : Nat) (test : Nat → Bool) (ok : ∀ t, test t =
   induction d generalizing a with
   | zero => simp [search]; omega
   | succ d ih =>
-    rw [search]; by_cases h : a+2^d ≤ v
+    rw [search]
+    change search test d (if test (a + 2 ^ d) then a + 2 ^ d else a) = v
+    by_cases h : a + 2 ^ d ≤ v
     · rw [ite_eq_left ((ok _).2 h)]; apply ih _ h; rw [pow_succ] at hi; omega
     · rw [ite_eq_right (mt (ok _).1 h)]; exact ih _ lo (by omega)
 

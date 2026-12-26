@@ -96,7 +96,7 @@ set_option linter.dupNamespace false in
 `S_N(f)(x) = ∑_{n = -N}^{N} f̂_n · e^{inx}`, with `f̂_n = fourierCoeffOn _ f n`. -/
 noncomputable def fourierPartialSum (f : ℝ → ℂ) (N : ℕ) (x : ℝ) : ℂ :=
   ∑ n ∈ Finset.Icc (-(N : ℤ)) N,
-    fourierCoeffOn Real.two_pi_pos f n * Complex.exp (Complex.I * (n : ℂ) * (x : ℂ))
+    AddCircle.fourierCoeffOn Real.two_pi_pos f n * Complex.exp (Complex.I * (n : ℂ) * (x : ℂ))
 
 set_option linter.dupNamespace false in
 /-- The Cesàro mean of the first `N + 1` Fourier partial sums:
@@ -111,8 +111,8 @@ section Bridge
 set_option linter.dupNamespace false in
 /-- The circle character `fourier n` at a real point `x` of `AddCircle (2 * π)` is `e^{inx}`. -/
 theorem fourier_coe_two_pi (n : ℤ) (x : ℝ) :
-    (fourier n (x : AddCircle (2 * Real.pi)) : ℂ) = Complex.exp (Complex.I * n * x) := by
-  rw [fourier_coe_apply]
+    (AddCircle.fourier n (x : AddCircle (2 * Real.pi)) : ℂ) = Complex.exp (Complex.I * n * x) := by
+  rw [AddCircle.fourier_coe_apply]
   congr 1
   push_cast
   field_simp [Real.pi_ne_zero]

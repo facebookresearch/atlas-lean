@@ -328,7 +328,7 @@ theorem _root_.MeasureTheory.TendstoInDistribution.tendstoInDistributionOuter
     (hL : (L : Measure E) = μ'.map G) : TendstoInDistributionOuter X μ L := by
   intro f
   have key := ProbabilityMeasure.tendsto_iff_forall_lintegral_tendsto.1 h.tendsto f
-  simp only [ProbabilityMeasure.coe_mk] at key
+  simp only [Measure.coe_toProbabilityMeasure] at key
   rw [hL]
   refine key.congr fun n ↦ ?_
   have hfm : Measurable fun x : E ↦ (f x : ℝ≥0∞) :=

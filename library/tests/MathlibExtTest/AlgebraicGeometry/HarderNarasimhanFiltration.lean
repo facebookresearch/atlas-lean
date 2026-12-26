@@ -53,7 +53,7 @@ theorem isSemistable_of_iso (f : X ⟶ Spec (.of k)) [IsProperCurve f] [SmoothOf
   intro s hs hsr F i hi hF hQ
   rw [← slope_congr f e hE hE' hr]
   exact h s hs hsr F (i ≫ e.inv) inferInstance hF
-    (isVectorBundle_of_iso (cokernelCompIsIso i e.inv).symm hQ)
+    (isVectorBundle_of_iso (cokernelCompIsIso e.inv i).symm hQ)
 
 /-- The one-step Harder–Narasimhan filtration `0 ⊂ E` of a semistable bundle `E`. It
 exercises the endpoint indexing (`bundle 0 = 0`, `bundle (Fin.last 1) = E`), the rank of
@@ -83,10 +83,10 @@ noncomputable def oneStep (f : X ⟶ Spec (.of k)) [IsProperCurve f]
     exact hr
   quotientLocallyFree := fun j ↦ by
     rw [Subsingleton.elim j 0]
-    exact isVectorBundle_of_iso (cokernelZeroIsoTarget (X := 0) (Y := E)).symm hE
+    exact isVectorBundle_of_iso (cokernelZeroIsoTarget (X := E) (Y := 0)).symm hE
   semistable := fun j ↦ by
     rw [Subsingleton.elim j 0]
-    exact isSemistable_of_iso f (cokernelZeroIsoTarget (X := 0) (Y := E)).symm hE _ hr h
+    exact isSemistable_of_iso f (cokernelZeroIsoTarget (X := E) (Y := 0)).symm hE _ hr h
   slope_decreases := fun i j hij ↦ absurd hij (by rw [Subsingleton.elim i j]; exact lt_irrefl j)
 
 /-- A semistable bundle has a Harder–Narasimhan filtration: the structure is inhabited. -/

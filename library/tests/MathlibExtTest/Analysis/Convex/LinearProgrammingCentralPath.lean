@@ -90,8 +90,7 @@ private theorem rank_A : A.rank = 1 := by
     ext i
     fin_cases i
     simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  change Module.finrank ℝ (LinearMap.range A.mulVecLin) = 1
-  rw [LinearMap.range_eq_top.mpr h, finrank_top]
+  rw [← Matrix.finrank_range_mulVecLin, LinearMap.range_eq_top.mpr h, finrank_top]
   simp
 
 /-- The exact existing fixture also exercises existence, including its dual coordinates. -/

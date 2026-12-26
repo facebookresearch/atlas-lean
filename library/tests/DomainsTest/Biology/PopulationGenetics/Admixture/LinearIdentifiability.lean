@@ -70,7 +70,7 @@ theorem tree_injective :
 theorem tree_rank : (designMatrix wTree pairA pairB pairA pairB).rank = 5 := by
   have h : Function.Injective (designMatrix wTree pairA pairB pairA pairB).mulVec ↔
       (designMatrix wTree pairA pairB pairA pairB).rank = Fintype.card (Fin 5) := by
-    rw [Matrix.mulVec_injective_iff, Matrix.rank_eq_finrank_span_cols,
+    rw [Matrix.mulVec_injective_iff, ← Matrix.finrank_span_range_col,
       linearIndependent_iff_card_eq_finrank_span, Set.finrank]
     exact eq_comm
   exact (h.mp tree_injective).trans (Fintype.card_fin 5)

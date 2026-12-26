@@ -73,7 +73,7 @@ public theorem signlessLapMatrix_mulVec_eq_zero_iff (x : V → ℝ) :
   constructor
   · intro zero a b h; have hv := congrFun zero s(a,b)
     simpa [incidence_action, h, add_eq_zero_iff_eq_neg] using hv
-  · intro neg; funext e; induction e with | h a b =>
+  · intro neg; funext e; induction e with | mk a b =>
       rw [incidence_action]; by_cases h : G.Adj a b
       · simp only [h, ite_true, Pi.zero_apply]; exact add_eq_zero_iff_eq_neg.mpr (neg h)
       · simp [h]

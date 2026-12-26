@@ -61,6 +61,7 @@ private lemma radius_bound : matrixSpectralRadius (within + between) ≤ 1 := by
     apply Finset.sup_le
     intro x _
     norm_num [Z, Fintype.sum_prod_type, Fin.sum_univ_two, nnNorm_div]
+  rw [eNorm_eq_nnNorm]
   exact_mod_cast hn
 
 

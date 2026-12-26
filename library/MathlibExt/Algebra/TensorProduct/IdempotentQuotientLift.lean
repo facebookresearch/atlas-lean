@@ -75,14 +75,14 @@ Its value on `πf h` is `h * e`; it is a linear map, not a ring section. -/
 private theorem exists_linear_projection (e : H) (he : IsIdempotentElem e)
     {S : Type uS} [CommRing S] [Algebra R S]
     (πf : H →ₐ[R] S) (hπf : Function.Surjective πf)
-    (hkerf : RingHom.ker πf = Ideal.span {1 - e}) :
+    (hkerf : RingHom.ker πf.toRingHom = Ideal.span {1 - e}) :
     ∃ σ : S →ₗ[R] H, ∀ h : H, σ (πf h) = h * e := by
   let μ : H →ₗ[R] H := LinearMap.mulRight R e
   have hμ : LinearMap.ker πf.toLinearMap ≤ LinearMap.ker μ := by
     intro h hh
     rw [LinearMap.mem_ker] at hh ⊢
     change h * e = 0
-    have hh' : h ∈ RingHom.ker πf := hh
+    have hh' : h ∈ RingHom.ker πf.toRingHom := hh
     rw [hkerf, Ideal.mem_span_singleton] at hh'
     obtain ⟨x, rfl⟩ := hh'
     rw [mul_assoc, mul_comm x e, ← mul_assoc, sub_mul, one_mul, he.eq, sub_self, zero_mul]
@@ -123,7 +123,7 @@ public theorem Algebra.TensorProduct.exists_eq_one_tmul_of_map_eq_one_tmul
     (hdiv : ∀ d : R, d ≠ 0 → ∀ y : H, ∃ z : H, d • (z * (1 - e)) = y * (1 - e))
     (S : Type uS) [CommRing S] [Algebra R S]
     (πf : H →ₐ[R] S) (hπf : Function.Surjective πf)
-    (hkerf : RingHom.ker πf = Ideal.span {1 - e})
+    (hkerf : RingHom.ker πf.toRingHom = Ideal.span {1 - e})
     (β : K ⊗[R] H)
     (a : S) (hβa : Algebra.TensorProduct.map (AlgHom.id K K) πf β = (1 : K) ⊗ₜ[R] a) :
     ∃ h : H, β = (1 : K) ⊗ₜ[R] h ∧ πf h = a := by
@@ -136,7 +136,8 @@ public theorem Algebra.TensorProduct.exists_eq_one_tmul_of_map_eq_one_tmul
     rw [← TensorProductIdempotentQuotientAux.baseChange_projection_map (K := K) e πf σ hσ β,
       hβa, LinearMap.baseChange_tmul, hσ]
   have hπe : πf (1 - e) = 0 := by
-    rw [← RingHom.mem_ker, hkerf]
+    change 1 - e ∈ RingHom.ker πf.toRingHom
+    rw [hkerf]
     exact Ideal.mem_span_singleton_self _
   have hπe' : πf e = 1 := by
     have h := hπe

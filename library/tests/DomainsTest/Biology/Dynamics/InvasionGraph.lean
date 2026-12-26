@@ -572,6 +572,7 @@ theorem invasionSignsAgree : lv.InvasionSignsAgree lvFlow := by
   rcases isExtremeInvariant_iff.1 hμ with rfl | rfl | rfl <;>
     rcases isExtremeInvariant_iff.1 hν with rfl | rfl | rfl <;>
     simp_all [speciesSupport_p00, speciesSupport_p10, speciesSupport_p01]
+  all_goals exact ((Finset.singleton_nonempty _).ne_empty hS.symm).elim
 
 /-- (A3a) holds for every `Γ`: missing species never have zero growth rate. -/
 theorem invasionRatesNonzero (Γ : Set lv.K) : lv.InvasionRatesNonzero lvFlow Γ := by

@@ -713,7 +713,7 @@ private lemma height_bd {n a : ℕ} (hn : 2 ≤ n) (le : a ≤ n) :
           (pi0.le.trans c))
     have tbd : t ^ 4 ≤ 32 ^ 4 * Real.exp (2 * z) := by
       rw [show 2 * z = 4 * (z / 2) by ring, show Real.exp (4 * (z / 2)) = (Real.exp (z /
-        2)) ^ 4 from Real.exp_nat_mul (z / 2) 4]
+        2)) ^ 4 from Real.exp_natCast_mul 4 (z / 2)]
       rw [← mul_pow]
       apply pow_le_pow_left₀ tx
       unfold t

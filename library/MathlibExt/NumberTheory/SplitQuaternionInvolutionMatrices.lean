@@ -23,15 +23,15 @@ import Mathlib.Tactic
 namespace QuaternionAlgebra
 open scoped Quaternion
 
-private noncomputable def splitCoords : ℍ[ℚ,1,1] ≃ₐ[ℚ] Matrix (Fin 2) (Fin 2) ℚ where
-  toFun q := !![q.re + q.imI, q.imJ + q.imK; q.imJ - q.imK, q.re - q.imI]
-  invFun m := ⟨(m 0 0 + m 1 1)/2,(m 0 0-m 1 1)/2,(m 0 1+m 1 0)/2,(m 0 1-m 1 0)/2⟩
-  left_inv q := by ext <;> dsimp <;> ring
-  right_inv m := by ext i j; fin_cases i <;> fin_cases j <;> dsimp <;> ring
-  map_add' q r := by ext i j; fin_cases i <;> fin_cases j <;> dsimp <;> ring
-  map_mul' q r := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-  commutes' r := by
+private noncomputable def splitCoords : ℍ[ℚ,1,1] ≃ₐ[ℚ] Matrix (Fin 2) (Fin 2) ℚ :=
+  AlgEquiv.ofCommutes {
+    toFun q := !![q.re + q.imI, q.imJ + q.imK; q.imJ - q.imK, q.re - q.imI]
+    invFun m := ⟨(m 0 0 + m 1 1)/2,(m 0 0-m 1 1)/2,(m 0 1+m 1 0)/2,(m 0 1-m 1 0)/2⟩
+    left_inv q := by ext <;> dsimp <;> ring
+    right_inv m := by ext i j; fin_cases i <;> fin_cases j <;> dsimp <;> ring
+    map_add' q r := by ext i j; fin_cases i <;> fin_cases j <;> dsimp <;> ring
+    map_mul' q r := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring } fun r => by
     ext i j; fin_cases i <;> fin_cases j <;> simp [algebraMap_eq, Matrix.algebraMap_eq_diagonal]
 
 /-- **Matrix coordinates of two anticommuting rational involutions.**

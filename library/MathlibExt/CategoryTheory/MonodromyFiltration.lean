@@ -101,6 +101,6 @@ def MonodromyLaws : Prop :=
       ∃ h : previous N b (r : ℤ) ≫ f =
         g ≫ previous N b (-(r : ℤ)),
         IsIso (cokernel.map (previous N b (r : ℤ))
-          (previous N b (-(r : ℤ))) g f h)
+          (previous N b (-(r : ℤ))) g f h.symm)
 
 end MathlibExt.CategoryTheory.MonodromyFiltration

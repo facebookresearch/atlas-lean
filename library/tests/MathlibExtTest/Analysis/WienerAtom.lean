@@ -20,6 +20,7 @@ local notation "Torus" => AddCircle (2 * Real.pi)
 
 -- A point mass evaluates the character at its location, including at negative frequencies.
 example (x : Torus) (k : ℤ) : fourierCoeffMeasure (Measure.dirac x) k = fourier k x := by
+  change fourierCoeffMeasure (Measure.dirac x) k = AddCircle.fourier k x
   simp [fourierCoeffMeasure]
 
 -- The squared mass of the only atom contributes one.

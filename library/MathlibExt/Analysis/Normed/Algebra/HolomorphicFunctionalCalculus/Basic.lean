@@ -620,7 +620,7 @@ trace lies in `G_h∖S`, its index is one on `S`, and zero outside `G_h`. -/
 noncomputable def HolomorphicNearSpectrum.contour (a : A)
     (f : HolomorphicNearSpectrum a) : GridFilling :=
   Classical.choose <| GridFilling.exists_isAdmissibleFor
-    (spectrum.isCompact a) (f.isOpen_analyticDomain a)
+    (spectrum.isCompact ℂ a) (f.isOpen_analyticDomain a)
     (f.spectrum_subset_analyticDomain a)
 
 /-- **The chosen spectrum contour is admissible.** Let `A` be a complete unital complex normed
@@ -631,7 +631,7 @@ theorem HolomorphicNearSpectrum.contour_isAdmissibleFor (a : A)
     (f : HolomorphicNearSpectrum a) :
     (f.contour a).IsAdmissibleFor (spectrum ℂ a) (f.analyticDomain a) :=
   Classical.choose_spec <| GridFilling.exists_isAdmissibleFor
-    (spectrum.isCompact a) (f.isOpen_analyticDomain a)
+    (spectrum.isCompact ℂ a) (f.isOpen_analyticDomain a)
     (f.spectrum_subset_analyticDomain a)
 
 /-- **Riesz value of a holomorphic spectrum germ.** Let `A` be a complete unital complex
@@ -692,7 +692,7 @@ theorem rieszFunctionalCalculus_eq_rieszIntegral_of_germ_eq
   have hσH : spectrum ℂ a ⊆ H := fun z hz ↦
     ⟨⟨hσU hz, f.spectrum_subset_analyticDomain a hz⟩, hσG hz⟩
   obtain ⟨E, hE⟩ := GridFilling.exists_isAdmissibleFor
-    (spectrum.isCompact a) hH hσH
+    (spectrum.isCompact ℂ a) hH hσH
   have hErep : E.IsAdmissibleFor (spectrum ℂ a) (f.analyticDomain a) :=
     hE.mono_right fun z hz ↦ hz.1.2
   have hEG : E.IsAdmissibleFor (spectrum ℂ a) G :=
@@ -748,7 +748,7 @@ theorem rieszFunctionalCalculus_add (a : A)
     ⟨f.spectrum_subset_analyticDomain a hz,
       g.spectrum_subset_analyticDomain a hz⟩
   obtain ⟨D, hD⟩ := GridFilling.exists_isAdmissibleFor
-    (spectrum.isCompact a) hG hσG
+    (spectrum.isCompact ℂ a) hG hσG
   have hfG : DifferentiableOn ℂ (f.rep a) G :=
     (f.differentiableOn_analyticDomain a).mono inter_subset_left
   have hgG : DifferentiableOn ℂ (g.rep a) G :=
@@ -813,9 +813,9 @@ theorem rieszFunctionalCalculus_mul (a : A)
     (g.differentiableOn_analyticDomain a).mono inter_subset_right
   have hfgG : DifferentiableOn ℂ (f.rep a * g.rep a) G := hfG.mul hgG
   obtain ⟨D, hD, hDregion⟩ := GridFilling.exists_isAdmissibleFor_with_region_subset
-    (spectrum.isCompact a) hG hσG
+    (spectrum.isCompact ℂ a) hG hσG
   have hcompact : IsCompact (spectrum ℂ a ∪ D.region) :=
-    (spectrum.isCompact a).union D.isCompact_region
+    (spectrum.isCompact ℂ a).union D.isCompact_region
   have hsubset : spectrum ℂ a ∪ D.region ⊆ G :=
     Set.union_subset hσG hDregion
   obtain ⟨H, hH, hHregion⟩ := GridFilling.exists_isAdmissibleFor_with_region_subset

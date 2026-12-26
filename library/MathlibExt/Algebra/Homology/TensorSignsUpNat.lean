@@ -40,8 +40,7 @@ set_option backward.defeqAttrib.useBackward true in
 ε(p)ε(q) and ε(p+1) = −ε(p), giving the signed tensor differential d(x⊗y) = dx⊗y + (−1)^p x⊗dy
 in bidegree (p,q). -/
 instance tensorSignsUpNat : (up ℕ).TensorSigns where
-  ε' := MonoidHom.mk' (fun (i : ℕ) => (-1 : ℤˣ) ^ i)
-    (pow_add (-1 : ℤˣ))
+  ε' := MonoidHom.mk' (fun i => (-1 : ℤˣ) ^ i.toAdd) (by simp [pow_add])
   rel_add p q r (hpq : p + 1 = q) := by
     dsimp
     omega

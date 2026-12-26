@@ -10,6 +10,7 @@ module
 
 import CSLibExt.Computability.Distributed.BroadcastNetwork
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.FinCases
 
 /-!

@@ -12,6 +12,7 @@ public import MathlibExt.GroupTheory.ClassBreadth
 import Mathlib.GroupTheory.Frattini
 import Mathlib.GroupTheory.Abelianization.Defs
 import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Elements of large breadth generate a finite p-group (Kourovka Notebook Problem 4.69)

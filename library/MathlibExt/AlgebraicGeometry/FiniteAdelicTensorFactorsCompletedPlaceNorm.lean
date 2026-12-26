@@ -17,6 +17,7 @@ import Mathlib.RingTheory.TensorProduct.Maps
 import Mathlib.Tactic.ByContra
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.SplitIfs
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Completed place norm from isometric residue realizations

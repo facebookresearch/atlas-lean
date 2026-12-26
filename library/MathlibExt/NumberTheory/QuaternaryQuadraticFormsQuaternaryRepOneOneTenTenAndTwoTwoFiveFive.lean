@@ -192,7 +192,7 @@ private lemma seriesCoefficientsUnique {a b : ℕ → ℂ} {F : ℍ → ℂ}
   have hh : AnalyticAt ℂ (UpperHalfPlane.cuspFunction 1 (0 : ℍ → ℂ)) 0 := by
     rw [hzero, Pi.zero_def]
     exact analyticAt_const
-  have hc := UpperHalfPlane.qExpansion_coeff_unique (0 : C(ℍ, ℂ)) one_pos hh hz n
+  have hc := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : ℍ → ℂ)) one_pos hh hz n
   exact sub_eq_zero.mp (by simpa [UpperHalfPlane.qExpansion_zero] using hc)
 
 end Helpers

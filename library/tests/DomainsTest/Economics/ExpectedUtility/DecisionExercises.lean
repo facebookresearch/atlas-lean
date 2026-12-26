@@ -158,7 +158,7 @@ private theorem mix_weights_apply (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1) (p 
 
 private theorem single_weights (x y : Fin 3) :
     (StdSimplex.single x : StdSimplex ℝ (Fin 3)).weights y = if x = y then 1 else 0 := by
-  rw [StdSimplex.weights_single, Finsupp.single_apply]
+  simp only [StdSimplex.weights_single, Finsupp.single_apply, eq_comm (a := y) (b := x)]
 
 /-! ### Week 6, exercise 5 (optional): closed contours without independence -/
 

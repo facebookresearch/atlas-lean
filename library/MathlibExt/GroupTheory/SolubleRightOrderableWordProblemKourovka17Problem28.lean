@@ -326,7 +326,7 @@ private lemma coeff_off (l : Poly) (i : ℤ) (h : ∀ m ∈ l, expVal m.1 ≠ i)
   | cons m l ih =>
     have hm := h m List.mem_cons_self
     have hl := ih fun d hd => h d (List.mem_cons_of_mem _ hd)
-    cases hb : m.2 <;> simp [hl, mon, hb, hm]
+    cases hb : m.2 <;> simp [hl, mon, hb, Ne.symm hm]
 
 -- Discard central coefficients whose exponent, converted to a natural number, belongs to K.
 private def mask (K : ℕ → Prop) : R →+ R := by
@@ -500,7 +500,7 @@ private lemma probe_iff (K : ℕ → Prop) (n : ℕ) :
   · intro h i
     by_cases hi : (n : ℤ) = i
     · simpa [← hi] using Or.inl (b := False) h
-    · exact Or.inr (by simp [hi])
+    · exact Or.inr (by simp [Ne.symm hi])
 
 private lemma pr_replicate (a : Letter) : Primrec fun n : ℕ => List.replicate n a := by
   simpa using Primrec.list_map Primrec.list_range (Primrec₂.const a)

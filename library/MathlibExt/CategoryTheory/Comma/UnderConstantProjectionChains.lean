@@ -62,7 +62,12 @@ theorem constantProjection_chain : F = (Functor.const (Fin (n + 1))).obj (Under.
     (constantProjection_obj F h) ?_
   intro i j f
   apply Under.UnderMorphism.ext
-  simpa only [Under.comp_right, Under.eqToHom_right, Under.id_right, Under.mk_right,
+  change (F ⋙ Under.forget X).map f = (Under.forget X).map
+    (eqToHom (constantProjection_obj F h i) ≫
+      ((Functor.const (Fin (n + 1))).obj (Under.mk (constantProjectionArrow F h))).map f ≫
+      eqToHom (constantProjection_obj F h j).symm)
+  rw [Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
+  simpa only [Under.id_right, Under.mk_right,
     Under.forget_obj, Under.forget_map,
     Functor.const_obj_map, Functor.const_obj_obj, Functor.comp_map, Functor.comp_obj]
     using Functor.congr_hom h f

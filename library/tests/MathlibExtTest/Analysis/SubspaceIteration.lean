@@ -79,7 +79,7 @@ example : ∃ c : ℕ → ℂ, (∀ k, ‖c k‖ = 1) ∧
     interval_cases p
     · exact Nat.le_zero.mp (Matrix.rank_le_width _)
     · have hs : Finset.univ.filter (fun i : Fin 2 ↦ i.val < 1) = {0} := by decide
-      rw [hs, Finset.sum_singleton, Matrix.rank_eq_finrank_span_cols]
+      rw [hs, Finset.sum_singleton, ← Matrix.finrank_span_range_col]
       have hc : Set.range ((spectralProjector A (μ 0) * X.submatrix id (Fin.castLE hp)).col) =
           {e 0} := by
         ext w
@@ -149,7 +149,7 @@ example : ((spectralProjector B (d 0) + spectralProjector B (d 1)) * Y).rank = 2
     rw [comp_col, comp_col]
     fin_cases j <;> norm_num [cols, d]
   constructor
-  · rw [hfixed, Matrix.rank_eq_finrank_span_cols]
+  · rw [hfixed, ← Matrix.finrank_span_range_col]
     exact finrank_span_eq_card ((Pi.linearIndependent_single_one (Fin 3) ℂ).comp cols hcols)
   · change spectralProjector B (d 0) *ᵥ Pi.single (1 : Fin 3) 1 = 0
     exact (comp_col 0 1).trans (ite_eq_right (by norm_num [d]))

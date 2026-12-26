@@ -97,6 +97,71 @@ private theorem signedTriple {A : Finset ℤ} {p q r : ℤ}
     signedSupport.mpr ⟨B, hBA, hB, {q, r}, by simp [insert_subset_iff, hqB, hrB], ?_⟩⟩ <;>
     simp [hsum, sum_insert, hqr] <;> ring
 
+private def fibonacciBaseSet (x y z w : ℤ) : Finset ℤ :=
+  {w - y - z, w - x - z, w - x - y, w + x - y, w - x + y,
+    w + x + y, w + x + z, w + y + z}
+
+private theorem fibonacciBaseSet_card {x y z w : ℤ} (hx : 0 < x) (hxy : x < y)
+    (hyz : y < z) : (fibonacciBaseSet x y z w).card = 8 := by
+  simp (disch := simp only [mem_insert, mem_singleton]; omega) only
+    [fibonacciBaseSet, card_insert_of_notMem, card_singleton]
+
+private theorem fibonacciBaseSet_mem (A : Finset ℤ) {x y z w : ℤ}
+    (hxA : x ∈ A) (hyA : y ∈ A) (hzA : z ∈ A) (hwA : w ∈ A)
+    (hxy : x < y) (hyz : y < z) (hzw : z < w) :
+    fibonacciBaseSet x y z w ⊆ restrictedSignedSumset 3 A := by
+  have hWxy := signedTriple hwA hxA hyA ((hxy.trans (hyz.trans hzw)).ne')
+    ((hyz.trans hzw).ne') hxy.ne
+  have hWxz := signedTriple hwA hxA hzA ((hxy.trans (hyz.trans hzw)).ne')
+    hzw.ne' (hxy.trans hyz).ne
+  have hWyz := signedTriple hwA hyA hzA ((hyz.trans hzw).ne') hzw.ne' hyz.ne
+  intro t ht
+  simp only [fibonacciBaseSet, mem_insert, mem_singleton] at ht
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact hWyz.2.2.2
+  · exact hWxz.2.2.2
+  · exact hWxy.2.2.2
+  · exact hWxy.2.1
+  · exact hWxy.2.2.1
+  · exact hWxy.1
+  · exact hWxz.1
+  · exact hWyz.1
+
+private theorem fibonacciBaseExtra_mem (A : Finset ℤ) {x y z w t : ℤ}
+    (hxA : x ∈ A) (hyA : y ∈ A) (hzA : z ∈ A) (hwA : w ∈ A)
+    (hxy : x < y) (hyz : y < z) (hzw : z < w)
+    (ht : t = w + x - z ∨ t = w - y + z ∨ t = z + x + y ∨ t = z - x - y) :
+    t ∈ restrictedSignedSumset 3 A := by
+  rcases ht with rfl | rfl | rfl | rfl
+  · exact (signedTriple hwA hxA hzA (hxy.trans (hyz.trans hzw)).ne'
+      hzw.ne' (hxy.trans hyz).ne).2.1
+  · exact (signedTriple hwA hyA hzA (hyz.trans hzw).ne' hzw.ne' hyz.ne).2.2.1
+  · exact (signedTriple hzA hxA hyA (hxy.trans hyz).ne' hyz.ne' hxy.ne).1
+  · exact (signedTriple hzA hxA hyA (hxy.trans hyz).ne' hyz.ne' hxy.ne).2.2.2
+
+private theorem fibonacciBaseSet_nonneg {x y z w : ℤ} (hx : 0 < x) (hxy : x < y)
+    (hyz : y < z) (hwyz : y + z ≤ w) (t : ℤ) (ht : t ∈ fibonacciBaseSet x y z w) : 0 ≤ t := by
+  simp only [fibonacciBaseSet, mem_insert, mem_singleton] at ht
+  omega
+
+private theorem fibonacciBase_extra (x y z w : ℤ) (hx : 0 < x) (hxy : x < y)
+    (hyz : y < z) (hwyz : y + z ≤ w) :
+    ∃ t, (t = w + x - z ∨ t = w - y + z ∨ t = z + x + y ∨ t = z - x - y) ∧
+      0 ≤ t ∧ t ∉ fibonacciBaseSet x y z w := by
+  by_cases hc : w + x - z = w - x - y
+  · by_cases hb : w - y + z = w - x + y
+    · have hy : y = 3 * x := by omega
+      have hz : z = 5 * x := by omega
+      by_cases hw : w = 9 * x
+      · exact ⟨z + x + y, Or.inr (Or.inr (Or.inl rfl)), by omega, by
+          simp only [fibonacciBaseSet, mem_insert, mem_singleton]; omega⟩
+      · exact ⟨z - x - y, Or.inr (Or.inr (Or.inr rfl)), by omega, by
+          simp only [fibonacciBaseSet, mem_insert, mem_singleton]; omega⟩
+    · exact ⟨w - y + z, Or.inr (Or.inl rfl), by omega, by
+        simp only [fibonacciBaseSet, mem_insert, mem_singleton]; omega⟩
+  · exact ⟨w + x - z, Or.inl rfl, by omega, by
+      simp only [fibonacciBaseSet, mem_insert, mem_singleton]; omega⟩
+
 private theorem fibonacciBase (a : Fin 4 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     (hgrowth : a 1 + a 2 ≤ a 3) : 17 ≤ (restrictedSignedSumset 3 (orderedFinset a)).card := by
   let x := a 0
@@ -110,49 +175,19 @@ private theorem fibonacciBase (a : Fin 4 → ℤ) (ha : StrictMono a) (hpos : 0 
   have hyz : y < z := ha (by decide)
   have hzw : z < w := ha (by decide)
   have hwyz : y + z ≤ w := hgrowth
-  have hWxy := signedTriple (hm 3) (hm 0) (hm 1) (by change w ≠ x; omega)
-    (by change w ≠ y; omega) hxy.ne
-  have hWxz := signedTriple (hm 3) (hm 0) (hm 2) (by change w ≠ x; omega)
-    hzw.ne' (by change x ≠ z; omega)
-  have hWyz := signedTriple (hm 3) (hm 1) (hm 2) (by change w ≠ y; omega) hzw.ne' hyz.ne
-  have hZxy := signedTriple (hm 2) (hm 0) (hm 1) (by change z ≠ x; omega) hyz.ne' hxy.ne
-  let B : Finset ℤ := {w - y - z, w - x - z, w - x - y, w + x - y, w - x + y,
-    w + x + y, w + x + z, w + y + z}
-  have hB : B.card = 8 := by
-    simp (disch := simp only [mem_insert, mem_singleton]; omega) only
-      [B, card_insert_of_notMem, card_singleton]
-  have hBmem : B ⊆ restrictedSignedSumset 3 A := by
-    intro t ht
-    simp only [B, mem_insert, mem_singleton] at ht
-    rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact hWyz.2.2.2
-    · exact hWxz.2.2.2
-    · exact hWxy.2.2.2
-    · exact hWxy.2.1
-    · exact hWxy.2.2.1
-    · exact hWxy.1
-    · exact hWxz.1
-    · exact hWyz.1
-  have hBnonneg : ∀ t ∈ B, 0 ≤ t := by
-    intro t ht
-    simp only [B, mem_insert, mem_singleton] at ht
-    omega
+  let B := fibonacciBaseSet x y z w
+  have hxA : x ∈ A := hm 0
+  have hyA : y ∈ A := hm 1
+  have hzA : z ∈ A := hm 2
+  have hwA : w ∈ A := hm 3
+  have hB : B.card = 8 := fibonacciBaseSet_card (w := w) hx hxy hyz
+  have hBmem : B ⊆ restrictedSignedSumset 3 A :=
+    fibonacciBaseSet_mem A hxA hyA hzA hwA hxy hyz hzw
+  have hBnonneg : ∀ t ∈ B, 0 ≤ t := fibonacciBaseSet_nonneg hx hxy hyz hwyz
   -- A new translated pair works unless the three old terms are `x, 3x, 5x`.
-  have hextra : ∃ t, t ∈ restrictedSignedSumset 3 A ∧ 0 ≤ t ∧ t ∉ B := by
-    by_cases hc : w + x - z = w - x - y
-    · by_cases hb : w - y + z = w - x + y
-      · have hy : y = 3 * x := by omega
-        have hz : z = 5 * x := by omega
-        by_cases hw : w = 9 * x
-        · exact ⟨z + x + y, hZxy.1, by omega, by
-            simp only [B, mem_insert, mem_singleton]; omega⟩
-        · exact ⟨z - x - y, hZxy.2.2.2, by omega, by
-            simp only [B, mem_insert, mem_singleton]; omega⟩
-      · exact ⟨w - y + z, hWyz.2.2.1, by omega, by
-          simp only [B, mem_insert, mem_singleton]; omega⟩
-    · exact ⟨w + x - z, hWxz.2.1, by omega, by
-        simp only [B, mem_insert, mem_singleton]; omega⟩
-  obtain ⟨t, ht, ht0, htB⟩ := hextra
+  obtain ⟨t, htform, ht0, htB⟩ := fibonacciBase_extra x y z w hx hxy hyz hwyz
+  have ht : t ∈ restrictedSignedSumset 3 A :=
+    fibonacciBaseExtra_mem A hxA hyA hzA hwA hxy hyz hzw htform
   have hcount := card_of_nonneg_signed (insert_subset_iff.mpr ⟨ht, hBmem⟩)
     (fun q hq => (mem_insert.mp hq).elim (fun he => he ▸ ht0) (hBnonneg q))
   rw [card_insert_of_notMem htB, hB] at hcount

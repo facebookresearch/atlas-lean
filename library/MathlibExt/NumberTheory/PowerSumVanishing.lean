@@ -13,6 +13,7 @@ public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Data.ZMod.Units
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 namespace MetaMathlibExt
 

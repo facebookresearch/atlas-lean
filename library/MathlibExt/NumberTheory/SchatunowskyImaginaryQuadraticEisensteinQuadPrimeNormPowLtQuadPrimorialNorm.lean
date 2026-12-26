@@ -25,6 +25,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import MathlibExt.NumberTheory.PrimeCounting.ChebyshevThetaLowerBound
 import Mathlib.NumberTheory.Primorial
+import Mathlib.Algebra.Algebra.Subalgebra.IsSimpleOrder
 
 /-!
 # Explicit primorial thresholds for the Eisenstein integers

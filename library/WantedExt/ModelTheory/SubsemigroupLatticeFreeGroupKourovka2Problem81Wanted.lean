@@ -49,7 +49,7 @@ def IsFreeGroupSemigroup (S : Type) [Semigroup S] : Prop :=
 
 /-- The semigroup `S` is a free abelian group (of any rank, `0` included). -/
 def IsFreeAbelianGroupSemigroup (S : Type) [Semigroup S] : Prop :=
-  ∃ X : Type, Nonempty (S ≃* Multiplicative (FreeAbelianGroup X))
+  ∃ X : Type, Nonempty (S ≃* Multiplicative (FreeAddCommGroup X))
 
 /-- Kourovka 2.81(a) (L. N. Shevrin): some axiomatizable class of lattices `𝔎` detects free
 groups: there is a first-order theory `T` in the language of orders such that, for every

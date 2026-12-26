@@ -40,7 +40,7 @@ variable {K : Type*} [Field K] [NumberField K] {O : Subalgebra ℤ K}
 private theorem exists_eq_of_mem_conductor (hO : NumberField.IsOrder K O)
     {x : integralClosure ℤ K}
     (hx : x ∈ (O.comap (integralClosure ℤ K).val).conductorIdeal) :
-    ∃ o : O, Subalgebra.inclusion hO.le_integralClosure o = x := by
+    ∃ o : O, (Subalgebra.inclusion hO.le_integralClosure).toRingHom o = x := by
   have h := Subalgebra.mem_conductorIdeal.mp hx 1
   rw [mul_one] at h
   exact ⟨⟨(x : K), h⟩, Subtype.ext rfl⟩
@@ -49,19 +49,20 @@ private theorem exists_eq_of_mem_conductor (hO : NumberField.IsOrder K O)
 private theorem map_comap_conductor_le (hO : NumberField.IsOrder K O) {x : integralClosure ℤ K}
     (hx : x ∈ (O.comap (integralClosure ℤ K).val).conductorIdeal) :
     ∃ o ∈ ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-      (Subalgebra.inclusion hO.le_integralClosure),
-      Subalgebra.inclusion hO.le_integralClosure o = x := by
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom),
+      (Subalgebra.inclusion hO.le_integralClosure).toRingHom o = x := by
   obtain ⟨o, ho⟩ := exists_eq_of_mem_conductor hO hx
   exact ⟨o, Ideal.mem_comap.mpr (ho ▸ hx), ho⟩
 
 /-- An element of `𝔟𝒪_K` times an element of the conductor is the image of an element of `𝔟`
 (Conrad: `𝔟𝒪_K𝔠 = 𝔟𝔠 ⊆ 𝔟`). -/
 private theorem exists_mem_eq_mul_of_mem_map (hO : NumberField.IsOrder K O) {b : Ideal O}
-    {y : integralClosure ℤ K} (hy : y ∈ b.map (Subalgebra.inclusion hO.le_integralClosure))
+    {y : integralClosure ℤ K}
+    (hy : y ∈ b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom))
     {γ : integralClosure ℤ K}
     (hγ : γ ∈ (O.comap (integralClosure ℤ K).val).conductorIdeal) :
-    ∃ z ∈ b, Subalgebra.inclusion hO.le_integralClosure z = y * γ := by
-  change y ∈ Ideal.span (Subalgebra.inclusion hO.le_integralClosure '' (b : Set O)) at hy
+    ∃ z ∈ b, (Subalgebra.inclusion hO.le_integralClosure).toRingHom z = y * γ := by
+  change y ∈ Ideal.span ((Subalgebra.inclusion hO.le_integralClosure).toRingHom '' (b : Set O)) at hy
   induction hy using Submodule.span_induction generalizing γ with
   | mem y hy =>
     obtain ⟨β, hβ, rfl⟩ := hy
@@ -85,12 +86,13 @@ $\mathfrak{c} = \mathfrak{c} \cap O$ are the contractions along $O \hookrightarr
 theorem sup_comap_eq_top_of_sup_eq_top (hO : NumberField.IsOrder K O)
     {a : Ideal (integralClosure ℤ K)}
     (ha : a ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤) :
-    a.comap (Subalgebra.inclusion hO.le_integralClosure) ⊔
+    a.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) ⊔
       ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-        (Subalgebra.inclusion hO.le_integralClosure) = ⊤ := by
-  set ι := Subalgebra.inclusion hO.le_integralClosure
+        ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = ⊤ := by
+  set ι := (Subalgebra.inclusion hO.le_integralClosure).toRingHom
   obtain ⟨α, hα, γ, hγ, hαγ⟩ := Submodule.mem_sup.mp (ha ▸ Submodule.mem_top (x := 1))
   obtain ⟨g, hg, rfl⟩ := map_comap_conductor_le hO hγ
+  change α + ι g = 1 at hαγ
   rw [Ideal.eq_top_iff_one, Submodule.mem_sup]
   refine ⟨1 - g, Ideal.mem_comap.mpr ?_, g, hg, sub_add_cancel 1 g⟩
   rw [map_sub, map_one, ← hαγ, add_sub_cancel_right]
@@ -102,14 +104,15 @@ theorem sup_comap_eq_top_of_sup_eq_top (hO : NumberField.IsOrder K O)
 theorem map_comap_eq_of_sup_eq_top (hO : NumberField.IsOrder K O)
     {a : Ideal (integralClosure ℤ K)}
     (ha : a ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤) :
-    (a.comap (Subalgebra.inclusion hO.le_integralClosure)).map
-      (Subalgebra.inclusion hO.le_integralClosure) = a := by
-  set ι := Subalgebra.inclusion hO.le_integralClosure
+    (a.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)).map
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = a := by
+  set ι := (Subalgebra.inclusion hO.le_integralClosure).toRingHom
   refine le_antisymm Ideal.map_comap_le fun x hx => ?_
   obtain ⟨u, hu, g, hg, hug⟩ :=
     Submodule.mem_sup.mp ((hO.sup_comap_eq_top_of_sup_eq_top ha) ▸ Submodule.mem_top (x := 1))
   have hgc : ι g ∈ (O.comap (integralClosure ℤ K).val).conductorIdeal := Ideal.mem_comap.mp hg
   obtain ⟨o, ho⟩ := exists_eq_of_mem_conductor hO (Ideal.mul_mem_left _ x hgc)
+  change ι o = x * ι g at ho
   have hoa : o ∈ a.comap ι := Ideal.mem_comap.mpr (ho ▸ Ideal.mul_mem_right _ a hx)
   have hx' : x = x * ι u + ι o := by
     rw [ho, ← mul_add, ← map_add, hug, map_one, mul_one]
@@ -123,16 +126,16 @@ homomorphism `O/I → 𝒪_K/J` is surjective. -/
 private theorem quotientMap_surjective_of_sup_eq_top (hO : NumberField.IsOrder K O)
     {J : Ideal (integralClosure ℤ K)}
     (hJ : J ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤) {I : Ideal O}
-    (hIJ : I ≤ J.comap (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K)) :
+    (hIJ : I ≤ J.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)) :
     Function.Surjective (Ideal.quotientMap J
-      (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K) hIJ) := by
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) hIJ) := by
   intro y
   obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y
   obtain ⟨α, hα, γ, hγ, hαγ⟩ := Submodule.mem_sup.mp (hJ ▸ Submodule.mem_top (x := 1))
   obtain ⟨o, ho⟩ := exists_eq_of_mem_conductor hO (Ideal.mul_mem_left _ y hγ)
   refine ⟨Ideal.Quotient.mk _ o, ?_⟩
   rw [Ideal.quotientMap_mk, Ideal.Quotient.eq]
-  change Subalgebra.inclusion hO.le_integralClosure o - y ∈ J
+  change (Subalgebra.inclusion hO.le_integralClosure).toRingHom o - y ∈ J
   rw [ho]
   convert J.neg_mem (Ideal.mul_mem_left _ y hα) using 1
   linear_combination y * hαγ
@@ -145,7 +148,7 @@ theorem quotientMap_comap_bijective (hO : NumberField.IsOrder K O)
     {a : Ideal (integralClosure ℤ K)}
     (ha : a ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤) :
     Function.Bijective (Ideal.quotientMap a
-      (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K) le_rfl) :=
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) le_rfl) :=
   ⟨Ideal.quotientMap_injective, hO.quotientMap_surjective_of_sup_eq_top ha le_rfl⟩
 
 /-- **Extension of an ideal coprime to the conductor.** Let $O$ be an order in a number field
@@ -155,10 +158,10 @@ $\mathfrak{b}\mathcal{O}_K + \mathfrak{c} = \mathcal{O}_K$ (Conrad, Theorem 3.8(
 p. 7). -/
 theorem map_sup_eq_top_of_sup_eq_top (hO : NumberField.IsOrder K O) {b : Ideal O}
     (hb : b ⊔ ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-      (Subalgebra.inclusion hO.le_integralClosure) = ⊤) :
-    b.map (Subalgebra.inclusion hO.le_integralClosure) ⊔
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = ⊤) :
+    b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) ⊔
       (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤ := by
-  set ι := Subalgebra.inclusion hO.le_integralClosure
+  set ι := (Subalgebra.inclusion hO.le_integralClosure).toRingHom
   obtain ⟨β, hβ, g, hg, hβg⟩ := Submodule.mem_sup.mp (hb ▸ Submodule.mem_top (x := 1))
   rw [Ideal.eq_top_iff_one, Submodule.mem_sup]
   exact ⟨ι β, Ideal.mem_map_of_mem ι hβ, ι g, Ideal.mem_comap.mp hg, by
@@ -169,16 +172,17 @@ theorem map_sup_eq_top_of_sup_eq_top (hO : NumberField.IsOrder K O) {b : Ideal O
 \mathfrak{b}$ (Conrad, Theorem 3.8(2), proof p. 7). -/
 theorem comap_map_eq_of_sup_eq_top (hO : NumberField.IsOrder K O) {b : Ideal O}
     (hb : b ⊔ ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-      (Subalgebra.inclusion hO.le_integralClosure) = ⊤) :
-    (b.map (Subalgebra.inclusion hO.le_integralClosure)).comap
-      (Subalgebra.inclusion hO.le_integralClosure) = b := by
-  set ι := Subalgebra.inclusion hO.le_integralClosure
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = ⊤) :
+    (b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)).comap
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = b := by
+  set ι := (Subalgebra.inclusion hO.le_integralClosure).toRingHom
   refine le_antisymm (fun x hx => ?_) Ideal.le_comap_map
   obtain ⟨β, hβ, g, hg, hβg⟩ := Submodule.mem_sup.mp (hb ▸ Submodule.mem_top (x := 1))
   obtain ⟨z, hz, hzx⟩ := exists_mem_eq_mul_of_mem_map hO (Ideal.mem_comap.mp hx)
     (Ideal.mem_comap.mp hg)
-  have hxg : x * g = z := Subalgebra.inclusion_injective hO.le_integralClosure
-    (by rw [map_mul, hzx])
+  change ι z = ι x * ι g at hzx
+  have hιinj : Function.Injective ι := Subalgebra.inclusion_injective hO.le_integralClosure
+  have hxg : x * g = z := hιinj (by rw [map_mul, hzx])
   have hx' : x = x * β + z := by rw [← hxg, ← mul_add, hβg, mul_one]
   rw [hx']
   exact b.add_mem (b.mul_mem_left x hβ) hz
@@ -189,14 +193,14 @@ $O/\mathfrak{b} \to \mathcal{O}_K/\mathfrak{b}\mathcal{O}_K$ is bijective (Conra
 Theorem 3.8(2), p. 6, proof p. 7). -/
 theorem quotientMap_map_bijective (hO : NumberField.IsOrder K O) {b : Ideal O}
     (hb : b ⊔ ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-      (Subalgebra.inclusion hO.le_integralClosure) = ⊤) :
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = ⊤) :
     Function.Bijective (Ideal.quotientMap (I := b)
-      (b.map (Subalgebra.inclusion hO.le_integralClosure))
-      (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K)
-      (by rw [Ideal.comap_coe]; exact Ideal.le_comap_map)) := by
+      (b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom))
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)
+      Ideal.le_comap_map) := by
   refine ⟨Ideal.quotientMap_injective' ?_,
     hO.quotientMap_surjective_of_sup_eq_top (hO.map_sup_eq_top_of_sup_eq_top hb) _⟩
-  rw [Ideal.comap_coe, hO.comap_map_eq_of_sup_eq_top hb]
+  rw [hO.comap_map_eq_of_sup_eq_top hb]
 
 /-- **Contraction is multiplicative on ideals coprime to the conductor.** If $\mathfrak{a}$ and
 $\mathfrak{a}'$ are ideals of $\mathcal{O}_K$ coprime to the conductor $\mathfrak{c}$ of an order
@@ -206,10 +210,10 @@ theorem comap_mul_of_sup_eq_top (hO : NumberField.IsOrder K O)
     {a a' : Ideal (integralClosure ℤ K)}
     (ha : a ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤)
     (ha' : a' ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤) :
-    a.comap (Subalgebra.inclusion hO.le_integralClosure) *
-        a'.comap (Subalgebra.inclusion hO.le_integralClosure) =
-      (a * a').comap (Subalgebra.inclusion hO.le_integralClosure) := by
-  set ι := Subalgebra.inclusion hO.le_integralClosure
+    a.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) *
+        a'.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) =
+      (a * a').comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) := by
+  set ι := (Subalgebra.inclusion hO.le_integralClosure).toRingHom
   have hc : a.comap ι * a'.comap ι ⊔
       ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap ι = ⊤ := by
     rw [← Ideal.isCoprime_iff_sup_eq] at *
@@ -251,38 +255,39 @@ with relatively prime ideals as on p. 4 (§3). The index is preserved:
 theorem ideals_coprime_conductor (hO : NumberField.IsOrder K O) :
     (∀ a : Ideal (integralClosure ℤ K),
       a ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤ →
-        a.comap (Subalgebra.inclusion hO.le_integralClosure) ⊔
+        a.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) ⊔
             ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-              (Subalgebra.inclusion hO.le_integralClosure) = ⊤ ∧
-          (a.comap (Subalgebra.inclusion hO.le_integralClosure)).map
-              (Subalgebra.inclusion hO.le_integralClosure) = a ∧
+              ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = ⊤ ∧
+          (a.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)).map
+              ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = a ∧
           Function.Bijective (Ideal.quotientMap a
-            (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K) le_rfl)) ∧
+            ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) le_rfl)) ∧
     (∀ b : Ideal O,
       b ⊔ ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-          (Subalgebra.inclusion hO.le_integralClosure) = ⊤ →
-        b.map (Subalgebra.inclusion hO.le_integralClosure) ⊔
+          ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = ⊤ →
+        b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) ⊔
             (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤ ∧
-          (b.map (Subalgebra.inclusion hO.le_integralClosure)).comap
-              (Subalgebra.inclusion hO.le_integralClosure) = b ∧
+          (b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)).comap
+              ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = b ∧
           Function.Bijective (Ideal.quotientMap (I := b)
-            (b.map (Subalgebra.inclusion hO.le_integralClosure))
-            (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K)
-            (by rw [Ideal.comap_coe]; exact Ideal.le_comap_map))) ∧
+            (b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom))
+            ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)
+            Ideal.le_comap_map)) ∧
     (∀ a : Ideal (integralClosure ℤ K),
       a ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤ → a ≠ ⊥ →
-        a.comap (Subalgebra.inclusion hO.le_integralClosure) ≠ ⊥) ∧
-    (∀ b : Ideal O, b ≠ ⊥ → b.map (Subalgebra.inclusion hO.le_integralClosure) ≠ ⊥) ∧
+        a.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) ≠ ⊥) ∧
+    (∀ b : Ideal O, b ≠ ⊥ →
+      b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) ≠ ⊥) ∧
     (∀ a a' : Ideal (integralClosure ℤ K),
       a ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤ →
       a' ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤ →
-        a.comap (Subalgebra.inclusion hO.le_integralClosure) *
-            a'.comap (Subalgebra.inclusion hO.le_integralClosure) =
-          (a * a').comap (Subalgebra.inclusion hO.le_integralClosure)) ∧
+        a.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) *
+            a'.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) =
+          (a * a').comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)) ∧
     (∀ b b' : Ideal O,
-      b.map (Subalgebra.inclusion hO.le_integralClosure) *
-          b'.map (Subalgebra.inclusion hO.le_integralClosure) =
-        (b * b').map (Subalgebra.inclusion hO.le_integralClosure)) := by
+      b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) *
+          b'.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) =
+        (b * b').map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)) := by
   refine ⟨fun a ha => ⟨hO.sup_comap_eq_top_of_sup_eq_top ha, hO.map_comap_eq_of_sup_eq_top ha,
       hO.quotientMap_comap_bijective ha⟩,
     fun b hb => ⟨hO.map_sup_eq_top_of_sup_eq_top hb, hO.comap_map_eq_of_sup_eq_top hb,
@@ -300,7 +305,7 @@ $\#(O/(\mathfrak{a} \cap O)) = \#(\mathcal{O}_K/\mathfrak{a})$ (Conrad, Theorem 
 theorem natCard_quotient_comap_of_sup_eq_top (hO : NumberField.IsOrder K O)
     {a : Ideal (integralClosure ℤ K)}
     (ha : a ⊔ (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤) :
-    Nat.card (O ⧸ a.comap (Subalgebra.inclusion hO.le_integralClosure)) =
+    Nat.card (O ⧸ a.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)) =
       Nat.card (integralClosure ℤ K ⧸ a) := by
   rw [← Ideal.comap_coe]
   exact Nat.card_congr (RingEquiv.ofBijective _ (hO.quotientMap_comap_bijective ha)).toEquiv
@@ -310,9 +315,9 @@ its conductor, then $\#(O/\mathfrak{b}) = \#(\mathcal{O}_K/\mathfrak{b}\mathcal{
 Theorem 3.8(2), p. 6). -/
 theorem natCard_quotient_map_of_sup_eq_top (hO : NumberField.IsOrder K O) {b : Ideal O}
     (hb : b ⊔ ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-      (Subalgebra.inclusion hO.le_integralClosure) = ⊤) :
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = ⊤) :
     Nat.card (O ⧸ b) =
-      Nat.card (integralClosure ℤ K ⧸ b.map (Subalgebra.inclusion hO.le_integralClosure)) :=
+      Nat.card (integralClosure ℤ K ⧸ b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom)) :=
   Nat.card_congr (RingEquiv.ofBijective _ (hO.quotientMap_map_bijective hb)).toEquiv
 
 /-- **Principal ideals coprime to the conductor of an order.** Let $K$ be a number field with
@@ -329,11 +334,11 @@ Theorem 3.8, and both $[\mathcal{O}_K : \beta\mathcal{O}_K]$ and $[O : \beta O]$
 $|N_{K/\mathbb{Q}}(\beta)|$ (`NumberField.IsOrder.natCard_quotient_span_singleton_eq_abs_norm`;
 Conrad, footnote 4, p. 14). For $\beta = 0$ both sides are $0$. -/
 theorem comap_span_singleton_eq_of_sup_eq_top (hO : NumberField.IsOrder K O) {β : O}
-    (hβ : Ideal.span {Subalgebra.inclusion hO.le_integralClosure β} ⊔
+    (hβ : Ideal.span {(Subalgebra.inclusion hO.le_integralClosure).toRingHom β} ⊔
       (O.comap (integralClosure ℤ K).val).conductorIdeal = ⊤) :
-    (Ideal.span {Subalgebra.inclusion hO.le_integralClosure β}).comap
-      (Subalgebra.inclusion hO.le_integralClosure) = Ideal.span {β} := by
-  set ι := Subalgebra.inclusion hO.le_integralClosure with hι
+    (Ideal.span {(Subalgebra.inclusion hO.le_integralClosure).toRingHom β}).comap
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = Ideal.span {β} := by
+  set ι := (Subalgebra.inclusion hO.le_integralClosure).toRingHom
   by_cases hβ0 : β = 0
   · rw [hβ0, map_zero, Ideal.span_singleton_eq_bot.mpr rfl,
       Ideal.comap_bot_of_injective ι (Subalgebra.inclusion_injective hO.le_integralClosure),
@@ -347,8 +352,11 @@ theorem comap_span_singleton_eq_of_sup_eq_top (hO : NumberField.IsOrder K O) {β
   have hle : Ideal.span {β} ≤ (Ideal.span {ι β}).comap ι :=
     (Ideal.span_singleton_le_iff_mem _).mpr
       (Ideal.mem_comap.mpr (Ideal.mem_span_singleton_self _))
+  have hquot : Nat.card (O ⧸ (Ideal.span {ι β}).comap ι) =
+      Nat.card (integralClosure ℤ K ⧸ Ideal.span {ι β}) :=
+    hO.natCard_quotient_comap_of_sup_eq_top hβ
   have hcard : Nat.card (O ⧸ (Ideal.span {ι β}).comap ι) = Nat.card (O ⧸ Ideal.span {β}) := by
-    rw [hO.natCard_quotient_comap_of_sup_eq_top hβ]
+    rw [hquot]
     have h1 := (NumberField.isOrder_integralClosure K).natCard_quotient_span_singleton_eq_abs_norm
       hιβ0
     have h2 := hO.natCard_quotient_span_singleton_eq_abs_norm hβ0

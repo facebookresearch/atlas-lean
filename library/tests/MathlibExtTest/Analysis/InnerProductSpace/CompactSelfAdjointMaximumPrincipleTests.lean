@@ -311,7 +311,7 @@ private theorem partialDiagonal_compact (N : ℕ) :
     have h := (isCompactOperator_of_locallyCompactSpace_dom
       (lp.evalCLM ℝ (fun _ : ℕ => ℝ) 2 n)).clm_comp
         (lp.singleContinuousLinearMap ℝ (fun _ : ℕ => ℝ) 2 n)
-    simpa only [ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_smul]
+    simpa only [ContinuousLinearMap.coe_comp, FunLike.coe_smul]
       using h.smul (weight n)
   induction N with
   | zero => simpa [partialDiagonal] using (isCompactOperator_zero :
@@ -336,7 +336,7 @@ private theorem partialDiagonal_apply (N : ℕ) (x : ℓ²(ℕ, ℝ)) (j : ℕ) 
             lp.evalCLM ℝ (fun _ : ℕ => ℝ) 2 N) := by
         simp only [partialDiagonal, Finset.sum_range_succ]
       change (lp.evalCLM ℝ (fun _ : ℕ => ℝ) 2 j) (partialDiagonal (N + 1) x) = _
-      rw [heq, ContinuousLinearMap.add_apply, map_add]
+      rw [heq, FunLike.coe_add, Pi.add_apply, map_add]
       change partialDiagonal N x j +
         (weight N • ((lp.singleContinuousLinearMap ℝ (fun _ : ℕ => ℝ) 2 N) ∘L
           lp.evalCLM ℝ (fun _ : ℕ => ℝ) 2 N)) x j = _
@@ -380,7 +380,7 @@ private theorem diagonal_sub_partial (N : ℕ) :
   apply lp.ext
   funext n
   change (lp.evalCLM ℝ (fun _ : ℕ => ℝ) 2 n) ((diagonal - partialDiagonal N) x) = _
-  rw [ContinuousLinearMap.sub_apply, map_sub]
+  rw [FunLike.coe_sub, Pi.sub_apply, map_sub]
   change diagonal x n - partialDiagonal N x n = tailDiagonal N x n
   rw [diagonal_apply, partialDiagonal_apply]
   have htail : tailDiagonal N x n = if n < N then 0 else weight n * x n := by

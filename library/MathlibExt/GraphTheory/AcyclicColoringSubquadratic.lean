@@ -259,8 +259,8 @@ private lemma acyclic_of_good {f : V → Fin k} (hf : Good G univ f) :
   have e2 := edge (show 2 < p.length by omega)
   have n02 : w 0 ≠ w 2 := by
     intro he
-    have : (0 : ℕ) = 2 := hp.getVert_injOn' (by change 0 ≤ _; omega)
-      (by change 2 ≤ _; omega) (Subtype.ext he)
+    have : (0 : ℕ) = 2 := hp.getVert_injOn' (by change 0 < p.length; omega)
+      (by change 2 < p.length; omega) (Subtype.ext he)
     contradiction
   have n13 : w 1 ≠ w 3 := by
     intro he

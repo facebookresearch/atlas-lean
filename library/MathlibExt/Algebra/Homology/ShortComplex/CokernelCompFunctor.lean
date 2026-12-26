@@ -157,7 +157,7 @@ lemma cokernelCompFunctor_map_τ₁
   change cokernel.π (S.map' 0 1) ≫
       cokernel.map (S.map' 0 1) (T.map' 0 1)
         (ComposableArrows.app' φ 0) (ComposableArrows.app' φ 1)
-        (ComposableArrows.naturality' φ 0 1) = _
+        (ComposableArrows.naturality' φ 0 1).symm = _
   rw [cokernel.π_desc]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -175,7 +175,7 @@ lemma cokernelCompFunctor_map_τ₃
   change cokernel.π (S.map' 1 2) ≫
       cokernel.map (S.map' 1 2) (T.map' 1 2)
         (ComposableArrows.app' φ 1) (ComposableArrows.app' φ 2)
-        (ComposableArrows.naturality' φ 1 2) = _
+        (ComposableArrows.naturality' φ 1 2).symm = _
   rw [cokernel.π_desc]
 
 /-- For a composable pair $S_0 \xrightarrow{f} S_1 \xrightarrow{g} S_2$ in a category with zero

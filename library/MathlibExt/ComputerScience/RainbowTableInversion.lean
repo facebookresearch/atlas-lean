@@ -196,10 +196,12 @@ private theorem regen_go_snd_le {X : Type*} [DecidableEq X]
   | zero => simp [rainbowRegenCounted.go.eq_1]
   | succ fuel ih =>
     rw [rainbowRegenCounted.go.eq_2]
-    split
-    · dsimp only
+    by_cases hxy : f x = y
+    · rw [ite_eq_left hxy]
+      change c + 1 ≤ c + (fuel + 1)
       omega
-    · have hle := ih (i + 1) (R (i + 1) (f x)) (c + 1)
+    · rw [ite_eq_right hxy]
+      have hle := ih (i + 1) (R (i + 1) (f x)) (c + 1)
       omega
 
 /-- Any preimage returned by a regeneration run really maps to `y`. -/
@@ -393,6 +395,7 @@ private theorem search_go_all {X : Type*} [DecidableEq X]
   | succ fuel ih =>
     obtain ⟨ihSound, ihLook, ihCount, ihEvals, ihComp⟩ := ih
     rw [rainbowSearch.go.eq_2]
+    dsimp only
     generalize hsc : rainbowSuffixCounted f R y (fuel + 1) (t - (fuel + 1)) = p
     obtain ⟨cand, c0⟩ := p
     dsimp only

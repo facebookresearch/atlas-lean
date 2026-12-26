@@ -150,7 +150,7 @@ private lemma liftBoundary {Y : Type*} [TopologicalSpace Y] (f : C(D E, Y))
     (hf : Topology.IsEmbedding f) (i : C(S E, Y)) (hi : range i ⊆ range f) :
     ∃ h : C(D E, D E), ∀ x : S E, f (h (bdry x)) = i x := by
   let e := hf.toHomeomorph
-  let j : C(S E, D E) := (e.symm : C(range f, D E)).comp
+  let j : C(S E, D E) := e.symm.toContinuousMap.comp
     ⟨fun x => ⟨i x, hi (mem_range_self x)⟩, i.continuous.subtype_mk _⟩
   have hb : Topology.IsClosedEmbedding (bdry (E := E)) :=
     (continuous_inclusion sphere_subset_closedBall).isClosedEmbedding (Set.inclusion_injective _)

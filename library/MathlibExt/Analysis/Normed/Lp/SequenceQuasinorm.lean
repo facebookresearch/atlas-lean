@@ -109,7 +109,7 @@ theorem seq_quasinorm_and_power_metric_of_lt_one {p : ℝ} (hp₀ : 0 < p) (hp�
     exact lp.norm_const_smul (ENNReal.ofReal_pos.2 hp₀).ne' (c := c) ⟨x, hx⟩
   have Q_zero_iff : ∀ x ∈ ℓp, Q x = 0 ↔ x = 0 := by
     intro x hx
-    rw [Q_eq x hx, lp.norm_eq_zero_iff, lp.eq_zero_iff_coeFn_eq_zero]
+    rw [Q_eq x hx, lp.norm_eq_zero_iff, lp.eq_zero_iff_coeFn_eq_zero, lp.coe_mk]
   have S_zero_iff : ∀ x ∈ ℓp, S x = 0 ↔ x = 0 := by
     intro x hx
     rw [S_eq_Q_pow x hx, Real.rpow_eq_zero_iff_of_nonneg (Q_nonneg x), and_iff_left hp0,

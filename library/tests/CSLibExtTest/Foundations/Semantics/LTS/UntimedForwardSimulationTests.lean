@@ -67,7 +67,9 @@ example : ¬oneStep.ForwardSimLE stopped := by
   have hB : [()] ∈ stopped.finiteTraces := (traceLE_of_forwardSimLE oneStep stopped stopped).1 h hA
   obtain ⟨_, -, _, labels, hred, hm⟩ := stopped.mem_finiteTraces_iff.1 hB
   cases hm with
-  | refl => simp at hred
+  | refl =>
+    change ([] : List Unit) = [()] at hred
+    nomatch hred
   | stepL h _ => exact h.elim
 
 -- One state with an external self-loop.

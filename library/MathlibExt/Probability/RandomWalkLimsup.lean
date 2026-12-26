@@ -255,7 +255,7 @@ theorem map_shiftSeq_infinitePi (ρ : Measure ℝ) [IsProbabilityMeasure ρ] :
   have hmeas : Measurable shiftSeq :=
     measurable_pi_iff.mpr fun i => measurable_pi_apply (i + 1)
   rw [MeasureTheory.Measure.map_apply hmeas
-    (MeasurableSet.pi (Finset.countable_toSet s) (fun i _ => ht i))]
+    (MeasurableSet.pi (Finset.countable_toSet s) (fun i hi => ht i hi))]
   have hpre : shiftSeq ⁻¹' (Set.pi s t) =
       Set.pi (s.image (· + 1)) (fun j => if j = 0 then Set.univ else t (j - 1)) := by
     ext ω
@@ -285,7 +285,7 @@ theorem map_shiftSeq_infinitePi (ρ : Measure ℝ) [IsProbabilityMeasure ρ] :
     obtain ⟨i, hi, rfl⟩ := hj
     show MeasurableSet (if i + 1 = 0 then Set.univ else t (i + 1 - 1))
     rw [ite_eq_right (by omega : i + 1 ≠ 0), Nat.add_sub_cancel]
-    exact ht i
+    exact ht i hi
 
 /-- **Zero–one sublevel sets force an almost surely constant variable.** Let $\mu$ be a
 probability measure on $\Omega$ and let $F : \Omega \to [-\infty, +\infty]$ be measurable. If

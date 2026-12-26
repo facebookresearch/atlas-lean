@@ -119,7 +119,7 @@ lemma anchorSites_finite (F : Finset (Sym2 (Site d))) : (anchorSites F).Finite :
   apply Set.Finite.biUnion F.finite_toSet
   intro e _
   induction e with
-  | h p q =>
+  | mk p q =>
     have h2 : {a : Site d | a ∈ s(p, q)} ⊆ ({p, q} : Set (Site d)) := by
       intro a ha
       simp only [Set.mem_ofPred_eq, Sym2.mem_iff] at ha

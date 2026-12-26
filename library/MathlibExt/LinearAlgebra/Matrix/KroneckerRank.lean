@@ -105,8 +105,7 @@ rank(A⊗I_d)=rank(A)*|d|, also when d is empty.
 -/
 theorem rank_kronecker_one (A : Matrix i j K) :
     (A ⊗ₖ (1 : Matrix d d K)).rank = A.rank * Fintype.card d := by
-  change Module.finrank K (A ⊗ₖ (1 : Matrix d d K)).mulVecLin.range =
-    Module.finrank K A.mulVecLin.range * Fintype.card d
+  simp only [← Matrix.finrank_range_mulVecLin]
   rw [range_kronecker_one, Submodule.finrank_columnAmplification]
 
 end Field

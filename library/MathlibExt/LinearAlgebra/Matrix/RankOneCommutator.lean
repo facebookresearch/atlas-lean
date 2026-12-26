@@ -179,6 +179,7 @@ theorem exists_common_upperTriangular_basis_of_rank_commutator_le_one {n : ℕ}
   apply triangular (by simp : finrank ℂ (Fin n → ℂ) = n)
   let e : Matrix (Fin n) (Fin n) ℂ ≃ₐ[ℂ] Op (Fin n → ℂ) := toLinAlgEquiv'
   have he : e (A * B - B * A) = e A * e B - e B * e A := by rw [map_sub, map_mul, map_mul]
+  rw [← Matrix.finrank_range_mulVecLin] at h
   change finrank ℂ (e (A * B - B * A)).range ≤ 1 at h
   rw [he] at h
   exact h

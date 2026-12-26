@@ -346,17 +346,19 @@ private theorem transition_mem {N M : ℕ} (h : N ≤ M) {q : TestRing R σ M}
 maps the ideal of variables into `J : Ideal C` if every coordinate `x s` belongs to `J`. -/
 private theorem map_aeval_idealOfVars_le {C : Type u} [CommRing C] [Algebra R C]
     (J : Ideal C) (x : σ → C) (hx : ∀ s, x s ∈ J) :
-    (idealOfVars σ R).map (MvPolynomial.aeval x) ≤ J := by
+    (idealOfVars σ R).map (MvPolynomial.aeval x : MvPolynomial σ R →ₐ[R] C).toRingHom ≤ J := by
   rw [Ideal.map_le_iff_le_comap, idealOfVars, Ideal.span_le, Set.range_subset_iff]
   intro s
-  simpa using hx s
+  change MvPolynomial.aeval x (MvPolynomial.X s : MvPolynomial σ R) ∈ J
+  simpa only [MvPolynomial.aeval_X] using hx s
 
 private noncomputable def evalAt {C : Type u} [CommRing C] [Algebra R C]
     (J : Ideal C) {M : ℕ} (hM : J ^ M = ⊥) (x : σ → C) (hx : ∀ s, x s ∈ J) :
     TestRing R σ M →ₐ[R] C :=
   Ideal.Quotient.liftₐ (idealOfVars σ R ^ M) (MvPolynomial.aeval x) (by
     intro a ha
-    have hmem := Ideal.mem_map_of_mem (MvPolynomial.aeval x) ha
+    have hmem := Ideal.mem_map_of_mem
+      (MvPolynomial.aeval x : MvPolynomial σ R →ₐ[R] C).toRingHom ha
     rw [Ideal.map_pow] at hmem
     have := Ideal.pow_right_mono (map_aeval_idealOfVars_le J x hx) M hmem
     rwa [hM, Submodule.mem_bot] at this)

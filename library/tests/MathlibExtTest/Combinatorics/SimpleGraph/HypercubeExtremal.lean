@@ -87,7 +87,7 @@ private def q300 : Finset (Sym2 (Fin 3 → Bool)) :=
 private theorem q300_edges : (hypercubeParitySubgraph 3 (0, 0)).edgeSet = ↑q300 := by
   ext e
   induction e using Sym2.ind with
-  | h x y =>
+  | mk x y =>
     rw [mem_edgeSet, hypercubeParitySubgraph_adj]
     change _ ↔ s(x, y) ∈ q300
     revert x y
@@ -115,7 +115,7 @@ example : (hypercubeGraph 1).edgeSet.ncard = 1 := by
       (↑({s((fun _ => false), (fun _ => true))} : Finset (Sym2 (Fin 1 → Bool))) : Set _) := by
     ext e
     induction e using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       rw [mem_edgeSet, hypercubeGraph_adj]
       change _ ↔ s(x, y) ∈ ({s((fun _ => false), (fun _ => true))} : Finset (Sym2 _))
       have hu : (∃! i : Fin 1, x i ≠ y i) ↔ x 0 ≠ y 0 := by

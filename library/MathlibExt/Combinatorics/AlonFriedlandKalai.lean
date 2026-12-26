@@ -389,7 +389,16 @@ theorem u_zero : ∀ j < 65, sp j 14 = 0 := by decide +kernel
 theorem wt_nz : (nmask wt 19).testBit 0 = false := by decide +kernel
 
 /- No six-element subset of the final terms passes the completion check. -/
-theorem ucheck : ∀ m < 2048, popc m = 6 → okm m = false := by decide +kernel
+theorem ucheck : ∀ m < 2048, popc m = 6 → okm m = false := by
+  have h : ∀ q < 32, ∀ r < 64, popc (q * 64 + r) = 6 → okm (q * 64 + r) = false := by
+    decide +kernel
+  intro m hm hc
+  have hq : m / 64 < 32 := by omega
+  have hr : m % 64 < 64 := Nat.mod_lt _ (by decide)
+  have he : m / 64 * 64 + m % 64 = m := by omega
+  have ht := h (m / 64) hq (m % 64) hr
+  rw [he] at ht
+  exact ht hc
 
 /-! ### Digit arithmetic for the main sum -/
 

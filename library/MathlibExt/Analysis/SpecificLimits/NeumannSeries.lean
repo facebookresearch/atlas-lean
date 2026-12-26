@@ -154,22 +154,22 @@ private theorem norm_lpDiagCoeff_mul_le (n : ℕ) (a : ℝ) :
   exact mul_le_of_le_one_left (norm_nonneg a) (lpDiagCoeff_mem n).2
 
 /-- Underlying function of the diagonal operator. -/
-noncomputable def lpDiagFun (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) :
-    ↥(lp (fun _ : ℕ => ℝ) ⊤) :=
-  ⟨fun n => (1 - 1 / (n + 1 : ℝ)) * x.1 n, by
+noncomputable def lpDiagFun (x : (lp (fun _ : ℕ => ℝ) ⊤)) :
+    (lp (fun _ : ℕ => ℝ) ⊤) :=
+  ⟨fun n => (1 - 1 / (n + 1 : ℝ)) * x n, by
     apply memℓp_infty
     refine ⟨‖x‖, ?_⟩
     rintro y ⟨n, rfl⟩
-    exact (norm_lpDiagCoeff_mul_le n (x.1 n)).trans (lp.norm_apply_le_norm (by simp) x n)⟩
+    exact (norm_lpDiagCoeff_mul_le n (x n)).trans (lp.norm_apply_le_norm (by simp) x n)⟩
 
 /-- Pointwise action of the underlying function. -/
-private theorem lpDiagFun_coe (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) (m : ℕ) :
+private theorem lpDiagFun_coe (x : (lp (fun _ : ℕ => ℝ) ⊤)) (m : ℕ) :
     (↑(lpDiagFun x) : (n : ℕ) → ℝ) m
       = (1 - 1 / (m + 1 : ℝ)) * (↑x : (n : ℕ) → ℝ) m := rfl
 
 /-- The diagonal operator as a linear map. -/
 noncomputable def lpDiagLin :
-    ↥(lp (fun _ : ℕ => ℝ) ⊤) →ₗ[ℝ] ↥(lp (fun _ : ℕ => ℝ) ⊤) where
+    (lp (fun _ : ℕ => ℝ) ⊤) →ₗ[ℝ] (lp (fun _ : ℕ => ℝ) ⊤) where
   toFun := lpDiagFun
   map_add' x y := by
     apply lp.ext
@@ -181,7 +181,7 @@ noncomputable def lpDiagLin :
     simp [lpDiagFun_coe, smul_eq_mul, mul_left_comm]
 
 /-- The diagonal operator is nonexpansive. -/
-private theorem lpDiagLin_norm_le (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) :
+private theorem lpDiagLin_norm_le (x : (lp (fun _ : ℕ => ℝ) ⊤)) :
     ‖lpDiagLin x‖ ≤ ‖x‖ := by
   apply lp.norm_mono (by simp)
   intro n
@@ -191,17 +191,17 @@ private theorem lpDiagLin_norm_le (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) :
 entry is `< 1`, yet the operator norm is `1`. This shows entrywise strict
 contraction does not give a uniform bound `c < 1`. -/
 noncomputable def lpDiag :
-    ↥(lp (fun _ : ℕ => ℝ) ⊤) →L[ℝ] ↥(lp (fun _ : ℕ => ℝ) ⊤) :=
+    (lp (fun _ : ℕ => ℝ) ⊤) →L[ℝ] (lp (fun _ : ℕ => ℝ) ⊤) :=
   LinearMap.mkContinuous lpDiagLin 1 (fun x => by
     rw [one_mul]
     exact lpDiagLin_norm_le x)
 
 /-- Applying the diagonal operator is applying the linear map. -/
-private theorem lpDiag_apply (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) : lpDiag x = lpDiagLin x :=
+private theorem lpDiag_apply (x : (lp (fun _ : ℕ => ℝ) ⊤)) : lpDiag x = lpDiagLin x :=
   LinearMap.mkContinuous_apply _ _ _ _
 
 /-- Coordinatewise action of the diagonal operator on arbitrary vectors. -/
-theorem lpDiag_apply_apply (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) (n : ℕ) :
+theorem lpDiag_apply_apply (x : (lp (fun _ : ℕ => ℝ) ⊤)) (n : ℕ) :
     (↑(lpDiag x) : (m : ℕ) → ℝ) n
       = (1 - 1 / (n + 1 : ℝ)) * (↑x : (m : ℕ) → ℝ) n := by
   rw [lpDiag_apply]
@@ -210,9 +210,9 @@ theorem lpDiag_apply_apply (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) (n : ℕ) :
 /-- The diagonal operator scales each standard unit vector by its diagonal entry. -/
 theorem lpDiag_single (n : ℕ) :
     lpDiag (lp.single ⊤ n 1) = (1 - 1 / (n + 1 : ℝ)) • lp.single ⊤ n 1 := by
-  have hsmul : ∀ (c : ℝ) (y : ↥(lp (fun _ : ℕ => ℝ) ⊤)),
+  have hsmul : ∀ (c : ℝ) (y : (lp (fun _ : ℕ => ℝ) ⊤)),
       (↑(c • y) : (n : ℕ) → ℝ) = c • (↑y : (n : ℕ) → ℝ) := fun c y => by simp
-  have hdiag : ∀ (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) (m : ℕ),
+  have hdiag : ∀ (x : (lp (fun _ : ℕ => ℝ) ⊤)) (m : ℕ),
       (↑(lpDiagLin x) : (n : ℕ) → ℝ) m
         = (1 - 1 / (m + 1 : ℝ)) * (↑x : (n : ℕ) → ℝ) m :=
     fun x m => lpDiagFun_coe x m
@@ -249,8 +249,8 @@ theorem lpDiag_norm : ‖lpDiag‖ = 1 := by
 with every entry `< 1` but norm `1`: entrywise strict contraction does not give
 a uniform bound `c < 1`. -/
 theorem exists_lp_diagonal_norm_eq_one :
-    ∃ T : ↥(lp (fun _ : ℕ => ℝ) ⊤) →L[ℝ] ↥(lp (fun _ : ℕ => ℝ) ⊤),
-      (∀ (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) (n : ℕ),
+    ∃ T : (lp (fun _ : ℕ => ℝ) ⊤) →L[ℝ] (lp (fun _ : ℕ => ℝ) ⊤),
+      (∀ (x : (lp (fun _ : ℕ => ℝ) ⊤)) (n : ℕ),
         (↑(T x) : (m : ℕ) → ℝ) n
           = (1 - 1 / (n + 1 : ℝ)) * (↑x : (m : ℕ) → ℝ) n)
         ∧ ‖T‖ = 1 :=

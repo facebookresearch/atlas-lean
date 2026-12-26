@@ -39,7 +39,7 @@ private theorem window_eq_nat_filter (k : ℕ) :
     exact ⟨⟨by omega, hub⟩, hlo, h⟩
 
 private theorem exp_nat (n : ℕ) : Real.exp (n : ℝ) = Real.exp 1 ^ n := by
-  simpa only [mul_one] using Real.exp_nat_mul 1 n
+  rw [← Real.exp_natCast_mul] <;> simp
 
 private theorem floor_exp_six : ⌊Real.exp 6⌋₊ = 403 := by
   rw [← Nat.cast_ofNat (R := ℝ) (n := 6), exp_nat, Nat.floor_eq_iff (by positivity)]

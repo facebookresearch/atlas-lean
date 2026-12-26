@@ -50,7 +50,7 @@ example (b : Bool) :
     Sigma.ι (fun a => (SymmetricSpectrum.evaluation 3).obj (sources a)) b ≫
         (PreservesCoproduct.iso (SymmetricSpectrum.evaluation 3) sources).inv =
       (SymmetricSpectrum.evaluation 3).map (Sigma.ι sources b) := by
-  rw [PreservesCoproduct.inv_hom]
+  rw [PreservesCoproduct.iso_inv]
   exact ι_comp_sigmaComparison (SymmetricSpectrum.evaluation 3) sources b
 
 /-- Both attaching maps and both pushout legs are evaluated with the original labels. -/

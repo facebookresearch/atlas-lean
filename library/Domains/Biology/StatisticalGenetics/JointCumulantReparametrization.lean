@@ -12,6 +12,7 @@ public import Mathlib.Order.Partition.Finpartition
 import MathlibExt.Combinatorics.Finpartition.Card
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-! # Joint-cumulant coordinates for haplotype frequencies
 

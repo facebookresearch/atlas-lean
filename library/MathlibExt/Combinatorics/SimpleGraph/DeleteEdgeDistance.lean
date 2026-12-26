@@ -73,7 +73,7 @@ theorem Connected.ncard_isBridge_add_one_le [Finite V] (hG : G.Connected) :
     intro e he
     obtain ⟨-, hbr⟩ := he
     induction e using Sym2.ind with
-    | h u v =>
+    | mk u v =>
       rw [coe_edgeFinset, mem_edgeSet]
       by_contra hT'
       rw [isBridge_iff] at hbr

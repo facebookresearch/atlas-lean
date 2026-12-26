@@ -186,9 +186,9 @@ private theorem coeff_pencil {K : Type*} [Field K] {k : ℕ} (T : Fin k → Rect
       ((z : MvPolynomial (Fin k) K) * p).coeff (squareExp k) = z * p.coeff (squareExp k) := by
     simpa only [map_intCast] using coeff_C_mul (squareExp k) (z : K) p
   have hzero (σ : Equiv.Perm (Fin k)) (f : Fin k → Fin k) (h : σ ≠ 1 ∨ f ≠ id) :
-      (if (∑ j, Finsupp.single (f j) 1) = squareExp k then ∏ j, T (f j) (σ j) j else 0) = 0 := by
+      (if squareExp k = (∑ j, Finsupp.single (f j) 1) then ∏ j, T (f j) (σ j) j else 0) = 0 := by
     split_ifs with he
-    · exact hkill σ f (bijective_of_squareExp f he) h
+    · exact hkill σ f (bijective_of_squareExp f he.symm) h
     · rfl
   simp only [Matrix.det_apply', coeff_sum, hsigned, pencil, Matrix.of_apply,
     Fintype.prod_sum, assignment_monomial, coeff_monomial]

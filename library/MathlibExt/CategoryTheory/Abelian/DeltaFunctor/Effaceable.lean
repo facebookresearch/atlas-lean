@@ -139,7 +139,7 @@ private noncomputable def effaceSequenceMap {X Y J I : A}
     ShortComplex.cokernelSequence jX ⟶ ShortComplex.cokernelSequence jY where
   τ₁ := u
   τ₂ := t
-  τ₃ := cokernel.map jX jY u t hcomm
+  τ₃ := cokernel.map jX jY u t hcomm.symm
   comm₁₂ := hcomm.symm
   comm₂₃ := by
     dsimp only [ShortComplex.cokernelSequence, cokernel.map]

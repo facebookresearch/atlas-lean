@@ -414,7 +414,7 @@ theorem exists_diagonals_of_columnwise {R E C : Type*} [Ring R] [CommRing E] {D 
   change readout (∑ i ∈ range D, _ * _) = _
   rw [map_sum, ← Fin.sum_univ_eq_sum_range]
   simp only [readout, RingHom.comp_apply, Pi.evalRingHom_apply, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom, map_mul, RingEquiv.apply_symm_apply, hypercubeRotation_pow_apply,
+    RingHom.coe_coe, map_mul, RingEquiv.apply_symm_apply, hypercubeRotation_pow_apply,
     coeff, Fin.cast_val_eq_self]
   let x := e v c
   calc

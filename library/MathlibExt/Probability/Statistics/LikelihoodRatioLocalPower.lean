@@ -812,12 +812,14 @@ theorem tendstoInDistribution_two_mul_logLikelihood_sub_local
       simp only [NNReal.coe_mul, NNReal.coe_mk, inv_pow, hIv, NNReal.coe_one,
         Real.sq_sqrt hI_pos.le]
       field_simp
-  exact
-    { forall_aemeasurable := hLRT.forall_aemeasurable
-      aemeasurable_limit := hZ.aemeasurable
-      tendsto := by
-        convert hLRT.tendsto using 2
-        exact congrArg 𝓝 (Subtype.ext (by simp only; rw [hZ.map_eq, ← hlaw])) }
+  refine ⟨hLRT.forall_aemeasurable, hZ.aemeasurable, ?_⟩
+  have hlim : (P'.map Z).toProbabilityMeasure =
+      ((gaussianReal (h * I.toNNReal) I.toNNReal).map
+        (fun y => id y ^ 2 / I)).toProbabilityMeasure := by
+    apply ProbabilityMeasure.toMeasure_injective
+    simp only [Measure.coe_toProbabilityMeasure, hZ.map_eq, hlaw]
+  rw [hlim]
+  exact hLRT.tendsto
 
 
 end MathlibExt.Probability.Statistics.LikelihoodRatioLocalPower

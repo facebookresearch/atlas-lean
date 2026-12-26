@@ -331,7 +331,7 @@ theorem memLp_iff_bddAbove_partitionAverageSum
       refine (lintegral_liminf_le (steps_measurable f p)).trans_lt ?_
       exact (liminf_le_of_frequently_le (Eventually.of_forall hbound).frequently).trans_lt
         ENNReal.ofReal_lt_top
-    rw [memLp_iff]
+    rw [memLp_iff_eLpNorm_of_ne_zero hpne]
     apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hpne ENNReal.ofReal_ne_top
       hf_L1.aestronglyMeasurable).2
     rw [hμ] at hfinite

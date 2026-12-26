@@ -142,7 +142,7 @@ theorem empiricalStrategy_weights {n T : ℕ} (hT : 0 < T) (h : Fin T → Fin n)
     (empiricalStrategy hT h).weights j = (#{t | h t = j} : ℝ) / T := by
   rw [empiricalStrategy, avgStrategy_weights]
   congr 1
-  simp [StdSimplex.single, Finsupp.single_apply, sum_boole]
+  simp [StdSimplex.single, Finsupp.single_apply, sum_boole, eq_comm]
 
 /-- **Cumulative score bridge.** The cumulative score of row `i` is `T` times its payoff against the
 empirical distribution of the column history. -/

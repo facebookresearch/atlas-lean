@@ -481,7 +481,7 @@ private theorem dirac_compProd_eq_map {α β : Type*} [MeasurableSpace α] [Meas
     [ProbabilityTheory.IsSFiniteKernel κ] :
     (Measure.dirac a).compProd κ = (κ a).map (Prod.mk a) := by
   ext s hs
-  rw [Measure.dirac_compProd_apply hs, Measure.map_apply measurable_prodMk_left hs]
+  rw [Measure.dirac_compProd_apply s, Measure.map_apply measurable_prodMk_left hs]
 
 -- With contexts from `π = true` in the true model and actions from `π' = false`, the joint law of
 -- `((x_1, a_1), (r, x'))` under the candidate is the Dirac mass at `((1, false), (1, 3))`, and

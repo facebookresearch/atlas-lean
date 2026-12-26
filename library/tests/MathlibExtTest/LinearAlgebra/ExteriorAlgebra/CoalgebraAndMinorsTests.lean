@@ -328,14 +328,15 @@ private def finiteReader : Module.Dual ℤ (⋀[ℤ]^2 (support → ℤ)) :=
       LinearMap.proj ⟨5, by simp [support]⟩])
 private def ambientReader : Module.Dual ℤ (⋀[ℤ]^2 (ℕ →₀ ℤ)) :=
   exteriorPower.pairingDual ℤ (ℕ →₀ ℤ) 2
-    (exteriorPower.ιMulti ℤ 2 ![Finsupp.lapply 2, Finsupp.lapply 5])
+    (exteriorPower.ιMulti ℤ 2 ![FunLike.evalLinearMap ℤ (ℕ →₀ ℤ) 2,
+      FunLike.evalLinearMap ℤ (ℕ →₀ ℤ) 5])
 
 private lemma finiteCoordinate : finiteReader finiteWord = 1 := by
   norm_num [finiteReader, finiteWord, finiteLeft, finiteRight,
     exteriorPower.pairingDual_ιMulti_ιMulti, Finsupp.finsetRestrict_apply, Matrix.det_fin_two]
 private lemma ambientCoordinate : ambientReader ambientWord = 1 := by
   norm_num [ambientReader, ambientWord, exteriorPower.pairingDual_ιMulti_ιMulti,
-    Matrix.det_fin_two]
+    Matrix.det_fin_two, FunLike.evalLinearMap_apply, Finsupp.single_apply]
 
 private lemma finiteExtension :
     exteriorPower.map 2 (Finsupp.finsetInclude ℤ support) finiteWord = ambientWord := by

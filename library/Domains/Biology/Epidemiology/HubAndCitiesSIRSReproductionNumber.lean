@@ -398,7 +398,8 @@ private lemma R0_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
     spectrum.unit_smul_eq_smul _ (Units.mk0 (s : ℂ) hsz)
   rw [R0, hm, spectralRadius_eq_of_unital, hspectrum, ← Set.image_smul, iSup_image, R0,
     spectralRadius_eq_of_unital]
-  simp only [smul_eq_mul, nnNorm_mul, ENNReal.coe_mul, ← ENNReal.mul_iSup, ENNReal.toReal_mul,
+  simp only [eNorm_eq_nnNorm, smul_eq_mul, nnNorm_mul, ENNReal.coe_mul, ← ENNReal.mul_iSup,
+    ENNReal.toReal_mul,
     ENNReal.coe_toReal, coe_nnNorm, Complex.norm_real, Real.norm_of_nonneg hs.le]
 
 private noncomputable def radiusFormula (b z d c : ℝ) : ℝ :=

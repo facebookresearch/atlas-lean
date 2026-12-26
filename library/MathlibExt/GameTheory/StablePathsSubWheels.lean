@@ -217,7 +217,8 @@ def suppress {k : ℕ} (W : DisputeWheel I (k + 2)) (i : Fin (k + 2))
         _ = _ := rank_congr hv (splice_last W i).symm hmem _
     · calc I.rank (W.spoke (suppressIndex i m))
           ≤ I.rank ⟨_, W.splice_mem (suppressIndex i m)⟩ := W.rank_le _
-        _ = _ := rank_congr rfl (splice_of_ne W i hm).symm _ _
+        _ = _ := rank_congr rfl (by
+          simpa only [Walk.copy_rfl_rfl] using (splice_of_ne W i hm).symm) _ _
 
 /-- **Minimal dispute wheel.** A dispute wheel $u_0, \dots, u_{k-1}$ with spokes $Q_i$ and rims
 $R_i$ (indices modulo $k$) of a stable paths problem, with $\lambda^{u}$ the ranking at node $u$, is

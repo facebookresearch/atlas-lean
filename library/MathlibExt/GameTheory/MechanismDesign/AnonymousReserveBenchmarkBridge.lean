@@ -123,7 +123,8 @@ theorem anonymousReserveBenchmark_pi_eq_toReal :
       fun ρ => by
         by_contra hne
         exact ((anonymousReserveRevenue_ne_top_iff μ ρ.2).1 hne) h
-    simp [hall]
+    letI : Nonempty {ρ : ℝ // 0 ≤ ρ} := ⟨⟨0, le_rfl⟩⟩
+    simp only [hall, ENNReal.toReal_top, iSup_const]
   · rw [ENNReal.toReal_iSup fun ρ => (anonymousReserveRevenue_ne_top_iff μ ρ.2).2 h]
 
 /-- **When the extended benchmark is finite, the two benchmarks agree.** For `n ≥ 1` bidders with

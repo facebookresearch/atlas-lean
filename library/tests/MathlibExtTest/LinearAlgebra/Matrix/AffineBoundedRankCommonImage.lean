@@ -82,6 +82,7 @@ private lemma rowPlane_mem_iff (A : M) : A ∈ rowPlane ↔ A.mulVecLin.range �
     simp [e]
 
 private lemma rowPlane_rank_le (A : M) (hA : A ∈ rowPlane) : A.rank ≤ 1 := by
+  rw [← Matrix.finrank_range_mulVecLin]
   exact (Submodule.finrank_mono ((rowPlane_mem_iff A).mp hA)).trans_eq axis_finrank
 
 /- A matrix in the first-row plane vanishes on `H` exactly when its row form annihilates `H`. -/
@@ -138,6 +139,7 @@ private lemma columnPlane_rank_le (A : M) (hA : A ∈ columnPlane) : A.rank ≤ 
   have hr : (firstColumn v).mulVecLin.range ≤ F ∙ v := by
     rintro y ⟨x, rfl⟩
     exact mem_span_singleton.mpr ⟨x 0, (firstColumn_apply v x).symm⟩
+  rw [← Matrix.finrank_range_mulVecLin]
   exact (Submodule.finrank_mono hr).trans (finrank_span_le_card ({v} : Set V))
 
 private lemma columnPlane_common_kernel (A : M) (hA : A ∈ columnPlane) :
@@ -155,8 +157,7 @@ private lemma common_rank_one : ∃ A ∈ rowPlane, A ∈ columnPlane ∧ A.rank
     apply Submodule.span_le.mpr
     rintro y (rfl : y = e)
     exact ⟨e, firstColumn_eval e⟩
-  change finrank F (firstRow π).mulVecLin.range = 1
-  rw [hr, axis_finrank]
+  rw [← Matrix.finrank_range_mulVecLin, hr, axis_finrank]
 
 /- Killing the first input basis vector as well forces the first column to be zero. -/
 private lemma columnPlane_slice_eq_bot : Matrix.directionsVanishingOn columnPlane axis = ⊥ := by

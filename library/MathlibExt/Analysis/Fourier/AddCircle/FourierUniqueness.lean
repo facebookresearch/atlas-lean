@@ -54,13 +54,13 @@ $\hat F(n) = \int e^{-2\pi i n t / T} F(t)\,d\mu(t)$ equal to $0$ for every $n \
 then $F = 0$ in $L^2(\mathbb{R}/T\mathbb{Z}, \mu; \mathbb{C})$. -/
 theorem eq_zero_of_fourierCoeff_eq_zero_Lp
     {F : Lp ℂ 2 (AddCircle.haarAddCircle (T := T))}
-    (h : ∀ n : ℤ, fourierCoeff F n = 0) :
+    (h : ∀ n : ℤ, AddCircle.fourierCoeff F n = 0) :
     F = 0 := by
-  have h0 : fourierBasis.repr F = 0 := by
+  have h0 : AddCircle.fourierBasis.repr F = 0 := by
     apply lp.ext
     funext n
-    simp [fourierBasis_repr, h]
-  have h1 := congr_arg ((@fourierBasis T hT).repr.symm) h0
+    simp [AddCircle.fourierBasis_repr, h]
+  have h1 := congr_arg ((@AddCircle.fourierBasis T hT).repr.symm) h0
   rwa [LinearIsometryEquiv.symm_apply_apply, map_zero] at h1
 
 /-- **Uniqueness of Fourier coefficients for continuous functions.** Let $T > 0$ and let $\mu$
@@ -69,10 +69,10 @@ $f : \mathbb{R}/T\mathbb{Z} \to \mathbb{C}$ has Fourier coefficients
 $\hat f(n) = \int e^{-2\pi i n t / T} f(t)\,d\mu(t)$ equal to $0$ for every $n \in \mathbb{Z}$,
 then $f = 0$. -/
 theorem eq_zero_of_fourierCoeff_eq_zero
-    {f : C(AddCircle T, ℂ)} (h : ∀ n : ℤ, fourierCoeff f n = 0) : f = 0 := by
+    {f : C(AddCircle T, ℂ)} (h : ∀ n : ℤ, AddCircle.fourierCoeff f n = 0) : f = 0 := by
   have hLp : ContinuousMap.toLp (E := ℂ) 2 (AddCircle.haarAddCircle (T := T)) ℂ f = 0 :=
     eq_zero_of_fourierCoeff_eq_zero_Lp fun n => by
-      rw [fourierCoeff_toLp]
+      rw [AddCircle.fourierCoeff_toLp]
       exact h n
   have h2 : ContinuousMap.toLp (E := ℂ) 2 (AddCircle.haarAddCircle (T := T)) ℂ f =
       ContinuousMap.toLp (E := ℂ) 2 (AddCircle.haarAddCircle (T := T)) ℂ
@@ -88,19 +88,21 @@ $\hat h(n) = \int e^{-2\pi i n t / T} h(t)\,d\mu(t)$ be the $n$-th Fourier coeff
 two continuous functions $f, g : \mathbb{R}/T\mathbb{Z} \to \mathbb{C}$ satisfy
 $\hat f(n) = \hat g(n)$ for every $n \in \mathbb{Z}$, then $f = g$. -/
 theorem eq_of_fourierCoeff_eq
-    {f g : C(AddCircle T, ℂ)} (h : ∀ n : ℤ, fourierCoeff f n = fourierCoeff g n) :
+    {f g : C(AddCircle T, ℂ)}
+    (h : ∀ n : ℤ, AddCircle.fourierCoeff f n = AddCircle.fourierCoeff g n) :
     f = g := by
-  have hrepr : fourierBasis.repr
+  have hrepr : AddCircle.fourierBasis.repr
       (ContinuousMap.toLp (E := ℂ) 2 (AddCircle.haarAddCircle (T := T)) ℂ f) =
-      fourierBasis.repr
+      AddCircle.fourierBasis.repr
         (ContinuousMap.toLp (E := ℂ) 2 (AddCircle.haarAddCircle (T := T)) ℂ g) := by
     apply lp.ext
     funext n
-    rw [fourierBasis_repr, fourierBasis_repr, fourierCoeff_toLp, fourierCoeff_toLp]
+    rw [AddCircle.fourierBasis_repr, AddCircle.fourierBasis_repr,
+      AddCircle.fourierCoeff_toLp, AddCircle.fourierCoeff_toLp]
     exact h n
   have hLp : ContinuousMap.toLp (E := ℂ) 2 (AddCircle.haarAddCircle (T := T)) ℂ f =
       ContinuousMap.toLp (E := ℂ) 2 (AddCircle.haarAddCircle (T := T)) ℂ g := by
-    have h1 := congr_arg ((@fourierBasis T hT).repr.symm) hrepr
+    have h1 := congr_arg ((@AddCircle.fourierBasis T hT).repr.symm) hrepr
     rwa [LinearIsometryEquiv.symm_apply_apply, LinearIsometryEquiv.symm_apply_apply] at h1
   exact ContinuousMap.toLp_injective (AddCircle.haarAddCircle (T := T)) hLp
 
@@ -110,7 +112,7 @@ $f : \mathbb{R}/T\mathbb{Z} \to \mathbb{C}$ to its sequence of Fourier coefficie
 $(\hat f(n))_{n \in \mathbb{Z}}$, where $\hat f(n) = \int e^{-2\pi i n t / T} f(t)\,d\mu(t)$, is
 injective. -/
 theorem fourierCoeff_injective :
-    Function.Injective (fun f : C(AddCircle T, ℂ) => fun n : ℤ => fourierCoeff f n) :=
+    Function.Injective (fun f : C(AddCircle T, ℂ) => fun n : ℤ => AddCircle.fourierCoeff f n) :=
   fun _ _ h => eq_of_fourierCoeff_eq fun n => congr_fun h n
 
 /-- **Uniqueness of Fourier coefficients on an interval.** Let $a, T \in \mathbb{R}$ with
@@ -126,7 +128,7 @@ $[a, a + T]$ descend to a continuous function on $\mathbb{R}/T\mathbb{Z}$. -/
 theorem eq_zero_of_fourierCoeffOn_eq_zero {a T : ℝ} (hT : 0 < T)
     {f : ℝ → ℂ} (hf : Continuous f) (hper : f a = f (a + T))
     (h : ∀ n : ℤ,
-      fourierCoeffOn (lt_add_of_pos_right a hT) f n = 0) :
+      AddCircle.fourierCoeffOn (lt_add_of_pos_right a hT) f n = 0) :
     ∀ x ∈ Set.Icc a (a + T), f x = 0 := by
   have hFact : Fact (0 < T) := ⟨hT⟩
   let F : C(AddCircle T, ℂ) :=
@@ -135,9 +137,9 @@ theorem eq_zero_of_fourierCoeffOn_eq_zero {a T : ℝ} (hT : 0 < T)
   have hF : F = 0 := by
     apply eq_zero_of_fourierCoeff_eq_zero
     intro n
-    have hcoeff : fourierCoeff (F : AddCircle T → ℂ) n = 0 := by
+    have hcoeff : AddCircle.fourierCoeff (F : AddCircle T → ℂ) n = 0 := by
       have h1 : (F : AddCircle T → ℂ) = AddCircle.liftIoc T a f := rfl
-      rw [h1, fourierCoeff_liftIoc_eq]
+      rw [h1, AddCircle.fourierCoeff_liftIoc_eq]
       exact h n
     exact hcoeff
   intro x hx

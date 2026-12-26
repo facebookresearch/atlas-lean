@@ -277,7 +277,7 @@ lemma ons_coeff_eq_zero_of_degreeFiberCoeff
     · rw [MvPolynomial.coeff_monomial, ite_eq_left rfl]
     · intro d hd hdm
       rw [MvPolynomial.coeff_monomial, ite_eq_right]
-      exact hdm
+      exact hdm.symm
     · exact fun hnot ↦ (hnot hmT).elim
   rw [hP] at hcoeff
   simpa using hcoeff.symm

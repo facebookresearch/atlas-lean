@@ -39,7 +39,9 @@ example : [true] ∈ {w : List Bool | (w.map double).flatten ∈ ({[true, true]}
   rfl
 
 example : [false] ∉ {w : List Bool | (w.map double).flatten ∈ ({[true, true]} : Language Bool)} :=
-  by simp [double]
+  by
+    change [false, false] ≠ [true, true]
+    decide
 
 example : Language.IsContextFree
     {u : List (Bool ⊕ Bool) | projRight u ∈ ({[true]} : Language Bool)} :=

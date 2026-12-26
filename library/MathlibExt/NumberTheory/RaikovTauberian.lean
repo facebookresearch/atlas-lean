@@ -963,8 +963,6 @@ private lemma model_window_limit (G : ℂ → ℂ) {β : ℝ} (hβ : 0 < β) (K 
     simp only [Function.comp_apply, A, windowValue, he, Complex.ofReal_mul]
     field_simp [Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hu (β - 1)).ne',
       Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hu (-(j : ℝ))).ne']
-    exact mul_div_cancel_right₀ _
-      (Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hu (-(j : ℝ))).ne')
   have h₀ : 0 ∈ Finset.range ⌈β⌉₊ := Finset.mem_range.mpr (Nat.ceil_pos.mpr hβ)
   have hl := tendsto_finsetSum _ h
   simp only [Finset.sum_ite_eq', h₀, ite_true] at hl

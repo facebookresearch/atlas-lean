@@ -79,8 +79,8 @@ private theorem z_cont : Continuous z := continuous_subtype_val.comp e.continuou
 private theorem z_norm (x : A) : ‖z x‖ = 1 := Circle.norm_coe (e x)
 private theorem z_ne (x : A) : z x ≠ 0 := Circle.coe_ne_zero (e x)
 
-private theorem fourier_eq_zpow (j : ℤ) (x : A) : fourier j x = z x ^ j := by
-  rw [fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow, z, e,
+private theorem fourier_eq_zpow (j : ℤ) (x : A) : AddCircle.fourier j x = z x ^ j := by
+  rw [AddCircle.fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow, z, e,
     AddCircle.homeomorphCircle_apply]
 
 private def moment (ν : Measure A) (n : ℕ) (g : A → ℂ) : ℂ :=
@@ -113,7 +113,7 @@ private theorem continuous_integrable {ν : Measure A} [IsFiniteMeasure ν] (g :
 
 private theorem tendsto_basic {ν : Measure A}
     (h : Tendsto (fun n : ℕ => ∫ x, z x ^ n ∂ν) atTop (𝓝 0)) (j : ℤ) :
-    Tendsto (fun n : ℕ => moment ν n (fourier j)) atTop (𝓝 0) := by
+    Tendsto (fun n : ℕ => moment ν n (AddCircle.fourier j)) atTop (𝓝 0) := by
   let k (n : ℕ) := ((n : ℤ) + j).toNat
   have hk : Tendsto k atTop atTop := by
     refine tendsto_atTop.2 fun m => ?_
@@ -123,7 +123,7 @@ private theorem tendsto_basic {ν : Measure A}
   apply (h.comp hk).congr'
   filter_upwards [eventually_ge_atTop j.natAbs] with n hn
   have hj : 0 ≤ (n : ℤ) + j := by omega
-  change (∫ x, z x ^ k n ∂ν) = moment ν n (fourier j)
+  change (∫ x, z x ^ k n ∂ν) = moment ν n (AddCircle.fourier j)
   unfold moment
   congr 1
   funext x
@@ -132,7 +132,7 @@ private theorem tendsto_basic {ν : Measure A}
 
 private theorem tendsto_span {ν : Measure A} [IsFiniteMeasure ν]
     (h : Tendsto (fun n : ℕ => ∫ x, z x ^ n ∂ν) atTop (𝓝 0))
-    {g : C(A, ℂ)} (hg : g ∈ Submodule.span ℂ (range (fourier (T := 1)))) :
+    {g : C(A, ℂ)} (hg : g ∈ Submodule.span ℂ (range (AddCircle.fourier (T := 1)))) :
     Tendsto (fun n : ℕ => moment ν n g) atTop (𝓝 0) := by
   induction hg using Submodule.span_induction with
   | mem g hg =>
@@ -163,8 +163,8 @@ private theorem tendsto_weighted {ν : Measure A} [IsFiniteMeasure ν]
   let δ : ℝ := (ε / 3) / (ν.real univ + 1)
   have hm : 0 ≤ ν.real univ := ENNReal.toReal_nonneg
   have hδ : 0 < δ := by dsimp [δ]; positivity
-  have hG : G ∈ closure (↑(Submodule.span ℂ (range (fourier (T := 1)))) : Set C(A, ℂ)) := by
-    rw [← Submodule.topologicalClosure_coe, span_fourier_closure_eq_top]
+  have hG : G ∈ closure (↑(Submodule.span ℂ (range (AddCircle.fourier (T := 1)))) : Set C(A, ℂ)) := by
+    rw [← Submodule.topologicalClosure_coe, AddCircle.span_fourier_closure_eq_top]
     exact Submodule.mem_top
   obtain ⟨q, hq, hGq⟩ := Metric.mem_closure_iff.mp hG δ hδ
   have hq_lim := Metric.tendsto_nhds.mp (tendsto_span h hq) (ε / 3) (by positivity)

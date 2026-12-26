@@ -110,11 +110,11 @@ theorem binary_iff_eq_single [Finite O] (q : StdSimplex ℝ O) :
     refine ⟨x, StdSimplex.ext (Finsupp.ext fun o ↦ ?_)⟩
     rw [StdSimplex.weights_single, Finsupp.single_apply]
     split_ifs with hxo
-    · rw [← hxo, hx]
+    · exact hxo ▸ hx
     · have hsum := q.total_of_fintype
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ x), hx, add_eq_left] at hsum
       exact (Finset.sum_eq_zero_iff_of_nonneg (fun o _ ↦ q.weights_nonneg o)).1 hsum o
-        (Finset.mem_erase.2 ⟨Ne.symm hxo, Finset.mem_univ _⟩)
+        (Finset.mem_erase.2 ⟨hxo, Finset.mem_univ _⟩)
   · rintro ⟨x, rfl⟩ o
     rw [StdSimplex.weights_single, Finsupp.single_apply]
     split_ifs <;> simp

@@ -60,9 +60,11 @@ private abbrev vTwo : HeightOneSpectrum (𝓞 ℚ) :=
   Rat.HeightOneSpectrum.primesEquiv.symm ⟨2, Nat.prime_two⟩
 
 private theorem two_mem_vTwo : (2 : 𝓞 ℚ) ∈ vTwo.asIdeal := by
-  show (2 : 𝓞 ℚ) ∈ (Ideal.span {((2 : ℕ) : ℤ)}).map (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm
-  simpa using Ideal.mem_map_of_mem (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm
-    (Ideal.mem_span_singleton_self ((2 : ℕ) : ℤ))
+  let e : ℤ →+* 𝓞 ℚ := (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm.toRingHom
+  change (2 : 𝓞 ℚ) ∈ (Ideal.span {((2 : ℕ) : ℤ)}).map e
+  have h : e ((2 : ℕ) : ℤ) ∈ (Ideal.span {((2 : ℕ) : ℤ)}).map e :=
+    Ideal.mem_map_of_mem e (Ideal.mem_span_singleton_self ((2 : ℕ) : ℤ))
+  rwa [map_natCast] at h
 
 /-- Every element of the box of `ℤ` is integral at every finite place of `ℚ`. -/
 private theorem lid_mem_adicCompletionIntegers {x : ℚ ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ}

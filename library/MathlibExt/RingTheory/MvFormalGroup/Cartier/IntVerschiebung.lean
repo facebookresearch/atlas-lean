@@ -120,7 +120,6 @@ def frobPolyFam : ℕ → MvPowerSeries ℕ R := fun n => (frobPoly p R n : MvPo
 
 variable {p R}
 
-omit hp in
 @[simp] theorem xTaut_coeff (m : ℕ) : (xTaut p R).coeff m = MvPolynomial.X m := rfl
 
 @[simp] theorem frobPolyFam_apply (n : ℕ) : frobPolyFam p R n =

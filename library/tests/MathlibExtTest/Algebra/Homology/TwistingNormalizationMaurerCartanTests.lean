@@ -759,7 +759,7 @@ private instance coaugIsComonHom : IsComonHom coaug := by
   letI instActualReconstructedCoalgebra : ComonObj (reconstruction.obj coalgebraGraded) :=
     coalgebraObject.comon
   letI instReconstructedLeftInjection : IsComonHom (reconstruction.map leftInjection) :=
-    Functor.map.instIsComon_Hom reconstruction leftInjection
+    Functor.map.instIsComonHom reconstruction leftInjection
   change IsComonHom (Functor.LaxMonoidal.ε reconstruction ≫
     reconstruction.map leftInjection)
   infer_instance

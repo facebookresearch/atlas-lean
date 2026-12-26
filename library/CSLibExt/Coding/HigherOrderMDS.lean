@@ -153,7 +153,7 @@ private theorem columnSpan_genericMatrix_eq_top (T : Finset (Fin n)) (hT : T.car
     rw [← Finset.range_orderEmbOfFin T hT, ← Set.range_comp]
     rfl
   apply Submodule.eq_top_of_finrank_eq
-  rw [columnSpan, hcols, ← rank_eq_finrank_span_cols,
+  rw [columnSpan, hcols, finrank_span_range_col,
     rank_of_isUnit _ ((isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet)),
     Module.finrank_fin_fun, Fintype.card_fin]
 

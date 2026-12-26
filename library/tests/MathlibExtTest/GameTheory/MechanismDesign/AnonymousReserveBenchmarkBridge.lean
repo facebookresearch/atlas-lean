@@ -67,6 +67,7 @@ theorem joint_value : PersonalizedReserve.anonymousReserveBenchmark (Measure.pi 
         reserveReceipt (ρ : ℝ) b0 := by
     rw [← PersonalizedReserve.integral_reserveReceipt_eq ρ.2, pi_μpt, integral_dirac]
   simp_rw [he]
+  letI : Nonempty {ρ : ℝ // 0 ≤ ρ} := ⟨⟨0, le_rfl⟩⟩
   refine le_antisymm (ciSup_le fun ρ => receipt_b0_le) ?_
   refine le_trans (le_of_eq ?_) (le_ciSup ⟨2, ?_⟩ (⟨2, by norm_num⟩ : {ρ : ℝ // 0 ≤ ρ}))
   · rw [receipt_b0]; norm_num
@@ -138,6 +139,7 @@ theorem integrable_dirac' {a : Fin 2 → ℝ} {f : (Fin 2 → ℝ) → ℝ} (hf 
 
 theorem joint_benchmark_le : PersonalizedReserve.anonymousReserveBenchmark ν ≤ 1 / 2 := by
   unfold PersonalizedReserve.anonymousReserveBenchmark
+  letI : Nonempty {ρ : ℝ // 0 ≤ ρ} := ⟨⟨0, le_rfl⟩⟩
   refine ciSup_le fun ρ => ?_
   rw [← PersonalizedReserve.integral_reserveReceipt_eq ρ.2]
   have hm := measurable_reserveReceipt (n := 2) ρ.2

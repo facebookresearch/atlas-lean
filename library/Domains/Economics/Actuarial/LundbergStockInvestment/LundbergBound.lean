@@ -791,11 +791,11 @@ private theorem grid_ruin_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     congr 1
     funext j
     have hlaw := (hW.toIsPreBrownianReal.hasLaw_sub (t j.succ) (t j.castSucc)).map_eq
-    have hnd : nndist (t j.succ).1 (t j.castSucc).1 = δ := by
+    have hnd : nnDist (t j.succ).1 (t j.castSucc).1 = δ := by
       have h1 : ((t j.succ).1 : ℝ) = ((j : ℝ) + 1) * δ := by simp [t, τ]
       have h2 : ((t j.castSucc).1 : ℝ) = (j : ℝ) * δ := by simp [t, τ]
       ext
-      rw [coe_nndist, Real.dist_eq, h1, h2, show ((j : ℝ) + 1) * δ - j * δ = δ by ring,
+      rw [coe_nnDist, Real.dist_eq, h1, h2, show ((j : ℝ) + 1) * δ - j * δ = δ by ring,
         abs_of_nonneg δ.coe_nonneg]
     rw [hnd] at hlaw
     exact hlaw

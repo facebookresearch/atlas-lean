@@ -291,13 +291,13 @@ theorem tsum_max_sub_sq_le {R : ℝ} (hR : 0 ≤ R) (β : ℝ) :
   have hw2 : w ^ 2 = R := Real.sq_sqrt hR
   have hP := Real.tsum_eq_tsum_fourier_of_rpow_decay (continuous_cap w) (by norm_num : (1 : ℝ) < 2)
     (cap_isBigO hw) (fourier_cap_isBigO hw) β
-  set a : ℤ → ℂ := fun n => FourierTransform.fourier (cap w) n * fourier n (β : AddCircle (1 : ℝ))
-    with ha
+  set a : ℤ → ℂ := fun n =>
+    FourierTransform.fourier (cap w) n * AddCircle.fourier n (β : AddCircle (1 : ℝ)) with ha
   set g : ℤ → ℝ := fun n => tailBound w n + if n = 0 then 4 / 3 * w ^ 3 else 0 with hg
   have hg_sum : HasSum g (w / 3 + zeta3 / π ^ 3 + 4 / 3 * w ^ 3) :=
     hasSum_tailBound.add (hasSum_ite_eq 0 (4 / 3 * w ^ 3))
-  have hfour : ∀ n : ℤ, ‖fourier n (β : AddCircle (1 : ℝ))‖ ≤ 1 := fun n =>
-    ((fourier n).norm_coe_le_norm _).trans (fourier_norm n).le
+  have hfour : ∀ n : ℤ, ‖AddCircle.fourier n (β : AddCircle (1 : ℝ))‖ ≤ 1 := fun n =>
+    ((AddCircle.fourier n).norm_coe_le_norm _).trans (AddCircle.fourier_norm n).le
   have hag : ∀ n, ‖a n‖ ≤ g n := fun n => by
     rw [ha, norm_mul]
     calc _ ≤ ‖FourierTransform.fourier (cap w) n‖ * 1 :=

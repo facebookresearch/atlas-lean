@@ -101,6 +101,7 @@ noncomputable def meanFieldRisk {Θ X : Type*} [MeasurableSpace Θ] [MeasurableS
 private lemma memLp_of_secondMoment {A : Type*} [MeasurableSpace A]
     (m : Measure A) (f : A → ℝ) (hf : Measurable f)
     (hm : (∫⁻ a, ‖f a‖ₑ ^ 2 ∂m) < ∞) : MemLp f 2 m := by
+  rw [memLp_iff_eLpNorm_of_ne_zero (by norm_num : (2 : ENNReal) ≠ 0)]
   apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
     (by norm_num) (by simp) hf.aestronglyMeasurable).mpr
   simpa using hm

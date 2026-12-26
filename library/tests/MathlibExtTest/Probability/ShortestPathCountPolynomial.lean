@@ -61,7 +61,7 @@ private theorem fair_coeff (G : SimpleGraph Vertex) [DecidableRel G.Adj] (k : ‚Ñ
     simp only [half, ite_self, Finset.prod_const, Finset.card_univ]
   simp only [w]
   rw [‚Üê Finset.sum_filter]
-  simp [masksWith, nsmul_eq_mul]
+  simp [masksWith, nsmul_eq_mul, eq_comm]
 
 -- The five independent bits have equal-weight masks; the result differs from multiplying
 -- two marginal three-edge path probabilities, which would give 1/64 instead of 1/32.

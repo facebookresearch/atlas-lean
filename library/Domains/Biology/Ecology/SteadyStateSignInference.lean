@@ -589,7 +589,7 @@ private theorem eq_smul_of_affineIndependent {κ : Type*} [Fintype κ] {p : κ �
       have h := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
       rw [Module.finrank_fintype_fun_eq_card] at h
       have hr : Module.finrank ℝ (LinearMap.range M.mulVecLin) = Fintype.card {k // k ≠ k0} :=
-        hrank
+        (Matrix.finrank_range_mulVecLin M).trans hrank
       have hsub : Fintype.card {k // k ≠ k0} = Fintype.card κ - 1 := by
         rw [Fintype.card_subtype_compl (· = k0), Fintype.card_subtype_eq]
       omega

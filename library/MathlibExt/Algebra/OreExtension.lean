@@ -294,8 +294,10 @@ theorem smul_monomial (c : R) (k : ℕ) (a : R) :
   smul_single c k a
 
 theorem monomial_apply (k : ℕ) (a : R) (i : ℕ) :
-    (monomial k a : OreExtension R σ δ) i = if k = i then a else 0 :=
-  single_apply
+    (monomial k a : OreExtension R σ δ) i = if k = i then a else 0 := by
+  have h : (monomial k a : OreExtension R σ δ) i = if i = k then a else 0 :=
+    single_apply
+  simpa only [eq_comm (a := i) (b := k)] using h
 
 theorem one_eq_monomial : (1 : OreExtension R σ δ) = monomial 0 1 := rfl
 

@@ -34,7 +34,7 @@ private abbrev kerM (A : Mat m n) := LinearMap.ker A.mulVecLin
 private abbrev ranM (A : Mat m n) := LinearMap.range A.mulVecLin
 
 private lemma nullity (A : Mat m n) : A.rank + dim (kerM A) = n := by
-  simpa only [Matrix.rank, dim, kerM, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  simpa only [Matrix.finrank_range_mulVecLin, dim, kerM, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
     using A.mulVecLin.finrank_range_add_finrank_ker
 
 -- Rank-nullity for the restriction of A to the range of B.
@@ -47,7 +47,7 @@ private lemma restricted {k : ℕ} (A : Mat m n) (B : Mat n k) :
     rw [map_comap_eq, range_subtype]
   change (A * B).rank + finrank ℂ ↥(S ⊓ kerM A) = B.rank
   rw [← e, Submodule.finrank_map_subtype_eq]
-  change finrank ℂ (range (A * B).mulVecLin) + _ = _
+  rw [← Matrix.finrank_range_mulVecLin (A * B), ← Matrix.finrank_range_mulVecLin B]
   rw [mulVecLin_mul, LinearMap.range_comp]; exact h
 
 private lemma bounds (A C : Mat m n) (Y : Mat n n) (hy : Y.IsHermitian) (ay : A * Y = C) :

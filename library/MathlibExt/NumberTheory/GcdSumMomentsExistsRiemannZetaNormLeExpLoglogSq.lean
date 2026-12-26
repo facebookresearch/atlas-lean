@@ -845,7 +845,7 @@ public theorem exists_riemannZeta_norm_le_exp_loglog_sq :
       have hsq' := mul_le_mul_of_nonneg_right hlog2 (by positivity : 0 ≤ Real.log (Real.log U))
       nlinarith only [hsq, hsq', mul_nonneg hmlog (sub_nonneg.mpr hsq)]
     have he' := Real.exp_le_exp.mpr he
-    have hpow := Real.exp_nat_mul (Real.log (Real.log U)) 3
+    have hpow := Real.exp_natCast_mul 3 (Real.log (Real.log U))
     rw [Real.exp_log hl0] at hpow
     norm_num at hpow
     rwa [Real.exp_add, Real.exp_log hM0, hpow] at he'

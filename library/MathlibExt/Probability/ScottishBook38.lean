@@ -349,7 +349,7 @@ open MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted
 
 -- Every fixed-point-free finite endofunction agrees with a cyclic permutation on its support.
 private lemma exists_cycle {n : ℕ} (hn : 0 < n) (f : Fin n → Fin n) (hf : ∀ i, f i ≠ i) :
-    ∃ σ : Equiv.Perm (Fin n), σ.IsCycle ∧ ∀ i ∈ σ.support, σ i = f i := by
+    ∃ σ : Equiv.Perm (Fin n), σ.IsCycle ∧ ∀ i ∈ σ.supportFinset, σ i = f i := by
   classical
   let a : Fin n := ⟨0, hn⟩
   obtain ⟨u, v, huv, he⟩ := Set.finite_univ.exists_lt_map_eq_of_forall_mem
@@ -367,12 +367,12 @@ private lemma exists_cycle {n : ℕ} (hn : 0 < n) (f : Fin n → Fin n) (hf : �
   have hys := support_cycleOf_le τ x hy
   have hyp : y ∈ periodicPts f := by
     by_contra h
-    exact (mem_support.mp hys) (ofSubtype_apply_of_not_mem _ h)
-  exact (((mem_support_cycleOf_iff' htx).mp hy).cycleOf_apply).trans (ht y hyp)
+    exact (mem_supportFinset_iff.mp hys) (ofSubtype_apply_of_not_mem _ h)
+  exact (((mem_supportFinset_cycleOf_iff' htx).mp hy).cycleOf_apply).trans (ht y hyp)
 
 private noncomputable def cycleAssignments {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     Finset (Fin n → Finset (Fin n)) :=
-  (acyclicMaps univ σ.support).image fun g i => {if i ∈ σ.support then σ i else g i}
+  (acyclicMaps univ σ.supportFinset).image fun g i => {if i ∈ σ.supportFinset then σ i else g i}
 
 private lemma one_cycle_cover {n : ℕ} (hn : 0 < n) {c : Fin n → Finset (Fin n)}
     (hc : c ∈ connected 1 n) :
@@ -383,7 +383,7 @@ private lemma one_cycle_cover {n : ℕ} (hn : 0 < n) {c : Fin n → Finset (Fin 
   choose f hf using fun i => card_eq_one.mp (ha i).1
   have hfix (i) : f i ≠ i := by simpa [hf i, eq_comm] using (ha i).2
   obtain ⟨σ, hσ, hsf⟩ := exists_cycle hn f hfix
-  let S := σ.support
+  let S := σ.supportFinset
   let hits (i : Fin n) := ∃ m : ℕ, f^[m] i ∈ S
   have forward (i) (hi : i ∈ S) : f i ∈ S := by
     rw [← hsf i hi]
@@ -395,7 +395,7 @@ private lemma one_cycle_cover {n : ℕ} (hn : 0 < n) {c : Fin n → Finset (Fin 
       · exact ⟨m, hm⟩
     · rintro ⟨m, hm⟩
       exact ⟨m + 1, hm⟩
-  obtain ⟨r, hr⟩ := card_pos.mp (by have := hσ.two_le_card_support; omega : 0 < σ.support.card)
+  obtain ⟨r, hr⟩ := card_pos.mp (by have := hσ.two_le_card_support; omega : 0 < σ.supportFinset.card)
   have allHit (i) : hits i := by
     apply (invariant_of_reachable hits (fun x y h => ?_) (hconn r i)).mp ⟨0, hr⟩
     have : y = f x := by simpa [hf x] using h
@@ -428,8 +428,8 @@ private lemma one_count {n : ℕ} (hn : 0 < n) :
   have h := card_cover (connected 1 n) (Icc 2 n) B cycleAssignments (by
     intro c hc
     obtain ⟨σ, hσ, hsc⟩ := one_cycle_cover hn hc
-    have hs : σ.support.card ≤ n := by simpa using card_le_univ σ.support
-    exact ⟨σ.support.card, mem_Icc.mpr ⟨hσ.two_le_card_support, hs⟩, σ,
+    have hs : σ.supportFinset.card ≤ n := by simpa using card_le_univ σ.supportFinset
+    exact ⟨σ.supportFinset.card, mem_Icc.mpr ⟨hσ.two_le_card_support, hs⟩, σ,
       mem_filter.mpr ⟨mem_univ _, hσ.cycleType⟩, hsc⟩)
   refine (Nat.mul_le_mul_right n h).trans ?_
   rw [sum_mul]
@@ -441,12 +441,12 @@ private lemma one_count {n : ℕ} (hn : 0 < n) :
     _ ≤ ∑ _σ ∈ B j, j * n ^ (n - j) := by
       apply sum_le_sum
       intro σ hσ
-      have hs : σ.support.card = j := by
+      have hs : σ.supportFinset.card = j := by
         rw [← sum_cycleType, (mem_filter.mp hσ).2]
         simp
       calc
-        _ ≤ (acyclicMaps univ σ.support).card * n := Nat.mul_le_mul_right n card_image_le
-        _ = _ := by simpa [hs] using card_acyclicMaps_mul (subset_univ σ.support)
+        _ ≤ (acyclicMaps univ σ.supportFinset).card * n := Nat.mul_le_mul_right n card_image_le
+        _ = _ := by simpa [hs] using card_acyclicMaps_mul (subset_univ σ.supportFinset)
     _ = _ := by
       have hB : (B j).card = (j - 1).factorial * n.choose j := by
         simpa [B] using card_of_cycleType_singleton (α := Fin n) hj₂ (by simpa using hjn)

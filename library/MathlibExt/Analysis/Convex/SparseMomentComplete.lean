@@ -11,6 +11,7 @@ module
 public import Mathlib.Geometry.Convex.Cone.Face.Lattice
 public import Mathlib.Geometry.Convex.Cone.Simplicial
 public import MathlibExt.Analysis.Convex.SparseMomentSDP
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.FieldDivision

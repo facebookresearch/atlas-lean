@@ -64,8 +64,7 @@ private theorem indifference {n : ℕ} [NeZero n] (i a b : Fin n) :
   by_cases eq : j = i
   · subst j; simp only [Function.update_self, StdSimplex.weights_single, hlabel]
     have h : e (s i) = b ↔ s i = a := by rw [← show e a = b by simp [e], e.injective.eq_iff]
-    have rev : b = e (s i) ↔ a = s i := eq_comm.trans (h.trans eq_comm)
-    simp only [Finsupp.single_apply, rev]
+    simp only [Finsupp.single_apply, h]
   · simp [Function.update_of_ne eq, weight]
 
 /-- **Uniform independent play is a totally mixed equilibrium and the optimum is one.**

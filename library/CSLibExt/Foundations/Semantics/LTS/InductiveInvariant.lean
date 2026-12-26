@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Foundations.Semantics.LTS.Basic
+public import Mathlib.Order.Bounds.Defs
 
 /-! # Safety by inductive invariants -/
 

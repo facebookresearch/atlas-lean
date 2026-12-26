@@ -144,7 +144,7 @@ def smashMap {X Y X' Y' : PointedSpaces (k := k)} (a : X ⟶ X') (b : Y ⟶ Y') 
     (pushout.map (wedgeToProduct X Y) (isTerminalTensorUnit.from (wedge X Y))
       (wedgeToProduct X' Y') (isTerminalTensorUnit.from (wedge X' Y'))
       (prod.map a.right b.right) (𝟙 _) (wedgeMap a b)
-      (wedgeMap_toProduct a b) (isTerminalTensorUnit.hom_ext _ _))
+      (wedgeMap_toProduct a b).symm (isTerminalTensorUnit.hom_ext _ _))
     (by simp [smash, pushout.map])
 
 /-- The source diagonal followed by the actual smash quotient. -/

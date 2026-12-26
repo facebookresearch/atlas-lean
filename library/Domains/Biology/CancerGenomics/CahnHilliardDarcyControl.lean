@@ -228,7 +228,8 @@ theorem meanConstraint_of_mem_enlarged {φ₀ : E 2 → ℝ} {r₁ δ₀ : ℝ} 
     (hR : R ∈ enlargedControls M φ₀ r₁ δ₀) : M.MeanConstraint φ₀ R δ₀ := by
   obtain ⟨-, -, -, hL1⟩ := hR
   have hint : Integrable (Function.uncurry R) (volume.restrict M.Q) :=
-    memLp_one_iff_integrable.1 (hL1.trans_le le_top)
+    memLp_one_iff_integrable.1 ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2
+      (hL1.trans ENNReal.ofReal_lt_top))
   intro t ht
   have hb := abs_integral_spatialMean_le M hint ht
   have hΩ := ENNReal.toReal_pos M.Ω.volume_carrier_pos.ne' M.Ω.volume_carrier_lt_top.ne
@@ -260,7 +261,8 @@ theorem meanConstraint_of_mem_admissible {φ₀ : E 2 → ℝ} {r₁ δ₀ : ℝ
     (hR : R ∈ admissibleControls M φ₀ r₁ δ₀ Rmin Rmax) : M.MeanConstraint φ₀ R (2 * δ₀) := by
   obtain ⟨-, -, -, hL1, -⟩ := hR
   have hint : Integrable (Function.uncurry R) (volume.restrict M.Q) :=
-    memLp_one_iff_integrable.1 (hL1.trans_lt ENNReal.ofReal_lt_top)
+    memLp_one_iff_integrable.1 ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2
+      (hL1.trans_lt ENNReal.ofReal_lt_top))
   intro t ht
   have hb := abs_integral_spatialMean_le M hint ht
   have hΩ := ENNReal.toReal_pos M.Ω.volume_carrier_pos.ne' M.Ω.volume_carrier_lt_top.ne

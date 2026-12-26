@@ -15,6 +15,7 @@ import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
 import Mathlib.RingTheory.Norm.Transitivity
 import Mathlib.RingTheory.SimpleRing.Matrix
 import Mathlib.RingTheory.ZMod.UnitsCyclic
+import Mathlib.RingTheory.TwoSidedIdeal.Kernel
 
 /-!
 # Rational group algebras of split metacyclic `p`-groups
@@ -1016,8 +1017,7 @@ private lemma automorphism_restrict_fixed {K : Type*} [Field K] [Algebra ℚ K]
     (F : IntermediateField ℚ K) (σ : K ≃ₐ[ℚ] K)
     (h : ∀ x : F, σ x = x) :
     ∃ τ : K ≃ₐ[F] K, ∀ x, τ x = σ x := by
-  refine ⟨{ σ.toRingEquiv with commutes' := ?_ }, fun _ ↦ rfl⟩
-  exact h
+  exact ⟨AlgEquiv.ofCommutes σ.toRingEquiv h, fun _ ↦ rfl⟩
 
 private lemma fixed_adjoin_of_fixed {K : Type*} [Field K] [Algebra ℚ K]
     (σ : K ≃ₐ[ℚ] K) (z : K) (hz : σ z = z) :
@@ -2215,7 +2215,7 @@ private def piSigma {F : Type*} [CommSemiring F] {ι : Type*} {J : ι → Type*}
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 private def functionCongr {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A]
     {ι κ : Type*} (e : ι ≃ κ) : (ι → A) ≃ₐ[F] (κ → A) where
@@ -2225,7 +2225,7 @@ private def functionCongr {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F
   right_inv f := by funext i; simp
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 private def piReindex {F : Type*} [CommSemiring F] {ι κ : Type*}
     {A : ι → Type*} {B : κ → Type*}
@@ -2251,7 +2251,7 @@ private def piRangeSplit {F : Type*} [CommSemiring F] (A : ℕ → Type*)
     · funext i; simp only [show ¬i.val ≤ k by have := i.prop; omega, dite_false]
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 private lemma pi_empty_equiv {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A]
     {ι : Type*} [IsEmpty ι] {B : ι → Type*} [∀ i, Semiring (B i)] [∀ i, Algebra F (B i)] :
@@ -2262,7 +2262,7 @@ private lemma pi_empty_equiv {F A : Type*} [CommSemiring F] [Semiring A] [Algebr
             right_inv := fun _ ↦ rfl
             map_mul' := fun _ _ ↦ rfl
             map_add' := fun _ _ ↦ rfl
-            commutes' := fun _ ↦ rfl }⟩
+            map_smul' := fun _ _ ↦ rfl }⟩
   intro a
   apply Prod.ext
   · rfl
@@ -2440,7 +2440,7 @@ private def matrixOne (F : Type*) [Field F] [Algebra ℚ F] :
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_mul' x y := by simp [Matrix.mul_apply]
-  commutes' x := by simp [Matrix.algebraMap_eq_diagonal]
+  map_smul' _ _ := rfl
 
 private def rationalCyclotomic : CyclotomicField 1 ℚ ≃ₐ[ℚ] ℚ := by
   letI : IsCyclotomicExtension {1} ℚ ℚ :=
@@ -2461,7 +2461,7 @@ private def singletonRangeAlgEquiv {F A : Type*} [CommSemiring F] [Semiring A] [
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 private def finOneAlgEquiv {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A] :
     (Fin 1 → A) ≃ₐ[F] A where
@@ -2471,7 +2471,7 @@ private def finOneAlgEquiv {F A : Type*} [CommSemiring F] [Semiring A] [Algebra 
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 private abbrev LinearAlgebra (p h m : ℕ) :=
   (i : LinearIndex p h m) → Matrix (Fin 1) (Fin 1) (CyclotomicField (p ^ linearLevel i) ℚ)
@@ -2535,7 +2535,7 @@ private def shell_split (p H M d : ℕ) : ShellAlgebra p H M d ≃ₐ[ℚ]
   right_inv f := rfl
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 private lemma shell_short (p H M d : ℕ) (hMH : M ≤ H) :
     Nonempty (ShellAlgebra p H M d ≃ₐ[ℚ]
@@ -2575,7 +2575,7 @@ private def piProd {F : Type*} [CommSemiring F] {ι : Type*} (A B : ι → Type 
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 private def prodAssoc {F A B C : Type*} [CommSemiring F] [Semiring A] [Semiring B] [Semiring C]
     [Algebra F A] [Algebra F B] [Algebra F C] : ((A × B) × C) ≃ₐ[F] A × (B × C) where
@@ -2585,7 +2585,7 @@ private def prodAssoc {F A B C : Type*} [CommSemiring F] [Semiring A] [Semiring 
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 private def total_split (p h m s : ℕ) : TotalAlgebra p h m s ≃ₐ[ℚ]
     LinearAlgebra p h m × ((t : Range 1 s) → ShellAlgebra p h (m - t.val) (p ^ t.val)) where
@@ -2597,7 +2597,7 @@ private def total_split (p h m s : ℕ) : TotalAlgebra p h m s ≃ₐ[ℚ]
   right_inv f := rfl
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 private lemma nonlinear_short (p h m l u : ℕ) (hb : ∀ t : Range l u, m - t.val ≤ h) :
     Nonempty (((t : Range l u) → ShellAlgebra p h (m - t.val) (p ^ t.val)) ≃ₐ[ℚ]
@@ -2613,9 +2613,9 @@ private lemma nonlinear_long (p h m l u : ℕ) (hp : p.Prime) (hh : 1 ≤ h)
       ((t : Set.Icc l u) → (i : Set.Icc (h + 1) (m - t.1)) →
         Fin (p ^ h - p ^ (h - 1)) →
           Matrix (Fin (p ^ t.1)) (Fin (p ^ t.1)) (CyclotomicField (p ^ i.1) ℚ))) := by
-  refine ⟨(AlgEquiv.piCongrRight (fun t ↦
-    (shell_long p h (m - t.val) (p ^ t.val) hp hh (hb t)).some)).trans ?_⟩
-  exact piProd _ _
+  let e := AlgEquiv.piCongrRight (fun t : Range l u ↦
+    (shell_long p h (m - t.val) (p ^ t.val) hp hh (hb t)).some)
+  exact ⟨e.trans (piProd _ _)⟩
 
 private def appendTriple {F A B C D : Type*} [CommSemiring F] [Semiring A] [Semiring B]
     [Semiring C] [Semiring D] [Algebra F A] [Algebra F B] [Algebra F C] [Algebra F D] :

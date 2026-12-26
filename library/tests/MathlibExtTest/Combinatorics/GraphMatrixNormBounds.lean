@@ -9,6 +9,7 @@ module
 
 import MathlibExt.Combinatorics.GraphMatrixNormBounds
 import Mathlib.Combinatorics.SimpleGraph.Hasse
+import Mathlib.Data.Fintype.CardEmbedding
 
 /-! # Graph matrices of an edge, a path and an isolated vertex
 
@@ -57,7 +58,7 @@ private theorem graphMatrix_edge (n : ℕ) (G : SimpleGraph (Fin n)) (I J : Fin 
       · rfl
       · intro e he hne
         induction e using Sym2.ind with
-        | h a b => fin_cases a <;> fin_cases b <;> simp_all [Sym2.eq_swap]
+        | mk a b => fin_cases a <;> fin_cases b <;> simp_all [Sym2.eq_swap]
     · intro σ _ hσ
       refine ite_eq_right fun ⟨h0, h1⟩ ↦ hσ (Function.Embedding.ext fun a ↦ ?_)
       fin_cases a

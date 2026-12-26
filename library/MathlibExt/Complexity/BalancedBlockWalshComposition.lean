@@ -46,13 +46,16 @@ theorem balanced_block_walsh_composition {m n : ℕ} (f : BoolCube m → ℝ)
     dsimp only [term]; by_cases e : i∈S
     · simp only [ite_eq_left e]; exact (boolFourierCoeff_eq_expect ..).symm
     · simp only [ite_eq_right e,one_mul]; rw [expect_eq_sum_div_two_pow,sum_cubeChi_eq_ite]
-      split_ifs <;> simp
+      by_cases hT : T i = ∅ <;> simp [hT]
   have zero i : c i ∅=0 := (expect_eq_boolFourierCoeff_empty _).symm.trans (balanced i)
   have row S : (∏ i,𝔼 y,term S i y)=if S=active T then ∏ i∈S,c i (T i) else 0 := by
     simp_rw [cond]; split_ifs with e
     · subst S; rw [←Fintype.prod_ite_mem (active T) (fun i => c i (T i))]
       apply prod_congr rfl; intro i _
-      by_cases h : T i=∅ <;> simp [active,h]
+      by_cases h : T i = ∅
+      · simp [active, h]
+      · have hn := Finset.nonempty_iff_ne_empty.mpr h
+        simp [active, hn]
     · obtain ⟨i,mis⟩ : ∃ i,¬(i∈S ↔ i∈active T) := by by_contra! h; exact e (ext h)
       apply prod_eq_zero (mem_univ i); by_cases l : i∈S <;> by_cases r : T i=∅ <;> simp_all [active]
   have value : H T=boolFourierCoeff m f (active T)*(∏ i∈active T,c i (T i)) := by

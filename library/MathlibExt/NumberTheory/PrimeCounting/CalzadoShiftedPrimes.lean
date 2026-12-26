@@ -20,6 +20,7 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.Primorial
 import MathlibExt.NumberTheory.PrimeCounting.PrimeReciprocalBounds
 import MathlibExt.NumberTheory.SelbergLambdaSquaredBound
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Sifting shifted primes in a progression

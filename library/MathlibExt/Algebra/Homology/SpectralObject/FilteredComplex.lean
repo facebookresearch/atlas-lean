@@ -50,8 +50,8 @@ this transport for the image of a diagram composite. -/
 def cokernelTriangleSequence {A B D : C} (f : A ⟶ B) (g : B ⟶ D) (h : A ⟶ D)
     (w : f ≫ g = h) : ShortComplex C :=
   ShortComplex.mk
-    (cokernel.map f h (𝟙 A) g (by simpa only [Category.id_comp] using w))
-    (cokernel.map h g f (𝟙 D) (by simpa only [Category.comp_id] using w.symm)) (by
+    (cokernel.map f h (𝟙 A) g (by simpa only [Category.id_comp] using w.symm))
+    (cokernel.map h g f (𝟙 D) (by simpa only [Category.comp_id] using w)) (by
       apply (cancel_epi (cokernel.π f)).1
       simp only [Category.assoc, cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc,
         Category.id_comp, cokernel.condition, comp_zero])
@@ -82,7 +82,7 @@ def intervalQuotientFunctor (F : ι ⥤ C) : ComposableArrows ι 1 ⥤ C where
       have h : S.hom ≫ ComposableArrows.app' φ 1 =
           ComposableArrows.app' φ 0 ≫ T.hom :=
         ComposableArrows.naturality' φ 0 1
-      exact (F.map_comp _ _).symm.trans ((F.congr_map h).trans (F.map_comp _ _)))
+      exact (F.map_comp _ _).symm.trans ((F.congr_map h.symm).trans (F.map_comp _ _)))
   map_id S := by
     apply (cancel_epi (cokernel.π (F.map S.hom))).1
     simp only [ComposableArrows.app', NatTrans.id_app, cokernel.map,

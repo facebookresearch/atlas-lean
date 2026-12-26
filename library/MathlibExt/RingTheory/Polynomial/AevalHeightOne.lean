@@ -101,4 +101,12 @@ public theorem Polynomial.aeval_notMem_of_height_eq_one_of_map_residue_ne_zero
     exact ne_bot_of_gt hQ'Q₀
   have h1 : Q.height ≤ ((1 : ℕ) : ℕ∞) := by rw [hQ]; exact_mod_cast le_rfl
   have hlt' := (Ideal.height_le_iff.mp h1) Q₀ hQ₀p hQ₀Q
-  exact hQ₀ne (ENat.lt_one_iff_eq_zero.mp (by exact_mod_cast hlt'))
+  suffices hzero : ∀ a : ℕ∞, a < 1 → a = 0 from hQ₀ne (hzero _ (by exact_mod_cast hlt'))
+  intro a
+  induction a using ENat.recTopCoe with
+  | top => intro ha; exact (not_top_lt ha).elim
+  | coe n =>
+    intro hn
+    have h : n < 1 := by exact_mod_cast hn
+    have hz : n = 0 := by omega
+    simp [hz]

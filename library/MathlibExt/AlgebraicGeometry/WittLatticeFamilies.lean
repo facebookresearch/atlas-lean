@@ -9,6 +9,7 @@ module
 
 public import Mathlib.RingTheory.WittVector.Basic
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
+public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 public import MathlibExt.LinearAlgebra.LocalizedLattices
 public import MathlibExt.AlgebraicGeometry.ProjectiveLineSystems
@@ -117,7 +118,7 @@ def testMap {R S : PerfectAlgebra p} (f : R ⟶ S) :
 /-- The actual perfect bounded scheme and its separate projective deperfection. -/
 structure Representation where
   ordinaryModel : Over (Spec (.of (ZMod p)))
-  projective : ProjectiveSpace.IsProjective ordinaryModel
+  projective : ProjectiveSpace.IsProjective (k := ZMod p) ordinaryModel
   [finitePresentation : LocallyOfFinitePresentation ordinaryModel.hom]
   perfection : PerfectSchemeModels.PerfectionModel p ordinaryModel
   points : ∀ R : PerfectAlgebra p,

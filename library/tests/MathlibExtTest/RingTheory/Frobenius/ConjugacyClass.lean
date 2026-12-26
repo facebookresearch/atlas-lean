@@ -56,8 +56,8 @@ example (Q Q' : Ideal S) [Q.IsPrime] [Finite (S ⧸ Q)] [Algebra.IsUnramifiedAt 
 example {T : Type*} [CommRing T] [Algebra R T] [IsDomain T] [IsNoetherianRing T]
     [Finite (T ≃ₐ[R] T)] [Algebra.IsInvariant R T (T ≃ₐ[R] T)]
     (Q : Ideal S) [Q.IsPrime] (ι : T →ₐ[R] S)
-    [Finite (T ⧸ Q.comap ι)] [Algebra.IsUnramifiedAt R (Q.comap ι)]
+    [Finite (T ⧸ Q.comap ι.toRingHom)] [Algebra.IsUnramifiedAt R (Q.comap ι.toRingHom)]
     (σ : G) (τ : T ≃ₐ[R] T) (hcompat : ∀ x : T, ι (τ x) = σ • ι x)
     (hσ : IsArithFrobAt R σ Q) :
-    τ ∈ (arithFrobConjClass (R := R) (G := T ≃ₐ[R] T) (Q.comap ι)).carrier :=
+    τ ∈ (arithFrobConjClass (R := R) (G := T ≃ₐ[R] T) (Q.comap ι.toRingHom)).carrier :=
   IsArithFrobAt.restrict_mem_arithFrobConjClass Q ι σ τ hcompat hσ

@@ -102,13 +102,13 @@ private theorem game_iff (hn : 2 ≤ n) (π : Equiv.Perm (Fin n)) :
     change permWordleGuess S π 1 = _ at h₂
     have hlt := hcard.mpr ⟨k, (congrFun h₂ k).symm.trans hk⟩
     refine ⟨hd, hlt, ?_, Equiv.coe_inj.mp ((third_guess π hd hlt).symm.trans h₃)⟩
-    have hs : misses π = Equiv.Perm.support ((finRotate n).symm * π) := by
+    have hs : misses π = Equiv.Perm.supportFinset ((finRotate n).symm * π) := by
       ext i
-      simp only [misses, mem_filter, mem_univ, true_and, Equiv.Perm.mem_support,
+      simp only [misses, mem_filter, mem_univ, true_and, Equiv.Perm.mem_supportFinset_iff,
         Equiv.Perm.mul_apply, ne_eq]
       rw [(finRotate n).symm_apply_eq, eq_comm]
     rw [hs]
-    apply Equiv.Perm.two_le_card_support_of_ne_one
+    apply Equiv.Perm.two_le_card_supportFinset_of_ne_one
     intro he
     apply hearly 1 (by decide)
     rw [h₂]

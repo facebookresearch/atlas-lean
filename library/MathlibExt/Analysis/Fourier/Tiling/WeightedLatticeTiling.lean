@@ -197,7 +197,7 @@ private lemma latticeProjection_continuous {d : ℕ} (b : Basis (Fin d) ℝ (Fin
 private instance latticeQuotientCompact {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ)) :
     CompactSpace (LatticeQuotient b) := by
   rw [← isCompact_univ_iff]
-  have hi : latticeProjection b '' parallelepiped b = Set.univ := by
+  have hi : latticeProjection b '' parallelepiped ℝ b = Set.univ := by
     apply Set.eq_univ_of_forall
     intro q
     obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective q
@@ -430,7 +430,8 @@ private lemma latticeFourierAlgebra_separates {d : ℕ} (b : Basis (Fin d) ℝ (
   refine ⟨_, ⟨latticeMonomial b (Pi.single i 1), Algebra.subset_adjoin ⟨_, rfl⟩, rfl⟩, ?_⟩
   change UnitAddTorus.mFourier (Pi.single i 1) (latticeCoordinates b x) ≠
     UnitAddTorus.mFourier (Pi.single i 1) (latticeCoordinates b y)
-  rw [UnitAddTorus.mFourier_single, UnitAddTorus.mFourier_single, fourier_one, fourier_one]
+  rw [UnitAddTorus.mFourier_single, UnitAddTorus.mFourier_single,
+    AddCircle.fourier_one, AddCircle.fourier_one]
   intro he
   exact hi (AddCircle.injective_toCircle one_ne_zero (Subtype.coe_injective he))
 
@@ -1006,12 +1007,13 @@ private lemma lifted_character_nontrivial {d : ℕ} (b : Basis (Fin d) ℝ (Fin 
   let r : ℝ := 1 / 2 / (a k : ℝ)
   let x := b.equivFun.symm (Pi.single k r)
   have he : latticeMonomial b a (latticeProjection b x) = -1 := by
-    change (∏ l : Fin d, fourier (a l) (coordinateProjection b x l)) = -1
+    change (∏ l : Fin d, AddCircle.fourier (a l) (coordinateProjection b x l)) = -1
     rw [Finset.prod_eq_single k]
-    · have h := fourier_add_half_inv_index hk (T := (1 : ℝ)) zero_lt_one (0 : UnitAddCircle)
+    · have h := AddCircle.fourier_add_half_inv_index hk (T := (1 : ℝ)) zero_lt_one
+        (0 : UnitAddCircle)
       simpa [x, r, coordinateProjection] using h
     · intro l _ hl
-      simp [coordinateProjection, x, hl]
+      simp [coordinateProjection, x, hl, AddCircle.fourier_eval_zero]
     · simp
   refine ⟨x, ?_⟩
   intro h

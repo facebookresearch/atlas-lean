@@ -27,7 +27,7 @@ example (n : ℕ) (I : Ideal (MvPolynomial (Fin n) ℂ)) :
 
 example (n : ℕ) (a : Fin n → ℂ) :
     (MvPolynomial.vanishingIdeal ℂ {a} : Ideal (MvPolynomial (Fin n) ℂ)) =
-      RingHom.ker (MvPolynomial.aeval a : MvPolynomial (Fin n) ℂ →ₐ[ℂ] ℂ) := by
+      RingHom.ker (MvPolynomial.aeval a : MvPolynomial (Fin n) ℂ →ₐ[ℂ] ℂ).toRingHom := by
   ext p
   exact MvPolynomial.mem_vanishingIdeal_singleton_iff a p
 

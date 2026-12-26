@@ -19,6 +19,7 @@ import Mathlib.Algebra.Algebra.Hom.Rat
 import Mathlib.RingTheory.Polynomial.Eisenstein.Basic
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 
 /-!
 # The eighth root of two in its simple field and its splitting field

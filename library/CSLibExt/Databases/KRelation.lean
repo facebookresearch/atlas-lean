@@ -149,6 +149,9 @@ tuple. In particular, several different source tuples can contribute to the same
 theorem project_apply (h : T ⊆ S) (r : KRelation D K S) (t : Rows(D, T)) :
     (positiveAlgebra A D K).project h r t = ∑ u ∈ r.support with onSubheading h u = t, r u := by
   simp [positiveAlgebra, Finsupp.mapDomain_apply, Finsupp.sum, Finsupp.single_apply, Finset.sum_ite]
+  refine Finset.sum_congr ?_ (fun _ _ => rfl)
+  ext u
+  simp only [Finset.mem_filter, eq_comm]
 
 open scoped Classical in
 /-- Selection retains a tuple’s coefficient if its predicate holds and gives zero otherwise,

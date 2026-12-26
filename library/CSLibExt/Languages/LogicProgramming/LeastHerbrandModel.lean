@@ -9,6 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Set.BooleanAlgebra
+public import Mathlib.Order.OmegaCompletePartialOrder
+public import Mathlib.Order.CompletePartialOrder
+import Mathlib.Order.FixedPoints.Kleene
 import Mathlib.Data.Set.Finite.Lattice
 
 /-!

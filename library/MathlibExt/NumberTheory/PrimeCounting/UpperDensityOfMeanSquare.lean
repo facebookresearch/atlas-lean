@@ -98,8 +98,11 @@ theorem upperDensityLE_of_meanSquare {ι : Type*} [Fintype ι] (N : ℕ) (b : ι
       simp only [fX, gj, Set.indicator_of_mem hn, Set.indicator_of_mem hn', ← Finset.sum_mul]
       exact mul_le_mul_of_nonneg_right hn.2.2.le (hnn n)
     · simp only [fX, Set.indicator_of_notMem hn, mul_zero]
-      exact Finset.sum_nonneg fun j _ ↦ Set.indicator_nonneg
-        (fun n _ ↦ mul_nonneg (hb j n) (hnn n)) n
+      refine Finset.sum_nonneg fun j _ => ?_
+      by_cases hN : n ∈ ({p : ℕ | p.Prime ∧ ¬p ∣ N} : Set ℕ)
+      · simp only [gj, Set.indicator_of_mem hN]
+        exact mul_nonneg (hb j n) (hnn n)
+      · simp only [gj, Set.indicator_of_notMem hN, le_refl]
   have hnum : c * ∑' p : {p : ℕ // p.Prime ∧ p ∈ X}, ((p : ℕ) : ℝ) ^ (-s) ≤ r * L + D := by
     have h1 : ∑' p : {p : ℕ // p.Prime ∧ p ∈ X}, ((p : ℕ) : ℝ) ^ (-s) = ∑' n, fX n :=
       tsum_subtype ({p : ℕ | p.Prime ∧ p ∈ X} : Set ℕ) (fun n : ℕ ↦ (n : ℝ) ^ (-s))

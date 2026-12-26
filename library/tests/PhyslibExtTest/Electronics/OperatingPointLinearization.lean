@@ -112,7 +112,7 @@ example : |smallSignalRemainder (fun v : Fin 1 → ℝ => (v 0) ^ 2) 0
             = ⇑(((2 : ℝ) • P).smulRight P) := by
           funext u
           simp [ContinuousLinearMap.smulRight_apply,
-            ContinuousLinearMap.smul_apply, Pi.smul_apply, hPdef]
+            FunLike.coe_smul, Pi.smul_apply, hPdef]
         rw [hfun2]
         exact ContinuousLinearMap.hasFDerivAt _
       have hcong : fderiv ℝ (fderiv ℝ (fun v : Fin 1 → ℝ => (v 0) ^ 2)) y

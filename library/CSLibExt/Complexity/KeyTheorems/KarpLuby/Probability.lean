@@ -25,6 +25,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Ring.Abs
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Karp-Luby: accuracy of the estimator

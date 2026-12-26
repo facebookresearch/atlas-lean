@@ -59,20 +59,17 @@ private lemma norm_primary_pair (t : ℤ) (n : ℕ) (hn : 1 - t + t ^ 2 = (n : �
   let σ : E ≃ₐ[ℚ] E := (IsCyclotomicExtension.autEquivPow E
     (Polynomial.cyclotomic.irreducible_rat (n := 3) (by decide))).symm (-1)
   have hσ : σ (η : E) = (η : E) ^ 2 := by
-    have h := (IsCyclotomicExtension.zeta_spec 3 ℚ E).pow_eq_one
     change σ (IsCyclotomicExtension.zeta 3 ℚ E) = _
-    rw [IsCyclotomicExtension.autEquivPow_apply_of_pow_eq_one E
-      (Polynomial.cyclotomic.irreducible_rat (by decide)) _ h]
-    dsimp only [σ]
-    rw [MulEquiv.apply_symm_apply]
-    rfl
+    exact (IsCyclotomicExtension.autEquivPow_symm_apply_zeta E
+      (Polynomial.cyclotomic.irreducible_rat (n := 3) (by decide)) (-1)).trans (by rfl)
   let a : 𝓞 E := 1 + (t : 𝓞 E) * η
   let b : 𝓞 E := 1 + (t : 𝓞 E) * η ^ 2
   have hab : σ (a : E) = (b : E) := by
     simp only [a, b, map_add, map_one, map_mul, map_intCast, map_pow, hσ]
   have hnorm : Algebra.norm ℤ b = Algebra.norm ℤ a := by
     apply (Int.cast_injective (α := ℚ))
-    rw [Algebra.coe_norm_int, Algebra.coe_norm_int, ← hab, Algebra.norm_eq_of_algEquiv]
+    rw [Algebra.coe_norm_int, Algebra.coe_norm_int, ← hab]
+    exact Algebra.norm_eq_of_algEquiv σ (a : E)
   have hprod : a * b = (n : 𝓞 E) := by
     have hc := congrArg (fun x : ℤ ↦ (x : 𝓞 E)) hn
     push_cast at hc

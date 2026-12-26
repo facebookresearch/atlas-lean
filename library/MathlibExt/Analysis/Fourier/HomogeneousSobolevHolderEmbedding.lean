@@ -100,8 +100,9 @@ private lemma memLp_weighted {s : ℝ} (hs : 0 ≤ s) (hs' : s ≤ 1) (g : Schwa
     MemLp (fun ξ : ℝ ↦ ‖ξ‖ ^ s * ‖g ξ‖) 2 := by
   have hlin : MemLp (fun ξ : ℝ ↦ ‖ξ‖ * ‖g ξ‖) 2 := by
     simpa only [SchwartzMap.smulLeftCLM_apply_apply (g := (id : ℝ → ℝ)) (by fun_prop), id_eq,
-      norm_smul] using ((SchwartzMap.smulLeftCLM ℂ (id : ℝ → ℝ) g).memLp 2).norm
-  refine ((g.memLp 2 volume).norm.add hlin).mono' ?_ ?_
+      norm_smul] using
+        ((SchwartzMap.smulLeftCLM ℂ (id : ℝ → ℝ) g).memLp 2 two_ne_zero).norm
+  refine ((g.memLp 2 two_ne_zero volume).norm.add hlin).mono' ?_ ?_
   · fun_prop
   filter_upwards with ξ
   have h : ‖ξ‖ ^ s ≤ 1 + ‖ξ‖ := by

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RingTheory.HopfAlgebra.EvalPoints
+import Mathlib.Algebra.Algebra.Pi
 
 @[expose] public section
 
@@ -16,7 +17,7 @@ open scoped TensorProduct
 
 -- Consumer with the original binders and the original inline evaluation map: the source's
 -- bijective statement follows from the injective one through `hev.1`. The source spells the
--- product map with the now-deprecated `Pi.algHom`.
+-- product map with the now-deprecated `AlgHom.pi`.
 set_option linter.deprecated false in
 example
     (D : Subgroup (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ))
@@ -28,8 +29,7 @@ example
         (Algebra.ofId (AlgebraicClosure ℚ)
           (WithConv (A →ₐ[↥(IntermediateField.fixedField D)] AlgebraicClosure ℚ) →
             AlgebraicClosure ℚ))
-        (Pi.algHom ↥(IntermediateField.fixedField D) _
-          fun ν : WithConv
+        (AlgHom.pi fun ν : WithConv
               (A →ₐ[↥(IntermediateField.fixedField D)] AlgebraicClosure ℚ) =>
             (WithConv.ofConv ν :
               A →ₐ[↥(IntermediateField.fixedField D)] AlgebraicClosure ℚ))

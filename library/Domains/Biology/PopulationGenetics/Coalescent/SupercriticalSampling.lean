@@ -11,6 +11,7 @@ module
 public import Domains.Biology.PopulationGenetics.Coalescent.Cannings
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+import Mathlib.Data.Fintype.CardEmbedding
 
 /-!
 # The supercritical sampling model

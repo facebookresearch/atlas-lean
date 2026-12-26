@@ -58,7 +58,7 @@ private lemma walkEq (H K : ℕ) (ops : ℕ → Op) (t : ℕ → ℕ → ℤ)
     intro hk n hn; have old:=ih (by omega); obtain ⟨hd,law⟩:=good k (by omega)
     cases flag:(ops k).2.2 with
     | false =>
-      rw [walk,flag]; simp only [Bool.false_eq_true,ite_false]; rw [coeffLin]
+      rw [walk]; dsimp only; rw [flag]; simp only [Bool.false_eq_true,ite_false]; rw [coeffLin]
       have e:=law n hn; simp only [spec,flag,Bool.false_eq_true,ite_false] at e
       rw [old _ hn]; unfold shifted at *; split <;> rename_i hv
       · dsimp only; rw [old (n-(ops k).1) (by omega)]; simpa only [hv,ite_true] using e
@@ -67,7 +67,8 @@ private lemma walkEq (H K : ℕ) (ops : ℕ → Op) (t : ℕ → ℕ → ℤ)
       have oneC : constantCoeff (lin (ops k))=1 := by
         simp [lin,map_add,map_mul,map_pow,zero_pow (Nat.ne_of_gt hd)]
       have back : walk ops (k+1)*lin (ops k)=walk ops k := by
-        rw [walk,flag]; simp only [ite_true]; rw [mul_assoc,invOfUnit_mul _ _ oneC,mul_one]
+        rw [walk]; dsimp only; rw [flag]; simp only [ite_true]
+        rw [mul_assoc,invOfUnit_mul _ _ oneC,mul_one]
       induction n using Nat.strong_induction_on with
       | ind n inat =>
         have z:=congrArg (coeff n) back; rw [coeffLin,old _ hn] at z

@@ -151,8 +151,8 @@ private theorem finite_nonunits_of_transcendental [BundledFunctionField K F]
   have : IsScalarTower K[X] E F := IsScalarTower.of_algebraMap_eq fun p ↦
     aeval_algebraMap_apply F gen p
   let e : RatFunc K ≃ₐ[K[X]] E :=
-    { RatFunc.algEquivOfTranscendental y hy with
-      commutes' := RatFunc.algEquivOfTranscendental_algebraMap y hy }
+    AlgEquiv.ofCommutes (RatFunc.algEquivOfTranscendental y hy).toRingEquiv
+      (RatFunc.algEquivOfTranscendental_algebraMap y hy)
   have : IsFractionRing K[X] E := IsFractionRing.of_algEquiv e
   -- Krull–Akizuki gives Noetherianity even for inseparable extensions.
   let A := integralClosure K[X] F

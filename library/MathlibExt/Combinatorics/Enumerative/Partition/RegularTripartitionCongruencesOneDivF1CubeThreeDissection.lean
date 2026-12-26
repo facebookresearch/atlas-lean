@@ -347,7 +347,7 @@ private lemma psi_dissection :
   have hz : F = 0 := by
     ext n
     have hc := UpperHalfPlane.qExpansion_coeff_unique (h := 1) (c := fun n => coeff n F)
-      (0 : ContinuousMap UpperHalfPlane ℂ) one_pos han (fun τ => by
+      (f := (0 : ContinuousMap UpperHalfPlane ℂ)) one_pos han (fun τ => by
         simpa only [smul_eq_mul, ContinuousMap.coe_zero, Pi.zero_apply, q] using hF τ) n
     simpa only [ContinuousMap.coe_zero, UpperHalfPlane.qExpansion_zero, map_zero] using hc
   apply (map_injective (Int.castRingHom ℂ) Int.cast_injective)

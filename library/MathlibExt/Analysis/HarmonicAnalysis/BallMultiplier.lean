@@ -104,8 +104,7 @@ private theorem unbounded_at_one {n : ℕ} (hn : 2 ≤ n) :
   rw [he] at hb
   have hlt := hb.trans_lt (ENNReal.mul_lt_top hC.lt_top (f.eLpNorm_lt_top 1))
   have hi : Integrable (𝓕⁻ m) := by
-    apply memLp_one_iff_integrable.mp
-    exact hlt
+    exact memLp_one_iff_integrable.mp ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 hlt)
   exact ball_kernel_not_integrable (EuclideanSpace.single (⟨0, by omega⟩ : Fin n) (1 : ℝ))
     (by simp) hi
 

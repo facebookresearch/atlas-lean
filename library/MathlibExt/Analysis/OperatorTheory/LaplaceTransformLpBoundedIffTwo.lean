@@ -163,7 +163,8 @@ private lemma bounded_two (f : ℝ → ℝ) (hf : MemLp f 2 ray) :
     rw [ENNReal.rpow_two, ENNReal.rpow_two, mul_pow, norm_sq _ hm,
       norm_sq _ hf.aestronglyMeasurable]
     exact integrated_bound f hf.aestronglyMeasurable
-  exact ⟨hle.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top), hle⟩
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_, hle⟩
+  exact hle.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)
 
 private noncomputable abbrev intervalFn (t c : ℝ) := (Ioc 0 t).indicator (fun _ => c)
 

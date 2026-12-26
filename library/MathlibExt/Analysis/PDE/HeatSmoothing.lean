@@ -12130,8 +12130,9 @@ private theorem eLpNorm_bound_heatConvolution (n : ℕ) {φ : EuclideanSpace ℝ
     (hφ : ContDiff ℝ 2 φ) (hφ_supp : HasCompactSupport φ) (t : ℝ) (ht : 0 < t) :
     ‖ContinuousLinearMap.mul ℝ ℝ‖ₑ * eLpNorm φ 1 volume
       * eLpNorm (Φ n t) ⊤ volume < ⊤ := by
-  have hφ1 : eLpNorm φ 1 volume < ⊤ := memLp_phi_of_contDiff n hφ hφ_supp (p := 1)
-  have hKt : eLpNorm (Φ n t) ⊤ volume < ⊤ := memLp_top_heatKernel n t ht
+  have hφ1 : eLpNorm φ 1 volume < ⊤ :=
+    (memLp_phi_of_contDiff n hφ hφ_supp (p := 1)).eLpNorm_lt_top
+  have hKt : eLpNorm (Φ n t) ⊤ volume < ⊤ := (memLp_top_heatKernel n t ht).eLpNorm_lt_top
   exact ENNReal.mul_lt_top (ENNReal.mul_lt_top eNorm_lt_top hφ1) hKt
 
 private theorem eLpNorm_lt_top_of_uniform_enorm_bound (n : ℕ) {p : ENNReal}
@@ -12167,6 +12168,7 @@ private theorem memLp_heatConvolution (n : ℕ) {p : ENNReal} (hp1 : 1 ≤ p) (h
     {φ : EuclideanSpace ℝ (Fin n) → ℝ} (hφ : ContDiff ℝ 2 φ)
     (hφ_supp : HasCompactSupport φ) (t : ℝ) (ht : 0 < t) :
     MemLp (heatConvolution n φ t) p volume := by
+  apply (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne').2
   apply eLpNorm_lt_top_of_uniform_enorm_bound n hp1 hp
   · exact (continuous_heatConvolution n hφ hφ_supp t).aestronglyMeasurable
   · exact integrable_heatConvolution n hφ hφ_supp t ht
@@ -12185,7 +12187,7 @@ private theorem eLpNorm_generator_eventually_ne_top (n : ℕ) {p : ENNReal} (hp1
     (memLp_laplacian_phi n hφ hφ_supp).const_mul t
   have hmem : MemLp (fun x => heatConvolution n φ t x - φ x - t * Laplacian.laplacian φ x)
       p volume := (hH.sub hP).sub hL
-  exact ne_of_lt hmem
+  exact hmem.eLpNorm_ne_top
 
 private theorem heat_semigroup_generator_eq_laplacian_ennreal_of_real (n : ℕ) {p : ENNReal}
     (_hp1 : 1 ≤ p)

@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import MathlibExt.Probability.Distributions.GaussianConditioning
 public import MathlibExt.Probability.Distributions.GaussianDensity
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Bayesian fine-mapping and colocalization

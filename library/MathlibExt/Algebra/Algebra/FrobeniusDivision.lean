@@ -87,8 +87,7 @@ private lemma quad_relation {A : Type*} [DivisionRing A] [Algebra ℝ A]
           simp [hmc]
         · have h0 : (minpoly ℝ x).coeff n = 0 :=
             Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
-          have e1 : (1 : ℕ) ≠ n := fun h => hn1 h.symm
-          simp [h0, hn0, e1]
+          simp [h0, hn0, hn1]
     rw [hform] at haeval
     simp only [map_add, Polynomial.aeval_X, Polynomial.aeval_C] at haeval
     have h2 : x = -(algebraMap ℝ A ((minpoly ℝ x).coeff 0)) :=
@@ -119,8 +118,7 @@ private lemma quad_relation {A : Type*} [DivisionRing A] [Algebra ℝ A]
           simp [hmc]
         · have h0 : (minpoly ℝ x).coeff n = 0 :=
             Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
-          have e1 : (1 : ℕ) ≠ n := fun h => hn1 h.symm
-          simp [h0, hn0, e1, hn2]
+          simp [h0, hn0, hn1, hn2]
   rw [hform] at haeval
   simp only [map_add, map_mul, map_pow, Polynomial.aeval_X,
     Polynomial.aeval_C] at haeval

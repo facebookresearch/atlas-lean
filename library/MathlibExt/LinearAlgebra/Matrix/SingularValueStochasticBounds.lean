@@ -13,6 +13,7 @@ public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Matrix.Rank
 import MathlibExt.Analysis.InnerProductSpace.SingularValuePerturbation
+import MathlibExt.LinearAlgebra.Matrix.RankAddGeneral
 import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
 import Mathlib.Tactic.Linarith
 
@@ -176,11 +177,7 @@ private theorem rectangle_cut {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (s : �
   let C := D I * A * D Jᶜ
   let B := R + C
   have hrank : B.rank ≤ Iᶜ.card + Jᶜ.card := calc
-    B.rank ≤ R.rank + C.rank := by
-      dsimp only [B]
-      rw [Matrix.rank, Matrix.rank, Matrix.rank, Matrix.mulVecLin_add]
-      exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
-        (Submodule.finrank_add_le_finrank_add_finrank _ _)
+    B.rank ≤ R.rank + C.rank := Matrix.rank_add_le R C
     _ ≤ (D Iᶜ).rank + (D Jᶜ).rank :=
       Nat.add_le_add (Matrix.rank_mul_le_left _ _) (Matrix.rank_mul_le_right _ _)
     _ = _ := by rw [hD, hD]

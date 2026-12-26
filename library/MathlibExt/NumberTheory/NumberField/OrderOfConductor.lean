@@ -279,11 +279,11 @@ theorem ker_intCastRingHom_quotient_orderOfConductor (f : ℕ) (hf : 0 < f)
     (hK : 2 ≤ Module.finrank ℚ K) :
     RingHom.ker (Int.castRingHom ((orderOfConductor K f) ⧸ (((orderOfConductor K f).comap
       (integralClosure ℤ K).val).conductorIdeal.comap
-        (Subalgebra.inclusion (isOrder_orderOfConductor f hf).le_integralClosure)))) =
+        (Subalgebra.inclusion (isOrder_orderOfConductor f hf).le_integralClosure).toRingHom))) =
       Ideal.span {(f : ℤ)} := by
   set I : Ideal (orderOfConductor K f) := ((orderOfConductor K f).comap
     (integralClosure ℤ K).val).conductorIdeal.comap
-      (Subalgebra.inclusion (isOrder_orderOfConductor (K := K) f hf).le_integralClosure)
+      (Subalgebra.inclusion (isOrder_orderOfConductor (K := K) f hf).le_integralClosure).toRingHom
   ext k
   rw [RingHom.mem_ker, eq_intCast, ← map_intCast (Ideal.Quotient.mk I),
     Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_comap, conductorIdeal_orderOfConductor f hK,
@@ -294,10 +294,10 @@ private theorem intCastRingHom_quotient_surjective (f : ℕ) (hf : 0 < f)
     (hK : 2 ≤ Module.finrank ℚ K) :
     Function.Surjective (Int.castRingHom ((orderOfConductor K f) ⧸ (((orderOfConductor K f).comap
       (integralClosure ℤ K).val).conductorIdeal.comap
-        (Subalgebra.inclusion (isOrder_orderOfConductor f hf).le_integralClosure)))) := by
+        (Subalgebra.inclusion (isOrder_orderOfConductor f hf).le_integralClosure).toRingHom))) := by
   set I : Ideal (orderOfConductor K f) := ((orderOfConductor K f).comap
     (integralClosure ℤ K).val).conductorIdeal.comap
-      (Subalgebra.inclusion (isOrder_orderOfConductor (K := K) f hf).le_integralClosure)
+      (Subalgebra.inclusion (isOrder_orderOfConductor (K := K) f hf).le_integralClosure).toRingHom
   intro q
   obtain ⟨o, rfl⟩ := Ideal.Quotient.mk_surjective q
   obtain ⟨m, y, hy, hoy⟩ := o.2
@@ -327,7 +327,7 @@ theorem quotientLift_intCastRingHom_bijective_orderOfConductor (f : ℕ) (hf : 0
     Function.Bijective (Ideal.Quotient.lift (Ideal.span {(f : ℤ)})
       (Int.castRingHom ((orderOfConductor K f) ⧸ (((orderOfConductor K f).comap
         (integralClosure ℤ K).val).conductorIdeal.comap
-          (Subalgebra.inclusion (isOrder_orderOfConductor f hf).le_integralClosure))))
+          (Subalgebra.inclusion (isOrder_orderOfConductor f hf).le_integralClosure).toRingHom)))
       fun _ ha => RingHom.mem_ker.mp
         ((ker_intCastRingHom_quotient_orderOfConductor f hf hK).ge ha)) := by
   exact ⟨RingHom.lift_injective_of_ker_le_ideal _ _
@@ -350,7 +350,7 @@ theorem natCard_units_quotient_orderOfConductor (f : ℕ) (hf : 0 < f)
     (hK : 2 ≤ Module.finrank ℚ K) :
     Nat.card ((orderOfConductor K f) ⧸ (((orderOfConductor K f).comap
       (integralClosure ℤ K).val).conductorIdeal.comap
-        (Subalgebra.inclusion (isOrder_orderOfConductor f hf).le_integralClosure)))ˣ =
+        (Subalgebra.inclusion (isOrder_orderOfConductor f hf).le_integralClosure).toRingHom))ˣ =
       f.totient := by
   let e := RingEquiv.ofBijective _
     (quotientLift_intCastRingHom_bijective_orderOfConductor (K := K) f hf hK)
@@ -388,7 +388,7 @@ theorem index_orderOfConductor (f : ℕ) (hf : 0 < f) (hK : 2 ≤ Module.finrank
       exact ⟨⟨x, hx⟩, rfl⟩
   have hcomap : H.comap (ι : orderOfConductor K f →+ integralClosure ℤ K) =
       (((orderOfConductor K f).comap (integralClosure ℤ K).val).conductorIdeal.comap
-        ι).toAddSubgroup := by
+        ι.toRingHom).toAddSubgroup := by
     ext o
     rw [AddSubgroup.mem_comap, Submodule.mem_toAddSubgroup, Submodule.mem_toAddSubgroup,
       Ideal.mem_comap, conductorIdeal_orderOfConductor f hK]

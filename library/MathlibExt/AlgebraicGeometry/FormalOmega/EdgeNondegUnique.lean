@@ -31,6 +31,7 @@ module
 public import MathlibExt.AlgebraicGeometry.FormalOmega.DrinfeldDatum
 public import MathlibExt.AlgebraicGeometry.FormalOmega.LatticeStd
 public import MathlibExt.AlgebraicGeometry.FormalOmega.LatticeEdge
+import Mathlib.RingTheory.Finiteness.Nakayama
 import MathlibExt.AlgebraicGeometry.FormalOmega.EdgeNondegUniqueAux
 
 @[expose] public section
@@ -144,11 +145,12 @@ variable {B : Type} [CommRing B] [Algebra 𝒪 B]
 `1 ⊗ v ∉ (d.map π f).line L ⊔ 𝔮 • ⊤`. -/
 private theorem one_tmul_not_mem_map_line_sup {B' : Type} [CommRing B'] [Algebra 𝒪 B']
     (f : B →ₐ[𝒪] B') (d : DeligneDatum (K := K) π B) {𝔭 : Ideal B} (𝔮 : Ideal B') [𝔮.IsPrime]
-    (hle : Ideal.comap f 𝔮 ≤ 𝔭) (L : FullLattice 𝒪 K) (v : ↥L.1)
+    (hle : Ideal.comap f.toRingHom 𝔮 ≤ 𝔭) (L : FullLattice 𝒪 K) (v : ↥L.1)
     (h : (1 : B) ⊗ₜ[𝒪] v ∉ d.line L ⊔ (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L))) :
     (1 : B') ⊗ₜ[𝒪] v ∉
       (d.map π f).line L ⊔ (𝔮 • ⊤ : Submodule B' (latticeBaseChange 𝒪 K B' L)) := by
-  have hsup : d.line L ⊔ (Ideal.comap f 𝔮 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)) ≤
+  have hsup : d.line L ⊔
+      (Ideal.comap f.toRingHom 𝔮 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)) ≤
       d.line L ⊔ (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)) :=
     sup_le_sup_left (Submodule.smul_mono_left hle) _
   rw [← rTensor_one_tmul f L v]
@@ -158,7 +160,7 @@ private theorem one_tmul_not_mem_map_line_sup {B' : Type} [CommRing B'] [Algebra
 private theorem vertexNondegAt_map {B' : Type} [CommRing B'] [Algebra 𝒪 B'] (f : B →ₐ[𝒪] B')
     (d : DeligneDatum (K := K) π B) {𝔭 : Ideal B} (M : FullLattice 𝒪 K)
     (hd : d.VertexNondegAt π 𝔭 M) (𝔮 : Ideal B') (h𝔮 : 𝔮.IsPrime)
-    (hle : Ideal.comap f 𝔮 ≤ 𝔭) : (d.map π f).VertexNondegAt π 𝔮 M :=
+    (hle : Ideal.comap f.toRingHom 𝔮 ≤ 𝔭) : (d.map π f).VertexNondegAt π 𝔮 M :=
   fun v hv => one_tmul_not_mem_map_line_sup π f d 𝔮 hle M v (hd v hv)
 
 /-- The homothety `scalarGL c` transports membership in `d.line ⊔ 𝔭 • ⊤`: if `v ∈ c • A` and
@@ -199,7 +201,7 @@ private theorem vertexNondegAt_act (d : DeligneDatum (K := K) π B) (𝔭 : Idea
 private theorem edgeNondegAt_map {B' : Type} [CommRing B'] [Algebra 𝒪 B'] (f : B →ₐ[𝒪] B')
     (d : DeligneDatum (K := K) π B) {𝔭 : Ideal B} (M' M : FullLattice 𝒪 K)
     (hd : d.EdgeNondegAt π 𝔭 M' M) (𝔮 : Ideal B') (h𝔮 : 𝔮.IsPrime)
-    (hle : Ideal.comap f 𝔮 ≤ 𝔭) : (d.map π f).EdgeNondegAt π 𝔮 M' M := by
+    (hle : Ideal.comap f.toRingHom 𝔮 ≤ 𝔭) : (d.map π f).EdgeNondegAt π 𝔮 M' M := by
   obtain ⟨hMM, hπ, h1, h2⟩ := hd
   exact ⟨hMM, hπ, fun v hv => one_tmul_not_mem_map_line_sup π f d 𝔮 hle M v (h1 v hv),
     fun v' hv' => one_tmul_not_mem_map_line_sup π f d 𝔮 hle M' v' (h2 v' hv')⟩
@@ -724,7 +726,7 @@ theorem exists_latticeMap_scalarGL_eq_or_of_vertexNondegAt_of_edgeNondegAt
   change L₁.1 = A₀.1 ∨ L₁.1 = A₁.1
   let B' := Localization.AtPrime 𝔭
   let f : B →ₐ[𝒪] B' := IsScalarTower.toAlgHom 𝒪 B B'
-  have hcomap : ∀ 𝔮 : Ideal B', 𝔮.IsPrime → Ideal.comap f 𝔮 ≤ 𝔭 := by
+  have hcomap : ∀ 𝔮 : Ideal B', 𝔮.IsPrime → Ideal.comap f.toRingHom 𝔮 ≤ 𝔭 := by
     intro 𝔮 h𝔮 s hs
     by_contra hsx
     apply h𝔮.ne_top

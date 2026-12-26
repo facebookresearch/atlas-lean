@@ -370,11 +370,13 @@ private theorem finite_flat_exists_basis_substAlgHom_of_finite_quotient
     rw [← Set.range_comp]
     exact congrArg Set.range (funext hφX)
   have hmap : Ideal.map (algebraMap (MvPowerSeries (Fin d) k) T) 𝔫 =
-      Ideal.comap e (Ideal.span (Set.range g)) := by
+      Ideal.comap e.toRingHom (Ideal.span (Set.range g)) := by
     apply le_antisymm
     · rw [Ideal.map_le_iff_le_comap]
       intro r hr
-      rw [Ideal.mem_comap, Ideal.mem_comap, ofT_algebraMap, ← Ideal.mem_comap]
+      rw [Ideal.mem_comap, Ideal.mem_comap]
+      change ofT φ (algebraMap (MvPowerSeries (Fin d) k) (Tgt φ) r) ∈ _
+      rw [ofT_algebraMap, ← Ideal.mem_comap]
       have : 𝔫 ≤ Ideal.comap φ (Ideal.span (Set.range g)) := by
         rw [← Ideal.map_le_iff_le_comap, Ideal.map_span, hrg]
       exact this hr
@@ -396,8 +398,16 @@ private theorem finite_flat_exists_basis_substAlgHom_of_finite_quotient
       t ∈ (𝔫 ^ n • ⊤ : Submodule (MvPowerSeries (Fin d) k) T) ↔
         e t ∈ (Ideal.span (Set.range g) : Ideal (MvPowerSeries (Fin d) k)) ^ n := by
     intro n t
-    rw [Ideal.smul_top_eq_map, Ideal.map_pow, hmap, Submodule.restrictScalars_mem, ← Ideal.map_symm,
-      ← Ideal.map_pow, Ideal.map_symm, Ideal.mem_comap]
+    let Q : Ideal (MvPowerSeries (Fin d) k) := Ideal.span (Set.range g)
+    have hQ (J : Ideal (MvPowerSeries (Fin d) k)) : J.map e.symm.toRingHom = J.comap e.toRingHom :=
+      Ideal.map_comap_of_equiv e.symm
+    have hpow : (Q.comap e.toRingHom) ^ n = (Q ^ n).comap e.toRingHom := calc
+      _ = (Q.map e.symm.toRingHom) ^ n := congrArg (fun J : Ideal T => J ^ n) (hQ Q).symm
+      _ = (Q ^ n).map e.symm.toRingHom := (Ideal.map_pow e.symm.toRingHom Q n).symm
+      _ = _ := hQ (Q ^ n)
+    rw [Ideal.smul_top_eq_map, Ideal.map_pow, hmap, Submodule.restrictScalars_mem]
+    change t ∈ (Q.comap e.toRingHom) ^ n ↔ e.toRingHom t ∈ Q ^ n
+    rw [hpow, Ideal.mem_comap]
   have hgne : (Ideal.span (Set.range g) : Ideal (MvPowerSeries (Fin d) k)) ≠ ⊤ :=
     span_range_ne_top hg
   have hhaus : IsHausdorff 𝔫 T := by
@@ -991,16 +1001,22 @@ public theorem existsUnique_eq_sum_subst_mul_of_basis_residueField_tensor_quotie
       (f := fun j => Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (b j)) β (fun j => (hb j).symm)
   obtain ⟨e, he⟩ := MvPowerSeries.exists_algEquiv_tensorProduct_quotient_span_map_of_X_pow_mem
     (S := IsLocalRing.ResidueField B) ρ hN
-  let β' : Module.Basis (Fin d) (IsLocalRing.ResidueField B)
+  let eₗ : TensorProduct B (IsLocalRing.ResidueField B)
+        (MvPowerSeries (Fin n) B ⧸ Ideal.span (Set.range ρ)) ≃ₗ[IsLocalRing.ResidueField B]
       (MvPowerSeries (Fin n) (IsLocalRing.ResidueField B) ⧸
         Ideal.span (Set.range fun i => MvPowerSeries.map (IsLocalRing.residue B) (ρ i))) :=
-    β.map e.toLinearEquiv
+    { toEquiv := e.toEquiv
+      map_add' := e.map_add
+      map_smul' := fun a x => by
+        change e (a • x) = a • e x
+        exact map_smul e a x }
+  let β' := β.map eₗ
   have hβ' : ∀ j, β' j = Ideal.Quotient.mk
       (Ideal.span (Set.range fun i => MvPowerSeries.map (IsLocalRing.residue B) (ρ i)))
       (MvPowerSeries.map (IsLocalRing.residue B) (b j)) := by
     intro j
-    change e.toLinearEquiv (β j) = _
-    rw [hb j, AlgEquiv.toLinearEquiv_apply, he, one_smul]
+    change e (β j) = _
+    rw [hb j, he, one_smul]
     rfl
   obtain ⟨c, hc⟩ := SubstBasisAux.exists_eq_sum_subst_mul_of_span_quotient_eq_top ρ hρ0 b hgen f
   refine ⟨c, hc, fun c' hc' => ?_⟩

@@ -87,7 +87,7 @@ example (b c : Bool) :
     rw [ENNReal.coe_div (by norm_num), ENNReal.coe_one, ENNReal.coe_ofNat]
   rw [← hhalf, ← hquarter]
   simp only [← ENNReal.coe_pow, ← ENNReal.coe_add, ENNReal.coe_inj]
-  apply Subtype.ext
+  apply Nonneg.ext
   norm_num
 
 -- No edges are forced when the planted set is empty.
@@ -268,12 +268,12 @@ private noncomputable def weightedCoin (p q : ℝ≥0) (h : p + q = 1) : PMF Boo
     rw [← ENNReal.coe_add, h, ENNReal.coe_one])
 
 private noncomputable def fair : PMF Bool := weightedCoin (1 / 2) (1 / 2) (by
-  apply Subtype.ext
+  apply Nonneg.ext
   norm_num)
 
 private noncomputable def biased (b : Bool) : PMF Bool :=
-  if b then weightedCoin (3 / 4) (1 / 4) (by apply Subtype.ext; norm_num)
-  else weightedCoin (1 / 4) (3 / 4) (by apply Subtype.ext; norm_num)
+  if b then weightedCoin (3 / 4) (1 / 4) (by apply Nonneg.ext; norm_num)
+  else weightedCoin (1 / 4) (3 / 4) (by apply Nonneg.ext; norm_num)
 
 private lemma fair_apply (b : Bool) : fair b = ((1 / 2 : ℝ≥0) : ℝ≥0∞) := by
   cases b <;> simp [fair, weightedCoin, PMF.ofFintype_apply]
@@ -357,7 +357,7 @@ private lemma fair_bind_biased : fair.bind biased = fair := by
     simp only [PMF.bind_apply, tsum_fintype, Fintype.sum_bool, fair_apply, biased_apply,
       Bool.false_eq_true, Bool.true_eq_false, ite_true, ite_false, ← ENNReal.coe_mul,
       ← ENNReal.coe_add, ENNReal.coe_inj] <;>
-    (apply Subtype.ext; norm_num)
+    (apply Nonneg.ext; norm_num)
 
 private lemma trial (b : Bool) :
     ((plantedCliqueModel 3).conditionalLaw (hiddenPair b).1).bind randomizedTest =
@@ -392,7 +392,7 @@ example : (plantedCliqueModel 3).searchSuccess twoPairPrior randomizedSearch =
     trial]
   simp only [fair_apply, biased_apply, Bool.false_eq_true, ite_false, ite_true, ← ENNReal.coe_mul,
     ← ENNReal.coe_add, ENNReal.coe_inj]
-  apply Subtype.ext
+  apply Nonneg.ext
   norm_num
 
 -- A fair observed bit gives false positives at rate 1/2. Under the alternative, the two
@@ -412,5 +412,5 @@ example : (plantedCliqueModel 3).detectionErrors twoPairPrior randomizedTest =
   · rw [hAlt, PMF.bind_bind, PMF.bind_apply, average_two_pairs]
     simp only [Function.comp_apply, trial, fair_apply, biased_apply, Bool.true_eq_false,
       Bool.false_eq_true, ite_false, ite_true, ← ENNReal.coe_mul, ← ENNReal.coe_add, ENNReal.coe_inj]
-    apply Subtype.ext
+    apply Nonneg.ext
     norm_num

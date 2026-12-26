@@ -10,6 +10,7 @@ module
 public import CSLibExt.Languages.LambdaCalculus.SystemF.ChurchEncodings
 public import CSLibExt.Languages.LambdaCalculus.SystemF.Parametricity
 import Cslib.Languages.LambdaCalculus.LocallyNameless.Untyped.FullBetaConfluence
+import Cslib.Foundations.Relation.Confluence
 
 /-!
 # Free theorems for pure System F
@@ -100,19 +101,25 @@ private theorem mapE_red (A B : Ty 0) (f l n c : Model) :
   refine ((Tm.close_beta _ (.var 0) _ n).appFun c).trans ?_
   exact Tm.close_beta _ (.arr (.var 1) (.arr (.var 0) (.var 0))) _ c
 
+/-- The two folds remain related when the right fold maps each element before combining it. -/
+private theorem foldModel_graph (f l n n' c c' : Model) (S : Rel) (hn : S.holds n n')
+    (hc : (Rel.arrow (Rel.graph f) (Rel.arrow S S)).holds c c') (xs : List Model) :
+    S.holds (foldModel c n xs) (foldModel (cmapM f l n' c') n' xs) := by
+  induction xs with
+  | nil => exact hn
+  | cons x xs ih =>
+    exact (S.congr (BetaEq.refl _) (cmapM_red _ _ _ _ _ _)).mpr
+      (hc x (Model.app f x) (BetaEq.refl _) _ _ ih)
+
 /-- **An encoded list is related to its image under the encoded map.** At the graph relation
 of `f`, the erased encoded list of `xs` is related to the encoded map of `f` applied to it. -/
 private theorem encList_graph (A B : Ty 0) (f : Model) (xs : List Model) :
     ((listTy (.var 0)).interpret (Fin.cases (Rel.graph f) Fin.elim0)).holds
       (encList xs) (mapE A B f (encList xs)) := by
   intro S n n' hn c c' hc
-  refine (S.congr (encList_fold xs n c)
-    ((mapE_red A B f (encList xs) n' c').trans (encList_fold xs n' _))).mpr ?_
-  induction xs with
-  | nil => exact hn
-  | cons x xs ih =>
-    exact (S.congr (BetaEq.refl _) (cmapM_red _ _ _ _ _ _)).mpr
-      (hc x (Model.app f x) (BetaEq.refl _) _ _ ih)
+  apply (S.congr (encList_fold xs n c)
+    ((mapE_red A B f (encList xs) n' c').trans (encList_fold xs n' _))).mpr
+  exact foldModel_graph f (encList xs) n n' c c' S hn hc xs
 
 /-- **Naturality of rearrangements.** For every closed `r : ∀X. List X → List X`,
 mapping `f` after `r` agrees with `r` after mapping `f`: applied to arbitrary fold

@@ -15,6 +15,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.RingTheory.Int.Basic
 import Mathlib.RingTheory.Valuation.LocalSubring
+import Mathlib.RingTheory.Polynomial.Pochhammer
 
 /-!
 # Chebotarev's theorem on prime-order Fourier minors

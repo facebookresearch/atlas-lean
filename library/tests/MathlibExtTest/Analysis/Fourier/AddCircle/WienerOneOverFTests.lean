@@ -31,13 +31,13 @@ variable {T : ℝ} [Fact (0 < T)]
 
 /-- The constant function `1` lies in the Wiener algebra. -/
 private theorem wiener_one_mem : InWienerAlgebra (1 : C(AddCircle T, ℂ)) := by
-  have h : fourierCoeff (1 : C(AddCircle T, ℂ)) = Pi.single 0 1 := by
-    have h1 : (1 : C(AddCircle T, ℂ)) = fourier 0 := by
+  have h : AddCircle.fourierCoeff (1 : C(AddCircle T, ℂ)) = Pi.single 0 1 := by
+    have h1 : (1 : C(AddCircle T, ℂ)) = AddCircle.fourier 0 := by
       ext x
       simp
     rw [h1]
-    exact fourierCoeff_fourier 0
-  show Summable (fourierCoeff (1 : C(AddCircle T, ℂ)))
+    exact AddCircle.fourierCoeff_fourier 0
+  show Summable (AddCircle.fourierCoeff (1 : C(AddCircle T, ℂ)))
   rw [h]
   apply summable_of_ne_finset_zero (s := {0})
   intro b hb
@@ -47,9 +47,9 @@ private theorem wiener_one_mem : InWienerAlgebra (1 : C(AddCircle T, ℂ)) := by
 
 /-- Every Fourier monomial lies in the Wiener algebra. -/
 private theorem wiener_monomial_mem (n : ℤ) :
-    InWienerAlgebra (fourier (T := T) n) := by
-  show Summable (fourierCoeff (fourier (T := T) n))
-  rw [fourierCoeff_fourier]
+    InWienerAlgebra (AddCircle.fourier (T := T) n) := by
+  show Summable (AddCircle.fourierCoeff (AddCircle.fourier (T := T) n))
+  rw [AddCircle.fourierCoeff_fourier]
   apply summable_of_ne_finset_zero (s := {n})
   intro b hb
   by_cases h : b = n
@@ -58,10 +58,10 @@ private theorem wiener_monomial_mem (n : ℤ) :
 
 /-- The zero function lies in the Wiener algebra. -/
 example : InWienerAlgebra (0 : C(AddCircle T, ℂ)) := by
-  have h : fourierCoeff (0 : C(AddCircle T, ℂ)) = 0 := by
+  have h : AddCircle.fourierCoeff (0 : C(AddCircle T, ℂ)) = 0 := by
     ext n
-    simp [fourierCoeff]
-  show Summable (fourierCoeff (0 : C(AddCircle T, ℂ)))
+    simp [AddCircle.fourierCoeff]
+  show Summable (AddCircle.fourierCoeff (0 : C(AddCircle T, ℂ)))
   rw [h]
   exact summable_zero
 
@@ -69,19 +69,19 @@ example : InWienerAlgebra (0 : C(AddCircle T, ℂ)) := by
 example : InWienerAlgebra (1 : C(AddCircle T, ℂ)) := wiener_one_mem
 
 /-- Every Fourier monomial lies in the Wiener algebra. -/
-example (n : ℤ) : InWienerAlgebra (fourier (T := T) n) := wiener_monomial_mem n
+example (n : ℤ) : InWienerAlgebra (AddCircle.fourier (T := T) n) := wiener_monomial_mem n
 
 /-- The sum of two monomials lies in the Wiener algebra. -/
-example : InWienerAlgebra (fourier (T := T) 1 + fourier (T := T) (-1)) := by
-  have hintf : MeasureTheory.Integrable (⇑(fourier (T := T) 1))
+example : InWienerAlgebra (AddCircle.fourier (T := T) 1 + AddCircle.fourier (T := T) (-1)) := by
+  have hintf : MeasureTheory.Integrable (⇑(AddCircle.fourier (T := T) 1))
       AddCircle.haarAddCircle :=
-    (fourier (T := T) 1).continuous.integrable_of_hasCompactSupport
+    (AddCircle.fourier (T := T) 1).continuous.integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
-  have hintg : MeasureTheory.Integrable (⇑(fourier (T := T) (-1)))
+  have hintg : MeasureTheory.Integrable (⇑(AddCircle.fourier (T := T) (-1)))
       AddCircle.haarAddCircle :=
-    (fourier (T := T) (-1)).continuous.integrable_of_hasCompactSupport
+    (AddCircle.fourier (T := T) (-1)).continuous.integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
-  show Summable (fourierCoeff (fourier (T := T) 1 + fourier (T := T) (-1)))
+  show Summable (AddCircle.fourierCoeff (AddCircle.fourier (T := T) 1 + AddCircle.fourier (T := T) (-1)))
   rw [ContinuousMap.coe_add, fourierCoeff.add hintf hintg]
   exact (wiener_monomial_mem 1).add (wiener_monomial_mem (-1))
 
@@ -96,16 +96,16 @@ example : ∃ g : C(AddCircle T, ℂ),
 reciprocal has modulus `1` everywhere and lies in the Wiener algebra. -/
 example : ∃ g : C(AddCircle T, ℂ),
     (∀ x, ‖g x‖ = 1) ∧ InWienerAlgebra g := by
-  obtain ⟨g, hg, hgW⟩ := wiener_inverse_closed (fourier (T := T) 1)
+  obtain ⟨g, hg, hgW⟩ := wiener_inverse_closed (AddCircle.fourier (T := T) 1)
     (wiener_monomial_mem 1)
     (by
       intro x
-      rw [fourier_apply]
+      rw [AddCircle.fourier_apply]
       exact Circle.coe_ne_zero _)
   refine ⟨g, fun x => ?_, hgW⟩
   rw [hg x, norm_inv]
-  have hnorm : ‖fourier (T := T) 1 x‖ = 1 := by
-    rw [fourier_apply]
+  have hnorm : ‖AddCircle.fourier (T := T) 1 x‖ = 1 := by
+    rw [AddCircle.fourier_apply]
     exact Circle.norm_coe _
   rw [hnorm, inv_one]
 

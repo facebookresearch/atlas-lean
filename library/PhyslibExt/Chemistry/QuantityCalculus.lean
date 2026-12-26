@@ -531,7 +531,7 @@ the exponent matrix. -/
 lemma finrank_ker_mulVecLin {m n : ℕ} (D : Matrix (Fin m) (Fin n) ℚ) :
     Module.finrank ℚ (LinearMap.ker D.mulVecLin) = n - D.rank := by
   have h := finrank_ker_add_finrank_range D
-  rw [← Matrix.rank] at h
+  rw [Matrix.finrank_range_mulVecLin] at h
   omega
 
 /-- The exponent vector of the monomial `∏ j, q j ^ v j`, computed by adding the exponent vectors

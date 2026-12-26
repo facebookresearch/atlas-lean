@@ -113,7 +113,7 @@ theorem expectedValue_eq_sum {G I : Type*} [Fintype G] [DecidableEq G] [Fintype 
 that give `g` to `i`. -/
 theorem marginal_eq_sum {G I : Type*} [DecidableEq I] (L : AllocationLottery G I) (i : I) (g : G) :
     L.marginal i g = ∑ A ∈ L.weights.support, if A g = some i then L.weights A else 0 := by
-  simp [marginal, Finsupp.mapDomain_apply, Finsupp.sum, Finsupp.single_apply]
+  simp [marginal, Finsupp.mapDomain_apply, Finsupp.sum, Finsupp.single_apply, eq_comm]
 
 /-- For the additive valuation with nonnegative item values `v`, bidder `i`'s expected value
 is `∑ g, L.marginal i g * v g`. -/
@@ -163,7 +163,7 @@ theorem sum_marginal_le_one {G I : Type*} [Fintype I] (L : AllocationLottery G I
 `A g = some i` and zero otherwise. -/
 @[simp] theorem marginal_single {G I : Type*} [DecidableEq I] (A : G → Option I) (i : I) (g : G) :
     marginal (.single A) i g = if A g = some i then 1 else 0 := by
-  simp [marginal, Finsupp.single_apply]
+  simp [marginal, Finsupp.single_apply, eq_comm]
 
 /-- The item marginal of a binary mixture of two lotteries is the same mixture of their
 marginals. -/

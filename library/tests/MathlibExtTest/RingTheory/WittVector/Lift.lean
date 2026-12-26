@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.RingTheory.WittVector.Lift
 
+import Mathlib.Algebra.Field.ZMod
+
 @[expose] public section
 
 universe u

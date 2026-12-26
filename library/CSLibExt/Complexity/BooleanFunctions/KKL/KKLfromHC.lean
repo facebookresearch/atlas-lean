@@ -467,7 +467,7 @@ theorem khc_var_eq_fourierWeight (g : ConfigSpace ι → ℝ) :
   have hw := khc_sum_mul_fourierCoeff_mul_reindex e (fun S => if S ≠ ∅ then 1 else 0) g g
   simp only [boole_mul, ← sq, ← Finset.sum_filter, Finset.filter_ne'] at hw
   rw [hv, BooleanCube.boolVariance_eq_sum_sq, hw]
-  simp [Equiv.finsetCongr_apply, Finset.nonempty_iff_ne_empty]
+  simp [Equiv.finsetCongr_apply]
 
 omit [Fintype ι] in
 theorem khc_walshChar_setOpen_sub_setClosed (S : Finset ι) (e : ι) (ω : ConfigSpace ι) :

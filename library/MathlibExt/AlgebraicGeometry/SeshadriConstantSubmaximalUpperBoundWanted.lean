@@ -256,7 +256,7 @@ private theorem coeff_polyLin (d : ℕ) (v : (expsLE d) → ℂ) (e0 : (expsLE d
       simp
     · have hne : (e : Fin 2 →₀ ℕ) ≠ (e0 : Fin 2 →₀ ℕ) :=
         fun hcon => he (Subtype.ext hcon)
-      simp [hne, he]
+      simp [Ne.symm hne, he]
   calc ((∑ e : (expsLE d),
         MvPolynomial.monomial (e : Fin 2 →₀ ℕ) (v e)).coeff (e0 : Fin 2 →₀ ℕ))
       = ∑ e : (expsLE d),

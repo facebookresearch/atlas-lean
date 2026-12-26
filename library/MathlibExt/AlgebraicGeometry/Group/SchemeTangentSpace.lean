@@ -96,7 +96,9 @@ theorem Scheme.Hom.maximalIdeal_le_comap_stalkAlgHom {X Y : Over (Spec (.of k))}
     maximalIdeal (Y.left.presheaf.stalk (φ.left x)) ≤
       (maximalIdeal (X.left.presheaf.stalk x)).comap (Scheme.Hom.stalkAlgHom φ x) := by
   intro a ha
-  rw [Ideal.mem_comap, stalkAlgHom_apply, mem_maximalIdeal, mem_nonunits_iff]
+  rw [Ideal.mem_comap]
+  change Scheme.Hom.stalkAlgHom φ x a ∈ _
+  rw [stalkAlgHom_apply, mem_maximalIdeal, mem_nonunits_iff]
   rw [mem_maximalIdeal, mem_nonunits_iff] at ha
   exact fun hu => ha (IsLocalHom.map_nonunit a hu)
 

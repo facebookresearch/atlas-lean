@@ -11,6 +11,7 @@ module
 public import MathlibExt.Algebra.Homology.ChainComplex.HomUniversalCoefficient
 public import Mathlib.Algebra.Category.ModuleCat.Images
 public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.EuclideanDomain.Int
 public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.Data.ZMod.Basic
 public meta import Mathlib.Tactic.NormNum

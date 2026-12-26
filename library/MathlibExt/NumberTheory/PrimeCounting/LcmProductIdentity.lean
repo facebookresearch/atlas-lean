@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Algebra.Order.Star.Basic
 import Mathlib.RingTheory.UniqueFactorizationDomain.Finsupp
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 @[expose] public section
 
@@ -90,7 +91,7 @@ private lemma lhs_fact (n q : ℕ) :
       ((p ^ (n / (p - 1))).factorization) q = (if p = q then n / (p - 1) else 0) := by
     intro p hp
     have hpp := (Nat.mem_primesBelow.mp hp).2
-    rw [hpp.factorization_pow, Finsupp.single_apply]
+    simp only [hpp.factorization_pow, Finsupp.single_apply, eq_comm]
   calc (∏ p ∈ Nat.primesBelow (n + 2), p ^ (n / (p - 1))).factorization q
       = ∑ p ∈ Nat.primesBelow (n + 2), ((p ^ (n / (p - 1))).factorization) q := by
         rw [Nat.factorization_prod hne, Finsupp.finsetSum_apply]

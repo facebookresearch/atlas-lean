@@ -518,7 +518,9 @@ noncomputable def splitTripod (b : Bool) : SplitTree (Fin 3) := by
       split_ifs <;> first | exact ((tripod b).2 i).1 | exact le_rfl
     exact fun A => add_nonneg (hp _) (hp _)
   · have h : ∀ i : Fin 3, (Finset.univ : Finset (Fin 3)) ≠ {i} := by decide
-    simp [atom, h]
+    have he (i : Fin 3) : (∅ : Finset (Fin 3)) ≠ {i} :=
+      fun h => (Finset.singleton_nonempty i).ne_empty h.symm
+    simp [atom, h, he]
   · intro A; simp [add_comm]
   · have h : ∀ A B : Finset (Fin 3), Cslib.Bioinformatics.Phylogenetics.Splits.Compatible A B := by
       unfold Cslib.Bioinformatics.Phylogenetics.Splits.Compatible

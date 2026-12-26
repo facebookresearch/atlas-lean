@@ -44,7 +44,7 @@ private theorem clash_not_feasible : ¬ MatchingWithConflictPairsFeasible clash 
   have hsub : M.edgeSet ⊆ {s(0, 1), s(2, 3)} := by
     intro e he
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       have hab : (Graph clash).Adj a b := M.adj_sub he
       revert hab
       fin_cases a <;> fin_cases b <;> simp [Graph, Cslib.Complexity.Karp.edgeGraph, Sym2.eq_swap]

@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Basic
-import Mathlib.CategoryTheory.Adjunction.Limits
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Basic
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Limits of the original marked simplicial-set carriers
@@ -19,6 +21,8 @@ marked limit for any shape for which the underlying limit exists.
 Forgetting preserves limits by the actual minimal-marking adjunction;
 it is not asserted to reflect arbitrary markings or create limits.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u v w

@@ -9,8 +9,8 @@ module
 This completed proof port retains the original Apache 2.0 license and author credit.
 Source: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/TauCeti/Algebra/Homology/Embedding/TruncLE.lean
 Original license: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/LICENSE
-Modifications: only module/namespace paths are adapted for Atlas.
-Mathematical operations, hypotheses and proof bodies are retained.
+Modifications: module/namespace paths are adapted for Atlas and one proof for Lean 4.37.
+Mathematical operations and hypotheses are retained.
 -/
 
 public import Mathlib.Algebra.Homology.Embedding.Boundary
@@ -101,7 +101,7 @@ lemma truncLE'ToRestriction_f_eq_iso_hom_iCycles_iso_inv {i : ι} {i' : ι'} (hi
   subst hi'
   refine h₃.trans ?_
   simp only [restrictionXIso, eqToIso.hom, eqToIso.inv, unop_comp, Category.assoc]
-  exact (Category.assoc _ _ _).symm
+  rfl
 
 /-- At the boundary, the comparison `K.truncLE' e ⟶ K.restriction e` lands in the cycles of `K`:
 it is killed by the differential of `K`. -/

@@ -71,8 +71,8 @@ private theorem card_count_eq {n : ℕ} {W : Ω → ℕ} (hW : W ∈ piAntidiag 
     rw [hmon, ← nsmul_eq_mul, MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
   have h := congrArg (fun p : MvPolynomial Ω ℕ ↦ p.coeff (e W)) (h1.symm.trans h2)
   simp only [MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial, e.apply_eq_iff_eq] at h
-  rw [Finset.sum_ite_eq_of_mem' _ _ _ hW, Finset.sum_boole] at h
-  simpa using h
+  rw [Finset.sum_ite_eq_of_mem _ _ _ hW, Finset.sum_boole] at h
+  simpa [eq_comm] using h
 
 /-- For a finite set $\Omega$, weights $\mu : \Omega \to \mathbb{R}$, $n \in \mathbb{N}$ and a
 function $F$ from multisets over $\Omega$ to $\mathbb{R}$,

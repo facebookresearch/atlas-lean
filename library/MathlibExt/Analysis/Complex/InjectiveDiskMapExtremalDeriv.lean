@@ -45,6 +45,7 @@ import Mathlib.Analysis.Complex.Schwarz
 import Mathlib.Topology.Order.IsLUB
 import MathlibExt.Analysis.Complex.Hurwitz
 import MathlibExt.Analysis.Complex.NormalFamilies
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # An extremal injective map into the unit disc

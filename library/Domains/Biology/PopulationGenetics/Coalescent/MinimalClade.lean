@@ -15,6 +15,7 @@ public import MathlibExt.Probability.Quantile
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 import Domains.Biology.PopulationGenetics.ChineseRestaurant
 import MathlibExt.Probability.ProbabilityMassFunction.MapBind
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
@@ -1144,12 +1145,13 @@ private lemma tendstoInDistribution_log_cladeSizeLaw :
     rw [Measure.map_id, unitInterval.volume_def,
       map_comap_subtype_coe measurableSet_Icc]
   have hlim := hT.tendsto
-  have e2 : (⟨(volume.restrict (Set.Icc (0 : ℝ) 1)).map id, inferInstance⟩ :
-      ProbabilityMeasure ℝ) =
-      ⟨(volume : Measure unitInterval).map fun u : unitInterval ↦ (u : ℝ), inferInstance⟩ :=
-    Subtype.ext h2
+  have e2 : ((volume.restrict (Set.Icc (0 : ℝ) 1)).map id).toProbabilityMeasure =
+      ((volume : Measure unitInterval).map (fun u : unitInterval ↦ (u : ℝ))).toProbabilityMeasure :=
+    ProbabilityMeasure.toMeasure_injective
+      (by simpa only [Measure.coe_toProbabilityMeasure] using h2)
   rw [e2] at hlim
-  exact hlim.congr fun n ↦ Subtype.ext (h1 n)
+  exact hlim.congr fun n ↦ ProbabilityMeasure.toMeasure_injective
+    (by simpa only [Measure.coe_toProbabilityMeasure] using h1 n)
 
 /-- **The minimal clade size of the Bolthausen–Sznitman coalescent is of order `n ^ U`**
 (Freund–Siri-Jégousse 2014, Theorem 1; preprint Theorem 2.2; Goldschmidt–Martin 2005, Theorem 3.1,

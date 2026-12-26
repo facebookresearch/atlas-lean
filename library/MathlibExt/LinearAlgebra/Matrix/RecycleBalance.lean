@@ -52,7 +52,7 @@ theorem no_nonnegative_recycle_balance_of_spectralRadius_ge_one {ι : Type*} [Fi
   have hpos (i : ι) : 0 < x i := (hfeedback i).trans_lt (hstrict i)
   obtain ⟨z, hz, hrad⟩ := spectrum.exists_nnNorm_eq_spectralRadius (K.map (algebraMap ℝ ℂ))
   have hz1 : 1 ≤ ‖z‖ := by
-    rw [← hrad] at hr
+    rw [← hrad, eNorm_eq_nnNorm] at hr
     exact_mod_cast hr
   rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum] at hz
   obtain ⟨v, hev, hv⟩ := hz.exists_hasEigenvector

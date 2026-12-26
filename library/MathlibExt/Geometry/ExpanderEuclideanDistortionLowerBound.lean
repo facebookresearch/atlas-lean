@@ -56,11 +56,11 @@ open MathlibExt.Combinatorics.SpectralExpander
 open Matrix
 
 noncomputable def expansion {V : Type*} (G : SimpleGraph V)
-    (f : V → ↥(lp (fun _ : ℕ => ℝ) 2)) : ℝ :=
+    (f : V → (lp (fun _ : ℕ => ℝ) 2)) : ℝ :=
   sSup {x : ℝ | ∃ u v : V, u ≠ v ∧ x = ‖f u - f v‖ / (G.dist u v : ℝ)}
 
 noncomputable def contraction {V : Type*} (G : SimpleGraph V)
-    (f : V → ↥(lp (fun _ : ℕ => ℝ) 2)) : ℝ :=
+    (f : V → (lp (fun _ : ℕ => ℝ) 2)) : ℝ :=
   sSup {x : ℝ | ∃ u v : V, u ≠ v ∧ x = (G.dist u v : ℝ) / ‖f u - f v‖}
 
 private lemma ratio_bddAbove {V : Type*} [Finite V] (r : V → V → ℝ) :
@@ -72,17 +72,17 @@ private lemma ratio_bddAbove {V : Type*} [Finite V] (r : V → V → ℝ) :
   exact h.bddAbove
 
 private lemma expansion_ratio_le {V : Type*} [Finite V] (G : SimpleGraph V)
-    (f : V → ↥(lp (fun _ : ℕ => ℝ) 2)) (u v : V) (huv : u ≠ v) :
+    (f : V → (lp (fun _ : ℕ => ℝ) 2)) (u v : V) (huv : u ≠ v) :
     ‖f u - f v‖ / (G.dist u v : ℝ) ≤ expansion G f := by
   exact le_csSup (ratio_bddAbove _) ⟨u, v, huv, rfl⟩
 
 private lemma contraction_ratio_le {V : Type*} [Finite V] (G : SimpleGraph V)
-    (f : V → ↥(lp (fun _ : ℕ => ℝ) 2)) (u v : V) (huv : u ≠ v) :
+    (f : V → (lp (fun _ : ℕ => ℝ) 2)) (u v : V) (huv : u ≠ v) :
     (G.dist u v : ℝ) / ‖f u - f v‖ ≤ contraction G f := by
   exact le_csSup (ratio_bddAbove _) ⟨u, v, huv, rfl⟩
 
 private lemma pairwise_bounds {V : Type*} [Finite V] (G : SimpleGraph V)
-    (hG : G.Connected) (f : V → ↥(lp (fun _ : ℕ => ℝ) 2))
+    (hG : G.Connected) (f : V → (lp (fun _ : ℕ => ℝ) 2))
     (hf : Function.Injective f) (u v : V) :
     ‖f u - f v‖ ≤ expansion G f * (G.dist u v : ℝ) ∧
       (G.dist u v : ℝ) ≤ contraction G f * ‖f u - f v‖ := by
@@ -96,7 +96,7 @@ private lemma pairwise_bounds {V : Type*} [Finite V] (G : SimpleGraph V)
 
 private lemma distortion_ge_one {V : Type*} [Fintype V] (G : SimpleGraph V)
     (hG : G.Connected) (hnV : 2 ≤ Fintype.card V)
-    (f : V → ↥(lp (fun _ : ℕ => ℝ) 2)) (hf : Function.Injective f) :
+    (f : V → (lp (fun _ : ℕ => ℝ) 2)) (hf : Function.Injective f) :
     1 ≤ expansion G f * contraction G f := by
   have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨u, v, huv⟩ := exists_pair_ne V
@@ -199,7 +199,7 @@ private lemma scalar_poincare {V : Type*} [Fintype V]
       mul_le_mul_of_nonneg_left hpoi (Nat.cast_nonneg _)
     _ = _ := by simp only [hdiff]
 
-private lemma lp_hasSum_sq (x : ↥(lp (fun _ : ℕ => ℝ) 2)) :
+private lemma lp_hasSum_sq (x : (lp (fun _ : ℕ => ℝ) 2)) :
     HasSum (fun k : ℕ => (x k) ^ 2) (‖x‖ ^ 2) := by
   simpa [Real.norm_eq_abs, Real.rpow_two] using
     lp.hasSum_norm (p := 2) (by norm_num) x
@@ -207,7 +207,7 @@ private lemma lp_hasSum_sq (x : ↥(lp (fun _ : ℕ => ℝ) 2)) :
 private lemma hilbert_poincare {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) (lam : ℝ)
     (hG : IsSpectralExpander G d lam) (hV : 0 < Fintype.card V)
-    (f : V → ↥(lp (fun _ : ℕ => ℝ) 2)) :
+    (f : V → (lp (fun _ : ℕ => ℝ) 2)) :
     (d : ℝ) * (1 - lam) * (∑ u, ∑ v, ‖f u - f v‖ ^ 2) ≤
       Fintype.card V * (∑ u, ∑ v, G.adjMatrix ℝ u v * ‖f u - f v‖ ^ 2) := by
   have hs (u v : V) : HasSum (fun k : ℕ => ((f u) k - (f v) k) ^ 2) (‖f u - f v‖ ^ 2) := by
@@ -308,7 +308,7 @@ private lemma distortion_energy {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hG : G.Connected)
     (hn : 2 ≤ Fintype.card V) (d : ℕ) (hd : 0 < d) (lam : ℝ)
     (hl : lam < 1) (hexp : IsSpectralExpander G d lam)
-    (f : V → ↥(lp (fun _ : ℕ => ℝ) 2)) (hf : Function.Injective f) :
+    (f : V → (lp (fun _ : ℕ => ℝ) 2)) (hf : Function.Injective f) :
     (1 - lam) * (∑ u, ∑ v, (G.dist u v : ℝ) ^ 2) ≤
       (Fintype.card V : ℝ) ^ 2 * (expansion G f * contraction G f) ^ 2 := by
   have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
@@ -410,7 +410,7 @@ public theorem expanderEuclideanDistortionLowerBound :
       (G : SimpleGraph V) [DecidableRel G.Adj],
       G.Connected → 2 ≤ Fintype.card V →
       IsSpectralExpander G d lam →
-      ∀ f : V → ↥(lp (fun _ : ℕ => ℝ) 2), Function.Injective f →
+      ∀ f : V → (lp (fun _ : ℕ => ℝ) 2), Function.Injective f →
       expansion G f * contraction G f ≥ c * Real.log (Fintype.card V : ℝ)
     := by
   intro d lam hd hlam hl

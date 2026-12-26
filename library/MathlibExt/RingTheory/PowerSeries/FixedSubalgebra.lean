@@ -479,8 +479,8 @@ theorem PowerSeries.nonempty_algEquiv_of_forall_mem_iff_forall_apply_eq
     intro τ
     have e := PowerSeriesFixedAux.algHom_ext_of_map_X_eq
       (((τ : W⟦X⟧ ≃ₐ[W] W⟦X⟧) : W⟦X⟧ →ₐ[W] W⟦X⟧).comp Φ) Φ
-      (by rw [AlgHom.comp_apply, hΦX, AlgEquiv.coe_algHom]; exact hτu τ)
-      (by rw [AlgHom.comp_apply, hΦX, AlgEquiv.coe_algHom, hτu τ]; exact hum)
+      (by rw [AlgHom.comp_apply, hΦX, AlgEquiv.coe_toAlgHom]; exact hτu τ)
+      (by rw [AlgHom.comp_apply, hΦX, AlgEquiv.coe_toAlgHom, hτu τ]; exact hum)
     exact AlgHom.congr_fun e c
 
   have hinjX : Function.Injective fun τ : Gb => (τ : W⟦X⟧ ≃ₐ[W] W⟦X⟧) X := by

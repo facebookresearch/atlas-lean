@@ -190,7 +190,7 @@ theorem Triple.hankel_rank_of_canonical {T : Triple K n m p} (h : T.Canonical)
     (s t : ℕ) (hs : n ≤ s) (ht : n ≤ t) : (hankel T.markov s t).rank = n := by
   have stable {a : ℕ} (A : Matrix (Fin n) (Fin n) K) (B : Matrix (Fin n) (Fin a) K)
       (j : ℕ) (hj : n ≤ j) : (reachabilityMatrix A B j).rank = (reachabilityMatrix A B n).rank := by
-    rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols,
+    rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col,
       reachability_span_stable A B j hj]
   have ho : (T.observability s).rank = n := by
     have hn := h.2
@@ -201,8 +201,8 @@ theorem Triple.hankel_rank_of_canonical {T : Triple K n m p} (h : T.Canonical)
   have hR : LinearMap.range (reachabilityMatrix T.A T.B t).mulVecLin = ⊤ := by
     apply LinearMap.range_eq_top.mpr
     exact Matrix.mulVec_surjective_iff_rank_eq_card.mpr (by simpa using hr)
-  rw [← T.hankel_factor, Matrix.rank, Matrix.mulVecLin_mul,
-    LinearMap.range_comp_of_range_eq_top _ hR]
+  rw [← T.hankel_factor, ← Matrix.finrank_range_mulVecLin, Matrix.mulVecLin_mul,
+    LinearMap.range_comp_of_range_eq_top _ hR, Matrix.finrank_range_mulVecLin]
   exact ho
 
 end ControlTheory.MarkovRealization

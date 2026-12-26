@@ -119,7 +119,9 @@ theorem gram_eq_pearson {G : Matrix (Fin n) (Fin N) ℝ} (h : Admissible G) (i j
   have hl (a : Fin n) : √(PCA.sampleCov Gᵀ a a) = √(((N : ℝ) - 1)⁻¹) * length G a := by
     rw [cov_entry, Real.sqrt_mul (inv_nonneg.mpr hd.le)]
     simp [length, sq]
-  rw [empiricalPearson, hl, hl, cov_entry]
+  rw [empiricalPearson]
+  dsimp only
+  rw [hl, hl, cov_entry]
   simp only [Matrix.mul_apply, transpose_apply, standardized, of_apply, div_mul_div_comm,
     ← Finset.sum_div]
   rw [mul_mul_mul_comm, Real.mul_self_sqrt (inv_nonneg.mpr hd.le)]

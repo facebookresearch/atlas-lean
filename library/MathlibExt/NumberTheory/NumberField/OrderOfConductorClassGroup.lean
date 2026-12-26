@@ -114,6 +114,46 @@ theorem classGroupResidueHom_apply (hK : 2 ≤ Module.finrank ℚ K) {n : ℕ} (
   change _ = (Ideal.quotEquivOfEq (conductorIdeal_orderOfConductor (K := K) n hK)).symm t.val
   rw [← hα, Ideal.quotEquivOfEq_symm, Ideal.quotEquivOfEq_mk]
 
+private theorem classGroupResidueHom_ker_orderOfConductor (hK : 2 ≤ Module.finrank ℚ K)
+    (n : ℕ) (hn : 0 < n) :
+    (classGroupResidueHom K hK n hn).ker =
+      (Units.map (intQuotientMapSpanNat K n).toMonoidHom).range ⊔
+        (Units.map (Ideal.Quotient.mk
+          (Ideal.span {(n : integralClosure ℤ K)})).toMonoidHom).range := by
+  set hO := isOrder_orderOfConductor (K := K) n hn
+  have := hO.isFractionRing
+  let e := Ideal.quotEquivOfEq (conductorIdeal_orderOfConductor (K := K) n hK)
+  let eU := Units.mapEquiv e.toMulEquiv
+  have hres : classGroupResidueHom K hK n hn = hO.residueClassHom.comp eU.symm.toMonoidHom := rfl
+  let O := orderOfConductor K n
+  let C : Ideal (integralClosure ℤ K) := (O.comap (integralClosure ℤ K).val).conductorIdeal
+  let f : O →+* integralClosure ℤ K := (Subalgebra.inclusion hO.le_integralClosure).toRingHom
+  let gE : (ℤ ⧸ Ideal.span {(n : ℤ)}) ≃+* (O ⧸ C.comap f) := RingEquiv.ofBijective _
+    (quotientLift_intCastRingHom_bijective_orderOfConductor (K := K) n hn hK)
+  let rq : (O ⧸ C.comap f) →+* (integralClosure ℤ K ⧸ C) :=
+    Ideal.quotientMap C f (fun _ hx => hx)
+  have hcomp : e.toRingHom.comp (rq.comp gE.toRingHom) = intQuotientMapSpanNat K n := by
+    apply Ideal.Quotient.ringHom_ext
+    exact RingHom.ext_int _ _
+  have hmap : Units.map (intQuotientMapSpanNat K n).toMonoidHom =
+      eU.toMonoidHom.comp (hO.residueUnitsMap.comp (Units.map gE.toRingHom.toMonoidHom)) := by
+    rw [← hcomp]
+    rfl
+  have hsurj : Function.Surjective (Units.map gE.toRingHom.toMonoidHom) := fun u =>
+    ⟨Units.map gE.symm.toRingHom.toMonoidHom u, Units.ext (by simp)⟩
+  have hmk : Units.map (Ideal.Quotient.mk (Ideal.span {(n : integralClosure ℤ K)})).toMonoidHom =
+      eU.toMonoidHom.comp (IsOrder.unitsMkMap (orderOfConductor K n)) := by
+    ext u
+    simp [eU, e, IsOrder.unitsMkMap, Ideal.quotEquivOfEq_mk]
+  rw [hres, ← MonoidHom.comap_ker, hO.ker_residueClassHom, hmap, hmk, MonoidHom.range_comp,
+    MonoidHom.range_comp, MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hsurj,
+    ← MonoidHom.range_eq_map, ← Subgroup.map_sup]
+  ext x
+  simp only [Subgroup.mem_comap, Subgroup.mem_map]
+  exact ⟨fun h => ⟨_, h, eU.apply_symm_apply x⟩, fun ⟨y, hy, hyx⟩ => by
+    rw [← hyx]
+    simpa using hy⟩
+
 /-- **The class group of the order of conductor `n`.** Let `K` be a number field with
 `[K : ℚ] ≥ 2`, `n ≥ 1`, and `O = ℤ + n𝒪_K` the order of conductor `n`. Then:
 
@@ -144,37 +184,9 @@ theorem classGroup_orderOfConductor_exact (hK : 2 ≤ Module.finrank ℚ K) (n :
   let e := Ideal.quotEquivOfEq (conductorIdeal_orderOfConductor (K := K) n hK)
   let eU := Units.mapEquiv e.toMulEquiv
   have hres : classGroupResidueHom K hK n hn = hO.residueClassHom.comp eU.symm.toMonoidHom := rfl
-  refine ⟨hO.classGroup_map_surjective, ?_, ?_⟩
-  · rw [hres, MonoidHom.range_comp, (MonoidHom.range_eq_top (f := eU.symm.toMonoidHom)).mpr
-      eU.symm.surjective, ← MonoidHom.range_eq_map, hO.range_residueClassHom]
-  -- `ℤ/nℤ ≅ O/𝔠`, and the residue maps from `O/𝔠` and from `𝒪_K` after transport
-  let gE := RingEquiv.ofBijective _
-    (quotientLift_intCastRingHom_bijective_orderOfConductor (K := K) n hn hK)
-  let rq := Ideal.quotientMap (I := Ideal.comap (Subalgebra.inclusion hO.le_integralClosure)
-    ((orderOfConductor K n).comap (integralClosure ℤ K).val).conductorIdeal)
-    ((orderOfConductor K n).comap (integralClosure ℤ K).val).conductorIdeal
-    (Subalgebra.inclusion hO.le_integralClosure).toRingHom (fun _ hx => hx)
-  have hcomp : e.toRingHom.comp (rq.comp gE.toRingHom) = intQuotientMapSpanNat K n := by
-    apply Ideal.Quotient.ringHom_ext
-    exact RingHom.ext_int _ _
-  have hmap : Units.map (intQuotientMapSpanNat K n).toMonoidHom =
-      eU.toMonoidHom.comp (hO.residueUnitsMap.comp (Units.map gE.toRingHom.toMonoidHom)) := by
-    rw [← hcomp]
-    rfl
-  have hsurj : Function.Surjective (Units.map gE.toRingHom.toMonoidHom) := fun u =>
-    ⟨Units.map gE.symm.toRingHom.toMonoidHom u, Units.ext (by simp)⟩
-  have hmk : Units.map (Ideal.Quotient.mk (Ideal.span {(n : integralClosure ℤ K)})).toMonoidHom =
-      eU.toMonoidHom.comp (IsOrder.unitsMkMap (orderOfConductor K n)) := by
-    ext u
-    simp [eU, e, IsOrder.unitsMkMap, Ideal.quotEquivOfEq_mk]
-  rw [hres, ← MonoidHom.comap_ker, hO.ker_residueClassHom, hmap, hmk, MonoidHom.range_comp,
-    MonoidHom.range_comp, MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hsurj,
-    ← MonoidHom.range_eq_map, ← Subgroup.map_sup]
-  ext x
-  simp only [Subgroup.mem_comap, Subgroup.mem_map]
-  exact ⟨fun h => ⟨_, h, eU.apply_symm_apply x⟩, fun ⟨y, hy, hyx⟩ => by
-    rw [← hyx]
-    simpa using hy⟩
+  refine ⟨hO.classGroup_map_surjective, ?_, classGroupResidueHom_ker_orderOfConductor hK n hn⟩
+  rw [hres, MonoidHom.range_comp, (MonoidHom.range_eq_top (f := eU.symm.toMonoidHom)).mpr
+    eU.symm.surjective, ← MonoidHom.range_eq_map, hO.range_residueClassHom]
 
 /-- **The class group of the order of conductor `n`, when `𝒪_Kˣ = {±1}`.** Let `K` be a
 number field with `[K : ℚ] ≥ 2` whose ring of integers `𝒪_K` has only the units `±1` (by

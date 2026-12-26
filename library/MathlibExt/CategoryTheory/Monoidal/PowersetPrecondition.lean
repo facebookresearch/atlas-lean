@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 public import MathlibExt.CategoryTheory.Monoidal.PowersetVerification
+public import Mathlib.Data.Set.BooleanAlgebra
 public import Mathlib.Order.FixedPoints
 
 /-!

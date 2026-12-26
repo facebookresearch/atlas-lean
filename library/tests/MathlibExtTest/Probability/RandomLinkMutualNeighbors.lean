@@ -47,7 +47,7 @@ private lemma mem_permute (s : F) (l : List E) :
       rw [permute]
       erw [Finset.disjiUnion_eq_biUnion s (fun a ↦ (permute k (s.erase a)).map (prepend a))]
       simp [prepend_apply, eq_comm]
-      exact (card_pos.mp (by omega : 0 < s.card)).ne_empty
+      exact card_pos.mp (by omega : 0 < s.card)
   | cons e l ih =>
     cases eq : s.card with
     | zero => obtain rfl := card_eq_zero.mp eq; simp [permute]

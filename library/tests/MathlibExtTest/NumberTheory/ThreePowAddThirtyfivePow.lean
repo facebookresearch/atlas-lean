@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.ThreePowAddThirtyfivePow
+import Mathlib.Data.Nat.Sqrt
 
 /-! # Tests for the solutions of `3^x + 35^y = z^2` and of `1 + (5p)^y = z^2` -/
 

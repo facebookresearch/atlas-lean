@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import MathlibExt.Combinatorics.EndpointMapMultigraph.OrientedIncidence
 
 /-!
@@ -88,7 +89,7 @@ theorem not_exists_positive_equilibrium [Fintype S] [Fintype ρ]
   change B.rank + _ = _ at hrank
   rw [N.underlyingGraph_eq] at hrank
   have hYB : (Y * B).rank = B.rank := by
-    rw [Matrix.rank_eq_finrank_span_cols, hspan]
+    rw [← Matrix.finrank_span_range_col, hspan]
     rw [deficiency, numLinkageClasses, Nat.card_eq_fintype_card] at hδ
     omega
   have hker : LinearMap.ker B.mulVecLin = LinearMap.ker (Y * B).mulVecLin := by
@@ -97,8 +98,7 @@ theorem not_exists_positive_equilibrium [Fintype S] [Fintype ρ]
       exact B.mulVecLin.ker_le_ker_comp Y.mulVecLin
     · have hB := B.mulVecLin.finrank_range_add_finrank_ker
       have hY := (Y * B).mulVecLin.finrank_range_add_finrank_ker
-      change B.rank + _ = _ at hB
-      change (Y * B).rank + _ = _ at hY
+      rw [Matrix.finrank_range_mulVecLin] at hB hY
       omega
   let w (r : ρ) : ℝ := k r * ∏ s, x s ^ N.src r s
   let v : Q → ℝ := fun r => w r

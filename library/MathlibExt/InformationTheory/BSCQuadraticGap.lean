@@ -198,7 +198,7 @@ theorem exists_bsc_radius (n M : ℕ) (hn : 0 < n) (p : unitInterval) {r : ℝ}
     (by decide) (p.2.1.trans hpr.le) (by norm_num; exact hr)
     (Nat.floor_le (mul_nonneg (p.2.1.trans hpr.le) (Nat.cast_nonneg _)))
   have hv : (volume n e : ℝ) / 2 ^ n ≤ exp (n * (binEntropy r - log 2)) := by
-    rw [mul_sub, exp_sub, exp_nat_mul (log 2), exp_log (by norm_num : (0 : ℝ) < 2)]
+    rw [mul_sub, exp_sub, exp_natCast_mul n (log 2), exp_log (by norm_num : (0 : ℝ) < 2)]
     apply div_le_div_of_nonneg_right _ (by positivity)
     simpa [volume] using hw
   refine ⟨C, fun m ↦ (hc m).trans ?_⟩

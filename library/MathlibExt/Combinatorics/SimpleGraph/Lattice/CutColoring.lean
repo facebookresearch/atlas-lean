@@ -230,7 +230,7 @@ theorem whc_square_mem_iff (e : Sym2 (Site 2)) :
       e = s(![(0 : ℤ), 0], ![1, 0]) ∨ e = s(![(1:ℤ), 0], ![1, 1]) ∨
       e = s(![(1:ℤ), 1], ![0, 1]) ∨ e = s(![(0:ℤ), 1], ![0, 0]) := by
   induction e with
-  | h u v =>
+  | mk u v =>
     rw [SimpleGraph.mem_edgeSet]
     constructor
     · intro h

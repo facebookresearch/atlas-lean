@@ -47,7 +47,7 @@ def ScottishBookProblem167Claim : Prop :=
       Continuous T → (∀ i, Continuous (f i)) →
       ∃ p0 : ↥(Metric.sphere (0 : E) 1), ∀ i, f i (T p0) = f i p0
 
-private abbrev H := ↥(lp (fun _ : ℕ => ℝ) 2)
+private abbrev H := lp (fun _ : ℕ => ℝ) 2
 
 private theorem weights_bounded : ∃ C : ℝ, ∀ n : ℕ, ‖(1 / 2 : ℝ) ^ n‖ ≤ C := by
   refine ⟨1, fun n => ?_⟩
@@ -76,7 +76,7 @@ private theorem weighted_ne_zero {x : H} (hx : x ≠ 0) : weighted x ≠ 0 := by
   funext n
   have hn : (1 / 2 : ℝ) ^ n * x n = 0 := by
     have hcoord := congrArg (fun z : H => z n) h
-    simpa only [weighted, diagonalCLM_apply, lp.coeFn_zero, Pi.zero_apply] using hcoord
+    simpa only [weighted, diagonalCLM_apply, FunLike.coe_zero, Pi.zero_apply] using hcoord
   exact (mul_eq_zero.mp hn).resolve_left (pow_ne_zero _ (by norm_num))
 
 private theorem H_infinite : ¬ Module.Finite ℝ H := by

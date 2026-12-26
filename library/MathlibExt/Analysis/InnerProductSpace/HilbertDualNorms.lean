@@ -120,8 +120,7 @@ theorem exists_l1_functional_norm_apply_lt :
     ((summable_wt_mul f).norm.tsum_lt_tsum (i := i) (fun k ↦ ?_) ?_ (summable_norm_l1 f))
   · rw [norm_mul, Real.norm_of_nonneg (wt_pos k).le]
     exact mul_le_of_le_one_left (norm_nonneg _) (wt_lt_one k).le
-  · dsimp only
-    rw [norm_mul, Real.norm_of_nonneg (wt_pos i).le]
+  · rw [norm_mul, Real.norm_of_nonneg (wt_pos i).le]
     exact mul_lt_of_lt_one_left (norm_pos_iff.mpr hi) (wt_lt_one i)
 
 /-- **A functional on a nonzero Hilbert space attains its norm.** Let $V$ be a nonzero

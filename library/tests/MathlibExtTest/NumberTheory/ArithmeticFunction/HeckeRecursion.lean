@@ -11,6 +11,7 @@ module
 import MathlibExt.NumberTheory.ArithmeticFunction.HeckeRecursion
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Ring.GeomSum
 
 /-! Clients of the Hecke recursion, including an explicit failure of the recursion at coprime inputs. -/
 

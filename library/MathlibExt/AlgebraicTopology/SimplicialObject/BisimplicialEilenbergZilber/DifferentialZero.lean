@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SimplicialObject.BisimplicialEilenbergZilber.DifferentialPositive
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 /-!
 # Zero-boundary cases for the bisimplicial shuffle differential

@@ -10,6 +10,7 @@ module
 public import PhyslibExt.CondensedMatter.IsingModel.Onsager.FreeEnergy
 import Mathlib.Analysis.SpecialFunctions.Integrability.Log
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 

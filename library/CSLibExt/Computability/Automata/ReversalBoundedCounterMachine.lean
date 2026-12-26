@@ -334,7 +334,7 @@ private theorem reversalCount_eq_switches (v : List β) :
     reversalCount v = switches (changeDirs v) := by
   rw [reversalCount, signVariations_eq_switches, List.filterMap_map, changeDirs]
   congr 1
-  refine List.filterMap_congr fun p _ => ?_
+  refine List.filterMap_congr rfl fun p _ => ?_
   rcases lt_trichotomy p.1 p.2 with h | h | h
   · simp [h, h.ne]
   · simp [h]

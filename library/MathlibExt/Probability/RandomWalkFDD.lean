@@ -265,7 +265,7 @@ theorem variable_block_CLT_tendstoInDistribution
   aemeasurable_limit := hY.aemeasurable
   tendsto := by
     refine ProbabilityMeasure.tendsto_iff_tendsto_charFun.2 fun t => ?_
-    simp only [ProbabilityMeasure.coe_mk]
+    simp only [Measure.coe_toProbabilityMeasure]
     rw [hY.map_eq]
     have hblock : ∀ n : ℕ, charFun (P.map fun ω =>
         (∑ i ∈ Finset.Ico (a_block n) (a_block n + m_block n), R i ω) / Real.sqrt n) t =

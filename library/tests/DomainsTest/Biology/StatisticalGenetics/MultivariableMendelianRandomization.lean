@@ -65,7 +65,9 @@ private theorem multi_plurality : Plurality multiX multiR := by
           using h0
       · simpa [A, Matrix.submatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two, multiX]
           using h1
-    simpa [Matrix.rank, A] using LinearMap.finrank_range_of_inj hinj
+    rw [← Matrix.finrank_range_mulVecLin]
+    change Module.finrank ℝ (LinearMap.range A.mulVecLin) = 2
+    rw [LinearMap.finrank_range_of_inj hinj, Module.finrank_fin_fun]
   · intro c hc
     rw [hv]
     have hsome : c 0 ≠ 0 ∨ c 1 ≠ 0 := by

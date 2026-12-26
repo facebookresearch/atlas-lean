@@ -50,8 +50,16 @@ private theorem minimum_threshold :
     have hpos := h ∅ {b} (by simp) (by simp)
     have hneg := h {b} ∅ (by simp) (by simp)
     constructor
-    · simpa [Set.nonempty_iff_ne_empty] using hpos
-    · simpa [Set.nonempty_iff_ne_empty] using hneg
+    · apply Set.ne_empty_iff_nonempty.mp
+      intro he
+      apply hpos
+      simp [he]
+    · apply Set.ne_empty_iff_nonempty.mp
+      intro he
+      have hb : side b = Set.univ := by
+        simpa only [he, Set.compl_empty] using (compl_compl (side b)).symm
+      apply hneg
+      simp [hb]
 
 private theorem above_label_count :
     ∃ (U : Type) (_ : Fintype U) (side : Fin 3 → Set U),

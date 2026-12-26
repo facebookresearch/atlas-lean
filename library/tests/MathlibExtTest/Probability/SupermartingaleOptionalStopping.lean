@@ -26,7 +26,7 @@ theorem supermartingale_const_of_antitone {c : ℕ → ℝ} (hc : Antitone c)
     {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {ℱ : Filtration ℕ m0} :
     Supermartingale (fun (n : ℕ) _ => c n) ℱ μ := by
-  refine ⟨fun _ => measurable_const.stronglyMeasurable, fun i j hij => ?_,
+  refine ⟨fun _ => measurable_const.stronglyMeasurable, fun {i j} hij => ?_,
     fun _ => integrable_const _⟩
   show μ[fun _ => c j | ℱ i] ≤ᵐ[μ] fun _ => c i
   rw [condExp_const (ℱ.le i)]
@@ -38,7 +38,7 @@ theorem martingale_const_process (c : ℝ)
     {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {ℱ : Filtration ℕ m0} :
     Martingale (fun _ _ => c) ℱ μ := by
-  refine ⟨fun _ => measurable_const.stronglyMeasurable, fun i j _ => ?_⟩
+  refine ⟨fun _ => measurable_const.stronglyMeasurable, fun {i j} _ => ?_⟩
   show μ[fun _ => c | ℱ i] =ᵐ[μ] fun _ => c
   rw [condExp_const (ℱ.le i)]
 

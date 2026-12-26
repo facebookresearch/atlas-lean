@@ -93,16 +93,23 @@ theorem existsUnique_intermediateField_finrank (p s : ℕ) (hp : p.Prime)
     exact isCyclic_of_surjective
       (IsCyclotomicExtension.Rat.galEquivZMod p (CyclotomicField p ℚ)).symm.toMonoidHom
       (IsCyclotomicExtension.Rat.galEquivZMod p (CyclotomicField p ℚ)).symm.surjective
+  letI : FiniteDimensional ℚ (CyclotomicField p ℚ) :=
+    IsCyclotomicExtension.finiteDimensional {p} ℚ (CyclotomicField p ℚ)
+  let e := IsCyclotomicExtension.Rat.galEquivZMod p (CyclotomicField p ℚ)
+  letI : Finite Gal(CyclotomicField p ℚ / ℚ) := Finite.of_injective e e.injective
   have hcard : Nat.card Gal(CyclotomicField p ℚ / ℚ) = p - 1 := by
-    rw [IsGalois.card_aut_eq_finrank, IsCyclotomicExtension.Rat.finrank (k := p),
-      Nat.totient_prime hp]
+    calc
+      Nat.card Gal(CyclotomicField p ℚ / ℚ) = Nat.card ((ZMod p)ˣ) := Nat.card_congr e.toEquiv
+      _ = p - 1 := by rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient, Nat.totient_prime hp]
   have hs' : s ∣ Nat.card Gal(CyclotomicField p ℚ / ℚ) := hcard ▸ hs
   obtain ⟨H, hH, hunique⟩ :=
     uniqueSubgroupOfIndex Gal(CyclotomicField p ℚ / ℚ) s hs'
   refine ⟨IntermediateField.fixedField H, ?_, ?_⟩
   · change Module.finrank ℚ (IntermediateField.fixedField H) = s
-    rw [IntermediateField.finrank_eq_fixingSubgroup_index,
-      IntermediateField.fixingSubgroup_fixedField, hH]
+    have hfix : (IntermediateField.fixedField H).fixingSubgroup = H :=
+      IntermediateField.fixingSubgroup_fixedField H
+    rw [IntermediateField.finrank_eq_fixingSubgroup_index, hfix]
+    exact hH
   · intro K hK
     have hKindex : K.fixingSubgroup.index = s := by
       rw [← IntermediateField.finrank_eq_fixingSubgroup_index]

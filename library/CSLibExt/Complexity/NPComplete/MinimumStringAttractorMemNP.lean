@@ -20,6 +20,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.List.Infix
+import Mathlib.Data.List.Flatten
 
 /-!
 # MINIMUM STRING ATTRACTOR belongs to NP

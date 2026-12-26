@@ -48,7 +48,9 @@ private lemma stack (A : Matrix m n K) (C : Matrix p n K) :
   rw [range_domRestrict, eq, (Submodule.comapSubtypeEquivOfLe le).finrank_eq] at d
   have dt := f.finrank_range_add_finrank_ker
   have ds := h.finrank_range_add_finrank_ker
-  change finrank K (range h) = finrank K (range f) + finrank K ((ker f).map g); omega
+  rw [← Matrix.finrank_range_mulVecLin (fromRows A C), ← Matrix.finrank_range_mulVecLin A]
+  change finrank K (range h) = finrank K (range f) + finrank K ((ker f).map g)
+  omega
 
 private abbrev extra (A : Matrix m n K) (B : Matrix m q K) (C : Matrix p n K) (X : Matrix p q K) :=
   (ker (fromCols A B).mulVecLin).map (fromCols C X).mulVecLin

@@ -126,7 +126,7 @@ theorem connectingCokernelMapFunctorIso_π_hom (hS : S.ShortExact) (F : C ⥤ D)
           ((hS.map_of_exact (F.mapHomologicalComplex c)).δ i j hij)
           ((HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃).inv
           ((HomologicalComplex.mapHomologyFunctorIso j F).app S.X₁).inv
-          (connecting_mapFunctor_square hS F i j hij)) = _
+          (connecting_mapFunctor_square hS F i j hij).symm) = _
   rw [← Category.assoc, PreservesCokernel.π_iso_hom, cokernel.π_desc]
 
 /-- Let C,D be abelian, S a short exact sequence of c-complexes in C and i→j

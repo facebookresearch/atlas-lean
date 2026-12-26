@@ -117,6 +117,7 @@ theorem takeThroughAcc_eq_map_takeThrough_scanl {α γ : Type*} (f : γ → α �
   | nil => rfl
   | cons x xs ih =>
     rw [takeThroughAcc]
+    change (if stop (f c x) then [x] else x :: takeThroughAcc f stop (f c x) xs) = _
     cases h : stop (f c x)
     · rw [ih (f c x)]
       cases xs <;> simp [h]

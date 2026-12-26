@@ -13,6 +13,7 @@ public import MathlibExt.Algebra.Group.ProductFree
 import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 /-!
 # Product-free subsets of alternating groups have density o(1) (AIM additive comb., Problem 4.3)

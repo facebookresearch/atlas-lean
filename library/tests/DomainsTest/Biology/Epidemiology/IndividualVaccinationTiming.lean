@@ -163,8 +163,8 @@ private lemma constantPool_cdf {x : ℝ} (hx : 0 ≤ x) :
   let p := profile constantPool.toCapacity switchTime
   have hcoe : (switchTime : ℝ) = Real.log 3 := rfl
   have hp (y : ℝ≥0) : p y = 1 - Real.exp (-min (y : ℝ) (Real.log 3)) := by
-    simp [p, profile, constantPool, CapacityInputs.toCapacity, capacitySurvival,
-      cumulativeCapacity, hcoe]
+    change 1 - constantPool.toCapacity.survival (min (y : ℝ) switchTime) = _
+    simp [constantPool, CapacityInputs.toCapacity, capacitySurvival, cumulativeCapacity, hcoe]
   have hz : p 0 = 0 := by
     rw [hp]; simp [min_eq_left (Real.log_pos (by norm_num : (1 : ℝ) < 3)).le]
   have hb : Tendsto p atBot (𝓝 0) := by

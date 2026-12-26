@@ -10,6 +10,7 @@ module
 
 import Mathlib.Dynamics.BirkhoffSum.NormedSpace
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.GroupTheory.Complement
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 import all MathlibExt.Combinatorics.Tiling.PeriodicZ2.FiniteDifferences

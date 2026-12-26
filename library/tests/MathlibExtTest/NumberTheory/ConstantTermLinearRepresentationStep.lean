@@ -36,8 +36,9 @@ example (P : AddMonoidAlgebra ℤ (Fin 1 → ℤ)) (hP : laurentDeg P ≤ 2) (n 
     change (0 : ℤ) = (2 : ℕ) • j 0 - 1 at he₀
     rw [two_nsmul] at he₀
     omega
+  have hodd' (j : Fin 1 → ℤ) : 2 • j - (fun _ => 1) ≠ (0 : Fin 1 → ℤ) := Ne.symm (hodd j)
   simpa only [Nat.add_zero, Pi.neg_def, pow_zero, AddMonoidAlgebra.one_def,
-    AddMonoidAlgebra.coeff_single, Finsupp.single_apply, hodd, ite_false, zero_mul,
+    AddMonoidAlgebra.coeff_single, Finsupp.single_apply, hodd', ite_false, zero_mul,
     Finset.sum_const_zero, Nat.cast_ofNat] using h
 
 -- For P̃ = 5x⁻¹, p = 2, k = n = 1 and i = 3, only j = 1 contributes.
@@ -116,6 +117,7 @@ example :
   have hunit (e : Fin 1 → ℤ) : (1 : AddMonoidAlgebra ℤ (Fin 1 → ℤ)).coeff e =
       if (0 : Fin 1 → ℤ) = e then 1 else 0 := by
     rw [AddMonoidAlgebra.one_def, coeff_single, Finsupp.single_apply]
+    exact ite_cond_congr (propext eq_comm)
   norm_num [show 2 ^ 1 * 1 + 0 = 2 by decide, hsq, P, xInv, hunit,
     coeff_add, Pi.add_apply, single_pow, coeff_single, Finsupp.single_apply, funext_iff,
     Fin.forall_fin_one, Pi.zero_apply, Pi.smul_apply, nsmul_eq_mul, Int.ModEq]

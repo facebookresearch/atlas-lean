@@ -229,7 +229,6 @@ private def augmentationOfResolution :
         zeroDifferentialFunctor_obj_d (c := ComplexShape.down ℤ)
           (fun _ : ℤ => columnOfResolution R) i j,
         HomologicalComplex.zero_f]
-      rfl
     rw [hOriginal, hRow, comp_zero, zero_comp]
 
 private theorem augmentationOfResolution_vertical_zero :
@@ -465,8 +464,6 @@ private theorem mapOfResolution_augmentation_square {Y : C}
     (i := 0) (i' := (0 : ℤ)) rfl]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rw [h0]
-  exact (Category.assoc (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
-    (i := 0) (i' := (0 : ℤ)) rfl).hom (R.π.f 0) f).symm
 
 private theorem homologyNatIsoOfResolution_naturality {Y : C}
     (S : ProjectiveResolution Y) (φ : R.complex ⟶ S.complex)

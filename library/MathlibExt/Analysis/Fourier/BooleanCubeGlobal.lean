@@ -57,7 +57,7 @@ open scoped BigOperators
 variable {n : ℕ}
 
 local notation "biasedLaw(" p ")" =>
-  bernoulliProductMeasure (Subtype.mk (p : ℝ) (le_of_lt (And.left (Subtype.property p))) : NNReal)
+  bernoulliProductMeasure (Nonneg.mk (p : ℝ) (le_of_lt (And.left (Subtype.property p))) : NNReal)
     (le_of_lt (And.right (Subtype.property p)))
 
 private theorem extendOff_empty (y : BoolCube n) (a : (∅ : Finset (Fin n)) → Bool) :

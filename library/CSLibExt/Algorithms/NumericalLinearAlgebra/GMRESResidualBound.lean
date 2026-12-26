@@ -219,7 +219,7 @@ private lemma exists_real_polynomial_le_complex {e : Fin n → ℂ} (m : ℕ)
       ‖(fun i => (p.map Complex.ofRealHom).eval (e i))‖ ≤ ‖(fun i => q.eval (e i))‖ := by
   let p : ℝ[X] := ∑ i ∈ Finset.range (m + 1), monomial i (q.coeff i).re
   have hpcoeff (i : ℕ) : p.coeff i = (q.coeff i).re := by
-    simp only [p, finsetSum_coeff, coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq',
+    simp only [p, finsetSum_coeff, coeff_monomial_apply, Finset.sum_ite_eq,
       Finset.mem_range, Nat.lt_succ_iff]
     split_ifs with hi
     · rfl

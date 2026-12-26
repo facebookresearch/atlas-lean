@@ -63,7 +63,7 @@ theorem partialTotalRowQuotientF_zero_comp_sectionF (n : ℕ) :
       apply B.isZero_stupidTrunc_X
         (ComplexShape.embeddingDownNatInitialSegment 0)
       intro a ha
-      change a.1 = i at ha
+      change a.val = i at ha
       omega
     exact hzero.eq_of_src _ _
 

@@ -63,8 +63,8 @@ private lemma finite_law (hB : IsBrownianReal B P) (T : ℝ≥0) (g : ℝ → �
   have hi := (hB.hasIndepIncrements n t hmono).comp (fun i (x : ℝ) ↦ c i * x) (by fun_prop)
   have hD (i : Fin n) : HasLaw (D i) (gaussianReal 0 (T / n)) P := by
     have h := hB.hasLaw_sub (t i.succ) (t i.castSucc)
-    have he : nndist (t i.succ).val (t i.castSucc).val = T / n := by
-      apply NNReal.eq; rw [coe_nndist, Real.dist_eq, abs_of_nonneg (sub_nonneg.2
+    have he : nnDist (t i.succ).val (t i.castSucc).val = T / n := by
+      apply NNReal.eq; rw [coe_nnDist, Real.dist_eq, abs_of_nonneg (sub_nonneg.2
         (show (t i.castSucc).val ≤ (t i.succ).val from hmono i.castSucc_le_succ))]
       change (grid T n (i.val + 1) : ℝ) - (grid T n i.val : ℝ) = ((T / n : ℝ≥0) : ℝ)
       simp only [real_grid, Nat.cast_add_one, NNReal.coe_div, NNReal.coe_natCast]; ring

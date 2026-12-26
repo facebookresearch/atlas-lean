@@ -6262,11 +6262,12 @@ private lemma dicksonWild_psl_case_of_half_gt_three
     MulEquiv.cast (M := fun Q : Subgroup (PGL p) ↦ Q) hJH
   let eJM : G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) M :=
     eJ.trans (eJH.trans eH.symm)
-  let _ : Algebra (ZMod p) M := ZMod.algebra M p
-  let eField : M ≃ₐ[ZMod p] GaloisField p m :=
-    GaloisField.algEquivGaloisField p m hMcard
+  letI aM : Algebra (ZMod p) M := ZMod.algebra M p
+  letI : SMul (ZMod p) M := aM.toSMul
+  let eField : M ≃+* GaloisField p m :=
+    (GaloisField.algEquivGaloisField p m hMcard).toRingEquiv
   exact ⟨eJM.trans
-    (dicksonWild_projectiveSpecialLinearGroup_congr eField.toRingEquiv)⟩
+    (dicksonWild_projectiveSpecialLinearGroup_congr eField)⟩
 
 private lemma dicksonWild_pgl_case_of_full
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
@@ -6345,10 +6346,11 @@ private lemma dicksonWild_pgl_case_of_full
   let eJH : J ≃* H := MulEquiv.cast (M := fun Q : Subgroup (PGL p) ↦ Q) hJH
   let eJM : G ≃* Matrix.ProjGenLinGroup (Fin 2) M :=
     eJ.trans (eJH.trans eH.symm)
-  let _ : Algebra (ZMod p) M := ZMod.algebra M p
-  let eField : M ≃ₐ[ZMod p] GaloisField p m :=
-    GaloisField.algEquivGaloisField p m hMcard
-  exact ⟨eJM.trans (dicksonWild_projGenLinGroup_congr eField.toRingEquiv)⟩
+  letI aM : Algebra (ZMod p) M := ZMod.algebra M p
+  letI : SMul (ZMod p) M := aM.toSMul
+  let eField : M ≃+* GaloisField p m :=
+    (GaloisField.algEquivGaloisField p m hMcard).toRingEquiv
+  exact ⟨eJM.trans (dicksonWild_projGenLinGroup_congr eField)⟩
 
 private lemma dicksonWild_psl_case_of_half_eq_three
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
@@ -6429,11 +6431,12 @@ private lemma dicksonWild_psl_case_of_half_eq_three
     dicksonWild_psl_card_three_equiv_alternating_four p M hp2 hMcard3
   let eJM : G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) M :=
     eJ.trans (eJAlt.trans ePSLAlt.symm)
-  let _ : Algebra (ZMod p) M := ZMod.algebra M p
-  let eField : M ≃ₐ[ZMod p] GaloisField p m :=
-    GaloisField.algEquivGaloisField p m hMcard
+  letI aM : Algebra (ZMod p) M := ZMod.algebra M p
+  letI : SMul (ZMod p) M := aM.toSMul
+  let eField : M ≃+* GaloisField p m :=
+    (GaloisField.algEquivGaloisField p m hMcard).toRingEquiv
   exact ⟨eJM.trans
-    (dicksonWild_projectiveSpecialLinearGroup_congr eField.toRingEquiv)⟩
+    (dicksonWild_projectiveSpecialLinearGroup_congr eField)⟩
 
 private lemma dicksonWild_card_order_char_elements
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]

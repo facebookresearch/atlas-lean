@@ -99,7 +99,7 @@ private theorem sound {i : BookThicknessTwoInstance} {rs : List Row}
       s(r.1.1, r.2.1.1) = e.val.map Fin.val := by
     rintro ⟨e, he⟩
     induction e using Sym2.ind with
-    | h v w =>
+    | mk v w =>
       have ha : (Graph i).Adj v w := he
       change v ≠ w ∧ ((v.val, w.val) ∈ i.2 ∨ (w.val, v.val) ∈ i.2) at ha
       rcases ha.2 with h | h

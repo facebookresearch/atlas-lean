@@ -271,7 +271,7 @@ variable {X : TopCat.{w}}
 
 noncomputable def cokernelComparison (A B : Set X) (R : C) :
     cokernel (mapInterRight (C := C) A B R) ⟶ cokernel (mapLeftBoth (C := C) A B R) :=
-  cokernel.map _ _ (mapInterLeft A B R) (mapRightBoth A B R) (squareTwoSet A B R).symm
+  cokernel.map _ _ (mapInterLeft A B R) (mapRightBoth A B R) (squareTwoSet A B R)
 
 noncomputable instance isIsoCokernelComparison (A B : Set X) (R : C) :
     IsIso (cokernelComparison (C := C) A B R) := by

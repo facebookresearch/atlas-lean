@@ -70,7 +70,7 @@ theorem hasLaw_standardizedValue {Ω : Type*} [MeasurableSpace Ω] {μ : Measure
   have hsq : ∀ h : 0 ≤ populationSD μ f ^ 2,
       NNReal.mk (populationSD μ f ^ 2) h = Var[f; μ].toNNReal := by
     intro h
-    apply Subtype.ext
+    apply Nonneg.ext
     exact (Real.sq_sqrt _hvar.le).trans hv.symm
   have hsub : Measurable (fun y : ℝ => y - μ[f]) := measurable_id.sub_const _
   have hdiv : Measurable (fun y : ℝ => y / populationSD μ f) :=

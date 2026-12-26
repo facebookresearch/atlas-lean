@@ -75,7 +75,7 @@ theorem jcs_coe_edge_card {V : Type*} {G : SimpleGraph V} (H : G.Subgraph) :
     exact Sym2.map.injective Subtype.val_injective h
   · rintro ⟨e, he⟩
     induction e with
-    | h a b =>
+    | mk a b =>
       have ha : a ∈ H.verts := H.mem_verts_of_mem_edge he (by simp)
       have hb : b ∈ H.verts := H.mem_verts_of_mem_edge he (by simp)
       exact ⟨⟨s(⟨a, ha⟩, ⟨b, hb⟩), jcs_coe_mem' H _ (by simpa using he)⟩,

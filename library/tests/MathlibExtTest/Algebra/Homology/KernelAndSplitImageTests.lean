@@ -321,13 +321,11 @@ private lemma comparison_hom_zero :
     comparison.hom.f 0 = inFirst ≫ ambientBaseIso.hom ≫ second := by
   change iK.f 0 ≫ f.f 0 ≫ pL.f 0 = _
   rw [iK_zero, f_zero, pL_zero]
-  rfl
 
 private lemma comparison_inv_zero :
     comparison.inv.f 0 = inSecond ≫ ambientBaseIso.inv ≫ first := by
   change iL.f 0 ≫ g.f 0 ≫ pK.f 0 = _
   rw [iL_zero, g_zero, pK_zero]
-  rfl
 
 /-- The ambient comparison exchanges the axes and changes the sign of a nonzero integer. -/
 example : (f.f 0).hom (3, 0) = (0, -3) ∧ (g.f 0).hom (0, 3) = (-3, 0) := by

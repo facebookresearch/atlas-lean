@@ -66,6 +66,7 @@ private theorem starFree_nil_singleton_exceptions {L : Language α} (h : IsStarF
       refine ⟨{b}, ?_⟩
       intro a ha
       have hab : a ≠ b := by simpa only [Finset.mem_singleton] using ha
+      change ([] : List α) = [b] ↔ [a] = [b]
       simp [hab]
   | compl _ ih =>
       obtain ⟨s, hs⟩ := ih

@@ -41,9 +41,9 @@ private noncomputable def increment (B : ℝ≥0 → Ω → ℝ) (n k : ℕ) (ω
 
 private lemma hasLaw_increment (hB : IsPreBrownianReal B P) (n k : ℕ) :
     HasLaw (increment B n k) (gaussianReal 0 1) P := by
-  have hstep : nndist (grid n (k + 1) : ℝ) (grid n k : ℝ) = mesh n := by
+  have hstep : nnDist (grid n (k + 1) : ℝ) (grid n k : ℝ) = mesh n := by
     apply NNReal.eq
-    rw [coe_nndist, Real.dist_eq, coe_grid, coe_grid, Nat.cast_add, Nat.cast_one]
+    rw [coe_nnDist, Real.dist_eq, coe_grid, coe_grid, Nat.cast_add, Nat.cast_one]
     rw [show ((k : ℝ) + 1) * (mesh n : ℝ) - k * (mesh n : ℝ) = mesh n by ring]
     exact abs_of_nonneg (NNReal.coe_nonneg _)
   have hvar : ((n : ℝ≥0) + 1) ^ 2 * mesh n = 1 := by
@@ -51,7 +51,7 @@ private lemma hasLaw_increment (hB : IsPreBrownianReal B P) (n k : ℕ) :
     have hn : ((n : ℝ≥0) + 1) ^ 2 ≠ 0 := by positivity
     exact mul_div_cancel₀ 1 hn
   have h : HasLaw (B (grid n (k + 1)) - B (grid n k))
-      (gaussianReal 0 (nndist (grid n (k + 1) : ℝ) (grid n k : ℝ))) P :=
+      (gaussianReal 0 (nnDist (grid n (k + 1) : ℝ) (grid n k : ℝ))) P :=
     hB.hasLaw_sub (grid n (k + 1)) (grid n k)
   rw [hstep] at h
   have hscale : NNReal.mk (((n : ℝ) + 1) ^ 2) (sq_nonneg _) = ((n : ℝ≥0) + 1) ^ 2 := by

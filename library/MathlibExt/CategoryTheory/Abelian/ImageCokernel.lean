@@ -87,7 +87,7 @@ theorem imageCokernelSquare :
 /-- An square induces the map between its image quotients. -/
 def imageCokernelMap : cokernel (image.ι f) ⟶ cokernel (image.ι g) :=
   cokernel.map (image.ι f) (image.ι g) ((im (C := C)).map a) a.right
-    (imageCokernelSquare f a)
+    (imageCokernelSquare f a).symm
 
 /-- The image-quotient map retains the target side of the square. -/
 @[reassoc (attr := simp)]
@@ -100,7 +100,7 @@ theorem imageCokernelMap_projection :
 @[reassoc]
 theorem imageCokernelIso_naturality :
     imageCokernelMap f a ≫ (imageCokernelIso g).hom =
-      (imageCokernelIso f).hom ≫ cokernel.map f g a.left a.right a.w.symm := by
+      (imageCokernelIso f).hom ≫ cokernel.map f g a.left a.right a.w := by
   apply (cancel_epi (cokernel.π (image.ι f))).1
   rw [← Category.assoc, imageCokernelMap_projection, Category.assoc,
     imageCokernelIso_projection, ← Category.assoc, imageCokernelIso_projection]
@@ -203,7 +203,7 @@ theorem coimageCokernelSquare :
 /-- The coimage map of an square induces its quotient map. -/
 def coimageCokernelMap : cokernel (Abelian.factorThruCoimage f) ⟶ cokernel (Abelian.factorThruCoimage g) :=
   cokernel.map (Abelian.factorThruCoimage f) (Abelian.factorThruCoimage g)
-    ((coim (C := C)).map a) a.right (coimageCokernelSquare f a)
+    ((coim (C := C)).map a) a.right (coimageCokernelSquare f a).symm
 
 /-- The coimage quotient map retains the target side of the square. -/
 @[reassoc (attr := simp)]
@@ -216,7 +216,7 @@ theorem coimageCokernelMap_projection :
 @[reassoc]
 theorem coimageCokernelIso_naturality :
     coimageCokernelMap f a ≫ (coimageCokernelIso g).hom =
-      (coimageCokernelIso f).hom ≫ cokernel.map f g a.left a.right a.w.symm := by
+      (coimageCokernelIso f).hom ≫ cokernel.map f g a.left a.right a.w := by
   apply (cancel_epi (cokernel.π (Abelian.factorThruCoimage f))).1
   rw [← Category.assoc, coimageCokernelMap_projection, Category.assoc,
     coimageCokernelIso_projection, ← Category.assoc, coimageCokernelIso_projection]

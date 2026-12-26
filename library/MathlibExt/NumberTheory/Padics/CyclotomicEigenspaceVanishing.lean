@@ -65,7 +65,9 @@ import Mathlib.NumberTheory.Cyclotomic.Basic
 import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 import Mathlib.RingTheory.Ideal.Span
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
+import Mathlib.RingTheory.Polynomial.Vieta
 import Mathlib.Topology.Algebra.Module.Basic
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 open UniformSpace
 
@@ -126,8 +128,10 @@ public instance mulSemiringAction : MulSemiringAction (Gal p) ℂ_[p] :=
       rw [← Completion.coe_one, smul_coe, map_one]
     smul_mul := fun σ x y => by
       refine Completion.induction_on₂ x y ?_ ?_
-      · exact isClosed_eq ((continuous_fst.mul continuous_snd).const_smul σ)
-          ((continuous_fst.const_smul σ).mul (continuous_snd.const_smul σ))
+      · have hσ : Continuous (fun z : ℂ_[p] ↦ σ • z) := continuous_const_smul σ
+        have hfst : Continuous (fun z : ℂ_[p] × ℂ_[p] ↦ σ • z.1) := hσ.comp continuous_fst
+        have hsnd : Continuous (fun z : ℂ_[p] × ℂ_[p] ↦ σ • z.2) := hσ.comp continuous_snd
+        exact isClosed_eq (hσ.comp (continuous_fst.mul continuous_snd)) (hfst.mul hsnd)
       · intro a b
         rw [← Completion.coe_mul, smul_coe, smul_coe, smul_coe, map_mul, Completion.coe_mul] }
 
@@ -2477,7 +2481,7 @@ lemma isClosed_range_coe (m : ℕ) :
     · rintro ⟨k, rfl⟩; exact ⟨k, rfl⟩
     · rintro ⟨k, rfl⟩; exact ⟨k, rfl⟩
   rw [hrange]
-  exact (LinearMap.range L).closed_of_finiteDimensional
+  exact (LinearMap.range L).isClosed_of_finiteDimensional
 
 theorem isTateTrace (m : ℕ) : PadicComplex.IsTateTrace p Km m (dconst p C) (R p H m) := by
   have hX := mem_towerClosure_iff p H
@@ -2699,7 +2703,7 @@ lemma exists_pow_mem_fixingSubgroup (M : IntermediateField ℚ_[p] Ω) [FiniteDi
   set c := Fintype.card (M →ₐ[ℚ_[p]] Ω) with hc
   refine ⟨c.factorial, Nat.factorial_pos c, fun σ => ?_⟩
   let f : Fin (c + 1) → (M →ₐ[ℚ_[p]] Ω) := fun n =>
-    ((σ ^ (n : ℕ) : Γ) : Ω →ₐ[ℚ_[p]] Ω).comp M.val
+    (σ ^ (n : ℕ) : Γ).toAlgHom.comp M.val
   obtain ⟨i, j, hij, hfij⟩ := Fintype.exists_ne_map_eq_of_card_lt f
     (by simp only [Fintype.card_fin]; omega)
   have key : ∀ i j : Fin (c + 1), i < j → f i = f j → σ ^ c.factorial ∈ M.fixingSubgroup := by
@@ -2708,7 +2712,7 @@ lemma exists_pow_mem_fixingSubgroup (M : IntermediateField ℚ_[p] Ω) [FiniteDi
       rw [IntermediateField.mem_fixingSubgroup_iff]
       intro y hy
       have h1 := congrArg (fun g : M →ₐ[ℚ_[p]] Ω => g ⟨y, hy⟩) hf
-      simp only [f, AlgHom.comp_apply, IntermediateField.val_mk, AlgEquiv.coe_algHom] at h1
+      simp only [f, AlgHom.comp_apply, IntermediateField.val_mk, AlgEquiv.coe_toAlgHom] at h1
       have hj : (j : ℕ) = (i : ℕ) + ((j : ℕ) - i) := by omega
       rw [hj, pow_add, AlgEquiv.mul_apply] at h1
       exact ((σ ^ (i : ℕ)).injective h1).symm

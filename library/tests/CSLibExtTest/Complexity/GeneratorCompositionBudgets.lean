@@ -10,6 +10,7 @@ module
 
 import CSLibExt.Complexity.GeneratorCompositionBudgets
 import Mathlib.Tactic
+import Cslib.Foundations.Data.BitString
 
 /-! # Two stretching stages that separately fool every projection
 

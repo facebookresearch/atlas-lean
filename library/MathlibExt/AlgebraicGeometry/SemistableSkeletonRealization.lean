@@ -55,8 +55,9 @@ abbrev standardQuotient (n r : ℕ) (hr : r + 1 ≤ n) (pi : Integers K) :=
   MvPolynomial (Fin n) (Integers K) ⧸ Ideal.span {standardEquation K n r hr pi}
 
 abbrev standardCompletion (n r : ℕ) (hr : r + 1 ≤ n) (pi : Integers K) :=
-  AdicCompletion ((parameterIdeal K pi).map
-    (algebraMap (Integers K) (standardQuotient K n r hr pi)))
+  AdicCompletion (R := standardQuotient K n r hr pi)
+    (Ideal.map (S := standardQuotient K n r hr pi)
+      (algebraMap (Integers K) _) (parameterIdeal K pi))
       (standardQuotient K n r hr pi)
 
 def standardCoordinate (n r : ℕ) (hr : r + 1 ≤ n) (pi : Integers K) (j : Fin n) :
@@ -65,8 +66,9 @@ def standardCoordinate (n r : ℕ) (hr : r + 1 ≤ n) (pi : Integers K) (j : Fin
 
 def completedCoordinate (n r : ℕ) (hr : r + 1 ≤ n) (pi : Integers K) (j : Fin n) :
     standardCompletion K n r hr pi :=
-  AdicCompletion.of ((parameterIdeal K pi).map
-    (algebraMap (Integers K) (standardQuotient K n r hr pi)))
+  AdicCompletion.of (R := standardQuotient K n r hr pi)
+    (Ideal.map (S := standardQuotient K n r hr pi)
+      (algebraMap (Integers K) _) (parameterIdeal K pi))
     (standardQuotient K n r hr pi)
     (standardCoordinate K n r hr pi j)
 

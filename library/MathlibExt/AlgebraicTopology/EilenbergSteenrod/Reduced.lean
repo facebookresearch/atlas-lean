@@ -1363,8 +1363,8 @@ theorem pointCokernelIsoReducedH_hom_naturality_theory
         (((f.unop.hom n).app X.right).unop)
         (by
           apply Quiver.Hom.op_inj
-          exact ((f.unop.hom n).naturality
-            (TopCat.isTerminalPUnit.from X.right)).symm) ≫
+          exact (f.unop.hom n).naturality
+            (TopCat.isTerminalPUnit.from X.right)) ≫
         (pointCokernelIsoReducedH F n X).hom =
       (pointCokernelIsoReducedH E n X).hom ≫
         ((f.unop.homₚ n).app (PointedTopCat.pointedPair.obj X)).unop := by
@@ -1408,7 +1408,7 @@ theorem contractibleTargetCokernelIsoReducedH_hom_naturality_theory
         (((f.unop.hom n).app A.right).unop)
         (by
           apply Quiver.Hom.op_inj
-          exact ((f.unop.hom n).naturality g.right).symm) ≫
+          exact (f.unop.hom n).naturality g.right) ≫
         (contractibleTargetCokernelIsoReducedH F n g).hom =
       (contractibleTargetCokernelIsoReducedH E n g).hom ≫
         ((f.unop.homₚ n).app

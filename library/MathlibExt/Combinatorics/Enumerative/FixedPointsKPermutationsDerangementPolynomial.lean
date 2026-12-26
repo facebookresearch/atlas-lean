@@ -173,7 +173,7 @@ private theorem derangementCount_eq_zero {m k : ℕ} (h : m < 2 * k) :
   have h2 : Multiset.card σ.cycleType • 2 ≤ σ.cycleType.sum :=
     Multiset.card_nsmul_le_sum fun x hx => Equiv.Perm.two_le_of_mem_cycleType hx
   rw [Equiv.Perm.sum_cycleType, smul_eq_mul] at h2
-  have h3 : σ.support.card ≤ m := by simpa using Finset.card_le_univ σ.support
+  have h3 : σ.supportFinset.card ≤ m := by simpa using Finset.card_le_univ σ.supportFinset
   omega
 
 /-- The polynomial $F_n(x) = \sum_k d(n + k, k) x^k$, built from $F_0 = 1$ by the recurrence

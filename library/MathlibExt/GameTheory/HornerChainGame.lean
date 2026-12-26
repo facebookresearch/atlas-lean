@@ -769,8 +769,10 @@ private theorem sum_single_apply (v : Σ p, Act F p) (p : Player) :
   by_cases hp : p' = p
   · subst hp
     simp [Finsupp.single_apply]
-  · simp only [Finsupp.single_apply, Sigma.mk.inj_iff, hp, false_and, ↓reduceIte,
-      Finset.sum_const_zero]
+  · rw [if_neg hp]
+    refine Finset.sum_eq_zero fun b _ => ?_
+    rw [Finsupp.single_apply]
+    exact if_neg fun h => hp (congrArg Sigma.fst h).symm
 
 private theorem isBlockAffine_zero : IsBlockAffine F 0 := by
   intro m hm

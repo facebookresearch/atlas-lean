@@ -68,7 +68,7 @@ theorem relativeSingularHomologyCoproductIso_hom_ι {J : Type w}
         (PreservesCoproduct.iso
           (relativeSingularHomologyFunctor AddCommGrpCat.{w} R n) P).inv :=
     rfl
-  rw [h, PreservesCoproduct.inv_hom]
+  rw [h, PreservesCoproduct.iso_inv]
   exact Limits.ι_comp_sigmaComparison
     (relativeSingularHomologyFunctor AddCommGrpCat.{w} R n) P j
 

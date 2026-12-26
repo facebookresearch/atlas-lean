@@ -460,7 +460,7 @@ private theorem martingale_term {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
     intro t ht
     funext ω
     simp [min_eq_right ht, min_eq_right (ht.trans hab)]
-  refine ⟨fun t ↦ ?_, fun s t hst ↦ ?_⟩ <;> dsimp only
+  refine ⟨fun t ↦ ?_, fun {s t} hst ↦ ?_⟩
   · rcases le_total t a with h | h
     · rw [hzero t h]
       exact stronglyMeasurable_const

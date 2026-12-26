@@ -240,7 +240,8 @@ private theorem predictablePartSup_spec (hsub : Submartingale f ℱ μ) {C : ℝ
     rw [hEq]
     exact hlin
   have hMemLp : MemLp (predictablePartSup f ℱ μ) 1 μ :=
-    lt_of_le_of_lt heLpNormLe ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).mpr
+      (lt_of_le_of_lt heLpNormLe ENNReal.ofReal_lt_top)
   exact ⟨hMemLp, hle, heLpNormLe⟩
 
 /-- The predictable part of a uniformly integrable submartingale is
@@ -414,12 +415,12 @@ theorem Submartingale.integral_stoppedValueAtTop_of_uniformIntegrable
   have hL1 : Tendsto (fun n => eLpNorm (stoppedProcess f τ n - stoppedValueAtTop f τ) 1 μ)
       atTop (𝓝 0) := by
     refine tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top
-      hUIstop.aestronglyMeasurable (hUIstop.memLp_of_ae_tendsto hae_stop) hUIstop.1 ?_
+      hUIstop.aestronglyMeasurable (hUIstop.memLp_of_ae_tendsto hae_stop one_ne_zero) hUIstop.1 ?_
     exact tendstoInMeasure_of_tendsto_ae hUIstop.aestronglyMeasurable hae_stop
   have hIntTendsto : Tendsto (fun n => ∫ ω, stoppedProcess f τ n ω ∂μ) atTop
       (𝓝 (∫ ω, stoppedValueAtTop f τ ω ∂μ)) := by
     refine tendsto_integral_of_L1' (stoppedValueAtTop f τ)
-      (Filter.Eventually.of_forall fun n => (hUIstop.memLp n).integrable le_rfl) hL1
+      (Filter.Eventually.of_forall fun n => (hUIstop.memLp one_ne_zero n).integrable le_rfl) hL1
   have hInt_f : Tendsto (fun n => ∫ ω, f n ω ∂μ) atTop
       (𝓝 (∫ ω, ℱ.limitProcess f μ ω ∂μ)) := by
     refine tendsto_integral_of_L1' (ℱ.limitProcess f μ)

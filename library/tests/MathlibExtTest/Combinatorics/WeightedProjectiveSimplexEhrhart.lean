@@ -49,7 +49,7 @@ example : IsUnimodal (1 + 2 * X + X ^ 2 : Polynomial ℤ) := by
       ite_true, ite_false]
   have hdeg : p.natDegree ≤ 2 := natDegree_le_iff_coeff_eq_zero.mpr fun n hn => by
     have h0 : n ≠ 0 := by omega
-    have h1 : 1 ≠ n := by omega
+    have h1 : n ≠ 1 := by omega
     have h2 : n ≠ 2 := by omega
     simp only [p, coeff_add, coeff_one, coeff_X_pow, coeff_X, coeff_ofNat_mul,
       ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, mul_zero, add_zero]

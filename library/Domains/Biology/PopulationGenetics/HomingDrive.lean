@@ -128,11 +128,11 @@ theorem mendelian_diag (a c : α) : mendelian s(a, a) c = if a = c then 1 else 0
 
 theorem mendelian_nonneg (g : Sym2 α) (c : α) : 0 ≤ mendelian g c := by
   induction g using Sym2.inductionOn with
-  | hf a b => simp only [mendelian_mk]; positivity
+  | mk a b => simp only [mendelian_mk]; positivity
 
 theorem mendelian_eq_zero {g : Sym2 α} {c : α} (h : c ∉ g) : mendelian g c = 0 := by
   induction g using Sym2.inductionOn with
-  | hf a b =>
+  | mk a b =>
     simp only [Sym2.mem_iff, not_or] at h
     simp [mendelian_mk, Ne.symm h.1, Ne.symm h.2]
 
@@ -143,7 +143,7 @@ variable [Fintype α]
 
 theorem sum_mendelian (g : Sym2 α) : ∑ c, mendelian g c = 1 := by
   induction g using Sym2.inductionOn with
-  | hf a b =>
+  | mk a b =>
     simp only [mendelian_mk, ← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true]
     norm_num

@@ -47,7 +47,7 @@ example (s : Set (EuclideanSpace ℝ (Fin 0))) : volume s ≤ 1 := by
     ext p
     simp [Subsingleton.elim p 0]
   have hvol := (EuclideanSpace.basisFun (Fin 0) ℝ).volume_parallelepiped
-  have hpar : parallelepiped (EuclideanSpace.basisFun (Fin 0) ℝ) = Set.univ := by
+  have hpar : parallelepiped ℝ (EuclideanSpace.basisFun (Fin 0) ℝ) = Set.univ := by
     ext p
     simp [parallelepiped, Subsingleton.elim p 0]
   rw [hpar] at hvol

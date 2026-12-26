@@ -1080,9 +1080,11 @@ private lemma fitLoss_distribution {p : ℝ} (hp : 1 / 2 < p) (hp1 : p < 1) :
     have hM' := hM.congr (fun n => ae_of_all _ (hMeq n)) (ae_of_all _ fun _ => rfl)
     have ha : AEMeasurable (fun x : ℝ => |x|) (gaussianReal 0 1) :=
       continuous_abs.measurable.aemeasurable
-    have hZ : (⟨P.map (pathSup ∘ Y), inferInstance⟩ : ProbabilityMeasure ℝ) =
-        ⟨(gaussianReal 0 1).map (fun x : ℝ => |x|), inferInstance⟩ :=
-      ProbabilityMeasure.toMeasure_injective (brownian_pathSup_map hB hBm hBc hY)
+    have hZ : (P.map (pathSup ∘ Y)).toProbabilityMeasure =
+        ((gaussianReal 0 1).map (fun x : ℝ => |x|)).toProbabilityMeasure := by
+      apply ProbabilityMeasure.toMeasure_injective
+      simpa only [Measure.coe_toProbabilityMeasure] using
+        brownian_pathSup_map hB hBm hBc hY
     refine ⟨hM'.forall_aemeasurable, ha, ?_⟩
     rw [← hZ]
     exact hM'.tendsto

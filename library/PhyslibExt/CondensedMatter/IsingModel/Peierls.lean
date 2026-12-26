@@ -107,7 +107,7 @@ lemma spin_flipConfig (s : ConfigSpace (Site d)) (x : Site d) :
 lemma bond_flipConfig (s : ConfigSpace (Site d)) (e : Sym2 (Site d)) :
     bond (flipConfig s) e = bond s e := by
   induction e with
-  | h a b =>
+  | mk a b =>
     simp only [bond_mk]; unfold spin flipConfig
     by_cases ha : s a <;> by_cases hb : s b <;> simp [ha, hb]
 

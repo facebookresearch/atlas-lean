@@ -341,11 +341,15 @@ private lemma increment_moment {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Meas
   rw [h.variance_eq, variance_id_gaussianReal] at hv
   have hm' : (∫ ω, B s ω - B u ω ∂P) = 0 := hm
   simp only [evariance, Pi.sub_apply, hm', sub_zero] at hv
-  have hd : nndist (s : ℝ) (u : ℝ) = u - s := by
+  have hd : nnDist (s : ℝ) (u : ℝ) = u - s := by
     apply NNReal.eq
-    simp [NNReal.coe_sub hsu, Real.dist_eq,
-      abs_of_nonpos (sub_nonpos.mpr (NNReal.coe_le_coe.mpr hsu))]
-  simpa [hd] using hv
+    rw [coe_nnDist, Real.dist_eq,
+      abs_of_nonpos (sub_nonpos.mpr (NNReal.coe_le_coe.mpr hsu)),
+      NNReal.coe_sub hsu, neg_sub]
+  have hvar : ENNReal.ofReal (nnDist (s : ℝ) (u : ℝ) : ℝ) =
+      ((u - s : ℝ≥0) : ℝ≥0∞) := by
+    rw [hd, ENNReal.ofReal_coe_nnreal]
+  exact hv.trans hvar
 
 private lemma leftPointProcess_measurable {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {B : ℝ≥0 → Ω → ℝ} (hBm : Measurable fun p : ℝ≥0 × Ω ↦ B p.1 p.2)

@@ -2093,7 +2093,8 @@ theorem coeff_S (lam : ℕ) (e : Fin 2 →₀ ℕ) :
       constructor
       · rintro rfl; simp
       · rintro rfl; rw [eq_ex e, h1]; simp [ex]
-    simp only [this, sum_ite_eq', mem_range, h1, true_and]
+    have hsingle (i : ℕ) : e = Finsupp.single 0 i ↔ i = e 0 := eq_comm.trans (this i)
+    simp only [hsingle, sum_ite_eq', mem_range, h1, true_and]
   · rw [sum_eq_zero, ite_eq_right (fun h => h1 h.1)]
     intro i _
     rw [ite_eq_right]

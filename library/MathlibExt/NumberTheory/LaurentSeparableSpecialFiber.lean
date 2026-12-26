@@ -177,6 +177,6 @@ public theorem laurent_separable_generic_inseparable_special_fiber {F : Type*} [
   have un : u≠0 := (map_eq_zero_iff _ (IsFractionRing.injective R K)).not.mpr PowerSeries.X_ne_zero
   have H := generic p u (algebraMap R K (PowerSeries.C a))
     un g (by simp [g,f,u]) ig
-  exact ⟨H.1,H.2.1,H.2.2,⟨AlgEquiv.ofRingEquiv hc⟩,df,pi⟩
+  exact ⟨H.1,H.2.1,H.2.2,⟨AlgEquiv.ofCommutes ef hc⟩,df,pi⟩
 
 end AdjoinRoot

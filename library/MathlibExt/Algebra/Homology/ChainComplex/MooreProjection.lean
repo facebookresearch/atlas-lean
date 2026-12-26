@@ -160,8 +160,8 @@ private def opIso (m n : ℕ) : (DM m n).opcycles (n + 1) ≅ AddCommGrpCat.of (
 
 private lemma opIso_formula (m n : ℕ) : (DM m n).pOpcycles (n + 1) ≫ (opIso m n).hom =
     (evalOne (top m n)).hom ≫ red m :=
-  CokernelCofork.π_mapOfIsColimit ((DM m n).opcyclesIsCokernel n (n + 1) (by simp))
-    (CokernelCofork.ofπ (red m) (mul_red m))
+  CokernelCofork.π_mapOfIsColimit (CokernelCofork.ofπ (red m) (mul_red m))
+    ((DM m n).opcyclesIsCokernel n (n + 1) (by simp))
     (dualArrow m n).hom
 
 /-- **Top integral cohomology of the Moore chain complex.** For integers $m,n\ge0$, the

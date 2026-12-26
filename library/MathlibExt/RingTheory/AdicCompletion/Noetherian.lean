@@ -154,11 +154,6 @@ private lemma Phi_surjective : Function.Surjective (Phi I f hf) := by
     intro x hx
     rw [MvPolynomial.coeff_sub, coeff_truncTotal _ hx, MvPowerSeries.coeff_C,
       MvPolynomial.coeff_C, sub_eq_zero]
-    split_ifs with h1 h2 h2
-    · rfl
-    · exact absurd h1.symm h2
-    · exact absurd h2.symm h1
-    · rfl
   rw [hC, ← map_add, sub_add_cancel]
 
 end AdicCompletionNoetherian

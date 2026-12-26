@@ -22,7 +22,7 @@ private lemma sep (A : NonUnitalSubalgebra ℝ C(I, ℝ)) (hc : coord ∈ A) :
 example (A : NonUnitalSubalgebra ℝ C(I, ℝ)) (hz : ∀ f ∈ A, f 0 = 0) {g : C(I, ℝ)}
     (hg : g ∈ Algebra.adjoin ℝ (A : Set C(I, ℝ))) (h : g 0 = 0) : g ∈ A := by
   have hm : g ∈ (Algebra.adjoin ℝ (A : Set C(I, ℝ)) : Set C(I, ℝ)) ∩
-      RingHom.ker (evalAlgHom ℝ ℝ (0 : I)) := ⟨hg, h⟩
+      RingHom.ker (evalAlgHom ℝ ℝ (0 : I)).toRingHom := ⟨hg, h⟩
   rwa [adjoin_inter_ker_eval_of_common_zero A 0 hz] at hm
 
 -- A separating algebra can still fail to approximate the constant one.

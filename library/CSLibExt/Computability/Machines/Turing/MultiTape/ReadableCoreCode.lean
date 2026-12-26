@@ -13,6 +13,10 @@ public import Cslib.Foundations.Relation.RelatesInSteps
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.BitVec
 import Mathlib.Data.Fintype.Sigma
+import Mathlib.Tactic.Ring
+import Cslib.Computability.Machines.Turing.MultiTape.TapeLemmas
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finset.Max
 
 /-! # Bit descriptions of nondeterministically reachable work configurations -/
 

@@ -133,7 +133,7 @@ theorem classGroup_map_surjective (hO : NumberField.IsOrder K O) :
     rw [FractionalIdeal.coeIdeal_bot] at ha
     exact not_isUnit_zero ha
   have hbc := hO.sup_comap_eq_top_of_sup_eq_top hac
-  have hb0 : a.comap (Subalgebra.inclusion hO.le_integralClosure) ≠ ⊥ :=
+  have hb0 : a.comap (Subalgebra.inclusion hO.le_integralClosure).toRingHom ≠ ⊥ :=
     hO.ideals_coprime_conductor.2.2.1 a hac ha0
   have hbu := (hO.prod_and_isUnit_of_sup_conductor_eq_top hb0 hbc).2
   refine ⟨ClassGroup.mk K hbu.unit, ?_⟩

@@ -40,7 +40,7 @@ private lemma loopBoundary : (relativeSingularBoundary _ G 0).app Q = 0 := by
   have hz : (reducedSingularHomologyι _ G 0).app S ≫
       ((singularHomologyFunctor _ 0).obj G).map a = 0 :=
     NatTrans.congr_app (reducedSingularHomologyι_comp_augmentation _ G 0) S
-  rw [hz, comp_zero]; rfl
+  rw [hz, comp_zero]
 
 private lemma intervalBoundary_injective :
     Function.Injective ((relativeSingularBoundary _ G 0).app P) := by

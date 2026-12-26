@@ -36,6 +36,7 @@ import Mathlib.AlgebraicGeometry.Morphisms.RingHomProperties
 import Mathlib.RingTheory.Etale.Kaehler
 import Mathlib.RingTheory.Kaehler.JacobiZariski
 import Mathlib.RingTheory.Smooth.StandardSmoothCotangent
+import Mathlib.RingTheory.TensorProduct.Free
 
 @[expose] public section
 

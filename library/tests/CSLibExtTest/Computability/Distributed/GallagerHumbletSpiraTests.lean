@@ -35,9 +35,9 @@ private lemma w3_injective : Function.Injective w3 := by
   rintro ⟨e, he⟩ ⟨f, hf⟩ h
   apply Subtype.ext
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     induction f using Sym2.ind with
-    | h c d =>
+    | mk c d =>
       have hab : a ≠ b := he
       have hcd : c ≠ d := hf
       fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>

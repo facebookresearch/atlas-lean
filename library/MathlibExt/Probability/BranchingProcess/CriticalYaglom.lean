@@ -417,12 +417,12 @@ private lemma weak :
     intro x hx; by_contra h0; exact hx ((Real.continuousAt_log h0).const_mul _)
   have hmap := MathlibExt.Probability.tendsto_map_of_tendsto_of_ae_continuousAt hL hr null
   have hsrc (n) : (L n).toProbabilityMeasure.map R =
-      (⟨(Q ν n).map (fun k : ℕ ↦ (k : ℝ) / n), inferInstance⟩ : ProbabilityMeasure ℝ) := by
+      ((Q ν n).map (fun k : ℕ ↦ (k : ℝ) / n)).toProbabilityMeasure := by
     apply Subtype.ext
     change ((Q ν n).map (y ν n)).map R = _
     rw [Measure.map_map hr (hy n)]; exact congrArg (Measure.map · (Q ν n)) (funext (heq n))
   have hdst : U.toProbabilityMeasure.map R =
-      (⟨(expMeasure (1 / c ν)).map id, inferInstance⟩ : ProbabilityMeasure ℝ) := by
+      ((expMeasure (1 / c ν)).map id).toProbabilityMeasure := by
     apply Subtype.ext; change U.map R = (expMeasure _).map id
     rw [Measure.map_id]; exact back_law hc
   simpa only [hsrc, hdst] using hmap

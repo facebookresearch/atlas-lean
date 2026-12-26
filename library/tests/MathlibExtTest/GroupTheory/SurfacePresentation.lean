@@ -101,7 +101,9 @@ example : let w := (FreeGroup.of (7 : ℕ)) ^ (-3 : ℤ) * (FreeGroup.of 13) ^ (
     rw [PresentedGroup.wordVector_mul, PresentedGroup.wordVector_zpow,
       PresentedGroup.wordVector_zpow,
       PresentedGroup.wordVector_of, PresentedGroup.wordVector_of]
-    simp
+    change (-3 : ℤ) • FreeAddCommGroup.toFinsupp (FreeAddCommGroup.of (7 : ℕ)) +
+      (2 : ℤ) • FreeAddCommGroup.toFinsupp (FreeAddCommGroup.of (13 : ℕ)) = _
+    simp only [FreeAddCommGroup.toFinsupp_of]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [h]; norm_num [Finsupp.smul_apply, Finsupp.single_apply]
   · rw [h]; norm_num [Finsupp.smul_apply, Finsupp.single_apply]

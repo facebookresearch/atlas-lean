@@ -243,8 +243,9 @@ private theorem tendstoInDistribution_of_map_limit_eq {Ω₁ Ω₁' Ω₂' F : T
     (heq : ν₁.map Z₁ = ν₂.map Z₂) :
     TendstoInDistribution Y atTop Z₂ (fun _ => μ₁) ν₂ := by
   refine ⟨h.forall_aemeasurable, hZ₂, ?_⟩
-  have hlim : (⟨ν₂.map Z₂, inferInstance⟩ : ProbabilityMeasure F) =
-      ⟨ν₁.map Z₁, inferInstance⟩ := Subtype.ext heq.symm
+  have hlim : (ν₂.map Z₂).toProbabilityMeasure = (ν₁.map Z₁).toProbabilityMeasure := by
+    apply ProbabilityMeasure.toMeasure_injective
+    simpa only [Measure.coe_toProbabilityMeasure] using heq.symm
   rw [hlim]
   exact h.tendsto
 
@@ -399,7 +400,7 @@ theorem kmGrid_bootstrap_consistent (X : ℕ → Ω → ℝ × ℝ)
     exact h
   refine ⟨?_, ?_⟩
   · -- sampling law: multivariate CLT, then the delta method, then the grid bridge
-    have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub
+    have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner
       (X := fun i ω => obsVec t (X i ω)) hZ hZlaw hmem hindep' hident'
     have hclt' : TendstoInDistribution
         (fun (n : ℕ) ω => √(n : ℝ) •

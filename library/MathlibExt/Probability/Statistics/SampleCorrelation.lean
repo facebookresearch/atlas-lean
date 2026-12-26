@@ -81,8 +81,11 @@ private theorem tendstoInDistribution_of_hasLaw {Ω₂ Ω₃ : Type*} [Measurabl
   forall_aemeasurable := h.forall_aemeasurable
   aemeasurable_limit := hZ.aemeasurable
   tendsto := by
-    convert h.tendsto using 3
-    exact congrArg 𝓝 (Subtype.ext (hZ.map_eq.trans hY.map_eq.symm))
+    have hlim : (P₃.map Z).toProbabilityMeasure = (P₂.map Y).toProbabilityMeasure := by
+      apply ProbabilityMeasure.toMeasure_injective
+      simpa only [Measure.coe_toProbabilityMeasure] using hZ.map_eq.trans hY.map_eq.symm
+    rw [hlim]
+    exact h.tendsto
 
 /-- Under the standard Gaussian, `x ↦ √c x` has law `N(0, c)`. -/
 private theorem hasLaw_sqrt_mul {c : ℝ} (hc : 0 ≤ c) :

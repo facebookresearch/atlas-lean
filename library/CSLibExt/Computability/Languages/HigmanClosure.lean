@@ -10,6 +10,7 @@ module
 
 public import Cslib.Computability.Languages.RegularLanguage
 import Mathlib.Order.WellFoundedSet
+import Mathlib.Data.Set.Insert
 
 /-!
 # Regularity of scattered subsequence closures
@@ -76,7 +77,7 @@ private theorem regular_contains (a : α) : (containing a).IsRegular := by
   have he : containing a = (⊤ * {[a]} * ⊤ : Language α) := by
     ext v
     change a ∈ v ↔ v ∈ (⊤ * {[a]} * ⊤ : Language α)
-    simp only [mem_mul, mem_singleton]
+    simp only [mem_mul, Set.mem_singleton_iff]
     constructor
     · intro ha
       obtain ⟨l, r, rfl⟩ := List.append_of_mem ha

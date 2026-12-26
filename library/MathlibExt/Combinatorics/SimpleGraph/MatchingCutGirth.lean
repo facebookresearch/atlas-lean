@@ -440,7 +440,7 @@ private theorem card_edgeFinset_comap_le {V W : Type*} (F : Finset (Sym2 V)) (ι
     (fun e _ e' _ h => Sym2.map.injective hι h)
   rw [Finset.mem_coe, SimpleGraph.mem_edgeFinset] at he
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     rw [SimpleGraph.mem_edgeSet, SimpleGraph.comap_adj, SimpleGraph.fromEdgeSet_adj] at he
     simpa using he.1
 
@@ -533,8 +533,8 @@ private theorem le_egirth_comap {n : ℕ} {W : Type*} (g : ℕ) (E : Finset (Sym
   set f : Fin (j + 3) → Fin n := fun i => ι (w.getVert i.val) with hf
   have hinj : Function.Injective f := by
     intro i i' hii
-    have h := hw.getVert_injOn' (by simp only [Set.mem_ofPred_eq]; omega)
-      (by simp only [Set.mem_ofPred_eq]; omega) (hι hii)
+    have h := hw.getVert_injOn' (by simpa only [Set.mem_Iio, hj] using i.isLt)
+      (by simpa only [Set.mem_Iio, hj] using i'.isLt) (hι hii)
     exact Fin.ext h
   have hadj : ∀ i : Fin (j + 3), s(f i, f (i + 1)) ∈ E \ shortCycleEdges g E := by
     intro i

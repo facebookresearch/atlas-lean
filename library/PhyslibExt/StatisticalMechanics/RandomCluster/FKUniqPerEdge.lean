@@ -195,7 +195,7 @@ lemma fpe2_innerEdgeLE_notMem_edgeFinset (N m : ℕ) (hNm : N ≤ m) (e' : Sym2 
     (he' : e' ∉ (boxGraph d N).edgeFinset) :
     innerEdgeLE d hNm e' ∉ (boxGraph d m).edgeFinset := by
   induction e' with
-  | h u v =>
+  | mk u v =>
     rw [fpe2_innerEdgeLE_mk N m hNm u v]
     rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he' ⊢
     intro hadj
@@ -380,7 +380,7 @@ lemma fpd_fk_uniqueness (d N : ℕ) (eb : Sym2 (boxVerts d N)) {g : ℝ → ℝ}
       refine Nat.pos_of_ne_zero fun hd0 => ?_
       subst hd0
       induction e with
-      | h u v =>
+      | mk u v =>
         rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he
         exact he.ne (Subtype.ext (funext fun i => i.elim0))
     exact fpe2_fk_uniqueness_of_genuine hd N e he hg hres.2 hres.1

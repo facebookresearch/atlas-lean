@@ -11,6 +11,7 @@ module
 public import MathlibExt.Algebra.Polynomial.FiniteFreeAdditiveConvolution
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.FieldSimp

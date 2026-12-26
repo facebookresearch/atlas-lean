@@ -112,7 +112,7 @@ private lemma product_martingale {F : Fin n → Filtration ℝ≥0 mΩ} {X : Fin
   have hint t : Integrable (Z t) P := by
     by_contra h
     exact zero_ne_one ((integral_undef h).symm.trans (hZ t))
-  refine ⟨had, fun s t hst => (ae_eq_condExp_of_forall_setIntegral_eq ((joint F).le s)
+  refine ⟨had, fun {s t} hst => (ae_eq_condExp_of_forall_setIntegral_eq ((joint F).le s)
     (hint t) (fun _ _ _ => (hint s).integrableOn) ?_ (had s).aestronglyMeasurable).symm⟩
   let R : Set (Set Ω) := {U | ∃ A : Fin n → Set Ω, (∀ i, MeasurableSet[F i s] (A i)) ∧ U = ⋂ i, A i}
   have hr : IsPiSystem R := by

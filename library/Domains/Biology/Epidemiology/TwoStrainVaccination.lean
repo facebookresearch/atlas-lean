@@ -446,7 +446,7 @@ private theorem R0_diagonal {a b γ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hγ : 
     simp [Fin.exists_fin_two, eq_comm]
   rw [NextGenerationMatrix.R0, hK, spectralRadius, quasispectrum_eq_spectrum_union_zero, hspec,
     Set.union_singleton, iSup_insert, iSup_insert, iSup_singleton]
-  simp only [nnNorm_zero, ENNReal.coe_zero, zero_le, sup_of_le_right]
+  simp only [eNorm_eq_nnNorm, nnNorm_zero, ENNReal.coe_zero, max_eq_right zero_le]
   rw [← ENNReal.coe_max, ENNReal.coe_toReal, NNReal.coe_max]
   simp only [coe_nnNorm, Complex.norm_real, Real.norm_eq_abs]
   rw [abs_of_nonneg (div_nonneg ha hγ.le), abs_of_nonneg (div_nonneg hb hγ.le)]

@@ -119,11 +119,11 @@ theorem IsBrownianReal.ae_unbounded_atTop (hB : IsBrownianReal B P) :
   have hhalf : ∀ n : ℕ, 1 ≤ n →
       P {ω | 0 < B n ω - B 0 ω} ≤ 1 / 2 ∧ P {ω | B n ω - B 0 ω < 0} ≤ 1 / 2 := by
     intro n hn
-    have hne : (nndist ((n : ℝ≥0) : ℝ) ((0 : ℝ≥0) : ℝ)) ≠ 0 := by
-      simp only [ne_eq, nndist_eq_zero]
+    have hne : (nnDist ((n : ℝ≥0) : ℝ) ((0 : ℝ≥0) : ℝ)) ≠ 0 := by
+      simp only [ne_eq, nnDist_eq_zero]
       exact_mod_cast (show n ≠ 0 by omega)
-    have hne' : (nndist ((0 : ℝ≥0) : ℝ) ((n : ℝ≥0) : ℝ)) ≠ 0 := by
-      rwa [nndist_comm]
+    have hne' : (nnDist ((0 : ℝ≥0) : ℝ) ((n : ℝ≥0) : ℝ)) ≠ 0 := by
+      rwa [nnDist_comm]
     constructor
     · have h := (hB.hasLaw_sub (n : ℝ≥0) 0).measure_eq (p := fun x : ℝ ↦ 0 < x)
         measurableSet_Ioi

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Languages.LambdaCalculus.IsoRecursive.Safety
+import Cslib.Foundations.Relation.Termination
 
 /-!
 # Iso-recursive types: a closed term of every type that never terminates

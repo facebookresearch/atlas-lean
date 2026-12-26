@@ -89,7 +89,7 @@ private theorem rawInner_common_family_eq_zero_of_self_eq_zero
           (AdjointableOperator.End B₂ E₂))).toNonUnitalContinuousFunctionalCalculus
   let : NonnegSpectrumClass ℝ
       (CStarMatrix I I (AdjointableOperator.End B₂ E₂)) :=
-    CStarAlgebra.instNonnegSpectrumClass'
+    NonnegSpectrumClass.of_starOrderedRing
       (A := CStarMatrix I I (AdjointableOperator.End B₂ E₂))
   let R : CStarMatrix I I (AdjointableOperator.End B₂ E₂) := CFC.sqrt M
   have hRstar : star R = R :=

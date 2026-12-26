@@ -65,7 +65,7 @@ lemma translateConfig_add (t s : Site 2)
   unfold translateConfig
   rw [Sym2.map_map]
   congr 1
-  apply Sym2.map_congr
+  apply Sym2.map_congr rfl
   intro z _hz
   ext i
   simp [add_assoc]
@@ -164,7 +164,7 @@ lemma torusAmbientTranslateConfig_eq_canonical
   change Sym2.map (torusSiteTranslateEquiv L t) e.1 =
     Sym2.map (torusSiteTranslateEquiv L
       (bdcTorusCanonicalShift (torusReduceSite L t))) e.1
-  apply Sym2.map_congr
+  apply Sym2.map_congr rfl
   intro z _hz
   apply Prod.ext <;>
     simp [torusSiteTranslateEquiv, bdcTorusCanonicalShift, torusReduceSite]

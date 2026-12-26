@@ -126,7 +126,7 @@ private theorem leDeg_monomial (d : σ →₀ ℕ) (c : K) : LeDeg m d (monomial
   classical
   intro e he
   have hne : d ≠ e := by rintro rfl; exact lt_irrefl _ he
-  simp [coeff_monomial, hne]
+  simp [coeff_monomial, hne.symm]
 
 /-- Removing the leading term leaves a polynomial strictly below the leading monomial. -/
 private theorem ltDeg_sub_leadingTerm (f : _root_.MvPolynomial σ K) :
@@ -135,7 +135,7 @@ private theorem ltDeg_sub_leadingTerm (f : _root_.MvPolynomial σ K) :
   intro d hd
   rcases hd.lt_or_eq with hlt | heq
   · have hne : m.degree f ≠ d := by rintro rfl; exact lt_irrefl _ hlt
-    simp [coeff_monomial, hne, leDeg_degree f d hlt]
+    simp [coeff_monomial, hne.symm, leDeg_degree f d hlt]
   · have := m.toSyn.injective heq
     subst this
     simp [leadingCoeff]

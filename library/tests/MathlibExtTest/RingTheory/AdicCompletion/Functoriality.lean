@@ -21,9 +21,9 @@ example {B : Type*} [CommRing B] (𝔪 : Ideal B) {S : Type*} [CommRing S] (J : 
   AdicCompletion.exists_ringHom_comp_algebraMap_eq_of_forall_exists_pow_le_comap 𝔪 J ev hcont
 
 example {R : Type u} [CommRing R] {S : Type v} [CommRing S] (I : Ideal R) (e : R ≃+* S) :
-    ∃ ê : AdicCompletion I R ≃+* AdicCompletion (I.map e) S,
+    ∃ ê : AdicCompletion I R ≃+* AdicCompletion (I.map e.toRingHom) S,
       ∀ r : R, ê (algebraMap R (AdicCompletion I R) r) =
-        algebraMap S (AdicCompletion (I.map e) S) (e r) :=
+        algebraMap S (AdicCompletion (I.map e.toRingHom) S) (e r) :=
   AdicCompletion.exists_ringEquiv_map_of_ringEquiv I e
 
 example {R : Type u} {S : Type v} [CommRing R] [CommRing S]

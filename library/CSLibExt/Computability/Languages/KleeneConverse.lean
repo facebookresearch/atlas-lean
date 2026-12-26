@@ -13,6 +13,8 @@ module
 
 public import Cslib.Computability.Languages.RegularLanguage
 public import Mathlib.Algebra.BigOperators.Fin
+import Cslib.Computability.Automata.DA.ToNA
+import Cslib.Computability.Languages.KleeneAlgorithm
 import CSLibExt.Computability.Automata.DA.MathlibDFA
 
 /-!

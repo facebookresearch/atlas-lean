@@ -90,6 +90,26 @@ private lemma exists_pos_pow_eq_of_permRel [Finite α] (φ : Equiv.Perm α) {x y
     rw [hm, zpow_mod_orderOf]
   simpa using congrArg (fun f : Equiv.Perm α => f x) hpow
 
+private lemma orbitCount_eq_of_conj {β : Type*} [Fintype α] [Fintype β]
+    (φ : Equiv.Perm α) (ψ : Equiv.Perm β) (e : α ≃ β)
+    (hconj : ∀ x, e (φ x) = ψ (e x)) : orbitCount φ = orbitCount ψ := by
+  classical
+  have hnat : ∀ n : ℕ, ∀ x : α, e ((φ ^ n) x) = (ψ ^ n) (e x) := by
+    intro n; induction n with
+    | zero => intro _; rfl
+    | succ n ih =>
+      intro x; rw [pow_succ', Equiv.Perm.mul_apply, hconj, ih, pow_succ', Equiv.Perm.mul_apply]
+  have hiff : ∀ x y : α, permRel φ x y ↔ permRel ψ (e x) (e y) := by
+    intro x y
+    constructor
+    · intro h
+      obtain ⟨n, rfl⟩ := exists_pos_pow_eq_of_permRel φ h
+      exact ⟨n, by simpa using (hnat n x).symm⟩
+    · intro h
+      obtain ⟨n, hn⟩ := exists_pos_pow_eq_of_permRel ψ h
+      exact ⟨(n : ℤ), by rw [zpow_natCast]; exact e.injective ((hnat n x).trans hn)⟩
+  exact Fintype.card_congr (Quotient.congr e hiff)
+
 /-- For any permutation `φ` and distinct elements `a ≠ b` in the SAME orbit of `φ`,
 `φ * Equiv.swap a b` has exactly one more orbit than `φ`. -/
 private lemma orbitCount_mul_swap_of_sameOrbit [Fintype α] [DecidableEq α] (φ : Equiv.Perm α)
@@ -269,7 +289,7 @@ private lemma orbitCount_mul_swap_of_sameOrbit [Fintype α] [DecidableEq α] (φ
       Fintype.card (Quotient (permSetoid φ)) + 1 := by
     have hbij : Fintype.card {q : Quotient (permSetoid ψ) // q ≠ q_b'} =
         Fintype.card (Quotient (permSetoid φ)) := by
-      refine Fintype.card_of_bijective (f := fun q => proj q.1) ⟨?_, ?_⟩
+      refine Fintype.card_of_bijective (f := fun q => proj q.val) ⟨?_, ?_⟩
       · intro ⟨q1, hq1⟩ ⟨q2, hq2⟩ heq
         refine Subtype.ext ?_
         obtain ⟨x1, rfl⟩ := Quotient.exists_rep q1
@@ -343,23 +363,23 @@ private lemma orbitCount_mul_swap_of_diffOrbit [Fintype α] [DecidableEq α] (φ
 private lemma orbitCount_skip_one [Fintype α] [DecidableEq α] (ψ : Equiv.Perm α) (x : α)
     (ψ' : Equiv.Perm {y : α // y ≠ x})
     (hstep : ∀ y : {y : α // y ≠ x},
-      (ψ' y).1 = if ψ y.1 = x then ψ x else ψ y.1) :
+      (ψ' y).val = if ψ y.val = x then ψ x else ψ y.val) :
     orbitCount ψ' + (if ψ x = x then 1 else 0) = orbitCount ψ := by
   classical
-  have hrel_imp : ∀ y z : {y : α // y ≠ x}, permRel ψ' y z → permRel ψ y.1 z.1 := by
+  have hrel_imp : ∀ y z : {y : α // y ≠ x}, permRel ψ' y z → permRel ψ y.val z.val := by
     intro y z h
     obtain ⟨n, hn⟩ := exists_pos_pow_eq_of_permRel ψ' h
     subst hn
     clear h
     induction n with
-    | zero => exact (permSetoid ψ).refl y.1
+    | zero => exact (permSetoid ψ).refl y.val
     | succ n ih =>
       refine (permSetoid ψ).trans ih ?_
       rw [pow_succ', Equiv.Perm.mul_apply, hstep]
       split_ifs with hx
       · exact (permSetoid ψ).trans ⟨1, by simpa using hx⟩ (permRel_apply_self ψ x)
       · exact permRel_apply_self ψ _
-  have hrel_conv : ∀ y z : {y : α // y ≠ x}, permRel ψ y.1 z.1 → permRel ψ' y z := by
+  have hrel_conv : ∀ y z : {y : α // y ≠ x}, permRel ψ y.val z.val → permRel ψ' y z := by
     intro y z h
     obtain ⟨n, hn⟩ := exists_pos_pow_eq_of_permRel ψ h
     clear h
@@ -368,18 +388,18 @@ private lemma orbitCount_skip_one [Fintype α] [DecidableEq α] (ψ : Equiv.Perm
       rcases Nat.eq_zero_or_pos n with rfl | hpos
       · have : y = z := Subtype.ext hn
         subst this; exact (permSetoid ψ').refl y
-      · by_cases h1 : ψ y.1 = x
+      · by_cases h1 : ψ y.val = x
         · have hne : n ≠ 1 := by
-            intro hn1; subst hn1; simp at hn; exact z.2 (hn.symm.trans h1)
+            intro hn1; subst hn1; simp at hn; exact z.property (hn.symm.trans h1)
           have h2 : 2 ≤ n := by omega
-          have hnext : (ψ ^ (n - 2)) (ψ' y).1 = z.1 := by
+          have hnext : (ψ ^ (n - 2)) (ψ' y).val = z.val := by
             rw [hstep y, ite_eq_left h1]
             have hdecomp : n = (n - 2) + 2 := by omega
             rw [hdecomp, pow_add, Equiv.Perm.mul_apply, pow_two, Equiv.Perm.mul_apply, h1] at hn
             exact hn
           exact (permSetoid ψ').trans (permRel_apply_self ψ' y)
             (ih (n - 2) (by omega) (ψ' y) hnext)
-        · have hnext : (ψ ^ (n - 1)) (ψ' y).1 = z.1 := by
+        · have hnext : (ψ ^ (n - 1)) (ψ' y).val = z.val := by
             rw [hstep y, ite_eq_right h1]
             have hdecomp : n = (n - 1) + 1 := by omega
             rw [hdecomp, pow_add, Equiv.Perm.mul_apply, pow_one] at hn
@@ -387,7 +407,7 @@ private lemma orbitCount_skip_one [Fintype α] [DecidableEq α] (ψ : Equiv.Perm
           exact (permSetoid ψ').trans (permRel_apply_self ψ' y)
             (ih (n - 1) (by omega) (ψ' y) hnext)
   let f : Quotient (permSetoid ψ') → Quotient (permSetoid ψ) :=
-    Quotient.lift (fun y => Quotient.mk (permSetoid ψ) y.1)
+    Quotient.lift (fun y => Quotient.mk (permSetoid ψ) y.val)
       fun y z h => Quotient.sound (hrel_imp y z h)
   have hf_inj : Function.Injective f := by
     intro q1 q2 heq
@@ -401,13 +421,13 @@ private lemma orbitCount_skip_one [Fintype α] [DecidableEq α] (ψ : Equiv.Perm
         Fintype.card {q : Quotient (permSetoid ψ) // q ≠ qx} := by
       refine Fintype.card_of_bijective (f := fun q => ⟨f q, fun h => ?_⟩) ⟨?_, ?_⟩
       · obtain ⟨y, rfl⟩ := Quotient.exists_rep q
-        have hyx : permRel ψ x y.1 := (permSetoid ψ).symm (Quotient.exact h)
+        have hyx : permRel ψ x y.val := (permSetoid ψ).symm (Quotient.exact h)
         obtain ⟨n, hn⟩ := exists_pos_pow_eq_of_permRel ψ hyx
         have hpow_fix : ∀ m, (ψ ^ m) x = x := by
           intro m; induction m with | zero => rfl | succ m ih =>
             rw [pow_succ', Equiv.Perm.mul_apply, ih, hfix]
         rw [hpow_fix] at hn
-        exact y.2 hn.symm
+        exact y.property hn.symm
       · intro q1 q2 h; exact hf_inj (congrArg Subtype.val h)
       · intro ⟨q, hq⟩
         obtain ⟨y, rfl⟩ := Quotient.exists_rep q
@@ -1164,20 +1184,20 @@ private lemma diffOrbit_of_not_isBridge {G : SimpleGraph V} [DecidableRel G.Adj]
   classical
   obtain ⟨p0⟩ := hreach
   let p := p0.toPath
-  let p' : G.Walk d.snd d.fst := p.1.map (SimpleGraph.Hom.ofLE (SimpleGraph.deleteEdges_le _))
+  let p' : G.Walk d.snd d.fst := p.val.map (SimpleGraph.Hom.ofLE (SimpleGraph.deleteEdges_le _))
   have hmap_id : ∀ e : Sym2 V,
       Sym2.map (SimpleGraph.Hom.ofLE
         (SimpleGraph.deleteEdges_le (G := G) {s(d.fst, d.snd)})) e = e := fun e => by
     rcases e with ⟨x, y⟩; rfl
   have hp'_nodup : p'.edges.Nodup := by
     rw [SimpleGraph.Walk.edges_map]
-    exact p.2.edges_nodup.map fun e1 e2 heq => by rwa [hmap_id, hmap_id] at heq
+    exact p.property.edges_nodup.map fun e1 e2 heq => by rwa [hmap_id, hmap_id] at heq
   have hd_not_p' : s(d.fst, d.snd) ∉ p'.edges := by
     intro hmem
     rw [SimpleGraph.Walk.edges_map] at hmem
     obtain ⟨e, he, heq⟩ := List.mem_map.mp hmem
     rw [hmap_id] at heq
-    have hdel := SimpleGraph.Walk.edges_subset_edgeSet p.1 he
+    have hdel := SimpleGraph.Walk.edges_subset_edgeSet p.val he
     rw [heq] at hdel
     simp at hdel
   let CE : Finset (Sym2 V) := insert s(d.fst, d.snd) p'.edges.toFinset
@@ -1384,6 +1404,196 @@ private def drawingDeleteEdge {G : SimpleGraph V} (D : Drawing G) (u v : V) :
   xinj := D.xinj
   meet := fun _ _ _ _ hab hcd hne => D.meet hab.1 hcd.1 hne
 
+/-- The clockwise successor in the smaller drawing skips the deleted edge. -/
+private lemma cwNext_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (D : Drawing G)
+    (d : G.Dart) (x : (G.deleteEdges {s(d.fst, d.snd)}).Dart) :
+    let D' := drawingDeleteEdge D d.fst d.snd
+    let b := x.snd
+    let a := x.fst
+    cwNext D' b a =
+      if cwNext D b a = d.snd ∧ b = d.fst then cwNext D d.fst d.snd
+      else if cwNext D b a = d.fst ∧ b = d.snd then cwNext D d.snd d.fst
+      else cwNext D b a := by
+  classical
+  intro D' b a
+  let G' := G.deleteEdges {s(d.fst, d.snd)}
+  have hba' : G'.Adj b a := x.adj.symm
+  have hba : G.Adj b a := hba'.1
+  -- Prove via cyclicKey characterization: cwNext D' b a is the immediate predecessor of a
+  -- in G'.neighborFinset b, which removes {d.snd} (if b = d.fst) or {d.fst} (if b = d.snd).
+  have hkey_eq : ∀ u, cyclicKey D' b u = cyclicKey D b u := fun _ => rfl
+  have hcw'_adj : G'.Adj b (cwNext D' b a) := cwNext_mem D' hba'
+  have hcw_adj : G.Adj b (cwNext D b a) := cwNext_mem D hba
+  -- Helper: if w is the immediate cwNext of a in G', then cwNext D' b a = w.
+  have huniq : ∀ w, G'.Adj b w →
+      ((∀ u, G'.Adj b u → (cyclicKey D b u < cyclicKey D b a ↔
+          cyclicKey D b u ≤ cyclicKey D b w)) ∨
+       ((∀ u, G'.Adj b u → ¬ cyclicKey D b u < cyclicKey D b a) ∧
+        ∀ u, G'.Adj b u → cyclicKey D b u ≤ cyclicKey D b w)) →
+      cwNext D' b a = w := by
+    intro w hw hspec_w
+    have hspec' := cwNext_spec D' hba'
+    simp only [hkey_eq] at hspec'
+    rcases hspec' with h1 | ⟨hmin1, hmax1⟩ <;> rcases hspec_w with h2 | ⟨hmin2, hmax2⟩
+    · have hle1 : cyclicKey D b w ≤ cyclicKey D b (cwNext D' b a) :=
+        (h1 w hw).mp ((h2 w hw).mpr le_rfl)
+      have hle2 : cyclicKey D b (cwNext D' b a) ≤ cyclicKey D b w :=
+        (h2 _ hcw'_adj).mp ((h1 _ hcw'_adj).mpr le_rfl)
+      exact cyclicKey_inj D hcw'_adj.1 hw.1 (le_antisymm hle2 hle1)
+    · exact absurd ((h1 _ hcw'_adj).mpr le_rfl) (hmin2 _ hcw'_adj)
+    · exact absurd ((h2 w hw).mpr le_rfl) (hmin1 w hw)
+    · exact cyclicKey_inj D hcw'_adj.1 hw.1
+        (le_antisymm (hmax2 _ hcw'_adj) (hmax1 w hw))
+  -- Helper for skipping a single neighbor `rm` of `b` (when `rm ≠ a`).
+  have hskip_rm : ∀ rm : V, G.Adj b rm → rm ≠ a →
+      (∀ u, G'.Adj b u ↔ G.Adj b u ∧ u ≠ rm) →
+      cwNext D' b a = if cwNext D b a = rm then cwNext D b rm else cwNext D b a := by
+    intro rm hrm hrm_ne hiff
+    split_ifs with hhit
+    · have hcw2_ne : cwNext D b rm ≠ rm := by
+        intro hself
+        have hall := (cwNext_eq_self_iff D hrm).mp hself
+        exact hrm_ne (hall a hba).symm
+      have hcw2_adj' : G'.Adj b (cwNext D b rm) :=
+        (hiff _).mpr ⟨cwNext_mem D hrm, hcw2_ne⟩
+      refine huniq _ hcw2_adj' ?_
+      rcases cwNext_spec D hba with h1 | ⟨hmin1, hmax1⟩
+      · -- rm = cwNext D b a < a
+        have hrm_lt_a : cyclicKey D b rm < cyclicKey D b a := (h1 rm hrm).mpr (by rw [hhit])
+        rcases cwNext_spec D hrm with h2 | ⟨hmin2, hmax2⟩
+        · left; intro u hu
+          obtain ⟨huG, hu_ne⟩ := (hiff u).mp hu
+          rw [h1 u huG, hhit]
+          have hne_key : cyclicKey D b u ≠ cyclicKey D b rm := fun h =>
+            hu_ne (cyclicKey_inj D huG hrm h)
+          rw [← h2 u huG]
+          exact ⟨fun hle => lt_of_le_of_ne hle hne_key, le_of_lt⟩
+        · right
+          refine ⟨fun u hu hlt => ?_, fun u hu => hmax2 u ((hiff u).mp hu).1⟩
+          obtain ⟨huG, hu_ne⟩ := (hiff u).mp hu
+          have hle : cyclicKey D b u ≤ cyclicKey D b rm := hhit ▸ (h1 u huG).mp hlt
+          have hne_key : cyclicKey D b u ≠ cyclicKey D b rm := fun h =>
+            hu_ne (cyclicKey_inj D huG hrm h)
+          exact hmin2 u huG (lt_of_le_of_ne hle hne_key)
+      · -- a is min in G, rm is max in G
+        rcases cwNext_spec D hrm with h2 | ⟨hmin2, hmax2⟩
+        · right
+          refine ⟨fun u hu => hmin1 u ((hiff u).mp hu).1, fun u hu => ?_⟩
+          obtain ⟨huG, hu_ne⟩ := (hiff u).mp hu
+          have hle : cyclicKey D b u ≤ cyclicKey D b rm := hhit ▸ hmax1 u huG
+          have hne_key : cyclicKey D b u ≠ cyclicKey D b rm := fun h =>
+            hu_ne (cyclicKey_inj D huG hrm h)
+          exact (h2 u huG).mp (lt_of_le_of_ne hle hne_key)
+        · exact absurd hrm_ne (fun h => hmin2 a hba (by
+            have hle := hhit ▸ hmax1 a hba
+            exact lt_of_le_of_ne hle (fun hk => h (cyclicKey_inj D hba hrm hk).symm)))
+    · have hcw_adj' : G'.Adj b (cwNext D b a) := (hiff _).mpr ⟨hcw_adj, hhit⟩
+      refine huniq _ hcw_adj' ?_
+      rcases cwNext_spec D hba with h1 | ⟨hmin1, hmax1⟩
+      · left; intro u hu; exact h1 u ((hiff u).mp hu).1
+      · right; exact ⟨fun u hu => hmin1 u ((hiff u).mp hu).1,
+          fun u hu => hmax1 u ((hiff u).mp hu).1⟩
+  by_cases hb1 : b = d.fst
+  · have hne2 : b ≠ d.snd := hb1 ▸ d.adj.ne
+    have hrm_ne : d.snd ≠ a := fun h =>
+      (SimpleGraph.deleteEdges_adj.mp x.adj).2 (by
+        simp only [Set.mem_singleton_iff]; change s(a, b) = _; rw [← h, ← hb1, Sym2.eq_swap])
+    have hiff : ∀ u, G'.Adj b u ↔ G.Adj b u ∧ u ≠ d.snd := fun u => by
+      simp only [G', SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff, hb1]
+      constructor
+      · rintro ⟨huG, hne⟩; exact ⟨huG, fun h => hne (by rw [h])⟩
+      · rintro ⟨huG, hne⟩; refine ⟨huG, fun h => ?_⟩
+        rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨h1, _⟩
+        · exact hne h2
+        · exact d.adj.ne h1
+    have hres := hskip_rm d.snd (hb1 ▸ d.adj) hrm_ne hiff
+    rw [hres]
+    by_cases hc : cwNext D b a = d.snd
+    · simp [hb1]
+    · simp [hc, hne2]
+  · by_cases hb2 : b = d.snd
+    · have hrm_ne : d.fst ≠ a := fun h =>
+        (SimpleGraph.deleteEdges_adj.mp x.adj).2 (by
+          simp only [Set.mem_singleton_iff]; change s(a, b) = _; rw [← h, ← hb2])
+      have hiff : ∀ u, G'.Adj b u ↔ G.Adj b u ∧ u ≠ d.fst := fun u => by
+        simp only [G', SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff, hb2]
+        constructor
+        · rintro ⟨huG, hne⟩; exact ⟨huG, fun h => hne (by rw [h, Sym2.eq_swap])⟩
+        · rintro ⟨huG, hne⟩; refine ⟨huG, fun h => ?_⟩
+          rcases Sym2.eq_iff.mp h with ⟨h1, _⟩ | ⟨_, h2⟩
+          · exact d.adj.ne.symm h1
+          · exact hne h2
+      have hres := hskip_rm d.fst (hb2 ▸ d.adj.symm) hrm_ne hiff
+      rw [hres]
+      by_cases hc : cwNext D b a = d.fst
+      · simp [hb2]
+      · simp [hb2]
+    · have hiff : ∀ u, G'.Adj b u ↔ G.Adj b u := fun u => by
+        simp only [G', SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff]
+        refine ⟨fun h => h.1, fun huG => ⟨huG, fun h => ?_⟩⟩
+        rcases Sym2.eq_iff.mp h with ⟨h1, _⟩ | ⟨h1, _⟩
+        · exact hb1 h1
+        · exact hb2 h1
+      simp only [hb1, hb2, and_false, ↓reduceIte]
+      refine huniq (cwNext D b a) ((hiff _).mpr hcw_adj) ?_
+      rcases cwNext_spec D hba with h1 | ⟨hmin1, hmax1⟩
+      · left; intro u hu; exact h1 u ((hiff u).mp hu)
+      · right; exact ⟨fun u hu => hmin1 u ((hiff u).mp hu),
+          fun u hu => hmax1 u ((hiff u).mp hu)⟩
+
+/-- Only the two endpoints can become isolated when an edge is deleted. -/
+private lemma isolatedCount_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (d : G.Dart) :
+    let G' := G.deleteEdges {s(d.fst, d.snd)}
+    (Finset.univ.filter fun v : V => G'.degree v = 0).card =
+      (Finset.univ.filter fun v : V => G.degree v = 0).card +
+      (if G'.degree d.fst = 0 then 1 else 0) + (if G'.degree d.snd = 0 then 1 else 0) := by
+  classical
+  intro G'
+  have hpos1 : G.degree d.fst ≠ 0 := by
+    intro h0
+    have := (Finset.card_eq_zero.mp h0)
+    have hmem : d.snd ∈ G.neighborFinset d.fst :=
+      (SimpleGraph.mem_neighborFinset G d.fst d.snd).mpr d.adj
+    rw [this] at hmem; simp at hmem
+  have hpos2 : G.degree d.snd ≠ 0 := by
+    intro h0
+    have := (Finset.card_eq_zero.mp h0)
+    have hmem : d.fst ∈ G.neighborFinset d.snd :=
+      (SimpleGraph.mem_neighborFinset G d.snd d.fst).mpr d.adj.symm
+    rw [this] at hmem; simp at hmem
+  have hother : ∀ v : V, v ≠ d.fst → v ≠ d.snd → G'.degree v = G.degree v := by
+    intro v hv1 hv2
+    simp only [SimpleGraph.degree]
+    congr 1; ext u
+    simp only [SimpleGraph.mem_neighborFinset, G', SimpleGraph.deleteEdges_adj,
+      Set.mem_singleton_iff]
+    refine ⟨fun h => h.1, fun hu => ⟨hu, fun h => ?_⟩⟩
+    rcases Sym2.eq_iff.mp h with ⟨h1, _⟩ | ⟨h1, _⟩
+    · exact hv1 h1
+    · exact hv2 h1
+  have hsum : ∀ (P : V → Prop) [DecidablePred P],
+      (Finset.univ.filter P).card = ∑ v : V, if P v then 1 else 0 := fun P _ => by
+    rw [Finset.card_filter]
+  rw [hsum, hsum]
+  have hsplit : ∀ f : V → ℕ, ∑ v : V, f v =
+      f d.fst + f d.snd + ∑ v ∈ (Finset.univ.erase d.fst).erase d.snd, f v := by
+    intro f
+    have hmem2 : d.snd ∈ Finset.univ.erase d.fst :=
+      Finset.mem_erase.mpr ⟨d.adj.ne.symm, Finset.mem_univ _⟩
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ d.fst),
+      ← Finset.add_sum_erase _ _ hmem2, add_assoc]
+  rw [hsplit, hsplit]
+  have hrest : ∑ v ∈ (Finset.univ.erase d.fst).erase d.snd,
+        (if G'.degree v = 0 then 1 else 0) =
+      ∑ v ∈ (Finset.univ.erase d.fst).erase d.snd,
+        (if G.degree v = 0 then 1 else 0) := by
+    refine Finset.sum_congr rfl fun v hv => ?_
+    have hv2 : v ≠ d.snd := (Finset.mem_erase.mp hv).1
+    have hv1 : v ≠ d.fst := (Finset.mem_erase.mp (Finset.mem_erase.mp hv).2).1
+    rw [hother v hv1 hv2]
+  rw [hrest, ite_eq_right hpos1, ite_eq_right hpos2]
+  omega
+
 /-- Relating `orbitCount (facePerm D') + I(G')` to `orbitCount (facePerm D * swap d d.symm) + I(G)`
 when deleting edge `d = (u, v)`. -/
 private lemma orbitCount_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (D : Drawing G)
@@ -1400,44 +1610,44 @@ private lemma orbitCount_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (D 
   have hd_ne : d ≠ d.symm := fun h => d.adj.ne (congrArg (fun x : G.Dart => x.fst) h)
   -- Step 1: skip d from ψ to get ψ₁ on {x // x ≠ d}.
   let α₁ := {x : G.Dart // x ≠ d}
-  have hψ₁_ne : ∀ x : α₁, (if ψ x.1 = d then ψ d else ψ x.1) ≠ d := by
+  have hψ₁_ne : ∀ x : α₁, (if ψ x.val = d then ψ d else ψ x.val) ≠ d := by
     intro x
     split_ifs with h
-    · intro h2; exact x.2 (ψ.injective (h.trans h2.symm))
+    · intro h2; exact x.property (ψ.injective (h.trans h2.symm))
     · exact h
-  let f₁ : α₁ → α₁ := fun x => ⟨if ψ x.1 = d then ψ d else ψ x.1, hψ₁_ne x⟩
+  let f₁ : α₁ → α₁ := fun x => ⟨if ψ x.val = d then ψ d else ψ x.val, hψ₁_ne x⟩
   have hf₁_inj : Function.Injective f₁ := by
     intro x y heq
     have hval := congrArg Subtype.val heq
     dsimp only [f₁] at hval
     split_ifs at hval with hx hy hy
     · exact Subtype.ext (ψ.injective (hx.trans hy.symm))
-    · exact absurd (ψ.injective hval) y.2.symm
-    · exact absurd (ψ.injective hval) x.2
+    · exact absurd (ψ.injective hval) y.property.symm
+    · exact absurd (ψ.injective hval) x.property
     · exact Subtype.ext (ψ.injective hval)
   let ψ₁ : Equiv.Perm α₁ := Equiv.ofBijective f₁ (Finite.injective_iff_bijective.mp hf₁_inj)
   have h1 := orbitCount_skip_one ψ d ψ₁ (fun _ => rfl)
   -- Step 2: skip d.symm from ψ₁ to get ψ₂ on {y : α₁ // y ≠ ⟨d.symm, hd_ne.symm⟩}.
   let d2 : α₁ := ⟨d.symm, hd_ne.symm⟩
   let α₂ := {y : α₁ // y ≠ d2}
-  have hψ₂_ne : ∀ y : α₂, (if ψ₁ y.1 = d2 then ψ₁ d2 else ψ₁ y.1) ≠ d2 := by
+  have hψ₂_ne : ∀ y : α₂, (if ψ₁ y.val = d2 then ψ₁ d2 else ψ₁ y.val) ≠ d2 := by
     intro y
     split_ifs with h
-    · intro h2; exact y.2 (ψ₁.injective (h.trans h2.symm))
+    · intro h2; exact y.property (ψ₁.injective (h.trans h2.symm))
     · exact h
-  let f₂ : α₂ → α₂ := fun y => ⟨if ψ₁ y.1 = d2 then ψ₁ d2 else ψ₁ y.1, hψ₂_ne y⟩
+  let f₂ : α₂ → α₂ := fun y => ⟨if ψ₁ y.val = d2 then ψ₁ d2 else ψ₁ y.val, hψ₂_ne y⟩
   have hf₂_inj : Function.Injective f₂ := by
     intro x y heq
     have hval := congrArg Subtype.val heq
     dsimp only [f₂] at hval
     split_ifs at hval with hx hy hy
     · exact Subtype.ext (ψ₁.injective (hx.trans hy.symm))
-    · exact absurd (ψ₁.injective hval) y.2.symm
-    · exact absurd (ψ₁.injective hval) x.2
+    · exact absurd (ψ₁.injective hval) y.property.symm
+    · exact absurd (ψ₁.injective hval) x.property
     · exact Subtype.ext (ψ₁.injective hval)
   let ψ₂ : Equiv.Perm α₂ := Equiv.ofBijective f₂ (Finite.injective_iff_bijective.mp hf₂_inj)
   have h2 := orbitCount_skip_one ψ₁ d2 ψ₂ (fun _ => rfl)
-  -- Step 3: Show α₂ ≃ G'.Dart intertwines ψ₂ with facePerm D'!
+  -- Step 3: Identify the remaining darts and compare the face permutations.
   let eDart : G'.Dart ≃ α₂ :=
     { toFun := fun x =>
         ⟨⟨⟨x.toProd, x.adj.1⟩, fun h => by
@@ -1447,168 +1657,44 @@ private lemma orbitCount_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (D 
             exact hx2.2 (Set.mem_singleton_iff.mpr (congrArg₂ (fun a b => s(a, b)) h1 h2))⟩,
          fun h => by
             have hx2 := SimpleGraph.deleteEdges_adj.mp x.adj
-            have h1 := congrArg (fun z : α₁ => z.1.fst) h
-            have h2 := congrArg (fun z : α₁ => z.1.snd) h
+            have h1 := congrArg (fun z : α₁ => z.val.fst) h
+            have h2 := congrArg (fun z : α₁ => z.val.snd) h
             exact hx2.2 (Set.mem_singleton_iff.mpr
               ((congrArg₂ (fun a b => s(a, b)) h1 h2).trans Sym2.eq_swap))⟩
       invFun := fun y =>
-        ⟨y.1.1.toProd, SimpleGraph.deleteEdges_adj.mpr ⟨y.1.1.adj, fun h => by
+        ⟨y.val.val.toProd, SimpleGraph.deleteEdges_adj.mpr ⟨y.val.val.adj, fun h => by
           simp only [Set.mem_singleton_iff] at h
           rcases Sym2.eq_iff.mp h with ⟨ha, hb⟩ | ⟨ha, hb⟩
-          · exact y.1.2 (SimpleGraph.Dart.ext _ _ (Prod.ext ha hb))
-          · exact y.2 (Subtype.ext (SimpleGraph.Dart.ext _ _ (Prod.ext ha hb)))⟩⟩
+          · exact y.val.property (SimpleGraph.Dart.ext _ _ (Prod.ext ha hb))
+          · exact y.property (Subtype.ext (SimpleGraph.Dart.ext _ _ (Prod.ext ha hb)))⟩⟩
       left_inv := fun x => SimpleGraph.Dart.ext _ _ rfl
       right_inv := fun y => Subtype.ext (Subtype.ext (SimpleGraph.Dart.ext _ _ rfl)) }
   have hconj : ∀ x : G'.Dart, eDart (facePerm D' x) = ψ₂ (eDart x) := by
     intro x
     refine Subtype.ext (Subtype.ext ?_)
-    -- Check that cwNext D' x.snd x.fst skips d.snd (if x.snd = d.fst) or d.fst (if x.snd = d.snd).
     set b := x.snd
     set a := x.fst
-    have hba' : G'.Adj b a := x.adj.symm
-    have hba : G.Adj b a := hba'.1
     have hcw_eq : cwNext D' b a =
         if cwNext D b a = d.snd ∧ b = d.fst then cwNext D d.fst d.snd
         else if cwNext D b a = d.fst ∧ b = d.snd then cwNext D d.snd d.fst
-        else cwNext D b a := by
-      -- Prove via cyclicKey characterization: cwNext D' b a is the immediate predecessor of a
-      -- in G'.neighborFinset b, which removes {d.snd} (if b = d.fst) or {d.fst} (if b = d.snd).
-      have hkey_eq : ∀ u, cyclicKey D' b u = cyclicKey D b u := fun _ => rfl
-      have hcw'_adj : G'.Adj b (cwNext D' b a) := cwNext_mem D' hba'
-      have hcw_adj : G.Adj b (cwNext D b a) := cwNext_mem D hba
-      -- Helper: if w is the immediate cwNext of a in G', then cwNext D' b a = w.
-      have huniq : ∀ w, G'.Adj b w →
-          ((∀ u, G'.Adj b u → (cyclicKey D b u < cyclicKey D b a ↔
-              cyclicKey D b u ≤ cyclicKey D b w)) ∨
-           ((∀ u, G'.Adj b u → ¬ cyclicKey D b u < cyclicKey D b a) ∧
-            ∀ u, G'.Adj b u → cyclicKey D b u ≤ cyclicKey D b w)) →
-          cwNext D' b a = w := by
-        intro w hw hspec_w
-        have hspec' := cwNext_spec D' hba'
-        simp only [hkey_eq] at hspec'
-        rcases hspec' with h1 | ⟨hmin1, hmax1⟩ <;> rcases hspec_w with h2 | ⟨hmin2, hmax2⟩
-        · have hle1 : cyclicKey D b w ≤ cyclicKey D b (cwNext D' b a) :=
-            (h1 w hw).mp ((h2 w hw).mpr le_rfl)
-          have hle2 : cyclicKey D b (cwNext D' b a) ≤ cyclicKey D b w :=
-            (h2 _ hcw'_adj).mp ((h1 _ hcw'_adj).mpr le_rfl)
-          exact cyclicKey_inj D hcw'_adj.1 hw.1 (le_antisymm hle2 hle1)
-        · exact absurd ((h1 _ hcw'_adj).mpr le_rfl) (hmin2 _ hcw'_adj)
-        · exact absurd ((h2 w hw).mpr le_rfl) (hmin1 w hw)
-        · exact cyclicKey_inj D hcw'_adj.1 hw.1
-            (le_antisymm (hmax2 _ hcw'_adj) (hmax1 w hw))
-      -- Helper for skipping a single neighbor `rm` of `b` (when `rm ≠ a`).
-      have hskip_rm : ∀ rm : V, G.Adj b rm → rm ≠ a →
-          (∀ u, G'.Adj b u ↔ G.Adj b u ∧ u ≠ rm) →
-          cwNext D' b a = if cwNext D b a = rm then cwNext D b rm else cwNext D b a := by
-        intro rm hrm hrm_ne hiff
-        split_ifs with hhit
-        · have hcw2_ne : cwNext D b rm ≠ rm := by
-            intro hself
-            have hall := (cwNext_eq_self_iff D hrm).mp hself
-            exact hrm_ne (hall a hba).symm
-          have hcw2_adj' : G'.Adj b (cwNext D b rm) :=
-            (hiff _).mpr ⟨cwNext_mem D hrm, hcw2_ne⟩
-          refine huniq _ hcw2_adj' ?_
-          rcases cwNext_spec D hba with h1 | ⟨hmin1, hmax1⟩
-          · -- rm = cwNext D b a < a
-            have hrm_lt_a : cyclicKey D b rm < cyclicKey D b a := (h1 rm hrm).mpr (by rw [hhit])
-            rcases cwNext_spec D hrm with h2 | ⟨hmin2, hmax2⟩
-            · left; intro u hu
-              obtain ⟨huG, hu_ne⟩ := (hiff u).mp hu
-              rw [h1 u huG, hhit]
-              have hne_key : cyclicKey D b u ≠ cyclicKey D b rm := fun h =>
-                hu_ne (cyclicKey_inj D huG hrm h)
-              rw [← h2 u huG]
-              exact ⟨fun hle => lt_of_le_of_ne hle hne_key, le_of_lt⟩
-            · right
-              refine ⟨fun u hu hlt => ?_, fun u hu => hmax2 u ((hiff u).mp hu).1⟩
-              obtain ⟨huG, hu_ne⟩ := (hiff u).mp hu
-              have hle : cyclicKey D b u ≤ cyclicKey D b rm := hhit ▸ (h1 u huG).mp hlt
-              have hne_key : cyclicKey D b u ≠ cyclicKey D b rm := fun h =>
-                hu_ne (cyclicKey_inj D huG hrm h)
-              exact hmin2 u huG (lt_of_le_of_ne hle hne_key)
-          · -- a is min in G, rm is max in G
-            rcases cwNext_spec D hrm with h2 | ⟨hmin2, hmax2⟩
-            · right
-              refine ⟨fun u hu => hmin1 u ((hiff u).mp hu).1, fun u hu => ?_⟩
-              obtain ⟨huG, hu_ne⟩ := (hiff u).mp hu
-              have hle : cyclicKey D b u ≤ cyclicKey D b rm := hhit ▸ hmax1 u huG
-              have hne_key : cyclicKey D b u ≠ cyclicKey D b rm := fun h =>
-                hu_ne (cyclicKey_inj D huG hrm h)
-              exact (h2 u huG).mp (lt_of_le_of_ne hle hne_key)
-            · exact absurd hrm_ne (fun h => hmin2 a hba (by
-                have hle := hhit ▸ hmax1 a hba
-                exact lt_of_le_of_ne hle (fun hk => h (cyclicKey_inj D hba hrm hk).symm)))
-        · have hcw_adj' : G'.Adj b (cwNext D b a) := (hiff _).mpr ⟨hcw_adj, hhit⟩
-          refine huniq _ hcw_adj' ?_
-          rcases cwNext_spec D hba with h1 | ⟨hmin1, hmax1⟩
-          · left; intro u hu; exact h1 u ((hiff u).mp hu).1
-          · right; exact ⟨fun u hu => hmin1 u ((hiff u).mp hu).1,
-              fun u hu => hmax1 u ((hiff u).mp hu).1⟩
-      by_cases hb1 : b = d.fst
-      · have hne2 : b ≠ d.snd := hb1 ▸ d.adj.ne
-        have hrm_ne : d.snd ≠ a := fun h =>
-          (SimpleGraph.deleteEdges_adj.mp x.adj).2 (by
-            simp only [Set.mem_singleton_iff]; change s(a, b) = _; rw [← h, ← hb1, Sym2.eq_swap])
-        have hiff : ∀ u, G'.Adj b u ↔ G.Adj b u ∧ u ≠ d.snd := fun u => by
-          simp only [G', SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff, hb1]
-          constructor
-          · rintro ⟨huG, hne⟩; exact ⟨huG, fun h => hne (by rw [h])⟩
-          · rintro ⟨huG, hne⟩; refine ⟨huG, fun h => ?_⟩
-            rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨h1, _⟩
-            · exact hne h2
-            · exact d.adj.ne h1
-        have hres := hskip_rm d.snd (hb1 ▸ d.adj) hrm_ne hiff
-        rw [hres]
-        by_cases hc : cwNext D b a = d.snd
-        · simp [hb1]
-        · simp [hc, hne2]
-      · by_cases hb2 : b = d.snd
-        · have hrm_ne : d.fst ≠ a := fun h =>
-            (SimpleGraph.deleteEdges_adj.mp x.adj).2 (by
-              simp only [Set.mem_singleton_iff]; change s(a, b) = _; rw [← h, ← hb2])
-          have hiff : ∀ u, G'.Adj b u ↔ G.Adj b u ∧ u ≠ d.fst := fun u => by
-            simp only [G', SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff, hb2]
-            constructor
-            · rintro ⟨huG, hne⟩; exact ⟨huG, fun h => hne (by rw [h, Sym2.eq_swap])⟩
-            · rintro ⟨huG, hne⟩; refine ⟨huG, fun h => ?_⟩
-              rcases Sym2.eq_iff.mp h with ⟨h1, _⟩ | ⟨_, h2⟩
-              · exact d.adj.ne.symm h1
-              · exact hne h2
-          have hres := hskip_rm d.fst (hb2 ▸ d.adj.symm) hrm_ne hiff
-          rw [hres]
-          by_cases hc : cwNext D b a = d.fst
-          · simp [hb2]
-          · simp [hb2]
-        · have hiff : ∀ u, G'.Adj b u ↔ G.Adj b u := fun u => by
-            simp only [G', SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff]
-            refine ⟨fun h => h.1, fun huG => ⟨huG, fun h => ?_⟩⟩
-            rcases Sym2.eq_iff.mp h with ⟨h1, _⟩ | ⟨h1, _⟩
-            · exact hb1 h1
-            · exact hb2 h1
-          simp only [hb1, hb2, and_false, ↓reduceIte]
-          refine huniq (cwNext D b a) ((hiff _).mpr hcw_adj) ?_
-          rcases cwNext_spec D hba with h1 | ⟨hmin1, hmax1⟩
-          · left; intro u hu; exact h1 u ((hiff u).mp hu)
-          · right; exact ⟨fun u hu => hmin1 u ((hiff u).mp hu),
-              fun u hu => hmax1 u ((hiff u).mp hu)⟩
+        else cwNext D b a := cwNext_deleteEdge D d x
     -- Now compare with ψ₂ (eDart x).
     set y := eDart x
-    have hy_ne1 : y.1.1 ≠ d := y.1.2
-    have hy_ne2 : y.1.1 ≠ d.symm := fun h => y.2 (Subtype.ext h)
-    have hψy : ψ y.1.1 = facePerm D y.1.1 := by
+    have hy_ne1 : y.val.val ≠ d := y.val.property
+    have hy_ne2 : y.val.val ≠ d.symm := fun h => y.property (Subtype.ext h)
+    have hψy : ψ y.val.val = facePerm D y.val.val := by
       simp [ψ, Equiv.swap_apply_of_ne_of_ne hy_ne1 hy_ne2]
     have hψd : ψ d = facePerm D d.symm := by simp [ψ]
     have hψd2 : ψ d.symm = facePerm D d := by simp [ψ]
-    have hψ1_val : (ψ₁ y.1).1 = if facePerm D y.1.1 = d then facePerm D d.symm
-        else facePerm D y.1.1 := by
-      change (if ψ y.1.1 = d then ψ d else ψ y.1.1) = _
+    have hψ1_val : (ψ₁ y.val).val = if facePerm D y.val.val = d then facePerm D d.symm
+        else facePerm D y.val.val := by
+      change (if ψ y.val.val = d then ψ d else ψ y.val.val) = _
       rw [hψy, hψd]
-    have hψ2_val : (ψ₂ y).1.1 =
-        if (ψ₁ y.1) = d2 then (ψ₁ d2).1 else (ψ₁ y.1).1 := by
-      change (if ψ₁ y.1 = d2 then ψ₁ d2 else ψ₁ y.1).1 = _
+    have hψ2_val : (ψ₂ y).val.val =
+        if (ψ₁ y.val) = d2 then (ψ₁ d2).val else (ψ₁ y.val).val := by
+      change (if ψ₁ y.val = d2 then ψ₁ d2 else ψ₁ y.val).val = _
       split_ifs <;> rfl
-    have hψ1_d2 : (ψ₁ d2).1 = if facePerm D d = d then facePerm D d.symm else facePerm D d := by
+    have hψ1_d2 : (ψ₁ d2).val = if facePerm D d = d then facePerm D d.symm else facePerm D d := by
       change (if ψ d.symm = d then ψ d else ψ d.symm) = _
       rw [hψd2, hψd]
     have hfd_ne_d : facePerm D d ≠ d := fun h =>
@@ -1617,10 +1703,10 @@ private lemma orbitCount_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (D 
     have hfd2_ne_d2 : facePerm D d.symm ≠ d.symm := fun h =>
       d.adj.ne (congrArg (fun z : G.Dart => z.fst) h)
     rw [hψ2_val]
-    by_cases hc1 : facePerm D y.1.1 = d
+    by_cases hc1 : facePerm D y.val.val = d
     · have hfb : b = d.fst ∧ cwNext D b a = d.snd :=
         ⟨congrArg (fun z : G.Dart => z.fst) hc1, congrArg (fun z : G.Dart => z.snd) hc1⟩
-      have hnot_d2 : ψ₁ y.1 ≠ d2 := by
+      have hnot_d2 : ψ₁ y.val ≠ d2 := by
         intro heq
         have hv := congrArg Subtype.val heq
         rw [hψ1_val, ite_eq_left hc1] at hv
@@ -1629,10 +1715,10 @@ private lemma orbitCount_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (D 
       refine SimpleGraph.Dart.ext _ _ (Prod.ext hfb.1 ?_)
       change cwNext D' b a = (facePerm D d.symm).snd
       rw [hcw_eq, ite_eq_left ⟨hfb.2, hfb.1⟩]; rfl
-    · by_cases hc2 : facePerm D y.1.1 = d.symm
+    · by_cases hc2 : facePerm D y.val.val = d.symm
       · have hfb : b = d.snd ∧ cwNext D b a = d.fst :=
           ⟨congrArg (fun z : G.Dart => z.fst) hc2, congrArg (fun z : G.Dart => z.snd) hc2⟩
-        have his_d2 : ψ₁ y.1 = d2 := by
+        have his_d2 : ψ₁ y.val = d2 := by
           apply Subtype.ext
           rw [hψ1_val, ite_eq_right hc1, hc2]
         rw [ite_eq_left his_d2, hψ1_d2]
@@ -1641,7 +1727,7 @@ private lemma orbitCount_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (D 
         rw [hcw_eq, ite_eq_right (fun h => d.adj.ne (h.2.symm.trans hfb.1)),
           ite_eq_left ⟨hfb.2, hfb.1⟩]
         rfl
-      · have hnot_d2 : ψ₁ y.1 ≠ d2 := by
+      · have hnot_d2 : ψ₁ y.val ≠ d2 := by
           intro heq
           have hv := congrArg Subtype.val heq
           rw [hψ1_val, ite_eq_right hc1] at hv
@@ -1652,38 +1738,10 @@ private lemma orbitCount_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (D 
           hc2 (SimpleGraph.Dart.ext _ _ (Prod.ext h2 h1))
         rw [ite_eq_right hnot_d2, hψ1_val, ite_eq_right hc1]
         refine SimpleGraph.Dart.ext _ _ (Prod.ext rfl ?_)
-        change cwNext D' b a = (facePerm D y.1.1).snd
+        change cwNext D' b a = (facePerm D y.val.val).snd
         rw [hcw_eq, ite_eq_right hnot1, ite_eq_right hnot2]; rfl
-  -- Step 4: orbitCount (facePerm D') = orbitCount ψ₂ via conjugation eDart!
-  have horb_eq : orbitCount (facePerm D') = orbitCount ψ₂ := by
-    have hnat : ∀ n : ℕ, ∀ x : G'.Dart, eDart ((facePerm D' ^ n) x) = (ψ₂ ^ n) (eDart x) := by
-      intro n; induction n with
-      | zero => intro _; rfl
-      | succ n ih =>
-        intro x; rw [pow_succ', Equiv.Perm.mul_apply, hconj, ih, pow_succ', Equiv.Perm.mul_apply]
-    have hiff : ∀ x y : G'.Dart, permRel (facePerm D') x y ↔ permRel ψ₂ (eDart x) (eDart y) := by
-      intro x y
-      constructor
-      · intro h
-        obtain ⟨n, rfl⟩ := exists_pos_pow_eq_of_permRel (facePerm D') h
-        exact ⟨n, by simpa using (hnat n x).symm⟩
-      · intro h
-        obtain ⟨n, hn⟩ := exists_pos_pow_eq_of_permRel ψ₂ h
-        exact ⟨(n : ℤ), by rw [zpow_natCast]; exact eDart.injective ((hnat n x).trans hn)⟩
-    let qf : Quotient (permSetoid (facePerm D')) → Quotient (permSetoid ψ₂) :=
-      Quotient.lift (fun x => Quotient.mk (permSetoid ψ₂) (eDart x))
-        fun x y h => Quotient.sound ((hiff x y).mp h)
-    refine Fintype.card_of_bijective (f := qf) ⟨?_, ?_⟩
-    · intro q1 q2 heq
-      obtain ⟨x1, rfl⟩ := Quotient.exists_rep q1
-      obtain ⟨x2, rfl⟩ := Quotient.exists_rep q2
-      exact Quotient.sound ((hiff x1 x2).mpr (Quotient.exact heq))
-    · intro q
-      obtain ⟨y, rfl⟩ := Quotient.exists_rep q
-      exact ⟨Quotient.mk (permSetoid (facePerm D')) (eDart.symm y), by
-        change Quotient.mk (permSetoid ψ₂) (eDart (eDart.symm y)) = _
-        simp⟩
-  -- Step 5: Fixed-point indicators match newly isolated endpoints d.fst and d.snd!
+  have horb_eq := orbitCount_eq_of_conj (facePerm D') ψ₂ eDart hconj
+  -- Fixed-point indicators match newly isolated endpoints d.fst and d.snd.
   have hfix1 : (ψ d = d) ↔ G'.degree d.fst = 0 := by
     have h1' : ψ d = d ↔ cwNext D d.fst d.snd = d.snd := by
       simp only [ψ, Equiv.Perm.mul_apply, Equiv.swap_apply_left]
@@ -1710,7 +1768,7 @@ private lemma orbitCount_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (D 
     have hfd_ne_d : facePerm D d ≠ d := fun h =>
       d.adj.ne.symm (congrArg (fun z : G.Dart => z.fst) h)
     have h1' : ψ₁ d2 = d2 ↔ cwNext D d.snd d.fst = d.fst := by
-      have hval : (ψ₁ d2).1 = facePerm D d := by
+      have hval : (ψ₁ d2).val = facePerm D d := by
         change (if ψ d.symm = d then ψ d else ψ d.symm) = _
         have : ψ d.symm = facePerm D d := by simp [ψ]
         rw [this, ite_eq_right hfd_ne_d]
@@ -1738,55 +1796,8 @@ private lemma orbitCount_deleteEdge {G : SimpleGraph V} [DecidableRel G.Adj] (D 
         · exact d.adj.ne.symm h1
         · exact hne h2
       exact hemp u ((SimpleGraph.mem_neighborFinset G' d.snd u).mpr hu')
-  have hiso_diff : (Finset.univ.filter fun v : V => G'.degree v = 0).card =
-      (Finset.univ.filter fun v : V => G.degree v = 0).card +
-      (if G'.degree d.fst = 0 then 1 else 0) + (if G'.degree d.snd = 0 then 1 else 0) := by
-    have hpos1 : G.degree d.fst ≠ 0 := by
-      intro h0
-      have := (Finset.card_eq_zero.mp h0)
-      have hmem : d.snd ∈ G.neighborFinset d.fst :=
-        (SimpleGraph.mem_neighborFinset G d.fst d.snd).mpr d.adj
-      rw [this] at hmem; simp at hmem
-    have hpos2 : G.degree d.snd ≠ 0 := by
-      intro h0
-      have := (Finset.card_eq_zero.mp h0)
-      have hmem : d.fst ∈ G.neighborFinset d.snd :=
-        (SimpleGraph.mem_neighborFinset G d.snd d.fst).mpr d.adj.symm
-      rw [this] at hmem; simp at hmem
-    have hother : ∀ v : V, v ≠ d.fst → v ≠ d.snd → G'.degree v = G.degree v := by
-      intro v hv1 hv2
-      simp only [SimpleGraph.degree]
-      congr 1; ext u
-      simp only [SimpleGraph.mem_neighborFinset, G', SimpleGraph.deleteEdges_adj,
-        Set.mem_singleton_iff]
-      refine ⟨fun h => h.1, fun hu => ⟨hu, fun h => ?_⟩⟩
-      rcases Sym2.eq_iff.mp h with ⟨h1, _⟩ | ⟨h1, _⟩
-      · exact hv1 h1
-      · exact hv2 h1
-    have hsum : ∀ (P : V → Prop) [DecidablePred P],
-        (Finset.univ.filter P).card = ∑ v : V, if P v then 1 else 0 := fun P _ => by
-      rw [Finset.card_filter]
-    rw [hsum, hsum]
-    have hsplit : ∀ f : V → ℕ, ∑ v : V, f v =
-        f d.fst + f d.snd + ∑ v ∈ (Finset.univ.erase d.fst).erase d.snd, f v := by
-      intro f
-      have hmem2 : d.snd ∈ Finset.univ.erase d.fst :=
-        Finset.mem_erase.mpr ⟨d.adj.ne.symm, Finset.mem_univ _⟩
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ d.fst),
-        ← Finset.add_sum_erase _ _ hmem2, add_assoc]
-    rw [hsplit, hsplit]
-    have hrest : ∑ v ∈ (Finset.univ.erase d.fst).erase d.snd,
-          (if G'.degree v = 0 then 1 else 0) =
-        ∑ v ∈ (Finset.univ.erase d.fst).erase d.snd,
-          (if G.degree v = 0 then 1 else 0) := by
-      refine Finset.sum_congr rfl fun v hv => ?_
-      have hv2 : v ≠ d.snd := (Finset.mem_erase.mp hv).1
-      have hv1 : v ≠ d.fst := (Finset.mem_erase.mp (Finset.mem_erase.mp hv).2).1
-      rw [hother v hv1 hv2]
-    rw [hrest, ite_eq_right hpos1, ite_eq_right hpos2]
-    omega
-  rw [horb_eq, hiso_diff]
-  simp only [hfix1, hfix2] at h1 h2
+  rw [horb_eq, isolatedCount_deleteEdge d]
+  simp only [hfix1, hfix2, G'] at h1 h2
   change orbitCount ψ₂ + _ = orbitCount ψ + _
   omega
 
@@ -1851,7 +1862,7 @@ private lemma card_connectedComponent_deleteEdge {G : SimpleGraph V}
     have hcuv : cu ≠ cv := fun h => hr (SimpleGraph.ConnectedComponent.eq.mp h)
     have hbij : Fintype.card {c : G'.ConnectedComponent // c ≠ cv} =
         Fintype.card G.ConnectedComponent := by
-      refine Fintype.card_of_bijective (f := fun c => proj c.1) ⟨?_, ?_⟩
+      refine Fintype.card_of_bijective (f := fun c => proj c.val) ⟨?_, ?_⟩
       · intro ⟨c1, hc1⟩ ⟨c2, hc2⟩ heq
         refine Subtype.ext ?_
         obtain ⟨x, rfl⟩ := c1.exists_rep
@@ -1975,7 +1986,7 @@ private lemma planar_bipartite_edge_bound {V : Type*} [Fintype V]
           planar_of_injective_hom hH ⟨Subtype.val, fun h => h⟩ Subtype.val_injective
         have hH'_bip : H'.IsBipartite := by
           obtain ⟨c⟩ := hHB
-          exact ⟨SimpleGraph.Coloring.mk (fun w => c w.1) fun h => c.valid h⟩
+          exact ⟨SimpleGraph.Coloring.mk (fun w => c w.val) fun h => c.valid h⟩
         have hcardW' : Fintype.card W' + 1 = Fintype.card W := by
           rw [Fintype.card_subtype_compl]
           have h1 : Fintype.card {w : W // w = v} = 1 := Fintype.card_unique
@@ -2113,7 +2124,8 @@ private lemma planar_bipartite_edge_bound {V : Type*} [Fintype V]
           rw [← H.sum_degrees_eq_twice_card_edges]
           let eD : H.Dart ≃ Σ v : W, H.neighborFinset v :=
             { toFun := fun d => ⟨d.fst, ⟨d.snd, (SimpleGraph.mem_neighborFinset H _ _).mpr d.adj⟩⟩
-              invFun := fun p => ⟨(p.1, p.2.1), (SimpleGraph.mem_neighborFinset H _ _).mp p.2.2⟩
+              invFun := fun p =>
+                ⟨(p.1, p.2.val), (SimpleGraph.mem_neighborFinset H _ _).mp p.2.property⟩
               left_inv := fun d => SimpleGraph.Dart.ext _ _ rfl
               right_inv := fun _ => rfl }
           rw [Fintype.card_congr eD, Fintype.card_sigma]
@@ -2134,10 +2146,10 @@ private lemma exists_orientation_outdeg_le_two {V : Type*} [Fintype V] [Decidabl
   classical
   let E := {e : Sym2 V // e ∈ G.edgeFinset}
   let t : E → Finset (V × Fin 2) := fun e =>
-    (Finset.univ.filter fun v : V => v ∈ e.1) ×ˢ Finset.univ
+    (Finset.univ.filter fun v : V => v ∈ e.val) ×ˢ Finset.univ
   have hhall : ∀ s : Finset E, s.card ≤ (s.biUnion t).card := by
     intro s
-    let S : Finset V := Finset.univ.filter fun v : V => ∃ e ∈ s, v ∈ e.1
+    let S : Finset V := Finset.univ.filter fun v : V => ∃ e ∈ s, v ∈ e.val
     have hbiU : s.biUnion t = S ×ˢ (Finset.univ : Finset (Fin 2)) := by
       ext ⟨v, i⟩
       simp [t, S]
@@ -2147,7 +2159,7 @@ private lemma exists_orientation_outdeg_le_two {V : Type*} [Fintype V] [Decidabl
       planar_of_injective_hom hP ⟨Subtype.val, fun h => h⟩ Subtype.val_injective
     have hHB : H.IsBipartite := by
       obtain ⟨c⟩ := hB
-      exact ⟨SimpleGraph.Coloring.mk (fun w => c w.1) fun h => c.valid h⟩
+      exact ⟨SimpleGraph.Coloring.mk (fun w => c w.val) fun h => c.valid h⟩
     have hbound := planar_bipartite_edge_bound H hHP hHB
     have hs_le : s.card ≤ H.edgeFinset.card := by
       have hsub : s.image Subtype.val ⊆ H.edgeFinset.image (Sym2.map Subtype.val) := by
@@ -2205,6 +2217,54 @@ section AlonTarsiBipartite
 
 open MvPolynomial
 
+/-- Expand the graph polynomial by choosing the negative endpoint on a subset of edges. -/
+private lemma graphPolynomial_expand {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (dir dst : Sym2 V → V) :
+    (∏ e ∈ G.edgeFinset, (X (dir e) - X (dst e) : MvPolynomial V ℚ)) =
+      ∑ H ∈ G.edgeFinset.powerset,
+        ((-1 : ℚ) ^ H.card • monomial (Finsupp.equivFunOnFinite.symm
+          (fun v => ((G.edgeFinset \ H).filter fun e => dir e = v).card +
+                    (H.filter fun e => dst e = v).card)) (1 : ℚ)) := by
+  classical
+  -- Write X (dir e) - X (dst e) = (-X (dst e)) + X (dir e) and expand via Finset.prod_add.
+  have hsub : ∀ e ∈ G.edgeFinset,
+      (X (dir e) - X (dst e) : MvPolynomial V ℚ) =
+      (-X (dst e)) + X (dir e) := fun _ _ => by ring
+  rw [Finset.prod_congr rfl hsub, Finset.prod_add]
+  refine Finset.sum_congr rfl fun H _ => ?_
+  -- ∏ e ∈ H, (-X (dst e)) = (-1)^H.card * ∏ e ∈ H, X (dst e)
+  have hneg : (∏ e ∈ H, (-X (dst e) : MvPolynomial V ℚ)) =
+      (-1 : ℚ) ^ H.card • ∏ e ∈ H, X (dst e) := by
+    have : ∀ e ∈ H, (-X (dst e) : MvPolynomial V ℚ) = (-1 : ℚ) • X (dst e) := fun _ _ => by
+      simp
+    rw [Finset.prod_congr rfl this, Finset.prod_smul, Finset.prod_const]
+  have hprod_X : ∀ (S : Finset (Sym2 V)) (g : Sym2 V → V),
+      (∏ e ∈ S, (X (g e) : MvPolynomial V ℚ)) =
+      monomial (Finsupp.equivFunOnFinite.symm fun v => (S.filter fun e => g e = v).card) 1 := by
+    intro S g
+    induction S using Finset.induction_on with
+    | empty =>
+      have : (Finsupp.equivFunOnFinite.symm (fun _ : V => (0 : ℕ))) = 0 := by
+        ext v; simp
+      simp [this]
+    | @insert e S he ih =>
+      rw [Finset.prod_insert he, ih, X, monomial_mul_monomial, one_mul]
+      apply congrArg (fun m => monomial m (1 : ℚ))
+      ext v
+      simp only [add_apply, Finsupp.single_apply,
+        Finsupp.equivFunOnFinite_symm_apply_apply]
+      by_cases hv : g e = v
+      · subst hv
+        simp only [↓reduceIte, Finset.filter_insert,
+          Finset.card_insert_of_notMem (fun h => he (Finset.mem_filter.mp h).1), add_comm]
+      · simp only [hv, Ne.symm hv, ↓reduceIte, Finset.filter_insert, zero_add]
+  rw [hneg, smul_mul_assoc, hprod_X H dst, hprod_X (G.edgeFinset \ H) dir,
+    monomial_mul_monomial, one_mul]
+  congr 1
+  apply congrArg (fun m => monomial m (1 : ℚ))
+  ext v
+  simp only [add_apply, Finsupp.equivFunOnFinite_symm_apply_apply, add_comm]
+
 /-- **Alon–Tarsi Theorem for bipartite graphs**: if a finite bipartite graph `G` admits an
 orientation `dir` with every out-degree ≤ 2, then `G` is 3-list-colorable! -/
 private lemma alon_tarsi_bipartite {V : Type*} [Fintype V] [DecidableEq V]
@@ -2227,52 +2287,6 @@ private lemma alon_tarsi_bipartite {V : Type*} [Fintype V] [DecidableEq V]
   -- Graph polynomial P = ∏_{e ∈ G.edgeFinset} (X (dir e) - X (dst e)) in MvPolynomial V ℚ.
   let P : MvPolynomial V ℚ := ∏ e ∈ G.edgeFinset, (X (dir e) - X (dst e))
   let outdeg : V → ℕ := fun v => (G.edgeFinset.filter fun e => dir e = v).card
-  -- Compute the expansion of P over subsets H ⊆ G.edgeFinset.
-  have hP_expand : P = ∑ H ∈ G.edgeFinset.powerset,
-      ((-1 : ℚ) ^ H.card • monomial (Finsupp.equivFunOnFinite.symm
-        (fun v => ((G.edgeFinset \ H).filter fun e => dir e = v).card +
-                  (H.filter fun e => dst e = v).card)) (1 : ℚ)) := by
-    -- Write X (dir e) - X (dst e) = (-X (dst e)) + X (dir e) and expand via Finset.prod_add.
-    have hsub : ∀ e ∈ G.edgeFinset,
-        (X (dir e) - X (dst e) : MvPolynomial V ℚ) =
-        (-X (dst e)) + X (dir e) := fun _ _ => by ring
-    rw [show P = ∏ e ∈ G.edgeFinset, ((-X (dst e)) + X (dir e)) from
-      Finset.prod_congr rfl hsub]
-    rw [Finset.prod_add]
-    refine Finset.sum_congr rfl fun H hH => ?_
-    have hHsub : H ⊆ G.edgeFinset := Finset.mem_powerset.mp hH
-    -- ∏ e ∈ H, (-X (dst e)) = (-1)^H.card * ∏ e ∈ H, X (dst e)
-    have hneg : (∏ e ∈ H, (-X (dst e) : MvPolynomial V ℚ)) =
-        (-1 : ℚ) ^ H.card • ∏ e ∈ H, X (dst e) := by
-      have : ∀ e ∈ H, (-X (dst e) : MvPolynomial V ℚ) = (-1 : ℚ) • X (dst e) := fun _ _ => by
-        simp
-      rw [Finset.prod_congr rfl this, Finset.prod_smul, Finset.prod_const]
-    have hprod_X : ∀ (S : Finset (Sym2 V)) (g : Sym2 V → V),
-        (∏ e ∈ S, (X (g e) : MvPolynomial V ℚ)) =
-        monomial (Finsupp.equivFunOnFinite.symm fun v => (S.filter fun e => g e = v).card) 1 := by
-      intro S g
-      induction S using Finset.induction_on with
-      | empty =>
-        have : (Finsupp.equivFunOnFinite.symm (fun _ : V => (0 : ℕ))) = 0 := by
-          ext v; simp
-        simp [this]
-      | @insert e S he ih =>
-        rw [Finset.prod_insert he, ih, X, monomial_mul_monomial, one_mul]
-        apply congrArg (fun m => monomial m (1 : ℚ))
-        ext v
-        simp only [Finsupp.add_apply, Finsupp.single_apply,
-          Finsupp.equivFunOnFinite_symm_apply_apply]
-        by_cases hv : g e = v
-        · subst hv
-          simp only [↓reduceIte, Finset.filter_insert,
-            Finset.card_insert_of_notMem (fun h => he (Finset.mem_filter.mp h).1), add_comm]
-        · simp only [hv, ↓reduceIte, Finset.filter_insert, zero_add]
-    rw [hneg, smul_mul_assoc, hprod_X H dst, hprod_X (G.edgeFinset \ H) dir,
-      monomial_mul_monomial, one_mul]
-    congr 1
-    apply congrArg (fun m => monomial m (1 : ℚ))
-    ext v
-    simp only [Finsupp.add_apply, Finsupp.equivFunOnFinite_symm_apply_apply, add_comm]
   -- Total degree of P is ≤ ∑ v, outdeg v = G.edgeFinset.card.
   have hsum_outdeg : ∑ v : V, outdeg v = G.edgeFinset.card := by
     have : ∀ e ∈ G.edgeFinset, 1 = ∑ v : V, if dir e = v then 1 else 0 := fun e _ => by simp
@@ -2298,7 +2312,7 @@ private lemma alon_tarsi_bipartite {V : Type*} [Fintype V] [DecidableEq V]
     exact hdeg_prod G.edgeFinset
   -- Coefficient of ∏ v, X v ^ outdeg v in P is ≥ 1 (hence ≠ 0)!
   have hcoeff_ne : P.coeff (Finsupp.equivFunOnFinite.symm outdeg) ≠ 0 := by
-    rw [hP_expand, coeff_sum]
+    rw [show P = _ from graphPolynomial_expand G dir dst, coeff_sum]
     -- Every H ∈ G.edgeFinset.powerset with matching exponent is Eulerian (indeg_H = outdeg_H),
     -- hence has EVEN cardinality (since G is bipartite!), so (-1)^H.card = +1!
     have hterm_nonneg : ∀ H ∈ G.edgeFinset.powerset,
@@ -2307,7 +2321,7 @@ private lemma alon_tarsi_bipartite {V : Type*} [Fintype V] [DecidableEq V]
                     (H.filter fun e => dst e = v).card)) (1 : ℚ)).coeff
           (Finsupp.equivFunOnFinite.symm outdeg)) := by
       intro H hH
-      rw [coeff_smul, coeff_monomial]
+      rw [AddMonoidAlgebra.coeff_smul_apply, coeff_monomial]
       split_ifs with heq
       · have hHsub : H ⊆ G.edgeFinset := Finset.mem_powerset.mp hH
         have heuler : ∀ v : V,
@@ -2390,7 +2404,7 @@ private lemma alon_tarsi_bipartite {V : Type*} [Fintype V] [DecidableEq V]
                     ((∅ : Finset (Sym2 V)).filter fun e => dst e = v).card)) =
           Finsupp.equivFunOnFinite.symm outdeg := by
         ext v; simp [outdeg]
-      rw [harg, coeff_smul, coeff_monomial, ite_eq_left rfl]
+      rw [harg, AddMonoidAlgebra.coeff_smul_apply, coeff_monomial, ite_eq_left rfl]
       simp
     have hpos : (0 : ℚ) < ∑ H ∈ G.edgeFinset.powerset,
         ((-1 : ℚ) ^ H.card • monomial (Finsupp.equivFunOnFinite.symm

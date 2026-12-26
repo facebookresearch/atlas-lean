@@ -55,26 +55,26 @@ private abbrev X := AddCircle (2 * Real.pi)
 private local instance : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
 private abbrev A := C(X, ℂ)
 private abbrev μ := haarAddCircle (T := 2 * Real.pi)
-private abbrev χ (n : ℤ) : A := fourier n
+private abbrev χ (n : ℤ) : A := AddCircle.fourier n
 
 private lemma cint {E : Type*} [NormedAddCommGroup E] {f : X → E} (h : Continuous f) :
     Integrable f μ := h.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 private def coeff (n : ℤ) : A →ₗ[ℂ] ℂ where
-  toFun f := fourierCoeff f n
-  map_add' f g := congrFun (fourierCoeff.add (cint f.continuous) (cint g.continuous)) n
-  map_smul' c f := fourierCoeff.const_smul (⇑f) c n
+  toFun f := AddCircle.fourierCoeff f n
+  map_add' f g := congrFun (AddCircle.fourierCoeff_add (cint f.continuous) (cint g.continuous)) n
+  map_smul' c f := AddCircle.fourierCoeff_const_smul (⇑f) c n
 
 private lemma coeff_char (n m : ℤ) : coeff n (χ m) = if n = m then 1 else 0 := by
-  simp [coeff, χ, fourierCoeff_fourier, Pi.single_apply]
+  simp [coeff, χ, AddCircle.fourierCoeff_fourier, Pi.single_apply]
 
 private lemma coeff_shift (n m : ℤ) (F : A) : coeff n (F * χ m) = coeff (n - m) F := by
   simpa [coeff, χ, mul_comm, sub_eq_add_neg] using fourierCoeff_modulate F (-m) n
 
 private lemma coeff_mean (F : A) : coeff 0 F = ∫ x, F x ∂μ := by
-  simp [coeff, fourierCoeff]
+  simp [coeff, AddCircle.fourierCoeff]
 
-private lemma char_zero : χ 0 = 1 := ContinuousMap.ext fun _ => fourier_zero
+private lemma char_zero : χ 0 = 1 := ContinuousMap.ext fun _ => AddCircle.fourier_zero
 
 private def cut (b : ℤ) : Submodule ℂ A := ⨅ (n : ℤ) (_ : b < n), (coeff n).ker
 
@@ -137,7 +137,7 @@ private lemma exists_majorant (f : A) {d : ℝ} (hd : 0 < d) :
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hu
   let w : ℝ := ((N : ℝ) + 1)⁻¹
   let p : A := (w : ℂ) • ∑ k ∈ range (N + 1), ∑ n ∈ Icc (-(k : ℤ)) k,
-    foldChar (fourierCoeff u n) n
+    foldChar (AddCircle.fourierCoeff u n) n
   have hp : p ∈ multiplier := multiplier.toSubmodule.smul_mem _ <| multiplier.sum_mem fun _ _ =>
     multiplier.sum_mem fun n _ => fold_mem _ n
   have hpre (x : X) : (p x).re = (cesaroFourierMean (⇑u) N x).re := by
@@ -244,13 +244,14 @@ private lemma poly_cut {ι : Type*} (s : Finset ι) (m : ι → ℤ) (b : ℤ)
 private lemma poly_bound {ι : Type*} (s : Finset ι) (m : ι → ℤ) (x : X) :
     ‖poly s m x‖ ≤ s.card := by
   rw [poly, ContinuousMap.sum_apply]
-  simpa [χ, fourier_apply, Circle.norm_coe] using norm_sum_le (s := s) (f := fun i => χ (m i) x)
+  simpa [χ, AddCircle.fourier_apply, Circle.norm_coe] using
+    norm_sum_le (s := s) (f := fun i => χ (m i) x)
 
 private lemma pairing {ι : Type*} (s : Finset ι) (m : ι → ℤ) (F : A) :
     test s m F = ∫ x, (conj (poly s m x) * F x).re ∂μ := by
   have hc : ∀ i : ι, coeff (m i) F = ∫ x, conj (χ (m i) x) * F x ∂μ := by
     intro i
-    simp [coeff, fourierCoeff, χ, smul_eq_mul]
+    simp [coeff, AddCircle.fourierCoeff, χ, smul_eq_mul]
   unfold test
   simp_rw [hc]
   rw [← integral_finsetSum s (fun i _ => cint (by fun_prop))]
@@ -466,8 +467,8 @@ private lemma lower_finset (s : Finset ℤ) :
 private lemma cos_character (m : ℕ) (x : ℝ) :
     χ (m : ℤ) (x : X) + χ (-(m : ℤ)) (x : X) = ↑(2 * Real.cos ((m : ℝ) * x)) := by
   have he : χ (m : ℤ) (x : X) = Complex.exp (↑((m : ℝ) * x) * I) := by
-    rw [χ, fourier_coe_apply]; congr 1; push_cast; field_simp [Real.pi_ne_zero]
-  have hn : χ (-(m : ℤ)) (x : X) = conj (χ m (x : X)) := fourier_neg
+    rw [χ, AddCircle.fourier_coe_apply]; congr 1; push_cast; field_simp [Real.pi_ne_zero]
+  have hn : χ (-(m : ℤ)) (x : X) = conj (χ m (x : X)) := AddCircle.fourier_neg
   rw [hn, he, Complex.exp_mul_I]
   generalize ((m : ℝ) * x) = θ
   rw [← Complex.ofReal_cos, ← Complex.ofReal_sin]
@@ -498,7 +499,7 @@ private lemma signed_bound (k : ℕ) (n : Fin k → ℕ) (hp : ∀ i, 0 < n i) (
       simp only [poly, sum_union hd, id_eq]
       rw [sum_image hv.injOn, sum_image hw.injOn, ← sum_add_distrib, Finset.mul_sum]
       push_cast
-      rw [ContinuousMap.sum_apply]
+      rw [Finset.sum_apply]
       apply sum_congr rfl; intro i _
       simpa [v, Complex.ofReal_mul] using cos_character (n i) x
     rw [ha, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]

@@ -25,12 +25,14 @@ example {g : S → ℂ} (hg : Integrable g m) : lpNorm ((0 : S → ℂ) ⋆[mul 
     (integrable_convolution_circle_bound (integrable_zero S ℂ m) hg).2.2
 
 -- Negative-frequency modulation of the convolution of two constants.
-example (x : S) : fourier (-1) x * ((1 : S → ℂ) ⋆[mul ℂ ℂ, m] 1) x =
-    ((fun y : S ↦ fourier (-1) y) ⋆[mul ℂ ℂ, m] fun y : S ↦ fourier (-1) y) x := by
+example (x : S) : AddCircle.fourier (-1) x * ((1 : S → ℂ) ⋆[mul ℂ ℂ, m] 1) x =
+    ((fun y : S ↦ AddCircle.fourier (-1) y) ⋆[mul ℂ ℂ, m]
+      fun y : S ↦ AddCircle.fourier (-1) y) x := by
   simpa only [Pi.one_apply, mul_one] using
     congrFun (fourier_mul_convolution (1 : S → ℂ) 1 (-1)) x
 
 -- At zero frequency, the convolution of two nonzero constants has their product as coefficient.
-example : fourierCoeff ((fun _ : S ↦ (2 : ℂ)) ⋆[mul ℂ ℂ, m] (fun _ ↦ (3 : ℂ))) 0 = 6 := by
+example : AddCircle.fourierCoeff
+    ((fun _ : S ↦ (2 : ℂ)) ⋆[mul ℂ ℂ, m] (fun _ ↦ (3 : ℂ))) 0 = 6 := by
   rw [fourierCoeff_convolution (integrable_const _) (integrable_const _)]
-  simp [fourierCoeff_const]; norm_num
+  simp [AddCircle.fourierCoeff_const]; norm_num

@@ -113,7 +113,7 @@ lemma extPresentationCokernelIso_π_hom (hS : S.ShortExact) (Y : C)
     [Projective S.X₂] :
     cokernel.π (hS.extPresentationSequence Y).f ≫
       (hS.extPresentationCokernelIso Y).hom = (hS.extPresentationSequence Y).g := by
-  letI := hS.extPresentationSequence_epi Y
+  let _ := hS.extPresentationSequence_epi Y
   exact IsColimit.comp_coconePointUniqueUpToIso_hom
     (cokernelIsCokernel (hS.extPresentationSequence Y).f)
     (hS.extPresentationSequence_exact Y).gIsCokernel WalkingParallelPair.one
@@ -231,7 +231,7 @@ def extPresentationCokernelMap (hS : S.ShortExact) (hS' : S'.ShortExact)
       cokernel (hS'.extPresentationSequence Y').f :=
   cokernel.map _ _ (hS.extPresentationMap hS' φ b).τ₁
     (hS.extPresentationMap hS' φ b).τ₂
-    (hS.extPresentationMap hS' φ b).comm₁₂.symm
+    (hS.extPresentationMap hS' φ b).comm₁₂
 
 /-- The cokernel comparison is simultaneously natural in the presentation and target. -/
 lemma extPresentationCokernelIso_naturality (hS : S.ShortExact) (hS' : S'.ShortExact)
@@ -241,10 +241,10 @@ lemma extPresentationCokernelIso_naturality (hS : S.ShortExact) (hS' : S'.ShortE
       (hS.extPresentationCokernelIso Y).hom ≫ (hS.extPresentationMap hS' φ b).τ₃ := by
   rw [extPresentationCokernelIso_hom, extPresentationCokernelIso_hom]
   exact cokernel.map_desc _ _ _ _ _ _
-    (hS.extPresentationMap hS' φ b).τ₁ (hS.extPresentationMap hS' φ b).τ₂
-    (hS.extPresentationMap hS' φ b).τ₃
-    (hS.extPresentationMap hS' φ b).comm₁₂.symm
-    (hS.extPresentationMap hS' φ b).comm₂₃.symm
+    (hS.extPresentationMap hS' φ b).τ₃ (hS.extPresentationMap hS' φ b).τ₂
+    (hS.extPresentationMap hS' φ b).τ₁
+    (hS.extPresentationMap hS' φ b).comm₂₃
+    (hS.extPresentationMap hS' φ b).comm₁₂
 
 end NativeExt
 
@@ -266,6 +266,7 @@ lemma homPresentationArrow_apply (S : ShortComplex C) (Y : C)
 def homPresentationCokernelMap (φ : S' ⟶ S) {Y Y' : C} (b : Y ⟶ Y') :
     cokernel (homPresentationArrow S Y) ⟶ cokernel (homPresentationArrow S' Y') :=
   cokernel.map _ _ (liftedHomMap φ.τ₂ b) (liftedHomMap φ.τ₁ b) (by
+    symm
     apply AddCommGrpCat.ext
     intro k
     change ULift.up ((φ.τ₁ ≫ (S.f ≫ k.down)) ≫ b) =
@@ -308,7 +309,7 @@ lemma homPresentationCokernelIso_π_hom (hS : S.ShortExact) (Y : C)
     letI := HasExt.standard C
     cokernel.π (homPresentationArrow S Y) ≫ (hS.homPresentationCokernelIso Y).hom =
       (homExtZeroIso S.X₁ Y).hom ≫ (hS.extPresentationSequence Y).g := by
-  letI := HasExt.standard C
+  let _ := HasExt.standard C
   let T : ShortComplex AddCommGrpCat.{max u v} := hS.extPresentationSequence Y
   let f : liftedHom S.X₂ Y ⟶ liftedHom S.X₁ Y := homPresentationArrow S Y
   let a : liftedHom S.X₂ Y ≅ T.X₁ := homExtZeroIso S.X₂ Y
@@ -340,7 +341,7 @@ lemma homPresentationCokernelIso_apply (hS : S.ShortExact) (Y : C)
     (hS.homPresentationCokernelIso Y).hom
       (cokernel.π (homPresentationArrow S Y) (ULift.up k)) =
         hS.extClass.comp (Ext.mk₀ k) (add_zero 1) := by
-  letI := HasExt.standard C
+  let _ := HasExt.standard C
   exact ConcreteCategory.congr_hom (hS.homPresentationCokernelIso_π_hom Y) (ULift.up k)
 
 /-- The inverse comparison represents the same extension class in the Hom cokernel. -/
@@ -350,7 +351,7 @@ lemma homPresentationCokernelIso_inv_extClass_comp_mk₀ (hS : S.ShortExact) (Y 
     (hS.homPresentationCokernelIso Y).inv
       (hS.extClass.comp (Ext.mk₀ k) (add_zero 1)) =
         cokernel.π (homPresentationArrow S Y) (ULift.up k) := by
-  letI := HasExt.standard C
+  let _ := HasExt.standard C
   rw [← hS.homPresentationCokernelIso_apply Y k]
   exact ConcreteCategory.congr_hom (hS.homPresentationCokernelIso Y).hom_inv_id _
 
@@ -361,7 +362,7 @@ lemma homPresentationCokernelIso_naturality (hS : S.ShortExact) (hS' : S'.ShortE
     homPresentationCokernelMap φ b ≫ (hS'.homPresentationCokernelIso Y').hom =
       (hS.homPresentationCokernelIso Y).hom ≫
         ((extFunctor 1).map φ.τ₃.op).app Y ≫ (extFunctorObj S'.X₃ 1).map b := by
-  letI := HasExt.standard C
+  let _ := HasExt.standard C
   let T : ShortComplex AddCommGrpCat.{max u v} := hS.extPresentationSequence Y
   let T' : ShortComplex AddCommGrpCat.{max u v} := hS'.extPresentationSequence Y'
   let m : T ⟶ T' := hS.extPresentationMap hS' φ b

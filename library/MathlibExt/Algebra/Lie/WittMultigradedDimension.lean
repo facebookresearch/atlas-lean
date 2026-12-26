@@ -738,13 +738,13 @@ private theorem wittAssocLyndonFamily_linearIndependent (K : Type) [Field K] {r 
     have hjmem : j ∈ s := by simp [s, hj]
     exact (not_le_of_gt hjm) (Finset.min'_le s j hjmem)
   let coord : FreeAlgebra K (Fin r) →ₗ[K] K :=
-    (Finsupp.lapply (R := K) (FreeMonoid.ofList m.1.1)).comp
+    (FunLike.evalLinearMap K (FreeMonoid (Fin r) →₀ K) (FreeMonoid.ofList m.1.1)).comp
       (FreeAlgebra.basisFreeMonoid K (Fin r)).repr.toLinearMap
   have hcoord :
       (∑ j, g j * (FreeAlgebra.basisFreeMonoid K (Fin r)).repr
         (wittAssocLift K (wittLyndonFamily K degree j)) (FreeMonoid.ofList m.1.1)) = 0 := by
     have h := congrArg coord hsum
-    simpa [coord] using h
+    simpa [coord, FunLike.evalLinearMap_apply] using h
   have hsum_single :
       (∑ j, g j * (FreeAlgebra.basisFreeMonoid K (Fin r)).repr
         (wittAssocLift K (wittLyndonFamily K degree j)) (FreeMonoid.ofList m.1.1)) = g m := by

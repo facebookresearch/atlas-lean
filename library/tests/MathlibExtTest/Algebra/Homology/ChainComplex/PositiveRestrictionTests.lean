@@ -44,7 +44,6 @@ private lemma comparison_class :
     Category.assoc, HomologicalComplex.homologyπ_singleObjHomologySelfIso_hom,
     HomologicalComplex.singleObjCyclesSelfIso_hom, ← Category.assoc,
     ChainComplex.positiveRestrictionCyclesIso_i K outgoing_zero 0]
-  rfl
 
 private lemma cycle_value : eX.hom.hom (T.iCycles 0 (cyclePoint)) = (1 : ℤ) := by
   have h := ConcreteCategory.congr_hom (ChainComplex.cycles₀Iso T).inv_hom_id (eX.inv.hom (1 : ℤ))

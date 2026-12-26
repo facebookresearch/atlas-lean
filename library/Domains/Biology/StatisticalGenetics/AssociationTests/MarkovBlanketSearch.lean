@@ -61,6 +61,7 @@ private theorem forward_stops (O : CIOracle n) (T : Fin n)
     omega
   | succ fuel ih =>
     rw [forward]
+    dsimp only
     split
     · rename_i hnone
       refine ⟨hT, ?_⟩

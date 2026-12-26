@@ -80,7 +80,9 @@ private theorem isUnit_of_rank_eq_card {n : Type*} [Fintype n] [DecidableEq n]
     {S : Matrix n n ℝ} (h : S.rank = Fintype.card n) : IsUnit S := by
   rw [← mulVec_surjective_iff_isUnit]
   have hr : LinearMap.range S.mulVecLin = ⊤ :=
-    Submodule.eq_top_of_finrank_eq (by rw [Module.finrank_fintype_fun_eq_card]; exact h)
+    Submodule.eq_top_of_finrank_eq (by
+      rw [Matrix.finrank_range_mulVecLin, Module.finrank_fintype_fun_eq_card]
+      exact h)
   exact LinearMap.range_eq_top.mp hr
 
 /-- The full-rank designs: `X : Matrix m k ℝ` with invertible Gram matrix `Xᵀ X`, i.e. of full

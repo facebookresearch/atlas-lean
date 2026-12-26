@@ -182,6 +182,11 @@ theorem weights_map_apply [Fintype X] [DecidableEq Y] (q : StdSimplex R X)
   rw [weights_map, Finsupp.mapDomain_fintype, Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply]
   rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro i _
+  by_cases h : f i = j
+  · simp [h]
+  · simp [h, Ne.symm h]
 
 /-- Injective coordinate maps give injective simplex maps. -/
 theorem map_injective {f : X → Y} (hf : Function.Injective f) :

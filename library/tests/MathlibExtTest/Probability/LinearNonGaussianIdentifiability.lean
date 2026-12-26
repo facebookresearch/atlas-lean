@@ -29,7 +29,6 @@ private lemma coin_zero : coin.real {0} = 1 / 2 := by
   classical
   norm_num [coin, bernoulliMeasure_real_apply _ (measurableSet_singleton _),
     unitInterval.toNNReal]
-  rfl
 
 private lemma nonconstant {Z : ℝ × ℝ → ℝ} (hZ : (coin.prod coin).map Z = coin) (c : ℝ) :
     ¬ Z =ᵐ[coin.prod coin] fun _ => c := by

@@ -182,7 +182,7 @@ theorem mem_openTopSkeleton_edgeSet_iff (S : Finset Cell)
     e ∈ (openTopSkeleton S).edgeSet ↔
       Sym2.map Subtype.val e ∈ regEdges S \ topEdges S := by
   induction e with
-  | h a b => rfl
+  | mk a b => rfl
 
 /-- The edges of `openTopSkeleton S` are the edges of `S` other than top edges. -/
 noncomputable def openTopEdgeEquiv (S : Finset Cell) :

@@ -454,8 +454,8 @@ theorem tendstoInDistribution_sum_bootstrapRow (x : ℕ → ℝ) {v : ℝ≥0}
         (fun n => (hm n).aemeasurable.congr (ae_of_all _ fun ω => by simp [Finset.sum_apply]))
         aemeasurable_const
     refine ⟨fun n => (hm n).aemeasurable, measurable_id.aemeasurable, ?_⟩
-    have heq : (⟨(gaussianReal 0 0).map id, inferInstance⟩ : ProbabilityMeasure ℝ) =
-        ⟨(bootstrapMeasure x).map (fun _ => (0 : ℝ)), inferInstance⟩ := by
+    have heq : ((gaussianReal 0 0).map id).toProbabilityMeasure =
+        ((bootstrapMeasure x).map (fun _ => (0 : ℝ))).toProbabilityMeasure := by
       apply Subtype.ext
       simp [Measure.map_const]
     rw [heq]

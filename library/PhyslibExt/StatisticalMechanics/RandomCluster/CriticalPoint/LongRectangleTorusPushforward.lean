@@ -439,9 +439,7 @@ lemma torusPlanarPullback_translate
         (Sym2.map (fun x => x + t) e))
   rw [Sym2.map_map]
   congr 1
-  apply Sym2.map_congr
-  intro z _hz
-  exact (torusReduceSite_add L z t).symm
+  exact Sym2.map_congr rfl fun z _ => (torusReduceSite_add L z t).symm
 
 lemma torusAmbientFKWeight_translate
     (L : ℕ) [Fact (2 < L)] (t : Site 2)

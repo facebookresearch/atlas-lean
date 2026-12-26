@@ -248,7 +248,7 @@ private theorem aeval_mem_weilRelIdeal_eq_zero (x : H → ι → T)
     ∀ r ∈ weilRelIdeal β H, aeval (fun p : H × ι => x p.1 p.2) r = 0 := by
   intro r hr
   have hle : weilRelIdeal β H ≤
-      RingHom.ker (aeval (R := A) (fun p : H × ι => x p.1 p.2)) := by
+      RingHom.ker (aeval (R := A) (fun p : H × ι => x p.1 p.2)).toRingHom := by
     rw [weilRelIdeal, Ideal.span_le]
     intro r hr
     exact (forall_aeval_weilRels_eq_zero_iff β x).2 hx r hr

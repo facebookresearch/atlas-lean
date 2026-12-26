@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStr
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiPropagationPrinciple
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.NumberTheory.Digits.BasePhiLucasPowers
+import Mathlib.Data.Int.ModEq
 
 /-!
 # The codes of the negative parts of base phi expansions

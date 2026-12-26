@@ -104,7 +104,7 @@ private theorem isTotallyUnimodular_arcIncidenceMatrix {V A : Type*} [Fintype V]
 private theorem eq_or_eq_or_eq_of_mem_sym2 {α : Type*} {z : Sym2 α} {a b c : α} (ha : a ∈ z)
     (hb : b ∈ z) (hc : c ∈ z) : a = b ∨ a = c ∨ b = c := by
   induction z using Sym2.ind with
-  | h x y =>
+  | mk x y =>
     rw [Sym2.mem_iff] at ha hb hc
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;> simp
 
@@ -189,7 +189,8 @@ private theorem not_isTotallyUnimodular_of_odd_closed_walk {W : Type*} [Finite W
       exact sub_eq_zero.mpr hxy
     exact sub_eq_zero.mp (hker _ hxy')
   have hrank : N.rank = Fintype.card W := by
-    rw [Matrix.rank, LinearMap.finrank_range_of_inj hinj, Module.finrank_fintype_fun_eq_card]
+    rw [← N.finrank_range_mulVecLin, LinearMap.finrank_range_of_inj hinj,
+      Module.finrank_fintype_fun_eq_card]
   obtain ⟨r, c, hdet⟩ := exists_isUnit_det_submatrix_of_rank_eq N hrank
   have hc : Function.Bijective c :=
     (Fintype.bijective_iff_injective_and_card c).mpr ⟨c.injective, by simp⟩

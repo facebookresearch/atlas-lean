@@ -86,13 +86,13 @@ example (i j : Fin 2) : Function.IsFixedPt (replicatorMap B) (profileVec (e i, e
   · intro k hk
     have : k = i := by
       by_contra h
-      simp [e, profileVec, Finsupp.single_apply, Ne.symm h] at hk
+      simp [e, profileVec, Finsupp.single_apply, h] at hk
     subst this
     simp [e, profileVec, Matrix.mulVec, dotProduct, Finsupp.single_apply]
   · intro l hl
     have : l = j := by
       by_contra h
-      simp [e, profileVec, Finsupp.single_apply, Ne.symm h] at hl
+      simp [e, profileVec, Finsupp.single_apply, h] at hl
     subst this
     simp [e, profileVec, Matrix.vecMul, dotProduct, Finsupp.single_apply]
 

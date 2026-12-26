@@ -455,7 +455,7 @@ private theorem eLpNorm'_one_lt_top_iff (x : X) (a : A) :
       eLpNorm' (fun z : ℝ × X ↦ z.1) 1 (κ.law x a) := by
     rw [eLpNorm_eq_eLpNorm' one_ne_zero ENNReal.one_ne_top measurable_fst.aestronglyMeasurable,
       ENNReal.toReal_one]
-  rw [← memLp_one_iff_integrable, memLp_iff, he]
+  rw [← memLp_one_iff_integrable, memLp_iff_eLpNorm_of_ne_zero one_ne_zero, he]
 
 theorem integrable_fst_of_rewardMoment_one_lt_top (h : κ.rewardMoment 1 < ∞) (x : X) (a : A) :
     Integrable (fun z : ℝ × X ↦ z.1) (κ.law x a) :=

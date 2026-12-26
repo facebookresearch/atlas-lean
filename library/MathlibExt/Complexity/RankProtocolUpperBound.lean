@@ -31,7 +31,7 @@ theorem communication_le_rank_add_one {X Y : Type*} [Fintype Y] (f : X → Y →
   let M := commMatrix ℝ f
   let :=  Module.Finite.span_of_finite ℝ (Set.finite_range M.col)
   have ex := Submodule.exists_fun_fin_finrank_span_eq ℝ (Set.range M.col)
-  rw [← M.rank_eq_finrank_span_cols] at ex
+  rw [M.finrank_span_range_col] at ex
   obtain ⟨basis,hb,span,_⟩ := ex
   choose col hc using hb
   let msg (x : X) (i : Fin M.rank) := f x (col i)

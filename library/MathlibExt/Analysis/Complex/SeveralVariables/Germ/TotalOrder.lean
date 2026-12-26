@@ -91,19 +91,19 @@ private theorem taylorHomogeneousPart_eq_zero_iff {F : (Fin n → ℂ) → ℂ} 
     simp only [taylorHomogeneousPart, MvPolynomial.coeff_smul, MvPolynomial.coeff_sum,
       MvPolynomial.coeff_monomial, smul_eq_mul, AddMonoidAlgebra.coeff_zero] at hc
     have hsum : ∀ j : Fin k → Fin n,
-        (if exponentOf j = exponentOf j0 then
+        (if exponentOf j0 = exponentOf j then
           iteratedFDeriv ℂ k F 0 (fun t => Pi.single (j t) 1) else 0) =
-        if exponentOf j = exponentOf j0 then
+        if exponentOf j0 = exponentOf j then
           iteratedFDeriv ℂ k F 0 (fun t => Pi.single (j0 t) 1) else 0 := by
       intro j
       split_ifs with hj
-      · obtain ⟨σ, rfl⟩ := exists_perm_of_exponentOf_eq hj
+      · obtain ⟨σ, rfl⟩ := exists_perm_of_exponentOf_eq hj.symm
         exact hF (fun t => Pi.single (j0 t) 1) σ
       · rfl
     rw [Finset.sum_congr rfl fun j _ => hsum j, Finset.sum_ite, Finset.sum_const_zero, add_zero,
       Finset.sum_const, nsmul_eq_mul] at hc
     have hcard : ((Finset.univ.filter fun j : Fin k → Fin n =>
-        exponentOf j = exponentOf j0).card : ℂ) ≠ 0 := by
+        exponentOf j0 = exponentOf j).card : ℂ) ≠ 0 := by
       exact_mod_cast (Finset.card_pos.2 ⟨j0, by simp⟩).ne'
     have hk : ((k)! : ℂ)⁻¹ ≠ 0 := inv_ne_zero (by exact_mod_cast (Nat.factorial_pos k).ne')
     simpa [hk, hcard] using hc

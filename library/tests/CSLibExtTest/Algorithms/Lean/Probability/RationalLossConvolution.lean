@@ -28,9 +28,6 @@ private theorem test_finsupp_sum_bridge (f : ℕ →₀ ℚ) (g : ℕ → ℚ �
 private theorem test_single_apply_eq (a b n : ℕ) (v : ℚ) :
     Finsupp.single (a + b) v n = if n = a + b then v else 0 := by
   rw [Finsupp.single_apply]
-  by_cases h : a + b = n
-  · rw [ite_eq_left h, ite_eq_left h.symm]
-  · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
 
 private theorem test_single_sum_id (c : ℕ) (v : ℚ) :
     (Finsupp.single c v).sum (fun _ q => q) = v :=

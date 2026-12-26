@@ -428,7 +428,7 @@ theorem exists_cycle_forall_not_isControlSet :
       intro x h
       rw [iterate_succ_apply', hF0, hF1]
       exact (ih x h).symm
-  refine ⟨F, ![true, false], mk_mem_periodicPts two_pos ?_, fun h => ?_, ?_⟩
+  refine ⟨F, ![true, false], mk_mem_periodicPts (by decide : 0 < (2 : ℕ)) ?_, fun h => ?_, ?_⟩
   · funext i
     fin_cases i <;> rfl
   · have h0 := congrFun h 0

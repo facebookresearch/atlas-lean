@@ -44,7 +44,7 @@ private def pts : I → W.Point :=
 
 private lemma plus (j : I) : pts j + pt 0 = pts (j + 1) := by
   fin_cases j <;>
-    norm_num [pts, pt, Point.add_def, Point.add, slope, negY, addX, addY, negAddY, W, a,
+    norm_num [pts, pt, Point.add_def, Point.add, Affine.slope, negY, addX, addY, negAddY, W, a,
       b]
 
 private lemma powers (n : ℕ) : n • pt 0 = pts (Fin.ofNat 5 n) := by

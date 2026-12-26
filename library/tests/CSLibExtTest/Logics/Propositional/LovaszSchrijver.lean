@@ -133,12 +133,14 @@ private theorem quadratic_size :
     ext m
     simp only [mem_support_iff, hcoeff, coeff_X_pow, coeff_X,
       Finset.mem_insert, Finset.mem_singleton]
-    rw [show (m = Finsupp.single original 2) ↔ _ from eq_comm,
-      show (m = Finsupp.single original 1) ↔ _ from eq_comm]
-    by_cases h₂ : Finsupp.single original 2 = m
-    · have h₁ : Finsupp.single original 1 ≠ m := fun h => hd (h₂.trans h.symm)
-      simp [h₂, h₁]
-    · by_cases h₁ : Finsupp.single original 1 = m <;> simp [h₂, h₁]
+    by_cases h₂ : m = Finsupp.single original 2
+    · have h₁ : m ≠ Finsupp.single original 1 := fun h => hd (h₂.symm.trans h)
+      rw [if_pos h₂, if_neg h₁, sub_zero]
+      simp [h₂]
+    · by_cases h₁ : m = Finsupp.single original 1
+      · rw [if_neg h₂, if_pos h₁, zero_sub]
+        simp [h₁]
+      · simp [h₂, h₁]
   simp [Proof.polynomialSize, hs, hd, Finsupp.sum_single_index]
 
 example : Proof.polynomialSize (X original ^ 2 - X original : Polynomial Unit) = 5 :=

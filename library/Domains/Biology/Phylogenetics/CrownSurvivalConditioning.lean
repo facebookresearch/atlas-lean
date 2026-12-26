@@ -538,8 +538,8 @@ private lemma noiseLaw_eq [MeasurableSpace Regime] (ν : Measure Regime) :
     noiseLaw ν = Measure.infinitePi fun _ : ℕ => vertexLaw ν := rfl
 
 private lemma measurableSet_pi_finset {X : Type*} [MeasurableSpace X] (s : Finset ℕ)
-    {t : ℕ → Set X} (ht : ∀ i, MeasurableSet (t i)) : MeasurableSet (Set.pi (s : Set ℕ) t) :=
-  MeasurableSet.pi s.countable_toSet fun i _ => ht i
+    {t : ℕ → Set X} (ht : ∀ i ∈ s, MeasurableSet (t i)) : MeasurableSet (Set.pi (s : Set ℕ) t) :=
+  MeasurableSet.pi s.countable_toSet ht
 
 /-- Reading the noise along an injective reindexing preserves its law. -/
 private lemma measurePreserving_reindex [MeasurableSpace Regime] (ν : Measure Regime)
@@ -570,9 +570,9 @@ private lemma measurePreserving_reindex [MeasurableSpace Regime] (ν : Measure R
       refine forall₂_congr fun n _ => ?_
       by_cases h : g n = m <;> simp [h]
     rw [this]
-    refine MeasurableSet.biInter s.countable_toSet fun n _ => ?_
+    refine MeasurableSet.biInter s.countable_toSet fun n hn => ?_
     by_cases h : g n = m
-    · simp only [h, ↓reduceIte]; exact ht n
+    · simp only [h, ↓reduceIte]; exact ht n hn
     · simp only [h, ↓reduceIte]; exact MeasurableSet.univ
   rw [hpre, Measure.infinitePi_pi _ (fun m _ => ht'm m),
     Finset.prod_image (fun x _ y _ h => hg h)]
@@ -617,8 +617,16 @@ private lemma measurePreserving_assemble [MeasurableSpace Regime] (ν : Measure 
       · rw [assemble_zero]; simpa [hn] using h0
       · rw [assemble_sub_one]; exact hl k hn
       · rw [assemble_sub_two]; exact hr k hn
+  have htL : ∀ k ∈ sL, MeasurableSet (t (sub 1 k)) := by
+    intro k hk
+    rw [hsL, Finset.mem_preimage] at hk
+    exact ht _ hk
+  have htR : ∀ k ∈ sR, MeasurableSet (t (sub 2 k)) := by
+    intro k hk
+    rw [hsR, Finset.mem_preimage] at hk
+    exact ht _ hk
   rw [hpre, Measure.prod_prod, Measure.prod_prod,
-    Measure.infinitePi_pi _ (fun k _ => ht _), Measure.infinitePi_pi _ (fun k _ => ht _)]
+    Measure.infinitePi_pi _ htL, Measure.infinitePi_pi _ htR]
   have e0 : (vertexLaw ν) (if 0 ∈ s then t 0 else Set.univ) =
       ∏ n ∈ s, (if n = 0 then vertexLaw ν (t n) else 1) := by
     rw [Finset.prod_ite_eq']; split_ifs <;> simp

@@ -354,7 +354,7 @@ private lemma integral_mul_martingale_increment {Ω : Type*} {m0 : MeasurableSpa
   have key : ∫ w, φ w * M y w ∂P = ∫ w, φ w * M x w ∂P := by
     have h1 : P[(fun w => φ w * M y w) | ℱ x] =ᵐ[P] fun w => φ w * P[M y | ℱ x] w :=
       condExp_mul_of_stronglyMeasurable_left hφ hy (hM.integrable y)
-    have h2 : P[M y | ℱ x] =ᵐ[P] M x := hM.2 x y hxy
+    have h2 : P[M y | ℱ x] =ᵐ[P] M x := hM.condExp_ae_eq hxy
     calc ∫ w, φ w * M y w ∂P = ∫ w, P[(fun w => φ w * M y w) | ℱ x] w ∂P :=
           (integral_condExp (ℱ.le x)).symm
       _ = ∫ w, φ w * M x w ∂P := by
@@ -1835,7 +1835,7 @@ private lemma continuous_Ymart {Λ : ℝ} (w : Ω) : Continuous fun t => Ymart m
   exact h1.mul h2
 
 private lemma martingale_Ymart {Λ : ℝ} (hΛ : 0 < Λ) : Martingale (Ymart m Λ Z) (natF hZ) P := by
-  refine ⟨fun t => stronglyMeasurable_Ymart hZ Λ t, fun s t hst => ?_⟩
+  refine ⟨fun t => stronglyMeasurable_Ymart hZ Λ t, fun {s t} hst => ?_⟩
   exact (ae_eq_condExp_of_forall_setIntegral_eq ((natF hZ).le s) (integrable_Ymart hZ hΛ t)
     (fun A _ _ => (integrable_Ymart hZ hΛ s).integrableOn)
     (fun A hA _ => (setIntegral_Ymart hZ hΛ hst hA).symm)

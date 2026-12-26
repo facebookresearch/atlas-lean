@@ -154,7 +154,7 @@ public theorem isDeconvolutionEstimate_spec {S : Matrix (Fin G) (Fin C) ℝ}
     exact ⟨F, (hest F).2 ⟨hF, hmin⟩⟩
   · have hinj : Function.Injective S.mulVec := by
       have h := LinearMap.finrank_range_add_finrank_ker S.mulVecLin
-      rw [← Matrix.rank, hrank, Module.finrank_fin_fun] at h
+      rw [Matrix.finrank_range_mulVecLin, hrank, Module.finrank_fin_fun] at h
       have hker : LinearMap.ker S.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
       exact LinearMap.ker_eq_bot.mp hker
     have hstrict : StrictConvexOn ℝ Set.univ obj := by

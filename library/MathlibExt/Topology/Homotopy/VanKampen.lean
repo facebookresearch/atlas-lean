@@ -2264,7 +2264,7 @@ private theorem vkPhi_homotopy_invariant {X : Type*} [TopologicalSpace X]
     vkPhi F_U F_V hCompat hCover hU hV γ =
       vkPhi F_U F_V hCompat hCover hU hV γ' := by
   obtain ⟨H⟩ := hhom
-  obtain ⟨N, hN, hcell⟩ := vkLebesgue2D hU hV hCover H.toHomotopy
+  obtain ⟨N, hN, hcell⟩ := vkLebesgue2D hU hV hCover H.toHomotopy.toContinuousMap
   have e0 : H.eval (vkGrid N 0) = γ := by
     rw [vkGrid_zero, Path.Homotopy.eval_zero]
   have eN : H.eval (vkGrid N N) = γ' := by

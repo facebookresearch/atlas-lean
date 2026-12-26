@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.FieldTheory.Finite.Trace
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 import MathlibExt.FieldTheory.Finite.NormOneCount
 
 /-!

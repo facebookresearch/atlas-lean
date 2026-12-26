@@ -21,6 +21,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 import MathlibExt.NumberTheory.Recurrences.LucasRecurrenceShift
 import MathlibExt.NumberTheory.Recurrences.LucasOddMultipleDivisibility
+import Mathlib.Data.ZMod.Units
 
 /-! # Properties of the rank of appearance in Lucas sequences
 

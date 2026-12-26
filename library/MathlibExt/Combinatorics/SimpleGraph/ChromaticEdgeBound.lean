@@ -41,7 +41,7 @@ public theorem choose_two_chromaticNumber_le_ncard_edgeSet :
   have hsurj : Function.Surjective c.mapEdgeSet := by
     rintro ⟨e, he⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       have hab : (G.map c).Adj a b := by rw [htop]; exact he
       obtain ⟨_, x, y, hxy, hx, hy⟩ := hab
       refine ⟨⟨s(x, y), hxy⟩, Subtype.ext ?_⟩

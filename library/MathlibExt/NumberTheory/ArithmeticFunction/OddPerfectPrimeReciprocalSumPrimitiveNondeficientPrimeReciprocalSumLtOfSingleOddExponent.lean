@@ -140,7 +140,7 @@ private theorem truncated_abundancy_lt_two (n t r : ℕ) (hn : IsPrimitiveNondef
       · dsimp only [f]
         rw [Nat.factorization_pow, hpp.factorization]
         simp only [Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply,
-          hpr, ↓reduceIte, mul_zero]
+          hpr, Ne.symm hpr, ↓reduceIte, mul_zero]
     rw [Finset.sum_congr rfl heq]
     simp [hr]
   have hrex : 2 ≤ n.factorization r := by

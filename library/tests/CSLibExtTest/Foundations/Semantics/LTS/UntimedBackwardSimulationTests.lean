@@ -96,7 +96,9 @@ example (b : Bool → Unit → Prop) (htotal : ∀ s, ∃ u, b s u)
       (oneStep.mem_finiteTraces_iff.2 ⟨false, rfl, true, [some ()], rfl, .single _ ⟨rfl, rfl, rfl⟩⟩)
   obtain ⟨_, -, _, labels, hred, hm⟩ := stopped.mem_finiteTraces_iff.1 hB
   cases hm with
-  | refl => simp at hred
+  | refl =>
+    change ([] : List Unit) = [()] at hred
+    nomatch hred
   | stepL h _ => exact h.elim
 
 end CSLibExtTest.Foundations.Semantics.LTS.UntimedBackwardSimulation

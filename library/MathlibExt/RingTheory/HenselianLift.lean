@@ -63,7 +63,7 @@ with `R` henselian along `ker θ` and every element outside `ker θ` a unit. The
 map `ι : L → Ω` from a finite separable extension `L` of `K` lifts to a `K`-algebra map
 `ι₀ : L → R` with `θ ∘ ι₀ = ι`. -/
 theorem exists_comp_eq_of_henselianRing (θ : R →ₐ[K] Ω) (hsurj : Function.Surjective θ)
-    [HenselianRing R (RingHom.ker θ)] (hunit : ∀ y, θ y ≠ 0 → IsUnit y) (ι : L →ₐ[K] Ω) :
+    [HenselianRing R (RingHom.ker θ.toRingHom)] (hunit : ∀ y, θ y ≠ 0 → IsUnit y) (ι : L →ₐ[K] Ω) :
     ∃ ι₀ : L →ₐ[K] R, θ.comp ι₀ = ι := by
   let pb := Field.powerBasisOfFiniteOfSeparable K L
   set P := minpoly K pb.gen
@@ -71,10 +71,12 @@ theorem exists_comp_eq_of_henselianRing (θ : R →ₐ[K] Ω) (hsurj : Function.
   have hsep : P.Separable := Algebra.IsSeparable.isSeparable K pb.gen
   have hroot : aeval pb.gen P = 0 := minpoly.aeval K pb.gen
   obtain ⟨a₀, ha₀⟩ := hsurj (ι pb.gen)
-  obtain ⟨a, haroot, hamem⟩ := HenselianRing.is_henselian (I := RingHom.ker θ)
+  obtain ⟨a, haroot, hamem⟩ := HenselianRing.is_henselian (I := RingHom.ker θ.toRingHom)
     (P.map (algebraMap K R)) (hP.map _) a₀
     (by
-      rw [RingHom.mem_ker, eval_map_algebraMap, ← aeval_algHom_apply, ha₀, aeval_algHom_apply,
+      rw [RingHom.mem_ker]
+      change θ ((P.map (algebraMap K R)).eval a₀) = 0
+      rw [eval_map_algebraMap, ← aeval_algHom_apply, ha₀, aeval_algHom_apply,
         hroot, map_zero])
     (by
       refine IsUnit.map _ (hunit _ ?_)
@@ -85,6 +87,7 @@ theorem exists_comp_eq_of_henselianRing (θ : R →ₐ[K] Ω) (hsurj : Function.
     exact haroot
   have hθa : θ a = ι pb.gen := by
     rw [RingHom.mem_ker, map_sub, sub_eq_zero] at hamem
+    change θ a = θ a₀ at hamem
     rw [hamem, ha₀]
   exact ⟨pb.lift a haP, pb.algHom_ext (by rw [comp_apply, PowerBasis.lift_gen, hθa])⟩
 

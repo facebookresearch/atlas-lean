@@ -54,7 +54,7 @@ private theorem kummer_bernoulli_norm_le {p k : ℕ} [Fact (Nat.Prime p)]
       intro h
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
     have hnorm2 : padicNorm p (2 : ℚ) = 1 := (padicNorm.nat_eq_one_iff 2).2 hpdvd2
-    rw [bernoulli_one, padicNorm.div, padicNorm.neg, hnorm2]
+    rw [bernoulli_one, ← one_div, padicNorm.neg, padicNorm.div, hnorm2]
     simpa [padicNorm.one] using hpq
   · rcases Nat.even_or_odd k with heven | hodd
     · obtain ⟨d, hd⟩ := heven

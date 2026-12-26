@@ -84,7 +84,7 @@ private theorem fixed_lift {E B : Type u} [TopologicalSpace E] [TopologicalSpace
           (f.continuous.comp continuous_snd).continuousAt h) continuous_snd.continuousAt
   let K : C(I × W, B) := ⟨_, cont⟩
   let W' := TopCat.of (ULift.{u} W)
-  let a : W' ⟶ TopCat.of E := TopCat.ofHom (g.comp (ofClass Homeomorph.ulift))
+  let a : W' ⟶ TopCat.of E := TopCat.ofHom (g.comp ⟨Homeomorph.ulift, Homeomorph.ulift.continuous⟩)
   let b : W' ⊗ TopCat.I ⟶ TopCat.of B := TopCat.ofHom <| K.comp
     ⟨fun z ↦ (TopCat.I.homeomorph z.2, z.1.down),
       (TopCat.I.homeomorph.continuous.comp continuous_snd).prodMk
@@ -201,7 +201,7 @@ private theorem lift_loop_class
   induction a using Quotient.inductionOn with | h a => ?_
   let l := (toLoop j a).map ee.continuous
   have rel := (homotopicTo j (Quotient.exact ha : GenLoop.Homotopic (GenLoop.mapOfEq f h a) w)).map
-    (ofClass eb)
+    ⟨eb, eb.continuous⟩
   have hr := rel.pathCast hc hc
   refine ⟨l, ?_⟩
   convert hr using 1

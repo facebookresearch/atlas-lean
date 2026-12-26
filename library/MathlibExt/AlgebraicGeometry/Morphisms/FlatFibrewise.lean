@@ -63,15 +63,14 @@ private theorem flat_quotient_smul_of_flat {A B A' B' : Type u} [CommRing A] [Co
   have hψ : ψ = (eB.symm.toRingHom.comp φ').comp eA.toRingHom := by
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun a => ?_)
     apply eB.injective
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
-      RingEquiv.apply_symm_apply]
-    have := congrArg (fun φ => φ a) hcomm
-    simp only [RingHom.comp_apply] at this
-    simp only [Ideal.quotientMap_mk, Ideal.Quotient.mk_algebraMap, RingEquiv.coe_trans,
-      Function.comp_apply, Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk,
-      this, eB, ψ, eA]
-    rw [← Ideal.Quotient.mk_algebraMap, Ideal.quotEquivOfEq_mk,
+    change eB (ψ (Ideal.Quotient.mk J a)) =
+      eB (eB.symm (φ' (eA (Ideal.Quotient.mk J a))))
+    rw [eB.apply_symm_apply]
+    unfold ψ
+    rw [Ideal.quotientMap_mk]
+    simp only [eB, eA, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk,
       RingHom.quotientKerEquivOfSurjective_apply_mk]
+    exact (DFunLike.congr_fun hcomm a).symm
   have hψflat : ψ.Flat := by
     rw [hψ]
     exact ((RingHom.Flat.of_bijective eA.bijective).comp hflat).comp

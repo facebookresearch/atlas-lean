@@ -354,7 +354,7 @@ theorem floquet_charpoly {r : Rates} {p : ℝ → ℝ × ℝ} {T : ℝ} (hp : r.
 open PeriodicRealFourier
 
 local notation "ℱ" => fun {T : ℝ} (h : 0 < T) (f : ℝ → ℝ) ↦
-  fourierCoeffOn h (fun t ↦ (f t : ℂ))
+  AddCircle.fourierCoeffOn h (fun t ↦ (f t : ℂ))
 local infixr:72 " ⋆ " => fun (f g : ℤ → ℂ) (k : ℤ) ↦ ∑' j : ℤ, f j * g (k - j)
 
 private theorem coeff_mul {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f)

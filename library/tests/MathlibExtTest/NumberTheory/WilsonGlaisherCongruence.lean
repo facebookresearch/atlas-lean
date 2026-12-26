@@ -41,8 +41,8 @@ example : padicNorm 3 ((Nat.factorial (3 - 1) : ℚ) - (3 * bernoulli (3 - 1) - 
 example : padicNorm 5 ((Nat.factorial (5 - 1) : ℚ) - (5 * bernoulli (5 - 1) - 5)) =
     (5 : ℚ) ^ (-2 : ℤ) := by
   let : Fact (Nat.Prime 5) := ⟨by decide⟩
-  have h4 : bernoulli 4 = -1 / 30 :=
-    (bernoulli_eq_bernoulli'_of_ne_one (by decide)).trans bernoulli'_four
+  have h4 : bernoulli 4 = -1 / 30 := by
+    rw [bernoulli_eq_bernoulli'_of_ne_one (by decide : (4 : ℕ) ≠ 1), bernoulli'_four] <;> norm_num
   have h6 : padicNorm 5 (6 : ℚ) = 1 := (padicNorm.nat_eq_one_iff 6).mpr (by decide)
   have h7 : padicNorm 5 (7 : ℚ) = 1 := (padicNorm.nat_eq_one_iff 7).mpr (by decide)
   rw [show (Nat.factorial (5 - 1) : ℚ) - (5 * bernoulli (5 - 1) - 5) = (5 : ℚ) ^ 2 * 7 / 6 by

@@ -666,7 +666,7 @@ private theorem emitted_block_letters (W : Words) (side : Bool) (i : ℕ) :
     calc
       _ = (List.range (W side i).length).filterMap
           (fun j ↦ ((W side i).reverse[j]?).map Nat.succ) := by
-        apply List.filterMap_congr
+        apply List.filterMap_congr rfl
         intro j hj
         have hj' : j < ((W side i).reverse).length := by simpa using List.mem_range.mp hj
         simp [emitted, List.getElem?_eq_getElem hj']

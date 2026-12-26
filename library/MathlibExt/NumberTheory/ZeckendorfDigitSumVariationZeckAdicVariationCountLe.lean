@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.NumberTheory.ZeckendorfNewInformationZone
 import Mathlib.Probability.Independence.Basic
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Counting values of the variation against the invariant measure

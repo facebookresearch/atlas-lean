@@ -30,6 +30,8 @@ private theorem dimension_zero_cover (K : Type*) [Field K] [Finite K] :
   have hSzero : S.card = 0 := by omega
   have hTzero : T.card = 0 := by omega
   simp [Finset.card_eq_zero.mp hSzero, Finset.card_eq_zero.mp hTzero] at hcover
+  exact Finset.notMem_empty (0 : Fin 0 → K)
+    (hcover.symm ▸ Finset.mem_singleton_self (0 : Fin 0 → K))
 
 open Classical in
 private theorem empty_left_cover (K : Type*) [Field K] [Finite K] {n : ℕ} (T : Finset (Fin n → K)) :
@@ -79,3 +81,5 @@ private theorem infinite_field_hypothesis (K : Type*) [Field K] [Infinite K] :
   have hS : S = ∅ := Finset.card_eq_zero.mp (by omega)
   have hT : T = ∅ := Finset.card_eq_zero.mp (by omega)
   simp [hS, hT] at hcover
+  exact Finset.notMem_empty (0 : Fin 1 → K)
+    (hcover.symm ▸ Finset.mem_singleton_self (0 : Fin 1 → K))

@@ -14,6 +14,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-!
 # Arithmetic identities shared by the proof of the Duffin–Schaeffer conjecture

@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Physics.ClosedCellShearFlow
+import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.InnerProductSpace.TwoDim
 import Mathlib.MeasureTheory.Integral.CircleIntegral
 
@@ -22,7 +24,8 @@ private noncomputable def wall : ℝ → Plane := orthonormalBasisOneI.repr ∘ 
 
 private theorem wall_velocity (p : ℝ) :
     velocity wall p = orthonormalBasisOneI.repr (circleMap 0 2 p * I) :=
-  (orthonormalBasisOneI.repr.hasFDerivAt.comp_hasDerivAt p (hasDerivAt_circleMap _ _ _)).deriv
+  (orthonormalBasisOneI.repr.hasFDerivAt.comp_hasDerivAt p
+    (hasDerivAt_circleMap 0 2 p)).deriv
 
 private theorem wall_speed (p : ℝ) : ‖velocity wall p‖ = 2 := by
   rw [wall_velocity, LinearIsometryEquiv.norm_map, norm_mul, norm_circleMap_zero, norm_I]

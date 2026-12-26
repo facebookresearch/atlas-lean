@@ -104,6 +104,11 @@ example (X : C) : (localizedFunctor W F hpreserve).obj (W.Q.obj X) = W.Q.obj (F.
 example {X Y : C} (f : X ⟶ Y) :
     (localizedFunctor W F hpreserve).map (W.Q.map f) = W.Q.map (F.map f) :=
   localizedFunctor_map W F hpreserve f
+example {X Y : C} (f : W.Q.obj X ⟶ W.Q.obj Y) :
+    localizedHomMap W F hpreserve f =
+      eqToHom (localizedFunctor_obj W F hpreserve X).symm ≫
+        (localizedFunctor W F hpreserve).map f ≫
+          eqToHom (localizedFunctor_obj W F hpreserve Y) := rfl
 example (X : C) : (mappedUnit W F η).app X = W.Q.map (η.app X) := rfl
 example (X : C) : (localizedUnit W F η hpreserve).app (W.Q.obj X) = W.Q.map (η.app X) :=
   localizedUnit_app W F η hpreserve X
@@ -131,8 +136,7 @@ example (X Z : C) (hZ : W (η.app Z)) (g : W.Q.obj (F.obj X) ⟶ W.Q.obj Z) :
   unitHomEquiv_apply W F η hpreserve hunit hmap X Z hZ g
 example (X Z : C) (hZ : W (η.app Z)) (g : W.Q.obj X ⟶ W.Q.obj Z) :
     (unitHomEquiv W F η hpreserve hunit hmap X Z hZ).symm g =
-      (localizedFunctor W F hpreserve).map g ≫
-        (Localization.Construction.wIso (η.app Z) hZ).inv :=
+      localizedHomMap W F hpreserve g ≫ (Localization.Construction.wIso (η.app Z) hZ).inv :=
   unitHomEquiv_symm_apply W F η hpreserve hunit hmap X Z hZ g
 example (X Z : C) (hZ : W (η.app Z)) (g : W.Q.obj (F.obj X) ⟶ W.Q.obj Z) :
     (unitHomEquiv W F η hpreserve hunit hmap X Z hZ).symm
@@ -154,13 +158,13 @@ example (X X' Z : C) (a : X' ⟶ X) (hZ : W (η.app Z)) (g : W.Q.obj X ⟶ W.Q.o
 example (X X' Z : C) (a : W.Q.obj X' ⟶ W.Q.obj X) (hZ : W (η.app Z))
     (g : W.Q.obj (F.obj X) ⟶ W.Q.obj Z) :
     unitHomEquiv W F η hpreserve hunit hmap X' Z hZ
-      ((localizedFunctor W F hpreserve).map a ≫ g) =
+      (localizedHomMap W F hpreserve a ≫ g) =
       a ≫ unitHomEquiv W F η hpreserve hunit hmap X Z hZ g :=
   unitHomEquiv_source_hom W F η hpreserve hunit hmap X X' Z a hZ g
 example (X X' Z : C) (a : W.Q.obj X' ⟶ W.Q.obj X) (hZ : W (η.app Z))
     (g : W.Q.obj X ⟶ W.Q.obj Z) :
     (unitHomEquiv W F η hpreserve hunit hmap X' Z hZ).symm (a ≫ g) =
-      (localizedFunctor W F hpreserve).map a ≫
+      localizedHomMap W F hpreserve a ≫
         (unitHomEquiv W F η hpreserve hunit hmap X Z hZ).symm g :=
   unitHomEquiv_source_hom_symm W F η hpreserve hunit hmap X X' Z a hZ g
 example (X Z Z' : C) (hZ : W (η.app Z)) (hZ' : W (η.app Z'))
@@ -180,12 +184,12 @@ example (X Z : C) (hZ : W (η.app Z)) (f : W.Q.obj X ⟶ W.Q.obj Z)
   unitHomEquiv_characteristic W F η hpreserve hunit hmap X Z hZ f g
 include hpreserve hunit hmap in
 example (X Z : C) (hZ : W (η.app Z)) (f : W.Q.obj X ⟶ W.Q.obj Z) :
-    W.Q.map (η.app X) ≫ ((localizedFunctor W F hpreserve).map f ≫
+    W.Q.map (η.app X) ≫ (localizedHomMap W F hpreserve f ≫
       (Localization.Construction.wIso (η.app Z) hZ).inv) = f :=
   unitHomEquiv_right_triangle W F η hpreserve hunit hmap X Z hZ f
 include hunit hmap in
 example (X Z : C) (hZ : W (η.app Z)) (g : W.Q.obj (F.obj X) ⟶ W.Q.obj Z) :
-    (localizedFunctor W F hpreserve).map (W.Q.map (η.app X) ≫ g) ≫
+    localizedHomMap W F hpreserve (W.Q.map (η.app X) ≫ g) ≫
       (Localization.Construction.wIso (η.app Z) hZ).inv = g :=
   unitHomEquiv_left_triangle W F η hpreserve hunit hmap X Z hZ g
 include hpreserve hunit hmap in

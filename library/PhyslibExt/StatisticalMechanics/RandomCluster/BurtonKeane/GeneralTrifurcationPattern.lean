@@ -245,7 +245,7 @@ lemma three_infinite_clusters_finite_pattern_canonical_trifurcation
       rw [Finset.mem_image] at hO
       obtain ⟨e, he, heq⟩ := hO
       induction e with
-      | h u v =>
+      | mk u v =>
           rw [SimpleGraph.mem_edgeFinset] at he
           simp only [Sym2.map_mk, Sym2.eq_iff] at heq
           rcases heq with ⟨hu, hv⟩ | ⟨hu, hv⟩

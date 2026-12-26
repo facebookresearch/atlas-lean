@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.Complex.Residue
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
 public import Mathlib.Analysis.Analytic.Basic
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Complex.CauchyIntegral
 

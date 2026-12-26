@@ -124,7 +124,7 @@ public theorem exists_nonunitary_partialIsometry_charpoly_iff {n : ℕ} (hn : 0 
         change Aᴴ * A * (Aᴴ * A) = Aᴴ * A
         simpa only [Matrix.mul_assoc] using congrArg (Aᴴ * ·) pi,
         by simp [IsSelfAdjoint, star_mul]⟩
-      have b := gram.norm_le _; rw [CStarRing.norm_star_mul_self] at b
+      have b := gram.norm_le; rw [CStarRing.norm_star_mul_self] at b
       nlinarith [sq_nonneg (‖A‖ - 1)]
     refine ⟨mem_spectrum_iff_isRoot_charpoly.mp ((spectrum.zero_mem_iff ℂ).mpr singular), ?_⟩
     intro z hz

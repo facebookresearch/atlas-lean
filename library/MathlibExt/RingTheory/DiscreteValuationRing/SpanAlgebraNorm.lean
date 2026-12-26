@@ -49,6 +49,7 @@ import Mathlib.RingTheory.LocalProperties.Basic
 import Mathlib.RingTheory.Localization.BaseChange
 import Mathlib.RingTheory.TensorProduct.Basic
 import Mathlib.RingTheory.TensorProduct.Free
+import Mathlib.LinearAlgebra.Finsupp.Pi
 
 @[expose] public section
 
@@ -292,7 +293,7 @@ private theorem range_smul_id_eq {R : Type*} [CommRing R] {V : Type*} [AddCommGr
 private theorem ideal_eq_of_smul_top_eq {R : Type*} [CommRing R] {V : Type*} [AddCommGroup V]
     [Module R V] {ι : Type*} [Unique ι] (b : Module.Basis ι R V) {I J : Ideal R}
     (h : I • (⊤ : Submodule R V) = J • ⊤) : I = J := by
-  let e : V ≃ₗ[R] R := b.repr ≪≫ₗ Finsupp.LinearEquiv.finsuppUnique R R ι
+  let e : V ≃ₗ[R] R := b.repr ≪≫ₗ Finsupp.uniqueLinearEquiv R R (default : ι)
   have key : ∀ K : Ideal R, (K • (⊤ : Submodule R V)).map e.toLinearMap = K := fun K => by
     rw [Submodule.map_smul'', Submodule.map_top, LinearEquiv.range, Ideal.smul_top_eq_map,
       Algebra.algebraMap_self, Ideal.map_id, Submodule.restrictScalars_self]

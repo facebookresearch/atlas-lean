@@ -72,11 +72,11 @@ example : threeColumnsᴴ * threeColumns ∈ Matrix.complexCorrelationSet 3 :=
   ⟨Matrix.posSemidef_conjTranspose_mul_self _, three_unit⟩
 
 example : (fourColumnsᴴ * fourColumns).rank = 2 := by
-  rw [Matrix.rank_conjTranspose_mul_self, Matrix.rank_eq_finrank_span_cols, four_span_columns]
+  rw [Matrix.rank_conjTranspose_mul_self, ← Matrix.finrank_span_range_col, four_span_columns]
   simp
 
 example : (threeColumnsᴴ * threeColumns).rank = 2 := by
-  rw [Matrix.rank_conjTranspose_mul_self, Matrix.rank_eq_finrank_span_cols, three_span_columns]
+  rw [Matrix.rank_conjTranspose_mul_self, ← Matrix.finrank_span_range_col, three_span_columns]
   simp
 
 private theorem atoms_le_hermitian {n : ℕ} (V : Matrix (Fin 2) (Fin n) ℂ) :

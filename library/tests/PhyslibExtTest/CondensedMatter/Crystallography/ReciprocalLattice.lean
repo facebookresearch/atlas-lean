@@ -78,7 +78,7 @@ example : ⟪simpleCubicOne.primitiveVector 0, simpleCubicOne.reciprocal.primiti
   simpa using inner_primitiveVector_reciprocal simpleCubicOne 0 1
 
 -- The reciprocal primitive cell for side `1` has volume `(2π)³`.
-example : volume (parallelepiped simpleCubicOne.reciprocal.primitiveVector) =
+example : volume (parallelepiped ℝ simpleCubicOne.reciprocal.primitiveVector) =
     ENNReal.ofReal ((2 * π) ^ 3) := by
   rw [volume_parallelepiped_reciprocal, det_simpleCubicOne, abs_one, div_one]
 

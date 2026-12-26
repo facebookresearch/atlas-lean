@@ -10,6 +10,7 @@ module
 public import MathlibExt.Analysis.Complex.WindingNumber
 public import Mathlib.MeasureTheory.Integral.CurveIntegral.Basic
 import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!

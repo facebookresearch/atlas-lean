@@ -44,7 +44,7 @@ theorem joined_one_of_isSelfAdjoint
     ⟨Complex.I • (1 : A),
       Unitary.smul_mem_of_mem (R := ℂ) hI (unitary A).one_mem⟩
   have hn1 : ‖(1 : A)‖ ≤ 1 :=
-    IsStarProjection.norm_le (1 : A) (IsStarProjection.one A)
+    IsStarProjection.norm_le (IsStarProjection.one A)
   have close (w : unitary A) (hw : IsSelfAdjoint (w : A)) :
       ‖(w : A) - Complex.I • (1 : A)‖ < 2 := by
     have hw2 : (w : A) * (w : A) = 1 := by

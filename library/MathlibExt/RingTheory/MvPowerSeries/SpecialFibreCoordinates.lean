@@ -226,7 +226,7 @@ private theorem red_natCast_mul (a : T) : red 𝓞 p T ((p : T) * a) = 0 := by
 
 private theorem ker_red (hk : Surjective (algebraMap 𝓞 (ZMod p)))
     (hker : RingHom.ker (algebraMap 𝓞 (ZMod p)) = Ideal.span {(p : 𝓞)}) :
-    RingHom.ker (red 𝓞 p T : T →ₐ[𝓞] ZMod p ⊗[𝓞] T) = Ideal.span {(p : T)} := by
+    RingHom.ker (red 𝓞 p T).toRingHom = Ideal.span {(p : T)} := by
   apply le_antisymm
   · set J : Ideal T := Ideal.span {(p : T)} with hJ
     have hle : RingHom.ker (algebraMap 𝓞 (ZMod p)) ≤
@@ -257,6 +257,7 @@ private theorem red_eq_red_iff (hk : Surjective (algebraMap 𝓞 (ZMod p)))
     (hker : RingHom.ker (algebraMap 𝓞 (ZMod p)) = Ideal.span {(p : 𝓞)}) (a b : T) :
     red 𝓞 p T a = red 𝓞 p T b ↔ a - b ∈ Ideal.span {(p : T)} := by
   rw [← ker_red hk hker, RingHom.mem_ker, map_sub, sub_eq_zero]
+  rfl
 
 end Reduction
 
@@ -407,7 +408,7 @@ private theorem coeff_eq_zero_of_mem_pow_span_X {k : Type*} [CommRing k] {σ : T
 
 include hxred hker hπs in
 private theorem coeff_mem_span_of_evalAt_eq_zero {K : ℕ} {v : ℕ}
-    (hv : RingHom.ker (πbar v) ≤
+    (hv : RingHom.ker (πbar v).toRingHom ≤
       Ideal.span (Set.range (MvPolynomial.X : σ → MvPolynomial σ (ZMod p))) ^ K)
     {G : MvPowerSeries σ 𝓞} (hG : evalAt 𝓞 p R₀ x hxr v G = 0)
     (m : σ →₀ ℕ) (hm : m.degree < K) : MvPowerSeries.coeff m G ∈ Ideal.span {(p : 𝓞)} := by
@@ -430,30 +431,31 @@ private theorem coeff_mem_span_of_evalAt_eq_zero {K : ℕ} {v : ℕ}
   set 𝔛ₚ : Ideal (MvPolynomial σ (ZMod p)) :=
     Ideal.span (Set.range (MvPolynomial.X : σ → MvPolynomial σ (ZMod p))) with h𝔛ₚ
   have hπH : evalAt 𝓞 p R₀ x hxr v H ∈ (Ideal.span (Set.range (x v))) ^ K := by
-    have h1 : evalAt 𝓞 p R₀ x hxr v H ∈ Ideal.map (evalAt 𝓞 p R₀ x hxr v) (𝔛 ^ K) :=
+    have h1 : evalAt 𝓞 p R₀ x hxr v H ∈ Ideal.map (evalAt 𝓞 p R₀ x hxr v).toRingHom (𝔛 ^ K) :=
       Ideal.mem_map_of_mem _ hHmem
     rw [Ideal.map_pow, h𝔛, Ideal.map_span, ← Set.range_comp] at h1
-    have hcomp : (⇑(evalAt 𝓞 p R₀ x hxr v) ∘ (MvPowerSeries.X : σ → MvPowerSeries σ 𝓞)) = x v :=
+    have hcomp : (⇑(evalAt 𝓞 p R₀ x hxr v).toRingHom ∘
+        (MvPowerSeries.X : σ → MvPowerSeries σ 𝓞)) = x v :=
       funext fun i => evalAt_X p R₀ x hxr v i
     rwa [hcomp] at h1
-  have hred : red 𝓞 p (R₀ v) (evalAt 𝓞 p R₀ x hxr v ↑P) ∈ Ideal.map (πbar v) (𝔛ₚ ^ K) := by
+  have hred : red 𝓞 p (R₀ v) (evalAt 𝓞 p R₀ x hxr v ↑P) ∈ Ideal.map (πbar v).toRingHom (𝔛ₚ ^ K) := by
     have hPH : evalAt 𝓞 p R₀ x hxr v ↑P = - evalAt 𝓞 p R₀ x hxr v H := by
       rw [hH, map_sub, hG, zero_sub, neg_neg]
     rw [hPH, map_neg, Ideal.neg_mem_iff]
     have h2 : red 𝓞 p (R₀ v) (evalAt 𝓞 p R₀ x hxr v H) ∈
-        Ideal.map (red 𝓞 p (R₀ v)) ((Ideal.span (Set.range (x v))) ^ K) :=
+        Ideal.map (red 𝓞 p (R₀ v)).toRingHom ((Ideal.span (Set.range (x v))) ^ K) :=
       Ideal.mem_map_of_mem _ hπH
     rw [Ideal.map_pow, Ideal.map_span, ← Set.range_comp] at h2
     rw [Ideal.map_pow, h𝔛ₚ, Ideal.map_span, ← Set.range_comp]
-    have hcomp : (⇑(red 𝓞 p (R₀ v)) ∘ x v) =
-        (⇑(πbar v) ∘ (MvPolynomial.X : σ → MvPolynomial σ (ZMod p))) :=
+    have hcomp : (⇑(red 𝓞 p (R₀ v)).toRingHom ∘ x v) =
+        (⇑(πbar v).toRingHom ∘ (MvPolynomial.X : σ → MvPolynomial σ (ZMod p))) :=
       funext fun i => hxred v i
     rwa [hcomp] at h2
   rw [red_evalAt_coe p R₀ x hxr πbar hxred] at hred
   have hPbar : MvPolynomial.map (algebraMap 𝓞 (ZMod p)) P ∈ 𝔛ₚ ^ K := by
     have h3 := Ideal.mem_comap.2 hred
     rw [Ideal.comap_map_of_surjective _ (hπs v)] at h3
-    have h4 : 𝔛ₚ ^ K ⊔ Ideal.comap (πbar v) ⊥ ≤ 𝔛ₚ ^ K := sup_le le_rfl hv
+    have h4 : 𝔛ₚ ^ K ⊔ Ideal.comap (πbar v).toRingHom ⊥ ≤ 𝔛ₚ ^ K := sup_le le_rfl hv
     exact h4 h3
   have h5 := coeff_eq_zero_of_mem_pow_span_X K hPbar m hm
   rw [MvPolynomial.coeff_map, ← RingHom.mem_ker, hker] at h5
@@ -476,7 +478,7 @@ variable {𝓞 : Type u} [CommRing 𝓞] (p : ℕ) [Fact p.Prime] [Algebra 𝓞 
   (hker : RingHom.ker (algebraMap 𝓞 (ZMod p)) = Ideal.span {(p : 𝓞)})
   (hπs : ∀ v, Surjective (πbar v))
   (hp : (p : 𝓞) ∈ nonZeroDivisors 𝓞)
-  (hπk : ∀ N : ℕ, ∃ v, RingHom.ker (πbar v) ≤
+  (hπk : ∀ N : ℕ, ∃ v, RingHom.ker (πbar v).toRingHom ≤
     Ideal.span (Set.range (MvPolynomial.X : σ → MvPolynomial σ (ZMod p))) ^ N)
 
 omit [Fact p.Prime] [Algebra 𝓞 (ZMod p)] [IsAdicComplete (Ideal.span {(p : 𝓞)}) 𝓞] in
@@ -557,7 +559,7 @@ private theorem coeff_truncDeg (K : ℕ) (φ : MvPowerSeries σ R) (m : σ →�
   classical
   rw [truncDeg, MvPolynomial.coeff_sum]
   simp_rw [MvPolynomial.coeff_monomial]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   simp only [Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
 
 private theorem coeff_sub_truncDeg (K : ℕ) (φ : MvPowerSeries σ R) (m : σ →₀ ℕ)
@@ -581,13 +583,15 @@ private theorem ker_anti (t : ∀ v, R₀ (v + 1) →ₐ[𝓞] R₀ v) {σ : Typ
     (πbar : ∀ v, MvPolynomial σ (ZMod p) →ₐ[ZMod p] ZMod p ⊗[𝓞] R₀ v)
     (hπc : ∀ v (P : MvPolynomial σ (ZMod p)),
       Algebra.TensorProduct.map (AlgHom.id (ZMod p) (ZMod p)) (t v) (πbar (v + 1) P) = πbar v P)
-    {v w : ℕ} (h : v ≤ w) : RingHom.ker (πbar w) ≤ RingHom.ker (πbar v) := by
+    {v w : ℕ} (h : v ≤ w) : RingHom.ker (πbar w).toRingHom ≤ RingHom.ker (πbar v).toRingHom := by
   induction h with
   | refl => exact le_rfl
   | @step w _ ih =>
     refine le_trans ?_ ih
     intro P hP
     rw [RingHom.mem_ker] at hP ⊢
+    change πbar (w + 1) P = 0 at hP
+    change πbar w P = 0
     rw [← hπc w P, hP, map_zero]
 
 private theorem exists_pow_span_red_eq_bot {σ : Type w} [Finite σ] (x : ∀ v, σ → R₀ v)
@@ -627,7 +631,7 @@ variable {𝓞 : Type u} [CommRing 𝓞] (p : ℕ) [Fact p.Prime] [Algebra 𝓞 
   (hker : RingHom.ker (algebraMap 𝓞 (ZMod p)) = Ideal.span {(p : 𝓞)})
   (hπs : ∀ v, Surjective (πbar v))
   (hp : (p : 𝓞) ∈ nonZeroDivisors 𝓞)
-  (hπk : ∀ N : ℕ, ∃ v, RingHom.ker (πbar v) ≤
+  (hπk : ∀ N : ℕ, ∃ v, RingHom.ker (πbar v).toRingHom ≤
     Ideal.span (Set.range (MvPolynomial.X : σ → MvPolynomial σ (ZMod p))) ^ N)
 
 include hxred hπc hk hker hπs hπk hxr in
@@ -643,13 +647,15 @@ private theorem exists_sub_evalAt_mem (z : ∀ v, R₀ v) (hz : ∀ v, t v (z (v
   choose P hP using hP
   set Pb : ∀ v, MvPolynomial σ (ZMod p) := fun v => MvPolynomial.map (algebraMap 𝓞 (ZMod p)) (P v)
     with hPb
-  have htel : ∀ {v w : ℕ}, v ≤ w → Pb w - Pb v ∈ RingHom.ker (πbar v) := by
+  have htel : ∀ {v w : ℕ}, v ≤ w → Pb w - Pb v ∈ RingHom.ker (πbar v).toRingHom := by
     intro v w h
     induction h with
     | refl => rw [sub_self]; exact zero_mem _
     | @step w hvw ih =>
-      have h1 : Pb (w + 1) - Pb w ∈ RingHom.ker (πbar w) := by
-        rw [RingHom.mem_ker, map_sub, sub_eq_zero, ← hπc w, hPb]
+      have h1 : Pb (w + 1) - Pb w ∈ RingHom.ker (πbar w).toRingHom := by
+        rw [RingHom.mem_ker, map_sub, sub_eq_zero]
+        change πbar w (Pb (w + 1)) = πbar w (Pb w)
+        rw [← hπc w, hPb]
         simp only
         rw [hP (w + 1), hP w, red_apply, Algebra.TensorProduct.map_tmul, AlgHom.id_apply, hz w,
           red_apply]
@@ -657,7 +663,7 @@ private theorem exists_sub_evalAt_mem (z : ∀ v, R₀ v) (hz : ∀ v, t v (z (v
       rw [this]
       exact add_mem (ker_anti p R₀ t πbar hπc hvw h1) ih
   let v₀ : ℕ → ℕ := fun N => Nat.find (hπk N)
-  have hv₀ : ∀ N, RingHom.ker (πbar (v₀ N)) ≤
+  have hv₀ : ∀ N, RingHom.ker (πbar (v₀ N)).toRingHom ≤
       Ideal.span (Set.range (MvPolynomial.X : σ → MvPolynomial σ (ZMod p))) ^ N :=
     fun N => Nat.find_spec (hπk N)
   have hv₀mono : ∀ {N N' : ℕ}, N ≤ N' → v₀ N ≤ v₀ N' := by
@@ -682,6 +688,7 @@ private theorem exists_sub_evalAt_mem (z : ∀ v, R₀ v) (hz : ∀ v, t v (z (v
     rw [← red_eq_red_iff hk hker, red_evalAt_coe p R₀ x hxr πbar hxred]
     have := htel (le_max_left v (v₀ K))
     rw [RingHom.mem_ker, map_sub, sub_eq_zero] at this
+    change πbar v (Pb w) = πbar v (Pb v) at this
     change red 𝓞 p (R₀ v) (z v) = πbar v (Pb w)
     rw [this, hP v]
   have h2 : evalAt 𝓞 p R₀ x hxr v ↑(P w) - evalAt 𝓞 p R₀ x hxr v G₀ ∈ Ideal.span {(p : R₀ v)} := by
@@ -707,15 +714,16 @@ private theorem exists_sub_evalAt_mem (z : ∀ v, R₀ v) (hz : ∀ v, t v (z (v
         red 𝓞 p (R₀ v) (evalAt 𝓞 p R₀ x hxr v (D - (truncDeg K D : MvPowerSeries σ 𝓞))) = 0 := by
       have hmem : evalAt 𝓞 p R₀ x hxr v (D - (truncDeg K D : MvPowerSeries σ 𝓞)) ∈
           (Ideal.span (Set.range (x v))) ^ K := by
-        have h1 := Ideal.mem_map_of_mem (evalAt 𝓞 p R₀ x hxr v) (sub_truncDeg_mem K D)
+        have h1 := Ideal.mem_map_of_mem (evalAt 𝓞 p R₀ x hxr v).toRingHom (sub_truncDeg_mem K D)
         rw [Ideal.map_pow, Ideal.map_span, ← Set.range_comp] at h1
-        have hcomp : (⇑(evalAt 𝓞 p R₀ x hxr v) ∘
+        have hcomp : (⇑(evalAt 𝓞 p R₀ x hxr v).toRingHom ∘
             (MvPowerSeries.X : σ → MvPowerSeries σ 𝓞)) = x v :=
           funext fun i => evalAt_X p R₀ x hxr v i
         rwa [hcomp] at h1
-      have h2 := Ideal.mem_map_of_mem (red 𝓞 p (R₀ v)) hmem
+      have h2 := Ideal.mem_map_of_mem (red 𝓞 p (R₀ v)).toRingHom hmem
       rw [Ideal.map_pow, Ideal.map_span, ← Set.range_comp] at h2
-      have hcomp2 : (⇑(red 𝓞 p (R₀ v)) ∘ x v) = fun i => red 𝓞 p (R₀ v) (x v i) := rfl
+      have hcomp2 : (⇑(red 𝓞 p (R₀ v)).toRingHom ∘ x v) =
+          fun i => red 𝓞 p (R₀ v) (x v i) := rfl
       rw [hcomp2, hK] at h2
       exact (Submodule.mem_bot _).1 h2
     rw [hlow, hhigh, add_zero]
@@ -742,7 +750,7 @@ variable {𝓞 : Type u} [CommRing 𝓞] (p : ℕ) [Fact p.Prime] [Algebra 𝓞 
   (hker : RingHom.ker (algebraMap 𝓞 (ZMod p)) = Ideal.span {(p : 𝓞)})
   (hπs : ∀ v, Surjective (πbar v))
   (hp : (p : 𝓞) ∈ nonZeroDivisors 𝓞)
-  (hπk : ∀ N : ℕ, ∃ v, RingHom.ker (πbar v) ≤
+  (hπk : ∀ N : ℕ, ∃ v, RingHom.ker (πbar v).toRingHom ≤
     Ideal.span (Set.range (MvPolynomial.X : σ → MvPolynomial σ (ZMod p))) ^ N)
 
 include hxt in
@@ -880,7 +888,7 @@ theorem MvPowerSeries.exists_algHom_adicEval_forall_comp_eq_of_specialFibre_coor
         MvPolynomial σ (ZMod p) →ₐ[ZMod p] TensorProduct 𝓞 (ZMod p) (R₀ v)))
     (hxker : ∀ N : ℕ, ∃ v, RingHom.ker
       (MvPolynomial.aeval (fun i => (1 : ZMod p) ⊗ₜ[𝓞] x v i) :
-        MvPolynomial σ (ZMod p) →ₐ[ZMod p] TensorProduct 𝓞 (ZMod p) (R₀ v)) ≤
+        MvPolynomial σ (ZMod p) →ₐ[ZMod p] TensorProduct 𝓞 (ZMod p) (R₀ v)).toRingHom ≤
       (Ideal.span (Set.range (MvPolynomial.X : σ → MvPolynomial σ (ZMod p)))) ^ N) :
     ∃ π : ∀ v, MvPowerSeries σ 𝓞 →ₐ[𝓞] R₀ v,
       (∀ v i, π v (X i) = x v i) ∧

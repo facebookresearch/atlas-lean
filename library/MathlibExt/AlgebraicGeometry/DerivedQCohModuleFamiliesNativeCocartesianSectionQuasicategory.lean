@@ -132,8 +132,5 @@ public theorem native_cocartesian_section_quasicategory (A B E : SSet.{u})
     intro j e
     exact filler_cocartesian A B E p q n i σ₀ s hfac_left m w' j e
   refine ⟨SSet.Subcomplex.lift s hrange, ?_⟩
-  ext m lam
-  apply Subtype.ext
-  have hfac : ((Λ[n + 2, i].ι ≫ s).app m lam) =
-      ((σ₀ ≫ (sectionSubcomplexOver p q).ι).app m lam) := by rw [hfac_left]
-  exact hfac.symm
+  apply (cancel_mono (sectionSubcomplexOver p q).ι).mp
+  rw [Category.assoc, SSet.Subcomplex.lift_ι, hfac_left]

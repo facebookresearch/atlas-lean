@@ -58,7 +58,8 @@ theorem eq_cur_iff_rank_submatrix_eq {m n i j : Type*}
     have cu : LinearMap.range C.mulVecLin ≤ LinearMap.range A.mulVecLin := by
       rw [range_mulVecLin, range_mulVecLin]; apply Submodule.span_mono
       rintro _ ⟨s, rfl⟩; exact ⟨col s, rfl⟩
-    have spanEq := Submodule.eq_of_le_of_finrank_eq cu hc
+    have spanEq := Submodule.eq_of_le_of_finrank_eq cu
+      (by simpa only [Matrix.finrank_range_mulVecLin] using hc)
     have incl : LinearMap.ker C.mulVecLin ≤ LinearMap.ker U.mulVecLin := by
       intro z hz
       exact funext fun t ↦ congrFun (LinearMap.mem_ker.mp hz) (row t)
@@ -66,8 +67,7 @@ theorem eq_cur_iff_rank_submatrix_eq {m n i j : Type*}
       apply Submodule.eq_of_le_of_finrank_eq incl
       have cdim := C.mulVecLin.finrank_range_add_finrank_ker
       have udim := U.mulVecLin.finrank_range_add_finrank_ker
-      change C.rank + _ = _ at cdim
-      change U.rank + _ = _ at udim
+      rw [Matrix.finrank_range_mulVecLin] at cdim udim
       omega
     apply Matrix.mulVec_injective; funext x
     obtain ⟨z, hz⟩ := spanEq.symm ▸ LinearMap.mem_range_self A.mulVecLin x

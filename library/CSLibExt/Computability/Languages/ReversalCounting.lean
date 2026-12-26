@@ -14,6 +14,8 @@ public import Mathlib.Computability.DFA
 import CSLibExt.Computability.Languages.RegularHomImage
 import Cslib.Computability.Languages.RegularLanguage
 import Mathlib.Data.Fintype.Sum
+import Mathlib.Basic.Finite.Prod
+import Mathlib.Basic.Finite.Sum
 
 /-!
 # Counting with a reversal-bounded work tape or pushdown

@@ -89,7 +89,7 @@ theorem rssDesign_eq_norm_sq_starProjection {m k : Type*} [Fintype m] [Decidable
       ∈ (LinearMap.range (Matrix.toEuclideanLin X))ᗮᗮ := by
     have h1 : WithLp.toLp 2 y - WithLp.toLp 2 (residualMatrix X *ᵥ y)
         = Matrix.toEuclideanLin X (WithLp.toLp 2 (olsEstimator X y)) := by
-      rw [← WithLp.toLp_sub, hyr, Matrix.toLpLin_toLp, Matrix.toLin'_apply]
+      rw [← WithLp.toLp_sub, hyr, Matrix.toLpLin_toLp]
     rw [h1, Submodule.mem_orthogonal']
     intro u hu
     exact Submodule.inner_right_of_mem_orthogonal (LinearMap.mem_range_self _ _) hu
@@ -191,7 +191,7 @@ theorem hasLaw_nestedFStatistic {m k k₀ : Type*} [Fintype m] [DecidableEq m]
       ∈ LinearMap.range (Matrix.toEuclideanLin X₀) := by
     have harg : Matrix.toEuclideanLin X₀ (WithLp.toLp 2 β₀)
         = WithLp.toLp 2 (X₀ *ᵥ β₀) := by
-      rw [Matrix.toLpLin_toLp, Matrix.toLin'_apply]
+      rw [Matrix.toLpLin_toLp]
     rw [← harg]
     exact LinearMap.mem_range_self _ _
   have hid : ∀ ω, WithLp.toLp 2 (X *ᵥ β + ε ω) = WithLp.toLp 2 (X₀ *ᵥ β₀) +

@@ -251,8 +251,7 @@ private theorem adjacent_positions {W : Type} {G : SimpleGraph W} {v : W}
     (hn.mem_edges (c.getVert_mem_support _) (c.getVert_mem_support _) ha)
   have inj {a b : ℕ} (ha : a < c.length) (hb : b < c.length)
       (he : c.getVert a = c.getVert b) : a = b :=
-    hc.getVert_injOn' (by change a ≤ c.length - 1; omega)
-      (by change b ≤ c.length - 1; omega) he
+    hc.getVert_injOn' (Set.mem_Iio.mpr ha) (Set.mem_Iio.mpr hb) he
   by_cases hl : k + 1 = c.length
   · rw [show c.getVert (k + 1) = c.getVert 0 from
         (congrArg c.getVert hl).trans (c.getVert_length.trans c.getVert_zero.symm)] at he
@@ -274,8 +273,7 @@ private theorem no_long_cycle_from_terminal {n cs} (hs : Separated cs) {v : V n 
   have w0 : w 0 = v := c.getVert_zero
   have term0 : n ≤ index (w 0) := w0.symm ▸ hv
   have ne {i j : ℕ} (hi : i < l) (hj : j < l) (hij : i ≠ j) : w i ≠ w j :=
-    fun h => hij (hc.getVert_injOn' (by change i ≤ l - 1; omega)
-      (by change j ≤ l - 1; omega) h)
+    fun h => hij (hc.getVert_injOn' (Set.mem_Iio.mpr hi) (Set.mem_Iio.mpr hj) h)
   have step {i : ℕ} (hi : i < l) : (graph n cs).Adj (w i) (w (i + 1)) :=
     c.adj_getVert_succ hi
   have last : (graph n cs).Adj (w (l - 1)) (w 0) := by
@@ -618,7 +616,7 @@ private theorem component_size {n cs} {T : List Edge}
   have hsub : f '' C.toSimpleGraph.edgeSet ⊆ (L : Set (Sym2 ℕ)) := by
     rintro _ ⟨e, he, rfl⟩
     induction e using Sym2.ind with
-    | h u v =>
+    | mk u v =>
       have ha : (SteinerTree.Graph (build n cs) T).Adj u.val v.val :=
         C.toSimpleGraph_hom.map_rel' (C.toSimpleGraph.mem_edgeSet.mp he)
       obtain ⟨_, z, hz, h⟩ := adj_list.mp ha

@@ -83,6 +83,20 @@ theorem isNoetherianRing_of_forall_isPrincipalIdealRing_quotient {A : Type*}
   rw [hI_eq, ← Ideal.span_insert]
   exact Submodule.fg_span (Set.toFinite {b, a})
 
+private theorem map_le_span_singleton_sup_sq {A B : Type*} [CommRing A] [CommRing B]
+    (f : A →+* B) {P : Ideal A} (π : A) (h : P ≤ Ideal.span {π} ⊔ P ^ 2) :
+    P.map f ≤ Ideal.span {f π} ⊔ (P.map f) ^ 2 := by
+  let J : Ideal B := Ideal.span {f π} ⊔ (P.map f) ^ 2
+  change P.map f ≤ J
+  apply Ideal.map_le_iff_le_comap.mpr
+  refine h.trans (sup_le ?_ ?_)
+  · apply Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ?_)
+    change f π ∈ J
+    exact Ideal.mem_sup_left (Ideal.mem_span_singleton_self (f π))
+  · apply Ideal.map_le_iff_le_comap.mp
+    rw [Ideal.map_pow]
+    exact le_sup_right
+
 /-- **Principal quotients give discrete valuation rings at nonzero primes.** Let $A$ be an
 integral domain such that for every nonzero ideal $I$ of $A$ the quotient ring $A/I$ is a
 principal ideal ring. Then for every nonzero prime ideal $P$ of $A$, the localization $A_P$ is a
@@ -101,7 +115,7 @@ theorem isDiscreteValuationRing_localization_atPrime_of_forall_isPrincipalIdealR
     isNoetherianRing_of_forall_isPrincipalIdealRing_quotient h
   have := hPpr
   set L := Localization.AtPrime P
-  set ι := algebraMap A L
+  let ι : A →+* L := algebraMap A L
   set m := IsLocalRing.maximalIdeal L
   have hP2 : P ^ 2 ≠ ⊥ := by
     intro hEq
@@ -123,12 +137,7 @@ theorem isDiscreteValuationRing_localization_atPrime_of_forall_isPrincipalIdealR
   have hm_eq : m = Ideal.map ι P := (Localization.AtPrime.map_eq_maximalIdeal).symm
   have hm_le_sup : m ≤ Ideal.span {ι π} ⊔ m ^ 2 := by
     rw [hm_eq]
-    calc Ideal.map ι P
-        ≤ Ideal.map ι (Ideal.span {π} ⊔ P ^ 2) := Ideal.map_mono hPeq.le
-      _ = Ideal.map ι (Ideal.span {π}) ⊔ Ideal.map ι (P ^ 2) := Ideal.map_sup ι _ _
-      _ = Ideal.span {ι π} ⊔ Ideal.map ι (P ^ 2) := by
-            rw [Ideal.map_span, Set.image_singleton]
-      _ = Ideal.span {ι π} ⊔ (Ideal.map ι P) ^ 2 := by rw [Ideal.map_pow]
+    exact map_le_span_singleton_sup_sq ι π hPeq.le
   have hnotfield : ¬ IsField L := by
     rw [IsLocalRing.isField_iff_maximalIdeal_eq, ← Localization.AtPrime.map_eq_maximalIdeal]
     intro hEq

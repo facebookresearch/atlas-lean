@@ -1063,7 +1063,8 @@ private theorem sum_horizontal_succ_single
       · rename_i h
         exfalso
         apply hne
-        exact (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.horizontal.inj h)
+        exact (GridIndex.succ_eq_iff_eq_pred x v i).mp
+          (GridEdge.horizontal.inj h.symm)
       · rfl
     · exact fun h ↦ (h hp).elim
   · have hrhs : (if v.pred i ∈ s then (1 : ℤ) else 0) = 0 := by simp [hp]
@@ -1075,7 +1076,7 @@ private theorem sum_horizontal_succ_single
     · rename_i h
       exfalso
       apply hp
-      rw [← (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.horizontal.inj h)]
+      rw [← (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.horizontal.inj h.symm)]
       exact hx
     · rfl
 
@@ -1096,7 +1097,7 @@ private theorem sum_vertical_succ_single
       · rename_i h
         exfalso
         apply hne
-        exact (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.vertical.inj h)
+        exact (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.vertical.inj h.symm)
       · rfl
     · exact fun h ↦ (h hp).elim
   · have hrhs : (if v.pred i ∈ s then (1 : ℤ) else 0) = 0 := by simp [hp]
@@ -1108,7 +1109,7 @@ private theorem sum_vertical_succ_single
     · rename_i h
       exfalso
       apply hp
-      rw [← (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.vertical.inj h)]
+      rw [← (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.vertical.inj h.symm)]
       exact hx
     · rfl
 

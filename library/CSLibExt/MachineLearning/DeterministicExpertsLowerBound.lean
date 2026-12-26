@@ -246,7 +246,7 @@ theorem exists_loss_expectedLoss_eq_and_bestLoss_eq [Nonempty X]
           (loss t.val i : ℝ)
         = ∑ _t : Fin T, (1 : ℝ) := sum_congr rfl fun t _ => by
           simp only [decision, ofDeterministic, StdSimplex.weights_single, Finsupp.single_apply,
-            ite_mul, one_mul, zero_mul, sum_ite_eq, mem_univ, ↓reduceIte]
+            ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
           exact hplay t.val
       _ = T := by simp
   -- the best single action loses `⌊T / N⌋`

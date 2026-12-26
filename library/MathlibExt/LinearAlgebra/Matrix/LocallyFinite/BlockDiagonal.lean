@@ -199,6 +199,9 @@ theorem projection_apply [Semiring R] (e : m ↪ n) (i : m) (j : n) :
     projection (R := R) e i j = if e i = j then 1 else 0 := by
   classical
   rw [← row_apply, row_projection, Finsupp.single_apply]
+  by_cases h : j = e i
+  · rw [ite_eq_left h, ite_eq_left h.symm]
+  · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
 
 /-- Original projection multiplication reads the original row at the actual image index. -/
 theorem projection_comp_apply [Semiring R] (e : m ↪ n)

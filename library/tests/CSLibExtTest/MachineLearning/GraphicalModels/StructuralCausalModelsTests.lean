@@ -428,7 +428,7 @@ theorem map1_weights (g : paXor 1 → Bool) (hg : ∀ i, g i = true) :
   simp only [Finsupp.single_apply]
   have hfib : ∀ v : Bool, fXor 1 g v = xor true v := fun v => fXor_one g hg v
   simp only [hfib]
-  have hcond : ∀ v : Bool, (if xor true v = false then (μ 1).weights v else (0 : ℝ))
+  have hcond : ∀ v : Bool, (if false = xor true v then (μ 1).weights v else (0 : ℝ))
       = (if v = true then (μ 1).weights v else 0) := by
     intro v
     cases v <;> rfl

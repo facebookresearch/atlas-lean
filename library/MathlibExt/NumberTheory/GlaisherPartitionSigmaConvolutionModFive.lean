@@ -138,7 +138,7 @@ public theorem sigma_convolution_identity (n : ℕ) (hn : n ≠ 0) :
   have hS : qExpansion 1 E2 = 1 - 24 * S := by
     let f : ContinuousMap ℍ ℂ := ⟨E2, E2_mdifferentiable.continuous⟩
     ext i
-    have hi := UpperHalfPlane.qExpansion_coeff_unique f one_pos hE
+    have hi := UpperHalfPlane.qExpansion_coeff_unique (f := f) one_pos hE
       (c := fun i ↦ if i = 0 then 1 else -24 * (σ 1 i : ℂ))
       (fun τ ↦ by
         simpa only [f, ContinuousMap.coe_mk, Function.Periodic.qParam, ofReal_one, div_one]

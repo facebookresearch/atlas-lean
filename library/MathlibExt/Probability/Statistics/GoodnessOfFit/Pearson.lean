@@ -50,7 +50,7 @@ neither used nor proved here). Pearson's statistic is
 
 The weighted centered indicators `((1{X j = i} - pᵢ) / √pᵢ)ᵢ` are i.i.d. with mean `0` and
 covariance `I - √p √pᵀ`, the projection onto `K`. The multivariate central limit theorem
-(`tendstoInDistribution_inv_sqrt_smul_sum_sub`, which allows a singular covariance) with limit
+(`tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner`, which allows a singular covariance) with limit
 `P_K Z` gives the residual limit; no inverse of the multinomial covariance is used. Squaring the
 norm and Cochran's theorem in projection form (`stdGaussian_map_norm_sq_starProjection`) give
 `χ²_{dim K} = χ²_{k-1}`. With estimated parameters, the delta method applied jointly to the
@@ -327,7 +327,7 @@ theorem tendstoInDistribution_pearsonResidual [DecidableEq ι] {X : ℕ → Ω �
     intro t
     rw [variance_inner_increment hY hX0 hpos t]
     exact hasLaw_inner_starProjection_orthogonal_sqrt (fun i => (hpos i).le) (sum_eq_one hY hX0) t
-  have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub
+  have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner
     (X := fun k ω => increment p (X k ω)) (by fun_prop) hlaw (memLp_comp_of_discrete hY _)
     (hindep.comp (fun _ => increment p) fun _ => Measurable.of_discrete)
     (fun k => (hident k).comp (u := increment p) Measurable.of_discrete)

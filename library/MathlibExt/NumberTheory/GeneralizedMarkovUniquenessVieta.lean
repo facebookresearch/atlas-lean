@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Ring.Divisibility.Basic
 
 /-!
 # Vieta jumping preserves induced solutions of the generalized second Markov equation

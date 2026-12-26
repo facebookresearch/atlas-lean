@@ -15,6 +15,7 @@ import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.DeriveFintype
 import Mathlib.Tactic.Ring
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Derived subgroups as Frattini subgroups of `p`-groups (Kourovka Notebook Problem 16.11)

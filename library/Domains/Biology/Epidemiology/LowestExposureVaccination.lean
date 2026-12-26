@@ -216,7 +216,7 @@ private lemma reproduction (hP : P.Valid) (ho : Monotone P.exposure) :
         exact (mul_le_of_le_one_right (mul_pos ht (exposure_pos hP 0)).le hi).trans
           (mul_le_mul_of_nonneg_left (ho (Fin.zero_le i)) ht.le))
     exact (ENNReal.ofReal_le_iff_le_toReal
-      (ne_top_of_le_ne_top ENNReal.coe_ne_top (spectralRadius_le_nnNorm _))).mp hl
+      (ne_top_of_le_ne_top eNorm_ne_top (spectralRadius_le_eNorm ℂ _))).mp hl
   · refine ⟨(‖D‖ + 1) / P.recovery, by positivity, fun b hb => ?_⟩
     rw [he]
     have hm : ((b / P.recovery) • P.transmission).map (algebraMap ℝ ℂ) =
@@ -224,8 +224,9 @@ private lemma reproduction (hP : P.Valid) (ho : Monotone P.exposure) :
       ext i j
       simp [D]
     rw [hm]
-    refine (ENNReal.toReal_mono ENNReal.coe_ne_top (spectralRadius_le_nnNorm _)).trans ?_
-    rw [ENNReal.coe_toReal, coe_nnNorm, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+    refine (ENNReal.toReal_mono eNorm_ne_top (spectralRadius_le_eNorm ℂ _)).trans ?_
+    rw [eNorm_eq_nnNorm, ENNReal.coe_toReal, coe_nnNorm, norm_smul, Complex.norm_real,
+      Real.norm_eq_abs,
       abs_of_pos (div_pos hb hr)]
     nlinarith [div_pos hb hr, show (‖D‖ + 1) / P.recovery * b =
       b / P.recovery * (‖D‖ + 1) by ring]

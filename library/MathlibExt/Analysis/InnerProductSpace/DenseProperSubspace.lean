@@ -76,7 +76,7 @@ private theorem harmonic_not_mem : harmonic 𝕜 ∉ finSpan 𝕜 := by
   intro h
   refine Set.infinite_univ (α := ℕ) ((finite_support_of_mem 𝕜 h).subset fun k _ ↦ ?_)
   change harmonic 𝕜 k ≠ 0
-  simp only [harmonic, ne_eq, RCLike.ofReal_eq_zero, one_div, inv_eq_zero]
+  simp only [harmonic, lp.coe_mk, RCLike.ofReal_ne_zero]
   positivity
 
 /-- **A proper subspace of $\ell^2$ with zero orthogonal complement.** Over $\mathbb R$ or

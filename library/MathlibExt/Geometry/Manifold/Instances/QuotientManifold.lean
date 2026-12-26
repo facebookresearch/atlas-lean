@@ -54,7 +54,7 @@ provide the deck transformations.
   Mathlib's charted space on orbit spaces.
 
 Additive versions are generated with `to_additive`. Along the way we record that a group acts
-freely on itself by right multiplication (`MulOpposite.instIsCancelSMul`) and that a discrete
+freely on itself by right multiplication (`MulOpposite.instIsCancelSMulSelf`) and that a discrete
 subgroup of a `T₁` topological group acts properly discontinuously by right multiplication
 (`Subgroup.properlyDiscontinuousSMul_opposite_of_discreteTopology`).
 
@@ -345,7 +345,10 @@ Hausdorff, locally compact `C^n` manifold `M` by continuous maps, with every tra
 (`AddAction.instChartedSpaceAddQuotient`), is a `C^n` manifold. -/]
 theorem isManifold_quotient [IsManifold I n M] (hG : ∀ g : G, ContMDiff I I n (g • · : M → M)) :
     IsManifold I n (orbitRel.Quotient G M) :=
-  isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul.isManifold_chartedSpace hG
+  let hf : IsQuotientCoveringMap (Quotient.mk (orbitRel G M)) G :=
+    isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul
+  hf.isLocalHomeomorph.isManifold_chartedSpaceOfRightInverse
+    (g := Quotient.out) Quotient.out_eq (hf.exists_deck hG)
 
 /-- Let a group `G` act freely and properly discontinuously on a Hausdorff, locally compact `C^n`
 manifold `M` by continuous maps, with every translation `x ↦ g • x` of class `C^n`. Then the
@@ -358,14 +361,17 @@ Mathlib's charted space structure, is a `C^n` local diffeomorphism. -/]
 theorem isLocalDiffeomorph_quotientMk [IsManifold I n M]
     (hG : ∀ g : G, ContMDiff I I n (g • · : M → M)) :
     IsLocalDiffeomorph I I n (Quotient.mk (orbitRel G M)) :=
-  isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul.isLocalDiffeomorph hG
+  let hf : IsQuotientCoveringMap (Quotient.mk (orbitRel G M)) G :=
+    isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul
+  hf.isLocalHomeomorph.isLocalDiffeomorph_chartedSpaceOfRightInverse
+    (g := Quotient.out) Quotient.out_eq (hf.exists_deck hG)
 
 end MulAction
 
 /-- A cancellative monoid acts freely on itself by right multiplication: `x * a = y * a` implies
 `x = y`, and `x * a = x * b` implies `a = b`. -/
 @[to_additive /-- An additive cancellative monoid acts freely on itself by right addition. -/]
-instance MulOpposite.instIsCancelSMul {G : Type*} [CancelMonoid G] : IsCancelSMul Gᵐᵒᵖ G where
+instance MulOpposite.instIsCancelSMulSelf {G : Type*} [CancelMonoid G] : IsCancelSMul Gᵐᵒᵖ G where
   left_cancel' a x y h := by
     simp only [MulOpposite.smul_eq_mul_unop] at h
     exact mul_right_cancel h
@@ -416,10 +422,12 @@ a `C^n` manifold with `C^n` addition, and let `Γ` be a discrete additive subgro
 quotient `G ⧸ Γ`, with the charted space pushed forward from `G` along the projection (a quotient
 covering map by `AddSubgroup.isAddQuotientCoveringMap`), is a `C^n` manifold. -/]
 theorem isManifold_quotientGroup (Γ : Subgroup G) (hΓ : IsDiscrete (Γ : Set G)) :
-    letI := (Γ.isQuotientCoveringMap hΓ).isLocalHomeomorph.chartedSpace (H := H)
-      (Γ.isQuotientCoveringMap hΓ).surjective
+    letI := (Γ.isQuotientCoveringMap hΓ).isLocalHomeomorph.chartedSpaceOfRightInverse
+      (H := H) (g := Quotient.out) Quotient.out_eq
     IsManifold I n (G ⧸ Γ) :=
-  (Γ.isQuotientCoveringMap hΓ).isManifold_chartedSpace (contMDiff_smul_op Γ)
+  let hf := Γ.isQuotientCoveringMap hΓ
+  hf.isLocalHomeomorph.isManifold_chartedSpaceOfRightInverse
+    (g := Quotient.out) Quotient.out_eq (hf.exists_deck (contMDiff_smul_op Γ))
 
 /-- Let `G` be a topological group whose charted space structure makes it a `C^n` manifold with
 `C^n` multiplication (for example a Lie group), and let `Γ` be a discrete subgroup. Then, for the
@@ -433,10 +441,12 @@ charted space on `G ⧸ Γ` pushed forward from `G` along the projection (a quot
 `AddSubgroup.isAddQuotientCoveringMap`), the projection `G → G ⧸ Γ` is a `C^n` local
 diffeomorphism. -/]
 theorem isLocalDiffeomorph_quotientGroupMk (Γ : Subgroup G) (hΓ : IsDiscrete (Γ : Set G)) :
-    letI := (Γ.isQuotientCoveringMap hΓ).isLocalHomeomorph.chartedSpace (H := H)
-      (Γ.isQuotientCoveringMap hΓ).surjective
+    letI := (Γ.isQuotientCoveringMap hΓ).isLocalHomeomorph.chartedSpaceOfRightInverse
+      (H := H) (g := Quotient.out) Quotient.out_eq
     IsLocalDiffeomorph I I n (QuotientGroup.mk : G → G ⧸ Γ) :=
-  (Γ.isQuotientCoveringMap hΓ).isLocalDiffeomorph (contMDiff_smul_op Γ)
+  let hf := Γ.isQuotientCoveringMap hΓ
+  hf.isLocalHomeomorph.isLocalDiffeomorph_chartedSpaceOfRightInverse
+    (g := Quotient.out) Quotient.out_eq (hf.exists_deck (contMDiff_smul_op Γ))
 
 variable [T2Space G] [LocallyCompactSpace G]
 

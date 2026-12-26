@@ -142,10 +142,10 @@ theorem coinStream_half :
     by_cases ht : true ∈ s <;> by_cases hf : false ∈ s <;>
       simp only [Set.indicator, ht, hf, ite_true, ite_false, hunif, add_zero, zero_add]
     · rw [← ENNReal.coe_add, ← ENNReal.coe_one]
-      exact congrArg ENNReal.ofNNReal (by apply Subtype.ext; norm_num)
-    · exact congrArg ENNReal.ofNNReal (by apply Subtype.ext; norm_num [unitInterval.toNNReal])
+      exact congrArg ENNReal.ofNNReal (by apply Nonneg.ext; norm_num)
+    · exact congrArg ENNReal.ofNNReal (by apply Nonneg.ext; norm_num [unitInterval.toNNReal])
     · exact congrArg ENNReal.ofNNReal (by
-        apply Subtype.ext
+        apply Nonneg.ext
         norm_num [unitInterval.toNNReal, unitInterval.symm])
   simp only [coinStream, h]
 

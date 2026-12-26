@@ -13,6 +13,8 @@ public import MathlibExt.RingTheory.SimpleModule.BaseChangeConjugates
 public import MathlibExt.RingTheory.SimpleModule.MultiplicityOneBaseChange
 public import MathlibExt.RingTheory.SimpleModule.BaseChangeQuotient
 
+import Mathlib.RingTheory.TensorProduct.Finite
+
 /-!
 # Embedding an extension of scalars in a Galois-stable module
 

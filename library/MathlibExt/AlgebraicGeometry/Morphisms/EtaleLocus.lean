@@ -62,7 +62,7 @@ theorem _root_.RingHom.FormallyEtale.respectsIso : RingHom.RespectsIso @RingHom.
   refine RingHom.StableUnderComposition.respectsIso
     (fun _ _ _ _ _ _ f g hf hg => RingHom.FormallyEtale.comp hf hg) fun {R S} _ _ e => ?_
   let := e.toRingHom.toAlgebra
-  exact Algebra.FormallyEtale.of_equiv (AlgEquiv.ofRingEquiv (f := e) fun _ => rfl)
+  exact Algebra.FormallyEtale.of_equiv (AlgEquiv.ofCommutes e fun _ => rfl)
 
 /-- On affine charts, the stalk map is formally étale exactly at the étale primes: let
 `f : X ⟶ Y` be a morphism of schemes, `U` an affine open of `Y`, `V` an affine open of `X` with

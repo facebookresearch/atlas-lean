@@ -17,7 +17,7 @@ public import Mathlib.Topology.Bornology.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Mathlib.Topology.Order.OrderClosed
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
-public import Mathlib.Data.Real.Sqrt
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.NormNum.RealSqrt
 
 @[expose] public section

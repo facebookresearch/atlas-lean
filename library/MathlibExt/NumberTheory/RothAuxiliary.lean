@@ -107,7 +107,7 @@ private theorem rothMvHasse_coeff {m : ℕ} {R : Type*} [CommSemiring R]
         have heqh := congrArg (fun x : RothMvIndex m ↦ x h) heq
         have hleh := hle h
         simp only [Finsupp.add_apply]
-        exact (tsub_eq_iff_eq_add_of_le hleh).mp heqh
+        exact (tsub_eq_iff_eq_add_of_le hleh).mp heqh.symm
       · obtain ⟨h, hh⟩ := not_forall.mp hle
         push Not at hh
         have hz : (Nat.choose (j h) (i h) : R) = 0 := by
@@ -2702,7 +2702,7 @@ private theorem rothMvOfCoeff_coeff {m : ℕ} {r : Fin m → ℕ} (c : RothCoeff
   · intro k _hk hkj
     simp only [ite_eq_right_iff]
     intro hidx
-    exact (hkj (rothBoxIndex_injective hidx)).elim
+    exact (hkj (rothBoxIndex_injective hidx.symm)).elim
   · simp
 
 private theorem rothMvOfCoeff_ne_zero {m : ℕ} {r : Fin m → ℕ} {c : RothCoeff r}
@@ -2730,7 +2730,7 @@ private theorem rothMvOfCoeff_degreeBound {m : ℕ} {r : Fin m → ℕ} (c : Rot
     simp only [rothBoxIndex_apply] at this
     have hjle : (j h : ℕ) ≤ r h := Nat.le_of_lt_succ (j h).isLt
     omega
-  simp [hne]
+  simp [Ne.symm hne]
 
 private theorem rothMvL1_ofCoeff_le {m : ℕ} {r : Fin m → ℕ} (c : RothCoeff r) :
     rothMvL1 (rothMvOfCoeff c) ≤ ∑ j, (c j).natAbs := by
@@ -3808,7 +3808,6 @@ private theorem roth_denProduct_mul_eval₂ {m : ℕ}
       (P.coeff d : ℚ) *
         ((∏ h, ((q h).den : ℚ) ^ r h) * ∏ h, q h ^ d h) by
       rw [algebraMap_int_eq, Int.coe_castRingHom]
-      dsimp only
       ring]
   rw [Finset.prod_mul_distrib]
   congr 1
@@ -4493,7 +4492,6 @@ private theorem rothAuxTerm_eval (α : ℝ) (hα : IsAlgebraic ℚ α)
     rothScaledPowerCoord_eval α hα hn]
   rw [map_prod]
   rw [algebraMap_int_eq, Int.coe_castRingHom]
-  dsimp only
   simp only [Int.cast_natCast]
   dsimp [S]
   ring

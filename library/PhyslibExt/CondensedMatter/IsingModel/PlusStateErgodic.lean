@@ -317,7 +317,7 @@ lemma gv_bond_glue_supermod (S : Finset (Site d)) (η η' : ConfigSpace (Site d)
     bond (gvGlue η S a) e + bond (gvGlue η' S b) e
       ≤ bond (gvGlue η S (a ⊓ b)) e + bond (gvGlue η' S (a ⊔ b)) e := by
   induction e using Sym2.inductionOn with
-  | hf x y =>
+  | mk x y =>
     simp only [bond_mk]
     rw [gv_spin_glue_inf S η η' hle a b x, gv_spin_glue_inf S η η' hle a b y,
         gv_spin_glue_sup S η η' hle a b x, gv_spin_glue_sup S η η' hle a b y]
@@ -475,7 +475,7 @@ lemma gv_bond_glue_ovr_eq_of_notMem {Sin Sout : Finset (Site d)} (hsub : Sin ⊆
     {e : Sym2 (Site d)} (heE : e ∈ (hypercubicLattice d).edgeSet) (heB : e ∉ gvBondTouch Sin) :
     bond (gvGlue η Sout (gvOvr hsub σ τ)) e = bond (gvGlue η Sout σ) e := by
   induction e with
-  | h a b =>
+  | mk a b =>
     rw [SimpleGraph.mem_edgeSet] at heE
     rw [bond_mk, bond_mk]
     have ha : a ∉ Sin := fun h => heB (gv_mk_mem_bondTouch heE (Or.inl h))
@@ -788,7 +788,7 @@ lemma iptp_spin_shift (g : Multiplicative (Site d)) (c : ConfigSpace (Site d)) (
 lemma iptp_bond_shift (g : Multiplicative (Site d)) (c : ConfigSpace (Site d)) (e : Sym2 (Site d)) :
     bond (ConfigSpace.shift g c) (g • e) = bond c e := by
   induction e with
-  | h x y => rw [smul_sym2_mk, bond_mk, bond_mk, iptp_spin_shift, iptp_spin_shift]
+  | mk x y => rw [smul_sym2_mk, bond_mk, bond_mk, iptp_spin_shift, iptp_spin_shift]
 
 lemma iptp_gvEnergy_shift (g : Multiplicative (Site d)) (S : Finset (Site d)) (h : ℝ)
     (τ : {x // x ∈ S} → Bool) :

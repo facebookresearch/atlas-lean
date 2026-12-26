@@ -93,14 +93,14 @@ theorem certificate {I Q : Type*} [Fintype I] [DecidableEq I] [Fintype Q]
     exact mul_left_cancel (eq.trans (mul_one (sign f)).symm)
 
 private theorem rigid {I : Type*} [Fintype I] [DecidableEq I] (p : Perm I) (cyc : p.IsCycle)
-    (full : p.support = univ) (g : Perm I) (allowed : ∀ i, g i = i ∨ g i = p i)
+    (full : p.supportFinset = univ) (g : Perm I) (allowed : ∀ i, g i = i ∨ g i = p i)
     (neg : sign g ≠ 1) : g=p := by
   obtain ⟨c,hc,_,part⟩:=oneFactor g neg
   have mem : c ∈ p.cycleFactorsFinset := mem_cycleFactorsFinset_iff.mpr ⟨hc,fun i hi => by
-    have move:=mem_support.mp hi; have eq:=part i move
+    have move:=mem_supportFinset_iff.mp hi; have eq:=part i move
     exact eq.trans ((allowed i).resolve_left (fun fixed => move (eq.trans fixed)))⟩
   rw [cyc.cycleFactorsFinset_eq_singleton,mem_singleton] at mem
-  subst c; ext i; exact (part i (mem_support.mp (full ▸ mem_univ i))).symm
+  subst c; ext i; exact (part i (mem_supportFinset_iff.mp (full ▸ mem_univ i))).symm
 
 /-- **An opposite-sign membership rival may have to change arbitrarily many rows.**
 On a roster of $2k+2$ rows, permit just the identity cell and the cyclic
@@ -118,8 +118,8 @@ theorem large (k : ℕ) :
     sign p ≠ 1 ∧ (∀ i, p i ≠ i) ∧
       ∀ g : Perm (Fin (2*k+2)), (∀ i, g i=i ∨ g i=p i) → sign g ≠ 1 → g=p := by
   intro p; have cycle : p.IsCycle := isCycle_finRotate_of_le (by omega)
-  have full : p.support=univ := support_finRotate_of_le (by omega)
-  refine ⟨?_,fun i => mem_support.mp (full ▸ mem_univ i),rigid p cycle full⟩
+  have full : p.supportFinset=univ := support_finRotate_of_le (by omega)
+  refine ⟨?_,fun i => mem_supportFinset_iff.mp (full ▸ mem_univ i),rigid p cycle full⟩
   rw [cycle.sign,full,card_univ,Fintype.card_fin,show 2*k+2=2*(k+1) by omega,pow_mul]
   simp
 

@@ -25,6 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Combinatorics.Pigeonhole
 import MathlibExt.GraphTheory.RamseyGraphRegularInducedErdosProblem1031
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # Counting induced subgraphs of Ramsey graphs (Erdős Problem 1036)

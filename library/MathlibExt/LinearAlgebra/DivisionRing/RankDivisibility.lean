@@ -116,7 +116,8 @@ theorem dvd_rank_of_divisionRing_action (F : Type uF) (D : Type uD)
     (A : Matrix m n L)
     (hD : ∀ (a : D) (v : n → L), A.mulVec (a • v) = a • A.mulVec v)
     {d : ℕ} (hd : 0 < d) (hL : Module.finrank F L = d)
-    (hDD : Module.finrank F D = d ^ 2) : d ∣ A.rank :=
-  LinearMap.dvd_finrank_range_of_divisionRing_action F D A.mulVecLin hD hd hL hDD
+    (hDD : Module.finrank F D = d ^ 2) : d ∣ A.rank := by
+  rw [← Matrix.finrank_range_mulVecLin]
+  exact LinearMap.dvd_finrank_range_of_divisionRing_action F D A.mulVecLin hD hd hL hDD
 
 end Matrix

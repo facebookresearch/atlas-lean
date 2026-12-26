@@ -54,7 +54,7 @@ theorem ext_of_precomp_sigma_ι
   apply (cancel_epi (PreservesCoproduct.iso E K).inv).mp
   apply Sigma.hom_ext
   intro j
-  simpa only [E, PreservesCoproduct.inv_hom, ι_comp_sigmaComparison_assoc,
+  simpa only [E, PreservesCoproduct.iso_inv, ι_comp_sigmaComparison_assoc,
     HomologicalComplex.eval_map, zero_cochain_comp_v, ofHom_v] using
     congr_v (h j) p q hpq
 

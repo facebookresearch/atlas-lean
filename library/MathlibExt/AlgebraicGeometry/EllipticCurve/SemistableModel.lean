@@ -113,7 +113,7 @@ private theorem exists_prime_ne_three_odd_factorization {n : ℕ}
     by_cases hp : p = 3
     · subst hp
       simp
-    · rw [hfac p hp, ite_eq_right (Ne.symm hp)]
+    · rw [hfac p hp, ite_eq_right hp]
   have ha13 : a = 1 ∨ a = 3 := by
     have hk := (Nat.squarefree_iff_factorization_le_one ha0).mp hsq 3
     generalize hk' : a.factorization 3 = k at hk ha3

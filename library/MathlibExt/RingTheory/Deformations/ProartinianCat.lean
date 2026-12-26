@@ -251,7 +251,7 @@ theorem toResidueField_surjective (R : ProartinianCat 𝓞) :
   (IsResidueAlgebra.algEquiv 𝓞 R).symm.surjective.comp Ideal.Quotient.mk_surjective
 
 theorem ker_toResidueField (R : ProartinianCat 𝓞) :
-    RingHom.ker (toResidueField R).hom = maximalIdeal R :=
+    RingHom.ker (toResidueField R).hom.toRingHom = maximalIdeal R :=
   IsLocalRing.ker_eq_maximalIdeal (toResidueField R).hom.toRingHom (toResidueField_surjective R)
 
 /-- **Morphisms to the residue field.** Every morphism to the residue field sends `r` to the

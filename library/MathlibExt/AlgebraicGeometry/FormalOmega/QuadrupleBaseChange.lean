@@ -638,7 +638,8 @@ variable {B : Type} [CommRing B] [Algebra 𝒪 B] {B' : Type} [CommRing B'] [Alg
 private theorem tmul_mem_map_line_sup (f : B →ₐ[𝒪] B') (d : DeligneDatum (K := K) π B)
     (𝔮 : Ideal B') (M : FullLattice 𝒪 K) (v : ↥M.1)
     (h : (1 : B) ⊗ₜ[𝒪] v ∈
-      d.line M ⊔ (Ideal.comap f 𝔮 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M))) :
+      d.line M ⊔
+        (Ideal.comap f.toRingHom 𝔮 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M))) :
     (1 : B') ⊗ₜ[𝒪] v ∈
       (d.map π f).line M ⊔ (𝔮 • ⊤ : Submodule B' (latticeBaseChange 𝒪 K B' M)) := by
   rw [← rTensor_one_tmul f M v]
@@ -655,7 +656,7 @@ private theorem tmul_mem_map_line_sup (f : B →ₐ[𝒪] B') (d : DeligneDatum 
 
 private theorem edgeNondegAt_of_map (f : B →ₐ[𝒪] B') (d : DeligneDatum (K := K) π B)
     (𝔮 : Ideal B') (M' M : FullLattice 𝒪 K) (h : (d.map π f).EdgeNondegAt π 𝔮 M' M) :
-    d.EdgeNondegAt π (Ideal.comap f 𝔮) M' M := by
+    d.EdgeNondegAt π (Ideal.comap f.toRingHom 𝔮) M' M := by
   obtain ⟨hle, hπ, h1, h2⟩ := h
   exact ⟨hle, hπ, fun v hv hmem => h1 v hv (tmul_mem_map_line_sup f d 𝔮 M v hmem),
     fun v' hv' hmem => h2 v' hv' (tmul_mem_map_line_sup f d 𝔮 M' v' hmem)⟩
@@ -670,7 +671,7 @@ private theorem exists_not_mem {k : ℕ} (f : Fin k → B) (hf : Ideal.span (Set
 
 private theorem comap_toAlgHom (C : Type) [CommRing C] [Algebra 𝒪 C] [Algebra B C]
     [IsScalarTower 𝒪 B C] (I : Ideal C) :
-    Ideal.comap (IsScalarTower.toAlgHom 𝒪 B C) I = Ideal.comap (algebraMap B C) I :=
+    Ideal.comap (IsScalarTower.toAlgHom 𝒪 B C).toRingHom I = Ideal.comap (algebraMap B C) I :=
   Ideal.ext fun _ => Iff.rfl
 
 private theorem ker_eq_line {C : Type} [CommRing C] [Algebra 𝒪 C] [Algebra B C]

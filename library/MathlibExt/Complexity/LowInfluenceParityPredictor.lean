@@ -77,7 +77,10 @@ theorem low_influence_parity_predictor {n : ℕ} (f : BoolCube n → ℝ)
       (∑ S with S.card ≤ k ∧ ¬S ⊆ J, a S^2) + ∑ S with 8*I < (S.card:ℝ), a S^2 := by
     simp only [boolVariance_eq_sum_sq,sum_filter]
     rw [show K = univ.filter (fun S => S.Nonempty ∧ S.card ≤ k ∧ S ⊆ J) by
-      ext S; simp [K,Finset.nonempty_iff_ne_empty,and_comm], sum_filter]
+      ext S
+      simp only [K, Finset.mem_erase, Finset.mem_filter, Finset.mem_powerset,
+        Finset.mem_univ, true_and, Finset.ne_empty_iff_nonempty, and_assoc,
+        and_left_comm, and_comm], sum_filter]
     simp only [← sum_add_distrib]; apply sum_le_sum; intro S _
     have nneg : 0 ≤ a S ^ 2 := sq_nonneg _
     have imp : ¬ S.card ≤ k → 8*I < (S.card:ℝ) := fun h =>

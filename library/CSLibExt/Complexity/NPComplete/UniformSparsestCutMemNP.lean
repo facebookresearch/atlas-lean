@@ -218,7 +218,9 @@ private theorem checkGraph_iff {x : Bits} {i : UniformSparsestCutInstance}
     rw [← (Option.some.inj hp : decodeNat p = v), Nat.pos_iff_ne_zero, ne_eq,
       decodeNat_eq_zero_iff]
     simp
-  rw [checkGraph, frameCountEq_decode he, hc, allF_decode he (Q := fun e =>
+  rw [checkGraph]
+  dsimp only
+  rw [frameCountEq_decode he, hc, allF_decode he (Q := fun e =>
     decide (e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E))]
   · simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, pos _ _ ha, pos _ _ hb,
       WellFormed, ← nd, eq_comm (a := E.length), and_assoc]
@@ -327,7 +329,9 @@ private theorem verify_iff {x w : Bits} {i : UniformSparsestCutInstance} {vs : L
   have hc := distinctCount_eq (mem := natMemRaw) hw fun _ _ _ _ hvs hv => by
     rw [natMemRaw_eq hvs, List.contains_iff_mem, (Option.some.inj hv : decodeNat _ = _)]
   have hv := crossing_count (i := (n, E, a, b)) he hw
-  rw [verify, allF_decode hw (Q := fun v => decide (v < n))]
+  rw [verify]
+  dsimp only
+  rw [allF_decode hw (Q := fun v => decide (v < n))]
   · simp only [h, hw, Option.isSome_some, Bool.and_eq_true, true_and, checkGraph_iff h,
       List.all_eq_true, decide_eq_true_eq, hc, hv, boundOK_iff, validCut, List.mem_toFinset,
       (Option.some.inj hn : decodeNat _ = n), (Option.some.inj ha : decodeNat _ = a),

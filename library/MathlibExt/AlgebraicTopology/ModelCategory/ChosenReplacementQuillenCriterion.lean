@@ -56,19 +56,8 @@ theorem unit_isIso_iff_original_word_weak (X : C) :
     IsIso ((chosenAdjunction adj q r).unit.app ((projection C).obj X)) ↔
       weakEquivalences C
         (adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj (q.Q.obj X)))) := by
-  let i := sourceReplacementIso q X
-  let eta := (chosenAdjunction adj q r).unit.app ((projection C).obj X)
-  let w : q.Q.obj X ⟶ R.obj (r.R.obj (L.obj (q.Q.obj X))) :=
-    adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj (q.Q.obj X)))
-  let t : (projection C).obj (q.Q.obj X) ⟶
-      (right adj r).obj ((left adj q).obj ((projection C).obj X)) := (projection C).map w
-  have ht : eta = i.inv ≫ t := unit_original_inverse adj q r X
-  have h₀ : IsIso eta ↔ IsIso (i.inv ≫ t) :=
-    ⟨fun h => ht ▸ h, fun h => ht.symm ▸ h⟩
-  have h₁ : IsIso (i.inv ≫ t) ↔ IsIso t := isIso_comp_left_iff i.inv t
-  have h₂ : IsIso t ↔ weakEquivalences C w :=
-    (weakEquivalence_iff_isIso_map_of_isLocalization (projection C) w).symm
-  exact h₀.trans (h₁.trans h₂)
+  rw [unit_original_inverse, isIso_comp_left_iff, isIso_comp_right_iff]
+  exact (weakEquivalence_iff_isIso_map_of_isLocalization (projection C) _).symm
 
 /-- The chosen derived counit at the image of `Y` is invertible iff `L.map (q.q.app (R.obj
 (r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)` is weak in `D`. -/
@@ -76,19 +65,8 @@ theorem counit_isIso_iff_original_word_weak (Y : D) :
     IsIso ((chosenAdjunction adj q r).counit.app ((projection D).obj Y)) ↔
       weakEquivalences D
         (L.map (q.q.app (R.obj (r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)) := by
-  let i := targetReplacementIso r Y
-  let epsilon := (chosenAdjunction adj q r).counit.app ((projection D).obj Y)
-  let w : L.obj (q.Q.obj (R.obj (r.R.obj Y))) ⟶ r.R.obj Y :=
-    L.map (q.q.app (R.obj (r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)
-  let t : (left adj q).obj ((right adj r).obj ((projection D).obj Y)) ⟶
-      (projection D).obj (r.R.obj Y) := (projection D).map w
-  have ht : epsilon = t ≫ i.inv := counit_original_inverse adj q r Y
-  have h₀ : IsIso epsilon ↔ IsIso (t ≫ i.inv) :=
-    ⟨fun h => ht ▸ h, fun h => ht.symm ▸ h⟩
-  have h₁ : IsIso (t ≫ i.inv) ↔ IsIso t := isIso_comp_right_iff t i.inv
-  have h₂ : IsIso t ↔ weakEquivalences D w :=
-    (weakEquivalence_iff_isIso_map_of_isLocalization (projection D) w).symm
-  exact h₀.trans (h₁.trans h₂)
+  rw [counit_original_inverse, isIso_comp_left_iff, isIso_comp_right_iff]
+  exact (weakEquivalence_iff_isIso_map_of_isLocalization (projection D) _).symm
 
 /-- The chosen derived unit is an isomorphism of functors iff `adj.unit.app (q.Q.obj X) ≫ R.map
 (r.r.app (L.obj (q.Q.obj X)))` is weak for every `X : C`. -/

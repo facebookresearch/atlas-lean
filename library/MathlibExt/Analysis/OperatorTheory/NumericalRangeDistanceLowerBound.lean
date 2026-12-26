@@ -101,7 +101,7 @@ theorem infDist_conj_numericalRange_mul_norm_le_norm_sub_smul_apply
       Metric.infDist_le_dist_of_mem (inner_mem_numericalRange T hu)
     _ = ‖inner ℂ (S u) u‖ := by
       rw [dist_comm, dist_eq_norm]
-      simp [S, hu]
+      simp [S, inner_sub_left, inner_smul_left, hu]
     _ ≤ ‖S u‖ * ‖u‖ := norm_inner_le_norm _ _
     _ = ‖S ψ‖ / ‖ψ‖ := by simp [hu, u, norm_smul, div_eq_inv_mul]
 

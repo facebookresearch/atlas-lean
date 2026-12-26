@@ -54,13 +54,27 @@ variable (F : Localized W₁ ⥤ Localized W₂ ⥤ Localized W₃)
     ((F.obj ((project W₁).obj A)).obj ((project W₂).obj B) ⟶ (project W₃).obj Z) ≃
       ((project W₂).obj B ⟶ (G.obj (op ((project W₁).obj A))).obj ((project W₃).obj Z)))
 
+private lemma project_surjective {C : Type u₀} [Category.{v₀} C] (W : MorphismProperty C) :
+    Function.Surjective (project W).obj :=
+  fun X ↦ ⟨_, Construction.objEquiv_apply_symm_apply W X⟩
+
+private lemma objEquiv_symm_project {C : Type u₀} [Category.{v₀} C] (W : MorphismProperty C)
+    (X : C) : (Construction.objEquiv W).symm ((project W).obj X) = X := by
+  rw [project, ← Construction.objEquiv_apply, Equiv.symm_apply_apply]
+
 /-- The same actual original Hom functions, on every canonical localization object. -/
 def homEquiv (A : Localized W₁) (B : Localized W₂) (Z : Localized W₃) :
     ((F.obj A).obj B ⟶ Z) ≃ (B ⟶ (G.obj (op A)).obj Z) := by
-  rcases A with ⟨⟨X⟩⟩
-  rcases B with ⟨⟨Y⟩⟩
-  rcases Z with ⟨⟨E⟩⟩
-  exact nativeHom X Y E
+  rw [← Construction.objEquiv_apply_symm_apply W₁ A,
+    ← Construction.objEquiv_apply_symm_apply W₂ B,
+    ← Construction.objEquiv_apply_symm_apply W₃ Z]
+  exact nativeHom _ _ _
+
+private lemma homEquiv_project (A : C₁) (B : C₂) (Z : C₃) :
+    homEquiv W₁ W₂ W₃ F G nativeHom ((project W₁).obj A) ((project W₂).obj B)
+      ((project W₃).obj Z) = nativeHom A B Z := by
+  simp only [homEquiv, eq_mpr_eq_cast, cast_eq_iff_heq, cast_heq_iff_heq]
+  rw [objEquiv_symm_project, objEquiv_symm_project, objEquiv_symm_project]
 
 private def sourceNaturality : MorphismProperty (Localized W₂) := fun B B' f =>
   ∀ (A : Localized W₁) (Z : Localized W₃) (g : (F.obj A).obj B' ⟶ Z),
@@ -143,47 +157,50 @@ variable
 include hSource in
 private theorem sourceNaturality_original {X Y : C₂} (f : X ⟶ Y) :
     sourceNaturality W₁ W₂ W₃ F G nativeHom ((project W₂).map f) := by
-  rintro ⟨⟨A⟩⟩ ⟨⟨Z⟩⟩ g
-  exact hSource A f Z g
+  intro A Z
+  obtain ⟨A, rfl⟩ := project_surjective W₁ A
+  obtain ⟨Z, rfl⟩ := project_surjective W₃ Z
+  simpa only [homEquiv_project] using hSource A f Z
 
 include hTarget in
 private theorem targetNaturality_original {X Y : C₃} (f : X ⟶ Y) :
     targetNaturality W₁ W₂ W₃ F G nativeHom ((project W₃).map f) := by
-  rintro ⟨⟨A⟩⟩ ⟨⟨B⟩⟩ g
-  exact hTarget A B f g
+  intro A B
+  obtain ⟨A, rfl⟩ := project_surjective W₁ A
+  obtain ⟨B, rfl⟩ := project_surjective W₂ B
+  simpa only [homEquiv_project] using hTarget A B f
 
 include hParameter in
 private theorem parameterNaturality_original {X Y : C₁} (f : X ⟶ Y) :
     parameterNaturality W₁ W₂ W₃ F G nativeHom ((project W₁).map f) := by
-  rintro ⟨⟨B⟩⟩ ⟨⟨Z⟩⟩ g
-  exact hParameter f B Z g
+  intro B Z
+  obtain ⟨B, rfl⟩ := project_surjective W₂ B
+  obtain ⟨Z, rfl⟩ := project_surjective W₃ Z
+  simpa only [homEquiv_project] using hParameter f B Z
 
 include hSource in
 private theorem sourceNaturality_all : sourceNaturality W₁ W₂ W₃ F G nativeHom = ⊤ := by
-  apply Construction.morphismProperty_eq_top
+  apply Construction.morphismProperty_eq_top'
   · intro X Y f
     exact sourceNaturality_original W₁ W₂ W₃ F G nativeHom hSource f
-  · intro X Y f hf
-    exact sourceNaturality_inverse W₁ W₂ W₃ F G nativeHom (Construction.wIso f hf)
-      (sourceNaturality_original W₁ W₂ W₃ F G nativeHom hSource f)
+  · intro X Y e he
+    exact sourceNaturality_inverse W₁ W₂ W₃ F G nativeHom e he
 
 include hTarget in
 private theorem targetNaturality_all : targetNaturality W₁ W₂ W₃ F G nativeHom = ⊤ := by
-  apply Construction.morphismProperty_eq_top
+  apply Construction.morphismProperty_eq_top'
   · intro X Y f
     exact targetNaturality_original W₁ W₂ W₃ F G nativeHom hTarget f
-  · intro X Y f hf
-    exact targetNaturality_inverse W₁ W₂ W₃ F G nativeHom (Construction.wIso f hf)
-      (targetNaturality_original W₁ W₂ W₃ F G nativeHom hTarget f)
+  · intro X Y e he
+    exact targetNaturality_inverse W₁ W₂ W₃ F G nativeHom e he
 
 include hParameter in
 private theorem parameterNaturality_all : parameterNaturality W₁ W₂ W₃ F G nativeHom = ⊤ := by
-  apply Construction.morphismProperty_eq_top
+  apply Construction.morphismProperty_eq_top'
   · intro X Y f
     exact parameterNaturality_original W₁ W₂ W₃ F G nativeHom hParameter f
-  · intro X Y f hf
-    exact parameterNaturality_inverse W₁ W₂ W₃ F G nativeHom (Construction.wIso f hf)
-      (parameterNaturality_original W₁ W₂ W₃ F G nativeHom hParameter f)
+  · intro X Y e he
+    exact parameterNaturality_inverse W₁ W₂ W₃ F G nativeHom e he
 
 include hSource in
 /-- Actual source naturality extends to every localized second-variable arrow. -/
@@ -253,7 +270,6 @@ theorem parametrizedAdjunction_source (A : C₁) (B : C₂) (Z : C₃)
       nativeHom A B Z f := by
   change (adjunction W₁ W₂ W₃ F G nativeHom hSource hTarget ((project W₁).obj A)).homEquiv
     ((project W₂).obj B) ((project W₃).obj Z) f = _
-  rw [adjunction_homEquiv]
-  rfl
+  rw [adjunction_homEquiv, homEquiv_project]
 
 end CategoryTheory.Localization.ParametrizedHomExtension

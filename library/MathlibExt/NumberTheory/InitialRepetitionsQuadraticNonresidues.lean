@@ -12,6 +12,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 /-!
 # Quadratic nonresidues in the initial-repetitions congruences

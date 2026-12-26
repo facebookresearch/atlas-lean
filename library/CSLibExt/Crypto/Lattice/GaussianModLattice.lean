@@ -125,14 +125,14 @@ private lemma addHaar_eq_inv_smul_volume {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {ι : Type*} [Fintype ι] (b : Basis ι ℝ E) :
     b.addHaar = (volume (ZSpan.fundamentalDomain b))⁻¹ • (volume : Measure E) := by
-  have hP : volume (ZSpan.fundamentalDomain b) = volume (parallelepiped b) :=
+  have hP : volume (ZSpan.fundamentalDomain b) = volume (parallelepiped ℝ b) :=
     measure_congr (ZSpan.fundamentalDomain_ae_parallelepiped b volume)
   have h := Measure.addHaarMeasure_unique (volume : Measure E) b.parallelepiped
   rw [← Basis.addHaar_def, Basis.coe_parallelepiped] at h
   have h0 : volume (ZSpan.fundamentalDomain b) ≠ 0 := ZSpan.measure_fundamentalDomain_ne_zero b
   have ht := volume_fundamentalDomain_ne_top b
   rw [hP] at h0 ht ⊢
-  calc b.addHaar = (volume (parallelepiped b))⁻¹ • (volume (parallelepiped b) • b.addHaar) := by
+  calc b.addHaar = (volume (parallelepiped ℝ b))⁻¹ • (volume (parallelepiped ℝ b) • b.addHaar) := by
         rw [smul_smul, ENNReal.inv_mul_cancel h0 ht, one_smul]
     _ = _ := by rw [← h]
 

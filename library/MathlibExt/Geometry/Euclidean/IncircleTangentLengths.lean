@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Geometry.Euclidean.Incenter.Basic
+public import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 import Mathlib.Analysis.Normed.Affine.Convex
 import Mathlib.Tactic.FinCases

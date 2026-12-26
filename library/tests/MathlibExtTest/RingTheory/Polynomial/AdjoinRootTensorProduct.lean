@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.RingTheory.Polynomial.AdjoinRootTensorProduct
+import Mathlib.Algebra.Module.Rat
 import Mathlib.Algebra.Polynomial.RingDivision
+import MathlibExt.RingTheory.Polynomial.AdjoinRootTensorProduct
 
 set_option autoImplicit false
 
@@ -81,7 +82,10 @@ noncomputable example (f : Polynomial ℚ) (hf : Irreducible f) :
     have hmap : Polynomial.map (algebraMap ℚ ℚ) f = f := by simp
     have h1 : (∏ i, g i) = f := Fin.prod_univ_one g
     rw [hmap, h1]
-  ⟨AdjoinRoot.tensorProductAlgEquivPi f g hirr hne hprod⟩
+  let e := @AlgEquiv.toRingEquiv ℚ _ _ _ _ _ _
+    (Algebra.TensorProduct.rightAlgebra (R := ℚ) (A := AdjoinRoot f) (B := ℚ)).toSMul
+    _ (AdjoinRoot.tensorProductAlgEquivPi f g hirr hne hprod)
+  ⟨{ e with map_smul' := map_rat_smul e }⟩
 
 /-- Concrete two-factor CRT over `ℚ`: `X * (X - 1)` splits into two distinct
 linear factors, exercising the public decomposition theorem. -/
@@ -115,4 +119,7 @@ noncomputable example :
     have hmap : Polynomial.map (algebraMap ℚ ℚ) (∏ i, g i) = ∏ i, g i := by
       simp
     rw [hmap]
-  exact ⟨AdjoinRoot.tensorProductAlgEquivPi (∏ i, g i) g hirr hne hprod⟩
+  let right := Algebra.TensorProduct.rightAlgebra (R := ℚ) (A := AdjoinRoot (∏ i, g i)) (B := ℚ)
+  let e := @AlgEquiv.toRingEquiv ℚ _ _ _ _ _ _ right.toSMul
+    _ (AdjoinRoot.tensorProductAlgEquivPi (∏ i, g i) g hirr hne hprod)
+  exact ⟨{ e with map_smul' := map_rat_smul e }⟩

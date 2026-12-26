@@ -14,6 +14,7 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.List.Sections
 public import Mathlib.Order.FixedPoints
 import Mathlib.Data.Set.Finite.Lattice
+import Mathlib.Order.FixedPoints.Kleene
 
 /-!
 # Datalog: least fixpoint, minimum model and naive evaluation

@@ -162,7 +162,7 @@ lemma isBackbonePath_edge_odd {n : Current V} {a b : V}
     (p : IsBackbonePath G n a b) {e : Sym2 V} (he : e ∈ p.1.edges) : Odd (n e) := by
   have h1 : e ∈ (oddSubgraph G n).edgeSet := p.1.edges_subset_edgeSet he
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [SimpleGraph.mem_edgeSet] at h1
     exact h1.2
 

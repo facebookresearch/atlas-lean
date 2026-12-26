@@ -399,10 +399,11 @@ private lemma minusOne : Nonempty ((f (-1 : ℚ)).Gal ≃* Equiv.Perm (Fin 4)) :
     have alt := Equiv.Perm.eq_alternatingGroup_of_index_eq_two h
     let σ := Gal.restrict f ℂ (Complex.conjAe.restrictScalars ℚ)
     have sw : (act σ).IsSwap := by
-      rw [← Equiv.Perm.card_support_eq_two]
+      rw [← Equiv.Perm.card_supportFinset_eq_two]
       have num := Gal.card_complex_roots_eq_card_real_add_card_not_gal_inv f
       rw [Set.toFinset_card, Set.toFinset_card, roots, twoReal] at num
-      change 4 = 2 + (act σ).support.card at num; omega
+      change 4 = 2 + (act σ).supportFinset.card at num
+      omega
     have mem : act σ ∈ H := ⟨σ, rfl⟩; rw [alt, Equiv.Perm.mem_alternatingGroup] at mem
     obtain ⟨x, y, ne, hxy⟩ := sw
     rw [hxy, Equiv.Perm.sign_swap ne] at mem

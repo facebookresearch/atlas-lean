@@ -85,7 +85,7 @@ private lemma enorm_fderiv_cos : ∀ x : ℝ,
   have hn1 : ‖fderiv ℝ Real.cos x‖ = |Real.sin x| := norm_fderiv_cos x
   have hn2 : ‖Real.sin x‖ = |Real.sin x| := Real.norm_eq_abs _
   have hnn : ‖fderiv ℝ Real.cos x‖₊ = ‖Real.sin x‖₊ :=
-    Subtype.ext (hn1.trans hn2.symm)
+    NNReal.eq (hn1.trans hn2.symm)
   rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm, hnn]
 
 private lemma sq_energy_cos : ∀ x : ℝ,
@@ -395,7 +395,7 @@ theorem variationalEigenvalue_one_le :
         simp
       have hnn : ‖fderiv ℝ (⇑u : ℝ → ℝ) x‖₊ =
           ‖(b * (-Real.sin x) : ℝ)‖₊ :=
-        Subtype.ext (hn.trans (Real.norm_eq_abs _).symm)
+        NNReal.eq (hn.trans (Real.norm_eq_abs _).symm)
       have he : (‖fderiv ℝ (⇑u : ℝ → ℝ) x‖ₑ : ℝ≥0∞) =
           ‖(b * (-Real.sin x) : ℝ)‖ₑ := by
         rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm, hnn]

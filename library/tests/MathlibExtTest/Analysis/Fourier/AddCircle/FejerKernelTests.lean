@@ -32,8 +32,8 @@ variable {T : ℝ} [hT : Fact (0 < T)]
 
 /-- The Fourier coefficients of the zero function vanish. -/
 private theorem fourierCoeff_zero (n : ℤ) :
-    fourierCoeff (T := T) (fun _ => (0 : ℂ)) n = 0 := by
-  simp [fourierCoeff]
+    AddCircle.fourierCoeff (T := T) (fun _ => (0 : ℂ)) n = 0 := by
+  simp [AddCircle.fourierCoeff]
 
 /-- Boundary case: `K₀ = 1`. -/
 example (x : AddCircle T) : AddCircle.fejerKernel (T := T) 0 x = 1 := by
@@ -92,8 +92,8 @@ example : TendstoUniformly
   AddCircle.fejer_uniform_convergence 1
 
 /-- The half-period point has first Fourier mode `-1`. -/
-example : (fourier (1 : ℤ) ((T / 2 : ℝ) : AddCircle T) : ℂ) = -1 := by
-  rw [fourier_coe_apply]
+example : (AddCircle.fourier (1 : ℤ) ((T / 2 : ℝ) : AddCircle T) : ℂ) = -1 := by
+  rw [AddCircle.fourier_coe_apply]
   have hTne : (T : ℂ) ≠ 0 := by exact_mod_cast hT.out.ne'
   have h : 2 * Real.pi * Complex.I * (1 : ℤ) * (T / 2 : ℝ) / T = Real.pi * Complex.I := by
     calc 2 * Real.pi * Complex.I * (1 : ℤ) * (T / 2 : ℝ) / T
@@ -105,8 +105,8 @@ example : (fourier (1 : ℤ) ((T / 2 : ℝ) : AddCircle T) : ℂ) = -1 := by
 example (N : ℕ) :
     ‖AddCircle.fejerKernel (T := T) N ((T / 2 : ℝ) : AddCircle T)‖ ≤
       4 / (((N : ℝ) + 1) * (1 : ℝ) ^ 2) := by
-  have hmode : (fourier (1 : ℤ) ((T / 2 : ℝ) : AddCircle T) : ℂ) = -1 := by
-    rw [fourier_coe_apply]
+  have hmode : (AddCircle.fourier (1 : ℤ) ((T / 2 : ℝ) : AddCircle T) : ℂ) = -1 := by
+    rw [AddCircle.fourier_coe_apply]
     have hTne : (T : ℂ) ≠ 0 := by exact_mod_cast hT.out.ne'
     have h : 2 * Real.pi * Complex.I * (1 : ℤ) * (T / 2 : ℝ) / T = Real.pi * Complex.I := by
       calc 2 * Real.pi * Complex.I * (1 : ℤ) * (T / 2 : ℝ) / T

@@ -64,9 +64,9 @@ private theorem finRotate_ne_self {n : ℕ} (hn : 2 ≤ n) (k : Fin n) : finRota
   · rw [finRotate_val_of_eq k (by omega)] at hv; omega
 
 private theorem support_finRotate_eq_univ {n : ℕ} (hn : 2 ≤ n) :
-    (finRotate n).support = univ := by
+    Equiv.Perm.supportFinset (finRotate n) = univ := by
   ext i
-  simp only [Equiv.Perm.mem_support, mem_univ, iff_true]
+  simp only [Equiv.Perm.mem_supportFinset_iff, mem_univ, iff_true]
   exact finRotate_ne_self hn i
 
 private theorem finRotate_pow_val {n : ℕ} (hn : 1 ≤ n) (d : ℕ) (i : Fin n) :
@@ -259,17 +259,17 @@ private theorem pShift_eq_finRotate_of_mem {n : ℕ} (I : Finset (Fin n))
     have hrot_a : (finRotate I.card a).val = 0 := finRotate_val_of_eq a ha_last
     exact Fin.ext (by omega)
 
-private theorem cycle_apply_ne {n : ℕ} (σ : Equiv.Perm (Fin n)) (hsupp : σ.support = univ)
+private theorem cycle_apply_ne {n : ℕ} (σ : Equiv.Perm (Fin n)) (hsupp : σ.supportFinset = univ)
     (i : Fin n) : σ i ≠ i := by
-  have hi : i ∈ σ.support := by rw [hsupp]; exact mem_univ i
-  exact Equiv.Perm.mem_support.mp hi
+  have hi : i ∈ σ.supportFinset := by rw [hsupp]; exact mem_univ i
+  exact Equiv.Perm.mem_supportFinset_iff.mp hi
 
 private theorem cycle_orderOf {n : ℕ} (σ : Equiv.Perm (Fin n)) (hcyc : σ.IsCycle)
-    (hsupp : σ.support = univ) : orderOf σ = n := by
+    (hsupp : σ.supportFinset = univ) : orderOf σ = n := by
   rw [hcyc.orderOf, hsupp, card_univ, Fintype.card_fin]
 
 private theorem cycle_pow_apply_ne {n : ℕ} (σ : Equiv.Perm (Fin n)) (hcyc : σ.IsCycle)
-    (hsupp : σ.support = univ) {k : ℕ} (hk0 : 0 < k) (hkn : k < n) (i : Fin n) :
+    (hsupp : σ.supportFinset = univ) {k : ℕ} (hk0 : 0 < k) (hkn : k < n) (i : Fin n) :
     (σ ^ k) i ≠ i := by
   intro heq
   have h1 : σ ^ k = 1 := by
@@ -285,11 +285,11 @@ private theorem cycle_pow_apply_ne {n : ℕ} (σ : Equiv.Perm (Fin n)) (hcyc : �
   omega
 
 private theorem cycle_sq_apply_ne {n : ℕ} (hn : 4 ≤ n) (σ : Equiv.Perm (Fin n))
-    (hcyc : σ.IsCycle) (hsupp : σ.support = univ) (i : Fin n) : σ (σ i) ≠ i := by
+    (hcyc : σ.IsCycle) (hsupp : σ.supportFinset = univ) (i : Fin n) : σ (σ i) ≠ i := by
   simpa [sq] using cycle_pow_apply_ne σ hcyc hsupp (by omega : 0 < 2) (by omega : 2 < n) i
 
 private theorem exists_equiv_conj_finRotate {n : ℕ} (hn : 1 ≤ n) (σ : Equiv.Perm (Fin n))
-    (hcyc : σ.IsCycle) (hsupp : σ.support = univ) :
+    (hcyc : σ.IsCycle) (hsupp : σ.supportFinset = univ) :
     ∃ e : Fin n ≃ Fin n, ∀ k : Fin n, e (finRotate n k) = σ (e k) := by
   let x₀ : Fin n := ⟨0, by omega⟩
   let f : Fin n → Fin n := fun k => (σ ^ k.val) x₀
@@ -358,9 +358,8 @@ private theorem derangement_thirdPerm_iff {n : ℕ} (σ : Equiv.Perm (Fin n))
     · exact hσ i (hj.trans (pShift_outside I hi))
 
 private theorem support_symm_eq {n : ℕ} (τ : Equiv.Perm (Fin n)) :
-    Equiv.Perm.support (τ.symm : Equiv.Perm (Fin n)) = τ.support := by
-  change τ⁻¹.support = τ.support
-  exact Equiv.Perm.support_inv τ
+    Equiv.Perm.supportFinset (τ.symm : Equiv.Perm (Fin n)) = τ.supportFinset :=
+  Equiv.Perm.supportFinset_inv τ
 
 private theorem card_solvedIn_three_firstCorrectAt_two_eq_validSubsets (n : ℕ)
     (S : (m : ℕ) → Equiv.Perm (Fin m)) (hS : IsInductivePermWordleStrategy n S) :
@@ -368,7 +367,7 @@ private theorem card_solvedIn_three_firstCorrectAt_two_eq_validSubsets (n : ℕ)
       PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 2} =
       (validSubsets (S n).symm).card := by
   let σ : Equiv.Perm (Fin n) := (S n).symm
-  have hσ_supp : σ.support = univ := (support_symm_eq (S n)).trans hS.2.2
+  have hσ_supp : σ.supportFinset = univ := (support_symm_eq (S n)).trans hS.2.2
   have hσ : ∀ i, σ i ≠ i := cycle_apply_ne σ hσ_supp
   have hguess2 : ∀ π : Equiv.Perm (Fin n), (∀ i, π i ≠ i) →
       (missesOf σ π).card < n →
@@ -563,7 +562,7 @@ public theorem card_solvedIn_three_firstCorrectAt_two_lt (n : ℕ) (hn : 4 ≤ n
   rw [card_solvedIn_three_firstCorrectAt_two_eq_validSubsets n S hS]
   let σ : Equiv.Perm (Fin n) := (S n).symm
   have hσ_cyc : σ.IsCycle := hS.2.1.inv
-  have hσ_supp : σ.support = univ := (support_symm_eq (S n)).trans hS.2.2
+  have hσ_supp : σ.supportFinset = univ := (support_symm_eq (S n)).trans hS.2.2
   have hσ_ne : ∀ i, σ i ≠ i := cycle_apply_ne σ hσ_supp
   have hσ_sq : ∀ i, σ (σ i) ≠ i := cycle_sq_apply_ne hn σ hσ_cyc hσ_supp
   have hσ_nrot : σ ≠ (finRotate n).symm := fun h =>
@@ -731,14 +730,17 @@ public theorem card_firstCorrectAt_two_cyclicShiftLeft_lt (n : ℕ) (hn : 4 ≤ 
   have hCSL : IsInductivePermWordleStrategy n (cyclicShiftLeftStrategy n) :=
     ⟨fun m hm => cyclicShiftLeftStrategy_of_ne hm.ne,
       by rw [cyclicShiftLeftStrategy_self]; exact (isCycle_finRotate_eq (by omega)).inv,
-      by rw [cyclicShiftLeftStrategy_self, support_symm_eq]
-         exact support_finRotate_eq_univ (by omega)⟩
+      by
+        have hs : Equiv.Perm.supportFinset (cyclicShiftLeftStrategy n n) = univ := by
+          rw [cyclicShiftLeftStrategy_self, support_symm_eq]
+          exact support_finRotate_eq_univ (by omega)
+        exact hs⟩
   rw [card_solvedIn_three_firstCorrectAt_two_eq_validSubsets n (cyclicShiftLeftStrategy n) hCSL,
     card_solvedIn_three_firstCorrectAt_two_eq_validSubsets n S hS,
     cyclicShiftLeftStrategy_self, Equiv.symm_symm]
   let σ : Equiv.Perm (Fin n) := (S n).symm
   have hσ_cyc : σ.IsCycle := hS.2.1.inv
-  have hσ_supp : σ.support = univ := (support_symm_eq (S n)).trans hS.2.2
+  have hσ_supp : σ.supportFinset = univ := (support_symm_eq (S n)).trans hS.2.2
   have hσ_ne : ∀ i, σ i ≠ i := cycle_apply_ne σ hσ_supp
   have hσ_sq : ∀ i, σ (σ i) ≠ i := cycle_sq_apply_ne hn σ hσ_cyc hσ_supp
   have hσ_nrot : σ ≠ finRotate n := fun h =>

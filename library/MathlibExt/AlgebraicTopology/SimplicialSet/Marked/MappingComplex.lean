@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Products
-import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Products
+public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 
 /-!
 # Actual marked standard-simplex mapping complexes
@@ -19,6 +21,8 @@ The ordinary Yoneda functor supplies all simplicial restriction equations.
 Pre- and postcomposition retain the same original marked maps. These are
 carrier constructions; no Kan or marked-model theorem is assumed.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

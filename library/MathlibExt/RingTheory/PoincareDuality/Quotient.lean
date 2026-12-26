@@ -162,13 +162,15 @@ theorem ker_eq_annihilator_of_surjective (hR : IsPoincareDualityAlgebra A r deg)
     (hS : IsPoincareDualityAlgebra B s degS) {d : ℕ} {y : R} (hy : y ∈ A d) (φ : R →ₐ[ℝ] S)
     (hφ : Function.Surjective φ) (hφA : ∀ q, ∀ a ∈ A q, φ a ∈ B q) (ψ : S →ₗ[ℝ] R)
     (hψφ : ∀ a, ψ (φ a) = y * a) (hdeg : ∀ t, deg (ψ t) = degS t) :
-    RingHom.ker φ = (Ideal.span {y}).annihilator := by
+    RingHom.ker (φ : R →+* S) = (Ideal.span {y}).annihilator := by
   ext a
   rw [RingHom.mem_ker, mem_annihilator_span_singleton_iff]
   constructor
   · intro ha
+    change φ a = 0 at ha
     rw [← hψφ, ha, map_zero]
   · intro ha
+    change φ a = 0
     let := gradedAlgebraOfIsPoincareDualityAlgebra hR
     have hhom := isHomogeneous_annihilator hy
     have hcomp : ∀ q, φ (DirectSum.decompose A a q) = 0 := by
@@ -196,7 +198,7 @@ theorem injective_of_surjective_of_comp_eq_mul (hR : IsPoincareDualityAlgebra A 
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro t ht
   obtain ⟨b, rfl⟩ := hφ t
-  have hb : b ∈ RingHom.ker φ := by
+  have hb : b ∈ RingHom.ker (φ : R →+* S) := by
     rw [ker_eq_annihilator_of_surjective hR hS hy φ hφ hφA ψ hψφ hdeg,
       mem_annihilator_span_singleton_iff, ← hψφ, ht]
   exact hb
@@ -204,17 +206,19 @@ theorem injective_of_surjective_of_comp_eq_mul (hR : IsPoincareDualityAlgebra A 
 /-- The algebra isomorphism `R ⧸ ann y ≃ S` induced by a surjective algebra map `φ : R → S`
 whose kernel is the annihilator `ann y = {a | y * a = 0}`. -/
 noncomputable def quotientAnnihilatorEquivOfSurjective {y : R} (φ : R →ₐ[ℝ] S)
-    (hφ : Function.Surjective φ) (hker : RingHom.ker φ = (Ideal.span {y}).annihilator) :
+    (hφ : Function.Surjective φ)
+    (hker : RingHom.ker (φ : R →+* S) = (Ideal.span {y}).annihilator) :
     (R ⧸ (Ideal.span {y}).annihilator) ≃ₐ[ℝ] S :=
   (Ideal.quotientEquivAlgOfEq ℝ hker.symm).trans (Ideal.quotientKerAlgEquivOfSurjective hφ)
 
 /-- The isomorphism `R ⧸ ann y ≃ S` induced by `φ` sends the class of `a` to `φ a`. -/
 @[simp]
 theorem quotientAnnihilatorEquivOfSurjective_mk {y : R} (φ : R →ₐ[ℝ] S)
-    (hφ : Function.Surjective φ) (hker : RingHom.ker φ = (Ideal.span {y}).annihilator) (a : R) :
+    (hφ : Function.Surjective φ)
+    (hker : RingHom.ker (φ : R →+* S) = (Ideal.span {y}).annihilator) (a : R) :
     quotientAnnihilatorEquivOfSurjective φ hφ hker (Ideal.Quotient.mk _ a) = φ a := by
-  rw [quotientAnnihilatorEquivOfSurjective, AlgEquiv.trans_apply, Ideal.quotientEquivAlgOfEq_mk]
-  exact RingHom.kerLift_mk (φ : R →+* S) a
+  simp only [quotientAnnihilatorEquivOfSurjective, AlgEquiv.trans_apply,
+    Ideal.quotientEquivAlgOfEq_mk, Ideal.quotientKerAlgEquivOfSurjective_mk]
 
 /-- Let $R$ and $S$ be commutative $\mathbb{R}$-algebras with families `A` and `B` of real
 subspaces $A^q \subseteq R$ (`A q`) and $B^q \subseteq S$ (`B q`), $q \in \mathbb{N}$, that are
@@ -227,7 +231,8 @@ maps the image of $A^q$ in $R/\operatorname{ann}(y)$
 (`Ideal.quotientGrading A (Ideal.span {y}).annihilator q`) onto $B^q$. -/
 theorem map_quotientAnnihilatorEquivOfSurjective (hA : DirectSum.IsInternal A)
     (hB : DirectSum.IsInternal B) {y : R} (φ : R →ₐ[ℝ] S) (hφ : Function.Surjective φ)
-    (hker : RingHom.ker φ = (Ideal.span {y}).annihilator) (hφA : ∀ q, ∀ a ∈ A q, φ a ∈ B q)
+    (hker : RingHom.ker (φ : R →+* S) = (Ideal.span {y}).annihilator)
+    (hφA : ∀ q, ∀ a ∈ A q, φ a ∈ B q)
     (q : ℕ) :
     (Ideal.quotientGrading A (Ideal.span {y}).annihilator q).map
       (quotientAnnihilatorEquivOfSurjective φ hφ hker).toLinearMap = B q := by
@@ -249,7 +254,8 @@ theorem map_quotientAnnihilatorEquivOfSurjective (hA : DirectSum.IsInternal A)
 /-- The isomorphism `R ⧸ ann y ≃ S` induced by `φ` carries the degree induced by `y` on
 `R ⧸ ann y` to `degS`, when `ψ (φ a) = y * a` and `deg (ψ t) = degS t`. -/
 theorem degS_quotientAnnihilatorEquivOfSurjective {y : R} (φ : R →ₐ[ℝ] S)
-    (hφ : Function.Surjective φ) (hker : RingHom.ker φ = (Ideal.span {y}).annihilator)
+    (hφ : Function.Surjective φ)
+    (hker : RingHom.ker (φ : R →+* S) = (Ideal.span {y}).annihilator)
     (ψ : S →ₗ[ℝ] R) (hψφ : ∀ a, ψ (φ a) = y * a) (hdeg : ∀ t, deg (ψ t) = degS t)
     (x : R ⧸ (Ideal.span {y}).annihilator) :
     degS (quotientAnnihilatorEquivOfSurjective φ hφ hker x) = quotientDeg deg y x := by
@@ -267,7 +273,7 @@ annihilator of `y` in `R₁`. -/
 theorem annihilator_tmul_one (y : R₁) :
     (Ideal.span {y ⊗ₜ[ℝ] (1 : R₂)}).annihilator =
       (Ideal.span {y}).annihilator.map
-        (Algebra.TensorProduct.includeLeft : R₁ →ₐ[ℝ] R₁ ⊗[ℝ] R₂) := by
+        (Algebra.TensorProduct.includeLeftRingHom : R₁ →+* R₁ ⊗[ℝ] R₂) := by
   apply Submodule.restrictScalars_injective ℝ _ _
   rw [Ideal.map_includeLeft_eq]
   have hex : Function.Exact ((Ideal.span {y}).annihilator.restrictScalars ℝ).subtype
@@ -288,9 +294,11 @@ theorem annihilator_tmul_one (y : R₁) :
 `R₁ ⊗ R₂ → (R₁ ⧸ ann y) ⊗ R₂`. -/
 theorem annihilator_tmul_one_eq_ker (y : R₁) :
     (Ideal.span {y ⊗ₜ[ℝ] (1 : R₂)}).annihilator =
-      RingHom.ker (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ ℝ (Ideal.span {y}).annihilator)
-        (AlgHom.id ℝ R₂)) := by
-  rw [annihilator_tmul_one, Algebra.TensorProduct.rTensor_ker _ (Ideal.Quotient.mkₐ_surjective ℝ _)]
+      RingHom.ker (Algebra.TensorProduct.map
+        (Ideal.Quotient.mkₐ ℝ (Ideal.span {y}).annihilator) (AlgHom.id ℝ R₂) :
+            R₁ ⊗[ℝ] R₂ →+* (R₁ ⧸ (Ideal.span {y}).annihilator) ⊗[ℝ] R₂) := by
+  rw [annihilator_tmul_one, Algebra.TensorProduct.rTensor_ker (R := ℝ) (C := R₂) _
+    (Ideal.Quotient.mkₐ_surjective ℝ _)]
   congr 1
   exact (Ideal.Quotient.mkₐ_ker ℝ _).symm
 
@@ -298,11 +306,14 @@ theorem annihilator_tmul_one_eq_ker (y : R₁) :
 class of `a ⊗ b` to `[a] ⊗ b`. -/
 noncomputable def quotientAnnihilatorTmulOneEquiv (y : R₁) :
     ((R₁ ⊗[ℝ] R₂) ⧸ (Ideal.span {y ⊗ₜ[ℝ] (1 : R₂)}).annihilator) ≃ₐ[ℝ]
-      (R₁ ⧸ (Ideal.span {y}).annihilator) ⊗[ℝ] R₂ :=
-  (Ideal.quotientEquivAlgOfEq ℝ (annihilator_tmul_one_eq_ker y)).trans
-    (Ideal.quotientKerAlgEquivOfSurjective
-      (Algebra.TensorProduct.map_surjective _ _ (Ideal.Quotient.mkₐ_surjective ℝ _)
-        (fun x => ⟨x, rfl⟩ : Function.Surjective (AlgHom.id ℝ R₂))))
+      (R₁ ⧸ (Ideal.span {y}).annihilator) ⊗[ℝ] R₂ := by
+  let f : R₁ ⊗[ℝ] R₂ →ₐ[ℝ] (R₁ ⧸ (Ideal.span {y}).annihilator) ⊗[ℝ] R₂ :=
+    Algebra.TensorProduct.map (Ideal.Quotient.mkₐ ℝ (Ideal.span {y}).annihilator) (AlgHom.id ℝ R₂)
+  have hf : Function.Surjective f :=
+    Algebra.TensorProduct.map_surjective _ _ (Ideal.Quotient.mkₐ_surjective ℝ _)
+      (fun x => ⟨x, rfl⟩ : Function.Surjective (AlgHom.id ℝ R₂))
+  exact (Ideal.quotientEquivAlgOfEq ℝ (annihilator_tmul_one_eq_ker y)).trans
+    (Ideal.quotientKerAlgEquivOfSurjective (f := f) hf)
 
 /-- The isomorphism `(R₁ ⊗ R₂) ⧸ ann (y ⊗ 1) ≃ (R₁ ⧸ ann y) ⊗ R₂` sends the class of `x` to the
 image of `x` under the quotient map tensored with the identity. -/
@@ -310,9 +321,8 @@ theorem quotientAnnihilatorTmulOneEquiv_mk (y : R₁) (x : R₁ ⊗[ℝ] R₂) :
     quotientAnnihilatorTmulOneEquiv y (Ideal.Quotient.mk _ x) =
       Algebra.TensorProduct.map (Ideal.Quotient.mkₐ ℝ (Ideal.span {y}).annihilator)
         (AlgHom.id ℝ R₂) x := by
-  rw [quotientAnnihilatorTmulOneEquiv, AlgEquiv.trans_apply, Ideal.quotientEquivAlgOfEq_mk]
-  exact RingHom.kerLift_mk (Algebra.TensorProduct.map
-    (Ideal.Quotient.mkₐ ℝ (Ideal.span {y}).annihilator) (AlgHom.id ℝ R₂)).toRingHom x
+  simp only [quotientAnnihilatorTmulOneEquiv, AlgEquiv.trans_apply,
+    Ideal.quotientEquivAlgOfEq_mk, Ideal.quotientKerAlgEquivOfSurjective_mk]
 
 /-- The isomorphism `(R₁ ⊗ R₂) ⧸ ann (y ⊗ 1) ≃ (R₁ ⧸ ann y) ⊗ R₂` sends the class of `a ⊗ b` to
 `[a] ⊗ b`. -/

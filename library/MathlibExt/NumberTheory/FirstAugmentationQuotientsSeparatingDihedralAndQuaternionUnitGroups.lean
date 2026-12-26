@@ -194,8 +194,8 @@ private lemma times {G : Type*} [Group G] (q : Bool) (f : J ≃ G)
   rw [Finset.sum_comm]; apply sum_congr rfl; intro a _; apply sum_congr rfl; intro b _
   rw [MonoidAlgebra.single_mul_single, MonoidAlgebra.coeff_single, Finsupp.single_apply]
   by_cases e : gm q a b = k
-  · rw [ite_eq_left e, ite_eq_left ((eq a b).mpr e)]
-  · rw [ite_eq_right e, ite_eq_right (fun h => e ((eq a b).mp h))]
+  · rw [ite_eq_left e, ite_eq_left ((eq a b).mpr e).symm]
+  · rw [ite_eq_right e, ite_eq_right (fun h => e ((eq a b).mp h.symm))]
 
 private def prod (q : Bool) (u v : Code) : Code :=
   encode fun k => ∑ i : J, ∑ j : J, bit u i * bit v j * bit (table q i j) k

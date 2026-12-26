@@ -43,7 +43,8 @@ example (a : A.carrier) (b : B.carrier) :
 
 example : (tensorProduct 𝕜 A B).order = A.order + B.order := rfl
 
-example : RingHom.ker (tensorProduct 𝕜 A B).augmentation ^ (A.order + B.order + 1) = ⊥ :=
+example : RingHom.ker (tensorProduct 𝕜 A B).augmentation.toRingHom ^
+    (A.order + B.order + 1) = ⊥ :=
   (tensorProduct 𝕜 A B).augmentationKernel_pow_succ
 
 example (a : A.carrier) :
@@ -201,15 +202,15 @@ example : QT.augmentation leftDirection = 0 := by
 
 example : QT.order = 2 := rfl
 
-example : RingHom.ker QT.augmentation ^ 3 = ⊥ := QT.augmentationKernel_pow_succ
+example : RingHom.ker QT.augmentation.toRingHom ^ 3 = ⊥ := QT.augmentationKernel_pow_succ
 
 /-- The left direction lies outside the square of the augmentation ideal of `QT`. -/
-example : leftDirection ∉ RingHom.ker QT.augmentation ^ 2 := by
+example : leftDirection ∉ RingHom.ker QT.augmentation.toRingHom ^ 2 := by
   intro h
-  have he : epsilon ∈ RingHom.ker QW.augmentation ^ 2 :=
+  have he : epsilon ∈ RingHom.ker QW.augmentation.toRingHom ^ 2 :=
     (Algebra.TensorProduct.includeLeft_mem_ker_productMap_pow_iff QW.augmentation QW.augmentation
       2 epsilon).mp h
-  have hn : RingHom.ker QW.augmentation ^ 2 = ⊥ := QW.augmentationKernel_pow_succ
+  have hn : RingHom.ker QW.augmentation.toRingHom ^ 2 = ⊥ := QW.augmentationKernel_pow_succ
   rw [hn] at he
   exact epsilon_ne_zero he
 

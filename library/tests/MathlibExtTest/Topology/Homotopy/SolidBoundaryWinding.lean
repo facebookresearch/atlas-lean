@@ -24,7 +24,7 @@ example (f : C(B, T)) (u v : T) (h : meridian f u = 1) :
   exact ⟨hv, fun e ↦ one_ne_zero (hv.symm.trans ((circle_iff f v).mp e))⟩
 
 -- Omitting a boundary point is impossible even after changing boundary parameters.
-example (e : B ≃ₜ B) : range (rim.comp (e : C(B, B))) = {z : V | ‖(z.2 : ℂ)‖ = 1} := by
+example (e : B ≃ₜ B) : range (rim.comp e.toContinuousMap) = {z : V | ‖(z.2 : ℂ)‖ = 1} := by
   rw [← rim_range]; exact e.surjective.range_comp rim
 
 end

@@ -23,6 +23,7 @@ public import Mathlib.RingTheory.KrullDimension.Basic
 public import MathlibExt.RingTheory.HilbertSamuel.FunctionBridge
 import MathlibExt.RingTheory.HilbertSamuel.Reduction
 import Mathlib.Algebra.Module.SpanRankOperations
+import Mathlib.RingTheory.Flat.Localization
 import Mathlib.RingTheory.LocalRing.Length
 import Mathlib.RingTheory.Polynomial.Quotient
 import Mathlib.Analysis.SpecificLimits.Basic

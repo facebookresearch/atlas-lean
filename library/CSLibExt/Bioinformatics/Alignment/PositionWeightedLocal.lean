@@ -347,7 +347,9 @@ private theorem firstCells_spec {α : Type*} (σ : α → α → ℤ) (o e : ℤ
   induction ys with
   | nil => simp [firstCells, optimum]
   | cons b ys ih =>
-    rw [firstCells, ih, tails_head, List.tails_cons, List.map_cons, optimum]
+    rw [firstCells, ih]
+    dsimp only
+    rw [tails_head, List.tails_cons, List.map_cons, optimum]
 
 private theorem nextCells_spec {α : Type*} (σ : α → α → ℤ) (o e : ℤ) (a : α) (xs ys : List α) :
     nextCells σ o e a ys (ys.tails.map (optimum σ o e xs)) =
@@ -355,14 +357,18 @@ private theorem nextCells_spec {α : Type*} (σ : α → α → ℤ) (o e : ℤ)
   induction ys with
   | nil => simp [nextCells, optimum]
   | cons b ys ih =>
-    rw [List.tails_cons, List.map_cons, nextCells, List.tail_cons, ih, tails_head, tails_head,
-      List.headD_cons, List.map_cons, optimum]
+    rw [List.tails_cons, List.map_cons, nextCells, List.tail_cons, ih]
+    dsimp only
+    rw [tails_head, tails_head, List.headD_cons, List.map_cons, optimum]
 
 private theorem scoreRows_spec {α : Type*} (σ : α → α → ℤ) (o e : ℤ) (xs ys : List α) :
     scoreRows σ o e xs ys = xs.tails.map fun u => ys.tails.map (optimum σ o e u) := by
   induction xs with
   | nil => simp [scoreRows, firstCells_spec σ]
-  | cons a xs ih => rw [scoreRows, ih, tails_head, nextCells_spec, List.tails_cons, List.map_cons]
+  | cons a xs ih =>
+    rw [scoreRows, ih]
+    dsimp only
+    rw [tails_head, nextCells_spec, List.tails_cons, List.map_cons]
 
 /-- `tableMax σ o e xs ys = max {M(i,j) | 0 ≤ i ≤ xs.length, 0 ≤ j ≤ ys.length}`, where
 `M(i,j)` is the first (no open gap) component of `scoreRows σ o e xs ys` at row `i`, column `j`.

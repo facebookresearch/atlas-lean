@@ -42,7 +42,7 @@ namespace SimpleGraph.EdgeIndexedMultigraph
 private theorem not_isDiag_ends {V E : Type*} (G : EdgeIndexedMultigraph V E) (e : E) :
     ¬(G.ends e).IsDiag := by
   induction h : G.ends e using Sym2.inductionOn with
-  | hf u v =>
+  | mk u v =>
     rw [Sym2.mk_isDiag_iff]
     rintro rfl
     exact G.loopless e u h
@@ -334,7 +334,7 @@ private theorem edgeSum_le_ncard {V E : Type*} [Fintype V] [Fintype E]
   have hcomp : ∀ e ∈ X, ∃ c : K.ConnectedComponent, e ∈ G.edgesWithin c.supp := by
     intro e he
     induction h : G.ends e using Sym2.inductionOn with
-    | hf u v =>
+    | mk u v =>
       refine ⟨K.connectedComponentMk u, fun w hw ↦ ?_⟩
       rw [inc_iff, h, Sym2.mem_iff] at hw
       rcases hw with rfl | rfl

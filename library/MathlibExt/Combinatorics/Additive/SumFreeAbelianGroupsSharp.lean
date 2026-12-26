@@ -17,6 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Maps
 import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
@@ -1378,7 +1379,7 @@ private theorem card_small_subsets_le {α : Type*} [Fintype α] {x K : ℝ}
       _ = (x + 1) ^ n * x ^ (-K) := by rw [← sum_mul, hsum]
   have h1 : (x + 1) ^ n ≤ Real.exp (x * n) := by
     calc (x + 1) ^ n ≤ (Real.exp x) ^ n := pow_le_pow_left₀ (by linarith) (Real.add_one_le_exp x) n
-      _ = Real.exp (x * n) := by rw [← Real.exp_nat_mul]; ring_nf
+      _ = Real.exp (x * n) := by rw [← Real.exp_natCast_mul]; ring_nf
   have hlog : 0 ≤ Real.log (1 / x) := Real.log_nonneg (by rw [le_div_iff₀ hx0]; linarith)
   have h2 : x ^ (-K) ≤ Real.exp (2 * Real.sqrt x * n) := by
     rw [Real.rpow_def_of_pos hx0]
@@ -1414,7 +1415,7 @@ private theorem choose_le_exp (n d : ℕ) :
   · have hnR : (0 : ℝ) < n := by exact_mod_cast hn
     calc ((n.choose d : ℕ) : ℝ) ≤ (n : ℝ) ^ d := h1
       _ = Real.exp (d * Real.log n) := by
-          rw [← Real.exp_log hnR, ← Real.exp_nat_mul, Real.exp_log hnR]
+          rw [← Real.exp_log hnR, ← Real.exp_natCast_mul, Real.exp_log hnR]
       _ ≤ Real.exp (2 * d * Real.sqrt n) := by
           apply Real.exp_le_exp.mpr
           have := log_le_two_sqrt (y := n) hnR.le
@@ -1567,11 +1568,11 @@ private theorem exists_containers {δ η : ℝ} (hδ : 0 < δ) (hη : 0 < η) : 
     pow_le_pow_left₀ (Nat.cast_nonneg _) hN k
   have hexp : (2 * Real.exp (2 * d * Real.sqrt n + 3 * Real.sqrt y * n)) ^ k ≤
       Real.exp (η * n) := by
-    rw [mul_pow, ← Real.exp_nat_mul]
+    rw [mul_pow, ← Real.exp_natCast_mul]
     have h2k : (2 : ℝ) ^ k ≤ Real.exp (k * 1) := by
       calc (2 : ℝ) ^ k ≤ (Real.exp 1) ^ k :=
             pow_le_pow_left₀ (by norm_num) (by linarith [Real.add_one_le_exp (1 : ℝ)]) k
-        _ = Real.exp (k * 1) := (Real.exp_nat_mul 1 k).symm
+        _ = Real.exp (k * 1) := (Real.exp_natCast_mul k 1).symm
     have hsqn : Real.sqrt n ≤ n * (η / (4 * d * k)) := by
       have hs : 4 * d * k / η < Real.sqrt n := by
         rw [Real.lt_sqrt (by positivity)]; exact h3
@@ -2607,7 +2608,7 @@ private theorem sum_range_choose_le (m K : ℕ) {x : ℝ} (hx0 : 0 < x) (hx1 : x
       _ ≤ (x + 1) ^ m * (1 / x) ^ K := mul_le_mul_of_nonneg_right hsum (by positivity)
   have h2 : (x + 1) ^ m ≤ Real.exp (x * m) := by
     calc (x + 1) ^ m ≤ (Real.exp x) ^ m := pow_le_pow_left₀ (by linarith) (Real.add_one_le_exp x) m
-      _ = Real.exp (x * m) := by rw [← Real.exp_nat_mul]; ring_nf
+      _ = Real.exp (x * m) := by rw [← Real.exp_natCast_mul]; ring_nf
   have hlog : 0 ≤ Real.log (1 / x) := Real.log_nonneg (by rw [le_div_iff₀ hx0]; linarith)
   have h3 : (1 / x) ^ K ≤ Real.exp (2 * Real.sqrt x * m) := by
     rw [← Real.exp_log (by positivity : (0 : ℝ) < (1 / x) ^ K), Real.log_pow]

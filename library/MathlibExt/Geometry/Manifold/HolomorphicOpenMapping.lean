@@ -14,6 +14,7 @@ import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.OpenMapping
 import Mathlib.Geometry.Manifold.MFDeriv.Basic
 import Mathlib.RingTheory.PicardGroup
+import Mathlib.Analysis.Analytic.Uniqueness
 
 @[expose] public section
 

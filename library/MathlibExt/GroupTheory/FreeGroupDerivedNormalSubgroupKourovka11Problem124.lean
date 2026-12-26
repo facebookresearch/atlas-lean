@@ -16,6 +16,7 @@ import Mathlib.Algebra.Group.Finsupp
 import Mathlib.GroupTheory.FreeGroup.Center
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.SemidirectProduct
+import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -218,7 +219,8 @@ private theorem walkWeight_zero_of_mem_derived {H : Subgroup G}
 private def abelianCoords (G : Type) [Group G] [IsFreeGroup G] :
     Additive (Group.Abelianization G) ≃+ (IsFreeGroup.Generators G →₀ ℤ) :=
   (IsFreeGroup.toFreeGroup G).abelianizationCongr.toAdditive.trans
-    (FreeAbelianGroup.equivFinsupp _)
+    ((FreeAddCommGroup.freeAddCommGroupEquivAdditive
+      (α := IsFreeGroup.Generators G)).symm.trans (FreeAddCommGroup.equivFinsupp _))
 
 private theorem exists_character {x : G} (hx : x ∉ _root_.commutator G) :
     ∃ f : G →* Multiplicative ℚ, (f x).toAdd ≠ 0 := by
@@ -511,8 +513,8 @@ private theorem inf_eq_derived_of_ne {D H K : Subgroup G} [D.Normal]
   have hfree : ¬ IsCyclic E := by
     intro hcyc
     exact hD ((Subgroup.eq_bot_iff_forall D).mpr fun d hd ↦ by
-      have := hcyc
-      have hsub : IsMulCommutative E := inferInstance
+      letI : IsCyclic E := hcyc
+      have hsub : IsMulCommutative E := IsCyclic.isMulCommutative
       have hcomm : ⁅A, A⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
         (fun a _ b _ ↦ mul_comm' b a)
       have hmem : (⟨d, hE hd⟩ : E) ∈ ⁅A, A⁆ := hA.symm ▸ hd

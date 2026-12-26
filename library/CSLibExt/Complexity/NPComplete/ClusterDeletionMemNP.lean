@@ -58,7 +58,7 @@ private theorem sound {n K : ℕ} {E D F : Edges} (h : Valid (n, E, K) D F) :
     have hsub : Sym2.map Fin.val '' S ⊆ (keys : Set (Sym2 ℕ)) := by
       rintro _ ⟨z, hz, rfl⟩
       induction z using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         have hab := (SimpleGraph.mem_edgeSet _).mp hz.1
         have hno : ¬ H.Adj a b := fun he => hz.2 ((SimpleGraph.mem_edgeSet _).mpr he)
         simp only [keys, Finset.mem_coe, List.mem_toFinset, List.mem_map, Sym2.map_mk]

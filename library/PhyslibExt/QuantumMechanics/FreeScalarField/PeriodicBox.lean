@@ -83,7 +83,7 @@ public noncomputable def periodicBox_massiveScalarModes (L m : ℝ) (hL : 0 < L)
         μ univ = ENNReal.ofReal V ∧
         (∀ (j : Fin 3 → ℤ) (hj : j ∈ J) (x : T),
           b ⟨momentum j, mem_image_of_mem momentum hj⟩ x =
-            (Real.sqrt V : ℂ)⁻¹ * ∏ i, fourier (j i) (x i)) ∧
+            (Real.sqrt V : ℂ)⁻¹ * ∏ i, AddCircle.fourier (j i) (x i)) ∧
         (∀ (j : Fin 3 → ℤ) (hj : j ∈ J) (x : Fin 3 → ℝ),
           b ⟨momentum j, mem_image_of_mem momentum hj⟩ (q x) =
             (Real.sqrt V : ℂ)⁻¹ *
@@ -110,7 +110,7 @@ public noncomputable def periodicBox_massiveScalarModes (L m : ℝ) (hL : 0 < L)
   have hjOf' : ∀ (j : Fin 3 → ℤ) (hj : j ∈ J),
       jOf ⟨momentum j, mem_image_of_mem momentum hj⟩ = j := fun j hj =>
     hinj (hjOf ⟨momentum j, mem_image_of_mem momentum hj⟩).2
-  let b : K → T → ℂ := fun k x => (Real.sqrt V : ℂ)⁻¹ * ∏ i, fourier (jOf k i) (x i)
+  let b : K → T → ℂ := fun k x => (Real.sqrt V : ℂ)⁻¹ * ∏ i, AddCircle.fourier (jOf k i) (x i)
   let ω : K → ℝ := fun k => Real.sqrt (m ^ 2 + ‖k.val‖ ^ 2)
   refine ⟨b, ω, fun k t x => b k x * Complex.exp (-Complex.I * (ω k : ℂ) * (t : ℂ)) /
     (Real.sqrt (2 * ω k) : ℂ), ?_, ?_, ?_, fun _ => rfl, fun _ _ _ => rfl⟩
@@ -131,7 +131,7 @@ public noncomputable def periodicBox_massiveScalarModes (L m : ℝ) (hL : 0 < L)
     congr 1
     rw [Complex.ofReal_sum, Finset.mul_sum, Complex.exp_sum]
     refine Finset.prod_congr rfl fun i _ => ?_
-    rw [fourier_coe_apply]
+    rw [AddCircle.fourier_coe_apply]
     congr 1
     simp only [momentum]
     push_cast

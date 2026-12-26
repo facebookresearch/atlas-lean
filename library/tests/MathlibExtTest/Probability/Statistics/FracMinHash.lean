@@ -95,10 +95,6 @@ private theorem shared_mask :
       (Subtype.val ⁻¹' (↑({0, 1, 3} : Finset (Fin 4)) : Set (Fin 4))) = 1/2 := by
   rw [ratio_query, ← coe_inter, ← coe_inter, ← coe_inter]
   norm_num [Set.ncard_coe_finset]
-  intro h
-  have hm : (0 : Fin 4) ∈ ({0,1} : Set (Fin 4)) := by simp
-  rw [h] at hm
-  exact hm
 
 private theorem conditional_one :
     (cond (setBer(Set.univ, half)) {S : Set (Fin 2) | S.ncard = 1}).real {(hit : Set (Fin 2))} =

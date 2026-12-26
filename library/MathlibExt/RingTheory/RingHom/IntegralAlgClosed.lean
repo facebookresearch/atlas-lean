@@ -56,7 +56,7 @@ theorem exists_comp_algebraMap_eq_and_ker_eq_of_isIntegral_of_isAlgClosed
     ∃ χ' : S →+* K, χ'.comp (algebraMap R S) = χ ∧ RingHom.ker χ' = Q := by
   classical
   have hP : (Q.comap (algebraMap R S)).IsPrime :=
-    Ideal.comap_isPrime (algebraMap R S) Q
+    (inferInstance : Q.IsPrime).comap (algebraMap R S)
   have hle : ∀ a ∈ Q.comap (algebraMap R S), χ a = 0 :=
     fun a ha => RingHom.mem_ker.mp (hQ ▸ ha)
   let ψ : (R ⧸ Q.comap (algebraMap R S)) →+* K := Ideal.Quotient.lift _ χ hle

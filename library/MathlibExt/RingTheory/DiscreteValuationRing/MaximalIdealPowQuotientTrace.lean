@@ -289,10 +289,9 @@ theorem residue_intTrace_eq_nsmul_trace_residue_of_map_maximalIdeal_eq_pow
     inferInstanceAs (Algebra (A ⧸ maximalIdeal A) _)
   let e₂ : ResidueFieldMaximalIdealPowQuotient A B e ≃ₐ[ResidueField A]
       (B ⧸ Ideal.map (algebraMap A B) (maximalIdeal A)) :=
-    { Ideal.quotEquivOfEq hI with
-      commutes' := fun r => by
-        obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective r
-        rfl }
+    AlgEquiv.ofCommutes (Ideal.quotEquivOfEq hI) fun r => by
+      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective r
+      rfl
   have hmk : e₂ (Ideal.Quotient.mk _ b) = Ideal.Quotient.mk _ b := rfl
   have hconj := Algebra.trace_eq_of_algEquiv e₂ (Ideal.Quotient.mk _ b)
   rw [hmk] at hconj

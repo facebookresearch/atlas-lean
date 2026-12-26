@@ -134,8 +134,38 @@ private lemma natNext_natSwap_cases (n i j k l a : ℕ) (h : i < j ∧ j ≤ k �
     (a ≠ i ∧ a ≠ j ∧ a ≠ k ∧ a ≠ l ∧ a = n ∧ natNext n (natSwap i k (natSwap j l a)) = 0) ∨
     (a ≠ i ∧ a ≠ j ∧ a ≠ k ∧ a ≠ l ∧ a ≠ n ∧
       natNext n (natSwap i k (natSwap j l a)) = a + 1) := by
-  unfold natNext natSwap
-  split_ifs <;> omega
+  have hji : j ≠ i := by omega
+  have hki : k ≠ i := by omega
+  have hli : l ≠ i := by omega
+  have hlj : l ≠ j := by omega
+  have hlk : l ≠ k := by omega
+  have hin : i ≠ n := by omega
+  have hjn : j ≠ n := by omega
+  have hkn : k ≠ n := by omega
+  by_cases haj : a = j
+  · subst a
+    have hswap : natSwap i k (natSwap j l j) = l := by simp [natSwap, hli, hlk]
+    rw [hswap]
+    by_cases hln : l = n <;> simp [natNext, hln]
+  · by_cases hal : a = l
+    · subst a
+      by_cases hjk : j = k
+      · subst k
+        simp [natNext, natSwap, hlj, hji, hin]
+      · simp [natNext, natSwap, hlj, hji, hjk, hjn]
+    · by_cases hai : a = i
+      · subst a
+        simp [natNext, natSwap, haj, hal, hkn]
+      · by_cases hak : a = k
+        · subst a
+          simp [natNext, natSwap, haj, hal, hai, hin]
+        · have hswap : natSwap i k (natSwap j l a) = a := by
+            simp [natSwap, hai, haj, hak, hal]
+          rw [hswap]
+          by_cases han : a = n
+          · subst a
+            simp [natNext, hai, haj, hak, hal]
+          · simp [natNext, hai, haj, hak, hal, han]
 
 private lemma blockSource_zero_step {n i j k l : ℕ} (h : i < j ∧ j ≤ k ∧ k < l ∧ l ≤ n) :
     blockSource i j k l 0 + 1 = natNext n (natSwap i k (natSwap j l 0)) := by

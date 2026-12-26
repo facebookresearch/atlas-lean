@@ -78,7 +78,7 @@ private lemma fixture_remainder : fixture %ₘ (X ^ 256 + 1) = monomial 255 3 - 
   have : Fact (1 < 17) := ⟨by decide⟩
   have hsmall : (monomial 255 (3 : ZMod 17) - 1 : (ZMod 17)[X]).degree < (256 : ℕ) := by
     refine (degree_lt_iff_coeff_zero _ _).2 fun j hj ↦ ?_
-    have h255 : 255 ≠ j := by omega
+    have h255 : j ≠ 255 := by omega
     have h0 : j ≠ 0 := by omega
     simp only [coeff_sub, coeff_monomial_apply, coeff_one, h255, h0, ite_false, sub_zero]
   have hsplit : fixture = (X ^ 256 + 1) + (monomial 255 3 - 1) := by

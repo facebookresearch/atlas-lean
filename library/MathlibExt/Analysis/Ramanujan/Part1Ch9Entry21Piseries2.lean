@@ -1153,7 +1153,7 @@ private lemma aux_abelW_pow_re (r x : ℝ) (j : ℕ) :
         ((((4 * j + 2 : ℕ) : ℝ) * x : ℝ) : ℂ) * Complex.I := by
       push_cast
       ring
-    have h := (Complex.exp_nat_mul (((2 * x : ℝ) : ℂ) * Complex.I) (2 * j + 1)).symm
+    have h := (Complex.exp_nat_mul (2 * j + 1) (((2 * x : ℝ) : ℂ) * Complex.I)).symm
     rwa [harg] at h
   rw [hexp_pow, Complex.mul_re]
   simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]

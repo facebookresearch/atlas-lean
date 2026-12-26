@@ -49,7 +49,7 @@ private theorem starEdge_bijective : Function.Bijective starEdge := by
     · exact Fin.succ_injective _ h
     · exact absurd h.symm (Fin.succ_ne_zero _)
   · induction e using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       rw [mem_edgeSet, starGraph_adj] at he
       rcases he with ⟨hne, rfl | rfl⟩
       · exact ⟨y.pred hne.symm, Subtype.ext (by simp [starEdge])⟩
@@ -90,7 +90,7 @@ example : connectedEdgeSubgraphMaxDegreeThreeDec
 private theorem three_mem {α : Type*} (z : Sym2 α) {x y w : α} (hx : x ∈ z) (hy : y ∈ z)
     (hw : w ∈ z) : x = y ∨ x = w ∨ y = w := by
   induction z using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     rw [Sym2.mem_iff] at hx hy hw
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rcases hw with rfl | rfl <;> simp
 

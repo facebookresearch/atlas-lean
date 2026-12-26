@@ -200,7 +200,7 @@ theorem bootstrap_mean_tendsto_gaussianReal {Ω : Type*} [MeasurableSpace Ω]
     have h := eLpNorm_nnreal_pow_eq_lintegral (p := (2 : ℝ≥0)) (by norm_num)
       (f := id) hμ.aestronglyMeasurable
     have ht : eLpNorm id 2 (μ : Measure ℝ) ^ (2 : ℝ) < ∞ :=
-      ENNReal.rpow_lt_top_of_nonneg (by norm_num) hμ.ne
+      ENNReal.rpow_lt_top_of_nonneg (by norm_num) hμ.eLpNorm_lt_top.ne
     norm_num only [NNReal.coe_ofNat, ENNReal.coe_ofNat] at h
     exact h ▸ ht
   have hF (x : ℕ → ℝ) (n : ℕ) : MemLp id 2 (empirical x n : Measure ℝ) := by

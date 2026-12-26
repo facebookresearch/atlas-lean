@@ -62,7 +62,7 @@ theorem pow_mul_sum_choose_le_exp {D r : ℕ} (hr : r ≤ D) {x : ℝ}
     x ^ r * ∑ j ∈ range (r + 1), (D.choose j : ℝ) ≤ (x + 1) ^ D :=
       pow_mul_sum_choose_le hr hx0 hx1
     _ ≤ exp x ^ D := pow_le_pow_left₀ (by positivity) (add_one_le_exp x) D
-    _ = exp ((D : ℝ) * x) := (exp_nat_mul x D).symm
+    _ = exp ((D : ℝ) * x) := (exp_nat_mul D x).symm
 
 /-- **Partial binomial sums are at most `(e D / r) ^ r`.** For `1 ≤ r ≤ D`,
 `∑_{j ≤ r} C(D, j) ≤ (e D / r) ^ r`, the sharp form of `sum_choose_le_pow` (which has `3` in

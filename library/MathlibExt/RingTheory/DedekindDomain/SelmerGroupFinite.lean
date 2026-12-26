@@ -30,7 +30,7 @@ removed and the names restated in Mathlib style.
 module
 
 public import Mathlib.RingTheory.DedekindDomain.SelmerGroup
-public import Mathlib.RingTheory.ClassGroup
+public import Mathlib.RingTheory.ClassGroup.Basic
 
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 import Mathlib.GroupTheory.QuotientGroup.Finite
@@ -79,40 +79,28 @@ private theorem exists_pow_eq {n : ℕ} {I : FractionalIdeal R⁰ K} (hI : I ≠
     exact Finset.prod_ne_zero_iff.mpr fun v _ => zpow_ne_zero _ (coeIdeal_ne_zero.mpr v.ne_bot)
   refine ⟨_, hJ0, eq_of_count_eq (pow_ne_zero n hJ0) hI fun v => ?_⟩
   rw [count_pow, count_finsuppProd]
-  show (n : ℤ) * (count K v I / (n : ℤ)) = count K v I
+  change (n : ℤ) * (count K v I / (n : ℤ)) = count K v I
   exact Int.mul_ediv_cancel' (h v)
 
 private theorem toAdd_valuationOfNeZero (v : HeightOneSpectrum R) (x : Kˣ) :
     Multiplicative.toAdd (v.valuationOfNeZero x) =
       -count K v (spanSingleton R⁰ (x : K)) := by
-  classical
-  have hd0 : (algebraMap R K) ((IsLocalization.sec R⁰ (x : K)).2 : R) ≠ 0 := fun h0 =>
-    nonZeroDivisors.coe_ne_zero _
-      ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective R K)).mp h0)
-  have hspan : spanSingleton R⁰ (x : K) =
-      spanSingleton R⁰ ((algebraMap R K) ((IsLocalization.sec R⁰ (x : K)).2 : R))⁻¹ *
-        ↑(Ideal.span {(IsLocalization.sec R⁰ (x : K)).1} : Ideal R) := by
-    rw [coeIdeal_span_singleton, spanSingleton_mul_spanSingleton]
-    have hx : ((algebraMap R K) ((IsLocalization.sec R⁰ (x : K)).2 : R))⁻¹ *
-        (algebraMap R K) (IsLocalization.sec R⁰ (x : K)).1 = (x : K) := by
-      rw [← IsLocalization.sec_spec R⁰ (x : K), mul_comm (x : K), ← mul_assoc,
-        inv_mul_cancel₀ hd0, one_mul]
-    rw [hx]
-  rw [count_well_defined K v (spanSingleton_ne_zero_iff.mpr x.ne_zero) hspan]
-  have hval : v.valuationOfNeZero x = v.valuationOfNeZeroToFun x := rfl
-  rw [hval]
-  unfold HeightOneSpectrum.valuationOfNeZeroToFun
-  rw [toAdd_ofAdd]
+  obtain ⟨a, b, hx⟩ := IsLocalization.exists_mk'_eq R⁰ (x : K)
+  have hne : IsLocalization.mk' K a b ≠ 0 := by rw [hx]; exact x.ne_zero
+  have ha : a ≠ 0 := IsFractionRing.mk'_eq_zero_iff_eq_zero.not.mp hne
+  have hspan : spanSingleton R⁰ (IsLocalization.mk' K a b) =
+      spanSingleton R⁰ (algebraMap R K (b : R))⁻¹ * ↑(Ideal.span {a}) := by
+    rw [coeIdeal_span_singleton, ← map_mul, IsFractionRing.mk'_eq_div, div_eq_mul_inv, mul_comm]
+  rw [toAdd_valuationOfNeZero_eq_log, ← hx, count_well_defined K v
+    (spanSingleton_ne_zero_iff.mpr hne) hspan, valuation_of_mk', intValuation_if_neg _ ha,
+    intValuation_if_neg _ (nonZeroDivisors.coe_ne_zero b), ← WithZero.exp_sub, WithZero.log_exp]
   ring
 
 private theorem valuationOfNeZeroMod_eq_one_iff {n : ℕ} (v : HeightOneSpectrum R) (x : Kˣ) :
     v.valuationOfNeZeroMod n (QuotientGroup.mk x) = 1 ↔
       (n : ℤ) ∣ count K v (spanSingleton R⁰ (x : K)) := by
-  rw [← dvd_neg, ← toAdd_valuationOfNeZero v x, ← Int.mem_zmultiples_iff,
-    ← Multiplicative.mem_toSubgroup, ← QuotientGroup.eq_one_iff]
-  unfold HeightOneSpectrum.valuationOfNeZeroMod
-  erw [MonoidHom.comp_apply, QuotientGroup.map_mk]
-  exact map_eq_one_iff _ (MulEquiv.injective _)
+  rw [← dvd_neg, ← toAdd_valuationOfNeZero v x, toAdd_valuationOfNeZero_eq_log]
+  exact v.valuationOfNeZeroMod_mk_eq_one_iff
 
 private def Dvble (n : ℕ) (x : Kˣ) : Prop :=
   ∀ v : HeightOneSpectrum R, (n : ℤ) ∣ count K v (spanSingleton R⁰ (x : K))
@@ -121,14 +109,14 @@ private theorem Dvble.mul {n : ℕ} {x y : Kˣ} (hx : Dvble (R := R) n x) (hy : 
     Dvble (R := R) n (x * y) := fun v => by
   have hs : spanSingleton R⁰ ((x * y : Kˣ) : K) =
       spanSingleton R⁰ (x : K) * spanSingleton R⁰ (y : K) := by
-    rw [Units.val_mul, spanSingleton_mul_spanSingleton]
+    rw [Units.val_mul, map_mul]
   rw [hs, count_mul K v (spanSingleton_ne_zero_iff.mpr x.ne_zero)
     (spanSingleton_ne_zero_iff.mpr y.ne_zero)]
   exact dvd_add (hx v) (hy v)
 
 private theorem Dvble.pow {n : ℕ} (y : Kˣ) : Dvble (R := R) n (y ^ n) := fun v => by
   have hs : spanSingleton R⁰ ((y ^ n : Kˣ) : K) = spanSingleton R⁰ (y : K) ^ n := by
-    rw [Units.val_pow_eq_pow_val, spanSingleton_pow]
+    rw [Units.val_pow_eq_pow_val, map_pow]
   rw [hs, count_pow]
   exact dvd_mul_right _ _
 
@@ -148,7 +136,7 @@ private theorem rootUnit_pow {n : ℕ} (x : Kˣ) (h : Dvble (R := R) n x) :
     rootUnit x h ^ n = toPrincipalIdeal R K x := by
   refine Units.ext ?_
   rw [Units.val_pow_eq_pow_val, coe_toPrincipalIdeal]
-  show (exists_pow_eq (spanSingleton_ne_zero_iff.mpr x.ne_zero) h).choose ^ n = _
+  change (exists_pow_eq (spanSingleton_ne_zero_iff.mpr x.ne_zero) h).choose ^ n = _
   exact (exists_pow_eq (spanSingleton_ne_zero_iff.mpr x.ne_zero) h).choose_spec.2
 
 private theorem rootUnit_mul {n : ℕ} (hn : n ≠ 0) (x y : Kˣ) (hx : Dvble (R := R) n x)
@@ -178,7 +166,7 @@ private theorem classOf_pow_eq_one {n : ℕ} (hn : n ≠ 0) (y : Kˣ) :
     refine pow_injective hn ?_
     rw [rootUnit_pow, ← map_pow]
   rw [hroot, ClassGroup.mk_eq_one_iff]
-  exact ⟨⟨(y : K), by rw [coe_toPrincipalIdeal, coe_spanSingleton]⟩⟩
+  exact ⟨⟨(y : K), by rw [coe_toPrincipalIdeal, coeToSubmodule_spanSingleton]⟩⟩
 
 private theorem classOf_mul_pow {n : ℕ} (hn : n ≠ 0) (x y : Kˣ) :
     classOf (R := R) (K := K) n (x * y ^ n) = classOf n x := by
@@ -215,7 +203,7 @@ private noncomputable def selmerToClass {n : ℕ} (hn : n ≠ 0) :
       rintro ⟨q, hq⟩ ⟨r, hr⟩
       obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective r
-      show classOf (R := R) (K := K) n (x * y) = classOf n x * classOf n y
+      change classOf (R := R) (K := K) n (x * y) = classOf n x * classOf n y
       exact classOf_mul hn (dvble_of_mem hq) (dvble_of_mem hr))
 
 omit [IsDedekindDomain R] in
@@ -257,9 +245,9 @@ private theorem selmerToClass_ker_le {n : ℕ} (hn : n ≠ 0) :
   obtain ⟨c, hc⟩ := h1.principal
   have hcoe : (rootUnit x hdv : FractionalIdeal R⁰ K) = spanSingleton R⁰ c := by
     apply coeToSubmodule_injective
-    show ((rootUnit x hdv : FractionalIdeal R⁰ K) : Submodule R K) =
+    change ((rootUnit x hdv : FractionalIdeal R⁰ K) : Submodule R K) =
       ((spanSingleton R⁰ c : FractionalIdeal R⁰ K) : Submodule R K)
-    rw [coe_spanSingleton]
+    rw [coeToSubmodule_spanSingleton]
     exact hc
   have hc0 : c ≠ 0 := by
     intro h0
@@ -276,7 +264,7 @@ private theorem selmerToClass_ker_le {n : ℕ} (hn : n ≠ 0) :
   obtain ⟨u, hu⟩ := exists_unit_of_spanSingleton_eq hxc
   rw [MonoidHom.mem_range]
   refine ⟨u, Subtype.ext ?_⟩
-  show QuotientGroup.mk (Units.map (algebraMap R K).toMonoidHom u) = QuotientGroup.mk x
+  change QuotientGroup.mk (Units.map (algebraMap R K).toMonoidHom u) = QuotientGroup.mk x
   have hxu : x = Units.map (algebraMap R K).toMonoidHom u * Units.mk0 c hc0 ^ n := by
     refine Units.ext ?_
     rw [Units.val_mul, Units.coe_map]
@@ -290,17 +278,16 @@ private theorem selmerToClass_ker_le {n : ℕ} (hn : n ≠ 0) :
 
 private theorem finite_of_finite_ker_codom {G H : Type*} [Group G] [Group H] (f : G →* H)
     [Finite H] (hker : Finite f.ker) : Finite G := by
-  haveI := hker
-  haveI : Finite (G ⧸ f.ker) :=
+  have := hker
+  have : Finite (G ⧸ f.ker) :=
     Finite.of_equiv _ (QuotientGroup.quotientKerEquivRange f).symm.toEquiv
   exact Finite.of_subgroup_quotient f.ker
 
 omit [IsDedekindDomain R] in
-
 private theorem finite_unitsModPow (n : ℕ) (hn : n ≠ 0) [Monoid.FG Rˣ] :
     Finite (Rˣ ⧸ (powMonoidHom n : Rˣ →* Rˣ).range) := by
-  haveI : Group.FG Rˣ := Group.fg_iff_monoid_fg.mpr ‹_›
-  haveI : Group.FG (Rˣ ⧸ (powMonoidHom n : Rˣ →* Rˣ).range) :=
+  have : Group.FG Rˣ := Group.fg_iff_monoid_fg.mpr ‹_›
+  have : Group.FG (Rˣ ⧸ (powMonoidHom n : Rˣ →* Rˣ).range) :=
     Group.fg_of_surjective (QuotientGroup.mk'_surjective _)
   exact CommGroup.finite_of_fg_isMulTorsion _
     (CommGroup.isMulTorsion_quotient_range_powMonoidHom Rˣ hn)
@@ -308,11 +295,11 @@ private theorem finite_unitsModPow (n : ℕ) (hn : n ≠ 0) [Monoid.FG Rˣ] :
 private theorem finite_selmerEmpty (n : ℕ) (hn : n ≠ 0) [Finite (ClassGroup R)] [Monoid.FG Rˣ] :
     Finite (selmerGroup (R := R) (K := K) (S := (∅ : Set (HeightOneSpectrum R))) (n := n)) := by
   refine finite_of_finite_ker_codom (selmerToClass (R := R) (K := K) hn) ?_
-  haveI : Fact (0 < n) := ⟨Nat.pos_of_ne_zero hn⟩
-  haveI h1 : Finite (Rˣ ⧸ (selmerGroup.fromUnit (R := R) (K := K) (n := n)).ker) := by
+  have : Fact (0 < n) := ⟨Nat.pos_of_ne_zero hn⟩
+  have h1 : Finite (Rˣ ⧸ (selmerGroup.fromUnit (R := R) (K := K) (n := n)).ker) := by
     rw [selmerGroup.fromUnit_ker]
     exact finite_unitsModPow n hn
-  haveI hfr : Finite (selmerGroup.fromUnit (R := R) (K := K) (n := n)).range :=
+  have hfr : Finite (selmerGroup.fromUnit (R := R) (K := K) (n := n)).range :=
     Finite.of_equiv _ (QuotientGroup.quotientKerEquivRange _).toEquiv
   exact Finite.of_injective _ (Subgroup.inclusion_injective (selmerToClass_ker_le hn))
 
@@ -323,8 +310,8 @@ public theorem IsDedekindDomain.selmerGroup.finite_of_finite_classGroup_of_fg_un
     {S : Set (HeightOneSpectrum R)} {n : ℕ} [hn : Fact (0 < n)]
     [Finite (ClassGroup R)] [Monoid.FG Rˣ] [Finite S] :
     Finite (selmerGroup (R := R) (K := K) (S := S) (n := n)) := by
-  haveI : NeZero n := ⟨hn.out.ne'⟩
-  haveI h0 := finite_selmerEmpty (R := R) (K := K) n hn.out.ne'
+  have : NeZero n := ⟨hn.out.ne'⟩
+  have h0 := finite_selmerEmpty (R := R) (K := K) n hn.out.ne'
   refine finite_of_finite_ker_codom
     (selmerGroup.valuation (R := R) (K := K) (S := S) (n := n)) ?_
   rw [selmerGroup.valuation_ker_eq]

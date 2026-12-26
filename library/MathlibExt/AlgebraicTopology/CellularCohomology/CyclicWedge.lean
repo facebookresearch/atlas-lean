@@ -62,7 +62,7 @@ private def cochainMap (k : ℕ) {a : V →ₗ[ℤ] V} {b : W →ₗ[ℤ] W} (f 
     rw [show (model k a).d j (j + 1) = _ from CochainComplex.of_d _ _ j,
       show (model k b).d j (j + 1) = _ from CochainComplex.of_d _ _ j]
     cases j with
-    | zero => exact ModuleCat.hom_ext (LinearMap.ext h)
+    | zero => exact ModuleCat.hom_ext (LinearMap.ext fun x => (h x).symm)
     | succ i => simp [coboundary]
 
 variable (G : Type u) [AddCommGroup G] (n : ℕ) [NeZero n]

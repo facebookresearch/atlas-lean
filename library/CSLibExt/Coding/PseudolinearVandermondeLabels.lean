@@ -251,12 +251,12 @@ theorem full_rank_check [Fintype F] [DecidableEq F] (b : Basis (Fin k) F E) (t :
     change H.mulVecLin.ker = f.ker
     rw [hg, show g.ker = f.rangeRestrict.ker from e.ker_comp _, LinearMap.ker_rangeRestrict]
   have hs : Function.Surjective g := e.surjective.comp f.surjective_rangeRestrict
-  refine ⟨M.rank, ?_, H, ?_, hk⟩
-  · simpa [Rows, Nat.add_comm, Nat.mul_comm] using M.rank_le_card_height
-  · change finrank F (LinearMap.range H.mulVecLin) = M.rank
-    rw [hg, LinearMap.range_eq_top.mpr hs, finrank_top, finrank_fintype_fun_eq_card,
-      Fintype.card_fin]
-    rfl
+  refine ⟨finrank F (LinearMap.range f), ?_, H, ?_, hk⟩
+  · rw [show finrank F (LinearMap.range f) = M.rank from
+      Matrix.finrank_range_mulVecLin M]
+    simpa [Rows, Nat.add_comm, Nat.mul_comm] using M.rank_le_card_height
+  · rw [← Matrix.finrank_range_mulVecLin, hg, LinearMap.range_eq_top.mpr hs,
+      finrank_top, finrank_fintype_fun_eq_card, Fintype.card_fin]
 
 /-- **Matrix-indexed pseudolinear encoder.**
 Given a degree-$k$ extension basis, $t+1$ as list parameter, and any matrix $A$ with $n$ rows

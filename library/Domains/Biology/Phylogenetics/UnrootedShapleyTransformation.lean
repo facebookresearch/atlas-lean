@@ -299,7 +299,7 @@ private theorem shapleyFormula_sepGame {T : UnrootedBinaryTree X} (e : T.G.edgeS
     shapleyFormula (sepGame T e) i = shapleyMatrix T i e := by
   obtain ⟨e, he⟩ := e
   induction e using Sym2.ind with
-  | h p v =>
+  | mk p v =>
     have h : T.G.Adj p v := he
     rw [sepGame_eq h, map_add, map_add, map_smul, Pi.add_apply, Pi.add_apply, Pi.smul_apply,
       shapleyFormula_meetGame, shapleyFormula_meetGame, shapleyFormula_meetGame,
@@ -608,7 +608,7 @@ private theorem mulVec_nullVector {T : UnrootedBinaryTree X}
   classical
   obtain ⟨e, he⟩ := I
   induction e using Sym2.ind with
-  | h p v =>
+  | mk p v =>
   have h : T.G.Adj p v := he
   obtain ⟨a0⟩ : Nonempty X := Fintype.card_pos_iff.mp (by omega)
   have hab := card_edgeSide_add h
@@ -775,7 +775,7 @@ private theorem sameSide_iso {T T' : UnrootedBinaryTree X} (φ : T.G ≃g T'.G) 
     (i j : X) :
     SameSide T' (Sym2.map φ e) (taxonPerm φ i) (taxonPerm φ j) ↔ SameSide T e i j := by
   induction e using Sym2.ind with
-  | h p v =>
+  | mk p v =>
     rw [Sym2.map_mk, sameSide_mk, sameSide_mk, edgeSide_iso, edgeSide_iso]
     simp only [mem_map_equiv, Equiv.symm_apply_apply]
 
@@ -875,7 +875,7 @@ private theorem image_splitCount (T : UnrootedBinaryTree X) (a : X) :
   constructor
   · rintro ⟨⟨e, he⟩, rfl⟩
     induction e using Sym2.ind with
-    | h p v =>
+    | mk p v =>
       have h : T.G.Adj p v := he
       rcases T.isTree.dist_eq_dist_add_one_of_adj (T.label a) h with hd | hd
       · refine ⟨cluster T a p, mem_image_of_mem _ (mem_univ p), ?_⟩

@@ -231,9 +231,9 @@ private theorem jordanChainForm_isSkewAdjoint (K : Type*) [Field K] (s : ℕ) :
     exact jordanBlock_transpose_mul_jordanChainGram K s
   have hb := (isAdjointPair_toLinearMap₂' G G N (-N)).mpr hm
   intro x y
-  change (Matrix.toBilin' G (Matrix.toLin' N x)) y = Matrix.toBilin' G x (-(Matrix.toLin' N y))
-  simpa only [map_neg, LinearMap.neg_apply, Matrix.toBilin'_apply', Matrix.toLinearMap₂'_apply']
-    using hb x y
+  change (Matrix.toBilin' G (N.mulVecLin x)) y = Matrix.toBilin' G x (-(N.mulVecLin y))
+  simpa only [map_neg, LinearMap.neg_apply, Matrix.toBilin'_apply', Matrix.toLinearMap₂'_apply',
+    Matrix.mulVecLin_apply, Matrix.mulVecBilin_apply] using hb x y
 
 /-- In even size the reverse indices have opposite parity and no index is fixed.
 Pairing their summands proves alternation, even in characteristic two. -/

@@ -55,8 +55,8 @@ private lemma rank_le_of_indep {I J : Type*} [Fintype J] {K L : Type*} [Field K]
     le_antisymm (Submodule.span_le.mpr hs) (Submodule.span_mono (Set.image_subset_range ..))
   have := Module.Finite.span_of_finite L (Set.finite_range B.col)
   have leB := Submodule.finrank_mono (Submodule.span_mono (R := L) (Set.image_subset_range B.col b))
-  rw [Matrix.rank_eq_finrank_span_cols, eqA, Set.image_eq_range, finrank_span_eq_card hb]
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col, eqA, Set.image_eq_range, finrank_span_eq_card hb]
+  rw [← Matrix.finrank_span_range_col]
   rwa [Set.image_eq_range, finrank_span_eq_card (h b hb)] at leB
 
 private lemma rank_real {I J : Type*} [Finite I] [Fintype J] (A : Matrix I J ℚ) :

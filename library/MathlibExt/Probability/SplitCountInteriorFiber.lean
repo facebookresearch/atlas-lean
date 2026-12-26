@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Count ambiguity after unanimous panels are dropped

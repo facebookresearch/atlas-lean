@@ -434,9 +434,8 @@ theorem exists_monic_and_natDegree_eq_and_l1Norm_sub_lt_and_map_irreducible_and_
         apply Finset.sum_lt_sum_of_nonempty
         · exact Finset.nonempty_range_iff.mpr (Nat.succ_ne_zero _)
         · intro i _
-          change ‖q.coeff i‖ < η
-          dsimp [q]
-          rw [norm_sub_rev]
+          change ‖(f - g.map (algebraMap K L)).coeff i‖ < η
+          rw [Polynomial.coeff_sub, norm_sub_rev]
           exact hcoeff i
       _ = min ε δ := by
         rw [Finset.sum_const, Finset.card_range]

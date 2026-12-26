@@ -7,10 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.EnrichedDiagramAction
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.ProductSymmetry
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.SmallLimits
-import Mathlib.CategoryTheory.Adjunction.Limits
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.EnrichedDiagramAction
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.ProductSymmetry
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.SmallLimits
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Whole Hom actions on actual marked pointwise colimits
@@ -21,6 +23,8 @@ because the native product is a left adjoint and preserves that
 colimit. The full original injection equations expose the descended
 map. This uses categorical colimits, not a functor-model outcome.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u v w t

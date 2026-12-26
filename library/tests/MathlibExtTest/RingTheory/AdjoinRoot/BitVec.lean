@@ -147,9 +147,8 @@ private theorem two3ToPolynomial : (2#3).toPolynomial = X := by
   · subst i
     decide
   have hi : 3 ≤ i := by omega
-  have h1' : 1 ≠ i := Ne.symm h1
   rw [BitVec.getLsbD_of_ge _ _ hi]
-  simp [h1']
+  simp [h1]
 
 private theorem four3ToPolynomial : (4#3).toPolynomial = X ^ 2 := by
   ext i

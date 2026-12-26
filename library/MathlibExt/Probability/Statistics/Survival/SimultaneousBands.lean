@@ -238,7 +238,7 @@ private theorem tendsto_measure_le_of_tendstoInDistribution {T : ℕ → Ω → 
     rw [Measure.map_apply_of_aemeasurable h.aemeasurable_limit (measurableSet_singleton c)]
     exact hc
   have key := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h.tendsto hfront
-  simp only [ProbabilityMeasure.coe_mk] at key
+  simp only [Measure.coe_toProbabilityMeasure] at key
   rw [Measure.map_apply_of_aemeasurable h.aemeasurable_limit measurableSet_Iic] at key
   refine key.congr fun n => ?_
   rw [Measure.map_apply_of_aemeasurable (h.forall_aemeasurable n) measurableSet_Iic]

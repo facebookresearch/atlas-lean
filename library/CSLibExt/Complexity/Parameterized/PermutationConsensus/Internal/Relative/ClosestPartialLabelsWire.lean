@@ -134,7 +134,7 @@ lemma firstFailing_eq_find {n k : ℕ} (a : Perm (Fin k)) (p : Partial n k)
     (PermutationPaddedDistanceScan.firstFailing k (candidate a p e h) qs rad).map extendTarget := by
   rw [List.find?_map]
   congr 1
-  apply List.find?_congr
+  apply List.find?_congr rfl
   intro q _
   simp [PermutationPaddedDistance.accepts, ← distance_eq_tableCost a p e h q]
   by_cases hc : PermutationRelativeDistance.distance (candidate a p e h)

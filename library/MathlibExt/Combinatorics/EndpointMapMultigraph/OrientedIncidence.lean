@@ -184,8 +184,7 @@ private theorem mulVec_surjective_iff_vecMul_eq_zero {m n : Type*} [Fintype m] [
     Function.Surjective A.mulVec ↔ ∀ x : m → ℝ, x ᵥ* A = 0 → x = 0 := by
   have hrn := LinearMap.finrank_range_add_finrank_ker Aᵀ.mulVecLin
   rw [Module.finrank_fintype_fun_eq_card] at hrn
-  change Aᵀ.rank + _ = _ at hrn
-  rw [rank_transpose] at hrn
+  rw [Matrix.finrank_range_mulVecLin, rank_transpose] at hrn
   rw [mulVec_surjective_iff_rank_eq_card]
   have hker : (∀ x : m → ℝ, x ᵥ* A = 0 → x = 0) ↔
       LinearMap.ker Aᵀ.mulVecLin = ⊥ := by
@@ -206,8 +205,7 @@ theorem rank_orientedIncidence_add_card_connectedComponent [Fintype V] [Fintype 
   let B := orientedIncidence end₁ end₂
   have hrn := LinearMap.finrank_range_add_finrank_ker Bᵀ.mulVecLin
   rw [Module.finrank_fintype_fun_eq_card] at hrn
-  change Bᵀ.rank + _ = _ at hrn
-  rw [rank_transpose] at hrn
+  rw [Matrix.finrank_range_mulVecLin, rank_transpose] at hrn
   have hker : LinearMap.ker Bᵀ.mulVecLin =
       LinearMap.range (LinearMap.funLeft ℝ ℝ G.connectedComponentMk) := by
     ext x
@@ -283,6 +281,7 @@ theorem mem_range_orientedIncidence_iff [Fintype V] [Fintype E]
   change Nat.card (underlyingGraph end₁ end₂).ConnectedComponent + _ = _ at hS_rn
   have heq : LinearMap.range B.mulVecLin = LinearMap.ker S := by
     refine Submodule.eq_of_le_of_finrank_eq hle ?_
+    rw [Matrix.finrank_range_mulVecLin]
     change (orientedIncidence end₁ end₂).rank = _
     omega
   change r ∈ LinearMap.range B.mulVecLin ↔ _

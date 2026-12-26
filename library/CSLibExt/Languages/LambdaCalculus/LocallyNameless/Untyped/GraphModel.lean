@@ -72,46 +72,46 @@ def denote (ρ : Var → Set ℕ) : Term Var → (ℕ → Set ℕ) → Set ℕ
 
 section Continuity
 
-theorem scottContinuous_eval (i : ℕ) : ScottContinuous fun bs : ℕ → Set ℕ => bs i := by
-  refine ScottContinuous.of_map_sSup fun d _ _ => ?_
+theorem scottContinuous_eval (i : ℕ) : UpperScottContinuous fun bs : ℕ → Set ℕ => bs i := by
+  refine UpperScottContinuous.of_map_sSup fun d _ _ => ?_
   ext m
   simp [sSup_apply]
 
 /-- A map `F : α → ι → β` between complete lattices is Scott-continuous if every component
 `a ↦ F a i` is Scott-continuous. -/
 private theorem scottContinuous_pi {α ι β : Type*} [CompleteLattice α] [CompleteLattice β]
-    {F : α → ι → β} (hF : ∀ i, ScottContinuous fun a => F a i) : ScottContinuous F := by
-  refine ScottContinuous.of_map_sSup fun d hne hd => ?_
+    {F : α → ι → β} (hF : ∀ i, UpperScottContinuous fun a => F a i) : UpperScottContinuous F := by
+  refine UpperScottContinuous.of_map_sSup fun d hne hd => ?_
   funext i
   simp only [(hF i).map_sSup hne hd, sSup_image, iSup_apply]
 
 theorem scottContinuous_consEnv_right (v : Set ℕ) :
-    ScottContinuous (consEnv v) :=
+    UpperScottContinuous (consEnv v) :=
   scottContinuous_pi fun n => by
     cases n with
-    | zero => exact ScottContinuous.const v
+    | zero => exact UpperScottContinuous.const v
     | succ n => exact scottContinuous_eval n
 
 theorem scottContinuous_consEnv_left (bs : ℕ → Set ℕ) :
-    ScottContinuous fun v => consEnv v bs :=
+    UpperScottContinuous fun v => consEnv v bs :=
   scottContinuous_pi fun n => by
     cases n with
-    | zero => exact ScottContinuous.id
-    | succ n => exact ScottContinuous.const (bs n)
+    | zero => exact UpperScottContinuous.id
+    | succ n => exact UpperScottContinuous.const (bs n)
 
 /-- `graph : (Set ℕ → Set ℕ) → Set ℕ` is Scott-continuous for the pointwise order. -/
-private theorem scottContinuous_graph : ScottContinuous graph :=
-  ScottContinuous.of_map_sSup fun d _ _ => by
+private theorem scottContinuous_graph : UpperScottContinuous graph :=
+  UpperScottContinuous.of_map_sSup fun d _ _ => by
     rw [graph_sSup, Set.sSup_eq_sUnion, Set.sUnion_image]
 
 /-- **Scott's continuity theorem for the graph model.** For every term `M` and valuation `ρ`
 of its free variables, the denotation of `M` is a Scott-continuous function of the values of its
 bound variables (D. Scott, *Data types as lattices*, SIAM J. Comput. 5 (1976), Theorem 2.1). -/
 theorem scottContinuous_denote (ρ : Var → Set ℕ) (M : Term Var) :
-    ScottContinuous (denote ρ M) := by
+    UpperScottContinuous (denote ρ M) := by
   induction M with
   | bvar i => exact scottContinuous_eval i
-  | fvar x => exact ScottContinuous.const (ρ x)
+  | fvar x => exact UpperScottContinuous.const (ρ x)
   | app M N ihM ihN =>
     exact (ihM.prodMk ihN).comp scottContinuous_app
   | abs M ih =>
@@ -124,11 +124,11 @@ valuation `ρ` of its free variables, ordered pointwise (D. Scott, *Data types a
 J. Comput. 5 (1976), Theorem 2.1: LAMBDA-definable functions of their free variables are
 continuous). -/
 theorem scottContinuous_denote_fvar (M : Term Var) (bs : ℕ → Set ℕ) :
-    ScottContinuous fun ρ : Var → Set ℕ => denote ρ M bs := by
+    UpperScottContinuous fun ρ : Var → Set ℕ => denote ρ M bs := by
   induction M generalizing bs with
-  | bvar i => exact ScottContinuous.const (bs i)
+  | bvar i => exact UpperScottContinuous.const (bs i)
   | fvar x =>
-    refine ScottContinuous.of_map_sSup fun d _ _ => ?_
+    refine UpperScottContinuous.of_map_sSup fun d _ _ => ?_
     ext m
     simp [denote, sSup_apply]
   | app M N ihM ihN =>
@@ -137,7 +137,7 @@ theorem scottContinuous_denote_fvar (M : Term Var) (bs : ℕ → Set ℕ) :
     exact (scottContinuous_pi fun v => ih (consEnv v bs)).comp scottContinuous_graph
 
 theorem scottContinuous_denote_consEnv (ρ : Var → Set ℕ) (M : Term Var) (bs : ℕ → Set ℕ) :
-    ScottContinuous fun v => denote ρ M (consEnv v bs) :=
+    UpperScottContinuous fun v => denote ρ M (consEnv v bs) :=
   (scottContinuous_consEnv_left bs).comp (scottContinuous_denote ρ M)
 
 /-- **β at the level of denotations.** Applying the denotation of `λ.M` to `v` gives the

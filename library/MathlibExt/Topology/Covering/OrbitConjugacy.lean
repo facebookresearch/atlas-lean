@@ -52,9 +52,9 @@ private lemma liftMarked [SimplyConnectedSpace Y] [LocallyPathConnectedSpace Y]
   let p : C(Y, Q H) := ⟨proj H, hp.continuous⟩
   let q : C(Y, Q K) := ⟨proj K, hq.continuous⟩
   obtain ⟨A, ⟨hA, hpA⟩, _⟩ :=
-    hq.existsUnique_continuousMap_lifts ((f : C(Q H, Q K)).comp p) a b hab.symm
+    hq.existsUnique_continuousMap_lifts (f.toContinuousMap.comp p) a b hab.symm
   obtain ⟨B, ⟨hB, hpB⟩, _⟩ := hp.existsUnique_continuousMap_lifts
-    ((f.symm : C(Q K, Q H)).comp q) b a (f.symm_apply_eq.mpr hab.symm).symm
+    (f.symm.toContinuousMap.comp q) b a (f.symm_apply_eq.mpr hab.symm).symm
   have h1 (z) : proj K (A z) = f (proj H z) := congrFun hpA z
   have h2 (z) : proj H (B z) = f.symm (proj K z) := congrFun hpB z
   have l : LeftInverse B A := congrFun (hp.eq_of_comp_eq (g₁ := B ∘ A) (g₂ := id)

@@ -289,7 +289,7 @@ theorem mobiusCoeff_unanimity [Finite Player] {T : Finset Player} (hT : T ≠ �
   have hexp : unanimity T = ∑ U ∈ univ.powerset.filter (fun U => U ≠ ∅),
       (if U = T then (1 : ℝ) else 0) • unanimity U := by
     have hmem : T ∈ univ.powerset.filter (fun U : Finset Player => U ≠ ∅) := by
-      simp [hT]
+      simp [Finset.ne_empty_iff_nonempty.mp hT]
     rw [Finset.sum_eq_single_of_mem T hmem (fun U _ hU => by rw [ite_eq_right hU, zero_smul]),
       ite_eq_left rfl, one_smul]
   exact (mobiusCoeff_unique hexp hR).symm

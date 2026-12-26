@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.ArithmeticFunction.PrimitiveNondeficient
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Primitive non-deficient numbers of the form `2 ^ a * p`

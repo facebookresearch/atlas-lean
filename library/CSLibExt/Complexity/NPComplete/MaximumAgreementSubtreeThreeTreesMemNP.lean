@@ -191,7 +191,10 @@ private theorem hierarchy_iff (hx : Lists Leaf x (Finset.univ : Finset (Fin n)))
     simp
   · apply hu.all
     intro p A ha
-    simp [← Bool.not_eq_true, apart_iff ha ha, Finset.nonempty_iff_ne_empty]
+    rw [show ((!apart p p) = true) ↔ ¬ apart p p = true from by
+      cases apart p p <;> decide, apart_iff ha ha]
+    simp only [Finset.disjoint_self_iff_empty, Finset.nonempty_iff_ne_empty,
+      Finset.subset_univ, and_true]
   · apply hx.all
     intro p a ha
     rw [hu.any (Q := fun C => C = {a}) (fun _ _ hc => single_iff ha hc)]

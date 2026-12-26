@@ -278,7 +278,8 @@ private noncomputable def block (S : Finset V) :=
 private lemma rank_null (S : Finset V) : (block G S).rank + principalNullity G S = S.card := by
   classical
   have eq := (block G S).mulVecLin.finrank_range_add_finrank_ker
-  unfold principalNullity block A Matrix.rank at *
+  rw [← Matrix.finrank_range_mulVecLin]
+  unfold principalNullity block A at *
   simpa only [finrank_pi, Fintype.card_coe] using eq
 
 private lemma null_map {W : Type*} (H : SimpleGraph W) (e : H ↪g G) (S : Finset W) :
@@ -350,7 +351,8 @@ private lemma null_indep (S : Finset V) :
   constructor
   · intro full
     have zero : (block G S).rank = 0 := by omega
-    have bot : LinearMap.range (block G S).mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp zero
+    have bot : LinearMap.range (block G S).mulVecLin = ⊥ :=
+      Submodule.finrank_eq_zero.mp ((Matrix.finrank_range_mulVecLin _).trans zero)
     intro i hi j hj _ edge
     let u : S := ⟨i, hi⟩; let v : S := ⟨j, hj⟩
     have van := LinearMap.range_eq_bot.mp bot

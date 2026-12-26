@@ -132,17 +132,17 @@ private theorem exists_norm_integral_le {f g : ℝ → ℂ} (hper : Function.Per
 
 /-- Mathlib's Fourier coefficient on `[-π, π]` is the expanded integral. -/
 private theorem fourierCoeffOn_eq (f : ℝ → ℂ) (n : ℤ) :
-    fourierCoeffOn (neg_lt_self Real.pi_pos) f n = (1 / (2 * Real.pi) : ℂ) *
+    AddCircle.fourierCoeffOn (neg_lt_self Real.pi_pos) f n = (1 / (2 * Real.pi) : ℂ) *
       ∫ x in -Real.pi..Real.pi, f x * exp (-(n * x) * I) := by
-  rw [fourierCoeffOn_eq_integral]
+  rw [AddCircle.fourierCoeffOn_eq_integral]
   simp only [real_smul, smul_eq_mul, ofReal_div, ofReal_one, ofReal_sub, ofReal_neg]
   congr 1
   · congr 1; ring
   · apply intervalIntegral.integral_congr
     intro x _
     have : Fact (0 < Real.pi - -Real.pi) := ⟨by linarith [Real.pi_pos]⟩
-    change (fourier (-n) (x : AddCircle (Real.pi - -Real.pi)) : ℂ) * f x = f x * _
-    rw [fourier_coe_apply, mul_comm (exp _)]; congr 2
+    change (AddCircle.fourier (-n) (x : AddCircle (Real.pi - -Real.pi)) : ℂ) * f x = f x * _
+    rw [AddCircle.fourier_coe_apply, mul_comm (exp _)]; congr 2
     push_cast
     field_simp [Real.pi_ne_zero]; ring
 
@@ -162,7 +162,7 @@ theorem exists_norm_fourierCoeff_le {f g : ℝ → ℂ} (hper : Function.Periodi
     (hbdd : ∀ a b, ∃ M, ∀ x ∈ Icc a b, ‖g x‖ ≤ M)
     (hf : ∀ x, f x = f 0 + ∫ t in (0 : ℝ)..x, g t) :
     ∃ C > 0, ∀ n : ℤ, n ≠ 0 →
-      ‖fourierCoeffOn (neg_lt_self Real.pi_pos) f n‖ ≤ C / |(n : ℝ)| := by
+      ‖AddCircle.fourierCoeffOn (neg_lt_self Real.pi_pos) f n‖ ≤ C / |(n : ℝ)| := by
   obtain ⟨C, hC, h⟩ := exists_norm_integral_le hper hint hbdd hf
   exact ⟨C, hC, fun n hn ↦ by rw [fourierCoeffOn_eq]; exact h n hn⟩
 

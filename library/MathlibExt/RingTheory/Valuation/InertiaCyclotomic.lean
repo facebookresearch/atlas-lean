@@ -656,8 +656,7 @@ private theorem exists_lift_valuation_sub_lt_one_of_mem_inertia (τ : L ≃ₐ[�
     exact hτ' x
   let φ : (integralClosure ℤ (AlgebraicClosure ℚ) ⧸ 𝔔) ≃ₐ[𝓞 L ⧸ Q]
       (integralClosure ℤ (AlgebraicClosure ℚ) ⧸ 𝔔) :=
-    AlgEquiv.ofRingEquiv (f := (φ₀ : (integralClosure ℤ (AlgebraicClosure ℚ) ⧸ 𝔔) ≃+*
-      (integralClosure ℤ (AlgebraicClosure ℚ) ⧸ 𝔔))) (by
+    AlgEquiv.ofCommutes φ₀.toRingEquiv (by
       intro a
       obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective a
       rw [Ideal.Quotient.algebraMap_mk_of_liesOver]

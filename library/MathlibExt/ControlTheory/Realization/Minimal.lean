@@ -56,7 +56,7 @@ theorem Triple.exists_smaller_of_not_reachable (T : Triple K n m p)
   have hR : R ≠ ⊤ := by
     intro he
     apply h
-    rw [Matrix.rank_eq_finrank_span_cols]
+    rw [← Matrix.finrank_span_range_col]
     change Module.finrank K R = n
     rw [he, finrank_top, Module.finrank_fin_fun]
   have hdim : Module.finrank K R < n := by

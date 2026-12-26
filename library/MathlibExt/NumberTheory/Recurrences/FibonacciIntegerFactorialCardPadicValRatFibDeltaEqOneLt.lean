@@ -78,8 +78,12 @@ private theorem ray_step (s : Multiset ℕ) (m p : ℕ) :
       cases k with
       | zero =>
         simp only [pow_zero, mul_one, ite_true]
-        have := Multiset.card_le_card (Multiset.filter_le_filter (OnRay (m * p) p)
-          (Multiset.le_cons_self s m))
+        have htail : (s.filter (OnRay (m * p) p)).card ≤
+            ((m ::ₘ s).filter (OnRay (m * p) p)).card :=
+          Multiset.card_le_card (Multiset.filter_le_filter (OnRay (m * p) p)
+            (Multiset.le_cons_self s m))
+        change (s.filter (OnRay m p)).card + 1 ≤
+          s.count m + 1 + ((m ::ₘ s).filter (OnRay (m * p) p)).card
         omega
       | succ k =>
         have h : OnRay (m * p) p (m * p ^ (k + 1)) :=

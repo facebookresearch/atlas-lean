@@ -203,16 +203,18 @@ private theorem eval_unpin (p : Program withOne n g) (t : Fin n) (x : Fin n → 
   induction p with
   | empty => rfl
   | gate p l ih =>
-    simp only [unpin, Program.eval, ih]
-    rcases l with ⟨_ | op, w⟩
-    · funext j
-      cases j using Fin.lastCases with
-      | last =>
-        simp only [Fin.lastCases_last]
-        change (!(x t)) = true
-        simp [hx]
-      | cast k => simp only [Fin.lastCases_castSucc]
-    · rfl
+    rw [unpin]
+    funext j
+    cases j using Fin.lastCases with
+    | last =>
+      simp only [Program.eval_gate_last]
+      rcases l with ⟨_ | op, w⟩
+      · change (!(x t)) = true
+        simp only [hx, Bool.not_false]
+      · exact congrArg (fun v => interpretation op (Wire.elim x v ∘ w)) ih
+    | cast k =>
+      simp only [Program.eval_gate_castSucc]
+      exact congrFun ih k
 
 /-- **Self-duality characterizes the constant-free basis.** An $n$-input Boolean map with $m$
 outputs is computable using just majority and negation precisely when each coordinate function

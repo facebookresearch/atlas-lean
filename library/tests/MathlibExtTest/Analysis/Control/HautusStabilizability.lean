@@ -47,7 +47,7 @@ theorem rank_fromRows_ne_two :
   intro h
   have hli : LinearIndependent ℂ (fromRows ((1 : ℂ) • 1 - diagA.map (algebraMap ℝ ℂ))
       (stableC.map (algebraMap ℝ ℂ))).col := by
-    rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, ← rank_eq_finrank_span_cols, h,
+    rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, Matrix.finrank_span_range_col, h,
       Fintype.card_fin]
   apply hli.ne_zero 0
   ext i

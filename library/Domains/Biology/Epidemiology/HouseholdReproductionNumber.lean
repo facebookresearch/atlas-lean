@@ -282,11 +282,11 @@ private theorem household_spectralRadius_of_root (hnH : 0 < nH) (μG : ℝ) (μ 
   have hradius : spectralRadius ℂ A = ENNReal.ofReal lam := by
     rw [spectralRadius_eq_of_unital]
     refine le_antisymm (iSup₂_le fun z hz ↦ ?_) ?_
-    · rw [← ENNReal.ofReal_coe_nnreal]
+    · rw [eNorm_eq_nnNorm, ← ENNReal.ofReal_coe_nnreal]
       exact ENNReal.ofReal_le_ofReal (hbound z hz)
-    · have hm := le_iSup₂ (f := fun (z : ℂ) (_ : z ∈ spectrum ℂ A) ↦ (‖z‖₊ : ENNReal))
+    · have hm := le_iSup₂ (f := fun (z : ℂ) (_ : z ∈ spectrum ℂ A) ↦ ‖z‖ₑ)
         (lam : ℂ) hmem
-      rwa [← ENNReal.ofReal_coe_nnreal, coe_nnNorm, Complex.norm_real,
+      rwa [eNorm_eq_nnNorm, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm, Complex.norm_real,
         Real.norm_of_nonneg hlam.le] at hm
   rw [spectralRadiusReal_eq_toReal]
   change (spectralRadius ℂ A).toReal = lam

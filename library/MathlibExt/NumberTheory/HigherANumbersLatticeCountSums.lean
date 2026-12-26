@@ -134,8 +134,6 @@ theorem higherANumberLatticeCount_three_two_one_zero : higherANumberLatticeCount
   have h0 : ⌊(1 : ℚ) / 3⌋₊ = 0 := Nat.floor_eq_zero.mpr (by norm_num)
   have h1 : Icc 1 (3 ^ 0 - 1) = (∅ : Finset ℕ) := by decide
   norm_num [higherANumberLatticeCount, towerGamma]
-  rw [h0, h1]
-  simp
 
 /- The first nonzero digit of a positive integer occurs at its `p`-adic valuation. -/
 private theorem intDigits_gt_fracDigits_natCast (p : ℕ) [Fact p.Prime] {a : ℕ} (ha : 0 < a) :

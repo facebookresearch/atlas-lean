@@ -108,7 +108,7 @@ private lemma mszGol_ode (lam : ℕ) (P : Polynomial ℝ) :
     by_cases hjl : j = lam
     · rw [hjl, sub_self, div_zero, zero_mul, Polynomial.C_0, zero_mul]
       simp
-    · have hif : (if j = lam then a else 0) = (0 : ℝ) := by simp [hjl]
+    · have hif : (if lam = j then a else 0) = (0 : ℝ) := by simp [Ne.symm hjl]
       rw [hif, Polynomial.monomial_zero_right, zero_sub]
       have hlamj : lam ≠ j := Ne.symm hjl
       have hcoe : (lam : ℝ) ≠ (j : ℝ) := by exact_mod_cast hlamj

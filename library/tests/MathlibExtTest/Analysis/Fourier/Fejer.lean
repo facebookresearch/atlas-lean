@@ -16,7 +16,7 @@ open Filter Topology MathlibExt.Analysis.FourierConvergenceWanted.Analysis
 
 -- `σ_0 = S_0` is the constant term `f̂_0`.
 example (f : ℝ → ℂ) (x : ℝ) :
-    fourierCesaroMean f 0 x = fourierCoeffOn Real.two_pi_pos f 0 := by
+    fourierCesaroMean f 0 x = AddCircle.fourierCoeffOn Real.two_pi_pos f 0 := by
   simp [fourierCesaroMean, fourierPartialSum]
 
 -- Fejér's theorem for the character `x ↦ e^{ix}`.

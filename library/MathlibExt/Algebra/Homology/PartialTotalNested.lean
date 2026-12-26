@@ -79,8 +79,8 @@ of the two truncation coordinate isomorphisms followed by the target total
 inclusion. -/
 @[reassoc (attr := simp)]
 theorem ιTotal_partialTotalMap {p p' : ℕ} (h : p ≤ p')
-    (i : Fin (p + 1)) (j n : ℕ) (hn : i.1 + j = n) :
-    (B.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i.1 j n hn ≫
+    (i : Fin (p + 1)) (j n : ℕ) (hn : i.val + j = n) :
+    (B.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i.val j n hn ≫
         (B.partialTotalMap h).f n =
       ((B.stupidTruncXIso
           (ComplexShape.embeddingDownNatInitialSegment p) rfl).hom.f j ≫
@@ -89,11 +89,11 @@ theorem ιTotal_partialTotalMap {p p' : ℕ} (h : p ≤ p')
           (ComplexShape.downNatInitialSegmentEmbedding_f_embedding_f
             h i)).inv.f j) ≫
         (B.firstStupidTrunc p').ιTotal
-          (ComplexShape.down ℕ) i.1 j n hn := by
+          (ComplexShape.down ℕ) i.val j n hn := by
   change
     HomologicalComplex₂.ιTotal
           (B.stupidTrunc (ComplexShape.embeddingDownNatInitialSegment p))
-          (ComplexShape.down ℕ) i.1 j n hn ≫
+          (ComplexShape.down ℕ) i.val j n hn ≫
         (HomologicalComplex₂.total.map
           (B.stupidTruncMapOfRangeLE
             (ComplexShape.embeddingDownNatInitialSegment p)
@@ -109,13 +109,13 @@ theorem ιTotal_partialTotalMap {p p' : ℕ} (h : p ≤ p')
         HomologicalComplex₂.ιTotal
           (B.stupidTrunc
             (ComplexShape.embeddingDownNatInitialSegment p'))
-          (ComplexShape.down ℕ) i.1 j n hn
+          (ComplexShape.down ℕ) i.val j n hn
   rw [HomologicalComplex₂.ιTotal_map]
   have hcomponent :
       (B.stupidTruncMapOfRangeLE
         (ComplexShape.embeddingDownNatInitialSegment p)
         (ComplexShape.embeddingDownNatInitialSegment p')
-        (ComplexShape.embeddingDownNatInitialSegment_rangeLE h)).f i.1 =
+        (ComplexShape.embeddingDownNatInitialSegment_rangeLE h)).f i.val =
       (B.stupidTruncXIso
           (ComplexShape.embeddingDownNatInitialSegment p) rfl).hom ≫
         (B.stupidTruncXIso
@@ -128,7 +128,7 @@ theorem ιTotal_partialTotalMap {p p' : ℕ} (h : p ≤ p')
       (ComplexShape.embeddingDownNatInitialSegment_rangeLE h)
       (i₁ := i)
       (i₂ := (ComplexShape.downNatInitialSegmentEmbedding h).f i)
-      (k := i.1) rfl
+      (k := i.val) rfl
       (ComplexShape.downNatInitialSegmentEmbedding_f_embedding_f h i)
   rw [hcomponent, HomologicalComplex.comp_f]
   rfl
@@ -202,17 +202,17 @@ component of the stupid-truncation map. -/
 theorem ιTotal_partialTotalHom
     {B' : HomologicalComplex₂ C (ComplexShape.down ℕ)
       (ComplexShape.down ℕ)} (φ : B ⟶ B') (p : ℕ)
-    (i : Fin (p + 1)) (j n : ℕ) (hn : i.1 + j = n) :
-    (B.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i.1 j n hn ≫
+    (i : Fin (p + 1)) (j n : ℕ) (hn : i.val + j = n) :
+    (B.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i.val j n hn ≫
         (B.partialTotalHom φ p).f n =
       (((HomologicalComplex.stupidTruncMap φ
-        (ComplexShape.embeddingDownNatInitialSegment p)).f i.1).f j) ≫
+        (ComplexShape.embeddingDownNatInitialSegment p)).f i.val).f j) ≫
         (B'.firstStupidTrunc p).ιTotal
-          (ComplexShape.down ℕ) i.1 j n hn := by
+          (ComplexShape.down ℕ) i.val j n hn := by
   change
     HomologicalComplex₂.ιTotal
           (B.stupidTrunc (ComplexShape.embeddingDownNatInitialSegment p))
-          (ComplexShape.down ℕ) i.1 j n hn ≫
+          (ComplexShape.down ℕ) i.val j n hn ≫
         (HomologicalComplex₂.total.map
           (HomologicalComplex.stupidTruncMap φ
             (ComplexShape.embeddingDownNatInitialSegment p))
@@ -224,7 +224,7 @@ theorem ιTotal_partialTotalHom
       (ComplexShape.embeddingDownNatInitialSegment p))
     (φ := HomologicalComplex.stupidTruncMap φ
       (ComplexShape.embeddingDownNatInitialSegment p))
-    (c₁₂ := ComplexShape.down ℕ) i.1 j n hn
+    (c₁₂ := ComplexShape.down ℕ) i.val j n hn
 
 /-- The stagewise map commutes with the inclusions into the full total
 complexes. -/

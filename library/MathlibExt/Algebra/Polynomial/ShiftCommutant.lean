@@ -38,7 +38,7 @@ private theorem rebuild_coeff (L : K[X] →ₗ[K] K) (p : K[X]) (k : ℕ) :
     (rebuild L p).coeff k = L (hasseDeriv k p) := by
   classical
   rw [rebuild, finsetSum_coeff]
-  simp only [coeff_monomial, Finsupp.single_apply, sum_ite_eq', mem_range]
+  simp only [coeff_monomial, Finsupp.single_apply, sum_ite_eq, mem_range]
   split_ifs with h
   · rfl
   · rw [hasseDeriv_eq_zero_of_lt_natDegree p k (by omega), map_zero]

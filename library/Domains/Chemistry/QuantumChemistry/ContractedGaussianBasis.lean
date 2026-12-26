@@ -177,7 +177,7 @@ theorem primitive_normalization (l m n : ℕ) {α : ℝ} (hα : 0 < α) (A : ℝ
   have hI : 0 < I := by
     apply integral_pos_of_integrable_nonneg_ne_zero (μ := volume) (f := fun r ↦ g r ^ 2)
       (g.continuous.pow 2)
-      ((g.memLp 2).integrable_sq) (fun _ ↦ sq_nonneg _) (x := A + WithLp.toLp 2 (fun _ ↦ 1))
+      ((g.memLp 2 (by norm_num)).integrable_sq) (fun _ ↦ sq_nonneg _) (x := A + WithLp.toLp 2 (fun _ ↦ 1))
     rw [congrFun hg, primitiveCartesianGaussian, add_sub_cancel_left]
     simp [Real.exp_ne_zero]
   refine ⟨(Real.sqrt I)⁻¹, inv_pos.mpr (Real.sqrt_pos.mpr hI), ?_⟩
@@ -196,10 +196,10 @@ theorem contracted_schwartz {K : ℕ} (l m n : ℕ) (α c : Fin K → ℝ) (hα 
 private theorem schwartz_h1 (f : 𝓢(ℝ³, ℝ)) :
     MathlibExt.Analysis.PDE.EllipticRegularityWanted.MemH1On Set.univ f := by
   simp only [MathlibExt.Analysis.PDE.EllipticRegularityWanted.MemH1On, Measure.restrict_univ]
-  refine ⟨f.memLp 2, fun i ↦ ?_⟩
+  refine ⟨f.memLp 2 (by norm_num), fun i ↦ ?_⟩
   let v := EuclideanSpace.single i (1 : ℝ)
   let g := LineDeriv.lineDerivOp v f
-  refine ⟨g, g.memLp 2, fun φ hφ ↦ ?_⟩
+  refine ⟨g, g.memLp 2 (by norm_num), fun φ hφ ↦ ?_⟩
   simp only [Measure.restrict_univ]
   exact f.integral_mul_lineDerivOp_right_eq_neg_left (hφ.2.1.toSchwartzMap hφ.1) v
 

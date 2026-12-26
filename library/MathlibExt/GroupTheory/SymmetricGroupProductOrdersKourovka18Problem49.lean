@@ -125,7 +125,7 @@ private theorem full_cycle_sign {α : Type*} [Fintype α] [DecidableEq α] [Nont
     hq ((hf p q).eq_of_left h).symm
   obtain ⟨p⟩ := (inferInstance : Nonempty α)
   have hc : f.IsCycle := ⟨p, hmove p, fun q _ => hf p q⟩
-  have hs : f.support = Finset.univ := by ext; simp [Perm.mem_support, hmove]
+  have hs : f.supportFinset = Finset.univ := by ext; simp [Perm.mem_supportFinset_iff, hmove]
   rw [hc.sign, hs, Finset.card_univ]
 
 private theorem split_swap {α : Type*} [Finite α] [DecidableEq α]

@@ -132,7 +132,6 @@ private theorem ce_weights (x : State (Fin 2)) (y : Action (Fin 2) 0) :
     (cePolicy x).weights y =
       if y = (0, if x.1 = .I ∧ x.2 = 0 then 1 else x.2) then 1 else 0 := by
   rw [cePolicy, StdSimplex.weights_single, Finsupp.single_apply]
-  exact if_congr eq_comm rfl rfl
 
 -- The social state satisfies the rule of the proposition in all five infection states.
 private theorem ce_followsRule (s : Infection) : FollowsRule ceParams cePolicy s := by
@@ -153,7 +152,6 @@ private theorem ce_followsRule (s : Infection) : FollowsRule ceParams cePolicy s
 private theorem ce_dist (x : State (Fin 2)) :
     ceDist.weights x = if x = (.S, 0) then 1 else 0 := by
   rw [ceDist, StdSimplex.weights_single, Finsupp.single_apply]
-  exact if_congr eq_comm rfl rfl
 
 -- `ceDist` puts no mass on `A` and `I`.
 private theorem ce_diseaseFree (z : Fin 2) :
@@ -479,7 +477,6 @@ private noncomputable def wPolicy : Policy (Fin 2) 1 := fun x => StdSimplex.sing
 private theorem w_weights (x : State (Fin 2)) (y : Action (Fin 2) 1) :
     (wPolicy x).weights y = if y = wAction x then 1 else 0 := by
   rw [wPolicy, StdSimplex.weights_single, Finsupp.single_apply]
-  exact if_congr eq_comm rfl rfl
 
 -- `wPolicy x` charges only `wAction x`.
 private theorem w_eq_of_weights {x : State (Fin 2)} {y : Action (Fin 2) 1}
@@ -668,7 +665,7 @@ private theorem rule_eq_of_weights {x : State (Fin 2)} {y : Action (Fin 2) 1}
   by_contra h
   refine hy ?_
   rw [rulePolicy, StdSimplex.weights_single, Finsupp.single_apply]
-  exact ite_eq_right (Ne.symm h)
+  exact ite_eq_right h
 
 -- Every agent follows the rule under `rulePolicy`.
 private theorem rule_followsRule (s : Infection) : FollowsRule wParams rulePolicy s := by

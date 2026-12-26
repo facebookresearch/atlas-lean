@@ -253,7 +253,7 @@ theorem card_sq_mul_abs_sum_le (E' : Finset (Sym2 α)) {u v : α} (huv : u ≠ v
         refine prod_congr rfl fun j hj => ?_
         obtain ⟨hjE, hju⟩ := mem_filter.1 hj
         congr 1
-        refine Sym2.map_congr fun a ha => ?_
+        refine Sym2.map_congr rfl fun a ha => ?_
         have hav : a ≠ v := by
           rintro rfl
           obtain ⟨b, rfl⟩ := Sym2.mem_iff_exists.1 hju
@@ -265,14 +265,14 @@ theorem card_sq_mul_abs_sum_le (E' : Finset (Sym2 α)) {u v : α} (huv : u ≠ v
         refine prod_congr rfl fun j hj => ?_
         obtain ⟨-, hju, -⟩ := mem_filter.1 hj
         congr 1
-        refine Sym2.map_congr fun a ha => ?_
+        refine Sym2.map_congr rfl fun a ha => ?_
         have hau : a ≠ u := by rintro rfl; exact hju ha
         rw [hψ, Function.update_comm huv, Function.update_of_ne hau]
       have h3 : ∏ j ∈ E'.filter (fun j => u ∉ j ∧ v ∉ j), k j (j.map ψ) = C := by
         refine prod_congr rfl fun j hj => ?_
         obtain ⟨-, hju, hjv⟩ := mem_filter.1 hj
         congr 1
-        refine Sym2.map_congr fun a ha => ?_
+        refine Sym2.map_congr rfl fun a ha => ?_
         have hau : a ≠ u := by rintro rfl; exact hju ha
         have hav : a ≠ v := by rintro rfl; exact hjv ha
         rw [hψ, Function.update_of_ne hav, Function.update_of_ne hau]

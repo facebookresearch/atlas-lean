@@ -70,40 +70,41 @@ theorem liftPeriodicContinuousMap_apply {T : ℝ} [hT' : Fact (0 < T)]
 /-- The interval coefficients on `(0, 0 + T]` agree with those on `(0, T]`; this
 bridges Mathlib's `fourierCoeff_liftIoc_eq`, which is stated on `(a, a + T]`. -/
 theorem fourierCoeffOn_zero_add {T : ℝ} [hT' : Fact (0 < T)] {f : ℝ → ℂ} (hT : 0 < T) :
-    fourierCoeffOn (lt_add_of_pos_right (0 : ℝ) (Fact.out : (0 : ℝ) < T)) f =
-      fourierCoeffOn hT f := by
+    AddCircle.fourierCoeffOn (lt_add_of_pos_right (0 : ℝ) (Fact.out : (0 : ℝ) < T)) f =
+      AddCircle.fourierCoeffOn hT f := by
   funext n
-  rw [fourierCoeffOn_eq_integral, fourierCoeffOn_eq_integral]
-  simp only [fourier_coe_apply, zero_add, sub_zero]
+  rw [AddCircle.fourierCoeffOn_eq_integral, AddCircle.fourierCoeffOn_eq_integral]
+  simp only [AddCircle.fourier_coe_apply, zero_add, sub_zero]
 
 /-- The Fourier coefficients of the descended function are the interval
 coefficients `fourierCoeffOn`. -/
 theorem fourierCoeff_liftPeriodicContinuousMap {T : ℝ} (hT : 0 < T) [hT' : Fact (0 < T)]
     {f : ℝ → ℂ}
     (hper : Function.Periodic f T) (hfcont : Continuous f) (n : ℤ) :
-    fourierCoeff (liftPeriodicContinuousMap hper hfcont) n = fourierCoeffOn hT f n := by
-  show fourierCoeff (AddCircle.liftIoc T 0 f) n = fourierCoeffOn hT f n
+    AddCircle.fourierCoeff (liftPeriodicContinuousMap hper hfcont) n =
+      AddCircle.fourierCoeffOn hT f n := by
+  show AddCircle.fourierCoeff (AddCircle.liftIoc T 0 f) n = AddCircle.fourierCoeffOn hT f n
   rw [← fourierCoeffOn_zero_add hT]
-  exact fourierCoeff_liftIoc_eq (T := T) (a := 0) f n
+  exact AddCircle.fourierCoeff_liftIoc_eq (T := T) (a := 0) f n
 
 /-- A Fourier coefficient bounded by the sup norm on one period. -/
 theorem norm_fourierCoeffOn_le_of_bound {a b : ℝ} (hab : a < b) {f : ℝ → ℂ} {C : ℝ}
     (hC : ∀ x ∈ Set.Icc a b, ‖f x‖ ≤ C) (n : ℤ) :
-    ‖fourierCoeffOn hab f n‖ ≤ max C 0 := by
-  rw [fourierCoeffOn_eq_integral]
+    ‖AddCircle.fourierCoeffOn hab f n‖ ≤ max C 0 := by
+  rw [AddCircle.fourierCoeffOn_eq_integral]
   have hnorm : ∀ x ∈ Set.uIoc a b,
-      ‖fourier (-n) (x : AddCircle (b - a)) • f x‖ ≤ max C 0 := by
+      ‖AddCircle.fourier (-n) (x : AddCircle (b - a)) • f x‖ ≤ max C 0 := by
     intro x hx
     rw [Set.uIoc_of_le hab.le] at hx
     have hxIcc : x ∈ Set.Icc a b := Set.Ioc_subset_Icc_self hx
     rw [norm_smul]
-    have h1 : ‖(fourier (-n) (x : AddCircle (b - a)) : ℂ)‖ = 1 := by
-      rw [fourier_apply]
+    have h1 : ‖(AddCircle.fourier (-n) (x : AddCircle (b - a)) : ℂ)‖ = 1 := by
+      rw [AddCircle.fourier_apply]
       exact Circle.norm_coe _
     rw [h1, one_mul]
     exact le_trans (hC x hxIcc) (le_max_left _ _)
-  calc ‖(1 / (b - a)) • ∫ x in a..b, fourier (-n) (x : AddCircle (b - a)) • f x‖
-      = (1 / (b - a)) * ‖∫ x in a..b, fourier (-n) (x : AddCircle (b - a)) • f x‖ := by
+  calc ‖(1 / (b - a)) • ∫ x in a..b, AddCircle.fourier (-n) (x : AddCircle (b - a)) • f x‖
+      = (1 / (b - a)) * ‖∫ x in a..b, AddCircle.fourier (-n) (x : AddCircle (b - a)) • f x‖ := by
         rw [norm_smul,
           Real.norm_of_nonneg (div_nonneg zero_le_one (sub_nonneg.mpr hab.le))]
     _ ≤ (1 / (b - a)) * (max C 0 * |b - a|) :=
@@ -123,12 +124,12 @@ theorem fourierCoeffOn_eq_of_hasDerivAt {T : ℝ} (hT : 0 < T) {f f' : ℝ → �
     (hderiv : ∀ x, HasDerivAt f (f' x) x)
     (hf' : IntervalIntegrable f' volume 0 T)
     {n : ℤ} (hn : n ≠ 0) :
-    fourierCoeffOn hT f n =
-      (T / (2 * Real.pi * Complex.I * n)) * fourierCoeffOn hT f' n := by
+    AddCircle.fourierCoeffOn hT f n =
+      (T / (2 * Real.pi * Complex.I * n)) * AddCircle.fourierCoeffOn hT f' n := by
   have hT0 : f T = f 0 := by
     have h := hper 0
     simpa using h
-  have h := fourierCoeffOn_of_hasDerivAt hT hn (fun x _ => hderiv x) hf'
+  have h := AddCircle.fourierCoeffOn_of_hasDerivAt hT hn (fun x _ => hderiv x) hf'
   rw [h, hT0, sub_self, mul_zero, zero_sub]
   simp only [Complex.ofReal_zero, sub_zero]
   have hne : (2 : ℂ) * Real.pi * Complex.I * (n : ℂ) ≠ 0 := by
@@ -151,8 +152,8 @@ theorem norm_fourierCoeffOn_eq_of_hasDerivAt {T : ℝ} (hT : 0 < T) {f f' : ℝ 
     (hderiv : ∀ x, HasDerivAt f (f' x) x)
     (hf' : IntervalIntegrable f' volume 0 T)
     {n : ℤ} (hn : n ≠ 0) :
-    ‖fourierCoeffOn hT f n‖ =
-      (T / (2 * Real.pi * |(n : ℝ)|)) * ‖fourierCoeffOn hT f' n‖ := by
+    ‖AddCircle.fourierCoeffOn hT f n‖ =
+      (T / (2 * Real.pi * |(n : ℝ)|)) * ‖AddCircle.fourierCoeffOn hT f' n‖ := by
   rw [fourierCoeffOn_eq_of_hasDerivAt hT hper hderiv hf' hn, norm_mul]
   congr 1
   rw [norm_div]
@@ -168,18 +169,18 @@ theorem summable_fourierCoeffOn_of_hasDerivAt {T : ℝ} (hT : 0 < T) {f f' : ℝ
     (hper : Function.Periodic f T)
     (hderiv : ∀ x, HasDerivAt f (f' x) x)
     (hf'cont : Continuous f') :
-    Summable (fourierCoeffOn hT f) := by
+    Summable (AddCircle.fourierCoeffOn hT f) := by
   apply Summable.of_norm
   have hf'int : IntervalIntegrable f' volume 0 T := hf'cont.intervalIntegrable 0 T
-  have hSq : Summable (fun n : ℤ => ‖fourierCoeffOn hT f' n‖ ^ 2) :=
-    (hasSum_sq_fourierCoeffOn hT (memLp_of_continuousOn_Ioc hf'cont)).summable
+  have hSq : Summable (fun n : ℤ => ‖AddCircle.fourierCoeffOn hT f' n‖ ^ 2) :=
+    (AddCircle.hasSum_sq_fourierCoeffOn hT (memLp_of_continuousOn_Ioc hf'cont)).summable
   have hP : Summable (fun n : ℤ => (1 : ℝ) / (n : ℝ) ^ 2) :=
     (Real.summable_one_div_int_pow (p := 2)).mpr (by norm_num)
   have hBound : Summable (fun n : ℤ =>
-      (T / (4 * Real.pi)) * (‖fourierCoeffOn hT f' n‖ ^ 2 + 1 / (n : ℝ) ^ 2)) :=
+      (T / (4 * Real.pi)) * (‖AddCircle.fourierCoeffOn hT f' n‖ ^ 2 + 1 / (n : ℝ) ^ 2)) :=
     Summable.mul_left _ (Summable.add hSq hP)
   have hPoint : Summable (fun n : ℤ =>
-      if n = 0 then ‖fourierCoeffOn hT f 0‖ else 0) := by
+      if n = 0 then ‖AddCircle.fourierCoeffOn hT f 0‖ else 0) := by
     apply summable_of_hasFiniteSupport
     apply Set.Finite.subset (Set.finite_singleton (0 : ℤ))
     intro n hn
@@ -188,10 +189,10 @@ theorem summable_fourierCoeffOn_of_hasDerivAt {T : ℝ} (hT : 0 < T) {f f' : ℝ
     have hn0 : n ≠ 0 := by simpa using hne
     simp only [hn0, ite_false] at hn
     exact hn trivial
-  apply Summable.of_nonneg_of_le (g := fun n : ℤ => ‖fourierCoeffOn hT f n‖)
+  apply Summable.of_nonneg_of_le (g := fun n : ℤ => ‖AddCircle.fourierCoeffOn hT f n‖)
     (f := fun n : ℤ => (T / (4 * Real.pi)) *
-      (‖fourierCoeffOn hT f' n‖ ^ 2 + 1 / (n : ℝ) ^ 2) +
-        (if n = 0 then ‖fourierCoeffOn hT f 0‖ else 0))
+      (‖AddCircle.fourierCoeffOn hT f' n‖ ^ 2 + 1 / (n : ℝ) ^ 2) +
+        (if n = 0 then ‖AddCircle.fourierCoeffOn hT f 0‖ else 0))
   · intro n
     exact norm_nonneg _
   · intro n
@@ -199,29 +200,29 @@ theorem summable_fourierCoeffOn_of_hasDerivAt {T : ℝ} (hT : 0 < T) {f f' : ℝ
     · subst hn
       simp only [ite_true]
       have h1 : (0:ℝ) ≤ (T / (4 * Real.pi)) *
-          (‖fourierCoeffOn hT f' 0‖ ^ 2 + 1 / ((0 : ℤ) : ℝ) ^ 2) := by positivity
+          (‖AddCircle.fourierCoeffOn hT f' 0‖ ^ 2 + 1 / ((0 : ℤ) : ℝ) ^ 2) := by positivity
       exact le_add_of_nonneg_left h1
     · simp only [hn, ite_false]
       rw [add_zero]
       have hnorm := norm_fourierCoeffOn_eq_of_hasDerivAt hT hper hderiv hf'int hn
       have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn
       have hAbs : |(n : ℝ)| ≠ 0 := abs_ne_zero.mpr hnR
-      have hAM : 2 * ‖fourierCoeffOn hT f' n‖ * (|(n : ℝ)|)⁻¹ ≤
-          ‖fourierCoeffOn hT f' n‖ ^ 2 + ((|(n : ℝ)|)⁻¹) ^ 2 :=
+      have hAM : 2 * ‖AddCircle.fourierCoeffOn hT f' n‖ * (|(n : ℝ)|)⁻¹ ≤
+          ‖AddCircle.fourierCoeffOn hT f' n‖ ^ 2 + ((|(n : ℝ)|)⁻¹) ^ 2 :=
         two_mul_le_add_pow_two _ _
       have hC : (0:ℝ) ≤ T / (4 * Real.pi) := by positivity
       have hmul := mul_le_mul_of_nonneg_left hAM hC
-      have hEq : (T / (4 * Real.pi)) * (2 * ‖fourierCoeffOn hT f' n‖ * (|(n : ℝ)|)⁻¹) =
-          (T / (2 * Real.pi * |(n : ℝ)|)) * ‖fourierCoeffOn hT f' n‖ := by
+      have hEq : (T / (4 * Real.pi)) * (2 * ‖AddCircle.fourierCoeffOn hT f' n‖ * (|(n : ℝ)|)⁻¹) =
+          (T / (2 * Real.pi * |(n : ℝ)|)) * ‖AddCircle.fourierCoeffOn hT f' n‖ := by
         field_simp [hAbs]
         ring
       have hSqEq : ((|(n : ℝ)|)⁻¹) ^ 2 = 1 / (n : ℝ) ^ 2 := by
         rw [inv_pow, sq_abs, one_div]
       rw [hnorm, ← hEq]
-      calc (T / (4 * Real.pi)) * (2 * ‖fourierCoeffOn hT f' n‖ * (|(n : ℝ)|)⁻¹)
-          ≤ (T / (4 * Real.pi)) * (‖fourierCoeffOn hT f' n‖ ^ 2 + ((|(n : ℝ)|)⁻¹) ^ 2) :=
+      calc (T / (4 * Real.pi)) * (2 * ‖AddCircle.fourierCoeffOn hT f' n‖ * (|(n : ℝ)|)⁻¹)
+          ≤ (T / (4 * Real.pi)) * (‖AddCircle.fourierCoeffOn hT f' n‖ ^ 2 + ((|(n : ℝ)|)⁻¹) ^ 2) :=
             hmul
-        _ = (T / (4 * Real.pi)) * (‖fourierCoeffOn hT f' n‖ ^ 2 + 1 / (n : ℝ) ^ 2) := by
+        _ = (T / (4 * Real.pi)) * (‖AddCircle.fourierCoeffOn hT f' n‖ ^ 2 + 1 / (n : ℝ) ^ 2) := by
             rw [hSqEq]
   · exact hBound.add hPoint
 
@@ -231,14 +232,15 @@ theorem tendsto_mul_norm_fourierCoeffOn_of_hasDerivAt {T : ℝ} (hT : 0 < T)
     (hper : Function.Periodic f T)
     (hderiv : ∀ x, HasDerivAt f (f' x) x)
     (hf'cont : Continuous f') :
-    Filter.Tendsto (fun n : ℤ => (n : ℝ) * ‖fourierCoeffOn hT f n‖)
+    Filter.Tendsto (fun n : ℤ => (n : ℝ) * ‖AddCircle.fourierCoeffOn hT f n‖)
       Filter.cofinite (nhds 0) := by
   have hf'int : IntervalIntegrable f' volume 0 T := hf'cont.intervalIntegrable 0 T
-  have hToZero : Filter.Tendsto (fun n : ℤ => ‖fourierCoeffOn hT f' n‖)
+  have hToZero : Filter.Tendsto (fun n : ℤ => ‖AddCircle.fourierCoeffOn hT f' n‖)
       Filter.cofinite (nhds 0) := by
     simpa only [norm_zero] using
       (RiemannLebesgue.tendsto_fourierCoeffOn_cofinite hT hf'int).norm
-  have hScaled : Filter.Tendsto (fun n : ℤ => (T / (2 * Real.pi)) * ‖fourierCoeffOn hT f' n‖)
+  have hScaled : Filter.Tendsto
+      (fun n : ℤ => (T / (2 * Real.pi)) * ‖AddCircle.fourierCoeffOn hT f' n‖)
       Filter.cofinite (nhds ((T / (2 * Real.pi)) * 0)) := hToZero.const_mul _
   rw [mul_zero] at hScaled
   apply squeeze_zero_norm _ hScaled
@@ -253,8 +255,8 @@ theorem tendsto_mul_norm_fourierCoeffOn_of_hasDerivAt {T : ℝ} (hT : 0 < T)
     have hAbs : |(n : ℝ)| ≠ 0 := abs_ne_zero.mpr hnR
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (norm_nonneg _)]
     rw [hnorm]
-    have h1 : |(n : ℝ)| * ((T / (2 * Real.pi * |(n : ℝ)|)) * ‖fourierCoeffOn hT f' n‖) =
-        (T / (2 * Real.pi)) * ‖fourierCoeffOn hT f' n‖ := by
+    have h1 : |(n : ℝ)| * ((T / (2 * Real.pi * |(n : ℝ)|)) * ‖AddCircle.fourierCoeffOn hT f' n‖) =
+        (T / (2 * Real.pi)) * ‖AddCircle.fourierCoeffOn hT f' n‖ := by
       field_simp [hAbs]
     rw [h1]
 
@@ -265,17 +267,18 @@ theorem hasSum_fourier_series_of_hasDerivAt {T : ℝ} (hT : 0 < T) [hT' : Fact (
     (hper : Function.Periodic f T) (hfcont : Continuous f)
     (hderiv : ∀ x, HasDerivAt f (f' x) x)
     (hf'cont : Continuous f') :
-    HasSum (fun n : ℤ => fourierCoeffOn hT f n • (fourier n : C(AddCircle T, ℂ)))
+    HasSum
+      (fun n : ℤ => AddCircle.fourierCoeffOn hT f n • (AddCircle.fourier n : C(AddCircle T, ℂ)))
       (liftPeriodicContinuousMap hper hfcont) := by
   have hsumm : Summable (fun n : ℤ =>
-      fourierCoeff (liftPeriodicContinuousMap hper hfcont) n) := by
-    have hEq : (fun n : ℤ => fourierCoeff (liftPeriodicContinuousMap hper hfcont) n) =
-        fourierCoeffOn hT f := by
+      AddCircle.fourierCoeff (liftPeriodicContinuousMap hper hfcont) n) := by
+    have hEq : (fun n : ℤ => AddCircle.fourierCoeff (liftPeriodicContinuousMap hper hfcont) n) =
+        AddCircle.fourierCoeffOn hT f := by
       funext n
       exact fourierCoeff_liftPeriodicContinuousMap hT hper hfcont n
     rw [hEq]
     exact summable_fourierCoeffOn_of_hasDerivAt hT hper hderiv hf'cont
-  have h := hasSum_fourier_series_of_summable hsumm
+  have h := AddCircle.hasSum_fourier_series_of_summable hsumm
   convert h using 1
   ext n
   rw [fourierCoeff_liftPeriodicContinuousMap hT hper hfcont n]
@@ -286,7 +289,8 @@ theorem hasSum_fourier_series_of_hasDerivAt_apply {T : ℝ} (hT : 0 < T)
     (hper : Function.Periodic f T) (hfcont : Continuous f)
     (hderiv : ∀ x, HasDerivAt f (f' x) x)
     (hf'cont : Continuous f') {x : ℝ} (hx : x ∈ Set.Ioc 0 T) :
-    HasSum (fun n : ℤ => fourierCoeffOn hT f n • (fourier n (x : AddCircle T) : ℂ))
+    HasSum
+      (fun n : ℤ => AddCircle.fourierCoeffOn hT f n • (AddCircle.fourier n (x : AddCircle T) : ℂ))
       (f x) := by
   have h := hasSum_fourier_series_of_hasDerivAt hT hper hfcont hderiv hf'cont
   have h2 := (ContinuousMap.evalCLM ℂ (x : AddCircle T)).hasSum h

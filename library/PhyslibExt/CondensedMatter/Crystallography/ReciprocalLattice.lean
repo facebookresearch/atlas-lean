@@ -246,7 +246,7 @@ theorem det_reciprocal_basisMatrix (Λ : BravaisLattice) :
 
 /-- The reciprocal primitive cell has Lebesgue volume `(2π)³ / |det B|`. -/
 theorem volume_parallelepiped_reciprocal (Λ : BravaisLattice) :
-    volume (parallelepiped Λ.reciprocal.primitiveVector) =
+    volume (parallelepiped ℝ Λ.reciprocal.primitiveVector) =
       ENNReal.ofReal ((2 * π) ^ 3 / |Λ.basisMatrix.det|) := by
   rw [volume_parallelepiped_primitiveVector, det_reciprocal_basisMatrix, abs_div,
     abs_of_pos (by positivity : (0 : ℝ) < (2 * π) ^ 3)]

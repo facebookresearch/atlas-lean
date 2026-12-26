@@ -122,7 +122,7 @@ theorem tpc_meets_of_separating_set {P S : Set (Site 2)} {x y : Site 2}
     rw [hz]; exact ⟨0, rfl⟩
   obtain ⟨e, hemem, hebd⟩ := hbdedge
   induction e with
-  | h u v =>
+  | mk u v =>
     have hadj : (hypercubicLattice 2).Adj u v := γ.adj_of_mem_edges hemem
     have hu : u ∈ γ.support := γ.fst_mem_support_of_mem_edges hemem
     have hv : v ∈ γ.support := γ.snd_mem_support_of_mem_edges hemem

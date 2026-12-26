@@ -247,6 +247,8 @@ of a field, `dim A = dim (residue of A in S) + dim S`. -/
 theorem ringKrullDim_eq_ringKrullDim_residueValuationSubring_add
     {L : Type*} [Field L] (A S : ValuationSubring L) (h : A ≤ S) :
     ringKrullDim A = ringKrullDim (A.residueValuationSubring S h) + ringKrullDim S := by
+  letI : LinearOrder (ResidueKrullDim.overringsAbove A) :=
+    ValuationSubring.linearOrderOverring (A := A)
   rw [ResidueKrullDim.ringKrullDim_eq_krullDim_overrings,
     ResidueKrullDim.krullDim_eq_krullDim_Iic_add_krullDim_Ici (ResidueKrullDim.sigmaPt A S h),
     ResidueKrullDim.ringKrullDim_residue, ResidueKrullDim.krullDim_zeroLocus_eq,

@@ -105,7 +105,9 @@ example (p : Parameters) (n : ℕ) (ρ : MState (Basis n)) :
     rw [Ensemble.mix_of, Fin.sum_univ_one]
     simp [Parameters.outputEnsemble, e]
   change p.ensembleValue e = 0
-  rw [Parameters.ensembleValue, h, Fin.sum_univ_one]
+  rw [Parameters.ensembleValue]
+  dsimp only
+  rw [h, Fin.sum_univ_one]
   simp [e, Parameters.outputEnsemble, MEnsemble.states]
 
 -- All output states on the empty block have zero entropy, and the supremum is nonempty.

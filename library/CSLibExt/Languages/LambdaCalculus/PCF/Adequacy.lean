@@ -137,7 +137,7 @@ theorem approx_denote {Γ : List Ty} {A : Ty} (t : Tm Γ A) (η : Env Γ) (σ : 
           exact .ifzSucc (iht η σ hσ (m + 1) hm) (ih₂ η σ hσ n hn')
   | @fix Γ A t ih =>
       rw [denote_fix, subst_fix, ContinuousHom.lfp_def]
-      refine approx_ωSup A _ (fixedPoints.iterateChain (denote t η) ⊥ bot_le) fun k => ?_
+      refine approx_ωSup A _ (fixedPoints.iterateChain (ContinuousHom.toOrderHom (denote t η)) ⊥ bot_le) fun k => ?_
       induction k with
       | zero => exact approx_bot A _
       | succ k ihk =>

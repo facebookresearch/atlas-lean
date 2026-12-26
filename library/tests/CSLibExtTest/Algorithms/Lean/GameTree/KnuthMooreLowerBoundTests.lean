@@ -163,6 +163,12 @@ private meta def shape (k : ℕ) : ℕ → ℕ → ℕ × GameTree ℕ
       (n', acc.2 ++ [t])) (n, [])
     (n, .node ts)
 
+section
+local instance instTestVLinearOrder : LinearOrder V := Fin.instLinearOrder
+local instance instTestVBoundedOrder : BoundedOrder V := Fin.instBoundedOrder
+local instance instTestVOrderBot : OrderBot V := Fin.instBoundedOrder.toOrderBot
+local instance instTestVOrderTop : OrderTop V := Fin.instBoundedOrder.toOrderTop
+
 #eval do
   let mut runs := 0
   let mut principal := 0
@@ -196,6 +202,8 @@ private meta def shape (k : ℕ) : ℕ → ℕ → ℕ × GameTree ℕ
   IO.println s!"{runs} alpha-beta query runs (k = 1..3, d = 0..4) agree with alphaBeta and \
     read a determining set; {principal} of them have a value strictly inside and read at least \
     k ^ ⌈d/2⌉ + k ^ ⌊d/2⌋ - 1 leaves"
+
+end
 
 /-! ## Axioms -/
 

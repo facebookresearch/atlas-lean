@@ -231,7 +231,7 @@ private lemma Ψ_surjective (s : MvPolynomial σ R) :
         intro hd
         apply hb
         rw [← decomp hp b, ← decomp hp e, hmod, hd]
-      rw [ite_eq_left hmod, coeff_monomial, ite_eq_right hdiv]
+      rw [ite_eq_left hmod, coeff_monomial, ite_eq_right (Ne.symm hdiv)]
     · rw [ite_eq_right hmod]
       simp
   · intro hmem

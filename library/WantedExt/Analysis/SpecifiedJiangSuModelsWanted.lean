@@ -316,7 +316,7 @@ instance stageNontrivial (c : SourceChoices) (n : ℕ) : Nontrivial (Stage c n) 
 
 end OriginalJiangSu
 
-abbrev BoundedFamilies (c : SourceChoices) : Type := ↥(lp (OriginalJiangSu.Stage c) ∞)
+abbrev BoundedFamilies (c : SourceChoices) : Type := lp (OriginalJiangSu.Stage c) ∞
 
 /-- The submodule of bounded families `x` whose stage norms `‖x n‖` tend to `0`. -/
 def vanishing (c : SourceChoices) : Submodule ℂ (BoundedFamilies c) where
@@ -429,6 +429,12 @@ instance algebraCStar {c : SourceChoices} (m : InductiveModel c) : CStarAlgebra 
 
 end OriginalJiangSu
 
+local instance unitizationPartialOrder (A : Type*) [NonUnitalCStarAlgebra A] :
+    PartialOrder (Unitization ℂ A) := CStarAlgebra.spectralOrder _
+
+local instance unitizationStarOrderedRing (A : Type*) [NonUnitalCStarAlgebra A] :
+    StarOrderedRing (Unitization ℂ A) := CStarAlgebra.spectralOrderedRing _
+
 namespace ActualSpatial
 
 universe u v
@@ -438,7 +444,7 @@ abbrev StateIndex (A : Type u) [CStarAlgebra A] [PartialOrder A] :=
 
 abbrev StateHilbertSpace (A : Type u) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
     Type u :=
-  ↥(lp (fun f : StateIndex A => f.1.GNS) 2)
+  lp (fun f : StateIndex A => f.1.GNS) 2
 
 def representation (A : Type u) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
     A →⋆ₐ[ℂ] (StateHilbertSpace A →L[ℂ] StateHilbertSpace A) :=

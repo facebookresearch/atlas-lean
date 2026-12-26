@@ -214,7 +214,7 @@ theorem isSymplecticBasis_standardSymplecticForm (b : Basis (ι ⊕ ι) R M) :
       inr_inr := fun i j => by simp [standardSymplecticForm_apply]
       inl_inr_self := fun i => by simp [standardSymplecticForm_apply, Finsupp.single_apply]
       inl_inr_of_ne := fun i j h => by
-        simp [standardSymplecticForm_apply, Finsupp.single_apply, h] }
+        simp [standardSymplecticForm_apply, Finsupp.single_apply, Ne.symm h] }
 
 /-- The standard symplectic form of a basis indexed by `ι ⊕ ι` is nondegenerate. -/
 theorem nondegenerate_standardSymplecticForm (b : Basis (ι ⊕ ι) R M) :

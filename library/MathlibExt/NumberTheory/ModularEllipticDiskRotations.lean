@@ -20,6 +20,7 @@ import Mathlib.Tactic
 -/
 
 namespace UpperHalfPlane
+open UpperHalfPlane (I)
 open scoped UpperHalfPlane MatrixGroups ComplexConjugate
 
 private lemma den_ne (z u : ℍ) : (z : ℂ) - conj (u : ℂ) ≠ 0 := by

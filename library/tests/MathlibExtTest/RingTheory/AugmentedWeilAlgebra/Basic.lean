@@ -30,7 +30,7 @@ example : (W.carrier : Type (max u v)) = W.carrier := rfl
 
 example : Module.Finite 𝕜 W.carrier := inferInstance
 
-example : RingHom.ker W.augmentation ^ (W.order + 1) = ⊥ := W.augmentationKernel_pow_succ
+example : RingHom.ker W.augmentation.toRingHom ^ (W.order + 1) = ⊥ := W.augmentationKernel_pow_succ
 
 /-- An element of the augmentation ideal is nilpotent, with exponent `W.order + 1`. -/
 example (x : W.carrier) (hx : W.augmentation x = 0) : IsNilpotent x :=

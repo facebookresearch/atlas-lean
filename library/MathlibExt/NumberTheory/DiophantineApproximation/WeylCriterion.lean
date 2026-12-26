@@ -66,10 +66,10 @@ private lemma wcE_fract (h : ℤ) (t : ℝ) : wcE h t = wcE h (Int.fract t) := b
 
 /-- The monomial agrees with the circle Fourier monomial. -/
 private lemma wcE_eq_fourier (h : ℤ) (t : ℝ) :
-    wcE h t = fourier h ((t : ℝ) : AddCircle (1 : ℝ)) := by
+    wcE h t = AddCircle.fourier h ((t : ℝ) : AddCircle (1 : ℝ)) := by
   classical
   unfold wcE
-  rw [fourier_coe_apply]
+  rw [AddCircle.fourier_coe_apply]
   congr 1
   push_cast
   ring
@@ -506,30 +506,30 @@ private lemma wc_monomial (x : ℕ → ℝ)
         atTop (nhds 0))
     (h : ℤ) :
     Tendsto (fun N : ℕ => (1 / (N : ℂ)) * ∑ n ∈ Finset.range N,
-        fourier h ((x n : ℝ) : AddCircle (1 : ℝ)))
-      atTop (nhds (∫ t in (0 : ℝ)..1, fourier h ((t : ℝ) : AddCircle (1 : ℝ)))) := by
+        AddCircle.fourier h ((x n : ℝ) : AddCircle (1 : ℝ)))
+      atTop (nhds (∫ t in (0 : ℝ)..1, AddCircle.fourier h ((t : ℝ) : AddCircle (1 : ℝ)))) := by
   classical
   by_cases hh : h = 0
   · subst hh
     have havg : (fun N : ℕ => (1 / (N : ℂ)) * ∑ n ∈ Finset.range N,
-        fourier (0 : ℤ) ((x n : ℝ) : AddCircle (1 : ℝ))) =ᶠ[atTop]
+        AddCircle.fourier (0 : ℤ) ((x n : ℝ) : AddCircle (1 : ℝ))) =ᶠ[atTop]
         fun _ => 1 := by
       filter_upwards [eventually_ge_atTop 1] with N hN
       have hNc : (N : ℂ) ≠ 0 := by
         have hNe : N ≠ 0 := by omega
         exact_mod_cast hNe
-      simp only [fourier_zero, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+      simp only [AddCircle.fourier_zero, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
         mul_one]
       exact div_mul_cancel₀ 1 hNc
     have hint : (∫ t in (0 : ℝ)..1,
-        fourier (0 : ℤ) ((t : ℝ) : AddCircle (1 : ℝ))) = 1 := by
-      simp only [fourier_zero]
+        AddCircle.fourier (0 : ℤ) ((t : ℝ) : AddCircle (1 : ℝ))) = 1 := by
+      simp only [AddCircle.fourier_zero]
       rw [intervalIntegral.integral_const]
       simp
     rw [hint]
     exact Filter.Tendsto.congr' havg.symm tendsto_const_nhds
   · have havg : (fun N : ℕ => (1 / (N : ℂ)) * ∑ n ∈ Finset.range N,
-        fourier h ((x n : ℝ) : AddCircle (1 : ℝ))) =
+        AddCircle.fourier h ((x n : ℝ) : AddCircle (1 : ℝ))) =
         (fun N : ℕ => (1 / (N : ℂ)) * ∑ n ∈ Finset.range N, wcE h (x n)) := by
       funext N
       congr 1
@@ -544,16 +544,16 @@ private lemma wc_monomial (x : ℕ → ℝ)
           · exact_mod_cast Real.pi_ne_zero
         · exact Complex.I_ne_zero
       · exact_mod_cast hh
-    have hfun : (fun t : ℝ => fourier h ((t : ℝ) : AddCircle (1 : ℝ))) =
+    have hfun : (fun t : ℝ => AddCircle.fourier h ((t : ℝ) : AddCircle (1 : ℝ))) =
         (fun t : ℝ => Complex.exp
           ((2 * ((Real.pi : ℝ) : ℂ) * Complex.I * ((h : ℤ) : ℂ)) * ((t : ℝ) : ℂ))) := by
       funext t
-      rw [fourier_coe_apply]
+      rw [AddCircle.fourier_coe_apply]
       congr 1
       push_cast
       ring
     have hint : (∫ t in (0 : ℝ)..1,
-        fourier h ((t : ℝ) : AddCircle (1 : ℝ))) = 0 := by
+        AddCircle.fourier h ((t : ℝ) : AddCircle (1 : ℝ))) = 0 := by
       rw [hfun, integral_exp_mul_complex hc]
       have e1 : Complex.exp ((2 * ((Real.pi : ℝ) : ℂ) * Complex.I * ((h : ℤ) : ℂ)) *
           (((1 : ℝ)) : ℂ)) = 1 := by
@@ -615,7 +615,7 @@ private lemma wc_all_cont (x : ℕ → ℝ)
       atTop (nhds (∫ t in (0 : ℝ)..1, F ((t : ℝ) : AddCircle (1 : ℝ)))) := by
   classical
   have hspan : ∀ G : C(AddCircle (1 : ℝ), ℂ),
-      G ∈ Submodule.span ℂ (Set.range (fourier (T := (1 : ℝ)))) →
+      G ∈ Submodule.span ℂ (Set.range (AddCircle.fourier (T := (1 : ℝ)))) →
       Tendsto (fun N : ℕ => (1 / (N : ℂ)) * ∑ n ∈ Finset.range N,
           G ((x n : ℝ) : AddCircle (1 : ℝ)))
         atTop (nhds (∫ t in (0 : ℝ)..1, G ((t : ℝ) : AddCircle (1 : ℝ)))) := by
@@ -683,17 +683,17 @@ private lemma wc_all_cont (x : ℕ → ℝ)
       rw [havg, hint]
       exact Filter.Tendsto.const_mul _ ih
   have hdense : ∀ ε : ℝ, 0 < ε →
-      ∃ G ∈ Submodule.span ℂ (Set.range (fourier (T := (1 : ℝ)))),
+      ∃ G ∈ Submodule.span ℂ (Set.range (AddCircle.fourier (T := (1 : ℝ)))),
         dist F G < ε := by
     intro ε hε
-    have htop := span_fourier_closure_eq_top (T := (1 : ℝ))
+    have htop := AddCircle.span_fourier_closure_eq_top (T := (1 : ℝ))
     have h0 : F ∈
         Submodule.topologicalClosure
-          (Submodule.span ℂ (Set.range (fourier (T := (1 : ℝ))))) := by
+          (Submodule.span ℂ (Set.range (AddCircle.fourier (T := (1 : ℝ))))) := by
       rw [htop]
       simp
     have hmem : F ∈ closure
-        ((Submodule.span ℂ (Set.range (fourier (T := (1 : ℝ))))) : Set _) := by
+        ((Submodule.span ℂ (Set.range (AddCircle.fourier (T := (1 : ℝ))))) : Set _) := by
       rw [← Submodule.topologicalClosure_coe]
       exact h0
     obtain ⟨G, hGs, hdist⟩ := (Metric.mem_closure_iff.mp hmem) ε hε

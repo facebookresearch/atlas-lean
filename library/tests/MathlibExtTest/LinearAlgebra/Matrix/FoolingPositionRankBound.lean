@@ -66,7 +66,7 @@ example : cycle.rank < Fintype.card (Fin 3) := by rw [rank_cycle]; decide
 private def ones : Matrix (Fin 2) (Fin 2) ℚ := of fun _ _ => 1
 
 private lemma rank_ones : ones.rank = 1 := by
-  rw [rank_eq_finrank_span_cols]
+  rw [← finrank_span_range_col]
   change Module.finrank ℚ (Submodule.span ℚ (Set.range fun _ : Fin 2 => (1 : Fin 2 → ℚ))) = 1
   rw [Set.range_const]
   exact finrank_span_singleton one_ne_zero

@@ -108,10 +108,13 @@ private theorem bijective_of_forall_sub_mem (hI : IsNilpotent I) (θ : A →ₐ[
 /-- Let `I` be a nilpotent ideal and `g : A →ₐ[R] A₀` have kernel the extension of `I`
 to `A`. Then every `R`-algebra endomorphism `θ` of `A` with `g ∘ θ = g` is bijective. -/
 private theorem bijective_of_comp_eq (hI : IsNilpotent I) {A₀ : Type*} [CommRing A₀]
-    [Algebra R A₀] (g : A →ₐ[R] A₀) (hk : RingHom.ker g = I.map (algebraMap R A))
+    [Algebra R A₀] (g : A →ₐ[R] A₀)
+    (hk : RingHom.ker g.toRingHom = I.map (algebraMap R A))
     (θ : A →ₐ[R] A) (hθ : g.comp θ = g) : Function.Bijective θ := by
   refine bijective_of_forall_sub_mem I hI θ (fun a => ?_)
-  rw [← hk, RingHom.mem_ker, map_sub, sub_eq_zero, ← AlgHom.comp_apply, hθ]
+  rw [← hk, RingHom.mem_ker]
+  change g (θ a - a) = 0
+  rw [map_sub, sub_eq_zero, ← AlgHom.comp_apply, hθ]
 
 end SmoothNilpotentComparison
 
@@ -130,13 +133,13 @@ public theorem exists_algEquiv_comp_eq_of_isNilpotent_of_ker_eq_map
     [Algebra.FormallySmooth R A] [Algebra.FormallySmooth R A']
     (g : A →ₐ[R] A₀) (g' : A' →ₐ[R] A₀)
     (hg : Function.Surjective g) (hg' : Function.Surjective g')
-    (hkg : RingHom.ker g = I.map (algebraMap R A))
-    (hkg' : RingHom.ker g' = I.map (algebraMap R A')) :
+    (hkg : RingHom.ker g.toRingHom = I.map (algebraMap R A))
+    (hkg' : RingHom.ker g'.toRingHom = I.map (algebraMap R A')) :
     ∃ e : A ≃ₐ[R] A', g'.comp (e : A →ₐ[R] A') = g := by
-  have hnil : IsNilpotent (RingHom.ker (g : A →+* A₀)) := by
-    rw [RingHom.ker_coe_toRingHom, hkg]; exact hI.map (Ideal.mapHom (algebraMap R A))
-  have hnil' : IsNilpotent (RingHom.ker (g' : A' →+* A₀)) := by
-    rw [RingHom.ker_coe_toRingHom, hkg']; exact hI.map (Ideal.mapHom (algebraMap R A'))
+  have hnil : IsNilpotent (RingHom.ker g.toRingHom) := by
+    rw [hkg]; exact hI.map (Ideal.mapHom (algebraMap R A))
+  have hnil' : IsNilpotent (RingHom.ker g'.toRingHom) := by
+    rw [hkg']; exact hI.map (Ideal.mapHom (algebraMap R A'))
   let φ : A →ₐ[R] A' := Algebra.FormallySmooth.liftOfSurjective g g' hg' hnil'
   have hφ : g'.comp φ = g := Algebra.FormallySmooth.comp_liftOfSurjective g g' hg' hnil'
   let ψ : A' →ₐ[R] A := Algebra.FormallySmooth.liftOfSurjective g' g hg hnil

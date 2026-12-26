@@ -933,7 +933,7 @@ lemma ons_decoratedSpinPolynomial_coeff_finsetExponent_of_not_even
   rw [MvPolynomial.coeff_monomial, ite_eq_right]
   intro heq
   apply hS
-  have hsets : S = D.1 := ons_finsetExponent_injective heq.symm
+  have hsets : S = D.val := ons_finsetExponent_injective heq
   simp [hsets]
 
 lemma ons_decFormalRoot_coeff_finsetExponent
@@ -977,7 +977,7 @@ lemma ons_decoratedSpinPolynomial_coeff_eq_zero_of_not_squarefree
   intro heq
   apply hm
   intro edge
-  rw [← heq, ons_finsetExponent_apply]
+  rw [heq, ons_finsetExponent_apply]
   split <;> omega
 
 lemma ons_decoratedFormalKacWardIdentity_of_nonsquarefree_zero

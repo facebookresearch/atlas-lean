@@ -774,7 +774,7 @@ theorem classfun_eq_zero_of_orth {f : G → ℂ} (hf : IsClassFun G f)
       refine Finset.sum_congr rfl fun g _ => ?_
       rw [MonoidAlgebra.coeff_smul_apply]
       congr 1
-      exact Finsupp.single_apply
+      simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm]
     have h2 : (∑ g : G, f g • MonoidAlgebra.single (g⁻¹ * h) (1:ℂ)).coeff 1 = 0 := by
       rw [hS0, MonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     have hcoeff : (∑ g : G, f g • (if g⁻¹ * h = 1 then (1:ℂ) else 0)) = 0 :=

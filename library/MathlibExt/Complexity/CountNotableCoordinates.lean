@@ -58,7 +58,13 @@ theorem notable_coordinates_bound {n : ℕ} (f : BoolCube n → ℝ) (hv : boolV
     apply sum_le_sum; intro S _
     simp only [← sum_filter,filter_mem_eq_inter,univ_inter,sum_const,nsmul_eq_mul]
     have le := mul_le_mul_of_nonneg_right (level S.card) (sq_nonneg (a S))
-    by_cases h : S = ∅ <;> simp_all [a,r, nonempty_iff_ne_empty,mul_assoc]
+    by_cases h : S = ∅
+    · subst S
+      simp
+    · have hs : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr h
+      have hcard : S.card ≠ 0 := fun hz => h (Finset.card_eq_zero.mp hz)
+      simpa only [a, r, if_pos h, if_pos hs, if_neg h, if_neg hcard, one_mul, mul_assoc]
+        using le
   let J := univ.filter fun i => ε ≤ inf i
   have nn i : 0 ≤ inf i := sum_nonneg fun _ _ => mul_nonneg (pow_nonneg hr _) (sq_nonneg _)
   have low : J.card * ε ≤ ∑ i, inf i := by

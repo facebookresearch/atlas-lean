@@ -40,7 +40,7 @@ private theorem wedge_coords {x : RealSpace 3} (hx : x ∈ wedge) :
   refine ⟨h1 ▸ mul_nonneg b.property (by norm_num), by simp [latticeCast], ?_⟩
   intro hz
   rw [h1] at hz
-  have hb : b = 0 := Subtype.ext (mul_eq_zero.mp hz |>.resolve_right (by norm_num))
+  have hb : b = 0 := Nonneg.ext (mul_eq_zero.mp hz |>.resolve_right (by norm_num))
   rw [hb, zero_smul, add_zero]
   exact ray.smul_mem a.property (PointedCone.subset_hull (Set.mem_singleton _))
 
@@ -75,13 +75,13 @@ private theorem face_generated {C : Cone 3} (hC : C.IsFaceOf wedge) :
       · apply (generated s).smul_mem a.property
         apply hgen (by simp [gens])
         exact hC.mem_of_smul_add_mem he (wedge.smul_mem b.property hu)
-          (lt_of_le_of_ne a.property (fun z ↦ ha (Subtype.ext z.symm))) hx
+          (lt_of_le_of_ne a.property (fun z ↦ ha (Nonneg.ext z.symm))) hx
     · by_cases hb : b = 0
       · simp [hb]
       · apply (generated s).smul_mem b.property
         apply hgen (by simp [gens])
         exact hC.mem_of_smul_add_mem hu (wedge.smul_mem a.property he)
-          (lt_of_le_of_ne b.property (fun z ↦ hb (Subtype.ext z.symm))) (by rwa [add_comm])
+          (lt_of_le_of_ne b.property (fun z ↦ hb (Nonneg.ext z.symm))) (by rwa [add_comm])
   · rintro _ ⟨g, hg, rfl⟩
     exact (Finset.mem_filter.mp hg).2
 

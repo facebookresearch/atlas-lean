@@ -198,7 +198,7 @@ private lemma exp_eq_goldenRatio_div (L : ℂ)
     norm_num at hle
     linarith
   have hexp : Complex.exp (3 * L) = y ^ 3 := by
-    simpa only [Nat.cast_ofNat, y] using Complex.exp_nat_mul L 3
+    simpa only [Nat.cast_ofNat, y] using Complex.exp_natCast_mul 3 L
   rw [hexp] at heq
   have hcub : y ^ 3 - 8 * y + 8 = 0 := by
     change (1 / 8 : ℂ) * y ^ 3 - y + 1 = 0 at heq

@@ -44,7 +44,7 @@ private lemma outer_rank (x y : V n) (hx : x ≠ 0) (hy : y ≠ 0) : (outer x y)
   have nz : outer x y ≠ 0 := vecMulVec_ne_zero hx (star_ne_zero.mpr hy)
   have ub : (outer x y).rank ≤ 1 := rank_vecMulVec_le x (star y)
   by_contra ne; have z : (outer x y).rank = 0 := by omega
-  change Module.finrank ℂ (LinearMap.range (outer x y).mulVecLin) = 0 at z
+  rw [← Matrix.finrank_range_mulVecLin] at z
   have eq := LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp z)
   apply nz; apply Matrix.toLin'.injective; rw [map_zero]; exact eq
 

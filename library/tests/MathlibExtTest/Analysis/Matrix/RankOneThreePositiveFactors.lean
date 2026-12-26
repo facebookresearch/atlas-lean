@@ -40,7 +40,8 @@ private lemma rank_square (v : V) (hv : v ≠ 0) : (H v).rank = 1 := by
   have ne : H v ≠ 0 := vecMulVec_ne_zero hv (star_ne_zero.mpr hv)
   have ub : (H v).rank ≤ 1 := rank_vecMulVec_le v (star v)
   by_contra h; have z : (H v).rank = 0 := by omega
-  have bot := Submodule.finrank_eq_zero.mp z
+  have bot : (H v).mulVecLin.range = ⊥ := Submodule.finrank_eq_zero.mp (by
+    simpa only [Matrix.finrank_range_mulVecLin] using z)
   apply ne; apply Matrix.toLin'.injective; rw [map_zero]; exact LinearMap.range_eq_bot.mp bot
 
 example : (H e).PosSemidef ∧ (H w).PosSemidef ∧ (H f).PosSemidef ∧

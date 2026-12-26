@@ -155,7 +155,7 @@ theorem eq_of_le_of_comap_hopfKer_eq_of_map_eq
       ← CoalgHomClass.map_comp_comul_apply ι y]
     suffices hlin : ((Algebra.TensorProduct.map (AlgHom.id R ↥S') (q' : ↥S' →ₐ[R] ↥T)).toLinearMap
         ∘ₗ
-          TensorProduct.map (ι : ↥S →ₗc[R] ↥S').toLinearMap (ι : ↥S →ₗc[R] ↥S').toLinearMap)
+          TensorProduct.map ι.toCoalgHom.toLinearMap ι.toCoalgHom.toLinearMap)
         = ΦA.toLinearMap ∘ₗ (Algebra.TensorProduct.map (AlgHom.id R ↥S)
             (q : ↥S →ₐ[R] ↥T)).toLinearMap by
       exact LinearMap.congr_fun hlin (Coalgebra.comul (R := R) y)

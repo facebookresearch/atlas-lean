@@ -61,6 +61,5 @@ theorem zeroClass_fromLeftDerivedZero_of_iso (K : ChainComplex D ℕ)
   rw [ChainComplex.isoHomologyι₀_inv_naturality_assoc,
     HomologicalComplex.p_opcyclesMap_assoc]
   rw [zeroClass_fromLeftDerivedZero P F]
-  rfl
 
 end CategoryTheory.ProjectiveResolution

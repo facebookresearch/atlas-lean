@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Computability.Circuit.Complexity
+public import Cslib.Computability.Circuit.Composition
 public import Mathlib.Analysis.SpecialFunctions.Pow.NthRootLemmas
 public import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Tactic

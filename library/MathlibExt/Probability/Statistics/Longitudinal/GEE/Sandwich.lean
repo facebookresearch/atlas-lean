@@ -113,7 +113,7 @@ tends to `0` in probability, which is convergence in distribution to `gaussianRe
 Reuse search (2026-11-11, pinned Mathlib and this repository): no GEE, sandwich, multivariate
 Z-estimator or non-identically distributed multivariate CLT exists. The closest declarations are
 the one-dimensional i.i.d. `tendstoInDistribution_sqrt_mul_sub_of_estimatingEquation`
-(`MLEAsymptoticNormality`) and the i.i.d. `tendstoInDistribution_inv_sqrt_smul_sum_sub`
+(`MLEAsymptoticNormality`) and the i.i.d. `tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner`
 (`MultivariateCLT`); neither covers independent non-identical clusters. This file reuses
 `lindeberg_feller_clt_triangular`, `TendstoInDistribution.of_inner`,
 `tendstoInDistribution_of_tendstoInMeasure_sub`, `isTightMeasureSet_of_tendsto_charFun`,
@@ -249,11 +249,11 @@ theorem tendstoInDistribution_inv_sqrt_smul_sum_of_lindeberg {U : ℕ → Ω →
     apply NNReal.eq
     rw [Real.coe_toNNReal _ hq.le]
     exact hσ2.symm
-  simp only [ProbabilityMeasure.coe_mk, hlaw]
-  convert hLF f using 3 with n
-  congr 1
-  ext ω
-  exact inner_inv_sqrt_smul_sum U t n ω
+  have hrow (n : ℕ) : (fun ω ↦ ∑ k ∈ range n, X n k ω) =
+      ∑ k ∈ range n, X n k := by
+    funext ω
+    exact (Finset.sum_apply ..).symm
+  simpa only [hS, hrow, hlaw, Measure.coe_toProbabilityMeasure] using hLF f
 
 /-! ### Consistency of an estimating-equation root -/
 

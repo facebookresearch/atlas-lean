@@ -17,6 +17,7 @@ public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mon
 public import Mathlib.CategoryTheory.Limits.Types.Limits
 public import Mathlib.Algebra.Group.End
+import Mathlib.Data.Fin.VecNotation
 
 /-!
 Consumer tests for currying, global elements, interchange, limit comparisons and

@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import Mathlib.Data.List.ProdSigma
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Data.List.Flatten
 
 /-!
 # SAT reduces to UNIFORM SPARSEST CUT

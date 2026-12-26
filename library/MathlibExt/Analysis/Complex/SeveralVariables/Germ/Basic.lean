@@ -224,7 +224,7 @@ theorem exponentOf_apply {k : ℕ} (j : Fin k → Fin n) (i : Fin n) :
     exponentOf j i = (Finset.univ.filter fun t => j t = i).card := by
   classical
   rw [exponentOf, Finsupp.finsetSum_apply, Finset.card_filter]
-  exact Finset.sum_congr rfl fun t _ => by simp [Finsupp.single_apply]
+  exact Finset.sum_congr rfl fun t _ => by simp [Finsupp.single_apply, eq_comm]
 
 @[simp]
 theorem degree_exponentOf {k : ℕ} (j : Fin k → Fin n) : (exponentOf j).degree = k := by
@@ -309,8 +309,9 @@ theorem coeff_taylorHomogeneousPart (f : (Fin n → ℂ) → ℂ) (k : ℕ) (m :
   have hcoeff : (taylorHomogeneousPart f k).coeff m = ((k)! : ℂ)⁻¹ *
       ∑ j ∈ Finset.univ.filter (fun j : Fin k → Fin n => exponentOf j = m),
         iteratedFDeriv ℂ k f 0 fun t => Pi.single (j t) 1 := by
-    simp only [taylorHomogeneousPart, MvPolynomial.coeff_smul, MvPolynomial.coeff_sum,
-      MvPolynomial.coeff_monomial, smul_eq_mul, Finset.sum_filter]
+    simp only [taylorHomogeneousPart, AddMonoidAlgebra.coeff_smul_apply,
+      MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial, smul_eq_mul, Finset.sum_filter,
+      eq_comm]
   rw [hcoeff]
   split_ifs with h
   · subst h

@@ -113,7 +113,7 @@ private theorem no_partition : ¬ HasRankIntervalDecomposition complex 2 := by
       (show ∅ ∈ B ∧ (∅ : Face) ⊆ {w} ∧ {w} ⊆ top ∅ from
         ⟨hF, Finset.empty_subset _, Finset.singleton_subset_iff.mpr hw⟩)
       (show {w} ∈ B ∧ ({w} : Face) ⊆ {w} ∧ {w} ⊆ top {w} from ⟨h, le_rfl, (htop _ h).1⟩)
-    simp at heq
+    exact (Finset.singleton_ne_empty w) heq.symm
   have hforced (w : ℕ) (hw : w ∈ top ∅) : {v} ∈ B ∧ {v, w} ⊆ top {v} := by
     obtain ⟨G, ⟨hG, hGe, he⟩, _⟩ := hcover _ (hedges w hw)
     have hwG : w ∉ G := fun h => hvertex w hw (hdown _ hG _ (Finset.singleton_subset_iff.mpr h))

@@ -368,7 +368,7 @@ private theorem rank_eq_card_iff {ι κ : Type*} [Fintype κ] (A : Matrix ι κ 
     A.rank = Fintype.card κ ↔ Function.Injective A.mulVec := by
   have h := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
   rw [Module.finrank_fintype_fun_eq_card] at h
-  rw [Matrix.rank]
+  rw [← Matrix.finrank_range_mulVecLin]
   constructor
   · intro hr
     have hk : Module.finrank ℝ (LinearMap.ker A.mulVecLin) = 0 := by omega

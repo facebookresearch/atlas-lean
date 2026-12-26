@@ -108,7 +108,8 @@ private theorem reproduction_number (P : Params) (hP : P.Admissible) :
     simp [Polynomial.IsRoot, sub_eq_zero]
   change (spectralRadius ℂ ((P.F * P.V⁻¹).map (algebraMap ℝ ℂ))).toReal = r
   rw [spectralRadius_eq_of_unital, hspec]
-  simp [iSup_or, iSup_sup_eq, Complex.nnNorm_real, Real.nnNorm_of_nonneg hr.le]
+  simp [iSup_or, iSup_sup_eq, eNorm_eq_nnNorm, Complex.nnNorm_real,
+    Real.nnNorm_of_nonneg hr.le]
 
 private theorem stationary_form (P : Params) (hP : P.Admissible)
     (e : State) (he : P.field e = 0) (hi : 0 < e 4) : e = endemicState P := by

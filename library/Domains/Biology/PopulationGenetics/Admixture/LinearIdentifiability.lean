@@ -75,8 +75,8 @@ variable {ι E P : Type*} [Fintype E]
 /-- A real matrix has injective `mulVec` iff it has full column rank. -/
 private theorem injective_mulVec_iff_rank_eq_card {m n : Type*} [Fintype n]
     (A : Matrix m n ℝ) : Function.Injective A.mulVec ↔ A.rank = Fintype.card n := by
-  rw [Matrix.mulVec_injective_iff, Matrix.rank_eq_finrank_span_cols,
-    linearIndependent_iff_card_eq_finrank_span, Set.finrank]
+  rw [Matrix.mulVec_injective_iff, linearIndependent_iff_card_eq_finrank_span, Set.finrank,
+    Matrix.finrank_span_range_col]
   exact eq_comm
 
 /-- Over a finite edge type `E`, two drift models with the same weights `w` have the same value

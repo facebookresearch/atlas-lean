@@ -33,6 +33,7 @@ removed and the names restated in Mathlib style.
 
 module
 
+public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.Normalization
 public import Mathlib.RingTheory.Smooth.IntegralClosure
 import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
@@ -376,7 +377,7 @@ private noncomputable def secAlgEquiv (V : X.Opens) [Nonempty V] :
     letI := ((fK k g).app V).hom.toAlgebra
     Γ(Spec (CommRingCat.of (KA k g)), (fK k g) ⁻¹ᵁ V) ≃ₐ[Γ(X, V)] KA k g :=
   letI := ((fK k g).app V).hom.toAlgebra
-  AlgEquiv.ofRingEquiv (f := (secIso k g V).commRingCatIsoToRingEquiv) (fun r => by
+  AlgEquiv.ofCommutes (secIso k g V).commRingCatIsoToRingEquiv (fun r => by
     change (secIso k g V).hom (((fK k g).app V) r) = _
     rw [secIso_hom_app, IsScalarTower.algebraMap_apply Γ(X, V) X.functionField (KA k g)]
     rfl)
@@ -636,9 +637,8 @@ private theorem existsUnique_algHom (hnorm : ∀ x : X,
 
   let Ψ₁ : Γ((fK k g).normalization, (fK k g).fromNormalization ⁻¹ᵁ V) ≃ₐ[Γ(X, V)]
       integralClosure Γ(X, V) Γ(Spec (CommRingCat.of (KA k g)), (fK k g) ⁻¹ᵁ V) :=
-    AlgEquiv.ofRingEquiv (f := ((fK k g).normalizationObjIso hV).commRingCatIsoToRingEquiv) (fun a
-      =>
-      normalizationObjIso_hom_app k g V hV a)
+    AlgEquiv.ofCommutes ((fK k g).normalizationObjIso hV).commRingCatIsoToRingEquiv
+      (normalizationObjIso_hom_app k g V hV)
   let e := secAlgEquiv k g V
   let Ψ₂ : integralClosure Γ(X, V) Γ(Spec (CommRingCat.of (KA k g)), (fK k g) ⁻¹ᵁ V) ≃ₐ[Γ(X, V)]
       integralClosure Γ(X, V) (KA k g) :=

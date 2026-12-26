@@ -42,7 +42,6 @@ private lemma pair (u v : ℤ) (h : (3 : ℤ) ∣ u ^ 2 - 2 * v ^ 2) :
       (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp t.2⟩
 
 private lemma descend (a b c d : ℤ) (h : N a b c d = 0) : a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 := by
-  let m := a.natAbs + b.natAbs + c.natAbs + d.natAbs
   generalize hm : a.natAbs + b.natAbs + c.natAbs + d.natAbs = k
   induction k using Nat.strong_induction_on generalizing a b c d with
   | ind k ih => ?_
@@ -55,7 +54,12 @@ private lemma descend (a b c d : ℤ) (h : N a b c d = 0) : a = 0 ∧ b = 0 ∧ 
         linarith only [show 3 * (c ^ 2 - 2 * d ^ 2) = 9 * (r ^ 2 - 2 * s ^ 2) by
             linear_combination -h]⟩
   by_cases z : r.natAbs + s.natAbs + t.natAbs + u.natAbs = 0
-  · simp_all
+  · have hr0 : r = 0 := Int.natAbs_eq_zero.mp (by omega)
+    have hs0 : s = 0 := Int.natAbs_eq_zero.mp (by omega)
+    have ht0 : t = 0 := Int.natAbs_eq_zero.mp (by omega)
+    have hu0 : u = 0 := Int.natAbs_eq_zero.mp (by omega)
+    exact ⟨by simpa only [hr0, mul_zero] using hr, by simpa only [hs0, mul_zero] using hs,
+      by simpa only [ht0, mul_zero] using ht, by simpa only [hu0, mul_zero] using hu⟩
   · have H : r.natAbs + s.natAbs + t.natAbs + u.natAbs < k := by
       simp only [hr, hs, ht, hu, Int.natAbs_mul] at hm; norm_num at hm; omega
     obtain ⟨rfl, rfl, rfl, rfl⟩ :=
@@ -65,7 +69,8 @@ private lemma descend (a b c d : ℤ) (h : N a b c d = 0) : a = 0 ∧ b = 0 ∧ 
           linarith only [show 9 * (r ^ 2 - 2 * s ^ 2 - 3 * t ^ 2 + 6 * u ^ 2) = 0 by
               linear_combination h])
         rfl
-    simp_all
+    exact ⟨by simpa only [mul_zero] using hr, by simpa only [mul_zero] using hs,
+      by simpa only [mul_zero] using ht, by simpa only [mul_zero] using hu⟩
 
 private lemma noRat (a b c d : ℚ) (h : N a b c d = 0) : a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 := by
   let k : ℤ := a.den * b.den * c.den * d.den

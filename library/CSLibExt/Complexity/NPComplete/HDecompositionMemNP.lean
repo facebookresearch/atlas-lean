@@ -62,7 +62,7 @@ private def Partitions (H : SimpleGraph (Fin m)) (i : HDecompositionInstance)
 private theorem listed {e : Sym2 (Fin i.1)} (he : e ∈ (Graph i).edgeSet) :
     ∃ p ∈ i.2, Sym2.map Fin.val e = ends p := by
   induction e using Sym2.ind with
-  | h u v =>
+  | mk u v =>
     obtain ⟨-, h | h⟩ := (SimpleGraph.mem_edgeSet _).mp he
     · exact ⟨_, h, rfl⟩
     · exact ⟨_, h, Sym2.eq_swap⟩
@@ -94,7 +94,7 @@ private theorem hits_iff (c : H.Copy (Graph i)) (e : Sym2 (Fin i.1)) :
     exact ⟨d.edge, d.edge_mem, Sym2.map.injective Fin.val_injective hd⟩
   · rintro ⟨z, hz, rfl⟩
     induction z using Sym2.ind with
-    | h a b => exact ⟨⟨(a, b), hz⟩, rfl⟩
+    | mk a b => exact ⟨⟨(a, b), hz⟩, rfl⟩
 
 private theorem sound {hs : List (ℕ × ℕ)} {S : Finset (Fin m → ℕ)}
     (h : Partitions (Pattern m hs) i S) : HDecompositionFeasible m hs i := by
@@ -416,7 +416,7 @@ public theorem hDecomposition_mem_NP (m : ℕ) (hs : List (ℕ × ℕ)) (hH : Va
     obtain ⟨C, hC⟩ := hH.2
     obtain ⟨z, hz⟩ := Set.nonempty_of_ncard_ne_zero (s := C.toSimpleGraph.edgeSet) (by omega)
     induction z using Sym2.ind with
-    | h a b => exact ⟨⟨(a.val, b.val), hz⟩⟩
+    | mk a b => exact ⟨⟨(a.val, b.val), hz⟩⟩
   refine ⟨bound m, verify (Pattern m hs), polyVerify _, fun x => ?_⟩
   cases hx : bitDecode (α := HDecompositionInstance) x with
   | none => simp [hDecompositionDec, hx, verify]

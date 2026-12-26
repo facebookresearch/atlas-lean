@@ -13,6 +13,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen.CircleMethod
 public import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # `C_r(n)` is the colored-partition count

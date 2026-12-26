@@ -16,6 +16,7 @@ public import Mathlib.CategoryTheory.Sites.SheafCohomology.ExactSequences
 public import Mathlib.Topology.Sheaves.Flasque
 
 import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.Algebra.Category.Grp.AB
 
 /-!
 # Flasque sheaves are acyclic
@@ -67,6 +68,11 @@ open CategoryTheory Limits Opposite TopCat TopologicalSpace
 universe w' w v u
 
 namespace MathlibExt.Topology.Sheaves
+
+-- Open sets form an essentially small site; use the corresponding native Grothendieck instance.
+local instance {X : TopCat.{u}} :
+    IsGrothendieckAbelian.{u} (CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :=
+  CategoryTheory.Sheaf.isGrothendieckAbelian_of_essentiallySmall _ _
 
 section Abstract
 
@@ -254,19 +260,18 @@ noncomputable def repSheaf (W : TopologicalSpace.Opens X) :
 noncomputable def presheafHomFromSection (s : ↥(G.obj (Opposite.op W))) :
     ((yoneda.obj W) ⋙ AddCommGrpCat.free) ⟶ G where
   app := fun V => AddCommGrpCat.ofHom
-    (FreeAbelianGroup.lift (fun f : (V.unop ⟶ W) => G.map f.op s))
+    (FreeAddCommGroup.lift (fun f : (V.unop ⟶ W) => G.map f.op s))
   naturality := by
     intro V V' h
     apply AddCommGrpCat.hom_ext
-    change (FreeAbelianGroup.lift (fun f : (V'.unop ⟶ W) => G.map f.op s)).comp
-        (FreeAbelianGroup.map ((yoneda.obj W).map h)) =
+    change (FreeAddCommGroup.lift (fun f : (V'.unop ⟶ W) => G.map f.op s)).comp
+        (FreeAddCommGroup.map ((yoneda.obj W).map h)) =
       (AddCommGrpCat.Hom.hom (G.map h)).comp
-        (FreeAbelianGroup.lift (fun f : (V.unop ⟶ W) => G.map f.op s))
-    apply FreeAbelianGroup.lift_ext
+        (FreeAddCommGroup.lift (fun f : (V.unop ⟶ W) => G.map f.op s))
+    apply FreeAddCommGroup.lift_ext
     intro g
-    simp only [AddMonoidHom.comp_apply, FreeAbelianGroup.lift_apply_of, yoneda_obj_map]
-    rw [← FreeAbelianGroup.lift_comp, FreeAbelianGroup.lift_apply_of]
-    simp only [Function.comp_apply]
+    simp only [AddMonoidHom.comp_apply, FreeAddCommGroup.map, FreeAddCommGroup.lift_apply_of,
+      yoneda_obj_map, Function.comp_apply]
     change (ConcreteCategory.hom (G.map (h.unop ≫ g).op)) s =
       (AddCommGrpCat.Hom.hom (G.map h)) ((ConcreteCategory.hom (G.map g.op)) s)
     rw [CategoryTheory.op_comp, Functor.map_comp]
@@ -274,43 +279,43 @@ noncomputable def presheafHomFromSection (s : ↥(G.obj (Opposite.op W))) :
 
 private theorem freeYoneda_map_of_id {V W : TopologicalSpace.Opens X} (f : V ⟶ W) :
     (ConcreteCategory.hom (((yoneda.obj W) ⋙ AddCommGrpCat.free).map f.op))
-        (FreeAbelianGroup.of (𝟙 W)) = FreeAbelianGroup.of f := by
+        (FreeAddCommGroup.of (𝟙 W)) = FreeAddCommGroup.of f := by
   simp only [Functor.comp_map, AddCommGrpCat.free_map]
-  change FreeAbelianGroup.lift (FreeAbelianGroup.of ∘ ((yoneda.obj W).map f.op))
-      (FreeAbelianGroup.of (𝟙 W)) = _
-  rw [FreeAbelianGroup.lift_apply_of]
+  change FreeAddCommGroup.lift (FreeAddCommGroup.of ∘ ((yoneda.obj W).map f.op))
+      (FreeAddCommGroup.of (𝟙 W)) = _
+  rw [FreeAddCommGroup.lift_apply_of]
   simp
 
 private theorem freeYoneda_map_of_id' {V W : TopologicalSpace.Opens X} (f : V ⟶ W) :
-    FreeAbelianGroup.map ((yoneda.obj W).map f.op) (FreeAbelianGroup.of (𝟙 W)) =
-      FreeAbelianGroup.of f := by
-  change FreeAbelianGroup.lift (FreeAbelianGroup.of ∘ ((yoneda.obj W).map f.op))
-      (FreeAbelianGroup.of (𝟙 W)) = _
-  rw [FreeAbelianGroup.lift_apply_of]
+    FreeAddCommGroup.map ((yoneda.obj W).map f.op) (FreeAddCommGroup.of (𝟙 W)) =
+      FreeAddCommGroup.of f := by
+  change FreeAddCommGroup.lift (FreeAddCommGroup.of ∘ ((yoneda.obj W).map f.op))
+      (FreeAddCommGroup.of (𝟙 W)) = _
+  rw [FreeAddCommGroup.lift_apply_of]
   simp
 
 /-- Morphisms of presheaves from the free abelian presheaf on `yoneda.obj W` (the representing
 object) to `G` correspond to sections of `G` over `W`. -/
 noncomputable def presheafSectionEquiv :
     (((yoneda.obj W) ⋙ AddCommGrpCat.free) ⟶ G) ≃ ↥(G.obj (Opposite.op W)) where
-  toFun α := α.app (Opposite.op W) (FreeAbelianGroup.of (𝟙 W))
+  toFun α := α.app (Opposite.op W) (FreeAddCommGroup.of (𝟙 W))
   invFun s := presheafHomFromSection W G s
   left_inv α := by
     refine NatTrans.ext (funext fun V => ?_)
     apply AddCommGrpCat.hom_ext
-    change (FreeAbelianGroup.lift (fun f : (V.unop ⟶ W) =>
-        G.map f.op (α.app (Opposite.op W) (FreeAbelianGroup.of (𝟙 W))))) =
+    change (FreeAddCommGroup.lift (fun f : (V.unop ⟶ W) =>
+        G.map f.op (α.app (Opposite.op W) (FreeAddCommGroup.of (𝟙 W))))) =
       AddCommGrpCat.Hom.hom (α.app V)
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro f
-    simp only [FreeAbelianGroup.lift_apply_of]
+    simp only [FreeAddCommGroup.lift_apply_of]
     rw [← freeYoneda_map_of_id f]
     exact (CategoryTheory.ConcreteCategory.congr_hom (α.naturality f.op)
-      (FreeAbelianGroup.of (𝟙 W))).symm
+      (FreeAddCommGroup.of (𝟙 W))).symm
   right_inv s := by
-    change FreeAbelianGroup.lift (fun f : (W ⟶ W) => G.map f.op s)
-        (FreeAbelianGroup.of (𝟙 W)) = s
-    rw [FreeAbelianGroup.lift_apply_of]
+    change FreeAddCommGroup.lift (fun f : (W ⟶ W) => G.map f.op s)
+        (FreeAddCommGroup.of (𝟙 W)) = s
+    rw [FreeAddCommGroup.lift_apply_of]
     simp
 
 variable (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
@@ -333,25 +338,25 @@ private theorem presheafSectionEquiv_naturality {V W : TopologicalSpace.Opens X}
     presheafSectionEquiv V F.obj (Functor.whiskerRight (yoneda.map f) AddCommGrpCat.free ≫ β) =
       F.obj.map f.op (presheafSectionEquiv W F.obj β) := by
   change ((Functor.whiskerRight (yoneda.map f) AddCommGrpCat.free ≫ β).app (Opposite.op V))
-      (FreeAbelianGroup.of (𝟙 V)) = _
+      (FreeAddCommGroup.of (𝟙 V)) = _
   simp only [NatTrans.comp_app, Functor.whiskerRight_app, AddCommGrpCat.free_map]
-  change (β.app (Opposite.op V)) (FreeAbelianGroup.map ((yoneda.map f).app (Opposite.op V))
-      (FreeAbelianGroup.of (𝟙 V))) = _
-  have hmap : FreeAbelianGroup.map ((yoneda.map f).app (Opposite.op V))
-        (FreeAbelianGroup.of (𝟙 V)) = FreeAbelianGroup.of f := by
-    change FreeAbelianGroup.lift (FreeAbelianGroup.of ∘ ((yoneda.map f).app (Opposite.op V)))
-        (FreeAbelianGroup.of (𝟙 V)) = _
-    rw [FreeAbelianGroup.lift_apply_of]
+  change (β.app (Opposite.op V)) (FreeAddCommGroup.map ((yoneda.map f).app (Opposite.op V))
+      (FreeAddCommGroup.of (𝟙 V))) = _
+  have hmap : FreeAddCommGroup.map ((yoneda.map f).app (Opposite.op V))
+        (FreeAddCommGroup.of (𝟙 V)) = FreeAddCommGroup.of f := by
+    change FreeAddCommGroup.lift (FreeAddCommGroup.of ∘ ((yoneda.map f).app (Opposite.op V)))
+        (FreeAddCommGroup.of (𝟙 V)) = _
+    rw [FreeAddCommGroup.lift_apply_of]
     simp
   rw [hmap]
-  change (β.app (Opposite.op V)) (FreeAbelianGroup.of f) =
-    (F.obj.map f.op) (β.app (Opposite.op W) (FreeAbelianGroup.of (𝟙 W)))
+  change (β.app (Opposite.op V)) (FreeAddCommGroup.of f) =
+    (F.obj.map f.op) (β.app (Opposite.op W) (FreeAddCommGroup.of (𝟙 W)))
   have hnat : (AddCommGrpCat.Hom.hom (β.app (Opposite.op V))).comp
-        (FreeAbelianGroup.map ((yoneda.obj W).map f.op)) =
+        (FreeAddCommGroup.map ((yoneda.obj W).map f.op)) =
       (AddCommGrpCat.Hom.hom (F.obj.map f.op)).comp
         (AddCommGrpCat.Hom.hom (β.app (Opposite.op W))) :=
     congrArg AddCommGrpCat.Hom.hom (β.naturality f.op)
-  have h2 := DFunLike.congr_fun hnat (FreeAbelianGroup.of (𝟙 W))
+  have h2 := DFunLike.congr_fun hnat (FreeAddCommGroup.of (𝟙 W))
   rw [← freeYoneda_map_of_id' f]
   exact h2
 
@@ -370,28 +375,28 @@ private theorem repHomEquiv_naturality {V W : TopologicalSpace.Opens X} (f : V �
   rw [hn]
   exact presheafSectionEquiv_naturality F f _
 
-private theorem toFinsupp_map {α β : Type u} (φ : α → β) (x : FreeAbelianGroup α) :
-    FreeAbelianGroup.toFinsupp (FreeAbelianGroup.map φ x) =
-      Finsupp.mapDomain φ (FreeAbelianGroup.toFinsupp x) := by
-  have h : FreeAbelianGroup.toFinsupp.comp (FreeAbelianGroup.map φ) =
-      (Finsupp.mapDomain.addMonoidHom φ).comp FreeAbelianGroup.toFinsupp := by
-    apply FreeAbelianGroup.lift_ext
+private theorem toFinsupp_map {α β : Type u} (φ : α → β) (x : FreeAddCommGroup α) :
+    FreeAddCommGroup.toFinsupp (FreeAddCommGroup.map φ x) =
+      Finsupp.mapDomain φ (FreeAddCommGroup.toFinsupp x) := by
+  have h : FreeAddCommGroup.toFinsupp.comp (FreeAddCommGroup.map φ) =
+      (Finsupp.mapDomain.addMonoidHom φ).comp FreeAddCommGroup.toFinsupp := by
+    apply FreeAddCommGroup.lift_ext
     intro a
-    simp [FreeAbelianGroup.map, FreeAbelianGroup.lift_apply_of]
+    simp [FreeAddCommGroup.map, FreeAddCommGroup.lift_apply_of]
   exact DFunLike.congr_fun h x
 
 private theorem freeAbelianGroup_map_injective {α β : Type u} {φ : α → β}
-    (hφ : Function.Injective φ) : Function.Injective (FreeAbelianGroup.map φ) := by
+    (hφ : Function.Injective φ) : Function.Injective (FreeAddCommGroup.map φ) := by
   intro x y hxy
-  have h2 : Finsupp.mapDomain φ (FreeAbelianGroup.toFinsupp x) =
-      Finsupp.mapDomain φ (FreeAbelianGroup.toFinsupp y) := by
-    rw [← toFinsupp_map, ← toFinsupp_map, hxy]
-  have h3 : FreeAbelianGroup.toFinsupp x = FreeAbelianGroup.toFinsupp y := by
+  have h2 : Finsupp.mapDomain φ (FreeAddCommGroup.toFinsupp x) =
+      Finsupp.mapDomain φ (FreeAddCommGroup.toFinsupp y) := by
+    simpa only [toFinsupp_map] using congrArg FreeAddCommGroup.toFinsupp hxy
+  have h3 : FreeAddCommGroup.toFinsupp x = FreeAddCommGroup.toFinsupp y := by
     apply Finsupp.ext
     intro a
     have ha := DFunLike.congr_fun h2 (φ a)
     rwa [Finsupp.mapDomain_apply_of_injective hφ, Finsupp.mapDomain_apply_of_injective hφ] at ha
-  exact (FreeAbelianGroup.equivFinsupp α).injective h3
+  exact (FreeAddCommGroup.equivFinsupp α).injective h3
 
 /-- The morphism `repMap f` of representing sheaves induced by an inclusion of open sets is a
 monomorphism. -/
@@ -401,7 +406,7 @@ theorem repMap_mono {V W : TopologicalSpace.Opens X} (f : V ⟶ W) :
       Mono ((Functor.whiskerRight (yoneda.map f) AddCommGrpCat.free).app A) := by
     intro A
     rw [AddCommGrpCat.mono_iff_injective]
-    change Function.Injective (FreeAbelianGroup.map ((yoneda.map f).app A))
+    change Function.Injective (FreeAddCommGroup.map ((yoneda.map f).app A))
     apply freeAbelianGroup_map_injective
     have : Subsingleton ((yoneda.obj V).obj A) := inferInstanceAs (Subsingleton (A.unop ⟶ V))
     intro a b _

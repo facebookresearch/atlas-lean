@@ -244,7 +244,7 @@ private theorem card_edges_le_four_mul {V : Type*} [Fintype V]
     intro p _
     symm
     exact card_bij (fun q _ => (p, q))
-      (by simp [out]) (by simp) (by simp [out]; aesop)
+      (by simp [out]) (by simp) (by simp [out])
   rw [hE]
   calc
     _ ≤ ∑ p : V, (degrees p - 1 + 1) :=

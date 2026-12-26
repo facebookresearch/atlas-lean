@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Topology.Instances.Irrational
 import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
 
 /-!
 # The Dirichlet and Thomae functions

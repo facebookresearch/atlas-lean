@@ -147,7 +147,7 @@ lemma exists_spinProd_eq_bond (e : Sym2 V) (he : e ∈ G.edgeFinset) :
   classical
   rw [SimpleGraph.mem_edgeFinset] at he
   induction e with
-  | h a b =>
+  | mk a b =>
     rw [SimpleGraph.mem_edgeSet] at he
     have hab : a ≠ b := G.ne_of_adj he
     exact ⟨{a, b}, fun s => by rw [bond_mk]; unfold spinProd; rw [Finset.prod_pair hab]⟩

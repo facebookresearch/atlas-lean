@@ -612,7 +612,9 @@ private theorem mollify_tendsto {B : ℕ → ContDiffBump (0 : E n)}
       (p := 1) (q := 2) (r := 2) le_rfl (by norm_num) (by norm_num) (by norm_num)
     norm_num only [ENNReal.ofReal_one, ENNReal.ofReal_ofNat, hK, one_mul] at hy
     exact hy
-  exact strong_of_ae_contraction hv (fun m => (hc m).trans_lt hv.eLpNorm_lt_top) hc
+  exact strong_of_ae_contraction hv
+    (fun m => (memLp_iff_eLpNorm_of_ne_zero (by norm_num : (2 : ENNReal) ≠ 0)).mpr
+      ((hc m).trans_lt hv.eLpNorm_lt_top)) hc
     (ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable hr (.of_forall hb)
       (hv.locallyIntegrable (by norm_num)))
 

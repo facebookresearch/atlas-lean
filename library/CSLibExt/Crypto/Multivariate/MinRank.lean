@@ -188,7 +188,8 @@ theorem inhomogeneousSolutions_eq_zeroLocus (M₀ : Matrix (Fin m) (Fin n) F)
     Matrix.rank_le_iff_forall_det_submatrix_eq_zero]
   constructor
   · intro h p hp
-    have hle : minorIdeal M₀ M r ≤ RingHom.ker (aeval x : MvPolynomial (Fin k) F →ₐ[F] F) := by
+    have hle : minorIdeal M₀ M r ≤
+        RingHom.ker (aeval x : MvPolynomial (Fin k) F →ₐ[F] F).toRingHom := by
       refine Ideal.span_le.2 ?_
       rintro _ ⟨⟨f, g⟩, rfl⟩
       exact (RingHom.mem_ker).2 ((aeval_det_submatrix M₀ M x f g).trans (h f g))

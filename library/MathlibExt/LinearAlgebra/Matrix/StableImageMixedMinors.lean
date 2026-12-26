@@ -108,6 +108,7 @@ private lemma factor (M : Mat K n n) :
   let N := T.restrict hu
   let H := M.stableImageEnd
   have hR : (M ^ n).rank = finrank K W := by
+    rw [← Matrix.finrank_range_mulVecLin]
     change finrank K (range ((M ^ n).toLin')) = finrank K (range (M.toLin'^n))
     rw [toLin'_pow]
   have hz : IsNilpotent N := by

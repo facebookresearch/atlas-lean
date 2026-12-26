@@ -135,7 +135,7 @@ private lemma deletion_tensorBasis_coord (n : ℕ) (b : Module.Basis I R M)
   simp only [Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul]
   by_cases hleft : deletionEraseIndex n t r = deletionInitIndex n s <;>
     by_cases hright : Set.powersetCard.ofFinEmbEquiv.symm t r =
-      deletionLastIndex n s <;> simp [hleft, hright]
+      deletionLastIndex n s <;> simp_all [eq_comm]
 
 private lemma deletion_pair_eq_imp (n : ℕ)
     (s t : Set.powersetCard I (n + 1)) (r : Fin (n + 1))

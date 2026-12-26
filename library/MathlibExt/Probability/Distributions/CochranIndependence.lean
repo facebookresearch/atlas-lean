@@ -90,7 +90,9 @@ theorem cochran_rank_criterion {R : Type*} [Field R] {n : Type*} [Fintype n] [De
   have hmem : ∀ k (x : n → R), A k *ᵥ x ∈ W k := fun k x => ⟨x, rfl⟩
   have hsurj : Function.Surjective Φ := fun x =>
     ⟨fun k => ⟨A k *ᵥ x, hmem k x⟩, by rw [hΦ]; exact hsumv x⟩
-  have hdim : finrank R ((k : κ) → W k) = ∑ k, (A k).rank := Module.finrank_pi_fintype R
+  have hdim : finrank R ((k : κ) → W k) = ∑ k, (A k).rank := by
+    rw [Module.finrank_pi_fintype]
+    exact Finset.sum_congr rfl fun k _ => Matrix.finrank_range_mulVecLin (A k)
   constructor
   · intro hr
     have hinj : Function.Injective Φ :=

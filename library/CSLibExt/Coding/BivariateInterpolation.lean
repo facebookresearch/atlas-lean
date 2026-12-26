@@ -316,7 +316,7 @@ theorem exists_bivariate_interpolant_mvPolynomial (F : Type*) [Field F]
               + Finsupp.single (1 : Fin 2) n) 1 = n := by
             simp
           by_cases hn : n = e 1
-          · rw [ite_eq_left hn, Polynomial.coeff_monomial_apply]
+          · rw [if_pos hn.symm, Polynomial.coeff_monomial_apply]
             by_cases hm : m = e 0
             · have heq : Finsupp.single (0 : Fin 2) m
                   + Finsupp.single (1 : Fin 2) n = e := by
@@ -324,20 +324,20 @@ theorem exists_bivariate_interpolant_mvPolynomial (F : Type*) [Field F]
                 fin_cases i
                 · simp [hm]
                 · simp [hn]
-              rw [ite_eq_left heq, ite_eq_left hm]
+              rw [if_pos heq.symm, if_pos hm.symm]
             · have hne : Finsupp.single (0 : Fin 2) m
                   + Finsupp.single (1 : Fin 2) n ≠ e := by
                 intro hcon
                 apply hm
                 rw [← hd0, hcon]
-              rw [ite_eq_right hne, ite_eq_right hm]
-          · rw [ite_eq_right hn, Polynomial.coeff_zero]
+              rw [if_neg (Ne.symm hne), if_neg (Ne.symm hm)]
+          · rw [if_neg (Ne.symm hn), Polynomial.coeff_zero]
             have hne : Finsupp.single (0 : Fin 2) m
                 + Finsupp.single (1 : Fin 2) n ≠ e := by
               intro hcon
               apply hn
               rw [← hd1, hcon]
-            rw [ite_eq_right hne]
+            rw [if_neg (Ne.symm hne)]
     have hcoeff : ((Polynomial.Bivariate.equivMvPolynomial F) Q').coeff d
         = (Q'.coeff (d 1)).coeff (d 0) := hgen Q' d
     rw [hcoeff] at hmem

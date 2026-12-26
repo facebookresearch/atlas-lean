@@ -13,6 +13,7 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Separation.Basic
 import Mathlib.Data.Rat.Denumerable
 import Mathlib.Data.Nat.Pairing
+import Mathlib.Topology.Algebra.Order.Archimedean
 
 /-!
 # Sequences with every point as a subsequential limit

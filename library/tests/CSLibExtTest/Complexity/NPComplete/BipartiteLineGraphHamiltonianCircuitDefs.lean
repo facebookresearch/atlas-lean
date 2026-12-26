@@ -56,7 +56,7 @@ private theorem starEdge_bijective : Function.Bijective starEdge := by
     · exact Fin.succ_injective _ h
     · exact absurd h.symm (Fin.succ_ne_zero _)
   · induction e using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       rw [mem_edgeSet, starGraph_adj] at he
       rcases he with ⟨hne, rfl | rfl⟩
       · exact ⟨y.pred hne.symm, Subtype.ext (by simp [starEdge])⟩
@@ -97,7 +97,7 @@ example : bipartiteLineGraphHamiltonianCircuitDec (bitEncode triangle) = true :=
 private theorem three_mem {α : Type*} (z : Sym2 α) {x y w : α} (hx : x ∈ z) (hy : y ∈ z)
     (hw : w ∈ z) : x = y ∨ x = w ∨ y = w := by
   induction z using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     rw [Sym2.mem_iff] at hx hy hw
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rcases hw with rfl | rfl <;> simp
 
@@ -133,7 +133,7 @@ private theorem one_isBipartiteLineGraph : IsBipartiteLineGraph (Graph (1, [])) 
       (⟨s(0, 1), by simp⟩ : (⊤ : SimpleGraph (Fin 2)).edgeSet) := by
     refine ⟨fun a b _ => Subsingleton.elim a b, fun ⟨e, he⟩ => ⟨0, Subtype.ext ?_⟩⟩
     induction e using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       rw [mem_edgeSet, top_adj] at he
       fin_cases x <;> fin_cases y <;> simp_all [Sym2.eq_swap]
   refine ⟨2, ⊤, (⊤ : SimpleGraph (Fin 2)).colorable_of_fintype.mono (by simp),

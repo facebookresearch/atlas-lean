@@ -195,7 +195,7 @@ private theorem masked_formula (p : Parameters) (hp : Admissible p)
     ((newInfectionMatrix p mD mF * (transitionMatrix p mA mS)⁻¹).map
       (algebraMap ℝ ℂ))).toReal = r
   rw [hK, spectralRadius_eq_of_unital, hspec]
-  simp [iSup_or, iSup_sup_eq, Complex.nnNorm_real, Real.nnNorm_of_nonneg hr]
+  simp [iSup_or, iSup_sup_eq, eNorm_eq_nnNorm, Complex.nnNorm_real, Real.nnNorm_of_nonneg hr]
 
 private theorem transfer_hurwitz (p : Parameters) (hp : Admissible p) :
     (-transitionMatrix p 1 1).IsHurwitz := by

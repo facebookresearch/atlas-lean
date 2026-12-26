@@ -33,7 +33,7 @@ $(r \bmod I_i)_{i \in \iota}$ is an isomorphism of $K$-algebras from $R / \bigca
 $\prod_i R / I_i$. -/
 noncomputable def quotientInfAlgEquivPiQuotient :
     (R ⧸ ⨅ i, I i) ≃ₐ[K] (∀ i, R ⧸ I i) :=
-  AlgEquiv.ofRingEquiv (f := Ideal.quotientInfRingEquivPiQuotient I h) (fun c => by
+  AlgEquiv.ofCommutes (Ideal.quotientInfRingEquivPiQuotient I h) (fun c => by
     ext i
     rfl)
 

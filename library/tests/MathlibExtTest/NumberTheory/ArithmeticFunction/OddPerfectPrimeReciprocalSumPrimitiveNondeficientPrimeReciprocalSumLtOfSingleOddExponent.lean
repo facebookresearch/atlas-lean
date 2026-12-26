@@ -44,6 +44,9 @@ example (t m k : ℕ) (ht : t.Prime) (hcop : t.Coprime m)
       Nat.factorization_pow, Nat.factorization_pow, ht.factorization]
     simp only [Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply,
       mul_ite, mul_one, mul_zero]
+    by_cases hp : p = t
+    · simp [hp]
+    · simp [hp, Ne.symm hp]
   have hmt : m.factorization t = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (ht.coprime_iff_not_dvd.mp hcop)
   have htmem : t ∈ (t ^ (2 * k + 1) * m ^ 2).primeFactors := by

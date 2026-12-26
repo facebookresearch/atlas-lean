@@ -7,10 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MaximalCurrying
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingNaturality
-import Mathlib.CategoryTheory.Adjunction.Parametrized
-import Mathlib.CategoryTheory.Adjunction.Limits
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MaximalCurrying
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingNaturality
+public import Mathlib.CategoryTheory.Adjunction.Parametrized
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # The native maximal-parameter tensor and mapping adjunction
@@ -22,6 +24,8 @@ uncurrying maps. Source naturality retains every original product map,
 giving a genuine parametrized adjunction for the native pushout-product
 and mapping pullback comparison. No marked-model assumption is made.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

@@ -129,7 +129,7 @@ theorem _root_.CommHopfAlgCat.Hom.grpObjMap_comp
 /-- The bialgebra equivalence underlying an isomorphism of commutative Hopf algebras has the
 forward morphism of the isomorphism as its underlying bialgebra morphism. -/
 theorem coe_ofIso {H K : _root_.CommHopfAlgCat.{u} R} (e : H ≅ K) :
-    ((_root_.CommHopfAlgCat.ofIso e : H ≃ₐc[R] K) : H →ₐc[R] K) = e.hom.hom :=
+    (_root_.CommHopfAlgCat.ofIso e).toBialgHom = e.hom.hom :=
   (rfl)
 
 /-- A morphism represented by a commutative Hopf-algebra morphism preserves the group-object

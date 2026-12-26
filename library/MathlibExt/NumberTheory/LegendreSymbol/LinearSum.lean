@@ -12,6 +12,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 @[expose] public section
 

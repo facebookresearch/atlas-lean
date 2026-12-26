@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Group.Measure
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Complex.Circle
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.Topology.Algebra.Star.Unitary
 
 /-!

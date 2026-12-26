@@ -100,7 +100,10 @@ private lemma small (hK : finrank ℚ K = 2) (s : O K) (hs : s ^ 2 = 6) :
   refine ⟨NumberField.classNumber_eq_one_iff.mpr ?_, b, t, nb, nt⟩
   apply
     NumberField.RingOfIntegers.isPrincipalIdealRing_of_isPrincipal_of_norm_le_of_isPrime
-  intro I hi h; rw [hK, hd, hc] at h; norm_num at h
+  intro I hi h
+  unfold NumberField.minkowskiNormBound at h
+  rw [hK, hd, hc] at h
+  norm_num at h
   have hlt : (I : Ideal (O K)).absNorm < 3 := by
     have sqr : Real.sqrt 24 < 6 :=
       (Real.sqrt_lt (by norm_num) (by norm_num)).mpr (by norm_num)

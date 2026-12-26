@@ -7278,7 +7278,7 @@ theorem retainedHammingHost_edgeFinset_card
         simp at hside
     · intro edge hedge
       induction edge using Sym2.inductionOn with
-      | hf first second =>
+      | mk first second =>
         have hadj :
             (retainedHammingHost dimension radius retained).Adj
               first second := by

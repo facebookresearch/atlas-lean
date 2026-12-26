@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import MathlibExt.Order.FixedPoints.Finset
+import Mathlib.Order.Iterate
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Order.Preorder.Finite
 
@@ -82,7 +83,7 @@ theorem termination [AddLeftMono R] (w : V → V → R) (θ : V → R)
     ⟨⟨hseed, Subset.antisymm hclosed subset_union_left⟩,
       fun A h => hmin A (union_subset h.1 h.2.le)⟩
   have hchain : Monotone (fun t : ℕ => F^[t] seed) :=
-    hF.monotone_iterate_of_le_map (x := seed) subset_union_left
+    Monotone.monotone_iterate_of_le_map (f := F) (x := seed) hF subset_union_left
   have hbound (t : ℕ) : F^[t] seed ⊆ L := by
     induction t with
     | zero => exact hseed

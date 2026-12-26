@@ -124,7 +124,8 @@ theorem mulC_apply (c y : ℂ) : mulC c y = c * y := by
 theorem spectrum_mulC (c : ℂ) : spectrum ℂ (mulC c) = {c} := spectrum.scalar_eq c
 
 theorem spectralRadius_mulC (c : ℂ) : spectralRadius ℂ (mulC c) = ‖c‖₊ := by
-  rw [spectralRadius_eq_of_unital, spectrum_mulC]; simp
+  rw [spectralRadius_eq_of_unital, spectrum_mulC]
+  simp [eNorm_eq_nnNorm]
 
 /-- Maximal-modulus lemma: `2` is on the frontier of `σ(2) = {2}`. -/
 example : (2 : ℂ) ∈ frontier (spectrum ℂ (mulC 2)) :=

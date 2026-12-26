@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Combinatorics.Additive.CauchyDavenport
 import Mathlib.RingTheory.ZMod.LocalRing
 import Mathlib.Tactic.Ring

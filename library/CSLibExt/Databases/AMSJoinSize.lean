@@ -62,7 +62,7 @@ private theorem keyCounts_eq_mapDomain (ha : a ∈ S) (r : BagRelation D S) :
     keyCounts ha r = r.mapDomain (keyValue ha) := by
   change ((project _ r).mapDomain (keyValue (Finset.mem_singleton_self a))) = _
   rw [project, ← Finsupp.mapDomain_comp]
-  apply Finsupp.mapDomain_congr
+  apply Finsupp.mapDomain_congr rfl
   intro t _
   apply Option.some.inj
   rw [Function.comp_apply, some_keyValue, some_keyValue]
@@ -74,6 +74,12 @@ theorem keyCounts_apply (ha : a ∈ S) (r : BagRelation D S) (k : D) :
     keyCounts ha r k = ∑ t ∈ r.support with t.val a = some k, r t := by
   rw [keyCounts_eq_mapDomain, Finsupp.mapDomain_apply, Finsupp.sum]
   simp only [Finsupp.single_apply, ← Finset.sum_filter, ← some_keyValue ha, Option.some.injEq]
+  apply Finset.sum_congr
+  · ext t
+    simp only [Finset.mem_filter]
+    exact and_congr_right fun _ => eq_comm
+  · intro _ _
+    rfl
 
 private theorem compatible_iff_keyValue_eq (ha : a ∈ S) (hb : a ∈ T)
     (hST : S ∩ T = {a}) (u : Tuple.Over D S) (v : Tuple.Over D T) :
@@ -145,7 +151,7 @@ theorem keyCounts_rename (ha : a ∈ S) (f : Equiv.Perm A) (hf : f a = a)
     keyCounts hb (rename f r) = keyCounts ha r := by
   rw [keyCounts_eq_mapDomain, keyCounts_eq_mapDomain, rename, Finsupp.embDomain_eq_mapDomain,
     ← Finsupp.mapDomain_comp]
-  apply Finsupp.mapDomain_congr
+  apply Finsupp.mapDomain_congr rfl
   intro t _
   apply Option.some.inj
   rw [Function.comp_apply, some_keyValue, some_keyValue]

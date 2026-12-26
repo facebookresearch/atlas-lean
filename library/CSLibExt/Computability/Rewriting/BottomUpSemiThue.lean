@@ -11,6 +11,7 @@ module
 public import CSLibExt.Computability.Decidability.StringRewriting
 public import Cslib.Foundations.Semantics.LTS.Basic
 public import Mathlib.Data.PNat.Defs
+import Mathlib.Data.List.MinMax
 
 /-!
 # Bottom-up semi-Thue systems

@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.HeightOneMultipleZetaSeries
 import Mathlib.Analysis.PSeries
 import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-! # Height one multiple zeta series with negative integer weights
 

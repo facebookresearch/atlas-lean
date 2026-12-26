@@ -220,6 +220,8 @@ theorem pairRule_constructive_addingVoters :
     have hA0 : A = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hcard)
     rw [hA0, winnersOn_pairRule] at hwin
     simp at hwin
+    exact Finset.notMem_empty (0 : Fin 2)
+      (hwin.symm ▸ Finset.mem_singleton_self (0 : Fin 2))
 
 /-- Destructive voter deletion for the toy rule: from both identities, deleting one with
 budget `1` makes the candidate a non-winner; budget `0` cannot. -/
@@ -287,6 +289,8 @@ theorem capRule_constructive_deletingVoters :
     have hA0 : A = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hcard)
     rw [hA0, winnersOn_capRule] at hwin
     simp at hwin
+    exact Finset.notMem_empty (0 : Fin 2)
+      (hwin.symm ▸ Finset.mem_singleton_self (0 : Fin 2))
 
 end MathlibExtTest.GameTheory.SocialChoice.ElectionControl
 

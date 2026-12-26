@@ -362,7 +362,8 @@ private theorem exists_one_sub_smul_nonneg {A : Matrix ι ι ℝ} (hA : A.IsNons
         rw [hnorm] at h2
         nlinarith [mul_pos hcinv hμre]
       have : ‖1 - ((1 / c : ℝ) : ℂ) * μ‖ < 1 := (sq_lt_one_iff₀ (norm_nonneg _)).1 hns
-      rw [← NNReal.coe_lt_coe, coe_nnNorm]
+      rw [eNorm_eq_nnNorm, ← ENNReal.coe_one, ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe,
+        coe_nnNorm]
       simpa using this
     · rw [Set.mem_singleton_iff] at hν
       simp [hν]

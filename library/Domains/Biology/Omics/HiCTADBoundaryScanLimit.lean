@@ -118,7 +118,7 @@ private lemma block_clt {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace �
   refine ⟨fun n => (Finset.measurable_fun_sum _ fun p _ => hu p).const_mul _ |>.aemeasurable,
     hz.aemeasurable, ProbabilityMeasure.tendsto_iff_tendsto_charFun.2 fun u => ?_⟩
   have hcf := (tendsto_charFun_inv_sqrt_mul_pow (hu (1, 1)).aemeasurable hzero hone u).comp hs
-  simpa only [ProbabilityMeasure.coe_mk, hz.map_eq, charFun_gaussianReal, NNReal.coe_one,
+  simpa only [Measure.coe_toProbabilityMeasure, hz.map_eq, charFun_gaussianReal, NNReal.coe_one,
     Complex.ofReal_one, Complex.ofReal_zero, mul_zero, zero_mul, zero_sub, one_mul, neg_div] using
     (show Tendsto (fun n => charFun (P.map (fun ω => (Real.sqrt (s n).card)⁻¹ *
       ∑ p ∈ s n, U p ω)) u) atTop (𝓝 (Complex.exp (-(u : ℂ) ^ 2 / 2))) from

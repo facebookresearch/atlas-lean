@@ -314,7 +314,7 @@ private theorem sum_prod_edgeSign_eq_zero {t n : ℕ} (α : SimpleGraph (Fin t))
       intro e _
       refine ite_eq_right fun heq ↦ huniq j hjk ?_
       induction e using Sym2.ind with
-      | h x y =>
+      | mk x y =>
         rw [Sym2.map_mk, Sym2.eq_iff] at heq
         rcases heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · exact ⟨⟨x, h1⟩, ⟨y, h2⟩⟩

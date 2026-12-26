@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Basic
-import Mathlib.CategoryTheory.Adjunction.Limits
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Basic
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Colimits of the original marked simplicial-set carriers
@@ -19,6 +21,8 @@ preserves precisely those generators. This constructs the genuine marked
 colimit whenever the underlying colimit exists, at the same shape bounds.
 Forgetting preserves colimits through its actual maximal-marking adjunction.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u v w

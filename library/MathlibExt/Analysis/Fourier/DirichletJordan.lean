@@ -275,14 +275,14 @@ private lemma periodic_bv {f : ℝ → ℂ} (hp : Function.Periodic f (2 * π))
   exact shift (fun _ ↦ hp.sub_zsmul_eq k) hu hk.1.le (by linarith [hk.2])
 
 private lemma fourier_eq_wave (n : ℤ) (t : ℝ) :
-    (fourier n (t : AddCircle (2 * π)) : ℂ) = wave n t := by
+    (AddCircle.fourier n (t : AddCircle (2 * π)) : ℂ) = wave n t := by
   rw [MathlibExt.Analysis.FourierConvergenceWanted.Analysis.fourier_coe_two_pi]
   unfold wave
   congr 1
   ring
 
 private lemma coeff_term {f : ℝ → ℂ} (hp : Function.Periodic f (2 * π)) (n : ℤ) (x : ℝ) :
-    fourierCoeffOn Real.two_pi_pos f n * exp (I * n * x) =
+    AddCircle.fourierCoeffOn Real.two_pi_pos f n * exp (I * n * x) =
       (1 / (2 * π)) • ∫ t in (-π)..π, wave n (-t) * f (x + t) := by
   have hper : Function.Periodic (wave (-n)) (2 * π) := by
     intro t
@@ -308,7 +308,7 @@ private lemma coeff_term {f : ℝ → ℂ} (hp : Function.Periodic f (2 * π)) (
 
 private lemma partial_sum_integral {f : ℝ → ℂ} (hp : Function.Periodic f (2 * π))
     (x : ℝ) (hb : BoundedVariationOn f (Icc (x - π) (x + π))) (N : ℕ) :
-    (∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), fourierCoeffOn Real.two_pi_pos f n *
+    (∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), AddCircle.fourierCoeffOn Real.two_pi_pos f n *
       exp (I * n * x)) = (1 / (2 * π)) • ∫ t in (-π)..π, dirichlet N (-t) * f (x + t) := by
   have hi : IntervalIntegrable (fun t ↦ f (x + t)) volume (-π) π := by
     have h := hb.intervalIntegrable (μ := volume) (a := x - π) (b := x + π)
@@ -322,7 +322,7 @@ private lemma partial_sum_integral {f : ℝ → ℂ} (hp : Function.Periodic f (
 
 private lemma partial_sum_halves {f : ℝ → ℂ} (hp : Function.Periodic f (2 * π)) (x : ℝ)
     (hb : BoundedVariationOn f (Icc (x - π) (x + π))) (N : ℕ) :
-    (∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), fourierCoeffOn Real.two_pi_pos f n *
+    (∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), AddCircle.fourierCoeffOn Real.two_pi_pos f n *
       exp (I * n * x)) =
       (1 / π) • ((∫ t in (0 : ℝ)..π, (kernel (N + 1 / 2) t * weight t) • f (x + t)) +
         ∫ t in (0 : ℝ)..π, (kernel (N + 1 / 2) t * weight t) • f (x - t)) := by
@@ -392,7 +392,7 @@ public theorem dirichlet_pointwise_convergence
       Tendsto f (nhdsWithin x (Ioi x)) (nhds lPlus) ∧
       Tendsto f (nhdsWithin x (Iio x)) (nhds lMinus) ∧
       Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ),
-          fourierCoeffOn Real.two_pi_pos f n * Complex.exp (Complex.I * (n : ℂ) * (x : ℂ)))
+          AddCircle.fourierCoeffOn Real.two_pi_pos f n * Complex.exp (Complex.I * (n : ℂ) * (x : ℂ)))
         atTop (nhds ((lPlus + lMinus) / 2)) := by
   intro x
   have hb := periodic_bv hf_periodic hf_bv x

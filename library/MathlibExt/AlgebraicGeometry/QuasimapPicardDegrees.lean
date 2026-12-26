@@ -77,21 +77,21 @@ structure TrivialLine (L : LinearizedLineBundle G W) where
 
 /-- Actual equivariant-line, tensor and unit relations in the free group of lines. -/
 def picardRelations [IsAffine G.left] [IsAffine W.left] :
-    AddSubgroup (FreeAbelianGroup (LinearizedLineBundle G W)) :=
+    AddSubgroup (FreeAddCommGroup (LinearizedLineBundle G W)) :=
   AddSubgroup.closure {z |
     (∃ (L M : LinearizedLineBundle G W), Nonempty (LineIso G W L M) ∧
-      z = FreeAbelianGroup.of L - FreeAbelianGroup.of M) ∨
+      z = FreeAddCommGroup.of L - FreeAddCommGroup.of M) ∨
     (∃ (L M N : LinearizedLineBundle G W), Nonempty (TensorLine G W L M N) ∧
-      z = FreeAbelianGroup.of N - FreeAbelianGroup.of L - FreeAbelianGroup.of M) ∨
+      z = FreeAddCommGroup.of N - FreeAddCommGroup.of L - FreeAddCommGroup.of M) ∨
     (∃ L : LinearizedLineBundle G W, Nonempty (TrivialLine G W L) ∧
-      z = FreeAbelianGroup.of L)}
+      z = FreeAddCommGroup.of L)}
 
 abbrev EquivariantPicard [IsAffine G.left] [IsAffine W.left] :=
-  FreeAbelianGroup (LinearizedLineBundle G W) ⧸ picardRelations G W
+  FreeAddCommGroup (LinearizedLineBundle G W) ⧸ picardRelations G W
 
 def lineClass [IsAffine G.left] [IsAffine W.left]
     (L : LinearizedLineBundle G W) : EquivariantPicard G W :=
-  QuotientAddGroup.mk' (picardRelations G W) (FreeAbelianGroup.of L)
+  QuotientAddGroup.mk' (picardRelations G W) (FreeAddCommGroup.of L)
 
 variable {G W}
 

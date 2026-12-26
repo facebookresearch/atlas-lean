@@ -93,7 +93,7 @@ theorem peAmp_eq_div (N : ℕ) (δ : ℝ) (hN : 0 < N)
         (y : ℂ) * (2 * π * Complex.I * δ) := by
       ring
     rw [harg]
-    exact Complex.exp_nat_mul _ y
+    exact Complex.exp_natCast_mul y _
   have hNℂ : ((N : ℂ)) ≠ 0 := by exact_mod_cast ne_of_gt hN
   have hsub : Complex.exp (2 * π * Complex.I * δ) - 1 ≠ 0 := sub_ne_zero.mpr hω
   have hsub' : (1 : ℂ) - Complex.exp (2 * π * Complex.I * δ) ≠ 0 :=

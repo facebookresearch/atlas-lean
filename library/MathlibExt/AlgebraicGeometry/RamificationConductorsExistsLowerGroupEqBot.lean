@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.FiniteRamificationConductors
+import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.RingTheory.Filtration
 import Mathlib.RingTheory.Localization.FractionRing
 
@@ -69,7 +70,10 @@ public theorem exists_lowerGroup_eq_bot
     by_contra! h
     exact (h 0).2 (hsep σ (fun n => (h n).1))
   choose n hn using hex
-  obtain ⟨N, hN⟩ := Finite.exists_le n
+  letI := Fintype.ofFinite (DecompositionGroup K L)
+  let N := Finset.univ.sup n
+  have hN (σ : DecompositionGroup K L) : n σ ≤ N :=
+    Finset.le_sup (f := n) (Finset.mem_univ σ)
   refine ⟨N, eq_bot_iff.mpr ?_⟩
   intro σ hσ
   rw [Subgroup.mem_bot]

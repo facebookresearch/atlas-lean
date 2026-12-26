@@ -98,7 +98,7 @@ theorem hwalk_meets_column {k α β : ℤ} {x y : Site 2}
     ∃ z ∈ w.support, z 0 = k := by
   obtain ⟨e, hemem, hebd⟩ := exists_bdEdge_colLeq hx hy hk1 hk2 w
   induction e with
-  | h u v =>
+  | mk u v =>
     rw [bdEdge_mk] at hebd
     have hadj := w.adj_of_mem_edges hemem
     rw [hypercubicLattice_adj, Fin.sum_univ_two] at hadj

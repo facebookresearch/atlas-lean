@@ -44,7 +44,7 @@ private theorem exists_perm_partition {n : ℕ} (p : (Fintype.card (Fin n)).Part
       (congrArg Multiset.sum hparts).trans p.parts_sum
   obtain ⟨σ, hσ⟩ := (Equiv.Perm.exists_with_cycleType_iff (Fin n) (m := m)).2
     ⟨by omega, fun _ h => (Multiset.mem_filter.mp h).2⟩
-  have hsupp : σ.support.card = m.sum :=
+  have hsupp : σ.supportFinset.card = m.sum :=
     (Equiv.Perm.sum_cycleType σ).symm.trans (congrArg Multiset.sum hσ)
   have hk : Fintype.card (Fin n) - m.sum = k := by omega
   refine ⟨σ, Nat.Partition.ext ?_⟩

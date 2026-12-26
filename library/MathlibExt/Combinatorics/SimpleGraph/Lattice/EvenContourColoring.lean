@@ -98,7 +98,7 @@ theorem jce_horizBelow_succ (a b : ℤ) (e : Sym2 (Site 2)) :
     jce_horizBelow a (b + 1) e ↔
       (jce_horizBelow a b e ∨ e = s(![a, b + 1], ![a + 1, b + 1])) := by
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [jce_horizBelow_mk, jce_horizBelow_mk, Sym2.eq_iff, whc_site_eq_iff, whc_site_eq_iff,
       whc_site_eq_iff, whc_site_eq_iff]
     constructor
@@ -270,7 +270,7 @@ theorem jce_Q_base (E : Finset (Sym2 (Site 2))) (a : ℤ) :
     rw [jce_Hc, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro e he
     induction e with
-    | h x y =>
+    | mk x y =>
       rw [jce_horizBelow_mk]
       obtain ⟨hx, _⟩ := hL _ he x y rfl
       omega

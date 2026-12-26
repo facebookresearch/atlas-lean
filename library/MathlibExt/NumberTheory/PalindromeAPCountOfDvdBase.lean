@@ -12,6 +12,7 @@ public import MathlibExt.NumberTheory.PalindromesArithmeticProgressions
 import Mathlib.Data.Int.CardIntervalMod
 import Mathlib.Data.List.GetD
 import MathlibExt.Data.Nat.Digits.Div
+import Mathlib.Data.List.Indexes
 
 /-!
 # Palindromes modulo a divisor of the base

@@ -93,7 +93,8 @@ public theorem ascLexLT_example :
     have h1 : (1 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
     have h2 : (2 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
     have h3 : (3 : ℕ) ≠ j := Nat.ne_of_lt hj
-    simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply, h0, h1, h2, h3, ↓reduceIte]
+    simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply,
+      Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, ↓reduceIte]
 
 /-- **Zeckendorf collections contain zero.** Every Zeckendorf collection $E$ of finitely supported
 coefficient functions $\mathbb N \to \mathbb N$ contains the zero coefficient function.

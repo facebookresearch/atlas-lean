@@ -100,7 +100,7 @@ def radicalTensorCStarModule
       inner_add_right := ?_
       inner_self_nonneg := ?_
       inner_self := ?_
-      inner_op_smul_right := ?_
+      inner_smul_right := ?_
       inner_smul_right_complex := ?_
       star_inner := ?_
       norm_eq_sqrt_norm_inner_self := ?_ }

@@ -151,8 +151,8 @@ private theorem charpoly_ind_inv (g : GL2 q) :
     Finsupp.basisSingleOne_repr, LinearEquiv.refl_apply, ind_single, Finsupp.single_apply,
     inv_smul_eq_iff]
   by_cases hij : i = g • j
-  · rw [ite_eq_left hij, ite_eq_left hij.symm]
-  · rw [ite_eq_right hij, ite_eq_right (Ne.symm hij)]
+  · rw [if_pos (eq_inv_smul_iff.mpr hij.symm), if_pos hij]
+  · rw [if_neg (fun h => hij (eq_inv_smul_iff.mp h).symm), if_neg hij]
 
 private theorem unipotent_mul (s t : ZMod q) :
     unipotent q s * unipotent q t = unipotent q (s + t) := by

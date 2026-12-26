@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooks
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Finset.Sym
 import Mathlib.RingTheory.Ideal.Quotient.Basic
 

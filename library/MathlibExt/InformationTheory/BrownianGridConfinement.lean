@@ -66,11 +66,11 @@ public theorem brownian_grid_confinement {Ω : Type*} [MeasurableSpace Ω] {P : 
   let J := Icc (-2*(e:ℝ)) (2*(e:ℝ))
   have law i : HasLaw (D i) (gaussianReal 0 (e^2)) P := by
     have h := hW.hasLaw_sub (t i.succ) (t i.castSucc)
-    have distance : nndist ((t i.succ:ℝ≥0):ℝ) ((t i.castSucc:ℝ≥0):ℝ)=e^2 := by
-      apply NNReal.eq;rw [coe_nndist, Real.dist_eq,
+    have distance : nnDist ((t i.succ:ℝ≥0):ℝ) ((t i.castSucc:ℝ≥0):ℝ)=e^2 := by
+      apply NNReal.eq;rw [coe_nnDist, Real.dist_eq,
         abs_of_nonneg (sub_nonneg.mpr (by exact_mod_cast tm (Fin.castSucc_le_succ i)))]
       simp [t,Fin.val_succ];ring
-    change HasLaw (D i) (gaussianReal 0 (nndist ((t i.succ:ℝ≥0):ℝ) ((t i.castSucc:ℝ≥0):ℝ))) P at h
+    change HasLaw (D i) (gaussianReal 0 (nnDist ((t i.succ:ℝ≥0):ℝ) ((t i.castSucc:ℝ≥0):ℝ))) P at h
     rwa [distance] at h
   have per i : P (D i ⁻¹' J)=p := by
     have sc := gaussianReal_map_const_mul (μ := 0) (v := 1) (e:ℝ)

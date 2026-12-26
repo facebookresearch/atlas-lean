@@ -38,6 +38,8 @@ public import MathlibExt.NumberTheory.NumberField.AdeleHaarChar
 import Mathlib.NumberTheory.LSeries.SumCoeff
 import Mathlib.NumberTheory.NumberField.Ideal.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+import Mathlib.Data.Finsupp.Encodable
+import Mathlib.GroupTheory.Complement
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Algebra.BigOperators.Ring.Nat
 

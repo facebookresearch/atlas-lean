@@ -43,19 +43,19 @@ abbrev right : Under Q ⥤ Under P :=
 /-- The same selected whole point-isomorphism unit retains its original identity on
 underlying objects. -/
 theorem pointIso_unit_right (X : Under (F.obj P)) :
-    ((Under.mapIso e.symm).unitIso.hom.app X).right = 𝟙 X.right := by
+    ((Under.mapIso e).unitIso.hom.app X).right = 𝟙 X.right := by
   simp [Under.mapIso, Comma.mapLeftIso]
 
 /-- The same selected whole point-isomorphism counit retains its original identity on
 underlying objects. -/
 theorem pointIso_counit_right (Y : Under Q) :
-    ((Under.mapIso e.symm).counitIso.hom.app Y).right = 𝟙 Y.right := by
+    ((Under.mapIso e).counitIso.hom.app Y).right = 𝟙 Y.right := by
   simp [Under.mapIso, Comma.mapLeftIso]
 
 /-- The same entire original undercategory adjunction retains the original supplied point
 isomorphism. -/
 def adjunction : left e ⊣ right a e :=
-  (Under.postAdjunctionLeft a).comp (Under.mapIso e.symm).toAdjunction
+  (Under.postAdjunctionLeft a).comp (Under.mapIso e).toAdjunction
 
 /-- The complete original left record retains the whole original underlying functor before
 projection. -/
@@ -74,7 +74,7 @@ theorem unit_right (X : Under P) :
   rw [adjunction, Adjunction.comp_unit_app, Under.comp_right,
     Equivalence.toAdjunction_unit]
   change a.unit.app X.right ≫
-      G.map ((Under.mapIso e.symm).unitIso.hom.app ((Under.post F).obj X)).right =
+      G.map ((Under.mapIso e).unitIso.hom.app ((Under.post F).obj X)).right =
         a.unit.app X.right
   rw [pointIso_unit_right]
   change a.unit.app X.right ≫ G.map (𝟙 (F.obj X.right)) = a.unit.app X.right
@@ -86,7 +86,7 @@ theorem counit_right (Y : Under Q) :
     ((adjunction a e).counit.app Y).right = a.counit.app Y.right := by
   rw [adjunction, Adjunction.comp_counit_app, Under.comp_right,
     Equivalence.toAdjunction_counit]
-  change a.counit.app Y.right ≫ ((Under.mapIso e.symm).counitIso.hom.app Y).right =
+  change a.counit.app Y.right ≫ ((Under.mapIso e).counitIso.hom.app Y).right =
     a.counit.app Y.right
   rw [pointIso_counit_right]
   exact Category.comp_id _

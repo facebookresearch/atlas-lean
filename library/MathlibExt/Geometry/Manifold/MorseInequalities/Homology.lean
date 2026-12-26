@@ -349,7 +349,8 @@ private noncomputable def univEmptyIso (k : ℕ) :
       ext m
       constructor
       · rintro ⟨x, -⟩
-        exact absurd x.2 (by simp)
+        change {x : (Set.univ : Set M) // (x : M) ∈ (∅ : Set M)} at x
+        exact (Set.notMem_empty _ x.property).elim
       · rintro ⟨x, -⟩
         exact PEmpty.elim x)) ≪≫
     ((singularHomologyEmptyPairIso _ _ k).app (TopCat.of M)).symm

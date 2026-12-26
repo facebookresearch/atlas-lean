@@ -57,7 +57,7 @@ first `m` harmonics: `fₘ(t) = ∑_{|n| ≤ m} Cₙ e^{inω₀t}`, where
 (describing-function) approximation. -/
 noncomputable def partialFourierSum (f : ℝ → ℂ) (ω₀ : ℝ) (hω : 0 < ω₀) (m : ℕ) (t : ℝ) : ℂ :=
   ∑ n ∈ Finset.Icc (-(m : ℤ)) (m : ℤ),
-    fourierCoeffOn (a := -(Real.pi / ω₀)) (b := Real.pi / ω₀)
+    AddCircle.fourierCoeffOn (a := -(Real.pi / ω₀)) (b := Real.pi / ω₀)
         (by have := div_pos Real.pi_pos hω; linarith) f n *
       Complex.exp (Complex.I * (n : ℂ) * (ω₀ : ℂ) * (t : ℂ))
 
@@ -137,12 +137,12 @@ private lemma bv_integral_le (f g H : ℝ → ℝ) (a b K : ℝ)
 private lemma norm_fourierCoeffOn_le_variation (f : ℝ → ℝ) (a b : ℝ)
     (hab : a < b) (hf : BoundedVariationOn f (Icc a b)) (hend : f b = f a)
     (n : ℤ) (hn : n ≠ 0) :
-    ‖fourierCoeffOn hab (fun t => (f t : ℂ)) n‖ ≤
+    ‖AddCircle.fourierCoeffOn hab (fun t => (f t : ℂ)) n‖ ≤
       (eVariationOn f (Icc a b)).toReal / (2 * Real.pi * |(n : ℝ)|) := by
   let : Fact (0 < b - a) := ⟨sub_pos.mpr hab⟩
-  let w : ℝ → ℂ := fun t => fourier (-n) (t : AddCircle (b - a))
+  let w : ℝ → ℂ := fun t => AddCircle.fourier (-n) (t : AddCircle (b - a))
   let P : ℝ → ℂ := fun t => ((b - a : ℝ) : ℂ) / (-2 * Real.pi * Complex.I * n) * w t
-  have hw : Continuous w := (fourier (-n)).continuous.comp (AddCircle.continuous_mk' _)
+  have hw : Continuous w := (AddCircle.fourier (-n)).continuous.comp (AddCircle.continuous_mk' _)
   have hP (t : ℝ) : HasDerivAt P (w t) t :=
     has_antideriv_at_fourier_neg ⟨sub_pos.mpr hab⟩ hn t
   have hi : IntervalIntegrable (fun t => f t • w t) volume a b :=
@@ -177,7 +177,7 @@ private lemma norm_fourierCoeffOn_le_variation (f : ℝ → ℝ) (a b : ℝ)
     simpa using hvalue
   rw [← he, hvalue', abs_of_nonneg (norm_nonneg _)] at hv
   rw [fourierCoeffOn_eq_integral]
-  have he' : (fun t : ℝ => fourier (-n) (t : AddCircle (b - a)) • (f t : ℂ)) =
+  have he' : (fun t : ℝ => AddCircle.fourier (-n) (t : AddCircle (b - a)) • (f t : ℂ)) =
       (fun t => f t • w t) := by
     funext t
     simp only [w, smul_eq_mul, Complex.real_smul]
@@ -207,13 +207,13 @@ private lemma memLp_bv (f : ℝ → ℝ) (a b : ℝ) (hab : a ≤ b)
 
 private lemma residual_coeff (f : ℝ → ℂ) (a b : ℝ) (hab : a < b)
     (hf : MemLp f 2 (volume.restrict (Ioc a b))) (s : Finset ℤ) (n : ℤ) :
-    fourierCoeffOn hab (fun t => f t -
-      ∑ j ∈ s, fourierCoeffOn hab f j * fourier j (t : AddCircle (b - a))) n =
-      if n ∈ s then 0 else fourierCoeffOn hab f n := by
+    AddCircle.fourierCoeffOn hab (fun t => f t -
+      ∑ j ∈ s, AddCircle.fourierCoeffOn hab f j * AddCircle.fourier j (t : AddCircle (b - a))) n =
+      if n ∈ s then 0 else AddCircle.fourierCoeffOn hab f n := by
   classical
   let : Fact (0 < b - a) := ⟨sub_pos.mpr hab⟩
   let F := AddCircle.liftIoc (b - a) a f
-  let G : AddCircle (b - a) → ℂ := fun x => ∑ j ∈ s, fourierCoeffOn hab f j * fourier j x
+  let G : AddCircle (b - a) → ℂ := fun x => ∑ j ∈ s, AddCircle.fourierCoeffOn hab f j * AddCircle.fourier j x
   have hF : MemLp F 2 AddCircle.haarAddCircle := by
     have h := hf
     rw [← add_sub_cancel a b] at h
@@ -223,64 +223,64 @@ private lemma residual_coeff (f : ℝ → ℂ) (a b : ℝ) (hab : a < b)
   have hiG : Integrable G AddCircle.haarAddCircle :=
     hG.integrable_of_hasCompactSupport (.of_compactSpace _)
   have he : AddCircle.liftIoc (b - a) a
-      (fun t => f t - ∑ j ∈ s, fourierCoeffOn hab f j * fourier j (t : AddCircle (b - a))) =
+      (fun t => f t - ∑ j ∈ s, AddCircle.fourierCoeffOn hab f j * AddCircle.fourier j (t : AddCircle (b - a))) =
       F - G := by
     funext x
     change f ((AddCircle.equivIoc (b - a) a x : Ioc a (a + (b - a))) : ℝ) - _ = _
     simp only [AddCircle.liftIoc, Function.comp_apply, F, G, Pi.sub_apply]
     simp only [AddCircle.coe_equivIoc, Set.domRestrict_apply]
-  have hGc : fourierCoeff G n = if n ∈ s then fourierCoeffOn hab f n else 0 := by
-    have heG : G = ∑ j ∈ s, fun x => fourierCoeffOn hab f j * fourier j x := by
+  have hGc : AddCircle.fourierCoeff G n = if n ∈ s then AddCircle.fourierCoeffOn hab f n else 0 := by
+    have heG : G = ∑ j ∈ s, fun x => AddCircle.fourierCoeffOn hab f j * AddCircle.fourier j x := by
       ext x
       simp [G]
     rw [heG]
     rw [fourierCoeff.sum s _ (fun j _ =>
-      ((fourier j).continuous.const_mul _).integrable_of_hasCompactSupport (.of_compactSpace _))]
+      ((AddCircle.fourier j).continuous.const_mul _).integrable_of_hasCompactSupport (.of_compactSpace _))]
     simp only [Finset.sum_apply, fourierCoeff.const_mul]
     simp only [fourierCoeff_fourier, Pi.single_apply]
     simp [Finset.sum_ite_eq]
-  change fourierCoeff _ n = _
+  change AddCircle.fourierCoeff _ n = _
   rw [he]
-  have hsub : fourierCoeff (F - G) n = fourierCoeff F n - fourierCoeff G n := by
-    simpa only [fourierCoeff, Pi.sub_apply, smul_sub] using
+  have hsub : AddCircle.fourierCoeff (F - G) n = AddCircle.fourierCoeff F n - AddCircle.fourierCoeff G n := by
+    simpa only [AddCircle.fourierCoeff, Pi.sub_apply, smul_sub] using
       integral_sub (hiF.fourier_smul (-n)) (hiG.fourier_smul (-n))
   rw [hsub, hGc]
-  change fourierCoeffOn hab f n - (if n ∈ s then fourierCoeffOn hab f n else 0) = _
+  change AddCircle.fourierCoeffOn hab f n - (if n ∈ s then AddCircle.fourierCoeffOn hab f n else 0) = _
   split <;> simp_all
 
 private lemma integral_fourier_residual (f : ℝ → ℂ) (a b : ℝ) (hab : a < b)
     (hf : MemLp f 2 (volume.restrict (Ioc a b))) (s : Finset ℤ) :
     (∫ t in a..b, ‖f t - ∑ j ∈ s,
-      fourierCoeffOn hab f j * fourier j (t : AddCircle (b - a))‖ ^ 2) =
-      (b - a) * ∑' n : ℤ, (if n ∈ s then 0 else ‖fourierCoeffOn hab f n‖ ^ 2) := by
+      AddCircle.fourierCoeffOn hab f j * AddCircle.fourier j (t : AddCircle (b - a))‖ ^ 2) =
+      (b - a) * ∑' n : ℤ, (if n ∈ s then 0 else ‖AddCircle.fourierCoeffOn hab f n‖ ^ 2) := by
   classical
   let g : ℝ → ℂ := fun t => ∑ j ∈ s,
-    fourierCoeffOn hab f j * fourier j (t : AddCircle (b - a))
+    AddCircle.fourierCoeffOn hab f j * AddCircle.fourier j (t : AddCircle (b - a))
   have hgcont : Continuous g := by fun_prop
   have hg : MemLp g 2 (volume.restrict (Ioc a b)) := by
-    apply MemLp.of_bound hgcont.aestronglyMeasurable.restrict (∑ j ∈ s, ‖fourierCoeffOn hab f j‖)
+    apply MemLp.of_bound hgcont.aestronglyMeasurable.restrict (∑ j ∈ s, ‖AddCircle.fourierCoeffOn hab f j‖)
     apply Filter.Eventually.of_forall
     intro t
     calc
-      ‖g t‖ ≤ ∑ j ∈ s, ‖fourierCoeffOn hab f j * fourier j (t : AddCircle (b - a))‖ :=
+      ‖g t‖ ≤ ∑ j ∈ s, ‖AddCircle.fourierCoeffOn hab f j * AddCircle.fourier j (t : AddCircle (b - a))‖ :=
         norm_sum_le _ _
       _ = _ := by
         apply Finset.sum_congr rfl
         intro j _
-        rw [norm_mul, show ‖fourier j (t : AddCircle (b - a))‖ = 1 from Circle.norm_coe _, mul_one]
+        rw [norm_mul, show ‖AddCircle.fourier j (t : AddCircle (b - a))‖ = 1 from Circle.norm_coe _, mul_one]
   have h := tsum_sq_fourierCoeffOn hab (hf.sub hg)
   have hne : b - a ≠ 0 := (sub_pos.mpr hab).ne'
   calc
     _ = (b - a) * ((b - a)⁻¹ • ∫ t in a..b, ‖(f - g) t‖ ^ 2) := by
       simp only [Pi.sub_apply, g, smul_eq_mul]
       rw [← mul_assoc, mul_inv_cancel₀ hne, one_mul]
-    _ = (b - a) * ∑' n : ℤ, ‖fourierCoeffOn hab (f - g) n‖ ^ 2 := by rw [h]
+    _ = (b - a) * ∑' n : ℤ, ‖AddCircle.fourierCoeffOn hab (f - g) n‖ ^ 2 := by rw [h]
     _ = _ := by
       congr 1
       apply tsum_congr
       intro n
-      rw [show fourierCoeffOn hab (f - g) n =
-        if n ∈ s then 0 else fourierCoeffOn hab f n from residual_coeff f a b hab hf s n]
+      rw [show AddCircle.fourierCoeffOn hab (f - g) n =
+        if n ∈ s then 0 else AddCircle.fourierCoeffOn hab f n from residual_coeff f a b hab hf s n]
       split <;> simp_all
 
 private lemma reciprocal_sq_tail (m : ℕ) (hm : 1 ≤ m) :
@@ -410,17 +410,17 @@ public theorem fourierTail_error_bound
   have hmem := memLp_bv f a b hab.le hf
   have hwave (n : ℤ) (t : ℝ) :
       Complex.exp (Complex.I * (n : ℂ) * (ω₀ : ℂ) * (t : ℂ)) =
-        fourier n (t : AddCircle (b - a)) := by
+        AddCircle.fourier n (t : AddCircle (b - a)) := by
     rw [fourier_coe_apply, hperiod]
     congr 1
     push_cast
     field_simp [hω.ne', Real.pi_ne_zero]
   have herr (m : ℕ) : meanSquareError f ω₀ hω m = (b - a) *
       ∑' n : ℤ, (if n ∈ Finset.Icc (-(m : ℤ)) (m : ℤ) then 0
-        else ‖fourierCoeffOn hab (fun t => (f t : ℂ)) n‖ ^ 2) := by
+        else ‖AddCircle.fourierCoeffOn hab (fun t => (f t : ℂ)) n‖ ^ 2) := by
     have he : partialFourierSum (fun t => (f t : ℂ)) ω₀ hω m =
         fun t : ℝ => ∑ n ∈ Finset.Icc (-(m : ℤ)) (m : ℤ),
-          fourierCoeffOn hab (fun s => (f s : ℂ)) n * fourier n (t : AddCircle (b - a)) := by
+          AddCircle.fourierCoeffOn hab (fun s => (f s : ℂ)) n * AddCircle.fourier n (t : AddCircle (b - a)) := by
       funext t
       simp only [partialFourierSum]
       apply Finset.sum_congr rfl
@@ -438,7 +438,7 @@ public theorem fourierTail_error_bound
     have hc : 0 ≤ c := by dsimp [c]; positivity
     have hpoint (n : ℤ) :
         (if n ∈ Finset.Icc (-(m : ℤ)) (m : ℤ) then 0
-          else ‖fourierCoeffOn hab (fun t => (f t : ℂ)) n‖ ^ 2) ≤
+          else ‖AddCircle.fourierCoeffOn hab (fun t => (f t : ℂ)) n‖ ^ 2) ≤
         c * (if n ∈ Finset.Icc (-(m : ℤ)) (m : ℤ) then 0 else 1 / (n : ℝ) ^ 2) := by
       by_cases hnmem : n ∈ Finset.Icc (-(m : ℤ)) (m : ℤ)
       · simp only [hnmem, ↓reduceIte, mul_zero, le_refl]
@@ -455,7 +455,7 @@ public theorem fourierTail_error_bound
         _ ≤ ((V : ℝ) / (2 * Real.pi * |(n : ℝ)|)) ^ 2 := hsq
         _ = _ := by dsimp [c]; rw [div_pow, mul_pow, sq_abs]; field_simp
     have hsum : (∑' n : ℤ, (if n ∈ Finset.Icc (-(m : ℤ)) (m : ℤ) then 0
-        else ‖fourierCoeffOn hab (fun t => (f t : ℂ)) n‖ ^ 2)) ≤ c * (2 / (m : ℝ)) := by
+        else ‖AddCircle.fourierCoeffOn hab (fun t => (f t : ℂ)) n‖ ^ 2)) ≤ c * (2 / (m : ℝ)) := by
       calc
         _ ≤ ∑' n : ℤ, c *
             (if n ∈ Finset.Icc (-(m : ℤ)) (m : ℤ) then 0 else 1 / (n : ℝ) ^ 2) :=

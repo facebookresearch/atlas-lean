@@ -13,6 +13,7 @@ import Mathlib.Data.Int.Interval
 import Mathlib.Analysis.Asymptotics.Basic
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.RingTheory.Localization.FractionRing
+import Mathlib.RingTheory.Localization.Integer
 
 /-!
 # Order of growth for closed words
@@ -207,7 +208,8 @@ private theorem constraintMatrix_rank_ge_nodes {α : Type*} [DecidableEq α] {k 
     simp only [R, Fintype.card_sum, Fintype.card_unit, hsubcard]
     omega
   have hrank : M.rank = (nodes S).card := by
-    rw [Matrix.rank, LinearMap.range_eq_top.mpr hsurj, finrank_top, Module.finrank_pi,
+    rw [← Matrix.finrank_range_mulVecLin, LinearMap.range_eq_top.mpr hsurj,
+      finrank_top, Module.finrank_pi,
       hcard]
   exact hrank.symm.trans_le (Matrix.rank_submatrix_le A row id)
 
@@ -266,7 +268,7 @@ private theorem integerKernelBasis {α : Type*} [DecidableEq α] {k : ℕ}
   have hdim : Module.finrank ℚ A.mulVecLin.ker = S.card - (nodes S).card := by
     have h := A.mulVecLin.finrank_range_add_finrank_ker
     have hr : Module.finrank ℚ A.mulVecLin.range = (nodes S).card :=
-      constraintMatrix_rank_eq_nodes S hne hS
+      (Matrix.finrank_range_mulVecLin A).trans (constraintMatrix_rank_eq_nodes S hne hS)
     rw [hr, Module.finrank_pi, Fintype.card_coe] at h
     omega
   let b := (Module.finBasis ℚ A.mulVecLin.ker).reindex (finCongr hdim)
@@ -307,7 +309,7 @@ private theorem determiningCoordinates {ι ρ : Type*} [Fintype ι]
   let B : Finset ι := Finset.univ.image a
   have hcard : B.card = A.rank := by
     rw [Finset.card_image_of_injective _ ha, Finset.card_univ]
-    rw [Matrix.rank_eq_finrank_span_cols, ← hspan]
+    rw [← Matrix.finrank_span_range_col, ← hspan]
     exact linearIndependent_iff_card_eq_finrank_span.mp hli
   refine ⟨Bᶜ, by rw [Finset.card_compl, hcard], ?_⟩
   intro x y hxy hJ

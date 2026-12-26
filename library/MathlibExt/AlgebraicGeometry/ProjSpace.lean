@@ -67,7 +67,7 @@ def grad0Equiv : R ≃+* (𝒜 0) where
     ext d
     rcases eq_or_ne d 0 with rfl | hd
     · simp [MvPolynomial.constantCoeff]
-    · rw [MvPolynomial.coeff_C, ite_eq_right_iff.mpr (fun h => absurd h (Ne.symm hd))]
+    · rw [MvPolynomial.coeff_C, if_neg hd]
       by_contra h
       refine hd (Finsupp.ext fun i => ?_)
       have hdeg : (Finsupp.weight (1 : Fin (n + 1) → ℕ)) d = 0 := hp (fun h0 => h h0.symm)

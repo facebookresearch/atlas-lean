@@ -594,7 +594,9 @@ private theorem validInput_some {x : Bits} {i : HamiltonianPathUndirectedInstanc
       rw [Bool.eq_iff_iff]
       simp only [edgeEqAt, hju', hjv', hku', hkv', Bool.and_eq_true, decide_eq_true_eq,
         Prod.ext_iff]
-    rw [List.isEmpty_iff, dupWitness, hlen, List.flatMap_eq_nil_iff]
+    rw [List.isEmpty_iff, dupWitness]
+    dsimp only
+    rw [hlen, List.flatMap_eq_nil_iff]
     simp only [List.mem_range, List.flatMap_eq_nil_iff]
     constructor
     · intro h

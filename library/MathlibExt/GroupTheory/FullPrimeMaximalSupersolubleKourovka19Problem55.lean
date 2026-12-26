@@ -346,7 +346,9 @@ private lemma exists_group (h : ℕ) :
     · intro T hT
       rcases T.eq_bot_or_eq_top_of_prime_card with rfl | htop
       · rw [Subgroup.card_bot, hc, Nat.primeFactors_one, Nat.prime_two.primeFactors] at hT
-        simp at hT
+        have he : (2 : ℕ) ∈ ({2} : Finset ℕ) := Finset.mem_singleton_self 2
+        rw [← hT] at he
+        exact (Finset.notMem_empty 2 he).elim
       · exact htop
     · rintro ⟨s, hbot, htop, _⟩
       exact bot_ne_top (hbot.symm.trans htop)

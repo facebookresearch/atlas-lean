@@ -50,7 +50,8 @@ private lemma target_cdf : IsDistributionFunction target := by
     apply (show Tendsto (fun x : ℝ ↦ exp (-x⁻¹)) atTop (𝓝 1) by
       simpa [Function.comp_def] using h).congr'
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-    simp [target, expNegInvGlue, hx.not_ge]
+    change exp (-x⁻¹) = expNegInvGlue x
+    simp [expNegInvGlue, hx.not_ge]
 
 private lemma target_nd (c : ℝ) : target ≠ cdf (Measure.dirac c) := by
   intro eqn; have h := congrArg (fun F : StieltjesFunction ℝ ↦ F 1) eqn

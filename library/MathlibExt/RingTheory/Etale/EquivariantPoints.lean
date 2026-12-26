@@ -36,6 +36,7 @@ public import Mathlib.RingTheory.Etale.Pi
 import Mathlib.FieldTheory.Galois.Basic
 import Mathlib.FieldTheory.Galois.Infinite
 import Mathlib.FieldTheory.IsAlgClosed.Basic
+import Mathlib.Algebra.Algebra.Pi
 
 @[expose] public section
 
@@ -307,16 +308,16 @@ private theorem exists_algHom_realizing_equivariant_pointsMap_pi_fields
 
   let ψfac : ∀ j, L (ix j) →ₐ[K] M j := fun j => homOfRangeLe (base j) (β j) (hrange j)
   have hψfac : ∀ j, (base j).comp (ψfac j) = β j := fun j => comp_homOfRangeLe _ _ _
-  refine ⟨Pi.algHom K M (fun j => (ψfac j).comp (Pi.evalAlgHom K L (ix j))), fun χ => ?_⟩
+  refine ⟨AlgHom.pi (fun j => (ψfac j).comp (Pi.evalAlgHom K L (ix j))), fun χ => ?_⟩
 
   obtain ⟨j, χ₀, hχ⟩ := exists_factor_algHom χ
   obtain ⟨γ, hγ⟩ := exists_algEquiv_comp_eq (base j) χ₀
   have heval : (Pi.evalAlgHom K M j).comp
-      (Pi.algHom K M fun j' => (ψfac j').comp (Pi.evalAlgHom K L (ix j')))
+      (AlgHom.pi fun j' => (ψfac j').comp (Pi.evalAlgHom K L (ix j')))
       = (ψfac j).comp (Pi.evalAlgHom K L (ix j)) :=
     AlgHom.ext fun _ => rfl
   have hcomp : χ.comp
-      (Pi.algHom K M fun j' => (ψfac j').comp (Pi.evalAlgHom K L (ix j')))
+      (AlgHom.pi fun j' => (ψfac j').comp (Pi.evalAlgHom K L (ix j')))
       = γ.toAlgHom.comp ((β j).comp (Pi.evalAlgHom K L (ix j))) := by
     rw [hχ, AlgHom.comp_assoc, heval, ← hγ,
       AlgHom.comp_assoc γ.toAlgHom (base j) ((ψfac j).comp (Pi.evalAlgHom K L (ix j))),

@@ -248,7 +248,7 @@ theorem toLocallyNamelessAux_ofLocallyNamelessAux {Var : Type u} [DecidableEq Va
 closed. This direction needs no fresh name: the body of each abstraction is opened with every
 name. -/
 private theorem lc_of_lcAt_zero {Var : Type u} {M : Term Var} (h : M.LcAt 0) : M.LC := by
-  induction M using Term.ind_on_depth with
+  induction M using Term.strong_ind_on_depth with
   | bvar i => simp [Term.LcAt] at h
   | fvar x => exact .fvar x
   | app M N ihM ihN =>

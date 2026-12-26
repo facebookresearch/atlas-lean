@@ -43,7 +43,7 @@ variable {V : Type*} {G : SimpleGraph V}
 private theorem mem_edgeSet_of_isEdgeOn {H : SimpleGraph V} {t : Finset V} {e : Sym2 V}
     (ht : H.IsNClique 3 t) (he : IsEdgeOn t e) : e ∈ H.edgeSet := by
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     obtain ⟨hab, ha, hb⟩ := isEdgeOn_mk.mp he
     exact ht.isClique ha hb hab
 

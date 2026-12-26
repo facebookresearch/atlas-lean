@@ -11,6 +11,7 @@ module
 public import MathlibExt.Algebra.Homology.LinearHomCochainComplex
 public import MathlibExt.AlgebraicTopology.SingularHomology.Integral
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
+public import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.AlgebraicTopology.SingularHomology.HomologyZero
 import MathlibExt.Algebra.Homology.ChainComplex.HomologyZero
 

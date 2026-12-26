@@ -338,7 +338,6 @@ theorem boundaryPairClassIso_map {n : ℕ} {Q : SSetPair.{u}} (f : (boundary n).
     change (SSet.chainComplexMap f.hom.right R).f n ≫ (Q.chainComplexπ R).f n =
       (π R n).f n ≫ φ.f n at w'
     erw [← w', ← Category.assoc, ι_chainComplexMap_f]
-    rfl
   · change (c ≫ cyclesMap φ n) ≫ _ = _ ≫ homologyMap φ n
     erw [eq, Category.assoc, Category.assoc, homologyπ_naturality]
 

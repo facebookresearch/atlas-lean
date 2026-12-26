@@ -379,7 +379,7 @@ $-1/2$, the Bernoulli number $B_1$.
 Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
 Definition of the bi-bracket product `⊠`. -/
 public theorem biBracketLambda_one_one_one : biBracketLambda 1 1 1 = -1 / 2 := by
-  simp [biBracketLambda, bernoulli_one]
+  norm_num [biBracketLambda, bernoulli_one]
 
 /-- **The OOZ map fixes the empty word.** Let $T$ be the map of the OOZ quasi-shuffle product,
 which sends words in letters $z_k$ ($k$ a natural number) to finite formal $\mathbb{Q}$-linear

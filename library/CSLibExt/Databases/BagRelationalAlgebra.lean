@@ -93,6 +93,9 @@ open Classical in
 theorem project_apply (h : T ⊆ S) (r : BagRelation D S) (t : Tuple.Over D T) :
     project h r t = ∑ u ∈ r.support with u.restrict h = t, r u := by
   simp [project, Finsupp.mapDomain_apply, Finsupp.sum, Finsupp.single_apply, Finset.sum_ite]
+  refine Finset.sum_congr ?_ (fun _ _ => rfl)
+  ext u
+  simp only [Finset.mem_filter, eq_comm]
 
 open Classical in
 theorem support_project (h : T ⊆ S) (r : BagRelation D S) :

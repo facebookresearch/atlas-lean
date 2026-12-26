@@ -57,7 +57,7 @@ theorem p₀₂₁_isPath : p₀₂₁.IsPath := by
 
 theorem d₀_nonneg (e : Sym2 (Fin 3)) : 0 ≤ d₀ e := by
   induction e using Sym2.ind with
-  | h a b => simp only [d₀, Sym2.lift_mk]; split_ifs <;> norm_num
+  | mk a b => simp only [d₀, Sym2.lift_mk]; split_ifs <;> norm_num
 
 theorem walkLength_cons' {V : Type*} {G : SimpleGraph V} (d : Sym2 V → ℝ) {u v w : V}
     (h : G.Adj u v) (p : G.Walk v w) :
@@ -228,7 +228,7 @@ example : ¬ IsConsistentEdgeSet (⊥ : SimpleGraph (Fin 3)) d₀ 2 {s(0, 2)} :=
 theorem edgeFinset_K3 : K3.edgeFinset = T₃ := by
   ext e
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     simp only [mem_edgeFinset, mem_edgeSet, top_adj, T₃, Finset.mem_insert,
       Finset.mem_singleton, Sym2.eq_iff]
     fin_cases a <;> fin_cases b <;> simp
@@ -252,11 +252,11 @@ theorem sum_r₀_le_four (T : Finset (Sym2 (Fin 3))) (hT : IsConsistentEdgeSet K
   have hge : 1 ≤ ∑ x ∈ T₃ \ T, r₀ x := by
     have h1 : 1 ≤ r₀ e := by
       induction e using Sym2.ind with
-      | h a b => simp only [r₀, Sym2.lift_mk]; split_ifs <;> norm_num
+      | mk a b => simp only [r₀, Sym2.lift_mk]; split_ifs <;> norm_num
     refine h1.trans (Finset.single_le_sum (f := r₀) (fun x _ => ?_)
       (Finset.mem_sdiff.mpr ⟨he3, heT⟩))
     induction x using Sym2.ind with
-    | h a b => simp only [r₀, Sym2.lift_mk]; split_ifs <;> norm_num
+    | mk a b => simp only [r₀, Sym2.lift_mk]; split_ifs <;> norm_num
   have := Finset.sum_sdiff hsub (f := r₀)
   linarith
 

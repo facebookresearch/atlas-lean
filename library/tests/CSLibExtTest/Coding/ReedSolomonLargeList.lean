@@ -43,7 +43,7 @@ example (α : Fin 3 ≃ ZMod 3) :
     have hcoeff := mem_support_iff.mp hj
     simp only [P, mem_insert, mem_singleton] at hp
     rcases hp with rfl | rfl | rfl | rfl <;>
-      simp [nullCubic, coeff_X_pow, coeff_X, h.2, hj₁] at hcoeff
+      simp [nullCubic, coeff_X_pow, coeff_X, h.2, Ne.symm h.2, hj₁, Ne.symm hj₁] at hcoeff
   have hz (p : (ZMod 3)[X]) (hp : p ∈ P) : 1 ≤ #{x : ZMod 3 | p.eval x = 0} := by
     refine card_pos.mpr ⟨0, mem_filter.mpr ⟨mem_univ _, ?_⟩⟩
     simp only [P, mem_insert, mem_singleton] at hp

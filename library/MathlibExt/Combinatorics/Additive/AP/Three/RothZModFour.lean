@@ -89,7 +89,8 @@ private lemma polyEval_injective {ι : Type*} [Fintype ι]
 private lemma matrix_rank_add_le {K : Type*} [Field K] {ι κ : Type*}
     [Fintype κ] (M N : Matrix ι κ K) :
     (M + N).rank ≤ M.rank + N.rank := by
-  rw [Matrix.rank, Matrix.rank, Matrix.rank, Matrix.mulVecLin_add]
+  rw [← Matrix.finrank_range_mulVecLin (M + N), ← Matrix.finrank_range_mulVecLin M,
+    ← Matrix.finrank_range_mulVecLin N, Matrix.mulVecLin_add]
   exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
@@ -107,7 +108,7 @@ private lemma rank_le_span {K : Type*} [Field K] {I J T : Type*}
     (h : ∀ j, (fun i => M i j) ∈ Submodule.span K (Set.range v)) :
     M.rank ≤ Fintype.card T := by
   have := Fintype.ofFinite I
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col]
   exact (Submodule.finrank_mono (Submodule.span_le.mpr (by
     rintro _ ⟨j, rfl⟩
     exact h j))).trans (finrank_range_le_card v)

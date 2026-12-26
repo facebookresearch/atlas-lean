@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.OpenMapping
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # Hurwitz theorem: zero-free dichotomy for locally uniform limits (N327)

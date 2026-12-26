@@ -445,7 +445,7 @@ plane curve is written, in the standard way, as the union of its three affine pi
 `C₀ ∪ C₁ ∪ C₂`; [B. Conrad, *Minimal models for elliptic curves* (§2, (2.1),
 p. 2)][conrad2015minimal], the projective planar Weierstrass curve. -/
 noncomputable def awayYEquivAwayW : W.AffineAwayY ≃ₐ[R] W.AtInfinityAwayW :=
-  AlgEquiv.ofRingEquiv (f := RingEquiv.ofRingHom W.awayYToAwayW W.awayWToAwayY
+  AlgEquiv.ofCommutes (RingEquiv.ofRingHom W.awayYToAwayW W.awayWToAwayY
     W.awayYToAwayW_comp_awayWToAwayY W.awayWToAwayY_comp_awayYToAwayW) (fun r ↦ by
       change W.awayYToAwayW (algebraMap R _ r) = _
       rw [IsScalarTower.algebraMap_apply R W.toAffine.CoordinateRing, awayYToAwayW_algebraMap,

@@ -146,11 +146,12 @@ private theorem isNoetherianRing_aux : ∀ n, IsNoetherianRing (holomorphicGerms
     obtain ⟨g, hgI, hg0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hI
     obtain ⟨A, k, hreg, -⟩ := exists_isRegularInZ1_comapEquiv hg0
     have hfg := Ideal.FG.map
-      (fg_of_isRegularInZ1_mem hreg (Ideal.mem_map_of_mem (comapEquiv A) hgI))
-      ((comapEquiv A).symm : holomorphicGerms (n + 1) →+* holomorphicGerms (n + 1))
-    rwa [show Ideal.map (comapEquiv A) I =
-      Ideal.map ((comapEquiv A) : holomorphicGerms (n + 1) →+* holomorphicGerms (n + 1)) I from rfl,
-      Ideal.map_of_equiv] at hfg
+      (fg_of_isRegularInZ1_mem hreg (Ideal.mem_map_of_mem (comapEquiv A).toRingHom hgI))
+      (comapEquiv A).symm.toRingHom
+    have hback :
+        Ideal.map (comapEquiv A).symm.toRingHom (Ideal.map (comapEquiv A).toRingHom I) = I :=
+      Ideal.map_of_equiv (comapEquiv A)
+    exact hback ▸ hfg
 
 /-- **The ring of convergent germs at the origin of `ℂⁿ` is Noetherian.** -/
 instance instIsNoetherianRing : IsNoetherianRing (holomorphicGerms n) :=

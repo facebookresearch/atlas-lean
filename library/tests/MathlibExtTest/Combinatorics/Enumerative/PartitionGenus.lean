@@ -33,7 +33,7 @@ example : setPartitionGenus mixed = 1 := by
     have ha : a.IsCycle := Perm.isCycle_swap (by decide)
     have hb : b.IsThreeCycle := Perm.isThreeCycle_swap_mul_swap_same (by decide) (by decide)
       (by decide)
-    have hs : #mixed.support = 5 := by decide
+    have hs : #(Equiv.Perm.supportFinset mixed) = 5 := by decide
     rw [Perm.parts_partition, hs, show mixed = a * b from rfl, hd.cycleType_mul,
       ha.cycleType, hb.cycleType]
     decide

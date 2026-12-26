@@ -70,7 +70,9 @@ private lemma fairAttempt_two : firstSuccessLaw fairAttempt false 2 =
 
 private lemma fairAttempt_two_distance :
     totalVariationDist (firstSuccessLaw fairAttempt false 2) (Measure.dirac true) = 1 / 4 := by
-  simp [fairAttempt_two, totalVariationDist_mixture_left, totalVariationDist_dirac, quarter]
+  simp only [fairAttempt_two]
+  rw [totalVariationDist_mixture_left (Measure.dirac true) (Measure.dirac false) quarter]
+  norm_num [totalVariationDist_dirac, quarter]
 
 -- The `m = 2`, `n = 1` corollary holds for the exact hand-computed distance.
 example : totalVariationDist (firstSuccessLaw fairAttempt false 2) (Measure.dirac true) ≤

@@ -347,7 +347,7 @@ noncomputable def stableIntervalImageToStable
     (n : ℤ) {i₁ i₂ : ι} (h : i₁ ≤ i₂) :
     Limits.image (Y.stableIntervalStepToAbutment n i₂) ⟶
       Y.stableIntervalObj n h :=
-  (Y.stableIntervalImageToStableLift n h).1
+  (Y.stableIntervalImageToStableLift n h).val
 
 @[reassoc (attr := simp)]
 theorem stableIntervalStepToImage_comp_imageToStable
@@ -355,7 +355,7 @@ theorem stableIntervalStepToImage_comp_imageToStable
     Y.stableIntervalStepToImage n i₂ ≫
         Y.stableIntervalImageToStable n h =
       Y.stableIntervalStepToStable n h :=
-  (Y.stableIntervalImageToStableLift n h).2
+  (Y.stableIntervalImageToStableLift n h).property
 
 instance stableIntervalImageToStable_epi
     (n : ℤ) {i₁ i₂ : ι} (h : i₁ ≤ i₂) :

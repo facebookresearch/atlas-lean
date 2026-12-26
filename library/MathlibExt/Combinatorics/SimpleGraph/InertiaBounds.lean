@@ -72,7 +72,7 @@ private lemma rank_reversed_kernel {B C : Matrix V V ℂ} (le : B.mulVecLin.ker 
     C.rank ≤ B.rank := by
   have bc := B.mulVecLin.finrank_range_add_finrank_ker
   have cc := C.mulVecLin.finrank_range_add_finrank_ker
-  change B.rank + _ = _ at bc; change C.rank + _ = _ at cc
+  rw [Matrix.finrank_range_mulVecLin] at bc cc
   have := Submodule.finrank_mono le; omega
 
 private lemma small_block (h : A.IsHermitian) (s : Finset V)

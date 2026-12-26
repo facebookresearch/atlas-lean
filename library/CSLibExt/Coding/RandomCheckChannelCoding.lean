@@ -234,7 +234,7 @@ theorem exists_bsc_check (n h : ℕ) (hn : 0 < n) (p : unitInterval) {r g : ℝ}
   calc _ ≤ exp (n * binEntropy r) / (2 : ℝ) ^ h := by
          gcongr; exact (Nat.cast_le.mpr (Nat.sub_le _ _)).trans hv
        _ = exp (n * binEntropy r - h * log 2) := by
-         rw [exp_sub, exp_nat_mul (log 2), exp_log (by norm_num)]
+         rw [exp_sub, exp_natCast_mul h (log 2), exp_log (by norm_num)]
        _ ≤ _ := exp_le_exp.mpr (by linarith)
 
 open Filter Topology

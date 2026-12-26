@@ -220,7 +220,7 @@ def rotationCokernelTComparison (A : Shtuka p X S r) :
     cokernel A.t ⟶ cokernel A.rotationT :=
   cokernel.map A.t A.rotationT
     ((Scheme.Modules.pullback (twist p X S)).map A.j)
-    A.rotationJ A.rotation_square
+    A.rotationJ A.rotation_square.symm
 
 /-- Mathlib's pushout universal property proves the comparison invertible. -/
 instance rotationCokernelTComparison_isIso (A : Shtuka p X S r) :
@@ -240,7 +240,7 @@ def rotationCokernelJComparison (A : Shtuka p X S r) :
     cokernel ((Scheme.Modules.pullback (twist p X S)).map A.j) ⟶
       cokernel A.rotationJ :=
   cokernel.map ((Scheme.Modules.pullback (twist p X S)).map A.j)
-    A.rotationJ A.t A.rotationT A.rotation_square.symm
+    A.rotationJ A.t A.rotationT A.rotation_square
 
 instance rotationCokernelJComparison_isIso (A : Shtuka p X S r) :
     IsIso A.rotationCokernelJComparison :=
@@ -298,8 +298,8 @@ def rotationMap {A B : Shtuka p X S r} (a : A ⟶ B) :
     B.t ((Scheme.Modules.pullback (twist p X S)).map B.j)
     a.hom' ((Scheme.Modules.pullback (twist p X S)).map a.hom')
     ((Scheme.Modules.pullback (twist p X S)).map a.hom)
-    a.t_comp (by
-      rw [← Functor.map_comp, a.j_comp, Functor.map_comp])
+    a.t_comp.symm (by
+      rw [← Functor.map_comp, ← a.j_comp, Functor.map_comp])
 
 @[reassoc]
 theorem rotationJ_map {A B : Shtuka p X S r} (a : A ⟶ B) :

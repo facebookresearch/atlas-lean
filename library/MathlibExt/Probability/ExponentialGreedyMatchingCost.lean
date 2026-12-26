@@ -633,6 +633,7 @@ private lemma alg_shift (p) : ∀ m (w : Edge (N p m) → ℝ) (a : ℝ), alg p 
     rfl
   | m + 1, w, a => by
     rw [alg, alg, pick_shift]
+    dsimp only
     rw [alg_shift p m (fun i ↦ w (liftEdge (pick w) i)) a]
 
 private lemma good_alg (p) : ∀ m (z : Seq p m) (w), Good p m z w → alg p m w = z
@@ -640,6 +641,7 @@ private lemma good_alg (p) : ∀ m (z : Seq p m) (w), Good p m z w → alg p m w
     Subsingleton.elim (α := Unit) ..
   | m + 1, ⟨e, z⟩, w, h => by
     rw [alg, pick_wins h.1.1]
+    dsimp only
     congr 1
     have sub := good_alg p m z _ h.2
     change alg p m (fun i ↦ w (liftEdge e i) + (-w e)) = z at sub

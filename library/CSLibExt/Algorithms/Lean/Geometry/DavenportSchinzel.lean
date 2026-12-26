@@ -12,6 +12,7 @@ public import Mathlib.Data.List.Chain
 public import Mathlib.Order.Lattice.Nat
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.List.Flatten
 
 /-!
 # Davenport–Schinzel sequences

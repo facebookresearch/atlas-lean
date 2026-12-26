@@ -42,18 +42,19 @@ private abbrev D (d : n → ℝ) := diagonal fun i ↦ (d i : ℂ)
 
 omit [DecidableEq n] in
 private lemma rank_null (A : M n) : A.rank + null A = Fintype.card n := by
-  simpa only [rank, finrank_pi] using A.mulVecLin.finrank_range_add_finrank_ker
+  simpa only [Matrix.finrank_range_mulVecLin, finrank_pi] using A.mulVecLin.finrank_range_add_finrank_ker
 
 private lemma pi_norm {A : M n} (h : PI A) : ‖A‖ ≤ 1 := by
   have e : IsStarProjection (star A * A) := ⟨by
     change Aᴴ * A * (Aᴴ * A) = Aᴴ * A
     simpa only [Matrix.mul_assoc] using congrArg (Aᴴ * ·) h,
     by simp [IsSelfAdjoint, star_mul]⟩
-  have b := e.norm_le _
+  have b := e.norm_le
   rw [CStarRing.norm_star_mul_self] at b
   nlinarith [sq_nonneg (‖A‖ - 1)]
 
 private lemma defect_le_null {A : M n} (h : PI A) : (defect A).rank ≤ null A := by
+  rw [← Matrix.finrank_range_mulVecLin]
   apply Submodule.finrank_mono
   rintro _ ⟨v, rfl⟩
   change A *ᵥ ((1 - Aᴴ * A) *ᵥ v) = 0

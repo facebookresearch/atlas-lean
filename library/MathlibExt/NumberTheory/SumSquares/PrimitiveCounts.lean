@@ -16,6 +16,7 @@ import MathlibExt.NumberTheory.ThueLemma
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Data.ZMod.Units
 
 /-!
 # Primitive two-square representation numbers

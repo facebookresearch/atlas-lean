@@ -14,6 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.RingTheory.Nilpotent.Basic
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.RingTheory.PowerSeries.Ideal
+import Mathlib.RingTheory.TensorProduct.Finite
 import Mathlib.Tactic.Ring
 
 /-!

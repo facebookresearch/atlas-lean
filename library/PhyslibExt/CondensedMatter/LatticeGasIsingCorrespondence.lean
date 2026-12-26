@@ -166,7 +166,7 @@ private lemma occ_bond_expand {V : Type*} [Fintype V] [DecidableEq V]
     occBond s e = (1 + (∑ x ∈ e.toFinset, StatMech.Ising.spin s x) +
       StatMech.Ising.bond s e) / 4 := by
   induction e using Sym2.inductionOn with
-  | hf x y =>
+  | mk x y =>
     have hxy : x ≠ y := by
       intro h
       subst y

@@ -55,8 +55,7 @@ public theorem lattice_discriminant_eq_eta_product (τ : ℍ) :
   have zeta_six : riemannZeta 6 = (π : ℂ) ^ 6 / 945 := by
     have hB : bernoulli 6 = 1 / 42 := by decide +kernel
     have h := (hasSum_zeta_nat (k := 3) (by decide)).tsum_eq
-    norm_num at h
-    rw [hB] at h
+    norm_num [hB] at h
     have h' : (∑' n : ℕ, 1 / (n : ℝ) ^ 6) = π ^ 6 / 945 := by
       simp_rw [one_div]
       rw [h]
