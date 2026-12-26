@@ -428,7 +428,7 @@ private theorem statusPatch_crossing {n : ℕ} (S : Fin n → (ℝ × ℝ) × (�
 /-! ### The interpreter -/
 
 /-- The point reported by an event, if any. -/
-private def reportOf {n : ℕ} : Event ℝ n → Option (ℝ × ℝ)
+@[expose] public def reportOf {n : ℕ} : Event ℝ n → Option (ℝ × ℝ)
   | .crossing _ z => some z
   | _ => none
 
@@ -1590,5 +1590,80 @@ public theorem bentleyOttmann_referenceSweep {n : ℕ} (S : Fin n → (ℝ × �
     rw [exec_runFuel hexec _ _ (by rw [hlen]; exact Nat.add_le_add_left hcount _)]
     simp
   · congr 1
+
+/-- Both lists at a reachable state in general position are duplicate-free. The queue has
+unique abscissas and sound crossings. A successful extraction and patch have open gaps on
+either side of the event on which the respective status lists increase in height. For a
+crossing the two adjacent indices and both outside links describe the entire patch. -/
+public theorem reachable_geometry {n : ℕ} {S : Fin n → (ℝ × ℝ) × (ℝ × ℝ)}
+    (h : GeneralPosition S) {s : State ℝ n} (hs : Reachable S s) :
+    s.status.Nodup ∧ s.queue.Nodup ∧
+    (∀ e ∈ s.queue, ∀ f ∈ s.queue, eventX S e = eventX S f → e = f) ∧
+    CrossingQueueSound S s.queue ∧
+    ∀ e rest patch, extractNext S s.queue = some (e, rest) →
+      statusPatch S s.status e = some patch →
+      ∃ c d, c < eventX S e ∧ eventX S e < d ∧
+        (∀ t, c < t → t < eventX S e → s.status.Pairwise (fun u v => height S u t < height S v t)) ∧
+        (∀ t, eventX S e < t → t < d →
+          patch.status.Pairwise (fun u v => height S u t < height S v t)) ∧
+        (∀ ij z, e = .crossing ij z → ∃ B u v A, ij = pairKey u v ∧
+          s.status = B ++ u :: v :: A ∧
+          patch = ⟨B ++ v :: u :: A, link B.getLast? (some u) ++ link (some v) A.head?,
+            link B.getLast? (some v) ++ link (some u) A.head?⟩) := by
+  obtain ⟨c, out, hi⟩ := exists_inv_of_reachable h hs
+  refine ⟨hi.nodup, hi.queue_nodup, ?_, fun ij z hz => ((hi.crossing_mem ij z).mp hz).2.1, ?_⟩
+  · intro e he f hf heq
+    apply hi.evPt_inj h he hf
+    apply h.distinctEventX (hi.evPt_mem he) (hi.evPt_mem hf)
+    simpa only [eventX_eq_evPt] using heq
+  intro e rest patch hex hp
+  have hq : s.queue ≠ [] := by intro ht; simp [ht, extractNext] at hex
+  obtain ⟨e', rest', patch', hx, hp', hc, _, hi'⟩ := hi.advance h hq
+  rw [hex, Option.some.injEq, Prod.mk.injEq] at hx
+  obtain ⟨rfl, rfl⟩ := hx
+  rw [hp, Option.some.injEq] at hp'
+  subst patch'
+  obtain ⟨hperm, hmin⟩ := extractNext_spec S hex
+  have hn := hi.nextEvent h (hperm.mem_iff.mp List.mem_cons_self) hmin
+  have before (t : ℝ) (ht : c < t) (hte : t < eventX S e) :=
+    hi.sorted t ht fun q hq => (hn.gap q hq).imp_right (fun z => hte.trans_le z)
+  obtain ⟨d, hd, hgap⟩ : ∃ d, eventX S e < d ∧
+      ∀ q ∈ segmentSweepEvents S, q.1 ≤ eventX S e ∨ d ≤ q.1 := by
+    let F := {q | q ∈ segmentSweepEvents S ∧ eventX S e < q.1}
+    by_cases hF : F.Nonempty
+    · obtain ⟨p, hpe, hleast⟩ := Set.exists_min_image F Prod.fst
+        ((events_finite h).subset fun _ hq => hq.1) hF
+      exact ⟨p.1, hpe.2, fun q hq => or_iff_not_imp_left.mpr fun he =>
+        hleast q ⟨hq, not_le.mp he⟩⟩
+    obtain ⟨d, hd⟩ := exists_gt (eventX S e)
+    exact ⟨d, hd, fun q hq => Or.inl (le_of_not_gt fun hlt => hF ⟨q, hq, hlt⟩)⟩
+  refine ⟨c, d, hc, hd, before, fun t hxt ht => hi'.sorted t hxt fun q hq =>
+    (hgap q hq).imp_right (fun z => ht.trans_le z), ?_⟩
+  rintro ij z rfl
+  obtain ⟨hk, hcp, -⟩ := (hi.crossing_mem ij z).mp hn.mem
+  have he : pairKey ij.1 ij.2 = ij := by
+    have hl := fst_le_snd_of_mem_adjacentKeys hk
+    simp only [pairKey, min_eq_left hl, max_eq_right hl]
+  have hne := ne_of_crossingPoint hcp
+  obtain ⟨a, ⟨_, ha, hadj⟩, -⟩ := crossing_segments_adjacent_before_meeting S
+    h.nonvertical h.endpoints h.noTriple h.distinctEventX hne (crossingPoint_sound S hcp)
+  obtain ⟨t, hlt, htz⟩ := exists_between (max_lt (show c < z.1 from hc)
+    (show a.1 < z.1 from ha.1.2))
+  obtain ⟨hct, hat⟩ := max_lt_iff.mp hlt
+  obtain ⟨y, y', hy, hy', _, hno⟩ := hadj t ⟨hat, htz⟩
+  have hm := mem_of_pairKey_mem_adjacentKeys
+    (he.symm ▸ hk : pairKey ij.1 ij.2 ∈ adjacentKeys s.status)
+  have hkey : pairKey ij.1 ij.2 ∈ adjacentKeys s.status := by
+    refine pairKey_mem_adjacentKeys_of_between (before t hct htz) hm.1 hm.2 hne ?_
+    intro w hw
+    obtain ⟨hl, hr⟩ := (hi.mem_status w).mp hw
+    have htr : t ≤ (right S w).1 := htz.le.trans (hmin _ ((hi.finish_mem w).mpr hr))
+    rw [← ((mem_seg h ij.1 _).mp hy).2.2, ← ((mem_seg h ij.2 _).mp hy').2.2]
+    exact hno w _ ((mem_seg h w _).mpr ⟨hl.trans hct.le, htr, rfl⟩)
+  rw [he] at hkey
+  obtain ⟨B, u, v, A, hst, rfl⟩ := mem_adjacentKeys.mp hkey
+  refine ⟨B, u, v, A, rfl, hst, ?_⟩
+  rw [hst, statusPatch_crossing S z (hst ▸ hi.nodup)] at hp
+  exact (Option.some.inj hp).symm
 
 end Cslib.Algorithms.Lean.Geometry.BentleyOttmann
