@@ -6,26 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-AMR-022-1016 (W. K. Hayman): for `f` meromorphic in the plane, with
-`n(r) = sup_a` (number of roots of `f(z) = a` in `|z| < r`, counted with
-multiplicity) and `A(r)` the normalized spherical-area integral, it is
-known that `1 ≤ liminf_{r → ∞} n(r)/A(r) ≤ e`. Can `e` be replaced by
-`1`, i.e. is `liminf_{r → ∞} n(r)/A(r) = 1`?
--/
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Meromorphic.Divisor
-public import Mathlib.Algebra.BigOperators.Finprod
-public import Mathlib.Order.ConditionallyCompleteLattice.Basic
-public import Mathlib.Order.Filter.AtTopBot.Basic
+public import MathlibExt.Analysis.Complex.AlternatingValence.UniformDefect
 public import Mathlib.Order.LiminfLimsup
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.Tactic
+
+/-!
+# A meromorphic function with excess maximum valence
+
+The alternating spiral product has a target at each radius above one whose root count
+exceeds the normalized spherical area by a fixed proportion whenever the area is positive.
+If the proposed limit inferior were one, the area would eventually be positive, since a
+zero denominator gives a zero ratio. Boundedness of the root counts is used only under
+the assumption of the conjecture.
+-/
 
 @[expose] public section
 
@@ -105,7 +100,56 @@ def conjecture : Prop :=
     HasBoundedRootCounts f ∧
       Filter.liminf (fun r : ℝ => n f r / A f r) Filter.atTop = 1
 
--- Moved from `OpenConjectures/Analysis/HaymanSphericalAreaRatio`.
+open AlternatingValence Filter
+open scoped Real
+
+private lemma radius_index {r : ℝ} (hr : 1 < r) : ∃ i, radius i < r ∧ r ≤ radius (i + 1) := by
+  have h : ∃ i, r ≤ radius i := by
+    obtain ⟨i, hi⟩ := pow_unbounded_of_one_lt r (by norm_num : (1 : ℝ) < 3 / 2)
+    exact ⟨i, hi.le⟩
+  have hs := Nat.find_spec h
+  have hn : Nat.find h ≠ 0 := by
+    intro he
+    rw [he] at hs
+    exact hr.not_ge (by simpa [radius] using hs)
+  refine ⟨Nat.find h - 1, lt_of_not_ge (Nat.find_min h (by omega)), ?_⟩
+  rwa [Nat.sub_add_cancel (Nat.pos_of_ne_zero hn)]
+
+private lemma ratio_gap (h : HasBoundedRootCounts witness) {r : ℝ} (hr : 1 < r)
+    (ha : 0 < A witness r) : 1 + 1 / 10 ^ 6 ≤ n witness r / A witness r := by
+  obtain ⟨i, hl, hu⟩ := radius_index hr
+  refine uniform_defect i r _ _ ha ?_ (area_bound hu)
+  have hc : (rootCount witness (target i) r : ℝ) ≤ n witness r :=
+    le_csSup (h r) ⟨target i, rfl⟩
+  exact (count_bound hl hu).trans hc
+
+private lemma no_unit_limit (h : HasBoundedRootCounts witness) :
+    liminf (fun r : ℝ => n witness r / A witness r) atTop ≠ 1 := by
+  intro he
+  let s := {b : ℝ | ∀ᶠ r in atTop, b ≤ n witness r / A witness r}
+  have hs : sSup s = 1 := (liminf_eq (u := fun r : ℝ => n witness r / A witness r)).symm.trans he
+  have hb : BddAbove s := by
+    by_contra hn
+    rw [Real.sSup_of_not_bddAbove hn] at hs
+    norm_num at hs
+  have hne : s.Nonempty := by
+    by_contra hn
+    rw [Set.not_nonempty_iff_eq_empty.mp hn, Real.sSup_empty] at hs
+    norm_num at hs
+  obtain ⟨b, hbs, hb₀⟩ := exists_lt_of_lt_csSup hne (by rw [hs]; norm_num : 0 < sSup s)
+  have he' : 1 + 1 / 10 ^ 6 ∈ s := by
+    change ∀ᶠ r in atTop, b ≤ n witness r / A witness r at hbs
+    change ∀ᶠ r in atTop, 1 + 1 / 10 ^ 6 ≤ n witness r / A witness r
+    filter_upwards [hbs, eventually_gt_atTop (1 : ℝ)] with r hr hr'
+    apply ratio_gap h hr'
+    have ha : 0 ≤ A witness r := by
+      apply mul_nonneg (by positivity)
+      exact MeasureTheory.integral_nonneg fun z => by unfold sphericalDensity; positivity
+    exact ha.lt_of_ne fun hz => by rw [← hz, div_zero] at hr; exact hb₀.not_ge hr
+  have := le_csSup hb he'
+  rw [hs] at this
+  norm_num at this
+
 /--
 **Negation of Hayman's spherical-area ratio conjecture, as a statement to prove.**
 The statement that it is not the case that every function $f\colon \mathbb{C} \to \mathbb{C}$ that
@@ -126,6 +170,9 @@ Source: A. Hinkkanen and J.
 Miles, Maximum and Average Valence of Meromorphic Functions, Comput. Methods Funct. Theory 24
 (2024), 575–603, arXiv:2401.13808, https://arxiv.org/abs/2401.13808.
 -/
-public theorem_wanted conjecture_refuted : ¬ conjecture
+public theorem conjecture_refuted : ¬ conjecture := by
+  intro h
+  obtain ⟨hb, he⟩ := h witness witness_meromorphic distinct_values
+  exact no_unit_limit hb he
 
 end MathlibExt.Analysis.HaymanSphericalAreaRatioWanted
