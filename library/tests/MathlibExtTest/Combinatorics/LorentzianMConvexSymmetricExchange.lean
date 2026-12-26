@@ -16,7 +16,7 @@ import Mathlib.Tactic.FinCases
 
 Exercise `isMConvex_symmetric_exchange` on the empty M-convex set, the 2-variable degree-`2`
 simplex, a 3-variable uniform-base zero-one M-convex set, and a chained double exchange in the
-3-variable degree-`2` simplex.
+3-variable degree-`3` simplex.
 -/
 
 namespace MathlibExtTest.Combinatorics.LorentzianMConvexSymmetricExchange
@@ -130,23 +130,33 @@ example :
     fin_cases j <;> simp at hj ⊢
   exact ⟨hJ, j, hj2, hα', hβ'⟩
 
--- 4. Chained double exchange in the 3-variable degree-2 simplex: starting from `2 e₀` and
--- `e₁ + e₂`, two consecutive symmetric exchanges preserve membership of both partners.
+-- 4. Chained double exchange in the 3-variable degree-3 simplex: starting from `3 e₀` and
+-- `e₁ + 2 e₂`, two consecutive symmetric exchanges preserve membership of both partners.
 example :
-    let J : Set (Fin 3 →₀ ℕ) := {m | ∑ k, m k = 2}
+    let J : Set (Fin 3 →₀ ℕ) := {m | ∑ k, m k = 3}
     ∃ (j₁ : Fin 3) (α₁ β₁ : Fin 3 →₀ ℕ),
-      α₁ = single 0 2 - single 0 1 + single j₁ 1 ∧
-      β₁ = (single 1 1 + single 2 1) - single j₁ 1 + single 0 1 ∧
+      α₁ = single 0 3 - single 0 1 + single j₁ 1 ∧
+      β₁ = (single 1 1 + single 2 2) - single j₁ 1 + single 0 1 ∧
       α₁ ∈ J ∧ β₁ ∈ J ∧
-      (β₁ 0 < α₁ 0 → ∃ j₂ : Fin 3, α₁ j₂ < β₁ j₂ ∧
-        α₁ - single 0 1 + single j₂ 1 ∈ J ∧ β₁ - single j₂ 1 + single 0 1 ∈ J) := by
-  let J : Set (Fin 3 →₀ ℕ) := {m | ∑ k, m k = 2}
-  have hJ : IsMConvex J := isMConvex_simplex 3 2
-  have hα : single (0 : Fin 3) 2 ∈ J := by simp [J]
-  have hβ : single (1 : Fin 3) 1 + single 2 1 ∈ J := by
+      β₁ 0 < α₁ 0 ∧
+      ∃ j₂ : Fin 3, α₁ j₂ < β₁ j₂ ∧
+        α₁ - single 0 1 + single j₂ 1 ∈ J ∧
+        β₁ - single j₂ 1 + single 0 1 ∈ J := by
+  let J : Set (Fin 3 →₀ ℕ) := {m | ∑ k, m k = 3}
+  have hJ : IsMConvex J := isMConvex_simplex 3 3
+  have hα : single (0 : Fin 3) 3 ∈ J := by simp [J]
+  have hβ : single (1 : Fin 3) 1 + single 2 2 ∈ J := by
     simp [J, Fin.sum_univ_three]
-  obtain ⟨j₁, -, hα₁, hβ₁⟩ := isMConvex_symmetric_exchange hJ hα hβ (i := 0) (by simp)
-  exact ⟨j₁, _, _, rfl, rfl, hα₁, hβ₁,
-    fun hi => isMConvex_symmetric_exchange hJ hα₁ hβ₁ hi⟩
+  obtain ⟨j₁, hj₁, hα₁, hβ₁⟩ :=
+    isMConvex_symmetric_exchange hJ hα hβ (i := 0) (by simp)
+  have hj₁0 : j₁ ≠ 0 := by
+    rintro rfl
+    simp at hj₁
+  let α₁ : Fin 3 →₀ ℕ := single 0 3 - single 0 1 + single j₁ 1
+  let β₁ : Fin 3 →₀ ℕ := (single 1 1 + single 2 2) - single j₁ 1 + single 0 1
+  have h0 : β₁ 0 < α₁ 0 := by
+    simp [α₁, β₁, hj₁0.symm]
+  obtain ⟨j₂, hj₂, hα₂, hβ₂⟩ := isMConvex_symmetric_exchange hJ hα₁ hβ₁ h0
+  exact ⟨j₁, α₁, β₁, rfl, rfl, hα₁, hβ₁, h0, j₂, hj₂, hα₂, hβ₂⟩
 
 end MathlibExtTest.Combinatorics.LorentzianMConvexSymmetricExchange
