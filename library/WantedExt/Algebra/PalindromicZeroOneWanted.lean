@@ -54,20 +54,6 @@ open Polynomial
 
 namespace MathlibExt.Algebra.PalindromicZeroOneWanted
 
-/-- **Irreducibility under repeated squaring of the variable.** Let $f \in \mathbb{Z}[x]$ be
-an irreducible, reciprocal, non-cyclotomic $0,1$-polynomial with fewer than $15$ nonzero
-coefficients. Then $f(x^{2^n})$ is irreducible in $\mathbb{Z}[x]$ for every natural
-number $n$.
-
-Source: Pradipto Banerjee and Amit Kundu, "On an
-Irreducibility Question Concerning Palindromic
-Non-cyclotomic 0,1-Polynomials", Theorem 1.1. -/
-theorem_wanted irreducible_comp_pow_two_pow_of_card_lt (f : ℤ[X])
-    (h01 : IsZeroOnePoly f) (hirr : Irreducible f)
-    (hrec : IsReciprocalPoly f) (hnc : IsNoncyclotomic f)
-    (hcard : f.support.card < 15) (n : ℕ) :
-    Irreducible (f.comp (X ^ (2 ^ n)))
-
 /-- **Lemma 4**: in the setting of Section 3, let
 `f(x^2) = g(x) g(-x)` with
 `g(x) = g_e(x^2) + x^ℓ g_o(x^2)`, `ℓ` odd and `g_e, g_o`
