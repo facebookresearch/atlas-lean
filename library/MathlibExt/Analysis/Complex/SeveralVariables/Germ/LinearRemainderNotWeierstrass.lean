@@ -96,7 +96,7 @@ public theorem linear_remainder_not_weierstrass :
       ⟨monic_X_pow_add_C _ (by decide : 2 ≠ 0), natDegree_X_pow_add_C, ?_⟩
     intro j hj
     change evalAtZero ((X ^ 2 + C (z₀ ^ 3)).coeff j) = 0
-    rw [coeff_add, coeff_X_pow, if_neg hj.ne, zero_add, coeff_C]
+    rw [coeff_add, coeff_X_pow, ite_eq_right hj.ne, zero_add, coeff_C]
     split <;> simp [hz0]
   have hf : f = q * polyEmbed P + polyEmbed R := by
     simp only [f, q, P, R, Z, W, map_add, map_mul, map_pow, polyEmbed_X, polyEmbed_C]
