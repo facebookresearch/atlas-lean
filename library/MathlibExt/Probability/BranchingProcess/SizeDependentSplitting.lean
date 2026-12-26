@@ -1191,7 +1191,7 @@ private lemma linearLimit_facts [IsProbabilityMeasure μ] (hU : IsUniformArray U
   have hm : Martingale f ℱ μ := scaledCount_martingale hU ⟨hv.le, hv₁⟩ z₀
   have hUi : UniformIntegrable f 1 μ := scaledCount_uniformIntegrable hU hv hv₁ z₀
   have hY : MemLp Y 2 μ :=
-    hm.submartingale.memLp_limitProcess (scaledCount_l2_sup_lt_top hU hv hv₁ z₀)
+    hm.submartingale.memLp_limitProcess (scaledCount_l2_sup_lt_top hU hv hv₁ z₀) (by norm_num)
   have hAe : ∀ᵐ ω ∂μ, Tendsto (fun n => f n ω) atTop (𝓝 (Y ω)) :=
     hm.submartingale.ae_tendsto_limitProcess_of_uniformIntegrable hUi
   have hEq : linearLimit v U z₀ =ᵐ[μ] Y := hAe.mono fun _ hω => hω.limUnder_eq

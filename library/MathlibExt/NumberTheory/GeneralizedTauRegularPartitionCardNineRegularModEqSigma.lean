@@ -135,7 +135,7 @@ private theorem qExpansion_E2 :
     rw [hF]
     simpa only [Function.Periodic.qParam, Complex.ofReal_one, div_one]
       using EisensteinSeries.hasSum_qExpansion_E2 z
-  have h := qExpansion_coeff_unique F (by norm_num) ha hs n
+  have h := qExpansion_coeff_unique (f := F) (by norm_num) ha hs n
   rw [hF] at h
   rw [← h, map_sub, coeff_ofNat_mul, coeff_map, sigmaSeries, coeff_mk]
   cases n with

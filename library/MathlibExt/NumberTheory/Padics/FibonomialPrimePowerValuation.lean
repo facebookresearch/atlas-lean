@@ -21,6 +21,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Recurrences.FibonacciPrimeDivisibility
+import Mathlib.Data.Nat.Multiplicity
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 @[expose] public section
 

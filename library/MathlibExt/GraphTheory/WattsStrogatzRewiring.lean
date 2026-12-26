@@ -212,7 +212,6 @@ theorem rewiredEndpoint_prob (p : I) (t : Fin n × Fin k → Fin n) (e : Fin n �
     simp only [mem_choices, C, Finset.mem_filter, Finset.mem_univ, true_and]
     refine and_congr_right fun ne ↦ ?_
     simp [slotGraph, fromEdgeSet_adj, ne, Prod.exists, not_or, forall_and]
-    grind
   unfold rewiredEndpoint; rw [eq]
   by_cases h : C.Nonempty
   · rw [dite_eq_left h, ite_eq_left h, PMF.bind_apply, tsum_fintype, Fintype.sum_bool]

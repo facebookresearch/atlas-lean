@@ -149,7 +149,7 @@ standard-module comparison and universe lift. -/
 def familyBaseChangeComponentEquiv (n : ℕ) :
     S ⊗[R] (⋀[R]^n (I → R)) ≃ₗ[S]
       ULift.{u, max v w} (⋀[S]^n (I → S)) :=
-  ((exteriorPower.baseChangeEquiv R S (I → R) n).trans
+  ((exteriorPower.baseChangeEquiv R (I → R) S n).trans
     (exteriorPower.mapEquiv S (S ⊗[R] (I → R)) n
       (familyModuleBaseChangeEquiv R S (I := I)))).trans
         ULift.moduleEquiv.symm
@@ -163,7 +163,7 @@ theorem familyBaseChangeComponentEquiv_apply_tmul_ιMulti
         (fun k i => algebraMap R S (b k i))) := by
   rw [familyBaseChangeComponentEquiv, LinearEquiv.trans_apply,
     LinearEquiv.trans_apply,
-    exteriorPower.baseChangeEquiv_apply_tmul_ιMulti,
+    exteriorPower.baseChangeEquiv_tmul_ιMulti,
     map_smul, exteriorPower.mapEquiv_apply_ιMulti]
   apply ULift.down_injective
   change s • exteriorPower.ιMulti S n

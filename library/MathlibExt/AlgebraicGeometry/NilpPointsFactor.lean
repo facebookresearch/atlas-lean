@@ -691,7 +691,8 @@ private theorem eq_map_canPt (a : Γ(Y, ⊤)) {B : CommAlgCat.{0} 𝒪}
   letI : Algebra 𝒪 Γ(Y, ⊤) := (baseHom fY).toAlgebra
   have hξ : (toHom y.1).comp (baseHom fY) = algebraMap 𝒪 B := toHom_comp_baseHom fY y.1 y.2
   let ξN : CommAlgCat.of 𝒪 (Γ(Y, ⊤) ⧸ Ideal.span {a ^ N}) ⟶ B := CommAlgCat.ofHom
-    (Ideal.Quotient.liftₐ _ (AlgHom.mk (toHom y.1) (fun o => by rw [← hξ]; rfl)) hN)
+    (Ideal.Quotient.liftₐ _
+      { toHom y.1 with commutes' := fun o => by rw [← hξ]; rfl } hN)
   have hξN : ξN.hom.toRingHom.comp (Ideal.Quotient.mk (Ideal.span {a ^ N})) = toHom y.1 :=
     RingHom.ext fun _ => rfl
   refine ⟨ξN, hξN, Subtype.ext ?_⟩
@@ -725,7 +726,8 @@ private theorem tower_invariant (a : Γ(M, ⊤)) (ha : ∀ g : G, (ρ g).asIso.h
       Ideal.Quotient.mk (Ideal.span {a ^ n}) ((ρ g).asIso.hom.appTop.hom b) = toHom (u _ (hBn n) (canPt fM a n)).1 zC := by
   intro hBn n g zC b hb
   letI : Algebra 𝒪 Γ(M, ⊤) := (baseHom fM).toAlgebra
-  let σ : Γ(M, ⊤) →ₐ[𝒪] Γ(M, ⊤) := AlgHom.mk (ρ g).asIso.hom.appTop.hom (hcomm g)
+  let σ : Γ(M, ⊤) →ₐ[𝒪] Γ(M, ⊤) :=
+    { (ρ g).asIso.hom.appTop.hom with commutes' := hcomm g }
   have hσI : Ideal.span {a ^ n} ≤ (Ideal.span {a ^ n}).comap σ := by
     rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap]
     show (ρ g).asIso.hom.appTop.hom (a ^ n) ∈ Ideal.span {a ^ n}
@@ -1027,7 +1029,8 @@ theorem AlgebraicGeometry.Scheme.existsUnique_nilpPoints_factor_of_quotient_of_i
     intro n
 
     let ιn : (Γ(X, ⊤) ⧸ Ideal.span {πR ^ n}) →ₐ[𝒪] (Γ(M, ⊤) ⧸ Ideal.span {πA ^ n}) :=
-      Ideal.quotientMapₐ _ (AlgHom.mk (algebraMap Γ(X, ⊤) Γ(M, ⊤)) (fun o => (hbase o).symm))
+      Ideal.quotientMapₐ _
+        { algebraMap Γ(X, ⊤) Γ(M, ⊤) with commutes' := fun o => (hbase o).symm }
         (by rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap]; exact Ideal.subset_span (by rw [map_pow]; rfl))
     have hpt : (Scheme.pointsOver f).map (CommAlgCat.ofHom ιn) (canPt f πR n) =
         (Scheme.pointsOver.mapHom fM f p hp).app _ (canPt fM πA n) := by

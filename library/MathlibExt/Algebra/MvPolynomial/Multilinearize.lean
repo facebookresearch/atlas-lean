@@ -100,7 +100,7 @@ private theorem support_multilinearize_subset [DecidableEq σ] (f : MvPolynomial
   apply Finset.sum_eq_zero
   intro m hm
   have hne : squarefreeExponent m ≠ e := fun heq => h (Finset.mem_image.mpr ⟨m, hm, heq⟩)
-  simp [coeff_monomial, hne]
+  rw [coeff_monomial, ite_eq_right (Ne.symm hne)]
 
 /-- Every monomial retained after multilinearization is squarefree. -/
 theorem exponent_le_one_of_mem_multilinearize_support {f : MvPolynomial σ R} {m : σ →₀ ℕ}

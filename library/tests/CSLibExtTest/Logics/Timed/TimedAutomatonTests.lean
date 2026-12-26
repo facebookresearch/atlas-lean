@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.Timed.TimedAutomaton
+public import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Data.Fin.Basic
 
 /-!
 # Timed automaton example tests

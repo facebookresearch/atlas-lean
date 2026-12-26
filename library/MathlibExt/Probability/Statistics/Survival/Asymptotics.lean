@@ -248,7 +248,7 @@ theorem tendstoInDistribution_cellProportions (hind : iIndepFun Z P)
     rw [← (hlaw 0).map_eq, variance_map (measurable_of_finite _).aemeasurable
       (hlaw 0).aemeasurable]
     rfl
-  have h := tendstoInDistribution_inv_sqrt_smul_sum_sub hY (fun t ↦ by rw [hvar]; exact hYlaw t)
+  have h := tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner hY (fun t ↦ by rw [hvar]; exact hYlaw t)
     hmem (hind.comp (fun _ ↦ cellVec) fun _ ↦ measurable_cellVec) hident
   rw [hmean] at h
   refine h.congr (fun n ↦ ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun _ ↦ rfl)

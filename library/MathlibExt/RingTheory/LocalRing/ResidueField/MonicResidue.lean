@@ -91,7 +91,7 @@ private theorem baseChange_lmul_eq_zero_of_mem {a : A}
     (ha : a ∈ (maximalIdeal 𝒪).map (algebraMap 𝒪 A)) :
     (Algebra.lmul 𝒪 A a).baseChange (ResidueField 𝒪) = 0 := by
   let f := (Module.End.baseChangeHom 𝒪 (ResidueField 𝒪) A).comp (Algebra.lmul 𝒪 A)
-  have hle : (maximalIdeal 𝒪).map (algebraMap 𝒪 A) ≤ RingHom.ker f := by
+  have hle : (maximalIdeal 𝒪).map (algebraMap 𝒪 A) ≤ RingHom.ker f.toRingHom := by
     rw [Ideal.map_le_iff_le_comap]
     intro r hr
     rw [Ideal.mem_comap, RingHom.mem_ker]

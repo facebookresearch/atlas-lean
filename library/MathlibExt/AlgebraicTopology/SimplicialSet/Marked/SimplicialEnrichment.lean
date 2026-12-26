@@ -7,9 +7,11 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MaximalMappingComposition
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingZeroUnit
-import Mathlib.CategoryTheory.Enriched.Ordinary.Basic
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MaximalMappingComposition
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingZeroUnit
+public import Mathlib.CategoryTheory.Enriched.Ordinary.Basic
 
 /-!
 # The native simplicial enrichment of marked simplicial sets
@@ -20,6 +22,8 @@ parameter; its unit is the actual source projection. Ordinary marked
 maps are precisely the zero simplices, with both composition directions
 preserved. No fibrancy or model-category premise is used.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

@@ -169,9 +169,8 @@ theorem discrete_observability (hp : 1 ≤ p) :
   have hrank : ∀ N : ℕ, (Ob N).rank = n ↔ LinearMap.ker (Ob N).mulVecLin = ⊥ := by
     intro N
     have h := LinearMap.finrank_range_add_finrank_ker (Ob N).mulVecLin
-    rw [Module.finrank_fin_fun] at h
+    rw [Matrix.finrank_range_mulVecLin, Module.finrank_fin_fun] at h
     rw [← Submodule.finrank_eq_zero]
-    unfold Matrix.rank
     omega
   -- Duality with reachability.
   have hdual : ∀ N : ℕ, (Ob N)ᴴ = reachabilityMatrix Aᴴ Cᴴ N := fun N =>

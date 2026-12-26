@@ -220,7 +220,7 @@ theorem martingale_Ab :
         countingProcess id (fun _ : ℝ => (1 : ℝ)) t - Ab t := fun t =>
     ae_ne_zero.mono fun ω hω => by
       simp only [compensatedProcess, Pi.sub_apply, Ab, bump_eq_zero hω, add_zero]
-  refine ⟨fun t => ?_, fun i j hij =>
+  refine ⟨fun t => ?_, fun {i j} hij =>
     (condExp_congr_ae (heq j)).symm.trans ((hM.condExp_ae_eq hij).trans (heq i))⟩
   have hA : Measurable[ℱg t] (Ab t) :=
     ((measurable_compensator_strictPast measurable_id measurable_const _ t).add

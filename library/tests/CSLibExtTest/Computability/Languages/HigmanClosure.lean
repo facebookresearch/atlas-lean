@@ -18,7 +18,13 @@ example {α : Type*} [Finite α] (a b : α) (gap : List α) :
     IsRegular {w | List.Sublist w (a :: (gap ++ [b]))} ∧
       List.Sublist [a, b] (a :: (gap ++ [b])) := by
   refine ⟨?_, (List.sublist_append_right gap [b]).cons_cons a⟩
-  simpa [mem_singleton] using isRegular_subsequences ({a :: (gap ++ [b])})
+  have h : ({u | ∃ v ∈ ({a :: (gap ++ [b])} : Language α), u.Sublist v} : Language α) =
+      {u | u.Sublist (a :: (gap ++ [b]))} := by
+    ext u
+    change (∃ v, v ∈ ({a :: (gap ++ [b])} : Set (List α)) ∧ u.Sublist v) ↔ _
+    simp
+  rw [← h]
+  exact isRegular_subsequences _
 
 -- Empty language on an empty alphabet: forbidding the empty word is necessary.
 example (B : Finset (List Empty)) (h : ∀ u, (∃ v ∈ (0 : Language Empty), List.Sublist u v) ↔

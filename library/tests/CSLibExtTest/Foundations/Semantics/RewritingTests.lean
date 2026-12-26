@@ -16,6 +16,7 @@ module
 public import CSLibExt.Foundations.Semantics.Rewriting.Confluence
 
 public import Mathlib.Data.Fintype.Basic
+import Mathlib.Order.WellFounded
 
 /-!
 # Finite abstract rewriting examples

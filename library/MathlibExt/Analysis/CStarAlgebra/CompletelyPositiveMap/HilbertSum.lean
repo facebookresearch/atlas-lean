@@ -60,7 +60,7 @@ def lpFamily (phi : ∀ i, Canonical A (B i))
         let : StarOrderedRing (B i) := CStarAlgebra.spectralOrderedRing _
         have h := (phi i).map_cstarMatrix_nonneg M hM
         have hCoordinate :
-            CStarMatrix.lpCoordinate (M.map (lpFamilyLinearMap phi hBound)) i =
+            CStarMatrix.lpCoordinate (M.map (lpFamilyLinearMap phi hBound).toFun) i =
               M.map (phi i) := by
           apply CStarMatrix.ext
           intro a b

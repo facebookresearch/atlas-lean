@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Foundations.Semantics.LTS.UntimedAutomaton
 public import Cslib.Foundations.Semantics.LTS.OmegaExecution
+import Mathlib.Data.List.ReduceOption
 
 /-!
 # Forward simulations of untimed automata

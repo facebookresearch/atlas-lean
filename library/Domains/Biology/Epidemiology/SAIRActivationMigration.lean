@@ -992,7 +992,7 @@ theorem mem_bestResponse_iff_forall_le (x : State Z) (σ : StdSimplex ℝ (Actio
   · intro h y'
     have := h (StdSimplex.single y')
     simp only [StdSimplex.weights_single, sub_mul, sum_sub_distrib, sub_nonneg,
-      Finsupp.single_apply, ite_mul, one_mul, zero_mul, sum_ite_eq, mem_univ, ite_true] at this
+      Finsupp.single_apply, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ite_true] at this
     exact this
   · intro h σ'
     simp only [sub_mul, sum_sub_distrib, sub_nonneg]

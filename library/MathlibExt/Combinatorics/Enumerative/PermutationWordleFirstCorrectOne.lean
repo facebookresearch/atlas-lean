@@ -42,25 +42,26 @@ open Finset
 private noncomputable def fixedSupportEquiv {n : ℕ} (I : Finset (Fin n))
     (S : (m : ℕ) → Equiv.Perm (Fin m)) (hS : ∀ m ≤ I.card, S m = cyclicShiftStrategy m) :
     {δ : Equiv.Perm (Fin I.card) // (∀ i, δ i ≠ i) ∧ PermWordleSolvedIn cyclicShiftStrategy δ 3} ≃
-      {π : Equiv.Perm (Fin n) // π.support = I ∧ PermWordleSolvedIn S π 3} := by
+      {π : Equiv.Perm (Fin n) // π.supportFinset = I ∧ PermWordleSolvedIn S π 3} := by
   classical
   let e := (I.orderIsoOfFin rfl).toEquiv
   have hsupport (δ : Equiv.Perm (Fin I.card)) :
-      (δ.extendDomain e).support = I ↔ ∀ i, δ i ≠ i := by
-    rw [Equiv.Perm.support_extend_domain]
+      (δ.extendDomain e).supportFinset = I ↔ ∀ i, δ i ≠ i := by
+    rw [Equiv.Perm.supportFinset_extend_domain]
     constructor
     · intro h i
-      have hi : (e i).val ∈ δ.support.map e.asEmbedding := h.symm ▸ (e i).property
+      have hi : (e i).val ∈ δ.supportFinset.map e.asEmbedding := h.symm ▸ (e i).property
       obtain ⟨j, hj, hji⟩ := mem_map.mp hi
       have : j = i := e.injective (Subtype.ext hji)
-      exact Equiv.Perm.mem_support.mp (this ▸ hj)
+      exact Equiv.Perm.mem_supportFinset_iff.mp (this ▸ hj)
     · intro h
-      have hfull : δ.support = univ := eq_univ_of_forall fun i => Equiv.Perm.mem_support.mpr (h i)
+      have hfull : δ.supportFinset = univ :=
+        eq_univ_of_forall fun i => Equiv.Perm.mem_supportFinset_iff.mpr (h i)
       rw [hfull]
       exact I.map_orderEmbOfFin_univ rfl
   let extend (δ : {δ : Equiv.Perm (Fin I.card) //
       (∀ i, δ i ≠ i) ∧ PermWordleSolvedIn cyclicShiftStrategy δ 3}) :
-      {π : Equiv.Perm (Fin n) // π.support = I ∧ PermWordleSolvedIn S π 3} :=
+      {π : Equiv.Perm (Fin n) // π.supportFinset = I ∧ PermWordleSolvedIn S π 3} :=
     ⟨δ.val.extendDomain e, (hsupport _).mpr δ.property.1,
       (permWordleSolvedIn_extendDomain_iff I S cyclicShiftStrategy hS _ _).mpr δ.property.2⟩
   refine Equiv.ofBijective extend ⟨?_, ?_⟩
@@ -106,13 +107,13 @@ private theorem card_secrets_by_support {n : ℕ} (S : (m : ℕ) → Equiv.Perm 
         ∑ I : Finset (Fin n), weight n I.card := by
   classical
   let C := {π : Equiv.Perm (Fin n) // PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 1}
-  let supp (π : C) := π.val.support
+  let supp (π : C) := π.val.supportFinset
   have proper (π : C) : (supp π).card < n := by
     obtain ⟨i, hi⟩ := (permWordleFirstCorrectAt_one_iff S π.val).mp π.property.2
     apply (card_lt_card (ssubset_univ_iff.mpr ?_)).trans_eq (by simp)
     intro he
     have hm : i ∈ supp π := he.symm ▸ mem_univ i
-    exact Equiv.Perm.mem_support.mp hm hi
+    exact Equiv.Perm.mem_supportFinset_iff.mp hm hi
   calc
     Nat.card C = ∑ I, Nat.card {π : C // supp π = I} := by
       rw [← Nat.card_sigma]
@@ -126,13 +127,13 @@ private theorem card_secrets_by_support {n : ℕ} (S : (m : ℕ) → Equiv.Perm 
         have hI : I ≠ univ := by
           intro he
           simp [he] at hn
-        have fixed (π : Equiv.Perm (Fin n)) (h : π.support = I) :
+        have fixed (π : Equiv.Perm (Fin n)) (h : π.supportFinset = I) :
             PermWordleFirstCorrectAt S π 1 := by
           obtain ⟨i, hi⟩ := not_forall.mp (mt eq_univ_of_forall hI)
           exact (permWordleFirstCorrectAt_one_iff S π).mpr
-            ⟨i, Equiv.Perm.notMem_support.mp (h.symm ▸ hi)⟩
+            ⟨i, Equiv.Perm.notMem_supportFinset_iff.mp (h.symm ▸ hi)⟩
         let e : {π : C // supp π = I} ≃
-            {π : Equiv.Perm (Fin n) // π.support = I ∧ PermWordleSolvedIn S π 3} :=
+            {π : Equiv.Perm (Fin n) // π.supportFinset = I ∧ PermWordleSolvedIn S π 3} :=
           { toFun := fun π => ⟨π.val.val, π.property, π.val.property.1⟩
             invFun := fun π => ⟨⟨π.val, π.property.2, fixed π.val π.property.1⟩, π.property.1⟩
             left_inv := fun _ => rfl

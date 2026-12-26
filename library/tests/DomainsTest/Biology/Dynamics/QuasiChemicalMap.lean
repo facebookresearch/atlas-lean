@@ -33,7 +33,7 @@ example : IsChemicalIn 0 (C (-2) * X 0 : MvPolynomial (Fin 2) ℝ) := by
   intro ν hν hν0
   rw [coeff_C_mul, coeff_X, mul_ite, mul_one, mul_zero] at hν
   split_ifs at hν with h
-  · rw [← h, Finsupp.single_eq_same] at hν0
+  · rw [h, Finsupp.single_eq_same] at hν0
     exact one_ne_zero hν0
   · exact lt_irrefl 0 hν
 

@@ -378,7 +378,7 @@ private theorem projected_lift {n m : ℕ} (hm : m < n) (A : Matrix (Fin n) (Fin
     exact hd ▸ S.smul_mem d (subset_span ⟨t, rfl⟩)
   have heq : LinearMap.range ((P * X).mulVecLin) = S := by
     apply Submodule.eq_of_le_of_finrank_le him
-    change Module.finrank ℂ S ≤ (P * X).rank
+    rw [Matrix.finrank_range_mulVecLin]
     rw [show (P * X).rank = p from hrank p hp]
     have hb : Module.finrank ℂ S ≤ Fintype.card (Fin p) :=
       finrank_range_le_card (R := ℂ) (fun t : Fin p ↦ v (Fin.castLE hp t))

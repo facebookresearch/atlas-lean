@@ -20,6 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
+import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 /-!
@@ -117,49 +118,54 @@ theorem chebProj_zero (f : ℝ → ℂ) (x : ℝ) : chebProj f 0 x = chebCoeff f
 local instance twoPiPositive : Fact (0 < 2 * π) := ⟨by positivity⟩
 
 private theorem fourier_two_pi (n : ℤ) (t : ℝ) :
-    fourier n (t : AddCircle (2 * π)) = Complex.exp ((n : ℂ) * t * Complex.I) := by
-  rw [fourier_coe_apply, Complex.ofReal_mul, Complex.ofReal_ofNat]
+    AddCircle.fourier n (t : AddCircle (2 * π)) = Complex.exp ((n : ℂ) * t * Complex.I) := by
+  rw [AddCircle.fourier_coe_apply, Complex.ofReal_mul, Complex.ofReal_ofNat]
   congr 1
   field_simp [Complex.ofReal_ne_zero.mpr pi_ne_zero]
 
 private theorem fourierCoeff_translate (g : AddCircle (2 * π) → ℂ)
     (n : ℤ) (a : AddCircle (2 * π)) :
-    fourierCoeff (fun x => g (x + a)) n = fourier n a * fourierCoeff g n := by
-  simp only [fourierCoeff, smul_eq_mul, ← integral_const_mul]
+    AddCircle.fourierCoeff (fun x => g (x + a)) n =
+      AddCircle.fourier n a * AddCircle.fourierCoeff g n := by
+  simp only [AddCircle.fourierCoeff, smul_eq_mul, ← integral_const_mul]
   rw [← integral_add_right_eq_self
-    (fun x => fourier n a * (fourier (-n) x * g x)) a]
+    (fun x => AddCircle.fourier n a * (AddCircle.fourier (-n) x * g x)) a]
   congr 1
   funext x
   have h_add (i : ℤ) (x y : AddCircle (2 * π)) :
-      fourier i (x + y) = fourier i x * fourier i y := by
-    rw [fourier_apply, smul_add, toCircle_add, Circle.coe_mul, ← fourier_apply, ← fourier_apply]
-  have h_cancel : fourier n a * fourier (-n) a = 1 := by
-    rw [← fourier_add, add_neg_cancel, fourier_zero]
+      AddCircle.fourier i (x + y) = AddCircle.fourier i x * AddCircle.fourier i y := by
+    rw [AddCircle.fourier_apply, smul_add, toCircle_add, Circle.coe_mul,
+      ← AddCircle.fourier_apply, ← AddCircle.fourier_apply]
+  have h_cancel : AddCircle.fourier n a * AddCircle.fourier (-n) a = 1 := by
+    rw [← AddCircle.fourier_add, add_neg_cancel, AddCircle.fourier_zero]
   rw [h_add]
   calc
-    _ = (fourier n a * fourier (-n) a) * (fourier (-n) x * g (x + a)) := by
+    _ = (AddCircle.fourier n a * AddCircle.fourier (-n) a) *
+        (AddCircle.fourier (-n) x * g (x + a)) := by
       rw [h_cancel, one_mul]
     _ = _ := by ring
 
 private theorem fourierCoeff_differenceQuotient (g : C(AddCircle (2 * π), ℂ))
     (t : ℝ) (n : ℤ) :
-    fourierCoeff (fun x => t⁻¹ • (g (x + (t : AddCircle (2 * π))) - g x)) n =
-      (t⁻¹ • (fourier n (t : AddCircle (2 * π)) - 1)) * fourierCoeff g n := by
+    AddCircle.fourierCoeff (fun x => t⁻¹ • (g (x + (t : AddCircle (2 * π))) - g x)) n =
+      (t⁻¹ • (AddCircle.fourier n (t : AddCircle (2 * π)) - 1)) * AddCircle.fourierCoeff g n := by
   have hsub :
-      fourierCoeff (fun x => g (x + (t : AddCircle (2 * π))) - g x) n =
-        fourierCoeff (fun x => g (x + (t : AddCircle (2 * π)))) n - fourierCoeff g n := by
-    simp only [fourierCoeff, smul_sub]
+      AddCircle.fourierCoeff (fun x => g (x + (t : AddCircle (2 * π))) - g x) n =
+        AddCircle.fourierCoeff (fun x => g (x + (t : AddCircle (2 * π)))) n -
+          AddCircle.fourierCoeff g n := by
+    simp only [AddCircle.fourierCoeff, smul_sub]
     apply integral_sub
     all_goals
       exact Continuous.integrable_of_hasCompactSupport (by fun_prop)
         (HasCompactSupport.of_compactSpace _)
   simp only [Complex.real_smul]
-  change fourierCoeff ((↑t⁻¹ : ℂ) • (fun x => g (x + (t : AddCircle (2 * π))) - g x)) n = _
-  rw [fourierCoeff.const_smul, hsub, fourierCoeff_translate, smul_eq_mul]
+  change AddCircle.fourierCoeff
+    ((↑t⁻¹ : ℂ) • (fun x => g (x + (t : AddCircle (2 * π))) - g x)) n = _
+  rw [AddCircle.fourierCoeff_const_smul, hsub, fourierCoeff_translate, smul_eq_mul]
   ring
 
 private theorem tendsto_fourier_differenceQuotient (n : ℤ) :
-    Tendsto (fun t : ℝ => t⁻¹ • (fourier n (t : AddCircle (2 * π)) - 1))
+    Tendsto (fun t : ℝ => t⁻¹ • (AddCircle.fourier n (t : AddCircle (2 * π)) - 1))
       (𝓝[≠] 0) (𝓝 ((n : ℂ) * Complex.I)) := by
   have h : HasDerivAt (fun z : ℂ => Complex.exp ((n : ℂ) * z * Complex.I))
       ((n : ℂ) * Complex.I) 0 := by
@@ -169,17 +175,17 @@ private theorem tendsto_fourier_differenceQuotient (n : ℤ) :
 
 private theorem summable_weighted_fourierCoeff {g : C(AddCircle (2 * π), ℂ)} {K : NNReal}
     (hg : ∀ x (t : ℝ), ‖g (x + (t : AddCircle (2 * π))) - g x‖ ≤ (K : ℝ) * |t|) :
-    Summable (fun n : ℤ => (‖(n : ℂ) * Complex.I * fourierCoeff g n‖ ^ 2 : ℝ)) := by
+    Summable (fun n : ℤ => (‖(n : ℂ) * Complex.I * AddCircle.fourierCoeff g n‖ ^ 2 : ℝ)) := by
   -- Take the limit for each finite set of frequencies under the same Parseval bound.
   apply summable_of_sum_le (c := (K : ℝ) ^ 2) (fun n => sq_nonneg _)
   intro s
   let q (t : ℝ) : C(AddCircle (2 * π), ℂ) :=
     ⟨fun x => t⁻¹ • (g (x + (t : AddCircle (2 * π))) - g x), by fun_prop⟩
   have hlim (n : ℤ) :
-      Tendsto (fun t : ℝ => ‖fourierCoeff (q t) n‖ ^ 2)
-        (𝓝[≠] 0) (𝓝 (‖(n : ℂ) * Complex.I * fourierCoeff g n‖ ^ 2)) := by
+      Tendsto (fun t : ℝ => ‖AddCircle.fourierCoeff (q t) n‖ ^ 2)
+        (𝓝[≠] 0) (𝓝 (‖(n : ℂ) * Complex.I * AddCircle.fourierCoeff g n‖ ^ 2)) := by
     simpa only [q, ContinuousMap.coe_mk, fourierCoeff_differenceQuotient] using
-      ((tendsto_fourier_differenceQuotient n).mul_const (fourierCoeff g n)).norm.pow 2
+      ((tendsto_fourier_differenceQuotient n).mul_const (AddCircle.fourierCoeff g n)).norm.pow 2
   refine le_of_tendsto (tendsto_finsetSum s fun n _ => hlim n) ?_
   filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := {0}ᶜ)] with t ht
   have ht0 : t ≠ 0 := ht
@@ -190,8 +196,8 @@ private theorem summable_weighted_fourierCoeff {g : C(AddCircle (2 * π), ℂ)} 
       _ ≤ |t|⁻¹ * ((K : ℝ) * |t|) := by gcongr; exact hg x t
       _ = K := by field_simp [abs_ne_zero.mpr ht0]
   let q₂ := ContinuousMap.toLp 2 haarAddCircle ℂ (q t)
-  have hsum := hasSum_sq_fourierCoeff q₂
-  simp_rw [q₂, fourierCoeff_toLp] at hsum
+  have hsum := AddCircle.hasSum_sq_fourierCoeff q₂
+  simp_rw [q₂, AddCircle.fourierCoeff_toLp] at hsum
   refine (hsum.summable.sum_le_tsum s (fun n _ => sq_nonneg _)).trans ?_
   rw [hsum.tsum_eq]
   have h_integral :
@@ -209,11 +215,11 @@ private theorem summable_weighted_fourierCoeff {g : C(AddCircle (2 * π), ℂ)} 
 
 private theorem summable_norm_fourierCoeff {g : C(AddCircle (2 * π), ℂ)} {K : NNReal}
     (hg : ∀ x (t : ℝ), ‖g (x + (t : AddCircle (2 * π))) - g x‖ ≤ (K : ℝ) * |t|) :
-    Summable (fun n : ℤ => ‖fourierCoeff g n‖) := by
+    Summable (fun n : ℤ => ‖AddCircle.fourierCoeff g n‖) := by
   have hWeight := summable_weighted_fourierCoeff hg
   have hInv : Summable (fun n : ℤ => 1 / (n : ℝ) ^ 2) :=
     Real.summable_one_div_int_pow.mpr (by norm_num)
-  have hZero : Summable (fun n : ℤ => if n = 0 then ‖fourierCoeff g 0‖ else 0) :=
+  have hZero : Summable (fun n : ℤ => if n = 0 then ‖AddCircle.fourierCoeff g 0‖ else 0) :=
     summable_of_hasFiniteSupport <| (Set.finite_singleton (0 : ℤ)).subset <| by
       intro n hn
       by_contra hne
@@ -225,25 +231,28 @@ private theorem summable_norm_fourierCoeff {g : C(AddCircle (2 * π), ℂ)} {K :
     simp
   · have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn
     have hproduct :
-        ‖(n : ℂ) * Complex.I * fourierCoeff g n‖ * |(n : ℝ)|⁻¹ = ‖fourierCoeff g n‖ := by
+        ‖(n : ℂ) * Complex.I * AddCircle.fourierCoeff g n‖ * |(n : ℝ)|⁻¹ =
+          ‖AddCircle.fourierCoeff g n‖ := by
       rw [norm_mul, norm_mul, Complex.norm_I, mul_one, Complex.norm_intCast]
       field_simp [abs_ne_zero.mpr hnR]
     have hinv : (|(n : ℝ)|⁻¹) ^ 2 = 1 / (n : ℝ) ^ 2 := by rw [inv_pow, sq_abs, one_div]
-    have hAM := two_mul_le_add_pow_two ‖(n : ℂ) * Complex.I * fourierCoeff g n‖ |(n : ℝ)|⁻¹
+    have hAM := two_mul_le_add_pow_two
+      ‖(n : ℂ) * Complex.I * AddCircle.fourierCoeff g n‖ |(n : ℝ)|⁻¹
     rw [mul_assoc, hproduct, hinv] at hAM
     simp only [hn, ite_false, add_zero]
-    linarith [norm_nonneg (fourierCoeff g n)]
+    linarith [norm_nonneg (AddCircle.fourierCoeff g n)]
 
 private theorem fourierCoeff_eq_cos_integral {f : ℝ → ℂ} {g : C(AddCircle (2 * π), ℂ)}
     (hg : ∀ t : ℝ, g (t : AddCircle (2 * π)) = f (cos t)) (n : ℤ) :
-    fourierCoeff g n = (1 / π : ℝ) • ∫ t in (0 : ℝ)..π, f (cos t) * (cos (n * t) : ℂ) := by
+    AddCircle.fourierCoeff g n =
+      (1 / π : ℝ) • ∫ t in (0 : ℝ)..π, f (cos t) * (cos (n * t) : ℂ) := by
   have hcont : Continuous (fun t : ℝ => f (cos t)) := by
     simp_rw [← hg]
     exact g.continuous.comp (AddCircle.continuous_mk' _)
   let F (t : ℝ) : ℂ := Complex.exp ((-n : ℤ) * (t : ℂ) * Complex.I) * f (cos t)
   have hF : Continuous F := by
     apply Continuous.mul (by fun_prop) hcont
-  rw [fourierCoeff_eq_intervalIntegral _ _ (-π), show -π + 2 * π = π by ring]
+  rw [AddCircle.fourierCoeff_eq_intervalIntegral _ _ (-π), show -π + 2 * π = π by ring]
   simp_rw [hg, fourier_two_pi, smul_eq_mul]
   change (1 / (2 * π) : ℝ) • (∫ t in -π..π, F t) = _
   rw [← intervalIntegral.integral_add_adjacent_intervals
@@ -265,7 +274,7 @@ private theorem fourierCoeff_eq_cos_integral {f : ℝ → ℂ} {g : C(AddCircle 
 
 private theorem chebCoeff_eq_fourierCoeff {f : ℝ → ℂ} {g : C(AddCircle (2 * π), ℂ)}
     (hg : ∀ t : ℝ, g (t : AddCircle (2 * π)) = f (cos t)) (k : ℕ) :
-    chebCoeff f k = (if k = 0 then 1 else 2 : ℂ) * fourierCoeff g k := by
+    chebCoeff f k = (if k = 0 then 1 else 2 : ℂ) * AddCircle.fourierCoeff g k := by
   rw [chebCoeff, fourierCoeff_eq_cos_integral hg, Complex.real_smul]
   push_cast
   split_ifs <;> push_cast <;> ring
@@ -290,7 +299,7 @@ theorem hasSum_chebCoeff_of_lipschitz {f : ℝ → ℂ} {K : NNReal}
     apply (QuotientAddGroup.isQuotientMap_mk _).continuous_iff.mpr
     simpa only [Function.comp_def, hper.lift_coe] using hLip.continuous⟩
   have hg (t : ℝ) : g (t : AddCircle (2 * π)) = f (cos t) := hper.lift_coe t
-  have hnorm : Summable (fun n : ℤ => ‖fourierCoeff g n‖) := by
+  have hnorm : Summable (fun n : ℤ => ‖AddCircle.fourierCoeff g n‖) := by
     apply summable_norm_fourierCoeff (K := K)
     intro x t
     obtain ⟨u, rfl⟩ := QuotientAddGroup.mk_surjective x
@@ -306,11 +315,11 @@ theorem hasSum_chebCoeff_of_lipschitz {f : ℝ → ℂ} {K : NNReal}
     split_ifs <;> norm_num
   intro x hx
   obtain ⟨θ, _, rfl⟩ := Real.surjOn_cos hx
-  let F (n : ℤ) := fourierCoeff g n * fourier n (θ : AddCircle (2 * π))
+  let F (n : ℤ) := AddCircle.fourierCoeff g n * AddCircle.fourier n (θ : AddCircle (2 * π))
   let A (k : ℕ) := chebCoeff f k * (((Chebyshev.T ℝ k).eval (cos θ) : ℝ) : ℂ)
   have hF : HasSum F (f (cos θ)) := by
     simpa only [F, smul_eq_mul, hg] using
-      has_pointwise_sum_fourier_series_of_summable hnorm.of_norm (θ : AddCircle (2 * π))
+      AddCircle.hasSum_fourier_series_apply_of_summable hnorm.of_norm (θ : AddCircle (2 * π))
   have hnat : Summable (fun k : ℕ => F k) :=
     hF.summable.comp_injective Nat.cast_injective
   have hpos := (summable_nat_add_iff 1).mpr hnat
@@ -322,13 +331,13 @@ theorem hasSum_chebCoeff_of_lipschitz {f : ℝ → ℂ} {K : NNReal}
   have hzero : A 0 = F 0 := by
     simp [A, F, chebCoeff_eq_fourierCoeff hg]
   have hpair (k : ℕ) (hk : k ≠ 0) : A k = F k + F (-(k : ℤ)) := by
-    have hnegCoeff : fourierCoeff g (-(k : ℤ)) = fourierCoeff g k := by
+    have hnegCoeff : AddCircle.fourierCoeff g (-(k : ℤ)) = AddCircle.fourierCoeff g k := by
       rw [fourierCoeff_eq_cos_integral hg, fourierCoeff_eq_cos_integral hg]
       simp only [Int.cast_neg, neg_mul, cos_neg]
     simp only [A, F, chebCoeff_eq_fourierCoeff hg, ite_eq_right hk, hnegCoeff,
       Chebyshev.T_real_cos, fourier_two_pi, Int.cast_neg, Int.cast_natCast,
       Complex.ofReal_cos, Complex.ofReal_mul, Complex.ofReal_natCast]
-    rw [mul_comm (2 : ℂ) (fourierCoeff g k), mul_assoc, Complex.two_cos, mul_add]
+    rw [mul_comm (2 : ℂ) (AddCircle.fourierCoeff g k), mul_assoc, Complex.two_cos, mul_add]
     simp only [neg_mul]
   change HasSum A (f (cos θ))
   apply (hasSum_nat_add_iff' 1).mp

@@ -111,7 +111,7 @@ private theorem infectionBlock_rank {ι : Type*} [Fintype ι] [Nonempty ι]
       funext k j
       simp [infectionBlock, Matrix.col, Matrix.vecMulVec, v]
     rw [he, Set.range_const]
-  rw [Matrix.rank_eq_finrank_span_cols, hc]
+  rw [← Matrix.finrank_span_range_col, hc]
   exact finrank_span_singleton hv
 
 /-- Entries of `transitionMatrix`, grouped by residence label: the entry in row `(i, j)` and

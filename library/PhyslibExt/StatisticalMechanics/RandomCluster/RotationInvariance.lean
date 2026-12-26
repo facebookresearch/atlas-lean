@@ -106,9 +106,7 @@ lemma rot_lift_edgeIncl (S : BoxSym d) (N : ℕ) (eb : Sym2 (boxVerts d N)) :
     edgeIncl d N (Sym2.map (S.lift N) eb) = Sym2.map S.τ (edgeIncl d N eb) := by
   unfold edgeIncl
   rw [Sym2.map_map, Sym2.map_map]
-  apply Sym2.map_congr
-  intro z _
-  exact BoxSym.lift_val S N z
+  exact Sym2.map_congr rfl fun z _ => BoxSym.lift_val S N z
 
 lemma rot_site_mem_box (x : Site d) :
     x ∈ box d (Finset.univ.sup (fun i => (x i).natAbs)) :=
@@ -119,7 +117,7 @@ lemma rot_free_density_boxSym (S : BoxSym d) (e : Sym2 (Site d))
     {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     freeEdgeDensity d 2 (Sym2.map S.τ e) p = freeEdgeDensity d 2 e p := by
   induction e with
-  | h x y =>
+  | mk x y =>
     obtain ⟨N, hxN, hyN⟩ : ∃ N, x ∈ box d N ∧ y ∈ box d N :=
       ⟨max (Finset.univ.sup (fun i => (x i).natAbs))
             (Finset.univ.sup (fun i => (y i).natAbs)),
@@ -136,7 +134,7 @@ lemma rot_wired_density_boxSym (S : BoxSym d) (e : Sym2 (Site d))
     {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     wiredEdgeDensity d 2 (Sym2.map S.τ e) p = wiredEdgeDensity d 2 e p := by
   induction e with
-  | h x y =>
+  | mk x y =>
     obtain ⟨N, hxN, hyN⟩ : ∃ N, x ∈ box d N ∧ y ∈ box d N :=
       ⟨max (Finset.univ.sup (fun i => (x i).natAbs))
             (Finset.univ.sup (fun i => (y i).natAbs)),
@@ -312,7 +310,7 @@ lemma rot_free_box_edge_const (hd : 0 < d) (m : ℕ) (eb : Sym2 (boxVerts d m))
     freeEdgeDensity d 2 (edgeIncl d m eb) p = freeEdgeDensity d 2 (rot_refUnitEdge d hd) p := by
   rw [SimpleGraph.mem_edgeFinset] at heb
   induction eb with
-  | h u v =>
+  | mk u v =>
     rw [SimpleGraph.mem_edgeSet, boxGraph, SimpleGraph.comap_adj] at heb
     change freeEdgeDensity d 2 (s((u : Site d), (v : Site d)) : Sym2 (Site d)) p = _
     exact rot_free_edge_const hd (u : Site d) (v : Site d) heb hp hp1
@@ -322,7 +320,7 @@ lemma rot_wired_box_edge_const (hd : 0 < d) (m : ℕ) (eb : Sym2 (boxVerts d m))
     wiredEdgeDensity d 2 (edgeIncl d m eb) p = wiredEdgeDensity d 2 (rot_refUnitEdge d hd) p := by
   rw [SimpleGraph.mem_edgeFinset] at heb
   induction eb with
-  | h u v =>
+  | mk u v =>
     rw [SimpleGraph.mem_edgeSet, boxGraph, SimpleGraph.comap_adj] at heb
     change wiredEdgeDensity d 2 (s((u : Site d), (v : Site d)) : Sym2 (Site d)) p = _
     exact rot_wired_edge_const hd (u : Site d) (v : Site d) heb hp hp1

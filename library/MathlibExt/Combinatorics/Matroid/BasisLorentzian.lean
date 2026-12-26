@@ -70,13 +70,13 @@ private lemma support_basisForm (M : _root_.Matroid (Fin n)) :
   · contrapose
     intro hm
     exact Finset.sum_eq_zero fun B hB =>
-      ite_eq_right (fun h => hm (Finset.mem_image.mpr ⟨B, hB, h⟩))
+      ite_eq_right (fun h => hm (Finset.mem_image.mpr ⟨B, hB, h.symm⟩))
   · rintro hm
     obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hm
     rw [Finset.sum_eq_single_of_mem B hB]
     · simp
     · intro C _ h
-      exact ite_eq_right (fun he => h (indicatorVec_injective he))
+      exact ite_eq_right (fun he => h (indicatorVec_injective he.symm))
 
 /-- The support of the basis generating polynomial is the set of base vectors, which is
 M-convex by the base exchange axiom. -/

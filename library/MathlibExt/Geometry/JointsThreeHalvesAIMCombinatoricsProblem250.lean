@@ -124,7 +124,8 @@ theorem exists_vanishing (S : Finset E3) (d : ℕ) (h : S.card < (d + 1) ^ 3) :
       Pi.zero_apply] at this
     rw [Finset.sum_eq_single m] at this
     · simpa using this
-    · intro b _ hb; simp [he.eq_iff, hb]
+    · intro b _ hb
+      simp [he.eq_iff, Ne.symm hb]
     · simp
   · refine totalDegree_finsetSum_le fun m _ => (totalDegree_monomial_le _ _).trans ?_
     rw [Finsupp.sum_fintype _ _ (by simp)]

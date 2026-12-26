@@ -143,7 +143,8 @@ private lemma packet_derivative (g : ℂ → SchwartzMap ℝ ℂ)
       rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     have hle : ‖L r‖ ≤ ‖L (c • B)‖ := by
       apply Lp.norm_le_norm_of_ae_le
-      filter_upwards [r.coeFn_toLp 2 volume, (c • B).coeFn_toLp 2 volume] with x hr hB
+      filter_upwards [r.coeFn_toLp (p := 2) two_ne_zero volume,
+        (c • B).coeFn_toLp (p := 2) two_ne_zero volume] with x hr hB
       change ‖r.toLp 2 volume x‖ ≤ ‖(c • B).toLp 2 volume x‖
       rw [hr, hB, smul_apply, norm_smul, hc]
       exact packet_taylor g hg z h hh x

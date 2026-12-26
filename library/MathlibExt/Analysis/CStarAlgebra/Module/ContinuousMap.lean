@@ -187,7 +187,7 @@ def cstarModule (X : Type uX) [TopologicalSpace X] [CompactSpace X]
           intro t
           change _root_.CStarModule.rightInner (B := B) (0 : E) 0 = 0
           exact _root_.CStarModule.rightInner_zero_right 0
-      inner_op_smul_right := by
+      inner_smul_right := by
         intro b f g
         apply MulOpposite.unop_injective
         apply _root_.ContinuousMap.ext

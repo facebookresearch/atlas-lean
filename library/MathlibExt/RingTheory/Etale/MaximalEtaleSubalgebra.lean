@@ -173,16 +173,18 @@ private theorem mem_Ebar {x : Ared A} : x ∈ Ebar k A ↔ ∀ I, IsSeparable k 
   simp [Ebar, Subalgebra.mem_pi, mem_separableClosure_iff]
 
 private noncomputable def EbarEquiv :
-    Ebar k A ≃ₐ[k] (∀ I : MaximalSpectrum (Ared A), separableClosure k (Fi A I)) where
-  toFun := fun x => fun I =>
-    ⟨piEquiv k A x I, (mem_separableClosure_iff).mpr ((mem_Ebar k A).mp x.2 I)⟩
-  invFun := fun y => ⟨(piEquiv k A).symm (fun I => (y I : Fi A I)), (mem_Ebar k A).mpr fun I => by
-      rw [AlgEquiv.apply_symm_apply]; exact (mem_separableClosure_iff).mp (y I).2⟩
-  left_inv := fun x => by ext; simp
-  right_inv := fun y => by ext I; simp
-  map_mul' := fun x y => by ext I; simp
-  map_add' := fun x y => by ext I; simp
-  commutes' := fun r => by ext I; simp [Pi.algebraMap_apply]
+    Ebar k A ≃ₐ[k] (∀ I : MaximalSpectrum (Ared A), separableClosure k (Fi A I)) :=
+  AlgEquiv.ofCommutes {
+    toFun := fun x => fun I =>
+      ⟨piEquiv k A x I, (mem_separableClosure_iff).mpr ((mem_Ebar k A).mp x.2 I)⟩
+    invFun := fun y => ⟨(piEquiv k A).symm (fun I => (y I : Fi A I)), (mem_Ebar k A).mpr fun I => by
+        rw [AlgEquiv.apply_symm_apply]; exact (mem_separableClosure_iff).mp (y I).2⟩
+    left_inv := fun x => by ext; simp
+    right_inv := fun y => by ext I; simp
+    map_mul' := fun x y => by ext I; simp
+    map_add' := fun x y => by ext I; simp } fun r => by
+    ext I
+    simp [Pi.algebraMap_apply]
 
 private theorem etale_Ebar : Algebra.Etale k (Ebar k A) := by
   haveI : IsArtinianRing (Ared A) := isArtinianRing_Ared k A

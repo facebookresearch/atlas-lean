@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.RingTheory.TensorProduct.Finite
 public import MathlibExt.RingTheory.SimpleModule.GaloisDescentEmbedding
 import Mathlib.LinearAlgebra.Charpoly.BaseChange
 
@@ -181,7 +182,8 @@ theorem IsSemisimpleModule.exists_baseChange_linearEquiv_of_charpoly_mem {k K A 
       rfl
     have hQc : (DistribSMul.toLinearMap K Q ((1 : K) ⊗ₜ[k] a)).charpoly =
         (DistribSMul.toLinearMap k V₁ a).charpoly.map (algebraMap k K) := by
-      rw [← Module.End.charpoly_eq_of_linearEquiv (K := K) eQ, charpoly_one_tmul]
+      rw [← Module.End.charpoly_eq_of_linearEquiv (K := K) eQ,
+        charpoly_one_tmul (K := K) V₁ a]
     refine ⟨f /ₘ (DistribSMul.toLinearMap k V₁ a).charpoly, ?_⟩
     rw [Polynomial.map_divByMonic _ (LinearMap.charpoly_monic _), hf, hprod, hQc,
       Polynomial.mul_divByMonic_cancel_left _ ((LinearMap.charpoly_monic _).map _)]

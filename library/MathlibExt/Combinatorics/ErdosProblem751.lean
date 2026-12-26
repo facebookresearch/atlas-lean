@@ -182,7 +182,7 @@ private theorem exists_path_of_walk {A : V → Prop} {c c' x y : V} (p : G.Walk 
     rcases he with rfl | he | rfl
     · exact ⟨x, hp x p.start_mem_support, Sym2.mem_mk_right _ _⟩
     · induction e using Sym2.ind with
-      | h a b => exact ⟨a, hqA _ (p.bypass.fst_mem_support_of_mem_edges he), Sym2.mem_mk_left _ _⟩
+      | mk a b => exact ⟨a, hqA _ (p.bypass.fst_mem_support_of_mem_edges he), Sym2.mem_mk_left _ _⟩
     · exact ⟨y, hp y p.end_mem_support, Sym2.mem_mk_left _ _⟩
 
 /-- Two distinct vertices `c, c'` outside a connected set `D`, with neighbours `x, y` in `D`, are

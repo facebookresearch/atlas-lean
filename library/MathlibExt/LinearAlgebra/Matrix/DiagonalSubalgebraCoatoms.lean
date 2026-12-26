@@ -136,7 +136,9 @@ private theorem numCuts (ι : Type*) [Fintype ι] [Nonempty ι] :
   classical
   let s : Finset (Finset ι) := (Finset.univ.erase ∅).erase Finset.univ
   let e : Cuts ι ≃ s := Equiv.subtypeEquivRight fun t => by
-    simp [s, Finset.nonempty_iff_ne_empty, and_comm]
+    change (t.Nonempty ∧ t ≠ Finset.univ) ↔ t ∈ s
+    simp only [s, Finset.mem_erase, Finset.mem_univ, true_and,
+      Finset.ne_empty_iff_nonempty, and_comm]
   have h : (Finset.univ : Finset ι) ∈ (Finset.univ : Finset (Finset ι)).erase ∅ :=
     Finset.mem_erase.mpr ⟨Finset.univ_nonempty.ne_empty, Finset.mem_univ _⟩
   rw [Nat.card_congr e, Nat.card_eq_finsetCard, show s.card = _ from Finset.card_erase_of_mem h,

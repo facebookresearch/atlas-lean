@@ -54,6 +54,7 @@ theorem rank_le_one_iff_product {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) :
     M.rank ≤ 1 ↔ ∃ a : Fin m → ℂ, ∃ b : Fin n → ℂ, ∀ i j, M i j = a i * b j := by
   constructor
   · intro h
+    rw [← Matrix.finrank_range_mulVecLin M] at h
     obtain ⟨v, hv⟩ := finrank_le_one_iff.mp h
     choose c hc using fun j : Fin n =>
       hv ⟨M.mulVecLin (Pi.single j 1), LinearMap.mem_range_self _ _⟩

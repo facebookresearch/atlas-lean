@@ -454,7 +454,7 @@ theorem exists_large_hypercubeParitySubgraph (n : ℕ) :
   have hcover : (hypercubeGraph n).edgeFinset ⊆ univ.biUnion E := by
     intro e
     induction e using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       intro he
       have hadj : (hypercubeGraph n).Adj x y := by simpa using he
       obtain ⟨i, hi, hu⟩ := (hypercubeGraph_adj n x y).mp hadj

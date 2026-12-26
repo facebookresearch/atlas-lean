@@ -274,7 +274,7 @@ theorem exists_isTournament_of_forall_choose_two_le (s : Fin n → ℕ)
       refine card_le_card_of_injOn Subtype.val ?_ Subtype.val_injective.injOn
       rintro ⟨e, he⟩ heG
       induction e using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         refine mem_image.2 ⟨(a, b), mem_offDiag.2 ⟨?_, ?_, ?_⟩, rfl⟩
         · exact mem_biUnion.2 ⟨_, heG, by simp⟩
         · exact mem_biUnion.2 ⟨_, heG, by simp⟩

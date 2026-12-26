@@ -176,7 +176,7 @@ private theorem exists_sparse_joined_graph (k : ℕ) (hk : 1 ≤ k) :
         Set.range fun p : Option (Fin 240) × Fin (10 * k + 3) => s(p.2, g p.1 p.2) := by
       intro e he
       induction e using Sym2.ind with
-      | h v w =>
+      | mk v w =>
         obtain ⟨-, ⟨o, rfl⟩ | ⟨o, rfl⟩⟩ :=
           (SimpleGraph.fromRel_adj _ _ _).1 ((SimpleGraph.mem_edgeSet _).1 he)
         · exact ⟨(o, v), rfl⟩

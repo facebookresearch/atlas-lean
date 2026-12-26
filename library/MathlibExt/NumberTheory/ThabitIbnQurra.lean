@@ -10,6 +10,7 @@ module
 
 public import Mathlib.NumberTheory.Divisors
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Thabit ibn Qurra's amicable-number theorem

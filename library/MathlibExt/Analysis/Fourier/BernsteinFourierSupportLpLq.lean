@@ -87,8 +87,9 @@ private lemma moment_le {n : ℕ} (f : SchwartzMap (EuclideanSpace ℝ (Fin n)) 
   rw [SchwartzMap.norm_toLp' hq₀.ne' hq, SchwartzMap.norm_toLp' hp.ne' hpt,
     Real.rpow_inv_rpow (by positivity) hq'.ne', Real.rpow_inv_rpow (by positivity) hp'.ne',
     ← integral_const_mul]
-  apply integral_mono ((f.memLp q volume).integrable_norm_rpow hq₀.ne' hq)
-    (((f.memLp p volume).integrable_norm_rpow hp.ne' hpt).const_mul (M ^ (q.toReal - p.toReal)))
+  have hfp := (f.memLp p hp.ne' volume).integrable_norm_rpow hp.ne' hpt
+  have hfq := (f.memLp q hq₀.ne' volume).integrable_norm_rpow hq₀.ne' hq
+  apply integral_mono hfq (hfp.const_mul (M ^ (q.toReal - p.toReal)))
   intro x
   calc
     ‖f x‖ ^ q.toReal = ‖f x‖ ^ (q.toReal - p.toReal) * ‖f x‖ ^ p.toReal := by

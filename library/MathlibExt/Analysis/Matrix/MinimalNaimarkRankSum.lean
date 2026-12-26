@@ -48,7 +48,8 @@ private abbrev Mat (r c : ℕ) := Matrix (Fin r) (Fin c) ℂ
 private lemma trace_rank (P : Mat N N) (h : IsIdempotentElem P) : P.trace = (P.rank : ℂ) := by
   have idem : IsIdempotentElem P.mulVecLin := by
     change P.mulVecLin.comp P.mulVecLin = P.mulVecLin; rw [← mulVecLin_mul, h.eq]
-  rw [← P.trace_toLin'_eq]; exact (LinearMap.IsIdempotentElem.isProj_range _ idem).trace
+  rw [← P.trace_toLin'_eq, Matrix.toLin'_apply', ← Matrix.finrank_range_mulVecLin]
+  exact (LinearMap.IsIdempotentElem.isProj_range _ idem).trace
 
 private lemma lower (A : Fin m → Mat n n) (h : AdmitsDimension A N) : ∑ i, (A i).rank ≤ N := by
   obtain ⟨V, P, _, hp, _, total, eq⟩ := h

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.ProjectiveScheme
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.ChartAtInfinity
+import Mathlib.RingTheory.MvPolynomial.Tower
 
 /-!
 # The affine chart `Z ≠ 0` of the projective Weierstrass curve

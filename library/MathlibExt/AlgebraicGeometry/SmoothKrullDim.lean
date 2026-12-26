@@ -42,6 +42,7 @@ public import Mathlib.Topology.Maps.Basic
 public import Mathlib.Topology.Defs.Induced
 public import Mathlib.RingTheory.KrullDimension.Polynomial
 public import Mathlib.RingTheory.KrullDimension.Field
+import Mathlib.RingTheory.Smooth.Local
 
 /-!
 # Krull dimension bounds for smooth morphisms

@@ -187,7 +187,6 @@ private lemma card_excess (n : ℕ) : (excess (n + 1)).card = Nat.fib (n + 1) :=
     · rintro ⟨k, ps⟩ ⟨l, qs⟩
       simp
     · simp [Finset.disjoint_left, Finset.mem_image, Prod.exists]
-      grind
   induction n with
   | zero => rfl
   | succ n ih =>

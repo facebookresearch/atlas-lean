@@ -42,7 +42,7 @@ private def booleanMap (a : Bool) : Maps Bool Bool :=
     cases a <;> simp⟩
 
 private def booleanPair : ProjectionPair Bool (Maps Bool Bool) where
-  emb := ⟨booleanMap, ScottContinuous.of_map_sSup fun s _ _ => by
+  emb := ⟨booleanMap, UpperScottContinuous.of_map_sSup fun s _ _ => by
     apply Subtype.ext
     funext b
     rw [maps_sSup_apply, ← Set.image_comp, sSup_image]
@@ -51,12 +51,12 @@ private def booleanPair : ProjectionPair Bool (Maps Bool Bool) where
     · change sSup s ⊓ (⊥ : Bool) = ⨆ a ∈ s, a ⊓ ⊥
       simp only [inf_bot_eq, iSup_bot]
     · simp [sSup_eq_iSup]⟩
-  proj := ⟨fun f => f.1 true, ScottContinuous.of_map_sSup fun s _ _ =>
+  proj := ⟨fun f => f.1 true, UpperScottContinuous.of_map_sSup fun s _ _ =>
     maps_sSup_apply _ _ s true⟩
   retract a := by change a ⊓ true = a; exact inf_top_eq a
   approx f b := by cases b <;> simp [booleanMap]
 
-example : booleanPair.emb.1 true = ⟨id, ScottContinuous.id⟩ := by
+example : booleanPair.emb.1 true = ⟨id, UpperScottContinuous.id⟩ := by
   apply Subtype.ext
   funext b
   exact top_inf_eq b
@@ -81,8 +81,8 @@ example :
               (∀ n a, coord Bool booleanPair n ((incl n).1 a) = a) ∧
               (∀ f y, f.1 y = ⨆ n,
                 (incl n).1 ((coord Bool booleanPair (n + 1) (e.symm f)).1 ((proj n).1 y))) ∧
-              (∀ z, e.symm ⟨fun _ => z, ScottContinuous.const z⟩ = ⨆ n,
-                (incl (n + 1)).1 ⟨fun _ => (proj n).1 z, ScottContinuous.const _⟩) ∧
+              (∀ z, e.symm ⟨fun _ => z, UpperScottContinuous.const z⟩ = ⨆ n,
+                (incl (n + 1)).1 ⟨fun _ => (proj n).1 z, UpperScottContinuous.const _⟩) ∧
               h (toScott ((incl 0).1 false)) ≠ h (toScott ((incl 0).1 true)) := by
   obtain ⟨c, _, _, incl, proj, hc, hr, _, e, _, _, hF, hG, h, _, _⟩ :=
     exists_orderIso_scottContinuous_self_of_projectionPair Bool isContinuousLattice_bool booleanPair
@@ -92,7 +92,7 @@ example :
   · intro f y
     simpa only [e.apply_symm_apply] using hF (e.symm f) y
   · intro z
-    exact hG ⟨fun _ => z, ScottContinuous.const z⟩
+    exact hG ⟨fun _ => z, UpperScottContinuous.const z⟩
   · intro he
     have he' := h.injective he
     have hp := congrArg (fun x => (proj 0).1 (ofScott x)) he'

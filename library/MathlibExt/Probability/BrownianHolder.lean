@@ -135,7 +135,7 @@ theorem IsBrownianReal.ae_holderOnWith {Ω : Type*} [MeasurableSpace Ω] {P : Me
   -- the time-rescaled process on `ℝ`
   set X : ℝ → Ω → ℝ := fun r ω ↦ B (Real.toNNReal (T * r)) ω with hX_def
   have hlaw : ∀ r r' : ℝ, HasLaw (fun ω ↦ X r ω - X r' ω)
-      (gaussianReal 0 (nndist ((Real.toNNReal (T * r) : ℝ≥0) : ℝ)
+      (gaussianReal 0 (nnDist ((Real.toNNReal (T * r) : ℝ≥0) : ℝ)
         ((Real.toNNReal (T * r') : ℝ≥0) : ℝ))) P := fun r r' ↦ hB.hasLaw_sub _ _
   have hcontβ : Continuous fun x : ℝ ↦ |x| ^ β := continuous_abs.rpow_const fun _ ↦ Or.inr hβpos.le
   set m : ℝ := ∫ x : ℝ, |x| ^ β ∂gaussianReal 0 1 with hm_def
@@ -148,15 +148,15 @@ theorem IsBrownianReal.ae_holderOnWith {Ω : Type*} [MeasurableSpace Ω] {P : Me
     intro s t
     have h1 := (hlaw s t).integral_comp (f := fun x : ℝ ↦ |x| ^ β) hcontβ.aestronglyMeasurable
     have h1' : ∫ ω, |X s ω - X t ω| ^ β ∂P =
-        ∫ x : ℝ, |x| ^ β ∂gaussianReal 0 (nndist ((Real.toNNReal (T * s) : ℝ≥0) : ℝ)
+        ∫ x : ℝ, |x| ^ β ∂gaussianReal 0 (nnDist ((Real.toNNReal (T * s) : ℝ≥0) : ℝ)
           ((Real.toNNReal (T * t) : ℝ≥0) : ℝ)) := h1
     rw [h1', integral_abs_rpow_gaussianReal _ hβpos.le, ← hm_def]
-    have hv : ((nndist ((Real.toNNReal (T * s) : ℝ≥0) : ℝ)
+    have hv : ((nnDist ((Real.toNNReal (T * s) : ℝ≥0) : ℝ)
         ((Real.toNNReal (T * t) : ℝ≥0) : ℝ) : ℝ≥0) : ℝ) ≤ T * |s - t| := by
-      rw [coe_nndist, Real.dist_eq, Real.coe_toNNReal', Real.coe_toNNReal']
+      rw [coe_nnDist, Real.dist_eq, Real.coe_toNNReal', Real.coe_toNNReal']
       calc |max (T * s) 0 - max (T * t) 0| ≤ |T * s - T * t| := abs_max_sub_max_le_abs _ _ _
         _ = T * |s - t| := by rw [← mul_sub, abs_mul, abs_of_nonneg (NNReal.coe_nonneg T)]
-    have hpow : ((nndist ((Real.toNNReal (T * s) : ℝ≥0) : ℝ)
+    have hpow : ((nnDist ((Real.toNNReal (T * s) : ℝ≥0) : ℝ)
         ((Real.toNNReal (T * t) : ℝ≥0) : ℝ) : ℝ≥0) : ℝ) ^ (β / 2) ≤
         (T : ℝ) ^ (β / 2) * |s - t| ^ (1 + κ) := by
       rw [show 1 + κ = β / 2 by rw [hκ_def]; ring,

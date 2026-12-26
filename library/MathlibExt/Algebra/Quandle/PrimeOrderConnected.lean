@@ -64,14 +64,14 @@ theorem transitive_closure_act_iff_prime_dvd_card {α : Type*} [Fintype α]
       apply Equiv.Perm.isCycle_of_prime_order''
       · rwa [hcard]
       · omega
-    have hsupport : (g : Perm α).support = Finset.univ := by
-      have hcard_supp : (g : Perm α).support.card = Fintype.card α := by
+    have hsupport : (g : Perm α).supportFinset = Finset.univ := by
+      have hcard_supp : (g : Perm α).supportFinset.card = Fintype.card α := by
         rw [← hcycle.orderOf, hg_perm_ord, hcard]
       exact Finset.eq_univ_of_card _ hcard_supp
     have hne_fixed : ∀ x : α, (g : Perm α) x ≠ x := by
       intro x
-      have : x ∈ (g : Perm α).support := by rw [hsupport]; exact Finset.mem_univ x
-      rwa [Equiv.Perm.mem_support] at this
+      have : x ∈ (g : Perm α).supportFinset := by rw [hsupport]; exact Finset.mem_univ x
+      rwa [Equiv.Perm.mem_supportFinset_iff] at this
     intro x y
     obtain ⟨i, hi⟩ := hcycle.exists_pow_eq (hne_fixed x) (hne_fixed y)
     refine ⟨(g : Perm α) ^ i, ?_, hi⟩

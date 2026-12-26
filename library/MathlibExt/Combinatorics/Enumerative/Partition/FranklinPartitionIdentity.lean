@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+import Mathlib.Data.List.Indexes
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Data.Nat.PadicValNat

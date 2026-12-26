@@ -228,7 +228,7 @@ private lemma exp_odd_mul_pi_I (n : ℤ) (hn : Odd n) :
     Complex.exp ((n : ℂ) * ↑Real.pi * Complex.I) = -1 := by
   have hEq : ((n : ℂ) * ↑Real.pi * Complex.I) = (n : ℂ) * (↑Real.pi * Complex.I) := by
     ring
-  have hInt := Complex.exp_int_mul (↑Real.pi * Complex.I) n
+  have hInt := Complex.exp_intCast_mul n (↑Real.pi * Complex.I)
   rw [hEq, hInt, Complex.exp_pi_mul_I]
   exact hn.neg_one_zpow
 
@@ -477,25 +477,25 @@ private def entry2f (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ)
 
 private lemma fourierCoeff_eq (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ))
     (j : ℤ) :
-    fourierCoeff (⇑(entry2f a ha)) j
+    AddCircle.fourierCoeff (⇑(entry2f a ha)) j
       = 1 / (((↑(entry2w a j) : ℂ)) ^ 2) := by
   have hLift : (⇑(entry2f a ha) : AddCircle Real.pi → ℂ)
       = AddCircle.liftIco Real.pi 0 (entry2h a) := by
     simp only [entry2f, ContinuousMap.coe_mk]
-  rw [hLift, fourierCoeff_liftIco_eq, fourierCoeffOn_eq_integral]
+  rw [hLift, AddCircle.fourierCoeff_liftIco_eq, AddCircle.fourierCoeffOn_eq_integral]
   have hT : ((0 : ℝ) + Real.pi - 0) = Real.pi := by ring
   have hT2 : (0 : ℝ) + Real.pi = Real.pi := zero_add _
   rw [hT, hT2]
   -- integrand equality
   have hpi : (↑Real.pi : ℂ) ≠ 0 := by
     exact_mod_cast Real.pi_ne_zero
-  have hPoint : ∀ x : ℝ, fourier (-j) (↑x : AddCircle Real.pi) • entry2h a x
+  have hPoint : ∀ x : ℝ, AddCircle.fourier (-j) (↑x : AddCircle Real.pi) • entry2h a x
       = (entry2A a + entry2B a * (↑x : ℂ))
         * Complex.exp ((((↑(entry2w a j) : ℂ) * Complex.I) * ↑x)) := by
     intro x
     rw [smul_eq_mul]
     unfold entry2h
-    rw [fourier_coe_apply]
+    rw [AddCircle.fourier_coe_apply]
     have hExpAdd : (Complex.exp (2 * ↑Real.pi * Complex.I * ↑(-j) * ↑x / ↑Real.pi)
           * Complex.exp (↑((a - 1) * x) * Complex.I))
         = Complex.exp ((((↑(entry2w a j) : ℂ) * Complex.I) * ↑x)) := by
@@ -523,7 +523,7 @@ private lemma fourierCoeff_eq (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : �
 
 private lemma summable_fourierCoeff (a : ℝ)
     (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ)) :
-    Summable (fourierCoeff (⇑(entry2f a ha))) := by
+    Summable (AddCircle.fourierCoeff (⇑(entry2f a ha))) := by
   apply Summable.of_nat_of_neg_add_one
   · -- j = n
     have hMaj := summable_absMajorant 2 a (by omega : 2 ≤ 2)
@@ -576,8 +576,8 @@ private lemma summable_fourierCoeff (a : ℝ)
 
 private lemma hasSum_fourier (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ))
     (x : ℝ) (hx : x ∈ Set.Ico (0 : ℝ) Real.pi) :
-    HasSum (fun j : ℤ => fourierCoeff (⇑(entry2f a ha)) j
-      • fourier j (↑x : AddCircle Real.pi)) (entry2h a x) := by
+    HasSum (fun j : ℤ => AddCircle.fourierCoeff (⇑(entry2f a ha)) j
+      • AddCircle.fourier j (↑x : AddCircle Real.pi)) (entry2h a x) := by
   have hSum := has_pointwise_sum_fourier_series_of_summable
     (f := entry2f a ha) (summable_fourierCoeff a ha) (↑x : AddCircle Real.pi)
   have hx' : x ∈ Set.Ico (0 : ℝ) (0 + Real.pi) := by
@@ -595,7 +595,7 @@ private lemma hasSum_fourier (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : �
 private lemma hasSum_mul_exp (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ))
     (x : ℝ) (hx : x ∈ Set.Ico (0 : ℝ) Real.pi) :
     HasSum (fun j : ℤ => Complex.exp (↑((1 - a) * x) * Complex.I)
-      * (fourierCoeff (⇑(entry2f a ha)) j • fourier j (↑x : AddCircle Real.pi)))
+      * (AddCircle.fourierCoeff (⇑(entry2f a ha)) j • AddCircle.fourier j (↑x : AddCircle Real.pi)))
       (entry2A a + entry2B a * ↑x) := by
   have hBase := hasSum_fourier a ha x hx
   have hMul := hBase.mul_left (Complex.exp (↑((1 - a) * x) * Complex.I))
@@ -629,7 +629,7 @@ private lemma hasSum_exp_div (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : �
   have hBase := hasSum_mul_exp a ha x hx
   apply hBase.congr_fun
   intro j
-  rw [smul_eq_mul, fourierCoeff_eq a ha j, fourier_coe_apply]
+  rw [smul_eq_mul, fourierCoeff_eq a ha j, AddCircle.fourier_coe_apply]
   have hpi : (↑Real.pi : ℂ) ≠ 0 := by
     exact_mod_cast Real.pi_ne_zero
   have hExp : (Complex.exp (↑((1 - a) * x) * Complex.I)

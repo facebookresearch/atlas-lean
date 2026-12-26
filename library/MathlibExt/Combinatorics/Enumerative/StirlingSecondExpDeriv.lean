@@ -34,7 +34,7 @@ private theorem deriv_eq_sum (k r v : ℕ) :
     rw [show 1 - Real.exp x = -Real.exp x + 1 by ring, add_pow, sum_mul]
     apply sum_congr rfl
     intro p _
-    rw [Nat.cast_add, add_mul, Real.exp_add, Real.exp_nat_mul x p, neg_pow]
+    rw [Nat.cast_add, add_mul, Real.exp_add, Real.exp_nat_mul p x, neg_pow]
     simp only [one_pow, mul_one]
     ring
   simp_rw [expand]

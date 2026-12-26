@@ -92,7 +92,7 @@ example :
   rw [reducedLaplacian_eq_lapMatrix_submatrix] at h0
   have hdet := congrArg (Int.castRingHom ℝ) h0
   rw [RingHom.map_det_submatrix, hmap] at hdet
-  simp
+  simpa only [map_zero] using hdet
 
 /-- The weighted theorem applies to arbitrary conductances on the triangle. -/
 example (c : Sym2 (Fin 3) → ℝ) :

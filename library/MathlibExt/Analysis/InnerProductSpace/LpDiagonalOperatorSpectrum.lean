@@ -49,8 +49,7 @@ theorem smul_one_sub_diagonalCLM_eq (μ : 𝕜) (a : ι → 𝕜)
         exact ⟨‖μ‖ + C, fun i => (norm_sub_le _ _).trans (add_le_add le_rfl (hC i))⟩) := by
   ext x i
   simp only [sub_apply, smul_apply, one_apply_eq_self, diagonalCLM_apply,
-    lp.coeFn_sub, Pi.sub_apply, lp_smul_apply]
-  rw [sub_mul]
+    Pi.sub_apply, lp_smul_apply, smul_eq_mul, sub_mul]
 
 /-- **Invertibility of a shifted diagonal operator.** Let $\mathbb{K}$ be $\mathbb{R}$ or
 $\mathbb{C}$, let $a : \iota \to \mathbb{K}$ be a bounded family of coefficients, let $D_a$ be the
@@ -147,6 +146,6 @@ theorem spectrum_diagonalCLM (a : ι → 𝕜) (ha : ∃ C, ∀ i, ‖a i‖ ≤
   · intro μ hμ
     by_contra hnot
     exact not_mem_spectrum_of_not_mem_closure_range ha hnot hμ
-  · exact closure_minimal (range_subset_spectrum ha) (spectrum.isClosed _)
+  · exact closure_minimal (range_subset_spectrum ha) (spectrum.isClosed 𝕜 _)
 
 end MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperatorSpectrum

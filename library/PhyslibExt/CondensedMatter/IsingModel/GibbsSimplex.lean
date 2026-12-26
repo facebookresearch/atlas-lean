@@ -157,7 +157,7 @@ lemma meas_spin_glue (n : ℕ) (τ : {x // x ∈ box d n} → Bool) (x : Site d)
 lemma meas_bond_glue (n : ℕ) (τ : {x // x ∈ box d n} → Bool) (e : Sym2 (Site d)) :
     Measurable[outsideSigma (box d n)] (fun η : ConfigSpace (Site d) => bond (glue η τ) e) := by
   induction e using Sym2.inductionOn with
-  | hf x y => simp only [bond_mk]; exact (meas_spin_glue n τ x).mul (meas_spin_glue n τ y)
+  | mk x y => simp only [bond_mk]; exact (meas_spin_glue n τ x).mul (meas_spin_glue n τ y)
 
 lemma meas_fvEnergy (n : ℕ) (B : Finset (Sym2 (Site d))) (h : ℝ)
     (τ : {x // x ∈ box d n} → Bool) :

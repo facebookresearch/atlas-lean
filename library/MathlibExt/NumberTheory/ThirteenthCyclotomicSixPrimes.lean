@@ -66,7 +66,7 @@ private lemma fiber {ζ : K} (hz : IsPrimitiveRoot ζ 13) {p n d : ℕ} [Fact p.
     rw [exponent_eq_one_iff.mpr (IsCyclotomicExtension.Rat.adjoin_singleton_eq_top hz)]
     exact (Fact.out : p.Prime).not_dvd_one
   have min : minpoly ℤ θ=cyclotomic 13 ℤ := by
-    rw [cyclotomic_eq_minpoly hz (by decide),←hz.coe_toInteger,←RingOfIntegers.minpoly_coe]; rfl
+    rw [cyclotomic_eq_minpoly hz (by decide),←hz.coe_toInteger,←RingOfIntegers.minpoly_coe]
   have mem (i) : red p (v i)∈monicFactorsMod θ p := by
     have dvd : red p (v i) ∣ cyclotomic 13 (ZMod p) := prod ▸ dvd_prod_of_mem _ (mem_univ i)
     rw [mem_monicFactorsMod_iff,min,map_cyclotomic_int]

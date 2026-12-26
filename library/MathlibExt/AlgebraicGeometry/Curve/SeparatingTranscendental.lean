@@ -56,7 +56,6 @@ open KaehlerDifferential Algebra IntermediateField
 open _root_.IntermediateField
 open _root_.Algebra
 open _root_.TensorProduct.Algebra
-open _root_.Algebra.TensorProduct.Algebra
 
 namespace AlgebraicCurve
 open _root_.AlgebraicCurve
@@ -95,8 +94,7 @@ end IsCurveOver
 
 end AlgebraicCurve
 
-open IntermediateField _root_.Algebra _root_.TensorProduct.Algebra
-    _root_.Algebra.TensorProduct.Algebra in
+open IntermediateField _root_.Algebra _root_.TensorProduct.Algebra in
 /-- The function field `F` of a curve over a perfect field `K` contains a transcendental `t` such
 that `F / K(t)` is finite and separable. -/
 public theorem _root_.AlgebraicCurve.IsCurveOver.exists_separating_transcendental {K : Type*}

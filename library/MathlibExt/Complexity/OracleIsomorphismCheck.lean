@@ -278,7 +278,7 @@ private theorem run_spec {n : ℕ} (P : Oracle) (a b : Adjacency n) (t : ℕ) :
   | succ t ih =>
     obtain ⟨bound, spec⟩ := ih
     rw [runSearch, recover, ← spec]; cases e : (runSearch P a b t).2 with
-    | none => simpa [Nat.succ_mul] using bound.trans (Nat.le_add_right (t * n) n)
+    | none => simpa [e, Nat.succ_mul] using bound.trans (Nat.le_add_right (t * n) n)
     | some s =>
       by_cases ht : t < n
       · let upd j := s.trans (Equiv.swap (s ⟨t, ht⟩) j)
@@ -287,10 +287,10 @@ private theorem run_spec {n : ℕ} (P : Oracle) (a b : Adjacency n) (t : ℕ) :
         have len : (candidates s ⟨t, ht⟩).length ≤ n :=
           List.length_filter_le .. |>.trans_eq List.length_finRange
         have limit := h.1.trans len
-        simp only [ht, dite_true, next]
+        simp only [e, ht, dite_true, next]
         exact ⟨(Nat.add_le_add bound limit).trans_eq (Nat.succ_mul t n).symm,
           congrArg (Option.map upd) h.2⟩
-      · simp [ht, Nat.succ_mul]; omega
+      · simp [e, ht, Nat.succ_mul] <;> omega
 
 /-- **Search for an isomorphism and count the decision queries used.**
 Return the number of calls actually made and the candidate permutation, if any. At each stage

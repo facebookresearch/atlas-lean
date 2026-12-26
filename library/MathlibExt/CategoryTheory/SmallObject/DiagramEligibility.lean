@@ -13,6 +13,7 @@ module
 public import MathlibExt.CategoryTheory.SmallObject.DiagramSourceSmallness
 public import MathlibExt.CategoryTheory.SmallObject.AdjointFamilyCells
 public import Mathlib.CategoryTheory.EssentiallySmall
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Products
 
 @[expose] public section
 

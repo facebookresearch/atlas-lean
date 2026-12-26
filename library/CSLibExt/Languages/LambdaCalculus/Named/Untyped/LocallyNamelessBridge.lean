@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Cslib.Languages.LambdaCalculus.Named.Untyped.Properties
+public import Cslib.Languages.LambdaCalculus.Named.Untyped.AlphaEquiv
 public import Cslib.Languages.LambdaCalculus.LocallyNameless.Untyped.Properties
 
 /-!
@@ -107,8 +107,8 @@ theorem toLocallyNameless_rename {Var : Type u} [DecidableEq Var] {x y : Var} {m
     have hym : y ∉ m.vars := fun h => hy (by simp [h])
     have hyz : y ≠ z := fun h => hy (by simp [h])
     have hyfv : y ∉ (toLocallyNameless m).fv := by
-      rw [fv_toLocallyNameless, Term.vars_either_fv_or_bv] at *
-      exact fun h => hym (Finset.mem_union_left _ h)
+      rw [fv_toLocallyNameless]
+      exact fun h => hym (by rw [Term.vars_eq_fv_union_bv]; exact Finset.mem_union_left _ h)
     simp only [Term.rename, toLocallyNameless, LocallyNameless.Untyped.Term.subst_abs, ih hym]
     by_cases h : z = x
     · subst h
@@ -127,7 +127,7 @@ theorem toLocallyNameless_lc {Var : Type u} [DecidableEq Var] (m : Term Var) :
     (toLocallyNameless m).LC := by
   have lc_of_lcAt : ∀ t : LocallyNameless.Untyped.Term Var, t.LcAt 0 → t.LC := by
     intro t
-    induction t using LocallyNameless.Untyped.Term.ind_on_depth with
+    induction t using LocallyNameless.Untyped.Term.strong_ind_on_depth with
     | bvar i => simp
     | fvar x => exact fun _ => .fvar x
     | app M N ihM ihN =>
@@ -159,10 +159,10 @@ theorem toLocallyNameless_eq_of_alphaEquiv {Var : Type u} [DecidableEq Var] {m n
     have hy2 : y ∉ m2.vars := fun h => hy (by simp [h])
     have hf1 : y ∉ (toLocallyNameless m1).fv := by
       rw [fv_toLocallyNameless]
-      exact fun h => hy1 (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+      exact fun h => hy1 (by rw [Term.vars_eq_fv_union_bv]; exact Finset.mem_union_left _ h)
     have hf2 : y ∉ (toLocallyNameless m2).fv := by
       rw [fv_toLocallyNameless]
-      exact fun h => hy2 (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+      exact fun h => hy2 (by rw [Term.vars_eq_fv_union_bv]; exact Finset.mem_union_left _ h)
     rw [toLocallyNameless_rename hy1, toLocallyNameless_rename hy2] at ih
     have hc := congrArg (LocallyNameless.Untyped.Term.closeRec 0 y) ih
     rw [closeRec_subst_fvar_self hf1, closeRec_subst_fvar_self hf2] at hc

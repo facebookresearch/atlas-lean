@@ -38,7 +38,10 @@ theorem four_point_regularity {n : ℕ} (f : BoolCube n → ℝ) {ε : ℝ} (hε
   have eq : excess = ∑ S ∈ A, a S ^ 4 := by
     dsimp only [excess]; rw [expect_four_mul_eq_sum_boolFourierCoeff_fourth,
       expect_eq_boolFourierCoeff_empty, ← sum_erase_add _ _ (mem_univ ∅),add_sub_cancel_right]
-    congr 1; ext S; simp [A,nonempty_iff_ne_empty]
+    congr 1
+    ext S
+    simp only [A, Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, and_true,
+      true_and, Finset.ne_empty_iff_nonempty]
   rw [eq]; constructor
   · intro h; rw [boolVariance_eq_sum_sq,mul_sum]
     apply sum_le_sum; intro S hS

@@ -18,6 +18,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.Composition
+import Mathlib.Data.List.Flatten
 
 /-!
 # d-COLLAPSIBILITY belongs to NP

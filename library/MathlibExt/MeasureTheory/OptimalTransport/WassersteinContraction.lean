@@ -247,12 +247,12 @@ theorem exists_fixedPoint_of_wasserstein_contraction [Nonempty X] {p : ℝ} (hp 
   have hmomlim : Tendsto (fun k => ∫⁻ x, edist x₀ x ^ p ∂((u ∘ φ) k : Measure X)) atTop
       (𝓝 (∫⁻ x, edist x₀ x ^ p ∂(μ₀ : Measure X))) := by
     let f : BoundedContinuousFunction X ℝ≥0 := BoundedContinuousFunction.mkOfCompact
-      ⟨fun x => nndist x₀ x ^ p,
-        (NNReal.continuous_rpow_const hp0.le).comp (continuous_const.nndist continuous_id)⟩
+      ⟨fun x => nnDist x₀ x ^ p,
+        (NNReal.continuous_rpow_const hp0.le).comp (continuous_const.nnDist continuous_id)⟩
     have hf : ∀ x, ((f x : ℝ≥0) : ℝ≥0∞) = edist x₀ x ^ p := by
       intro x
-      change ((nndist x₀ x ^ p : ℝ≥0) : ℝ≥0∞) = edist x₀ x ^ p
-      rw [ENNReal.coe_rpow_of_nonneg _ hp0.le, edist_nndist]
+      change ((nnDist x₀ x ^ p : ℝ≥0) : ℝ≥0∞) = edist x₀ x ^ p
+      rw [ENNReal.coe_rpow_of_nonneg _ hp0.le, eDist_nnDist]
     have h := (ProbabilityMeasure.tendsto_iff_forall_lintegral_tendsto.mp hlim) f
     simpa only [hf] using h
   have hW : Tendsto (fun k => wasserstein p (u (φ k)) μ₀) atTop (𝓝 0) :=

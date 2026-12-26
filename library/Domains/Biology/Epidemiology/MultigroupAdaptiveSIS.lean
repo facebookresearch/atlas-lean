@@ -942,7 +942,7 @@ private theorem spectralRadius_ne_top' (M : Matrix ι ι ℂ) : spectralRadius �
   classical
   let _ : NormedRing (Matrix ι ι ℂ) := Matrix.linftyOpNormedRing
   let _ : NormedAlgebra ℂ (Matrix ι ι ℂ) := Matrix.linftyOpNormedAlgebra
-  exact ne_top_of_le_ne_top ENNReal.coe_ne_top (spectralRadius_le_nnNorm M)
+  exact ne_top_of_le_ne_top eNorm_ne_top (spectralRadius_le_eNorm ℂ M)
 
 /-- An eigenvalue of a complex matrix has an eigenvector. -/
 private theorem exists_eigenvector {M : Matrix ι ι ℂ} {μ : ℂ} (hμ : μ ∈ spectrum ℂ M) :
@@ -981,7 +981,8 @@ private theorem exists_left_superEigenvector (hR : 1 < p.R0) :
     refine iSup₂_le fun k hk => ?_
     rw [quasispectrum_eq_spectrum_union_zero, Set.mem_union, Set.mem_singleton_iff] at hk
     rcases hk with hk | rfl
-    · exact_mod_cast hno k hk
+    · rw [eNorm_eq_nnNorm]
+      exact_mod_cast hno k hk
     · simp
   obtain ⟨x, hx0, hx⟩ := exists_eigenvector hν
   refine ⟨‖ν‖, fun k => ‖x k‖, hν1, fun k => norm_nonneg _, ?_, fun k => ?_⟩

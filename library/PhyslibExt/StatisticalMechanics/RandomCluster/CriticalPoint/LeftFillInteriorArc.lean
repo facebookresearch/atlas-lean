@@ -1159,7 +1159,7 @@ private lemma crr_whb_reachable_of_walk {n : Int} {u v : Site 2}
   refine ⟨p.transfer _ ?_⟩
   intro e he
   induction e with
-  | h x y =>
+  | mk x y =>
     exact hL x y (p.adj_of_mem_edges he) (hsupp x (p.fst_mem_support_of_mem_edges he))
       (hsupp y (p.snd_mem_support_of_mem_edges he))
 

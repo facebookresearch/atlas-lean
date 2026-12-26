@@ -125,11 +125,14 @@ def totalPower (W : PointedSpaces (k := k)) (i n : ℕ) (R : Type 1) [CommRing R
     (hRep : Function.Bijective (Rep.map X (2 * (i : ℤ)) (i : ℤ) (ModuleCat.of ℤ R)))
     (u : ReducedCohomology B F X (2 * (i : ℤ)) (i : ℤ) (ModuleCat.of ℤ R)) :
     ReducedCohomology B F (smash X W) (2 * ((n * i : ℕ) : ℤ)) ((n * i : ℕ) : ℤ)
-      (ModuleCat.of ℤ R) :=
-  Rep.map (smash X W) (2 * ((n * i : ℕ) : ℤ)) ((n * i : ℕ) : ℤ) (ModuleCat.of ℤ R)
-    ((localizedSmashRight A W hSmash).map
-      ((Equiv.ofBijective (Rep.map X (2 * (i : ℤ)) (i : ℤ) (ModuleCat.of ℤ R)) hRep).symm u) ≫
-        tatePowerMorphism A N B I Q V₀ W i n R hSmash hV f)
+      (ModuleCat.of ℤ R) := by
+  let e : motivicQ A ⋙ localizedSmashRight A W hSmash ≅ smashRightFunctor W ⋙ motivicQ A :=
+    eqToIso (Localization.Construction.fac (smashRightFunctor W ⋙ motivicQ A) hSmash)
+  let a := (Equiv.ofBijective
+    (Rep.map X (2 * (i : ℤ)) (i : ℤ) (ModuleCat.of ℤ R)) hRep).symm u
+  exact Rep.map (smash X W) (2 * ((n * i : ℕ) : ℤ)) ((n * i : ℕ) : ℤ) (ModuleCat.of ℤ R)
+    ((e.app X).inv ≫ (localizedSmashRight A W hSmash).map a ≫ (e.app _).hom ≫
+      tatePowerMorphism A N B I Q V₀ W i n R hSmash hV f)
 
 variable {J₀ : TorusConcatenation A}
   {M₀ : SingularCycleProduct (S := S₀) N T J₀} {Z₀ : EilenbergZilberModel N}

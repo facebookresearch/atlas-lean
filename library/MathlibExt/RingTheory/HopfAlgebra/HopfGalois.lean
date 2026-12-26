@@ -166,7 +166,7 @@ private theorem T_mem_hopfKer (φ : Module.Dual R B)
   let a₂ : (i : _) → Coalgebra.Repr R (𝓡.right i) (_ × _) := fun i => ℛ R (𝓡.right i)
   let ψ : A ⊗[R] A →ₗ[R] B := (TensorProduct.rid R B).toLinearMap
     ∘ₗ TensorProduct.map (π : A →ₐc[R] B).toLinearMap (φ ∘ₗ (π : A →ₐc[R] B).toLinearMap)
-  have hψ : ∀ y z : A, ψ (y ⊗ₜ[R] z) = φ (π z) • π y := by intro y z; simp [ψ]; rfl
+  have hψ : ∀ y z : A, ψ (y ⊗ₜ[R] z) = φ (π z) • π y := by intro y z; simp [ψ]
   have key := congr((ψ.lTensor A) $(sum_tmul_tmul_eq 𝓡 a₁ a₂))
   simp only [map_sum, LinearMap.lTensor_tmul, hψ] at key
   have lhs : coaction π (T π φ a)

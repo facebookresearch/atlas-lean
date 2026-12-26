@@ -43,7 +43,7 @@ private def testWeight (e : Sym2 (Fin 3)) : ℝ :=
 private theorem testWeight_pos : ∀ e ∈ testTree.edgeSet, 0 < testWeight e := by
   intro e he
   induction e using Sym2.ind with
-  | h x y =>
+  | mk x y =>
     rw [mem_edgeSet, starGraph_adj] at he
     fin_cases x <;> fin_cases y <;> simp_all [testWeight]
 

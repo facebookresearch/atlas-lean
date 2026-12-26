@@ -461,7 +461,7 @@ private theorem eq_zero_of_forall_pos_dotProduct {a : N.complexes → ℝ}
   · intro c _ hc
     have hne : Finsupp.equivFunOnFinite.symm c.1 ≠ Finsupp.equivFunOnFinite.symm c₀.1 :=
       fun he => hc (Subtype.ext (Finsupp.equivFunOnFinite.symm.injective he))
-    simp [MvPolynomial.coeff_monomial, hne]
+    simp [MvPolynomial.coeff_monomial, Ne.symm hne]
   · simp
 
 /-- The pairing identity at every positive state forces membership in `Γ_ij(κ)`. -/

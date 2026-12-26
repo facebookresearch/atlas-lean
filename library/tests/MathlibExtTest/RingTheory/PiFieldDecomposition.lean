@@ -37,5 +37,5 @@ example : ∃ _ : Unit ≃ Fin 1, ∀ _i : Unit, Nonempty (ℚ ≃ₐ[ℚ] ℚ) 
       right_inv := fun g => by ext x; fin_cases x; rfl
       map_mul' := fun _ _ => rfl
       map_add' := fun _ _ => rfl
-      commutes' := fun _ => rfl }
+      map_smul' := fun _ _ => rfl }
   simpa using exists_indexEquiv_algEquiv e

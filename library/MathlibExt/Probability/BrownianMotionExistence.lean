@@ -66,8 +66,8 @@ theorem IsPreBrownianReal.isKolmogorovProcess {Ω : Type*} {mΩ : MeasurableSpac
   refine IsKolmogorovProcess.mk_of_secondCountableTopology hm (fun s t => ?_) (by norm_num)
     (by norm_num)
   have hlaw := hB.hasLaw_sub s t
-  have hint : Integrable (fun x : ℝ => x ^ 4) (gaussianReal 0 (nndist s.1 t.1)) := by
-    have h := (memLp_id_gaussianReal (μ := 0) (v := nndist s.1 t.1) 4).integrable_norm_pow
+  have hint : Integrable (fun x : ℝ => x ^ 4) (gaussianReal 0 (nnDist s.1 t.1)) := by
+    have h := (memLp_id_gaussianReal (μ := 0) (v := nnDist s.1 t.1) 4).integrable_norm_pow
       (by norm_num)
     refine h.congr (ae_of_all _ fun x => ?_)
     simp only [id_eq, Real.norm_eq_abs]
@@ -80,7 +80,7 @@ theorem IsPreBrownianReal.isKolmogorovProcess {Ω : Type*} {mΩ : MeasurableSpac
       abs_of_nonneg (by positivity)]
   simp_rw [h1]
   have h2 : ∫⁻ ω, ENNReal.ofReal ((B s ω - B t ω) ^ 4) ∂P =
-      ∫⁻ x, ENNReal.ofReal (x ^ 4) ∂(gaussianReal 0 (nndist s.1 t.1)) := by
+      ∫⁻ x, ENNReal.ofReal (x ^ 4) ∂(gaussianReal 0 (nnDist s.1 t.1)) := by
     rw [← hlaw.lintegral_comp (f := fun x : ℝ => ENNReal.ofReal (x ^ 4)) (by fun_prop)]
     rfl
   rw [h2, ← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun x => by positivity),
@@ -90,7 +90,7 @@ theorem IsPreBrownianReal.isKolmogorovProcess {Ω : Type*} {mΩ : MeasurableSpac
     ← ENNReal.ofReal_mul (by norm_num)]
   apply le_of_eq
   congr 1
-  rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, coe_nndist, Real.dist_eq,
+  rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, coe_nnDist, Real.dist_eq,
     NNReal.dist_eq, sq_abs, sq_abs]
   rfl
 

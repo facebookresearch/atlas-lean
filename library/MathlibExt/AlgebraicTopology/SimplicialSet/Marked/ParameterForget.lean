@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingZeroUnit
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingZeroUnit
 
 /-!
 # Forgetting maximal parameter marking on the original mapping complex
@@ -16,6 +18,8 @@ The map forgets only the extra parameter-edge condition, retaining the
 whole original prism. It is degreewise injective and is onto in degree
 zero, since every edge of the original zero parameter is degenerate.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

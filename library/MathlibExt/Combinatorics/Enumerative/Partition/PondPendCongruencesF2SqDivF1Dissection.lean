@@ -155,7 +155,7 @@ public theorem f2_sq_div_f1_dissection :
   have hLR : L = R := by
     apply sub_eq_zero.mp
     ext n
-    have h := UpperHalfPlane.qExpansion_coeff_unique (0 : C(UpperHalfPlane, ℂ)) one_pos
+    have h := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : C(UpperHalfPlane, ℂ))) one_pos
       (by simpa only [ContinuousMap.coe_zero] using hcusp)
       (by simpa only [smul_eq_mul, ContinuousMap.zero_apply] using hz) n
     simpa only [ContinuousMap.coe_zero, UpperHalfPlane.qExpansion_zero, map_zero] using h

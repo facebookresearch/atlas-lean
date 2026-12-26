@@ -247,9 +247,9 @@ public theorem _root_.ProbabilityTheory.IsBrownianReal.pinnedUnitBridge_transiti
   rw [time_change W t, time_change W s] at hN
   have hnoise : HasLaw D (gaussianReal 0 v) P := by
     have hl := gaussianReal_const_mul hN a
-    have hvar : NNReal.mk (a ^ 2) (sq_nonneg a) * nndist (psi t).val (psi s).val = v := by
+    have hvar : NNReal.mk (a ^ 2) (sq_nonneg a) * nnDist (psi t).val (psi s).val = v := by
       apply NNReal.eq
-      simp only [NNReal.coe_mul, NNReal.coe_mk, coe_nndist, Real.dist_eq]
+      simp only [NNReal.coe_mul, NNReal.coe_mk, coe_nnDist, Real.dist_eq]
       rw [abs_of_nonneg (sub_nonneg.mpr (show (psi s).val ≤ (psi t).val from psi_mono hst))]
       change a ^ 2 * ((psi t : ℝ) - (psi s : ℝ)) = (v : ℝ)
       rw [coe_psi, coe_psi]

@@ -132,7 +132,7 @@ theorem coe_residualActRingEquiv [IsDomain M] (N : Subgroup G) [N.Normal] (g : G
 def residualAct [IsDomain M] (N : Subgroup G) [N.Normal] :
     G →* ((FixedPoints.intermediateField N : IntermediateField K (FractionRing M)) ≃ₐ[K]
       (FixedPoints.intermediateField N : IntermediateField K (FractionRing M))) where
-  toFun g := AlgEquiv.ofRingEquiv (f := residualActRingEquiv K G M N g) (fun c =>
+  toFun g := AlgEquiv.ofCommutes (residualActRingEquiv K G M N g) (fun c =>
     Subtype.ext (by
       rw [coe_residualActRingEquiv]
       exact smul_algebraMap g c))
@@ -448,7 +448,7 @@ def conjTransport [IsDomain M] (g : G) (Δ Δ' : Subgroup G)
     (h : ∀ d : G, d ∈ Δ' ↔ g⁻¹ * d * g ∈ Δ) :
     (FixedPoints.intermediateField Δ : IntermediateField K (FractionRing M)) ≃ₐ[K]
       (FixedPoints.intermediateField Δ' : IntermediateField K (FractionRing M)) :=
-  AlgEquiv.ofRingEquiv (f := conjTransportRingEquiv K G M g Δ Δ' h) (fun c => Subtype.ext (by
+  AlgEquiv.ofCommutes (conjTransportRingEquiv K G M g Δ Δ' h) (fun c => Subtype.ext (by
     rw [coe_conjTransportRingEquiv]
     exact smul_algebraMap g c))
 

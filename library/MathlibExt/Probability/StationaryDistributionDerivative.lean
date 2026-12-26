@@ -157,7 +157,7 @@ theorem exists_sub_mulVec_eq [DecidableEq S] {P : Matrix S S ℝ} (hP : P ∈ ro
     have h1 : Aᵀ.rank = A.rank := rank_transpose A
     have h2 := Aᵀ.mulVecLin.finrank_range_add_finrank_ker
     rw [hker, finrank_span_singleton hκ0, Module.finrank_fintype_fun_eq_card] at h2
-    unfold Matrix.rank at h1
+    rw [Matrix.finrank_range_mulVecLin] at h2 ⊢
     omega
   have hrankφ : finrank ℝ (LinearMap.ker φ) = Fintype.card S - 1 := by
     have h2 := φ.finrank_range_add_finrank_ker

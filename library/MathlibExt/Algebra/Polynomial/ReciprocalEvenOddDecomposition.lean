@@ -115,7 +115,7 @@ private theorem existsUnique_evenOdd_reciprocal_aux (h : ℤ[X]) (k : ℕ)
     · exact hlarge i (lt_of_not_ge hib)
   let ho : ℤ[X] := ∑ i ∈ Finset.range (k - l + 1), monomial i (h.coeff (l + 2 * i))
   have hco (i : ℕ) : ho.coeff i = h.coeff (l + 2 * i) := by
-    simp only [ho, finsetSum_coeff, coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq',
+    simp only [ho, finsetSum_coeff, coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq,
       Finset.mem_range]
     split_ifs with hi
     · rfl

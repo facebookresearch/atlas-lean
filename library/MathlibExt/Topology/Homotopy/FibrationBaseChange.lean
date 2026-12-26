@@ -81,8 +81,8 @@ def trans (e : FiberHomotopyEquiv p q) (d : FiberHomotopyEquiv q r) : FiberHomot
     sandwich d.symm e.right⟩
 
 def ofHomeomorph (h : X ≃ₜ Y) (e : ∀ x, q (h x) = p x) : FiberHomotopyEquiv p q where
-  forward := h
-  backward := h.symm
+  forward := h.toContinuousMap
+  backward := h.symm.toContinuousMap
   forward_over := e
   backward_over y := (e (h.symm y)).symm.trans (congrArg q (h.apply_symm_apply y))
   left := by

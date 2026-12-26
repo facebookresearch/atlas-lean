@@ -239,7 +239,7 @@ private theorem sym_range_split (r w : ℕ) :
         omega
       have he : t.map (· + 1) = s := by
         rw [Sym.map_map]
-        apply (Sym.map_congr (g := id) ?_).trans (Sym.map_id _)
+        apply (Sym.map_congr (g := id) rfl ?_).trans (Sym.map_id _)
         intro a ha
         have ha0 : a ≠ 0 := fun e => h0 (e ▸ ha)
         dsimp [Function.comp_def]

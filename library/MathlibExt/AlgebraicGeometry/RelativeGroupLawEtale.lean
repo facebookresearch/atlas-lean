@@ -425,14 +425,14 @@ private theorem trivLift_apply (x : B) : trivLift ε₀ x = algebraMap R R' (ε�
 
 private theorem mem_ker_of_mem_augIdeal (kR : B →ₐ[R] R')
     (hk : ∀ x, φ (kR x) = φ (trivLift ε₀ x))
-    {a : B} (ha : a ∈ RingHom.ker ε₀) : kR a ∈ RingHom.ker φ := by
+    {a : B} (ha : a ∈ RingHom.ker ε₀.toRingHom) : kR a ∈ RingHom.ker φ := by
   rw [RingHom.mem_ker, hk a, trivLift_apply]
-  rw [RingHom.mem_ker] at ha
+  change ε₀ a = 0 at ha
   rw [ha, map_zero, map_zero]
 
 private theorem eq_zero_of_mem_sq (hkerφ : RingHom.ker φ ^ 2 = ⊥)
     (kR : B →ₐ[R] R') (hk : ∀ x, φ (kR x) = φ (trivLift ε₀ x))
-    {a : B} (ha : a ∈ (RingHom.ker ε₀) ^ 2) : kR a = 0 := by
+    {a : B} (ha : a ∈ (RingHom.ker ε₀.toRingHom) ^ 2) : kR a = 0 := by
   rw [pow_two] at ha
   refine Submodule.mul_induction_on ha (fun x hx y hy => ?_) (fun x y hx hy => ?_)
   · have : kR x * kR y ∈ RingHom.ker φ ^ 2 := by
@@ -444,7 +444,7 @@ private theorem eq_zero_of_mem_sq (hkerφ : RingHom.ker φ ^ 2 = ⊥)
   · rw [map_add, hx, hy, add_zero]
 
 private theorem sub_algebraMap_mem_augIdeal (x : B) :
-    x - algebraMap R B (ε₀ x) ∈ RingHom.ker ε₀ := by
+    x - algebraMap R B (ε₀ x) ∈ RingHom.ker ε₀.toRingHom := by
   simp [RingHom.mem_ker, map_sub, AlgHom.commutes]
 
 end RingTheory
@@ -458,8 +458,8 @@ private abbrev tensorPair (p q : B →ₐ[R] C) : (B ⊗[R] B) →ₐ[R] C :=
   Algebra.TensorProduct.lift p q (fun _ _ => mul_comm _ _)
 
 private theorem fourTerm_tensorPair (ε₀ : B →ₐ[R] R) {J : Ideal C} (hJ2 : J ^ 2 = ⊥)
-    (p q : B →ₐ[R] C) (hp : ∀ a ∈ RingHom.ker ε₀, p a ∈ J)
-    (hq : ∀ a ∈ RingHom.ker ε₀, q a ∈ J) (z : B ⊗[R] B) :
+    (p q : B →ₐ[R] C) (hp : ∀ a ∈ RingHom.ker ε₀.toRingHom, p a ∈ J)
+    (hq : ∀ a ∈ RingHom.ker ε₀.toRingHom, q a ∈ J) (z : B ⊗[R] B) :
     tensorPair p q z - tensorPair p (trivLift ε₀) z
       - tensorPair (trivLift ε₀) q z
       + tensorPair (trivLift ε₀) (trivLift ε₀) z = 0 := by

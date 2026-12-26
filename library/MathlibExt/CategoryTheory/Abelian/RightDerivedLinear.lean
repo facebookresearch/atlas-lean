@@ -116,7 +116,6 @@ private theorem injectiveResolutions_linear [EnoughInjectives D] :
     ext
     simp only [CochainComplex.single₀_map_f_zero, CochainComplex.single₀_obj_zero,
       HomologicalComplex.smul_f_apply, HomologicalComplex.id_f]
-    rfl
   dsimp only [injectiveResolutions]
   change Q.map (InjectiveResolution.desc (a • 𝟙 X) I I) = a • 𝟙 (Q.obj I.cocomplex)
   refine (quotient_map_desc_eq _ _ _ (a • 𝟙 I.cocomplex) ?_).trans ?_

@@ -76,9 +76,9 @@ private theorem expectedPayoff_update_single_eq_of_forall_update_eq (f : (∀ j,
     congr 1
     exact propext ⟨fun h => by rw [← h, Equiv.swap_apply_left],
       fun h => by
-        have h' := Equiv.swap_apply_eq_iff.mp h.symm
+        have h' := Equiv.swap_apply_eq_iff.mp h
         rw [Equiv.swap_apply_right] at h'
-        exact h'.symm⟩
+        exact h'⟩
   · simp only [Function.update_of_ne hj]
 
 /-- If `f` ignores the strategy of player `i`, its expectation does not depend on the mixed

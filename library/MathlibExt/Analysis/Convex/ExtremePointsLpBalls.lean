@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Analysis.Convex.Segment
+import Mathlib.Analysis.Normed.Module.Ray
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum

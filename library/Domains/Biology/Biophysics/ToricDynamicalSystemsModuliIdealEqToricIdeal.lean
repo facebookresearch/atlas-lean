@@ -105,7 +105,7 @@ polynomials in the variables `K_i` alone that lie in the toric steady state idea
 source writes `M_G = T_G ∩ ℚ[κ]`, reading `K_i` as the tree polynomial `K_i(κ)`; as
 `ℚ[c, K] ∩ ℚ[κ] = ℚ[K]`, this is the same ideal. -/
 noncomputable def moduliIdeal [Fintype Sp] : Ideal (MvPolynomial V ℚ) :=
-  G.toricSteadyStateIdeal.comap (rename Sum.inr)
+  G.toricSteadyStateIdeal.comap (rename Sum.inr).toRingHom
 
 end MassActionGraph
 
@@ -192,7 +192,7 @@ private theorem Phi_gen_eq_zero (G : MassActionGraph V Sp) {i j : V}
 
 /-- The binomial ideal lies in the kernel of `Φ`. -/
 private theorem binomialIdeal_le_ker (G : MassActionGraph V Sp) :
-    G.binomialIdeal ≤ RingHom.ker (Phi G) := by
+    G.binomialIdeal ≤ RingHom.ker (Phi G).toRingHom := by
   unfold MassActionGraph.binomialIdeal
   rw [Ideal.span_le]
   rintro _ ⟨i, j, h, rfl⟩
@@ -213,7 +213,7 @@ private theorem Phi_prod_ne_zero (G : MassActionGraph V Sp) :
 /-- Each saturation stage lies in the kernel of `Φ`. -/
 private theorem colon_le_ker (G : MassActionGraph V Sp) (N : ℕ) :
     G.binomialIdeal.colon {(∏ s, MvPolynomial.X (Sum.inl s : Sp ⊕ V)) ^ N} ≤
-      RingHom.ker (Phi G) := by
+      RingHom.ker (Phi G).toRingHom := by
   intro r hr
   rw [Submodule.mem_colon_singleton, smul_eq_mul] at hr
   have hmem := binomialIdeal_le_ker G hr
@@ -227,7 +227,7 @@ private theorem colon_le_ker (G : MassActionGraph V Sp) (N : ℕ) :
 
 /-- The toric steady state ideal lies in the kernel of `Φ`. -/
 private theorem steady_le_ker (G : MassActionGraph V Sp) :
-    G.toricSteadyStateIdeal ≤ RingHom.ker (Phi G) := by
+    G.toricSteadyStateIdeal ≤ RingHom.ker (Phi G).toRingHom := by
   unfold MassActionGraph.toricSteadyStateIdeal
   exact iSup_le (colon_le_ker G)
 

@@ -15,6 +15,7 @@ import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import Mathlib.Algebra.Order.Field.Basic
 
 /-! # Tests for `MathlibExt.NumberTheory.ErdosGrahamCovering` -/
 

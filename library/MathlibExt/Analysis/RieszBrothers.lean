@@ -66,9 +66,9 @@ open scoped ENNReal NNReal Topology
 
 namespace MathlibExt.Analysis.RieszBrothersWanted.Analysis
 
-private noncomputable def circlePoint (x : UnitAddCircle) : ℂ := fourier 1 x
+private noncomputable def circlePoint (x : UnitAddCircle) : ℂ := AddCircle.fourier 1 x
 
-private lemma continuous_circlePoint : Continuous circlePoint := (fourier 1).continuous
+private lemma continuous_circlePoint : Continuous circlePoint := (AddCircle.fourier 1).continuous
 
 private lemma circlePoint_norm (x : UnitAddCircle) : ‖circlePoint x‖ = 1 :=
   Circle.norm_coe _
@@ -76,7 +76,7 @@ private lemma circlePoint_norm (x : UnitAddCircle) : ‖circlePoint x‖ = 1 :=
 private lemma circlePoint_injective : Function.Injective circlePoint := by
   intro x y h
   refine AddCircle.injective_toCircle one_ne_zero (Subtype.ext ?_)
-  simpa only [circlePoint, fourier_one] using h
+  simpa only [circlePoint, AddCircle.fourier_one] using h
 
 private noncomputable def circleMeasure : Measure ℂ :=
   AddCircle.haarAddCircle.map circlePoint
@@ -91,7 +91,7 @@ private lemma ae_circleMeasure_norm : ∀ᵐ z ∂circleMeasure, ‖z‖ = 1 :=
 
 private lemma circleMap_mul (x : ℝ) :
     circleMap (0 : ℂ) 1 (2 * Real.pi * x) = circlePoint x := by
-  rw [circlePoint, fourier_coe_apply, circleMap]
+  rw [circlePoint, AddCircle.fourier_coe_apply, circleMap]
   simp only [Int.cast_one, ofReal_one, mul_one, one_mul, div_one, ofReal_mul,
     ofReal_ofNat, zero_add]
   congr 1
@@ -160,11 +160,11 @@ private lemma complexVariation_finite {X : Type*} [MeasurableSpace X] (μ : Comp
   exact ⟨(h univ).trans_lt (measure_lt_top _ _)⟩
 
 private lemma circlePoint_pow (n : ℕ) (x : UnitAddCircle) :
-    circlePoint x ^ n = fourier n x := by
+    circlePoint x ^ n = AddCircle.fourier n x := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, ih, Nat.cast_succ, fourier_add, circlePoint]
+    rw [pow_succ, ih, Nat.cast_succ, AddCircle.fourier_add, circlePoint]
 
 private lemma vectorIntegral_const_mul {X : Type*} [MeasurableSpace X] (μ : ComplexMeasure X)
     (c : ℂ) (f : X → ℂ) :
@@ -178,7 +178,7 @@ private lemma vectorIntegral_const_mul {X : Type*} [MeasurableSpace X] (μ : Com
 
 private lemma integral_eq_origin (μ : ComplexMeasure UnitAddCircle)
     (hμ : ∀ n : ℕ, 1 ≤ n →
-      ∫ᵛ x, fourier n x ∂[ContinuousLinearMap.mul ℝ ℂ; μ] = 0)
+      ∫ᵛ x, AddCircle.fourier n x ∂[ContinuousLinearMap.mul ℝ ℂ; μ] = 0)
     [IsFiniteMeasure μ.variation] {F : ℂ → ℂ} {R : ℝ≥0} (hR : 1 < R)
     (hF : DifferentiableOn ℂ F (closedBall 0 R)) :
     ∫ᵛ x, F (circlePoint x) ∂[ContinuousLinearMap.mul ℝ ℂ; μ] = F 0 * μ univ := by
@@ -191,26 +191,27 @@ private lemma integral_eq_origin (μ : ComplexMeasure UnitAddCircle)
   have hsummable : Summable fun n ↦ ‖p n‖ := by
     have hrad : (↑(1 : ℝ≥0) : ℝ≥0∞) < (↑R : ℝ≥0∞) := ENNReal.coe_lt_coe.mpr hR
     simpa using p.summable_norm_mul_pow (hrad.trans_le hp.r_le)
-  have hbound (n : ℕ) (x : UnitAddCircle) : ‖a n * fourier n x‖ ≤ ‖p n‖ := by
+  have hbound (n : ℕ) (x : UnitAddCircle) : ‖a n * AddCircle.fourier n x‖ ≤ ‖p n‖ := by
     rw [← circlePoint_pow, mul_comm, ← hterm]
     simpa only [circlePoint_norm, Finset.prod_const, one_pow, mul_one] using
       (p n).le_opNorm (fun _ ↦ circlePoint x)
-  have hpoint (x : UnitAddCircle) : HasSum (fun n ↦ a n * fourier n x) (F (circlePoint x)) := by
+  have hpoint (x : UnitAddCircle) :
+      HasSum (fun n ↦ a n * AddCircle.fourier n x) (F (circlePoint x)) := by
     have hmem : circlePoint x ∈ eball (0 : ℂ) R := by
       rw [Metric.eball_coe, mem_ball_zero_iff, circlePoint_norm]
       exact_mod_cast hR
     simpa [hterm, circlePoint_pow, mul_comm] using hp.hasSum_sub hmem
   have hsum : HasSum (fun n : ℕ ↦
-      ∫ᵛ x, a n * fourier n x ∂[ContinuousLinearMap.mul ℝ ℂ; μ])
+      ∫ᵛ x, a n * AddCircle.fourier n x ∂[ContinuousLinearMap.mul ℝ ℂ; μ])
       (∫ᵛ x, F (circlePoint x) ∂[ContinuousLinearMap.mul ℝ ℂ; μ]) :=
     VectorMeasure.hasSum_integral_of_dominated_convergence
     (B := ContinuousLinearMap.mul ℝ ℂ) (μ := μ)
     (fun n _ ↦ ‖p n‖)
-    (fun n ↦ (continuous_const.mul (fourier n).continuous).aestronglyMeasurable)
+    (fun n ↦ (continuous_const.mul (AddCircle.fourier n).continuous).aestronglyMeasurable)
     (fun n ↦ ae_of_all _ (hbound n)) (ae_of_all _ (fun _ ↦ hsummable)) (integrable_const _)
     (ae_of_all _ hpoint)
   rw [← hsum.tsum_eq, tsum_eq_single 0]
-  · simp only [Nat.cast_zero, fourier_zero, mul_one, VectorMeasure.integral_const,
+  · simp only [Nat.cast_zero, AddCircle.fourier_zero, mul_one, VectorMeasure.integral_const,
       ContinuousLinearMap.mul_apply', show a 0 = F 0 from hp.coeff_zero _]
   · intro n hn
     rw [vectorIntegral_const_mul, hμ n (Nat.pos_of_ne_zero hn), mul_zero]
@@ -471,7 +472,7 @@ private lemma exists_indicator_approximation {K : Set ℂ} (hK : IsCompact K)
     · exact hεlim
 
 private lemma measure_compact_null (μ : ComplexMeasure UnitAddCircle)
-    (hμ : ∀ n : ℕ, 1 ≤ n → ∫ᵛ z, fourier n z ∂[ContinuousLinearMap.mul ℝ ℂ; μ] = 0)
+    (hμ : ∀ n : ℕ, 1 ≤ n → ∫ᵛ z, AddCircle.fourier n z ∂[ContinuousLinearMap.mul ℝ ℂ; μ] = 0)
     [IsFiniteMeasure μ.variation] {K : Set UnitAddCircle} (hK : IsCompact K)
     (hnull : AddCircle.haarAddCircle K = 0) : μ K = 0 := by
   rcases K.eq_empty_or_nonempty with rfl | hKne
@@ -532,7 +533,7 @@ Source: W. Rudin, Real and Complex Analysis; N. K. Nikolski, Operators, Function
 An Easy Reading, Volume I: Hardy, Hankel, and Toeplitz. Via leanprover/lean-eval@38361be, problem
 `riesz_brothers_theorem`. -/
 public theorem riesz_brothers_theorem (μ : ComplexMeasure UnitAddCircle)
-    (hμ : ∀ n : ℕ, 1 ≤ n → ∫ᵛ z, fourier n z ∂[ContinuousLinearMap.mul ℝ ℂ; μ] = 0) :
+    (hμ : ∀ n : ℕ, 1 ≤ n → ∫ᵛ z, AddCircle.fourier n z ∂[ContinuousLinearMap.mul ℝ ℂ; μ] = 0) :
     μ ≪ᵥ AddCircle.haarAddCircle.toENNRealVectorMeasure := by
   let := complexVariation_finite μ
   intro S hSnull

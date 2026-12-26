@@ -69,8 +69,12 @@ public theorem punctured_parameter_unit
       Subsingleton ↑(Dt.presheaf.obj (op ((TopologicalSpace.Opens.map gL.base).obj V0))) := by
     rw [hmap]
     exact hsub_empty
-  have hker : RingHom.ker (gL.c.app (op V0)).hom = ⊤ :=
-    @RingHom.ker_eq_top_of_subsingleton _ _ _ _ _ _ _ hsub_mid _
+  have hker : RingHom.ker (gL.c.app (op V0)).hom = ⊤ := by
+    letI : Subsingleton ↑(((TopCat.Presheaf.pushforward CommRingCat gL.base).obj
+        Dt.presheaf).obj (op V0)) := by
+      change Subsingleton ↑(Dt.presheaf.obj (op ((TopologicalSpace.Opens.map gL.base).obj V0)))
+      exact hsub_mid
+    exact RingHom.ker_eq_top_of_subsingleton (gL.c.app (op V0)).hom
   have hideal := Q.ideal V0
   have hspan :
       Ideal.span

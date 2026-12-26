@@ -319,7 +319,7 @@ lemma compF_edge_of_walk_from_base (F : Finset (Sym2 V)) {f g : V}
     (q : (subgraphF F).Walk f g) {e : Sym2 V} (he : e ∈ q.edges) :
     e ∈ (compF F f).edgeSet := by
   induction e with
-  | h x y =>
+  | mk x y =>
     have hxadj : (subgraphF F).Adj x y := q.adj_of_mem_edges he
     have hx : x ∈ q.support := q.fst_mem_support_of_mem_edges he
     have hy : y ∈ q.support := q.snd_mem_support_of_mem_edges he
@@ -391,7 +391,7 @@ omit [Fintype V] [DecidableEq V] in
 lemma mem_compF_edgeSet (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.IsDiag) (f : V) (e : Sym2 V) :
     e ∈ (compF F f).edgeSet ↔ (e ∈ F ∧ ∀ x ∈ e, (subgraphF F).Reachable f x) := by
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [SimpleGraph.mem_edgeSet]
     constructor
     · rintro ⟨hadj, hrx, hry⟩
@@ -476,7 +476,7 @@ lemma evenSubgraph_decomp (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.IsDiag)
     constructor
     · intro he
       induction e with
-      | h x y =>
+      | mk x y =>
         exact ⟨(subgraphF F).connectedComponentMk x, Finset.mem_univ _,
           Finset.mem_filter.mpr ⟨he, edge_reachable_from_out F hF he⟩⟩
     · rintro ⟨c, _, hc⟩
@@ -486,7 +486,7 @@ lemma evenSubgraph_decomp (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.IsDiag)
     intro e hec hed
     rw [Finset.mem_filter] at hec hed
     induction e with
-    | h x y =>
+    | mk x y =>
       have hcx : (subgraphF F).Reachable c.out x := hec.2 x (Sym2.mem_mk_left x y)
       have hdx : (subgraphF F).Reachable d.out x := hed.2 x (Sym2.mem_mk_left x y)
       apply hcd

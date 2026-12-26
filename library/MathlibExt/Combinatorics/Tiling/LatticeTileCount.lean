@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.GroupTheory.Complement
 
+import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.IntervalCases
 

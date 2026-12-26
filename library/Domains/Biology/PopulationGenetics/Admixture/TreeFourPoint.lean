@@ -82,7 +82,8 @@ theorem visit_eq_visit_of_parents_eq_singleton {X Y c : V} (hY : G.parents X = {
     (hXc : X ≠ c) : G.visit X c = G.visit Y c := by
   have hXr : X ≠ G.root := by
     rintro rfl
-    simp [G.parents_root] at hY
+    rw [G.parents_root] at hY
+    exact (Finset.singleton_ne_empty Y) hY.symm
   have hp : G.prop X Y = 1 := by simpa [hY] using G.sum_prop X hXr
   rw [G.visit_eq X c, ite_eq_right hXc, hY, Finset.sum_singleton, hp, one_mul]
 

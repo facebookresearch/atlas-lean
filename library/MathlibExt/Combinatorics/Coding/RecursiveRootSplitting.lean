@@ -302,14 +302,17 @@ public theorem recovery [Fintype F] (H : Finset F) (hH : H.card = Fintype.card F
         2 * ((S.card - 1 : ℕ) : ℝ) / d := by
   constructor
   · intro u
-    rw [recover]; split
-    · left; congr 1; ext x
+    by_cases hW : ((run H d S u).1.all fun U ↦ decide (U.card = 1)) = true
+    · left
+      simp only [recover, hW, if_pos]
+      congr 1
+      ext x
       have h := (partition H d S u).2 x
       rw [mem_biUnion]; simp only [List.mem_toFinset, id_eq]
       rw [← show (0 < ((run H d S u).1.countP fun U ↦ decide (x ∈ U))) ↔ x ∈ S by
         rw [h]; split <;> simp_all]
       simp only [List.countP_pos_iff, decide_eq_true_eq]
-    · exact Or.inr rfl
+    · exact Or.inr (by simp [recover, hW])
   · let B := univ.filter fun u ↦ recover H d S u = none
     have hB : B.card * d ≤ ∑ u, (run H d S u).2 := by
       rw [← Nat.nsmul_eq_mul, ← sum_const]

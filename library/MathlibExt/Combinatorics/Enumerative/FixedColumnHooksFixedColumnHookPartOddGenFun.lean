@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooks
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Odd partitions with a fixed hook in a prescribed column

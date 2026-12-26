@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Manifold.IsManifold.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Topology.ShrinkingLemma
 import MathlibExt.Analysis.Complex.HartogsSeparateAnalyticity

@@ -122,8 +122,8 @@ private lemma exists_supported_cycle {A : Matrix C C ℝ}
     (hn : ∀ i j, i ≠ j → 0 ≤ A j i)
     (hcol : ∀ i, ∑ j, A j i = 0) (hrow : ∀ j, ∑ i, A j i = 0)
     (hE : (positiveEdges A).Nonempty) :
-    ∃ σ : Equiv.Perm C, σ.IsCycle ∧ (∀ i ∈ σ.support, 0 < A (σ i) i) ∧
-      (A.transpose = A → σ.support.card = 2 ∧ σ.symm = σ) := by
+    ∃ σ : Equiv.Perm C, σ.IsCycle ∧ (∀ i ∈ σ.supportFinset, 0 < A (σ i) i) ∧
+      (A.transpose = A → σ.supportFinset.card = 2 ∧ σ.symm = σ) := by
   classical
   obtain ⟨⟨u, v⟩, huv⟩ := hE
   obtain ⟨hne, huv⟩ := mem_positiveEdges.mp huv
@@ -194,10 +194,10 @@ private lemma decompose_circulation (A : Matrix C C ℝ)
   classical
   by_cases hE : (positiveEdges A).Nonempty
   · obtain ⟨τ, ht, hedge, hsym⟩ := exists_supported_cycle hn hcol hrow hE
-    let V := τ.support
+    let V := τ.supportFinset
     have hV : V.Nonempty := card_pos.mp (zero_lt_two.trans_le ht.two_le_card_support)
     have hcycle : τ.IsCycleOn (↑V : Set C) := by
-      simpa only [V, coe_support_eq_set_support] using ht.isCycleOn
+      simpa only [V, coe_supportFinset_eq_support] using ht.isCycleOn
     obtain ⟨i₀, hi₀, hmin⟩ := exists_min_image V (fun i => A (τ i) i) hV
     let w := A (τ i₀) i₀
     let D := cycleAdjacency V τ

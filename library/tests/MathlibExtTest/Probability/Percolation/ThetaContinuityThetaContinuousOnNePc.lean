@@ -44,9 +44,14 @@ example (hpc : pc 2 < 3 / 4) (y : ℝ)
   let a : unitInterval := ⟨3 / 4, by norm_num, by norm_num⟩
   let b : unitInterval := ⟨7 / 8, by norm_num, by norm_num⟩
   let f (t : unitInterval) : {p : ℝ≥0 // p ≤ 1} := ⟨⟨t.1, t.2.1⟩, t.2.2⟩
-  have hf : Continuous f :=
-    (continuous_subtype_val.subtype_mk (fun t : unitInterval => t.2.1)).subtype_mk
-      (fun t => t.2.2)
+  have hf : Continuous f := by
+    have hg : Continuous (fun t : unitInterval => (f t).val) := by
+      have he : (fun t : unitInterval => (f t).val) = fun t => t.val.toNNReal := by
+        funext t
+        exact NNReal.eq (Real.coe_toNNReal _ t.property.1).symm
+      rw [he]
+      exact continuous_real_toNNReal.comp continuous_subtypeVal
+    exact hg.subtype_mk (fun t => (f t).property)
   have hab : a ≤ b := by change (3 / 4 : ℝ) ≤ 7 / 8; norm_num
   have hc : ContinuousOn (thetaOnUnit 2 ∘ f) (Icc a b) :=
     (theta_continuousOn_ne_pc 2).comp hf.continuousOn fun t ht =>

@@ -1108,6 +1108,267 @@ private lemma clamped (e : ℕ) (b : Bool) : invariants (min 9 e) b = invariants
     simp [invariants, min_eq_left z, show e ≠ 0 by omega, show 10 ≤ e + 1 by omega,
       show 10 ≤ 2 * e + 3 by omega, show 10 ≤ 3 * e + 4 by omega]
 
+-- Quotient and remainder cover every original table entry, with no sampling.
+private lemma checkFiniteBlocks {P : Fin 2560 → Prop}
+    (hc : ∀ q : Fin 40, ∀ r : Fin 64, P (Fin.ofNat 2560 (q.val * 64 + r.val)))
+    (i : Fin 2560) : P i := by
+  have hi := i.isLt
+  let q : Fin 40 := ⟨i.val / 64, by omega⟩
+  let r : Fin 64 := ⟨i.val % 64, Nat.mod_lt _ (by decide)⟩
+  have he : Fin.ofNat 2560 (q.val * 64 + r.val) = i := by
+    apply Fin.ext
+    dsimp [q, r, Fin.ofNat]
+    omega
+  exact he ▸ hc q r
+
+private lemma knownKindInvariantBlock0 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (0 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock1 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (64 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock2 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (128 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock3 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (192 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock4 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (256 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock5 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (320 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock6 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (384 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock7 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (448 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock8 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (512 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock9 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (576 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock10 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (640 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock11 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (704 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock12 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (768 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock13 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (832 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock14 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (896 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock15 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (960 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock16 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1024 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock17 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1088 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock18 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1152 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock19 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1216 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock20 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1280 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock21 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1344 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock22 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1408 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock23 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1472 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock24 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1536 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock25 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1600 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock26 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1664 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock27 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1728 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock28 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1792 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock29 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1856 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock30 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1920 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock31 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (1984 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock32 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (2048 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock33 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (2112 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock34 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (2176 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock35 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (2240 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock36 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (2304 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock37 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (2368 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock38 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (2432 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariantBlock39 : ∀ r : Fin 64,
+    let i := Fin.ofNat 2560 (2496 + r.val)
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by decide +kernel
+
+private lemma knownKindInvariant (i : Fin 2560) :
+    ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val)) := by
+  refine checkFiniteBlocks (P := fun i => ds (Fin.ofNat 20 (idx i.val)) =
+      invariants ((i.val.gcd 2560).factorization 2) (decide (5 ∣ i.val))) ?_ i
+  intro q
+  fin_cases q
+  · exact knownKindInvariantBlock0
+  · exact knownKindInvariantBlock1
+  · exact knownKindInvariantBlock2
+  · exact knownKindInvariantBlock3
+  · exact knownKindInvariantBlock4
+  · exact knownKindInvariantBlock5
+  · exact knownKindInvariantBlock6
+  · exact knownKindInvariantBlock7
+  · exact knownKindInvariantBlock8
+  · exact knownKindInvariantBlock9
+  · exact knownKindInvariantBlock10
+  · exact knownKindInvariantBlock11
+  · exact knownKindInvariantBlock12
+  · exact knownKindInvariantBlock13
+  · exact knownKindInvariantBlock14
+  · exact knownKindInvariantBlock15
+  · exact knownKindInvariantBlock16
+  · exact knownKindInvariantBlock17
+  · exact knownKindInvariantBlock18
+  · exact knownKindInvariantBlock19
+  · exact knownKindInvariantBlock20
+  · exact knownKindInvariantBlock21
+  · exact knownKindInvariantBlock22
+  · exact knownKindInvariantBlock23
+  · exact knownKindInvariantBlock24
+  · exact knownKindInvariantBlock25
+  · exact knownKindInvariantBlock26
+  · exact knownKindInvariantBlock27
+  · exact knownKindInvariantBlock28
+  · exact knownKindInvariantBlock29
+  · exact knownKindInvariantBlock30
+  · exact knownKindInvariantBlock31
+  · exact knownKindInvariantBlock32
+  · exact knownKindInvariantBlock33
+  · exact knownKindInvariantBlock34
+  · exact knownKindInvariantBlock35
+  · exact knownKindInvariantBlock36
+  · exact knownKindInvariantBlock37
+  · exact knownKindInvariantBlock38
+  · exact knownKindInvariantBlock39
+
 private lemma form (n : ℕ) (hn : 0 < n) :
     ds (kind n) = invariants (n.factorization 2) (decide (5 ∣ n)) := by
   let t := n % 2560; let e : ℕ := (Nat.gcd n 2560).factorization 2
@@ -1121,12 +1382,7 @@ private lemma form (n : ℕ) (hn : 0 < n) :
     exact (Nat.gcd_rec 2560 n).symm.trans (Nat.gcd_comm ..)
   have div : (5 ∣ t) ↔ (5 ∣ n) := by unfold t; omega
   let k : Fin 2560 := ⟨t, Nat.mod_lt _ (by decide)⟩
-  have f :=
-    (by decide +kernel :
-        ∀ j : Fin 2560,
-          ds (Fin.ofNat 20 (idx j.val)) =
-            invariants ((j.val.gcd 2560).factorization 2) (decide (5 ∣ j.val)))
-      k
+  have f := knownKindInvariant k
   change ds (kind n) = invariants ((t.gcd 2560).factorization 2) (decide (5 ∣ t)) at f
   simp only [h, div] at f; change _ = invariants e _ at f; rw [he, clamped] at f; exact f
 

@@ -309,7 +309,7 @@ theorem abs_cross_error_le_of_maximal_row_volume {m n r q : ℕ} (A : Matrix (Fi
     apply mulVec_surjective_iff_isUnit.mp
     change Function.Surjective (gram U).mulVecLin; apply LinearMap.range_eq_top.mp
     apply Submodule.eq_top_of_finrank_eq
-    rw [← rank, show gram U = U * Uᵀ from rfl, rank_self_mul_transpose, full,
+    rw [Matrix.finrank_range_mulVecLin, show gram U = U * Uᵀ from rfl, rank_self_mul_transpose, full,
       Module.finrank_pi, Fintype.card_fin]
   have nz := isUnit_iff_ne_zero.mp ((isUnit_iff_isUnit_det _).mp unit)
   have pos : 0 < W := lt_of_le_of_ne (gram_psd U).det_nonneg (Ne.symm nz)

@@ -138,7 +138,7 @@ theorem volume_sampling_inverse_gram_le {n d s : ℕ} (A : Matrix (Fin n) (Fin d
     simpa only [conjTranspose_eq_transpose_of_trivial] using posSemidef_conjTranspose_mul_self A
   have full : LinearMap.range H.mulVecLin = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [← rank, show H = Aᵀ * A from rfl, rank_transpose_mul_self, hA, Module.finrank_pi,
+    rw [Matrix.finrank_range_mulVecLin, show H = Aᵀ * A from rfl, rank_transpose_mul_self, hA, Module.finrank_pi,
       Fintype.card_fin]
   have unit : IsUnit H := mulVec_surjective_iff_isUnit.mp (LinearMap.range_eq_top.mp full)
   have nz := isUnit_iff_ne_zero.mp ((isUnit_iff_isUnit_det _).mp unit)

@@ -22,6 +22,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Periodicity of the Farey rank at two over odd denominators

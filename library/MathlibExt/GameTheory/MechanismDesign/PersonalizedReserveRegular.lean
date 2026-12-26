@@ -377,8 +377,9 @@ theorem isLUB_anonymousReserveBenchmark_of_isRegular (h0 : ∀ i, ν i (Iio 0) =
     (hreg : ∀ i, IsRegular (ν i)) :
     IsLUB (range fun ρ : {ρ : ℝ // 0 ≤ ρ} =>
         eagerReserveRevenue (Measure.pi ν) (fun _ => (ρ : ℝ)))
-      (anonymousReserveBenchmark (Measure.pi ν)) :=
-  isLUB_ciSup ⟨(eagerReceiptBound ν).toReal, by
+      (anonymousReserveBenchmark (Measure.pi ν)) := by
+  letI : Nonempty {ρ : ℝ // 0 ≤ ρ} := ⟨⟨0, le_rfl⟩⟩
+  exact isLUB_ciSup ⟨(eagerReceiptBound ν).toReal, by
     rintro _ ⟨ρ, rfl⟩
     exact eagerReserveRevenue_le_toReal_bound ν h0 hreg (fun _ => ρ.2)⟩
 
@@ -388,8 +389,9 @@ revenues of the eager auctions with reserves `r ≥ 0`. -/
 theorem isLUB_personalizedReserveBenchmark_of_isRegular (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) :
     IsLUB (range fun r : {r : Fin n → ℝ // 0 ≤ r} => eagerReserveRevenue (Measure.pi ν) r)
-      (personalizedReserveBenchmark (Measure.pi ν)) :=
-  isLUB_ciSup ⟨(eagerReceiptBound ν).toReal, by
+      (personalizedReserveBenchmark (Measure.pi ν)) := by
+  letI : Nonempty {r : Fin n → ℝ // 0 ≤ r} := ⟨⟨0, le_rfl⟩⟩
+  exact isLUB_ciSup ⟨(eagerReceiptBound ν).toReal, by
     rintro _ ⟨r, rfl⟩
     exact eagerReserveRevenue_le_toReal_bound ν h0 hreg r.2⟩
 

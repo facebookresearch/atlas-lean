@@ -264,7 +264,7 @@ private theorem wedgePairing_basis
   · simp only [hJ, ite_true]
     rcases Int.units_eq_one_or (Set.powersetCard.sign I) with hs | hs <;>
       simp [hs]
-  · simp [hJ]
+  · simp [hJ, Ne.symm hJ]
 
 /-- `hodgeStar_basis` with the complementary-degree equation as an explicit argument. -/
 private theorem hodgeStar_basis_aux

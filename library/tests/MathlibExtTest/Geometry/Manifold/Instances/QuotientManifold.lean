@@ -59,15 +59,15 @@ private theorem isDiscrete_intReal : IsDiscrete ((AddSubgroup.zmultiples (1 : �
 
 example :
     letI := ((AddSubgroup.zmultiples (1 : ℝ)).isAddQuotientCoveringMap
-      isDiscrete_intReal).isLocalHomeomorph.chartedSpace (H := ℝ)
-      ((AddSubgroup.zmultiples (1 : ℝ)).isAddQuotientCoveringMap isDiscrete_intReal).surjective
+      isDiscrete_intReal).isLocalHomeomorph.chartedSpaceOfRightInverse
+        (H := ℝ) (g := Quotient.out) Quotient.out_eq
     IsManifold 𝓘(ℝ) ∞ (ℝ ⧸ AddSubgroup.zmultiples (1 : ℝ)) :=
   AddSubgroup.isManifold_quotientAddGroup _ isDiscrete_intReal
 
 example :
     letI := ((AddSubgroup.zmultiples (1 : ℝ)).isAddQuotientCoveringMap
-      isDiscrete_intReal).isLocalHomeomorph.chartedSpace (H := ℝ)
-      ((AddSubgroup.zmultiples (1 : ℝ)).isAddQuotientCoveringMap isDiscrete_intReal).surjective
+      isDiscrete_intReal).isLocalHomeomorph.chartedSpaceOfRightInverse
+        (H := ℝ) (g := Quotient.out) Quotient.out_eq
     IsLocalDiffeomorph 𝓘(ℝ) 𝓘(ℝ) ∞
       (QuotientAddGroup.mk : ℝ → ℝ ⧸ AddSubgroup.zmultiples (1 : ℝ)) :=
   AddSubgroup.isLocalDiffeomorph_quotientAddGroupMk _ isDiscrete_intReal
@@ -104,8 +104,8 @@ example {𝕜 E H G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup 
     [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} [Group G] [TopologicalSpace G]
     [ChartedSpace H G] [IsTopologicalGroup G] [LieGroup I ∞ G] (Γ : Subgroup G)
     (hΓ : IsDiscrete (Γ : Set G)) :
-    letI := (Γ.isQuotientCoveringMap hΓ).isLocalHomeomorph.chartedSpace (H := H)
-      (Γ.isQuotientCoveringMap hΓ).surjective
+    letI := (Γ.isQuotientCoveringMap hΓ).isLocalHomeomorph.chartedSpaceOfRightInverse
+      (H := H) (g := Quotient.out) Quotient.out_eq
     IsManifold I ∞ (G ⧸ Γ) ∧ IsLocalDiffeomorph I I ∞ (QuotientGroup.mk : G → G ⧸ Γ) :=
   ⟨Γ.isManifold_quotientGroup hΓ, Γ.isLocalDiffeomorph_quotientGroupMk hΓ⟩
 
@@ -116,8 +116,8 @@ example {𝕜 E H G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup 
     [IsTopologicalGroup G] [T2Space G] [LocallyCompactSpace G] (Γ : Subgroup G)
     [DiscreteTopology Γ] :
     letI hΓ : IsDiscrete (Γ : Set G) := isDiscrete_iff_discreteTopology.mpr ‹_›
-    (Γ.isQuotientCoveringMap hΓ).isLocalHomeomorph.chartedSpace (H := H)
-        (Γ.isQuotientCoveringMap hΓ).surjective =
+    (Γ.isQuotientCoveringMap hΓ).isLocalHomeomorph.chartedSpaceOfRightInverse
+        (H := H) (g := Quotient.out) Quotient.out_eq =
       inferInstanceAs (ChartedSpace H (MulAction.orbitRel.Quotient Γ.op G)) :=
   rfl
 

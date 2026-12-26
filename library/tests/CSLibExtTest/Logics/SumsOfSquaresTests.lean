@@ -73,16 +73,17 @@ private theorem first_product_support_card : ((x + 1) * x ^ 2).support.card = 2 
     intro h
     have := congrArg (fun f : Fin 2 →₀ ℕ => f 0) h
     simp [a, b] at this
+  have hab' : Finsupp.single (0 : Fin 2) (3 : ℕ) ≠ Finsupp.single 0 2 := hab
   have hs : (x ^ 3 + x ^ 2).support = {a, b} := by
     ext t
     by_cases ha : t = a
     · subst t
       simp [mem_support_iff, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-        coeff_X_pow, a, b, Ne.symm hab]
+        coeff_X_pow, a, b, hab']
     · by_cases hb : t = b
       · subst t
         simp [mem_support_iff, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-          coeff_X_pow, a, b, hab]
+          coeff_X_pow, a, b, Ne.symm hab']
       · simp [mem_support_iff, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
           coeff_X_pow, a, b, ha, hb, Ne.symm ha, Ne.symm hb]
   rw [show (x + 1) * x ^ 2 = x ^ 3 + x ^ 2 by ring, hs]

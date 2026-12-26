@@ -161,10 +161,9 @@ theorem ker_mulVecLin_eq_range {κ : Type*} [Finite κ] {S : Matrix ι ρ ℝ} {
     rw [Matrix.rank_eq_finrank_span_row, finrank_span_eq_card hli]
   have hkerS : finrank ℝ (LinearMap.ker Sᵀ.mulVecLin) = Fintype.card κ := by
     rw [← hspan, finrank_span_eq_card hli]
-  have hrankS : Sᵀ.rank = S.rank := Matrix.rank_transpose S
-  rw [Matrix.rank] at hrankN hrankS
-  rw [Matrix.rank] at hrankS
-  simp only [Module.finrank_fintype_fun_eq_card] at h1 h2
+  rw [Matrix.finrank_range_mulVecLin]
+  simp only [Matrix.finrank_range_mulVecLin, Matrix.rank_transpose,
+    Module.finrank_fintype_fun_eq_card] at h1 h2
   omega
 
 /-- **The number of conservation laws.** If the rows of `N`, indexed by `κ`, form a basis of
@@ -181,9 +180,8 @@ theorem card_add_rank_of_isConservationBasis {κ : Type*} [Fintype κ] {S : Matr
   have h2 := LinearMap.finrank_range_add_finrank_ker Sᵀ.mulVecLin
   have hkerS : finrank ℝ (LinearMap.ker Sᵀ.mulVecLin) = Fintype.card κ := by
     rw [← hspan, finrank_span_eq_card hli]
-  have hrankS : Sᵀ.rank = S.rank := Matrix.rank_transpose S
-  rw [Matrix.rank] at hrankS
-  simp only [Module.finrank_fintype_fun_eq_card] at h2
+  simp only [Matrix.finrank_range_mulVecLin, Matrix.rank_transpose,
+    Module.finrank_fintype_fun_eq_card] at h2
   omega
 
 /-- **The compatibility class through the conservation laws.** If the rows of `N` form a basis of
@@ -610,8 +608,9 @@ omit [Fintype ι] in
 Source: derived here. -/
 theorem range_gainOfFunction_eq {H : Finset ρ} {S : Matrix ι ρ ℝ}
     (hrank : (gainOfFunction H S).rank = S.rank) :
-    LinearMap.range (gainOfFunction H S).mulVecLin = LinearMap.range S.mulVecLin :=
-  Submodule.eq_of_le_of_finrank_eq (range_gainOfFunction_le H S) hrank
+    LinearMap.range (gainOfFunction H S).mulVecLin = LinearMap.range S.mulVecLin := by
+  apply Submodule.eq_of_le_of_finrank_eq (range_gainOfFunction_le H S)
+  simpa only [Matrix.finrank_range_mulVecLin] using hrank
 
 /-- **Gain of function with equal rank keeps the conservation laws.** If
 `rank G_H(S) = rank S` for `G_H(S) = gainOfFunction H S`, then `ker G_H(S)ᵀ = ker Sᵀ`.
@@ -626,10 +625,8 @@ theorem ker_transpose_gainOfFunction_eq {H : Finset ρ} {S : Matrix ι ρ ℝ}
   refine Submodule.eq_of_le_of_finrank_eq (ker_transpose_le_ker_transpose_gainOfFunction H S) ?_
   have h1 := LinearMap.finrank_range_add_finrank_ker Sᵀ.mulVecLin
   have h2 := LinearMap.finrank_range_add_finrank_ker (gainOfFunction H S)ᵀ.mulVecLin
-  have hS : Sᵀ.rank = S.rank := Matrix.rank_transpose S
-  have hG : (gainOfFunction H S)ᵀ.rank = (gainOfFunction H S).rank := Matrix.rank_transpose _
-  rw [Matrix.rank] at hS hG
-  simp only [Module.finrank_fintype_fun_eq_card] at h1 h2
+  simp only [Matrix.finrank_range_mulVecLin, Matrix.rank_transpose,
+    Module.finrank_fintype_fun_eq_card] at h1 h2
   omega
 
 omit [Fintype ι] in

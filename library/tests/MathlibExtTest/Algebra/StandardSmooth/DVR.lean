@@ -26,7 +26,7 @@ example (k : Type*) [Field k] (A : Type*) [CommRing A] [Algebra k A]
     (k := k) p
 
 example (k : Type*) [Field k] :
-    (RingHom.ker (MvPolynomial.aeval (R := k) (fun _ : Fin 1 => (0 : k)))).IsMaximal := by
+    (RingHom.ker (MvPolynomial.aeval (R := k) (fun _ : Fin 1 => (0 : k))).toRingHom).IsMaximal := by
   have hsurj : Function.Surjective
       (MvPolynomial.aeval (R := k) (fun _ : Fin 1 => (0 : k))) :=
     fun b => ⟨MvPolynomial.C b, by simp⟩
@@ -34,7 +34,7 @@ example (k : Type*) [Field k] :
     (MvPolynomial.aeval (R := k) (fun _ : Fin 1 => (0 : k))).toRingHom hsurj
 
 example (k : Type*) [Field k] :
-    (RingHom.ker (MvPolynomial.aeval (R := k) (fun _ : Fin 1 => (0 : k)))).IsPrime := by
+    (RingHom.ker (MvPolynomial.aeval (R := k) (fun _ : Fin 1 => (0 : k))).toRingHom).IsPrime := by
   have hsurj : Function.Surjective
       (MvPolynomial.aeval (R := k) (fun _ : Fin 1 => (0 : k))) :=
     fun b => ⟨MvPolynomial.C b, by simp⟩

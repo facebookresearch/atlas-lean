@@ -209,7 +209,7 @@ private theorem martingale_of_ae_eq {M M' : ℝ → Ω → ℝ} (hM : Martingale
     (hadapt : ∀ t, StronglyMeasurable[ℱ t] (M' t)) (heq : ∀ᵐ ω ∂P, ∀ t, M t ω = M' t ω) :
     Martingale M' ℱ P := by
   have heq' : ∀ t, M t =ᵐ[P] M' t := fun t => heq.mono fun ω h => h t
-  exact ⟨hadapt, fun i j hij =>
+  exact ⟨hadapt, fun {i j} hij =>
     (condExp_congr_ae (heq' j)).symm.trans ((hM.condExp_ae_eq hij).trans (heq' i))⟩
 
 variable [IsFiniteMeasure P]

@@ -239,7 +239,7 @@ theorem range_laplacian_eq_range_orientedIncidence {w : E → ℝ} (hw : ∀ e, 
   refine Submodule.eq_of_le_of_finrank_eq hle ?_
   have h1 := rank_laplacian_add_card_connectedComponent end₁ end₂ hw hloop
   have h2 := rank_orientedIncidence_add_card_connectedComponent end₁ end₂ hloop
-  change (laplacian end₁ end₂ w).rank = (orientedIncidence end₁ end₂).rank
+  simp only [Matrix.finrank_range_mulVecLin]
   omega
 
 /-- **Foster's identity.** In a connected loopless multigraph with positive weights on `n`
@@ -340,7 +340,8 @@ theorem sum_mul_effectiveResistance {w : E → ℝ} (hw : ∀ e, 0 < w e)
     rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hidem]
   have htr := LinearMap.IsProj.trace (LinearMap.IsIdempotentElem.isProj_range _ hidemLin)
   rw [Matrix.trace_toLin'_eq] at htr
-  have hNrank : Module.finrank ℝ (LinearMap.range (Matrix.toLin' N)) = N.rank := rfl
+  have hNrank : Module.finrank ℝ (LinearMap.range (Matrix.toLin' N)) = N.rank :=
+    Matrix.finrank_range_mulVecLin N
   rw [← htrace, htr, hNrank, hrankN, hrankB]
   have hpos : 1 ≤ Fintype.card V := Fintype.card_pos_iff.2 hconn.nonempty
   push_cast [Nat.cast_sub hpos]

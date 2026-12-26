@@ -110,13 +110,13 @@ lemma gec_freeSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ) (e' : Sym2 (boxVerts
     rw [SimpleGraph.mem_edgeFinset] at heb
     by_cases hn : 1 ≤ n
     · induction eb with
-      | h u v =>
+      | mk u v =>
         rw [SimpleGraph.mem_edgeSet] at heb
         exact ocs_free_bulk_lower N e' t n hn u v heb
     · exfalso
       have hzero : n - Nat.sqrt n = 0 := by omega
       induction eb with
-      | h u v =>
+      | mk u v =>
         rw [SimpleGraph.mem_edgeSet] at heb
         exact boxGraph_not_adj_of_eq_zero hzero u v heb
   · have hcard : ∀ n, (ocs_bulkSet d n).card = (boxGraph d (n - Nat.sqrt n)).edgeFinset.card :=
@@ -161,7 +161,7 @@ lemma gec_wiredSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ) (e' : Sym2 (boxVert
     rw [SimpleGraph.mem_edgeFinset] at heb
     by_cases hn : 2 ≤ n
     · induction eb with
-      | h u v =>
+      | mk u v =>
         rw [SimpleGraph.mem_edgeSet] at heb
         exact ocs_wired_bulk_upper N e' t n hn u v heb
     · exfalso
@@ -170,7 +170,7 @@ lemma gec_wiredSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ) (e' : Sym2 (boxVert
           interval_cases n <;> simp [Nat.sqrt]
         rcases hsq with h | h <;> rw [h] <;> omega
       induction eb with
-      | h u v =>
+      | mk u v =>
         rw [SimpleGraph.mem_edgeSet] at heb
         exact boxGraph_not_adj_of_eq_zero hzero u v heb
   · have hcard : ∀ n, (ocs_wiredBulkSet d n).card

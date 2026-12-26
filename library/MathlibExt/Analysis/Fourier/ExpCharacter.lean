@@ -72,7 +72,7 @@ lemma expChar_memLp {d : ℕ} (Omega : Set (EuclideanSpace ℝ (Fin d)))
         simp_rw [hr]; simp
       rw [h_eq]; exact hOmega_fin
     · exact (expChar_continuous lam).aestronglyMeasurable
-  exact h_norm
+  exact (memLp_iff_eLpNorm_of_ne_zero hp0).2 h_norm
 
 end MetaMathlibExt
 

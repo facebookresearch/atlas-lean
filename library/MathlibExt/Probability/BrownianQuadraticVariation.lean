@@ -160,12 +160,12 @@ private lemma increment_stats
       ((t : ℝ) / n)) ∂P) = 0 ∧
     (∫ ω, ((B (t * (k + 1) / n) ω - B (t * k / n) ω) ^ 2 -
       ((t : ℝ) / n)) ^ 2 ∂P) = 2 * ((t : ℝ) / n) ^ 2 := by
-  have hv : nndist (t * (k + 1) / n : ℝ≥0).1 (t * k / n : ℝ≥0).1 = t / n := by
+  have hv : nnDist (t * (k + 1) / n : ℝ≥0).1 (t * k / n : ℝ≥0).1 = t / n := by
     apply NNReal.coe_injective
-    change (nndist ((t * (k + 1) / n : ℝ≥0) : ℝ)
+    change (nnDist ((t * (k + 1) / n : ℝ≥0) : ℝ)
       ((t * k / n : ℝ≥0) : ℝ) : ℝ) = ((t / n : ℝ≥0) : ℝ)
     simp only [NNReal.coe_div, NNReal.coe_mul, NNReal.coe_natCast,
-      NNReal.coe_add, NNReal.coe_one, coe_nndist, Real.dist_eq]
+      NNReal.coe_add, NNReal.coe_one, coe_nnDist, Real.dist_eq]
     rw [show (t : ℝ) * ((k : ℝ) + 1) / n - (t : ℝ) * k / n =
       (t : ℝ) / n by ring, abs_of_nonneg (by positivity)]
   have hl := hB.hasLaw_sub (t * (k + 1) / n) (t * k / n)

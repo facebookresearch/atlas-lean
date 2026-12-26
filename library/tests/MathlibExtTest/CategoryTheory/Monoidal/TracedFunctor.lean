@@ -10,6 +10,7 @@ module
 
 import MathlibExt.CategoryTheory.Monoidal.TracedFunctor
 import Mathlib.Algebra.Category.FGModuleCat.Basic
+import Mathlib.CategoryTheory.Monoidal.Braided.Opposite
 
 open CategoryTheory MonoidalCategory
 open scoped MonoidalCategory
@@ -62,6 +63,7 @@ example (F : C ⥤ D) [F.Monoidal] :
 open MonoidalOpposite
 
 local instance : SymmetricCategory Cᴹᵒᵖ where
+  __ := MonoidalOpposite.instBraiding (C := C)
   symmetry X Y := by
     apply Quiver.Hom.unmop_inj
     exact SymmetricCategory.symmetry (unmop Y) (unmop X)

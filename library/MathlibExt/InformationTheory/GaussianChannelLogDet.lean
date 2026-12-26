@@ -223,7 +223,7 @@ theorem measureMutualInformation_gaussianInput_zero {ι κ : Type*} [Fintype ι]
           (multivariateGaussian 0 R) 0) := by
     rw [multivariateGaussian_zero_zero]
     ext s hs
-    rw [Measure.dirac_compProd_apply hs, Measure.prod_apply hs, lintegral_dirac]
+    rw [Measure.dirac_compProd_apply s, Measure.prod_apply hs, lintegral_dirac]
   have key : (⟨multivariateGaussian 0 (0 : Matrix κ κ ℝ) ⊗ₘ
         MetaMathlibExt.noiseKernel (toEuclideanLin H)
           (MetaMathlibExt.continuous_toEuclideanLin H).measurable (multivariateGaussian 0 R),

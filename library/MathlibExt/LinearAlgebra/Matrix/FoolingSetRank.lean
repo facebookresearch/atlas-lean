@@ -179,7 +179,7 @@ private lemma bilinear_matrix_rank_le {K V : Type*} [Field K] [AddCommGroup V] [
     apply Submodule.span_le.mpr
     rintro v ⟨j, rfl⟩
     exact ⟨b j, rfl⟩
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col]
   exact (Submodule.finrank_mono hle).trans A.finrank_range_le
 
 private def cyclicMatrix {K S : Type*} [Field K] [CommRing S] [Algebra K S]

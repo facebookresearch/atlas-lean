@@ -93,7 +93,7 @@ theorem rank_example_eq_one :
         LinearMap.range (f4Matrix (Measure.count : Measure (Fin 3)) (ancestryFreq θex) Sum.inl Sum.inl).mulVecLin) ≠ 0 := by
       intro h
       exact hne (by simpa using Subtype.ext_iff.mp h)
-    unfold Matrix.rank
+    rw [← Matrix.finrank_range_mulVecLin]
     exact Module.finrank_pos_iff_exists_ne_zero.mpr ⟨_, hne'⟩
   exact Nat.le_antisymm hle hpos
 

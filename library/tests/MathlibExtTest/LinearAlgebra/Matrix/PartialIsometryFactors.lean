@@ -45,7 +45,8 @@ example : ‖S‖ ≤ 1 ∧ Factors S 2 ∧ ¬ Factors S 1 := by
   have dim : finrank ℂ (LinearMap.ker S.mulVecLin) = 1 := by
     have eq := S.mulVecLin.finrank_range_add_finrank_ker
     rw [finrank_pi, Fintype.card_fin] at eq
-    change S.rank + _ = _ at eq; omega
+    rw [Matrix.finrank_range_mulVecLin] at eq
+    omega
   have dr : (1 - Sᴴ * S).rank = 2 := by
     apply rank_of_det_ne_zero
     norm_num [det_fin_two, S, diagonal_mul_diagonal, diagonal_conjTranspose, RCLike.star_def,

@@ -23,6 +23,7 @@ example : higherOrderBernoulliNumber 2 1 = (-1 : ℂ) := by
   rw [higherOrderBernoulliNumber_nat]
   simp [pow_two, PowerSeries.coeff_mul, bernoulliPowerSeries, Finset.antidiagonal,
     bernoulli_one]
+  norm_num
 
 -- The `n = 1`, `ℓ = 0` case determines the first number from the zeroth.
 example (x : ℂ) (h0 : higherOrderBernoulliNumber x 0 = 1) :

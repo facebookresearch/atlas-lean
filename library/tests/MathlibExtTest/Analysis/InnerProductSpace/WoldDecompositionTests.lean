@@ -60,43 +60,43 @@ theorem woldResidualEquiv_one_apply :
   simp
 
 /-- The right shift on sequences: `(0, x₀, x₁, …)`. -/
-noncomputable def shiftFun (x : PreLp (fun _ : ℕ => ℂ)) : PreLp (fun _ : ℕ => ℂ) :=
+noncomputable def shiftFun (x : (ℕ → ℂ)) : (ℕ → ℂ) :=
   fun n => if n = 0 then 0 else x (n - 1)
 
 /-- The shift of a sequence is zero at coordinate `0`. -/
-theorem shiftFun_zero (x : PreLp (fun _ : ℕ => ℂ)) : shiftFun x 0 = 0 := by
+theorem shiftFun_zero (x : (ℕ → ℂ)) : shiftFun x 0 = 0 := by
   simp [shiftFun]
 
 /-- The shift of a sequence at coordinate `n + 1` is the original at `n`. -/
-theorem shiftFun_succ (x : PreLp (fun _ : ℕ => ℂ)) (n : ℕ) : shiftFun x (n + 1) = x n := by
+theorem shiftFun_succ (x : (ℕ → ℂ)) (n : ℕ) : shiftFun x (n + 1) = x n := by
   simp [shiftFun]
 
 /-- The shift of a sequence at a positive coordinate `k` is the original at `k - 1`. -/
-theorem shiftFun_sub_one (x : PreLp (fun _ : ℕ => ℂ)) {k : ℕ} (hk : 1 ≤ k) :
+theorem shiftFun_sub_one (x : (ℕ → ℂ)) {k : ℕ} (hk : 1 ≤ k) :
     shiftFun x k = x (k - 1) := by
   simp only [shiftFun, show k ≠ 0 by omega, ite_false]
 
 /-- Applying a scalar multiple of a sequence coordinatewise. -/
-theorem preLp_smul_apply {c : ℂ} {f : PreLp (fun _ : ℕ => ℂ)} {i : ℕ} :
+theorem preLp_smul_apply {c : ℂ} {f : (ℕ → ℂ)} {i : ℕ} :
     (c • f) i = c • f i := rfl
 
 /-- The shift of an `ℓ²` sequence is again in `ℓ²`. -/
-theorem shiftFun_memℓp (x : lp (fun _ : ℕ => ℂ) 2) : Memℓp (shiftFun x.val) 2 := by
+theorem shiftFun_memℓp (x : lp (fun _ : ℕ => ℂ) 2) : Memℓp (shiftFun x.toFun) 2 := by
   apply memℓp_gen
-  have hsumm : Summable (fun i => ‖x.val i‖ ^ (2 : ENNReal).toReal) :=
-    x.property.summable (by simp)
-  have hshift : Summable (fun i => ‖shiftFun x.val (i + 1)‖ ^ (2 : ENNReal).toReal) := by
+  have hsumm : Summable (fun i => ‖x.toFun i‖ ^ (2 : ENNReal).toReal) :=
+    x.memℓp.summable (by simp)
+  have hshift : Summable (fun i => ‖shiftFun x.toFun (i + 1)‖ ^ (2 : ENNReal).toReal) := by
     simpa only [shiftFun_succ] using hsumm
   exact (summable_nat_add_iff 1).mp hshift
 
 /-- The unilateral shift as a bounded linear map on `ℓ²(ℕ, ℂ)`. -/
 noncomputable def shiftCLM : lp (fun _ : ℕ => ℂ) 2 →ₗ[ℂ] lp (fun _ : ℕ => ℂ) 2 where
-  toFun x := ⟨shiftFun x.val, shiftFun_memℓp x⟩
+  toFun x := ⟨shiftFun x.toFun, shiftFun_memℓp x⟩
   map_add' x y := by
     apply lp.ext
     funext n
-    show shiftFun (x + y).val n = (shiftFun x.val + shiftFun y.val) n
-    rw [PreLp.add_apply]
+    show shiftFun (x + y).toFun n = (shiftFun x.toFun + shiftFun y.toFun) n
+    rw [Pi.add_apply]
     by_cases hn : n = 0
     · subst hn
       rw [shiftFun_zero, shiftFun_zero, shiftFun_zero, add_zero]
@@ -106,31 +106,31 @@ noncomputable def shiftCLM : lp (fun _ : ℕ => ℂ) 2 →ₗ[ℂ] lp (fun _ : �
   map_smul' c x := by
     apply lp.ext
     funext n
-    show shiftFun (c • x).val n = (c • shiftFun x.val) n
+    show shiftFun (c • x).toFun n = (c • shiftFun x.toFun) n
     by_cases hn : n = 0
     · subst hn
-      show (0 : ℂ) = c • (shiftFun x.val 0)
+      show (0 : ℂ) = c • (shiftFun x.toFun 0)
       rw [shiftFun_zero, smul_zero]
     · rw [shiftFun_sub_one _ (by omega : 1 ≤ n)]
-      show (c • x.val) (n - 1) = c • (shiftFun x.val n)
+      show (c • x.toFun) (n - 1) = c • (shiftFun x.toFun n)
       rw [preLp_smul_apply, shiftFun_sub_one _ (by omega : 1 ≤ n)]
 
 /-- Applying the shift: `(S x) n = shiftFun x n`. -/
 theorem shiftCLM_apply (x : lp (fun _ : ℕ => ℂ) 2) (n : ℕ) :
-    (shiftCLM x).val n = shiftFun x.val n := rfl
+    (shiftCLM x).toFun n = shiftFun x.toFun n := rfl
 
 /-- The shift preserves inner products. -/
 theorem inner_shiftCLM (x y : lp (fun _ : ℕ => ℂ) 2) :
     ⟪shiftCLM x, shiftCLM y⟫_ℂ = ⟪x, y⟫_ℂ := by
-  have h1 : HasSum (fun n => ⟪(shiftCLM x).val (n + 1), (shiftCLM y).val (n + 1)⟫_ℂ)
+  have h1 : HasSum (fun n => ⟪(shiftCLM x).toFun (n + 1), (shiftCLM y).toFun (n + 1)⟫_ℂ)
       ⟪x, y⟫_ℂ := by
-    simpa only [shiftCLM_apply, shiftFun_succ] using lp.hasSum_inner x y
-  have h0 : (fun n => ⟪(shiftCLM x).val n, (shiftCLM y).val n⟫_ℂ) 0 = 0 := by
+    simpa only [shiftCLM_apply, shiftFun_succ] using! lp.hasSum_inner x y
+  have h0 : (fun n => ⟪(shiftCLM x).toFun n, (shiftCLM y).toFun n⟫_ℂ) 0 = 0 := by
     simp only [shiftCLM_apply, shiftFun_zero, inner_zero_left]
-  have h2 : HasSum (fun n => ⟪(shiftCLM x).val n, (shiftCLM y).val n⟫_ℂ)
+  have h2 : HasSum (fun n => ⟪(shiftCLM x).toFun n, (shiftCLM y).toFun n⟫_ℂ)
       ⟪x, y⟫_ℂ := by
-    have h := (hasSum_nat_add_iff 1 (f := fun n => ⟪(shiftCLM x).val n,
-      (shiftCLM y).val n⟫_ℂ)).mp h1
+    have h := (hasSum_nat_add_iff 1 (f := fun n => ⟪(shiftCLM x).toFun n,
+      (shiftCLM y).toFun n⟫_ℂ)).mp h1
     simp only [Finset.sum_range_one, h0, add_zero] at h
     exact h
   exact (lp.hasSum_inner (shiftCLM x) (shiftCLM y)).unique h2
@@ -141,12 +141,12 @@ noncomputable def shiftIsometry : lp (fun _ : ℕ => ℂ) 2 →ₗᵢ[ℂ] lp (f
 
 /-- Applying the shift isometry: `(S x) n = shiftFun x n`. -/
 theorem shiftIsometry_apply (x : lp (fun _ : ℕ => ℂ) 2) (n : ℕ) :
-    (shiftIsometry x).val n = shiftFun x.val n := rfl
+    (shiftIsometry x).toFun n = shiftFun x.toFun n := rfl
 
 /-- Powers of the shift move coordinates: `(S ^ n x) k = 0` for `k < n` and
 `(S ^ n x) k = x (k - n)` otherwise. -/
 theorem shiftIsometry_pow_apply (n k : ℕ) (x : lp (fun _ : ℕ => ℂ) 2) :
-    ((shiftIsometry ^ n) x).val k = if k < n then 0 else x.val (k - n) := by
+    ((shiftIsometry ^ n) x).toFun k = if k < n then 0 else x.toFun (k - n) := by
   induction n generalizing x k with
   | zero => simp
   | succ n ih =>
@@ -172,8 +172,8 @@ theorem shiftIsometry_single (n : ℕ) :
     shiftIsometry (lp.single 2 n (1 : ℂ)) = lp.single 2 (n + 1) (1 : ℂ) := by
   apply lp.ext
   funext k
-  show (shiftIsometry (lp.single 2 n (1 : ℂ))).val k =
-    ((lp.single 2 (n + 1) (1 : ℂ) : lp (fun _ : ℕ => ℂ) 2)).val k
+  show (shiftIsometry (lp.single 2 n (1 : ℂ))).toFun k =
+    ((lp.single 2 (n + 1) (1 : ℂ) : lp (fun _ : ℕ => ℂ) 2)).toFun k
   rw [shiftIsometry_apply]
   by_cases hk : k = n + 1
   · subst hk
@@ -204,15 +204,15 @@ theorem wanderingSub_shiftIsometry :
   apply le_antisymm
   · intro a ha
     rw [Submodule.mem_span_singleton]
-    refine ⟨a.val 0, ?_⟩
+    refine ⟨a.toFun 0, ?_⟩
     apply lp.ext
     funext k
-    show (a.val 0) • ((lp.single 2 0 (1 : ℂ) : lp (fun _ : ℕ => ℂ) 2)).val k = a.val k
+    show (a.toFun 0) • ((lp.single 2 0 (1 : ℂ) : lp (fun _ : ℕ => ℂ) 2)).toFun k = a.toFun k
     by_cases hk0 : k = 0
     · subst hk0
-      show (a.val 0) • Pi.single (M := fun _ : ℕ => ℂ) 0 (1 : ℂ) 0 = a.val 0
+      show (a.toFun 0) • Pi.single (M := fun _ : ℕ => ℂ) 0 (1 : ℂ) 0 = a.toFun 0
       rw [Pi.single_eq_same, smul_eq_mul, mul_one]
-    · have hak : a.val k = 0 := by
+    · have hak : a.toFun k = 0 := by
         have hmem : (shiftIsometry (lp.single 2 (k - 1) (1 : ℂ))) ∈
             LinearMap.range (shiftIsometry : lp (fun _ : ℕ => ℂ) 2 →ₗ[ℂ]
               lp (fun _ : ℕ => ℂ) 2) := ⟨_, rfl⟩
@@ -223,9 +223,9 @@ theorem wanderingSub_shiftIsometry :
           rw [← hkk]
           exact shiftIsometry_single (k - 1)
         rw [hS, lp.inner_single_left] at h0
-        have h0' : ⟪(1 : ℂ), a.val k⟫_ℂ = 0 := h0
+        have h0' : ⟪(1 : ℂ), a.toFun k⟫_ℂ = 0 := h0
         simpa using h0'
-      show (a.val 0) • Pi.single (M := fun _ : ℕ => ℂ) 0 (1 : ℂ) k = a.val k
+      show (a.toFun 0) • Pi.single (M := fun _ : ℕ => ℂ) 0 (1 : ℂ) k = a.toFun k
       rw [Pi.single_eq_of_ne hk0, smul_zero, hak]
   · rw [Submodule.span_le]
     intro y hy
@@ -238,7 +238,7 @@ theorem wanderingSub_shiftIsometry :
     intro z hz
     obtain ⟨w, hw⟩ := hz
     rw [← hw, lp.inner_single_right]
-    show ⟪shiftFun w.val 0, (1 : ℂ)⟫_ℂ = 0
+    show ⟪shiftFun w.toFun 0, (1 : ℂ)⟫_ℂ = 0
     rw [shiftFun_zero]
     exact inner_zero_left _
 
@@ -259,7 +259,7 @@ theorem inner_wandering_shift_example :
 theorem residualSub_shiftIsometry : residualSub shiftIsometry = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
-  have hzero : ∀ k, x.val k = 0 := by
+  have hzero : ∀ k, x.toFun k = 0 := by
     intro k
     have hxk : x ∈ LinearMap.range ((shiftIsometry ^ (k + 1) :
         lp (fun _ : ℕ => ℂ) 2 →ₗᵢ[ℂ] lp (fun _ : ℕ => ℂ) 2) :
@@ -267,14 +267,14 @@ theorem residualSub_shiftIsometry : residualSub shiftIsometry = ⊥ := by
       (Submodule.mem_iInf _).mp hx (k + 1)
     obtain ⟨z, hz⟩ := hxk
     have hz' : (shiftIsometry ^ (k + 1)) z = x := hz
-    have h2 : ((shiftIsometry ^ (k + 1)) z).val k = 0 := by
+    have h2 : ((shiftIsometry ^ (k + 1)) z).toFun k = 0 := by
       rw [shiftIsometry_pow_apply]
       simp
     rw [← hz']
     exact h2
   apply lp.ext
   funext k
-  show x.val k = 0
+  show x.toFun k = 0
   exact hzero k
 
 /-- The vector `e₀ + 2 • e₁` in `ℓ²(ℕ, ℂ)`. -/

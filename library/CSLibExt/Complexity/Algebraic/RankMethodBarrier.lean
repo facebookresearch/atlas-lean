@@ -14,6 +14,7 @@ import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.RingTheory.MvPowerSeries.Inverse
+import MathlibExt.LinearAlgebra.Matrix.RankAddGeneral
 
 /-!
 # The Efremenko–Garg–Oliveira–Wigderson tensor rank-method barrier
@@ -46,10 +47,8 @@ section RankSums
 
 variable [Fintype J]
 
-private theorem rank_add_le (A B : Matrix I J F) : (A + B).rank ≤ A.rank + B.rank := by
-  rw [Matrix.rank, Matrix.mulVecLin_add]
-  exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
-    (Submodule.finrank_add_le_finrank_add_finrank _ _)
+private theorem rank_add_le (A B : Matrix I J F) : (A + B).rank ≤ A.rank + B.rank :=
+  Matrix.rank_add_le A B
 
 private theorem rank_sum_le {K : Type*} (s : Finset K) (A : K → Matrix I J F) :
     (∑ k ∈ s, A k).rank ≤ ∑ k ∈ s, (A k).rank := by
@@ -128,13 +127,13 @@ private theorem blockDegree_apply (s : Finset (Fin d)) (x : Assignment d n) (p :
   · rw [Finset.sum_eq_single b]
     · simp [hb, eq_comm]
     · intro c _ hcb
-      simp [hcb]
+      simp [Ne.symm hcb]
     · exact fun h ↦ (h hb).elim
   · rw [Finset.sum_eq_zero]
     · simp [hb]
     · intro c hc
       have hcb : c ≠ b := fun h ↦ hb (h ▸ hc)
-      simp [hcb]
+      simp [Ne.symm hcb]
 
 private theorem blockDegree_full_eq {s : Finset (Fin d)} {x y : Assignment d n} :
     blockDegree s y = blockDegree Finset.univ x ↔ s = Finset.univ ∧ y = x := by
@@ -234,7 +233,10 @@ private theorem coeff_shiftedMatrix (A : Assignment d n → Matrix I J F) (a : V
       (MvPolynomial.monomial (blockDegree s y) (1 : F) * MvPolynomial.monomial 0 _) = _
     rw [MvPolynomial.monomial_mul_monomial, MvPolynomial.monomial_mul_monomial]
     simp
-  simp [Fintype.prod_add, Finset.mul_sum, hterm, blockDegree_full_eq, ite_and]
+  have hdegree (y : Assignment d n) (s : Finset (Fin d)) :
+      blockDegree Finset.univ x = blockDegree s y ↔ s = Finset.univ ∧ y = x :=
+    eq_comm.trans blockDegree_full_eq
+  simp [Fintype.prod_add, Finset.mul_sum, hterm, hdegree, ite_and]
 
 private noncomputable def partialDegree (s : Finset (Fin d)) (x : s → Fin n) : Variable d n →₀ ℕ :=
   ∑ b : s, Finsupp.single (b.val, x b) 1

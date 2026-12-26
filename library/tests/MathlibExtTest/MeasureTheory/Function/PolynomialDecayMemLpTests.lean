@@ -79,7 +79,7 @@ example {p : ℝ≥0∞} (hp : 1 ≤ p) :
 /-- Counterexample to the `≥` form of the decay hypothesis: the constant function `1`
 satisfies `‖1‖ ≥ 1 * (1 + |x|) ^ (-2)` everywhere, but `1 ∉ L^2 (ℝ)`. -/
 example : ¬ MemLp (fun _ : ℝ => (1 : ℝ)) 2 volume := by
-  rw [memLp_const_iff (by norm_num) (by norm_num)]
+  rw [memLp_const_iff (by norm_num)]
   rintro (h | h)
   · exact one_ne_zero h
   · rw [Real.volume_univ] at h

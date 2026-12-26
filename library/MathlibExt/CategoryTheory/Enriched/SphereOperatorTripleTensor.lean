@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+import Mathlib.CategoryTheory.Monoidal.Braided.Opposite
 
 @[expose] public section
 

@@ -216,7 +216,7 @@ private noncomputable def weightCoeff (w : G → ℕ) (k : ℕ) : TupleAlgebra I
 omit [DecidableEq I] in
 private lemma weightCoeff_single (w : G → ℕ) (k : ℕ) (x : I → G) (c : ZMod 2) :
     weightCoeff w k (AddMonoidAlgebra.single x c) = if ∑ i, w (x i) = k then c else 0 := by
-  simp [weightCoeff, Finsupp.single_apply]
+  simp [weightCoeff, Finsupp.applyAddHom_apply, Finsupp.single_apply, eq_comm]
 
 omit [DecidableEq I] in
 private lemma weightCoeff_permute (s : Perm I) (w : G → ℕ) (k : ℕ) (v : TupleAlgebra I G) :

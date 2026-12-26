@@ -10,6 +10,7 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import Mathlib.RingTheory.Localization.Basic
+import Mathlib.RingTheory.Flat.Localization
 
 /-!
 # The generic fibre of a scheme theoretic closure

@@ -1101,7 +1101,10 @@ private theorem coordinate_algebraMap {K E : Type*} {J : Type} [Field K] [Field 
     (i : J) (a : K) : B.coord i (algebraMap K E a) = if j = i then a else 0 := by
   have he : algebraMap K E a = a • B j := by rw [hj, Algebra.smul_def, mul_one]
   rw [he, map_smul, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
-  split <;> simp
+  by_cases hij : i = j
+  · subst i
+    simp
+  · simp [hij, Ne.symm hij]
 
 private theorem coordinate_operand_mem {K E : Type*} {I J : Type} [Field K] [Field E]
     [Algebra K E] (B : Module.Basis J K E) (j : J) (hj : B j = 1)

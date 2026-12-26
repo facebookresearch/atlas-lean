@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.QuadraticForms.FormClassGroup
 public import MathlibExt.NumberTheory.QuadraticForms.GaussClassNumberTotient
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import MathlibExt.NumberTheory.QuadraticForms.FormClassGroupCard
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # Genus theory: the elements of order dividing two in the form class group

@@ -114,7 +114,7 @@ private theorem memLp_runningMax (hmart : Martingale f ℱ μ) (hL2 : ∀ n, Mem
 proved directly from `|E[X | ℱ]| ≤ E[|X| | ℱ]`. -/
 private theorem Martingale.submartingale_abs (hf : Martingale f ℱ μ) :
     Submartingale (fun n ω => |f n ω|) ℱ μ := by
-  refine ⟨fun n => ?_, fun i j hij => ?_, fun n => (hf.integrable n).abs⟩
+  refine ⟨fun n => ?_, fun {i j} hij => ?_, fun n => (hf.integrable n).abs⟩
   · simpa [Real.norm_eq_abs] using (hf.stronglyMeasurable n).norm
   · have h1 : μ[f j | ℱ i] =ᵐ[μ] f i := hf.condExp_ae_eq hij
     have h2 : (fun ω => ‖μ[f j | ℱ i] ω‖) ≤ᵐ[μ] μ[(fun ω => ‖f j ω‖) | ℱ i] :=

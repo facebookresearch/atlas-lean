@@ -26,7 +26,7 @@ square-integrability of the score `x₀ u₀`. Then
 the sandwich (meat) matrix `popScoreCov`.
 
 Proof route (the CLT and Slutsky are not reproved): the multivariate CLT
-`ProbabilityTheory.tendstoInDistribution_inv_sqrt_smul_sum_sub` gives
+`ProbabilityTheory.tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner` gives
 `√n • (n⁻¹ ∑ xᵢ uᵢ) →ᵈ N(0, Ω)`; ST05.T01 (`tendsto_sampleGram_ae`) gives
 `Q̂ₙ → Q` a.s., hence `Q̂ₙ⁻¹ → Q⁻¹` in probability, entrywise in `k → k → ℝ`;
 Slutsky (`TendstoInDistribution.continuous_comp_prodMk_of_tendstoInMeasure_const`
@@ -301,7 +301,7 @@ private lemma tendstoInDistribution_sqrt_smul_mean_score {k : Type*} [Fintype k]
     have hvar := variance_inner_score hmeanScore hscore2 t
     rw [hvar]
     exact hasLaw_inner_multivariateGaussian_zero (popScoreCov_posSemidef hscore2) t
-  have hCLT := tendstoInDistribution_inv_sqrt_smul_sum_sub
+  have hCLT := tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner
     (X := fun i ω => WithLp.toLp 2 (U i ω • X i ω))
     (Y := (id : EuclideanSpace ℝ k → EuclideanSpace ℝ k))
     (P := μ) (P' := multivariateGaussian 0 (popScoreCov (X 0) (U 0) μ))

@@ -629,7 +629,7 @@ private lemma martingale_of_setIntegral_sub_eq_zero [IsProbabilityMeasure μ] {�
     {M : ℝ → Ω → ℝ} (hadapt : StronglyAdapted ℱ M) (hint : ∀ t, Integrable (M t) μ)
     (h : ∀ a b, a ≤ b → ∀ A, MeasurableSet[ℱ a] A → ∫ ω in A, (M b ω - M a ω) ∂μ = 0) :
     Martingale M ℱ μ := by
-  refine ⟨hadapt, fun a b hab => ?_⟩
+  refine ⟨hadapt, fun {a b} hab => ?_⟩
   refine (ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le a) (hint b)
     (fun s _ _ => (hint a).integrableOn) (fun s hs _ => ?_) (hadapt a).aestronglyMeasurable).symm
   have := h a b hab s hs

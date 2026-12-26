@@ -40,7 +40,7 @@ private theorem quadratic_posIndices : posIndices quadratic = [0, 2] := by
       have hk0 : k ≠ 0 := by omega
       have hk1 : k ≠ 1 := by omega
       have hk2 : k ≠ 2 := by omega
-      simp [quadratic, coeff_X_pow, coeff_X, coeff_C_of_ne_zero hk0, hk2, Ne.symm hk1]
+      simp [quadratic, coeff_X_pow, coeff_X, coeff_C_of_ne_zero hk0, hk2, hk1]
     · apply le_natDegree_of_ne_zero
       norm_num [quadratic, coeff_add, coeff_X_pow, coeff_X]
   have hr : Finset.range 3 = ({0, 1, 2} : Finset ℕ) := by decide

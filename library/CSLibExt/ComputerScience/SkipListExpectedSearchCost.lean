@@ -399,7 +399,9 @@ private theorem navigation_records {α β : Type*} [LinearOrder α]
     (searchNavigation query list).time = heightRecords
       ((list.entries.takeWhile (fun e => decide (e.key < query))).map Entry.height) +
       (list.entries.foldl (fun result entry => max result entry.height) 0 - 1) := by
-  rw [searchNavigation, searchForwardHops_records query _ _ positive]
+  rw [searchNavigation]
+  dsimp only
+  rw [searchForwardHops_records query _ _ positive]
   · rw [weakRecords_heightRecords]
   · intro e he
     exact fold_height_member_le _ 0 e ((List.takeWhile_sublist _).subset he)

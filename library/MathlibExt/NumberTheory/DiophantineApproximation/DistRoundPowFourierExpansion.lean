@@ -19,6 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Instances.AddCircle.Defs
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Order.Floor
 
 /-! # Fourier expansion of a power of the distance to the nearest integer
 
@@ -432,9 +433,9 @@ private noncomputable def fCirc (k : ℕ) (hk : 1 ≤ k) : C(AddCircle (1 : ℝ)
       (continuous_gFunC k).continuousOn⟩
 
 private lemma fourierCoeff_fCirc (k : ℕ) (hk : 1 ≤ k) :
-    fourierCoeff (fCirc k hk) = cFun k := by
+    AddCircle.fourierCoeff (fCirc k hk) = cFun k := by
   funext m
-  change fourierCoeff (AddCircle.liftIoc 1 0 (gFunC k)) m = cFun k m
+  change AddCircle.fourierCoeff (AddCircle.liftIoc 1 0 (gFunC k)) m = cFun k m
   rw [fourierCoeff_liftIoc_eq, fourierCoeffOn_eq_integral, cFun]
   simp only [zero_add, sub_zero, div_one, one_smul]
   apply intervalIntegral.integral_congr
@@ -471,7 +472,7 @@ private lemma hasSum_term_Icc {k : ℕ} (hk : 1 ≤ k) {v : ℝ} (hv : v ∈ Set
     HasSum (fun m : ℤ => cFun k m * Complex.exp (2 * Real.pi * Complex.I * (m : ℂ) * (v : ℂ)))
       ((gFun k v : ℂ)) := by
   have hfact : Fact ((0 : ℝ) < 1) := ⟨one_pos⟩
-  have hsum : Summable (fourierCoeff (fCirc k hk)) := by
+  have hsum : Summable (AddCircle.fourierCoeff (fCirc k hk)) := by
     rw [fourierCoeff_fCirc k hk]
     exact (summable_norm_cFun k hk).of_norm
   by_cases hv0 : v = 0

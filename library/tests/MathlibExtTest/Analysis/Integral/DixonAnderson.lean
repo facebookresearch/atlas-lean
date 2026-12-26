@@ -12,6 +12,7 @@ import MathlibExt.Analysis.Integral.DixonAnderson
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Polynomial
 
 namespace DixonAndersonTest
 open DixonAnderson Finset Matrix Set MeasureTheory Polynomial

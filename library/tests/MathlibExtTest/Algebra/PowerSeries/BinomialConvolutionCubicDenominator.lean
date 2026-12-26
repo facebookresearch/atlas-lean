@@ -53,7 +53,7 @@ example :
     refine (Polynomial.degree_lt_iff_coeff_zero p 3).2 ?_
     intro n hn
     have h0 : n ≠ 0 := by omega
-    have h1 : 1 ≠ n := by omega
+    have h1 : n ≠ 1 := by omega
     have h2 : n ≠ 2 := by omega
     simp [p, Polynomial.coeff_X, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, h0, h1, h2]
   have hf : f * (1 + C (-7 : ℚ) * X + C 14 * X ^ 2 + C (-8 : ℚ) * X ^ 3) =

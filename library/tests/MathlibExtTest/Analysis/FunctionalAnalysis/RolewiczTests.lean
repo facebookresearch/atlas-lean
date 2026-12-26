@@ -13,6 +13,7 @@ public import MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex
 public import MathlibExt.Analysis.InnerProductSpace.SeparableHilbertBasis
 
 import Mathlib.Tactic.Choose
+import Mathlib.Topology.Baire.CompleteMetrizable
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

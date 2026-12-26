@@ -44,20 +44,21 @@ open scoped ComplexConjugate
 namespace PeriodicRealFourier
 
 local notation "ℱ" => fun {T : ℝ} (h : 0 < T) (f : ℝ → ℝ) ↦
-  fourierCoeffOn h (fun t ↦ (f t : ℂ))
+  AddCircle.fourierCoeffOn h (fun t ↦ (f t : ℂ))
 
 private theorem coeff_lift {T : ℝ} (hT : 0 < T) [Fact (0 < T)] (f : ℝ → ℝ) (k : ℤ) :
-    fourierCoeff (liftIoc T 0 (fun t ↦ (f t : ℂ))) k = ℱ hT f k := by
-  simpa only [zero_add] using fourierCoeff_liftIoc_eq (T := T) (a := 0) (fun t ↦ (f t : ℂ)) k
+    AddCircle.fourierCoeff (liftIoc T 0 (fun t ↦ (f t : ℂ))) k = ℱ hT f k := by
+  simpa only [zero_add] using
+    AddCircle.fourierCoeff_liftIoc_eq (T := T) (a := 0) (fun t ↦ (f t : ℂ)) k
 
 private theorem coeff_neg {T : ℝ} (hT : 0 < T) (f : ℝ → ℝ) (k : ℤ) :
     ℱ hT f (-k) = conj (ℱ hT f k) := by
   let _ : Fact (0 < T) := ⟨hT⟩
   rw [← coeff_lift hT, ← coeff_lift hT]
-  simp only [fourierCoeff, neg_neg, smul_eq_mul, ← integral_conj]
+  simp only [AddCircle.fourierCoeff, neg_neg, smul_eq_mul, ← integral_conj]
   apply integral_congr_ae
   filter_upwards [] with t
-  simp [fourier_neg, liftIoc, -fourier_apply]
+  simp [AddCircle.fourier_neg, liftIoc, -AddCircle.fourier_apply]
 
 /-- The convolution of the Fourier coefficients of `f` and `g` at each integer `n` converges
 to the `n`th Fourier coefficient of `f g`.
@@ -78,20 +79,20 @@ theorem hasSum_product {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuo
       (Complex.continuous_ofReal.comp hs).continuousOn⟩
   let F := lift f hf pf
   let G := lift g hg pg
-  let U := fourier (-n) * G
+  let U := AddCircle.fourier (-n) * G
   let X := F.toLp 2 haarAddCircle ℂ
   let Y := U.toLp 2 haarAddCircle ℂ
   have hb (Z : Lp ℂ 2 (@haarAddCircle T _)) (k : ℤ) :
-      inner ℂ (fourierBasis k) Z = fourierCoeff Z k := by
-    rw [← HilbertBasis.repr_apply_apply, fourierBasis_repr]
-  have hX (k : ℤ) : inner ℂ X (fourierBasis k) = ℱ hT f (-k) := by
-    rw [← inner_conj_symm X (fourierBasis k), hb, fourierCoeff_toLp F]
+      inner ℂ (AddCircle.fourierBasis k) Z = AddCircle.fourierCoeff Z k := by
+    rw [← HilbertBasis.repr_apply_apply, AddCircle.fourierBasis_repr]
+  have hX (k : ℤ) : inner ℂ X (AddCircle.fourierBasis k) = ℱ hT f (-k) := by
+    rw [← inner_conj_symm X (AddCircle.fourierBasis k), hb, AddCircle.fourierCoeff_toLp F]
     exact congrArg conj (coeff_lift hT f k) |>.trans (coeff_neg hT f k).symm
-  have hY (k : ℤ) : inner ℂ (fourierBasis k) Y = ℱ hT g (k + n) := by
-    rw [hb, fourierCoeff_toLp U, AddCircle.fourierCoeff_modulate G n k]
+  have hY (k : ℤ) : inner ℂ (AddCircle.fourierBasis k) Y = ℱ hT g (k + n) := by
+    rw [hb, AddCircle.fourierCoeff_toLp U, AddCircle.fourierCoeff_modulate G n k]
     exact coeff_lift hT g (k + n)
   have hXY : inner ℂ X Y = ℱ hT (fun t ↦ f t * g t) n := by
-    rw [L2.inner_def, ← coeff_lift hT, fourierCoeff]
+    rw [L2.inner_def, ← coeff_lift hT, AddCircle.fourierCoeff]
     apply integral_congr_ae
     filter_upwards [ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ) haarAddCircle F,
       ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ) haarAddCircle U] with t hx hy
@@ -99,14 +100,14 @@ theorem hasSum_product {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuo
     change Y t = U t at hy
     rw [hx, hy]
     simp only [U, ContinuousMap.mul_apply, RCLike.inner_apply', smul_eq_mul]
-    change conj (f _ : ℂ) * (fourier (-n) t * (g _ : ℂ)) =
-      fourier (-n) t * ((f _ * g _ : ℝ) : ℂ)
+    change conj (f _ : ℂ) * (AddCircle.fourier (-n) t * (g _ : ℂ)) =
+      AddCircle.fourier (-n) t * ((f _ * g _ : ℝ) : ℂ)
     rw [Complex.conj_ofReal, Complex.ofReal_mul]
     ring
   apply (Equiv.neg ℤ).hasSum_iff.mp
   change HasSum (fun k : ℤ ↦ ℱ hT f (-k) * ℱ hT g (n - -k)) _
   simpa only [sub_neg_eq_add, add_comm n, hX, hY, hXY]
-    using fourierBasis.hasSum_inner_mul_inner X Y
+    using AddCircle.fourierBasis.hasSum_inner_mul_inner X Y
 
 /-- The zero-frequency coefficient is the real period average of `f`.
 The integral and coefficient use the same total Bochner-integral convention.
@@ -116,7 +117,7 @@ The integral and coefficient use the same total Bochner-integral convention.
 Sources: Kuehn and Gross, arXiv:1105.3662, §2.3 following (16). -/
 theorem coeff_zero {T : ℝ} (hT : 0 < T) (f : ℝ → ℝ) :
     ℱ hT f 0 = ((T⁻¹ * ∫ t in 0..T, f t : ℝ) : ℂ) := by
-  simp [fourierCoeffOn_eq_integral, intervalIntegral.integral_ofReal, real_smul]
+  simp [AddCircle.fourierCoeffOn_eq_integral, intervalIntegral.integral_ofReal, real_smul]
 
 /-- The mean of `f g` is the product of the real zero modes plus twice the sum, over
 strictly positive frequencies, of `Re f̂ Re ĝ + Im f̂ Im ĝ`.
@@ -172,9 +173,9 @@ theorem coeff_derivative {T : ℝ} (hT : 0 < T) {f d : ℝ → ℝ} (pf : Functi
 
 private theorem weighted_integrable {T : ℝ} (hT : 0 < T) {f : ℝ → ℝ} (hf : Continuous f)
     (n : ℤ) : IntervalIntegrable (fun x : ℝ ↦
-      fourier (-n) (x : AddCircle (T - 0)) * (f x : ℂ)) volume 0 T := by
+      AddCircle.fourier (-n) (x : AddCircle (T - 0)) * (f x : ℂ)) volume 0 T := by
   let _ : Fact (0 < T - 0) := ⟨by simpa using hT⟩
-  exact (((fourier (-n)).continuous.comp (AddCircle.continuous_mk' _)).mul
+  exact (((AddCircle.fourier (-n)).continuous.comp (AddCircle.continuous_mk' _)).mul
     (Complex.continuous_ofReal.comp hf)).intervalIntegrable 0 T
 
 /-- Fourier coefficients of the difference on `[0,T]` subtract pointwise.
@@ -187,7 +188,7 @@ Sources: Kuehn and Gross, arXiv:1105.3662, §§2.3 and 6; linearity of (16). -/
 theorem coeff_sub {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
     ℱ hT (f - g) = ℱ hT f - ℱ hT g := by
   funext n
-  simp only [fourierCoeffOn_eq_integral, Pi.sub_apply, Complex.ofReal_sub, smul_eq_mul,
+  simp only [AddCircle.fourierCoeffOn_eq_integral, Pi.sub_apply, Complex.ofReal_sub, smul_eq_mul,
     mul_sub, intervalIntegral.integral_sub (weighted_integrable hT hf n)
       (weighted_integrable hT hg n), smul_sub]
 
@@ -201,7 +202,7 @@ Sources: Kuehn and Gross, arXiv:1105.3662, §§2.3 and 6; linearity of (16). -/
 theorem coeff_add {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
     ℱ hT (f + g) = ℱ hT f + ℱ hT g := by
   funext n
-  simp only [fourierCoeffOn_eq_integral, Pi.add_apply, Complex.ofReal_add, smul_eq_mul,
+  simp only [AddCircle.fourierCoeffOn_eq_integral, Pi.add_apply, Complex.ofReal_add, smul_eq_mul,
     mul_add, intervalIntegral.integral_add (weighted_integrable hT hf n)
       (weighted_integrable hT hg n), smul_add]
 

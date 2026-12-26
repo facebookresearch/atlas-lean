@@ -357,7 +357,7 @@ private theorem exponent_update (θ : {e : Sym2 V // ¬e.IsDiag} → ℝ) (x : V
     congr 1
     revert hu
     induction e.1 with
-    | h a c =>
+    | mk a c =>
       intro hu
       have ha : a ≠ u := fun h => hu (h ▸ Sym2.mem_mk_left a c)
       have hc : c ≠ u := fun h => hu (h ▸ Sym2.mem_mk_right a c)

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Computability.Machines.DenseChoice
+import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum

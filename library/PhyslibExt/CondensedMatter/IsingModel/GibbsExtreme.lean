@@ -117,7 +117,7 @@ lemma bond_glue_supermod (n : ℕ) (η η' : ConfigSpace (Site d)) (hle : η ≤
     bond (glue η a) e + bond (glue η' b) e
       ≤ bond (glue η (a ⊓ b)) e + bond (glue η' (a ⊔ b)) e := by
   induction e using Sym2.inductionOn with
-  | hf x y =>
+  | mk x y =>
     simp only [bond_mk]
     rw [spin_glue_inf n η η' hle a b x, spin_glue_inf n η η' hle a b y,
         spin_glue_sup n η η' hle a b x, spin_glue_sup n η η' hle a b y]

@@ -54,6 +54,7 @@ example (T : H₁ →L[ℂ] H₂) (ν : ℝ) {E : ℝ} (hE : E < 0) : T.holderSo
 example (ν E : ℝ) : (ContinuousLinearMap.id ℂ H₁).holderSourceSet ν E = Metric.closedBall 0 E := by
   have hT : (ContinuousLinearMap.id ℂ H₁)† ∘L ContinuousLinearMap.id ℂ H₁ = 1 := by
     rw [adjoint_id, id_comp, one_def]
-  simp [holderSourceSet, hT, CFC.one_rpow]
+  rw [holderSourceSet, hT, CFC.one_rpow]
+  simp [one_def]
 
 end MathlibExtTest.Analysis.InnerProductSpace.HolderSourceSet

@@ -42,7 +42,7 @@ private noncomputable def colorPoly (j : ℕ) (z : ℂ) : Polynomial ℂ :=
 private lemma color_coeff (j i : ℕ) (z : ℂ) :
     (colorPoly j z).coeff i = bishopColorQuasiCoeff j i z := by
   rw [colorPoly, finsetSum_coeff]
-  simp only [coeff_monomial, Finsupp.single_apply, sum_ite_eq']
+  simp only [coeff_monomial, Finsupp.single_apply, sum_ite_eq]
   split_ifs with h
   · rfl
   · have hi : 2 * j < i := by simpa using h

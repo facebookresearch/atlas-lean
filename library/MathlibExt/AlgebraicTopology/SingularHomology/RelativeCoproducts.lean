@@ -104,7 +104,7 @@ theorem relativeSingularChainSigmaIso_hom_ι (j : J) :
   rw [relativeSingularChainSigmaIso, Iso.trans_hom, Functor.mapIso_hom]
   change Sigma.ι _ j ≫ (PreservesCoproduct.iso (relativeSingularChainFunctor C R) P).inv ≫
       (relativeSingularChainFunctor C R).map (TopPair.sigmaIsoSigma P).hom = _
-  rw [PreservesCoproduct.inv_hom]
+  rw [PreservesCoproduct.iso_inv]
   rw [← Category.assoc]
   rw [Limits.ι_comp_sigmaComparison]
   rw [← (relativeSingularChainFunctor C R).map_comp, TopPair.sigmaIsoSigma_hom_ι]

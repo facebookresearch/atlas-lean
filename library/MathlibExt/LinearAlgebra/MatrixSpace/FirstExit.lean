@@ -306,7 +306,8 @@ theorem secondWongSeq_blowup_stable_of_contained [Nonempty d]
         ((kroneckerBlowup B d).map (Matrix.mulVecBilin K K)) r :=
   LinearMap.stable_of_contained_multiple A.mulVecLin
     ((kroneckerBlowup B d).map (Matrix.mulVecBilin K K)) (Fintype.card d) r
-    Fintype.card_pos hRank (secondWongSeq_blowup_finrank_dvd A B) hRange
+    Fintype.card_pos ((Matrix.finrank_range_mulVecLin A).trans hRank)
+      (secondWongSeq_blowup_finrank_dvd A B) hRange
 
 /-- **The first blow-up exit occurs within the rank bound.**
 
@@ -330,7 +331,8 @@ theorem exists_secondWongSeq_blowup_first_exit [Nonempty d]
     intro h
     exact hExit (LinearMap.limit_contained_of_contained_multiple A.mulVecLin
       ((kroneckerBlowup B d).map (Matrix.mulVecBilin K K)) (Fintype.card d) r
-      Fintype.card_pos hRank (secondWongSeq_blowup_finrank_dvd A B) h)
+      Fintype.card_pos ((Matrix.finrank_range_mulVecLin A).trans hRank)
+      (secondWongSeq_blowup_finrank_dvd A B) h)
   obtain ⟨k, hk, hprev, hexit⟩ := LinearMap.exists_first_exit_index A.mulVecLin
     ((kroneckerBlowup B d).map (Matrix.mulVecBilin K K)) (r + 1) hnext
   exact ⟨k, Nat.le_of_lt_succ hk, hprev, hexit⟩

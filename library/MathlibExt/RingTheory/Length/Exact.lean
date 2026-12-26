@@ -54,7 +54,7 @@ theorem length_self_eq_of_ringEquiv
     Module.length R R = Module.length S S := by
   let _ : Algebra R S := e.toRingHom.toAlgebra
   let eAlg : R ≃ₐ[R] S :=
-    AlgEquiv.ofRingEquiv fun _ => rfl
+    AlgEquiv.ofCommutes e fun _ => rfl
   exact eAlg.toLinearEquiv.length_eq.trans
     (Module.length_eq_of_surjective e.surjective)
 

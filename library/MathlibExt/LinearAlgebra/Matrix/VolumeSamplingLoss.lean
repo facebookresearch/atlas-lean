@@ -122,7 +122,7 @@ theorem volume_sampling_loss_le {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℝ)
   have wz : G.det = Z := by simpa only [D, Z, ← pow_two] using mixed A A
   have full : LinearMap.range G.mulVecLin = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [← Matrix.rank, show G = Aᵀ * A from rfl, rank_transpose_mul_self, hA,
+    rw [Matrix.finrank_range_mulVecLin, show G = Aᵀ * A from rfl, rank_transpose_mul_self, hA,
       Module.finrank_pi, Fintype.card_fin]
   have unit : IsUnit G := mulVec_surjective_iff_isUnit.mp (LinearMap.range_eq_top.mp full)
   have pos : 0 < Z := lt_of_le_of_ne (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (by

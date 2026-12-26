@@ -656,10 +656,10 @@ theorem stewart_degreeBound (α : ℂ)
             gcongr
             linarith [Real.add_one_le_exp (1 / (10000 * (d : ℝ) * Real.log d))]
         _ = Real.exp ((K : ℝ) * (1 / (10000 * (d : ℝ) * Real.log d))) :=
-            (Real.exp_nat_mul _ K).symm
+            (Real.exp_natCast_mul K _).symm
         _ ≤ Real.exp d := Real.exp_le_exp.mpr hcK
     have hexp : Real.exp d < 3 ^ d := by
-      have h := Real.exp_nat_mul 1 d
+      have h := Real.exp_natCast_mul d 1
       rw [mul_one] at h
       rw [h]
       exact pow_lt_pow_left₀ (Real.exp_one_lt_d9.trans (by norm_num)) (Real.exp_pos 1).le

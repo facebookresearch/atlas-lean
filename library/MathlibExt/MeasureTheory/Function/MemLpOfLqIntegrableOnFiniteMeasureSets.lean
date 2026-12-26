@@ -100,6 +100,7 @@ theorem memLp_of_memLp_of_lintegral_rpow_lt_top_of_measure_lt_top
         exact ENNReal.rpow_le_rpow_of_exponent_ge hx'.le (ENNReal.toReal_mono hq.ne hpq.le)
       _ ≤ ∫⁻ x, ‖f x‖ₑ ^ p.toReal ∂volume := setLIntegral_le_lintegral _ _
       _ < ∞ := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp_top hfLp.eLpNorm_lt_top
+  rw [memLp_iff_eLpNorm_of_ne_zero hq0]
   apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
     hq0 hq.ne hfLp.aestronglyMeasurable).mpr
   rw [← lintegral_add_compl _ hAm]

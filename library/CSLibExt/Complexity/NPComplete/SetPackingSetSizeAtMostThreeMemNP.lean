@@ -19,6 +19,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import Mathlib.Data.List.Flatten
 
 /-!
 # SET PACKING with sets of size at most 3 belongs to NP

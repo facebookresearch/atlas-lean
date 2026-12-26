@@ -138,10 +138,6 @@ section MapApply
 
 variable {R : Cᵒᵖ ⥤ RingCat.{w}} (M : PresheafOfModules.{z} R)
 
-/-- The restriction map of `M` along an identity morphism fixes every section. -/
-lemma map_id_apply (X : Cᵒᵖ) (x : M.obj X) : M.map (𝟙 X) x = x := by
-  rw [M.map_id]; rfl
-
 /-- Restricting a section along an identity morphism leaves it unchanged. -/
 @[simp]
 lemma restrictₛₗ_id_apply (X : Cᵒᵖ) (x : M.obj X) : M.restrictₛₗ (𝟙 X) x = x :=

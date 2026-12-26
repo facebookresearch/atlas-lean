@@ -23,7 +23,7 @@ example (n : ℕ) :
 example :
     ∑ k ∈ range 3, (-1 : ℚ) ^ k * ((Nat.choose 3 (k + 1) : ℚ) / ((1 + k).choose k : ℚ)) *
         (Nat.stirlingSecond (1 + k) k : ℚ) = -1 / 2 := by
-  simpa only [bernoulli_one] using
+  simpa only [bernoulli_one, neg_div, one_div] using
     (sum_choose_div_choose_mul_stirlingSecond_eq_bernoulli 2).1 1 (by decide)
 
 -- At r = 3 the Bernoulli number vanishes and the entire sum is the boundary correction.

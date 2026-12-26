@@ -6069,13 +6069,13 @@ private def ntDefect {n : ℕ} (π : Equiv.Perm (Fin n)) : Equiv.Perm (Fin n) :=
   finRotate n * π * finRotate n * π.symm
 
 private def ntBreaks {n : ℕ} (π : Equiv.Perm (Fin n)) : Finset (Fin n) :=
-  (ntDefect π).support.map π.symm.toEmbedding
+  (ntDefect π).supportFinset.map π.symm.toEmbedding
 
 private lemma nt_mem_breaks_iff {n : ℕ} [NeZero n]
     (π : Equiv.Perm (Fin n)) (i : Fin n) :
     i ∈ ntBreaks π ↔ π (finRotate n i) ≠ (finRotate n).symm (π i) := by
   simp only [ntBreaks, Finset.mem_map, Equiv.coe_toEmbedding,
-    Equiv.Perm.mem_support]
+    Equiv.Perm.mem_supportFinset_iff]
   constructor
   · rintro ⟨x, hx, hxi⟩
     subst i
@@ -6087,7 +6087,7 @@ private lemma nt_mem_breaks_iff {n : ℕ} [NeZero n]
     simpa [ntDefect, Equiv.Perm.mul_apply] using h
 
 private lemma nt_card_breaks {n : ℕ} (π : Equiv.Perm (Fin n)) :
-    (ntBreaks π).card = (ntDefect π).support.card := by
+    (ntBreaks π).card = (ntDefect π).supportFinset.card := by
   simp [ntBreaks]
 
 private lemma nt_card_breaks_ne_one {n : ℕ} (π : Equiv.Perm (Fin n)) :
@@ -6557,7 +6557,7 @@ private lemma ntDefect_sign {n : ℕ} (π : Equiv.Perm (Fin n)) :
 private lemma nt_card_breaks_ne_two {n : ℕ} (π : Equiv.Perm (Fin n)) :
     (ntBreaks π).card ≠ 2 := by
   intro h
-  have hsupp : (ntDefect π).support.card = 2 := by
+  have hsupp : (ntDefect π).supportFinset.card = 2 := by
     rw [← nt_card_breaks]
     exact h
   have hswap : (ntDefect π).IsSwap := Equiv.Perm.card_support_eq_two.mp hsupp
@@ -7150,7 +7150,7 @@ private lemma ntOccurrence_delete {m : ℕ} {σ : Equiv.Perm (Fin (m + 1))}
 
 private lemma ntDoubleSwap_support {n : ℕ} {a b c d : Fin n}
     (hab : a.val < b.val) (hbc : b.val < c.val) (hcd : c.val < d.val) :
-    (Equiv.swap a c * Equiv.swap b d : Equiv.Perm (Fin n)).support =
+    (Equiv.swap a c * Equiv.swap b d : Equiv.Perm (Fin n)).supportFinset =
       {a, b, c, d} := by
   have hab' : a ≠ b := by intro h; subst b; omega
   have hac : a ≠ c := by intro h; subst c; omega
@@ -7159,7 +7159,7 @@ private lemma ntDoubleSwap_support {n : ℕ} {a b c d : Fin n}
   have hbd : b ≠ d := by intro h; subst d; omega
   have hcd' : c ≠ d := by intro h; subst d; omega
   ext x
-  simp only [Equiv.Perm.mem_support, Finset.mem_insert, Finset.mem_singleton]
+  simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_insert, Finset.mem_singleton]
   constructor
   · intro hx
     by_contra hout
@@ -7278,17 +7278,17 @@ private lemma ntBoundary_subset_doubleSwap_breaks {n j : ℕ} (hj : j + 1 ≤ n)
   let _ : NeZero n := ⟨by omega⟩
   let P : Finset (Fin n) := {a, b, c, d}
   let δ := (Equiv.swap a c * Equiv.swap b d : Equiv.Perm (Fin n))
-  have hsupp : δ.support = P := ntDoubleSwap_support hab hbc hcd
+  have hsupp : δ.supportFinset = P := ntDoubleSwap_support hab hbc hcd
   have hmove (x : Fin n) : δ x ≠ x ↔ x ∈ P := by
     rw [← hsupp]
-    simp only [Equiv.Perm.mem_support]
+    simp only [Equiv.Perm.mem_supportFinset_iff]
   intro i hi
   rw [nt_mem_breaks_beta_doubleSwap_iff hj]
   have hboundary := (nt_mem_boundary_iff P i).1 hi
   by_cases hiP : i ∈ P
   · have hriP : finRotate n i ∉ P := hboundary.mp hiP
     have hfix : δ (finRotate n i) = finRotate n i :=
-      Equiv.Perm.notMem_support.mp (by rwa [hsupp])
+      Equiv.Perm.notMem_supportFinset_iff.mp (by rwa [hsupp])
     rw [hfix]
     intro heq
     have heq' := (finRotate n).injective heq
@@ -7296,7 +7296,7 @@ private lemma ntBoundary_subset_doubleSwap_breaks {n j : ℕ} (hj : j + 1 ≤ n)
   · have hriP : finRotate n i ∈ P := by
       by_contra h
       exact hiP (hboundary.mpr h)
-    have hfix : δ i = i := Equiv.Perm.notMem_support.mp (by rwa [hsupp])
+    have hfix : δ i = i := Equiv.Perm.notMem_supportFinset_iff.mp (by rwa [hsupp])
     rw [hfix]
     exact (hmove (finRotate n i)).2 hriP
 
@@ -7309,10 +7309,10 @@ private lemma ntDoubleSwap_breaks_of_outside {n j : ℕ} (hj : j + 1 ≤ n)
   let _ : NeZero n := ⟨by omega⟩
   let P : Finset (Fin n) := {a, b, c, d}
   let δ := (Equiv.swap a c * Equiv.swap b d : Equiv.Perm (Fin n))
-  have hsupp : δ.support = P := ntDoubleSwap_support hab hbc hcd
-  have hfixi : δ i = i := Equiv.Perm.notMem_support.mp (by rwa [hsupp])
+  have hsupp : δ.supportFinset = P := ntDoubleSwap_support hab hbc hcd
+  have hfixi : δ i = i := Equiv.Perm.notMem_supportFinset_iff.mp (by rwa [hsupp])
   have hfixri : δ (finRotate n i) = finRotate n i :=
-    Equiv.Perm.notMem_support.mp (by rwa [hsupp])
+    Equiv.Perm.notMem_supportFinset_iff.mp (by rwa [hsupp])
   rw [nt_mem_breaks_beta_doubleSwap_iff hj, hfixi, hfixri]
   simp
 

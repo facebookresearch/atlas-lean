@@ -20,6 +20,7 @@ import Mathlib.GroupTheory.Subgroup.Centralizer
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Positivity
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # The normal covering number of the symmetric groups
@@ -145,7 +146,7 @@ private theorem conjugate_mem_stabilizer_initialSegment {k n : ℕ} (hk : k ≤ 
 private theorem exists_commuting_pow_eq_one_of_dvd_cycleType
     {α : Type*} [Fintype α] [DecidableEq α] {p : ℕ} (hp : 1 < p) (σ : Perm α)
     (hσ : ∀ k ∈ σ.cycleType, p ∣ k) :
-    ∃ ρ : Perm α, Commute σ ρ ∧ ρ ^ p = 1 ∧ ρ.support = σ.support := by
+    ∃ ρ : Perm α, Commute σ ρ ∧ ρ ^ p = 1 ∧ ρ.supportFinset = σ.supportFinset := by
   induction σ using Equiv.Perm.cycle_induction_on with
   | base_one => exact ⟨1, Commute.one_right _, one_pow _, rfl⟩
   | base_cycles σ hcycle =>
@@ -174,7 +175,7 @@ private theorem exists_commuting_pow_eq_one_of_dvd_cycleType
     · rw [hρη.support_mul, hd.support_mul, hsρ, hsη]
 
 private theorem cycleType_of_pow_eq_one_of_support_eq_univ {n p : ℕ}
-    [Fact p.Prime] {ρ : Perm (Fin n)} (hp : ρ ^ p = 1) (hρ : ρ.support = univ) :
+    [Fact p.Prime] {ρ : Perm (Fin n)} (hp : ρ ^ p = 1) (hρ : ρ.supportFinset = univ) :
     ρ.cycleType = Multiset.replicate (n / p) p := by
   have htype := cycleType_of_pow_prime_eq_one hp
   have hsum := ρ.sum_cycleType
@@ -197,12 +198,12 @@ private theorem centralizer_ne_top_of_uniform_cycleType {n p : ℕ} (hn : 3 ≤ 
     (hpn : p ∣ n) {ρ : Perm (Fin n)}
     (hρ : ρ.cycleType = Multiset.replicate (n / p) p) :
     Subgroup.centralizer ({ρ} : Set (Perm (Fin n))) ≠ ⊤ := by
-  have hs : ρ.support = univ := by
+  have hs : ρ.supportFinset = univ := by
     apply eq_univ_of_card
     rw [← ρ.sum_cycleType, hρ, Multiset.sum_replicate, nsmul_eq_mul, Nat.cast_id,
       Nat.div_mul_cancel hpn, Fintype.card_fin]
   let x : Fin n := ⟨0, by omega⟩
-  have hx : ρ x ≠ x := mem_support.mp (hs ▸ mem_univ x)
+  have hx : ρ x ≠ x := mem_supportFinset_iff.mp (hs ▸ mem_univ x)
   obtain ⟨z, hz⟩ : ∃ z, z ∉ ({x, ρ x} : Finset (Fin n)) := by
     by_contra! h
     have hc := Finset.card_insert_le (a := x) ({ρ x} : Finset (Fin n))
@@ -218,7 +219,7 @@ private theorem centralizer_ne_top_of_uniform_cycleType {n p : ℕ} (hn : 3 ≤ 
 
 private theorem conjugate_mem_centralizer_of_dvd_cycleType {n p : ℕ} (hp : p.Prime)
     {ρ σ : Perm (Fin n)} (hρ : ρ.cycleType = Multiset.replicate (n / p) p)
-    (hσ : σ.support = univ) (hdiv : ∀ k ∈ σ.cycleType, p ∣ k) :
+    (hσ : σ.supportFinset = univ) (hdiv : ∀ k ∈ σ.cycleType, p ∣ k) :
     ∃ τ ∈ Subgroup.centralizer ({ρ} : Set (Perm (Fin n))), IsConj σ τ := by
   let : Fact p.Prime := ⟨hp⟩
   obtain ⟨η, hc, hη, hs⟩ := exists_commuting_pow_eq_one_of_dvd_cycleType hp.one_lt σ hdiv
@@ -317,21 +318,21 @@ private theorem normalCoveringNumber_le_coveringSizes {n m : ℕ} (hn : 3 ≤ n)
     obtain ⟨τ, hτ, hc⟩ := conjugate_mem_stabilizer_initialSegment
       (coveringSizes_bounds k.prop).2.le σ s hs hσ
     exact ⟨Sum.inl k, τ, hτ, hc⟩
-  by_cases hσ : σ.support = univ
+  by_cases hσ : σ.supportFinset = univ
   · have hsum : σ.cycleType.toList.sum = n := by
       simp [σ.sum_cycleType, hσ]
     have hpos (k : ℕ) (hk : k ∈ σ.cycleType.toList) : 0 < k :=
       zero_lt_one.trans (one_lt_of_mem_cycleType (Multiset.mem_toList.mp hk))
     rcases covering_cases hm hmn hn hsum hpos with ⟨k, hk, hks⟩ | ⟨p, hp, hd⟩
     · obtain ⟨c, τ, hστ, hct, _, hcard⟩ := mem_cycleType_iff.mp (Multiset.mem_toList.mp hk)
-      apply hintrans ⟨k, hks⟩ c.support hcard
+      apply hintrans ⟨k, hks⟩ c.supportFinset hcard
       apply mem_stabilizer_set.mpr
       exact mem_support_iff_of_commute (hστ ▸ ((Commute.refl c).mul_right hct.commute).symm)
     · let p' : m.primeFactors := ⟨p, hp⟩
       obtain ⟨τ, hτ, hc⟩ := conjugate_mem_centralizer_of_dvd_cycleType (hprime p') (hρ p')
         hσ (fun k hk ↦ hd k (Multiset.mem_toList.mpr hk))
       exact ⟨Sum.inr p', τ, hτ, hc⟩
-  · obtain ⟨x, hx⟩ : ∃ x, x ∉ σ.support := by
+  · obtain ⟨x, hx⟩ : ∃ x, x ∉ σ.supportFinset := by
       simpa [eq_univ_iff_forall] using hσ
     apply hintrans ⟨1, mem_coveringSizes_of_small Nat.one_pos (by omega)⟩ {x} (by simp)
     apply mem_stabilizer_set.mpr

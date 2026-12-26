@@ -162,14 +162,14 @@ private def weight : Sym2 (Fin 3) → ℝ :=
 
 private theorem weight_positive (e : Sym2 (Fin 3)) (he : ¬e.IsDiag) : 0 < weight e := by
   induction e using Sym2.inductionOn with
-  | hf a b => fin_cases a <;> fin_cases b <;> simp_all [weight, Sym2.IsDiag] <;> norm_num
+  | mk a b => fin_cases a <;> fin_cases b <;> simp_all [weight, Sym2.IsDiag] <;> norm_num
 
 private theorem weight_injective : Set.InjOn weight {e | ¬e.IsDiag} := by
   intro e he f hf hw
   induction e using Sym2.inductionOn with
-  | hf a b =>
+  | mk a b =>
     induction f using Sym2.inductionOn with
-    | hf c d =>
+    | mk c d =>
       fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
         simp_all [weight, Sym2.IsDiag]
 

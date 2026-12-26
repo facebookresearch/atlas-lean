@@ -148,10 +148,10 @@ abbrev IntegralClosedSubstack (X : Stack S) (d : ℤ) :=
 
 /-- Integral cycles are free on actual closed full cuts, not on atlas names. -/
 abbrev CycleGroup (X : Stack S) (d : ℤ) :=
-  FreeAbelianGroup (IntegralClosedSubstack X d)
+  FreeAddCommGroup (IntegralClosedSubstack X d)
 
 def cycleClass {X : Stack S} {d : ℤ} (Z : IntegralClosedSubstack X d) :
-    CycleGroup X d := FreeAbelianGroup.of Z
+    CycleGroup X d := FreeAddCommGroup.of Z
 
 abbrev ChartField {X : Stack S} (a : IntegralAtlas X) := a.atlas.U.left.functionField
 

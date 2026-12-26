@@ -23,6 +23,7 @@ import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.NumberTheory.Divisors
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Algebra.Ring.GeomSum
 
 /-! # Near and deficient `F_k`-perfect numbers
 

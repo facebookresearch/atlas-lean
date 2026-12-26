@@ -49,21 +49,30 @@ universe u
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] (p : Ideal R) [p.IsPrime]
 
+/-- The ring map of the right tensor factor of the fibre. -/
+private noncomputable abbrev fiberRight : S →+* p.Fiber S :=
+  (includeRight : S →ₐ[R] p.Fiber S).toRingHom
+
 -- The localization of the fibre `κ(𝔭) ⊗[R] S` at a prime `q` is the quotient of the localization of
 -- `S` at the prime under `q` by `𝔭`, as `S`-algebras. This is Mathlib's `Ideal.Fiber.algEquivAux₂`,
 -- adapted to be `S`-linear rather than `R`-linear, so that the square with the map of fibres
 -- commutes on elements of `S`.
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private noncomputable def fiberLocEquiv (q : Ideal (p.Fiber S)) [q.IsPrime] :
-    Localization.AtPrime q ≃ₐ[S] Localization.AtPrime (q.comap includeRight) ⧸
-      (p.map (algebraMap R S)).map (algebraMap S (Localization.AtPrime (q.comap includeRight))) :=
+    Localization.AtPrime q ≃ₐ[S] Localization.AtPrime (q.comap (fiberRight (S := S) p)) ⧸
+      (p.map (algebraMap R S)).map
+        (algebraMap S (Localization.AtPrime (q.comap (fiberRight (S := S) p)))) :=
   letI Sp := Localization (algebraMapSubmonoid S p.primeCompl)
   letI pS := p.map (algebraMap R S)
   letI SpS := S ⧸ pS
-  letI r := q.comap includeRight
+  letI r := q.comap (fiberRight (S := S) p)
   letI Sr := Localization.AtPrime r
   letI e₁ : p.Fiber S ≃ₐ[S] Sp ⧸ pS.map (algebraMap S Sp) := Ideal.Fiber.algEquivAux₁ p
-  letI q' : Ideal (Sp ⧸ pS.map (algebraMap S Sp)) := q.comap e₁.symm
+  letI q' : Ideal (Sp ⧸ pS.map (algebraMap S Sp)) := q.comap e₁.symm.toAlgHom.toRingHom
+  haveI : q'.LiesOver (q.under S) := ⟨by
+    ext s
+    change algebraMap S (p.Fiber S) s ∈ q ↔ e₁.symm (algebraMap S _ s) ∈ q
+    rw [e₁.symm.commutes]⟩
   haveI : (q'.under SpS).LiesOver r := under_liesOver_of_liesOver SpS q' (q.under S)
   haveI : algebraMapSubmonoid SpS r.primeCompl = (q'.under SpS).primeCompl :=
     algebraMapSubmonoid_primeCompl_of_liesOver_surjective (q'.under SpS) r Quotient.mk_surjective
@@ -78,7 +87,7 @@ private noncomputable def fiberLocEquiv (q : Ideal (p.Fiber S)) [q.IsPrime] :
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem fiberLocEquiv_algebraMap (q : Ideal (p.Fiber S)) [q.IsPrime] (s : S) :
     fiberLocEquiv p q (algebraMap (p.Fiber S) (Localization.AtPrime q) (1 ⊗ₜ s)) =
-      Ideal.Quotient.mk _ (algebraMap S (Localization.AtPrime (q.comap includeRight)) s) :=
+      Ideal.Quotient.mk _ (algebraMap S (Localization.AtPrime (q.comap (fiberRight (S := S) p))) s) :=
   (fiberLocEquiv p q).commutes s
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
@@ -101,7 +110,7 @@ theorem Module.flat_of_flat_of_flat_fiber {R A B : Type u} [CommRing R] [CommRin
   have : p.IsPrime := hp ▸ inferInstance
   have hQp : Q ∈ p.primesOver B := ⟨hQ, ⟨hp⟩⟩
   set Q' := (PrimeSpectrum.primesOverOrderIsoFiber R B p ⟨Q, hQp⟩).asIdeal
-  have hQ' : Q'.comap includeRight = Q := by
+  have hQ' : Q'.comap (fiberRight (S := B) p) = Q := by
     have := congrArg Subtype.val
       ((PrimeSpectrum.primesOverOrderIsoFiber R B p).symm_apply_apply ⟨Q, hQp⟩)
     rw [PrimeSpectrum.coe_primesOverOrderIsoFiber_symm_apply] at this
@@ -112,17 +121,25 @@ theorem Module.flat_of_flat_of_flat_fiber {R A B : Type u} [CommRing R] [CommRin
   set φ := Algebra.TensorProduct.map (AlgHom.id p.ResidueField p.ResidueField)
     (IsScalarTower.toAlgHom R A B)
   set P' := Q'.comap φ.toRingHom
-  have hP' : P'.comap includeRight = (Q'.comap includeRight).comap (algebraMap A B) := by
+  have hP' : P'.comap (fiberRight (S := A) p) =
+      (Q'.comap (fiberRight (S := B) p)).comap (algebraMap A B) := by
     ext a
     simp [P', φ]
-  suffices key : ∀ (P : Ideal A) [P.IsPrime] (hPQ : P = (Q'.comap includeRight).comap
+  suffices key : ∀ (P : Ideal A) [P.IsPrime] (hPQ : P = (Q'.comap (fiberRight (S := B) p)).comap
       (algebraMap A B)), (Localization.localRingHom P _ (algebraMap A B) hPQ).Flat from key _ rfl
   intro P _ hPQ
-  obtain rfl : P = P'.comap includeRight := hPQ.trans hP'.symm
-  set P₀ := P'.comap (includeRight : A →ₐ[R] p.Fiber A)
-  set Q₀ := Q'.comap (includeRight : B →ₐ[R] p.Fiber B)
+  obtain rfl : P = P'.comap (fiberRight (S := A) p) := hPQ.trans hP'.symm
+  set P₀ := P'.comap (fiberRight (S := A) p)
+  set Q₀ := Q'.comap (fiberRight (S := B) p)
   have hpP : p = P₀.comap (algebraMap R A) := by
-    rw [hp, hPQ, Ideal.comap_comap, ← IsScalarTower.algebraMap_eq]
+    calc
+      p = Q₀.comap (algebraMap R B) := hp
+      _ = Q₀.comap ((algebraMap A B).comp (algebraMap R A)) :=
+        congrArg (fun f : R →+* B => Q₀.comap f) (IsScalarTower.algebraMap_eq R A B)
+      _ = (Q₀.comap (algebraMap A B)).comap (algebraMap R A) :=
+        (Ideal.comap_comap _ _).symm
+      _ = P₀.comap (algebraMap R A) :=
+        congrArg (Ideal.comap (algebraMap R A)) hPQ.symm
   have hpQ : p = Q₀.comap (algebraMap R B) := hp
   let Rp := Localization.AtPrime p
   let AP := Localization.AtPrime P₀
@@ -189,8 +206,11 @@ theorem Module.flat_of_flat_of_flat_fiber {R A B : Type u} [CommRing R] [CommRin
   have h2 : eB (algebraMap (p.Fiber B) (Localization.AtPrime Q') (1 ⊗ₜ (algebraMap A B a))) =
       Ideal.Quotient.mk _ (algebraMap B BQ (algebraMap A B a)) :=
     fiberLocEquiv_algebraMap p Q' _
-  simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
-    RingEquiv.trans_apply]
+  have hA (z : AP ⧸ (IsLocalRing.maximalIdeal Rp).map (algebraMap Rp AP)) :
+      (cA.trans eA.symm).toRingHom z = eA.symm (cA z) := rfl
+  have hB (z : Localization.AtPrime Q') :
+      (eB.trans cB.symm).toRingHom z = cB.symm (eB z) := rfl
+  simp only [RingHom.comp_apply, hA, hB]
   rw [show cA (Ideal.Quotient.mk _ (algebraMap A AP a)) = Ideal.Quotient.mk _ (algebraMap A AP a)
     from Ideal.quotEquivOfEq_mk _ _, h1, Localization.localRingHom_to_map]
   change _ = cB.symm (eB (algebraMap (p.Fiber B) (Localization.AtPrime Q')

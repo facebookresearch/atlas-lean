@@ -163,7 +163,7 @@ private theorem coeff_localPolynomial_zero (W : WeierstrassCurve K) :
 private theorem coeff_localPolynomial_eq_zero (W : WeierstrassCurve K) {n : ℕ} (hn : 3 ≤ n) :
     (W.localPolynomial R).coeff n = 0 := by
   have h0 : n ≠ 0 := by omega
-  have h1 : (1 : ℕ) ≠ n := by omega
+  have h1 : n ≠ 1 := by omega
   have h2 : n ≠ 2 := by omega
   rw [localPolynomial]
   split_ifs <;> simp only [Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_one,
@@ -304,7 +304,9 @@ private theorem isIntegral_map_iff (φ : K ≃+* K')
     (hφ : ∀ x : K, x ∈ Set.range (algebraMap R K) ↔ φ x ∈ Set.range (algebraMap R' K'))
     (W : WeierstrassCurve K) : (W.map (φ : K →+* K')).IsIntegral R' ↔ W.IsIntegral R := by
   rw [isIntegral_iff_mem_range, isIntegral_iff_mem_range]
-  simp only [map_a₁, map_a₂, map_a₃, map_a₄, map_a₆, RingEquiv.coe_toRingHom, ← hφ]
+  have h (x : K) : (φ : K →+* K') x ∈ Set.range (algebraMap R' K') ↔
+      x ∈ Set.range (algebraMap R K) := (hφ x).symm
+  simp only [map_a₁, map_a₂, map_a₃, map_a₄, map_a₆, h]
 
 omit [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K] [IsDomain R']
   [IsDiscreteValuationRing R'] [IsFractionRing R' K'] in
@@ -327,11 +329,12 @@ private theorem isMinimal_map_iff (φ : K ≃+* K')
   refine and_congr_right fun _ => ⟨fun h C hC => ?_, fun h C' hC' => ?_⟩
   · have h' := h (C.map (φ : K →+* K'))
       (by rw [map_variableChange, isIntegral_map_iff φ hφ]; exact hC)
-    rwa [map_variableChange, map_Δ, map_Δ, ← map_div₀, RingEquiv.coe_toRingHom, ← hφ] at h'
+    rw [map_variableChange, map_Δ, map_Δ, ← map_div₀] at h'
+    exact (hφ _).mpr h'
   · obtain ⟨C, rfl⟩ := exists_variableChange_map φ C'
     rw [map_variableChange, isIntegral_map_iff φ hφ] at hC'
-    rw [map_variableChange, map_Δ, map_Δ, ← map_div₀, RingEquiv.coe_toRingHom, ← hφ]
-    exact h C hC'
+    rw [map_variableChange, map_Δ, map_Δ, ← map_div₀]
+    exact (hφ _).mp (h C hC')
 
 /-- Good reduction passes along an isomorphism of fraction fields that matches the integers, for
 `Δ(W) ≠ 0`. -/
@@ -339,10 +342,14 @@ private theorem hasGoodReduction_map_iff (φ : K ≃+* K')
     (hφ : ∀ x : K, x ∈ Set.range (algebraMap R K) ↔ φ x ∈ Set.range (algebraMap R' K'))
     (W : WeierstrassCurve K) (hΔ : W.Δ ≠ 0) :
     (W.map (φ : K →+* K')).HasGoodReduction R' ↔ W.HasGoodReduction R := by
-  have hΔ' : φ W.Δ ≠ 0 := (map_ne_zero _).mpr hΔ
-  rw [hasGoodReduction_iff, hasGoodReduction_iff, isMinimal_map_iff φ hφ W hΔ, map_Δ,
-    RingEquiv.coe_toRingHom, val_eq_one_iff_mem_range hΔ', val_eq_one_iff_mem_range hΔ,
-    ← map_inv₀, ← hφ, ← hφ]
+  have hΔ' : φ.toRingHom W.Δ ≠ 0 := (map_ne_zero _).mpr hΔ
+  rw [hasGoodReduction_iff, hasGoodReduction_iff, isMinimal_map_iff φ hφ W hΔ, map_Δ]
+  change (W.IsMinimal R ∧ valuation K' (IsDiscreteValuationRing.maximalIdeal R')
+      (φ.toRingHom W.Δ) = 1) ↔ W.IsMinimal R ∧
+        valuation K (IsDiscreteValuationRing.maximalIdeal R) W.Δ = 1
+  rw [val_eq_one_iff_mem_range (R := R') hΔ', val_eq_one_iff_mem_range (R := R) hΔ,
+    ← map_inv₀ φ.toRingHom]
+  exact and_congr Iff.rfl (and_congr (hφ _).symm (hφ _).symm)
 
 /-- The chosen minimal models of `W` and of its transport along an isomorphism of fraction fields
 that matches the integers have good reduction together. -/

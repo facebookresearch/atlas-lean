@@ -294,7 +294,7 @@ omit [Fintype V] [DecidableEq V] in
 lemma exists_pair_of_not_isDiag {e₀ : Sym2 V} (h : ¬ e₀.IsDiag) :
     ∃ x y : V, x ≠ y ∧ e₀ = s(x, y) := by
   induction e₀ with
-  | h x y =>
+  | mk x y =>
     refine ⟨x, y, ?_, rfl⟩
     intro hxy; exact h (Sym2.mk_isDiag_iff.mpr hxy)
 

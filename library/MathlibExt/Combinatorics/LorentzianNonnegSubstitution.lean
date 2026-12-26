@@ -57,7 +57,7 @@ private lemma coeff_comp_nonneg (A : Matrix (Fin n) (Fin m) ℝ) (hA : ∀ i j, 
     rw [coeff_sum]
     apply Finset.sum_nonneg
     intro j _
-    rw [coeff_smul, smul_eq_mul, coeff_X]
+    rw [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, coeff_X]
     split_ifs <;> simp [hA]
   have hmul (p q : MvPolynomial (Fin m) ℝ) (hp : NN p) (hq : NN q) :
       NN (p * q) := by
@@ -115,7 +115,7 @@ private lemma project_apply {ι κ : Type*} [Fintype ι] [DecidableEq κ]
     (f : ι → κ) (a : ι →₀ ℕ) (k : κ) :
     a.mapDomain f k = ∑ i : ι, if f i = k then a i else 0 := by
   rw [mapDomain_apply, Finsupp.sum_of_support_subset _ (Finset.subset_univ _) _]
-  · simp [single_apply]
+  · simp [single_apply, eq_comm]
   · simp
 
 private lemma project_exchange {ι κ : Type*} (f : ι → κ) (a : ι →₀ ℕ)
@@ -260,7 +260,7 @@ private lemma support_row (A : Matrix (Fin n) (Fin m) ℝ) (hA : ∀ i j, 0 ≤ 
     rw [coeff_X]
     split_ifs <;> norm_num
   rw [mem_support_pos (coeff_comp_nonneg A hA _ hX)]
-  simp only [substitution, aeval_X, coeff_sum, coeff_smul, smul_eq_mul, coeff_X]
+  simp only [substitution, aeval_X, coeff_sum, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, coeff_X]
   rw [Finset.sum_pos_iff_of_nonneg (fun j _ => mul_nonneg (hA i j) (by split_ifs <;> norm_num))]
   simp only [Finset.mem_univ, true_and]
   constructor
@@ -339,7 +339,7 @@ private lemma support_comp (A : Matrix (Fin n) (Fin m) ℝ) (hA : ∀ i j, 0 ≤
       (substitution A (monomial b (p.coeff b))).coeff c =
         p.coeff b * (substitution A (monomial b 1)).coeff c := by
     rw [show monomial b (p.coeff b) = p.coeff b • monomial b 1 by
-      rw [smul_monomial, smul_eq_mul, mul_one], map_smul, coeff_smul, smul_eq_mul]
+      rw [smul_monomial, smul_eq_mul, mul_one], map_smul, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
   simp_rw [hm]
   rw [Finset.sum_pos_iff_of_nonneg (fun b _ => mul_nonneg (hp b) (hn b c))]
   constructor

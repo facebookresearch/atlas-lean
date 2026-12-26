@@ -91,7 +91,8 @@ private theorem mulVec_injective_of_rank_eq_card {m n : Type*} [Fintype n]
     {A : Matrix m n ℝ} (h : A.rank = Fintype.card n) : Function.Injective A.mulVec := by
   have hfr := A.mulVecLin.finrank_range_add_finrank_ker
   have hdom : Module.finrank ℝ (n → ℝ) = Fintype.card n := Module.finrank_pi ℝ
-  have hfin : Module.finrank ℝ (LinearMap.range A.mulVecLin) = Fintype.card n := h
+  have hfin : Module.finrank ℝ (LinearMap.range A.mulVecLin) = Fintype.card n :=
+    (Matrix.finrank_range_mulVecLin A).trans h
   have h0 : Module.finrank ℝ A.mulVecLin.ker = 0 := by omega
   have hker : A.mulVecLin.ker = ⊥ := Submodule.finrank_eq_zero.mp h0
   have hinj : Function.Injective A.mulVecLin := LinearMap.ker_eq_bot.mp hker

@@ -612,6 +612,7 @@ private lemma X_prime {m : Type*} (i : m) :
                 have hji : j ≠ i := fun h => by subst h; exact Finsupp.mem_support_iff.mp hj hsi
                 rw [hev_X, ite_eq_right hji]
               rw [hprod, ← MvPolynomial.monomial_eq, MvPolynomial.coeff_monomial]
+              simp only [eq_comm]
             · have hmem : i ∈ s.support := Finsupp.mem_support_iff.mpr hsi
               have hprod0 : (s.prod fun j k => ev (MvPolynomial.X j) ^ k) = 0 := by
                 rw [Finsupp.prod]
@@ -742,7 +743,7 @@ private lemma coeff_uPart {m : Type*} (u : m → ℤ) (W : ℤ)
   classical
   rw [uPart, MvPolynomial.coeff_sum]
   simp_rw [MvPolynomial.coeff_monomial]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   by_cases h : wt u d = W
   · rw [ite_eq_left h]
     by_cases hd : d ∈ P.support
@@ -887,10 +888,10 @@ private lemma uHomog_dvd_monomial_add_monomial {m : Type*} (u : m → ℤ)
   · simp only [ite_eq_left hwd, ← MvPolynomial.coeff_mul, ← hr, AddMonoidAlgebra.coeff_add,
       MvPolynomial.coeff_monomial]
     have hne : d₂ ≠ d := fun h => hwt (h ▸ hwd.symm)
-    simp [hne]
+    simp [Ne.symm hne]
   · simp only [ite_eq_right hwd, Finset.sum_const_zero, MvPolynomial.coeff_monomial]
     have hne : d₁ ≠ d := fun h => hwd (h ▸ rfl)
-    simp [hne]
+    simp [Ne.symm hne]
 
 private lemma exchPoly_prime_not_dvd_other {m : Type*} [Fintype m] [DecidableEq m]
     (B : Matrix m m ℤ) (k l : m) (u : m → ℤ)
@@ -1581,7 +1582,7 @@ private lemma no_var_dvd_coeff_pow {m : Type*} (kk : m)
     · rw [Finset.sum_eq_single d]
       · have hdk : d kk = bn := (Finset.mem_filter.mp hmem).2
         simp [hwt_eq, hdk]
-      · intro e _ hed; simp [hed]
+      · intro e _ hed; simp [Ne.symm hed]
       · intro h; exact absurd hmem h
     · rw [Finset.sum_eq_zero]
       · split_ifs with hwd
@@ -1591,7 +1592,7 @@ private lemma no_var_dvd_coeff_pow {m : Type*} (kk : m)
         · rfl
       · intro e he
         have hed : e ≠ d := fun h => hmem (h ▸ he)
-        simp [hed]
+        simp [Ne.symm hed]
   have heq : B * MvPolynomial.X kk ^ bn = (q * r_top) * MvPolynomial.X kk ^ bn := by
     calc B * MvPolynomial.X kk ^ bn
         = uPart u (bn : ℤ) (A + B * MvPolynomial.X kk ^ bn) := hu_lhs.symm
@@ -1698,7 +1699,7 @@ private lemma support_pow_le {m : Type*} (kk : m)
       have h0 : (1 : MvPolynomial m ℤ).coeff d ≠ 0 := MvPolynomial.mem_support_iff.mp hd
       rw [MvPolynomial.coeff_one] at h0
       by_contra hne
-      exact h0 (ite_eq_right (Ne.symm hne))
+      exact h0 (ite_eq_right hne)
     simp [hd0]
   | k + 1, d, hd => by
     rw [pow_succ] at hd

@@ -104,7 +104,7 @@ private theorem mem_image_iff {i : MultipleChoiceMatchingInstance} (M : (Graph i
   constructor
   · rintro ⟨z, hz, he⟩
     induction z using Sym2.ind with
-    | h u v =>
+    | mk u v =>
       obtain ⟨x, y, c⟩ := e
       rw [Sym2.map_mk, Sym2.eq_iff] at he
       rw [SimpleGraph.Subgraph.mem_edgeSet] at hz

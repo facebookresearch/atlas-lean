@@ -552,8 +552,8 @@ private theorem aut_order_ne_group_card {G : Type*} [Group G] [Finite G]
     apply Finset.card_lt_card
     exact Finset.ssubset_iff_subset_ne.mpr
       ⟨Finset.subset_univ _, fun heq => by
-        have hmem : (1 : G) ∈ s.support := heq ▸ Finset.mem_univ 1
-        exact mem_support.mp hmem (map_one φ)⟩
+        have hmem : (1 : G) ∈ s.supportFinset := heq ▸ Finset.mem_univ 1
+        exact mem_supportFinset_iff.mp hmem (map_one φ)⟩
   have hord : orderOf s = p ^ m :=
     (orderOf_injective (MulAut.toPerm G) (fun _ _ h => DFunLike.ext _ _ fun x =>
       DFunLike.congr_fun h x) φ).trans hφ

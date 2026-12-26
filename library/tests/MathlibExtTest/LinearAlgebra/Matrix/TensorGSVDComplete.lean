@@ -152,8 +152,8 @@ example :
     norm_num at h1
   have hrk := LinearMap.finrank_range_add_finrank_ker (diagonal (![(1 : ℝ), 0])).mulVecLin
   have hdom : Module.finrank ℝ (Fin 2 → ℝ) = 2 := by simp
-  have hrange : Module.finrank ℝ (LinearMap.range (diagonal (![(1 : ℝ), 0])).mulVecLin) = 2 :=
-    hrank
+  have hrange : Module.finrank ℝ (LinearMap.range (diagonal (![(1 : ℝ), 0])).mulVecLin) = 2 := by
+    rw [Matrix.finrank_range_mulVecLin, hrank]
   have h0 : Module.finrank ℝ (LinearMap.ker (diagonal (![(1 : ℝ), 0])).mulVecLin) = 0 := by
     rw [hrange] at hrk
     change 2 + Module.finrank ℝ (LinearMap.ker (diagonal (![(1 : ℝ), 0])).mulVecLin) =

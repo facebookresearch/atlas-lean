@@ -70,8 +70,8 @@ theorem tendstoInDistribution_multivariate_clt {Ω Ω' : Type*} [MeasurableSpace
   have hcoord : ∀ i, MemLp (fun ω ↦ X 0 ω i) 2 P := memLp_two_coord_comp h2
   have hC : C.PosSemidef := covMatrix_posSemidef hcoord
   have hXmeas : ∀ n, AEMeasurable (X n) P := fun n ↦ (hident n).aemeasurable_fst
-  rw [tendstoInDistribution_iff_tendstoInDistribution_inner hZ.aemeasurable fun n ↦ by
-    fun_prop]
+  rw [MeasureTheory.tendstoInDistribution_iff_tendstoInDistribution_inner
+    hZ.aemeasurable fun n ↦ by fun_prop]
   intro t
   set Y : ℕ → Ω → ℝ := fun k ω ↦ ⟪X k ω, t⟫
   have hinner : Measurable fun x : EuclideanSpace ℝ ι ↦ ⟪x, t⟫ := by fun_prop

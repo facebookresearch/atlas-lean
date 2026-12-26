@@ -216,7 +216,8 @@ def latchingCornerArrowIso {X Y : SimplicialObject C} (f : X ⟶ Y) (n : ℕ) :
     (colimMap (reedyStructure.latchingTransformation f (op ⦋n⦌)))
     (latchingMap X n) ((latchingObjectFunctor n).map f)
     (𝟙 _) (latchingObjectIso Y n).hom (latchingObjectIso X n).hom
-    (by simpa using reedyStructure_latchingMap_eq X n) (latchingObjectIso_naturality f n)
+    (by simpa using (reedyStructure_latchingMap_eq X n).symm)
+    (latchingObjectIso_naturality f n).symm
   let _ : IsIso sourceMap := by
     dsimp [sourceMap]
     infer_instance

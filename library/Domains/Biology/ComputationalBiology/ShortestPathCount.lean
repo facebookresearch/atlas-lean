@@ -181,8 +181,8 @@ open Classical in
 private lemma collapsedExponent_apply [Fintype I] (H : I → Finset E) (c : I →₀ ℕ) (ℓ : ℕ) :
     collapsedExponent H c ℓ =
       (Finset.univ.filter fun i => c i = (H i).card ∧ (H i).card = ℓ).card := by
-  simp [collapsedExponent, Finset.sum_apply', Finsupp.single_apply, Finset.sum_boole,
-    Finset.filter_filter]
+  simp [collapsedExponent, Finsupp.single_apply, Finset.sum_boole,
+    Finset.filter_filter, eq_comm]
 
 open Classical in
 private lemma patternWeight_eq {p : E → ℝ} {F A : Finset E} (hA : A ⊆ F) :
@@ -221,7 +221,7 @@ private lemma edgeProduct_eq_sum [Fintype I] (H : I → Finset E) (p : E → ℝ
       pathExponent H A := by
     ext i
     rw [pathExponent_apply]
-    simp only [Finset.sum_apply', Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_filter,
+    simp only [Finset.sum_apply', Finsupp.single_apply, Finset.sum_ite_eq, Finset.mem_filter,
       Finset.mem_univ, true_and, Finset.sum_boole, Nat.cast_id]
     rw [Finset.filter_mem_eq_inter, Finset.inter_comm]
   simp_rw [hX]
@@ -481,7 +481,7 @@ theorem shortestCount_distribution
   · rw [h7, Polynomial.finsetSum_coeff,
       Finset.sum_congr rfl
         (fun x _ => Polynomial.coeff_monomial_apply (n := x) (m := k) (a := pk x)),
-      Finset.sum_ite_eq']
+      Finset.sum_ite_eq]
     split_ifs with hk
     · rfl
     · exact (hpk0 k hk).symm

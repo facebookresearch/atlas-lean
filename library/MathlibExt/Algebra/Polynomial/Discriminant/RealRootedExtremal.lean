@@ -13,6 +13,7 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 
 import Mathlib.Analysis.Calculus.LagrangeMultipliers
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Data.Multiset.Fintype
 import Mathlib.Topology.Algebra.Module.Cardinality
 import Mathlib.Topology.Instances.Matrix
 

@@ -158,7 +158,7 @@ private theorem transfer_of_one {G : Type*} [Group G] (p : ℝ≥0∞) [Fact (1 
     simpa only [hpt] using hfsum
   set K : lp (fun _ : G ↦ ℝ) p :=
     ⟨fun x ↦ (f x) ^ p.toReal⁻¹, memℓp_gen hksum⟩ with hKdef
-  have hKfun : (K : G → ℝ) = fun x ↦ (f x) ^ p.toReal⁻¹ := by rw [hKdef]
+  have hKfun : (K : G → ℝ) = fun x ↦ (f x) ^ p.toReal⁻¹ := by simp only [hKdef, lp.coe_mk]
   refine ⟨K, ?_, ?_, ?_, ?_⟩
   · simp only [hKfun]
     refine hsupp.subset (fun x hx ↦ ?_)
@@ -283,7 +283,7 @@ private theorem transfer_to_one {G : Type*} [Group G] (p : ℝ≥0∞) [Fact (1 
     simpa only [hpt] using hfsum
   set H : lp (fun _ : G ↦ ℝ) 1 :=
     ⟨fun x ↦ (f x) ^ p.toReal, memℓp_gen hHsum⟩ with hHdef
-  have hHfun : (H : G → ℝ) = fun x ↦ (f x) ^ p.toReal := by rw [hHdef]
+  have hHfun : (H : G → ℝ) = fun x ↦ (f x) ^ p.toReal := by simp only [hHdef, lp.coe_mk]
   have hsum1 : (∑' x : G, (f x) ^ p.toReal) = 1 := by
     have h := lp.norm_rpow_eq_tsum hrpos f
     rw [hnorm, Real.one_rpow] at h
@@ -381,7 +381,7 @@ private theorem transfer_to_one {G : Type*} [Group G] (p : ℝ≥0∞) [Fact (1 
       simpa only [hpt] using hMsum
     set A : lp (fun _ : G ↦ ℝ) (ENNReal.ofReal s) :=
       ⟨fun x ↦ M x ^ (p.toReal - 1), memℓp_gen hAsum⟩ with hAdef
-    have hAfun : (A : G → ℝ) = fun x ↦ M x ^ (p.toReal - 1) := by rw [hAdef]
+    have hAfun : (A : G → ℝ) = fun x ↦ M x ^ (p.toReal - 1) := by simp only [hAdef, lp.coe_mk]
     have htsum_gf : (∑' x : G, ((leftTranslate p hp g f) x) ^ p.toReal) = 1 := by
       have h := lp.norm_rpow_eq_tsum hrpos (leftTranslate p hp g f)
       rw [leftTranslate_norm, hnorm, Real.one_rpow] at h

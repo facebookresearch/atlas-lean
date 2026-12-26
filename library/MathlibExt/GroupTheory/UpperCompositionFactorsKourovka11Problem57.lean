@@ -21,6 +21,7 @@ import Mathlib.GroupTheory.Solvable
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Group.Submonoid.Finite
 
 /-!
 # Upper composition factors of finitely generated groups, 3-generator form (Kourovka 11.57)

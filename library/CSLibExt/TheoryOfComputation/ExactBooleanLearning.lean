@@ -11,6 +11,7 @@ module
 public import CSLibExt.MachineLearning.PACLearning.UniformBooleanExamples
 public import MathlibExt.Analysis.Fourier.BooleanCube
 import MathlibExt.Probability.HoeffdingBounded
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Exact learning of Boolean functions of bounded Fourier degree

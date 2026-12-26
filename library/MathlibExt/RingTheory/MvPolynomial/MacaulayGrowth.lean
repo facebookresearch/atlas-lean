@@ -41,6 +41,7 @@ import Mathlib.LinearAlgebra.Dimension.RankNullity
 import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 import Mathlib.RingTheory.MvPolynomial.MonomialOrder
 import Mathlib.Tactic.Push
+import Mathlib.Algebra.MvPolynomial.Basic
 
 /-!
 # Macaulay's bound on the growth of Hilbert functions
@@ -210,7 +211,7 @@ private theorem linearIndependent_of_degree_eq (s : Finset (Fin (n + 1) →₀ �
   have hca₀ : c a₀ ≠ 0 := by simpa [ht] using ha₀
   have hcoeff : (∑ a, c a • g a).coeff a₀.1 = c a₀ * (lex n).leadingCoeff (g a₀) := by
     rw [coeff_sum, Finset.sum_eq_single a₀]
-    · rw [coeff_smul, smul_eq_mul, MonomialOrder.leadingCoeff, hg a₀]
+    · rw [MvPolynomial.coeff_smul, smul_eq_mul, MonomialOrder.leadingCoeff, hg a₀]
     · intro a _ haa
       by_cases hca : c a = 0
       · simp [hca]
@@ -218,7 +219,7 @@ private theorem linearIndependent_of_degree_eq (s : Finset (Fin (n + 1) →₀ �
         have hlt : (lex n).toSyn a.1 < (lex n).toSyn a₀.1 := by
           refine lt_of_le_of_ne hle fun h => haa ?_
           exact Subtype.ext ((lex n).toSyn.injective h)
-        rw [coeff_smul, (lex n).coeff_eq_zero_of_lt (by rw [hg a]; exact hlt), smul_zero]
+        rw [MvPolynomial.coeff_smul, (lex n).coeff_eq_zero_of_lt (by rw [hg a]; exact hlt), smul_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
   rw [hc, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at hcoeff
   exact mul_ne_zero hca₀ ((lex n).leadingCoeff_ne_zero_iff.2 (hg0 a₀)) hcoeff.symm

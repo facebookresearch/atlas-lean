@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Order.Rearrangement
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic
 
 namespace InformationTheory

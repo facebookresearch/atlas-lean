@@ -608,12 +608,11 @@ private theorem sameCycle_permCongr {α β : Type*} (e : α ≃ β) (f : Equiv.P
 
 private theorem isCycle_of_sameCycle {α : Type*} [Fintype α] [DecidableEq α]
     (f : Equiv.Perm α) (h : ∀ x y, f.SameCycle x y) {x₀ x₁ : α} (hne : x₀ ≠ x₁) :
-    f.IsCycle ∧ f.support = Finset.univ := by
+    f.IsCycle ∧ f.supportFinset = Finset.univ := by
   have hmove : ∀ x, f x ≠ x := fun x hx =>
     hne (((h x x₀).eq_of_left hx).symm.trans ((h x x₁).eq_of_left hx))
-  refine ⟨⟨x₀, hmove x₀, fun y _ => h x₀ y⟩, ?_⟩
-  ext x
-  simp [Equiv.Perm.mem_support, hmove x]
+  exact ⟨⟨x₀, hmove x₀, fun y _ => h x₀ y⟩,
+    Finset.eq_univ_of_forall (fun x => Equiv.Perm.mem_supportFinset_iff.mpr (hmove x))⟩
 
 /-! ### Coarse and fine grids -/
 
@@ -746,7 +745,7 @@ theorem lax_approximation {d : ℕ} (hd : 0 < d) (T : ToralDynamicalSystem d)
   let b₀ : Fin d → Fin m := finFunctionFinEquiv.symm 0
   let Φ : Equiv.Perm (Fin d → Fin (N * m)) :=
     (splitEquiv N m d).symm.permCongr (twist σ (odometer N d) (odometer m d) b₀)
-  have hcyc : Φ.IsCycle ∧ Φ.support = Finset.univ := by
+  have hcyc : Φ.IsCycle ∧ Φ.supportFinset = Finset.univ := by
     have hNm : 1 < N * m := lt_of_lt_of_le hN2 (Nat.le_mul_of_pos_right N
       (Nat.pos_of_ne_zero hm0))
     refine isCycle_of_sameCycle Φ (fun x y => sameCycle_permCongr _ _ ?_)

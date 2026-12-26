@@ -118,7 +118,7 @@ lemma ghsi_fieldSet_couplingSum (G : SimpleGraph V) [DecidableRel G.Adj]
     · apply Finset.sum_congr rfl
       intro e _
       induction e with
-      | h x y =>
+      | mk x y =>
         rw [Sym2.map_mk, ghsiGhostCoupling_some_some, bond_mk, bond_mk]
         rfl
     · intro a _ b _ hab
@@ -174,7 +174,7 @@ lemma ghsi_someSet_weight_eq (G : SimpleGraph V) [DecidableRel G.Adj]
     congr 2
     funext e
     induction e with
-    | h x y =>
+    | mk x y =>
       rw [Sym2.map_mk, ghsiGhostCoupling_some_some, bond_mk, bond_mk]
       rfl
   · intro a _ b _ hab
@@ -277,7 +277,7 @@ lemma ghsiSubsetMass_logSupermodular
   have hJ2 : ∀ e, 0 ≤ J2 e := by
     intro e
     induction e with
-    | h a b =>
+    | mk a b =>
       rcases a with _ | a <;> rcases b with _ | b <;>
         simp [J2, ghsiGhostCoupling, hK, hhf]
   have hnd : ∀ e ∈ (withGhost G).edgeFinset, ¬ e.IsDiag := by

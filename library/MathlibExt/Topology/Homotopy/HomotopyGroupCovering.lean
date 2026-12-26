@@ -70,7 +70,7 @@ private theorem exists_genLoop_lift (hp : IsCoveringMap p) [Nontrivial N] (e : E
   obtain ⟨i⟩ : Nonempty N := inferInstance
   obtain ⟨j, hj⟩ := exists_ne i
   let H : C(I × I^{ k // k ≠ i }, X) :=
-    (f : C(I^N, X)).comp (Cube.insertAt i : C(I × I^{ k // k ≠ i }, I^N))
+    (f : C(I^N, X)).comp (Cube.insertAt i).toContinuousMap
   have hH : ∀ t a, ((t = 0 ∨ t = 1) ∨ a ∈ Cube.boundary { k // k ≠ i }) → H (t, a) = p e :=
     fun t a h ↦ GenLoop.boundary f _ (Cube.insertAt_boundary i h)
   have H_0 : ∀ a, H (0, a) = p (ContinuousMap.const _ e a) :=
@@ -92,7 +92,7 @@ private theorem exists_genLoop_lift (hp : IsCoveringMap p) [Nontrivial N] (e : E
     rw [← hLb 1 _ hbd]
     exact hp.const_of_comp (g := fun b : I^{ k // k ≠ i } ↦ L (1, b)) (by fun_prop)
       (fun b b' ↦ by rw [hL, hL, hH _ _ (Or.inl (Or.inr rfl)), hH _ _ (Or.inl (Or.inr rfl))]) a _
-  refine ⟨⟨L.comp (Cube.splitAt i : C(I^N, I × I^{ k // k ≠ i })), fun y hy ↦ ?_⟩, ?_⟩
+  refine ⟨⟨L.comp (Cube.splitAt i).toContinuousMap, fun y hy ↦ ?_⟩, ?_⟩
   · have key := splitAt_mem_boundary hy i
     change L (Cube.splitAt i y) = e
     generalize Cube.splitAt i y = ta at key ⊢

@@ -197,8 +197,11 @@ private lemma affine_form {K : Type*} [Field K] (f : MvPolynomial (Fin 2) K)
   simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C, C_mul_X_eq_monomial,
     coeff_monomial]
   by_cases hz : d = 0
-  · subst d; simp
-  rw [ite_eq_right (Ne.symm hz), zero_add]
+  · subst d
+    have h₀ : Finsupp.single (0 : Fin 2) (1 : ℕ) ≠ 0 := Finsupp.single_ne_zero.mpr one_ne_zero
+    have h₁ : Finsupp.single (1 : Fin 2) (1 : ℕ) ≠ 0 := Finsupp.single_ne_zero.mpr one_ne_zero
+    simp [Ne.symm h₀, Ne.symm h₁]
+  rw [ite_eq_right hz, zero_add]
   by_cases hh : ∃ i, d = Finsupp.single i 1
   · obtain ⟨i, rfl⟩ := hh
     fin_cases i <;> simp [Finsupp.single_eq_single_iff]
@@ -206,8 +209,8 @@ private lemma affine_form {K : Type*} [Field K] (f : MvPolynomial (Fin 2) K)
       have h0 := mt (Finsupp.degree_eq_zero_iff d).mp hz
       have h1 : d.degree ≠ 1 := fun he ↦ hh ((Finsupp.sum_eq_one_iff d).mp he)
       omega
-    rw [coeff_eq_zero_of_totalDegree_lt (h.trans_lt hd), ite_eq_right (fun he ↦ hh ⟨0, he.symm⟩),
-      ite_eq_right (fun he ↦ hh ⟨1, he.symm⟩), zero_add]
+    rw [coeff_eq_zero_of_totalDegree_lt (h.trans_lt hd), ite_eq_right (fun he ↦ hh ⟨0, he⟩),
+      ite_eq_right (fun he ↦ hh ⟨1, he⟩), zero_add]
 
 -- A nonvertical line meets the curve in at most `p+1` points by substitution into the
 -- equation; a vertical line meets it in at most `p` points.

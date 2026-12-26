@@ -85,7 +85,7 @@ example (U V : Subfunctor F) (U' V' : Subfunctor F')
       (Subfunctor.homOfLe (show U ⊓ V ≤ V from inf_le_right))
       (Subfunctor.homOfLe (show U ⊓ V ≤ U from inf_le_left))
       (Subfunctor.homOfLe (show U' ⊓ V' ≤ V' from inf_le_right))
-      (Subfunctor.homOfLe (show U' ⊓ V' ≤ U' from inf_le_left)) a b c h₁ h₂
+      (Subfunctor.homOfLe (show U' ⊓ V' ≤ U' from inf_le_left)) a b c h₁.symm h₂.symm
     (m ≫ (Subfunctor.unionPushoutIso U' V').hom =
       (Subfunctor.unionPushoutIso U V).hom ≫ d) ∧
       (d ≫ (Subfunctor.unionPushoutIso U' V').inv =

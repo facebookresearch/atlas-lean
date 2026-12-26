@@ -296,7 +296,7 @@ private lemma exists_specialization (V : ValuationSubring K) [IsAlgClosed K]
   have htunit : IsUnit (ψ t) :=
     isUnit_of_quotient_equiv (R := ↥V) (B := ↥T) (P := P') (Q := Q) hP'Q
       (fun r hr ↦ hq (Ideal.mem_map_of_mem (algebraMap V A) hr)) eD (fun _ ↦ rfl) (t := t) ht
-  let σ : T →ₐ[V] V := ⟨ψ, hψ⟩
+  let σ : T →ₐ[V] V := { ψ with commutes' := hψ }
   let lift : Localization.Away t →ₐ[V] V := IsLocalization.Away.liftAlgHom t (f := σ) htunit
   let ι := T.val.restrictScalars V
   let E := AlgEquiv.ofBijective
@@ -708,7 +708,7 @@ private lemma approximate_valuation [IsAlgClosed K] (v : AddValuation K (WithTop
     change sK (↑(algebraMap V B r) : A) = (r : K)
     rw [hs, s.commutes, Algebra.algebraMap_self_apply]
   let η : LaurentPoly K n →ₐ[K] K :=
-    ⟨sK.comp (Ideal.Quotient.mk I), fun d ↦ DFunLike.congr_fun hsK d⟩
+    { sK.comp (Ideal.Quotient.mk I) with commutes' := fun d ↦ DFunLike.congr_fun hsK d }
   let y (i : Fin n) : Kˣ := (coordinateMonomial (K := K) i).map η.toMonoidHom
   have hy (i : Fin n) : (y i : K) = η (AddMonoidAlgebra.single (coordinateExponent i) 1) := rfl
   have hyinv (i : Fin n) :

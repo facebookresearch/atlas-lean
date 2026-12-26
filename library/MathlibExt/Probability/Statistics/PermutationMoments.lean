@@ -503,7 +503,8 @@ private theorem covariance_uniform {α : Type*} [Fintype α] [Nonempty α] [Meas
     [MeasurableSingletonClass α] (f g : α → ℝ) :
     cov[f, g; uniformOn Set.univ] = (𝔼 i, f i * g i) - (𝔼 i, f i) * (𝔼 i, g i) := by
   have lp (h : α → ℝ) : MemLp h 2 (uniformOn Set.univ) :=
-    eLpNorm_lt_top_of_finite .of_discrete
+    (memLp_iff_eLpNorm_of_ne_zero (by norm_num : (2 : ENNReal) ≠ 0)).2
+      (eLpNorm_lt_top_of_finite .of_discrete)
   rw [covariance_eq_sub (lp f) (lp g), integral_uniform, integral_uniform, integral_uniform]
   rfl
 

@@ -1444,11 +1444,10 @@ private theorem det_one_add_smul_pow {n ι : Type*} [Fintype n] [DecidableEq n] 
         add_smul, one_smul]
     rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hj, map_smul, b.repr_self,
       Matrix.diagonal_apply, Finsupp.smul_apply, Finsupp.single_apply]
-    split_ifs with h1 h2 h2
-    · subst h1; simp
-    · exact absurd h1.symm h2
-    · exact absurd h2.symm h1
-    · simp
+    by_cases h : i = j
+    · subst j
+      simp
+    · simp [h, Ne.symm h]
   rw [hdiag, Matrix.det_diagonal]
 
 /-- The angle `φ_r = (4r - 1) π / (2N)`. -/

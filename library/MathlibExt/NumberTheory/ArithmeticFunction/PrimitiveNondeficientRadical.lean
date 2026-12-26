@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.ArithmeticFunction.PrimitiveNondeficient
 public import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # The power of two in an even primitive non-deficient number

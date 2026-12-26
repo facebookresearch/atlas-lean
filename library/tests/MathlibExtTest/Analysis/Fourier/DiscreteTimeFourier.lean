@@ -18,11 +18,11 @@ open scoped lp
 private noncomputable def impulse : ℓ¹(ℤ, ℂ) := lp.single 1 2 (3 + Complex.I)
 
 -- Positive time index contributes at the negative Fourier coefficient, not the positive one.
-example : fourierCoeff (dtft impulse) (-2) = 3 + Complex.I := by
+example : AddCircle.fourierCoeff (dtft impulse) (-2) = 3 + Complex.I := by
   rw [fourierCoeff_dtft]
   norm_num [impulse, lp.single_apply]
 
-example : fourierCoeff (dtft impulse) 2 = 0 := by
+example : AddCircle.fourierCoeff (dtft impulse) 2 = 0 := by
   rw [fourierCoeff_dtft]
   norm_num [impulse, lp.single_apply]
 

@@ -133,7 +133,7 @@ private theorem hs_mapX_exact {R : Type u} [CommRing R] {K L L' : Type v}
   · rintro ⟨p, rfl⟩
     have hzero : (hs_mapX g (hs_mapX f p)).coeff = 0 := by
       ext n
-      simp only [hs_coeff_map, Finsupp.zero_apply]
+      simp only [hs_coeff_map, zero_apply]
       have hmem : f (p.coeff n) ∈ LinearMap.ker g := by
         rw [hfg]
         exact ⟨_, rfl⟩
@@ -166,7 +166,7 @@ private theorem hs_baseChange_pd {R : Type u} [CommRing R] [Small.{v} R] [Small.
       have hmodI := hmod
       exact (projective_iff_hasProjectiveDimensionLE_zero _).mp hs_projective_polynomialModule
   | succ d ih =>
-      rcases ModuleCat.enoughProjectives.1 (ModuleCat.of R L) with ⟨⟨P, f⟩⟩
+      rcases ModuleCat.enoughProjectives.presentation (ModuleCat.of R L) with ⟨⟨P, f⟩⟩
       have hsurj : Function.Surjective f.hom := (ModuleCat.epi_iff_surjective _).mp ‹_›
       have T_exact : (LinearMap.shortComplexKer f.hom).ShortExact :=
         LinearMap.shortExact_shortComplexKer hsurj
@@ -177,7 +177,7 @@ private theorem hs_baseChange_pd {R : Type u} [CommRing R] [Small.{v} R] [Small.
       have hcomp : (hs_mapX f.hom).comp (hs_mapX (LinearMap.ker f.hom).subtype) = 0 := by
         refine LinearMap.ext fun q => PolynomialModule.coeff_eq_zero.mp ?_
         ext n
-        simp only [LinearMap.comp_apply, hs_coeff_map, Finsupp.zero_apply]
+        simp only [LinearMap.comp_apply, hs_coeff_map, zero_apply]
         exact (q.coeff n).property
       let T' := ShortComplex.mk (ModuleCat.ofHom (hs_mapX (LinearMap.ker f.hom).subtype))
         (ModuleCat.ofHom (hs_mapX f.hom)) (by
@@ -304,21 +304,10 @@ private theorem hs_psi_injective : Function.Injective (hs_psi (R := R) (N := N))
   have hsplit : ∀ n, (hs_psi (R := R) (N := N) q).coeff (n + 1)
       = q.coeff n - (Polynomial.X : R[X]) • q.coeff (n + 1) := by
     intro n
-    have hsub : hs_psi (R := R) (N := N) q
-        = (Polynomial.X : R[X]) • q - hs_mapX (hs_xAct (R := R)) q := rfl
-    have e1 : (PolynomialModule.coeffLinearEquiv R R) (hs_psi (R := R) (N := N) q)
-        = (PolynomialModule.coeffLinearEquiv R R) ((Polynomial.X : R[X]) • q)
-          - (PolynomialModule.coeffLinearEquiv R R)
-            (hs_mapX (hs_xAct (R := R)) q) := by
-      rw [hsub]
-      exact map_sub _ _ _
-    have e2 : ∀ p : PolynomialModule R N,
-        (PolynomialModule.coeffLinearEquiv R R) p = p.coeff := fun p => rfl
-    rw [e2, e2, e2] at e1
-    have e3 := congrArg (fun c => c (n + 1)) e1
-    simp only [Finsupp.sub_apply] at e3
-    rw [hs_coeff_X_smul_succ, hs_coeff_map, hs_xAct_apply] at e3
-    exact e3
+    have hsub (a b : PolynomialModule R N) : (a - b).coeff = a.coeff - b.coeff :=
+      map_sub PolynomialModule.coeffAddEquiv a b
+    rw [hs_psi, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply,
+      hsub, sub_apply, hs_coeff_X_smul_succ, hs_coeff_map, hs_xAct_apply]
   have hrec : ∀ n, q.coeff n = (Polynomial.X : R[X]) • q.coeff (n + 1) := by
     intro n
     have hqn : (hs_psi (R := R) (N := N) q).coeff (n + 1) = 0 := by simp [hq]

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.TheoryOfComputation.FullShiftEntropy
+import Mathlib.Algebra.Group.TypeTags.Finite
 
 /-!
 # Tests for entropy of the full shift

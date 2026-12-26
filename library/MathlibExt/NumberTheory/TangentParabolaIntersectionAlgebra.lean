@@ -30,18 +30,19 @@ public theorem tangent_parabola_intersection_algebra :
       Module.finrank ℂ (ℂ[X][X] ⧸ I) = 2 := by
   let I := Ideal.span ({X - C (X ^ 2), X} : Set ℂ[X][X])
   let U := AdjoinRoot (X^2 : ℂ[X])
-  let ev := (aeval (R := ℂ[X]) (0 : ℂ[X])).restrictScalars ℂ
+  let ev : ℂ[X][X] →ₐ[ℂ] ℂ[X] := (aeval (R := ℂ[X]) (0 : ℂ[X])).restrictScalars ℂ
   let f : ℂ[X][X] →ₐ[ℂ] U := (AdjoinRoot.mkₐ (X^2 : ℂ[X])).comp ev
   have ef (p : ℂ[X][X]) : f p = AdjoinRoot.mk _ (p.eval 0) := by simp [f,ev]
   have sx : X ∈ I := Ideal.subset_span (by simp)
   have diff : X - C (X^2 : ℂ[X]) ∈ I := Ideal.subset_span (by simp)
   have cx : C (X^2 : ℂ[X]) ∈ I := by simpa using I.sub_mem sx diff
-  have ker : I = RingHom.ker f := by
+  have ker : I = RingHom.ker f.toRingHom := by
     apply le_antisymm
     · apply Ideal.span_le.mpr; rintro z (rfl | hz)
       · change f _ = 0; rw [ef]; simp [AdjoinRoot.mk_self]
       · rcases hz with rfl; change f X = 0; rw [ef]; simp
     · intro p hp
+      change f p = 0 at hp
       have z : AdjoinRoot.mk (X^2 : ℂ[X]) (p.eval 0) = 0 := (ef p) ▸ hp
       obtain ⟨q,hq⟩ := (AdjoinRoot.mk_eq_zero.mp z)
       have ce : C (p.eval 0) ∈ I := by rw [hq,map_mul]; exact I.mul_mem_right _ cx
@@ -50,9 +51,14 @@ public theorem tangent_parabola_intersection_algebra :
       simpa using H
   have sur : Function.Surjective f := by
     intro y; obtain ⟨p,rfl⟩ := AdjoinRoot.mk_surjective y; exact ⟨C p,by simp [ef]⟩
-  let e := (Ideal.quotientEquivAlgOfEq ℂ ker).trans (Ideal.quotientKerAlgEquivOfSurjective sur)
-  refine ⟨⟨e⟩,e.toLinearEquiv.finrank_eq.trans ?_⟩
-  let pb := AdjoinRoot.powerBasis (pow_ne_zero 2 (X_ne_zero (R := ℂ)))
-  exact pb.finrank.trans ((AdjoinRoot.powerBasis_dim _).trans (natDegree_X_pow 2))
+  let e₁ : (ℂ[X][X] ⧸ I) ≃ₐ[ℂ] (ℂ[X][X] ⧸ RingHom.ker f.toRingHom) :=
+    Ideal.quotientEquivAlgOfEq ℂ ker
+  let e₂ : (ℂ[X][X] ⧸ RingHom.ker f.toRingHom) ≃ₐ[ℂ] U :=
+    Ideal.quotientKerAlgEquivOfSurjective (f := f) sur
+  let e := e₁.trans e₂
+  have hdim : Module.finrank ℂ U = 2 := by
+    let pb : PowerBasis ℂ U := AdjoinRoot.powerBasis (pow_ne_zero 2 (X_ne_zero (R := ℂ)))
+    exact pb.finrank.trans ((AdjoinRoot.powerBasis_dim _).trans (natDegree_X_pow 2))
+  exact ⟨⟨e⟩, e.toLinearEquiv.finrank_eq.trans hdim⟩
 
 end MetaMathlibExt

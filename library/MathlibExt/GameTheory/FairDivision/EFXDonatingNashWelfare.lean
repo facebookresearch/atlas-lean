@@ -936,7 +936,7 @@ theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (h
     refine ⟨⟨Z, hdisj⟩, h.sub, ?_, ?_, fun B => ?_, fun _ => h.half⟩
     · -- EFX: every agent holds its own bundle by an edge.
       refine (PartialEFXAllocation.partialEFXPredicate _ _).property.2 fun i j g hg => ?_
-      exact Subtype.mk_le_mk.2 ((h.edge i i (hself i)).1 j g hg)
+      exact NNReal.coe_le_coe.mp ((h.edge i i (hself i)).1 j g hg)
     · -- Pareto optimality among the kept goods: a dominating partial allocation, with the
       -- removed goods given back, would dominate `X`.
       intro W hW hle i
@@ -1092,7 +1092,7 @@ private theorem lb_le_one {n : ℕ} (hn : 0 < n) {ε : ℝ} (hε : 0 < ε) (hε1
   classical
   have hefx : ∀ a b, ∀ g ∈ Z.val b,
       bundleValue (lb n ε) a ((Z.val b).erase g) ≤ bundleValue (lb n ε) a (Z.val a) :=
-    fun a b g hg => Subtype.mk_le_mk.1
+    fun a b g hg => NNReal.coe_le_coe.mpr
       ((PartialEFXAllocation.partialEFXPredicate _ _).property.1 hZ a b g hg)
   -- Some agent gets no large good.
   obtain ⟨j, hj⟩ : ∃ j, ∀ g ∈ Z.val j, ¬ (g : ℕ) < n - 1 := by

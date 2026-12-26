@@ -177,7 +177,7 @@ theorem measureMutualInformation_channelJoint_dirac (κ : Kernel ℝ ℝ) [IsMar
         (channelJoint κ (diracInput a)) = 0 := by
   have hJ : Measure.dirac a ⊗ₘ κ = (Measure.dirac a).prod (κ a) := by
     ext s hs
-    rw [Measure.dirac_compProd_apply hs, Measure.prod_apply hs, lintegral_dirac]
+    rw [Measure.dirac_compProd_apply s, Measure.prod_apply hs, lintegral_dirac]
   unfold measureMutualInformation channelJoint
   change klDiv (Measure.dirac a ⊗ₘ κ) (((Measure.dirac a ⊗ₘ κ).map Prod.fst).prod
     ((Measure.dirac a ⊗ₘ κ).map Prod.snd)) / ENNReal.ofReal (Real.log 2) = 0

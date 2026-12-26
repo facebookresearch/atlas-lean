@@ -107,7 +107,7 @@ private lemma exists_contracting_power {s : ℕ} (B : Matrix (Fin s) (Fin s) ℂ
   have hs : spectralRadius ℂ B ≤ ENNReal.ofReal a := by
     rw [spectralRadius_eq_of_unital]
     refine iSup₂_le fun z hz => ?_
-    rw [← ENNReal.ofReal_coe_nnreal]
+    rw [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (hB z hz)
   have hs1 : spectralRadius ℂ B < 1 :=
     hs.trans_lt (by simpa using (ENNReal.ofReal_lt_ofReal_iff zero_lt_one).mpr ha1)

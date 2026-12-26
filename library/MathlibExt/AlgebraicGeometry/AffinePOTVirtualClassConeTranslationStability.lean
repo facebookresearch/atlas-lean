@@ -150,7 +150,7 @@ private def inverseParameter (I : Ideal R) : extendedRees I :=
     by_cases h : n = -1
     · subst n
       simp
-    · simp [Ne.symm h]⟩
+    · simp [h]⟩
 
 private def includeRees (I : Ideal R) : reesAlgebra I →ₐ[R] extendedRees I :=
   (Polynomial.toLaurentAlg.comp (reesAlgebra I).val).codRestrict _ fun f n => by
@@ -382,7 +382,7 @@ private lemma translateNormal {n : ℕ} (iso : P.Ring ≃ₐ[ℂ] MvPolynomial (
     rw [show algebraMap P.Ring B r = 0 from hr, map_zero]
   obtain ⟨br, hb₀, hb₁⟩ := translateRees ar.toRingHom ha h h₀ v
   let b : reesAlgebra P.ker →ₐ[P.Ring] C :=
-    ⟨br, fun r => (hb₀ r).trans (ar.commutes r)⟩
+    { br with commutes' := fun r => (hb₀ r).trans (ar.commutes r) }
   refine ⟨AlgHom.liftEquiv P.Ring B (reesAlgebra P.ker) C b, ?_⟩
   intro y
   obtain ⟨y, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective y

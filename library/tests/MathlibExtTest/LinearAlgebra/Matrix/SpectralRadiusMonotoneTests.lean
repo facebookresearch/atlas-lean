@@ -59,7 +59,7 @@ private theorem mem_spectrum_two {a b c d : ℝ} {z : ℂ} :
 private theorem radius_of_spectrum_pair {A : Matrix (Fin 2) (Fin 2) ℂ} {z w : ℂ}
     (h : spectrum ℂ A = {z, w}) :
     spectralRadius ℂ A = (‖z‖₊ : ℝ≥0∞) ⊔ (‖w‖₊ : ℝ≥0∞) := by
-  simp [spectralRadius_eq_of_unital, h, Set.mem_insert_iff, iSup_or, iSup_sup_eq]
+  simp [spectralRadius_eq_of_unital, h, Set.mem_insert_iff, iSup_or, iSup_sup_eq, eNorm_eq_nnNorm]
 
 private theorem radius_diagonal_pair (a d : ℝ) :
     radius (!![a, 0; 0, d]) = (‖(a : ℂ)‖₊ : ℝ≥0∞) ⊔ (‖(d : ℂ)‖₊ : ℝ≥0∞) := by

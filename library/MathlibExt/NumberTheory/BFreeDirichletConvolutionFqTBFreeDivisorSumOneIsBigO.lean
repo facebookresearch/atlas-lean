@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Polynomial.Reverse
 public import MathlibExt.NumberTheory.FunctionField.BFreeConvolution
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import MathlibExt.NumberTheory.FunctionField.MonicCount
+import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 
 /-!
 # Counting B-free polynomials over a finite field

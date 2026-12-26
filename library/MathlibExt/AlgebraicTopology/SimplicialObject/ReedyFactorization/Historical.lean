@@ -3269,7 +3269,7 @@ private noncomputable def globalRelativeLatchingSourceIso (n : ℕ) :
     (by simp)
     (by
       rw [Category.id_comp]
-      exact globalLatchingI_iso f P Q n)
+      exact (globalLatchingI_iso f P Q n).symm)
   let _ : IsIso m := by dsimp [m]; infer_instance
   exact asIso m
 

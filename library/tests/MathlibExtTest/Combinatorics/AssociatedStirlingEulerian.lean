@@ -28,7 +28,7 @@ private theorem assoc_swap : IsRAssociatedCyclePerm 1 2 (Equiv.swap (0 : Fin 2) 
   · decide
   · have hcycle : (Equiv.swap (0 : Fin 2) 1).IsCycle :=
       Equiv.Perm.isCycle_swap (by decide)
-    have hsupp : (Equiv.swap (0 : Fin 2) 1).support.card = 2 := by decide
+    have hsupp : (Equiv.swap (0 : Fin 2) 1).supportFinset.card = 2 := by decide
     have hct : (Equiv.swap (0 : Fin 2) 1).cycleType = {2} := by
       rw [hcycle.cycleType, hsupp]
     rw [hct]

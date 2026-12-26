@@ -81,14 +81,14 @@ public theorem _root_.ProbabilityTheory.IsBrownianReal.likelihood_martingale
     ((measurable_const.mul ((Filtration.stronglyAdapted_natural
       (fun i ↦ (hm i).stronglyMeasurable) t).measurable)).sub
       measurable_const).exp.stronglyMeasurable
-  refine ⟨⟨ha, fun s t hst ↦ ?_⟩, fun t ↦ ⟨fun _ ↦ exp_pos _, (normalized (hB.hasLaw_eval t) c).2⟩⟩
+  refine ⟨⟨ha, fun {s t} hst ↦ ?_⟩, fun t ↦ ⟨fun _ ↦ exp_pos _, (normalized (hB.hasLaw_eval t) c).2⟩⟩
   let D := fun ω ↦ B t ω - B s ω
   let G (ω : Ω) := exp (c * D ω - c ^ 2 * ((t : ℝ) - s) / 2)
   have hl : HasLaw D (gaussianReal 0 (t - s)) P := by
     have h := hB.hasLaw_sub t s
-    have hv : nndist t.val s.val = t - s := by
+    have hv : nnDist t.val s.val = t - s := by
       apply NNReal.eq
-      rw [coe_nndist, Real.dist_eq, abs_of_nonneg (sub_nonneg.2 (show s.val ≤ t.val from hst)),
+      rw [coe_nnDist, Real.dist_eq, abs_of_nonneg (sub_nonneg.2 (show s.val ≤ t.val from hst)),
         NNReal.coe_sub hst]; rfl
     rwa [hv] at h
   have hg : Integrable G P ∧ (∫ ω, G ω ∂P) = 1 := by

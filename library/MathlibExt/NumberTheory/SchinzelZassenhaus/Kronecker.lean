@@ -65,7 +65,7 @@ private lemma hankelFunctional_X_pow_mul (b : ℕ → K) (i k : ℕ) {p : K[X]} 
     ext n
     simp only [finsetSum_coeff, coeff_monomial, Finsupp.single_apply]
     by_cases hn : n < k
-    · rw [Finset.sum_eq_single n (fun j _ hj => ite_eq_right hj)
+    · rw [Finset.sum_eq_single n (fun j _ hj => ite_eq_right (Ne.symm hj))
         (fun h => absurd (Finset.mem_range.2 hn) h),
         ite_eq_left rfl]
     · rw [Finset.sum_eq_zero (fun j hj => ite_eq_right ?_)]

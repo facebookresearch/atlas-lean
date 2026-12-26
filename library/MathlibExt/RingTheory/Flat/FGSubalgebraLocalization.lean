@@ -186,7 +186,7 @@ private theorem exists_generators_of_ker_baseChange (J : Ideal A) (S : Submonoid
     rw [LinearEquiv.apply_symm_apply] at this
     exact this.symm
   let u₀ : L →ₗ[A] LinearMap.range f :=
-    LinearMap.codRestrict (LinearMap.range f) (v.domRestrict L) (fun l => l.2)
+    LinearMap.codRestrict (LinearMap.range f) (v.domRestrict L) (fun l => l.property)
   let u : L →ₗ[A] N₁ := ef.symm.toLinearMap ∘ₗ u₀
   have hu_apply : ∀ l : L, f (u l) = v l := fun l => by
     change f (ef.symm (u₀ l)) = v l
@@ -213,7 +213,7 @@ private theorem exists_generators_of_ker_baseChange (J : Ideal A) (S : Submonoid
     ext x
     apply hf
     rw [LinearMap.comp_apply, hu_apply]
-    have : v x = 0 := x.2
+    have : v x = 0 := x.property
     simp [this]
   let e := FreeCover.equiv A N₂
   let mr : (N₂ →₀ J) →ₗ[A] (N₂ →₀ A) := Finsupp.mapRange.linearMap (Submodule.subtype J)
@@ -230,12 +230,12 @@ private theorem exists_generators_of_ker_baseChange (J : Ideal A) (S : Submonoid
     apply Finset.sum_eq_zero
     intro n _
     simp only [id_eq, Submodule.coe_subtype, map_smul]
-    exact hN (a := ⟨_, (z n).2⟩)
+    exact hN (a := ⟨_, (z n).property⟩)
   let κ' : (N₂ →₀ J) →ₗ[A] L := LinearMap.codRestrict L κ hκv
   have hκκ' : κ = L.subtype ∘ₗ κ' := (LinearMap.subtype_comp_codRestrict _ _ _).symm
   have hsmul_mem : ∀ (a : J) (x : FreeCover A N₂), (a : A) • x ∈ LinearMap.range κ := by
     intro a x
-    refine ⟨Finsupp.mapRange (fun r => (⟨a * r, J.mul_mem_right r a.2⟩ : J))
+    refine ⟨Finsupp.mapRange (fun r => (⟨a * r, J.mul_mem_right r a.property⟩ : J))
       (by ext; simp) (e x), ?_⟩
     apply e.injective
     change e (e.symm (mr _)) = e ((a : A) • x)
@@ -251,7 +251,7 @@ private theorem exists_generators_of_ker_baseChange (J : Ideal A) (S : Submonoid
       exact hsmul_mem ⟨a, ha⟩ x
   set QL : Submodule A (FreeCover A N₂ ⧸ K) := Submodule.map K.mkQ L with hQL
   let qL : L →ₗ[A] QL :=
-    LinearMap.codRestrict QL (K.mkQ ∘ₗ L.subtype) (fun l => Submodule.mem_map_of_mem l.2)
+    LinearMap.codRestrict QL (K.mkQ ∘ₗ L.subtype) (fun l => Submodule.mem_map_of_mem l.property)
   have hqL : Function.Surjective qL := by
     rintro ⟨_, ⟨l, hl, rfl⟩⟩
     exact ⟨⟨l, hl⟩, rfl⟩
@@ -398,7 +398,7 @@ private theorem rTensor_ker_torsion [p₀.IsPrime] {Q₁ Q₂ : Type*} [AddCommG
   have := (IsLocalizedModule.eq_zero_iff p₀.primeCompl
     (TensorProduct.mk R₀ L₀ (Q₁ ⊗[R₀] B₀) 1)).mp hzero
   obtain ⟨s, hs⟩ := this
-  exact ⟨s, s.2, hs⟩
+  exact ⟨s, s.property, hs⟩
 
 variable (A : Type u) [CommRing A] [Algebra R₀ A]
 
@@ -482,7 +482,7 @@ private theorem mem_J_map (h : A →ₐ[R₀] A') {a : A} (ha : a ∈ J p₀ A) 
   exact this ha
 
 private def ιJ (h : A →ₐ[R₀] A') : ↥(J p₀ A) →ₗ[R₀] ↥(J p₀ A') where
-  toFun j := ⟨h j, mem_J_map p₀ h j.2⟩
+  toFun j := ⟨h j, mem_J_map p₀ h j.property⟩
   map_add' j j' := Subtype.ext (by simp)
   map_smul' r j := Subtype.ext (by simp [Algebra.smul_def])
 
@@ -539,7 +539,7 @@ private def ρ : (A ⊗[R₀] B₀) ⊗[A] ↥(J p₀ A) →ₗ[A ⊗[R₀] B₀
   simp [ρ, TensorProduct.AlgebraTensorModule.rid_tmul]
 
 private theorem mem_T_iff (x : (A ⊗[R₀] B₀) ⊗[A] ↥(J p₀ A)) : x ∈ T B₀ p₀ A ↔ ρ B₀ p₀ A x = 0 := by
-  simp only [T, torKer, LinearMap.mem_ker, ρ, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [T, torKer, LinearMap.mem_ker, ρ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.map_eq_zero_iff]
 
 private theorem ρ_ξ (h : A →ₐ[R₀] A') (x : (A ⊗[R₀] B₀) ⊗[A] ↥(J p₀ A)) :
@@ -681,10 +681,10 @@ private theorem claim [p₀.IsPrime] (h : A →ₐ[R₀] A') (x : (A' ⊗[R₀] 
     · intro ha'
       exact ⟨⟨a', ha'⟩, rfl⟩
     · rintro ⟨j, rfl⟩
-      exact j.2
+      exact j.property
   have hN : Module.IsTorsionBySet A (A' ⧸ (J p₀ A')) (J p₀ A) := by
     rintro q ⟨a, ha⟩
-    induction q using Quotient.inductionOn' with
+    induction q using Quotient.inductionOn with
     | h a' =>
       change a • Ideal.Quotient.mk (J p₀ A') a' = 0
       rw [Algebra.smul_def, IsScalarTower.algebraMap_apply A A' (A' ⧸ (J p₀ A')),
@@ -788,7 +788,7 @@ private theorem inclusion_comp_inclusion {E E' E'' : Subalgebra R₀ R} (h₁ : 
 
 private theorem exists_fg_mem_JR (g : J p₀ R) : ∃ E : Subalgebra R₀ R, E.FG ∧ g ∈ JR p₀ E := by
   suffices H : ∀ r ∈ J p₀ R, ∃ E : Subalgebra R₀ R, E.FG ∧ ∃ j : J p₀ E, (j : R) = r by
-    obtain ⟨E, hE, j, hj⟩ := H g g.2
+    obtain ⟨E, hE, j, hj⟩ := H g g.property
     exact ⟨E, hE, j, Subtype.ext hj⟩
   intro r hr
   have hr' : r ∈ Submodule.span R (algebraMap R₀ R '' p₀) := hr
@@ -812,7 +812,7 @@ private theorem exists_fg_mem_JR (g : J p₀ R) : ∃ E : Subalgebra R₀ R, E.F
     let j' : ↥(J p₀ ↥(E ⊔ Algebra.adjoin R₀ {a})) := ιJ p₀ (Subalgebra.inclusion hle) j
     refine ⟨E ⊔ Algebra.adjoin R₀ {a}, hE.sup (by simpa using Subalgebra.fg_adjoin_finset {a}),
       ⟨(⟨a, ha⟩ : ↥(E ⊔ Algebra.adjoin R₀ {a})) * (j' : ↥(E ⊔ Algebra.adjoin R₀ {a})),
-        Ideal.mul_mem_left _ _ j'.2⟩, ?_⟩
+        Ideal.mul_mem_left _ _ j'.property⟩, ?_⟩
     rw [← hj]
     rfl
 
@@ -915,13 +915,13 @@ local notation "Rb" => (⊥ : Subalgebra R₀ R)
 
 private def Tors (E : Subalgebra R₀ R) (t : (↥Rb ⊗[R₀] B₀) ⊗[↥Rb]
     ↥(J p₀ ↥Rb)) : Prop :=
-  ∃ c ∉ P.comap (δ B₀ E.val), c • ξ B₀ p₀ (Subalgebra.inclusion (bot_le : ⊥ ≤ E)) t = 0
+  ∃ c ∉ P.comap (δ B₀ E.val).toRingHom, c • ξ B₀ p₀ (Subalgebra.inclusion (bot_le : ⊥ ≤ E)) t = 0
 
 private theorem Tors.mono {E E' : Subalgebra R₀ R} (hle : E ≤ E') {t} (ht : Tors B₀ p₀ P E t) :
     Tors B₀ p₀ P E' t := by
   obtain ⟨c, hc, hct⟩ := ht
   refine ⟨δ B₀ (Subalgebra.inclusion hle) c, ?_, ?_⟩
-  · rwa [Ideal.mem_comap, δ_comp, val_comp_inclusion]
+  · rwa [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, δ_comp, val_comp_inclusion]
   · have := congrArg (ξ B₀ p₀ (Subalgebra.inclusion hle)) hct
     rwa [map_zero, ξ_smul, ξ_comp, inclusion_comp_inclusion] at this
 
@@ -936,15 +936,16 @@ private theorem exists_fg_tors (htop : ∀ x ∈ T B₀ p₀ R, ∃ b ∉ P, b �
     rw [hz_def, ξ_smul, ξ_comp, val_comp_inclusion, hb]
   obtain ⟨E', hle, hE', hz'⟩ := exists_fg_ξ_eq_zero B₀ p₀ Eb hEb z hz
   refine ⟨E', hE', δ B₀ (Subalgebra.inclusion hle) b', ?_, ?_⟩
-  · rwa [Ideal.mem_comap, δ_comp, val_comp_inclusion]
+  · rwa [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, δ_comp, val_comp_inclusion]
   · rw [hz_def, ξ_smul, ξ_comp, inclusion_comp_inclusion] at hz'
     exact hz'
 
 private theorem Smon_disjoint [p₀.IsPrime] (hP : P.comap (algebraMap R₀ (R ⊗[R₀] B₀)) = p₀)
     (E : Subalgebra R₀ R) {s : ↥E ⊗[R₀] B₀} (hs : s ∈ Smon B₀ p₀ ↥E) :
-    s ∉ P.comap (δ B₀ E.val) := by
+    s ∉ P.comap (δ B₀ E.val).toRingHom := by
   obtain ⟨s₀, hs₀, rfl⟩ := hs
-  rw [Ideal.mem_comap, AlgHom.commutes, ← Ideal.mem_comap, hP]
+  change δ B₀ E.val (algebraMap R₀ (↥E ⊗[R₀] B₀) s₀) ∉ P
+  rw [AlgHom.commutes, ← Ideal.mem_comap, hP]
   exact hs₀
 
 private theorem exists_fg_T_torsion [IsNoetherianRing R₀] [Algebra.FiniteType R₀ B₀] [p₀.IsPrime]
@@ -952,7 +953,7 @@ private theorem exists_fg_T_torsion [IsNoetherianRing R₀] [Algebra.FiniteType 
     (hP : P.comap (algebraMap R₀ (R ⊗[R₀] B₀)) = p₀)
     (htop : ∀ x ∈ T B₀ p₀ R, ∃ b ∉ P, b • x = 0) :
     ∃ E : Subalgebra R₀ R, E.FG ∧
-      ∀ x ∈ T B₀ p₀ ↥E, ∃ c ∉ P.comap (δ B₀ E.val), c • x = 0 := by
+      ∀ x ∈ T B₀ p₀ ↥E, ∃ c ∉ P.comap (δ B₀ E.val).toRingHom, c • x = 0 := by
   classical
   have : IsNoetherianRing ↥Rb := isNoetherianRing_of_fg Subalgebra.fg_bot
   have : IsNoetherianRing (↥Rb ⊗[R₀] B₀) := Algebra.FiniteType.isNoetherianRing ↥Rb _
@@ -979,20 +980,20 @@ private theorem exists_fg_T_torsion [IsNoetherianRing R₀] [Algebra.FiniteType 
     rw [← htset]; exact Submodule.subset_span
   obtain ⟨E, hE, hgen⟩ := hstage tset htsub
   refine ⟨E, hE, ?_⟩
-  have hQ : (P.comap (δ B₀ E.val)).IsPrime := Ideal.comap_isPrime (δ B₀ E.val) P
+  have hQ : (P.comap (δ B₀ E.val).toRingHom).IsPrime := P.comap_isPrime _
   have himage : ∀ y ∈ ξ B₀ p₀ (Subalgebra.inclusion (bot_le : ⊥ ≤ E)) '' (T B₀ p₀ ↥Rb : Set _),
-      ∃ c ∉ P.comap (δ B₀ E.val), c • y = 0 := by
+      ∃ c ∉ P.comap (δ B₀ E.val).toRingHom, c • y = 0 := by
     rintro _ ⟨t, ht, rfl⟩
     have ht' : t ∈ Submodule.span (↥Rb ⊗[R₀] B₀) (↑tset : Set _) := by rwa [htset]
     have hmem := map_mem_span_image (δ B₀ (Subalgebra.inclusion (bot_le : ⊥ ≤ E)))
       (ξ B₀ p₀ (Subalgebra.inclusion (bot_le : ⊥ ≤ E)))
       (ξ_smul B₀ p₀ (Subalgebra.inclusion (bot_le : ⊥ ≤ E))) _ ht'
-    refine torsion_of_mem_span (P.comap (δ B₀ E.val)) _ ?_ hmem
+    refine torsion_of_mem_span (P.comap (δ B₀ E.val).toRingHom) _ ?_ hmem
     rintro _ ⟨t, ht, rfl⟩
     exact hgen t ht
   intro x hx
   obtain ⟨s, hs, hsx⟩ := claim B₀ p₀ (Subalgebra.inclusion (bot_le : ⊥ ≤ E)) x hx
-  obtain ⟨c, hc, hcsx⟩ := torsion_of_mem_span (P.comap (δ B₀ E.val)) _ himage hsx
+  obtain ⟨c, hc, hcsx⟩ := torsion_of_mem_span (P.comap (δ B₀ E.val).toRingHom) _ himage hsx
   refine ⟨c * s, hQ.mul_notMem hc (Smon_disjoint B₀ p₀ P hP E hs), ?_⟩
   rw [mul_smul, hcsx]
 
@@ -1026,7 +1027,7 @@ private theorem lTensor_localization_injective {A D : Type*} [CommRing A] [CommR
     intro w
     induction w using TensorProduct.inductionOn with
     | tmul m k =>
-      obtain ⟨c, hc, hck⟩ := htor k k.2
+      obtain ⟨c, hc, hck⟩ := htor k k.property
       have hu : IsUnit (algebraMap D M' c) :=
         IsLocalization.map_units M' (⟨c, hc⟩ : P.primeCompl)
       obtain ⟨u, hu⟩ := hu
@@ -1121,7 +1122,7 @@ private theorem torsion_of_flat_localization {A D : Type*} [CommRing A] [CommRin
       (by rw [h1, map_zero])
   obtain ⟨b, hb⟩ := (IsLocalizedModule.eq_zero_iff P.primeCompl
     (TensorProduct.mk D M' (D ⊗[A] N) 1)).mp h2
-  exact ⟨b, b.2, hb⟩
+  exact ⟨b, b.property, hb⟩
 
 private theorem T_top_torsion (P : Ideal (R ⊗[R₀] B₀)) [P.IsPrime]
     [Module.Flat R (Localization.AtPrime P)] (p₀ : Ideal R₀) (x : (R ⊗[R₀] B₀) ⊗[R] ↥(J p₀ R))
@@ -1152,17 +1153,18 @@ public theorem Module.Flat.exists_fg_subalgebra_flat_localization_tensorProduct
       Module.Flat R₁ (Localization.AtPrime
         (P.comap (Algebra.TensorProduct.map R₁.val (AlgHom.id R₀ B₀)).toRingHom)) := by
   set p₀ := P.comap (algebraMap R₀ (R ⊗[R₀] B₀)) with hp₀
-  have : p₀.IsPrime := Ideal.comap_isPrime _ P
+  have : p₀.IsPrime := P.comap_isPrime _
   obtain ⟨E, hE, htorE⟩ := exists_fg_T_torsion B₀ p₀ P rfl (T_top_torsion P p₀)
   refine ⟨E, hE, ?_⟩
   have : IsNoetherianRing ↥E := isNoetherianRing_of_fg hE
   have : IsNoetherianRing (↥E ⊗[R₀] B₀) := Algebra.FiniteType.isNoetherianRing ↥E _
   set P₁ := P.comap (Algebra.TensorProduct.map E.val (AlgHom.id R₀ B₀)).toRingHom with hP₁
-  have hP₁' : P₁ = P.comap (δ B₀ E.val) := Ideal.ext (fun _ => Iff.rfl)
-  have : P₁.IsPrime := Ideal.comap_isPrime _ P
+  have hP₁' : P₁ = P.comap (δ B₀ E.val).toRingHom := Ideal.ext (fun _ => Iff.rfl)
+  have : P₁.IsPrime := P.comap_isPrime _
   have hcontr : P₁.comap (algebraMap R₀ (↥E ⊗[R₀] B₀)) = p₀ := by
     ext r
-    rw [hP₁', Ideal.mem_comap, Ideal.mem_comap, AlgHom.commutes, hp₀, Ideal.mem_comap]
+    change δ B₀ E.val (algebraMap R₀ (↥E ⊗[R₀] B₀) r) ∈ P ↔ r ∈ p₀
+    rw [AlgHom.commutes, hp₀, Ideal.mem_comap]
   refine flat_localization_of_T_torsion B₀ p₀ (↥E) P₁ hcontr ?_
   rw [hP₁']
   exact htorE

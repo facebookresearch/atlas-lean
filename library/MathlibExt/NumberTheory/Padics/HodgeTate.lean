@@ -294,7 +294,7 @@ theorem eq_single_of_forall_exists_smul_eq (K : IntermediateField ℚ_[p] (Padic
   split_ifs with hkn
   · rw [hkn]
   · have hq : b.coeff n / b.coeff k = 0 := by
-      refine eq_zero_of_twist_fixed p K (sub_ne_zero.2 (Ne.symm hkn)) fun σ hσ => ?_
+      refine eq_zero_of_twist_fixed p K (sub_ne_zero.2 hkn) fun σ hσ => ?_
       obtain ⟨u, hu⟩ := h σ hσ
       have hn := congrArg (fun f => f.coeff n) hu
       have hk' := congrArg (fun f => f.coeff k) hu

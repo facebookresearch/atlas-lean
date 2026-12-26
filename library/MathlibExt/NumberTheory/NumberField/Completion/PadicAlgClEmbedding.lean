@@ -21,6 +21,7 @@ public import Mathlib.NumberTheory.Padics.Complex
 public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion
 
 import Mathlib.RingTheory.Valuation.Integral
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Extending an embedding of a number field into `ℚ̄_ℓ` to a completion

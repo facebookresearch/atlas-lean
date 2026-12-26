@@ -25,7 +25,7 @@ example (ℱ : Filtration ℝ≥0 m) (t : ℝ≥0) :
     (⨆ s : Set.Icc (0 : ℝ≥0) t, ENNReal.ofReal (s : ℝ≥0)) ^ (3 / 2 : ℝ) ≤
       ENNReal.ofReal ((3 : ℝ) ^ (3 / 2 : ℝ)) * ENNReal.ofReal t ^ (3 / 2 : ℝ) := by
   have hX : Submartingale (fun (s : ℝ≥0) (_ : Ω) ↦ (s : ℝ)) ℱ μ := by
-    refine ⟨fun _ ↦ stronglyMeasurable_const, fun i j hij ↦ ?_, fun _ ↦ integrable_const _⟩
+    refine ⟨fun _ ↦ stronglyMeasurable_const, fun {i j} hij ↦ ?_, fun _ ↦ integrable_const _⟩
     rw [condExp_const (ℱ.le i)]
     exact Filter.Eventually.of_forall fun _ ↦ NNReal.coe_le_coe.mpr hij
   have h := lintegral_iSup_rpow_le hX (fun s _ ↦ s.coe_nonneg) (fun _ ↦ NNReal.continuous_coe)

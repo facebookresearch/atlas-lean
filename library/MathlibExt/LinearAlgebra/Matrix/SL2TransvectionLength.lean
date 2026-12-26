@@ -14,6 +14,7 @@ import MathlibExt.LinearAlgebra.Matrix.TransvectionGeneration
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import Mathlib.Data.Matrix.Reflection
 
 /-!
 # A four-transvection bound for `SL₂`

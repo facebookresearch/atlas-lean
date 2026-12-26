@@ -290,6 +290,7 @@ noncomputable def productIntegralLInfty (τ : ℝ) (A : 𝔻[τ]) : 𝔻[τ] :=
 theorem productIntegralLInfty_apply {A : 𝔻[τ]} (hA : IsBV A) (t : Set.Icc (0 : ℝ) τ) :
     productIntegralLInfty τ A t = productIntegral (extendIcc A) 0 t := by
   rw [productIntegralLInfty, dite_eq_left_of_eq_true (eq_true hA)]
+  rfl
 
 theorem productIntegralLInfty_apply_mk {A : 𝔻[τ]} (hA : IsBV A) {t : ℝ}
     (ht : t ∈ Set.Icc 0 τ) :

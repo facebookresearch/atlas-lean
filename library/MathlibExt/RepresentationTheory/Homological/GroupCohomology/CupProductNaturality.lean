@@ -102,7 +102,7 @@ theorem inhomogeneousCochainsIso_hom_naturality
     ((inhomogeneousCochainsIso A).hom.f n).hom phi
   have hIso : phiBar.hom
       (Finsupp.single x (MonoidAlgebra.single 1 1)) = phi x := by
-    simpa using (inhomogeneousCochainsIso_hom_apply_single_single
+    simpa [phiBar] using (inhomogeneousCochainsIso_hom_apply_single_single
       G k A n phi x 1 1)
   have hCoeff := coefficientMap_apply_basis f n phiBar x
   exact (congrArg f.hom hIso.symm).trans hCoeff.symm

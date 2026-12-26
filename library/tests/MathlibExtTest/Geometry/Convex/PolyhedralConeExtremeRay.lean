@@ -79,7 +79,7 @@ example : (PointedCone.hull ℝ {(![1, 0] : Fin 2 → ℝ)}).IsFaceOf
     have hle : B.rank ≤ 1 := (Matrix.rank_le_card_height B).trans_eq hcard
     have hpos : B.rank ≠ 0 := by
       intro h0
-      have hbot : LinearMap.range B.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp h0
+      have hbot : LinearMap.range B.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp ((Matrix.finrank_range_mulVecLin B).trans h0)
       have hmem : B *ᵥ Pi.single 1 1 ∈ LinearMap.range B.mulVecLin := ⟨_, rfl⟩
       rw [hbot, Submodule.mem_bot] at hmem
       have := congrFun hmem ⟨1, h1⟩

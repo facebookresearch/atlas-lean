@@ -320,6 +320,7 @@ private theorem rank_normal_form {k : Type*} [Field k] {m n : ℕ}
       U * A * V = Matrix.fromBlocks 1 0 0 0 ∧ A.rank + a = m ∧ A.rank + b = n := by
   let f := A.mulVecLin
   let I := LinearMap.range f
+  rw [show A.rank = Module.finrank k I from (Matrix.finrank_range_mulVecLin A).symm]
   let K := LinearMap.ker f
   obtain ⟨P, hP⟩ := Submodule.exists_isCompl K
   obtain ⟨Q, hQ⟩ := Submodule.exists_isCompl I

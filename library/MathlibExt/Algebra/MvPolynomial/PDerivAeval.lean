@@ -69,7 +69,7 @@ theorem pderiv_all_eq_zero_iff {K ι : Type*} [CommRing K] [IsDomain K] [CharZer
       exact_mod_cast (show (d - Finsupp.single i 1 : ι →₀ ℕ) i + 1 ≠ 0 from hs ▸ hi)
     change p.coeff d * (↑((d - Finsupp.single i 1 : ι →₀ ℕ) i) + 1) = 0 at hh
     exact (mul_eq_zero.mp hh).resolve_right hz
-  simp [ht, Ne.symm hd]
+  simp [ht, hd]
 
 /-- Chain rule for substituting a finite family of multivariate polynomials into a polynomial: the derivative in `j` of `q(P)` is the sum over `i` of the substituted `i`th derivative of `q` times the `j`th derivative of `P i`.
 A complex-coefficient version appears in the upstream formalization of Fan, Huang, Bao,

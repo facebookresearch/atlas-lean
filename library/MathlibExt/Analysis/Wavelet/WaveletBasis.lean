@@ -405,7 +405,7 @@ private lemma shiftLpMem (s : ℤ) (x : lp (fun _ : ℤ => ℂ) 2) :
     Memℓp (fun m => (x : ∀ _ : ℤ, ℂ) (m - s)) 2 := by
   apply memℓp_gen
   have hx : Summable fun i => ‖(x : ∀ _ : ℤ, ℂ) i‖ ^ (2 : ℝ≥0∞).toReal :=
-    (memℓp_gen_iff (p := 2) (by simp)).mp x.prop
+    (memℓp_gen_iff (p := 2) (by simp)).mp (lp.memℓp x)
   exact (Equiv.subRight s).summable_iff.mpr hx
 
 private noncomputable def shiftLpFun (s : ℤ) (x : lp (fun _ : ℤ => ℂ) 2) :
@@ -637,7 +637,7 @@ private noncomputable def mirrorLp (c : lp (fun _ : ℤ => ℂ) 2) : lp (fun _ :
   ⟨fun m => (-1 : ℂ) ^ m * conj ((c : ∀ _ : ℤ, ℂ) (1 - m)), by
     apply memℓp_gen
     have hx : Summable fun i => ‖(c : ∀ _ : ℤ, ℂ) i‖ ^ (2 : ℝ≥0∞).toReal :=
-      (memℓp_gen_iff (p := 2) (by simp)).mp c.prop
+      (memℓp_gen_iff (p := 2) (by simp)).mp (lp.memℓp c)
     have hterm : (fun m => ‖(-1 : ℂ) ^ m * conj ((c : ∀ _ : ℤ, ℂ) (1 - m))‖ ^
         (2 : ℝ≥0∞).toReal)
         = fun m => ‖(c : ∀ _ : ℤ, ℂ) (1 - m)‖ ^ (2 : ℝ≥0∞).toReal := by
@@ -810,7 +810,7 @@ private noncomputable def downsampleLp (c : lp (fun _ : ℤ => ℂ) 2) (l : ℤ)
   ⟨fun n => (c : ∀ _ : ℤ, ℂ) (l - 2 * n), by
     apply memℓp_gen
     have hx : Summable fun i => ‖(c : ∀ _ : ℤ, ℂ) i‖ ^ (2 : ℝ≥0∞).toReal :=
-      (memℓp_gen_iff (p := 2) (by simp)).mp c.prop
+      (memℓp_gen_iff (p := 2) (by simp)).mp (lp.memℓp c)
     have h2 : Summable fun m => ‖(c : ∀ _ : ℤ, ℂ) (l - m)‖ ^ (2 : ℝ≥0∞).toReal :=
       (Equiv.subLeft l).summable_iff.mpr hx
     exact h2.comp_injective (fun a b h => by omega)⟩

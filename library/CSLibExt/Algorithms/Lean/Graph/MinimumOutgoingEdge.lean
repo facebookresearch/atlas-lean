@@ -76,7 +76,7 @@ lemma isMinimumOutgoingEdge_mk_iff [Finite V] {w : G.edgeSet → ℝ} {S : Set V
     refine ⟨hG, (cut_iff u v huv).mpr he, ?_⟩
     rintro ⟨e, heG⟩ heCut
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rcases (cut_iff a b heG).mp heCut with hab | hba
       · exact hmin a b heG hab.1 hab.2
       · have hs : (⟨s(a, b), heG⟩ : G.edgeSet) = ⟨s(b, a), SimpleGraph.Adj.symm heG⟩ :=

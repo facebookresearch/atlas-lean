@@ -27,7 +27,7 @@ example :
     minimumInferredRegularExpressionDec (bitEncode ((1, [[0]], [], 1) : Inst)) = true :=
   (dec_bitEncode _).2 ⟨by unfold WellFormed; decide,
     .char 0, by simp [Cslib.Language.KleeneConverse.regexLetters],
-    by simp [symbolOccurrences], by simp, by simp⟩
+    by simp [symbolOccurrences], by simp <;> rfl, by simp⟩
 
 /-- No expression both matches and rejects the word `0`. -/
 private theorem both_infeasible :
@@ -67,8 +67,8 @@ example : MinimumInferredRegularExpressionFeasible ((1, [[], [0], [0, 0]], [], 1
   rw [RegularExpression.matches'_star, RegularExpression.matches'_char, Language.mem_kstar]
   rcases hs with rfl | rfl | rfl
   · exact ⟨[], rfl, by simp⟩
-  · exact ⟨[[0]], rfl, by simp⟩
-  · exact ⟨[[0], [0]], rfl, by simp⟩
+  · exact ⟨[[0]], rfl, by simp <;> rfl⟩
+  · exact ⟨[[0], [0]], rfl, by simp <;> rfl⟩
 
 /-- A lone continuation bit is a truncated instance encoding. -/
 example : minimumInferredRegularExpressionDec [true] = false := by

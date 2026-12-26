@@ -270,8 +270,8 @@ def localQuotientAlgEquiv : Q ≃ₐ[S] B := by
   have hg : Function.Surjective g := localDiagonalHom_surjective k A p
   have hI : RingHom.ker g.toRingHom = Ic :=
     hker.trans (KoszulComplex.familyIdeal_eq_span S c).symm
-  exact (Ideal.quotientEquivAlgOfEq S hI.symm).trans
-    (Ideal.quotientKerAlgEquivOfSurjective hg)
+  let e := Ideal.quotientKerAlgEquivOfSurjective (f := g) hg
+  exact (Ideal.quotientEquivAlgOfEq S hI.symm).trans e
 
 /-- The actual quotient action is earned from the displayed kernel equality. -/
 abbrev quotientCoefficientModule : Module Q M :=
@@ -332,7 +332,7 @@ def localConormalCoefficientFormsEquiv (q : ℕ) :
   let eExterior : M ⊗[S] (⋀[S]^q (S ⊗[E] Ω)) ≃ₗ[S]
       M ⊗[S] (S ⊗[E] (⋀[E]^q Ω)) :=
     TensorProduct.congr (LinearEquiv.refl S M)
-      (exteriorPower.baseChangeEquiv E S Ω q).symm
+      (exteriorPower.baseChangeEquiv E Ω S q).symm
   let eCancel := TensorProduct.AlgebraTensorModule.cancelBaseChange E S S M (⋀[E]^q Ω)
   let hμ : Function.Surjective (algebraMap E A) := diagonalMultiplication_surjective k A
   let eDiagonal := exteriorPower.surjectiveScalarCoefficientEquivWithActor E A M Ω hμ S q

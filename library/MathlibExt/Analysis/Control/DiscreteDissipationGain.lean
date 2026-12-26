@@ -142,7 +142,7 @@ public theorem discrete_time_hilbert_gain (hP : P.PosSemidef) (hγ : 0 ≤ γ) (
   let y : ℓ²(ℕ, EuclideanSpace ℝ p) := ⟨_, (memℓp_gen_iff htwo).mpr (by simpa using hs)⟩
   refine ⟨y, fun _ => rfl, ?_⟩
   have hy : (∑' k, ‖toLp 2 ((S).dtOutput (fun j => ofLp (u j)) 0 k)‖ ^ 2) = ‖y‖ ^ 2 := by
-    simpa using (lp.hasSum_norm htwo y).tsum_eq
+    simpa [y, lp.coe_mk] using (lp.hasSum_norm htwo y).tsum_eq
   have hn : (∑' k, ‖u k‖ ^ 2) = ‖u‖ ^ 2 := by simpa using (lp.hasSum_norm htwo u).tsum_eq
   simpa only [hy, toLp_ofLp, hn, Real.sqrt_sq (norm_nonneg _)] using hb
 

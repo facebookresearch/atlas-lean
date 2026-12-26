@@ -144,12 +144,12 @@ private theorem pick_coord_eq_basisOf_repr (a : AffineBasis (Fin 3) ℝ (Fin 2 �
       have hb : a i = a.basisOf 0 q := by simp [q, ha0]
       conv_lhs => rw [hb, Module.Basis.repr_self]
       rw [a.coord_apply, Finsupp.single_apply]
-      by_cases hq : q = j
-      · have hji : (j : Fin 3) = i := congrArg Subtype.val hq.symm
-        simp [hq, hji]
+      by_cases hq : j = q
+      · have hqi : (q : Fin 3) = i := rfl
+        simp [hq, hqi]
       · have hji : (j : Fin 3) ≠ i := by
           intro hij
-          exact hq (Subtype.ext hij.symm)
+          exact hq (Subtype.ext hij)
         simp [hq, hji]
   rw [← hfa]
   rfl
@@ -263,7 +263,7 @@ private theorem pick_mem_reflected_triangle_iff (u v : Fin 2 → ℤ)
   · constructor <;> linarith
 
 private theorem pick_parallelepiped_eq_union (u v : Fin 2 → ℤ) (h : pickDet u v ≠ 0) :
-    parallelepiped (pickBasis u v h) =
+    parallelepiped ℝ (pickBasis u v h) =
       pickTriangle u v h ∪ pickReflect u v h '' pickTriangle u v h := by
   rw [parallelepiped_basis_eq]
   ext x
@@ -386,7 +386,7 @@ private theorem pick_two_volume_triangle (u v : Fin 2 → ℤ) (h : pickDet u v 
         (pick_reflected_triangle_measurableSet u v h)
       rw [pick_volume_triangle_inter_reflect, add_zero] at hunion
       exact hunion.symm
-    _ = volume (parallelepiped (pickBasis u v h)) := by
+    _ = volume (parallelepiped ℝ (pickBasis u v h)) := by
       rw [pick_parallelepiped_eq_union]
     _ = volume (ZSpan.fundamentalDomain (pickBasis u v h)) := by
       exact (ZSpan.fundamentalDomain_ae_parallelepiped (pickBasis u v h) volume).measure_eq.symm

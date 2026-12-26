@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import MathlibExt.Analysis.Integration.OneFormReparam
 
 open Set OneFormReparam
@@ -18,8 +19,9 @@ private lemma clock_apply {t : ℝ} (ht : t ∈ Icc 0 1) : clock.extend t = t ^ 
   clock.extend_apply ht
 
 private lemma clock_smooth : clock.IsPiecewiseC1 :=
-  Path.IsPiecewiseC1.of_contDiffOn <| (show ContDiffOn ℝ 1 (fun t : ℝ => t ^ 2) (Icc 0 1)
-    by fun_prop).congr (fun _ ht => clock_apply ht)
+  Path.IsPiecewiseC1.of_contDiffOn <|
+    ((contDiff_id : ContDiff ℝ 1 (id : ℝ → ℝ)).pow 2).contDiffOn.congr
+      (fun _ ht => clock_apply ht)
 
 private lemma clock_incr : StrictMonoOn clock.extend (Icc 0 1) := by
   intro s hs t ht hst

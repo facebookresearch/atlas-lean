@@ -161,7 +161,7 @@ def residualCharacter :
 
 /-- The kernel of the residual character: a maximal ideal. -/
 def heckeCharKernel : Ideal (𝒪 ⊗[ℤ] ↥(heckeAlgebra N 2 S)) :=
-  RingHom.ker (residualCharacter N S 𝒪 θ)
+  RingHom.ker (residualCharacter N S 𝒪 θ).toRingHom
 
 instance heckeCharKernel.instIsPrime : (heckeCharKernel N S 𝒪 θ).IsPrime :=
   RingHom.ker_isPrime _

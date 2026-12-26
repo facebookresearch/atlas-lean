@@ -94,7 +94,9 @@ theorem stdSimplex_map_weights [Fintype β] [DecidableEq α] (w : StdSimplex ℝ
     Finsupp.sum_fintype _ _ (fun _ => by simp)]
   refine sum_congr rfl fun e _ => ?_
   rw [Finsupp.single_apply]
-  split_ifs <;> simp
+  by_cases h : g e = a
+  · rw [ite_eq_left h.symm, ite_eq_left h, mul_one]
+  · rw [ite_eq_right (Ne.symm h), ite_eq_right h, mul_zero]
 
 /-- **Markovian structural causal model** (Pearl 1995, eq. (3); Pearl, *Statistics Surveys*
 2009, §3.2): endogenous variables on nodes `0, …, n - 1` in a topological order, each node `k`

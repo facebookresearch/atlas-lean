@@ -76,8 +76,8 @@ theorem rank_of_comparable_paths [Nonempty ι] (hQ : IsRateMatrix Q)
       rintro _ ⟨rfl⟩
       exact hQ.mulVec_one
   have hn := LinearMap.finrank_range_add_finrank_ker Q.mulVecLin
-  rw [hk, finrank_span_singleton (one_ne_zero : (1 : ι → ℝ) ≠ 0), finrank_pi] at hn
-  change Q.rank + 1 = Fintype.card ι at hn
+  rw [Matrix.finrank_range_mulVecLin, hk,
+    finrank_span_singleton (one_ne_zero : (1 : ι → ℝ) ≠ 0), finrank_pi] at hn
   omega
 
 /-- Every real rate matrix on a nonempty finite type has a stationary probability row: its
@@ -129,8 +129,10 @@ theorem existsUnique_stationary_of_comparable_paths [Nonempty ι] (hQ : IsRateMa
   let L := Q.transpose.mulVecLin
   have dim : finrank ℝ (LinearMap.ker L) = 1 := by
     have hn := LinearMap.finrank_range_add_finrank_ker L
-    change Q.transpose.rank + finrank ℝ (LinearMap.ker L) = finrank ℝ (ι → ℝ) at hn
-    rw [rank_transpose, hQ.rank_of_comparable_paths hc, finrank_pi] at hn
+    change finrank ℝ Q.transpose.mulVecLin.range + finrank ℝ (LinearMap.ker L) =
+      finrank ℝ (ι → ℝ) at hn
+    rw [Matrix.finrank_range_mulVecLin, rank_transpose, hQ.rank_of_comparable_paths hc,
+      finrank_pi] at hn
     have hi := Fintype.card_pos (α := ι)
     omega
   let u : LinearMap.ker L := ⟨p, by simpa [L, LinearMap.mem_ker, mulVec_transpose] using hz⟩

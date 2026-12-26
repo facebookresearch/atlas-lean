@@ -29,14 +29,19 @@ example (i : Fin 3) : MetaMathlibExt.TruncatedSucc (1 : Equiv.Perm (Fin 3)) i i 
 example : (1 : Equiv.Perm (Fin 3)).cycleType.card +
     (Fintype.card (Fin 3) - (1 : Equiv.Perm (Fin 3)).support.card) =
     Fintype.card (Fin 3) := by
+  change (1 : Equiv.Perm (Fin 3)).cycleType.card +
+    (Fintype.card (Fin 3) - (1 : Equiv.Perm (Fin 3)).supportFinset.card) = _
   simp
 
 -- Boundary: the identity satisfies the k-cyclic predicate with the empty edge relation.
 example : MetaMathlibExt.IsKCyclicPartition (1 : Equiv.Perm (Fin 3))
     (fun _ _ => False) (Fintype.card (Fin 3)) := by
-  refine ⟨by simp, ?_⟩
-  intro i j _ h
-  exact h
+  refine ⟨?_, ?_⟩
+  · change (1 : Equiv.Perm (Fin 3)).cycleType.card +
+      (Fintype.card (Fin 3) - (1 : Equiv.Perm (Fin 3)).supportFinset.card) = _
+    simp
+  · intro i j _ h
+    exact h
 
 -- Boundary: nontrivial cycle where forward traversal from `1` first visits `2 > 1`
 -- then returns to `0 ≤ 1`, so the exact truncated successor is `0`.

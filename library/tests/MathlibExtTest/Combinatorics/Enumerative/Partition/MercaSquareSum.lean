@@ -16,7 +16,7 @@ open MetaMathlibExt
 
 -- At `n = 0`, there is no square shift and the residue-zero weight vanishes.
 example : (sumDistinctPartsModEq 1 0 0 : ℤ) = 0 := by
-  simpa using sumDistinctPartsModEq_square_eq_evenOdd 1 0 0 (by decide)
+  simpa [Finset.filter_singleton] using sumDistinctPartsModEq_square_eq_evenOdd 1 0 0 (by decide)
 
 -- At `n = 2`, the ordinary square shift is 1; the single partition of the gap has odd length.
 example : (sumDistinctPartsModEq 2 1 2 : ℤ) - 2 * sumDistinctPartsModEq 2 1 1 = -1 := by

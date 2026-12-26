@@ -45,6 +45,7 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Tactic.Cases
 public import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.IntervalCases
 
 @[expose] public section
 

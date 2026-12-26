@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.ParameterAdjunction
-import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.ParameterAdjunction
+public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 
 /-!
 # Literal composition of maximal marked mapping families
@@ -19,6 +21,8 @@ The operation is a genuine simplicial map on the native product of
 mapping complexes. Its source/target-map naturality is pointwise literal;
 no marked-model structure or fibrancy premise is used.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

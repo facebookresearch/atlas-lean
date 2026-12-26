@@ -40,7 +40,9 @@ private lemma brownian_scaling (hB : IsPreBrownianReal B P) :
     (fun ω i ↦ √(c : ℝ) * B (atPositiveTime (t i)) ω) P P at h
   simp only [mul_inv_cancel_left₀ (sqrt_pos.2 c.2).ne'] at h
   have htime (s : Ioi (0 : ℝ)) : c' * atPositiveTime s =
-      atPositiveTime ⟨c.val * s.val, mul_pos c.2 s.2⟩ := Subtype.ext rfl
+      atPositiveTime ⟨c.val * s.val, mul_pos c.2 s.2⟩ := by
+    apply NNReal.isEmbedding_coe.injective
+    rfl
   simpa only [sqrt_eq_rpow, htime] using h
 
 -- The normalized Brownian process is strictly stationary; no Gaussian covariance shortcut.
@@ -58,7 +60,10 @@ example (hB : IsBrownianReal B P) :
   have : IsProbabilityMeasure P := (hB.hasLaw_eval 0).isProbabilityMeasure
   let a : Ioi (0 : ℝ) := ⟨2, by norm_num⟩
   let b : Ioi (0 : ℝ) := ⟨6, by norm_num⟩
-  have hc : Continuous atPositiveTime := continuous_subtype_val.subtype_mk _
+  have hc : Continuous atPositiveTime := by
+    apply NNReal.isEmbedding_coe.continuous_iff.mpr
+    change Continuous (fun s : Ioi (0 : ℝ) => (s : ℝ))
+    exact continuous_subtypeVal
   have h := persistence ⟨1 / 2, by norm_num⟩ (brownian_scaling hB.toIsPreBrownianReal)
     (hB.cont.mono fun ω hw ↦ hw.comp hc) a b (by change (2 : ℝ) ≤ 6; norm_num)
   have hr : (b : ℝ) / a = 3 := by norm_num [a, b]

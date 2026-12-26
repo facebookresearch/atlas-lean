@@ -78,7 +78,7 @@ theorem exists_notMem_mul_mem_of_mem_minimalPrimes {q : Ideal B}
     rw [Ideal.comap_map_of_surjective' _ hsurj, Ideal.mk_ker, sup_eq_left.mpr hIq]
   have hQmin : Q ∈ minimalPrimes (B ⧸ I) := by
     refine ⟨⟨hQ, bot_le⟩, fun P hP hPQ ↦ ?_⟩
-    have hP' : (P.comap (Ideal.Quotient.mk I)).IsPrime := Ideal.comap_isPrime _ P (H := hP.1)
+    have hP' : (P.comap (Ideal.Quotient.mk I)).IsPrime := hP.1.comap _
     have hle : q ≤ P.comap (Ideal.Quotient.mk I) := hq.2 ⟨hP', fun y hy ↦ by
       rw [Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.mpr hy]; exact P.zero_mem⟩
       (by rw [← hcomap]; exact Ideal.comap_mono hPQ)

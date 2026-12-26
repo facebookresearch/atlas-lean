@@ -11,6 +11,7 @@ module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
 public import Mathlib.Data.Nat.Prime.Int
 public import Mathlib.RingTheory.Int.Basic
+import Mathlib.Algebra.Order.Ring.Abs
 
 /-!
 # Weierstrass equations over `ℚ` whose discriminant has no prime twelfth-power factor

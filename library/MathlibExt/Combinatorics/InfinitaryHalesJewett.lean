@@ -15,6 +15,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.List.OfFn
+import Mathlib.Data.List.Pairwise
 import Mathlib.Data.Nat.Pairing
 
 /-!
@@ -317,7 +318,7 @@ private theorem exists_ordered_pattern_product (y : ℕ → List (Fin k))
     simp [indices] at h
   obtain ⟨a, as, he⟩ := List.exists_cons_of_ne_nil hne
   rw [he] at hsorted
-  refine ⟨as.length, (a :: as).get, fun _ _ hij => List.pairwise_iff_get.mp hsorted _ _ hij, ?_⟩
+  refine ⟨as.length, (a :: as).get, fun _ _ hij => hsorted.rel_get_of_lt hij, ?_⟩
   change (List.ofFn fun j => pattern k (w (m j))).flatten =
     (List.ofFn (y ∘ (a :: as).get)).flatten
   rw [← List.map_ofFn, List.ofFn_get, ← he]

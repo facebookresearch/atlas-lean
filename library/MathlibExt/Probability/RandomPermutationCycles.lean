@@ -181,7 +181,8 @@ theorem variance_cycleQuotientCount :
   have heq : (fun σ : Perm (Fin n) ↦ (cycleQuotientCount σ : ℝ)) = ∑ i, cycleEnd i := by
     ext σ; simpa only [Finset.sum_apply] using cycleQuotientCount_eq_sum_cycleEnd σ
   have hLp (i : Fin n) : MemLp (cycleEnd i) 2 (𝕌 n) :=
-    eLpNorm_lt_top_of_finite .of_discrete
+    (memLp_iff_eLpNorm_of_ne_zero (by norm_num : (2 : ℝ≥0∞) ≠ 0)).2
+      (eLpNorm_lt_top_of_finite .of_discrete)
   rw [heq, IndepFun.variance_sum (fun i _ ↦ hLp i) (fun _ _ _ _ hij ↦
     (iIndepFun_cycleEnd n).indepFun hij)]
   have hv (i : Fin n) : Var[cycleEnd i; 𝕌 n] = ((i.val : ℝ) + 1)⁻¹ - (((i.val : ℝ) + 1)⁻¹)^2 := by
@@ -240,7 +241,8 @@ theorem tendsto_centered_cycleQuotientCount (a c : ℝ) (ha : 1 / 2 < a) (hc : 0
   have hb : 0 < L ^ a := Real.rpow_pos_of_pos hL _
   have hp : 0 < c * L ^ a := mul_pos hc hb
   have hX : MemLp (fun σ : Perm (Fin n) ↦ (cycleQuotientCount σ : ℝ)) 2 (𝕌 n) :=
-    eLpNorm_lt_top_of_finite .of_discrete
+    (memLp_iff_eLpNorm_of_ne_zero (by norm_num : (2 : ℝ≥0∞) ≠ 0)).2
+      (eLpNorm_lt_top_of_finite .of_discrete)
   have h := meas_ge_le_variance_div_sq hX hp
   rw [integral_cycleQuotientCount] at h
   change (𝕌 n) {σ | c ≤ |((cycleQuotientCount σ : ℝ) - harmonic n) / L ^ a|} ≤ _

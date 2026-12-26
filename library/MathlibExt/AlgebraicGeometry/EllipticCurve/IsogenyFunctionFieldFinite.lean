@@ -80,8 +80,10 @@ private theorem finiteDimensional_of_isIntegral_genericX_genericY (W : Weierstra
       (Affine.FunctionField.adjoin_X_Y_eq_top (Affine.baseChange W F))
   have hfin : FiniteDimensional K K⟮Affine.genericX W F, Affine.genericY W F⟯ :=
     IntermediateField.finiteDimensional_adjoin_pair hx hy
-  rw [htop] at hfin
-  exact (IntermediateField.topEquiv (F := K)).toLinearEquiv.finiteDimensional
+  let e : K⟮Affine.genericX W F, Affine.genericY W F⟯ ≃ₐ[K]
+      (Affine.baseChange W F).FunctionField :=
+    (IntermediateField.equivOfEq htop).trans (IntermediateField.topEquiv (F := K))
+  exact e.toLinearEquiv.finiteDimensional
 
 -- The function field of a Weierstrass curve is algebraic over `F(x)`; public for reuse by the
 -- invariant differential in the function field.

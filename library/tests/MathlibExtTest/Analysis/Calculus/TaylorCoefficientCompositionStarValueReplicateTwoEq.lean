@@ -58,6 +58,7 @@ example :
       7 * Real.pi ^ 4 / 360 := by
   have hB : bernoulli 4 = -1 / 30 := by
     rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num), bernoulli'_four]
+    norm_num
   rw [(starValue_replicate_two_eq 2).1]
   norm_num [hB, Nat.factorial]
   ring

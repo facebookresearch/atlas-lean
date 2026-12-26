@@ -47,7 +47,7 @@ theorem exists_smul_eq_of_under_eq [Finite G] [Algebra.IsInvariant A B G] (R R' 
     [R.IsPrime] [R'.IsPrime] (h : R.under A = R'.under A) : ∃ g : G, R' = g • R := by
   refine Algebra.IsInvariant.exists_smul_of_under_eq (FixedPoints.subring B G) B G R R' ?_
   ext d
-  obtain ⟨a, ha⟩ := Algebra.IsInvariant.isInvariant (A := A) (G := G) d.1 d.2
+  obtain ⟨a, ha⟩ := Algebra.IsInvariant.isInvariant (A := A) (G := G) d.val d.property
   have := congr(a ∈ $h)
   rw [under_def, under_def, mem_comap, mem_comap, ha] at this
   rw [under_def, under_def, mem_comap, mem_comap]
@@ -118,7 +118,7 @@ private theorem exists_comp_eq_of_ker_eq [SMulCommClass G A B] {f₁ f₂ : B �
   let τ : (B ⧸ Q) ≃+* (B ⧸ Q) := (e₂.trans (RingEquiv.subringCongr hrange')).trans e₁.symm
   have hτ (y : B ⧸ Q) : ι₁ (τ y) = ι₂ y :=
     congr(Subtype.val $(e₁.apply_symm_apply (RingEquiv.subringCongr hrange' (e₂ y))))
-  let τ' : (B ⧸ Q) ≃ₐ[A ⧸ Q.under A] (B ⧸ Q) := AlgEquiv.ofRingEquiv (f := τ) fun a ↦ by
+  let τ' : (B ⧸ Q) ≃ₐ[A ⧸ Q.under A] (B ⧸ Q) := AlgEquiv.ofCommutes τ fun a ↦ by
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
     exact hι₁ ((hτ _).trans congr($h a).symm)
   -- Lift `τ` to the decomposition group of `Q`.
@@ -151,10 +151,10 @@ theorem exists_comp_eq_of_comp_algebraMap_eq (f₁ f₂ : B →+* K)
       (algebraMap (FixedPoints.subring B G) B) =
       f₂.comp (algebraMap (FixedPoints.subring B G) B) := by
     ext d
-    obtain ⟨a, ha⟩ := Algebra.IsInvariant.isInvariant (A := A) (G := G) d.1 d.2
+    obtain ⟨a, ha⟩ := Algebra.IsInvariant.isInvariant (A := A) (G := G) d.val d.property
     have := congr($h a)
     simp only [RingHom.comp_apply, ha] at this
-    simpa [d.2 g⁻¹, Algebra.algebraMap_ofSubsemiring_apply] using this
+    simpa [d.property g⁻¹, Algebra.algebraMap_ofSubsemiring_apply] using this
   have hker : RingHom.ker (f₁.comp (MulSemiringAction.toRingHom G B g⁻¹)) = RingHom.ker f₂ := by
     rw [hg]
     ext b

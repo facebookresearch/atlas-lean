@@ -10,6 +10,7 @@ module
 import MathlibExt.NumberTheory.Padics.AxSenTate
 import MathlibExt.NumberTheory.Padics.CyclotomicEigenspaceVanishing
 import Mathlib.NumberTheory.Padics.Complex
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Tests for the Ax–Sen–Tate theorem

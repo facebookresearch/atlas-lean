@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Languages.LambdaCalculus.ZeroCFA.Constraints
+public import Mathlib.Data.Finset.Prod
 
 /-!
 # The cubic algorithm for closure-analysis constraints

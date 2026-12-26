@@ -159,7 +159,7 @@ lemma det_cartesianMatrix_ne_zero_iff (v : Fin 3 → EuclideanSpace ℝ (Fin 3))
 
 /-- The parallelepiped spanned by three vectors has volume `|det B|`. -/
 lemma volume_parallelepiped (v : Fin 3 → EuclideanSpace ℝ (Fin 3)) :
-    volume (parallelepiped v) = ENNReal.ofReal |(cartesianMatrix v).det| := by
+    volume (parallelepiped ℝ v) = ENNReal.ofReal |(cartesianMatrix v).det| := by
   rw [← (EuclideanSpace.basisFun (Fin 3) ℝ).addHaar_eq_volume, Measure.addHaar_parallelepiped,
     Basis.det_apply, cartesianMatrix]
 
@@ -363,7 +363,7 @@ namespace BravaisLattice
 
 /-- The cell spanned by the primitive vectors has volume `|det B|`. -/
 lemma volume_parallelepiped_primitiveVector (Λ : BravaisLattice) :
-    volume (parallelepiped Λ.primitiveVector) = ENNReal.ofReal |Λ.basisMatrix.det| := by
+    volume (parallelepiped ℝ Λ.primitiveVector) = ENNReal.ofReal |Λ.basisMatrix.det| := by
   rw [volume_parallelepiped, cartesianMatrix_primitiveVector]
 
 /-- The half-open fundamental cell `ZSpan.fundamentalDomain`, the points whose primitive coordinates
@@ -413,8 +413,8 @@ lemma abs_det_relabel (Λ : BravaisLattice) (P : Matrix (Fin 3) (Fin 3) ℤ) (hP
 /-- A unimodular relabeling preserves the cell volume. -/
 lemma volume_parallelepiped_relabel (Λ : BravaisLattice) (P : Matrix (Fin 3) (Fin 3) ℤ)
     (hP : IsUnit P.det) :
-    volume (parallelepiped (Λ.relabel P hP).primitiveVector) =
-      volume (parallelepiped Λ.primitiveVector) := by
+    volume (parallelepiped ℝ (Λ.relabel P hP).primitiveVector) =
+      volume (parallelepiped ℝ Λ.primitiveVector) := by
   rw [volume_parallelepiped_primitiveVector, volume_parallelepiped_primitiveVector,
     abs_det_relabel]
 

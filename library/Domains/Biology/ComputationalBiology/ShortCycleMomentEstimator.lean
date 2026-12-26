@@ -79,10 +79,10 @@ public theorem short_cycle_moment_estimator (b c₂ c₃ : ℕ) (hb : 0 < b)
   have hTotal : 0 < k₂ + k₃ := by linarith only [mul_pos hn hγ, hCount, hk₂]
   have he₂ : Real.exp (-2 * γ) = e ^ 2 := by
     rw [show -2 * γ = ((2 : ℕ) : ℝ) * (-γ) by ring]
-    exact Real.exp_nat_mul (-γ) 2
+    exact Real.exp_natCast_mul 2 (-γ)
   have he₃ : Real.exp (-3 * γ) = e ^ 3 := by
     rw [show -3 * γ = ((3 : ℕ) : ℝ) * (-γ) by ring]
-    exact Real.exp_nat_mul (-γ) 3
+    exact Real.exp_natCast_mul 3 (-γ)
   have hInv : Real.exp γ = e⁻¹ := by
     change Real.exp γ = (Real.exp (-γ))⁻¹
     rw [Real.exp_neg, inv_inv]

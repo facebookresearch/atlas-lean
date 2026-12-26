@@ -310,7 +310,7 @@ private theorem boundaryRank_eq (fs : List Face) (K : Finset Face) (k : ℕ)
       exact hτ (Finset.mem_filter.mpr ⟨hc _ hσ.1 _ (Finset.erase_subset _ _),
         by rw [Finset.card_erase_of_mem hv, hσ.2, Nat.add_sub_cancel]⟩)
     simp [hne]
-  rw [boundaryRank, columnRank_eq _ _ le_rfl, Matrix.rank_eq_finrank_span_cols]
+  rw [boundaryRank, columnRank_eq _ _ le_rfl, ← Matrix.finrank_span_range_col]
   change _ = Module.finrank ℚ (span ℚ (Set.range A.col))
   rw [(Submodule.equivMapOfInjective e hinj (span ℚ (Set.range A.col))).finrank_eq]
   apply congrArg (fun S : Submodule ℚ (Face → ℚ) => Module.finrank ℚ S)

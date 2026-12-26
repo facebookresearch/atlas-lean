@@ -46,39 +46,39 @@ private lemma diag_relation (ι : Type*) (v : ι → V) (c : ι →₀ K)
   have hj' : v j ∈ W :=
     Submodule.subset_span ⟨(⟨j, hj⟩ : s), rfl⟩
   let fiW : W →ₗ[K] K :=
-    (Finsupp.lapply (R := K) (M := K) (⟨i, hi⟩ : s)).comp hv.repr
+    (FunLike.evalLinearMap K (s →₀ K) (⟨i, hi⟩ : s)).comp hv.repr
   let fjW : W →ₗ[K] K :=
-    (Finsupp.lapply (R := K) (M := K) (⟨j, hj⟩ : s)).comp hv.repr
+    (FunLike.evalLinearMap K (s →₀ K) (⟨j, hj⟩ : s)).comp hv.repr
   obtain ⟨fi, hfi⟩ := LinearMap.exists_extend fiW
   obtain ⟨fj, hfj⟩ := LinearMap.exists_extend fjW
   have fii : fi (v i) = 1 := by
     rw [show fi (v i) = fiW ⟨v i, hi'⟩ by
       exact LinearMap.congr_fun hfi ⟨v i, hi'⟩]
     dsimp only [fiW]
-    rw [LinearMap.comp_apply]
+    rw [LinearMap.comp_apply, FunLike.evalLinearMap_apply]
     rw [hv.repr_eq_single (⟨i, hi⟩ : s) ⟨v i, hi'⟩ rfl]
     simp
   have fij : fi (v j) = 0 := by
     rw [show fi (v j) = fiW ⟨v j, hj'⟩ by
       exact LinearMap.congr_fun hfi ⟨v j, hj'⟩]
     dsimp only [fiW]
-    rw [LinearMap.comp_apply]
+    rw [LinearMap.comp_apply, FunLike.evalLinearMap_apply]
     rw [hv.repr_eq_single (⟨j, hj⟩ : s) ⟨v j, hj'⟩ rfl]
     simp [hij]
   have fjj : fj (v j) = 1 := by
     rw [show fj (v j) = fjW ⟨v j, hj'⟩ by
       exact LinearMap.congr_fun hfj ⟨v j, hj'⟩]
     dsimp only [fjW]
-    rw [LinearMap.comp_apply]
+    rw [LinearMap.comp_apply, FunLike.evalLinearMap_apply]
     rw [hv.repr_eq_single (⟨j, hj⟩ : s) ⟨v j, hj'⟩ rfl]
     simp
   have fji : fj (v i) = 0 := by
     rw [show fj (v i) = fjW ⟨v i, hi'⟩ by
       exact LinearMap.congr_fun hfj ⟨v i, hi'⟩]
     dsimp only [fjW]
-    rw [LinearMap.comp_apply]
+    rw [LinearMap.comp_apply, FunLike.evalLinearMap_apply]
     rw [hv.repr_eq_single (⟨i, hi⟩ : s) ⟨v i, hi'⟩ rfl]
-    simp [hij]
+    simp [Ne.symm hij]
   have himg := congrArg (TensorProduct.map fi fj) hdiag
   have himg' := congrArg (TensorProduct.lid K K) himg
   simp only [map_sum, TensorProduct.map_tmul, map_smul,
@@ -197,14 +197,14 @@ theorem eq_zero_or_exists_eq_of_sum_smul_tmul_self_eq
       linearIndependent_unique_iff.mpr (hv.ne_zero i)
     let W : Submodule K V := Submodule.span K (Set.range vi)
     let fiW : W →ₗ[K] K :=
-      (Finsupp.lapply (R := K) (M := K) ()).comp hvi.repr
+      (FunLike.evalLinearMap K (Unit →₀ K) ()).comp hvi.repr
     obtain ⟨fi, hfi⟩ := LinearMap.exists_extend fiW
     have hviW : v i ∈ W := Submodule.subset_span ⟨(), rfl⟩
     have fii : fi (v i) = 1 := by
       rw [show fi (v i) = fiW ⟨v i, hviW⟩ by
         exact LinearMap.congr_fun hfi ⟨v i, hviW⟩]
       dsimp only [fiW]
-      rw [LinearMap.comp_apply]
+      rw [LinearMap.comp_apply, FunLike.evalLinearMap_apply]
       rw [hvi.repr_eq_single () ⟨v i, hviW⟩ rfl]
       simp
     have hscalar := congrArg (TensorProduct.map fi fi) hdiag_single

@@ -54,11 +54,13 @@ public theorem moduleInjectives (E : Type) [CommRing E] [TopologicalSpace E]
   let eqv : SheafOfModules.{1} S ≌ SheafOfModules.{1} R := by
     refine SheafOfModules.pushforwardPushforwardEquivalence e φ ψ ?_ ?_
     · ext1
+      apply NatTrans.ext
       funext U
       change R.obj.map (e.inverse.map (e.counit.app U.unop)).op =
         𝟙 _ ≫ R.obj.map (e.unitInv.app (e.inverse.obj U.unop)).op
       rw [Category.id_comp, e.unitInv_app_inverse]
     · ext1
+      apply NatTrans.ext
       funext U
       change R.obj.map (e.unitInv.app U.unop).op ≫ 𝟙 _ ≫ R.obj.map (e.unit.app U.unop).op = 𝟙 _
       rw [Category.id_comp, ← Functor.map_comp, ← op_comp, e.unitIso_hom_inv_id_app U.unop]

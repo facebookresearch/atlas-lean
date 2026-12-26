@@ -11,6 +11,7 @@ module
 import Mathlib.Algebra.Order.Group.Synonym
 import Mathlib.Order.Prod.Lex.Basic
 import MathlibExt.GroupTheory.OrderedGroupThreeClassesEmbeddingKourovka11Problem68
+import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 
 open MathlibExt.GroupTheory
 open MathlibExt.GroupTheory.OrderedGroupConjugatingEmbeddingKourovka5Problem4Wanted

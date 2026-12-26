@@ -59,6 +59,7 @@ def native_rational_singular_coefficient_source : RationalCoefficientSource (n :
   · intro p
     refine ModuleCat.hom_ext (LinearMap.ext fun α ↦ ?_)
     change (X.chainComplex (ModuleCat.of ℚ ℚ)).X p ⟶ ModuleCat.of ℚ ℚ at α
+    symm
     change (X.chainComplex (ModuleCat.of ℝ ℝ)).d (p + 1) p ≫ extendCochain p α =
       extendCochain (p + 1) ((X.chainComplex (ModuleCat.of ℚ ℚ)).d (p + 1) p ≫ α)
     apply SSet.chainComplex_hom_ext

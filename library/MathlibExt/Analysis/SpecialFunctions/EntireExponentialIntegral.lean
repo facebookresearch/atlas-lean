@@ -15,6 +15,7 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # The entire exponential integral

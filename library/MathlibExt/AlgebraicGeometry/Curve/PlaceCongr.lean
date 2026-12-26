@@ -139,8 +139,8 @@ theorem ord_congrRingEquiv (v : Place K F) (f : F) :
 `congrRingEquiv e he v`, induced by `e`. -/
 def congrResidueAlgEquiv (v : Place K F) :
     v.ResidueField ≃ₐ[K] (congrRingEquiv e he v).ResidueField :=
-  AlgEquiv.ofRingEquiv
-    (f := IsLocalRing.ResidueField.mapEquiv (comapSymmRingEquiv e v.toValuationSubring))
+  AlgEquiv.ofCommutes
+    (IsLocalRing.ResidueField.mapEquiv (comapSymmRingEquiv e v.toValuationSubring))
     (fun a => by
       have h3 : (comapSymmRingEquiv e v.toValuationSubring)
             (algebraMap K v.toValuationSubring a)

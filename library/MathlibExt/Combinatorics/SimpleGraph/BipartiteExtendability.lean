@@ -498,7 +498,7 @@ private lemma sub_card {r : L → R → Prop} (S : Finset L) (f : ↥S ↪ R) (o
     · cases h.1
   have eq : (sub S f ok).edgeSet = ↑(univ.image E) := by
     ext e
-    induction e using Sym2.ind with | h x y => ?_
+    induction e using Sym2.ind with | mk x y => ?_
     rw [Subgraph.mem_edgeSet, mem_coe, mem_image]; simp only [mem_univ, true_and]
     constructor
     · intro m
@@ -536,7 +536,7 @@ private lemma recover [Finite L] {r : L → R → Prop} (M : (graph r).Subgraph)
       exact ⟨i, rfl, Sum.inr.inj (mt.eq_of_adj_left (edge i) xy)⟩
     · rintro ⟨i, rfl, rfl⟩; exact edge i
   ext e
-  induction e using Sym2.ind with | h x y => ?_
+  induction e using Sym2.ind with | mk x y => ?_
   simp only [Subgraph.mem_edgeSet]; cases x <;> cases y
   · exact ⟨fun h => (M.adj_sub h : False).elim, False.elim⟩
   · exact lr _ _

@@ -101,9 +101,9 @@ cokernel map commutes with the forward comparisons to the retracts. -/
 theorem cokernelSplitComplementIso_naturality
     (f : X ⟶ X') (g : Y ⟶ Y') (w : q ≫ f = f ≫ q')
     (hr : f ≫ r' = r ≫ g) :
-    cokernel.map q q' f f w ≫ (cokernelSplitComplementIso q' i' r' hi' hq').hom =
+    cokernel.map q q' f f w.symm ≫ (cokernelSplitComplementIso q' i' r' hi' hq').hom =
       (cokernelSplitComplementIso q i r hi hq).hom ≫ g := by
-  have hπ : cokernel.π q ≫ cokernel.map q q' f f w = f ≫ cokernel.π q' :=
+  have hπ : cokernel.π q ≫ cokernel.map q q' f f w.symm = f ≫ cokernel.π q' :=
     cokernel.π_desc _ _ _
   apply (cancel_epi (cokernel.π q)).1
   calc
@@ -124,7 +124,7 @@ theorem cokernelSplitComplementIso_inv_naturality
     (f : X ⟶ X') (g : Y ⟶ Y') (w : q ≫ f = f ≫ q')
     (hr : f ≫ r' = r ≫ g) :
     g ≫ (cokernelSplitComplementIso q' i' r' hi' hq').inv =
-      (cokernelSplitComplementIso q i r hi hq).inv ≫ cokernel.map q q' f f w := by
+      (cokernelSplitComplementIso q i r hi hq).inv ≫ cokernel.map q q' f f w.symm := by
   apply (cancel_mono (cokernelSplitComplementIso q' i' r' hi' hq').hom).1
   calc
     (g ≫ (cokernelSplitComplementIso q' i' r' hi' hq').inv) ≫
@@ -134,7 +134,7 @@ theorem cokernelSplitComplementIso_inv_naturality
         ((cokernelSplitComplementIso q i r hi hq).hom ≫ g) := by
       rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
     _ = (cokernelSplitComplementIso q i r hi hq).inv ≫
-        (cokernel.map q q' f f w ≫ (cokernelSplitComplementIso q' i' r' hi' hq').hom) :=
+        (cokernel.map q q' f f w.symm ≫ (cokernelSplitComplementIso q' i' r' hi' hq').hom) :=
       congrArg (fun m => (cokernelSplitComplementIso q i r hi hq).inv ≫ m)
         (cokernelSplitComplementIso_naturality q i r hi hq q' i' r' hi' hq' f g w hr).symm
     _ = _ := (Category.assoc _ _ _).symm

@@ -109,7 +109,7 @@ private noncomputable def listedEdges (h : GraphColoring.WellFormed (n, es, n)) 
       exact absurd (hs ▸ hq) (h.2 _ (List.mem_toFinset.mp p.property)).2.2.2
   · rintro ⟨e, he⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rcases ((Graph (n, es)).mem_edgeSet.mp he).2 with hab | hba
       · exact ⟨⟨(a.val, b.val), List.mem_toFinset.mpr hab⟩, Subtype.ext rfl⟩
       · exact ⟨⟨(b.val, a.val), List.mem_toFinset.mpr hba⟩, Subtype.ext Sym2.eq_swap⟩

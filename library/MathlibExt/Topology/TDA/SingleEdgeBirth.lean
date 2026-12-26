@@ -11,6 +11,7 @@ module
 public import MathlibExt.Topology.TDA.FlagPersistence
 import MathlibExt.Combinatorics.AcyclicLinksIntervalDecomposition
 import Mathlib.LinearAlgebra.Dimension.RankNullity
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 
 /-!
 # Births in first homology when a filtration adds one edge
@@ -133,7 +134,7 @@ private lemma ker_rank {V : Type*} [AddCommGroup V] [Module ℚ V]
     omega
   · rintro ⟨z, hz⟩
     have hne : f ≠ 0 := fun h ↦ hz (DFunLike.congr_fun h z)
-    have hr := LinearMap.range_eq_top.mpr (LinearMap.surjective hne)
+    have hr := LinearMap.range_eq_top.mpr (LinearMap.surjective_iff_ne_zero.mpr hne)
     rw [hr, finrank_top, Module.finrank_self]
 
 /-- **An edge gives one birth exactly when a cycle uses it and no triangle contains it.**

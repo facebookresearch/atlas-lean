@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.UStatistic
+import Mathlib.Data.Fintype.CardEmbedding
+import Mathlib.Logic.Equiv.Embedding
 
 /-!
 # Tests for the Hájek projection of U-statistics
@@ -37,7 +39,7 @@ example (μ : Measure ℝ) [IsProbabilityMeasure μ] {g : (Fin 1 → ℝ) → �
   have hU (x : Fin n → ℝ) : uStatistic g x = (∑ i, g (fun _ => x i)) / n := by
     rw [uStatistic, Nat.descFactorial_one]
     congr 1
-    exact Fintype.sum_equiv Equiv.uniqueEmbeddingEquivResult _ _ (fun f => by
+    exact Fintype.sum_equiv Equiv.embeddingUnique _ _ (fun f => by
       congr 1
       funext k
       rw [Subsingleton.elim k default]

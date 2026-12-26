@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SimplicialObject.BisimplicialEilenbergZilber.DifferentialMaps
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 /-!
 # The positive-bidegree bisimplicial shuffle differential

@@ -399,7 +399,7 @@ theorem mem_compare_range_iff (v : Sphere) (g : FundamentalGroup (Space m) (proj
   have eq : g = .fromPath (.mk γ) := congrArg FundamentalGroup.fromPath hγ.symm
   subst g
   let p := (qc m).isCoveringMap
-  let L := p.liftPath γ v γ.source
+  let L := p.liftPath γ.toContinuousMap v γ.source
   have hL : project m ∘ L = γ := p.liftPath_lifts ..
   have h0 : L 0 = v := p.liftPath_zero ..
   let D := (⟨projectRotation m, (rcov m).continuous⟩ : C(Sphere, RotationSpace m)).comp L

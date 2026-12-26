@@ -436,7 +436,7 @@ private theorem gapInterval_surjective : Function.Surjective gapInterval := by
   rintro ⟨p, hp, hm⟩
   rcases hp with hp | ⟨k, rfl⟩
   · refine ⟨⟨((p.1 : ℝ), (p.2 : ℝ)), hp⟩, ?_⟩
-    exact Subtype.ext (Prod.ext (Subtype.ext rfl) (Subtype.ext rfl))
+    exact Subtype.ext (Prod.ext (Nonneg.ext rfl) (Nonneg.ext rfl))
   · have hlt : (1 : ℝ≥0) < ↑(k + 2 : ℕ) := by exact_mod_cast (show 1 < k + 2 by omega)
     exact (hlt.not_ge hm.2).elim
 

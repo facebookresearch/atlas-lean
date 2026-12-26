@@ -114,7 +114,7 @@ theorem exists_charpoly_add_smulRight_eq [FiniteDimensional 𝕜 V] (A : Module.
     have : (A ^ i) b = β ⟨i, hi⟩ := by rw [hβ]
     rw [this]
     simp only [q, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, last,
-      Fin.ext_iff]
+      Fin.ext_iff, eq_comm (a := i)]
   have hKtop : krylov A b n = ⊤ := by
     simpa only [krylov, hv, Set.range_comp' (fun i : ℕ => (A ^ i) b) (fun i : Fin n => (i : ℕ)),
       Fin.range_val] using hb

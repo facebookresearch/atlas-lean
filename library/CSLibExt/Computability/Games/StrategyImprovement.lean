@@ -211,8 +211,8 @@ noncomputable def roundWord (G : ParityGame (Fin n)) (U : Set (Fin n))
     (σ : Fin n → Option (Fin n)) (μ : Fin n → Value d) : List Bool :=
   bitEncode (List.ofFn fun u =>
     (decide (u ∈ U), (σ u).elim 0 (fun v => v.val + 1),
-      WithTop.recTopCoe (C := fun _ => Bool × List ℕ) (true, [])
-        (fun x => (false, List.ofFn fun i => (ofColex x i).val)) (μ u),
+      (show Bool × List ℕ from
+        (μ u).recTopCoe (true, []) (fun x => (false, List.ofFn fun i => (ofColex x i).val))),
       List.ofFn fun v => decide (Improving G U μ u v)))
 
 end Cslib.Games.ParityGame.StrategyImprovement

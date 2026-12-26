@@ -116,7 +116,7 @@ theorem Submartingale.comp_convex_of_monotoneOn
     Submartingale (fun n ω => φ (X n ω)) ℱ μ := by
   refine submartingale_comp_convex_of_le_comp_condExp hsub.stronglyAdapted hsub.integrable
     hφ_convex hφ_int fun i j hij => ?_
-  have hsub_cond : X i ≤ᵐ[μ] μ[X j | ℱ i] := hsub.2.1 i j hij
+  have hsub_cond : X i ≤ᵐ[μ] μ[X j | ℱ i] := hsub.condExp_ae_ge hij
   filter_upwards [hsub_cond] with ω hω
   exact hφ_mono (Set.mem_univ _) (Set.mem_univ _) hω
 

@@ -578,14 +578,14 @@ theorem coeff_pderiv (Q : MvPolynomial σ R) (i : σ) (n : σ →₀ ℕ) :
     rw [MvPolynomial.pderiv_monomial, MvPolynomial.coeff_monomial, MvPolynomial.coeff_monomial]
     by_cases hs : s = n + Finsupp.single i 1
     · subst hs
-      rw [ite_eq_left (add_tsub_cancel_right _ _), ite_eq_left rfl, Finsupp.add_apply,
+      rw [ite_eq_left (add_tsub_cancel_right _ _).symm, ite_eq_left rfl, Finsupp.add_apply,
           Finsupp.single_eq_same, mul_comm]
-    · rw [ite_eq_right hs, mul_zero]
+    · rw [ite_eq_right (Ne.symm hs), mul_zero]
       split_ifs with h
       · have hsi : s i = 0 := by
           by_contra hne
           apply hs
-          rw [← h]
+          rw [h]
           exact (tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2
               hne))).symm
         rw [hsi, Nat.cast_zero, mul_zero]
@@ -620,7 +620,7 @@ theorem coeff_truncTot (N : ℕ) (f : MvPowerSeries σ R) (n : σ →₀ ℕ) :
   classical
   rw [truncTot, MvPolynomial.coeff_sum]
   simp only [MvPolynomial.coeff_monomial]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   simp only [mem_lowDeg]
 
 omit [Fintype κ] in
@@ -1034,7 +1034,7 @@ theorem coeff_homogPart (N : ℕ) (g : MvPowerSeries σ S) (m : σ →₀ ℕ) :
   classical
   rw [homogPart, MvPolynomial.coeff_sum]
   simp only [MvPolynomial.coeff_monomial]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   simp only [Finset.mem_filter, mem_lowDeg]
   by_cases h : m.degree = N
   · rw [ite_eq_left ⟨h.le, h⟩, ite_eq_left h]

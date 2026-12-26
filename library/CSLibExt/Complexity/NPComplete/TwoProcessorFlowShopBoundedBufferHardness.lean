@@ -691,7 +691,9 @@ private theorem assemble_encode (xs ys : List ℕ) :
     rw [(arithmetic ds).1]
     congr 1
     simp [ds]; omega
-  rw [assemble, (arithmetic ys).1, (arithmetic ys).2, asJobs_encode, copies_encode,
+  rw [assemble]
+  dsimp only
+  rw [(arithmetic ys).1, (arithmetic ys).2, asJobs_encode, copies_encode,
     copies_encode, hd, (arithmetic _).1, List.sum_replicate, smul_eq_mul, mul_one,
     ← BinaryNatEncoding.bitEncode_nat 1, ← BinaryNatEncoding.bitEncode_nat ys.sum,
     ← BinaryNatEncoding.bitEncode_nat xs.length,

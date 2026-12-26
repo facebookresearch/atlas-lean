@@ -576,7 +576,7 @@ private def splitting : Splitting K where
     · change ChainComplex.of.d X differential i j ≫ inverseFamily j i ≫
         ChainComplex.of.d X differential i j = ChainComplex.of.d X differential i j
       have hd' : ChainComplex.of.d X differential i j = 0 :=
-        ChainComplex.of_d_ne X differential hij
+        ChainComplex.of_d_ne X differential (Ne.symm hij)
       simp only [hd', comp_zero]
 
 private theorem normalizedOutgoing : splitting.normalize.hom 0 1 = outgoingInverse := by

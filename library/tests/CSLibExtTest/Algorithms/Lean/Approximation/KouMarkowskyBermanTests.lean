@@ -152,7 +152,7 @@ private theorem graphCost_R02 (u : Sym2 (Fin 3) → ℝ≥0) {U : SimpleGraph R0
   have hmem : e ∈ U.edgeSet := by simp [← mem_edgeFinset, he]
   rw [graphCost_eq_sum, he, Finset.sum_singleton]
   induction e using Sym2.ind with
-  | h x y =>
+  | mk x y =>
     have hxy : x ≠ y := U.ne_of_adj hmem
     rw [Sym2.map_mk, Costs.edgeCost_mk]
     by_cases hx : (x : Fin 3) = 0
@@ -208,7 +208,7 @@ private theorem sum_starGraph_c1 {_ : Fintype (starGraph c1).edgeSet} :
   · norm_num
   · intro e he
     induction e using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       obtain ⟨hxy, hx | hy⟩ := starGraph_adj.mp (mem_edgeFinset.mp he)
       · subst hx
         simp [w, c1]

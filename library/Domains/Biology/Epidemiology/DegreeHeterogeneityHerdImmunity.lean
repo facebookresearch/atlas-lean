@@ -100,7 +100,7 @@ private theorem spectralRadius_vecMulVec (a b : ι → ℂ) :
   rw [← hLM, Matrix.spectralRadius_mul_comm, hML, spectralRadius,
     quasispectrum_eq_spectrum_union_zero, spectrum.scalar_eq, Set.union_singleton,
     _root_.iSup_insert, _root_.iSup_singleton]
-  simp
+  simp [eNorm_eq_nnNorm]
 
 /-- **Reproduction number of a susceptible state.** For `τ ≥ 0`, `γ > 0` and nonnegative counts
 `N` and `S`, the next-generation matrix `F V⁻¹` is the rank-one matrix with entries

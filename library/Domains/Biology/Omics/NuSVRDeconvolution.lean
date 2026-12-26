@@ -85,7 +85,7 @@ theorem deconvolve_eq_selectFractions (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin 
   change selectFractions _ _ w = _
   unfold selectFractions
   congr 1
-  exact List.filterMap_congr fun ν hν ↦ congrArg fractions (hw ν hν)
+  exact List.filterMap_congr rfl fun ν hν ↦ congrArg fractions (hw ν hν)
 
 /-- For `G > 0`, `C > 0` and any raw matrix, profile and real offset `c`, replacing every
 `m_g` by `m_g + c` leaves the entire estimate unchanged, including failure. -/

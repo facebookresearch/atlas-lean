@@ -38,13 +38,13 @@ private theorem cartier_monomial_multiple :
     laurentCartier 3 (monomial (-3)) = monomial (-1) := by
   ext j
   rw [coeff_laurentCartier (by decide)]
-  have hScale : (fun _ : Fin 1 => (-3 : ℤ)) = 3 • j ↔ (fun _ : Fin 1 => (-1 : ℤ)) = j := by
+  have hScale : 3 • j = (fun _ : Fin 1 => (-3 : ℤ)) ↔ j = (fun _ : Fin 1 => (-1 : ℤ)) := by
     constructor
     · intro h
       funext i
       have hi := congrFun h i
-      change -3 = 3 * j i at hi
-      change -1 = j i
+      change 3 * j i = -3 at hi
+      change j i = -1
       omega
     · rintro rfl
       rfl
@@ -54,10 +54,10 @@ private theorem cartier_monomial_nonmultiple :
     laurentCartier 3 (monomial (-1)) = 0 := by
   ext j
   rw [coeff_laurentCartier (by decide)]
-  have h : (fun _ : Fin 1 => (-1 : ℤ)) ≠ 3 • j := by
+  have h : 3 • j ≠ (fun _ : Fin 1 => (-1 : ℤ)) := by
     intro h
     have hi := congrFun h 0
-    change -1 = 3 * j 0 at hi
+    change 3 * j 0 = -1 at hi
     omega
   simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, h, ite_false,
     AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]

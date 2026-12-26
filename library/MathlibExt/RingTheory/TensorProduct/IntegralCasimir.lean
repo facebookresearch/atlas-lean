@@ -30,6 +30,7 @@ public import Mathlib.RingTheory.TensorProduct.Basic
 import Mathlib.Algebra.Azumaya.Matrix
 import Mathlib.Algebra.Field.ZMod
 import MathlibExt.NumberTheory.PrimitiveFamily
+import Mathlib.LinearAlgebra.TensorProduct.Basis
 
 /-!
 # Integral balanced tensors with identity reduction

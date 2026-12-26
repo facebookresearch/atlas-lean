@@ -82,7 +82,7 @@ private theorem threeCubeFromExplicitPaths : (hypercubeGraph 3).HasPathEdgeParti
   refine ⟨6, paths3, by decide, by decide, ?_⟩
   ext e
   induction e using Sym2.inductionOn with
-  | hf u v =>
+  | mk u v =>
     change (∃ a : Fin 6 × Fin 2,
       s(paths3 a.1 a.2.castSucc, paths3 a.1 a.2.succ) = s(u, v)) ↔
         (hypercubeGraph 3).Adj u v

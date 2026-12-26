@@ -79,7 +79,7 @@ example : coins {w | (2 : WithTop ℕ) < hittingAfter (randomWalkPartialSum step
     rw [bernoulliMeasure_apply_of_mem_of_notMem _ (measurableSet_singleton _) rfl (by decide)]
     change (↑(1 / 2 : ℝ≥0) : ℝ≥0∞) = 1 / 2
     norm_num [ENNReal.coe_div]
-  simp [hh]
+  simp only [Finset.prod_const, Finset.card_range, hh]
 
 -- Independent steps can have atoms and need not be symmetric. With random steps in {0,-1}
 -- every positive-rank ladder epoch has probability zero of being finite.

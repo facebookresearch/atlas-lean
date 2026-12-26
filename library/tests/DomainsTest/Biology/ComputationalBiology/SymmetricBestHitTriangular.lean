@@ -81,7 +81,7 @@ example : (∑ C ∈ cogs bowtie, C.edgeSet.ncard) = 6 := by
       (bowtie.edgeFinset : Set (Sym2 (Fin 5))) := by
     ext e
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       change (∃ t, bowtie.IsNClique 3 t ∧ IsEdgeOn t s(a, b)) ↔ s(a, b) ∈ bowtie.edgeFinset
       simp only [isEdgeOn_mk]
       revert a b

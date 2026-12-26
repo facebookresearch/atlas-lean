@@ -132,7 +132,10 @@ private theorem stages_eval [NeZero n] (src : Fin n → Fin N) (ctl : ℕ → Fi
     (hc : ∀ (j : Fin g) e i, x (ctl j e i) = (addr (port (p.lines j) e)).testBit i) :
     (stages src ctl g).eval NAND x = Fin.append x (p.eval NAND (x ∘ src)) := by
   induction p with
-  | empty => simp [stages, Program.eval]
+  | empty =>
+    simp [stages, Program.eval]
+    funext i
+    exact (Fin.append_left x _ i).symm
   | @gate j p l ih =>
     have old (k : Fin j) e i := hc k.castSucc e i
     have new e i := hc (Fin.last j) e i

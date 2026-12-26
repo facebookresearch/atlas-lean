@@ -120,7 +120,8 @@ private lemma coeff_euler (p : Poly) (m : Fin n →₀ ℕ) :
     (euler p).coeff m = ↑(Finsupp.degree m : ℕ) * p.coeff m := by
   induction p using MvPolynomial.induction_on' with
   | monomial d a =>
-    simp only [euler, X_mul_pderiv_monomial, ← Finset.sum_smul, coeff_smul, coeff_monomial]
+    simp only [euler, X_mul_pderiv_monomial, ← Finset.sum_smul,
+      AddMonoidAlgebra.coeff_smul_apply, coeff_monomial]
     rw [nsmul_eq_mul]
     split
     · subst d
@@ -419,7 +420,7 @@ private lemma approximate {A : Subalgebra ℝ Poly} (f : Poly)
   have : CompactSpace K := isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
   let φ : K → A → ℝ := fun x a ↦ eval x.val a.val
   have hφ : Continuous φ :=
-    continuous_pi fun a ↦ (continuous_eval a.val).comp continuous_subtype_val
+    continuous_pi fun a ↦ (continuous_eval a.val).comp continuous_subtypeVal
   let Y := Set.range φ
   have : CompactSpace Y := isCompact_iff_compactSpace.mp (isCompact_range hφ)
   let π := Set.rangeFactorization φ
@@ -430,10 +431,10 @@ private lemma approximate {A : Subalgebra ℝ Poly} (f : Poly)
     exact hf _ _ fun a ha ↦ congrFun (congrArg Subtype.val h) ⟨a, ha⟩
   obtain ⟨F, hF⟩ := (Function.factorsThrough_iff _).mp hfact
   have hc : Continuous F := hπ.continuous_iff.mpr
-    (hF ▸ (continuous_eval f).comp continuous_subtype_val)
+    (hF ▸ (continuous_eval f).comp continuous_subtypeVal)
   -- Each element of the algebra is now a coordinate on the compact image.
   let coords : A →ₐ[ℝ] C(↥Y, ℝ) :=
-    { toFun := fun a ↦ ⟨fun y ↦ y.val a, (continuous_apply a).comp continuous_subtype_val⟩
+    { toFun := fun a ↦ ⟨fun y ↦ y.val a, (continuous_apply a).comp continuous_subtypeVal⟩
       map_zero' := by ext ⟨_, x, rfl⟩; exact map_zero (eval x.val)
       map_one' := by ext ⟨_, x, rfl⟩; exact map_one (eval x.val)
       map_add' := by intros; ext ⟨_, x, rfl⟩; exact map_add (eval x.val) _ _

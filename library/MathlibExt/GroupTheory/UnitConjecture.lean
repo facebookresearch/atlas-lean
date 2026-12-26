@@ -406,6 +406,7 @@ private theorem evaluate_cancelPairs (l : List Normal) : evaluate (cancelPairs l
   | cons g l ih =>
     change _ = basis g + evaluate l
     rw [← ih, cancelPairs]
+    dsimp only
     split_ifs with h
     · have he := ((List.perm_cons_erase h).map basis).sum_eq
       change evaluate (cancelPairs l) = basis g + evaluate _ at he

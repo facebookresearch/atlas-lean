@@ -625,22 +625,22 @@ private theorem lintegral_exp_increment (hW : IsPreBrownianReal W P) {s t : ℝ�
   have hL := hW.hasLaw_sub t s
   have hmeas : Measurable fun x : ℝ ↦ ENNReal.ofReal (exp (a * x - c)) := by fun_prop
   rw [show (∫⁻ ω, ENNReal.ofReal (exp (a * (W t ω - W s ω) - c)) ∂P) =
-    ∫⁻ x, ENNReal.ofReal (exp (a * x - c)) ∂(gaussianReal 0 (nndist (t : ℝ) s)) from
+    ∫⁻ x, ENNReal.ofReal (exp (a * x - c)) ∂(gaussianReal 0 (nnDist (t : ℝ) s)) from
       hL.lintegral_comp hmeas.aemeasurable]
   have hfac : (fun x : ℝ ↦ exp (a * x - c)) = fun x ↦ exp (-c) * exp (a * x) := by
     funext x
     rw [← exp_add]
     ring_nf
-  have hint : Integrable (fun x : ℝ ↦ exp (a * x - c)) (gaussianReal 0 (nndist (t : ℝ) s)) := by
+  have hint : Integrable (fun x : ℝ ↦ exp (a * x - c)) (gaussianReal 0 (nnDist (t : ℝ) s)) := by
     rw [hfac]
     exact (integrable_exp_mul_gaussianReal a).const_mul _
   rw [← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun x ↦ (exp_pos _).le), hfac,
     integral_const_mul]
-  have hm := congrFun (mgf_id_gaussianReal (μ := 0) (v := nndist (t : ℝ) s)) a
+  have hm := congrFun (mgf_id_gaussianReal (μ := 0) (v := nnDist (t : ℝ) s)) a
   simp only [mgf, id_eq] at hm
   rw [hm, ← exp_add]
-  have hd : ((nndist (t : ℝ) (s : ℝ) : ℝ≥0) : ℝ) = t - s := by
-    rw [coe_nndist, Real.dist_eq, abs_of_nonneg (sub_nonneg.2 (by exact_mod_cast hst))]
+  have hd : ((nnDist (t : ℝ) (s : ℝ) : ℝ≥0) : ℝ) = t - s := by
+    rw [coe_nnDist, Real.dist_eq, abs_of_nonneg (sub_nonneg.2 (by exact_mod_cast hst))]
   rw [hd]
   ring_nf
 

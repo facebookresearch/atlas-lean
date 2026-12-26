@@ -20,6 +20,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import Mathlib.Data.List.Flatten
 
 /-!
 # HAMILTONIAN CIRCUIT on locally connected graphs belongs to NP

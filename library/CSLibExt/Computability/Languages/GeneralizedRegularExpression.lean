@@ -214,7 +214,10 @@ theorem hasGenHeightLe_zero_singleton : ∀ w : List α, HasGenHeightLe ({w} : L
   | a :: w => by
       have h : ({a :: w} : Language α) = {[a]} * {w} := by
         ext x
-        simp [Language.mem_mul, eq_comm]
+        rw [Language.mem_mul]
+        change x ∈ ({a :: w} : Set (List α)) ↔
+          ∃ u ∈ ({[a]} : Set (List α)), ∃ v ∈ ({w} : Set (List α)), u ++ v = x
+        simp [eq_comm]
       rw [h]
       exact HasGenHeightLe.mul ⟨.ofReg (.char a), RegularExpression.matches'_char a, le_rfl⟩
         (hasGenHeightLe_zero_singleton w)
@@ -241,7 +244,11 @@ theorem mem_kstar_true {w : List Bool} :
     rw [Set.mem_singleton_iff.1 (hL l hl)] at hbl
     simpa using hbl
   · intro h
-    refine Language.mem_kstar.2 ⟨w.map fun _ => [true], ?_, by simp⟩
+    refine Language.mem_kstar.2 ⟨w.map fun _ => [true], ?_, ?_⟩
+    swap
+    · intro v hv
+      obtain ⟨_, _, rfl⟩ := List.mem_map.mp hv
+      exact Set.mem_singleton _
     induction w with
     | nil => rfl
     | cons b w ih =>

@@ -71,10 +71,10 @@ example : ∃ v : lp (fun _ : ℕ => ℝ) 2,
     exact one_ne_zero h1
   have hmem : lp.evalCLM ℝ (fun _ : ℕ => ℝ) 2 0 ∉
       ({lp.evalCLM ℝ (fun _ : ℕ => ℝ) 2 1} :
-        Finset (↥(lp (fun _ : ℕ => ℝ) 2) →L[ℝ] ℝ)) := by
+        Finset ((lp (fun _ : ℕ => ℝ) 2) →L[ℝ] ℝ)) := by
     rw [Finset.mem_singleton]
     exact hne
-  let S : Finset (↥(lp (fun _ : ℕ => ℝ) 2) →L[ℝ] ℝ) :=
+  let S : Finset ((lp (fun _ : ℕ => ℝ) 2) →L[ℝ] ℝ) :=
     Finset.cons (lp.evalCLM ℝ (fun _ : ℕ => ℝ) 2 0)
       {lp.evalCLM ℝ (fun _ : ℕ => ℝ) 2 1} hmem
   obtain ⟨v, hv0, hv⟩ := exists_ne_zero_forall_dual_apply_eq_zero

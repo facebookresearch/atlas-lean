@@ -560,7 +560,8 @@ theorem main [Algebra k ↑(G.presheaf.stalk (ePt k g L))]
 
   have hρc : ∀ c : k, (ρ₀ k g L).hom (algebraMap k _ c) = algebraMap k k c := fun c => by
     rw [halg, ρ₀_ι, Algebra.algebraMap_self, RingHom.id_apply]
-  let ρ : ↑(G.presheaf.stalk (ePt k g L)) →ₐ[k] k := ⟨(ρ₀ k g L).hom, hρc⟩
+  let ρ : ↑(G.presheaf.stalk (ePt k g L)) →ₐ[k] k :=
+    { toRingHom := (ρ₀ k g L).hom, commutes' := hρc }
   have hρ : ∀ a, a - algebraMap k _ (ρ a) ∈ maximalIdeal ↑(G.presheaf.stalk (ePt k g L)) := fun a =>
     by
     rw [halg]; exact sub_ι_ρ₀_mem k g L a
@@ -593,7 +594,8 @@ theorem main [Algebra k ↑(G.presheaf.stalk (ePt k g L))]
     simp only [CommRingCat.hom_comp, RingHom.comp_apply] at this
     exact this
   let q : ↑(G.presheaf.stalk (ePt k g L)) →ₐ[k]
-      TrivSqZeroExt ↑(G.presheaf.stalk (ePt k g L)) ↑(G.presheaf.stalk (ePt k g L)) := ⟨ψ.hom, hqc⟩
+      TrivSqZeroExt ↑(G.presheaf.stalk (ePt k g L)) ↑(G.presheaf.stalk (ePt k g L)) :=
+    { toRingHom := ψ.hom, commutes' := hqc }
   have hq : ∀ a, (q a).fst = a := fun a => by
     have := congrArg (fun f : G.presheaf.stalk (ePt k g L) ⟶ G.presheaf.stalk (ePt k g L) => f.hom
       a) hfst

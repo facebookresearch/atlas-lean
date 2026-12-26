@@ -535,7 +535,9 @@ public theorem l2Norm_wanted :
     norm_num only [ENNReal.ofReal_ofNat, ENNReal.ofReal_one, one_mul]
     by_cases ht : eLpNorm f 2 volume = ⊤
     · simp [ht]
-    · exact (he f (lt_top_iff_ne_top.mpr ht)).le
+    · have hn : (2 : ℝ≥0∞) ≠ 0 := by norm_num
+      have hf : eLpNorm f 2 volume < ⊤ := lt_top_iff_ne_top.mpr ht
+      exact (he f ((memLp_iff_eLpNorm_of_ne_zero hn).2 hf)).le
   refine le_antisymm (beurlingNorm_le_of_isBound zero_le_one hu) ?_
   refine le_csInf ⟨1, zero_le_one, hu⟩ ?_
   rintro C ⟨hC, h⟩

@@ -34,9 +34,10 @@ private lemma eval_ext {p : ℕ} [Fact p.Prime] {u v : (ZMod p)[X]}
 
 private noncomputable def crtAlg {p : ℕ} [NeZero p] {A B : Type*} [CommRing A] [CommRing B]
     [Algebra (ZMod p) A] [Algebra (ZMod p) B] (e : A ≃+* B) : A ≃ₐ[ZMod p] B :=
-  { e with
-    commutes' := fun r => by
-      change e _ = _; rw [← ZMod.natCast_zmod_val r]; simp only [map_natCast] }
+  AlgEquiv.ofCommutes e fun r => by
+    change e _ = _
+    rw [← ZMod.natCast_zmod_val r]
+    simp only [map_natCast]
 
 /-- **Four factorization patterns for the fifth cyclotomic polynomial.**
 Let $\Phi_5(X)=X^4+X^3+X^2+X+1$. Over $\mathbb F_2$ it is irreducible; over $\mathbb F_5$

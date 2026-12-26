@@ -70,11 +70,9 @@ theorem isCorrelatedEq_productDist_of_isMixedNash {u : ι → (∀ i, S i) → �
     rw [hprod, hw]
     simp only [Function.update_self, Convexity.StdSimplex.weights_single,
       Finsupp.single_apply]
-    split_ifs with h1 h2 h2
-    · ring
-    · exact absurd h1.symm h2
-    · exact absurd h2.symm h1
-    · ring
+    by_cases h : s i = a
+    · simp [h] <;> ring
+    · simp [h] <;> ring
   have hrhs : expectedPayoff u σ i = ∑ s, productDist (fun i => (σ i).weights) s * u i s := rfl
   rw [hlhs, hrhs] at hdev
   simp only [mul_neg, sum_neg_distrib]

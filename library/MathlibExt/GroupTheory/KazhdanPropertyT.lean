@@ -127,7 +127,7 @@ private noncomputable def sumRep (π : ∀ i, Representation ℂ G (E i))
     { toFun := fun f => ⟨fun i => π i g (f i), by
         have h : (fun i => ‖π i g (f i)‖) = fun i => ‖f i‖ := funext fun i => hπ i g (f i)
         exact memℓp_norm_iff.1 (h ▸ memℓp_norm_iff.2 f.2)⟩
-      map_add' := fun f f' => by ext i; simp; rfl
+      map_add' := fun f f' => by ext i; simp
       map_smul' := fun c f => by ext i; simp }
   map_one' := by ext f i; simp
   map_mul' g h := by ext f i; simp

@@ -183,8 +183,7 @@ theorem source_hasPushouts : HasPushouts C := by
 /-- Transfer `hP.hasCoproducts` along `e` to obtain `HasCoproducts.{w} C`. -/
 theorem source_hasCoproducts : HasCoproducts.{w} C := by
   let _ : HasCoproducts.{w} D := hP.hasCoproducts
-  intro J
-  exact Adjunction.hasColimitsOfShape_of_equivalence e.functor
+  exact ⟨fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.functor⟩
 
 /-- Obtain `HasIterationOfShape κ.ord.ToType C` by transferring colimits of that ordinal and of
 `Set.Iio j` at successor-limit stages `j`. -/

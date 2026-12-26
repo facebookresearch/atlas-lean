@@ -277,15 +277,16 @@ theorem exists_eq_mul_of_isErrorContrast [DecidableEq k] {X : Matrix m k ℝ}
     change Xᵀ *ᵥ (Aᵀ *ᵥ w) = 0
     rw [mulVec_mulVec, ← transpose_mul, hA.mul_eq_zero, transpose_zero, zero_mulVec]
   have hRfin : Module.finrank ℝ R = Fintype.card r := by
-    change Aᵀ.rank = _
-    rw [rank_transpose, rank_eq_card_of_isUnit_mul_transpose hA.isUnit_mul_transpose]
+    change Module.finrank ℝ (LinearMap.range Aᵀ.mulVecLin) = _
+    rw [Matrix.finrank_range_mulVecLin, rank_transpose,
+      rank_eq_card_of_isUnit_mul_transpose hA.isUnit_mul_transpose]
   have hXrank : Xᵀ.rank = Fintype.card k := by
     rw [rank_transpose]
     exact le_antisymm (rank_le_card_width X)
       ((rank_of_isUnit _ hX).symm.le.trans (rank_mul_le_right _ _))
   have hKfin : Module.finrank ℝ K = Fintype.card r := by
     have h := Xᵀ.mulVecLin.finrank_range_add_finrank_ker
-    rw [Module.finrank_fintype_fun_eq_card] at h
+    rw [Matrix.finrank_range_mulVecLin, Module.finrank_fintype_fun_eq_card] at h
     change Xᵀ.rank + Module.finrank ℝ K = _ at h
     have := hA.card_add_card
     omega

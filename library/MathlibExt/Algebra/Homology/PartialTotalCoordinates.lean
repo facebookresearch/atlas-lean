@@ -42,18 +42,18 @@ variable (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
 partial total.  Its codomain is the public `partialTotal`, so clients do not
 need to unfold the semireducible `firstStupidTrunc`/`partialTotal` definitions. -/
 noncomputable def partialTotalComponent (p : ℕ) (i : Fin (p + 1))
-    (j n : ℕ) (hn : i.1 + j = n) :
-    (B.X i.1).X j ⟶ (B.partialTotal p).X n := by
+    (j n : ℕ) (hn : i.val + j = n) :
+    (B.X i.val).X j ⟶ (B.partialTotal p).X n := by
   let e := ComplexShape.embeddingDownNatInitialSegment p
-  have hi : e.f i = i.1 := by
+  have hi : e.f i = i.val := by
     change (i : ℕ) = i
     rfl
   let hST : B.stupidTrunc e = B.firstStupidTrunc p := rfl
   let hPT : (B.firstStupidTrunc p).total (ComplexShape.down ℕ) =
       B.partialTotal p := rfl
   exact (B.stupidTruncXIso e hi).inv.f j ≫
-    eqToHom (congrArg (fun K => (K.X i.1).X j) hST) ≫
-    (B.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i.1 j n hn ≫
+    eqToHom (congrArg (fun K => (K.X i.val).X j) hST) ≫
+    (B.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i.val j n hn ≫
     eqToHom (congrArg (fun K => K.X n) hPT)
 
 set_option backward.isDefEq.respectTransparency false
@@ -64,11 +64,11 @@ theorem partialTotalComponent_naturality
     {B' : HomologicalComplex₂ C (ComplexShape.down ℕ)
       (ComplexShape.down ℕ)}
     (φ : B ⟶ B') (p : ℕ) (i : Fin (p + 1))
-    (j n : ℕ) (hn : i.1 + j = n) :
+    (j n : ℕ) (hn : i.val + j = n) :
     B.partialTotalComponent p i j n hn ≫ (B.partialTotalHom φ p).f n =
-      (φ.f i.1).f j ≫ B'.partialTotalComponent p i j n hn := by
+      (φ.f i.val).f j ≫ B'.partialTotalComponent p i j n hn := by
   let e := ComplexShape.embeddingDownNatInitialSegment p
-  have hi : e.f i = i.1 := by
+  have hi : e.f i = i.val := by
     change (i : ℕ) = i
     rfl
   let hST : B.stupidTrunc e = B.firstStupidTrunc p := rfl
@@ -77,15 +77,15 @@ theorem partialTotalComponent_naturality
       B.partialTotal p := rfl
   let hPT' : (B'.firstStupidTrunc p).total (ComplexShape.down ℕ) =
       B'.partialTotal p := rfl
-  let inc : ((B.stupidTrunc e).X i.1).X j ⟶ (B.partialTotal p).X n :=
-    eqToHom (congrArg (fun K => (K.X i.1).X j) hST) ≫
+  let inc : ((B.stupidTrunc e).X i.val).X j ⟶ (B.partialTotal p).X n :=
+    eqToHom (congrArg (fun K => (K.X i.val).X j) hST) ≫
       (B.firstStupidTrunc p).ιTotal
-        (ComplexShape.down ℕ) i.1 j n hn ≫
+        (ComplexShape.down ℕ) i.val j n hn ≫
       eqToHom (congrArg (fun K => K.X n) hPT)
-  let inc' : ((B'.stupidTrunc e).X i.1).X j ⟶ (B'.partialTotal p).X n :=
-    eqToHom (congrArg (fun K => (K.X i.1).X j) hST') ≫
+  let inc' : ((B'.stupidTrunc e).X i.val).X j ⟶ (B'.partialTotal p).X n :=
+    eqToHom (congrArg (fun K => (K.X i.val).X j) hST') ≫
       (B'.firstStupidTrunc p).ιTotal
-        (ComplexShape.down ℕ) i.1 j n hn ≫
+        (ComplexShape.down ℕ) i.val j n hn ≫
       eqToHom (congrArg (fun K => K.X n) hPT')
   have hcoord : B.partialTotalComponent p i j n hn =
       (B.stupidTruncXIso e hi).inv.f j ≫ inc := by
@@ -96,7 +96,7 @@ theorem partialTotalComponent_naturality
   rw [hcoord, hcoord']
   have hι := B.ιTotal_partialTotalHom φ p i j n hn
   have hinc : inc ≫ (B.partialTotalHom φ p).f n =
-      ((HomologicalComplex.stupidTruncMap φ e).f i.1).f j ≫ inc' := by
+      ((HomologicalComplex.stupidTruncMap φ e).f i.val).f j ≫ inc' := by
     dsimp only [inc, inc', hST, hST', hPT, hPT']
     simpa only [eqToHom_refl, Category.id_comp, Category.comp_id] using hι
   have htrunc := HomologicalComplex.stupidTruncXIso_inv_naturality
@@ -111,20 +111,20 @@ theorem partialTotalComponent_naturality
 corresponding full-total generator. -/
 @[reassoc]
 theorem partialTotalComponent_comp_partialTotalι
-    (p : ℕ) (i : Fin (p + 1)) (j n : ℕ) (hn : i.1 + j = n) :
+    (p : ℕ) (i : Fin (p + 1)) (j n : ℕ) (hn : i.val + j = n) :
     B.partialTotalComponent p i j n hn ≫ (B.partialTotalι p).f n =
-      B.ιTotal (ComplexShape.down ℕ) i.1 j n hn := by
+      B.ιTotal (ComplexShape.down ℕ) i.val j n hn := by
   let e := ComplexShape.embeddingDownNatInitialSegment p
-  have hi : e.f i = i.1 := by
+  have hi : e.f i = i.val := by
     change (i : ℕ) = i
     rfl
   let hST : B.stupidTrunc e = B.firstStupidTrunc p := rfl
   let hPT : (B.firstStupidTrunc p).total (ComplexShape.down ℕ) =
       B.partialTotal p := rfl
-  let inc : ((B.stupidTrunc e).X i.1).X j ⟶ (B.partialTotal p).X n :=
-    eqToHom (congrArg (fun K => (K.X i.1).X j) hST) ≫
+  let inc : ((B.stupidTrunc e).X i.val).X j ⟶ (B.partialTotal p).X n :=
+    eqToHom (congrArg (fun K => (K.X i.val).X j) hST) ≫
       (B.firstStupidTrunc p).ιTotal
-        (ComplexShape.down ℕ) i.1 j n hn ≫
+        (ComplexShape.down ℕ) i.val j n hn ≫
       eqToHom (congrArg (fun K => K.X n) hPT)
   have hcoord : B.partialTotalComponent p i j n hn =
       (B.stupidTruncXIso e hi).inv.f j ≫ inc := by
@@ -133,16 +133,16 @@ theorem partialTotalComponent_comp_partialTotalι
   have hι := B.ιTotal_partialTotalι p i j n hn
   have hinc : inc ≫ (B.partialTotalι p).f n =
       (B.stupidTruncXIso e hi).hom.f j ≫
-        B.ιTotal (ComplexShape.down ℕ) i.1 j n hn := by
+        B.ιTotal (ComplexShape.down ℕ) i.val j n hn := by
     dsimp only [inc, hST, hPT]
     simpa only [eqToHom_refl, Category.id_comp, Category.comp_id] using hι
   simp only [Category.assoc, hinc]
   have hid := HomologicalComplex.congr_hom
     (Iso.inv_hom_id (B.stupidTruncXIso e hi)) j
-  have hId : ((𝟙 (B.X i.1) : B.X i.1 ⟶ B.X i.1).f j) = 𝟙 _ := rfl
+  have hId : ((𝟙 (B.X i.val) : B.X i.val ⟶ B.X i.val).f j) = 𝟙 _ := rfl
   simpa only [HomologicalComplex.comp_f, Category.assoc, hId,
     Category.id_comp] using congrArg
-      (fun k => k ≫ B.ιTotal (ComplexShape.down ℕ) i.1 j n hn) hid
+      (fun k => k ≫ B.ιTotal (ComplexShape.down ℕ) i.val j n hn) hid
 
 
 /-- Retained-cell coordinates commute with inclusions between partial-total
@@ -150,9 +150,9 @@ filtration stages. -/
 @[reassoc]
 theorem partialTotalComponent_partialTotalMap
     {p p' : ℕ} (h : p ≤ p') (i : Fin (p + 1))
-    (j n : ℕ) (hn : i.1 + j = n) :
+    (j n : ℕ) (hn : i.val + j = n) :
     B.partialTotalComponent p i j n hn ≫ (B.partialTotalMap h).f n =
-      B.partialTotalComponent p' ⟨i.1, by omega⟩ j n hn := by
+      B.partialTotalComponent p' ⟨i.val, by omega⟩ j n hn := by
   apply (cancel_mono ((B.partialTotalι p').f n)).1
   have hmap := HomologicalComplex.congr_hom
     (B.partialTotalMap_comp_partialTotalι h) n
@@ -166,7 +166,7 @@ theorem partialTotalComponent_partialTotalMap
 all retained-cell coordinates. -/
 theorem partialTotal_hom_ext (p : ℕ) {L : ChainComplex C ℕ}
     {f g : B.partialTotal p ⟶ L}
-    (h : ∀ (i : Fin (p + 1)) (j n : ℕ) (hn : i.1 + j = n),
+    (h : ∀ (i : Fin (p + 1)) (j n : ℕ) (hn : i.val + j = n),
       B.partialTotalComponent p i j n hn ≫ f.f n =
         B.partialTotalComponent p i j n hn ≫ g.f n) :
     f = g := by
@@ -191,7 +191,7 @@ theorem partialTotal_hom_ext (p : ℕ) {L : ChainComplex C ℕ}
       apply B.isZero_stupidTrunc_X
         (ComplexShape.embeddingDownNatInitialSegment p)
       intro a ha
-      change a.1 = i at ha
+      change a.val = i at ha
       omega
     exact hz.eq_of_src _ _
 
@@ -218,18 +218,18 @@ theorem partialTotalHom_comp
   calc
     B.partialTotalComponent p i j n hn ≫
           (B.partialTotalHom (φ ≫ ψ) p).f n =
-        ((φ.f i.1).f j ≫ (ψ.f i.1).f j) ≫
+        ((φ.f i.val).f j ≫ (ψ.f i.val).f j) ≫
           B''.partialTotalComponent p i j n hn := by
       rw [B.partialTotalComponent_naturality]
       rfl
-    _ = (φ.f i.1).f j ≫
-        ((ψ.f i.1).f j ≫ B''.partialTotalComponent p i j n hn) :=
+    _ = (φ.f i.val).f j ≫
+        ((ψ.f i.val).f j ≫ B''.partialTotalComponent p i j n hn) :=
       Category.assoc _ _ _
-    _ = (φ.f i.1).f j ≫
+    _ = (φ.f i.val).f j ≫
         (B'.partialTotalComponent p i j n hn ≫
           (B'.partialTotalHom ψ p).f n) := by
       rw [B'.partialTotalComponent_naturality]
-    _ = ((φ.f i.1).f j ≫ B'.partialTotalComponent p i j n hn) ≫
+    _ = ((φ.f i.val).f j ≫ B'.partialTotalComponent p i j n hn) ≫
         (B'.partialTotalHom ψ p).f n :=
       (Category.assoc _ _ _).symm
     _ = (B.partialTotalComponent p i j n hn ≫

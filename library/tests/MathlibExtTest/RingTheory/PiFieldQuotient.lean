@@ -34,19 +34,24 @@ example : (0 : Fin 2) ∈ selected (Pi.evalAlgHom ℚ (fun _ : Fin 2 => ℚ) 0) 
   rw [← hxy]
   exact hx
 
+/-- Projection onto the original first coordinate. -/
+private def firstProjection : (∀ _ : Fin 2, ℚ) →ₐ[ℚ] ℚ :=
+  Pi.evalAlgHom ℚ (fun _ : Fin 2 => ℚ) 0
+
+private theorem single_mem_firstProjection :
+    (Pi.single (1 : Fin 2) (1 : ℚ) : ∀ _ : Fin 2, ℚ) ∈ RingHom.ker firstProjection.toRingHom := by
+  rw [RingHom.mem_ker]
+  change (Pi.single (1 : Fin 2) (1 : ℚ) : ∀ _ : Fin 2, ℚ) 0 = 0
+  exact Pi.single_eq_of_ne (by decide) _
+
 -- The killed factor is not selected by projection onto the first coordinate.
-example : (1 : Fin 2) ∉ selected (Pi.evalAlgHom ℚ (fun _ : Fin 2 => ℚ) 0) := by
+example : (1 : Fin 2) ∉ selected firstProjection := by
   rw [mem_selected]
   intro htop
-  have hmem : (Pi.single (1 : Fin 2) (1 : ℚ) : ∀ _ : Fin 2, ℚ) ∈
-      RingHom.ker (Pi.evalAlgHom ℚ (fun _ : Fin 2 => ℚ) 0) := by
-    rw [RingHom.mem_ker]
-    change (Pi.single (1 : Fin 2) (1 : ℚ) : ∀ _ : Fin 2, ℚ) 0 = 0
-    exact Pi.single_eq_of_ne (by decide) _
-  have h1 : (1 : ℚ) ∈
-      Ideal.map (Pi.evalRingHom _ 1)
-        (RingHom.ker (Pi.evalAlgHom ℚ (fun _ : Fin 2 => ℚ) 0)) :=
-    Ideal.mem_map_of_mem (Pi.evalRingHom _ (1 : Fin 2)) hmem
+  have h1 := Ideal.mem_map_of_mem (Pi.evalRingHom (fun _ : Fin 2 => ℚ) (1 : Fin 2))
+    single_mem_firstProjection
+  change (Pi.single (1 : Fin 2) (1 : ℚ) : ∀ _ : Fin 2, ℚ) (1 : Fin 2) ∈ _ at h1
+  rw [Pi.single_eq_same] at h1
   rw [htop] at h1
   exact one_ne_zero ((Submodule.mem_bot _).mp h1)
 

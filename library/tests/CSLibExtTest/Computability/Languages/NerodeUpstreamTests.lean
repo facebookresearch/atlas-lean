@@ -51,10 +51,15 @@ theorem emptyOnlyDFA_eval_cons (a : Bool) (w : List Bool) :
 theorem emptyOnlyDFA_accepts : emptyOnlyDFA.accepts = emptyOnly := by
   ext w
   cases w with
-  | nil => simp [DFA.mem_accepts, emptyOnly, emptyOnlyDFA]
+  | nil =>
+    simp [DFA.mem_accepts, emptyOnly, emptyOnlyDFA]
+    change ([] : List Bool) ∈ ({[]} : Set (List Bool))
+    exact Set.mem_singleton _
   | cons a w =>
     rw [DFA.mem_accepts, emptyOnlyDFA_eval_cons]
     simp [emptyOnly, emptyOnlyDFA]
+    change a :: w ∉ ({[]} : Set (List Bool))
+    exact fun h => List.cons_ne_nil a w (Set.mem_singleton_iff.mp h)
 
 /-- A recognizer of every word whose two states behave identically. -/
 def redundantUniversalDFA : DFA Bool Bool where

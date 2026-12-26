@@ -26,12 +26,12 @@ private lemma chooseCols {K X Y : Type*} [Field K] [Finite X] [Fintype Y] (M : M
   classical
   let := Fintype.ofFinite X
   have ex := Submodule.exists_fun_fin_finrank_span_eq K (Set.range M.col)
-  rw [← M.rank_eq_finrank_span_cols] at ex
+  rw [M.finrank_span_range_col] at ex
   obtain ⟨b,hb,span,_⟩ := ex
   choose c hc using hb
   refine ⟨c, ?_⟩
-  rw [rank_eq_finrank_span_cols,show (M.submatrix id c).col = b from funext hc,span,
-    ← M.rank_eq_finrank_span_cols]
+  rw [← (M.submatrix id c).finrank_span_range_col,
+    show (M.submatrix id c).col = b from funext hc, span, M.finrank_span_range_col]
 
 private lemma minor {K X Y : Type*} [Field K] [Finite X] [Fintype Y] (M : Matrix X Y K) :
     ∃ (r : Fin M.rank → X) (c : Fin M.rank → Y), (M.submatrix r c).det ≠ 0 := by

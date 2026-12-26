@@ -974,6 +974,7 @@ private lemma witness_weights_of_aEdge {Z : Finset (Fin n)} {π : List (Fin n)}
   classical
   simp only [witness, ite_eq_left hk, StdSimplex.weights_single, Finsupp.single_apply]
   rw [b.sum_pa ha k fun u => ind (ω u = a₁)]
+  exact ite_cond_congr (propext eq_comm)
 
 open Classical in
 private lemma witness_weights_of_not {Z : Finset (Fin n)} {π : List (Fin n)} (a₀ a₁ : α)
@@ -982,7 +983,7 @@ private lemma witness_weights_of_not {Z : Finset (Fin n)} {π : List (Fin n)} (a
       (if a₀ = ω k then 1 / 2 else 0) + if a₁ = ω k then 1 / 2 else 0 := by
   classical
   simp only [witness, ite_eq_right hk, StdSimplex.weights_duple, Finsupp.add_apply,
-    Finsupp.single_apply]
+    Finsupp.single_apply, eq_comm]
 
 /-- A configuration of positive probability under the witness network satisfies every parity
 constraint. -/

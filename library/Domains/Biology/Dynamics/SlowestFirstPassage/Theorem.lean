@@ -151,7 +151,7 @@ private theorem tendsto_cdf_of_tendstoInDistribution {Ω Ω' : Type*} [Measurabl
       change (Q.map Z) (frontier (Set.Iic y)) = 0
       rw [frontier_Iic, Measure.map_apply_of_aemeasurable hZ (measurableSet_singleton y)]
       exact hy)
-  simp only [ProbabilityMeasure.coe_mk] at key
+  simp only [Measure.coe_toProbabilityMeasure] at key
   rw [Measure.map_apply_of_aemeasurable hZ measurableSet_Iic] at key
   have hX : ∀ N, P.map (X N) (Set.Iic y) = P {ω | X N ω ≤ y} := fun N =>
     Measure.map_apply_of_aemeasurable (h.forall_aemeasurable N) measurableSet_Iic

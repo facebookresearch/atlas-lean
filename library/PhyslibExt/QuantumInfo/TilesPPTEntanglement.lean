@@ -332,6 +332,7 @@ private lemma rk : R.rank = 4 := by
   rw [R,
     Matrix.rank_smul_of_mem_nonZeroDivisors _
       (mem_nonZeroDivisors_of_ne_zero (by norm_num))]
+  rw [← Matrix.finrank_range_mulVecLin P]
   exact_mod_cast ht.symm
 
 /-- Swap the two Bob indices while keeping the Alice indices and the complex coefficient. -/

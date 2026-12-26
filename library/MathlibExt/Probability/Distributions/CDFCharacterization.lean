@@ -71,5 +71,6 @@ theorem existsUnique_cdf_iff (F : ℝ → ℝ) :
       refine Measure.eq_of_cdf _ _ ?_
       ext x
       rw [hνF, cdf_measure_stieltjesFunction f hbot htop]
+      rfl
 
 end CDIS

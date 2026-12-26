@@ -284,7 +284,7 @@ lemma spin_flipCfg (s : ConfigSpace V) (x : V) : spin (flipCfg s) x = - spin s x
 omit [Fintype V] [DecidableEq V] in
 lemma bond_flipCfg (s : ConfigSpace V) (e : Sym2 V) : bond (flipCfg s) e = bond s e := by
   induction e with
-  | h a b =>
+  | mk a b =>
     rw [bond_mk, bond_mk]; unfold flipCfg spin
     cases ha : s a <;> cases hb : s b <;> simp [ha, hb]
 

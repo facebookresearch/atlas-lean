@@ -219,7 +219,8 @@ private theorem measureReal_union_inter_exclusiveKmers [Countable κ] {Ω : Type
     (R : ℕ → Prop) :
     P.real {ω | R ((⋃ j, X j ω) ∩ exclusiveKmers G i).ncard} =
       (mutatedSketch (G i) k (a i)).real {T | R (T ∩ exclusiveKmers G i).ncard} := by
-  have hae : ∀ᵐ ω ∂P, ∀ j, X j ω ⊆ G j := ae_all_iff.mpr fun j => (hX j).ae_subset
+  have hae : ∀ᵐ ω ∂P, ∀ j, X j ω ⊆ G j :=
+    ae_all_iff.mpr fun j => (hX j).ae_subset_of_setBernoulli
   have key (ω : Ω) (hω : ∀ j, X j ω ⊆ G j) :
       (⋃ j, X j ω) ∩ exclusiveKmers G i = X i ω ∩ exclusiveKmers G i := by
     ext x

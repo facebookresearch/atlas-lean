@@ -109,7 +109,7 @@ private theorem finite_midpoint {K : Type*} [Group K] [Finite K] (f : K → ℚ)
 extending the map sending its generator to one from the infinite cyclic subgroup. -/
 private theorem exists_character {M : Type*} [AddCommGroup M] {x : M}
     (hx : ¬ IsOfFinAddOrder x) : ∃ χ : M →+ ℚ, χ x = 1 := by
-  obtain ⟨χ, hχ⟩ := (Module.Baer.of_divisible ℚ).extension_property_addMonoidHom
+  obtain ⟨χ, hχ⟩ := (Module.Baer.of_isDivisibleBy ℚ).extension_property_addMonoidHom
     (zmultiplesHom M x) (injective_zsmul_iff_not_isOfFinAddOrder.mpr hx) (Int.castAddHom ℚ)
   exact ⟨χ, by simpa using DFunLike.congr_fun hχ (1 : ℤ)⟩
 

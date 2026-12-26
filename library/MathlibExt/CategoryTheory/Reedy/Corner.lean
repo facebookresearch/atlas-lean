@@ -100,8 +100,8 @@ def latchingPushoutComparison
       pushout (latchingMap r F j) (colimMap (r.latchingTransformation f j)) :=
   asIso (pushout.map _ _ _ _ (𝟙 (F.obj j))
     (latchingColimitIso r j G cY hY).hom (latchingColimitIso r j F cX hX).hom
-    (by rw [Category.comp_id]; exact latchingMapWith_colimitIso r j F cX hX)
-    (latchingComparisonWith_colimitIso r f j cX hX cY hY))
+    (by rw [Category.comp_id]; exact (latchingMapWith_colimitIso r j F cX hX).symm)
+    (latchingComparisonWith_colimitIso r f j cX hX cY hY).symm)
 
 @[reassoc]
 theorem latchingPushoutComparison_inl
@@ -396,7 +396,7 @@ def latchingCornerSourceMap {f g : Arrow (J ⥤ C)} (s : f ⟶ g) (j : J) :
       pushout (latchingMap r g.left j) (colimMap (r.latchingTransformation g.hom j)) :=
   pushout.map _ _ _ _ (s.left.app j) (colimMap (r.latchingTransformation s.right j))
     (colimMap (r.latchingTransformation s.left j))
-    (latchingMap_naturality r s.left j) (latchingColimMap_square r s j)
+    (latchingMap_naturality r s.left j).symm (latchingColimMap_square r s j).symm
 
 @[reassoc]
 theorem latchingCornerSourceMap_inl {f g : Arrow (J ⥤ C)} (s : f ⟶ g) (j : J) :

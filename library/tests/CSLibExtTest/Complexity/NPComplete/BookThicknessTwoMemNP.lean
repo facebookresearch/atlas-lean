@@ -36,7 +36,7 @@ example : ∃ (p : Polynomial ℕ) (V : List Bool × List Bool → Bool),
     refine ⟨by simp [WellFormed], Fin.val, Fin.val_injective, fun _ => 0, ?_⟩
     rintro ⟨e, he⟩
     induction e using Sym2.ind with
-    | h a b => simp [Graph, Cslib.Complexity.Karp.edgeGraph] at he
+    | mk a b => simp [Graph, Cslib.Complexity.Karp.edgeGraph] at he
   · have h : ¬ WellFormed (2, [(0, 1), (1, 0)]) := by unfold WellFormed; decide
     apply Bool.eq_false_iff.mpr
     intro hyes

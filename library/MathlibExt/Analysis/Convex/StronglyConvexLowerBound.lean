@@ -122,7 +122,7 @@ private lemma factor_succ (a b : ℝ) (z : H) (n : ℕ) :
 private lemma adjoint_factor_apply (a b : ℝ) (z : H) (n : ℕ) :
     ((factor a b)†) z n = a * z n - b * z (n + 1) := by
   simp [factor, adjoint_shiftCLM, adjoint_id]
-  rfl
+  exact Or.inl rfl
 
 private lemma gradient_zero_of_tail {a b q : ℝ} (hq : ‖q‖ < 1) (haq : a * q = b)
     (μ : ℝ) {x x₀ : H} {i : ℕ} (hx : ∀ n, i ≤ n → (x - x₀) n = 0) :

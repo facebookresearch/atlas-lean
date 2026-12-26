@@ -773,7 +773,7 @@ private theorem extension_tree (m : ℕ) : (extension m).IsTree := by
     have hedges : (extension m).edgeFinset = E ∪ L := by
       ext e
       induction e using Sym2.inductionOn with
-      | hf x y =>
+      | mk x y =>
         simp only [E, L, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
           Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
         simp only [Sym2.exists, SimpleGraph.mem_edgeSet,
@@ -803,7 +803,7 @@ private theorem extension_tree (m : ℕ) : (extension m).IsTree := by
       obtain ⟨q, _, rfl⟩ := Finset.mem_image.mp he
       obtain ⟨p, _, hp⟩ := Finset.mem_image.mp hl
       induction q using Sym2.inductionOn with
-      | hf a b =>
+      | mk a b =>
         have h := Sym2.eq_iff.mp hp
         rcases h with ⟨_, h⟩ | ⟨_, h⟩ <;> cases h
     have hiL : Function.Injective

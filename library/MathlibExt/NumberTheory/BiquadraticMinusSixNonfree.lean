@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.RingTheory.TensorProduct.Maps
+import Mathlib.RingTheory.TensorProduct.Finite
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Tactic

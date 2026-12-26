@@ -256,7 +256,7 @@ private lemma energy_ofReal_vol :
       simp [Real.norm_eq_abs]
     have hnn : ‖fderiv ℝ (⇑testSmooth : ℝ → ℝ) x‖₊ =
         ‖(deriv (⇑testSmooth : ℝ → ℝ) x : ℝ)‖₊ :=
-      Subtype.ext (hn.trans (Real.norm_eq_abs _).symm)
+      NNReal.eq (hn.trans (Real.norm_eq_abs _).symm)
     have he : (‖fderiv ℝ (⇑testSmooth : ℝ → ℝ) x‖ₑ : ℝ≥0∞) =
         ‖(deriv (⇑testSmooth : ℝ → ℝ) x : ℝ)‖ₑ := by
       rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm, hnn]
@@ -431,7 +431,7 @@ theorem dirichletEigenvalue_lt_top :
           simp [Real.norm_eq_abs]
         have hnn : ‖fderiv ℝ (⇑u : ℝ → ℝ) x‖₊ =
             ‖(deriv (⇑u : ℝ → ℝ) x : ℝ)‖₊ :=
-          Subtype.ext (hn.trans (Real.norm_eq_abs _).symm)
+          NNReal.eq (hn.trans (Real.norm_eq_abs _).symm)
         have he : (‖fderiv ℝ (⇑u : ℝ → ℝ) x‖ₑ : ℝ≥0∞) =
             ‖(deriv (⇑u : ℝ → ℝ) x : ℝ)‖ₑ := by
           rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm, hnn]
@@ -636,7 +636,7 @@ private lemma energy_eq_real (u : C^∞⟮𝓘(ℝ, ℝ), ℝ; 𝓘(ℝ, ℝ), �
       simp [Real.norm_eq_abs]
     have hnn : ‖fderiv ℝ (⇑u : ℝ → ℝ) x‖₊ =
         ‖(deriv (⇑u : ℝ → ℝ) x : ℝ)‖₊ :=
-      Subtype.ext (hn.trans (Real.norm_eq_abs _).symm)
+      NNReal.eq (hn.trans (Real.norm_eq_abs _).symm)
     have he : (‖fderiv ℝ (⇑u : ℝ → ℝ) x‖ₑ : ℝ≥0∞) =
         ‖(deriv (⇑u : ℝ → ℝ) x : ℝ)‖ₑ := by
       rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm, hnn]

@@ -166,12 +166,13 @@ private theorem branch (V H : List Bool → Bool) (E : ℕ → List Bool → ℕ
         (a * (sample V E k (p ++ [false])).prob (fun o => o.any H) +
          b * (sample V E k (p ++ [true])).prob (fun o => o.any H)) / (a + b : ℚ) else 0 := by
   dsimp only
-  rw [sample]; split <;> rename_i h
-  · change (𝔼 j, _) = _
+  by_cases h : 0 < E k (p ++ [false]) + E k (p ++ [true])
+  · simp only [sample, dif_pos h, if_pos h, Draw.prob]
     rw [← split_mean _ _ _ _ h]
     apply expect_congr rfl; intro j _
     by_cases hj : j.val < E k (p ++ [false]) <;> simp [hj]
-  · simp [Draw.prob]
+  · simp only [sample, dif_neg h, if_neg h, Draw.prob, Option.any_none,
+      Bool.false_eq_true, ite_false]
 
 private theorem mix_bounds {a b c d u v y z A F : ℚ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hc : a ≤ c) (hd : b ≤ d) (hc' : c ≤ A * a) (hd' : d ≤ A * b) (hA : 1 ≤ A) (hF : 1 ≤ F)

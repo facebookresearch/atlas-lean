@@ -39,7 +39,7 @@ private lemma plane_rank : finrank ℚ plane = 2 := by
     refine ⟨![y 0, 0, 0], funext fun i ↦ ?_⟩
     fin_cases i
     simp [mulVec, dotProduct, checkRow, Fin.sum_univ_three]
-  rw [finrank_ofParityCheck, Matrix.rank, LinearMap.range_eq_top.mpr h]
+  rw [finrank_ofParityCheck, ← Matrix.finrank_range_mulVecLin, LinearMap.range_eq_top.mpr h]
   simp
 
 example : let d := compactMatrixDescription plane plane_rank

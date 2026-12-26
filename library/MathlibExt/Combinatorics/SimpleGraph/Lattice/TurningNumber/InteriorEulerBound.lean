@@ -93,7 +93,7 @@ theorem regEdge_mem_imageGraph (S : Finset Cell) {e : Sym2 Vtx}
     (he : e ∈ StatMech.CellEulerChar.regEdges S) :
     Sym2.map (fun v : Vtx => ![v.1, v.2]) e ∈ (imageGraph (cellSkeletonP S)).edgeSet := by
   induction e with
-  | h a b =>
+  | mk a b =>
       have ha : a ∈ regVerts S := wad_edge_mem_regVerts he (by simp)
       have hb : b ∈ regVerts S := wad_edge_mem_regVerts he (by simp)
       simp only [Sym2.map_mk]
@@ -153,7 +153,7 @@ theorem occupiedFace_isolated (S : Finset Cell) (c : Cell) (hc : c ∈ S) (g : S
   have himg := regEdge_mem_imageGraph S he
   generalize hedge : sharedPrimalEdge (cellFace c) g = e at he himg ⊢
   induction e with
-  | h a b =>
+  | mk a b =>
       simp only [Sym2.map_mk] at himg ⊢
       convert himg using 1
       rw [Sym2.eq_iff]
@@ -215,7 +215,7 @@ theorem mem_cellSkeleton_edgeSet_iff (S : Finset Cell)
     e ∈ (cellSkeleton S).edgeSet ↔
       Sym2.map Subtype.val e ∈ StatMech.CellEulerChar.regEdges S := by
   induction e with
-  | h a b => rfl
+  | mk a b => rfl
 
 /-- The edges of `cellSkeleton S` are the edges of the cell complex `S`. -/
 noncomputable def cellSkeletonEdgeEquiv (S : Finset Cell) :
@@ -317,7 +317,7 @@ theorem cell_representatives_reachable_of_adj (S : Finset Cell) (c d : Cell)
     exact h
   generalize heq : e = edge at hec hed
   induction edge with
-  | h a b =>
+  | mk a b =>
       have hac : a ∈ StatMech.CellEulerChar.cellVerts c := by
         have h := wad_edge_mem_regVerts (K := {c}) hec (show a ∈ s(a, b) by simp)
         simpa [regVerts] using h

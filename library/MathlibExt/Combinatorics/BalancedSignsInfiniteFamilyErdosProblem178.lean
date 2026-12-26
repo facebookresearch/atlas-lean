@@ -465,7 +465,6 @@ private lemma Good.disc_new (h : Good χ M k rep g) (hχ : ∀ i n, |χ i n| ≤
     calc _ ≤ ∑ p ∈ range N, |σ p * I p| := Finset.abs_sum_le_sum_abs _ _
       _ = ∑ p ∈ range N, |I p| := by
           refine Finset.sum_congr rfl fun p _ => ?_
-          rw [abs_mul]
           rcases hσ p with h | h <;> simp [h]
       _ ≤ ∑ p ∈ range N, if Bad p then (bound k + 1 : ℤ) else 0 := Finset.sum_le_sum hIp
       _ = ((range N).filter Bad).card * (bound k + 1 : ℤ) := by
@@ -640,7 +639,7 @@ theorem boundedDiscrepancyInfiniteFamily_holds : boundedDiscrepancyInfiniteFamil
   intro a ha
   obtain ⟨f, hf, hb⟩ := exists_signs (fun i => (Set.range (a i)).indicator fun _ => 1)
     (fun i n => by
-      by_cases hn : n ∈ Set.range (a i) <;> simp [hn])
+      by_cases hn : n ∈ Set.range (a i) <;> norm_num [hn] <;> decide)
   refine ⟨f, hf, fun d => ⟨bound d, fun i hi m => ?_⟩⟩
   rw [sum_range_comp_eq (ha i)]
   exact (hb i (a i m)).trans (by exact_mod_cast bound_mono (by omega : i + 1 ≤ d))

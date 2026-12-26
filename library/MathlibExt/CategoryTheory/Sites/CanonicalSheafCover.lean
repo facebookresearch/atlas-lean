@@ -352,7 +352,8 @@ theorem epi_sigmaDesc_iff_uliftYoneda_locally_factors
     let _ : Epi (Sigma.desc p) := h
     exact uliftYoneda_locally_factors_of_epi_sigmaDesc J U X p
   · intro h
-    exact epi_sigmaDesc_of_uliftYoneda_locally_factors J U X p h
+    letI : HasCoproduct U := inferInstance
+    exact epi_sigmaDesc_of_uliftYoneda_locally_factors (ι := ι) J U X p h
 
 /-- On a subcanonical site with `HasSheafify J (Type (max u v w))`, a family
 `p i : U i ⟶ X` indexed by `Small.{max u v w} ι` is effective epimorphic if,
@@ -372,8 +373,9 @@ theorem effectiveEpiFamily_of_uliftYoneda_locally_factors
             (y : (GrothendieckTopology.uliftYoneda.{max u w} J).obj W ⟶ U i),
             (GrothendieckTopology.uliftYoneda.{max u w} J).map g ≫ x = y ≫ p i) :
     EffectiveEpiFamily U p := by
+  letI : HasCoproduct U := inferInstance
   have hp_epi : Epi (Sigma.desc p) :=
-    epi_sigmaDesc_of_uliftYoneda_locally_factors J U X p hlocal
+    epi_sigmaDesc_of_uliftYoneda_locally_factors (ι := ι) J U X p hlocal
   let _ : EffectiveEpi (Sigma.desc p) :=
     (regularEpiOfEpi (Sigma.desc p)).effectiveEpi
   let _ : ∀ {T : Sheaf J (Type max u v w)} (q : T ⟶ ∐ U),

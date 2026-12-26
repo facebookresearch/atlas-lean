@@ -207,8 +207,8 @@ private noncomputable def blockChoices {n r : ℕ} (S : Finset (Fin (n + 1)))
 private theorem cycleCount_mul {r n : ℕ} (hr : 2 ≤ r) (p : Uniform r n) :
     cycleQuotientCount p.val * r = n := by
   obtain ⟨hf, hl⟩ := (isRCyclePerm_iff p.val).mp p.property
-  have hs : p.val.support = Finset.univ := Finset.eq_univ_iff_forall.mpr fun i =>
-    mem_support.mpr fun hi => by have := hf i hi; omega
+  have hs : p.val.supportFinset = Finset.univ := Finset.eq_univ_iff_forall.mpr fun i =>
+    mem_supportFinset_iff.mpr fun hi => by have := hf i hi; omega
   have ht : p.val.cycleType = Multiset.replicate p.val.cycleType.card r :=
     Multiset.eq_replicate.mpr ⟨rfl, hl⟩
   have hc := congrArg Multiset.sum ht

@@ -18,6 +18,7 @@ import Mathlib.RingTheory.Etale.Field
 import Mathlib.RingTheory.Etale.Kaehler
 import Mathlib.RingTheory.Kaehler.Polynomial
 import Mathlib.Topology.Instances.EReal.Lemmas
+import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
 
 /-!
 # Strict distance bounds and generic rigidity
@@ -58,7 +59,7 @@ private theorem derivation_on_independent {F : Type} [Field F] [Algebra F ℝ]
   have : Algebra.FormallyEtale P (FractionRing P) :=
     .of_isLocalization (nonZeroDivisors P)
   have : Algebra.FormallyEtale P K := Algebra.FormallyEtale.of_equiv (A := FractionRing P)
-    { e with commutes' := fun _ ↦ rfl }
+    (AlgEquiv.ofCommutes e.toRingEquiv fun _ ↦ rfl)
   have : Algebra.IsAlgebraic K ℝ := hb.isAlgebraic_field
   have : Algebra.FormallyEtale K ℝ := .of_isSeparable K ℝ
   have : Algebra.FormallyEtale P ℝ := .comp P K ℝ

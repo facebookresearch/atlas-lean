@@ -61,7 +61,7 @@ private lemma coeff_markovAutocorrelation {V : Type*} [DecidableEq V] (P : V →
   unfold markovAutocorrelation
   rw [Polynomial.finsetSum_coeff]
   simp_rw [Polynomial.coeff_monomial_apply]
-  have hS : ∀ k ∈ autocorrSet H, (m + 1 - k = j ↔ k = m + 1 - j) := by
+  have hS : ∀ k ∈ autocorrSet H, (j = m + 1 - k ↔ k = m + 1 - j) := by
     intro k hk
     have hk' := (Finset.mem_filter.mp hk).1
     rw [Finset.mem_Icc] at hk'

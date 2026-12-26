@@ -40,6 +40,7 @@ public import MathlibExt.NumberTheory.ModularForms.SturmBoundGamma0
 import MathlibExt.NumberTheory.ModularForms.Gamma0Index
 import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
 import Mathlib.NumberTheory.ModularForms.NormTrace
+import Mathlib.Analysis.Normed.Group.Tannery
 
 @[expose] public section
 

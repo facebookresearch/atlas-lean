@@ -31,20 +31,20 @@ namespace ComplexShape
 /-- The noncyclic restriction of `ComplexShape.down ℕ` to degrees at most
 `p`. -/
 def downNatInitialSegment (p : ℕ) : ComplexShape (Fin (p + 1)) where
-  Rel i j := j.1 + 1 = i.1
+  Rel i j := j.val + 1 = i.val
   next_eq h h' := Fin.ext (Nat.add_right_cancel (h.trans h'.symm))
   prev_eq h h' := Fin.ext (h.symm.trans h')
 
 @[simp]
 theorem downNatInitialSegment_rel_iff (p : ℕ) (i j : Fin (p + 1)) :
-    (downNatInitialSegment p).Rel i j ↔ j.1 + 1 = i.1 :=
+    (downNatInitialSegment p).Rel i j ↔ j.val + 1 = i.val :=
   Iff.rfl
 
 /-- Embed the noncyclic initial segment through degree `p` into the natural
 chain-complex shape. -/
 def embeddingDownNatInitialSegment (p : ℕ) :
     (downNatInitialSegment p).Embedding (ComplexShape.down ℕ) :=
-  Embedding.mk' _ _ (fun i => i.1) (fun _ _ h => Fin.ext h) fun _ _ => Iff.rfl
+  Embedding.mk' _ _ (fun i => i.val) (fun _ _ h => Fin.ext h) fun _ _ => Iff.rfl
 
 instance (p : ℕ) : (embeddingDownNatInitialSegment p).IsRelIff where
   rel' _ _ h := h
@@ -56,8 +56,8 @@ instance (p : ℕ) : (embeddingDownNatInitialSegment p).IsTruncGE where
     have hk' : k' < p + 1 := by
       calc
         k' < k' + 1 := Nat.lt_succ_self k'
-        _ = j.1 := h
-        _ < p + 1 := j.2
+        _ = j.val := h
+        _ < p + 1 := j.isLt
     exact ⟨⟨k', hk'⟩, rfl⟩
 
 /-- A natural degree lies in the initial-segment embedding exactly when it is
@@ -89,12 +89,12 @@ instance {p p' : ℕ} (h : p ≤ p') :
 instance {p p' : ℕ} (h : p ≤ p') :
     (downNatInitialSegmentEmbedding h).IsTruncGE where
   mem_next {j k'} hrel := by
-    have hk' : k'.1 < p + 1 := by
+    have hk' : k'.val < p + 1 := by
       calc
-        k'.1 < k'.1 + 1 := Nat.lt_succ_self k'.1
-        _ = j.1 := hrel
-        _ < p + 1 := j.2
-    exact ⟨⟨k'.1, hk'⟩, Fin.ext rfl⟩
+        k'.val < k'.val + 1 := Nat.lt_succ_self k'.val
+        _ = j.val := hrel
+        _ < p + 1 := j.isLt
+    exact ⟨⟨k'.val, hk'⟩, Fin.ext rfl⟩
 
 /-- The nested segment embedding commutes strictly with the embeddings into
 natural degrees. -/

@@ -271,7 +271,7 @@ private theorem integrable_limitProcess_predictablePart (hsub : Submartingale f 
   obtain ⟨R, hR⟩ := exists_eLpNorm_le_of_uniformIntegrable hui
   exact ((submartingale_predictablePart hsub).memLp_limitProcess
     ((iSup_le (eLpNorm_predictablePart_le_nnreal hsub hR)).trans_lt
-      ENNReal.coe_lt_top)).integrable le_rfl
+      ENNReal.coe_lt_top) one_ne_zero).integrable le_rfl
 
 /-- The martingale part of a uniformly integrable submartingale is a
 uniformly integrable martingale. -/

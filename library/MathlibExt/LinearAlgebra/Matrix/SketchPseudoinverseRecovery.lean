@@ -31,7 +31,8 @@ private lemma fix_columns {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
     (hr : (A * Q).rank = A.rank) (ht : T * (A * Q) = A * Q) : T * A = A := by
   have sub : range (A * Q).mulVecLin ≤ range A.mulVecLin := by
     rw [mulVecLin_mul]; exact range_comp_le_range ..
-  have same := Submodule.eq_of_le_of_finrank_eq sub hr
+  have same := Submodule.eq_of_le_of_finrank_eq sub (by
+    simpa only [Matrix.finrank_range_mulVecLin] using hr)
   apply Matrix.mulVec_injective; funext x
   obtain ⟨z, hz⟩ := same.symm ▸ mem_range_self A.mulVecLin x
   change (A * Q) *ᵥ z = A *ᵥ x at hz

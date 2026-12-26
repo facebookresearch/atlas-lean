@@ -419,7 +419,8 @@ theorem shannonEntropy_Ω₀₁ : shannonEntropy Ω₀₁ = 0 := by
   rw [shannonEntropy]
   simp only [Ω₀₁_apply]
   rw [sum_structures_s₃ fun Q ↦ negMulLog (if Q = {(0, 1)} then 1 else 0)]
-  simp
+  have hempty : (∅ : Finset (ℕ × ℕ)) ≠ {(0, 1)} := by decide
+  simp [hempty]
 
 /-- `p₀₁ = 1`: the query of `(0, 1)` reduces the entropy by `0`, and its block `{X₀₁ = 0}` has
 probability `0` and entropy `0`. -/

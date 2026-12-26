@@ -207,6 +207,7 @@ private lemma θ_injective (J : Ideal A')
     (hker : RingHom.ker (Algebra.TensorProduct.includeRight :
       B' →ₐ[A'] A ⊗[A'] B').toRingHom ≤ J.map (algebraMap A' B')) :
     Function.Injective (θ A B' J hJ) := by
+  change Function.Injective (θ A B' J hJ).toRingHom
   rw [RingHom.injective_iff_ker_eq_bot, eq_bot_iff]
   intro x hx
   obtain ⟨b, rfl⟩ := includeRight_surjective_of_surjective (A := A' ⧸ J) (B' := B')
@@ -333,13 +334,14 @@ variable {R₀ A B : Type*} [CommRing R₀] [CommRing A] [CommRing B]
   (J₀ : Ideal (MvPolynomial (Fin n) R₀)) (f : MvPolynomial (Fin n) A →ₐ[A] B)
 
 private noncomputable def modelEquiv (hf : Function.Surjective f)
-    (hJ : J₀.map (MvPolynomial.map (algebraMap R₀ A)) = RingHom.ker f) :
+    (hJ : J₀.map (MvPolynomial.map (algebraMap R₀ A)) = RingHom.ker f.toRingHom) :
     A ⊗[R₀] (MvPolynomial (Fin n) R₀ ⧸ J₀) ≃ₐ[A] B :=
   (Algebra.TensorProduct.tensorQuotientEquiv (R := R₀) A (MvPolynomial (Fin n) R₀) A J₀).trans
-    ((Ideal.quotientEquivAlg (J₀.map (Algebra.TensorProduct.includeRight (R := R₀) (A := A)))
-        (RingHom.ker f) (MvPolynomial.algebraTensorAlgEquiv (σ := Fin n) R₀ A)
+    ((Ideal.quotientEquivAlg
+        (J₀.map (Algebra.TensorProduct.includeRight (R := R₀) (A := A)).toRingHom)
+        (RingHom.ker f.toRingHom) (MvPolynomial.algebraTensorAlgEquiv (σ := Fin n) R₀ A)
         (ker_eq_map_map J₀ f hJ)).trans
-      (Ideal.quotientKerAlgEquivOfSurjective hf))
+      (Ideal.quotientKerAlgEquivOfSurjective (f := f) hf))
 
 end Model
 
@@ -412,9 +414,13 @@ private theorem ker_fg_of_descent (P : Type*) (A : Type*) (B : Type*) [CommRing 
     Algebra.FinitePresentation.of_restrict_scalars_finitePresentation P A' B
   let Ξ : A ⊗[A'] (A' ⊗[A₁] B₁) ≃ₐ[A] B :=
     (Algebra.TensorProduct.cancelBaseChange A₁ A' A A B₁).trans e
+  let xiLinear : (A ⊗[A'] (A' ⊗[A₁] B₁)) ≃ₗ[A] B :=
+    { Ξ.toAddEquiv with map_smul' := fun a x => Ξ.map_smul' a x }
   have : Module.FaithfullyFlat A (A ⊗[A'] (A' ⊗[A₁] B₁)) :=
-    Module.FaithfullyFlat.of_linearEquiv (R := A) (M := B) Ξ.toLinearEquiv
-  let Ξ' : B ≃ₐ[A'] A ⊗[A'] (A' ⊗[A₁] B₁) := (Ξ.restrictScalars A').symm
+    Module.FaithfullyFlat.of_linearEquiv (R := A) (M := B) xiLinear
+  let Ξ' : B ≃ₐ[A'] A ⊗[A'] (A' ⊗[A₁] B₁) :=
+    { Ξ.symm.toRingEquiv with
+      map_smul' := fun a x => (xiLinear.symm.restrictScalars A').map_smul a x }
   have : Algebra.FinitePresentation A' (A ⊗[A'] (A' ⊗[A₁] B₁)) :=
     Algebra.FinitePresentation.equiv (R := A') (A := B) (B := A ⊗[A'] (A' ⊗[A₁] B₁)) Ξ'
   have hQ : (RingHom.ker (algebraMap A' A)).FG :=
@@ -469,13 +475,13 @@ private theorem ker_fg_of_lifts (P : Type*) (A : Type*) (B : Type*) [CommRing P]
     [IsNoetherianRing R₀]
     {k : ℕ} (ψ : MvPolynomial (Fin k) A →ₐ[A] B) (hψ : Function.Surjective ψ)
     (tk : Finset (MvPolynomial (Fin k) A))
-    (htk : Ideal.span (↑tk : Set (MvPolynomial (Fin k) A)) = RingHom.ker ψ)
+    (htk : Ideal.span (↑tk : Set (MvPolynomial (Fin k) A)) = RingHom.ker ψ.toRingHom)
     (g₀ : tk → MvPolynomial (Fin k) R₀)
     (hg₀ : ∀ g, MvPolynomial.map (algebraMap R₀ A) (g₀ g) = g) :
     (RingHom.ker (algebraMap P A)).FG := by
   classical
   let J₀ : Ideal (MvPolynomial (Fin k) R₀) := Ideal.span (Set.range g₀)
-  have hJ : J₀.map (MvPolynomial.map (algebraMap R₀ A)) = RingHom.ker ψ := by
+  have hJ : J₀.map (MvPolynomial.map (algebraMap R₀ A)) = RingHom.ker ψ.toRingHom := by
     rw [← htk]; exact map_span_range_eq_span tk g₀ hg₀
   have : Algebra.FinitePresentation R₀ (MvPolynomial (Fin k) R₀ ⧸ J₀) :=
     Algebra.FinitePresentation.quotient (Submodule.fg_span (Set.finite_range g₀))
@@ -489,7 +495,7 @@ private theorem ker_fg_of_surjective (P : Type*) (A : Type*) (B : Type*) [CommRi
   classical
   obtain ⟨k, ψ, hψ, hkerψ⟩ := (‹Algebra.FinitePresentation A B›).out
   obtain ⟨tk, htk⟩ := hkerψ
-  have htk' : Ideal.span (↑tk : Set (MvPolynomial (Fin k) A)) = RingHom.ker ψ := htk
+  have htk' : Ideal.span (↑tk : Set (MvPolynomial (Fin k) A)) = RingHom.ker ψ.toRingHom := htk
   choose gl hgl using fun g : tk ↦
     MvPolynomial.map_surjective (algebraMap P A) hπ (g : MvPolynomial (Fin k) A)
   let c : Finset P := Finset.univ.biUnion fun g : tk ↦ (gl g).coeffs
@@ -540,12 +546,14 @@ public theorem Algebra.FinitePresentation.of_faithfullyFlat_of_finitePresentatio
   have : Algebra.FinitePresentation (MvPolynomial (Fin n) R) B :=
     Algebra.FinitePresentation.of_restrict_scalars_finitePresentation R
       (MvPolynomial (Fin n) R) B
-  have hπ' : Function.Surjective (Algebra.ofId (MvPolynomial (Fin n) R) A) := hπ
-  have hI : (RingHom.ker (Algebra.ofId (MvPolynomial (Fin n) R) A)).FG :=
-    OfFaithfullyFlat.ker_fg_of_surjective (MvPolynomial (Fin n) R) A B hπ
-  have : Algebra.FinitePresentation (MvPolynomial (Fin n) R)
-      (MvPolynomial (Fin n) R ⧸ RingHom.ker (Algebra.ofId (MvPolynomial (Fin n) R) A)) :=
+  let u := Algebra.ofId (MvPolynomial (Fin n) R) A
+  have hπ' : Function.Surjective u := hπ
+  let J := RingHom.ker (u : MvPolynomial (Fin n) R →+* A)
+  have hI : J.FG := by
+    change (RingHom.ker (algebraMap (MvPolynomial (Fin n) R) A)).FG
+    exact OfFaithfullyFlat.ker_fg_of_surjective (MvPolynomial (Fin n) R) A B hπ
+  let _ : Algebra.FinitePresentation (MvPolynomial (Fin n) R) (MvPolynomial (Fin n) R ⧸ J) :=
     Algebra.FinitePresentation.quotient hI
   have : Algebra.FinitePresentation (MvPolynomial (Fin n) R) A :=
-    Algebra.FinitePresentation.equiv (Ideal.quotientKerAlgEquivOfSurjective hπ')
+    Algebra.FinitePresentation.equiv (Ideal.quotientKerAlgEquivOfSurjective (f := u) hπ')
   exact Algebra.FinitePresentation.trans (R := R) (A := MvPolynomial (Fin n) R) (B := A)

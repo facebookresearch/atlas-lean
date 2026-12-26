@@ -76,7 +76,7 @@ theorem bumpSchwartzReal_integral_sq_pos : 0 < ∫ x, (bumpSchwartzReal x) ^ 2 :
     have hmeas : AEStronglyMeasurable (⇑bumpSchwartzReal) volume :=
       bumpSchwartzReal.continuous.aestronglyMeasurable
     have h := (MeasureTheory.memLp_two_iff_integrable_sq_norm hmeas).mp
-      (SchwartzMap.memLp bumpSchwartzReal 2)
+      (SchwartzMap.memLp bumpSchwartzReal 2 (by norm_num) volume)
     simpa only [Real.norm_eq_abs, sq_abs] using h
   exact (MeasureTheory.integral_pos_iff_support_of_nonneg_ae
     (Filter.Eventually.of_forall fun x => sq_nonneg _) hint).mpr hmeas

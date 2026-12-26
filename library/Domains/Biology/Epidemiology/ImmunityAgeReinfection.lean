@@ -235,8 +235,8 @@ theorem l1Dist_eq_ofReal {x y : State} (hx : IntegrableOn x.r (Ioi 0))
 -- The distance is `∞` exactly when the densities differ by a function not integrable on `(0, ∞)`.
 theorem l1Dist_eq_top_iff {x y : State} :
     x.l1Dist y = ⊤ ↔ ¬ IntegrableOn (x.r - y.r) (Ioi 0) := by
-  rw [l1Dist, ENNReal.add_eq_top, IntegrableOn, ← memLp_one_iff_integrable, memLp_iff,
-    lt_top_iff_ne_top]
+  rw [l1Dist, ENNReal.add_eq_top, IntegrableOn, ← memLp_one_iff_integrable,
+    memLp_iff_eLpNorm_of_ne_zero one_ne_zero, lt_top_iff_ne_top]
   simp
 
 -- The latent coordinate is controlled by the distance.

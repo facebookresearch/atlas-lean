@@ -103,7 +103,7 @@ private lemma sparse (p : ℕ) [Fact p.Prime] (n e : ℕ) (he : ∀ j : ℕ, e �
   have hp : p.Prime := Fact.out
   induction n generalizing e with
   | zero => have h : e ≠ 1 := by simpa using he 0
-            simp [iter,coeff_X,h.symm]
+            simp [iter, coeff_X, h]
   | succ n ih =>
     rw [iter,coeff_add,coeff_C_mul,ih _ he,mul_zero,add_zero,← map_frobenius_expand,coeff_map,
       coeff_expand hp.pos]; split_ifs with h

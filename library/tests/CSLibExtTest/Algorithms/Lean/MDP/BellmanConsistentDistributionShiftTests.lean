@@ -95,7 +95,6 @@ example : bellmanConsistentDistributionShift coinMDP (1 / 2) (PMF.pure (true, ()
   simp only [PMF.expectENN_eq_sum, PMF.pure_apply, Fintype.sum_prod_type, Fintype.sum_bool,
     Fintype.univ_punit, Finset.sum_singleton]
   norm_num
-  exact ENNReal.div_zero (ENNReal.ofReal_pos.mpr (by norm_num)).ne'
 
 -- `0 / 0 = 0`: both distributions sit where the residual vanishes.
 example : bellmanConsistentDistributionShift coinMDP (1 / 2) (PMF.pure (false, ()))

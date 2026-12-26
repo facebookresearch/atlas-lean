@@ -33,9 +33,9 @@ private lemma positive (v : V) : 0 < gen v := Nat.cast_pos.mpr (prime_natGenerat
 private lemma genSpan (v : V) : v.asIdeal=Ideal.span {(natGenerator v:O)} := by
   let e := Rat.IsIntegralClosure.intEquiv O
   have H := span_natGenerator v
-  have h : Ideal.map e v.asIdeal = Ideal.map e (Ideal.span {(natGenerator v:O)}) := by
+  have h : Ideal.map e.toRingHom v.asIdeal = Ideal.map e.toRingHom (Ideal.span {(natGenerator v:O)}) := by
     rw [Ideal.map_span,Set.image_singleton,map_natCast]; exact H.symm
-  have hh := congrArg (Ideal.comap e) h
+  have hh := congrArg (Ideal.comap e.toRingHom) h
   rw [Ideal.comap_map_of_bijective _ e.bijective,Ideal.comap_map_of_bijective _ e.bijective] at hh
   exact hh
 open scoped Classical in

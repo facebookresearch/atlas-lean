@@ -210,7 +210,14 @@ def blocks (A : Finset (Finset ι)) :=
 
 private theorem mem_blocks {A : Finset (Finset ι)} {a b : Finset ι} :
     (a, b) ∈ blocks A ↔ a ∈ A ∧ b.Nonempty ∧ Disjoint a b := by
-  simp [blocks, nonempty_iff_ne_empty, ← compl_eq_univ_sdiff, subset_compl_iff_disjoint_left]
+  simp only [blocks, mem_biUnion, mem_product, mem_singleton, mem_erase, mem_powerset]
+  constructor
+  · rintro ⟨a', ha, rfl, hb, hd⟩
+    rw [← compl_eq_univ_sdiff, subset_compl_iff_disjoint_left] at hd
+    exact ⟨ha, nonempty_iff_ne_empty.mpr hb, hd⟩
+  · rintro ⟨ha, hb, hd⟩
+    refine ⟨a, ha, rfl, nonempty_iff_ne_empty.mp hb, ?_⟩
+    rwa [← compl_eq_univ_sdiff, subset_compl_iff_disjoint_left]
 
 private abbrev Code (ι : Type*) := Finset ι × Finset ι × Finset ι
 /-- Rooted presentations with first mask in `A` and disjoint nonempty second mask. To obtain

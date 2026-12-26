@@ -181,7 +181,11 @@ theorem coeff_classSum_mul (Ci Cj : Finset G) (u : G) :
   have hprod : (∑ p ∈ Ci ×ˢ Cj, (if p.1 * p.2 = u then (1 : ℂ) else 0))
       = ∑ x ∈ Ci, ∑ y ∈ Cj, (if x * y = u then (1 : ℂ) else 0) :=
     Finset.sum_product Ci Cj _
-  rw [← hprod, Finset.sum_boole]
+  have hsumEq : (∑ x ∈ Ci, ∑ y ∈ Cj, if u = x * y then (1 : ℂ) else 0) =
+      ∑ x ∈ Ci, ∑ y ∈ Cj, if x * y = u then (1 : ℂ) else 0 := by
+    refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ ?_
+    rw [eq_comm (a := u) (b := x * y)]
+  rw [hsumEq, ← hprod, Finset.sum_boole]
   rfl
 
 open Classical in
@@ -202,7 +206,7 @@ theorem classSum_mul (gi gj : G) :
   rw [coeff_classSum_mul]
   simp only [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
     MonoidAlgebra.coeff_smul_apply, classSum, MonoidAlgebra.of_apply,
-    MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq']
+    MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq]
   simp only [smul_eq_mul, mul_ite, mul_one, mul_zero, Set.mem_toFinset,
     ConjClasses.mem_carrier_iff_mk_eq]
   rw [Finset.sum_ite_eq]

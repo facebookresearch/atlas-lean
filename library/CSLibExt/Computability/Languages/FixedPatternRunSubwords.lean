@@ -261,7 +261,10 @@ private theorem unaryStar (b : Bool) (w : List Bool) :
     | nil => rfl
     | cons a s ih =>
       have e : a = [b] := h a mem_cons_self
-      subst a; simpa [replicate_succ] using congrArg (List.cons b) (ih (by simpa using h))
+      subst a
+      have hs : ∀ y ∈ s, y ∈ ({[b]} : Language Bool) :=
+        fun y hy => h y (List.mem_cons_of_mem _ hy)
+      simpa [replicate_succ] using congrArg (List.cons b) (ih hs)
   · rintro ⟨n, rfl⟩
     use replicate n [b]
     constructor

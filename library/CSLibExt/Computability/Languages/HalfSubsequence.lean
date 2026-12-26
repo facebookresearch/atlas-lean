@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Languages.ContextFree.InverseHom
 import CSLibExt.Computability.Automata.VisiblyPushdown
+import Mathlib.Basic.Finite.Sum
 
 /-! # Subsequences retaining exactly half of a word -/
 

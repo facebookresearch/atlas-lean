@@ -106,8 +106,8 @@ theorem finrank_span_incidence_eq [Finite ρ] (s t : ρ → K) (G : SimpleGraph 
       · exact (h (s r) (t r) ⟨hst, r, Or.inl ⟨rfl, rfl⟩⟩).symm
   have hrn := LinearMap.finrank_range_add_finrank_ker B.transpose.mulVecLin
   rw [hker, ← SimpleGraph.card_connectedComponent_eq_finrank_ker_toLin'_lapMatrix,
-    Module.finrank_fintype_fun_eq_card, ← Matrix.rank, Matrix.rank_transpose] at hrn
-  rw [hB, ← Matrix.rank_eq_finrank_span_cols, Nat.card_eq_fintype_card]
+    Module.finrank_fintype_fun_eq_card, Matrix.finrank_range_mulVecLin, Matrix.rank_transpose] at hrn
+  rw [hB, Matrix.finrank_span_range_col, Nat.card_eq_fintype_card]
   omega
 
 end MathlibExt.Biology.Dynamics.DeficiencyZero
@@ -153,8 +153,7 @@ reaction vector `prod r - src r`) is the dimension of the stoichiometric subspac
 theorem rank_stoichiometricMatrix_eq_finrank [Fintype ρ] :
     (Matrix.of fun i r => (N.prod r i : ℝ) - N.src r i).rank =
       finrank ℝ N.stoichiometricSubspace := by
-  rw [Matrix.rank_eq_finrank_span_cols]
-  rfl
+  exact (Matrix.finrank_span_range_col _).symm
 
 /-- **Deficiency as a kernel dimension.** With complexes `K`, compositions `y`, reaction
 endpoints `s`, `t` and linkage graph `G` as in `finrank_span_incidence_eq`,

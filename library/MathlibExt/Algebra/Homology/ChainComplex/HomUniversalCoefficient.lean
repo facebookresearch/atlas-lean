@@ -794,7 +794,7 @@ def homUctPresentationCokernelMap {P P' : ChainComplex C ℤ} (f : P' ⟶ P)
     cokernel (homUctProductPresentation P Y).f ⟶
       cokernel (homUctProductPresentation P' Y').f :=
   cokernel.map _ _ (homUctProductPresentationMap f b).τ₁
-    (homUctProductPresentationMap f b).τ₂ (homUctProductPresentationMap f b).comm₁₂.symm
+    (homUctProductPresentationMap f b).τ₂ (homUctProductPresentationMap f b).comm₁₂
 
 /-- Let C be an abelian category with object universe u and morphism universe v. Assume Ext_C is
 available in an independent universe w. Let f : P′ → P be an integer chain map, Y,Y′ : ℤ → C

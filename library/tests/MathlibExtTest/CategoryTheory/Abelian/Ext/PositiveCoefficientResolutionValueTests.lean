@@ -63,7 +63,7 @@ private instance : Fact (0 < (1 : ℚ)) := ⟨by norm_num⟩
 
 private instance rationalInjective : Injective Q :=
   Module.injective_object_of_injective_module ℤ ℚ
-    (inj := (Module.Baer.of_divisible ℚ).injective)
+    (inj := (Module.Baer.of_isDivisibleBy ℚ).injective)
 
 private instance rationalCircleInjective : Injective QZ :=
   Module.injective_object_of_injective_module ℤ (AddCircle (1 : ℚ))

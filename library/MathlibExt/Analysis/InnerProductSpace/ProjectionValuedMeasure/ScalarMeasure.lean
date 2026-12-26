@@ -158,7 +158,7 @@ private theorem sum_norm_scalarMeasure_le
       ‖E U (E s g)‖ ≤ ‖E U‖ * ‖E s g‖ := E U |>.le_opNorm _
       _ ≤ 1 * ‖E s g‖ := by
         gcongr
-        exact IsStarProjection.norm_le _ (E.isStarProjection U)
+        exact (E.isStarProjection U).norm_le
       _ = ‖E s g‖ := one_mul _
   have hphase : ((∑ t ∈ P, ‖μ t‖ : ℝ) : ℂ) = ⟪h, ∑ t ∈ P, v t⟫_ℂ := by
     rw [inner_sum]

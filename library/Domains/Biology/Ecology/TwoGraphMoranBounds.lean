@@ -1602,7 +1602,10 @@ theorem absorptionTime_le {n : ℕ} (hn : 3 ≤ n) {c r : ℝ} {WR : Matrix (Fin
     intro T
     by_cases hT : T = ∅ ∨ T = univ
     · -- an absorbing state
-      have hTA : T ∉ A := by simp [hA]; tauto
+      have hTA : T ∉ A := by
+        rw [hA, mem_filter]
+        intro ht
+        exact hT.elim ht.2.1 ht.2.2
       have habs : P T T = 1 := transitionMatrix_absorbing hR hM hr0 T (by
         rcases hT with rfl | rfl <;> simp)
       have hrow : ∀ T', T' ≠ T → P T T' = 0 := by
@@ -1617,7 +1620,9 @@ theorem absorptionTime_le {n : ℕ} (hn : 3 ≤ n) {c r : ℝ} {WR : Matrix (Fin
       simp only [hTA, ↓reduceIte, sub_zero, le_refl]
     · -- a mixed state: the potential drops by at least `1`
       obtain ⟨hT0, hTU⟩ := not_or.mp hT
-      have hTA : T ∈ A := by simp [hA, hT0, hTU]
+      have hTA : T ∈ A := by
+        rw [hA, mem_filter]
+        exact ⟨mem_univ T, hT0, hTU⟩
       simp only [hTA, ↓reduceIte]
       have key := sum_transitionMatrix_mul_sub hR hM hr0 T φ
       set i := #T with hi

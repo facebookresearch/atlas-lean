@@ -34,8 +34,9 @@ variable {F : Type*} [Field F]
 theorem span_polynomial_eq_map (W : WeierstrassCurve F) :
     Ideal.span {W.toAffine.polynomial} =
       (Ideal.span {W.affineMvPolynomial}).map (Polynomial.Bivariate.equivMvPolynomial F).symm := by
-  rw [Ideal.map_span, Set.image_singleton, ← W.equivMvPolynomial_polynomial,
-    AlgEquiv.symm_apply_apply]
+  rw [Ideal.map_span, Set.image_singleton, ← W.equivMvPolynomial_polynomial]
+  exact congrArg (fun p => Ideal.span {p})
+    ((Polynomial.Bivariate.equivMvPolynomial F).symm_apply_apply W.toAffine.polynomial).symm
 
 /-- **The two affine coordinate rings of a Weierstrass curve are isomorphic**: the `F`-algebra
 isomorphism `F[x, y] / (f_W) ≅ F[X][Y] / (f_W)` (`WeierstrassCurve.MvCoordinateRing` and

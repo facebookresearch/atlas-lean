@@ -239,7 +239,7 @@ only consecutive descending degrees carry the coefficient boundary. -/
 theorem coefficientComplex_d_eq_zero (i j : ℕ) (h : i ≠ j + 1) :
     (coefficientComplex R L M).d i j = 0 :=
   ChainComplex.of_d_ne (coefficientChainObject R L M)
-    (fun n => ModuleCat.ofHom (coefficientDifferential R L M n)) h
+    (fun n => ModuleCat.ofHom (coefficientDifferential R L M n)) h.symm
 
 section Naturality
 

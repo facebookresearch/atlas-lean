@@ -852,6 +852,7 @@ private lemma coeff (n : ℕ) (c : ClassGroup (𝓞 K)) :
   rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter];
   simp [weight, tag, MonoidAlgebra.coeff_sum, Finset.sum_apply];
   simp only [Finset.card_filter, Finsupp.single_apply]
+  exact Finset.sum_congr rfl fun i _ => by rw [eq_comm (a := c)]
 
 include B S in
 private lemma pairCount (n : ℕ) (N : n ≠ 0) :

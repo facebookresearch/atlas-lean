@@ -70,7 +70,7 @@ noncomputable def dotHSeminorm (s : ℝ) (f : SchwartzMap ℝ ℂ) : ℝ :=
 private lemma memLp_weighted_norm {s : ℝ} (hs₀ : 0 ≤ s) (hs₁ : s ≤ 1)
     (g : SchwartzMap ℝ ℂ) : MemLp (fun ξ ↦ ‖ξ‖ ^ s * ‖g ξ‖) 2 := by
   let xg := SchwartzMap.smulLeftCLM ℂ (id : ℝ → ℝ) g
-  refine ((g.memLp 2).norm.add (xg.memLp 2).norm).mono'
+  refine ((g.memLp 2 two_ne_zero).norm.add (xg.memLp 2 two_ne_zero).norm).mono'
     (f := fun ξ ↦ ‖ξ‖ ^ s * ‖g ξ‖) (by fun_prop) ?_
   refine ae_of_all _ fun ξ ↦ ?_
   have h : ‖ξ‖ ^ s ≤ 1 + ‖ξ‖ := calc

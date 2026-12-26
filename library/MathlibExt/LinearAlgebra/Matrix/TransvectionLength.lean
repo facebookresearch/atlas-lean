@@ -72,17 +72,10 @@ private theorem exists_isTwoBlockDiagonal_of_ne_zero_length
     (M : Matrix (Fin r ⊕ Unit) (Fin r ⊕ Unit) 𝕜) (hM : M (inr unit) (inr unit) ≠ 0) :
     ∃ L L' : List (TransvectionStruct (Fin r ⊕ Unit) 𝕜), L.length = r ∧ L'.length = r ∧
       IsTwoBlockDiagonal ((L.map toMatrix).prod * M * (L'.map toMatrix).prod) := by
-  let L : List (TransvectionStruct (Fin r ⊕ Unit) 𝕜) :=
-    List.ofFn fun i : Fin r =>
-      ⟨inl i, inr unit, by simp, -M (inl i) (inr unit) / M (inr unit) (inr unit)⟩
-  let L' : List (TransvectionStruct (Fin r ⊕ Unit) 𝕜) :=
-    List.ofFn fun i : Fin r =>
-      ⟨inr unit, inl i, by simp, -M (inr unit) (inl i) / M (inr unit) (inr unit)⟩
-  refine ⟨L, L', by simp [L], by simp [L'], ?_⟩
-  have A : L.map toMatrix = listTransvecCol M := by simp [L, listTransvecCol, Function.comp_def]
-  have B : L'.map toMatrix = listTransvecRow M := by simp [L', listTransvecRow, Function.comp_def]
-  rw [A, B]
-  exact isTwoBlockDiagonal_listTransvecCol_mul_mul_listTransvecRow M hM
+  refine ⟨listTransvecStructCol M, listTransvecStructRow M,
+    by simp [listTransvecStructCol], by simp [listTransvecStructRow], ?_⟩
+  exact isTwoBlockDiagonal_listTransvecCol_mul_mul_listTransvecRow M
+    (isUnit_iff_ne_zero.mpr hM)
 
 -- `Matrix.Pivot.exists_isTwoBlockDiagonal_list_transvec_mul_mul_list_transvec`, with lengths.
 private theorem exists_isTwoBlockDiagonal_list_transvec_mul_mul_list_transvec_length

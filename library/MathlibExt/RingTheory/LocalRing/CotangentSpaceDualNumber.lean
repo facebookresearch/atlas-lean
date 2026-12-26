@@ -51,7 +51,7 @@ private lemma smul_eq_lift_smul (r : R) (v : CotangentSpace R) : r • v = lift 
   obtain ⟨n, rfl⟩ := (maximalIdeal R).toCotangent_surjective v
   rw [← algebraMap_smul R (lift hres r), ← sub_eq_zero, ← sub_smul, ← map_smul,
     Ideal.toCotangent_eq_zero, Submodule.coe_smul, smul_eq_mul, pow_two]
-  exact Ideal.mul_mem_mul (sub_lift_mem hres r) n.2
+  exact Ideal.mul_mem_mul (sub_lift_mem hres r) n.property
 
 -- The dual-number point `r ↦ c(r) + f[r - c(r)] ε` of a form `f` on `𝔪/𝔪²`.
 private def toAlgHom (f : Module.Dual k (CotangentSpace R)) : R →ₐ[k] DualNumber k where
@@ -92,9 +92,9 @@ theorem fst_eq_zero_of_mem (φ : R →ₐ[k] DualNumber k) {m : R} (hm : m ∈ m
   -- The constant term of `φ` is a surjection `R → k`, so its kernel is a maximal ideal,
   -- hence `𝔪`.
   have hsurj : Function.Surjective ψ := fun c => ⟨algebraMap k R c, by simp [ψ]⟩
-  have hker : RingHom.ker ψ = maximalIdeal R :=
-    IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective ψ hsurj)
-  have hmem : m ∈ RingHom.ker ψ := hker ▸ hm
+  have hker : RingHom.ker ψ.toRingHom = maximalIdeal R :=
+    IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective ψ.toRingHom hsurj)
+  have hmem : m ∈ RingHom.ker ψ.toRingHom := hker ▸ hm
   exact (RingHom.mem_ker).1 hmem
 
 /-- Let `R` be a local `k`-algebra whose residue field is `k`. Every `k`-algebra map
@@ -111,8 +111,8 @@ private def sndLinear (φ : R →ₐ[k] DualNumber k) : maximalIdeal R →ₗ[R]
   map_add' m n := by simp
   map_smul' r m := by
     rw [Submodule.coe_smul, smul_eq_mul, map_mul, snd_mul, fst_eq_lift hres φ,
-      fst_eq_zero_of_mem φ m.2, smul_eq_mul, MulOpposite.op_zero, zero_smul, add_zero, map_mul,
-      algebraMap_lift]
+      fst_eq_zero_of_mem φ m.property, smul_eq_mul, MulOpposite.op_zero, zero_smul, add_zero,
+      map_mul, algebraMap_lift]
     rfl
 
 -- The form `[m] ↦` the `ε`-coefficient of `φ m` on `𝔪/𝔪²`.
@@ -123,7 +123,7 @@ private def toDual (φ : R →ₐ[k] DualNumber k) : Module.Dual k (CotangentSpa
       refine Submodule.smul_le.2 fun a ha n _ => ?_
       change algebraMap k _ (φ (a • n : maximalIdeal R)).snd = 0
       rw [Submodule.coe_smul, smul_eq_mul, map_mul, snd_mul, fst_eq_zero_of_mem φ ha,
-        fst_eq_zero_of_mem φ n.2, zero_smul, MulOpposite.op_zero, zero_smul, add_zero,
+        fst_eq_zero_of_mem φ n.property, zero_smul, MulOpposite.op_zero, zero_smul, add_zero,
         map_zero])).restrictScalars k
 
 private lemma toDual_toCotangent (φ : R →ₐ[k] DualNumber k) (m : maximalIdeal R) :

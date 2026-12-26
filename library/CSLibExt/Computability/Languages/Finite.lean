@@ -10,6 +10,7 @@ module
 
 public import Cslib.Computability.Languages.RegularLanguage
 public import Mathlib.Data.Set.Finite.List
+import Mathlib.Data.Set.Insert
 
 /-!
 # Finite languages are regular
@@ -41,13 +42,18 @@ theorem IsRegular.singleton_word (w : List Symbol) : ({w} : Language Symbol).IsR
   | nil =>
     have h : ({[]} : Language Symbol) = 1 := by
       ext x
-      simp only [Language.mem_singleton, Language.mem_one]
+      rw [Language.mem_one]
+      change x ∈ ({[]} : Set (List Symbol)) ↔ x = []
+      exact Set.mem_singleton_iff
     rw [h]
     exact IsRegular.one
   | cons a w ih =>
     have h : ({a :: w} : Language Symbol) = {[a]} * {w} := by
       ext x
-      simp only [Language.mem_singleton, Language.mem_mul]
+      rw [Language.mem_mul]
+      change x ∈ ({a :: w} : Set (List Symbol)) ↔
+        ∃ y ∈ ({[a]} : Set (List Symbol)), ∃ z ∈ ({w} : Set (List Symbol)), y ++ z = x
+      simp only [Set.mem_singleton_iff]
       constructor
       · intro hx
         exact ⟨[a], rfl, w, rfl, by simp [hx]⟩

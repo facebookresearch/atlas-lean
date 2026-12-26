@@ -17,6 +17,7 @@ public import Mathlib.RingTheory.Localization.Rat
 import Mathlib.Algebra.Category.ModuleCat.Descent
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalComplex
+import Mathlib.RingTheory.Flat.Localization
 import MathlibExt.Algebra.Homology.Functor
 
 /-!

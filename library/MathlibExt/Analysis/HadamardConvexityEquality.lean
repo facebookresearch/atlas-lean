@@ -16,6 +16,8 @@ public import Mathlib.Order.Interval.Set.Basic
 public import Mathlib.Topology.Basic
 public import MathlibExt.Analysis.Complex.Wiman
 
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!

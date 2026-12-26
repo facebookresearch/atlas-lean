@@ -15,6 +15,7 @@ import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 import Mathlib.RingTheory.ZMod.Torsion
 import Mathlib.Tactic.NormNum.Prime
 import MathlibExt.NumberTheory.FermatResiduePeriod
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # Fermat numbers modulo a prime

@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Computability.Languages.KleeneConverse
 public import Mathlib.Computability.Language
+import Cslib.Computability.Automata.DA.ToNA
+import Cslib.Computability.Languages.KleeneAlgorithm
 
 @[expose] public section
 

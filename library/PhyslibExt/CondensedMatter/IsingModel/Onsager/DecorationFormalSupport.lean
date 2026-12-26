@@ -586,7 +586,7 @@ lemma ons_decLoopInternalExponent_chain_apply
       · intro j hj hji
         rw [Finsupp.single_apply, ite_eq_right]
         intro hedge
-        exact hji (ons_decChainEdge_injective (loop k).1 hedge)
+        exact hji (ons_decChainEdge_injective (loop k).1 hedge.symm)
       · exact fun hnot => (hnot hi).elim
     · rw [ite_eq_right (fun h => hi h.2)]
       apply Finset.sum_eq_zero
@@ -602,7 +602,7 @@ lemma ons_decLoopInternalExponent_chain_apply
     rw [Finsupp.single_apply, ite_eq_right]
     intro hedge
     exact hsite (ons_decChainEdge_eq_iff
-      (loop k).1 site j i |>.mp hedge).1
+      (loop k).1 site j i |>.mp hedge.symm).1
 
 lemma ons_decLoopExternalExponent_chain_apply
     (L : ℕ) [Fact (2 < L)] {n : ℕ} [NeZero n]
@@ -617,7 +617,7 @@ lemma ons_decLoopExternalExponent_chain_apply
   rw [Finsupp.single_apply, ite_eq_right]
   intro hedge
   apply ons_decChainEdge_not_external L site i
-  exact ⟨loop k, hedge.symm⟩
+  exact ⟨loop k, hedge⟩
 
 lemma ons_decLoopExponent_chain_apply
     (L : ℕ) [Fact (2 < L)] {n : ℕ} [NeZero n]
@@ -688,7 +688,7 @@ lemma ons_decLoopInternalExponent_external_apply
   rw [Finsupp.single_apply, ite_eq_right]
   intro heq
   apply ons_decChainEdge_not_external L (loop k).1 i
-  exact ⟨d, heq⟩
+  exact ⟨d, heq.symm⟩
 
 lemma ons_decLoopExternalExponent_external_apply
     (L : ℕ) {n : ℕ} [NeZero n]
@@ -701,7 +701,7 @@ lemma ons_decLoopExternalExponent_external_apply
   apply Finset.sum_congr rfl
   intro k hk
   rw [Finsupp.single_apply]
-  exact if_congr (ons_externalDecoratedEdge_eq_iff L d (loop k)) rfl rfl
+  exact if_congr (eq_comm.trans (ons_externalDecoratedEdge_eq_iff L d (loop k))) rfl rfl
 
 lemma ons_decLoopExponent_external_apply
     (L : ℕ) [Fact (2 < L)] {n : ℕ} [NeZero n]

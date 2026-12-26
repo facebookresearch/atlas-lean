@@ -236,7 +236,7 @@ lemma spinCompatibleFill_contourEvent {n : ℕ}
   rw [Finset.mem_filter] at he
   obtain ⟨heB, hcross⟩ := he
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [crosses_mk] at hcross
     have hadj : (hypercubicLattice 2).Adj x y := adj_of_mem_bondFinsetTouch heB
     have hcluster : crosses (minusCluster (glue (plusField 2) τ) (origin 2)) s(x, y) :=

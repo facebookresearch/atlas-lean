@@ -828,7 +828,7 @@ private theorem pcFirstSep_congr {O O' : CIOracle n} {r : PCResult n} {i j : Fin
       (O.Indep i j S ↔ O'.Indep i j S)) :
     pcFirstSep O r i j d = pcFirstSep O' r i j d := by
   unfold pcFirstSep
-  apply List.find?_congr
+  apply List.find?_congr rfl
   intro S hmem
   have hfree := mem_candidates_endpoint_free hmem
   have hiff := h i j S hlt hfree.1 hfree.2

@@ -959,7 +959,7 @@ private theorem exists_expSum_near {E : Type*} [NormedAddCommGroup E]
   rw [Real.norm_eq_abs] at hpt
   have hcoe : (((∑ i, a i • ((v i : C(K, ℝ)))) : C(K, ℝ)) : K → ℝ)
       = ∑ i, (((a i • ((v i : C(K, ℝ)))) : C(K, ℝ)) : K → ℝ) :=
-    map_sum ContinuousMap.coeFnAddMonoidHom _ _
+    map_sum (FunLike.coeAddMonoidHom C(K, ℝ) K (fun _ : K => ℝ)) _ _
   have happly := congrArg (fun F : K → ℝ => F ⟨x, hx⟩) hcoe
   simp only [Finset.sum_apply] at happly
   have hval : (g : C(K, ℝ)) ⟨x, hx⟩

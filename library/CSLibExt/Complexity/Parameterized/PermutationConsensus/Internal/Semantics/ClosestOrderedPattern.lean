@@ -41,8 +41,7 @@ lemma ordered_support_pattern {α : Type*} [Fintype α] [LinearOrder α] (p : Pe
   have hstep (i : Fin k) : e (a i) = p (e i) := by
     rw [he, he]
     change (f (f.symm (p.subtypePermOfSupport (f i)))).val = p ((f i).val)
-    rw [OrderIso.apply_symm_apply]
-    rfl
+    exact congrArg Subtype.val (f.apply_symm_apply (p.subtypePermOfSupport (f i)))
   have hn (i : Fin k) : a i ≠ i := by
     intro h
     have hmem : e i ∈ p.support := (f i).property

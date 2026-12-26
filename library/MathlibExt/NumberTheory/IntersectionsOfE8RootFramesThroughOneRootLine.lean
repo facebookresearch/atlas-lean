@@ -987,6 +987,23 @@ public theorem e8_doubled_coordinate_model :
     simp only [neg_sq]
     exact (by decide +kernel : ∀ i : A, (∑ j : Fin 8, MetaMathlibExt.coord i j ^ 2) = 8) i
 
+private theorem perpendicularFrameMultiplicity :
+    ∀ x : A, orth 0 x →
+      ((univ : Finset (Fin 135)).filter (fun i ↦ x ∈ frameAt i)).card = 15 := by
+  decide +kernel
+
+private theorem rootFrameIntersectionCellCounts :
+    ∀ v : Fin 9,
+      (∑ i : Fin 135, cell i v) = (![0, 4320, 3780, 0, 945, 0, 0, 0, 0] : Fin 9 → ℕ) v := by
+  decide +kernel
+
+private theorem rootFrameIntersectionCounts (v : Fin 9) :
+    (∑ i : Fin 135, tally i v) = (![0, 4320, 3780, 0, 945, 0, 0, 0, 0] : Fin 9 → ℕ) v := by
+  calc
+    (∑ i : Fin 135, tally i v) = ∑ i : Fin 135, cell i v :=
+      sum_congr rfl fun i _ => two i v
+    _ = _ := rootFrameIntersectionCellCounts v
+
 /-- **Intersections of E8 root frames through one root line**
 
 In doubled coordinates an $E_8$ root has squared length eight. Up to sign, either its only
@@ -1065,21 +1082,12 @@ public theorem intersections_of_e8_root_frames_through_one_root_line :
   · exact
       (by decide +kernel :
         ((univ : Finset A).filter (fun x ↦ MetaMathlibExt.orth 0 x)).card = 63)
-  · exact
-      (by decide +kernel :
-        ∀ x : A,
-          MetaMathlibExt.orth 0 x →
-            ((univ : Finset (Fin 135)).filter (fun i ↦ x ∈ frameAt i)).card = 15)
+  · exact perpendicularFrameMultiplicity
   · exact
       (by decide +kernel :
         ∀ v : Fin 9,
           ((univ : Finset (Fin 135)).filter (fun i ↦ countF (frameAt i) = v.val)).card =
             (if v.val = 4 then 120 else if v.val = 8 then 15 else 0))
-  · intro v; change (∑ i : Fin 135, tally i v) = _; simp_rw [two];
-    exact
-      (by decide +kernel :
-          ∀ v : Fin 9,
-            (∑ i : Fin 135, cell i v) = (![0, 4320, 3780, 0, 945, 0, 0, 0, 0] : Fin 9 → ℕ) v)
-        v
+  · exact rootFrameIntersectionCounts
 
 end MetaMathlibExt

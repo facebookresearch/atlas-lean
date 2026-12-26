@@ -70,18 +70,18 @@ theorem exists_mulEquiv_pi_int_of_commutator_relations (n : ℕ) :
   let _ : CommGroup P :=
     { (inferInstance : Group P) with
       mul_comm := fun x y => setLike_mul_comm (Subgroup.mem_top x) (Subgroup.mem_top y) }
-  let F := FreeAbelianGroup (Fin n)
-  let basis : Fin n → Multiplicative F := fun i => Multiplicative.ofAdd (FreeAbelianGroup.of i)
+  let F := FreeAddCommGroup (Fin n)
+  let basis : Fin n → Multiplicative F := fun i => Multiplicative.ofAdd (FreeAddCommGroup.of i)
   have hrels : ∀ w ∈ rels, FreeGroup.lift basis w = 1 := by
     rintro _ ⟨i, j, -, rfl⟩
     rw [map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm _ _)
   let toFree : P →* Multiplicative F := PresentedGroup.toGroup hrels
   let fromFree : Multiplicative F →* P :=
-    AddMonoidHom.toMultiplicativeLeft (FreeAbelianGroup.lift (Additive.ofMul ∘ gen))
+    AddMonoidHom.toMultiplicativeLeft (FreeAddCommGroup.lift (Additive.ofMul ∘ gen))
   have hto (i : Fin n) : toFree (gen i) = basis i := PresentedGroup.toGroup.of hrels
   have hfrom (i : Fin n) : fromFree (basis i) = gen i :=
-    FreeAbelianGroup.lift_apply_of (Additive.ofMul ∘ gen) i
+    FreeAddCommGroup.lift_apply_of (Additive.ofMul ∘ gen) i
   have hleft : fromFree.comp toFree = MonoidHom.id P := by
     apply PresentedGroup.ext
     intro i
@@ -89,7 +89,7 @@ theorem exists_mulEquiv_pi_int_of_commutator_relations (n : ℕ) :
     rw [hto, hfrom]
   have hright : toFree.comp fromFree = MonoidHom.id (Multiplicative F) := by
     apply MonoidHom.toAdditiveRight.injective
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro i
     change toFree (fromFree (basis i)) = basis i
     rw [hfrom, hto]
@@ -100,29 +100,29 @@ theorem exists_mulEquiv_pi_int_of_commutator_relations (n : ℕ) :
       right_inv := DFunLike.congr_fun hright
       map_mul' := toFree.map_mul }
   let coords : F ≃+ (Fin n → ℤ) :=
-    (FreeAbelianGroup.equivFinsupp (Fin n)).trans Finsupp.addEquivFunOnFinite
-  have hcoords (i : Fin n) : coords (FreeAbelianGroup.of i) = Pi.single i 1 := by
-    change (⇑(FreeAbelianGroup.toFinsupp (FreeAbelianGroup.of i)) : Fin n → ℤ) = Pi.single i 1
-    rw [FreeAbelianGroup.toFinsupp_of, Finsupp.single_eq_pi_single]
+    (FreeAddCommGroup.equivFinsupp (Fin n)).trans Finsupp.addEquivFunOnFinite
+  have hcoords (i : Fin n) : coords (FreeAddCommGroup.of i) = Pi.single i 1 := by
+    change (⇑(FreeAddCommGroup.toFinsupp (FreeAddCommGroup.of i)) : Fin n → ℤ) = Pi.single i 1
+    rw [FreeAddCommGroup.toFinsupp_of, Finsupp.single_eq_pi_single]
   refine ⟨⟨e.trans (AddEquiv.toMultiplicative coords), ?_⟩, ?_⟩
   · intro i
     change Multiplicative.ofAdd (coords (toFree (gen i)).toAdd) = _
     rw [hto]
     exact congrArg Multiplicative.ofAdd (hcoords i)
   · intro A _ f
-    let lift := FreeAbelianGroup.lift f
+    let lift := FreeAddCommGroup.lift f
     refine ⟨lift.comp coords.symm.toAddMonoidHom, ?_, ?_⟩
     · intro i
       change lift (coords.symm (Pi.single i 1)) = f i
       rw [← hcoords, AddEquiv.symm_apply_apply]
-      exact FreeAbelianGroup.lift_apply_of f i
+      exact FreeAddCommGroup.lift_apply_of f i
     · intro g hg
       have heq : g.comp coords.toAddMonoidHom = lift := by
-        apply FreeAbelianGroup.lift_ext
+        apply FreeAddCommGroup.lift_ext
         intro i
-        change g (coords (FreeAbelianGroup.of i)) = lift (FreeAbelianGroup.of i)
+        change g (coords (FreeAddCommGroup.of i)) = lift (FreeAddCommGroup.of i)
         rw [hcoords, hg]
-        exact (FreeAbelianGroup.lift_apply_of f i).symm
+        exact (FreeAddCommGroup.lift_apply_of f i).symm
       apply AddMonoidHom.ext
       intro v
       simpa only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom, AddEquiv.apply_symm_apply]

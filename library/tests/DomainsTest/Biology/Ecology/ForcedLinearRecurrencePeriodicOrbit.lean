@@ -211,7 +211,9 @@ example : ∃ xstar : ℕ → (Fin 1 → ℝ), ∃ C r : ℝ,
   have hρ : spectralRadius ℂ ((monodromy 1 Upsilon1 1).map (algebraMap ℝ ℂ)) < 1 := by
     have hle : spectralRadius ℂ ((monodromy 1 Upsilon1 1).map (algebraMap ℝ ℂ)) ≤
         ‖(monodromy 1 Upsilon1 1).map (algebraMap ℝ ℂ)‖₊ :=
-      spectralRadius_le_nnNorm _
+      by
+        rw [← eNorm_eq_nnNorm]
+        exact spectralRadius_le_eNorm (𝕜 := ℂ) _
     have hnorm : ‖(monodromy 1 Upsilon1 1).map (algebraMap ℝ ℂ)‖₊ ≤ (1 / 2 : ℝ≥0) := by
       rw [hmono, Matrix.linfty_opNNNorm_def]
       refine Finset.sup_le fun i _ => ?_
@@ -419,7 +421,9 @@ example : ∃ xstar : ℕ → (Fin 1 → ℝ), ∃ C r : ℝ,
   have hρ : spectralRadius ℂ ((monodromy 1 Upsilon2 2).map (algebraMap ℝ ℂ)) < 1 := by
     have hle : spectralRadius ℂ ((monodromy 1 Upsilon2 2).map (algebraMap ℝ ℂ)) ≤
         ‖(monodromy 1 Upsilon2 2).map (algebraMap ℝ ℂ)‖₊ :=
-      spectralRadius_le_nnNorm _
+      by
+        rw [← eNorm_eq_nnNorm]
+        exact spectralRadius_le_eNorm (𝕜 := ℂ) _
     have hnorm : ‖(monodromy 1 Upsilon2 2).map (algebraMap ℝ ℂ)‖₊ ≤ (1 / 2 : ℝ≥0) := by
       rw [hmono, Matrix.linfty_opNNNorm_def]
       refine Finset.sup_le fun i _ => ?_

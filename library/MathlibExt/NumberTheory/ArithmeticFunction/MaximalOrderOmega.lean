@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.LiminfLimsup
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.NumberTheory.LSeries.WeakPNT
 
 /-!

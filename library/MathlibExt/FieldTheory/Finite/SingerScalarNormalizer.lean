@@ -70,7 +70,7 @@ private theorem decompose (g : L ≃ₗ[K] L) (hg : g ∈ N K L) :
   have hs : s ∈ N K L := (N K L).mul_mem
     ((H K L).le_normalizer ⟨_, rfl⟩) hg
   have h1 : s 1 = 1 := by change (↑a⁻¹ : L) * a.val = 1; simp
-  let σ := AlgEquiv.ofLinearEquiv s h1 (map_mul_of_normalizes s hs h1)
+  let σ := AlgEquiv.ofLinearEquiv s (map_mul_of_normalizes s hs h1)
   refine ⟨a, σ, ?_⟩; change g = scalar K L a * (scalar K L a⁻¹ * g)
   rw [← mul_assoc, ← map_mul]; simp
 

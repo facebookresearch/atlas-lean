@@ -62,7 +62,7 @@ theorem isDiscreteValuationRing_localization_of_isDedekindDomain {m : Ideal R} [
     Algebra.Smooth.of_equiv (Algebra.IsPushout.equiv R Rm B Bm (h := hpush.symm))
   -- `q` contracts to `m`, so it is disjoint from `M`
   have hcomap : q.comap (algebraMap R B) = m :=
-    ((Ideal.IsMaximal.eq_of_le inferInstance (Ideal.comap_isPrime _ q).ne_top
+    ((Ideal.IsMaximal.eq_of_le inferInstance (Ideal.comap_isPrime q (algebraMap R B)).ne_top
       (Ideal.map_le_iff_le_comap.mp hq.1.2))).symm
   have hdisj : Disjoint (M : Set B) q := by
     rw [Set.disjoint_left]

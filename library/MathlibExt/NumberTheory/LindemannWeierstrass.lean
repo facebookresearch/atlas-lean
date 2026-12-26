@@ -187,7 +187,7 @@ private theorem lw_initial {K : IntermediateField ℚ ℂ}
       · intro j _ hji
         rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
         have hne : a j ≠ a i₀ := fun hcon => hji (ha (congrArg _ hcon))
-        exact ite_eq_right hne
+        exact ite_eq_right (Ne.symm hne)
       · intro hcon
         exact absurd (Finset.mem_univ i₀) hcon
     rw [h0] at hcoeff

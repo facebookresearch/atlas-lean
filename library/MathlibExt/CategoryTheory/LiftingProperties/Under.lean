@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.CategoryTheory.LiftingProperties.Basic
+public import Mathlib.CategoryTheory.LiftingProperties.Over
 public import Mathlib.CategoryTheory.Comma.Over.Basic
 
 /-!
@@ -82,28 +83,3 @@ theorem hasLiftingProperty_right_iff_forall
           simpa [p', bot'] using congrArg (fun z ↦ z.right) l.fac_right }
 
 end CategoryTheory.Under
-
-namespace CategoryTheory
-
-variable {C : Type u} [Category.{v} C] {S : C}
-
-/-- A genuine underlying square lift induces a whole lift under the same fixed object. -/
-lemma CommSq.HasLift.under {A B X Y : Under S}
-    {t : A ⟶ X} {i : A ⟶ B} {p : X ⟶ Y} {b : B ⟶ Y} {sq : CommSq t i p b}
-    [CommSq.HasLift (f := t.right) (i := i.right) (p := p.right) (g := b.right)
-      (sq.map (Under.forget S))] : sq.HasLift := by
-  let sq' := sq.map (Under.forget S)
-  dsimp at sq'
-  refine ⟨⟨{
-    l := Under.homMk sq'.lift ?_
-    fac_left := Under.UnderMorphism.ext sq'.fac_left
-    fac_right := Under.UnderMorphism.ext sq'.fac_right
-  }⟩⟩
-  rw [← Under.w i, Category.assoc, sq'.fac_left, Under.w t]
-
-/-- Genuine underlying lifting properties induce the same entire lifting property in the coslice. -/
-lemma HasLiftingProperty.under {A B X Y : Under S} (i : A ⟶ B) (p : X ⟶ Y)
-    [HasLiftingProperty i.right p.right] : HasLiftingProperty i p :=
-  ⟨fun _ => .under⟩
-
-end CategoryTheory

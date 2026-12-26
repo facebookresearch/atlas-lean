@@ -10,6 +10,7 @@ module
 
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.Combinatorics.InfiniteWord.PureMorphicWord
+import Mathlib.Tactic.IntervalCases
 import Mathlib.Data.List.Chain
 
 /-!

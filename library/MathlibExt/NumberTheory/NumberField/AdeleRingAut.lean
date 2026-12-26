@@ -481,9 +481,9 @@ omit [NumberField L] in
 private theorem mem_finEquiv_asIdeal_pow_iff (τ : L ≃+* L) (w : HeightOneSpectrum (𝓞 L))
     (r : 𝓞 L) (n : ℕ) :
     RingOfIntegers.mapRingEquiv τ r ∈ (finEquiv τ w).asIdeal ^ n ↔ r ∈ w.asIdeal ^ n := by
-  change _ ∈ (w.asIdeal.comap (RingOfIntegers.mapRingEquiv τ).symm) ^ n ↔ _
-  rw [Ideal.comap_symm, ← Ideal.map_pow, ← Ideal.comap_symm, Ideal.mem_comap]
-  rw [RingEquiv.symm_apply_apply]
+  change _ ∈ (w.asIdeal.comap (RingOfIntegers.mapRingEquiv τ).symm.toRingHom) ^ n ↔ _
+  rw [RingEquiv.toRingHom_eq_coe, Ideal.comap_symm, ← Ideal.map_pow]
+  exact Ideal.apply_mem_of_equiv_iff
 
 private theorem intValuation_finEquiv (τ : L ≃+* L) (w : HeightOneSpectrum (𝓞 L)) (r : 𝓞 L) :
     (finEquiv τ w).intValuation (RingOfIntegers.mapRingEquiv τ r) = w.intValuation r := by

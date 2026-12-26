@@ -62,7 +62,7 @@ lemma pcc_contourLen_empty (B : Finset (Sym2 (Site d))) :
   rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   intro e _
   induction e with
-  | h x y => rw [crosses_mk]; simp
+  | mk x y => rw [crosses_mk]; simp
 
 lemma pcc_one_le_sum (n : ℕ) (β : ℝ) :
     (1 : ℝ) ≤ ∑ K ∈ clusterFamily (d := d) n,

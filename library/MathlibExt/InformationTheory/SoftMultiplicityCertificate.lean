@@ -285,7 +285,7 @@ theorem unique_columns (x : I → F) (s : I → ℕ) (R : F[X]) (Q : F[X][X]) :
   · intro h; let P := taylor R Q
     let B := ∑ j ∈ P.support, monomial j (P.coeff j /ₘ divisor x s j)
     have col j : B.coeff j = P.coeff j /ₘ divisor x s j := by
-      simp only [B, finsetSum_coeff, coeff_monomial, Finsupp.single_apply, sum_ite_eq']
+      simp only [B, finsetSum_coeff, coeff_monomial, Finsupp.single_apply, sum_ite_eq]
       split_ifs with hj
       · rfl
       · rw [notMem_support_iff.mp hj, zero_divByMonic]

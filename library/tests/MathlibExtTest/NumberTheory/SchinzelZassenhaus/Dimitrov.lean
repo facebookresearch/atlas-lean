@@ -46,7 +46,6 @@ example (a : ℤ) : graeffe (X - C a) = X - C (a ^ 2) := by
     rcases n with _ | n
     · simp [coeff_X, coeff_C, -eq_intCast]
     · simp [coeff_X, coeff_C, -eq_intCast]
-      omega
   have hO : contract 2 (X - C a).divX = 1 := by
     ext n
     rw [coeff_contract two_ne_zero, coeff_divX]

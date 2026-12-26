@@ -558,7 +558,9 @@ private theorem query_eq (φ : CNF) (i j : ℕ) (hi : i < (nodes φ).length)
     rintro ⟨a, b⟩ h
     obtain ⟨ha, hb, _⟩ := (edges_spec φ a b).1 h
     simp [unary, Nat.min_eq_left ha.le, Nat.min_eq_left hb.le]
-  rw [query, he]
+  rw [query]
+  dsimp only
+  rw [he]
   simp [unary, Nat.min_eq_left hi.le, Nat.min_eq_left hj.le, encodeP, Cslib.Complexity.Karp.encodeE]
 
 private noncomputable def conflict (φ : CNF) :=

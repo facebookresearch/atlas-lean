@@ -739,7 +739,7 @@ private theorem roth_bound (K B : ℕ) (hK : Real.log K ≤ (B : ℝ) ^ 2) :
           apply Real.exp_le_exp.mpr
           push_cast
           linarith
-      _ = Real.exp 1 ^ (4 * B) := Real.exp_nat_mul 1 _
+      _ = Real.exp 1 ^ (4 * B) := Real.exp_natCast_mul _ 1
       _ ≤ 3 ^ (4 * B) := pow_le_pow_left₀ (Real.exp_pos 1).le h3 _
   have key : (K : ℝ) ≤ 3 ^ (4 * B) * rothNumberNat K := by
     have hpos := Real.exp_pos (4 * √(Real.log K))

@@ -89,8 +89,8 @@ private lemma evenCard (a b : ℚ) (ir : Irreducible (f a b)) : 2 ∣ Nat.card (
   let c := Gal.restrict g ℂ (Complex.conjAe.restrictScalars ℚ)
   have nc : c ≠ 1 := by
     intro e; have count := Gal.card_complex_roots_eq_card_real_add_card_not_gal_inv g
-    change _ = _ + (Gal.galActionHom g ℂ c).support.card at count
-    rw [e, map_one, Equiv.Perm.support_one, Finset.card_empty, add_zero] at count
+    change _ = _ + (Gal.galActionHom g ℂ c).supportFinset.card at count
+    rw [e, map_one, Equiv.Perm.supportFinset_one, Finset.card_empty, add_zero] at count
     simp only [Set.toFinset_card] at count
     have hC : Fintype.card (g.rootSet ℂ) = 5 :=
       (card_rootSet_eq_natDegree ir.separable

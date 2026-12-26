@@ -13,6 +13,7 @@ import CSLibExt.Computability.Complexity.TimeHierarchy.BlockInterpreter
 import CSLibExt.Computability.Complexity.TimeHierarchy.Clock
 import CSLibExt.Computability.Machines.Turing.MultiTape.CodeCompleteness
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Deterministic time hierarchy

@@ -79,7 +79,8 @@ private theorem traceNorm_diagonal_classical {n : Type*} [Fintype n] (d : n → 
       (Matrix.PosSemidef.diagonal (d := fun i => ((‖d i‖ : ℝ) : ℂ))
         (fun i => RCLike.ofReal_nonneg (K := ℂ) (x := ‖d i‖).mpr
           (norm_nonneg (d i))))
-  have hsqrt := open MatrixOrder in CFC.sqrt_mul_self _ hpos
+  have hsqrt := open scoped ComplexOrder MatrixOrder in
+    CFC.sqrt_mul_self (Matrix.diagonal fun i => ((‖d i‖ : ℝ) : ℂ)) hpos
   unfold Matrix.traceNorm
   rw [hmul, hsqrt, Matrix.trace_diagonal, ← Complex.ofReal_sum]
   exact RCLike.ofReal_re _

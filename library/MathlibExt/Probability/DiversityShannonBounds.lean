@@ -131,7 +131,7 @@ private lemma prime_tuple_prod_injective (m : ℕ) :
       · subst hji
         simp
       · have hne : p j ≠ p i := fun h => hji (hp_inj h)
-        simp [hji, hne]
+        simp [hji, Ne.symm hne]
     simp_rw [hterm]
     simp
   have hmul : c₁ i * p i = c₂ i * p i := by

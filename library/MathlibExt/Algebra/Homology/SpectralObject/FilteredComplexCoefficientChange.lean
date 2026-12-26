@@ -61,9 +61,9 @@ def intervalQuotientFunctorMapIso (F : ι ⥤ C) :
         F.map (ComposableArrows.app' φ 0) ≫ F.map T.hom :=
       (F.map_comp _ _).symm.trans
         ((F.congr_map (ComposableArrows.naturality' φ 0 1)).trans (F.map_comp _ _))
-    exact (preserves_cokernel_iso_comp_cokernel_map
-      (G := U) (f := F.map S.hom) (g := F.map T.hom)
-      (F.map (ComposableArrows.app' φ 0)) (F.map (ComposableArrows.app' φ 1)) h).symm)
+    exact (preservesCokernelIso_comp_cokernelMap
+      (G := U) (f := F.map T.hom) (g := F.map S.hom)
+      (F.map (ComposableArrows.app' φ 1)) (F.map (ComposableArrows.app' φ 0)) h.symm).symm)
 
 /-- The coefficient-change isomorphism of an interval quotient sends U of the original
 quotient projection to the quotient projection of the mapped interval arrow. -/
@@ -93,9 +93,9 @@ theorem intervalQuotientFunctorMapIso_naturality {F G : ι ⥤ C} (η : F ⟶ G)
         (intervalQuotientFunctorMapIso U G).hom.app S =
       (intervalQuotientFunctorMapIso U F).hom.app S ≫
         (intervalQuotientNatTrans (Functor.whiskerRight η U)).app S := by
-  exact (preserves_cokernel_iso_comp_cokernel_map
-    (G := U) (f := F.map S.hom) (g := G.map S.hom)
-    (η.app (S.obj' 0)) (η.app (S.obj' 1)) (η.naturality S.hom)).symm
+  exact (preservesCokernelIso_comp_cokernelMap
+    (G := U) (f := G.map S.hom) (g := F.map S.hom)
+    (η.app (S.obj' 1)) (η.app (S.obj' 0)) (η.naturality S.hom).symm).symm
 
 /-- A natural transformation γ of coefficient functors commutes with the interval
 cokernel comparisons. On the original quotient it is γ at that quotient object; on
@@ -113,7 +113,8 @@ theorem intervalQuotientFunctorMapIso_naturality_coefficient
   let eV : V.obj (cokernel f) ≅ cokernel (V.map f) := PreservesCokernel.iso V f
   let qγ : cokernel (U.map f) ⟶ cokernel (V.map f) :=
     cokernel.map (U.map f) (V.map f)
-      (γ.app (F.obj (S.obj' 0))) (γ.app (F.obj (S.obj' 1 (Nat.le_refl 1)))) (γ.naturality f)
+      (γ.app (F.obj (S.obj' 0))) (γ.app (F.obj (S.obj' 1 (Nat.le_refl 1))))
+      (γ.naturality f).symm
   let pU : U.obj (F.obj (S.obj' 1 (Nat.le_refl 1))) ⟶ U.obj (cokernel f) := U.map (cokernel.π f)
   let pV : V.obj (F.obj (S.obj' 1 (Nat.le_refl 1))) ⟶ V.obj (cokernel f) := V.map (cokernel.π f)
   have hpU : pU ≫ eU.hom = cokernel.π (U.map f) := PreservesCokernel.π_iso_hom U f
@@ -159,11 +160,11 @@ def intervalQuotientSequenceMapFunctorIso (F : ι ⥤ C) (S : ComposableArrows �
     have hUw : U.map f ≫ U.map g = 𝟙 (U.obj (F.obj (S.obj' 0))) ≫ U.map h := by
       rw [← U.map_comp, w, Category.id_comp]
     change (PreservesCokernel.iso U f).hom ≫
-        cokernel.map (U.map f) (U.map h) (𝟙 (U.obj (F.obj (S.obj' 0)))) (U.map g) hUw =
-      U.map (cokernel.map f h (𝟙 (F.obj (S.obj' 0))) g hw) ≫
+        cokernel.map (U.map f) (U.map h) (𝟙 (U.obj (F.obj (S.obj' 0)))) (U.map g) hUw.symm =
+      U.map (cokernel.map f h (𝟙 (F.obj (S.obj' 0))) g hw.symm) ≫
         (PreservesCokernel.iso U h).hom
     simpa only [U.map_id] using
-      (preserves_cokernel_iso_comp_cokernel_map (G := U) (f := f) h (𝟙 _) g hw)
+      (preservesCokernelIso_comp_cokernelMap (G := U) (f := h) f g (𝟙 _) hw.symm)
   · let f := F.map (S.map' 0 1)
     let g := F.map (S.map' 1 2)
     let h := F.map (S.map' 0 2)
@@ -174,11 +175,11 @@ def intervalQuotientSequenceMapFunctorIso (F : ι ⥤ C) (S : ComposableArrows �
     have hUw : U.map h ≫ 𝟙 (U.obj (F.obj (S.obj' 2))) = U.map f ≫ U.map g := by
       rw [← U.map_comp, w, Category.comp_id]
     change (PreservesCokernel.iso U h).hom ≫
-        cokernel.map (U.map h) (U.map g) (U.map f) (𝟙 (U.obj (F.obj (S.obj' 2)))) hUw =
-      U.map (cokernel.map h g f (𝟙 (F.obj (S.obj' 2))) hw) ≫
+        cokernel.map (U.map h) (U.map g) (U.map f) (𝟙 (U.obj (F.obj (S.obj' 2)))) hUw.symm =
+      U.map (cokernel.map h g f (𝟙 (F.obj (S.obj' 2))) hw.symm) ≫
         (PreservesCokernel.iso U g).hom
     simpa only [U.map_id] using
-      (preserves_cokernel_iso_comp_cokernel_map (G := U) (f := h) g f (𝟙 _) hw)
+      (preservesCokernelIso_comp_cokernelMap (G := U) (f := g) h (𝟙 _) f hw.symm)
 
 end Quotients
 

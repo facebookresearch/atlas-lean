@@ -988,7 +988,7 @@ theorem finrank_ker_transpose_mulVecLin_eq [Fintype ι] [Fintype ρ]
   classical
   refine ⟨?_, fun w => ?_, fun w hw k G q x => ?_⟩
   · have hrn := LinearMap.finrank_range_add_finrank_ker Sᵀ.mulVecLin
-    rw [Module.finrank_fintype_fun_eq_card, ← Matrix.rank, Matrix.rank_transpose] at hrn
+    rw [Module.finrank_fintype_fun_eq_card, Matrix.finrank_range_mulVecLin, Matrix.rank_transpose] at hrn
     omega
   · rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVec_transpose]
   · rw [fluxField, Matrix.dotProduct_mulVec, hw, zero_dotProduct]

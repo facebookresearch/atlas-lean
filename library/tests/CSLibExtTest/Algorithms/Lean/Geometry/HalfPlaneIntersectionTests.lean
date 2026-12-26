@@ -64,7 +64,7 @@ private theorem mem_recession {vs : List (ℝ × ℝ)} {v : ℝ × ℝ} :
         rfl
   · rintro ⟨c, hc, rfl⟩
     refine Submodule.sum_mem _ fun i _ => ?_
-    exact Submodule.smul_mem _ (⟨c i, hc i⟩ : {r : ℝ // 0 ≤ r})
+    exact Submodule.smul_mem _ (⟨c i, hc i⟩ : Nonneg ℝ)
       (PointedCone.subset_hull (List.get_mem vs i))
 
 private def axis : Vector ClosedHalfPlane 2 := #v[west, eastOf 0]

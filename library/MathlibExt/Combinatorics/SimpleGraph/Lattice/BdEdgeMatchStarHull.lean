@@ -40,7 +40,7 @@ namespace Lattice
 theorem pbs_bdEdge_compl (S : Set (Site 2)) (e : Sym2 (Site 2)) :
     bdEdge S e ↔ bdEdge Sᶜ e := by
   induction e using Sym2.inductionOn with
-  | hf x y => rw [bdEdge_mk, bdEdge_mk]; simp only [Set.mem_compl_iff]; tauto
+  | mk x y => rw [bdEdge_mk, bdEdge_mk]; simp only [Set.mem_compl_iff]; tauto
 
 theorem pbs_bdEdge_congr {S T : Set (Site 2)} (h : S = T) (e : Sym2 (Site 2)) :
     bdEdge S e ↔ bdEdge T e := by rw [h]

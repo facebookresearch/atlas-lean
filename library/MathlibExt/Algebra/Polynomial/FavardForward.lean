@@ -154,7 +154,7 @@ private theorem favard_p_one (p : ℕ → Polynomial R)
         rw [hdeg 1]
         omega
       have hX : (X : Polynomial R).coeff N = 0 := by
-        rw [coeff_X, ite_eq_right (Ne.symm hne)]
+        rw [coeff_X, ite_eq_right hne]
       rw [h1, hX, sub_zero]
   have h0 : (p 1 - X).natDegree = 0 := Nat.le_zero.mp hle
   refine ⟨(p 1 - X).coeff 0, ?_⟩

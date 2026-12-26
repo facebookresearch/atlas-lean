@@ -21,6 +21,7 @@ import Mathlib.NumberTheory.Padics.RingHoms
 import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
 import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
 import Mathlib.Topology.Algebra.Module.Cardinality
+import Mathlib.RingTheory.MvPolynomial.Tower
 
 /-!
 # Cassels' embedding theorem

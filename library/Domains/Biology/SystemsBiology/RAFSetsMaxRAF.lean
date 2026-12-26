@@ -12,6 +12,7 @@ public import Mathlib.Data.Finset.Union
 public import Mathlib.Order.Minimal
 public import MathlibExt.Order.FixedPoints.Finset
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Order.Iterate
 
 /-!
 # RAF sets and the maxRAF algorithm
@@ -211,7 +212,7 @@ every earlier round.
 
 Sources: Hordijk, Smith & Steel (2015), doi:10.1186/s13015-015-0042-8. -/
 theorem antitone_prune_iterate : Antitone (fun n : ℕ => Q.prune^[n] Finset.univ) :=
-  Q.prune_mono.antitone_iterate_of_map_le (Finset.subset_univ _)
+  Monotone.antitone_iterate_of_map_le (f := Q.prune) Q.prune_mono (Finset.subset_univ _)
 
 /-- For finite molecule and reaction types with decidable molecule equality and `n ≥ |R|`, the
 `n`-th pruning iterate from all reactions equals `maxRAF`. Thus even when there is no RAF at most

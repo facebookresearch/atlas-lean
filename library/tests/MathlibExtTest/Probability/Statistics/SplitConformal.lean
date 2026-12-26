@@ -155,7 +155,6 @@ info: 'MathlibExt.Probability.Statistics.SplitConformal.orderStatistic_eq_top_if
 
 /--
 info: 'MathlibExt.Probability.Statistics.SplitConformal.coordinatePermAction_smul_apply' depends on axioms: [propext,
- Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in

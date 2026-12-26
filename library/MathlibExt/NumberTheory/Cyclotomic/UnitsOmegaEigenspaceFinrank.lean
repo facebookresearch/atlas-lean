@@ -741,7 +741,7 @@ private theorem trace_vMap (hdiv : p ∣ torsionOrder K) (σ : K ≃ₐ[ℚ] K) 
     rw [hvw, map_add, map_sum, Finsupp.add_apply, Finsupp.coe_finsetSum, Finset.sum_apply]
     simp only [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply,
       Option.some.injEq, reduceCtorEq, smul_eq_mul, mul_ite, mul_one, mul_zero, ite_false,
-      zero_add, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+      zero_add, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     rw [hrepr]
   rw [LinearMap.trace_eq_matrix_trace (ZMod p) b, LinearMap.trace_eq_matrix_trace ℤ
     (basisModTorsion K)]

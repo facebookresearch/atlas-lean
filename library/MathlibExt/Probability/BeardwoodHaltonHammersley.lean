@@ -245,7 +245,7 @@ private lemma measurableSet_unitSquare : MeasurableSet unitSquare := by
 
 private lemma volume_unitSquare : volume unitSquare = 1 := by
   let b := EuclideanSpace.basisFun (Fin 2) ℝ
-  have he : unitSquare = parallelepiped b.toBasis := by
+  have he : unitSquare = parallelepiped ℝ b.toBasis := by
     rw [parallelepiped_basis_eq]
     ext x
     simp [unitSquare, b, OrthonormalBasis.coe_toBasis_repr_apply]

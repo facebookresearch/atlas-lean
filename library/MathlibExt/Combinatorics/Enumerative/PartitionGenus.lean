@@ -263,7 +263,7 @@ private theorem rotate_induction [NeZero n] {P : Fin n → Prop} (h0 : P 0)
 private theorem face_orbit [NeZero n] {τ : Perm (Fin n)} (hτ : IsIncreasingCyclePerm τ)
     (c : Fin n → Bool) (hc : Function.Surjective c) (hclass : ∀ x y, τ.SameCycle x y ↔ c x = c y) :
     let φ := finRotate n * τ⁻¹
-    φ.IsCycle ∧ ∀ x ∈ φ.support, c (φ x) = !c x := by
+    φ.IsCycle ∧ ∀ x ∈ φ.supportFinset, c (φ x) = !c x := by
   let σ := finRotate n
   let φ := σ * τ⁻¹
   have hφ (i) : φ (τ i) = σ i := by simp [φ]
@@ -322,7 +322,7 @@ private theorem face_orbit [NeZero n] {τ : Perm (Fin n)} (hτ : IsIncreasingCyc
     intro he
     exact hi ((congrArg c ((hφ i).symm.trans he)).trans (hcolor i))
   refine ⟨⟨τ i, hmove, fun {y} hy => (moved _ hmove).1.symm.trans (moved _ hy).1⟩, ?_⟩
-  exact fun x hx => (moved x (Perm.mem_support.mp hx)).2
+  exact fun x hx => (moved x (Perm.mem_supportFinset_iff.mp hx)).2
 
 end twoBlock_oneFace_and_genus
 
@@ -352,26 +352,26 @@ theorem twoBlock_oneFace_and_genus {n : ℕ} (τ : Perm (Fin n))
   let φ := finRotate n * τ⁻¹
   obtain ⟨hcycle, hflip⟩ := face_orbit hτ c hc hclass
   change φ.IsCycle at hcycle
-  change ∀ x ∈ φ.support, c (φ x) = !c x at hflip
+  change ∀ x ∈ φ.supportFinset, c (φ x) = !c x at hflip
   have hone : φ.cycleType.card = 1 := Perm.card_cycleType_eq_one.mpr hcycle
   refine ⟨hone, ?_⟩
   let B := fun x => c x = c x₀
-  have hequal : #(φ.support.filter B) = #(φ.support.filter fun x => ¬ B x) := by
+  have hequal : #(φ.supportFinset.filter B) = #(φ.supportFinset.filter fun x => ¬ B x) := by
     apply card_bijective φ φ.bijective
     intro x
-    simp only [mem_filter, Perm.apply_mem_support]
+    simp only [mem_filter, Perm.apply_mem_supportFinset]
     refine and_congr_right fun hx => ?_
     simp [B, hflip x hx]
-  have hdouble := card_filter_add_card_filter_not (s := φ.support) B
+  have hdouble := card_filter_add_card_filter_not (s := φ.supportFinset) B
   rw [← hequal] at hdouble
   have hblock := card_filter_add_card_filter_not (s := univ.filter B) (fun x => φ x ≠ x)
-  have hmoved : (univ.filter B).filter (fun x => φ x ≠ x) = φ.support.filter B := by
+  have hmoved : (univ.filter B).filter (fun x => φ x ≠ x) = φ.supportFinset.filter B := by
     ext x
     simp [and_comm]
   rw [hmoved] at hblock
   simp only [filter_filter, not_not] at hblock
   have hpos := hcycle.nonempty_support.card_pos
-  have hle : #φ.support ≤ n := by simpa using card_le_univ φ.support
+  have hle : #φ.supportFinset ≤ n := by simpa using card_le_univ φ.supportFinset
   change setPartitionGenus τ + 1 + #{x | τ.SameCycle x₀ x ∧ φ x = x} =
     #{x | τ.SameCycle x₀ x}
   have hB (x) : τ.SameCycle x₀ x ↔ B x := (hclass _ _).trans eq_comm
@@ -796,18 +796,18 @@ private theorem card_sameCycle_mem_parts (τ : Perm (Fin n)) (x : Fin n) :
       ext y
       simp only [mem_filter, mem_univ, true_and, mem_singleton]
       exact ⟨fun h => (h.eq_of_left hx).symm, fun h => h ▸ Perm.SameCycle.refl τ x⟩
-    have hlt : #τ.support < Fintype.card (Fin n) :=
-      card_lt_univ_of_notMem (Perm.notMem_support.mpr hx)
+    have hlt : #τ.supportFinset < Fintype.card (Fin n) :=
+      card_lt_univ_of_notMem (Perm.notMem_supportFinset_iff.mpr hx)
     rw [he, card_singleton, Multiset.mem_replicate]
     exact ⟨by omega, rfl⟩
   · left
-    have hs : x ∈ τ.support := Perm.mem_support.mpr hx
-    have he : ({y | τ.SameCycle x y} : Finset (Fin n)) = (τ.cycleOf x).support := by
+    have hs : x ∈ τ.supportFinset := Perm.mem_supportFinset_iff.mpr hx
+    have he : ({y | τ.SameCycle x y} : Finset (Fin n)) = (τ.cycleOf x).supportFinset := by
       ext y
-      rw [Perm.mem_support_cycleOf_iff]
+      rw [Perm.mem_supportFinset_cycleOf_iff]
       simp [hs]
     rw [he, Perm.cycleType_def]
-    exact Multiset.mem_map_of_mem (card ∘ Perm.support)
+    exact Multiset.mem_map_of_mem (card ∘ Perm.supportFinset)
       (Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr hs)
 
 private theorem parts_eq_of_blocks {τ : Perm (Fin n)} {A : Finset (Fin n)}

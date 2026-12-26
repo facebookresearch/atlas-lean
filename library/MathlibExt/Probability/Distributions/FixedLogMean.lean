@@ -408,7 +408,7 @@ theorem covariance_rank (hq : 0 < q) {a : ℝ} (ha : a ≠ 0) :
   have h := (covBlock q a : Matrix (Fin q) (Fin q) ℝ).mulVecLin.finrank_range_add_finrank_ker
   rw [covariance_kernel hq ha, finrank_span_singleton h1, Module.finrank_fintype_fun_eq_card,
     Fintype.card_fin] at h
-  change Module.finrank ℝ (LinearMap.range (covBlock q a).mulVecLin) = q - 1
+  rw [← Matrix.finrank_range_mulVecLin (covBlock q a : Matrix (Fin q) (Fin q) ℝ)]
   omega
 
 /-- The zero-scale extension is Dirac at the constant vector, for every specified mean.

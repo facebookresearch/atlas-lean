@@ -95,9 +95,9 @@ private theorem rank_net : net.rank = 1 := by
     simpa only [Matrix.row_transpose] using presentation.1
   have hB : link.rank = 1 := by
     simpa only [Matrix.rank_transpose, Fintype.card_fin] using ht.rank_matrix
-  change Module.finrank ℝ (LinearMap.range net.mulVecLin) = 1
+  rw [← Matrix.finrank_range_mulVecLin]
   rw [← presentation.2.1, ← Matrix.range_mulVecLin]
-  exact hB
+  exact (Matrix.finrank_range_mulVecLin link).trans hB
 
 example : ∃ NR : Matrix (Fin 1) (Fin 2) ℝ,
     NR = !![1, -1] ∧ NR.rank = 1 ∧ net = link * NR := by

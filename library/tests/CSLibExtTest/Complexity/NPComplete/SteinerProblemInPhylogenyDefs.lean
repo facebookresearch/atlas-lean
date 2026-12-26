@@ -39,7 +39,7 @@ private theorem single_feasible : SteinerProblemInPhylogenyFeasible single := by
     | cons h _ => exact SimpleGraph.hypercubeGraph_zero_not_adj _ _ h
   · have : (⊤ : (SimpleGraph.hypercubeGraph 0).Subgraph).edgeSet = ∅ := by
       ext e; induction e using Sym2.ind with
-      | h x y => simp
+      | mk x y => simp
     simp [this]
 
 /-- A tree containing two different vertices has an edge, so the bound `0` fails. -/

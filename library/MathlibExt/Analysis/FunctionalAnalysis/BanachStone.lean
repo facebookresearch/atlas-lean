@@ -134,8 +134,8 @@ private lemma exists_continuousMap_of_unital_abs
     have hkzero := Set.mem_iInter.mp (hφ_mem y) ⟨k, hk⟩
     change k (φ y) = 0 at hkzero
     dsimp [k] at hkzero
-    simp only [mul_one] at hkzero
-    linarith
+    simp only [sub_apply, smul_apply, one_apply, smul_eq_mul, mul_one] at hkzero
+    exact (sub_eq_zero.mp hkzero).symm
   have hcontinuous : Continuous φ := by
     rw [continuous_iff_isClosed]
     intro s hs

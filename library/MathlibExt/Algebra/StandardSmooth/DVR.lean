@@ -154,7 +154,7 @@ theorem isDiscreteValuationRing_localization_atPrime
     IsPrincipalIdealRing.of_surjective (e.symm : Polynomial k →+* P) e.symm.surjective
   have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing P A
   let q : Ideal P := p.under P
-  have hqprime : q.IsPrime := Ideal.comap_isPrime (algebraMap P A) p
+  have hqprime : q.IsPrime := Ideal.comap_isPrime p (algebraMap P A)
   have hq0 : q ≠ ⊥ := by
     intro hq
     have hker : RingHom.ker (algebraMap P (A ⧸ p)) = ⊥ := by

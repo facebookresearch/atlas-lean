@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.SimplicialEnrichment
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.SimplicialEnrichment
 
 /-!
 # Actual marked-valued enriched diagrams and whole natural maps
@@ -18,6 +20,8 @@ action, in every simplicial degree, rather than only the ordinary
 zero-simplex naturality square. Composition retains the original marked
 component maps. Object and scalar universes are independent.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u v w

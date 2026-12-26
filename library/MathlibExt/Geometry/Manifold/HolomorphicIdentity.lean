@@ -14,6 +14,7 @@ import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Geometry.Manifold.VectorField.Pullback
 import Mathlib.Order.CompletePartialOrder
+import Mathlib.Analysis.Analytic.Uniqueness
 
 @[expose] public section
 

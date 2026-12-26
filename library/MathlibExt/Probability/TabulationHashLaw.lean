@@ -154,7 +154,9 @@ private theorem ker_card (k : J → P → A) : Nat.card (incidence k).mulVecLin.
   have hr := L.finrank_range_add_finrank_ker
   rw [Module.finrank_pi] at hr
   have hd : Module.finrank F L.ker = Fintype.card (P × A) - (incidence k).rank := by
-    change Module.finrank F L.ker = Fintype.card (P × A) - Module.finrank F L.range; omega
+    rw [← Matrix.finrank_range_mulVecLin (incidence k)]
+    change Module.finrank F L.ker = Fintype.card (P × A) - Module.finrank F L.range
+    omega
   rw [Module.natCard_eq_pow_finrank (K := F), hd, Nat.card_eq_fintype_card, ZMod.card]
 
 open scoped Classical in
@@ -176,7 +178,8 @@ public theorem joint (k : J → P → A) (t : J → F) :
   classical
   intro r n fits C
   refine ⟨?_, ?_⟩
-  · rw [Module.natCard_eq_pow_finrank (K := F), Nat.card_eq_fintype_card, ZMod.card]; rfl
+  · rw [Module.natCard_eq_pow_finrank (K := F), Nat.card_eq_fintype_card, ZMod.card,
+      Matrix.finrank_range_mulVecLin] <;> rfl
   have hc : C = if fits then 2 ^ (n - r) else 0 := by
     by_cases h : fits
     · obtain ⟨s, hs⟩ := (compatibility k t).mpr h

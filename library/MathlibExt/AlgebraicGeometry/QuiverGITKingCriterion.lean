@@ -414,7 +414,7 @@ private lemma wong_escape {D : Type} [Fintype D] [Nonempty D] (hn : Nonshrinking
   have hn' := blowup_nonshrinking B hn ((LinearMap.secondWongLimit A.mulVecLin
     ((Matrix.kroneckerBlowup B D).map (Matrix.mulVecBilin k k))).comap A.mulVecLin)
   have hker := A.mulVecLin.finrank_range_add_finrank_ker
-  change A.rank + _ = _ at hker
+  rw [Matrix.finrank_range_mulVecLin] at hker
   rw [Module.finrank_fintype_fun_eq_card] at hker
   omega
 

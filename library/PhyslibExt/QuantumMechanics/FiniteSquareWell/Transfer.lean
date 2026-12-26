@@ -165,8 +165,7 @@ public theorem affine_transfer {s : Set ℝ} (hs : IsOpen s) (hc : IsPreconnecte
 
 private theorem constant_tail {t : ℝ} {c : ℂ}
     (h : MemLp (fun _ : ℝ => c) 2 (volume.restrict (Ioi t))) : c = 0 := by
-  simpa [memLp_const_iff (by norm_num : (2 : ENNReal) ≠ 0) (by norm_num : (2 : ENNReal) ≠ ⊤)]
-    using h
+  simpa [memLp_const_iff (by norm_num : (2 : ENNReal) ≠ ⊤)] using h
 
 /-- Exponential decay away from a finite interface is square-integrable on the right half-line.
 

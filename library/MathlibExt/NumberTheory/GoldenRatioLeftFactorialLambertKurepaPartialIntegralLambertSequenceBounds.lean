@@ -149,7 +149,7 @@ private lemma exp_rat_le (p : ℕ) (x : ℝ) (q : ℕ) (E : ℝ) (hE0 : 0 ≤ E)
     rw [← Real.exp_nat_mul, hx]
   have h2 : Real.exp (p : ℝ) = (Real.exp 1) ^ p := by
     rw [show (p : ℝ) = ((p : ℕ) : ℝ) * 1 by ring]
-    exact Real.exp_nat_mul 1 p
+    exact Real.exp_natCast_mul p 1
   have hlt : (Real.exp x) ^ q < (2.7182818286 : ℝ) ^ p := by
     rw [h1, h2]
     exact pow_lt_pow_left₀ Real.exp_one_lt_d9 (Real.exp_pos 1).le hp

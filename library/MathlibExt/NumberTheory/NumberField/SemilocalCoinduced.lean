@@ -544,16 +544,20 @@ theorem smul_asIdeal_eq_map (σ : K ≃ₐ[E] K) (w : HeightOneSpectrum (𝓞 K)
       : 𝓞 K →+* 𝓞 K) w.asIdeal := by
   rw [Ideal.map_comap_of_equiv]
   ext x
-  rw [mem_smul_asIdeal_iff, Ideal.mem_comap, MulSemiringAction.toRingEquiv_apply_symm_apply]
+  rw [mem_smul_asIdeal_iff, Ideal.mem_comap]
+  change σ⁻¹ • x ∈ w.asIdeal ↔
+    (MulSemiringAction.toRingEquiv (K ≃ₐ[E] K) (𝓞 K) σ).symm x ∈ w.asIdeal
+  rw [MulSemiringAction.toRingEquiv_apply_symm_apply]
 
 /-- `σ • x` lies in the `n`-th power of the prime of `σ • w` if and only if `x` lies in the `n`-th
 power of the prime of `w`. -/
 theorem smul_mem_smul_asIdeal_pow_iff (σ : K ≃ₐ[E] K) (w : HeightOneSpectrum (𝓞 K)) (x : 𝓞 K) (n
   : ℕ) :
     σ • x ∈ (σ • w).asIdeal ^ n ↔ x ∈ w.asIdeal ^ n := by
-  rw [smul_asIdeal_eq_map, ← Ideal.map_pow, Ideal.map_comap_of_equiv, Ideal.mem_comap,
-    MulSemiringAction.toRingEquiv_apply_symm_apply,
-    inv_smul_smul]
+  rw [smul_asIdeal_eq_map, ← Ideal.map_pow, Ideal.map_comap_of_equiv, Ideal.mem_comap]
+  change (MulSemiringAction.toRingEquiv (K ≃ₐ[E] K) (𝓞 K) σ).symm (σ • x) ∈
+    w.asIdeal ^ n ↔ x ∈ w.asIdeal ^ n
+  rw [MulSemiringAction.toRingEquiv_apply_symm_apply, inv_smul_smul]
 
 variable [NumberField K]
 
@@ -563,7 +567,10 @@ theorem intValuation_smul_apply (σ : K ≃ₐ[E] K) (w : HeightOneSpectrum (�
     (σ • w).intValuation (σ • r) = w.intValuation r := by
   rcases eq_or_ne r 0 with rfl | hr
   · rw [smul_zero, Valuation.map_zero, Valuation.map_zero]
-  · have hσr : σ • r ≠ 0 := fun h0 => hr (by rw [← inv_smul_smul σ r, h0, smul_zero])
+  · have hσr : σ • r ≠ 0 := fun h0 => hr (calc
+      r = σ⁻¹ • (σ • r) := (inv_smul_smul σ r).symm
+      _ = σ⁻¹ • 0 := congrArg (σ⁻¹ • ·) h0
+      _ = 0 := smul_zero _)
     apply le_antisymm
     · obtain ⟨n, hn⟩ : ∃ n : ℕ, w.intValuation r = WithZero.exp (-(n : ℤ)) := ⟨_,
       w.intValuation_if_neg hr⟩
@@ -1333,7 +1340,7 @@ private theorem eval_add (f₁ f₂ : Coind M x₀ H) (x : G) :
 
 private theorem eval_mul_left (f : Coind M x₀ H) (d : H) (x : G) :
     eval f ((d : G) * x) = d • eval f x :=
-  congrArg Additive.toMul ((Representation.mem_coindV _ _ _).1 f.2 d x)
+  congrArg Additive.toMul ((Representation.mem_coindV).1 f.2 d x)
 
 variable [MulAction G X] (T : ∀ (g : G) {x y : X}, g • x = y → M x ≃* M y)
   (hone : ∀ {x : X} (h : (1 : G) • x = x) (u : M x), T 1 h u = u)
@@ -1397,7 +1404,7 @@ include hmul hact hstab in
 private theorem bwdFun_mem (u : Π y : {y // P y}, M y.1) :
     bwdFun T horbit u ∈
       Representation.coindV H.subtype (Rep.ofMulDistribMulAction H (M x₀)).ρ := by
-  refine (Representation.mem_coindV _ _ _).2 fun d x => ?_
+  refine (Representation.mem_coindV).2 fun d x => ?_
   apply Additive.toMul.injective
   change Additive.toMul (bwdFun T horbit u ((d : G) * x)) = d • Additive.toMul (bwdFun T horbit u x)
   have hidx : (⟨((d : G) * x)⁻¹ • x₀, mem_of_orbit horbit ((d : G) * x)⁻¹⟩ : {y // P y}) =

@@ -29,6 +29,7 @@ module
 
 public import MathlibExt.NumberTheory.Cyclotomic.UnitsModPowersEigenspace
 import Mathlib.NumberTheory.NumberField.Cyclotomic.Galois
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 
 /-!
 # The `ω²` component of the cyclotomic unit `1 + ζ_p`

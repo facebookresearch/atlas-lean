@@ -71,7 +71,11 @@ private theorem solution_eq_exp_mulVec {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ
   have heq := isOpen_Ioi.is_const_of_deriv_eq_zero isPreconnected_Ioi
     (fun s hs => (hy s hs).differentiableAt.differentiableWithinAt)
     (fun s hs => (hy s hs).deriv) ht ha
-  simpa [y, L, Matrix.exp_to_clm, NormedSpace.exp_zero] using heq
+  change (NormedSpace.exp ((t - t) • LinearMap.toContinuousLinearMap A.toLin')) (x t) =
+    (NormedSpace.exp ((t - a) • LinearMap.toContinuousLinearMap A.toLin')) (x a) at heq
+  rw [Matrix.exp_to_clm, Matrix.exp_to_clm, sub_self, zero_smul, NormedSpace.exp_zero,
+    Matrix.one_mulVec] at heq
+  exact heq
 
 set_option linter.dupNamespace false in
 /-- **Asymptotic stability of linear ODEs with eigenvalues in the open left half-plane.** Let

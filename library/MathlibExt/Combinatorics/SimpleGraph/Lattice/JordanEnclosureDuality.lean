@@ -132,7 +132,7 @@ theorem jed_primalGraph_le (E : Set (Sym2 (Site 2))) : jed_primalGraph E ≤ hyp
 theorem jed_primalGraph_edgeSet_subset (E : Set (Sym2 (Site 2))) :
     (jed_primalGraph E).edgeSet ⊆ E := by
   intro e he; induction e with
-  | h u w => rw [SimpleGraph.mem_edgeSet] at he; exact he.2
+  | mk u w => rw [SimpleGraph.mem_edgeSet] at he; exact he.2
 
 /-- The graph of a set of lattice edges is locally finite. -/
 noncomputable instance jed_primalGraph_locallyFinite (E : Set (Sym2 (Site 2))) :

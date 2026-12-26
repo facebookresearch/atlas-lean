@@ -1562,10 +1562,12 @@ private lemma ksPderiv_bind_add_C
         _ = f (pderiv i (p + q)) := by rw [(pderiv i).map_add]
   | mul_X p j hp =>
       have hXderiv : pderiv i (f (X j)) = f (pderiv i (X j)) := by
-        by_cases hij : i = j
+        have hX : f (X j) = X j + C (a j) := bind₁_X_right _ j
+        rw [hX, (pderiv i).map_add, pderiv_C, add_zero]
+        by_cases hij : j = i
         · subst j
-          simp [f]
-        · simp [f, pderiv_X, hij]
+          rw [pderiv_X_self, map_one]
+        · rw [pderiv_X_of_ne hij, map_zero]
       calc
         pderiv i (f (p * X j)) = pderiv i (f p * f (X j)) :=
           congrArg (pderiv i) (f.map_mul p (X j))

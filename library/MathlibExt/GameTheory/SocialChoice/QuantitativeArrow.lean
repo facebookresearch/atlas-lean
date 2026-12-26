@@ -13,6 +13,7 @@ public import MathlibExt.GameTheory.SocialChoice.QuantitativeArrow.Bridge
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Quantitative Arrow stability

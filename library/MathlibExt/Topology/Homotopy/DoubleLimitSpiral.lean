@@ -271,7 +271,7 @@ public theorem shift_rim (t : ℝ) (b : Bool) (c : Circle) : shift t (rim b c) =
 public theorem shift_continuous : Continuous fun p : ℝ × locus ↦ shift p.1 p.2 := continuous_motion
 
 public theorem shift_homotopic (t : ℝ) : (ContinuousMap.id locus).Homotopic
-    (shift t : C(locus, locus)) := by
+    (shift t).toContinuousMap := by
   let k : C(I × locus, ℝ × locus) := ⟨fun p ↦ ((p.1 : ℝ) * t, p.2), by fun_prop⟩
   let F : C(ℝ × locus, locus) := ⟨_, shift_continuous⟩
   refine ⟨{ toContinuousMap := F.comp k

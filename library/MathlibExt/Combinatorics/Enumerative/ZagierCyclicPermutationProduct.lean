@@ -2349,6 +2349,7 @@ private theorem zagSliceMarked_eq_residual {n : ℕ}
       {i, zagBlockMiddle i j l hij hjl, zagCycleMinPos e' π' ε} := by
   dsimp only
   rw [zagSliceMarked]
+  dsimp only
   have happ := zagSlice_residual_apply e π ε hε hres
   have hsame : (zagSliceVertical e π ε hε).SameCycle
       (π ε) ε := by

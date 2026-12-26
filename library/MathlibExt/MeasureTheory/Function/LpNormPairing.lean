@@ -78,7 +78,8 @@ private theorem normalized_pairing {g : X → 𝕜} (hg : MemLp g p μ) (hp : p 
       calc
         eLpNorm h q μ ≤ eLpNorm (fun x ↦ ‖g x‖ ^ (p.toReal - 1)) q μ := eLpNorm_mono_real hm hbound
         _ = 1 := by rw [eLpNorm_norm_rpow g hgm hd, hexp, hG, ENNReal.one_rpow]
-  refine ⟨h, hunit.trans_lt (by simp), ?_, ?_⟩
+  refine ⟨h, (memLp_iff_eLpNorm_of_ne_zero (HolderConjugate.ne_zero q p)).mpr
+    (hunit.trans_lt (by simp)), ?_, ?_⟩
   · simpa [lpNorm] using ENNReal.toReal_mono (by simp : (1 : ℝ≥0∞) ≠ ∞) hunit
   · have hprod (x : X) : g x * h x = ((‖g x‖ ^ p.toReal : ℝ) : 𝕜) := by
       by_cases hx : g x = 0

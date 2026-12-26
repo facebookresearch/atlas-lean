@@ -188,7 +188,7 @@ theorem toSingleColumnUpNat_fromSingleColumnUpNat
     have hEiso : E.hom ≫ E.inv = 𝟙 _ := Iso.hom_inv_id E
     have hEcomp0 := congrArg (fun φ => φ.f n) hEiso
     have hEf : E.hom.f n ≫ E.inv.f n = 𝟙 _ := by
-      simpa using hEcomp0
+      simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using hEcomp0
     rw [HomologicalComplex.comp_f, HomologicalComplex.id_f, Category.comp_id,
       ιTotal_comp_toSingleColumnUpNat_assoc, hfrom, ← Category.assoc, hEf, Category.id_comp]
   · have hZ : Limits.IsZero ((((singleColumnUpNat A).X p).X q)) :=

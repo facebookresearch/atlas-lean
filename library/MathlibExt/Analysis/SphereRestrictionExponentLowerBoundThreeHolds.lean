@@ -722,7 +722,8 @@ private theorem constant_extension_eLpNorm_eq_top_of_lt_three
   have := hfinite
   by_contra hn
   have hpZero : p ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one hpOne)
-  have hf : MemLp (extension (fun _ ↦ (1 : ℂ))) p volume := lt_top_iff_ne_top.mpr hn
+  have hf : MemLp (extension (fun _ ↦ (1 : ℂ))) p volume :=
+    (memLp_iff_eLpNorm_of_ne_zero hpZero).2 (lt_top_iff_ne_top.mpr hn)
   have hInt := hf.integrable_norm_rpow hpZero hpTop
   let c : ℝ := surfaceMeasure.real univ / (2 * Real.pi)
   have : NeZero surfaceMeasure := ⟨surfaceMeasure_ne_zero⟩

@@ -12,6 +12,7 @@ public import Mathlib.NumberTheory.ModularForms.Cusps
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 import MathlibExt.NumberTheory.ModularForms.CuspTiles
 import Mathlib.Tactic
+import Mathlib.Data.ZMod.Units
 
 /-!
 # Denominator-divisor classification of rational cusps of Γ₀(N)

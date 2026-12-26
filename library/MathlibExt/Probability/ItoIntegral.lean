@@ -716,7 +716,7 @@ theorem martingale_itoIntegral {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} {B 
       (F s) P) {H : ℝ≥0 → Ω → ℝ} (hH : ∀ t, IsItoApproximable P F H t) :
     Martingale (itoIntegral P F B H) F P := by
   have := hB.isGaussianProcess.isProbabilityMeasure
-  refine ⟨fun t ↦ ?_, fun s t hst ↦ ?_⟩
+  refine ⟨fun t ↦ ?_, fun {s t} hst ↦ ?_⟩
   · have h := aestronglyMeasurable_itoIntegralL2 hB hBF hInd (hH t)
     simp only [itoIntegral, h, ↓reduceDIte]
     exact h.stronglyMeasurable_mk
@@ -744,7 +744,7 @@ theorem martingale_itoIntegral {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} {B 
       simp only [toL2, hmt, ↓reduceDIte]
     rw [h1]
     refine (hmt.condExpL2_ae_eq_condExp (F.le s)).trans ?_
-    refine (((Kn n).martingale_itoIntegral hB hBF hInd).2 s t hst).trans ?_
+    refine (((Kn n).martingale_itoIntegral hB hBF hInd).condExp_ae_eq hst).trans ?_
     exact (coe_toL2_ae_eq hms).symm
   simp_rw [heqn] at hce
   have hCE := tendsto_nhds_unique hce hls

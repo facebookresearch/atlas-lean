@@ -679,8 +679,8 @@ noncomputable def mappingConeMap {f g : Arrow TopCat.{u}} (sq : f ⟶ g) :
     mappingCone f ⟶ mappingCone g :=
   pushout.map f.hom (coneBase f.left)
     g.hom (coneBase g.left)
-    sq.right (coneMap sq.left) sq.left sq.w.symm
-    (coneBase_naturality sq.left)
+    sq.right (coneMap sq.left) sq.left sq.w
+    (coneBase_naturality sq.left).symm
 
 @[reassoc (attr := simp)]
 lemma mappingConeMap_inl {f g : Arrow TopCat.{u}} (sq : f ⟶ g) :

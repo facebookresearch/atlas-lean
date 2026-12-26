@@ -127,7 +127,8 @@ private theorem exists_centre {C K : Type*} [CommRing C] [Field K] [Algebra C K]
       map_mul' := fun a b => Subtype.ext (map_mul _ a b)
       map_zero' := Subtype.ext (map_zero _)
       map_add' := fun a b => Subtype.ext (map_add _ a b) }
-  refine ⟨(IsLocalRing.maximalIdeal ↥D).comap f, Ideal.comap_isPrime f _, fun c => ?_⟩
+  have hprime : (IsLocalRing.maximalIdeal ↥D).IsPrime := inferInstance
+  refine ⟨(IsLocalRing.maximalIdeal ↥D).comap f, hprime.comap f, fun c => ?_⟩
   rw [Ideal.mem_comap, ValuationSubring.valuation_lt_one_iff, ValuationSubring.mem_nonunits_iff]
   exact Iff.rfl
 

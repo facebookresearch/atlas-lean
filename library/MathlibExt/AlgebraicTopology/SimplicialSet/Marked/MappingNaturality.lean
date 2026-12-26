@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingComplex
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingComplex
 
 /-!
 # Same-map naturality of the actual marked mapping complexes
@@ -16,6 +18,8 @@ The original source and target compositions act strictly on the marked
 standard-simplex complexes, and their two actions commute. All formulas
 retain the same parameter and original marked maps at every value universe.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

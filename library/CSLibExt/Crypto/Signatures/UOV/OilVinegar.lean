@@ -601,9 +601,8 @@ private theorem natDegree_octic : (X ^ 8 + X ^ 4 + X ^ 3 + X + 1 : (ZMod 2)[X]).
 
 -- Rabin's test: `X ^ 4 + X + 1` divides `X ^ 16 - X` and is coprime to `X ^ 2 - X` and `X ^ 4 - X`.
 private theorem irreducible_quartic : Irreducible (X ^ 4 + X + 1 : (ZMod 2)[X]) := by
-  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [natDegree_quartic]; norm_num),
-    natDegree_quartic, Nat.card_zmod]
-  refine ⟨⟨X ^ 12 + X ^ 9 + X ^ 8 + X ^ 6 + X ^ 4 + X ^ 3 + X ^ 2 + X, by
+  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime, natDegree_quartic, Nat.card_zmod]
+  refine ⟨by decide, ⟨X ^ 12 + X ^ 9 + X ^ 8 + X ^ 6 + X ^ 4 + X ^ 3 + X ^ 2 + X, by
     ring_nf
     reduce_mod_char⟩, ?_⟩
   intro m hm hne
@@ -618,8 +617,7 @@ private theorem irreducible_quartic : Irreducible (X ^ 4 + X + 1 : (ZMod 2)[X]) 
 -- Rabin's test: `X ^ 8 + X ^ 4 + X ^ 3 + X + 1` divides `X ^ 256 - X`, by repeated squaring, and is
 -- coprime to `X ^ 2 - X`, `X ^ 4 - X` and `X ^ 16 - X`.
 private theorem irreducible_octic : Irreducible (X ^ 8 + X ^ 4 + X ^ 3 + X + 1 : (ZMod 2)[X]) := by
-  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [natDegree_octic]; norm_num),
-    natDegree_octic, Nat.card_zmod]
+  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime, natDegree_octic, Nat.card_zmod]
   set f : (ZMod 2)[X] := X ^ 8 + X ^ 4 + X ^ 3 + X + 1 with hf
   have h0 : f ∣ X ^ 2 ^ 0 - X := by simp
   have h1 := dvd_X_pow_two_pow_succ_sub (r' := X ^ 2) h0 ⟨0, by ring⟩
@@ -636,7 +634,7 @@ private theorem irreducible_octic : Irreducible (X ^ 8 + X ^ 4 + X ^ 3 + X + 1 :
     ⟨X ^ 4 + 1, by rw [hf]; ring_nf; reduce_mod_char⟩
   have h8 := dvd_X_pow_two_pow_succ_sub (r' := X) h7
     ⟨X ^ 6 + X ^ 4 + X, by rw [hf]; ring_nf; reduce_mod_char⟩
-  refine ⟨h8, ?_⟩
+  refine ⟨by decide, h8, ?_⟩
   intro m hm hne
   have hm8 : m ≤ 8 := Nat.le_of_dvd (by norm_num) hm
   interval_cases m

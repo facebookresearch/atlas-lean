@@ -133,6 +133,7 @@ by the inverse of mₙ onto its range in each degree; its composite
 with m equals f. -/
 def liftThroughMono : T ⟶ K :=
   CochainComplex.ofHom (liftThroughMonoDegree m f hf) (fun n => by
+    symm
     apply (cancel_mono (m.f (n + 1))).mp
     calc
       (liftThroughMonoDegree m f hf n ≫ K.d n (n + 1)) ≫ m.f (n + 1) =

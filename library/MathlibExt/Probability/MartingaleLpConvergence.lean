@@ -169,9 +169,10 @@ private lemma tendsto_eLpNorm_condExp_of_ae_bound [IsFiniteMeasure μ] {p : ℝ�
   have hg_memLp : MemLp g p μ := by
     have hbdd : eLpNorm g p μ ≤ μ Set.univ ^ p.toReal⁻¹ * ENNReal.ofReal C :=
       eLpNorm_le_of_ae_bound hg_int.aestronglyMeasurable hg_bdd
-    exact lt_of_le_of_lt hbdd (ENNReal.mul_lt_top
+    refine (memLp_iff_eLpNorm_of_ne_zero hp0).mpr (lt_of_le_of_lt hbdd ?_)
+    exact ENNReal.mul_lt_top
       (ENNReal.rpow_lt_top_of_nonneg (by positivity) (measure_ne_top μ Set.univ))
-      ENNReal.ofReal_lt_top)
+      ENNReal.ofReal_lt_top
   have hcond_bdd : ∀ n, ∀ᵐ ω ∂μ, ‖μ[g | ℱ n] ω‖ ≤ C :=
     fun n => ae_bdd_norm_condExp_of_ae_bdd_norm hg_bdd
   have hUI : UnifIntegrable (fun n => μ[g | ℱ n]) p μ := by
@@ -353,6 +354,7 @@ theorem Martingale.tendsto_eLpNorm_limitProcess_of_eLpNorm_bdd {p : ℝ≥0∞} 
     ((iSup_le hR1).trans_lt ENNReal.coe_lt_top)
   have hX_memLp : MemLp (ℱ.limitProcess f μ) p μ :=
     hmart.submartingale.memLp_limitProcess ((iSup_le hbdd).trans_lt ENNReal.coe_lt_top)
+      (zero_lt_one.trans hp).ne'
   have hX_meas : StronglyMeasurable[⨆ n, ℱ n] (ℱ.limitProcess f μ) :=
     Filtration.stronglyMeasurable_limitProcess
   have hrepr : ∀ n, f n =ᵐ[μ] μ[ℱ.limitProcess f μ | ℱ n] := fun n =>

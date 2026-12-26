@@ -75,7 +75,8 @@ public theorem real_quadratic_fourteen_class_number_one (K : Type*) [Field K] [N
   intro I P hN
   let J := I.val
   have H : (absNorm J : ℝ) < 5 := by
-    rw [hd,hK] at hN; apply hN.trans_lt
+    rw [NumberField.minkowskiNormBound, hd, hK] at hN
+    apply hN.trans_lt
     convert small hk using 1; norm_num
   have H' : absNorm J < 5 := by exact_mod_cast H
   have J0 : J ≠ ⊥ := nonZeroDivisors.coe_ne_zero I

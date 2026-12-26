@@ -81,7 +81,7 @@ private theorem right_subset : Ioc start 1 ⊆ Icc (0 : ℝ) 1 :=
 private theorem left_subset : Icc (0 : ℝ) start ⊆ Icc (0 : ℝ) 1 :=
   Icc_subset_Icc_right start_lt_one.le
 
-private noncomputable def mode (n : ℤ) (x : ℝ) : ℂ := fourier n (x : AddCircle period)
+private noncomputable def mode (n : ℤ) (x : ℝ) : ℂ := AddCircle.fourier n (x : AddCircle period)
 
 /-- The pair at `n` and `-n` consists of the cosine plus and minus the sine.
 Using these sums gives the same normalization for every frequency, including zero. -/
@@ -91,16 +91,16 @@ private noncomputable def system (n : ℤ) : ℝ → ℝ :=
   (Ioc start 1).indicator (fun x ↦ wave n x / Real.sqrt period)
 
 private theorem continuous_mode (n : ℤ) : Continuous (mode n) :=
-  (fourier n).continuous.comp (AddCircle.continuous_mk' period)
+  (AddCircle.fourier n).continuous.comp (AddCircle.continuous_mk' period)
 
 private theorem norm_mode (n : ℤ) (x : ℝ) : ‖mode n x‖ = 1 := by
-  rw [mode, fourier_apply, Circle.norm_coe]
+  rw [mode, AddCircle.fourier_apply, Circle.norm_coe]
 
 private theorem mode_add (n m : ℤ) (x : ℝ) : mode (n + m) x = mode n x * mode m x :=
-  fourier_add
+  AddCircle.fourier_add
 
 private theorem mode_neg (n : ℤ) (x : ℝ) : mode (-n) x = conj (mode n x) :=
-  fourier_neg
+  AddCircle.fourier_neg
 
 private theorem measurable_system (n : ℤ) : Measurable (system n) := by
   have h := (Complex.continuous_re.comp (continuous_mode n)).add
@@ -130,11 +130,11 @@ private theorem integrable_mode (n : ℤ) : Integrable (mode n) (volume.restrict
 private theorem integral_mode (n : ℤ) :
     (∫ x in Ioc start 1, mode n x) = if n = 0 then (period : ℂ) else 0 := by
   let : Fact (0 < period) := ⟨period_pos⟩
-  have h := congrFun (fourierCoeff_fourier (T := period) n) (0 : ℤ)
+  have h := congrFun (AddCircle.fourierCoeff_fourier (T := period) n) (0 : ℤ)
   have hEnd : start + period = 1 := by ring
-  rw [fourierCoeff_eq_intervalIntegral _ _ start, hEnd,
+  rw [AddCircle.fourierCoeff_eq_intervalIntegral _ _ start, hEnd,
     intervalIntegral.integral_of_le start_lt_one.le] at h
-  simp only [neg_zero, fourier_zero, one_smul, Pi.single_apply] at h
+  simp only [neg_zero, AddCircle.fourier_zero, one_smul, Pi.single_apply] at h
   change (1 / period) • (∫ x in Ioc start 1, mode n x) = (if 0 = n then 1 else 0) at h
   have h' := congrArg (fun z : ℂ ↦ period • z) h
   change period • ((1 / period) • (∫ x in Ioc start 1, mode n x)) =
@@ -199,7 +199,7 @@ private theorem integral_sq_right_eq_zero {g : ℝ → ℝ}
     (hwave : ∀ n : ℤ, (∫ x in Ioc start 1, wave n x * g x) = 0) :
     (∫ x in Ioc start 1, g x ^ 2) = 0 := by
   have hc : MemLp (fun x ↦ (g x : ℂ)) 2 (volume.restrict (Ioc start 1)) := hL2.ofReal
-  have hcoeff (k : ℤ) : fourierCoeffOn start_lt_one (fun x ↦ (g x : ℂ)) k = 0 := by
+  have hcoeff (k : ℤ) : AddCircle.fourierCoeffOn start_lt_one (fun x ↦ (g x : ℂ)) k = 0 := by
     let F : ℝ → ℂ := fun x ↦ mode (-k) x * (g x : ℂ)
     have hF : Integrable F (volume.restrict (Ioc start 1)) := by
       have hm := (continuous_mode (-k)).aestronglyMeasurable (μ := volume.restrict (Ioc start 1))
@@ -227,7 +227,7 @@ private theorem integral_sq_right_eq_zero {g : ℝ → ℝ}
     rw [integral_sub hRe hIm, intRe, intIm] at hminus
     have hzero : (∫ x in Ioc start 1, F x) = 0 := by
       apply Complex.ext <;> simp only [Complex.zero_re, Complex.zero_im] <;> linarith
-    rw [fourierCoeffOn_eq_integral, intervalIntegral.integral_of_le start_lt_one.le]
+    rw [AddCircle.fourierCoeffOn_eq_integral, intervalIntegral.integral_of_le start_lt_one.le]
     change (1 / period) • (∫ x in Ioc start 1, F x) = 0
     rw [hzero, smul_zero]
   have hs : HasSum (fun _ : ℤ ↦ (0 : ℝ))
@@ -235,7 +235,7 @@ private theorem integral_sq_right_eq_zero {g : ℝ → ℝ}
     simpa only [hcoeff, norm_zero, pow_two, zero_mul,
       intervalIntegral.integral_of_le start_lt_one.le,
       Complex.norm_real, Real.norm_eq_abs, abs_mul_abs_self] using
-      hasSum_sq_fourierCoeffOn start_lt_one hc
+      AddCircle.hasSum_sq_fourierCoeffOn start_lt_one hc
   exact (smul_eq_zero.mp (hs.unique hasSum_zero)).resolve_left (inv_ne_zero period_pos.ne')
 
 private theorem integral_sq_lt_one {g : ℝ → ℝ}

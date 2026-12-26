@@ -484,7 +484,7 @@ private theorem continuous_stamp (n : ℕ) : Continuous (stamp n) := by unfold s
 
 def height : C(MappingTelescope f, ℝ≥0) :=
   desc f (fun n ↦ ⟨fun z ↦ stamp n z.1, (continuous_stamp _).comp continuous_fst⟩)
-    (by intro n x; apply Subtype.ext; change (n : ℝ) + 1 = (n + 1 : ℕ)+ (0 : ℝ); push_cast; ring)
+    (by intro n x; apply Nonneg.ext; change (n : ℝ) + 1 = (n + 1 : ℕ)+ (0 : ℝ); push_cast; ring)
 
 theorem height_strip (n : ℕ) (t : I) (x : X n) : (height f (strip f n (t, x)) : ℝ) = n + t := by rfl
 
@@ -510,7 +510,7 @@ private theorem onRay_stamp (n : ℕ) (t : I) (x : U) :
 
 private theorem onRay_continuous : Continuous (onRay U) := by
   let K (n : ℕ) : Set (ℝ≥0 × U) := (fun z ↦ (z.1 : ℝ)) ⁻¹' Icc (n : ℝ) (n + 1)
-  have c : Continuous (fun z : ℝ≥0 × U ↦ (z.1 : ℝ)) := continuous_subtype_val.comp continuous_fst
+  have c : Continuous (fun z : ℝ≥0 × U ↦ (z.1 : ℝ)) := NNReal.continuous_coe.comp continuous_fst
   have lf : LocallyFinite K := by
     intro z; obtain ⟨N, hN⟩ := exists_nat_gt (z.1 : ℝ)
     refine ⟨(fun z : ℝ≥0 × U ↦ (z.1 : ℝ)) ⁻¹' Iio (N : ℝ), c.continuousAt (Iio_mem_nhds hN),
@@ -528,7 +528,7 @@ private theorem onRay_continuous : Continuous (onRay U) := by
     rintro ⟨v, x⟩ hv
     have hs : (v : ℝ) - n ∈ I := ⟨sub_nonneg.mpr hv.1, by linarith [hv.2]⟩
     let t : I := ⟨_, hs⟩
-    have ev : stamp n t = v := Subtype.ext (by dsimp [stamp, t]; ring)
+    have ev : stamp n t = v := Nonneg.ext (by dsimp [stamp, t] <;> ring)
     have h := onRay_stamp U n t x
     rw [ev] at h; change onRay U (v, x) = strip (ids U) n (clip ((v : ℝ) - n), x)
     rw [clip, projIcc_of_mem (hx := hs)]; exact h
@@ -543,7 +543,7 @@ def identityHomeomorph : Identity U ≃ₜ ℝ≥0 × U where
   invFun := onRay U
   left_inv := by rintro ⟨⟨n, t, x⟩⟩; exact onRay_stamp U n t x
   right_inv := by
-    rintro ⟨v, x⟩; refine Prod.ext ?_ rfl; apply Subtype.ext
+    rintro ⟨v, x⟩; refine Prod.ext ?_ rfl; apply Nonneg.ext
     let n := ⌊(v : ℝ)⌋₊
     change (n : ℝ) + (clip ((v : ℝ) - n) : ℝ) = v
     rw [clip, projIcc_of_mem (hx := (show (v : ℝ) - n ∈ I from
@@ -562,9 +562,9 @@ private def rayEquiv : HomotopyEquiv (ℝ≥0 × U) U where
   left_inv := ⟨{ toFun z := (⟨(z.1 : ℝ) * z.2.1, mul_nonneg z.1.2.1 z.2.1.2⟩, z.2.2)
                  continuous_toFun := by fun_prop
                  map_zero_left := by
-                   intro z; refine Prod.ext ?_ rfl; apply Subtype.ext; exact zero_mul _
+                   intro z; refine Prod.ext ?_ rfl; apply Nonneg.ext; exact zero_mul _
                  map_one_left := by
-                   intro z; refine Prod.ext ?_ rfl; apply Subtype.ext; exact one_mul _ }⟩
+                   intro z; refine Prod.ext ?_ rfl; apply Nonneg.ext; exact one_mul _ }⟩
   right_inv := Homotopic.refl _
 
 /-- **Telescope model of a homotopy dominated space.** Suppose $i:V\to U$ and $r:U\to V$

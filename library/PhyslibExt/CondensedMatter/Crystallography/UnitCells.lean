@@ -208,8 +208,8 @@ lemma abs_det_eq_of_lattice_eq (Λ Λ' : BravaisLattice) (h : Λ.lattice = Λ'.l
 choice of primitive vectors. -/
 lemma volume_parallelepiped_eq_of_lattice_eq (Λ Λ' : BravaisLattice)
     (h : Λ.lattice = Λ'.lattice) :
-    volume (parallelepiped Λ.primitiveVector)
-      = volume (parallelepiped Λ'.primitiveVector) := by
+    volume (parallelepiped ℝ Λ.primitiveVector)
+      = volume (parallelepiped ℝ Λ'.primitiveVector) := by
   rw [volume_parallelepiped_primitiveVector, volume_parallelepiped_primitiveVector,
     abs_det_eq_of_lattice_eq Λ Λ' h]
 
@@ -224,8 +224,8 @@ def IsSublatticeOf (Λc Λf : BravaisLattice) : Prop := Λc.lattice ≤ Λf.latt
 primitive coordinates in `[0, 1]`. Lattice points on its faces, edges and corners are shared with
 neighbouring cells, so `pointsPerCell` (a quotient count) is not the number of `Λf` points in this
 set: for the cube and FCC, the 8 corners alone are FCC points, while `pointsPerCell = 4`. -/
-def conventionalCell (Λc : BravaisLattice) : Set (EuclideanSpace ℝ (Fin 3)) :=
-  parallelepiped Λc.primitiveVector
+noncomputable def conventionalCell (Λc : BravaisLattice) : Set (EuclideanSpace ℝ (Fin 3)) :=
+  parallelepiped ℝ Λc.primitiveVector
 
 /-- The number of lattice points of `Λf` per conventional cell of `Λc`, as a quotient count: the
 cardinality of the quotient of the fine lattice by the coarse sublattice (the index). It is not

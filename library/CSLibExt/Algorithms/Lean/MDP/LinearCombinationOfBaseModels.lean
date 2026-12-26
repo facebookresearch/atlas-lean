@@ -791,7 +791,6 @@ theorem partition_feature (X : Fin d → Set (S × A))
   · obtain ⟨i, hi⟩ := hmem x
     refine ⟨StdSimplex.single i, fun j => ?_⟩
     rw [hind i x hi j, StdSimplex.weights_single, Finsupp.single_apply]
-    simp only [eq_comm]
   · refine ⟨Matrix.of fun k i => (c i).weights k, mem_combinationParams_iff.mpr
       ⟨fun k i => ⟨(c i).weights_nonneg k, (c i).weights_apply_le_one k⟩,
         fun i => by simp⟩, fun i x hx => ?_⟩

@@ -118,8 +118,10 @@ private lemma tendsto_moebius_average :
     have h : |(ArithmeticFunction.moebius n : ℝ)| ≤ 1 := by
       exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
     linarith [(neg_abs_le (ArithmeticFunction.moebius n : ℝ))]
-  have ht := WienerIkehara.tendsto_sum_range_div (A := 1)
-    hbound moebiusExtension_continuousOn (fun s hs ↦ moebiusExtension_eq hs) hpos
+  have hw : IsWienerIkehara (fun n ↦ (1 + ArithmeticFunction.moebius n : ℝ))
+      2 1 moebiusExtension :=
+    ⟨hpos, hbound, moebiusExtension_continuousOn, fun _ hs ↦ moebiusExtension_eq hs⟩
+  have ht := WienerIkehara.tendsto_sum_range_div hw
   have hconst : Tendsto (fun N : ℕ ↦ (N : ℝ) / N) atTop (𝓝 1) := by
     apply tendsto_const_nhds.congr'
     filter_upwards [eventually_gt_atTop 0] with N hN

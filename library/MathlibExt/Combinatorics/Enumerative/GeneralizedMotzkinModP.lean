@@ -471,7 +471,7 @@ private theorem centralTrinomial_one_one_prime_coeffs (p : ℕ) [Fact p.Prime] :
     have hk₂ : ¬ 2 * p ≤ k := by omega
     simpa only [Polynomial.coeff_sub, Polynomial.coeff_X_pow_mul', Polynomial.coeff_add,
       Polynomial.coeff_one, Polynomial.coeff_X, ite_eq_right (not_le.mpr hk), ite_eq_right hk₂,
-      add_zero] using h
+      add_zero, eq_comm (a := k) (b := 1)] using h
   have hpattern (k : ℕ) (hk : k < p) : F.coeff k =
       if k % 3 = 0 then 1 else if k % 3 = 1 then -1 else 0 := by
     induction k using Nat.strong_induction_on with

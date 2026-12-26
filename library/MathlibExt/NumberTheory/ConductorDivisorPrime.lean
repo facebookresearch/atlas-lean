@@ -81,7 +81,7 @@ public theorem prime_over_conductor_divisor {c p : ℕ} (hc : 0 < c) (hp : p.Pri
     have vanish (m : ℤ) (y : K) (hy : y ∈ integralClosure ℤ K)
         (hxy : (x : K) = m + (c : K)*y) : π x = (m : ZMod p) := by
       let C := ((orderOfConductor K c).comap (integralClosure ℤ K).val).conductorIdeal.comap
-        (Subalgebra.inclusion (isOrder_orderOfConductor (K := K) c hc).le_integralClosure)
+        (Subalgebra.inclusion (isOrder_orderOfConductor (K := K) c hc).le_integralClosure).toRingHom
       have hmem : x-(m : O) ∈ C := by
         rw [Ideal.mem_comap, conductorIdeal_orderOfConductor c hK, Ideal.mem_span_singleton']
         refine ⟨⟨y,hy⟩, Subtype.ext ?_⟩

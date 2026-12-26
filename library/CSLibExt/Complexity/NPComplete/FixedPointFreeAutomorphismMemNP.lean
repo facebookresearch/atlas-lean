@@ -137,10 +137,10 @@ private theorem exists_perm_ne_self (α : Type) [Fintype α] (h : Fintype.card �
   have h2 : 2 ≤ Fintype.card α := by
     have := Fintype.card_pos_iff.2 ⟨x⟩
     omega
-  have hmem : e x ∈ (finRotate (Fintype.card α)).support := by
+  have hmem : e x ∈ (finRotate (Fintype.card α)).supportFinset := by
     rw [support_finRotate_of_le h2]
     exact Finset.mem_univ _
-  rw [Equiv.Perm.mem_support] at hmem
+  rw [Equiv.Perm.mem_supportFinset_iff] at hmem
   apply hmem
   rw [Equiv.trans_apply, Equiv.trans_apply, Equiv.symm_apply_eq] at hx
   exact hx

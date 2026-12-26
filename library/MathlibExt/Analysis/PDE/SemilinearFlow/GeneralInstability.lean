@@ -274,7 +274,7 @@ approximate eigenvector. -/
 theorem exists_approxEigenvector_of_mem_frontier {L : X →L[𝕜] X} {ν : 𝕜}
     (hν : ν ∈ frontier (spectrum 𝕜 L)) : ∀ κ > 0, ∃ v : X, ‖v‖ = 1 ∧ ‖L v - ν • v‖ ≤ κ := by
   intro κ hκ
-  have hνσ : ν ∈ spectrum 𝕜 L := (spectrum.isClosed L).frontier_subset hν
+  have hνσ : ν ∈ spectrum 𝕜 L := (spectrum.isClosed 𝕜 L).frontier_subset hν
   have : Nontrivial (X →L[𝕜] X) := by
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
@@ -332,7 +332,7 @@ spectrum and tend to `ν`. -/
 theorem mem_frontier_spectrum_of_nnnorm_eq_spectralRadius {L : X →L[𝕜] X} {ν : 𝕜}
     (hν : ν ∈ spectrum 𝕜 L) (hν0 : ν ≠ 0) (hr : spectralRadius 𝕜 L = ‖ν‖₊) :
     ν ∈ frontier (spectrum 𝕜 L) := by
-  rw [frontier, (spectrum.isClosed L).closure_eq]
+  rw [frontier, (spectrum.isClosed 𝕜 L).closure_eq]
   refine ⟨hν, fun hint => ?_⟩
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 (mem_interior_iff_mem_nhds.1 hint)
   have hn0 : 0 < ‖ν‖ := norm_pos_iff.2 hν0
@@ -371,18 +371,19 @@ theorem exists_escape_of_mem_spectrum {G : Y → Y} {x₀ : Y} {L : Y →L[ℂ] 
     (hz : z ∈ spectrum ℂ L) (hz1 : 1 < ‖z‖) :
     ∃ ε > 0, ∀ δ > 0, ∃ x, ‖x - x₀‖ < δ ∧
       ∃ n, (∀ k < n, ‖G^[k] x - x₀‖ ≤ ρ) ∧ ε ≤ ‖G^[n] x - x₀‖ := by
-  obtain ⟨ν, hνσ, hνr⟩ := spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty ⟨z, hz⟩
+  obtain ⟨ν, hνσ, hνr⟩ := exists_eNorm_spectrum_eq_spectralRadius_of_nonempty ⟨z, hz⟩
   have hzν : ‖z‖ ≤ ‖ν‖ := by
     have h : (‖z‖₊ : ENNReal) ≤ ‖ν‖₊ := by
+      change ‖z‖ₑ ≤ ‖ν‖ₑ
       rw [hνr, spectralRadius_eq_of_unital]
-      exact le_iSup₂ (f := fun k _ => (‖k‖₊ : ENNReal)) z hz
+      exact le_iSup₂ (f := fun k _ => ‖k‖ₑ) z hz
     exact_mod_cast h
   have hν : 1 < ‖ν‖ := hz1.trans_le hzν
   have hν0 : ν ≠ 0 := norm_pos_iff.1 (by linarith)
   have happrox := exists_approxEigenvector_of_mem_frontier
     (mem_frontier_spectrum_of_nnnorm_eq_spectralRadius hνσ hν0 hνr.symm)
   have hr : spectralRadius ℂ L < ENNReal.ofReal (‖ν‖ ^ p) := by
-    rw [← hνr, ← eNorm_eq_nnNorm, ← ofReal_norm, ENNReal.ofReal_lt_ofReal_iff (by positivity)]
+    rw [← hνr, ← ofReal_norm, ENNReal.ofReal_lt_ofReal_iff (by positivity)]
     exact Real.self_lt_rpow_of_one_lt hν hp
   obtain ⟨μ, hμ0, hrμ, hμν⟩ := ENNReal.lt_iff_exists_real_btwn.1 hr
   obtain ⟨M, hM⟩ := Instability.exists_norm_pow_le_of_spectralRadius_lt hrμ
@@ -403,9 +404,10 @@ theorem exists_escape_of_one_lt_spectralRadius {G : Y → Y} {x₀ : Y} {L : Y �
     rw [Set.not_nonempty_iff_eq_empty] at h
     rw [spectralRadius_eq_of_unital, h] at hr
     simp at hr
-  obtain ⟨ν, hνσ, hνr⟩ := spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty hne
+  obtain ⟨ν, hνσ, hνr⟩ := exists_eNorm_spectrum_eq_spectralRadius_of_nonempty hne
   refine exists_escape_of_mem_spectrum hρ hC hp hG hνσ ?_
   rw [← hνr] at hr
+  change (1 : ENNReal) < (‖ν‖₊ : ENNReal) at hr
   exact_mod_cast hr
 
 /-- **Linearized instability for a flow, spectral form.**

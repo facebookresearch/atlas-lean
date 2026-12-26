@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Logics.LTL.VardiWolper
 import Cslib.Computability.Languages.SafetyLiveness
+import Cslib.Foundations.Data.OmegaSequence.Temporal
 
 /-!
 # Safety automata for the general safety fragment

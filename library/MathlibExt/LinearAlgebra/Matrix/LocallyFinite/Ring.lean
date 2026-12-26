@@ -66,6 +66,7 @@ theorem row_diagonal [Zero R] (d : n → R) (i : n) :
   classical
   ext j
   simp only [row_apply, diagonal_apply, Finsupp.single_apply]
+  exact ite_cond_congr (propext eq_comm)
 
 /-- Finite index types turn every original matrix into a locally finite matrix. -/
 def ofMatrix [Zero R] [Finite m] [Finite n] (A : Matrix m n R) :

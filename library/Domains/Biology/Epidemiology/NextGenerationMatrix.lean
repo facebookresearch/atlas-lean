@@ -129,7 +129,7 @@ private theorem spectralRadius_ne_top (M : Matrix ι ι ℂ) : spectralRadius �
   classical
   let _ : NormedRing (Matrix ι ι ℂ) := Matrix.linftyOpNormedRing
   let _ : NormedAlgebra ℂ (Matrix ι ι ℂ) := Matrix.linftyOpNormedAlgebra
-  exact ne_top_of_le_ne_top ENNReal.coe_ne_top (spectralRadius_le_nnnorm M)
+  exact ne_top_of_le_ne_top eNorm_ne_top (spectralRadius_le_nnNorm (𝕜 := ℂ) M)
 
 /-- `ρ(V⁻¹ F) = ρ(F V⁻¹)` for invertible `V`. -/
 private theorem spectralRadius_inv_mul {F V : Matrix ι ι ℝ} (hV : IsUnit V) :
@@ -321,7 +321,9 @@ theorem isHurwitz_sub_iff_R0_lt_one {F V : Matrix ι ι ℝ} (hF : ∀ i j, 0 �
       obtain ⟨x, hx0, hx⟩ := exists_eigenvector hν
       have key := norm_smul_absVec_le hK hx
       have hle : absVec x ≤ (F * V⁻¹) *ᵥ absVec x := fun i => by
-        have h1 : (1 : ℝ) ≤ ‖ν‖ := by exact_mod_cast hge
+        have h1 : (1 : ℝ) ≤ ‖ν‖ := by
+          rw [eNorm_eq_nnNorm] at hge
+          exact_mod_cast hge
         have := key i
         simp only [Pi.smul_apply, smul_eq_mul] at this
         nlinarith [mul_nonneg (sub_nonneg.2 h1) (absVec_nonneg x i)]
@@ -363,7 +365,8 @@ theorem exists_re_pos_iff_one_lt_R0 {F V : Matrix ι ι ℝ} (hF : ∀ i j, 0 �
       refine iSup₂_le fun k hk => ?_
       rw [quasispectrum_eq_spectrum_union_zero, Set.mem_union, Set.mem_singleton_iff] at hk
       rcases hk with hk | rfl
-      · exact_mod_cast hno k hk
+      · rw [eNorm_eq_nnNorm]
+        exact_mod_cast hno k hk
       · simp
     obtain ⟨x, hx0, hx⟩ := exists_eigenvector hν
     set z := absVec x

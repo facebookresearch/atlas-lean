@@ -568,8 +568,7 @@ theorem eLpNorm_birkhoffAverage_le (hT : MeasurePreserving T μ μ) (hf : Integr
 /-- The Birkhoff limit of an integrable function is integrable. -/
 theorem integrable_birkhoffLimit (hT : MeasurePreserving T μ μ) (hf : Integrable f μ) :
     Integrable (birkhoffLimit T f) μ := by
-  rw [← memLp_one_iff_integrable]
-  rw [memLp_iff]
+  rw [← memLp_one_iff_integrable, memLp_iff_eLpNorm_of_ne_zero one_ne_zero]
   have hbound : eLpNorm (birkhoffLimit T f) 1 μ ≤ eLpNorm f 1 μ :=
     MeasureTheory.Lp.eLpNorm_le_of_ae_tendsto (C := eLpNorm f 1 μ)
       (Eventually.of_forall fun n => eLpNorm_birkhoffAverage_le hT hf n)

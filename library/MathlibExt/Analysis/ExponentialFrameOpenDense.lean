@@ -451,7 +451,7 @@ private lemma fiber_continuous {m N : ℕ} (e : Fin m ↪ Fin N) (h a : ℝ) (f 
 
 private lemma fiber_parseval {m N : ℕ} (e : Fin m ↪ Fin N) {h : ℝ} (hh : 0 < h) (a : ℝ)
     (f : ℝ → ℂ) (hf : Continuous f) (j : Fin N) :
-    HasSum (fun q : ℤ ↦ ‖fourierCoeffOn hh (fiber e h a f j) q‖ ^ 2)
+    HasSum (fun q : ℤ ↦ ‖AddCircle.fourierCoeffOn hh (fiber e h a f j) q‖ ^ 2)
       (h⁻¹ * ∫ t in (0 : ℝ)..h, ‖poly e j (fun k ↦ f (t + (a + (e k).val * h)))‖ ^ 2) := by
   have hc := fiber_continuous e h a f hf j
   have hg : MemLp (fiber e h a f j) 2 (volume.restrict (Ioc 0 h)) := by
@@ -461,7 +461,7 @@ private lemma fiber_parseval {m N : ℕ} (e : Fin m ↪ Fin N) {h : ℝ} (hh : 0
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
     exact hC t (Ioc_subset_Icc_self ht)
   simpa only [sub_zero, one_div, smul_eq_mul, fiber, norm_mul, norm_wave, one_mul] using
-    hasSum_sq_fourierCoeffOn hh hg
+    AddCircle.hasSum_sq_fourierCoeffOn hh hg
 
 private noncomputable def cellIntegral {m N : ℕ} (e : Fin m ↪ Fin N) (a h : ℝ)
     (f : ℝ → ℂ) (ξ : ℝ) : ℂ :=
@@ -470,10 +470,10 @@ private noncomputable def cellIntegral {m N : ℕ} (e : Fin m ↪ Fin N) (a h : 
 
 private lemma cell_phase {N : ℕ} {h : ℝ} (hh : 0 < h) (a t : ℝ) (k j : Fin N) (q : ℤ) :
     wave (-(freq h j q * (t + (a + k.val * h)))) =
-      wave (-(freq h j q * a)) * (fourier (-q) (t : AddCircle h) : ℂ) *
+      wave (-(freq h j q * a)) * (AddCircle.fourier (-q) (t : AddCircle h) : ℂ) *
       wave (-(freq h j 0 * t)) * wave (-(2 * Real.pi * k.val * j.val / N)) := by
-  have hfourier : (fourier (-q) (t : AddCircle h) : ℂ) = wave (-(2 * Real.pi * q * t / h)) := by
-    rw [fourier_coe_apply, wave]
+  have hfourier : (AddCircle.fourier (-q) (t : AddCircle h) : ℂ) = wave (-(2 * Real.pi * q * t / h)) := by
+    rw [AddCircle.fourier_coe_apply, wave]
     congr 1
     push_cast
     ring
@@ -487,11 +487,11 @@ private lemma cell_phase {N : ℕ} {h : ℝ} (hh : 0 < h) (a t : ℝ) (k j : Fin
 private lemma cell_coeff {m N : ℕ} (e : Fin m ↪ Fin N) {h : ℝ} (hh : 0 < h) (a : ℝ)
     (f : ℝ → ℂ) (hf : Continuous f) (j : Fin N) (q : ℤ) :
     cellIntegral e a h f (freq h j q) = wave (-(freq h j q * a)) *
-      ((h : ℂ) * fourierCoeffOn hh (fiber e h a f j) q) := by
-  have hscale : (h : ℂ) * fourierCoeffOn hh (fiber e h a f j) q =
-      ∫ t in (0 : ℝ)..h, (fourier (-q) (t : AddCircle h) : ℂ) * fiber e h a f j t := by
-    rw [fourierCoeffOn_eq_integral]
-    simp only [fourier_coe_apply, sub_zero, ← Complex.real_smul, smul_smul,
+      ((h : ℂ) * AddCircle.fourierCoeffOn hh (fiber e h a f j) q) := by
+  have hscale : (h : ℂ) * AddCircle.fourierCoeffOn hh (fiber e h a f j) q =
+      ∫ t in (0 : ℝ)..h, (AddCircle.fourier (-q) (t : AddCircle h) : ℂ) * fiber e h a f j t := by
+    rw [AddCircle.fourierCoeffOn_eq_integral]
+    simp only [AddCircle.fourier_coe_apply, sub_zero, ← Complex.real_smul, smul_smul,
       mul_one_div_cancel hh.ne', one_smul, smul_eq_mul]
   rw [hscale, cellIntegral, ← intervalIntegral.integral_const_mul]
   have hc (k : Fin m) : Continuous (fun t : ℝ ↦ f (t + (a + (e k).val * h)) *
@@ -1215,8 +1215,8 @@ private lemma extend_frame {ι H : Type*} [NormedAddCommGroup H] [NormedSpace �
     memℓp_gen' (fun s ↦ by simpa using hfin x s)
   let U : H →ₗ[ℂ] lp (fun _ : ι ↦ ℂ) 2 :=
     { toFun := fun x ↦ ⟨_, hmem x⟩
-      map_add' := fun x y ↦ Subtype.ext (funext fun i ↦ (L i).map_add x y)
-      map_smul' := fun c x ↦ Subtype.ext (funext fun i ↦ (L i).map_smul c x) }
+      map_add' := fun x y ↦ lp.ext (funext fun i ↦ (L i).map_add x y)
+      map_smul' := fun c x ↦ lp.ext (funext fun i ↦ (L i).map_smul c x) }
   have hU (x : H) : ‖U x‖ ^ 2 = ∑' i, ‖L i x‖ ^ 2 := by
     simpa [U] using lp.norm_rpow_eq_tsum (p := 2) (by norm_num) (U x)
   have hup (x : H) := Real.tsum_le_of_sum_le (fun i ↦ sq_nonneg ‖L i x‖) (hfin x)

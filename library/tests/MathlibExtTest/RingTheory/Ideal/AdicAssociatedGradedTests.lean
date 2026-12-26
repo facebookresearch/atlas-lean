@@ -91,7 +91,7 @@ example {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     I.adicGradedPieceMapEquiv e n (I.adicSymbol n x) =
       (I.map (e : R →+* S)).adicSymbol n ⟨e x, by
         rw [← Ideal.map_pow]
-        exact Ideal.mem_map_of_mem e x.2⟩ := by
+        exact Ideal.mem_map_of_mem e.toRingHom x.2⟩ := by
   simp
 
 example {R : Type u} {S : Type v} [CommRing R] [CommRing S]
@@ -101,7 +101,7 @@ example {R : Type u} {S : Type v} [CommRing R] [CommRing S]
       DirectSum.of (fun n => (I.map (e : R →+* S)).adicGradedPiece n) n
         ((I.map (e : R →+* S)).adicSymbol n ⟨e x, by
           rw [← Ideal.map_pow]
-          exact Ideal.mem_map_of_mem e x.2⟩) := by
+          exact Ideal.mem_map_of_mem e.toRingHom x.2⟩) := by
   simp
 
 end AdicSymbolExamples

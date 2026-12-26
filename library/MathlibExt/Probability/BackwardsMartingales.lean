@@ -99,7 +99,7 @@ respect to the reversed filtration, by the tower property. -/
 private theorem martingale_reversedCondExp {g : Ω → ℝ} (m : ℕ → MeasurableSpace Ω)
     (hm : Antitone m) (hm0 : ∀ n, m n ≤ m0) (N : ℕ) :
     Martingale (fun k => μ[g | m (N - k)]) (reversedDecreasingFiltration m hm hm0 N) μ := by
-  refine ⟨fun k => stronglyMeasurable_condExp, fun i j hij => ?_⟩
+  refine ⟨fun k => stronglyMeasurable_condExp, fun {i j} hij => ?_⟩
   have hle : m (N - i) ≤ m (N - j) := hm (Nat.sub_le_sub_left hij N)
   have hle0 : m (N - j) ≤ m0 := hm0 (N - j)
   have hSF : SigmaFinite (μ.trim hle0) := inferInstance
@@ -420,7 +420,7 @@ private theorem tendsto_eLpNorm_condExp_sub_of_tendsto_ae {g h : Ω → ℝ}
   have hui : UniformIntegrable (fun n => (μ[g | m n] : Ω → ℝ)) 1 μ :=
     hg.uniformIntegrable_condExp hm0
   exact tendsto_Lp_finite_of_tendsto_ae le_rfl ENNReal.one_ne_top hui.aestronglyMeasurable
-    (hui.memLp_of_ae_tendsto hae) hui.unifIntegrable hae
+    (hui.memLp_of_ae_tendsto hae one_ne_zero) hui.unifIntegrable hae
 
 /-- Identification of an a.e. limit of conditional expectations along a
 decreasing sequence of σ-algebras: if `μ[g | m n] → h` a.e., `h` is
@@ -571,7 +571,9 @@ private theorem condExp_antitone_ae_tendsto {g : Ω → ℝ} (m : ℕ → Measur
           (hm0 n)
       rw [← eLpNorm_one_eq_lintegral_eNorm hae]
       exact eLpNorm_condExp_le_eLpNorm g le_rfl
-  exact memLp_one_iff_integrable.mp (lt_of_le_of_lt hbound (lt_top_iff_ne_top.mpr hgLp))
+  apply memLp_one_iff_integrable.mp
+  rw [memLp_iff_eLpNorm_of_ne_zero one_ne_zero]
+  exact lt_of_le_of_lt hbound (lt_top_iff_ne_top.mpr hgLp)
 
 /-- **Lévy's downward theorem, almost sure convergence.** Let $(\Omega, \mathcal F, \mu)$ be a
 probability space, let $\mathcal F_0 \supseteq \mathcal F_1 \supseteq \cdots$ be a decreasing

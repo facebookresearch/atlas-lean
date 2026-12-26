@@ -196,7 +196,9 @@ public theorem square_root_ten_prime_classes_at_two_and_three {K : Type*} [Field
         by_contra! hn
         have e : nrComplexPlaces K=1 := by omega
         rw [e] at sg; norm_num at sg
-      rw [rank,hd,nr] at bd; norm_num at bd
+      rw [minkowskiNormBound] at bd
+      rw [rank, hd, nr] at bd
+      norm_num at bd
       have lt : (J:Ideal (𝓞 K)).absNorm<4 := by
         exact_mod_cast (show ((J:Ideal (𝓞 K)).absNorm:ℝ)<4 by
           nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ)≤40)])

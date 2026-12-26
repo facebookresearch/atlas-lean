@@ -145,7 +145,7 @@ Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 2
 (2025), Article 25.5.7, Theorems 5 and 6 (circular permutations). -/
 theorem sameCycle_all_iff_isCycle_support_eq_univ {n : ℕ} (hn : 2 ≤ n)
     (σ : Equiv.Perm (Fin n)) :
-    (∀ i j : Fin n, σ.SameCycle i j) ↔ σ.IsCycle ∧ σ.support = Finset.univ := by
+    (∀ i j : Fin n, σ.SameCycle i j) ↔ σ.IsCycle ∧ σ.supportFinset = Finset.univ := by
   constructor
   · intro hall
     obtain ⟨x, hx⟩ : ∃ x, σ x ≠ x := by
@@ -157,10 +157,11 @@ theorem sameCycle_all_iff_isCycle_support_eq_univ {n : ℕ} (hn : 2 ≤ n)
       exact absurd (congrArg Fin.val h01) (by simp)
     refine ⟨⟨x, hx, fun y _ => hall x y⟩, ?_⟩
     ext y
-    simp only [Finset.mem_univ, iff_true, Equiv.Perm.mem_support]
+    simp only [Finset.mem_univ, iff_true, Equiv.Perm.mem_supportFinset_iff]
     exact fun hy => hx (((hall x y).apply_eq_self_iff).mpr hy)
   · rintro ⟨hc, hs⟩ i j
-    have hmov : ∀ z, σ z ≠ z := fun z => Equiv.Perm.mem_support.mp (hs ▸ Finset.mem_univ z)
+    have hmov : ∀ z, σ z ≠ z := fun z =>
+      Equiv.Perm.mem_supportFinset_iff.mp (hs ▸ Finset.mem_univ z)
     exact hc.sameCycle (hmov i) (hmov j)
 
 /-- **Permutations with all cycles of length $r$.** A permutation $\sigma$ of
@@ -202,10 +203,10 @@ private theorem orbitFinset_eq_singleton {α : Type*} [Fintype α]
   exact ⟨fun h => (h.eq_of_left hx).symm, fun h => h.symm.sameCycle p⟩
 
 private theorem orbitFinset_eq_support {α : Type*} [Fintype α] [DecidableEq α]
-    {p : Perm α} {x : α} (hx : p x ≠ x) : orbitFinset p x = (p.cycleOf x).support := by
+    {p : Perm α} {x : α} (hx : p x ≠ x) : orbitFinset p x = (p.cycleOf x).supportFinset := by
   ext y
-  rw [mem_orbitFinset, mem_support_cycleOf_iff]
-  exact ⟨fun h => ⟨h, mem_support.mpr hx⟩, And.left⟩
+  rw [mem_orbitFinset, mem_supportFinset_cycleOf_iff]
+  exact ⟨fun h => ⟨h, mem_supportFinset_iff.mpr hx⟩, And.left⟩
 
 /-- For a permutation `σ` of a finite type with decidable equality and any predicate `P` on natural
 numbers, `P` holds for every cycle length in `σ.cycleType` if and only if it holds for the orbit
@@ -219,13 +220,13 @@ private theorem forall_cycleType_iff_forall_orbit_card {α : Type*} [Fintype α]
     apply h
     rw [cycleType_def, Multiset.mem_map]
     exact ⟨σ.cycleOf x, Finset.mem_val.mpr
-      (cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_support.mpr hx)), rfl⟩
+      (cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_supportFinset_iff.mpr hx)), rfl⟩
   · intro h k hk
     rw [cycleType_def, Multiset.mem_map] at hk
     obtain ⟨c, hc, rfl⟩ := hk
     have hc' : c ∈ σ.cycleFactorsFinset := Finset.mem_val.mp hc
-    obtain ⟨x, hx⟩ := (mem_cycleFactorsFinset_iff.mp hc').1.nonempty_support
-    have hσ : σ x ≠ x := mem_support.mp (mem_cycleFactorsFinset_support_le hc' hx)
+    obtain ⟨x, hx⟩ := (mem_cycleFactorsFinset_iff.mp hc').1.nonempty_supportFinset
+    have hσ : σ x ≠ x := mem_supportFinset_iff.mp (mem_cycleFactorsFinset_supportFinset_le hc' hx)
     simpa only [Function.comp_apply, cycle_is_cycleOf hx hc', ← orbitFinset_eq_support hσ]
       using h x hσ
 
@@ -369,7 +370,7 @@ private theorem circular_excedance_pos {n : ℕ} (hn : 2 ≤ n) (p : Perm (Fin n
     (hp : ∀ x y, p.SameCycle x y) : 0 < excedanceCount n p := by
   let x : Fin n := ⟨0, by omega⟩
   have hs := (sameCycle_all_iff_isCycle_support_eq_univ hn p).mp hp
-  have hx : p x ≠ x := mem_support.mp (hs.2 ▸ Finset.mem_univ x)
+  have hx : p x ≠ x := mem_supportFinset_iff.mp (hs.2 ▸ Finset.mem_univ x)
   apply Finset.card_pos.mpr
   refine ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ x, ?_⟩⟩
   change x.val < (p x).val

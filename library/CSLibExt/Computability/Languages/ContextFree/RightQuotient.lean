@@ -16,6 +16,7 @@ public import CSLibExt.Computability.Languages.ContextFree.InterRegular
 public import CSLibExt.Computability.Languages.ContextFree.Hom
 public import CSLibExt.Computability.Languages.RightQuotient
 public import Cslib.Computability.Languages.RegularLanguage
+import Mathlib.Basic.Finite.Sum
 
 /-!
 # Right quotients of context-free languages by regular languages

@@ -11,7 +11,7 @@ module
 public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Group.Basic
-public import Mathlib.Data.Real.Sqrt
+public import Mathlib.Analysis.Real.Sqrt
 public import MathlibExt.Analysis.Convex.OnlineGradientDescent
 
 @[expose] public section

@@ -45,7 +45,7 @@ private lemma injective_of_rank {ι κ : Type*} [Fintype κ]
   apply LinearMap.ker_eq_bot.mp
   apply Submodule.finrank_eq_zero.mp
   have h := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-  rw [← Matrix.rank, hA, Module.finrank_pi] at h
+  rw [Matrix.finrank_range_mulVecLin, hA, Module.finrank_pi] at h
   omega
 
 private lemma exists_leftInverse_isSymm {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
@@ -72,7 +72,8 @@ private lemma full_rank_factorization {ι κ : Type*} [Fintype κ]
       R * C = A ∧ Function.Injective R.mulVec ∧ Function.Injective Cᵀ.mulVec := by
   classical
   let S := LinearMap.range A.mulVecLin
-  let b := Module.finBasis ℝ S
+  have hs : Module.finrank ℝ S = A.rank := Matrix.finrank_range_mulVecLin A
+  let b := (Module.finBasis ℝ S).reindex (finCongr hs)
   let f := S.subtype.comp b.equivFun.symm.toLinearMap
   let R := LinearMap.toMatrix' f
   have hf : R.mulVecLin = f := Matrix.toLin'_toMatrix' f
@@ -93,8 +94,9 @@ private lemma full_rank_factorization {ι κ : Type*} [Fintype κ]
     rw [Matrix.rank_transpose]
     apply le_antisymm C.rank_le_card_height
     rw [Fintype.card_fin]
-    change A.rank ≤ C.rank
-    exact hC ▸ Matrix.rank_mul_le_right R C
+    calc
+      A.rank = (R * C).rank := congrArg Matrix.rank hC.symm
+      _ ≤ C.rank := Matrix.rank_mul_le_right R C
   exact ⟨R, C, hC, hR, hCt⟩
 
 private lemma penrose_exists {ι κ : Type*} [Fintype ι] [Fintype κ]

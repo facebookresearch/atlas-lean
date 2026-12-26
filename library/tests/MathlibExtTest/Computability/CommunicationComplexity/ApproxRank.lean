@@ -24,7 +24,7 @@ open MathlibExt.Computability.CommunicationComplexity
 /-- A one-by-one real matrix of rank zero is zero. -/
 theorem entry_eq_zero_of_rank_eq_zero (M : Matrix Unit Unit ℝ) (h : M.rank = 0) :
     M () () = 0 := by
-  rw [Matrix.rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
+  rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
   have := congrFun (LinearMap.congr_fun h fun _ => 1) ()
   simpa [Matrix.mulVec, dotProduct] using this
 

@@ -84,18 +84,18 @@ coefficient `-n` is `T` times the time sample at `nT`. The condition `2BT ≤ 1`
 lies in the centered interval; equality is allowed. -/
 lemma fourierCoeffOn_extendSpectrum {B T : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B)
     (hT : 0 < T) (hBT : 2 * B * T ≤ 1) (n : ℤ) :
-    fourierCoeffOn (neg_lt_self (half_pos (inv_pos.mpr hT))) (extendSpectrum B g) (-n) =
+    AddCircle.fourierCoeffOn (neg_lt_self (half_pos (inv_pos.mpr hT))) (extendSpectrum B g) (-n) =
       (T : ℂ) * bandLimitedSignal B g ((n : ℝ) * T) := by
   have hP : -(T⁻¹ / 2) ≤ T⁻¹ / 2 := (neg_lt_self (half_pos (inv_pos.mpr hT))).le
   have hsub := Ioc_subset_centered hT hBT
   have hd : T⁻¹ / 2 - -(T⁻¹ / 2) = T⁻¹ := by ring
-  rw [fourierCoeffOn_eq_integral]
+  rw [AddCircle.fourierCoeffOn_eq_integral]
   simp only [hd, one_div, inv_inv, smul_eq_mul, neg_neg]
   congr 1
   rw [bandLimitedSignal, ← integral_extend hB hP hsub]
   apply intervalIntegral.integral_congr
   intro ξ _
-  simp only [extendSpectrum, indicator_mul_left, fourier_coe_apply]
+  simp only [extendSpectrum, indicator_mul_left, AddCircle.fourier_coe_apply]
   rw [mul_comm ((Ioc (-B) B).indicator g ξ)]
   congr 2
   simp only [hd, Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_intCast,
@@ -114,9 +114,10 @@ lemma hasSum_sq_samples {B T : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B) (hT : 0 < T
   have hd : T⁻¹ / 2 - -(T⁻¹ / 2) = T⁻¹ := by ring
   have hext := (memLp_extendSpectrum hg).mono_measure
     (Measure.restrict_le_self (s := Ioc (-(T⁻¹ / 2)) (T⁻¹ / 2)))
-  have hs := hasSum_sq_fourierCoeffOn hP hext
+  have hs := AddCircle.hasSum_sq_fourierCoeffOn hP hext
   have hco := (Equiv.neg ℤ).hasSum_iff.mpr hs
-  change HasSum (fun n : ℤ => ‖fourierCoeffOn hP (extendSpectrum B g) (-n)‖ ^ 2) _ at hco
+  change HasSum (fun n : ℤ => ‖AddCircle.fourierCoeffOn hP (extendSpectrum B g) (-n)‖ ^ 2)
+    _ at hco
   have hI : (∫ ξ in -(T⁻¹ / 2)..T⁻¹ / 2, ‖extendSpectrum B g ξ‖ ^ 2) =
       ∫ ξ in -B..B, ‖g ξ‖ ^ 2 := by
     rw [← integral_extend hB hP.le hsub]
@@ -251,9 +252,9 @@ private lemma inner_centeredLp (f g : ℝ → ℂ)
 
 private lemma fourierCoeff_centeredLp (f : ℝ → ℂ)
     (hf : MemLp f 2 (volume.restrict (Ioc (-(P / 2)) (-(P / 2) + P)))) (n : ℤ) :
-    fourierCoeff (centeredLp f hf : AddCircle P → ℂ) n =
-      fourierCoeffOn (lt_add_of_pos_right (-(P / 2)) hP.out) f n := by
-  rw [fourierCoeff_congr_ae (centeredLp_coe f hf), fourierCoeff_liftIoc_eq]
+    AddCircle.fourierCoeff (centeredLp f hf : AddCircle P → ℂ) n =
+      AddCircle.fourierCoeffOn (lt_add_of_pos_right (-(P / 2)) hP.out) f n := by
+  rw [AddCircle.fourierCoeff_congr_ae (centeredLp_coe f hf), AddCircle.fourierCoeff_liftIoc_eq]
 
 private noncomputable def pointPhase (t ξ : ℝ) : ℂ :=
   Complex.exp (((2 * Real.pi * ξ * (-t) : ℝ) : ℂ) * Complex.I)
@@ -296,22 +297,23 @@ private lemma norm_phaseLp (t : ℝ) : ‖phaseLp (P := P) t‖ = 1 := by
   nlinarith [norm_nonneg x]
 
 private lemma inner_phase_fourierLp (t : ℝ) (n : ℤ) :
-    inner ℂ (phaseLp (P := P) t) (fourierLp 2 n) =
+    inner ℂ (phaseLp (P := P) t) (AddCircle.fourierLp 2 n) =
       (Real.sinc (Real.pi * (t * P + (n : ℝ))) : ℂ) := by
   rw [MeasureTheory.L2.inner_def]
   let w (ξ : ℝ) : ℂ :=
     Complex.exp (((2 * Real.pi * ξ * (t + (n : ℝ) / P) : ℝ) : ℂ) * Complex.I)
-  have hw : (∫ u : AddCircle P, inner ℂ (phaseLp t u) (fourierLp 2 n u)
+  have hw : (∫ u : AddCircle P, inner ℂ (phaseLp t u) (AddCircle.fourierLp 2 n u)
       ∂AddCircle.haarAddCircle) =
       ∫ u : AddCircle P, AddCircle.liftIoc P (-(P / 2)) w u ∂AddCircle.haarAddCircle := by
     apply integral_congr_ae
-    filter_upwards [centeredLp_coe (pointPhase t) (memLp_pointPhase t), coeFn_fourierLp 2 n]
+    filter_upwards [centeredLp_coe (pointPhase t) (memLp_pointPhase t),
+      AddCircle.coeFn_fourierLp 2 n]
       with u hp hu
     rw [RCLike.inner_apply', show phaseLp t u = _ from hp, hu]
     let v : ℝ := AddCircle.equivIoc P (-(P / 2)) u
     have hv : (v : AddCircle P) = u := AddCircle.coe_equivIoc
-    change conj (pointPhase t v) * fourier n u = w v
-    rw [← hv, conj_pointPhase, fourier_coe_apply, ← Complex.exp_add]
+    change conj (pointPhase t v) * AddCircle.fourier n u = w v
+    rw [← hv, conj_pointPhase, AddCircle.fourier_coe_apply, ← Complex.exp_add]
     unfold w
     congr 1
     push_cast
@@ -357,7 +359,8 @@ private lemma tendsto_symmetricIntervals :
     exact ⟨neg_abs_le z, le_abs_self z⟩
 
 private lemma fourierCoeffOn_right_congr {a b c : ℝ} (hab : a < b) (hac : a < c)
-    (h : b = c) (f : ℝ → ℂ) (n : ℤ) : fourierCoeffOn hab f n = fourierCoeffOn hac f n := by
+    (h : b = c) (f : ℝ → ℂ) (n : ℤ) :
+    AddCircle.fourierCoeffOn hab f n = AddCircle.fourierCoeffOn hac f n := by
   subst c
   rfl
 
@@ -379,14 +382,14 @@ lemma sinc_reconstruction {B T : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B) (hT : 0 <
   have hext := (memLp_extendSpectrum hg).mono_measure
     (Measure.restrict_le_self (s := Ioc (-(P / 2)) (-(P / 2) + P)))
   let G : CenteredL2 P := centeredLp (extendSpectrum B g) hext
-  let term (n : ℤ) : CenteredL2 P := fourierCoeff G (-n) • fourierLp 2 (-n)
-  have hs : HasSum term G := (Equiv.neg ℤ).hasSum_iff.mpr (hasSum_fourier_series_L2 G)
+  let term (n : ℤ) : CenteredL2 P := AddCircle.fourierCoeff G (-n) • AddCircle.fourierLp 2 (-n)
+  have hs : HasSum term G := (Equiv.neg ℤ).hasSum_iff.mpr (AddCircle.hasSum_fourier_series_L2 G)
   let E (t : ℝ) : CenteredL2 P →L[ℂ] ℂ := (P : ℂ) • innerSL ℂ (phaseLp t)
   have hE (t : ℝ) : E t G = bandLimitedSignal B g t := by
     simpa only [E, G, smul_apply, innerSL_apply_apply, Complex.real_smul, smul_eq_mul] using
       (eval_centeredSpectrum hB hext hsub t)
   have hterm (t : ℝ) (n : ℤ) : E t (term n) = sincSampleTerm B T g n t := by
-    have hc : fourierCoeff G (-n) = (T : ℂ) * bandLimitedSignal B g ((n : ℝ) * T) := by
+    have hc : AddCircle.fourierCoeff G (-n) = (T : ℂ) * bandLimitedSignal B g ((n : ℝ) * T) := by
       rw [show G = centeredLp (extendSpectrum B g) hext by rfl, fourierCoeff_centeredLp,
         fourierCoeffOn_right_congr _ (neg_lt_self (half_pos hp)) hend]
       exact fourierCoeffOn_extendSpectrum hB hT hBT n

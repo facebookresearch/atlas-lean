@@ -11,6 +11,7 @@ module
 import MathlibExt.LinearAlgebra.Matrix.HermitianFactors
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Algebra.Ring.Semiconj
 
 open Matrix Complex Polynomial
 

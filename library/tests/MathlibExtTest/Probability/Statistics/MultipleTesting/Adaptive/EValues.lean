@@ -291,7 +291,7 @@ likelihood ratio, whose null expectation is `1`. -/
 theorem isTestSupermartingale_lrDecay :
     IsTestSupermartingale coin constFiltration (fun n b => lr b / (n + 1)) where
   supermartingale := by
-    refine ⟨fun n => sm_const n _, fun i j hij => ?_, fun _ => Integrable.of_finite⟩
+    refine ⟨fun n => sm_const n _, fun {i j} hij => ?_, fun _ => Integrable.of_finite⟩
     rw [condExp_constFiltration]
     refine Filter.Eventually.of_forall fun b => ?_
     exact div_le_div_of_nonneg_left (lr_nonneg b) (by positivity)
@@ -332,7 +332,7 @@ So Ville's inequality for e-processes covers processes outside `Supermartingale.
 -/
 theorem not_supermartingale_risingProc : ¬ Supermartingale risingProc constFiltration coin := by
   intro h
-  have h01 := h.2.1 0 1 zero_le_one
+  have h01 := h.condExp_ae_le (i := 0) (j := 1) zero_le_one
   rw [condExp_constFiltration] at h01
   have : (ae coin).NeBot := ae_neBot.2 (IsProbabilityMeasure.ne_zero coin)
   obtain ⟨b, hb⟩ := h01.exists

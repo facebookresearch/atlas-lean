@@ -297,7 +297,7 @@ theorem cokernelDiagramTransition_quasiIso {j k : J} (a : j ⟶ k)
   let D := cokernel α
   let eJ := coefficientCokernelEvaluationIso α j
   let eK := coefficientCokernelEvaluationIso α k
-  let f := cokernel.map (α.app j) (α.app k) (A.map a) (B.map a) (α.naturality a).symm
+  let f := cokernel.map (α.app j) (α.app k) (A.map a) (B.map a) (α.naturality a)
   let aj : (MorphismProperty.monomorphisms (ChainComplex C ℕ)).Arrow ⊤ ⊤ :=
     MorphismProperty.Arrow.mk (α.app j) (by infer_instance)
   let ak : (MorphismProperty.monomorphisms (ChainComplex C ℕ)).Arrow ⊤ ⊤ :=

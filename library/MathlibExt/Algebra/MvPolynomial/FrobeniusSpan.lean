@@ -53,21 +53,21 @@ private theorem coeff_coord (b : Module.Basis ι F K) (j : ι) (g : MvPolynomial
   unfold coord
   rw [coeff_sum]
   simp_rw [coeff_monomial]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   split_ifs with hm
   · rfl
   · have h0 : g.coeff m = 0 := by simpa [mem_support_iff] using hm
-    rw [h0, map_zero, Finsupp.zero_apply]
+    rw [h0, map_zero, zero_apply]
 
 private theorem coord_add (b : Module.Basis ι F K) (j : ι) (g h : MvPolynomial σ K) :
     coord b j (g + h) = coord b j g + coord b j h := by
   ext m
-  simp only [coeff_coord, AddMonoidAlgebra.coeff_add, map_add, Finsupp.add_apply]
+  simp only [coeff_coord, AddMonoidAlgebra.coeff_add, map_add, add_apply]
 
 private theorem coord_zero (b : Module.Basis ι F K) (j : ι) :
     coord b j (0 : MvPolynomial σ K) = 0 := by
   ext m
-  simp only [coeff_coord, AddMonoidAlgebra.coeff_zero, map_zero, Finsupp.zero_apply]
+  simp only [coeff_coord, AddMonoidAlgebra.coeff_zero, map_zero, zero_apply]
 
 private noncomputable def coordHom (b : Module.Basis ι F K) (j : ι) :
     MvPolynomial σ K →+ MvPolynomial σ F where
@@ -88,8 +88,8 @@ private theorem coord_C_mul_map (b : Module.Basis ι F K) (j : ι) (c : K)
     (w : MvPolynomial σ F) :
     coord b j (C c * map (algebraMap F K) w) = (b.repr c j) • w := by
   ext m
-  rw [coeff_coord, coeff_C_mul, coeff_map, coeff_smul, mul_comm c,
-    ← Algebra.smul_def, map_smul, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul,
+  rw [coeff_coord, coeff_C_mul, coeff_map, AddMonoidAlgebra.coeff_smul_apply, mul_comm c,
+    ← Algebra.smul_def, map_smul, smul_apply, smul_eq_mul, smul_eq_mul,
     mul_comm]
 
 private theorem sum_C_mul_map_coord (b : Module.Basis ι F K) (g : MvPolynomial σ K)
@@ -121,7 +121,7 @@ private theorem coord_sum_C_mul_map (b : Module.Basis ι F K)
   rw [coord_sum]
   simp_rw [coord_C_mul_map, Module.Basis.repr_self, Finsupp.single_apply, ite_smul,
     one_smul, zero_smul]
-  rw [Finset.sum_ite_eq' J j]
+  rw [Finset.sum_ite_eq J j]
   simp only [hj, ↓reduceIte]
 
 private theorem aeval_X_pow_map {p : ℕ} [Fact p.Prime] {L : Type*} [CommRing L]

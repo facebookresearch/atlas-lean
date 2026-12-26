@@ -194,10 +194,9 @@ theorem rawMulMap_tmul_tmul (a c : A) (b d : B) :
           ((a * γA.partProjection q c) ⊗ₜ[ℂ]
             (γB.partProjection p b * d)) := by
   rw [rawMulMap]
-  dsimp only [TensorProduct.curry_apply, LinearMap.coe_comp,
-    LinearEquiv.coe_coe, Function.comp_apply, TensorProduct.assoc_tmul,
-    TensorProduct.map_tmul, LinearMap.id_coe, id_eq,
-    TensorProduct.assoc_symm_tmul, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul]
+  simp only [TensorProduct.curry_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    TensorProduct.assoc_tmul, TensorProduct.assoc_symm_tmul, LinearMap.rTensor_tmul,
+    LinearMap.lTensor_tmul]
   rw [rawBraiding_tmul]
   simp only [map_sum, TensorProduct.tmul_sum,
     TensorProduct.sum_tmul, TensorProduct.tmul_smul, TensorProduct.smul_tmul',

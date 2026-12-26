@@ -490,7 +490,7 @@ theorem isWrightFisherSolution_zero_of_markov [IsFiniteMeasure μ]
   have hintM : ∀ t, Integrable (M t) μ := fun t =>
     ((integrable_comp hmem hadapt hf0 t).sub (integrable_comp hmem hadapt hf0 0)).sub
       (integrable_integral_comp hmem hcont hadapt hLf t)
-  refine ⟨hadM, fun s t hst => ?_⟩
+  refine ⟨hadM, fun {s t} hst => ?_⟩
   refine (ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le s) (hintM t)
     (fun A _ _ => (hintM s).integrableOn) (fun A hA _ => ?_)
     (hadM s).aestronglyMeasurable).symm

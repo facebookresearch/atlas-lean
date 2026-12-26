@@ -412,7 +412,7 @@ theorem sortable (n : Nat) (pi : List Int) (h : UValid n pi) :
 /-- Decidability of sortability for `Nat.find` (classical). -/
 noncomputable instance decSortableIn (n : Nat) (pi : List Int) :
     DecidablePred (fun k => USortableIn k n pi) :=
-  Classical.decPred _
+  fun k => Classical.propDecidable _
 
 /-- Unsigned reversal distance as a genuine minimum (Shamir-Peer sec. 11.2). -/
 noncomputable def udist (n : Nat) (pi : List Int) (h : UValid n pi) : Nat := Nat.find (sortable n pi h)
@@ -930,34 +930,30 @@ theorem between_gap (p q : Int) (hp : 1 ≤ p.natAbs) (hq : 1 ≤ q.natAbs)
     have hp_eq : ((p.natAbs : Nat) : Int) = p := natAbs_cast_of_nonneg p hp0
     have hq_eq : ((q.natAbs : Nat) : Int) = q := natAbs_cast_of_nonneg q hq0
     unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+    refine ite_cond_congr (propext ?_)
+    rw [natAbs_eq_one_iff] <;> omega
   · have hqlt : q < 0 := by omega
     rw [dblLast_of_nonneg p hp0, dblFirst_of_neg q hqlt]
     have hp_eq : ((p.natAbs : Nat) : Int) = p := natAbs_cast_of_nonneg p hp0
     have hq_eq : ((q.natAbs : Nat) : Int) = -q := natAbs_cast_of_neg q hqlt
     unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+    refine ite_cond_congr (propext ?_)
+    rw [natAbs_eq_one_iff] <;> omega
   · have hplt : p < 0 := by omega
     rw [dblLast_of_neg p hplt, dblFirst_of_nonneg q hq0]
     have hp_eq : ((p.natAbs : Nat) : Int) = -p := natAbs_cast_of_neg p hplt
     have hq_eq : ((q.natAbs : Nat) : Int) = q := natAbs_cast_of_nonneg q hq0
     unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+    refine ite_cond_congr (propext ?_)
+    rw [natAbs_eq_one_iff] <;> omega
   · have hplt : p < 0 := by omega
     have hqlt : q < 0 := by omega
     rw [dblLast_of_neg p hplt, dblFirst_of_neg q hqlt]
     have hp_eq : ((p.natAbs : Nat) : Int) = -p := natAbs_cast_of_neg p hplt
     have hq_eq : ((q.natAbs : Nat) : Int) = -q := natAbs_cast_of_neg q hqlt
     unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+    refine ite_cond_congr (propext ?_)
+    rw [natAbs_eq_one_iff] <;> omega
 
 /-- At the left sentinel the absolute gap matches the directed gap, for a nonzero entry `x`.
 Cf. the signed directed correspondence of Shamir-Peer Lecture 11 signed setting. -/
@@ -967,16 +963,14 @@ theorem left_gap (x : Int) (hx : 1 ≤ x.natAbs) :
   · rw [dblFirst_of_nonneg x h0]
     have hp_eq : ((x.natAbs : Nat) : Int) = x := natAbs_cast_of_nonneg x h0
     unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+    refine ite_cond_congr (propext ?_)
+    rw [natAbs_eq_one_iff] <;> omega
   · have hlt : x < 0 := by omega
     rw [dblFirst_of_neg x hlt]
     have hp_eq : ((x.natAbs : Nat) : Int) = -x := natAbs_cast_of_neg x hlt
     unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+    refine ite_cond_congr (propext ?_)
+    rw [natAbs_eq_one_iff] <;> omega
 
 /-- At the right sentinel the absolute gap matches the directed gap, for an entry with
 `x.natAbs ≤ n`.
@@ -989,16 +983,14 @@ theorem right_gap (x : Int) (n : Nat) (hxle : x.natAbs ≤ n) :
   · rw [dblLast_of_nonneg x h0, e1, e2]
     have hp_eq : ((x.natAbs : Nat) : Int) = x := natAbs_cast_of_nonneg x h0
     unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+    refine ite_cond_congr (propext ?_)
+    rw [natAbs_eq_one_iff] <;> omega
   · have hlt : x < 0 := by omega
     rw [dblLast_of_neg x hlt, e1, e2]
     have hp_eq : ((x.natAbs : Nat) : Int) = -x := natAbs_cast_of_neg x hlt
     unfold isGap isDirGap
-    refine if_congr ?_ rfl rfl
-    rw [natAbs_eq_one_iff]
-    omega
+    refine ite_cond_congr (propext ?_)
+    rw [natAbs_eq_one_iff] <;> omega
 
 /-- Empty signed and doubled framings agree. -/
 theorem empty_gap (n : Nat) :
@@ -1008,9 +1000,8 @@ theorem empty_gap (n : Nat) :
   rw [e1, e2]
   symm
   unfold isGap isDirGap
-  refine if_congr ?_ rfl rfl
-  rw [natAbs_eq_one_iff]
-  omega
+  refine ite_cond_congr (propext ?_)
+  rw [natAbs_eq_one_iff] <;> omega
 
 /-- Membership in the identity interval is bounded. -/
 theorem mem_Icc_bounds (n k : Nat) (h : k ∈ List.Icc 1 n) : 1 ≤ k ∧ k ≤ n := by
@@ -1597,7 +1588,7 @@ theorem ssortable (n : Nat) (pi : List Int) (h : SValid n pi) :
 
 noncomputable instance decSSortableIn (n : Nat) (pi : List Int) :
     DecidablePred (fun k => SSortableIn k n pi) :=
-  Classical.decPred _
+  fun k => Classical.propDecidable _
 
 /-- Signed reversal distance as a genuine minimum; cf. Lecture 11 signed setting. -/
 noncomputable def sdist (n : Nat) (pi : List Int) (h : SValid n pi) : Nat :=

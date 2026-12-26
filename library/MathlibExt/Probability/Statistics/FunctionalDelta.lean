@@ -220,7 +220,7 @@ theorem TendstoInDistribution.extended_comp {X Y : Type*} [TopologicalSpace X] [
     (hgU : ∀ n, AEMeasurable (fun ω ↦ g n (U n ω)) μ) (hgV : AEMeasurable (fun ω ↦ g₀ (V ω)) μ') :
     TendstoInDistribution (fun n ω ↦ g n (U n ω)) atTop (fun ω ↦ g₀ (V ω)) (fun _ ↦ μ) μ' := by
   refine ⟨hgU, hgV, tendsto_of_forall_isClosed_limsup_le' fun K hK ↦ ?_⟩
-  simp only [ProbabilityMeasure.coe_mk]
+  simp only [Measure.coe_toProbabilityMeasure]
   rw [Measure.map_apply_of_aemeasurable hgV hK.measurableSet]
   simp_rw [Measure.map_apply_of_aemeasurable (hgU _) hK.measurableSet]
   -- The closed sets `S k` capture all points where some `g m`, `m ≥ k`, lands in `K`.
@@ -232,7 +232,7 @@ theorem TendstoInDistribution.extended_comp {X Y : Type*} [TopologicalSpace X] [
   have h1 : ∀ k, limsup (fun n ↦ μ ((fun ω ↦ g n (U n ω)) ⁻¹' K)) atTop ≤ μ' (V ⁻¹' S k) := by
     intro k
     have hlim := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hUV.tendsto (hS_closed k)
-    simp only [ProbabilityMeasure.coe_mk] at hlim
+    simp only [Measure.coe_toProbabilityMeasure] at hlim
     rw [Measure.map_apply_of_aemeasurable hUV.aemeasurable_limit (hS_closed k).measurableSet]
       at hlim
     have hmid : limsup (fun n ↦ μ (U n ⁻¹' S k)) atTop ≤ μ' (V ⁻¹' S k) := by

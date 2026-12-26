@@ -152,9 +152,7 @@ theorem integral_absorptionTime_of_generator_eq_neg_of_tendstoUniformlyOn
     hX.1
   have hcont : ∀ ω : Ω, Continuous (fun t : ℝ≥0 => X t ω) :=
     hX.2.1
-  have hNN : Continuous Real.toNNReal :=
-    Continuous.subtype_mk (continuous_id.max continuous_const)
-      (fun x => le_max_right x 0)
+  have hNN : Continuous Real.toNNReal := continuous_real_toNNReal
   -- Inner integrands are integrable on compact time intervals.
   have hinner : ∀ (n : ℕ) (ω : Ω) (τ : ℝ),
       IntegrableOn (fun s : ℝ => g n (X (Real.toNNReal s) ω))

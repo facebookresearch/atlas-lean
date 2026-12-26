@@ -80,7 +80,7 @@ private theorem exists_le_degree_eq (N : ℕ) (x : σ →₀ ℕ) (hx : N ≤ x.
     · subst h
       rw [Finsupp.single_eq_same]
       omega
-    · rw [Finsupp.single_apply, ite_eq_right h]
+    · rw [Finsupp.single_apply, ite_eq_right (Ne.symm h)]
       omega
 
 omit [Finite σ] in
@@ -168,17 +168,19 @@ private noncomputable def coeAlgHom (R : Type u) [CommRing R] (σ : Type w) :
   rfl
 
 private theorem map_coeAlgHom_idealOfVars :
-    Ideal.map (coeAlgHom R σ) (MvPolynomial.idealOfVars σ R) =
+    Ideal.map (coeAlgHom R σ).toRingHom (MvPolynomial.idealOfVars σ R) =
       Ideal.span (Set.range (X : σ → MvPowerSeries σ R)) := by
   rw [MvPolynomial.idealOfVars, Ideal.map_span, ← Set.range_comp]
   congr 1
   ext q
-  simp only [Set.mem_range, Function.comp_apply, coeAlgHom_apply, MvPolynomial.coe_X]
+  simp only [Set.mem_range, Function.comp_apply]
+  change (∃ y, coeAlgHom R σ (MvPolynomial.X y) = q) ↔ ∃ y, X y = q
+  simp only [coeAlgHom_apply, MvPolynomial.coe_X]
 
 private theorem coe_mem_pow_span_X_of_mem {N : ℕ} {t : MvPolynomial σ R}
     (ht : t ∈ MvPolynomial.idealOfVars σ R ^ N) :
     (t : MvPowerSeries σ R) ∈ Ideal.span (Set.range (X : σ → MvPowerSeries σ R)) ^ N := by
-  have := Ideal.mem_map_of_mem (coeAlgHom R σ) ht
+  have := Ideal.mem_map_of_mem (coeAlgHom R σ).toRingHom ht
   rwa [Ideal.map_pow, map_coeAlgHom_idealOfVars] at this
 
 end Coe
@@ -301,7 +303,7 @@ private theorem beta0_ker (N : ℕ) (a : MvPolynomial σ S) (ha : a ∈ MvPolyno
     beta0 R S σ N a = 0 := by
   rw [MvPolynomial.pow_idealOfVars_eq_span] at ha
   suffices h : Ideal.span ((fun y => MvPolynomial.monomial y (1 : S)) '' (Finsupp.degree ⁻¹' {N})) ≤
-      RingHom.ker (beta0 R S σ N) from RingHom.mem_ker.mp (h ha)
+      RingHom.ker (beta0 R S σ N).toRingHom from RingHom.mem_ker.mp (h ha)
   refine Ideal.span_le.mpr ?_
   rintro _ ⟨y, hy, rfl⟩
   rw [SetLike.mem_coe, RingHom.mem_ker]
@@ -367,7 +369,7 @@ private noncomputable def G (S : Type v) [CommRing S] [Algebra R S] (φ : ι →
       →ₐ[S] S ⊗[R] (MvPowerSeries σ R ⧸ Ideal.span (Set.range φ)) :=
   Ideal.Quotient.liftₐ _ (G0 S φ N hN) fun a ha => by
     suffices h : Ideal.span (Set.range fun i => MvPowerSeries.map (algebraMap R S) (φ i)) ≤
-        RingHom.ker (G0 S φ N hN) from RingHom.mem_ker.mp (h ha)
+        RingHom.ker (G0 S φ N hN).toRingHom from RingHom.mem_ker.mp (h ha)
     refine Ideal.span_le.mpr ?_
     rintro _ ⟨i, rfl⟩
     rw [SetLike.mem_coe, RingHom.mem_ker]
@@ -553,7 +555,7 @@ private theorem pow_span_X_le_of_forall_X_pow_mem [Fintype σ] (N : ℕ) (I : Id
     intro j
     by_cases hij : i = j
     · subst hij; rwa [Finsupp.single_eq_same]
-    · rw [Finsupp.single_apply, ite_eq_right hij]; exact Nat.zero_le _
+    · rw [Finsupp.single_apply, ite_eq_right (Ne.symm hij)]; exact Nat.zero_le _
   rw [hsplit, ← one_mul (1 : R), ← monomial_mul_monomial, ← X_pow_eq]
   exact Ideal.mul_mem_right _ _ (hI i)
 

@@ -167,7 +167,7 @@ private theorem charLength_comp_le (T : UnrootedBinaryTree X) (φ : S' → S) (�
   refine Set.ncard_le_ncard (fun e he => ⟨he.1, ?_⟩)
   have h2 := he.2
   induction e using Sym2.ind with
-  | h u v =>
+  | mk u v =>
     simp only [Set.mem_ofPred_eq, changed_mk, Function.comp_apply] at h2 ⊢
     exact fun h => h2 (by simp [h])
 
@@ -186,7 +186,7 @@ private theorem charLength_le_of_iso {T T' : UnrootedBinaryTree X} (h : T.Iso T'
     (Sym2.map.injective e.symm.injective).injOn
   obtain ⟨hf1, hf2⟩ := hf
   induction f using Sym2.ind with
-  | h u v =>
+  | mk u v =>
     simp only [Set.mem_ofPred_eq, changed_mk, Function.comp_apply, Sym2.map_mk,
       SimpleGraph.mem_edgeSet, Set.mem_inter_iff] at hf1 hf2 ⊢
     exact ⟨e.symm.map_adj_iff.mpr hf1, hf2⟩
@@ -265,7 +265,7 @@ private theorem charLength_split_le_one (T : UnrootedBinaryTree X) {A : Finset X
     refine (Set.ncard_le_ncard (t := {s(v, p)}) fun e he => ?_).trans (Set.ncard_singleton _).le
     obtain ⟨he1, he2⟩ := he
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       by_contra hne
       have hab : (T.G.deleteEdges {s(v, p)}).Adj a b :=
         SimpleGraph.deleteEdges_adj.mpr ⟨he1, hne⟩
@@ -291,7 +291,7 @@ private theorem mem_edgeSplits_of_charLength_le_one (T : UnrootedBinaryTree X) (
   · obtain ⟨e, he⟩ := Set.ncard_eq_one.mp h1
     have hemem : e ∈ T.G.edgeSet ∩ {e | Changed σ e} := he ▸ Set.mem_singleton e
     induction e using Sym2.ind with
-    | h p v =>
+    | mk p v =>
       obtain ⟨hpv, hch⟩ := hemem
       rw [SimpleGraph.mem_edgeSet] at hpv
       have hch' : σ p ≠ σ v := hch
@@ -420,7 +420,7 @@ private theorem exists_convex_refinement (T : UnrootedBinaryTree X) (χ : X → 
     refine Set.ncard_le_ncard fun e he => ⟨he.1, ?_⟩
     obtain ⟨he1, he2⟩ := he
     induction e using Sym2.ind with
-    | h a b => exact fun hab => he2 (hsame he1 hab)
+    | mk a b => exact fun hab => he2 (hsame he1 hab)
   have hge : ℓ[T] χ ≤ ℓ[T] comp := by
     rw [hχ]
     exact charLength_comp_le T φ comp
@@ -458,7 +458,7 @@ private theorem exists_convex_refinement (T : UnrootedBinaryTree X) (χ : X → 
       refine Set.ncard_lt_ncard ⟨fun e he => ⟨he.1, ?_⟩, fun hsub => ?_⟩
       · obtain ⟨he1, he2⟩ := he
         induction e using Sym2.ind with
-        | h a b =>
+        | mk a b =>
           have hab : T.G.Adj a b := he1
           change σ' a ≠ σ' b at he2
           change σ a ≠ σ b
@@ -704,7 +704,7 @@ private theorem charLength_le_card_filter_ne [DecidableEq S] (T : UnrootedBinary
         refine Set.ncard_le_ncard fun e he => ?_
         obtain ⟨he1, he2⟩ := he
         induction e using Sym2.ind with
-        | h a b =>
+        | mk a b =>
           change σ a ≠ σ b at he2
           have hab : T.G.Adj a b := he1
           rw [Finset.coe_biUnion]

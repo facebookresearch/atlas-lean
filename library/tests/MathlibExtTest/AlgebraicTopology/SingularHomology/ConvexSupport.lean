@@ -47,7 +47,9 @@ private lemma signed_nonzero : signedPoints (1 : G) ≠ 0 := by
     dsimp only [pointHomologyClass, detect]
     rw [Category.assoc, Iso.inv_hom_id_assoc, Sigma.ι_comp_desc]
   have eq : signedPoints ≫ detect = 𝟙 G := by
-    rw [signedPoints, Preadditive.sub_comp, h, h]; simp [p, separated]
+    rw [signedPoints, Preadditive.sub_comp, h, h]
+    dsimp only [p]
+    rw [if_pos rfl, if_neg separated, sub_zero]
   intro hz
   have := ConcreteCategory.congr_hom eq (1 : G)
   change detect (signedPoints 1) = 1 at this

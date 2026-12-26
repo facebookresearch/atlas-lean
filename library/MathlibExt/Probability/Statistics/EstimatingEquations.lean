@@ -41,7 +41,7 @@ are not covered. Independent, non-identically distributed clusters are treated i
 The proof reuses the vector Z-estimator theorem
 `VectorInference.tendstoInDistribution_sqrt_smul_sub_of_estimatingEquation` (applied with
 the cluster as the IID unit), whose own proof runs through the multivariate CLT
-(`tendstoInDistribution_inv_sqrt_smul_sum_sub`), a vector Taylor step with a Lipschitz
+(`tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner`), a vector Taylor step with a Lipschitz
 uniform remainder (`norm_sub_sub_fderiv_le`, `norm_avg_add_avg_apply_le`), and Slutsky's
 theorem (`tendstoInDistribution_of_tendstoInMeasure_sub`). Its limit `-A⁻¹ Y` is then
 identified with `N(0, A⁻¹ B A⁻ᵀ)` through the repository's sandwich operator
@@ -259,10 +259,10 @@ theorem covarianceOperator_map_eq_integral_rankOne
   have hμ : MemLp id 2 (μX.map ψ₀) := memLp_id_map_of_integrable_sq_norm hψ_meas hψ_sq
   have hrank : Continuous fun s : E => InnerProductSpace.rankOne ℝ s s := by
     have e : (fun s : E => InnerProductSpace.rankOne ℝ s s) =
-        fun s => ContinuousLinearMap.smulRightL ℝ E E (innerSL ℝ s) s := by
+        fun s => StrongDual.smulRightL ℝ E E (innerSL ℝ s) s := by
       funext s; ext v; simp
     rw [e]
-    exact (ContinuousLinearMap.smulRightL ℝ E E).continuous₂.comp
+    exact (StrongDual.smulRightL ℝ E E).continuous₂.comp
       ((innerSL ℝ).continuous.prodMk continuous_id)
   have hV : Integrable (fun x => InnerProductSpace.rankOne ℝ (ψ₀ x) (ψ₀ x)) μX := by
     refine Integrable.mono' hψ_sq (hrank.comp_aestronglyMeasurable hψ_meas.aestronglyMeasurable)

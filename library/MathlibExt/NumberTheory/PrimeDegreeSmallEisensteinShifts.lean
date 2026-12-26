@@ -275,8 +275,8 @@ public theorem small_eisenstein_shifts_realize_prime_symmetric_groups (p m N : �
   let c := Gal.galActionHom f ℂ (Gal.restrict f ℂ (Complex.conjAe.restrictScalars ℚ))
   have count := Gal.card_complex_roots_eq_card_real_add_card_not_gal_inv f
   simp only [Set.toFinset_card] at count
-  change Fintype.card (f.rootSet ℂ) = Fintype.card (f.rootSet ℝ) + c.support.card at count
-  have nc := Equiv.Perm.card_support_ne_one c
+  change Fintype.card (f.rootSet ℂ) = Fintype.card (f.rootSet ℝ) + c.supportFinset.card at count
+  have nc := Equiv.Perm.card_supportFinset_ne_one c
   have eq : Fintype.card (f.rootSet ℝ) = p - 2 := by omega
   have bij := Gal.galActionHom_bijective_of_prime_degree ir (d ▸ hp) (by omega)
   have e := Fintype.equivFinOfCardEq cr

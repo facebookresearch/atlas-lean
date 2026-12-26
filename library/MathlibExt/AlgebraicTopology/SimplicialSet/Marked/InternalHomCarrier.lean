@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.ParameterForget
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingNaturality
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.ParameterForget
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingNaturality
 
 /-!
 # The original marked internal-Hom carrier
@@ -18,6 +20,8 @@ mapping complex. An edge is marked precisely when its same entire prism
 preserves the maximal parameter marking. Original pre- and postcomposition
 preserve this condition. No marked model structure is assumed.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

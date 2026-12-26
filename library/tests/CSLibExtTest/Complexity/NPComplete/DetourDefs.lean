@@ -57,7 +57,7 @@ private theorem turns_everywhere {v : Fin 2 × Fin 2} (W : G₂.Walk v v)
   have hsub : W.edges ⊆ gridEdges := fun e he => by
     have := W.edges_subset_edgeSet he
     induction e using Sym2.ind with
-    | h x y => exact key x y this
+    | mk x y => exact key x y this
   have hlen : gridEdges.length ≤ W.edges.length := by
     rw [SimpleGraph.Walk.length_edges, hW.length_eq]; decide
   have hperm := (List.subperm_of_subset hW.edges_nodup hsub).perm_of_length_le hlen

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Complexity.NPComplete.HedonicCoreStablePartitionDefs
+import Mathlib.Data.Fintype.Powerset
 
 namespace MetaMathlibExt.Complexity.NPComplete.HedonicCoreStablePartition
 
@@ -68,7 +69,9 @@ private theorem cyclic_blocked : ∀ a b c : Finset (Fin 3), 0 ∈ a → 1 ∈ b
     (0 ∈ c → a = c) → (1 ∈ c → b = c) →
     ∃ S : Finset (Fin 3), S.Nonempty ∧ ∀ p ∈ S,
       Prefers cyclicInst p S (if p = 0 then a else if p = 1 then b else c) := by
-  unfold Prefers listing
+  letI (p : Fin 3) (S T : Finset (Fin 3)) : Decidable (Prefers cyclicInst p S T) := by
+    unfold Prefers listing
+    infer_instance
   decide
 
 /-- The cyclic game is well formed. -/

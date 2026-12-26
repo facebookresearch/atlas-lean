@@ -99,12 +99,12 @@ noncomputable def bilateralShiftLinMap : ℓ²(ℤ, 𝕜) →ₗ[𝕜] ℓ²(ℤ
   map_add' x y := by
     apply lp.ext
     funext i
-    simp only [lp.coeFn_add, bilateralShiftFun_apply, Pi.add_apply]
+    simp only [lp.coe_mk, FunLike.coe_add, bilateralShiftFun_apply, Pi.add_apply]
   map_smul' c x := by
     apply lp.ext
     funext i
-    simp only [lp.coeFn_smul, bilateralShiftFun_apply, Pi.smul_apply, smul_eq_mul,
-      RingHom.id_apply]
+    simp only [lp.coe_mk, FunLike.coe_smul, bilateralShiftFun_apply, Pi.smul_apply,
+      smul_eq_mul, RingHom.id_apply]
 
 /-- **Bilateral backward shift as a linear map.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$
 and let $\ell^2(\mathbb{Z}, \mathbb{K})$ be the space of square-summable functions
@@ -116,12 +116,12 @@ noncomputable def bilateralBackwardLinMap : ℓ²(ℤ, 𝕜) →ₗ[𝕜] ℓ²(
   map_add' x y := by
     apply lp.ext
     funext i
-    simp only [lp.coeFn_add, bilateralBackwardFun_apply, Pi.add_apply]
+    simp only [lp.coe_mk, FunLike.coe_add, bilateralBackwardFun_apply, Pi.add_apply]
   map_smul' c x := by
     apply lp.ext
     funext i
-    simp only [lp.coeFn_smul, bilateralBackwardFun_apply, Pi.smul_apply, smul_eq_mul,
-      RingHom.id_apply]
+    simp only [lp.coe_mk, FunLike.coe_smul, bilateralBackwardFun_apply, Pi.smul_apply,
+      smul_eq_mul, RingHom.id_apply]
 
 theorem bilateralShiftLinMap_apply (x : ℓ²(ℤ, 𝕜)) (i : ℤ) :
     bilateralShiftLinMap x i = bilateralShiftFun (x : ℤ → 𝕜) i := rfl

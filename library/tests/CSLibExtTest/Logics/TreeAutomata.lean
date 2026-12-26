@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.TreeAutomata
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases

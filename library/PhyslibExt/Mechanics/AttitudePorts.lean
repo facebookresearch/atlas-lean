@@ -241,7 +241,7 @@ lemma crossProductVee_transpose_mul_deriv_rotMatrix {q : ℝ → ℍ} {ω : ℝ 
   have hN : normSq (q t) = 1 := by
     rw [Quaternion.normSq_eq_norm_mul_self, hunit, mul_one]
   have hd : deriv (fun s => rotMatrix (q s)) t = rotMatrix (q t) * crossProductMatrix (ω t) := by
-    exact HasDerivAt.deriv (F := Fin 3 → Fin 3 → ℝ) (hasDerivAt_rotMatrix hq)
+    exact (hasDerivAt_rotMatrix hq).deriv
   rw [hd, ← Matrix.mul_assoc, rotMatrix_transpose_mul_self, hN, one_pow, one_smul,
     Matrix.one_mul]
   ext i

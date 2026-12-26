@@ -54,7 +54,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
 p-values are at most `α / (m - k + 1)`. (`r = 0` always qualifies.) -/
 noncomputable def holmIndex (α : ℝ) (p : Fin m → ℝ) : ℕ :=
   ((Finset.range (m + 1)).filter fun r : ℕ =>
-    ∀ k ∈ Finset.Icc (1 : ℕ) r, k ≤ numBelow p (α / ((m : ℝ) - k + 1))).max' ⟨0, by simp; omega⟩
+    ∀ k ∈ Finset.Icc (1 : ℕ) r, k ≤ numBelow p (α / ((m : ℝ) - k + 1))).max' ⟨0, by simp⟩
 
 /-- The hypotheses rejected by Holm's step-down procedure at level `α`: those whose p-value is
 at most `α / (m - r + 1)` with `r = holmIndex α p`; these are the hypotheses with the `r`
@@ -65,7 +65,7 @@ noncomputable def holmRejections (α : ℝ) (p : Fin m → ℝ) : Finset (Fin m)
 /-- Holm's step-down count is at most `m`. -/
 theorem holmIndex_le (α : ℝ) (p : Fin m → ℝ) : holmIndex α p ≤ m := by
   have h := Finset.max'_mem ((Finset.range (m + 1)).filter fun r : ℕ =>
-    ∀ k ∈ Finset.Icc (1 : ℕ) r, k ≤ numBelow p (α / ((m : ℝ) - k + 1))) ⟨0, by simp; omega⟩
+    ∀ k ∈ Finset.Icc (1 : ℕ) r, k ≤ numBelow p (α / ((m : ℝ) - k + 1))) ⟨0, by simp⟩
   simp only [Finset.mem_filter, Finset.mem_range] at h
   exact Nat.lt_succ_iff.1 h.1
 
@@ -74,7 +74,7 @@ p-values are at most `α / (m - k + 1)`. -/
 theorem le_numBelow_of_le_holmIndex {α : ℝ} {p : Fin m → ℝ} {k : ℕ} (hk₁ : 1 ≤ k)
     (hk : k ≤ holmIndex α p) : k ≤ numBelow p (α / ((m : ℝ) - k + 1)) := by
   have h := Finset.max'_mem ((Finset.range (m + 1)).filter fun r : ℕ =>
-    ∀ k ∈ Finset.Icc (1 : ℕ) r, k ≤ numBelow p (α / ((m : ℝ) - k + 1))) ⟨0, by simp; omega⟩
+    ∀ k ∈ Finset.Icc (1 : ℕ) r, k ≤ numBelow p (α / ((m : ℝ) - k + 1))) ⟨0, by simp⟩
   simp only [Finset.mem_filter] at h
   exact h.2 k (Finset.mem_Icc.2 ⟨hk₁, hk⟩)
 

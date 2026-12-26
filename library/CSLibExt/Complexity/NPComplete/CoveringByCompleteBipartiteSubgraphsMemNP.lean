@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import Mathlib.Data.List.Flatten
 
 /-!
 # COVERING BY COMPLETE BIPARTITE SUBGRAPHS belongs to NP

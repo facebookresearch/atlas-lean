@@ -98,7 +98,7 @@ theorem isLeast_security : IsLeast (Set.range (payoff p A σ)) (security p A σ)
   constructor
   · refine ⟨fun i => StdSimplex.single (r i), sum_congr rfl fun i _ => ?_⟩
     simp only [StdSimplex.weights_single, Finsupp.single_apply, ite_mul, one_mul, zero_mul,
-      sum_ite_eq, mem_univ, ite_true]
+      sum_ite_eq', mem_univ, ite_true]
     exact (hr i).symm
   · rintro _ ⟨y, rfl⟩
     apply sum_le_sum
@@ -183,7 +183,7 @@ theorem isGreatest_pooling_security [Nonempty I] :
   · refine ⟨StdSimplex.single i, ?_⟩
     simp only [security_pooling]
     simpa only [StdSimplex.weights_single, Finsupp.single_apply, ite_mul, one_mul, zero_mul,
-      sum_ite_eq, mem_univ, ite_true] using hi.symm
+      sum_ite_eq', mem_univ, ite_true] using hi.symm
   · rintro _ ⟨q, rfl⟩
     simp only [security_pooling]
     calc ∑ i, q.weights i * v i ≤ ∑ i, q.weights i * univ.sup' univ_nonempty v :=

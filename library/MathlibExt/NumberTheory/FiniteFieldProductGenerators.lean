@@ -39,7 +39,7 @@ private abbrev gen (k : Type*) [Field k] {L : Type*} [Field L] [Algebra k L] {m 
 
 private noncomputable abbrev kern (k : Type*) [Field k] {L : Type*} [Field L]
     [Algebra k L] {m : ℕ} (v : V L m) :=
-  RingHom.ker (ev k v)
+  RingHom.ker (ev k v).toRingHom
 
 private lemma evComm (g : Gal(L/k)) (v : V L m) :
     g.toAlgHom.comp (ev k v) = ev k (g ∘ v) :=
@@ -48,8 +48,11 @@ private lemma evComm (g : Gal(L/k)) (v : V L m) :
 private lemma kerOrbit {u v : V L m} (hu : gen k u) (hv : gen k v) :
     kern k u = kern k v ↔ ∃ g : Gal(L/k), g ∘ u = v := by
   constructor
-  · intro e; let a := Ideal.quotientKerAlgEquivOfSurjective hu
-    let b := Ideal.quotientKerAlgEquivOfSurjective hv
+  · intro e
+    let a : (MvPolynomial (Fin m) k ⧸ kern k u) ≃ₐ[k] L :=
+      Ideal.quotientKerAlgEquivOfSurjective (f := ev k u) hu
+    let b : (MvPolynomial (Fin m) k ⧸ kern k v) ≃ₐ[k] L :=
+      Ideal.quotientKerAlgEquivOfSurjective (f := ev k v) hv
     let c := Ideal.quotientEquivAlgOfEq k e
     refine ⟨(a.symm.trans c).trans b, funext fun j => ?_⟩
     have h : a (Ideal.Quotient.mk _ (X j)) = u j := aeval_X u j
@@ -81,7 +84,7 @@ private lemma crt (v : Fin r → V L m) :
       have h : f ∈ kern k (v i) := a; change kern k (v i) = kern k (v j) at eq
       rw [eq] at h; exact one_ne_zero (b.symm.trans h)
   · rintro ⟨row, diff⟩ w; choose f hf using fun i => row i (w i)
-    have mx (i) := RingHom.ker_isMaximal_of_surjective (ev k (v i)) (row i)
+    have mx (i) := RingHom.ker_isMaximal_of_surjective (ev k (v i)).toRingHom (row i)
     obtain ⟨g, h⟩ :=
       Ideal.exists_forall_sub_mem_ideal (I := fun i => kern k (v i))
         (fun i j ij => Ideal.isCoprime_of_isMaximal (diff.ne ij)) f

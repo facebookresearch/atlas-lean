@@ -40,8 +40,9 @@ private lemma kron_transpose_rank_le {K X Y : Type*} [Field K] [Fintype X] [Fint
       congrArg (fun M : Matrix X Y K => (M ⊗ₖ Mᵀ).rank) h
     _ = ((B ⊗ₖ Cᵀ) * (C ⊗ₖ Bᵀ)).rank := by rw [Matrix.transpose_mul, Matrix.mul_kronecker_mul]
     _ ≤ (B ⊗ₖ Cᵀ).rank := Matrix.rank_mul_le_left _ _
-    _ ≤ Fintype.card (Fin A.rank × Fin A.rank) := Matrix.rank_le_card_width _
-    _ = A.rank ^ 2 := by simp [pow_two]
+    _ ≤ Fintype.card (Fin (Module.finrank K f.range) × Fin (Module.finrank K f.range)) :=
+      Matrix.rank_le_card_width _
+    _ = A.rank ^ 2 := by simp [f, Matrix.finrank_range_mulVecLin, pow_two]
 
 private lemma card_le_kron_rank {K X Y I : Type*} [Field K] [Fintype X] [Fintype Y] [Fintype I]
     (A : Matrix X Y K) (x : I → X) (y : I → Y) (hd : ∀ i, A (x i) (y i) ≠ 0)

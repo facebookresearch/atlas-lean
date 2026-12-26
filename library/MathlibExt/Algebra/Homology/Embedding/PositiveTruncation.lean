@@ -184,7 +184,7 @@ variable [Abelian C]
 local notation "e₊" => ChainComplex.kernelTailEmbedding
 
 private theorem positive_boundary_zero : e₊.BoundaryLE 0 :=
-  e₊.boundaryLE (k' := 0) (by change 0 + 1 = 0 + 1; rfl)
+  e₊.boundaryLE (i' := 0) (by change 0 + 1 = 0 + 1; rfl)
     (by intro i; change i + 1 ≠ 0; omega)
 
 private theorem positive_not_boundary_succ (i : ℕ) : ¬ e₊.BoundaryLE (i + 1) :=

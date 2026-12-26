@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.BoundedVariation
 public import Mathlib.Analysis.CStarAlgebra.Classes

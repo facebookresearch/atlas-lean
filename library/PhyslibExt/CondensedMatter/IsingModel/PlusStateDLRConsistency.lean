@@ -117,7 +117,7 @@ lemma bond_glue_ovrBox_eq_of_notMem {n m : ℕ} (hnm : n ≤ m) (η : ConfigSpac
     (heB : e ∉ bondFinsetTouch d n) :
     bond (glue η (ovrBox hnm σ τ)) e = bond (glue η σ) e := by
   induction e with
-  | h a b =>
+  | mk a b =>
     rw [SimpleGraph.mem_edgeSet] at heE
     rw [bond_mk, bond_mk]
     have ha : a ∉ box d n := fun h => heB (StatMech.Lattice.mk_mem_bondFinsetTouch heE (Or.inl h))
@@ -133,7 +133,7 @@ lemma bondFinsetTouch_subset {n m : ℕ} (hnm : n ≤ m) :
   have heE : e ∈ (hypercubicLattice d).edgeSet :=
     StatMech.Lattice.bondFinsetTouch_subset_edgeSet n e he
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [SimpleGraph.mem_edgeSet] at heE
     rw [StatMech.Ising.bondFinsetTouch, Finset.mem_image] at he
     obtain ⟨p, hp, hpe⟩ := he

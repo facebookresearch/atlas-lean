@@ -116,10 +116,10 @@ private lemma mem_reflectedTriangle_iff (x : EuclideanSpace ℝ (Fin 2)) :
   · constructor <;> linarith
 
 private lemma parallelepiped_eq_union :
-    parallelepiped euclideanPlaneBasis =
+    parallelepiped ℝ euclideanPlaneBasis =
       standardTriangle ∪ reflect '' standardTriangle := by
-  rw [show parallelepiped euclideanPlaneBasis =
-      parallelepiped (euclideanPlaneBasis).toBasis from rfl,
+  rw [show parallelepiped ℝ euclideanPlaneBasis =
+      parallelepiped ℝ (euclideanPlaneBasis).toBasis from rfl,
     parallelepiped_basis_eq]
   ext x
   simp only [Set.mem_ofPred_eq, Set.mem_union]
@@ -236,7 +236,7 @@ private lemma two_volume_standardTriangle :
         reflectedTriangle_measurableSet
       rw [volume_triangle_inter_reflect, add_zero] at hunion
       exact hunion.symm
-    _ = volume (parallelepiped euclideanPlaneBasis) := by
+    _ = volume (parallelepiped ℝ euclideanPlaneBasis) := by
       rw [parallelepiped_eq_union]
     _ = 1 := (euclideanPlaneBasis).volume_parallelepiped
 
@@ -336,9 +336,9 @@ theorem _root_.MeasureTheory.toReal_volume_convexHull_triangle
 
 private lemma unitSquare_eq_parallelepiped :
     {x : EuclideanSpace ℝ (Fin 2) | ∀ i, 0 ≤ x.ofLp i ∧ x.ofLp i ≤ 1} =
-      parallelepiped euclideanPlaneBasis := by
-  rw [show parallelepiped euclideanPlaneBasis =
-      parallelepiped (euclideanPlaneBasis).toBasis from rfl,
+      parallelepiped ℝ euclideanPlaneBasis := by
+  rw [show parallelepiped ℝ euclideanPlaneBasis =
+      parallelepiped ℝ (euclideanPlaneBasis).toBasis from rfl,
     parallelepiped_basis_eq]
   ext x
   simp

@@ -91,7 +91,7 @@ def bond (s : ConfigSpace V) (e : Sym2 V) : ℝ :=
 /-- A bond variable is `1` or `-1`. -/
 lemma bond_eq_pm (s : ConfigSpace V) (e : Sym2 V) : bond s e = 1 ∨ bond s e = -1 := by
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [bond_mk]; unfold spin
     by_cases hx : s x <;> by_cases hy : s y <;> simp [hx, hy]
 

@@ -136,7 +136,7 @@ private theorem coeff_rename_eq_sum [DecidableEq σ] (ρ : σ → σ) (p : MvPol
   nth_rewrite 1 [p.as_sum]
   rw [map_sum, MvPolynomial.coeff_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [rename_monomial, MvPolynomial.coeff_monomial]
+  simp only [rename_monomial, MvPolynomial.coeff_monomial, eq_comm]
 
 omit [Fintype σ] in
 private theorem mem_support_rename_mapDomain {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coeff m)
@@ -401,7 +401,7 @@ private theorem false_of_single {f : MvPolynomial σ ℝ} (hf : IsRayleigh c f)
 private theorem mapDomain_apply_eq_sum [DecidableEq σ] (ρ : σ → σ) (γ : σ →₀ ℕ) (l : σ) :
     γ.mapDomain ρ l = ∑ k, if ρ k = l then γ k else 0 := by
   rw [mapDomain, sum_fintype _ _ (by simp)]
-  simp [single_apply]
+  simp [single_apply, eq_comm]
 
 /-- Brändén and Huh, Lemma 2.22 (2), in the case where `α` and `β` have disjoint supports: the
 variables in the support of `β` are identified with a single variable `n`. -/

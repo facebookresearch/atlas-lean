@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Field.ZMod
 public import MathlibExt.FieldTheory.Finite.PermutationPolynomial
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 import Mathlib.Data.Nat.Prime.Basic
 import MathlibExt.Algebra.ZModPermutationPolynomial
 import MathlibExt.FieldTheory.Finite.MonomialPermutationPolynomial

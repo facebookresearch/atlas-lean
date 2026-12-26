@@ -13,6 +13,7 @@ module
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 public import Mathlib.Algebra.Homology.TotalComplex
 public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+import Mathlib.CategoryTheory.Preadditive.FunctorCategory
 
 /-!
 # Alternating bicomplex of a bisimplicial object
@@ -127,7 +128,7 @@ theorem bisimplicialAlternatingBicomplex_horizontal_d_f_eq_sum
       ∑ i : Fin (p + 2), (-1 : ℤ) ^ (i : ℕ) •
         (B.δ i).app (Opposite.op ⦋q⦌) := by
   rw [bisimplicialAlternatingBicomplex_horizontal_d_f]
-  simp [AlternatingFaceMapComplex.objD]
+  simp [AlternatingFaceMapComplex.objD, NatTrans.app_zsmul]
 
 /-- The horizontal chain-map differential is the alternating sum of the
 inner alternating-complex maps induced by the outer faces. -/

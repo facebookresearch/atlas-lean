@@ -335,7 +335,7 @@ theorem smul_sym2_injective (a : Sym2 (Site d)) :
   intro g g' h
   simp only at h
   induction a with
-  | h x y =>
+  | mk x y =>
     rw [smul_sym2_mk, smul_sym2_mk, Sym2.eq_iff] at h
     apply Multiplicative.toAdd.injective
     funext i

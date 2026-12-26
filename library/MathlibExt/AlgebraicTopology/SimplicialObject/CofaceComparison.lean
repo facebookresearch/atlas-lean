@@ -81,6 +81,7 @@ def CofaceComparison.alternatingMap [Preadditive C] {A B : CosimplicialObject C}
   CochainComplex.ofHom e.app fun n => by
     dsimp only [AlternatingCofaceMapComplex.obj]
     rw [CochainComplex.of_d, CochainComplex.of_d]
+    symm
     change e.app n ≫ (∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • B.δ i) =
       (∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • A.δ i) ≫ e.app (n + 1)
     rw [Preadditive.comp_sum, Preadditive.sum_comp]

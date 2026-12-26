@@ -87,9 +87,9 @@ def homIso (h : HomClassCompatibility (V := V) (C := C))
         ((bifibrant qc rc).obj (sourceObject X) ⟶[V]
           (bifibrant qc rc).obj (sourceObject Y)) := by
   have hX : (weakEquivalences C).Q.obj (sourceObject X) = X :=
-    (Localization.Construction.objEquiv (weakEquivalences C)).apply_symm_apply X
+    Localization.Construction.objEquiv_apply_symm_apply (weakEquivalences C) X
   have hY : (weakEquivalences C).Q.obj (sourceObject Y) = Y :=
-    (Localization.Construction.objEquiv (weakEquivalences C)).apply_symm_apply Y
+    Localization.Construction.objEquiv_apply_symm_apply (weakEquivalences C) Y
   exact ((BifibrantEnrichedHomComparison.derivedIso qc rc h).symm.app (op X)).app Y ≪≫
     eqToIso (congrArg₂ (fun A B =>
       ((BifibrantEnrichedHomComparison.derived qc rc h).obj (op A)).obj B) hX.symm hY.symm) ≪≫

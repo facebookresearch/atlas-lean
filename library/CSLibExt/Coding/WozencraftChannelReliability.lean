@@ -257,7 +257,7 @@ theorem exists_bsc_unit (φ : F ≃+ (Fin t → ZMod 2)) (ht : 0 < t) (p : unitI
     have hpow : exp (-(log 2 - 2 * binEntropy r) * t) =
         exp ((t + t : ℕ) * binEntropy r) / 2 ^ t := by
       rw [show -(log 2 - 2 * binEntropy r) * t = (t + t : ℕ) * binEntropy r - t * log 2 by
-        push_cast; ring, exp_sub, exp_nat_mul (log 2), exp_log (by norm_num)]
+        push_cast; ring, exp_sub, exp_natCast_mul t (log 2), exp_log (by norm_num)]
     rw [hpow, div_le_iff₀ hd]
     refine hV.trans ?_
     field_simp

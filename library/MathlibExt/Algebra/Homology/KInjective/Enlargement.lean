@@ -319,7 +319,7 @@ envelope map `J(f)`, using the actual naturality square of `M → J(M)`. -/
 def envelopeQuotientMap {M N : CochainComplex C ℤ} (f : M ⟶ N) :
     cokernel ((injectiveEnvelopeι C).app M) ⟶ cokernel ((injectiveEnvelopeι C).app N) :=
   cokernel.map ((injectiveEnvelopeι C).app M) ((injectiveEnvelopeι C).app N) f
-    ((injectiveEnvelope C).map f) ((injectiveEnvelopeι C).naturality f).symm
+    ((injectiveEnvelope C).map f) ((injectiveEnvelopeι C).naturality f)
 
 /-- The functor `M ↦ Q(M) = J(M)/M`. -/
 def injectiveEnvelopeQuotient : CochainComplex C ℤ ⥤ CochainComplex C ℤ where

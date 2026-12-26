@@ -72,7 +72,8 @@ def coefficientRightCokernelMap (a : R) {M M' : ModuleCat.{w} Rᵐᵒᵖ} (g : M
   refine cokernel.map _ _ (G.map g) (G.map g) ?_
   apply AddCommGrpCat.ext
   intro m
-  exact g.hom.map_smul (MulOpposite.op a) m
+  change MulOpposite.op a • g.hom m = g.hom (MulOpposite.op a • m)
+  exact (g.hom.map_smul (MulOpposite.op a) m).symm
 
 /-- The coefficient cokernel map retains the original coefficient map
 on representatives. -/
@@ -82,8 +83,8 @@ theorem coefficientRightCokernelMap_π
     cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M)) ≫
         coefficientRightCokernelMap R a g =
       (forget₂ (ModuleCat.{w} Rᵐᵒᵖ) AddCommGrpCat.{w}).map g ≫
-        cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M')) :=
-  cokernel.π_desc _ _ _
+        cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M')) := by
+  simp only [coefficientRightCokernelMap, cokernel.π_desc]
 
 section CommonCarrier
 

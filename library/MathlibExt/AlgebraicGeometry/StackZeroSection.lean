@@ -204,7 +204,8 @@ private def changeTest (a : FibreCategory p T x) {U : Scheme.{0}} (f : U ⟶ a.l
 
 private lemma coord_changeTest (a : FibreCategory p T x) {U : Scheme.{0}}
     (f : U ⟶ a.left.base.left) : coord M (changeTest a f) = f ≫ coord M a :=
-  (coord_nat M (CostructuredArrow.homMk (f' := a) (f := changeTest a f) (res a.left f) rfl)).symm
+  (coord_nat M
+    (CostructuredArrow.homMk (f := a) (f' := changeTest a f) (res a.left f) rfl)).symm
 
 /- Check equality of two zero lifts on an affine cover of their common source. -/
 private theorem zero_unique (a b : FibreCategory E.projection T x)

@@ -241,17 +241,18 @@ private lemma affine_form (f : MvPolynomial (Fin m) F) (hf : f.totalDegree = 1) 
   simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C, coeff_sum,
     C_mul_X_eq_monomial, coeff_monomial]
   by_cases hz : d = 0
-  · subst d; simp
-  rw [ite_eq_right (Ne.symm hz), zero_add]
+  · subst d
+    simp [eq_comm]
+  rw [ite_eq_right hz, zero_add]
   by_cases h : ∃ i, d = Finsupp.single i 1
   · obtain ⟨i, rfl⟩ := h
     simp only [(Finsupp.single_left_injective (one_ne_zero : (1 : ℕ) ≠ 0)).eq_iff,
-      sum_ite_eq', mem_univ, ite_true]
+      sum_ite_eq, mem_univ, ite_true]
   · have h0 : d.degree ≠ 0 := fun h ↦ hz ((Finsupp.degree_eq_zero_iff d).mp h)
     have h1 : d.degree ≠ 1 := fun h1 ↦ h ((Finsupp.sum_eq_one_iff d).mp h1)
     have h2 : 1 < d.degree := by omega
     rw [coeff_eq_zero_of_totalDegree_lt (hf ▸ h2)]
-    exact (sum_eq_zero fun i _ ↦ ite_eq_right (fun he ↦ h ⟨i, he.symm⟩)).symm
+    exact (sum_eq_zero fun i _ ↦ ite_eq_right (fun he ↦ h ⟨i, he⟩)).symm
 
 /-- **Exact root count for each affine polynomial.** Over a finite field of size $q$ with
 decidable equality, every polynomial of exact total degree one in $m≥1$ variables has

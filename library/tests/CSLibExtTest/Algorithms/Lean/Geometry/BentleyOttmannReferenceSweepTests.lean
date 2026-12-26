@@ -160,7 +160,7 @@ example : ∃ events edits, Execution threeReal initial events edits ∧
     bentleyOttmann_referenceSweep threeReal threeReal_generalPosition
   refine ⟨events, edits, hexec, ?_⟩
   rw [← eq_of_sorted_of_mem_iff hsorted fun p => (hmem p).trans (crossed_iff p), ← hcrossings]
-  exact List.filterMap_congr fun e _ => by cases e <;> rfl
+  exact List.filterMap_congr rfl fun e _ => by cases e <;> rfl
 
 /-- Every reachable state of the run uses at most `4 * 3` status and queue slots. -/
 example (s : State ℝ 3) (hs : Reachable threeReal s) : s.status.length + s.queue.length ≤ 12 :=

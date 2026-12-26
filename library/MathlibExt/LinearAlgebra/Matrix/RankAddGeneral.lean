@@ -45,7 +45,8 @@ variable {m n K : Type*} [Fintype n] [Field K]
 /-- **Subadditivity of matrix rank.** `rank (A + B) ≤ rank A + rank B` for matrices over a field
 with finitely many columns (Horn–Johnson, *Matrix Analysis*, §0.4.5). -/
 theorem rank_add_le (A B : Matrix m n K) : (A + B).rank ≤ A.rank + B.rank := by
-  rw [Matrix.rank, Matrix.rank, Matrix.rank, Matrix.mulVecLin_add]
+  simp only [← Matrix.finrank_range_mulVecLin]
+  rw [Matrix.mulVecLin_add]
   exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
@@ -54,7 +55,8 @@ theorem rank_neg (A : Matrix m n K) : (-A).rank = A.rank := by
   have h : (-A).mulVecLin = -A.mulVecLin := by
     ext x i
     simp
-  rw [Matrix.rank, Matrix.rank, h, LinearMap.range_neg]
+  simp only [← Matrix.finrank_range_mulVecLin]
+  rw [h, LinearMap.range_neg]
 
 /-- `rank (A - B) ≤ rank A + rank B`. -/
 theorem rank_sub_le (A B : Matrix m n K) : (A - B).rank ≤ A.rank + B.rank := by

@@ -54,7 +54,7 @@ theorem isIndependent_of_subset {H : Finset (Finset V)} {I J : Finset V}
 independent in $H$ if and only if every edge of $H$ is nonempty. -/
 theorem isIndependent_empty_iff (H : Finset (Finset V)) :
     IsIndependent H ∅ ↔ ∀ e ∈ H, e.Nonempty := by
-  simp [IsIndependent, Finset.subset_empty, Finset.nonempty_iff_ne_empty]
+  simp only [IsIndependent, Finset.subset_empty, Finset.nonempty_iff_ne_empty]
 
 /-- **Steiner triple system.** A finite hypergraph $H$ on a vertex type $V$, that is a finite
 family of finite subsets of $V$, is a Steiner triple system when it is $3$-uniform (every

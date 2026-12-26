@@ -751,8 +751,145 @@ private instance descentDec (i : I) : Decidable (descent i) := by unfold descent
 private def nextOk (i : I) :=
   ∀ b : Bool, value (index (times (gen b) (value i))) = times (gen b) (value i)
 private instance nextDec (i : I) : Decidable (nextOk i) := by unfold nextOk; infer_instance
-private lemma idx (i : I) : index (value i) = i :=
-  (by decide +kernel : ∀ i : I, index (value i) = i) i
+-- Quotient and remainder cover every original table entry, with no sampling.
+private lemma checkFiniteBlocks {P : Fin 2304 → Prop}
+    (hc : ∀ q : Fin 24, ∀ r : Fin 96, P (Fin.ofNat 2304 (q.val * 96 + r.val)))
+    (i : Fin 2304) : P i := by
+  have hi := i.isLt
+  let q : Fin 24 := ⟨i.val / 96, by omega⟩
+  let r : Fin 96 := ⟨i.val % 96, Nat.mod_lt _ (by decide)⟩
+  have he : Fin.ofNat 2304 (q.val * 96 + r.val) = i := by
+    apply Fin.ext
+    dsimp [q, r, Fin.ofNat]
+    omega
+  exact he ▸ hc q r
+
+private lemma idxBlock0 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (0 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock1 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (96 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock2 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (192 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock3 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (288 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock4 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (384 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock5 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (480 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock6 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (576 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock7 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (672 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock8 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (768 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock9 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (864 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock10 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (960 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock11 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1056 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock12 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1152 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock13 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1248 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock14 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1344 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock15 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1440 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock16 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1536 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock17 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1632 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock18 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1728 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock19 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1824 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock20 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1920 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock21 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2016 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock22 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2112 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idxBlock23 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2208 + r.val)
+    index (value i) = i := by decide +kernel
+
+private lemma idx (i : I) :
+    index (value i) = i := by
+  refine checkFiniteBlocks (P := fun i => index (value i) = i) ?_ i
+  intro q
+  fin_cases q
+  · exact idxBlock0
+  · exact idxBlock1
+  · exact idxBlock2
+  · exact idxBlock3
+  · exact idxBlock4
+  · exact idxBlock5
+  · exact idxBlock6
+  · exact idxBlock7
+  · exact idxBlock8
+  · exact idxBlock9
+  · exact idxBlock10
+  · exact idxBlock11
+  · exact idxBlock12
+  · exact idxBlock13
+  · exact idxBlock14
+  · exact idxBlock15
+  · exact idxBlock16
+  · exact idxBlock17
+  · exact idxBlock18
+  · exact idxBlock19
+  · exact idxBlock20
+  · exact idxBlock21
+  · exact idxBlock22
+  · exact idxBlock23
+
 private lemma inj : Function.Injective value := fun i j h => (idx i).symm.trans
     ((congrArg index h).trans (idx j))
 private lemma downAt0 : ∀ x:Fin 96,descent (Fin.ofNat 2304 (0+x.val)) := by decide +kernel
@@ -1015,13 +1152,190 @@ private lemma onto (x : M) : reachable x ↔ ∃ i : I, value i = x := by
   · rintro ⟨i,rfl⟩; exact inside i
 /-- The diagonal element with phases $a,b,c$ on the three coordinates. -/
 public def diag (a b c : R) : M := fun j => (j, (![a, b, c]:J → R) j)
+private lemma diagPhaseBlock0 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (0 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock1 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (96 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock2 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (192 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock3 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (288 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock4 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (384 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock5 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (480 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock6 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (576 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock7 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (672 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock8 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (768 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock9 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (864 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock10 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (960 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock11 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1056 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock12 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1152 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock13 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1248 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock14 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1344 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock15 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1440 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock16 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1536 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock17 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1632 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock18 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1728 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock19 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1824 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock20 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1920 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock21 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2016 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock22 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2112 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhaseBlock23 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2208 + r.val)
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by decide +kernel
+
+private lemma diagPhase (i : I) :
+    (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6 := by
+  refine checkFiniteBlocks (P := fun i => (∀ j : J, (value i j).1 = j) →
+      (value i 0).2.val % 6 = (value i 1).2.val % 6 ∧
+        (value i 1).2.val % 6 = (value i 2).2.val % 6) ?_ i
+  intro q
+  fin_cases q
+  · exact diagPhaseBlock0
+  · exact diagPhaseBlock1
+  · exact diagPhaseBlock2
+  · exact diagPhaseBlock3
+  · exact diagPhaseBlock4
+  · exact diagPhaseBlock5
+  · exact diagPhaseBlock6
+  · exact diagPhaseBlock7
+  · exact diagPhaseBlock8
+  · exact diagPhaseBlock9
+  · exact diagPhaseBlock10
+  · exact diagPhaseBlock11
+  · exact diagPhaseBlock12
+  · exact diagPhaseBlock13
+  · exact diagPhaseBlock14
+  · exact diagPhaseBlock15
+  · exact diagPhaseBlock16
+  · exact diagPhaseBlock17
+  · exact diagPhaseBlock18
+  · exact diagPhaseBlock19
+  · exact diagPhaseBlock20
+  · exact diagPhaseBlock21
+  · exact diagPhaseBlock22
+  · exact diagPhaseBlock23
+
 private lemma diagonal (a b c : R) :
     reachable (diag a b c) ↔ a.val % 6 = b.val % 6 ∧ b.val % 6 = c.val % 6 := by
   rw [onto]; constructor
   · rintro ⟨i,e⟩
     have h:(value i 0).2.val%6=(value i 1).2.val%6 ∧ (value i 1).2.val%6=(value i 2).2.val%6 :=
-      (by decide +kernel : ∀ i:I,(∀ j:J,(value i j).1=j) → (value i 0).2.val%6=(value i
-        1).2.val%6 ∧ (value i 1).2.val%6=(value i 2).2.val%6) i (by rw [e]; exact fun _ => rfl)
+      diagPhase i (by rw [e]; exact fun _ => rfl)
     rw [e] at h; exact h
   · intro h
     exact ⟨index (diag a b c),(by decide +kernel : ∀ a b c:R,a.val%6=b.val%6 ∧
@@ -1029,8 +1343,132 @@ private lemma diagonal (a b c : R) :
 /-- The encoded matrix $x$ with the phase of column $0$ subtracted from every column, so that
 column $0$ has phase $0$. -/
 public def norm (x : M) : M := fun j => ((x j).1, (x j).2 - (x 0).2)
-private lemma representative (i : I) : value (index (norm (value i))) = norm (value i) :=
-  (by decide +kernel : ∀ i:I,value (index (norm (value i)))=norm (value i)) i
+private lemma representativeBlock0 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (0 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock1 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (96 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock2 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (192 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock3 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (288 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock4 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (384 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock5 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (480 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock6 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (576 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock7 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (672 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock8 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (768 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock9 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (864 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock10 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (960 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock11 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1056 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock12 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1152 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock13 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1248 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock14 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1344 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock15 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1440 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock16 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1536 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock17 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1632 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock18 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1728 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock19 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1824 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock20 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1920 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock21 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2016 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock22 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2112 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representativeBlock23 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2208 + r.val)
+    value (index (norm (value i))) = norm (value i) := by decide +kernel
+
+private lemma representative (i : I) :
+    value (index (norm (value i))) = norm (value i) := by
+  refine checkFiniteBlocks (P := fun i => value (index (norm (value i))) = norm (value i)) ?_ i
+  intro q
+  fin_cases q
+  · exact representativeBlock0
+  · exact representativeBlock1
+  · exact representativeBlock2
+  · exact representativeBlock3
+  · exact representativeBlock4
+  · exact representativeBlock5
+  · exact representativeBlock6
+  · exact representativeBlock7
+  · exact representativeBlock8
+  · exact representativeBlock9
+  · exact representativeBlock10
+  · exact representativeBlock11
+  · exact representativeBlock12
+  · exact representativeBlock13
+  · exact representativeBlock14
+  · exact representativeBlock15
+  · exact representativeBlock16
+  · exact representativeBlock17
+  · exact representativeBlock18
+  · exact representativeBlock19
+  · exact representativeBlock20
+  · exact representativeBlock21
+  · exact representativeBlock22
+  · exact representativeBlock23
+
 private lemma normalizeM (z : ℂ) (hz : IsPrimitiveRoot z 24) (x : M) : z ^ (x 0).2.val • mat z
     (norm x)=mat z x := by
   ext i j; change z^(x 0).2.val*(if i=(x j).1 then z^((x j).2-(x 0).2).val else 0)=_
@@ -1069,10 +1507,135 @@ private lemma powAdd (x : M) (a b : ℕ) : powM x (a + b) = times (powM x a) (po
   | succ a ih => rw [Nat.succ_add,powM,powM,ih,mulAssoc]
 private def block (i : I) : ℕ := (![1, 2, 2, 3, 3, 2]:Fin 6 → ℕ) (Fin.ofNat 6 (i.val/384))
 private def spin (i : I) (j : J) := (powM (value i) (block i) j).2
+private lemma blockFixesCoordinatesBlock0 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (0 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock1 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (96 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock2 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (192 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock3 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (288 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock4 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (384 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock5 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (480 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock6 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (576 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock7 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (672 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock8 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (768 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock9 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (864 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock10 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (960 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock11 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1056 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock12 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1152 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock13 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1248 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock14 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1344 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock15 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1440 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock16 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1536 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock17 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1632 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock18 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1728 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock19 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1824 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock20 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (1920 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock21 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2016 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock22 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2112 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinatesBlock23 : ∀ r : Fin 96,
+    let i := Fin.ofNat 2304 (2208 + r.val)
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by decide +kernel
+
+private lemma blockFixesCoordinates (i : I) :
+    ∀ j : J, (powM (value i) (block i) j).1 = j := by
+  refine checkFiniteBlocks (P := fun i => ∀ j : J, (powM (value i) (block i) j).1 = j) ?_ i
+  intro q
+  fin_cases q
+  · exact blockFixesCoordinatesBlock0
+  · exact blockFixesCoordinatesBlock1
+  · exact blockFixesCoordinatesBlock2
+  · exact blockFixesCoordinatesBlock3
+  · exact blockFixesCoordinatesBlock4
+  · exact blockFixesCoordinatesBlock5
+  · exact blockFixesCoordinatesBlock6
+  · exact blockFixesCoordinatesBlock7
+  · exact blockFixesCoordinatesBlock8
+  · exact blockFixesCoordinatesBlock9
+  · exact blockFixesCoordinatesBlock10
+  · exact blockFixesCoordinatesBlock11
+  · exact blockFixesCoordinatesBlock12
+  · exact blockFixesCoordinatesBlock13
+  · exact blockFixesCoordinatesBlock14
+  · exact blockFixesCoordinatesBlock15
+  · exact blockFixesCoordinatesBlock16
+  · exact blockFixesCoordinatesBlock17
+  · exact blockFixesCoordinatesBlock18
+  · exact blockFixesCoordinatesBlock19
+  · exact blockFixesCoordinatesBlock20
+  · exact blockFixesCoordinatesBlock21
+  · exact blockFixesCoordinatesBlock22
+  · exact blockFixesCoordinatesBlock23
+
 private lemma spun (i : I) (n : ℕ) (j : J) :
     powM (value i) (n * block i) j = (j, (n:R) * spin i j) := by
-  have b:(powM (value i) (block i) j).1=j :=
-    (by decide +kernel : ∀ (i:I) (j:J),(powM (value i) (block i) j).1=j) i j
+  have b : (powM (value i) (block i) j).1 = j := blockFixesCoordinates i j
   induction n with
   | zero => simp [powM,one]
   | succ n ih =>

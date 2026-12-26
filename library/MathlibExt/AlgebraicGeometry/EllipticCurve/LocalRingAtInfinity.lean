@@ -106,11 +106,12 @@ theorem evalAtInfinity_unitAtInfinity : W.evalAtInfinity W.unitAtInfinity = 1 :=
 `F`: the kernel of evaluation at `z = w = 0`. It equals `(z, w)`
 (`maximalIdealAtInfinity_eq_span`) and is maximal. -/
 noncomputable def maximalIdealAtInfinity : Ideal W.CoordinateRingAtInfinity :=
-  RingHom.ker W.evalAtInfinity
+  RingHom.ker W.evalAtInfinity.toRingHom
 
 /-- The ideal of the point at infinity is maximal, since evaluation `B_W → F` is surjective. -/
 instance : W.maximalIdealAtInfinity.IsMaximal :=
-  RingHom.ker_isMaximal_of_surjective _ fun c ↦ ⟨algebraMap F _ c, by simp⟩
+  RingHom.ker_isMaximal_of_surjective W.evalAtInfinity.toRingHom fun c ↦
+    ⟨algebraMap F W.CoordinateRingAtInfinity c, W.evalAtInfinity.commutes c⟩
 
 /-- **The ideal of the point at infinity.** Let `W` be a Weierstrass curve over a field `F`. The
 kernel `m` of evaluation `B_W → F` at `z = w = 0` is the ideal `(z, w)` of `B_W`.
@@ -125,7 +126,9 @@ theorem maximalIdealAtInfinity_eq_span :
   · intro b hb
     obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective b
     have hp : MvPolynomial.constantCoeff p = 0 := by
-      rwa [maximalIdealAtInfinity, RingHom.mem_ker, evalAtInfinity_mk] at hb
+      rw [maximalIdealAtInfinity, RingHom.mem_ker] at hb
+      change W.evalAtInfinity (Ideal.Quotient.mk _ p) = 0 at hb
+      exact (W.evalAtInfinity_mk p).symm.trans hb
     have hmem : p ∈ Ideal.span (MvPolynomial.X '' Set.univ) := by
       rw [MvPolynomial.mem_ideal_span_X_image]
       intro m hm

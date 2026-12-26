@@ -1061,9 +1061,9 @@ theorem IsValid.map_steps [Fintype ι] [MeasurableSpace ι] [DiscreteMeasurableS
       have := h i (Finset.mem_range.1 (hn hi))
       rwa [ite_eq_left hi] at this
   rw [Measure.map_apply (K.measurable_steps x) (MeasurableSet.pi s.countable_toSet
-    fun i _ => ht i), hset, hbox n x t' (fun i => by
+    fun i hi => ht i hi), hset, hbox n x t' (fun i => by
       by_cases h : i ∈ s
-      · simp only [ht', h, ↓reduceIte]; exact ht i
+      · simp only [ht', h, ↓reduceIte]; exact ht i h
       · simp only [ht', h, ↓reduceIte]; exact MeasurableSet.univ)]
   rw [← Finset.prod_subset hn (fun i _ hi => by simp [ht', hi])]
   exact Finset.prod_congr rfl fun i hi => by simp [ht', hi]

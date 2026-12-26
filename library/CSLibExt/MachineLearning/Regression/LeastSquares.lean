@@ -168,8 +168,7 @@ theorem exists_normal (X : Matrix (Fin m) ι ℝ) (y : Fin m → ℝ) :
     exact ⟨X *ᵥ v, by simp⟩
   have heq : LinearMap.range (Xᵀ * X).mulVecLin = LinearMap.range Xᵀ.mulVecLin := by
     refine Submodule.eq_of_le_of_finrank_eq hle ?_
-    change (Xᵀ * X).rank = Xᵀ.rank
-    rw [rank_transpose_mul_self, rank_transpose]
+    rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin, rank_transpose_mul_self, rank_transpose]
   obtain ⟨θ, hθ⟩ : Xᵀ *ᵥ y ∈ LinearMap.range (Xᵀ * X).mulVecLin := heq ▸ ⟨y, rfl⟩
   exact ⟨θ, by rw [mulVec_mulVec]; exact hθ⟩
 

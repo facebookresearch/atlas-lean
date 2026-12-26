@@ -74,7 +74,7 @@ lemma isSpinMonomial_bond_glue (n : ℕ) (e : Sym2 (Site d)) :
     IsSpinMonomial (fun τ : {x // x ∈ box d n} → Bool => bond (glue (plusField d) τ) e) := by
   classical
   induction e with
-  | h a b =>
+  | mk a b =>
     have heq : (fun τ : {x // x ∈ box d n} → Bool => bond (glue (plusField d) τ) s(a, b))
         = (fun τ => (fun τ => spin (glue (plusField d) τ) a) τ
                     * (fun τ => spin (glue (plusField d) τ) b) τ) := by

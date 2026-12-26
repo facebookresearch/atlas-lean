@@ -29,7 +29,7 @@ private def arc : C(I, Sphere) := ⟨fun t ↦
     apply Continuous.subtype_mk
     exact (Quaternion.continuous_coe.comp (Real.continuous_cos.comp (by fun_prop [θ]))).add
       ((Real.continuous_sin.comp (by fun_prop [θ])).smul continuous_const)⟩
-private lemma arc_start : arc 0 = 1 := by apply Subtype.ext; simp [arc, θ]; rfl
+private lemma arc_start : arc 0 = 1 := by apply Subtype.ext; simp [arc, θ]
 private lemma arc_end : arc 1 = representation 2 (.xa 0) * 1 := by
   rw [mul_one]; apply Subtype.ext
   rw [representation_xa]; simp [arc, θ, J, Real.cos_pi_div_two, Real.sin_pi_div_two]

@@ -15,6 +15,7 @@ import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Tactic
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Two periodic regularizers for the Riemann zeta function

@@ -907,7 +907,7 @@ theorem killMapsObjectInclusion_quasiIso (I : Type w)
     let sq := (IsPushout.of_hasPushout
       (SmallObject.functorObjTop cell πX) (SmallObject.functorObjLeft cell πX)).flip
     let := isIso_cokernel_map_of_isPushout sq
-    exact (hcopcoker n).of_iso (asIso (cokernel.map _ _ _ _ sq.w))
+    exact (hcopcoker n).of_iso (asIso (cokernel.map _ _ _ _ sq.w.symm))
   have hqi : QuasiIso (SmallObject.ιFunctorObj cell πX) :=
     (HomologicalComplex.quasiIso_iff_acyclic_cokernel _).2 hpushCoker
   let e := killMapsObjectInclusionArrowIso C I K X

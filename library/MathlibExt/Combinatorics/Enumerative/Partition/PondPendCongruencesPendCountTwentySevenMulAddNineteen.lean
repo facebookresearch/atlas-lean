@@ -108,7 +108,7 @@ private theorem eulerPolynomial_zero (p : MvPolynomial (Option ℕ) ℤ)
       simp [UpperHalfPlane.cuspFunction, Pi.zero_comp]
     rw [hz]
     exact analyticAt_const
-  have hzero := UpperHalfPlane.qExpansion_coeff_unique (0 : C(UpperHalfPlane, ℂ)) one_pos ha
+  have hzero := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : C(UpperHalfPlane, ℂ))) one_pos ha
     (fun τ => by
       have h := hp _ (Function.Periodic.qParam_ne_zero _)
         (Function.Periodic.norm_qParam_lt_one one_pos τ.im_pos)

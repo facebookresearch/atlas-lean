@@ -129,7 +129,7 @@ lemma vertexGhost_bondSum (J : Sym2 V → ℝ) (H : V → ℝ)
   · rw [origEdges, Finset.sum_image]
     · refine Finset.sum_congr rfl (fun e _ ↦ ?_)
       induction e with
-      | h x y => rw [Sym2.map_mk, vertexGhostCoupling_some_some]
+      | mk x y => rw [Sym2.map_mk, vertexGhostCoupling_some_some]
     · intro a _ b _ hab
       exact Sym2.map.injective (Option.some_injective V) hab
   · rw [ghostEdges, Finset.sum_image]

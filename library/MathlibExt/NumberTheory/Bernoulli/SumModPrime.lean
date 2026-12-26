@@ -88,7 +88,7 @@ public theorem _root_.MetaMathlibExt.padicValuation_bernoulli_le_one {p k j : �
   · interval_cases j
     · simp
     · rw [bernoulli_one, Rat.padicValuation_le_one_iff,
-        show (-1 / 2 : ℚ).den = 2 by norm_num]
+        show (-(2 : ℚ)⁻¹).den = 2 by norm_num]
       intro hp
       exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp hp)
   · rcases Nat.even_or_odd j with ⟨m, rfl⟩ | hodd

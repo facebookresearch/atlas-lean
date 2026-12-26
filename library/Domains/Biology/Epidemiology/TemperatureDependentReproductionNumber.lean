@@ -107,6 +107,7 @@ private theorem spectralRadius_antidiag (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y
         (algebraMap ℝ ℂ))
       = ENNReal.ofReal (Real.sqrt (x * y)) := by
   rw [map_antidiag, spectralRadius_eq_of_unital]
+  simp only [eNorm_eq_nnNorm]
   apply le_antisymm
   · apply iSup₂_le
     intro μ hμ

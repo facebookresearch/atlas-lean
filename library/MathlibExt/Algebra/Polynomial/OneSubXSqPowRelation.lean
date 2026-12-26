@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.Algebra.Ring.Rat
 import Mathlib.Tactic.Ring.RingNF
 
 /-!
@@ -99,6 +100,7 @@ theorem eq_zero_of_sum_C_mul_one_sub_X_sq_pow_mul_eq_zero
           Finset.sum (Finset.range (m + 1)) (fun j =>
               Polynomial.C (c j) *
                 (1 - Polynomial.X ^ 2) ^ (m - j) * V j) = 0 := by
+        let _ : NoZeroDivisors ℚ[X] := Polynomial.noZeroDivisors_iff.mpr inferInstance
         rcases mul_eq_zero.mp hprefix_zero with hzero | hzero
         · exact (hPne hzero).elim
         · exact hzero

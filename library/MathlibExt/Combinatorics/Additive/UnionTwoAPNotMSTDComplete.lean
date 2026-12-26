@@ -29,6 +29,7 @@ import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Completion of the union of two arithmetic progressions is not an MSTD set

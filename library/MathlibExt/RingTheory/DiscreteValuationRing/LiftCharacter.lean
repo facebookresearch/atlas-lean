@@ -83,17 +83,17 @@ theorem IsDiscreteValuationRing.exists_algHom_residue_eq {O H : Type*} (K : Type
     (hsplit : ∀ Q : Ideal (K ⊗[O] H), Q.IsMaximal →
       Function.Surjective (Algebra.ofId K ((K ⊗[O] H) ⧸ Q)))
     (χ : H →ₐ[O] IsLocalRing.ResidueField O) :
-    ∃ χ' : H →ₐ[O] O, (∀ h, IsLocalRing.residue O (χ' h) = χ h) ∧ (RingHom.ker χ').IsPrime ∧
-      RingHom.ker χ' ≤ RingHom.ker χ ∧ (RingHom.ker χ').comap (algebraMap O H) = ⊥ := by
+    ∃ χ' : H →ₐ[O] O, (∀ h, IsLocalRing.residue O (χ' h) = χ h) ∧ (RingHom.ker χ'.toRingHom).IsPrime ∧
+      RingHom.ker χ'.toRingHom ≤ RingHom.ker χ.toRingHom ∧ (RingHom.ker χ'.toRingHom).comap (algebraMap O H) = ⊥ := by
   have : IsNoetherianRing H := isNoetherian_of_tower O inferInstance
   -- a minimal prime `p ⊆ Ker χ`, which is an associated prime of `H`
   have hχsurj : Function.Surjective χ := fun x => by
     obtain ⟨y, rfl⟩ := IsLocalRing.residue_surjective x
     exact ⟨algebraMap O H y, by simp [IsLocalRing.ResidueField.algebraMap_eq]⟩
-  have hM : (RingHom.ker χ).IsMaximal := RingHom.ker_isMaximal_of_surjective χ hχsurj
+  have hM : (RingHom.ker χ.toRingHom).IsMaximal := RingHom.ker_isMaximal_of_surjective χ.toRingHom hχsurj
   have := hM.isPrime
   obtain ⟨p, hpmin, hple⟩ :=
-    Ideal.exists_minimalPrimes_le (I := (⊥ : Ideal H)) (J := RingHom.ker χ) bot_le
+    Ideal.exists_minimalPrimes_le (I := (⊥ : Ideal H)) (J := RingHom.ker χ.toRingHom) bot_le
   have hp : p.IsPrime := hpmin.1.1
   have hass : p ∈ associatedPrimes H H := by
     apply Module.associatedPrimes.minimalPrimes_annihilator_subset_associatedPrimes H H
@@ -137,16 +137,18 @@ theorem IsDiscreteValuationRing.exists_algHom_residue_eq {O H : Type*} (K : Type
   have hφH : ∀ h : H, φ (1 ⊗ₜ h) = g h := fun h => by simp [φ]
   -- its kernel is a maximal ideal of the artinian ring `K ⊗ H`, with residue field `K`
   have : IsArtinianRing (K ⊗[O] H) := IsArtinianRing.of_finite K (K ⊗[O] H)
-  have hQprime : (RingHom.ker φ).IsPrime := RingHom.ker_isPrime φ
-  have hQ : (RingHom.ker φ).IsMaximal := IsArtinianRing.isMaximal_of_isPrime _
+  have hQprime : (RingHom.ker φ.toRingHom).IsPrime := RingHom.ker_isPrime φ.toRingHom
+  have hQ : (RingHom.ker φ.toRingHom).IsMaximal := IsArtinianRing.isMaximal_of_isPrime _
   have hval : ∀ h : H, ∃ c : K, f c = g h := fun h => by
     obtain ⟨c, hc⟩ := hsplit _ hQ (Ideal.Quotient.mk _ (1 ⊗ₜ h))
     refine ⟨c, ?_⟩
-    have hc' : Ideal.Quotient.mk (RingHom.ker φ) (algebraMap K (K ⊗[O] H) c) =
-        Ideal.Quotient.mk (RingHom.ker φ) (1 ⊗ₜ h) := by
+    have hc' : Ideal.Quotient.mk (RingHom.ker φ.toRingHom) (algebraMap K (K ⊗[O] H) c) =
+        Ideal.Quotient.mk (RingHom.ker φ.toRingHom) (1 ⊗ₜ h) := by
       rw [← hc]
       rfl
-    rw [Ideal.Quotient.eq, RingHom.mem_ker, map_sub, sub_eq_zero, hφK, hφH] at hc'
+    rw [Ideal.Quotient.eq, RingHom.mem_ker, map_sub, sub_eq_zero] at hc'
+    change φ (algebraMap K (K ⊗[O] H) c) = φ (1 ⊗ₜ h) at hc'
+    rw [hφK, hφH] at hc'
     exact hc'
   -- `O → H / p` is surjective: the values lie in `K` and are integral over `O`
   have hsurj : Function.Surjective (algebraMap O (H ⧸ p)) := by
@@ -169,14 +171,19 @@ theorem IsDiscreteValuationRing.exists_algHom_residue_eq {O H : Type*} (K : Type
       _ = Ideal.Quotient.mk p (algebraMap O H (χ' h)) := rfl
   have hres : ∀ h, IsLocalRing.residue O (χ' h) = χ h := fun h => by
     have := hple (hcong h)
-    rw [RingHom.mem_ker, map_sub, sub_eq_zero, AlgHom.commutes,
-      IsLocalRing.ResidueField.algebraMap_eq] at this
+    rw [RingHom.mem_ker, map_sub, sub_eq_zero] at this
+    change χ h = χ (algebraMap O H (χ' h)) at this
+    rw [χ.commutes, IsLocalRing.ResidueField.algebraMap_eq] at this
     exact this.symm
-  refine ⟨χ', hres, RingHom.ker_isPrime χ', fun h hh => ?_, ?_⟩
+  refine ⟨χ', hres, RingHom.ker_isPrime χ'.toRingHom, fun h hh => ?_, ?_⟩
   · rw [RingHom.mem_ker] at hh ⊢
+    change χ' h = 0 at hh
+    change χ h = 0
     rw [← hres, hh, map_zero]
   · refine eq_bot_iff.2 fun c hc => ?_
-    rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.commutes] at hc
+    rw [Ideal.mem_comap, RingHom.mem_ker] at hc
+    change χ' (algebraMap O H c) = 0 at hc
+    rw [χ'.commutes] at hc
     simpa using hc
 
 end

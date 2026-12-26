@@ -70,6 +70,11 @@ theorem restriction_mean_cross_covariance {n : ℕ} (f g : BoolCube n → ℝ) (
     · by_cases l : S⊆R <;> by_cases r : S⊆T <;> simp [l,r,z,subset_inter_iff]
   refine ⟨all ..,?_,?_⟩
   · simpa [sq] using all f f A A
-  · intro dis; rw [all,Finset.disjoint_iff_inter_eq_empty.mp dis]; simp
+  · intro dis
+    rw [all, Finset.disjoint_iff_inter_eq_empty.mp dis]
+    apply Finset.sum_eq_zero
+    intro S hS
+    obtain ⟨hne, hsub⟩ := (Finset.mem_filter.mp hS).2
+    exact (hne (Finset.subset_empty.mp hsub)).elim
 
 end BooleanCube

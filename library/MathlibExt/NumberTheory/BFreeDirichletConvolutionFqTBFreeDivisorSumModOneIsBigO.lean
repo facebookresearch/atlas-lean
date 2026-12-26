@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.FunctionField.MonicCount
 public import MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO
 
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
+import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 
 /-!
 # Counting B-free polynomials in an arithmetic progression

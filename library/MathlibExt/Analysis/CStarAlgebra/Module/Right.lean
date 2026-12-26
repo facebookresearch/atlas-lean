@@ -571,7 +571,7 @@ def selfModule : CStarModule Bᵐᵒᵖ B where
   inner_self := by
     intro x
     simp
-  inner_op_smul_right := by
+  inner_smul_right := by
     intro a x y
     apply MulOpposite.unop_injective
     simp [mul_assoc]

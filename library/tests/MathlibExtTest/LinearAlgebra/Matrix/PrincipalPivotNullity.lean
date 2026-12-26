@@ -94,6 +94,7 @@ private lemma nullity_eq (T : Matrix (Fin 3) (Fin 3) ℚ) (X Y : Finset (Fin 3))
     nullity T X Y = Y.card - (block T X Y).rank := by
   have h := (block T X Y).mulVecLin.finrank_range_add_finrank_ker
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_coe] at h
+  rw [Matrix.finrank_range_mulVecLin] at h
   change (block T X Y).rank + nullity T X Y = Y.card at h
   omega
 

@@ -100,6 +100,7 @@ theorem cell_stage (i : I) (p : P) (hp : p ∈ S i) :
   rw [Under.eqToHom_right]
   exact (comp_eqToHom_heq ((T k).cell ⟨p, hk⟩) (congrArg Under.right hVertex)).trans
     (hFull.cells k i p hk hp)
+  exact hVertex.symm
 
 include hFull in
 /-- Every actual whole predecessor leg retains the original stage cofan on its literal label. -/

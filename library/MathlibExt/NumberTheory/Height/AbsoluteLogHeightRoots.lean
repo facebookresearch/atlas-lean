@@ -110,10 +110,8 @@ private theorem alh_gaussNorm_X_sub_C
       · subst hi1
         rw [h1, map_one]
         exact le_max_right _ _
-      · have h1i : (1 : ℕ) ≠ i := fun h => hi1 h.symm
-        have hcoeff : (X - C β : R[X]).coeff i = 0 := by
-          simp [Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C,
-            hi0, h1i]
+      · have hcoeff : (X - C β : R[X]).coeff i = 0 := by
+          simp [Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C, hi0, hi1]
         rw [hcoeff, map_zero]
         exact (zero_le_one).trans (le_max_right _ _)
   exact le_antisymm hle hge

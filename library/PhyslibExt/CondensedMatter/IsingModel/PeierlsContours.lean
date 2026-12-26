@@ -131,11 +131,11 @@ noncomputable def crossEdgeBond (K : Set (Site d)) (σ : ConfigSpace (Site d))
 
 lemma crossEdgeBond_of_not_crosses (K : Set (Site d)) (σ : ConfigSpace (Site d))
     {e : Sym2 (Site d)} (he : ¬ crosses K e) : crossEdgeBond K σ e = 0 := by
-  induction e with | h x y => rw [crossEdgeBond_mk, ite_eq_right]; rwa [crosses_mk] at he
+  induction e with | mk x y => rw [crossEdgeBond_mk, ite_eq_right]; rwa [crosses_mk] at he
 
 lemma crossEdgeBond_of_crosses (K : Set (Site d)) (σ : ConfigSpace (Site d))
     {e : Sym2 (Site d)} (he : crosses K e) : crossEdgeBond K σ e = bond σ e := by
-  induction e with | h x y => rw [crossEdgeBond_mk, ite_eq_left]; rwa [crosses_mk] at he
+  induction e with | mk x y => rw [crossEdgeBond_mk, ite_eq_left]; rwa [crosses_mk] at he
 
 lemma bond_flipOnSet_diff (K : Set (Site d)) (σ : ConfigSpace (Site d)) (x y : Site d) :
     bond (flipOnSet K σ) s(x, y) - bond σ s(x, y) = -2 * crossEdgeBond K σ s(x, y) := by
@@ -150,7 +150,7 @@ lemma bond_flipOnSet_diff (K : Set (Site d)) (σ : ConfigSpace (Site d)) (x y : 
 
 lemma bond_flipOnSet_diff_edge (K : Set (Site d)) (σ : ConfigSpace (Site d)) (e : Sym2 (Site d)) :
     bond (flipOnSet K σ) e - bond σ e = -2 * crossEdgeBond K σ e := by
-  induction e with | h x y => exact bond_flipOnSet_diff K σ x y
+  induction e with | mk x y => exact bond_flipOnSet_diff K σ x y
 
 lemma bondSum_flipOnSet_diff (K : Set (Site d)) (σ : ConfigSpace (Site d))
     (B : Finset (Sym2 (Site d))) :
@@ -389,7 +389,7 @@ lemma contourEvent_of_origin_minus {σ : ConfigSpace (Site d)} (n : ℕ)
   rw [Finset.mem_filter] at he
   obtain ⟨heB, hcr⟩ := he
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [crosses_mk] at hcr
     have hadj : (hypercubicLattice d).Adj x y := adj_of_mem_bondFinsetTouch (n := n) heB
     rw [bond_mk]

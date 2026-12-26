@@ -603,8 +603,8 @@ private def edgePair {n : ℕ} : Sym2 (Fin n) → ℕ × ℕ :=
 
 private lemma edgePair_injective {n : ℕ} : Function.Injective (edgePair (n := n)) := by
   intro e e'
-  induction e using Sym2.ind with | h i j => ?_
-  induction e' using Sym2.ind with | h i' j' => ?_
+  induction e using Sym2.ind with | mk i j => ?_
+  induction e' using Sym2.ind with | mk i' j' => ?_
   intro h
   simp only [edgePair, Sym2.lift_mk, Prod.mk.injEq] at h
   rw [Sym2.eq_iff, Fin.ext_iff, Fin.ext_iff, Fin.ext_iff, Fin.ext_iff]

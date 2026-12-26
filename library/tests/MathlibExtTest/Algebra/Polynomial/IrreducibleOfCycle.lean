@@ -55,7 +55,7 @@ theorem source_consumer {F L : Type*} [Field F] [Field L] [Algebra F L]
     (hcycle : ∀ i < n, σ (r i) = r ((i + 1) % n))
     (hy₀ : y₀ ∉ (algebraMap F L).range) : Irreducible P :=
   Polynomial.irreducible_of_cycle_on_other_roots
-    P hP hPs (AlgEquiv.ofRingEquiv hσ) y₀ r n hroots hnodup hcycle hy₀
+    P hP hPs (AlgEquiv.ofCommutes σ hσ) y₀ r n hroots hnodup hcycle hy₀
 
 /-- The full Galois group is pretransitive, not necessarily the chosen cycle. -/
 theorem full_galois_action {F L : Type*} [Field F] [Field L] [Algebra F L]
@@ -262,7 +262,7 @@ theorem cubic_nodup : ((cubicP).map (algebraMap ℚ ℂ)).roots.Nodup := by
 
 /-- Complex conjugation as a `ℚ`-algebra equivalence. -/
 def cubicConj : ℂ ≃ₐ[ℚ] ℂ :=
-  AlgEquiv.ofRingEquiv (f := Complex.conjAe.toRingEquiv) (by simp)
+  AlgEquiv.ofCommutes Complex.conjAe.toRingEquiv (by simp)
 
 theorem cubic_cycle : ∀ i < 2,
     cubicConj (cubicR i) = cubicR ((i + 1) % 2) := by

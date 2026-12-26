@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Algebra.GroupWithZero.Units.Equiv
 import Mathlib.Tactic
 
 /-!

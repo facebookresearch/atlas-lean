@@ -199,8 +199,7 @@ attribute [local instance] algebraDE
 private lemma algebraMap_eq : algebraMap (D R H T) (E R H T) = ι := rfl
 
 private def ΦEquiv (u : P R H T) : E R H T ≃ₐ[D R H T] E R H T :=
-  { postCompEquiv ((tTEquiv u).restrictScalars R) with
-    commutes' := fun φ => Φ_ι u φ }
+  AlgEquiv.ofCommutes (postCompEquiv ((tTEquiv u).restrictScalars R)) fun φ => Φ_ι u φ
 
 private lemma ΦEquiv_apply (u : P R H T) (F : E R H T) : ΦEquiv u F = Φ u F := rfl
 

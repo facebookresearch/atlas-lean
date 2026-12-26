@@ -148,7 +148,7 @@ theorem map_weights_apply {X Y : Type*} [Fintype X] [DecidableEq Y] (g : X → Y
     (p.map g).weights y = ∑ x ∈ Finset.univ.filter (fun x => g x = y), p.weights x := by
   rw [StdSimplex.weights_map, Finsupp.mapDomain, Finsupp.sum_apply,
     Finsupp.sum_fintype _ _ (by simp), Finset.sum_filter]
-  simp [Finsupp.single_apply]
+  simp only [Finsupp.single_apply, eq_comm (a := y)]
 
 /-- **The marginals of a product distribution are its factors.** The `i`-th marginal
 `(prodSimplex σ).map (fun s => s i)` of the product of independent distributions `σⱼ` is `σᵢ`:

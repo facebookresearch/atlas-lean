@@ -81,7 +81,7 @@ private lemma ae_ne_point (a : ℝ) : ∀ᵐ x : ℝ, x ≠ a := by
 private lemma exists_ae_abs_le (hρ : MemLp ρ ⊤ (volume.restrict (Ioo 0 T))) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ᵐ s, s ∈ Ioo 0 T → |1 - ρ s| ≤ M := by
   set μ := volume.restrict (Ioo 0 T)
-  have hfin : eLpNorm ρ ⊤ μ ≠ ⊤ := hρ.ne
+  have hfin : eLpNorm ρ ⊤ μ ≠ ⊤ := hρ.eLpNorm_ne_top
   refine ⟨1 + (eLpNorm ρ ⊤ μ).toReal, by positivity, ?_⟩
   have h1 : ∀ᵐ y ∂μ, ‖ρ y‖ₑ ≤ eLpNorm ρ ⊤ μ :=
     (ae_le_eLpNormEssSup).mono fun y hy => hy.trans eLpNormEssSup_le_eLpNorm_top

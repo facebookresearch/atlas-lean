@@ -17,6 +17,8 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import Mathlib.Algebra.Order.Ring.Abs
+import Mathlib.Algebra.Ring.Divisibility.Basic
 
 /-!
 # Characteristic numbers in the generalized Markov tree

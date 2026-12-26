@@ -444,12 +444,13 @@ open AddCircle ContinuousMap MeasureTheory
 section
 
 private theorem circleFourier_pow (n : ℕ) (x : AddCircle (1 : ℝ)) :
-    fourier (n : ℤ) x = (fourier 1 x) ^ n := by
+    AddCircle.fourier (n : ℤ) x = (AddCircle.fourier 1 x) ^ n := by
   induction n with
-  | zero => rw [Nat.cast_zero, fourier_zero, pow_zero]
-  | succ n ih => rw [Nat.cast_succ, fourier_add, ih, pow_succ]
+  | zero => rw [Nat.cast_zero, AddCircle.fourier_zero, pow_zero]
+  | succ n ih => rw [Nat.cast_succ, AddCircle.fourier_add, ih, pow_succ]
 
-private theorem circleFourier_norm (k : ℤ) (x : AddCircle (1 : ℝ)) : ‖fourier k x‖ = 1 :=
+private theorem circleFourier_norm (k : ℤ) (x : AddCircle (1 : ℝ)) :
+    ‖AddCircle.fourier k x‖ = 1 :=
   Circle.norm_coe _
 
 private def circleCoeff (u : ℕ → ℂ) : ℤ → ℂ
@@ -471,32 +472,34 @@ private theorem circleHasSum_natCast_iff {A : Type*} [AddCommMonoid A] [Topologi
 
 /-- The Fourier series, formed in the space of continuous maps with the sup norm. -/
 private def circleSeries (u : ℕ → ℂ) : C(AddCircle (1 : ℝ), ℂ) :=
-  ∑' n : ℕ, u n • fourier (T := (1 : ℝ)) (n : ℤ)
+  ∑' n : ℕ, u n • AddCircle.fourier (T := (1 : ℝ)) (n : ℤ)
 
 private theorem circleSeries_hasSum {u : ℕ → ℂ} (hu : Summable (fun n => ‖u n‖)) :
-    HasSum (fun n : ℕ => u n • (fourier (T := (1 : ℝ)) (n : ℤ))) (circleSeries u) := by
+    HasSum (fun n : ℕ => u n • (AddCircle.fourier (T := (1 : ℝ)) (n : ℤ))) (circleSeries u) := by
   apply Summable.hasSum
   refine Summable.of_norm ?_
-  simpa only [norm_smul, fourier_norm, mul_one] using hu
+  simpa only [norm_smul, AddCircle.fourier_norm, mul_one] using hu
 
 private theorem circleSeries_hasSum_apply {u : ℕ → ℂ} (hu : Summable (fun n => ‖u n‖))
-    (x : AddCircle (1 : ℝ)) : HasSum (fun n : ℕ => u n * fourier (n : ℤ) x) (circleSeries u x) := by
+    (x : AddCircle (1 : ℝ)) :
+    HasSum (fun n : ℕ => u n * AddCircle.fourier (n : ℤ) x) (circleSeries u x) := by
   have h := (ContinuousMap.evalCLM ℂ x).hasSum (circleSeries_hasSum hu)
-  change HasSum (fun n : ℕ => (u n • (fourier (T := (1 : ℝ)) (n : ℤ))) x) (circleSeries u x) at h
+  change HasSum (fun n : ℕ => (u n • (AddCircle.fourier (T := (1 : ℝ)) (n : ℤ))) x)
+    (circleSeries u x) at h
   simpa only [ContinuousMap.smul_apply, smul_eq_mul] using h
 
 private theorem circleSeries_apply {u : ℕ → ℂ} (hu : Summable (fun n => ‖u n‖))
-    (x : AddCircle (1 : ℝ)) : circleSeries u x = ∑' n : ℕ, u n * fourier (n : ℤ) x :=
+    (x : AddCircle (1 : ℝ)) : circleSeries u x = ∑' n : ℕ, u n * AddCircle.fourier (n : ℤ) x :=
   (circleSeries_hasSum_apply hu x).tsum_eq.symm
 
 private theorem circleSeries_fourierCoeff {u : ℕ → ℂ} (hu : Summable (fun n => ‖u n‖)) :
-    fourierCoeff (circleSeries u : AddCircle (1 : ℝ) → ℂ) = circleCoeff u := by
-  apply fourierCoeff_eq_of_hasSum_of_summable_norm
+    AddCircle.fourierCoeff (circleSeries u : AddCircle (1 : ℝ) → ℂ) = circleCoeff u := by
+  apply AddCircle.fourierCoeff_eq_of_hasSum_of_summable_norm
   · intro x
-    refine (circleHasSum_natCast_iff (f := fun k => fourier k x • circleCoeff u k)
+    refine (circleHasSum_natCast_iff (f := fun k => AddCircle.fourier k x • circleCoeff u k)
       (fun n => by simp only [circleCoeff, smul_zero])).mp ?_
     exact (circleSeries_hasSum_apply hu x).congr_fun fun n => by
-      change fourier (n : ℤ) x • u n = u n * fourier (n : ℤ) x
+      change AddCircle.fourier (n : ℤ) x • u n = u n * AddCircle.fourier (n : ℤ) x
       rw [smul_eq_mul, mul_comm]
   · have hNat : HasSum (fun n : ℕ ↦ ‖u n‖) (∑' n : ℕ, ‖u n‖) := hu.hasSum
     exact ((circleHasSum_natCast_iff (f := fun k => ‖circleCoeff u k‖)
@@ -510,14 +513,14 @@ private theorem circleSeries_hasSum_sq {u : ℕ → ℂ} (hu : Summable (fun n =
   have hg : (g : AddCircle (1 : ℝ) → ℂ) =ᵐ[haarAddCircle]
       (circleSeries u : AddCircle (1 : ℝ) → ℂ) :=
     ContinuousMap.coeFn_toLp (p := 2) haarAddCircle (circleSeries u)
-  have hcoeff : fourierCoeff (g : AddCircle (1 : ℝ) → ℂ) = circleCoeff u :=
-    (fourierCoeff_congr_ae hg).trans (circleSeries_fourierCoeff hu)
+  have hcoeff : AddCircle.fourierCoeff (g : AddCircle (1 : ℝ) → ℂ) = circleCoeff u :=
+    (AddCircle.fourierCoeff_congr_ae hg).trans (circleSeries_fourierCoeff hu)
   have hi : (∫ x : AddCircle (1 : ℝ), ‖g x‖ ^ 2 ∂haarAddCircle) =
       ∫ x : AddCircle (1 : ℝ), ‖circleSeries u x‖ ^ 2 ∂haarAddCircle := by
     apply integral_congr_ae
     filter_upwards [hg] with x hx
     rw [hx]
-  have hLp := hasSum_sq_fourierCoeff g
+  have hLp := AddCircle.hasSum_sq_fourierCoeff g
   rw [hcoeff, hi] at hLp
   exact (circleHasSum_natCast_iff (f := fun k => ‖circleCoeff u k‖ ^ 2)
     (fun n => by simp only [circleCoeff, norm_zero, zero_pow (by decide : (2 : ℕ) ≠ 0)])).mpr hLp
@@ -536,7 +539,7 @@ open AddCircle MeasureTheory
 local notation "𝕋₁" => AddCircle (1 : ℝ)
 local notation "μ₁" => AddCircle.haarAddCircle (T := (1 : ℝ))
 
-private def radiusPoint (r : ℝ) (t : 𝕋₁) : ℂ := (r : ℂ) * fourier 1 t
+private def radiusPoint (r : ℝ) (t : 𝕋₁) : ℂ := (r : ℂ) * AddCircle.fourier 1 t
 
 private lemma norm_radiusPoint {r : ℝ} (hr : 0 ≤ r) (t : 𝕋₁) : ‖radiusPoint r t‖ = r := by
   rw [radiusPoint, norm_mul, circleFourier_norm, mul_one, Complex.norm_real, Real.norm_eq_abs,

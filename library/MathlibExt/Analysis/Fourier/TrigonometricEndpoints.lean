@@ -53,10 +53,10 @@ theorem exists_trigonometric_approx_of_endpoints_eq {f : ℝ → ℂ} (hf : Cont
     · rw [endpoint_coe, ← he]
       exact liftIco_coe_apply ⟨le_rfl, by rw [hend]; exact neg_lt_self pi_pos⟩
     · exact liftIco_coe_apply ⟨hx.1, by rwa [hend]⟩
-  let V := Submodule.span ℂ (range (fourier (T := 2 * π)))
+  let V := Submodule.span ℂ (range (AddCircle.fourier (T := 2 * π)))
   have hcl : F ∈ closure (V : Set C(AddCircle (2 * π), ℂ)) := by
     rw [← Submodule.topologicalClosure_coe, show V.topologicalClosure = ⊤ from
-      span_fourier_closure_eq_top]
+      AddCircle.span_fourier_closure_eq_top]
     exact Submodule.mem_top
   obtain ⟨P, hP, hdist⟩ := Metric.mem_closure_iff.mp hcl ε hε
   obtain ⟨c, hsum⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hP

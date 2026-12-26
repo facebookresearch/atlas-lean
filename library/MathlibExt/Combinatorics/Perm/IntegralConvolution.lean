@@ -85,7 +85,7 @@ theorem integralConvolutionElement_coefficient (n m : ℕ) (σ : Perm (Fin n)) :
   classical
   rw [integralConvolutionElement_eq_fiber_sum]
   simp only [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, MonoidAlgebra.coeff_single,
-    Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    Finsupp.single_apply, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 /-- Let `R` be a commutative ring, `n,m : ℕ`, and `σ ∈ S_(n+1)`. The coefficient of `[σ]` in
 `integralConvolutionElement R (n+1) m` is `Nat.choose (n+m-descentNumber σ) (n+1) * sign(σ)`,

@@ -56,7 +56,6 @@ private theorem liftAugmentedFZero_comp (f : Y ⟶ Z) (K L : ChainComplex C ℕ)
   have : Projective (K.X 0) := hK 0
   change Projective.factorThru (ε.f 0 ≫ ((single₀ C).map f).f 0) (ρ.f 0) ≫ ρ.f 0 = _
   rw [Projective.factorThru_comp, single₀_map_f_zero]
-  rfl
 
 private def liftAugmentedFOne (f : Y ⟶ Z) (K L : ChainComplex C ℕ)
     (ε : K ⟶ (single₀ C).obj Y) (ρ : L ⟶ (single₀ C).obj Z)

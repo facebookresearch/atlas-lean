@@ -44,7 +44,6 @@ private abbrev kHom (d : ℕ) := (co d).sc' 0 1 2
 private lemma differential (d : ℕ) (f : Z ⟶ Z) : (kHom d).f.hom f = (d • 𝟙 Z) ≫ f := by
   change (two d).d 1 0 ≫ f = _
   rw [ChainComplex.mk_d_1_0]
-  rfl
 
 private lemma eval_one (f : ℤ →+ ℤ) (z : ℤ) : f z = z • f 1 := by
   simpa using f.map_zsmul z (1 : ℤ)

@@ -149,16 +149,17 @@ private lemma converge (hp : 0 < lim μ ν) :
         (((tendsto_const_nhds (x := a)).div (plim μ ν hac) hp.ne').const_mul 2))
     simpa [a, hp.ne', Function.comp_def] using h
 
-private lemma rectangle (s : Finset ℕ) (t : (i : ℕ) → Set (X i)) (ht : ∀ i, MeasurableSet (t i))
-    {n : ℕ} (hs : s ⊆ Finset.range n) :
+private lemma rectangle (s : Finset ℕ) (t : (i : ℕ) → Set (X i))
+    (ht : ∀ i ∈ s, MeasurableSet (t i)) {n : ℕ} (hs : s ⊆ Finset.range n) :
     (∫ x in (s : Set ℕ).pi t, (u μ ν n x) ^ 2 ∂P μ) = ∏ i ∈ s, (ν i).real (t i) := by
   classical
   let S := (s : Set ℕ).pi t
-  have hS : MeasurableSet S := MeasurableSet.pi s.countable_toSet (fun i _ ↦ ht i)
+  have hS : MeasurableSet S := MeasurableSet.pi s.countable_toSet (fun i hi ↦ ht i hi)
   let f (i : ℕ) :=
     if i ∈ s then (t i).indicator (fun x ↦ (z μ ν i x) ^ 2) else fun x ↦ (z μ ν i x) ^ 2
   have hf i : Measurable (f i) := by
-    unfold f; split <;> fun_prop (disch := first | exact ht _ | exact zm μ ν _)
+    by_cases hi : i ∈ s <;> simp only [f, hi, ite_true, ite_false] <;>
+      fun_prop (disch := first | exact ht i hi | exact zm μ ν _)
   have he (x) : S.indicator (fun x ↦ (u μ ν n x) ^ 2) x = ∏ i ∈ Finset.range n, f i (x i) := by
     by_cases hx : x ∈ S
     · rw [Set.indicator_of_mem hx]; unfold u; rw [← Finset.prod_pow]; apply Finset.prod_congr rfl
@@ -171,7 +172,7 @@ private lemma rectangle (s : Finset ℕ) (t : (i : ℕ) → Set (X i)) (ht : ∀
   rw [← integral_indicator hS]; simp_rw [he]; rw [product μ _ f hf]
   have hmean i : (∫ y, f i y ∂μ i) = if i ∈ s then (ν i).real (t i) else 1 := by
     by_cases hi : i ∈ s
-    · simp only [f, hi, ite_true, integral_indicator (ht i), z, Real.sq_sqrt ENNReal.toReal_nonneg,
+    · simp only [f, hi, ite_true, integral_indicator (ht i hi), z, Real.sq_sqrt ENNReal.toReal_nonneg,
         Measure.setIntegral_toReal_rnDeriv (hac i)]
     · simp only [f, hi, ite_false, ez2 μ ν hac i]
   simp_rw [hmean]; rw [Finset.prod_ite]
@@ -183,7 +184,7 @@ private lemma density (hp : 0 < lim μ ν) :
   obtain ⟨G, hG⟩ := converge μ ν hac hp
   refine ⟨G, hG, Eq.symm (Measure.eq_infinitePi ν fun s t ht ↦ ?_)⟩
   let S := (s : Set ℕ).pi t
-  have hS : MeasurableSet S := MeasurableSet.pi s.countable_toSet (fun i _ ↦ ht i)
+  have hS : MeasurableSet S := MeasurableSet.pi s.countable_toSet (fun i hi ↦ ht i hi)
   have normlim : Tendsto (fun n ↦ eLpNorm (u μ ν n - ⇑G) 2 ((P μ).restrict S)) atTop (𝓝 0) := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds _ (fun _ ↦ zero_le)
       (fun n ↦ eLpNorm_mono_measure _ Measure.restrict_le_self)

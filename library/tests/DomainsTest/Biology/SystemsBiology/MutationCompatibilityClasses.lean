@@ -88,8 +88,7 @@ example : gainOfFunction {1} esc = (Matrix.of fun i r ↦ if r = 0 then esc i 0 
     rcases i with i | i <;> fin_cases i <;>
       simp [gainOfFunction_apply, esc, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
   have hrank : (gainOfFunction {1} esc).rank = esc.rank := by
-    unfold Matrix.rank
-    rw [hrange]
+    rw [← Matrix.finrank_range_mulVecLin, hrange, Matrix.finrank_range_mulVecLin]
   exact ⟨hG, hrank, compatibilityClass_gainOfFunction hrank⟩
 
 end DomainsTest.Biology.SystemsBiology.MutationCompatibilityClasses

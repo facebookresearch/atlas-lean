@@ -116,9 +116,7 @@ theorem FramedSquareZeroExtension.Equiv.baerSumRep_comm
     (e₁ e₂ : FramedSquareZeroExtension S M) :
     FramedSquareZeroExtension.Equiv (e₁.baerSumRep e₂) (e₂.baerSumRep e₁) := by
   let swapProd : (↥e₁.E × ↥e₂.E) ≃ₐ[k] (↥e₂.E × ↥e₁.E) :=
-    AlgEquiv.ofRingEquiv
-      (f := (RingEquiv.prodComm : (↥e₁.E × ↥e₂.E) ≃+* (↥e₂.E × ↥e₁.E)))
-      (fun _ => rfl)
+    AlgEquiv.ofCommutes RingEquiv.prodComm (fun _ => rfl)
   let f : ↥(e₁.baerFiber e₂) →ₐ[k] ↥(e₂.baerFiber e₁) :=
     (swapProd.toAlgHom.comp (e₁.baerFiber e₂).val).codRestrict
       (e₂.baerFiber e₁) (fun x => by

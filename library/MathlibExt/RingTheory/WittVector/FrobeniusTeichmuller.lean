@@ -79,7 +79,8 @@ theorem frobenius_teichmuller_eq {A : Type u} [CommRing A] (a : A) :
     WittVector.frobenius (WittVector.teichmuller p a) = WittVector.teichmuller p (a ^ p) := by
   have hf : WittVector.IsPoly p fun (S : Type u) (_ : CommRing S) (x : WittVector p S) =>
       WittVector.frobenius (WittVector.teichmuller p (x.coeff 0)) :=
-    @WittVector.IsPoly.comp p _ _ (WittVector.frobenius_isPoly p) (teichmuller_coeff_zero_isPoly p)
+    WittVector.IsPoly.comp (hg := WittVector.frobenius_isPoly p)
+      (hf := teichmuller_coeff_zero_isPoly p)
   have key := WittVector.IsPoly.ext hf (teichmuller_coeff_zero_pow_isPoly p) (fun S _ x n => by
     simp only [WittVector.ghostComponent_frobenius, WittVector.ghostComponent_teichmuller]
     rw [← pow_mul, ← pow_succ']) A (WittVector.teichmuller p a)

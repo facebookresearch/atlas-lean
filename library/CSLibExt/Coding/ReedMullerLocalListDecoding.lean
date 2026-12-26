@@ -80,6 +80,7 @@ private lemma hensel_error (B : F[X][X]) (P : F[X]) (t b : F)
       rw [hW, mul_assoc, coeff_X_pow_mul', ite_eq_left le_rfl, Nat.sub_self,
         coeff_zero_eq_eval_zero, eval_mul]
     rw [henselApprox]
+    dsimp only
     rw [hstep]
     constructor
     · rw [sub_right_comm, hW, mul_comm (C _), ← mul_sub, pow_succ]

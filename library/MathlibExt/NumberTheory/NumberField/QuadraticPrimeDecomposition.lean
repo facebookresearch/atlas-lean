@@ -15,6 +15,7 @@ public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 public import Mathlib.NumberTheory.RamificationInertia.Galois
 public import Mathlib.RingTheory.DedekindDomain.Different
 import Mathlib.Algebra.Polynomial.SpecificDegree
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
 import MathlibExt.RingTheory.DedekindDomain.ElementDifferent
 

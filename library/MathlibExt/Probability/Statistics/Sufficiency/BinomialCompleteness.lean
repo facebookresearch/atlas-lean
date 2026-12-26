@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Binomial
 public import Mathlib.Probability.Distributions.Binomial
 import Mathlib.Algebra.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.Coeff
@@ -89,7 +88,7 @@ private theorem binomPoly_coeff (n : ℕ) (u : ℕ → ℝ) (k : ℕ) (hk : k �
     (binomPoly n u).coeff k = (n.choose k : ℝ) * u k := by
   unfold binomPoly
   rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single k
-    (fun b _ hb => by rw [Polynomial.coeff_monomial_apply]; exact ite_eq_right hb)
+    (fun b _ hb => by rw [Polynomial.coeff_monomial_apply]; exact if_neg (Ne.symm hb))
     (fun h => absurd hk h)]
   rw [Polynomial.coeff_monomial_apply]
   exact ite_eq_left rfl

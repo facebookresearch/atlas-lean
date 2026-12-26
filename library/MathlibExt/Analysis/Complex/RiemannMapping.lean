@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -370,7 +371,7 @@ private lemma rmap_local_power {g : ℂ → ℂ} {a : ℂ} (hg : AnalyticAt ℂ 
     ∃ n : ℕ, ∃ k : ℂ → ℂ, ∃ κ : ℂ, 2 ≤ n ∧ k a = 0 ∧ κ ≠ 0 ∧
       HasStrictDerivAt k κ a ∧ ∀ᶠ z in 𝓝 a, g z = k z ^ n := by
   obtain ⟨n, u, hu_an, hu_ne, heq⟩ :=
-    hg.exists_eventuallyEq_pow_smul_nonzero_iff.mpr hne
+    hg.exists_eventuallyEq_pow_smul_ne_zero_iff.mpr hne
   have hn0 : n ≠ 0 := by
     rintro rfl
     have h0 := heq.self_of_nhds

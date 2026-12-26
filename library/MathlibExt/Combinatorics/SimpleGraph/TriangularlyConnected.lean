@@ -146,7 +146,7 @@ theorem isEdgeOn_mk {t : Finset V} {a b : V} : IsEdgeOn t s(a, b) ↔ a ≠ b �
 private theorem isEdgeOn_inter [DecidableEq V] {t t' : Finset V} {e : Sym2 V} :
     IsEdgeOn (t ∩ t') e ↔ IsEdgeOn t e ∧ IsEdgeOn t' e := by
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     simp only [isEdgeOn_mk, Finset.mem_inter]
     tauto
 
@@ -159,7 +159,7 @@ private theorem forall_not_isEdgeOn_iff {s : Finset V} :
     exact h s(a, b) (isEdgeOn_mk.2 ⟨hab, ha, hb⟩)
   · intro h e he
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       obtain ⟨hab, ha, hb⟩ := isEdgeOn_mk.1 he
       exact hab (h a ha b hb)
 
@@ -170,7 +170,7 @@ private theorem existsUnique_isEdgeOn_iff {s : Finset V} :
   constructor
   · rintro ⟨e, he, huniq⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       obtain ⟨hab, ha, hb⟩ := isEdgeOn_mk.1 he
       refine ⟨a, b, hab, ?_⟩
       ext x
@@ -185,7 +185,7 @@ private theorem existsUnique_isEdgeOn_iff {s : Finset V} :
   · rintro ⟨a, b, hab, rfl⟩
     refine ⟨s(a, b), isEdgeOn_mk.2 ⟨hab, by simp, by simp⟩, fun e he => ?_⟩
     induction e using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       obtain ⟨hxy, hx, hy⟩ := isEdgeOn_mk.1 he
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
       rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
@@ -379,7 +379,7 @@ theorem IsTriangularlyConnected.sup {C₁ C₂ : G.Subgraph} (h₁ : C₁.IsTria
   classical
   refine ⟨?_, fun e he e' he' hne => ?_⟩
   · induction f using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       exact connected_sup h₁.1.preconnected h₂.1.preconnected
         ⟨a, C₁.edge_vert (Subgraph.mem_edgeSet.1 hf₁), C₂.edge_vert (Subgraph.mem_edgeSet.1 hf₂)⟩
   · have hle₁ : C₁.spanningCoe ≤ (C₁ ⊔ C₂).spanningCoe := spanningCoe_le_of_le le_sup_left
@@ -418,7 +418,7 @@ theorem isTriangularlyConnected_induce_of_isNClique {t : Finset V} (ht : G.IsNCl
   have hE : ∀ x ∈ ((⊤ : G.Subgraph).induce (t : Set V)).edgeSet, IsEdgeOn t x := by
     intro x hx
     induction x using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       obtain ⟨ha, hb, hab⟩ := Subgraph.mem_edgeSet.1 hx
       exact isEdgeOn_mk.2 ⟨G.ne_of_adj hab, ha, hb⟩
   refine ⟨?_, fun e he e' he' _ => ⟨0, fun _ => t, ⟨fun _ => ?_, fun i j hij => ?_,
@@ -583,7 +583,7 @@ theorem card_edgeFinset_le_of_coloring [Fintype V] {G : SimpleGraph V}
   refine Finset.card_le_card_of_injOn (fun e : Sym2 V => e.toFinset) (fun e he => ?_)
     (fun e _ e' _ h => ?_)
   · induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       have hab : G.Adj a b := by simpa using he
       simp only [Finset.mem_coe, mem_cliqueFinset_iff, Sym2.toFinset_mk_eq]
       refine ⟨?_, Finset.card_pair hab.ne⟩

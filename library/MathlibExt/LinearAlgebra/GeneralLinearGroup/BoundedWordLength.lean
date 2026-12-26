@@ -525,12 +525,13 @@ private lemma some_block_bounded (hA : Cardinal.aleph0 ≤ Module.rank K A)
   let f : A →ₗ[K] (ℕ →₀ A) :=
     (Finsupp.lsingle i).comp (ez.toLinearMap.comp (Finsupp.lsingle (0 : ℤ)))
   let p : (ℕ →₀ A) →ₗ[K] A :=
-    (Finsupp.lapply (0 : ℤ)).comp (ez.symm.toLinearMap.comp (Finsupp.lapply i))
-  have hp : ∀ x, p (f x) = x := by intro x; simp [p, f]
+    (FunLike.evalLinearMap K (ℤ →₀ A) (0 : ℤ)).comp
+      (ez.symm.toLinearMap.comp (FunLike.evalLinearMap K (ℕ →₀ A) i))
+  have hp : ∀ x, p (f x) = x := by intro x; simp [p, f, FunLike.evalLinearMap_apply]
   let j : A →ₗ[K] LinearMap.ker p :=
     (Finsupp.lsingle (i + 1)).codRestrict (LinearMap.ker p) (by
       intro x
-      simp [p])
+      simp [p, FunLike.evalLinearMap_apply])
   have hj : Injective j := by
     intro x y hxy
     have hh := congrArg (fun v : LinearMap.ker p => (v.val) (i + 1)) hxy

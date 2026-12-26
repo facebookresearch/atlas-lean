@@ -82,7 +82,10 @@ theorem finrank_homology_add_ranks : finrank (ZMod 2) C.Homology + C.d₂.rank +
   have hr := C.d₁.mulVecLin.finrank_range_add_finrank_ker
   have hn : finrank (ZMod 2) (Fin n₁ → ZMod 2) = n₁ := by simp
   change finrank (ZMod 2) C.Homology + finrank (ZMod 2) (B.submoduleOf Z) = finrank (ZMod 2) Z at hq
-  change finrank (ZMod 2) (B.submoduleOf Z) = C.d₂.rank at he
+  change finrank (ZMod 2) (B.submoduleOf Z) = finrank (ZMod 2) B at he
+  have hB : finrank (ZMod 2) B = C.d₂.rank := Matrix.finrank_range_mulVecLin C.d₂
+  rw [hB] at he
+  rw [Matrix.finrank_range_mulVecLin] at hr
   change C.d₁.rank + finrank (ZMod 2) Z = _ at hr
   omega
 

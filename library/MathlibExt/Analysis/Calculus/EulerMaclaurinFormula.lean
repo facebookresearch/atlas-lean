@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
 import Mathlib.Order.CompletePartialOrder
+import Mathlib.Topology.Algebra.Order.Floor
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -30,7 +31,7 @@ private lemma coef_eq (j : ℕ) :
     ((bernoulli j : ℚ) : ℝ) = (if j = 1 then (-1 / 2 : ℝ) else (bernoulli j : ℝ)) := by
   by_cases hj : j = 1
   · subst hj
-    have h : (bernoulli 1 : ℚ) = -1 / 2 := bernoulli_one
+    have h : (bernoulli 1 : ℚ) = -1 / 2 := by norm_num [bernoulli_one]
     simp [h]
   · simp [hj]
 
@@ -209,7 +210,7 @@ private lemma emKernel_one_left (c : ℤ) : emKernel c 1 (c : ℝ) = -1 / 2 := b
   have h0 : (c : ℝ) - (c : ℝ) = 0 := sub_self _
   unfold emKernel
   rw [h0, bernoulliFun_eval_zero, bernoulli_one, Nat.factorial_one, Nat.cast_one, div_one]
-  norm_cast
+  norm_num
 
 private lemma emKernel_one_right (c : ℤ) : emKernel c 1 ((c : ℝ) + 1) = 1 / 2 := by
   have h1 : ((c : ℝ) + 1) - (c : ℝ) = 1 := by ring

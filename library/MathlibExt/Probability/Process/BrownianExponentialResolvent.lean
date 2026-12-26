@@ -80,7 +80,7 @@ private lemma measurable_functional (hm : Measurable (Function.uncurry B)) {V : 
   let E := {z : (ℝ≥0 × Ω) × ℝ | 0 < z.2 ∧ z.2 ≤ z.1.1}
   have hE : MeasurableSet E := (measurableSet_lt measurable_const measurable_snd).inter
     (measurableSet_le measurable_snd
-      (measurable_subtype_coe.comp (measurable_fst.comp measurable_fst)))
+      (NNReal.continuous_coe.measurable.comp (measurable_fst.comp measurable_fst)))
   have hg : Measurable g := hV.comp (measurable_const.add (hm.comp
     ((measurable_real_toNNReal.comp measurable_snd).prodMk (measurable_snd.comp measurable_fst))))
   have hi : Measurable (fun p : ℝ≥0 × Ω ↦ ∫ s : ℝ, E.indicator g (p, s)) :=
@@ -110,7 +110,7 @@ private lemma regular_path {b : ℝ≥0 → ℝ} (hb : Continuous b) {V : ℝ �
     filter_upwards [ae_restrict_mem measurableSet_uIoc] with s hs
     simp only [Function.comp_apply, Real.norm_eq_abs, abs_of_nonneg (hp _)]
     exact (hC (mem_image_of_mem V (mem_image_of_mem z (uIoc_subset_uIcc hs)))).trans (le_abs_self C)
-  refine ⟨(intervalIntegral.continuous_primitive hint 0).comp continuous_subtype_val, ?_⟩
+  refine ⟨(intervalIntegral.continuous_primitive hint 0).comp NNReal.continuous_coe, ?_⟩
   intro a c hac
   exact intervalIntegral.integral_mono_interval le_rfl a.2 hac (.of_forall fun s ↦ hp _) (hint 0 c)
 

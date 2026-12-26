@@ -155,7 +155,7 @@ private theorem coefficient_one {n : ℕ} (w : List (Fin n)) (hw : w.Nodup) :
   rw [MonoidAlgebra.coeff_single, Finsupp.single_apply]
   have h : (1 : FreeMonoid (Fin n)) = FreeMonoid.ofList w ↔ w = [] :=
     ⟨fun h ↦ (congrArg FreeMonoid.toList h).symm, fun h ↦ by subst w; rfl⟩
-  rw [if_congr h rfl rfl]
+  rw [if_congr (eq_comm.trans h) rfl rfl]
 
 private instance wordRingNontrivial (n : ℕ) : Nontrivial (WordRing n) := by
   refine ⟨⟨1, 0, fun h ↦ ?_⟩⟩
@@ -402,7 +402,7 @@ private theorem letterMonomial_supported {n : ℕ} (i : Fin n) :
   have heq : FreeMonoid.ofList [i] = FreeMonoid.ofList v := by
     by_contra h
     apply hv
-    rw [MonoidAlgebra.coeff_single, Finsupp.single_apply, ite_eq_right h]
+    rw [MonoidAlgebra.coeff_single, Finsupp.single_apply, ite_eq_right (Ne.symm h)]
   have hd := congrArg FreeMonoid.toList heq
   change [i] = v at hd
   subst v

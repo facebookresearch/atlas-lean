@@ -90,9 +90,9 @@ a least element $\bot$, and let $f : D \to D$ be Scott-continuous, that is, mono
 preserving suprema of ω-chains. The least fixed point $\operatorname{lfp} f$ of $f$ is the
 supremum of the Kleene chain $\bot \le f(\bot) \le f(f(\bot)) \le \cdots$, whose $n$-th term is
 the $n$-fold iterate $f^n(\bot)$. -/
-def lfp (f : D →𝒄 D) : D := ωSup (fixedPoints.iterateChain f ⊥ bot_le)
+def lfp (f : D →𝒄 D) : D := ωSup (fixedPoints.iterateChain f.toOrderHom ⊥ bot_le)
 
-theorem lfp_def (f : D →𝒄 D) : lfp f = ωSup (fixedPoints.iterateChain f ⊥ bot_le) := rfl
+theorem lfp_def (f : D →𝒄 D) : lfp f = ωSup (fixedPoints.iterateChain f.toOrderHom ⊥ bot_le) := rfl
 
 /-- **The least fixed point is a fixed point.** Let $D$ be an ω-complete partial order with a
 least element $\bot$, and let $f : D \to D$ be Scott-continuous, that is, monotone and preserving

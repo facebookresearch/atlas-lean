@@ -96,7 +96,7 @@ lemma fvZ_eq_Z (η : ConfigSpace (Site d)) (n : ℕ)
 
 lemma bond_abs_le_one (s : ConfigSpace (Site d)) (e : Sym2 (Site d)) : |bond s e| ≤ 1 := by
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [bond_mk, abs_mul]
     have hx := abs_spin_le_one s x
     have hy := abs_spin_le_one s y

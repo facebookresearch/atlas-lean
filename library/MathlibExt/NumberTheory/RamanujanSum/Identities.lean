@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.RamanujanSum
+import Mathlib.Data.ZMod.Units
 
 /-!
 # Identities for Ramanujan sums

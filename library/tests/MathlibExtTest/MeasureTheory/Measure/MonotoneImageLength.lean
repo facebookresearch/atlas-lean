@@ -44,7 +44,9 @@ example : jump.measure {0} = 1 ∧ volume (jump '' {0}) = 0 ∧
   have hl : leftLim jump 0 = 0 := by
     apply leftLim_eq_of_tendsto; apply EventuallyEq.tendsto
     filter_upwards [self_mem_nhdsWithin] with y hy using (ite_eq_left (show y < 0 from hy))
-  have hj : jump 0 = 1 := by norm_num [jump]
+  have hj : jump 0 = 1 := by
+    change (if (0 : ℝ) < 0 then (0 : ℝ) else 1) = 1
+    simp
   refine ⟨by rw [jump.measure_singleton, hl, hj]; norm_num, by simp, ?_⟩
   intro hall
   have hc := (image_measure_iff jump).mp hall

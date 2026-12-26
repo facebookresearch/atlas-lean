@@ -65,11 +65,17 @@ example : adj.IsQuillenEquivalence ↔ (right adj r).IsEquivalence :=
   ChosenReplacementQuillenCriterion.isQuillenEquivalence_iff_derived_right adj q r
 
 example {X Y : C} (f : X ⟶ Y) :
-    (left adj q).map ((projection C).map f) = (projection D).map (L.map (q.Q.map f)) :=
+    (left adj q).map ((projection C).map f) =
+      eqToHom (Functor.congr_obj (left_projection adj q) X) ≫
+        (projection D).map (L.map (q.Q.map f)) ≫
+          eqToHom (Functor.congr_obj (left_projection adj q) Y).symm :=
   left_map adj q f
 
 example {X Y : D} (f : X ⟶ Y) :
-    (right adj r).map ((projection D).map f) = (projection C).map (R.map (r.R.map f)) :=
+    (right adj r).map ((projection D).map f) =
+      eqToHom (Functor.congr_obj (right_projection adj r) X) ≫
+        (projection C).map (R.map (r.R.map f)) ≫
+          eqToHom (Functor.congr_obj (right_projection adj r) Y).symm :=
   right_map adj r f
 
 example (X : C) : LeftHomotopyRel (q.Q.map (q.q.app X)) (q.q.app (q.Q.obj X)) :=
@@ -79,28 +85,35 @@ example (Y : D) : RightHomotopyRel (r.R.map (r.r.app Y)) (r.r.app (r.R.obj Y)) :
   r_iterate_rightHomotopy r Y
 
 example (X : C) : (left adj q).map ((projection C).map (q.q.app X)) =
-    (leftComparison adj q).app (q.Q.obj X) := left_map_q adj q X
+    (leftComparison adj q).app (q.Q.obj X) ≫
+      eqToHom (Functor.congr_obj (left_projection adj q) X).symm := left_map_q adj q X
 
 example (Y : D) : (right adj r).map ((projection D).map (r.r.app Y)) =
-    (rightComparison adj r).app (r.R.obj Y) := right_map_r adj r Y
+    eqToHom (Functor.congr_obj (right_projection adj r) Y) ≫
+      (rightComparison adj r).app (r.R.obj Y) := right_map_r adj r Y
 
 example (X : C) : (chosenAdjunction adj q r).unit.app ((projection C).obj X) ≫
-      (right adj r).map ((projection D).map (L.map (q.q.app X))) =
-    (projection C).map (adj.unit.app X ≫ R.map (r.r.app (L.obj X))) :=
+      (right adj r).map (eqToHom (Functor.congr_obj (left_projection adj q) X) ≫
+        (projection D).map (L.map (q.q.app X))) =
+    (projection C).map (adj.unit.app X ≫ R.map (r.r.app (L.obj X))) ≫
+      eqToHom (Functor.congr_obj (right_projection adj r) (L.obj X)).symm :=
   unit_original_word adj q r X
 
-example (Y : D) : (left adj q).map ((projection C).map (R.map (r.r.app Y))) ≫
+example (Y : D) : (left adj q).map ((projection C).map (R.map (r.r.app Y)) ≫
+      eqToHom (Functor.congr_obj (right_projection adj r) Y).symm) ≫
       (chosenAdjunction adj q r).counit.app ((projection D).obj Y) =
-    (projection D).map (L.map (q.q.app (R.obj Y)) ≫ adj.counit.app Y) :=
+    eqToHom (Functor.congr_obj (left_projection adj q) (R.obj Y)) ≫
+      (projection D).map (L.map (q.q.app (R.obj Y)) ≫ adj.counit.app Y) :=
   counit_original_word adj q r Y
 
 example (X : C) : (chosenAdjunction adj q r).unit.app ((projection C).obj X) =
     (sourceReplacementIso q X).inv ≫ (projection C).map
-      (adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj (q.Q.obj X)))) :=
+      (adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj (q.Q.obj X)))) ≫
+      eqToHom (unit_original_target_eq adj q r X).symm :=
   unit_original_inverse adj q r X
 
 example (Y : D) : (chosenAdjunction adj q r).counit.app ((projection D).obj Y) =
-    (projection D).map
+    eqToHom (counit_original_source_eq adj q r Y) ≫ (projection D).map
       (L.map (q.q.app (R.obj (r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)) ≫
         (targetReplacementIso r Y).inv := counit_original_inverse adj q r Y
 
@@ -124,35 +137,47 @@ example (Y : (weakEquivalences D).Localization) :
       (right adj r).map ((chosenAdjunction adj q r).counit.app Y) = 𝟙 ((right adj r).obj Y) :=
   (chosenAdjunction adj q r).right_triangle_components Y
 
-example (X : C) (Y : D) (f : L.obj (q.Q.obj X) ⟶ r.R.obj Y) :
+example (X : C) (Y : D)
+    (f : L.obj (q.Q.obj X) ⟶ r.R.obj Y) :
     (chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)
-      ((projection D).map f ≫ (targetReplacementIso r Y).inv) =
-    (sourceReplacementIso q X).inv ≫
-      (projection C).map (adj.homEquiv (q.Q.obj X) (r.R.obj Y) f) :=
+        (eqToHom (Functor.congr_obj (left_projection adj q) X) ≫
+          (projection D).map f ≫ (targetReplacementIso r Y).inv) =
+      (sourceReplacementIso q X).inv ≫
+        (projection C).map (adj.homEquiv (q.Q.obj X) (r.R.obj Y) f) ≫
+          eqToHom (Functor.congr_obj (right_projection adj r) Y).symm :=
   homEquiv_replacement_map adj q r X Y f
 
-example (X : C) (Y : D) (g : q.Q.obj X ⟶ R.obj (r.R.obj Y)) :
+example (X : C) (Y : D)
+    (g : q.Q.obj X ⟶ R.obj (r.R.obj Y)) :
     ((chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)).symm
-      ((sourceReplacementIso q X).inv ≫ (projection C).map g) =
-    (projection D).map ((adj.homEquiv (q.Q.obj X) (r.R.obj Y)).symm g) ≫
-      (targetReplacementIso r Y).inv := homEquiv_replacement_map_symm adj q r X Y g
+        ((sourceReplacementIso q X).inv ≫ (projection C).map g ≫
+          eqToHom (Functor.congr_obj (right_projection adj r) Y).symm) =
+      eqToHom (Functor.congr_obj (left_projection adj q) X) ≫
+        (projection D).map ((adj.homEquiv (q.Q.obj X) (r.R.obj Y)).symm g) ≫
+          (targetReplacementIso r Y).inv :=
+  homEquiv_replacement_map_symm adj q r X Y g
 
 example (X : C) (Y : D)
     (k : (left adj q).obj ((projection C).obj X) ⟶ (projection D).obj Y) :
     ∃ f : L.obj (q.Q.obj X) ⟶ r.R.obj Y,
-      k = (projection D).map f ≫ (targetReplacementIso r Y).inv ∧
+      k = eqToHom (Functor.congr_obj (left_projection adj q) X) ≫
+          (projection D).map f ≫ (targetReplacementIso r Y).inv ∧
         (chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y) k =
           (sourceReplacementIso q X).inv ≫
-            (projection C).map (adj.homEquiv (q.Q.obj X) (r.R.obj Y) f) :=
+            (projection C).map (adj.homEquiv (q.Q.obj X) (r.R.obj Y) f) ≫
+              eqToHom (Functor.congr_obj (right_projection adj r) Y).symm :=
   homEquiv_all_left adj q r X Y k
 
 example (X : C) (Y : D)
     (k : (projection C).obj X ⟶ (right adj r).obj ((projection D).obj Y)) :
     ∃ g : q.Q.obj X ⟶ R.obj (r.R.obj Y),
-      k = (sourceReplacementIso q X).inv ≫ (projection C).map g ∧
+      k = (sourceReplacementIso q X).inv ≫ (projection C).map g ≫
+          eqToHom (Functor.congr_obj (right_projection adj r) Y).symm ∧
         ((chosenAdjunction adj q r).homEquiv
             ((projection C).obj X) ((projection D).obj Y)).symm k =
-          (projection D).map ((adj.homEquiv (q.Q.obj X) (r.R.obj Y)).symm g) ≫
-            (targetReplacementIso r Y).inv := homEquiv_all_right adj q r X Y k
+          eqToHom (Functor.congr_obj (left_projection adj q) X) ≫
+            (projection D).map ((adj.homEquiv (q.Q.obj X) (r.R.obj Y)).symm g) ≫
+              (targetReplacementIso r Y).inv :=
+  homEquiv_all_right adj q r X Y k
 
 end MathlibExtTest.ChosenReplacementAPI

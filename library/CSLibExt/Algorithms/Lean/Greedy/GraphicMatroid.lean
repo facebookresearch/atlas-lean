@@ -297,7 +297,7 @@ theorem forestOracle_iff (S : Finset (Sym2 V)) :
     rw [edgeSet_fromEdgeSet_of_subset hsub] at he
     have hb := (h e he).2
     induction e using Sym2.ind with
-    | h u v =>
+    | mk u v =>
     rw [SimpleGraph.isBridge_iff, SimpleGraph.deleteEdges_fromEdgeSet]
     simpa [bridgeIn, chosen, Finset.coe_erase] using hb
   · rintro ⟨hsub, hacyc⟩ e he
@@ -305,7 +305,7 @@ theorem forestOracle_iff (S : Finset (Sym2 V)) :
     have hbr := SimpleGraph.isAcyclic_iff_forall_isBridge.1 hacyc
       (by rw [edgeSet_fromEdgeSet_of_subset hsub]; exact he)
     induction e using Sym2.ind with
-    | h u v =>
+    | mk u v =>
     rw [SimpleGraph.isBridge_iff, SimpleGraph.deleteEdges_fromEdgeSet] at hbr
     simpa [bridgeIn, chosen, Finset.coe_erase] using hbr
 

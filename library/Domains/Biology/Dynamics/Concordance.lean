@@ -300,7 +300,8 @@ private theorem exists_weights_of_real {Species : Type*} [Fintype Species]
       exact hpos s hs
     exact NNReal.coe_pos.mp h2
   · intro s hs
-    apply Subtype.ext
+    apply NNReal.eq
+    rw [hcoe]
     exact hzero s hs
   · simpa [hcoe] using hsum
 

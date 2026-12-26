@@ -257,9 +257,9 @@ public theorem _root_.ProbabilityTheory.IsBrownianReal.realizedVariance_joint_cl
     TendstoInDistribution (fun (n : ℕ) ω ↦ (B 1 ω, √(n : ℝ) * (unitRealizedVariance B n ω - 1)))
       atTop id (fun _ ↦ P) ((gaussianReal 0 1).prod (gaussianReal 0 2)) := by
   intro _
-  let ν : ProbabilityMeasure ℝ := ⟨gaussianReal 0 1, inferInstance⟩
-  let γ : ProbabilityMeasure ℝ := ⟨gaussianReal 0 2, inferInstance⟩
-  let μ (n : ℕ) : ProbabilityMeasure ℝ := ⟨P.map (center B n), inferInstance⟩
+  let ν : ProbabilityMeasure ℝ := (gaussianReal 0 1).toProbabilityMeasure
+  let γ : ProbabilityMeasure ℝ := (gaussianReal 0 2).toProbabilityMeasure
+  let μ (n : ℕ) : ProbabilityMeasure ℝ := (P.map (center B n)).toProbabilityMeasure
   let Y (n : ℕ) (ω : Ω) := (B 1 ω, center B n ω)
   have hm : Tendsto μ atTop (𝓝 γ) := by
     simpa only [Measure.map_id] using (center_clt hB.toIsPreBrownianReal).tendsto

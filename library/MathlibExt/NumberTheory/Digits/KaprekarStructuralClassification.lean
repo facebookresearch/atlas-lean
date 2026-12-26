@@ -16,6 +16,7 @@ public import Mathlib.Data.List.Sort
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Push
+import Batteries.Data.List.Pairwise
 
 @[expose] public section
 

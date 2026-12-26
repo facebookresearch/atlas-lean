@@ -598,7 +598,7 @@ private theorem diagram_iff_cycleType {n : ℕ} (π : Equiv.Perm (Fin (2 * n))) 
   have hsum := π.sum_cycleType
   constructor
   · intro h
-    have hs : π.support = univ := eq_univ_of_forall fun i => mem_support.mpr (h i).1
+    have hs : π.supportFinset = univ := eq_univ_of_forall fun i => mem_supportFinset_iff.mpr (h i).1
     have hpow : π ^ 2 = 1 := Equiv.ext fun i => (h i).2
     have htype := cycleType_of_pow_prime_eq_one hpow
     rw [htype, hs] at hsum
@@ -607,11 +607,11 @@ private theorem diagram_iff_cycleType {n : ℕ} (π : Equiv.Perm (Fin (2 * n))) 
   · intro h
     have hpow : π ^ 2 = 1 := pow_prime_eq_one_iff.mpr fun c hc =>
       Multiset.eq_of_mem_replicate (h ▸ hc)
-    have hs : π.support = univ := by
+    have hs : π.supportFinset = univ := by
       apply eq_univ_of_card
       simp [← hsum, h, mul_comm]
     intro i
-    exact ⟨mem_support.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
+    exact ⟨mem_supportFinset_iff.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
 
 private theorem diagram_count {n : ℕ} (hn : n ≠ 0) :
     ((diagrams n).card : ℚ) = (2 * n).factorial / (2 ^ n * n.factorial) := by

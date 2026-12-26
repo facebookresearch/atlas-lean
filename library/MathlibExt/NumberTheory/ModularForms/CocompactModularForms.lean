@@ -32,6 +32,7 @@ module
 public import Mathlib.NumberTheory.ModularForms.Basic
 import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Modular forms for a cocompact group

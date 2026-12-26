@@ -85,7 +85,7 @@ private theorem exists_basis_D {K F : Type*} [Field K] [Field F]
     Algebra.FormallyEtale.of_isLocalization (nonZeroDivisors K[X])
   have : Algebra.FormallyEtale K[X] (IntermediateField.adjoin K ({x} : Set F)) :=
     Algebra.FormallyEtale.of_equiv (R := K[X]) (A := RatFunc K)
-      { e with commutes' := fun _ => rfl }
+      (AlgEquiv.ofCommutes e.toRingEquiv fun _ => rfl)
   have : Algebra.FormallyEtale (IntermediateField.adjoin K ({x} : Set F)) F :=
     Algebra.FormallyEtale.of_isSeparable (IntermediateField.adjoin K ({x} : Set F)) F
   have : Algebra.FormallyEtale K[X] F :=

@@ -85,7 +85,7 @@ theorem exists_common_integrable_increasing_transform {X : Type*} [MeasurableSpa
     (summable_geometric_two.mul_right (t : ℝ)).of_nonneg_of_le (fun _ ↦ cap_nonneg _ _) (hub · t)
   let g (t : ℝ≥0) : ℝ≥0 := ⟨∑' n, cap (m n) t, tsum_nonneg fun _ ↦ cap_nonneg _ _⟩
   have hg : Continuous g := by
-    apply Continuous.subtype_mk
+    apply Continuous.nonnegMk
     refine continuous_iff_continuousAt.mpr fun t ↦ ?_
     apply ContinuousOn.continuousAt (s := Iio (t + 1)) _ (Iio_mem_nhds (lt_add_one t))
     apply continuousOn_tsum (fun n ↦ (cap_cont (m n)).continuousOn)
@@ -105,7 +105,7 @@ theorem exists_common_integrable_increasing_transform {X : Type*} [MeasurableSpa
     apply NNReal.coe_lt_coe.mp
     apply (hsum t).tsum_lt_tsum (fun n ↦ cap_mono (m n) htu.le) (i := k) _ (hsum u)
     simpa only [cap, min_eq_left hku.le, min_eq_left (hktu.trans hku).le] using hktu
-  refine ⟨g, hg, hstrict, by apply Subtype.ext; simp [g, cap], ?_, ?_⟩
+  refine ⟨g, hg, hstrict, by apply Nonneg.ext; simp [g, cap], ?_, ?_⟩
   · apply hstrict.monotone.tendsto_atTop_atTop
     intro b
     obtain ⟨N, hN⟩ := exists_nat_ge (b : ℝ)

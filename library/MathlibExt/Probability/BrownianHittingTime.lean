@@ -94,8 +94,8 @@ private lemma measure_pos_increment (hB : IsPreBrownianReal B P) {v w : ℝ≥0}
     _ * P {ω | 0 < B (v + (w - v)) ω - B v ω} at hi
   rw [add_tsub_cancel_of_le hvw.le] at hi
   have h := (hB.hasLaw_sub w v).measure_eq (p := fun x : ℝ ↦ 0 < x) measurableSet_Ioi
-  have hne : nndist (w : ℝ) (v : ℝ) ≠ 0 := by
-    simpa only [ne_eq, nndist_eq_zero, NNReal.coe_inj] using hvw.ne'
+  have hne : nnDist (w : ℝ) (v : ℝ) ≠ 0 := by
+    simpa only [ne_eq, nnDist_eq_zero, NNReal.coe_inj] using hvw.ne'
   change P {ω | 0 < B w ω - B v ω} = gaussianReal 0 _ (Ioi 0) at h
   have hhalf := h.trans (gaussianReal_Ioi_zero hne)
   simpa only [sub_pos] using hi.trans (congrArg (_ * ·) hhalf)

@@ -14,6 +14,7 @@ public import CSLibExt.Computability.Decidability.TuringReducible
 public import MathlibExt.Computability.TuringMachine.Recursive.ToTM2
 public import Mathlib.Computability.Partrec
 public import Mathlib.Computability.RE
+import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
 # URM programs compute partial recursive functions
@@ -316,8 +317,7 @@ $R$ and every instruction $I$ of $p$, the largest register index referenced by $
 $R$. -/
 theorem maxRegister_le_regBound {instr : Instr} (h : instr ∈ p) :
     instr.maxRegister ≤ regBound p := by
-  apply List.single_le_sum (fun _ _ ↦ Nat.zero_le _)
-  exact List.mem_map_of_mem h
+  exact List.le_sum_of_mem (List.mem_map_of_mem h)
 
 /-- **Written registers lie within the register bound.** Let $p$ be a URM program with register
 bound $R$. If an instruction of $p$ writes to register $n$, then $n \le R$. -/

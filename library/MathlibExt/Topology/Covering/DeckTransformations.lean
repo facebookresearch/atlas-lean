@@ -87,8 +87,8 @@ theorem monodromy_deck_smul (g : deck p) {x y : X} (γ : Path.Homotopic.Quotient
     (hp.monodromy γ ⟨g • (e : E), (deck.proj_smul g (e : E)).trans e.2⟩ : E) =
       g • (hp.monodromy γ e : E) := by
   induction γ using Path.Homotopic.Quotient.ind with | mk γ => ?_
-  set Γ := hp.liftPath γ e (γ.source.trans e.2.symm)
-  have hΓ : p ∘ Γ = γ := hp.liftPath_lifts _ _ _
+  set Γ := hp.liftPath γ.toContinuousMap e (γ.source.trans e.property.symm)
+  have hΓ : p ∘ Γ = γ.toContinuousMap := hp.liftPath_lifts _ _ _
   let gΓ : C(I, E) := (⟨(g : E ≃ₜ E), (g : E ≃ₜ E).continuous⟩ : C(E, E)).comp Γ
   have hgΓ : p ∘ gΓ = γ := by
     ext t

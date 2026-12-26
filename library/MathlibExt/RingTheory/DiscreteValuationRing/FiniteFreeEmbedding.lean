@@ -252,7 +252,7 @@ private theorem exists_embedding_into_dvrs :
     fun j => charZero_intClosure _ (hinj j),
     fun j => inferInstance,
     fun j => isLocalHom_intClosure _ (hinj j),
-    Pi.algHom _ _ (fun j => toIntClosure (e j : Ideal T)),
+    AlgHom.pi (fun j => toIntClosure (e j : Ideal T)),
     ?_⟩
   rw [injective_iff_map_eq_zero]
   intro t ht

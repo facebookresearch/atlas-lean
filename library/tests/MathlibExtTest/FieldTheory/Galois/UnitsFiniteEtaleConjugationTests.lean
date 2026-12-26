@@ -182,8 +182,7 @@ example : (GaloisUnits.down ℝ ℂ
 /- Two algebra projections cover the product spectrum jointly, but neither covers alone. -/
 private abbrev finiteReal := CommAlgCat.FiniteEtale.of ℝ ℝ
 private def realProductCoordinates : (Fin 2 → ℝ) ≃ₐ[ℝ] ℝ × ℝ :=
-  { __ := RingEquiv.piFinTwo (fun _ : Fin 2 => ℝ)
-    commutes' := fun _ => rfl }
+  AlgEquiv.ofCommutes (RingEquiv.piFinTwo (fun _ : Fin 2 => ℝ)) (fun _ => rfl)
 private instance : Algebra.IsFiniteSplit ℝ (ℝ × ℝ) :=
   Algebra.IsFiniteSplit.of_algEquiv realProductCoordinates
 private abbrev finiteRealProduct := CommAlgCat.FiniteEtale.of ℝ (ℝ × ℝ)

@@ -36,12 +36,12 @@ private noncomputable def q : ℝ[X] :=
 
 private lemma p_coeff (i : ℕ) : p.coeff i =
     (if 1 = i then 1 else 0) + (if 2 = i then 1 else 0) := by
-  simp only [p, coeff_add, coeff_monomial_apply]
+  simp only [p, coeff_add, coeff_monomial_apply, eq_comm]
 
 private lemma q_coeff (i : ℕ) : q.coeff i =
     (if 0 = i then 1 else 0) + (if 1 = i then 1 else 0) + (if 2 = i then 1 else 0) +
     (if 3 = i then 1 else 0) + (if 4 = i then 1 else 0) := by
-  simp only [q, coeff_add, coeff_monomial_apply]
+  simp only [q, coeff_add, coeff_monomial_apply, eq_comm]
 
 -- The factors have unequal actual degrees, and p is padded to degree bound 3.
 -- Their product is symmetric and unimodal on the full range 0 through 7.

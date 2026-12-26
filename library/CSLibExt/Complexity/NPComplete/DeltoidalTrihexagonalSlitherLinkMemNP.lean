@@ -156,7 +156,9 @@ private theorem tour_iff {i : Board} {n : ℕ} {v : ℕ → Vertex} :
     refine ⟨_, p, isCycle_iff_isPath_tail_and_le_length.mpr ⟨?_, by omega⟩, hp, hv⟩
     apply (IsPath.getVert_injOn_iff p.tail).mp
     intro j hj k hk he
-    simp only [Set.mem_ofPred_eq, length_tail, hp] at hj hk
+    change j ≤ p.tail.length at hj
+    change k ≤ p.tail.length at hk
+    rw [length_tail, hp] at hj hk
     rw [getVert_tail, getVert_tail, hv _ (by omega), hv _ (by omega)] at he
     exact (hs j (by omega)).1 k (by omega) he
   · rintro ⟨u, p, hp, rfl, hv⟩

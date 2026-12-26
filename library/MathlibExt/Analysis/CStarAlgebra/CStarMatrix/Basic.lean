@@ -147,7 +147,7 @@ instance instSMulCommClassSelf {R : Type*} {ι : Type*} {A : Type*}
 section Norm
 
 open Finset
-open scoped CStarAlgebra BigOperators
+open scoped CStarAlgebra BigOperators WithCStarModule
 
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
 variable [PartialOrder A] [StarOrderedRing A]
@@ -159,21 +159,25 @@ norms of all its entries.
 -/
 theorem norm_le_sum_norm_entries (M : CStarMatrix m n A) :
     ‖M‖ ≤ ∑ j, ∑ i, ‖M i j‖ := by
+  have hnonneg : 0 ≤ ∑ j, ∑ i, ‖M i j‖ :=
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
+  have hbound (v : WithCStarModule A (m → A)) :
+      ‖toCLM M v‖ ≤ (∑ j, ∑ i, ‖M i j‖) * ‖v‖ := by
+    simp only [toCLM_apply_eq_sum]
+    calc
+      ‖(WithCStarModule.equiv _ _).symm (fun j => ∑ i, v i * M i j)‖ ≤
+          ∑ j, ‖∑ i, v i * M i j‖ := WithCStarModule.pi_norm_le_sum_norm _
+      _ ≤ ∑ j, ∑ i, ‖v i * M i j‖ := Finset.sum_le_sum fun j _ => norm_sum_le _ _
+      _ ≤ ∑ j, ∑ i, ‖v i‖ * ‖M i j‖ := by
+        gcongr
+        exact norm_mul_le _ _
+      _ ≤ ∑ j, ∑ i, ‖v‖ * ‖M i j‖ := by
+        gcongr with j _ i _
+        exact WithCStarModule.norm_apply_le_norm v i
+      _ = (∑ j, ∑ i, ‖M i j‖) * ‖v‖ := by
+        simp only [Finset.sum_mul, mul_comm]
   rw [norm_def]
-  refine (toCLM M).opNorm_le_bound (by positivity) fun v => ?_
-  simp only [toCLM_apply_eq_sum]
-  calc
-    ‖(WithCStarModule.equiv _ _).symm (fun j => ∑ i, v i * M i j)‖ ≤
-        ∑ j, ‖∑ i, v i * M i j‖ := WithCStarModule.pi_norm_le_sum_norm _
-    _ ≤ ∑ j, ∑ i, ‖v i * M i j‖ := Finset.sum_le_sum fun j _ => norm_sum_le _ _
-    _ ≤ ∑ j, ∑ i, ‖v i‖ * ‖M i j‖ := by
-      gcongr
-      exact norm_mul_le _ _
-    _ ≤ ∑ j, ∑ i, ‖v‖ * ‖M i j‖ := by
-      gcongr with j _ i _
-      exact WithCStarModule.norm_apply_le_norm v i
-    _ = (∑ j, ∑ i, ‖M i j‖) * ‖v‖ := by
-      simp only [Finset.sum_mul, mul_comm]
+  exact (toCLM M).opNorm_le_bound hnonneg hbound
 
 end Norm
 

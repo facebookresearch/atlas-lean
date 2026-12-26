@@ -79,6 +79,7 @@ example :
   · have oneCoeff (i : Fin 1 → ℤ) :
         (1 : AddMonoidAlgebra ℤ (Fin 1 → ℤ)).coeff i = if (0 : Fin 1 → ℤ) = i then 1 else 0 := by
       rw [one_def, coeff_single, Finsupp.single_apply]
+      exact ite_cond_congr (propext eq_comm)
     have xcoeff (n : ℕ) (i : Fin 1 → ℤ) :
         (x ^ n).coeff i = if -(n : ℤ) = i 0 then 1 else 0 := by
       have ex : n • (fun _ : Fin 1 => (-1 : ℤ)) = fun _ => -(n : ℤ) := by
@@ -87,6 +88,7 @@ example :
         simp
       simp only [x, single_pow, coeff_single, Finsupp.single_apply, one_pow, ex, funext_iff,
         Fin.forall_fin_one]
+      exact ite_cond_congr (propext eq_comm)
     have xone := xcoeff 1
     simp only [pow_one, Nat.cast_one] at xone
     rw [h2, hP]
@@ -144,7 +146,7 @@ example : laurentDeg centered ≤ 1 + 1 ∧ (∀ i, (centered ^ 2).coeff i ≡
     have hpos : (fun _ : Fin 1 => (1 : ℤ)) ≠ i := fun e => by subst i; norm_num at h
     apply Finsupp.mem_support_iff.mp hi
     simp only [expanded, mon, one_def, coeff_add, Finsupp.add_apply, coeff_single,
-      Finsupp.single_apply, hneg, h₀, hpos, ite_false, zero_add]
+      Finsupp.single_apply, Ne.symm hneg, Ne.symm h₀, Ne.symm hpos, ite_false, zero_add]
   · rw [← pow_one centered, ct_central]; decide
   · have hpos : 0 < 2 ^ t * 1 + j := by positivity
     have h := Nat.two_dvd_centralBinom_of_one_le hpos

@@ -52,7 +52,7 @@ variable (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
 /-- A retained row of a first-coordinate stupid truncation, indexed by its
 exact initial-segment witness. -/
 noncomputable def partialTotalRowIsoAt (p : ℕ) (i : Fin (p + 1)) :
-    (B.firstStupidTrunc p).X i.1 ≅ B.X i.1 :=
+    (B.firstStupidTrunc p).X i.val ≅ B.X i.val :=
   B.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment p)
     (i := i) rfl
 
@@ -145,7 +145,7 @@ theorem d₁_partialTotalRowQuotientF_eq_zero (p i j n : ℕ) :
       apply B.isZero_stupidTrunc_X
         (ComplexShape.embeddingDownNatInitialSegment p)
       intro a ha
-      change a.1 = i at ha
+      change a.val = i at ha
       omega
     exact hzero.eq_of_src _ _
 
@@ -171,7 +171,7 @@ theorem d₂_partialTotalRowQuotientF_eq_zero (p i j n : ℕ) (hi : i ≠ p) :
       apply B.isZero_stupidTrunc_X
         (ComplexShape.embeddingDownNatInitialSegment p)
       intro a ha
-      change a.1 = i at ha
+      change a.val = i at ha
       omega
     exact hzero.eq_of_src _ _
 
@@ -264,7 +264,7 @@ noncomputable def partialTotalRowQuotient (p : ℕ) :
           apply B.isZero_stupidTrunc_X
             (ComplexShape.embeddingDownNatInitialSegment p)
           intro a ha
-          change a.1 = i at ha
+          change a.val = i at ha
           omega
         exact hzero.eq_of_src _ _
 
@@ -314,15 +314,15 @@ set_option backward.isDefEq.respectTransparency false in
 successor quotient. -/
 @[reassoc (attr := simp)]
 theorem partialTotalComponent_comp_partialTotalRowQuotient_eq_zero
-    (p : ℕ) (i : Fin (p + 1)) (j n : ℕ) (hn : i.1 + j = n)
-    (hi : i.1 ≠ p) :
+    (p : ℕ) (i : Fin (p + 1)) (j n : ℕ) (hn : i.val + j = n)
+    (hi : i.val ≠ p) :
     B.partialTotalComponent p i j n hn ≫
         (B.partialTotalRowQuotient p).f n = 0 := by
   unfold partialTotalComponent partialTotalRowQuotient
   dsimp only
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id,
     Category.assoc]
-  rw [B.ιTotal_partialTotalRowQuotientF_eq_zero p i.1 j n hn hi,
+  rw [B.ιTotal_partialTotalRowQuotientF_eq_zero p i.val j n hn hi,
     comp_zero]
 
 
@@ -353,7 +353,7 @@ theorem partialTotalRowQuotient_naturality (φ : B ⟶ B') (p : ℕ) :
   intro i j n hij
   simp only [HomologicalComplex.comp_f]
   rw [B.partialTotalComponent_naturality_assoc φ]
-  by_cases hi : i.1 = p
+  by_cases hi : i.val = p
   · have hi' : i = ⟨p, Nat.lt_succ_self p⟩ := by
       apply Fin.ext
       exact hi
@@ -399,7 +399,7 @@ theorem partialTotalMap_comp_partialTotalRowQuotient (m : ℕ) :
       apply B.isZero_stupidTrunc_X
         (ComplexShape.embeddingDownNatInitialSegment m)
       intro a ha
-      change a.1 = i at ha
+      change a.val = i at ha
       omega
     exact hzero.eq_of_src _ _
 
@@ -420,8 +420,8 @@ noncomputable def partialTotalSuccInclusionF (m n : ℕ) :
 /-- On an old row, the successor filtration inclusion is the hom of this
 coordinate isomorphism. -/
 noncomputable def partialTotalSuccOldRowIso (m : ℕ) (i : Fin (m + 1)) :
-    (B.firstStupidTrunc m).X i.1 ≅
-      (B.firstStupidTrunc (m + 1)).X i.1 :=
+    (B.firstStupidTrunc m).X i.val ≅
+      (B.firstStupidTrunc (m + 1)).X i.val :=
   B.partialTotalRowIsoAt m i ≪≫
     (B.stupidTruncXIso
       (ComplexShape.embeddingDownNatInitialSegment (m + 1))
@@ -433,13 +433,13 @@ noncomputable def partialTotalSuccOldRowIso (m : ℕ) (i : Fin (m + 1)) :
 /-- Formula for a successor filtration inclusion on an old retained row. -/
 @[reassoc (attr := simp)]
 theorem ιTotal_partialTotalSuccInclusionF (m : ℕ) (i : Fin (m + 1))
-    (j n : ℕ) (h : i.1 + j = n) :
+    (j n : ℕ) (h : i.val + j = n) :
     (B.firstStupidTrunc m).ιTotal
-        (ComplexShape.down ℕ) i.1 j n h ≫
+        (ComplexShape.down ℕ) i.val j n h ≫
       B.partialTotalSuccInclusionF m n =
     (B.partialTotalSuccOldRowIso m i).hom.f j ≫
       (B.firstStupidTrunc (m + 1)).ιTotal
-        (ComplexShape.down ℕ) i.1 j n h := by
+        (ComplexShape.down ℕ) i.val j n h := by
   simpa only [partialTotalSuccInclusionF, partialTotalSuccOldRowIso,
     partialTotalRowIsoAt, Iso.trans_hom, Iso.symm_hom,
     HomologicalComplex.comp_f, Nat.succ_eq_add_one] using
@@ -459,15 +459,15 @@ noncomputable def partialTotalSuccRetractionF (m n : ℕ) :
 /-- The predecessor retraction on a retained old row. -/
 @[reassoc (attr := simp)]
 theorem ιTotal_partialTotalSuccRetractionF (m : ℕ) (i : Fin (m + 1))
-    (j n : ℕ) (h : i.1 + j = n) :
+    (j n : ℕ) (h : i.val + j = n) :
     (B.firstStupidTrunc (m + 1)).ιTotal
-        (ComplexShape.down ℕ) i.1 j n h ≫
+        (ComplexShape.down ℕ) i.val j n h ≫
       B.partialTotalSuccRetractionF m n =
     (B.partialTotalSuccOldRowIso m i).inv.f j ≫
       (B.firstStupidTrunc m).ιTotal
-        (ComplexShape.down ℕ) i.1 j n h := by
+        (ComplexShape.down ℕ) i.val j n h := by
   rw [partialTotalSuccRetractionF, HomologicalComplex₂.ι_totalDesc]
-  rw [dite_eq_left (Nat.le_of_lt_succ i.2)]
+  rw [dite_eq_left (Nat.le_of_lt_succ i.isLt)]
 
 /-- The predecessor retraction vanishes on the new row and on all rows above
 it. -/
@@ -554,7 +554,7 @@ theorem partialTotalMap_f_comp_partialTotalSuccRetractionF (m n : ℕ) :
       apply B.isZero_stupidTrunc_X
         (ComplexShape.embeddingDownNatInitialSegment m)
       intro a ha
-      change a.1 = i at ha
+      change a.val = i at ha
       omega
     exact hzero.eq_of_src _ _
 
@@ -611,7 +611,7 @@ theorem partialTotalSuccRetractionF_comp_map_f_add_quotientF_comp_sectionF
         apply B.isZero_stupidTrunc_X
           (ComplexShape.embeddingDownNatInitialSegment (m + 1))
         intro a ha
-        change a.1 = i at ha
+        change a.val = i at ha
         omega
       exact hzero.eq_of_src _ _
 

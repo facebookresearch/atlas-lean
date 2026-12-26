@@ -35,7 +35,7 @@ no alternate norm or comparison certificate is supplied.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-open scoped InnerProductSpace
+open scoped InnerProductSpace WithCStarModule
 
 namespace CStarAlgebra
 

@@ -131,7 +131,7 @@ variable (n) in
 def repnFunctor : ProartinianCat 𝓞 ⥤ Type (max u v w) where
   obj R := G →ₜ* GL n R
   map {R S} f := TypeCat.ofHom
-    (fun ρ ↦ .comp (Units.mapₜ (f.hom.mapMatrix (n := n) : Matrix n n R →ₜ* Matrix n n S)) ρ)
+    (fun ρ ↦ .comp (Units.mapₜ (ContinuousMonoidHom.ofClass (f.hom.mapMatrix (n := n)))) ρ)
 
 omit [IsLocalRing 𝓞] in
 @[simp]

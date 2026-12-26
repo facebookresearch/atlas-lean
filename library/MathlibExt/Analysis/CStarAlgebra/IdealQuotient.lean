@@ -15,6 +15,7 @@ public import MathlibExt.Analysis.Normed.Algebra.NonUnitalSubalgebra.Quotient
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Algebra.Star.StarAlgHom
 
+import Mathlib.Algebra.Order.Star.Unitization
 import Mathlib.Analysis.CStarAlgebra.ApproximateUnit
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 import Mathlib.Analysis.CStarAlgebra.Hom
@@ -341,7 +342,7 @@ end Map
 section Analytic
 
 open Filter Metric
-open scoped CStarAlgebra Topology
+open scoped CStarAlgebra ComplexOrder Topology
 
 variable {B : Type*} [NonUnitalCStarAlgebra B]
 variable (T : NonUnitalStarSubalgebra ℂ B)
@@ -409,11 +410,10 @@ private theorem exists_complementary_contraction_norm_sub_mul_lt
   have he0B : 0 ≤ (e : B) := by
     have he0' : ((0 : T) : B) ≤ (e : B) := Subtype.coe_le_coe.mpr he0
     simpa only [NonUnitalStarSubalgebra.coe_zero T] using he0'
+  have he0U : 0 ≤ ((e : B) : B⁺¹) := (Unitization.inr_nonneg_iff ℂ).mpr he0B
   have heIcc : ((e : B) : B⁺¹) ∈ Set.Icc 0 1 := by
-    refine ⟨Unitization.inr_nonneg_iff.mpr he0B, ?_⟩
-    rw [← CStarAlgebra.norm_le_one_iff_of_nonneg _
-        (Unitization.inr_nonneg_iff.mpr he0B),
-      Unitization.norm_inr]
+    refine ⟨he0U, ?_⟩
+    rw [← CStarAlgebra.norm_le_one_iff_of_nonneg _ he0U, Unitization.norm_inr]
     exact he1
   have hOneSub : ‖1 - ((e : B) : B⁺¹)‖ ≤ 1 := by
     have hnonneg : 0 ≤ 1 - ((e : B) : B⁺¹) := sub_nonneg.mpr heIcc.2

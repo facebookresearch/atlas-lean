@@ -44,7 +44,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 def intervalQuotientNatTrans (η : F ⟶ G) : intervalQuotientFunctor F ⟶
     intervalQuotientFunctor G where
   app S := cokernel.map (F.map S.hom) (G.map S.hom)
-    (η.app (S.obj' 0)) (η.app (S.obj' 1)) (η.naturality S.hom)
+    (η.app (S.obj' 0)) (η.app (S.obj' 1)) (η.naturality S.hom).symm
   naturality S T φ := by
     apply (cancel_epi (cokernel.π (F.map S.hom))).1
     simp only [intervalQuotientFunctor, Category.assoc, cokernel.map,
@@ -70,7 +70,7 @@ theorem intervalQuotientNatTrans_id (F : ι ⥤ C) :
   change cokernel.π (F.map S.hom) ≫
       cokernel.map (F.map S.hom) (F.map S.hom)
         (𝟙 (F.obj (S.obj' 0))) (𝟙 (F.obj (S.obj' 1)))
-        ((Category.comp_id (F.map S.hom)).trans (Category.id_comp (F.map S.hom)).symm) =
+        ((Category.id_comp (F.map S.hom)).trans (Category.comp_id (F.map S.hom)).symm) =
     cokernel.π (F.map S.hom) ≫ 𝟙 (cokernel (F.map S.hom))
   simp only [cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id]
 
@@ -82,12 +82,13 @@ theorem intervalQuotientNatTrans_comp (η : F ⟶ G) (θ : G ⟶ H) :
   apply (cancel_epi (cokernel.π (F.map S.hom))).1
   change cokernel.π (F.map S.hom) ≫
       cokernel.map (F.map S.hom) (H.map S.hom)
-        ((η ≫ θ).app (S.obj' 0)) ((η ≫ θ).app (S.obj' 1)) ((η ≫ θ).naturality S.hom) =
+        ((η ≫ θ).app (S.obj' 0)) ((η ≫ θ).app (S.obj' 1))
+        ((η ≫ θ).naturality S.hom).symm =
     cokernel.π (F.map S.hom) ≫
       (cokernel.map (F.map S.hom) (G.map S.hom)
-          (η.app (S.obj' 0)) (η.app (S.obj' 1)) (η.naturality S.hom) ≫
+          (η.app (S.obj' 0)) (η.app (S.obj' 1)) (η.naturality S.hom).symm ≫
         cokernel.map (G.map S.hom) (H.map S.hom)
-          (θ.app (S.obj' 0)) (θ.app (S.obj' 1)) (θ.naturality S.hom))
+          (θ.app (S.obj' 0)) (θ.app (S.obj' 1)) (θ.naturality S.hom).symm)
   simp only [cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc,
     NatTrans.comp_app, Category.assoc]
 

@@ -44,7 +44,7 @@ Source: Aurora Hiveley, *Experimenting with Permutation Wordle*, Journal of Inte
 (2026), Article 26.1.7, Theorem 11 (`jis-2026-26.1.7-thm-11`). -/
 public theorem card_solvedIn_three_firstCorrectAt_three (n : ℕ) (hn : 4 ≤ n)
     (S : (m : ℕ) → Equiv.Perm (Fin m)) (hcyc : (S n).IsCycle)
-    (hsupp : (S n).support = Finset.univ) :
+    (hsupp : (S n).supportFinset = Finset.univ) :
     Nat.card {π : Equiv.Perm (Fin n) //
       PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 3} = 1 := by
   let σ : Equiv.Perm (Fin n) := (S n)⁻¹
@@ -60,9 +60,9 @@ public theorem card_solvedIn_three_firstCorrectAt_three (n : ℕ) (hn : 4 ≤ n)
     change permWordleNextGuess S π σ = ⇑σ ∘ ⇑σ at h
     simpa only [τ, pow_two, Equiv.Perm.coe_mul] using h
   have hcycle : σ.IsCycleOn (↑(Finset.univ : Finset (Fin n)) : Set (Fin n)) := by
-    have hset : (↑(S n).support : Set (Fin n)) = {i | S n i ≠ i} := by
+    have hset : (↑(S n).supportFinset : Set (Fin n)) = {i | S n i ≠ i} := by
       ext i
-      simp only [Finset.mem_coe, Equiv.Perm.mem_support, Set.mem_ofPred_eq]
+      simp only [Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff, Set.mem_ofPred_eq]
     rw [← hsupp, hset]
     exact hcyc.isCycleOn.inv
   -- Every position has period n, so neither of the first two powers returns it to itself.

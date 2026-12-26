@@ -69,7 +69,7 @@ variable {d : ℕ}
 lemma crosses_iff_edgeStraddles (K : Set (Site d)) (e : Sym2 (Site d)) :
     crosses K e ↔ edgeStraddles K e := by
   induction e with
-  | h x y => rw [crosses_mk, edgeStraddles_mk]
+  | mk x y => rw [crosses_mk, edgeStraddles_mk]
 
 lemma mem_crossEdges_iff_mem_boundaryEdgeSet (K : Set (Site d)) (B : Finset (Sym2 (Site d)))
     (hB : ∀ e ∈ B, e ∈ (hypercubicLattice d).edgeSet) (e : Sym2 (Site d)) :
@@ -104,7 +104,7 @@ lemma boundaryEdgeSet_subset_bondFinsetTouch {K : Set (Site d)} {n : ℕ}
     e ∈ bondFinsetTouch d n := by
   obtain ⟨hedge, hstr⟩ := he
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [SimpleGraph.mem_edgeSet] at hedge
     rw [edgeStraddles_mk] at hstr
     refine mk_mem_bondFinsetTouch hedge ?_
@@ -118,7 +118,7 @@ lemma bondFinsetTouch_subset_edgeSet (n : ℕ) :
     ∀ e ∈ bondFinsetTouch d n, e ∈ (hypercubicLattice d).edgeSet := by
   intro e he
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [SimpleGraph.mem_edgeSet]
     exact adj_of_mem_bondFinsetTouch (n := n) he
 

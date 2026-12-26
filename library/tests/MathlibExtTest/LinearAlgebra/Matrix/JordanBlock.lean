@@ -67,7 +67,7 @@ end MathlibExtTest.LinearAlgebra.Matrix.JordanBlock
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-open Lean Elab Command Batteries.Tactic.Lint
+open Lean Elab Command Batteries.Linter
 
 run_cmd do
   let env := (← getEnv).setExporting false
@@ -129,7 +129,10 @@ run_cmd do
   for name in owned do
     unless ((nolintAttr.getParam? env name).getD #[]).isEmpty do
       throwError "Jordan-block linter waiver {name}"
-  let checks ← liftCoreM <| getChecks (slow := true) (runOnly := none) (runAlways := none)
+  -- Batteries still ships `checkType` but no longer enables it by default.
+  -- Keep running it alongside all default checks as in the original regression.
+  let checks ← liftCoreM <| getChecks (slow := true) (runOnly := none)
+    (runAlways := some [`checkType])
   let checks := checks.map fun c => { c with test := fun n => Core.withCurrHeartbeats (c.test n) }
   let results ← liftCoreM <| lintCore owned checks (inIO := true)
   let errors : Nat := results.foldl (fun (n : Nat) r => n + r.2.size) (0 : Nat)

@@ -279,7 +279,7 @@ private lemma unique_large_overlap {E : Type} [NormedAddCommGroup E] [InnerProdu
   let y := ((‖x‖⁻¹ : ℝ) : ℂ) • x
   have hy : ‖y‖ = 1 := by simp [y, norm_smul, hn]
   have scale (a : E) : ‖inner ℂ a y‖ ^ 2 = ‖inner ℂ a x‖ ^ 2 / ‖x‖ ^ 2 := by
-    simp [y, mul_pow, div_eq_inv_mul]
+    simp [y, inner_smul_right_eq_smul, norm_smul, mul_pow, div_eq_inv_mul]
   have h1 : 3 / 4 < ‖inner ℂ u y‖ ^ 2 :=
     by rwa [scale, lt_div_iff₀ (sq_pos_of_ne_zero hn)]
   have h2 : 3 / 4 < ‖inner ℂ v y‖ ^ 2 :=
@@ -330,8 +330,12 @@ private def rowProjection {J D : Type} [Fintype J] [Fintype D] (v : Vec D) :
     PiLp 2 (fun _ : J => Vec D) →L[ℂ] PiLp 2 (fun _ : J => Vec D) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun x => WithLp.toLp 2 fun j => inner ℂ v (x j) • v
-      map_add' := fun x y => by ext j d; simp [add_smul]
-      map_smul' := fun c x => by ext j d; simp [mul_smul] }
+      map_add' := fun x y => by
+        ext j d
+        simp [inner_add_right, add_smul, add_mul]
+      map_smul' := fun c x => by
+        ext j d
+        simp [inner_smul_right, mul_smul, mul_assoc] }
 
 private def place {S D : Type} [Fintype S] [DecidableEq S] [Fintype D] (s : S) (v : Vec D) :
     Vec (S → D) →L[ℂ] Vec (S → D) :=

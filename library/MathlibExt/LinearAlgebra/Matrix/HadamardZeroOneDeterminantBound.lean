@@ -16,6 +16,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 namespace MetaMathlibExt
 

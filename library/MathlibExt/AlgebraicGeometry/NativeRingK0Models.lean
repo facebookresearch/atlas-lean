@@ -59,21 +59,21 @@ structure FiniteProjective where
 
 attribute [instance] FiniteProjective.finite FiniteProjective.projective
 
-abbrev RingCycles := FreeAbelianGroup (FiniteProjective A)
+abbrev RingCycles := FreeAddCommGroup (FiniteProjective A)
 
 /-- The independently defined ordinary module isomorphism/direct-sum relations. -/
 def RingRelation (r : RingCycles A) : Prop :=
   (∃ P Q : FiniteProjective A, Nonempty (P.module ≅ Q.module) ∧
-    r = FreeAbelianGroup.of P - FreeAbelianGroup.of Q) ∨
+    r = FreeAddCommGroup.of P - FreeAddCommGroup.of Q) ∨
   ∃ P Q T : FiniteProjective A, Nonempty (P.module ≅ Q.module ⊞ T.module) ∧
-    r = FreeAbelianGroup.of P - FreeAbelianGroup.of Q - FreeAbelianGroup.of T
+    r = FreeAddCommGroup.of P - FreeAddCommGroup.of Q - FreeAddCommGroup.of T
 
 def ringRelations : AddSubgroup (RingCycles A) := AddSubgroup.closure {r | RingRelation A r}
 
 /-- The actual ordinary ring K0 quotient, before any enhanced/spectral comparison. -/
 abbrev RingK0 := RingCycles A ⧸ ringRelations A
 
-def moduleClass (P : FiniteProjective A) : RingK0 A := QuotientAddGroup.mk (FreeAbelianGroup.of P)
+def moduleClass (P : FiniteProjective A) : RingK0 A := QuotientAddGroup.mk (FreeAddCommGroup.of P)
 
 def regularModule : FiniteProjective A where
   module := ModuleCat.of A A
@@ -112,7 +112,7 @@ def projectivePerfVertex (M : FiniteProjective A) : I.input.category.toStableInf
   (eqToHom I.input.normalized.symm).app (op ⦋0⦌) (objectVertex (P.object M))
 
 def ringCycleToPerf : RingCycles A →+ GrothendieckGroup I.input.category.toStableInfinityCategory :=
-  FreeAbelianGroup.lift (fun M => objectClass I.input.category.toStableInfinityCategory
+  FreeAddCommGroup.lift (fun M => objectClass I.input.category.toStableInfinityCategory
     (projectivePerfVertex A N C J I P M))
 
 def RingRelationDescent : Prop := ringRelations A ≤ (ringCycleToPerf A N C J I P).ker

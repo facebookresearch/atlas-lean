@@ -328,15 +328,15 @@ variable [Fintype V] [DecidableEq V]
 
 private theorem two_mul_ncard_edgeSet_permSubgraph {σ : Equiv.Perm V}
     (hσ : ∀ v, σ v ≠ v → G.Adj v (σ v)) (hinv : ∀ v, σ (σ v) = v) :
-    2 * (permSubgraph G σ).edgeSet.ncard = #σ.support := by
+    2 * (permSubgraph G σ).edgeSet.ncard = #σ.supportFinset := by
   rw [← (permSubgraph_isMatching hσ hinv).ncard_verts_eq_two_mul_ncard_edgeSet,
     ← Set.ncard_coe_finset]
   congr 1
   ext v
-  rw [mem_permSubgraph_verts hσ hinv, Finset.mem_coe, Equiv.Perm.mem_support]
+  rw [mem_permSubgraph_verts hσ hinv, Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff]
 
 private theorem sign_eq_of_involutive {σ : Equiv.Perm V} (hinv : ∀ v, σ (σ v) = v) :
-    Equiv.Perm.sign σ = (-1) ^ (#σ.support / 2) := by
+    Equiv.Perm.sign σ = (-1) ^ (#σ.supportFinset / 2) := by
   have h2 : σ ^ 2 = 1 := Equiv.ext fun v => by simpa [sq] using hinv v
   rw [Equiv.Perm.sign_of_pow_two_eq_one h2, Equiv.Perm.card_fixedPoints,
     Equiv.Perm.sum_cycleType, Nat.sub_sub_self (Finset.card_le_univ _)]
@@ -361,14 +361,14 @@ private theorem prod_charmatrix_eq_zero {σ : Equiv.Perm V}
 
 private theorem prod_charmatrix_of_adj {σ : Equiv.Perm V} (hσ : ∀ v, σ v ≠ v → G.Adj v (σ v)) :
     ∏ v, (G.adjMatrix ℤ).charmatrix (σ v) v =
-      (-1) ^ #σ.support * X ^ (Fintype.card V - #σ.support) := by
+      (-1) ^ #σ.supportFinset * X ^ (Fintype.card V - #σ.supportFinset) := by
   have hentry (v : V) : (G.adjMatrix ℤ).charmatrix (σ v) v = if σ v = v then X else -1 := by
     rw [charmatrix_adjMatrix_apply]
     by_cases h : σ v = v
     · rw [ite_eq_left h, ite_eq_left h]
     · rw [ite_eq_right h, ite_eq_right h, ite_eq_left (hσ v h).symm]
   have hcard := Finset.card_filter_add_card_filter_not (s := (univ : Finset V)) (fun v => σ v = v)
-  have hsupp : #({v ∈ (univ : Finset V) | ¬σ v = v}) = #σ.support := rfl
+  have hsupp : #({v ∈ (univ : Finset V) | ¬σ v = v}) = #σ.supportFinset := rfl
   rw [hsupp, card_univ] at hcard
   simp_rw [hentry]
   rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const, hsupp, mul_comm]

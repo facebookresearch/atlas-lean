@@ -91,26 +91,26 @@ theorem restrict_mem_arithFrobConjClass {R S T G : Type*}
     [IsDomain T] [IsNoetherianRing T] [Finite (T ≃ₐ[R] T)]
     [Algebra.IsInvariant R T (T ≃ₐ[R] T)]
     (Q : Ideal S) [Q.IsPrime] (ι : T →ₐ[R] S)
-    [Finite (T ⧸ Q.comap ι)] [Algebra.IsUnramifiedAt R (Q.comap ι)]
+    [Finite (T ⧸ Q.comap ι.toRingHom)] [Algebra.IsUnramifiedAt R (Q.comap ι.toRingHom)]
     (σ : G) (τ : T ≃ₐ[R] T) (hcompat : ∀ x : T, ι (τ x) = σ • ι x)
     (hσ : IsArithFrobAt R σ Q) :
-    τ ∈ (arithFrobConjClass (R := R) (G := T ≃ₐ[R] T) (Q.comap ι)).carrier := by
-  have hunder : (Q.comap ι).under R = Q.under R := by
+    τ ∈ (arithFrobConjClass (R := R) (G := T ≃ₐ[R] T) (Q.comap ι.toRingHom)).carrier := by
+  have hunder : (Q.comap ι.toRingHom).under R = Q.under R := by
     ext r
     change ι (algebraMap R T r) ∈ Q ↔ algebraMap R S r ∈ Q
     rw [ι.commutes]
-  have hτ : IsArithFrobAt R τ (Q.comap ι) := by
+  have hτ : IsArithFrobAt R τ (Q.comap ι.toRingHom) := by
     intro x
-    change ι (τ x - x ^ Nat.card (R ⧸ (Q.comap ι).under R)) ∈ Q
+    change ι (τ x - x ^ Nat.card (R ⧸ (Q.comap ι.toRingHom).under R)) ∈ Q
     rw [map_sub, map_pow, hcompat, hunder]
     exact hσ (ι x)
-  have h : τ.toAlgHom = (arithFrobAt R (T ≃ₐ[R] T) (Q.comap ι)).toAlgHom :=
+  have h : τ.toAlgHom = (arithFrobAt R (T ≃ₐ[R] T) (Q.comap ι.toRingHom)).toAlgHom :=
     hτ.eq_of_isUnramifiedAt (IsArithFrobAt.arithFrobAt (R := R) (G := T ≃ₐ[R] T)
-      (Q := Q.comap ι)) (Q.comap ι).primeCompl_le_nonZeroDivisors
-  have heq : τ = arithFrobAt R (T ≃ₐ[R] T) (Q.comap ι) := by
+      (Q := Q.comap ι.toRingHom)) (Q.comap ι.toRingHom).primeCompl_le_nonZeroDivisors
+  have heq : τ = arithFrobAt R (T ≃ₐ[R] T) (Q.comap ι.toRingHom) := by
     ext x
     exact congrArg (fun f : T →ₐ[R] T => f x) h
   rw [heq]
-  exact arithFrobConjClass_mem_carrier (Q.comap ι)
+  exact arithFrobConjClass_mem_carrier (Q.comap ι.toRingHom)
 
 end IsArithFrobAt

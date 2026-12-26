@@ -327,7 +327,10 @@ instance cycleFirstLifting {X : ComplexScheme} {s : Γ(X.left, ⊤)}
     isoWhiskerRight
       (Localization.fac (cochainCycleTriangles A R) (cochainCycleTrianglesInverts A R)
         DerivedCategory.Q) _ ≪≫
-          NatIso.ofComponents (fun K ↦ Iso.refl _) (by intro K L a; rfl)
+          NatIso.ofComponents (fun K ↦ Iso.refl _) (by
+            intro K L a
+            simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
+            rfl)
 
 /-- The nearby vertex is pinned to the actual resolved cochain formula. -/
 instance nearbyFunctorLifting {X : ComplexScheme} {s : Γ(X.left, ⊤)}
@@ -339,7 +342,10 @@ instance nearbyFunctorLifting {X : ComplexScheme} {s : Γ(X.left, ⊤)}
     isoWhiskerRight
       (Localization.fac (cochainCycleTriangles A R) (cochainCycleTrianglesInverts A R)
         DerivedCategory.Q) _ ≪≫
-          NatIso.ofComponents (fun K ↦ Iso.refl _) (by intro K L a; rfl)
+          NatIso.ofComponents (fun K ↦ Iso.refl _) (by
+            intro K L a
+            simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
+            rfl)
 
 /-- Every value of the global cycle-triangle functor is the derived
 image of the actual functorial specialization cone. -/
@@ -383,7 +389,10 @@ instance vanishingFunctorLifting {X : ComplexScheme} {s : Γ(X.left, ⊤)}
     isoWhiskerRight
       (Localization.fac (cochainCycleTriangles A R) (cochainCycleTrianglesInverts A R)
         DerivedCategory.Q) _ ≪≫
-          NatIso.ofComponents (fun K ↦ Iso.refl _) (by intro K L a; rfl)
+          NatIso.ofComponents (fun K ↦ Iso.refl _) (by
+            intro K L a
+            simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
+            rfl)
 
 
 end MathlibExt.AlgebraicGeometry.NearbyCycleComplexes

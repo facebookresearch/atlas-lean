@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Order.Interval.Set.Defs
+import Mathlib.Algebra.Order.Ring.Nat
 
 /-!
 # Dyadic prefixes of bounded-denominator rationals

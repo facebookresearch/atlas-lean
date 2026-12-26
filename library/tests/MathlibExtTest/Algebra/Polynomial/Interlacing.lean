@@ -54,7 +54,7 @@ private lemma weightedSum_eq :
       norm_num [weights, family, linearPolynomial, Polynomial.coeff_C,
         Polynomial.coeff_X, Polynomial.coeff_one]
     · simp [weights, family, linearPolynomial, Polynomial.coeff_C,
-        Polynomial.coeff_X, Polynomial.coeff_one, hzero, Ne.symm hone]
+        Polynomial.coeff_X, Polynomial.coeff_one, hzero, hone, Ne.symm hone]
 
 private lemma linearCombination_eq (a b t : ℝ) :
     (1 - (t : ℂ)) • linearPolynomial a + (t : ℂ) • linearPolynomial b =

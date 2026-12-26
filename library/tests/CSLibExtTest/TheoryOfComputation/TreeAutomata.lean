@@ -10,6 +10,8 @@ module
 import CSLibExt.TheoryOfComputation.TreeAutomata
 import Cslib.Foundations.Data.OmegaSequence.Init
 import Mathlib.Tactic.FinCases
+import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Tests for Muller, Rabin and Streett tree automata

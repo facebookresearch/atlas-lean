@@ -12,6 +12,7 @@ public import MathlibExt.Combinatorics.Matroid.ChowTensor.Star
 public import MathlibExt.Combinatorics.Matroid.ChowPoincareDuality
 public import MathlibExt.RingTheory.PoincareDuality.ProjectiveBundle
 public import MathlibExt.RingTheory.PoincareDuality.Deformation
+import Mathlib.RingTheory.TensorProduct.Basic
 
 /-!
 # The Hodge–Riemann relations for tensor products of matroid Chow rings
@@ -609,9 +610,10 @@ theorem ampleHodgeRiemann_cons_of_isColoop (N : ChowFactor α) (L : List (ChowFa
       rw [map_one, mul_one, mul_one] at h
       rw [h]
     | add x y hx hy =>
-      rw [map_add, show ∀ a b c : ChowRing M ⊗[ℝ] (chowList L).carrier,
-        a * (b + c) = a * b + a * c from fun a b c => Distrib.left_distrib a b c,
-        map_add, map_add, hx, hy]
+      have hmul_add (a b c : ChowRing M ⊗[ℝ] (chowList L).carrier) :
+          a * (b + c) = a * b + a * c :=
+        (Algebra.TensorProduct.mul (R := ℝ) a).map_add b c
+      rw [map_add, hmul_add, map_add, map_add, hx, hy]
   have hℓS := ellClass_tmul_add_mem_grading_one N' L c' hℓB.mem_grading_one
   have hPB := ProjectiveBundle.eventually_satisfiesHodgeRiemann hS hℓS
     (hHR' _ (IsAmple.cons hc' hℓB)) hA hθA hdeg

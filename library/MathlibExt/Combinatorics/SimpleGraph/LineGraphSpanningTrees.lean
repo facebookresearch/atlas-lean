@@ -208,7 +208,7 @@ private lemma inc_row (h : V → ℝ) (v : V) : ∑ e, inc G h v e = G.degree v 
 
 private lemma inc_col (h : V → ℝ) (e : G.edgeSet) : ∑ v, inc G h v e = endLoad h e.val := by
   obtain ⟨e, he⟩ := e; induction e using Sym2.ind with
-  | h u v =>
+  | mk u v =>
     have ne : u ≠ v := (show G.Adj u v from he).ne
     simp_rw [inc_entry]; change (∑ x, if x ∈ s(u, v) then h x else 0) = h u + h v
     rw [← Finset.sum_filter]
@@ -339,7 +339,7 @@ private lemma degree_identity [Nontrivial V] (conn : G.Connected) [DecidableRel 
     (fun v => (G.degree v : ℝ)) (fun i => Nat.cast_pos.mpr (pos i))
   have one (e : Sym2 G.edgeSet) (he : e ∈ G.lineGraph.edgeSet) :
       sharedWeight G (fun v => G.degree v) e = 1 := by
-    induction e using Sym2.ind with | h a b => exact common_one G he
+    induction e using Sym2.ind with | mk a b => exact common_one G he
   rwa [unit_tree_sum _ _ one] at core
 
 private noncomputable abbrev endProd (h : V → ℝ) : Sym2 V → ℝ :=
@@ -381,11 +381,11 @@ private lemma trees_to_cotrees (h : V → ℝ) (hp : ∀ v, 0 < h v) :
   change (∏ e ∈ G.edgeFinset, _) * (∏ e ∈ B, _) = (∏ e ∈ G.edgeFinset, _) * _
   rw [← Finset.prod_sdiff sub (f := endLoad h), ← Finset.prod_sdiff sub (f := endProd h)]
   have t (e : Sym2 V) : endLoad h e * seriesWeight h e = endProd h e := by
-    induction e using Sym2.ind with | h u v =>
+    induction e using Sym2.ind with | mk u v =>
       change (h u + h v) * (h u * h v / (h u + h v)) = h u * h v
       field_simp [(add_pos (hp u) (hp v)).ne']
   have nt (e : Sym2 V) : endProd h e * endLoad (fun v => (h v)⁻¹) e = endLoad h e := by
-    induction e using Sym2.ind with | h u v =>
+    induction e using Sym2.ind with | mk u v =>
       change h u * h v * ((h u)⁻¹ + (h v)⁻¹) = h u + h v
       field_simp [(hp u).ne', (hp v).ne']; ring
   have prod_t := Finset.prod_congr (rfl : B = B) (fun e _ => t e)
@@ -469,7 +469,7 @@ public theorem regular_lineGraph_count [Nontrivial V] [DecidableRel G.lineGraph.
   have loads (e : G.edgeSet) : endLoad (fun _ : V => (k : ℝ)) e.val = 2 * k := by
     obtain ⟨⟨_, _⟩, _⟩ := e; change (k : ℝ) + k = _; ring
   have series : seriesWeight (fun _ : V => (k : ℝ)) = fun _ => (k : ℝ)/2 := by
-    funext p; induction p using Sym2.ind with | h a b =>
+    funext p; induction p using Sym2.ind with | mk a b =>
       change (k : ℝ) * k / (k + k) = k / 2; have kp : (0 : ℝ) < k := by exact_mod_cast pos
       field_simp [(by positivity : (k : ℝ) + k ≠ 0)]; ring
   rw [series, const_tree_sum] at core

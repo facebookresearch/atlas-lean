@@ -280,8 +280,7 @@ lemma countB_rank : countB.rank = 2 := by
     funext j
     fin_cases j <;> simp only [Matrix.mulVec, dotProduct,
       Fin.sum_univ_succ] <;> simp [countB]
-  change Module.finrank ℚ (LinearMap.range countB.mulVecLin) = 2
-  rw [hrange, finrank_top, Module.finrank_fintype_fun_eq_card,
+  rw [← Matrix.finrank_range_mulVecLin, hrange, finrank_top, Module.finrank_fintype_fun_eq_card,
     Fintype.card_fin]
 
 /-- Four species, rank two, and charges carried by the components (`zc = ![1, -1]`) give two

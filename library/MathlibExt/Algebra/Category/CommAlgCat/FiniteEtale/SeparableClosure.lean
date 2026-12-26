@@ -74,8 +74,8 @@ For a finite étale `k`-algebra `A`, every value of a `k`-algebra map `A → Ψ`
 `separableClosure k Ψ`. -/
 theorem algHom_mem_separableClosure (A : FiniteEtale.{a} k) (f : A →ₐ[k] Ψ) (x : A) :
     f x ∈ separableClosure k Ψ := by
-  let p : Ideal A := RingHom.ker f
-  let : p.IsPrime := RingHom.ker_isPrime f
+  let p : Ideal A := RingHom.ker f.toRingHom
+  let : p.IsPrime := RingHom.ker_isPrime f.toRingHom
   let : p.IsMaximal := inferInstance
   let : Field (A ⧸ p) := Ideal.Quotient.field p
   let : Algebra.IsSeparable k (A ⧸ p) :=

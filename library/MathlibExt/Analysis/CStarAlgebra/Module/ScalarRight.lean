@@ -249,7 +249,7 @@ def cStarModule
         simpa only [MulOpposite.unop_op] using h
       · rintro rfl
         simp
-    inner_op_smul_right := by
+    inner_smul_right := by
       intro a x y
       apply MulOpposite.unop_injective
       change

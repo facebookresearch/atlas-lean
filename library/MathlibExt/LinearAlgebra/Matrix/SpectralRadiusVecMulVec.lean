@@ -48,6 +48,6 @@ theorem spectralRadius_vecMulVec (u v : n → ℂ) :
     simp [algebraMap_matrix_apply]
   rw [h, spectralRadius, quasispectrum_eq_spectrum_union_zero, spectrum.scalar_eq,
     Set.union_singleton, iSup_insert, iSup_singleton]
-  simp
+  simp [eNorm_eq_nnNorm]
 
 end Matrix

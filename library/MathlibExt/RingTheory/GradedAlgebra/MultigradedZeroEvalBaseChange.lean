@@ -84,7 +84,7 @@ theorem MultigradedFreeModule.baseChange_mem_degreeSpan
     simp [proj, DirectSum.decomposeLinearEquiv_apply,
       DirectSum.decompose_of_mem_ne _ hz hγβ]
   let coord (aj : (Fin n →₀ ℕ) × ι) : F →ₗ[K] K :=
-    (Finsupp.lapply aj).comp bK.repr.toLinearMap
+    (FunLike.evalLinearMap K (((Fin n →₀ ℕ) × ι) →₀ K) aj).comp bK.repr.toLinearMap
   have coord_proj (aj : (Fin n →₀ ℕ) × ι) :
       (coord aj).comp (proj (free.degree aj.2 + natDegreeToInt aj.1)) = coord aj := by
     apply bK.ext
@@ -100,7 +100,7 @@ theorem MultigradedFreeModule.baseChange_mem_degreeSpan
       have hne : bk ≠ aj := by
         intro h
         exact hdeg (congrArg (fun q => free.degree q.2 + natDegreeToInt q.1) h)
-      simp [coord, hne]
+      simp [coord, FunLike.evalLinearMap_apply, hne, Ne.symm hne]
   have coeff_zero_of_degree_ne (j : ι) (hj : free.degree j ≠ α) :
       (free.basis.repr x j).coeff 0 = 0 := by
     have hp : proj (free.degree j) x = 0 :=
@@ -109,7 +109,8 @@ theorem MultigradedFreeModule.baseChange_mem_degreeSpan
     simp only [LinearMap.comp_apply] at hc
     simp only [natDegreeToInt, Finsupp.mapRange_zero, add_zero] at hc
     rw [hp] at hc
-    simpa [coord, bK, Module.Basis.smulTower_repr, MvPolynomial.basisMonomials] using hc.symm
+    simpa [coord, FunLike.evalLinearMap_apply, bK, Module.Basis.smulTower_repr,
+      MvPolynomial.basisMonomials] using hc.symm
   let bt := free.basis.baseChange K
   let y : TensorProduct (MvPolynomial (Fin n) K) K F :=
     1 ⊗ₜ[MvPolynomial (Fin n) K] x

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Logics.FinitelyManyBOnEachPath
+import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Tests for finite occurrence of a label on each path

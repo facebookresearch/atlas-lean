@@ -44,6 +44,16 @@ private def unitVector : FiniteSupportL2 := by
 
 private def phaseVector : FiniteSupportL2 := Complex.I • unitVector
 
+private def leftInverse {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] :
+    Completion (Completion E ⊗[ℂ] F) → Completion (E ⊗[ℂ] F) :=
+  (TensorProduct.completionLeftTensorUnitary (𝕜 := ℂ) (E := E) (F := F)).symm
+
+private def rightInverse {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] :
+    Completion (E ⊗[ℂ] Completion F) → Completion (E ⊗[ℂ] F) :=
+  (TensorProduct.completionRightTensorUnitary (𝕜 := ℂ) (E := E) (F := F)).symm
+
 private theorem norm_phaseVector : ‖phaseVector‖ = 1 := by
   change ‖Complex.I • (lp.single (E := fun _ : ℕ => ℂ) 2 0 1 : ComplexL2)‖ = 1
   rw [norm_smul, lp.norm_single (by norm_num : (0 : ℝ≥0∞) < 2)]
@@ -70,8 +80,7 @@ example :
     TensorProduct.completionLeftTensorUnitary_tmul phaseVector (1 : ℂ)⟩
 
 example :
-    (TensorProduct.completionLeftTensorUnitary
-        (𝕜 := ℂ) (E := FiniteSupportL2) (F := ℂ)).symm
+    leftInverse (E := FiniteSupportL2) (F := ℂ)
         ↑((phaseVector : Completion FiniteSupportL2) ⊗ₜ[ℂ] (1 : ℂ) :
           (Completion FiniteSupportL2) ⊗[ℂ] ℂ) =
       (phaseVector ⊗ₜ[ℂ] (1 : ℂ) : Completion (FiniteSupportL2 ⊗[ℂ] ℂ)) := by
@@ -92,8 +101,7 @@ example :
     TensorProduct.completionRightTensorUnitary_tmul (1 : ℂ) phaseVector⟩
 
 example :
-    (TensorProduct.completionRightTensorUnitary
-        (𝕜 := ℂ) (E := ℂ) (F := FiniteSupportL2)).symm
+    rightInverse (E := ℂ) (F := FiniteSupportL2)
         ↑((1 : ℂ) ⊗ₜ[ℂ] (phaseVector : Completion FiniteSupportL2) :
           ℂ ⊗[ℂ] (Completion FiniteSupportL2)) =
       ((1 : ℂ) ⊗ₜ[ℂ] phaseVector : Completion (ℂ ⊗[ℂ] FiniteSupportL2)) := by

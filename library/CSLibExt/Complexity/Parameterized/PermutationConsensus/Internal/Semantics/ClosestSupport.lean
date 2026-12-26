@@ -29,7 +29,7 @@ lemma moveCount_eq_cycleType (p : Perm α) :
 
 -- Every nontrivial cycle of size a contributes a-1 to the count and a
 -- moved symbols. This gives the branching bound uniformly on finite alphabets.
-lemma support_card_le_twice_moveCount (p : Perm α) : p.support.card ≤ 2 * moveCount p := by
+lemma support_card_le_twice_moveCount (p : Perm α) : p.supportFinset.card ≤ 2 * moveCount p := by
   have hsum (l : Multiset ℕ) (h : ∀ j ∈ l, 2 ≤ j) : 2 * l.card ≤ l.sum := by
     induction l using Multiset.induction_on with
     | empty => rfl

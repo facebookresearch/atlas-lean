@@ -155,7 +155,7 @@ theorem partialTotalι_f_isIso_of_le (p k : ℕ) (hkp : k ≤ p) :
   let π := ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ)
     (ComplexShape.down ℕ)
   let θ := HomologicalComplex₂.toGradedObjectMap φ
-  let hEpi : ∀ x : π ⁻¹' {k}, Epi (θ x.1) := fun x => by
+  let hEpi : ∀ x : π ⁻¹' {k}, Epi (θ x.val) := fun x => by
     rcases x with ⟨⟨i, j⟩, hij⟩
     change i + j = k at hij
     let a : Fin (p + 1) := ⟨i, by omega⟩

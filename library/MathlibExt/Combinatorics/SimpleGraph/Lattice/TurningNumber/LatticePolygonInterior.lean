@@ -320,7 +320,7 @@ theorem regEdge_of_mem_cellSkeleton_image (S : Finset (ℤ × ℤ))
     (he : e ∈ (imageGraph (cellSkeletonP S)).edgeSet) :
     Sym2.map cellFace.symm e ∈ StatMech.CellEulerChar.regEdges S := by
   induction e with
-  | h f g =>
+  | mk f g =>
       rw [SimpleGraph.mem_edgeSet, imageGraph_adj] at he
       obtain ⟨a, b, hab, ha, hb⟩ := he
       change s(a.1, b.1) ∈ StatMech.CellEulerChar.regEdges S at hab

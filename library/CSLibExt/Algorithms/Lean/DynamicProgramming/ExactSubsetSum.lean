@@ -14,6 +14,7 @@ import Mathlib.Data.List.Sublists
 import Mathlib.Data.List.Sort
 import Mathlib.Data.List.Range
 import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Algebra.Order.Group.Nat
 import Cslib.Foundations.Control.Monad.IsMonadHom.List
 import all Init.Data.List.Control
 

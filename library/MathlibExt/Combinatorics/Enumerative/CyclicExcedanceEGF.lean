@@ -365,7 +365,7 @@ private lemma cycleFromWord_bijective (n : ℕ) :
       exact Subtype.ext (List.cons.inj hl).2.symm
     · intro w
       obtain ⟨hc, hs⟩ := (sameCycle_all_iff_isCycle_support_eq_univ (by omega) w.val).mp w.property
-      have ha : a ∈ w.val.support := by simp [hs]
+      have ha : a ∈ w.val.supportFinset := by simpa only [hs] using Finset.mem_univ a
       let L := w.val.toList a
       have hL (i : Fin (n + 2)) : i ∈ L := mem_toList_iff.mpr ⟨w.property a i, ha⟩
       have hhead : L = a :: L.tail := by

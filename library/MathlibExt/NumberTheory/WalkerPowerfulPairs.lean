@@ -44,6 +44,7 @@ private theorem prime_cube_mul_sq_properties {p x : ℕ} (hp : p.Prime) (hx : x 
     rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) (pow_ne_zero _ hx),
       Finsupp.add_apply, hp.factorization_pow, Finsupp.single_apply,
       Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+    simp only [eq_comm]
   refine ⟨(Nat.isKFull_iff_factorization hne).mpr ?_, ?_⟩
   · intro q hq hd
     have hpos := hq.factorization_pos_of_dvd hne hd

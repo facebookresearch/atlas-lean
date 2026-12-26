@@ -50,9 +50,6 @@ private theorem finsupp_sum_bridge (f : ℕ →₀ ℚ) (g : ℕ → ℚ → ℚ
 private theorem single_apply_eq (a b n : ℕ) (v : ℚ) :
     Finsupp.single (a + b) v n = if n = a + b then v else 0 := by
   rw [Finsupp.single_apply]
-  by_cases h : a + b = n
-  · rw [ite_eq_left h, ite_eq_left h.symm]
-  · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
 
 theorem convWeights_apply (w1 w2 : ℕ →₀ ℚ) (n : ℕ) :
     convWeights w1 w2 n

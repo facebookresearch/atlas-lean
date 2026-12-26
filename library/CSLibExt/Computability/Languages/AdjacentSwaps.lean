@@ -134,7 +134,7 @@ private theorem oneSwap_eq_iSup {σ : Type*} (M : DFA α σ) :
       fromTo M M.start {q} * ({[b, a]} * fromTo M (M.step (M.step q a) b) M.accept) := by
   ext w
   simp only [mem_oneSwap_iff, Language.mem_iSup, Set.mem_univ, iSup_pos, Prod.exists,
-    Language.mem_mul, mem_fromTo, Set.mem_singleton_iff, Language.mem_singleton]
+    Language.mem_mul, mem_fromTo, Set.mem_singleton_iff]
   constructor
   · rintro ⟨x, a, b, y, h, rfl⟩
     refine ⟨M.eval x, a, b, x, rfl, _, ⟨[b, a], rfl, y, ?_, rfl⟩, rfl⟩

@@ -75,7 +75,9 @@ theorem lpNorm_mul_eq_one_mul_top_iff (hf : Measurable f) (hh : Measurable h)
       ∀ᵐ x ∂μ, f x ≠ 0 → ‖h x‖ = lpNorm h ∞ μ := by
   apply endpoint_eq_iff
   · exact memLp_one_iff_integrable.mpr ⟨hf.aestronglyMeasurable, hfint.lt_top⟩
-  · simpa only [memLp_iff, eLpNorm_exponent_top hh.aestronglyMeasurable] using hbound.lt_top
+  · rw [memLp_iff_eLpNorm_of_ne_zero (by simp : (∞ : ℝ≥0∞) ≠ 0),
+      eLpNorm_exponent_top hh.aestronglyMeasurable]
+    exact hbound.lt_top
 
 /-- **Strict endpoint Hölder inequality detects loss of magnitude on the support.**
 Let $f,h$ be measurable up to null changes on a measure space, with $f$ integrable and $h$

@@ -100,10 +100,11 @@ private theorem pointedSphereSuspensionHom_right (m : ℕ)
   have key : ∀ {A B : TopCat.{u}} (e : A ≅ B) (g : B ⟶ A), g ≫ e.hom = 𝟙 B → g = e.inv := by
     intro A B e g hg
     rw [← Category.comp_id g, ← e.hom_inv_id, ← Category.assoc, hg, Category.id_comp]
-  have h1' := (Under.comp_right (f := (suspensionSpherePointedIso.{u} m).inv)
-    (g := (suspensionSpherePointedIso.{u} m).hom)).symm.trans
-      ((congrArg Under.Hom.right (suspensionSpherePointedIso.{u} m).inv_hom_id).trans
-        (Under.id_right _))
+  let i := suspensionSpherePointedIso.{u} m
+  have h1' : i.inv.right ≫ i.hom.right = 𝟙 _ := by
+    change (Under.forget _).map i.inv ≫ (Under.forget _).map i.hom = 𝟙 _
+    rw [← Functor.map_comp, i.inv_hom_id]
+    exact (Under.forget _).map_id _
   have key2 : ∀ {A B : TopCat.{u}} (g : B ⟶ A) (x y : A ⟶ B), x = y → g ≫ y = 𝟙 B →
       g ≫ x = 𝟙 B := by
     intro A B g x y hxy hg

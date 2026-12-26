@@ -732,7 +732,7 @@ public theorem isUlamWord_zeros_four_ones_zeros_iff (a b : ℕ) (hab : 1 ≤ a +
         isUlamWord_zeros_four_ones_zeros_iff (a + 1) b (by omega)]
       simp only [show List.range 3 = [0, 1, 2] by rfl, List.countP_cons, List.countP_nil,
         Nat.add_zero, h₁, h₂, h₃]
-      split_ifs <;> omega
+      split_ifs <;> simp_all <;> omega
 termination_by a + b
 
 open isUlamWord_zeros_two_ones_zeros_iff isUlamWord_three_ones_zeros_iff

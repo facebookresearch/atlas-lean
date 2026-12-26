@@ -177,7 +177,7 @@ private theorem coeff_mkPoly (d m : ℕ) (F : Type) [Field F] (c : Exp d m →�
     · intro e' _ he'
       rw [MvPolynomial.coeff_monomial]
       split_ifs with h
-      · exact absurd (expFinsupp_injective d m h) he'
+      · exact absurd (expFinsupp_injective d m h) (Ne.symm he')
       · rfl
     · intro h
       exact (h (Finset.mem_univ e)).elim

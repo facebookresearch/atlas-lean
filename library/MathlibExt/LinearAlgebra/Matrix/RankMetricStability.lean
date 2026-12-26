@@ -931,7 +931,7 @@ private lemma polynomialWord_monomial {K ι : Type*} [Field K] [DecidableEq ι] 
         by_cases hji : j = i
         · subst j
           simp [Nat.add_comm]
-        · simp [Ne.symm hji]
+        · simp [hji, Ne.symm hji]
       rw [h]
 
 private lemma polynomialWord_degree {K ι : Type*} [Field K] (l : List ι) :

@@ -49,7 +49,7 @@ universe u v
 space of the kernel of the counit. -/
 abbrev cotangentSpaceAtCounit (k : Type u) (A : Type v) [CommRing k] [CommRing A]
     [Bialgebra k A] : Type v :=
-  (RingHom.ker (Bialgebra.counitAlgHom k A)).Cotangent
+  (RingHom.ker (Bialgebra.counitAlgHom k A).toRingHom).Cotangent
 
 /-- **Primitives of the Cartier dual.** Let `k` be a field and `A` a commutative Hopf algebra over
 `k` with counit `ε`. This is the `k`-subspace of the dual space `Hom_k(A, k)` consisting of the
@@ -102,7 +102,7 @@ private theorem apply_mul_eq_zero {φ : Module.Dual k A}
   rw [apply_mul_of_counit_eq_zero k A hφ x y hy, hx, zero_mul]
 
 /-- The kernel of the counit, as an ideal. -/
-private abbrev I : Ideal A := RingHom.ker (Bialgebra.counitAlgHom k A)
+private abbrev I : Ideal A := RingHom.ker (Bialgebra.counitAlgHom k A).toRingHom
 
 private theorem mem_I {x : A} : x ∈ I k A ↔ ε x = 0 := RingHom.mem_ker
 

@@ -129,7 +129,7 @@ public theorem R0_eq (β ε μ pA pT rβ N : ℝ) (hN : 0 < N)
   have ha : 0 ≤ β / μ * (1 - pA + rβ * pA) :=
     mul_nonneg (div_nonneg hβ hμ.le) (add_nonneg (sub_nonneg.mpr hpA.2)
       (mul_nonneg hrβ.1 hpA.1))
-  simp only [nnNorm_zero, ENNReal.coe_zero, max_eq_left (zero_le : (0 : ENNReal) ≤ _),
+  simp only [eNorm_eq_nnNorm, nnNorm_zero, ENNReal.coe_zero, max_eq_left zero_le,
     ENNReal.coe_toReal, coe_nnNorm, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ha]
 
 end WantedExt.Biology.AsymptomaticTravelReproductionNumberWanted

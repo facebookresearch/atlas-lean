@@ -108,7 +108,7 @@ private theorem eq_of_evaluates {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
       (0 : UpperHalfPlane → ℂ)) 0 := hz ▸ analyticAt_const
   ext n
   have h := UpperHalfPlane.qExpansion_coeff_unique
-    (ContinuousMap.const UpperHalfPlane (0 : ℂ)) one_pos han
+    (f := ContinuousMap.const UpperHalfPlane (0 : ℂ)) one_pos han
     (c := fun m ↦ ((coeff m F : ℤ) : ℂ) - ((coeff m G : ℤ) : ℂ)) (fun τ ↦ by
       have he := hfg _ (Function.Periodic.norm_qParam_lt_one one_pos τ.im_pos)
       simpa [coeff_map, Int.coe_castRingHom, smul_eq_mul, sub_mul, he] using

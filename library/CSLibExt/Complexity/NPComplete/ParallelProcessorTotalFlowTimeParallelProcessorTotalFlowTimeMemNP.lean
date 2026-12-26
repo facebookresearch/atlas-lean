@@ -428,6 +428,7 @@ private theorem check_spec {x w : Bits} {i : ParallelProcessorTotalFlowTimeInsta
   have hpairs := allF_decode (P := fun rs a => allF pairCheck a rs) (c := w) hw
     (fun _ _ ha => allF_decode (P := pairCheck) hw (fun _ _ hb => pairCheck_spec ha hb))
   rw [check]
+  dsimp only
   rw [hi, hw, hlocal, hsteps, hpairs, headTotal_decode hw]
   have hm' : decodeNat (fieldAt 1 x) = i.2.1 := natDecoded hm
   have hk' : decodeNat (skip 2 x) = i.2.2 := natDecoded hk

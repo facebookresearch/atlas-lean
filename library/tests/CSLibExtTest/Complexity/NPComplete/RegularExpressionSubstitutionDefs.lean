@@ -32,7 +32,7 @@ example :
     by simp only [List.mem_singleton, forall_eq]
        exact ⟨.char 0, rfl, by simp [Cslib.Language.KleeneConverse.regexLetters]⟩,
     by simp⟩,
-    .char 1, rfl, [1], by simp, [[0]], .cons ⟨.char 0, rfl, by simp⟩ .nil, by decide⟩
+    .char 1, rfl, [1], by rfl, [[0]], .cons ⟨.char 0, rfl, by rfl⟩ .nil, by decide⟩
 
 /-- The variable `1` with the expression `0` for it yields only the word `0`, not `0 0`. -/
 example :
@@ -74,7 +74,7 @@ example :
         false := by
   have hw : ¬ WellFormed ((1, [(2, 1)], [[(2, 3)]], [3]) : RegularExpressionSubstitutionInstance) :=
     fun h => absurd (h.2.2 3 (by simp)) (by decide)
-  exact ⟨⟨.char 1, rfl, [1], by simp, [[3]], .cons ⟨.char 3, rfl, by simp⟩ .nil, by decide⟩,
+  exact ⟨⟨.char 1, rfl, [1], by rfl, [[3]], .cons ⟨.char 3, rfl, by rfl⟩ .nil, by decide⟩,
     by simp [regularExpressionSubstitutionDec, bitDecode_bitEncode, hw]⟩
 
 /-- A lone continuation bit is a truncated instance encoding. -/

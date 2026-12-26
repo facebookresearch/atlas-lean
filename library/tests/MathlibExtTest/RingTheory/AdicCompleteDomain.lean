@@ -36,19 +36,22 @@ example (p : ℕ) [Fact p.Prime] : IsLocalRing (ULift.{1} ℤ_[p]) := by
 
 /-- The local-ring criterion applies to a genuine higher-universe ring. -/
 example (p : ℕ) [Fact p.Prime] : IsLocalRing (ULift.{1} ℤ_[p]) := by
-  let hnoetherian : IsNoetherianRing (ULift.{1} ℤ_[p]) :=
-    isNoetherianRing_of_ringEquiv ℤ_[p] ULift.ringEquiv.symm
-  let hlocal : IsLocalRing (ULift.{1} ℤ_[p]) := ULift.ringEquiv.symm.isLocalRing
+  let e : ℤ_[p] ≃+* ULift.{1} ℤ_[p] := ULift.ringEquiv.symm
+  letI : IsNoetherianRing (ULift.{1} ℤ_[p]) := isNoetherianRing_of_ringEquiv ℤ_[p] e
+  letI : IsLocalRing (ULift.{1} ℤ_[p]) := e.isLocalRing
   let hcancel : IsCancelMulZero (ULift.{1} ℤ_[p]) :=
     Function.Injective.isCancelMulZero ULift.down ULift.down_injective rfl (fun _ _ => rfl)
-  let hdomain : IsDomain (ULift.{1} ℤ_[p]) :=
+  letI : IsDomain (ULift.{1} ℤ_[p]) :=
     { toIsCancelMulZero := hcancel, toNontrivial := inferInstance }
-  have hcomplete :
-      IsAdicComplete ((IsLocalRing.maximalIdeal ℤ_[p]).map ULift.ringEquiv.symm)
-        (ULift.{1} ℤ_[p]) :=
-    (IsAdicComplete.congr_ringEquiv
-      (IsLocalRing.maximalIdeal ℤ_[p]) ULift.ringEquiv.symm).mpr inferInstance
-  rw [IsLocalRing.map_ringEquiv_maximalIdeal] at hcomplete
+  let I : Ideal ℤ_[p] := IsLocalRing.maximalIdeal ℤ_[p]
+  have hbase : IsAdicComplete I ℤ_[p] :=
+    inferInstanceAs (IsAdicComplete (IsLocalRing.maximalIdeal ℤ_[p]) ℤ_[p])
+  have hcomplete : IsAdicComplete (I.map e.toRingHom) (ULift.{1} ℤ_[p]) :=
+    (IsAdicComplete.congr_ringEquiv I e).mpr hbase
+  have hI : I.map e.toRingHom = IsLocalRing.maximalIdeal (ULift.{1} ℤ_[p]) :=
+    IsLocalRing.map_ringEquiv_maximalIdeal e
+  letI : IsAdicComplete (IsLocalRing.maximalIdeal (ULift.{1} ℤ_[p])) (ULift.{1} ℤ_[p]) :=
+    hI ▸ hcomplete
   exact
     IsLocalRing.of_isDomain_of_module_finite_of_isAdicComplete
       (R := ULift.{1} ℤ_[p]) (S := ULift.{1} ℤ_[p])

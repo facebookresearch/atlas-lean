@@ -219,12 +219,11 @@ theorem rs_reject_beyond_radius_example
     · by_cases hi1 : i = 1
       · subst hi1
         simp
-      · have hi1' : 1 ≠ i := Ne.symm hi1
-        have hi2 : 2 ≤ i := by omega
+      · have hi2 : 2 ≤ i := by omega
         have hz : p.coeff i = 0 :=
           coeff_eq_zero_of_natDegree_lt (by omega)
         rw [hz, coeff_add, coeff_C_mul, coeff_C, coeff_X]
-        simp [hi0, hi1']
+        simp [hi0, hi1]
   rw [hform]
   exact hall _ _
 

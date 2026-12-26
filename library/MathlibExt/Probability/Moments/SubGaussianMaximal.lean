@@ -103,7 +103,8 @@ theorem measure_exists_sum_range_ge_le_of_iIndepFun [IsProbabilityMeasure μ] {X
     rw [Nat.sub_add_cancel hn]
     simpa [mgf, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_assoc] using h
   let e : ℝ≥0 := ⟨exp (t * ε), (exp_pos _).le⟩
-  have he : e ≠ 0 := fun h0 ↦ (exp_pos (t * ε)).ne' (congrArg Subtype.val h0)
+  have he : e ≠ 0 := fun h0 ↦
+    (exp_pos (t * ε)).ne' (congrArg (fun x : ℝ≥0 => (x : ℝ)) h0)
   have hmax := hsub.measure_le_sup'_le (fun i ω ↦ (exp_pos _).le) he (n - 1) hB
   have hsubset : {ω | ∃ k ≤ n, ε ≤ ∑ i ∈ Finset.range k, X i ω} ⊆
       {ω | (e : ℝ) ≤ (Finset.range (n - 1 + 1)).sup' Finset.nonempty_range_add_one

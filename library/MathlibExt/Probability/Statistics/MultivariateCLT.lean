@@ -26,7 +26,7 @@ whose every scalar projection `⟪Y, t⟫` is a centered real Gaussian of varian
 
 ## Main statements
 
-* `ProbabilityTheory.tendstoInDistribution_inv_sqrt_smul_sum_sub`: the multivariate CLT in
+* `ProbabilityTheory.tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner`: the multivariate CLT in
   interface form: the limit `Y` is given, and only the laws of its projections are assumed.
 * `ProbabilityTheory.exists_hasLaw_inner_gaussianReal`: a continuous linear map `A : E →L[ℝ] E`
   whose projections `⟪A z, t⟫` under `stdGaussian E` have law `gaussianReal 0 Var[⟪X₀, t⟫]`.
@@ -86,7 +86,8 @@ are centered real Gaussians with variance `Var[⟪X 0, t⟫]`, then
 
 The covariance of `X 0` may be singular: a projection with variance `0` has the Dirac mass at `0`
 as its limit law, which is `gaussianReal 0 0`. -/
-theorem tendstoInDistribution_inv_sqrt_smul_sum_sub {X : ℕ → Ω → E} {Y : Ω' → E}
+theorem tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner
+    {X : ℕ → Ω → E} {Y : Ω' → E}
     (hY : AEMeasurable Y P')
     (hYlaw : ∀ t : E,
       HasLaw (fun ω ↦ ⟪Y ω, t⟫) (gaussianReal 0 (Var[fun ω ↦ ⟪X 0 ω, t⟫; P]).toNNReal) P')
@@ -204,7 +205,7 @@ theorem exists_tendstoInDistribution_inv_sqrt_smul_sum_sub {X : ℕ → Ω → E
         atTop A (fun _ ↦ P) (stdGaussian E) := by
   obtain ⟨A, hA⟩ := exists_hasLaw_inner_gaussianReal hX
   exact ⟨A, IsGaussian.hasGaussianLaw_id.map A, hA,
-    tendstoInDistribution_inv_sqrt_smul_sum_sub A.continuous.aemeasurable hA hX hindep hident⟩
+    tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner A.continuous.aemeasurable hA hX hindep hident⟩
 
 end Existence
 

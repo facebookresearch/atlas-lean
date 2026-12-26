@@ -62,7 +62,7 @@ private lemma gram_range (T : Matrix n n ℂ) :
     LinearMap.range (Tᴴ * T).mulVecLin = LinearMap.range Tᴴ.mulVecLin := by
   apply Submodule.eq_of_le_of_finrank_le
   · rw [mulVecLin_mul]; exact LinearMap.range_comp_le_range _ _
-  · change Tᴴ.rank ≤ (Tᴴ * T).rank; rw [rank_conjTranspose, rank_conjTranspose_mul_self]
+  · simp only [Matrix.finrank_range_mulVecLin, rank_conjTranspose, rank_conjTranspose_mul_self, le_rfl]
 
 omit [DecidableEq n] in
 private lemma span_product (L Y : Matrix n n ℂ) :

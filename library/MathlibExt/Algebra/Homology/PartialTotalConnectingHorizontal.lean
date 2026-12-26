@@ -279,6 +279,7 @@ theorem partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology
     rfl
   rw [partialTotalE₁ConnectingDifferential,
     HomologicalComplex₂.partialTotalHorizontalRowHomology.eq_def B m q]
+  dsimp only
   rw [hE₃]
   slice_lhs 4 6 => rw [← hQ]
   change

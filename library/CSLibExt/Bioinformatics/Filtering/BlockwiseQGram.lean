@@ -347,6 +347,7 @@ private theorem scan_invariant (hm : 0 < β * u) (x : Fin (β * u) → Fin s)
       · simpa [h] using hw j
       · simp only [bump, hw, ite_eq_right h, Nat.add_mul, one_mul]
     rw [scan]
+    dsimp only
     split <;> rename_i h
     · exact ⟨hn, by simpa [h] using hb', op⟩
     · exact ⟨hn, by simpa [h] using hb', op⟩

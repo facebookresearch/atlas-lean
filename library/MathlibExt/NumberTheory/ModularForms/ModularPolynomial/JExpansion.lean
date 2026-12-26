@@ -191,7 +191,6 @@ private lemma hasSum_coeff_etaPow {q : ℂ} (hq : ‖q‖ < 1) :
   refine h.congr_fun fun m => ?_
   rw [iteratedDeriv_gfun_zero, sub_zero, smul_eq_mul, smul_eq_mul]
   field_simp
-  rw [mul_div_assoc, div_self (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)), mul_one]
 
 private lemma hasSum_coeff_X_mul_etaPow {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun m : ℕ => PowerSeries.coeff m (PowerSeries.X * etaPow) * q ^ m) (q * gfun q) := by

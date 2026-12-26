@@ -50,7 +50,8 @@ example {n : ℕ} (σ : Equiv.Perm (Fin n)) : 1 ∉ σ.cycleType := by
 #print axioms Equiv.Perm.one_lt_of_mem_cycleType
 
 example (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    σ.partition.parts = σ.cycleType + Multiset.replicate (n - σ.support.card) 1 :=
+    σ.partition.parts = σ.cycleType +
+      Multiset.replicate (n - (Equiv.Perm.supportFinset σ).card) 1 :=
   by simpa only [Fintype.card_fin] using (Equiv.Perm.parts_partition (σ := σ))
 
 example : (1 : Equiv.Perm (Fin 3)).partition.parts = Multiset.replicate 3 1 := by

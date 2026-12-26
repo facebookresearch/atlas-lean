@@ -69,7 +69,6 @@ theorem cherry_leastResolved : LeastResolved cherry arcs colour := by
       have h12 : (bestMatchGraph (cherry.erase {0, 1}) colour).Adj 1 2 := by
         rw [hstar]
         simp [bestMatchGraph, lcaCluster, colour, Finset.subset_iff]
-        decide
       rw [heq] at h12
       simp [arcs] at h12
     all_goals simp at hcard

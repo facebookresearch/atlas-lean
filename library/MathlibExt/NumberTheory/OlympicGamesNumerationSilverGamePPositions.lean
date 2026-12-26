@@ -16,6 +16,7 @@ import MathlibExt.NumberTheory.PellCassiniIdentity
 import MathlibExt.NumberTheory.PellNumberRecurrence
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.NumberTheory.OlympicGamesNumerationExistsTwoPellHalfCompanionRepresentation
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # P-positions of the silver game

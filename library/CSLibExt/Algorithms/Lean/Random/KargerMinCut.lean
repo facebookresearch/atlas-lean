@@ -17,6 +17,7 @@ public import Mathlib.Data.List.Infix
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Karger's contraction algorithm for minimum cuts

@@ -168,7 +168,7 @@ private lemma middle_comparison (m : V ⟶ V) :
     cokernel.map (S.map' 0 2) (S.map' 0 2)
       (ComposableArrows.app' (comparison m) 0)
       (ComposableArrows.app' (comparison m) 2)
-      (ComposableArrows.naturality' (comparison m) 0 2) = _
+      (ComposableArrows.naturality' (comparison m) 0 2).symm = _
   rw [cokernel.π_desc]
   rfl
 

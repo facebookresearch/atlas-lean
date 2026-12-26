@@ -48,7 +48,7 @@ structure AugmentedWeilAlgebra (𝕜 : Type v) [Field 𝕜] where
   /-- The chosen bound: the `(order + 1)`-st power of the augmentation ideal vanishes. -/
   order : ℕ
   /-- `RingHom.ker augmentation ^ (order + 1) = ⊥`. -/
-  augmentationKernel_pow_succ : RingHom.ker augmentation ^ (order + 1) = ⊥
+  augmentationKernel_pow_succ : RingHom.ker augmentation.toRingHom ^ (order + 1) = ⊥
 
 namespace AugmentedWeilAlgebra
 
@@ -61,9 +61,11 @@ instance (W : AugmentedWeilAlgebra.{u} 𝕜) : Module.Finite 𝕜 W.carrier :=
 /-- Every element of the augmentation ideal of an augmented Weil algebra is nilpotent:
 `RingHom.ker W.augmentation ≤ nilradical W.carrier`. -/
 theorem ker_augmentation_le_nilradical (W : AugmentedWeilAlgebra.{u} 𝕜) :
-    RingHom.ker W.augmentation ≤ nilradical W.carrier := fun x hx ↦
+    RingHom.ker W.augmentation.toRingHom ≤ nilradical W.carrier := fun x hx ↦
   mem_nilradical.mpr ⟨W.order + 1, by
-    simpa [W.augmentationKernel_pow_succ] using Ideal.pow_mem_pow hx (W.order + 1)⟩
+    have hpow : x ^ (W.order + 1) ∈ RingHom.ker W.augmentation.toRingHom ^ (W.order + 1) :=
+      Ideal.pow_mem_pow hx _
+    rwa [W.augmentationKernel_pow_succ, Ideal.mem_bot] at hpow⟩
 
 /-- The augmentation followed by the lift to the carrier universe: the algebra map
 `W.carrier →ₐ[𝕜] ULift.{u} 𝕜` sending `a` to `ULift.up (W.augmentation a)`. -/

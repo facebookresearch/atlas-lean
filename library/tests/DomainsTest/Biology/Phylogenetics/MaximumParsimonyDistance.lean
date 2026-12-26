@@ -148,7 +148,7 @@ example (T : UnrootedBinaryTree (Fin 4)) : IsConvex T (fun _ : Fin 4 => (2 : Fin
     rw [Finset.mem_filter] at he
     obtain ⟨-, he⟩ := he
     induction e using Sym2.ind with
-    | h u v => exact he rfl
+    | mk u v => exact he rfl
   rw [isConvex_iff, h0, Set.range_const, Set.ncard_singleton]
 
 end DomainsTest.Biology.Phylogenetics.MaximumParsimonyDistance

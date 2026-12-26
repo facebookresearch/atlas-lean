@@ -109,7 +109,7 @@ theorem qCoeff_heckeTGamma1 [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N)
     funext m
     simp only [smul_eq_mul]
     ring
-  have h := (UpperHalfPlane.qExpansion_coeff_unique (heckeTGamma1 hp f) one_pos
+  have h := (UpperHalfPlane.qExpansion_coeff_unique (f := heckeTGamma1 hp f) one_pos
     (ModularFormClass.analyticAt_cuspFunction_zero _ one_pos one_mem_strictPeriods_Gamma1) hs
     n).symm
   change (qExpansion 1 ⇑(heckeTGamma1 hp f)).coeff n = _

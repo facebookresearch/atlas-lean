@@ -37,9 +37,9 @@ example (t θ : ℝ) :
 example {t : ℝ} (ht : t ≤ 0) (θ : T) : circleHeatKernel t θ = 0 := by
   apply tsum_eq_zero_of_not_summable
   intro hs
-  have hge : ∀ j : ℤ, (1 : ℝ) ≤ ‖(Real.exp (-t * (j : ℝ) ^ 2) : ℂ) * fourier j θ‖ := by
+  have hge : ∀ j : ℤ, (1 : ℝ) ≤ ‖(Real.exp (-t * (j : ℝ) ^ 2) : ℂ) * AddCircle.fourier j θ‖ := by
     intro j
-    rw [norm_mul, fourier_apply, Circle.norm_coe, mul_one, Complex.norm_real, Real.norm_eq_abs,
+    rw [norm_mul, AddCircle.fourier_apply, Circle.norm_coe, mul_one, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos (Real.exp_pos _)]
     exact Real.one_le_exp (by nlinarith [sq_nonneg (j : ℝ)])
   have h := hs.tendsto_cofinite_zero.norm

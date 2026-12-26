@@ -243,7 +243,8 @@ theorem quantum_singleton_bound {n k d : ℕ}
   · simp only [Nat.zero_sub, mul_zero, add_zero]
     apply (pow_le_pow_iff_right₀ (by decide : 1 < (2 : ℕ))).mp
     have hh := (Matrix.toLin' P).finrank_range_le
-    simpa [hdim, Module.finrank_fintype_fun_eq_card] using hh
+    rw [hdim, Module.finrank_fintype_fun_eq_card] at hh
+    simpa using hh
   have ht : P.trace = (2 : ℂ) ^ k := by
     rw [trace_projector hPP, hdim]
     norm_cast

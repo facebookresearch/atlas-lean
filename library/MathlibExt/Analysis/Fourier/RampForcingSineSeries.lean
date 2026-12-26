@@ -236,12 +236,13 @@ private noncomputable def F : C(AddCircle (2 : ℝ), ℂ) :=
   ⟨AddCircle.liftIco 2 (-1) (fun x => (g x : ℂ)),
     AddCircle.liftIco_continuous (by norm_num [g_one, g_neg_one]) (by unfold g; fun_prop)⟩
 
-private theorem fourierCoeff_F (n : ℤ) : fourierCoeff F n = ((-(S n) / 2 : ℝ) : ℂ) * Complex.I := by
-  have key : ∀ x : ℝ, fourier (-n) (x : AddCircle ((-1 : ℝ) + 2 - -1)) • (g x : ℂ) =
+private theorem fourierCoeff_F (n : ℤ) :
+    AddCircle.fourierCoeff F n = ((-(S n) / 2 : ℝ) : ℂ) * Complex.I := by
+  have key : ∀ x : ℝ, AddCircle.fourier (-n) (x : AddCircle ((-1 : ℝ) + 2 - -1)) • (g x : ℂ) =
       ((Real.cos (n * π * x) * g x : ℝ) : ℂ) -
         ((Real.sin (n * π * x) * g x : ℝ) : ℂ) * Complex.I := by
     intro x
-    rw [fourier_coe_apply, smul_eq_mul]
+    rw [AddCircle.fourier_coe_apply, smul_eq_mul]
     have : 2 * π * Complex.I * ((-n : ℤ) : ℂ) * (x : ℂ) / (((-1 : ℝ) + 2 - -1 : ℝ) : ℂ) =
         ((-(n * π * x) : ℝ) : ℂ) * Complex.I := by
       push_cast
@@ -250,8 +251,8 @@ private theorem fourierCoeff_F (n : ℤ) : fourierCoeff F n = ((-(S n) / 2 : ℝ
       Real.sin_neg]
     push_cast
     ring
-  change fourierCoeff (AddCircle.liftIco 2 (-1) (fun x => (g x : ℂ))) n = _
-  rw [fourierCoeff_liftIco_eq, fourierCoeffOn_eq_integral,
+  change AddCircle.fourierCoeff (AddCircle.liftIco 2 (-1) (fun x => (g x : ℂ))) n = _
+  rw [AddCircle.fourierCoeff_liftIco_eq, AddCircle.fourierCoeffOn_eq_integral,
     intervalIntegral.integral_congr (fun x _ => key x)]
   rw [intervalIntegral.integral_sub (by apply Continuous.intervalIntegrable; unfold g; fun_prop)
     (by apply Continuous.intervalIntegrable; unfold g; fun_prop),
@@ -282,7 +283,8 @@ private theorem S_neg (n : ℤ) : S (-n) = -S n := by
 
 private theorem S_zero : S 0 = 0 := by simp [S]
 
-private theorem norm_fourierCoeff_F_le (n : ℤ) : ‖fourierCoeff F n‖ ≤ |(n : ℝ)| ^ (-(3 : ℝ)) := by
+private theorem norm_fourierCoeff_F_le (n : ℤ) :
+    ‖AddCircle.fourierCoeff F n‖ ≤ |(n : ℝ)| ^ (-(3 : ℝ)) := by
   rw [fourierCoeff_F, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
   rcases eq_or_ne n 0 with rfl | hn
   · simp [S_zero]
@@ -326,7 +328,7 @@ private theorem norm_fourierCoeff_F_le (n : ℤ) : ‖fourierCoeff F n‖ ≤ |(
       gcongr
       nlinarith [pow_pos hNpos 3]
 
-private theorem summable_fourierCoeff_F : Summable (fourierCoeff F) :=
+private theorem summable_fourierCoeff_F : Summable (AddCircle.fourierCoeff F) :=
   Summable.of_norm_bounded (Real.summable_abs_int_rpow (by norm_num : (1 : ℝ) < 3))
     norm_fourierCoeff_F_le
 
@@ -346,15 +348,16 @@ private theorem F_coe (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : F (t : AddCircle 
 
 private theorem hasSum_g (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     HasSum (fun n : ℕ => S n * Real.sin (n * π * t)) (g t) := by
-  have hsum := has_pointwise_sum_fourier_series_of_summable summable_fourierCoeff_F
+  have hsum := AddCircle.hasSum_fourier_series_apply_of_summable summable_fourierCoeff_F
     (t : AddCircle (2 : ℝ))
   rw [F_coe t ht] at hsum
   have hpair := hsum.nat_add_neg
-  have hterm : ∀ n : ℕ, fourierCoeff F n • fourier n (t : AddCircle (2 : ℝ)) +
-      fourierCoeff F (-n) • fourier (-n) (t : AddCircle (2 : ℝ)) =
+  have hterm : ∀ n : ℕ, AddCircle.fourierCoeff F n • AddCircle.fourier n (t : AddCircle (2 : ℝ)) +
+      AddCircle.fourierCoeff F (-n) • AddCircle.fourier (-n) (t : AddCircle (2 : ℝ)) =
         ((S n * Real.sin (n * π * t) : ℝ) : ℂ) := by
     intro n
-    rw [fourierCoeff_F, fourierCoeff_F, S_neg, fourier_coe_apply, fourier_coe_apply, smul_eq_mul,
+    rw [fourierCoeff_F, fourierCoeff_F, S_neg,
+      AddCircle.fourier_coe_apply, AddCircle.fourier_coe_apply, smul_eq_mul,
       smul_eq_mul]
     have e1 : 2 * π * Complex.I * ((n : ℤ) : ℂ) * (t : ℂ) / ((2 : ℝ) : ℂ) =
         ((n * π * t : ℝ) : ℂ) * Complex.I := by push_cast; ring
@@ -367,7 +370,7 @@ private theorem hasSum_g (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     rw [Complex.I_sq]
     ring
   simp_rw [hterm] at hpair
-  have h0 : fourierCoeff F 0 • fourier 0 (t : AddCircle (2 : ℝ)) = 0 := by
+  have h0 : AddCircle.fourierCoeff F 0 • AddCircle.fourier 0 (t : AddCircle (2 : ℝ)) = 0 := by
     rw [fourierCoeff_F, S_zero]
     simp
   rw [h0, add_zero] at hpair

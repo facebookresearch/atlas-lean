@@ -451,7 +451,14 @@ theorem klein_entropy_self :
     · exact (pos_Sdiag x hx).le
   apply le_antisymm
   · exact klein_entropy finrank_E2 isSymmetric_Sdiag isSymmetric_Sdiag nonneg pos_Sdiag
-  · simp
+  · have hdiag (i : Fin 2) :
+        RCLike.re (inner (𝕜 := ℂ) (isSymmetric_Sdiag.eigenvectorBasis finrank_E2 i)
+          (Sdiag (isSymmetric_Sdiag.eigenvectorBasis finrank_E2 i))) =
+            isSymmetric_Sdiag.eigenvalues finrank_E2 i := by
+      rw [inner_product_apply_eigenvector (isSymmetric_Sdiag.apply_eigenvectorBasis finrank_E2 i),
+        (isSymmetric_Sdiag.eigenvectorBasis finrank_E2).orthonormal.norm_eq_one i]
+      simp
+    simp only [hdiag, sub_self, mul_zero, add_zero, le_refl]
 
 /-- The public entropy API uses the aligned eigenbasis in every finite-dimensional space. -/
 example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]

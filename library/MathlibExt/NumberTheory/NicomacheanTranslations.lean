@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Translations and extensions of the Nicomachean identity

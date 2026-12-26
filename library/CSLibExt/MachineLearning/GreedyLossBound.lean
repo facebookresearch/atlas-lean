@@ -256,7 +256,7 @@ theorem expectedLoss_greedy_le (loss : ℕ → Fin N → Set.Icc (0 : ℝ) 1)
       ← Fin.sum_univ_eq_sum_range (fun s => (((if (loss s (a s) : ℝ) = 1 then 1 else 0 : ℕ)) : ℝ))]
     refine sum_congr rfl fun t _ => ?_
     simp only [decision, ofDeterministic, StdSimplex.weights_single, Finsupp.single_apply,
-      ite_mul, one_mul, zero_mul, sum_ite_eq, mem_univ, ↓reduceIte]
+      ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
     rw [show greedy t.val (fun s => loss s.val) = a t.val from rfl]
     rcases hloss t.val (a t.val) with h | h
     · rw [h]

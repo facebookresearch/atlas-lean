@@ -11,7 +11,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Cslib.Computability.Automata.NA.BuchiEquiv
+public import Cslib.Computability.Automata.NA.Reindex
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Powerset
 

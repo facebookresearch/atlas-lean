@@ -1235,10 +1235,15 @@ private lemma certificate_posDef_of_hurwitz {ι υ : Type*} [Fintype ι] [Fintyp
   intro v hv
   let x (t : ℝ) := NormedSpace.exp (t • A) *ᵥ v
   let V (t : ℝ) := x t ⬝ᵥ (P *ᵥ x t)
-  let L := A.toLin'.toContinuousLinearMap
+  let L := A.mulVecLin.toContinuousLinearMap
+  have hpoint (t : ℝ) : (NormedSpace.exp (t • L)) v = x t := Matrix.exp_to_clm A t v
   have hdx (t : ℝ) : HasDerivAt x (A *ᵥ x t) t := by
     have he := (hasDerivAt_exp_smul_const' L t).clm_apply (hasDerivAt_const t v)
-    simpa [x, Matrix.exp_to_clm, L, mul_apply_eq_comp, Function.comp_apply] using he
+    have hderiv : HasDerivAt (fun s : ℝ => (NormedSpace.exp (s • L)) v)
+        (L ((NormedSpace.exp (t • L)) v)) t := by
+      simpa only [mul_apply_eq_comp, Function.comp_apply, map_zero, add_zero] using he
+    simp only [hpoint] at hderiv
+    exact hderiv
   have hx₀ : x 0 = v := by simp [x, NormedSpace.exp_zero]
   have hne (t : ℝ) : x t ≠ 0 := by
     intro h

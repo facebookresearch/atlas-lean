@@ -666,7 +666,7 @@ private theorem edgeFinset_fromRel_of_mem {V : Type*} [Fintype V] [DecidableEq V
     omega
   ext e
   induction e using Sym2.ind with
-  | h u v =>
+  | mk u v =>
     rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
       SimpleGraph.fromRel_adj]
     simp only [Finset.mem_image, Finset.mem_erase, Finset.mem_univ, and_true]

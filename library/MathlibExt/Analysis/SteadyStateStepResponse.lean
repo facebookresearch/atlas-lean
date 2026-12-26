@@ -80,7 +80,11 @@ private theorem hasDerivAt_exp_smul_mulVec {n : ℕ} (A : Matrix (Fin n) (Fin n)
       (A *ᵥ (NormedSpace.exp (t • A) *ᵥ v)) t := by
   let f := LinearMap.toContinuousLinearMap A.toLin'
   have h := (hasDerivAt_exp_smul_const' (𝕂 := ℝ) f t).clm_apply (hasDerivAt_const t v)
-  simpa [Matrix.exp_to_clm, f] using h
+  have hExp (s : ℝ) (w : Fin n → ℝ) :
+      (NormedSpace.exp (s • LinearMap.toContinuousLinearMap A.mulVecLin)) w =
+        NormedSpace.exp (s • A) *ᵥ w := by
+    simpa only [Matrix.toLin'_apply'] using Matrix.exp_to_clm A s w
+  simpa [hExp, f] using h
 
 /-- Every homogeneous semigroup trajectory of a Hurwitz matrix converges to zero. -/
 private theorem tendsto_exp_smul_mulVec {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}

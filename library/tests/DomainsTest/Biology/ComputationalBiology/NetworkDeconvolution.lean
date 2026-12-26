@@ -25,7 +25,8 @@ private noncomputable abbrev G₀ : Matrix (Fin 2) (Fin 2) ℝ := (1 / 2 : ℝ) 
 
 private theorem spectralRadius_G₀ : spectralRadius ℂ (G₀.map (algebraMap ℝ ℂ)) < 1 := by
   rw [spectralRadius, quasispectrum_eq_spectrum_union_zero, spectrum_smul_one, iSup_union,
-    iSup_singleton, iSup_singleton, nnNorm_zero, ENNReal.coe_zero, max_eq_left zero_le]
+    iSup_singleton, iSup_singleton, eNorm_eq_nnNorm, eNorm_eq_nnNorm, nnNorm_zero,
+    ENNReal.coe_zero, max_eq_left zero_le]
   have : ‖((1 / 2 : ℝ) : ℂ)‖₊ = 1 / 2 := by
     ext
     simp
@@ -106,7 +107,7 @@ example : spectralRadius ℝ R₀ < 1 := by
       det_fin_two_of]
     nlinarith [sq_nonneg x]
   rw [spectralRadius, quasispectrum_eq_spectrum_union_zero, hspec, Set.empty_union,
-    iSup_singleton, nnNorm_zero, ENNReal.coe_zero]
+    iSup_singleton, eNorm_zero]
   exact zero_lt_one
 
 /-- But the series of the powers of `R₀` does not converge: its even terms `(-4) ^ m • 1` do not

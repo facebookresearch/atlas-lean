@@ -60,7 +60,8 @@ def comap (f : α → β) (P : Finpartition (univ : Finset β)) : Finpartition (
 theorem mem_comap_parts {f : α → β} {P : Finpartition (univ : Finset β)} {C : Finset α} :
     C ∈ (P.comap f).parts ↔
       C.Nonempty ∧ ∃ B ∈ P.parts, (univ.filter fun a ↦ f a ∈ B) = C := by
-  simp [comap, nonempty_iff_ne_empty]
+  change C ∈ (P.parts.image fun B ↦ univ.filter fun a ↦ f a ∈ B).erase ∅ ↔ _
+  rw [mem_erase, mem_image, nonempty_iff_ne_empty]
 
 /-- Pulling back along the identity does nothing. -/
 @[simp]

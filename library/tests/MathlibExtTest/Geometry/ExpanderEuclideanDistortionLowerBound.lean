@@ -34,7 +34,7 @@ public theorem cardinality_bound (d : ℕ) (lam : ℝ) (hd : 3 ≤ d)
     ∃ c : ℝ, 0 < c ∧ ∀ (V : Type*) [Fintype V] [DecidableEq V]
       (G : SimpleGraph V) [DecidableRel G.Adj], G.Connected →
       2 ≤ Fintype.card V → IsSpectralExpander G d lam →
-      ∀ (f : V → ↥(lp (fun _ : ℕ => ℝ) 2)), Function.Injective f →
+      ∀ (f : V → lp (fun _ : ℕ => ℝ) 2), Function.Injective f →
       ∀ D : ℝ, expansion G f * contraction G f ≤ D →
         (Fintype.card V : ℝ) ≤ Real.exp (D / c) := by
   obtain ⟨c, hc, h⟩ := expanderEuclideanDistortionLowerBound d lam hd hlam hl
@@ -47,7 +47,7 @@ public theorem cardinality_bound (d : ℕ) (lam : ℝ) (hd : 3 ≤ d)
   exact Real.le_exp_of_log_le hlog
 
 private theorem complete_graph_bound :
-    ∃ c : ℝ, 0 < c ∧ ∀ f : Fin 4 → ↥(lp (fun _ : ℕ => ℝ) 2),
+    ∃ c : ℝ, 0 < c ∧ ∀ f : Fin 4 → lp (fun _ : ℕ => ℝ) 2,
       Function.Injective f → c * Real.log 4 ≤
         expansion (⊤ : SimpleGraph (Fin 4)) f * contraction (⊤ : SimpleGraph (Fin 4)) f := by
   obtain ⟨c, hc, h⟩ := expanderEuclideanDistortionLowerBound 3 (1 / 3) (by norm_num)
@@ -67,7 +67,7 @@ private theorem coordinate_embedding_bound :
   intro u v heq
   by_contra huv
   have hval : (u : ℕ) ≠ (v : ℕ) := Fin.val_injective.ne huv
-  have hcoord := congrArg (fun z : ↥(lp (fun _ : ℕ => ℝ) 2) => z (u : ℕ)) heq
+  have hcoord := congrArg (fun z : lp (fun _ : ℕ => ℝ) 2 => z (u : ℕ)) heq
   simp [lp.single_apply, hval] at hcoord
 
 end MathlibExtTest.Geometry.ExpanderEuclideanDistortionLowerBound

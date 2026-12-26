@@ -151,13 +151,13 @@ In a category with zero morphisms and cokernels, the natural transformation zero
 underCokernel I → id_C has component ε_Y : Coker(0 : I → Y) → Y, the hom of the canonical
 zero-arrow cokernel isomorphism. -/
 def underCokernelCounit : zeroUnder I ⋙ underCokernel I ⟶ 𝟭 C where
-  app Y := (cokernelZeroIsoTarget (X := I) (Y := Y)).hom
+  app Y := (cokernelZeroIsoTarget (X := Y) (Y := I)).hom
   naturality X Y f := by
     apply (cancel_epi (cokernel.π (0 : I ⟶ X))).1
     change cokernel.π (0 : I ⟶ X) ≫
         ((underCokernel I).map ((zeroUnder I).map f) ≫
-          (cokernelZeroIsoTarget (X := I) (Y := Y)).hom) =
-      cokernel.π (0 : I ⟶ X) ≫ ((cokernelZeroIsoTarget (X := I) (Y := X)).hom ≫ f)
+          (cokernelZeroIsoTarget (X := Y) (Y := I)).hom) =
+      cokernel.π (0 : I ⟶ X) ≫ ((cokernelZeroIsoTarget (X := X) (Y := I)).hom ≫ f)
     erw [← Category.assoc, underCokernel_π_map I ((zeroUnder I).map f)]
     simp only [zeroUnder_map_right, zeroUnder_obj_hom, zeroUnder_obj_right,
       Category.assoc, cokernelZeroIsoTarget_hom,
@@ -169,7 +169,7 @@ For Y : C, the component of underCokernelCounit I is the hom of cokernelZeroIsoT
 Coker(0 : I → Y) ≅ Y. -/
 @[simp]
 theorem underCokernelCounit_app (Y : C) :
-    (underCokernelCounit I).app Y = (cokernelZeroIsoTarget (X := I) (Y := Y)).hom := rfl
+    (underCokernelCounit I).app Y = (cokernelZeroIsoTarget (X := Y) (Y := I)).hom := rfl
 
 /-- Counit equation with the zero-arrow cokernel projection.
 
@@ -185,7 +185,7 @@ theorem underCokernelCounit_π (Y : C) :
 In a category with zero morphisms and cokernels, the component ε_Y : Coker(0 : I → Y) → Y of
 underCokernelCounit I is invertible, since it is the hom of cokernelZeroIsoTarget. -/
 instance underCokernelCounit_app_isIso (Y : C) : IsIso ((underCokernelCounit I).app Y) := by
-  change IsIso ((cokernelZeroIsoTarget (X := I) (Y := Y)).hom)
+  change IsIso ((cokernelZeroIsoTarget (X := Y) (Y := I)).hom)
   infer_instance
 
 set_option backward.isDefEq.respectTransparency false in

@@ -45,7 +45,7 @@ def characteristicMap {L M : LogStructure J O} (f : L ⟶ M) :
   pushout.map (unitMap J L) (terminal.from (units J O))
     (unitMap J M) (terminal.from (units J O))
     (monoidMap J f) (𝟙 _) (𝟙 _)
-    (by simpa using unit_naturality J f)
+    (by simpa using (unit_naturality J f).symm)
     (by apply terminal.hom_ext)
 
 /-- A natural map of actual point fibre functors induces the literal

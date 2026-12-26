@@ -99,12 +99,12 @@ noncomputable def b₂ : BayesNet Bool 3 where
 theorem b₁_joint (u x y : Bool) : b₁.joint ![u, x, y]
     = 1 / 2 * (if u = x then (1 : ℝ) else 0) * (if x = y then (1 : ℝ) else 0) := by
   rw [BayesNet.joint_eq_prod, Fin.prod_univ_three]
-  simp [b₁, fairCoin_weights, Finsupp.single_apply]
+  simp [b₁, fairCoin_weights, Finsupp.single_apply, eq_comm]
 
 theorem b₂_joint (u x y : Bool) : b₂.joint ![u, x, y]
     = 1 / 2 * (if u = x then (1 : ℝ) else 0) * (if u = y then (1 : ℝ) else 0) := by
   rw [BayesNet.joint_eq_prod, Fin.prod_univ_three]
-  simp [b₂, fairCoin_weights, Finsupp.single_apply]
+  simp [b₂, fairCoin_weights, Finsupp.single_apply, eq_comm]
 
 theorem b₁_observedLaw (x y : Bool) :
     observedLaw b₁ x y = if x = y then (1 / 2 : ℝ) else 0 := by
@@ -130,13 +130,13 @@ theorem b₁_intervene_joint (x u x' y : Bool) :
     (b₁.intervene 1 x).joint ![u, x', y]
       = if x' = x then 1 / 2 * (if x' = y then (1 : ℝ) else 0) else 0 := by
   rw [joint_intervene_one]
-  simp [b₁, BayesNet.paVal, fairCoin_weights, Finsupp.single_apply]
+  simp [b₁, BayesNet.paVal, fairCoin_weights, Finsupp.single_apply, eq_comm]
 
 theorem b₂_intervene_joint (x u x' y : Bool) :
     (b₂.intervene 1 x).joint ![u, x', y]
       = if x' = x then 1 / 2 * (if u = y then (1 : ℝ) else 0) else 0 := by
   rw [joint_intervene_one]
-  simp [b₂, BayesNet.paVal, fairCoin_weights, Finsupp.single_apply]
+  simp [b₂, BayesNet.paVal, fairCoin_weights, Finsupp.single_apply, eq_comm]
 
 theorem b₁_doProb_tt : doProb b₁ true true = 1 := by
   simp [doProb, b₁_intervene_joint]

@@ -11,6 +11,9 @@ module
 public import MathlibExt.NumberTheory.GeneralizedFibonacciZeta
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.FDeriv.Pow
+import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
 import Mathlib.Analysis.Normed.Module.Connected

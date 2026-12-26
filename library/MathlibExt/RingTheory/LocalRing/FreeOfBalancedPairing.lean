@@ -65,15 +65,15 @@ variable {𝒪 : Type*} {T : Type*} [CommRing 𝒪] [CommRing T] [Algebra 𝒪 T
 private theorem πT_surjective : Function.Surjective πT :=
   fun c => ⟨algebraMap 𝒪 T c, πT.commutes c⟩
 
-private theorem sub_algebraMap_mem_ker (t : T) : t - algebraMap 𝒪 T (πT t) ∈ RingHom.ker πT := by
+private theorem sub_algebraMap_mem_ker (t : T) : t - algebraMap 𝒪 T (πT t) ∈ RingHom.ker πT.toRingHom := by
   simp [RingHom.mem_ker]
 
-private theorem mul_eq_zero_of_mem_annihilator {i a : T} (hi : i ∈ (RingHom.ker πT).annihilator)
-    (ha : a ∈ RingHom.ker πT) : i * a = 0 := by
+private theorem mul_eq_zero_of_mem_annihilator {i a : T} (hi : i ∈ (RingHom.ker πT.toRingHom).annihilator)
+    (ha : a ∈ RingHom.ker πT.toRingHom) : i * a = 0 := by
   rw [Submodule.mem_annihilator] at hi
   simpa [smul_eq_mul] using hi a ha
 
-private theorem mul_eq_smul_of_mem_annihilator {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT).annihilator)
+private theorem mul_eq_smul_of_mem_annihilator {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT.toRingHom).annihilator)
     (t : T) : t * x₀ = πT t • x₀ :=
   calc t * x₀ = (t - algebraMap 𝒪 T (πT t)) * x₀ + algebraMap 𝒪 T (πT t) * x₀ := by ring
     _ = πT t • x₀ := by
@@ -82,7 +82,7 @@ private theorem mul_eq_smul_of_mem_annihilator {x₀ : T} (hx₀ : x₀ ∈ (Rin
 
 private theorem pairing_apply_x₀ (C : T →ₗ[𝒪] T →ₗ[𝒪] 𝒪)
     (hC : ∀ s t u : T, C (s * t) u = C t (s * u))
-    {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT).annihilator) (t : T) : C t x₀ = πT t * C 1 x₀ := by
+    {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT.toRingHom).annihilator) (t : T) : C t x₀ = πT t * C 1 x₀ := by
   have h := hC t 1 x₀
   rw [mul_one] at h
   rw [h, mul_eq_smul_of_mem_annihilator πT hx₀ t, map_smul, smul_eq_mul]
@@ -92,17 +92,21 @@ section F1
 variable [IsDomain 𝒪] [Module.Free 𝒪 T]
 
 private theorem exists_eq_smul_of_mem_annihilator {e₀ : 𝒪} (he₀ : e₀ ≠ 0)
-    (hη : (RingHom.ker πT).annihilator.map πT = Ideal.span ({e₀} : Set 𝒪))
-    {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT).annihilator) (hπx₀ : πT x₀ = e₀)
-    {i : T} (hi : i ∈ (RingHom.ker πT).annihilator) : ∃ c : 𝒪, i = c • x₀ := by
-  have hπi : πT i ∈ Ideal.span ({e₀} : Set 𝒪) := hη ▸ Ideal.mem_map_of_mem πT hi
+    (hη : (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom = Ideal.span ({e₀} : Set 𝒪))
+    {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT.toRingHom).annihilator) (hπx₀ : πT x₀ = e₀)
+    {i : T} (hi : i ∈ (RingHom.ker πT.toRingHom).annihilator) : ∃ c : 𝒪, i = c • x₀ := by
+  have hπi : πT i ∈ Ideal.span ({e₀} : Set 𝒪) := by
+    rw [← hη]
+    exact Ideal.mem_map_of_mem πT.toRingHom hi
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hπi
   refine ⟨c, ?_⟩
   set y := i - c • x₀ with hy
-  have hyI : y ∈ (RingHom.ker πT).annihilator :=
+  have hyI : y ∈ (RingHom.ker πT.toRingHom).annihilator :=
     Submodule.sub_mem _ hi (Submodule.smul_of_tower_mem _ c hx₀)
-  have hy℘ : y ∈ RingHom.ker πT := by
-    rw [RingHom.mem_ker, hy, map_sub, map_smul, hπx₀, ← hc, smul_eq_mul, sub_self]
+  have hy℘ : y ∈ RingHom.ker πT.toRingHom := by
+    rw [RingHom.mem_ker]
+    change πT y = 0
+    rw [hy, map_sub, map_smul, hπx₀, ← hc, smul_eq_mul, sub_self]
   have hey : e₀ • y = 0 := by
     have h1 : (algebraMap 𝒪 T e₀ - x₀) * y = 0 := by
       rw [mul_comm]
@@ -118,18 +122,19 @@ private theorem exists_eq_smul_of_mem_annihilator {e₀ : 𝒪} (he₀ : e₀ �
 private theorem isUnit_pairing_one_x₀
     (C : T →ₗ[𝒪] T →ₗ[𝒪] 𝒪) (hC : ∀ s t u : T, C (s * t) u = C t (s * u))
     (hCb : Function.Bijective C) {e₀ : 𝒪} (he₀ : e₀ ≠ 0)
-    (hη : (RingHom.ker πT).annihilator.map πT = Ideal.span ({e₀} : Set 𝒪))
-    {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT).annihilator) (hπx₀ : πT x₀ = e₀) :
+    (hη : (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom = Ideal.span ({e₀} : Set 𝒪))
+    {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT.toRingHom).annihilator) (hπx₀ : πT x₀ = e₀) :
     IsUnit (C 1 x₀) := by
   obtain ⟨t₁, ht₁⟩ := hCb.2 πT.toLinearMap
-  have ht₁I : t₁ ∈ (RingHom.ker πT).annihilator := by
+  have ht₁I : t₁ ∈ (RingHom.ker πT.toRingHom).annihilator := by
     rw [Submodule.mem_annihilator]
     intro p hp
     apply hCb.1
     rw [map_zero]
     ext u
+    have hp0 : πT p = 0 := RingHom.mem_ker.mp hp
     rw [smul_eq_mul, mul_comm, hC, ht₁, LinearMap.zero_apply, AlgHom.toLinearMap_apply, map_mul,
-      RingHom.mem_ker.mp hp, zero_mul]
+      hp0, zero_mul]
   obtain ⟨c, hc⟩ := exists_eq_smul_of_mem_annihilator πT he₀ hη hx₀ hπx₀ ht₁I
   have h1 : C t₁ 1 = 1 := by rw [ht₁, AlgHom.toLinearMap_apply, map_one]
   have h2 : C x₀ 1 = C 1 x₀ := by
@@ -147,21 +152,21 @@ section ModuleFacts
 variable {𝒪 : Type*} {T : Type*} [CommRing 𝒪] [CommRing T] [Algebra 𝒪 T] (πT : T →ₐ[𝒪] 𝒪)
   {M : Type*} [AddCommGroup M] [Module T M]
 
-private theorem x₀_smul_mem {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT).annihilator) (m : M) :
-    x₀ • m ∈ Submodule.torsionBySet T M ↑(RingHom.ker πT) := by
+private theorem x₀_smul_mem {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT.toRingHom).annihilator) (m : M) :
+    x₀ • m ∈ Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom) := by
   rw [Submodule.mem_torsionBySet_iff]
   rintro ⟨a, ha⟩
   change a • x₀ • m = 0
   rw [smul_smul, mul_comm, mul_eq_zero_of_mem_annihilator πT hx₀ ha, zero_smul]
 
-private theorem x₀_smul_smul_eq_zero {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT).annihilator) {a : T}
-    (ha : a ∈ RingHom.ker πT) (m : M) : x₀ • a • m = 0 := by
+private theorem x₀_smul_smul_eq_zero {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT.toRingHom).annihilator) {a : T}
+    (ha : a ∈ RingHom.ker πT.toRingHom) (m : M) : x₀ • a • m = 0 := by
   rw [smul_smul, mul_eq_zero_of_mem_annihilator πT hx₀ ha, zero_smul]
 
 variable [Module 𝒪 M] [IsScalarTower 𝒪 T M]
 
 private theorem x₀_smul_eq {e₀ : 𝒪} {x₀ : T} (hπx₀ : πT x₀ = e₀) {n : M}
-    (hn : n ∈ Submodule.torsionBySet T M ↑(RingHom.ker πT)) : x₀ • n = e₀ • n := by
+    (hn : n ∈ Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom)) : x₀ • n = e₀ • n := by
   rw [Submodule.mem_torsionBySet_iff] at hn
   have h : (x₀ - algebraMap 𝒪 T (πT x₀)) • n = 0 := hn ⟨_, sub_algebraMap_mem_ker πT x₀⟩
   rw [hπx₀, sub_smul, sub_eq_zero, algebraMap_smul] at h
@@ -170,7 +175,7 @@ private theorem x₀_smul_eq {e₀ : 𝒪} {x₀ : T} (hπx₀ : πT x₀ = e₀
 private theorem pairing_eq_zero [IsDomain 𝒪] (B : M →ₗ[𝒪] M →ₗ[𝒪] 𝒪)
     (hB : ∀ (t : T) (m n : M), B (t • m) n = B m (t • n))
     {e₀ : 𝒪} (he₀ : e₀ ≠ 0) {x₀ : T} (hπx₀ : πT x₀ = e₀)
-    {n : M} (hn : n ∈ Submodule.torsionBySet T M ↑(RingHom.ker πT)) {m : M} (hm : x₀ • m = 0) :
+    {n : M} (hn : n ∈ Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom)) {m : M} (hm : x₀ • m = 0) :
     B n m = 0 := by
   have h : e₀ * B n m = 0 := by
     rw [← smul_eq_mul, ← LinearMap.smul_apply, ← LinearMap.map_smul, ← x₀_smul_eq πT hπx₀ hn,
@@ -185,7 +190,7 @@ variable {𝒪 : Type*} {T : Type*} [CommRing 𝒪] [CommRing T] [Algebra 𝒪 T
   {M : Type*} [AddCommGroup M] [Module T M] [Module 𝒪 M] [IsScalarTower 𝒪 T M]
 
 local notation "P℘" =>
-  Submodule.restrictScalars 𝒪 (Submodule.torsionBySet T M (RingHom.ker πT : Set T))
+  Submodule.restrictScalars 𝒪 (Submodule.torsionBySet T M (RingHom.ker πT.toRingHom : Set T))
 
 private theorem core [IsDomain 𝒪] [IsPrincipalIdealRing 𝒪] [IsLocalRing T] [Module.Finite 𝒪 T]
     [Module.Free 𝒪 T] [Module.Finite 𝒪 M] [Module.Free 𝒪 M]
@@ -194,8 +199,8 @@ private theorem core [IsDomain 𝒪] [IsPrincipalIdealRing 𝒪] [IsLocalRing T]
     (B : M →ₗ[𝒪] M →ₗ[𝒪] 𝒪) (hB : ∀ (t : T) (m n : M), B (t • m) n = B m (t • n))
     (hBb : Function.Bijective B)
     {e₀ : 𝒪} (he₀ : e₀ ≠ 0)
-    (hη : (RingHom.ker πT).annihilator.map πT = Ideal.span ({e₀} : Set 𝒪))
-    {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT).annihilator) (hπx₀ : πT x₀ = e₀)
+    (hη : (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom = Ideal.span ({e₀} : Set 𝒪))
+    {x₀ : T} (hx₀ : x₀ ∈ (RingHom.ker πT.toRingHom).annihilator) (hπx₀ : πT x₀ = e₀)
     {d : ℕ} (m : Fin d → M)
     (bP : Basis (Fin d) 𝒪 P℘)
     (hbP : ∀ j, (bP j : M) = x₀ • m j)
@@ -302,14 +307,23 @@ private theorem core [IsDomain 𝒪] [IsPrincipalIdealRing 𝒪] [IsLocalRing T]
       change B (a • n) m' = 0
       have hμa : μ' (a • m') = 0 := Subtype.ext (x₀_smul_smul_eq_zero πT hx₀ ha m')
       rw [hB, hn, hF]
-      simp [hμa]
+      simp only [hμa, map_zero, Pi.zero_apply, zero_smul, zero_mul, Finset.sum_const_zero]
     refine ⟨⟨n, hnP⟩, ?_⟩
     funext i
     rw [hΦ]
     change B n (m i) = c i
     have hμi : μ' (m i) = bP i := Subtype.ext (by rw [hμ', hbP])
     rw [hn, hF, hμi]
-    simp [Basis.equivFun_self, Finset.sum_ite_eq]
+    change (∑ j, bP.equivFun (bP i) j • c j) = c i
+    calc
+      (∑ j, bP.equivFun (bP i) j • c j) = ∑ j, if j = i then c j else 0 := by
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [Basis.equivFun_self bP i j]
+        by_cases h : j = i
+        · subst j
+          simp
+        · rw [if_neg (Ne.symm h), if_neg h, zero_smul]
+      _ = c i := Fintype.sum_ite_eq' i c
   let ΦE : P℘ ≃ₗ[𝒪] (Fin d → 𝒪) := LinearEquiv.ofBijective Φ ⟨hΦinj, hΦsurj⟩
   have hΓunit : IsUnit (LinearMap.toMatrix bP (Pi.basisFun 𝒪 (Fin d))
       (ΦE : P℘ →ₗ[𝒪] (Fin d → 𝒪))).det :=
@@ -396,7 +410,7 @@ and has the rank forced by `rank M = rank M[ker πT] * rank T`. -/
 public theorem Module.free_of_torsionBySet_eq_annihilator_smul
     {𝒪 : Type*} {T : Type*} [CommRing 𝒪] [IsDomain 𝒪] [IsPrincipalIdealRing 𝒪]
     [CommRing T] [IsLocalRing T] [Algebra 𝒪 T] [Module.Finite 𝒪 T] [Module.Free 𝒪 T]
-    (πT : T →ₐ[𝒪] 𝒪) (hη : (RingHom.ker πT).annihilator.map πT ≠ ⊥)
+    (πT : T →ₐ[𝒪] 𝒪) (hη : (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom ≠ ⊥)
     (C : T →ₗ[𝒪] T →ₗ[𝒪] 𝒪) (hC : ∀ s t u : T, C (s * t) u = C t (s * u))
     (hCb : Function.Bijective C)
     (M : Type*) [AddCommGroup M] [Module T M] [Module 𝒪 M] [IsScalarTower 𝒪 T M]
@@ -404,39 +418,39 @@ public theorem Module.free_of_torsionBySet_eq_annihilator_smul
     (B : M →ₗ[𝒪] M →ₗ[𝒪] 𝒪) (hB : ∀ (t : T) (m n : M), B (t • m) n = B m (t • n))
     (hBb : Function.Bijective B)
     (hrank : Module.finrank 𝒪 M =
-      Module.finrank 𝒪 (Submodule.torsionBySet T M ↑(RingHom.ker πT)) * Module.finrank 𝒪 T)
-    (hsat : Submodule.torsionBySet T M ↑(RingHom.ker πT) = (RingHom.ker πT).annihilator • ⊤) :
+      Module.finrank 𝒪 (Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom)) * Module.finrank 𝒪 T)
+    (hsat : Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom) = (RingHom.ker πT.toRingHom).annihilator • ⊤) :
     Module.Free T M := by
   classical
   obtain ⟨e₀, he⟩ :=
-    (IsPrincipalIdealRing.principal ((RingHom.ker πT).annihilator.map πT)).principal
-  have he' : (RingHom.ker πT).annihilator.map πT = Ideal.span ({e₀} : Set 𝒪) := he
+    (IsPrincipalIdealRing.principal ((RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom)).principal
+  have he' : (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom = Ideal.span ({e₀} : Set 𝒪) := he
   have he₀ : e₀ ≠ 0 := by
     rintro rfl
     apply hη
     rw [he', Ideal.span_singleton_eq_bot]
-  obtain ⟨x₀, hx₀, hπx₀⟩ : ∃ x₀, x₀ ∈ (RingHom.ker πT).annihilator ∧ πT x₀ = e₀ := by
-    have : e₀ ∈ ((RingHom.ker πT).annihilator).map πT := by
+  obtain ⟨x₀, hx₀, hπx₀⟩ : ∃ x₀, x₀ ∈ (RingHom.ker πT.toRingHom).annihilator ∧ πT x₀ = e₀ := by
+    have : e₀ ∈ ((RingHom.ker πT.toRingHom).annihilator).map πT.toRingHom := by
       rw [he']
       exact Ideal.mem_span_singleton_self e₀
-    exact (Ideal.mem_map_iff_of_surjective πT
+    exact (Ideal.mem_map_iff_of_surjective πT.toRingHom
       (Module.FreeOfBalancedPairing.πT_surjective πT)).mp this
-  have hIspan : (RingHom.ker πT).annihilator = Ideal.span ({x₀} : Set T) := by
+  have hIspan : (RingHom.ker πT.toRingHom).annihilator = Ideal.span ({x₀} : Set T) := by
     refine le_antisymm (fun i hi => ?_) ((Ideal.span_singleton_le_iff_mem _).mpr hx₀)
     obtain ⟨c, rfl⟩ :=
       Module.FreeOfBalancedPairing.exists_eq_smul_of_mem_annihilator πT he₀ he' hx₀ hπx₀ hi
     exact Submodule.smul_of_tower_mem _ c (Ideal.subset_span rfl)
-  have hPx : ∀ p : M, p ∈ Submodule.torsionBySet T M ↑(RingHom.ker πT) →
+  have hPx : ∀ p : M, p ∈ Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom) →
       ∃ m' : M, x₀ • m' = p := by
     intro p hp
     rw [hsat, hIspan, Submodule.ideal_span_singleton_smul,
       Submodule.mem_smul_pointwise_iff_exists] at hp
     obtain ⟨m', -, rfl⟩ := hp
     exact ⟨m', rfl⟩
-  let P : Submodule 𝒪 M := (Submodule.torsionBySet T M ↑(RingHom.ker πT)).restrictScalars 𝒪
+  let P : Submodule 𝒪 M := (Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom)).restrictScalars 𝒪
   let bP := Module.finBasis 𝒪 P
   choose mf hmf using fun j => hPx (bP j) (bP j).2
-  let eqv : (Submodule.torsionBySet T M ↑(RingHom.ker πT)) ≃ₗ[𝒪] P :=
+  let eqv : (Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom)) ≃ₗ[𝒪] P :=
     { toFun := fun p => ⟨p.1, p.2⟩
       invFun := fun p => ⟨p.1, p.2⟩
       map_add' := fun _ _ => rfl

@@ -135,10 +135,11 @@ theorem mem_of_pumping_language_le {l : Language Symbol} {x y z : List Symbol}
     (h : {x} * ({y} : Language Symbol)∗ * {z} ≤ l) (i : ℕ) : pump x y z i ∈ l := by
   apply h
   apply Language.append_mem_mul
-  · apply Language.append_mem_mul (by simp)
+  · apply Language.append_mem_mul (Set.mem_singleton _)
     apply Language.join_mem_kstar
-    simp
-  · simp
+    intro v hv
+    exact Set.mem_singleton_iff.mpr (List.eq_of_mem_replicate hv)
+  · exact Set.mem_singleton _
 
 /-- Every regular language has a pumping length. -/
 theorem IsRegular.exists_isPumpingLength {l : Language Symbol} (hl : l.IsRegular) :

@@ -94,7 +94,7 @@ $k^\tau$, whose components are the variables $X_t$ for $t \in \tau$, with $F$ gi
 $\mathrm{id} \circ F = F$. -/
 lemma id_comp (F : RegularFunction k σ τ) : (id k τ).comp F = F := by
   funext j
-  simp
+  simp only [comp_apply, id_apply, MvPolynomial.bind₁, MvPolynomial.aeval_X]
 
 /-- **The identity is a right unit for composition.** For every regular function $F$ from
 $k^\sigma$ to $k^\tau$, composing $F$ with the identity regular function on $k^\sigma$, whose

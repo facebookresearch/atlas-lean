@@ -168,7 +168,7 @@ lemma bond_pow_eq_prod_filter (s : ConfigSpace V) (e : Sym2 V)
     (he : e ∈ G.edgeFinset) (k : ℕ) :
     (bond s e) ^ k = ∏ v ∈ univ.filter (fun v => v ∈ e), (spin s v) ^ k := by
   induction e with
-  | h x y =>
+  | mk x y =>
     have hadj : G.Adj x y := by
       rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he; exact he
     have hxy : x ≠ y := G.ne_of_adj hadj

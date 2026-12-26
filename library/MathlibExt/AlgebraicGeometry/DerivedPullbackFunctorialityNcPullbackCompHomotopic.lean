@@ -128,7 +128,7 @@ private def cokerDiagram {k : Type u} [CommRing k] {Q : AlgebraReplacementFuncto
   map {j j'} g := cokernel.map _ _
     ((reindex f ⋙ ncDiagram D p NC Y).map g)
     ((reindex f ⋙ GY.closed.diagram).map g)
-    (((Functor.whiskerLeft (reindex f) GY.closed.map).naturality g).symm)
+    ((Functor.whiskerLeft (reindex f) GY.closed.map).naturality g)
   map_id j := by
     simp only [CategoryTheory.Functor.map_id, cokernel.map_id]
   map_comp {j₁ j₂ j₃} g h := by

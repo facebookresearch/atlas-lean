@@ -452,7 +452,7 @@ theorem lyapunov_solution_eq_neg_integral [DecidableEq ι] {L : Matrix ι ι ℝ
       have h1 := LinearMap.finrank_range_add_finrank_ker L.mulVecLin
       have h2 := LinearMap.finrank_range_add_finrank_ker Lᵀ.mulVecLin
       have hr := Matrix.rank_transpose L
-      simp only [Matrix.rank] at hr
+      rw [Matrix.finrank_range_mulVecLin] at h1 h2
       omega
     have hone : (⟨1, LinearMap.mem_ker.2 hL.mulVec_one⟩ : LinearMap.ker Lᵀ.mulVecLin) ≠ 0 := by
       intro h

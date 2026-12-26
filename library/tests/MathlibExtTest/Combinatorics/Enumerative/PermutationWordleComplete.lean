@@ -32,8 +32,8 @@ private theorem isInductive_cyclicShiftLeft_four :
   · rw [cyclicShiftLeftStrategy_self]
     exact isInductive_cyclicShift_four.2.1.inv
   · rw [cyclicShiftLeftStrategy_self]
-    change (finRotate 4)⁻¹.support = Finset.univ
-    rw [Equiv.Perm.support_inv]
+    change (finRotate 4)⁻¹.supportFinset = Finset.univ
+    rw [Equiv.Perm.supportFinset_inv]
     exact isInductive_cyclicShift_four.2.2
 
 private theorem finRotate_four_ne_symm : finRotate 4 ≠ (finRotate 4).symm := by

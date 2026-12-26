@@ -102,9 +102,10 @@ theorem uniformFiber (n : ℕ) (d : ℝ) (pd : 0 < d) (f : BoolCube n → ℝ) :
       refine ⟨T,⟨away,size,eq⟩,?_⟩
       rintro U ⟨no,_,fit⟩; ext S; by_cases e : S=∅
       · subst S; simp [away,no]
-      · have cf : c S = if S∈U then -d else 0 := by
+      · have hSn : S.Nonempty := Finset.ne_empty_iff_nonempty.mp e
+        have cf : c S = if S∈U then -d else 0 := by
           dsimp only [c]; rw [fit,transform]; split_ifs <;> grind
-        by_cases mem : S∈U <;> simp [T,e,cf,mem,pd.ne']
+        by_cases mem : S∈U <;> simp [T,hSn,cf,mem,pd.ne']
     · rintro ⟨T,⟨no,sz,rfl⟩,_⟩
       refine ⟨fun x ↦ ?_,by rw [transform]; simp [no],?_⟩
       · dsimp [candidate]; linarith only [mul_le_mul_of_nonneg_left (bound T x) pd.le,sz]

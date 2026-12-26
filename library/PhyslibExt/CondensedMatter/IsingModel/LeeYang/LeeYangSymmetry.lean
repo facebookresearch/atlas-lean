@@ -102,7 +102,7 @@ omit [Fintype V] [DecidableEq V] in
 lemma bond_leeYangFlip (s : ConfigSpace V) (e : Sym2 V) :
     bond (leeYangFlip s) e = bond s e := by
   induction e with
-  | h a b =>
+  | mk a b =>
       simp only [bond_mk]
       unfold spin leeYangFlip
       cases s a <;> cases s b <;> simp

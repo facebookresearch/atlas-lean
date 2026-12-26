@@ -112,7 +112,7 @@ lemma ghc_ghs_of_ursell_nonpos (β h : ℝ) (o : V)
     GHSThreePointSym G β h o := by
   intro e _
   induction e with
-  | h x y => exact (ghc_ursell_nonpos_iff_ghs G β h o x y).mp (h0 x y)
+  | mk x y => exact (ghc_ursell_nonpos_iff_ghs G β h o x y).mp (h0 x y)
 
 lemma ghc_ursell_nonpos_of_ghs (β h : ℝ) (o : V)
     (hghs : GHSThreePointSym G β h o) {x y : V} (he : s(x, y) ∈ G.edgeFinset) :
@@ -127,7 +127,7 @@ lemma ghc_ghsSym_iff_ursell_nonpos (β h : ℝ) (o : V) :
     exact ghc_ursell_nonpos_of_ghs G β h o hghs he
   · intro h0 e he
     induction e with
-    | h x y => exact (ghc_ursell_nonpos_iff_ghs G β h o x y).mp (h0 x y he)
+    | mk x y => exact (ghc_ursell_nonpos_iff_ghs G β h o x y).mp (h0 x y he)
 
 /-! ## C. The degenerate case -/
 

@@ -270,7 +270,7 @@ private theorem level_five_dissection :
   apply sub_eq_zero.mp
   apply PowerSeries.ext
   intro n
-  have hn := UpperHalfPlane.qExpansion_coeff_unique (0 : C(ℍ, ℂ)) one_pos ha hz n
+  have hn := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : C(ℍ, ℂ))) one_pos ha hz n
   have hn' : (D.coeff n : ℂ) = 0 := by simpa [qExpansion_zero] using hn
   simpa [D] using (Int.cast_eq_zero.mp hn')
 

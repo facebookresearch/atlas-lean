@@ -41,16 +41,16 @@ open scoped Simplicial
 universe u
 
 /-- Integral generators are the actual object vertices. -/
-abbrev ObjectCycles (C : StableInfinityCategory.{u}) := FreeAbelianGroup (C.toSSet _⦋0⦌)
+abbrev ObjectCycles (C : StableInfinityCategory.{u}) := FreeAddCommGroup (C.toSSet _⦋0⦌)
 
 /-- The source equivalence/cofiber relations, with every actual diagram retained. -/
 def GrothendieckRelation (C : StableInfinityCategory.{u}) (r : ObjectCycles C) : Prop :=
   (∃ e : C.toSSet _⦋1⦌, IsEquivalenceEdge C.toSSet e ∧
-    r = FreeAbelianGroup.of (C.toSSet.δ 1 e) - FreeAbelianGroup.of (C.toSSet.δ 0 e)) ∨
+    r = FreeAddCommGroup.of (C.toSSet.δ 1 e) - FreeAddCommGroup.of (C.toSSet.δ 0 e)) ∨
   ∃ d : indexNerve SquareCorner ⟶ C.toSSet, IsPushoutSquare d ∧
     IsZeroObject C.toSSet (cornerValue d .vertical) ∧
-    r = FreeAbelianGroup.of (cornerValue d .horizontal) -
-      FreeAbelianGroup.of (cornerValue d .origin) - FreeAbelianGroup.of (cornerValue d .final)
+    r = FreeAddCommGroup.of (cornerValue d .horizontal) -
+      FreeAddCommGroup.of (cornerValue d .origin) - FreeAddCommGroup.of (cornerValue d .final)
 
 /-- The actual relation subgroup, not an abstract degree-zero invariant. -/
 def relations (C : StableInfinityCategory.{u}) : AddSubgroup (ObjectCycles C) :=
@@ -61,11 +61,11 @@ abbrev GrothendieckGroup (C : StableInfinityCategory.{u}) := ObjectCycles C ⧸ 
 
 /-- Its actual object class in the native quotient. -/
 def objectClass (C : StableInfinityCategory.{u}) (x : C.toSSet _⦋0⦌) : GrothendieckGroup C :=
-  QuotientAddGroup.mk (FreeAbelianGroup.of x)
+  QuotientAddGroup.mk (FreeAddCommGroup.of x)
 
 /-- Exact functors map the original integral object generators. -/
 def objectCycleMap {C D : StableInfinityCategory.{u}} (f : ExactFunctor C D) :
-    ObjectCycles C →+ ObjectCycles D := FreeAbelianGroup.map (f.map.app (op ⦋0⦌))
+    ObjectCycles C →+ ObjectCycles D := FreeAddCommGroup.map (f.map.app (op ⦋0⦌))
 
 /-- The original equivalence/cofiber relations are preserved by that same exact functor. -/
 theorem objectCycleMap_relation {C D : StableInfinityCategory.{u}} (f : ExactFunctor C D)

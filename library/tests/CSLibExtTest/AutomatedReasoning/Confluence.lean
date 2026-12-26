@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.AutomatedReasoning.Confluence
+import Mathlib.Order.WellFounded
 
 /-!
 # Tests for the confluence notions of a relation

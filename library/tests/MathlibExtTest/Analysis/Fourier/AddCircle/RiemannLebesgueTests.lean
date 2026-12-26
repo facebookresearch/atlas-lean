@@ -62,15 +62,15 @@ example : Tendsto (fun n : ℤ =>
   tendsto_fourierCoeffOn_cofinite (by norm_num) intervalIntegrable_const
 
 /-- The coefficient bound is tight for the constant function `1` at `n = 0`. -/
-example : ‖fourierCoeff (fun _ : AddCircle T => (1 : ℂ)) (0 : ℤ)‖ =
+example : ‖AddCircle.fourierCoeff (fun _ : AddCircle T => (1 : ℂ)) (0 : ℤ)‖ =
     ∫ _ : AddCircle T, ‖(1 : ℂ)‖ ∂(AddCircle.haarAddCircle (T := T)) := by
-  have hcoeff : fourierCoeff (fun _ : AddCircle T => (1 : ℂ)) (0 : ℤ) = 1 := by
+  have hcoeff : AddCircle.fourierCoeff (fun _ : AddCircle T => (1 : ℂ)) (0 : ℤ) = 1 := by
     have h1 : (fun _ : AddCircle T => (1 : ℂ)) =
-        (fourier 0 : AddCircle T → ℂ) := by
+        (AddCircle.fourier 0 : AddCircle T → ℂ) := by
       funext x
-      simp
+      exact (AddCircle.fourier_zero (x := x)).symm
     rw [h1]
-    exact congr_fun (fourierCoeff_fourier 0) 0
+    exact congr_fun (AddCircle.fourierCoeff_fourier 0) 0
   rw [hcoeff, norm_one]
   simp
 

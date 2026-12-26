@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.SmoothNumbers
 public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 import Mathlib.Data.Nat.Log
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-!
 # Binomial bounds for the number of smooth integers

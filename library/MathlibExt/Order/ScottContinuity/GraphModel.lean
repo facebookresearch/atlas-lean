@@ -120,7 +120,7 @@ private theorem sSup_finite_subsets (x : Set ℕ) :
 is determined by its values on finite sets: `m ∈ f x` iff `m ∈ f e` for some finite `e ⊆ x`
 (D. Scott, *Data types as lattices*, SIAM J. Comput. 5 (1976), Theorem 1.1, the forward
 direction of the stated equivalence). -/
-theorem mem_iff_exists_finset_of_scottContinuous {f : Set ℕ → Set ℕ} (hf : ScottContinuous f)
+theorem mem_iff_exists_finset_of_scottContinuous {f : Set ℕ → Set ℕ} (hf : UpperScottContinuous f)
     {x : Set ℕ} {m : ℕ} : m ∈ f x ↔ ∃ e : Finset ℕ, (e : Set ℕ) ⊆ x ∧ m ∈ f e := by
   constructor
   · intro hm
@@ -136,8 +136,8 @@ theorem mem_iff_exists_finset_of_scottContinuous {f : Set ℕ → Set ℕ} (hf :
 /-- **Application in `P(ω)` is Scott-continuous in its argument.** For every `u`, the map
 `x ↦ app u x` preserves directed unions (D. Scott, *Data types as lattices*, SIAM J. Comput. 5
 (1976), §1: "every set of integers determines a continuous function", before Theorem 1.2). -/
-theorem scottContinuous_app_right (u : Set ℕ) : ScottContinuous (app u) := by
-  refine ScottContinuous.of_map_sSup fun d hne hd => ?_
+theorem scottContinuous_app_right (u : Set ℕ) : UpperScottContinuous (app u) := by
+  refine UpperScottContinuous.of_map_sSup fun d hne hd => ?_
   ext m
   simp only [mem_app, sSup_eq_sUnion, mem_sUnion, mem_image]
   constructor
@@ -153,8 +153,8 @@ theorem scottContinuous_app_right (u : Set ℕ) : ScottContinuous (app u) := by
 
 /-- **Application in `P(ω)` is Scott-continuous in the function.** For every `x`, the map
 `u ↦ app u x` preserves (all, in particular directed) unions. -/
-theorem scottContinuous_app_left (x : Set ℕ) : ScottContinuous (fun u => app u x) := by
-  refine ScottContinuous.of_map_sSup fun d _ _ => ?_
+theorem scottContinuous_app_left (x : Set ℕ) : UpperScottContinuous (fun u => app u x) := by
+  refine UpperScottContinuous.of_map_sSup fun d _ _ => ?_
   ext m
   simp only [mem_app, sSup_eq_sUnion, mem_sUnion, mem_image]
   constructor
@@ -167,8 +167,8 @@ theorem scottContinuous_app_left (x : Set ℕ) : ScottContinuous (fun u => app u
 `P(ω) × P(ω)` preserves directed suprema; continuity in each variable separately suffices
 (D. Scott, *Continuous Lattices*, Oxford PRG-7 (1971), Proposition 2.6; *Data types as
 lattices*, SIAM J. Comput. 5 (1976), §1). -/
-theorem scottContinuous_app : ScottContinuous (fun p : Set ℕ × Set ℕ => app p.1 p.2) :=
-  ScottContinuous.fromProd (fun u => scottContinuous_app_right u)
+theorem scottContinuous_app : UpperScottContinuous (fun p : Set ℕ × Set ℕ => app p.1 p.2) :=
+  UpperScottContinuous.fromProd (fun u => scottContinuous_app_right u)
     (fun x => scottContinuous_app_left x)
 
 /-- **The graph of a pointwise union.** Taking graphs commutes with arbitrary pointwise
@@ -184,7 +184,7 @@ theorem graph_mono {f g : Set ℕ → Set ℕ} (h : f ≤ g) : graph f ⊆ graph
 from its graph: `app (graph f) = f` (D. Scott, *Data types as lattices*, SIAM J. Comput. 5
 (1976), Theorem 1.2 (i)). Read with `app` as application and `graph` as λ-abstraction, this is
 the β-rule of the graph model. -/
-theorem app_graph {f : Set ℕ → Set ℕ} (hf : ScottContinuous f) : app (graph f) = f := by
+theorem app_graph {f : Set ℕ → Set ℕ} (hf : UpperScottContinuous f) : app (graph f) = f := by
   funext x
   ext m
   rw [mem_app, mem_iff_exists_finset_of_scottContinuous hf]
@@ -234,7 +234,7 @@ theorem exists_graph_app_ne : ∃ u : Set ℕ, graph (app u) ≠ u := by
   have : n₁ = n₀ := (Nat.pair_eq_pair.1 hmem).1
   subst this
   rw [hn₀] at hn₁
-  simp at hn₁
+  exact Finset.empty_ne_singleton 0 (Finset.coe_injective hn₁)
 
 section Algebraic
 
@@ -274,8 +274,8 @@ section Recursion
 
 /-- **Self-application is Scott-continuous.** For every `u ⊆ ℕ`, the map
 `x ↦ app u (app x x)`, the function denoted by `λx. u (x x)`, is Scott-continuous. -/
-theorem scottContinuous_app_diag (u : Set ℕ) : ScottContinuous fun x => app u (app x x) :=
-  ((ScottContinuous.id.prodMk ScottContinuous.id).comp scottContinuous_app).comp
+theorem scottContinuous_app_diag (u : Set ℕ) : UpperScottContinuous fun x => app u (app x x) :=
+  ((UpperScottContinuous.id.prodMk UpperScottContinuous.id).comp scottContinuous_app).comp
     (scottContinuous_app_right u)
 
 /-- **Scott's first recursion theorem in `P(ω)`.** For every `u ⊆ ℕ`, let

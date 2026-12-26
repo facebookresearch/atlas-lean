@@ -32,7 +32,7 @@ norm-continuous path of projections are Murray--von Neumann equivalent.
 @[expose] public section
 
 open Set
-open scoped CStarAlgebra
+open scoped CStarAlgebra ComplexOrder
 
 namespace StarProjection
 

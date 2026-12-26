@@ -32,30 +32,30 @@ size `p`, and every other cycle factor has support size not divisible by `p`. -/
 theorem exists_mem_cycleFactorsFinset_card_eq_prime_of_isCycle_pow {α : Type*} [DecidableEq α]
     [Fintype α]
     (σ : Equiv.Perm α) (p : ℕ) (hp : Nat.Prime p)
-    (m : ℕ) (hm : (σ ^ m).IsCycle) (hcard : (σ ^ m).support.card = p) :
-    ∃ c ∈ σ.cycleFactorsFinset, c.support.card = p ∧
-      ∀ d ∈ σ.cycleFactorsFinset, d ≠ c → ¬(p ∣ d.support.card) := by
-  have hsupp_ne : (σ ^ m).support.Nonempty := by
+    (m : ℕ) (hm : (σ ^ m).IsCycle) (hcard : (σ ^ m).supportFinset.card = p) :
+    ∃ c ∈ σ.cycleFactorsFinset, c.supportFinset.card = p ∧
+      ∀ d ∈ σ.cycleFactorsFinset, d ≠ c → ¬(p ∣ d.supportFinset.card) := by
+  have hsupp_ne : (σ ^ m).supportFinset.Nonempty := by
     rw [Finset.nonempty_iff_ne_empty, ne_eq, support_eq_empty_iff]
     exact hm.ne_one
   obtain ⟨x, hx_sm⟩ := hsupp_ne
-  have hx_σ : x ∈ σ.support := support_pow_le σ m hx_sm
+  have hx_σ : x ∈ σ.supportFinset := support_pow_le σ m hx_sm
   set c := σ.cycleOf x with hc_def
   have hc_mem : c ∈ σ.cycleFactorsFinset :=
     cycleOf_mem_cycleFactorsFinset_iff.mpr hx_σ
   have hc_cycle : c.IsCycle := (mem_cycleFactorsFinset_iff.mp hc_mem).1
-  have hsupp_le : (σ ^ m).support ≤ c.support := by
+  have hsupp_le : (σ ^ m).supportFinset ≤ c.supportFinset := by
     intro y hy
     have hsame : σ.SameCycle x y := by
-      have hsc := hm.sameCycle (mem_support.mp hx_sm) (mem_support.mp hy)
+      have hsc := hm.sameCycle (mem_supportFinset_iff.mp hx_sm) (mem_supportFinset_iff.mp hy)
       exact hsc.of_pow
-    rw [hc_def, mem_support_cycleOf_iff]
+    rw [hc_def, mem_supportFinset_cycleOf_iff]
     exact ⟨hsame, hx_σ⟩
   have hcm_eq : c ^ m = σ ^ m := by
     ext y
-    by_cases hy : y ∈ c.support
+    by_cases hy : y ∈ c.supportFinset
     · have hsame : σ.SameCycle x y := by
-        rw [hc_def, mem_support_cycleOf_iff] at hy
+        rw [hc_def, mem_supportFinset_cycleOf_iff] at hy
         exact hy.1
       have heq_cycleOf : σ.cycleOf y = c := by
         rw [hc_def]
@@ -63,13 +63,13 @@ theorem exists_mem_cycleFactorsFinset_card_eq_prime_of_isCycle_pow {α : Type*} 
       change (c ^ m) y = (σ ^ m) y
       rw [← heq_cycleOf]
       exact (cycleOf_pow_apply_self σ y m)
-    · have hy_not_sm : y ∉ (σ ^ m).support := fun h => hy (hsupp_le h)
+    · have hy_not_sm : y ∉ (σ ^ m).supportFinset := fun h => hy (hsupp_le h)
       rw [show (σ ^ m) y = y from notMem_support.mp hy_not_sm]
       exact pow_apply_eq_self_of_apply_eq_self (notMem_support.mp hy) m
   have hcop : m.Coprime (orderOf c) := hc_cycle.pow_iff.mp (hcm_eq ▸ hm)
-  have hc_card : c.support.card = p := by
-    have h : (c ^ m).support.card = p := hcm_eq ▸ hcard
-    rwa [show (c ^ m).support = c.support from
+  have hc_card : c.supportFinset.card = p := by
+    have h : (c ^ m).supportFinset.card = p := hcm_eq ▸ hcard
+    rwa [show (c ^ m).supportFinset = c.supportFinset from
       support_pow_coprime hcop] at h
   refine ⟨c, hc_mem, hc_card, ?_⟩
   intro e he hne
@@ -80,17 +80,17 @@ theorem exists_mem_cycleFactorsFinset_card_eq_prime_of_isCycle_pow {α : Type*} 
   have hem_eq_one : e ^ m = 1 := by
     ext a
     simp only [one_apply]
-    by_cases ha : a ∈ e.support
-    · have ha_c : a ∉ c.support := by
+    by_cases ha : a ∈ e.supportFinset
+    · have ha_c : a ∉ c.supportFinset := by
         intro hac
         exact absurd ha (Finset.disjoint_left.mp he_disj.disjoint_support hac)
-      have ha_sm : a ∉ (σ ^ m).support := fun h => ha_c (hsupp_le h)
+      have ha_sm : a ∉ (σ ^ m).supportFinset := fun h => ha_c (hsupp_le h)
       have hae : σ.cycleOf a = e := (cycle_is_cycleOf ha he).symm
       calc (e ^ m) a = (σ.cycleOf a ^ m) a := by rw [hae]
         _ = (σ ^ m) a := cycleOf_pow_apply_self σ a m
         _ = a := notMem_support.mp ha_sm
     · exact pow_apply_eq_self_of_apply_eq_self (notMem_support.mp ha) m
-  have hcard_dvd : e.support.card ∣ m := by
+  have hcard_dvd : e.supportFinset.card ∣ m := by
     have := orderOf_dvd_of_pow_eq_one hem_eq_one
     rwa [he_cycle.orderOf] at this
   have hcop_p : Nat.Coprime m p := by rwa [hc_cycle.orderOf, hc_card] at hcop

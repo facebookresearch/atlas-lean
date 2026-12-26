@@ -1024,7 +1024,7 @@ private theorem quantitative_fixation (hG : G.Connected) {r M d : ℝ} (hr : 1 <
         have hcoeff : β * (l ^ (4 * k) / (1 - β)) ≤ (r - 1) * Real.exp (4 * M) := by
           rw [hF, show β * (M ^ 4 / (1 - β)) = β / (1 - β) * M ^ 4 by ring]
           have he : Real.exp (4 * M) = (Real.exp M) ^ 4 := by
-            exact_mod_cast Real.exp_nat_mul M 4
+            simpa only [Nat.cast_ofNat] using Real.exp_natCast_mul 4 M
           rw [he]
           exact mul_le_mul hratio (pow_le_pow_left₀ (by linarith) hMe _) (by positivity)
             (sub_nonneg.mpr hr.le)

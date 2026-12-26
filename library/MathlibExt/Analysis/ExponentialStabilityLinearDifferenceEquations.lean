@@ -159,13 +159,12 @@ private theorem prescribed_bound {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
     let : Nonempty n := hn
     let B := A.map (RCLike.map 𝕜 ℂ)
     have hρ : spectralRadius ℂ B < ENNReal.ofReal r := by
-      have h := spectrum.spectralRadius_lt_of_forall_lt B (r := ⟨r, hr.le⟩) (by
-        intro μ hμ
-        have hμ' : Module.End.HasEigenvalue B.toLin' μ :=
-          Module.End.HasEigenvalue.of_mem_spectrum (by simpa using hμ)
-        exact_mod_cast he μ hμ')
-      convert h using 1
-      exact ENNReal.ofReal_eq_coe_nnreal hr.le
+      refine spectrum.spectralRadius_lt_of_forall_lt_of_nonempty (r := ENNReal.ofReal r)
+        (spectrum.nonempty B) (fun μ hμ => ?_)
+      have hμ' : Module.End.HasEigenvalue B.toLin' μ :=
+        Module.End.HasEigenvalue.of_mem_spectrum (by simpa using hμ)
+      rw [← ofReal_norm]
+      exact (ENNReal.ofReal_lt_ofReal_iff hr).2 (he μ hμ')
     obtain ⟨M, hM, hbound⟩ := geometric_bound B r hr hρ
     obtain ⟨C, hC, hcomp⟩ := seminorm_upper (p.comp (retractMatrices 𝕜 n))
     refine ⟨C * M, mul_pos hC hM, fun k => ?_⟩

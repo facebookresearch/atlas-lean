@@ -444,7 +444,7 @@ private lemma boxEdge_has_active_rep
     (d n : Nat) (e : Sym2 (Site d)) (he : e ∈ boxEdges d n) :
     exists eN : (boxGraph d n).edgeSet, boxActiveEdge d n eN = e := by
   induction e with
-  | h x y =>
+  | mk x y =>
       obtain ⟨hx, hy, hxy⟩ := (mem_boxEdges_iff.mp he)
       let xb : boxVerts d n := ⟨x, hx⟩
       let yb : boxVerts d n := ⟨y, hy⟩

@@ -42,6 +42,7 @@ public import Mathlib.RingTheory.Jacobson.Ring
 public import Mathlib.RingTheory.LocalRing.ResidueField.Instances
 public import Mathlib.RingTheory.Unramified.LocalRing
 public import Mathlib.RingTheory.Unramified.LocalStructure
+import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
 
 @[expose] public section
 

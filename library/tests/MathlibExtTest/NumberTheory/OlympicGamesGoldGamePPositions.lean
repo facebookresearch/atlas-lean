@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.OlympicGamesGoldGamePPositions
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Tests for the gold game

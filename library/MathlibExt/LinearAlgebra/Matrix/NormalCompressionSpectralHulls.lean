@@ -64,7 +64,7 @@ private lemma supported_fixed {n : ℕ} (P : Sq n) (hPP : P * P = P)
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
   have hdim : Module.finrank ℂ ((Tᶜ : Finset (Fin n)) → ℂ) < Module.finrank ℂ R := by
-    simpa only [Module.finrank_fintype_fun_eq_card, Fintype.card_coe, R, Matrix.rank] using hc
+    simpa only [Module.finrank_fintype_fun_eq_card, Fintype.card_coe, R, Matrix.finrank_range_mulVecLin] using hc
   obtain ⟨x, hx, hne⟩ := (LinearMap.ker f).ne_bot_iff.mp
     (LinearMap.ker_ne_bot_of_finrank_lt hdim)
   refine ⟨x.val, fun h ↦ hne (Subtype.ext h), ?_, ?_⟩

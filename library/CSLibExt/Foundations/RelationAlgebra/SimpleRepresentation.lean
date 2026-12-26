@@ -64,7 +64,7 @@ variable {A : Type u} [RelationAlgebra A]
 private theorem inf_mul_eq_bot_of_cycle (x y z : A) (h : z ⊓ (star y * x) = ⊥) :
     x ⊓ (y * z) = ⊥ := by
   apply eq_bot_mono ((inf_comm x (y * z)).le.trans (left_modular y z x))
-  rw [h, mul_bot]
+  rw [h, HasMulResidual.mul_bot]
 
 private theorem inf_mul_eq_bot_iff_cycle_right (x y z : A) :
     x ⊓ (y * z) = ⊥ ↔ z ⊓ (star y * x) = ⊥ := by
@@ -110,10 +110,10 @@ private theorem isSimple_of_sandwich [Nontrivial A]
       have hbot : f (a \ b) = ⊥ := by rw [map_sdiff' f, h, sdiff_self]
       apply hB
       have h' := congrArg f (hA (a \ b) hdiff)
-      simp only [map_mul, map_top, hbot, mul_bot] at h'
+      simp only [map_mul, map_top, hbot, HasMulResidual.mul_bot] at h'
       have hz : (⊥ : B) * ⊤ = ⊥ := by
         apply star_injective
-        rw [star_mul, star_bot, mul_bot]
+        rw [star_mul, star_bot, HasMulResidual.mul_bot]
       exact h'.symm.trans hz
     exact Or.inl fun _ _ h ↦ le_antisymm (hle h) (hle h.symm)
 

@@ -224,7 +224,8 @@ theorem discrete_reachability_and_null_controllability_of_field :
   refine ⟨?_, endpoint_sum A B, endpoint_matrix A B, reachable_from_zero A B, ?_, ?_, ?_, ?_,
     null_iff A B⟩
   · have h : Set.range (R 0).col = ∅ := Set.range_eq_empty _
-    simp [Matrix.rank_eq_finrank_span_cols, h]
+    rw [← Matrix.finrank_span_range_col, h, Submodule.span_empty, finrank_bot]
+    exact ⟨rfl, rfl⟩
   · intro N
     refine ⟨fun h => rank_of_range_eq_univ A B ?_, all_endpoints_of_rank A B⟩
     exact Set.range_eq_univ.mpr fun z => h 0 z

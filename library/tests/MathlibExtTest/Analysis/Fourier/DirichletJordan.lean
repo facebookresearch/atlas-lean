@@ -39,7 +39,7 @@ private noncomputable def squareWave (x : ℝ) : ℂ := step x • I
 
 example :
     Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ),
-      fourierCoeffOn Real.two_pi_pos squareWave n *
+      AddCircle.fourierCoeffOn Real.two_pi_pos squareWave n *
         exp (I * (n : ℂ) * ((π / 2 : ℝ) : ℂ))) atTop (𝓝 (I / 2)) := by
   have hp : Function.Periodic squareWave (2 * π) := by
     intro x

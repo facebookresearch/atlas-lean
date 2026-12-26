@@ -21,9 +21,9 @@ private theorem twoCyclePerm_iff_replicate {n : ℕ} (σ : Equiv.Perm (Fin (2 * 
   rw [isRCyclePerm_iff]
   constructor
   · rintro ⟨hfix, hlen⟩
-    have hs : σ.support = Finset.univ := by
+    have hs : σ.supportFinset = Finset.univ := by
       ext i
-      simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true]
+      simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
       intro hi
       exact (by decide : (2 : ℕ) ≠ 1) (hfix i hi)
     have hr : σ.cycleType = Multiset.replicate σ.cycleType.card 2 :=
@@ -35,12 +35,12 @@ private theorem twoCyclePerm_iff_replicate {n : ℕ} (σ : Equiv.Perm (Fin (2 * 
     have hc : σ.cycleType.card = n := by omega
     simpa only [hc] using hr
   · intro ht
-    have hs : σ.support = Finset.univ := by
+    have hs : σ.supportFinset = Finset.univ := by
       apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
       rw [← σ.sum_cycleType, ht]
       simp [Multiset.sum_replicate, Nat.mul_comm]
     refine ⟨fun i hi => ?_, fun k hk => ?_⟩
-    · exact False.elim ((Equiv.Perm.mem_support.mp (hs ▸ Finset.mem_univ i)) hi)
+    · exact False.elim ((Equiv.Perm.mem_supportFinset_iff.mp (hs ▸ Finset.mem_univ i)) hi)
     · exact (Multiset.eq_replicate.mp ht).2 k hk
 
 private theorem excedanceCount_twoCyclePerm {n : ℕ} (σ : Equiv.Perm (Fin (2 * n)))

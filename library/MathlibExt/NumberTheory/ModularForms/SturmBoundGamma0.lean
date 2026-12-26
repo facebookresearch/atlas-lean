@@ -98,7 +98,7 @@ private theorem qExpansion_coeff_nat_mul_aux {h : ℝ} (hh : 0 < h) {F : ℍ →
     convert hs using 1
     ext m
     simp [hc, Nat.mul_div_cancel_left _ hM]
-  have key := UpperHalfPlane.qExpansion_coeff_unique (show QExpFn from F) hMh han hsum n
+  have key := UpperHalfPlane.qExpansion_coeff_unique (f := (show QExpFn from F)) hMh han hsum n
   exact key.symm
 
 /-- For `F : ℍ → ℂ` holomorphic, bounded at `i∞` and with `F ∘ ofComplex` of period `1`, and a

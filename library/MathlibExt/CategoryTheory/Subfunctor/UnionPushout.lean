@@ -92,7 +92,7 @@ theorem unionPushoutIso_naturality (U V : Subfunctor F) (U' V' : Subfunctor F')
       (homOfLe (show U ⊓ V ≤ V from inf_le_right))
       (homOfLe (show U ⊓ V ≤ U from inf_le_left))
       (homOfLe (show U' ⊓ V' ≤ V' from inf_le_right))
-      (homOfLe (show U' ⊓ V' ≤ U' from inf_le_left)) a b c h₁ h₂
+      (homOfLe (show U' ⊓ V' ≤ U' from inf_le_left)) a b c h₁.symm h₂.symm
     (m ≫ (unionPushoutIso U' V').hom = (unionPushoutIso U V).hom ≫ d) ∧
       (d ≫ (unionPushoutIso U' V').inv = (unionPushoutIso U V).inv ≫ m) := by
   dsimp only
@@ -100,7 +100,7 @@ theorem unionPushoutIso_naturality (U V : Subfunctor F) (U' V' : Subfunctor F')
       (homOfLe (show U ⊓ V ≤ V from inf_le_right))
       (homOfLe (show U ⊓ V ≤ U from inf_le_left))
       (homOfLe (show U' ⊓ V' ≤ V' from inf_le_right))
-      (homOfLe (show U' ⊓ V' ≤ U' from inf_le_left)) a b c h₁ h₂ ≫
+      (homOfLe (show U' ⊓ V' ≤ U' from inf_le_left)) a b c h₁.symm h₂.symm ≫
         (unionPushoutIso U' V').hom = (unionPushoutIso U V).hom ≫ d := by
     apply pushout.hom_ext
     · simp only [Category.assoc, pushout.map, pushout.inl_desc_assoc]

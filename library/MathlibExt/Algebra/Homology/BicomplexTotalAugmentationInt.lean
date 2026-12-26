@@ -55,7 +55,6 @@ theorem ι_totalAugmentationComponentDownInt_zero (p : ℤ) :
         K.totalAugmentationComponentDownInt A α p = α.f p := by
   simp only [totalAugmentationComponentDownInt, HomologicalComplex₂.ι_totalDesc]
   simp
-  exact Category.comp_id _
 
 /-- Every nonzero resolution-degree summand is killed by the total component. -/
 @[reassoc]

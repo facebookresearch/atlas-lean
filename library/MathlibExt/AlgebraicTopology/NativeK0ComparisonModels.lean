@@ -121,7 +121,7 @@ def nativeObjectClass (x : C.toSSet _⦋0⦌) : spectrumPi0 G (connectiveK K C) 
 
 /-- The free group map uses precisely those independently fixed native object maps. -/
 def objectCycleMap : ObjectCycles C →+ spectrumPi0 G (connectiveK K C) :=
-  FreeAbelianGroup.lift (nativeObjectClass G K C)
+  FreeAddCommGroup.lift (nativeObjectClass G K C)
 
 /-- The relation-descent proof concerns this actual source map and the independently defined subgroup. -/
 def K0RelationDescent : Prop := relations C ≤ (objectCycleMap G K C).ker
@@ -135,6 +135,6 @@ def k0Comparison (h : K0RelationDescent G K C) :
 theorem k0Comparison_objectClass (h : K0RelationDescent G K C) (x : C.toSSet _⦋0⦌) :
     k0Comparison G K C h (objectClass C x) = nativeObjectClass G K C x := by
   rw [k0Comparison, objectClass, QuotientAddGroup.lift_mk, objectCycleMap,
-    FreeAbelianGroup.lift_apply_of]
+    FreeAddCommGroup.lift_apply_of]
 
 end MathlibExt.AlgebraicTopology.NativeK0ComparisonModels

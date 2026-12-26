@@ -20,6 +20,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.KdTree.Planar
 import all Cslib.Algorithms.Lean.Sort.Merge
+import Mathlib.Algebra.Group.Basic
 
 /-!
 # Bounds for the planar rank index
@@ -143,10 +144,12 @@ private theorem sort_comparisons {β : Type} (le : β → β → Bool) (xs : Lis
       TimeM.timeMergeSortRec xs.length := by
   fun_induction List.mergeSortM with
   | case1 | case2 => grind [TimeM.timeMergeSortRec]
-  | case3 a b xs _ ih1 ih2 =>
+  | case3 a b xs lr ih1 ih2 =>
     simp only [TimeM.time_bind]
-    grw [merge_comparisons]
-    simp only [TimeM.ret_mergeSortM, List.length_mergeSort]
+    let cmp : β → β → TimeM Nat Bool := fun p q => ⟨le p q, 1⟩
+    have hm := merge_comparisons le (lr.1.val.mergeSortM cmp).ret (lr.2.val.mergeSortM cmp).ret
+    refine (Nat.add_le_add_left (Nat.add_le_add_left hm _) _).trans ?_
+    simp only [cmp, TimeM.ret_mergeSortM, List.length_mergeSort]
     unfold TimeM.timeMergeSortRec
     grind
 

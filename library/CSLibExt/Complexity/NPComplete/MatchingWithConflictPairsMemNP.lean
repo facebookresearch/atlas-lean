@@ -166,7 +166,7 @@ private theorem feasible_of_list {i : MatchingWithConflictPairsInstance}
     have back : ∀ z ∈ Sym2.map Fin.val '' M.edgeSet, ∃ p ∈ L, z = s(p.1, p.2) := by
       rintro z ⟨y, hy, rfl⟩
       induction y using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         obtain ⟨p, hp, h | h⟩ := SimpleGraph.Subgraph.mem_edgeSet.mp hy
         · exact ⟨p, hp, by rw [Sym2.map_mk, h.1, h.2]⟩
         · exact ⟨p, hp, by rw [Sym2.map_mk, h.1, h.2, Sym2.eq_swap]⟩
@@ -198,7 +198,7 @@ private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : W
       ∃ a b : Fin n, (a : ℕ) = x ∧ (b : ℕ) = y ∧ M.Adj a b := by
     rintro x y ⟨z, hz, hzxy⟩
     induction z using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [Sym2.map_mk, Sym2.eq_iff] at hzxy
       rw [SimpleGraph.Subgraph.mem_edgeSet] at hz
       rcases hzxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -209,7 +209,7 @@ private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : W
     have hsub : img ⊆ ↑(L₀.map f).toFinset := by
       rintro z ⟨y, hy, rfl⟩
       induction y using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         have hab := M.adj_sub (SimpleGraph.Subgraph.mem_edgeSet.mp hy)
         simp only [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj] at hab
         simp only [Finset.mem_coe, List.mem_toFinset, List.mem_map]

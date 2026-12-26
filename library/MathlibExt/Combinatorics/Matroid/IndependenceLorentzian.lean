@@ -90,13 +90,13 @@ private lemma support_form (M : _root_.Matroid (Fin n)) (d k : ℕ) :
   · contrapose
     intro hm
     exact Finset.sum_eq_zero fun A hA =>
-      ite_eq_right (fun h => hm (Finset.mem_image.mpr ⟨A, hA, h⟩))
+      ite_eq_right (fun h => hm (Finset.mem_image.mpr ⟨A, hA, h.symm⟩))
   · rintro hm
     obtain ⟨A, hA, rfl⟩ := Finset.mem_image.mp hm
     rw [Finset.sum_eq_single_of_mem A hA]
     · simpa using (derivativeWeight_pos d k A.card).ne'
     · intro B _ h
-      exact ite_eq_right (fun he => h (exponent_injective d he))
+      exact ite_eq_right (fun he => h (exponent_injective d he.symm))
 
 /-- For `j ∉ A`, inserting `j` gives the exponent obtained by subtracting one at
 coordinate `0` with truncation and adding one at `j.succ`. -/

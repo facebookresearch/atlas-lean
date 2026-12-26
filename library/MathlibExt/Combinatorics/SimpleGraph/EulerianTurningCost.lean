@@ -198,7 +198,7 @@ def subdivideTwice [DecidableEq V] : EdgeIndexedMultigraph (V ⊕ M.HalfEdge) (M
       have hl := M.loopless e
       generalize M.ends e = z at hd hl
       induction z using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         rw [Sym2.mk_isDiag_iff] at hd
         subst hd
         exact hl a rfl
@@ -363,7 +363,7 @@ private theorem CycleSeq.exists_isHamiltonianCycle {α : Type*} [DecidableEq α]
       constructor
       · rw [← Walk.IsPath.getVert_injOn_iff]
         intro i hi k hk hik
-        simp only [Set.mem_ofPred_eq, hQlen] at hi hk
+        simp only [Set.mem_Iic, hQlen] at hi hk
         rw [hQv i hi, hQv k hk, hf.eq_iff] at hik
         have := Nat.mod_injOn_Ico 1 N (by simp only [Finset.coe_Ico, Set.mem_Ico]; omega)
           (by simp only [Finset.coe_Ico, Set.mem_Ico]; omega) hik
@@ -413,8 +413,8 @@ private theorem cycleSeq_of_isHamiltonianCycle {α : Type*} [DecidableEq α] {G 
     exact H.adj_getVert_succ (Nat.mod_lt _ (by omega))
   · intro i j hi hj hij
     simp only [Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at hij
-    exact hH.isCycle.getVert_injOn' (by simp only [Set.mem_ofPred_eq]; omega)
-      (by simp only [Set.mem_ofPred_eq]; omega) hij
+    exact hH.isCycle.getVert_injOn' (by simpa only [Set.mem_Iio] using hi)
+      (by simpa only [Set.mem_Iio] using hj) hij
   · intro v
     obtain ⟨i, hi, hle⟩ := Walk.mem_support_iff_exists_getVert.mp (hH.mem_support v)
     rcases Nat.lt_or_ge i N with hlt | hge

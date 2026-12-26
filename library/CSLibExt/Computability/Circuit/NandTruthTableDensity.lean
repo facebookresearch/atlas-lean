@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Computability.Circuit.Counting
+import Cslib.Computability.Circuit.Finite
 import MathlibExt.Complexity.ShannonCounting
 
 /-!

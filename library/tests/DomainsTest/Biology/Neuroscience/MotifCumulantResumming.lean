@@ -130,7 +130,7 @@ lemma stable_selfLoop :
     rw [Subsingleton.elim i j]
     simp [Matrix.algebraMap_matrix_apply]
   rw [h, spectralRadius_eq_of_unital, spectrum.scalar_eq]
-  simp
+  norm_num [eNorm_eq_nnNorm, Complex.nnNorm_natCast]
 
 /-- The three conclusions for the self-loop network: the moment series converges, it sums
 to `4`, and the coherence `4` matches the resummation `(1 - 1/2)⁻²`. -/

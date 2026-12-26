@@ -38,7 +38,7 @@ The proof is short: for a self-adjoint `T`, Mathlib's
 `ContinuousLinearMap.spectralRadius_eq_nnnorm` says the spectral radius
 equals `‖T‖`, so the spectrum is nonempty when `T ≠ 0`; the spectral
 radius is attained at some `μ ∈ spectrum 𝕜 T` by
-`spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty`; and a nonzero
+`exists_eNorm_spectrum_eq_spectralRadius_of_nonempty`; and a nonzero
 point of the spectrum of a compact operator is an eigenvalue by the
 Fredholm alternative (`IsCompactOperator.hasEigenvalue_iff_mem_spectrum`).
 The eigenvalue is real because `T` is self-adjoint, and the eigenvector is
@@ -64,8 +64,9 @@ private theorem spectrum_nonempty_of_ne_zero (T : H →L[𝕜] H) (hT : IsSelfAd
   have h0 : spectralRadius 𝕜 T = 0 := by
     rw [spectralRadius_eq_of_unital, h]
     simp
-  rw [T.spectralRadius_eq_nnnorm hT] at h0
-  exact hT0 (by simpa using h0)
+  rw [T.spectralRadius_eq_eNorm hT] at h0
+  have hTz : ‖T‖₊ = 0 := ENNReal.coe_injective h0
+  exact hT0 (nnNorm_eq_zero.mp hTz)
 
 /-- **A nonzero compact self-adjoint operator has an eigenvalue of modulus equal to its norm.**
 Let $T \neq 0$ be a compact self-adjoint operator on a Hilbert space $H$ over
@@ -75,10 +76,10 @@ theorem exists_hasEigenvalue_norm_eq (T : H →L[𝕜] H) (hT : IsSelfAdjoint T)
     (hc : IsCompactOperator (T : H → H)) (hT0 : T ≠ 0) :
     ∃ μ : 𝕜, μ ≠ 0 ∧ ‖μ‖ = ‖T‖ ∧ Module.End.HasEigenvalue (T : Module.End 𝕜 H) μ := by
   obtain ⟨μ, hμspec, hμμ⟩ :=
-    spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty
+    exists_eNorm_spectrum_eq_spectralRadius_of_nonempty
       (spectrum_nonempty_of_ne_zero T hT hT0)
-  rw [T.spectralRadius_eq_nnnorm hT] at hμμ
-  have h2 : ‖μ‖₊ = ‖T‖₊ := by exact_mod_cast hμμ
+  rw [T.spectralRadius_eq_eNorm hT] at hμμ
+  have h2 : ‖μ‖₊ = ‖T‖₊ := ENNReal.coe_injective hμμ
   have hnorm : ‖μ‖ = ‖T‖ := by
     calc ‖μ‖ = (‖μ‖₊ : ℝ) := coe_nnNorm μ
       _ = (‖T‖₊ : ℝ) := by rw [h2]

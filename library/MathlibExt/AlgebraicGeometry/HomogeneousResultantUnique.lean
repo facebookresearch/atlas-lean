@@ -63,7 +63,7 @@ private theorem exists_forms_with_coefficients {k : Type*} [CommRing k]
   · funext a
     rcases a with ⟨i, a⟩
     simp only [coefficients, coeff_sum, coeff_monomial, ← Subtype.ext_iff]
-    exact Fintype.sum_ite_eq' a (fun b ↦ c ⟨i, b⟩)
+    exact Fintype.sum_ite_eq a (fun b ↦ c ⟨i, b⟩)
 
 -- The common-root test at the generic point of `(P)` gives `P ∣ Q`.
 private theorem polynomial_dvd (P Q : UniversalResultant.{u} n d) :

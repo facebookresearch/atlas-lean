@@ -194,7 +194,7 @@ theorem card_support_equilibriumPolyOne_le (a b : ℝ) (γ : ℕ) :
     apply hn
     simp only [equilibriumPolyOne, coeff_sub, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X,
       coeff_C]
-    simp [h1, h2, h4, Ne.symm h3]
+    simp [h1, h2, h3, h4]
   exact (Finset.card_le_card hsub).trans Finset.card_le_four
 
 theorem signVariations_equilibriumPolyOne_le (ha : 0 < a) (b : ℝ) (γ : ℕ) :

@@ -446,9 +446,9 @@ theorem tendstoInDistribution_initial :
   tendsto := by
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with K hK
-    apply Subtype.ext
+    apply ProbabilityMeasure.toMeasure_injective
     have hK0 : (K : ℝ) ≠ 0 := by positivity
-    simp only
+    simp only [Measure.coe_toProbabilityMeasure]
     rw [Measure.map_dirac' (f := fun x : ℕ × ℕ => ((x.1 : ℝ) / K, (x.2 : ℝ) / K))
       (measurable_of_countable _), Measure.map_dirac' (f := fun w : ℝ => (1 - w, w)) (by fun_prop)]
     simp [hK0]

@@ -65,7 +65,8 @@ theorem WittVector.teichmuller_mul_coeff (p : ℕ) [hp : Fact p.Prime] {A : Type
     | zero => simp [WittVector.teichmuller_coeff_zero]
     | succ n => simp [WittVector.teichmuller_coeff_pos p _ _ (Nat.succ_pos n)]
   have hf : WittVector.IsPoly₂ p f :=
-    @WittVector.IsPoly₂.comp p _ _ _ WittVector.mulIsPoly₂ hteich (WittVector.idIsPolyI' p)
+    WittVector.IsPoly₂.comp (p := p) (hh := WittVector.mulIsPoly₂)
+      (hf := hteich) (hg := WittVector.idIsPolyI' p)
   have hg : WittVector.IsPoly₂ p g := by
     refine ⟨⟨fun n => X ((0 : Fin 2), 0) ^ p ^ n * X ((1 : Fin 2), n), ?_⟩⟩
     intro S _ x y
@@ -88,8 +89,9 @@ namespace MvFormalGroup
 
 open MvPowerSeries WittLaw
 
-theorem _root_.WittVector.mk_coeff_eq {p : ℕ} {A : Type*} (x : WittVector p A) :
-    WittVector.mk p (fun m => x.coeff m) = x := by
+-- Mathlib now requires these instances to form `WittVector p A` itself.
+theorem _root_.WittVector.mk_coeff_eq {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A]
+    (x : WittVector p A) : WittVector.mk p (fun m => x.coeff m) = x := by
   ext m; rfl
 
 theorem _root_.WittVector.map_peval {k : ℕ} {A B : Type*} [CommRing A] [CommRing B]
@@ -358,7 +360,6 @@ def addPolyR (R : Type u) [CommRing R] (m : ℕ) : MvPolynomial (Fin 2 × ℕ) R
 theorem coe_addPolyR (m : ℕ) :
     (addPolyR (p := p) R m : MvPowerSeries (Fin 2 × ℕ) R) = addFam p R m := rfl
 
-omit hp in
 @[simp] theorem xVec_coeff (i : Fin 2) (m : ℕ) :
     (xVec (p := p) R i).coeff m = MvPolynomial.X (i, m) := rfl
 
@@ -656,7 +657,7 @@ theorem coeff_single_zero_subst_of_weight {u : ℕ → MvPowerSeries ℕ R}
               ext n
               by_cases hn : n = 0
               · subst hn; simp
-              · rw [Finsupp.single_apply, ite_eq_right (Ne.symm hn)]
+              · rw [Finsupp.single_apply, ite_eq_right hn]
                 by_contra hne
                 exact hn (hsupp n (Finsupp.mem_support_iff.mpr hne))
             have hk0 : e 0 ≠ 0 := fun h => he0 (by rw [hes, h, Finsupp.single_zero])

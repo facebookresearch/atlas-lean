@@ -87,9 +87,10 @@ example :
       (C (1 : ℤ) + X * C (if b then 1 else -1))).coeff 1| ≤
       (Nat.choose 2 1 : ℤ) := by
   apply abs_prod_C_add_X_mul_C_coeff_le_choose
-  · simp
   · intro b _
-    cases b <;> simp
+    norm_num
+  · intro b _
+    cases b <;> norm_num
 
 /-! Empty, zero, and out-of-range coefficients. -/
 
@@ -118,8 +119,10 @@ example :
     |(∏ _s ∈ ({0} : Finset ℕ),
       (C (1 : ℤ) + X * C 1)).coeff 2| ≤ (Nat.choose 1 2 : ℤ) := by
   apply abs_prod_C_add_X_mul_C_coeff_le_choose
-  · simp
-  · simp
+  · intro s _
+    norm_num
+  · intro s _
+    norm_num
 
 /-! The affine formula specializes to Mathlib's canonical monic Vieta
 formula. -/

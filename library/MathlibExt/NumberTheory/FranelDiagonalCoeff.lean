@@ -41,6 +41,25 @@ private theorem add_X_pow_eq_sum_monomial (a b : Fin 3) (m : ℕ) :
   rw [X_pow_eq_monomial, X_pow_eq_monomial, monomial_mul_monomial,
     ← map_natCast (C : ℚ →+* MvPolynomial (Fin 3) ℚ), mul_comm, C_mul_monomial, mul_one, mul_one]
 
+private theorem diagonal_exponents_iff (m : ℕ) :
+    ∀ i ∈ range (m + 1), ∀ j ∈ range (m + 1), ∀ k ∈ range (m + 1),
+      (Finsupp.single (0 : Fin 3) i + Finsupp.single 1 (m - i) +
+          (Finsupp.single 1 j + Finsupp.single 2 (m - j)) +
+          (Finsupp.single 2 k + Finsupp.single 0 (m - k)) =
+        Finsupp.single 0 m + Finsupp.single 1 m + Finsupp.single 2 m ↔ i = k ∧ j = k) := by
+  intro i hi j hj k hk
+  rw [mem_range] at hi hj hk
+  constructor
+  · intro h
+    have h0 := DFunLike.congr_fun h 0
+    have h1 := DFunLike.congr_fun h 1
+    have h2 := DFunLike.congr_fun h 2
+    simp at h0 h1 h2
+    omega
+  · rintro ⟨rfl, rfl⟩
+    ext x
+    fin_cases x <;> simp <;> omega
+
 /-- **Franel numbers as diagonal coefficients.** For every natural number $m$, the coefficient of
 $x^m y^m z^m$ in the polynomial $\bigl((x + y)(y + z)(z + x)\bigr)^m \in \mathbb{Q}[x, y, z]$
 is the Franel number $f_m = \sum_{k=0}^{m} \binom{m}{k}^3$.
@@ -60,27 +79,10 @@ theorem coeff_pow_eq_franel (m : ℕ) :
     add_X_pow_eq_sum_monomial]
   simp only [sum_mul, mul_sum, monomial_mul_monomial, coeff_sum, coeff_monomial]
   -- The exponent of `x`, `y`, `z` is `i + (m - k)`, `(m - i) + j`, `(m - j) + k`.
-  have diag : ∀ i ∈ range (m + 1), ∀ j ∈ range (m + 1), ∀ k ∈ range (m + 1),
-      (Finsupp.single (0 : Fin 3) i + Finsupp.single 1 (m - i) +
-          (Finsupp.single 1 j + Finsupp.single 2 (m - j)) +
-          (Finsupp.single 2 k + Finsupp.single 0 (m - k)) =
-        Finsupp.single 0 m + Finsupp.single 1 m + Finsupp.single 2 m ↔ i = k ∧ j = k) := by
-    intro i hi j hj k hk
-    rw [mem_range] at hi hj hk
-    constructor
-    · intro h
-      have h0 := DFunLike.congr_fun h 0
-      have h1 := DFunLike.congr_fun h 1
-      have h2 := DFunLike.congr_fun h 2
-      simp at h0 h1 h2
-      omega
-    · rintro ⟨rfl, rfl⟩
-      ext x
-      fin_cases x <;> simp <;> omega
   calc _ = ∑ k ∈ range (m + 1), ∑ j ∈ range (m + 1), ∑ i ∈ range (m + 1),
           if i = k ∧ j = k then (m.choose i : ℚ) * m.choose j * m.choose k else 0 :=
         sum_congr rfl fun k hk => sum_congr rfl fun j hj => sum_congr rfl fun i hi =>
-          if_congr (diag i hi j hj k hk) rfl rfl
+          if_congr (eq_comm.trans (diagonal_exponents_iff m i hi j hj k hk)) rfl rfl
     _ = ∑ k ∈ range (m + 1), (m.choose k : ℚ) ^ 3 := by
         refine sum_congr rfl fun k hk => ?_
         simp [ite_and, sum_ite_eq', hk]

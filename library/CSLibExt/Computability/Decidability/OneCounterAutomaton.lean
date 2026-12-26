@@ -11,6 +11,7 @@ module
 public import Cslib.Computability.Automata.EpsilonNA.Basic
 public import Mathlib.Data.Finset.Option
 import Lean.Elab.Tactic.Omega
+import Mathlib.Data.List.ReduceOption
 
 /-!
 # One-counter automata and one-counter nets

@@ -25,6 +25,7 @@ import Mathlib.NumberTheory.RamificationInertia.Galois
 import Mathlib.Order.WellQuasiOrder
 import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
 import MathlibExt.RingTheory.Frobenius.Abelian
+import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
 
 /-!
 # Finiteness of abelian spoke graphs with at least four arms (for each fixed number of arms N ≥ 4)

@@ -169,7 +169,9 @@ list certificate is proved here. -/
 theorem greedy_run (refl : ∀ e, T e e) (l : List E) : Run T w l.toFinset (greedy T refl w l) := by
   induction l using (measure (fun l : List E => l.length)).wf.induction with
   | h l ih =>
-    rw [greedy]; split <;> rename_i h
+    rw [greedy]
+    dsimp only
+    split <;> rename_i h
     · obtain rfl := List.argmax_eq_none.mp h; exact .empty
     · rename_i e
       have mem := List.argmax_mem h

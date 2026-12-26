@@ -47,7 +47,7 @@ def atlasGenerator {X : Stack S} (G : AtlasGeometry X) (a : CycleAtlas X)
 
 def atlasPull {X : Stack S} (G : AtlasGeometry X) (a : CycleAtlas X) (d : ℤ) :
     CycleGroup X d →+ AlgebraicCycle a.atlas.U.left ℤ :=
-  FreeAbelianGroup.lift (atlasGenerator G a)
+  FreeAddCommGroup.lift (atlasGenerator G a)
 
 /-- The image cut is fixed on the actual fibre objects and isomorphisms. -/
 structure ClosedPushData {X : Stack S} (C : ClosedSubstack X) where
@@ -59,7 +59,7 @@ structure ClosedPushData {X : Stack S} (C : ClosedSubstack X) where
       Z.val.predicate T y
 
 def closedPush {X : Stack S} {C : ClosedSubstack X} (P : ClosedPushData C) (d : ℤ) :
-    CycleGroup C.source d →+ CycleGroup X d := FreeAbelianGroup.map (P.image d)
+    CycleGroup C.source d →+ CycleGroup X d := FreeAddCommGroup.map (P.image d)
 
 /-- No principal-cycle oracle: every coefficient is the native local order
 after the actual smooth-atlas cycle pullback. -/

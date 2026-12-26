@@ -17,6 +17,7 @@ public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.RingTheory.MvPolynomial.Localization
 public import Mathlib.RingTheory.Polynomial.Basic
+import Mathlib.RingTheory.MvPolynomial.Tower
 
 /-!
 # Discrete valuation rings dominating a Noetherian local domain

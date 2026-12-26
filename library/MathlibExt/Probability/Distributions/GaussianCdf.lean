@@ -102,7 +102,7 @@ theorem cdf_gaussianReal_eq_std (μ x : ℝ) {v : NNReal} (hv : v ≠ 0) :
     (measurable_id.sub_const _).div_const _
   have hsq : Real.sqrt (v:ℝ) ^ 2 = (v:ℝ) := Real.sq_sqrt (le_of_lt hvr)
   have hmk : ∀ h : 0 ≤ Real.sqrt (v:ℝ) ^ 2, NNReal.mk (Real.sqrt (v:ℝ) ^ 2) h = v :=
-    fun h => Subtype.ext hsq
+    fun _ => NNReal.coe_injective hsq
   have hmap : Measure.map (fun y : ℝ => (y - μ) / Real.sqrt (v:ℝ)) (gaussianReal μ v)
       = gaussianReal 0 1 := by
     rw [show (fun y : ℝ => (y - μ) / Real.sqrt (v:ℝ))

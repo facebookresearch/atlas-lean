@@ -148,7 +148,7 @@ def exteriorPowerBaseChangeComponent (n : ℕ) (M : ModuleCat.{max u v w} R) :
       map_smul' := fun _ _ => rfl }
   let eTarget := (exteriorPower.mapEquiv S (S ⊗[R] M) n
     (scalarExtensionToTensorEquiv R S M).symm).trans ePower
-  exact (eSource.trans ((exteriorPower.baseChangeEquiv R S M n).trans eTarget)).toModuleIso
+  exact (eSource.trans ((exteriorPower.baseChangeEquiv R M S n).trans eTarget)).toModuleIso
 
 /-- The component formula for exterior base change.
 
@@ -206,9 +206,9 @@ theorem exteriorPowerBaseChangeComponent_hom_tmul_ιMulti (n : ℕ)
     apply congrArg (fun v => s • exteriorPower.ιMulti S n v)
     funext i
     exact scalarExtensionToTensorEquiv_symm_tmul R S M (1 : S) (a i)
-  change eTarget (exteriorPower.baseChangeEquiv R S M n (eSource x)) = _
-  exact (congrArg eTarget (congrArg (exteriorPower.baseChangeEquiv R S M n) hSource)).trans
-    ((congrArg eTarget (exteriorPower.baseChangeEquiv_apply_tmul_ιMulti R S M n s a)).trans hTarget)
+  change eTarget (exteriorPower.baseChangeEquiv R M S n (eSource x)) = _
+  exact (congrArg eTarget (congrArg (exteriorPower.baseChangeEquiv R M S n) hSource)).trans
+    ((congrArg eTarget (exteriorPower.baseChangeEquiv_tmul_ιMulti (R := R) s a)).trans hTarget)
 
 /-- The inverse component formula for exterior base change.
 

@@ -77,13 +77,15 @@ example : IsMassActionRealisable (1 - X 0) (X 0 - X 1) := by
   · have hne : Finsupp.single 0 1 ≠ d := fun h => by
       rw [← h] at h0
       simp at h0
-    rw [coeff_sub, coeff_one, coeff_X] at hd
+    rw [AddMonoidAlgebra.coeff_sub, sub_apply, coeff_one, coeff_X] at hd
     split_ifs at hd <;> norm_num at hd
+    all_goals exact (Ne.symm hne) (by assumption)
   · have hne : Finsupp.single 1 1 ≠ d := fun h => by
       rw [← h] at h1
       simp at h1
-    rw [coeff_sub, coeff_X, coeff_X] at hd
+    rw [AddMonoidAlgebra.coeff_sub, sub_apply, coeff_X, coeff_X] at hd
     split_ifs at hd <;> norm_num at hd
+    all_goals exact (Ne.symm hne) (by assumption)
 
 /-- `isMassActionRealisable_X_mul`: the system $\dot x = x (1 - x)$, $\dot y = y (x - 1)$ is
 mass-action realisable. -/

@@ -108,8 +108,7 @@ instance polyGalois : IsGaloisGroup (F ≃ₐ[k] F) R S where
     intro p hp
     apply (p.lifts_iff_coeff_lifts (f := algebraMap k F)).mpr
     intro n
-    apply (IsGaloisGroup.isInvariant
-      (G := F ≃ₐ[k] F) (A := k) (B := F)).isInvariant
+    apply (IsGaloisGroup.of_isGalois k F).isInvariant.isInvariant
     intro g
     have he := congrArg (fun p : S ↦ p.coeff n) (hp g)
     simpa using he⟩
@@ -320,10 +319,9 @@ lemma lone_conjugate_counterexample :
     rw [Ideal.map_map]
     exact congrArg (fun f : R →+* S ↦ J.map f)
       coefficientFrobenius.toAlgHom.comp_algebraMap
-  change (Ideal.map coefficientFrobenius
-    ((linearIdeal a).comap (algebraMap R S) |>.map (algebraMap R S))) = _ at he
-  rw [h, frobenius_linearIdeal] at he
-  exact a_sq_ne_a (linearIdeal_injective he)
+  have hJ : J.map (algebraMap R S) = linearIdeal a := h
+  rw [hJ] at he
+  exact a_sq_ne_a (linearIdeal_injective ((frobenius_linearIdeal a).symm.trans he))
 
 /-- The nontrivial ideal permutation is induced by an actual field automorphism. -/
 lemma nontrivial_galois_action :

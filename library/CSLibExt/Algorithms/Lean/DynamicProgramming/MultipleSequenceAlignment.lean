@@ -110,7 +110,7 @@ theorem inducedPair_filterMap_fst {k : ℕ} {A : MSAlignment k α} {i j : Fin k}
     (inducedPair A i j).filterMap Prod.fst =
       (A.map fun col => col i).filterMap id := by
   rw [inducedPair, List.filterMap_filterMap, List.filterMap_map]
-  exact List.filterMap_congr fun col _ => (inducedPair_column_bind col i j).1
+  exact List.filterMap_congr rfl fun col _ => (inducedPair_column_bind col i j).1
 
 /-- **Letters of the second row of an induced alignment.** For a multiple alignment $A$ of $k$
 sequences and rows $i, j < k$, deleting the gaps from the second row of the pairwise alignment
@@ -120,7 +120,7 @@ theorem inducedPair_filterMap_snd {k : ℕ} {A : MSAlignment k α} {i j : Fin k}
     (inducedPair A i j).filterMap Prod.snd =
       (A.map fun col => col j).filterMap id := by
   rw [inducedPair, List.filterMap_filterMap, List.filterMap_map]
-  exact List.filterMap_congr fun col _ => (inducedPair_column_bind col i j).2
+  exact List.filterMap_congr rfl fun col _ => (inducedPair_column_bind col i j).2
 
 /-- **Induced pairwise alignments are valid.** Let $A$ be a valid multiple alignment of sequences
 $s_0, \dots, s_{k-1}$. Then for all rows $i, j < k$, the pairwise alignment induced by $A$ on rows

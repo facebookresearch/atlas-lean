@@ -257,7 +257,7 @@ theorem exists_table (m a b : ℕ) {ε : ℝ} (hε : 0 < ε) (ha : m + 1 ≤ 2 ^
     have hh : (2:ℝ)^(B+1) ≤ exp (B+1 : ℕ) := by
       simpa using (pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2)
         (by linarith [add_one_le_exp (1:ℝ)] : (2:ℝ) ≤ exp 1) (B+1)).trans_eq
-        (exp_nat_mul 1 (B+1)).symm
+        (exp_nat_mul (B + 1) 1).symm
     calc
       _ ≤ exp (B+1 : ℕ) * exp (-2 * (2 : ℝ) ^ d * ε ^ 2) := by
         apply mul_le_mul_of_nonneg_right _ (exp_pos _).le

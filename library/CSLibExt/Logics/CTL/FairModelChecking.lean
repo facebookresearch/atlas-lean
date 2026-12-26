@@ -11,6 +11,7 @@ module
 public import CSLibExt.Logics.CTL.ModelChecking
 public import Cslib.Foundations.Semantics.LTS.Relation
 public import MathlibExt.Logic.Relation.FiniteReachability
+import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Fair CTL model checking

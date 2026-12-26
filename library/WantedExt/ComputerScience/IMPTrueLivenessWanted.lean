@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Languages.IMP.Liveness
+public import Mathlib.Data.Set.BooleanAlgebra
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Order.FixedPoints
 

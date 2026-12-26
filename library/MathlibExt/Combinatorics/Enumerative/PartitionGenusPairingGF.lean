@@ -515,7 +515,8 @@ private theorem matching_iff {k : ℕ} (a : DartPerm k) :
   constructor
   · intro ha
     have hi := (sum_mul_bubbleCount.diagram_iff_cycleType a).2 ha
-    have hs : a.support = univ := eq_univ_of_forall fun i => Equiv.Perm.mem_support.mpr (hi i).1
+    have hs : a.supportFinset = univ :=
+      eq_univ_of_forall fun i => Equiv.Perm.mem_supportFinset_iff.mpr (hi i).1
     refine ⟨?_, ?_⟩
     · intro x y hx hxy
       obtain ⟨m, rfl⟩ := hxy.exists_nat_pow_eq
@@ -536,11 +537,12 @@ private theorem matching_iff {k : ℕ} (a : DartPerm k) :
     have hone : 1 ∉ Multiset.replicate k (2 : ℕ) := fun h => by
       have := Multiset.eq_of_mem_replicate h
       omega
-    have h0 : Fintype.card (Fin (2 * k)) - a.support.card = 0 := by
+    have h0 : Fintype.card (Fin (2 * k)) - a.supportFinset.card = 0 := by
       by_contra hn
       apply hone
       rw [← hp, Multiset.mem_add]
       exact Or.inr (Multiset.mem_replicate.mpr ⟨hn, rfl⟩)
+    change a.cycleType = Multiset.replicate k 2
     simpa only [h0, Multiset.replicate_zero, add_zero] using hp
 
 private theorem facePolynomial_coeff_card (k v : ℕ) :

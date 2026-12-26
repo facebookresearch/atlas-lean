@@ -105,6 +105,7 @@ noncomputable def prod (f : Canonical A B) (g : Canonical A C) :
           change LinearMap.prod f.toLinearMap g.toLinearMap (M i j) =
             ((M.map f.toLinearMap) i j, (M.map g.toLinearMap) i j)
           simp only [CStarMatrix.map_apply, LinearMap.prod_apply, Function.prod_apply]
+        change 0 ≤ M.map (LinearMap.prod f.toLinearMap g.toLinearMap)
         rw [heq]
         exact hmapped }
 

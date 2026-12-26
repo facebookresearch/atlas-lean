@@ -544,7 +544,8 @@ private theorem conv_memLp {f k : ℝ → ℂ} (hf : MemLp f 2 volume) (hk : Int
   have hY := YoungConvolution.lintegral_convolution_rpow_le hf.aestronglyMeasurable.eNorm
     hk.aestronglyMeasurable.eNorm (p := 2) (q := 1) (r := 2) (by norm_num) le_rfl (by norm_num)
       (by norm_num)
-  rw [memLp_iff, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) hm]
+  rw [memLp_iff_eLpNorm_of_ne_zero (by norm_num : (2 : ℝ≥0∞) ≠ 0),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) hm]
   have hN := eLpNorm_eq_lintegral_rpow_eNorm_toReal (p :=
     2) (by simp) (by simp) hf.aestronglyMeasurable
   simp only [ENNReal.toReal_ofNat] at hN ⊢
@@ -553,7 +554,8 @@ private theorem conv_memLp {f k : ℝ → ℂ} (hf : MemLp f 2 volume) (hk : Int
              exact hpt x
        _ ≤ eLpNorm f 2 volume * ∫⁻ y, ‖k y‖ₑ := by
              simpa [lconvolution_def, sub_eq_neg_add, hN] using hY
-       _ < (⊤ : ℝ≥0∞) := ENNReal.mul_lt_top hf hk.hasFiniteIntegral
+       _ < (⊤ : ℝ≥0∞) := ENNReal.mul_lt_top
+         ((memLp_iff_eLpNorm_of_ne_zero (by norm_num)).mp hf) hk.hasFiniteIntegral
 
 private theorem int_scaled {g : ℝ → ℂ} (hg : Continuous g) {C : ℝ} (hb : ∀ x,
     ‖g x‖ ≤ C / (1 + |x|) ^ 3)
@@ -1576,8 +1578,10 @@ private theorem act_bound {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data k m
 
 private theorem act_mem {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data k m) {f : ℝ → ℂ}
     (hf : MemLp f 2 volume) :
-    MemLp (action k f) 2 volume := (act_bound hk hf).trans_lt
-      (ENNReal.mul_lt_top ENNReal.coe_lt_top hf)
+    MemLp (action k f) 2 volume :=
+  (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).mpr
+    ((act_bound hk hf).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top
+      ((memLp_iff_eLpNorm_of_ne_zero (by norm_num)).mp hf)))
 
 private noncomputable def op {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data k m) : Ltwo →L[ℂ] Ltwo := by
   let A (f : Ltwo) := (act_mem hk (Lp.memLp f)).toLp (action k f)
@@ -1603,7 +1607,7 @@ private noncomputable def op {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data 
   intro f
   change ‖(act_mem hk (Lp.memLp f)).toLp (action k f)‖ ≤ (m : ℝ) * ‖f‖
   rw [Lp.norm_toLp, Lp.norm_def f]
-  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (Lp.memLp f).ne)
+  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (Lp.eLpNorm_lt_top f).ne)
     (act_bound hk (Lp.memLp f))
   simpa only [ENNReal.toReal_mul, ENNReal.coe_toReal] using h
 
@@ -1614,7 +1618,7 @@ private theorem op_norm {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data k m) 
   refine (op hk).opNorm_le_bound m.coe_nonneg fun f => ?_
   change ‖(act_mem hk (Lp.memLp f)).toLp (action k f)‖ ≤ _
   rw [Lp.norm_toLp, Lp.norm_def f]
-  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (Lp.memLp f).ne)
+  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (Lp.eLpNorm_lt_top f).ne)
     (act_bound hk (Lp.memLp f))
   simpa only [ENNReal.toReal_mul, ENNReal.coe_toReal] using h
 
@@ -1660,7 +1664,7 @@ private theorem dense_L1 {P : Ltwo → Prop} (hP : IsClosed {f | P f}) (h : ∀ 
     volume) (by simp)).induction_on
     (p := P) f hP (fun g => h _ ?_)
   rw [SchwartzMap.toLpCLM_apply]
-  exact g.integrable.congr (g.coeFn_toLp 2).symm
+  exact g.integrable.congr (g.coeFn_toLp (p := 2) (by norm_num)).symm
 
 private theorem op_adjoint {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data k m) :
     (op hk).adjoint = op (tr_data hk) := by
@@ -1786,7 +1790,7 @@ private theorem cross_mul_adjoint {g : ℝ → ℂ} (hg : ContDiff ℝ 2 g) {C :
     ← lp_square (Lp.memLp f).aestronglyMeasurable, ← mul_pow] at hE
   have he := (ENNReal.rpow_le_rpow_iff (by norm_num : (0 : ℝ)<2)).mp
     (by simpa only [ENNReal.rpow_two] using hE)
-  have hr := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp f).ne) he
+  have hr := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.eLpNorm_lt_top f).ne) he
   simpa only [Lp.norm_def, ENNReal.toReal_mul, ENNReal.toReal_ofReal R0] using hr
 
 private theorem sum_geo_row (s : Finset ℕ) (i : ℕ) :

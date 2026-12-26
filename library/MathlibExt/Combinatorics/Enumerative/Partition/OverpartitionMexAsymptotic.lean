@@ -478,7 +478,7 @@ private lemma scaled_integral {t : ℝ} (ht : 0 < t) (n : ℕ) (hn : (n : ℝ) *
     push_cast
     have ht' := ofReal_ne_zero.mpr ht.ne'
     field_simp
-    linear_combination -(k : ℂ) * x * hc
+    linear_combination -(x : ℂ) * hc
   have hle : -π / (k * t ^ 3) ≤ π / (k * t ^ 3) := by gcongr; linarith
   rw [scaled, window, integral_indicator measurableSet_Ioc, ← intervalIntegral.integral_of_le hle,
     he, intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_mul_left f hpos.ne',

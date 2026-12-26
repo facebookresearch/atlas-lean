@@ -87,10 +87,10 @@ private theorem hasDerivAt_antideriv (ξ : ℝ) (n : ℤ) (x : ℝ) (hξ : 0 < �
 /-- The Fourier coefficients of the `2π`-periodic function equal to `cosh (ξ (π - x))` on
 `[0, 2π)` are `ξ sinh (π ξ) / (π (n² + ξ²))`. -/
 private theorem coeff_cosh (ξ : ℝ) (hξ : 0 < ξ) (n : ℤ) :
-    fourierCoeff (AddCircle.liftIco (2 * π) 0 (fun x : ℝ => (Real.cosh (ξ * (π - x)) : ℂ))) n =
+    AddCircle.fourierCoeff (AddCircle.liftIco (2 * π) 0 (fun x : ℝ => (Real.cosh (ξ * (π - x)) : ℂ))) n =
       ((ξ * Real.sinh (π * ξ) / (π * ((n : ℝ) ^ 2 + ξ ^ 2)) : ℝ) : ℂ) := by
   rw [fourierCoeff_liftIco_eq, fourierCoeffOn_eq_integral]
-  have hint : ∫ x in (0:ℝ)..(0 + 2 * π), (fourier (-n)) (x : AddCircle (0 + 2 * π - 0)) •
+  have hint : ∫ x in (0:ℝ)..(0 + 2 * π), (AddCircle.fourier (-n)) (x : AddCircle (0 + 2 * π - 0)) •
       (Real.cosh (ξ * (π - x)) : ℂ) =
       ∫ x in (0:ℝ)..(0 + 2 * π),
         Complex.exp (-(Complex.I * n * x)) * (Real.cosh (ξ * (π - x)) : ℂ) := by
@@ -150,10 +150,10 @@ private theorem hasSum_fourier_cosh (ξ : ℝ) (hξ : 0 < ξ) (t : ℝ) (ht : t 
     rw [← Real.cosh_neg]; ring_nf
   let F : C(AddCircle (2 * π), ℂ) :=
     ⟨AddCircle.liftIco (2 * π) 0 f, AddCircle.liftIco_continuous hper (by fun_prop)⟩
-  have hcoeff : (fourierCoeff F) = fun n : ℤ =>
+  have hcoeff : (AddCircle.fourierCoeff F) = fun n : ℤ =>
       ((ξ * Real.sinh (π * ξ) / (π * ((n : ℝ) ^ 2 + ξ ^ 2)) : ℝ) : ℂ) := by
     funext n; exact coeff_cosh ξ hξ n
-  have hsum : Summable (fourierCoeff F) := by
+  have hsum : Summable (AddCircle.fourierCoeff F) := by
     rw [hcoeff, Complex.summable_ofReal]
     have := (summable_inv_sq_add ξ hξ).mul_left (ξ * Real.sinh (π * ξ) / π)
     refine this.congr (fun n => ?_)

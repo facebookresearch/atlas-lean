@@ -13,6 +13,7 @@ import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.GroupTheory.Abelianization.Defs
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.Ring
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Finite `p`-groups whose maximal subgroups are special (Kourovka Notebook Problem 16.13)

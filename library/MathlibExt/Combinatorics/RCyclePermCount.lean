@@ -27,8 +27,8 @@ private theorem isRCyclePerm_iff_cycleType_replicate {r n : ℕ} (hr : 2 ≤ r)
   rw [isRCyclePerm_iff]
   constructor
   · rintro ⟨hfixed, hlength⟩
-    have hs : σ.support = Finset.univ := Finset.eq_univ_iff_forall.mpr fun i =>
-      Equiv.Perm.mem_support.mpr fun hi => by
+    have hs : σ.supportFinset = Finset.univ := Finset.eq_univ_iff_forall.mpr fun i =>
+      Equiv.Perm.mem_supportFinset_iff.mpr fun hi => by
         have h := hfixed i hi
         omega
     have ht : σ.cycleType = Multiset.replicate σ.cycleType.card r :=
@@ -43,12 +43,12 @@ private theorem isRCyclePerm_iff_cycleType_replicate {r n : ℕ} (hr : 2 ≤ r)
     refine ⟨⟨σ.cycleType.card, by simpa [Nat.mul_comm] using hn.symm⟩, ?_⟩
     rwa [hdiv]
   · rintro ⟨hdvd, ht⟩
-    have hs : σ.support.card = Fintype.card (Fin n) := by
+    have hs : σ.supportFinset.card = Fintype.card (Fin n) := by
       rw [← σ.sum_cycleType, ht, Multiset.sum_replicate, nsmul_eq_mul, Nat.cast_id,
         Nat.div_mul_cancel hdvd, Fintype.card_fin]
     have hu := Finset.eq_univ_of_card _ hs
     refine ⟨fun i hi => ?_, fun k hk => ?_⟩
-    · exact False.elim (Equiv.Perm.mem_support.mp (hu ▸ Finset.mem_univ i) hi)
+    · exact False.elim (Equiv.Perm.mem_supportFinset_iff.mp (hu ▸ Finset.mem_univ i) hi)
     · exact (Multiset.eq_replicate.mp ht).2 k hk
 
 /-- **Number of permutations with all cycles of length $r$.** Let $r \ge 2$ and $n \ge 0$. The

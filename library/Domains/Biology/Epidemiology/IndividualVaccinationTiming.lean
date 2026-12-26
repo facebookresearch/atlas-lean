@@ -473,25 +473,30 @@ noncomputable def profile (K : Capacity) (θ : ℝ≥0) : StieltjesFunction ℝ�
 /-- The Stieltjes law of the maximal-rate, stopped schedule, not an optimizer by definition. -/
 noncomputable def stopped (K : Capacity) (θ : ℝ≥0) : Measure ℝ≥0 := (profile K θ).measure
 
+private lemma profile_tendsto_atBot (K : Capacity) (θ : ℝ≥0) :
+    Tendsto (profile K θ) atBot (𝓝 0) := by
+  have hzero : profile K θ 0 = 0 := by
+    change 1 - K.survival (min ((0 : ℝ≥0) : ℝ) θ) = 0
+    rw [NNReal.coe_zero, min_eq_left θ.coe_nonneg, K.initial, sub_self]
+  rw [atBot_eq_pure_of_isBot (isBot_bot : IsBot (0 : ℝ≥0)), ← hzero]
+  exact tendsto_pure_nhds _ _
+
 private lemma stopped_Iic (K : Capacity) (θ t : ℝ≥0) :
     stopped K θ (Iic t) = ENNReal.ofReal (1 - K.survival (min (t : ℝ) θ)) := by
-  have hbot : Tendsto (profile K θ) atBot (𝓝 0) := by
-    rw [atBot_eq_pure_of_isBot (isBot_bot : IsBot (0 : ℝ≥0))]
-    simpa [profile, K.initial, min_eq_left θ.coe_nonneg] using
-      (tendsto_pure_nhds (profile K θ) (0 : ℝ≥0))
-  simpa [stopped, profile] using (profile K θ).measure_Iic hbot t
+  have h := (profile K θ).measure_Iic (profile_tendsto_atBot K θ) t
+  rw [sub_zero] at h
+  change (profile K θ).measure (Iic t) = ENNReal.ofReal (profile K θ t)
+  exact h
 
 private lemma stopped_univ (K : Capacity) (θ : ℝ≥0) :
     stopped K θ univ = ENNReal.ofReal (1 - K.survival θ) := by
-  have hbot : Tendsto (profile K θ) atBot (𝓝 0) := by
-    rw [atBot_eq_pure_of_isBot (isBot_bot : IsBot (0 : ℝ≥0))]
-    simpa [profile, K.initial, min_eq_left θ.coe_nonneg] using
-      (tendsto_pure_nhds (profile K θ) (0 : ℝ≥0))
   have hlim : Tendsto (profile K θ) atTop (𝓝 (1 - K.survival θ)) := by
     apply tendsto_const_nhds.congr'
     filter_upwards [eventually_ge_atTop θ] with x hx
-    simp [profile, min_eq_right (show (θ : ℝ) ≤ x from hx)]
-  simpa [stopped] using (profile K θ).measure_univ hbot hlim
+    change 1 - K.survival θ = 1 - K.survival (min (x : ℝ) θ)
+    rw [min_eq_right (show (θ : ℝ) ≤ x from hx)]
+  have h := (profile K θ).measure_univ (profile_tendsto_atBot K θ) hlim
+  simpa only [stopped, sub_zero] using h
 
 private lemma stopped_cdf (K : Capacity) (θ : ℝ≥0) {x : ℝ} (hx : 0 ≤ x) :
     scheduledBy (stopped K θ) x = 1 - K.survival (min x θ) := by

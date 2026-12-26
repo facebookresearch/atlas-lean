@@ -70,11 +70,11 @@ example : HasSum (fun n : ℕ => ((1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) 
   have hρ : spectralRadius ℂ (((1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).map
       (algebraMap ℝ ℂ)) < 1 := by
     rw [spectralRadius, quasispectrum_eq_spectrum_union_zero, spectrum_smul_one, iSup_union,
-      iSup_singleton, iSup_singleton, nnNorm_zero, ENNReal.coe_zero, max_eq_left zero_le]
+      iSup_singleton, iSup_singleton, eNorm_zero, max_eq_left zero_le]
     have : ‖((1 / 2 : ℝ) : ℂ)‖₊ = 1 / 2 := by
       ext
       simp
-    rw [this]
+    rw [eNorm_eq_nnNorm, this]
     norm_num
   have hinv : (1 - (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))⁻¹ = (2 : ℝ) • 1 := by
     refine inv_eq_right_inv ?_

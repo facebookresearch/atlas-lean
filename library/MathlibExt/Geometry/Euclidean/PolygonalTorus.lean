@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Geometry.Convex.Cone.Pointed
 
+import Mathlib.Algebra.Order.Nonneg.Ring
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -468,7 +470,7 @@ private theorem sum_sample_scale {k : ℕ} (l : List (PolygonSample k)) (a : ℝ
 
 private theorem samples_of_mem {k : ℕ} {D : Distances k} (hD : D ∈ torusCone k) :
     ∃ l : List (PolygonSample k), (l.map fun s => planeDistances (samplePoint s)).sum = D := by
-  change D ∈ Submodule.span {a : ℝ // 0 ≤ a}
+  change D ∈ Submodule.span (Nonneg ℝ)
     (Set.range fun s : PolygonSample k => planeDistances (samplePoint s)) at hD
   induction hD using Submodule.span_induction with
   | mem x hx =>

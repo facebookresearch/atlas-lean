@@ -197,6 +197,12 @@ public theorem of_flat_of_finiteType_of_moduleFinite_baseChange_fractionRing
     let e₂ : P.ResidueField ⊗[R ⧸ P] ((R ⧸ P) ⊗[R] S) ≃ₐ[P.ResidueField]
         P.ResidueField ⊗[R] S :=
       Algebra.TensorProduct.cancelBaseChange R (R ⧸ P) _ _ S
-    exact Module.Finite.of_surjective e₂.toLinearMap e₂.surjective
+    change Module.Finite P.ResidueField (P.ResidueField ⊗[R] S)
+    let e₂l : P.ResidueField ⊗[R ⧸ P] ((R ⧸ P) ⊗[R] S) →ₗ[P.ResidueField]
+        P.ResidueField ⊗[R] S :=
+      { toFun := fun x => e₂ x
+        map_add' := map_add e₂
+        map_smul' := e₂.map_smul' }
+    exact Module.Finite.of_surjective e₂l e₂.surjective
 
 end Algebra.QuasiFinite

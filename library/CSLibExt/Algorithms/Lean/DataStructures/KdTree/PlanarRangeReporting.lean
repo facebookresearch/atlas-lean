@@ -717,7 +717,7 @@ private theorem query_spec {α : Type} [LinearOrder α] {pts : List (α × α)} 
           (es.map (fun e => e.1.1)).filter (fun p => within lo hi p) := by
         rw [← List.filterMap_eq_map, List.filter_filterMap]
         simp only [Function.comp_def, Option.filter_some]
-        apply List.filterMap_congr
+        apply List.filterMap_congr rfl
         intro e he
         simp [hbox e he, hget e he]
       simp only [Function.comp_def]
@@ -727,7 +727,7 @@ private theorem query_spec {α : Type} [LinearOrder α] {pts : List (α × α)} 
       let decode := fun p => (get p).getD lo
       have hmap : hits.filterMap get = hits.map decode := by
         rw [← List.filterMap_eq_map]
-        apply List.filterMap_congr
+        apply List.filterMap_congr rfl
         intro p hp
         obtain ⟨e, he, rfl⟩ := List.mem_map.mp (List.mem_filter.mp (phits.mem_iff.mp hp)).1
         simp [decode, hget e he]

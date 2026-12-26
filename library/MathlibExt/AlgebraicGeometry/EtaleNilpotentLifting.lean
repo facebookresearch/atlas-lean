@@ -203,13 +203,19 @@ private theorem exists_nhd_lift {X Y T T₀ : Scheme.{u}} (q : Y ⟶ X) [Etale q
     HasRingHomProperty.appLE (P := @Etale) q inferInstance ⟨R', hR'⟩ ⟨W, hW⟩ hWR'
   algebraize [(q.appLE R' W hWR').hom, (t.appLE R' U hUR').hom,
     ((k ≫ t).appLE R' (k ⁻¹ᵁ U) hkUR').hom]
-  let σ : Γ(Y, W) →ₐ[Γ(X, R')] Γ(T₀, k ⁻¹ᵁ U) := ⟨(s₀.appLE W (k ⁻¹ᵁ U) hkUW).hom, fun r ↦ by
-    simp only [RingHom.algebraMap_toAlgebra, ← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE,
-      RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe]
-    rw [appLE_congr_hom hs₀]⟩
-  let κ : Γ(T, U) →ₐ[Γ(X, R')] Γ(T₀, k ⁻¹ᵁ U) := ⟨(k.appLE U (k ⁻¹ᵁ U) le_rfl).hom, fun r ↦ by
-    simp only [RingHom.algebraMap_toAlgebra, ← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE,
-      RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe, MonoidHom.coe_coe]⟩
+  let σ : Γ(Y, W) →ₐ[Γ(X, R')] Γ(T₀, k ⁻¹ᵁ U) :=
+    { toRingHom := (s₀.appLE W (k ⁻¹ᵁ U) hkUW).hom
+      commutes' := fun r ↦ by
+        simp only [RingHom.algebraMap_toAlgebra, ← CommRingCat.comp_apply,
+          Scheme.Hom.appLE_comp_appLE, RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe,
+          MonoidHom.toOneHom_coe, MonoidHom.coe_coe]
+        rw [appLE_congr_hom hs₀] }
+  let κ : Γ(T, U) →ₐ[Γ(X, R')] Γ(T₀, k ⁻¹ᵁ U) :=
+    { toRingHom := (k.appLE U (k ⁻¹ᵁ U) le_rfl).hom
+      commutes' := fun r ↦ by
+        simp only [RingHom.algebraMap_toAlgebra, ← CommRingCat.comp_apply,
+          Scheme.Hom.appLE_comp_appLE, RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe,
+          MonoidHom.toOneHom_coe, MonoidHom.coe_coe] }
   have hκs : Function.Surjective κ := by
     show Function.Surjective (k.appLE U (k ⁻¹ᵁ U) le_rfl).hom
     rw [← Scheme.Hom.app_eq_appLE]

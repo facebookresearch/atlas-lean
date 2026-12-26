@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.Matching.RuralHospitals
 import Mathlib.Data.Fintype.Option
 public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Set.BooleanAlgebra
 import Mathlib.Order.WellFoundedSet
 
 /-! # Existence of stable marriage matchings with singles

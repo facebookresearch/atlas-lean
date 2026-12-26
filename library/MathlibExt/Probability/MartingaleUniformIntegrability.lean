@@ -125,7 +125,7 @@ private lemma eLpNorm_bound_of_L1_tendsto
   refine ⟨Cinit ⊔ Ctail, fun i => ?_⟩
   by_cases hi : i < N
   · calc eLpNorm (f i) 1 μ
-        = ↑((eLpNorm (f i) 1 μ).toNNReal) := (ENNReal.coe_toNNReal (hf i).ne).symm
+        = ↑((eLpNorm (f i) 1 μ).toNNReal) := (ENNReal.coe_toNNReal (hf i).eLpNorm_lt_top.ne).symm
       _ ≤ ↑Cinit := ENNReal.coe_le_coe.mpr
           (Finset.le_sup (f := fun n => (eLpNorm (f n) 1 μ).toNNReal)
             (Finset.mem_range.mpr hi))
@@ -136,7 +136,7 @@ private lemma eLpNorm_bound_of_L1_tendsto
       _ ≤ eLpNorm (f i - g) 1 μ + eLpNorm g 1 μ := eLpNorm_add_le le_rfl
       _ ≤ 1 + eLpNorm g 1 μ := by gcongr; exact hN i hi
       _ = ↑(1 : ℝ≥0) + ↑((eLpNorm g 1 μ).toNNReal) := by
-          rw [ENNReal.coe_toNNReal hg.ne, ENNReal.coe_one]
+          rw [ENNReal.coe_toNNReal hg.eLpNorm_lt_top.ne, ENNReal.coe_one]
       _ = ↑Ctail := by push_cast; rfl
       _ ≤ ↑(Cinit ⊔ Ctail) := ENNReal.coe_le_coe.mpr le_sup_right
 
@@ -167,7 +167,7 @@ theorem Submartingale.uniformIntegrable_tfae
     have hmeas : ∀ n, AEStronglyMeasurable (X n) μ := hUI.aestronglyMeasurable
     set X_inf := ℱ.limitProcess X μ
     have hint_lim : Integrable X_inf μ :=
-      (Filtration.memLp_limitProcess_of_eLpNorm_bdd hmeas hUI.iSup_eLpNorm_lt).integrable le_rfl
+      (Filtration.memLp_limitProcess_of_eLpNorm_bdd hmeas hUI.iSup_eLpNorm_lt one_ne_zero).integrable le_rfl
     have hae := hsub.ae_tendsto_limitProcess_of_uniformIntegrable hUI
     have hL1 := hsub.tendsto_eLpNorm_one_limitProcess hUI
     exact ⟨X_inf, hint_lim, hae,

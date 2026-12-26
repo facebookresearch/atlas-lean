@@ -323,7 +323,7 @@ private lemma monomial_curve [IsAlgClosed K] (f : LaurentPoly K n) (y : Fin n �
       have hk0 : p.coeff k = 0 := by
         simp only [p, finsetSum_coeff, coeff_monomial, Finsupp.single_apply]
         exact Finset.sum_eq_zero fun b hb ↦
-          ite_eq_right (fun h ↦ hn (Finset.mem_image.mpr ⟨b, hb, h⟩))
+          if_neg (fun h ↦ hn (Finset.mem_image.mpr ⟨b, hb, h.symm⟩))
       simpa [hk0] using hdom.1
     obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hk
     have hleast : v (p.coeff (e u)) ≤ m := by

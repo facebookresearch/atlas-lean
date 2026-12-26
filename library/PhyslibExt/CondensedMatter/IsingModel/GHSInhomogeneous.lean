@@ -264,7 +264,7 @@ lemma ghsi_bondSum_split (K : Sym2 V → ℝ) (q a : ConfigSpace V) :
   by_cases hA : edgeInside (ghsLAgreeFinset q) e
   · have hAc : ¬ edgeInside (ghsLAgreeFinset q)ᶜ e := by
       induction e with
-      | h x y => simp_all [edgeInside]
+      | mk x y => simp_all [edgeInside]
     simp [hA, hAc]
     ring
   · by_cases hAc : edgeInside (ghsLAgreeFinset q)ᶜ e
@@ -314,7 +314,7 @@ lemma ghsiTWeight_split (K : Sym2 V → ℝ) (hf : V → ℝ)
     intro e he
     have hi := (Finset.mem_filter.mp he).2
     induction e with
-    | h x y =>
+    | mk x y =>
       have hx : q x = true := mem_ghsLAgreeFinset q x |>.mp (hi x (by simp))
       have hy : q y = true := mem_ghsLAgreeFinset q y |>.mp (hi y (by simp))
       simp only [bond_mk]
@@ -337,7 +337,7 @@ lemma ghsiUWeight_split (K : Sym2 V → ℝ) (q a : ConfigSpace V) :
   intro e he
   have hi := (Finset.mem_filter.mp he).2
   induction e with
-  | h x y =>
+  | mk x y =>
     have hx : ¬ q x = true := by
       simpa using (Finset.mem_compl.mp (hi x (by simp)))
     have hy : ¬ q y = true := by

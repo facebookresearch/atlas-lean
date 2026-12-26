@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.PDE.ScalarConservationLaw
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.TangentCone.Prod
 import Mathlib.Analysis.Calculus.TangentCone.Real
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Tactic.Ring

@@ -173,7 +173,8 @@ private lemma order_rank [Fintype V] (R : V → V → Prop) (H : SimpleGraph V) 
     · rintro ⟨e, rfl⟩; exact ⟨_, _, e.property, (col e).symm⟩
     · rintro ⟨a, b, m, rfl⟩; exact ⟨⟨(a, b), m⟩, col _⟩
   have num := EndpointMapMultigraph.rank_orientedIncidence_add_card_connectedComponent u v loop
-  change B.rank + _ = _ at num; rwa [Matrix.rank_eq_finrank_span_cols, ran, und] at num
+  change B.rank + _ = _ at num
+  rwa [← B.finrank_span_range_col, ran, und] at num
 
 omit [DecidableEq V] in
 private lemma hull_direction (S : Set (V → ℝ)) : vectorSpan ℝ (convexHull ℝ S) = vectorSpan ℝ S :=

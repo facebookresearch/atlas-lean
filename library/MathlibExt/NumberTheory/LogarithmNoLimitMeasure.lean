@@ -146,10 +146,10 @@ public theorem logarithms_mod_one_have_no_limiting_measure :
       Tendsto (fun n : ℕ ↦ (n⁻¹ : ℝ) • ∑ k ∈ range n,
         f (Real.log (k+1 : ℕ) : AddCircle (1:ℝ))) atTop (𝓝 (∫ x, f x ∂(μ : Measure _))) := by
   refine ⟨Real.log_nat_not_uniformly_distributed,?_⟩; rintro ⟨μ,h⟩
-  have H := h (fourier 1); apply means_diverge _; apply H.congr'; filter_upwards with n
+  have H := h (AddCircle.fourier 1); apply means_diverge _; apply H.congr'; filter_upwards with n
   congr 1; apply sum_congr rfl; intro k _
   have pos : (0:ℝ)<(k+1:ℕ) := by positivity
-  rw [fourier_coe_apply,phase,Complex.cpow_def_of_ne_zero (Nat.cast_ne_zero.mpr (by omega))]
+  rw [AddCircle.fourier_coe_apply,phase,Complex.cpow_def_of_ne_zero (Nat.cast_ne_zero.mpr (by omega))]
   rw [Complex.ofReal_log pos.le]; push_cast; simp [freq]; ring
 
 end

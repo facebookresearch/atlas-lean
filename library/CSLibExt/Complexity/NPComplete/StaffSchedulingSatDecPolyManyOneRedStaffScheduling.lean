@@ -423,7 +423,9 @@ private theorem reduce_correct (x : Bits) : vertexCoverDec x = staffSchedulingDe
         simp only [List.length_append, length_delimit, List.length_nil] at this
         omega
       by_cases hk : k ≤ n
-      · rw [reduce, hne]
+      · rw [reduce]
+        dsimp only
+        rw [hne]
         simp only [Bool.false_eq_true, ite_false, hy, tuple_bits, firstFrame_delimit,
           afterFrame_delimit, decode_encodeNat]
         change vertexCoverDec _ = staffSchedulingDec
@@ -432,7 +434,9 @@ private theorem reduce_correct (x : Bits) : vertexCoverDec x = staffSchedulingDe
         simp only [vertexCoverDec, kgDec_encodeKG_eq_true, hb, true_and, staffSchedulingDec,
           bitDecode_bitEncode, decide_eq_true_eq, instance_wellFormed, true_and]
         exact graph_cover_iff (by simp [encodeKG]; omega) hk hb
-      · rw [reduce, hne]
+      · rw [reduce]
+        dsimp only
+        rw [hne]
         simp only [Bool.false_eq_true, ite_false, hy, tuple_bits, firstFrame_delimit,
           afterFrame_delimit, decode_encodeNat]
         change vertexCoverDec _ = staffSchedulingDec

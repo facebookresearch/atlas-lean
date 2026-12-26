@@ -110,10 +110,10 @@ theorem toLocallyNameless_subst {Var : Type u} [DecidableEq Var] [HasFresh Var]
       obtain ⟨⟨hzm, hzr⟩, hzx, -⟩ := hz
       have hzrfv : z ∉ (toLocallyNameless r).fv := by
         rw [fv_toLocallyNameless]
-        exact fun h => hzr (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+        exact fun h => hzr (by rw [Term.vars_eq_fv_union_bv]; exact Finset.mem_union_left _ h)
       have hzmfv : z ∉ (toLocallyNameless m').fv := by
         rw [fv_toLocallyNameless]
-        exact fun h => hzm (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+        exact fun h => hzm (by rw [Term.vars_eq_fv_union_bv]; exact Finset.mem_union_left _ h)
       have hih := ih (m'.rename y z) (by
         rw [Term.rename_eq_sizeOf]; simp only [Term.abs.sizeOf_spec]; omega)
       simp only [toLocallyNameless, subst_abs]
@@ -226,7 +226,7 @@ theorem exists_namedBeta_of_toLocallyNameless_beta {Var : Type u} [DecidableEq V
       obtain ⟨⟨hzxs, hzm⟩, hzN⟩ := hz
       have hzfv : z ∉ (toLocallyNameless m₀).fv := by
         rw [fv_toLocallyNameless]
-        exact fun h => hzm (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+        exact fun h => hzm (by rw [Term.vars_eq_fv_union_bv]; exact Finset.mem_union_left _ h)
       have hT : toLocallyNameless (m₀.rename y z) =
           ((toLocallyNameless m₀)⟦0 ↜ y⟧) ^ fvar z := by
         rw [toLocallyNameless_rename hzm]

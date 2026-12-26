@@ -637,7 +637,7 @@ theorem c0DualPairing_norm (a : lp (fun _ : ι => 𝕜) 1) :
   classical
   apply le_antisymm (norm_c0DualPairing_le a)
   have hba : c0CoeffLp (𝕜 := 𝕜) (ι := ι) (c0DualPairing (𝕜 := 𝕜) (ι := ι) a) = a := by
-    apply Subtype.ext
+    apply lp.ext
     funext i
     show c0DualPairing (𝕜 := 𝕜) (ι := ι) a (c0Single i (1 : 𝕜)) = a i
     rw [c0DualPairing_apply, tsum_eq_single i]

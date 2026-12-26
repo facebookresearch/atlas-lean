@@ -1975,7 +1975,6 @@ private theorem ch8e19_corrections_isBigO (n : ℕ) :
       rw [hsum]
       simp [ch8e19FirstCorrection, ch8e19SecondCorrection, ch8e19ThirdCorrection,
         bernoulli_one]
-      norm_num
     exact (isBigO_zero _ _).congr' heq (Eventually.of_forall fun _ ↦ rfl)
   rcases Nat.even_or_odd n with heven | hodd
   · obtain ⟨a, ha⟩ := heven

@@ -249,9 +249,8 @@ private theorem tendsto_pi_sum_gaussian {𝒴 : Type*} [MeasurableSpace 𝒴] (�
     (((memLp_two_iff_integrable_sq hf.aestronglyMeasurable).2 hf2).comp_measurePreserving
       (measurePreserving_eval_infinitePi _ 0))
     (iIndepFun_infinitePi (X := fun _ => f) fun _ => hf) (identDistrib_infinitePi μ hf)).tendsto
-  rw [show (⟨(gaussianReal 0 (∫ y, f y ^ 2 ∂μ).toNNReal).map id, inferInstance⟩ :
-    ProbabilityMeasure ℝ) = gaussPM (∫ y, f y ^ 2 ∂μ).toNNReal from
-    Subtype.ext Measure.map_id] at hclt
+  rw [show ((gaussianReal 0 (∫ y, f y ^ 2 ∂μ).toNNReal).map id).toProbabilityMeasure =
+    gaussPM (∫ y, f y ^ 2 ∂μ).toNNReal from Subtype.ext Measure.map_id] at hclt
   refine hclt.congr fun n => ProbabilityMeasure.toMeasure_injective ?_
   change Measure.map _ P = _
   rw [ProbabilityMeasure.toMeasure_map, hPn, ← infinitePi_map_fin μ n,

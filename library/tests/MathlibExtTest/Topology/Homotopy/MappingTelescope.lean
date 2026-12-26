@@ -36,7 +36,7 @@ example (b : Bool) : ((identityHomeomorph Bool (strip (ids Bool) 3 (half, b))).1
     identityHomeomorph Bool (strip (ids Bool) 3 (1, b)) = (4, b) := by
   obtain ⟨h, _⟩ := identityHomeomorph_strip Bool 3 half b
   obtain ⟨h', k⟩ := identityHomeomorph_strip Bool 3 1 b
-  refine ⟨h.trans (by norm_num [half]), Prod.ext (Subtype.ext ?_) k⟩
+  refine ⟨h.trans (by norm_num [half]), Prod.ext (NNReal.eq ?_) k⟩
   exact h'.trans (by norm_num)
 
 private abbrev zeros : ∀ _ : ℕ, C(ℝ, ℝ) := fun _ ↦ .const _ 0

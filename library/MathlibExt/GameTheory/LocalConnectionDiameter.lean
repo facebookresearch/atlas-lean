@@ -343,7 +343,7 @@ private theorem card_edgeSet_le_purchaseCount (s : Profile V) :
       Set (Sym2 V)) := by
     intro e he
     induction e using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       rw [mem_edgeSet, network_adj_iff] at he
       simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe, PS, Finset.mem_filter,
         Finset.mem_univ, true_and]

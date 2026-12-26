@@ -162,7 +162,6 @@ private theorem realise (weights : List ℕ) :
         grind
       have hd : Disjoint ({0} ×ˢ (s ∩ a) : Finset (ℕ × ℕ)) ({1} ×ˢ (t ∩ b)) := by
         simp [Finset.disjoint_left]
-        grind
       unfold join
       rw [← Finset.map_inter, Finset.card_map, eq, Finset.card_union_of_disjoint hd]
       simp

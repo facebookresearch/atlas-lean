@@ -53,10 +53,12 @@ lemma difference_single (d : ℕ → ℤ) (n : ℕ) (z : ℤ) :
   simp [difference, smul_sub, Finsupp.smul_single, mul_comm]
 
 private lemma value_zero (d : ℕ → ℤ) (x : Free) : difference d x 0 = x 0 := by
-  have he : (lapply 0).comp (difference d) = (lapply 0 : Free →ₗ[ℤ] ℤ) := by
+  have he : (FunLike.evalLinearMap ℤ Free 0).comp (difference d) =
+      FunLike.evalLinearMap ℤ Free 0 := by
     apply lhom_ext; intro n z
-    simp [difference_single, single_apply]
-  exact LinearMap.congr_fun he x
+    simp [difference_single, FunLike.evalLinearMap_apply, single_apply]
+  simpa only [LinearMap.comp_apply, FunLike.evalLinearMap_apply] using
+    LinearMap.congr_fun he x
 
 private lemma value_succ (d : ℕ → ℤ) (x : Free) (k : ℕ) :
     difference d x (k + 1) = x (k + 1) - d k * x k := by

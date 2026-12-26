@@ -66,7 +66,7 @@ local notation "clMap" => ClassGroup.map (Subalgebra.inclusion hO.le_integralClo
 /-- A nonzero ideal of `𝒪_K` coprime to the conductor contracts to an invertible ideal of `O`. -/
 theorem isUnit_coe_comap [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     {a : Ideal (integralClosure ℤ K)} (ha : a ⊔ 𝔠 = ⊤) (ha0 : a ≠ ⊥) :
-    IsUnit ((a.comap (Subalgebra.inclusion hO.le_integralClosure) : Ideal O) :
+    IsUnit ((a.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) : Ideal O) :
       FractionalIdeal O⁰ K) := by
   obtain ⟨h1, -, -⟩ := hO.ideals_coprime_conductor.1 a ha
   exact (hO.prod_and_isUnit_of_sup_conductor_eq_top
@@ -94,7 +94,8 @@ private theorem coprimeClass_of_ne [IsFractionRing O K] (hO : NumberField.IsOrde
 /-- Membership in `α𝒪_K ∩ O`, inside `K`. -/
 private theorem mem_coe_comap_span_iff (hO : NumberField.IsOrder K O)
     (α : integralClosure ℤ K) (y : K) :
-    y ∈ (((Ideal.span {α}).comap (Subalgebra.inclusion hO.le_integralClosure) : Ideal O) :
+    y ∈ (((Ideal.span {α}).comap
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) : Ideal O) :
       FractionalIdeal O⁰ K) ↔ y ∈ O ∧ ∃ t : integralClosure ℤ K, y = α * t := by
   rw [FractionalIdeal.mem_coeIdeal]
   constructor
@@ -103,15 +104,14 @@ private theorem mem_coe_comap_span_iff (hO : NumberField.IsOrder K O)
     obtain ⟨t, ht⟩ := hx
     refine ⟨x.2, t, ?_⟩
     have := congrArg (fun z : integralClosure ℤ K => (z : K)) ht
-    simp only [MulMemClass.coe_mul, Subalgebra.coe_inclusion] at this
-    change (x : K) = _
-    rw [← this, mul_comm]
+    change (t : K) * (α : K) = (x : K) at this
+    exact this.symm.trans (mul_comm _ _)
   · rintro ⟨hy, t, ht⟩
     refine ⟨⟨y, hy⟩, ?_, rfl⟩
     rw [Ideal.mem_comap, Ideal.mem_span_singleton']
     refine ⟨t, Subtype.ext ?_⟩
-    simp only [MulMemClass.coe_mul, Subalgebra.coe_inclusion]
-    rw [ht, mul_comm]
+    change (t : K) * (α : K) = y
+    exact (mul_comm _ _).trans ht.symm
 
 /-- **Conrad's first claim.** If `α ≡ β mod 𝔠`, then `β(α𝒪_K ∩ O) = α(β𝒪_K ∩ O)`.
 
@@ -120,10 +120,12 @@ Source: K. Conrad, *The conductor ideal of an order*, §5, p. 15 ("Claim: For no
 theorem spanSingleton_mul_coe_comap_eq [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     {α β : integralClosure ℤ K} (h : α - β ∈ 𝔠) :
     FractionalIdeal.spanSingleton O⁰ (β : K) *
-        (((Ideal.span {α}).comap (Subalgebra.inclusion hO.le_integralClosure) : Ideal O) :
+        (((Ideal.span {α}).comap
+          ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) : Ideal O) :
           FractionalIdeal O⁰ K) =
       FractionalIdeal.spanSingleton O⁰ (α : K) *
-        (((Ideal.span {β}).comap (Subalgebra.inclusion hO.le_integralClosure) : Ideal O) :
+        (((Ideal.span {β}).comap
+          ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) : Ideal O) :
           FractionalIdeal O⁰ K) := by
   -- `αt ∈ O ↔ βt ∈ O` for `t ∈ 𝒪_K`
   have key : ∀ t : integralClosure ℤ K, (α : K) * t ∈ O ↔ (β : K) * t ∈ O := by
@@ -186,8 +188,10 @@ private theorem coprimeClass_inclusion [IsFractionRing O K] (hO : NumberField.Is
   · simp only [coprimeClass, hβ, ne_eq, not_true_eq_false, false_and, dite_false]
   rw [hO.coprimeClass_of_ne hβ h]
   apply mk_eq_one_of_coe_eq_spanSingleton _ (x := (β : K))
-  rw [IsUnit.unit_spec, hO.comap_span_singleton_eq_of_sup_eq_top h,
-    FractionalIdeal.coeIdeal_span_singleton]
+  rw [IsUnit.unit_spec]
+  refine (congrArg (fun I : Ideal O => (I : FractionalIdeal O⁰ K))
+    (hO.comap_span_singleton_eq_of_sup_eq_top h)).trans ?_
+  rw [FractionalIdeal.coeIdeal_span_singleton]
   rfl
 
 /-- An element of `𝒪_K` congruent modulo the conductor to an element of `O` lies in `O`. -/
@@ -252,8 +256,9 @@ theorem coprimeClass_mul [IsFractionRing O K] (hO : NumberField.IsOrder K O)
   congr 1
   ext1
   simp only [IsUnit.unit_spec, Units.val_mul]
-  rw [← FractionalIdeal.coeIdeal_mul, ← Ideal.span_singleton_mul_span_singleton,
-    (hO.ideals_coprime_conductor.2.2.2.2.1 _ _ hα hβ)]
+  rw [← FractionalIdeal.coeIdeal_mul, ← Ideal.span_singleton_mul_span_singleton]
+  exact congrArg (fun I : Ideal O => (I : FractionalIdeal O⁰ K))
+    (hO.comap_mul_of_sup_eq_top hα hβ).symm
 
 
 omit [NumberField K] in
@@ -358,7 +363,7 @@ the conductor (Conrad, Theorem 5.2(1)): every class in the kernel of `Cl(O) → 
 `[α𝒪_K ∩ O]`. -/
 private theorem ker_le_range_residueClassHom_of [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     (hrep : ∀ x : ClassGroup O, ∃ (b : Ideal O) (hb : IsUnit (b : FractionalIdeal O⁰ K)),
-      b ⊔ Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠 = ⊤ ∧
+      b ⊔ Ideal.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠 = ⊤ ∧
         ClassGroup.mk K hb.unit = x) :
     (clMap).ker ≤ hO.residueClassHom.range := by
   intro x hx
@@ -369,10 +374,12 @@ private theorem ker_le_range_residueClassHom_of [IsFractionRing O K] (hO : Numbe
       (nonZeroDivisors_le_comap_nonZeroDivisors_of_injective _
         (Subalgebra.inclusion_injective hO.le_integralClosure))
       (hb.unit : FractionalIdeal O⁰ K) =
-      ((b.map (Subalgebra.inclusion hO.le_integralClosure) : Ideal _) :
+      ((b.map
+        ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) : Ideal (integralClosure ℤ K)) :
         FractionalIdeal (integralClosure ℤ K)⁰ K) := by
     rw [IsUnit.unit_spec]; exact FractionalIdeal.extended_coeIdeal_eq_map _ _ b
-  replace hx : (((b.map (Subalgebra.inclusion hO.le_integralClosure) : Ideal _) :
+  replace hx : (((b.map
+    ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) : Ideal (integralClosure ℤ K)) :
       FractionalIdeal (integralClosure ℤ K)⁰ K) :
         Submodule (integralClosure ℤ K) K).IsPrincipal := by
     rw [← he]; exact hx
@@ -380,9 +387,10 @@ private theorem ker_le_range_residueClassHom_of [IsFractionRing O K] (hO : Numbe
   rw [FractionalIdeal.coeToSubmodule_coeIdeal, IsLocalization.coeSubmodule_isPrincipal K le_rfl]
     at hx
   obtain ⟨α, hmap⟩ :
-      ∃ α, b.map (Subalgebra.inclusion hO.le_integralClosure) = Ideal.span {α} := hx.1
+      ∃ α, b.map ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = Ideal.span {α} := hx.1
   have hα : Ideal.span {α} ⊔ 𝔠 = ⊤ := hmap ▸ hO.map_sup_eq_top_of_sup_eq_top hbc
-  have hb' : b = (Ideal.span {α}).comap (Subalgebra.inclusion hO.le_integralClosure) := by
+  have hb' : b = (Ideal.span {α}).comap
+    ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) := by
     rw [← hmap, hO.comap_map_eq_of_sup_eq_top hbc]
   refine ⟨(isUnit_mk_of_span_sup_eq_top hα).unit, ?_⟩
   rw [hO.residueClassHom_apply _ (IsUnit.unit_spec _).symm]
@@ -402,9 +410,10 @@ private theorem ker_le_range_residueClassHom_of [IsFractionRing O K] (hO : Numbe
 /-- **The residue unit map** `(O/𝔠)ˣ → (𝒪_K/𝔠)ˣ`, induced by the ring homomorphism
 `O/(𝔠 ∩ O) → 𝒪_K/𝔠` (Conrad, §5, p. 16). -/
 noncomputable def residueUnitsMap (hO : NumberField.IsOrder K O) :
-    (O ⧸ Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠)ˣ →*
+    (O ⧸ Ideal.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠)ˣ →*
       (integralClosure ℤ K ⧸ 𝔠)ˣ :=
-  Units.map (Ideal.quotientMap (I := Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠)
+  Units.map (Ideal.quotientMap (I := Ideal.comap
+    ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠)
     𝔠 (Subalgebra.inclusion hO.le_integralClosure).toRingHom (fun _ hx => hx)).toMonoidHom
 
 variable (O) in
@@ -427,16 +436,16 @@ theorem comap_range_residueUnitsMap (hO : NumberField.IsOrder K O) :
   · rintro ⟨w, hw⟩
     -- `x ≡ ι(b) mod 𝔠` with `b ∈ O` forces `x ∈ ι(O)`
     have lift : ∀ (x : integralClosure ℤ K) (v : (O ⧸ Ideal.comap
-        (Subalgebra.inclusion hO.le_integralClosure) 𝔠)ˣ),
+        ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠)ˣ),
         Ideal.Quotient.mk 𝔠 x = (hO.residueUnitsMap v : integralClosure ℤ K ⧸ 𝔠) →
         ∃ γ : O, Subalgebra.inclusion hO.le_integralClosure γ = x := by
       intro x v hv
       obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective
-        (v : O ⧸ Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠)
+        (v : O ⧸ Ideal.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠)
       apply exists_eq_of_sub_mem hO (β := b)
       rw [← Ideal.Quotient.eq, hv]
       change Ideal.quotientMap _ _ _
-        (v : O ⧸ Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠) = _
+        (v : O ⧸ Ideal.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠) = _
       rw [← hb]
       rfl
     have hu : Ideal.Quotient.mk 𝔠 (u : integralClosure ℤ K) =
@@ -487,15 +496,17 @@ theorem ker_residueClassHom [IsFractionRing O K] (hO : NumberField.IsOrder K O) 
       ClassGroup.mk_eq_one_iff, IsUnit.unit_spec, FractionalIdeal.coeToSubmodule_coeIdeal,
       IsLocalization.coeSubmodule_isPrincipal K le_rfl] at ht
     obtain ⟨g, hcomap⟩ : ∃ g : O, (Ideal.span {α}).comap
-        (Subalgebra.inclusion hO.le_integralClosure) = Ideal.span {g} := ht.1
+        ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) = Ideal.span {g} := ht.1
     have hspan : Ideal.span {α} =
         Ideal.span {Subalgebra.inclusion hO.le_integralClosure g} := by
       rw [← hO.map_comap_eq_of_sup_eq_top hαc, hcomap, Ideal.map_span, Set.image_singleton]
+      rfl
     obtain ⟨u, hu⟩ := (Ideal.span_singleton_eq_span_singleton.mp hspan).symm
-    have hgc : Ideal.span {g} ⊔ Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠 = ⊤ := by
+    have hgc : Ideal.span {g} ⊔ Ideal.comap
+      ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠 = ⊤ := by
       rw [← hcomap]; exact hO.sup_comap_eq_top_of_sup_eq_top hαc
     have hgu : IsUnit (Ideal.Quotient.mk
-        (Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠) g) :=
+        (Ideal.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠) g) :=
       isUnit_mk_of_span_sup_eq_top hgc
     have ht' : t = hO.residueUnitsMap hgu.unit * unitsMkMap O u := by
       ext1
@@ -506,11 +517,11 @@ theorem ker_residueClassHom [IsFractionRing O K] (hO : NumberField.IsOrder K O) 
   · refine sup_le ?_ ?_
     · rintro _ ⟨w, rfl⟩
       obtain ⟨β, hβ⟩ := Ideal.Quotient.mk_surjective
-        (w : O ⧸ Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠)
+        (w : O ⧸ Ideal.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠)
       have hmk : Ideal.Quotient.mk 𝔠 (Subalgebra.inclusion hO.le_integralClosure β) =
           (hO.residueUnitsMap w : integralClosure ℤ K ⧸ 𝔠) := by
         change _ = Ideal.quotientMap _ _ _
-          (w : O ⧸ Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠)
+          (w : O ⧸ Ideal.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠)
         rw [← hβ]; rfl
       rw [MonoidHom.mem_ker, hO.residueClassHom_apply _ hmk]
       exact hO.coprimeClass_inclusion β
@@ -522,12 +533,14 @@ theorem ker_residueClassHom [IsFractionRing O K] (hO : NumberField.IsOrder K O) 
 
 /-- The conductor, pulled back to `O`, is a nonzero ideal of `O`. -/
 private theorem comap_conductorIdeal_ne_bot (hO : NumberField.IsOrder K O) :
-    Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠 ≠ ⊥ := by
+    Ideal.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠 ≠ ⊥ := by
   obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hO.conductorIdeal_ne_bot
   obtain ⟨o, ho⟩ := exists_eq_of_sub_mem hO (β := 0) (by rwa [map_zero, sub_zero])
   intro h
-  have : o ∈ Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠 := by
-    rw [Ideal.mem_comap, ho]; exact hx
+  have : o ∈ Ideal.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠 := by
+    rw [Ideal.mem_comap]
+    change Subalgebra.inclusion hO.le_integralClosure o ∈ 𝔠
+    exact ho.symm ▸ hx
   rw [h, Ideal.mem_bot] at this
   rw [this, map_zero] at ho
   exact hx0 ho.symm
@@ -631,7 +644,7 @@ theorem residueUnitsMap_injective (hO : NumberField.IsOrder K O) :
 `[(𝒪_K/𝔠)ˣ : (O/𝔠)ˣ] · #(O/𝔠)ˣ = #(𝒪_K/𝔠)ˣ`. -/
 theorem index_range_residueUnitsMap_mul_natCard (hO : NumberField.IsOrder K O) :
     hO.residueUnitsMap.range.index *
-        Nat.card (O ⧸ Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠)ˣ =
+        Nat.card (O ⧸ Ideal.comap ((Subalgebra.inclusion hO.le_integralClosure).toRingHom) 𝔠)ˣ =
       Nat.card (integralClosure ℤ K ⧸ 𝔠)ˣ := by
   rw [← Subgroup.card_mul_index hO.residueUnitsMap.range, mul_comm,
     Nat.card_congr (MonoidHom.ofInjective hO.residueUnitsMap_injective).toEquiv]

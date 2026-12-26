@@ -75,16 +75,16 @@ theorem mod_four_eq_zero_or_one_of_mul_self_eq_revPerm (n : ℕ) (σ : Equiv.Per
       exact absurd hk1 (by decide)
     have hsup := sum_cycleType (@Fin.revPerm n)
     rw [hct, Multiset.sum_replicate, smul_eq_mul] at hsup
-    have hfp_le_one : ((@Fin.revPerm n).support)ᶜ.card ≤ 1 := by
+    have hfp_le_one : ((@Fin.revPerm n).supportFinset)ᶜ.card ≤ 1 := by
       rw [Finset.card_le_one_iff]
       intro a b ha hb
       rw [Finset.mem_compl] at ha hb
-      rw [Equiv.Perm.mem_support, not_not] at ha hb
+      rw [Equiv.Perm.mem_supportFinset_iff, not_not] at ha hb
       have ha' := congr_arg Fin.val ha
       have hb' := congr_arg Fin.val hb
       simp [Fin.revPerm_apply, Fin.rev] at ha' hb'
       exact Fin.ext (by omega)
-    have hcard_eq : n = (@Fin.revPerm n).support.card + ((@Fin.revPerm n).support)ᶜ.card := by
+    have hcard_eq : n = (@Fin.revPerm n).supportFinset.card + ((@Fin.revPerm n).supportFinset)ᶜ.card := by
       rw [Finset.card_add_card_compl]
       simp [Fintype.card_fin]
     obtain ⟨j, hj⟩ := heven

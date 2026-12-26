@@ -427,6 +427,8 @@ theorem half_dense_flow_cap : ∀ p q, hFr p q ≤ aggregate ht hh huc p q := by
   intro p q
   fin_cases p <;> fin_cases q <;>
     simp [aggregate, hcls00, hcls01, hcls10, hcls11, hFr, hu, huc]
+  have hf : ({0} : Finset (Fin 1)).filter (fun e => ht e = 0 ∧ hh e = 1) = {0} := by decide
+  rw [hf]
   norm_num
 
 theorem half_dense_flow_cons :

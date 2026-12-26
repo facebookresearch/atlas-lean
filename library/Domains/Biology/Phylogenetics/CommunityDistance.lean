@@ -206,7 +206,7 @@ private theorem sum_sum_eq_two_mul_sum_sym2 [DecidableEq V] (S : Finset V) (f : 
   rw [← Finset.sum_fiberwise_of_maps_to hmaps, Finset.mul_sum]
   refine Finset.sum_congr rfl fun e he => ?_
   induction e using Sym2.ind with
-  | h u v =>
+  | mk u v =>
     rw [Finset.mem_filter, Finset.mk_mem_sym2_iff, Sym2.mk_isDiag_iff] at he
     obtain ⟨⟨hu, hv⟩, huv⟩ := he
     have hfib : (S.offDiag.filter fun x => s(x.1, x.2) = s(u, v)) = {(u, v), (v, u)} := by

@@ -11,6 +11,7 @@ module
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleDifferential.Maps
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleBoundaryLeft.Signs
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleBoundaryRight.Signs
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 @[expose] public section
 

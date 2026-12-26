@@ -11,6 +11,7 @@ module
 public import CSLibExt.Languages.LambdaCalculus.LocallyNameless.Untyped.NormalForm
 public import Cslib.Languages.LambdaCalculus.LocallyNameless.Untyped.FullBetaConfluence
 public import Cslib.Foundations.Relation.Confluence
+import Cslib.Foundations.Relation.Termination
 
 /-!
 # Tests for relational β-normal forms of locally closed terms

@@ -65,13 +65,15 @@ example : Module.length ℚ[ε] ℚ[ε] = 2 := by
 
 -- The constant coefficient projection is surjective onto `ℚ`, with maximal kernel.
 example : Module.finrank ℚ (IsLocalRing.ResidueField ℚ[ε]) = 1 := by
-  let π := TrivSqZeroExt.fstHom ℚ ℚ ℚ
+  let π : ℚ[ε] →ₐ[ℚ] ℚ := TrivSqZeroExt.fstHom ℚ ℚ ℚ
   have hsurj : Function.Surjective π := fun x ↦ ⟨TrivSqZeroExt.inl x, by simp [π]⟩
-  have hk : RingHom.ker π.toRingHom = IsLocalRing.maximalIdeal ℚ[ε] :=
-    IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective π.toRingHom hsurj)
-  let e : IsLocalRing.ResidueField ℚ[ε] ≃ₐ[ℚ] ℚ :=
-    (Ideal.quotientEquivAlgOfEq ℚ hk.symm).trans (Ideal.quotientKerAlgEquivOfSurjective hsurj)
-  rw [e.toLinearEquiv.finrank_eq, Module.finrank_self]
+  let I : Ideal ℚ[ε] := RingHom.ker π.toRingHom
+  have hmax : I.IsMaximal := RingHom.ker_isMaximal_of_surjective π.toRingHom hsurj
+  have hk : I = IsLocalRing.maximalIdeal ℚ[ε] := IsLocalRing.eq_maximalIdeal hmax
+  let e₁ : IsLocalRing.ResidueField ℚ[ε] ≃ₐ[ℚ] (ℚ[ε] ⧸ I) :=
+    Ideal.quotientEquivAlgOfEq ℚ hk.symm
+  let e₂ : (ℚ[ε] ⧸ I) ≃ₐ[ℚ] ℚ := Ideal.quotientKerAlgEquivOfSurjective (f := π) hsurj
+  exact (e₁.trans e₂).toLinearEquiv.finrank_eq.trans (Module.finrank_self ℚ)
 
 example (D : Factorization ℚ ℚ ℚ) : totalWeight D = 1 := by
   simpa only [Module.finrank_self] using totalLocalDegree ℚ ℚ ℚ D

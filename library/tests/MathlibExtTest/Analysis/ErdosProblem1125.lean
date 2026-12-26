@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.ErdosProblem1125
+import Mathlib.Tactic.IntervalCases
 
 namespace MathlibExt.Analysis.ErdosProblem1125Wanted
 

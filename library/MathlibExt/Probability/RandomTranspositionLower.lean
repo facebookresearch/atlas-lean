@@ -79,7 +79,7 @@ private theorem expect_erase_pow (s : Finset (Fin n)) {u : ℝ} (hu : 0 ≤ u) (
     ring
 
 private noncomputable def moved (s : Finset (Fin n)) (σ : WalkPerm n) : ℝ :=
-  if s ⊆ σ.support then 1 else 0
+  if s ⊆ σ.supportFinset then 1 else 0
 
 private noncomputable def movedMass (k : ℕ) (s : Finset (Fin n)) : ℝ :=
   ∑ σ, walk n k σ * moved s σ
@@ -88,13 +88,13 @@ private noncomputable def movedMass (k : ℕ) (s : Finset (Fin n)) : ℝ :=
 omit [NeZero n] in
 private theorem moved_swap_le (s : Finset (Fin n)) (i j : Fin n) (σ : WalkPerm n) :
     moved s (swap i j * σ) ≤ moved ((s.erase i).erase j) σ := by
-  have hsub : s ⊆ (swap i j * σ).support → (s.erase i).erase j ⊆ σ.support := by
+  have hsub : s ⊆ (swap i j * σ).supportFinset → (s.erase i).erase j ⊆ σ.supportFinset := by
     intro h x hx
     obtain ⟨hxj, hxi, hxs⟩ := (by simpa only [Finset.mem_erase] using hx :
       x ≠ j ∧ x ≠ i ∧ x ∈ s)
-    rw [Perm.mem_support]
+    rw [Perm.mem_supportFinset_iff]
     intro he
-    have := Perm.mem_support.mp (h hxs)
+    have := Perm.mem_supportFinset_iff.mp (h hxs)
     exact this (by simp [Perm.mul_apply, he, swap_apply_of_ne_of_ne hxi hxj])
   unfold moved
   split_ifs <;> grind
@@ -136,8 +136,8 @@ private theorem uniform_movedMass :
     ∑ σ : WalkPerm n, uniform _ σ * moved Finset.univ σ =
       (numDerangements n : ℝ) / n.factorial := by
   classical
-  have he (σ : WalkPerm n) : Finset.univ ⊆ σ.support ↔ σ ∈ derangements (Fin n) := by
-    simp [derangements, Finset.subset_iff, Perm.mem_support]
+  have he (σ : WalkPerm n) : Finset.univ ⊆ σ.supportFinset ↔ σ ∈ derangements (Fin n) := by
+    simp [derangements, Finset.subset_iff, Perm.mem_supportFinset_iff]
   simp only [uniform, moved, he, mul_ite, mul_one, mul_zero, ← Finset.sum_filter,
     Finset.sum_const, nsmul_eq_mul]
   rw [← Fintype.card_subtype, card_derangements_fin_eq_numDerangements, Fintype.card_perm,

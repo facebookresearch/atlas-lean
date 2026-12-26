@@ -74,7 +74,7 @@ example : compressPolynomial 1 (n := 2) (by decide)
       simpa only [C_1] using degree_X_pow_add_C (n := 2) (by decide) (1 : ZMod 7)]
     refine (degree_lt_iff_coeff_zero _ _).2 fun m hm ↦ ?_
     simp only [canonicalFixture, coeff_add, coeff_C_mul, coeff_X, coeff_C, show m ≠ 0 by omega,
-      show 1 ≠ m by omega, ite_false, mul_zero, add_zero]
+      show m ≠ 1 by omega, ite_false, mul_zero, add_zero]
   funext i
   rw [hclass, compressPolynomial_mk_apply, hrem]
   fin_cases i

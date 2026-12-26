@@ -195,7 +195,7 @@ lemma componentGraph_edge_of_walk_from_base {K : Set (Site 2)} {f g : Site 2}
     (q : (faceBoundaryGraph K).Walk f g) {e : Sym2 (Site 2)} (he : e ∈ q.edges) :
     e ∈ (componentGraph K f).edgeSet := by
   induction e with
-  | h x y =>
+  | mk x y =>
     have hxadj : (faceBoundaryGraph K).Adj x y := q.adj_of_mem_edges he
     have hx : x ∈ q.support := q.fst_mem_support_of_mem_edges he
     have hy : y ∈ q.support := q.snd_mem_support_of_mem_edges he
@@ -307,7 +307,7 @@ lemma componentCovers_of_faceBoundaryConnected {K : Set (Site 2)} {T : Finset (S
     ∀ e ∈ (faceBoundaryGraph K).edgeSet, e ∈ (componentGraph K f).edgeSet := by
   intro e he
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [SimpleGraph.mem_edgeSet] at he
     have hxT : x ∈ T := Finset.mem_coe.mp (hsupp he.mem_support_left)
     have hyT : y ∈ T := Finset.mem_coe.mp (hsupp he.symm.mem_support_left)

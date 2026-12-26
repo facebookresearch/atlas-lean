@@ -15,6 +15,7 @@ public import MathlibExt.LinearAlgebra.ExteriorPower.Deletion
 public import Mathlib.Algebra.Module.Submodule.Equiv
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.BaseChange
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
+public import Mathlib.LinearAlgebra.ExteriorPower.BaseChange
 public import Mathlib.RingTheory.GradedAlgebra.TensorProduct
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
 
@@ -22,10 +23,10 @@ public import Mathlib.LinearAlgebra.TensorProduct.Tower
 # Base change for exterior powers
 
 This file constructs the canonical map from the scalar extension of an
-exterior power to the exterior power of the scalar extension. It is natural
-for every module, commutes with deletion, and is always an equivalence. The
-equivalence is the restriction of Mathlib's exterior-algebra base-change
-isomorphism to the native homogeneous decomposition.
+exterior power to the exterior power of the scalar extension. It is natural for every module
+and commutes with deletion. Its forward linear map agrees with Mathlib’s
+exterior-power base-change equivalence, and its composition with the
+homogeneous inclusion agrees with the exterior-algebra base-change map.
 -/
 
 @[expose] public section
@@ -199,130 +200,30 @@ theorem baseChangeMap_inclusion (n : ℕ) :
   change s • ExteriorAlgebra.ιMulti S n (fun i => (1 : S) ⊗ₜ[R] a i) = _
   exact (nativeBaseChangeEquiv_tmul_ιMulti R S M n s a).symm
 
-private theorem nativeBaseChangeEquiv_symm_ι_mem (v : S ⊗[R] M) :
-    (ExteriorAlgebra.baseChangeEquiv R M S).symm (ExteriorAlgebra.ι S v) ∈
-      (⋀[R]^1 M).baseChange S := by
-  induction v using TensorProduct.inductionOn with
-  | tmul s m =>
-      rw [ExteriorAlgebra.baseChangeEquiv_symm_apply]
-      exact Submodule.tmul_mem_baseChange_of_mem s (by
-        change ExteriorAlgebra.ι R m ∈ (LinearMap.range (ExteriorAlgebra.ι R)) ^ 1
-        rw [pow_one]
-        exact LinearMap.mem_range_self _ m)
-  | add v z hv hz =>
-      rw [map_add, map_add]
-      exact Submodule.add_mem _ hv hz
-
-private theorem nativeBaseChangeEquiv_symm_mem (n : ℕ)
-    (a : ExteriorAlgebra S (S ⊗[R] M)) (ha : a ∈ ⋀[S]^n (S ⊗[R] M)) :
-    (ExteriorAlgebra.baseChangeEquiv R M S).symm a ∈ (⋀[R]^n M).baseChange S := by
-  change a ∈ (LinearMap.range (ExteriorAlgebra.ι S)) ^ n at ha
-  induction ha using Submodule.pow_induction_on_left' with
-  | algebraMap s =>
-      rw [AlgEquiv.commutes, Algebra.algebraMap_eq_smul_one]
-      exact Submodule.smul_mem _ s
-        (SetLike.one_mem_graded (fun k : ℕ => (⋀[R]^k M).baseChange S))
-  | add _ _ _ _ _ ha hb =>
-      rw [map_add]
-      exact Submodule.add_mem _ ha hb
-  | mem_mul _ hm _ _ _ ih =>
-      obtain ⟨v, rfl⟩ := hm
-      rw [map_mul]
-      simpa only [Nat.add_comm] using
-        SetLike.mul_mem_graded (A := fun k : ℕ => (⋀[R]^k M).baseChange S)
-          (nativeBaseChangeEquiv_symm_ι_mem R S M v) ih
-
-private theorem nativeBaseChangeEquiv_map_degree (n : ℕ) :
-    ((⋀[R]^n M).baseChange S).map
-        (ExteriorAlgebra.baseChangeEquiv R M S).toLinearMap =
-      ⋀[S]^n (S ⊗[R] M) := by
-  apply le_antisymm
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [Submodule.baseChange] at ha
-    obtain ⟨t, rfl⟩ := ha
-    have h := LinearMap.congr_fun (baseChangeMap_inclusion R S M n) t
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.subtype_apply] at h
-    rw [← h]
-    exact (baseChangeMap R S M n t).property
-  · intro a ha
-    exact ⟨(ExteriorAlgebra.baseChangeEquiv R M S).symm a,
-      nativeBaseChangeEquiv_symm_mem R S M n a ha,
-      (ExteriorAlgebra.baseChangeEquiv R M S).apply_symm_apply a⟩
-
-private def nativeDegreeBaseChangeEquiv (n : ℕ) :
-    S ⊗[R] (⋀[R]^n M) ≃ₗ[S] (⋀[S]^n (S ⊗[R] M)) :=
-  (LinearEquiv.ofBijective ((⋀[R]^n M).toBaseChange S)
-      (DirectSum.toBaseChange_bijective (S := S) (fun k : ℕ => ⋀[R]^k M) n)).trans
-    ((ExteriorAlgebra.baseChangeEquiv R M S).toLinearEquiv.ofSubmodules
-      ((⋀[R]^n M).baseChange S) (⋀[S]^n (S ⊗[R] M))
-      (nativeBaseChangeEquiv_map_degree R S M n))
-
-private theorem nativeDegreeBaseChangeEquiv_toLinearMap (n : ℕ) :
-    (nativeDegreeBaseChangeEquiv R S M n).toLinearMap = baseChangeMap R S M n := by
-  apply TensorProduct.AlgebraTensorModule.curry_injective
-  apply LinearMap.ext
-  intro s
-  apply LinearMap.ext
-  intro a
-  apply Subtype.ext
-  change (nativeDegreeBaseChangeEquiv R S M n (s ⊗ₜ[R] a) :
-      ExteriorAlgebra S (S ⊗[R] M)) =
-    (baseChangeMap R S M n (s ⊗ₜ[R] a) : ExteriorAlgebra S (S ⊗[R] M))
-  have h : (nativeDegreeBaseChangeEquiv R S M n (s ⊗ₜ[R] a) :
-      ExteriorAlgebra S (S ⊗[R] M)) =
-      ExteriorAlgebra.baseChangeEquiv R M S (s ⊗ₜ[R] (a : ExteriorAlgebra R M)) := by
-    rw [nativeDegreeBaseChangeEquiv, LinearEquiv.trans_apply,
-      LinearEquiv.ofSubmodules_apply]
-    change ExteriorAlgebra.baseChangeEquiv R M S
-        (((⋀[R]^n M).toBaseChange S (s ⊗ₜ[R] a) : S ⊗[R] ExteriorAlgebra R M)) = _
-    rw [Submodule.coe_toBaseChange_tmul]
-  rw [h]
-  simpa only [LinearMap.comp_apply, LinearMap.baseChange_tmul,
-    Submodule.subtype_apply, AlgEquiv.toLinearMap_apply] using
-    (LinearMap.congr_fun (baseChangeMap_inclusion R S M n) (s ⊗ₜ[R] a)).symm
-
-private theorem baseChangeMap_bijective (n : ℕ) :
-    Function.Bijective (baseChangeMap R S M n) := by
-  rw [← nativeDegreeBaseChangeEquiv_toLinearMap R S M n]
-  exact (nativeDegreeBaseChangeEquiv R S M n).bijective
-
-/-- Exterior powers commute with arbitrary extension of scalars. The
-forward map is canonical and no basis or flatness hypothesis is needed. -/
-@[no_expose]
-def baseChangeEquiv (n : ℕ) :
-    S ⊗[R] (⋀[R]^n M) ≃ₗ[S] (⋀[S]^n (S ⊗[R] M)) :=
-  LinearEquiv.ofBijective (baseChangeMap R S M n)
-    (baseChangeMap_bijective R S M n)
-
 /-- The equivalence has the original canonical map as its forward linear map. -/
 @[simp]
 theorem baseChangeEquiv_toLinearMap (n : ℕ) :
-    (baseChangeEquiv R S M n).toLinearMap = baseChangeMap R S M n := by
-  apply LinearMap.ext
-  intro p
-  rfl
-
-@[simp]
-theorem baseChangeEquiv_apply_tmul_ιMulti
-    (n : ℕ) (s : S) (a : Fin n → M) :
-    baseChangeEquiv R S M n (s ⊗ₜ[R] ιMulti R n a) =
-      s • ιMulti S n (fun i => (1 : S) ⊗ₜ[R] a i) :=
-  baseChangeMap_apply_tmul_ιMulti R S M n s a
+    (baseChangeEquiv R M S n).toLinearMap = baseChangeMap R S M n := by
+  apply baseChange_linearMap_ext R S M n
+  intro s a
+  change baseChangeEquiv R M S n (s ⊗ₜ[R] ιMulti R n a) =
+    baseChangeMap R S M n (s ⊗ₜ[R] ιMulti R n a)
+  rw [baseChangeEquiv_tmul_ιMulti, baseChangeMap_apply_tmul_ιMulti]
 
 /-- The inverse equivalence recovers the actual scalar-extended exterior word. -/
 @[simp↓]
 theorem baseChangeEquiv_symm_apply_smul_ιMulti
     (n : ℕ) (s : S) (a : Fin n → M) :
-    (baseChangeEquiv R S M n).symm
+    (baseChangeEquiv R M S n).symm
         (s • ιMulti S n (fun i => (1 : S) ⊗ₜ[R] a i)) =
       s ⊗ₜ[R] ιMulti R n a := by
-  rw [← baseChangeEquiv_apply_tmul_ιMulti R S M n s a]
-  exact (baseChangeEquiv R S M n).symm_apply_apply _
+  rw [← baseChangeEquiv_tmul_ιMulti (R := R) s a]
+  exact (baseChangeEquiv R M S n).symm_apply_apply _
 
 /-- The inverse on an unscaled exterior word is the actual tensor of that word. -/
 @[simp]
 theorem baseChangeEquiv_symm_apply_ιMulti (n : ℕ) (a : Fin n → M) :
-    (baseChangeEquiv R S M n).symm
+    (baseChangeEquiv R M S n).symm
         (ιMulti S n (fun i => (1 : S) ⊗ₜ[R] a i)) =
       (1 : S) ⊗ₜ[R] ιMulti R n a := by
   simpa only [one_smul] using
@@ -331,18 +232,22 @@ theorem baseChangeEquiv_symm_apply_ιMulti (n : ℕ) (a : Fin n → M) :
 /-- In degree zero the exterior base-change equivalence is the canonical
 scalar-extension identification. -/
 theorem baseChangeEquiv_zero :
-    (baseChangeEquiv R S M 0).trans (zeroEquiv S (S ⊗[R] M)) =
+    (baseChangeEquiv R M S 0).trans (zeroEquiv S (S ⊗[R] M)) =
       ((zeroEquiv R M).baseChange R S _ _).trans
         (TensorProduct.AlgebraTensorModule.rid R S S) := by
   apply LinearEquiv.toLinearMap_injective
+  change (zeroEquiv S (S ⊗[R] M)).toLinearMap.comp (baseChangeEquiv R M S 0).toLinearMap = _
+  rw [baseChangeEquiv_toLinearMap]
   exact baseChangeMap_zero R S M
 
 /-- In degree one the exterior base-change equivalence is the base change of
 the canonical degree-one equivalence. -/
 theorem baseChangeEquiv_one :
-    (baseChangeEquiv R S M 1).trans (oneEquiv S (S ⊗[R] M)) =
+    (baseChangeEquiv R M S 1).trans (oneEquiv S (S ⊗[R] M)) =
       (oneEquiv R M).baseChange R S _ _ := by
   apply LinearEquiv.toLinearMap_injective
+  change (oneEquiv S (S ⊗[R] M)).toLinearMap.comp (baseChangeEquiv R M S 1).toLinearMap = _
+  rw [baseChangeEquiv_toLinearMap]
   exact baseChangeMap_one R S M
 
 /-- Naturality of the canonical exterior base-change map. -/

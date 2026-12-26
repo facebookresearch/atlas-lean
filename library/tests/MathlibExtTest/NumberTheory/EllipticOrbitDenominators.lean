@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.EllipticOrbitDenominators
+import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 
 #print axioms MathlibExt.NumberTheory.elliptic_orbit_denominators
 
@@ -20,7 +21,7 @@ example (z : ℍ) (hz : (z : ℂ) = 1 + ρ) : ∃ g : SL(2, ℤ), z = g • ρ :
   (elliptic_orbit_denominators z).2.2 ⟨1, 1, by norm_num, by norm_num, by rw [hz]; push_cast; ring⟩
 
 -- (1 + i)/2 lies in the orbit of i, as 2 divides 1² + 1.
-example (z : ℍ) (hz : (z : ℂ) = (1 + Complex.I) / 2) : ∃ g : SL(2, ℤ), z = g • I :=
+example (z : ℍ) (hz : (z : ℂ) = (1 + Complex.I) / 2) : ∃ g : SL(2, ℤ), z = g • (.I : ℍ) :=
   (elliptic_orbit_denominators z).1.2
     ⟨1, 2, by norm_num, by norm_num, by rw [hz, coe_I]; push_cast; ring⟩
 
@@ -29,7 +30,7 @@ example (z : ℍ) (hz : (z : ℂ) = (2 + ρ) / 3) : ∃ g : SL(2, ℤ), z = g �
   (elliptic_orbit_denominators z).2.2 ⟨2, 3, by norm_num, by norm_num, by rw [hz]; push_cast; ring⟩
 
 -- i/2 is not in the orbit of i: the real and imaginary parts force a = 0 and c = 2, and 2 ∤ 1.
-example (z : ℍ) (hz : (z : ℂ) = Complex.I / 2) : ¬ ∃ g : SL(2, ℤ), z = g • I := by
+example (z : ℍ) (hz : (z : ℂ) = Complex.I / 2) : ¬ ∃ g : SL(2, ℤ), z = g • (.I : ℍ) := by
   intro hg
   obtain ⟨a, c, hc, hd, h⟩ := (elliptic_orbit_denominators z).1.1 hg
   rw [hz, coe_I, div_eq_div_iff (by norm_num) (by exact_mod_cast hc.ne')] at h

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.RingTheory.ZMod.LocalRing
 import MathlibExt.NumberTheory.WieferichOrder
 
@@ -33,7 +34,7 @@ public theorem sq_dvd_pow_two_pow_add_one_iff_wieferich {a n p : ℕ} (hp : p.Pr
   have hp_gt : 2 < p := lt_of_le_of_ne hp.two_le hp2.symm
   have : Fact (2 < p) := ⟨hp_gt⟩
   have : Fact (2 < p ^ 2) := ⟨hp_gt.trans_le (Nat.le_self_pow two_ne_zero p)⟩
-  have : Fact p.Prime := ⟨hp⟩
+  letI : Fact p.Prime := ⟨hp⟩
   -- Modulo any divisor greater than two, the half power is -1 and its square is 1.
   have order_of_dvd (m : ℕ) [Fact (2 < m)] (hm : m ∣ a ^ 2 ^ n + 1) :
       orderOf (a : ZMod m) = 2 ^ (n + 1) := by
@@ -57,7 +58,9 @@ public theorem sq_dvd_pow_two_pow_add_one_iff_wieferich {a n p : ℕ} (hp : p.Pr
     -- The reduction of x - 1 is nonzero modulo p, so x - 1 is a unit modulo p².
     have hunit : IsUnit (x - 1) := by
       apply (ZMod.isLocalHom_castHom_pow (n := p) two_ne_zero).map_nonunit
-      simp only [x, map_sub, map_pow, map_natCast, map_one, isUnit_iff_ne_zero, sub_ne_zero]
+      simp only [x, map_sub, map_pow, map_natCast, map_one]
+      apply isUnit_iff_ne_zero.mpr
+      rw [sub_ne_zero]
       apply pow_ne_one_of_lt_orderOf (pow_ne_zero _ two_ne_zero)
       rw [horder]
       exact Nat.pow_lt_pow_succ (by decide)

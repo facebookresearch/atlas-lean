@@ -226,7 +226,7 @@ private theorem matrix_part (θ₁ θ₂ : ℝ) (N : ℕ) :
       simp only [Polynomial.coeff_monomial, Finsupp.single_apply]
       have n1 : ¬ ((↑j : ℕ) - 1 = ↑i) := by omega
       have n2 : ¬ ((↑j : ℕ) = ↑i) := by omega
-      rw [ite_eq_right n1, ite_eq_right n2]
+      rw [ite_eq_right (Ne.symm n1), ite_eq_right (Ne.symm n2)]
       simp
     · intro i
       simp only [LinearMap.toMatrix_apply, hA, Module.Basis.constr_basis,
@@ -240,7 +240,7 @@ private theorem matrix_part (θ₁ θ₂ : ℝ) (N : ℕ) :
       · simp only [hi, genCoeff_zero, genRate_zero]
         simp
       · have n1 : ¬ ((↑i : ℕ) - 1 = ↑i) := by omega
-        rw [ite_eq_right n1]
+        rw [ite_eq_right (Ne.symm n1)]
         simp
 
 /-- For positive mutation parameters, the Wright–Fisher generator annihilates constants

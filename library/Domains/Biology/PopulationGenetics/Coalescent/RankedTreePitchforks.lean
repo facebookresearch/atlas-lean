@@ -103,7 +103,7 @@ theorem coeff_jointPolynomial (m k j : ℕ) :
     (jointPolynomial m).coeff (markDegrees k j) = (jointCount m k j : ℚ) := by
   simp only [jointPolynomial, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial,
     markDegrees_eq_iff, jointCount, Prod.ext_iff]
-  simp
+  simp [eq_comm]
 
 /-- One internal rank means two leaves, one cherry and no pitchfork: `P_1 = x`. -/
 theorem jointPolynomial_one : jointPolynomial 1 = MvPolynomial.X false := by

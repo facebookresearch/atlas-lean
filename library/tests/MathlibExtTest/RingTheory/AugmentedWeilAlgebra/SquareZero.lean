@@ -39,7 +39,7 @@ example (r : ℕ) (z : (finiteSquareZero.{u} 𝕜 r).carrier) :
     (finiteSquareZero 𝕜 r).augmentation z = z.down.fst :=
   finiteSquareZero_augmentation 𝕜 r z
 
-example (r : ℕ) : RingHom.ker (finiteSquareZero.{u} 𝕜 r).augmentation ^ 2 = ⊥ :=
+example (r : ℕ) : RingHom.ker (finiteSquareZero.{u} 𝕜 r).augmentation.toRingHom ^ 2 = ⊥ :=
   (finiteSquareZero 𝕜 r).augmentationKernel_pow_succ
 
 example (r : ℕ) : finiteSquareZeroMap.{u} 𝕜 (LinearMap.id : (Fin r → 𝕜) →ₗ[𝕜] (Fin r → 𝕜)) =
@@ -108,7 +108,7 @@ example : (W 1).order = 1 := rfl
 
 example : (trivialScalar.{1} ℚ).order = 0 := rfl
 
-example : RingHom.ker (trivialScalar.{1} ℚ).augmentation = ⊥ :=
+example : RingHom.ker (trivialScalar.{1} ℚ).augmentation.toRingHom = ⊥ :=
   (RingHom.injective_iff_ker_eq_bot _).mp ULift.algEquiv.injective
 
 /-- The element `(3, (5, 7))` of `W 2`. -/

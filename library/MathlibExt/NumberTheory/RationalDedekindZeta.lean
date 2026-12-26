@@ -38,15 +38,15 @@ public theorem rational_dedekind_zeta_coefficients_and_residue_one :
       Tendsto (fun s : ℂ ↦ (s - 1) * riemannZeta s) (𝓝[≠] 1) (𝓝 1) := by
   classical
   let e := Rat.ringOfIntegersEquiv
-  have norm (I : Ideal (𝓞 ℚ)) : (I.map e).absNorm = I.absNorm := by
+  have norm (I : Ideal (𝓞 ℚ)) : (I.map e.toRingHom).absNorm = I.absNorm := by
     rw [Ideal.absNorm_apply,Ideal.absNorm_apply,Submodule.cardQuot_apply,Submodule.cardQuot_apply]
     exact Nat.card_congr (Ideal.quotientEquiv I _ e rfl).symm.toEquiv
   have ex (n : ℕ) : ∃! J : Ideal (𝓞 ℚ), J.absNorm = n := by
     let J := Ideal.span {(n:𝓞 ℚ)}
-    have mJ : J.map e = Ideal.span {(n:ℤ)} := by simp [J,Ideal.map_span,Set.image_singleton]
+    have mJ : J.map e.toRingHom = Ideal.span {(n:ℤ)} := by simp [J,Ideal.map_span,Set.image_singleton]
     have N : J.absNorm=n := by rw [← norm,mJ,Ideal.absNorm_span_natCast]; simp
     refine ⟨J,N,fun I hI ↦ ?_⟩
-    have eq : I.map e = J.map e := by
+    have eq : I.map e.toRingHom = J.map e.toRingHom := by
       rw [mJ,← hI,← norm I]; exact (Int.ideal_span_absNorm_eq_self _).symm
     have hj := congrArg (Ideal.comap e.toRingHom) eq
     change Ideal.comap e.toRingHom (Ideal.map e.toRingHom I) =

@@ -717,7 +717,7 @@ theorem roots_of_unity_in_cyclo (hpo : Odd p) (x : K)
             (by rw [map_neg, map_one]; exact neg_one_mul _)
         rw [h5] at h4
         exact h4
-      rwa [IsPrimitiveRoot.coe_toInteger] at h2
+      exact (congrArg (fun z : K => z ^ i) (IsPrimitiveRoot.coe_toInteger hζ)).symm.trans h2
     rw [hKi]
     ring
 
@@ -1599,8 +1599,8 @@ lemma lemma2 [Module A G] (S : systemOfUnits p G s) (hs : S.IsFundamental)
       have : i = j ↔ j ∉ Set.range (Fin.succAbove i) := by simp [@eq_comm _ i]
       split_ifs with hij
       · rw [Finsupp.mapDomain_notin_range, zero_add, hij]
-        rwa [← this]
-      · obtain ⟨j, rfl⟩ := not_imp_comm.mp this.mpr hij
+        exact this.mp hij.symm
+      · obtain ⟨j, rfl⟩ := not_imp_comm.mp this.mpr (Ne.symm hij)
         rw [Finsupp.mapDomain_apply_of_injective Fin.succAbove_right_injective, add_zero,
           Finsupp.comapDomain_apply]
     have := S'.isMaximal p hp G hf
@@ -2327,8 +2327,9 @@ lemma comap_span_galRestrict_eq_of_cyclic (β : B) (η : Bˣ)
     rwa [RingEquiv.toRingHom_eq_coe, Ideal.map_comap_of_equiv, map_inv] at this
   apply_fun (Ideal.span {·}) at hβ
   rw [← Ideal.span_singleton_mul_span_singleton, Ideal.span_singleton_eq_top.mpr η.isUnit,
-    ← Ideal.one_eq_top, one_mul, ← Set.image_singleton, ← Ideal.map_span] at hβ
-  change Ideal.map (galRestrict A K L B σ : B →+* B) _ = _ at hβ
+    ← Ideal.one_eq_top, one_mul, ← Set.image_singleton] at hβ
+  change Ideal.span ((galRestrict A K L B σ : B →+* B) '' ({β} : Set B)) = _ at hβ
+  rw [← Ideal.map_span] at hβ
   generalize σ'⁻¹ = σ'
   obtain ⟨n, rfl : σ ^ n = σ'⟩ := mem_powers_iff_mem_zpowers.mpr (hσ σ')
   rw [map_pow]
@@ -2396,7 +2397,7 @@ theorem Ideal.isPrincipal_pow_finrank_of_isPrincipal_map [IsDedekindDomain A] {I
     apply IsLocalization.ringHom_ext (nonZeroDivisors A)
     ext
     simp only [RingHom.coe_comp, RingHom.coe_coe,
-      AlgEquiv.coe_ringEquiv, Function.comp_apply, AlgEquiv.commutes,
+      AlgEquiv.coe_toRingEquiv, Function.comp_apply, AlgEquiv.commutes,
       ← IsScalarTower.algebraMap_apply]
     rw [IsScalarTower.algebraMap_apply A B L, AlgEquiv.commutes, ← IsScalarTower.algebraMap_apply]
   have : Algebra.IsSeparable (FractionRing A) (FractionRing B) :=

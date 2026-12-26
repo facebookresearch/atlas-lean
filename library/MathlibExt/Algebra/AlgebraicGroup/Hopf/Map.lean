@@ -146,17 +146,17 @@ convolution monoids of points, by pre-composition: the equiv-version of the cont
 functoriality `mapDomain`. -/
 noncomputable def _root_.BialgEquiv.mapDomainMulEquiv (e : H₁ ≃ₐc[R] H₂) :
     WithConv (H₂ →ₐ[R] A) ≃* WithConv (H₁ →ₐ[R] A) where
-  toFun := mapDomain (A := A) (e : H₁ →ₐc[R] H₂)
-  invFun := mapDomain (A := A) (e.symm : H₂ →ₐc[R] H₁)
+  toFun := mapDomain (A := A) e.toBialgHom
+  invFun := mapDomain (A := A) e.symm.toBialgHom
   map_mul' := map_mul _
   left_inv f := by
-    have h : (mapDomain (A := A) (e.symm : H₂ →ₐc[R] H₁)).comp
-        (mapDomain (A := A) (e : H₁ →ₐc[R] H₂)) = MonoidHom.id _ := by
+    have h : (mapDomain (A := A) e.symm.toBialgHom).comp
+        (mapDomain (A := A) e.toBialgHom) = MonoidHom.id _ := by
       rw [← mapDomain_comp, e.comp_symm, mapDomain_id]
     exact DFunLike.congr_fun h f
   right_inv f := by
-    have h : (mapDomain (A := A) (e : H₁ →ₐc[R] H₂)).comp
-        (mapDomain (A := A) (e.symm : H₂ →ₐc[R] H₁)) = MonoidHom.id _ := by
+    have h : (mapDomain (A := A) e.toBialgHom).comp
+        (mapDomain (A := A) e.symm.toBialgHom) = MonoidHom.id _ := by
       rw [← mapDomain_comp, e.symm_comp, mapDomain_id]
     exact DFunLike.congr_fun h f
 
@@ -164,14 +164,14 @@ noncomputable def _root_.BialgEquiv.mapDomainMulEquiv (e : H₁ ≃ₐc[R] H₂)
 @[simp]
 lemma _root_.BialgEquiv.mapDomainMulEquiv_apply (e : H₁ ≃ₐc[R] H₂)
     (f : WithConv (H₂ →ₐ[R] A)) :
-    mapDomainMulEquiv e f = mapDomain (e : H₁ →ₐc[R] H₂) f := (rfl)
+    mapDomainMulEquiv e f = mapDomain e.toBialgHom f := (rfl)
 
 /-- `mapDomainMulEquiv` acts by pre-composition with the inverse bialgebra equivalence in the
 reverse direction. -/
 @[simp]
 lemma _root_.BialgEquiv.mapDomainMulEquiv_symm_apply (e : H₁ ≃ₐc[R] H₂)
     (f : WithConv (H₁ →ₐ[R] A)) :
-    (mapDomainMulEquiv (A := A) e).symm f = mapDomain (e.symm : H₂ →ₐc[R] H₁) f := (rfl)
+    (mapDomainMulEquiv (A := A) e).symm f = mapDomain e.symm.toBialgHom f := (rfl)
 
 end BialgebraEquiv
 

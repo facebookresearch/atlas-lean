@@ -64,7 +64,8 @@ private lemma plus_rank : (T + 1).rank = 2 := by
 private lemma nullities : Module.finrank ℂ (LinearMap.ker (T - 1).mulVecLin) = 1 ∧
     Module.finrank ℂ (LinearMap.ker (T + 1).mulVecLin) = 2 := by
   have rn (A : M) : A.rank + Module.finrank ℂ (LinearMap.ker A.mulVecLin) = 4 := by
-    simpa [rank] using A.mulVecLin.finrank_range_add_finrank_ker
+    rw [← Matrix.finrank_range_mulVecLin]
+    simpa only [Module.finrank_fin_fun] using A.mulVecLin.finrank_range_add_finrank_ker
   have m := rn (T - 1); have p := rn (T + 1); rw [minus_rank] at m; rw [plus_rank] at p; omega
 
 private lemma not_exact : T ∉ commutators (Fin 4) := by

@@ -156,34 +156,36 @@ open AdicCompletionFunctorialityAux in
 /-- A ring equivalence induces an equivalence of adic completions. -/
 theorem AdicCompletion.exists_ringEquiv_map_of_ringEquiv
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] (I : Ideal R) (e : R ≃+* S) :
-    ∃ ê : AdicCompletion I R ≃+* AdicCompletion (I.map e) S,
+    ∃ ê : AdicCompletion I R ≃+* AdicCompletion (I.map e.toRingHom) S,
       ∀ r : R, ê (algebraMap R (AdicCompletion I R) r) =
-        algebraMap S (AdicCompletion (I.map e) S) (e r) := by
+        algebraMap S (AdicCompletion (I.map e.toRingHom) S) (e r) := by
   classical
-  have hJn : ∀ n : ℕ, (I.map e) ^ n = (I ^ n).map (e : R →+* S) := fun n =>
-    (Ideal.map_pow (e : R →+* S) I n).symm
-  have hf : ∀ n : ℕ, I ^ n ≤ ((I.map e) ^ n).comap (e : R →+* S) := by
+  have hJn : ∀ n : ℕ, (I.map e.toRingHom) ^ n = (I ^ n).map e.toRingHom := fun n =>
+    (Ideal.map_pow e.toRingHom I n).symm
+  have hf : ∀ n : ℕ, I ^ n ≤ ((I.map e.toRingHom) ^ n).comap e.toRingHom := by
     intro n x hx
     rw [Ideal.mem_comap, hJn]
     exact Ideal.mem_map_of_mem _ hx
-  have hg : ∀ n : ℕ, (I.map e) ^ n ≤ (I ^ n).comap (e.symm : S →+* R) := by
+  have hg : ∀ n : ℕ, (I.map e.toRingHom) ^ n ≤ (I ^ n).comap e.symm.toRingHom := by
     intro n y hy
-    rw [hJn, Ideal.map_comap_of_equiv] at hy
-    exact hy
-  let φ := transportHom I (I.map e) (e : R →+* S) hf
-  let ψ := transportHom (I.map e) I (e.symm : S →+* R) hg
+    rw [hJn] at hy
+    have he : (I ^ n).map e.toRingHom = (I ^ n).comap e.symm.toRingHom :=
+      Ideal.map_comap_of_equiv e
+    exact he ▸ hy
+  let φ := transportHom I (I.map e.toRingHom) e.toRingHom hf
+  let ψ := transportHom (I.map e.toRingHom) I e.symm.toRingHom hg
   have hφψ : ∀ y, φ (ψ y) = y :=
-    transportHom_transportHom (I.map e) I (e.symm : S →+* R) (e : R →+* S) hg hf
+    transportHom_transportHom (I.map e.toRingHom) I e.symm.toRingHom e.toRingHom hg hf
       e.apply_symm_apply
   have hψφ : ∀ x, ψ (φ x) = x :=
-    transportHom_transportHom I (I.map e) (e : R →+* S) (e.symm : S →+* R) hf hg
+    transportHom_transportHom I (I.map e.toRingHom) e.toRingHom e.symm.toRingHom hf hg
       e.symm_apply_apply
-  let ê : AdicCompletion I R ≃+* AdicCompletion (I.map e) S :=
+  let ê : AdicCompletion I R ≃+* AdicCompletion (I.map e.toRingHom) S :=
     { toFun := φ, invFun := ψ, left_inv := hψφ, right_inv := hφψ,
       map_mul' := fun x y => φ.map_mul x y, map_add' := fun x y => φ.map_add x y }
   refine ⟨ê, fun r => ?_⟩
   change φ (algebraMap R (AdicCompletion I R) r) =
-    algebraMap S (AdicCompletion (I.map e) S) (e r)
+    algebraMap S (AdicCompletion (I.map e.toRingHom) S) (e r)
   apply AdicCompletion.ext_evalₐ
   intro n
   rw [evalₐ_transportHom, AdicCompletion.algebraMap_apply, AdicCompletion.algebraMap_apply,
@@ -201,8 +203,8 @@ theorem IsLocalRing.exists_ringEquiv_adicCompletion_maximalIdeal_comp_algebraMap
         AdicCompletion (IsLocalRing.maximalIdeal S) S,
       ∀ r : R, ê (algebraMap R (AdicCompletion (IsLocalRing.maximalIdeal R) R) r) =
         algebraMap S (AdicCompletion (IsLocalRing.maximalIdeal S) S) (e r) := by
-  have hmap : (IsLocalRing.maximalIdeal R).map e = IsLocalRing.maximalIdeal S := by
-    have hmax : ((IsLocalRing.maximalIdeal R).map e).IsMaximal := Ideal.map_isMaximal_of_equiv e
-    exact IsLocalRing.eq_maximalIdeal hmax
+  have hmap : (IsLocalRing.maximalIdeal R).map e.toRingHom = IsLocalRing.maximalIdeal S := by
+    have hR : (IsLocalRing.maximalIdeal R).IsMaximal := inferInstance
+    exact IsLocalRing.eq_maximalIdeal (hR.map_bijective e.toRingHom e.bijective)
   exact hmap ▸ AdicCompletion.exists_ringEquiv_map_of_ringEquiv
     (IsLocalRing.maximalIdeal R) e

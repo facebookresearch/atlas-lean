@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 public import CSLibExt.Languages.IMP.Denotational
 public import CSLibExt.Languages.IMP.HoareTotal
+public import Mathlib.Data.Set.BooleanAlgebra
 
 /-!
 # Total preconditions as least fixed points

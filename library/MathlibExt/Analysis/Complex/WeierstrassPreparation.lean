@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.Analytic.ChangeOrigin
 import Mathlib.Analysis.Calculus.ImplicitContDiff
 import Mathlib.Analysis.Complex.CauchyIntegral

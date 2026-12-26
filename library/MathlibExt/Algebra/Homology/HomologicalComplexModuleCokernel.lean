@@ -115,9 +115,9 @@ If C_i is the component of the induced cokernel map and Qᵢ is
 θ_g,i ∘ C_i = Qᵢ ∘ θ_f,i. -/
 @[reassoc]
 theorem moduleCokernelDegreeIso_naturality (i : ι) :
-    (cokernel.map f g a.left a.right a.w.symm).f i ≫ (moduleCokernelDegreeIso g i).hom =
+    (cokernel.map f g a.left a.right a.w).f i ≫ (moduleCokernelDegreeIso g i).hom =
       (moduleCokernelDegreeIso f i).hom ≫ moduleRangeQuotientMap f a i := by
-  have hπ : (cokernel.π f).f i ≫ (cokernel.map f g a.left a.right a.w.symm).f i =
+  have hπ : (cokernel.π f).f i ≫ (cokernel.map f g a.left a.right a.w).f i =
       a.right.f i ≫ (cokernel.π g).f i := by
     have hz : f ≫ (a.right ≫ cokernel.π g) = 0 := by
       calc

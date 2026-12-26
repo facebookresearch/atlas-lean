@@ -103,7 +103,8 @@ theorem exists_tendsto_atTop_inf_measure_levelSet_pos
   let : IsProbabilityMeasure μIcc01 := ⟨hmass⟩
   let L (n : ℕ) := eLpNorm (f n) 1 μIcc01
   let y (n : ℕ) := (L n).toReal / 2
-  have hfin (n : ℕ) : L n ≠ ∞ := ((hf_L2 n).mono_exponent (by norm_num : (1 : ℝ≥0∞) ≤ 2)).ne
+  have hfin (n : ℕ) : L n ≠ ∞ :=
+    ((hf_L2 n).mono_exponent (by norm_num : (1 : ℝ≥0∞) ≤ 2)).eLpNorm_lt_top.ne
   refine ⟨y, tendsto_atTop.mpr fun b => ?_, ?_⟩
   · have he : ∀ᶠ n in atTop, ENNReal.ofReal (2 * max b 0) < L n :=
       hL1_div.eventually_const_lt ENNReal.ofReal_lt_top

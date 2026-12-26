@@ -26,25 +26,29 @@ private abbrev QI := QuadraticAlgebra ℚ (-1) 0
 private abbrev Ext (S : Type*) [CommRing S] [Algebra ℚ S] :=
   QuadraticAlgebra S (algebraMap ℚ S (-1)) (algebraMap ℚ S 0)
 
-private noncomputable def realGaussian : Ext ℝ ≃ₐ[ℝ] ℂ where
-  toFun x := ⟨x.re,x.im⟩
-  invFun z := ⟨z.re,z.im⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' x y := rfl
-  map_mul' x y := by apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im]; ring
-  commutes' _ := rfl
+private noncomputable def realGaussian : Ext ℝ ≃ₐ[ℝ] ℂ :=
+  AlgEquiv.ofCommutes
+    { toFun x := ⟨x.re,x.im⟩
+      invFun z := ⟨z.re,z.im⟩
+      left_inv _ := rfl
+      right_inv _ := rfl
+      map_add' x y := rfl
+      map_mul' x y := by apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im]; ring }
+    (fun _ ↦ rfl)
 
-private noncomputable def splitGaussian : Ext ℂ ≃ₐ[ℂ] ℂ × ℂ where
-  toFun x := (x.re+Complex.I*x.im,x.re-Complex.I*x.im)
-  invFun z := ⟨(z.1+z.2)/2,(z.1-z.2)/(2*Complex.I)⟩
-  left_inv x := by ext <;> dsimp <;> field_simp <;> ring
-  right_inv z := by apply Prod.ext <;> dsimp <;> field_simp <;> ring
-  map_add' x y := by apply Prod.ext <;> dsimp <;> ring
-  map_mul' x y := by
-    apply Prod.ext <;> simp only [re_mul,im_mul,Prod.fst_mul,Prod.snd_mul,map_neg,map_one,map_zero]
-    all_goals linear_combination (norm := ring1) -x.im*y.im*Complex.I_sq
-  commutes' r := by change (r+Complex.I*0,r-Complex.I*0)=(r,r); simp
+private noncomputable def splitGaussian : Ext ℂ ≃ₐ[ℂ] ℂ × ℂ :=
+  AlgEquiv.ofCommutes
+    { toFun x := (x.re+Complex.I*x.im,x.re-Complex.I*x.im)
+      invFun z := ⟨(z.1+z.2)/2,(z.1-z.2)/(2*Complex.I)⟩
+      left_inv x := by ext <;> dsimp <;> field_simp <;> ring
+      right_inv z := by apply Prod.ext <;> dsimp <;> field_simp <;> ring
+      map_add' x y := by apply Prod.ext <;> dsimp <;> ring
+      map_mul' x y := by
+        apply Prod.ext <;> simp only [re_mul,im_mul,Prod.fst_mul,Prod.snd_mul,map_neg,map_one,map_zero]
+        all_goals linear_combination (norm := ring1) -x.im*y.im*Complex.I_sq }
+    (fun r ↦ by
+      change (r + Complex.I * 0, r - Complex.I * 0) = (r, r)
+      simp)
 
 /-- **Real scalar extension of the Gaussian rational algebra.**
 Let $A=\mathbb Q[j]/(j^2+1)$, with coordinates $s+tj$ for $s,t\in\mathbb Q$. The real algebra

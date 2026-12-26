@@ -1053,7 +1053,7 @@ private theorem continuous_gapPolynomialOn_coeff {ι : Type*} (t : ℝ) (s : Fin
       Complex.continuous_ofReal.comp (continuous_const.sub (continuous_apply i))
     have hj : Continuous (fun a : ι → ℝ ↦ (gapPolynomialOn t s a).coeff j.2) := ih j.2
     change Continuous (fun a : ι → ℝ ↦
-      ((if 1 = j.1 then (1 : ℂ) else 0) - (if j.1 = 0 then ((t - a i : ℝ) : ℂ) else 0)) *
+      ((if j.1 = 1 then (1 : ℂ) else 0) - (if j.1 = 0 then ((t - a i : ℝ) : ℂ) else 0)) *
         (gapPolynomialOn t s a).coeff j.2)
     have hz : Continuous (fun a : ι → ℝ ↦
         if j.1 = 0 then ((t - a i : ℝ) : ℂ) else 0) := by

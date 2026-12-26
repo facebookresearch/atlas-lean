@@ -42,7 +42,7 @@ private theorem yes : clusterDeletionDec (bitEncode (path 1)) = true := by
   · have hs : (Graph (path 1)).edgeSet \ H.edgeSet ⊆ {s((2 : Fin 3), 1)} := by
       intro z
       induction z using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         fin_cases a <;> fin_cases b <;>
           simp [Graph, path, H, Cslib.Complexity.Karp.edgeGraph]
     exact (Set.ncard_le_ncard hs).trans_eq (Set.ncard_singleton _)

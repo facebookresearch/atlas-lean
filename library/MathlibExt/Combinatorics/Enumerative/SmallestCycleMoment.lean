@@ -13,6 +13,8 @@ public import Mathlib.Dynamics.PeriodicPts.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.GroupTheory.Perm.Centralizer
 import Mathlib.Dynamics.PeriodicPts.Lemmas
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -105,7 +107,7 @@ private theorem orbit_eq {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm �
   simp only [orbitSet, mem_filter, mem_univ, true_and]
   exact ⟨fun ⟨i, hi⟩ ↦ by
     rw [← hi]
-    exact (h.1.perm_zpow _).mapsTo hx, fun hy ↦ h.2 hx hy⟩
+    exact (Set.BijOn.perm_zpow h.1 _).mapsTo hx, fun hy ↦ h.2 hx hy⟩
 
 private noncomputable def countLong (k : ℕ) (α : Type*) :=
   Nat.card {σ : Perm α // HasLongCycles k σ}
@@ -137,14 +139,15 @@ private theorem cycle_count (α : Type*) [Fintype α] (hn : 0 < Fintype.card α)
         have hc : σ.IsCycle := by
           obtain ⟨x⟩ := Fintype.card_pos_iff.mp hn
           exact ⟨x, hm x, fun y _ ↦ hs.2 (Set.mem_univ x) (Set.mem_univ y)⟩
-        have hu : σ.support = univ := by ext x; simp [Perm.mem_support, hm]
+        have hu : σ.supportFinset = univ := by ext x; simp [Perm.mem_supportFinset_iff, hm]
         simp [hc.cycleType, hu]
       · intro ht
         have hc : σ.IsCycle := card_cycleType_eq_one.mp (by simp [ht])
-        have hu : σ.support = univ := eq_univ_of_card _ (by
+        have hu : σ.supportFinset = univ := eq_univ_of_card _ (by
           simpa [ht] using σ.sum_cycleType.symm)
         exact ⟨σ.bijOn fun _ ↦ Iff.rfl, fun x _ y _ ↦ hc.sameCycle
-          (Perm.mem_support.mp (hu ▸ mem_univ x)) (Perm.mem_support.mp (hu ▸ mem_univ y))⟩
+          (Perm.mem_supportFinset_iff.mp (hu ▸ mem_univ x))
+          (Perm.mem_supportFinset_iff.mp (hu ▸ mem_univ y))⟩
     simpa [Nat.card_eq_fintype_card, Fintype.card_subtype, hiff] using
       card_of_cycleType_singleton (α := α) h le_rfl
   · have hc : Fintype.card α = 1 := by omega

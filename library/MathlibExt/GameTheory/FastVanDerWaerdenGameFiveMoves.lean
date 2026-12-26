@@ -23,6 +23,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Tauto
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Five-move wins in the fast van der Waerden game

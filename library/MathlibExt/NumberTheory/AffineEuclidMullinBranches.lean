@@ -60,7 +60,11 @@ public theorem affine_euclid_mullin_step (a : ℤ) (_ha : a ≠ 0) (c : ℕ) (_h
       exact_mod_cast ((dvd_add_right h').mp hpn : (p:ℤ) ∣ M)
     have fresh : p ∉ L := fun H ↦ hn ((List.dvd_prod H).mul_left c)
     refine ⟨fresh,?_,?_,?_,?_⟩
-    · simpa [List.nodup_append,hd] using (fun x hx h ↦ fresh (h ▸ hx) : ∀ x ∈ L, x ≠ p)
+    · rw [List.nodup_append]
+      refine ⟨hd, by simp, ?_⟩
+      intro x hx y hy
+      obtain rfl := List.mem_singleton.mp hy
+      exact fun heq => fresh (heq ▸ hx)
     · intro r hr; simp only [List.mem_append,List.mem_singleton] at hr
       exact hr.elim (hl r) (fun h ↦ h ▸ hp)
     · simpa only [List.prod_append,List.prod_cons,List.prod_nil,mul_one,← mul_assoc] using

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Foundations.Semantics.PlaceTransitionNet
+public import Mathlib.Data.Set.Lattice.Indexed
 
 /-!
 # Siphons and traps of place/transition nets

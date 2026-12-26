@@ -312,7 +312,7 @@ example :
 example : CherriesCommunicate (fun _ _ => (1 / 3 : ℝ)) := by
   rintro ⟨i, s⟩ ⟨j, t⟩
   induction s using Sym2.ind with
-  | h x y =>
+  | mk x y =>
     refine Relation.ReflTransGen.tail
       (Relation.ReflTransGen.single (b := (x, s(0, 1))) ⟨Sym2.mem_mk_left x y, by norm_num⟩)
       ⟨?_, by norm_num⟩
@@ -342,7 +342,7 @@ example (q : Fin 2 → Sym2 (Fin 2) → ℝ) : CherriesCommunicate q ↔ ∀ i s
     · exact hpos
   · rintro ⟨i, s⟩ ⟨j, t⟩
     induction s using Sym2.ind with
-    | h x y =>
+    | mk x y =>
       refine Relation.ReflTransGen.tail
         (Relation.ReflTransGen.single (b := (x, s(0, 1))) ⟨Sym2.mem_mk_left x y, hq _ _⟩)
         ⟨?_, hq _ _⟩

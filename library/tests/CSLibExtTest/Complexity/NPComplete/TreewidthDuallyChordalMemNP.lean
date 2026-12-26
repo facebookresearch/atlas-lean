@@ -43,7 +43,6 @@ private theorem edgeless (n : ℕ) :
   simp only [treewidthDuallyChordalDec, bitDecode_bitEncode, decide_eq_true_eq]
   refine ⟨⟨by simp [WellFormed], Equiv.refl _, fun i => ⟨i, le_rfl, Or.inl rfl, ?_⟩⟩, ?_⟩
   · simp [Graph, Cslib.Complexity.Karp.edgeGraph]
-    exact fun _ _ h₁ _ _ h₂ => h₂.trans h₁
   · refine treewidthAtMost_of_rankedBags (fun _ => 0) (fun _ => ∅) (by simp) ?_
       (fun _ => Or.inl rfl)
     simp [Graph, Cslib.Complexity.Karp.edgeGraph]

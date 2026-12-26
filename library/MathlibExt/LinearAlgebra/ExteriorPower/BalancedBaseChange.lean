@@ -54,7 +54,7 @@ def balancedBaseChangeEquiv (n : ℕ) :
   letI : Module k (⋀[R]^n (R ⊗[k] V)) := Module.compHom _ (algebraMap k R)
   letI : IsScalarTower k R (⋀[R]^n (R ⊗[k] V)) := IsScalarTower.of_compHom _ _ _
   let e : (⋀[R]^n (R ⊗[k] V)) ≃ₗ[R] (R ⊗[k] (⋀[k]^n V)) :=
-    (baseChangeEquiv k R V n).symm
+    (baseChangeEquiv k V R n).symm
   let eK : (⋀[R]^n (R ⊗[k] V)) ≃ₗ[k] (R ⊗[k] (⋀[k]^n V)) :=
     @LinearEquiv.restrictScalars k R (⋀[R]^n (R ⊗[k] V)) (R ⊗[k] (⋀[k]^n V))
       inferInstance inferInstance inferInstance inferInstance
@@ -85,7 +85,7 @@ theorem balancedBaseChangeEquiv_mk_smul_ιMulti
     TensorProduct.Balanced.congr_mk]
   change TensorProduct.Balanced.cancelEquiv k R M (⋀[k]^n V)
     (TensorProduct.Balanced.mk k R M (R ⊗[k] (⋀[k]^n V)) m
-      ((baseChangeEquiv k R V n).symm
+      ((baseChangeEquiv k V R n).symm
         (r • ιMulti R n (fun j => (1 : R) ⊗ₜ[k] a j)))) = _
   erw [baseChangeEquiv_symm_apply_smul_ιMulti, TensorProduct.Balanced.cancelEquiv_mk_tmul]
 

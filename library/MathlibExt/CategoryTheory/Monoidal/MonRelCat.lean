@@ -113,18 +113,18 @@ def graph {X Y : MonRelCat.{u}} (f : X →o Y) : X ⟶ Y where
 forward relation relates `x` to `y` when `e x ≤ y`, and the inverse relation relates `y` to
 `x` when `e.symm y ≤ x` (the upward-closed graphs of `e` and `e.symm`). -/
 def isoOfOrderIso {X Y : MonRelCat.{u}} (e : X ≃o Y) : X ≅ Y where
-  hom := graph (e : X →o Y)
-  inv := graph (e.symm : Y →o X)
+  hom := graph e.toOrderHom
+  inv := graph e.symm.toOrderHom
   hom_inv_id := by
-    have h : (e.symm : Y →o X).comp (e : X →o Y) = OrderHom.id := by
+    have h : e.symm.toOrderHom.comp e.toOrderHom = OrderHom.id := by
       ext x
       exact e.symm_apply_apply x
-    exact (graph_comp (e : X →o Y) (e.symm : Y →o X)).trans (congrArg graph h)
+    exact (graph_comp e.toOrderHom e.symm.toOrderHom).trans (congrArg graph h)
   inv_hom_id := by
-    have h : (e : X →o Y).comp (e.symm : Y →o X) = OrderHom.id := by
+    have h : e.toOrderHom.comp e.symm.toOrderHom = OrderHom.id := by
       ext x
       exact e.apply_symm_apply x
-    exact (graph_comp (e.symm : Y →o X) (e : X →o Y)).trans (congrArg graph h)
+    exact (graph_comp e.symm.toOrderHom e.toOrderHom).trans (congrArg graph h)
 
 @[simp] theorem isoOfOrderIso_hom_comp_rel {X Y Z : MonRelCat.{u}} (e : X ≃o Y)
     (f : Y ⟶ Z) (x : X) (z : Z) :

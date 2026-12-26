@@ -84,7 +84,7 @@ public theorem isSmoothAt_of_isSmoothAt_fiber
     rwa [← Ideal.over_def q p] at this
   let f : Sp →ₐ[S] Sq := IsLocalization.liftAlgHom
     (M := Algebra.algebraMapSubmonoid S p.primeCompl)
-    (f := Algebra.ofId S Sq) (fun y => IsLocalization.map_units Sq ⟨y.1, hle y.2⟩)
+    (f := Algebra.ofId S Sq) (fun y => IsLocalization.map_units Sq ⟨y.val, hle y.property⟩)
   let instSpSq : Algebra Sp Sq := f.toRingHom.toAlgebra
   have : IsScalarTower S Sp Sq := IsScalarTower.of_algebraMap_eq
     fun s => (f.commutes s).symm
@@ -115,7 +115,7 @@ public theorem isSmoothAt_of_isSmoothAt_fiber
     hQT.ne_top ((Ideal.eq_top_iff_one _).mpr (by rw [← h]; exact Ideal.zero_mem _))
   let κ := p.ResidueField
   let e : κ ⊗[R] S ≃ₐ[S] S ⊗[R] κ :=
-    { Algebra.TensorProduct.comm R κ S with commutes' := fun _ => rfl }
+    AlgEquiv.ofCommutes (Algebra.TensorProduct.comm R κ S).toRingEquiv fun _ => rfl
   let e₁ : T ≃ₐ[S] Sq ⊗[S] (κ ⊗[R] S) := Algebra.TensorProduct.comm S (κ ⊗[R] S) Sq
   let e₂ : Sq ⊗[S] (κ ⊗[R] S) ≃ₐ[S] Sq ⊗[S] (S ⊗[R] κ) :=
     Algebra.TensorProduct.congr (AlgEquiv.refl : Sq ≃ₐ[S] Sq) e
@@ -132,8 +132,10 @@ public theorem isSmoothAt_of_isSmoothAt_fiber
     exact e'.symm.surjective.comp (includeRight_surjective_of_residueField Rp Sq)
   let P : Ideal (p.Fiber S) := (IsLocalRing.maximalIdeal T).comap (algebraMap (p.Fiber S) T)
   have hP : P.IsPrime := Ideal.comap_isPrime _ _
-  have hQP : Q ≤ P := le_trans Ideal.le_comap_map
-    (Ideal.comap_mono (IsLocalRing.le_maximalIdeal hQT.ne_top))
+  have hQP : Q ≤ P := by
+    apply Ideal.map_le_iff_le_comap.mp
+    apply IsLocalRing.le_maximalIdeal (R := T)
+    exact hQT.ne_top
   have hMP : Disjoint (M : Set (p.Fiber S)) (P : Set (p.Fiber S)) := by
     rw [Set.disjoint_left]
     intro y hy hyP
@@ -165,7 +167,7 @@ public theorem isSmoothAt_of_isSmoothAt_fiber
   have hsm : Algebra.FormallySmooth κ (Localization.AtPrime Q) := ‹Algebra.IsSmoothAt κ Q›
   have : Algebra.FormallySmooth κ T :=
     @Algebra.FormallySmooth.of_equiv κ _ (Localization.AtPrime Q) T _ _ _ _ hsm
-      (eQ.restrictScalars κ)
+      (eQ.restrictScalars (S := p.Fiber S) κ)
   have hcomm : ((e' : T →ₐ[R] κ ⊗[Rp] Sq).comp
         (IsScalarTower.toAlgHom R κ T)).comp (IsScalarTower.toAlgHom R R κ) =
       ((IsScalarTower.toAlgHom R κ (κ ⊗[Rp] Sq))).comp
@@ -175,7 +177,7 @@ public theorem isSmoothAt_of_isSmoothAt_fiber
       IsScalarTower.toAlgHom R κ (κ ⊗[Rp] Sq) :=
     Ideal.ResidueField.algHom_ext hcomm
   let e'' : T ≃ₐ[κ] κ ⊗[Rp] Sq :=
-    AlgEquiv.ofRingEquiv (f := e'.toRingEquiv) (fun c => congrArg (fun g => g c) hcomm')
+    AlgEquiv.ofCommutes e'.toRingEquiv (fun c => congrArg (fun g => g c) hcomm')
   have : Algebra.FormallySmooth (IsLocalRing.ResidueField Rp)
       (IsLocalRing.ResidueField Rp ⊗[Rp] Sq) :=
     @Algebra.FormallySmooth.of_equiv κ _ T (κ ⊗[Rp] Sq) _ _ _ _

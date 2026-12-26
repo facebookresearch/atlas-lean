@@ -172,7 +172,7 @@ private lemma pizza_zeta_pow (n : ℕ) (hn : 2 ≤ n) :
   have h2 : Complex.exp ((n : ℂ) * (((2 * Real.pi / (n : ℝ) : ℝ)) * Complex.I)) = 1 := by
     rw [harg]
     exact Complex.exp_two_pi_mul_I
-  have h3 := Complex.exp_nat_mul (((2 * Real.pi / (n : ℝ) : ℝ)) * Complex.I) n
+  have h3 := Complex.exp_natCast_mul n ((2 * Real.pi / (n : ℝ) : ℝ) * Complex.I)
   rw [h3] at h2
   simpa using h2
 

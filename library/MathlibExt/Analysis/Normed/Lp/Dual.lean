@@ -322,7 +322,7 @@ theorem lpDualPairing_norm (hp_top : p ≠ ⊤) (a : lp (fun _ : ι => 𝕜) q) 
   · obtain ⟨b, hb, hbnorm⟩ := exists_coeff (q := q) hp_top
       (lpDualPairing (𝕜 := 𝕜) (ι := ι) (p := p) (q := q) a)
     have hba : b = a := by
-      apply Subtype.ext
+      apply lp.ext
       funext i
       rw [← lpDualPairing_apply_single (p := p) a i]
       exact (hb i).symm

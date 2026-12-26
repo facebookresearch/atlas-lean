@@ -11,6 +11,7 @@ module
 public import CSLibExt.MachineLearning.PACLearning.Occam
 public import Mathlib.MeasureTheory.MeasurableSpace.Pi
 public import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # PAC learning k-CNF by elimination (Valiant 1984, Theorem A)

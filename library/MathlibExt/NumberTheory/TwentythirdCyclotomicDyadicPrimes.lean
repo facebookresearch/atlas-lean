@@ -13,6 +13,9 @@ public import MathlibExt.NumberTheory.NumberField.SmallImaginaryQuadraticClassNu
 public import Mathlib.NumberTheory.NumberField.Cyclotomic.Ideal
 public import Mathlib.RingTheory.Ideal.Norm.RelNorm
 import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
+import Mathlib.Algebra.Algebra.Equiv
+import Mathlib.FieldTheory.Fixed
+import Mathlib.NumberTheory.NumberField.Basic
 import Mathlib.RingTheory.RamificationInertia.Basic
 import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.NumberTheory.NumberField.Ideal.KummerDedekind
@@ -84,6 +87,11 @@ private lemma degree_above (P : Ideal (𝓞 L)) [P.IsPrime] [P.LiesOver twoZ] : 
   let : IsCyclotomicExtension {23} ℚ L :=
     CyclotomicField.instIsCyclotomicExtensionSingletonNatSetOfCharZero 23 ℚ
   let : IsGalois ℚ L := IsCyclotomicExtension.isGalois {23} ℚ L
+  letI : MulSemiringAction (L ≃ₐ[ℚ] L) L := AlgEquiv.applyMulSemiringAction
+  haveI : FiniteDimensional ℚ L := inferInstance
+  letI : Fintype (L ≃ₐ[ℚ] L) := AlgEquiv.fintype ℚ L
+  haveI : Finite (L ≃ₐ[ℚ] L) := Finite.of_fintype _
+  let : IsGaloisGroup (L ≃ₐ[ℚ] L) ℚ L := IsGaloisGroup.of_isGalois ℚ L
   let : IsGaloisGroup (L ≃ₐ[ℚ] L) ℤ (𝓞 L) := IsGaloisGroup.of_isFractionRing _ ℤ (𝓞 L) ℚ L
   rw [←Ideal.inertiaDegIn_eq_inertiaDeg twoZ P (L ≃ₐ[ℚ] L)]
   have h := IsCyclotomicExtension.Rat.inertiaDegIn_eq_of_not_dvd (m := 23) 2 L (by decide)
@@ -99,7 +107,7 @@ private lemma dyadic_tower (K : IntermediateField ℚ L) (hk : finrank ℚ K = 2
   intro q; let : twoZ.IsMaximal := Int.ideal_span_isMaximal_of_prime 2
   let : P.IsMaximal := Ideal.IsMaximal.of_liesOver_isMaximal P twoZ
   let : P.LiesOver q := ⟨rfl⟩
-  let : q.IsPrime := Ideal.comap_isPrime _ P
+  let : q.IsPrime := (inferInstance : P.IsPrime).comap (algebraMap (𝓞 K) (𝓞 L))
   let : q.LiesOver twoZ := Ideal.under_liesOver_of_liesOver _ _ _
   let : q.IsMaximal := Ideal.IsMaximal.of_liesOver_isMaximal q twoZ
   have hq : q ∈ nonZeroDivisors (Ideal (𝓞 K)) := mem_nonZeroDivisors_of_ne_zero

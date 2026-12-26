@@ -107,7 +107,7 @@ omit [Fintype V] [DecidableEq V] in
 lemma bond_xnor (σ q : ConfigSpace V) (e : Sym2 V) :
     bond (xnor σ q) e = bond σ e * bond q e := by
   induction e with
-  | h a b => rw [bond_mk, bond_mk, bond_mk, spin_xnor, spin_xnor]; ring
+  | mk a b => rw [bond_mk, bond_mk, bond_mk, spin_xnor, spin_xnor]; ring
 
 omit [Fintype V] in
 omit [DecidableEq V] in

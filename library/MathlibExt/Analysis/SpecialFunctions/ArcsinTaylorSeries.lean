@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Algebra.Polynomial.Smeval
 import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Calculus.SmoothSeries

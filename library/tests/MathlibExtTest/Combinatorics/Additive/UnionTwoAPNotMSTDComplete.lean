@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDComplete
+import Mathlib.Tactic.IntervalCases
 
 /-! # Tests for `UnionTwoAPNotMSTDComplete` -/
 

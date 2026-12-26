@@ -16,6 +16,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.GeneralizedMarkovVietaEq
+import Mathlib.Algebra.Ring.Divisibility.Basic
 
 /-!
 # Pairwise coprimality of generalized Markov triples

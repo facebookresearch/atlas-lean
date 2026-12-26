@@ -10,6 +10,7 @@ module
 
 import CSLibExt.Languages.StaticAnalysis.ReachingDefinitions
 import Mathlib.Tactic.FinCases
+import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Tests for reaching definitions analysis

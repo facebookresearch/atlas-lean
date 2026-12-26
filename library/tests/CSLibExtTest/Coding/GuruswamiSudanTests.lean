@@ -36,7 +36,7 @@ theorem Q_weightedDegLE : WeightedDegLE 1 1 Q := by
   · rw [Q_coeff_zero, coeff_neg, coeff_X] at hij
     by_cases hi : i = 1
     · omega
-    · exact absurd (by simp [Ne.symm hi]) hij
+    · exact absurd (by simp [hi]) hij
   · rw [Q_coeff_one, coeff_one] at hij
     by_cases hi : i = 0
     · omega

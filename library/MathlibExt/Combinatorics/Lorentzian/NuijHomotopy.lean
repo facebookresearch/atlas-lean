@@ -153,7 +153,10 @@ private theorem scoeff_shiftOp_add_single_add_single [DecidableEq σ] (θ : ℝ)
   rw [scoeff_shiftOp]
   have hβ : ((((α + single j 1 + single k 1 : σ →₀ ℕ) i : ℕ)) : ℝ) =
       α i + (if j = i then 1 else 0) + (if k = i then 1 else 0) := by
-    simp only [coe_add, Pi.add_apply, Finsupp.single_apply]; split_ifs <;> simp
+    have he (a : σ) : (if i = a then (1 : ℕ) else 0) = if a = i then 1 else 0 :=
+      ite_cond_congr (propext eq_comm)
+    simp only [coe_add, Pi.add_apply, Finsupp.single_apply, he]
+    split_ifs <;> simp
   rw [hβ]
   have e1 : (α i : ℝ) * scoeff F (α + single j 1 + single k 1 - single i 1 + single m 1) =
       α i * scoeff F (α - single i 1 + single m 1 + single j 1 + single k 1) := by
@@ -932,6 +935,7 @@ private theorem coeff_smul_xpow (c : ℝ) (m : Fin n) (β : Fin n →₀ ℕ) :
     (c • xpow m d).1.coeff β = if single m d = β then c else 0 := by
   change (c • X m ^ d : MvPolynomial (Fin n) ℝ).coeff β = _
   simp [coeff_X_pow]
+  exact ite_cond_congr (propext eq_comm)
 
 private theorem pderiv_smul_xpow (c : ℝ) (m i : Fin n) (k : ℕ) :
     pderiv i (c • xpow m (k + 1)).1 =

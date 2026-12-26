@@ -16,6 +16,7 @@ import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Lagrange
 import MathlibExt.InformationTheory.MethodOfTypes
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Meromorphic continuation and residues of the ℓ-generalized Fibonacci zeta function

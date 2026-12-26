@@ -77,11 +77,21 @@ private theorem encode_classes (M : PerfectDGCategory C) (x : Cᵒᵖ) (i : ℤ)
       (by simp) (by simp)).mp ((hf x).quasiIsoAt _))
   let L := Localization.Construction.lift F hF
   let S := scAt (cellModule P) x i
-  let r : (scAt M.obj x i).homology ⟶ S.homology := L.map a
+  have hObj (N : RightModule k C) :
+      L.obj ((moduleQ (fun y => canonicalEvaluation (k := k) y)).obj N) =
+        (scAt N x i).homology :=
+    Functor.congr_obj (Localization.Construction.fac F hF) N
+  let r : (scAt M.obj x i).homology ⟶ S.homology :=
+    eqToHom (hObj M.obj).symm ≫ L.map a ≫ eqToHom (hObj (cellModule P))
+  let s : S.homology ⟶ (scAt M.obj x i).homology :=
+    eqToHom (hObj (cellModule P)).symm ≫ L.map b ≫ eqToHom (hObj M.obj)
+  have hcomp : L.map a ≫ L.map b = 𝟙 _ := by
+    rw [← L.map_comp, hab, L.map_id]
   have hr : Function.Injective r := by
-    have h : r ≫ L.map b = 𝟙 _ := (L.map_comp a b).symm.trans ((congrArg L.map hab).trans
-      (L.map_id _))
-    exact Function.LeftInverse.injective (g := fun v => L.map b v) fun v =>
+    have h : r ≫ s = 𝟙 _ := by
+      simp only [r, s, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+      rw [← Category.assoc (L.map a), hcomp, Category.id_comp, eqToHom_trans, eqToHom_refl]
+    exact Function.LeftInverse.injective (g := fun v => s v) fun v =>
       congrArg (fun m : (scAt M.obj x i).homology ⟶ (scAt M.obj x i).homology => m v) h
   have surj := (ModuleCat.epi_iff_surjective S.homologyπ).mp inferInstance
   obtain ⟨e⟩ := encode_matrix ((cellEmbedding C).obj x.unop).obj P.obj (i + 1)

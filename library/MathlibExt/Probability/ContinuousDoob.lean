@@ -108,7 +108,8 @@ theorem Martingale.lintegral_iSup_sq_le_of_continuous [IsProbabilityMeasure μ]
   have hMmeas : ∀ s, Measurable (M s) := fun s ↦ ((hM.1 s).mono (ℱ.le s)).measurable
   -- the discrete martingales
   have hdisc : ∀ n, Martingale (fun k ↦ M (gridPt t n k)) (gridFiltration ℱ t n) μ := fun n ↦
-    ⟨fun k ↦ hM.1 (gridPt t n k), fun i j hij ↦ hM.2 _ _ (gridPt_mono t n hij)⟩
+    ⟨fun k ↦ hM.stronglyAdapted (gridPt t n k),
+      fun {i j} hij ↦ hM.condExp_ae_eq (gridPt_mono t n hij)⟩
   have hmeasMax : ∀ n, Measurable (gridMax M t n) := fun n ↦ by
     have h := Finset.measurable_sup' (Finset.nonempty_range_add_one (n := 2 ^ n))
       (f := fun k ω ↦ |M (gridPt t n k) ω|)

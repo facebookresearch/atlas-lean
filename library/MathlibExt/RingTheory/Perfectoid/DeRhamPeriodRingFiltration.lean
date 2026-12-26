@@ -415,7 +415,9 @@ theorem filBDeRhamTheta_eq_zero_iff {i : ℤ} (x : (filBDeRham p i).restrictScal
     filBDeRhamTheta p i x = 0 ↔ (x : 𝔹) ∈ filBDeRham p (i + 1) := by
   obtain ⟨y, rfl⟩ := (filBDeRhamEquiv p i).surjective x
   have hT0 := algebraMap_logTeichmuller_epsilon_ne_zero p
-  rw [filBDeRhamTheta_filBDeRhamEquiv, ← RingHom.mem_ker,
+  rw [filBDeRhamTheta_filBDeRhamEquiv]
+  change (fontaineThetaBDeRhamPlus p).toRingHom y = 0 ↔ _
+  rw [← RingHom.mem_ker,
     ker_fontaineThetaBDeRhamPlus_eq_maximalIdeal,
     (IsDiscreteValuationRing.irreducible_iff_uniformizer _).1
       (irreducible_logTeichmuller_epsilon p), Ideal.mem_span_singleton', coe_filBDeRhamEquiv,

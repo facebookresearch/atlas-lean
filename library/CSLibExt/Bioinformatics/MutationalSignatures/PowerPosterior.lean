@@ -188,7 +188,8 @@ theorem coe_rate (θ : Params J K I) (j : J) (i : I) :
   rfl
 
 theorem measurable_rate (j : J) (i : I) : Measurable fun θ : Params J K I ↦ θ.rate j i := by
-  refine Measurable.subtype_mk ?_
+  unfold rate
+  refine Measurable.nonnegMk ?_ _
   simp only [ARDNMF.recon]
   exact Finset.measurable_sum _ fun k _ ↦
     ((measurable_pi_apply k).comp ((measurable_pi_apply j).comp measurable_L)).mul

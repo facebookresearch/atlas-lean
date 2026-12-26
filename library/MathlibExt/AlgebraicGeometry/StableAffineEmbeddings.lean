@@ -38,14 +38,14 @@ private lemma comp_coordinateTranslation {X : Scheme.{u}} (f : X ⟶ 𝔸(κ; S)
   apply hom_ext
   · simp [coordinateTranslation]
   · intro j
-    simp [coordinateTranslation, -Scheme.Hom.comp_app]
+    simp [coordinateTranslation, Scheme.Hom.comp_appTop, -Scheme.Hom.comp_app]
 
 private lemma coordinateTranslation_reindex (p : ι → κ) (v : κ → Γ(𝔸(ι; S), ⊤))
     (hv : ∀ i, v (p i) = 0) : coordinateTranslation p v ≫ reindex p S = reindex p S := by
   apply hom_ext
   · simp [coordinateTranslation]
   · intro i
-    simp [coordinateTranslation, -Scheme.Hom.comp_app, hv]
+    simp [coordinateTranslation, Scheme.Hom.comp_appTop, -Scheme.Hom.comp_app, hv]
 
 private lemma coordinateTranslation_comp_neg (p : ι → κ) (v : κ → Γ(𝔸(ι; S), ⊤))
     (hv : ∀ i, v (p i) = 0) : coordinateTranslation p v ≫ coordinateTranslation p (-v) = 𝟙 _ := by

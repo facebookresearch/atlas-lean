@@ -149,8 +149,7 @@ private theorem loop_iff {i : HexagonalSlitherLinkInstance} {n : ℕ} {D : List 
     constructor
     · intro k _ hk he
       rw [hv j hj.le, hv k hk.le] at he
-      exact hp.getVert_injOn' (by change j ≤ p.length - 1; omega)
-        (by change k ≤ p.length - 1; omega) he
+      exact hp.getVert_injOn' (Set.mem_Iio.mpr hj) (Set.mem_Iio.mpr hk) he
     · obtain ⟨c, hc, r, hr, he⟩ := adj_iff.mp (p.adj_getVert_succ hj)
       refine ⟨c, hd.mem (by omega), hc, r, hd.mem (by omega), hr, ?_⟩
       rwa [link, hv j hj.le, hv (j + 1) hj]

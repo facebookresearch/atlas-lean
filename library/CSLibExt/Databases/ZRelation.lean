@@ -115,7 +115,7 @@ theorem ZRelation.deltaRules [DecidableEq A] {D : Type*} {S T : Finset A} :
       · subst h1
         simp [ha]
       · by_cases h2 : t ∈ X
-        · simp [h1, h2]
+        · simp [h1, h2, Ne.symm h1]
         · simp [h1, h2, Ne.symm h1]
   refine ⟨⟨fun r s h => ?_, ?_⟩, ⟨fun X Y h => ?_, ?_⟩, fun p R ΔR => ?_, fun h R ΔR => ?_,
     fun R ΔR R' ΔR' => ?_, fun R ΔR R' ΔR' => ?_, fun t hlin => ?_⟩

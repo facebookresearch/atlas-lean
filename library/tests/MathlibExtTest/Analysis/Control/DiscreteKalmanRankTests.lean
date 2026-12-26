@@ -41,7 +41,7 @@ example (x : Fin 2 → ℚ) (u : ℕ → Fin 1 → ℚ) :
   refine ⟨?_, ?_⟩
   · simp [tvTraj_eq_orderedProd, orderedProd_self]
   · have h : Set.range (reachabilityMatrix swap actuator 0).col = ∅ := Set.range_eq_empty _
-    simp [Matrix.rank_eq_finrank_span_cols, h]
+    simp [← Matrix.finrank_span_range_col, h]
 
 -- With no state coordinates every target is reached, even with no input and no time.
 example (A : Matrix (Fin 0) (Fin 0) ℚ) (B : Matrix (Fin 0) (Fin 1) ℚ)
@@ -89,7 +89,7 @@ example : (reachabilityMatrix swap actuator 1).rank = 1 ∧
   have h1 : (reachabilityMatrix swap actuator 1).rank ≤ 1 := by
     simpa using (reachabilityMatrix swap actuator 1).rank_le_card_width
   have hne : (reachabilityMatrix swap actuator 1).rank ≠ 0 := by
-    rw [Matrix.rank_eq_finrank_span_cols, ← Matrix.range_mulVecLin]
+    rw [← Matrix.finrank_range_mulVecLin]
     intro h
     have hr := Submodule.finrank_eq_zero.mp h
     have hmem : ![1, 0] ∈ LinearMap.range (reachabilityMatrix swap actuator 1).mulVecLin :=

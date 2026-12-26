@@ -264,7 +264,7 @@ private lemma map_supported {α : Type*} (q : P α) (f : α → α)
     (hf : ∀ i ∈ q.weights.support, f i = i) : q.map f = q := by
   rw [← StdSimplex.map_id q]
   conv_lhs => rw [StdSimplex.map_id]
-  exact StdSimplex.ext (Finsupp.mapDomain_congr hf)
+  exact StdSimplex.ext (Finsupp.mapDomain_congr rfl hf)
 
 private lemma ord_ext {n m : SimplexCategory} {f g : double n ⟶ m}
     (h : ∀ a, f.toOrderHom (enc n a) = g.toOrderHom (enc n a)) : f = g :=

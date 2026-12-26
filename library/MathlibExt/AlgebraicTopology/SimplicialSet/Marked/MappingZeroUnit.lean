@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingComplex
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.MappingComplex
 
 /-!
 # Actual zero-simplex evaluation of marked mapping complexes
@@ -18,6 +20,8 @@ form the unit isomorphism. Zero-simplex evaluation therefore identifies the
 mapping complex with the actual marked Hom set, retaining both coordinate
 maps and pre/postcomposition.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u
@@ -35,7 +39,7 @@ def toParameterZero (k : ParameterMarking) (X : Marked.{u}) :
   · refine { hom := SSet.stdSimplex.isTerminalObj₀.from X.toSSet, preserve := ?_ }
     intro a _
     change _ ∈ Set.range ((Δ[0] : SSet.{u}).σ (0 : Fin 1))
-    refine ⟨zeroVertex, ?_⟩
+    refine ⟨SSet.stdSimplex.obj₀Equiv.symm 0, ?_⟩
     apply (SSet.yonedaEquiv (X := (Δ[0] : SSet.{u})) (n := ⦋1⦌)).symm.injective
     exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
   · exact toMax (SSet.stdSimplex.isTerminalObj₀.from X.toSSet)

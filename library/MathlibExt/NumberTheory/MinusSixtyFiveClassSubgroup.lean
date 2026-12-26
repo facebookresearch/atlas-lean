@@ -113,13 +113,13 @@ private lemma obstacles : ¬ U.IsPrincipal ∧ ¬ (V^2).IsPrincipal ∧ ¬ (U*V^
     apply nonsq z (n := 18) _ (by decide) (by decide); nlinarith [Zsqrtd.norm_nonneg (by decide) z]
 
 private lemma marked {T : Type*} [CommRing T] [IsDedekindDomain T] (e : A ≃+* T) :
-    let P := U.map e; let Q := V.map e
+    let P := U.map e.toRingHom; let Q := V.map e.toRingHom
     ∃ (hP : P ∈ (Ideal T)⁰) (hQ : Q ∈ (Ideal T)⁰),
       let x := ClassGroup.mk0 ⟨P,hP⟩; let y := ClassGroup.mk0 ⟨Q,hQ⟩
       P^2=S (e 2) ∧ Q^4=S (e a) ∧ x^2=1 ∧ y^4=1 ∧
       ∀ i<2, ∀ j<4, x^i*y^j=1 ↔ i=0 ∧ j=0 := by
   intro P Q
-  have mapS (b : A) : (S b).map e=S (e b) := by simp [S,Ideal.map_span]
+  have mapS (b : A) : (S b).map e.toRingHom=S (e b) := by simp [S,Ideal.map_span]
   have p₂ : P^2=S (e 2) := by rw [←mapS,←uu,Ideal.map_pow]
   have q₄ : Q^4=S (e a) := by rw [←mapS,←vv,Ideal.map_pow]
   have pn : P ≠ 0 := by
@@ -133,10 +133,11 @@ private lemma marked {T : Type*} [CommRing T] [IsDedekindDomain T] (e : A ≃+* 
   let hp := mem_nonZeroDivisors_of_ne_zero pn; let hq := mem_nonZeroDivisors_of_ne_zero qn
   let X : (Ideal T)⁰ := ⟨P,hp⟩; let Y : (Ideal T)⁰ := ⟨Q,hq⟩
   let x := ClassGroup.mk0 X; let y := ClassGroup.mk0 Y
-  have principal (J : Ideal A) : (J.map e).IsPrincipal → J.IsPrincipal := by
-    intro h; have H := h.map_ringHom e.symm
-    rw [Ideal.map_symm,Ideal.comap_map_of_surjective _ e.surjective] at H
-    have eb : (⊥ : Ideal T).comap e = ⊥ := by
+  have principal (J : Ideal A) : (J.map e.toRingHom).IsPrincipal → J.IsPrincipal := by
+    intro h; have H := h.map_ringHom (e.symm : T →+* A)
+    rw [Ideal.map_symm, ← RingEquiv.toRingHom_eq_coe,
+      Ideal.comap_map_of_surjective _ e.surjective] at H
+    have eb : (⊥ : Ideal T).comap e.toRingHom = ⊥ := by
       ext z; change e z=0 ↔ z=0; exact map_eq_zero_iff e e.injective
     simpa only [eb,sup_bot_eq] using H
   have clEq (Z : (Ideal T)⁰) : ClassGroup.mk0 Z=1 ↔ Z.val.IsPrincipal :=
@@ -199,6 +200,7 @@ public theorem minus_sixty_five_marked_class_subgroup {K : Type*} [Field K] [Num
   have eg : e g=1+w := by change ((1:ℤ):𝓞 K)+((1:ℤ):𝓞 K)*w=1+w; simp
   have ea : e a=4+w := by change ((4:ℤ):𝓞 K)+((1:ℤ):𝓞 K)*w=4+w; simp
   have H := marked e
-  simpa only [U,V,Ideal.map_span,Set.image_insert_eq,Set.image_singleton,eg,ea,map_ofNat,S] using H
+  simpa only [U, V, Ideal.map_span, Set.image_insert_eq, Set.image_singleton,
+    RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, eg, ea, map_ofNat, S] using H
 
 end NumberField

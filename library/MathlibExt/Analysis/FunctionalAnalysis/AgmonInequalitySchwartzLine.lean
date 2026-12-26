@@ -72,8 +72,8 @@ theorem exists_norm_toLp_top_le_mul_sqrt_norm_toLp_two_mul_sqrt_deriv :
                 (2 : ENNReal) (MeasureTheory.volume : MeasureTheory.Measure ℝ)‖ := by
   refine ⟨Real.sqrt 2, Real.sqrt_pos.2 (by norm_num), fun f ↦ ?_⟩
   let g := SchwartzMap.derivCLM ℝ ℝ f
-  have hf := f.memLp 2 volume
-  have hg := g.memLp 2 volume
+  have hf := f.memLp 2 two_ne_zero volume
+  have hg := g.memLp 2 two_ne_zero volume
   have hprod : Integrable (fun t ↦ f t * g t) volume := hf.integrable_mul hg
   have hcs : (∫ t, ‖f t‖ * ‖g t‖) ≤ ‖f.toLp 2 volume‖ * ‖g.toLp 2 volume‖ := by
     rw [SchwartzMap.norm_toLp' (by norm_num) (by simp),

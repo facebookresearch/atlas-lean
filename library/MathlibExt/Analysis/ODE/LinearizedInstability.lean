@@ -198,7 +198,7 @@ theorem exists_unstable_of_hasFDerivAt {ι : Type*} [Fintype ι] [DecidableEq ι
     linarith
   have hPw (w : ι → ℝ) : ‖P *ᵥ w‖ ≤ Kp * ‖w‖ := by
     have := (LinearMap.toContinuousLinearMap (Matrix.toLin' P)).le_opNorm w
-    simpa [Matrix.toLin'_apply] using this
+    simpa [hKp, Matrix.toLin'_apply] using this
   obtain ⟨r₀, hr₀, hrem⟩ : ∃ r₀ > 0, ∀ y : ι → ℝ, dist y xstar < r₀ →
       ‖f y - A *ᵥ (y - xstar)‖ ≤ η * ‖y - xstar‖ := by
     obtain ⟨r₀, hr₀, h⟩ := Metric.eventually_nhds_iff.1 (hfA.isLittleO.def hη0)

@@ -58,6 +58,7 @@ import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Topology.UniformSpace.UniformApproximation
 import MathlibExt.Analysis.Complex.NormalFamilies
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Fatou–Julia / Cantor dichotomy

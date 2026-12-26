@@ -25,7 +25,7 @@ private noncomputable def spikedExp : ℝ → ℂ :=
   Function.update ((Ici 0).indicator (fun t : ℝ ↦ Complex.exp (-(t : ℂ)))) 1 7
 
 private noncomputable def scalarMul : ℂ →L[ℝ] ℂ →L[ℝ] ℂ :=
-  (lsmul ℂ ℂ (E := ℂ)).bilinearRestrictScalars ℝ
+  (lsmul ℂ ℂ (E := ℂ)).bilinearRestrictScalars ℝ ℝ
 
 private theorem spikedExp_eq {t : ℝ} (ht : 0 ≤ t) (h1 : t ≠ 1) :
     spikedExp t = Complex.exp (-(t : ℂ)) := by
@@ -140,9 +140,10 @@ private noncomputable def column : Matrix (Fin 2) (Fin 1) ℂ :=
 -- (8, -12), so the forward convolution at t = 2 is (16, -24), in the output space ℂ².
 example :
     posConvolution (step column) (step (fun _ : Fin 1 ↦ (4 : ℂ)))
-      (matVec.bilinearRestrictScalars ℝ) volume 2 = ![16, -24] := by
+      (matVec.bilinearRestrictScalars ℝ ℝ) volume 2 = ![16, -24] := by
   have h0 : (0 : ℝ) ≤ 2 := by norm_num
-  rw [posConvolution, indicator_of_mem (show (2 : ℝ) ∈ Ioi 0 by norm_num)]
+  delta posConvolution
+  rw [indicator_of_mem (show (2 : ℝ) ∈ Ioi 0 by norm_num)]
   calc
     _ = ∫ _ in (0 : ℝ)..2, (![8, -12] : Fin 2 → ℂ) := by
       apply intervalIntegral.integral_congr_Ioo_of_le h0
@@ -161,7 +162,7 @@ example :
 -- Client: the output transform is a two-entry vector, not a scalar or a matrix.
 example :
     let v := step (fun _ : Fin 1 ↦ (4 : ℂ))
-    HasLaplace (posConvolution (step column) v (matVec.bilinearRestrictScalars ℝ)) 2
+    HasLaplace (posConvolution (step column) v (matVec.bilinearRestrictScalars ℝ ℝ)) 2
       ((laplace (step column) 2).mulVec (laplace v 2)) := by
   intro v
   have hcol : ‖column‖ ≤ 4 := by

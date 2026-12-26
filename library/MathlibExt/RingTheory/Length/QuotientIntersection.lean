@@ -44,8 +44,7 @@ theorem quotientMapIdeal_length_ne_top (I J : Ideal R)
     Module.length (R ⧸ I) ((R ⧸ I) ⧸ J.map (Ideal.Quotient.mk I)) ≠ ⊤ := by
   rw [← Module.length_eq_of_surjective (R := R ⧸ I) (S := R)
     (M := ((R ⧸ I) ⧸ J.map (Ideal.Quotient.mk I))) Ideal.Quotient.mk_surjective]
-  change Module.length R ((R ⧸ I) ⧸ J.map (Ideal.Quotient.mkₐ R I)) ≠ ⊤
-  rw [(DoubleQuot.quotQuotEquivQuotSupₐ R I J).toLinearEquiv.length_eq]
-  exact h
+  have he := (DoubleQuot.quotQuotEquivQuotSupₐ R I J).toLinearEquiv.length_eq
+  rwa [he]
 
 end Ideal

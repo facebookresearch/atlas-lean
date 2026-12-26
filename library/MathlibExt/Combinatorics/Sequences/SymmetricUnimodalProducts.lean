@@ -53,7 +53,7 @@ private lemma coeff_intervalPoly (a b k : ℕ) :
     (intervalPoly a b).coeff k = if a ≤ k ∧ k ≤ b then 1 else 0 := by
   classical
   rw [intervalPoly, finsetSum_coeff]
-  simp only [coeff_monomial_apply, Finset.sum_ite_eq', mem_Icc]
+  simp only [coeff_monomial_apply, Finset.sum_ite_eq, mem_Icc]
 
 -- A pair with sum `k` belongs to the two intervals precisely when its first
 -- coordinate is between `max a (k - e)` and `min b (k - c)` (provided `c ≤ k`).

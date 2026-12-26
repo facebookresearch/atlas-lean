@@ -873,7 +873,7 @@ private lemma thinned_vector_law {Ω : Type*} [MeasurableSpace Ω]
       PoissonProcess.thinning N B (t i.succ) ω - PoissonProcess.thinning N B (t i.castSucc) ω)
       (Measure.pi fun i ↦ poissonMeasure ((p * r) * (t i.succ - t i.castSucc))) P := by
   let q : unitInterval := ⟨(p : ℝ), p.2, by exact_mod_cast hp⟩
-  have hq : unitInterval.toNNReal q = p := Subtype.ext rfl
+  have hq : unitInterval.toNNReal q = p := Nonneg.ext rfl
   have hmN (s : ℝ≥0) : AEMeasurable (N s) P := by
     apply (hN.hasLaw_sub (s := 0) (t := s) bot_le).aemeasurable.congr
     filter_upwards [hN.ae_zero] with ω hω
@@ -1088,8 +1088,8 @@ private theorem map_seqCons_expSeq {r : ℝ≥0} (hr : 0 < r) :
   have hmt' : ∀ i, MeasurableSet (t' i) := by
     intro i
     simp only [ht']
-    split_ifs
-    exacts [ht i, .univ]
+    split_ifs with hi
+    exacts [ht i hi, .univ]
   have hpi : Set.pi (s : Set ℕ) t = Set.pi (Finset.range (N + 1) : Set ℕ) t' := by
     ext x
     simp only [Set.mem_pi, Finset.mem_coe, ht']

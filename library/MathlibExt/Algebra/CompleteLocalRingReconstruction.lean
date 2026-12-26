@@ -13,6 +13,8 @@ public import Mathlib.RingTheory.Noetherian.Defs
 public import Mathlib.RingTheory.AdicCompletion.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Defs
 import Mathlib.Algebra.Algebra.Unitization
+import Mathlib.Algebra.CharP.Algebra
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.MvPolynomial.Rename
 import Mathlib.Algebra.Ring.ULift
 import Mathlib.Data.Fin.VecNotation
@@ -25,6 +27,7 @@ import Mathlib.RingTheory.Finiteness.Prod
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.RingTheory.LocalRing.RingHom.Basic
 import Mathlib.RingTheory.Localization.FractionRing
+import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.RingTheory.Nilpotent.Basic
 import Mathlib.RingTheory.WittVector.Complete
 import Mathlib.RingTheory.WittVector.DiscreteValuationRing
@@ -77,6 +80,11 @@ section Coefficients
 -- A permutation can send the first n variables to the first n even variables.
 private abbrev P := MvPolynomial ℕ (ZMod 2)
 private abbrev K := FractionRing P
+
+private theorem fractionRing_charP : CharP K 2 :=
+  IsFractionRing.charP_of_isFractionRing P (K := K) 2
+
+attribute [local instance] fractionRing_charP
 
 private noncomputable def x (i : ℕ) : K := algebraMap P K (MvPolynomial.X i)
 

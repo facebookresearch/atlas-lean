@@ -199,6 +199,9 @@ section Bounded
 variable (hnn : ∀ᵐ t ∂μ, ∀ i, 0 ≤ t i) (hint : ∀ i, Integrable (fun t : Fin n → ℝ => t i) μ)
 include hnn hint
 
+local instance instNonemptyAnonymousReserve : Nonempty {ρ : ℝ // 0 ≤ ρ} := ⟨⟨0, le_rfl⟩⟩
+local instance instNonemptyPersonalizedReserve : Nonempty {r : Fin n → ℝ // 0 ≤ r} := ⟨⟨0, le_rfl⟩⟩
+
 theorem bddAbove_anonymousReserveRevenue :
     BddAbove (range fun ρ : {ρ : ℝ // 0 ≤ ρ} => eagerReserveRevenue μ (fun _ => (ρ : ℝ))) :=
   ⟨∑ i, ∫ t, t i ∂μ, by
@@ -215,15 +218,15 @@ theorem bddAbove_personalizedReserveRevenue :
 profile is nonnegative and every coordinate `t ↦ t i` is `μ`-integrable. -/
 theorem isLUB_anonymousReserveBenchmark :
     IsLUB (range fun ρ : {ρ : ℝ // 0 ≤ ρ} => eagerReserveRevenue μ (fun _ => (ρ : ℝ)))
-      (anonymousReserveBenchmark μ) :=
-  isLUB_ciSup (bddAbove_anonymousReserveRevenue hnn hint)
+      (anonymousReserveBenchmark μ) := by
+  exact isLUB_ciSup (bddAbove_anonymousReserveRevenue hnn hint)
 
 /-- **The personalized benchmark is the least upper bound** of the personalized revenues, if
 `μ`-almost every bid profile is nonnegative and every coordinate `t ↦ t i` is `μ`-integrable. -/
 theorem isLUB_personalizedReserveBenchmark :
     IsLUB (range fun r : {r : Fin n → ℝ // 0 ≤ r} => eagerReserveRevenue μ r)
-      (personalizedReserveBenchmark μ) :=
-  isLUB_ciSup (bddAbove_personalizedReserveRevenue hnn hint)
+      (personalizedReserveBenchmark μ) := by
+  exact isLUB_ciSup (bddAbove_personalizedReserveRevenue hnn hint)
 
 theorem le_anonymousReserveBenchmark {ρ : ℝ} (hρ : 0 ≤ ρ) :
     eagerReserveRevenue μ (fun _ => ρ) ≤ anonymousReserveBenchmark μ :=

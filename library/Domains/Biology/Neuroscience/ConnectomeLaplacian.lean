@@ -116,9 +116,7 @@ private theorem kernel_dimension {V : Type*} [Fintype V] [DecidableEq V]
   rw [← laplacian_positive_edges W hW hw] at hc
   have hn := LinearMap.finrank_range_add_finrank_ker
     (WeightedGraphSignal.normalized W).mulVecLin
-  rw [Module.finrank_fintype_fun_eq_card] at hn
-  change (WeightedGraphSignal.normalized W).rank + _ = _ at hn
-  rw [hrank] at hn
+  rw [Module.finrank_fintype_fun_eq_card, Matrix.finrank_range_mulVecLin, hrank] at hn
   change (WeightedGraphSignal.laplacian W).rank +
     Nat.card (posWeightGraph W).ConnectedComponent = _ at hc
   omega

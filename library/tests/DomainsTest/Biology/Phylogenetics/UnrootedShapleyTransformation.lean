@@ -40,7 +40,7 @@ example {X : Type} [Fintype X] [DecidableEq X] (T : UnrootedBinaryTree X)
   apply hjk
   obtain ⟨e, he⟩ := e
   induction e using Sym2.ind with
-  | h p v =>
+  | mk p v =>
     change (i ∈ edgeSide T p v ∧ i ∈ edgeSide T p v) ∨ (i ∈ edgeSide T v p ∧ i ∈ edgeSide T v p)
     by_cases hi : i ∈ edgeSide T p v
     · exact Or.inl ⟨hi, hi⟩

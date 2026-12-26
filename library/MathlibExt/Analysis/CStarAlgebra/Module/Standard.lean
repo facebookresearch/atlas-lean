@@ -366,7 +366,7 @@ noncomputable instance : CStarModule Bᵐᵒᵖ (StandardPre B ι) where
   inner_add_right := innerOp_add_right (B := B) (ι := ι) _ _ _
   inner_self_nonneg := innerOp_self_nonneg (B := B) (ι := ι) _
   inner_self := innerOp_self_eq_zero (B := B) (ι := ι) _
-  inner_op_smul_right := by
+  inner_smul_right := by
     classical
     intro a x y
     change (∑ i ∈ (toFinsupp x).support, inner Bᵐᵒᵖ (x i) (a • y i)) =
@@ -988,7 +988,7 @@ noncomputable instance : CStarModule Bᵐᵒᵖ (Standard B ι) where
   inner_self := by
     intro x
     exact innerOp_self_eq_zero x
-  inner_op_smul_right := by
+  inner_smul_right := by
     intro a x y
     exact innerOp_op_smul_right a x y
   inner_smul_right_complex := by

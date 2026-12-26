@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Foundations.Semantics.LTS.OmegaRun
 public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Set.BooleanAlgebra
+import Mathlib.Data.Set.Lattice.Indexed
 
 /-!
 # Live-variables analysis

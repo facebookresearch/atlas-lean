@@ -63,9 +63,9 @@ private lemma rankOne_cofactor (L : Matrix V V R) (r : V) (u v : V → R)
     rhs; lhs
     equals C r r =>
       exact @det_eq_elem_of_subsingleton _ _ (Subtype.fintype (fun x : V => x = r)) R _ _
-        (C.toSquareBlockProp (· = r)) ⟨r, rfl⟩
+        (C.toBlock (· = r) (· = r)) ⟨r, rfl⟩
   have corner : C r r = ∑ j, v j := by simp [C, B]
-  have minor : C.toSquareBlockProp (fun i => ¬ i = r) =
+  have minor : C.toBlock (fun i => i ≠ r) (fun i => i ≠ r) =
       L.submatrix (Subtype.val : {i // i ≠ r} → V) Subtype.val := by
     ext i j; change C i j = L i j; simp [C, B, i.2, j.2]
   change C.det = C r r * _ at form

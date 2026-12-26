@@ -29,7 +29,7 @@ public theorem. -/
 example
     {𝒪 : Type u} {T : Type w} [CommRing 𝒪] [IsDomain 𝒪] [IsPrincipalIdealRing 𝒪]
     [CommRing T] [IsLocalRing T] [Algebra 𝒪 T] [Module.Finite 𝒪 T] [Module.Free 𝒪 T]
-    (πT : T →ₐ[𝒪] 𝒪) (hη : (RingHom.ker πT).annihilator.map πT ≠ ⊥)
+    (πT : T →ₐ[𝒪] 𝒪) (hη : (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom ≠ ⊥)
     (C : T →ₗ[𝒪] T →ₗ[𝒪] 𝒪) (hC : ∀ s t u : T, C (s * t) u = C t (s * u))
     (hCb : Function.Bijective C)
     (M : Type x) [AddCommGroup M] [Module T M] [Module 𝒪 M] [IsScalarTower 𝒪 T M]
@@ -37,8 +37,10 @@ example
     (B : M →ₗ[𝒪] M →ₗ[𝒪] 𝒪) (hB : ∀ (t : T) (m n : M), B (t • m) n = B m (t • n))
     (hBb : Function.Bijective B)
     (hrank : Module.finrank 𝒪 M =
-      Module.finrank 𝒪 (Submodule.torsionBySet T M ↑(RingHom.ker πT)) * Module.finrank 𝒪 T)
-    (hsat : Submodule.torsionBySet T M ↑(RingHom.ker πT) = (RingHom.ker πT).annihilator • ⊤) :
+      Module.finrank 𝒪 (Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom)) *
+        Module.finrank 𝒪 T)
+    (hsat : Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom) =
+      (RingHom.ker πT.toRingHom).annihilator • ⊤) :
     Module.Free T M :=
   Module.free_of_torsionBySet_eq_annihilator_smul πT hη C hC hCb M B hB hBb hrank hsat
 
@@ -46,7 +48,7 @@ example
 example
     {𝒪 : Type 1} {T : Type 1} [CommRing 𝒪] [IsDomain 𝒪] [IsPrincipalIdealRing 𝒪]
     [CommRing T] [IsLocalRing T] [Algebra 𝒪 T] [Module.Finite 𝒪 T] [Module.Free 𝒪 T]
-    (πT : T →ₐ[𝒪] 𝒪) (hη : (RingHom.ker πT).annihilator.map πT ≠ ⊥)
+    (πT : T →ₐ[𝒪] 𝒪) (hη : (RingHom.ker πT.toRingHom).annihilator.map πT.toRingHom ≠ ⊥)
     (C : T →ₗ[𝒪] T →ₗ[𝒪] 𝒪) (hC : ∀ s t u : T, C (s * t) u = C t (s * u))
     (hCb : Function.Bijective C)
     (M : Type 1) [AddCommGroup M] [Module T M] [Module 𝒪 M] [IsScalarTower 𝒪 T M]
@@ -54,8 +56,10 @@ example
     (B : M →ₗ[𝒪] M →ₗ[𝒪] 𝒪) (hB : ∀ (t : T) (m n : M), B (t • m) n = B m (t • n))
     (hBb : Function.Bijective B)
     (hrank : Module.finrank 𝒪 M =
-      Module.finrank 𝒪 (Submodule.torsionBySet T M ↑(RingHom.ker πT)) * Module.finrank 𝒪 T)
-    (hsat : Submodule.torsionBySet T M ↑(RingHom.ker πT) = (RingHom.ker πT).annihilator • ⊤) :
+      Module.finrank 𝒪 (Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom)) *
+        Module.finrank 𝒪 T)
+    (hsat : Submodule.torsionBySet T M ↑(RingHom.ker πT.toRingHom) =
+      (RingHom.ker πT.toRingHom).annihilator • ⊤) :
     Module.Free T M :=
   Module.free_of_torsionBySet_eq_annihilator_smul πT hη C hC hCb M B hB hBb hrank hsat
 
@@ -64,7 +68,7 @@ namespace FreeOfBalancedPairingTest
 /-! ### The field case -/
 
 /-- Over `ℚ`, the identity augmentation has kernel `⊥`. -/
-private theorem ker_algHom_id_rat : RingHom.ker (AlgHom.id ℚ ℚ) = ⊥ :=
+private theorem ker_algHom_id_rat : RingHom.ker (AlgHom.id ℚ ℚ).toRingHom = ⊥ :=
   (RingHom.injective_iff_ker_eq_bot _).mp Function.injective_id
 
 /-- Multiplication is a perfect pairing on `ℚ`. -/
@@ -74,7 +78,7 @@ private theorem bijective_mul_rat : Function.Bijective (LinearMap.mul ℚ ℚ) :
 
 /-- Every element of `ℚ` is killed by the kernel `⊥` of the identity augmentation. -/
 private theorem torsionBySet_ker_algHom_id_rat :
-    Submodule.torsionBySet ℚ ℚ ↑(RingHom.ker (AlgHom.id ℚ ℚ)) = ⊤ := by
+    Submodule.torsionBySet ℚ ℚ ↑(RingHom.ker (AlgHom.id ℚ ℚ).toRingHom) = ⊤ := by
   rw [ker_algHom_id_rat]
   ext m
   simp
@@ -133,8 +137,10 @@ private noncomputable def πT : T →ₐ[𝒪] 𝒪 :=
 private theorem πT_coords (α β : 𝒪) : πT ϖ (ι α + ι β * r) = α := by
   simp [πT, AdjoinRoot.liftAlgHom_root]
 
-private theorem root_mem_ker : r ∈ RingHom.ker (πT ϖ) := by
-  rw [RingHom.mem_ker, ← zero_add r, ← map_zero ι, ← one_mul r, ← map_one ι, πT_coords]
+private theorem root_mem_ker : r ∈ RingHom.ker (πT ϖ).toRingHom := by
+  rw [RingHom.mem_ker]
+  change πT ϖ r = 0
+  rw [← zero_add r, ← map_zero ι, ← one_mul r, ← map_one ι, πT_coords]
 
 private theorem g_monic : (g ϖ).Monic :=
   monic_X_pow_sub (lt_of_le_of_lt (degree_C_mul_X_le ϖ) (by exact_mod_cast one_lt_two))
@@ -180,14 +186,18 @@ private theorem coord_one_coords (α β : 𝒪) : (b ϖ).coord 1 (ι α + ι β 
     Module.Basis.repr_self, Module.Basis.repr_self]
   simp
 
-private theorem mem_ker_πT {t : T} (ht : t ∈ RingHom.ker (πT ϖ)) :
+private theorem mem_ker_πT {t : T} (ht : t ∈ RingHom.ker (πT ϖ).toRingHom) :
     ∃ β : 𝒪, t = ι 0 + ι β * r := by
   obtain ⟨α, β, rfl⟩ := exists_coords ϖ t
-  have hα : α = 0 := by rw [RingHom.mem_ker, πT_coords] at ht; exact ht
+  have hα : α = 0 := by
+    rw [RingHom.mem_ker] at ht
+    change πT ϖ (ι α + ι β * r) = 0 at ht
+    rw [πT_coords] at ht
+    exact ht
   exact ⟨β, by rw [hα]⟩
 
 /-- `X - ϖ` kills the kernel `(X)` of the augmentation. -/
-private theorem x₀_mem : ι (-ϖ) + ι 1 * r ∈ (RingHom.ker (πT ϖ)).annihilator := by
+private theorem x₀_mem : ι (-ϖ) + ι 1 * r ∈ (RingHom.ker (πT ϖ).toRingHom).annihilator := by
   rw [Submodule.mem_annihilator]
   intro k hk
   obtain ⟨β, rfl⟩ := mem_ker_πT ϖ hk
@@ -196,10 +206,14 @@ private theorem x₀_mem : ι (-ϖ) + ι 1 * r ∈ (RingHom.ker (πT ϖ)).annihi
 
 /-- The congruence ideal contains `πT (X - ϖ) = -ϖ ≠ 0`. -/
 private theorem congruenceIdeal_ne_bot {ϖ : 𝒪} (hϖ0 : ϖ ≠ 0) :
-    (RingHom.ker (πT ϖ)).annihilator.map (πT ϖ) ≠ ⊥ := by
+    (RingHom.ker (πT ϖ).toRingHom).annihilator.map (πT ϖ).toRingHom ≠ ⊥ := by
   intro h
-  have hmem := Ideal.mem_map_of_mem (πT ϖ) (x₀_mem ϖ)
-  rw [h, Ideal.mem_bot, πT_coords] at hmem
+  have hmem := Ideal.mem_map_of_mem (πT ϖ).toRingHom (x₀_mem ϖ)
+  have hcoord : (πT ϖ).toRingHom
+      (algebraMap 𝒪 (AdjoinRoot (g ϖ)) (-ϖ) +
+        algebraMap 𝒪 (AdjoinRoot (g ϖ)) 1 * AdjoinRoot.root (g ϖ)) = -ϖ :=
+    πT_coords ϖ (-ϖ) 1
+  rw [h, Ideal.mem_bot, hcoord] at hmem
   exact hϖ0 (neg_eq_zero.mp hmem)
 
 /-- The pairing sending `(s, t)` to the `X`-coefficient of `s t`. -/
@@ -237,15 +251,15 @@ private theorem exists_smul_of_mul_root_eq_zero {t : T} (ht : t * r = 0) :
   linear_combination hα
 
 private theorem x₀_mem_torsion :
-    ι (-ϖ) + ι 1 * r ∈ Submodule.torsionBySet T T ↑(RingHom.ker (πT ϖ)) :=
+    ι (-ϖ) + ι 1 * r ∈ Submodule.torsionBySet T T ↑(RingHom.ker (πT ϖ).toRingHom) :=
   (Submodule.mem_torsionBySet_iff _ _).mpr fun ⟨a, ha⟩ => by
     rw [smul_eq_mul, mul_comm]
     exact Submodule.mem_annihilator.mp (x₀_mem ϖ) a ha
 
 /-- The `ker πT`-torsion of `T` is the line `𝒪 (X - ϖ)`. -/
 private theorem finrank_torsion :
-    Module.finrank 𝒪 (Submodule.torsionBySet T T ↑(RingHom.ker (πT ϖ))) = 1 := by
-  let x₀ : Submodule.torsionBySet T T ↑(RingHom.ker (πT ϖ)) := ⟨_, x₀_mem_torsion ϖ⟩
+    Module.finrank 𝒪 (Submodule.torsionBySet T T ↑(RingHom.ker (πT ϖ).toRingHom)) = 1 := by
+  let x₀ : Submodule.torsionBySet T T ↑(RingHom.ker (πT ϖ).toRingHom) := ⟨_, x₀_mem_torsion ϖ⟩
   have hinj : Function.Injective (LinearMap.toSpanSingleton 𝒪 _ x₀) := by
     refine (injective_iff_map_eq_zero _).mpr fun c hc => ?_
     have h : c • (ι (-ϖ) + ι 1 * r) = 0 := congrArg Subtype.val hc

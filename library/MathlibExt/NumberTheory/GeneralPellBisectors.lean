@@ -15,7 +15,9 @@ public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.NumberTheory.Zsqrtd.Basic
 import Mathlib.Algebra.Group.Int.Even
 import Mathlib.Data.Int.ModEq
+import Mathlib.Algebra.EuclideanDomain.Int
 import Mathlib.RingTheory.Coprime.Lemmas
+import Mathlib.RingTheory.PrincipalIdealDomain
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.NumberTheory.SquareModEight

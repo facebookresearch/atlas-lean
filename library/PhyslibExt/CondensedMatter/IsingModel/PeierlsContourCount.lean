@@ -63,7 +63,7 @@ lemma pcc_crossEdges_subset_biUnion (K : Finset (Site d)) (n : ℕ) :
   have hcr : crosses (↑K) e := (Finset.mem_filter.mp he).2
   rw [Finset.mem_biUnion]
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [crosses_mk] at hcr
     have hadj : (hypercubicLattice d).Adj x y := adj_of_mem_bondFinsetTouch (n := n) heB
     by_cases hx : x ∈ (↑K : Set (Site d))

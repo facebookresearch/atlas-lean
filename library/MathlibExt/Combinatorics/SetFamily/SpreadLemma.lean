@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Probability.Distributions.SetBernoulli
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # The spread lemma

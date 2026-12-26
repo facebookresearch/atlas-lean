@@ -107,7 +107,7 @@ private theorem qExpansion_E2 : qExpansion 1 E2 =
   have hE : AnalyticAt ℂ (cuspFunction 1 E2) 0 :=
     analyticAt_cuspFunction_zero one_pos E2_periodic E2_mdifferentiable isBoundedAtImInfty_E2
   ext i
-  have hi := UpperHalfPlane.qExpansion_coeff_unique f one_pos hE
+  have hi := UpperHalfPlane.qExpansion_coeff_unique (f := f) one_pos hE
     (c := fun i ↦ if i = 0 then 1 else -24 * (σ 1 i : ℂ))
     (fun τ ↦ by
       simpa only [f, ContinuousMap.coe_mk, Function.Periodic.qParam, ofReal_one, div_one]

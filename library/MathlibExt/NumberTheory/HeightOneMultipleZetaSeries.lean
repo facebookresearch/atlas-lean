@@ -16,6 +16,7 @@ public import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.Analysis.PSeries
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Series of height one multiple zeta values

@@ -115,16 +115,16 @@ measure normalized to total mass $1$. The Hardy space $H^1$ is the complex linea
 $L^1(\mathbb{T})$ consisting of those $f$ whose Fourier coefficients
 $\hat f(n) = \int_{\mathbb{T}} f(t) e^{-2\pi i n t} dt$ vanish for all integers $n < 0$. -/
 def H1 : Submodule ℂ (Lp ℂ 1 (AddCircle.haarAddCircle (T := 1))) where
-  carrier := {f | ∀ n : ℤ, n < 0 → fourierCoeff f n = 0}
-  zero_mem' := by simp [fourierCoeff]
+  carrier := {f | ∀ n : ℤ, n < 0 → AddCircle.fourierCoeff f n = 0}
+  zero_mem' := by simp [AddCircle.fourierCoeff]
   add_mem' := by
     intro f g hf hg n hn
-    rw [fourierCoeff_congr_ae (Lp.coeFn_add f g),
-      fourierCoeff.add (L1.integrable_coeFn f) (L1.integrable_coeFn g)]
+    rw [AddCircle.fourierCoeff_congr_ae (Lp.coeFn_add f g),
+      AddCircle.fourierCoeff_add (L1.integrable_coeFn f) (L1.integrable_coeFn g)]
     simp_all
   smul_mem' := by
     intro c f n hn
-    rw [fourierCoeff_congr_ae (Lp.coeFn_smul c f), fourierCoeff.const_smul]
+    rw [AddCircle.fourierCoeff_congr_ae (Lp.coeFn_smul c f), AddCircle.fourierCoeff_const_smul]
     simp_all
 
 open AddCircle Complex Finset
@@ -133,25 +133,26 @@ open scoped ComplexConjugate Real
 /-! ### Characters on the circle -/
 
 private lemma fourier_apply_add (n : ℤ) (x y : AddCircle (1 : ℝ)) :
-    fourier n (x + y) = fourier n x * fourier n y := by
-  simp only [fourier_apply, smul_add, toCircle_add, Circle.coe_mul]
+    AddCircle.fourier n (x + y) = AddCircle.fourier n x * AddCircle.fourier n y := by
+  simp only [AddCircle.fourier_apply, smul_add, toCircle_add, Circle.coe_mul]
 
 private lemma fourier_apply_sub (n : ℤ) (x y : AddCircle (1 : ℝ)) :
-    fourier n (x - y) = fourier n x * fourier (-n) y := by
-  rw [sub_eq_add_neg, fourier_apply_add, fourier_neg]
+    AddCircle.fourier n (x - y) = AddCircle.fourier n x * AddCircle.fourier (-n) y := by
+  rw [sub_eq_add_neg, fourier_apply_add, AddCircle.fourier_neg]
   congr 1
-  simp only [fourier_apply, smul_neg, toCircle_neg, Circle.coe_inv_eq_conj]
+  simp only [AddCircle.fourier_apply, smul_neg, toCircle_neg, Circle.coe_inv_eq_conj]
 
-private lemma norm_fourier_apply (n : ℤ) (x : AddCircle (1 : ℝ)) : ‖fourier n x‖ = 1 := by
-  rw [fourier_apply, Circle.norm_coe]
+private lemma norm_fourier_apply (n : ℤ) (x : AddCircle (1 : ℝ)) : ‖AddCircle.fourier n x‖ = 1 := by
+  rw [AddCircle.fourier_apply, Circle.norm_coe]
 
 /-- The `L¹` class of the character `fourier n` has Fourier coefficients `Pi.single n 1`. -/
 private lemma fourierCoeff_fourierLp (n k : ℤ) :
-    fourierCoeff (fourierLp (T := 1) 1 n : AddCircle (1 : ℝ) → ℂ) k =
+    AddCircle.fourierCoeff (AddCircle.fourierLp (T := 1) 1 n : AddCircle (1 : ℝ) → ℂ) k =
       (Pi.single n 1 : ℤ → ℂ) k := by
-  rw [fourierCoeff_congr_ae (coeFn_fourierLp 1 n), fourierCoeff_fourier]
+  rw [AddCircle.fourierCoeff_congr_ae (AddCircle.coeFn_fourierLp 1 n),
+    AddCircle.fourierCoeff_fourier]
 
-private lemma fourierLp_mem_H1 {n : ℤ} (hn : 0 ≤ n) : fourierLp (T := 1) 1 n ∈ H1 := by
+private lemma fourierLp_mem_H1 {n : ℤ} (hn : 0 ≤ n) : AddCircle.fourierLp (T := 1) 1 n ∈ H1 := by
   intro k hk
   rw [fourierCoeff_fourierLp, Pi.single_apply, ite_eq_right (by omega)]
 
@@ -159,14 +160,15 @@ private lemma fourierLp_mem_H1 {n : ℤ} (hn : 0 ≤ n) : fourierLp (T := 1) 1 n
 into `H1`, so the `n`-th coefficient of the image of `fourier n` is `1` or `0`. -/
 private lemma fourierCoeff_proj {P : Lp ℂ 1 (haarAddCircle (T := 1)) →L[ℂ] H1}
     (hP : ∀ x : H1, P x = x) (n : ℤ) :
-    fourierCoeff ((P (fourierLp 1 n) : Lp ℂ 1 (haarAddCircle (T := 1))) :
+    AddCircle.fourierCoeff ((P (AddCircle.fourierLp 1 n) : Lp ℂ 1 (haarAddCircle (T := 1))) :
       AddCircle (1 : ℝ) → ℂ) n = if 0 ≤ n then 1 else 0 := by
   split_ifs with hn
-  · have h := hP ⟨fourierLp (T := 1) 1 n, fourierLp_mem_H1 hn⟩
-    have h' : P (fourierLp (T := 1) 1 n) = ⟨fourierLp (T := 1) 1 n, fourierLp_mem_H1 hn⟩ := h
+  · have h := hP ⟨AddCircle.fourierLp (T := 1) 1 n, fourierLp_mem_H1 hn⟩
+    have h' : P (AddCircle.fourierLp (T := 1) 1 n) =
+        ⟨AddCircle.fourierLp (T := 1) 1 n, fourierLp_mem_H1 hn⟩ := h
     rw [h']
     exact (fourierCoeff_fourierLp n n).trans (Pi.single_eq_same _ _)
-  · exact (P (fourierLp (T := 1) 1 n)).2 n (by omega)
+  · exact (P (AddCircle.fourierLp (T := 1) 1 n)).2 n (by omega)
 
 /-! ### Averaging over rotations -/
 
@@ -213,14 +215,15 @@ private lemma norm_pairing_le (t : AddCircle (1 : ℝ)) (u : Lp ℂ 1 (haarAddCi
 private lemma integrable_prod_pairing {g : AddCircle (1 : ℝ) → ℂ} (hg : Integrable g haarAddCircle)
     (m : ℤ) :
     Integrable (fun p : AddCircle (1 : ℝ) × AddCircle (1 : ℝ) =>
-      fourier m p.1 * (g p.2 * conj (h (p.2 + p.1))))
+      AddCircle.fourier m p.1 * (g p.2 * conj (h (p.2 + p.1))))
       ((haarAddCircle (T := 1)).prod haarAddCircle) := by
   have hg2 : Integrable (fun p : AddCircle (1 : ℝ) × AddCircle (1 : ℝ) => g p.2)
       ((haarAddCircle (T := 1)).prod haarAddCircle) :=
     hg.comp_snd haarAddCircle
   have hmeas : AEStronglyMeasurable (fun p : AddCircle (1 : ℝ) × AddCircle (1 : ℝ) =>
-      fourier m p.1 * conj (h (p.2 + p.1))) ((haarAddCircle (T := 1)).prod haarAddCircle) :=
-    ((fourier m).continuous.comp continuous_fst).aestronglyMeasurable.mul
+      AddCircle.fourier m p.1 * conj (h (p.2 + p.1)))
+      ((haarAddCircle (T := 1)).prod haarAddCircle) :=
+    ((AddCircle.fourier m).continuous.comp continuous_fst).aestronglyMeasurable.mul
       (continuous_conj.measurable.comp
         (hh.comp (measurable_snd.add measurable_fst))).aestronglyMeasurable
   refine (hg2.bdd_mul hmeas (c := B) (Filter.Eventually.of_forall fun p => ?_)).congr
@@ -232,40 +235,42 @@ private lemma integrable_prod_pairing {g : AddCircle (1 : ℝ) → ℂ} (hg : In
 
 private lemma integrable_fourier_mul_pairing {g : AddCircle (1 : ℝ) → ℂ}
     (hg : Integrable g haarAddCircle) (m : ℤ) :
-    Integrable (fun t => fourier m t * ∫ y, g y * conj (h (y + t)) ∂haarAddCircle)
+    Integrable (fun t => AddCircle.fourier m t * ∫ y, g y * conj (h (y + t)) ∂haarAddCircle)
       haarAddCircle := by
   refine ((integrable_prod_pairing hh hB hg m).integral_prod_left).congr
     (Filter.Eventually.of_forall fun t => ?_)
-  exact integral_const_mul (fourier m t) _
+  exact integral_const_mul (AddCircle.fourier m t) _
 
 /-- **Averaging identity.** Averaging the pairing of `g` against the rotated function
 `h (· + t)`, weighted by the character `fourier m t`, gives `ĝ(m) * conj (ĥ(m))`. -/
 private lemma integral_fourier_mul_pairing {g : AddCircle (1 : ℝ) → ℂ}
     (hg : Integrable g haarAddCircle) (m : ℤ) :
-    ∫ t, fourier m t * (∫ y, g y * conj (h (y + t)) ∂haarAddCircle) ∂haarAddCircle =
-      fourierCoeff g m * conj (fourierCoeff h m) := by
-  have hinner : ∀ y, ∫ t, fourier m t * (g y * conj (h (y + t))) ∂haarAddCircle =
-      fourier (-m) y * g y * conj (fourierCoeff h m) := by
+    ∫ t, AddCircle.fourier m t * (∫ y, g y * conj (h (y + t)) ∂haarAddCircle) ∂haarAddCircle =
+      AddCircle.fourierCoeff g m * conj (AddCircle.fourierCoeff h m) := by
+  have hinner : ∀ y, ∫ t, AddCircle.fourier m t * (g y * conj (h (y + t))) ∂haarAddCircle =
+      AddCircle.fourier (-m) y * g y * conj (AddCircle.fourierCoeff h m) := by
     intro y
     have h1 := integral_add_left_eq_self (μ := haarAddCircle)
-      (fun s => fourier m (s - y) * (g y * conj (h s))) y
+      (fun s => AddCircle.fourier m (s - y) * (g y * conj (h s))) y
     simp only [add_sub_cancel_left] at h1
     rw [h1]
-    have h2 : ∀ s, fourier m (s - y) * (g y * conj (h s)) =
-        (fourier (-m) y * g y) * conj (fourier (-m) s • h s) := by
+    have h2 : ∀ s, AddCircle.fourier m (s - y) * (g y * conj (h s)) =
+        (AddCircle.fourier (-m) y * g y) * conj (AddCircle.fourier (-m) s • h s) := by
       intro s
-      rw [fourier_apply_sub, smul_eq_mul, map_mul, fourier_neg (n := m) (x := s), conj_conj]
+      rw [fourier_apply_sub, smul_eq_mul, map_mul, AddCircle.fourier_neg (n := m) (x := s),
+        conj_conj]
       ring
     simp_rw [h2]
-    rw [integral_const_mul, integral_conj, fourierCoeff]
-  calc ∫ t, fourier m t * (∫ y, g y * conj (h (y + t)) ∂haarAddCircle) ∂haarAddCircle
-      = ∫ t, ∫ y, fourier m t * (g y * conj (h (y + t))) ∂haarAddCircle ∂haarAddCircle := by
+    rw [integral_const_mul, integral_conj, AddCircle.fourierCoeff]
+  calc ∫ t, AddCircle.fourier m t * (∫ y, g y * conj (h (y + t)) ∂haarAddCircle) ∂haarAddCircle
+      = ∫ t, ∫ y, AddCircle.fourier m t * (g y * conj (h (y + t))) ∂haarAddCircle
+        ∂haarAddCircle := by
         simp_rw [integral_const_mul]
-    _ = ∫ y, ∫ t, fourier m t * (g y * conj (h (y + t))) ∂haarAddCircle ∂haarAddCircle :=
+    _ = ∫ y, ∫ t, AddCircle.fourier m t * (g y * conj (h (y + t))) ∂haarAddCircle ∂haarAddCircle :=
         integral_integral_swap (integrable_prod_pairing hh hB hg m)
-    _ = ∫ y, fourier (-m) y * g y * conj (fourierCoeff h m) ∂haarAddCircle := by
+    _ = ∫ y, AddCircle.fourier (-m) y * g y * conj (AddCircle.fourierCoeff h m) ∂haarAddCircle := by
         simp_rw [hinner]
-    _ = fourierCoeff g m * conj (fourierCoeff h m) := by
+    _ = AddCircle.fourierCoeff g m * conj (AddCircle.fourierCoeff h m) := by
         rw [integral_mul_const]
         rfl
 
@@ -276,16 +281,17 @@ averages `P` over the rotations of the circle, which turns it into the Riesz pro
 trigonometric polynomials. -/
 private lemma norm_sum_le_of_proj {P : Lp ℂ 1 (haarAddCircle (T := 1)) →L[ℂ] H1}
     (hP : ∀ x : H1, P x = x) {ι : Type*} (s : Finset ι) (c : ι → ℂ) (m : ι → ℤ) :
-    ‖∑ i ∈ s, if 0 ≤ m i then c i * conj (fourierCoeff h (m i)) else 0‖ ≤
-      B * ‖P‖ * ∫ y : AddCircle (1 : ℝ), ‖∑ i ∈ s, c i * fourier (m i) y‖ ∂haarAddCircle := by
+    ‖∑ i ∈ s, if 0 ≤ m i then c i * conj (AddCircle.fourierCoeff h (m i)) else 0‖ ≤
+      B * ‖P‖ *
+        ∫ y : AddCircle (1 : ℝ), ‖∑ i ∈ s, c i * AddCircle.fourier (m i) y‖ ∂haarAddCircle := by
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
   set g : ι → Lp ℂ 1 (haarAddCircle (T := 1)) :=
-    fun i => (P (fourierLp 1 (m i)) : Lp ℂ 1 (haarAddCircle (T := 1))) with hg
-  set N := ∫ y : AddCircle (1 : ℝ), ‖∑ i ∈ s, c i * fourier (m i) y‖ ∂haarAddCircle
+    fun i => (P (AddCircle.fourierLp 1 (m i)) : Lp ℂ 1 (haarAddCircle (T := 1))) with hg
+  set N := ∫ y : AddCircle (1 : ℝ), ‖∑ i ∈ s, c i * AddCircle.fourier (m i) y‖ ∂haarAddCircle
   set Φ : AddCircle (1 : ℝ) → ℂ := fun t =>
-    ∑ i ∈ s, c i * (fourier (m i) t * ∫ y, g i y * conj (h (y + t)) ∂haarAddCircle)
+    ∑ i ∈ s, c i * (AddCircle.fourier (m i) t * ∫ y, g i y * conj (h (y + t)) ∂haarAddCircle)
   have hint : ∫ t, Φ t ∂haarAddCircle =
-      ∑ i ∈ s, if 0 ≤ m i then c i * conj (fourierCoeff h (m i)) else 0 := by
+      ∑ i ∈ s, if 0 ≤ m i then c i * conj (AddCircle.fourierCoeff h (m i)) else 0 := by
     rw [integral_finsetSum]
     · refine Finset.sum_congr rfl fun i _ => ?_
       rw [integral_const_mul, integral_fourier_mul_pairing hh hB (L1.integrable_coeFn _),
@@ -295,10 +301,11 @@ private lemma norm_sum_le_of_proj {P : Lp ℂ 1 (haarAddCircle (T := 1)) →L[�
       exact (integrable_fourier_mul_pairing hh hB (L1.integrable_coeFn _) (m i)).const_mul (c i)
   have hbound : ∀ t, ‖Φ t‖ ≤ B * ‖P‖ * N := by
     intro t
-    set F : C(AddCircle (1 : ℝ), ℂ) := ∑ i ∈ s, (c i * fourier (m i) t) • fourier (m i) with hF
+    set F : C(AddCircle (1 : ℝ), ℂ) :=
+      ∑ i ∈ s, (c i * AddCircle.fourier (m i) t) • AddCircle.fourier (m i) with hF
     set u : Lp ℂ 1 (haarAddCircle (T := 1)) := ContinuousMap.toLp 1 haarAddCircle ℂ F with hu
     have hPu : (P u : Lp ℂ 1 (haarAddCircle (T := 1))) =
-        ∑ i ∈ s, (c i * fourier (m i) t) • g i := by
+        ∑ i ∈ s, (c i * AddCircle.fourier (m i) t) • g i := by
       simp only [hu, hF, map_sum, map_smul, Submodule.coe_sum, Submodule.coe_smul, hg]
     have hΦt : Φ t = pairing hh hB t (P u) := by
       rw [hPu, map_sum]
@@ -312,14 +319,14 @@ private lemma norm_sum_le_of_proj {P : Lp ℂ 1 (haarAddCircle (T := 1)) →L[�
           with y hy
         rw [hu, hy]
       rw [L1.norm_eq_integral_norm, integral_congr_ae hae]
-      have hFy : ∀ y, F y = ∑ i ∈ s, c i * fourier (m i) (y + t) := by
+      have hFy : ∀ y, F y = ∑ i ∈ s, c i * AddCircle.fourier (m i) (y + t) := by
         intro y
         simp only [hF, ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.coe_smul,
           Pi.smul_apply, smul_eq_mul, fourier_apply_add]
         refine Finset.sum_congr rfl fun i _ => ?_
         ring
       simp only [hFy]
-      exact integral_add_right_eq_self (fun y => ‖∑ i ∈ s, c i * fourier (m i) y‖) t
+      exact integral_add_right_eq_self (fun y => ‖∑ i ∈ s, c i * AddCircle.fourier (m i) y‖) t
     rw [hΦt]
     calc ‖pairing hh hB t (P u)‖ ≤ B * ‖(P u : Lp ℂ 1 (haarAddCircle (T := 1)))‖ :=
           norm_pairing_le hh hB t _
@@ -350,29 +357,29 @@ private lemma norm_saw_le (x : AddCircle (1 : ℝ)) : ‖saw x‖ ≤ 1 := by
   linarith [hx.2]
 
 private lemma fourierCoeff_saw {n : ℤ} (hn : n ≠ 0) :
-    fourierCoeff saw n = ((2 * π * n)⁻¹ : ℝ) * I := by
+    AddCircle.fourierCoeff saw n = ((2 * π * n)⁻¹ : ℝ) * I := by
   have hab : (0 : ℝ) < 0 + 1 := by norm_num
-  rw [saw, fourierCoeff_liftIco_eq]
-  have hconst : fourierCoeffOn hab (fun _ : ℝ => (1 : ℂ)) n = 0 := by
-    rw [fourierCoeffOn_of_hasDerivAt hab hn (f' := fun _ => 0)
+  rw [saw, AddCircle.fourierCoeff_liftIco_eq]
+  have hconst : AddCircle.fourierCoeffOn hab (fun _ : ℝ => (1 : ℂ)) n = 0 := by
+    rw [AddCircle.fourierCoeffOn_of_hasDerivAt hab hn (f' := fun _ => 0)
       (fun x _ => hasDerivAt_const x (1 : ℂ)) intervalIntegrable_const]
-    simp [fourierCoeffOn_eq_integral]
-  rw [fourierCoeffOn_of_hasDerivAt hab hn (f' := fun _ => (1 : ℂ))
+    simp [AddCircle.fourierCoeffOn_eq_integral]
+  rw [AddCircle.fourierCoeffOn_of_hasDerivAt hab hn (f' := fun _ => (1 : ℂ))
     (fun x _ => by simpa using (hasDerivAt_id x).ofReal_comp) intervalIntegrable_const, hconst]
   have hn' : (n : ℂ) ≠ 0 := Int.cast_ne_zero.mpr hn
   have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  simp only [ofReal_zero, sub_zero, zero_add, QuotientAddGroup.mk_zero, fourier_eval_zero,
+  simp only [ofReal_zero, sub_zero, zero_add, QuotientAddGroup.mk_zero, AddCircle.fourier_eval_zero,
     ofReal_one, mul_one, mul_zero]
   push_cast
   field_simp
   rw [I_sq]
 
-private lemma im_fourierCoeff_saw_zero : (fourierCoeff saw 0).im = 0 := by
-  have h : fourierCoeff saw 0 =
+private lemma im_fourierCoeff_saw_zero : (AddCircle.fourierCoeff saw 0).im = 0 := by
+  have h : AddCircle.fourierCoeff saw 0 =
       ((∫ x, (AddCircle.equivIco 1 0 x : ℝ) ∂haarAddCircle : ℝ) : ℂ) := by
-    rw [← integral_complex_ofReal, fourierCoeff]
+    rw [← integral_complex_ofReal, AddCircle.fourierCoeff]
     refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-    simp only [neg_zero, fourier_zero, one_smul]
+    simp only [neg_zero, AddCircle.fourier_zero, one_smul]
     rfl
   rw [h, ofReal_im]
 
@@ -380,17 +387,18 @@ private lemma im_fourierCoeff_saw_zero : (fourierCoeff saw 0).im = 0 := by
 
 /-- The sum of the characters `fourier (j - k)` over `0 ≤ j, k < N` is `|∑_{j < N} fourier j|²`. -/
 private lemma sum_fourier_sub_eq (N : ℕ) (y : AddCircle (1 : ℝ)) :
-    ∑ p ∈ range N ×ˢ range N, fourier ((p.1 : ℤ) - p.2) y =
-      ((‖∑ j ∈ range N, fourier (j : ℤ) y‖ ^ 2 : ℝ) : ℂ) := by
+    ∑ p ∈ range N ×ˢ range N, AddCircle.fourier ((p.1 : ℤ) - p.2) y =
+      ((‖∑ j ∈ range N, AddCircle.fourier (j : ℤ) y‖ ^ 2 : ℝ) : ℂ) := by
   rw [← normSq_eq_norm_sq, ← mul_conj, map_sum, Finset.sum_mul_sum, Finset.sum_product]
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
-  rw [sub_eq_add_neg, fourier_add, fourier_neg]
+  rw [sub_eq_add_neg, AddCircle.fourier_add, AddCircle.fourier_neg]
 
 private lemma integral_norm_sum_fourier_sub (N : ℕ) :
-    ∫ y : AddCircle (1 : ℝ), ‖∑ p ∈ range N ×ˢ range N, fourier ((p.1 : ℤ) - p.2) y‖
+    ∫ y : AddCircle (1 : ℝ), ‖∑ p ∈ range N ×ˢ range N, AddCircle.fourier ((p.1 : ℤ) - p.2) y‖
       ∂haarAddCircle = N := by
   simp_rw [sum_fourier_sub_eq, Complex.norm_real, Real.norm_eq_abs, abs_pow, abs_norm]
-  have h : ((∫ y : AddCircle (1 : ℝ), ‖∑ j ∈ range N, fourier (j : ℤ) y‖ ^ 2 ∂haarAddCircle :
+  have h : ((∫ y : AddCircle (1 : ℝ),
+        ‖∑ j ∈ range N, AddCircle.fourier (j : ℤ) y‖ ^ 2 ∂haarAddCircle :
       ℝ) : ℂ) = N := by
     rw [← integral_complex_ofReal]
     simp_rw [← sum_fourier_sub_eq]
@@ -420,7 +428,7 @@ private lemma sum_ite_lt_eq_harmonic {N j : ℕ} (hj : j ∈ range N) :
 /-- The imaginary part of the pairing of the Fejér-type sum with the sawtooth. -/
 private lemma im_sum_saw (N : ℕ) :
     (∑ p ∈ range N ×ˢ range N, if 0 ≤ (p.1 : ℤ) - p.2 then
-      (1 : ℂ) * conj (fourierCoeff saw ((p.1 : ℤ) - p.2)) else 0).im =
+      (1 : ℂ) * conj (AddCircle.fourierCoeff saw ((p.1 : ℤ) - p.2)) else 0).im =
       -((2 * π)⁻¹ * ∑ j ∈ range N, (harmonic j : ℝ)) := by
   rw [im_sum, Finset.sum_product, Finset.mul_sum, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun j hj => ?_
@@ -466,7 +474,7 @@ public theorem H1_not_closedComplemented :
     simp only [one_mul] at h1
     rw [integral_norm_sum_fourier_sub] at h1
     have h2 := Complex.abs_im_le_norm (∑ p ∈ range N ×ˢ range N, if 0 ≤ (p.1 : ℤ) - p.2 then
-      (1 : ℂ) * conj (fourierCoeff saw ((p.1 : ℤ) - p.2)) else 0)
+      (1 : ℂ) * conj (AddCircle.fourierCoeff saw ((p.1 : ℤ) - p.2)) else 0)
     rw [im_sum_saw, abs_neg, abs_of_nonneg (mul_nonneg (by positivity)
       (Finset.sum_nonneg fun j _ => hH0 j))] at h2
     simp only [one_mul] at h2

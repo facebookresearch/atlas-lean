@@ -109,7 +109,7 @@ lemma bc3_rho_edgeSet_cases (ω : ConfigSpace (Sym2 (Site d))) (G : Finset (Sym2
     e ∈ (hypercubicLattice d).edgeSet ∧ (0 : Site d) ∉ e ∧ (ω e = true ∨ e ∈ G) := by
   refine ⟨SimpleGraph.edgeSet_subset_edgeSet.mpr (openSubgraph_le _) h, ?_⟩
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [SimpleGraph.mem_edgeSet, openSubgraph_adj] at h
     exact bc3_rhoEdge_cases ω G h.2
 

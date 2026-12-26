@@ -30,7 +30,7 @@ example :
     minimumInferredRegularExpressionStarFreeDec (bitEncode ((1, [[0]], [], 1) : Inst)) = true :=
   (dec_bitEncode _).2 ⟨by unfold MinimumInferredRegularExpression.WellFormed; decide,
     .char 0, rfl, by simp [Cslib.Language.KleeneConverse.regexLetters],
-    by simp [symbolOccurrences], by simp, by simp⟩
+    by simp [symbolOccurrences], by simp <;> rfl, by simp⟩
 
 /-- No expression both matches and rejects the word `0`. -/
 private theorem both_infeasible :

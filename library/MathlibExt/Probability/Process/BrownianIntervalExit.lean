@@ -54,7 +54,7 @@ private lemma harmonic (hB : IsBrownianReal B P) (hm : ∀ t, Measurable (B t)) 
     ((had t).pow 2).sub stronglyMeasurable_const
   suffices h : ∀ s t : ℝ≥0, s ≤ t → (P[B t | F hm s] =ᵐ[P] B s) ∧
       P[sqTime B t | F hm s] =ᵐ[P] sqTime B s from
-    ⟨⟨had, fun s t hst ↦ (h s t hst).1⟩, ⟨has, fun s t hst ↦ (h s t hst).2⟩⟩
+    ⟨⟨had, fun {s t} hst ↦ (h s t hst).1⟩, ⟨has, fun {s t} hst ↦ (h s t hst).2⟩⟩
   intro s t hst
   let D := B t - B s
   have hi := hB.indep_natural hm s t hst

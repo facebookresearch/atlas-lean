@@ -422,11 +422,13 @@ private theorem degreeOf_X_sub_C₂ (i j : Fin 2) (c : ℝ) :
   · split_ifs with h
     · subst h
       have hm : Finsupp.single j 1 ∈ (X j - C c : MvPolynomial (Fin 2) ℝ).support := by
-        have h0 : (0 : Fin 2 →₀ ℕ) ≠ Finsupp.single j 1 :=
-          (Finsupp.single_ne_zero.2 one_ne_zero).symm
-        rw [mem_support_iff, coeff_sub, coeff_X, coeff_C]
-        simp only [h0, ↓reduceIte, sub_zero]
-        norm_num
+        have h0 : Finsupp.single j 1 ≠ (0 : Fin 2 →₀ ℕ) :=
+          Finsupp.single_ne_zero.2 one_ne_zero
+        rw [mem_support_iff, AddMonoidAlgebra.coeff_sub]
+        change (X j : MvPolynomial (Fin 2) ℝ).coeff (Finsupp.single j 1) -
+          (C c : MvPolynomial (Fin 2) ℝ).coeff (Finsupp.single j 1) ≠ 0
+        rw [coeff_X_same, coeff_C_of_ne_zero h0, sub_zero]
+        exact one_ne_zero
       simpa using monomial_le_degreeOf j hm
     · exact Nat.zero_le _
 

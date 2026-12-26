@@ -829,10 +829,10 @@ private theorem ch8Entry15_s_eq_inv_a_sq {x : ℝ} (hx : -1 / 2 < x) :
   let y := x + 1 / 2
   have hy' : 0 < y := by simpa [y] using hy
   have hp2 : Real.exp (2 * p) = Real.exp p ^ 2 := by
-    simpa using Real.exp_nat_mul p 2
+    simpa using Real.exp_natCast_mul 2 p
   have hy2 : Real.exp (2 * Real.log y) = y ^ 2 := by
     rw [show Real.exp (2 * Real.log y) = Real.exp (Real.log y) ^ 2 by
-      simpa using Real.exp_nat_mul (Real.log y) 2, Real.exp_log hy']
+      simpa using Real.exp_natCast_mul 2 (Real.log y), Real.exp_log hy']
   have hreal : 1 / y ^ 2 * Real.exp (-2 * (p - Real.log y)) =
       1 / Real.exp p ^ 2 := by
     calc

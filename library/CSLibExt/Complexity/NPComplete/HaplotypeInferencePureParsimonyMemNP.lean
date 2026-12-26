@@ -338,7 +338,9 @@ private theorem checkRaw_eq {x w : List Bool} {i : HaplotypeInferencePureParsimo
   have hx₁ := decode_pair_fields hx
   have hx₂ := decode_pair_fields hx₁.2
   have hw₁ := decode_pair_fields hw
-  rw [checkRaw, check, allF_decode hx₂.1 fun _ _ hg => genoRaw_eq _ hg, frameLt_decode hw₁.1,
+  rw [checkRaw, check]
+  dsimp only
+  rw [allF_decode hx₂.1 fun _ _ hg => genoRaw_eq _ hg, frameLt_decode hw₁.1,
     all2_decode hx₂.1 hw₁.2 fun _ _ _ _ hg he => explRaw_eq hw₁.1 hg he,
     (Option.some.inj hx₁.1 : decodeNat (firstFrame x) = m),
     (Option.some.inj hx₂.2 : decodeNat (afterFrame (afterFrame x)) = K)]

@@ -131,10 +131,12 @@ theorem completionResidueFieldEquiv_naturality :
     unfold adicCompletionResidueQuotientMap completionResidueMap
     simp only [RingHom.comp_apply, Ideal.quotientMap_mk,
       adicCompletionIntegersMap_algebraMap v w a]
-  simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hmid,
-    completionResidueFieldEquiv_completionResidueMap]
-  unfold ringOfIntegersResidueQuotientMap
-  rw [Ideal.quotientMap_mk]
+  change ringOfIntegersResidueQuotientMap v w
+      (v.completionResidueFieldEquiv (K := K) (v.completionResidueMap (K := K) a)) =
+    w.completionResidueFieldEquiv (K := L)
+      (adicCompletionResidueQuotientMap v w (v.completionResidueMap (K := K) a))
+  simp only [hmid, completionResidueFieldEquiv_completionResidueMap,
+    ringOfIntegersResidueQuotientMap, Ideal.quotientMap_mk]
 
 end IsDedekindDomain.HeightOneSpectrum
 

@@ -29,7 +29,7 @@ private lemma cut4_edges : (K4.between {0} ({0}ᶜ : Set (Fin 4))).edgeSet =
     {s(0, 1), s(0, 2), s(0, 3)} := by
   ext e
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     simp only [mem_edgeSet, between_adj, top_adj, Set.mem_compl_iff, Set.mem_singleton_iff,
       Set.mem_insert_iff]
     fin_cases a <;> fin_cases b <;> decide
@@ -126,7 +126,7 @@ private lemma star_zero_edges : (Set.toFinite (starGraph (0 : Fin 3)).edgeSet).t
     {s(0, 1), s(0, 2)} := by
   ext e
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     simp only [Set.Finite.mem_toFinset, mem_edgeSet, starGraph_adj, Finset.mem_insert,
       Finset.mem_singleton]
     fin_cases a <;> fin_cases b <;> decide
@@ -135,7 +135,7 @@ private lemma star_one_edges : (Set.toFinite (starGraph (1 : Fin 3)).edgeSet).to
     {s(0, 1), s(1, 2)} := by
   ext e
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     simp only [Set.Finite.mem_toFinset, mem_edgeSet, starGraph_adj, Finset.mem_insert,
       Finset.mem_singleton]
     fin_cases a <;> fin_cases b <;> decide

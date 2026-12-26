@@ -37,11 +37,11 @@ example : (⨆ x, ⨅ y, table (x, y)) < ⨅ y, ⨆ x, table (x, y) ∧
   have hlt : (⨆ x, ⨅ y, table (x, y)) < ⨅ y, ⨆ x, table (x, y) := calc
     (⨆ x, ⨅ y, table (x, y)) ≤ 0 := ciSup_le fun x => by
       obtain ⟨y, hy⟩ := hr x
-      exact (Finite.ciInf_le _ y).trans hy
+      exact (ciInf_le (Set.finite_range _).bddBelow y).trans hy
     _ < 4 := by norm_num
     _ ≤ ⨅ y, ⨆ x, table (x, y) := le_ciInf fun y => by
       obtain ⟨x, hx⟩ := hc y
-      exact hx.trans (Finite.le_ciSup (fun r => table (r, y)) x)
+      exact hx.trans (le_ciSup (Set.finite_range (fun r => table (r, y))).bddAbove x)
   obtain ⟨_, _, _, _, _, _, _, hiff⟩ := attained_pure_security_levels table
   exact ⟨hlt, fun hs => hlt.ne (hiff.mpr hs)⟩
 

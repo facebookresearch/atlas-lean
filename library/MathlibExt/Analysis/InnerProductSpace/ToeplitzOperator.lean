@@ -220,12 +220,12 @@ noncomputable def toeplitzSliceLinMap (k : ℤ) : ℓ²(ℕ, 𝕜) →ₗ[𝕜] 
   map_add' x y := by
     apply lp.ext
     funext i
-    simp only [lp.coeFn_add, Pi.add_apply, toeplitzSliceFun_apply]
+    simp only [lp.coe_mk, FunLike.coe_add, Pi.add_apply, toeplitzSliceFun_apply]
     split_ifs with hi <;> simp
   map_smul' c x := by
     apply lp.ext
     funext i
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, toeplitzSliceFun_apply,
+    simp only [lp.coe_mk, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, toeplitzSliceFun_apply,
       RingHom.id_apply]
     split_ifs with hi <;> simp
 

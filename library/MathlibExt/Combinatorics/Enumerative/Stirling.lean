@@ -11,6 +11,7 @@ module
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.GroupTheory.Perm.Basic
 
 /-!
 # Permutations and unsigned Stirling numbers

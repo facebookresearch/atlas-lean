@@ -273,7 +273,7 @@ private theorem measurable_bernoulliMeasure :
   simp only [bernoulliMeasure_def, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply,
     Pi.smul_apply, ENNReal.smul_def, smul_eq_mul]
   have h : Measurable fun p : I => unitInterval.toNNReal p :=
-    (measurable_subtype_coe.subtype_mk : Measurable fun p : I => (⟨p, p.2.1⟩ : ℝ≥0))
+    (continuous_subtype_val.nonnegMk fun p : I => p.property.1).measurable
   have h' : Measurable fun p : I => unitInterval.toNNReal (σ p) :=
     h.comp unitInterval.continuous_symm.measurable
   exact ((measurable_coe_nnreal_ennreal.comp h).mul_const _).add

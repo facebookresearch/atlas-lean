@@ -79,9 +79,15 @@ theorem primeRatio_mono {A B : Set ℕ} (hAB : ∀ p, p.Prime → p ∈ A → p 
     ∑' p : ({p : ℕ | p.Prime ∧ p ∈ B} : Set ℕ), ((p : ℕ) : ℝ) ^ (-s)
   rw [tsum_subtype {p : ℕ | p.Prime ∧ p ∈ A} (fun n : ℕ ↦ (n : ℝ) ^ (-s)),
     tsum_subtype {p : ℕ | p.Prime ∧ p ∈ B} (fun n : ℕ ↦ (n : ℝ) ^ (-s))]
-  exact Summable.tsum_le_tsum (fun n ↦ Set.indicator_le_indicator_of_subset
-    (show {p : ℕ | p.Prime ∧ p ∈ A} ⊆ {p | p.Prime ∧ p ∈ B} from fun p hp ↦ ⟨hp.1, hAB p hp.1 hp.2⟩)
-    hnn n) (hsum.indicator _) (hsum.indicator _)
+  refine Summable.tsum_le_tsum (fun n ↦ ?_) (hsum.indicator _) (hsum.indicator _)
+  by_cases hn : n.Prime ∧ n ∈ A
+  · have hm : n ∈ {p : ℕ | p.Prime ∧ p ∈ B} := ⟨hn.1, hAB n hn.1 hn.2⟩
+    rw [Set.indicator_of_mem hn, Set.indicator_of_mem hm]
+  · rw [Set.indicator_of_notMem hn]
+    by_cases hm : n.Prime ∧ n ∈ B
+    · rw [Set.indicator_of_mem hm]
+      exact hnn n
+    · rw [Set.indicator_of_notMem hm]
 
 -- Chebotarev's density theorem implies the form `ChebotarevFrob` used for Théorème 6.7.
 theorem chebotarevFrob_of_chebotarevDensity (h : ChebotarevDensity) :

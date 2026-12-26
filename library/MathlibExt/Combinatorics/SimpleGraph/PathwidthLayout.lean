@@ -372,10 +372,10 @@ private lemma support_between {a b c : Fin r} (le : a ≤ b) (p : (pathGraph r).
   have hp : (q.append t).IsPath := h ▸ path
   constructor
   · by_contra! hc
-    have ha := Walk.mem_support_hasse_of_ge_of_le (Fin r) t hc.le le
+    have ha := Walk.mem_support_hasse_of_ge_of_le t hc.le le
     exact hp.ne_of_mem_support_of_append hc.ne' q.start_mem_support ha rfl
   · by_contra! hc
-    have hb := Walk.mem_support_hasse_of_ge_of_le (Fin r) q le hc.le
+    have hb := Walk.mem_support_hasse_of_ge_of_le q le hc.le
     exact hp.ne_of_mem_support_of_append hc.ne hb t.end_mem_support rfl
 
 omit [Fintype V] in

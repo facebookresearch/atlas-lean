@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.BranchingProcess.InhomogeneousGaltonWatsonTree
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 /-!
 # Box-filling coalescence and its branching genealogy

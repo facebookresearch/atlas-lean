@@ -199,7 +199,8 @@ lemma lintegral_emptyIndicator : ∫⁻ γ, ‖emptyIndicator γ‖ₑ ∂lebesg
   simp [emptyIndicator, ho, hv]
 
 lemma memLp_emptyIndicator : MemLp emptyIndicator 1 lebesguePoisson := by
-  rw [memLp_iff, eLpNorm_one_eq_lintegral_eNorm measurable_emptyIndicator.aestronglyMeasurable,
+  rw [memLp_iff_eLpNorm_of_ne_zero one_ne_zero,
+    eLpNorm_one_eq_lintegral_eNorm measurable_emptyIndicator.aestronglyMeasurable,
     lintegral_emptyIndicator]
   exact ENNReal.one_lt_top
 

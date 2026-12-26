@@ -42,7 +42,7 @@ private theorem varIdeal_pow_le_ker_aeval (k : ℕ) (I : Ideal A) (d : Fin n →
     rintro _ ⟨i, rfl⟩
     change aeval d (X i) ∈ I
     simpa only [aeval_X] using hd i
-  apply (Ideal.map_eq_bot_iff_le_ker (aeval d)).mp
+  apply (Ideal.map_eq_bot_iff_le_ker (aeval d).toRingHom).mp
   rw [Ideal.map_pow]
   exact le_bot_iff.mp ((Ideal.pow_right_mono h _).trans hI.le)
 
@@ -118,7 +118,7 @@ theorem evaluateAugmented_unique (ε : A →ₐ[ℝ] ℝ) (k : ℕ) (coords : Fi
     rw [hd]
     exact sub_scalar_mem_ker ε (coords i)
   have hpow : coordinateIdeal x ^ (k + 1) ≤ RingHom.ker φ.toRingHom := by
-    apply (Ideal.map_eq_bot_iff_le_ker φ).mp
+    apply (Ideal.map_eq_bot_iff_le_ker φ.toRingHom).mp
     rw [Ideal.map_pow]
     exact le_bot_iff.mp ((Ideal.pow_right_mono h _).trans hε.le)
   apply AlgHom.ext

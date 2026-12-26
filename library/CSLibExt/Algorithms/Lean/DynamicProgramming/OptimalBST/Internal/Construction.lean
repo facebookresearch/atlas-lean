@@ -177,16 +177,40 @@ private theorem diagonal_prefix {n : Nat} (q : Vector R (n + 1))
       if i = j ∧ i.val < m then q[i.val] else e₀[i.val][j.val]) ∧
     (∀ i j : Fin (n + 1), result.2[i.val][j.val] =
       if i = j ∧ i.val < m then q[i.val] else w₀[i.val][j.val]) := by
+  let step (s : Vector (Vector R (n + 1)) (n + 1) × Vector (Vector R (n + 1)) (n + 1))
+      (i : Nat) :=
+    if hi : i < n + 1 then (s.1.set i (s.1[i].set i q[i]), s.2.set i (s.2[i].set i q[i]))
+    else s
+  -- Forget membership in the current prefix before splitting off its final iteration.
+  have hloop (k : Nat) (hk : k ≤ n + 1) :
+      (Id.run do
+        let mut e := e₀
+        let mut w := w₀
+        for hi : i in [:k] do
+          have hiK : i < k := hi.2.1
+          have hiN : i < n + 1 := by omega
+          e := e.set i (e[i].set i q[i])
+          w := w.set i (w[i].set i q[i])
+        return (e, w)) = (List.range' 0 k).foldl step (e₀, w₀) := by
+    simp only [Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size, Nat.div_one,
+      List.forIn'_pure_yield_eq_foldl, Prod.mk.eta, bind_pure, Id.run_pure]
+    refine (List.foldl_subtype (g := step) ?_).trans ?_
+    · intro s i hi
+      have hlt := (List.mem_range'_1.mp hi).2
+      have hiN : i < n + 1 := by omega
+      simp only [step, dite_eq_left hiN]
+    · have hsize : k - 0 + 1 - 1 = k := by omega
+      rw [List.unattach_attach, hsize]
+  dsimp only
+  rw [hloop m hm]
+  clear hloop
   induction m with
   | zero => simp
   | succ m ih =>
     have ih' := ih (by omega)
-    simp [Std.Legacy.Range.forIn'_eq_forIn'_range'] at ih'
-    simp only [Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size,
-      tsub_zero, add_tsub_cancel_right, Nat.div_one, List.range'_1_concat, zero_add,
-      List.forIn'_pure_yield_eq_foldl, List.attach_append, List.attach_cons,
-      List.attach_nil, List.map_nil, List.map_cons, List.foldl_append, List.foldl_map,
-      List.foldl_cons, List.foldl_nil, Prod.mk.eta, bind_pure, Id.run_pure]
+    have hm' : m < n + 1 := Nat.lt_of_succ_le hm
+    rw [List.range'_1_concat, zero_add, List.foldl_append, List.foldl_cons, List.foldl_nil]
+    simp only [step, dite_eq_left hm']
     constructor <;> intro i j
     · by_cases him : m = i.val
       · by_cases hjm : m = j.val

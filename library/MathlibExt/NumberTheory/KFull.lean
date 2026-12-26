@@ -77,7 +77,7 @@ public theorem powerfulPart_factorization (n p : ℕ) :
     · subst hqp
       rw [ite_eq_left rfl, Nat.factorization_pow_self hqprime]
     · rw [ite_eq_right hqp, Nat.factorization_pow, Finsupp.smul_apply,
-        hqprime.factorization, Finsupp.single_apply, ite_eq_right hqp,
+        hqprime.factorization, Finsupp.single_apply, ite_eq_right (Ne.symm hqp),
         smul_eq_mul, mul_zero]
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
   by_cases hp2 : 2 ≤ n.factorization p

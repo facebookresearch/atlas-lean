@@ -39,6 +39,8 @@ module
 public import MathlibExt.Geometry.LiouvilleArnold
 
 import MathlibExt.Analysis.ODE.SmoothDependence
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Normed.Operator.Bilinear
 
 /-!
 # Liouville–Arnold theorem
@@ -716,7 +718,7 @@ public theorem liouville_arnold
   have hX : ContDiff ℝ 1 X := by
     apply ContDiff.sum
     intro i _
-    exact ((ContinuousLinearMap.smulRightL ℝ (Fin n → ℝ) (E n)
+    exact ((StrongDual.smulRightL ℝ (Fin n → ℝ) (E n)
       (ContinuousLinearMap.proj i)).contDiff.comp
         (hamiltonianMap.contDiff.comp ((hG i).fderiv_right (by simp))))
   have hXB : ∃ C, ∀ x, ‖X x‖ ≤ C := by

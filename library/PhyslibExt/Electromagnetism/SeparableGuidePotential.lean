@@ -275,8 +275,9 @@ lemma sinusoidal_reversed_curl_sign_fails (c : SpeedOfLight) :
 the electric field, for `C^∞` `f`: `E_y = -c a(x) f_t(c t, z)`. -/
 lemma unconvertedPotential_electricField (c : SpeedOfLight) (a : ℝ → ℝ) (f : ℝ → ℝ → ℝ)
     (hf : ContDiff ℝ ∞ (Function.uncurry f)) (t : Time) (p : Space) :
-    (⟨fun x μ => if μ = Sum.inr 1 then a (x (Sum.inr 0)) * f (x (Sum.inl 0)) (x (Sum.inr 2))
-        else 0⟩ : ElectromagneticPotential).electricField c t p =
+    (⟨fun x ↦ ⟨fun μ ↦ if μ = Sum.inr 1 then
+        a (x (Sum.inr 0)) * f (x (Sum.inl 0)) (x (Sum.inr 2)) else 0⟩⟩ :
+      ElectromagneticPotential).electricField c t p =
       WithLp.toLp 2 ![0, -((c : ℝ) * (a (p 0) * deriv (fun s => f s (p 2)) (c * t.val))), 0] := by
   rw [electricField_of c _ t p (fun s => a (p 0) * f (c * s) (p 2)) _ ?_ ?_
     ((((diff_t hf (p 2)) _).hasDerivAt.comp t.val ((hasDerivAt_id t.val).const_mul _)).const_mul _)]

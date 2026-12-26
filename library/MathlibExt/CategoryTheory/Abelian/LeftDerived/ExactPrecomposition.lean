@@ -121,7 +121,6 @@ theorem mapChainAugmentation_opcycles_composition
   change (𝟙 _) ≫ L.map (U.map (P.π.f 0)) =
     L.map ((mapChainAugmentation U P.π).f 0)
   rw [Category.id_comp, mapChainAugmentation_f_zero]
-  rfl
 
 /-- Let `C,D,E` be abelian, `U : C → D`, `L : D → E` additive,
 and `P` a projective resolution of `X`. Under the complex-composition

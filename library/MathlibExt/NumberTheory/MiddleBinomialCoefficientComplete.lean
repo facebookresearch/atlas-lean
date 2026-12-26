@@ -912,7 +912,7 @@ private lemma density_one_p2 :
       calc
         ((1 + Real.exp (-t)) / 2) ^ B ≤ (Real.exp (-t / 2 + t ^ 2 / 4)) ^ B :=
           pow_le_pow_left₀ (by positivity) h1 B
-        _ = Real.exp ((B : ℝ) * (-t / 2 + t ^ 2 / 4)) := (Real.exp_nat_mul _ B).symm
+        _ = Real.exp ((B : ℝ) * (-t / 2 + t ^ 2 / 4)) := (Real.exp_natCast_mul B _).symm
         _ = Real.exp ((-t / 2 + t ^ 2 / 4) * (B : ℝ)) := by ring_nf
     calc
       Real.exp (t * ((1 / 2 - δ) * (B : ℝ))) * ((1 + Real.exp (-t)) / 2) ^ B ≤
@@ -1195,7 +1195,7 @@ private lemma density_one_p3 :
       calc
         _ ≤ (Real.exp (-t * (34 / 27) + 9 / 2 * t ^ 2)) ^ B :=
           pow_le_pow_left₀ (by positivity) hsum_le B
-        _ = Real.exp ((B : ℝ) * (-t * (34 / 27) + 9 / 2 * t ^ 2)) := (Real.exp_nat_mul _ B).symm
+        _ = Real.exp ((B : ℝ) * (-t * (34 / 27) + 9 / 2 * t ^ 2)) := (Real.exp_natCast_mul B _).symm
         _ = Real.exp ((-t * (34 / 27) + 9 / 2 * t ^ 2) * (B : ℝ)) := by ring_nf
     calc
       _ ≤ Real.exp (t * ((34 / 27 - 3 * δ) * (B : ℝ))) *
@@ -1657,7 +1657,7 @@ public theorem factorial_div_factorial_dvd_centralBinom_density_one (η : ℝ)
             _ < 2.8 := by norm_num
         calc
           Real.exp 4 = Real.exp ((4 : ℕ) * (1 : ℝ)) := by norm_num
-          _ = (Real.exp 1) ^ 4 := Real.exp_nat_mul 1 4
+          _ = (Real.exp 1) ^ 4 := Real.exp_natCast_mul 4 1
           _ < (2.8 : ℝ) ^ 4 := pow_lt_pow_left₀ he (Real.exp_pos 1).le (by norm_num)
           _ < 64 := by norm_num
       nlinarith [Real.exp_pos (4 / 3 : ℝ), sq_nonneg (Real.exp (4 / 3 : ℝ) - 4)]

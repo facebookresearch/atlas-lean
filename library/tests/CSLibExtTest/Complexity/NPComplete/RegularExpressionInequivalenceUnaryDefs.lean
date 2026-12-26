@@ -27,7 +27,7 @@ private theorem char_ne_zero :
     (RegularExpression.char 0 : RegularExpression ℕ).matches' ≠
       (0 : RegularExpression ℕ).matches' := by
   intro h
-  have : [0] ∈ (RegularExpression.char 0 : RegularExpression ℕ).matches' := by simp
+  have : [0] ∈ (RegularExpression.char 0 : RegularExpression ℕ).matches' := by rfl
   rw [h, RegularExpression.matches'_zero] at this
   exact this
 

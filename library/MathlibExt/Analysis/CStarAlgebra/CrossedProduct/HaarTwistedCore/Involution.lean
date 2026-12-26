@@ -54,7 +54,7 @@ def crossedStarCc (α : PointNormCStarAction G A) (f : C_c(G, A)) : C_c(G, A) wh
   continuous_toFun := by
     have hδ : Continuous (fun s : G => ((Measure.modularCharacter s : ℝ) : ℂ)) :=
       Complex.continuous_ofReal.comp
-        (continuous_subtype_val.comp Measure.continuous_modularCharacter)
+        (NNReal.continuous_coe.comp (Measure.continuous_modularCharacter (G := G)))
     exact hδ.smul (α.continuous_apply continuous_id ((map_continuous f).comp continuous_inv).star)
   hasCompactSupport' := by
     refine HasCompactSupport.intro f.hasCompactSupport.inv ?_

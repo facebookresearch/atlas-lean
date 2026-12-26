@@ -84,7 +84,9 @@ example : halves ∈ (configurationLP values).primalFeasible := by
   rw [mem_primalFeasible_iff]
   refine ⟨fun i S => by unfold halves; split <;> norm_num, fun i => ?_, fun j => ?_⟩
   · rw [sum_allBoolBundles]
-    norm_num [halves, pair_ne_true, pair_ne_false]
+    have ht : (∅ : Finset Bool) ≠ {true} := (Finset.singleton_nonempty true).ne_empty.symm
+    have hf : (∅ : Finset Bool) ≠ {false} := (Finset.singleton_nonempty false).ne_empty.symm
+    norm_num [halves, pair_ne_true, pair_ne_false, ht, hf]
   · simp only [sum_filter, sum_allBoolBundles]
     cases j <;> norm_num [halves, pair_ne_true, pair_ne_false]
 
@@ -137,7 +139,8 @@ private theorem oneRow_feasible : oneRow ∈ (configurationLP values).primalFeas
   rw [mem_primalFeasible_iff]
   refine ⟨fun i S => by unfold oneRow; split <;> norm_num, fun i => ?_, fun j => ?_⟩
   · rw [sum_allBoolBundles]
-    cases i <;> norm_num [oneRow, pair_ne_true, pair_ne_false]
+    have ht : (∅ : Finset Bool) ≠ {true} := (Finset.singleton_nonempty true).ne_empty.symm
+    cases i <;> norm_num [oneRow, pair_ne_true, pair_ne_false, ht]
   · simp only [sum_filter, sum_allBoolBundles]
     cases j <;> norm_num [oneRow, pair_ne_true, pair_ne_false]
 

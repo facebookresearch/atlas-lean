@@ -125,12 +125,12 @@ theorem variance_fun_sq_gaussianReal (v : ℝ≥0) :
 
 -- The `k`-th cell of the uniform mesh of `[0, T]` into `n` cells has length `T / n`.
 private lemma nndist_uniformMesh (T : ℝ≥0) (n k : ℕ) :
-    nndist (T * (k + 1) / n : ℝ≥0).1 (T * k / n : ℝ≥0).1 = T / n := by
+    nnDist (T * (k + 1) / n : ℝ≥0).1 (T * k / n : ℝ≥0).1 = T / n := by
   apply NNReal.coe_injective
-  change (nndist ((T * (k + 1) / n : ℝ≥0) : ℝ) ((T * k / n : ℝ≥0) : ℝ) : ℝ) =
+  change (nnDist ((T * (k + 1) / n : ℝ≥0) : ℝ) ((T * k / n : ℝ≥0) : ℝ) : ℝ) =
     ((T / n : ℝ≥0) : ℝ)
   simp only [NNReal.coe_div, NNReal.coe_mul, NNReal.coe_natCast, NNReal.coe_add, NNReal.coe_one,
-    coe_nndist, Real.dist_eq]
+    coe_nnDist, Real.dist_eq]
   rw [show (T : ℝ) * ((k : ℝ) + 1) / n - (T : ℝ) * k / n = (T : ℝ) / n by ring,
     abs_of_nonneg (by positivity)]
 

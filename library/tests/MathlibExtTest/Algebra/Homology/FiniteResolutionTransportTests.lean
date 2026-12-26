@@ -159,7 +159,6 @@ private lemma shiftedAugmentation_eq : shiftedAugmentation = 𝟙 E := by
   erw [cochainShiftAugmentation_f]
   simp only [Functor.id_map, hx, Iso.refl_hom]
   simp [identityResolution, Tests.identityResolution, augmentation₀]
-  exact (identityResolution.cochainShiftTermIso (1 : ℤ) 0).inv_hom_id
 
 example : ModuleCat.Hom.hom shiftedAugmentation (1 : ℤ) = 1 := by
   rw [shiftedAugmentation_eq]

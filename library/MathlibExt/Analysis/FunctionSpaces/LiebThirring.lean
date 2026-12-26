@@ -207,7 +207,9 @@ private theorem low_eq_inner {d : ℕ} (t : ℝ) (f : 𝓢(Space d, ℂ)) (x : S
     _ = ∫ ξ, star (cutoffKernel t x ξ) * 𝓕 f ξ := by
       apply integral_congr_ae
       exact ae_of_all _ fun ξ => by simp [cutoffKernel, mul_left_comm, mul_comm, mul_assoc]
-    _ = _ := (inner_toLp (cutoffKernel_memLp t x) ((𝓕 f).memLp 2 volume)).symm
+    _ = _ := by
+      rw [SchwartzMap.toLp_of_ne_zero (𝓕 f) (by norm_num)]
+      exact (inner_toLp (cutoffKernel_memLp t x) ((𝓕 f).memLp 2 (by norm_num) volume)).symm
 
 private theorem low_norm_eq_inner_norm {d : ℕ} (t : ℝ) (f : 𝓢(Space d, ℂ))
     (x : Space d) : ‖low t f x‖ = ‖⟪(𝓕 f).toLp 2 volume, cutoffKernelLp t x⟫‖ := by
@@ -245,7 +247,7 @@ private theorem low_sum_le {d N : ℕ} {f : Fin N → 𝓢(Space d, ℂ)}
 
 private theorem norm_sq_integrable {d : ℕ} (f : 𝓢(Space d, ℂ)) :
     Integrable (fun x => ‖f x‖ ^ 2) := by
-  exact (f.memLp 2 volume).integrable_norm_pow (by decide : (2 : ℕ) ≠ 0)
+  exact (f.memLp 2 (by norm_num) volume).integrable_norm_pow (by decide : (2 : ℕ) ≠ 0)
 
 private theorem derivative_energy {d : ℕ} (f : 𝓢(Space d, ℂ)) :
     Integrable (fun ξ => ‖ξ‖ ^ 2 * ‖𝓕 f ξ‖ ^ 2) ∧
@@ -456,7 +458,8 @@ theorem lieb_thirring_kinetic (d : ℕ) (hd : 1 ≤ d) :
   have hf : Orthonormal ℂ (fun i => (𝓕 (f i)).toLp 2 volume) := by
     rw [orthonormal_iff_ite]
     intro i j
-    rw [inner_fourier_toL2_eq, SchwartzMap.toLp, SchwartzMap.toLp, inner_toLp]
+    rw [inner_fourier_toL2_eq, SchwartzMap.toLp_of_ne_zero (f i) (by norm_num),
+      SchwartzMap.toLp_of_ne_zero (f j) (by norm_num), inner_toLp]
     exact huo i j
   let kinetic (i : Fin N) : ℝ :=
     ∫ x, ∑ k, ‖fderiv ℝ (u i) x (EuclideanSpace.single k 1)‖ ^ 2

@@ -86,7 +86,6 @@ private def Ordered (p : ℕ → ℕ) : Prop :=
 private theorem ordered_iff (p : ℕ → ℕ) :
     (∀ e ∈ g.inst.2.1, p e.1 < p e.2.1) ↔ g.Ordered p := by
   simp [inst, vr, er, Ordered, or_imp, forall_and]
-  grind
 
 private def span (l q : List ℕ) (u b : ℕ) :=
   ∑ k ∈ Icc (min (q.idxOf u) (q.idxOf b)) (max (q.idxOf u) (q.idxOf b)),

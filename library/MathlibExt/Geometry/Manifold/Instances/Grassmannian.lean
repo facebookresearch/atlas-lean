@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Geometry.Manifold.IsManifold.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Ring.Units

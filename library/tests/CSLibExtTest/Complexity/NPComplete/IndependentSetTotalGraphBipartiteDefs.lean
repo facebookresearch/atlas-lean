@@ -45,7 +45,7 @@ private def e01 : (⊤ : SimpleGraph (Fin 2)).edgeSet := ⟨s(0, 1), by simp⟩
 private theorem edge_eq (e : (⊤ : SimpleGraph (Fin 2)).edgeSet) : e = e01 := by
   obtain ⟨e, he⟩ := e
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     apply Subtype.ext
     simp only [e01]
     simp only [SimpleGraph.mem_edgeSet, SimpleGraph.top_adj] at he

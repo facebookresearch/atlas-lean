@@ -13,6 +13,7 @@ module
 
 public import Mathlib.Computability.PartrecCode
 public import Mathlib.Computability.RE
+import Mathlib.Data.List.MinMax
 
 /-!
 # Closure properties of computable and r.e. predicates

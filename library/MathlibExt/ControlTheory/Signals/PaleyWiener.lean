@@ -332,7 +332,9 @@ theorem fourierCoeff_eq_sample {B T : ℝ} (hB : 0 < B) (hT : 0 < T)
     neg_le_self_iff.mpr (le_of_lt (by positivity : (0:ℝ) < 1 / (2 * T)))
   have hBB : -B ≤ B := neg_le_self_iff.mpr (le_of_lt hB)
   have haB : -(1 / (2 * T)) ≤ -B := neg_le_neg_iff.mpr hBle
-  rw [fourierCoeffOn_eq_integral, hba, one_div_one_div, Complex.real_smul]
+  change AddCircle.fourierCoeffOn
+    (neg_lt_self_iff.mpr (by positivity : 0 < 1 / (2 * T))) (bandExt B g) n = _
+  rw [AddCircle.fourierCoeffOn_eq_integral, hba, one_div_one_div, Complex.real_smul]
   unfold rep
   congr 1
   rw [integral_window_eq_integral_band hab' hBB haB hBle]

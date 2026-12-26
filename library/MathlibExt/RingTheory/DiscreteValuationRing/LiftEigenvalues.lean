@@ -205,12 +205,14 @@ private theorem main2 {O M : Type*} [CommRing O] [IsDomain O] [IsDiscreteValuati
   have hsplit : ∀ Q : Ideal (K' ⊗[O'] (O' ⊗[O] H)), Q.IsMaximal →
       Function.Surjective (Algebra.ofId K' ((K' ⊗[O'] (O' ⊗[O] H)) ⧸ Q)) := by
     intro Q hQ
-    let e := Algebra.TensorProduct.cancelBaseChange O O' K' K' H
-    let Q' := Q.map e
-    have : Q'.IsMaximal := Ideal.map_isMaximal_of_equiv e
+    let e : (K' ⊗[O'] (O' ⊗[O] H)) ≃ₐ[K'] (K' ⊗[O] H) :=
+      Algebra.TensorProduct.cancelBaseChange O O' K' K' H
+    let Q' : Ideal (K' ⊗[O] H) := Q.map e.toRingHom
+    have hQ' : (Q.map e.toRingHom).IsMaximal :=
+      hQ.map_bijective e.toRingHom e.bijective
     let g := Ideal.quotientEquivAlg Q Q' e rfl
     intro y
-    obtain ⟨z, hz⟩ := hres Q' this (g y)
+    obtain ⟨z, hz⟩ := hres Q' hQ' (g y)
     refine ⟨z, g.injective ?_⟩
     rw [← hz, Algebra.ofId_apply, Algebra.ofId_apply, AlgEquiv.commutes]
   let χe : O' ⊗[O] H →ₐ[O'] k' :=

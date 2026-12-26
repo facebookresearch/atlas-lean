@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.InternalHomCarrier
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Interval
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.InternalHomCarrier
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Interval
 
 /-!
 # The actual marked product and internal-Hom adjunction
@@ -19,6 +21,8 @@ The maximal-interval edge classifier proves preservation of the original
 marks. The inverse equations and both adjunction triangles concern these
 literal maps; no marked model structure is assumed.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

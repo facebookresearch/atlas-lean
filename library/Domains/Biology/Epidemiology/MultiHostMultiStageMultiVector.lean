@@ -185,7 +185,8 @@ private theorem radius_pow_two {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [spectralRadius_eq_of_unital, spectrum.map_pow_of_pos (𝕜 := ℂ) M (by decide),
     iSup_image, spectralRadius_eq_of_unital,
     ENNReal.iSup₂_pow_of_ne_zero _ (by decide)]
-  simp only [nnNorm_pow, ENNReal.coe_pow]
+  simp only [eNorm_pow]
+
 private theorem mem_spectrum_mul_swap {ι κ : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (A : Matrix ι κ ℂ) (B : Matrix κ ι ℂ) {z : ℂ} (hz : z ≠ 0) :

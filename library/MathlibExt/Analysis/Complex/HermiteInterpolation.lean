@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Complex.RemovableSingularity
 public import MathlibExt.Analysis.Complex.ResidueTheorem
 public import MathlibExt.Analysis.Complex.TaylorRemainder
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Hermite's interpolation formula on circles

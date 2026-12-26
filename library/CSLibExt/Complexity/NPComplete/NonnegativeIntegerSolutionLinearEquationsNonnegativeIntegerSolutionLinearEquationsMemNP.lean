@@ -389,8 +389,7 @@ private theorem kernel_of_selected_rows {ρ κ : Type} [Finite ρ] [Fintype κ]
       exact LinearMap.mem_ker.mpr (funext fun i => congrFun (LinearMap.mem_ker.mp hv) (rows i))
     · have hE := E.mulVecLin.finrank_range_add_finrank_ker
       have hB := B.mulVecLin.finrank_range_add_finrank_ker
-      change E.rank + _ = _ at hE
-      change B.rank + _ = _ at hB
+      rw [Matrix.finrank_range_mulVecLin] at hE hB
       change E.rank = r at hrank
       omega
   let w : κ → ℚ := fun j => v j

@@ -132,8 +132,8 @@ theorem isHomogeneous_iterPderiv {p : MvPolynomial σ ℝ} {N : ℕ} (hp : p.IsH
 theorem coeff_shiftOp_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coeff m) {θ : ℝ}
     (hθ : 0 ≤ θ) (i j : σ) (m : σ →₀ ℕ) : 0 ≤ (shiftOp θ i j p).coeff m := by
   classical
-  rw [shiftOp, AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply, coeff_smul, smul_eq_mul,
-    coeff_X_mul']
+  rw [shiftOp, AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply,
+    AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, coeff_X_mul']
   refine add_nonneg (hp m) (mul_nonneg hθ ?_)
   split_ifs
   · exact coeff_pderiv_nonneg hp j _
@@ -332,7 +332,7 @@ theorem IsLorQuad.smul {q : MvPolynomial (Fin n) ℝ} (hq : IsLorQuad q) {c : �
   obtain ⟨hh, hco, hA⟩ := isLorQuad_iff.1 hq
   refine isLorQuad_iff.2 ⟨Submodule.smul_mem (homogeneousSubmodule (Fin n) ℝ 2) c hh,
     fun m => ?_, ?_⟩
-  · rw [coeff_smul, smul_eq_mul]
+  · rw [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
     exact mul_nonneg hc (hco m)
   · rw [hessian_mk_smul c q hh]
     exact hA.smul hc
@@ -365,7 +365,8 @@ theorem isLorQuad_pderiv_add {C : MvPolynomial (Fin n) ℝ} {i j : Fin n}
     ((hih.add (Submodule.smul_mem (homogeneousSubmodule (Fin n) ℝ 2) φ hjh)).add
       (Submodule.smul_mem (homogeneousSubmodule (Fin n) ℝ 2) θ hℓh)) (fun m => ?_) hjh i
     fun v hv => ?_
-  · simp only [AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply, coeff_smul, smul_eq_mul]
+  · simp only [AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply,
+      AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
     refine add_nonneg (add_nonneg (hic m) (mul_nonneg hφ (hjc m))) (mul_nonneg hθ ?_)
     rw [coeff_X_mul']
     split_ifs

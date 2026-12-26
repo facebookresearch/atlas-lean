@@ -368,7 +368,7 @@ private theorem noetherian_case [IsNoetherianRing R₀] [Algebra.FiniteType R₀
     have : IsNoetherianRing E₁ := isNoetherianRing_of_fg hE₁
     exact (Module.Flat.isOpen_setOf_flat_localization_atPrime).isClosed_compl
   obtain ⟨𝔞, h𝔞⟩ := (PrimeSpectrum.isClosed_iff_zeroLocus_ideal _).mp hclosed
-  have htop : 𝔞.map (lv (B₀ := B₀) E₁) = ⊤ := by
+  have htop : 𝔞.map (lv (B₀ := B₀) E₁).toRingHom = ⊤ := by
     by_contra hne
     obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ hne
     let P : PrimeSpectrum (R ⊗[R₀] B₀) := ⟨M, hM.isPrime⟩
@@ -378,7 +378,7 @@ private theorem noetherian_case [IsNoetherianRing R₀] [Algebra.FiniteType R₀
       exact (Ideal.map_le_iff_le_comap.mp hle : _)
     exact hmem hP
   have h1 : (1 : R ⊗[R₀] B₀) ∈ Submodule.span (R ⊗[R₀] B₀) ((lv (B₀ := B₀) E₁) '' 𝔞) := by
-    have : (𝔞.map (lv (B₀ := B₀) E₁) : Ideal (R ⊗[R₀] B₀)) =
+    have : (𝔞.map (lv (B₀ := B₀) E₁).toRingHom : Ideal (R ⊗[R₀] B₀)) =
         Submodule.span (R ⊗[R₀] B₀) ((lv (B₀ := B₀) E₁) '' 𝔞) := rfl
     rw [← this, htop]; trivial
   obtain ⟨n, c, a, hsum⟩ := Submodule.mem_span_set'.mp h1
@@ -396,7 +396,7 @@ private theorem noetherian_case [IsNoetherianRing R₀] [Algebra.FiniteType R₀
     exact ⟨a', ha', h⟩
   choose a' ha' hla' using ha
   let w : ↥E₂ ⊗[R₀] B₀ := ∑ i, tr (hFle i) (c' i) * tr h12 (a' i)
-  have hw𝔞 : w ∈ 𝔞.map (tr (B₀ := B₀) h12) := by
+  have hw𝔞 : w ∈ 𝔞.map (tr (B₀ := B₀) h12).toRingHom := by
     refine Ideal.sum_mem _ fun i _ => Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (ha' i))
   have hw1 : lv E₂ w = 1 := by
     simp only [w, map_sum, map_mul, lv_tr, hla', hc']
@@ -406,14 +406,16 @@ private theorem noetherian_case [IsNoetherianRing R₀] [Algebra.FiniteType R₀
     exists_fg_tr_eq_zero hE₂ (w - 1) (by rw [map_sub, hw1, map_one, sub_self])
   refine ⟨E₃, hE₃, hs.trans (h12.trans h23 : E₁ ≤ E₃), ?_⟩
   have h13 : E₁ ≤ E₃ := h12.trans h23
-  have htop₃ : 𝔞.map (tr (B₀ := B₀) h13) = ⊤ := by
+  have htop₃ : 𝔞.map (tr (B₀ := B₀) h13).toRingHom = ⊤ := by
     rw [Ideal.eq_top_iff_one]
     have : tr h23 w = 1 := by
       rw [map_sub, map_one, sub_eq_zero] at hker; exact hker
     rw [← this]
-    have hle : (𝔞.map (tr (B₀ := B₀) h12)).map (tr h23) ≤ 𝔞.map (tr h13) := by
+    have hle : (𝔞.map (tr (B₀ := B₀) h12).toRingHom).map (tr h23).toRingHom ≤
+        𝔞.map (tr h13).toRingHom := by
       refine Ideal.map_le_iff_le_comap.mpr (Ideal.map_le_iff_le_comap.mpr fun x hx => ?_)
-      simp only [Ideal.mem_comap, tr_tr]
+      change tr h23 (tr h12 x) ∈ 𝔞.map (tr (B₀ := B₀) h13).toRingHom
+      rw [tr_tr]
       exact Ideal.mem_map_of_mem _ hx
     exact hle (Ideal.mem_map_of_mem _ hw𝔞)
   have hall : ∀ Q : PrimeSpectrum (↥E₃ ⊗[R₀] B₀), Q ∈ U (B₀ := B₀) E₃ := by
@@ -422,9 +424,10 @@ private theorem noetherian_case [IsNoetherianRing R₀] [Algebra.FiniteType R₀
     by_contra hQ
     have hQ' : PrimeSpectrum.comap (tr (B₀ := B₀) h13).toRingHom Q ∈ (U (B₀ := B₀) E₁)ᶜ := hQ
     rw [h𝔞, PrimeSpectrum.mem_zeroLocus, PrimeSpectrum.comap_asIdeal] at hQ'
-    have : 𝔞.map (tr (B₀ := B₀) h13) ≤ Q.asIdeal := Ideal.map_le_iff_le_comap.mpr hQ'
-    rw [htop₃] at this
-    exact Q.2.ne_top (top_le_iff.mp this)
+    have hle : 𝔞.map (tr (B₀ := B₀) h13).toRingHom ≤ Q.asIdeal :=
+      Ideal.map_le_iff_le_comap.mpr hQ'
+    rw [htop₃] at hle
+    exact Q.2.ne_top (top_le_iff.mp hle)
   exact Module.flat_of_isLocalized_maximal (↥E₃ ⊗[R₀] B₀) (↥E₃ ⊗[R₀] B₀)
     (fun P _ => Localization.AtPrime P) (fun P _ => Algebra.linearMap _ _)
     (fun P hP => hall ⟨P, hP.isPrime⟩)

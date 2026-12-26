@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.InternalHomAdjunction
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.InternalHomAdjunction
 
 /-!
 # Maximal-parameter families and the actual marked mapping complex
@@ -18,6 +20,8 @@ parameter prism; uncurrying is the previously proved original marked
 evaluation map. The inverse and naturality equations hold without a
 fibrancy hypothesis on the parameter, source, or target.
 -/
+
+@[expose] public section
 
 noncomputable section
 universe u

@@ -10,6 +10,7 @@ module
 
 import MathlibExt.RingTheory.Deformations.ClosedSubalgebra
 import MathlibExt.RingTheory.Deformations.ConjQuotSubfunctor
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.RingTheory.ZMod.LocalRing
 import Mathlib.Topology.Instances.ZMod
 
@@ -67,8 +68,9 @@ example : ∃ n, maximalIdeal (ZMod (2 ^ 2)) ^ n ≤ ⊥ :=
   exists_maximalIdeal_pow_le_of_isProartinian ⊥ (isOpen_discrete _)
 
 -- The reduction map `ZMod 4 → ZMod 2` is local.
-example : IsLocalHom (ZMod.castHom (show 2 ∣ 2 ^ 2 by norm_num) (ZMod 2)) :=
-  isLocalHom_of_isContinuous_of_isProartinian _ continuous_of_discreteTopology
+example : IsLocalHom (ZMod.castHom (show 2 ∣ 2 ^ 2 by norm_num) (ZMod 2)) := by
+  haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact isLocalHom_of_isContinuous_of_isProartinian _ continuous_of_discreteTopology
 
 -- `ZMod 4` is a local proartinian algebra over itself, and its reduction to the residue field
 -- kills `2`.
@@ -81,6 +83,7 @@ private abbrev R₄ : ProartinianCat (ZMod (2 ^ 2)) := ProartinianCat.of (ZMod (
 private abbrev K₂ : Type := (residueField (𝓞 := ZMod (2 ^ 2))).carrier
 
 private theorem reduce_two : (toResidueField R₄).hom 2 = 0 := by
+  change (toResidueField R₄).hom.toRingHom 2 = 0
   rw [← RingHom.mem_ker, ker_toResidueField]
   exact two_mem_maximalIdeal_zmod_four
 

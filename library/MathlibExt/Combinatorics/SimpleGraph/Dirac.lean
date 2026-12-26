@@ -431,7 +431,7 @@ private theorem dirac_cycle_of_maxpath {V : Type*} [Fintype V]
       omega
     rw [← SimpleGraph.Walk.IsPath.getVert_injOn_iff]
     intro m1 hm1 m2 hm2 heq
-    simp only [Set.mem_ofPred_eq] at hm1 hm2
+    simp only [Set.mem_Iic] at hm1 hm2
     simp only [SimpleGraph.Walk.getVert_tail] at heq
     obtain ⟨k1, kb1, e1, hk1⟩ := hphi (m1 + 1) (by omega) (by omega)
     obtain ⟨k2, kb2, e2, hk2⟩ := hphi (m2 + 1) (by omega) (by omega)

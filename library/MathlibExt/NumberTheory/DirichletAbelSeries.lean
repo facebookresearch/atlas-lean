@@ -14,6 +14,7 @@ import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Abel's series for a nonprincipal Dirichlet character

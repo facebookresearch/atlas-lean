@@ -66,12 +66,15 @@ def finiteSquareZero (r : ℕ) : AugmentedWeilAlgebra.{u} 𝕜 where
     infer_instance
   order := 1
   augmentationKernel_pow_succ := by
-    have hsq : RingHom.ker (TrivSqZeroExt.fstHom 𝕜 𝕜 (Fin r → 𝕜)) ^ 2 = ⊥ :=
-      TrivSqZeroExt.kerIdeal_sq 𝕜 (Fin r → 𝕜)
+    have hsq := TrivSqZeroExt.kerIdeal_sq 𝕜 (Fin r → 𝕜)
+    change RingHom.ker (TrivSqZeroExt.fstHom 𝕜 𝕜 (Fin r → 𝕜)).toRingHom ^ 2 = ⊥ at hsq
     have hinj : RingHom.ker (ULift.algEquiv.toAlgHom :
-        ULift.{u} (TrivSqZeroExt 𝕜 (Fin r → 𝕜)) →ₐ[𝕜] TrivSqZeroExt 𝕜 (Fin r → 𝕜)) = ⊥ :=
+        ULift.{u} (TrivSqZeroExt 𝕜 (Fin r → 𝕜)) →ₐ[𝕜] TrivSqZeroExt 𝕜 (Fin r → 𝕜)).toRingHom = ⊥ :=
       (RingHom.injective_iff_ker_eq_bot _).mp ULift.algEquiv.injective
-    rw [← AlgHom.comap_ker]
+    change RingHom.ker ((TrivSqZeroExt.fstHom 𝕜 𝕜 (Fin r → 𝕜)).toRingHom.comp
+      (ULift.algEquiv.toAlgHom :
+        ULift.{u} (TrivSqZeroExt 𝕜 (Fin r → 𝕜)) →ₐ[𝕜] TrivSqZeroExt 𝕜 (Fin r → 𝕜)).toRingHom) ^ 2 = ⊥
+    rw [← RingHom.comap_ker]
     refine le_bot_iff.mp ((Ideal.le_comap_pow _ 2).trans ?_)
     rw [hsq, ← RingHom.ker_eq_comap_bot, hinj]
 

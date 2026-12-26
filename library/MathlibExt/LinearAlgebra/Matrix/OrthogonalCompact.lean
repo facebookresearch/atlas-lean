@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.CStarAlgebra.Basic
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Topology.Algebra.Group.Matrix
 public import Mathlib.Topology.Algebra.Star.Unitary
 
 /-!
@@ -23,9 +25,10 @@ entries of a unitary matrix have norm at most `1` (Mathlib's `entry_norm_bound_o
 it lies in a product of closed unit balls. The special unitary group is the closed subset cut out
 by `det U = 1`.
 
-We also prove that the unitary elements of a C⋆-ring that is a proper metric space (for instance a
+We also use the Mathlib result that the unitary elements of a C⋆-ring that is a proper metric space (for instance a
 finite-dimensional C⋆-algebra over `ℝ` or `ℂ`) form a compact set, which covers the unitary
 operators `unitary (E →L[𝕜] E)` of a finite-dimensional inner product space `E`.
+The special unitary compactness result also comes from Mathlib.
 
 ## Main declarations
 
@@ -48,32 +51,6 @@ operators `unitary (E →L[𝕜] E)` of a finite-dimensional inner product space
 
 open Set Metric
 
-/-! ### Unitary elements of a proper C⋆-ring -/
-
-section CStarRing
-
-variable {A : Type*} [NormedRing A] [StarRing A] [CStarRing A]
-
-/-- In a C⋆-ring, every unitary element has norm at most `1`. -/
-private theorem norm_le_one_of_mem_unitary {U : A} (hU : U ∈ unitary A) : ‖U‖ ≤ 1 := by
-  rcases subsingleton_or_nontrivial A with hA | hA
-  · rw [Subsingleton.elim U 0, norm_zero]
-    exact zero_le_one
-  · exact (CStarRing.norm_of_mem_unitary hU).le
-
-/-- In a C⋆-ring `A` that is a proper metric space (for instance a finite-dimensional C⋆-algebra
-over `ℝ` or `ℂ`), the set of unitary elements is compact. -/
-theorem isCompact_unitary [ProperSpace A] : IsCompact (unitary A : Set A) :=
-  (isCompact_closedBall (0 : A) 1).of_isClosed_subset isClosed_unitary fun _ hU =>
-    mem_closedBall_zero_iff.mpr (norm_le_one_of_mem_unitary hU)
-
-/-- In a C⋆-ring `A` that is a proper metric space, the unitary group `unitary A` is a compact
-space. -/
-instance [ProperSpace A] : CompactSpace (unitary A) :=
-  isCompact_iff_compactSpace.mp isCompact_unitary
-
-end CStarRing
-
 /-- The unitary operators of a finite-dimensional inner product space `E` over `𝕜 = ℝ` or `ℂ`
 (the continuous linear maps `U : E →L[𝕜] E` with `U† U = U U† = 1`) form a compact subset of
 `E →L[𝕜] E`. The completeness assumption on `E`, which the adjoint (the star operation on
@@ -90,17 +67,6 @@ namespace Matrix
 
 variable (n : Type*) [Fintype n] [DecidableEq n] (𝕜 : Type*) [RCLike 𝕜]
 
-/-- The special unitary group `Matrix.specialUnitaryGroup n 𝕜` (unitary matrices of determinant
-`1`) is a closed subset of `Matrix n n 𝕜`, for `𝕜 = ℝ` or `ℂ`. -/
-theorem isClosed_specialUnitaryGroup :
-    IsClosed (specialUnitaryGroup n 𝕜 : Set (Matrix n n 𝕜)) := by
-  have h : (specialUnitaryGroup n 𝕜 : Set (Matrix n n 𝕜)) =
-      (unitaryGroup n 𝕜 : Set (Matrix n n 𝕜)) ∩ det ⁻¹' {1} := by
-    ext A
-    exact mem_specialUnitaryGroup_iff
-  rw [h]
-  exact isClosed_unitary.inter (isClosed_singleton.preimage continuous_id.matrix_det)
-
 /-- **The unitary group is compact.** For a finite type `n` and `𝕜 = ℝ` or `ℂ`, the unitary
 group `Matrix.unitaryGroup n 𝕜` is a compact subset of `Matrix n n 𝕜`. -/
 theorem isCompact_unitaryGroup : IsCompact (unitaryGroup n 𝕜 : Set (Matrix n n 𝕜)) := by
@@ -114,18 +80,6 @@ theorem isCompact_unitaryGroup : IsCompact (unitaryGroup n 𝕜 : Set (Matrix n 
 instance : CompactSpace (unitaryGroup n 𝕜) :=
   isCompact_iff_compactSpace.mp (isCompact_unitaryGroup n 𝕜)
 
-/-- **The special unitary group is compact.** For a finite type `n` and `𝕜 = ℝ` or `ℂ`, the
-special unitary group `Matrix.specialUnitaryGroup n 𝕜` is a compact subset of `Matrix n n 𝕜`. -/
-theorem isCompact_specialUnitaryGroup :
-    IsCompact (specialUnitaryGroup n 𝕜 : Set (Matrix n n 𝕜)) :=
-  (isCompact_unitaryGroup n 𝕜).of_isClosed_subset (isClosed_specialUnitaryGroup n 𝕜)
-    fun _ hA => specialUnitaryGroup_le_unitaryGroup hA
-
-/-- The special unitary group `Matrix.specialUnitaryGroup n 𝕜` is a compact space, for a finite
-type `n` and `𝕜 = ℝ` or `ℂ`. -/
-instance : CompactSpace (specialUnitaryGroup n 𝕜) :=
-  isCompact_iff_compactSpace.mp (isCompact_specialUnitaryGroup n 𝕜)
-
 /-- **The orthogonal group is compact.** For a finite type `n`, the orthogonal group
 `Matrix.orthogonalGroup n ℝ` of real matrices `A` with `Aᵀ A = A Aᵀ = 1` is a compact subset of
 `Matrix n n ℝ`. -/
@@ -137,6 +91,6 @@ group `Matrix.specialOrthogonalGroup n ℝ` of real orthogonal matrices of deter
 compact subset of `Matrix n n ℝ`. -/
 theorem isCompact_specialOrthogonalGroup :
     IsCompact (specialOrthogonalGroup n ℝ : Set (Matrix n n ℝ)) :=
-  isCompact_specialUnitaryGroup n ℝ
+  Matrix.isCompact_specialUnitaryGroup (n := n) (𝕜 := ℝ)
 
 end Matrix

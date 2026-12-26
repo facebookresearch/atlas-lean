@@ -21,19 +21,23 @@ private abbrev PeriodIdeal : Ideal ℤ := Ideal.span {(2 : ℤ)}
 
 private noncomputable def integralEquiv : ℤ ≃ₐ[ℤ] Definition := by
   classical
-  apply AlgEquiv.ofBijective (Algebra.ofId ℤ Definition)
-  constructor
-  · intro a b h
-    apply IsLocalization.injective (Localization.Away (2 : ℤ))
-      (powers_le_nonZeroDivisors_of_noZeroDivisors (by decide : (2 : ℤ) ≠ 0))
-    exact congrArg Subtype.val h
-  · intro x
-    have hx : (x : Localization.Away (2 : ℤ)) ∈
-        (⊥ : Subalgebra ℤ (Localization.Away (2 : ℤ))) := by
-      rw [← definitionAlgebra_singleton_denominator ℤ (2 : ℤ)]
-      exact x.property
-    obtain ⟨a, ha⟩ := Algebra.mem_bot.mp hx
-    exact ⟨a, Subtype.ext ha⟩
+  have h : Function.Bijective (algebraMap ℤ Definition) := by
+    constructor
+    · intro a b hab
+      apply IsLocalization.injective (Localization.Away (2 : ℤ))
+        (powers_le_nonZeroDivisors_of_noZeroDivisors (by decide : (2 : ℤ) ≠ 0))
+      exact congrArg Subtype.val hab
+    · intro x
+      have hx : (x : Localization.Away (2 : ℤ)) ∈
+          (⊥ : Subalgebra ℤ (Localization.Away (2 : ℤ))) := by
+        rw [← definitionAlgebra_singleton_denominator ℤ (2 : ℤ)]
+        exact x.property
+      obtain ⟨a, ha⟩ := Algebra.mem_bot.mp hx
+      exact ⟨a, Subtype.ext ha⟩
+  let e := RingEquiv.ofBijective (algebraMap ℤ Definition) h
+  refine { e with map_smul' := ?_ }
+  intro n z
+  exact map_zsmul e n z
 
 example : IsAnnular ℤ PeriodIdeal {(2 : ℤ)} 2 := by
   constructor

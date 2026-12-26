@@ -51,7 +51,7 @@ private theorem triangle_infeasible : ¬ CubicSubgraphFeasible triangle := by
   classical
   rintro ⟨H, -, ⟨e, he⟩, hdeg⟩
   induction e using Sym2.ind with
-  | h u v =>
+  | mk u v =>
     have hpos : 0 < H.degree u := H.degree_pos_iff_exists_adj u |>.mpr ⟨v, he⟩
     have hlt := H.degree_lt_card_verts u
     simp only [Fintype.card_fin] at hlt

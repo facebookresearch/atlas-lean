@@ -12,6 +12,7 @@ public import MathlibExt.Combinatorics.InfinitaryHalesJewett
 import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Topology.Algebra.Semigroup
 import MathlibExt.Combinatorics.PartitionRegularUltrafilter
+import Batteries.Data.List.Pairwise
 
 /-!
 # Infinitary Hales–Jewett configurations in central sets

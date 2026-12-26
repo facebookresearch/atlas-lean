@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.Greedy.KMergerCorrectness
+import Mathlib.Data.List.Sort
 
 /-! # Tests of the successive batches of a k-merger -/
 

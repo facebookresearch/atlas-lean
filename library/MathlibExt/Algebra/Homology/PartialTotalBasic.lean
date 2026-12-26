@@ -38,7 +38,7 @@ namespace HomologicalComplex₂
 
 /-- The initial-segment embedding preserves the retained natural degree. -/
 private theorem initialSegmentEmbedding_f (p : ℕ) (i : Fin (p + 1)) :
-    (ComplexShape.embeddingDownNatInitialSegment p).f i = i.1 := rfl
+    (ComplexShape.embeddingDownNatInitialSegment p).f i = i.val := rfl
 
 section PartialTotal
 
@@ -72,27 +72,27 @@ noncomputable def partialTotalι (p : ℕ) :
 stupid-truncation component isomorphism followed by the full-total inclusion. -/
 @[reassoc (attr := simp)]
 theorem ιTotal_partialTotalι (p : ℕ) (i : Fin (p + 1))
-    (j n : ℕ) (h : i.1 + j = n) :
-    (B.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i.1 j n h ≫
+    (j n : ℕ) (h : i.val + j = n) :
+    (B.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i.val j n h ≫
         (B.partialTotalι p).f n =
       ((B.stupidTruncXIso
         (ComplexShape.embeddingDownNatInitialSegment p)
-        (show (ComplexShape.embeddingDownNatInitialSegment p).f i = i.1
+        (show (ComplexShape.embeddingDownNatInitialSegment p).f i = i.val
           from by
             dsimp only [ComplexShape.embeddingDownNatInitialSegment,
               ComplexShape.Embedding.mk'])).hom.f j) ≫
-        B.ιTotal (ComplexShape.down ℕ) i.1 j n h := by
+        B.ιTotal (ComplexShape.down ℕ) i.val j n h := by
   change
     HomologicalComplex₂.ιTotal
           (B.stupidTrunc (ComplexShape.embeddingDownNatInitialSegment p))
-          (ComplexShape.down ℕ) i.1 j n h ≫
+          (ComplexShape.down ℕ) i.val j n h ≫
         (total.map
           (B.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment p))
           (ComplexShape.down ℕ)).f n = _
   rw [ιTotal_map, HomologicalComplex.ιStupidTrunc_f B
-    (ComplexShape.embeddingDownNatInitialSegment p) i.1]
+    (ComplexShape.embeddingDownNatInitialSegment p) i.val]
   have hComponent :
-      B.ιStupidTruncf (ComplexShape.embeddingDownNatInitialSegment p) i.1 =
+      B.ιStupidTruncf (ComplexShape.embeddingDownNatInitialSegment p) i.val =
         (B.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment p)
           (HomologicalComplex₂.initialSegmentEmbedding_f p i)).hom := by
     simpa only [HomologicalComplex.stupidTruncXIso, HomologicalComplex.restrictionXIso,
@@ -100,7 +100,7 @@ theorem ιTotal_partialTotalι (p : ℕ) (i : Fin (p + 1))
       (HomologicalComplex.ιStupidTruncf'_eq B
         (ComplexShape.embeddingDownNatInitialSegment p)
           (HomologicalComplex₂.initialSegmentEmbedding_f p i))
-  exact congrArg (fun φ => φ.f j ≫ B.ιTotal (ComplexShape.down ℕ) i.1 j n h) hComponent
+  exact congrArg (fun φ => φ.f j ≫ B.ιTotal (ComplexShape.down ℕ) i.val j n h) hComponent
 
 /-- Each degree of the partial-total inclusion is a monomorphism. -/
 instance partialTotalι_f_mono (p n : ℕ) : Mono ((B.partialTotalι p).f n) := by
@@ -115,8 +115,8 @@ instance partialTotalι_f_mono (p n : ℕ) : Mono ((B.partialTotalι p).f n) := 
     HasBiproduct.of_hasCoproduct _
   let hBY : HasBiproduct (Y.mapObjFun π n) :=
     HasBiproduct.of_hasCoproduct _
-  let hMono : ∀ x : π ⁻¹' {n}, Mono (θ x.1) := fun x => by
-      rcases x.1 with ⟨i, j⟩
+  let hMono : ∀ x : π ⁻¹' {n}, Mono (θ x.val) := fun x => by
+      rcases x.val with ⟨i, j⟩
       change Mono ((φ.f i).f j)
       by_cases hi : ∃ a, e.f a = i
       · obtain ⟨a, ha⟩ := hi
@@ -128,20 +128,20 @@ instance partialTotalι_f_mono (p n : ℕ) : Mono ((B.partialTotalι p).f n) := 
           (ComplexShape.down ℕ) j).map_isZero hzero).mono ((φ.f i).f j)
   have hmap :
       GradedObject.mapMap θ π n =
-        Limits.Sigma.map (fun x : π ⁻¹' {n} => θ x.1) := by
+        Limits.Sigma.map (fun x : π ⁻¹' {n} => θ x.val) := by
     apply GradedObject.mapObj_ext
     intro i hi
     rw [GradedObject.ι_mapMap]
     change
       θ i ≫ Limits.Sigma.ι (Y.mapObjFun π n) ⟨i, hi⟩ =
         Limits.Sigma.ι (X.mapObjFun π n) ⟨i, hi⟩ ≫
-          Limits.Sigma.map (fun x : π ⁻¹' {n} => θ x.1)
+          Limits.Sigma.map (fun x : π ⁻¹' {n} => θ x.val)
     rw [Limits.Sigma.ι_map]
   change Mono (GradedObject.mapMap θ π n)
   rw [hmap]
   exact @Limits.Sigma.map_mono (π ⁻¹' {n}) C _ _
     (X.mapObjFun π n) (Y.mapObjFun π n) hBX hBY
-    (fun x => θ x.1) hMono
+    (fun x => θ x.val) hMono
 
 /-- The partial-total inclusion is a monomorphism of chain complexes. -/
 instance partialTotalι_mono (p : ℕ) : Mono (B.partialTotalι p) :=

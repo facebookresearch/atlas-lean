@@ -111,7 +111,7 @@ private lemma scalar (P : G (K := K)) : (5:ℤ) • P= -scalarFiveFrob (scalarFi
     rw [Point.add_self_of_Y_ne (by
         change (1:K)≠ -(1:K)-W.a₁*0-W.a₃
         rw [model_eq]; simpa using neq),Point.neg_some,
-      Point.some.injEq]; simp [model_eq,addX,addY,negAddY,negY,slope]
+      Point.some.injEq]; simp [model_eq,addX,addY,negAddY,negY,Affine.slope]
   have tneg : (5:ℤ) • T= -T := by
     have h3 : (3:ℤ) • T=0 := by
       rw [show (3:ℤ)=1+1+1 by decide,add_smul,add_smul,one_smul,dbl,neg_add_cancel]

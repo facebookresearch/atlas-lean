@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Topology.ContinuousMap.CompactlySupported
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # Local Chern currents of the actual model metric
@@ -180,7 +181,8 @@ variable (S : SmoothApproximation L H U F P C I)
 /-- The signed approximating potential is computed from the two actual psh sequences. -/
 def SmoothApproximation.signedPotentials (n : ℕ) : SmoothPotentials d where
   value i z := (S.positivePart n).value i z - (S.negativePart n).value i z
-  smooth i := ((S.positivePart n).smooth i).sub ((S.negativePart n).smooth i)
+  smooth i := by
+    exact ContDiff.sub ((S.positivePart n).smooth i) ((S.negativePart n).smooth i)
 
 /-- The local source action uses the literal smooth mixed densities. -/
 def compactTestAction (f : C_c(Space d, ℝ)) : ℝ :=

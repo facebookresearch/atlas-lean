@@ -22,13 +22,14 @@ import MathlibExt.Algebra.TensorProduct.PointSeparation
 import Mathlib.RingTheory.Finiteness.Prod
 import Mathlib.RingTheory.Finiteness.Basic
 import Mathlib.Algebra.TrivSqZeroExt.Basic
+import Mathlib.Algebra.Algebra.Pi
 
 set_option autoImplicit false
 open scoped TensorProduct
 
 namespace TensorPointSeparationTest
 
--- Preserve the historical Pi.algHom spelling and redundant finiteness premise.
+-- Preserve the historical AlgHom.pi spelling and redundant finiteness premise.
 set_option linter.deprecated false in
 set_option linter.unusedSectionVars false in
 theorem exactSource
@@ -36,7 +37,7 @@ theorem exactSource
     {A : Type*} [CommRing A] [Algebra K A] [Module.Finite K A]
     {P : Type*} (pt : P → (A →ₐ[K] L))
     (hinj : Function.Injective
-      (Algebra.TensorProduct.lift (Algebra.ofId L (P → L)) (Pi.algHom K _ fun p : P => pt p)
+      (Algebra.TensorProduct.lift (Algebra.ofId L (P → L)) (AlgHom.pi fun p : P => pt p)
         (fun _ _ => Commute.all _ _) : L ⊗[K] A →ₐ[L] (P → L)))
     (x : A ⊗[K] A)
     (hx : ∀ p q : P, Algebra.TensorProduct.lift (pt p) (pt q)

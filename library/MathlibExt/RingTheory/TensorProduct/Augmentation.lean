@@ -57,7 +57,7 @@ theorem leftInverse_algebraMap {R A : Type*} [CommSemiring R] [Semiring A] [Alge
 the sense of `Ideal.IsAugmentation R`: the `R`-submodules `1 = R • 1` and `ker ε` of `A` are
 complements. -/
 theorem isAugmentation_ker {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
-    (ε : A →ₐ[R] R) : (RingHom.ker ε).IsAugmentation R := by
+    (ε : A →ₐ[R] R) : (RingHom.ker ε.toRingHom).IsAugmentation R := by
   rw [Ideal.isAugmentation_iff]
   constructor
   · rw [Submodule.disjoint_def]
@@ -82,12 +82,14 @@ variable {R A B F G H K : Type*} [Semiring R] [CommSemiring A] [CommSemiring B]
 `εB : B → R`, then `f` maps the `d`-th power of `ker εA` into the `d`-th power of `ker εB`:
 `(ker εA ^ d).map f ≤ ker εB ^ d`. -/
 theorem map_ker_pow_le_ker_pow (εA : F) (εB : G) (f : H) (h : ∀ a, εB (f a) = εA a) (d : ℕ) :
-    (RingHom.ker εA ^ d).map f ≤ RingHom.ker εB ^ d := by
+    (RingHom.ker (εA : A →+* R) ^ d).map (f : A →+* B) ≤ RingHom.ker (εB : B →+* R) ^ d := by
   rw [Ideal.map_pow]
   apply Ideal.pow_right_mono
   rw [Ideal.map_le_iff_le_comap]
   intro a ha
-  rw [Ideal.mem_comap, RingHom.mem_ker, h]
+  rw [Ideal.mem_comap, RingHom.mem_ker]
+  change εB (f a) = 0
+  rw [h]
   exact RingHom.mem_ker.mp ha
 
 /-- Let ring maps `f : A → B` and `g : B → A` satisfy `εB (f a) = εA a`, `εA (g b) = εB b` and
@@ -95,11 +97,12 @@ theorem map_ker_pow_le_ker_pow (εA : F) (εB : G) (f : H) (h : ∀ a, εB (f a)
 `(ker εB ^ d).comap f = ker εA ^ d` for every `d`. -/
 theorem comap_ker_pow_eq_of_retraction (εA : F) (εB : G) (f : H) (g : K)
     (hf : ∀ a, εB (f a) = εA a) (hg : ∀ b, εA (g b) = εB b) (hgf : ∀ a, g (f a) = a) (d : ℕ) :
-    (RingHom.ker εB ^ d).comap f = RingHom.ker εA ^ d := by
+    (RingHom.ker (εB : B →+* R) ^ d).comap (f : A →+* B) = RingHom.ker (εA : A →+* R) ^ d := by
   apply le_antisymm
   · intro x hx
-    have hgfx : g (f x) ∈ RingHom.ker εA ^ d :=
-      map_ker_pow_le_ker_pow εB εA g hg d (Ideal.mem_map_of_mem g (Ideal.mem_comap.mp hx))
+    have hgfx : g (f x) ∈ RingHom.ker (εA : A →+* R) ^ d :=
+      map_ker_pow_le_ker_pow εB εA g hg d
+        (Ideal.mem_map_of_mem (g : B →+* A) (Ideal.mem_comap.mp hx))
     rwa [hgf] at hgfx
   · rw [← Ideal.map_le_iff_le_comap]
     exact map_ker_pow_le_ker_pow εA εB f hf d
@@ -168,37 +171,40 @@ theorem productMap_eq_comp_augmentLeft (εA : A →ₐ[R] R) (εB : B →ₐ[R] 
 `εA : A →ₐ[R] R` and `εB : B →ₐ[R] R` is
 `(ker εA).map includeLeft ⊔ (ker εB).map includeRight`. -/
 theorem productMap_ker (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) :
-    RingHom.ker (productMap εA εB) =
-      (RingHom.ker εA).map (includeLeft : A →ₐ[R] A ⊗[R] B) ⊔
-        (RingHom.ker εB).map (includeRight : B →ₐ[R] A ⊗[R] B) := by
+    RingHom.ker (productMap εA εB).toRingHom =
+      (RingHom.ker εA.toRingHom).map (includeLeft : A →ₐ[R] A ⊗[R] B).toRingHom ⊔
+        (RingHom.ker εB.toRingHom).map (includeRight : B →ₐ[R] A ⊗[R] B).toRingHom := by
   have hlmul : Function.Injective (lmul' R : R ⊗[R] R →ₐ[R] R) := (lmulEquiv R R).injective
-  rw [productMap_eq_comp_map, ← AlgHom.comap_ker, (RingHom.injective_iff_ker_eq_bot _).mp hlmul,
-    ← RingHom.ker_eq_comap_bot]
+  rw [productMap_eq_comp_map]
+  change RingHom.ker ((lmul' R : R ⊗[R] R →ₐ[R] R).toRingHom.comp
+    (map εA εB).toRingHom) = _
+  rw [RingHom.ker_comp_of_injective _ (f := (lmul' R : R ⊗[R] R →ₐ[R] R).toRingHom) hlmul]
   exact map_ker εA εB (AlgHom.leftInverse_algebraMap εA).surjective
     (AlgHom.leftInverse_algebraMap εB).surjective
 
 /-- The kernel of `augmentRight ε : A ⊗[R] B →ₐ[R] A` for `ε : B →ₐ[R] R` is
 `(ker ε).map includeRight`. -/
 theorem augmentRight_ker (ε : B →ₐ[R] R) :
-    RingHom.ker (augmentRight (A := A) ε) =
-      (RingHom.ker ε).map (includeRight : B →ₐ[R] A ⊗[R] B) := by
-  have hrid := (RingHom.injective_iff_ker_eq_bot (Algebra.TensorProduct.rid R R A).toAlgHom).mp
-    (Algebra.TensorProduct.rid R R A).injective
-  rw [augmentRight, ← AlgHom.comap_ker, hrid, ← RingHom.ker_eq_comap_bot]
+    RingHom.ker (augmentRight (A := A) ε).toRingHom =
+      (RingHom.ker ε.toRingHom).map (includeRight : B →ₐ[R] A ⊗[R] B).toRingHom := by
+  let rid := (Algebra.TensorProduct.rid R R A).toAlgHom
+  change RingHom.ker (rid.toRingHom.comp (map (AlgHom.id R A) ε).toRingHom) = _
+  rw [RingHom.ker_comp_of_injective _ (f := rid.toRingHom)
+    (Algebra.TensorProduct.rid R R A).injective]
   exact lTensor_ker ε (AlgHom.leftInverse_algebraMap ε).surjective
 
 /-- If `ker ε ^ d = ⊥` for `ε : B →ₐ[R] R`, then `ker (augmentRight ε) ^ d = ⊥` in
 `A ⊗[R] B`, for every commutative `R`-algebra `A`. -/
-theorem augmentRight_ker_pow_eq_bot (ε : B →ₐ[R] R) {d : ℕ} (h : RingHom.ker ε ^ d = ⊥) :
-    RingHom.ker (augmentRight (A := A) ε) ^ d = ⊥ := by
+theorem augmentRight_ker_pow_eq_bot (ε : B →ₐ[R] R) {d : ℕ} (h : RingHom.ker ε.toRingHom ^ d = ⊥) :
+    RingHom.ker (augmentRight (A := A) ε).toRingHom ^ d = ⊥ := by
   rw [augmentRight_ker, ← Ideal.map_pow, h, Ideal.map_bot]
 
 /-- `includeLeft` preserves and reflects every power of the augmentation ideal: for
 `εA : A →ₐ[R] R` and `εB : B →ₐ[R] R`,
 `(ker (productMap εA εB) ^ d).comap includeLeft = ker εA ^ d`. -/
 theorem comap_includeLeft_ker_productMap_pow (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) (d : ℕ) :
-    (RingHom.ker (productMap εA εB) ^ d).comap (includeLeft : A →ₐ[R] A ⊗[R] B) =
-      RingHom.ker εA ^ d :=
+    (RingHom.ker (productMap εA εB).toRingHom ^ d).comap (includeLeft : A →ₐ[R] A ⊗[R] B).toRingHom =
+      RingHom.ker εA.toRingHom ^ d :=
   Ideal.comap_ker_pow_eq_of_retraction εA (productMap εA εB) (includeLeft : A →ₐ[R] A ⊗[R] B)
     (augmentRight εB) (DFunLike.congr_fun (productMap_left εA εB))
     (DFunLike.congr_fun (productMap_eq_comp_augmentRight εA εB).symm)
@@ -208,8 +214,8 @@ theorem comap_includeLeft_ker_productMap_pow (εA : A →ₐ[R] R) (εB : B →�
 `εA : A →ₐ[R] R` and `εB : B →ₐ[R] R`,
 `(ker (productMap εA εB) ^ d).comap includeRight = ker εB ^ d`. -/
 theorem comap_includeRight_ker_productMap_pow (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) (d : ℕ) :
-    (RingHom.ker (productMap εA εB) ^ d).comap (includeRight : B →ₐ[R] A ⊗[R] B) =
-      RingHom.ker εB ^ d :=
+    (RingHom.ker (productMap εA εB).toRingHom ^ d).comap (includeRight : B →ₐ[R] A ⊗[R] B).toRingHom =
+      RingHom.ker εB.toRingHom ^ d :=
   Ideal.comap_ker_pow_eq_of_retraction εB (productMap εA εB) (includeRight : B →ₐ[R] A ⊗[R] B)
     (augmentLeft εA) (DFunLike.congr_fun (productMap_right εA εB))
     (DFunLike.congr_fun (productMap_eq_comp_augmentLeft εA εB).symm)
@@ -218,24 +224,28 @@ theorem comap_includeRight_ker_productMap_pow (εA : A →ₐ[R] R) (εB : B →
 /-- For `a : A`, `a ⊗ₜ 1 ∈ ker (productMap εA εB) ^ d` if and only if `a ∈ ker εA ^ d`. -/
 theorem includeLeft_mem_ker_productMap_pow_iff (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) (d : ℕ)
     (a : A) :
-    (includeLeft : A →ₐ[R] A ⊗[R] B) a ∈ RingHom.ker (productMap εA εB) ^ d ↔
-      a ∈ RingHom.ker εA ^ d := by
+    (includeLeft : A →ₐ[R] A ⊗[R] B) a ∈ RingHom.ker (productMap εA εB).toRingHom ^ d ↔
+      a ∈ RingHom.ker εA.toRingHom ^ d := by
+  change (includeLeft : A →ₐ[R] A ⊗[R] B).toRingHom a ∈
+    RingHom.ker (productMap εA εB).toRingHom ^ d ↔ _
   rw [← Ideal.mem_comap, comap_includeLeft_ker_productMap_pow]
 
 /-- For `b : B`, `1 ⊗ₜ b ∈ ker (productMap εA εB) ^ d` if and only if `b ∈ ker εB ^ d`. -/
 theorem includeRight_mem_ker_productMap_pow_iff (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) (d : ℕ)
     (b : B) :
-    (includeRight : B →ₐ[R] A ⊗[R] B) b ∈ RingHom.ker (productMap εA εB) ^ d ↔
-      b ∈ RingHom.ker εB ^ d := by
+    (includeRight : B →ₐ[R] A ⊗[R] B) b ∈ RingHom.ker (productMap εA εB).toRingHom ^ d ↔
+      b ∈ RingHom.ker εB.toRingHom ^ d := by
+  change (includeRight : B →ₐ[R] A ⊗[R] B).toRingHom b ∈
+    RingHom.ker (productMap εA εB).toRingHom ^ d ↔ _
   rw [← Ideal.mem_comap, comap_includeRight_ker_productMap_pow]
 
 /-- Nilpotence bounds add along tensor products: if `ker εA ^ (m + 1) = ⊥` and
 `ker εB ^ (n + 1) = ⊥`, then `ker (productMap εA εB) ^ (m + n + 1) = ⊥`. -/
 theorem productMap_ker_pow_eq_bot (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) {m n : ℕ}
-    (hA : RingHom.ker εA ^ (m + 1) = ⊥) (hB : RingHom.ker εB ^ (n + 1) = ⊥) :
-    RingHom.ker (productMap εA εB) ^ (m + n + 1) = ⊥ := by
-  let I : Ideal (A ⊗[R] B) := (RingHom.ker εA).map (includeLeft : A →ₐ[R] A ⊗[R] B)
-  let J : Ideal (A ⊗[R] B) := (RingHom.ker εB).map (includeRight : B →ₐ[R] A ⊗[R] B)
+    (hA : RingHom.ker εA.toRingHom ^ (m + 1) = ⊥) (hB : RingHom.ker εB.toRingHom ^ (n + 1) = ⊥) :
+    RingHom.ker (productMap εA εB).toRingHom ^ (m + n + 1) = ⊥ := by
+  let I : Ideal (A ⊗[R] B) := (RingHom.ker εA.toRingHom).map (includeLeft : A →ₐ[R] A ⊗[R] B).toRingHom
+  let J : Ideal (A ⊗[R] B) := (RingHom.ker εB.toRingHom).map (includeRight : B →ₐ[R] A ⊗[R] B).toRingHom
   have hI : I ^ (m + 1) = ⊥ := by
     dsimp only [I]
     rw [← Ideal.map_pow, hA, Ideal.map_bot]
@@ -251,9 +261,9 @@ theorem productMap_ker_pow_eq_bot (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) {m
 reduced algebra `C`: it sends `w` to `algebraMap R C (ε w)`. -/
 private theorem subsingleton_algHom_of_ker_le_nilradical {W C : Type*} [CommRing W]
     [Algebra R W] [CommRing C] [Algebra R C] [IsReduced C] (ε : W →ₐ[R] R)
-    (hε : RingHom.ker ε ≤ nilradical W) : Subsingleton (W →ₐ[R] C) := by
+    (hε : RingHom.ker ε.toRingHom ≤ nilradical W) : Subsingleton (W →ₐ[R] C) := by
   have key (f : W →ₐ[R] C) (w : W) : f w = algebraMap R C (ε w) := by
-    have hw : w - algebraMap R W (ε w) ∈ RingHom.ker ε := by simp
+    have hw : w - algebraMap R W (ε w) ∈ RingHom.ker ε.toRingHom := by simp
     have hzero : f (w - algebraMap R W (ε w)) = 0 :=
       IsReduced.eq_zero _ ((mem_nilradical.mp (hε hw)).map f)
     rw [map_sub, AlgHom.commutes] at hzero
@@ -266,7 +276,7 @@ private theorem subsingleton_algHom_of_ker_le_nilradical {W C : Type*} [CommRing
 `f (a ⊗ₜ w) = ε w • f (a ⊗ₜ 1)`. -/
 theorem algHom_eq_comp_augmentRight_of_isReduced {W C : Type*} [CommRing W] [Algebra R W]
     [CommRing C] [Algebra R C] [IsReduced C] (ε : W →ₐ[R] R)
-    (hε : RingHom.ker ε ≤ nilradical W) (f : A ⊗[R] W →ₐ[R] C) :
+    (hε : RingHom.ker ε.toRingHom ≤ nilradical W) (f : A ⊗[R] W →ₐ[R] C) :
     f = (f.comp includeLeft).comp (augmentRight ε) := by
   apply ext
   · ext a
@@ -281,7 +291,7 @@ namespace AlgHom
 is contained in the Jacobson radical `Ring.jacobson W`, for example in the nilradical of `W`
 (`nilradical_le_jacobson`). Then `x : W` is a unit if and only if `ε x ≠ 0`. -/
 theorem isUnit_iff_apply_ne_zero_of_ker_le_jacobson {K W : Type*} [Field K] [CommRing W]
-    [Algebra K W] (ε : W →ₐ[K] K) (hε : RingHom.ker ε ≤ Ring.jacobson W) (x : W) :
+    [Algebra K W] (ε : W →ₐ[K] K) (hε : RingHom.ker ε.toRingHom ≤ Ring.jacobson W) (x : W) :
     IsUnit x ↔ ε x ≠ 0 := by
   have : IsLocalHom (ε : W →+* K) :=
     (RingHom.isLocalHom_iff_ker_le_jacobson (g := (ε : W →+* K))

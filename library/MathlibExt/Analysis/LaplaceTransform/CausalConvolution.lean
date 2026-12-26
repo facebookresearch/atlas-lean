@@ -91,7 +91,7 @@ theorem hasLaplace_posConvolution [CompleteSpace E] [CompleteSpace F] [CompleteS
       ‖h t‖ ≤ M * Real.exp (a * t) ∧ ‖x t‖ ≤ M * Real.exp (a * t))
     {s : ℂ} (hs : a < s.re) :
     LaplaceConvergent h s ∧ LaplaceConvergent x s ∧
-      HasLaplace (posConvolution h x (B.bilinearRestrictScalars ℝ)) s
+      HasLaplace (posConvolution h x (B.bilinearRestrictScalars ℝ ℝ)) s
         (B (laplace h s) (laplace x s)) := by
   have hb : ∀ᵐ t ∂volume.restrict (Ioi 0),
       ‖h t‖ ≤ M * Real.exp (a * t) ∧ ‖x t‖ ≤ M * Real.exp (a * t) :=
@@ -106,16 +106,16 @@ theorem hasLaplace_posConvolution [CompleteSpace E] [CompleteSpace F] [CompleteS
   let w (t : ℝ) := Complex.exp (-s * (t : ℂ))
   let H (t : ℝ) := w t • h t
   let X (t : ℝ) := w t • x t
-  let y := posConvolution h x (B.bilinearRestrictScalars ℝ)
+  let y := posConvolution h x (B.bilinearRestrictScalars ℝ ℝ)
   have hH : (Ioi 0).indicator H =ᵐ[volume] H :=
     indicator_Ioi_ae_eq_of_causal (fun t ht ↦ by simp [H, hh0 t ht])
   have hX : (Ioi 0).indicator X =ᵐ[volume] X :=
     indicator_Ioi_ae_eq_of_causal (fun t ht ↦ by simp [X, hx0 t ht])
   have hHi : Integrable H := (hhL.integrable_indicator measurableSet_Ioi).congr hH
   have hXi : Integrable X := (hxL.integrable_indicator measurableSet_Ioi).congr hX
-  have hy : y = convolution h x (B.bilinearRestrictScalars ℝ) volume :=
-    (posConvolution_eq_convolution_indicator h x (B.bilinearRestrictScalars ℝ) volume).trans
-      (convolution_congr (B.bilinearRestrictScalars ℝ)
+  have hy : y = convolution h x (B.bilinearRestrictScalars ℝ ℝ) volume :=
+    (posConvolution_eq_convolution_indicator h x (B.bilinearRestrictScalars ℝ ℝ) volume).trans
+      (convolution_congr (B.bilinearRestrictScalars ℝ ℝ)
         (indicator_Ioi_ae_eq_of_causal hh0) (indicator_Ioi_ae_eq_of_causal hx0))
   have hw : (fun t ↦ w t • y t) = convolution H X B volume := by
     rw [hy]

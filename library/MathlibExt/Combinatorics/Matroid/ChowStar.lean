@@ -375,13 +375,17 @@ kills the Chow ideal `chowIdeal M` of $M$. Here $A^*(N)_{\mathbb{R}}$ is the Cho
 of a matroid $N$. -/
 theorem aeval_starPullbackGen_eq_zero_of_mem {p : MvPolynomial (ProperFlat M) ℝ}
     (hp : p ∈ chowIdeal M) : aeval (starPullbackGen M G) p = 0 := by
-  have h : chowIdeal M ≤ RingHom.ker (aeval (starPullbackGen M G)) := by
+  have h : chowIdeal M ≤ RingHom.ker (aeval (starPullbackGen M G)).toRingHom := by
     refine sup_le (Ideal.span_le.2 ?_) (Ideal.span_le.2 ?_)
     · rintro _ ⟨K, L, hKL, hLK, rfl⟩
-      rw [SetLike.mem_coe, RingHom.mem_ker, map_mul, aeval_X, aeval_X]
+      rw [SetLike.mem_coe, RingHom.mem_ker]
+      change aeval (starPullbackGen M G) _ = 0
+      rw [map_mul, aeval_X, aeval_X]
       exact gen_mul_gen_eq_zero hKL hLK
     · rintro _ ⟨i, hi, j, hj, -, rfl⟩
-      rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, aeval_gen_alpha hi, aeval_gen_alpha hj,
+      rw [SetLike.mem_coe, RingHom.mem_ker]
+      change aeval (starPullbackGen M G) _ = 0
+      rw [map_sub, aeval_gen_alpha hi, aeval_gen_alpha hj,
         sub_self]
   exact h hp
 
@@ -548,13 +552,13 @@ private theorem T_neg_mul (a b : ChowRing (M ／ G.1) ⊗[ℝ] ChowRing (M ↾ G
 
 omit [M.Finite] in
 private theorem T_mul_add (a b c : ChowRing (M ／ G.1) ⊗[ℝ] ChowRing (M ↾ G.1)) :
-    a * (b + c) = a * b + a * c :=
-  Distrib.left_distrib a b c
+    a * (b + c) = a * b + a * c := by
+  ring
 
 omit [M.Finite] in
 private theorem T_add_mul (a b c : ChowRing (M ／ G.1) ⊗[ℝ] ChowRing (M ↾ G.1)) :
-    (a + b) * c = a * c + b * c :=
-  Distrib.right_distrib a b c
+    (a + b) * c = a * c + b * c := by
+  ring
 
 omit [M.Finite] in
 private theorem T_mul_assoc (a b c : ChowRing (M ／ G.1) ⊗[ℝ] ChowRing (M ↾ G.1)) :
@@ -652,7 +656,7 @@ annihilator `annX M G` of $x_G$ (`x M G`), for a nonempty proper flat $G$ of a f
 $M$. -/
 private theorem starContractLift_mem_annX {p : MvPolynomial (ProperFlat (M ／ G.1)) ℝ}
     (hp : p ∈ chowIdeal (M ／ G.1)) : starContractLift M G p ∈ annX M G := by
-  have h : chowIdeal (M ／ G.1) ≤ (annX M G).comap (starContractLift M G) := by
+  have h : chowIdeal (M ／ G.1) ≤ (annX M G).comap (starContractLift M G).toRingHom := by
     refine sup_le (Ideal.span_le.2 ?_) (Ideal.span_le.2 ?_)
     · rintro _ ⟨K, L, hKL, hLK, rfl⟩
       have key : ∀ {A B : ProperFlat (M ／ G.1)}, ¬ A.1 ⊆ B.1 →
@@ -661,7 +665,9 @@ private theorem starContractLift_mem_annX {p : MvPolynomial (ProperFlat (M ／ G
         apply hAB
         intro y hy
         exact (h (Or.inl hy)).resolve_right (Set.disjoint_left.1 (contract_disjoint A) hy)
-      rw [SetLike.mem_coe, Ideal.mem_comap, map_mul, starContractLift, aeval_X, aeval_X,
+      rw [SetLike.mem_coe, Ideal.mem_comap]
+      change starContractLift M G _ ∈ annX M G
+      rw [map_mul, starContractLift, aeval_X, aeval_X,
         x_mul_x_eq_zero_of_incomparable M (key hKL) (key hLK)]
       exact Ideal.zero_mem _
     · rintro _ ⟨i, hi, j, hj, -, rfl⟩
@@ -681,7 +687,9 @@ private theorem starContractLift_mem_annX {p : MvPolynomial (ProperFlat (M ／ G
           · exact absurd (h2 h1) hk.2
           · have hne : G.1 ≠ K.1 := fun e => hk.2 (e ▸ h1)
             exact ⟨h2.ssubset_of_ne hne, h1, hk.2⟩
-      rw [SetLike.mem_coe, Ideal.mem_comap, mem_annX, map_sub, mul_sub, e i hi', e j hj',
+      rw [SetLike.mem_coe, Ideal.mem_comap]
+      change starContractLift M G _ ∈ annX M G
+      rw [mem_annX, map_sub, mul_sub, e i hi', e j hj',
         alphaClass_eq M hi'.1 hj'.1, sub_self]
   exact h hp
 
@@ -690,10 +698,12 @@ private theorem starContractLift_mem_annX {p : MvPolynomial (ProperFlat (M ／ G
 flat $G$ of a finite matroid $M$. -/
 private theorem starRestrictLift_mem_annX {p : MvPolynomial (ProperFlat (M ↾ G.1)) ℝ}
     (hp : p ∈ chowIdeal (M ↾ G.1)) : starRestrictLift M G p ∈ annX M G := by
-  have h : chowIdeal (M ↾ G.1) ≤ (annX M G).comap (starRestrictLift M G) := by
+  have h : chowIdeal (M ↾ G.1) ≤ (annX M G).comap (starRestrictLift M G).toRingHom := by
     refine sup_le (Ideal.span_le.2 ?_) (Ideal.span_le.2 ?_)
     · rintro _ ⟨K, L, hKL, hLK, rfl⟩
-      rw [SetLike.mem_coe, Ideal.mem_comap, map_mul, starRestrictLift, aeval_X, aeval_X,
+      rw [SetLike.mem_coe, Ideal.mem_comap]
+      change starRestrictLift M G _ ∈ annX M G
+      rw [map_mul, starRestrictLift, aeval_X, aeval_X,
         x_mul_x_eq_zero_of_incomparable M (F := (properFlatRestrictEquiv G.2.1 K).1)
           (G := (properFlatRestrictEquiv G.2.1 L).1) hKL hLK]
       exact Ideal.zero_mem _
@@ -729,7 +739,9 @@ private theorem starRestrictLift_mem_annX {p : MvPolynomial (ProperFlat (M ↾ G
             ite_eq_right h1,
             ite_eq_right (show ¬ (k ∈ K.1 ∧ (K.1 ⊆ G.1 ∨ G.1 ⊆ K.1)) from
               fun h => h.2.elim h3 h1), add_zero]
-      rw [SetLike.mem_coe, Ideal.mem_comap, mem_annX, map_sub, mul_sub, e i hi', e j hj',
+      rw [SetLike.mem_coe, Ideal.mem_comap]
+      change starRestrictLift M G _ ∈ annX M G
+      rw [mem_annX, map_sub, mul_sub, e i hi', e j hj',
         alphaClass_eq M (G.2.1.subset_ground hi') (G.2.1.subset_ground hj'), sub_self]
   exact h hp
 

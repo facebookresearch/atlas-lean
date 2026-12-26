@@ -353,7 +353,7 @@ theorem IsViolatedTriangle.mem_edgeSet {G : _root_.SimpleGraph V} {d : Sym2 V �
     {t : Finset V} (ht : IsViolatedTriangle G d t) {e : Sym2 V} (he : e ∈ t.sym2)
     (hed : ¬ e.IsDiag) : e ∈ G.edgeSet := by
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     rw [Finset.mk_mem_sym2_iff] at he
     exact ht.adj he.1 he.2 (by simpa using hed)
 
@@ -391,7 +391,7 @@ theorem isConsistentEdgeSet_two_iff {G : _root_.SimpleGraph V} {d : Sym2 V → �
     rw [not_le] at hlt
     obtain ⟨e, he, hed, heS⟩ := h {u, v, w} ⟨u, v, w, rfl, hS huv.1, hS huw.1, hS hwv.1, hlt⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [Finset.mk_mem_sym2_iff] at he
       have hab : a ≠ b := by simpa using hed
       simp only [Finset.mem_insert, Finset.mem_singleton] at he
@@ -428,7 +428,7 @@ theorem card_edges_of_isViolatedTriangle {G : _root_.SimpleGraph V} {d : Sym2 V 
       {s(u, v), s(u, w), s(w, v)} := by
     ext e
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       simp only [Finset.mem_filter, Finset.mk_mem_sym2_iff, Finset.mem_insert,
         Finset.mem_singleton, Sym2.mk_isDiag_iff]
       constructor
@@ -454,7 +454,7 @@ variable {V : Type*}
 
 private theorem one_le_apexWeight_three (e : Sym2 (Option V)) : 1 ≤ apexWeight 3 e := by
   induction e using Sym2.ind with
-  | h a b => cases a <;> cases b <;> norm_num
+  | mk a b => cases a <;> cases b <;> norm_num
 
 private theorem length_le_walkLength {H : _root_.SimpleGraph (Option V)} {a b : Option V}
     (p : H.Walk a b) : (p.length : ℝ) ≤ walkLength (apexWeight 3) p := by
@@ -466,17 +466,17 @@ private theorem length_le_walkLength {H : _root_.SimpleGraph (Option V)} {a b : 
 
 private theorem map_some_ne_spoke (e : Sym2 V) (v : V) : Sym2.map some e ≠ s(none, some v) := by
   induction e using Sym2.ind with
-  | h a b => simp
+  | mk a b => simp
 
 private theorem map_some_eq_iff (e : Sym2 V) (v w : V) :
     Sym2.map some e = s(some v, some w) ↔ e = s(v, w) := by
   induction e using Sym2.ind with
-  | h a b => simp
+  | mk a b => simp
 
 private theorem apexWeight_map_some (c : ℝ) (e : Sym2 V) :
     apexWeight c (Sym2.map some e) = c := by
   induction e using Sym2.ind with
-  | h a b => simp
+  | mk a b => simp
 
 private theorem sum_apexWeight_union [DecidableEq V] (c : ℝ) (O : Finset (Sym2 V))
     (s : Finset V) :
@@ -556,7 +556,7 @@ theorem exists_isConsistentEdgeSet_apexJoin_iff [Fintype V] (G : _root_.SimpleGr
       · intro he
         have hadj := hsub he
         induction e using Sym2.ind with
-        | h a b =>
+        | mk a b =>
           rw [mem_edgeSet] at hadj
           cases a with
           | none =>
@@ -585,7 +585,7 @@ theorem exists_isConsistentEdgeSet_apexJoin_iff [Fintype V] (G : _root_.SimpleGr
       rw [Finset.disjoint_left]
       intro e heO heM
       induction e using Sym2.ind with
-      | h v w =>
+      | mk v w =>
         have hvw : G.Adj v w := by simpa using (Finset.mem_filter.mp heO).1
         have hS : s(some v, some w) ∈ S := by simpa using (Finset.mem_filter.mp heO).2
         have hJvw := Finset.mk_mem_sym2_iff.mp (Finset.mem_filter.mp heM).2
@@ -647,7 +647,7 @@ theorem exists_isConsistentEdgeSet_apexJoin_iff [Fintype V] (G : _root_.SimpleGr
       rcases Finset.mem_union.mp (Finset.mem_coe.mp he) with h | h
       · obtain ⟨e₀, he₀, rfl⟩ := Finset.mem_image.mp h
         induction e₀ using Sym2.ind with
-        | h a b => simpa using he₀
+        | mk a b => simpa using he₀
       · obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp h
         simp
     · intro a b hab p hp _

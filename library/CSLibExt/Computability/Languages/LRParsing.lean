@@ -12,6 +12,7 @@ public import Mathlib.Computability.Language
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Prod.TProd
 public import Mathlib.Data.Stream.Defs
+public import Mathlib.Computability.ContextFreeGrammar
 
 /-!
 # LR(1) automata with semantic actions and their safety conditions

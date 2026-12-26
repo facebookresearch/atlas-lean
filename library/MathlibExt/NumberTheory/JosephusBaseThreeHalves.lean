@@ -442,7 +442,9 @@ private theorem digits_step {n m d : ℕ} (hm : 0 < m) (hd : d < 3)
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
   have hrem : 2 * (k + 1) % 3 = d := by omega
   have hquot : (2 * (k + 1) - d) / 3 = n := by omega
-  rw [baseThreeHalvesDigits.eq_2, hrem, hquot]
+  rw [baseThreeHalvesDigits.eq_2, hrem]
+  dsimp only
+  rw [hquot]
 
 /-- The fixed-point recurrence in terms of the gap: $g_\ell = v_2(3 n_\ell + 2)$ and
 $2^{g_\ell + 1} n_{\ell+1} + 2^{g_\ell} = 3^{g_\ell} (3 n_\ell + 2)$. -/

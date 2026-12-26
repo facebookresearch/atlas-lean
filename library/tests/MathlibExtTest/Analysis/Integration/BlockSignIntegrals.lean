@@ -87,7 +87,7 @@ example : TendstoUniformlyOn (fun R (c : ℕ → ℝ) => ∫ x in 0..R, c (⌈x�
     (continuous_exp.comp continuous_neg).intervalIntegrable 0 R
   simp_rw [← exp_int (↑_ : ℝ) (↑_ + 1)]
   apply (block_multiplier_uniform_iff hf).mpr
-  have ht (n : ℕ) : exp (-(n : ℝ)) = exp (-1) ^ n := by simpa using exp_nat_mul (-1) n
+  have ht (n : ℕ) : exp (-(n : ℝ)) = exp (-1) ^ n := by simpa using exp_natCast_mul n (-1)
   constructor
   · have hg := summable_geometric_of_lt_one (exp_pos (-1)).le (exp_lt_one_iff.mpr (by norm_num))
     apply hg.of_nonneg_of_le (fun n => abs_nonneg _) (fun n => ?_)

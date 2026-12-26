@@ -233,7 +233,9 @@ lemma gaussian_affine_ac (a c : ℝ) (hc : c ≠ 0) :
     (gaussianReal_absolutelyContinuous' 0 one_ne_zero)
   rw [mul_one]
   intro h
-  exact hc (pow_eq_zero_iff two_ne_zero |>.1 (congrArg Subtype.val h))
+  have hzero : c ^ 2 = 0 := by
+    simpa using congrArg (fun x : NNReal => (x : ℝ)) h
+  exact hc ((pow_eq_zero_iff two_ne_zero).mp hzero)
 
 lemma stdGaussian_shift_ac {k : ℕ} (a : EuclideanSpace ℝ (Fin k)) {c : ℝ} (hc : c ≠ 0) :
     (stdGaussian (EuclideanSpace ℝ (Fin k))).map (fun x => a + c • x) ≪
@@ -335,7 +337,7 @@ lemma gauss_lik_ac (hd : ∀ j, 0 < d j) {B : Matrix (Fin p) (Fin p) ℝ} (hB : 
         ((1 : ℝ) • (invHalfDiag d * B * invHalfDiag d)) := by
   have h0 : toEuclideanLin (invHalfDiag d * B * halfDiag d) (toLp 2 (0 : Fin p → ℝ)) = 0 := by
     rw [toLp_zero, map_zero]
-  rw [h0, one_smul, toLpLin_toLp, toLin'_apply, mean_eq_cov_mulVec hd]
+  rw [h0, one_smul, toLpLin_toLp, mean_eq_cov_mulVec hd]
   exact mvg_ac (posSemidef_invHalfDiag_conj hB) hs _
 
 end Diag

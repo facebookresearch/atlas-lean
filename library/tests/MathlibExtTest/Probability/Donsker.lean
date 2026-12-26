@@ -110,10 +110,10 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'}
 example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'}
     (B : ℝ≥0 → Ω' → ℝ) (hB : IsBrownianReal B P') (s u : Set.Icc (0 : ℝ) 1) (hsu : s ≠ u) :
     ∃ Zc : Ω' → C(Set.Icc (0 : ℝ) 1, ℝ), Measurable Zc ∧
-      P'.map (fun ω => Zc ω s - Zc ω u) = gaussianReal 0 (nndist s.1 u.1) ∧
+      P'.map (fun ω => Zc ω s - Zc ω u) = gaussianReal 0 (nnDist s.1 u.1) ∧
       P'.map (fun ω => ∑ x : ({s, u} : Finset (Set.Icc (0 : ℝ) 1)),
         (if (x : Set.Icc (0 : ℝ) 1) = s then (1 : ℝ) else -1) * Zc ω x) =
-          gaussianReal 0 (nndist s.1 u.1) := by
+          gaussianReal 0 (nnDist s.1 u.1) := by
   obtain ⟨Zc, hm, hae, hZ⟩ := exists_measurable_brownianPath_gaussian B hB
   refine ⟨Zc, hm, ?_, ?_⟩
   · rw [Measure.map_congr (g := B (iccToNNReal s) - B (iccToNNReal u))

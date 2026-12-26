@@ -46,37 +46,39 @@ private lemma ker_spec (x : ℝ) : RingHom.ker (spec x) =
                         rw [this,zero_mul]
     ext <;> simp [spec]
 
-private noncomputable def spl : fib 1 ≃ₐ[ℝ] ℝ × ℝ where
-  toFun z := (z.re+2*z.im,z.re-2*z.im)
-  invFun p := ⟨(p.1+p.2)/2,(p.1-p.2)/4⟩
-  left_inv _ := by ext <;> dsimp <;> ring
-  right_inv _ := by apply Prod.ext <;> dsimp <;> ring
-  map_add' _ _ := by apply Prod.ext <;> dsimp <;> ring
-  map_mul' _ _ := by apply Prod.ext <;> dsimp <;> ring
-  commutes' r := by change (r+2*0,r-2*0) = (r,r); simp
+private noncomputable def spl : fib 1 ≃ₐ[ℝ] ℝ × ℝ :=
+  AlgEquiv.ofCommutes {
+    toFun z := (z.re+2*z.im,z.re-2*z.im)
+    invFun p := ⟨(p.1+p.2)/2,(p.1-p.2)/4⟩
+    left_inv _ := by ext <;> dsimp <;> ring
+    right_inv _ := by apply Prod.ext <;> dsimp <;> ring
+    map_add' _ _ := by apply Prod.ext <;> dsimp <;> ring
+    map_mul' _ _ := by apply Prod.ext <;> dsimp <;> ring } fun r => by
+    change (r + 2 * 0, r - 2 * 0) = (r, r)
+    simp
 
-private noncomputable def inert : fib (-1) ≃ₐ[ℝ] ℂ where
-  toFun z := ⟨z.re,2*z.im⟩
-  invFun z := ⟨z.re,z.im/2⟩
-  left_inv _ := by ext <;> dsimp; ring
-  right_inv _ := by apply Complex.ext <;> dsimp; ring
-  map_add' _ _ := by apply Complex.ext <;> dsimp; ring
-  map_mul' x y := by apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im] <;> ring
-  commutes' r := by apply Complex.ext <;> simp
+private noncomputable def inert : fib (-1) ≃ₐ[ℝ] ℂ :=
+  AlgEquiv.ofCommutes {
+    toFun z := ⟨z.re,2*z.im⟩
+    invFun z := ⟨z.re,z.im/2⟩
+    left_inv _ := by ext <;> dsimp; ring
+    right_inv _ := by apply Complex.ext <;> dsimp; ring
+    map_add' _ _ := by apply Complex.ext <;> dsimp; ring
+    map_mul' x y := by apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im] <;> ring } fun r => by apply Complex.ext <;> simp
 
-private noncomputable def ram : fib 0 ≃ₐ[ℝ] DualNumber ℝ where
-  toFun z := (z.re,z.im)
-  invFun z := ⟨z.fst,z.snd⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_mul' x y := by
-    apply TrivSqZeroExt.ext
-    · change x.re*y.re+(0^3+3*0)*x.im*y.im=x.re*y.re; ring
-    · refine Eq.trans ?_ (DualNumber.snd_mul ((x.re,x.im) : DualNumber ℝ)
-        ((y.re,y.im) : DualNumber ℝ)).symm
-      change x.re*y.im+x.im*y.re+0*x.im*y.im=x.re*y.im+x.im*y.re; ring
-  commutes' _ := rfl
+private noncomputable def ram : fib 0 ≃ₐ[ℝ] DualNumber ℝ :=
+  AlgEquiv.ofCommutes {
+    toFun z := (z.re,z.im)
+    invFun z := ⟨z.fst,z.snd⟩
+    left_inv _ := rfl
+    right_inv _ := rfl
+    map_add' _ _ := rfl
+    map_mul' x y := by
+      apply TrivSqZeroExt.ext
+      · change x.re*y.re+(0^3+3*0)*x.im*y.im=x.re*y.re; ring
+      · refine Eq.trans ?_ (DualNumber.snd_mul ((x.re,x.im) : DualNumber ℝ)
+          ((y.re,y.im) : DualNumber ℝ)).symm
+        change x.re*y.im+x.im*y.re+0*x.im*y.im=x.re*y.im+x.im*y.re; ring } fun _ => rfl
 
 /-- **Specialization of the real cubic cover by a linear fiber ideal.**
 For $B=\mathbb R[X,Y]/(Y^2-X^3-3X)$ and $t\in\mathbb R$, evaluation $X\mapsto t$ gives a

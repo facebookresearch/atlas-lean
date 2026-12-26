@@ -13,6 +13,7 @@ public import MathlibExt.InformationTheory.DistinctParsing
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Data.List.Flatten
 
 /-!
 # The LZ78 phrase-count bound

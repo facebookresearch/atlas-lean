@@ -220,7 +220,7 @@ private theorem relDim_eq_one {k R : Type*} [Field k] [CommRing R] [IsDomain R] 
 
   set 𝔮 : Ideal (MvPolynomial (Fin n) k) := 𝔫'.comap (algebraMap (MvPolynomial (Fin n) k)
     (Localization.Away f)) with h𝔮
-  haveI h𝔮p : 𝔮.IsPrime := Ideal.comap_isPrime _ 𝔫'
+  haveI h𝔮p : 𝔮.IsPrime := Ideal.comap_isPrime 𝔫' _
   have hX : ∀ i : Fin n, ∃ a : k, MvPolynomial.X i - MvPolynomial.C a ∈ 𝔮 := by
     intro i
     obtain ⟨a, ha⟩ := hrat' (algebraMap (MvPolynomial (Fin n) k) (Localization.Away f)

@@ -446,7 +446,7 @@ noncomputable def sequentialLimOneMap
     sequentialLimOne A ⟶ sequentialLimOne B :=
   cokernel.map (sequentialDifference A) (sequentialDifference B)
     (sequentialProductMap α) (sequentialProductMap α)
-    (sequentialDifference_naturality α).symm
+    (sequentialDifference_naturality α)
 
 /-- Projection equation for a sequential lim-one map.
 

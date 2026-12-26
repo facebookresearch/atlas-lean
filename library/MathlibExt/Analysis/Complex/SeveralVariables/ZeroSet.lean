@@ -11,6 +11,7 @@ public import MathlibExt.Analysis.Complex.SeveralVariables.Analytic
 public import MathlibExt.Analysis.Normed.Module.Connected
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
+import Mathlib.Analysis.Analytic.IsolatedZeros
 import MathlibExt.Analysis.Complex.HartogsExtension
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Complex.CauchyIntegral

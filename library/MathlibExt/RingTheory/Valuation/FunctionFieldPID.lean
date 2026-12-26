@@ -87,7 +87,9 @@ private theorem core (y : F) [FiniteDimensional (IntermediateField.adjoin K ({y}
   have hle1 : ∀ r : K[X], v (aeval y r) ≤ 1 := fun r => (hv_le _).mpr (hφO r)
   set I : Ideal K[X] := (IsLocalRing.maximalIdeal O).comap φ with hIdef
   have hmemI : ∀ r : K[X], r ∈ I ↔ v (aeval y r) < 1 := fun r => by
-    rw [hIdef, Ideal.mem_comap, ValuationSubring.valuation_lt_one_iff, hφ]
+    rw [hIdef, Ideal.mem_comap, ValuationSubring.valuation_lt_one_iff]
+    change v ((φ r : O) : F) < 1 ↔ v (aeval y r) < 1
+    rw [hφ]
   have hnotI : ∀ r : K[X], r ∉ I → v (aeval y r) = 1 := fun r hr =>
     le_antisymm (hle1 r) (not_lt.mp ((hmemI r).not.mp hr))
   have hIprime : I.IsPrime := by rw [hIdef]; infer_instance

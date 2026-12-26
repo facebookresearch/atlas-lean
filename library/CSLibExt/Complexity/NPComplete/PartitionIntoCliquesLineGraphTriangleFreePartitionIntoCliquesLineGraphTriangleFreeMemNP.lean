@@ -287,7 +287,7 @@ private theorem isLineGraph_of {n k : ℕ} (G : SimpleGraph (Fin n)) (g : Fin n 
   have fsurj : Function.Surjective f := by
     rintro ⟨e, he⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rcases (SimpleGraph.fromRel_adj _ _ _).1 ((SimpleGraph.mem_edgeSet _).1 he) with
         ⟨-, ⟨v, h1, h2⟩ | ⟨v, h1, h2⟩⟩
       · refine ⟨v, Subtype.ext ?_⟩

@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomic
 
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
 import Mathlib.Topology.Order.DenselyOrdered
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Bounds for homogenized cyclotomic values

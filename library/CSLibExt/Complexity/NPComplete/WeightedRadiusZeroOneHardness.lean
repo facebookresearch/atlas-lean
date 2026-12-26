@@ -241,7 +241,7 @@ private theorem exists_tree (S : Finset V) (hS : (G.induce (S : Set V)).Connecte
   · intro e he
     obtain ⟨e', he', rfl⟩ := Finset.mem_image.mp he
     induction e' using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he'
       exact hT he'
   · intro v hv
@@ -436,7 +436,7 @@ private theorem radius_of_cds {n k : ℕ} {E : List (ℕ × ℕ)}
     intro e he
     obtain ⟨e', he', rfl⟩ := Finset.mem_image.mp he
     induction e' using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [List.mem_toFinset, hL, List.mem_map]
       rcases hadj (hFG _ he') with h | h
       · exact ⟨_, h, rfl⟩

@@ -129,7 +129,7 @@ private theorem square_birth : oneBirthMultiplicity vertices square = 1 := by
   let Z := LinearMap.ker (boundaryMatrix square 1).mulVecLin
   have hZ : Module.finrank ℚ Z = 1 := by
     have h := (boundaryMatrix square 1).mulVecLin.finrank_range_add_finrank_ker
-    rw [← Matrix.rank, square_rank, Module.finrank_pi] at h
+    rw [Matrix.finrank_range_mulVecLin, square_rank, Module.finrank_pi] at h
     change 3 + Module.finrank ℚ Z = 4 at h
     omega
   have hold : (⨅ (e : facesOfCard square 2) (_ : e.val ∉ vertices),

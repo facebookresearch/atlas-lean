@@ -292,7 +292,7 @@ public theorem integral_norm_deriv_airySolution_sq_eq (u : 𝓢(ℝ, ℂ)) (x : 
   have h₂ : MemLp g 2 := by
     rw [memLp_two_iff_integrable_sq_norm h₁.aestronglyMeasurable, integrable_frequency]
     apply (integrable_congr (jacobian_density_sq f x)).2
-    exact (f.memLp 2 volume).norm.integrable_sq.const_mul _
+    exact (f.memLp 2 two_ne_zero volume).norm.integrable_sq.const_mul _
   obtain ⟨hm, hnorm⟩ := fourier_plancherel h₁ h₂
   have heq := congrFun (deriv_airy_fourier u x)
   refine ⟨(deriv_airy_fourier u x) ▸ hm, ?_⟩

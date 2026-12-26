@@ -225,7 +225,8 @@ lemma fourierMatrix_mulVecLin_surjective : Function.Surjective fourierMatrix.mul
 
 /-- The exponent matrix of diffusivity, length and time has rank `2`. -/
 lemma fourierMatrix_rank : fourierMatrix.rank = 2 := by
-  rw [Matrix.rank, LinearMap.range_eq_top.mpr fourierMatrix_mulVecLin_surjective, finrank_top,
+  rw [← Matrix.finrank_range_mulVecLin,
+    LinearMap.range_eq_top.mpr fourierMatrix_mulVecLin_surjective, finrank_top,
     Module.finrank_fin_fun]
 
 /-- Its kernel, the space of exponents of dimensionless groups, has dimension `3 - 2 = 1`. -/

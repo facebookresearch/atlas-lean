@@ -16,6 +16,8 @@ public import Cslib.Foundations.Data.OmegaSequence.InfOcc
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Cofinite
+import Mathlib.Data.Set.Finite.Basic
+import Mathlib.Order.Filter.Finite
 
 /-!
 # The max-parity condition on priority sequences
@@ -93,7 +95,7 @@ theorem exists_isMaxInfOcc {d : ℕ} (hb : ∀ k, ps k ≤ d) : ∃ n ≤ d, IsM
   have hex : ∃ n, n ≤ d ∧ ∃ᶠ k in atTop, ps k = n := by
     have hall : ∃ᶠ k in atTop, ps k ∈ Set.Iic d := Frequently.of_forall hb
     obtain ⟨n, hn, hfreq⟩ :=
-      (Set.finite_Iic d).frequently_exists (l := atTop) (p := fun n k => ps k = n) |>.mp
+      (Set.finite_Iic_nat d).frequently_exists (l := atTop) (p := fun n k => ps k = n) |>.mp
         (hall.mono fun k hk => ⟨ps k, hk, rfl⟩)
     exact ⟨n, hn, hfreq⟩
   obtain ⟨m₀, hm₀, hfreq₀⟩ := hex
@@ -112,8 +114,9 @@ theorem IsMaxInfOcc.eventually_le {n d : ℕ} (hn : IsMaxInfOcc ps n) (hb : ∀ 
     ∀ᶠ k in atTop, ps k ≤ n := by
   have hfin : ∀ m ∈ Set.Ioc n d, ∀ᶠ k in atTop, ps k ≠ m := fun m hm =>
     not_frequently.mp fun hfreq => absurd (hn.le hfreq) (by have := hm.1; omega)
+  have hI : (Set.Ioc n d).Finite := (Set.finite_Iic_nat d).subset (fun _ hm => hm.2)
   have hall : ∀ᶠ k in atTop, ∀ m ∈ Set.Ioc n d, ps k ≠ m :=
-    (Set.finite_Ioc n d).eventually_all.mpr hfin
+    hI.eventually_all.mpr hfin
   refine hall.mono fun k hk => ?_
   by_contra hlt
   exact hk (ps k) ⟨by omega, hb k⟩ rfl

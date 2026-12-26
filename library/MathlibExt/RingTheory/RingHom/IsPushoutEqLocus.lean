@@ -343,16 +343,14 @@ private theorem eq_zero_or_eq_one_of_isIdempotentElem [IsLocalRing C] {e : A} (h
     simp [this]
 
 include hgen hequiv hinj hinv in
-
 private theorem rankAtStalk_eq_rankAtStalk_of_isLocalRing [IsLocalRing C] (p q : PrimeSpectrum A) :
     Module.rankAtStalk (R := A) B p = Module.rankAtStalk (R := A) B q := by
   classical
-  haveI : Module.FinitePresentation A B := Module.finitePresentation_of_projective A B
+  have : Module.FinitePresentation A B := Module.finitePresentation_of_projective A B
   set f : PrimeSpectrum A → ℕ := Module.rankAtStalk (R := A) B with hf_def
   have hf : IsLocallyConstant f := Module.isLocallyConstant_rankAtStalk
   have hU : IsClopen (f ⁻¹' {f p}) := hf.isClopen_fiber (f p)
   obtain ⟨e, he, hUe⟩ := PrimeSpectrum.exists_idempotent_basicOpen_eq_of_isClopen hU
-
   have hst : (PrimeSpectrum.comap (algebraMap A B)) ⁻¹' (f ⁻¹' {f p}) =
       (PrimeSpectrum.comap t) ⁻¹' (f ⁻¹' {f p}) := by
     ext 𝔯
@@ -427,14 +425,14 @@ private theorem ψ_ι (b y : S) : ψ 𝓔 b (𝓔.ι y) = 𝓔.ι (b * y) := by
 private theorem ψ_pow_ι (b y : S) (k : ℕ) : (ψ 𝓔 b ^ k) (𝓔.ι y) = 𝓔.ι (b ^ k * y) := by
   induction k generalizing y with
   | zero => simp
-  | succ k ih => rw [pow_succ, Module.End.mul_apply, ψ_ι, ih, pow_succ, mul_assoc]
+  | succ k ih => rw [pow_succ, mul_apply_eq_comp, ψ_ι, ih, pow_succ, mul_assoc]
 
 private theorem aeval_ψ_ι (b y : S) (p : R[X]) :
     (aeval (ψ 𝓔 b) p) (𝓔.ι y) = 𝓔.ι (aeval b p * y) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simp [hp, hq, add_mul]
   | monomial k c =>
-    simp only [aeval_monomial, Module.End.mul_apply, ψ_pow_ι]
+    simp only [aeval_monomial, mul_apply_eq_comp, ψ_pow_ι]
     rw [Module.algebraMap_end_apply, ← map_smul, Algebra.smul_def, mul_assoc]
 
 private noncomputable def χ (b : S) : R[X] := LinearMap.charpoly (ψ 𝓔 b)
@@ -470,8 +468,8 @@ private noncomputable def ιb : R' ⊗[R] S →ₗ[R'] (Fin 𝓔.n → R') :=
 private theorem πb_comp_ιb : πb 𝓔 R' ∘ₗ ιb 𝓔 R' = LinearMap.id := by
   apply LinearMap.ext
   intro y
-  simp only [πb, ιb, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
-    LinearMap.id_apply]
+  simp only [πb, ιb, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.symm_apply_apply, LinearMap.id_apply]
   rw [← LinearMap.comp_apply, ← LinearMap.baseChange_comp, 𝓔.πι, LinearMap.baseChange_id,
     LinearMap.id_apply]
 
@@ -484,15 +482,14 @@ private theorem ψ_baseChange (b : S) :
   intro w
   obtain ⟨x, rfl⟩ := (eF 𝓔 R').surjective w
   rw [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply]
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul c v =>
     change ιb 𝓔 R' ((1 : R') ⊗ₜ[R] b * πb 𝓔 R' (eF 𝓔 R' (c ⊗ₜ v))) +
         (eF 𝓔 R' (c ⊗ₜ v) - ιb 𝓔 R' (πb 𝓔 R' (eF 𝓔 R' (c ⊗ₜ v)))) = _
-    simp only [πb, ιb, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
-      LinearMap.baseChange_tmul, Algebra.TensorProduct.tmul_mul_tmul, one_mul, ψ_apply,
-      tmul_add, tmul_sub, map_add, map_sub]
+    simp only [πb, ιb, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.symm_apply_apply, LinearMap.baseChange_tmul, Algebra.TensorProduct.tmul_mul_tmul,
+      one_mul, ψ_apply, tmul_add, tmul_sub, map_add, map_sub]
 
 private theorem χ_baseChange (b : S) :
     χ (𝓔.baseChange R') ((1 : R') ⊗ₜ[R] b) = (χ 𝓔 b).map (algebraMap R R') := by
@@ -549,16 +546,16 @@ private noncomputable def toKer : (Fin 𝓔.n → R) →ₗ[R] LinearMap.ker �
 
 private theorem toKer_subtype (k : LinearMap.ker 𝓔.π) : toKer 𝓔 (k : Fin 𝓔.n → R) = k := by
   apply Subtype.ext
-  have hk : 𝓔.π k = 0 := k.2
+  have hk : 𝓔.π k = 0 := k.property
   simp [hk]
 
 private noncomputable def splitEquiv : (Fin 𝓔.n → R) ≃ₗ[R] S × LinearMap.ker 𝓔.π :=
-  LinearEquiv.ofLinear (LinearMap.prod 𝓔.π (toKer 𝓔))
+  LinearEquiv.ofLinearMap (LinearMap.prod 𝓔.π (toKer 𝓔))
     (𝓔.ι.coprod (LinearMap.ker 𝓔.π).subtype)
     (by
       apply LinearMap.ext
       rintro ⟨y, k⟩
-      have hk : 𝓔.π k = 0 := k.2
+      have hk : 𝓔.π k = 0 := k.property
       have h0 : toKer 𝓔 (𝓔.ι y) = 0 := Subtype.ext (by simp)
       refine Prod.ext ?_ ?_
       · simp [hk]
@@ -580,7 +577,7 @@ private theorem conj_ψ (b : S) :
     (splitEquiv 𝓔).conj (ψ 𝓔 b) = (LinearMap.mulLeft R b).prodMap (1 : Module.End R _) := by
   apply LinearMap.ext
   rintro ⟨y, k⟩
-  have hk : 𝓔.π k = 0 := k.2
+  have hk : 𝓔.π k = 0 := k.property
   have h0 : toKer 𝓔 (𝓔.ι (b * y)) = 0 := Subtype.ext (by simp)
   rw [LinearEquiv.conj_apply_apply]
   change splitEquiv 𝓔 (ψ 𝓔 b (𝓔.ι y + (k : Fin 𝓔.n → R))) = (b * y, k)
@@ -591,7 +588,7 @@ private theorem conj_ψ (b : S) :
 private theorem n_eq_finrank_add [Nontrivial R] [Module.Free R S] [Module.Finite R S]
     [Module.Free R (LinearMap.ker 𝓔.π)] :
     𝓔.n = Module.finrank R S + Module.finrank R (LinearMap.ker 𝓔.π) := by
-  haveI := finite_ker 𝓔
+  have := finite_ker 𝓔
   have h := (splitEquiv 𝓔).finrank_eq
   rw [Module.finrank_fin_fun, Module.finrank_prod] at h
   exact h
@@ -600,7 +597,7 @@ private theorem χ_eq_mul_of_free [Nontrivial R] [Module.Free R S] [Module.Finit
     [Module.Free R (LinearMap.ker 𝓔.π)] (b : S) :
     χ 𝓔 b = LinearMap.charpoly (LinearMap.mulLeft R b) *
       (X - 1) ^ Module.finrank R (LinearMap.ker 𝓔.π) := by
-  haveI := finite_ker 𝓔
+  have := finite_ker 𝓔
   rw [χ, ← LinearEquiv.charpoly_conj (splitEquiv 𝓔), conj_ψ, LinearMap.charpoly_prodMap,
     LinearMap.charpoly_one]
 
@@ -638,19 +635,18 @@ include hr in
 private theorem n_eq_add_finrank_ker_localization :
     𝓔.n = r + Module.finrank (Localization.AtPrime J)
       (LinearMap.ker (𝓔.baseChange (Localization.AtPrime J)).π) := by
-  haveI := free_ker_localization 𝓔 J
+  have := free_ker_localization 𝓔 J
   have h := n_eq_finrank_add (𝓔.baseChange (Localization.AtPrime J))
   rw [finrank_localization r hr J] at h
   exact h
 
 include hr in
-
 private theorem χ_map_localization (b : S) :
     (χ 𝓔 b).map (algebraMap R (Localization.AtPrime J)) =
       LinearMap.charpoly (LinearMap.mulLeft (Localization.AtPrime J) ((1 : Localization.AtPrime J)
         ⊗ₜ[R] b)) *
         (X - 1) ^ (𝓔.n - r) := by
-  haveI := free_ker_localization 𝓔 J
+  have := free_ker_localization 𝓔 J
   rw [← χ_baseChange, χ_eq_mul_of_free]
   have hk : Module.finrank (Localization.AtPrime J)
       (LinearMap.ker (𝓔.baseChange (Localization.AtPrime J)).π) = 𝓔.n - r := by
@@ -786,15 +782,14 @@ private theorem L1_eq_linearMap_charpoly [Module.Free R S] (b : S) :
     charpoly R S r hr b = LinearMap.charpoly (LinearMap.mulLeft R b) := by
   rcases subsingleton_or_nontrivial R with hR | hR
   · exact Subsingleton.elim _ _
-
   let b₀ := Module.Free.chooseBasis R S
   let m := Fintype.card (Module.Free.ChooseBasisIndex R S)
   let b₁ : Module.Basis (Fin m) R S := b₀.reindex (Fintype.equivFin _)
   let 𝓔₁ : Envelope R S := ⟨m, b₁.equivFun.symm.toLinearMap, b₁.equivFun.toLinearMap, by
     apply LinearMap.ext; intro y; simp⟩
-  haveI : Subsingleton (LinearMap.ker 𝓔₁.π) := ⟨fun x y => Subtype.ext (by
-    have hx : 𝓔₁.π x = 0 := x.2
-    have hy : 𝓔₁.π y = 0 := y.2
+  have : Subsingleton (LinearMap.ker 𝓔₁.π) := ⟨fun x y => Subtype.ext (by
+    have hx : 𝓔₁.π x = 0 := x.property
+    have hy : 𝓔₁.π y = 0 := y.property
     have : Function.Injective 𝓔₁.π := b₁.equivFun.symm.injective
     exact this (hx.trans hy.symm))⟩
   have hm : 𝓔₁.n = r := by
@@ -853,7 +848,7 @@ private theorem charpoly_map_algebraMap_eq_map (f : A) :
   rw [e₁]
   obtain ⟨c, θ, hcs, hct, hθl, hθr⟩ := exists_theta (t := t) hgen hequiv
   let θ' : P₂ A B ≃ₐ[B] P₁ t :=
-    AlgEquiv.ofRingEquiv (f := θ) (fun b => by
+    AlgEquiv.ofCommutes θ (fun b => by
       rw [algebraMap_P₁_apply, ← hθl b]
       rfl)
   have key := L1_algEquiv B (P₂ A B) r hr₂ (P₁ t) hr₁' θ' ((1 : B) ⊗ₜ[A] t f)
@@ -1045,20 +1040,18 @@ private theorem vC_bijective : Function.Bijective fun w : Fin r → C => ∑ i,
     rw [this, hα']
 
 include hequiv hinj hinv hx in
-
 private theorem isPushout_of_basis :
     IsPushout (CommRingCat.ofHom (algebraMap C A)) (CommRingCat.ofHom (algebraMap C A))
       (CommRingCat.ofHom (algebraMap A B)) (CommRingCat.ofHom t) := by
   classical
-  letI : Algebra C B := ((algebraMap A B).comp (algebraMap C A)).toAlgebra
-  haveI : IsScalarTower C A B := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+  let : Algebra C B := ((algebraMap A B).comp (algebraMap C A)).toAlgebra
+  have : IsScalarTower C A B := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   let sC : A →ₐ[C] B := IsScalarTower.toAlgHom C A B
   let tC : A →ₐ[C] B :=
     { t with commutes' := fun c => ((hinv (algebraMap C A c)).2 ⟨c, rfl⟩).symm }
   let Φ : A ⊗[C] A →ₐ[C] B := Algebra.TensorProduct.lift sC tC (fun _ _ => .all _ _)
   have hΦ : ∀ a a' : A, Φ (a ⊗ₜ a') = algebraMap A B a * t a' := fun a a' =>
     Algebra.TensorProduct.lift_tmul ..
-
   let eC : (Fin r → C) ≃ₗ[C] A := LinearEquiv.ofBijective (vC (C := C) x) (by
     convert vC_bijective hequiv hinj hinv x hx using 1
     funext w
@@ -1164,7 +1157,6 @@ private noncomputable def bc : C' ⊗[C] A →ₐ[C'] C' ⊗[C] B :=
   simp [bc]
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-
 private theorem bc_eq_comp :
     letI : Algebra A B := u.toAlgebra
     haveI : IsScalarTower C A B :=
@@ -1172,8 +1164,8 @@ private theorem bc_eq_comp :
     (bc C' u hu).toRingHom =
       (Algebra.IsPushout.cancelBaseChangeAlg C C' A (C' ⊗[C] A) B).toRingEquiv.toRingHom.comp
         (algebraMap (C' ⊗[C] A) ((C' ⊗[C] A) ⊗[A] B)) := by
-  letI : Algebra A B := u.toAlgebra
-  haveI : IsScalarTower C A B :=
+  let : Algebra A B := u.toAlgebra
+  have : IsScalarTower C A B :=
     IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
   have key := Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor C A B C'
   have hg : IsScalarTower.toAlgHom C A B = algHomOf u hu := AlgHom.ext fun _ => rfl
@@ -1191,8 +1183,8 @@ private theorem bc_eq_comp :
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem finite_bc (h : u.Finite) : (bc C' u hu).toRingHom.Finite := by
-  letI : Algebra A B := u.toAlgebra
-  haveI : IsScalarTower C A B :=
+  let : Algebra A B := u.toAlgebra
+  have : IsScalarTower C A B :=
     IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
   have h1 := RingHom.finite_isStableUnderBaseChange.tensorProduct (R := A) (S := B) (C' ⊗[C] A) h
   rw [bc_eq_comp]
@@ -1201,8 +1193,8 @@ private theorem finite_bc (h : u.Finite) : (bc C' u hu).toRingHom.Finite := by
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem flat_bc (h : u.Flat) : (bc C' u hu).toRingHom.Flat := by
-  letI : Algebra A B := u.toAlgebra
-  haveI : IsScalarTower C A B :=
+  let : Algebra A B := u.toAlgebra
+  have : IsScalarTower C A B :=
     IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
   have h1 := RingHom.Flat.isStableUnderBaseChange.tensorProduct (R := A) (S := B) (C' ⊗[C] A) h
   rw [bc_eq_comp]
@@ -1212,8 +1204,8 @@ private theorem flat_bc (h : u.Flat) : (bc C' u hu).toRingHom.Flat := by
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem finitePresentation_bc (h : u.FinitePresentation) :
     (bc C' u hu).toRingHom.FinitePresentation := by
-  letI : Algebra A B := u.toAlgebra
-  haveI : IsScalarTower C A B :=
+  let : Algebra A B := u.toAlgebra
+  have : IsScalarTower C A B :=
     IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
   have h1 := RingHom.finitePresentation_isStableUnderBaseChange.tensorProduct (R := A) (S := B)
     (C' ⊗[C] A) h
@@ -1222,15 +1214,14 @@ private theorem finitePresentation_bc (h : u.FinitePresentation) :
   convert h1
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-
 private theorem projective_bc (hproj : letI : Algebra A B := u.toAlgebra; Module.Projective A B) :
     letI : Algebra (C' ⊗[C] A) (C' ⊗[C] B) := (bc C' u hu).toRingHom.toAlgebra
     Module.Projective (C' ⊗[C] A) (C' ⊗[C] B) := by
-  letI : Algebra A B := u.toAlgebra
-  haveI : IsScalarTower C A B :=
+  let : Algebra A B := u.toAlgebra
+  have : IsScalarTower C A B :=
     IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
-  letI : Algebra (C' ⊗[C] A) (C' ⊗[C] B) := (bc C' u hu).toRingHom.toAlgebra
-  haveI : Module.Projective A B := hproj
+  let : Algebra (C' ⊗[C] A) (C' ⊗[C] B) := (bc C' u hu).toRingHom.toAlgebra
+  have : Module.Projective A B := hproj
   let e := Algebra.IsPushout.cancelBaseChangeAlg C C' A (C' ⊗[C] A) B
   have he : ∀ a', e (algebraMap (C' ⊗[C] A) ((C' ⊗[C] A) ⊗[A] B) a') =
       algebraMap (C' ⊗[C] A) (C' ⊗[C] B) a' :=
@@ -1241,8 +1232,7 @@ private theorem projective_bc (hproj : letI : Algebra A B := u.toAlgebra; Module
         change e (a' • x) = a' • e x
         rw [Algebra.smul_def, ← he, ← map_mul]
         congr 1
-        induction x using TensorProduct.induction_on with
-        | zero => rw [smul_zero, mul_zero]
+        induction x using TensorProduct.inductionOn with
         | add x y hx hy => rw [smul_add, mul_add, hx, hy]
         | tmul a₁ b =>
           rw [TensorProduct.smul_tmul', smul_eq_mul, Algebra.TensorProduct.algebraMap_apply,
@@ -1264,8 +1254,7 @@ private theorem ringHom_ext_tmul {f g : C' ⊗[C] X →+* T} (h : ∀ (c : C') (
     f = g := by
   apply RingHom.ext
   intro z
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | add z w hz hw => rw [map_add, map_add, hz, hw]
   | tmul c x => exact h c x
 
@@ -1281,9 +1270,9 @@ private noncomputable def liftPair (χ : C' →+* T) (φ : X →+* T)
 @[scoped simp] private theorem liftPair_tmul (χ : C' →+* T) (φ : X →+* T)
     (h : φ.comp (algebraMap C X) = χ.comp (algebraMap C C')) (c : C') (x : X) :
     liftPair C' χ φ h (c ⊗ₜ[C] x) = χ c * φ x := by
-  letI : Algebra C' T := χ.toAlgebra
-  letI : Algebra C T := (χ.comp (algebraMap C C')).toAlgebra
-  haveI : IsScalarTower C C' T := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  let : Algebra C' T := χ.toAlgebra
+  let : Algebra C T := (χ.comp (algebraMap C C')).toAlgebra
+  have : IsScalarTower C C' T := IsScalarTower.of_algebraMap_eq fun _ => rfl
   change Algebra.TensorProduct.lift (Algebra.ofId C' T)
     ({ φ with commutes' := fun c => RingHom.congr_fun h c } : X →ₐ[C] T)
     (fun _ _ => Commute.all _ _) (c ⊗ₜ[C] x) = _
@@ -1431,8 +1420,7 @@ private scoped instance L7_moduleProjective [Module.Projective A B] :
         change e (a' • x) = a' • e x
         rw [Algebra.smul_def, ← he, ← map_mul]
         congr 1
-        induction x using TensorProduct.induction_on with
-        | zero => rw [smul_zero, mul_zero]
+        induction x using TensorProduct.inductionOn with
         | add x y hx hy => rw [smul_add, mul_add, hx, hy]
         | tmul a₁ b =>
           rw [TensorProduct.smul_tmul', smul_eq_mul, Algebra.TensorProduct.algebraMap_apply,
@@ -1462,8 +1450,7 @@ private theorem L7_hgen (ht : t.comp (algebraMap C A) = algebraMap C B)
     (algebraMap (C' ⊗[C] A) (C' ⊗[C] B)).range ⊔ (t' t C' ht).range = ⊤ := by
   rw [eq_top_iff]
   rintro x -
-  induction x using TensorProduct.induction_on with
-  | zero => exact Subring.zero_mem _
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => exact Subring.add_mem _ hx hy
   | tmul c b =>
     have h1 : c ⊗ₜ[C] b = (c ⊗ₜ[C] (1 : B)) * ((1 : C') ⊗ₜ[C] b) := by
@@ -1512,8 +1499,7 @@ private theorem L7_invariants [Module.Flat C C']
   have e1 : ∀ x : C' ⊗[C] A, (LinearMap.lTensor C' (sL - tL)) x =
       algebraMap (C' ⊗[C] A) (C' ⊗[C] B) x - t' t C' (t_comp_algebraMap hinv) x := by
     intro x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | add x y hx hy => rw [map_add, hx, hy, map_add, map_add]; abel
     | tmul c a => simp [LinearMap.lTensor_tmul, hsL, htL]
   have e2 : Set.range (LinearMap.lTensor C' (Algebra.linearMap C A)) =
@@ -1521,8 +1507,7 @@ private theorem L7_invariants [Module.Flat C C']
     ext x
     constructor
     · rintro ⟨y, rfl⟩
-      induction y using TensorProduct.induction_on with
-      | zero => exact ⟨0, by simp⟩
+      induction y using TensorProduct.inductionOn with
       | add y z hy hz =>
         obtain ⟨c₁, h₁⟩ := hy
         obtain ⟨c₂, h₂⟩ := hz
@@ -1642,7 +1627,7 @@ private theorem exists_antipodeAlgEquiv : ∃ ι : B ≃ₐ[A] Tgt t,
       (by rw [RingHom.comp_assoc, hιt, hιs, RingHom.id_comp])
   have hinv : Function.Involutive ι := fun b => RingHom.congr_fun hιι b
   let e : B ≃+* Tgt t := (RingEquiv.ofBijective ι hinv.bijective).trans (Tgt.of t)
-  refine ⟨AlgEquiv.ofRingEquiv (f := e) (fun a => ?_), fun a => ?_, fun a => ?_⟩
+  refine ⟨AlgEquiv.ofCommutes e (fun a => ?_), fun a => ?_, fun a => ?_⟩
   · change Tgt.of t (ι (algebraMap A B a)) = algebraMap A (Tgt t) a
     rw [Tgt.algebraMap_apply]
     exact congrArg _ (RingHom.congr_fun hιs a)
@@ -1673,14 +1658,13 @@ section norm
 open L1
 
 omit [Algebra A B] in
-
 private theorem comap_comap_includeRight_eq (S : Type u) [CommRing S] [Algebra A S] (q : Ideal A)
   [q.IsMaximal]
     (𝔐 : Ideal ((A ⧸ q) ⊗[A] S)) (h𝔐 : 𝔐 ≠ ⊤) :
     (𝔐.comap ((Algebra.TensorProduct.includeRight : S →ₐ[A] (A ⧸ q) ⊗[A] S) : S →+* (A ⧸ q) ⊗[A]
       S)).comap
       (algebraMap A S) = q := by
-  letI : Field (A ⧸ q) := Ideal.Quotient.field q
+  let : Field (A ⧸ q) := Ideal.Quotient.field q
   rw [Ideal.comap_comap, AlgHom.comp_algebraMap,
     IsScalarTower.algebraMap_eq A (A ⧸ q) ((A ⧸ q) ⊗[A] S), ← Ideal.comap_comap]
   have hbot : 𝔐.comap (algebraMap (A ⧸ q) ((A ⧸ q) ⊗[A] S)) = ⊥ := by
@@ -1702,13 +1686,12 @@ private theorem isUnit_mulLeft_iff (R S : Type u) [CommRing R] [CommRing S] [Alg
     exact h.map _
 
 omit [Algebra A B] in
-
 private theorem coeff_zero_charpoly_notMem_iff (S : Type u) [CommRing S] [Algebra A S]
   [Module.Finite A S]
     [Module.Projective A S] (r : ℕ) (hr : ∀ p, Module.rankAtStalk (R := A) S p = r) (b : S)
     (q : Ideal A) [q.IsMaximal] :
     (charpoly A S r hr b).coeff 0 ∉ q ↔ IsUnit ((1 : A ⧸ q) ⊗ₜ[A] b : (A ⧸ q) ⊗[A] S) := by
-  letI : Field (A ⧸ q) := Ideal.Quotient.field q
+  let : Field (A ⧸ q) := Ideal.Quotient.field q
   have hrκ : ∀ p, Module.rankAtStalk (R := A ⧸ q) ((A ⧸ q) ⊗[A] S) p = r := fun p => by
     rw [L1_rankAtStalk_baseChange]; exact hr _
   have h1 := L1_map_baseChange A S r hr (A ⧸ q) hrκ b
@@ -1736,7 +1719,6 @@ variable [Module.Finite A B] [Module.Projective A B]
   (r : ℕ) (hr : ∀ p, Module.rankAtStalk (R := A) B p = r)
 
 include hgen hequiv hinv hr in
-
 private theorem L4b_exists_prime_of_comap_eq_of_isMaximal (q q' : Ideal A) [hq : q.IsMaximal] [hq' :
   q'.IsMaximal]
     (h : q.comap (algebraMap C A) = q'.comap (algebraMap C A)) :
@@ -1744,7 +1726,6 @@ private theorem L4b_exists_prime_of_comap_eq_of_isMaximal (q q' : Ideal A) [hq :
   classical
   by_contra hcon
   push Not at hcon
-
   have hfin : ((PrimeSpectrum.comap (algebraMap A B)) ⁻¹' {⟨q, hq.isPrime⟩}).Finite :=
     Algebra.QuasiFinite.finite_comap_preimage_singleton ⟨q, hq.isPrime⟩
   set K : Finset (Ideal A) := (hfin.image fun 𝔯 => 𝔯.asIdeal.comap t).toFinset with hK
@@ -1754,8 +1735,7 @@ private theorem L4b_exists_prime_of_comap_eq_of_isMaximal (q q' : Ideal A) [hq :
       PrimeSpectrum.ext_iff, PrimeSpectrum.comap_asIdeal]
   have hKprime : ∀ I ∈ K, I.IsPrime := fun I hI => by
     obtain ⟨𝔯, -, rfl⟩ := (hKmem I).1 hI
-    exact Ideal.comap_isPrime t 𝔯.asIdeal
-
+    exact 𝔯.asIdeal.comap_isPrime t
   have havoid : ¬ ((q' : Set A) ⊆ ⋃ I ∈ (↑K : Set (Ideal A)), (I : Set A)) := by
     rw [Ideal.subset_union_prime q' q' (fun I hI _ _ => hKprime I hI)]
     rintro ⟨I, hI, hle⟩
@@ -1764,16 +1744,14 @@ private theorem L4b_exists_prime_of_comap_eq_of_isMaximal (q q' : Ideal A) [hq :
     exact hcon 𝔯.asIdeal 𝔯.isPrime h𝔯s (hq'.eq_of_le hne hle).symm
   obtain ⟨f, hfq', hfK⟩ := Set.not_subset.mp havoid
   simp only [Set.mem_iUnion, SetLike.mem_coe, not_exists] at hfK
-
   set g : A := (charpoly A B r hr (t f)).coeff 0 with hg
-
   have hgq : g ∉ q := by
     rw [hg, coeff_zero_charpoly_notMem_iff]
     by_contra hu
     obtain ⟨𝔐, h𝔐max, hf𝔐⟩ := exists_max_ideal_of_mem_nonunits hu
     set 𝔯 : Ideal B := 𝔐.comap ((Algebra.TensorProduct.includeRight : B →ₐ[A] (A ⧸ q) ⊗[A] B) :
       B →+* (A ⧸ q) ⊗[A] B) with h𝔯
-    have h𝔯prime : 𝔯.IsPrime := Ideal.comap_isPrime _ 𝔐
+    have h𝔯prime : 𝔯.IsPrime := 𝔐.comap_isPrime _
     have h𝔯s : 𝔯.comap (algebraMap A B) = q :=
       comap_comap_includeRight_eq B q 𝔐 h𝔐max.ne_top
     have htf : t f ∈ 𝔯 := by
@@ -1781,18 +1759,16 @@ private theorem L4b_exists_prime_of_comap_eq_of_isMaximal (q q' : Ideal A) [hq :
       exact hf𝔐
     have hmem : 𝔯.comap t ∈ K := (hKmem _).2 ⟨⟨𝔯, h𝔯prime⟩, h𝔯s, rfl⟩
     exact hfK _ hmem htf
-
   have hgq' : g ∈ q' := by
     obtain ⟨ι, hιt, hιs⟩ := exists_antipodeAlgEquiv (t := t) hgen hequiv
     have hrT : ∀ p, Module.rankAtStalk (R := A) (Tgt t) p = r := fun p => by
       rw [← Module.rankAtStalk_eq_of_equiv ι.toLinearEquiv]; exact hr p
     have key := L1_algEquiv A B r hr (Tgt t) hrT ι (t f)
     rw [hιt] at key
-
     by_contra hn
     rw [hg, ← key, coeff_zero_charpoly_notMem_iff] at hn
     obtain ⟨e, hes, het⟩ := exists_counit hequiv
-    letI : Field (A ⧸ q') := Ideal.Quotient.field q'
+    let : Field (A ⧸ q') := Ideal.Quotient.field q'
     let lam : (A ⧸ q') ⊗[A] Tgt t →ₐ[A] A ⧸ q' :=
       Algebra.TensorProduct.lift (AlgHom.id A (A ⧸ q'))
         ((Ideal.Quotient.mkₐ A q').comp (counitTgt e het)) (fun _ _ => .all _ _)
@@ -1804,7 +1780,6 @@ private theorem L4b_exists_prime_of_comap_eq_of_isMaximal (q q' : Ideal A) [hq :
     have := hn.map lam
     rw [hlam] at this
     exact not_isUnit_zero this
-
   have hginv : algebraMap A B g = t g := coeff_charpoly_invariant (t := t) hgen hequiv r hr f 0
   obtain ⟨c, hc⟩ := (hinv g).1 hginv
   have hcq' : c ∈ q'.comap (algebraMap C A) := by rw [Ideal.mem_comap, hc]; exact hgq'
@@ -1812,7 +1787,6 @@ private theorem L4b_exists_prime_of_comap_eq_of_isMaximal (q q' : Ideal A) [hq :
   exact hgq hcq'
 
 include hgen hequiv hinv hr in
-
 private theorem L4c_setOf_isMaximal_finite [IsLocalRing C] [Algebra.IsIntegral C A] :
     {q : Ideal A | q.IsMaximal}.Finite := by
   classical
@@ -1824,7 +1798,7 @@ private theorem L4c_setOf_isMaximal_finite [IsLocalRing C] [Algebra.IsIntegral C
   have hfin : ((PrimeSpectrum.comap (algebraMap A B)) ⁻¹' {⟨q₀, hq₀.isPrime⟩}).Finite :=
     Algebra.QuasiFinite.finite_comap_preimage_singleton ⟨q₀, hq₀.isPrime⟩
   refine (hfin.image fun 𝔯 => 𝔯.asIdeal.comap t).subset fun q hq => ?_
-  haveI : q.IsMaximal := hq
+  have : q.IsMaximal := hq
   have hcontract : ∀ (I : Ideal A) [I.IsMaximal],
     I.comap (algebraMap C A) = IsLocalRing.maximalIdeal C :=
     fun I _ => IsLocalRing.eq_maximalIdeal
@@ -1934,9 +1908,8 @@ variable [Module.Finite A B] [Module.Projective A B] (r : ℕ)
 
 include hr in
 omit [Algebra C A] in
-
 private theorem finrank_Fib [𝔪.IsMaximal] : Module.finrank (A ⧸ 𝔪) (Fib 𝔪 (B := B)) = r := by
-  letI : Field (A ⧸ 𝔪) := Ideal.Quotient.field 𝔪
+  let : Field (A ⧸ 𝔪) := Ideal.Quotient.field 𝔪
   let p₀ : PrimeSpectrum (A ⧸ 𝔪) := ⟨⊥, Ideal.isPrime_bot⟩
   have h1 := congrFun (Module.rankAtStalk_eq_finrank_of_free (R := A ⧸ 𝔪) (M := Fib 𝔪 (B := B))) p₀
   simp only [Pi.natCast_apply, Nat.cast_id] at h1
@@ -1971,16 +1944,14 @@ private theorem mem_ofResidue (I : Ideal C) {W : Type u} [AddCommGroup W] [Modul
     w ∈ ofResidue I N ↔ w ∈ N := Iff.rfl
 
 omit [Module.Finite A B] [Module.Projective A B] in
-
 private theorem exists_forall_Tfib_notMem [Infinite (IsLocalRing.ResidueField C)]
     (ℳ : Finset (Ideal A)) (hℳ : ∀ 𝔪 ∈ ℳ, (IsLocalRing.maximalIdeal C).map (algebraMap C A) ≤ 𝔪)
     (V : ∀ 𝔪 : Ideal A, Submodule (A ⧸ 𝔪) (Fib 𝔪 (B := B)))
     (hV : ∀ 𝔪 ∈ ℳ, ∃ a : A, Tfib t 𝔪 hinv a ∉ V 𝔪) :
     ∃ a : A, ∀ 𝔪 ∈ ℳ, Tfib t 𝔪 hinv a ∉ V 𝔪 := by
   classical
-  letI : Field (C ⧸ IsLocalRing.maximalIdeal C) := Ideal.Quotient.field _
-  haveI : Infinite (C ⧸ IsLocalRing.maximalIdeal C) := ‹Infinite (IsLocalRing.ResidueField C)›
-
+  let : Field (C ⧸ IsLocalRing.maximalIdeal C) := Ideal.Quotient.field _
+  have : Infinite (C ⧸ IsLocalRing.maximalIdeal C) := ‹Infinite (IsLocalRing.ResidueField C)›
   let U : Ideal A → Submodule C A := fun 𝔪 => ((V 𝔪).restrictScalars C).comap (Tfib t 𝔪 hinv)
   let W : Type u := A ⧸ (IsLocalRing.maximalIdeal C • (⊤ : Submodule C A))
   let p : Ideal A → Submodule (C ⧸ IsLocalRing.maximalIdeal C) W := fun 𝔪 =>
@@ -2003,13 +1974,12 @@ private theorem exists_forall_Tfib_notMem [Infinite (IsLocalRing.ResidueField C)
         (IsLocalRing.maximalIdeal C • (⊤ : Submodule C A)).mkQ := this
     rw [Submodule.comap_map_mkQ, sup_eq_right.mpr (hU𝔫 𝔪 h𝔪)] at h2
     exact h2
-
   let ι := {𝔪 // 𝔪 ∈ ℳ}
   have hcard : (Finset.univ : Finset ι).card < ENat.card (C ⧸ IsLocalRing.maximalIdeal C) := by
     rw [ENat.card_eq_top_of_infinite]
-    exact ENat.coe_lt_top _
+    exact ENat.natCast_lt_top _
   have hss := Submodule.iUnion_ssubset_of_forall_ne_top_of_card_lt (Finset.univ : Finset ι)
-    (fun i => p i.1) (fun i => hp i.1 i.2) hcard
+    (fun i => p i.val) (fun i => hp i.val i.property) hcard
   obtain ⟨w, -, hw⟩ := Set.exists_of_ssubset hss
   obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective (IsLocalRing.maximalIdeal C • (⊤ : Submodule
     C A)) w
@@ -2020,7 +1990,6 @@ private theorem exists_forall_Tfib_notMem [Infinite (IsLocalRing.ResidueField C)
   exact Submodule.mem_map_of_mem (show a ∈ U 𝔪 from hmem)
 
 include hgen hr in
-
 private theorem exists_forall_linearIndependent [Infinite (IsLocalRing.ResidueField C)]
     (ℳ : Finset (Ideal A)) (hℳmax : ∀ 𝔪 ∈ ℳ, 𝔪.IsMaximal)
     (hℳ : ∀ 𝔪 ∈ ℳ, (IsLocalRing.maximalIdeal C).map (algebraMap C A) ≤ 𝔪)
@@ -2030,16 +1999,14 @@ private theorem exists_forall_linearIndependent [Infinite (IsLocalRing.ResidueFi
   | zero => exact ⟨Fin.elim0, fun 𝔪 _ => linearIndependent_empty_type⟩
   | succ m ih =>
     obtain ⟨x, hx⟩ := ih (Nat.le_of_succ_le hm)
-
     let V : ∀ 𝔪 : Ideal A, Submodule (A ⧸ 𝔪) (Fib 𝔪 (B := B)) := fun 𝔪 =>
       Submodule.span (A ⧸ 𝔪) (Set.range fun j => Tfib t 𝔪 hinv (x j))
     have hV : ∀ 𝔪 ∈ ℳ, ∃ a : A, Tfib t 𝔪 hinv a ∉ V 𝔪 := by
       intro 𝔪 h𝔪
-      haveI := hℳmax 𝔪 h𝔪
-      letI : Field (A ⧸ 𝔪) := Ideal.Quotient.field 𝔪
+      have := hℳmax 𝔪 h𝔪
+      let : Field (A ⧸ 𝔪) := Ideal.Quotient.field 𝔪
       by_contra hall
       push Not at hall
-
       have hle : (⊤ : Submodule (A ⧸ 𝔪) (Fib 𝔪 (B := B))) ≤ V 𝔪 := by
         rw [← span_range_Tfib t 𝔪 hinv hgen, Submodule.span_le]
         rintro _ ⟨a, rfl⟩
@@ -2051,8 +2018,8 @@ private theorem exists_forall_linearIndependent [Infinite (IsLocalRing.ResidueFi
       omega
     obtain ⟨a, ha⟩ := exists_forall_Tfib_notMem (t := t) hinv ℳ hℳ V hV
     refine ⟨(Fin.cons a x : Fin (m + 1) → A), fun 𝔪 h𝔪 => ?_⟩
-    haveI := hℳmax 𝔪 h𝔪
-    letI : Field (A ⧸ 𝔪) := Ideal.Quotient.field 𝔪
+    have := hℳmax 𝔪 h𝔪
+    let : Field (A ⧸ 𝔪) := Ideal.Quotient.field 𝔪
     have : (fun j => Tfib t 𝔪 hinv ((Fin.cons a x : Fin (m + 1) → A) j)) =
         Fin.cons (Tfib t 𝔪 hinv a) (fun j => Tfib t 𝔪 hinv (x j)) := by
       ext j; refine Fin.cases ?_ (fun i => ?_) j <;> simp
@@ -2087,7 +2054,7 @@ private theorem range_linearCombination_eq_top (ℳ : Finset (Ideal A))
     have hb' := Submodule.mem_map_of_mem (f := (TensorProduct.quotTensorEquivQuotSMul B
       𝔪).toLinearMap) hb
     rw [Submodule.map_span, ← Set.range_comp] at hb'
-    simp only [LinearEquiv.coe_coe, Function.comp_def, Tfib_apply,
+    simp only [LinearEquiv.coe_toLinearMap, Function.comp_def, Tfib_apply,
       TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul] at hb'
     have : Submodule.Quotient.mk b ∈ N.map (𝔪 • (⊤ : Submodule A B)).mkQ := by
       rw [hNspan, Submodule.map_span, ← Set.range_comp]
@@ -2121,18 +2088,17 @@ private theorem range_linearCombination_eq_top (ℳ : Finset (Ideal A))
   rwa [sup_top_eq, Submodule.bot_smul, sup_bot_eq, eq_comm] at key
 
 omit [IsLocalRing C] [Algebra C A] in
-
 private theorem bijective_of_surjective_of_rankAtStalk_eq {r : ℕ}
     (hr : ∀ p, Module.rankAtStalk (R := A) B p = r)
     (Φ : (Fin r → A) →ₗ[A] B) (hΦ : Function.Surjective Φ) : Function.Bijective Φ := by
   refine ⟨?_, hΦ⟩
   rcases subsingleton_or_nontrivial A with hA | hA
-  · haveI : Subsingleton (Fin r → A) := inferInstance
+  · have : Subsingleton (Fin r → A) := inferInstance
     exact Function.injective_of_subsingleton _
   obtain ⟨σ, hσ⟩ := Module.projective_lifting_property Φ LinearMap.id hΦ
   let 𝓔 : L1.Envelope A B := ⟨r, Φ, σ, hσ⟩
-  haveI := L1.finite_ker 𝓔
-  haveI := L1.flat_ker 𝓔
+  have := L1.finite_ker 𝓔
+  have := L1.flat_ker 𝓔
   have hrk := Module.rankAtStalk_eq_of_equiv (L1.splitEquiv 𝓔)
   rw [Module.rankAtStalk_prod, Module.rankAtStalk_eq_finrank_of_free, Module.finrank_fin_fun] at hrk
   have h0 : Module.rankAtStalk (R := A) (LinearMap.ker Φ) = 0 := by
@@ -2155,31 +2121,27 @@ variable [Module.Finite A (Tgt t)] [Module.Projective A (Tgt t)]
   (r : ℕ) (hr : ∀ p, Module.rankAtStalk (R := A) B p = r)
 
 include hgen hequiv hinv hr in
-
 private theorem L5_exists_basis_of_isLocalRing [Infinite (IsLocalRing.ResidueField C)]
     [Algebra.IsIntegral C A] :
     ∃ x : Fin r → A, Function.Bijective fun a : Fin r → A => ∑ i,
       algebraMap A B (a i) * t (x i) := by
   classical
-
   have hfin := L4c_setOf_isMaximal_finite (t := t) hgen hequiv hinv r hr
   set ℳ : Finset (Ideal A) := hfin.toFinset with hℳdef
   have hℳmax : ∀ 𝔪 ∈ ℳ, 𝔪.IsMaximal := fun 𝔪 h => by simpa [hℳdef] using h
   have hall : ∀ 𝔪 : Ideal A, 𝔪.IsMaximal → 𝔪 ∈ ℳ := fun 𝔪 h => by simpa [hℳdef] using h
   have hℳ : ∀ 𝔪 ∈ ℳ, (IsLocalRing.maximalIdeal C).map (algebraMap C A) ≤ 𝔪 := by
     intro 𝔪 h𝔪
-    haveI := hℳmax 𝔪 h𝔪
+    have := hℳmax 𝔪 h𝔪
     rw [Ideal.map_le_iff_le_comap,
       show 𝔪.comap (algebraMap C A) = 𝔪.under C from rfl,
       IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := C) 𝔪)]
-
   obtain ⟨x, hx⟩ := exists_forall_linearIndependent (t := t) hgen hinv r hr ℳ hℳmax hℳ r le_rfl
   have hspan : ∀ 𝔪 ∈ ℳ, Submodule.span (A ⧸ 𝔪) (Set.range fun j => Tfib t 𝔪 hinv (x j)) = ⊤ := by
     intro 𝔪 h𝔪
-    haveI := hℳmax 𝔪 h𝔪
-    letI : Field (A ⧸ 𝔪) := Ideal.Quotient.field 𝔪
+    have := hℳmax 𝔪 h𝔪
+    let : Field (A ⧸ 𝔪) := Ideal.Quotient.field 𝔪
     exact (hx 𝔪 h𝔪).span_eq_top_of_card_eq_finrank' (by rw [Fintype.card_fin, finrank_Fib 𝔪 r hr])
-
   refine ⟨x, ?_⟩
   have hsurj : Function.Surjective (Fintype.linearCombination A (fun j => t (x j))) :=
     LinearMap.range_eq_top.mp (range_linearCombination_eq_top (t := t) hinv ℳ hall x hspan)
@@ -2314,7 +2276,7 @@ private theorem bijective_of_forall_exists_faithfullyFlat {M N : Type u} [AddCom
   change Function.Bijective (θ.baseChange (Localization.AtPrime P))
   rw [← Module.FaithfullyFlat.lTensor_bijective_iff_bijective (R := Localization.AtPrime P) (M :=
     C'),
-    ← LinearMap.baseChange_eq_ltensor, baseChange_baseChange_bijective_iff]
+    ← LinearMap.baseChange_eq_lTensor, baseChange_baseChange_bijective_iff]
   exact hbij
 
 private theorem flat_of_forall_exists_faithfullyFlat {M : Type u} [AddCommGroup M] [Module C M]
@@ -2363,7 +2325,6 @@ private theorem finite_projective_faithfullyFlat_bijective_of_local
       ∃ Q : Ideal A, Q.IsPrime ∧ Q.comap (algebraMap C A) = P) :
     Module.Finite C A ∧ Module.Projective C A ∧ Module.FaithfullyFlat C A ∧
       Function.Bijective (theta t hinv) := by
-
   have hflat : Module.Flat C A := flat_of_forall_exists_faithfullyFlat fun P _ => by
     obtain ⟨C', i1, i2, i3, i4, i5, hf, -, -⟩ := H P
     exact ⟨C', i1, i2, i3, i4, i5, hf⟩
@@ -2372,7 +2333,6 @@ private theorem finite_projective_faithfullyFlat_bijective_of_local
     exact bijective_of_forall_exists_faithfullyFlat _ fun P _ => by
       obtain ⟨C', i1, i2, i3, i4, i5, -, hb, -⟩ := H P
       exact ⟨C', i1, i2, i3, i4, i5, hb⟩
-
   have hff : Module.FaithfullyFlat C A := by
     refine ⟨fun m hm htop => ?_⟩
     obtain ⟨-, -, -, -, -, -, -, -, Q, hQ, hQm⟩ := H m
@@ -2381,16 +2341,15 @@ private theorem finite_projective_faithfullyFlat_bijective_of_local
       have hle : m.map (algebraMap C A) ≤ Q := by rw [Ideal.map_le_iff_le_comap, hQm]
       exact hle htop
     exact hQ.ne_top ((Ideal.eq_top_iff_one _).mpr this)
-
   let e : A ⊗[C] A ≃ₐ[A] B := AlgEquiv.ofBijective (theta t hinv) hbij
-  haveI : Module.Finite A (A ⊗[C] A) := Module.Finite.equiv e.toLinearEquiv.symm
+  have : Module.Finite A (A ⊗[C] A) := Module.Finite.equiv e.toLinearEquiv.symm
   have hfin : Module.Finite C A := Module.Finite.of_finite_tensorProduct_of_faithfullyFlat (T := A)
-  haveI : Module.FinitePresentation A B := Module.finitePresentation_of_projective A B
-  haveI : Algebra.FinitePresentation A (A ⊗[C] A) := Algebra.FinitePresentation.equiv e.symm
-  haveI : Algebra.FinitePresentation C A :=
+  have : Module.FinitePresentation A B := Module.finitePresentation_of_projective A B
+  have : Algebra.FinitePresentation A (A ⊗[C] A) := Algebra.FinitePresentation.equiv e.symm
+  have : Algebra.FinitePresentation C A :=
     Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat A
-  haveI := hfin
-  haveI : Module.FinitePresentation C A :=
+  have := hfin
+  have : Module.FinitePresentation C A :=
     Module.FinitePresentation.of_finite_of_finitePresentation C A
   exact ⟨hfin, Module.Flat.projective_of_finitePresentation, hff, hbij⟩
 
@@ -2419,7 +2378,6 @@ private theorem bijective_baseChange_theta_of_isPushout (C' : Type u) [CommRing 
       (CommRingCat.ofHom (t' t C' (t_comp_algebraMap hinv)))) :
     Function.Bijective ((thetaLin t hinv).baseChange C') := by
   set ht := t_comp_algebraMap hinv
-
   have h₂ := CommRingCat.isPushout_tensorProduct C' (C' ⊗[C] A) (C' ⊗[C] A)
   let ψ : (C' ⊗[C] A) ⊗[C'] (C' ⊗[C] A) ≃+* C' ⊗[C] B :=
     (h₂.isoIsPushout _ _ hpo).commRingCatIsoToRingEquiv
@@ -2435,7 +2393,6 @@ private theorem bijective_baseChange_theta_of_isPushout (C' : Type u) [CommRing 
       rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
     rw [this, map_mul, hψl, hψr, algebraMap_primed_tmul, t'_tmul,
       Algebra.TensorProduct.tmul_mul_tmul]
-
   let κ : (C' ⊗[C] A) ⊗[C'] (C' ⊗[C] A) ≃ₗ[C'] C' ⊗[C] (A ⊗[C] A) :=
     (TensorProduct.AlgebraTensorModule.cancelBaseChange C C' C' (C' ⊗[C] A) A).trans
       (TensorProduct.AlgebraTensorModule.assoc C C C' C' A A)
@@ -2443,23 +2400,17 @@ private theorem bijective_baseChange_theta_of_isPushout (C' : Type u) [CommRing 
       (c₂ * c₁) ⊗ₜ[C] (a₁ ⊗ₜ[C] a₂) := by
     intro c₁ c₂ a₁ a₂
     simp [κ, TensorProduct.smul_tmul']
-
   have key : ∀ z, ((thetaLin t hinv).baseChange C') (κ z) = ψ z := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => rw [LinearEquiv.map_zero, LinearMap.map_zero, RingEquiv.map_zero]
+    induction z using TensorProduct.inductionOn with
     | add x y hx hy => rw [LinearEquiv.map_add, LinearMap.map_add, RingEquiv.map_add, hx, hy]
     | tmul x y =>
-      induction x using TensorProduct.induction_on with
-      | zero => rw [TensorProduct.zero_tmul, LinearEquiv.map_zero, LinearMap.map_zero,
-        RingEquiv.map_zero]
+      induction x using TensorProduct.inductionOn with
       | add x x' hx hx' =>
         rw [TensorProduct.add_tmul, LinearEquiv.map_add, LinearMap.map_add, RingEquiv.map_add, hx,
           hx']
       | tmul c₁ a₁ =>
-        induction y using TensorProduct.induction_on with
-        | zero => rw [TensorProduct.tmul_zero, LinearEquiv.map_zero, LinearMap.map_zero,
-          RingEquiv.map_zero]
+        induction y using TensorProduct.inductionOn with
         | add y y' hy hy' =>
           rw [TensorProduct.tmul_add, LinearEquiv.map_add, LinearMap.map_add, RingEquiv.map_add, hy,
             hy']
@@ -2481,7 +2432,6 @@ variable [Module.Finite A B] [Module.Projective A B]
   (hinv : ∀ a : A, algebraMap A B a = t a ↔ a ∈ Set.range (algebraMap C A))
 
 include hgen hequiv hinj in
-
 private theorem local_world (C' : Type u) [CommRing C'] [Algebra C C'] [Module.Flat C C']
   [IsLocalRing C']
     [Infinite (IsLocalRing.ResidueField C')] :
@@ -2495,11 +2445,9 @@ private theorem local_world (C' : Type u) [CommRing C'] [Algebra C C'] [Module.F
   have hinv' : ∀ a' : C' ⊗[C] A, algebraMap (C' ⊗[C] A) (C' ⊗[C] B) a' =
       t' t C' (t_comp_algebraMap hinv) a' ↔ a' ∈ Set.range (algebraMap C' (C' ⊗[C] A)) :=
     L7_invariants t C' hinv
-
   obtain ⟨r, hr⟩ := exists_rankAtStalk_eq_of_isLocalRing (t := t' t C' (t_comp_algebraMap hinv))
     hgen' hequiv' hinj' hinv'
-
-  haveI : Algebra.IsIntegral C' (C' ⊗[C] A) := by
+  have : Algebra.IsIntegral C' (C' ⊗[C] A) := by
     refine L3_isIntegral (algebraMap (C' ⊗[C] A) (C' ⊗[C] B)) (t' t C' (t_comp_algebraMap hinv))
       hequiv' hinv' fun f => ?_
     refine ⟨charpoly (C' ⊗[C] A) (C' ⊗[C] B) r hr (t' t C' (t_comp_algebraMap hinv) f),
@@ -2507,7 +2455,6 @@ private theorem local_world (C' : Type u) [CommRing C'] [Algebra C C'] [Module.F
         hgen' hequiv' r hr f, ?_⟩
     rw [aeval_map_algebraMap]
     exact L1_aeval_self _ _ r hr _
-
   obtain ⟨x, hx⟩ := L5_exists_basis_of_isLocalRing (t := t' t C' (t_comp_algebraMap hinv))
     hinv' hgen' hequiv' r hr
   have hfree : Function.Bijective (vC (C := C') x) := by
@@ -2519,7 +2466,6 @@ private theorem local_world (C' : Type u) [CommRing C'] [Algebra C C'] [Module.F
   have hpo := isPushout_of_basis (t := t' t C' (t_comp_algebraMap hinv)) hequiv' hinj' hinv' x hx
   refine ⟨Module.Flat.of_linearEquiv (LinearEquiv.ofBijective (vC (C := C') x) hfree).symm,
     bijective_baseChange_theta_of_isPushout (t := t) C' hinv hpo, ?_⟩
-
   obtain ⟨Q', hQ'⟩ := L4a_comap_surjective (C := C') (A := C' ⊗[C] A) hinj'
     ⟨IsLocalRing.maximalIdeal C', inferInstance⟩
   refine ⟨Q'.asIdeal.comap (Algebra.TensorProduct.includeRight (R := C) (A := C') (B :=
@@ -2533,19 +2479,18 @@ private theorem local_world (C' : Type u) [CommRing C'] [Algebra C C'] [Module.F
   rw [h1]
 
 include hgen hequiv hinj in
-
 private theorem local_package (P : Ideal C) [P.IsMaximal] :
     ∃ (C' : Type u) (_ : CommRing C') (_ : Algebra C C')
       (_ : Algebra (Localization.AtPrime P) C') (_ : IsScalarTower C (Localization.AtPrime P) C')
       (_ : Module.FaithfullyFlat (Localization.AtPrime P) C'),
       Module.Flat C' (C' ⊗[C] A) ∧ Function.Bijective ((thetaLin t hinv).baseChange C') ∧
       ∃ Q : Ideal A, Q.IsPrime ∧ Q.comap (algebraMap C A) = P := by
-  haveI hffP : Module.FaithfullyFlat (Localization.AtPrime P) (L8.RX (Localization.AtPrime P)) :=
+  have hffP : Module.FaithfullyFlat (Localization.AtPrime P) (L8.RX (Localization.AtPrime P)) :=
     L8.faithfullyFlat _
-  haveI : Module.Flat C (Localization.AtPrime P) := IsLocalization.flat _ P.primeCompl
-  haveI : Module.Flat C (L8.RX (Localization.AtPrime P)) :=
+  have : Module.Flat C (Localization.AtPrime P) := IsLocalization.flat _ P.primeCompl
+  have : Module.Flat C (L8.RX (Localization.AtPrime P)) :=
     Module.Flat.trans C (Localization.AtPrime P) _
-  haveI : Infinite (IsLocalRing.ResidueField (L8.RX (Localization.AtPrime P))) :=
+  have : Infinite (IsLocalRing.ResidueField (L8.RX (Localization.AtPrime P))) :=
     L8.infinite_residueField _
   obtain ⟨hflat, hbij, Q, hQ, hQP⟩ :=
     local_world (t := t) hgen hequiv hinj hinv (L8.RX (Localization.AtPrime P))
@@ -2575,7 +2520,6 @@ open FiniteLocallyFreeQuotient.QuotFLF.Tgt FiniteLocallyFreeQuotient.QuotFLF.L1
     FiniteLocallyFreeQuotient.QuotFLF
 
 open QuotFLF in
-
 private theorem solution
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C] [Algebra C A]
     (s t : A →+* B)
@@ -2589,13 +2533,13 @@ private theorem solution
     Module.Finite C A ∧ Module.Projective C A ∧ Module.FaithfullyFlat C A ∧
       IsPushout (CommRingCat.ofHom (algebraMap C A)) (CommRingCat.ofHom (algebraMap C A))
         (CommRingCat.ofHom s) (CommRingCat.ofHom t) := by
-  letI : Algebra A B := s.toAlgebra
-  letI : Algebra C B := (s.comp (algebraMap C A)).toAlgebra
-  haveI : IsScalarTower C A B := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  haveI : Module.Finite A B := hs
-  haveI : Module.Projective A B := hs'
-  haveI : Module.Finite A (Tgt t) := ht
-  haveI : Module.Projective A (Tgt t) := ht'
+  let : Algebra A B := s.toAlgebra
+  let : Algebra C B := (s.comp (algebraMap C A)).toAlgebra
+  have : IsScalarTower C A B := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+  have : Module.Finite A B := hs
+  have : Module.Projective A B := hs'
+  have : Module.Finite A (Tgt t) := ht
+  have : Module.Projective A (Tgt t) := ht'
   have hinv₁ : ∀ a : A, algebraMap A B a = t a ↔ a ∈ Set.range (algebraMap C A) := hinv
   have hgen₁ : (algebraMap A B).range ⊔ t.range = ⊤ := hgen
   have hequiv₁ : ∀ (T : Type u) [CommRing T],

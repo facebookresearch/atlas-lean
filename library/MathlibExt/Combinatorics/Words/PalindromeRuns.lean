@@ -44,7 +44,7 @@ private abbrev separated (ps : List (α × ℕ)) := (ps.map Prod.fst).IsChain (�
 private theorem repeatedBlocks [DecidableEq α] (w : List α) :
     (runCode w).map block = w.splitBy (· == ·) := by
   rw [runCode, map_filterMap]
-  refine (filterMap_congr (g := some) ?_).trans filterMap_some
+  refine (filterMap_congr (g := some) rfl ?_).trans filterMap_some
   intro g hg
   have hc : g.IsChain (· = ·) := by simpa using isChain_of_mem_splitBy hg
   cases g with
@@ -107,7 +107,7 @@ theorem runCode_eq_iff [DecidableEq α] (w : List α) (ps : List (α × ℕ)) :
         exact isChain_replicate_of_rel p.2 (by simp)
       · exact (boundaries hp).mpr hs
     rw [runCode, flatMap_def, groups, filterMap_map]
-    refine (filterMap_congr (g := some) ?_).trans filterMap_some
+    refine (filterMap_congr (g := some) rfl ?_).trans filterMap_some
     rintro ⟨a, n⟩ h
     have hn := hp _ h
     cases n with

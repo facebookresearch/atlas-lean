@@ -31,7 +31,7 @@ example {M : Type} [TopologicalSpace M] (X : Set M) : IsAcyclicPair X X := fun k
   have : IsIso (TopPair.ofSubset (X := TopCat.of X) {x : X | (x : M) ∈ X}).map :=
     TopCat.isIso_of_bijective_of_isOpenMap _
       ⟨Subtype.val_injective, fun x => ⟨⟨x, x.2⟩, rfl⟩⟩
-      (IsOpen.isOpenMap_subtype_val (by simp; exact @isOpen_univ _ _))
+      (IsOpen.isOpenMap_subtype_val (by simp))
   exact (TopPair.HomologyTheoryData.IsExact.isZero_relative_of_isIso_map
     (singularHomologyIntData (ModuleCat.{0} ℝ) (ModuleCat.of ℝ ℝ)) k _).of_iso
     ((relativeSingularHomologyNatToIntIso (ModuleCat.{0} ℝ) (ModuleCat.of ℝ ℝ) k).app _).symm

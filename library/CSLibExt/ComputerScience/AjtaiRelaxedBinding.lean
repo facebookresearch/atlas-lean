@@ -138,7 +138,7 @@ private lemma centered_coeff {q : ℕ} (p : (ZMod q)[X]) (i : ℕ) :
   classical
   rw [coeff_sum]
   simp only [sum_def, coeff_monomial, Finsupp.single_apply]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   split_ifs with h
   · rfl
   · simp only [mem_support_iff, not_not] at h

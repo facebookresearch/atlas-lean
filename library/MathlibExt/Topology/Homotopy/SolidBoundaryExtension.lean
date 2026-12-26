@@ -110,7 +110,7 @@ public theorem no_retract : ¬ ∃ r : C(V,{z : V | ‖(z.2 : ℂ)‖ = 1}),
     ∀ z : {z : V | ‖(z.2 : ℂ)‖ = 1}, r z.val = z := by
   rw [← rim_range]; rintro ⟨r, hr⟩
   let e := rim_closedEmbedding.isEmbedding.toHomeomorph
-  let F := (e.symm : C(_, B)).comp r
+  let F := e.symm.toContinuousMap.comp r
   have left : F.comp rim = ContinuousMap.id B := by
     apply ContinuousMap.ext; intro z
     exact (congrArg e.symm (hr (e z))).trans (e.symm_apply_apply z)

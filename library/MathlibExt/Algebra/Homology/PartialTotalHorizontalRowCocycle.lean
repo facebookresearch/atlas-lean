@@ -363,7 +363,7 @@ theorem partialTotalHorizontalRowShift_f_comp_shiftIso (m n : ℕ) :
   simp only [CochainComplex.HomComplex.Cocycle.homOf_f,
     CochainComplex.HomComplex.Cocycle.rightShift_coe]
   rw [CochainComplex.HomComplex.Cochain.rightShift_v
-    (B.partialTotalHorizontalRowCocycle m).1
+    (B.partialTotalHorizontalRowCocycle m).val
     1 0 (zero_add 1)
     (ComplexShape.embeddingDownNat.f (n + 1))
     (ComplexShape.embeddingDownNat.f (n + 1))

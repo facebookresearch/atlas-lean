@@ -42,7 +42,7 @@ example (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) (X : γ → ι) (hX 
         2 * (∏ i, bundleValue v i (Y.val i)) ^ ((Fintype.card ι : ℝ)⁻¹) := by
   obtain ⟨Y, -, hefx, -, hbound, -⟩ := exists_isEFX_subset_nashWelfare v hv X hX
   refine ⟨Y, fun i j g hg => ?_, fun B => (hbound B).trans ?_⟩
-  · exact Subtype.mk_le_mk.1 ((partialEFXPredicate _ _).property.1 hefx i j g hg)
+  · exact NNReal.coe_le_coe.mpr ((partialEFXPredicate _ _).property.1 hefx i j g hg)
   · have hn : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
     refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (prod_nonneg fun i _ =>
       sum_nonneg fun g _ => hv i g) _)

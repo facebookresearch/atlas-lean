@@ -312,7 +312,7 @@ private theorem check_complete {n : ℕ} {E : List (ℕ × ℕ)} {H : SimpleGrap
   refine ⟨⟨?_, fun s hs => ?_⟩, fun s hs t ht => ?_⟩
   · obtain ⟨e, he⟩ := hne
     induction e using Sym2.ind with
-    | h a b => exact List.ne_nil_of_mem (starOf_mem_certificateOf hle he)
+    | mk a b => exact List.ne_nil_of_mem (starOf_mem_certificateOf hle he)
   · obtain ⟨z, w, hzw, rfl⟩ := mem_certificateOf hs
     obtain ⟨hc, hl, d₁₂, d₁₃, d₂₃⟩ := starOf_spec (hdeg3 z w hzw)
     have key : ∀ y, listsNbr (starOf H z) y = true →

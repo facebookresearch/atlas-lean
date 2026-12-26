@@ -135,11 +135,13 @@ theorem chartAtInfinity_base_mem_basicOpen_two_iff
 /-- The kernel of evaluation at the point at infinity is contained in every ideal containing
 `z` and `w`. -/
 theorem ker_evalAtInfinity_le {q : Ideal W.CoordinateRingAtInfinity} (hz : W.zAtInfinity ∈ q)
-    (hw : W.wAtInfinity ∈ q) : RingHom.ker W.evalAtInfinity ≤ q := by
+    (hw : W.wAtInfinity ∈ q) : RingHom.ker W.evalAtInfinity.toRingHom ≤ q := by
   intro b hb
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective b
-  rw [RingHom.mem_ker, evalAtInfinity_mk] at hb
-  have hsub := mem_span_range_X_of_constantCoeff_eq_zero hb
+  rw [RingHom.mem_ker] at hb
+  change W.evalAtInfinity (Ideal.Quotient.mk _ p) = 0 at hb
+  have hp := (W.evalAtInfinity_mk p).symm.trans hb
+  have hsub := mem_span_range_X_of_constantCoeff_eq_zero hp
   have := Ideal.mem_map_of_mem (Ideal.Quotient.mk (Ideal.span {W.polynomialAtInfinity})) hsub
   rw [Ideal.map_span, ← Set.range_comp] at this
   refine (Ideal.span_le.mpr ?_) this
@@ -158,11 +160,11 @@ theorem zAtInfinity_pow_three_mem_span :
 point at infinity `z = w = 0`. -/
 theorem eq_ker_evalAtInfinity {F : Type u} [Field F] (W : WeierstrassCurve F)
     {q : Ideal W.CoordinateRingAtInfinity} [q.IsPrime] (hw : W.wAtInfinity ∈ q) :
-    q = RingHom.ker W.evalAtInfinity := by
+    q = RingHom.ker W.evalAtInfinity.toRingHom := by
   have hz : W.zAtInfinity ∈ q := Ideal.IsPrime.mem_of_pow_mem ‹_› 3
     ((Ideal.span_singleton_le_iff_mem _).mpr hw W.zAtInfinity_pow_three_mem_span)
-  have hmax : (RingHom.ker W.evalAtInfinity).IsMaximal :=
-    RingHom.ker_isMaximal_of_surjective W.evalAtInfinity fun r =>
+  have hmax : (RingHom.ker W.evalAtInfinity.toRingHom).IsMaximal :=
+    RingHom.ker_isMaximal_of_surjective W.evalAtInfinity.toRingHom fun r =>
       ⟨algebraMap F _ r, W.evalAtInfinity.commutes r⟩
   exact (hmax.eq_of_le (Ideal.IsPrime.ne_top ‹_›) (W.ker_evalAtInfinity_le hz hw)).symm
 
@@ -170,7 +172,7 @@ theorem eq_ker_evalAtInfinity {F : Type u} [Field F] (W : WeierstrassCurve F)
 theorem specMap_evalAtInfinity_base_asIdeal {F : Type u} [Field F] (W : WeierstrassCurve F)
     (pt : Spec (CommRingCat.of F)) :
     ((Spec.map (CommRingCat.ofHom W.evalAtInfinity.toRingHom)).base pt).asIdeal =
-      RingHom.ker W.evalAtInfinity := by
+      RingHom.ker W.evalAtInfinity.toRingHom := by
   change Ideal.comap _ pt.asIdeal = _
   have := pt.isPrime
   rw [Ideal.eq_bot_of_prime pt.asIdeal]
@@ -193,7 +195,8 @@ theorem range_zeroSection_eq_compl_basicOpen {F : Type u} [Field F] (W : Weierst
   · rintro ⟨pt, rfl⟩
     rw [Set.mem_compl_iff, SetLike.mem_coe, zeroSection, Scheme.Hom.comp_base, TopCat.comp_app,
       chartAtInfinity_base_mem_basicOpen_two_iff, not_not, specMap_evalAtInfinity_base_asIdeal,
-      RingHom.mem_ker, evalAtInfinity_wAtInfinity]
+      RingHom.mem_ker]
+    exact W.evalAtInfinity_wAtInfinity
   · intro hx
     have hY := W.mem_basicOpen_one_of_notMem_basicOpen_two x hx
     rw [← opensRange_chartAtInfinity] at hY

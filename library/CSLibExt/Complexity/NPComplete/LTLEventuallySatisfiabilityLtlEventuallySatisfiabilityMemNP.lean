@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.List.Flatten
 
 /-!
 # LTL(F) SATISFIABILITY belongs to NP

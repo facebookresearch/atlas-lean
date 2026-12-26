@@ -100,10 +100,11 @@ public theorem identifiable_of_coordinate_independence_difference {r : ℕ}
   let J := MvPolynomial.vanishingIdeal ℝ (M₁ ∩ M₂)
   have h₁ : I₁ ≤ J := MvPolynomial.vanishingIdeal_anti_mono Set.inter_subset_left
   have h₂ : I₂ ≤ J := MvPolynomial.vanishingIdeal_anti_mono Set.inter_subset_right
-  let f := Ideal.quotientMapₐ J (AlgHom.id ℝ (MvPolynomial (Fin (r + 1)) ℝ))
-    (show I₂ ≤ J.comap (AlgHom.id ℝ _) from h₂)
-  let g := Ideal.quotientMapₐ J (AlgHom.id ℝ (MvPolynomial (Fin (r + 1)) ℝ))
-    (show I₁ ≤ J.comap (AlgHom.id ℝ _) from h₁)
+  let A := MvPolynomial (Fin (r + 1)) ℝ
+  have h₁' : I₁ ≤ J.comap (RingHom.id A) := h₁
+  have h₂' : I₂ ≤ J.comap (RingHom.id A) := h₂
+  let f : (A ⧸ I₂) →ₐ[ℝ] (A ⧸ J) := Ideal.quotientMapₐ J (AlgHom.id ℝ A) h₂'
+  let g : (A ⧸ I₁) →ₐ[ℝ] (A ⧸ J) := Ideal.quotientMapₐ J (AlgHom.id ℝ A) h₁'
   have hf : ¬ Function.Injective f := by
     intro hf
     apply h_dependent
@@ -111,7 +112,9 @@ public theorem identifiable_of_coordinate_independence_difference {r : ℕ}
       (fun i : S => Ideal.Quotient.mk I₂ (MvPolynomial.X (i : Fin (r + 1))))
       from h_independent).map' (f := f) hf
     apply AlgebraicIndependent.of_comp g
-    simpa [f, g, I₁, Function.comp_def] using hi
+    change AlgebraicIndependent ℝ
+      (fun i : S => Ideal.Quotient.mk J (MvPolynomial.X (i : Fin (r + 1)))) at hi ⊢
+    exact hi
   obtain ⟨x, hx, hx0⟩ : ∃ x, f x = 0 ∧ x ≠ 0 := by
     by_contra h
     apply hf
@@ -120,8 +123,9 @@ public theorem identifiable_of_coordinate_independence_difference {r : ℕ}
     by_contra hx0
     exact h ⟨x, hx, hx0⟩
   let : I₂.IsPrime := hM₂_irreducible
-  have hdrop := ringKrullDim_succ_le_of_surjective f.toRingHom
-    (Ideal.quotientMap_surjective (f := RingHom.id _) (H := h₂) Function.surjective_id)
+  have hsurj : Function.Surjective f :=
+    Ideal.quotientMap_surjective (f := RingHom.id A) (H := h₂') Function.surjective_id
+  have hdrop := ringKrullDim_succ_le_of_surjective f.toRingHom hsurj
     (mem_nonZeroDivisors_of_ne_zero hx0) hx
   change algebraicDimension (M₁ ∩ M₂) + 1 ≤ algebraicDimension M₂ at hdrop
   have hbound : algebraicDimension M₂ ≤ (r + 1 : ℕ) := by

@@ -14,6 +14,7 @@ public import Mathlib.FieldTheory.Galois.Basic
 import Mathlib.RingTheory.Trace.Basic
 import Mathlib.RingTheory.Jacobson.Radical
 import Mathlib.LinearAlgebra.TensorProduct.Basis
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Semisimplicity of the extension of scalars of a semisimple module

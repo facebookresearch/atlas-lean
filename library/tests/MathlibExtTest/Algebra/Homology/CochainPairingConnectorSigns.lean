@@ -110,7 +110,7 @@ private lemma middle_XIso (a : ℕ) (s : ℤ) {i j : ℕ} (h : i = j) :
 private def inclusion (a : ℕ) (s : ℤ) : constant ⟶ middle a s :=
   CochainComplex.ofHom (fun _ => inl) (by
     intro n
-    change inl ≫ (middle a s).d n (n + 1) = (0 : Z ⟶ Z) ≫ inl
+    change (0 : Z ⟶ Z) ≫ inl = inl ≫ (middle a s).d n (n + 1)
     rw [zero_comp, middle_d]
     by_cases hn : n = a
     · simp only [step, ite_eq_left hn, bridge, Preadditive.comp_zsmul,
@@ -120,7 +120,7 @@ private def inclusion (a : ℕ) (s : ℤ) : constant ⟶ middle a s :=
 private def projection (a : ℕ) (s : ℤ) : middle a s ⟶ constant :=
   CochainComplex.ofHom (fun _ => snd) (by
     intro n
-    change snd ≫ (0 : Z ⟶ Z) = (middle a s).d n (n + 1) ≫ snd
+    change (middle a s).d n (n + 1) ≫ snd = snd ≫ (0 : Z ⟶ Z)
     rw [comp_zero, middle_d]
     by_cases hn : n = a
     · simp only [step, ite_eq_left hn, bridge, Preadditive.zsmul_comp,

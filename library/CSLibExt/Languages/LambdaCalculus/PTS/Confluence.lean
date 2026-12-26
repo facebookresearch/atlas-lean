@@ -11,6 +11,7 @@ module
 public import CSLibExt.Languages.LambdaCalculus.PTS.Syntax
 import Cslib.Foundations.Relation.Confluence
 import Cslib.Foundations.Relation.Preserves
+import Cslib.Foundations.Relation.Termination
 
 /-!
 # Confluence of β-reduction on pseudo-terms of pure type systems

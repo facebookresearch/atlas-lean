@@ -22,6 +22,7 @@ import Mathlib.RingTheory.Polynomial.Eisenstein.Basic
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
 
 /-!
 # Simultaneous Frobenius patterns of four cubic radicals

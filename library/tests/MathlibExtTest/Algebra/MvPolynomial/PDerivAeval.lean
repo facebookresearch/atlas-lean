@@ -62,4 +62,6 @@ private theorem zero_gradient_does_not_imply_constant_in_char_two :
     rw [pderiv_pow, Nat.cast_ofNat, h, zero_mul, zero_mul]
   · intro h
     have he := congrArg (fun q : MvPolynomial (Fin 1) (ZMod 2) => q.coeff (Finsupp.single 0 2)) h
-    simp [coeff_X_pow, Finsupp.single_eq_zero] at he
+    have hm : (Finsupp.single (0 : Fin 1) 2 : Fin 1 →₀ ℕ) ≠ 0 := by
+      simp [Finsupp.single_eq_zero]
+    simp only [coeff_X_pow, coeff_C, if_neg hm, ite_true, one_ne_zero] at he

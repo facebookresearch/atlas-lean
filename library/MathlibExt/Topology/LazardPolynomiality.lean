@@ -460,6 +460,9 @@ private theorem exists_nonzero_zmod_hom (A : Type*) [AddCommGroup A] [Module.Fin
     intro h
     have heq := DFunLike.congr_fun h (f.symm (Finsupp.single i 1, 0))
     simp [f'] at heq
+    change (((Finsupp.single i (1 : ℤ)) i : ℤ) : ZMod 2) = 0 at heq
+    rw [Finsupp.single_eq_same, Int.cast_one] at heq
+    exact one_ne_zero heq
   · have hn' : IsEmpty (Fin n) := ⟨fun i => hn (Nat.zero_lt_of_lt i.isLt)⟩
     have he : ∃ i, 0 < e i := by
       by_contra! h

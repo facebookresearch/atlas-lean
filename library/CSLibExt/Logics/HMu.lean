@@ -12,6 +12,7 @@ public import CSLibExt.Logics.KripkeStructure
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Set.BooleanAlgebra
 
 @[expose] public section
 

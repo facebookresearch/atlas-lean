@@ -170,7 +170,7 @@ private theorem descartes0 : IsDescartesFactor Ω (p 0) := by
       · subst hd1
         simp [Polynomial.coeff_X_one, Polynomial.coeff_C_of_ne_zero one_ne_zero]
       · have hd0 : d ≠ 0 := by omega
-        simp [Polynomial.coeff_X, Ne.symm hd1, Polynomial.coeff_C_of_ne_zero hd0]
+        simp [Polynomial.coeff_X, hd1, Polynomial.coeff_C_of_ne_zero hd0]
   · exact ⟨a, ha, const_neg_at_a⟩
 
 /-- The first factor has no uniformly negative root. -/

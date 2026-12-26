@@ -99,6 +99,7 @@ private theorem run_walk (stop : Bits → Bool) (emit : Bits → Bits) (c : Bits
   | cons p ps ih =>
     have hn : (frames (p :: ps)).isEmpty = false := by cases p <;> simp [frames, delimit]
     rw [walk]
+    dsimp only
     split
     · rename_i h
       have hf : step stop emit (delimit (delimit c ++ frames (p :: ps)) ++ acc) =
@@ -315,6 +316,7 @@ private theorem Val.prefixLen (hl : Val R l) {p : Γ → α → List α → Prop
     | @cons b a bs as hb ht ih =>
       have e := eg _ _ (suffixRep h hb ht)
       rw [walk]
+      dsimp only
       split
       · rename_i hpa
         rw [h₁ z a as (e.mp hpa)]; rfl

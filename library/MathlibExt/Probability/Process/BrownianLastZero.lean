@@ -36,7 +36,7 @@ private noncomputable abbrev G := gaussianReal 0 1
 private lemma scaled_gaussian (v : ℝ≥0) : G.map (fun x ↦ √(v : ℝ) * x) = gaussianReal 0 v := by
   rw [gaussianReal_map_const_mul, mul_zero, mul_one]
   congr 1
-  exact Subtype.ext (Real.sq_sqrt v.2)
+  exact Nonneg.ext (Real.sq_sqrt v.property)
 
 -- The two boundary lines of the wedge have zero Gaussian mass.
 private lemma ae_off_lines (c s : ℝ) (hs : s ≠ 0) :
@@ -296,7 +296,8 @@ public theorem IsBrownianReal.hasLaw_lastZero_div (hB : IsBrownianReal B P)
     (hm : ∀ r, Measurable (B r)) (hc : ∀ ω, Continuous fun r ↦ B r ω) {t : ℝ≥0} (ht : 0 < t) :
     HasLaw (fun ω ↦ (lastZeroBefore B t ω : ℝ) / t) arcsineMeasure P := by
   let g (ω : Ω) : ℝ := (lastZeroBefore B t ω : ℝ) / t
-  have hg : Measurable g := (measurable_subtype_coe.comp (measurable_lastZero hm hc t)).div_const _
+  have hg : Measurable g :=
+    (measurable_coe_nnreal_real.comp (measurable_lastZero hm hc t)).div_const _
   have : IsProbabilityMeasure P := (hB.hasLaw_eval t).isProbabilityMeasure
   have : IsProbabilityMeasure (P.map g) :=
     (Measure.isProbabilityMeasure_map_iff hg.aemeasurable).2 inferInstance

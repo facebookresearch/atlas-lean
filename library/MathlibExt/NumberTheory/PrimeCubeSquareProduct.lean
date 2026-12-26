@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Group.Int.Defs
 public import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Data.Nat.Factorization.PrimePow
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination

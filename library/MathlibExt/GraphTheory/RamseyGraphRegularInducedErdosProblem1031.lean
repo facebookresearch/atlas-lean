@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # Regular induced subgraphs of Ramsey graphs (Erdős Problem 1031)
@@ -329,7 +330,7 @@ public theorem ramseyGraphLargeRegularInduced_holds : ramseyGraphLargeRegularInd
     have : (2 : ℝ) ^ (64 * m) ≤ n := by
       calc (2 : ℝ) ^ (64 * m) ≤ Real.exp 1 ^ (64 * m) :=
             pow_le_pow_left₀ (by norm_num) (by linarith [Real.add_one_le_exp (1 : ℝ)]) _
-        _ = Real.exp ((64 * m : ℕ) * 1) := (Real.exp_nat_mul 1 _).symm
+        _ = Real.exp ((64 * m : ℕ) * 1) := (Real.exp_natCast_mul _ 1).symm
         _ ≤ Real.exp L := Real.exp_le_exp.mpr (by push_cast; linarith)
         _ = n := Real.exp_log hnpos
     exact_mod_cast this

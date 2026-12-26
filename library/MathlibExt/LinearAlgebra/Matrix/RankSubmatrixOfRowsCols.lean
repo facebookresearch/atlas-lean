@@ -53,7 +53,7 @@ theorem rank_submatrix_eq_of_rank_submatrix_rows_cols {F : Type*} [Field F] {m n
       exact ⟨ci j, rfl⟩
     have hrange_eq : LinearMap.range (A.submatrix id ci).mulVecLin =
         LinearMap.range A.mulVecLin :=
-      eq_of_le_of_finrank_eq hle (by rw [← Matrix.rank, ← Matrix.rank, hcols, hrank])
+      eq_of_le_of_finrank_eq hle (by simp only [Matrix.finrank_range_mulVecLin, hcols, hrank])
     have hrange_ri_ci : LinearMap.range (A.submatrix ri ci).mulVecLin =
         LinearMap.range (A.submatrix ri id).mulVecLin := by
       ext x
@@ -77,6 +77,7 @@ theorem rank_submatrix_eq_of_rank_submatrix_rows_cols {F : Type*} [Field F] {m n
         have := congr_fun hv (ri i)
         simp only [Matrix.mulVecLin_apply] at this
         rw [this, ← sub_ri_id, hw]
-    rw [Matrix.rank, hrange_ri_ci, ← Matrix.rank, hrows]
+    rw [← Matrix.finrank_range_mulVecLin (A.submatrix ri ci), hrange_ri_ci,
+      Matrix.finrank_range_mulVecLin, hrows]
 
 end Matrix

@@ -28,6 +28,7 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
 public import MathlibExt.NumberTheory.NumberField.AdelicBox
+import Mathlib.LinearAlgebra.Countable
 
 /-!
 # The Haar character of ideles with trivial finite part

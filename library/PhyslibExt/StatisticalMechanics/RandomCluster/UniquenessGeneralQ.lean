@@ -823,7 +823,7 @@ lemma fkgq_density_translate_order (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Sit
       ∧ wiredEdgeDensity d q (Sym2.map (fun x => x + a) (edgeIncl d N eb)) p
         ≤ wiredEdgeDensity d q (edgeIncl d N eb) p := by
   induction eb with
-  | h u v =>
+  | mk u v =>
     set C := Finset.univ.sup (fun i => (a i).natAbs)
     have hua : (u : Site d) + a ∈ box d (N + C + 1) :=
       box_mono d (Nat.le_succ _) (fkgq_transBox_subset_box_add N a
@@ -864,8 +864,9 @@ lemma fkgq_density_translate_order (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Sit
       have hedge : ocd_innerEdge (flc_incl hsub) eS
           = innerEdgeLE d (Nat.le_add_right (N + C + 1) k) ebA := by
         apply Sym2.map.injective (Subtype.val_injective (p := fun y => y ∈ box d n))
-        simp only [eS, em, innerEdgeLE, ocd_innerEdge, Sym2.map_map, Sym2.map_mk, ebA, n, m]
-        congr
+        change s((u : Site d) + a, (v : Site d) + a) =
+          s((u : Site d) + a, (v : Site d) + a)
+        rfl
       rw [← hedge]
       exact htrans.symm.trans_le hdom
     have hwiredSeq : ∀ k, 1 ≤ N + k →
@@ -900,8 +901,9 @@ lemma fkgq_density_translate_order (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Sit
       have hedge : ocd_innerEdge (flc_incl hsub) eS
           = innerEdgeLE d (Nat.le_add_right (N + C + 1) k) ebA := by
         apply Sym2.map.injective (Subtype.val_injective (p := fun y => y ∈ box d n))
-        simp only [eS, em, innerEdgeLE, ocd_innerEdge, Sym2.map_map, Sym2.map_mk, ebA, n, m]
-        congr
+        change s((u : Site d) + a, (v : Site d) + a) =
+          s((u : Site d) + a, (v : Site d) + a)
+        rfl
       rw [← hedge]
       exact hdom.trans_eq htrans
     constructor
@@ -920,7 +922,7 @@ lemma fkgq_density_translation_inv (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Sit
         = wiredEdgeDensity d q (Sym2.map (fun x => x + a) (edgeIncl d N eb)) p := by
   obtain ⟨hf, hw⟩ := fkgq_density_translate_order N eb a hp hp1 hq
   induction eb with
-  | h u v =>
+  | mk u v =>
     set C := Finset.univ.sup (fun i => (a i).natAbs)
     have hua : (u : Site d) + a ∈ box d (N + C + 1) :=
       box_mono d (Nat.le_succ _) (fkgq_transBox_subset_box_add N a
@@ -942,9 +944,7 @@ lemma fkgq_density_translation_inv (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Sit
       simp only [Sym2.map_map]
       change Sym2.map ((fun x => x + -a) ∘ fun x => x + a) (edgeIncl d N (s(u, v)))
         = Sym2.map id (edgeIncl d N (s(u, v)))
-      apply Sym2.map_congr
-      intro x _
-      simp
+      exact Sym2.map_congr rfl fun x _ => by simp
     rw [hback] at hfback hwback
     rw [hA] at hfback hwback
     exact ⟨le_antisymm hf hfback, le_antisymm hwback hw⟩
@@ -953,7 +953,7 @@ lemma fkgq_free_density_boxSym_lattice (S : BoxSym d) (e : Sym2 (Site d))
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     freeEdgeDensity d q (Sym2.map S.τ e) p = freeEdgeDensity d q e p := by
   induction e with
-  | h x y =>
+  | mk x y =>
     let N := max (Finset.univ.sup (fun i => (x i).natAbs))
       (Finset.univ.sup (fun i => (y i).natAbs))
     have hxN : x ∈ box d N := fun i =>
@@ -969,7 +969,7 @@ lemma fkgq_wired_density_boxSym_lattice (S : BoxSym d) (e : Sym2 (Site d))
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     wiredEdgeDensity d q (Sym2.map S.τ e) p = wiredEdgeDensity d q e p := by
   induction e with
-  | h x y =>
+  | mk x y =>
     let N := max (Finset.univ.sup (fun i => (x i).natAbs))
       (Finset.univ.sup (fun i => (y i).natAbs))
     have hxN : x ∈ box d N := fun i =>
@@ -986,7 +986,7 @@ lemma fkgq_density_translation_inv_lattice (e : Sym2 (Site d)) (a : Site d)
     freeEdgeDensity d q e p = freeEdgeDensity d q (Sym2.map (fun x => x + a) e) p ∧
       wiredEdgeDensity d q e p = wiredEdgeDensity d q (Sym2.map (fun x => x + a) e) p := by
   induction e with
-  | h x y =>
+  | mk x y =>
     let N := max (Finset.univ.sup (fun i => (x i).natAbs))
       (Finset.univ.sup (fun i => (y i).natAbs))
     have hxN : x ∈ box d N := fun i =>
@@ -1094,7 +1094,7 @@ lemma fkgq_free_box_edge_const (hd : 0 < d) (m : ℕ) (eb : Sym2 (boxVerts d m))
       = freeEdgeDensity d q (rot_refUnitEdge d hd) p := by
   rw [SimpleGraph.mem_edgeFinset] at heb
   induction eb with
-  | h u v =>
+  | mk u v =>
     rw [SimpleGraph.mem_edgeSet, boxGraph, SimpleGraph.comap_adj] at heb
     exact fkgq_free_edge_const hd (u : Site d) (v : Site d) heb hp hp1 hq
 
@@ -1105,7 +1105,7 @@ lemma fkgq_wired_box_edge_const (hd : 0 < d) (m : ℕ) (eb : Sym2 (boxVerts d m)
       = wiredEdgeDensity d q (rot_refUnitEdge d hd) p := by
   rw [SimpleGraph.mem_edgeFinset] at heb
   induction eb with
-  | h u v =>
+  | mk u v =>
     rw [SimpleGraph.mem_edgeSet, boxGraph, SimpleGraph.comap_adj] at heb
     exact fkgq_wired_edge_const hd (u : Site d) (v : Site d) heb hp hp1 hq
 
@@ -1445,14 +1445,14 @@ lemma fkgq_genuineFreeCollapse (hd : 1 ≤ d) (N : ℕ)
         (innerEdgeLE d (Nat.sub_le n (Nat.sqrt n)) eb) := by
       by_cases hn : 1 ≤ n
       · induction eb with
-        | h u v =>
+        | mk u v =>
           rw [SimpleGraph.mem_edgeSet] at heb
           exact fkgq_free_bulk_lower N e q hq t n hn u v heb
       · exfalso
         have hn0 : n = 0 := by omega
         subst n
         induction eb with
-        | h u v =>
+        | mk u v =>
           rw [SimpleGraph.mem_edgeSet] at heb
           have huv : (u : Site d) = (v : Site d) := by
             funext i
@@ -1523,14 +1523,14 @@ lemma fkgq_genuineWiredCollapse (hd : 1 ≤ d) (N : ℕ)
         (innerEdgeLE d hmn eb) ≤ L + δ n := by
       by_cases hn : 2 ≤ n
       · induction eb with
-        | h u v =>
+        | mk u v =>
           rw [SimpleGraph.mem_edgeSet] at heb
           exact fkgq_wired_bulk_upper N e q hq t n hn u v heb
       · exfalso
         have hzero : n - Nat.sqrt n - 1 = 0 := by
           interval_cases n <;> simp [Nat.sqrt]
         induction eb with
-        | h u v =>
+        | mk u v =>
           rw [SimpleGraph.mem_edgeSet] at heb
           have huv : (u : Site d) = (v : Site d) := by
             funext i

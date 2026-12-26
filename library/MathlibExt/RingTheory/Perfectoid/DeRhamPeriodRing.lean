@@ -480,8 +480,8 @@ theorem fontaineThetaBDeRhamPlus_surjective : Function.Surjective (fontaineTheta
 
 /-- The kernel of `θ : B_dR^+ → ℂ_[p]` is `(ξ)`. -/
 theorem ker_fontaineThetaBDeRhamPlus :
-    RingHom.ker (fontaineThetaBDeRhamPlus p) = span {algebraMap 𝔸 𝔹⁺ (xi p)} := by
-  have h : RingHom.ker (fontaineThetaBDeRhamPlus p) =
+    RingHom.ker (fontaineThetaBDeRhamPlus p).toRingHom = span {algebraMap 𝔸 𝔹⁺ (xi p)} := by
+  have h : RingHom.ker (fontaineThetaBDeRhamPlus p).toRingHom =
       RingHom.ker (AdicCompletion.evalOneₐ 𝕀).toRingHom := by
     ext x
     exact (_root_.map_eq_zero_iff (localizationAwayEquiv p) (AlgEquiv.injective _)).trans
@@ -492,7 +492,7 @@ theorem ker_fontaineThetaBDeRhamPlus :
 
 /-- The kernel of `θ : B_dR^+ → ℂ_[p]` is the maximal ideal of `B_dR^+`. -/
 theorem ker_fontaineThetaBDeRhamPlus_eq_maximalIdeal :
-    RingHom.ker (fontaineThetaBDeRhamPlus p) = IsLocalRing.maximalIdeal 𝔹⁺ := by
+    RingHom.ker (fontaineThetaBDeRhamPlus p).toRingHom = IsLocalRing.maximalIdeal 𝔹⁺ := by
   rw [ker_fontaineThetaBDeRhamPlus, maximalIdeal_bDeRhamPlus]
 
 /-- An element of `B_dR^+` whose image under `θ` is nonzero is a unit. -/

@@ -73,7 +73,7 @@ def tensorProductRealAlgEquiv :
   exact (Algebra.TensorProduct.finiteGaloisTensorProductEquiv ℝ ℂ).trans
     ((AlgEquiv.piCongrLeft' ℂ (fun _ : ℂ ≃ₐ[ℝ] ℂ => ℂ)
       realTensorAutomorphismIndex.symm).trans
-      (AlgEquiv.ofRingEquiv (f := RingEquiv.piFinTwo (fun _ : Fin 2 => ℂ)) (by
+      (AlgEquiv.ofCommutes (RingEquiv.piFinTwo (fun _ : Fin 2 => ℂ)) (by
         intro z
         rfl)))
 

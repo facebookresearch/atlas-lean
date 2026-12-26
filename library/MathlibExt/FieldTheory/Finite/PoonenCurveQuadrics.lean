@@ -210,7 +210,7 @@ computation behind this claim to the reader. -/
 theorem jacobian_minor_quadricsOdd_ne_zero (hK : ringChar K ≠ 2) {c : K} (hc : c ≠ 0) (a : K)
     {x₁ y₁ y₂ : K} (hy : y₁ * y₂ ≠ 0) :
     (Matrix.of fun i j : Fin 2 => eval ![x₁, y₁, y₂]
-      (pderiv (![1, 2] j) (bind₁ ![X 0, X 1, X 2, 1] (quadricsOdd c a i)))).det ≠ 0 := by
+      (pderiv (![1, 2] j) (aeval ![X 0, X 1, X 2, 1] (quadricsOdd c a i)))).det ≠ 0 := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   rw [Matrix.det_fin_two]
   convert_to 4 * c ^ 2 * (y₁ * y₂) ≠ 0 using 2
@@ -239,7 +239,7 @@ smooth. The source leaves the Jacobian computation behind this claim to the read
 theorem jacobian_minor_quadricsEven_ne_zero (hK : ringChar K = 2) (c a : K) {x₁ x₂ y₁ : K}
     (hy : y₁ * (a + y₁) ≠ 0) :
     (Matrix.of fun i j : Fin 2 => eval ![x₁, x₂, y₁]
-      (pderiv (![0, 1] j) (bind₁ ![X 0, X 1, X 2, 1] (quadricsEven c a i)))).det ≠ 0 := by
+      (pderiv (![0, 1] j) (aeval ![X 0, X 1, X 2, 1] (quadricsEven c a i)))).det ≠ 0 := by
   have h2 := two_eq_zero hK
   rw [Matrix.det_fin_two]
   convert_to y₁ * (a + y₁) ≠ 0 using 2

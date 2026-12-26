@@ -11,6 +11,7 @@ module
 import MathlibExt.Combinatorics.Enumerative.PermutationFixedPointIdentities
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 open MathlibExt.Combinatorics.Enumerative.PermutationFixedPointIdentitiesWanted
 

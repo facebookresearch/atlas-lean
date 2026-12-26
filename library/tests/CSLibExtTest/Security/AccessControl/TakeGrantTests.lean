@@ -10,7 +10,7 @@ module
 
 import CSLibExt.Security.AccessControl.TakeGrant
 import Cslib.Foundations.Semantics.LTS.Relation
-import Mathlib.Data.Fintype.Basic
+import Mathlib.Data.Fintype.Fin
 
 /-! # Regression tests for the de jure take–grant rules -/
 

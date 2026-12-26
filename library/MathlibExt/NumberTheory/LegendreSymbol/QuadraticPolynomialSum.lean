@@ -12,6 +12,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 /-!
 # Quadratic-polynomial character sums

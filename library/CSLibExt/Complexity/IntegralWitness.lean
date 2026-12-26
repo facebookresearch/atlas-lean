@@ -18,6 +18,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.Order.Ring.Abs
 
 /-! # Short integral witnesses from collisions of rounded partial solutions
 

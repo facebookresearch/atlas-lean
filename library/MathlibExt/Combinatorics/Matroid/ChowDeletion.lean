@@ -329,7 +329,7 @@ private theorem deletionPullbackAux_alpha [M.Finite] {j : α} (hj : j ∈ M.E \ 
 /-- For a finite matroid $M$ and any element $i$, the pullback on polynomials
 `deletionPullbackAux M i` kills the Chow ideal of `M ＼ {i}`. -/
 theorem chowIdeal_deleteElem_le_ker [M.Finite] :
-    chowIdeal (M ＼ {i}) ≤ RingHom.ker (deletionPullbackAux M i) := by
+    chowIdeal (M ＼ {i}) ≤ RingHom.ker (deletionPullbackAux M i).toRingHom := by
   refine sup_le (Ideal.span_le.2 ?_) (Ideal.span_le.2 ?_)
   · rintro p ⟨F, G, hFG, hGF, rfl⟩
     have hF := notMem_of_properFlat_deleteElem i F
@@ -343,11 +343,15 @@ theorem chowIdeal_deleteElem_le_ker [M.Finite] :
     have e2 : insert i F.1 \ {i} = F.1 := insert_sdiff_self_of_notMem hF
     have e3 : G.1 \ {i} = G.1 := sdiff_singleton_eq_self hG
     have e4 : insert i G.1 \ {i} = G.1 := insert_sdiff_self_of_notMem hG
-    simp only [SetLike.mem_coe, RingHom.mem_ker, map_mul, deletionPullbackAux_X, add_mul,
-      mul_add, key _ _ e1 e3, key _ _ e1 e4, key _ _ e2 e3, key _ _ e2 e4, add_zero]
+    rw [SetLike.mem_coe, RingHom.mem_ker]
+    change deletionPullbackAux M i (X F * X G) = 0
+    simp only [map_mul, deletionPullbackAux_X, add_mul, mul_add, key _ _ e1 e3, key _ _ e1 e4,
+      key _ _ e2 e3, key _ _ e2 e4, add_zero]
   · rintro p ⟨j, hj, k, hk, -, rfl⟩
-    rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, sub_eq_zero, deletionPullbackAux_alpha i hj,
-      deletionPullbackAux_alpha i hk, alphaClass_eq M hj.1 hk.1]
+    rw [SetLike.mem_coe, RingHom.mem_ker]
+    change deletionPullbackAux M i (_ - _) = 0
+    rw [map_sub, sub_eq_zero, deletionPullbackAux_alpha i hj, deletionPullbackAux_alpha i hk,
+      alphaClass_eq M hj.1 hk.1]
 
 variable (M) in
 /-- **The deletion pullback** $\theta_i$ (`deletionPullback M i`). For a finite matroid $M$ and

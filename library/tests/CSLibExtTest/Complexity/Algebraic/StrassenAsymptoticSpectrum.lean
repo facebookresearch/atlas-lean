@@ -44,7 +44,7 @@ example : (strassenAsymptoticSpectrum ℚ).asymptoticRank (diagonalTensor ℚ 0)
       change (tensorPower T n).leftDim * 0 = 0
       exact Nat.mul_zero _
     exact Fin.elim0 (Fin.cast hdim i)
-  apply Subtype.ext
+  apply Nonneg.ext
   apply tendsto_nhds_unique ((strassenAsymptoticSpectrum ℚ).asymptoticRank_spec T)
   apply (tendsto_const_nhds (x := (0 : ℝ))).congr
   intro n

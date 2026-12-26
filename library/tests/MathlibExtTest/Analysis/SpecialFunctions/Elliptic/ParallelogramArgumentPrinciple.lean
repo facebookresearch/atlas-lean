@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.SpecialFunctions.Elliptic.ParallelogramArgumentPrinciple
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Tests for the argument principle for a parallelogram

@@ -731,10 +731,10 @@ private theorem mem_finitePart_iff_forall_primePow_mem
   · intro h v hv
     have hv' := h v
     rwa [IsDedekindDomain.HeightOneSpectrum.maxPowDividing_eq_pow_multiset_count
-      v hI] at hv'
+      v (m.finitePart : Ideal (𝓞 K))] at hv'
   · intro h v
     rw [IsDedekindDomain.HeightOneSpectrum.maxPowDividing_eq_pow_multiset_count
-      v hI]
+      v (m.finitePart : Ideal (𝓞 K))]
     by_cases hv : finiteSupported m v
     · exact h v hv
     · have hcount : (UniqueFactorizationMonoid.normalizedFactors

@@ -69,9 +69,10 @@ omit hp in
 omit hp in
 theorem isWeightedHomogeneous_rename_wittPolynomial {idx : Type*} (c : idx → ℕ) (i : idx)
     (n : ℕ) :
-    IsWeightedHomogeneous (weight p c) (rename (Prod.mk i) (wittPolynomial p ℤ n))
+    IsWeightedHomogeneous (weight p c)
+      (rename (Prod.mk i) (∑ j ∈ Finset.range (n + 1), C ((p : ℤ) ^ j) * X j ^ p ^ (n - j)))
       (c i * p ^ n) := by
-  rw [wittPolynomial_eq_sum_C_mul_X_pow, map_sum]
+  rw [map_sum]
   refine IsWeightedHomogeneous.sum _ _ _ fun j hj => ?_
   rw [map_mul, rename_C, map_pow, map_pow, rename_X]
   have hj' : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
@@ -86,12 +87,12 @@ theorem isWeightedHomogeneous_rename_wittPolynomial {idx : Type*} (c : idx → �
 theorem isWeightedHomogeneous_wittStructureInt {idx : Type*} (c : idx → ℕ)
     (Φ : MvPolynomial idx ℤ) (k : ℕ)
     (hΦ : ∀ n, IsWeightedHomogeneous (weight p c)
-      (bind₁ (fun i => rename (Prod.mk i) (wittPolynomial p ℤ n)) Φ) (k * p ^ n)) (n : ℕ) :
+      (aeval (fun i => rename (Prod.mk i) (wittPolynomial p ℤ n)) Φ) (k * p ^ n)) (n : ℕ) :
     IsWeightedHomogeneous (weight p c) (wittStructureInt p Φ n) (k * p ^ n) := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     have key := wittStructureInt_prop p Φ n
-    rw [← aeval_eq_bind₁, aeval_wittPolynomial, Finset.sum_range_succ, Nat.sub_self, pow_zero,
+    rw [aeval_wittPolynomial, Finset.sum_range_succ, Nat.sub_self, pow_zero,
       pow_one] at key
     have hsum : IsWeightedHomogeneous (weight p c)
         (∑ i ∈ Finset.range n, (p : MvPolynomial (idx × ℕ) ℤ) ^ i *
@@ -109,7 +110,7 @@ theorem isWeightedHomogeneous_wittStructureInt {idx : Type*} (c : idx → ℕ)
     have hcoeff : ((p : MvPolynomial (idx × ℕ) ℤ) ^ n * wittStructureInt p Φ n).coeff d = 0 := by
       have := congrArg (fun q => q.coeff d) key
       rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply] at this
-      have hR : (bind₁ (fun i => rename (Prod.mk i) (wittPolynomial p ℤ n)) Φ).coeff d = 0 :=
+      have hR : (aeval (fun i => rename (Prod.mk i) (wittPolynomial p ℤ n)) Φ).coeff d = 0 :=
         (hΦ n).coeff_eq_zero d hne
       have hS : (∑ i ∈ Finset.range n, (p : MvPolynomial (idx × ℕ) ℤ) ^ i *
           wittStructureInt p Φ i ^ p ^ (n - i)).coeff d = 0 := hsum.coeff_eq_zero d hne
@@ -126,10 +127,10 @@ theorem isWeightedHomogeneous_wittAdd (n : ℕ) :
     IsWeightedHomogeneous (weight p fun _ : Fin 2 => 1) (WittVector.wittAdd p n) (p ^ n) := by
   have h := isWeightedHomogeneous_wittStructureInt p (fun _ : Fin 2 => 1) (X 0 + X 1) 1
     (fun m => by
-      rw [map_add, bind₁_X_right, bind₁_X_right, one_mul]
+      rw [map_add, aeval_X, aeval_X, one_mul]
       have h0 := isWeightedHomogeneous_rename_wittPolynomial p (fun _ : Fin 2 => 1) 0 m
       have h1 := isWeightedHomogeneous_rename_wittPolynomial p (fun _ : Fin 2 => 1) 1 m
-      rw [one_mul] at h0 h1
+      rw [← wittPolynomial_eq_sum_C_mul_X_pow, one_mul] at h0 h1
       exact h0.add h1) n
   rwa [one_mul] at h
 
@@ -137,10 +138,11 @@ theorem isWeightedHomogeneous_wittMul (n : ℕ) :
     IsWeightedHomogeneous (weight p ![0, 1]) (WittVector.wittMul p n) (p ^ n) := by
   have h := isWeightedHomogeneous_wittStructureInt p ![0, 1] (X 0 * X 1) 1
     (fun m => by
-      rw [map_mul, bind₁_X_right, bind₁_X_right, one_mul]
+      rw [map_mul, aeval_X, aeval_X, one_mul]
       have h0 := isWeightedHomogeneous_rename_wittPolynomial p ![0, 1] 0 m
       have h1 := isWeightedHomogeneous_rename_wittPolynomial p ![0, 1] 1 m
-      simp only [Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one, one_mul] at h0 h1
+      simp only [← wittPolynomial_eq_sum_C_mul_X_pow, Matrix.cons_val_zero, zero_mul,
+        Matrix.cons_val_one, one_mul] at h0 h1
       have := h0.mul h1
       rwa [zero_add] at this) n
   rwa [one_mul] at h
@@ -612,7 +614,7 @@ theorem isEndo_frobFam [CharP R p] : IsEndo p (frobFam p R) := by
   have hexp : MvPolynomial.aeval (fun im : Fin 2 × ℕ => (MvPolynomial.X im ^ p :
       MvPolynomial (Fin 2 × ℕ) ℤ)) (WittVector.wittAdd p n) =
       MvPolynomial.expand p (WittVector.wittAdd p n) := by
-    rw [MvPolynomial.expand, ← MvPolynomial.aeval_eq_bind₁]
+    rw [MvPolynomial.expand]
   rw [hexp, MvPolynomial.map_expand, expand_map_wittAdd, MvPolynomial.coe_pow]
   rfl
 

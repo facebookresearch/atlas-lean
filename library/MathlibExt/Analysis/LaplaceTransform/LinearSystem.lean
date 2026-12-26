@@ -559,7 +559,7 @@ theorem hasLaplace_stateResponse (A : Matrix n n ℂ) (B : Matrix n m ℂ) (x₀
   rw [hVL.2, hEL.2] at hconv
   have hhom : HasLaplace (fun t ↦ F t *ᵥ x₀) s (R *ᵥ x₀) :=
     hasLaplace_map ((mulVecBilinear (n := n) (m := n)).flip x₀) hFL
-  have hconv' : HasLaplace (posConvolution V E (L.bilinearRestrictScalars ℝ)) s
+  have hconv' : HasLaplace (posConvolution V E (L.bilinearRestrictScalars ℝ ℝ)) s
       (R *ᵥ (B *ᵥ laplace u s)) := hconv
   refine ⟨huL, ?_⟩
   rw [Matrix.mulVec_add]
@@ -567,16 +567,17 @@ theorem hasLaplace_stateResponse (A : Matrix n n ℂ) (B : Matrix n m ℂ) (x₀
   rw [hhom.2, hconv'.2] at hadd
   apply hasLaplace_congr_Ioi hadd
   intro t ht
-  have hct : posConvolution V E (L.bilinearRestrictScalars ℝ) volume t =
+  have hct : posConvolution V E (L.bilinearRestrictScalars ℝ ℝ) volume t =
       ∫ τ in 0..t, F (t - τ) *ᵥ (B *ᵥ u τ) := by
-    rw [posConvolution, indicator_of_mem ht]
+    delta posConvolution
+    rw [indicator_of_mem ht]
     simp only [intervalIntegral.integral_of_le ht.le]
     apply setIntegral_congr_fun measurableSet_Ioc
     intro τ hτ
     change E (t - τ) *ᵥ (B *ᵥ U τ) = _
     rw [show E (t - τ) = F (t - τ) from indicator_of_mem (sub_nonneg.mpr hτ.2) _,
       show U τ = u τ from indicator_of_mem hτ.1.le _]
-  change F t *ᵥ x₀ + posConvolution V E (L.bilinearRestrictScalars ℝ) volume t = _
+  change F t *ᵥ x₀ + posConvolution V E (L.bilinearRestrictScalars ℝ ℝ) volume t = _
   exact congrArg (fun w ↦ F t *ᵥ x₀ + w) hct
 
 omit [DecidableEq n] in

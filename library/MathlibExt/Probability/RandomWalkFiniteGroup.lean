@@ -213,7 +213,7 @@ theorem randomTransposition_conj (n : ℕ) [NeZero n] (σ h : Equiv.Perm (Fin n)
     · intro e; simpa using congrArg (h⁻¹ * ·) e
     · rintro rfl; simp
   have h2 : (h * σ * h⁻¹).IsSwap ↔ σ.IsSwap := by
-    rw [← Equiv.Perm.card_support_eq_two, ← Equiv.Perm.card_support_eq_two,
+    rw [← Equiv.Perm.card_supportFinset_eq_two, ← Equiv.Perm.card_supportFinset_eq_two,
       Equiv.Perm.card_support_conj]
   simp only [randomTransposition, h1, h2]
 
@@ -284,8 +284,8 @@ theorem fourier_randomTransposition {n : ℕ} [NeZero n] {V : Type*} [AddCommGro
       ((1 : ℂ) / n + ((n : ℂ) - 1) / n * (ρ.character τ / Module.finrank ℂ V)) • 1 := by
   classical
   have hn : 2 ≤ n := by
-    have h2 := Equiv.Perm.card_support_eq_two.mpr hτ
-    have := Finset.card_le_univ τ.support
+    have h2 := Equiv.Perm.card_supportFinset_eq_two.mpr hτ
+    have := Finset.card_le_univ τ.supportFinset
     simp only [Fintype.card_fin] at this
     omega
   rw [fourier_eq_smul_one_of_isClassFunction ρ _ (fun g h => by
@@ -390,7 +390,7 @@ theorem sum_randomTransposition (n : ℕ) [NeZero n] :
 theorem randomTransposition_inv (n : ℕ) [NeZero n] (σ : Equiv.Perm (Fin n)) :
     randomTransposition n σ⁻¹ = randomTransposition n σ := by
   have h2 : σ⁻¹.IsSwap ↔ σ.IsSwap := by
-    rw [← Equiv.Perm.card_support_eq_two, ← Equiv.Perm.card_support_eq_two,
+    rw [← Equiv.Perm.card_supportFinset_eq_two, ← Equiv.Perm.card_supportFinset_eq_two,
       Equiv.Perm.support_inv]
   unfold randomTransposition
   simp only [inv_eq_one]
@@ -486,8 +486,8 @@ theorem four_mul_tvDist_randomTransposition_sq_le {n : ℕ} [NeZero n] {ι : Typ
           (((1 : ℂ) / n + ((n : ℂ) - 1) / n *
             ((V i).character τ / Module.finrank ℂ (V i))) ^ (2 * k)).re := by
   have hn : 1 ≤ n := by
-    have h2 := Equiv.Perm.card_support_eq_two.mpr hτ
-    have := Finset.card_le_univ τ.support
+    have h2 := Equiv.Perm.card_supportFinset_eq_two.mpr hτ
+    have := Finset.card_le_univ τ.supportFinset
     simp only [Fintype.card_fin] at this
     omega
   refine (upper_bound_lemma V hinj hsurj _ (sum_randomTransposition_convPow k)).trans (le_of_eq ?_)

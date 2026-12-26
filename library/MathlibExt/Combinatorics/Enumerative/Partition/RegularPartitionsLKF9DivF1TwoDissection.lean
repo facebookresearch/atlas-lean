@@ -329,7 +329,7 @@ public theorem f9_div_f1_two_dissection :
   let c (n : ℕ) : ℂ := A.coeff n - B.coeff n
   apply PowerSeries.ext
   intro n
-  have hc := UpperHalfPlane.qExpansion_coeff_unique (0 : C(ℍ, ℂ)) one_pos han
+  have hc := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : C(ℍ, ℂ))) one_pos han
     (c := c) (fun τ ↦ by
       have he := analytic_dissection (Periodic.qParam_ne_zero _)
         (Periodic.norm_qParam_lt_one one_pos τ.im_pos)

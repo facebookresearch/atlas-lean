@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Limits
-import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Colimits
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Limits
+public import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Colimits
 
 /-!
 # Complete and cocomplete marked carriers at the original size bounds
@@ -19,6 +21,8 @@ In particular, the marked category has all small limits and colimits at
 its own value universe. This does not assert local presentability or a
 marked model structure.
 -/
+
+@[expose] public section
 
 universe u v w
 open CategoryTheory CategoryTheory.Limits

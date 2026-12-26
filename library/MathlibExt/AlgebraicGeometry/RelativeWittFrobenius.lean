@@ -106,10 +106,11 @@ def frobeniusTest : R ⟶ R :=
       commutes' := residue_scalar_fixed p C R })
 
 /-- The actual residue-degree Frobenius algebra equivalence. -/
-def frobeniusAlgebraEquiv : R.obj ≃ₐ[Residue p E] R.obj where
-  __ := RingEquiv.ofBijective (iteratedFrobenius p (Residue p E) R C.residueDegree)
-    (iteratedFrobenius_bijective p (Residue p E) R C.residueDegree)
-  commutes' := residue_scalar_fixed p C R
+def frobeniusAlgebraEquiv : R.obj ≃ₐ[Residue p E] R.obj :=
+  AlgEquiv.ofCommutes
+    (RingEquiv.ofBijective (iteratedFrobenius p (Residue p E) R C.residueDegree)
+      (iteratedFrobenius_bijective p (Residue p E) R C.residueDegree))
+    (residue_scalar_fixed p C R)
 
 /-- Its genuine isomorphism of the original perfect residue test. -/
 def frobeniusTestIso : R ≅ R :=

@@ -91,6 +91,87 @@ theorem partialTotalSpectralSequenceFirstPage_d_eq (m q : ℕ) :
     Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id]
 
 set_option backward.isDefEq.respectTransparency false in
+private theorem partialTotalE₁SuccessorConeComparison (m q : ℕ) :
+    let X := B.partialTotalSpectralObject
+    let S := B.partialTotalStepCochainShortComplex (m + 1)
+    let n : ℤ := (core).deg (m + 1, q)
+    let hi := partialTotalE₁MiddleIndex m q
+    let idx := CategoryTheory.Abelian.SpectralObject.firstPageIndexArrowIso
+      core (m + 1, q) ((core).i₂ (m, q)) ((core).i₂ (m + 1, q)) hi rfl
+    let idxC := CategoryTheory.Abelian.SpectralObject.firstPageMappedIndexArrowIso
+      B.partialTotalCochainFiltration core (m + 1, q)
+        ((core).i₂ (m, q)) ((core).i₂ (m + 1, q)) hi rfl
+    let eC := idxC ≪≫ B.partialTotalE₁CochainStepIso (m + 1) q
+    let E := HomotopyCategory.spectralObjectMappingCone C
+    let F := HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0
+    let A := E.mapHomologicalFunctor F
+    let ν := HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n
+    let h₁ := (X.H n).mapIso idx ≪≫ B.partialTotalSpectralObjectHStepIso (m + 1) q
+    (A.H n).map eC.hom ≫ ν.hom.app (CochainComplex.mappingCone S.f) = h₁.hom := by
+  intro X S n hi idx idxC eC E F A ν h₁
+  let g := B.partialTotalCochainFiltration.map
+    (homOfLE ((core).le₁₂' (m + 1, q) hi rfl))
+  let oldf := B.partialTotalCochainFiltration.map
+    (homOfLE ((core).le₁₂ (m + 1, q)))
+  let α : CochainComplex.mappingCone g ⟶ CochainComplex.mappingCone oldf :=
+    (HomotopyCategory.composableArrowsFunctor C).map idxC.hom
+  let α₀ : CochainComplex.mappingCone g ⟶ CochainComplex.mappingCone oldf :=
+    (HomotopyCategory.composableArrowsFunctor C).map
+      ((B.partialTotalCochainFiltration.mapComposableArrows 1).map idx.hom)
+  let β : CochainComplex.mappingCone oldf ⟶ CochainComplex.mappingCone S.f :=
+    (HomotopyCategory.composableArrowsFunctor C).map
+      (B.partialTotalE₁CochainStepIso (m + 1) q).hom
+  let φ : CochainComplex.mappingCone g ⟶ CochainComplex.mappingCone S.f :=
+    (HomotopyCategory.composableArrowsFunctor C).map eC.hom
+  have hidx : α = α₀ := by
+    dsimp only [α, α₀, idxC,
+      CategoryTheory.Abelian.SpectralObject.firstPageMappedIndexArrowIso]
+    simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Functor.map_comp,
+      CochainComplex.mappingCone.mapComposableArrowsObjMk₁Iso_hom,
+      CochainComplex.mappingCone.mapComposableArrowsObjMk₁Iso_inv,
+      Category.id_comp, Category.comp_id]
+    rfl
+  have ht₀ : (X.H n).map idx.hom ≫ ν.hom.app (CochainComplex.mappingCone oldf) =
+      ν.hom.app (CochainComplex.mappingCone g) ≫
+        HomologicalComplex.homologyMap α₀ n :=
+    (B.partialTotalSpectralObjectHNatIso n).hom.naturality idx.hom
+  have ht : (X.H n).map idx.hom ≫ ν.hom.app (CochainComplex.mappingCone oldf) =
+      ν.hom.app (CochainComplex.mappingCone g) ≫
+        HomologicalComplex.homologyMap α n :=
+    ht₀.trans (congrArg
+      (fun z => ν.hom.app (CochainComplex.mappingCone g) ≫ z)
+      (congrArg (fun f => HomologicalComplex.homologyMap f n) hidx.symm))
+  have hφ : φ = α ≫ β :=
+    (HomotopyCategory.composableArrowsFunctor C).map_comp idxC.hom
+      (B.partialTotalE₁CochainStepIso (m + 1) q).hom
+  have hφH : HomologicalComplex.homologyMap φ n =
+      HomologicalComplex.homologyMap α n ≫ HomologicalComplex.homologyMap β n :=
+    (congrArg (fun f => HomologicalComplex.homologyMap f n) hφ).trans
+      (HomologicalComplex.homologyMap_comp α β n)
+  have hν : (A.H n).map eC.hom ≫ ν.hom.app (CochainComplex.mappingCone S.f) =
+      ν.hom.app (CochainComplex.mappingCone g) ≫
+        HomologicalComplex.homologyMap φ n := ν.hom.naturality φ
+  have hv : h₁.hom = (X.H n).map idx.hom ≫
+      ν.hom.app (CochainComplex.mappingCone oldf) ≫
+        HomologicalComplex.homologyMap β n := rfl
+  calc
+    (A.H n).map eC.hom ≫ ν.hom.app (CochainComplex.mappingCone S.f) =
+        ν.hom.app (CochainComplex.mappingCone g) ≫
+          HomologicalComplex.homologyMap φ n := hν
+    _ = ν.hom.app (CochainComplex.mappingCone g) ≫
+        (HomologicalComplex.homologyMap α n ≫ HomologicalComplex.homologyMap β n) :=
+      congrArg (fun z => ν.hom.app (CochainComplex.mappingCone g) ≫ z) hφH
+    _ = (ν.hom.app (CochainComplex.mappingCone g) ≫
+        HomologicalComplex.homologyMap α n) ≫ HomologicalComplex.homologyMap β n :=
+      (Category.assoc _ _ _).symm
+    _ = ((X.H n).map idx.hom ≫ ν.hom.app (CochainComplex.mappingCone oldf)) ≫
+        HomologicalComplex.homologyMap β n :=
+      congrArg (fun z => z ≫ HomologicalComplex.homologyMap β n) ht.symm
+    _ = (X.H n).map idx.hom ≫ ν.hom.app (CochainComplex.mappingCone oldf) ≫
+        HomologicalComplex.homologyMap β n := Category.assoc _ _ _
+    _ = h₁.hom := hv.symm
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The first-page row differential equals the successor connecting morphism
 followed by the preceding-row quotient, in signed-row homology coordinates,
 for every natural bidegree. -/
@@ -162,66 +243,7 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
     · change (eC.app 1).hom ≫ 𝟙 _ = eC.hom.app 1
       simp only [Category.comp_id, Iso.app_hom]
   have h₁C : (A.H n).map eC.hom ≫ ν.hom.app (CochainComplex.mappingCone S.f) =
-      h₁.hom := by
-    let oldf := B.partialTotalCochainFiltration.map
-      (homOfLE ((core).le₁₂ (m + 1, q)))
-    let α : CochainComplex.mappingCone g ⟶ CochainComplex.mappingCone oldf :=
-      (HomotopyCategory.composableArrowsFunctor C).map idxC.hom
-    let α₀ : CochainComplex.mappingCone g ⟶ CochainComplex.mappingCone oldf :=
-      (HomotopyCategory.composableArrowsFunctor C).map
-        ((B.partialTotalCochainFiltration.mapComposableArrows 1).map idx.hom)
-    let β : CochainComplex.mappingCone oldf ⟶ CochainComplex.mappingCone S.f :=
-      (HomotopyCategory.composableArrowsFunctor C).map
-        (B.partialTotalE₁CochainStepIso (m + 1) q).hom
-    let φ : CochainComplex.mappingCone g ⟶ CochainComplex.mappingCone S.f :=
-      (HomotopyCategory.composableArrowsFunctor C).map eC.hom
-    have hidx : α = α₀ := by
-      dsimp only [α, α₀, idxC,
-        CategoryTheory.Abelian.SpectralObject.firstPageMappedIndexArrowIso]
-      simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Functor.map_comp,
-        CochainComplex.mappingCone.mapComposableArrowsObjMk₁Iso_hom,
-        CochainComplex.mappingCone.mapComposableArrowsObjMk₁Iso_inv,
-        Category.id_comp, Category.comp_id]
-      rfl
-    have ht₀ : (X.H n).map idx.hom ≫ ν.hom.app (CochainComplex.mappingCone oldf) =
-        ν.hom.app (CochainComplex.mappingCone g) ≫
-          HomologicalComplex.homologyMap α₀ n :=
-      (B.partialTotalSpectralObjectHNatIso n).hom.naturality idx.hom
-    have ht : (X.H n).map idx.hom ≫ ν.hom.app (CochainComplex.mappingCone oldf) =
-        ν.hom.app (CochainComplex.mappingCone g) ≫
-          HomologicalComplex.homologyMap α n :=
-      ht₀.trans (congrArg
-        (fun z => ν.hom.app (CochainComplex.mappingCone g) ≫ z)
-        (congrArg (fun f => HomologicalComplex.homologyMap f n) hidx.symm))
-    have hφ : φ = α ≫ β :=
-      (HomotopyCategory.composableArrowsFunctor C).map_comp idxC.hom
-        (B.partialTotalE₁CochainStepIso (m + 1) q).hom
-    have hφH : HomologicalComplex.homologyMap φ n =
-        HomologicalComplex.homologyMap α n ≫ HomologicalComplex.homologyMap β n :=
-      (congrArg (fun f => HomologicalComplex.homologyMap f n) hφ).trans
-        (HomologicalComplex.homologyMap_comp α β n)
-    have hν : (A.H n).map eC.hom ≫ ν.hom.app (CochainComplex.mappingCone S.f) =
-        ν.hom.app (CochainComplex.mappingCone g) ≫
-          HomologicalComplex.homologyMap φ n := ν.hom.naturality φ
-    have hv : h₁.hom = (X.H n).map idx.hom ≫
-        ν.hom.app (CochainComplex.mappingCone oldf) ≫
-          HomologicalComplex.homologyMap β n := rfl
-    calc
-      (A.H n).map eC.hom ≫ ν.hom.app (CochainComplex.mappingCone S.f) =
-          ν.hom.app (CochainComplex.mappingCone g) ≫
-            HomologicalComplex.homologyMap φ n := hν
-      _ = ν.hom.app (CochainComplex.mappingCone g) ≫
-          (HomologicalComplex.homologyMap α n ≫ HomologicalComplex.homologyMap β n) :=
-        congrArg (fun z => ν.hom.app (CochainComplex.mappingCone g) ≫ z) hφH
-      _ = (ν.hom.app (CochainComplex.mappingCone g) ≫
-          HomologicalComplex.homologyMap α n) ≫ HomologicalComplex.homologyMap β n :=
-        (Category.assoc _ _ _).symm
-      _ = ((X.H n).map idx.hom ≫ ν.hom.app (CochainComplex.mappingCone oldf)) ≫
-          HomologicalComplex.homologyMap β n :=
-        congrArg (fun z => z ≫ HomologicalComplex.homologyMap β n) ht.symm
-      _ = (X.H n).map idx.hom ≫ ν.hom.app (CochainComplex.mappingCone oldf) ≫
-          HomologicalComplex.homologyMap β n := Category.assoc _ _ _
-      _ = h₁.hom := hv.symm
+      h₁.hom := B.partialTotalE₁SuccessorConeComparison m q
   have h₁nat : (A.H n).map e₁.hom ≫ v₁.hom =
       h₁.hom ≫ HomologicalComplex.homologyMap γ.inv n := by
     let u := CochainComplex.mappingCone.middleIsoArrow S T a

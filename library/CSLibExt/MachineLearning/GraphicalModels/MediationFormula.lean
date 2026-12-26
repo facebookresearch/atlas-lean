@@ -2440,7 +2440,7 @@ private theorem med_aux_duple_weights (x y p : Bool × Bool) (hs : (0:ℝ) ≤ 1
     (StdSimplex.duple x y (s := (1/2:ℝ)) (t := 1/2) hs ht h).weights p
       = (if x = p then (1/2:ℝ) else 0) + (if y = p then 1/2 else 0) := by
   show (((Finsupp.single x (1/2:ℝ) + Finsupp.single y (1/2:ℝ))) p : ℝ) = _
-  rw [Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply]
+  simp only [Finsupp.add_apply, Finsupp.single_apply, eq_comm (a := p)]
 
 private theorem med_aux_join_duple (x y : StdSimplex ℝ (Bool × Bool)) (p : Bool × Bool)
     (hs : (0:ℝ) ≤ 1 / 2) (ht : (0:ℝ) ≤ 1 / 2) (h : (1/2:ℝ) + 1 / 2 = 1) :

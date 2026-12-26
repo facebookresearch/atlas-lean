@@ -39,9 +39,16 @@ private theorem zero_tensor_stalk (G : TopCat.Sheaf (ModuleCat ℚ) (TopCat.of B
     (x : TopCat.of Bool) :
     IsZero (((ordinaryTensor ℚ (TopCat.of Bool)).obj (zeroSkyscraper, G)).presheaf.stalk x) := by
   let H := skyscraperPresheafFunctor (C := ModuleCat ℚ) (X := TopCat.of Bool) false
+  let _ : H.IsRightAdjoint :=
+    (skyscraperPresheafStalkAdjunction (C := ModuleCat ℚ) (X := TopCat.of Bool) false).isRightAdjoint
+  let _ : H.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isRightAdjoint H
   have hLeft : IsZero (H.obj (0 : ModuleCat ℚ)) := H.map_isZero (isZero_zero _)
   apply (ordinaryTensor_stalk_isZero_iff ℚ (TopCat.of Bool) zeroSkyscraper G x).2
-  apply (TopCat.Presheaf.stalkFunctor (ModuleCat ℚ) x).map_isZero
+  let F := TopCat.Presheaf.stalkFunctor (ModuleCat ℚ) x
+  let _ : F.IsLeftAdjoint :=
+    (skyscraperPresheafStalkAdjunction (C := ModuleCat ℚ) x).isLeftAdjoint
+  let _ : F.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint F
+  apply F.map_isZero
   apply Functor.isZero
   intro U
   change IsZero ((H.obj (0 : ModuleCat ℚ)).obj U ⊗ G.presheaf.obj U)

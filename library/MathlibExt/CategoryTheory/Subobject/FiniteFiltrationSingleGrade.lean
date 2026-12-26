@@ -169,7 +169,7 @@ theorem finiteFiltrationSingleGradeIso_naturality
       a₀ ≫ Subobject.ofLE (G (n + 1)) (G n) (hG (by omega)))
     (ha : a₁ ≫ (G n).arrow = (F n).arrow ≫ f) :
     cokernel.map (Subobject.ofLE (F (n + 1)) (F n) (hF (by omega)))
-        (Subobject.ofLE (G (n + 1)) (G n) (hG (by omega))) a₀ a₁ hw ≫
+        (Subobject.ofLE (G (n + 1)) (G n) (hG (by omega))) a₀ a₁ hw.symm ≫
           (finiteFiltrationSingleGradeIso G hG N hG₀ hGN n hzG).hom =
       (finiteFiltrationSingleGradeIso F hF N hF₀ hFN n hzF).hom ≫ f := by
   apply (cancel_epi (cokernel.π (Subobject.ofLE (F (n + 1)) (F n) (hF (by omega))))).1

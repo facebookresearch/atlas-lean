@@ -234,10 +234,10 @@ private theorem split3 (μ : ℕ →₀ ℕ) (k : ℕ) :
   ext i
   simp only [Finsupp.add_apply, Finsupp.filter_apply, Finsupp.single_apply]
   rcases lt_trichotomy k i with h | rfl | h
-  · rw [ite_eq_left h, ite_eq_right h.ne, ite_eq_right (by omega)]
+  · rw [ite_eq_left h, ite_eq_right h.ne', ite_eq_right (by omega)]
     simp
   · simp
-  · rw [ite_eq_right (by omega), ite_eq_right h.ne', ite_eq_left h]
+  · rw [ite_eq_right (by omega), ite_eq_right h.ne, ite_eq_left h]
     simp
 
 private theorem eval_theta (L : List ℕ) (H : ℕ → ℕ) (n : ℕ) :
@@ -369,7 +369,7 @@ private theorem single_mem {L : List ℕ} (he : L.getD 0 0 ≠ 0) (n : ℕ) :
           · rw [htop] at h1 ⊢
             simp only [Finsupp.single_eq_same] at h1 ⊢
             omega
-          · rw [Finsupp.single_apply, ite_eq_right hlt.ne'] at h1 ⊢
+          · rw [Finsupp.single_apply, ite_eq_right hlt.ne] at h1 ⊢
             omega
         · rw [Finsupp.single_apply, ite_eq_right (by omega), theta_ge L (by omega)]
       · rfl
@@ -389,7 +389,7 @@ private theorem single_mem {L : List ℕ} (he : L.getD 0 0 ≠ 0) (n : ℕ) :
         · rw [htop] at h1 ⊢
           simp only [Finsupp.single_eq_same] at h1 ⊢
           omega
-        · rw [Finsupp.single_apply, ite_eq_right hlt.ne'] at h1 ⊢
+        · rw [Finsupp.single_apply, ite_eq_right hlt.ne] at h1 ⊢
           omega
       · rw [Finsupp.single_apply, ite_eq_right (by omega), theta_ge L (by omega)]
     rw [← heq]
@@ -424,10 +424,10 @@ private theorem tiling {L : List ℕ} (he : L.getD 0 0 ≠ 0) {H : ℕ → ℕ} 
         ext i
         simp only [Finsupp.add_apply, Finsupp.filter_apply, Finsupp.single_apply]
         rcases lt_trichotomy (n - (d + 1)) i with h | h | h
-        · rw [ite_eq_left h.le, ite_eq_left h, ite_eq_right h.ne, add_zero]
+        · rw [ite_eq_left h.le, ite_eq_left h, ite_eq_right h.ne', add_zero]
         · subst h
           simp
-        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right h.ne']
+        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right h.ne]
           simp
       have hfil : (periodicTheta L n).filter (n - d ≤ ·) =
           (periodicTheta L n).filter (n - (d + 1) < ·) := by
@@ -467,7 +467,7 @@ private theorem tiling {L : List ℕ} (he : L.getD 0 0 ≠ 0) {H : ℕ → ℕ} 
             split_ifs <;> omega
         refine ⟨_, add_block he hblock hν hνs, fun i hi => ?_, ?_⟩
         · rw [Finsupp.add_apply, Finsupp.add_apply, hνs i (by omega), Finsupp.single_apply,
-            ite_eq_right (show ¬ (n - (d + 1) = i) by omega), Finsupp.filter_apply,
+            ite_eq_right (show ¬ (i = n - (d + 1)) by omega), Finsupp.filter_apply,
             theta_ge L hi]
           simp
         · rw [eval_add, eval_add, eval_single, ← hU, hνe, ← hh0]

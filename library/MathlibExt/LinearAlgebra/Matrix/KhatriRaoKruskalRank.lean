@@ -69,7 +69,8 @@ private lemma isolate {α E : Type*} [AddCommGroup E] [Module K E] [DecidableEq 
   have h := F.leftInverse_apply_of_inj
     (LinearMap.ker_eq_bot.mpr hv.finsuppLinearCombination_injective) (Finsupp.single k 1)
   have he := congrArg (fun g : α →₀ K ↦ g j) h
-  simpa [L, F, Finsupp.linearCombination_single, Finsupp.single_apply, eq_comm] using he
+  change (F.leftInverse (v k)) j = _
+  simpa [F, Finsupp.linearCombination_single, Finsupp.single_apply, eq_comm] using he
 
 private lemma double_eval {α : Type*} [Fintype α] (u : α → I → K) (v : α → J → K) (c : α → K)
     (h : ∀ i j, ∑ k, c k * (u k i * v k j) = 0) (L : (I → K) →ₗ[K] K) (M : (J → K) →ₗ[K] K) :

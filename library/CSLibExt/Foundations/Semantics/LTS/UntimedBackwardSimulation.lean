@@ -11,6 +11,7 @@ module
 public import CSLibExt.Foundations.Semantics.LTS.UntimedAutomaton
 public import Cslib.Foundations.Semantics.LTS.OmegaExecution
 import Mathlib.Order.KonigLemma
+import Mathlib.Data.List.ReduceOption
 
 /-!
 # Backward simulations of untimed automata

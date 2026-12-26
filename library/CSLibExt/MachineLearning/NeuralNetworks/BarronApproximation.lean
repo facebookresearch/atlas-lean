@@ -252,7 +252,7 @@ theorem barron_direct_approximation {d : ℕ} (f : (Fin d → ℝ) → ℝ)
   -- Square integrability of each neuron output on the cube.
   have hmem : ∀ x ∈ unitCube d, MemLp (fun θ => reluNeuron θ x) 2 ρ := by
     intro x hx
-    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
+    rw [memLp_iff_lintegral_rpow_eNorm_lt_top (p := 2) two_ne_zero
       ENNReal.ofNat_ne_top (measurable_reluNeuron x).aestronglyMeasurable]
     simpa [ENNReal.rpow_two] using (lintegral_enorm_reluNeuron_sq_le hx ρ).trans_lt hM2top.lt_top
   -- The function represented by `ρ`, measurable in `x`.

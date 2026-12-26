@@ -275,12 +275,12 @@ private theorem upper_k_one {n : ℕ} (S : Finset ℕ) (hS : Odd n → 2 ∈ S) 
     (bernoulli 1 * (n.choose 1 : ℚ)).den ∣ ∏ p ∈ S, p := by
   rw [bernoulli_one, Nat.choose_one_right]
   rcases Nat.even_or_odd n with ⟨a, rfl⟩ | hodd
-  · rw [Nat.cast_add, show (-1 / 2 : ℚ) * ((a : ℚ) + a) = -(a : ℚ) by ring]
+  · rw [Nat.cast_add, show (-(2 : ℚ)⁻¹) * ((a : ℚ) + a) = -(a : ℚ) by ring]
     simp
-  · have hd : ((-1 / 2 : ℚ)).den = 2 := by norm_num
-    have h := Rat.mul_den_dvd (-1 / 2 : ℚ) (n : ℚ)
+  · have hd : (-(2 : ℚ)⁻¹).den = 2 := by norm_num
+    have h := Rat.mul_den_dvd (-(2 : ℚ)⁻¹) (n : ℚ)
     rw [hd, Rat.den_natCast, mul_one] at h
-    exact h.trans (Finset.dvd_prod_of_mem _ (hS hodd))
+    exact h.trans (Finset.dvd_prod_of_mem (fun p : ℕ => p) (hS hodd))
 
 -- For positive even `k`, von Staudt–Clausen bounds the coefficient denominator by the
 -- product of the primes that survive multiplication by `n.choose k`.
@@ -573,7 +573,7 @@ private theorem exists_dvd_coeff_bernoulli_den {n p : ℕ} (hprime : p.Prime)
     · by_cases hk1_eq : k = 1
       · subst hk1_eq
         rw [bernoulli_one]
-        have hd : ((-1 / 2 : ℚ)).den = 2 := by norm_num
+        have hd : (-(2 : ℚ)⁻¹).den = 2 := by norm_num
         rw [hd]
       · have heven_k : Even k := by
           have hsk1 : (Nat.digits 2 k).sum = 1 := by omega

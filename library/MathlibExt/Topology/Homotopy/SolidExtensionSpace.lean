@@ -151,8 +151,8 @@ private lemma pin {X : Type*} [TopologicalSpace X] (x : X) (h : C(I × X, X))
 private lemma pin_homeo {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (e : X ≃ₜ Y) (h : ∀ x : X, Pins x) (y : Y) : Pins y := by
   obtain ⟨H⟩ := h (e.symm y)
-  let F : C(I × Y, Y) := (e : C(X, Y)).comp (H.toHomotopy.toContinuousMap.comp
-    ((ContinuousMap.id I).prodMap (e.symm : C(Y, X))))
+  let F : C(I × Y, Y) := e.toContinuousMap.comp (H.toHomotopy.toContinuousMap.comp
+    ((ContinuousMap.id I).prodMap e.symm.toContinuousMap))
   refine pin y F (fun u ↦ (congrArg e (H.apply_zero _)).trans (e.apply_symm_apply u))
     (fun _ ↦ (congrArg e (H.apply_one _)).trans (e.apply_symm_apply y)) (fun t ↦ ?_)
   exact (congrArg e (H.eq_fst t (show e.symm y ∈ ({e.symm y} : Set X) from rfl))).trans

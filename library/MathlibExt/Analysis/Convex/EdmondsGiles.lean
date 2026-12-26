@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Analysis.Convex.TotalDualIntegrality
 public import Mathlib.Analysis.Convex.Extreme
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Tactic.Linarith

@@ -132,10 +132,10 @@ public theorem groups : Nonempty (singularHomologyℤ 0 (TopCat.of locus) ≃+ (
     ∀ k ≥ 2, IsZero (singularHomologyℤ k (TopCat.of locus)) := ⟨⟨zeroth⟩, ⟨first⟩, high⟩
 
 private def induced (t : ℝ) (k : ℕ) :=
-  ((H k).map (TopCat.ofHom (shift t : C(locus, locus)))).hom.toIntLinearMap
+  ((H k).map (TopCat.ofHom (shift t).toContinuousMap)).hom.toIntLinearMap
 
 private lemma act (t : ℝ) (k : ℕ) : induced t k = LinearMap.id := by
-  let f : Y ⟶ Y := TopCat.ofHom (shift t : C(locus, locus))
+  let f : Y ⟶ Y := TopCat.ofHom (shift t).toContinuousMap
   let h : TopCat.Homotopy (𝟙 Y) f := (shift_homotopic t).some
   have eq : (H k).map f = 𝟙 _ :=
     (singularHomology_map_eq_of_homotopy AddCommGrpCat h Z k).symm.trans ((H k).map_id Y)
@@ -169,7 +169,7 @@ Source: Follows the example after Theorem 2C.3 in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.C; the results are derived here.
 The displayed coordinates specify a realization of that example. -/
 public theorem lefschetz_one :
-    let F := TopCat.ofHom (shift 1 : C(locus, locus))
+    let F := TopCat.ofHom (shift 1).toContinuousMap
     let tr := fun n ↦ LinearMap.trace ℤ _ (((singularHomologyℤFunctor n).map F).hom.toIntLinearMap)
     IsCompact locus ∧
     (∃ labels : ZerothHomotopy locus ≃ Option Bool,
@@ -177,7 +177,7 @@ public theorem lefschetz_one :
       (∀ b, Nonempty (Circle ≃ₜ (range (rim b)))) ∧ Nonempty (ℝ ≃ₜ (range thread))) ∧
     (∀ u, shift 1 (thread u) = thread (u + 1)) ∧
     (∀ b c, shift 1 (rim b c) = rim b (Circle.exp 1 * c)) ∧
-    (ContinuousMap.id locus).Homotopic (shift 1 : C(locus, locus)) ∧
+    (ContinuousMap.id locus).Homotopic (shift 1).toContinuousMap ∧
     (∀ n, tr n = if n = 0 then 3 else if n = 1 then 2 else 0) ∧
       (∑ᶠ n : ℕ, (-1 : ℤ)^n * tr n) = 1 ∧ ∀ z, shift 1 z ≠ z := by
   intro F tr

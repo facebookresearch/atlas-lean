@@ -68,7 +68,7 @@ $t \le 0$.
 Source: [J. Kinnunen, *Partial Differential Equations* (§2.12, p. 51)][kinnunen2025pde]
 (not read; unverified). The definition is introduced here. -/
 noncomputable def circleHeatKernel (t : ℝ) (θ : T) : ℂ :=
-  ∑' j : ℤ, (Real.exp (-t * (j : ℝ) ^ 2) : ℂ) * fourier j θ
+  ∑' j : ℤ, (Real.exp (-t * (j : ℝ) ^ 2) : ℂ) * AddCircle.fourier j θ
 
 /-- **Absolute convergence of the heat kernel series on the circle.** For $t > 0$ and every point
 $\theta$ of the circle $\mathbb{R}/2\pi\mathbb{Z}$, the series
@@ -77,10 +77,10 @@ $\sum_{j \in \mathbb{Z}} e^{-tj^2} e^{ij\theta}$ that defines $H_t(\theta)$ conv
 Source: [J. Kinnunen, *Partial Differential Equations* (§2.12, p. 51)][kinnunen2025pde]
 (not read; unverified). -/
 theorem summable_circleHeatKernel {t : ℝ} (ht : 0 < t) (θ : T) :
-    Summable fun j : ℤ => ‖(Real.exp (-t * (j : ℝ) ^ 2) : ℂ) * fourier j θ‖ := by
+    Summable fun j : ℤ => ‖(Real.exp (-t * (j : ℝ) ^ 2) : ℂ) * AddCircle.fourier j θ‖ := by
   refine (MetaMathlibExt.summable_exp_neg_mul_sq ht).congr fun j => ?_
-  rw [norm_mul, fourier_apply, Circle.norm_coe, mul_one, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_pos (Real.exp_pos _)]
+  rw [norm_mul, AddCircle.fourier_apply, Circle.norm_coe, mul_one, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
 
 /-- **The heat kernel on the circle at a real angle.** For a real number $t$ and a real angle
 $\theta$, read on the circle $\mathbb{R}/2\pi\mathbb{Z}$,
@@ -98,7 +98,7 @@ theorem circleHeatKernel_coe (t θ : ℝ) :
   unfold circleHeatKernel
   congr 1
   funext j
-  rw [fourier_coe_apply]
+  rw [AddCircle.fourier_coe_apply]
   congr 2
   have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 pi_ne_zero
   push_cast

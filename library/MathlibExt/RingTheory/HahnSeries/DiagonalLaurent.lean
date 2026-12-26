@@ -59,7 +59,7 @@ theorem coeff_coeff_diagonalLaurentSeries {R : Type*} [CommSemiring R]
     ((diagonalLaurentSeries d c j₀).coeff y).coeff x =
       if j₀ ≤ y ∧ x + y = d then c y else 0 := by
   rw [coeff_diagonalLaurentSeries]
-  have hdiag : d - y = x ↔ x + y = d := by omega
+  have hdiag : x = d - y ↔ x + y = d := by omega
   by_cases h : j₀ ≤ y
   · simp only [h, ↓reduceIte]
     rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
@@ -91,7 +91,6 @@ noncomputable def variableDifferenceUnit {R : Type*} [CommRing R] :
       rw [← T_zero]
       unfold T
       rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-      simp [eq_comm]
     ext y x
     change (((single 0 (T 1) - single 1 1) * e).coeff y).coeff x =
       ((1 : HahnSeries ℤ (LaurentPolynomial R)).coeff y).coeff x

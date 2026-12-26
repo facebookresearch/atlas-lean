@@ -16,6 +16,7 @@ import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
 import Mathlib.GroupTheory.IsPerfect
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 import Mathlib.Order.CompactlyGenerated.Basic
+import Mathlib.Data.Fintype.Pigeonhole
 
 /-!
 # Maximal subgroups of infinite index in branch groups (Kourovka Notebook Problem 15.15)

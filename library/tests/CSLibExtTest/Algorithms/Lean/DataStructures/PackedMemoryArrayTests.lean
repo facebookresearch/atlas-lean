@@ -404,7 +404,8 @@ private theorem reduceOption_ofFn_some (n : ℕ) :
       List.ofFn fun p : Fin n => (p : ℕ) := by
   rw [show (fun p : Fin n => some (p : ℕ)) = some ∘ fun p : Fin n => (p : ℕ) from rfl,
     ← List.map_ofFn]
-  simp [List.reduceOption, List.filterMap_map]
+  rw [List.reduceOption, List.filterMap_map]
+  exact List.filterMap_some
 
 /-- The array of `s * 2 ^ h` slots in which slot `p` holds `p`. -/
 private def full (s h : ℕ) : PackedMemoryArray ℕ s h :=

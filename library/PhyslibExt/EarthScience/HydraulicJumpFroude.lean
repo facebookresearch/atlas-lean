@@ -9,7 +9,7 @@ module
 
 public import PhyslibExt.EarthScience.HydraulicJump
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Data.Real.Sqrt
+public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

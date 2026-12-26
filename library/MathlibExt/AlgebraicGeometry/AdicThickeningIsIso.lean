@@ -44,6 +44,7 @@ import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 import Mathlib.AlgebraicGeometry.Noetherian
 import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import Mathlib.RingTheory.Filtration
+import Mathlib.RingTheory.Finiteness.Nakayama
 import Mathlib.RingTheory.Localization.Away.Basic
 import Mathlib.RingTheory.Nakayama
 

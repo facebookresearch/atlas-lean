@@ -14,6 +14,7 @@ module
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Order.FixedPoints
+import Mathlib.Order.Iterate
 
 /-!
 # Finite iteration to least and greatest fixed points on `Finset`s

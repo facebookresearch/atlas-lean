@@ -150,9 +150,9 @@ private theorem finite_maximal {Ω : Type*} {mΩ : MeasurableSpace Ω}
       mono' := fun _ _ h ↦ F.mono (hτ h)
       le' := fun k ↦ F.le (τ k) }
   have hm : Martingale (fun k ↦ X (τ k)) Fs P :=
-    ⟨fun k ↦ hX.stronglyMeasurable (τ k), fun i j hij ↦ hX.condExp_ae_eq (hτ hij)⟩
+    ⟨fun k ↦ hX.stronglyMeasurable (τ k), fun {i j} hij ↦ hX.condExp_ae_eq (hτ hij)⟩
   have ha : Submartingale (fun k ω ↦ |X (τ k) ω|) Fs P := by
-    refine ⟨fun k ↦ ?_, fun i j hij ↦ ?_, fun k ↦ (hm.integrable k).abs⟩
+    refine ⟨fun k ↦ ?_, fun {i j} hij ↦ ?_, fun k ↦ (hm.integrable k).abs⟩
     · simpa only [Real.norm_eq_abs] using (hm.stronglyMeasurable k).norm
     · filter_upwards [hm.condExp_ae_eq hij,
         norm_condExp_le (μ := P) (m := Fs i) (f := X (τ j))] with ω hω hω'

@@ -861,7 +861,7 @@ private lemma martingale_stepK (hcell : ∀ j s, unitMeasure.real {x | binaryCel
     (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') :
     Martingale (fun j => binaryStepKernel a e j) (cellFiltration a)
         (unitMeasure.prod unitMeasure) := by
-  refine ⟨fun j => stronglyMeasurable_stepK a e j, fun i j hij => ?_⟩
+  refine ⟨fun j => stronglyMeasurable_stepK a e j, fun {i j} hij => ?_⟩
   have : IsFiniteMeasure ((unitMeasure.prod unitMeasure).trim ((cellFiltration a).le i)) :=
     isFiniteMeasure_trim _
   refine (ae_eq_condExp_of_forall_setIntegral_eq ((cellFiltration a).le i)
