@@ -21,6 +21,7 @@ public import MathlibExt.Geometry.LebesgueUniversalCoveringWidth
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantPal1920HexagonUpperBoundHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantPal1920TruncatedHexagonUpperBoundHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantElekes1994MinimalCoverExistsHolds
+public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantElekes1994DiskTriangleLowerBoundHolds
 
 /-!
 # Lebesgue universal covering constant
@@ -48,6 +49,10 @@ The statement of Elekes's minimal cover existence (`elekes1994MinimalCoverExists
 and its proof (`elekes1994MinimalCoverExists_holds`) is given, in
 `MathlibExt/Geometry/LebesgueUniversalCoveringConstantElekes1994MinimalCoverExistsHolds.lean`,
 which this module imports.
+The statement of Elekes's disk-and-triangle lower bound (`elekes1994DiskTriangleLowerBound`) is
+defined, and its proof (`elekes1994DiskTriangleLowerBound_holds`) is given, in
+`MathlibExt/Geometry/LebesgueUniversalCoveringConstantElekes1994DiskTriangleLowerBoundHolds.lean`,
+which this module imports.
 -/
 
 namespace MathlibExt.Geometry.LebesgueUniversalCoveringConstantWanted
@@ -72,14 +77,6 @@ contain a congruent copy of every nonempty convex planar set of diameter $1$, is
 $0.8440935944$. -/
 def gibbs2018UpperBound : Prop :=
   lebesgueUniversalCoveringConstant ≤ ENNReal.ofReal 0.8440935944
-
-/-- **Statement of Elekes's disk-and-triangle lower bound.** This is the proposition that the
-Lebesgue universal covering constant (the infimum of the areas of universal convex covers) is at
-least $0.8257$.
-
-The bound comes from simultaneously covering a disk and an equilateral triangle of diameter $1$. -/
-def elekes1994DiskTriangleLowerBound : Prop :=
-  ENNReal.ofReal 0.8257 ≤ lebesgueUniversalCoveringConstant
 
 /-- **Statement of Elekes's regular-polygon lower bound.** This proposition states that the Lebesgue
 universal covering constant, the infimum of the areas of the nonempty convex sets in the Euclidean
@@ -111,12 +108,6 @@ congruent copy of every nonempty convex planar set of diameter $1$, is at most $
 
 Source: Gibbs, An Upper Bound for Lebesgue's Covering Problem (2018). -/
 theorem_wanted gibbs2018UpperBound_holds : gibbs2018UpperBound
-
-/-- **Elekes's disk-and-triangle lower bound.** The Lebesgue universal covering constant (the
-infimum of the areas of universal convex covers) is at least $0.8257$.
-
-Source: Elekes (1994), disk and equilateral triangle lower bound. -/
-theorem_wanted elekes1994DiskTriangleLowerBound_holds : elekes1994DiskTriangleLowerBound
 
 /-- **Elekes's regular-polygon lower bound for Lebesgue's covering problem.** The Lebesgue universal
 covering constant, the infimum of the areas of the nonempty convex sets in the Euclidean plane that
