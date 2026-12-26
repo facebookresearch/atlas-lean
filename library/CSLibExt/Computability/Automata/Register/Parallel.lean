@@ -146,8 +146,15 @@ private theorem path_eq {α σ : Type*} {M : NFA α σ}
 machine with simultaneous writes has at most one run on each finite data word, including the
 empty word. A run starts in an initial configuration and need not be accepting.
 
+Here determinism (`IsDeterministic`) tests guard overlap via `ParallelRule.Holds`, which
+supplies an actual input atom (`some a`, never $\bot$) for the input variable while allowing
+registers to hold $\bot$; rules whose guards overlap only when the input variable is $\bot$ do
+not count as overlapping under this convention.
+
 Source: [L. Clemente, S. Lasota and R. Piórkowski, *Determinisability of register and timed
-automata* (§3)][clemente2022determinisability] (not read; unverified). -/
+automata* (§3, pp. 9:7–9:8)][clemente2022determinisability], which proves uniqueness of runs
+for deterministic register automata while stating guard overlap over valuations that may also
+assign $\bot$ to the input variable. -/
 theorem subsingleton_runs {S Atom : Type*} [Finite S] [Countable Atom] [Infinite Atom]
     {k n : ℕ} (A : ParallelRegisterAutomaton S Atom k n) (hA : A.IsDeterministic)
     (w : DataWord S Atom) :
