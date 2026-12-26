@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.PermutationInversions
-public import WantedExt.GroupTheory.AmenableHilbertCompressionOWR3477Problem016Wanted
+public import MathlibExt.GroupTheory.AmenableHilbertCompressionOWR3477Problem016
 
 /-! # Adjacent-transposition word length of a permutation -/
 
