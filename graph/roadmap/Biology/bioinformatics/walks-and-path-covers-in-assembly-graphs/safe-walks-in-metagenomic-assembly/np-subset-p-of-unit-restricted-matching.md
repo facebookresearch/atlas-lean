@@ -10,4 +10,4 @@ exists.
 
 ## Sources
 
-- R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate matching", arXiv:2001.01961 (2020), Section 3.2, Theorem 3.
+- [R. Dondi, G. Mauri and I. Zoppis, *Complexity Issues of String to Graph Approximate Matching* (arXiv:2001.01961v1, §3.2, Theorem 3, p. 7)][dondi2020complexityv1], which proves inapproximability for labels of length one via Theorem 1's $h$-Path reduction; the direct reduction from SAT via directed Hamiltonian path with uniform vertex label `[0]` is formalized here.

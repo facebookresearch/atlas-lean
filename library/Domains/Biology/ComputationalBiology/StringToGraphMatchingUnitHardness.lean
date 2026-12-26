@@ -27,10 +27,13 @@ formula, any compatible path is a simple path through all `n` vertices and, beca
 the initial top or leaves the final top, it is a Hamiltonian path from the start vertex to the
 target vertex.
 
-To reduce in polynomial time, we strip the source and target from the HAMPATH encoding, invoke the
-existing 3-COLOR-to-CSP encoder to write `n` and the edge list in binary, and convert the resulting
-encoded tuple via `PolyRaw` combinators. Returned vertex paths are capped at the input length so
-even spurious matcher outputs stay polynomial-time verifiable.
+To reduce in polynomial time, we strip the source and target from the HAMPATH encoding, invoke
+the 3-COLOR-to-CSP encoder (`reduceCsp`) to emit an `n`-element domain list and binary-encoded
+edge constraints, and use `PolyRaw` combinators (`rawToUnit`) to write that domain list's length
+as `n`, drop relation tables from edges, and attach labels and query. For verifier re-encoding,
+`capEnc` caps each vertex number at `(reduceHam x).length`, while the length of the vertex list
+`A (satInstance x)` itself stays polynomial because the polynomial-time matcher `A` has to write
+its output.
 -/
 
 namespace WantedExt.Biology.ComputationalBiology.StringToGraphMatchingWanted
@@ -242,8 +245,11 @@ of edit operations. Then `Cslib.Complexity.NP ⊆ Cslib.Complexity.P`. An approx
 String to Graph Restricted Approximate Matching with any factor returns such a matching whenever one
 exists.
 
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 3.2, Theorem 3. -/
+Source: [R. Dondi, G. Mauri and I. Zoppis, *Complexity Issues of String to Graph Approximate
+Matching* (arXiv:2001.01961v1, §3.2, Theorem 3, p. 7)][dondi2020complexityv1], which proves
+inapproximability for labels of length one via Theorem 1's $h$-Path reduction; the direct
+reduction from SAT via directed Hamiltonian path with uniform vertex label `[0]` is formalized
+here. -/
 public theorem np_subset_p_of_unitRestrictedMatchingAlgorithm
     (A : CompatibilityInstance ℕ → List ℕ) (hA : IsPolyTime A)
     (hfeas : ∀ i : CompatibilityInstance ℕ, HasUnitLabels i → IsCompatibleInstance i →
