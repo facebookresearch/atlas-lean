@@ -8,6 +8,7 @@ The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) +
 
 - [Quadrature rule](quadrature-rule.md)
 - [Interpolatory quadrature rules](interpolatory-quadrature.md)
+- [Peano kernel theorem](peano-kernel-theorem.md)
 - [Error of the midpoint rule](midpoint-rule-error.md)
 - [Error of the composite midpoint rule](composite-midpoint-rule-error.md)
 - [Composite trapezoidal rule](trapezoidal-integral.md)
