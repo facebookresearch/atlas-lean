@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds
 public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds
+public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourHolds
 
 @[expose] public section
 
@@ -59,9 +60,6 @@ def SteinTomasL2Estimate : Prop :=
 
 /-- Stein's 1967 row: `C₄₆ ≤ 6`. -/
 def upperBoundSix : Prop := restrictionExponent ≤ (6 : ENNReal)
-
-/-- The Stein--Tomas row: `C₄₆ ≤ 4`. -/
-def upperBoundFour : Prop := restrictionExponent ≤ (4 : ENNReal)
 
 /-- Bourgain's row: `C₄₆ ≤ 4 - 2/15`. -/
 def upperBoundFourSubTwoFifteenths : Prop :=
@@ -111,16 +109,6 @@ upper-bound row `6`: E. M. Stein (1967), as it appears in C. Fefferman, Inequali
 singular convolution operators, Acta Math. 124 (1970), 9–36.
 -/
 public theorem_wanted upperBoundSix_holds : upperBoundSix
-
-/--
-The statement that the Stein--Tomas row holds: `C₄₆ ≤ 4`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `4`: P. A. Tomas, A restriction theorem for the Fourier transform, Bull. Amer. Math.
-Soc. 81 (1975), no. 2, 477–478; E. M. Stein, Harmonic Analysis: Real-Variable Methods,
-Orthogonality, and Oscillatory Integrals, Princeton Math. Ser. 43, Princeton University Press, 1993.
--/
-public theorem_wanted upperBoundFour_holds : upperBoundFour
 
 /--
 The statement that Bourgain's row holds: `C₄₆ ≤ 4 - 2/15`.
