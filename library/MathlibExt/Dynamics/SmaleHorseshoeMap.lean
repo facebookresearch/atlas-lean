@@ -5,12 +5,20 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Topology.MetricSpace.Bounded
+
+/-!
+# The maximal invariant set of an affine Smale horseshoe
+
+The integer iterates carry the square to compact sets. Their intersection is closed and
+contained in the original square. Applying the map to the intersection shifts its integer
+index by one. Only continuity in both directions and bijectivity are needed here.
+-/
 
 @[expose] public section
 
@@ -107,9 +115,35 @@ the Modern Theory of Dynamical Systems, Cambridge University Press, 1995, Sectio
 https://doi.org/10.1017/CBO9780511809187; J. Guckenheimer and P. Holmes, Nonlinear
 Oscillations, Dynamical Systems, and Bifurcations of Vector Fields, Springer, 1983, Section 5.1,
 https://doi.org/10.1007/978-1-4612-1140-2. -/
-public theorem_wanted maximal_invariant_compact_invariant
+theorem maximal_invariant_compact_invariant
     (lam mu : ℝ) (I J : Fin 2 → Set ℝ) (F : Equiv.Perm Plane)
     (_h : IsAffineSmaleHorseshoe lam mu I J F) :
-    IsCompact (maximalInvariantSet F) ∧ ⇑F '' maximalInvariantSet F = maximalInvariantSet F
+    IsCompact (maximalInvariantSet F) ∧ ⇑F '' maximalInvariantSet F = maximalInvariantSet F := by
+  obtain ⟨-, -, -, -, -, -, -, hF, hG, -⟩ := _h
+  have hS : IsCompact unitSquare := by
+    let e := (EuclideanSpace.equiv (Fin 2) ℝ).toHomeomorph
+    have he : unitSquare = e ⁻¹' Icc 0 1 := by
+      ext x
+      change (x 0 ∈ Icc (0 : ℝ) 1 ∧ x 1 ∈ Icc (0 : ℝ) 1) ↔
+        (0 : Fin 2 → ℝ) ≤ (fun i => x i) ∧ (fun i => x i) ≤ (1 : Fin 2 → ℝ)
+      simp only [mem_Icc, Pi.le_def, Fin.forall_fin_two, Pi.zero_apply, Pi.one_apply]
+      exact and_and_and_comm
+    rw [he, e.isCompact_preimage]
+    exact isCompact_Icc
+  have hiter (n : ℤ) : Continuous ⇑(F ^ n) := by
+    cases n with
+    | ofNat n =>
+      rw [Int.ofNat_eq_natCast, zpow_natCast, Equiv.Perm.coe_pow]
+      exact hF.continuous.iterate n
+    | negSucc n =>
+      rw [zpow_negSucc, ← inv_pow, Equiv.Perm.coe_pow, Equiv.Perm.coe_inv]
+      exact hG.continuous.iterate (n + 1)
+  unfold maximalInvariantSet
+  constructor
+  · apply hS.of_isClosed_subset (isClosed_iInter fun n => (hS.image (hiter n)).isClosed)
+    simpa using iInter_subset (fun n : ℤ => ⇑(F ^ n) '' unitSquare) 0
+  · rw [image_iInter F.bijective]
+    simp_rw [← image_comp, ← Equiv.Perm.coe_mul, ← zpow_one_add]
+    exact (Equiv.addLeft (1 : ℤ)).surjective.iInter_comp fun n => ⇑(F ^ n) '' unitSquare
 
 end WantedExt.Dynamics.SmaleHorseshoeMapWanted
