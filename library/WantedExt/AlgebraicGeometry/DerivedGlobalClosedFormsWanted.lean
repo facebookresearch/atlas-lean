@@ -47,11 +47,6 @@ def_wanted global_closed_form_realization (k : Type u) [CommRing k]
     (p : ℕ) (n : ℤ) (NC : NegativeCyclicDiagram D.functor (p : ℤ)) (X : Prestack k) :
   GlobalFormModel D p n NC X
 
-/-- The actual limit of the specified injectively fibrant space diagram is Kan. -/
-theorem_wanted sized_space_homotopy_limit_kan (J : Type v) [Category.{w} J]
-    (D : J ⥤ SSet.{max u v w}) (R : SpaceDiagramReplacement.{u, v, w} D) :
-  SSet.KanComplex (Limits.limit R.diagram)
-
 /-- An actual derived affine stack has the source NC closed-form realization.
 The point x is the image of the algebra augmentation, not an arbitrary family. -/
 def_wanted derived_affine_closed_form_normalization (k : Type u) [CommRing k]
