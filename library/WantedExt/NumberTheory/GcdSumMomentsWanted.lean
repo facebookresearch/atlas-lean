@@ -105,7 +105,7 @@ Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formu
 Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Lemma 3 (`integers-2026-A70-lem-3`). -/
 public theorem_wanted riemannZeta_twelfth_moment_asymptotic {σ : ℝ} (hσ₁ : 5 / 7 < σ)
     (hσ₂ : σ < 1) {ε : ℝ} (hε : 0 < ε) :
-    (fun T : ℝ => ∫ t in (1 : ℝ)..T, ‖riemannZeta (σ + t * I)‖ ^ 12 -
+    (fun T : ℝ => (∫ t in (1 : ℝ)..T, ‖riemannZeta (σ + t * I)‖ ^ 12) -
         T * ∑' n : ℕ,
           ((ArithmeticFunction.zeta ^ 6 : ArithmeticFunction ℕ) n : ℝ) ^ 2 / (n : ℝ) ^ (2 * σ))
       =O[atTop] fun T => T ^ ((9 - 7 * σ) / 4 + ε)
