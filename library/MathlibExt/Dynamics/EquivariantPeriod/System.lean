@@ -6,21 +6,27 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Connected.Basic
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+
+/-!
 # Monotone period function of an equivariant center (Gasull, Problem 16)
 
 Gasull, Some open problems in low dimensional dynamical systems, Problem 16: is the period function
 associated with the period annulus of the origin for `ż = i z + (z z̄)ⁿ z^{k+1}`, with `n` and `k`
 positive integers, monotonically decreasing?
+
+The original definitions of the field, solutions and least positive return times are
+followed by real coordinates for the time evolution. The letter `a` below denotes
+a ratio of exponents. The coefficient in the original differential equation is one.
 -/
-
-module
-
-public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
 
 @[expose] public section
 
@@ -74,19 +80,48 @@ def periodFunctionDecreasing : Prop :=
     z₂ ∈ periodAnnulus n k → z₁ ∈ connectedComponentIn (orbit n k z₂)ᶜ 0 →
       HasPeriod n k z₁ T₁ → HasPeriod n k z₂ T₂ → T₂ < T₁
 
-/--
-Resolved true: Gasull and Rojas (Theorem A) prove that for all positive integers `n` and `k` the
-period function of the center at the origin of `ż = i z + a (z z̄)ⁿ z^{k+1}`, `a ≠ 0`, is
-monotonically decreasing (here `a = 1`); the decrease is strict, since their proof shows that the
-derivative of the period function has no zeros. Source: A. Gasull, Some open problems in low
-dimensional dynamical systems, SeMA J. 78 (2021), arXiv:2012.02524, Problem 16; resolution: A.
-Gasull and D. Rojas, Monotonous period function for equivariant differential equations with
-homogeneous nonlinearities, Mediterr. J. Math. 22 (2025), article 112; arXiv:2411.12408, Theorem A:
-the period function of the center at the origin of ż = iz + a(zz̄)ⁿz^{k+1}, with n and k positive
-integers and 0 ≠ a ∈ ℂ, is monotonous decreasing; it starts at 2π at the origin and tends to 2(k +
-n)π/(k + 2n) at the boundary of the period annulus; proof of Theorem B, Proposition 2.1 and Lemma
-3.1: the derivative of the period function has no zeros, https://doi.org/10.1007/s00009-025-02879-2.
--/
-public theorem_wanted periodFunctionDecreasing_holds : periodFunctionDecreasing
-
 end MathlibExt.Dynamics.EquivariantCenterPeriodFunctionAMR46Problem0016Wanted
+
+namespace MathlibExt.Dynamics.EquivariantPeriod
+
+/-- Degree of the complex multiplier in the nonlinear part of the equation. -/
+def m (n k : ℕ) : ℕ := 2 * n + k
+
+/-- Ratio of the angular frequency multiplier to the exponent governing the level sets. -/
+noncomputable def a (n k : ℕ) : ℝ := (k : ℝ) / ((m n k : ℝ) + k)
+
+/-- Nonlinear multiplier in the equation `z' = z (i + W)`. -/
+noncomputable def W (n k : ℕ) (z : ℂ) : ℂ := (z * starRingEnd ℂ z) ^ n * z ^ k
+
+/-- The affine function of the imaginary part of `W` whose zero set separates
+the component containing the center from the other side of the invariant line. -/
+noncomputable def U (n k : ℕ) (z : ℂ) : ℝ := 1 + (W n k z).im / a n k
+
+/-- Amplitude labeling the orbits on the side `U > 0` of the invariant line. -/
+noncomputable def A (n k : ℕ) (z : ℂ) : ℝ :=
+  ‖z‖ ^ m n k / (a n k * U n k z ^ (1 - a n k))
+
+variable {n k : ℕ}
+
+/-- The ratio of exponents is positive for positive indices. -/
+lemma a_pos (hn : 0 < n) (hk : 0 < k) : 0 < a n k := by
+  have hm : 0 < m n k := add_pos (mul_pos zero_lt_two hn) hk
+  exact div_pos (Nat.cast_pos.mpr hk) (add_pos (Nat.cast_pos.mpr hm) (Nat.cast_pos.mpr hk))
+
+/-- Positive radial degree makes the ratio of exponents strictly smaller than one half. -/
+lemma a_lt_half (hn : 0 < n) (hk : 0 < k) : a n k < 1 / 2 := by
+  unfold a m
+  push_cast
+  rw [div_lt_iff₀ (by positivity)]
+  linarith only [show (0 : ℝ) < n from Nat.cast_pos.mpr hn]
+
+/-- The level coordinate is continuous on the entire complex plane. -/
+lemma continuous_U (n k : ℕ) : Continuous (U n k) := by
+  unfold U W
+  fun_prop
+
+/-- The origin has unit level coordinate whenever the angular exponent is positive. -/
+lemma U_zero (n : ℕ) (hk : 0 < k) : U n k 0 = 1 := by
+  simp [U, W, zero_pow hk.ne']
+
+end MathlibExt.Dynamics.EquivariantPeriod
