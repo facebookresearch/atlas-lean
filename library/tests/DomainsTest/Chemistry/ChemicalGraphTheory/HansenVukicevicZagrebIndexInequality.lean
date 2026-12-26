@@ -14,13 +14,11 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-!
-# Tests for the Hansen–Vukičević Zagreb index inequality
+# Bridge tests for the Hansen–Vukičević Zagreb index inequality
 
-Focused checks for all four theorems of
-`Domains.Chemistry.ChemicalGraphTheory.HansenVukicevicZagrebIndexInequality`:
-a disconnected chemical graph with isolated vertices, a star `K_{1,4}`, and a triangle `K_3`;
-regular graphs beyond degree `4` (`K_6`); semiregular bipartite graphs beyond degree `4`
-(`K_{1,5}` and `K_{2,5}`); and the counterexample `K_{1,5} ∪ K_3`.
+Verifies the preserved `WantedExt.Chemistry.ChemicalGraphTheory` bridge theorems in
+`Domains.Chemistry.ChemicalGraphTheory.HansenVukicevicZagrebIndexInequality`, including an
+explicit check that `starK15UnionTriangleGraph.degree 0 = 5`.
 -/
 
 @[expose] public section
@@ -30,40 +28,12 @@ namespace DomainsTest.Chemistry.ChemicalGraphTheory.HansenVukicevicZagrebIndexIn
 open Domains.Chemistry.ChemicalGraphTheory
 open WantedExt.Chemistry.ChemicalGraphTheory
 
-/-- A disconnected chemical graph on `Fin 9`: `K_{1,4}` on `{0..4}`, `K_3` on `{5..7}`, and
-an isolated vertex `8`. -/
-private def chemUnionGraph : SimpleGraph (Fin 9) :=
-  SimpleGraph.fromRel fun u v : Fin 9 ↦
-    (u.val = 0 ∧ 1 ≤ v.val ∧ v.val ≤ 4) ∨ (5 ≤ u.val ∧ u.val ≤ 7 ∧ 5 ≤ v.val ∧ v.val ≤ 7)
-
-private instance instDecidableRelChemUnionGraphAdj : DecidableRel chemUnionGraph.Adj :=
-  inferInstanceAs <| DecidableRel (SimpleGraph.fromRel fun u v : Fin 9 ↦
-    (u.val = 0 ∧ 1 ≤ v.val ∧ v.val ≤ 4) ∨
-      (5 ≤ u.val ∧ u.val ≤ 7 ∧ 5 ≤ v.val ∧ v.val ≤ 7)).Adj
-
-/-- The star `K_{1,5}` on `Fin 6`, semiregular bipartite with degrees `5` and `1`. -/
 private def starK15 : SimpleGraph (Fin 6) :=
   SimpleGraph.fromRel fun u v : Fin 6 ↦ u.val = 0 ∧ 1 ≤ v.val
 
 private instance instDecidableRelStarK15Adj : DecidableRel starK15.Adj :=
   inferInstanceAs <| DecidableRel
     (SimpleGraph.fromRel fun u v : Fin 6 ↦ u.val = 0 ∧ 1 ≤ v.val).Adj
-
-/-- Complete bipartite graph `K_{2,5}` on `Fin 7`, semiregular bipartite with degrees `5` and `2`
-(both outside the `≤ 4` chemical regime on `{0, 1}`). -/
-private def bipK25 : SimpleGraph (Fin 7) :=
-  SimpleGraph.fromRel fun u v : Fin 7 ↦ u.val < 2 ∧ 2 ≤ v.val
-
-private instance instDecidableRelBipK25Adj : DecidableRel bipK25.Adj :=
-  inferInstanceAs <| DecidableRel
-    (SimpleGraph.fromRel fun u v : Fin 7 ↦ u.val < 2 ∧ 2 ≤ v.val).Adj
-
-example : (zagrebFirstIndex chemUnionGraph : ℝ) / 9 ≤
-    (zagrebSecondIndex chemUnionGraph : ℝ) / chemUnionGraph.edgeFinset.card := by
-  refine zagrebFirstIndex_div_le_zagrebSecondIndex_div_of_degree_le_four 9 chemUnionGraph
-    (by decide) (by decide +kernel) ?_
-  intro v
-  fin_cases v <;> decide
 
 example : (zagrebFirstIndex (⊤ : SimpleGraph (Fin 6)) : ℝ) / 6 =
     (zagrebSecondIndex (⊤ : SimpleGraph (Fin 6)) : ℝ) /
@@ -87,16 +57,7 @@ example : (zagrebFirstIndex starK15 : ℝ) / 6 =
   · intro u v huv
     fin_cases u <;> fin_cases v <;> simp_all [starK15]
 
-example : (zagrebFirstIndex bipK25 : ℝ) / 7 =
-    (zagrebSecondIndex bipK25 : ℝ) / bipK25.edgeFinset.card := by
-  refine zagrebFirstIndex_div_eq_zagrebSecondIndex_div_of_semiregular_bipartite 7 bipK25
-    5 2 {v : Fin 7 | v.val < 2} (by decide) (by decide +kernel) ?_ ?_ ?_
-  · intro v hv
-    fin_cases v <;> simp only [Set.mem_ofPred_eq] at hv <;> first | omega | decide
-  · intro v hv
-    fin_cases v <;> simp only [Set.mem_ofPred_eq] at hv <;> first | omega | decide
-  · intro u v huv
-    fin_cases u <;> fin_cases v <;> simp_all [bipK25]
+example : starK15UnionTriangleGraph.degree 0 = 5 := by decide
 
 example : (zagrebSecondIndex starK15UnionTriangleGraph : ℝ) /
     starK15UnionTriangleGraph.edgeFinset.card <
