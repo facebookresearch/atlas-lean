@@ -13,24 +13,32 @@ public import Mathlib.Basic.Complex.Basic
 /-!
 # Characteristic roots of the heat depth equation
 
+Factor the heat equation’s characteristic polynomial to identify its two distinct complex roots.
+
 ## i. Overview
 
 For a sinusoidal thermal forcing, the depth equation has two complex characteristic roots.
 Writing `2 * k * β ^ 2 = ω` lets us factor its characteristic polynomial without choosing a
 branch of the complex square root.
 
-## ii. Key result
+## ii. Key results
 
-- `HeatConduction.depth_equation_characteristic_roots` identifies both roots and separates
-  them by the signs of their real parts.
+- `HeatConduction.depth_equation_characteristic_roots` identifies the two distinct
+  roots of the characteristic polynomial.
 
-## iii. References
+## iii. Table of contents
+
+- A. Factorization and distinct roots
+
+## iv. References
 
 - [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
   (§5.3.2, pp. 290–291)][lebl2026diffyqs612].
 -/
 
 namespace HeatConduction
+
+/-! ## A. Factorization and distinct roots -/
 
 /-- **Characteristic roots of the heat depth equation.** The claim attributed to Lebl is that
 for positive reals $k, \omega, \beta$ with $2k\beta^2 = \omega$, the complex polynomial
