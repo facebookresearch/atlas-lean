@@ -29,6 +29,7 @@ public import Mathlib.MeasureTheory.MeasurableSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.ErdosProblem353IsoscelesTriangleHolds
+public import MathlibExt.Geometry.ErdosProblem353RightAngledTriangle
 
 @[expose] public section
 
@@ -57,13 +58,6 @@ def conjecture : Prop :=
       IsIsoscelesTrapezoid a b c d ∧
       volume (convexHull ℝ {a, b, c, d}) = 1
 
-/-- Infinite-measure sets contain area-1 right-angled triangles. -/
-def rightAngledTriangle : Prop :=
-  ∀ A : Set ℝ², MeasurableSet A → volume A = ⊤ →
-    ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ A,
-      IsRightAngled a b c ∧
-      volume (convexHull ℝ {a, b, c}) = 1
-
 /-- Infinite-measure sets contain area-1 cyclic quadrilaterals. -/
 def cyclicQuadrilateral : Prop :=
   ∀ A : Set ℝ², MeasurableSet A → volume A = ⊤ →
@@ -87,24 +81,6 @@ congruent-sides negative parts), https://arxiv.org/abs/2412.11725. Moved from
 `OpenConjectures/Geometry/ErdosProblem353`.
 -/
 public theorem_wanted conjecture_holds : conjecture
-
-/--
-Resolved true: Every formalized target is proved. Koizumi (arXiv:2501.01914, Proc. Amer. Math.
-Soc.) proved that every measurable planar set of infinite measure contains the vertices of an
-isosceles trapezoid, an isosceles triangle, and a right-angled triangle of area 1; Kovač and
-Predojević (arXiv:2412.11725) proved the cyclic-quadrilateral case. Their negative answer for
-convex polygons with congruent sides concerns a source variant that is not formalized here
-(erdosproblems.com/353, checked 2026-10-22: proved (Lean)). This target holds: Koizumi
-(arXiv:2501.01914) gives the affirmative answer for right-angled triangles: such a set contains
-the vertices of a right-angled triangle of area 1. Source: Junnosuke Koizumi, Isosceles
-trapezoids of unit area with vertices in sets of infinite planar measure, arXiv:2501.01914
-(trapezoid, isosceles-triangle, and right-triangle parts), Proc. Amer. Math. Soc. 153 (2025),
-4753–4758, https://arxiv.org/abs/2501.01914; Kovač–Predojević [KoPr24], Polygons of unit area
-with vertices in sets of infinite planar measure, arXiv:2412.11725 (cyclic-quadrilateral
-positive and congruent-sides negative parts), https://arxiv.org/abs/2412.11725. Moved from
-`OpenConjectures/Geometry/ErdosProblem353`.
--/
-public theorem_wanted rightAngledTriangle_holds : rightAngledTriangle
 
 /--
 Resolved true: Every formalized target is proved. Koizumi (arXiv:2501.01914, Proc. Amer. Math.
