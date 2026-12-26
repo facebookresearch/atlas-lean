@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Analysis.Matrix.PosDef
 public import Domains.Chemistry.SpectralMolecularGraphTheory.SpectralInvariants
 public import Domains.Chemistry.SpectralMolecularGraphTheory.HuckelModel
+import Mathlib.LinearAlgebra.Lagrange
 
 /-!
 # Hall's alternant bond-order matrix theorem
@@ -157,29 +158,6 @@ private theorem aeval_eq_spectralCalculus {V : Type*} [Fintype V] [DecidableEq V
       pow_eq_spectralCalculus hM k, ← spectralCalculus_smul]
     exact spectralCalculus_congr U ν fun _ => by simp
 
-private noncomputable def interpPoly (s : Finset ℝ) (f : ℝ → ℝ) : Polynomial ℝ :=
-  ∑ a ∈ s, Polynomial.C (f a) *
-    ∏ b ∈ s.erase a, Polynomial.C (a - b)⁻¹ * (Polynomial.X - Polynomial.C b)
-
-private theorem interpPoly_eval {s : Finset ℝ} {f : ℝ → ℝ} {x : ℝ} (hx : x ∈ s) :
-    (interpPoly s f).eval x = f x := by
-  rw [interpPoly, Polynomial.eval_finsetSum, Finset.sum_eq_single x]
-  · have hProd : ∏ b ∈ s.erase x, (x - b)⁻¹ * (x - b) = 1 := by
-      refine Finset.prod_eq_one fun b hb => ?_
-      have hne : x - b ≠ 0 := sub_ne_zero.mpr (Finset.ne_of_mem_erase hb).symm
-      exact inv_mul_cancel₀ hne
-    rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_prod]
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_sub, Polynomial.eval_X]
-    rw [hProd, mul_one]
-  · intro a ha hne
-    have hProd : ∏ b ∈ s.erase a, (a - b)⁻¹ * (x - b) = 0 :=
-      Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hne.symm, hx⟩) (by simp)
-    rw [Polynomial.eval_mul, Polynomial.eval_prod]
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_sub, Polynomial.eval_X]
-    rw [hProd, mul_zero]
-  · intro hnx
-    exact absurd hx hnx
-
 private theorem conj_pow_eq_pow {W : Type*} [Fintype W] [DecidableEq W]
     {D M N : Matrix W W ℝ} (hDD : D * D = 1) (hDM : D * M * D = N) (k : ℕ) :
     D * M ^ k * D = N ^ k := by
@@ -267,17 +245,21 @@ private theorem eq_of_posDef_sq_mul_eq_one {W : Type*} [Fintype W] [DecidableEq 
   have hEigM₁ : IsOrthonormalEigendecomposition M U₁ ν₁ := ⟨hE₁.1, hM₁⟩
   have hEigM₂ : IsOrthonormalEigendecomposition M U₂ ν₂ := ⟨hE₂.1, hM₂⟩
   let s : Finset ℝ := Finset.univ.image ν₁ ∪ Finset.univ.image ν₂
-  let Q := interpPoly s (fun x => (Real.sqrt x)⁻¹)
+  let Q := Lagrange.interpolate s id (fun x => (Real.sqrt x)⁻¹)
   have hEval₁ : ∀ i, Q.eval (ν₁ i) = τ₁ i := fun i => by
     have hmem : ν₁ i ∈ s :=
       Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))
-    rw [interpPoly_eval hmem]
+    have hev : Q.eval (ν₁ i) = (Real.sqrt (ν₁ i))⁻¹ :=
+      Lagrange.eval_interpolate_at_node _ Function.injective_id.injOn hmem
+    rw [hev]
     dsimp only [ν₁]
     rw [← inv_pow, Real.sqrt_sq (inv_pos.mpr (hτ₁ i)).le, inv_inv]
   have hEval₂ : ∀ j, Q.eval (ν₂ j) = τ₂ j := fun j => by
     have hmem : ν₂ j ∈ s :=
       Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))
-    rw [interpPoly_eval hmem]
+    have hev : Q.eval (ν₂ j) = (Real.sqrt (ν₂ j))⁻¹ :=
+      Lagrange.eval_interpolate_at_node _ Function.injective_id.injOn hmem
+    rw [hev]
     dsimp only [ν₂]
     rw [← inv_pow, Real.sqrt_sq (inv_pos.mpr (hτ₂ j)).le, inv_inv]
   have hQ₁ : Polynomial.aeval M Q = T₁ := by
@@ -461,11 +443,12 @@ public theorem hall_bondOrderMatrix {V : Type*} [Fintype V] [DecidableEq V]
       by_cases hij : i = j <;> simp [hij]
     rw [hEig.2, hneg, Matrix.mul_neg, Matrix.neg_mul]
   let s₁ : Finset ℝ := Finset.univ.image μ ∪ Finset.univ.image (fun i => -μ i)
-  let Q₁ := interpPoly s₁ realSign
+  let Q₁ := Lagrange.interpolate s₁ id realSign
   have hQ₁_pos : Polynomial.aeval A Q₁ = spectralCalculus U μ realSign := by
     rw [aeval_eq_spectralCalculus hEig Q₁]
     refine spectralCalculus_congr U μ fun i => ?_
-    exact interpPoly_eval (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i)))
+    exact Lagrange.eval_interpolate_at_node realSign Function.injective_id.injOn
+      (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i)))
   have hQ₁_neg : Polynomial.aeval (-A) Q₁ = -spectralCalculus U μ realSign := by
     rw [aeval_eq_spectralCalculus hEigNeg Q₁,
       ← neg_one_smul ℝ (spectralCalculus U μ realSign),
@@ -474,7 +457,9 @@ public theorem hall_bondOrderMatrix {V : Type*} [Fintype V] [DecidableEq V]
     refine congrArg (fun d => U * d * Uᵀ) (congrArg Matrix.diagonal (funext fun i => ?_))
     have hmem : -μ i ∈ s₁ :=
       Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))
-    rw [interpPoly_eval hmem, hNegSign]
+    have hev : Q₁.eval (-μ i) = realSign (-μ i) :=
+      Lagrange.eval_interpolate_at_node realSign Function.injective_id.injOn hmem
+    rw [hev, hNegSign]
     ring
   have hD_sgn : D * spectralCalculus U μ realSign * D = -spectralCalculus U μ realSign := by
     have hConj := conj_aeval_eq_aeval hDD hDAD Q₁
@@ -585,13 +570,15 @@ public theorem hall_bondOrderMatrix {V : Type*} [Fintype V] [DecidableEq V]
     rw [← sq, pow_eq_spectralCalculus hEig 2]
     rfl
   let s₂ : Finset ℝ := Finset.univ.image (fun i => μ i ^ 2)
-  let Q₂ := interpPoly s₂ (fun x => (Real.sqrt x)⁻¹)
+  let Q₂ := Lagrange.interpolate s₂ id (fun x => (Real.sqrt x)⁻¹)
   have hQ₂_AA : Polynomial.aeval (A * A) Q₂ = T₀ := by
     rw [aeval_eq_spectralCalculus hEigAA Q₂]
     dsimp [spectralCalculus, T₀]
     refine congrArg (fun d => U * d * Uᵀ) (congrArg Matrix.diagonal (funext fun i => ?_))
     have hmem : μ i ^ 2 ∈ s₂ := Finset.mem_image_of_mem _ (Finset.mem_univ i)
-    rw [interpPoly_eval hmem, Real.sqrt_sq_eq_abs]
+    have hev : Q₂.eval (μ i ^ 2) = (Real.sqrt (μ i ^ 2))⁻¹ :=
+      Lagrange.eval_interpolate_at_node _ Function.injective_id.injOn hmem
+    rw [hev, Real.sqrt_sq_eq_abs]
   have hDT₀D : D * T₀ * D = T₀ := by
     have hConj := conj_aeval_eq_aeval hDD hDAA Q₂
     rwa [hQ₂_AA] at hConj
