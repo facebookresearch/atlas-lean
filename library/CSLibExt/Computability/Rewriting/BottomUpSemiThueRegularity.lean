@@ -127,35 +127,6 @@ private theorem letters_fst_applySteps {R : List (Rule α)} :
     refine letters_fst_applySteps (R := R) ?_
     rwa [letters_fst_stepAt_target (w := w) htr]
 
-private theorem mTr_append_singleton {R : List (Rule α)} {s t t' : List α}
-    {τ : List (ℕ × Rule α)} {μ : ℕ × Rule α}
-    (hmtr : (rewriteLTS R).MTr s τ t) (htr : (rewriteLTS R).Tr t μ t') :
-    (rewriteLTS R).MTr s (τ ++ [μ]) t' :=
-  LTS.MTr.stepR _ hmtr htr
-
-private theorem mTr_append_iff {R : List (Rule α)} {s t : List α}
-    {τ₁ τ₂ : List (ℕ × Rule α)} :
-    (rewriteLTS R).MTr s (τ₁ ++ τ₂) t ↔
-      ∃ mid, (rewriteLTS R).MTr s τ₁ mid ∧ (rewriteLTS R).MTr mid τ₂ t := by
-  induction τ₁ generalizing s with
-  | nil =>
-    constructor
-    · intro h; exact ⟨s, LTS.MTr.refl, h⟩
-    · rintro ⟨mid, hm, h₂⟩
-      rcases hm with _ | _
-      exact h₂
-  | cons μ τ₁ ih =>
-    constructor
-    · intro h
-      cases h with
-      | stepL htr hrest =>
-        obtain ⟨mid, h₁, h₂⟩ := ih.mp hrest
-        exact ⟨mid, LTS.MTr.stepL htr h₁, h₂⟩
-    · rintro ⟨mid, h₁, h₂⟩
-      cases h₁ with
-      | stepL htr hrest =>
-        exact LTS.MTr.stepL htr (ih.mpr ⟨mid, hrest, h₂⟩)
-
 end Helpers
 
 /-! ### Lemma 3.22: Inverses of left-basic systems are `BU⁻(1)` -/
@@ -359,20 +330,6 @@ private theorem swap_mem_iff {R : List (Rule α)} {r : Rule α} :
   · intro h
     exact ⟨r.2, r.1, h, rfl⟩
 
-private theorem mTr_append_singleton_inv {R : List (Rule α)} {s t : List α}
-    {τ₀ : List (ℕ × Rule α)} {μₙ : ℕ × Rule α}
-    (h : (rewriteLTS R).MTr s (τ₀ ++ [μₙ]) t) :
-    ∃ t_mid, (rewriteLTS R).MTr s τ₀ t_mid ∧ (rewriteLTS R).Tr t_mid μₙ t := by
-  induction τ₀ generalizing s with
-  | nil =>
-    rcases h with _ | ⟨htr, hrest⟩
-    rcases hrest with _ | ⟨-, -⟩
-    exact ⟨s, LTS.MTr.refl, htr⟩
-  | cons μ τ₀ ih =>
-    rcases h with _ | ⟨htr, hrest⟩
-    obtain ⟨t_mid, hτ₀, hlast⟩ := ih hrest
-    exact ⟨t_mid, LTS.MTr.stepL htr hτ₀, hlast⟩
-
 private theorem commute_swap_steps {R : List (Rule α)} {t_mid t t' : List α}
     {pₙ p : ℕ} {vₙ uₙ v u : List α}
     (hₙ : (rewriteLTS (R.map Prod.swap)).Tr t_mid (pₙ, (vₙ, uₙ)) t)
@@ -439,7 +396,7 @@ private theorem insertStep_buMinus_one {R : List (Rule α)} (hR : LeftBasic R) :
     have hpart := markPartition_applySteps (markPartition_ofWord s) hmtr_w
       fun m hm ↦ ⟨hbuτ.1 m hm, hbuτ.2 m hm⟩
     by_cases hle : μ.1 + μ.2.1.length ≤ lastZeroBound s.length τ
-    · refine ⟨τ ++ [μ], mTr_append_singleton hmτ htr, ?_, ?_⟩
+    · refine ⟨τ ++ [μ], LTS.MTr.stepR _ hmτ htr, ?_, ?_⟩
       · have hstep := markPartition_stepAt hpart hle
         refine ⟨fun m hm ↦ ?_, fun m hm a ha ↦ ?_⟩
         · rw [markedSteps_append] at hm
@@ -470,7 +427,8 @@ private theorem insertStep_buMinus_one {R : List (Rule α)} (hR : LeftBasic R) :
       obtain ⟨τ₀, μₙ, hsplit⟩ := List.eq_nil_or_concat τ |>.resolve_left hne
       rw [List.concat_eq_append] at hsplit
       subst hsplit
-      obtain ⟨t_mid, hτ₀, hlast⟩ := mTr_append_singleton_inv hmτ
+      obtain ⟨t_mid, hτ₀, hlast⟩ := LTS.MTr.split hmτ
+      rw [LTS.MTr.singleton_iff] at hlast
       have hτ₀_w : (rewriteLTS (R.map Prod.swap)).MTr
           ((MarkedWord.ofWord s).letters.map Prod.fst) τ₀ t_mid := by
         simpa [letters_fst_ofWord] using hτ₀
@@ -523,7 +481,7 @@ private theorem insertStep_buMinus_one {R : List (Rule α)} (hR : LeftBasic R) :
       have hpart₀' := markPartition_applySteps (markPartition_ofWord s) hmτ₀'_w
         fun m hm ↦ ⟨hbu₀'.1 m hm, hbu₀'.2 m hm⟩
       have hstepₙ' := markPartition_stepAt hpart₀' hle'
-      refine ⟨τ₀' ++ [μₙ], mTr_append_singleton hmτ₀' hlast', ?_, ?_⟩
+      refine ⟨τ₀' ++ [μₙ], LTS.MTr.stepR _ hmτ₀' hlast', ?_, ?_⟩
       · refine ⟨fun m hm ↦ ?_, fun m hm a ha ↦ ?_⟩
         · rw [markedSteps_append] at hm
           rcases List.mem_append.mp hm with hm | hm
@@ -1453,7 +1411,7 @@ private structure AncState (α Q : Type*) (k K : ℕ) where
   buf : List (α × Fin (k + 1))
   len_le : buf.length ≤ K
 
-private instance {α Q : Type*} [Finite α] [Finite Q] (k K : ℕ) :
+private instance instFiniteAncState {α Q : Type*} [Finite α] [Finite Q] (k K : ℕ) :
     Finite (AncState α Q k K) := by
   let enc : AncState α Q k K → Q × (Fin K → Option (α × Fin (k + 1))) :=
     fun st ↦ (st.q, fun i ↦ st.buf[i]?)
@@ -1581,7 +1539,7 @@ private theorem ancestorsNFA_complete {Q : Type*} (k : ℕ+) (R : List (Rule α)
       set σp := τz.map fun μ ↦ (μ.1 + s.length, μ.2)
       have hsplit : τ = σp ++ τc := splitAtCut_recombine s.length τ
       rw [hsplit] at hmτ_w hbu_w
-      obtain ⟨mid, hm₁, hm₂⟩ := mTr_append_iff.mp hmτ_w
+      obtain ⟨mid, hm₁, hm₂⟩ := (LTS.MTr.append_iff _).mp hmτ_w
       have hx_len : (MarkedWord.ofWord s).letters.length = s.length := by simp [MarkedWord.ofWord]
       have hx_zero : ∀ a ∈ (MarkedWord.ofWord s).letters, a.2 = 0 := by
         intro a ha
@@ -1692,7 +1650,7 @@ private theorem ancestorsNFA_complete {Q : Type*} (k : ℕ+) (R : List (Rule α)
         refine List.map_congr_left fun μ _ ↦ ?_
         simp only [Function.comp_def, Prod.mk.injEq, and_true]
         omega
-      have hmtr_1 := mTr_append_iff.mp (hrecomb_prev ▸ hmτ_w)
+      have hmtr_1 := (LTS.MTr.append_iff _).mp (hrecomb_prev ▸ hmτ_w)
       obtain ⟨mid_prev, hm₁_prev, hm₂_prev⟩ := hmtr_1
       have hxa_len : (MarkedWord.ofWord (x ++ [a])).letters.length = x.length + 1 := by
         simp [MarkedWord.ofWord]
@@ -1832,7 +1790,7 @@ private theorem ancestorsNFA_complete {Q : Type*} (k : ℕ+) (R : List (Rule α)
         rw [hfront_eq']
         simpa [hx_len, σp, w_extra] using happ_σ
       -- Connect `applySteps (MarkedWord.ofWord s) σp_next` with `applySteps ... σp`.
-      have hmtr_next := mTr_append_iff.mp (hrecomb_next ▸ hmτ_w)
+      have hmtr_next := (LTS.MTr.append_iff _).mp (hrecomb_next ▸ hmτ_w)
       obtain ⟨mid_next, hm₁_next, hm₂_next⟩ := hmtr_next
       have hx_zero' : ∀ c ∈ (MarkedWord.ofWord x).letters, c.2 = 0 := hx_zero
       have hxz_next : x ++ (a :: z) = s := by
@@ -2007,11 +1965,7 @@ public theorem IsBottomUp.isRegular_ancestors {α : Type*} [Finite α]
   have hrev_reg : T.reverse.IsRegular :=
     Language.isRegular_iff.mpr ⟨Set (AncState α Q k (k * maxLhs R)), Fintype.ofFinite _,
       N.toDFA, by simp [hN]⟩
-  have hrev_rev : T.reverse.reverse = T := by
-    ext w
-    simp
-  change T.IsRegular
-  exact hrev_rev ▸ hrev_reg.reverse
+  exact Language.IsRegular.of_reverse hrev_reg
 
 end Regularity
 
