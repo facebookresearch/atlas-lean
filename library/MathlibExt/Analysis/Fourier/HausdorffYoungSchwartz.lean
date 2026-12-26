@@ -57,8 +57,10 @@ namespace MathlibExt.Analysis.Fourier.HausdorffYoungSchwartzWanted
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
--- On integrable L² inputs the integral Fourier transform represents the L² Fourier transform.
-private theorem fourier_ae_eq_L2 {f : E → ℂ} (h₁ : Integrable f volume) (h₂ : MemLp f 2) :
+/-- On a finite-dimensional real inner product space with Lebesgue measure, the integral Fourier
+transform of a complex-valued `L¹ ∩ L²` function agrees almost everywhere with its `L²` Fourier
+transform. -/
+public theorem fourier_ae_eq_L2 {f : E → ℂ} (h₁ : Integrable f volume) (h₂ : MemLp f 2) :
     𝓕 f =ᵐ[volume] (𝓕 (h₂.toLp f) : Lp ℂ 2 (volume : Measure E)) := by
   have hcont : Continuous (𝓕 f) :=
     VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
