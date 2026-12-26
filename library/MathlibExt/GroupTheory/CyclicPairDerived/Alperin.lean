@@ -16,8 +16,8 @@ for the derived length of finite Alperin groups?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Solvable
+import MathlibExt.GroupTheory.CyclicPairDerived.SelfCentralizing
 
 @[expose] public section
 
@@ -31,6 +31,11 @@ CC BY 4.0.
 
 The target states the bound given in the Archive answer, derived length at most `6`, that is `G⁽⁶⁾ =
 1`; it implies the existence of a bound asked for.
+
+In a finite Alperin group, cyclicity of the derived subgroup of each two-generator subgroup
+gives the commutator power condition.
+The fifth derived subgroup then centralizes every normal abelian subgroup. One such subgroup
+is its own centralizer, so the fifth derived subgroup is itself abelian.
 -/
 
 /-- **Alperin group.** A group $G$ is an Alperin group when, for all $x, y \in G$, the derived
@@ -64,6 +69,21 @@ are metabelian and finite Alperin groups are supersoluble (Longobardi-Maj-Smith)
 odd order form a metabelian normal subgroup, and finite Alperin 2-groups have derived length at most
 4 (Wilkens), https://arxiv.org/abs/1401.0300v49.
 -/
-public theorem_wanted alperinGroupDerivedLengthAtMostSix_holds : alperinGroupDerivedLengthAtMostSix
+public theorem alperinGroupDerivedLengthAtMostSix_holds : alperinGroupDerivedLengthAtMostSix := by
+  intro G _ _ hg
+  have h := CyclicPairDerived.pairPowers_of_cyclic hg
+  obtain ⟨A, hn, ha, hc⟩ := CyclicPairDerived.self_centralizing h
+  have hle : Subgroup.derivedSeries G 5 ≤ A := by
+    intro x hx
+    apply hc.le
+    refine Subgroup.mem_centralizer_iff.mpr ?_
+    intro y hy
+    have he : x * y * x⁻¹ = y :=
+      congrArg (fun a : Additive A ↦ a.toMul.val)
+        (DFunLike.congr_fun (CyclicPairDerived.fifth_action A h hx) (Additive.ofMul (⟨y, hy⟩ : A)))
+    exact (mul_inv_eq_iff_eq_mul.mp he).symm
+  rw [show (6 : ℕ) = 5 + 1 from rfl, Subgroup.derivedSeries_succ]
+  exact eq_bot_iff.mpr ((Subgroup.commutator_mono hle hle).trans
+    (Subgroup.commutator_self_eq_bot_iff.mpr ha).le)
 
 end MathlibExt.GroupTheory.AlperinGroupDerivedLengthKourovka18Problem33Wanted
