@@ -35,20 +35,38 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Optimality of maximal-effort vaccination
 
-This module proves Theorems 1–3 of M. J. Penn and C. A. Donnelly, *Optimality of Maximal-Effort
-Vaccination*, Bulletin of Mathematical Biology 85 (2023), doi:10.1007/s11538-023-01179-8:
+This module proves the formalized counterparts (in
+`Domains.Biology.Epidemiology.VaccinationEffort`) of Theorems 1–3 of M. J. Penn and
+C. A. Donnelly, *Optimality of Maximal-Effort Vaccination*, Bulletin of Mathematical Biology 85
+(2023), doi:10.1007/s11538-023-01179-8.
 
-1. `burden_le_of_dominates` (Theorem 1): if two admissible programs $P, Q$ satisfy
-   $\int_0^t P.\mathrm{rate}\,g \le \int_0^t Q.\mathrm{rate}\,g$ for all groups $g$ and $t \ge 0$,
-   then $\mathrm{burden}\,w\,Q \le \mathrm{burden}\,w\,P$.
-2. `exists_optimal_fullEffort` (Theorem 2): any optimal program for $\mathrm{burden}\,w$ under
-   capacity $A$ and supply $B$ can be replaced by an optimal program achieving full maximal effort
-   $\min(\int_0^t \chi, 1)$ (and pointwise total rate $\chi(t)$ while $\int_0^t \chi < 1$, zero
-   thereafter).
-3. `exists_optimal_stoppedEffort` (Theorem 3): any optimal program $P$ for
-   $\mathrm{burden}\,w\,V + F(V.\mathrm{finalDoses})$ can be replaced by an optimal program $Q$
-   with the same terminal group-dose vector achieving stopped maximal effort
-   $\min(\int_0^t \chi, \sum_g P.\mathrm{finalDoses}\,g)$.
+Unlike the paper's unstated regularity conventions, the formalized results assume a valid
+finite-group model (`Model.Valid`: group sizes summing to `1`, nonnegative initial masses
+summing to group size, locally effective transmission rates
+`0 ≤ betaVV ≤ betaUV, betaVU ≤ betaUU`, and `0 < muU ≤ muV` with integral balance laws
+`Model.Solves`), nonnegative group weights with `[0, 1]` severity multipliers (`Weights`),
+and, for Theorems 2–3, a maximal-effort rule `Effort A B χ` (with `A, B` nonnegative on
+`[0, ∞)`, `B` nondecreasing and `[0, ∞)`-differentiable, `χ` bounded and locally integrable,
+and `χ(t) = A(t)` if `∫₀ᵗ χ < B(t)` else `min(A(t), derivWithin B (Ici 0) t)`):
+
+1. `burden_le_of_dominates` (Theorem 1): if `P, Q` are `Admissible` (class `C`: integrable,
+   bounded, nonnegative rates with group-size dose caps and unique `m.Solves` paths with terminal
+   limits, without aggregate capacity/supply constraints) and `Dominates Q P`
+   ($\int_0^t P.\mathrm{rate}\,g \le \int_0^t Q.\mathrm{rate}\,g$ for all $g$ and $t \ge 0$), then
+   $\mathrm{burden}\,w\,Q \le \mathrm{burden}\,w\,P$.
+2. `exists_optimal_fullEffort` (Theorem 2): assuming a feasible minimizer of `burden w` exists
+   (`∃ P, Optimal m A B (burden w) P`, rather than proving existence), there is an optimal program
+   `Q` with cumulative total effort $\sum_g \int_0^t Q.\mathrm{rate}\,g = \min(\int_0^t \chi, 1)$
+   for all $t \ge 0$; furthermore, under the additional hypothesis that `χ` is almost everywhere
+   continuous within `[0, ∞)`, there is an optimal program whose pointwise total rate at every
+   $t \ge 0$ equals $\chi(t)$ for $\int_0^t \chi < 1$ and $0$ for $\int_0^t \chi \ge 1$.
+3. `exists_optimal_stoppedEffort` (Theorem 3): starting from a given feasible minimizer `P` of
+   `J(V) = burden w V + F V.finalDoses` (`Optimal m A B J P`, rather than asserting that a
+   minimizer exists for an arbitrary `F`), there is an optimal program `Q` of `J` with
+   `Q.finalDoses = P.finalDoses` and cumulative total effort
+   $\sum_g \int_0^t Q.\mathrm{rate}\,g = \min(\int_0^t \chi, \sum_g P.\mathrm{finalDoses}\,g)$
+   for all $t \ge 0$, and again under almost-everywhere continuity of `χ` within `[0, ∞)`, an
+   optimal program with the same terminal vector and the pointwise cutoff rate.
 -/
 
 @[expose] public section
@@ -762,7 +780,7 @@ private lemma exp_ac_of_lipschitzOn {f : ℝ → ℝ} {a b K B : ℝ} (hab : a �
       _ = Real.exp B * K * dist s₁ s₂ := by ring
   exact hlip'.absolutelyContinuousOnInterval
 
-/-- Closed-form formula for vaccinated susceptibles `Sᵛ_g(t)`. -/
+/-- Lipschitz bound `|Real.exp (-x) - Real.exp (-y)| ≤ |x - y|` for `0 ≤ x, y`. -/
 private lemma abs_exp_neg_sub_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     |Real.exp (-x) - Real.exp (-y)| ≤ |x - y| := by
   wlog hxy : x ≤ y generalizing x y
