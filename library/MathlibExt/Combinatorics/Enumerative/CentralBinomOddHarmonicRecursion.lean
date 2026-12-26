@@ -22,9 +22,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Recurrence for central binomial sums with odd harmonic numbers
 
-Proves `MetaMathlibExt.centralBinomPowSum_oddHarmonic_recursion` from Kunle Adegoke and Robert
-Frontczak, *Three Classes of Combinatorial Sums Involving Central Binomial Coefficients and
-Harmonic Numbers*, INTEGERS 26 (2026), Article A109, Theorem 1 (arXiv:2505.09636).
+Proves `MetaMathlibExt.centralBinomPowSum_oddHarmonic_recursion` from [K. Adegoke and
+R. Frontczak, *Three Classes of Combinatorial Sums Involving Central Binomial Coefficients and
+Harmonic Numbers* (§2, Theorem 1, p. 4, Eq. (11))][adegokeFrontczak2026centralBinom].
 -/
 
 namespace MetaMathlibExt
@@ -153,9 +153,9 @@ and for every $r \ge 1$
 $$(2r+1) S_r^O(n) = n^r c_n \big((2n+1) O_n + 1\big) - S_r(n) +
 2 \sum_{j=1}^{r-1} \binom{r}{j+1} (-1)^{j+1} S_{r-j}^O(n).$$
 
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Theorem 1 (`integers-2026-A109-thm-1`). -/
+Source: [K. Adegoke and R. Frontczak, *Three Classes of Combinatorial Sums Involving Central
+Binomial Coefficients and Harmonic Numbers* (*INTEGERS* 26 (2026), A109, §2, Theorem 1, p. 4,
+Eq. (11))][adegokeFrontczak2026centralBinom]. -/
 public theorem centralBinomPowSum_oddHarmonic_recursion (n : ℕ) :
     centralBinomPowSum oddHarmonic 0 n =
         (n.centralBinom : ℚ) / 4 ^ n * ((2 * n + 1) * oddHarmonic n - 2 * n) ∧
