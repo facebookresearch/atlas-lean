@@ -158,11 +158,6 @@ theorem sup_sameCycle_setoid_swap_le_iff {s t : Setoid α} {x y : α} :
   · exact t.trans' (t.trans' (hst h₁) hxy) (hst h₂)
   · exact t.trans' (t.trans' (hst h₁) (t.symm' hxy)) (hst h₂)
 
--- Merging the classes of two related elements changes nothing.
-theorem sup_sameCycle_setoid_swap_eq_self {s : Setoid α} {x y : α} (h : s x y) :
-    s ⊔ SameCycle.setoid (swap x y) = s :=
-  le_antisymm (sup_sameCycle_setoid_swap_le_iff.2 ⟨le_rfl, h⟩) le_sup_left
-
 -- Merging the classes of two unrelated elements removes exactly one class.
 theorem natCard_quotient_sup_sameCycle_setoid_swap [Finite α] {s : Setoid α} {x y : α}
     (h : ¬ s x y) :
@@ -200,7 +195,8 @@ theorem natCard_quotient_le_sup_sameCycle_setoid_swap_add_one [Finite α] (s : S
     (x y : α) :
     Nat.card (Quotient s) ≤ Nat.card (Quotient (s ⊔ SameCycle.setoid (swap x y))) + 1 := by
   by_cases h : s x y
-  · rw [sup_sameCycle_setoid_swap_eq_self h]; exact Nat.le_succ _
+  · rw [le_antisymm (sup_sameCycle_setoid_swap_le_iff.2 ⟨le_rfl, h⟩) le_sup_left]
+    exact Nat.le_succ _
   · exact (natCard_quotient_sup_sameCycle_setoid_swap h).ge
 
 end Merge
@@ -265,7 +261,9 @@ theorem sameCycle_swap_mul_iff_and_cycleQuotientCount [Fintype α] {σ : Perm α
         cycleQuotientCount ρ := by
     intro ρ
     split_ifs with h
-    · rw [sup_sameCycle_setoid_swap_eq_self (s := SameCycle.setoid ρ) h]; rfl
+    · rw [le_antisymm
+        (sup_sameCycle_setoid_swap_le_iff (s := SameCycle.setoid ρ) |>.2 ⟨le_rfl, h⟩) le_sup_left]
+      rfl
     · exact natCard_quotient_sup_sameCycle_setoid_swap (s := SameCycle.setoid ρ) h
   have hσ := hcount σ
   have hτ := hcount τ
@@ -312,13 +310,15 @@ theorem sameCycle_setoid_swap_mul_of_not_sameCycle [Finite α] {σ : Perm α} {x
     (h : ¬ σ.SameCycle x y) :
     SameCycle.setoid (swap x y * σ) = SameCycle.setoid σ ⊔ SameCycle.setoid (swap x y) := by
   have hxy : x ≠ y := by rintro rfl; exact h (SameCycle.refl σ x)
-  rw [← sameCycle_setoid_swap_mul_sup, sup_sameCycle_setoid_swap_eq_self
-    ((sameCycle_swap_mul_iff hxy).2 h)]
+  rw [← sameCycle_setoid_swap_mul_sup,
+    le_antisymm (sup_sameCycle_setoid_swap_le_iff.2 ⟨le_rfl, (sameCycle_swap_mul_iff hxy).2 h⟩)
+      le_sup_left]
 
 -- A split: the cycle of `σ` through `x` and `y` is the union of two cycles of `swap x y * σ`.
 theorem sameCycle_setoid_eq_swap_mul_sup {σ : Perm α} {x y : α} (h : σ.SameCycle x y) :
     SameCycle.setoid σ = SameCycle.setoid (swap x y * σ) ⊔ SameCycle.setoid (swap x y) := by
-  rw [sameCycle_setoid_swap_mul_sup, sup_sameCycle_setoid_swap_eq_self h]
+  rw [sameCycle_setoid_swap_mul_sup,
+    le_antisymm (sup_sameCycle_setoid_swap_le_iff.2 ⟨le_rfl, h⟩) le_sup_left]
 
 -- Multiplying on the right by `swap x y` acts on whether `x` and `y` share a cycle as multiplying
 -- on the left does.

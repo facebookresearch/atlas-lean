@@ -932,7 +932,7 @@ private lemma order_three_core (R : Matrix (Fin 3) (Fin 3) ℝ)
 /-- Three-dimensional rotation trace formula: a proper rotation with axis `u`
 has trace `1 + 2 cos θ` for some angle `θ ∈ [0, π]`. -/
 lemma exists_angle_of_trace_three (R : Matrix (Fin 3) (Fin 3) ℝ)
-    (horth1 : Rᵀ * R = 1) (_horth2 : R * Rᵀ = 1) (hdetR : R.det = 1)
+    (horth1 : Rᵀ * R = 1) (hdetR : R.det = 1)
     (u : Fin 3 → ℝ)
     (hunit : u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1)
     (haxis : R *ᵥ u = u) :

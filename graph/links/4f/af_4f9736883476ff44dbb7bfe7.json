@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/cryptographic-meta-complexity/limits-of-np-hardness/is-karp-reduction.md"}], "id": "af_4f9736883476ff44dbb7bfe7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.IsLevinReduction.isKarpReduction"}}]}

@@ -15,10 +15,15 @@ has norm one and belongs to $\mathcal H_{\ell,\ell}$. In particular it has third
 - [Shifts and norms on a joint orbital weight](shifts-and-norms-on-a-joint-orbital-weight.md)
 - [Gaussian integral](../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
 - [Segal–Bargmann–Fock space](../../../Analysis/harmonic-analysis/time-frequency-representations/segal-bargmann-fock-space.md): its one-variable normalized monomial, rescaled by $x_1+i x_2=\sqrt{\pi}\,w$, gives the planar Gaussian squared norm $\ell!$ of $(x_1+i x_2)^\ell$ with measure $\pi^{-1}e^{-(x_1^2+x_2^2)}\,dx_1\,dx_2$.
+- [Commutators of $x_+ = x_1 + i x_2$ with orbital angular momentum](x-plus-orbital-angular-momentum-commutators.md)
 
 ## Expansion
 
-Attach the $x_+=x_1+ix_2$ commutators in (8.31) and their use to raise the joint highest weight from (8.30) to (8.32), p. 212.
+- Prove that $\psi_{0,0}(x) = \pi^{-3/4} e^{-|x|^2/2}$ belongs to $\mathcal{H}_{0,0}$ and has $\|\psi_{0,0}\|_2 = 1$ (stated without proof in Teschl, 2014, Section 8.2, p. 212, (8.30)).
+- Prove that for every $\psi \in \mathcal{H}_{\ell, \ell}$, $L_3(x_+ \psi) = (\ell + 1)(x_+ \psi)$ (Teschl, 2014, Section 8.2, p. 212, (8.31)–(8.32)).
+- Prove that for every $\psi \in \mathcal{H}_{\ell, \ell}$ with $L_+ \psi = 0$, $L_+(x_+ \psi) = 0$ (Teschl, 2014, Section 8.2, p. 212, (8.31)–(8.32)).
+- Prove that for every $\psi \in \mathcal{H}_{\ell, \ell}$ with $L_+ \psi = 0$, $L^2(x_+ \psi) = (\ell + 1)(\ell + 2)(x_+ \psi)$ (Teschl, 2014, Section 8.2, p. 212, (8.31)–(8.32)).
+- Prove that $\|(x_1 + i x_2)^\ell \psi_{0,0}\|_2^2 = \ell!$ for every integer $\ell \ge 0$ (stated without proof in Teschl, 2014, Section 8.2, p. 212, (8.32)–(8.33)).
 
 ## Sources
 

@@ -875,6 +875,33 @@ theorem erase_bind {α β} (current : TraceResult α) (next : α → TraceResult
   | mk result trace =>
       cases result <;> rfl
 
+/-- If `current` returns `some value`, then `current.bind next` returns the result of
+`next value`. -/
+theorem bind_result_of_eq_some {α β}
+    (current : TraceResult α) (next : α → TraceResult β) (value : α)
+    (hresult : current.result = some value) :
+    (current.bind next).result = (next value).result := by
+  change (current.bind next).erase = (next value).erase
+  rw [TraceResult.erase_bind]
+  change current.result.bind (fun item => (next item).result) = _
+  rw [hresult]
+  rfl
+
+/-- Erasing a bind agrees with an `Option.bind`: if `traced` erases to `raw`, and
+`nextTraced value` erases to `next value` for every `value` with `raw = some value`, then
+`(traced.bind nextTraced).erase = raw.bind next`. -/
+theorem erase_bind_congr {α β}
+    (traced : TraceResult α) (raw : Option α)
+    (nextTraced : α → TraceResult β) (next : α → Option β)
+    (hsource : traced.erase = raw)
+    (hnext : ∀ value, raw = some value →
+      (nextTraced value).erase = next value) :
+    (traced.bind nextTraced).erase = raw.bind next := by
+  rw [TraceResult.erase_bind, hsource]
+  cases hraw : raw with
+  | none => simp
+  | some value => simpa [hraw] using hnext value hraw
+
 /-- The trace side of `bind`: a rejected first operation retains its local
 trace, while a successful continuation appends its trace in execution order. -/
 theorem trace_bind {α β} (current : TraceResult α) (next : α → TraceResult β) :
@@ -1205,6 +1232,31 @@ theorem erase_pendingRunRead {κ ν} (state : MergeState κ ν) (index : Int) :
     (pendingRunRead? state index).erase =
       if 0 ≤ index then state.pending[index.toNat]? else none := by
   rfl
+
+/-- Reading the pending run at a natural index below `state.pending.size` returns that run. -/
+theorem pendingRunRead_result_of_bounds {κ ν} (state : MergeState κ ν)
+    (index : Nat) (hindex : index < state.pending.size) :
+    (TraceResult.pendingRunRead? state (Int.ofNat index)).result =
+      some state.pending[index] := by
+  change (TraceResult.pendingRunRead? state (Int.ofNat index)).erase = _
+  rw [TraceResult.erase_pendingRunRead]
+  have hnonnegative : 0 ≤ Int.ofNat index := Int.natCast_nonneg _
+  rw [ite_eq_left hnonnegative]
+  have htoi : (Int.ofNat index).toNat = index := rfl
+  rw [htoi]
+  exact Array.getElem?_eq_getElem hindex
+
+/-- Reading the pending run at a natural index `i` returns `run` when
+`state.pending[i]? = some run`. -/
+theorem pendingRunRead_result_of_getElem? {κ ν}
+    (state : MergeState κ ν) (i : Nat) (run : PendingRun)
+    (hget : state.pending[i]? = some run) :
+    (TraceResult.pendingRunRead? state (Int.ofNat i)).result = some run := by
+  change (TraceResult.pendingRunRead? state (Int.ofNat i)).erase = some run
+  rw [TraceResult.erase_pendingRunRead]
+  have hnonnegative : 0 ≤ Int.ofNat i := Int.natCast_nonneg _
+  rw [ite_eq_left hnonnegative]
+  simpa using hget
 
 @[simp]
 theorem erase_pendingRunWrite {κ ν} (state : MergeState κ ν) (index : Int)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/missed-dose-protocols-under-random-nonadherence/forward-concentration.md"}], "id": "af_b545da113c6061a56de85b36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NonadherentBolusDosingWanted.forwardConcentration"}}]}

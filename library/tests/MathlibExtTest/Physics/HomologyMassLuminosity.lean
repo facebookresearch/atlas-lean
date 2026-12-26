@@ -38,13 +38,11 @@ example (M R μ κ : Fin 2 → ℝ) (G ℛ a c : ℝ)
     (hμ : ∀ i, 0 < μ i) (hκ : ∀ i, 0 < κ i)
     (hG : 0 < G) (hℛ : 0 < ℛ) (ha : 0 < a) (hc : 0 < c)
     (r P ρ T l : Fin 2 → ℝ → ℝ)
-    (hr_cont : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (hr_mono : ∀ i, StrictMonoOn (r i) (Icc 0 1))
-    (hr_zero : ∀ i, r i 0 = 0) (hr_surface : ∀ i, r i 1 = R i)
+    (hr_zero : ∀ i, r i 0 = 0)
     (hρ_pos : ∀ i, ∀ x ∈ Ioo 0 1, 0 < ρ i x)
     (hT_pos : ∀ i, ∀ x ∈ Ioo 0 1, 0 < T i x)
     (hP_cont : ∀ i, ContinuousOn (P i) (Icc 0 1))
-    (hP_diff : ∀ i, ContDiffOn ℝ 1 (P i) (Ioo 0 1))
     (hP_surface : ∀ i, P i 1 = 0)
     (hMass : ∀ i, ∀ x ∈ Ioo 0 1,
       HasDerivAt (r i) (M i / (4 * π * r i x ^ 2 * ρ i x)) x)
@@ -77,8 +75,8 @@ example (M R μ κ : Fin 2 → ℝ) (G ℛ a c : ℝ)
         (f * q * M 1 / l 1 1) / (f * q * M 0 / l 0 1)
           = (μ 0 / μ 1) ^ 4 * ((M 1 / M 0) ^ 2)⁻¹ * (κ 1 / κ 0)) :=
     MathlibExt.Physics.homology_mass_luminosity M R μ κ G ℛ a c hM hR hμ hκ
-      hG hℛ ha hc r P ρ T l hr_cont hr_mono hr_zero hr_surface hρ_pos hT_pos
-      hP_cont hP_diff hP_surface hMass hHydro hGas hRadiative hl_cont hl_pos
+      hG hℛ ha hc r P ρ T l hr_mono hr_zero hρ_pos hT_pos
+      hP_cont hP_surface hMass hHydro hGas hRadiative hl_cont hl_pos
       hHomology
   obtain ⟨h_interior, -, -⟩ := hmain
   have hmem : (1 / 2 : ℝ) ∈ Ioo 0 1 := ⟨by norm_num, by norm_num⟩
@@ -99,13 +97,11 @@ example (M R μ κ : Fin 2 → ℝ) (G ℛ a c : ℝ)
     (hμ : ∀ i, 0 < μ i) (hκ : ∀ i, 0 < κ i)
     (hG : 0 < G) (hℛ : 0 < ℛ) (ha : 0 < a) (hc : 0 < c)
     (r P ρ T l : Fin 2 → ℝ → ℝ)
-    (hr_cont : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (hr_mono : ∀ i, StrictMonoOn (r i) (Icc 0 1))
-    (hr_zero : ∀ i, r i 0 = 0) (hr_surface : ∀ i, r i 1 = R i)
+    (hr_zero : ∀ i, r i 0 = 0)
     (hρ_pos : ∀ i, ∀ x ∈ Ioo 0 1, 0 < ρ i x)
     (hT_pos : ∀ i, ∀ x ∈ Ioo 0 1, 0 < T i x)
     (hP_cont : ∀ i, ContinuousOn (P i) (Icc 0 1))
-    (hP_diff : ∀ i, ContDiffOn ℝ 1 (P i) (Ioo 0 1))
     (hP_surface : ∀ i, P i 1 = 0)
     (hMass : ∀ i, ∀ x ∈ Ioo 0 1,
       HasDerivAt (r i) (M i / (4 * π * r i x ^ 2 * ρ i x)) x)
@@ -129,8 +125,8 @@ example (M R μ κ : Fin 2 → ℝ) (G ℛ a c : ℝ)
         (f * q * M 1 / l 1 1) / (f * q * M 0 / l 0 1)
           = (μ 0 / μ 1) ^ 4 * ((M 1 / M 0) ^ 2)⁻¹ * (κ 1 / κ 0)) :=
     MathlibExt.Physics.homology_mass_luminosity M R μ κ G ℛ a c hM hR hμ hκ
-      hG hℛ ha hc r P ρ T l hr_cont hr_mono hr_zero hr_surface hρ_pos hT_pos
-      hP_cont hP_diff hP_surface hMass hHydro hGas hRadiative hl_cont hl_pos
+      hG hℛ ha hc r P ρ T l hr_mono hr_zero hρ_pos hT_pos
+      hP_cont hP_surface hMass hHydro hGas hRadiative hl_cont hl_pos
       hHomology
   obtain ⟨h_interior, -, -⟩ := hmain
   have hmem : (1 / 2 : ℝ) ∈ Ioo 0 1 := ⟨by norm_num, by norm_num⟩
@@ -142,13 +138,11 @@ example (M R μ κ : Fin 2 → ℝ) (G ℛ a c : ℝ)
     (hμ : ∀ i, 0 < μ i) (hκ : ∀ i, 0 < κ i)
     (hG : 0 < G) (hℛ : 0 < ℛ) (ha : 0 < a) (hc : 0 < c)
     (r P ρ T l : Fin 2 → ℝ → ℝ)
-    (hr_cont : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (hr_mono : ∀ i, StrictMonoOn (r i) (Icc 0 1))
-    (hr_zero : ∀ i, r i 0 = 0) (hr_surface : ∀ i, r i 1 = R i)
+    (hr_zero : ∀ i, r i 0 = 0)
     (hρ_pos : ∀ i, ∀ x ∈ Ioo 0 1, 0 < ρ i x)
     (hT_pos : ∀ i, ∀ x ∈ Ioo 0 1, 0 < T i x)
     (hP_cont : ∀ i, ContinuousOn (P i) (Icc 0 1))
-    (hP_diff : ∀ i, ContDiffOn ℝ 1 (P i) (Ioo 0 1))
     (hP_surface : ∀ i, P i 1 = 0)
     (hMass : ∀ i, ∀ x ∈ Ioo 0 1,
       HasDerivAt (r i) (M i / (4 * π * r i x ^ 2 * ρ i x)) x)
@@ -179,8 +173,8 @@ example (M R μ κ : Fin 2 → ℝ) (G ℛ a c : ℝ)
         (f * q * M 1 / l 1 1) / (f * q * M 0 / l 0 1)
           = (μ 0 / μ 1) ^ 4 * ((M 1 / M 0) ^ 2)⁻¹ * (κ 1 / κ 0)) :=
     MathlibExt.Physics.homology_mass_luminosity M R μ κ G ℛ a c hM hR hμ hκ
-      hG hℛ ha hc r P ρ T l hr_cont hr_mono hr_zero hr_surface hρ_pos hT_pos
-      hP_cont hP_diff hP_surface hMass hHydro hGas hRadiative hl_cont hl_pos
+      hG hℛ ha hc r P ρ T l hr_mono hr_zero hρ_pos hT_pos
+      hP_cont hP_surface hMass hHydro hGas hRadiative hl_cont hl_pos
       hHomology
   obtain ⟨-, h_surface, -⟩ := hmain
   rw [eμ, eM, eκ] at h_surface
@@ -193,13 +187,11 @@ example (M R μ κ : Fin 2 → ℝ) (G ℛ a c : ℝ)
     (hμ : ∀ i, 0 < μ i) (hκ : ∀ i, 0 < κ i)
     (hG : 0 < G) (hℛ : 0 < ℛ) (ha : 0 < a) (hc : 0 < c)
     (r P ρ T l : Fin 2 → ℝ → ℝ)
-    (hr_cont : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (hr_mono : ∀ i, StrictMonoOn (r i) (Icc 0 1))
-    (hr_zero : ∀ i, r i 0 = 0) (hr_surface : ∀ i, r i 1 = R i)
+    (hr_zero : ∀ i, r i 0 = 0)
     (hρ_pos : ∀ i, ∀ x ∈ Ioo 0 1, 0 < ρ i x)
     (hT_pos : ∀ i, ∀ x ∈ Ioo 0 1, 0 < T i x)
     (hP_cont : ∀ i, ContinuousOn (P i) (Icc 0 1))
-    (hP_diff : ∀ i, ContDiffOn ℝ 1 (P i) (Ioo 0 1))
     (hP_surface : ∀ i, P i 1 = 0)
     (hMass : ∀ i, ∀ x ∈ Ioo 0 1,
       HasDerivAt (r i) (M i / (4 * π * r i x ^ 2 * ρ i x)) x)
@@ -236,8 +228,8 @@ example (M R μ κ : Fin 2 → ℝ) (G ℛ a c : ℝ)
         (f * q * M 1 / l 1 1) / (f * q * M 0 / l 0 1)
           = (μ 0 / μ 1) ^ 4 * ((M 1 / M 0) ^ 2)⁻¹ * (κ 1 / κ 0)) :=
     MathlibExt.Physics.homology_mass_luminosity M R μ κ G ℛ a c hM hR hμ hκ
-      hG hℛ ha hc r P ρ T l hr_cont hr_mono hr_zero hr_surface hρ_pos hT_pos
-      hP_cont hP_diff hP_surface hMass hHydro hGas hRadiative hl_cont hl_pos
+      hG hℛ ha hc r P ρ T l hr_mono hr_zero hρ_pos hT_pos
+      hP_cont hP_surface hMass hHydro hGas hRadiative hl_cont hl_pos
       hHomology
   obtain ⟨-, -, h_life⟩ := hmain
   have hτ := h_life f q hf hq

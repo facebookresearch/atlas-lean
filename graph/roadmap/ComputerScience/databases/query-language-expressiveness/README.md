@@ -8,6 +8,7 @@
 - [Document spanners](document-spanners/README.md)
 - [Equivalence to a lower nesting level of regular expressions with binding is undecidable](equivalence-to-a-lower-nesting-level-of-regular.md)
 - [Regular expressions with binding and nesting levels](regular-expressions-with-binding-and-levels.md)
+- [Language of a regular expression with binding](language-of-a-regular-expression-with-binding.md)
 - [SHACL shape constraints](shacl-shape-constraints/README.md)
 - [SPARQL patterns](sparql-patterns/README.md)
 - [Denote congr](denote-congr.md)

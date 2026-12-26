@@ -24,24 +24,49 @@ positive integers whose base-`p` digit sums add up to `s_p(n)`.
 
 @[expose] public section
 
-private lemma digitSum_one_aux (p : ℕ) (hp : 2 ≤ p) : (Nat.digits p 1).sum = 1 := by
-  rw [Nat.digits_def' (by omega : 1 < p) (by omega : 0 < 1)]
-  simp [Nat.div_eq_of_lt (by omega : 1 < p), Nat.mod_eq_of_lt (by omega : 1 < p)]
+private lemma digitSum_one_aux (p : ℕ) : (Nat.digits p 1).sum = 1 := by
+  rcases p with _ | _ | p
+  · simp
+  · simp
+  · simp [Nat.div_eq_of_lt (show 1 < p + 1 + 1 by omega)]
 
-private lemma digitSum_mul_p (p j : ℕ) (hp : 2 ≤ p) (hj : 0 < j) :
+private lemma digitSum_mul_p (p j : ℕ) (hp : 0 < p) :
     (Nat.digits p (j * p)).sum = (Nat.digits p j).sum := by
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · simp
+  rcases Nat.lt_or_ge p 2 with hp1 | hp
+  · obtain rfl : p = 1 := by omega
+    simp [Nat.digits_one]
   rw [Nat.digits_def' (by omega : 1 < p) (Nat.mul_pos hj (by omega)),
       List.sum_cons, show j * p % p = 0 from by simp,
       show j * p / p = j from Nat.mul_div_cancel j (by omega : 0 < p),
       Nat.zero_add]
 
-private lemma digitSum_div_p_of_mod_eq_zero (p n : ℕ) (hp : 2 ≤ p) (hn : 0 < n)
-    (hmod : n % p = 0) :
+private lemma digitSum_div_p_of_mod_eq_zero (p n : ℕ) (hmod : n % p = 0) :
     (Nat.digits p n).sum = (Nat.digits p (n / p)).sum := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  rcases Nat.lt_or_ge p 2 with hp | hp
+  · interval_cases p
+    · simp at hmod; omega
+    · simp
   rw [Nat.digits_def' (by omega : 1 < p) hn, List.sum_cons, hmod, Nat.zero_add]
 
-private lemma digitSum_sub_one (p n : ℕ) (hp : 2 ≤ p) (hn : 1 < n) (hmod : 0 < n % p) :
+private lemma digitSum_sub_one (p n : ℕ) (hmod : 0 < n % p) :
     (Nat.digits p (n - 1)).sum = (Nat.digits p n).sum - 1 := by
+  rcases Nat.lt_or_ge p 2 with hp | hp
+  · interval_cases p
+    · simp at hmod
+      rcases n with _ | _ | n
+      · omega
+      · simp
+      · simp
+    · have : n % 1 = 0 := Nat.mod_one n
+      omega
+  rcases Nat.lt_or_ge n 2 with hn | hn
+  · interval_cases n
+    · simp at hmod
+    · simp [digitSum_one_aux]
   have hlt : n % p < p := Nat.mod_lt n (by omega)
   have hn1 : 0 < n - 1 := by omega
   rw [Nat.digits_def' (by omega : 1 < p) (by omega : 0 < n),
@@ -57,23 +82,31 @@ private lemma digitSum_sub_one (p n : ℕ) (hp : 2 ≤ p) (hn : 1 < n) (hmod : 0
   rw [heq1, heq2]
   omega
 
-private lemma digitSum_pos_of_pos (p n : ℕ) (hp : 2 ≤ p) (hn : 0 < n) :
+private lemma digitSum_pos_of_pos (p n : ℕ) (hn : 0 < n) :
     0 < (Nat.digits p n).sum := by
+  rcases Nat.lt_or_ge p 2 with hp | hp
+  · interval_cases p
+    · rcases n with _ | n
+      · omega
+      · simp
+    · simp [Nat.digits_one]; omega
   rw [Nat.digits_def' (by omega : 1 < p) hn, List.sum_cons]
   by_cases h : n % p = 0
   · have hd : 0 < n / p := by
       have hdvd : p ∣ n := Nat.dvd_of_mod_eq_zero h
       exact Nat.div_pos (Nat.le_of_dvd hn hdvd) (by omega)
-    have := digitSum_pos_of_pos p (n / p) hp hd
+    have := digitSum_pos_of_pos p (n / p) hd
     omega
   · have : 0 < n % p := Nat.pos_of_ne_zero h
     omega
 termination_by n
 decreasing_by exact Nat.div_lt_self hn (by omega)
 
-private lemma div_p_pos_of_mod_zero (p n : ℕ) (hp : 2 ≤ p) (hn : 0 < n) (hmod : n % p = 0) :
-    0 < n / p :=
-  Nat.div_pos (Nat.le_of_dvd hn (Nat.dvd_of_mod_eq_zero hmod)) (by omega)
+private lemma div_p_pos_of_mod_zero (p n : ℕ) (hn : 0 < n) (hmod : n % p = 0) :
+    0 < n / p := by
+  rcases Nat.eq_zero_or_pos p with rfl | hp
+  · simp at hmod; omega
+  exact Nat.div_pos (Nat.le_of_dvd hn (Nat.dvd_of_mod_eq_zero hmod)) hp
 
 private lemma list_sum_mul_right (l : List ℕ) (c : ℕ) :
     (l.map (· * c)).sum = l.sum * c := by
@@ -96,8 +129,8 @@ theorem exists_list_sum_eq_digits_sum_eq (p : ℕ) (hp : 2 ≤ p) (n : ℕ) (hn 
       exact ⟨[n], rfl, by simp [hn], by simp, by simp⟩
     · have hk2' : 2 ≤ k := by omega
       by_cases hmod : n % p = 0
-      · have hdiv := digitSum_div_p_of_mod_eq_zero p n hp hn hmod
-        have hn' : 0 < n / p := div_p_pos_of_mod_zero p n hp hn hmod
+      · have hdiv := digitSum_div_p_of_mod_eq_zero p n hmod
+        have hn' : 0 < n / p := div_p_pos_of_mod_zero p n hn hmod
         have hlt : n / p < n := Nat.div_lt_self hn (by omega)
         have hk2'' : k ≤ (Nat.digits p (n / p)).sum := by rw [← hdiv]; exact hk2
         obtain ⟨l, hl_len, hl_pos, hl_sum, hl_dig⟩ := ih (n / p) hlt hn' k hk1 hk2''
@@ -115,18 +148,18 @@ theorem exists_list_sum_eq_digits_sum_eq (p : ℕ) (hp : 2 ≤ p) (n : ℕ) (hn 
             apply List.map_congr_left
             intro x hx
             simp only [Function.comp]
-            exact digitSum_mul_p p x hp (hl_pos x hx)
+            exact digitSum_mul_p p x (by omega)
           rw [key, hl_dig, ← hdiv]
       · have hmod' : 0 < n % p := Nat.pos_of_ne_zero hmod
-        have hdig1 := digitSum_one_aux p hp
+        have hdig1 := digitSum_one_aux p
         have hn_ge2 : 1 < n := by
           by_contra hle
           push Not at hle
           interval_cases n
           rw [hdig1] at hk2; omega
         have hn1 : 0 < n - 1 := by omega
-        have hsub := digitSum_sub_one p n hp hn_ge2 hmod'
-        have hsum_pos : 0 < (Nat.digits p n).sum := digitSum_pos_of_pos p n hp hn
+        have hsub := digitSum_sub_one p n hmod'
+        have hsum_pos : 0 < (Nat.digits p n).sum := digitSum_pos_of_pos p n hn
         have hk_sub : k - 1 ≤ (Nat.digits p (n - 1)).sum := by rw [hsub]; omega
         have hlt' : n - 1 < n := by omega
         obtain ⟨l, hl_len, hl_pos, hl_sum, hl_dig⟩ :=

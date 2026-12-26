@@ -26,6 +26,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.PerfectGraph
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPerfectSatDecPolyManyOneRedFeedbackVertexSetPerfect
 
 @[expose] public section
 
@@ -66,38 +67,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The polynomial-time many-one reduction is proved and re-exported by the module
+header above; only NP membership remains wanted here.
 -/
-
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance whose graph is
-perfect. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧
-    MathlibExt.Combinatorics.SimpleGraph.PerfectGraphWanted.IsPerfect (Graph i)
-
-open Classical in
-/-- FEEDBACK VERTEX SET on perfect graphs as a decision problem over bitstrings. -/
-noncomputable def feedbackVertexSetPerfectDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
 
 /-- **FEEDBACK VERTEX SET on perfect graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted feedbackVertexSetPerfect_mem_NP :
     feedbackVertexSetPerfectDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FEEDBACK VERTEX SET on perfect graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT7]; Brandstädt, Brito, Klein,
-Nogueira and Protti (2013). -/
-public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetPerfect :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec feedbackVertexSetPerfectDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPerfect

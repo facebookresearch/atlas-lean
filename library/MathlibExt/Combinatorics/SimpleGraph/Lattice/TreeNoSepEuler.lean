@@ -259,10 +259,6 @@ theorem tnse_box_minus_tree_connected {R : ℕ} {L : List (Sym2 ↥(box 2 R))}
     (tnse_deleteList (boxInduce R) L).Connected :=
   tnse_connected_deleteList_of_allNonBridge (boxInduce R) (boxInduce_connected R) hnb
 
-theorem tnse_box_minus_nil_connected (R : ℕ) :
-    (tnse_deleteList (boxInduce R) []).Connected := by
-  simpa using boxInduce_connected R
-
 theorem tnse_box_minus_singleHorizEdge_connected {R : ℕ} {x y : ℤ}
     (hx : x.natAbs ≤ R) (hx1 : (x + 1).natAbs ≤ R) (hy : y.natAbs ≤ R) (hy1 : (y + 1).natAbs ≤ R) :
     (tnse_deleteList (boxInduce R)

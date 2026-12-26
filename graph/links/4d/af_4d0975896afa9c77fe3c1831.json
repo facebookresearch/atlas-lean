@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/phase-field-models-of-tumor-growth/cell-rate-pair-le.md"}], "id": "af_4d0975896afa9c77fe3c1831", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationDynamics.MultiphaseTumourNutrient.Model.cellRate_pair_le"}}]}

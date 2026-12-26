@@ -35,12 +35,13 @@ If the spectral radius of `K` is below one, the unique solution is `(1 - K)⁻¹
 which is nonnegative. Total terminal flow equals total fresh feed for any solution,
 without a spectral-radius assumption.
 
+The theorem requires no upper bound on the sum of outgoing return fractions at a unit.
+
 Source for the splitter balances: *Introduction to Chemical Engineering Processes*,
 Wikibooks, [How to Analyze a Recycle System](https://en.wikibooks.org/wiki/Introduction_to_Chemical_Engineering_Processes/How_to_Analyze_a_Recycle_System). -/
 public theorem linear_recycle_balances {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
     (send receive : E → V) (fraction : E → ℝ) (fresh : V → ℝ)
-    (hfrac : ∀ e, 0 ≤ fraction e) (hfresh : ∀ i, 0 ≤ fresh i)
-    (_hshares : ∀ j, (∑ e, if send e = j then fraction e else 0) ≤ 1) :
+    (hfrac : ∀ e, 0 ≤ fraction e) (hfresh : ∀ i, 0 ≤ fresh i) :
     let K : Matrix V V ℝ := fun i j =>
       ∑ e, if send e = j ∧ receive e = i then fraction e else 0
     let balanced (x : V → ℝ) := ∀ i, x i = fresh i +

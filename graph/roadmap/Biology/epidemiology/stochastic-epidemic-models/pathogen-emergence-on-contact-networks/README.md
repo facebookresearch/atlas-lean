@@ -4,3 +4,4 @@ Whether a newly introduced pathogen strain causes a major outbreak or dies out e
 
 - [Offspring generating function of the continuous offspring-production model](offspring-generating-function-of-continuous-offspring-production.md)
 - [Emergence probability on a configuration-model network](emergence-probability-on-a-configuration-model-network.md)
+- [Offspring Law Of Clocks](offspring-law-of-clocks.md)

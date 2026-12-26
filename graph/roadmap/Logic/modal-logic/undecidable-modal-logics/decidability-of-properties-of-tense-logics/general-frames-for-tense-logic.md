@@ -24,7 +24,7 @@ For tense logics the source writes $\mathscr{L}_t$ for the language, $\Box$ for 
 
 ## Depends on
 
-- [Normal extensions of transitive tense logic](../normal-extensions-of-transitive-tense-logic.md)
+- [Normal extensions of a tense logic](../normal-extensions-of-transitive-tense-logic.md)
 
 ## Proof depends on
 

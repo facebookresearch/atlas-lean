@@ -12,7 +12,7 @@ In particular the equivalence holds for hereditary classes (classes closed under
 ## Proof depends on
 
 - [Monadic stability gives bounded Flipper wins](stability-gives-bounded-wins.md)
-- [Bounded Flipper wins imply monadic stability](bounded-wins-imply-stability.md)
+- [Monadic stability from bounded wins in the shrinking game](monadic-stability-from-shrinking-wins.md)
 
 ## Sources
 

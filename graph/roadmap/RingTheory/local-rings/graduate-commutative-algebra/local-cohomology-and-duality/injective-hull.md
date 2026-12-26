@@ -4,9 +4,14 @@ Let $R$ be a ring and $M$ an $R$-module. An injective map $M \to E$ is an *injec
 if $E$ is an injective $R$-module and the inclusion is essential: every nonzero submodule of $E$
 meets the image of $M$ nontrivially.
 
+## Depends on
+
+- [Essential extension of modules](essential-extension.md)
+
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: injective modules.
+
+The essential-extension link explains the condition on the inclusion. The only remaining prerequisite is a definition of injective modules, to be linked under Depends on.
 
 ## Remarks
 

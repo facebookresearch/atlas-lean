@@ -103,9 +103,8 @@ private theorem integrable_centered (f : EuclideanSpace ℝ (Fin 3) → ℝ)
   refine hexp.congr (Filter.Eventually.of_forall fun v => ?_)
   ring
 
--- The conclusions follow without using positivity of mass.
-set_option linter.unusedVariables false in
-/-- At a fixed position and time, each species has positive mass, real charge, and a measurable
+/-- At a fixed position and time, each species has real mass parameter `m s` (physically positive),
+real charge, and a measurable
 nonnegative velocity density on Euclidean three-space. Integrability of the density and its
 norm-squared-weighted density gives finite particle flux and centered second moments. Number
 density is the zeroth moment, particle flux is the first moment, and species charge and current
@@ -119,10 +118,12 @@ distribution vanishes almost everywhere, and particle flux and both species sour
 
 Source: Richard Fitzpatrick, *Plasma Physics*, "Moments of Distribution Function",
 https://farside.ph.utexas.edu/teaching/plasma/Plasma/node45.html, Eqs. (4.4)–(4.8) and
-(4.11)–(4.14). The source's bold lowercase pressure tensor is denoted by `P` here. -/
+(4.11)–(4.14). The source's bold lowercase pressure tensor is denoted by `P` here.
+The physical model takes positive species masses `m s > 0`; the identities for arbitrary real mass
+parameters `m s` are derived here. -/
 public theorem velocity_moments {S : Type*} [Fintype S]
     (m q : S → ℝ) (f : S → EuclideanSpace ℝ (Fin 3) → ℝ)
-    (hm : ∀ s, 0 < m s) (hf : ∀ s, Measurable (f s))
+    (hf : ∀ s, Measurable (f s))
     (hf_nonneg : ∀ s v, 0 ≤ f s v) (hf_integrable : ∀ s, Integrable (f s) volume)
     (hf_second : ∀ s, Integrable (fun v => ‖v‖ ^ 2 * f s v) volume) :
     let n : S → ℝ := fun s => ∫ v, f s v

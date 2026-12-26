@@ -10,15 +10,6 @@ be its zero set; the subsets of $k^n$ of this form are the *algebraic subsets* o
 
 Then $\mathfrak a \mapsto V(\mathfrak a)$ is a bijection from the set of radical ideals of $A$ onto the set of algebraic subsets of $k^n$, and its inverse is $W \mapsto I(W)$.
 
-## Depends on
-
-- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
-- [Radical of an ideal](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
-
-## Proof depends on
-
-- [Hilbert's Nullstellensatz](hilbert-nullstellensatz.md)
-
 ## Remarks
 
 - Milne's proof combines the strong Nullstellensatz, $I(V(\mathfrak a)) = \sqrt{\mathfrak a}$ for every ideal $\mathfrak a$ (his Theorem 2.16, the case $K = k$ of the linked page), with his Proposition 2.14, which says that $V(I(W))$ is the smallest algebraic subset of $k^n$ containing $W$.

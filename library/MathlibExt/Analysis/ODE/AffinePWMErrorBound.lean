@@ -181,7 +181,7 @@ the trajectory error is at most
 theorem norm_sub_le_exp_mul_of_primitive_le
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (A : E →L[ℝ] E) (b : E) (c : ℝ → E)
-    (T Q : ℝ) (hT : 0 ≤ T) (hQ : 0 ≤ Q)
+    (T Q : ℝ)
     (s d : ℝ → ℝ) (x y : ℝ → E) (x₀ y₀ : E)
     (hx : ∀ t ∈ Set.Icc 0 T, x t = x₀ +
       ∫ u in (0 : ℝ)..t, (A (x u) + (s u) • b + c u))
@@ -192,6 +192,9 @@ theorem norm_sub_le_exp_mul_of_primitive_le
     (hq : ∀ t ∈ Set.Icc 0 T, |∫ u in (0 : ℝ)..t, (s u - d u)| ≤ Q)
     (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
     ‖x t - y t‖ ≤ Real.exp (‖A‖ * T) * (‖x₀ - y₀‖ + ‖b‖ * Q) := by
+  -- `0 ≤ T` follows from `t ∈ [0, T]`, and `0 ≤ Q` from the primitive bound at `t`.
+  have hT : 0 ≤ T := ht.1.trans ht.2
+  have hQ : 0 ≤ Q := (abs_nonneg _).trans (hq t ht)
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hec : ContinuousOn (fun r => x r - y r) (Icc 0 T) :=
     (continuousOn_of_eq_add_integral hT hxi hx).sub (continuousOn_of_eq_add_integral hT hyi hy)
@@ -229,7 +232,7 @@ exponential factor is `1`, so the error is the initial mismatch plus
 theorem norm_sub_le_of_primitive_le_zeroOperator
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (b : E) (c : ℝ → E)
-    (T Q : ℝ) (hT : 0 ≤ T) (hQ : 0 ≤ Q)
+    (T Q : ℝ)
     (s d : ℝ → ℝ) (x y : ℝ → E) (x₀ y₀ : E)
     (hx : ∀ t ∈ Set.Icc 0 T, x t = x₀ +
       ∫ u in (0 : ℝ)..t, ((0 : E →L[ℝ] E) (x u) + (s u) • b + c u))
@@ -240,7 +243,7 @@ theorem norm_sub_le_of_primitive_le_zeroOperator
     (hq : ∀ t ∈ Set.Icc 0 T, |∫ u in (0 : ℝ)..t, (s u - d u)| ≤ Q)
     (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
     ‖x t - y t‖ ≤ ‖x₀ - y₀‖ + ‖b‖ * Q := by
-  simpa using norm_sub_le_exp_mul_of_primitive_le 0 b c T Q hT hQ s d x y x₀ y₀
+  simpa using norm_sub_le_exp_mul_of_primitive_le 0 b c T Q s d x y x₀ y₀
     hx hy hxi hyi hq t ht
 
 /-- Switched-to-averaged error bound: for `x' = A x + s(t) • b + c(t)`
@@ -251,7 +254,7 @@ for every `t ∈ [0, T]`. -/
 theorem switched_averaged_error_le
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (A : E →L[ℝ] E) (b : E) (c : ℝ → E) (hc : Continuous c)
-    (T ε : ℝ) (Ld : ℝ≥0) (d : ℝ → ℝ) (hT : 0 ≤ T) (hε : 0 < ε)
+    (T ε : ℝ) (Ld : ℝ≥0) (d : ℝ → ℝ) (hε : 0 < ε)
     (hd : ∀ t ∈ Set.Icc 0 T, d t ∈ Set.Icc 0 1)
     (hLip : LipschitzOnWith Ld d (Set.Icc 0 T))
     (x y : ℝ → E) (x₀ y₀ : E)
@@ -261,6 +264,8 @@ theorem switched_averaged_error_le
       ∫ u in (0 : ℝ)..t, (A (y u) + (d u) • b + c u))
     (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
     ‖x t - y t‖ ≤ Real.exp (‖A‖ * T) * (‖x₀ - y₀‖ + ‖b‖ * ε * (1 + (Ld : ℝ) * T / 2)) := by
+  -- `0 ≤ T` follows from `t ∈ [0, T]`.
+  have hT : 0 ≤ T := ht.1.trans ht.2
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hsmul : ∀ {g : ℝ → ℝ}, IntervalIntegrable g volume 0 T →
       IntervalIntegrable (fun u => g u • b) volume 0 T := fun h =>
@@ -271,8 +276,8 @@ theorem switched_averaged_error_le
     (hsmul (intervalIntegrable_pwmSignal ε d 0 T)) x x₀ hx
   have hyi := intervalIntegrable_of_eq_add_integral A c hc hT (fun u => d u • b)
     (hsmul hdi) y y₀ hy
-  have h := norm_sub_le_exp_mul_of_primitive_le A b c T (ε * (1 + (Ld : ℝ) * T / 2)) hT
-    (by positivity) (pwmSignal ε d) d x y x₀ y₀ hx hy hxi hyi
+  have h := norm_sub_le_exp_mul_of_primitive_le A b c T (ε * (1 + (Ld : ℝ) * T / 2))
+    (pwmSignal ε d) d x y x₀ y₀ hx hy hxi hyi
     (fun t ht => abs_pwmPrimitive_le T ε Ld d hT hε hd hLip t ht) t ht
   simpa only [mul_assoc] using h
 
@@ -282,7 +287,7 @@ stays in `[0, c₀ (1 - c₀) ε]` (`pwmPrimitive_const_mem_Icc`), so the error 
 theorem switched_averaged_error_le_of_constDuty_sharp
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (A : E →L[ℝ] E) (b : E) (c : ℝ → E) (hc : Continuous c)
-    (T ε c₀ : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (hc₀ : c₀ ∈ Set.Icc 0 1)
+    (T ε c₀ : ℝ) (hε : 0 < ε) (hc₀ : c₀ ∈ Set.Icc 0 1)
     (x y : ℝ → E) (x₀ y₀ : E)
     (hx : ∀ t ∈ Set.Icc 0 T, x t = x₀ +
       ∫ u in (0 : ℝ)..t, (A (x u) + (pwmSignal ε (fun _ => c₀) u) • b + c u))
@@ -290,6 +295,8 @@ theorem switched_averaged_error_le_of_constDuty_sharp
       ∫ u in (0 : ℝ)..t, (A (y u) + c₀ • b + c u))
     (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
     ‖x t - y t‖ ≤ Real.exp (‖A‖ * T) * (‖x₀ - y₀‖ + ‖b‖ * (c₀ * (1 - c₀) * ε)) := by
+  -- `0 ≤ T` follows from `t ∈ [0, T]`.
+  have hT : 0 ≤ T := ht.1.trans ht.2
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hxi := intervalIntegrable_of_eq_add_integral A c hc hT
     (fun u => pwmSignal ε (fun _ => c₀) u • b)
@@ -297,9 +304,7 @@ theorem switched_averaged_error_le_of_constDuty_sharp
       (intervalIntegrable_pwmSignal ε _ 0 T).2.smul_const _⟩ x x₀ hx
   have hyi := intervalIntegrable_of_eq_add_integral A c hc hT (fun _ => c₀ • b)
     intervalIntegrable_const y y₀ hy
-  have hQ : 0 ≤ c₀ * (1 - c₀) * ε :=
-    mul_nonneg (mul_nonneg hc₀.1 (sub_nonneg.mpr hc₀.2)) hε.le
-  exact norm_sub_le_exp_mul_of_primitive_le A b c T _ hT hQ
+  exact norm_sub_le_exp_mul_of_primitive_le A b c T _
     (pwmSignal ε (fun _ => c₀)) (fun _ => c₀) x y x₀ y₀ hx hy hxi hyi
     (fun t ht => by
       have h := pwmPrimitive_const_mem_Icc ε c₀ t hε hc₀ ht.1
@@ -311,7 +316,7 @@ headline bound. -/
 theorem switched_averaged_error_le_of_constDuty
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (A : E →L[ℝ] E) (b : E) (c : ℝ → E) (hc : Continuous c)
-    (T ε c₀ : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (hc₀ : c₀ ∈ Set.Icc 0 1)
+    (T ε c₀ : ℝ) (hε : 0 < ε) (hc₀ : c₀ ∈ Set.Icc 0 1)
     (x y : ℝ → E) (x₀ y₀ : E)
     (hx : ∀ t ∈ Set.Icc 0 T, x t = x₀ +
       ∫ u in (0 : ℝ)..t, (A (x u) + (pwmSignal ε (fun _ => c₀) u) • b + c u))
@@ -319,7 +324,7 @@ theorem switched_averaged_error_le_of_constDuty
       ∫ u in (0 : ℝ)..t, (A (y u) + c₀ • b + c u))
     (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
     ‖x t - y t‖ ≤ Real.exp (‖A‖ * T) * (‖x₀ - y₀‖ + ‖b‖ * ε) := by
-  refine (switched_averaged_error_le_of_constDuty_sharp A b c hc T ε c₀ hT hε hc₀ x y x₀ y₀
+  refine (switched_averaged_error_le_of_constDuty_sharp A b c hc T ε c₀ hε hc₀ x y x₀ y₀
     hx hy t ht).trans ?_
   have hc1 : c₀ * (1 - c₀) ≤ 1 := by nlinarith [hc₀.1, hc₀.2]
   gcongr

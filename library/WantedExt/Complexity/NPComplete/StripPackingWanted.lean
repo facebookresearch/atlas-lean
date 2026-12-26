@@ -19,6 +19,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.StripPackingDefs
+public import CSLibExt.Complexity.NPComplete.StripPackingSatDecPolyManyOneRedStripPacking
 
 @[expose] public section
 
@@ -45,14 +46,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 checkable in polynomial time. -/
 public theorem_wanted stripPacking_mem_NP :
     stripPackingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to STRIP PACKING.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), STRIP PACKING (axis-aligned, no rotations). -/
-public theorem_wanted satDec_polyManyOneRed_stripPacking :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec stripPackingDec
 
 end MetaMathlibExt.Complexity.NPComplete.StripPacking

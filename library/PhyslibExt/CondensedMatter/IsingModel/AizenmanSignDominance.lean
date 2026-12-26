@@ -303,12 +303,6 @@ lemma asd_signDominance_native (β : ℝ) (J : Sym2 V → ℝ) (hβ : 0 ≤ β) 
   · rw [ising_switching_weighted_vanishing G β J m hnd A hm huv hdisc F]
     exact asd_splitWeightedSum_nonneg G β J hβ hJ m F hF A
 
-lemma asd_signDominance_derived (β : ℝ) (J : Sym2 V → ℝ) (m : Current V)
-    (hnd : ∀ e ∈ G.edgeFinset, ¬ e.IsDiag) (F : ℝ) {u v : V} (huv : u ≠ v)
-    (hsrc : Sharpness.sources G m = {u, v}) :
-    splitWeightedSum G β J m F {u, v} = splitWeightedSum G β J m F ∅ :=
-  ising_switching_weighted_sourceless G β J m hnd huv hsrc F
-
 end Ising
 
 end StatMech

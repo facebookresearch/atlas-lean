@@ -1,6 +1,6 @@
-# The irrational rotation has entropy zero
+# Circle rotations have entropy zero
 
-Let $\alpha$ be irrational. The rotation $x \mapsto x + \alpha$ of the circle $\mathbb{R}/\mathbb{Z}$, with its Haar
+Let $\alpha \in \mathbb{R}$. The rotation $x \mapsto x + \alpha$ of the circle $\mathbb{R}/\mathbb{Z}$, with its Haar
 probability measure (Lebesgue measure), has Kolmogorov–Sinai entropy $0$.
 
 Irrational rotations are ergodic but not mixing, and their entropy is zero: entropy is blind to this kind of
@@ -15,4 +15,4 @@ with a strong generator, and such a transformation has entropy zero.
 
 ## Sources
 
-- O. Sarig, *Lecture Notes on Ergodic Theory* (2023), Proposition 4.7 and its proof.
+- O. Sarig, *Lecture Notes on Ergodic Theory* (2023), Proposition 4.7 and its proof, for irrational $\alpha$. The irrationality hypothesis is dropped here because the proof does not use it.

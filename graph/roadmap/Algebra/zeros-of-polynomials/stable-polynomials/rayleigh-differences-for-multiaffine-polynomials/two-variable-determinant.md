@@ -9,11 +9,12 @@ Thus $f$ is real stable if and only if $bc-ad\ge0$. In particular the case $bc=a
 ## Depends on
 
 - [Real stable polynomials](../is-real-stable.md)
-- [Rayleigh differences after separating one variable](separating-one-variable.md)
+- [Rayleigh difference of a polynomial](rayleigh-difference.md)
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Proof depends on
 
+- [Rayleigh differences after separating one variable](rayleigh-difference-in-the-remaining-variables.md)
 - [The Rayleigh difference criterion for real stability](all-real-points.md)
 - In Example 5.7, Brändén evaluates the mixed Rayleigh difference of the displayed bivariate polynomial as the negative determinant of its coefficient matrix.
 

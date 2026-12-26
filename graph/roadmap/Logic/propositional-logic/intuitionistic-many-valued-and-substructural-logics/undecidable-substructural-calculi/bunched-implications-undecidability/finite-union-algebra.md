@@ -20,14 +20,6 @@ where $X^c = \mathcal P_\omega(\mathbb N) \setminus X$.
 
 The definition is that of Remark 3 of the source (pp. 46:3–46:4), which calls $\to$ the Boolean implication, $\ast$ pointwise union and $\mathrel{-\!\!\ast}$ the residual of $\ast$ (p. 46:4).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - N. Galatos, P. Jipsen, S. B. Knudstorp and R. Ramanayake, "The logic of bunched implications is undecidable", in *41st Annual Symposium on Logic in Computer Science (LICS 2026)*, Leibniz International Proceedings in Informatics 380, Schloss Dagstuhl, 2026, article 46, pp. 46:1–46:23, <https://doi.org/10.4230/LIPIcs.LICS.2026.46>; read in the published open-access version, whose page numbers are used: Section 2, Remark 3 (pp. 46:3–46:4).

@@ -6,7 +6,7 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
--- Author: @toskua, Avocado
+-- Author: @toskua
 
 import MathlibExt.Algebra.Category.Grp.FilteredColimits.NatTail
 import Batteries.Tactic.Lint

@@ -14,6 +14,9 @@ Let $K$ be a nonempty bounded subset of a Hilbert space $H$, closed in the weak 
 ## Proof depends on
 
 - [A unit-ball sequence in a Hilbert space has a subsequence with convergent inner products](../exists-subseq-tendsto-inner.md)
+- [Riesz representation theorem for Hilbert spaces](../riesz-representation-hilbert.md)
+- [Positive integer multiples in the real line](../../../SetTheory/number-systems/archimedean-property-of-the-real-line/archimedean-positive-multiples.md)
+- [Existence of infima in the real line](../../../SetTheory/number-systems/order-completeness-of-the-real-line/real-infimum-existence.md)
 
 ## Sources
 

@@ -307,7 +307,6 @@ Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, S
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, Proposition 1 b) and its proof (pp. 317–318).
 -/
 theorem oesterle_jTwo_le_of_reducedForms {d : ℤ}
-    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
     (hd : 4 < d)
     {M : ℝ} (hM : 0 < M) {σ : ℝ} (hσ : 1 < σ) :
     Real.pi * (reducedFormsOfDiscriminant (-d)).card * ((1 / (2 * Real.pi)) • ∫ t : ℝ,

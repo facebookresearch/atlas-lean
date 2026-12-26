@@ -23,10 +23,12 @@ $$
 - [Coprimality is preserved by polynomial substitution](coprime-substitution.md)
 - [The extension degree given by a reduced rational function](../extension-degree.md)
 - [Tower law for degrees of field extensions](../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
+- [Equal reduced composites have proportional numerators](proportional-substituted-numerators.md)
 
 ## Expansion
 
-- Prove that $\deg u(h)=\deg u\cdot\deg h$ for nonconstant $u\in K[T]$ and $h\in K[x]$ (used without proof in Beals, Wetherell and Zieve, 2009, first proof of Theorem 3.1, §3, p. 4 of arXiv:0707.1552v2).
+
+The proportionality lemma explains why the substituted numerators agree up to a nonzero scalar. It remains to prove that $\deg(u(h))=\deg u\cdot\deg h$ for nonconstant $u\in K[T]$ and $h\in K[x]$, as used to compare the polynomial generator's degree with the rational generator's height in the first proof of Theorem 3.1 (§3, p. 4 of arXiv:0707.1552v2).
 
 ## Sources
 

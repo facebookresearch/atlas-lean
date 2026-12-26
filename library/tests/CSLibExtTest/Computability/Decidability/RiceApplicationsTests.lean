@@ -44,6 +44,6 @@ example (n : ℕ) : (haltsOnZeroCode Code.id).eval n = Part.some 0 := by
 
 /-- `EQ` compares languages, not functions: the constant codes `0` and `1` both halt everywhere. -/
 example : EqCode (Code.const 0, Code.const 1) :=
-  eqCode_iff.mpr fun n ↦ by simp [Code.eval_const]
+  Set.ext_iff.mpr fun n ↦ by simp [Code.eval_const]
 
 end CSLibExtTest.Computability.Decidability.RiceApplications

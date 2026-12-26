@@ -92,43 +92,11 @@ def mergeForceCollapseTraced? (state : MergeState κ ν) :
     TraceResult (MergeForceCollapseResult κ ν) :=
   mergeForceCollapseLoopTraced? state.pending.size state
 
-private theorem TraceResult.bind_result_of_eq_some {α β}
-    (current : TraceResult α) (next : α → TraceResult β) (value : α)
-    (hresult : current.result = some value) :
-    (current.bind next).result = (next value).result := by
-  change (current.bind next).erase = (next value).erase
-  rw [TraceResult.erase_bind]
-  change current.result.bind (fun item => (next item).result) = _
-  rw [hresult]
-  rfl
-
-private theorem pendingRunRead_result_of_bounds (state : MergeState κ ν)
-    (index : Nat) (hindex : index < state.pending.size) :
-    (TraceResult.pendingRunRead? state (Int.ofNat index)).result =
-      some state.pending[index] := by
-  change (TraceResult.pendingRunRead? state (Int.ofNat index)).erase = _
-  rw [TraceResult.erase_pendingRunRead]
-  have hnonnegative : 0 ≤ Int.ofNat index := Int.natCast_nonneg _
-  rw [if_pos hnonnegative]
-  have htoi : (Int.ofNat index).toNat = index := rfl
-  rw [htoi]
-  exact Array.getElem?_eq_getElem hindex
-
-private theorem pendingRunRead_safe (state : MergeState κ ν) (index : Nat)
+private theorem pendingRunRead_ofNat_safe (state : MergeState κ ν) (index : Nat)
     (hindex : index < state.pending.size) :
     MovementTraceSafe
-      (TraceResult.pendingRunRead? state (Int.ofNat index)) := by
-  constructor
-  · simp [TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess]
-  · simp [TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess]
-  · rw [TraceResult.trace_pendingRunRead]
-    simp only [AccessTrace.allAccessesInBounds,
-      AccessTrace.singletonAccess, List.mem_singleton,
-      forall_eq, AccessEvent.InBounds]
-    exact ⟨Int.natCast_nonneg _, (Int.ofNat_lt).mpr hindex⟩
-  · simp [TraceResult.trace_pendingRunRead,
-      AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
-      AccessEvent.TempPayloadLive]
+      (TraceResult.pendingRunRead? state (Int.ofNat index)) :=
+  pendingRunRead_safe state (Int.ofNat index) ⟨Int.natCast_nonneg _, hindex⟩
 
 /-- With at least three pending runs, the selector succeeds and returns the
 lower pair index `size - 3` when the length of run `size - 3` is signed-less
@@ -145,10 +113,10 @@ private theorem forceCollapseIndexTraced_result_of_three (state : MergeState κ 
   unfold forceCollapseIndexTraced?
   simp only [hmany, hpositive, ↓reduceIte]
   rw [TraceResult.bind_result_of_eq_some _ _ _
-    (pendingRunRead_result_of_bounds state (state.pending.size - 2 - 1)
+    (TraceResult.pendingRunRead_result_of_bounds state (state.pending.size - 2 - 1)
       (by omega))]
   change Option.map _ _ = _
-  rw [pendingRunRead_result_of_bounds state (state.pending.size - 2 + 1)
+  rw [TraceResult.pendingRunRead_result_of_bounds state (state.pending.size - 2 + 1)
     (by omega)]
   rfl
 
@@ -226,9 +194,9 @@ theorem forceCollapseIndexTraced_safe (state : MergeState κ ν)
     have hprevious :
         (TraceResult.pendingRunRead? state
           (Int.ofNat (topPair - 1))).result = some previous :=
-      pendingRunRead_result_of_bounds state _ hlower
-    have hpreviousSafe := pendingRunRead_safe state (topPair - 1) hlower
-    have hfollowingSafe := pendingRunRead_safe state (topPair + 1) hupper
+      TraceResult.pendingRunRead_result_of_bounds state _ hlower
+    have hpreviousSafe := pendingRunRead_ofNat_safe state (topPair - 1) hlower
+    have hfollowingSafe := pendingRunRead_ofNat_safe state (topPair + 1) hupper
     have hselectorSafe : MovementTraceSafe
         ((TraceResult.pendingRunRead? state
           (Int.ofNat (topPair - 1))).bind fun previous =>
@@ -275,7 +243,7 @@ theorem forceCollapseIndexTraced_neighbor_access_order
   have hprevious :
       (TraceResult.pendingRunRead? state
         (Int.ofNat (state.pending.size - 3))).result =
-        some previous := pendingRunRead_result_of_bounds state _ hlower
+        some previous := TraceResult.pendingRunRead_result_of_bounds state _ hlower
   unfold forceCollapseIndexTraced?
   rw [if_pos hmany]
   dsimp only

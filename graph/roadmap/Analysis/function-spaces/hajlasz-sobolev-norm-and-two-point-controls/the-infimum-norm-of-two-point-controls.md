@@ -7,19 +7,17 @@ $$
 \qquad(x,y\in\mathbb R^n\setminus N,\ x\ne y).
 $$
 
-Here $|x-y|$ is Euclidean distance. The **same** $N$ works for every pair for the chosen $u$ and $g$. The Hajłasz–Sobolev space $M^{1,p}(\mathbb R^n)$ consists of the $u$ admitting at least one $g\in\mathcal D(u)\cap L^p(\mathbb R^n)$. Its norm is
+Here $|x-y|$ is Euclidean distance. For $u\in L^p(\mathbb R^n)$ put
 
 $$
-\|u\|_{M^{1,p}}=\|u\|_{L^p}+\inf_{g\in\mathcal D(u)\cap L^p}\|g\|_{L^p}.
+\|u\|_{M^{1,p}}=\|u\|_{L^p}+\inf_{g\in\mathcal D(u)\cap L^p}\|g\|_{L^p}\in[0,\infty],
 $$
 
-## Depends on
+which is $+\infty$ when $\mathcal D(u)\cap L^p(\mathbb R^n)$ is empty.
 
-- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
-- [Euclidean space $\mathbb{R}^n$](../sobolev-embedding-theorem/e.md)
-- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
+## Remarks
+
+The source's claims beyond the statement above. The source defines the Hajłasz–Sobolev space $M^{1,p}(\mathbb R^n)$ as the $u\in L^p(\mathbb R^n)$ for which some $g\in L^p(\mathbb R^n)$ lies in $\mathcal D(u)$, and gives the norm on that space; the value $+\infty$ off $M^{1,p}(\mathbb R^n)$ is this formalization's (Kinnunen, 2026, Section 5.4, Definition 5.39, p. 145).
 
 ## Sources
 

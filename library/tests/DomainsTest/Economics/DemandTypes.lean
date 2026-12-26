@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Economics.DemandTypes
+import Domains.Economics.ValuationDemandType
 import Mathlib.Tactic
 
 /-!
@@ -15,9 +15,9 @@ import Mathlib.Tactic
 
 * One good and the bundles `0` and `1`, the bundle `1` worth `1`: at the price `1` both bundles
   are demanded, so it is an indifference price, and at the price `0` only the bundle `1` is
-  demanded; the single price `1` is a facet of the locus.
-* Every valuation of one good is of the demand type `±{1}`, as the only primitive integer vectors
-  of `ℤ¹` are `1` and `-1`.
+  demanded; the single price `1` is a facet of the locus, ruling out the empty set of normals.
+* The demand type `±{1}` contains exactly the one-good valuations with nonempty domain, as
+  the only primitive integer vectors of `ℤ¹` are `1` and `-1`.
 -/
 
 namespace DomainsTest.Economics.DemandTypes
@@ -68,7 +68,7 @@ example : (fun _ => 0) ∈ uniqueDemandRegion val one := by
   simp [hz0, one]
 
 -- The prices at which both bundles are demanded form the facet `{1}`.
-example : IsFacet val {fun _ => 1} := by
+private theorem isFacet_val : IsFacet val {fun _ => 1} := by
   have hP : pairDemandSet val one zero = {fun _ => 1} := by
     ext p
     simp only [pairDemandSet, Set.mem_ofPred_eq, surplus_val, Set.mem_singleton_iff]
@@ -84,6 +84,12 @@ example : IsFacet val {fun _ => 1} := by
   rw [isFacet_iff]
   refine ⟨one, zero, zero_ne_one'.symm, hP.symm, Set.singleton_nonempty _, ?_⟩
   simp [vectorSpan_singleton]
+
+-- The facet at price `1` needs a normal, so the empty direction set does not suffice.
+example : ⟨bundles, val⟩ ∉ demandType (n := 1) ⟨∅, by simp [IsDemandTypeVectors]⟩ := by
+  intro h
+  obtain ⟨v, hv, -⟩ := (mem_demandType_iff.mp h).2 _ isFacet_val
+  exact hv
 
 /-! ### Every valuation of one good -/
 
@@ -116,12 +122,18 @@ theorem isDemandTypeVectors_pmOne : IsDemandTypeVectors pmOne := by
     · exact Or.inr rfl
     · exact Or.inl (neg_neg _)
 
--- Every valuation of one good is of the demand type `±{1}`.
-example {A : Finset (Fin 1 → ℤ)} (u : A → ℝ) : IsOfDemandType pmOne u := by
+-- Every valuation of one good passes the facet-normal test for `±{1}`.
+private theorem isOfDemandType_pmOne {A : Finset (Fin 1 → ℤ)} (u : A → ℝ) :
+    IsOfDemandType pmOne u := by
   rw [isOfDemandType_iff isDemandTypeVectors_pmOne]
   intro F _ v hv _
   rcases eq_one_or_eq_neg_one hv with rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr rfl
+
+-- The facet-normal test alone does not exclude the empty domain, but membership does.
+example {A : Finset (Fin 1 → ℤ)} (u : A → ℝ) :
+    ⟨A, u⟩ ∈ demandType ⟨pmOne, isDemandTypeVectors_pmOne⟩ ↔ A.Nonempty :=
+  mem_demandType_iff.trans (and_iff_left (isOfDemandType_pmOne u))
 
 end DomainsTest.Economics.DemandTypes

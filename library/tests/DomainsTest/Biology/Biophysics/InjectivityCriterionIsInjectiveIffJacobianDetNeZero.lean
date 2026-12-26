@@ -34,13 +34,7 @@ open WantedExt.Biology.Biophysics.InjectivityCriterionWanted
 private theorem dimer_decay_isInjective (N : ReactionNetwork Unit Unit)
     (hsrc : ∀ r s, N.src r s = 2)
     (hprod : ∀ r s, N.prod r s = 1) : IsInjective N := by
-  have hloop : ∀ r, N.src r ≠ N.prod r := by
-    intro r h
-    have heq := congrArg (fun f => f ()) h
-    simp [hsrc, hprod] at heq
-  have hsimple : Function.Injective fun r => (N.src r, N.prod r) :=
-    fun _ _ _ => Subsingleton.elim _ _
-  apply (isInjective_iff_jacobianDet_ne_zero N hloop hsimple).mpr
+  apply (isInjective_iff_jacobianDet_ne_zero N).mpr
   intro c k hc hk
   have hpos : 0 < k (.inl ()) * (2 * c ()) + k (.inr ()) :=
     add_pos (mul_pos (hk (.inl ())) (mul_pos (by norm_num) (hc ()))) (hk (.inr ()))
@@ -56,14 +50,8 @@ private theorem autocatalytic_singular (N : ReactionNetwork Unit Unit)
 private theorem autocatalysis_not_isInjective (N : ReactionNetwork Unit Unit)
     (hsrc : ∀ r s, N.src r s = 2)
     (hprod : ∀ r s, N.prod r s = 3) : ¬ IsInjective N := by
-  have hloop : ∀ r, N.src r ≠ N.prod r := by
-    intro r h
-    have heq := congrArg (fun f => f ()) h
-    simp [hsrc, hprod] at heq
-  have hsimple : Function.Injective fun r => (N.src r, N.prod r) :=
-    fun _ _ _ => Subsingleton.elim _ _
   intro hinj
-  have hdet := (isInjective_iff_jacobianDet_ne_zero N hloop hsimple).mp hinj (fun _ => 1)
+  have hdet := (isInjective_iff_jacobianDet_ne_zero N).mp hinj (fun _ => 1)
     (Sum.elim (fun _ => 1) (fun _ => 2)) (by intro s; norm_num)
     (by intro i; cases i <;> norm_num)
   exact hdet (autocatalytic_singular N hsrc hprod)

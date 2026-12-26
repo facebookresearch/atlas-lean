@@ -25,7 +25,7 @@ open scoped ENNReal
 noncomputable section
 
 namespace Metric
-variable {X : Type*} [PseudoEMetricSpace X]
+variable {X : Type*} [EDist X]
 
 /-!
 ### Metric-separated sets
@@ -33,10 +33,9 @@ variable {X : Type*} [PseudoEMetricSpace X]
 In this section we define the predicate `Metric.IsSeparated'` for `ε`-separated sets.
 -/
 
-/-- **Non-strictly separated sets.** Let $X$ be a pseudo-extended metric space (distances lie in
-$[0, \infty]$ and distinct points may be at distance $0$), write $d$ for its extended distance,
-and let $\varepsilon \in [0, \infty]$. A set $s \subseteq X$ is $\varepsilon$-separated if
-$\varepsilon \le d(x, y)$ for all distinct points $x, y \in s$. -/
+/-- **Non-strictly separated sets.** Let $X$ be a type with an extended distance $d$ (values in
+$[0, \infty]$), and let $\varepsilon \in [0, \infty]$. A set $s \subseteq X$ is
+$\varepsilon$-separated if $\varepsilon \le d(x, y)$ for all distinct points $x, y \in s$. -/
 def IsSeparated' (ε : ℝ≥0∞) (s : Set X) : Prop := s.Pairwise (ε ≤ edist · ·)
 
 end Metric

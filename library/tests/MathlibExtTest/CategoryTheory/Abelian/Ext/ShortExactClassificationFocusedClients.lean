@@ -102,7 +102,7 @@ theorem not_rel_split_nonsplit : ¬ Rel (split Z2 Z2) nonsplit := by
 
 /-- The two extensions have different classes. -/
 example : classOf (split Z2 Z2) ≠ classOf nonsplit := fun h ↦
-  not_rel_split_nonsplit (rel_of_classOf_eq h)
+  not_rel_split_nonsplit (_root_.Quotient.exact h)
 
 /-- The `ℤ/4` extension has a nonzero class in `Ext¹(ℤ/2, ℤ/2)`. -/
 theorem extClass_nonsplit_ne_zero : extClass.{0} nonsplit ≠ 0 := fun h ↦

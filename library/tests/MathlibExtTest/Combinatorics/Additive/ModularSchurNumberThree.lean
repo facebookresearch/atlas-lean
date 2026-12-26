@@ -18,7 +18,7 @@ open MetaMathlibExt
 
 -- The singleton obstruction applies at arity 4, even with two colors.
 example : modularSchurNumber 3 2 4 = 0 :=
-  (modularSchurNumber_eq_zero_iff 3 2 4 (by decide) (by decide) (by decide)).mpr (by decide)
+  (modularSchurNumber_eq_zero_iff 3 2 4 (by decide) (by decide)).mpr (by decide)
 
 -- The one-color threshold gives the arity-2 value.
 example : modularSchurNumber 3 1 2 = 1 :=
@@ -32,3 +32,11 @@ example : modularSchurNumber 3 2 3 = 2 :=
 -- Client: the value remains 2 with a third color, here at arity 2.
 example : modularSchurNumber 3 3 2 = 2 :=
   ((modularSchurNumber_three 3 2 (by decide) (by decide)).2 (by decide)).2 (by decide)
+
+-- The congruence branch of the companion also applies with zero colors.
+example : modularSchurNumber 3 0 4 = 0 :=
+  (modularSchurNumber_three_all_colors 0 4 (by decide)).1 (by decide)
+
+-- The noncongruence branch gives the same value at positive color counts.
+example : modularSchurNumber 3 2 3 = 2 :=
+  ((modularSchurNumber_three_all_colors 2 3 (by decide)).2 (by decide)).2 (by decide)

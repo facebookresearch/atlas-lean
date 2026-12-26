@@ -136,7 +136,7 @@ theorem cornerDiff_eq (S : Finset (ℤ × ℤ)) :
     obtain ⟨x, y⟩ := c
     rw [cornerDiff_insert S (x, y) hc, cornerDiff_jump_sum S x y hc,
         eulerChar_insert S (x, y) hc,
-        pinchCount_insert S (x, y) hc, pinch_jump_sum S x y hc, ih,
+        pinchCount_insert S (x, y), pinch_jump_sum S x y hc, ih,
         sdiff_cellVerts_card_eq_deltaV S x y hc, sdiff_cellEdges_card_eq_deltaE S x y hc]
     have hloc := localIdentity_corrected (decide ((x + 1, y) ∈ S)) (decide ((x - 1, y) ∈ S))
       (decide ((x, y + 1) ∈ S)) (decide ((x, y - 1) ∈ S)) (decide ((x + 1, y + 1) ∈ S))

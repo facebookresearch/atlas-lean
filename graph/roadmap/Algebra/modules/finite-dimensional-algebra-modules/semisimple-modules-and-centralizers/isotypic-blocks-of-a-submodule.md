@@ -15,4 +15,4 @@ Proof prerequisite to attach: the scalar endomorphism form of Schur’s lemma fo
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.1, Proposition 3.1.4, p. 44. (not read; unverified)
+Source: P. Etingof et al., *Introduction to representation theory*, Student Mathematical Library 59, §3.1, Proposition 3.1.4, p. 44. (not read; unverified)

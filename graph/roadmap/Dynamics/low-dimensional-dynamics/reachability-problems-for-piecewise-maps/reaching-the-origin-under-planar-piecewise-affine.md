@@ -11,6 +11,7 @@ Here both the map and the starting point are part of the input, and the dimensio
 ## Depends on
 
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Rational piecewise affine maps](rational-piecewise-affine-maps.md)
 
 ## Proof depends on
 
@@ -18,7 +19,10 @@ Here both the map and the starting point are part of the input, and the dimensio
 
 ## Expansion
 
+
 The survey states the theorem without proof, under the observation that many nonlinear dynamical systems can simulate universal Turing machines and hence provide undecidable problems. The proof, in Moore's paper, simulates a universal Turing machine by a piecewise affine map of the plane, so that the orbit of the point encoding the initial configuration reaches the origin exactly when the machine halts; it reduces the halting problem for Turing machines, through a simulation that is a prerequisite still to be added.
+
+The definition of a rational piecewise affine map separates the conditions on the partition from those on the affine formulas. Poonen states Moore's theorem in §10.1 (p. 17) and describes the role of reductions from halting in §15 (p. 22). The proof still needs the simulation: an effective construction of a rational piecewise affine map of the plane and a rational starting point from a machine and its input, with an orbit that hits the origin if and only if the machine halts.
 
 ## Sources
 

@@ -7,6 +7,7 @@ The pages here define the spectrum and eigenvalues of a closed operator and the 
 - [Trial-space bound for half-line spectral projections](trial-space-bound-for-half-line-spectral-projections.md)
 - [Trial-space bound for interval spectral projections](trial-space-bound-for-interval-spectral-projections.md)
 - [Temple’s inequality for an isolated eigenvalue](temple-inequality-for-an-isolated-eigenvalue.md)
+- [Continuous spectrum below a variational counting threshold](continuous-spectrum-below-a-variational-count-cutoff.md)
 
 ## Related topics
 

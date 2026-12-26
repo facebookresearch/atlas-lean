@@ -25,7 +25,7 @@ when $F$ is totally imaginary.
 ## Depends on
 
 - [Galois groups with restricted ramification and their modules](galois-groups-with-restricted-ramification.md), for $G_S$, the localization maps and $P^i(G_S, A)$
-- [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for the twists $\mathbb{Q}_\ell/\mathbb{Z}_\ell(i)$ in the example
+- [Cyclotomic character and Tate twists](../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for the twists $\mathbb{Q}_\ell/\mathbb{Z}_\ell(i)$ in the example
 
 ## Proof depends on
 

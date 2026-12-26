@@ -85,7 +85,7 @@ private lemma weightedPath_cons_cons_unsnoc {n : Nat}
       have hedge : weight source target ≠ ⊤ :=
         (List.isChain_cons_cons.mp hpath.isChain).1
       exact ⟨source, [source],
-        Internal.weightedPath_singleton weight source, hedge, rfl⟩
+        List.isChainFromTo_singleton, hedge, rfl⟩
   | cons third rest induction =>
       have hsource : first = source := by simpa using hpath.head_eq
       subst first
@@ -119,7 +119,7 @@ private lemma edgeBounded_inf_add {n r : Nat}
             have hpreviousZero : previous i i ≤ 0 := by
               simpa [pathWeight] using
                 (hprevious i i).1 [i]
-                  (Internal.weightedPath_singleton weight i) (by simp)
+                  List.isChainFromTo_singleton (by simp)
             apply Finset.inf_le_of_le (Finset.mem_univ i)
             simpa [hdiagonal i, pathWeight] using hpreviousZero
         | cons second rest =>

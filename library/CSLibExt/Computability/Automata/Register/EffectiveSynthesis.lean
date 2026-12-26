@@ -408,16 +408,11 @@ def synthesize (A : RADesc S Q r) (B : RADesc S Q' r') (hr : 0 < r) (hr' : 0 < r
   ((candidates S (Nat.find h)).find? (test A B)).get
     (List.find?_isSome.mpr (List.any_eq_true.mp (Nat.find_spec h)))
 
-theorem test_synthesize (A : RADesc S Q r) (B : RADesc S Q' r') (hr : 0 < r) (hr' : 0 < r')
-    (hc : (B.toRA ℕ).language = (A.toRA ℕ).languageᶜ) :
-    test A B (synthesize A B hr hr' hc) = true :=
-  List.find?_some (Option.some_get _).symm
-
 /-- The synthesized automaton is deterministic. -/
 theorem synthesize_isDeterministic (A : RADesc S Q r) (B : RADesc S Q' r') (hr : 0 < r)
     (hr' : 0 < r') (hc : (B.toRA ℕ).language = (A.toRA ℕ).languageᶜ) :
     ((synthesize A B hr hr' hc).desc.toRA ℕ).IsDeterministic :=
-  ((test_eq_true_iff_separates A B _).mp (test_synthesize A B hr hr' hc)).1
+  ((test_eq_true_iff_separates A B _).mp (List.find?_some (Option.some_get _).symm)).1
 
 /-- The synthesized automaton has at least one register, as a DRA of Section 2 does. -/
 theorem synthesize_r_pos (A : RADesc S Q r) (B : RADesc S Q' r') (hr : 0 < r) (hr' : 0 < r')
@@ -431,6 +426,6 @@ theorem synthesize_r_pos (A : RADesc S Q r) (B : RADesc S Q' r') (hr : 0 < r) (h
 theorem synthesize_language (A : RADesc S Q r) (B : RADesc S Q' r') (hr : 0 < r) (hr' : 0 < r')
     (hc : (B.toRA ℕ).language = (A.toRA ℕ).languageᶜ) :
     ((synthesize A B hr hr' hc).desc.toRA ℕ).language = (A.toRA ℕ).language :=
-  language_eq_of_test A B hc (test_synthesize A B hr hr' hc)
+  language_eq_of_test A B hc (List.find?_some (Option.some_get _).symm)
 
 end Cslib.Automata.Register.EffectiveSynthesis

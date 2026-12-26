@@ -82,25 +82,33 @@ section Tests
 
 variable {X A B : Type} [BitstringEncoding X] [BitstringEncoding A] [BitstringEncoding B]
 
-private def Reads (f : X → A) : Prop :=
+/-- `Reads f`: some polynomial-time map on bit strings sends every bit string that decodes to `x`
+to one that decodes to `f x`. -/
+@[expose] public def Reads (f : X → A) : Prop :=
   ∃ g : List Bool → List Bool, IsPolyTime g ∧
     ∀ ⦃s x⦄, bitDecode s = some x → bitDecode (g s) = some (f x)
 
-private def Tests (P : X → Prop) : Prop :=
+/-- `Tests P`: some polynomial-time Boolean function on bit strings is `true` on a bit string that
+decodes to `x` exactly when `P x` holds. -/
+@[expose] public def Tests (P : X → Prop) : Prop :=
   ∃ g : List Bool → Bool, IsPolyTime g ∧
     ∀ ⦃s x⦄, bitDecode s = some x → (g s = true ↔ P x)
 
-private theorem Reads.input : Reads (fun x : X => x) :=
+/-- The identity is read in polynomial time. -/
+public theorem Reads.input : Reads (fun x : X => x) :=
   ⟨id, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun _ _ h => h⟩
 
-private theorem Reads.const (a : A) : Reads (fun _ : X => a) :=
+/-- A constant map is read in polynomial time. -/
+public theorem Reads.const (a : A) : Reads (fun _ : X => a) :=
   ⟨_, polyConst (bitEncode a), fun _ _ _ => bitDecode_bitEncode a⟩
 
-private theorem Reads.fst {f : X → A × B} (hf : Reads f) : Reads (fun x => (f x).1) := by
+/-- The first component of a map read in polynomial time is read in polynomial time. -/
+public theorem Reads.fst {f : X → A × B} (hf : Reads f) : Reads (fun x => (f x).1) := by
   obtain ⟨_, hg, h⟩ := hf
   exact ⟨_, hg.comp polyFirstFrame, fun _ _ hx => (decode_pair_fields (h hx)).1⟩
 
-private theorem Reads.snd {f : X → A × B} (hf : Reads f) : Reads (fun x => (f x).2) := by
+/-- The second component of a map read in polynomial time is read in polynomial time. -/
+public theorem Reads.snd {f : X → A × B} (hf : Reads f) : Reads (fun x => (f x).2) := by
   obtain ⟨_, hg, h⟩ := hf
   exact ⟨_, hg.comp polyAfterFrame, fun _ _ hx => (decode_pair_fields (h hx)).2⟩
 
@@ -114,33 +122,41 @@ private theorem Reads.pair {f : X → A} {g : X → B} (hf : Reads f) (hg : Read
 
 variable {P Q : X → Prop} {a b c : X → ℕ} {L : X → List A}
 
-private theorem Tests.and (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x ∧ Q x) := by
+/-- The conjunction of two properties tested in polynomial time is tested in polynomial time. -/
+public theorem Tests.and (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x ∧ Q x) := by
   obtain ⟨_, ha, h⟩ := hp
   obtain ⟨_, hb, k⟩ := hq
   refine ⟨_, combine Bool.and ha hb, fun _ _ hx => ?_⟩
   simp only [Bool.and_eq_true, h hx, k hx]
 
-private theorem Tests.or (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x ∨ Q x) := by
+/-- The disjunction of two properties tested in polynomial time is tested in polynomial time. -/
+public theorem Tests.or (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x ∨ Q x) := by
   obtain ⟨_, ha, h⟩ := hp
   obtain ⟨_, hb, k⟩ := hq
   refine ⟨_, combine Bool.or ha hb, fun _ _ hx => ?_⟩
   simp only [Bool.or_eq_true, h hx, k hx]
 
-private theorem Tests.not (hp : Tests P) : Tests (fun x => ¬ P x) := by
+/-- The negation of a property tested in polynomial time is tested in polynomial time. -/
+public theorem Tests.not (hp : Tests P) : Tests (fun x => ¬ P x) := by
   obtain ⟨_, ha, h⟩ := hp
   refine ⟨_, polyNotB ha, fun _ _ hx => ?_⟩
   simp [← h hx]
 
-private theorem Tests.imp (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x → Q x) := by
+/-- An implication between two properties tested in polynomial time is tested in polynomial
+time. -/
+public theorem Tests.imp (hp : Tests P) (hq : Tests Q) : Tests (fun x => P x → Q x) := by
   simpa only [imp_iff_not_or] using hp.not.or hq
 
-private theorem Tests.eq (ha : Reads a) (hb : Reads b) : Tests (fun x => a x = b x) := by
+/-- Equality of two natural numbers read in polynomial time is tested in polynomial time. -/
+public theorem Tests.eq (ha : Reads a) (hb : Reads b) : Tests (fun x => a x = b x) := by
   obtain ⟨_, hf, h⟩ := ha
   obtain ⟨_, hg, k⟩ := hb
   refine ⟨_, polyNatEq hf hg, fun _ _ hx => ?_⟩
   rw [decide_eq_true_eq, Option.some.inj (h hx), Option.some.inj (k hx)]
 
-private theorem Tests.lt (ha : Reads a) (hb : Reads b) : Tests (fun x => a x < b x) := by
+/-- The strict order of two natural numbers read in polynomial time is tested in polynomial
+time. -/
+public theorem Tests.lt (ha : Reads a) (hb : Reads b) : Tests (fun x => a x < b x) := by
   obtain ⟨_, hf, h⟩ := ha
   obtain ⟨_, hg, k⟩ := hb
   refine ⟨_, polyNatLt hf hg, fun _ _ hx => ?_⟩
@@ -161,7 +177,9 @@ private theorem Tests.length (hl : Reads L) (ha : Reads a) :
   refine ⟨_, polyNotB (polyFrameLt hg hf), fun _ _ hx => ?_⟩
   simp [frameLt_decode (h hx), Option.some.inj (k hx)]
 
-private theorem Tests.any {R : X → A → Prop} (hl : Reads L)
+/-- If the list `L x` is read and `R x y` is tested in polynomial time, then so is whether some
+`y ∈ L x` has `R x y`. -/
+public theorem Tests.any {R : X → A → Prop} (hl : Reads L)
     (hr : Tests (fun p : X × A => R p.1 p.2)) : Tests (fun x => ∃ y ∈ L x, R x y) := by
   classical
   obtain ⟨_, hf, h⟩ := hl
@@ -176,7 +194,9 @@ private theorem Tests.any {R : X → A → Prop} (hl : Reads L)
       simp [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, hx, hy]
     exact Bool.eq_iff_iff.mpr ((k hxy).trans decide_eq_true_iff.symm)
 
-private theorem Tests.all {R : X → A → Prop} (hl : Reads L)
+/-- If the list `L x` is read and `R x y` is tested in polynomial time, then so is whether every
+`y ∈ L x` has `R x y`. -/
+public theorem Tests.all {R : X → A → Prop} (hl : Reads L)
     (hr : Tests (fun p : X × A => R p.1 p.2)) : Tests (fun x => ∀ y ∈ L x, R x y) := by
   simpa only [not_exists, not_and, not_not] using
     (Tests.any (R := fun x y => ¬ R x y) hl hr.not).not
@@ -186,7 +206,9 @@ private theorem Reads.weaken {f : X → A} (hf : Reads f) : Reads (fun p : X × 
   obtain ⟨_, hg, h⟩ := hf
   exact ⟨_, polyFirstFrame.comp hg, fun _ _ hx => h (decode_pair_fields hx).1⟩
 
-private theorem Tests.mem {l : X → List ℕ} (ha : Reads a) (hl : Reads l) :
+/-- Membership of a natural number read in polynomial time in a list read in polynomial time is
+tested in polynomial time. -/
+public theorem Tests.mem {l : X → List ℕ} (ha : Reads a) (hl : Reads l) :
     Tests (fun x => a x ∈ l x) := by
   simpa using Tests.any (R := fun x y => a x = y) hl (Tests.eq ha.weaken Reads.input.snd)
 

@@ -145,11 +145,6 @@ theorem two_power_aleph0_lt_two_power_aleph_one_of_continuumHypothesis.{u}
   rw [hCH]
   exact cantor ℵ₁
 
-theorem aleph_one_power_aleph0_of_continuumHypothesis.{u} (hCH : ContinuumHypothesis.{u}) :
-    (ℵ₁ : Cardinal.{u}) ^ ℵ₀ = ℵ₁ :=
-  power_aleph0_eq_aleph_one_of_continuumHypothesis hCH
-    (ofNat_le_aleph0.trans aleph0_lt_aleph_one.le) aleph_one_le_continuum
-
 theorem continuumHypothesis_iff_forall_set_real :
     ContinuumHypothesis.{0} ↔ ∀ s : Set ℝ, #s ≤ ℵ₀ ∨ #s = 𝔠 := by
   rw [continuumHypothesis_iff_no_intermediate_cardinal]

@@ -287,10 +287,9 @@ private theorem alternatingConvergentData (x : ℝ) (hirr : Irrational x) (u : �
     exact_mod_cast h
   exact ⟨Q, A, hQpos, hQeq, hAeq, hQ0, hQ1, hdenRecNat, hcoprime, huQNat⟩
 
-set_option linter.unusedVariables false in
 /-- **Alternating series with a two-step continued fraction pattern.** Let $(u_i)_{i \ge 0}$ be
-positive integers with $u_0 = 1$, and let $x$ be an irrational real number with
-$\sum_{i \ge 0} (-1)^i / u_i = x$. Write $x = [a_0; a_1, a_2, \dots]$ for its continued fraction
+positive integers with $u_0 = 1$, and let $x$ be an irrational real number. Write
+$x = [a_0; a_1, a_2, \dots]$ for its continued fraction
 expansion and $p_n / q_n = [a_0; a_1, \dots, a_n]$ for its convergents, with $q_0 = 1$ and
 $q_1 = a_1$. Suppose that for every $n \ge 0$ we have
 $\sum_{i=0}^{n} (-1)^i / u_i = p_{n+1} / q_{n+1}$, $u_{2n+1} \mid u_{2n+2}$ and
@@ -308,7 +307,6 @@ Predictable Patterns and Transcendental Numbers*, Journal of Integer Sequences 2
 Article 25.1.4, Theorem 4 (`jis-2025-25.1.4-thm-4`). -/
 public theorem alternatingSeries_contFract_twoStepPattern (x : ℝ) (hirr : Irrational x)
     (u : ℕ → ℕ) (hu : ∀ i, 0 < u i) (hu₀ : u 0 = 1)
-    (hsum : HasSum (fun i : ℕ => (-1 : ℝ) ^ i / u i) x)
     (hconv : ∀ n : ℕ, ∑ i ∈ Finset.range (n + 1), (-1 : ℝ) ^ i / u i =
       (GenContFract.of x).nums (n + 1) / (GenContFract.of x).dens (n + 1))
     (hdvd : ∀ n : ℕ, u (2 * n + 1) ∣ u (2 * n + 2))
@@ -440,10 +438,9 @@ private theorem reverseDenProduct (u Q : ℕ → ℕ) (hu : ∀ i, u i = Q i * Q
       Nat.mul_zero, Nat.sub_zero, ih, ratio (r + 2)]
     field_simp [show (Q (r + 2) : ℚ) ≠ 0 by exact_mod_cast (hq _).ne']
 
-set_option linter.unusedVariables false in
 /-- **Alternating series with a three-step continued fraction pattern.** Let $(u_i)_{i \ge 0}$
-be positive integers with $u_0 = 1$, and let $x$ be an irrational real number with
-$\sum_{i \ge 0} (-1)^i / u_i = x$. Write $x = [a_0; a_1, a_2, \dots]$ for its continued fraction
+be positive integers with $u_0 = 1$, and let $x$ be an irrational real number. Write
+$x = [a_0; a_1, a_2, \dots]$ for its continued fraction
 expansion and $p_n / q_n = [a_0; a_1, \dots, a_n]$ for its convergents, with $q_0 = 1$ and
 $q_1 = a_1$. Suppose that for every $n \ge 0$ we have
 $\sum_{i=0}^{n} (-1)^i / u_i = p_{n+1} / q_{n+1}$, $u_{3n+2} \mid u_{3n+3}$,
@@ -464,7 +461,6 @@ Predictable Patterns and Transcendental Numbers*, Journal of Integer Sequences 2
 Article 25.1.4, Theorem 10 (`jis-2025-25.1.4-thm-10`). -/
 public theorem alternatingSeries_contFract_threeStepPattern (x : ℝ) (hirr : Irrational x)
     (u : ℕ → ℕ) (hu : ∀ i, 0 < u i) (hu₀ : u 0 = 1)
-    (hsum : HasSum (fun i : ℕ => (-1 : ℝ) ^ i / u i) x)
     (hconv : ∀ n : ℕ, ∑ i ∈ Finset.range (n + 1), (-1 : ℝ) ^ i / u i =
       (GenContFract.of x).nums (n + 1) / (GenContFract.of x).dens (n + 1))
     (hdvd : ∀ n : ℕ, u (3 * n + 2) ∣ u (3 * n + 3))

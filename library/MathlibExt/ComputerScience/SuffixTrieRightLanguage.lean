@@ -43,45 +43,6 @@ def IsEssential {α : Type*} (T : List α) (s : State T) : Prop :=
 def rightLanguage {α : Type*} (T : List α) (s : State T) : Language α :=
   (automaton T).acceptsFrom {s}
 
-/-- From any start set, evaluation spells exactly the start labels extended by the input. -/
-private theorem mem_evalFrom {α : Type*} (T : List α) (w : List α) (S : Set (State T))
-    (s : State T) : s ∈ (automaton T).evalFrom S w ↔ ∃ r ∈ S, s.val = r.val ++ w := by
-  induction w generalizing S with
-  | nil =>
-    simp only [NFA.evalFrom_nil, List.append_nil]
-    constructor
-    · intro hs
-      exact ⟨s, hs, rfl⟩
-    · rintro ⟨r, hr, hsr⟩
-      have hsr' : s = r := Subtype.ext hsr
-      rwa [hsr']
-  | cons a w ih =>
-    rw [NFA.evalFrom_cons, ih]
-    constructor
-    · rintro ⟨r, hr, hsr⟩
-      rw [NFA.mem_stepSet] at hr
-      obtain ⟨t, ht, htr⟩ := hr
-      have htr' : r.val = t.val ++ [a] := htr
-      refine ⟨t, ht, ?_⟩
-      have h1 : s.val = (t.val ++ [a]) ++ w := by rw [hsr, htr']
-      have h2 : (t.val ++ [a]) ++ w = t.val ++ (a :: w) := by
-        rw [List.append_assoc]
-        rfl
-      exact h1.trans h2
-    · rintro ⟨t, ht, hst⟩
-      have hmem : t.val ++ [a] <:+: T := by
-        have hpre : t.val ++ [a] <+: s.val := ⟨w, by
-          rw [hst, List.append_assoc]
-          rfl
-        ⟩
-        exact hpre.isInfix.trans s.property
-      refine ⟨⟨t.val ++ [a], hmem⟩, ?_, ?_⟩
-      · exact NFA.mem_stepSet.mpr ⟨t, ht, rfl⟩
-      · have h2 : (t.val ++ [a]) ++ w = t.val ++ (a :: w) := by
-          rw [List.append_assoc]
-          rfl
-        exact hst.trans h2.symm
-
 /-- Accepting states are precisely the suffixes of the input. -/
 private theorem accept_mem {α : Type*} (T : List α) (s : State T) :
     s ∈ (automaton T).accept ↔ s.val <:+ T :=

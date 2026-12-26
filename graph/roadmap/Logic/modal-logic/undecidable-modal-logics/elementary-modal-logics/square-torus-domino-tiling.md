@@ -8,14 +8,6 @@ $$
 (t(i,j),t(i,(j+1)\bmod m))\in D_V.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Springer, 1997, [authors’ copy](https://web.eecs.umich.edu/~gurevich/Books/00.pdf): Definition 3.1.2 (p. 89, finiteness of $D$ and tiling by adjacency relations on $\mathbb Z_m\times\mathbb Z_m$).

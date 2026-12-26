@@ -542,15 +542,14 @@ structure ReverseSlicePhaseSafetyPost
   valuesMode : SortSlice.ValuesModeInvariant valuesPresent result.slice
   sizeEq : result.slice.entries.size = before.entries.size
 
-/-- Every source-valid physical `reverse_slice` terminates without exhausting
-its distance fuel, preserves extent and values mode, and records only in-bounds
-ordinary accesses.  A key phase is valid in either storage mode; a values phase
-is valid only when synchronized-values storage is present. -/
+/-- Every physical `reverse_slice` phase with `0 ≤ lo ≤ hi ≤ slice.entries.size`
+terminates without exhausting its distance fuel, preserves extent and values
+mode, and records only in-bounds ordinary accesses (dropping the phase/mode
+validity restriction is derived here). -/
 theorem reverseSlicePhaseTraced_safe (phase : ReverseSlicePhase)
     (slice : SortSlice κ ν) (lo hi : Int) (valuesPresent : Bool)
     (hlo : 0 ≤ lo) (hhi : hi ≤ Int.ofNat slice.entries.size)
     (hordered : lo ≤ hi)
-    (_hphase : phase = .keys ∨ valuesPresent = true)
     (hMode : SortSlice.ValuesModeInvariant valuesPresent slice) :
     ∃ result,
       ReverseSlicePhaseSafetyPost phase slice lo hi valuesPresent result := by
@@ -654,7 +653,7 @@ theorem sortsliceReverse_safe (valuesPresent : Bool) (slice : SortSlice κ ν)
     dsimp [hi]
     exact le_add_of_nonneg_right (Int.natCast_nonneg n)
   rcases reverseSlicePhaseTraced_safe .keys slice base hi valuesPresent hlo hhi
-      hordered (Or.inl rfl) hMode with ⟨keyResult, hkeys⟩
+      hordered hMode with ⟨keyResult, hkeys⟩
   cases valuesPresent with
   | false =>
       have hkeyEq :
@@ -692,7 +691,7 @@ theorem sortsliceReverse_safe (valuesPresent : Bool) (slice : SortSlice κ ν)
           sizeEq := hkeys.sizeEq }
   | true =>
       rcases reverseSlicePhaseTraced_safe .values slice base hi true hlo hhi
-          hordered (Or.inr rfl) hMode with ⟨valuesResult, hvaluesPost⟩
+          hordered hMode with ⟨valuesResult, hvaluesPost⟩
       have hkeyEq :
           (reverseSlicePhaseTraced? .keys slice base
             (base + Int.ofNat n)).result = some keyResult := by

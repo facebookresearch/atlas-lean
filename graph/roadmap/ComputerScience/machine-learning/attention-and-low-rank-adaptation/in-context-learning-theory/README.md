@@ -9,6 +9,10 @@ Mathematical models of in-context learning in transformers: formal prompt risk, 
 - [Multilayer transformers implement general in-context learning algorithms](multilayer-transformer-in-context-algorithm-implementation.md)
 - [In-context learning as implicit Bayesian inference over latent concepts](icl-as-implicit-bayesian-inference.md)
 - [Softmax self-attention as a Nadaraya–Watson kernel smoother](softmax-attention-as-nadaraya-watson-kernel-smoother.md)
+- [Matrix fourth moment of a centered Gaussian vector](gaussian-matrix-fourth-moment.md)
+- [Exact quartic risk on the linear-attention block subspace](linear-attention-restricted-quartic-risk.md)
+- [Exact test risk of the preconditioned predictor under task shift](linear-attention-task-shift-risk.md)
+- [Prediction limit under a change of covariate covariance](linear-attention-covariate-shift-limit.md)
 
 ## Related topics
 

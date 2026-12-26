@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/nonlocal-taxis-and-its-local-limit/mean-memory-force.md"}], "id": "af_b06564b8672b1454e9eadd6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PatternFormation.HybridChemotaxis.mean_memoryForce"}}]}

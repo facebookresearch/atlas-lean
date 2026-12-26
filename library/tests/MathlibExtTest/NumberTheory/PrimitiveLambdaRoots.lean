@@ -14,12 +14,12 @@ import Mathlib.Tactic.NormNum
 open ArithmeticFunction MathlibExt.NumberTheory.PrimitiveLambdaRootsWanted
 
 example : carmichael 6 = 2 := by
-  rw [show 6 = 2 * 3 by decide, carmichael_mul_eq_lcm 2 3 (by decide) (by decide) (by decide),
+  rw [show 6 = 2 * 3 by decide, carmichael_mul_eq_lcm 2 3 (by decide),
     carmichael_two, carmichael_of_prime Nat.prime_three]
   decide
 
 example : carmichael 35 = 12 := by
-  rw [show 35 = 5 * 7 by decide, carmichael_mul_eq_lcm 5 7 (by decide) (by decide) (by decide),
+  rw [show 35 = 5 * 7 by decide, carmichael_mul_eq_lcm 5 7 (by decide),
     carmichael_of_prime (by decide : Nat.Prime 5), carmichael_of_prime (by decide : Nat.Prime 7)]
   decide
 

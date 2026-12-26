@@ -102,19 +102,19 @@ private lemma sum_affine_ne_zero {p : ℕ} [Fact p.Prime] (a b : ZMod p) (ha : a
       rw [Finset.filter_ne', Finset.card_erase_of_mem (Finset.mem_range.mpr root.val_lt)]
       simp
 
-set_option linter.unusedVariables false in
 /-- **Lifts of a nonsingular point with valuation one.** Let $p$ be a prime, let
-$f \in \mathbb{Z}[x, y]$ have partial derivatives $f_x$ and $f_y$, and let $r, s$ be integers in
-$\{0, \dots, p - 1\}$ with $p \mid f(r, s)$ such that $f_x(r, s)$ and $f_y(r, s)$ are not both
+$f \in \mathbb{Z}[x, y]$ have partial derivatives $f_x$ and $f_y$, and let $r, s \in \mathbb{N}$
+satisfy $p \mid f(r, s)$ such that $f_x(r, s)$ and $f_y(r, s)$ are not both
 divisible by $p$. Then exactly $p(p - 1)$ of the pairs $(k, l)$ with $0 \le k, l < p$ satisfy
 $p \mid f(r + kp, s + lp)$ and $p^2 \nmid f(r + kp, s + lp)$, that is,
 $\nu_p(f(r + kp, s + lp)) = 1$.
 
 Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
 Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Proposition 2
-(`integers-2026-A82-prop-2`). -/
+(`integers-2026-A82-prop-2`), stated there for $0 \le r, s < p$; the case of arbitrary
+$r, s \in \mathbb{N}$ is derived here. -/
 public theorem card_lift_padicVal_eq_one {p : ℕ} (hp : p.Prime)
-    (f : MvPolynomial (Fin 2) ℤ) {r s : ℕ} (hr : r < p) (hs : s < p)
+    (f : MvPolynomial (Fin 2) ℤ) {r s : ℕ}
     (hcurve : (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] f)
     (hgrad : ¬ ((p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] (MvPolynomial.pderiv 0 f) ∧
       (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] (MvPolynomial.pderiv 1 f))) :
@@ -158,10 +158,9 @@ public theorem card_lift_padicVal_eq_one {p : ℕ} (hp : p.Prime)
         simp only [add_assoc, sum_affine_ne_zero _ _ ha, Finset.sum_const,
           Finset.card_range, smul_eq_mul]
 
-set_option linter.unusedVariables false in
-/-- **Lifts of a singular point with valuation one.** Let $p$ be a prime, let
-$f \in \mathbb{Z}[x, y]$ have partial derivatives $f_x$ and $f_y$, and let $r, s$ be integers in
-$\{0, \dots, p - 1\}$ such that $p$ divides $f(r, s)$, $f_x(r, s)$ and $f_y(r, s)$. Then the
+/-- **Lifts of a singular point with valuation one.** Let $p \in \mathbb{N}$, let
+$f \in \mathbb{Z}[x, y]$ have partial derivatives $f_x$ and $f_y$, and let $r, s \in \mathbb{N}$
+be such that $p$ divides $f(r, s)$, $f_x(r, s)$ and $f_y(r, s)$. Then the
 number of pairs $(k, l)$ with $0 \le k, l < p$, $p \mid f(r + kp, s + lp)$ and
 $p^2 \nmid f(r + kp, s + lp)$ is $0$ if $p^2 \mid f(r, s)$, and $p^2$ otherwise.
 
@@ -172,9 +171,10 @@ $9$ lifts have valuation $1$.
 
 Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
 Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82,
-Corollary 3 (`integers-2026-A82-cor-3`). -/
-public theorem card_lift_padicVal_eq_one_of_singular {p : ℕ} (hp : p.Prime)
-    (f : MvPolynomial (Fin 2) ℤ) {r s : ℕ} (hr : r < p) (hs : s < p)
+Corollary 3 (`integers-2026-A82-cor-3`), stated there for a prime $p$ and $0 \le r, s < p$;
+the case of arbitrary $p, r, s \in \mathbb{N}$ is derived here. -/
+public theorem card_lift_padicVal_eq_one_of_singular {p : ℕ}
+    (f : MvPolynomial (Fin 2) ℤ) {r s : ℕ}
     (hcurve : (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] f)
     (hx : (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] (MvPolynomial.pderiv 0 f))
     (hy : (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] (MvPolynomial.pderiv 1 f)) :
@@ -310,10 +310,9 @@ private lemma card_filter_preimage {p : ℕ} [Fact p.Prime] [NeZero p]
     · simp only [ZMod.natCast_zmod_val]
       exact hz
 
-set_option linter.unusedVariables false in
 /-- **Common lifts of two points with independent gradients.** Let $p$ be a prime, let
 $f \in \mathbb{Z}[x, y]$ have partial derivatives $f_x$ and $f_y$, and let $(r_1, s_1)$ and
-$(r_2, s_2)$ be pairs of integers in $\{0, \dots, p - 1\}$ with $p \mid f(r_i, s_i)$ for
+$(r_2, s_2)$ be pairs of natural numbers with $p \mid f(r_i, s_i)$ for
 $i = 1, 2$ and
 $$
 p \nmid f_x(r_1, s_1) f_y(r_2, s_2) - f_y(r_1, s_1) f_x(r_2, s_2).
@@ -325,10 +324,11 @@ one has $p^2 \mid F_1(k, l)$ and $p^2 \mid F_2(k, l)$.
 
 Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
 Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Proposition 3
-(`integers-2026-A82-prop-3`). -/
+(`integers-2026-A82-prop-3`), stated there for $0 \le r_i, s_i < p$; the case of arbitrary
+$r_i, s_i \in \mathbb{N}$ is derived here. -/
 public theorem card_common_lift_padicVal_of_gradients_independent {p : ℕ} (hp : p.Prime)
-    (f : MvPolynomial (Fin 2) ℤ) {r₁ s₁ r₂ s₂ : ℕ} (hr₁ : r₁ < p) (hs₁ : s₁ < p) (hr₂ : r₂ < p)
-    (hs₂ : s₂ < p) (h₁ : (p : ℤ) ∣ MvPolynomial.eval ![(r₁ : ℤ), s₁] f)
+    (f : MvPolynomial (Fin 2) ℤ) {r₁ s₁ r₂ s₂ : ℕ}
+    (h₁ : (p : ℤ) ∣ MvPolynomial.eval ![(r₁ : ℤ), s₁] f)
     (h₂ : (p : ℤ) ∣ MvPolynomial.eval ![(r₂ : ℤ), s₂] f)
     (hind : ¬ (p : ℤ) ∣
       MvPolynomial.eval ![(r₁ : ℤ), s₁] (MvPolynomial.pderiv 0 f) *
@@ -517,7 +517,7 @@ public theorem card_padicVal_eq_one_mod_sq_eq {p : ℕ} (hp : p.Prime)
     have hgrad : ¬ ((p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] (MvPolynomial.pderiv 0 f) ∧
         (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] (MvPolynomial.pderiv 1 f)) :=
       hns r hr s hs hdiv
-    have hlift := card_lift_padicVal_eq_one hp f hr hs hdiv hgrad
+    have hlift := card_lift_padicVal_eq_one hp f hdiv hgrad
     -- Bijection between the fibre and the lift set.
     have hbij : ((((Finset.range (p ^ 2) ×ˢ Finset.range (p ^ 2)).filter fun xy : ℕ × ℕ =>
         (p : ℤ) ∣ MvPolynomial.eval ![(xy.1 : ℤ), xy.2] f ∧

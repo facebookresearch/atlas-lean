@@ -21,8 +21,8 @@ Let `R` be a commutative ring and `u ∈ R` a unit. The condition `v³ = v'²` o
 
 ## References
 
-* B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>: proof of Corollary 2.9, p. 5.
+* [B. Conrad, *Minimal models for elliptic curves* (proof of Corollary 2.9,
+  p. 5)][conrad2015minimal].
 -/
 
 @[expose] public section
@@ -32,8 +32,8 @@ variable {R : Type*} [CommRing R]
 /-- **The condition `v³ = v'²` under the weighted action of a unit.** Let `R` be a commutative
 ring and `u ∈ R` a unit. Then for `v, v' ∈ R`, `(u² v)³ = (u³ v')²` if and only if `v³ = v'²`.
 
-Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, proof of Corollary 2.9, p. 5, where
+Source: [B. Conrad, *Minimal models for elliptic curves* (proof of Corollary 2.9,
+p. 5)][conrad2015minimal], where
 the pair `(v, v')` of leading coefficients is well-defined up to `(v, v') ↦ (u² v, u³ v')` with
 `u ∈ R^×` and the condition `v³ = v'²` is read off from it. -/
 theorem IsUnit.pow_two_mul_cube_eq_pow_three_mul_sq_iff {u : R} (hu : IsUnit u) (v v' : R) :

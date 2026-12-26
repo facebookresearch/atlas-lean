@@ -118,9 +118,6 @@ lemma IsTailEvent.measurableSet {s : Set (ConfigSpace (Site d))} (hs : IsTailEve
 lemma IsTailEvent.compl {s : Set (ConfigSpace (Site d))} (hs : IsTailEvent s) :
     IsTailEvent sᶜ := fun n => (hs n).compl
 
-lemma isTailEvent_univ : IsTailEvent (d := d) (Set.univ) :=
-  fun n => @MeasurableSet.univ _ (outsideSigma (box d n))
-
 lemma isTailEvent_empty : IsTailEvent (d := d) (∅ : Set (ConfigSpace (Site d))) :=
   fun n => @MeasurableSet.empty _ (outsideSigma (box d n))
 

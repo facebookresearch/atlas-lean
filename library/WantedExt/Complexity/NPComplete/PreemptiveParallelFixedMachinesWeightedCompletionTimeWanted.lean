@@ -27,6 +27,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PreemptiveParallelFixedMachinesWeightedCompletionTimeDefs
+public import CSLibExt.Complexity.NPComplete.PreemptiveParallelFixedMachinesWeightedCompletionTimeSatDecPolyManyOneRedPreemptiveParallelFixedMachinesWeightedCompletionTime
 
 @[expose] public section
 
@@ -74,16 +75,5 @@ certificate checkable in polynomial time. -/
 public theorem_wanted preemptiveParallelFixedMachinesWeightedCompletionTime_mem_NP (m : ℕ)
     (hm : 2 ≤ m) :
     preemptiveParallelFixedMachinesWeightedCompletionTimeDec m ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed
-number `m ≥ 2` of processors (`Pm|pmtn|Σw_iC_i`).** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: McNaughton (1959); Lenstra, Rinnooy Kan and Brucker (1977),
-Theorems 3(b) and 1(c); Garey and Johnson (1979), [SS13], comment. -/
-public theorem_wanted satDec_polyManyOneRed_preemptiveParallelFixedMachinesWeightedCompletionTime
-    (m : ℕ) (hm : 2 ≤ m) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (preemptiveParallelFixedMachinesWeightedCompletionTimeDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.PreemptiveParallelFixedMachinesWeightedCompletionTime

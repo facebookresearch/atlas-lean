@@ -17,8 +17,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # L(2,1)-LABELING: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.L21LabelingWanted` use,
-moved here so that their proofs can import them.
+The definitions that the statements of `CSLibExt.Complexity.NPComplete.L21LabelingMemNP` and
+`CSLibExt.Complexity.NPComplete.L21LabelingSatDecPolyManyOneRedL21Labeling` use.
 
 INSTANCE: a finite simple undirected graph `G = (V, E)` with `V` nonempty, and a positive
 integer `K`.

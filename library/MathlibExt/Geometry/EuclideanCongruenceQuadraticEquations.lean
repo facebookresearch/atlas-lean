@@ -468,8 +468,8 @@ Requejo's nonzero-centre row normalizes the centre value to `-1`, giving `-A/c�
 no-centre row uses a linear coefficient of magnitude one, giving half our normalized
 quadratic coefficients, up to the same common sign. -/
 public theorem euclidean_congruence_quadratic_equations
-    (n : ℕ) (hn : 1 ≤ n) (A B : Matrix (Fin n) (Fin n) ℝ)
-    (hA : A.IsSymm) (hB : B.IsSymm) (hA0 : A ≠ 0) (hB0 : B ≠ 0)
+    (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℝ)
+    (hA : A.IsSymm) (hB : B.IsSymm)
     (b d : EuclideanSpace ℝ (Fin n)) (c e : ℝ) :
     let f := quadraticPolynomial A b c
     let g := quadraticPolynomial B d e
@@ -495,9 +495,6 @@ public theorem euclidean_congruence_quadratic_equations
         ∃ σ : Equiv.Perm (Fin n), ∀ i : Fin n,
           ε * (α i / ‖u‖) = β (σ i) / ‖v‖))
     := by
-  have _ := hn
-  have _ := hA0
-  have _ := hB0
   refine ⟨centre_iff_kernelComponent_eq_zero A hA b,
     centre_iff_kernelComponent_eq_zero B hB d,
     centre_value_eq A hA b c, centre_value_eq B hB d e, ?_⟩

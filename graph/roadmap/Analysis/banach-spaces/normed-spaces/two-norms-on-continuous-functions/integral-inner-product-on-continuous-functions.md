@@ -7,7 +7,9 @@ $$
 \|f\|_2=\left(\int_a^b |f(t)|^2\,dt\right)^{1/2}.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Normed vector space](../normed-space.md)

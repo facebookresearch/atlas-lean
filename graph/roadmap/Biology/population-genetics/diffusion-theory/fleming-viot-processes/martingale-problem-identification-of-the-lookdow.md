@@ -37,6 +37,17 @@ The finite-type operator correspondence identifies $LF_f=\mathcal A F_f$ and sup
 
 - [A common continuous directing process for the finite-type lookdown](common-directing-process-of-the-infinite-lookdow.md)
 - [Finite-type Fleming–Viot and Wright–Fisher martingale problems](finite-type-fleming-viot-k-allele-wright-fisher.md)
+- [Natural filtration of a family of functions](../../../../Probability/stochastic-processes/filtrations/filtration-natural.md)
+- [Martingales indexed by a preordered set](../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
+
+## Proof depends on
+
+- [Equality of the ordered and unordered empirical path laws](finite-level-lookdown-process-and-projective-con.md) and [the compensated-generator martingale of a finite chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/compensated-generator-martingale-of-finite-ctmc.md) for the finite population.
+- [Directional derivatives along lines](../../../../Analysis/real-functions/multivariable-calculus/gradient/has-deriv-at-line-of-has-fderiv-at.md) and [Taylor's theorem with the Lagrange remainder](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md) for the mutation and reproduction jumps on the simplex.
+- [Dominated convergence](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md) for the time integrals and expectations.
+- [The Borel σ-algebra of a finite product of second-countable spaces](../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/borel-sets-of-countable-products/pi-borel-space.md) and [determination of finite measures by bounded continuous tests](../../../../MeasureTheory/measures/regular-measures/measures-determined-by-continuous-integrals.md) for each finite set of past times.
+- [The natural filtration as a pullback along the history map](../../../../Probability/stochastic-processes/filtrations/natural-filtration-as-a-pullback.md), [the π-system of measurable cylinders](../../../../MeasureTheory/measurable-spaces/constructions-of-measurable-spaces/measurable-cylinders-form-a-pi-system.md) and [generation of the product σ-algebra by those cylinders](../../../../MeasureTheory/measurable-spaces/constructions-of-measurable-spaces/measurable-cylinders-generate-the-product-sigma-algebra.md).
+- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md) and [uniqueness of conditional expectation](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md) for the identity on the whole past.
 
 ## Scope
 
@@ -45,3 +56,4 @@ This is existence and generator identification on a finite type space. Uniquenes
 ## Sources
 
 - M. Birkner, *Stochastic population models*, lecture notes, Johannes Gutenberg-Universität Mainz, 2025/26, <https://www.staff.uni-mainz.de/birkner/SPM2526/StochPopModels_25-26.pdf>, Sec. 1.5, unordered generator (1.26), Lemma 1.5.1, (1.42)–(1.43), the existence part of Theorem 1.5.8, and Remark 1.5.10. The finite-empirical martingale limit above supplies an alternative finite-type proof without importing the source's filtration projection as a consequence of fixed-time de Finetti alone.
+- M. Birkner, [*Stochastic population models*](https://www.staff.uni-mainz.de/birkner/SPM2526/StochPopModels_25-26.pdf), Mainz lecture notes, 19 February 2026, (1.25)–(1.28) and Lemma 1.5.1 (pp. 22–23) for the rates and empirical path laws, Proposition A.3.1(d) (p. 139) for the finite-chain martingale, and Theorems 1.5.5 and 1.5.8 and Remark 1.5.10 (pp. 26, 30–32) for the continuous limit, martingale problem and simplex generator. The finite-type identification via empirical martingales, including the explicit $C_p/N$ estimate and the extension from continuous cylinder tests to the full past, is derived here.

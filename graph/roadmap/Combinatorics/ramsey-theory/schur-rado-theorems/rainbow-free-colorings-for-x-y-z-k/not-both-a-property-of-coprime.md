@@ -10,8 +10,8 @@ $N_e(n) - n / n_0 > M$ for all three colors $e$. Assume that $R$ is dominant: fo
 integers $i$ and all $\ell \ge 0$, if $c$ takes exactly two colors on
 $\{i, i + 1, \dots, i + \ell - 1\}$, then one of them is $R$. Say that a positive integer $j$
 has the $A$-property if there is a positive integer $i$ with $c(i + t j^k) = B$ for all
-$t \ge 0$. If $j_1$ and $j_2$ are coprime positive integers with $c(j_1) = c(j_2) = G$, then
-$j_1$ and $j_2$ do not both have the $A$-property.
+$t \ge 0$. If $j_1$ and $j_2$ are coprime positive integers with $c(j_2) = G$, then $j_1$ and $j_2$ do not
+both have the $A$-property.
 
 The density hypothesis is that of Lemma 4 of the source, whose proof of this lemma ends by contradicting Lemma 4.
 

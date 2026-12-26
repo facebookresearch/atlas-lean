@@ -22,8 +22,7 @@ identification of its generic fibre with the projective curve of `W_K`
 
 ## References
 
-* B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, Definition 2.1, p. 2.
+* [B. Conrad, *Minimal models for elliptic curves* (Definition 2.1, p. 2)][conrad2015minimal].
 -/
 
 @[expose] public section
@@ -44,8 +43,8 @@ projective curve of `W_K` (the inverse of `WeierstrassCurve.baseChangeIso`), is 
 Weierstrass model of `W_K` over `R`: the isomorphism is over `Spec K` and carries the base change
 of `[0 : 1 : 0]` to the identity `[0 : 1 : 0]` of `W_K`.
 
-Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, Definition 2.1, p. 2. -/
+Source: [B. Conrad, *Minimal models for elliptic curves* (Definition 2.1,
+p. 2)][conrad2015minimal]. -/
 noncomputable def PlanarWeierstrassModel.ofBaseChange (W : WeierstrassCurve R)
     [(W.baseChange K).IsElliptic] : (W.baseChange K).PlanarWeierstrassModel R where
   W := W

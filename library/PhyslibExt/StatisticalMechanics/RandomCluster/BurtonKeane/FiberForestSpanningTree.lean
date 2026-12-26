@@ -96,11 +96,6 @@ lemma bc75_collapseFiber_id {ω : ConfigSpace (Sym2 (Site d))} {L R : ℕ}
   rintro ⟨y, hy, hxy⟩
   exact hx y hy hxy
 
-lemma bc75_collapseFiber_center {ω : ConfigSpace (Sym2 (Site d))} {L R : ℕ}
-    {c : Fin d → Fin (2 * L + 1)} {y : Site d} (hy : y ∈ bc73_fiber ω L R c) :
-    bc75_collapseFiber ω L R c y = y :=
-  bc75_collapseFiber_eq hy (bc72_y_mem_box L y)
-
 lemma bc75_collapseFiber_mem_box_of_eq_center {ω : ConfigSpace (Sym2 (Site d))} {L R : ℕ}
     {c : Fin d → Fin (2 * L + 1)} {x y : Site d}
     (hxy : bc75_collapseFiber ω L R c x = y) :

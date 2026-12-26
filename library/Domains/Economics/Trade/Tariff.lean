@@ -140,11 +140,11 @@ theorem integral_supply (m : LinearMarket) (u v : ℝ) :
     smul_eq_mul]
   ring
 
-/-- **Tariff welfare loss.** For `t ≥ 0`, in the non-prohibitive regime
+/-- **Tariff welfare loss.** For any real `t` in the non-prohibitive regime
 `S (Pw + t) ≤ D (Pw + t)`, the change in total
 surplus (consumer surplus + producer surplus + tariff revenue) is minus the sum of
 the production and consumption deadweight triangles. -/
-theorem welfare_change_tariff (m : LinearMarket) {Pw t : ℝ} (ht : 0 ≤ t)
+theorem welfare_change_tariff (m : LinearMarket) {Pw t : ℝ}
     (hint : supply m (Pw + t) ≤ demand m (Pw + t)) :
     consumerSurplusChange m Pw t + producerSurplusChange m Pw t + tariffRevenue m Pw t =
       -(m.d * t ^ 2 / 2 + m.b * t ^ 2 / 2) := by

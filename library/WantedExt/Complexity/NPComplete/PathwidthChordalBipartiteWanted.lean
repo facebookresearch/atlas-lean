@@ -18,21 +18,13 @@ Wikipedia, "Pathwidth" (section "Computing path-decompositions"), which records 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.PathwidthChordalBipartiteDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.PathwidthChordalBipartite
-
-open MetaMathlibExt.Complexity.NPComplete.PathwidthChordalGraphs
-  (PathwidthChordalGraphsInstance Graph)
 
 /-!
 # PATHWIDTH OF CHORDAL BIPARTITE GRAPHS is NP-complete
@@ -63,30 +55,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the hardness half of NP-completeness described in `WantedExt/README.md`: a
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.PathwidthChordalBipartiteMemNP`; `WellFormed` and
+`pathwidthChordalBipartiteDec` live in
+`CSLibExt.Complexity.NPComplete.PathwidthChordalBipartiteDefs`.
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`,
-the graph is bipartite with no induced cycle of length at least `6`, and `0 < K`. -/
-def WellFormed (i : PathwidthChordalGraphsInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (Graph i).IsBipartite ∧
-    (∀ k, 6 ≤ k → ¬ (SimpleGraph.cycleGraph k).IsIndContained (Graph i)) ∧ 0 < i.2.2
-
-open Classical in
-/-- PATHWIDTH OF CHORDAL BIPARTITE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def pathwidthChordalBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := PathwidthChordalGraphsInstance) x with
-  | some i => decide (WellFormed i ∧ PathwidthChordalGraphs.PathwidthChordalGraphsFeasible i)
-  | none => false
-
-/-- **PATHWIDTH OF CHORDAL BIPARTITE GRAPHS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted pathwidthChordalBipartite_mem_NP :
-    pathwidthChordalBipartiteDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to PATHWIDTH OF CHORDAL BIPARTITE GRAPHS.** The reduction is polynomial-time and
 preserves the decision on every bit string.

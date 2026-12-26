@@ -36,7 +36,7 @@ Formalize evaluation of the tame subgroup on the finite point set and prove the 
 
 ## Related results
 
-- [Generating the tame group over a finite field with affine maps and restricted shears](https://github.com/facebookresearch/atlas-lean/blob/deac6a53d9048109adfb6db491eed5eeaad67be2/graph/roadmap/Algebra/polynomials/jacobian-conjecture-and-polynomial-automorphisms/generators-of-finite-field-tame-automorphisms/elementary-shears-with-restricted-exponents.md) concerns generation before evaluation, whereas this theorem identifies the resulting permutations.
+- [Generating the tame group over a finite field with affine maps and restricted shears](../generators-of-finite-field-tame-automorphisms/restricted-shears-generate-the-tame-group.md) concerns generation before evaluation, whereas this theorem identifies the resulting permutations.
 
 ## Sources
 

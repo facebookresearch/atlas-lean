@@ -5,4 +5,5 @@ These pages describe the angular modes of the biharmonic equation with prescribe
 - [Biharmonic value and slope data on a circle](biharmonic-value-and-slope-data-on-a-circle.md)
 - [Radial equation for a biharmonic angular mode](radial-equation-for-a-biharmonic-angular-mode.md)
 - [Indicial powers for the biharmonic mode](indicial-powers-for-the-biharmonic-mode.md)
-- [Two regular radial powers in each angular mode](two-regular-radial-powers-in-each-angular-mode.md)
+- [Negative powers and logarithmic terms at the center of a biharmonic disk](singular-branches-of-a-biharmonic-mode.md)
+- [Two regular radial powers in each angular mode](regular-biharmonic-expansion-in-a-disk.md)

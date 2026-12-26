@@ -226,13 +226,14 @@ example (w : ℝ) (hport : ProcessPorts.workOut w = -100 * 0) : w = 0 := by
   have h := sign_electricalInput_of_neg (by norm_num) hport
   rwa [sign_zero, sign_eq_zero_iff] at h
 
--- `irreversibleHeat_nonneg_of_nonpos` includes its boundary: zero current at `V = 7/5` V, and
+-- Nonnegativity of `I * (Erev - V)` at the boundary: zero current at `V = 7/5` V, and
 -- `I = -100` A at `V = Erev`.
 example : 0 ≤ (0 : ℝ) * (reversibleVoltage (-231564) 2 96485 - 7 / 5) ∧
     0 ≤ (-100 : ℝ) * (reversibleVoltage (-231564) 2 96485 -
       reversibleVoltage (-231564) 2 96485) :=
-  ⟨irreversibleHeat_nonneg_of_nonpos le_rfl (by rw [reversibleVoltage_hydrogenLike]; norm_num),
-    irreversibleHeat_nonneg_of_nonpos (by norm_num) le_rfl⟩
+  ⟨mul_nonneg_of_nonpos_of_nonpos le_rfl
+      (sub_nonpos.mpr (by rw [reversibleVoltage_hydrogenLike]; norm_num)),
+    mul_nonneg_of_nonpos_of_nonpos (by norm_num) (sub_nonpos.mpr le_rfl)⟩
 
 -- `sign_irreversibleHeat_of_neg` at `I = -100` A: the irreversible heat is positive at `V = 7/5` V,
 -- zero at `V = Erev = 6/5` V and negative at `V = 1` V, inside the fuel-cell window.

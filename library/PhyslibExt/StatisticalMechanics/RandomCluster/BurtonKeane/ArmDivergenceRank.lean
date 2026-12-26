@@ -93,12 +93,6 @@ lemma bc28_rootedTreeArmSelection_of_rootedArmDivergence (ω : ConfigSpace (Sym2
     have hxy : x ≠ y := by rintro rfl; exact lt_irrefl _ hlt
     exact hdiv x hxbox htri y hybox htriy hxy hconn hlt
 
-lemma bc28_directionalDivergence_of_rootedArmDivergence (ω : ConfigSpace (Sym2 (Site d)))
-    (n : ℕ) (h : rfp_RootedArmDivergence ω n) :
-    fpc_DirectionalChosenArmDivergence ω n :=
-  bas_directionalDivergence_of_rootedTreeArmSelection ω n
-    (bc28_rootedTreeArmSelection_of_rootedArmDivergence ω n h)
-
 lemma bc28_pairwiseCutSeparation_of_rootedArmDivergence (ω : ConfigSpace (Sym2 (Site d)))
     (n : ℕ) (h : rfp_RootedArmDivergence ω n) :
     fac_PairwiseCutSeparation ω n :=

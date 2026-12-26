@@ -1,6 +1,6 @@
 # Type III alternating hyperharmonic power sums weighted by squarefree $k$-prime numbers
 
-Let $\alpha, m, k, p, y \ge 1$ and $q \ge 2$ be integers. Let $p_{\ell,k}$ be the $\ell$-th
+Let $\alpha, m \ge 0$, $k, p, y \ge 1$, and $q \ge 2$ be integers (Li assumes $\alpha, m \ge 1$; extending to $\alpha, m \in \mathbb{N}$ is derived here). Let $p_{\ell,k}$ be the $\ell$-th
 squarefree number with exactly $k$ prime factors, let $H_n^{(s,r,3)}$ be the signed iterated
 partial sum of order $r$, with alternating signs, of the alternating generalized harmonic numbers
 $\bar H_n^{(s)} = \sum_{j=1}^{n} (-1)^{j-1} j^{-s}$, let $\zeta(q) = \sum_{n \ge 1} n^{-q}$, and

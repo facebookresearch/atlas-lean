@@ -35,7 +35,6 @@ example :
       (𝓝[Set.Ico (0 : ℝ) 1] 1) (𝓝 0) := by
   have h := R0_eq_and_tendsto_perfect_tracing (1 / 2) (1 / 4) 2 1 1 1 1 1
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)
   refine ⟨?_, h.2⟩
   convert h.1 using 1; norm_num
@@ -44,7 +43,6 @@ example :
     NextGenerationMatrix.R0
       (infectionMatrix (1 / 2) 0 2) (transferMatrix 1 2 1 1 3) = 1 / 6 := by
   have h := R0_eq_and_tendsto_perfect_tracing (1 / 2) 0 2 1 2 1 1 3
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)
   convert h.1 using 1; norm_num

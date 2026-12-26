@@ -534,7 +534,7 @@ lemma torus_concreteSquareCrossing_ge_one_div_one_add_q_unconditional
       torusAmbientEventProbability L (selfDualPoint q) q
         (torusSquareHorizontalCrossingEvent L n) := by
   apply torus_concreteSquareCrossing_ge_one_div_one_add_q_of_cover
-    L n hn hnL hq1
+    L n hq1
   intro omega hno
   exact torus_concreteSquareCrossing_dual_cover L n hn hnL omega hno
 

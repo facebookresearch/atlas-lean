@@ -55,35 +55,35 @@ private lemma flux_mul_aperture_eq_friis {Pt Gt Gr r lam : ℝ} (hr : 0 < r) (hl
       Pt * Gt * Gr * (lam / (4 * π * r)) ^ 2 := by
   field_simp
 
-/-- **Declared Friis link.** For `r > 0`, `λ > 0` and `Pt, Gt, Gr ≥ 0`, from the declared far-field
-free-space flux `S = Pt Gt / (4π r²)`, the effective aperture `Ae = Gr λ² / (4π)` and the
-polarization-matched, impedance-matched received power `Pr = S Ae`, the received power is
-`Pr = Pt Gt Gr (λ / (4π r))²`. -/
+/-- **Declared Friis link.** For `r > 0`, `λ > 0`, and arbitrary real `Pt, Gt, Gr`, from the
+declared far-field free-space flux `S = Pt Gt / (4π r²)`, the effective aperture
+`Ae = Gr λ² / (4π)` and the polarization-matched, impedance-matched received power `Pr = S Ae`,
+the received power is `Pr = Pt Gt Gr (λ / (4π r))²`. -/
 lemma receivedPower_eq_friis {Pt Gt Gr r lam S Ae Pr : ℝ} (hr : 0 < r) (hlam : 0 < lam)
-    (hPt : 0 ≤ Pt) (hGt : 0 ≤ Gt) (hGr : 0 ≤ Gr) (hS : S = Pt * Gt / (4 * π * r ^ 2))
+    (hS : S = Pt * Gt / (4 * π * r ^ 2))
     (hAe : Ae = Gr * lam ^ 2 / (4 * π)) (hPr : Pr = S * Ae) :
     Pr = Pt * Gt * Gr * (lam / (4 * π * r)) ^ 2 := by
   rw [hPr, hS, hAe]
   exact flux_mul_aperture_eq_friis hr hlam
 
-/-- **Declared Friis power ratio**, stated only for `Pt > 0` (with `r, λ > 0`, `Gt, Gr ≥ 0` and the
-declared flux, aperture and matching): `Pr / Pt = Gt Gr (λ / (4π r))²`. -/
+/-- **Declared Friis power ratio**, stated only for `Pt > 0` (with `r, λ > 0`, arbitrary real
+`Gt, Gr`, and the declared flux, aperture and matching): `Pr / Pt = Gt Gr (λ / (4π r))²`. -/
 lemma receivedPower_div_transmitPower_eq_friis {Pt Gt Gr r lam S Ae Pr : ℝ} (hr : 0 < r)
-    (hlam : 0 < lam) (hPt : 0 < Pt) (hGt : 0 ≤ Gt) (hGr : 0 ≤ Gr)
+    (hlam : 0 < lam) (hPt : 0 < Pt)
     (hS : S = Pt * Gt / (4 * π * r ^ 2)) (hAe : Ae = Gr * lam ^ 2 / (4 * π))
     (hPr : Pr = S * Ae) :
     Pr / Pt = Gt * Gr * (lam / (4 * π * r)) ^ 2 := by
-  have h := receivedPower_eq_friis hr hlam (le_of_lt hPt) hGt hGr hS hAe hPr
+  have h := receivedPower_eq_friis hr hlam hS hAe hPr
   have hPt0 : Pt ≠ 0 := ne_of_gt hPt
   rw [h]
   field_simp
 
 /-! ### Validation -/
 
-/-- Validation, `Pt = 0` in the multiplicative formula: for `r, λ > 0` and `Gt, Gr ≥ 0`, no
-transmitted power, no received power. -/
+/-- Validation, `Pt = 0` in the multiplicative formula: for `r, λ > 0` and arbitrary real
+`Gt, Gr`, no transmitted power, no received power. -/
 lemma receivedPower_eq_zero_of_transmitPower_eq_zero {Gt Gr r lam S Ae Pr : ℝ} (hr : 0 < r)
-    (hlam : 0 < lam) (hGt : 0 ≤ Gt) (hGr : 0 ≤ Gr) (hS : S = 0 * Gt / (4 * π * r ^ 2))
+    (hlam : 0 < lam) (hS : S = 0 * Gt / (4 * π * r ^ 2))
     (hAe : Ae = Gr * lam ^ 2 / (4 * π)) (hPr : Pr = S * Ae) :
     Pr = 0 := by
   rw [hPr, hS]

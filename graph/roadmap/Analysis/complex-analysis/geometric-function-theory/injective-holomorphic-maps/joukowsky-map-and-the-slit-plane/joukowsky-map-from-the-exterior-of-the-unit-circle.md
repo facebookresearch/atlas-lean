@@ -17,7 +17,7 @@ is a conformal bijection: it preserves oriented angles there, and every point of
 
 ## Proof depends on
 
-- [Critical points of the Joukowsky map](critical-points-of-the-joukowsky-map.md): neither critical point belongs to the exterior.
+- [Critical points of the Joukowsky map](joukowsky-derivative-and-local-conformality.md): neither critical point belongs to the exterior.
 - [Fibres of the Joukowsky map](fibres-of-the-joukowsky-map.md): the fibre count gives exactly one exterior preimage off the segment and none on it.
 
 ## Sources

@@ -6,3 +6,7 @@ Minsky counter machines whose counters may decrease nondeterministically, and th
 - [Finiteness of reachability sets of lossy counter machines is Σ⁰₁-complete](finiteness-for-lossy-counter-machines-sigma01-complete.md)
 - [Lossy counter machines](lossy-counter-machines.md)
 - [Uniform termination and repeated inevitability of lossy counter machines are Π⁰₁-complete](uniform-termination-and-repeated-inevitability-pi01-complete.md)
+- [The budgeted counter machine](budgeted-counter-machine.md)
+- [Reliable runs of a budgeted machine match original runs](budgeted-reliable-run-equivalence.md)
+- [The counter-total bound detects loss in budgeted runs](budgeted-run-loss-bound.md)
+- [Reliable Minsky acceptance reduces to lossy Büchi acceptance](minsky-acceptance-to-lossy-buchi.md)

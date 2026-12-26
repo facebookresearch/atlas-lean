@@ -114,4 +114,16 @@ example : currentRate rates (fun _ _ => (1 : ℝ)) = ⊤ := by
     norm_num at hdiag
   rw [currentRate, ite_eq_right hnc]
 
+-- Clockwise the current is 1/3 and the force is log 2.
+example : (1 / 3 : ℝ) * Real.log 2 =
+    2 * (1 / 3) * Real.arsinh ((1 / 3) / (2 * Real.sqrt (2 / 9))) := by
+  convert meanCurrent_mul_force rates density cycle_setting 0 1 (by norm_num [rates]) using 1 <;>
+    norm_num [meanCurrent, force, traffic, rates, density]
+
+-- Reversing the edge negates the current and force but keeps the same entropy production.
+example : (1 / 3 : ℝ) * Real.log 2 =
+    2 * (-1 / 3) * Real.arsinh ((-1 / 3) / (2 * Real.sqrt (2 / 9))) := by
+  convert meanCurrent_mul_force rates density cycle_setting 1 0 (by norm_num [rates]) using 1 <;>
+    norm_num [meanCurrent, force, traffic, rates, density, Real.log_div]
+
 end DomainsTest.Biology.Biophysics.CurrentFluctuationBoundCurrentRateLe

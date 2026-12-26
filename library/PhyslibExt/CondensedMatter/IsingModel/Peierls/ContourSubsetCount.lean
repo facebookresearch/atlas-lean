@@ -127,10 +127,6 @@ lemma realisedContourWalkEncoding_of_empty {n ℓ : ℕ}
   rw [hempty] at hF
   simp at hF
 
-lemma contourSubsetCountBound_of_empty {n ℓ : ℕ}
-    (hempty : realisedContours d n ℓ = ∅) : ContourSubsetCountBound d n ℓ :=
-  contourSubsetCountBound_of_walkEncoding (realisedContourWalkEncoding_of_empty hempty)
-
 lemma connectedContourCount_of_walkEncoding {n : ℕ}
     (h : ∀ ℓ, RealisedContourWalkEncoding d n ℓ) :
     StatMech.Ising.ConnectedContourCount d n := by

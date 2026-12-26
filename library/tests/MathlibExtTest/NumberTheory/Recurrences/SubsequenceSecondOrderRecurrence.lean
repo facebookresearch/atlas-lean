@@ -24,7 +24,7 @@ example (n : ℕ) :
     simp only [fibonacciLucasParams, Nat.fib_add_two, Nat.cast_add]
     ring
   have h := (subsequence_secondOrderRecurrence fibonacciLucasParams (fun n => (Nat.fib n : ℤ))
-    hw 2 1 (by decide)).1 n
+    hw 2 1).1 n
   have hV : lucasV fibonacciLucasParams 2 = 3 := by decide
   have hq : fibonacciLucasParams.q ^ 2 = 1 := by decide
   rw [hV, hq] at h
@@ -32,10 +32,10 @@ example (n : ℕ) :
 
 -- Applied to `U` itself with `r = 0` and `n = 0`, the recurrence gives the doubling formula
 -- `U (2 t) = V t * U t`.
-example (params : LucasSequenceParams) (t : ℕ) (ht : 0 < t) :
+example (params : LucasSequenceParams) (t : ℕ) :
     lucasU params (2 * t) = lucasV params t * lucasU params t := by
   have h := (subsequence_secondOrderRecurrence params (lucasU params) (lucasU_add_two params)
-    t 0 ht).1 0
+    t 0).1 0
   rw [show t * (0 + 2) + 0 = 2 * t by ring, show t * (0 + 1) + 0 = t by ring,
     show t * 0 + 0 = 0 by ring] at h
   simpa [lucasU] using h
@@ -45,7 +45,7 @@ example (params : LucasSequenceParams) (t : ℕ) (ht : 0 < t) :
 example (n r : ℕ) :
     (2 : ℤ) ^ (3 * (n + 2) + r) = 9 * 2 ^ (3 * (n + 1) + r) - 8 * 2 ^ (3 * n + r) := by
   have h := (subsequence_secondOrderRecurrence ⟨3, 2, by decide⟩ (fun n => (2 : ℤ) ^ n)
-    (fun n => by dsimp only; ring) 3 r (by decide)).1 n
+    (fun n => by dsimp only; ring) 3 r).1 n
   have hV : lucasV ⟨3, 2, by decide⟩ 3 = 9 := by decide
   rw [hV] at h
   dsimp only at h
@@ -53,10 +53,10 @@ example (n r : ℕ) :
 
 -- For `(P, Q) = (3, 2)` the discriminant `P ^ 2 - 4 Q` is `1`, so `V t ^ 2 - 4 * 2 ^ t` is the
 -- square `U t ^ 2`.
-example (t : ℕ) (ht : 0 < t) :
+example (t : ℕ) :
     lucasV ⟨3, 2, by decide⟩ t ^ 2 - 4 * 2 ^ t = lucasU ⟨3, 2, by decide⟩ t ^ 2 := by
   have h := (subsequence_secondOrderRecurrence ⟨3, 2, by decide⟩ (lucasU ⟨3, 2, by decide⟩)
-    (lucasU_add_two _) t 0 ht).2
+    (lucasU_add_two _) t 0).2
   dsimp only at h
   linear_combination h
 

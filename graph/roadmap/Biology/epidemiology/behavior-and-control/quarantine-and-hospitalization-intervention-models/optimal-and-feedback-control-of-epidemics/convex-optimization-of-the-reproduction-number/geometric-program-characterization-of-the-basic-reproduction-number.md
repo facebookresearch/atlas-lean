@@ -22,7 +22,20 @@ The constraint in (2) is a posynomial inequality in $(r, w)$ divided by a monomi
 
 ## Depends on
 
+- [Linearized infected subsystem with stable transitions](../../infection-linearization.md)
+- [Basic reproduction number of the next-generation matrix](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- Monomials, posynomials and geometric programs in positive variables.
+
+## Proof depends on
+
 - [$R_0$ as a threshold for the linearized infected subsystem](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
+- [Stability threshold for scaled transitions](../../is-hurwitz-add-smul-iff.md)
+- [Basic reproduction number as a stability infimum](../../r0-eq-stability-infimum.md)
+- [Basic reproduction number as a positive-vector infimum](../../r0-eq-positive-vector-infimum.md)
+- [Comparison of reproduction numbers under intervention](../../r0-le-of-entrywise-le.md)
+- Convexity of geometric programs after the logarithmic change of variables.
+- Equivalence of the cost minimization problem with an $R_0$ cap to the limit of geometric programs as the slack tends to zero from above.
+- Equivalence of the budget-constrained minimization of $R_0$ to a geometric program.
 
 ## Expansion
 

@@ -42,6 +42,20 @@ namespace StatMech.Onsager
 
 /-! ## A. Disjoint images -/
 
+/-- Assume `2 < L`. If the dart `w` is absent from the support of a decorated walk `r`,
+then its image is absent from the tail of the support of the embedded walk. -/
+private lemma ons_decEmbedVertex_not_mem_embedWalk_tail
+    (L : ℕ) [Fact (2 < L)] {x y : ons_Dart L} (w : ons_Dart L)
+    (r : (ons_decGraph L).Walk x y) (hw : w ∉ r.support) :
+    ons_decEmbedVertex L w ∉ (ons_decEmbedWalk L r).support.tail := by
+  rw [ons_decEmbedWalk_tail_support, List.mem_flatMap]
+  rintro ⟨b, hb, hwb⟩
+  rw [ons_mem_decDartSegment_iff] at hwb
+  rcases hwb with hwb | hwb
+  · exact ons_decEmbedVertex_not_mem_route_interior L w b.fst b.snd b.adj hwb
+  · rw [ons_decEmbedVertex_injective L hwb] at hw
+    exact hw (r.dart_snd_mem_support_of_mem_darts hb)
+
 lemma ons_decEmbedWalk_support_disjoint
     (L : ℕ) [Fact (2 < L)]
     {u v x y : ons_Dart L}
@@ -76,26 +90,10 @@ lemma ons_decEmbedWalk_support_disjoint
   rcases hzp with hzp | hzp <;> rcases hzr with hzr | hzr
   · apply hne p.start_mem_support r.start_mem_support
     exact ons_decEmbedVertex_injective L (hzp.symm.trans hzr)
-  · subst z
-    rw [ons_decEmbedWalk_tail_support, List.mem_flatMap] at hzr
-    rcases hzr with ⟨b, hb, hub⟩
-    rw [ons_mem_decDartSegment_iff] at hub
-    rcases hub with hub | hub
-    · exact ons_decEmbedVertex_not_mem_route_interior
-        L u b.fst b.snd b.adj hub
-    · apply hne p.start_mem_support
-        (r.dart_snd_mem_support_of_mem_darts hb)
-      exact ons_decEmbedVertex_injective L hub
-  · subst z
-    rw [ons_decEmbedWalk_tail_support, List.mem_flatMap] at hzp
-    rcases hzp with ⟨a, ha, hua⟩
-    rw [ons_mem_decDartSegment_iff] at hua
-    rcases hua with hua | hua
-    · exact ons_decEmbedVertex_not_mem_route_interior
-        L x a.fst a.snd a.adj hua
-    · apply hne (p.dart_snd_mem_support_of_mem_darts ha)
-        r.start_mem_support
-      exact ons_decEmbedVertex_injective L hua.symm
+  · exact ons_decEmbedVertex_not_mem_embedWalk_tail L u r
+      (fun hu => hne p.start_mem_support hu rfl) (hzp ▸ hzr)
+  · exact ons_decEmbedVertex_not_mem_embedWalk_tail L x p
+      (fun hx => hne hx r.start_mem_support rfl) (hzr ▸ hzp)
   · rw [ons_decEmbedWalk_tail_support, List.mem_flatMap] at hzp hzr
     rcases hzp with ⟨a, ha, hza⟩
     rcases hzr with ⟨b, hb, hzb⟩

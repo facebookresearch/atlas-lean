@@ -97,9 +97,6 @@ def boxGraphEmb (d n : ℕ) : boxGraph d n ↪g boxGraph d (n + 1) :=
 def innerEdge (d n : ℕ) : Sym2 (boxVerts d n) → Sym2 (boxVerts d (n + 1)) :=
   Sym2.map (boxVertIncl d n)
 
-lemma innerEdge_injective (d n : ℕ) : Function.Injective (innerEdge d n) :=
-  Sym2.map.injective (boxVertIncl_injective d n)
-
 lemma edgeIncl_innerEdge (d n : ℕ) (e : Sym2 (boxVerts d n)) :
     edgeIncl d (n + 1) (innerEdge d n e) = edgeIncl d n e := by
   unfold edgeIncl innerEdge
@@ -140,7 +137,7 @@ lemma crossExt_innerEdge (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVerts d n)))
   have hmem : innerEdge d n e ∈ Set.range (innerEdge d n) := ⟨e, rfl⟩
   rw [dite_eq_left hmem]
   congr 1
-  exact innerEdge_injective d n hmem.choose_spec
+  exact Sym2.map.injective (boxVertIncl_injective d n) hmem.choose_spec
 
 /-- A vertex of `Λ_{n+1}` on the vertex boundary of `Λ_n`. -/
 def innerBdry (d n : ℕ) (v : boxVerts d (n + 1)) : Prop :=
@@ -155,9 +152,6 @@ lemma innerBdry_boxVertIncl (d n : ℕ) (x : boxVerts d n) :
     innerBdry d n (boxVertIncl d n x) ↔ boxBoundary d n x := by
   unfold innerBdry boxBoundary
   simp only [boxVertIncl_val, isInnerVert_boxVertIncl, true_and]
-
-lemma innerBdry_isInnerVert (d n : ℕ) {v : boxVerts d (n + 1)} (h : innerBdry d n v) :
-    IsInnerVert d n v := h.1
 
 /-- The open subgraph of `crossExt ω` in `Λ_{n+1}` with the boundary of `Λ_n` wired. -/
 noncomputable def crossWiredGraph (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVerts d n))) :
@@ -405,7 +399,8 @@ lemma edgeProduct_crossExt (d n : ℕ) {p : ℝ} (ω : ConfigSpace (Sym2 (boxVer
     (fun e => e ∈ Set.range (innerEdge d n))]
   congr 1
   · rw [← innerEdge_image_edgeFinset,
-      Finset.prod_image (fun a _ b _ h => innerEdge_injective d n h)]
+      Finset.prod_image (g := innerEdge d n)
+        (fun _ _ _ _ h => Sym2.map.injective (boxVertIncl_injective d n) h)]
     refine Finset.prod_congr rfl (fun e _ => ?_)
     rw [crossExt_innerEdge]
   · rw [Finset.prod_congr rfl (fun e he => ?_), Finset.prod_const]

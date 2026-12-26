@@ -35,6 +35,34 @@ namespace Cslib.MachineLearning.CausalAdjustmentTests
 
 open Cslib.MachineLearning GraphicalModels Convexity Finset
 
+/-! ### Splitting a signed weight by one node -/
+
+-- Fix node 0 and split on node 1. The negative atom also differs from the reference at node 2,
+-- so evaluating the weight at the overwritten reference would miss its contribution.
+example :
+    let a : Fin 3 → Bool := fun _ => false
+    let b : Fin 3 → Bool := fun i => decide (i ≠ 0)
+    let P : (Fin 3 → Bool) → ℝ := fun x =>
+      (if x = a then 3 else 0) + (if x = b then -2 else 0)
+    let g : (Fin 3 → Bool) → ℝ := fun x => if x 1 then 5 else 2
+    ∑ t : ({1} : Finset (Fin 3)) → Bool, g (Function.updateFinset a {1} t) *
+      MetaMathlibExt.FiniteWeight.marginal P ↑(({1} : Finset (Fin 3)) ∪ {0})
+        (Function.updateFinset a {1} t) = -4 := by
+  intro a b P g
+  rw [← sum_filter_mul_eq_sum_marginal P (S := {0}) (T := {1}) (by decide) a g (by
+    intro x y h
+    change (if x 1 then (5 : ℝ) else 2) = (if y 1 then 5 else 2)
+    rw [h 1 (by decide)])]
+  simp only [P, add_mul, ite_mul, zero_mul, sum_add_distrib, sum_ite_eq']
+  norm_num [a, b, g]
+
+-- The empty splitting set has just one assignment, so a constant factor comes out unchanged.
+example (P : (Fin 1 → Bool) → ℝ) (x' : Fin 1 → Bool) :
+    (∑ x with x 0 = x' 0, P x * (-2)) =
+      -2 * MetaMathlibExt.FiniteWeight.marginal P ({0} : Set (Fin 1)) x' := by
+  simpa using sum_filter_mul_eq_sum_marginal P (T := ∅) (S := {0}) (by simp) x'
+    (fun _ => -2) (fun _ _ _ => rfl)
+
 /-- The distribution on `Bool` with `P(true) = p`. -/
 noncomputable def coin (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) : StdSimplex ℝ Bool :=
   StdSimplex.duple (t := 1 - p) true false h0 (by linarith) (by ring)

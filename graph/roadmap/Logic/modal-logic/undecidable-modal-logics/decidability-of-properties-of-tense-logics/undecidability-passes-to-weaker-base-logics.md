@@ -2,7 +2,7 @@
 
 Let $L$ be a tense logic, let $\varphi_1, \dots, \varphi_r$ be tense formulas, let $L' = L \oplus \{\varphi_1, \dots, \varphi_r\}$, and let $P$ be a class of tense logics. If the set $\{\psi \in \mathcal{L}_t : L' \oplus \psi \in P\}$ is undecidable, then the set $\{\psi \in \mathcal{L}_t : L \oplus \psi \in P\}$ is undecidable.
 
-Here tense logics and the tense language are as on [Normal extensions of transitive tense logic](../normal-extensions-of-transitive-tense-logic.md), and $\mathcal{L}_t$ is its set of formulas. For a tense logic $L$ and a set $\Sigma \subseteq \mathcal{L}_t$, $L \oplus \Sigma$ is the least tense logic containing $L \cup \Sigma$, and $L \oplus \varphi$ is $L \oplus \{\varphi\}$. The page assumes that the propositional variables are $p_0, p_1, \dots$, one for each natural number. The page assumes that formulas are coded by natural numbers through a Gödel numbering under which the connectives and modalities are computable on codes and the set of codes is decidable; a set of formulas is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
+Here tense logics and the tense language are as on [Normal extensions of a tense logic](../normal-extensions-of-transitive-tense-logic.md), and $\mathcal{L}_t$ is its set of formulas. For a tense logic $L$ and a set $\Sigma \subseteq \mathcal{L}_t$, $L \oplus \Sigma$ is the least tense logic containing $L \cup \Sigma$, and $L \oplus \varphi$ is $L \oplus \{\varphi\}$. The page assumes that the propositional variables are $p_0, p_1, \dots$, one for each natural number. The page assumes that formulas are coded by natural numbers through a Gödel numbering under which the connectives and modalities are computable on codes and the set of codes is decidable; a set of formulas is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
 
 ## Remarks
 
@@ -14,7 +14,7 @@ On p. 191 the source defines a tense logic as a normal bimodal logic containing 
 
 ## Depends on
 
-- [Normal extensions of transitive tense logic](../normal-extensions-of-transitive-tense-logic.md)
+- [Normal extensions of a tense logic](../normal-extensions-of-transitive-tense-logic.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

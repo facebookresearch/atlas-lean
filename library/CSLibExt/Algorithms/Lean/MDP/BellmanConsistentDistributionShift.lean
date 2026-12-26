@@ -237,12 +237,6 @@ noncomputable def occupancyPMF (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ 
         MarkovDecision.sum_occupancy hM hγ0 hγ1 π.isRowStochastic_prob (by simp),
         ENNReal.ofReal_one])
 
-theorem occupancyPMF_apply (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
-    (π : StochasticPolicy S A) (s₀ : S) (p : S × A) :
-    occupancyPMF hM hγ0 hγ1 π s₀ p = ENNReal.ofReal (MarkovDecision.occupancy M γ hM hγ0 hγ1 π.prob
-      π.isRowStochastic_prob (Pi.single s₀ 1) p) :=
-  PMF.ofFintype_apply _ _
-
 -- **Telescoping**: `f(s₀, π) - V^π(s₀) = (1 - γ)⁻¹ 𝔼_{d_π}[f - T^π f]`.
 theorem expect_sub_stochValue_eq (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (π : StochasticPolicy S A) (f : S × A → ℝ) (s₀ : S) :
@@ -340,7 +334,7 @@ theorem abs_expect_sub_stochValue_le (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1
     · exact (ENNReal.div_le_iff hW0 hWtop).mp hratio
   have hu : u.toReal = ∑ p, w p * g p ^ 2 := by
     rw [hudef, PMF.expectENN_eq_sum]
-    simp only [occupancyPMF_apply]
+    simp only [occupancyPMF, PMF.ofFintype_apply]
     rw [← ENNReal.toReal_ofReal (Finset.sum_nonneg fun p _ => mul_nonneg (hw0 p) (sq_nonneg (g p))),
       ENNReal.ofReal_sum_of_nonneg fun p _ => mul_nonneg (hw0 p) (sq_nonneg (g p))]
     congr 1
@@ -395,7 +389,7 @@ theorem bellmanConsistentDistributionShift_occupancyPMF_le_singlePolicyConcentra
   refine (bellmanConsistentDistributionShift_le_iSup_div M γ _ μ F _).trans_eq ?_
   rw [singlePolicyConcentrability, Finset.sup_univ_eq_iSup]
   refine iSup_congr fun p => ?_
-  rw [occupancyPMF_apply, occupancy_congr hM hγ0 hγ1 (π' := detPolicy σ)
+  rw [occupancyPMF, PMF.ofFintype_apply, occupancy_congr hM hγ0 hγ1 (π' := detPolicy σ)
     (funext fun s => funext fun a => by rw [ofDet_prob]; rfl) _ (isRowStochastic_detPolicy σ)
     (μ' := fun s => (PMF.pure s₀ s).toReal)
     (funext fun s => by simp [Pi.single_apply, PMF.pure_apply, apply_ite ENNReal.toReal]) p]

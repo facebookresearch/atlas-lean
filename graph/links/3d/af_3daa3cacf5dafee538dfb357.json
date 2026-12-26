@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/malaria-transmission-with-asymptomatic-carriers/immunity-ivp.md"}], "id": "af_3daa3cacf5dafee538dfb357", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SeyarMalaria.immunity_ivp"}}]}

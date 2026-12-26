@@ -41,7 +41,7 @@ example (i j : ℕ) (hi : 1 ≤ i) (hi' : i ≤ 3) (hj : 1 ≤ j) (hj' : j ≤ 3
     (h₂ : 2 * (1 / 4 : ℝ) + j * (5 / 4 : ℝ) ∈ Set.range ((↑) : ℕ → ℝ)) :
     i = 3 ∧ j = 2 ∧ i ≠ j := by
   have h := add_mul_mem_nat_unique_of_one_lt_gcd (1 / 4) (5 / 4) 0 0 1 5 4 4
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by simp) (by simp)
+    (by decide) (by decide) (by decide) (by simp) (by simp)
   exact ⟨h.1 i 3 hi hi' (by decide) (by decide) h₁ ⟨4, by norm_num⟩,
     h.2.1 j 2 hj hj' (by decide) (by decide) h₂ ⟨3, by norm_num⟩,
     h.2.2 i j hi hi' hj hj' h₁ h₂⟩

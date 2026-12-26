@@ -2,18 +2,30 @@
 
 Let $(Q_t)$ be a strongly continuous positive contraction semigroup on $C[0, 1]$ whose generator $B$ extends $(\mathcal{L}_0, \text{polynomials})$, with $\mathcal{L}_0 = \frac{1}{2} x(1 - x) \frac{d^2}{dx^2}$. Then $Q_t = P_t$, the neutral Wright–Fisher semigroup.
 
-By [the necessity half of the Hille–Yosida theorem](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md), $\lambda - B$ is injective for $\lambda > 0$ and $(\lambda - B)^{-1}$ is the Laplace transform of $(Q_t)$. Since $\lambda - \mathcal{L}_0$ has dense range on the polynomials, as [the polynomials form a core](polynomials-form-a-core-for-the-neutral-wf-semig.md), $B$ is the closure of $\mathcal{L}_0$. So the resolvents of $(Q_t)$ and $(P_t)$ coincide, and by uniqueness of the Laplace transform so do the semigroups. The sufficiency direction of the Hille–Yosida theorem is not used.
-
 ## Depends on
 
+- [Strongly continuous contraction semigroups, generators and cores](../../../../../Analysis/operator-theory/strongly-continuous-contraction-semigroups.md)
+- [Neutral Wright–Fisher generator on polynomials](poly-generator.md), for $\mathcal{L}_0$.
+- [Neutral Wright–Fisher diffusion semigroup](wf-semigroup.md), for $P_t$.
+
+## Proof depends on
+
+- [Wright–Fisher diffusion semigroup at time zero is the identity](wf-semigroup-zero.md)
+- [Semigroup law of the Wright–Fisher diffusion](wf-semigroup-add.md)
+- [Contraction property of the Wright–Fisher diffusion semigroup](norm-wf-semigroup-le.md)
+- [Strong continuity of the Wright–Fisher diffusion semigroup](tendsto-wf-semigroup-nhds-ge-zero.md), for continuity at zero.
 - [Polynomials form a core for the neutral Wright–Fisher semigroup](polynomials-form-a-core-for-the-neutral-wf-semig.md)
-- [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md)
+- [Range criterion for a core of a semigroup generator](../../../../../Analysis/operator-theory/core-criterion-for-semigroup-generators.md), for the equivalence between the core property and the two density conditions.
+- [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md), for the resolvent formula at every $\lambda>0$.
+- [Continuous linear maps commute with interval integrals](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md), for point evaluation on $C[0,1]$.
+- [Uniqueness from a one-sided Laplace transform on a real ray](../../../../../Analysis/harmonic-analysis/integral-transforms/uniqueness-of-laplace-and-mellin-transforms/uniqueness-on-a-real-laplace-ray.md), for bounded continuous real functions of time.
 
-## Expansion
+## Related topics
 
-1. The identification $B = \overline{\mathcal{L}_0}$ from injectivity and the dense range.
-2. Equality of resolvents, then of semigroups.
-3. A check: applied to the limit semigroup of the Bernstein operators, it gives the identity map between the two constructions.
+- [Wright–Fisher step is the Bernstein operator](wf-step-apply.md)
+- [Diffusion approximation of the Wright–Fisher transition operators](tendsto-wf-step-pow-floor.md)
+- [Positivity of the Wright–Fisher diffusion semigroup](wf-semigroup-nonneg.md)
+- [Generator of the Wright–Fisher diffusion on polynomials](tendsto-wf-semigroup-sub-div.md)
 
 ## Sources
 

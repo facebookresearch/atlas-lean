@@ -88,10 +88,10 @@ example (π : (Fin 2 → Bool) → Fin 2 → ℝ) (e : Fin 2 → ℝ) (β : ℝ)
     transitionMatrix π e gQuarter β s (relabel s) = 0 := by
   have h0 : relabel s ≠ switchAt s 0 := fun h => by
     have := congrFun h 1
-    simp [switchAt_apply_of_ne (show (1 : Fin 2) ≠ 0 by decide)] at this
+    simp [switchAt] at this
   have h1 : relabel s ≠ switchAt s 1 := fun h => by
     have := congrFun h 0
-    simp [switchAt_apply_of_ne (show (0 : Fin 2) ≠ 1 by decide)] at this
+    simp [switchAt] at this
   have h2 : relabel s ≠ s := fun h => by
     have := congrFun h 0
     simp at this

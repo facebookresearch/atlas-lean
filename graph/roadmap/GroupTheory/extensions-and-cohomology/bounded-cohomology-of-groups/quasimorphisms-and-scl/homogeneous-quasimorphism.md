@@ -10,13 +10,11 @@ $$
 
 The linear subspace of all homogeneous quasimorphisms on $G$ is denoted $Q^h(G) \subseteq Q(G)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Quasimorphism and defect](quasimorphism-and-defect.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

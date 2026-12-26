@@ -14,9 +14,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # PARALLEL MACHINES WITH DEADLINES: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.ParallelMachinesDeadlinesWanted` use, moved here from that module
-so that their proofs can import them from `CSLibExt`.
+These are the definitions that the statements of
+`CSLibExt.Complexity.NPComplete.ParallelMachinesDeadlinesMemNP` and
+`CSLibExt.Complexity.NPComplete.ParallelMachinesDeadlinesHardness` use.
 
 Jobs with processing times and deadlines, and a number `m` of identical parallel machines. The
 question is whether there are start times and machine assignments so that every job completes

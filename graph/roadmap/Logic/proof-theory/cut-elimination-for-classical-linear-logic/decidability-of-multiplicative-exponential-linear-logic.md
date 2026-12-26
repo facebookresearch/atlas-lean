@@ -6,7 +6,8 @@ Propositional *multiplicative-exponential linear logic* (MELL) is the fragment o
 
 ## Depends on
 
-None.
+
+- [One-sided sequent calculus for propositional MELL](mell-sequent-calculus.md)
 
 ## Proof depends on
 
@@ -14,7 +15,9 @@ None.
 
 ## Expansion
 
-This node records an open decision problem. A good expansion adds separate settled pages for: the sequent calculus and cut-elimination theorem for propositional MELL; the undecidability of full propositional linear logic (Lincoln, Mitchell, Scedrov, and Shankar); the decidability and Tower-completeness of affine linear logic LLW and Ackermann-completeness of contractive linear logic LLC (Kopylov; Okada and Terui; Lazić and Schmitz); the decidability of the $!$-Horn fragment of MELL (Kanovich); and the inter-reducibility between MELL provability and reachability in branching VASS (de Groote, Guillaume, and Salvati). This page stays a question until a settling source resolves it.
+The [one-sided MELL calculus](mell-sequent-calculus.md) specifies the derivability relation. The separate cut-elimination theorem for propositional MELL remains part of the expansion. The other decision results to account for are the undecidability of full propositional linear logic (Lincoln, Mitchell, Scedrov, and Shankar); decidability and Tower-completeness for affine linear logic LLW (Kopylov; Lazić and Schmitz); decidability and Ackermann-completeness for contractive linear logic LLC (Okada and Terui; Lazić and Schmitz); and decidability of the $!$-Horn fragment of MELL (Kanovich).
+
+The comparison with branching VASS has three prerequisites: [reachability](bvass-reachability.md), the [bound on full zero tests in a witness](bvass-zero-test-bound.md), and the [configuration-to-sequent encoding](bvass-configuration-sequent.md). Both directions of the inter-reducibility between propositional MELL provability and ordinary BVASS reachability (de Groote, Guillaume, and Salvati) remain separate proof steps. The target remains a question unless a settling source establishes decidability or undecidability for full propositional MELL.
 
 ## What would settle it
 

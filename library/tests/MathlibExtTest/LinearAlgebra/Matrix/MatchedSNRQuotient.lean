@@ -140,10 +140,6 @@ example : matchedSNR (Matrix.diagonal ![1, 4] : Matrix (Fin 2) (Fin 2) ℝ)
       intro h
       have h0 := congrFun h 0
       simp at h0)
-    (by
-      intro h
-      have h0 := congrFun h 0
-      simp at h0)
 
 /-- Equality characterization, forward direction: the negative
 multiple `w = (-2, -1/2)` attains the bound, so it is a nonzero

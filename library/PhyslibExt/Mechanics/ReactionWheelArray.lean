@@ -50,31 +50,31 @@ open Matrix
 open scoped BigOperators Matrix
 
 /-- **Dynamics of a spacecraft with a reaction-wheel array.**
-Three-dimensional spacecraft dynamics with a finite array of at least three axisymmetric
-reaction wheels. The constant unit body axes are the columns of `Aw`; `Js` excludes the positive
-axial rotor inertias, and `h` is axial rotor momentum relative to inertial space.
+Let `m : ℕ`, let `a : Fin m → Fin 3 → ℝ` be arbitrary body vectors forming the columns of
+`Aw : Matrix (Fin 3) (Fin m) ℝ`, let `Js : Matrix (Fin 3) (Fin 3) ℝ` be any constant `3 × 3`
+matrix, and let `ω, τext : ℝ → Fin 3 → ℝ` and `h, τw : ℝ → Fin m → ℝ` satisfy `Differentiable ℝ ω`
+and `HasDerivAt h (τw t) t` for every `t : ℝ`, with `R : ℝ → SO(3)` satisfying
+`(R v)' = R (ω × v)` for every constant vector `v`. Then Newton–Euler balance for
+`HB = Js ω + Aw h` is equivalent to the coupled wheel equations; the transport identity holds for
+`HI = R HB`; under balance and identically zero external torque, `HI` has zero derivative and is
+constant; and with zero wheel torque the remaining wheel contribution is the bias torque
+`-ω × (Aw h)`, which can vanish for aligned vectors.
 
-Time ranges over `ℝ`. The body rate is differentiable, `h' = τw`, and `R : ℝ → SO(3)` maps body
-components to inertial components with `(R v)' = R (ω × v)` for every constant vector `v`.
-Newton–Euler balance for `HB = Js ω + Aw h` is equivalent to the coupled wheel equations.
-The transport identity holds for `HI = R HB`; under balance and identically zero external torque,
-`HI` has zero derivative and is constant. With zero wheel torque the remaining wheel contribution
-is the bias torque `-ω × (Aw h)`, which can vanish for aligned vectors.
+In the physical spacecraft application of the sources, `m ≥ 3` axisymmetric reaction wheels have
+unit body axes `a i`, positive axial rotor inertias `Iw i` excluded from a positive definite
+inertia matrix `Js`, and axial rotor momentum `h i = Iw i * (a i · ω + Ω i)`; the general
+algebraic statement without those modelling restrictions is derived here.
 
 Sources: F. L. Markley and J. L. Crassidis, *Fundamentals of Spacecraft Attitude Determination and
 Control*, Springer, 2014, Section 3.3.5, https://doi.org/10.1007/978-1-4939-0802-8;
 H. Schaub and J. L. Junkins, *Analytical Mechanics of Space Systems*, 4th edition, AIAA, 2018,
 Section 4.3, https://doi.org/10.2514/4.105210. -/
 public theorem reactionWheelArray_dynamics
-    (m : ℕ) (hm : 3 ≤ m)
-    (a : Fin m → Fin 3 → ℝ) (ha : ∀ i, a i ⬝ᵥ a i = 1)
-    (Iw : Fin m → ℝ) (hIw : ∀ i, 0 < Iw i)
-    (Jtotal Js : Matrix (Fin 3) (Fin 3) ℝ)
-    (hJs : Js = Jtotal - ∑ i : Fin m, Iw i • Matrix.vecMulVec (a i) (a i))
-    (hpos : Js.PosDef)
-    (ω : ℝ → Fin 3 → ℝ) (Ω h τw : ℝ → Fin m → ℝ)
+    (m : ℕ)
+    (a : Fin m → Fin 3 → ℝ)
+    (Js : Matrix (Fin 3) (Fin 3) ℝ)
+    (ω : ℝ → Fin 3 → ℝ) (h τw : ℝ → Fin m → ℝ)
     (τext : ℝ → Fin 3 → ℝ)
-    (hrotor : ∀ t i, h t i = Iw i * (a i ⬝ᵥ ω t + Ω t i))
     (hω : Differentiable ℝ ω)
     (hh : ∀ t, HasDerivAt h (τw t) t)
     (R : ℝ → Matrix.specialOrthogonalGroup (Fin 3) ℝ)
@@ -97,12 +97,6 @@ public theorem reactionWheelArray_dynamics
         τext t - ω t ⨯₃ (Aw *ᵥ h t))
     := by
   classical
-  have _ := hm
-  have _ := ha
-  have _ := hIw
-  have _ := hJs
-  have _ := hpos
-  have _ := hrotor
   dsimp only
   let Aw : Matrix (Fin 3) (Fin m) ℝ := Matrix.of (fun j i => a i j)
   let HB : ℝ → Fin 3 → ℝ := fun t => Js *ᵥ ω t + Aw *ᵥ h t

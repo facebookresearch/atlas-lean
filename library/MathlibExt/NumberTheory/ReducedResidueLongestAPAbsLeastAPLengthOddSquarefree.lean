@@ -403,7 +403,7 @@ public theorem absLeastAPLength_odd_squarefree {n : ℕ} (hn : 1 < n) (hodd : Od
         have hs : s ≤ longestAPLengthWithDiff (-⌈(n : ℚ) / 2⌉) n δ :=
           le_csSup ⟨n, fun _ ⟨_, ht⟩ => apLength_le hδ ht⟩ ⟨b, hmem⟩
         have hprime : longestAPLengthWithDiff (-⌈(n : ℚ) / 2⌉) n δ ≤ q - 1 :=
-          longestAPLengthWithDiff_le_prime_sub_one (-⌈(n : ℚ) / 2⌉) hn hδ hq hqn hqδ
+          longestAPLengthWithDiff_le_prime_sub_one (-⌈(n : ℚ) / 2⌉) hq hqn hqδ
         have hsq1 : s ≤ q - 1 := hs.trans hprime
         have hqP : q ≠ P := fun heq => hqδ (by rw [heq]; exact hPδ)
         have hqle : q ≤ P := Finset.le_sup (f := id) hqmem
@@ -423,7 +423,7 @@ public theorem absLeastAPLength_odd_squarefree {n : ℕ} (hn : 1 < n) (hodd : Od
     · have hs : s ≤ longestAPLengthWithDiff (-⌈(n : ℚ) / 2⌉) n δ :=
         le_csSup ⟨n, fun _ ⟨_, ht⟩ => apLength_le hδ ht⟩ ⟨b, hmem⟩
       have hprime : longestAPLengthWithDiff (-⌈(n : ℚ) / 2⌉) n δ ≤ P - 1 :=
-        longestAPLengthWithDiff_le_prime_sub_one (-⌈(n : ℚ) / 2⌉) hn hδ hp hpn hPδ
+        longestAPLengthWithDiff_le_prime_sub_one (-⌈(n : ℚ) / 2⌉) hp hpn hPδ
       have hsP : s ≤ P - 1 := hs.trans hprime
       have hsP' : s ≤ P := by omega
       by_cases hex : ∃ q, q.Prime ∧ q ∣ d ∧ ¬ q ∣ δ
@@ -431,7 +431,7 @@ public theorem absLeastAPLength_odd_squarefree {n : ℕ} (hn : 1 < n) (hodd : Od
         have hqn : q ∣ n := hqd0.trans hdn
         have hqmem : q ∈ n.primeFactors := hq.mem_primeFactors hqn (by omega)
         have hprime2 : longestAPLengthWithDiff (-⌈(n : ℚ) / 2⌉) n δ ≤ q - 1 :=
-          longestAPLengthWithDiff_le_prime_sub_one (-⌈(n : ℚ) / 2⌉) hn hδ hq hqn hqδ
+          longestAPLengthWithDiff_le_prime_sub_one (-⌈(n : ℚ) / 2⌉) hq hqn hqδ
         have hsq1 : s ≤ q - 1 := hs.trans hprime2
         have hqP : q ≠ P := fun heq => hPd (by rw [← heq]; exact hqd0)
         have hqle : q ≤ P := Finset.le_sup (f := id) hqmem

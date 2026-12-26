@@ -46,8 +46,8 @@ example : ((Finset.range 2 ×ˢ Finset.range 2).filter fun kl : ℕ × ℕ =>
         ![(((1 : ℕ) : ℤ)) + kl.1 * 2, (((0 : ℕ) : ℤ)) + kl.2 * 2] (X 0 * X 1)).card = 1 := by
   let f : MvPolynomial (Fin 2) ℤ := X 0 * X 1
   have h := MetaMathlibExt.card_common_lift_padicVal_of_gradients_independent (p := 2)
-    Nat.prime_two f (r₁ := 0) (s₁ := 1) (r₂ := 1) (s₂ := 0) (by decide) (by decide) (by decide)
-    (by decide) (by norm_num [f]) (by norm_num [f]) (by norm_num [f])
+    Nat.prime_two f (r₁ := 0) (s₁ := 1) (r₂ := 1) (s₂ := 0)
+    (by norm_num [f]) (by norm_num [f]) (by norm_num [f])
   exact ⟨h.1.trans (by decide), h.2.1.trans (by decide), h.2.2⟩
 
 end MathlibExtTest.NumberTheory.ValuationOnePointsCardCommonLiftPadicValOfGradientsIndependent

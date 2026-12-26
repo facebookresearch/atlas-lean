@@ -8,7 +8,7 @@ Real and ideal experiments are identical until the distinguisher queries the ora
 
 ## Depends on
 
-- [Secure key derivation function for a group](secure-key-derivation-function.md)
+- [Secure key derivation for a source with side information](is-secure-kdf.md)
 - [The random oracle model](../../random-oracle-constructions/the-random-oracle-model.md)
 
 ## Proof depends on

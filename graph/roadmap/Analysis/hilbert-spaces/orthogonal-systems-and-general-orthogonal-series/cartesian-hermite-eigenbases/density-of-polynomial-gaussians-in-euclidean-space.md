@@ -20,10 +20,11 @@ where $x^\alpha=\prod_{j=1}^d x_j^{\alpha_j}$ and $|x|$ is the Euclidean norm. T
 - [Vanishing of all Gaussian-weighted moments](vanishing-of-all-gaussian-weighted-moments.md)
 - [A complete subspace has an orthogonal projection](../../of-complete-space.md)
 - [Dense factor spans generate a dense completed tensor span](../../hilbert-tensor-products/dense-span-completed-tmul.md)
+- [Completed Tensor Product](../../hilbert-tensor-products/completed-tensor-product.md)
 
 ## Expansion
 
-Attach the realization of the Hilbert tensor product of the one-dimensional Lebesgue spaces as the product-measure space, used to pass from one dimension to $d$ in Lemma 8.3, §1.4, p. 53, and §8.2, p. 211.
+- Prove that for every integer $d\ge2$ the map sending $\varphi\otimes\tilde\varphi$ to the function $(x,y)\mapsto\varphi(x)\tilde\varphi(y)$ extends to a unitary map from the [completed tensor product](../../hilbert-tensor-products/completed-tensor-product.md) $L^2(\mathbb R^{d-1},dx)\otimes L^2(\mathbb R,dx)$ onto $L^2(\mathbb R^d,dx)$ (Teschl, 2014, §1.4, the example after Lemma 1.10, (1.42)–(1.43), p. 53).
 
 ## Sources
 

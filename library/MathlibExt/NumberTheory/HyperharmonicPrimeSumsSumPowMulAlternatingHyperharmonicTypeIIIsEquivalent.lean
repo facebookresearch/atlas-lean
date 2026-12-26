@@ -149,7 +149,7 @@ private theorem growth (a b c d e : ℕ) (ha : 1 ≤ a) {C : ℝ} (hC : 0 < C) :
         _ ≤ _ := le_mul_of_one_le_right (by positivity) hc
 
 private theorem squarefree_sums {α m q k r : ℕ}
-    (hα : 1 ≤ α) (hm : 1 ≤ m) (hq : 1 ≤ q) (hk : 1 ≤ k) (hr : 1 ≤ r) :
+    (hq : 1 ≤ q) (hk : 1 ≤ k) (hr : 1 ≤ r) :
     let pk : ℕ → ℕ := fun l =>
       Nat.nth (fun t => Squarefree t ∧ t.primeFactors.card = k) (l - 1)
     let HII := fun n => signedIteratedPartialSum false (alternatingGeneralizedHarmonic q) r n
@@ -222,7 +222,7 @@ private theorem squarefree_sums {α m q k r : ℕ}
     positivity
   rcases sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     (α := α) (m := m) (k := k) (p := 1) (q := 2) (y := r)
-    hα hm hk (by norm_num) hr (by norm_num) with ⟨_, _, _, _, hS, hT, _, _⟩
+    hk (by norm_num) hr (by norm_num) with ⟨_, _, _, _, hS, hT, _, _⟩
   change (fun x : ℕ => ∑ l ∈ Icc 1 x, (pk l : ℝ) ^ α * F l ^ m) ~[atTop]
     (fun x : ℕ => K ^ α * D ^ m * (x : ℝ) ^ A * Real.log x ^ α /
       (((2 * (r - 1).factorial : ℕ) : ℝ) ^ m * (A : ℝ) *
@@ -278,7 +278,8 @@ private theorem squarefree_sums {α m q k r : ℕ}
 @[expose] public section
 
 /-- **Prime- and squarefree-weighted power sums of type II alternating hyperharmonic numbers.**
-Let $\alpha, m, q, k, r \ge 1$ be integers. Let $p_\ell$ be the $\ell$-th prime ($p_1 = 2$) and
+Let $\alpha, m \ge 0$ and $q, k, r \ge 1$ be integers (Li assumes $\alpha, m \ge 1$; extending to
+$\alpha, m \in \mathbb{N}$ is derived here). Let $p_\ell$ be the $\ell$-th prime ($p_1 = 2$) and
 $p_{\ell,k}$ the $\ell$-th squarefree number with exactly $k$ prime factors. Let
 $H_n^{(q,r,2)}$ be the signed iterated partial sum of order $r$, with constant signs, of the
 alternating generalized harmonic numbers $\bar H_n^{(q)} = \sum_{j=1}^{n} (-1)^{j-1} j^{-q}$, and
@@ -299,7 +300,7 @@ Source: Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024),
 Article 24.4.1, Theorem 14 (`jis-2024-24.4.1-thm-14`). -/
 public theorem sum_pow_mul_alternatingHyperharmonic_typeII_isEquivalent
     {α m q k r : ℕ}
-    (hα : 1 ≤ α) (hm : 1 ≤ m) (hq : 1 ≤ q) (hk : 1 ≤ k) (hr : 1 ≤ r) :
+    (hq : 1 ≤ q) (hk : 1 ≤ k) (hr : 1 ≤ r) :
     let pr : ℕ → ℕ := fun l => Nat.nth Nat.Prime (l - 1)
     let pk : ℕ → ℕ := fun l =>
       Nat.nth (fun t => Squarefree t ∧ t.primeFactors.card = k) (l - 1)
@@ -328,8 +329,8 @@ public theorem sum_pow_mul_alternatingHyperharmonic_typeII_isEquivalent
           ((α + m * (r - 1) + 1 : ℕ) : ℝ) * Real.log x ^ (m * (r - 1) + 1)))
      := by
   intro pr pk HII
-  obtain ⟨hS, hT⟩ := squarefree_sums hα hm hq hk hr
-  obtain ⟨hP, hPT⟩ := squarefree_sums hα hm hq (by norm_num : 1 ≤ 1) hr
+  obtain ⟨hS, hT⟩ := squarefree_sums hq hk hr
+  obtain ⟨hP, hPT⟩ := squarefree_sums hq (by norm_num : 1 ≤ 1) hr
   have hp : (fun t : ℕ => Squarefree t ∧ t.primeFactors.card = 1) = Nat.Prime :=
     funext fun t => propext (prime_predicate t)
   refine ⟨?_, ?_, hS, hT⟩

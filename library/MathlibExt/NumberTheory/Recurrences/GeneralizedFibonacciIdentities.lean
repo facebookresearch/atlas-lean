@@ -265,9 +265,9 @@ theorem generalizedFibonacci_tendsto_ratio (p : ℝ) (hp : 0 < p) (W : ℕ → �
   rw [mul_one] at hLim
   exact hLim.congr fun k => (hEq k).symm
 
-set_option linter.unusedVariables false in
 /-- **Binet, Cassini, mixed identity and ratio limit for generalized Fibonacci sequences.**
-Let $p \ge 1$, $a \ge 0$ and $b > 0$ be integers, and let $m \ge 0$ and $n \ge 0$ be integers.
+Let $p \ge 1$, $a \ge 0$, $b > 0$ be integers, let $m$ be any integer (the source takes $m \ge 0$;
+the mixed identity holds for all integers $m$), and let $n \ge 0$ be an integer.
 Let $W, F : \mathbb{Z} \to \mathbb{R}$ satisfy $W_0 = a$, $W_1 = b$, $F_0 = 0$, $F_1 = 1$,
 $W_{k+2} = p W_{k+1} + W_k$ and $F_{k+2} = p F_{k+1} + F_k$ for every integer $k$. Put
 $s = \sqrt{p^2 + 4}$, $\alpha = (p + s)/2$ and $\beta = (p - s)/2$. Then
@@ -285,9 +285,8 @@ Numbers," Journal of Integer Sequences 29 (2026), Article 26.2.5,
 preliminary-results lemma, lines 192–200,
 https://cs.uwaterloo.ca/journals/JIS/VOL29/Djellas/djellas7.tex
 -/
-@[nolint unusedArguments]
 theorem generalizedFibonacci_binet_cassini_and_ratio_limit (p a b : ℤ) (W F : ℤ → ℝ)
-  (m n : ℤ) (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (hm : 0 ≤ m) (hn : 0 ≤ n) (hW0 : W 0 = (a : ℝ))
+  (m n : ℤ) (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (hn : 0 ≤ n) (hW0 : W 0 = (a : ℝ))
   (hW1 : W 1 = (b : ℝ)) (hWrec : ∀ k : ℤ, W (k + 2) = (p : ℝ) * W (k + 1) + W k) (hF0 : F 0 = 0)
   (hF1 : F 1 = 1) (hFrec : ∀ k : ℤ, F (k + 2) = (p : ℝ) * F (k + 1) + F k) :
   (W n =

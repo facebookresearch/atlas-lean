@@ -8,7 +8,8 @@ Prepending the block count is a prefix-free encoding, so security follows from t
 
 ## Depends on
 
-- [CBC-MAC](cbc-mac.md)
+- [CBC-MAC and its length-prepended variant](length-prepended-cbc-mac-scheme.md)
+- [PRF advantage](../pseudorandom-functions/prf-advantage.md)
 
 ## Proof depends on
 

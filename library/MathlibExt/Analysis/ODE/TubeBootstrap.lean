@@ -55,7 +55,7 @@ membership is already known; membership on the full horizon is the
 bootstrap conclusion, not a premise. -/
 theorem tube_bootstrap {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {v : ℝ → E → E} {f g g' : ℝ → E}
-    {K : NNReal} {ε δ margin T : ℝ} (hT : 0 ≤ T) (hε : 0 ≤ ε)
+    {K : NNReal} {ε δ margin T : ℝ} (hε : 0 ≤ ε)
     (hmargin : 0 < margin)
     (hbound : gronwallBound δ K ε T < margin)
     (hv : ∀ t : ℝ, t ∈ Set.Icc 0 T →
@@ -71,7 +71,6 @@ theorem tube_bootstrap {E : Type*} [NormedAddCommGroup E]
     ∀ t : ℝ, t ∈ Set.Icc 0 T →
       g t ∈ Metric.closedBall (f t) margin ∧
         dist (f t) (g t) ≤ gronwallBound δ K ε t := by
-  have _hT : (0:ℝ) ≤ T := hT
   have hδ : 0 ≤ δ := dist_nonneg.trans ha
   have hK : 0 ≤ (K : ℝ) := NNReal.coe_nonneg K
   have hmono : Monotone (gronwallBound δ K ε) := gronwallBound_mono hδ hε hK
@@ -118,7 +117,7 @@ theorem tube_bootstrap {E : Type*} [NormedAddCommGroup E]
       intro t ht
       exact hmem_of t ⟨ht.1, le_of_lt ht.2⟩ (hnotmem t)
     intro t ht
-    exact ⟨hmem_of t ht (hnotmem t), hgron T ⟨hT, le_refl T⟩ hmemT t ht⟩
+    exact ⟨hmem_of t ht (hnotmem t), hgron T ⟨ht.1.trans ht.2, le_refl T⟩ hmemT t ht⟩
   · have hNe : Bad.Nonempty := Set.nonempty_iff_ne_empty.mpr hEmpty
     have ht0mem : sInf Bad ∈ Bad := hBadClosed.csInf_mem hNe hBdd
     set t0 : ℝ := sInf Bad

@@ -103,10 +103,6 @@ lemma bc37_selfDownArm_of_downArmSelector (ω : ConfigSpace (Sym2 (Site d))) (n 
   intro x hxbox htri y hybox htriy hxy hconn hlt
   exact ⟨connected_rfl, hdiv x hxbox htri y hybox htriy hxy hconn hlt⟩
 
-lemma bc37_rootedArmDivergence_of_downArmSelector (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (h : bc37_DownArmSelector ω n) : rfp_RootedArmDivergence ω n :=
-  bc36_rootedArmDivergence_of_selfDownArm ω n (bc37_selfDownArm_of_downArmSelector ω n h)
-
 /-! ## B. Arm adjacency -/
 
 /-- The configuration with every trifurcation of the box except `x` and `y` removed. -/

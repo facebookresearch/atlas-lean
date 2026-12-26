@@ -10,7 +10,7 @@ Configurations of circles and conics, tangency, Descartes configurations and Apo
 - [Casey's theorem](casey-s-theorem/README.md)
 - [The two tangent choices on a Poncelet circle](poncelet-map-on-concentric-levels.md)
 - [The Jacobian multiplier for the Poncelet map](poncelet-jacobian-multiplier.md)
-- [A rotation criterion on circular level sets](rotation-criterion-on-circular-levels.md)
+- [Rotation on circular levels](rotation-on-circular-levels/README.md)
 - [A rotation coordinate for Poncelet chords](rotation-coordinate-for-poncelet-chords.md)
 - [Poncelet's porism for two circles](closure-of-poncelet-paths.md)
 - [Descartes configurations and circle packings](descartes-and-apollonian-packings/README.md)

@@ -73,7 +73,8 @@ theorem_wanted zhang2026UpperBound : primeGapLiminf ≤ (240 : WithTop ℕ)
 increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 186$, where the liminf is
 taken in $\mathbb{N} \cup \{\infty\}$.
 
-Source: OpenAI, Improved short gaps between primes, 30 August 2026, quoted in constants/88a.md. -/
+Source: OpenAI, Improved short gaps between primes, 30 August 2026 (not read; unverified), quoted in
+constants/88a.md. -/
 theorem_wanted openai2026UpperBound : primeGapLiminf ≤ (186 : WithTop ℕ)
 
 /-- **Stadlmann's bound 240 on small prime gaps.** Let $p_0 < p_1 < p_2 < \cdots$ be the primes
@@ -119,7 +120,8 @@ numbers $n$ such that at least two of the integers $n + h_1, \dots, n + h_{40}$ 
 
 A negative integer or zero is never counted as prime.
 
-Source: OpenAI (2026), Theorem 1.1, as quoted in the 186 row of constants/88a.md. -/
+Source: OpenAI (2026), Theorem 1.1 (not read; unverified), as quoted in the 186 row of
+constants/88a.md. -/
 theorem_wanted openai2026DHL :
   ∀ h : Fin 40 → ℤ, Function.Injective h →
     MetaMathlibExt.IsHardyLittlewoodAdmissible 40 h →
@@ -131,7 +133,8 @@ $0, 2, 6, 12, 20, 26, 30, 32, 36, 42, 48, 50, 56, 60, 68, 72, 78, 86, 90, 92, 98
 116, 120, 126, 132, 138, 140, 146, 152, 156, 158, 162, 168, 170, 176, 180, 182, 186$, in this
 order.
 
-Source: OpenAI (2026), equation (1.3), retained PrimeGaps186.lean lines 1095-1104. -/
+Source: OpenAI (2026), equation (1.3) (not read; unverified), retained PrimeGaps186.lean lines
+1095-1104. -/
 def shifts186 : List ℤ :=
   [0, 2, 6, 12, 20, 26, 30, 32, 36, 42, 48, 50, 56, 60, 68, 72, 78, 86, 90, 92,
     98, 102, 110, 116, 120, 126, 132, 138, 140, 146, 152, 156, 158, 162,
@@ -142,28 +145,29 @@ $h = (h_0, \dots, h_{39})$ whose entries, in order, are $0, 2, 6, 12, 20, 26, 30
 48, 50, 56, 60, 68, 72, 78, 86, 90, 92, 98, 102, 110, 116, 120, 126, 132, 138, 140, 146, 152,
 156, 158, 162, 168, 170, 176, 180, 182, 186$.
 
-Source: OpenAI (2026), equation (1.3), and the 186 row of constants/88a.md. -/
+Source: OpenAI (2026), equation (1.3) (not read; unverified), and the 186 row of constants/88a.md.
+-/
 def tuple186 (i : Fin 40) : ℤ := shifts186.get ⟨i.val, by simp [shifts186]⟩
 
 /-- **The explicit 40-tuple has distinct entries.** Let $h = (h_0, \dots, h_{39})$ be the
 explicit $40$-tuple of integers $(0, 2, 6, \dots, 182, 186)$. Then the entries of $h$ are
 pairwise distinct: $h_i = h_j$ implies $i = j$.
 
-Source: the explicit tuple in OpenAI (2026), equation (1.3). -/
+Source: the explicit tuple in OpenAI (2026), equation (1.3) (not read; unverified). -/
 theorem tuple186_injective : Function.Injective tuple186 := by decide
 
 /-- **The entries of the explicit 40-tuple lie between 0 and 186.** Let
 $h = (h_0, \dots, h_{39})$ be the explicit $40$-tuple of integers $(0, 2, 6, \dots, 182, 186)$.
 Then $0 \le h_i \le 186$ for every $i \in \{0, \dots, 39\}$.
 
-Source: the explicit tuple in OpenAI (2026), equation (1.3). -/
+Source: the explicit tuple in OpenAI (2026), equation (1.3) (not read; unverified). -/
 theorem tuple186_bounds : ∀ i : Fin 40, 0 ≤ tuple186 i ∧ tuple186 i ≤ 186 := by decide
 
 /-- **The explicit 40-tuple has diameter 186.** Let $h = (h_0, \dots, h_{39})$ be the explicit
 $40$-tuple of integers $(0, 2, 6, \dots, 182, 186)$. The largest value in the set
 $\{h_0, \dots, h_{39}\}$ minus the smallest value in it equals $186$.
 
-Source: OpenAI (2026), equation (1.3), as quoted in constants/88a.md. -/
+Source: OpenAI (2026), equation (1.3) (not read; unverified), as quoted in constants/88a.md. -/
 theorem tuple186_diameter :
     (Finset.univ.image tuple186).max' (by simp) -
       (Finset.univ.image tuple186).min' (by simp) = 186 := by
@@ -192,7 +196,8 @@ $40$-tuple of integers $(0, 2, 6, \dots, 182, 186)$. Then $h$ is Hardy–Littlew
 for every prime $p$, the number of residue classes modulo $p$ that contain an entry of $h$ is
 not $p$.
 
-Source: OpenAI (2026), equation (1.3); retained PrimeGaps186.lean lines 1109-1117. -/
+Source: OpenAI (2026), equation (1.3) (not read; unverified); retained PrimeGaps186.lean lines
+1109-1117. -/
 theorem tuple186_admissible : MetaMathlibExt.IsHardyLittlewoodAdmissible 40 tuple186 := by
   intro p hp
   by_cases h : p < 41

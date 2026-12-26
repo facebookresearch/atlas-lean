@@ -30,9 +30,10 @@ the proof of the Hasse–Minkowski theorem:
 * `exists_ne_zero_mul_sq_add_mul_sq_eq_zero_iff`: the diagonal binary form `a x² + b y²` has a
   nonzero zero if and only if `-ab` is a square.
 
-Sources: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, lecture
-notes, Lecture 9, Theorem 9.9, p. 3, Lecture 10, proof of Lemma 10.2, p. 1, and Lecture 11, §11.1,
-p. 1.
+Sources: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 9, Theorem 9.9,
+p. 3)][sutherland2013ag-lec9], [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*
+(Lecture 10, proof of Lemma 10.2, p. 1)][sutherland2013ag-lec10], and A. V. Sutherland, *18.782
+Introduction to Arithmetic Geometry*, MIT, Fall 2013, lecture notes, Lecture 11, §11.1, p. 1.
 -/
 
 public section
@@ -51,8 +52,8 @@ Nondegeneracy is `QuadraticMap.Nondegenerate`; as $2$ is invertible, it says tha
 bilinear form $B$ with $Q(x) = B(x, x)$ is nondegenerate
 (`QuadraticMap.nondegenerate_associated_iff`). The statement needs no finiteness of $V$.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, lecture
-notes, Lecture 9, Theorem 9.9 and its proof, p. 3. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 9, Theorem 9.9
+and its proof, p. 3)][sutherland2013ag-lec9]. -/
 theorem Nondegenerate.exists_apply_eq_of_isotropic [Invertible (2 : K)]
     {Q : QuadraticForm K V} (hQ : Q.Nondegenerate) {v : V} (hv : v ≠ 0) (hQv : Q v = 0)
     (c : K) : ∃ w : V, Q w = c := by
@@ -80,9 +81,8 @@ of `QuadraticMap.Nondegenerate.exists_apply_eq_of_isotropic`; here only the coef
 nonzero coordinate of the zero needs to be nonzero. The proof is the one of the source with
 $w = e_i$: $y = s x + e_i$ for the $s \in K$ with $2 s a_i x_i + a_i = t$.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, lecture
-notes, Lecture 9, Theorem 9.9 and its proof, p. 3,
-<https://math.mit.edu/classes/18.782/2013fa/LectureNotes9.pdf>. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 9, Theorem 9.9
+and its proof, p. 3)][sutherland2013ag-lec9]. -/
 theorem exists_sum_mul_sq_eq_of_isotropic {K ι : Type*} [Field K] [Fintype ι]
     (h2 : (2 : K) ≠ 0) {a x : ι → K} {i : ι} (hai : a i ≠ 0) (hxi : x i ≠ 0)
     (h : ∑ j, a j * x j ^ 2 = 0) (t : K) : ∃ y : ι → K, ∑ j, a j * y j ^ 2 = t := by
@@ -139,11 +139,10 @@ $a x^2 + b y^2 = t$.
 
 This is the case of two variables of `exists_sum_mul_sq_eq_of_isotropic`.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, lecture
-notes, Lecture 9, Theorem 9.9, p. 3, <https://math.mit.edu/classes/18.782/2013fa/LectureNotes9.pdf>,
-and Lecture 10, proof of Lemma 10.2, p. 1 ("the
-non-degenerate quadratic form $ax^2 + by^2$ represents 0, hence it represents every element"),
-<https://math.mit.edu/classes/18.782/2013fa/LectureNotes10.pdf>. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 9, Theorem 9.9,
+p. 3)][sutherland2013ag-lec9], and [A. V. Sutherland, *18.782 Introduction to Arithmetic
+Geometry* (Lecture 10, proof of Lemma 10.2, p. 1)][sutherland2013ag-lec10], where the proof uses
+that the nondegenerate form $ax^2 + by^2$, having a nontrivial zero, takes every value. -/
 theorem exists_mul_sq_add_mul_sq_eq_of_isotropic {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)
     {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) {x₀ y₀ : K} (h0 : (x₀, y₀) ≠ (0, 0))
     (hz : a * x₀ ^ 2 + b * y₀ ^ 2 = 0) (t : K) : ∃ x y : K, a * x ^ 2 + b * y ^ 2 = t := by

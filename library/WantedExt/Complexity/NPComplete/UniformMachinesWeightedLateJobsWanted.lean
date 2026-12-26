@@ -33,7 +33,7 @@ public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsDefs
 namespace MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobs
 
 /-!
-# UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs, is NP-complete
+# PARTITION reduces to UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs
 
 For a fixed number `m ≥ 1` of machines (`m` is not part of the instance): INSTANCE: `m` uniform
 parallel machines `M_1, …, M_m` with positive rational speeds `s_1, …, s_m`, each processing at
@@ -64,16 +64,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
+The remaining target is a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`). Membership in
+`Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsMemNP`.
 -/
-
-/-- **UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Qm||Σw_iU_i`), belongs
-to NP for every fixed number `m ≥ 1` of machines.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted uniformMachinesWeightedLateJobs_mem_NP (m : ℕ) (hm : 1 ≤ m) :
-    uniformMachinesWeightedLateJobsDec m ∈ Cslib.Complexity.NP
 
 /-- **PARTITION reduces to UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs
 (`Qm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines.** The reduction is polynomial-time

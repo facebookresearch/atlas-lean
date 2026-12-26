@@ -1,4 +1,3 @@
-# Round-down is greatest
+# One-sided lower bound for round-down
 
-Any representable `y ≤ x` lies below `rd x`, under `1 ≤ p`,
-`qmin ≤ qmax` and `|x|` within the format maximum.
+For `1 ≤ p` and any rational `x`, every representable `y ≤ x` (`IsFloatIn p qmin qmax y`) satisfies `y ≤ rd p qmin x`. In particular, when `qmin ≤ qmax` and `|x| ≤ maxFloat p qmax`, `rd x` is the greatest format member at most `x`.

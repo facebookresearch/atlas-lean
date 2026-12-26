@@ -25,7 +25,7 @@ where the three projections $\pi_1, \pi_2, \pi_3$ onto $\mathrm{SO}(\mathbb{O})$
 ## Proof depends on
 
 - [Real, quaternionic, Majorana, and Majorana–Weyl spinor classification](majorana-and-majorana-weyl-spinors.md)
-- [Connectedness and simple connectedness of Spin(n) and Spin^+(p, q)](spin-group-homotopy-and-universal-cover.md)
+- [The universal spin cover of the rotation group](universal-spin-cover-of-rotations.md)
 
 ## Sources
 

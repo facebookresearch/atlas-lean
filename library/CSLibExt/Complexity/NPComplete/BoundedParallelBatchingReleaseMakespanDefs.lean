@@ -15,9 +15,8 @@ public import CSLibExt.Complexity.NPComplete.BoundedParallelBatchingReleaseCompl
 /-!
 # BOUNDED PARALLEL-BATCHING MAKESPAN WITH RELEASE DATES (1|p-batch;r_i;b<n|C_max): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.BoundedParallelBatchingReleaseMakespanWanted` use, moved here from
-that module so that their proofs can import them from `CSLibExt`.
+These are the definitions of BOUNDED PARALLEL-BATCHING MAKESPAN WITH RELEASE DATES: its
+feasibility and the decision problem.
 
 INSTANCE: a batch capacity `b ∈ ℤ⁺`; jobs `1, …, n` with `b < n`, each with a processing time
 `p_j ∈ ℤ⁺` and a release date `r_j ∈ ℤ₀⁺`; and a bound `K ∈ ℤ⁺`.

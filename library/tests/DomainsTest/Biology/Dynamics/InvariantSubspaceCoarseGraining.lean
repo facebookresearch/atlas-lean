@@ -86,7 +86,7 @@ private theorem coarse :
         (∀ i : Fin 2, ∑ j : Fin 2, P_c i j = 1) ∧
           ((∀ i j : Fin 2, 0 ≤ P_c i j) → P_c ∈ rowStochastic ℝ (Fin 2))) :=
   invariantSubspaceCoarseGraining
-    3 2 (by norm_num) (by norm_num) Pex 1 χex Λex hPex Matrix.PosDef.one hDdiagex
+    3 2 Pex 1 χex Λex hPex Matrix.PosDef.one
     hχex hInvex
 
 /-- The compression equals `Λ`: off-diagonal entry check. -/

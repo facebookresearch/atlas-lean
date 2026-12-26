@@ -298,7 +298,7 @@ theorem adversary_quadForm_le {X E : Type*}
     (hdecomp : ∀ x, ψ x = u false x + u true x)
     (hortho : ∀ x y, inner ℂ (u false x) (u true y) = 0)
     (hunit : ∀ x, ‖ψ x‖ = 1)
-    {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 2)
+    {ε : ℝ} (hε : ε ≤ 1 / 2)
     (herr : ∀ x, ‖u (!f x) x‖ ^ 2 ≤ ε)
     (Γ : Matrix X X ℝ) (hΓ : IsAdversaryMatrix f Γ)
     (α : X → ℂ) (hα : ∑ x, ‖α x‖ ^ 2 = 1) :
@@ -306,7 +306,6 @@ theorem adversary_quadForm_le {X E : Type*}
       inner ℂ (ψ x) (ψ y)‖ ≤
         2 * Real.sqrt (ε * (1 - ε)) *
           ‖Γ.map (fun r : ℝ => (r : ℂ))‖ := by
-  have _ := hε0
   set A : Matrix X X ℂ := Γ.map (fun r : ℝ => (r : ℂ)) with hA
   set a0 : X → E := fun x => α x • u false x with ha0
   set a1 : X → E := fun x => α x • u true x with ha1
@@ -450,13 +449,12 @@ theorem norm_hadamard_gramMatrix_le {X E : Type*}
     (hdecomp : ∀ x, ψ x = u false x + u true x)
     (hortho : ∀ x y, inner ℂ (u false x) (u true y) = 0)
     (hunit : ∀ x, ‖ψ x‖ = 1)
-    {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 2)
+    {ε : ℝ} (hε : ε ≤ 1 / 2)
     (herr : ∀ x, ‖u (!f x) x‖ ^ 2 ≤ ε)
     (Γ : Matrix X X ℝ) (hΓ : IsAdversaryMatrix f Γ) :
     ‖Γ.map (fun r : ℝ => (r : ℂ)) ⊙ Matrix.gram ℂ ψ‖ ≤
       2 * Real.sqrt (ε * (1 - ε)) *
         ‖Γ.map (fun r : ℝ => (r : ℂ))‖ := by
-  have _ := hε0
   set M : Matrix X X ℂ :=
     Γ.map (fun r : ℝ => (r : ℂ)) ⊙ Matrix.gram ℂ ψ with hM
   set T : EuclideanSpace ℂ X →L[ℂ] EuclideanSpace ℂ X :=
@@ -558,7 +556,7 @@ theorem norm_hadamard_gramMatrix_le {X E : Type*}
       rw [hstarα a, hαβ b]
       push_cast
       ring
-    have hquad := adversary_quadForm_le f ψ u hdecomp hortho hunit hε0 hε herr
+    have hquad := adversary_quadForm_le f ψ u hdecomp hortho hunit hε herr
       Γ hΓ β hβnorm
     show |T.reApplyInnerSelf x / ‖x‖ ^ 2| ≤ _
     rw [ContinuousLinearMap.reApplyInnerSelf_apply, hsymmx, hinner,

@@ -18,46 +18,17 @@ public import MathlibExt.NumberTheory.QuadraticForms.KroneckerFormSums
 public import MathlibExt.NumberTheory.QuadraticForms.Reduced
 public import MathlibExt.NumberTheory.QuadraticForms.ThreeSquares
 
+/-!
+# Gauss's three-square formula
+
+The weighted Kronecker sums and the unweighted Hurwitz class number are evaluated in
+`MathlibExt.NumberTheory.QuadraticForms.KroneckerFormSums`. This module records small values
+and asks for a proof of the three-square formula.
+-/
+
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Weight of a reduced binary quadratic form.** The weight of an integer triple $(a, b, c)$,
-standing for the form $ax^2 + bxy + cy^2$, is $1/2$ if $a = c$ and $b = 0$, $1/3$ if
-$a = b = c \ne 0$, and $1$ otherwise.
-
-On reduced forms the weight is $1/2$ for $a(x^2 + y^2)$, $1/3$ for $a(x^2 + xy + y^2)$, and $1$
-for every other form.
-
-Source: Zafer Selcuk Aygin and Kenneth S. Williams, *A Note on the Evaluation of Two
-Arithmetic Functions of Kronecker*, INTEGERS 26 (2026), Article A29, equation (3). -/
-public def reducedFormWeight (q : ℤ × ℤ × ℤ) : ℚ :=
-  if q.1 = q.2.2 ∧ q.2.1 = 0 then 1 / 2
-  else if q.1 = q.2.1 ∧ q.2.1 = q.2.2 then 1 / 3 else 1
-
-/-- **Kronecker's sum $F_o(n)$.** For a natural number $n$, $F_o(n)$ is the sum of the weights of
-the reduced positive-definite integral binary quadratic forms $ax^2 + bxy + cy^2$ of
-discriminant $b^2 - 4ac = -4n$ in which $a$ or $c$ is odd. Here a form is reduced when
-$|b| \le a \le c$, with $b \ge 0$ whenever $|b| = a$ or $a = c$, and its weight is $1/2$ if
-$a = c$ and $b = 0$, $1/3$ if $a = b = c$, and $1$ otherwise.
-
-Source: Zafer Selcuk Aygin and Kenneth S. Williams, *A Note on the Evaluation of Two
-Arithmetic Functions of Kronecker*, INTEGERS 26 (2026), Article A29, equation (4). -/
-public def kroneckerFOdd (n : ℕ) : ℚ :=
-  ∑ q ∈ (reducedFormsOfDiscriminant (-4 * n)).filter (fun q => Odd q.1 ∨ Odd q.2.2),
-    reducedFormWeight q
-
-/-- **Kronecker's sum $F_e(n)$.** For a natural number $n$, $F_e(n)$ is the sum of the weights of
-the reduced positive-definite integral binary quadratic forms $ax^2 + bxy + cy^2$ of
-discriminant $b^2 - 4ac = -4n$ in which $a$ and $c$ are both even. Here a form is reduced when
-$|b| \le a \le c$, with $b \ge 0$ whenever $|b| = a$ or $a = c$, and its weight is $1/2$ if
-$a = c$ and $b = 0$, $1/3$ if $a = b = c$, and $1$ otherwise.
-
-Source: Zafer Selcuk Aygin and Kenneth S. Williams, *A Note on the Evaluation of Two
-Arithmetic Functions of Kronecker*, INTEGERS 26 (2026), Article A29, equation (5). -/
-public def kroneckerFEven (n : ℕ) : ℚ :=
-  ∑ q ∈ (reducedFormsOfDiscriminant (-4 * n)).filter (fun q => Even q.1 ∧ Even q.2.2),
-    reducedFormWeight q
 
 /-- **Class numbers of the discriminants $-3$, $-4$ and $-12$.** The Gauss class numbers satisfy
 $h(-3) = h(-4) = h(-12) = 1$, and the unweighted Hurwitz class number satisfies $H(-12) = 2$.
@@ -120,47 +91,6 @@ public theorem_wanted threeSquareRepresentationCount_eq_kronecker_classNumber
     (Even α → g % 8 = 3 → g ≠ 3 → r = 24 * L) ∧
     (Even α → g % 8 = 7 → r = 0) ∧
     (Odd α → r = 12 * L)
-
-/-- **Aygin–Williams evaluation of Kronecker's sums.** Let $n = 2^\alpha g h^2$ with $g$ and $h$
-odd natural numbers and $g$ squarefree. Let $d = -4g$ if $\alpha$ is even and
-$g \equiv 1 \pmod 4$, $d = -g$ if $\alpha$ is even and $g \equiv 3 \pmod 4$, and $d = -8g$ if
-$\alpha$ is odd. Let $L = \ell(d, h) \cdot h(d)$, where $\ell(d, h)$ is Kronecker's class-number
-multiplier and $h(d)$ is the Gauss class number of $d$, and for even $\alpha$ let
-$t = 2^{\alpha/2}$. Then Kronecker's sums $F_o$ and $F_e$ satisfy:
-
-- if $\alpha$ is even and $g = 1$, then $F_o(n) = \frac{t}{2} L$ and
-  $F_e(n) = \left(\frac{t}{2} - \frac{1}{2}\right) L$;
-- if $\alpha$ is even and $g = 3$, then $F_o(n) = tL$ and $F_e(n) = \left(t - \frac{2}{3}\right) L$;
-- if $\alpha$ is even, $g \equiv 1 \pmod 4$ and $g \ne 1$, then $F_o(n) = tL$ and
-  $F_e(n) = (t - 1) L$;
-- if $\alpha$ is even, $g \equiv 3 \pmod 8$ and $g \ne 3$, then $F_o(n) = 3tL$ and
-  $F_e(n) = (3t - 2) L$;
-- if $\alpha$ is even and $g \equiv 7 \pmod 8$, then $F_o(n) = F_e(n) = tL$;
-- if $\alpha$ is odd, then $F_o(n) = 2^{(\alpha - 1)/2} L$ and
-  $F_e(n) = \left(2^{(\alpha - 1)/2} - 1\right) L$.
-
-Source: Zafer Selcuk Aygin and Kenneth S. Williams, *A Note on the Evaluation of Two
-Arithmetic Functions of Kronecker*, INTEGERS 26 (2026), Article A29, Theorem 2
-(`integers-2026-A29-thm-2`). -/
-public theorem_wanted kroneckerFOdd_kroneckerFEven_eq_classNumber
-    (n α g h : ℕ) (hn : n = 2 ^ α * g * h ^ 2) (hg : Odd g) (hgsq : Squarefree g)
-    (hh : Odd h) :
-    let L : ℚ := (kroneckerClassMultiplier (kroneckerDiscriminant α g) h : ℚ) *
-      gaussClassNumber (kroneckerDiscriminant α g)
-    let t : ℚ := 2 ^ (α / 2)
-    (Even α → g = 1 →
-      kroneckerFOdd n = t / 2 * L ∧ kroneckerFEven n = (t / 2 - 1 / 2) * L) ∧
-    (Even α → g = 3 →
-      kroneckerFOdd n = t * L ∧ kroneckerFEven n = (t - 2 / 3) * L) ∧
-    (Even α → g % 4 = 1 → g ≠ 1 →
-      kroneckerFOdd n = t * L ∧ kroneckerFEven n = (t - 1) * L) ∧
-    (Even α → g % 8 = 3 → g ≠ 3 →
-      kroneckerFOdd n = 3 * t * L ∧ kroneckerFEven n = (3 * t - 2) * L) ∧
-    (Even α → g % 8 = 7 →
-      kroneckerFOdd n = t * L ∧ kroneckerFEven n = t * L) ∧
-    (Odd α →
-      kroneckerFOdd n = (2 : ℚ) ^ ((α - 1) / 2) * L ∧
-        kroneckerFEven n = ((2 : ℚ) ^ ((α - 1) / 2) - 1) * L)
 
 end
 

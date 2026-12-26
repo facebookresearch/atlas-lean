@@ -62,10 +62,10 @@ character `c` below `v(c,i)`; the subtree rooted at `v(c,i)` is the union of the
   ancestry graph `G_(F,S)` (`IsCladisticThreaded`) satisfying the multi-state sum condition for
   the descendant sets of `S` (`MSSCWith`).
 
-The NP-completeness of deciding whether a generating tree exists, for `k = 2` and `m = 2`
-(Theorem 3), is stated in
-`WantedExt/Complexity/NPComplete/PerfectPhylogenyMixtureDeconvolutionWanted.lean` for the
-language of `Domains.Biology.CancerGenomics.PerfectPhylogenyMixtureDeconvolution`.
+For `k = 2` and `m = 2`, `Domains.Biology.CancerGenomics.PerfectPhylogenyPartition`
+proves the reduction from SUBSET SUM to the decision problem of
+`Domains.Biology.CancerGenomics.PerfectPhylogenyMixtureDeconvolution`. Membership in NP is
+stated in `WantedExt/Complexity/NPComplete/PerfectPhylogenyMixtureDeconvolutionWanted.lean`.
 
 ## Conventions
 

@@ -97,7 +97,7 @@ $\mu^{\otimes(m+n)}$ equals the integral of $f(J(x,y))$ taken first in $y$ for
 $\mu^{\otimes n}$ and then in $x$ for $\mu^{\otimes m}$.
 
 Source: proved here from measure preservation and Tonelli’s theorem. See also R. F. Bass, *Real
-Analysis for Graduate Students*, v5.0, §11.2, Theorem 11.3, pp. 93–94.
+Analysis for Graduate Students*, v5.0, §11.2, Theorem 11.3, pp. 93–94 (not read; unverified).
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_finAppend [MeasureSpace A] [SigmaFinite (volume : Measure A)]
     (m n : ℕ) {f : (Fin (m + n) → A) → ℝ≥0∞} (hf : Measurable f) :

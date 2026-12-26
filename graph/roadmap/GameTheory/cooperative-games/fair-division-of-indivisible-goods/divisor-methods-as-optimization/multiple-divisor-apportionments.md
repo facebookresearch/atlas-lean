@@ -1,15 +1,13 @@
 # Multiple divisor apportionments occur exactly at ties
 
-Fix a signpost sequence $s$, a weight vector $v \in [0, \infty)^\ell$ with $v \ne 0$, and a house size $h$ satisfying the house size assumption ($h \ge \#\mathrm{supp}(v)$ if $s$ is impervious). For every $x \in A_v(h)$ the following are equivalent: (1) there is $y \in A_v(h)$ with $y \ne x$; (2) the max–min inequality for $x$ holds with equality, $\max_{j \in \mathrm{supp}(v)} s(x_j)/v_j = \min_{j \in \mathrm{supp}(v)} s(x_j + 1)/v_j$.
+Let $s$ be a [signpost sequence](signpost-rounding-and-apportionment-set.md) and let $v$ give a nonnegative weight to each of finitely many parties, with at least one positive weight. Write $J=\{j:v_j>0\}$. Let the house size $h$ be a nonnegative integer, with $h\ge |J|$ when $s(1)=0$.
 
-## Depends on
+Take $x\in A_v(h)$. A different vector $y\in A_v(h)$ exists if and only if the [max–min inequality](divisor-apportionment-optimality.md) is tight.
 
-- [Signpost sequences, rounding rules and the divisor apportionment set](signpost-rounding-and-apportionment-set.md)
-
-## Proof depends on
-
-- [Divisor apportionments are the optimal seat vectors](divisor-apportionment-optimality.md)
+$$
+\max_{j\in J}\frac{s(x_j)}{v_j}=\min_{j\in J}\frac{s(x_j+1)}{v_j}.
+$$
 
 ## Sources
 
-- N. Gaffke and F. Pukelsheim, "Divisor methods for proportional representation systems: An optimization approach to vector and matrix apportionment problems", *Mathematical Social Sciences* 56 (2008), 166–184, <https://doi.org/10.1016/j.mathsocsci.2008.01.004>; published version, deposited on F. Pukelsheim's University of Augsburg page: <https://www.math.uni-augsburg.de/htdocs/emeriti/pukelsheim/2008b.pdf>. Corollary 5.2, whose proof reuses the equality cases of the estimate in the proof of Theorem 5.1.
+- N. Gaffke and F. Pukelsheim, "Divisor methods for proportional representation systems: An optimization approach to vector and matrix apportionment problems", *Mathematical Social Sciences* 56 (2008), 166–184, <https://doi.org/10.1016/j.mathsocsci.2008.01.004>. [Corollary 5.2, pp. 173–174](https://www.math.uni-augsburg.de/htdocs/emeriti/pukelsheim/2008b.pdf#page=9).

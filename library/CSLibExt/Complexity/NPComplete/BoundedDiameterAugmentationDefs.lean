@@ -32,7 +32,7 @@ when `D = 2`. It is in NP: the added edges, at most `|V|²` of them, are a certi
 diameter is computed by breadth-first search.
 
 The graph is given by its number of vertices `n = |V|`, written in unary as the length of a
-list `[true, …, true]` (as the bound in `BoundedStripsPlanningWanted`), and an edge list on
+list `[true, …, true]` (as the bound in `BoundedStripsPlanningDefs`), and an edge list on
 `Fin n`. A graph is given with its vertex set, so the input length is at least `|V|`; a binary
 `n` would make the problem succinct, since an edgeless graph on `2^m` vertices would take `O(m)`
 bits while every augmenting set reaching finite diameter has at least `2^m - 1` pairs.

@@ -195,9 +195,17 @@ public theorem shape_congr {l l' : List ℕ} {hl : l.SortedGE} {hl' : l'.SortedG
   subst l'
   rfl
 
-/-- For a fixed Durfee side, the diagram determines the arm list. -/
+/-- The diagram determines the arm list. -/
 public theorem shape_injective {l l' : List ℕ} {hl : l.SortedGE} {hl' : l'.SortedGE}
-    (hlen : l.length = l'.length) (hshape : shape l hl = shape l' hl') : l = l' := by
+    (hshape : shape l hl = shape l' hl') : l = l' := by
+  have hdiag {m m' : List ℕ} {hm : m.SortedGE} {hm' : m'.SortedGE}
+      (h : shape m hm = shape m' hm') : ¬ m.length < m'.length := by
+    intro hlt
+    have hmem : (m.length, m.length) ∈ shape m' hm' := mem_shape.2 (Or.inl ⟨hlt, by omega⟩)
+    rw [← h, mem_shape] at hmem
+    omega
+  have hlen : l.length = l'.length :=
+    le_antisymm (not_lt.1 (hdiag hshape.symm)) (not_lt.1 (hdiag hshape))
   apply List.ext_getElem hlen
   intro i hi hi'
   have h := congrArg (fun μ : YoungDiagram ↦ μ.rowLen i) hshape

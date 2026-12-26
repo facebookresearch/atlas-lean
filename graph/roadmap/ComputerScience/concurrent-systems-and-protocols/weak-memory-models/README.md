@@ -28,6 +28,7 @@
 - [Trans](trans.md)
 - [Symm](symm.md)
 - [Is Prefix](is-prefix-2.md)
+- [Program traces](program-traces.md)
 - [Full iff of renaming](full-iff-of-renaming.md)
 - [Sw source](sw-source.md)
 - [Psc source](psc-source.md)

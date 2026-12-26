@@ -84,22 +84,20 @@ densities, and nonnegative layer thicknesses (`0 ≤ h`, `0 ≤ T`,
 
 namespace EarthScience
 
-set_option linter.unusedVariables false in
-/-- Signed algebra behind `airy_root_pressure_eq`: for `0 < ρc < ρm`, the root
+/-- Signed algebra behind `airy_root_pressure_eq`: for any real `ρc < ρm`, the root
 `r = ρc * h / (ρm - ρc)` balances the two pressure expressions for all real `h`, `T`, `D`,
 including negative layer thicknesses that describe no physical column. -/
-theorem airy_root_pressure_eq_signed {ρc ρm h T D : ℝ} (hρc : 0 < ρc) (hρm : ρc < ρm) :
+theorem airy_root_pressure_eq_signed {ρc ρm h T D : ℝ} (hρm : ρc < ρm) :
     ρc * (T + h + ρc * h / (ρm - ρc)) + ρm * (D - T - ρc * h / (ρm - ρc))
       = ρc * T + ρm * (D - T) := by
   have hne : (ρm - ρc) ≠ 0 := sub_ne_zero.mpr (ne_of_gt hρm)
   field_simp
   ring
 
-set_option linter.unusedVariables false in
-/-- Signed algebra behind `airy_root_of_pressure_eq`: for `0 < ρc < ρm`, equal pressure
+/-- Signed algebra behind `airy_root_of_pressure_eq`: for any real `ρc < ρm`, equal pressure
 expressions force the root formula for all real `h`, `T`, `D`, `r`, including negative layer
 thicknesses that describe no physical column. -/
-theorem airy_root_of_pressure_eq_signed {ρc ρm h T D r : ℝ} (hρc : 0 < ρc) (hρm : ρc < ρm)
+theorem airy_root_of_pressure_eq_signed {ρc ρm h T D r : ℝ} (hρm : ρc < ρm)
     (hpress : ρc * (T + h + r) + ρm * (D - T - r) = ρc * T + ρm * (D - T)) :
     r = ρc * h / (ρm - ρc) := by
   have hne : (ρm - ρc) ≠ 0 := sub_ne_zero.mpr (ne_of_gt hρm)
@@ -129,7 +127,7 @@ theorem airy_root_pressure_eq {ρc ρm h T D r : ℝ} (hρc : 0 < ρc) (hρm : �
     exact (airy_root_nonneg_pos hρc hρm hh).1
   refine ⟨hr0, by linarith, by linarith, ?_⟩
   rw [hr]
-  exact airy_root_pressure_eq_signed hρc hρm
+  exact airy_root_pressure_eq_signed hρm
 
 /-- **Equal compensation pressure forces the Airy root** for a physical column:
 densities `0 < ρc < ρm`, nonnegative relief `h` and reference crust thickness `T`, and a root
@@ -139,7 +137,7 @@ theorem airy_root_of_pressure_eq {ρc ρm h T D r : ℝ} (hρc : 0 < ρc) (hρm 
     (hh : 0 ≤ h) (hT : 0 ≤ T) (hD : T + r ≤ D)
     (hpress : ρc * (T + h + r) + ρm * (D - T - r) = ρc * T + ρm * (D - T)) :
     r = ρc * h / (ρm - ρc) ∧ 0 ≤ r ∧ 0 ≤ T + h + r ∧ 0 ≤ D - T - r := by
-  have hr := airy_root_of_pressure_eq_signed hρc hρm hpress
+  have hr := airy_root_of_pressure_eq_signed hρm hpress
   have hr0 : 0 ≤ r := by
     rw [hr]
     exact (airy_root_nonneg_pos hρc hρm hh).1
