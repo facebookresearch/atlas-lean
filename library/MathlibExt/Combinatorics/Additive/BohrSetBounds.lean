@@ -77,14 +77,19 @@ private lemma abs_sub_le_of_unitBucket_eq {ρ a b : ℝ} (ha : |a| ≤ 2 * ρ) (
   dsimp only [unitBucket] at heq
   split_ifs at heq <;> first | exact absurd heq (by decide) | (constructor <;> linarith)
 
-/-- **Volume lower bound for a Bohr set.** In a finite abelian group `G`, the Bohr set
-with frequency set `Γ` and radius `ρ`, where `0 < ρ ≤ 1 / 2`, has size at least
-`(ρ / 2) ^ Γ.card * |G|`. Both cardinalities are compared as real numbers.
+/-- **Volume lower bound for a Bohr set.** In a finite abelian group `G`, the closed Bohr set
+`bohrSet Γ ρ` with frequency set `Γ` of rank `d = Γ.card` and radius `ρ`, where
+`0 < ρ ≤ 1 / 2`, has size at least `(ρ / 2) ^ Γ.card * |G|`. Both cardinalities are
+compared as real numbers.
 
 Source: ATLAS, *Volume lower bound and doubling inequality for Bohr sets*, part (1)
-(article `af_b60b9aa34bc350e18f97ba2b`). The article cites Tao and Vu, *Additive Combinatorics*,
-§4.4, https://doi.org/10.1017/cbo9780511755149, and Bourgain, *On triples in arithmetic
-progression*, §2, https://doi.org/10.1007/s000390050105.
+(article `af_b60b9aa34bc350e18f97ba2b`), which states the closed-set lower bound `(ρ / 2) ^ d`.
+The article cites T. Tao and V. H. Vu, *Additive Combinatorics*, Cambridge University Press
+(2006), https://doi.org/10.1017/cbo9780511755149 (§4.4, Definition 4.17 and Lemma 4.20,
+pp. 166–167) (not read; unverified), which uses open Bohr sets, a normalized volume bound of
+`ρ ^ d`, and a doubling factor of `4 ^ d` (compared to the closed-set ATLAS lower bound
+`(ρ / 2) ^ d`), and J. Bourgain, *On triples in arithmetic progression*, §2,
+https://doi.org/10.1007/s000390050105.
 -/
 public theorem bohrSet_ncard_lower_bound {G : Type*} [AddCommGroup G] [Finite G]
     (Γ : Finset (G →+ UnitAddCircle)) (ρ : ℝ) (hρ : 0 < ρ) (hρ_le : ρ ≤ 1 / 2) :
@@ -195,17 +200,24 @@ private lemma bohrSet_ncard_double_le_of_le {G : Type*} [AddCommGroup G] [Finite
   rwa [hcard_fn] at hncard
 
 /-- **Radius-doubling bound for a Bohr set.** In a finite abelian group, for a fixed
-frequency set `Γ` and `0 < ρ ≤ 1 / 2`, doubling the radius enlarges the Bohr set by a
-factor of at most `4 ^ Γ.card`.
+frequency set `Γ` of rank `d = Γ.card` and `0 < ρ ≤ 1 / 2`, doubling the radius enlarges the
+closed Bohr set `bohrSet Γ ρ` by a factor of at most `4 ^ Γ.card`.
 
-Unlike the sources, Lean does not need `0 < ρ`: for `ρ ≤ 0`, `bohrSet Γ (2 * ρ)` is either
-empty or `Set.univ` (when `Γ = ∅`), so the bound holds from `bohrSet_ncard_double_le_of_le`;
-`_hρ` is retained to match the target signature.
+Unlike the sources, Lean does not need `0 < ρ`: when `ρ = 0`, both `bohrSet Γ (2 * ρ)` and
+`bohrSet Γ ρ` equal the intersection of the character kernels `⋂ γ ∈ Γ, ker γ`
+(for example, with the canonical nontrivial character on `ZMod 2`, both sets are `{0}`);
+only when `ρ < 0` does the empty-versus-universal distinction (`∅` when `Γ.Nonempty` versus
+`Set.univ` when `Γ = ∅`) occur. In all cases the bound holds from
+`bohrSet_ncard_double_le_of_le`, and `_hρ` is retained to match the target signature.
 
 Source: ATLAS, *Volume lower bound and doubling inequality for Bohr sets*, part (2)
-(article `af_b60b9aa34bc350e18f97ba2b`). The article cites Tao and Vu, *Additive Combinatorics*,
-§4.4, https://doi.org/10.1017/cbo9780511755149, and Bourgain, *On triples in arithmetic
-progression*, §2, https://doi.org/10.1007/s000390050105.
+(article `af_b60b9aa34bc350e18f97ba2b`), for closed Bohr sets (contrasting with the lower
+bound `(ρ / 2) ^ d` in part (1)). The article cites T. Tao and V. H. Vu, *Additive
+Combinatorics*, Cambridge University Press (2006), https://doi.org/10.1017/cbo9780511755149
+(§4.4, Definition 4.17 and Lemma 4.20, pp. 166–167) (not read; unverified), which uses open
+Bohr sets, a normalized volume bound of `ρ ^ d`, and a doubling factor of `4 ^ d`, and
+J. Bourgain, *On triples in arithmetic progression*, §2,
+https://doi.org/10.1007/s000390050105.
 -/
 public theorem bohrSet_ncard_double_le {G : Type*} [AddCommGroup G] [Finite G]
     (Γ : Finset (G →+ UnitAddCircle)) (ρ : ℝ) (_hρ : 0 < ρ) (hρ_le : ρ ≤ 1 / 2) :

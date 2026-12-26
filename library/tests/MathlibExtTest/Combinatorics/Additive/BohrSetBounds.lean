@@ -55,4 +55,13 @@ example :
   norm_num only [Finset.card_singleton, pow_one, Nat.card_zmod, Nat.cast_ofNat] at h1 h2
   exact ⟨by convert h1 using 1; norm_num, by simpa using h2⟩
 
+-- At `ρ = 0`, `bohrSet` equals the intersection of the character kernels (`{0}` on `ZMod 2`).
+example :
+    bohrSet ({ZMod.toAddCircle} : Finset (ZMod 2 →+ UnitAddCircle)) (2 * (0 : ℝ)) = {0} ∧
+      bohrSet ({ZMod.toAddCircle} : Finset (ZMod 2 →+ UnitAddCircle)) 0 = {0} := by
+  have h0 : bohrSet ({ZMod.toAddCircle} : Finset (ZMod 2 →+ UnitAddCircle)) 0 = {0} := by
+    ext x
+    simp [bohrSet]
+  exact ⟨by simpa using h0, h0⟩
+
 end MathlibExtTest.Combinatorics.Additive.BohrSetBounds
