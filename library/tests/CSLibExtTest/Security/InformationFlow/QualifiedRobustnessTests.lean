@@ -14,8 +14,8 @@ import CSLibExt.Security.InformationFlow.QualifiedRobustness
 # Tests for qualified robustness
 
 Exercise nondeterministic `endorse` evaluation, distinguishing `Terminates` (`T⇓ ≠ ∅`) from
-`AlwaysTerminates`, the bridge to `RobustDeclassification` via `ofDetContext`, the §7.2
-insecure conditional-endorsement counterexample, and the §7.5 scrambling example.
+`AlwaysTerminates`, the bridge to `RobustDeclassification` via `ofDetContext`, an adaptation of
+the §7.2 insecure conditional-endorsement counterexample, and the §7.5 scrambling example.
 -/
 
 namespace Cslib.Security.InformationFlow.QualifiedRobustnessTests
@@ -183,8 +183,8 @@ example (M : State) : ¬ AlwaysTerminates (branchLoop, M) := by
       simp only [f, hk, hk1]
       exact ⟨.internal, .seqSkip _ _⟩
 
--- 3. MSZ §7.2 (p. 26): conditional endorsement controlling declassification violates
--- `qualifiedRobustness`.
+-- 3. Adaptation of MSZ §7.2 (p. 26) to this `ℕ`-valued IMP language: conditional endorsement
+-- controlling declassification violates `qualifiedRobustness`.
 private def condBody : Command SecLevel :=
   .seq
     (.ite (.not (.eq (.var 0) (.const 0)))
@@ -287,6 +287,8 @@ private theorem assignZero_exec {M M' : State} {t : List (Label × Configuration
               simp [observations, hv]
           | cons hs' => exact absurd hs' step_skip_false
 
+-- Adapted from MSZ §7.2 (p. 26) using `ℕ` variables `0..3`, explicit `ite` guards, and fair
+-- attacks assigning to variable `0` (`a := 0`, `a' := 1`), rather than a verbatim transcription.
 private theorem not_qualifiedRobustness_condEndorseLeak :
     ¬ qualifiedRobustness testPolicy LL condEndorseLeak := by
   intro hqr

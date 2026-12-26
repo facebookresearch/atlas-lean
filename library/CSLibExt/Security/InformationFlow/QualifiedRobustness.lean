@@ -58,13 +58,15 @@ open Cslib.Security.InformationFlow.RobustDeclassification
 
 /-- Arithmetic expressions over natural-number variables and literals, parameterized by a security
 level type `L : Type*` and extended with labelled declassification `declassify(e, ℓ)` and
-endorsement `endorse(e, ℓ)`. Variables and constants range over `ℕ`, subtraction `sub` is
-truncated natural-number subtraction (`u - v = 0` when `u < v`), and `declassify` / `endorse`
-are embedded inside expressions rather than written as separate assignment statements as in the
-source.
+endorsement `endorse(e, ℓ)`. As in §3.3 (Definition 1) and §7.1 of the source—and in contrast
+to `RobustDeclassification.Command`, which separates `declassify` into a statement—both
+`declassify` and `endorse` appear inside expressions. Genuine adaptations here are restricting
+variables and constants to `ℕ` with truncated subtraction (`u - v = 0` when `u < v`) and
+admitting `endorse` at arbitrary arithmetic subexpression and guard positions.
 
 Source: [A. C. Myers, A. Sabelfeld, and S. Zdancewic, *Enforcing Robust Declassification and
-Qualified Robustness*, J. Comput. Secur. 14(2), 2006 (§3.3 and §7.1)][myers2006robust]. -/
+Qualified Robustness*, J. Comput. Secur. 14(2), 2006 (§3.3, Definition 1; §7.1)][myers2006robust].
+-/
 inductive Expr (L : Type*) where
   | const (value : Nat)
   | var (name : Nat)
@@ -91,8 +93,10 @@ inductive BExpr (L : Type*) where
 
 /-- Imperative while commands parameterized by a security level type `L : Type*` (`skip`,
 assignment `x := e` to variable `x : ℕ` with `e : Expr L`, sequential composition, conditional
-branching, and `while` loops). Both `declassify` and `endorse` appear inside `Expr L` rather
-than as standalone assignment commands.
+branching, and `while` loops). Following §3.3 and §7.1 of the source (unlike
+`RobustDeclassification.Command`, which separates `declassify` into a statement), both `declassify`
+and `endorse` appear inside `Expr L`, adapted here to `ℕ` values with `endorse` admitted inside
+arbitrary assignment and guard expressions.
 
 Source: [A. C. Myers, A. Sabelfeld, and S. Zdancewic, *Enforcing Robust Declassification and
 Qualified Robustness*, J. Comput. Secur. 14(2), 2006 (§3.3 and §7.1)][myers2006robust]. -/
@@ -439,9 +443,10 @@ def fill {L : Type*} {n : Nat} (c : Context L n) (a : Fin n → Cmd) : Command L
 abbrev Configuration (L : Type*) := Command L × State
 
 /-- Transition labels on small-step execution steps: internal control steps (`internal`, written
-`·`) and variable assignments `assign x` for variable index `x : ℕ`. Unlike Figure 3 of the
-source, declassification does not carry a separate statement-level label because `declassify` is
-embedded inside arithmetic expressions evaluated during `assign`.
+`·`) and variable assignments `assign x` for variable index `x : ℕ`. Consistent with Figure 3 of
+the source—which labels assignments by their destination variable without a separate
+statement-level declassification label—and in contrast to `RobustDeclassification.Label`,
+declassification occurs inside `Expr L` and emits `assign x`.
 
 Source: [A. C. Myers, A. Sabelfeld, and S. Zdancewic, *Enforcing Robust Declassification and
 Qualified Robustness*, J. Comput. Secur. 14(2), 2006 (§3.3, Figure 3; §7.1)][myers2006robust].
