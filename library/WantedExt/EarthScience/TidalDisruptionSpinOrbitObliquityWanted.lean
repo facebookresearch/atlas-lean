@@ -18,14 +18,13 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Tidal disruption, spin–orbit and obliquity dynamics
 
-Formal target statements for four theorems on tides and rotation:
+Formal target statements for three theorems on tides and rotation:
 
 1. **Brouwer–Kozai**: first-order $J_2$ secular rates and the critical inclination
    $\arccos(1/\sqrt{5})$.
 2. **Colombo–Peale**: Cassini states, their number (two or four) and which are strict
    extrema.
-3. **Goldreich–Peale**: spin–orbit resonance capture probability.
-4. **Darwin–Counselman**: existence and stability of tidal equilibria of a binary.
+3. **Darwin–Counselman**: existence and stability of tidal equilibria of a binary.
 -/
 
 set_option autoImplicit false
@@ -219,79 +218,6 @@ public theorem_wanted colombo_peale_cassini_state_obliquity (α g I : ℝ) (hα 
         (Real.sin I ^ ((2 : ℝ) / 3) + Real.cos I ^ ((2 : ℝ) / 3)) →
       (cassiniObliquities α g I).ncard = 2 ∧
       ∀ θ ∈ cassiniObliquities α g I, IsStrictSphereExtr α g I (spinAt θ))
-
-/-! ## Goldreich–Peale spin–orbit capture -/
-
--- Hansen-type coefficient.
--- $H(p, e) = \frac{1}{2\pi}\int_0^{2\pi}(a/r)^3\cos(2f - 2p\mathcal{M})\,d\mathcal{M}$, written
--- over the eccentric anomaly: $a/r = 1/(1 - e\cos E)$, $\mathcal{M} = E - e\sin E$,
--- $d\mathcal{M} = (1 - e\cos E)\,dE$, $\cos f = (\cos E - e)/(1 - e\cos E)$,
--- $\sin f = \sqrt{1 - e^2}\sin E/(1 - e\cos E)$.
-private def spinOrbitH (p e : ℝ) : ℝ :=
-  (1 / (2 * Real.pi)) * ∫ E in (0 : ℝ)..(2 * Real.pi),
-    (1 / (1 - e * Real.cos E)) ^ 3 *
-      ((((Real.cos E - e) / (1 - e * Real.cos E)) ^ 2 -
-          (Real.sqrt (1 - e ^ 2) * Real.sin E / (1 - e * Real.cos E)) ^ 2) *
-          Real.cos (2 * p * (E - e * Real.sin E)) +
-        2 * (Real.sqrt (1 - e ^ 2) * Real.sin E / (1 - e * Real.cos E)) *
-          ((Real.cos E - e) / (1 - e * Real.cos E)) *
-          Real.sin (2 * p * (E - e * Real.sin E))) *
-      (1 - e * Real.cos E)
-
--- Capture into libration. Every solution of the averaged equation
--- $\ddot\gamma + \frac{\omega_0^2}{2}\sin 2\gamma = -a_0 - b\dot\gamma$ reaching the separatrix
--- crossing $\gamma = -\pi/2$ with energy $\dot\gamma^2/2 - \frac{\omega_0^2}{4}\cos 2\gamma$
--- exceeding the separatrix level $\omega_0^2/4$ by $\delta$ (so
--- $\dot\gamma(0) = \sqrt{2\delta} > 0$) stays bounded for $t \ge 0$.
-private def IsCapturedAt (ω₀ a₀ b δ : ℝ) : Prop :=
-  ∀ γ w : ℝ → ℝ, γ 0 = -(Real.pi / 2) → w 0 = Real.sqrt (2 * δ) →
-    (∀ t, HasDerivAt γ (w t) t) →
-    (∀ t, HasDerivAt w (-(ω₀ ^ 2 / 2) * Real.sin (2 * γ t) - a₀ - b * w t) t) →
-    ∃ B, ∀ t ≥ 0, |γ t| ≤ B
-
--- Capture fraction. Fraction of energy offsets $\delta \in (0, \pi a_0 + 2b\omega_0]$ (one
--- separatrix passage, i.e. a uniformly distributed crossing phase) that lead to capture.
-private def captureFraction (ω₀ a₀ b : ℝ) : ℝ :=
-  (volume {δ | δ ∈ Ioc 0 (Real.pi * a₀ + 2 * b * ω₀) ∧ IsCapturedAt ω₀ a₀ b δ}).toReal /
-    (Real.pi * a₀ + 2 * b * ω₀)
-
-/-- **Goldreich–Peale spin–orbit resonance capture probability theorem.**
-For a satellite with $0 < A < B < C$, mean motion $n > 0$, eccentricity $0 \le e < 1$, resonance
-$\dot\theta \approx pn$ with $2p$ a positive integer and $H(p, e) > 0$, where
-$H(p, e) = \frac{1}{2\pi}\int_0^{2\pi}(a/r)^3\cos(2f - 2p\mathcal{M})\,d\mathcal{M}$, set
-$\omega_0^2 = 3\frac{B - A}{C}n^2H(p, e)$; then $H(1, e) = 1 - \frac{5}{2}e^2 + O(e^4)$ and
-$H(3/2, e) = \frac{7}{2}e + O(e^3)$. For the averaged equation
-$\ddot\gamma + \frac{\omega_0^2}{2}\sin 2\gamma = -a_0 - b\dot\gamma$, call an energy offset
-$\delta > 0$ captured if the solution with $\gamma(0) = -\pi/2$ and $\dot\gamma(0) = \sqrt{2\delta}$
-stays bounded for $t \ge 0$, and let the capture probability be the fraction of captured
-$\delta \in (0, \pi a_0 + 2b\omega_0]$. In the limit $a_0/\omega_0^2 \to 0$, $b/\omega_0 \to 0$ with
-$a_0/(b\omega_0) = r > 0$ fixed, the capture probability tends to $1$ if $\pi a_0 \le 2b\omega_0$
-and to $2/(1 + \pi a_0/(2b\omega_0))$ otherwise; with $b = 0$ and $a_0 > 0$ the captured
-$\delta \in (0, \pi a_0]$ have measure zero.
-
-Sources:
-- P. Goldreich and S. J. Peale, Spin-orbit coupling in the solar system, *The Astronomical
-  Journal* 71 (1966), pp. 425-438, [DOI:10.1086/109947](https://doi.org/10.1086/109947), credited
-  for the capture probability, as presented in C. D. Murray and S. F. Dermott, *Solar System
-  Dynamics*, Cambridge University Press (1999), Chapter 5 (Spin-Orbit Coupling), Section 5.5
-  (Capture into resonance), pp. 189-224,
-  [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817) (not read;
-  unverified). -/
-public theorem_wanted goldreich_peale_spin_orbit_resonance_capture
-    (A B C n p e : ℝ) (hAB : A < B) (hBC : B < C) (hA : 0 < A) (hn : 0 < n)
-    (hp : ∃ k : ℕ, 0 < k ∧ 2 * p = k) (he : 0 ≤ e ∧ e < 1) (hH : 0 < spinOrbitH p e) :
-    (∃ K δ : ℝ, 0 < δ ∧ ∀ x ∈ Ioo 0 δ,
-      |spinOrbitH 1 x - (1 - 5 / 2 * x ^ 2)| ≤ K * x ^ 4 ∧
-      |spinOrbitH (3 / 2) x - 7 / 2 * x| ≤ K * x ^ 3) ∧
-    (∀ r : ℝ, 0 < r →
-      Tendsto (fun ε => captureFraction (Real.sqrt (3 * ((B - A) / C) * n ^ 2 * spinOrbitH p e))
-          (ε * Real.sqrt (3 * ((B - A) / C) * n ^ 2 * spinOrbitH p e) ^ 2)
-          (ε * Real.sqrt (3 * ((B - A) / C) * n ^ 2 * spinOrbitH p e) / r))
-        (nhdsWithin 0 (Ioi 0))
-        (nhds (if Real.pi * r ≤ 2 then 1 else 2 / (1 + Real.pi * r / 2)))) ∧
-    (∀ a₀ : ℝ, 0 < a₀ →
-      volume {δ | δ ∈ Ioc 0 (Real.pi * a₀) ∧
-        IsCapturedAt (Real.sqrt (3 * ((B - A) / C) * n ^ 2 * spinOrbitH p e)) a₀ 0 δ} = 0)
 
 /-! ## Darwin–Counselman tidal equilibria -/
 
