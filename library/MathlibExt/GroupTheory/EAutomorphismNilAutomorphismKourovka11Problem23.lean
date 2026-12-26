@@ -17,9 +17,10 @@ nil-automorphism?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import MathlibExt.GroupTheory.BinaryBranchShift.DifferenceCycle
+import MathlibExt.GroupTheory.BinaryBranchShift.FourCoordinates
 
 @[expose] public section
 
@@ -73,7 +74,7 @@ for every $n \ge 0$.
 Muliarchyk shows that the cyclic shift of order four on the fourth direct power of the first
 Grigorchuk group is such an automorphism, using Bartholdi's characterization of the Engel elements
 of the Grigorchuk group; the preprint states that the work was carried out with assistance from
-ChatGPT. The Kourovka Notebook (21st issue) marks 11.23 solved, "No, not every".
+ChatGPT. The Kourovka Notebook (21st issue) marks 11.23 solved.
 
 Source: E. I. Khukhro and V. D. Mazurov
 (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49
@@ -84,6 +85,12 @@ nil-automorphism, preprint (2026), main theorem: the cyclic shift
 11.23 solved,
 https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_11_23_solution.pdf.
 -/
-public theorem_wanted eAutomorphismIsNil_refuted : ¬ eAutomorphismIsNil
+public theorem eAutomorphismIsNil_refuted : ¬ eAutomorphismIsNil := by
+  intro h
+  have he : IsEAutomorphism BinaryBranchShift.shift :=
+    BinaryBranchShift.relative_fixed BinaryBranchShift.shift_four
+  obtain ⟨x, hx⟩ := BinaryBranchShift.persistent_difference
+  obtain ⟨n, hn⟩ := h _ _ he x
+  exact hx n hn
 
 end MathlibExt.GroupTheory.EAutomorphismNilAutomorphismKourovka11Problem23Wanted
