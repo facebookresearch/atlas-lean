@@ -15,8 +15,8 @@ translation and rotation) contains exactly one point of `ℤ²`?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Complex.Norm
+import MathlibExt.Geometry.Steinhaus.SupportLayers
 
 @[expose] public section
 
@@ -47,6 +47,31 @@ resolution: S. Jackson and R. D. Mauldin, On a lattice problem of H. Steinhaus, 
 constructed with the axiom of choice (erdosproblems.com/215),
 https://doi.org/10.1090/S0894-0347-02-00400-9.
 -/
-public theorem_wanted steinhausLatticeSetExists_holds : steinhausLatticeSetExists
+public theorem steinhausLatticeSetExists_holds : steinhausLatticeSetExists := by
+  obtain ⟨S, hs, hh⟩ := Steinhaus.separated_transversal
+  refine ⟨S, fun u t hu => ?_⟩
+  let w := starRingEnd ℂ u
+  have hw : u * w = 1 := by
+    rw [show u * w = _ from Complex.mul_conj u, Complex.normSq_eq_norm_sq, hu, one_pow,
+      Complex.ofReal_one]
+  have hw' : w * starRingEnd ℂ w = 1 := by
+    rw [mul_comm]
+    simpa [w] using hw
+  obtain ⟨x, hx, hl⟩ := hh (-(w * t)) w hw'
+  refine ⟨u * x + t, ⟨⟨x, hx, rfl⟩, ?_⟩, ?_⟩
+  · obtain ⟨z, rfl⟩ := hl
+    refine ⟨z.1, z.2, ?_⟩
+    change u * (-(w * t) + w * Steinhaus.grid z) + t = Steinhaus.grid z
+    rw [mul_add, mul_neg, ← mul_assoc, ← mul_assoc, hw, one_mul, one_mul]
+    ring
+  · rintro _ ⟨⟨y, hy, rfl⟩, a, b, he⟩
+    have hy' : y ∈ Steinhaus.lattice (-(w * t)) w := by
+      refine ⟨(a, b), ?_⟩
+      change -(w * t) + w * ((a : ℂ) + b * Complex.I) = y
+      change u * y + t = _ at he
+      rw [← he, mul_add, ← mul_assoc, mul_comm w u, hw, one_mul]
+      ring
+    obtain ⟨n, hn⟩ := Steinhaus.lattice_distance (n := 1) (by simpa using hw') hy' hl
+    rw [hs y hy x hx n hn]
 
 end MathlibExt.Geometry.SteinhausLatticeSetErdosProblem215Wanted
