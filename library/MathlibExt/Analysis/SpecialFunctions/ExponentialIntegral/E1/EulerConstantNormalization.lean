@@ -150,7 +150,14 @@ private lemma principalE1Raw_one_eq_expIntegralTail :
   rw [principalExponentialIntegralE1Raw, Complex.log_one]
   linear_combination hein - hgamma
 
-private lemma principalE1Raw_eq_expIntegralTail {x : ℝ} (hx : 0 < x) :
+/-- At a positive real argument the principal exponential integral agrees with
+the tail integral of $e^{-t}/t$, embedded in the complex numbers.
+
+Source: [C. V. Theis, *The relation between the lowering of the piezometric surface
+and the rate and duration of discharge of a well using ground-water storage*
+(USGS 1952 reprint, p. 3, (2)–(3))][theis1935relation] gives the real series with a rounded
+constant. The exact identity for the principal branch is derived here. -/
+theorem principalE1Raw_eq_expIntegralTail {x : ℝ} (hx : 0 < x) :
     principalExponentialIntegralE1Raw x =
       ∫ t : ℝ in Ioi x, ((Real.exp (-t) / t : ℝ) : ℂ) := by
   let P : ℝ → ℂ := fun y => principalExponentialIntegralE1Raw y
