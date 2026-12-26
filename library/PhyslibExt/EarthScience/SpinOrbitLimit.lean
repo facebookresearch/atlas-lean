@@ -23,11 +23,13 @@ import Mathlib.Tactic.Ring
 /-!
 # The weak-torque spin–orbit capture limit
 
+At fixed positive torque ratio, the capture fraction tends to the capped Goldreich–Peale law.
+
 ## i. Overview
 
 Scale time by the positive resonance frequency ω. For physical torque
 εω² and drag εω/q, the dimensionless drag is ε/q. In units of ω²ε/q
-the entry interval has width πq + 2 and the round-trip threshold is 4.
+the entry interval has width πq + 2 and the limiting round-trip threshold is 4.
 The trajectory estimates apply away from shrinking neighborhoods of
 the endpoints and threshold. Inner and outer interval bounds therefore
 determine the limiting fraction, including the transition case πq = 2.

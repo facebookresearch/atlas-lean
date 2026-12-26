@@ -21,6 +21,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Turning and capture in one spin–orbit well
 
+Energy loss during the first excursion separates trapping from return to the entry angle.
+
 ## i. Overview
 
 Measure the initial energy in units of the dimensionless drag b. The

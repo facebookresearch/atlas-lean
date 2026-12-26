@@ -25,6 +25,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Dissipation bounds during a spin–orbit passage
 
+Bounds on energy loss control motion near the spin–orbit separatrix.
+
 ## i. Overview
 
 In the dimensionless variables x = γ + π/2 and τ = ωt, the drag coefficient

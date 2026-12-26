@@ -26,6 +26,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Capture under constant spin–orbit torque without drag
 
+With positive opposing torque and no drag, at most countably many entry energies lead to capture.
+
 ## i. Overview
 
 The energy includes a linear potential from the constant opposing torque.

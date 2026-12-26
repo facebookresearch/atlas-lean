@@ -22,6 +22,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Permanent escape after a spin–orbit return
 
+Above the return threshold with sufficient margin, the angle is unbounded below.
+
 ## i. Overview
 
 A negative velocity on returning to the incoming section does not by

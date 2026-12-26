@@ -17,6 +17,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # Goldreich–Peale spin–orbit resonance capture
 
+We prove the spin–orbit capture law for uniformly sampled incoming energy offsets.
+
 ## i. Overview
 
 The Hansen expansions and the capture estimates are independent. A positive

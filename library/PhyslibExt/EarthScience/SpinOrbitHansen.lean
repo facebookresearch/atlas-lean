@@ -27,13 +27,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Synchronous and 3:2 spin–orbit coefficients
 
+We bound the errors in the synchronous and 3:2 Hansen expansions at small eccentricity.
+
 ## i. Overview
 
-The change from mean to eccentric anomaly contributes one factor of the
-orbital radius. Rotate the trigonometric numerator by twice the eccentric
-anomaly before expanding. The remaining angles are small uniformly along
-the orbit. A polynomial bound on a compact box gives uniform remainders,
-so the expansion can be averaged over the entire orbit.
+Changing from mean anomaly M to eccentric anomaly E contributes the
+Jacobian `dM/dE = 1 − e cos E`. Rotating the numerator by `−2E` isolates
+the small phases `2e sin E` and `3e sin E`. A polynomial bound on a compact
+box gives uniform remainders, so we can average the expansions over the
+entire orbit.
 
 ## ii. Key results
 

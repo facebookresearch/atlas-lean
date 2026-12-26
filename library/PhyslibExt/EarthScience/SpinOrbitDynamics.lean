@@ -23,6 +23,8 @@ import MathlibExt.Analysis.ODE.MaximalSolution
 /-!
 # Spin–orbit dynamics under constant torque and linear drag
 
+The averaged equation has a unique global solution with an exact energy balance.
+
 ## i. Overview
 
 Work on the unwrapped real angle. The averaged pendulum has a globally
