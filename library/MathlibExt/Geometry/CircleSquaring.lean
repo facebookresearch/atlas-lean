@@ -15,9 +15,9 @@ number of congruent parts?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import MathlibExt.MeasureTheory.Geometry.BanachTarski
+import MathlibExt.Geometry.CircleSquaring.Translations
 
 @[expose] public section
 
@@ -29,10 +29,10 @@ PROVED). UnsolvedMath record UM-30007171 (`EP-1124`), dataset ulamai/UnsolvedMat
 
 The circle is the closed unit disc and the square is `[0, √π]²`, both of area `π`. Decomposition
 into congruent parts is `MathlibExt`'s `FinitelyEquidecomposableByIsometries`: finitely many
-pairwise disjoint pieces of arbitrary sets (Laczkovich's are not measurable) partitioning each
-figure, the `i`-th pieces matched by an isometry of the plane. Any disc and square of equal area
-are images of these two under one similarity followed by isometries, and conjugating by a
-similarity keeps isometries isometries, so this instance is the general statement.
+pairwise disjoint pieces partitioning each figure, the `i`-th pieces matched by an isometry
+of the plane. We apply
+`MathlibExt.Geometry.CircleSquaring.disc_square_translations` and regard each translation
+as an isometry. No measurability of the pieces is needed.
 -/
 
 /-- Erdős Problem 1124 (Tarski's circle-squaring problem): the closed unit disc and the closed
@@ -53,6 +53,11 @@ Equidecomposability and discrepancy; a solution of Tarski's circle-squaring prob
 Math. (1990), 77-117, a disc and a square of equal area are equidecomposable using translations only
 (erdosproblems.com/1124), https://www.erdosproblems.com/1124.
 -/
-public theorem_wanted discSquareEquidecomposable_holds : discSquareEquidecomposable
+public theorem discSquareEquidecomposable_holds : discSquareEquidecomposable := by
+  obtain ⟨f, hf, hs⟩ := MathlibExt.Geometry.CircleSquaring.disc_square_translations
+  apply (MeasureTheory.Geometry.BanachTarskiWanted.finitelyEquidecomposableByIsometries_iff_bijOn
+    _ _).mpr
+  refine ⟨f, _, hs.image IsometryEquiv.addLeft, hf, fun x hx => ?_⟩
+  exact ⟨_, ⟨_, ⟨x, hx, rfl⟩, rfl⟩, (sub_add_cancel (f x) x).symm⟩
 
 end MathlibExt.Geometry.CircleSquaringErdosProblem1124Wanted
