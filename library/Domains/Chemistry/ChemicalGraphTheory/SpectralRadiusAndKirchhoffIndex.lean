@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.EndpointMapMultigraph.EffectiveResistance
+public import MathlibExt.Combinatorics.SimpleGraph.GutmanMoharKirchhoffIndexSpectralFormula
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
@@ -42,7 +43,7 @@ electrical network with a unit resistor on every edge of $G$.
 
 Source: derived here. -/
 abbrev UnitResistorEdge {n : ℕ} (G : SimpleGraph (Fin n)) : Type :=
-  {p : Fin n × Fin n // p.1 < p.2 ∧ G.Adj p.1 p.2}
+  SimpleGraph.UnitResistorEdge G
 
 /-- **Kirchhoff index.** For a simple graph $G$ on the vertex set $\{0, \dots, n - 1\}$ with a
 unit resistor on every edge,
@@ -64,12 +65,8 @@ $Kf(G)$ as the sum over $i < j$ of the resistance distances $r_{ij}$, the resist
 $j$ when every edge is a unit resistor, crediting the resistance distance to D. J. Klein and
 M. Randić (1993). The description of $r(x, y)$ through the Laplacian energy and the convention for
 vertices in different components are derived here. -/
-noncomputable def resistanceKirchhoffIndex {n : ℕ} (G : SimpleGraph (Fin n))
+noncomputable abbrev resistanceKirchhoffIndex {n : ℕ} (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] : ℝ :=
-  ∑ x : Fin n, ∑ y : Fin n,
-    if x < y then
-      EndpointMapMultigraph.effectiveResistance (fun e : UnitResistorEdge G ↦ e.1.1)
-        (fun e : UnitResistorEdge G ↦ e.1.2) (fun _ ↦ 1) x y
-    else 0
+  SimpleGraph.resistanceKirchhoffIndex G
 
 end Domains.Chemistry.ChemicalGraphTheory

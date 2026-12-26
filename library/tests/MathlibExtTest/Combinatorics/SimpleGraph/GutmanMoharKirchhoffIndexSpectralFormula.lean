@@ -8,16 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Chemistry.ChemicalGraphTheory.GutmanMoharKirchhoffIndexSpectralFormula
+import MathlibExt.Combinatorics.SimpleGraph.GutmanMoharKirchhoffIndexSpectralFormula
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-namespace Domains.Chemistry.ChemicalGraphTheory.GutmanMoharTests
+namespace MathlibExtTest.Combinatorics.SimpleGraph.GutmanMoharTests
 
-open Matrix WantedExt.Chemistry.ChemicalGraphTheory
+open Matrix _root_.SimpleGraph
 
 /-!
 # Tests for the Gutman–Mohar Kirchhoff index spectral theorem
@@ -87,9 +87,10 @@ private def path3 : SimpleGraph (Fin 3) where
   symm := ⟨fun _ _ h ↦ by tauto⟩
   loopless := ⟨fun a h ↦ by fin_cases a <;> simp at h⟩
 
-private instance : DecidableRel path3.Adj :=
+private instance instPath3AdjDecidableRel : DecidableRel path3.Adj :=
   fun a b ↦ inferInstanceAs
-    (Decidable ((a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 1)))
+    (Decidable
+      ((a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 1)))
 
 private theorem path3_connected : path3.Connected := by
   constructor
@@ -182,4 +183,4 @@ example :
   rw [hK] at hsum
   linarith
 
-end Domains.Chemistry.ChemicalGraphTheory.GutmanMoharTests
+end MathlibExtTest.Combinatorics.SimpleGraph.GutmanMoharTests
