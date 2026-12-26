@@ -19,6 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import MathlibExt.Geometry.OrdinaryLinesGrowthErdosProblem210OrdinaryLinesTendToInfinityHolds
 
 @[expose] public section
 
@@ -36,33 +37,10 @@ statement `ErdosProblems/210.lean` (`parts.i` and `variants.green_tao`, equivale
 imported).
 -/
 
-/-- The ordinary lines of `s`: lines through two distinct points of `s` containing no other point
-of `s`. -/
-def ordinaryLines (s : Finset (EuclideanSpace ℝ (Fin 2))) :
-    Set (AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2))) :=
-  {L | ∃ p ∈ s, ∃ q ∈ s, p ≠ q ∧ L = line[ℝ, p, q] ∧ ∀ r ∈ s, r ∈ L → r = p ∨ r = q}
-
-/-- Erdős Problem 210, first question: `f(n) → ∞`, where `f(n)` is the least number of ordinary
-lines of `n` points in `ℝ²` not all on a line. -/
-def ordinaryLinesTendToInfinity : Prop :=
-  ∀ M : ℕ, ∃ N : ℕ, ∀ s : Finset (EuclideanSpace ℝ (Fin 2)), N ≤ s.card →
-    ¬ Collinear ℝ (s : Set (EuclideanSpace ℝ (Fin 2))) → M ≤ (ordinaryLines s).ncard
-
 /-- Erdős Problem 210, "how fast": `f(n) ≥ n / 2` for all large `n`. -/
 def ordinaryLinesAtLeastHalf : Prop :=
   ∃ N : ℕ, ∀ s : Finset (EuclideanSpace ℝ (Fin 2)), N ≤ s.card →
     ¬ Collinear ℝ (s : Set (EuclideanSpace ℝ (Fin 2))) → s.card ≤ 2 * (ordinaryLines s).ncard
-
-/--
-Resolved true: Motzkin proved `f(n) → ∞`, and Kelly and Moser proved `f(n) ≥ 3n/7`;
-erdosproblems.com/210 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem
-#210, https://www.erdosproblems.com/210 (status PROVED); resolution: T. S. Motzkin, The lines and
-planes connecting the points of a finite set, Trans. Amer. Math. Soc. 70 (1951), 451-464; B. Green
-and T. Tao, On sets defining few ordinary lines, Discrete Comput. Geom. 50 (2013), 409-468, Motzkin:
-f(n) → ∞; Green-Tao (Dirac-Motzkin conjecture for large n): n ≥ n₀ points not all on a line span at
-least n/2 ordinary lines (erdosproblems.com/210), https://doi.org/10.1007/s00454-013-9518-9.
--/
-public theorem_wanted ordinaryLinesTendToInfinity_holds : ordinaryLinesTendToInfinity
 
 /--
 Resolved true: Green and Tao proved that `n` points of `ℝ²` not all on a line, with `n` larger than
