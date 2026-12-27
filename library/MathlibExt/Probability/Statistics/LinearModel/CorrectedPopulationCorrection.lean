@@ -164,9 +164,10 @@ $[x,A]$ without an intercept. Then its bias $\mathbb E[\hat\alpha]-\beta_1$ is
 $\sum_{j=k+1}^r (x^\top U_{\cdot j})\gamma_j/D$, and its variance is $\sigma^2/D$.
 The sum is zero when $k=r$; when $k=0$ the fit uses only $x$.
 
-The proof uses only `Uᵀ * U = 1`, `X.submatrix id Fin.succ = U * diagonal s * Vᵀ`, and `0 < D`;
-the centering, unit-norm, `Vᵀ * V = 1`, and singular-value hypotheses are retained from the
-statement. It also holds for every real `σ`, including `σ = 0` and `σ < 0`.
+Among the design hypotheses, the proof uses only `Uᵀ * U = 1`,
+`X.submatrix id Fin.succ = U * diagonal s * Vᵀ`, and `0 < D` (alongside `k ≤ r` and the Gaussian
+noise law `hε`); the centering, unit-norm, `Vᵀ * V = 1`, and singular-value hypotheses are
+retained from the statement. It also holds for every real `σ`, including `σ = 0` and `σ < 0`.
 
 Source: [The Tien Mai and Pierre Alquier, *Understanding the population structure correction
 regression* (§§2.1, 2.3–2.4, Theorem 1, §3.2 and Appendix A.1, (9))][MaiAlquier2021CPC]. -/

@@ -145,8 +145,10 @@ private lemma stdNoise_integrable (σ : ℝ) :
     Integrable (fun ω : EuclideanSpace ℝ (Fin 4) => ω) (stdNoise σ : Measure _) :=
   (stdNoise_hasLaw σ).hasGaussianLaw.integrable
 
--- Concrete test at `k = 1`, `σ = 2`: `D = 481/625`, nonzero bias, and variance `2500/481`.
-example (β : Fin 3 → ℝ) (_hβ : β = fun i => if i = 0 then 5 else if i = 1 then 1 else 0) :
+-- Concrete test at `k = 1`, `σ = 2`, `β = (5, 1, 0)`: `D = 481/625`, explicit nonzero bias,
+-- and variance `2500/481`.
+example :
+    let β : Fin 3 → ℝ := fun i => if i = 0 then 5 else if i = 1 then 1 else 0
     let μ := stdNoise 2
     let x := XMat.col 0
     let A := UMat.submatrix id (Fin.castLE (by decide : 1 ≤ 2))
@@ -161,8 +163,9 @@ example (β : Fin 3 → ℝ) (_hβ : β = fun i => if i = 0 then 5 else if i = 1
           (integrable_const (WithLp.toLp 2 (XMat *ᵥ β))).add (stdNoise_integrable 2)
     D = 481 / 625 ∧
     EstimationRisk.bias αhat μ (β 0) hα = ((16 / 25) * γ 1) / (481 / 625) ∧
+    EstimationRisk.bias αhat μ (β 0) hα ≠ 0 ∧
     variance αhat μ = 2500 / 481 := by
-  intro μ x A D γ Z Y αhat hα
+  intro β μ x A D γ Z Y αhat hα
   have hx0 : x = xVec := by ext i; simp [x, XMat, Function.swap]
   have hD_val : D = 481 / 625 := by
     have ha0 : (x ᵥ* A) 0 = 12 / 25 := by
@@ -176,12 +179,18 @@ example (β : Fin 3 → ℝ) (_hβ : β = fun i => if i = 0 then 5 else if i = 1
   have hD_pos : 0 < D := by rw [hD_val]; norm_num
   have hres := cpc_bias_variance μ XMat β 2 (fun ω => ω) (stdNoise_hasLaw 2) UMat VMat sVec
     (by decide : 1 ≤ 2) hX_sum hX_norm hU_orth hV_orth hs_anti hs_pos hX_sub hD_pos
-  refine ⟨hD_val, ?_, ?_⟩
-  · have hb : EstimationRisk.bias αhat μ (β 0) hα =
+  have hbias_eq : EstimationRisk.bias αhat μ (β 0) hα = ((16 / 25) * γ 1) / (481 / 625) := by
+    have hb : EstimationRisk.bias αhat μ (β 0) hα =
         (∑ j : Fin 2 with 1 ≤ j.val, (x ⬝ᵥ UMat.col j) * γ j) / D := hres.1
     rw [hb, hD_val]
     have hfilt : (Finset.univ.filter fun j : Fin 2 => 1 ≤ j.val) = {1} := by decide
     rw [hfilt, Finset.sum_singleton, hx0, xVec_dot_U1]
+  have hγ1 : γ 1 = (1 / 5) * (Real.sqrt 2)⁻¹ := by
+    simp [γ, Matrix.mulVec, dotProduct, Matrix.mul_apply, Fin.sum_univ_two,
+      diagonal, sVec, VMat, β]
+  refine ⟨hD_val, hbias_eq, ?_, ?_⟩
+  · rw [hbias_eq, hγ1]
+    positivity
   · have hv : variance αhat μ = (2 : ℝ) ^ 2 / D := hres.2
     rw [hv, hD_val]
     norm_num
@@ -227,6 +236,41 @@ example (β : Fin 3 → ℝ) :
   · have hv : variance αhat μ = (2 : ℝ) ^ 2 / D := hres.2
     rw [hv, hD_val]
     norm_num
+
+-- Boundary case `k = 0`, `σ = 2`: `D = 1`, variance is `4`, and bias sums `j = 0, 1`.
+example (β : Fin 3 → ℝ) :
+    let μ := stdNoise 2
+    let x := XMat.col 0
+    let A := UMat.submatrix id (Fin.castLE (Nat.zero_le 2))
+    let D := x ⬝ᵥ x - (x ᵥ* A) ⬝ᵥ (x ᵥ* A)
+    let γ := (diagonal sVec * VMatᵀ) *ᵥ (β ∘ Fin.succ)
+    let Z : Matrix (Fin 4) (Fin 1) ℝ := Matrix.of fun i => Fin.cons (x i) (A i)
+    let Y := fun ω => WithLp.toLp 2 (XMat *ᵥ β) + ω
+    let αhat := fun ω => olsEstimator Z (Y ω).ofLp 0
+    have hα : Integrable αhat (μ : Measure (EuclideanSpace ℝ (Fin 4))) :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integrable_comp <|
+        (olsMatrix Z).toEuclideanLin.toContinuousLinearMap.integrable_comp <|
+          (integrable_const (WithLp.toLp 2 (XMat *ᵥ β))).add (stdNoise_integrable 2)
+    D = 1 ∧
+    EstimationRisk.bias αhat μ (β 0) hα = (12 / 25) * γ 0 + (16 / 25) * γ 1 ∧
+    variance αhat μ = 4 := by
+  intro μ x A D γ Z Y αhat hα
+  have hx0 : x = xVec := by ext i; simp [x, XMat, Function.swap]
+  have hD_val : D = 1 := by
+    have hxself : x ⬝ᵥ x = 1 := by rw [hx0, xVec_dot_self]
+    change x ⬝ᵥ x - (x ᵥ* A) ⬝ᵥ (x ᵥ* A) = 1
+    rw [hxself]; simp [dotProduct]
+  have hD_pos : 0 < D := by rw [hD_val]; norm_num
+  have hres := cpc_bias_variance μ XMat β 2 (fun ω => ω) (stdNoise_hasLaw 2) UMat VMat sVec
+    (Nat.zero_le 2) hX_sum hX_norm hU_orth hV_orth hs_anti hs_pos hX_sub hD_pos
+  refine ⟨hD_val, ?_, ?_⟩
+  · have hb : EstimationRisk.bias αhat μ (β 0) hα =
+        (∑ j : Fin 2 with 0 ≤ j.val, (x ⬝ᵥ UMat.col j) * γ j) / D := hres.1
+    rw [hb, hD_val, div_one]
+    have hfilt : (Finset.univ.filter fun j : Fin 2 => 0 ≤ j.val) = Finset.univ := by decide
+    rw [hfilt, Fin.sum_univ_two, hx0, xVec_dot_U0, xVec_dot_U1]
+  · have hv : variance αhat μ = (2 : ℝ) ^ 2 / D := hres.2
+    rw [hv, hD_val]; norm_num
 
 -- Boundary case `k = 0` with degenerate noise `σ = 0`: `D = 1` and variance is `0`.
 example (β : Fin 3 → ℝ) :
