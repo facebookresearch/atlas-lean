@@ -22,11 +22,17 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Van der Corput oscillatory integral lemma
 
-Stein, *Harmonic Analysis*, Chapter VIII, §1.2, pp. 332–334, treats smooth phases.
-Here the first derivative estimate works at class C¹, so induction only requires Cᵏ
-regularity on the original closed interval. We weaken the first-order constant from
-two to three to recover the specified recurrence. Integration by parts against the
-primitive based at the left endpoint gives the complex amplitude estimate.
+Stein treats smooth phases. Here the first derivative estimate works at class C¹,
+so induction only requires Cᵏ regularity on the original closed interval. We weaken
+the first-order constant from two to three to recover the specified recurrence.
+Integration by parts against the primitive based at the left endpoint gives the
+complex amplitude estimate.
+
+## References
+
+* [E. M. Stein, *Harmonic Analysis: Real-Variable Methods, Orthogonality, and
+  Oscillatory Integrals* (Chapter VIII, §1.2, pp. 332–334, Proposition 2 and
+  Corollary)][stein1993harmonic].
 -/
 
 public section
@@ -150,7 +156,7 @@ namespace WantedExt.Analysis.VanDerCorputOscillatoryIntegralWanted
 
 open VanDerCorput
 
-/-- **Van der Corput oscillatory integral lemma.** Let `k ≥ 1` and let
+/-- **Van der Corput oscillatory integral lemma.** Let `a < b` and `k ≥ 1`. Suppose
 `φ ∈ C^k([a, b]; ℝ)` with `|φ^{(k)}(x)| ≥ 1` on `[a, b]`, where `φ'` is
 monotone (in either direction) when `k = 1`. Then there is a constant
 `c > 0` depending only on `k`, namely `c = 5 * 2 ^ (k - 1) - 2`, such
@@ -165,10 +171,11 @@ chosen before `a`, `b`, `φ` and `lam`, so it is independent of them. No
 integrability hypothesis is needed: the integrands are continuous on `[a, b]`
 since `φ` and `ψ` are continuously differentiable there.
 
-Sources: E. M. Stein, _Harmonic Analysis: Real-Variable Methods,
-Orthogonality, and Oscillatory Integrals_, Princeton University Press (1993),
-Ch. VIII, §1.2, Proposition 2 and Corollary, pp. 332–334
-(https://doi.org/10.1515/9781400883929). -/
+Source: [E. M. Stein, *Harmonic Analysis: Real-Variable Methods, Orthogonality,
+and Oscillatory Integrals* (Ch. VIII, §1.2, Proposition 2 and Corollary,
+pp. 332–334)][stein1993harmonic] gives the classical estimates for smooth phases.
+Here we prove the estimates for `C^k` phases on the closed interval and derive
+the explicit constant `5 * 2 ^ (k - 1) - 2`. -/
 theorem van_der_corput_oscillatory_integral
     (k : ℕ) (hk : 1 ≤ k) :
     ∃ c : ℝ, 0 < c ∧ c = 5 * (2 : ℝ) ^ (k - 1) - 2 ∧
