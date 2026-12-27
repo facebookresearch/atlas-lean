@@ -38,6 +38,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+public import MathlibExt.Geometry.CommonAngleAtGerzonBound
 
 @[expose] public section
 
@@ -56,19 +57,6 @@ namespace EquiangularLinesFixedAngle
 open Filter
 
 open scoped RealInnerProductSpace
-
-/-- **Equiangular systems of unit vectors.** For a real number $\alpha$ and a natural number $d$,
-an equiangular system with inner product $\pm\alpha$ in $\mathbb{R}^d$ is a set of unit vectors in
-$d$-dimensional Euclidean space such that any two distinct vectors $x$ and $y$ in it satisfy
-$|\langle x, y \rangle| = \alpha$.
-
-Source: Z. Jiang, J. Tidor, Y. Yao, S. Zhang, and Y. Zhao, `Equiangular lines with a fixed angle`,
-Annals of Math, 194 (3) 2021, third paragraph of the introduction. -/
-structure EquiangularLines (α : ℝ) (d : ℕ) where
-  /-- The set of unit vectors in `d`-dimensional Euclidean space. -/
-  carrier : Set (EuclideanSpace ℝ (Fin d))
-  norm : ∀ x ∈ carrier, ‖x‖ = 1
-  angle : carrier.Pairwise fun x y ↦ |⟪x, y⟫| = α
 
 /-- **Maximum number of equiangular lines.** For a real number $\alpha$ and a natural number $d$,
 $N_\alpha(d)$ is the supremum, taken in $\mathbb{N}$, of the cardinalities of the equiangular
