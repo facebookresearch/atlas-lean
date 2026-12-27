@@ -113,7 +113,32 @@ example :
     Group.IsSolvable ↥(H ⊔ K) :=
   product_solvable_normal_subgroups _ _ inferInstance inferInstance inferInstance inferInstance
 
--- Sharpness in S₅: A₅ is normal in S₅ and S₅ / A₅ is solvable, yet A₅ is not solvable
--- (so H ⊔ K = S₅ is not solvable; the solvability hypothesis cannot be dropped).
-example : ¬ Group.IsSolvable (Equiv.Perm (Fin 5)) :=
-  Equiv.Perm.not_isSolvable_fin_5
+-- Sharpness for dropping `hKs`: H = ⊥ (normal, solvable) and K = ⊤ (normal, not solvable)
+-- in S₅ have non-solvable join ⊥ ⊔ ⊤ = ⊤.
+example :
+    let H : Subgroup (Equiv.Perm (Fin 5)) := ⊥
+    let K : Subgroup (Equiv.Perm (Fin 5)) := ⊤
+    H.Normal ∧ K.Normal ∧ Group.IsSolvable ↥H ∧ ¬ Group.IsSolvable ↥(H ⊔ K) := by
+  refine ⟨inferInstance, inferInstance, inferInstance, ?_⟩
+  intro hsolv
+  have htop : (⊥ : Subgroup (Equiv.Perm (Fin 5))) ⊔ ⊤ = ⊤ := bot_sup_eq ⊤
+  rw [htop] at hsolv
+  let _ : Group.IsSolvable ↥(⊤ : Subgroup (Equiv.Perm (Fin 5))) := hsolv
+  exact Equiv.Perm.not_isSolvable_fin_5
+    (Group.isSolvable_of_surjective (f := Subgroup.topEquiv.toMonoidHom)
+      Subgroup.topEquiv.surjective)
+
+-- Sharpness for dropping `hHs`: H = ⊤ (normal, not solvable) and K = ⊥ (normal, solvable)
+-- in S₅ have non-solvable join ⊤ ⊔ ⊥ = ⊤.
+example :
+    let H : Subgroup (Equiv.Perm (Fin 5)) := ⊤
+    let K : Subgroup (Equiv.Perm (Fin 5)) := ⊥
+    H.Normal ∧ K.Normal ∧ Group.IsSolvable ↥K ∧ ¬ Group.IsSolvable ↥(H ⊔ K) := by
+  refine ⟨inferInstance, inferInstance, inferInstance, ?_⟩
+  intro hsolv
+  have htop : (⊤ : Subgroup (Equiv.Perm (Fin 5))) ⊔ ⊥ = ⊤ := sup_bot_eq ⊤
+  rw [htop] at hsolv
+  let _ : Group.IsSolvable ↥(⊤ : Subgroup (Equiv.Perm (Fin 5))) := hsolv
+  exact Equiv.Perm.not_isSolvable_fin_5
+    (Group.isSolvable_of_surjective (f := Subgroup.topEquiv.toMonoidHom)
+      Subgroup.topEquiv.surjective)

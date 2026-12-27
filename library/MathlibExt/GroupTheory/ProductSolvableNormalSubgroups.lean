@@ -32,8 +32,7 @@ $K$ be normal subgroups of $G$. If $H$ and $K$ are solvable, then the subgroup $
 H, k \in K\}$ of $G$ is solvable. The product $HK$ is formalized as `H ⊔ K`, whose carrier
 coincides with the set product by `Subgroup.mul_normal`.
 
-Source: K. Conrad, _Subgroup series I_, author's PDF generated 18 June 2025, Corollary 5.13(2),
-p. 17, https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf -/
+Source: [K. Conrad, *Subgroup Series I* (Corollary 5.13(2), p. 17)][conrad2025subgpseries1]. -/
 @[nolint unusedArguments]
 public theorem product_solvable_normal_subgroups {G : Type*} [Group G]
     (H K : Subgroup G) (hH : H.Normal) (hK : K.Normal)
