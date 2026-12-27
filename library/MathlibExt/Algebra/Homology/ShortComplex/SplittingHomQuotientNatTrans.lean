@@ -13,15 +13,18 @@ public import MathlibExt.Algebra.Homology.ShortComplex.SplittingHomQuotientFunct
 /-!
 # Natural transformations on endpoint Hom quotients
 
-A natural transformation between additive functors gives a morphism of the mapped rows. Its
-middle component descends to the quotient and its last component describes the endpoint
-action. Naturality relates mapped morphisms from the category.
+A natural transformation between functors that preserve zero morphisms gives a morphism of
+the mapped rows. Its middle component descends to the quotient and its last component
+describes the endpoint action. Naturality relates mapped morphisms from the category.
 
-Let C be preadditive and let S₁ → S₂ → S₃ be a short complex with splitting s.
-Write f : S₁ → S₂, g : S₂ → S₃, r : S₂ → S₁ and σ : S₃ → S₂ for its maps,
-retraction and section. Composition x⋆y means y∘x.
-For a source P, set Q_S(P)=Hom(P,S₂)/ker(x↦x⋆g). The splitting identifies
-this group with Hom(P,S₃) by ε_{s,P}([x])=x⋆g.
+Let C have zero morphisms, let D be preadditive and let S₁ → S₂ → S₃ be a short complex in C,
+with maps f : S₁ → S₂ and g : S₂ → S₃. Composition x⋆y means y∘x.
+For a functor H : C → D preserving zero morphisms and a source P in D, set
+Q_{H(S)}(P)=Hom(P,H(S₂))/ker(x↦x⋆H(g)). The quotient map ā, its precomposition square
+and its point formula need no splitting and no additivity. Only the endpoint reader needs
+C preadditive, H and K additive and a splitting s of S, with retraction r : S₂ → S₁ and section
+σ : S₃ → S₂; the splitting s_H of H(S) then identifies Q_{H(S)}(P) with Hom(P,H(S₃)) by
+ε_{s_H,P}([x])=x⋆H(g). The additive case is the special case of the first three statements.
 
 
 For u : Q → P write U_u([x])=[u⋆x]. For a row morphism φ : S → T write R_φ([x])=[x⋆φ₂]. An
@@ -41,9 +44,11 @@ namespace CategoryTheory.ShortComplex.Splitting
 
 open CategoryTheory CategoryTheory.Limits
 
-variable {C : Type uC} [Category.{vC} C] [Preadditive C]
+section ZeroMorphisms
+
+variable {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C]
   {D : Type uD} [Category.{vD} D] [Preadditive D]
-  {S : ShortComplex C} (s : S.Splitting) {H K : C ⥤ D} [H.Additive] [K.Additive]
+  {S : ShortComplex C} {H K : C ⥤ D} [H.PreservesZeroMorphisms] [K.PreservesZeroMorphisms]
   (a : H ⟶ K) (P : D)
 
 /-- Coefficient row naturality gives the fixed-source Hom quotient map.
@@ -67,6 +72,15 @@ theorem homQuotientNatTrans_mk (x : P ⟶ H.obj S.X₂) :
       (QuotientAddGroup.mk (x ≫ a.app S.X₂) :
         (P ⟶ K.obj S.X₂) ⧸ ((Preadditive.rightComp P (K.map S.g))).ker) := rfl
 
+end ZeroMorphisms
+
+section Reader
+
+variable {C : Type uC} [Category.{vC} C] [Preadditive C]
+  {D : Type uD} [Category.{vD} D] [Preadditive D]
+  {S : ShortComplex C} (s : S.Splitting) {H K : C ⥤ D} [H.Additive] [K.Additive]
+  (a : H ⟶ K) (P : D)
+
 /-- Quotient readers retain the last endpoint scalar component.
 
 \(\epsilon_{s_K,P}(\overline a_{S,P}(\xi))=\epsilon_{s_H,P}(\xi)\star a_{S_3}\).
@@ -83,6 +97,15 @@ theorem homQuotientNatTrans_reader
     homQuotientEquiv_mk, homQuotientEquiv_mk]
   change (x ≫ a.app S.X₂) ≫ K.map S.g = (x ≫ H.map S.g) ≫ a.app S.X₃
   rw [Category.assoc, ← a.naturality S.g, Category.assoc]
+
+end Reader
+
+section ZeroMorphisms
+
+variable {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C]
+  {D : Type uD} [Category.{vD} D] [Preadditive D]
+  {S : ShortComplex C} {H K : C ⥤ D} [H.PreservesZeroMorphisms] [K.PreservesZeroMorphisms]
+  (a : H ⟶ K) (P : D)
 
 /-- Source precomposition retains the fixed-source natural-transformation quotient square.
 
@@ -114,5 +137,7 @@ theorem homQuotientNatTrans_map
           (K.obj Q ⟶ K.obj S.X₂) ⧸ ((Preadditive.rightComp (K.obj Q) (K.map S.g))).ker) := by
   rw [homQuotientNatTrans_mk, homQuotientPrecomp_mk]
   exact congrArg QuotientAddGroup.mk (a.naturality x)
+
+end ZeroMorphisms
 
 end CategoryTheory.ShortComplex.Splitting
