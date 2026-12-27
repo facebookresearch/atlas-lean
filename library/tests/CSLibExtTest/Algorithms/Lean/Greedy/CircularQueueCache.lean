@@ -47,4 +47,57 @@ private meta def checkMisses (cache : IdealCache.Config) (start : State 9) : IO 
 
 #eval checkMisses ⟨8, 4, by decide, by decide⟩ ⟨8, 0⟩
 
+-- Theorem instantiation checks for `cacheMisses_amortized`:
+-- existence of a uniform constant independent of cache size, line size, alignment, and trace.
+example : ∃ K : ℕ, ∀ (cache : IdealCache.Config),
+    2 ≤ cache.lineCapacity → ∀ (base slots : ℕ) (start : State slots) (ops : List Op)
+    (xs : List ℕ), addresses base start ops = some xs →
+      cache.cacheMisses xs ≤ K * (1 + ops.length / cache.lineWords) :=
+  cacheMisses_amortized
+
+-- Degenerate case: empty operation list incurs 0 misses, bounded by K * 1.
+example :
+    ∃ K : ℕ, ∀ (cache : IdealCache.Config), 2 ≤ cache.lineCapacity →
+      ∀ (base slots : ℕ) (start : State slots),
+        addresses base start [] = some [] → cache.cacheMisses [] ≤ K := by
+  obtain ⟨K, hK⟩ := cacheMisses_amortized
+  exact ⟨K, fun cache hcap base slots start h => by
+    simpa using hK cache hcap base slots start [] [] h⟩
+
+-- Small-buffer boundary: `slots ≤ lineWords` with unaligned base spanning two lines.
+example :
+    ∃ K : ℕ,
+      let cache : IdealCache.Config := ⟨8, 4, by decide, by decide⟩
+      let ops : List Op := [.enqueue, .enqueue, .dequeue, .dequeue, .enqueue, .enqueue]
+      ∀ xs, addresses 3 (⟨0, 0⟩ : State 4) ops = some xs →
+        cache.cacheMisses xs ≤ K * (1 + ops.length / cache.lineWords) := by
+  obtain ⟨K, hK⟩ := cacheMisses_amortized
+  exact ⟨K, fun xs h => hK ⟨8, 4, by decide, by decide⟩ (by decide) 3 4 ⟨0, 0⟩ _ xs h⟩
+
+-- Large-buffer wraparound: `lineWords < slots`, unaligned base, head and tail wrapping.
+private meta def checkAmortized (cache : IdealCache.Config) : IO Unit := do
+  let ops : List Op :=
+    [.enqueue, .enqueue, .enqueue, .enqueue, .enqueue, .enqueue,
+     .dequeue, .dequeue, .dequeue, .dequeue,
+     .enqueue, .enqueue, .enqueue, .enqueue,
+     .dequeue, .dequeue, .dequeue, .dequeue]
+  match addresses 3 (⟨8, 0⟩ : State 10) ops with
+  | none => throw (IO.userError "Expected legal wraparound trace")
+  | some xs =>
+    let m := cache.cacheMisses xs
+    let bound := 8 * (1 + ops.length / cache.lineWords)
+    unless m ≤ bound do
+      throw (IO.userError s!"Misses {m} exceeded amortized bound {bound}")
+  -- Single-word lines (`lineWords = 1`), minimum capacity (`lineCapacity = 2`).
+  let oneWord : IdealCache.Config := ⟨2, 1, by decide, by decide⟩
+  match addresses 0 (⟨0, 0⟩ : State 6) ops with
+  | none => throw (IO.userError "Expected legal trace with 1-word lines")
+  | some xs =>
+    let m := oneWord.cacheMisses xs
+    let bound := 8 * (1 + ops.length / oneWord.lineWords)
+    unless m ≤ bound do
+      throw (IO.userError s!"1-word misses {m} exceeded amortized bound {bound}")
+
+#eval checkAmortized ⟨8, 4, by decide, by decide⟩
+
 end Cslib.Algorithms.Lean.CircularQueueCacheTest
