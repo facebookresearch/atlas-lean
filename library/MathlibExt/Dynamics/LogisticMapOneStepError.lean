@@ -35,9 +35,12 @@ $x \in (0,1)$. If $2 < r$, then for every $x \in (0,1)$, $|1-rx| < 1$ if and onl
 $x < 2/r$, so the part of $(0,1)$ where the factor has absolute value less than one is
 $(0,2/r)$.
 
-Source: Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*,
+The hypothesis `hr3 : r ≤ 3` is not used in the proof; it is retained to preserve the source
+statement's parameter regime and the frozen API.
+
+Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems*,
 AMS Graduate Studies in Mathematics 140, author's preliminary version, §11.1,
-equation (11.3), p. 292, and the first paragraph on p. 293. -/
+equation (11.3), p. 292, and the first paragraph on p. 293][teschl2012ode]. -/
 @[nolint unusedArguments]
 public theorem one_step_error (r : ℝ) (hr1 : 1 < r) (hr3 : r ≤ 3) :
     let p : ℝ := 1 - 1 / r
@@ -45,7 +48,6 @@ public theorem one_step_error (r : ℝ) (hr1 : 1 < r) (hr3 : r ≤ 3) :
       (logisticMap r x - p) / (x - p) = 1 - r * x) ∧
     (r ≤ 2 → ∀ (x : ℝ), x ∈ Set.Ioo 0 1 → |1 - r * x| < 1) ∧
     (2 < r → ∀ (x : ℝ), x ∈ Set.Ioo 0 1 → (|1 - r * x| < 1 ↔ x < 2 / r)) := by
-  have _ := hr3
   intro p
   have hrpos : 0 < r := by linarith
   have hrne : r ≠ 0 := hrpos.ne'
