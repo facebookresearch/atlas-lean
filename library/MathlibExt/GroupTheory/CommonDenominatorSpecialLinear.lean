@@ -38,8 +38,10 @@ from the statement although the argument holds vacuously for `d = 0`.
 
 ## References
 
-* Dave Witte Morris, *Introduction to Arithmetic Groups*, Deductive Press (2015),
-  arXiv:math/0106063v6 (§16.3, common-denominator argument, pp. 328–329).
+* ATLAS, *Primewise denominator bounds give a common denominator* (statement).
+* [Dave Witte Morris, *Introduction to Arithmetic Groups*, Deductive Press (2015),
+  arXiv:math/0106063v6 (§16.3, common-denominator argument, pp. 328–329; entry added in
+  companion PR #61859)][morris2015arithmetic] (not read; unverified).
 -/
 
 @[expose] public section
@@ -109,8 +111,10 @@ none of the denominators of the entries of matrices in $\Lambda$. Denominators a
 in lowest terms, with denominator $1$ for zero. Then a single positive integer $D$ makes every
 entry of $DA$ an integer for every $A \in \Lambda$.
 
-Source: Dave Witte Morris, *Introduction to Arithmetic Groups*, Deductive Press (2015),
-arXiv:math/0106063v6 (§16.3, common-denominator argument, pp. 328–329). -/
+Source: ATLAS, *Primewise denominator bounds give a common denominator* (statement), citing
+[Dave Witte Morris, *Introduction to Arithmetic Groups*, Deductive Press (2015),
+arXiv:math/0106063v6 (§16.3, common-denominator argument, pp. 328–329; entry added in
+companion PR #61859)][morris2015arithmetic] (not read; unverified). -/
 theorem exists_common_denominator_of_primewise_bounds {d : ℕ} (Λ : Subgroup SL(d, ℚ)) :
     1 ≤ d → Λ.FG →
     (∀ p : ℕ, p.Prime →

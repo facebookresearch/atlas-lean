@@ -60,6 +60,7 @@ private theorem upperShear_zpow (q : ℚ) (n : ℤ) :
 example :
     let Λ : Subgroup SL(2, ℚ) := Subgroup.zpowers (upperShear (1 / 2))
     (∃ D : ℕ, 0 < D ∧ ∀ A ∈ Λ, ∀ i j : Fin 2, ∃ z : ℤ, (D : ℚ) * A i j = z) ∧
+    (∀ A ∈ Λ, ∀ i j : Fin 2, ∃ z : ℤ, (2 : ℚ) * A i j = z) ∧
     (¬ ∀ A ∈ Λ, ∀ i j : Fin 2, ∃ z : ℤ, (1 : ℚ) * A i j = z) := by
   dsimp only
   let g : SL(2, ℚ) := upperShear (1 / 2)
@@ -109,7 +110,16 @@ example :
       exact hp.ne_one hdvd
     · simp [upperShear] at hdvd
       exact hp.ne_one hdvd
-  refine ⟨exists_common_denominator_of_primewise_bounds Λ (by decide) hfg hbound, ?_⟩
+  have h2 : ∀ A ∈ Λ, ∀ i j : Fin 2, ∃ z : ℤ, (2 : ℚ) * A i j = z := by
+    rintro _ ⟨n, rfl⟩ i j
+    change ∃ z : ℤ, (2 : ℚ) * (upperShear (1 / 2) ^ n) i j = z
+    rw [upperShear_zpow]
+    fin_cases i <;> fin_cases j
+    · exact ⟨2, by simp [upperShear]⟩
+    · exact ⟨n, by simp [upperShear]; ring⟩
+    · exact ⟨0, by simp [upperShear]⟩
+    · exact ⟨2, by simp [upperShear]⟩
+  refine ⟨exists_common_denominator_of_primewise_bounds Λ (by decide) hfg hbound, h2, ?_⟩
   intro h1
   obtain ⟨z, hz⟩ := h1 g (Subgroup.mem_zpowers _) 0 1
   simp [g, upperShear] at hz
