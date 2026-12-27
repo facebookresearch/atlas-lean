@@ -39,7 +39,8 @@ example {m c k : ℝ} (hm : 0 < m) (hk : 0 < k) :
     mul_div_cancel₀ _ hkm.ne']
 
 -- Concrete underdamped oscillator: m = c = k = 1, A = 3, B = 4 (amplitude C = 5, p = 1/2).
--- Extracts envelope bound at t = 2, limit at ∞, and rules out periodicity with period T = 2.
+-- Extracts envelope bound at t = 2, limit at ∞, phase-invariance bounds (clause 4) at t = 0
+-- and t = 2, and rules out periodicity with period T = 2.
 example :
     let p : ℝ := atlasDamping 1 1
     let ω₀ : ℝ := Real.sqrt ((1 : ℝ) / 1)
@@ -49,6 +50,8 @@ example :
     |x 0| = 3 ∧
       |x 2| ≤ 5 * Real.exp (-1) ∧
       Tendsto x atTop (nhds 0) ∧
+      |5 * Real.exp (-(p * 0)) * Real.cos (ω₁ * 0 - 1)| ≤ 5 * Real.exp (-(p * 0)) ∧
+      |5 * Real.exp (-(p * 2)) * Real.cos (ω₁ * 2 - Real.pi / 3)| ≤ 5 * Real.exp (-1) ∧
       ¬ (∀ t : ℝ, x (t + 2) = x t) := by
   have hunder : (massSpringDamper 1 1 1 one_pos zero_le_one one_pos).IsUnderdamped := by
     change (1 : ℝ) ^ 2 - 4 * 1 * 1 < 0
@@ -59,12 +62,19 @@ example :
     rw [show (3 : ℝ) ^ 2 + 4 ^ 2 = 5 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   have hp : atlasDamping 1 1 = 1 / 2 := by norm_num [atlasDamping]
   dsimp only at h ⊢
-  refine ⟨?_, ?_, h.2.2.1, ?_⟩
+  refine ⟨?_, ?_, h.2.2.1, ?_, ?_, ?_⟩
   · simp
   · have hb := h.2.1 2 (by norm_num)
     rw [hC, hp] at hb
     rw [hp]
     simpa [show (1 / 2 : ℝ) * 2 = 1 by norm_num] using hb
+  · have hph0 := h.2.2.2.1 1 0 le_rfl
+    rw [hC] at hph0
+    exact hph0
+  · have hph2 := h.2.2.2.1 (Real.pi / 3) 2 (by norm_num)
+    rw [hC, hp] at hph2
+    rw [hp]
+    simpa [show (1 / 2 : ℝ) * 2 = 1 by norm_num] using hph2
   · intro hper
     have h0 := h.2.2.2.2 2 (by norm_num) hper 0
     simp at h0

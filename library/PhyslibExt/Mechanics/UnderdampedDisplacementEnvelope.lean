@@ -88,7 +88,6 @@ private lemma exists_phase_cos_sub (A B : ℝ) :
 
 /-! ## 2. Envelope theorem -/
 
-set_option linter.unusedVariables false in
 /-- **Exponential envelope of an underdamped free displacement.** Let $m$, $c$ and $k$ be the
 mass, the damping coefficient and the stiffness of a mass–spring–damper, all positive, and let
 the oscillator be underdamped: $c^2 < 4mk$. Put $p = c/(2m)$, $\omega_0 = \sqrt{k/m}$ and
@@ -114,16 +113,15 @@ be the displacement, and let $C = \sqrt{A^2 + B^2}$. Then:
    displacement of this form is not periodic, and $\omega_1$ is only the angular frequency of
    the cosine factor.
 
-The hypotheses `hk` and `hunder` are retained verbatim from the original statement; the proof
+The hypotheses `_hk` and `_hunder` are retained verbatim from the original statement; the proof
 only uses `0 < m` and `0 < c` (so `p > 0`).
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers* (§2.4.3,
 underdamping, Figure 2.4 and the footnote on the angular pseudo-frequency, pp. 101–102; §2.4.2,
 p. 98, for the phase form)][lebl2026diffyqs], stated there for the solutions of
 $x'' + 2px' + \omega_0^2 x = 0$ in the regime $c^2 < 4km$. -/
-@[nolint unusedArguments]
 theorem underdamped_displacement_envelope {m c k : ℝ} (hm : 0 < m) (hc : 0 < c)
-    (hk : 0 < k) (hunder : (massSpringDamper m c k hm hc.le hk).IsUnderdamped) (A B : ℝ) :
+    (_hk : 0 < k) (_hunder : (massSpringDamper m c k hm hc.le _hk).IsUnderdamped) (A B : ℝ) :
     let p : ℝ := atlasDamping m c
     let ω₀ : ℝ := Real.sqrt (k / m)
     let ω₁ : ℝ := ControlTheory.UnderdampedStep.frequency ω₀ (p / ω₀)
