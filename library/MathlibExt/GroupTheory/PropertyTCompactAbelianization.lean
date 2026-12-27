@@ -51,7 +51,7 @@ every subgroup of a discrete group is closed and every compact discrete space is
 ## References
 
 * [B. Bekka, P. de la Harpe and A. Valette, *Kazhdan's Property (T)* (Chapter 1,
-  Corollary 1.3.6)][bekka2008kazhdan].
+  Corollary 1.3.6)][bekka2008kazhdan] (not read; unverified).
 -/
 
 public section
@@ -1004,7 +1004,7 @@ $\overline{[G, G]}$ is `Subgroup.topologicalClosure`, and the quotient $G / \ove
 carries the quotient topology.
 
 Source: [B. Bekka, P. de la Harpe and A. Valette, *Kazhdan's Property (T)* (Chapter 1,
-Corollary 1.3.6)][bekka2008kazhdan]. -/
+Corollary 1.3.6)][bekka2008kazhdan] (not read; unverified). -/
 public theorem compactSpace_quotient_closure_commutator_of_hasPropertyT (G : Type u)
     [TopologicalSpace G] [Group G] [IsTopologicalGroup G] [T2Space G] [LocallyCompactSpace G]
     (hG : HasPropertyT G) :
