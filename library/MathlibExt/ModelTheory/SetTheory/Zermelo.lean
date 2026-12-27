@@ -377,7 +377,8 @@ theorem realize_inductionSentence (M : Type u) [setMembershipLanguage.Structure 
           φ.Realize (Sum.elim a (fun _ => x))) →
         ∀ x, φ.Realize (Sum.elim a (fun _ => x)) := by
   rw [inductionSentence, realize_alls_sentence]
-  simp only [BoundedFormula.realize_imp, BoundedFormula.realize_all, realize_memFormula, realize_instantiateFormula]
+  simp only [BoundedFormula.realize_imp, BoundedFormula.realize_all, realize_memFormula,
+    realize_instantiateFormula]
   apply forall_congr'
   intro a
   have h1 (x : M) :
@@ -496,7 +497,8 @@ theorem model_zermeloTheory_iff (M : Type u) [setMembershipLanguage.Structure M]
     · exact hsep n φ
     · exact hind n φ
 
-/-- A structure models replacement exactly when it realizes every functional replacement instance. -/
+/-- A structure models replacement exactly when it realizes every
+functional replacement instance. -/
 theorem model_replacementTheory_iff (M : Type u) [setMembershipLanguage.Structure M] :
     M ⊨ replacementTheory ↔ ∀ n φ, M ⊨ replacementSentence n φ := by
   constructor
