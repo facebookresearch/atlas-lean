@@ -28,6 +28,7 @@ namespace MathlibExt.Dynamics.LogisticMapOneStepErrorWanted
 
 open MathlibExt.Dynamics.LogisticMapFixedPointsAndMultipliersWanted
 
+set_option linter.unusedVariables false in
 /-- **One-step error at the positive logistic fixed point.** For real $1 < r \le 3$, let
 $f_r(x) = rx(1-x)$ and $p = 1 - 1/r$. For every $x \in [0,1]$ with $x \ne p$, the signed
 error satisfies $(f_r(x)-p)/(x-p) = 1-rx$. If $r \le 2$, then $|1-rx| < 1$ for every
