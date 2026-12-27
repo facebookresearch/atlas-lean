@@ -139,9 +139,8 @@ relative entropy are convex on `[0, 1]` with values in `(-∞, ∞]`: for
 Moreover `d ≥ 0` with equality if and only if `p = q`, so `d(·, q)` is uniquely
 minimised at `q` and `d(p, ·)` is uniquely minimised at `p`.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge
-University Press, 2020, Lemma 10.2(a), authors' online edition, p. 134
-(https://tor-lattimore.com/downloads/book/book.pdf). -/
+Source: [T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+Lemma 10.2(a), authors' online edition, p. 134][lattimore2020bandit]. -/
 theorem binaryRelativeEntropy_convex :
     (∀ (x y q t : unitInterval),
       binaryRelativeEntropy (Set.Icc.convexComb x y t) q ≤
