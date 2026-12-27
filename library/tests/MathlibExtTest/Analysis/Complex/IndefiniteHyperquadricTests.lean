@@ -19,10 +19,10 @@ Concrete checks exercising `Complex.complex_lines_on_indefinite_hyperquadric`:
 1. At the concrete point `p = (1, 0, i) ∈ M`, the theorem supplies a smooth local defining
    function, Hermitian nondegenerate Levi pairing, and opposite-sign diagonal tangent vectors.
 2. Concrete points on `L (π / 2)` and `L 0` lie in `M`.
-3. The plane `P = {w = 0}` is genuinely analytic, contains every `L θ`, and contains
-   `(1, 0, 0) ∈ P \ M`.
-4. Sharpness of requiring *all* lines `L θ`: the single line `L 0 = {z₁ = z₂, w = 0}` is an
-   analytic subset of `M` containing `L 0`, yet it does not contain `P`.
+3. The plane `P = {w = 0}` is genuinely analytic, contains every `L θ`, satisfies the
+   theorem's `P ⊆ X` clause for `X = P`, and is not contained in `M`.
+4. Single-line counterexample: the line `L 0 = {z₁ = z₂, w = 0}` is an analytic subset of `M`
+   containing `L 0`, yet it does not contain `P`, showing that `L 0` alone does not suffice.
 -/
 
 namespace MathlibExtTest.Analysis.Complex.IndefiniteHyperquadric
@@ -61,7 +61,7 @@ private lemma isAnalyticSet_lineZero :
       true_and, extChartAt_model_space_eq_id, Fin.forall_fin_two, f]
     simp [sub_eq_zero]
 
--- Concrete point `p = (1, 0, i) ∈ M`: local defining function, Levi form signs, nondegeneracy.
+-- Concrete point `p = (1, 0, i) ∈ M`: defining function, Hermiticity, nondegeneracy, signs.
 example :
     let r := fun z : Coordinates 3 => ‖z 0‖ ^ 2 - ‖z 1‖ ^ 2 - (z 2).im
     let p : Coordinates 3 := !₂[1, 0, I]
@@ -70,6 +70,7 @@ example :
       ∑ j, ∑ k, conj (u k) * complexHessian r p j k * v j
     r p = 0 ∧
     (∃ U, Manifold.IsLocalDefiningFunction 𝓘(ℝ, Coordinates 3) {z | r z < 0} p U r) ∧
+    (∀ u ∈ T, ∀ v ∈ T, B u v = conj (B v u)) ∧
     (∀ u ∈ T, (∀ v ∈ T, B u v = 0) → u = 0) ∧
     (∃ v ∈ T, 0 < (B v v).re) ∧
     (∃ v ∈ T, (B v v).re < 0) := by
@@ -78,8 +79,8 @@ example :
       ‖(!₂[(1 : ℂ), 0, I] : Coordinates 3) 1‖ ^ 2 -
       ((!₂[(1 : ℂ), 0, I] : Coordinates 3) 2).im = 0 := by
     norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  obtain ⟨hdef, -, hndeg, hpos, hneg⟩ := h.1 !₂[1, 0, I] hp
-  exact ⟨hp, hdef, hndeg, hpos, hneg⟩
+  obtain ⟨hdef, hherm, hndeg, hpos, hneg⟩ := h.1 !₂[1, 0, I] hp
+  exact ⟨hp, hdef, hherm, hndeg, hpos, hneg⟩
 
 -- Concrete line points lie in `M`: `(2i, 2, 0) ∈ L (π / 2)` and `(1+i, 1+i, 0) ∈ L 0`.
 example :
@@ -103,23 +104,29 @@ example :
     ⟨1 + I, by simp⟩
   exact ⟨hL (Real.pi / 2) h1, hL 0 h2⟩
 
--- The plane `P = {w = 0}` is analytic, contains every `L θ`, and is not contained in `M`.
+-- The plane `P = {w = 0}` is analytic, contains every `L θ`, satisfies `P ⊆ P` via the
+-- theorem's `P ⊆ X` clause, and is not contained in `M`.
 example :
     let r := fun z : Coordinates 3 => ‖z 0‖ ^ 2 - ‖z 1‖ ^ 2 - (z 2).im
     let L := fun θ : ℝ => Set.range fun s : ℂ => !₂[exp (I * θ) * s, s, 0]
     let P := {z : Coordinates 3 | z 2 = 0}
     IsAnalyticSet 3 (Coordinates 3) P ∧
     (∀ θ, L θ ⊆ P) ∧
+    P ⊆ P ∧
     ¬ (P ⊆ {z | r z = 0}) ∧
     ¬ ∃ X, IsAnalyticSet 3 (Coordinates 3) X ∧ X ⊆ {z | r z = 0} ∧ ∀ θ, L θ ⊆ X := by
   have h := complex_lines_on_indefinite_hyperquadric
-  refine ⟨isAnalyticSet_plane, ?_, h.2.2.2.1, h.2.2.2.2⟩
-  intro θ
-  rintro _ ⟨s, rfl⟩
-  simp [Matrix.cons_val_two]
+  have hLP : ∀ θ : ℝ,
+      Set.range (fun s : ℂ => !₂[exp (I * θ) * s, s, 0]) ⊆
+        {z : Coordinates 3 | z 2 = 0} := by
+    intro θ
+    rintro _ ⟨s, rfl⟩
+    simp [Matrix.cons_val_two]
+  exact ⟨isAnalyticSet_plane, hLP, h.2.2.1 _ isAnalyticSet_plane hLP, h.2.2.2.1, h.2.2.2.2⟩
 
--- Sharpness of `∀ θ, L θ ⊆ X`: the single line `L 0 = {z₁ = z₂, w = 0}` is an analytic
--- subset of `M` containing `L 0`, yet `P ⊄ L 0` (witnessed by `(1, 0, 0)`).
+-- Single-line counterexample: the line `L 0 = {z₁ = z₂, w = 0}` is an analytic subset of `M`
+-- containing `L 0`, yet `P ⊄ L 0` (witnessed by `(1, 0, 0)`), showing `L 0` alone is
+-- insufficient.
 example :
     let r := fun z : Coordinates 3 => ‖z 0‖ ^ 2 - ‖z 1‖ ^ 2 - (z 2).im
     let L0 := Set.range fun s : ℂ => !₂[exp (I * (0 : ℝ)) * s, s, 0]
