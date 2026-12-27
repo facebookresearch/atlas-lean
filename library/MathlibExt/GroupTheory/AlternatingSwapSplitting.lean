@@ -84,51 +84,12 @@ public theorem alternatingGroup_semidirectProduct_of_isSwap
       have h1 : Equiv.Perm.sign g = 1 := hgA
       rw [hτ_sign] at h1
       exact absurd h1 (by decide)
-  let φ : T →* MulAut A :=
-    { toFun := fun t =>
-        { toFun := fun σ =>
-            ⟨MulAut.conj t.val σ.val, hA_norm.conj_mem σ.val σ.property t.val⟩
-          invFun := fun σ =>
-            ⟨MulAut.conj t.val⁻¹ σ.val, hA_norm.conj_mem σ.val σ.property t.val⁻¹⟩
-          left_inv := fun σ => Subtype.ext (by simp [MulAut.conj_apply, mul_assoc])
-          right_inv := fun σ => Subtype.ext (by simp [MulAut.conj_apply, mul_assoc])
-          map_mul' := fun σ₁ σ₂ => Subtype.ext (by simp [MulAut.conj_apply, mul_assoc]) }
-      map_one' := MulEquiv.ext fun σ => Subtype.ext (by simp)
-      map_mul' := fun t₁ t₂ => MulEquiv.ext fun σ => Subtype.ext (by
-        simp [MulAut.conj_apply, mul_assoc]) }
-  have hφ : ∀ (t : T) (σ : A), (φ t σ).val = MulAut.conj t.val σ.val := fun _ _ => rfl
-  let f : A ⋊[φ] T →* Equiv.Perm (Fin n) :=
-    SemidirectProduct.lift A.subtype T.subtype fun t => MonoidHom.ext fun σ => by
-      simp [hφ, MulAut.conj_apply]
-  have hf_apply : ∀ (σ : A) (t : T), f ⟨σ, t⟩ = σ.val * t.val := fun σ t => by
-    have : (⟨σ, t⟩ : A ⋊[φ] T) = SemidirectProduct.inl σ * SemidirectProduct.inr t := by
-      ext <;> simp
-    rw [this, map_mul]
-    simp [f]
-  have hf_inj : Function.Injective f := by
-    rintro ⟨σ₁, t₁⟩ ⟨σ₂, t₂⟩ h
-    rw [hf_apply, hf_apply] at h
-    have hmem : σ₂.val⁻¹ * σ₁.val ∈ A ⊓ T := by
-      refine ⟨A.mul_mem (A.inv_mem σ₂.property) σ₁.property, ?_⟩
-      have heq : σ₂.val⁻¹ * σ₁.val = t₂.val * t₁.val⁻¹ := by
-        calc σ₂.val⁻¹ * σ₁.val
-            = σ₂.val⁻¹ * (σ₁.val * t₁.val) * t₁.val⁻¹ := by simp [mul_assoc]
-          _ = σ₂.val⁻¹ * (σ₂.val * t₂.val) * t₁.val⁻¹ := by rw [h]
-          _ = t₂.val * t₁.val⁻¹ := by simp
-      rw [heq]
-      exact T.mul_mem t₂.property (T.inv_mem t₁.property)
-    rw [hAT_inf, Subgroup.mem_bot] at hmem
-    have hσ : σ₁ = σ₂ := Subtype.ext (eq_of_inv_mul_eq_one hmem).symm
-    subst hσ
-    have ht : t₁ = t₂ := Subtype.ext (mul_left_cancel h)
-    subst ht
-    rfl
-  have hf_surj : Function.Surjective f := by
-    intro g
-    have hg : g ∈ (↑A * ↑T : Set (Equiv.Perm (Fin n))) := by rw [hAT_mul]; trivial
-    rcases Set.mem_mul.mp hg with ⟨a, ha, t, ht, rfl⟩
-    exact ⟨⟨⟨a, ha⟩, ⟨t, ht⟩⟩, hf_apply ⟨a, ha⟩ ⟨t, ht⟩⟩
-  let e : A ⋊[φ] T ≃* Equiv.Perm (Fin n) := MulEquiv.ofBijective f ⟨hf_inj, hf_surj⟩
-  exact ⟨hA_norm, T, hT_coe, hAT_mul, hAT_inf, φ, hφ, e, fun σ t => hf_apply σ t⟩
+  have hcomp : A.IsComplement' T :=
+    Subgroup.isComplement'_of_disjoint_and_mul_eq_univ (disjoint_iff.mpr hAT_inf) hAT_mul
+  exact ⟨hA_norm, T, hT_coe, hAT_mul, hAT_inf,
+    A.normalizerMonoidHom.comp (Subgroup.inclusion (A.normalizer_eq_top ▸ le_top)),
+    fun t σ => by simp [MulAut.conj_apply],
+    SemidirectProduct.mulEquivSubgroup hcomp,
+    fun σ t => by simp⟩
 
 end WantedExt.GroupTheory.AlternatingSwapSplittingWanted
