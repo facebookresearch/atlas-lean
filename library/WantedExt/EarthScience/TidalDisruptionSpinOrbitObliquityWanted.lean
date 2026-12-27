@@ -18,14 +18,13 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Tidal disruption, spin–orbit and obliquity dynamics
 
-Formal target statements for four theorems on tides and rotation:
+Formal target statements for three theorems on tides and rotation:
 
 1. **Brouwer–Kozai**: first-order $J_2$ secular rates and the critical inclination
    $\arccos(1/\sqrt{5})$.
 2. **Colombo–Peale**: Cassini states, their number (two or four) and which are strict
    extrema.
 3. **Goldreich–Peale**: spin–orbit resonance capture probability.
-4. **Darwin–Counselman**: existence and stability of tidal equilibria of a binary.
 -/
 
 set_option autoImplicit false
@@ -292,103 +291,6 @@ public theorem_wanted goldreich_peale_spin_orbit_resonance_capture
     (∀ a₀ : ℝ, 0 < a₀ →
       volume {δ | δ ∈ Ioc 0 (Real.pi * a₀) ∧
         IsCapturedAt (Real.sqrt (3 * ((B - A) / C) * n ^ 2 * spinOrbitH p e)) a₀ 0 δ} = 0)
-
-/-! ## Darwin–Counselman tidal equilibria -/
-
--- Binary tidal state. Binary state $(\omega_1, \omega_2, \hat h, a, e)$: spin vectors, unit orbit
--- normal, semi-major axis and (signed) eccentricity.
-private abbrev TidalState := (Fin 3 → ℝ) × (Fin 3 → ℝ) × (Fin 3 → ℝ) × ℝ × ℝ
-
--- Admissible tidal states. States with $a > 0$, $e^2 < 1$ and $|\hat h| = 1$.
-private def TidalAdmissible (x : TidalState) : Prop :=
-  0 < x.2.2.2.1 ∧ x.2.2.2.2 ^ 2 < 1 ∧ x.2.2.1 ⬝ᵥ x.2.2.1 = 1
-
--- Total angular momentum of the binary.
--- $L = C_1\omega_1 + C_2\omega_2 + \mu_r\sqrt{GMa(1 - e^2)}\,\hat h$, where $M = m_1 + m_2$ and
--- $\mu_r = m_1 m_2/M$.
-private def tidalAngMom (G m₁ m₂ C₁ C₂ : ℝ) (x : TidalState) : Fin 3 → ℝ :=
-  C₁ • x.1 + C₂ • x.2.1 +
-    (m₁ * m₂ / (m₁ + m₂) * Real.sqrt (G * (m₁ + m₂) * x.2.2.2.1 * (1 - x.2.2.2.2 ^ 2))) •
-      x.2.2.1
-
--- Total energy of the binary. $E = C_1|\omega_1|^2/2 + C_2|\omega_2|^2/2 - Gm_1m_2/(2a)$.
-private def tidalEnergy (G m₁ m₂ C₁ C₂ : ℝ) (x : TidalState) : ℝ :=
-  C₁ * (x.1 ⬝ᵥ x.1) / 2 + C₂ * (x.2.1 ⬝ᵥ x.2.1) / 2 - G * m₁ * m₂ / (2 * x.2.2.2.1)
-
--- Tidal equilibrium. An admissible critical point of $E$ on its level set of $L$ (every
--- differentiable admissible curve through $x$ along which $L$ is constant has $dE/dt = 0$ at $x$).
-private def IsTidalEquilibrium (G m₁ m₂ C₁ C₂ : ℝ) (x : TidalState) : Prop :=
-  TidalAdmissible x ∧
-    ∀ γ : ℝ → TidalState, γ 0 = x → DifferentiableAt ℝ γ 0 → (∀ t, TidalAdmissible (γ t)) →
-      (∀ t, tidalAngMom G m₁ m₂ C₁ C₂ (γ t) = tidalAngMom G m₁ m₂ C₁ C₂ x) →
-      deriv (fun t => tidalEnergy G m₁ m₂ C₁ C₂ (γ t)) 0 = 0
-
--- Orbital angular momentum constant. $h = \mu_r(GM)^{2/3}$, so that the circular orbital angular
--- momentum is $h\,n^{-1/3}$.
-private def tidalH (G m₁ m₂ : ℝ) : ℝ := m₁ * m₂ / (m₁ + m₂) * (G * (m₁ + m₂)) ^ ((2 : ℝ) / 3)
-
-/-- **Darwin–Counselman tidal-equilibrium existence and stability theorem.**
-For $G > 0$, masses $m_1, m_2 > 0$ and moments $C_1, C_2 > 0$, with $C = C_1 + C_2$,
-$M = m_1 + m_2$, $\mu_r = m_1 m_2/M$ and $h = \mu_r(GM)^{2/3}$, consider binary states with spins
-$\omega_1, \omega_2$, unit orbit normal $\hat h$, semi-major axis $a > 0$ and eccentricity
-$e^2 < 1$, the angular momentum $L = C_1\omega_1 + C_2\omega_2 + \mu_r\sqrt{GMa(1 - e^2)}\,\hat h$
-and the energy $E = C_1|\omega_1|^2/2 + C_2|\omega_2|^2/2 - Gm_1m_2/(2a)$. A tidal equilibrium is a
-critical point of $E$ on its level set of $L$. Then:
-1. every tidal equilibrium is circular, aligned and synchronous: $e = 0$,
-   $\omega_1 = \omega_2 = n\hat h$, $n = \sqrt{GM/a^3}$, with $Cn + hn^{-1/3} = |L|$;
-2. on a level set $L = L_0 \ne 0$ equilibria exist iff
-   $|L_0| \ge L_{\mathrm{crit}} = 4(Ch^3/27)^{1/4}$: exactly one at equality, two when strict;
-3. an equilibrium is a strict local minimum of $E$ on the level set iff its orbital angular momentum
-   exceeds three times its spin angular momentum, $hn^{-1/3} > 3Cn$; when $hn^{-1/3} < 3Cn$ it is a
-   saddle (neither a local minimum nor a local maximum).
-
-Sources:
-- G. H. Darwin, On the precession of a viscous spheroid, and on the remote history of the Earth,
-  *Philosophical Transactions of the Royal Society of London* 170 (1879), pp. 447-538,
-  [DOI:10.1098/rstl.1879.0073](https://doi.org/10.1098/rstl.1879.0073), as presented in S. Tremaine,
-  *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press
-  (2023), Section 8.1 (The minimum-energy state), pp. 398-402 (not read; unverified).
-- C. C. Counselman III, Outcomes of tidal evolution, *The Astrophysical Journal* 180 (1973), pp.
-  307-314, [DOI:10.1086/151964](https://doi.org/10.1086/151964), credited for parts 1 and 2, as
-  presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics,
-  Princeton University Press (2023), Section 8.1 (The minimum-energy state), pp. 398-402 (not read;
-  unverified).
-- P. Hut, Stability of tidal equilibrium, *Astronomy and Astrophysics* 92 (1980), pp. 167-170,
-  credited for the stability criterion of part 3, as presented in S. Tremaine, *Dynamics of
-  Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023),
-  Section 8.1 (The minimum-energy state), pp. 398-402 (not read; unverified). -/
-public theorem_wanted darwin_counselman_tidal_equilibrium_stability
-    (G m₁ m₂ C₁ C₂ : ℝ) (hG : 0 < G) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hC₁ : 0 < C₁)
-    (hC₂ : 0 < C₂) :
-    (∀ x : TidalState, IsTidalEquilibrium G m₁ m₂ C₁ C₂ x →
-      x.2.2.2.2 = 0 ∧
-      x.1 = meanMotion (G * (m₁ + m₂)) x.2.2.2.1 • x.2.2.1 ∧
-      x.2.1 = meanMotion (G * (m₁ + m₂)) x.2.2.2.1 • x.2.2.1 ∧
-      (C₁ + C₂) * meanMotion (G * (m₁ + m₂)) x.2.2.2.1 +
-          tidalH G m₁ m₂ * meanMotion (G * (m₁ + m₂)) x.2.2.2.1 ^ (-(1 : ℝ) / 3) =
-        Real.sqrt (tidalAngMom G m₁ m₂ C₁ C₂ x ⬝ᵥ tidalAngMom G m₁ m₂ C₁ C₂ x)) ∧
-    (∀ L₀ : Fin 3 → ℝ, L₀ ≠ 0 →
-      {x | IsTidalEquilibrium G m₁ m₂ C₁ C₂ x ∧ tidalAngMom G m₁ m₂ C₁ C₂ x = L₀}.ncard =
-        if Real.sqrt (L₀ ⬝ᵥ L₀) < 4 * ((C₁ + C₂) * tidalH G m₁ m₂ ^ 3 / 27) ^ ((1 : ℝ) / 4)
-        then 0
-        else if Real.sqrt (L₀ ⬝ᵥ L₀) =
-            4 * ((C₁ + C₂) * tidalH G m₁ m₂ ^ 3 / 27) ^ ((1 : ℝ) / 4)
-          then 1 else 2) ∧
-    (∀ x : TidalState, IsTidalEquilibrium G m₁ m₂ C₁ C₂ x →
-      ((∃ δ > 0, ∀ y : TidalState, TidalAdmissible y →
-          tidalAngMom G m₁ m₂ C₁ C₂ y = tidalAngMom G m₁ m₂ C₁ C₂ x → y ≠ x →
-          dist y x < δ → tidalEnergy G m₁ m₂ C₁ C₂ x < tidalEnergy G m₁ m₂ C₁ C₂ y) ↔
-        3 * (C₁ + C₂) * meanMotion (G * (m₁ + m₂)) x.2.2.2.1 <
-          tidalH G m₁ m₂ * meanMotion (G * (m₁ + m₂)) x.2.2.2.1 ^ (-(1 : ℝ) / 3)) ∧
-      (tidalH G m₁ m₂ * meanMotion (G * (m₁ + m₂)) x.2.2.2.1 ^ (-(1 : ℝ) / 3) <
-          3 * (C₁ + C₂) * meanMotion (G * (m₁ + m₂)) x.2.2.2.1 →
-        ∀ δ > 0,
-          (∃ y : TidalState, TidalAdmissible y ∧
-            tidalAngMom G m₁ m₂ C₁ C₂ y = tidalAngMom G m₁ m₂ C₁ C₂ x ∧ dist y x < δ ∧
-            tidalEnergy G m₁ m₂ C₁ C₂ y < tidalEnergy G m₁ m₂ C₁ C₂ x) ∧
-          (∃ y : TidalState, TidalAdmissible y ∧
-            tidalAngMom G m₁ m₂ C₁ C₂ y = tidalAngMom G m₁ m₂ C₁ C₂ x ∧ dist y x < δ ∧
-            tidalEnergy G m₁ m₂ C₁ C₂ x < tidalEnergy G m₁ m₂ C₁ C₂ y)))
 
 end
 
