@@ -209,7 +209,7 @@ lemma hasDerivAt_storedEnergy (nB : ℕ)
   simpa only [storedEnergy] using hadd
 
 /-- **Network storage balance.** At a time `t`, under KVL, KCL, the branch partition, the R/C/L
-branch laws, nonnegative resistances, positive inductances and capacitances, and
+branch laws (for arbitrary real resistances, inductances, and capacitances), and
 differentiability of the capacitor voltages and inductor currents at `t`, the derivative of stored
 energy equals supplied node power minus source absorbed power minus resistive loss:
 `dE/dt = phi ⬝ᵥ j - sum_source (v_e * i_e) - sum_R R_e * (i_e)^2`. -/
@@ -218,8 +218,6 @@ lemma network_storage_deriv_eq_supplied_minus_losses (nN nB : ℕ)
     (Rset Lset Cset Sset : Finset (Fin nB))
     (hpart : IsBranchPartition nB Rset Lset Cset Sset)
     (Rval Lval Cval : Fin nB → ℝ)
-    (hR : ∀ e ∈ Rset, 0 ≤ Rval e) (hL : ∀ e ∈ Lset, 0 < Lval e)
-    (hC : ∀ e ∈ Cset, 0 < Cval e)
     (phi j : ℝ → Fin nN → ℝ) (v iB : ℝ → Fin nB → ℝ) (t : ℝ)
     (hKVL : v t = Matrix.mulVec (Matrix.transpose B) (phi t))
     (hKCL : Matrix.mulVec B (iB t) = j t)
@@ -265,8 +263,9 @@ lemma network_storage_deriv_eq_supplied_minus_losses (nN nB : ℕ)
 For `a ≤ b` and a branch partition, if the circuit laws (KVL, KCL, and the resistor, capacitor and
 inductor branch laws) hold at every `s ∈ [a, b]`, so that the
 storage-balance identity is derived from the network model there
-rather than assumed, with nonnegative resistances, positive inductances and capacitances, the
-capacitor voltages and inductor currents differentiable at every point of `[a, b]` (two-sided at the
+rather than assumed, with nonnegative resistances (and arbitrary real inductances and
+capacitances), the capacitor voltages and inductor currents differentiable at every point of
+`[a, b]` (two-sided at the
 endpoints), the supplied power
 `phi ⬝ᵥ j - sum_source v_e * i_e` continuous on `[a, b]` and the supplied power minus the
 resistive loss interval integrable, then
@@ -276,8 +275,7 @@ lemma network_energy_sub_le_integral_supplied (nN nB : ℕ)
     (Rset Lset Cset Sset : Finset (Fin nB))
     (hpart : IsBranchPartition nB Rset Lset Cset Sset)
     (Rval Lval Cval : Fin nB → ℝ)
-    (hR : ∀ e ∈ Rset, 0 ≤ Rval e) (hL : ∀ e ∈ Lset, 0 < Lval e)
-    (hC : ∀ e ∈ Cset, 0 < Cval e)
+    (hR : ∀ e ∈ Rset, 0 ≤ Rval e)
     (phi j : ℝ → Fin nN → ℝ) (v iB : ℝ → Fin nB → ℝ)
     (a b : ℝ) (hab : a ≤ b)
     (hKVL : ∀ s ∈ Set.Icc a b,
@@ -317,7 +315,7 @@ lemma network_energy_sub_le_integral_supplied (nN nB : ℕ)
           sourceAbsorbedPower nB Sset (v s) (iB s) -
           resistiveLoss nB Rset Rval (iB s) := by
       have hbal := network_storage_deriv_eq_supplied_minus_losses nN nB B
-        Rset Lset Cset Sset hpart Rval Lval Cval hR hL hC phi j v iB s
+        Rset Lset Cset Sset hpart Rval Lval Cval phi j v iB s
         (hKVL s hs) (hKCL s hs) (hRlaw s hs) (hClaw s hs) (hLlaw s hs)
         (hCdiff s hs) (hLdiff s hs)
       exact hE.deriv.symm.trans hbal

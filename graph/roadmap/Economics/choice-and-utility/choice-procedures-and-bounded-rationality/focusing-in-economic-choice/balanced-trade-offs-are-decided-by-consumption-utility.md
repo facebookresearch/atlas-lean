@@ -20,7 +20,7 @@ None beyond the statement prerequisites. Write $x_k$ for $u_k(x_k)$. The definit
 - $U(c^1) \ge U(c^2)$ gives $K_0 p \ge K_0 m$, so $p \ge m$ and $g(p) \ge g(m) > 0$.
 - Take $c' \in C$ with $U(c') < U(c^1)$. Then $\sum_{i \in A} (p - c'_i) > \sum_{i \in B} (c'_i + m)$, both sums of nonnegative terms, so $\sum_{i \in A} (p - c'_i) > 0$, and
 
-    $$\tilde U(c^1, C) - \tilde U(c', C) = g(p) \sum_{i \in A} (p - c'_i) - g(m) \sum_{i \in B} (c'_i + m) > g(m)\Big[\sum_{i \in A} (p - c'_i) - \sum_{i \in B} (c'_i + m)\Big] > 0.$$
+    $$\tilde U(c^1, C) - \tilde U(c', C) = g(p) \sum_{i \in A} (p - c'_i) - g(m) \sum_{i \in B} (c'_i + m) \ge g(m)\Big[\sum_{i \in A} (p - c'_i) - \sum_{i \in B} (c'_i + m)\Big] > 0.$$
 
 - So no option with lower consumption utility than $c^1$ maximizes $\tilde U(\cdot, C)$.
 

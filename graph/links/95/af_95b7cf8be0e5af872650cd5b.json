@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/is-entry-exit-pair.md"}], "id": "af_95b7cf8be0e5af872650cd5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationDynamics.BazykinBerezovskaya.IsEntryExitPair"}}]}

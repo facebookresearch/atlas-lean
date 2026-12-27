@@ -116,9 +116,6 @@ abbrev OrthogonalProjector (r : ℕ) :=
 def classifying : X.locus → OrthogonalProjector r :=
   fun x ↦ ⟨P.projection x, P.idempotent x, P.symmetric x⟩
 
-theorem classifying_continuous : Continuous (classifying P) :=
-  P.continuous.subtype_mk _
-
 theorem classifying_fiber (x : X.locus) :
     LinearMap.range (Matrix.toLin' (classifying P x).val) = P.fiber x := rfl
 

@@ -470,7 +470,7 @@ p. 272, here with a baseline covariate `L₀`; the book's display is the case of
 `L₀`). Under consistency, positivity and static sequential exchangeability for the plan
 `(a₀, a₁)`, `E[Y^{a₀,a₁}] = ∑_{l₀, l₁} E[Y | l₀, a₀, l₁, a₁] P(L₁ = l₁ | l₀, a₀) P(L₀ = l₀)`. -/
 theorem expectation_Ycf_eq_two_period [Fintype Ω] [Fintype 𝓛] [DecidableEq 𝓛] [DecidableEq 𝓐]
-    (M : POModel Ω 𝓛 𝓐 1) (a : Fin 2 → 𝓐) (hp0 : ∀ ω, 0 ≤ M.p ω) (hp1 : ∑ ω, M.p ω = 1)
+    (M : POModel Ω 𝓛 𝓐 1) (a : Fin 2 → 𝓐) (hp0 : ∀ ω, 0 ≤ M.p ω)
     (hcons : M.Consistent a) (hpos : M.Positive a) (hexch : M.SeqExch a) :
     expectation M.p (M.Ycf a) =
       ∑ l₀ : 𝓛, ∑ l₁ : 𝓛,

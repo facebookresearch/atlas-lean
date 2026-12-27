@@ -25,16 +25,19 @@ $$
 
 ## Proof depends on
 
+
 - [The derived category of an abelian category](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category-of-an-abelian-category/derived-category.md)
 - [Twisted complexes over an $A_\infty$-category](../a-infinity-structures-and-homological-perturbation/a-infinity-twisted-complexes.md)
+- [Projective coresolutions over an affine Gorenstein ring](gorenstein-projective-coresolution.md)
+- [Morphisms into modules in an affine Gorenstein singularity category](affine-singularity-category-morphisms.md)
+- [Module representatives in an affine Gorenstein singularity category](affine-singularity-representatives.md)
+- [Periodic projective coresolution of a matrix-factorization cokernel](matrix-factorization-periodic-resolution.md)
 
 ## Expansion
 
-Decomposing Orlov's equivalences into intermediate results requires:
-
-- **Eisenbud's periodicity theorem for hypersurface singularities:** proving that every maximal Cohen–Macaulay module over $S/(W)$ admits a $2$-periodic free resolution given by a matrix factorization;
-- **Stabilization equivalence $\underline{\mathrm{MCM}}(S/(W)) \simeq D^b_{\mathrm{sing}}(S/(W))$ (Buchweitz–Orlov):** proving that every object of $D^b_{\mathrm{sing}}(X_0)$ is represented by a maximal Cohen–Macaulay module and that morphisms coincide modulo projectives;
-- **Semiorthogonal decomposition for graded hypersurfaces (Orlov 2009 Theorem 2.5):** constructing the window subcategories inside $D^b_{\mathrm{gr}}(S/(W))$ and showing that the Calabi–Yau degree condition $d = n + 1$ makes the quotient functor $\operatorname{HMF}^{\mathrm{gr}}(S, W) \to D^b \operatorname{Coh}(X_W)$ an equivalence.
+- **Eisenbud periodicity:** The periodic coresolution page starts from a given matrix factorization and derives a left periodic projective resolution of its cokernel from the same exact sequence. The full free-resolution statement requires a matrix-factorization presentation for every maximal Cohen–Macaulay module and hypotheses ensuring the terms are free, as in the local case.
+- **Buchweitz–Orlov stabilization:** The affine Gorenstein pages give module representatives with vanishing positive Ext into the ring and identify morphisms out of such modules modulo projectives. The remaining comparison identifies these modules with the maximal Cohen–Macaulay modules over the hypersurface and checks compatibility with the triangulated structure of their stable category. The morphism formula also uses the uniform vanishing bound for maps into a fixed perfect complex from Orlov's 2004 Lemma 1.18.
+- **Graded semiorthogonal decomposition:** Construct the window subcategories in the bounded derived category of finitely generated graded $S/(W)$-modules, and show how the window comparison gives the equivalence from graded matrix factorizations to the bounded derived category of coherent sheaves on $X_W$ when $d=n+1$ (Orlov 2009, Theorem 2.5).
 
 ## Sources
 

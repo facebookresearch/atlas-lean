@@ -329,15 +329,6 @@ lemma iti_plusState_isErgodic_of_homogeneous_upperDecay {β : ℝ} (hβ : 0 ≤ 
   ipe_plusState_isErgodic_of_upperDecay hβ h
     (iti_plusState_isTranslationInvariant_of_homogeneous β h hhom) hup
 
-lemma iti_plusState_isInvariantExtremePoint_of_homogeneous_upperDecay {β : ℝ} (hβ : 0 ≤ β) (h : ℝ)
-    (hhom : ∀ g : Multiplicative (Site d), iti_PlusMultiHomogeneous β h g)
-    (hup : fmu_UpperDecay (G := Multiplicative (Site d))
-      (plusState d β h : Measure (ConfigSpace (Site d)))) :
-    StatMech.FK.IsInvariantExtremePoint (G := Multiplicative (Site d))
-      (plusState d β h : Measure (ConfigSpace (Site d))) :=
-  ipe_plusState_isInvariantExtremePoint_of_upperDecay hβ h
-    (iti_plusState_isTranslationInvariant_of_homogeneous β h hhom) hup
-
 end Ising
 
 end StatMech

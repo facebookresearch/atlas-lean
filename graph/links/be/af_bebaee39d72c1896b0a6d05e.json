@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/replicator-dynamics/cube-invariant.md"}], "id": "af_bebaee39d72c1896b0a6d05e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ThreeGroupReplicator.cube_invariant"}}]}

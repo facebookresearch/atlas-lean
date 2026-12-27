@@ -103,13 +103,13 @@ theorem ifc_facing_rotateArc_sameOrbit (K : Set (Site 2)) (e d : Dart)
   obtain ⟨n, hn⟩ := hsame
   exact ⟨k + n, by rw [Function.iterate_add_apply, hn]⟩
 
-/-- Under the hypotheses of `ifc_facing_rotateArc_sameOrbit`, every boundary dart with head `v` and
+/-- Under the hypotheses of `ifc_facing_rotateArc_sameOrbit`, every dart with head `v` and
 direction `r^k d.dir` lies in the orbit of `e`. -/
 theorem ifc_orbitVertexSaturate_contiguous (K : Set (Site 2)) (e d : Dart)
     (hd : IsBoundaryDart K d) (v : Site 2) (hv : d.head = v)
     (hsame : SameOrbit K e d) (k : ℕ)
     (harc : ∀ j < k, v - rot90Fun^[j + 1] d.dir ∈ K)
-    (d' : Dart) (_hd' : IsBoundaryDart K d') (hv' : d'.head = v)
+    (d' : Dart) (hv' : d'.head = v)
     (hdir' : d'.dir = rot90Fun^[k] d.dir) :
     SameOrbit K e d' := by
   obtain ⟨d'', _, hh'', hdd'', hsame''⟩ := ifc_facing_rotateArc_sameOrbit K e d hd v hv hsame k harc

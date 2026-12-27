@@ -15,4 +15,17 @@
 - [Worst-case hardness of Module-LWE](module-lwe-hardness.md)
 - [Ajtai–Micciancio–Regev worst-case to average-case reduction for SIS](ajtai-micciancio-regev-sis-reduction.md)
 - [Collision resistance of Ajtai's hash family from worst-case SIVP](ajtai-collision-resistant-hash-from-worst-case.md)
-- [Worst-case to average-case reduction for Module-SIS](module-sis-worst-case-reduction.md)
+
+## Module-SIS
+
+- [Cyclotomic module lattices in the canonical embedding](cyclotomic-module-lattice.md)
+- [Module-SIS with the canonical Euclidean norm](canonical-norm-module-sis.md)
+- [Incremental independent vectors at the smoothing parameter](incremental-independent-vectors.md)
+- [Lattice-preserving reduction to incremental independent vectors](lattice-preserving-incremental-reduction.md)
+- [Gaussian combining step for Module-SIS](module-sis-combining-step.md)
+- [Statistical distance of the Module-SIS challenge from uniform](module-sis-challenge-distance.md)
+- [The Module-SIS combination escapes a prescribed hyperplane](module-sis-hyperplane-escape.md)
+- [Membership and length of the Module-SIS combination](module-sis-combination-length.md)
+- [Reduction from module independent vectors to Module-SIS](module-givp-to-module-sis.md)
+
+For the passage from the smoothing parameter to the last successive minimum on these lattices, see [Smoothing parameter bound from the n-th successive minimum](../../lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/smoothing-parameter-successive-minimum-bound.md) (Langlois and Stehlé, [authors’ PDF](https://perso.ens-lyon.fr/damien.stehle/downloads/MSIS.pdf), §2.3, Lemma 2.4 and the paragraph below it, p. 9).

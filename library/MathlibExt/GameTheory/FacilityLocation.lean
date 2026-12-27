@@ -186,46 +186,6 @@ private theorem median_card_le {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
     rw [Fin.card_Iic]
   omega
 
-/-- Helper: at most `k` reports are below the median. -/
-private theorem median_card_lt {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
-    (Finset.univ.filter fun i => x i < median x).card ≤ (n - 1) / 2 := by
-  classical
-  set s := List.insertionSort (· ≤ ·) (List.ofFn x) with hs
-  set k := (n - 1) / 2 with hk
-  set m := median x with hm
-  have hlen : s.length = n := by
-    rw [hs, List.length_insertionSort, List.length_ofFn]
-  have hn : n ≠ 0 := NeZero.ne n
-  have hk_lt : k < n := by omega
-  have hk_len : k < s.length := by omega
-  set K : Fin s.length := ⟨k, hk_len⟩ with hK
-  have hm_eq : s.get K = m := by simp [hs, hm, hK, median, hk]
-  have hmono : Monotone s.get := by
-    rw [hs]
-    exact sorted_mono x
-  rw [card_filter_eq_countP_sorted x (fun v => v < m)]
-  have hbridge : (Finset.univ.filter
-      fun i : Fin s.length => s.get i < m).card =
-      s.countP fun v => decide (v < m) := by
-    have h := card_filter_eq_countP_ofFn s.get (fun v => v < m)
-    rw [List.ofFn_get] at h
-    exact h
-  rw [← hbridge]
-  have hsub : Finset.univ.filter
-      (fun i : Fin s.length => s.get i < m) ⊆ Finset.Iio K := by
-    intro i hi
-    rw [Finset.mem_filter] at hi
-    rw [Finset.mem_Iio]
-    by_contra hcon
-    push Not at hcon
-    have h1 : s.get K ≤ s.get i := hmono hcon
-    rw [hm_eq] at h1
-    linarith [hi.2]
-  have hle := Finset.card_le_card hsub
-  have hcard : (Finset.Iio K).card = k := by
-    rw [Fin.card_Iio]
-  omega
-
 /-- Helper: at least `n-k` reports are at least the median. -/
 private theorem median_card_ge {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
     n - (n - 1) / 2 ≤
@@ -266,45 +226,29 @@ private theorem median_card_ge {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
     rw [Fin.card_Ici]
   omega
 
+/-- Helper: at most `k` reports are below the median. -/
+private theorem median_card_lt {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
+    (Finset.univ.filter fun i => x i < median x).card ≤ (n - 1) / 2 := by
+  have h := Finset.card_filter_add_card_filter_not (s := Finset.univ) fun i => median x ≤ x i
+  have hcompl : (Finset.univ.filter fun i => ¬median x ≤ x i) =
+      Finset.univ.filter fun i => x i < median x := by
+    ext i
+    simp
+  rw [hcompl, Finset.card_univ, Fintype.card_fin] at h
+  have := median_card_ge x
+  omega
+
 /-- Helper: at most `n-k-1` reports are above the median. -/
 private theorem median_card_gt {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
     (Finset.univ.filter fun i => median x < x i).card ≤
       n - (n - 1) / 2 - 1 := by
-  classical
-  set s := List.insertionSort (· ≤ ·) (List.ofFn x) with hs
-  set k := (n - 1) / 2 with hk
-  set m := median x with hm
-  have hlen : s.length = n := by
-    rw [hs, List.length_insertionSort, List.length_ofFn]
-  have hn : n ≠ 0 := NeZero.ne n
-  have hk_lt : k < n := by omega
-  have hk_len : k < s.length := by omega
-  set K : Fin s.length := ⟨k, hk_len⟩ with hK
-  have hm_eq : s.get K = m := by simp [hs, hm, hK, median, hk]
-  have hmono : Monotone s.get := by
-    rw [hs]
-    exact sorted_mono x
-  rw [card_filter_eq_countP_sorted x (fun v => m < v)]
-  have hbridge : (Finset.univ.filter
-      fun i : Fin s.length => m < s.get i).card =
-      s.countP fun v => decide (m < v) := by
-    have h := card_filter_eq_countP_ofFn s.get (fun v => m < v)
-    rw [List.ofFn_get] at h
-    exact h
-  rw [← hbridge]
-  have hsub : Finset.univ.filter
-      (fun i : Fin s.length => m < s.get i) ⊆ Finset.Ioi K := by
-    intro i hi
-    rw [Finset.mem_filter] at hi
-    rw [Finset.mem_Ioi]
-    by_contra hcon
-    push Not at hcon
-    have h1 : s.get i ≤ s.get K := hmono hcon
-    rw [hm_eq] at h1
-    linarith [hi.2]
-  have hle := Finset.card_le_card hsub
-  have hcard : (Finset.Ioi K).card = s.length - 1 - k := by
-    rw [Fin.card_Ioi]
+  have h := Finset.card_filter_add_card_filter_not (s := Finset.univ) fun i => x i ≤ median x
+  have hcompl : (Finset.univ.filter fun i => ¬x i ≤ median x) =
+      Finset.univ.filter fun i => median x < x i := by
+    ext i
+    simp
+  rw [hcompl, Finset.card_univ, Fintype.card_fin] at h
+  have := median_card_le x
   omega
 
 /-- (C2 median) The median minimizes social cost. -/

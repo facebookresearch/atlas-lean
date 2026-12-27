@@ -15,7 +15,7 @@ open scoped Pointwise ENNReal
 
 /-- Smoke test: the theorem applies with abstract data. -/
 example {G X ι : Type*} [Group G] [MulAction G X] [MeasurableSpace X] [Countable ι]
-    (μ : Measure X) (Γ₁ Γ₂ : Subgroup G) (_hle : Γ₂ ≤ Γ₁) [Countable Γ₁]
+    (μ : Measure X) (Γ₁ Γ₂ : Subgroup G) [Countable Γ₁]
     [MeasurableSpace G] [MeasurableSMul G X] [SMulInvariantMeasure G X μ]
     (𝓕 : Set X) (h𝓕 : IsFundamentalDomain Γ₁ 𝓕 μ)
     (R : ι → Γ₁) (hR : ∀ γ : Γ₁, ∃! i, ((R i)⁻¹ * γ : G) ∈ Γ₂) :
@@ -28,4 +28,4 @@ example {G X ι : Type*} [Group G] [MulAction G X] [MeasurableSpace X] [Countabl
       (∀ᵐ x ∂μ.restrict 𝓕, Summable fun i => ‖h ((R i : G)⁻¹ • x)‖) ∧
       ∫ x in ⋃ i, ((R i : G)⁻¹) • 𝓕, h x ∂μ = ∫ x in 𝓕, ∑' i, h ((R i : G)⁻¹ • x) ∂μ :=
   IsFundamentalDomain.setLIntegral_iUnion_inv_smul_eq_and_setIntegral_eq_of_leftCosetRepresentatives
-    μ Γ₁ Γ₂ _hle 𝓕 h𝓕 R hR
+    μ Γ₁ Γ₂ 𝓕 h𝓕 R hR

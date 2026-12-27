@@ -129,7 +129,7 @@ public theorem not_two_accessible_of_growth (D : Set ℕ) (d : ℕ → ℕ)
       rw [Int.fract_eq_self.mpr ⟨hαpos.le.trans hlo, hhi.trans_lt (by norm_num)⟩]
       exact ⟨(min_le_left ..).trans hlo, hhi⟩
   obtain ⟨c, hc⟩ := coloring_avoids_diffsequence_of_fractional_bounds 2 (by decide)
-    D d hmono hD hd0 α (min α ε) (lt_min hαpos hε) (by simpa using hfrac)
+    D d hD α (min α ε) (lt_min hαpos hε) (by simpa using hfrac)
   exact fun h => hc ((isRAccessible_iff 2 D).mp h |>.2.2 c _ (Nat.le_add_left 1 _))
 
 /-- **Sets growing by a factor of three are not 2-large.** Let $d_0 < d_1 < d_2 < \cdots$ be a

@@ -8,6 +8,7 @@
 ## Invertible linear changes
 
 - [Fourier transforms under an invertible linear change of variables](fourier-transforms-under-an-invertible-linear-change.md)
+- [Orthogonal symmetry and parity from the Fourier integral](fourier-detection-of-orthogonal-symmetries.md)
 
 ## Schwartz functions
 

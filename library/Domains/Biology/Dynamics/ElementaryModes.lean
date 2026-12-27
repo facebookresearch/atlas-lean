@@ -10,6 +10,9 @@ module
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Geometry.Convex.Cone.Face.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
+
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.Linarith
 
@@ -17,11 +20,18 @@ import Mathlib.Tactic.Linarith
 # Elementary modes and extreme rays after splitting reversible reactions
 
 Steady-state flux cones, support-minimal elementary modes, extreme-ray representatives,
-and the forward/backward splitting of reversible reactions.
+and the forward/backward splitting of reversible reactions. In a network of irreversible
+reactions, the support of an elementary mode determines it up to a positive factor, and an
+elementary mode involves at most `rank N + 1` reactions
+(`elementaryMode_determined_by_support`); reversible reactions are handled by splitting them into
+two irreversible ones (`elementaryModes_split_iff`). The rank criterion for extreme rays of a
+general pointed polyhedral cone, from which the source derives these facts, is
+`MetaMathlibExt.hull_singleton_isFaceOf_dual_range_iff_rank`.
 
 Source: J. Gagneur and S. Klamt, "Computation of elementary modes: a unifying framework and the
 new binary approach", BMC Bioinformatics 5 (2004), 175, Results, Lemma 1 and Theorem 1
-(proofs in Methods), https://doi.org/10.1186/1471-2105-5-175.
+(proofs in Methods), and, for the support criterion, Results, "The binary approach", Lemma 2 and
+Eqs. (14)–(15), https://doi.org/10.1186/1471-2105-5-175.
 -/
 
 @[expose] public section
@@ -679,5 +689,112 @@ public theorem elementaryModes_split_iff (m q : ℕ)
       · rw [hwu, mapBack_reconfigure] at he
         exact he ▸ hu
       · exact False.elim (hn hc)
+
+/-! ### The support of an elementary mode determines it -/
+
+/-- Extend a vector on the support of `e` by zero. -/
+private noncomputable def extendBySupport {R : Type*} (e : R → ℝ) (x : {i // e i ≠ 0} → ℝ) :
+    R → ℝ :=
+  fun i => if h : e i ≠ 0 then x ⟨i, h⟩ else 0
+
+private theorem extendBySupport_support {R : Type*} (e : R → ℝ) (x : {i // e i ≠ 0} → ℝ) :
+    Function.support (extendBySupport e x) ⊆ Function.support e := by
+  intro i hi
+  by_contra h
+  apply hi
+  simp only [Function.mem_support, ne_eq, not_not] at h
+  simp [extendBySupport, h]
+
+private theorem submatrix_mulVec_eq {M R : Type*} [Fintype R] (N : Matrix M R ℝ) (e : R → ℝ)
+    (x : {i // e i ≠ 0} → ℝ) :
+    N.submatrix id (Subtype.val : {i // e i ≠ 0} → R) *ᵥ x = N *ᵥ extendBySupport e x := by
+  classical
+  funext k
+  simp only [Matrix.mulVec, dotProduct, Matrix.submatrix_apply, id]
+  rw [← Fintype.sum_subtype_add_sum_subtype (fun i => e i ≠ 0)]
+  have h0 : ∑ i : {i // ¬ e i ≠ 0}, N k i * extendBySupport e x i = 0 :=
+    Finset.sum_eq_zero fun i _ => by simp [extendBySupport, i.2]
+  rw [h0, add_zero]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp [extendBySupport, i.2]
+
+private theorem extendBySupport_restrict {R : Type*} (e : R → ℝ) :
+    extendBySupport e (fun i => e i.1) = e := by
+  funext i
+  by_cases h : e i = 0 <;> simp [extendBySupport, h]
+
+/-- **The support of an elementary mode determines it up to scaling.** Let `N` be the
+stoichiometric matrix (metabolites `M`, reactions `R`, both finite) of a network in which every
+reaction is irreversible, so that its flux cone is `{v | N v = 0, v ≥ 0}`, and let `e` be an
+elementary mode, with support `R(e) = {i | eᵢ ≠ 0}`. Write `N_{R(e)}` for the submatrix of the
+columns of `N` in `R(e)`. Then:
+
+* the solutions `x ∈ ℝ^{R(e)}` of `N_{R(e)} x = 0` are the multiples of the restriction of `e` to
+  `R(e)`, so this solution space has dimension `1`;
+* every elementary mode `e'` with the same support as `e` is `a • e` for some `a > 0`;
+* `|R(e)| ≤ rank N + 1 ≤ |M| + 1`.
+
+Source: J. Gagneur and S. Klamt, "Computation of elementary modes: a unifying framework and the
+new binary approach", BMC Bioinformatics 5 (2004), 175, Results, "The binary approach", the
+sentence before Lemma 2 (real values up to a positive scalar), Eq. (14) and the consequence of
+Lemma 2 that follows it, and "Minimal number of zeros in extreme rays", Eq. (15)
+(`|R(e)| ≤ m + 1`), https://doi.org/10.1186/1471-2105-5-175; derived here: the bound
+`rank N + 1`, and the proofs, which use support-minimality directly instead of Lemma 2. -/
+public theorem elementaryMode_determined_by_support {M R : Type*} [Fintype M] [Fintype R]
+    (N : Matrix M R ℝ) {e : R → ℝ} (he : IsElementaryMode (fluxCone N Set.univ) e) :
+    LinearMap.ker (N.submatrix id (Subtype.val : {i // e i ≠ 0} → R)).mulVecLin =
+        Submodule.span ℝ {fun i => e i.1} ∧
+      Module.finrank ℝ
+          (LinearMap.ker (N.submatrix id (Subtype.val : {i // e i ≠ 0} → R)).mulVecLin) = 1 ∧
+      (∀ e' : R → ℝ, IsElementaryMode (fluxCone N Set.univ) e' →
+          Function.support e' = Function.support e → ∃ a : ℝ, 0 < a ∧ e' = a • e) ∧
+      Fintype.card {i // e i ≠ 0} ≤ N.rank + 1 ∧ N.rank + 1 ≤ Fintype.card M + 1 := by
+  set NR := N.submatrix id (Subtype.val : {i // e i ≠ 0} → R) with hNR
+  obtain ⟨i₀, hi₀⟩ : ∃ i, e i ≠ 0 := by
+    by_contra h
+    apply he.2.1
+    funext i
+    simpa using not_exists.mp h i
+  have hker : LinearMap.ker NR.mulVecLin = Submodule.span ℝ {fun i => e i.1} := by
+    apply le_antisymm
+    · intro x hx
+      rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, hNR, submatrix_mulVec_eq] at hx
+      obtain ⟨a, ha⟩ := elementary_kernel_proportional N Set.univ e (extendBySupport e x) he hx
+        (extendBySupport_support e x)
+      refine Submodule.mem_span_singleton.mpr ⟨a, ?_⟩
+      funext j
+      have := congrFun ha j.1
+      simp only [extendBySupport, j.2, ne_eq, not_false_eq_true, dite_true, Pi.smul_apply,
+        smul_eq_mul] at this
+      simp [this]
+    · rw [Submodule.span_singleton_le_iff_mem, LinearMap.mem_ker, Matrix.mulVecLin_apply, hNR,
+        submatrix_mulVec_eq, extendBySupport_restrict]
+      exact he.1.1
+  have hne : (fun i : {i // e i ≠ 0} => e i.1) ≠ 0 := by
+    intro h
+    exact hi₀ (congrFun h ⟨i₀, hi₀⟩)
+  have hdim : Module.finrank ℝ (LinearMap.ker NR.mulVecLin) = 1 := by
+    rw [hker]
+    exact finrank_span_singleton hne
+  refine ⟨hker, hdim, ?_, ?_, ?_⟩
+  · intro e' he' hs
+    obtain ⟨a, ha⟩ := elementary_kernel_proportional N Set.univ e e' he he'.1.1 hs.le
+    refine ⟨a, ?_, ha⟩
+    have hpos : 0 < e i₀ := lt_of_le_of_ne (he.1.2 i₀ (Set.mem_univ _)) (Ne.symm hi₀)
+    have hi₀' : e' i₀ ≠ 0 := by
+      have : i₀ ∈ Function.support e' := hs ▸ hi₀
+      exact this
+    have hpos' : 0 < e' i₀ := lt_of_le_of_ne (he'.1.2 i₀ (Set.mem_univ _)) (Ne.symm hi₀')
+    have h := congrFun ha i₀
+    simp only [Pi.smul_apply, smul_eq_mul] at h
+    rw [h] at hpos'
+    exact pos_of_mul_pos_left hpos' hpos.le
+  · have hnull := LinearMap.finrank_range_add_finrank_ker NR.mulVecLin
+    rw [hdim, Module.finrank_fintype_fun_eq_card] at hnull
+    have hle : NR.rank ≤ N.rank := Matrix.rank_submatrix_le N id Subtype.val
+    have hrank : NR.rank = Module.finrank ℝ (LinearMap.range NR.mulVecLin) := rfl
+    omega
+  · have := Matrix.rank_le_card_height N
+    omega
 
 end WantedExt.Biology.ElementaryModesWanted

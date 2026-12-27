@@ -9,6 +9,7 @@ This criterion asks for derivatives that fit together as the base point moves, n
 ## Statements
 
 - [The successive derivative criterion](the-successive-derivative-criterion.md) (`ContDiff`)
+- [Regularity under linear precomposition](regularity-under-linear-precomposition.md): precomposition by a continuous linear map preserves the regularity order.
 
 ## In Mathlib
 

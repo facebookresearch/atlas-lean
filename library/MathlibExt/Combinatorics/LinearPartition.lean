@@ -40,14 +40,6 @@ theorem LinearPartition.ext {P Q : LinearPartition G k}
   cases h
   rfl
 
-theorem LinearPartition.existsUniqueBlock (P : LinearPartition G k) (v : V) :
-    ∃! L, L ∈ P.blocks ∧ v ∈ L :=
-  P.covers v
-
-theorem LinearPartition.consecutive_mem (P : LinearPartition G k) {L : List V}
-    (hL : L ∈ P.blocks) : List.IsChain (fun a b => ¬G.Adj a b) L :=
-  P.consecutive L hL
-
 end MetaMathlibExt
 
 end

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/act-sisfield-eq-zero-iff.md"}], "id": "af_c5221dbf8a22129dd2f46a05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.ActSIS.actSISField_eq_zero_iff"}}]}

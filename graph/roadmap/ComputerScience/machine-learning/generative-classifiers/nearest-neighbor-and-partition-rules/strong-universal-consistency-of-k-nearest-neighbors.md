@@ -22,7 +22,7 @@ Reduce to the $L^1$ error of the k-NN regression estimate via the plug-in excess
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
 - [Stone's theorem on universal consistency of local averaging rules](stone-universal-consistency-theorem.md)
-- [Plug-in classifier excess risk bound](../bayes-decision-and-discriminant-analysis/plug-in-classifier-excess-risk-bound.md)
+- [Regression error bounds for plug-in classification](../bayes-decision-and-discriminant-analysis/plug-in-regression-error-bounds.md)
 
 ## Sources
 

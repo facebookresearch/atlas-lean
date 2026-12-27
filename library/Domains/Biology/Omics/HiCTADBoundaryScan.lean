@@ -541,7 +541,8 @@ theorem exists_scanStatistic_eq_maxScanStatistic (x : ℕ × ℕ → ℝ) {n ξ 
 
 /-! ### Limits of the weights -/
 
-private theorem eventually_bounds {m : ℕ → ℕ} {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1)
+/-- If `m n / n` tends to an interior fraction, eventually `0 < m n < n`. -/
+theorem eventually_bounds {m : ℕ → ℕ} {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1)
     (hm : Tendsto (fun n => (m n : ℝ) / n) atTop (𝓝 t)) :
     ∀ᶠ n in atTop, 0 < m n ∧ m n < n := by
   filter_upwards [hm.eventually (lt_mem_nhds ht₀), hm.eventually (gt_mem_nhds ht₁),
@@ -553,7 +554,9 @@ private theorem eventually_bounds {m : ℕ → ℕ} {t : ℝ} (ht₀ : 0 < t) (h
     · exact h
   · exact_mod_cast (div_lt_one hn').mp h1
 
-private theorem tendsto_card_firstDomain_div_sq {m : ℕ → ℕ} {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1)
+/-- If `m n / n → t` with `0 < t < 1`, the number of entries in the first domain divided by `n²`
+tends to `t² / 2`. -/
+theorem tendsto_card_firstDomain_div_sq {m : ℕ → ℕ} {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1)
     (hm : Tendsto (fun n => (m n : ℝ) / n) atTop (𝓝 t)) :
     Tendsto (fun n : ℕ => ((firstDomain n (m n)).card : ℝ) / (n : ℝ) ^ 2) atTop
       (𝓝 (t ^ 2 / 2)) := by
@@ -567,7 +570,9 @@ private theorem tendsto_card_firstDomain_div_sq {m : ℕ → ℕ} {t : ℝ} (ht�
   rw [card_firstDomain hn.2.le]
   field_simp
 
-private theorem tendsto_card_crossRect_div_sq {m : ℕ → ℕ} {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1)
+/-- If `m n / n → t` with `0 < t < 1`, the number of entries in the cross rectangle divided by `n²`
+tends to `t (1 - t)`. -/
+theorem tendsto_card_crossRect_div_sq {m : ℕ → ℕ} {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1)
     (hm : Tendsto (fun n => (m n : ℝ) / n) atTop (𝓝 t)) :
     Tendsto (fun n : ℕ => ((crossRect n (m n)).card : ℝ) / (n : ℝ) ^ 2) atTop
       (𝓝 (t * (1 - t))) := by

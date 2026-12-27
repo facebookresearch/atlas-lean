@@ -18,10 +18,10 @@ public import MathlibExt.Topology.ConwayKnotShared
 /-!
 # Radial drift near a periodic unit circle
 
-The statements below are about two planar systems with the same rotation and different radial
-terms, `MathlibExt.Analysis.ODE.radialDriftField 2` and
-`MathlibExt.Analysis.ODE.radialDriftField 1`. For each, they describe the orbit on the unit
-circle and how solutions behave inside and outside it.
+The statement below is about the planar system `MathlibExt.Analysis.ODE.radialDriftField 2`: it
+describes the orbit on the unit circle and how solutions behave inside and outside it. The
+companion statement for `MathlibExt.Analysis.ODE.radialDriftField 1`, a unit circle that repels
+on both sides, is proved in `MathlibExt.Analysis.ODE.RadialDriftRepelling`.
 
 ## References
 
@@ -86,50 +86,5 @@ theorem_wanted unitCircle_attracts_only_from_inside :
             γ t = (r (γ t) * Real.cos (φ₀ - t), r (γ t) * Real.sin (φ₀ - t))) ∧
       ∀ M : ℝ, ∃ T : ℝ, 0 ≤ T ∧ ∃ γ : ℝ → ℝ × ℝ, γ 0 = p₀ ∧
         IsIntegralCurveOn γ (fun _ => radialDriftField 2) (Icc 0 T) ∧ M < r (γ T))
-
-/-- **A periodic unit circle that repels on both sides.** Consider instead the real planar
-system
-$$x' = y + (x^2 + y^2 - 1) x, \qquad y' = -x + (x^2 + y^2 - 1) y,$$
-and write $r = \sqrt{x^2 + y^2}$ for the distance of a point $(x, y)$ to the origin. A solution
-on an interval of times $t \ge 0$ containing $0$ is a curve whose velocity at each time of the
-interval is the field, one-sided at the ends of the interval.
-
-* The unit circle $x^2 + y^2 = 1$ is a periodic orbit, traced by $(\sin t, \cos t)$.
-* The origin is stationary.
-* From every initial point of radius $r_0$ with $0 < r_0 < 1$ there is a solution for all
-  $t \ge 0$, and every such solution spirals toward the stationary origin in forward time: it
-  is $(r(t) \cos(\varphi_0 - t), r(t) \sin(\varphi_0 - t))$ for some angle $\varphi_0$, with
-  $r$ strictly decreasing, and it tends to the origin as $t \to \infty$.
-* From every initial point of radius $r_0 > 1$, every solution on an interval $[0, T]$ moves
-  outward, in the same form with $r$ strictly increasing on $[0, T]$, and the radius is
-  unbounded along the solutions from that point: for every $M$ there is a solution from that
-  point on some interval $[0, T]$ whose radius exceeds $M$ at time $T$.
-
-So the unit circle is a repelling limit cycle.
-
-Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers* (§8.4,
-Example 8.4.2, the discussion after Figure 8.11, p. 375)][lebl2026diffyqs], which describes these
-behaviors in words. The source does not prove them, and it does not give the polar form with the
-angle $\varphi_0 - t$. -/
-theorem_wanted unitCircle_repels_on_both_sides :
-    let r : ℝ × ℝ → ℝ := fun p => Real.sqrt (p.1 ^ 2 + p.2 ^ 2)
-    IsPeriodicOrbit (radialDriftField 1) univ (fun t => (Real.sin t, Real.cos t)) ∧
-    range (fun t => (Real.sin t, Real.cos t)) = circle1 ∧
-    radialDriftField 1 0 = 0 ∧
-    (∀ p₀ : ℝ × ℝ, 0 < r p₀ → r p₀ < 1 →
-      (∃ γ : ℝ → ℝ × ℝ, γ 0 = p₀ ∧ IsIntegralCurveOn γ (fun _ => radialDriftField 1) (Ici 0)) ∧
-      ∀ γ : ℝ → ℝ × ℝ, γ 0 = p₀ → IsIntegralCurveOn γ (fun _ => radialDriftField 1) (Ici 0) →
-        StrictAntiOn (fun t => r (γ t)) (Ici 0) ∧
-        Tendsto γ atTop (𝓝 0) ∧
-        ∃ φ₀ : ℝ, ∀ t ∈ Ici (0 : ℝ),
-          γ t = (r (γ t) * Real.cos (φ₀ - t), r (γ t) * Real.sin (φ₀ - t))) ∧
-    (∀ p₀ : ℝ × ℝ, 1 < r p₀ →
-      (∀ (T : ℝ) (γ : ℝ → ℝ × ℝ), γ 0 = p₀ →
-        IsIntegralCurveOn γ (fun _ => radialDriftField 1) (Icc 0 T) →
-          StrictMonoOn (fun t => r (γ t)) (Icc 0 T) ∧
-          ∃ φ₀ : ℝ, ∀ t ∈ Icc 0 T,
-            γ t = (r (γ t) * Real.cos (φ₀ - t), r (γ t) * Real.sin (φ₀ - t))) ∧
-      ∀ M : ℝ, ∃ T : ℝ, 0 ≤ T ∧ ∃ γ : ℝ → ℝ × ℝ, γ 0 = p₀ ∧
-        IsIntegralCurveOn γ (fun _ => radialDriftField 1) (Icc 0 T) ∧ M < r (γ T))
 
 end WantedExt.Dynamics.RadialDriftUnitCircle

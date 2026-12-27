@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 /-
 Copyright 2026 Joshua Tan.
-Authors: Joshua Tan (original development); ported by Adam Kiezun and Metamate.
+Authors: Joshua Tan (original development); ported by Adam Kiezun.
 
 Adapted from the `[LIB]` section of `D3OneHot.lean` and from `D3Fam.lean` of
 `JoshuaTan42/millennium-cook-levin` at commit `879c4835640119ad009abeb62ebd7a96f87eb9e8`

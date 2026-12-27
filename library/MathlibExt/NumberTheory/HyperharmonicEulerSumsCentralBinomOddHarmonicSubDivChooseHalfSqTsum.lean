@@ -247,10 +247,8 @@ private lemma multichoose_half_sq_tsum (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :
     (realBeta_derivative (1 / 2) (1 - r) (by norm_num) (by linarith))
   simpa only [g', tsum_neg, neg_eq_iff_eq_neg] using hv
 private lemma realPsi_complex (a : ℝ) (ha : 0 < a) :
-    Complex.digamma (a : ℂ) = (realPsi a : ℂ) := by
-  rw [Complex.digamma_def, logDeriv_apply, Complex.deriv_Gamma_ofReal a ha,
-    Complex.Gamma_ofReal, ← Complex.ofReal_div]
-  rfl
+    Complex.digamma (a : ℂ) = (realPsi a : ℂ) :=
+  Complex.digamma_ofReal_of_pos a ha
 private lemma realPsi_differentiable (a : ℝ) (ha : 0 < a) :
     DifferentiableAt ℝ realPsi a := by
   have hnon : ∀ n : ℕ, (a : ℂ) ≠ -(n : ℂ) := by
@@ -265,15 +263,8 @@ private lemma realPsi_differentiable (a : ℝ) (ha : 0 < a) :
   exact (hd.congr_of_eventuallyEq he.symm).differentiableAt
 private lemma realPsi_succ (a : ℝ) (ha : 0 < a) :
     realPsi (a + 1) = realPsi a + a⁻¹ := by
-  apply Complex.ofReal_injective
-  rw [← realPsi_complex (a + 1) (by positivity)]
-  simp only [Complex.ofReal_add, Complex.ofReal_inv, Complex.ofReal_one]
-  rw [← realPsi_complex a ha]
-  exact Complex.digamma_apply_add_one (a : ℂ) (by
-    intro n h
-    have h' := congrArg Complex.re h
-    simp only [Complex.ofReal_re, Complex.neg_re, Complex.natCast_re] at h'
-    linarith [Nat.cast_nonneg (α := ℝ) n])
+  rw [← one_div]
+  exact Real.deriv_Gamma_div_Gamma_add_one a ha
 private lemma realPsi_one_derivative : HasDerivAt realPsi (Real.pi ^ 2 / 6) 1 := by
   have hdiff := realPsi_differentiable 2 (by norm_num)
   have he : realPsi =ᶠ[𝓝 (2 : ℝ)] (deriv (fun x => Real.log (Real.Gamma x))) := by

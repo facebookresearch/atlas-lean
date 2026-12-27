@@ -93,7 +93,12 @@ private theorem touchpoint_lineMap
     nlinarith [hd, hd']
   rw [← he, ← heq]
 
-private theorem incenter_weights_side
+/-- **Barycentric weights of the incenter.** In a nondegenerate triangle `t` in a real
+inner-product affine space, let `a`, `b`, `c` be the lengths of the sides opposite the
+vertices `t.points 0`, `t.points 1`, `t.points 2`. Then the weights of the incenter as an
+affine combination of the vertices, `t.excenterWeights ∅`, are `a / (a + b + c)`,
+`b / (a + b + c)` and `c / (a + b + c)`. -/
+public theorem excenterWeights_empty_eq
     {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] (t : Triangle ℝ P) :
     let a := dist (t.points 1) (t.points 2)
@@ -192,7 +197,7 @@ public theorem touchChord_inradius_median_concur
     rw [← Finset.sum_smul_vsub_const_eq_affineCombination_vsub
       Finset.univ (t.excenterWeights ∅) t.points (t.points 0)
         (by simp)]
-    rw [incenter_weights_side t]
+    rw [excenterWeights_empty_eq t]
     simp [Fin.sum_univ_three, a, b, c]
   let N := AffineMap.lineMap (t.points 0) (midpoint ℝ (t.points 1) (t.points 2))
     ((b + c - a) / (b + c))

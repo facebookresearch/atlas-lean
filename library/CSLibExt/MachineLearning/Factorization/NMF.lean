@@ -474,6 +474,13 @@ theorem hasDerivAt_objective_H [Fintype m] [Fintype n] [Fintype k] [DecidableEq 
   simp only [ite_true]
   ring
 
+/-- For finite column index type `n` and inner index type `k`, the `W` gradient is the transpose
+of the `H` gradient of the transposed problem, `gradW X W H = (gradH Xᵀ Hᵀ Wᵀ)ᵀ`. -/
+private theorem gradW_eq_transpose [Fintype n] [Fintype k]
+    (X : Matrix m n ℝ) (W : Matrix m k ℝ) (H : Matrix k n ℝ) :
+    gradW X W H = (gradH Xᵀ Hᵀ Wᵀ)ᵀ := by
+  simp [gradW, gradH, transpose_mul, Matrix.mul_assoc]
+
 /-- `gradW X W H i a` is the partial derivative of the objective in the entry `W i a`. -/
 theorem hasDerivAt_objective_W [Fintype m] [Fintype n] [Fintype k] [DecidableEq m] [DecidableEq k]
     (X : Matrix m n ℝ)
@@ -483,15 +490,7 @@ theorem hasDerivAt_objective_W [Fintype m] [Fintype n] [Fintype k] [DecidableEq 
       fun t => objective Xᵀ Hᵀ (Wᵀ + Matrix.single a i t) := by
     funext t
     rw [← objective_transpose, transpose_add, transpose_single]
-  have e2 : gradW X W H i a = gradH Xᵀ Hᵀ Wᵀ a i := by
-    change (2 : ℝ) * ((W * H * Hᵀ) i a - (X * Hᵀ) i a) =
-      2 * ((Hᵀᵀ * Hᵀ * Wᵀ) a i - (Hᵀᵀ * Xᵀ) a i)
-    have h1 : H * Hᵀ * Wᵀ = (W * H * Hᵀ)ᵀ := by
-      rw [transpose_mul, transpose_mul, transpose_transpose, Matrix.mul_assoc]
-    have h2 : H * Xᵀ = (X * Hᵀ)ᵀ := by rw [transpose_mul, transpose_transpose]
-    rw [transpose_transpose, h1, h2]
-    rfl
-  rw [e1, e2]
+  rw [e1, gradW_eq_transpose, transpose_apply]
   exact hasDerivAt_objective_H Xᵀ Hᵀ Wᵀ a i
 
 /-- **Complementary slackness at a fixed point of the `H` update**: if `updateH X W H = H`,
@@ -514,14 +513,10 @@ theorem mul_gradW_eq_zero_of_updateW_eq [Fintype n] [Fintype k]
     {X : Matrix m n ℝ} {W : Matrix m k ℝ}
     {H : Matrix k n ℝ} (hfix : updateW X W H = W) (i : m) (a : k) :
     W i a * gradW X W H i a = 0 := by
-  have h := congrFun (congrFun hfix i) a
-  simp only [updateW, of_apply] at h
-  change W i a * (2 * ((W * H * Hᵀ) i a - (X * Hᵀ) i a)) = 0
-  by_cases hD : (W * H * Hᵀ) i a = 0
-  · rw [hD, div_zero] at h
-    rw [← h, zero_mul]
-  · have h' := (div_eq_iff hD).mp h
-    linear_combination (-2) * h'
+  have h : updateH Xᵀ Hᵀ Wᵀ = Wᵀ := by
+    rw [← transpose_transpose (updateH Xᵀ Hᵀ Wᵀ), ← updateW_eq_transpose, hfix]
+  rw [gradW_eq_transpose, transpose_apply]
+  exact mul_gradH_eq_zero_of_updateH_eq h a i
 
 /-- The Karush–Kuhn–Tucker conditions of `min ‖X - W H‖_F²` subject to `W, H ≥ 0`: primal
 feasibility, dual feasibility (nonnegative gradients) and complementary slackness. -/

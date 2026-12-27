@@ -165,8 +165,8 @@ private theorem card_coprime_Ioc_translate (j a b u : ℕ) :
   rw [← Finset.map_add_right_Ioc, Finset.filter_map, Finset.card_map]
   simp [Nat.coprime_add_mul_left_right]
 
-/- Each complete block of length `j` contributes exactly `j.totient` terms. -/
-private theorem card_coprime_Ioc_blocks (j b m : ℕ) :
+/-- Each complete block of length `j` contributes exactly `j.totient` terms. -/
+public theorem card_coprime_Ioc_blocks (j b m : ℕ) :
     ((Ioc b (b + j * m)).filter j.Coprime).card = m * j.totient := by
   induction m with
   | zero => simp

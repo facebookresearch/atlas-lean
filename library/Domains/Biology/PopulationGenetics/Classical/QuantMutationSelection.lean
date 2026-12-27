@@ -159,10 +159,6 @@ lemma integrable_exp_logFitness (ν : Measure ℝ) [IsFiniteMeasure ν] :
         rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _), fitness]
     _ ≤ 1 := P.fitness_le_one x
 
-theorem integral_fitness_pos (ν : Measure ℝ) [IsProbabilityMeasure ν] :
-    0 < ∫ x, P.fitness x ∂ν :=
-  integral_exp_pos (P.integrable_exp_logFitness ν)
-
 theorem isProbabilityMeasure_select (ν : Measure ℝ) [IsProbabilityMeasure ν] :
     IsProbabilityMeasure (P.select ν) :=
   isProbabilityMeasure_tilted (P.integrable_exp_logFitness ν)
@@ -203,13 +199,11 @@ lemma integrable_mutationLaw_id : Integrable (fun y : ℝ => y) P.mutationLaw :=
 lemma integrable_mutationLaw_sq : Integrable (fun y : ℝ => y ^ 2) P.mutationLaw :=
   (memLp_two_iff_integrable_sq aestronglyMeasurable_id).mp (memLp_id_gaussianReal 2)
 
-lemma integral_mutationLaw_id : ∫ y, y ∂P.mutationLaw = 0 := integral_id_gaussianReal
-
 lemma integral_mutationLaw_sq : ∫ y, y ^ 2 ∂P.mutationLaw = P.gamma ^ 2 := by
   have h := variance_eq_sub (μ := P.mutationLaw) (memLp_id_gaussianReal 2)
   rw [show Var[id; P.mutationLaw] = P.gamma ^ 2 from variance_id_gaussianReal] at h
   simp only [id, Pi.pow_apply] at h
-  rw [show (∫ y, y ∂P.mutationLaw) = 0 from integral_mutationLaw_id P] at h
+  rw [show (∫ y, y ∂P.mutationLaw) = 0 from integral_id_gaussianReal] at h
   have : (∫ x, (id ^ 2 : ℝ → ℝ) x ∂P.mutationLaw) = ∫ y, y ^ 2 ∂P.mutationLaw := rfl
   linarith [h]
 
@@ -238,7 +232,7 @@ lemma integral_conv_id (ρ : Measure ℝ) [IsProbabilityMeasure ρ] (h1 : Integr
   rw [integral_conv (P.integrable_conv_id ρ h1)]
   congr 1; funext x
   rw [integral_add (integrable_const x) P.integrable_mutationLaw_id, integral_const,
-    P.integral_mutationLaw_id]
+    show ∫ y, y ∂P.mutationLaw = 0 from integral_id_gaussianReal]
   simp
 
 lemma integral_conv_sq (ρ : Measure ℝ) [IsProbabilityMeasure ρ] (h2 : MemLp id 2 ρ) :
@@ -256,7 +250,7 @@ lemma integral_conv_sq (ρ : Measure ℝ) [IsProbabilityMeasure ρ] (h2 : MemLp 
       ((integrable_const _).add i1) P.integrable_mutationLaw_sq,
       integral_add (f := fun _ => x ^ 2) (g := fun y => 2 * x * y) (integrable_const _) i1,
       integral_const, integral_const_mul,
-      P.integral_mutationLaw_id, P.integral_mutationLaw_sq]
+      show ∫ y, y ∂P.mutationLaw = 0 from integral_id_gaussianReal, P.integral_mutationLaw_sq]
     simp
   simp_rw [hin]
   rw [integral_add hsq (integrable_const _), integral_const]

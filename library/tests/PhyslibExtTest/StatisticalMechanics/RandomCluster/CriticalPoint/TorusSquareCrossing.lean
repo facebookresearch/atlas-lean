@@ -45,6 +45,6 @@ example (h : ∀ omega : TorusAmbientConfig 3, ¬ torusSquareHorizontalCrossing 
       torusCellDualAmbientConfig 3 omega ∈ torusSquareVerticalCrossingEvent 3 1) :
     1 / (1 + 1 : ℝ) ≤ torusAmbientEventProbability 3 (selfDualPoint 1) 1
       (torusSquareHorizontalCrossingEvent 3 1) :=
-  torus_concreteSquareCrossing_ge_one_div_one_add_q 3 1 le_rfl (by norm_num) le_rfl h
+  torus_concreteSquareCrossing_ge_one_div_one_add_q 3 1 le_rfl h
 
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.CriticalPoint.TorusSquareCrossing

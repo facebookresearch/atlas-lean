@@ -15,14 +15,6 @@ For a constant allocation strictly between 0 and 1, the right-hand sides of the 
 
     Then $(p^*,r^*)$ is a steady state of the model, and its growth rate $\frac{p^*}{K+p^*}\,\alpha$ is positive.
 
-## Depends on
-
-- [Self-replicator model of dynamic resource allocation](self-replicator-model-of-dynamic-resource-allocation.md)
-
-## Proof depends on
-
-- [Self-replicator model of dynamic resource allocation](self-replicator-model-of-dynamic-resource-allocation.md)
-
 ## Remarks
 
 The source describes the point $(0,1)$ as a trivial steady state allowing no growth in the absence of precursors, and the point of part 2 as a steady state with a positive growth rate; it refers to its first supporting text for the analysis. This page does not state that there are no other steady states. The source also states that the steady state with positive growth is stable and the trivial one unstable; stability is not part of this page.

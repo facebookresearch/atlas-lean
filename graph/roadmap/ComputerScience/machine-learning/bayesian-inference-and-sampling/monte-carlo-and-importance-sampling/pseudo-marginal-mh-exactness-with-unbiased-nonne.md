@@ -28,9 +28,14 @@ invariant for $\overline\pi$. Therefore its parameter marginal at
 stationarity is the exact posterior. This is not by itself a convergence
 or mixing guarantee.
 
+## Depends on
+
+- [Metropolis–Hastings acceptance probability for densities](../markov-chain-monte-carlo/metropolis-hastings-with-densities/mh-density-acceptance.md)
+
 ## Proof depends on
 
-- [General-state Metropolis–Hastings with densities](../markov-chain-monte-carlo/general-state-metropolis-hastings-reversibility.md)
+- [Reversibility of the Metropolis–Hastings transition with densities](../markov-chain-monte-carlo/metropolis-hastings-with-densities/mh-density-reversibility.md)
+- [Reversibility of a Markov kernel implies invariance](../markov-chain-monte-carlo/metropolis-hastings-with-densities/reversible-kernel-invariance.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-reconstruction-rates-and-comparisons/restriction.md"}], "id": "af_78a887d0f2a9e39c3ca120d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.NonbinaryAgreementForest.Tree.restriction"}}]}

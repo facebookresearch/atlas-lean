@@ -1,7 +1,6 @@
 # Oesterlé's (3.4.3): $|J(U^*)| \le J_1 + J_2 + J_3$
 
-Let $-d$ be the discriminant of an imaginary quadratic field, with $d > 4$
-([fundamental imaginary quadratic discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)), let $K = \mathbb{Q}(\sqrt{-d})$,
+Let $d > 4$ be an integer (dropping the fundamental-discriminant hypothesis on $-d$ is derived here), let $K = \mathbb{Q}(\sqrt{-d})$,
 let $Q_d^{\mathrm{réd}}$ be the finite set of [Gauss-reduced](../../binary-quadratic-forms/is-gauss-reduced.md) forms $q = (a, b, c)$ with $b^2 - 4ac = -d$,
 let $h = |Q_d^{\mathrm{réd}}|$ and $a(q) = a$. Let $b_n$ and $b^0_n$ be the coefficients of
 

@@ -109,7 +109,7 @@ lemma bc9_reaches_shares_infinite
 
 lemma bc9_cut_survives
     (W : Finset (Sym2 (Site d))) (ω : ConfigSpace (Sym2 (Site d)))
-    (_hW : ∀ e ∈ W, (0 : Site d) ∉ e) {x : Site d}
+    {x : Site d}
     (hinf : (cluster d (removeSite (0 : Site d) ω) x).Infinite) :
     (cluster d (removeSite (0 : Site d) (forceOpenFinset W ω)) x).Infinite ∧
     ∀ y, Connected d (removeSite (0 : Site d) (forceOpenFinset W ω)) x y →
@@ -121,7 +121,7 @@ lemma bc9_cut_survives
 
 lemma bc9_origin_isolated_of_avoiding
     (W : Finset (Sym2 (Site d))) (ω : ConfigSpace (Sym2 (Site d)))
-    (_hW : ∀ e ∈ W, (0 : Site d) ∉ e) (v : Site d) :
+    (v : Site d) :
     ¬ (openSubgraph d (removeSite (0 : Site d) (forceOpenFinset W ω))).Adj 0 v := by
   rw [openSubgraph_adj]
   rintro ⟨_hadj, hopen⟩
@@ -131,14 +131,13 @@ lemma bc9_origin_isolated_of_avoiding
 
 lemma bc9_cut_survives_self
     (W : Finset (Sym2 (Site d))) (ω : ConfigSpace (Sym2 (Site d)))
-    (hW : ∀ e ∈ W, (0 : Site d) ∉ e)
     (hinf : (cluster d (removeSite (0 : Site d) ω) 0).Infinite) :
     (cluster d (removeSite (0 : Site d) (forceOpenFinset W ω)) 0).Infinite ∧
     ∀ y, Connected d (removeSite (0 : Site d) (forceOpenFinset W ω)) 0 y →
       cluster d (removeSite (0 : Site d) (forceOpenFinset W ω)) y
         = cluster d (removeSite (0 : Site d) (forceOpenFinset W ω)) 0 ∧
       (cluster d (removeSite (0 : Site d) (forceOpenFinset W ω)) y).Infinite :=
-  bc9_cut_survives W ω hW hinf
+  bc9_cut_survives W ω hinf
 
 /-! ## C. Forcing at the origin -/
 

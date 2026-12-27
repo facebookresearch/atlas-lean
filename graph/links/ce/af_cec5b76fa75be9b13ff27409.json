@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/malaria-transmission-with-asymptomatic-carriers/infection-matrix.md"}], "id": "af_cec5b76fa75be9b13ff27409", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SeyarMalaria.infectionMatrix"}}]}

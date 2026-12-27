@@ -1,8 +1,7 @@
 # Powers of elements congruent modulo a divided-power ideal
 
-Let $p$ be a prime, let $A$ be
-a commutative ring in which every natural number not divisible by $p$ is a unit (a
-$\mathbb{Z}_{(p)}$-algebra), and let $\mathfrak{a}$ be a divided-power ideal of $A$. If
+Let $p \in \mathbb{N}$, let $A$ be
+a commutative ring, and let $\mathfrak{a}$ be a divided-power ideal of $A$. If
 $x, y \in A$ satisfy $x - y \in \mathfrak{a}$, then for every $m \ge 0$ there is
 $c \in \mathfrak{a}$ with $x^{p^m} - y^{p^m} = p^m c$, and for every $n \ge 0$ there is
 $c \in \mathfrak{a}$ with $x^n - y^n = n c$.

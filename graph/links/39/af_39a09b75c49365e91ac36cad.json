@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/uniformly-convex-spaces/hilbert-midpoint-bound-and-flat-planar-unit-balls.md"}], "id": "af_39a09b75c49365e91ac36cad", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "InnerProductSpace.toUniformConvexSpace", "relation": "weaker"}]}}}

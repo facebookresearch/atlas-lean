@@ -77,7 +77,7 @@ private theorem sum_one_sign (T : ℕ) :
 
 /-- The comparator minimum over `|x| ≤ D / 2`: no feasible `x` beats
 `-(D / 2) * G * |S|`. This evaluates the comparator term in `regret`. -/
-theorem comparator_lower_bound (D G S x : ℝ) (_hD : 0 ≤ D) (hG : 0 ≤ G)
+theorem comparator_lower_bound (D G S x : ℝ) (hG : 0 ≤ G)
     (hx : |x| ≤ D / 2) : -(D / 2) * G * |S| ≤ S * G * x := by
   have h1 : -(|S| * G * |x|) ≤ S * G * x := by
     have h := neg_abs_le (S * G * x)
@@ -90,7 +90,7 @@ theorem comparator_lower_bound (D G S x : ℝ) (_hD : 0 ≤ D) (hG : 0 ≤ G)
 
 /-- The comparator bound is attained: some feasible `x` achieves
 `-(D / 2) * G * |S|`. -/
-theorem comparator_attained (D G S : ℝ) (hD : 0 ≤ D) (_hG : 0 ≤ G) :
+theorem comparator_attained (D G S : ℝ) (hD : 0 ≤ D) :
     ∃ x : ℝ, |x| ≤ D / 2 ∧ S * G * x = -(D / 2) * G * |S| := by
   by_cases hS : 0 ≤ S
   · refine ⟨-(D / 2), ?_, ?_⟩
@@ -151,8 +151,8 @@ theorem online_play_expectation_zero (T : ℕ)
   rw [BooleanCube.flipCoord_apply_self, playAt_flip, BooleanCube.cubeVal_not]
   ring
 
-/-- Main lower bound: every deterministic online algorithm on
-`[-D / 2, D / 2]` suffers regret at least
+/-- Main lower bound: every deterministic online algorithm
+suffers regret at least
 `(D * G / 2) * √(T / 3)` against some sign sequence. The comparator term is
 already evaluated inside `regret`, with `comparator_lower_bound` and
 `comparator_attained` justifying that evaluated form; by averaging,
@@ -161,8 +161,7 @@ already evaluated inside `regret`, with `comparator_lower_bound` and
 `khintchine_lower`; some sequence attains at least the mean
 (`Finset.exists_le_of_sum_le`). -/
 theorem oco_lower_bound (T : ℕ) (A : ∀ t : ℕ, (Fin t → Bool) → ℝ)
-    (D G : ℝ) (_hT : 0 < T) (hD : 0 < D) (hG : 0 < G)
-    (_hA : ∀ (t : ℕ) (s : Fin t → Bool), |A t s| ≤ D / 2) :
+    (D G : ℝ) (hD : 0 < D) (hG : 0 < G) :
     ∃ σ : Fin T → Bool,
       (D * G / 2) * Real.sqrt ((T : ℝ) / 3)
         ≤ regret T A D G σ := by

@@ -205,12 +205,4 @@ theorem parameterSignedConvolutionElement_mul (n l m : ℕ) (hl : 0 < l) (hm : 0
       simp only [Nat.succ_sub_one]
       rw [trueLambda_sign_composition]
 
-/-- For a commutative ring `R`, `n,m : ℕ`, and `hm : 0 < m`,
-`trueLambdaElement R n m hm = (-1:R)^(m-1) • integralConvolutionElement R n m`.
-The proof parameter retains the original positive-parameter call signature. -/
-@[deprecated "Use `parameterSignedConvolutionElement` without the positivity proof."
-  (since := "2026-12-03")]
-abbrev trueLambdaElement (n m : ℕ) (_hm : 0 < m) : MonoidAlgebra R (Perm (Fin n)) :=
-  parameterSignedConvolutionElement R n m
-
 end Equiv.Perm

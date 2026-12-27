@@ -153,45 +153,40 @@ private theorem isPrimitive_hq
   push_cast
   ring
 
+include ha hb in
+/-- If `a` is invariant under left multiplication by `S` and `b` under left multiplication by
+`S * T`, then `a (T * m) - a m = (b m - a m) - (b (S * (T * m)) - a (S * (T * m)))`. -/
+private theorem T_mul_sub_of_S_inv (m : SL(2, ℤ)) :
+    a (T * m) - a m = (b m - a m) - (b (S * (T * m)) - a (S * (T * m))) := by
+  have hT : a (T * m) = a (S * T * m) := by
+    conv_lhs => rw [T_mul_eq, neg_invariant_of_S a ha, ha]
+  rw [hT, ← mul_assoc S T m, hb]
+  ring
+
 private theorem Qa_T_mul_sub (m : SL(2, ℤ)) : P.Qa (T * m) - P.Qa m = cc F a b m - cc F a b (S * (T
     * m)) := by
-  have hT : P.Qa (T * m) = P.Qa (S * T * m) := by
-    conv_lhs => rw [T_mul_eq, neg_invariant_of_S P.Qa P.hQa, P.hQa]
-  have e1 := P.hQ m
-  have e2 := P.hQ (S * T * m)
-  rw [P.hQb, mul_assoc] at e2
-  rw [hT, mul_assoc]
-  linarith
+  rw [P.hQ m, P.hQ (S * (T * m))]
+  exact T_mul_sub_of_S_inv P.hQa P.hQb m
+
+/-- If `f (T * m) - f m = u m - u (S * (T * m))` for all `m`, then `f (T ^ n * g) - f g` is the
+sum of `u (T ^ k * g) - u (S * (T ^ (k + 1) * g))` over `k < n`. -/
+private theorem telescope_T_pow (f u : SL(2, ℤ) → ℤ)
+    (h : ∀ m, f (T * m) - f m = u m - u (S * (T * m))) (g : SL(2, ℤ)) (n : ℕ) :
+    f (T ^ n * g) - f g = ∑ k ∈ Finset.range n, (u (T ^ k * g) - u (S * (T ^ (k + 1) * g))) := by
+  simpa only [pow_zero, one_mul, pow_succ' T, mul_assoc T, h] using
+    (Finset.sum_range_sub (fun k : ℕ => f (T ^ k * g)) n).symm
 
 private theorem Qa_T_pow_mul_sub (g : SL(2, ℤ)) (n : ℕ) :
     P.Qa (T ^ n * g) - P.Qa g =
-      ∑ k ∈ Finset.range n, (cc F a b (T ^ k * g) - cc F a b (S * (T ^ (k + 1) * g))) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ← ih]
-    have step := Qa_T_mul_sub P (T ^ n * g)
-    rw [← mul_assoc, ← pow_succ'] at step
-    linarith
+      ∑ k ∈ Finset.range n, (cc F a b (T ^ k * g) - cc F a b (S * (T ^ (k + 1) * g))) :=
+  telescope_T_pow P.Qa (cc F a b) (Qa_T_mul_sub P) g n
 
 private theorem a_T_pow_mul_sub (ha : ∀ g, a (S * g) = a g) (hb : ∀ g, b (S * T * g) = b g)
     (g : SL(2, ℤ)) (n : ℕ) :
     a (T ^ n * g) - a g =
       ∑ k ∈ Finset.range n, ((b (T ^ k * g) - a (T ^ k * g)) -
-        (b (S * (T ^ (k + 1) * g)) - a (S * (T ^ (k + 1) * g)))) := by
-  have step1 : ∀ m, a (T * m) - a m = (b m - a m) - (b (S * (T * m)) - a (S * (T * m))) := by
-    intro m
-    have hT : a (T * m) = a (S * T * m) := by
-      conv_lhs => rw [T_mul_eq, neg_invariant_of_S a ha, ha]
-    rw [hT, ← mul_assoc S T m, hb]
-    ring
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ← ih]
-    have step := step1 (T ^ n * g)
-    rw [← mul_assoc, ← pow_succ'] at step
-    linarith
+        (b (S * (T ^ (k + 1) * g)) - a (S * (T ^ (k + 1) * g)))) :=
+  telescope_T_pow a (fun m => b m - a m) (T_mul_sub_of_S_inv ha hb) g n
 
 end Main
 

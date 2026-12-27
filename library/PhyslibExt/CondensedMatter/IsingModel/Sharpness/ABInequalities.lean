@@ -101,7 +101,7 @@ lemma ab_hu_of_russo_bk {ι : Type*} (s : Finset ι)
     (hrusso : dMdβ = ∑ e ∈ s, piv e)
     (hbk : ∀ e ∈ s, piv e ≤ Jcoef e * M * infl e)
     (hinfl_eq : ∑ e ∈ s, infl e = dMdh)
-    (hJle : ∀ e ∈ s, Jcoef e ≤ J) (_hJ0 : 0 ≤ J) :
+    (hJle : ∀ e ∈ s, Jcoef e ≤ J) :
     dMdβ ≤ J * (M * dMdh) := by
   rw [hrusso]
   calc ∑ e ∈ s, piv e
@@ -126,7 +126,7 @@ lemma ab_eq6_of_russo_meanfield (β dMdβ M pivsum : ℝ) (hβ : 0 < β)
     field_simp
   linarith [hmul, hsimp.symm.le, hsimp.le]
 
-lemma aizenmanBarskyInequality_of_russo_bk (M : ℝ → ℝ → ℝ) (J : ℝ) (hJ0 : 0 ≤ J)
+lemma aizenmanBarskyInequality_of_russo_bk (M : ℝ → ℝ → ℝ) (J : ℝ)
     (hbuild : ∀ β h, ∃ (ι : Type) (s : Finset ι) (Jcoef infl piv : ι → ℝ),
       (0 ≤ M β h) ∧ (∀ e ∈ s, 0 ≤ Jcoef e) ∧ (∀ e ∈ s, 0 ≤ infl e) ∧
       (deriv (fun β => M β h) β = ∑ e ∈ s, piv e) ∧
@@ -139,7 +139,7 @@ lemma aizenmanBarskyInequality_of_russo_bk (M : ℝ → ℝ → ℝ) (J : ℝ) (
   obtain ⟨ι, s, Jcoef, infl, piv, hMnn, _, hinflnn, hrusso, hbk, _,
     hinfl_eq, hJle, _⟩ := hbuild β h
   exact ab_hu_of_russo_bk s _ _ (M β h) J Jcoef infl piv hMnn hinflnn hrusso
-    hbk hinfl_eq hJle hJ0
+    hbk hinfl_eq hJle
 
 lemma eq6_of_russo_meanfield (M : ℝ → ℝ → ℝ) (βc : ℝ) (hβc : 0 < βc)
     (hbuild : ∀ h ∈ Ici (0 : ℝ), ∃ pivsum : ℝ,
@@ -150,7 +150,7 @@ lemma eq6_of_russo_meanfield (M : ℝ → ℝ → ℝ) (βc : ℝ) (hβc : 0 < �
   obtain ⟨pivsum, hrusso, hlb⟩ := hbuild h hh
   exact ab_eq6_of_russo_meanfield βc _ (M βc h) pivsum hβc hrusso hlb
 
-lemma ab_inequalities_discharged (M : ℝ → ℝ → ℝ) (J βc : ℝ) (hJ0 : 0 ≤ J)
+lemma ab_inequalities_discharged (M : ℝ → ℝ → ℝ) (J βc : ℝ)
     (hβc : 0 < βc)
     (hhu : ∀ β h, ∃ (ι : Type) (s : Finset ι) (Jcoef infl piv : ι → ℝ),
       (0 ≤ M β h) ∧ (∀ e ∈ s, 0 ≤ Jcoef e) ∧ (∀ e ∈ s, 0 ≤ infl e) ∧
@@ -164,7 +164,7 @@ lemma ab_inequalities_discharged (M : ℝ → ℝ → ℝ) (J βc : ℝ) (hJ0 : 
       ((1 / βc) * (1 - M βc h) ≤ pivsum)) :
     AizenmanBarskyInequality M J ∧
       (∀ h ∈ Ici (0 : ℝ), 1 - M βc h ≤ βc * deriv (fun β => M β h) βc) :=
-  ⟨aizenmanBarskyInequality_of_russo_bk M J hJ0 hhu, eq6_of_russo_meanfield M βc hβc h6⟩
+  ⟨aizenmanBarskyInequality_of_russo_bk M J hhu, eq6_of_russo_meanfield M βc hβc h6⟩
 
 end Sharpness
 

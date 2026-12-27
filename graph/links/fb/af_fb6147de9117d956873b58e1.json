@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/being-a-prefix-grammar.md"}], "id": "af_fb6147de9117d956873b58e1", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_isPrefixGrammar"}}]}

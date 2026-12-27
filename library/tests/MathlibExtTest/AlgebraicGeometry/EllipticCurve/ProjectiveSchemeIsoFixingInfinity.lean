@@ -23,9 +23,7 @@ namespace ProjectiveSchemeIsoFixingInfinityTest
 #check @WeierstrassCurve.range_affineChart_comp_subset
 #check @WeierstrassCurve.zeroSection_comp_inv
 #check @WeierstrassCurve.affineChartRestrict
-#check @WeierstrassCurve.affineChartRestrict_comp
 #check @WeierstrassCurve.affineChartRingEquiv
-#check @WeierstrassCurve.specMap_affineChartRingEquiv
 #check @WeierstrassCurve.affineChartRingEquiv_algebraMap
 #check @WeierstrassCurve.affineChartAlgEquiv
 #check @WeierstrassCurve.affineChart_comp_eq

@@ -14,8 +14,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # UNIFORM SPARSEST CUT: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.UniformSparsestCutWanted`
-use, moved here so that their proofs can import them.
+The definitions that the statements of `CSLibExt.Complexity.NPComplete.UniformSparsestCutMemNP`
+and `CSLibExt.Complexity.NPComplete.UniformSparsestCutSatDecPolyManyOneRedUniformSparsestCut` use.
 
 INSTANCE: a graph `G = (V, E)` and a positive rational `r`. QUESTION: is there a set `S ⊆ V`
 with `0 < |S| < |V|` whose sparsity `|E(S, V - S)| / (|S| · |V - S|)` is at most `r`, where

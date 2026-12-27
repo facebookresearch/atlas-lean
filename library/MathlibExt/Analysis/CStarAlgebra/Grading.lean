@@ -318,11 +318,6 @@ theorem mem_part_iff_generator (γ : CStarGrading A) (n : ZMod 2) (a : A) :
   · simpa [IsHomogeneousOf] using γ.mem_evenPart_iff_generator a
   · rw [part_one, mem_oddPart_iff_generator, degreeSign_one, neg_one_smul]
 
-theorem isHomogeneousOf_iff_generator (γ : CStarGrading A)
-    (n : ZMod 2) (a : A) :
-    γ.IsHomogeneousOf n a ↔ γ.generatorAut a = degreeSign n • a :=
-  γ.mem_part_iff_generator n a
-
 theorem isClosed_evenPart (γ : CStarGrading A) :
     IsClosed (γ.evenPart : Set A) :=
   PointNormCStarAction.isClosed_fixedPointSubalgebra γ

@@ -29,8 +29,9 @@ binary words whose rational syndrome vanishes modulo `g`, and its binary parity-
 
 The code is the kernel of the `𝔽₂`-linear syndrome map. Because `g` does not vanish on the
 support, `X - α` is invertible modulo `g` for each support element `α`, with inverse
-`-(g /ₘ (X - α)) / g(α)`; since `g` is monic, the quotient `g /ₘ (X - α)` has degree `deg g - 1`
-and leading coefficient `1`. For `l < deg g`, the coefficient of degree `deg g - 1` of the
+`-(g /ₘ (X - α)) / g(α)`; when `t = deg g > 0` and `g` is monic, the quotient `g /ₘ (X - α)` has
+degree `t - 1` and leading coefficient `1` (for `t = 0`, `g = 1` and the quotient is `0`). For
+`l < t`, the coefficient of degree `deg g - 1` of the
 remainder of `X ^ l` times the syndrome is therefore the negative of the parity check
 `∑ cᵢ αᵢ ^ l / g(αᵢ)`. These coefficients vanish together only on the zero remainder, which gives
 the converse.
@@ -222,9 +223,12 @@ private theorem mem_ofParityCheck_iff [Algebra (ZMod 2) K] {m n t : ℕ}
 
 end BinaryGoppaCode
 
-/-- **Binary Goppa codes as parity-check kernels.** Let `m ≥ 1`, `t ≥ 1`, and `1 ≤ n ≤ 2^m`. Let `K`
-be a finite field with `2^m` elements, equipped with its `𝔽₂`-algebra structure, let `L : Fin n → K`
-be injective, and let `g : K[X]` be monic of degree `t` with `g.eval (L i) ≠ 0` for every `i`.
+/-- **Binary Goppa codes as parity-check kernels.** Let `m, t, n : ℕ`, let `K` be a finite field
+with `2^m` elements (which forces `m ≥ 1` since a field has at least two elements) equipped with its
+`𝔽₂`-algebra structure, let `L : Fin n → K` be any tuple of elements, and let `g : K[X]` be monic of
+degree `t` with `g.eval (L i) ≠ 0` for every `i` (the classical setting takes `t ≥ 1`,
+`1 ≤ n ≤ 2^m`, and injective `L`; the parity-check kernel and dimension bound hold without those
+restrictions).
 The binary Goppa code `Γ(L, g)` is the `𝔽₂`-linear subspace
 `{c : Fin n → 𝔽₂ | ∑ i, c i / (X - L i) = 0 mod g}`.
 Here `𝔽₂ = ZMod 2`, coefficients are mapped by the canonical algebra map, reduction modulo
@@ -244,9 +248,8 @@ North-Holland, 1977, Chapter 12, Section 3.
 Source: R. Overbeck and N. Sendrier, "Code-based cryptography", in *Post-Quantum Cryptography*,
 Springer, 2009, Chapter 4, Section 2, DOI [10.1007/978-3-540-88702-7_4](https://doi.org/10.1007/978-3-540-88702-7_4). -/
 noncomputable def binaryGoppaCode (m t n : ℕ) (K : Type*) [Field K] [Fintype K]
-    [Algebra (ZMod 2) K] (hm : 1 ≤ m) (ht : 1 ≤ t) (hn : 1 ≤ n)
-    (hnm : n ≤ 2 ^ m) (hcard : Fintype.card K = 2 ^ m)
-    (L : Fin n → K) (hL : Function.Injective L) (g : K[X])
+    [Algebra (ZMod 2) K] (hcard : Fintype.card K = 2 ^ m)
+    (L : Fin n → K) (g : K[X])
     (hmonic : g.Monic) (hdegree : g.natDegree = t) (hroot : ∀ i, g.eval (L i) ≠ 0) :
     {code : LinearCode (ZMod 2) (Fin n) //
       IsBinaryGoppaCode L g code ∧
@@ -255,12 +258,6 @@ noncomputable def binaryGoppaCode (m t n : ℕ) (K : Type*) [Field K] [Fintype K
           (fun (p : Fin t × Fin m) (i : Fin n) =>
             b.repr ((L i) ^ (p.1 : ℕ) * (g.eval (L i))⁻¹) p.2)) ∧
       n - m * t ≤ Module.finrank (ZMod 2) code} :=
-  -- The wanted statement fixes these binders; the construction does not need them.
-  have _ := hm
-  have _ := ht
-  have _ := hn
-  have _ := hnm
-  have _ := hL
   ⟨LinearMap.ker (Fintype.linearCombination (ZMod 2)
       fun i => Ring.inverse (AdjoinRoot.mk g (X - C (L i)))), by
     subst hdegree

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cell-and-tissue-dynamics/has-deriv-at-entry-flux.md"}], "id": "af_f1b2c8c140e82497c656e3ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.DistributedDelayStemCell.hasDerivAt_entryFlux"}}]}

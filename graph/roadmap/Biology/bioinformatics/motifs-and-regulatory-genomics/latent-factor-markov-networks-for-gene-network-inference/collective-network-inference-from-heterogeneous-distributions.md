@@ -25,6 +25,7 @@ with $\hat\theta_{st;P_x} = u_s^{\top} W_x^{\top} W_x u_t$ and $\hat\theta_{st;P
 ## Depends on
 
 - [Latent-factor Poisson neighbourhood regression](latent-factor-poisson-markov-network.md)
+- [Joint law of the latent-factor Poisson model](../latent-factor-markov-networks-for-gene-networks/latent-poisson-joint.md)
 
 ## Expansion
 

@@ -46,7 +46,7 @@ projection on $X$ if and only if every product-measurable real function bounded 
 vertical section has a measurable section supremum on $X$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.3, p. 97, hint p. 433. -/
+Exercise 11.3, p. 97, hint p. 433 (not read; unverified). -/
 theorem measurable_projections_iff_measurable_section_suprema {X Y : Type*}
     [MeasurableSpace X] [MeasurableSpace Y] [Nonempty Y] :
     (∀ s : Set (X × Y), MeasurableSet s → MeasurableSet (Prod.fst '' s)) ↔
@@ -77,7 +77,7 @@ $S$ of $X$, there is a product-measurable function on the mixed product, with va
 and one, whose supremum in its second argument is the indicator of $S$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.3, p. 97, hint p. 433. -/
+Exercise 11.3, p. 97, hint p. 433 (not read; unverified). -/
 theorem exists_diagonal_indicator_section_supremum {X : Type*} [m : MeasurableSpace X]
     [MeasurableEq X] (s : Set X) :
     ∃ F : X × X → ℝ, @Measurable _ _ (m.prod ⊤) _ F ∧ (∀ z, F z = 0 ∨ F z = 1) ∧
@@ -113,7 +113,7 @@ but whose supremum in the second coordinate is not Borel measurable. Every secti
 by one, so none of the suprema is infinite.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.3, p. 97, hint p. 433. -/
+Exercise 11.3, p. 97, hint p. 433 (not read; unverified). -/
 theorem exists_bounded_measurable_nonmeasurable_section_supremum :
     ∃ F : ℝ × ℝ → ℝ, @Measurable _ _ ((borel ℝ).prod ⊤) _ F ∧ (∀ z, F z = 0 ∨ F z = 1) ∧
       ¬Measurable (fun x ↦ ⨆ y, F (x, y)) := by

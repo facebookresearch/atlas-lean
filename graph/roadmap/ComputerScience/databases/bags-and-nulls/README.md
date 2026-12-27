@@ -2,7 +2,7 @@
 
 - [Bag relations and bag relational algebra](bag-relations-and-bag-relational-algebra.md)
 - [A three-valued evaluation with certainty guarantees for first-order queries](a-three-valued-evaluation-with-certainty-guarantees-for-firs.md)
-- [Which RA identities survive bag semantics](which-ra-identities-survive-bag-semantics.md)
+- [Bag relational algebra identities](bag-relational-algebra-identities/README.md)
 - [Incomplete databases, possible worlds and certain answers](incomplete-databases-possible-worlds-and-certain-answers.md)
 - [Open-world semantics and certain answers with nulls](open-world-semantics-and-certain-answers-with-nulls.md)
 - [Complexity of certain answers to first-order queries](complexity-of-certain-answers-to-first-order-queries.md)
@@ -14,7 +14,7 @@
 - [Codd tables are a weak representation system exactly up to selection and projection](codd-tables-weak-representation-system-for-selection-projection.md)
 - [Possible-answer membership over Codd tables is NP-complete](possible-answer-membership-over-codd-tables-is-np-complete.md)
 - [Repairs and consistent query answering under primary keys](repairs-and-consistent-query-answering-under-primary-keys.md)
-- [Grouping and aggregation semantics](grouping-and-aggregation-semantics.md)
+- [Grouping and aggregation](grouping-and-aggregation/README.md)
 - [Naive evaluation computes certain answers for UCQs](naive-evaluation-computes-certain-answers-for-ucqs.md)
 - [SQL nulls and three-valued logic](sql-nulls-and-three-valued-logic.md)
 - [Duplicate elimination commutes with positive relational algebra](duplicate-elimination-commutes-with-positive-relational-algebra.md)

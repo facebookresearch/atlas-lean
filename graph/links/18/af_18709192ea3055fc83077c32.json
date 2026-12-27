@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-distances-consensus-and-supertrees/split-parsimony.md"}], "id": "af_18709192ea3055fc83077c32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Phylogenetics.ParsimonySplits.splitParsimony"}}]}

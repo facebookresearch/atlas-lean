@@ -209,6 +209,17 @@ theorem IsCenteredNoise.condLExp_abs_lt_top {m : MeasurableSpace Ω} {w B : Ω �
   exact lt_of_le_of_lt h
     (ENNReal.add_lt_top.mpr ⟨ENNReal.ofReal_lt_top, ENNReal.ofReal_lt_top⟩)
 
+/-- **Vanishing set integral.** For an integrable real function `f` and any set `s`, the integral
+of `f` over `s` vanishes iff the lower integrals over `s` of its positive part `ofReal f` and of
+its negative part `ofReal (-f)` are equal. -/
+private theorem setIntegral_eq_zero_iff_setLIntegral_eq {f : Ω → ℝ} (hf : Integrable f μ)
+    (s : Set Ω) :
+    ∫ x in s, f x ∂μ = 0 ↔
+      ∫⁻ x in s, ENNReal.ofReal (f x) ∂μ = ∫⁻ x in s, ENNReal.ofReal (-f x) ∂μ := by
+  rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hf.integrableOn, sub_eq_zero]
+  exact ENNReal.toReal_eq_toReal_iff' hf.integrableOn.lintegral_lt_top.ne
+    hf.integrableOn.neg.lintegral_lt_top.ne
+
 /-- **Localized moment bridge.** Let `μ` be a finite measure and `m ≤ m0` a sub-σ-algebra, let
 `w` be measurable and satisfy the contract, and let `A` be an `m`-measurable event on which
 `B ≤ k`, for a constant `k ≥ 0`. Then the localized noise `A.indicator w` is square integrable,
@@ -272,62 +283,29 @@ theorem IsCenteredNoise.localize [IsFiniteMeasure μ] {m : MeasurableSpace Ω} (
           simp only [Pi.zero_apply, setIntegral_const, smul_zero]
         rw [hzero]
         symm
-        have hs0 : MeasurableSet[m0] s := hm _ hs
-        have ht : MeasurableSet[m] (s ∩ A) := hs.inter hA
-        have hu : Integrable (s.indicator (A.indicator w)) μ := hg_int.indicator hs0
-        have huint := integral_eq_lintegral_pos_part_sub_lintegral_neg_part hu
-        have hL1 : (fun x => ENNReal.ofReal (s.indicator (A.indicator w) x))
-            = (s ∩ A).indicator (fun x => ENNReal.ofReal (w x)) := by
-          ext x
-          by_cases hxs : x ∈ s <;> by_cases hxA : x ∈ A
-          · rw [Set.indicator_of_mem hxs, Set.indicator_of_mem hxA,
-              Set.indicator_of_mem ((⟨hxs, hxA⟩ : x ∈ s ∩ A))]
-          · rw [Set.indicator_of_mem hxs, Set.indicator_of_notMem hxA,
-              Set.indicator_of_notMem (fun h : x ∈ s ∩ A => hxA h.2)]
-            exact ENNReal.ofReal_zero
-          · rw [Set.indicator_of_notMem hxs,
-              Set.indicator_of_notMem (fun h : x ∈ s ∩ A => hxs h.1)]
-            exact ENNReal.ofReal_zero
-          · rw [Set.indicator_of_notMem hxs,
-              Set.indicator_of_notMem (fun h : x ∈ s ∩ A => hxs h.1)]
-            exact ENNReal.ofReal_zero
-        have hL2 : (fun x => ENNReal.ofReal (-s.indicator (A.indicator w) x))
-            = (s ∩ A).indicator (fun x => ENNReal.ofReal (-w x)) := by
-          ext x
-          by_cases hxs : x ∈ s <;> by_cases hxA : x ∈ A
-          · rw [Set.indicator_of_mem hxs, Set.indicator_of_mem hxA,
-              Set.indicator_of_mem ((⟨hxs, hxA⟩ : x ∈ s ∩ A))]
-          · rw [Set.indicator_of_mem hxs, Set.indicator_of_notMem hxA,
-              Set.indicator_of_notMem (fun h : x ∈ s ∩ A => hxA h.2)]
-            rw [neg_zero, ENNReal.ofReal_zero]
-          · rw [Set.indicator_of_notMem hxs,
-              Set.indicator_of_notMem (fun h : x ∈ s ∩ A => hxs h.1)]
-            rw [neg_zero, ENNReal.ofReal_zero]
-          · rw [Set.indicator_of_notMem hxs,
-              Set.indicator_of_notMem (fun h : x ∈ s ∩ A => hxs h.1)]
-            rw [neg_zero, ENNReal.ofReal_zero]
-        have hAeq : ∫⁻ x, ENNReal.ofReal (s.indicator (A.indicator w) x) ∂μ
-            = ∫⁻ x in s ∩ A, ENNReal.ofReal (w x) ∂μ := by
-          rw [hL1, lintegral_indicator (hm _ ht)]
-        have hBeq : ∫⁻ x, ENNReal.ofReal (-s.indicator (A.indicator w) x) ∂μ
-            = ∫⁻ x in s ∩ A, ENNReal.ofReal (-w x) ∂μ := by
-          rw [hL2, lintegral_indicator (hm _ ht)]
-        have hAB : ∫⁻ x in s ∩ A, ENNReal.ofReal (w x) ∂μ
-            = ∫⁻ x in s ∩ A, ENNReal.ofReal (-w x) ∂μ := by
-          have e1 : ∫⁻ x in s ∩ A, ENNReal.ofReal (w x) ∂μ
-              = ∫⁻ x in s ∩ A, μ⁻[fun ω => ENNReal.ofReal (w ω) | m] x ∂μ :=
+        have ht : MeasurableSet[m] (A ∩ s) := hA.inter hs
+        have hind : ∀ g : ℝ → ℝ≥0∞, g 0 = 0 →
+            ∫⁻ x in s, g (A.indicator w x) ∂μ = ∫⁻ x in A ∩ s, g (w x) ∂μ := fun g hg => by
+          rw [← setLIntegral_indicator hA0, ← Function.comp_def g w,
+            Set.indicator_comp_of_zero hg]
+          rfl
+        have hAB : ∫⁻ x in A ∩ s, ENNReal.ofReal (w x) ∂μ
+            = ∫⁻ x in A ∩ s, ENNReal.ofReal (-w x) ∂μ := by
+          have e1 : ∫⁻ x in A ∩ s, ENNReal.ofReal (w x) ∂μ
+              = ∫⁻ x in A ∩ s, μ⁻[fun ω => ENNReal.ofReal (w ω) | m] x ∂μ :=
             (setLIntegral_condLExp hm μ _ ht).symm
-          have e2 : ∫⁻ x in s ∩ A, μ⁻[fun ω => ENNReal.ofReal (w ω) | m] x ∂μ
-              = ∫⁻ x in s ∩ A, μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] x ∂μ := by
+          have e2 : ∫⁻ x in A ∩ s, μ⁻[fun ω => ENNReal.ofReal (w ω) | m] x ∂μ
+              = ∫⁻ x in A ∩ s, μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] x ∂μ := by
             apply setLIntegral_congr_fun_ae (hm _ ht)
             filter_upwards [hw.condLExp_pos_eq_neg] with x h _ using h
-          have e3 : ∫⁻ x in s ∩ A, μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] x ∂μ
-              = ∫⁻ x in s ∩ A, ENNReal.ofReal (-w x) ∂μ :=
+          have e3 : ∫⁻ x in A ∩ s, μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] x ∂μ
+              = ∫⁻ x in A ∩ s, ENNReal.ofReal (-w x) ∂μ :=
             setLIntegral_condLExp hm μ _ ht
           exact e1.trans (e2.trans e3)
-        have hss : ∫ x in s, A.indicator w x ∂μ = ∫ x, s.indicator (A.indicator w) x ∂μ :=
-          (integral_indicator hs0).symm
-        rw [hss, huint, hAeq, hBeq, hAB, sub_self]
+        rw [setIntegral_eq_zero_iff_setLIntegral_eq hg_int,
+          hind (fun y => ENNReal.ofReal y) ENNReal.ofReal_zero,
+          hind (fun y => ENNReal.ofReal (-y)) (by rw [neg_zero, ENNReal.ofReal_zero])]
+        exact hAB
       · exact aestronglyMeasurable_zero
     exact h0.symm
   have hcondle : μ[fun ω => A.indicator w ω ^ 2 | m] ≤ᵐ[μ] fun _ => k := by
@@ -357,7 +335,6 @@ theorem IsCenteredNoise.of_memLp [IsFiniteMeasure μ] {m : MeasurableSpace Ω}
     IsCenteredNoise m μ w B := by
   have hw_int : Integrable w μ := hw2.integrable one_le_two
   have hsq_int : Integrable (fun ω => w ω ^ 2) μ := hw2.integrable_sq
-  have hwfin : ∫⁻ x, ‖w x‖ₑ ∂μ < ∞ := hw_int.2
   refine ⟨?_, ?_⟩
   · have hnonneg : 0 ≤ᵐ[μ] (fun ω => w ω ^ 2) := by
       filter_upwards with ω
@@ -378,8 +355,6 @@ theorem IsCenteredNoise.of_memLp [IsFiniteMeasure μ] {m : MeasurableSpace Ω}
             = ∫⁻ ω in s, ENNReal.ofReal (w ω) ∂μ := by
         intro s hs
         rw [setLIntegral_condLExp hm μ _ hs]
-        have hs0 : MeasurableSet[m0] s := hm _ hs
-        have hv : Integrable (s.indicator w) μ := hw_int.indicator hs0
         have hset0 : ∫ x in s, w x ∂μ = 0 := by
           have h1 : ∫ x in s, w x ∂μ = ∫ x in s, μ[w | m] x ∂μ :=
             (setIntegral_condExp hm hw_int hs).symm
@@ -388,49 +363,7 @@ theorem IsCenteredNoise.of_memLp [IsFiniteMeasure μ] {m : MeasurableSpace Ω}
             filter_upwards [hmean] with x hx _ using hx
           rw [h1, h2]
           simp only [Pi.zero_apply, setIntegral_const, smul_zero]
-        have hC1 : (fun x => ENNReal.ofReal (s.indicator w x))
-            = s.indicator (fun x => ENNReal.ofReal (w x)) := by
-          ext x
-          by_cases hxs : x ∈ s
-          · rw [Set.indicator_of_mem hxs, Set.indicator_of_mem hxs]
-          · rw [Set.indicator_of_notMem hxs, Set.indicator_of_notMem hxs]
-            exact ENNReal.ofReal_zero
-        have hC2 : (fun x => ENNReal.ofReal (-s.indicator w x))
-            = s.indicator (fun x => ENNReal.ofReal (-w x)) := by
-          ext x
-          by_cases hxs : x ∈ s
-          · rw [Set.indicator_of_mem hxs, Set.indicator_of_mem hxs]
-          · rw [Set.indicator_of_notMem hxs, Set.indicator_of_notMem hxs]
-            rw [neg_zero, ENNReal.ofReal_zero]
-        have hL1eq : ∫⁻ x, ENNReal.ofReal (s.indicator w x) ∂μ
-            = ∫⁻ x in s, ENNReal.ofReal (w x) ∂μ := by
-          rw [hC1, lintegral_indicator (hm _ hs)]
-        have hL2eq : ∫⁻ x, ENNReal.ofReal (-s.indicator w x) ∂μ
-            = ∫⁻ x in s, ENNReal.ofReal (-w x) ∂μ := by
-          rw [hC2, lintegral_indicator (hm _ hs)]
-        have hv_eq : ∫ x in s, w x ∂μ = ∫ x, s.indicator w x ∂μ :=
-          (integral_indicator hs0).symm
-        rw [hv_eq, integral_eq_lintegral_pos_part_sub_lintegral_neg_part hv, hL1eq, hL2eq] at hset0
-        have hAf : ∫⁻ x in s, ENNReal.ofReal (w x) ∂μ ≠ ∞ := by
-          have h1 : ∫⁻ x in s, ENNReal.ofReal (w x) ∂μ ≤ ∫⁻ x, ‖w x‖ₑ ∂μ :=
-            (setLIntegral_le_lintegral _ _).trans (lintegral_mono_ae (by
-              filter_upwards with x
-              calc ENNReal.ofReal (w x) ≤ ENNReal.ofReal |w x| :=
-                      ENNReal.ofReal_le_ofReal (le_abs_self _)
-                _ = ‖w x‖ₑ := (Real.eNorm_eq_ofReal_abs _).symm))
-          exact ne_of_lt (lt_of_le_of_lt h1 hwfin)
-        have hBf : ∫⁻ x in s, ENNReal.ofReal (-w x) ∂μ ≠ ∞ := by
-          have h1 : ∫⁻ x in s, ENNReal.ofReal (-w x) ∂μ ≤ ∫⁻ x, ‖w x‖ₑ ∂μ :=
-            (setLIntegral_le_lintegral _ _).trans (lintegral_mono_ae (by
-              filter_upwards with x
-              calc ENNReal.ofReal (-w x) ≤ ENNReal.ofReal |w x| :=
-                      ENNReal.ofReal_le_ofReal (neg_le_abs _)
-                _ = ‖w x‖ₑ := (Real.eNorm_eq_ofReal_abs _).symm))
-          exact ne_of_lt (lt_of_le_of_lt h1 hwfin)
-        have htoReal : (∫⁻ x in s, ENNReal.ofReal (w x) ∂μ).toReal
-            = (∫⁻ x in s, ENNReal.ofReal (-w x) ∂μ).toReal :=
-          sub_eq_zero.mp hset0
-        exact ((ENNReal.toReal_eq_toReal_iff' hAf hBf).mp htoReal).symm
+        exact ((setIntegral_eq_zero_iff_setLIntegral_eq hw_int s).mp hset0).symm
       have heq : μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] =ᵐ[μ]
           μ⁻[fun ω => ENNReal.ofReal (w ω) | m] :=
         ae_eq_condLExp hm μ _ hY hXY
@@ -438,6 +371,20 @@ theorem IsCenteredNoise.of_memLp [IsFiniteMeasure μ] {m : MeasurableSpace Ω}
     · have e1 : μ⁻[fun ω => ENNReal.ofReal (w ω) | m] = 0 := condLExp_of_not_le hm
       have e2 : μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] = 0 := condLExp_of_not_le hm
       rw [e1, e2]
+
+/-- **Pulling a nonnegative factor out of `μ⁻[ofReal · | m]`.** If `c` is `m`-measurable and
+almost everywhere nonnegative and `x` is measurable for the ambient σ-algebra `m0`, then
+`μ⁻[ofReal (c * x) | m] = ofReal c * μ⁻[ofReal x | m]` almost everywhere. -/
+private theorem condLExp_ofReal_mul_left {m : MeasurableSpace Ω} {c x : Ω → ℝ}
+    (hc : Measurable[m] c) (hx : Measurable[m0] x) (hnn : ∀ᵐ ω ∂μ, 0 ≤ c ω) :
+    μ⁻[fun ω => ENNReal.ofReal (c ω * x ω) | m] =ᵐ[μ]
+      fun ω => ENNReal.ofReal (c ω) * μ⁻[fun ω => ENNReal.ofReal (x ω) | m] ω := by
+  have hcongr : (fun ω => ENNReal.ofReal (c ω * x ω)) =ᵐ[μ]
+      (fun ω => ENNReal.ofReal (c ω)) * (fun ω => ENNReal.ofReal (x ω)) := by
+    filter_upwards [hnn] with ω hω
+    exact ENNReal.ofReal_mul hω
+  exact (condLExp_congr_ae hcongr).trans (condLExp_mul_of_measurable_left
+    (ENNReal.measurable_ofReal.comp hc) (ENNReal.measurable_ofReal.comp hx).aemeasurable)
 
 /-- **Predictable positive-scaling bridge.** If `w` is measurable and satisfies the contract with
 envelope `B`, and `G` is `m`-measurable with `G ≥ G₀` almost surely for a constant `G₀ > 0`, then
@@ -448,9 +395,6 @@ theorem IsCenteredNoise.div {m : MeasurableSpace Ω}
     {w B G : Ω → ℝ} {G₀ : ℝ} (hwm : Measurable[m0] w) (hGm : StronglyMeasurable[m] G)
     (hG₀ : 0 < G₀) (hG : ∀ᵐ ω ∂μ, G₀ ≤ G ω) (hw : IsCenteredNoise m μ w B) :
     IsCenteredNoise m μ (fun ω => w ω / G ω) (fun ω => B ω / G ω ^ 2) := by
-  have hGne : ∀ᵐ ω ∂μ, G ω ≠ 0 := by
-    filter_upwards [hG] with ω h
-    exact ne_of_gt (lt_of_lt_of_le hG₀ h)
   have hGnn : ∀ᵐ ω ∂μ, 0 ≤ 1 / G ω := by
     filter_upwards [hG] with ω h
     exact one_div_nonneg.mpr (le_trans hG₀.le h)
@@ -458,36 +402,19 @@ theorem IsCenteredNoise.div {m : MeasurableSpace Ω}
   have hInv : Measurable[m] (fun ω => 1 / G ω) := measurable_const.div hGmeas
   have hInv2 : Measurable[m] (fun ω => 1 / G ω ^ 2) :=
     measurable_const.div (hGmeas.pow_const 2)
-  have hInvE : Measurable[m] (fun ω => ENNReal.ofReal (1 / G ω)) :=
-    ENNReal.measurable_ofReal.comp hInv
-  have hInv2E : Measurable[m] (fun ω => ENNReal.ofReal (1 / G ω ^ 2)) :=
-    ENNReal.measurable_ofReal.comp hInv2
-  have hXsq : AEMeasurable[m0] (fun ω => ENNReal.ofReal (w ω ^ 2)) μ :=
-    (ENNReal.measurable_ofReal.comp (hwm.pow_const 2)).aemeasurable
-  have hXpos : AEMeasurable[m0] (fun ω => ENNReal.ofReal (w ω)) μ :=
-    (ENNReal.measurable_ofReal.comp hwm).aemeasurable
-  have hXneg : AEMeasurable[m0] (fun ω => ENNReal.ofReal (-w ω)) μ :=
-    (ENNReal.measurable_ofReal.comp hwm.neg).aemeasurable
   refine ⟨?_, ?_⟩
   · show μ⁻[fun ω => ENNReal.ofReal ((w ω / G ω) ^ 2) | m] ≤ᵐ[μ]
         fun ω => ENNReal.ofReal (B ω / G ω ^ 2)
     have hG2nn : ∀ᵐ ω ∂μ, 0 ≤ 1 / G ω ^ 2 := by
       filter_upwards with ω
       exact one_div_nonneg.mpr (sq_nonneg _)
-    have hcongr1 : (fun ω => ENNReal.ofReal ((w ω / G ω) ^ 2)) =ᵐ[μ]
-        ((fun ω => ENNReal.ofReal (1 / G ω ^ 2)) * (fun ω => ENNReal.ofReal (w ω ^ 2))) := by
-      filter_upwards [hGne, hG2nn] with ω hne hnn
-      have halb : (w ω / G ω) ^ 2 = (1 / G ω ^ 2) * w ω ^ 2 := by
-        rw [div_pow, div_eq_mul_one_div, mul_comm]
-      rw [halb, ENNReal.ofReal_mul hnn, Pi.mul_apply]
-    have hpull1 :
-        μ⁻[(fun ω => ENNReal.ofReal (1 / G ω ^ 2)) * (fun ω => ENNReal.ofReal (w ω ^ 2)) | m]
-        =ᵐ[μ] (fun ω => ENNReal.ofReal (1 / G ω ^ 2)) * μ⁻[fun ω => ENNReal.ofReal (w ω ^ 2) | m] :=
-      condLExp_mul_of_measurable_left hInv2E hXsq
     have heq1 : μ⁻[fun ω => ENNReal.ofReal ((w ω / G ω) ^ 2) | m] =ᵐ[μ]
-        (fun ω => ENNReal.ofReal (1 / G ω ^ 2)) * μ⁻[fun ω => ENNReal.ofReal (w ω ^ 2) | m] :=
-      (condLExp_congr_ae hcongr1).trans hpull1
-    filter_upwards [heq1, hw.condLExp_sq_le, hGne] with ω he hsq hne
+        fun ω => ENNReal.ofReal (1 / G ω ^ 2) * μ⁻[fun ω => ENNReal.ofReal (w ω ^ 2) | m] ω := by
+      have halb : ∀ ω, (w ω / G ω) ^ 2 = (1 / G ω ^ 2) * w ω ^ 2 := fun ω => by
+        rw [div_pow, div_eq_mul_one_div, mul_comm]
+      simp_rw [halb]
+      exact condLExp_ofReal_mul_left hInv2 (hwm.pow_const 2) hG2nn
+    filter_upwards [heq1, hw.condLExp_sq_le] with ω he hsq
     have hG2nn' : (0 : ℝ) ≤ 1 / G ω ^ 2 := one_div_nonneg.mpr (sq_nonneg _)
     calc μ⁻[fun ω => ENNReal.ofReal ((w ω / G ω) ^ 2) | m] ω
         = ENNReal.ofReal (1 / G ω ^ 2) * μ⁻[fun ω => ENNReal.ofReal (w ω ^ 2) | m] ω := he
@@ -509,35 +436,13 @@ theorem IsCenteredNoise.div {m : MeasurableSpace Ω}
             exact zero_le
   · show μ⁻[fun ω => ENNReal.ofReal (w ω / G ω) | m] =ᵐ[μ]
         μ⁻[fun ω => ENNReal.ofReal (-(w ω / G ω)) | m]
-    have hcongrL : (fun ω => ENNReal.ofReal (w ω / G ω)) =ᵐ[μ]
-        ((fun ω => ENNReal.ofReal (1 / G ω)) * (fun ω => ENNReal.ofReal (w ω))) := by
-      filter_upwards [hGnn] with ω hnn
-      have halb : w ω / G ω = (1 / G ω) * w ω := by
-        rw [div_eq_mul_one_div, mul_comm]
-      rw [halb, ENNReal.ofReal_mul hnn, Pi.mul_apply]
-    have hcongrR : (fun ω => ENNReal.ofReal (-(w ω / G ω))) =ᵐ[μ]
-        ((fun ω => ENNReal.ofReal (1 / G ω)) * (fun ω => ENNReal.ofReal (-w ω))) := by
-      filter_upwards [hGnn] with ω hnn
-      have halb : -(w ω / G ω) = (1 / G ω) * (-w ω) := by
-        rw [div_eq_mul_one_div]
-        ring
-      rw [halb, ENNReal.ofReal_mul hnn, Pi.mul_apply]
-    have hpullL : μ⁻[(fun ω => ENNReal.ofReal (1 / G ω)) * (fun ω => ENNReal.ofReal (w ω)) | m]
-        =ᵐ[μ] (fun ω => ENNReal.ofReal (1 / G ω)) * μ⁻[fun ω => ENNReal.ofReal (w ω) | m] :=
-      condLExp_mul_of_measurable_left hInvE hXpos
-    have hpullR : μ⁻[(fun ω => ENNReal.ofReal (1 / G ω)) * (fun ω => ENNReal.ofReal (-w ω)) | m]
-        =ᵐ[μ] (fun ω => ENNReal.ofReal (1 / G ω)) * μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] :=
-      condLExp_mul_of_measurable_left hInvE hXneg
-    calc μ⁻[fun ω => ENNReal.ofReal (w ω / G ω) | m]
-        =ᵐ[μ] (fun ω => ENNReal.ofReal (1 / G ω)) * μ⁻[fun ω => ENNReal.ofReal (w ω) | m] :=
-          (condLExp_congr_ae hcongrL).trans hpullL
-      _ =ᵐ[μ] (fun ω => ENNReal.ofReal (1 / G ω)) * μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] := by
-          filter_upwards [hw.condLExp_pos_eq_neg] with ω h
-          change ENNReal.ofReal (1 / G ω) * μ⁻[fun ω => ENNReal.ofReal (w ω) | m] ω
-            = ENNReal.ofReal (1 / G ω) * μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] ω
-          rw [h]
-      _ =ᵐ[μ] μ⁻[fun ω => ENNReal.ofReal (-(w ω / G ω)) | m] :=
-          ((condLExp_congr_ae hcongrR).trans hpullR).symm
+    have halb : ∀ ω, w ω / G ω = (1 / G ω) * w ω := fun ω => by
+      rw [div_eq_mul_one_div, mul_comm]
+    simp_rw [halb, ← mul_neg]
+    filter_upwards [condLExp_ofReal_mul_left hInv hwm hGnn,
+      condLExp_ofReal_mul_left (x := fun ω => -w ω) hInv hwm.neg hGnn,
+      hw.condLExp_pos_eq_neg] with ω hL hR h
+    rw [hL, hR, h]
 
 variable [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} {α w B W : ℕ → Ω → ℝ} {C : ℝ}
 

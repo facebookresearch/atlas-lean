@@ -460,12 +460,25 @@ private lemma keyCoeff : ∀ (n s : ℕ), Hsum n s = (-1 : ℚ) ^ n * Dsum n s :
       push_cast
       ring
 
-private noncomputable def Fsum (n k : ℕ) : ℚ :=
+/-- **Alternating Stirling sum weighted by powers.** For natural numbers $n$ and $k$, this is the
+rational number $(-1)^n \sum_{r=0}^{n} (-1)^r \, r! \, S(n, r) \, (r+1)^k$, where $S(n, r)$ is the
+Stirling number of the second kind, the number of partitions of an $n$-element set into $r$
+non-empty blocks (with $S(0, 0) = 1$).
+
+Source: derived here. -/
+public noncomputable def Fsum (n k : ℕ) : ℚ :=
   (-1 : ℚ) ^ n * ∑ r ∈ Finset.range (n + 1),
     (-1 : ℚ) ^ r * (Nat.factorial r : ℚ) * (Nat.stirlingSecond n r : ℚ) *
       ((((r + 1) ^ k : ℕ)) : ℚ)
 
-private noncomputable def Tsum (n k : ℕ) : ℚ :=
+/-- **Stirling transform of an auxiliary sum.** For natural numbers $n$ and $k$, this is the
+rational number $\sum_{s=0}^{k} S(k, s) \, D(n, s)$, where
+$D(n, s) = s! \, (s-1)! \, S(n+1, s) + (s!)^2 \, S(n+1, s+1)$, with $(s-1)!$ read as $0! = 1$ when
+$s = 0$, and where $S(a, b)$ is the Stirling number of the second kind, the number of partitions of
+an $a$-element set into $b$ non-empty blocks (with $S(0, 0) = 1$).
+
+Source: derived here. -/
+public noncomputable def Tsum (n k : ℕ) : ℚ :=
   ∑ s ∈ Finset.range (k + 1),
     ((Nat.stirlingSecond k s : ℕ) : ℚ) * Dsum n s
 
@@ -474,7 +487,16 @@ private lemma neg_one_pow_mul_self (n : ℕ) : (-1 : ℚ) ^ n * (-1 : ℚ) ^ n =
   · rw [Even.neg_one_pow h]; norm_num
   · rw [Odd.neg_one_pow h]; norm_num
 
-private lemma F_eq_T (n k : ℕ) : Fsum n k = Tsum n k := by
+/-- **The alternating Stirling sum as a Stirling transform.** For natural numbers $n$ and $k$, write
+$S(a, b)$ for the Stirling number of the second kind, the number of partitions of an $a$-element
+set into $b$ non-empty blocks (with $S(0, 0) = 1$), and let
+$D(n, s) = s! \, (s-1)! \, S(n+1, s) + (s!)^2 \, S(n+1, s+1)$, with $(s-1)!$ read as $0! = 1$ when
+$s = 0$. Then
+
+$$(-1)^n \sum_{r=0}^{n} (-1)^r \, r! \, S(n, r) \, (r+1)^k = \sum_{s=0}^{k} S(k, s) \, D(n, s).$$
+
+Source: derived here. -/
+public lemma F_eq_T (n k : ℕ) : Fsum n k = Tsum n k := by
   have hexpand : ∀ r : ℕ, ((((r + 1) ^ k : ℕ)) : ℚ) =
       ∑ s ∈ Finset.range (k + 1),
         ((Nat.stirlingSecond k s : ℕ) : ℚ) * ((((r + 1).descFactorial s : ℕ)) : ℚ) := by
@@ -522,7 +544,13 @@ private lemma F_eq_T (n k : ℕ) : Fsum n k = Tsum n k := by
   rw [step1, Finset.sum_comm, Finset.mul_sum]
   exact Finset.sum_congr rfl hinner
 
-private noncomputable def Gsum (n k : ℕ) : ℚ :=
+/-- **Symmetric sum of products of Stirling numbers.** For natural numbers $n$ and $k$, this is the
+rational number $\sum_{m=0}^{k} (m!)^2 \, S(n+1, m+1) \, S(k+1, m+1)$, where $S(a, b)$ is the
+Stirling number of the second kind, the number of partitions of an $a$-element set into $b$
+non-empty blocks.
+
+Source: derived here. -/
+@[expose] public noncomputable def Gsum (n k : ℕ) : ℚ :=
   ∑ m ∈ Finset.range (k + 1),
     (((m.factorial : ℕ)) : ℚ) ^ 2 * ((Nat.stirlingSecond (n + 1) (m + 1) : ℕ) : ℚ) *
       ((Nat.stirlingSecond (k + 1) (m + 1) : ℕ) : ℚ)
@@ -565,7 +593,16 @@ private lemma Gshift (n k : ℕ) :
   rw [hs]
   ring
 
-private lemma G_eq_T (n k : ℕ) : Gsum n k = Tsum n k := by
+/-- **The symmetric Stirling sum as a Stirling transform.** For natural numbers $n$ and $k$, write
+$S(a, b)$ for the Stirling number of the second kind, the number of partitions of an $a$-element
+set into $b$ non-empty blocks (with $S(0, 0) = 1$), and let
+$D(n, s) = s! \, (s-1)! \, S(n+1, s) + (s!)^2 \, S(n+1, s+1)$, with $(s-1)!$ read as $0! = 1$ when
+$s = 0$. Then
+
+$$\sum_{m=0}^{k} (m!)^2 \, S(n+1, m+1) \, S(k+1, m+1) = \sum_{s=0}^{k} S(k, s) \, D(n, s).$$
+
+Source: derived here. -/
+public lemma G_eq_T (n k : ℕ) : Gsum n k = Tsum n k := by
   unfold Gsum Tsum
   have hsplit : ∀ m ∈ Finset.range (k + 1),
       (((m.factorial : ℕ)) : ℚ) ^ 2 * ((Nat.stirlingSecond (n + 1) (m + 1) : ℕ) : ℚ) *
@@ -629,7 +666,8 @@ private lemma BigG_symm (n k : ℕ) : BigG n k = BigG k n := by
 private lemma Fsum_symm (n k : ℕ) : Fsum n k = Fsum k n := by
   rw [F_eq_T, ← G_eq_T, Gsum_eq_BigG, BigG_symm, ← Gsum_eq_BigG, G_eq_T, ← F_eq_T]
 
-private lemma polyBernoulli_neg_rw (n k : ℕ) (P : ℕ → ℤ → ℚ)
+-- Kaneko's explicit formula at the order `-k`, written as `Fsum n k`.
+public lemma polyBernoulli_neg_rw (n k : ℕ) (P : ℕ → ℤ → ℚ)
     (hP : ∀ n k, P n k = (-1 : ℚ) ^ n * ∑ r ∈ Finset.range (n + 1),
       (-1 : ℚ) ^ r * (Nat.factorial r : ℚ) * (Nat.stirlingSecond n r : ℚ) /
         ((((r + 1 : ℕ) : ℚ)) ^ k)) :

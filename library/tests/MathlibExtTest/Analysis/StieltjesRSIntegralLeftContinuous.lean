@@ -260,7 +260,7 @@ example (I : ℝ) (hI : MathlibExt.Analysis.Integration.HasRSIntegral f₃ step�
   have hdirect : HasLeftRSIntegral f₃ step₁ 0 2 3 := by
     rw [HasLeftRSIntegral, funext leftPartitionSum_f₃_step₁]
     exact tendsto_const_nhds
-  exact (hasLeftRSIntegral_of_hasRSIntegral hI).unique hdirect
+  exact tendsto_nhds_unique (hasLeftRSIntegral_of_hasRSIntegral hI) hdirect
 
 /-! ### Where the implication is vacuous
 

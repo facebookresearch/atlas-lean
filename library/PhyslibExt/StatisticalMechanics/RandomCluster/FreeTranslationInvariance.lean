@@ -184,7 +184,7 @@ lemma bdp_latticeFree_multiMass_dominated [Fintype Sin] [Fintype Sout]
       (hypercubicLattice d))
     (Gout := SimpleGraph.comap Subtype.val (hypercubicLattice d)) hιinj hadjm hp hp1 hq
     (A := med_genericMultiOpenEvent t) (med_genericMultiOpenEvent_increasing t)
-  rw [ocd_innerRestrict_preimage_multiOpenEvent hιinj t] at hdom
+  rw [ocd_innerRestrict_preimage_multiOpenEvent t] at hdom
   exact hdom
 
 lemma bdp_centred_med_eq_measure_free (n : ℕ) (tb : Finset (Sym2 (boxVerts d n))) {p : ℝ}

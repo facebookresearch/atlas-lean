@@ -267,6 +267,39 @@ private lemma partial_fraction : ∀ (N : ℕ) (w : ℂ), (∀ r : ℕ, w + ((r 
     rw [hsplit, ih w hw, ih (w + 1) hw1]
     exact key
 
+/-- For $0 < \varepsilon < \pi$ and $w \in \mathbb{C}$ with
+$-\pi + \varepsilon \le \arg w \le \pi - \varepsilon$, every natural number $m$ satisfies
+$\sin \varepsilon \cdot |w| \le |w + m + 1|$. -/
+private lemma sector_add_nat_succ_ge (w : ℂ) (ε : ℝ) (hεpos : 0 < ε) (hεlt : ε < Real.pi)
+    (h1 : -Real.pi + ε ≤ Complex.arg w) (h2 : Complex.arg w ≤ Real.pi - ε) (m : ℕ) :
+    Real.sin ε * ‖w‖ ≤ ‖w + ((m : ℂ) + 1)‖ := by
+  have hcast : ((m : ℂ) + 1) = ((((m : ℝ) + 1 : ℝ)) : ℂ) := by push_cast; ring
+  rw [hcast]
+  exact sector_add_real_ge w ε hεpos hεlt h1 h2 _ (by positivity)
+
+/-- For $0 < \varepsilon < \pi$, $x \in \mathbb{C}$ and $w \neq 0$ with
+$-\pi + \varepsilon \le \arg w \le \pi - \varepsilon$, the series
+$\sum_{m \ge 0} \left|\frac{x^m}{m!\,(w + m + 1)}\right|$ converges. -/
+private lemma sector_series_norm_summable (w x : ℂ) (ε : ℝ) (hεpos : 0 < ε) (hεlt : ε < Real.pi)
+    (h1 : -Real.pi + ε ≤ Complex.arg w) (h2 : Complex.arg w ≤ Real.pi - ε) (hwpos : 0 < ‖w‖) :
+    Summable fun m : ℕ => ‖x ^ m / ((Nat.factorial m : ℂ) * (w + ((m : ℂ) + 1)))‖ := by
+  have hs : 0 < Real.sin ε := Real.sin_pos_of_pos_of_lt_pi hεpos hεlt
+  have hbound : Summable fun m : ℕ =>
+      (‖x‖ ^ m / (Nat.factorial m : ℝ) * (1 / (Real.sin ε * ‖w‖))) :=
+    (Real.summable_pow_div_factorial ‖x‖).mul_right _
+  apply Summable.of_nonneg_of_le (fun m => norm_nonneg _) _ hbound
+  intro m
+  have hden := sector_add_nat_succ_ge w ε hεpos hεlt h1 h2 m
+  have hpos : (0 : ℝ) < Real.sin ε * ‖w‖ := mul_pos hs hwpos
+  rw [norm_div, norm_mul, norm_pow, norm_natCast]
+  have hle : 1 / ‖w + ((m : ℂ) + 1)‖ ≤ 1 / (Real.sin ε * ‖w‖) :=
+    one_div_le_one_div_of_le hpos hden
+  calc ‖x‖ ^ m / (↑(Nat.factorial m) * ‖w + (↑m + 1)‖)
+      = (‖x‖ ^ m / ↑(Nat.factorial m)) * (1 / ‖w + (↑m + 1)‖) := by
+        rw [div_mul_div_comm, mul_one]
+    _ ≤ (‖x‖ ^ m / ↑(Nat.factorial m)) * (1 / (Real.sin ε * ‖w‖)) := by
+        apply mul_le_mul_of_nonneg_left hle (by positivity)
+
 /-- **Closed form of Ramanujan's product series off the poles.** Let $a, b, x, z \in \mathbb{C}$
 with $b \neq 0$, let $0 < \varepsilon < \pi$, and put $w = (z + a)/b$. Suppose that $w \neq 0$,
 that $-\pi + \varepsilon \le \arg w \le \pi - \varepsilon$, and that $w + r + 1 \neq 0$ for every
@@ -280,12 +313,7 @@ theorem entry9_P_closed (a b x z w : ℂ) (ε : ℝ)
     (hw : ∀ r : ℕ, w + ((r : ℂ) + 1) ≠ 0) :
     entry9_P a b x z = Complex.exp (-x) * ∑' (m : ℕ),
       (x ^ (m + 1) / ((Nat.factorial m : ℂ) * (z + (a + b * ((m : ℂ) + 1))))) := by
-  have hs : 0 < Real.sin ε := Real.sin_pos_of_pos_of_lt_pi hεpos hεlt
-  have hbw : b * w = z + a := by
-    have h := div_mul_cancel₀ (z + a) hb
-    rw [hz] at h
-    rw [mul_comm b w]
-    exact h
+  have hzaw : z + a = w * b := (div_eq_iff hb).mp hz
   set f : ℕ → ℂ := fun i => (-x) ^ i / (Nat.factorial i : ℂ) with hf
   set g : ℕ → ℂ := fun m => x ^ m / ((Nat.factorial m : ℂ) * (w + ((m : ℂ) + 1))) with hg
   have hfsum : Summable fun i => ‖f i‖ := by
@@ -293,26 +321,8 @@ theorem entry9_P_closed (a b x z w : ℂ) (ε : ℝ)
     refine (summable_congr (fun i => ?_)).mp h
     simp only [hf]
     rw [norm_div, norm_pow, norm_natCast, norm_neg]
-  have hbound : Summable fun m : ℕ =>
-      (‖x‖ ^ m / (Nat.factorial m : ℝ) * (1 / (Real.sin ε * ‖w‖))) :=
-    (Real.summable_pow_div_factorial ‖x‖).mul_right _
-  have hgsum : Summable fun m => ‖g m‖ := by
-    apply Summable.of_nonneg_of_le (fun m => norm_nonneg _) _ hbound
-    intro m
-    have hden : Real.sin ε * ‖w‖ ≤ ‖w + ((m : ℂ) + 1)‖ := by
-      have hcast : ((m : ℂ) + 1) = ((((m : ℝ) + 1 : ℝ)) : ℂ) := by push_cast; ring
-      rw [hcast]
-      exact sector_add_real_ge w ε hεpos hεlt h1 h2 _ (by positivity)
-    have hpos : (0 : ℝ) < Real.sin ε * ‖w‖ := mul_pos hs hwpos
-    simp only [hg]
-    rw [norm_div, norm_mul, norm_pow, norm_natCast]
-    have hle : 1 / ‖w + ((m : ℂ) + 1)‖ ≤ 1 / (Real.sin ε * ‖w‖) :=
-      one_div_le_one_div_of_le hpos hden
-    calc ‖x‖ ^ m / (↑(Nat.factorial m) * ‖w + (↑m + 1)‖)
-        = (‖x‖ ^ m / ↑(Nat.factorial m)) * (1 / ‖w + (↑m + 1)‖) := by
-          rw [div_mul_div_comm, mul_one]
-      _ ≤ (‖x‖ ^ m / ↑(Nat.factorial m)) * (1 / (Real.sin ε * ‖w‖)) := by
-          apply mul_le_mul_of_nonneg_left hle (by positivity)
+  have hgsum : Summable fun m => ‖g m‖ :=
+    sector_series_norm_summable w x ε hεpos hεlt h1 h2 hwpos
   have hCauchy := tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm hfsum hgsum
   have hF : (∑' (i : ℕ), f i) = Complex.exp (-x) := by
     have h := NormedSpace.expSeries_div_hasSum_exp (-x : ℂ)
@@ -393,7 +403,7 @@ theorem entry9_P_closed (a b x z w : ℂ) (ε : ℝ)
       have hfac : ∀ r ∈ Finset.range (N + 1), z + a + b * ((r : ℂ) + 1) = b *
           (w + ((r : ℂ) + 1)) := by
         intro r _
-        rw [← hbw]
+        rw [hzaw]
         ring
       rw [Finset.prod_congr rfl hfac, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range]
     have hProdNe : ∏ r ∈ Finset.range (N + 1), (w + ((r : ℂ) + 1)) ≠ 0 :=
@@ -416,7 +426,7 @@ theorem entry9_P_closed (a b x z w : ℂ) (ε : ℝ)
     apply tsum_congr
     intro m
     have hbw2 : z + (a + b * ((m : ℂ) + 1)) = b * (w + ((m : ℂ) + 1)) := by
-      linear_combination -hbw
+      linear_combination hzaw
     have hwm : (w + ((m : ℂ) + 1)) ≠ 0 := hw m
     have hBm' : ((Nat.factorial m : ℕ) : ℂ) ≠ 0 := hBm m
     simp only [hg]
@@ -518,16 +528,11 @@ private lemma diff_identity (a b x z w : ℂ) (ε : ℝ) (n : ℕ)
       = -Complex.exp (-x) * (∑' (m : ℕ),
           (x ^ (m + 1) * (-(a + b * ((m : ℂ) + 1))) ^ (n + 1) /
               ((Nat.factorial m : ℂ) * (z + (a + b * ((m : ℂ) + 1)))))) / z ^ (n + 1) := by
-  have hs : 0 < Real.sin ε := Real.sin_pos_of_pos_of_lt_pi hεpos hεlt
-  have hbw : b * w = z + a := by
-    have h := div_mul_cancel₀ (z + a) hb
-    rw [hz] at h
-    rw [mul_comm b w]
-    exact h
+  have hzaw : z + a = w * b := (div_eq_iff hb).mp hz
   have hzc : ∀ m : ℕ, z + (a + b * ((m : ℂ) + 1)) ≠ 0 := by
     intro m
     have h : z + (a + b * ((m : ℂ) + 1)) = b * (w + ((m : ℂ) + 1)) := by
-      linear_combination -hbw
+      linear_combination hzaw
     rw [h]
     exact mul_ne_zero hb (hw m)
   set bell : ℕ → ℕ → ℂ := fun k m =>
@@ -551,34 +556,14 @@ private lemma diff_identity (a b x z w : ℂ) (ε : ℝ) (n : ℕ)
     congr 1
     exact (Summable.tsum_finsetSum (fun k _ => ((hSbell k).mul_left _))).symm
   set g : ℕ → ℂ := fun m => x ^ m / ((Nat.factorial m : ℂ) * (w + ((m : ℂ) + 1))) with hg
-  have hbound : Summable fun m : ℕ =>
-      (‖x‖ ^ m / (Nat.factorial m : ℝ) * (1 / (Real.sin ε * ‖w‖))) :=
-    (Real.summable_pow_div_factorial ‖x‖).mul_right _
-  have hSg : Summable g := by
-    have hgnorm : Summable fun m => ‖g m‖ := by
-      apply Summable.of_nonneg_of_le (fun m => norm_nonneg _) _ hbound
-      intro m
-      have hden : Real.sin ε * ‖w‖ ≤ ‖w + ((m : ℂ) + 1)‖ := by
-        have hcast : ((m : ℂ) + 1) = ((((m : ℝ) + 1 : ℝ)) : ℂ) := by push_cast; ring
-        rw [hcast]
-        exact sector_add_real_ge w ε hεpos hεlt h1 h2 _ (by positivity)
-      have hpos : (0 : ℝ) < Real.sin ε * ‖w‖ := mul_pos hs hwpos
-      simp only [hg]
-      rw [norm_div, norm_mul, norm_pow, norm_natCast]
-      have hle : 1 / ‖w + ((m : ℂ) + 1)‖ ≤ 1 / (Real.sin ε * ‖w‖) :=
-        one_div_le_one_div_of_le hpos hden
-      calc ‖x‖ ^ m / (↑(Nat.factorial m) * ‖w + (↑m + 1)‖)
-          = (‖x‖ ^ m / ↑(Nat.factorial m)) * (1 / ‖w + (↑m + 1)‖) := by
-            rw [div_mul_div_comm, mul_one]
-        _ ≤ (‖x‖ ^ m / ↑(Nat.factorial m)) * (1 / (Real.sin ε * ‖w‖)) := by
-            apply mul_le_mul_of_nonneg_left hle (by positivity)
-    exact Summable.of_norm_bounded hgnorm (fun m => le_refl _)
+  have hSg : Summable g :=
+    (sector_series_norm_summable w x ε hεpos hεlt h1 h2 hwpos).of_norm
   have hSclosed : Summable (fun (m : ℕ) =>
       (x ^ (m + 1) / ((Nat.factorial m : ℂ) * (z + (a + b * ((m : ℂ) + 1)))))) := by
     have h := hSg.mul_left (x / b)
     refine (summable_congr (fun m => ?_)).mpr h
     have hbw2 : z + (a + b * ((m : ℂ) + 1)) = b * (w + ((m : ℂ) + 1)) := by
-      linear_combination -hbw
+      linear_combination hzaw
     have hwm : (w + ((m : ℂ) + 1)) ≠ 0 := hw m
     have hBm' : ((Nat.factorial m : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
     simp only [hg]
@@ -649,17 +634,9 @@ private lemma final_bound (a b x z w : ℂ) (ε : ℝ) (n : ℕ)
   have hwpos : 0 < ‖w‖ := lt_of_lt_of_le one_pos hW1
   have hw : ∀ r : ℕ, w + ((r : ℂ) + 1) ≠ 0 := by
     intro r
-    have hle : Real.sin ε * ‖w‖ ≤ ‖w + ((r : ℂ) + 1)‖ := by
-      have hcast : ((r : ℂ) + 1) = ((((r : ℝ) + 1 : ℝ)) : ℂ) := by push_cast; ring
-      rw [hcast]
-      exact sector_add_real_ge w ε hεpos hεlt h1 h2 _ (by positivity)
+    have hle := sector_add_nat_succ_ge w ε hεpos hεlt h1 h2 r
     have hpos : 0 < ‖w + ((r : ℂ) + 1)‖ := lt_of_lt_of_le (mul_pos hs hwpos) hle
     exact norm_pos_iff.mp hpos
-  have hbw : b * w = z + a := by
-    have h := div_mul_cancel₀ (z + a) hb
-    rw [hz] at h
-    rw [mul_comm b w]
-    exact h
   have hzaw : z + a = w * b := (div_eq_iff hb).mp hz
   have hzeq : z = w * b - a := by linear_combination hzaw
   have h1z : ‖w * b‖ ≤ ‖z‖ + ‖a‖ := by
@@ -702,10 +679,8 @@ private lemma final_bound (a b x z w : ℂ) (ε : ℝ) (n : ℕ)
           (‖a + b * ((m : ℂ) + 1)‖ ^ (n + 1) * ‖x‖ ^ (m + 1) / (Nat.factorial m : ℝ)) := by
     intro m
     have hform : z + (a + b * ((m : ℂ) + 1)) = b * (w + ((m : ℂ) + 1)) := by
-      linear_combination -hbw
-    have hcast : ((m : ℂ) + 1) = ((((m : ℝ) + 1 : ℝ)) : ℂ) := by push_cast; ring
-    have hsec := sector_add_real_ge w ε hεpos hεlt h1 h2 ((m : ℝ) + 1) (by positivity)
-    rw [← hcast] at hsec
+      linear_combination hzaw
+    have hsec := sector_add_nat_succ_ge w ε hεpos hεlt h1 h2 m
     have hden : ‖b‖ * Real.sin ε * ‖w‖ ≤ ‖z + (a + b * ((m : ℂ) + 1))‖ := by
       rw [hform, norm_mul, mul_assoc]
       exact mul_le_mul_of_nonneg_left hsec (norm_nonneg _)

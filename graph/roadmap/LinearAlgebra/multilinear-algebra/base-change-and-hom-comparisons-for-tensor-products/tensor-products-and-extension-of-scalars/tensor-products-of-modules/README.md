@@ -11,6 +11,7 @@ Start with the universal property: a map that is linear separately in two inputs
 - [Tensoring a module with a quotient of its base ring](quotient-ring.md)
 - [Tensor products of surjective module maps are surjective](surjections.md)
 - [Right exactness of tensoring: equality of image and kernel](right-exactness.md)
+- [Image of a tensored ideal inclusion](image-of-a-tensored-ideal-inclusion.md)
 - [Linear maps out of an extension of scalars](extension-of-scalars.md)
 
 ## Two ways tensoring preserves a kernel

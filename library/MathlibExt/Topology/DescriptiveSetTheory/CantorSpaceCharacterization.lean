@@ -921,32 +921,29 @@ theorem brouwer_cantor_space_characterization
       exact hxNn hsub
     obtain ⟨x, hx⟩ := hEne (brouwerPref σ N)
     exact Set.notMem_empty x (hKNsub hx)
+  -- Along every branch `σ`, some prefix piece has diameter at most `B * 2⁻¹ ^ k`.
+  have hSmallPiece : ∀ (σ : ℕ → Bool) (k : ℕ), ∃ M,
+      ∀ a ∈ brouwerPiece kids (brouwerPref σ M), ∀ b ∈ brouwerPiece kids (brouwerPref σ M),
+        dist a b ≤ B * (2⁻¹ : ℝ) ^ k := by
+    intro σ k
+    obtain ⟨M, -, hkM, hlenM⟩ := hBranch σ 0 k
+    obtain ⟨Cc, hCceq⟩ := List.length_eq_one_iff.mp hlenM
+    have hSeq : brouwerState kids (brouwerPref σ M) =
+        ([Cc], (brouwerState kids (brouwerPref σ M)).2) := by
+      rw [← hCceq, Prod.mk.eta]
+    refine ⟨M, fun a ha b hb => ?_⟩
+    have hpow : (2⁻¹ : ℝ) ^ (brouwerState kids (brouwerPref σ M)).2 ≤ (2⁻¹ : ℝ) ^ k :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) hkM
+    exact le_trans (hDiamSingle _ Cc _ hSeq a ha b hb)
+      (mul_le_mul_of_nonneg_left hpow (le_of_lt hBpos))
   have huniq : ∀ (σ : ℕ → Bool) (y z : X),
       (∀ m, y ∈ brouwerPiece kids (brouwerPref σ m)) →
         (∀ m, z ∈ brouwerPiece kids (brouwerPref σ m)) → y = z := by
     intro σ y z hy hz
     have hle : ∀ k : ℕ, dist y z ≤ B * (2⁻¹ : ℝ) ^ k := by
       intro k
-      obtain ⟨M, -, hkM, hlenM⟩ := hBranch σ 0 k
-      obtain ⟨Cc, hCceq⟩ := List.length_eq_one_iff.mp hlenM
-      have hL : (brouwerState kids (brouwerPref σ M)).1 = [Cc] := hCceq
-      have hSeq : brouwerState kids (brouwerPref σ M) =
-          ([Cc], (brouwerState kids (brouwerPref σ M)).2) := by
-        rw [← hL, Prod.mk.eta]
-      have hyM : y ∈ Cc := by
-        have h1 := hy M
-        rw [hE_single _ _ _ hSeq] at h1
-        exact h1
-      have hzM : z ∈ Cc := by
-        have h1 := hz M
-        rw [hE_single _ _ _ hSeq] at h1
-        exact h1
-      have hmesh := (hInv (brouwerPref σ M)).2.2.2.2 Cc (by simp [hL]) y hyM z hzM
-      have hpow : (2⁻¹ : ℝ) ^ (brouwerState kids (brouwerPref σ M)).2 ≤ (2⁻¹ : ℝ) ^ k :=
-        pow_le_pow_of_le_one (by norm_num) (by norm_num) hkM
-      calc dist y z ≤ B * (2⁻¹ : ℝ) ^ (brouwerState kids (brouwerPref σ M)).2 := hmesh
-        _ ≤ B * (2⁻¹ : ℝ) ^ k :=
-          mul_le_mul_of_nonneg_left hpow (le_of_lt hBpos)
+      obtain ⟨M, hM⟩ := hSmallPiece σ k
+      exact hM y (hy M) z (hz M)
     have h0 : dist y z = 0 := by
       by_contra hne
       have hpos : 0 < dist y z := lt_of_le_of_ne dist_nonneg (Ne.symm hne)
@@ -965,6 +962,11 @@ theorem brouwer_cantor_space_characterization
   have hf_unique : ∀ (σ : ℕ → Bool) (y : X),
       (∀ m, y ∈ brouwerPiece kids (brouwerPref σ m)) → y = f σ :=
     fun σ y hy => (hf σ).2 y hy
+  -- Two branches that agree below `n` have the same length-`n` prefix.
+  have hpref_congr : ∀ (σ τ : ℕ → Bool) (n : ℕ), (∀ j < n, σ j = τ j) →
+      brouwerPref σ n = brouwerPref τ n := by
+    intro σ τ n h
+    exact List.map_congr_left fun j hj => h j (List.mem_range.mp hj)
   have hf_cont : Continuous f := by
     rw [continuous_iff_continuousAt]
     intro σ
@@ -972,18 +974,7 @@ theorem brouwer_cantor_space_characterization
     rw [Metric.tendsto_nhds]
     intro ε hε
     obtain ⟨k, hk⟩ := hexp ε hε
-    obtain ⟨M, -, hkM, hlenM⟩ := hBranch σ 0 k
-    obtain ⟨Cc, hCceq⟩ := List.length_eq_one_iff.mp hlenM
-    have hL : (brouwerState kids (brouwerPref σ M)).1 = [Cc] := hCceq
-    have hSeq : brouwerState kids (brouwerPref σ M) =
-        ([Cc], (brouwerState kids (brouwerPref σ M)).2) := by
-      rw [← hL, Prod.mk.eta]
-    have hCdiam : ∀ a ∈ Cc, ∀ b ∈ Cc, dist a b ≤ B * (2⁻¹ : ℝ) ^ k := by
-      intro a ha b hb
-      have hmesh := (hInv (brouwerPref σ M)).2.2.2.2 Cc (by simp [hL]) a ha b hb
-      have hpow : (2⁻¹ : ℝ) ^ (brouwerState kids (brouwerPref σ M)).2 ≤ (2⁻¹ : ℝ) ^ k :=
-        pow_le_pow_of_le_one (by norm_num) (by norm_num) hkM
-      exact le_trans hmesh (mul_le_mul_of_nonneg_left hpow (le_of_lt hBpos))
+    obtain ⟨M, hM⟩ := hSmallPiece σ k
     set C : Set (ℕ → Bool) := {τ | ∀ i ∈ Finset.range M, τ i = σ i} with hC
     have hCeq : C = ⋂ i ∈ Finset.range M, (fun τ : ℕ → Bool => τ i) ⁻¹' {σ i} := by
       ext τ
@@ -995,27 +986,12 @@ theorem brouwer_cantor_space_characterization
         (Set.mem_singleton_iff.mpr rfl)
     filter_upwards [hCnhds] with τ hτ
     have hτ' : ∀ i ∈ Finset.range M, τ i = σ i := hτ
-    have hpref : brouwerPref τ M = brouwerPref σ M := by
-      have hagree : ∀ j, j ≤ M → brouwerPref τ j = brouwerPref σ j := by
-        intro j
-        induction j with
-        | zero => intro _; rfl
-        | succ j ih =>
-          intro hj
-          have hjM : j < M := by omega
-          have e1 : τ j = σ j := hτ' j (Finset.mem_range.mpr hjM)
-          have e2 := ih (by omega)
-          rw [hpref_succ τ j, hpref_succ σ j, e2, e1]
-      exact hagree M (Nat.le_refl _)
-    have hfτ : f τ ∈ Cc := by
-      have h1 := hf_mem τ M
-      rw [hpref, hE_single _ _ _ hSeq] at h1
-      exact h1
-    have hfσ : f σ ∈ Cc := by
-      have h1 := hf_mem σ M
-      rw [hE_single _ _ _ hSeq] at h1
-      exact h1
-    have hle := hCdiam (f τ) hfτ (f σ) hfσ
+    have hpref : brouwerPref τ M = brouwerPref σ M :=
+      hpref_congr τ σ M fun j hj => hτ' j (Finset.mem_range.mpr hj)
+    have hfτ : f τ ∈ brouwerPiece kids (brouwerPref σ M) := by
+      rw [← hpref]
+      exact hf_mem τ M
+    have hle := hM (f τ) hfτ (f σ) (hf_mem σ M)
     exact lt_of_le_of_lt hle hk
   have hinj : Function.Injective f := by
     intro σ τ hst
@@ -1026,18 +1002,7 @@ theorem brouwer_cantor_space_characterization
       refine ⟨Nat.find hexNE, Nat.find_spec hexNE, fun j hj => ?_⟩
       by_contra hcon
       exact Nat.find_min hexNE hj hcon
-    have hpeq : brouwerPref σ i₀ = brouwerPref τ i₀ := by
-      have hagree : ∀ j, j ≤ i₀ → brouwerPref σ j = brouwerPref τ j := by
-        intro j
-        induction j with
-        | zero => intro _; rfl
-        | succ j ih =>
-          intro hj
-          have hjM : j < i₀ := by omega
-          have e1 : σ j = τ j := hmin j hjM
-          have e2 := ih (by omega)
-          rw [hpref_succ σ j, hpref_succ τ j, e2, e1]
-      exact hagree i₀ (Nat.le_refl _)
+    have hpeq : brouwerPref σ i₀ = brouwerPref τ i₀ := hpref_congr σ τ i₀ hmin
     have eσ : brouwerPref σ (i₀ + 1) = brouwerPref σ i₀ ++ [σ i₀] := hpref_succ σ i₀
     have eτ : brouwerPref τ (i₀ + 1) = brouwerPref τ i₀ ++ [τ i₀] := hpref_succ τ i₀
     have hdisj := (hChild (brouwerPref σ i₀)).2

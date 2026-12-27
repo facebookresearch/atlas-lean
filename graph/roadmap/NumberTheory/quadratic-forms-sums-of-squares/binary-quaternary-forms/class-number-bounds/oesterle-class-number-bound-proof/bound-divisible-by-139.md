@@ -31,7 +31,7 @@ or a recorded computation.
 
 - [A split prime to the power of the class number is at least $|D|/4$](../../../../algebraic-number-theory/quadratic-fields/class-groups-of-quadratic-fields/split-prime-power-class-number-bound.md), with $p = 37$, when $\chi(37) = 1$
 - [Gross–Zagier: a weight-two newform whose $L$-function vanishes to order three](../../../../arithmetic-geometry/gross-zagier-triple-zero-twist-37.md), for $f_0$, $f_1 = f_0 \otimes \chi_0$ and $\operatorname{ord}_{s=1} L(f_1, s) = 3$
-- [Twists of weight-two newforms by quadratic characters](../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-of-newform.md), for $f_1 \otimes \chi = f_0 \otimes \chi_0\chi$ and its sign
+- [Twists of weight-two newforms by quadratic characters](../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-characterization.md), for $f_1 \otimes \chi = f_0 \otimes \chi_0\chi$ and [its sign](../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-sign.md)
 - [Oesterlé's form of Goldfeld's class number criterion](../goldfeld-oesterle-class-number-criterion.md), for the datum $(M, \Psi)$ once (C1)–(C4) hold
 
 ## Sources

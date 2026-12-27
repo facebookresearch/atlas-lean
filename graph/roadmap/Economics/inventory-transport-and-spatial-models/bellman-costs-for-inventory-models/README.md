@@ -10,7 +10,7 @@
 - [Period Cost of nonpos](period-cost-of-nonpos.md)
 - [Period Cost of nonneg](period-cost-of-nonneg.md)
 - [Expected Cost](expected-cost.md)
-- [Expected Cost dirac](expected-cost-dirac.md)
+- [Bochner integral against a Dirac measure](expected-cost-dirac.md)
 - [Post Order Cost](post-order-cost.md)
 - [Post Order Cost eq](post-order-cost-eq.md)
 - [Value](value.md)

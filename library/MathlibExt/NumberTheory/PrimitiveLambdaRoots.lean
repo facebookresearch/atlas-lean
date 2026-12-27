@@ -80,15 +80,16 @@ noncomputable def primitiveLambdaRootCount (n : ℕ) : ℕ :=
     orderOf a = ArithmeticFunction.carmichael n}
 
 set_option linter.unusedVariables false in
-/-- **Carmichael's function on coprime products.** For coprime natural numbers $m, n > 1$,
-the Carmichael function $\lambda$ satisfies
+/-- **Carmichael's function on coprime products.** For coprime natural numbers $m, n$ (Huang and Li
+state $m, n > 1$; extending to arbitrary coprime natural numbers is derived here), the Carmichael
+function $\lambda$ satisfies
 $\lambda(mn) = \operatorname{lcm}(\lambda(m), \lambda(n))$.
 
 Source: Benjamin Huang and Shuguang Li, "Notes on the Number of
 Primitive λ-roots mod n and Its Multiplicative Properties",
 Lemma 1. -/
 theorem carmichael_mul_eq_lcm
-    (m n : ℕ) (hm : 1 < m) (hn : 1 < n) (hcop : Nat.Coprime m n) :
+    (m n : ℕ) (hcop : Nat.Coprime m n) :
     ArithmeticFunction.carmichael (m * n) =
       Nat.lcm (ArithmeticFunction.carmichael m)
         (ArithmeticFunction.carmichael n) :=

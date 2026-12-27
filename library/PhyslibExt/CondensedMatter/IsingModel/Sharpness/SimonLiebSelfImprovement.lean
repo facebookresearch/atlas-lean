@@ -121,7 +121,6 @@ lemma susceptibility_self_consistent_sl [DecidableEq V] (τ : V → V → ℝ) (
     (hSL : SimonLieb τ o S simWeight boundaryTargets)
     (Λ : Finset V) (χbar : ℝ)
     (hχbar : ∀ y ∈ boundaryTargets, ∑ z ∈ Λ \ S, τ y z ≤ χbar)
-    (_hχnn : 0 ≤ χbar)
     (hSbound : ∑ z ∈ Λ ∩ S, τ o z ≤ (S.card : ℝ)) :
     ∑ z ∈ Λ, τ o z ≤ (S.card : ℝ) + simonConst S simWeight boundaryTargets * χbar := by
   classical
@@ -145,7 +144,7 @@ lemma susceptibility_self_consistent_sl [DecidableEq V] (τ : V → V → ℝ) (
         refine Finset.sum_congr rfl (fun x _ => ?_)
         rw [Finset.sum_mul]
 
-lemma susceptibility_solve (χ Sval φ : ℝ) (_hχ : 0 ≤ χ) (hφ1 : φ < 1)
+lemma susceptibility_solve (χ Sval φ : ℝ) (hφ1 : φ < 1)
     (hself : χ ≤ Sval + φ * χ) :
     χ ≤ Sval / (1 - φ) := by
   have h1mφ : 0 < 1 - φ := by linarith
@@ -153,11 +152,11 @@ lemma susceptibility_solve (χ Sval φ : ℝ) (_hχ : 0 ≤ χ) (hφ1 : φ < 1)
   nlinarith [hself]
 
 lemma susceptibility_uniform_of_simon (S : Finset V) (simWeight : V → V → ℝ)
-    (boundaryTargets : Finset V) (χbar : ℝ) (hχnn : 0 ≤ χbar)
+    (boundaryTargets : Finset V) (χbar : ℝ)
     (hφ1 : simonConst S simWeight boundaryTargets < 1)
     (hself : χbar ≤ (S.card : ℝ) + simonConst S simWeight boundaryTargets * χbar) :
     χbar ≤ (S.card : ℝ) / (1 - simonConst S simWeight boundaryTargets) :=
-  susceptibility_solve χbar (S.card : ℝ) (simonConst S simWeight boundaryTargets) hχnn hφ1 hself
+  susceptibility_solve χbar (S.card : ℝ) (simonConst S simWeight boundaryTargets) hφ1 hself
 
 /-! ## C. Exponential decay -/
 
@@ -219,13 +218,12 @@ lemma ising_sharpness_finite_susceptibility [DecidableEq V] (τ : V → V → �
     (hSboundW : ∑ z ∈ W ∩ S, τ o z ≤ (S.card : ℝ))
     (hΛbar : ∑ z ∈ Λ, τ o z ≤ ∑ z ∈ W, τ o z) :
     ∑ z ∈ Λ, τ o z ≤ (S.card : ℝ) / (1 - simonConst S simWeight boundaryTargets) := by
-  have hWnn : 0 ≤ ∑ z ∈ W, τ o z := Finset.sum_nonneg fun z _ => hSL.τ_nonneg o z
   have hself : ∑ z ∈ W, τ o z
       ≤ (S.card : ℝ) + simonConst S simWeight boundaryTargets * (∑ z ∈ W, τ o z) :=
     susceptibility_self_consistent_sl τ o S simWeight boundaryTargets hSL W
-      (∑ z ∈ W, τ o z) hχbarW hWnn hSboundW
+      (∑ z ∈ W, τ o z) hχbarW hSboundW
   exact le_trans hΛbar
-    (susceptibility_uniform_of_simon S simWeight boundaryTargets (∑ z ∈ W, τ o z) hWnn hφ1 hself)
+    (susceptibility_uniform_of_simon S simWeight boundaryTargets (∑ z ∈ W, τ o z) hφ1 hself)
 
 end SelfImprovement
 

@@ -14,6 +14,10 @@
 - [ABC-MCMC is reversible for the tolerance posterior](abc-mcmc-invariance-marjoram-et-al.md)
 
 - [ABC population Monte Carlo importance weights](abc-smc-population-monte-carlo-importance-weight.md)
+- [Restricting a sum to a set containing the support](tsum-subtype-eq-of-support-subset.md)
+- [Almost everywhere on a countable set](ae-iff-of-countable.md)
+- [Extended variance](evariance.md)
+- [Zero extended variance characterizes equality to the integral](evariance-eq-zero-iff.md)
 - [Importance sampling of coalescent histories is unbiased for the likelihood](importance-sampling-of-coalescent-histories-for.md)
 - [Particle approximations of sequential Monte Carlo samplers converge](smc-sampler-particle-approximations-converge-as.md)
 - [Sequential Monte Carlo samplers give unbiased normalizing-constant estimates](smc-sampler-unbiasedness-of-the-normalizing-cons.md)

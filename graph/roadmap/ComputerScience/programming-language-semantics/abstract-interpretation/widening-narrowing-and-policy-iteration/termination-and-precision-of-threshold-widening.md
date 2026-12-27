@@ -15,7 +15,7 @@ $$
 ## Depends on
 
 - [Threshold widening operator on intervals](threshold-widening-operator.md)
-- [Widening and narrowing operators on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
+- [Widening operator on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
 
 ## Proof depends on
 

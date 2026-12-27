@@ -22,3 +22,4 @@ such function comes from exactly one such measure.
 ## Statements
 
 - [Function of bounded variation on a set](bounded-variation-on.md)
+- [Variation along strictly increasing samples](variation-along-strictly-increasing-samples.md) (`eVariationOn.eVariationOn_eq_strictMonoOn`)

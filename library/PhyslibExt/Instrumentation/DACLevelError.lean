@@ -248,9 +248,9 @@ lemma dacLevel_toInt_intMax_add_one_lt {Δ η : ℝ} {w : ℕ} (hw : 1 ≤ w) {e
   rw [hminS, hmaxS]
   have hmono := dacLevel_strictMonoOn he hη
   have hmem1 : signedMinCode w ∈ Icc (signedMinCode w) (signedMaxCode w) :=
-    mem_Icc.mpr ⟨le_refl _, signedMinCode_le_signedMaxCode hw⟩
+    mem_Icc.mpr ⟨le_refl _, signedMinCode_le_signedMaxCode⟩
   have hmem2 : signedMaxCode w ∈ Icc (signedMinCode w) (signedMaxCode w) :=
-    mem_Icc.mpr ⟨signedMinCode_le_signedMaxCode hw, le_refl _⟩
+    mem_Icc.mpr ⟨signedMinCode_le_signedMaxCode, le_refl _⟩
   have hlt : signedMinCode w < signedMaxCode w := by
     unfold signedMinCode signedMaxCode
     linarith [hpow]

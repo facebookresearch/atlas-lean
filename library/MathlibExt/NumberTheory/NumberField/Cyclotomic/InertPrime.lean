@@ -84,14 +84,15 @@ theorem isField_quotient_span_natCast_iff_orderOf_eq
     exact IsDedekindDomain.coe_primesOverFinset (B := 𝓞 K) hpZne
   have hncard : (pZ.primesOver (𝓞 K)).ncard = S.card := by
     rw [← hScoe, Set.ncard_coe_finset]
+  -- Every element of `S` is a prime of `𝓞 K` above `p`.
+  have hmemPrimesOver : ∀ P ∈ S, P ∈ pZ.primesOver (𝓞 K) := by
+    intro P hP
+    exact (IsDedekindDomain.mem_primesOverFinset_iff hpZne (𝓞 K)).mp hP
   -- Every prime above `p` is unramified.
   have hram : ∀ P ∈ S, P.ramificationIdx ℤ = 1 := by
     intro P hP
-    have hP' : P ∈ pZ.primesOver (𝓞 K) := by
-      rw [← hScoe]
-      exact Finset.mem_coe.mpr hP
-    have hPprime := hP'.1
-    have hPlie := hP'.2
+    have hPprime := (hmemPrimesOver P hP).1
+    have hPlie := (hmemPrimesOver P hP).2
     rw [← Ideal.ramificationIdxIn_eq_ramificationIdx pZ P Gal(K / ℚ)]
     exact he
   -- The lift of `(p)` to `𝓞 K` is the product of the primes above it.
@@ -114,11 +115,8 @@ theorem isField_quotient_span_natCast_iff_orderOf_eq
   -- A prime above `p` is maximal, as it lies over the maximal ideal `pZ`.
   have hPmax : ∀ P ∈ S, P.IsMaximal := by
     intro P hP
-    have hP' : P ∈ pZ.primesOver (𝓞 K) := by
-      rw [← hScoe]
-      exact Finset.mem_coe.mpr hP
-    have hPprime := hP'.1
-    have hPlie := hP'.2
+    have hPprime := (hmemPrimesOver P hP).1
+    have hPlie := (hmemPrimesOver P hP).2
     exact Ideal.IsMaximal.of_liesOver_isMaximal P pZ
   constructor
   · intro hfield
@@ -146,13 +144,8 @@ theorem isField_quotient_span_natCast_iff_orderOf_eq
             rw [hSprod]
             exact Finset.dvd_prod_of_mem (fun P => P) hQ
           exact Ideal.dvd_iff_le.mp hdvd
-        have hQprime : Q.IsPrime := by
-          have hQ' : Q ∈ pZ.primesOver (𝓞 K) := by
-            rw [← hScoe]
-            exact Finset.mem_coe.mpr hQ
-          exact hQ'.1
         exact Finset.mem_singleton.mpr
-          ((hPmax P₀ hP₀S).eq_of_le hQprime.ne_top hQP₀).symm
+          ((hPmax P₀ hP₀S).eq_of_le (hPmax Q hQ).ne_top hQP₀).symm
       · intro hQ
         rw [Finset.mem_singleton] at hQ
         rwa [hQ]
@@ -175,19 +168,9 @@ theorem isField_quotient_span_natCast_iff_orderOf_eq
     have hP₀S : P₀ ∈ S := by rw [hS]; exact Finset.mem_singleton_self P₀
     have hIeq : Ideal.span {(p : 𝓞 K)} = P₀ := by
       rw [hSprod, hS, Finset.prod_singleton]
-    have hP₀prime : P₀.IsPrime := by
-      have hP₀' : P₀ ∈ pZ.primesOver (𝓞 K) := by
-        rw [← hScoe]
-        exact Finset.mem_coe.mpr hP₀S
-      exact hP₀'.1
     have hmax : (Ideal.span {(p : 𝓞 K)}).IsMaximal := by
       rw [hIeq]
-      have hP₀' : P₀ ∈ pZ.primesOver (𝓞 K) := by
-        rw [← hScoe]
-        exact Finset.mem_coe.mpr hP₀S
-      have hP₀prime' := hP₀prime
-      have hP₀lie := hP₀'.2
-      exact Ideal.IsMaximal.of_liesOver_isMaximal P₀ pZ
+      exact hPmax P₀ hP₀S
     exact (Ideal.Quotient.maximal_ideal_iff_isField_quotient _).mp hmax
 
 end IsCyclotomicExtension.Rat

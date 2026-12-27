@@ -28,24 +28,22 @@ form: on `ℝ`,
 (`Real.fourier_real_eq_integral_exp_smul` in
 `Mathlib/Analysis/Fourier/FourierTransform.lean`).
 
-This file defines the angular form `fourierAngular` and records, for
-integrable `f : ℝ → ℂ`, the standard identities in both conventions:
+This file defines the angular form `fourierAngular` and records, for any
+function `f : ℝ → ℂ`, the standard identities in both conventions:
 `fourierAngular f ω = 𝓕 f (ω / (2π))`; conjugate symmetry
 `𝓕 f (-ξ) = conj (𝓕 f ξ)` for real-valued `f`; the delay rules
 `𝓕 (f (· - a)) ξ = e^{-2πiaξ} 𝓕 f ξ` and
 `fourierAngular (f (· - a)) ω = e^{-iaω} fourierAngular f ω`; and the
-modulation rule `𝓕 (e^{2πiat} f t) ξ = 𝓕 f (ξ - a)`. The `Integrable f`
-hypotheses are kept on the statements (as in the classical `L¹` theory)
-even where the integral identities also hold without them by the
-junk-value convention for Bochner integrals. Transforms are taken of raw
-functions into `ℂ` against Lebesgue measure on `ℝ`.
+modulation rule `𝓕 (e^{2πiat} f t) ξ = 𝓕 f (ξ - a)`. Because Mathlib's
+totalized Bochner integral returns `0` when an integrand is not integrable,
+these identities hold without requiring `Integrable f`. Transforms are taken
+of raw functions into `ℂ` against Lebesgue measure on `ℝ`.
 
-Provenance: these are the classical `L¹` Fourier identities, specialized
-to Mathlib's hertz convention `𝓕` as displayed above; this file is the
-control-theory roadmap's Fourier normalization sheet, leaf `SSC-U07.T01`
-(clauses `SSC-F02.c02.b`, `SSC-U07.c01`). The normalizations, signs, and
-retained integrability hypotheses can all be checked against the formulas
-in this docstring and the cited Mathlib characterization of `𝓕`.
+Provenance: these are the classical Fourier identities, specialized to
+Mathlib's hertz convention `𝓕` as displayed above; this file is the
+standard Fourier normalization conventions. The normalizations and signs can
+all be checked against the formulas in this docstring and the cited Mathlib
+characterization of `𝓕`.
 -/
 
 open MeasureTheory
@@ -61,11 +59,10 @@ Mathlib's `𝓕` uses frequency in hertz (`e^{-2πitξ}`), so the angular form a
 noncomputable def fourierAngular (f : ℝ → ℂ) (ω : ℝ) : ℂ :=
   ∫ t : ℝ, Complex.exp (↑(-(ω * t)) * Complex.I) * f t
 
-set_option linter.unusedVariables false in
-/-- Angular/hertz agreement (roadmap leaf `SSC-U07.T01`, clauses
-`SSC-F02.c02.b`, `SSC-U07.c01`): for integrable `f`, the angular-frequency
-transform at `ω` is Mathlib's hertz transform `𝓕` at `ω / (2π)`. -/
-theorem fourierAngular_eq {f : ℝ → ℂ} (hf : Integrable f) (ω : ℝ) :
+/-- Angular/hertz agreement: for any `f : ℝ → ℂ` (integrability is not
+needed for the Bochner-integral identity), the angular-frequency transform at
+`ω` is Mathlib's hertz transform `𝓕` at `ω / (2π)`. -/
+theorem fourierAngular_eq {f : ℝ → ℂ} (ω : ℝ) :
     fourierAngular f ω = 𝓕 f (ω / (2 * Real.pi)) := by
   unfold fourierAngular
   rw [Real.fourier_real_eq_integral_exp_smul]
@@ -77,11 +74,10 @@ theorem fourierAngular_eq {f : ℝ → ℂ} (hf : Integrable f) (ω : ℝ) :
     field_simp
   rw [hexp]
 
-set_option linter.unusedVariables false in
-/-- Conjugate symmetry in the hertz convention: for a real-valued integrable
-`f` (viewed in `ℂ`), `𝓕 f (-ξ) = conj (𝓕 f ξ)`. -/
-theorem fourier_neg_eq_conj_of_real {f : ℝ → ℝ}
-    (hf : Integrable (fun t => ((f t : ℝ) : ℂ))) (ξ : ℝ) :
+/-- Conjugate symmetry in the hertz convention: for any real-valued `f`
+(viewed in `ℂ`; integrability is not needed for the Bochner-integral identity),
+`𝓕 f (-ξ) = conj (𝓕 f ξ)`. -/
+theorem fourier_neg_eq_conj_of_real {f : ℝ → ℝ} (ξ : ℝ) :
     𝓕 (fun t => ((f t : ℝ) : ℂ)) (-ξ) = starRingEnd ℂ (𝓕 (fun t => ((f t : ℝ) : ℂ)) ξ) := by
   rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul]
   simp only [smul_eq_mul]
@@ -95,10 +91,10 @@ theorem fourier_neg_eq_conj_of_real {f : ℝ → ℝ}
   simp only [map_mul, ← Complex.exp_conj, Complex.conj_ofReal, Complex.conj_I]
   rw [hI]
 
-set_option linter.unusedVariables false in
-/-- Time-shift phase rule in the hertz convention: delaying by `a` multiplies
-the transform by `e^{-2πiaξ}`. -/
-theorem fourier_shift {f : ℝ → ℂ} (hf : Integrable f) (a ξ : ℝ) :
+/-- Time-shift phase rule in the hertz convention: for any `f : ℝ → ℂ`,
+delaying by `a` multiplies the transform by `e^{-2πiaξ}` (integrability is not
+needed for the Bochner-integral identity). -/
+theorem fourier_shift {f : ℝ → ℂ} (a ξ : ℝ) :
     𝓕 (fun t => f (t - a)) ξ =
       Complex.exp (↑(-2 * Real.pi * a * ξ) * Complex.I) * 𝓕 f ξ := by
   rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul]
@@ -122,10 +118,10 @@ theorem fourier_shift {f : ℝ → ℂ} (hf : Integrable f) (a ξ : ℝ) :
   exact integral_sub_right_eq_self
     (fun u => Complex.exp ((↑(-2 * Real.pi * u * ξ) : ℂ) * Complex.I) * f u) a
 
-set_option linter.unusedVariables false in
-/-- Modulation phase rule in the hertz convention: multiplying by
-`e^{2πiat}` shifts the transform argument by `a`. -/
-theorem fourier_modulation {f : ℝ → ℂ} (hf : Integrable f) (a ξ : ℝ) :
+/-- Modulation phase rule in the hertz convention: for any `f : ℝ → ℂ`,
+multiplying by `e^{2πiat}` shifts the transform argument by `a` (integrability
+is not needed for the Bochner-integral identity). -/
+theorem fourier_modulation {f : ℝ → ℂ} (a ξ : ℝ) :
     𝓕 (fun t => Complex.exp (↑(2 * Real.pi * a * t) * Complex.I) * f t) ξ =
       𝓕 f (ξ - a) := by
   rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul]
@@ -142,14 +138,14 @@ theorem fourier_modulation {f : ℝ → ℂ} (hf : Integrable f) (a ξ : ℝ) :
     rw [← add_mul, ← Complex.ofReal_add, hreal]
   rw [← mul_assoc, hexp]
 
-/-- Time-shift phase rule in the angular convention: delaying by `a`
-multiplies `fourierAngular` by `e^{-iaω}`. -/
-theorem fourierAngular_shift {f : ℝ → ℂ} (hf : Integrable f) (a ω : ℝ) :
+/-- Time-shift phase rule in the angular convention: for any `f : ℝ → ℂ`,
+delaying by `a` multiplies `fourierAngular` by `e^{-iaω}` (integrability is not
+needed for the Bochner-integral identity). -/
+theorem fourierAngular_shift {f : ℝ → ℂ} (a ω : ℝ) :
     fourierAngular (fun t => f (t - a)) ω =
       Complex.exp (↑(-(a * ω)) * Complex.I) * fourierAngular f ω := by
-  have hfshift : Integrable (fun t : ℝ => f (t - a)) := hf.comp_sub_right a
-  rw [fourierAngular_eq hfshift ω, fourierAngular_eq hf ω,
-    fourier_shift hf a (ω / (2 * Real.pi))]
+  rw [fourierAngular_eq ω, fourierAngular_eq ω,
+    fourier_shift a (ω / (2 * Real.pi))]
   have hexp : (-2 * Real.pi * a * (ω / (2 * Real.pi))) = (-(a * ω)) := by
     have h2pi : (2 : ℝ) * Real.pi ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
     field_simp

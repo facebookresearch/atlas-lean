@@ -82,7 +82,7 @@ theorem rayGenerators_map_of_dvd (h : m1 ∣ m2) (y : coprimeFractionalIdeals m2
   have heq : coprimeInclusion h ⟨toPrincipalIdeal (𝓞 K) K x, Subgroup.mem_comap.mp hx.1⟩ =
       ⟨toPrincipalIdeal (𝓞 K) K x, Subgroup.mem_comap.mp hx1.1⟩ := Subtype.ext rfl
   rw [heq]
-  exact mem_rayGroup_of_isRayElementOne m1 x hx1
+  exact Subgroup.subset_closure (rayGenerators_mem_of_isRayElementOne m1 x hx1)
 
 theorem rayGroup_le_comap_of_dvd (h : m1 ∣ m2) :
     rayGroup m2 ≤ (rayGroup m1).comap (coprimeInclusion h) := by

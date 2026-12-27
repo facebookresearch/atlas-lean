@@ -25,6 +25,7 @@ public import WantedExt.Complexity.NPComplete.SteinerTreeWanted
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Chord
+public import CSLibExt.Complexity.NPComplete.SteinerTreeChordalBipartiteSatDecPolyManyOneRedSteinerTreeChordalBipartite
 
 @[expose] public section
 
@@ -62,52 +63,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP` (`steinerTreeChordalBipartite_mem_NP`) and a polynomial-time many-one
-reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
-`satDec_polyManyOneRed_steinerTreeChordalBipartite`. `Cslib.Complexity.NPHard.of_polyManyOneRed`,
-applied to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into
-NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership.
+The polynomial-time many-one reduction is proved and re-exported by the module
+header above; only NP membership remains wanted here.
 -/
-
-/-- `G` is chordal bipartite: bipartite, and every cycle of length at least `6` has a chord
-(Mathlib's `Walk.IsChord`: an edge of `G` between two vertices of the cycle that is not an edge of
-the cycle). -/
-def IsChordalBipartite {V : Type*} (G : SimpleGraph V) : Prop :=
-  G.IsBipartite ∧ ∀ (v : V) (c : G.Walk v v), c.IsCycle → 6 ≤ c.length → ∃ e, c.IsChord e
-
-/-- Well-formedness of an instance: it is a well-formed STEINER TREE IN GRAPHS instance, every
-edge has weight `1`, its graph is chordal bipartite, it has at least one vertex, and `K` is
-positive. -/
-def WellFormed (i : SteinerTreeInstance) : Prop :=
-  SteinerTree.WellFormed i ∧ (∀ e ∈ i.2.1, e.2.2 = 1) ∧
-    IsChordalBipartite (SteinerTree.Graph i i.2.1) ∧ 0 < i.1 ∧ 0 < i.2.2.2
-
-/-- The parent instance with edge budget `K - 1` (a tree with at most `K` vertices has at most
-`K - 1` edges). -/
-def toEdgeBudget (i : SteinerTreeInstance) : SteinerTreeInstance :=
-  (i.1, i.2.1, i.2.2.1, i.2.2.2 - 1)
-
-open Classical in
-/-- STEINER TREE IN CHORDAL BIPARTITE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def steinerTreeChordalBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SteinerTreeInstance) x with
-  | some i => decide (WellFormed i ∧ SteinerTreeFeasible (toEdgeBudget i))
-  | none => false
 
 /-- **STEINER TREE IN CHORDAL BIPARTITE GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted steinerTreeChordalBipartite_mem_NP :
     steinerTreeChordalBipartiteDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to STEINER TREE IN CHORDAL BIPARTITE GRAPHS.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Müller and Brandstädt (1987). -/
-public theorem_wanted satDec_polyManyOneRed_steinerTreeChordalBipartite :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec steinerTreeChordalBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeChordalBipartite

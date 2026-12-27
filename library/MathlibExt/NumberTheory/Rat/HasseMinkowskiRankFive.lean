@@ -102,8 +102,8 @@ private theorem hm5_exists_sq (v : Place) :
 `x ≠ 0` in `ℚ_v`. Then the square class `x ℚ_v^{×2} = {x z ^ 2 | z ∈ ℚ_v, z ≠ 0}` is an open subset
 of `ℚ_v`.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013,
-Lecture 11, footnote 1 on p. 5, <https://math.mit.edu/classes/18.782/2013fa/LectureNotes11.pdf>. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, footnote 1 on
+p. 5)][sutherland2013ag-lec11]. -/
 theorem isOpen_squareClass (v : Place) {x : CompletedField v} (hx : x ≠ 0) :
     IsOpen {y : CompletedField v | ∃ z : CompletedField v, z ≠ 0 ∧ y = x * z ^ 2} := by
   obtain ⟨δ, hδ, hsq⟩ := hm5_exists_sq v
@@ -284,9 +284,8 @@ for every `b : Fin m → ℚ` with nonzero entries, if `∑ i, b i * x i ^ 2 = 0
 `a : Fin n → ℚ` have nonzero entries. If `∑ i, a i * x i ^ 2 = 0` has a solution `x ≠ 0` in `ℝ` and
 in `ℚ_[p]` for every prime `p`, then it has a solution `x ≠ 0` in `ℚ`.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013,
-Lecture 11, proof of Theorem 11.12, case `n ≥ 5`, p. 5,
-<https://math.mit.edu/classes/18.782/2013fa/LectureNotes11.pdf>. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, proof of
+Theorem 11.12, case `n ≥ 5`, p. 5)][sutherland2013ag-lec11]. -/
 theorem Rat.exists_diagonal_eq_zero_of_rank_ge_five {n : ℕ} (hn : 5 ≤ n)
     (ih : ∀ m : ℕ, (m = n - 2 ∨ m = n - 1) → ∀ b : Fin m → ℚ, (∀ i, b i ≠ 0) →
       (∃ x : Fin m → ℝ, x ≠ 0 ∧ ∑ i, (b i : ℝ) * x i ^ 2 = 0) →

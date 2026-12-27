@@ -24,8 +24,8 @@ Its diagonal `P → Q → R → P₁ → Q₁` is exact, with the third map
 factoring through `R → A₁ → P₁`.
 
 The classical braid lemma is due to C. T. C. Wall, *On the exactness of interlocking
-sequences*, L'Enseignement Mathématique 12 (1966), 95–100. Avocado authored this
-formalization, using the abelian refinement lemmas of Joël Riou in
+sequences*, L'Enseignement Mathématique 12 (1966), 95–100. This
+formalization uses the abelian refinement lemmas of Joël Riou in
 `Mathlib.CategoryTheory.Abelian.Refinements`.
 -/
 

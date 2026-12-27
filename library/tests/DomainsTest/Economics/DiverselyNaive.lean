@@ -410,10 +410,7 @@ private theorem optimalMenu_cutoff : ∃ θhat ∈ Icc (0 : ℝ) 1,
     ¬Exploitative (fun _ => 0) (TS (1 / 4)) (AvS (1 / 4)) ∧
     Exploitative (fun _ => 0) (TS (3 / 4)) (AvS (3 / 4)) := by
   obtain ⟨θhat, hmem, hhigh, hlow⟩ := diverselyNaive_exploitation_cutoff
-    (fun _ => 0) (fun a => a) (fun _ => 0) F0 TS (fun _ => 0) AvS μ0
-    continuous_const.continuousOn rfl continuous_id.continuousOn monotoneOn_const
-    μ0_isProbability μ0_supp (fun _ => rfl) F0_cont F0_strictMono TS_feasible
-    TS_integrable TS_optimal
+    (fun _ => 0) (fun a => a) TS (fun _ => 0) AvS TS_feasible
   have heq : θhat = 1 / 2 := by
     apply le_antisymm
     · by_contra h

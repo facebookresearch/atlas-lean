@@ -28,10 +28,6 @@ open MathlibExt.CategoryTheory.DGScalarExtensionModels
 
 universe u
 
-/-- Enrich the literal precomposition restriction with its fixed components. -/
-def_wanted enriched_dg_module_restriction (k : Type u) [CommRing k]
-    (C D : DGCat k) (f : C ⟶ D) : RestrictionModel f
-
 /-- Construct scalar extension on cofibrant objects with the displayed enriched adjunction. -/
 def_wanted cofibrant_dg_module_scalar_extension (k : Type u) [CommRing k]
     (C D : DGCat k) (f : C ⟶ D) (R : RestrictionModel f) : ExtensionModel f R

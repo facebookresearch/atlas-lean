@@ -18,3 +18,7 @@ Extensions of HyperLTL that compare traces asynchronously, by trajectories, stut
 - [Temporal test for one-segment-shifted alignment](shifted-segment-alignment.md)
 - [Temporal test for a machine step between aligned segments](aligned-counter-successor-test.md)
 - [Pointwise truth of finite HyperMTL matrices](finite-hypermtl-pointwise-matrix-truth.md)
+- [Countable submodels for asynchronous HyperLTL](countable-ahltl-submodels.md)
+- [Arithmetic consistency of asynchronous temporal truth tables](ahltl-temporal-truth-table.md)
+- [An alternating clock detects lockstep advancement](alternating-clock-detects-advancement.md)
+- [HyperLTL embeds into existential asynchronous HyperLTL](hyperltl-into-existential-ahltl.md)

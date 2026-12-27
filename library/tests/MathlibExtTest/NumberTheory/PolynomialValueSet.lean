@@ -16,6 +16,6 @@ open Polynomial
 example : (Set.range (fun x : ZMod 15 => (X ^ 2 : ℤ[X]).aeval x)).ncard =
     (Set.range (fun x : ZMod 3 => (X ^ 2 : ℤ[X]).aeval x)).ncard *
       (Set.range (fun x : ZMod 5 => (X ^ 2 : ℤ[X]).aeval x)).ncard :=
-  ncard_values_crt (X ^ 2 : ℤ[X]) (m := 3) (n := 5) (by decide) (by decide) (by decide)
+  ncard_values_crt (X ^ 2 : ℤ[X]) (m := 3) (n := 5) (by decide)
 
 #print axioms Polynomial.ncard_values_prime_powers

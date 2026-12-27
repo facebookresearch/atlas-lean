@@ -12,12 +12,15 @@ Consider the minimal surface equation $\operatorname{div}(\nabla u / \sqrt{1 + |
 - [The height equation and Scherk’s graph](../height-equation.md)
 - [Bernstein's theorem for minimal graphs in three-space](bernstein-theorem-in-r3.md)
 - [Monotonicity formula for minimal submanifolds in Euclidean space](monotonicity-formula-for-minimal-submanifolds.md)
+- [Gradient of a scalar function](../../../../../../../Analysis/real-functions/multivariable-calculus/gradient/gradient-of-a-scalar-function.md), for $\nabla u$ in the minimal surface equation.
 
 ## Proof depends on
 
 - [Bernstein's theorem for minimal graphs in three-space](bernstein-theorem-in-r3.md)
 - [Monotonicity formula for minimal submanifolds in Euclidean space](monotonicity-formula-for-minimal-submanifolds.md)
 - [Second variation of area and stability of minimal surfaces](second-variation-of-area-and-stability.md)
+- [Regularity under linear precomposition](../../../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/higher-differentiability-in-normed-spaces/regularity-under-linear-precomposition.md), for smoothness of the extension by unused coordinates.
+- [The chain rule for gradients](../../../../../../../Analysis/real-functions/multivariable-calculus/gradient/gradient-comp.md), for the gradient of the extended height.
 
 ## Expansion
 

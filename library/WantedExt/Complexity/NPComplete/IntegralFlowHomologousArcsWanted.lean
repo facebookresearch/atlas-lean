@@ -56,11 +56,6 @@ from SAT (`Cslib.CookLevin.satDec`).
 
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
 
-/-- **INTEGRAL FLOW WITH HOMOLOGOUS ARCS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted integralFlowHomologousArcs_mem_NP :
-    integralFlowHomologousArcsDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to INTEGRAL FLOW WITH HOMOLOGOUS ARCS.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 

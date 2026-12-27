@@ -45,12 +45,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted maxNTimesCoverage_mem_NP :
     maxNTimesCoverageDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MAXIMUM n-TIMES COVERAGE.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Liu, Dimitrakakis, Carter and Gifford (2022). -/
-public theorem_wanted satDec_polyManyOneRed_maxNTimesCoverage :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maxNTimesCoverageDec
-
 end MetaMathlibExt.Complexity.NPComplete.MaxNTimesCoverage

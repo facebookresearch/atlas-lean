@@ -32,18 +32,18 @@ private theorem dvd_coeff_pow_of_not_dvd {n q : ℕ} (hq : q.Prime) (hn : ¬ q �
   rw [← PowerSeries.coeff_map, map_pow, ← PowerSeries.map_frobenius_expand q hq.ne_zero,
     PowerSeries.coeff_map, PowerSeries.coeff_expand_of_not_dvd q hq.ne_zero _ hn, map_zero]
 
--- The bounds already imply `¬ q ∣ p`; retain the source's assumptions on `p`.
-set_option linter.unusedVariables false in
 /-- **A prime between $p/2$ and $p$ divides the representation counts of $p$.** For integers
 $k, n \ge 1$, let $r_k(n)$ be the number of representations of $n$ as an ordered sum of $k$ squares
 of integers and $t_k(n)$ the number of representations of $n$ as an ordered sum of $k$ triangular
-numbers $m(m+1)/2$ with $m \ge 0$. Let $p$ be an odd prime and $\ell$ a prime with
+numbers $m(m+1)/2$ with $m \ge 0$. Let $p$ be a natural number and $\ell$ a prime with
 $p/2 < \ell < p$. Then $\ell$ divides both $r_\ell(p)$ and $t_\ell(p)$.
 
 Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
 Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
-26 (2026), Article A93, Theorem 11 (`integers-2026-A93-thm-11`). -/
-public theorem prime_dvd_repCount_of_half_lt {p q : ℕ} (hp : p.Prime)
+26 (2026), Article A93, Theorem 11 (`integers-2026-A93-thm-11`).
+The source assumes $p$ is an odd prime; the case of an arbitrary natural number $p$ is derived
+here. -/
+public theorem prime_dvd_repCount_of_half_lt {p q : ℕ}
     (hq : q.Prime) (hpq : p < 2 * q) (hqp : q < p) :
     (q : ℤ) ∣ sumOfSquaresRepCount q p ∧ (q : ℤ) ∣ sumOfTriangularRepCount q p := by
   have hndvd : ¬ q ∣ p := Nat.not_dvd_of_lt_of_lt_mul_succ (k := 1)

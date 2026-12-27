@@ -130,11 +130,6 @@ lemma hess_double {ι : Type*} [Fintype ι] (H : ι → ℝ) (ν : ι → ℝ) :
     reactionEnthalpy H ((2 : ℝ) • ν) = 2 * reactionEnthalpy H ν :=
   hess_smul 2 H ν
 
-/-- The zero reaction has zero reaction enthalpy. -/
-lemma reactionEnthalpy_zero {ι : Type*} [Fintype ι] (H : ι → ℝ) :
-    reactionEnthalpy H 0 = 0 :=
-  map_zero _
-
 /-- Hess's law: the reaction enthalpy of a finite linear combination of reactions is the same
 linear combination of their reaction enthalpies. -/
 theorem hess_law {ι ρ : Type*} [Fintype ι] [Fintype ρ] (H : ι → ℝ) (ν : ρ → ι → ℝ)

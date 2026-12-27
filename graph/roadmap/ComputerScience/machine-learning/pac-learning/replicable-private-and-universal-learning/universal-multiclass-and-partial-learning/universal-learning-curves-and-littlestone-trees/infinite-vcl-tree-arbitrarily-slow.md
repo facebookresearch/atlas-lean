@@ -13,7 +13,11 @@ From $R$ build probabilities $p_1, p_2, \dots$ with $\sum_k p_k = 1$ and increas
 ## Depends on
 
 - [Realizable distributions, learning curves and universal rates](universal-rate.md)
-- [VCL trees and the VCL dimension](vcl-tree.md)
+- [Infinite VCL trees](vcl-trees/infinite-vcl-tree.md)
+
+## Proof depends on
+
+- [Fatou's lemma](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 
 ## Sources
 

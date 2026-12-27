@@ -5,11 +5,8 @@ Let $f$ be a complex-valued multiplicative arithmetic function
 $m > n \ge 1$.
 Let $p$ be a prime such that $f(q^s) = q^{2s}$ for every prime $q < p$ and every integer
 $s \ge 1$.
-If $p$ is odd and $f(p) = p^2$, then $f(p^r) = p^{2r}$ for every integer $r \ge 2$.
-
-The hypothesis $p \ne 2$ is needed: the function with $f(n) = 0$ if $4 \mid n$, $f(n) = 4$ if
-$n \equiv 2 \pmod 4$ and $f(n) = 1$ otherwise satisfies the hypotheses for $p = 2$, but
-$f(4) = 0$.
+If $p$ is odd and $f(p) = p^2$, then $f(p^r) = p^{2r}$ for every natural number $r$ (Park states
+$r \ge 2$; including $r = 0, 1$ is derived here).
 
 ## Sources
 

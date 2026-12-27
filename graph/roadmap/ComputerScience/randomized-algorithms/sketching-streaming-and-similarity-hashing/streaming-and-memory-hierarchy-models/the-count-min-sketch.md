@@ -1,28 +1,35 @@
 # The Count-Min sketch
 
-Let $0 < \varepsilon, \delta < 1$. A stream consists of updates $(j, c)$ with $j \in [n]$ and a positive integer $c$, the *cash-register* model, and the frequency $f_j$ is the total weight of the updates to $j$. Write $\|f_{-a}\|_1 = \sum_{j \ne a} f_j$.
+Let $n \in \mathbb{N}$ be the number of keys, $\varepsilon > 0$ and
+$0 < \delta < 1$, and put $k = \lceil 2/\varepsilon \rceil$ and
+$t = \lceil \log_2(1/\delta) \rceil$, so that $t \ge 1$. A stream is a finite list of updates
+$(j, c)$ with a key $j \in \{0, \dots, n - 1\}$ and a weight $c \in \mathbb{N}$, zero allowed;
+the frequency $f_j$ is the total weight of the updates to $j$. A hash family is a finite set $S$
+of seeds with a function $h_s$ from the keys to $\{0, \dots, k - 1\}$ for each seed $s$; it has
+the *collision condition* when $S$ is nonempty and, for all distinct keys $x \ne y$, at most
+$|S|/k$ seeds $s$ give $h_s(x) = h_s(y)$. A *2-universal* family has nonempty $S$ and, for
+any two distinct keys, a uniform seed gives a uniform ordered pair of outputs among all $k^2$
+pairs. This implies the collision condition. With row seeds
+$s_0, \dots, s_{t-1} \in S$, the counter $C[i][b] = \sum_{j : h_{s_i}(j) = b} f_j$ is the total
+weight of the updates whose key row $i$ hashes to $b$, and the estimate for a key $a$ is
+$\hat f_a = \min_i C[i][h_{s_i}(a)]$.
 
-The *Count-Min sketch* keeps a $t \times k$ array $C$ of counters, with $k = \lceil 2/\varepsilon \rceil$ and $t = \lceil \log_2(1/\delta) \rceil$, and $t$ hash functions $h_1, \dots, h_t : [n] \to [k]$ drawn independently from a 2-universal family.
-- Each update $(j, c)$ adds $c$ to $C[i][h_i(j)]$ for every row $i$.
-- The estimate for $a$ is $\hat f_a = \min_i C[i][h_i(a)]$.
+1. For every hash family with the collision condition, every stream and every key $a$,
+   $\hat f_a \ge f_a$ for every choice of the row seeds.
+2. For the same data, if the $t$ row seeds are drawn uniformly and independently from $S$, the
+   event $\hat f_a > f_a + \varepsilon \sum_{j \ne a} f_j$ has probability at most $\delta$.
+3. There is a function $B(\varepsilon, \delta, m, n)$, with
+   $B = O(\varepsilon^{-1} \log_2(1/\delta) (\log_2 m + \log_2 n))$ as $\varepsilon \to 0^+$,
+   $\delta \to 0^+$, $m \to \infty$ and $n \to \infty$ jointly, such that for all $n$,
+   $\varepsilon$ and $\delta$ as above some 2-universal family has the following properties for
+   every $m \in \mathbb{N}$: every counter of every stream of total weight at most $m$ lies in
+   $\{0, \dots, m\}$, and there are at most $2^{B(\varepsilon, \delta, m, n)}$ sketch states, a
+   state being $t$ row seeds and a $t \times k$ table of counters in $\{0, \dots, m\}$. So the
+   states can be written injectively as strings of $B(\varepsilon, \delta, m, n)$ bits.
 
-**Theorem.** For every $a$:
-1. $\hat f_a \ge f_a$ always;
-2. $\Pr\bigl[\hat f_a > f_a + \varepsilon \|f_{-a}\|_1\bigr] \le \delta$;
-3. the sketch uses $O(\varepsilon^{-1} \log(1/\delta) \cdot (\log m + \log n))$ bits, where $m$ bounds the total weight of the stream.
-
-**Proof.**
-1. Every counter that $a$ hashes to has received all of $a$'s weight, and all weights are positive.
-2. The excess $X_i = \sum_{j \ne a} f_j [h_i(j) = h_i(a)]$ in row $i$ is nonnegative, and has expectation at most $\|f_{-a}\|_1/k$ by 2-universality. If $\|f_{-a}\|_1 = 0$, every excess is $0$. Otherwise Markov's inequality gives $\Pr[X_i > \varepsilon\|f_{-a}\|_1] \le 1/(k\varepsilon) \le 1/2$. The rows are independent, so the minimum excess exceeds $\varepsilon\|f_{-a}\|_1$ with probability at most $2^{-t} \le \delta$.
-
-## Depends on
-
-- [Frequency of an element in a stream](../frequency-moments-of-data-streams/freq.md)
-
-## Background
-
-- [The Misra–Gries frequency estimates](the-misra-gries-frequency-estimates.md)
+Items 1 and 2 hold for every hash family with the collision condition; item 3 gives one
+2-universal family for each $n$, $\varepsilon$ and $\delta$, not a bound for all families.
 
 ## Sources
 
-- A. Chakrabarti, *Data Stream Algorithms*, lecture notes, Dartmouth College (update of 1 July 2025), <https://www.cs.dartmouth.edu/~ac/Teach/data-streams-lecnotes.pdf>, Section 5.4: Algorithm 9 (the Count-Min sketch with $k = 2/\varepsilon$ columns, $t = \lceil \log(1/\delta) \rceil$ rows, and independent 2-universal hash functions), and Section 5.4.1 (the overestimate in the cash-register model, $\mathbb{E} X_i = \|f_{-a}\|_1/k$, Markov's inequality, independence of the rows, and the space bound).
+- [A. Chakrabarti, *Data Stream Algorithms* (§5.4, Algorithm 9 and the space bound stated after it; §5.4.1; §0.3; Definition 0.4.5)](<https://www.cs.dartmouth.edu/~ac/Teach/data-streams-lecnotes.pdf>): the sketch with $k = 2/\varepsilon$ (Algorithm 9), items 1 and 2 for 2-universal families (Definition 0.4.5) and positive weights (§5.4.1), and the space bound, which the source states with no proof and no named family, with $m$ bounding $\sum_j f_j$ (§0.3). The weaker collision hypothesis in items 1 and 2, zero weights, the ceiling in $k$, and the family, the bit budget and the asymptotic form of item 3 are derived here.

@@ -372,7 +372,7 @@ Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, S
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.2, p. 315 (`c₃` and (3.2.2)). -/
 theorem norm_residueRemainder_le_sSup_of_fundamental (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧
     ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
-    {d : ℤ} (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
+    {d : ℤ}
     (hd : 4 < d)
     {M : ℝ} (hM : 0 < M) {η η' : ℝ} (hη : 0 < η) (hη4 : η ≤ 1 / 4)
     (hη' : 0 < η') {V : Set ℂ} {Ψ' : ℂ → ℂ} (hsub : {s : ℂ | 1 ≤ s.re} ⊆ V)

@@ -151,7 +151,8 @@ private theorem card_prime_mul_le_of_crt {ι : Type*} {M p k N : ℕ} [NeZero M]
       obtain ⟨hleft, hright⟩ := (split i x _).mp hxi
       change (crt x).2 = r at hr
       exact Finset.mem_biUnion.mpr
-        ⟨i, Finset.mem_filter.mpr ⟨hi, hr ▸ hright⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hleft⟩⟩
+        ⟨i, Finset.mem_filter.mpr ⟨hi, hr ▸ hright⟩,
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _, hleft⟩⟩
     · intro t ht
       obtain ⟨i, hi, hti⟩ := Finset.mem_biUnion.mp ht
       obtain ⟨hi, hright⟩ := Finset.mem_filter.mp hi
@@ -169,7 +170,8 @@ private theorem card_prime_mul_le_of_crt {ι : Type*} {M p k N : ℕ} [NeZero M]
         (p : ZMod N) * (crt (b i)).2) := by
     rw [map_mul, map_natCast]
     rfl
-  have hselected (r : ZMod N) : selected (p : ZMod (p ^ k * N)) ((p : ZMod N) * r) = selected 1 r := by
+  have hselected (r : ZMod N) :
+      selected (p : ZMod (p ^ k * N)) ((p : ZMod N) * r) = selected 1 r := by
     ext i
     simp only [selected, Finset.mem_filter, cartMul, one_mul]
     simp only [map_mul]
@@ -204,7 +206,8 @@ private theorem card_mul_le {ι : Type*} {M : ℕ} [NeZero M] (s : Finset ι)
     | prime p hp =>
       intro _ c
       have hm0 i : m i ≠ 0 := ne_zero_of_dvd_ne_zero hM (hm i)
-      exact card_prime_mul_le_of_crt (Nat.ordProj_mul_ordCompl_eq_self M p) (Nat.coprime_ordCompl hp hM) s hm
+      exact card_prime_mul_le_of_crt (Nat.ordProj_mul_ordCompl_eq_self M p)
+        (Nat.coprime_ordCompl hp hM) s hm
         (fun i => (m i).factorization p) (fun i => ordCompl[p] (m i))
         (fun i => ((Nat.factorization_le_iff_dvd (hm0 i) hM).mpr (hm i)) p)
         (fun i => Nat.ordCompl_dvd_ordCompl_of_dvd (hm i) p)
@@ -223,10 +226,12 @@ private theorem card_mul_le {ι : Type*} {M : ℕ} [NeZero M] (s : Finset ι)
 
 private theorem card_range_eq_card_zmod {ι : Type*} {M : ℕ} [NeZero M] (s : Finset ι)
     {m : ι → ℕ} (hm : ∀ i, m i ∣ M) (b : ι → ℤ) (a : ℤ) :
-    (s.biUnion fun i => (Finset.range M).filter fun (x : ℕ) => (x : ℤ) ≡ a * b i [ZMOD ↑(m i)]).card =
+    (s.biUnion fun i => (Finset.range M).filter fun (x : ℕ) =>
+        (x : ℤ) ≡ a * b i [ZMOD ↑(m i)]).card =
       (residueUnion s hm (fun i => (b i : ZMod M)) (a : ZMod M)).card := by
   have hmem (x : ℕ) (hx : x < M) :
-      x ∈ (s.biUnion fun i => (Finset.range M).filter fun (y : ℕ) => (y : ℤ) ≡ a * b i [ZMOD ↑(m i)]) ↔
+      x ∈ (s.biUnion fun i => (Finset.range M).filter fun (y : ℕ) =>
+          (y : ℤ) ≡ a * b i [ZMOD ↑(m i)]) ↔
         (x : ZMod M) ∈ residueUnion s hm (fun i => (b i : ZMod M)) (a : ZMod M) := by
     simp only [residueUnion, residueClass, Finset.mem_biUnion, Finset.mem_filter, Finset.mem_range,
       Finset.mem_univ, hx, true_and, ← Int.cast_mul, map_intCast, map_natCast]
@@ -253,7 +258,8 @@ minimizes the size of the union in `range M`. -/
 theorem card_biUnion_filter_modEq_zero_le {ι : Type*} [Fintype ι] {M : ℕ}
     {m : ι → ℕ} (hm : ∀ i, m i ∣ M) (b : ι → ℤ) (a : ℤ) :
     (univ.biUnion fun i => (range M).filter fun (x : ℕ) => (x : ℤ) ≡ 0 [ZMOD ↑(m i)]).card ≤
-      (univ.biUnion fun i => (range M).filter fun (x : ℕ) => (x : ℤ) ≡ a * b i [ZMOD ↑(m i)]).card := by
+      (univ.biUnion fun i => (range M).filter fun (x : ℕ) =>
+        (x : ℤ) ≡ a * b i [ZMOD ↑(m i)]).card := by
   obtain rfl | hM := eq_or_ne M 0
   · simp
   have : NeZero M := ⟨hM⟩
@@ -268,7 +274,8 @@ by a number coprime to `M` maximizes the size of the union in `range M`. -/
 theorem card_biUnion_filter_modEq_le_of_coprime {ι : Type*} [Fintype ι] {M : ℕ}
     {m : ι → ℕ} (hm : ∀ i, m i ∣ M) (b : ι → ℤ) (a : ℤ) {u : ℕ} (hu : u.Coprime M) :
     (univ.biUnion fun i => (range M).filter fun (x : ℕ) => (x : ℤ) ≡ a * b i [ZMOD ↑(m i)]).card ≤
-      (univ.biUnion fun i => (range M).filter fun (x : ℕ) => (x : ℤ) ≡ (u : ℤ) * b i [ZMOD ↑(m i)]).card := by
+      (univ.biUnion fun i => (range M).filter fun (x : ℕ) =>
+        (x : ℤ) ≡ (u : ℤ) * b i [ZMOD ↑(m i)]).card := by
   obtain rfl | hM := eq_or_ne M 0
   · simp
   have : NeZero M := ⟨hM⟩
@@ -284,8 +291,10 @@ theorem card_biUnion_filter_modEq_le_of_coprime {ι : Type*} [Fintype ι] {M : �
 the common multiple `M` gives unions of equal size in `range M`. -/
 theorem card_biUnion_filter_modEq_eq_of_coprime {ι : Type*} [Fintype ι] {M : ℕ}
     {m : ι → ℕ} (hm : ∀ i, m i ∣ M) (b : ι → ℤ) {u v : ℕ} (hu : u.Coprime M) (hv : v.Coprime M) :
-    (univ.biUnion fun i => (range M).filter fun (x : ℕ) => (x : ℤ) ≡ (u : ℤ) * b i [ZMOD ↑(m i)]).card =
-      (univ.biUnion fun i => (range M).filter fun (x : ℕ) => (x : ℤ) ≡ (v : ℤ) * b i [ZMOD ↑(m i)]).card :=
+    (univ.biUnion fun i => (range M).filter fun (x : ℕ) =>
+      (x : ℤ) ≡ (u : ℤ) * b i [ZMOD ↑(m i)]).card =
+      (univ.biUnion fun i => (range M).filter fun (x : ℕ) =>
+        (x : ℤ) ≡ (v : ℤ) * b i [ZMOD ↑(m i)]).card :=
   le_antisymm (card_biUnion_filter_modEq_le_of_coprime hm b u hv)
     (card_biUnion_filter_modEq_le_of_coprime hm b v hu)
 

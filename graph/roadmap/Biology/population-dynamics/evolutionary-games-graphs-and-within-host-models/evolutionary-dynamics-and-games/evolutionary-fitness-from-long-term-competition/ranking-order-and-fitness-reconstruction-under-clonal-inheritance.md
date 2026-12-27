@@ -18,6 +18,26 @@ $$\vec B\,(\vec M_{k+1} - \vec M_k) + \vec M_{k+1}C\vec M_{k+1}^{\top} - \vec M_
 
 in the unknown coefficients (normalized, e.g. $B_1 = 1$), solvable by linear programming. The evolutionarily optimal strategy maximizes the fitted $Y$ over the feasible set, which for function-valued traits is typically attained on the boundary of the attainable parameter region.
 
+## Depends on
+
+- [Clonal population trajectory](../is-clonal-trajectory.md)
+- [Uniform density ranking](../density-better.md)
+- [Uniform long-run per-capita rates](../has-uniform-growth-rates.md)
+- [Quadratic fitness score](../quadratic-fitness.md)
+- [Coefficient constraints for a ranked sample](../fits-ranking.md)
+
+## Proof depends on
+
+- [Strict order of density rankings](../is-strict-order-density-better.md)
+- [Ranking by mean growth rates](../density-better-of-rate-lt.md) under local continuity and positivity
+- [Exact reconstruction of a strict sample order](../strict-anti-quadratic-fitness-iff.md)
+- [Constraints from growth-rate rankings](../fits-ranking-of-rates.md) for an order-preserving quadratic score
+- [Attainment of fitted fitness](../exists-max-quadratic-fitness.md) on a nonempty compact feasible set with continuous traits
+- A second-order approximation of smooth fitness in trait coordinates
+- Conditions for the approximation to preserve the sample ranking
+- Feasibility of the normalised linear inequalities
+- Conditions for a boundary optimum in the attainable trait region
+
 ## Expansion
 
 Ranking only needs the sign of the long-run growth difference, so the method uses competition outcomes rather than an assumed optimization criterion; a quadratic $Y$ makes the final maximization over function-valued strategies (such as a daily depth trajectory of migrating zooplankton) semi-analytic. If too many strategies are ranked, the inequalities can become infeasible, signalling that the quadratic model of $Y$ is too crude on that region. The approach fails when the ranking depends on initial conditions (frequency-dependent selection), although special cases such as a single predator with competing prey strategies can still be handled.

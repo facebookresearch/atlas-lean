@@ -18,8 +18,8 @@ public import Mathlib.Data.Set.Card
 Edges within a vertex set, coordinate sums over edge sets, indexed spanning trees and the
 spanning tree polytope of a finite edge-indexed multigraph. Parallel edges keep distinct
 identities. Edmonds' theorem that the polytope is the convex hull of the spanning-tree
-indicator vectors is stated, with its proof deferred, in
-`WantedExt.ComputerScience.SpanningTreePolytopeWanted`.
+indicator vectors is proved in
+`MathlibExt.Combinatorics.SimpleGraph.SpanningTreePolytopeConvexHull`.
 -/
 
 @[expose] public section

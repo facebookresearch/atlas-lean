@@ -190,7 +190,7 @@ lemma ons_loopWeight_loopRev {L n : ℕ} [NeZero L] [NeZero n] (x ω : ℂ)
 `f v = g (ons_loopRev L v)` for every length-`n` dart sequence `v`, then the sum of `f` over
 sequences that visit `e` and avoid its reverse equals the sum of `g` over sequences that visit the
 reverse of `e` and avoid `e`. -/
-private lemma ons_loopSum_filter_loopRev {L : ℕ} [NeZero L] {n : ℕ} [NeZero n] (e : ons_Dart L)
+lemma ons_loopSum_filter_loopRev {L : ℕ} [NeZero L] {n : ℕ} [NeZero n] (e : ons_Dart L)
     (f g : (Fin n → ons_Dart L) → ℂ) (hfg : ∀ v, f v = g (ons_loopRev L v)) :
     (∑ v ∈ (Finset.univ.filter (fun v : Fin n → ons_Dart L =>
         (∃ i, v i = e) ∧ ¬ ∃ j, v j = ons_dartRev L e)), f v)

@@ -77,22 +77,46 @@ noncomputable def minWageProfit (m : Model) (w L : ℝ) : ℝ :=
 def IsMinWageEmployment (m : Model) (w L : ℝ) : Prop :=
   0 ≤ L ∧ ∀ L', 0 ≤ L' → minWageProfit m w L' ≤ minWageProfit m w L
 
+/-- Unregulated profit is a downward parabola with vertex at monopsony employment:
+`profit L = profit L_m - (δ / 2 + β) (L - L_m)²`. -/
+private theorem profit_eq_profit_monopsonyEmployment_sub (m : Model) (L : ℝ) :
+    profit m L = profit m (monopsonyEmployment m)
+      - (m.δ / 2 + m.β) * (L - monopsonyEmployment m) ^ 2 := by
+  have hpos : 0 < m.δ + 2 * m.β := by linarith [m.β_pos, m.δ_nonneg]
+  have hγ : m.γ = m.α + monopsonyEmployment m * (m.δ + 2 * m.β) := by
+    unfold monopsonyEmployment
+    rw [div_mul_cancel₀ _ (ne_of_gt hpos)]
+    ring
+  unfold profit revenue supplyWage
+  rw [hγ]
+  ring
+
 /-- Monopsony employment maximizes unregulated profit. -/
 theorem profit_le_profit_monopsonyEmployment (m : Model) (L : ℝ) :
     profit m L ≤ profit m (monopsonyEmployment m) := by
+  have e := mul_nonneg (show 0 ≤ m.δ / 2 + m.β by linarith [m.β_pos, m.δ_nonneg])
+    (sq_nonneg (L - monopsonyEmployment m))
+  linarith [profit_eq_profit_monopsonyEmployment_sub m L]
+
+/-- Above the monopsony wage `w_m < w`, monopsony employment is positive and lies strictly
+below some cutoff `Ls`: the supply wage is at most `w` exactly up to `Ls`, and at least `w`
+exactly from `Ls` on. -/
+private lemma exists_kink (m : Model) {w : ℝ} (hlo : monopsonyWage m < w) :
+    ∃ Ls, 0 < monopsonyEmployment m ∧ monopsonyEmployment m < Ls ∧
+      ∀ L, (supplyWage m L ≤ w ↔ L ≤ Ls) ∧ (w ≤ supplyWage m L ↔ Ls ≤ L) := by
   have hβ : 0 < m.β := m.β_pos
-  have hδ : 0 ≤ m.δ := m.δ_nonneg
-  have hpos : 0 < m.δ + 2 * m.β := by linarith
-  have hγ : m.γ - m.α = monopsonyEmployment m * (m.δ + 2 * m.β) := by
-    unfold monopsonyEmployment
-    exact (div_mul_cancel₀ _ (ne_of_gt hpos)).symm
-  have e := mul_nonneg (show 0 ≤ m.δ / 2 + m.β by linarith)
-    (sq_nonneg (monopsonyEmployment m - L))
-  have hkey : (L - monopsonyEmployment m) * (m.γ - m.α)
-      = (L - monopsonyEmployment m) * (monopsonyEmployment m * (m.δ + 2 * m.β)) := by
-    rw [hγ]
-  unfold profit revenue supplyWage
-  linarith
+  refine ⟨(w - m.α) / m.β, ?_, ?_, fun L => ⟨?_, ?_⟩⟩
+  · unfold monopsonyEmployment
+    exact div_pos (by linarith [m.α_lt_γ]) (by linarith [m.δ_nonneg])
+  · rw [lt_div_iff₀ hβ]
+    unfold monopsonyWage supplyWage at hlo
+    linarith
+  · rw [le_div_iff₀ hβ]
+    unfold supplyWage
+    constructor <;> intro h <;> linarith
+  · rw [div_le_iff₀ hβ]
+    unfold supplyWage
+    constructor <;> intro h <;> linarith
 
 /-- **Minimum wage raises monopsony employment.** For a minimum wage strictly
 between the monopsony wage and the marginal revenue product at monopsony
@@ -102,18 +126,9 @@ theorem monopsonyEmployment_lt_of_isMinWageEmployment (m : Model) {w L : ℝ}
     (hlo : monopsonyWage m < w) (hhi : w < m.γ - m.δ * monopsonyEmployment m)
     (hL : IsMinWageEmployment m w L) :
     monopsonyEmployment m < L := by
-  have hβ : 0 < m.β := m.β_pos
   have hδ : 0 ≤ m.δ := m.δ_nonneg
-  have hpos : 0 < m.δ + 2 * m.β := by linarith
-  have hLm_pos : 0 < monopsonyEmployment m := by
-    unfold monopsonyEmployment
-    exact div_pos (by linarith [m.α_lt_γ]) hpos
   have hh : 0 < m.γ - w - m.δ * monopsonyEmployment m := by linarith
-  set Ls : ℝ := (w - m.α) / m.β with hLs_def
-  have hLs : monopsonyEmployment m < Ls := by
-    rw [hLs_def, lt_div_iff₀ hβ]
-    unfold monopsonyWage supplyWage at hlo
-    linarith
+  obtain ⟨Ls, hLm_pos, hLs, hkink⟩ := exists_kink m hlo
   have hLsLm : 0 < Ls - monopsonyEmployment m := sub_pos.mpr hLs
   have hδ1 : 0 < m.δ + 1 := by linarith
   have ht1 : 0 < (Ls - monopsonyEmployment m) / 2 := by linarith
@@ -153,15 +168,7 @@ theorem monopsonyEmployment_lt_of_isMinWageEmployment (m : Model) {w L : ℝ}
     rw [hLp_def]
     linarith
   have hLp_nonneg : 0 ≤ Lp := le_trans (le_of_lt hLm_pos) (le_of_lt hLp_gt)
-  have hβne : m.β ≠ 0 := ne_of_gt hβ
-  have hβLs : m.β * Ls = w - m.α := by
-    rw [hLs_def]
-    field_simp
-  have hsupply_Lp : supplyWage m Lp < w := by
-    have hmul : m.β * Lp < m.β * Ls := mul_lt_mul_of_pos_left hLp_Ls hβ
-    unfold supplyWage
-    linarith
-  have hmax_Lp : max w (supplyWage m Lp) = w := max_eq_left (le_of_lt hsupply_Lp)
+  have hmax_Lp : max w (supplyWage m Lp) = w := max_eq_left ((hkink Lp).1.mpr hLp_Ls.le)
   by_contra hcon
   have hle : L ≤ monopsonyEmployment m := le_of_not_gt hcon
   obtain ⟨hLnonneg, hLmax⟩ := hL
@@ -200,59 +207,26 @@ theorem monopsonyEmployment_lt_of_isMinWageEmployment (m : Model) {w L : ℝ}
 theorem exists_isMinWageEmployment (m : Model) {w : ℝ}
     (hlo : monopsonyWage m < w) :
     ∃ L, IsMinWageEmployment m w L := by
-  have hβ : 0 < m.β := m.β_pos
   have hδ : 0 ≤ m.δ := m.δ_nonneg
-  have hpos : 0 < m.δ + 2 * m.β := by linarith
-  have hβne : m.β ≠ 0 := ne_of_gt hβ
-  have hLm_pos : 0 < monopsonyEmployment m := by
-    unfold monopsonyEmployment
-    exact div_pos (by linarith [m.α_lt_γ]) hpos
-  set Ls : ℝ := (w - m.α) / m.β with hLs_def
-  have hLs : monopsonyEmployment m < Ls := by
-    rw [hLs_def, lt_div_iff₀ hβ]
-    unfold monopsonyWage supplyWage at hlo
-    linarith
+  obtain ⟨Ls, hLm_pos, hLs, hkink⟩ := exists_kink m hlo
   have hLs_nonneg : 0 ≤ Ls := le_trans (le_of_lt hLm_pos) (le_of_lt hLs)
-  have hβLs : m.β * Ls = w - m.α := by
-    rw [hLs_def]
-    field_simp
-  have hsupply_le : ∀ L : ℝ, supplyWage m L ≤ w ↔ L ≤ Ls := by
-    intro L
-    unfold supplyWage
-    constructor
-    · intro h
-      have h1 : m.β * L ≤ m.β * Ls := by linarith
-      exact le_of_mul_le_mul_left h1 hβ
-    · intro h
-      have h1 : m.β * L ≤ m.β * Ls := mul_le_mul_of_nonneg_left h (le_of_lt hβ)
-      linarith
-  have hsupply_ge : ∀ L : ℝ, Ls ≤ L → w ≤ supplyWage m L := by
-    intro L hL
-    unfold supplyWage
-    have h1 : m.β * Ls ≤ m.β * L := mul_le_mul_of_nonneg_left hL (le_of_lt hβ)
-    linarith
   have hMW_le : ∀ L : ℝ, L ≤ Ls → minWageProfit m w L = revenue m L - w * L := by
     intro L hL
     unfold minWageProfit
-    rw [max_eq_left ((hsupply_le L).mpr hL)]
+    rw [max_eq_left ((hkink L).1.mpr hL)]
   have hMW_ge : ∀ L : ℝ, Ls ≤ L → minWageProfit m w L = profit m L := by
     intro L hL
     unfold minWageProfit profit
-    rw [max_eq_right (hsupply_ge L hL)]
-  have hγ : m.γ - m.α = monopsonyEmployment m * (m.δ + 2 * m.β) := by
-    unfold monopsonyEmployment
-    exact (div_mul_cancel₀ _ (ne_of_gt hpos)).symm
+    rw [max_eq_right ((hkink L).2.mpr hL)]
   have hprofit_decr : ∀ a b : ℝ, monopsonyEmployment m ≤ a → a ≤ b →
       profit m b ≤ profit m a := by
     intro a b ha hab
-    have e1 := mul_nonneg (sub_nonneg.mpr hab)
-      (mul_nonneg (show 0 ≤ m.δ / 2 + m.β by linarith)
-        (show 0 ≤ a + b - 2 * monopsonyEmployment m by linarith))
-    have hkey : (b - a) * (m.γ - m.α)
-        = (b - a) * (monopsonyEmployment m * (m.δ + 2 * m.β)) := by
-      rw [hγ]
-    unfold profit revenue supplyWage
-    linarith
+    have hsq : (a - monopsonyEmployment m) ^ 2 ≤ (b - monopsonyEmployment m) ^ 2 :=
+      pow_le_pow_left₀ (sub_nonneg.mpr ha) (sub_le_sub_right hab _) 2
+    have e := mul_le_mul_of_nonneg_left hsq
+      (show 0 ≤ m.δ / 2 + m.β by linarith [m.β_pos])
+    linarith [profit_eq_profit_monopsonyEmployment_sub m a,
+      profit_eq_profit_monopsonyEmployment_sub m b]
   have hcont : ContinuousOn (fun L => revenue m L - w * L) (Set.Icc 0 Ls) := by
     apply Continuous.continuousOn
     unfold revenue

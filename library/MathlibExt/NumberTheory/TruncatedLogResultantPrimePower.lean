@@ -13,10 +13,8 @@ public import MathlibExt.NumberTheory.TruncatedLogDiscriminant
 /-!
 # The truncated logarithmic resultant at prime powers
 
-For a prime `p ≡ 1 (mod 4)` and a positive exponent `e`, the resultant product
-in degree `p ^ e` is nonzero modulo `p`. For any odd prime `p` and positive `e`,
-it is also nonzero modulo `p` in degree `p ^ (2 * e)`. The modular argument does
-not require `p ≠ 2`, but the even-power statement retains it as in Theorem 2.
+For any prime `p` and positive exponent `e`, the resultant product is nonzero modulo `p`
+in both degree `p ^ e` and degree `p ^ (2 * e)`.
 
 ## References
 
@@ -34,16 +32,15 @@ module, reusing `monomial_resultant_ne_zero` from
 namespace MetaMathlibExt
 
 open not_isSquare_discr_truncatedLog_three_five_seven_mul in
-set_option linter.unusedVariables false in
-/-- **A prime $p \equiv 1 \pmod 4$ does not divide $\mathcal{P}_{p^e}$.** Let $p$ be a prime with
-$p \equiv 1 \pmod 4$, let $e \ge 1$, and let $\mathcal{P}_n$ be the truncated logarithmic
+/-- **A prime $p$ does not divide $\mathcal{P}_{p^e}$.** Let $p$ be a prime, let $e \ge 1$, and
+let $\mathcal{P}_n$ be the truncated logarithmic
 resultant product. Then $p$ does not divide $\mathcal{P}_{p^e}$.
 
 Source: Cullinan and Gajek-Leonard, *On the Discriminants of Truncated
 Logarithmic Polynomials*, INTEGERS 25 (2025), Article A39, Theorem 4
 (`integers-2025-A39-thm-4`). -/
 public theorem not_dvd_truncatedLogResultantProduct_of_prime_power {p e : ℕ}
-    (hp : p.Prime) (hp4 : p % 4 = 1) (he : 1 ≤ e) :
+    (hp : p.Prime) (he : 1 ≤ e) :
     ¬ (p : ℤ) ∣ truncatedLogResultantProduct (p ^ e) := by
   let _ : Fact p.Prime := ⟨hp⟩
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
@@ -52,8 +49,7 @@ public theorem not_dvd_truncatedLogResultantProduct_of_prime_power {p e : ℕ}
     (pow_lt_pow_right₀ hp.one_lt (Nat.lt_succ_self e)) (by omega)
 
 open not_isSquare_discr_truncatedLog_three_five_seven_mul in
-set_option linter.unusedVariables false in
-/-- **An odd prime $p$ does not divide $\mathcal{P}_{p^{2e}}$.** Let $p$ be an odd prime, let
+/-- **A prime $p$ does not divide $\mathcal{P}_{p^{2e}}$.** Let $p$ be a prime, let
 $e \ge 1$, and let $\mathcal{P}_n$ be the truncated logarithmic resultant product. Then $p$ does
 not divide $\mathcal{P}_{p^{2e}}$.
 
@@ -61,7 +57,7 @@ Source: Cullinan and Gajek-Leonard, *On the Discriminants of Truncated
 Logarithmic Polynomials*, INTEGERS 25 (2025), Article A39, Theorem 2
 (`integers-2025-A39-thm-2`). -/
 public theorem not_dvd_truncatedLogResultantProduct_of_even_power {p e : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (he : 1 ≤ e) :
+    (hp : p.Prime) (he : 1 ≤ e) :
     ¬ (p : ℤ) ∣ truncatedLogResultantProduct (p ^ (2 * e)) := by
   let _ : Fact p.Prime := ⟨hp⟩
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]

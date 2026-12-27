@@ -698,7 +698,7 @@ lemma qp_Jset_subset_biUnion (d K : ℕ) :
   exact ⟨i, Finset.mem_univ _, by rw [qp_Jslab, Finset.mem_filter]; exact ⟨Finset.mem_univ _, hi⟩⟩
 
 /-- Each coordinate slab has at most `(4K + 3)^{d-1}` sites. -/
-lemma qp_Jslab_card (d K : ℕ) (hd : 1 ≤ d) (i : Fin d) :
+lemma qp_Jslab_card (d K : ℕ) (i : Fin d) :
     (qp_Jslab d K i).card ≤ (2 * (2 * K + 1) + 1) ^ (d - 1) := by
   classical
   have hsub : (qp_Jslab d K i).image (Subtype.val : boxVerts d (2 * K + 1) → Site d)
@@ -734,14 +734,14 @@ lemma qp_Jslab_card (d K : ℕ) (hd : 1 ≤ d) (i : Fin d) :
           Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
 
 /-- The hyperplane set has at most `d (4K + 3)^{d-1}` sites. -/
-lemma qp_Jset_card_le (d K : ℕ) (hd : 1 ≤ d) :
+lemma qp_Jset_card_le (d K : ℕ) :
     (qp_Jset d K).card ≤ d * (2 * (2 * K + 1) + 1) ^ (d - 1) := by
   calc (qp_Jset d K).card
       ≤ (Finset.univ.biUnion (fun i : Fin d => qp_Jslab d K i)).card :=
         Finset.card_le_card (qp_Jset_subset_biUnion d K)
     _ ≤ ∑ i : Fin d, (qp_Jslab d K i).card := Finset.card_biUnion_le
     _ ≤ ∑ _i : Fin d, (2 * (2 * K + 1) + 1) ^ (d - 1) :=
-        Finset.sum_le_sum (fun i _ => qp_Jslab_card d K hd i)
+        Finset.sum_le_sum (fun i _ => qp_Jslab_card d K i)
     _ = d * (2 * (2 * K + 1) + 1) ^ (d - 1) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
 
@@ -1156,7 +1156,7 @@ lemma qp_additiveDoublingBound_of_box_doubling (d : ℕ) (hd : 1 ≤ d) (t : ℝ
     have hNb : N j ≤ ((2 ^ d + 2) * (2 * d * d) : ℝ) * (4 * (agl_K j : ℝ) + 3) ^ (d - 1) := by
       simp only [hN]
       have hJ : (qp_Jset d (agl_K j)).card ≤ d * (2 * (2 * agl_K j + 1) + 1) ^ (d - 1) :=
-        qp_Jset_card_le d (agl_K j) hd
+        qp_Jset_card_le d (agl_K j)
       rw [show (2 * d * (qp_Jset d (agl_K j)).card
               + (2 ^ d + 1) * (2 * d * (qp_Jset d (agl_K j)).card))
             = (2 ^ d + 2) * (2 * d * (qp_Jset d (agl_K j)).card) from by ring]

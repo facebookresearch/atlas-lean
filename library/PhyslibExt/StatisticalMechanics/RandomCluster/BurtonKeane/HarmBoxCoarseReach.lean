@@ -73,11 +73,6 @@ variable {d : ℕ}
 
 /-! ## A. Results -/
 
-lemma bc107_harmbox_obstruction_is_boundary (ω : ConfigSpace (Sym2 (Site d))) {n : ℕ} (hn : 1 ≤ n)
-    {x a : Site d} (hx : x ∈ box d n) (hadj : (openSubgraph d ω).Adj x a) (ha : a ∉ box d n) :
-    x ∉ box d (n - 1) :=
-  cfc_neighbour_outside_box_imp_boundary hn hx hadj.1 ha
-
 lemma bc107_three_arms_reach_boundary (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ) (hR : 1 ≤ R)
     (y : Site d)
     {a₁ a₂ a₃ : Site d} (hbox : a₁ ∈ box d R ∧ a₂ ∈ box d R ∧ a₃ ∈ box d R)

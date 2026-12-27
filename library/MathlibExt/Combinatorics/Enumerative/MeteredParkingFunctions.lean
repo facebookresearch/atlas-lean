@@ -31,7 +31,7 @@ In a successful `t`-metered parking run on `n` spots, each window of `t + 1` con
 has at most `n - i` cars preferring spots above the one-based threshold `1 ≤ i ≤ n`. The
 window bound also covers `t = 0`, when each window contains one car.
 
-For `2 ≤ m`, `2 ≤ n` and `t ≤ m - 1`, the all-lucky count is a falling factorial for the first
+For `2 ≤ m`, `n : ℕ` and `t ≤ m - 1`, the all-lucky count is a falling factorial for the first
 `t` preferences times a fixed power for the remaining preferences.
 
 ## References
@@ -649,26 +649,25 @@ private theorem card_meterSeparated_add (r n t : ℕ) :
     rw [← Nat.add_assoc, card_meterSeparated_succ, ih, min_eq_right (by omega : t ≤ t + r),
       pow_succ, mul_assoc]
 
-/-- **Metered parking functions in which every car is lucky.** Let $m \ge 2$, $n \ge 2$ and
-$t \le m - 1$. The number of $t$-metered $(m, n)$-parking functions in which every car parks in
+/-- **Metered parking functions in which every car is lucky.** Let $m \ge 2$, $n \in \mathbb{N}$
+and $t \le m - 1$. The number of $t$-metered $(m, n)$-parking functions in which every car parks in
 its preferred spot is $n(n-1)\cdots(n-t+1) \cdot (n-t)^{m-t}$, where the falling factorial
 $n(n-1)\cdots(n-t+1)$ has $t$ factors (it equals $1$ for $t = 0$ and $0$ for $t > n$).
 
 The source's companion formula (12) for exactly one lucky car is not stated: it is false as
 printed when $m > n + 1$ (for $n = 2$, $m = 4$, $t = 1$ the count is $0$, while the formula
-$(t-1)!\,(n-m+1)\,t^{m-t}$ gives $-1$).
+$(t-1)!\,(n-m+1)\,t^{m-t}$ gives $-1$). The earlier statement restricted to $n \ge 2$;
+the cases $n = 0$ and $n = 1$ are derived here.
 
 Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
 Functions*, INTEGERS 25 (2025), Article A73, Proposition 8, Equation (13)
 (`integers-2025-A73-prop-8`). -/
-public theorem metered_all_lucky_card {m n t : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
+public theorem metered_all_lucky_card {m n t : ℕ} (hm : 2 ≤ m)
     (ht : t ≤ m - 1) :
     (Finset.univ.filter fun f : Fin m → Fin n =>
         IsMeteredParkingFunction t f ∧ meteredLuckyCount t f = m).card =
       n.descFactorial t * (n - t) ^ (m - t) := by
   classical
-  -- The count works for every `n`; retain the lower bound in the source statement.
-  have _ := hn
   have htm : t ≤ m := by omega
   rw [← Fintype.card_subtype]
   let e : {f : Fin m → Fin n // IsMeteredParkingFunction t f ∧ meteredLuckyCount t f = m} ≃

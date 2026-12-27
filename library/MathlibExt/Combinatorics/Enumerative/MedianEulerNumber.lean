@@ -28,6 +28,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MathlibExt.RingTheory.PowerSeries.BinomialProduct
 
 /-!
 # Median Euler numbers
@@ -228,41 +229,6 @@ private theorem me_parity_conv (n : ℕ) :
       rw [ite_eq_left hmod, Odd.neg_one_pow hodd]
       ring
 
--- Coefficient of a product of two EGFs is the binomial convolution.
-open scoped BigOperators in
--- (plain `--` comment above keeps `open ... in` parsing `private` cleanly)
-private theorem me_coeff_mul_egf (f g : ℕ → ℚ) (n : ℕ) :
-    PowerSeries.coeff n
-      (PowerSeries.mk (fun k => f k / (k.factorial : ℚ)) *
-        PowerSeries.mk (fun k => g k / (k.factorial : ℚ))) =
-      (∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) * f k * g (n - k)) /
-        (n.factorial : ℚ) := by
-  rw [PowerSeries.coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => PowerSeries.coeff i _ * PowerSeries.coeff j _) n,
-    Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Finset.mem_range] at hk
-  simp only [PowerSeries.coeff_mk]
-  have hkn : k ≤ n := by omega
-  have hchoose : ((n.choose k : ℕ) : ℚ) * ((k.factorial : ℕ) : ℚ) *
-      ((((n - k).factorial : ℕ)) : ℚ) = ((n.factorial : ℕ) : ℚ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hkn
-  have hd1 : ((k.factorial : ℕ) : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
-  have hd2 : ((((n - k).factorial : ℕ)) : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (n - k)
-  have hfact : ((n.factorial : ℕ) : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero n
-  field_simp
-  linear_combination (-(f k * g (n - k))) * hchoose
-
--- EGF of `exp`: coefficients `1 / k!`.
-private theorem me_exp_eq_mk : PowerSeries.exp ℚ =
-    PowerSeries.mk fun k => 1 / (k.factorial : ℚ) := by
-  ext n
-  rw [PowerSeries.coeff_exp, PowerSeries.coeff_mk, Algebra.algebraMap_self_apply]
-
 -- EGF of rescaled `exp`: coefficients `c ^ k / k!`.
 private theorem me_rescale_exp_eq_mk (c : ℚ) :
     PowerSeries.rescale c (PowerSeries.exp ℚ) =
@@ -295,16 +261,16 @@ public theorem medianEulerCoeff_egf :
     = 2 + PowerSeries.exp ℚ - PowerSeries.rescale (-1) (PowerSeries.exp ℚ) := by
   have hadd : PowerSeries.exp ℚ + PowerSeries.rescale (-1) (PowerSeries.exp ℚ)
       = PowerSeries.mk (fun k => (1 + (-1 : ℚ) ^ k) / (k.factorial : ℚ)) := by
-    rw [me_rescale_exp_eq_mk, me_exp_eq_mk]
+    rw [me_rescale_exp_eq_mk, exp_rat_eq_mk]
     ext k
     rw [map_add, PowerSeries.coeff_mk, PowerSeries.coeff_mk, PowerSeries.coeff_mk,
       add_div]
   have h2 : (2 : PowerSeries ℚ) = PowerSeries.C 2 := (map_ofNat _ _).symm
   ext n
   rw [hadd,
-    me_coeff_mul_egf (fun k => 1 + (-1 : ℚ) ^ k)
+    coeff_mul_egf (fun k => 1 + (-1 : ℚ) ^ k)
       (fun k => ((medianEulerCoeff k : ℤ) : ℚ)) n,
-    h2, map_sub, map_add, PowerSeries.coeff_C, me_rescale_exp_eq_mk, me_exp_eq_mk,
+    h2, map_sub, map_add, PowerSeries.coeff_C, me_rescale_exp_eq_mk, exp_rat_eq_mk,
     PowerSeries.coeff_mk, PowerSeries.coeff_mk]
   have hsum : (∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) * (1 + (-1 : ℚ) ^ k)
         * ((medianEulerCoeff (n - k) : ℤ) : ℚ))
@@ -497,8 +463,8 @@ private theorem me_init_reflection (m : ℕ) :
     = (-1 : ℤ) ^ (m + 1) * medianEulerInitialRow m := by
   have hcoeff := congrArg (PowerSeries.coeff m) me_egf_reflection
   rw [map_add, map_zero] at hcoeff
-  simp only [meA, me_exp_eq_mk] at hcoeff
-  rw [me_coeff_mul_egf (fun k => ((medianEulerInitialRow k : ℤ) : ℚ)) (fun _ => (1 : ℚ)) m,
+  simp only [meA, exp_rat_eq_mk] at hcoeff
+  rw [coeff_mul_egf (fun k => ((medianEulerInitialRow k : ℤ) : ℚ)) (fun _ => (1 : ℚ)) m,
     me_rescale_mk_egf, PowerSeries.coeff_mk] at hcoeff
   have hF : ((((m.factorial : ℕ)) : ℚ)) ≠ 0 := by
     exact_mod_cast Nat.factorial_ne_zero m
@@ -529,9 +495,9 @@ private theorem me_init_linear (m : ℕ) :
     have hcoeff := congrArg (PowerSeries.coeff (m + 1)) me_egf_linear
     rw [map_add] at hcoeff
     simp only [meA, me_rescale_exp_eq_mk] at hcoeff
-    rw [me_coeff_mul_egf (fun k => ((medianEulerInitialRow k : ℤ) : ℚ))
+    rw [coeff_mul_egf (fun k => ((medianEulerInitialRow k : ℤ) : ℚ))
         (fun k => (2 : ℚ) ^ k) (m + 1), PowerSeries.coeff_mk] at hcoeff
-    rw [h2, PowerSeries.coeff_C_mul, map_sub, me_exp_eq_mk, PowerSeries.coeff_mk,
+    rw [h2, PowerSeries.coeff_C_mul, map_sub, exp_rat_eq_mk, PowerSeries.coeff_mk,
       PowerSeries.coeff_one, ite_eq_right (by omega)] at hcoeff
     have hF : ((((m + 1).factorial : ℕ)) : ℚ) ≠ 0 := by
       exact_mod_cast Nat.factorial_ne_zero (m + 1)
@@ -558,9 +524,9 @@ private theorem me_coeff_riccati (n : ℕ) :
   rw [h2, PowerSeries.coeff_C_mul, PowerSeries.coeff_derivative,
     PowerSeries.coeff_mk] at hcoeff
   rw [me_rescale_mk_egf] at hcoeff
-  rw [me_coeff_mul_egf (fun k => (-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ))
+  rw [coeff_mul_egf (fun k => (-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ))
       (fun k => ((medianEulerCoeff k : ℤ) : ℚ)) n,
-    me_coeff_mul_egf (fun k => (-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ))
+    coeff_mul_egf (fun k => (-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ))
       (fun k => (-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ)) n] at hcoeff
   have hS2 : (∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) *
         ((-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ)) *

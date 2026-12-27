@@ -63,11 +63,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **EXISTENTIAL PRESBURGER ARITHMETIC belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted existentialPresburgerArithmetic_mem_NP :
-    existentialPresburgerArithmeticDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to EXISTENTIAL PRESBURGER ARITHMETIC.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 

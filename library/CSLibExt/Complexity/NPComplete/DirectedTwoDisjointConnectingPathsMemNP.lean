@@ -10,12 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
@@ -173,7 +173,7 @@ private def arcRaw (c e k : List Bool) : Bool :=
 -- the proof of its `conjunctiveBooleanQuery_mem_NP`.
 /-- Membership in NP from a polynomial-time raw check that reads a check on decoded values, with
 soundness and completeness for certificates of polynomial size. -/
-private theorem mem_NP_of_check {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+theorem mem_NP_of_check {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {L : DecisionProblem} {P : α → Prop}
     (hL : ∀ x, L x = true ↔ ∃ i, bitDecode (α := α) x = some i ∧ P i)
     {check : α → β → Bool} {R : List Bool → List Bool → Bool}

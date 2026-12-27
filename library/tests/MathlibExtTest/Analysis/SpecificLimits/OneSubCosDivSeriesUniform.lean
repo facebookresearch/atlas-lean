@@ -18,7 +18,7 @@ open MathlibExt.Analysis.SpecificLimits.OneSubCosDivSeriesUniformWanted
 example : ∃ g : ℝ → ℝ, g 0 = 0 ∧
     TendstoUniformlyOn (fun (N : ℕ) (x : ℝ) => ∑ n ∈ Finset.range N, (1 - Real.cos (x / (n + 1))))
       g Filter.atTop (Set.Icc (-1) 0) := by
-  obtain ⟨g, hg⟩ := tendstoUniformlyOn_sum_one_sub_cos_div _ (fun _ _ => rfl) (-1) 0 (by norm_num)
+  obtain ⟨g, hg⟩ := tendstoUniformlyOn_sum_one_sub_cos_div _ (fun _ _ => rfl) (-1) 0
   refine ⟨g, ?_, hg⟩
   have hzero := hg.tendsto_at (show (0 : ℝ) ∈ Set.Icc (-1) 0 by constructor <;> norm_num)
   exact tendsto_nhds_unique (by simpa using hzero : Filter.Tendsto (fun _ : ℕ => (0 : ℝ))

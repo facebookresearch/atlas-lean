@@ -133,12 +133,6 @@ lemma cnp_clusterReachesRay_of_clusterMeetsCorridor (ω : ConfigSpace (Sym2 (Sit
   craf_clusterReachesRay_of_insertion ω x j L
     (cnp_axisRoutingPremise_of_clusterMeetsCorridor ω x j L h)
 
-lemma cnp_axisAssignment_of_clusterMeetsCorridor (ω : ConfigSpace (Sym2 (Site d)))
-    (x : Site d) (j : Fin d) (L : ℕ) (h : cnp_ClusterMeetsCorridor ω x j L) :
-    crr_AxisAssignment (forceOpenFinset (hrHD_corridorEdges j (L + 1)) ω) x j :=
-  craf_axisAssignment_of_insertion ω x j L
-    (cnp_axisRoutingPremise_of_clusterMeetsCorridor ω x j L h)
-
 /-! ## C. Examples -/
 
 lemma cnp_clusterMeetsCorridor_corridorCell (ω : ConfigSpace (Sym2 (Site d))) (j : Fin d)

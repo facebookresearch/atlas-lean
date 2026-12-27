@@ -1,8 +1,7 @@
 # Outer blocks of non-basic reverse divisors with quotient $9$
 
 Let $n$ be a positive
-integer whose decimal reversal is $9n$ and which is not basic, meaning that $n \ne S_r$ for
-every $r \ge 0$. Then $n$ begins and ends with the same decimal block
+integer whose decimal reversal is $9n$ (dropping the non-basicness hypothesis $n \ne S_r$ is derived here). Then $n$ begins and ends with the same decimal block
 $S_r = 1\,0\,9^r\,8\,9 = 11(10^{r+2}-1)$ for some $r$. For every such $r$, if $r=0$, then
 $(11n)^*$ begins with $97$ and ends with $11$; if $r\ge 1$, then $((10^{r+1}+1)n)^*$
 (the multiplier has digits $1\,0^r\,1$) begins with $9\,8\,9^{r-1}\,8 = 99 \cdot 10^r - 2$

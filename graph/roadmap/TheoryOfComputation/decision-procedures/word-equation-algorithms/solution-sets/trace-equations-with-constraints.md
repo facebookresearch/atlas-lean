@@ -18,14 +18,6 @@ $$
 
 values $\sigma(X)$ may be empty. The conference analysis uses the size parameter $n = |UV| + |\Gamma|$.
 
-## Depends on
-
-- [Ordinary word equation](../../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 These are the conventions of the conference version; the journal version uses the same resource model with different technical conventions (nonempty resource sets for constants, morphisms that do not increase resources, admissible constraint monoids and its own size measure), which are not mixed in here. The resource formalism expresses every independence relation compatible with the involution: given an irreflexive symmetric relation $I \subseteq \Gamma \times \Gamma$ with dependence $D = (\Gamma \times \Gamma) \setminus I$ such that $(a, b) \in I$ if and only if $(\bar{a}, b) \in I$, take as resources the unordered pairs $\{[a], [b]\}$ of involution orbits $[a] = \{a, \bar{a}\}$ with $(a, b) \in D$ (including $\{[a]\}$), and let $\rho(a)$ be the set of such pairs containing $[a]$. Then $\rho(\bar{a}) = \rho(a)$, and $\rho(a) \cap \rho(b) \neq \emptyset$ exactly when $(a, b) \in D$, since a pair containing both $[a]$ and $[b]$ is $\{[a], [b]\}$. Taking for $\rho(a)$ the set of letters dependent on $a$, as written in the journal version, does not give the same independence: on a dependence path $a - b - c$ it makes $a$ and $c$ share the resource $b$.

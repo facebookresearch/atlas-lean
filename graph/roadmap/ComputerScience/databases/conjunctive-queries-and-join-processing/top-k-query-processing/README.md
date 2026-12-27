@@ -19,13 +19,13 @@
 - [Top-k retrieval with additive scores; WAND safety](top-k-retrieval-with-additive-scores-wand-safety.md)
 - [Intersect Postings Tests](intersect-postings-tests.md)
 - [Inverted index and sorted postings intersection](inverted-index-and-sorted-postings-intersection.md)
-- [Gap coding with prefix codes is lossless](gap-coding-with-prefix-codes-is-lossless.md)
 
 ## Subtopics
 
-The topic below treats Boolean queries over a corpus and the inverted index that answers them through its postings lists.
+The subtopics below cover Boolean queries over inverted indexes and lossless gap coding of postings lists with prefix codes.
 
 - [Boolean retrieval and inverted indexes](boolean-retrieval-and-inverted-indexes/README.md)
+- [Gap coding with prefix codes](gap-coding-with-prefix-codes/README.md)
 
 ## Sorted postings intersection
 

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# MPT OPEN SHOP, RELEASE DATES, UNIT TIMES, LATE JOBS (OMPT|r_i; p_ij = 1|ΣU_i) is NP-complete
+# SAT reduces to MPT OPEN SHOP, RELEASE DATES, UNIT TIMES, LATE JOBS (OMPT|r_i; p_ij = 1|ΣU_i)
 
 Source:
 S. A. Kravchenko, "On the complexity of minimizing the number of late jobs in unit time open
@@ -35,7 +35,7 @@ open UnitFlowShopPrecedenceMakespan (UnitJobs)
 open MultiprocessorTaskOpenShopPrecedenceMakespan (IsMPTOpenShopSchedule)
 
 /-!
-# MPT OPEN SHOP, RELEASE DATES, UNIT TIMES, LATE JOBS (OMPT|r_i; p_ij = 1|ΣU_i) is NP-complete
+# SAT reduces to MPT OPEN SHOP, RELEASE DATES, UNIT TIMES, LATE JOBS (OMPT|r_i; p_ij = 1|ΣU_i)
 
 INSTANCE: machines `M_1, …, M_m`; an open shop with multiprocessor tasks (MPT) with `r ≥ 1`
 stages and machine sets `μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `1, …, n`, each
@@ -64,7 +64,7 @@ task per stage `j`, and the task of stage `j` needs the processor set `μ_j`. Br
 polynomial cases of the class as `OMPT|p_ij = 1; stages = r|…`, with the number `r` of stages as a
 parameter, and his algorithm for them fixes, for each order of the stages, how many jobs pass the
 stages in that order, which presupposes stage-dependent sets. Task-dependent sets `μ_ij` with no
-precedence between the tasks of a job, as in `MultiprocessorTaskOpenShopThreeJobsWanted`, are the
+precedence between the tasks of a job, as in `MultiprocessorTaskOpenShopThreeJobsDefs`, are the
 general shop with MPT without task precedences; both readings contain the classical special case
 `μ_j = {M_j}` that carries the NP-hardness. A stage set may be empty, as `μ_j ⊆ {M_1, …, M_m}`
 allows.
@@ -79,15 +79,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopReleaseLateJobsMemNP`.
 -/
-
-/-- **`OMPT|r_i; p_ij = 1|∑ U_i` belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted multiprocessorTaskOpenShopReleaseLateJobs_mem_NP :
-    multiprocessorTaskOpenShopReleaseLateJobsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to `OMPT|r_i; p_ij = 1|∑ U_i`.** The reduction is polynomial-time and preserves
 the decision on every bit string.

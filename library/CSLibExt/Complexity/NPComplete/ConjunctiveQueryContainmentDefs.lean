@@ -15,9 +15,10 @@ public import CSLibExt.Databases.ConjunctiveQueries
 /-!
 # CONJUNCTIVE QUERY CONTAINMENT: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.ConjunctiveQueryContainmentWanted` use, moved here unchanged so
-that their proofs can import them.
+The definitions used by the NP-membership proof in
+`CSLibExt.Complexity.NPComplete.ConjunctiveQueryContainmentMemNP` and the reduction from SAT in
+`ConjunctiveQueryContainmentSatDecPolyManyOneRedConjunctiveQueryContainment` (under
+`CSLibExt.Complexity.NPComplete`).
 
 INSTANCE: two conjunctive queries `Q₁ = ans(u₁) ← R₁(v₁), …, Rₘ(vₘ)` and
 `Q₂ = ans(u₂) ← S₁(w₁), …, Sₙ(wₙ)` over one relational schema, with heads of the same arity.

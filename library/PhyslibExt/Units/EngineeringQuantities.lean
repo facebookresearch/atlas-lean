@@ -509,8 +509,7 @@ lemma shaftPower_coord_dimScale (u1 u2 : UnitScale ISQDimensionBase) (τ ω : �
 
 /-- Mass flow rate `ṁ = ρ v A` commutes with every change of unit scales: the converted density,
 normal velocity and positive area multiply to the converted mass flow rate. -/
-lemma massFlowRate_coord_dimScale (u1 u2 : UnitScale ISQDimensionBase) (ρ v A : ℝ)
-    (_hA : 0 < A) :
+lemma massFlowRate_coord_dimScale (u1 u2 : UnitScale ISQDimensionBase) (ρ v A : ℝ) :
     (u1.dimScale u2 (single .mass / single .length ^ (3 : ℕ)) : ℝ) * ρ *
         ((u1.dimScale u2 (single .length / single .time) : ℝ) * v) *
         ((u1.dimScale u2 (single .length ^ (2 : ℕ)) : ℝ) * A) =
@@ -596,7 +595,7 @@ lemma massFlowRate_dimScale (u1 u2 : UnitScale ISQDimensionBase)
           (dimScale_pos u1 u2 (single ISQDimensionBase.length ^ (2 : ℕ)))) hA) =
       ⟨(u1.dimScale u2 massFlowDim : ℝ) * (massFlowRate ρ v A hA).val⟩ := by
   apply WithDim.ext
-  exact massFlowRate_coord_dimScale u1 u2 ρ.val v.val A.val hA
+  exact massFlowRate_coord_dimScale u1 u2 ρ.val v.val A.val
 
 /-- Computing the stress in the new units and converting it back restores the stress computed in
 the original units (`dimScale_round_trip` at `stressDim`). -/
@@ -617,13 +616,12 @@ lemma shaftPower_coord_round_trip (u1 u2 : UnitScale ISQDimensionBase) (τ ω : 
 
 /-- Computing the mass flow rate in the new units and converting it back restores the mass flow
 rate computed in the original units (`dimScale_round_trip` at `massFlowDim`). -/
-lemma massFlowRate_coord_round_trip (u1 u2 : UnitScale ISQDimensionBase) (ρ v A : ℝ)
-    (hA : 0 < A) :
+lemma massFlowRate_coord_round_trip (u1 u2 : UnitScale ISQDimensionBase) (ρ v A : ℝ) :
     (u2.dimScale u1 massFlowDim : ℝ) *
         ((u1.dimScale u2 (single .mass / single .length ^ (3 : ℕ)) : ℝ) * ρ *
           ((u1.dimScale u2 (single .length / single .time) : ℝ) * v) *
           ((u1.dimScale u2 (single .length ^ (2 : ℕ)) : ℝ) * A)) = ρ * v * A := by
-  rw [massFlowRate_coord_dimScale u1 u2 ρ v A hA, dimScale_round_trip]
+  rw [massFlowRate_coord_dimScale u1 u2 ρ v A, dimScale_round_trip]
 
 /-! ### E.5. Nonzero fixtures -/
 

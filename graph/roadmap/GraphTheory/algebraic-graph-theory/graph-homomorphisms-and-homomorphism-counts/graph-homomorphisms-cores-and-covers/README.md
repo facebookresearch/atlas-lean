@@ -1,5 +1,6 @@
 # Graph homomorphisms, cores and covers
 
+- [Simple graph induced on a vertex set](induce.md)
 - [Retract](is-retract.md)
 - [Core of a graph](has-core.md)
 - [Local injection](is-local-injection.md)

@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/logic-programs/stable-models-are-supported-models.md"}], "id": "af_c99d956d3db01bb322fe7c07", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/logic-programs/stable-models-are-supported-models.md"}], "id": "af_c99d956d3db01bb322fe7c07", "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalProgram.stableModels_supported_and_not_conversely"}}]}

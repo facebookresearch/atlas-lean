@@ -22,9 +22,10 @@ Witt tensor map or its uniformizer localization.
 
 The generic general-linear point realization is the normalized native
 integration dictionary for its determinant-localized coordinate scheme.
-The lattice and ind-space requests retain the exact functors, native
-matrix images, every perfect-algebra test including zero, actual proper
-algebraic-space deperfections, and closed transition maps. The algebraic
+The lattice and ind-space requests retain the exact functors, every
+perfect-algebra test including zero, actual proper algebraic-space
+deperfections, and closed transition maps. The loop coordinates and
+quotient comparison take the matrix action as input. The algebraic
 space carrier and etale quotient descent are completed source inputs.
 
 These requests do not assert the construction or its proof. Geometric
@@ -58,10 +59,6 @@ public def_wanted latticeScalarExtension (C : CoefficientData p k B pi) :
     ScalarExtension p k B pi n
 
 variable (D : ScalarExtension p k B pi n)
-
-/-- Construct actual matrix images, positive-loop stability and all map squares. -/
-public def_wanted latticeMatrixAction (C : CoefficientData p k B pi) :
-    MatrixAction p k B pi n D
 
 /-- Represent all actual bounded lattices by increasing proper ind-perfections. -/
 public def_wanted latticeIndSpaceStages (C : CoefficientData p k B pi) :

@@ -18,7 +18,7 @@ For the scalar test equation `x' = lam * x`, one explicit Euler step with step
 size `h` multiplies the state by the amplification factor `1 + h * lam`, so the
 iterates are `(1 + h * lam) ^ n * x0`. This module records the sharp
 absolute-stability threshold: the iterates tend to `0` for every initial value
-`x0` if and only if `‖1 + h * lam‖ < 1` (complex `lam`, positive real step `h`),
+`x0` if and only if `‖1 + h * lam‖ < 1` (complex `lam`, any real step `h`),
 and in the real decay case `lam < 0` if and only if `h < 2 / |lam|`, with the
 boundary `h = 2 / |lam|` (amplification factor `-1`) excluded.
 
@@ -30,7 +30,6 @@ This complements the positivity results in
 and the stability threshold is `2 / |lam|`, distinct from the positivity
 threshold. No consistency or matrix/Runge-Kutta stability claim is made.
 
-Roadmap leaf `SSC-U23.T01`, clause `SSC-U23.c02`.
 -/
 
 open Filter Topology
@@ -39,12 +38,12 @@ open Filter Topology
 
 namespace MathlibExt.Analysis.ODE.TimeStepping
 
-set_option linter.unusedVariables false in
-/-- Scalar explicit-Euler stability threshold, complex test equation (roadmap leaf
-`SSC-U23.T01`, clause `SSC-U23.c02`): for `lam : ℂ` and a positive real step `h`,
-the Euler iterates `(1 + h * lam) ^ n * x0` tend to `0` for every initial value
-`x0` if and only if the amplification factor satisfies `‖1 + h * lam‖ < 1`. -/
-theorem scalarEuler_complex_tendsto_zero_iff {lam : ℂ} {h : ℝ} (hh : 0 < h) :
+/-- Scalar explicit-Euler stability threshold, complex test equation: for `lam : ℂ`
+and any real step `h`
+(positivity of `h` is not needed here), the Euler iterates `(1 + h * lam) ^ n * x0`
+tend to `0` for every initial value `x0` if and only if the amplification factor
+satisfies `‖1 + h * lam‖ < 1`. -/
+theorem scalarEuler_complex_tendsto_zero_iff {lam : ℂ} {h : ℝ} :
     (∀ x0 : ℂ, Tendsto (fun n : ℕ => (1 + (h : ℂ) * lam) ^ n * x0) atTop (𝓝 0)) ↔
       ‖(1 : ℂ) + (h : ℂ) * lam‖ < 1 := by
   constructor
@@ -56,8 +55,8 @@ theorem scalarEuler_complex_tendsto_zero_iff {lam : ℂ} {h : ℝ} (hh : 0 < h) 
     have hpow := tendsto_pow_atTop_nhds_zero_iff_norm_lt_one.mpr hnorm
     simpa using hpow.mul_const x0
 
-/-- Scalar explicit-Euler stability threshold, real decay case (roadmap leaf
-`SSC-U23.T01`, clause `SSC-U23.c02`): for real `lam < 0` and a positive step
+/-- Scalar explicit-Euler stability threshold, real decay case: for real `lam < 0`
+and a positive step
 `h`, the Euler iterates `(1 + h * lam) ^ n * x0` tend to `0` for every initial
 value `x0` if and only if `h < 2 / |lam|`. The boundary `h = 2 / |lam|` (where
 the amplification factor is `-1`) is excluded. -/

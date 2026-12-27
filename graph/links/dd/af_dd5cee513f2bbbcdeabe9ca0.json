@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/lossless-decomposition-and-normal-forms/remove-redundant.md"}], "id": "af_dd5cee513f2bbbcdeabe9ca0", "object": [{"location": {"declaration": "Cslib.Databases.removeRedundant"}}]}

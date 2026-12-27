@@ -56,11 +56,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MAXIMUM QUADRATIC ASSIGNMENT belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted maximumQuadraticAssignment_mem_NP :
-    maximumQuadraticAssignmentDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to MAXIMUM QUADRATIC ASSIGNMENT.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 

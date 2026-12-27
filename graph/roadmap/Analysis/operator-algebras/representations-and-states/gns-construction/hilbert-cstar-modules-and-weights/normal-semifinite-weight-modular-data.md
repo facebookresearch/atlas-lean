@@ -39,6 +39,14 @@ semicontinuity and faithfulness of a C-star weight.
 - [Positive adjoint squares](../../weight/left-square.md)
 - [Finite square domain](../../weight/finite-square-domain.md)
 - [Finite integration span](../../weight/finite-integration-domain.md)
+- [Concrete von Neumann algebras and commutants](../../../von-neumann-algebras/concrete-von-neumann-algebras/a-star-subalgebra-equal-to-its-double-commutant.md)
+- [Normality of a weight](normal-weight.md)
+- [Semifiniteness of a weight](semifinite-weight.md)
+- [Ultraweak topology](ultraweak-topology.md)
+- [Norm lower semicontinuity of a weight](../../weight/is-norm-lower-semicontinuous.md)
+- [Complex inner products](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/complex-inner-product-and-its-induced-norm.md)
+- [Representations on Hilbert spaces](../cstar-representation.md)
+- [Generated von Neumann algebra](../../../von-neumann-algebras/generated/generated-by.md)
 
 ## Proof depends on
 
@@ -46,13 +54,15 @@ No further proof-only prerequisites.
 
 ## Expansion
 
-Separate normality and semifiniteness, normal GNS representations, density of
-the star domain, closability, conjugate-linear adjoints, polar data and
-unbounded functional calculus. Share the operator-theory spectral expansion
-rather than creating a second calculus. An algebraic pre-Tomita formula alone
-does not establish closability or the modular theorem.
+Separate the linear extension of $\phi$, its faithful normal GNS representation
+and density of $\Lambda_\phi(A_\phi)$ in the completion of $n_\phi$. Identify
+the left Hilbert algebra and its generated von Neumann algebra. Treat
+closability of $S_0$, conjugate-linear adjoints and polar decomposition,
+and the two modular identities separately. Use the linked spectral calculus
+for the square root and imaginary powers of $\Delta_\phi$.
 
 ## Sources
 
+- F. Hiai, [*Concise lectures on selected topics of von Neumann algebras*](https://arxiv.org/pdf/2004.02383v1#page=5), lecture notes, arXiv:2004.02383v1 (2020), §1.3, pp. 4–5 (weights and the GNS pairing), §1.5, p. 6 (closability, polar decomposition and modular theorem), and §7.1, pp. 63–64, Definition 7.1 and (A) (finite domains and the left Hilbert algebra).
 - A. Connes, *Noncommutative Geometry*, Academic Press, 1994, Chapter V §3, “The Algebraic Framework for Noncommutative Integration and the Theory of Weights”, Definitions 1, 6 and 8 and Theorem 7, pp. 472–475.
 - [Source scope and checked module/modular references](../../../../../../sources/hilbert-cstar-module-reference-evidence.md)

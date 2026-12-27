@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/bounded-depth-frege-and-resk/linear-algebra-in-proof-complexity/circuit-proof-size-from-lines.md"}], "id": "af_c79c78f81397234568d7db28", "object": [{"location": {"declaration": "Cslib.Logic.ArithmeticProofSystems.exists_poly_pc_proofSize_le"}}]}

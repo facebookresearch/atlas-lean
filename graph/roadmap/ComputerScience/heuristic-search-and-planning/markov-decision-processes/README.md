@@ -3,7 +3,7 @@
 Markov decision processes and the algorithms that solve them, including finite-horizon dynamic programming: the backward Bellman recursion for the finite-horizon value and its optimal policies, with or without a terminal value.
 
 - [Average-reward optimality equation](average-reward-optimality-equation.md)
-- [Policy iteration is strongly polynomial for a fixed discount factor](policy-iteration-is-strongly-polynomial-for-a-fixed-discount.md)
+- [Complexity of discounted policy iteration](complexity-of-discounted-policy-iteration/README.md)
 - [Strongly polynomial algorithms for Markov decision processes](strongly-polynomial-algorithms-for-mdps.md)
 - [LP formulation and occupancy-measure duality](lp-formulation-and-occupancy-measure-duality.md)
 - [History-dependent policies](history-dependent-policies/README.md)
@@ -65,8 +65,8 @@ Markov decision processes and the algorithms that solve them, including finite-h
 - [Finite first-hit path](first-hit-path.md)
 - [First-hit path weight](weight-2.md)
 - [Cumulative reward before the first hit](reward.md)
-- [Compute a first-hit path weight from its step weights](weight-eq-prod-of-step-weights.md)
-- [A zero-probability step gives zero path weight](weight-eq-zero-of-step-eq-zero.md)
+- [Congruence of products over finite sets](weight-eq-prod-of-step-weights.md)
+- [A finite product with a zero factor equals zero](weight-eq-zero-of-step-eq-zero.md)
 - [Compute a first-hit path reward from its step rewards](reward-eq-sum-of-step-rewards.md)
 - [Expectimax and the finite-horizon MDP value](expectimax-and-the-finite-horizon-mdp-value/README.md)
 - [Finite-horizon Bellman problems](finite-horizon-bellman-problems/README.md)

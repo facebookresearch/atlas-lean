@@ -70,14 +70,14 @@ theorem mgf_neg_one_of_zero_or_one [IsProbabilityMeasure μ] {X : Ω → ℝ} (h
 
 /-- **Valiant's Bernoulli-trial bound, `L(h, S) ≤ ⌈2h(S + ln h)⌉`.** Let `X₀, …, X_{m-1}` be
 independent random variables with values in `{0, 1}` (Bernoulli trials), each with success
-probability `P(Xᵢ = 1) ≥ 1/h`, where `h > 1`, and let `S ≥ 1` be an integer. If
+probability `P(Xᵢ = 1) ≥ 1/h`, where `h > 1`, and let `S : ℕ`. If
 `m ≥ 2h(S + ln h)`, then the probability of fewer than `S` successes is less than `1/h`. Hence
 `L(h, S) ≤ ⌈2h(S + ln h)⌉`; Valiant's Proposition states the slightly sharper
 `L(h, S) ≤ 2h(S + log_e h)` (L. G. Valiant, *A theory of the learnable*, Comm. ACM 27 (1984),
 1134-1142, Section 4, Proposition). -/
 theorem measureReal_sum_lt_lt_inv [IsProbabilityMeasure μ] {m : ℕ} (X : Fin m → Ω → ℝ)
     (hind : iIndepFun X μ) (hmeas : ∀ i, Measurable (X i)) (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1)
-    {h : ℝ} (hh : 1 < h) (hp : ∀ i, 1 / h ≤ μ.real {ω | X i ω = 1}) {S : ℕ} (hS : 1 ≤ S)
+    {h : ℝ} (hh : 1 < h) (hp : ∀ i, 1 / h ≤ μ.real {ω | X i ω = 1}) {S : ℕ}
     (hm : 2 * h * (S + log h) ≤ m) :
     μ.real {ω | ∑ i, X i ω < S} < 1 / h := by
   set c : ℝ := 1 - exp (-1) with hc

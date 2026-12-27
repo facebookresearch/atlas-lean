@@ -24,7 +24,7 @@ Together with the Aizenman–Wehr uniqueness theorem in $d \le 2$, this establis
 
 - [Random-field Ising model Hamiltonian and Gibbs specification](random-field-ising-hamiltonian-and-gibbs-measure.md): RFIM finite-volume Gibbs specification and DLR states
 - [FKG monotonicity and extremal plus/minus states of the RFIM](rfim-fkg-monotonicity-and-plus-minus-states.md): extremal states $\mu_{\beta, \epsilon h}^{\pm}$ and non-uniqueness criterion
-- [Imbrie's ground-state long-range order in three dimensions](imbrie-ground-state-long-range-order-in-3d.md): zero-temperature 3D long-range order benchmark
+- [Imbrie's ground-state long-range order in three dimensions](imbrie-plus-boundary-order-and-ground-state-coexistence.md): zero-temperature 3D long-range order benchmark
 - [Peierls' theorem](../../gibbs-states-and-phase-transitions/phase-transition-of-the-ising-model/pup-exists-positive-magnetization.md): zero-field ferromagnetic Ising Peierls phase transition in $d \ge 2$
 
 ## Proof depends on

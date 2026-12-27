@@ -19,3 +19,4 @@
 - [Word basis of a free algebra](word-basis-of-a-free-algebra/README.md)
 - [Unimodular vectors](unimodular-vectors/README.md)
 - [Extending a finite basis by one vector](extending-a-finite-basis-by-one-vector/README.md)
+- [Direct sums of free modules are free](direct-sums-of-free-modules-are-free/README.md)

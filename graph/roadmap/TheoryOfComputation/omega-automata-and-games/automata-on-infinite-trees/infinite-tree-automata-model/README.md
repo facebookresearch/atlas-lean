@@ -4,6 +4,7 @@ Infinite binary trees, the states occurring infinitely often along a path of a r
 
 - [Tree](tree.md)
 - [Inf On Path](inf-on-path.md)
+- [Finitely many occurrences of b on each path](finitely-many-bon-each-path.md)
 - [Muller tree automata](muller-tree-automata/README.md)
 - [Büchi tree automata](buchi-tree-automata/README.md)
 - [Rabin tree automata](rabin-tree-automata/README.md)

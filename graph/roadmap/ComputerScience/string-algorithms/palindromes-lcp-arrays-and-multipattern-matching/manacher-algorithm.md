@@ -8,7 +8,7 @@ Inside the current palindrome, the factor about $c$ mirrors the factor about $2C
 
 ## Depends on
 
-- [Maximal palindromic radii at all centers](maximal-palindromic-radii.md)
+- [Maximal palindromic radii at all centers](maximal-palindromic-radius.md)
 - [The word-RAM model](../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources

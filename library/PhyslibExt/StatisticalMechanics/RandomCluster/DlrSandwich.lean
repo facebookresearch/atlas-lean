@@ -103,16 +103,6 @@ lemma bcProb_dlr_sandwich_top (C : SimpleGraph V) [DecidableRel C.Adj]
   ⟨bcProb_mono_bc G (⊥ : SimpleGraph V) C bot_le hp hp1 hq hA,
    bcProb_mono_bc G C (⊤ : SimpleGraph V) le_top hp hp1 hq hA⟩
 
-/-! ## B. Conditional expectations on a fibre -/
-
-lemma condFkProb_expect_eq_inducedFkProb_expect {p q : ℝ}
-    (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) (F : Finset (Sym2 V))
-    (ψ : ConfigSpace (Sym2 V)) (f : ConfigSpace (Sym2 V) → ℝ) :
-    (∑ ω ∈ condFibre F ψ, f ω * condFkProb G p q F ψ ω)
-      = ∑ ω ∈ condFibre F ψ, f ω * inducedFkProb G p q F ψ ω :=
-  Finset.sum_congr rfl
-    (fun ω _ => by rw [condFkProb_eq_inducedFkProb G hp hp1 hq F ψ ω])
-
 end FK
 
 end StatMech

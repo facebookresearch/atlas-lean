@@ -30,16 +30,15 @@ binary digit at that level determines the sign.
 
 namespace MetaMathlibExt
 
--- The arithmetic does not need the upper bound on `r`; retain the published hypotheses.
-set_option linter.unusedVariables false in
-/-- **Level counts of D-nodes at consecutive integers.** Let $k$, $r$ and $i$ be natural numbers
-with $r$ odd, $r < 2^k$ and $0 < i < k$, and let $n = 2^k + r$. Then the level counts of
-D-nodes satisfy $\lambda_i(n) - \lambda_i(n-1) = 1$ if the binary digit $n_i$ of $n$ is $0$,
-and $\lambda_i(n) - \lambda_i(n-1) = -1$ if $n_i = 1$.
+/-- **Level counts of D-nodes at consecutive integers.** Let $k$, $r$, and $i$ be natural numbers
+with $r$ odd and $0 < i < k$, and let $n = 2^k + r$. Then the level counts of D-nodes satisfy
+$\lambda_i(n) - \lambda_i(n-1) = 1$ if the binary digit $n_i$ of $n$ is $0$, and
+$\lambda_i(n) - \lambda_i(n-1) = -1$ if $n_i = 1$.
 
 Source: Laura Monroe, *Takagi Function Identities on Dyadic Rationals*, Journal of Integer
-Sequences 27 (2024), Article 24.2.7, Lemma 17 (`jis-2024-24.2.7-lem-17`). -/
-public theorem dcLevelDNodes_sub_pred (k r i : ℕ) (hodd : Odd r) (hr : r < 2 ^ k)
+Sequences 27 (2024), Article 24.2.7, Lemma 17 (`jis-2024-24.2.7-lem-17`).
+The source assumes $r < 2^k$; the case $r \ge 2^k$ is derived here. -/
+public theorem dcLevelDNodes_sub_pred (k r i : ℕ) (hodd : Odd r)
     (hi0 : 0 < i) (hik : i < k) :
     (dcLevelDNodes (2 ^ k + r) i : ℤ) - dcLevelDNodes (2 ^ k + r - 1) i =
       if (2 ^ k + r) / 2 ^ i % 2 = 0 then 1 else -1 := by

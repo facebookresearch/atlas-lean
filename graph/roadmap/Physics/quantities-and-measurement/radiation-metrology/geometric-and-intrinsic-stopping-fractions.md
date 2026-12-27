@@ -2,7 +2,7 @@
 
 Two fractions distinguish photons that reach a detector from incident photons that stop in it.
 
-For a fixed photon energy and measurement arrangement, assume photons travel in straight lines to the detector without intervening absorption or scattering. Consider $M>0$ emitted photons. Let $I>0$ be the number that reach the detector and $K$ the number of these stopped in it. Then $0\leq K\leq I\leq M$. The geometric fraction is $g=I/M$, and the intrinsic stopping fraction is $s=K/I$. The fraction of all emitted photons stopped in the detector is
+For a fixed photon energy and measurement arrangement, assume photons travel in straight lines to the detector without intervening absorption or scattering. Consider $M>0$ emitted photons. Let $I>0$ be the number that reach the detector and $K$ the number of these stopped in it. In the physical setting $0 \le K \le I \le M$ (the algebraic factorization holds for any natural numbers $M, K$ and $I > 0$; dropping $K \le I \le M$ is derived here). The geometric fraction is $g=I/M$, and the intrinsic stopping fraction is $s=K/I$. The fraction of all emitted photons stopped in the detector is
 
 $$
 K/M=g s.

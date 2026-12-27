@@ -1,6 +1,6 @@
 # Agnostic PAC learning of a finite class
 
-Let $h_1, \dots, h_M$ ($M \ge 1$) be classifiers $\alpha \to \{0,1\}$ whose error sets $\{(a, y) : h_j(a) \ne y\}$ are measurable. Let $m \ge 1$, $0 < \varepsilon < 1/2$ and $0 < \delta < 1$ with
+Let $h_1, \dots, h_M$ ($M \ge 1$) be classifiers $\alpha \to \{0,1\}$ whose error sets $\{(a, y) : h_j(a) \ne y\}$ are measurable. Let $m \ge 1$, $\varepsilon > 0$ and $\delta > 0$ (with the upper bounds $\varepsilon < 1/2$ and $\delta < 1$ redundant given $\varepsilon' = 2\varepsilon \in (0, 1)$ and $\delta' = \delta \in (0, 1)$; dropping them is derived here) with
 
 $$m \ge \frac{\log(2M/\delta)}{2\varepsilon^2}.$$
 

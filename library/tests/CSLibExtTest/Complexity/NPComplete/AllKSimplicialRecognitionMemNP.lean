@@ -19,7 +19,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.AllKSimplicialRecognition
 open MetaMathlibExt.BitstringEncoding (bitEncode)
 
 example : allKSimplicialRecognitionDec 3 ∈ Cslib.Complexity.NP :=
-  allKSimplicialRecognition_mem_NP 3 le_rfl
+  allKSimplicialRecognition_mem_NP 3
 
 -- No record is needed for an isolated vertex, even with a large binary vertex count.
 example : verify 3 (bitEncode ((2 ^ 40, []) : AllKSimplicialRecognitionInstance), []) = true := by
