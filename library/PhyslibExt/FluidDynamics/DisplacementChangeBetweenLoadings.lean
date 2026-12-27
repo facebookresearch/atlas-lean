@@ -26,8 +26,9 @@ density `ρ > 0` under uniform gravity `g > 0`.
 
 ## References
 
-- W. Moebs, S. J. Ling and J. Sanny, *University Physics Volume 1*, OpenStax, §14.4,
-  Fig. 14.21 and the submerged-fraction calculation preceding Fig. 14.22.
+- [W. Moebs, S. J. Ling and J. Sanny, *University Physics Volume 1* (OpenStax, 2016, §14.4,
+  Fig. 14.21 and the submerged-fraction calculation preceding Fig. 14.22)][moebs2016up1], for
+  the buoyancy law, single-state balance and qualitative comparison.
 -/
 
 @[expose] public section
@@ -55,8 +56,8 @@ Then `ρ V₀ = M₀` and `ρ V₁ = M₁`. With the hull unchanged, the signed 
 `M₁ - M₀`, and the signed change in volume is `(M₁ - M₀) / ρ`. Adding `m > 0` increases the
 volume by `m / ρ`; moving a load without changing total mass preserves the volume.
 
-The source gives the buoyancy law and the mass balance for a floating body. It does not prove
-the comparison of two loadings or its special cases.
+The source gives the buoyancy law, single-state balance and qualitative comparison; the exact
+signed comparison and its corollaries are derived here.
 
 Source: [W. Moebs, S. J. Ling and J. Sanny, *University Physics Volume 1*
 (§14.4, Fig. 14.21 and the submerged-fraction calculation preceding Fig. 14.22)][moebs2016up1]. -/
