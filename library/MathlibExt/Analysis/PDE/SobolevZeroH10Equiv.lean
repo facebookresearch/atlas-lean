@@ -21,7 +21,8 @@ simultaneous `L²(U)` approximation of the function and each first weak partial 
 functions in `C_c^∞(U)`.
 
 Both norms are computed from the same unique (a.e.) weak partial derivatives on `U`:
-for every test function `φ ∈ C_c^∞(U)`,
+when `u ∈ L²(U)` and each first weak partial derivative `Dᵢ u ∈ L²(U)`, every test function
+`φ ∈ C_c^∞(U)` satisfies
 `sobolevNorm 1 2 U (u - φ) = ‖u - φ‖_{L²(U)} + ∑ i, ‖Dᵢ u - ∂ᵢ φ‖_{L²(U)}`.
 -/
 

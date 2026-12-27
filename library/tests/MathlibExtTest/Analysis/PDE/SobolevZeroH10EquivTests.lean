@@ -18,8 +18,8 @@ import MathlibExt.Analysis.PDE.SobolevZeroH10Equiv
 
 Exercises both directions of `memSobolevZeroOn_one_two_iff`, a nonzero smooth bump function on
 a bounded open interval in `ℝ¹`, edge cases (`ℝ⁰` and the empty open set), and negative tests
-showing that constant `1` fails membership both on `ℝ¹` (not in `L²`) and on `(0, 1)` (nonzero
-boundary value, even though `1 ∈ H¹(0, 1)`).
+showing that constant `1` fails membership both on `ℝ¹` (not in `L²`) and on `(-1, 1)`
+(`ball 0 1`, nonzero boundary value, even though `1 ∈ H¹(-1, 1)`).
 -/
 
 open Filter MeasureTheory Set
