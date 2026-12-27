@@ -17,11 +17,67 @@ real number `∑ 10^{-n_i}` is transcendental.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.RingTheory.LaurentSeries
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import MathlibExt.NumberTheory.AutomaticDecimalTranscendence.Rows
+import MathlibExt.NumberTheory.AutomaticDecimalTranscendence.Period
+import MathlibExt.RingTheory.PowerSeries.Christol
+
+/-!
+# From finite-field series to real decimal values
+
+`MetaMathlibExt.christol_theorem` gives the finite kernel of the coefficients. Reading its
+zeros and ones as rational digits gives a Mahler system. The argument for that system uses
+`MetaMathlibExt.nishioka_algebraic_kMahler_is_rational` for the finite extension of relation
+coefficients, not for any assertion about real values. A separate argument with decimal tails
+rules out rational values.
+-/
+
+open scoped RatFunc
+open MetaMathlibExt AutomaticDecimalTranscendence
+
+private theorem automatic_indicator (p : ℕ) [Fact p.Prime] (u : ℕ → ℕ)
+    (hu : ∀ i, u i ≤ 1)
+    (ha : IsAlgebraic (RatFunc (ZMod p))
+      (PowerSeries.mk (fun i => (u i : ZMod p)) : LaurentSeries (ZMod p))) :
+    IsKAutomatic p (fun i => (u i : ℚ)) := by
+  classical
+  let F := PowerSeries.mk (fun i => (u i : ZMod p))
+  have := polynomialTower (ZMod p)
+  have hF : IsAlgebraic (Polynomial (ZMod p)) F := by
+    rw [← isAlgebraic_algebraMap_iff (A := LaurentSeries (ZMod p))
+      HahnSeries.ofPowerSeries_injective,
+      IsFractionRing.isAlgebraic_iff _ (RatFunc (ZMod p)) _]
+    exact ha
+  obtain ⟨hp, hk⟩ := (christol_theorem (ZMod p) p p 1 Fact.out (Nat.card_zmod p)
+    (pow_one _).symm (by decide) F).mp hF
+  let readBit := fun x : ZMod p => if x = 0 then (0 : ℚ) else 1
+  have he (n : ℕ) : readBit (PowerSeries.coeff n F) = (u n : ℚ) := by
+    have hb := hu n
+    rcases (show u n = 0 ∨ u n = 1 by omega) with h | h <;> simp [F, readBit, h]
+  refine ⟨hp, Set.finite_coe_iff.mpr ?_⟩
+  apply ((Set.finite_coe_iff.mp hk).image (fun b => readBit ∘ b)).subset
+  rintro _ ⟨e, r, hr, rfl⟩
+  exact ⟨fun n => PowerSeries.coeff (p ^ e * n + r) F, ⟨e, r, hr, rfl⟩,
+    funext fun n => he _⟩
+
+private theorem indicator_sum (n : ℕ → ℕ) (hn : StrictMono n) (u : ℕ → ℕ)
+    (hu : ∀ k, u k = 1 ↔ k ∈ Set.range n) (hb : ∀ k, u k ≤ 1) :
+    (∑' i, (10 : ℝ)⁻¹ ^ n i) = ∑' k, (u k : ℝ) * (10 : ℝ)⁻¹ ^ k := by
+  let f (k : ℕ) := (u k : ℝ) * (10 : ℝ)⁻¹ ^ k
+  have hs : Function.support f ⊆ Set.range n := by
+    intro k hk
+    apply (hu k).mp
+    have h : u k ≠ 0 := by
+      intro he
+      exact hk (by simp [f, he])
+    exact le_antisymm (hb k) (Nat.one_le_iff_ne_zero.mpr h)
+  refine Eq.trans ?_ (hn.injective.tsum_eq hs)
+  apply tsum_congr
+  intro i
+  simp [(hu (n i)).mpr (Set.mem_range_self i)]
 
 @[expose] public section
 
@@ -74,6 +130,27 @@ if and only if they are rational; with u the indicator of {n_i} and b = 10 this 
 Theorem 2 (irrational automatic numbers are transcendental) with Christol's theorem gives Theorem 7,
 https://arxiv.org/abs/math/0511674.
 -/
-public theorem_wanted loxtonVanDerPoortenConjecture_holds : loxtonVanDerPoortenConjecture
+public theorem loxtonVanDerPoortenConjecture_holds : loxtonVanDerPoortenConjecture := by
+  classical
+  -- The argument also allows a digit in position zero.
+  intro p _ n hn _hpos ha hr
+  let u := fun k => if k ∈ Set.range n then 1 else 0
+  have hb (k) : u k ≤ 1 := by unfold u; split <;> simp
+  have hf : lacunarySeries p n = PowerSeries.mk (fun k => (u k : ZMod p)) := by
+    ext k
+    simp only [lacunarySeries, PowerSeries.coeff_mk, u]
+    split <;> simp
+  rw [hf] at ha hr
+  rw [decimalLacunary, indicator_sum n hn u (fun k => by simp [u]) hb]
+  have hu (k) : |((u k : ℚ) : ℝ)| ≤ 1 := by
+    unfold u
+    split <;> norm_num
+  have hi (q : ℚ) : (∑' k, ((u k : ℚ) : ℝ) * (10 : ℝ)⁻¹ ^ k) ≠ q := by
+    intro he
+    apply hr
+    apply rational_of_decimal _ u hb q
+    simpa only [Rat.cast_natCast] using he
+  simpa only [Rat.cast_natCast] using
+    automatic_decimal p (fun k => (u k : ℚ)) hu (automatic_indicator p u hb ha) hi
 
 end MathlibExt.NumberTheory.LoxtonVanDerPoortenLacunaryAMR86Problem0067Wanted
