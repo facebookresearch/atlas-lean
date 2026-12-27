@@ -16,7 +16,6 @@ public import Mathlib.Order.Interval.Set.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.Real.Cardinality
 import Mathlib.LinearAlgebra.LinearIndependent.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
@@ -27,11 +26,12 @@ the separable complex Banach space `ℓ¹(ℕ, ℂ)`. By a finite Vandermonde de
 any injective family of such ratios yields linearly independent vectors in `ℓ¹(ℕ, ℂ)`.
 Taking real ratios `r ∈ (0, 1)` produces an uncountable linearly independent family.
 
-Source: Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, second edition, AMS
-Graduate Studies in Mathematics 157 (2014), Problem 0.11, p. 20 (the geometric-sequence
-construction, with the finite Vandermonde test as its hint); see (0.21), p. 14, for the complex
-sequence space, and the separability example on p. 18.
-https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=32
+## References
+
+* [G. Teschl, *Mathematical Methods in Quantum Mechanics*, second edition, AMS Graduate Studies
+  in Mathematics 157 (2014), Problem 0.11, p. 20 (the geometric-sequence construction, with the
+  finite Vandermonde test as its hint); see (0.21), p. 14, for the complex sequence space, and
+  the separability example on p. 18][teschl2014mathematical].
 -/
 
 @[expose] public section
@@ -64,43 +64,19 @@ theorem linearIndependent_geometricSeqL1 {ι : Type*} (z : ι → ℂ)
   let x : Fin s.card → ℂ := fun i => z (e i).val
   have hx_inj : Function.Injective x := fun i j h =>
     e.injective (Subtype.ext (hinj h))
-  let M : Matrix (Fin s.card) (Fin s.card) ℂ := (Matrix.vandermonde x).transpose
-  have hM : M.mulVec (fun i => c (e i).val) = 0 := by
-    funext k
-    have hk := congrArg (fun u : lp (fun _ : ℕ => ℂ) 1 => u k.val) hc
-    simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
-      lp.coeFn_zero, Pi.zero_apply, geometricSeqL1_apply] at hk
-    have hsum : ∑ i : Fin s.card, c (e i).val * x i ^ k.val =
-        ∑ a ∈ s, c a * z a ^ k.val := by
-      have h1 : ∑ i : Fin s.card, c (e i).val * z (e i).val ^ k.val =
-          ∑ a : s, c a.val * z a.val ^ k.val :=
-        Fintype.sum_equiv e
+  have hzero : (fun i => c (e i).val) = 0 :=
+    Matrix.eq_zero_of_forall_pow_sum_mul_pow_eq_zero hx_inj fun k => by
+      have hk := congrArg (fun u : lp (fun _ : ℕ => ℂ) 1 => u k.val) hc
+      simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
+        lp.coeFn_zero, Pi.zero_apply, geometricSeqL1_apply] at hk
+      have hsum : ∑ i : Fin s.card, c (e i).val * x i ^ k.val =
+          ∑ a ∈ s, c a * z a ^ k.val :=
+        (Fintype.sum_equiv e
           (fun i => c (e i).val * z (e i).val ^ k.val)
           (fun a : s => c a.val * z a.val ^ k.val)
-          (fun _ => rfl)
-      exact h1.trans (Finset.sum_coe_sort s (fun a => c a * z a ^ k.val))
-    have hrow : M.mulVec (fun i => c (e i).val) k =
-        ∑ i : Fin s.card, c (e i).val * x i ^ k.val := by
-      simp only [M, Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.vandermonde_apply]
-      exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-    rw [hrow, hsum, hk, Pi.zero_apply]
-  have hdet : M.det ≠ 0 := by
-    rw [Matrix.det_transpose, Matrix.det_vandermonde]
-    exact Finset.prod_ne_zero_iff.mpr fun i _ =>
-      Finset.prod_ne_zero_iff.mpr fun j hj =>
-        sub_ne_zero.mpr fun h => (Finset.mem_Ioi.mp hj).ne' (hx_inj h)
-  have hzero : (fun i => c (e i).val) = 0 := by
-    have hmul := congrArg M⁻¹.mulVec hM
-    rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdet),
-      Matrix.one_mulVec, Matrix.mulVec_zero] at hmul
-    exact hmul
+          (fun _ => rfl)).trans (Finset.sum_coe_sort s (fun a => c a * z a ^ k.val))
+      exact hsum.trans hk
   simpa using congrFun hzero (e.symm ⟨r, hr⟩)
-
-/-- The open real unit interval `(0, 1)` is uncountable. -/
-theorem uncountable_Ioo_zero_one : Uncountable ↥(Set.Ioo (0 : ℝ) 1) := by
-  rw [← not_countable_iff, Set.countable_coe_iff, ← Cardinal.le_aleph0_iff_set_countable,
-    Cardinal.mk_Ioo_real (by norm_num : (0 : ℝ) < 1)]
-  exact not_le_of_gt Cardinal.aleph0_lt_continuum
 
 end MathlibExt.Analysis.Normed.Lp
 
@@ -112,11 +88,10 @@ for real $0 < r < 1$, form an uncountable family that is linearly independent ov
 The claim concerns finite linear relations only, not norm convergence of infinite series of
 these vectors.
 
-Source: Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, second edition, AMS
-Graduate Studies in Mathematics 157 (2014), Problem 0.11, p. 20 (the geometric-sequence
-construction, with the finite Vandermonde test as its hint); see (0.21), p. 14, for the complex
-sequence space, and the separability example on p. 18.
-https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=32 -/
+Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics*, second edition, AMS Graduate
+Studies in Mathematics 157 (2014), Problem 0.11, p. 20 (the geometric-sequence construction, with
+the finite Vandermonde test as its hint); see (0.21), p. 14, for the complex sequence space, and
+the separability example on p. 18][teschl2014mathematical]. -/
 theorem geometric_sequences_linearIndependent :
     ∃ v : ↥(Set.Ioo (0 : ℝ) 1) → ↥(lp (fun _ : ℕ => ℂ) 1),
       (∀ r n, v r n = ((r.val ^ n : ℝ) : ℂ)) ∧
@@ -130,7 +105,9 @@ theorem geometric_sequences_linearIndependent :
   refine ⟨fun r => MathlibExt.Analysis.Normed.Lp.geometricSeqL1 (z r) (hz_lt r),
     fun r n => ?_,
     MathlibExt.Analysis.Normed.Lp.linearIndependent_geometricSeqL1 z hz_inj hz_lt,
-    MathlibExt.Analysis.Normed.Lp.uncountable_Ioo_zero_one⟩
-  simp [z]
+    ?_⟩
+  · simp [z]
+  · rw [← not_countable_iff, Set.countable_coe_iff, Cardinal.Real.Ioo_countable_iff]
+    norm_num
 
 end WantedExt.Analysis.GeometricSequencesL1Wanted

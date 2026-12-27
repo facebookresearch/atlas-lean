@@ -67,16 +67,21 @@ example :
     WantedExt.Analysis.GeometricSequencesL1Wanted.geometric_sequences_linearIndependent
   refine ⟨v, hval, ?_, hunc⟩
   intro a b hab
-  have h0 := congrArg (fun u : lp (fun _ : ℕ => ℂ) 1 => u 0) hab
-  have h1 := congrArg (fun u : lp (fun _ : ℕ => ℂ) 1 => u 1) hab
-  simp only [lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
-    lp.coeFn_zero, Pi.zero_apply, hval] at h0 h1
-  norm_num at h0 h1
-  have ha : a = 0 := by
-    have : a / 2 + b / 3 = 0 := by simpa [div_eq_mul_inv] using h1
-    linear_combination 6 * this - 2 * h0
-  have hb : b = 0 := by linear_combination h0 - ha
-  exact ⟨ha, hb⟩
+  classical
+  let r₁ : ↥(Set.Ioo (0 : ℝ) 1) := ⟨1 / 2, by norm_num⟩
+  let r₂ : ↥(Set.Ioo (0 : ℝ) 1) := ⟨1 / 3, by norm_num⟩
+  have hr : r₁ ≠ r₂ := by
+    intro h
+    have := congrArg Subtype.val h
+    norm_num [r₁, r₂] at this
+  let c : ↥(Set.Ioo (0 : ℝ) 1) → ℂ := fun r =>
+    if r = r₁ then a else if r = r₂ then b else 0
+  have hsum : ∑ r ∈ ({r₁, r₂} : Finset ↥(Set.Ioo (0 : ℝ) 1)), c r • v r = 0 := by
+    rw [Finset.sum_pair hr]
+    simpa only [c, ↓reduceIte, hr.symm] using hab
+  have hzero := linearIndependent_iff'.mp hli {r₁, r₂} c hsum
+  exact ⟨by simpa [c] using hzero r₁ (by simp),
+    by simpa [c, hr.symm] using hzero r₂ (by simp)⟩
 
 /-- Any three distinct ratios `0`, `1 / 2`, and `i / 2` in the open unit disk yield linearly
 independent sequences via `linearIndependent_geometricSeqL1`. -/
