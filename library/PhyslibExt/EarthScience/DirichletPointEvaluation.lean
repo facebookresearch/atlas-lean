@@ -258,8 +258,10 @@ of $u$ are primitives starting at $0$ of square-integrable real functions of int
 $[0,1]$.
 
 Note: this proof is derived directly via integration by parts of the real and imaginary parts
-against themselves on $[0, c]$ and $[c, 1]$ followed by the weighted AM–GM inequality (it is
-stronger by a factor of $2$ in the leading constant).
+against themselves on $[0, c]$ and $[c, 1]$: averaging the two one-endpoint estimates
+$v(c)^2 \le 2 \int_0^c |v v'|\,dt$ and $v(c)^2 \le 2 \int_c^1 |v v'|\,dt$ gives
+$v(c)^2 \le \int_0^1 |v v'|\,dt$ (halving the factor of $2$ from either one-endpoint bound
+alone), followed by the weighted AM–GM inequality.
 
 Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics*, second edition, AMS Graduate
 Studies in Mathematics 157 (2014) (§6.5, point-evaluation example on p. 175, between (6.41)

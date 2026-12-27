@@ -21,8 +21,8 @@ Tests the bound on concrete elements of `EarthScience.WeakH10`:
 1. The quadratic profile `x(1 - x)` (real part) and `2x(1 - x)` (imaginary part) at `c = 1/2`
    and multiple values of `ε > 0`, including checking that `‖u (1/2)‖² = 5/16 > 0`.
 2. The zero element (equality holds trivially).
-3. Sharpness of the boundary condition: removing `u(0) = u(1) = 0` allows the constant `1`,
-   which violates the inequality at `ε = 2` (`1 > 2 * 0 + (1/2) * 1 = 1/2`).
+3. Counterexample without boundary conditions: when neither endpoint is required to vanish, the
+   constant `1` violates the inequality at `ε = 2` (`1 > 2 * 0 + (1/2) * 1 = 1/2`).
 -/
 
 open MeasureTheory Set EarthScience
@@ -107,7 +107,7 @@ example {c ε : ℝ} (hc : c ∈ Ioo (0 : ℝ) 1) (hε : 0 < ε) :
     ‖u c‖ ^ 2 ≤ ε * ‖u'‖ ^ 2 + ε⁻¹ * lpNorm u 2 μ ^ 2 :=
   WeakH10.norm_sq_eval_le_dirichlet_energy_add_lpNorm_sq hc hε _ _
 
--- Sharpness test: constant `u = 1` (not vanishing at 0, 1) violates the bound at `ε = 2`.
+-- Counterexample without boundary conditions: constant `u = 1` violates the bound at `ε = 2`.
 example :
     let μ := volume.restrict (Icc (0 : ℝ) 1)
     let u : ℝ → ℂ := fun _ => 1
