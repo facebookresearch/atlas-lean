@@ -81,6 +81,11 @@ $\dot k = -Ah$, $\dot p = Bq$, $\dot q = -Bp$ satisfies:
    $I_j(t)^2 \le \Lambda_j^{-1}\sum_k \Lambda_k I_k(0)^2$ for all $t$, where $e_j^2 = h_j^2 + k_j^2$
    and $I_j^2 = p_j^2 + q_j^2$.
 
+The positive gravitational constant and distinct semi-major axes specify the physical
+regime. Distinct axes keep each off-diagonal ratio below one, so the Laplace integrals
+are nonsingular. The symmetry proof uses Kepler's equality without requiring the sign
+of $G$. It uses the same Laplace coefficient in both orders without evaluating the integral.
+
 Sources:
 - [R. Fitzpatrick, *Introduction to Celestial Mechanics*
   (2nd ed., Secular evolution of planetary orbits, (10.59)–(10.76))][fitzpatricksecular]
