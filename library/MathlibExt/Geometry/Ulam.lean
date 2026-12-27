@@ -23,7 +23,9 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.ConvexGeometry.Ulam` — annals_ulam (manifest `manifests/problems/annals_ulam.toml`, rev 1, submitter Justus Springer, status active) —
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.ConvexGeometry.Ulam` —
+annals_ulam (manifest `manifests/problems/annals_ulam.toml`, rev 1,
+submitter Justus Springer, status active) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
 into a Batteries `theorem_wanted` (data/instance holes into
@@ -31,10 +33,11 @@ into a Batteries `theorem_wanted` (data/instance holes into
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
 and placed the declarations in the `MathlibExt.Geometry.UlamWanted` namespace. Mathematical
 statements are unchanged. Source: D. Ryabogin, `A negative answer to Ulam's Problem 19 from the Scottish Book`, Annals of Math, 195 (3) 2022. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2022-195-3-Ulam.lean
+The proof below replaces the wanted declaration while retaining the definitions and statement.
 -/
 module
 
-public import Batteries.Util.ProofWanted
+public import MathlibExt.Geometry.Ulam.Orientations
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Integral.Average
@@ -164,10 +167,25 @@ symmetric, and floats in equilibrium in every orientation at the level $\operato
 
 Source: D. Ryabogin, `A negative answer to Ulam's Problem 19 from the Scottish Book`, Annals of Math, 195 (3) 2022. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2022-195-3-Ulam.lean Via leanprover/lean-eval@38361be, problem `annals_ulam`.
 -/
-public theorem_wanted theorem_1 (hd : 3 ≤ d) :
+public theorem theorem_1 (hd : 3 ≤ d) :
     letI : NeZero d := ⟨Nat.pos_iff_ne_zero.mp (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hd)⟩
     ∃ K : BodyOfRevolution d, IsStrictlyConvexBody K.body ∧ ¬ IsCentrallySymmetric K.body ∧
-      FloatsInEquilibriumInEveryOrientationAtLevel K.body (volume.real K.body / 2)
+      FloatsInEquilibriumInEveryOrientationAtLevel K.body (volume.real K.body / 2) := by
+  obtain ⟨n, rfl⟩ : ∃ n, d = n + 2 := ⟨d - 2, by omega⟩
+  have hn : 0 < n := by omega
+  obtain ⟨m⟩ := exists_meridian n
+  let K : BodyOfRevolution (n + 2) :=
+    ⟨m.L, m.R, m.radius, m.radius_support, m.radius_smooth, m.radius_concave⟩
+  have hbody : K.body = m.solid := m.solid_eq.symm
+  refine ⟨K, ?_⟩
+  rw [hbody]
+  refine ⟨⟨m.strictly_convex, m.compact, ⟨0, m.zero_inside⟩⟩, m.not_symmetric hn, ?_⟩
+  intro ξ H
+  have hξ : ξ.val ≠ 0 := by
+    have h : ξ.val ∈ Metric.sphere 0 1 := ξ.property
+    rw [Metric.mem_sphere, dist_zero_right] at h
+    exact norm_ne_zero_iff.mp (by rw [h]; norm_num)
+  exact m.equilibrium hn hξ H.vol
 
 end Ulam
 
