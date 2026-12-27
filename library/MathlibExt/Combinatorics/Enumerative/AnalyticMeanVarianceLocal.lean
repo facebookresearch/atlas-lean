@@ -33,7 +33,11 @@ $\sum_{n\ge 0}\mu(X=n)z^n$ converges to $f(z)$ throughout some neighbourhood of 
 $m(f)=\mathbb{E}_\mu[X]$ and $v(f)=\operatorname{Var}_\mu(X)$.
 
 Source: [P. Flajolet and R. Sedgewick, *Analytic Combinatorics* (§IX.5, Eq. (27) and the
-following paragraph, p. 645; Note IX.21, p. 647)][flajolet2009analytic]. -/
+following paragraph, p. 645; Note IX.21, p. 647)][flajolet2009analytic] gives the formulas
+for the mean and variance of a probability generating function on p. 645. Note IX.21 gives
+the derivatives of the unnormalised logarithm. Here we derive the corresponding identities
+for the normalised principal logarithm, including $L(0)=0$, and show that agreement with
+the generating series near $1$ suffices for the moment formulas. -/
 public theorem analyticMean_analyticVariance_local_pgf {f : ℂ → ℂ}
     (hf : AnalyticAt ℂ f 1) (h1 : f 1 ≠ 0) :
     let L : ℂ → ℂ := fun s => log (f (exp s) / f 1)
