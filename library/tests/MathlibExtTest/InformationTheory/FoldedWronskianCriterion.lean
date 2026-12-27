@@ -24,7 +24,7 @@ namespace MathlibExtTest.InformationTheory.FoldedWronskianCriterion
 
 open Polynomial
 
-private instance : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+private instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 
 private def foldingElement : (ZMod 5)ˣ := ⟨2, 3, by decide, by decide⟩
 
