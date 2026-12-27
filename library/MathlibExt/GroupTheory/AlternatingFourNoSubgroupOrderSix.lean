@@ -10,9 +10,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.IndexNormal
 import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.NormNum
 
@@ -36,8 +34,8 @@ namespace WantedExt.GroupTheory.AlternatingFourNoSubgroupOrderSixWanted
 **The alternating group of degree four has no subgroup of order six.** Every subgroup $H$ of
 the alternating group $A_4$ on $\{0, 1, 2, 3\}$ satisfies $|H| \ne 6$.
 
-Source: Thomas W. Judson, *Abstract Algebra: Theory and Applications*, edition dated
-August 4, 2026, Chapter 6, Proposition 6.2.7, p. 80.
+Source: [T. W. Judson, *Abstract Algebra: Theory and Applications*
+(August 4, 2026 edition, Chapter 6, Proposition 6.2.7, p. 80)][judson2026aata].
 -/
 public theorem alternatingGroup_four_subgroup_card_ne_six
     (H : Subgroup (alternatingGroup (Fin 4))) : Nat.card H ≠ 6 := by
@@ -49,15 +47,6 @@ public theorem alternatingGroup_four_subgroup_card_ne_six
     have hmul := Subgroup.card_mul_index H
     rw [hcard, hA4] at hmul
     omega
-  let _ : H.Normal := Subgroup.normal_of_index_eq_two hidx
-  have hsq : ∀ g : alternatingGroup (Fin 4), g ^ 2 ∈ H := by
-    intro g
-    rw [← QuotientGroup.eq_one_iff]
-    have hq : Nat.card (alternatingGroup (Fin 4) ⧸ H) = 2 := by
-      rw [← Subgroup.index_eq_card, hidx]
-    change (QuotientGroup.mk g : alternatingGroup (Fin 4) ⧸ H) ^ 2 = 1
-    rw [← hq]
-    exact pow_card_eq_one'
   have htop : H = ⊤ := by
     rw [eq_top_iff, ← alternatingGroup.closure_isThreeCycles_eq_top, Subgroup.closure_le]
     intro g hg
@@ -70,7 +59,7 @@ public theorem alternatingGroup_four_subgroup_card_ne_six
         _ = g * g ^ 3 := by rw [hcube]
         _ = (g ^ 2) ^ 2 := by group
     rw [hg_eq]
-    exact hsq (g ^ 2)
+    exact Subgroup.sq_mem_of_index_two hidx (g ^ 2)
   rw [htop] at hcard
   have htop_card : Nat.card (⊤ : Subgroup (alternatingGroup (Fin 4))) = 12 := by
     rw [Nat.card_congr Subgroup.topEquiv.toEquiv, hA4]
