@@ -24,8 +24,8 @@ import Mathlib.Tactic.Positivity
 # Actual finite-stage projection approximation
 
 Every matrix projection over the original nonunital coefficient algebra
-is approximated by actual matrix projection DATA in one stage of its
-increasing dense closed C-star exhaustion. Matrix norms and star maps
+is approximated by actual matrix projection DATA in one stage of a
+directed dense closed C-star exhaustion. Matrix norms and star maps
 are the inherited original ones. No projection-lift or K0 comparison is
 an input field or hypothesis.
 -/
@@ -42,7 +42,8 @@ namespace CStarAlgebra
 universe uA uB uN
 
 private theorem norm_defect_le_of_near_projection
-    {A : Type uA} [NonUnitalCStarAlgebra A] (a : A) (p : StarProjection A) :
+    {A : Type uA} [NonUnitalNormedRing A] [StarRing A] [CStarRing A]
+    (a : A) (p : StarProjection A) :
     ‖a * a - a‖ ≤ ‖a - (p : A)‖ * (‖a - (p : A)‖ + 3) := by
   let d := a - (p : A)
   have hid : (p : A) * (p : A) = (p : A) := p.property.isIdempotentElem.eq
@@ -68,8 +69,8 @@ private theorem norm_defect_le_of_near_projection
       ring
 
 private theorem norm_symmetrize_map_sub_projection_le
-    {B : Type uB} [NonUnitalCStarAlgebra B]
-    {A : Type uA} [NonUnitalCStarAlgebra A]
+    {B : Type uB} [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B]
+    {A : Type uA} [NonUnitalNormedRing A] [StarRing A] [NormedStarGroup A] [NormedSpace ℂ A]
     (ι : B →⋆ₙₐ[ℂ] A) (x : B) (p : StarProjection A) :
     ‖ι ((1 / 2 : ℂ) • (x + star x)) - (p : A)‖ ≤ ‖ι x - (p : A)‖ := by
   have hpstar : star (p : A) = (p : A) := p.property.isSelfAdjoint.star_eq
@@ -87,13 +88,15 @@ private theorem norm_symmetrize_map_sub_projection_le
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
 variable {n : Type uN} [Fintype n]
 
-/-- **Projection approximation in a dense increasing family.** Let `A` be a nonunital complex C*-algebra
-and let `Aₖ ⊆ A`, for `k ∈ ℕ`, be increasing closed nonunital star subalgebras with norm-dense
-union. For a finite index type `n`, every projection `p ∈ Mₙ(A)` and `ε > 0` admit a projection in
-one `Mₙ(Aₖ)` whose image is within `ε` of `p` in the inherited C*-matrix norm. -/
+/-- **Projection approximation in a dense directed family.** Let `A` be a nonunital complex
+C*-algebra and let `Aₖ ⊆ A`, for `k ∈ ℕ`, be closed nonunital star subalgebras with norm-dense
+union that are directed under inclusion (any two lie in a common third). For a finite index type
+`n`, every projection `p ∈ Mₙ(A)` and `ε > 0` admit a projection in one `Mₙ(Aₖ)` whose image is
+within `ε` of `p` in the inherited C*-matrix norm. The case of an increasing sequence of closed star
+subalgebras is a special case. -/
 theorem exists_stage_projection_near
     (stage : ℕ → NonUnitalStarSubalgebra ℂ A)
-    [∀ k, IsClosed (stage k : Set A)] (hmono : Monotone stage)
+    [∀ k, IsClosed (stage k : Set A)] (hdir : Directed (· ≤ ·) stage)
     (hdense : Dense (⋃ k, (stage k : Set A)))
     (p : StarProjection (CStarMatrix n n A)) (ε : ℝ) (hε : 0 < ε) :
     letI : PartialOrder A := CStarAlgebra.spectralOrder A
@@ -110,7 +113,7 @@ theorem exists_stage_projection_near
   have hδ : 0 < δ := lt_min (by positivity) (by norm_num)
   have hδsmall : δ ≤ 1 / 100 := min_le_right _ _
   have hδε : δ ≤ ε / 16 := min_le_left _ _
-  obtain ⟨k, x, hx⟩ := exists_stage_matrix_near stage hmono hdense
+  obtain ⟨k, x, hx⟩ := exists_stage_matrix_near stage hdir hdense
     (p : CStarMatrix n n A) δ hδ
   have hxₙₐ : ‖(p : CStarMatrix n n A) -
       CStarMatrix.mapₙₐ (NonUnitalStarSubalgebraClass.subtype (stage k)) x‖ < δ := by
