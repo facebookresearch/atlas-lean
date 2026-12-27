@@ -1,6 +1,13 @@
 # Segment-length sums equal half the perimeter for odd Poncelet billiard orbits
 
-Stachel proves `∑ l_i = ∑ r_i = L/2` for every periodic billiard with odd `N` and that the perimeter `L` is the same for all orbits of the family.
+Fix a noncircular elliptic table with semiaxes `0 < b < a`, a strictly interior confocal elliptic
+caustic with `0 < lam < b ^ 2`, and an odd period `N ≥ 3`. Consider orbits that make one
+turn in `N` sides. Each contact point splits its side into an initial segment of length
+`l_i` and a final segment of length `r_i`. For every such orbit, `∑ l_i = ∑ r_i = L/2`,
+where the perimeter `L` is common to the whole family.
+
+Stachel's Theorem 4.5 also covers self-intersecting orbits. His Lemma 4.4 gives the
+common perimeter for a fixed family.
 
 ## Sources
 
