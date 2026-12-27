@@ -98,7 +98,8 @@ private theorem mixedIP_obj (x : Fin 2 → ℝ) :
     mixedIP.relaxation.objective x = 2 * x 0 + x 1 := by
   simp [mixedIP, LinearProgram.objective, dotProduct, Fin.sum_univ_two]
 
-example : mixedIP.relaxation.objective ![1, 2] ≤ 5 := by
+-- Apply the theorem at a feasible point with fractional continuous coordinate (1, 3/2).
+example : mixedIP.relaxation.objective ![1, 3 / 2] ≤ 5 := by
   have hU : IsLUB (mixedIP.relaxation.objective '' mixedIP.relaxation.feasible) 5 := by
     refine ⟨?_, ?_⟩
     · rintro _ ⟨x, ⟨hA, _⟩, rfl⟩
@@ -116,17 +117,19 @@ example : mixedIP.relaxation.objective ![1, 2] ≤ 5 := by
       rw [mixedIP_obj] at this
       norm_num at this
       exact this
-  have hfeas : (![1, 2] : Fin 2 → ℝ) ∈ mixedIP.feasible := by
+  have hfeas : (![1, 3 / 2] : Fin 2 → ℝ) ∈ mixedIP.feasible := by
     refine ⟨⟨fun i ↦ ?_, fun j ↦ ?_⟩, fun j hj ↦ ?_⟩
-    · fin_cases i <;> simp [mixedIP, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-      norm_num
+    · fin_cases i
+      · simp [mixedIP, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; norm_num
+      · simp [mixedIP, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; norm_num
     · fin_cases j <;> norm_num
     · have : j = 0 := Finset.mem_singleton.mp hj
       subst this
       exact ⟨1, by norm_num⟩
-  exact (relaxation_objective_le_of_isLUB mixedIP hU).1 ![1, 2] hfeas
+  exact (relaxation_objective_le_of_isLUB mixedIP hU).1 ![1, 3 / 2] hfeas
 
--- Sharpness of hU: U = 1 is not an LP upper bound for oneVarIP 2, and x = 2 violates obj ≤ 1.
+-- Negative test: U = 1 is not an upper bound of the LP relaxation for oneVarIP 2
+-- (and x = 2 violates obj ≤ 1); this does not test whether leastness is necessary.
 example : ¬IsLUB ((oneVarIP 2).relaxation.objective '' (oneVarIP 2).relaxation.feasible) 1 ∧
     ¬((oneVarIP 2).relaxation.objective ![2] ≤ 1) := by
   constructor
