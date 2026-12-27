@@ -11,7 +11,9 @@ module
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
 import MathlibExt.LinearAlgebra.Matrix.GramIsometry
 
@@ -32,44 +34,11 @@ private lemma exists_factor_of_posSemidef_rank_le {m d : ℕ} {G : Matrix (Fin m
   let hG := hpsd.isHermitian
   let ev : Fin m → ℝ := hG.eigenvalues
   let U : Matrix (Fin m) (Fin m) ℝ := hG.eigenvectorUnitary
-  have hUtU : Uᵀ * U = 1 := by
-    simpa only [U, star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] using
-      hG.eigenvectorUnitary.property.1
   have hspec : G = U * diagonal ev * Uᵀ := by
     simpa only [U, ev, Unitary.conjStarAlgAut_apply, Function.comp_def, RCLike.ofReal_real_eq_id,
       id_eq, star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] using hG.spectral_theorem
-  have hev_nonneg : ∀ i : Fin m, 0 ≤ ev i := by
-    intro i
-    let v : Fin m → ℝ := U *ᵥ Pi.single i 1
-    have hquad : v ⬝ᵥ (G *ᵥ v) = ev i := by
-      have h1 : G *ᵥ v = U *ᵥ (diagonal ev *ᵥ ((Uᵀ * U) *ᵥ Pi.single i 1)) := by
-        rw [hspec]
-        simp only [v, Matrix.mulVec_mulVec, Matrix.mul_assoc]
-      rw [h1, hUtU, one_mulVec]
-      have h2 : v ⬝ᵥ (U *ᵥ (diagonal ev *ᵥ Pi.single i 1)) =
-          (Uᵀ *ᵥ v) ⬝ᵥ (diagonal ev *ᵥ Pi.single i 1) := by
-        rw [dotProduct_mulVec, ← mulVec_transpose]
-      rw [h2]
-      have h3 : Uᵀ *ᵥ v = Pi.single i 1 := by
-        simp only [v, Matrix.mulVec_mulVec, hUtU, one_mulVec]
-      rw [h3]
-      simp [dotProduct, Matrix.mulVec_diagonal, Pi.single_apply]
-    have hnn := hpsd.dotProduct_mulVec_nonneg v
-    simpa only [star_trivial, hquad] using hnn
   have hcard : Fintype.card {i : Fin m // ev i ≠ 0} ≤ Fintype.card (Fin d) := by
-    have hdiag_rank : (diagonal ev).rank = Fintype.card {i : Fin m // ev i ≠ 0} :=
-      Matrix.rank_diagonal ev
-    have hU_det : IsUnit U.det := by
-      have h := congrArg Matrix.det hUtU
-      rw [det_mul, det_transpose, det_one] at h
-      exact isUnit_iff_ne_zero.mpr fun hz => by rw [hz, zero_mul] at h; exact zero_ne_one h
-    have heq : G.rank = (diagonal ev).rank := by
-      have h1 : (U * diagonal ev * Uᵀ).rank = (U * diagonal ev).rank := by
-        rw [← Matrix.rank_transpose (U * diagonal ev * Uᵀ), Matrix.transpose_mul,
-          Matrix.transpose_transpose, Matrix.rank_mul_eq_right_of_isUnit_det U _ hU_det,
-          Matrix.rank_transpose]
-      rw [hspec, h1, Matrix.rank_mul_eq_right_of_isUnit_det U (diagonal ev) hU_det]
-    rw [Fintype.card_fin, ← hdiag_rank, ← heq]
+    rw [Fintype.card_fin, ← hG.rank_eq_card_non_zero_eigs]
     exact hrank
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hcard
   let B : Matrix (Fin d) (Fin m) ℝ := Matrix.of fun r i =>
@@ -85,7 +54,7 @@ private lemma exists_factor_of_posSemidef_rank_le {m d : ℕ} {G : Matrix (Fin m
         · by_cases hij : i = j
           · subst hij
             simp only [↓reduceIte, diagonal_apply_eq]
-            exact Real.mul_self_sqrt (hev_nonneg i)
+            exact Real.mul_self_sqrt (hpsd.eigenvalues_nonneg i)
           · have hne : e ⟨j, hj⟩ ≠ e ⟨i, hi⟩ :=
               fun he => hij (congrArg Subtype.val (e.injective he.symm))
             simp [hne, diagonal_apply_ne _ hij]
@@ -126,55 +95,8 @@ private lemma exists_orthogonal_mul_of_gram_eq {m d : ℕ}
       rfl
     rw [hgu, hgv, hij]
   obtain ⟨e, he⟩ := (Matrix.gram_eq_iff_exists_linearIsometryEquiv_span u v).mp hgram
-  let S : Submodule ℝ E := span ℝ (Set.range u)
   let T : Submodule ℝ E := span ℝ (Set.range v)
-  have hdim_orth : Module.finrank ℝ Sᗮ = Module.finrank ℝ Tᗮ := by
-    have h1 := S.finrank_add_finrank_orthogonal
-    have h2 := T.finrank_add_finrank_orthogonal
-    have hST : Module.finrank ℝ S = Module.finrank ℝ T := e.toLinearEquiv.finrank_eq
-    omega
-  let bS := stdOrthonormalBasis ℝ Sᗮ
-  let bT := stdOrthonormalBasis ℝ Tᗮ
-  let eOrth : Sᗮ ≃ₗᵢ[ℝ] Tᗮ :=
-    bS.equiv (bT.reindex (finCongr hdim_orth.symm)) (Equiv.refl _)
-  let φ : E →ₗ[ℝ] E :=
-    ((T.subtype.comp e.toLinearMap).comp S.orthogonalProjectionOnto.toLinearMap) +
-      ((Tᗮ.subtype.comp eOrth.toLinearMap).comp Sᗮ.orthogonalProjectionOnto.toLinearMap)
-  have hφ_iso : ∀ x : E, ‖φ x‖ = ‖x‖ := by
-    intro x
-    have hsplit : x = (S.orthogonalProjectionOnto x : E) + (Sᗮ.orthogonalProjectionOnto x : E) :=
-      (Submodule.starProjection_add_starProjection_orthogonal x).symm
-    have h1 : ‖(e (S.orthogonalProjectionOnto x) : E)‖ =
-        ‖(S.orthogonalProjectionOnto x : E)‖ :=
-      e.norm_map _
-    have h2 : ‖(eOrth (Sᗮ.orthogonalProjectionOnto x) : E)‖ =
-        ‖(Sᗮ.orthogonalProjectionOnto x : E)‖ :=
-      eOrth.norm_map _
-    have horth₁ : inner ℝ (e (S.orthogonalProjectionOnto x) : E)
-        (eOrth (Sᗮ.orthogonalProjectionOnto x) : E) = 0 :=
-      Submodule.inner_right_of_mem_orthogonal (e _).property (eOrth _).property
-    have horth₂ : inner ℝ (S.orthogonalProjectionOnto x : E)
-        (Sᗮ.orthogonalProjectionOnto x : E) = 0 :=
-      Submodule.inner_right_of_mem_orthogonal (S.orthogonalProjectionOnto x).property
-        (Sᗮ.orthogonalProjectionOnto x).property
-    have hsq : ‖φ x‖ ^ 2 = ‖x‖ ^ 2 := by
-      calc ‖φ x‖ ^ 2
-          = ‖(e (S.orthogonalProjectionOnto x) : E) +
-              (eOrth (Sᗮ.orthogonalProjectionOnto x) : E)‖ ^ 2 := rfl
-        _ = ‖(e (S.orthogonalProjectionOnto x) : E)‖ ^ 2 +
-            ‖(eOrth (Sᗮ.orthogonalProjectionOnto x) : E)‖ ^ 2 := by
-              simpa only [sq] using
-                norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth₁
-        _ = ‖(S.orthogonalProjectionOnto x : E)‖ ^ 2 +
-            ‖(Sᗮ.orthogonalProjectionOnto x : E)‖ ^ 2 := by
-              rw [h1, h2]
-        _ = ‖(S.orthogonalProjectionOnto x : E) +
-              (Sᗮ.orthogonalProjectionOnto x : E)‖ ^ 2 := by
-              simpa only [sq] using
-                (norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth₂).symm
-        _ = ‖x‖ ^ 2 := by rw [← hsplit]
-    nlinarith [norm_nonneg (φ x), norm_nonneg x]
-  let φLI : E →ₗᵢ[ℝ] E := { toLinearMap := φ, norm_map' := hφ_iso }
+  let φLI : E →ₗᵢ[ℝ] E := (T.subtypeₗᵢ.comp e.toLinearIsometry).extend
   let φEquiv : E ≃ₗᵢ[ℝ] E :=
     LinearIsometryEquiv.ofSurjective φLI (LinearMap.injective_iff_surjective.mp φLI.injective)
   let eVec : Fin d → E := fun k => WithLp.toLp 2 (Pi.single k 1)
@@ -203,16 +125,11 @@ private lemma exists_orthogonal_mul_of_gram_eq {m d : ℕ}
   refine ⟨U, hU_mem, ?_⟩
   ext r i
   have hφ_u : φEquiv (u i) = v i := by
-    have hu_mem : u i ∈ S := subset_span (Set.mem_range_self i)
-    have hp1 : S.orthogonalProjectionOnto (u i) = ⟨u i, hu_mem⟩ :=
-      Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨u i, hu_mem⟩
-    have hp2 : Sᗮ.orthogonalProjectionOnto (u i) = 0 := by
-      rw [Submodule.orthogonalProjectionOnto_eq_zero_iff]
-      exact (Submodule.orthogonal_orthogonal S).symm ▸ hu_mem
-    change (e (S.orthogonalProjectionOnto (u i)) : E) +
-      (eOrth (Sᗮ.orthogonalProjectionOnto (u i)) : E) = v i
-    rw [hp1, hp2, map_zero, Submodule.coe_zero, add_zero]
-    exact he i
+    change (T.subtypeₗᵢ.comp e.toLinearIsometry).extend (u i) = v i
+    have hu_mem : u i ∈ span ℝ (Set.range u) := subset_span (Set.mem_range_self i)
+    simpa only [LinearIsometry.comp_apply, Submodule.coe_subtypeₗᵢ, Submodule.coe_subtype,
+      LinearIsometryEquiv.coe_toLinearIsometry] using
+      (T.subtypeₗᵢ.comp e.toLinearIsometry).extend_apply ⟨u i, hu_mem⟩ |>.trans (he i)
   have hu_decomp : u i = ∑ k : Fin d, P₁ k i • eVec k := by
     ext s
     change P₁ s i = (∑ k : Fin d, P₁ k i • eVec k).ofLp s
@@ -248,13 +165,13 @@ The hypotheses `_hm` and `_hd` retain the page's positive dimensions, excluding 
 empty-matrix cases. The hypothesis `_hG` retains the page's symmetry convention; both positive
 semidefiniteness and a factorization `G = Pᵀ P` already imply symmetry.
 
-Source: A. B. Taylor, J. M. Hendrickx and F. Glineur, *Smooth strongly convex interpolation and
-exact worst-case performance of first-order methods*, Mathematical Programming 161 (2017),
-307–345, [doi:10.1007/s10107-016-1009-3](https://doi.org/10.1007/s10107-016-1009-3).
-Section 3.2 of the accepted version (arXiv:1502.05666v6, pp. 12–13) states both directions of the
-rank-constrained equivalence for the Gram matrix of the initial point and gradients of a
-first-order method. The source notes that the factor is not unique but does not prove the
-orthogonal equivalence of any two factors.
+Source: [A. B. Taylor, J. M. Hendrickx and F. Glineur, *Smooth strongly convex interpolation and
+exact worst-case performance of first-order methods*, *Mathematical Programming* 161 (2017),
+307--345, arXiv:1502.05666v6, §3.2, pp. 12--13][taylor2017smooth] states both directions of the
+rank-constrained PSD characterization in its original setting (the Gram matrix of the initial
+point and gradients of a first-order method). The orthogonal equivalence of any two factors is
+derived in this formalization; the cited passage notes that the factor is not unique but does
+not prove that clause.
 -/
 public theorem gram_realization (m d : ℕ) (_hm : 1 ≤ m) (_hd : 1 ≤ d)
     (G : Matrix (Fin m) (Fin m) ℝ) (_hG : G.IsHermitian) :
@@ -265,13 +182,8 @@ public theorem gram_realization (m d : ℕ) (_hm : 1 ≤ m) (_hd : 1 ≤ d)
     exists_orthogonal_mul_of_gram_eq P₁ P₂ (h₁.symm.trans h₂)⟩
   · rintro ⟨P, rfl⟩
     refine ⟨?_, ?_⟩
-    · refine Matrix.posSemidef_iff_dotProduct_mulVec.mpr
-        ⟨by ext i j; simp [Matrix.mul_apply, mul_comm], fun x => ?_⟩
-      have heq : star x ⬝ᵥ ((Pᵀ * P) *ᵥ x) = ∑ r : Fin d, (P *ᵥ x) r ^ 2 := by
-        rw [star_trivial, ← Matrix.mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose]
-        simp [dotProduct, sq]
-      rw [heq]
-      exact Finset.sum_nonneg fun r _ => sq_nonneg _
+    · simpa only [conjTranspose_eq_transpose_of_trivial] using
+        Matrix.posSemidef_conjTranspose_mul_self P
     · exact (rank_mul_le_right Pᵀ P).trans
         ((rank_le_card_height P).trans_eq (Fintype.card_fin d))
   · rintro ⟨hpsd, hrank⟩

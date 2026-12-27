@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.LinearAlgebra.Matrix.GramRealization
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.NormNum
 
 open Matrix WantedExt.LinearAlgebra.Matrix.GramRealizationWanted
@@ -26,12 +27,31 @@ example :
     (by ext i j; fin_cases i; fin_cases j; norm_num [Matrix.mul_apply])
     (by ext i j; fin_cases i; fin_cases j; norm_num [Matrix.mul_apply])
 
--- Degenerate zero matrix `G = 0` (`m = 2, d = 2`).
-example : (0 : Matrix (Fin 2) (Fin 2) ℝ).PosSemidef ∧
-    (0 : Matrix (Fin 2) (Fin 2) ℝ).rank ≤ 2 := by
-  have hG : (0 : Matrix (Fin 2) (Fin 2) ℝ).IsHermitian := by
-    ext i j; simp
-  exact (gram_realization 2 2 (by omega) (by omega) 0 hG).1.mp ⟨0, by simp⟩
+-- Degenerate zero matrix `G = 0` (`m = 2, d = 2`): construct a factor via `.1.mpr`.
+example : ∃ P : Matrix (Fin 2) (Fin 2) ℝ, (0 : Matrix (Fin 2) (Fin 2) ℝ) = Pᵀ * P := by
+  have hpsd : (0 : Matrix (Fin 2) (Fin 2) ℝ).PosSemidef := Matrix.PosSemidef.zero
+  have hr : (0 : Matrix (Fin 2) (Fin 2) ℝ).rank ≤ 2 := by
+    rw [Matrix.rank_zero]
+    exact Nat.zero_le 2
+  exact (gram_realization 2 2 (by omega) (by omega) 0 hpsd.isHermitian).1.mpr ⟨hpsd, hr⟩
+
+-- Exact boundary `rank G = d = 1` with `m = 2` on `diag(1, 0)`: construct a factor via `.1.mpr`.
+example : ∃ P : Matrix (Fin 1) (Fin 2) ℝ, diagonal ![(1 : ℝ), 0] = Pᵀ * P := by
+  have hnn : ∀ i : Fin 2, 0 ≤ (![(1 : ℝ), 0] : Fin 2 → ℝ) i := by
+    intro i; fin_cases i <;> norm_num
+  have hpsd : (diagonal ![(1 : ℝ), 0]).PosSemidef := Matrix.PosSemidef.diagonal hnn
+  have hr : (diagonal ![(1 : ℝ), 0]).rank ≤ 1 := by
+    rw [Matrix.rank_diagonal]
+    have hsub :
+        (Finset.univ.filter fun i : Fin 2 =>
+          (![(1 : ℝ), 0] : Fin 2 → ℝ) i ≠ 0) ⊆ {0} := by
+      intro i hi
+      fin_cases i
+      · simp
+      · simp at hi
+    rw [Fintype.card_subtype]
+    exact (Finset.card_le_card hsub).trans_eq (Finset.card_singleton 0)
+  exact (gram_realization 2 1 (by omega) (by omega) _ hpsd.isHermitian).1.mpr ⟨hpsd, hr⟩
 
 -- Non-PSD symmetric matrix has no Gram realization.
 example : ¬ ∃ P : Matrix (Fin 1) (Fin 1) ℝ, !![(-1 : ℝ)] = Pᵀ * P := by
