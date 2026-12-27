@@ -66,29 +66,11 @@ example :
     · simp at h0e
     · simp at h0e
     · exact Sym2.eq_swap
-  let t := c.walk.takeUntil 0 h0
-  let d := c.walk.dropUntil 0 h0
-  have hspec : c.walk = t.append d := (SimpleGraph.Walk.take_spec c.walk h0).symm
-  let r : G.Walk 0 0 := d.append t
-  have hr_sub : r.edges ⊆ c.edges := by
-    intro e he
-    change e ∈ c.walk.edges
-    rw [hspec, SimpleGraph.Walk.edges_append, List.mem_append]
-    rw [show r.edges = d.edges ++ t.edges from SimpleGraph.Walk.edges_append d t,
-      List.mem_append] at he
-    exact he.symm
-  have hr_nd : r.edges.Nodup := by
-    have hnd : (t.edges ++ d.edges).Nodup := by
-      simpa [hspec, SimpleGraph.Walk.edges_append] using c.isCycle.edges_nodup
-    rw [List.nodup_append] at hnd
-    rw [show r.edges = d.edges ++ t.edges from SimpleGraph.Walk.edges_append d t, List.nodup_append]
-    exact ⟨hnd.2.1, hnd.1, fun a ha b hb => hnd.2.2 b hb a ha |> Ne.symm⟩
-  have hr_len : 3 ≤ r.length := by
-    have hc3 : 3 ≤ c.walk.length := c.isCycle.three_le_length
-    have h1 : c.walk.length = t.length + d.length := by
-      rw [hspec, SimpleGraph.Walk.length_append]
-    have h2 : r.length = d.length + t.length := SimpleGraph.Walk.length_append d t
-    omega
+  let r : G.Walk 0 0 := c.walk.rotate 0 h0
+  have hr_sub : r.edges ⊆ c.edges := fun e he => (c.walk.rotate_edges 0 h0).perm.subset he
+  have hr_cyc : r.IsCycle := c.isCycle.rotate h0
+  have hr_nd : r.edges.Nodup := hr_cyc.edges_nodup
+  have hr_len : 3 ≤ r.length := hr_cyc.three_le_length
   clear_value r
   cases r with
   | nil => simp at hr_len

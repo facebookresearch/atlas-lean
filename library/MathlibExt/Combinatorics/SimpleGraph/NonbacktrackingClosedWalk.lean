@@ -69,8 +69,7 @@ private theorem exists_cycle_of_not_nodup {V : Type*} {G : SimpleGraph V} {u v :
         change a ≠ q.getVert 1 at hbad
         exact hbad hq1.symm
       have hcyc : (SimpleGraph.Walk.cons h r).IsCycle :=
-        ⟨⟨⟨List.nodup_cons.mpr ⟨hnotmem, hr_path.isTrail.edges_nodup⟩⟩,
-          by simp⟩, hr_path.support_nodup⟩
+        (SimpleGraph.Walk.cons_isCycle_iff r h).mpr ⟨hr_path, hnotmem⟩
       refine ⟨⟨a, SimpleGraph.Walk.cons h r, hcyc⟩, ?_⟩
       intro e he
       simp only [SimpleGraph.Cycle.edges, SimpleGraph.Walk.edges_cons, List.mem_cons] at he ⊢
@@ -91,9 +90,8 @@ private theorem exists_cycle_of_not_nodup {V : Type*} {G : SimpleGraph V} {u v :
 at an interior step contains a cycle using only edges traversed by the walk. The
 nonbacktracking condition does not compare the last edge with the first edge.
 
-Source: G. Evans, *MA32410: Graphs and Networks*, Aberystwyth University, 2025–26,
-Definition 3.16 and Theorem 3.17(2), with its proof:
-https://users.aber.ac.uk/dfe/MA32410/notes/MA32410_module_notes_2025-26.pdf. -/
+Source: [G. Evans, *MA32410: Graphs and Networks*, Aberystwyth University, 2025–26,
+Definition 3.16 and Theorem 3.17(2), with its proof][evans2025ma32410]. -/
 @[nolint unusedArguments] -- `[Finite V]` keeps the verbatim wanted signature.
 theorem exists_cycle_edges_subset_of_nonbacktracking
     {V : Type*} [Finite V] {G : SimpleGraph V} {v : V} (w : G.Walk v v)
