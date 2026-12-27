@@ -73,9 +73,9 @@ private lemma eq_at_release {g : ℝ → ℝ} (hc : ContinuousOn g (Set.Icc 0 π
     (fun t hy => hd t ⟨hy.1, hy.2.trans_le hτ.2⟩)
   exact sub_eq_zero.mp (by simpa using ((eq_div_iff (sub_pos.mpr ht).ne').mp hs).symm)
 
-/-- For the thermal released with zero momentum and unit total buoyancy, the
-continuous scaled momentum and buoyancy obeying `m' = f` and `f' = -m` in the
-open ascent interval equal sine and cosine through the first turning point.
+/-- Suppose the scaled momentum `m` and total buoyancy `f` are continuous on
+`[0, π]`, with `m(0) = 0` and `f(0) = 1`. If `m' = f` and `f' = -m` on `(0, π)`,
+then `m(τ) = sin τ` and `f(τ) = cos τ` for every `τ` in `[0, π]`.
 
 Source: [Emanuel, *Atmospheric Convection*, §2.7, p. 32, (2.7.20)–(2.7.21),
 and p. 33, initial data and ascending branch][emanuel1994convection]. -/
@@ -141,12 +141,12 @@ private lemma height_and_volume {v m z : ℝ → ℝ}
   simpa [H, hv₀, hz₀, Real.zero_rpow (by norm_num : (1 / 3 : ℝ) ≠ 0)]
     using eq_at_release hc hd hτ
 
-/-- **Height of a spherical thermal during ascent.** Let `τ` be time since release
-scaled by a constant positive buoyancy frequency. Suppose the scaled volume,
-momentum, total buoyancy and height are continuous through the first turning point
-and differentiable in the interior. With positive interior volume, the dimensionless
-balances and release data give the height throughout `[0, π]`. The speed equation
-is imposed only in the interior. The release data specify no initial speed.
+/-- **Height of a spherical thermal during ascent.** Let the scaled volume `v`,
+momentum `m`, total buoyancy `f` and height `z` be continuous on `[0, π]`, with
+`v(0) = m(0) = z(0) = 0` and `f(0) = 1`. On `(0, π)`, assume `v` is positive and
+differentiable and the balances `(v^(4/3))' = m`, `m' = f`, `f' = -m` and `z' = m/v` hold.
+Then `z(τ) = 4 (1 - cos τ)^(1/4)` for every `τ` in `[0, π]`, including both endpoints.
+The release data specify no initial speed.
 
 Source: [Emanuel, *Atmospheric Convection*, §2.7, pp. 31–33, (2.7.19)–(2.7.22)
 and the ascending part of the solution on p. 33][emanuel1994convection]. -/
