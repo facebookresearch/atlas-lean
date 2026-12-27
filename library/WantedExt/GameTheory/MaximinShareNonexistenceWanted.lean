@@ -13,30 +13,17 @@ public import MathlibExt.GameTheory.FairDivision.Indivisible
 /-!
 # Maximin share allocations need not exist (wanted)
 
-Three results on the existence of allocations that give every agent at least her maximin share,
-for nonnegative additive valuations, stated as wanted: Kurokawa, Procaccia and Wang's instances
-with no such allocation for every number of agents from three on, Feige, Sapir and Tauber's
-existence with at most five more goods than agents, and their instances whose gap is at least
-`n⁻⁴`. `MaximinShareNonexistence` proves their three-agent instance with nine goods and the
-existence for at most two agents.
+Two results on the existence of allocations that give every agent at least her maximin share,
+for nonnegative additive valuations, stated as wanted: Feige, Sapir and Tauber's existence with
+at most five more goods than agents, and their instances whose gap is at least `n⁻⁴`.
+`MaximinShareNonexistence` proves their three-agent instance with nine goods and the existence
+for at most two agents. `MaximinShareNonexistenceGeneral` proves nonexistence examples for every
+number of agents from three on.
 -/
 
 @[expose] public section
 
 namespace MathlibExt.GameTheory.FairDivision.Indivisible
-
-/-- **No maximin share allocation for any number of agents from three on.** For every $n \ge 3$
-there are $m \le 3n + 4$ goods and nonnegative additive valuations of $n$ agents, valuing each set
-$S$ of goods at $v_i(S) = \sum_{g \in S} v_i(g)$, for which every allocation of the goods gives
-some agent $i$ less than her maximin share $\mu_i$: the maximum, over all allocations, of the
-smallest value $v_i(S)$ of a bundle $S$ of the allocation.
-
-Source: D. Kurokawa, A. D. Procaccia and J. Wang, *Fair enough: Guaranteeing approximate maximin
-shares*, Journal of the ACM 65(2) (2018), Article 8, Section 1.1, Theorem 2.1, proved in Section 2
-(the authors' copy of the published article, the version read). -/
-theorem_wanted exists_no_maximinShare_allocation (n : ℕ) [NeZero n] (hn : 3 ≤ n) :
-    ∃ m ≤ 3 * n + 4, ∃ v : Fin n → Fin m → ℝ, (∀ i g, 0 ≤ v i g) ∧
-      ∀ A : Fin m → Fin n, ∃ i, value v A i < maximinShare v i
 
 /-- **Maximin share allocations exist with at most five more goods than agents.** Let a nonempty
 finite set of $n$ agents value the goods of a finite set of $m \le n + 5$ goods additively, at
