@@ -23,6 +23,8 @@ public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.SetTheory.Cardinal.Finite
+import MathlibExt.GroupTheory.SparseCycleProduct.Size
+import Mathlib.Tactic.NormNum
 
 @[expose] public section
 
@@ -70,7 +72,23 @@ three conjugacy classes of G = Alt(n) of size at least |G|^(1-δ) satisfy C₁C�
 answer to Problem 20.23 with exponent 1 - δ); the Kourovka Notebook (21st issue) marks 20.23 solved,
 https://arxiv.org/abs/2505.06012.
 -/
-public theorem_wanted productOfThreeLargeClassesIsAlternatingGroup_holds :
-    productOfThreeLargeClassesIsAlternatingGroup
+public theorem productOfThreeLargeClassesIsAlternatingGroup_holds :
+    productOfThreeLargeClassesIsAlternatingGroup := by
+  refine ⟨1 - 1 / (2 : ℝ) ^ 22, by norm_num, by norm_num, 2 ^ 40, ?_⟩
+  intro n hn A B C ha hb hc
+  obtain ⟨a, rfl⟩ := A.exists_rep
+  obtain ⟨b, rfl⟩ := B.exists_rep
+  obtain ⟨c, rfl⟩ := C.exists_rep
+  have hs : 2 ^ 40 ≤ Fintype.card (Fin n) := by rwa [Fintype.card_fin]
+  have hl : 1024 ≤ Fintype.card (Fin n) := le_trans (by decide : 1024 ≤ 2 ^ 40) hs
+  apply Set.eq_univ_of_forall
+  intro π
+  obtain ⟨x, y, z, hx, hy, hz, he⟩ := SparseCycleProduct.cover a b c π hl
+    (SparseCycleProduct.sparse a hs ha) (SparseCycleProduct.sparse b hs hb)
+    (SparseCycleProduct.sparse c hs hc)
+  have mem {u v : alternatingGroup (Fin n)} (h : IsConj u v) :
+      v ∈ (ConjClasses.mk u).carrier :=
+    ConjClasses.mem_carrier_iff_mk_eq.mpr (ConjClasses.mk_eq_mk_iff_isConj.mpr h).symm
+  exact Set.mem_mul.mpr ⟨x * y, Set.mem_mul.mpr ⟨x, mem hx, y, mem hy, rfl⟩, z, mem hz, he⟩
 
 end MathlibExt.GroupTheory.ProductThreeConjugacyClassesAlternatingKourovka20Problem23Wanted
