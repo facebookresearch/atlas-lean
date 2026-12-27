@@ -37,6 +37,10 @@ cocoercive maps `H → H`.
 ## Implementation notes
 
 * `H` is a real inner product space, not necessarily complete: no definition uses completeness.
+  It is not required to be separated either: `H` carries only `[SeminormedAddCommGroup H]`, so the
+  inner product may be degenerate (Mathlib's `InnerProductSpace ℝ H` over a seminormed group).
+  The definitions and the result read verbatim, and a real inner product space over a normed group,
+  in particular a real Hilbert space as in the sources, is the special case.
 * The constants `μ` and `β` are arguments of the predicates, as the modulus of Mathlib's
   `StrongConvexOn` is. The notions are meant for positive constants, and a result that needs
   positivity takes it as a hypothesis.
@@ -56,7 +60,7 @@ open scoped InnerProductSpace
 
 namespace MathlibExt.Analysis.Convex.MonotoneOperator
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+variable {H : Type*} [SeminormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- **Monotone set-valued operator.** Let $H$ be a real inner product space, with inner product
 $\langle \cdot, \cdot \rangle$, and let $A$ be a set-valued operator on $H$: a map that assigns
