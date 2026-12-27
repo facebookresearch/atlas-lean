@@ -20,45 +20,13 @@ with a compatible left `A`-module structure, and an indexed family `S` of simple
 whose supremum is `⊤`, every `A`-submodule `W` admits a complement equal to the supremum of an
 independent subfamily of `S`.
 
-Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf),
-version 4.01, Chapter 7, conventions on p. 101 and Proposition 7.12, pp. 106–107.
+Source: [J. S. Milne, *Group Theory* (version 4.01, Chapter 7, conventions on p. 101 and
+Proposition 7.12, pp. 106–107)][milne2025gt].
 -/
 
 @[expose] public section
 
 namespace MathlibExt.Algebra.SimpleSubmoduleComplementWanted
-
-private theorem disjoint_of_isSimple_not_le {A V : Type*} [Ring A] [AddCommGroup V] [Module A V]
-    {S U : Submodule A V} (hS : IsSimpleModule A S) (hnot : ¬ S ≤ U) : Disjoint S U := by
-  have : IsSimpleModule A S := hS
-  rw [disjoint_iff]
-  let K : Submodule A S := U.comap S.subtype
-  rcases eq_bot_or_eq_top K with hbot | htop
-  · rw [eq_bot_iff]
-    intro x hx
-    have hmem : (⟨x, hx.1⟩ : S) ∈ K := hx.2
-    rw [hbot, Submodule.mem_bot] at hmem
-    exact congrArg Subtype.val hmem
-  · exfalso
-    apply hnot
-    intro x hxS
-    have hmem : (⟨x, hxS⟩ : S) ∈ K := by rw [htop]; trivial
-    exact hmem
-
-private theorem iSup_finset_insert {A V I : Type*} [Ring A] [AddCommGroup V] [Module A V]
-    [DecidableEq I] (S : I → Submodule A V) (i : I) (J : Finset I) :
-    (⨆ j : ((insert i J : Finset I) : Set I), S j) = S i ⊔ ⨆ j : (J : Set I), S j := by
-  apply le_antisymm
-  · refine iSup_le fun j => ?_
-    rcases Finset.mem_insert.mp j.property with h | hj
-    · rw [h]
-      exact le_sup_left
-    · exact (le_iSup (fun k : (J : Set I) => S k) ⟨j.val, hj⟩).trans le_sup_right
-  · refine sup_le ?_ (iSup_le fun j => ?_)
-    · exact le_iSup (fun k : ((insert i J : Finset I) : Set I) => S k)
-        ⟨i, Finset.mem_insert_self i J⟩
-    · exact le_iSup (fun k : ((insert i J : Finset I) : Set I) => S k)
-        ⟨j.val, Finset.mem_insert_of_mem j.property⟩
 
 /-- **Choosing a complement from a specified family of simple submodules.** Let `A` be a
 finite-dimensional unital algebra over a field `F`, and let `V` be a finite-dimensional
@@ -68,8 +36,8 @@ has a complement that is the supremum of an independent subfamily of `S`. The or
 family need not be independent. Compatibility of the scalar actions is expressed by
 `IsScalarTower F A V`.
 
-Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf),
-version 4.01, Chapter 7, conventions on p. 101 and Proposition 7.12, pp. 106–107. -/
+Source: [J. S. Milne, *Group Theory* (version 4.01, Chapter 7, conventions on p. 101 and
+Proposition 7.12, pp. 106–107)][milne2025gt]. -/
 @[nolint unusedArguments] -- `[FiniteDimensional F A]` preserves the wanted statement verbatim.
 public theorem exists_iSupIndep_isCompl
     (F A V : Type*) [Field F] [Ring A] [Algebra F A] [FiniteDimensional F A]
@@ -99,27 +67,14 @@ public theorem exists_iSupIndep_isCompl
           push Not at h
           exact hU (top_le_iff.mp (h_sum ▸ iSup_le h))
         obtain ⟨i, hi⟩ := hex
-        have hdisj_i : Disjoint (S i) U := disjoint_of_isSimple_not_le (h_simple i) hi
+        have hdisj_i : Disjoint (S i) U :=
+          (isSimpleModule_iff_isAtom.mp (h_simple i)).not_le_iff_disjoint.mp hi
         let J' : Finset I := insert i J
-        have hsup' : (⨆ j : (J' : Set I), S j) = S i ⊔ ⨆ j : (J : Set I), S j :=
-          iSup_finset_insert S i J
+        have hsup' : (⨆ j : (J' : Set I), S j) = S i ⊔ ⨆ j : (J : Set I), S j := by
+          simp only [J', Finset.mem_coe, iSup_subtype, Finset.iSup_insert]
         have h_disj' : Disjoint W (⨆ j : (J' : Set I), S j) := by
-          rw [hsup', disjoint_iff, eq_bot_iff]
-          rintro x ⟨hxW, hxST⟩
-          rcases Submodule.mem_sup.mp hxST with ⟨s, hs, t, ht, rfl⟩
-          have hsU : s ∈ U := by
-            have hsub : (s + t) - t ∈ U :=
-              U.sub_mem (Submodule.mem_sup_left hxW) (Submodule.mem_sup_right ht)
-            simpa using hsub
-          have hs0 : s = 0 := by
-            have hbot : s ∈ S i ⊓ U := ⟨hs, hsU⟩
-            rw [disjoint_iff.mp hdisj_i, Submodule.mem_bot] at hbot
-            exact hbot
-          subst hs0
-          rw [zero_add] at hxW ⊢
-          have hbot : t ∈ W ⊓ ⨆ j : (J : Set I), S j := ⟨hxW, ht⟩
-          rw [disjoint_iff.mp h_disj, Submodule.mem_bot] at hbot
-          exact hbot
+          rw [hsup', sup_comm]
+          exact h_disj.disjoint_sup_right_of_disjoint_sup_left hdisj_i.symm
         have h_ind' : iSupIndep (fun j : (J' : Set I) => S j) := by
           rw [iSupIndep_def]
           intro k
@@ -133,37 +88,21 @@ public theorem exists_iSupIndep_isCompl
           · have hkJ : k.val ∈ J := (Finset.mem_insert.mp k.property).resolve_left hk
             let kJ : (J : Set I) := ⟨k.val, hkJ⟩
             have hsup_le : (⨆ (j : (J' : Set I)) (_ : j ≠ k), S j) ≤
-                S i ⊔ ⨆ (j : (J : Set I)) (_ : j ≠ kJ), S j := by
+                (⨆ (j : (J : Set I)) (_ : j ≠ kJ), S j) ⊔ S i := by
               refine iSup₂_le fun j hj => ?_
               rcases Finset.mem_insert.mp j.property with h | hjJ
               · rw [h]
-                exact le_sup_left
+                exact le_sup_right
               · have hj_ne : (⟨j.val, hjJ⟩ : (J : Set I)) ≠ kJ := fun h =>
                   hj (Subtype.ext (congrArg (fun x : (J : Set I) => x.val) h))
                 exact (le_iSup₂ (f := fun (m : (J : Set I)) (_ : m ≠ kJ) => S m)
-                  ⟨j.val, hjJ⟩ hj_ne).trans le_sup_right
+                  ⟨j.val, hjJ⟩ hj_ne).trans le_sup_left
             refine Disjoint.mono_right hsup_le ?_
-            rw [disjoint_iff, eq_bot_iff]
-            rintro x ⟨hxk, hxST⟩
-            rcases Submodule.mem_sup.mp hxST with ⟨s, hs, t, ht, rfl⟩
-            have hxU : s + t ∈ U :=
-              Submodule.mem_sup_right (le_iSup (fun m : (J : Set I) => S m) kJ hxk)
-            have htU : t ∈ U := by
-              have hle : (⨆ (j : (J : Set I)) (_ : j ≠ kJ), S j) ≤ U :=
-                (iSup₂_le fun m _ => le_iSup (fun r : (J : Set I) => S r) m).trans le_sup_right
-              exact hle ht
-            have hsU : s ∈ U := by
-              have hsub : (s + t) - t ∈ U := U.sub_mem hxU htU
-              simpa using hsub
-            have hs0 : s = 0 := by
-              have hbot : s ∈ S i ⊓ U := ⟨hs, hsU⟩
-              rw [disjoint_iff.mp hdisj_i, Submodule.mem_bot] at hbot
-              exact hbot
-            subst hs0
-            rw [zero_add] at hxk ⊢
-            have hbot : t ∈ S kJ ⊓ ⨆ (j : (J : Set I)) (_ : j ≠ kJ), S j := ⟨hxk, ht⟩
-            rw [disjoint_iff.mp (iSupIndep_def.mp h_ind kJ), Submodule.mem_bot] at hbot
-            exact hbot
+            refine (iSupIndep_def.mp h_ind kJ).disjoint_sup_right_of_disjoint_sup_left ?_
+            refine hdisj_i.symm.mono_left (sup_le ?_ ?_)
+            · exact (le_iSup (fun m : (J : Set I) => S m) kJ).trans le_sup_right
+            · exact (iSup₂_le fun m _ =>
+                le_iSup (fun r : (J : Set I) => S r) m).trans le_sup_right
         let U' : Submodule A V := W ⊔ ⨆ j : (J' : Set I), S j
         have hU_lt : U.restrictScalars F < U'.restrictScalars F := by
           refine lt_of_le_of_ne ?_ ?_
