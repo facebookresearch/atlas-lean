@@ -37,7 +37,8 @@ touches the endpoint, so the two full-line segments agree by reflection.
 ## iv. References
 
 * ATLAS, `WantedExt.Physics.kramers_kronig`, task `af_e480caba60fc99952dcbf3d7`.
-* University of Washington, Chemistry 553 (Spring 2011), Lecture 20, Eq. (20.7).
+* [University of Washington, *Lecture 20: Kramer-Kronig Relations*
+  (Chemistry 553, Spring 2011, p. 2, (20.7))][washington2011kk].
 -/
 
 open Complex Set MeasureTheory Filter

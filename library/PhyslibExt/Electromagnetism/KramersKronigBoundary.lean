@@ -34,7 +34,8 @@ order and signs of the two real limits.
 ## iv. References
 
 * ATLAS, `WantedExt.Physics.kramers_kronig`, task `af_e480caba60fc99952dcbf3d7`.
-* University of Rochester, PHY 415 (Fall 2023), Unit 5-6, Eqs. (5.6.6), (5.6.8), (5.6.9).
+* [University of Rochester, *Unit 5-6: The Kramers-Kronig Relation*
+  (PHY 415, Fall 2023, pp. 1–2, (5.6.6), (5.6.8)–(5.6.9))][rochester2023kk].
 -/
 
 open Complex Set MeasureTheory Filter
