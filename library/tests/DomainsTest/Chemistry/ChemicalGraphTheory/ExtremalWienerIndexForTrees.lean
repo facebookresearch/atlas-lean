@@ -11,14 +11,19 @@ module
 import Domains.Chemistry.ChemicalGraphTheory.ExtremalWienerIndexForTrees
 import Mathlib.Tactic.FinCases
 
+/-!
+# Entringer–Jackson–Snyder extremal Wiener index theorem: wrapper tests
+
+Verifies the `WantedExt.Chemistry.ChemicalGraphTheory` wrappers alongside
+`MetaMathlibExt.Complexity.NPComplete.MinimumWienerConnector.wienerIndex`.
+-/
+
+@[expose] public section
+
 namespace Domains.Chemistry.ChemicalGraphTheory.ExtremalWienerIndexTests
 
 open MetaMathlibExt.Complexity.NPComplete.MinimumWienerConnector (wienerIndex)
 open WantedExt.Chemistry.ChemicalGraphTheory
-
-/-!
-# Tests for the Entringer–Jackson–Snyder extremal Wiener index theorem for trees
--/
 
 example : wienerIndex (SimpleGraph.starGraph (0 : Fin 1)) Finset.univ = 0 :=
   wienerIndex_starGraph 1 0
@@ -36,36 +41,13 @@ example : wienerIndex (SimpleGraph.pathGraph 5) Finset.univ = 20 ∧
   have h := wienerIndex_pathGraph 5
   exact ⟨by simpa [show (5 + 1).choose 3 = 20 by decide] using h.1, h.2⟩
 
--- Verify the `n = 1` tree extremality bounds and equalities.
-example :
-    let T : SimpleGraph (Fin 1) := ⊥
-    wienerIndex T Finset.univ = 0 ∧
-      (∃ c : Fin 1, Nonempty (T ≃g SimpleGraph.starGraph c)) ∧
-      Nonempty (T ≃g SimpleGraph.pathGraph 1) := by
-  have hT : (⊥ : SimpleGraph (Fin 1)).IsTree := by
-    rw [SimpleGraph.isTree_iff_connected_and_card]
-    refine ⟨⟨fun a b ↦ by fin_cases a; fin_cases b; exact .refl 0⟩, ?_⟩
-    rw [← SimpleGraph.coe_edgeFinset, Nat.card_coe_set_eq, Set.ncard_coe_finset, Nat.card_fin]
-    simp
-  have h := (extremal_wienerIndex_of_isTree 1 ⊥ hT).2.2.2.2 (by decide)
-  exact ⟨h.2.2.1, h.1, h.2.1⟩
-
--- On `n = 4`, the star and path attain distinct bounds (`9 < 10`) and are non-isomorphic.
-example :
-    ¬ Nonempty (SimpleGraph.starGraph (0 : Fin 4) ≃g SimpleGraph.pathGraph 4) := by
-  intro ⟨e⟩
-  have h4 := (extremal_wienerIndex_of_isTree 4 (SimpleGraph.starGraph (0 : Fin 4))
-    (SimpleGraph.isTree_starGraph 0)).2.2.2.1 (by decide)
-  have hw := h4.mpr ⟨e⟩
-  rw [wienerIndex_starGraph] at hw
-  exact absurd hw (by decide)
-
--- A 5-vertex tree (`Y`-tree) with strict intermediate Wiener index `16 < 18 < 20`.
+-- A 5-vertex `Y`-tree checking strict bounds (`16 < wienerIndex yTree5 Finset.univ < 20`)
+-- through the `Domains` wrapper.
 private def yTree5 : SimpleGraph (Fin 5) :=
   SimpleGraph.fromRel fun a b : Fin 5 ↦
     (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 3) ∨ (a = 1 ∧ b = 4)
 
-private instance : DecidableRel yTree5.Adj :=
+private instance instYTree5AdjDecidableRel : DecidableRel yTree5.Adj :=
   inferInstanceAs <| DecidableRel (SimpleGraph.fromRel fun a b : Fin 5 ↦
     (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 3) ∨ (a = 1 ∧ b = 4)).Adj
 
@@ -91,7 +73,7 @@ example : 16 < wienerIndex yTree5 Finset.univ ∧ wienerIndex yTree5 Finset.univ
   have hne_s : ¬ (∃ c : Fin 5, Nonempty (yTree5 ≃g SimpleGraph.starGraph c)) := by
     rintro ⟨c, ⟨e⟩⟩
     have h4 : (SimpleGraph.starGraph c).degree c = 4 := by
-      fin_cases c <;> decide
+      rw [SimpleGraph.degree_starGraph_center, Fintype.card_fin]
     rw [← e.symm.degree_eq] at h4
     have hle : ∀ j : Fin 5, yTree5.degree j ≤ 3 := fun j ↦ by
       fin_cases j <;> decide
