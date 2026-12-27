@@ -32,8 +32,10 @@ natural number $n \ge 3$, the center of the symmetric group $S_n$ of $\{0, \dots
 is the trivial subgroup: the identity is the only permutation that commutes with every
 permutation.
 
-Sources: Keith Conrad, *Subgroup series I*, §4, Remark 4.30, pp. 12–13;
-Thomas W. Judson, *Abstract Algebra: Theory and Applications* (2026), §5.4, Exercise 33, p. 75.
+Source: stated in [K. Conrad, *Subgroup Series I* (§4, Remark 4.30,
+pp. 12–13)][conrad2025subgpseries1] and given as an exercise in
+[T. W. Judson, *Abstract Algebra: Theory and Applications* (August 4, 2026 edition),
+§5.4, Exercise 33, p. 75][judson2026aata].
 -/
 public theorem symmetricGroup_center_eq_bot (n : ℕ) (hn : 3 ≤ n) :
     Subgroup.center (Equiv.Perm (Fin n)) = ⊥ := by
