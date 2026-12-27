@@ -24,8 +24,8 @@ import Mathlib.Tactic.Ring
 
 This module completes the equivalence between the existence of a convex bicentric quadrilateral
 inscribed in `outer` and circumscribed about `inner` (with positive inradius `r` and strictly
-crossing diagonals) and Fuss's relation `1 / (R - x)² + 1 / (R + x)² = 1 / r²` together with
-`x + r < R`.
+crossing diagonals) and the conditions `0 < r`, `x + r < R`, and Fuss's relation
+`1 / (R - x)² + 1 / (R + x)² = 1 / r²`.
 
 The forward direction reuses `fuss_center_dist_and_radius_identity` and `fuss_theorem` from
 `MathlibExt.Geometry.Euclidean.FussTheorem`. The converse is proved here directly in the
@@ -39,8 +39,9 @@ the four tangency points, and the diagonal intersection `p = (γ a + α c)/(α +
 ## References
 
 * [W. E. Byerly, *The In- and-Circumscribed Quadrilateral* (pp. 123–126)][byerly1909quadrilateral]
+  (not read; unverified)
 * [R. A. Johnson, *Modern Geometry* (§124, Corollary, p. 95;
-  §125, pp. 95–96)][johnson1929modern]
+  §125, pp. 95–96)][johnson1929modern] (not read; unverified)
 -/
 
 public section
