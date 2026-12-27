@@ -74,8 +74,27 @@ example :
   obtain ⟨K, hK⟩ := cacheMisses_amortized
   exact ⟨K, fun xs h => hK ⟨8, 4, by decide, by decide⟩ (by decide) 3 4 ⟨0, 0⟩ _ xs h⟩
 
--- Large-buffer wraparound: `lineWords < slots`, unaligned base, head and tail wrapping.
+example :
+    addresses 3 (⟨0, 0⟩ : State 4)
+      [.enqueue, .enqueue, .dequeue, .dequeue, .enqueue, .enqueue] =
+      some [3, 4, 3, 4, 5, 6] := by decide
+
+-- Boundary regressions: small unaligned buffer, large-buffer wraparound (`lineWords < slots`),
+-- and single-word lines (`lineWords = 1`) at minimum capacity (`lineCapacity = 2`).
 private meta def checkAmortized (cache : IdealCache.Config) : IO Unit := do
+  let smallOps : List Op := [.enqueue, .enqueue, .dequeue, .dequeue, .enqueue, .enqueue]
+  let smallExpected : List ℕ := [3, 4, 3, 4, 5, 6]
+  match addresses 3 (⟨0, 0⟩ : State 4) smallOps with
+  | none => throw (IO.userError "Expected legal small-buffer trace")
+  | some xs =>
+    unless xs == smallExpected do
+      throw (IO.userError s!"Unexpected small-buffer trace {xs}")
+    let m := cache.cacheMisses xs
+    let bound := 8 * (1 + smallOps.length / cache.lineWords)
+    unless m == 2 do
+      throw (IO.userError s!"Expected 2 small-buffer misses, got {m}")
+    unless m ≤ bound do
+      throw (IO.userError s!"Small-buffer misses {m} exceeded amortized bound {bound}")
   let ops : List Op :=
     [.enqueue, .enqueue, .enqueue, .enqueue, .enqueue, .enqueue,
      .dequeue, .dequeue, .dequeue, .dequeue,
@@ -86,6 +105,8 @@ private meta def checkAmortized (cache : IdealCache.Config) : IO Unit := do
   | some xs =>
     let m := cache.cacheMisses xs
     let bound := 8 * (1 + ops.length / cache.lineWords)
+    unless m == 7 do
+      throw (IO.userError s!"Expected 7 wraparound misses, got {m}")
     unless m ≤ bound do
       throw (IO.userError s!"Misses {m} exceeded amortized bound {bound}")
   -- Single-word lines (`lineWords = 1`), minimum capacity (`lineCapacity = 2`).
@@ -95,6 +116,8 @@ private meta def checkAmortized (cache : IdealCache.Config) : IO Unit := do
   | some xs =>
     let m := oneWord.cacheMisses xs
     let bound := 8 * (1 + ops.length / oneWord.lineWords)
+    unless m == 15 do
+      throw (IO.userError s!"Expected 15 1-word misses, got {m}")
     unless m ≤ bound do
       throw (IO.userError s!"1-word misses {m} exceeded amortized bound {bound}")
 

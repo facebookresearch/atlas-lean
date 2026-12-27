@@ -454,8 +454,8 @@ most `K * (1 + r / L)` misses with cold optimal replacement, whenever at least t
 `L` words fit. The division is natural-number division. A trace can have consecutive misses
 at a wrap; this is a bound on the total, not a minimum spacing between misses.
 
-Source: Frigo, Leiserson, Prokop and Ramachandran, *Cache-Oblivious Algorithms*, FOCS 1999,
-§4, Lemma 5. -/
+Source: [M. Frigo, C. E. Leiserson, H. Prokop and S. Ramachandran, *Cache-Oblivious Algorithms*,
+FOCS 1999, §4, Lemma 5][frigo1999cacheoblivious]. -/
 theorem cacheMisses_amortized : ∃ K : ℕ, ∀ (cache : IdealCache.Config),
     2 ≤ cache.lineCapacity → ∀ (base slots : ℕ) (start : State slots) (ops : List Op)
     (xs : List ℕ), addresses base start ops = some xs →
