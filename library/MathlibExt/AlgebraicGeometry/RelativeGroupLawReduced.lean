@@ -136,7 +136,7 @@ end LocalDual
 
 section Tangent
 
-variable {k A : Type u} [Field k] [CommRing A] [Algebra k A]
+variable {k A : Type u} [CommRing k] [CommRing A] [Algebra k A]
 
 theorem phi_algebraMap (φ : A →ₗ[k] k) (hφ1 : φ 1 = 0) (c : k) : φ (algebraMap k A c) = 0 := by
   rw [Algebra.algebraMap_eq_smul_one, LinearMap.map_smul, hφ1, smul_zero]
@@ -185,7 +185,7 @@ end Tangent
 
 section DerivOfHom
 
-variable {k A : Type u} [Field k] [CommRing A] [Algebra k A]
+variable {k A : Type u} [CommRing k] [CommRing A] [Algebra k A]
 
 def derivationOfHom (q : A →ₐ[k] TrivSqZeroExt A A) (hq : ∀ a, (q a).fst = a) : Derivation k A A
   where
@@ -207,11 +207,12 @@ section SchemePart
 
 open CategoryTheory AlgebraicGeometry IsLocalRing
 
-variable (k : Type u) [Field k] {G : Scheme.{u}} (g : G ⟶ Spec (CommRingCat.of k)) (L :
-  RelativeGroupLaw k g)
+variable (k : Type u) [CommRing k] [IsLocalRing k] {G : Scheme.{u}}
+  (g : G ⟶ Spec (CommRingCat.of k)) (L : RelativeGroupLaw k g)
 
 noncomputable abbrev eMor : Spec (CommRingCat.of k) ⟶ G := (L.one (𝟙 _)).left
 
+omit [IsLocalRing k] in
 theorem eMor_over : eMor k g L ≫ g = 𝟙 _ := by simpa using (L.one (𝟙 _)).w
 
 noncomputable abbrev ePt : ↥G := eMor k g L (closedPoint k)
@@ -248,7 +249,7 @@ theorem ρ₀_ι (c : k) : (ρ₀ k g L).hom ((ι k g L).hom c) = c := by
   simpa [CommRingCat.hom_comp] using this
 
 theorem mem_maximalIdeal_of_map_eq_zero {A : Type u} [CommRing A] [IsLocalRing A] {K : Type u}
-  [Field K]
+    [Semiring K] [Nontrivial K]
     (f : A →+* K) (a : A) (h : f a = 0) : a ∈ maximalIdeal A := by
   rw [mem_maximalIdeal, mem_nonunits_iff]
   intro hu
@@ -310,8 +311,8 @@ section Points
 
 open CategoryTheory AlgebraicGeometry IsLocalRing TrivSqZeroExt
 
-variable (k : Type u) [Field k] {G : Scheme.{u}} (g : G ⟶ Spec (CommRingCat.of k)) (L :
-  RelativeGroupLaw k g)
+variable (k : Type u) [CommRing k] [IsLocalRing k] {G : Scheme.{u}}
+  (g : G ⟶ Spec (CommRingCat.of k)) (L : RelativeGroupLaw k g)
 
 noncomputable abbrev Aε : CommRingCat.{u} :=
   CommRingCat.of (TrivSqZeroExt ↑(G.presheaf.stalk (ePt k g L)) ↑(G.presheaf.stalk (ePt k g L)))
@@ -352,6 +353,7 @@ def inclK : CommRingCat.of k ⟶ CommRingCat.of (DualNumber k) :=
   rfl
 @[scoped simp] theorem jres_apply (x : Aε k g L) : (jres k g L).hom x = tszeMap (ρ₀ k g L).hom x :=
   rfl
+omit [IsLocalRing k] in
 @[scoped simp] theorem inclK_apply (c : k) : (inclK k).hom c = inl c := by
   show algebraMap k (DualNumber k) c = inl c
   rw [TrivSqZeroExt.algebraMap_eq_inl']; simp
@@ -385,7 +387,7 @@ theorem stalk_hom_ext {R : CommRingCat.{u}} [IsLocalRing R] (x : ↥G)
     (a₁ := ⟨x, f₁, h₁⟩) (a₂ := ⟨x, f₂, h₂⟩) h
   exact congrArg Subtype.val (eq_of_heq (Sigma.mk.inj_iff.mp this).2)
 
-variable (τ' : G.presheaf.stalk (ePt k g L) ⟶ CommRingCat.of (DualNumber k)) [IsLocalHom τ'.hom]
+variable (τ' : G.presheaf.stalk (ePt k g L) ⟶ CommRingCat.of (DualNumber k))
   (hτfst : ∀ a, (τ'.hom a).fst = (ρ₀ k g L).hom a) (hτι : ∀ c : k, τ'.hom ((ι k g L).hom c) = inl c)
 
 noncomputable def tA : Spec (G.presheaf.stalk (ePt k g L)) ⟶ Spec (CommRingCat.of k) :=
@@ -433,6 +435,7 @@ noncomputable def Q : Spec (Aε k g L) ⟶ G := (L.mul (tT k g L) (P₁ k g L) (
 theorem Q_over : Q k g L τ' hτι ≫ g = tT k g L :=
   (L.mul (tT k g L) (P₁ k g L) (P₂ k g L τ' hτι)).w
 
+omit [IsLocalRing k] in
 theorem mul_left_congr {T : Scheme.{u}} {t₁ t₂ : T ⟶ Spec (CommRingCat.of k)} (h : t₁ = t₂)
     (P Q : Over.mk t₁ ⟶ Over.mk g) (P' Q' : Over.mk t₂ ⟶ Over.mk g) (hP : P.left = P'.left) (hQ :
       Q.left = Q'.left) :
@@ -442,13 +445,15 @@ theorem mul_left_congr {T : Scheme.{u}} {t₁ t₂ : T ⟶ Spec (CommRingCat.of 
   obtain rfl : Q = Q' := Over.OverMorphism.ext hQ
   rfl
 
+omit [IsLocalRing k] in
 theorem one_coe (T : Scheme.{u}) (t : T ⟶ Spec (CommRingCat.of k)) : (L.one t).left = t ≫ eMor k g L
   := by
   have := L.one_natural (𝟙 _) t t (Category.comp_id _)
   rw [← this]; rfl
 
-/-- For a relative group law `L` on `g : G ⟶ Spec k` over a field `k`, let `x` and `y` be
-`G`-points over `t : T ⟶ Spec k` and let `u` and `v` be `G`-points over
+omit [IsLocalRing k] in
+/-- For a relative group law `L` on `g : G ⟶ Spec k` over a commutative ring `k`, let `x` and
+`y` be `G`-points over `t : T ⟶ Spec k` and let `u` and `v` be `G`-points over
 `t' : T' ⟶ Spec k`. If `ψ : T' ⟶ T` satisfies `ψ ≫ t = t'`, `ψ ≫ x.left = u.left`, and
 `ψ ≫ y.left = v.left`, then `ψ ≫ (L.mul t x y).left = (L.mul t' u v).left`. -/
 private theorem mul_pullback {T T' : Scheme.{u}} (t : T ⟶ Spec (CommRingCat.of k))
@@ -484,7 +489,7 @@ theorem fstA_Q : Spec.map (fstA k g L) ≫ Q k g L τ' hτι = G.fromSpecStalk (
     L.mul_one]
   rfl
 
-include hτfst hτι in
+include hτι in
 
 theorem jres_Q : Spec.map (jres k g L) ≫ Q k g L τ' hτι = tpt k g L τ' := by
   have hψ : Spec.map (jres k g L) ≫ tT k g L = tK k := by
@@ -502,10 +507,11 @@ theorem jres_Q : Spec.map (jres k g L) ≫ Q k g L τ' hτι = tpt k g L τ' := 
     L.one_mul]
   rfl
 
-include hτfst hτι in
-theorem Q_closedPoint : Q k g L τ' hτι (closedPoint ↑(Aε k g L)) = ePt k g L := by
+include hτι in
+theorem Q_closedPoint [IsLocalHom τ'.hom] :
+    Q k g L τ' hτι (closedPoint ↑(Aε k g L)) = ePt k g L := by
   have h1 := congrArg (fun f : Spec (CommRingCat.of (DualNumber k)) ⟶ G =>
-      f (closedPoint ↑(CommRingCat.of (DualNumber k)))) (jres_Q k g L τ' hτfst hτι)
+      f (closedPoint ↑(CommRingCat.of (DualNumber k)))) (jres_Q k g L τ' hτι)
   set_option backward.isDefEq.respectTransparency.types false in
   rw [Scheme.Hom.comp_apply, Spec_closedPoint] at h1
   unfold tpt at h1
@@ -515,7 +521,8 @@ theorem Q_closedPoint : Q k g L τ' hτι (closedPoint ↑(Aε k g L)) = ePt k g
 
 include hτfst hτι in
 
-theorem exists_ψ : ∃ (ψ : G.presheaf.stalk (ePt k g L) ⟶ Aε k g L) (_ : IsLocalHom ψ.hom),
+theorem exists_ψ [IsLocalHom τ'.hom] :
+    ∃ (ψ : G.presheaf.stalk (ePt k g L) ⟶ Aε k g L) (_ : IsLocalHom ψ.hom),
     ψ ≫ fstA k g L = 𝟙 _ ∧ ψ ≫ jres k g L = τ' ∧ ι k g L ≫ ψ = ι k g L ≫ inclA k g L := by
   obtain ⟨⟨x, ψ, hψl⟩, hQ⟩ := (SpecToEquivOfLocalRing G (Aε k g L)).symm.surjective (Q k g L τ' hτι)
   have hQ' : Spec.map ψ ≫ G.fromSpecStalk x = Q k g L τ' hτι := hQ
@@ -525,7 +532,7 @@ theorem exists_ψ : ∃ (ψ : G.presheaf.stalk (ePt k g L) ⟶ Aε k g L) (_ : I
         f (closedPoint ↑(Aε k g L))) hQ'
     set_option backward.isDefEq.respectTransparency.types false in
     rw [Scheme.Hom.comp_apply, Spec_closedPoint, Scheme.fromSpecStalk_closedPoint,
-      Q_closedPoint k g L τ' hτfst hτι] at h1
+      Q_closedPoint k g L τ' hτι] at h1
     exact h1
   subst hx
   refine ⟨ψ, hψl, ?_, ?_, ?_⟩
@@ -536,7 +543,7 @@ theorem exists_ψ : ∃ (ψ : G.presheaf.stalk (ePt k g L) ⟶ Aε k g L) (_ : I
       Category.id_comp]
   · apply stalk_hom_ext (ePt k g L) (ψ ≫ jres k g L) τ'
       (by rw [CommRingCat.hom_comp]; exact isLocalHom_comp' _ _ inferInstance hψl) inferInstance
-    rw [Spec.map_comp, Category.assoc, hQ', jres_Q k g L τ' hτfst hτι, tpt]
+    rw [Spec.map_comp, Category.assoc, hQ', jres_Q k g L τ' hτι, tpt]
   · apply Spec.map_injective
     rw [Spec.map_comp, Spec.map_comp, Spec_ι, ← Category.assoc, hQ', Q_over]
     rfl
@@ -547,8 +554,8 @@ section Assembly
 
 open CategoryTheory AlgebraicGeometry IsLocalRing TrivSqZeroExt
 
-variable (k : Type u) [Field k] {G : Scheme.{u}} (g : G ⟶ Spec (CommRingCat.of k)) (L :
-  RelativeGroupLaw k g)
+variable (k : Type u) [CommRing k] [IsLocalRing k] {G : Scheme.{u}}
+  (g : G ⟶ Spec (CommRingCat.of k)) (L : RelativeGroupLaw k g)
 
 theorem main [Algebra k ↑(G.presheaf.stalk (ePt k g L))]
     (halg : ∀ c : k, algebraMap k ↑(G.presheaf.stalk (ePt k g L)) c = (ι k g L).hom c)
@@ -667,12 +674,13 @@ public theorem isReduced_of_isReduced_stalk_one_of_isAlgClosed
   exact isReduced_of_injective (β.hom.stalkMap _).hom
     ((ConcreteCategory.isIso_iff_bijective _).1 hst).1
 
-/-- At the identity of a relative group law on a scheme over a field, every
-element of the stalk differs from a constant by an element
+/-- At the identity of a relative group law on a scheme over a local ring `k`,
+every element of the stalk differs from a constant by an element
 of the maximal ideal, and every cotangent functional at the identity lifts to
-a derivation of the stalk. -/
+a derivation of the stalk. The source states this over a field; that is the
+special case where `k` is a field. -/
 public theorem forall_exists_sub_algebraMap_mem_and_exists_derivation_stalk_one
-    (k : Type u) [Field k] {G : Scheme.{u}} (g : G ⟶ Spec (CommRingCat.of k))
+    (k : Type u) [CommRing k] [IsLocalRing k] {G : Scheme.{u}} (g : G ⟶ Spec (CommRingCat.of k))
     (L : RelativeGroupLaw k g) :
     let e : ↥G := (L.one (𝟙 (Spec (CommRingCat.of k)))).left (IsLocalRing.closedPoint k)
     letI : Algebra k (G.presheaf.stalk e) :=
@@ -698,11 +706,13 @@ public theorem forall_exists_sub_algebraMap_mem_and_exists_derivation_stalk_one
   rw [halg]
   exact RelativeGroupLawDerivationAux.sub_ι_ρ₀_mem k g L a
 
-/-- The stalk at the identity of a relative group law on a scheme locally of
-finite type over a field of characteristic zero is reduced. -/
+/-- The stalk at the identity of a relative group law on a locally Noetherian
+scheme over a field of characteristic zero is reduced. The source states this
+for a scheme locally of finite type over the field; that is a special case,
+since such a scheme is locally Noetherian. -/
 public theorem isReduced_stalk_one_of_charZero
     (k : Type u) [Field k] [CharZero k] {G : Scheme.{u}}
-    (g : G ⟶ Spec (CommRingCat.of k)) [LocallyOfFiniteType g]
+    (g : G ⟶ Spec (CommRingCat.of k)) [IsLocallyNoetherian G]
     (L : RelativeGroupLaw k g) :
     _root_.IsReduced (G.presheaf.stalk
       ((L.one (𝟙 (Spec (CommRingCat.of k)))).left (IsLocalRing.closedPoint k))) := by
@@ -711,7 +721,6 @@ public theorem isReduced_stalk_one_of_charZero
     ((G.presheaf.germ ⊤ e trivial).hom.comp
       (g.appTop.hom.comp (Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom)).toAlgebra
   obtain ⟨hk, hder⟩ := L.forall_exists_sub_algebraMap_mem_and_exists_derivation_stalk_one k g
-  haveI : IsLocallyNoetherian G := LocallyOfFiniteType.isLocallyNoetherian g
   exact IsLocalRing.isReduced_of_forall_exists_derivation_of_charZero k (G.presheaf.stalk e) hk hder
 
 /-- A scheme locally of finite type over a field of characteristic zero that
