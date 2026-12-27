@@ -19,16 +19,17 @@ import MathlibExt.InformationTheory.BinaryRelativeEntropyOrder
 # Relative entropy between Bernoulli laws on the reals
 
 For `p, q ∈ [0, 1]`, the real Bernoulli law `B(p) = (1 - p) δ₀ + p δ₁` has the same
-Kullback–Leibler divergence as the Boolean Bernoulli law (via
-`MathlibExt.InformationTheory.klDiv_bernoulliMeasure`). This transfers the binary relative entropy
-specification, finiteness criterion, and absolute-continuity characterization to `ℝ`.
+Kullback–Leibler divergence (using natural logarithms, i.e., in nats) as the Boolean Bernoulli law
+(via `MathlibExt.InformationTheory.klDiv_bernoulliMeasure`). This transfers the binary relative
+entropy specification, finiteness criterion, and absolute-continuity characterization to `ℝ`.
 
-Sources: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University
-Press, 2020, Section 14.2, Theorem 14.1, (14.4) and the formula for
-`D(B(p), B(q))` identified with `d(p, q)` of Definition 10.1
-(https://tor-lattimore.com/downloads/book/book.pdf); Y. Polyanskiy and Y. Wu,
-*Information Theory: From Coding to Learning*, Cambridge University Press, 2025
-(prepublication version of 16 August 2024), Example 2.1, equation (2.6).
+## References
+
+* [T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+  Section 14.2, Theorem 14.1, (14.4) and the formula for `D(B(p), B(q))` identified with
+  `d(p, q)` of Definition 10.1][lattimore2020bandit].
+* [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (prepublication author
+  edition of 16 August 2024), Example 2.1, equation (2.6)][polyanskiy2024itbook].
 -/
 
 @[expose] public section
@@ -108,16 +109,16 @@ namespace InformationTheory
 
 /-- Relative entropy between Bernoulli laws on the reals equals binary relative entropy.
 For `p, q ∈ [0, 1]`, let `B(p) = (1 - p) δ₀ + p δ₁` be the Bernoulli law on `ℝ`
-with its Borel σ-algebra. Then `D(B(p) ‖ B(q)) = d(p, q)` in `(-∞, ∞]`, so
-`d(p, q) ≥ 0`; the divergence is infinite exactly when `q ∈ {0, 1}` and `p ≠ q`,
-that is, when `B(p)` is not absolutely continuous with respect to `B(q)`.
+with its Borel σ-algebra. Measuring divergence with natural logarithms (in nats),
+`D(B(p) ‖ B(q)) = d(p, q)` in `(-∞, ∞]`, so `d(p, q) ≥ 0`; the divergence is infinite
+exactly when `q ∈ {0, 1}` and `p ≠ q`, that is, when `B(p)` is not absolutely
+continuous with respect to `B(q)`.
 
-Sources: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University
-Press, 2020, Section 14.2, Theorem 14.1, (14.4) and the formula for
-`D(B(p), B(q))` identified with `d(p, q)` of Definition 10.1
-(https://tor-lattimore.com/downloads/book/book.pdf); Y. Polyanskiy and Y. Wu,
-*Information Theory: From Coding to Learning*, Cambridge University Press, 2025
-(prepublication version of 16 August 2024), Example 2.1, equation (2.6). -/
+Sources: [T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+Section 14.2, Theorem 14.1, (14.4) and the formula for `D(B(p), B(q))` identified with `d(p, q)`
+of Definition 10.1][lattimore2020bandit]; [Y. Polyanskiy and Y. Wu, *Information Theory: From
+Coding to Learning* (prepublication author edition of 16 August 2024), Example 2.1, equation
+(2.6)][polyanskiy2024itbook]. -/
 theorem klDiv_bernoulliReal_eq_binaryRelativeEntropy (p q : unitInterval) :
     ((klDiv (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) p)
         (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) q) : EReal) =

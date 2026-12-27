@@ -34,16 +34,33 @@ private lemma half_ne_zero : half ≠ 0 :=
 private lemma half_ne_one : half ≠ 1 :=
   fun h => (by norm_num : (1 / 2 : ℝ) ≠ 1) (congrArg Subtype.val h)
 
-/-- At matching parameters `p = q = 0`, the divergence is finite and the laws are AC. -/
+/-- At matching parameters `p = q = 0`, the new equality gives `0` and the laws are AC. -/
 example :
-    klDiv (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) 0)
-      (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) 0) = 0 ∧
+    ((klDiv (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) 0)
+      (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) 0) : EReal)) = 0 ∧
     (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) 0) ≪
       (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) 0) := by
   have h := klDiv_bernoulliReal_eq_binaryRelativeEntropy 0 0
-  refine ⟨by simp [klDiv_self], ?_⟩
-  by_contra hnac
-  exact (h.2.2.2.mpr hnac).2 rfl
+  have hspec := (binaryRelativeEntropy_spec 0 0).2.2.2.2.1
+  refine ⟨?_, ?_⟩
+  · rw [h.1, hspec]
+    norm_num
+  · by_contra hnac
+    exact (h.2.2.2.mpr hnac).2 rfl
+
+/-- At matching parameters `p = q = 1`, the new equality gives `0` and the laws are AC. -/
+example :
+    ((klDiv (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) 1)
+      (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) 1) : EReal)) = 0 ∧
+    (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) 1) ≪
+      (ProbabilityTheory.bernoulliMeasure (1 : ℝ) (0 : ℝ) 1) := by
+  have h := klDiv_bernoulliReal_eq_binaryRelativeEntropy 1 1
+  have hspec := (binaryRelativeEntropy_spec 1 1).2.2.2.2.2.1
+  refine ⟨?_, ?_⟩
+  · rw [h.1, hspec]
+    norm_num
+  · by_contra hnac
+    exact (h.2.2.2.mpr hnac).2 rfl
 
 /-- At `q = 0` and `p = 1/2`, the divergence is `∞` and `B(1/2)` is not AC wrt `B(0)`. -/
 example :
