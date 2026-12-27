@@ -113,9 +113,8 @@ private lemma tendsto_fderivWithin_right {I : Set ℝ} (hI : IsOpen I)
     (hcont (0, t) ⟨le_rfl, ht⟩).tendsto.comp hline
   exact (ContinuousLinearMap.apply ℝ ℝ d).continuous.continuousAt.tendsto.comp hfd
 
-set_option linter.unusedVariables false in
 /-- Let `v` and `r` be axial velocity and excess density for linear sound in a gas at rest
-with density `ρ₀ > 0`. The pressure law `p` has positive derivative `cSq` at `ρ₀`, so the
+with density `ρ₀ > 0`. The pressure law `_p` has positive derivative `cSq` at `ρ₀`, so the
 linear excess pressure is `cSq * r`. On an open time interval `I`, both fields are C¹ up to
 `x = 0` from the right and satisfy `ρ₀ vₜ + cSq rₓ = 0` and
 `rₜ + ρ₀ vₓ = 0` for `x > 0`.
@@ -125,16 +124,16 @@ velocity and zero right spatial derivative of excess density there. Prescribing 
 pressure throughout `I` (open end) gives zero excess density and zero right spatial derivative
 of velocity.
 
-The hypotheses `hInt`, `p`, and `hp` are unused in this proof (openness of `I`, `0 < ρ₀`,
-and `0 < cSq` suffice), but are kept to preserve the original statement signature.
+The hypotheses `_hInt`, `_p`, and `_hp` are unused in this proof (openness of `I`, `0 < ρ₀`,
+and `0 < cSq` suffice), so their names are prefixed with `_` while preserving the original
+statement type verbatim.
 
 Source: [V. Ivrii, *Partial Differential Equations* (University of Toronto, 2021 snapshot,
 Example 1.4.3, (1.4.3)–(1.4.7), pp. 16–17; §2.6.2, (A)–(D) and cases (a)–(b),
 p. 77)][ivrii2021pde]. -/
-@[nolint unusedArguments]
-theorem acousticPipeEnd_traces (I : Set ℝ) (hI : IsOpen I) (hInt : I.OrdConnected)
-    (ρ₀ cSq : ℝ) (p : ℝ → ℝ) (hρ : 0 < ρ₀)
-    (hp : HasDerivAt p cSq ρ₀) (hc : 0 < cSq)
+theorem acousticPipeEnd_traces (I : Set ℝ) (hI : IsOpen I) (_hInt : I.OrdConnected)
+    (ρ₀ cSq : ℝ) (_p : ℝ → ℝ) (hρ : 0 < ρ₀)
+    (_hp : HasDerivAt _p cSq ρ₀) (hc : 0 < cSq)
     (v r : ℝ × ℝ → ℝ) (hv : ContDiffOn ℝ 1 v (Ici 0 ×ˢ I))
     (hr : ContDiffOn ℝ 1 r (Ici 0 ×ˢ I))
     (hmom : ∀ x > 0, ∀ t ∈ I,
