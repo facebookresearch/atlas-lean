@@ -16,9 +16,10 @@ import MathlibExt.AlgebraicGeometry.DerivedPrestackEvaluation
 /-!
 # Native cocartesian section quasicategory
 
-For quasicategories `A`, `B` and `E`, a cocartesian fibration `p : E ⟶ B` and
+For simplicial sets `A`, `B` and `E`, a cocartesian fibration `p : E ⟶ B` and
 a map `q : A ⟶ B`, the simplicial set of cocartesian sections of `p` over `q`
-is a quasicategory. Inner horns in the section complex
+is a quasicategory. No quasicategory hypothesis on `A`, `B` or `E` is needed;
+the case where they are quasicategories is a special case. Inner horns in the section complex
 are filled by lifting against postcomposition with the fibration, which is
 an inner fibration, then checking the filler lies over the base map and has
 cocartesian horizontal edges at every parameter vertex.
@@ -103,10 +104,11 @@ private theorem filler_cocartesian (A B E : SSet.{u}) (p : E ⟶ B) (q : A ⟶ B
   rw [app_vertexParameter, hvertex]
   exact (σ₀.app (op ⦋0⦌) lam).property.2 ⟨0, by decide⟩ e
 
-/-- For quasicategories `A`, `B` and `E`, a cocartesian fibration `p : E ⟶ B` and a map
-`q : A ⟶ B`, the simplicial set of cocartesian sections of `p` over `q` is a quasicategory. -/
+/-- For simplicial sets `A`, `B` and `E`, a cocartesian fibration `p : E ⟶ B` and a map
+`q : A ⟶ B`, the simplicial set of cocartesian sections of `p` over `q` is a quasicategory.
+No quasicategory hypothesis on `A`, `B` or `E` is needed; the case where they are
+quasicategories is a special case. -/
 public theorem native_cocartesian_section_quasicategory (A B E : SSet.{u})
-    [SSet.Quasicategory A] [SSet.Quasicategory B] [SSet.Quasicategory E]
     (p : E ⟶ B) (q : A ⟶ B) (P : CocartesianFibration p) :
   SSet.Quasicategory (sectionsOver p q) := by
   have hP := P.inner
