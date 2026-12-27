@@ -32,8 +32,10 @@ formula returns a distance in astronomical units. This is a Euclidean model with
 source and a known baseline, not an estimator for noisy fitted parallaxes, and `tan p` is not
 replaced by `p`.
 
-Source: Andrew Fraknoi, David Morrison and Sidney C. Wolff, *Astronomy 2e* (OpenStax, 2022),
-§19.2. -/
+Source: [A. Fraknoi, D. Morrison and S. Wolff, *Astronomy 2e* (OpenStax, 2022), §19.2,
+Fig. 19.6][fraknoi2022astronomy2e] gives the stellar parallax convention (half the angular
+displacement seen from opposite ends of the baseline); the exact symmetric tangent and
+arctangent identities are derived here. -/
 public theorem parallax_distance {b d : ℝ} (hb : 0 < b) (hd : 0 < d)
     (A B S : EuclideanSpace ℝ (Fin 3)) (hAB : dist A B = 2 * b) (hS : dist S A = dist S B)
     (hSM : dist S (midpoint ℝ A B) = d) :
@@ -99,7 +101,7 @@ public theorem parallax_distance {b d : ℝ} (hb : 0 < b) (hd : 0 < d)
   have hθ_lt : θ < π / 2 := Real.arctan_lt_pi_div_two (b / d)
   have hcos_2θ : cos (2 * θ) = (d ^ 2 - b ^ 2) / (d ^ 2 + b ^ 2) := by
     have hsq : cos θ ^ 2 = d ^ 2 / (d ^ 2 + b ^ 2) := by
-      rw [Real.cos_arctan, div_pow, one_pow, Real.sq_sqrt (by positivity)]
+      rw [Real.cos_sq_arctan]
       field_simp [hd.ne', hden_pos.ne']
     rw [Real.cos_two_mul, hsq]
     field_simp [hden_pos.ne']
