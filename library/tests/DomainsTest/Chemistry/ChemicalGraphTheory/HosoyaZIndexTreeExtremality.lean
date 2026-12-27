@@ -16,8 +16,11 @@ namespace Domains.Chemistry.ChemicalGraphTheory.HosoyaZIndexTests
 open WantedExt.Chemistry.ChemicalGraphTheory
 
 /-!
-# Tests for Hosoya's $Z$-index tree extremality theorem
+# Tests for Hosoya's $Z$-index tree extremality theorem (domain wrapper)
 -/
+
+example : hosoyaMatchingIndex (SimpleGraph.pathGraph 0) = 1 :=
+  hosoyaMatchingIndex_pathGraph 0
 
 example : hosoyaMatchingIndex (SimpleGraph.starGraph (0 : Fin 1)) = 1 :=
   hosoyaMatchingIndex_starGraph 1 0
@@ -45,6 +48,100 @@ example :
   have h := (extremal_hosoyaMatchingIndex_of_isTree 1 ⊥ hT).2.2.2.2 (by decide)
   exact ⟨h.2.2.1, h.1, h.2.1⟩
 
+-- Separate `n = 2` tree case.
+example :
+    let T : SimpleGraph (Fin 2) := SimpleGraph.pathGraph 2
+    (∃ c : Fin 2, Nonempty (T ≃g SimpleGraph.starGraph c)) ∧
+      Nonempty (T ≃g SimpleGraph.pathGraph 2) ∧
+      hosoyaMatchingIndex T = 2 ∧ hosoyaMatchingIndex T = Nat.fib 3 :=
+  (extremal_hosoyaMatchingIndex_of_isTree 2 (SimpleGraph.pathGraph 2)
+    (SimpleGraph.isTree_pathGraph.mpr (by decide))).2.2.2.2 (by decide)
+
+-- Separate `n = 3` tree case.
+private def vee3 : SimpleGraph (Fin 3) :=
+  SimpleGraph.fromRel fun a b : Fin 3 ↦ (a = 0 ∧ b = 2) ∨ (a = 1 ∧ b = 2)
+
+private instance instVee3AdjDecidableRel : DecidableRel vee3.Adj :=
+  inferInstanceAs <| DecidableRel (SimpleGraph.fromRel fun a b : Fin 3 ↦
+    (a = 0 ∧ b = 2) ∨ (a = 1 ∧ b = 2)).Adj
+
+private theorem vee3_isTree : vee3.IsTree := by
+  rw [SimpleGraph.isTree_iff_connected_and_card]
+  refine ⟨⟨fun a b ↦ ?_⟩, ?_⟩
+  · have h2 : ∀ x : Fin 3, vee3.Reachable x 2 := fun x ↦ by
+      fin_cases x
+      · exact SimpleGraph.Adj.reachable (by decide)
+      · exact SimpleGraph.Adj.reachable (by decide)
+      · exact .refl 2
+    exact (h2 a).trans (h2 b).symm
+  · rw [← vee3.coe_edgeFinset, Nat.card_coe_set_eq, Set.ncard_coe_finset, Nat.card_fin]
+    decide
+
+example :
+    (∃ c : Fin 3, Nonempty (vee3 ≃g SimpleGraph.starGraph c)) ∧
+      Nonempty (vee3 ≃g SimpleGraph.pathGraph 3) ∧
+      hosoyaMatchingIndex vee3 = 3 ∧ hosoyaMatchingIndex vee3 = Nat.fib 4 :=
+  (extremal_hosoyaMatchingIndex_of_isTree 3 vee3 vee3_isTree).2.2.2.2 (by decide)
+
+-- Reverse direction for `n = 4` minimum: equality `hosoyaMatchingIndex = 4` yields a star witness.
+private def star4 : SimpleGraph (Fin 4) :=
+  SimpleGraph.fromRel fun a b : Fin 4 ↦
+    (a = 0 ∧ b = 2) ∨ (a = 1 ∧ b = 2) ∨ (a = 3 ∧ b = 2)
+
+private instance instStar4AdjDecidableRel : DecidableRel star4.Adj :=
+  inferInstanceAs <| DecidableRel (SimpleGraph.fromRel fun a b : Fin 4 ↦
+    (a = 0 ∧ b = 2) ∨ (a = 1 ∧ b = 2) ∨ (a = 3 ∧ b = 2)).Adj
+
+private theorem star4_isTree : star4.IsTree := by
+  rw [SimpleGraph.isTree_iff_connected_and_card]
+  refine ⟨⟨fun a b ↦ ?_⟩, ?_⟩
+  · have h2 : ∀ x : Fin 4, star4.Reachable x 2 := fun x ↦ by
+      fin_cases x
+      · exact SimpleGraph.Adj.reachable (by decide)
+      · exact SimpleGraph.Adj.reachable (by decide)
+      · exact .refl 2
+      · exact SimpleGraph.Adj.reachable (by decide)
+    exact (h2 a).trans (h2 b).symm
+  · rw [← star4.coe_edgeFinset, Nat.card_coe_set_eq, Set.ncard_coe_finset, Nat.card_fin]
+    decide
+
+example : ∃ c : Fin 4, Nonempty (star4 ≃g SimpleGraph.starGraph c) := by
+  have h := (extremal_hosoyaMatchingIndex_of_isTree 4 star4 star4_isTree).2.2.1 (by decide)
+  have hz : hosoyaMatchingIndex star4 = 4 := by decide +kernel
+  exact h.mp hz
+
+-- Reverse direction for `n = 4` maximum: equality `hosoyaMatchingIndex = F_5` yields a path.
+private def permutedPath4 : SimpleGraph (Fin 4) :=
+  SimpleGraph.fromRel fun a b : Fin 4 ↦
+    (a = 0 ∧ b = 2) ∨ (a = 2 ∧ b = 3) ∨ (a = 3 ∧ b = 1)
+
+private instance instPermutedPath4AdjDecidableRel : DecidableRel permutedPath4.Adj :=
+  inferInstanceAs <| DecidableRel (SimpleGraph.fromRel fun a b : Fin 4 ↦
+    (a = 0 ∧ b = 2) ∨ (a = 2 ∧ b = 3) ∨ (a = 3 ∧ b = 1)).Adj
+
+private theorem permutedPath4_isTree : permutedPath4.IsTree := by
+  rw [SimpleGraph.isTree_iff_connected_and_card]
+  refine ⟨⟨fun a b ↦ ?_⟩, ?_⟩
+  · have h0 : ∀ x : Fin 4, permutedPath4.Reachable x 0 := fun x ↦ by
+      fin_cases x
+      · exact .refl 0
+      · exact ((SimpleGraph.Adj.reachable (by decide : permutedPath4.Adj 1 3)).trans
+          (SimpleGraph.Adj.reachable (by decide : permutedPath4.Adj 3 2))).trans
+          (SimpleGraph.Adj.reachable (by decide))
+      · exact SimpleGraph.Adj.reachable (by decide)
+      · exact (SimpleGraph.Adj.reachable (by decide : permutedPath4.Adj 3 2)).trans
+          (SimpleGraph.Adj.reachable (by decide))
+    exact (h0 a).trans (h0 b).symm
+  · rw [← permutedPath4.coe_edgeFinset, Nat.card_coe_set_eq, Set.ncard_coe_finset, Nat.card_fin]
+    decide
+
+example : Nonempty (permutedPath4 ≃g SimpleGraph.pathGraph 4) := by
+  have h :=
+    (extremal_hosoyaMatchingIndex_of_isTree 4 permutedPath4 permutedPath4_isTree).2.2.2.1
+      (by decide)
+  have hz : hosoyaMatchingIndex permutedPath4 = Nat.fib (4 + 1) := by decide +kernel
+  exact h.mp hz
+
 -- On `n = 4`, the star and path attain distinct bounds and are non-isomorphic.
 example :
     ¬ Nonempty (SimpleGraph.starGraph (0 : Fin 4) ≃g SimpleGraph.pathGraph 4) := by
@@ -60,7 +157,7 @@ private def yTree5 : SimpleGraph (Fin 5) :=
   SimpleGraph.fromRel fun a b : Fin 5 ↦
     (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 3) ∨ (a = 1 ∧ b = 4)
 
-private instance : DecidableRel yTree5.Adj :=
+private instance instYTree5AdjDecidableRel : DecidableRel yTree5.Adj :=
   inferInstanceAs <| DecidableRel (SimpleGraph.fromRel fun a b : Fin 5 ↦
     (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 3) ∨ (a = 1 ∧ b = 4)).Adj
 
