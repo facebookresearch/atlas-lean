@@ -64,11 +64,13 @@ variable {k : Type v} [CommRing k] {S S' : CommAlgCat.{u} k}
 
 namespace BaseHom
 
-variable {e₁ e₂ : FramedSquareZeroExtension S' M'}
+variable {α₁ α₂ : M' ⟶ (ModuleCat.restrictScalars f.hom.toRingHom).obj M}
+  {e₁ e₂ : FramedSquareZeroExtension S' M'}
   {e₁' e₂' : FramedSquareZeroExtension S M}
 
-/-- The product of actual base-relative maps restricts to the binary Baer fibres. -/
-def baerFiberMap (r₁ : BaseHom f α e₁ e₁') (r₂ : BaseHom f α e₂ e₂') :
+/-- The product of actual base-relative maps restricts to the binary Baer fibres. The two maps
+may have different coefficient morphisms. -/
+def baerFiberMap (r₁ : BaseHom f α₁ e₁ e₁') (r₂ : BaseHom f α₂ e₂ e₂') :
     ↥(e₁.baerFiber e₂) →ₐ[k] ↥(e₁'.baerFiber e₂') :=
   ((AlgHom.prodMap r₁.hom.hom r₂.hom.hom).comp (e₁.baerFiber e₂).val).codRestrict
     (e₁'.baerFiber e₂') (fun x => by
@@ -76,26 +78,29 @@ def baerFiberMap (r₁ : BaseHom f α e₁ e₁') (r₂ : BaseHom f α e₂ e₂
       rw [r₁.map_proj, r₂.map_proj]
       exact congrArg f.hom x.property)
 
-/-- The common projection of the product map is the specified image of the source projection. -/
-theorem baerFiberMap_proj (r₁ : BaseHom f α e₁ e₁') (r₂ : BaseHom f α e₂ e₂')
+/-- The common projection of the product map is the specified image of the source projection,
+whatever the two coefficient morphisms. -/
+theorem baerFiberMap_proj (r₁ : BaseHom f α₁ e₁ e₁') (r₂ : BaseHom f α₂ e₂ e₂')
     (x : ↥(e₁.baerFiber e₂)) :
     e₁'.baerFiberProj e₂' (baerFiberMap r₁ r₂ x) = f.hom (e₁.baerFiberProj e₂ x) :=
   r₁.map_proj x.val.1
 
-/-- Kernel pairs map to the target kernel, because f preserves zero. -/
-def baerFiberKernelMap (r₁ : BaseHom f α e₁ e₁') (r₂ : BaseHom f α e₂ e₂')
+/-- Kernel pairs map to the target kernel, because f preserves zero. The two coefficient
+morphisms may differ. -/
+def baerFiberKernelMap (r₁ : BaseHom f α₁ e₁ e₁') (r₂ : BaseHom f α₂ e₂ e₂')
     (x : ↥(RingHom.ker (e₁.baerFiberProj e₂).toRingHom)) :
     ↥(RingHom.ker (e₁'.baerFiberProj e₂').toRingHom) :=
   ⟨baerFiberMap r₁ r₂ x.val, (baerFiberMap_proj r₁ r₂ x.val).trans
     ((congrArg f.hom x.property).trans f.hom.map_zero)⟩
 
-/-- Both framed kernel coordinates map through the actual restricted coefficient morphism. -/
-theorem baerFiberKernelMap_coordinates (r₁ : BaseHom f α e₁ e₁')
-    (r₂ : BaseHom f α e₂ e₂')
+/-- Each framed kernel coordinate maps through the actual restricted coefficient morphism of its
+own base-relative map. -/
+theorem baerFiberKernelMap_coordinates (r₁ : BaseHom f α₁ e₁ e₁')
+    (r₂ : BaseHom f α₂ e₂ e₂')
     (x : ↥(RingHom.ker (e₁.baerFiberProj e₂).toRingHom)) :
     e₁'.baerFiberKernelAddEquiv e₂' (baerFiberKernelMap r₁ r₂ x) =
-      (α ((e₁.baerFiberKernelAddEquiv e₂ x).1),
-        α ((e₁.baerFiberKernelAddEquiv e₂ x).2)) := by
+      (α₁ ((e₁.baerFiberKernelAddEquiv e₂ x).1),
+        α₂ ((e₁.baerFiberKernelAddEquiv e₂ x).2)) := by
   apply Prod.ext
   · exact r₁.frame ⟨x.val.val.1, baerFiberKernel_fst_mem e₁ e₂ x⟩
       (baerFiberKernel_fst_mem e₁' e₂' (baerFiberKernelMap r₁ r₂ x))
