@@ -90,9 +90,10 @@ private lemma column_of_profile {ρ : ℝ → ℝ} {d H : ℝ} (hH : 0 < H)
 
 /-! ## B. Hydrostatic balance in an isothermal disk -/
 
-/-- **Scale height and column density of an isothermal disk.** At a positive radius `R`
-around a point mass `M`, let `ΩK = √(G M / R³)` and `H = c / ΩK` for a constant sound
-speed `c`. Suppose the positive differentiable density `ρ` has pressure `c² ρ` in
+/-- **Scale height and column density of an isothermal disk.** Assume `G > 0`,
+`M > 0`, `R > 0` and `c > 0`. At radius `R` around a point mass `M`, let
+`ΩK = √(G M / R³)` and `H = c / ΩK` for constant sound speed `c`. Suppose the
+positive differentiable density `ρ` has pressure `c² ρ` in
 hydrostatic balance under the linear vertical acceleration `-ΩK² z`. Then
 `ρ(z) = ρ(0) exp(-z² / (2 H²))` at every real height. The density is integrable
 and its full vertical column is `√(2π) H ρ(0)`. Positivity of `ρ` describes the
