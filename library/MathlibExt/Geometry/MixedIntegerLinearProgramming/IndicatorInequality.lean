@@ -5,9 +5,9 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 
@@ -26,6 +26,8 @@ It belongs with the mixed-integer linear models of
 * [J. Linderoth, *Computational Integer Programming*][linderoth2007computational]
 -/
 
+@[expose] public section
+
 namespace MathlibExt.Geometry.MixedIntegerLinearProgram
 
 /-- **A valid big-M bound for an indicator inequality.** Let $n$ be a natural number, let $X$ be a
@@ -41,9 +43,13 @@ Sources:
 - [J. Linderoth, *Computational Integer Programming* (slide 22)][linderoth2007computational],
   where the indicator variable is written $\delta$ and $M$ is an upper bound on
   $a^{\mathsf T} x - b$. -/
-public theorem_wanted indicator_iff_bigM_row {n : ℕ} {X : Set (Fin n → ℝ)} {a : Fin n → ℝ}
-    {b M : ℝ} (hM : ∀ y ∈ X, a ⬝ᵥ y - b ≤ M) {x : Fin n → ℝ} (hx : x ∈ X) {z : ℝ}
-    (hz : z ∈ ({0, 1} : Set ℝ)) :
-    (z = 1 → a ⬝ᵥ x ≤ b) ↔ a ⬝ᵥ x ≤ b + M * (1 - z)
+public theorem indicator_iff_bigM_row {n : ℕ} {X : Set (Fin n → ℝ)} {a : Fin n → ℝ}
+    {b M : ℝ} (hM : ∀ y ∈ X, a ⬝ᵥ y - b ≤ M) {x : Fin n → ℝ} (hx : x ∈ X)
+    {z : ℝ} (hz : z ∈ ({0, 1} : Set ℝ)) :
+    (z = 1 → a ⬝ᵥ x ≤ b) ↔ a ⬝ᵥ x ≤ b + M * (1 - z) := by
+  rcases hz with rfl | rfl
+  · simp only [zero_ne_one, IsEmpty.forall_iff, true_iff, sub_zero, mul_one]
+    exact sub_le_iff_le_add'.mp (hM x hx)
+  · simp
 
 end MathlibExt.Geometry.MixedIntegerLinearProgram
