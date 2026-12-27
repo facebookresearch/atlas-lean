@@ -124,9 +124,9 @@ example :
   have htop : (⊥ : Subgroup (Equiv.Perm (Fin 5))) ⊔ ⊤ = ⊤ := bot_sup_eq ⊤
   rw [htop] at hsolv
   let _ : Group.IsSolvable ↥(⊤ : Subgroup (Equiv.Perm (Fin 5))) := hsolv
+  let e : ↥(⊤ : Subgroup (Equiv.Perm (Fin 5))) ≃* Equiv.Perm (Fin 5) := Subgroup.topEquiv
   exact Equiv.Perm.not_isSolvable_fin_5
-    (Group.isSolvable_of_surjective (f := Subgroup.topEquiv.toMonoidHom)
-      Subgroup.topEquiv.surjective)
+    (Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective)
 
 -- Sharpness for dropping `hHs`: H = ⊤ (normal, not solvable) and K = ⊥ (normal, solvable)
 -- in S₅ have non-solvable join ⊤ ⊔ ⊥ = ⊤.
@@ -139,6 +139,6 @@ example :
   have htop : (⊤ : Subgroup (Equiv.Perm (Fin 5))) ⊔ ⊥ = ⊤ := sup_bot_eq ⊤
   rw [htop] at hsolv
   let _ : Group.IsSolvable ↥(⊤ : Subgroup (Equiv.Perm (Fin 5))) := hsolv
+  let e : ↥(⊤ : Subgroup (Equiv.Perm (Fin 5))) ≃* Equiv.Perm (Fin 5) := Subgroup.topEquiv
   exact Equiv.Perm.not_isSolvable_fin_5
-    (Group.isSolvable_of_surjective (f := Subgroup.topEquiv.toMonoidHom)
-      Subgroup.topEquiv.surjective)
+    (Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective)
