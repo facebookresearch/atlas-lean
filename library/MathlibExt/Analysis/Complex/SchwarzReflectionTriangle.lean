@@ -368,7 +368,6 @@ private theorem triangle_closedInterior_eq_convexHull (T : Affine.Triangle ℝ �
           Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_smul, Finset.sum_add_distrib,
           mul_smul, Finset.smul_sum]
 
-set_option linter.unusedVariables false in
 /-- **Triangle integrals in Schwarz reflection.** Let $U$ be a nonempty connected open subset
 of $\mathbb C$ invariant under conjugation. Suppose $f$ is continuous on
 $U\cap\{\operatorname{Im}z\ge 0\}$, holomorphic on $U\cap\{\operatorname{Im}z>0\}$ and real-valued
@@ -386,14 +385,16 @@ $\varepsilon>0$ and converge to the boundary integral on $T$ as $\varepsilon\dow
 Note: this proof establishes holomorphicity of $F$ on all of $U$ via Cauchy–Goursat on rectangles
 and Morera's theorem on open squares centered at real points, then applies the Poincaré lemma
 (`Convex.curveIntegral_segment_add_eq_of_hasFDerivWithinAt_symmetric`) on an open convex
-thickening of the triangle's closed interior. The frozen hypothesis `hconn` is unused here.
+thickening of the triangle's closed interior. The frozen hypothesis `_hconn : IsConnected U` is
+unused because holomorphicity and the triangle integral are established locally on convex
+thickenings of `T.closedInterior`; the binder is kept with a `_`-prefix to preserve the exact
+statement.
 
 Source: [Jiří Lebl, *Guide to Cultivating Complex Analysis: Working the Complex Field*
 (v1.10, §10.1, proof of Theorem 10.1.1, pp. 220–221,
 Figure 10.1)][lebl2026gcca] (not read; unverified). -/
-@[nolint unusedArguments]
 theorem triangleIntegral_schwarzReflection_eq_zero {U : Set ℂ} (hU : IsOpen U)
-    (hconn : IsConnected U) (hsymm : MapsTo star U U) {f F : ℂ → ℂ}
+    (_hconn : IsConnected U) (hsymm : MapsTo star U U) {f F : ℂ → ℂ}
     (hcont : ContinuousOn f (U ∩ {z | 0 ≤ z.im}))
     (hhol : DifferentiableOn ℂ f (U ∩ {z | 0 < z.im}))
     (hreal : MapsTo f (U ∩ realAxis) realAxis)
