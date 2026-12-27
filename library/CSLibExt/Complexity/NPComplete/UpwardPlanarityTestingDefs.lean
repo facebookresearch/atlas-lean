@@ -17,7 +17,6 @@ Theoretical Computer Science 61 (1988), 175-198, doi:10.1016/0304-3975(88)90123-
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Logic.Relation
@@ -34,9 +33,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.UpwardPlanarityTesting
 
 Given a directed acyclic graph `D`, is `D` upward planar, that is, does it have a planar drawing
 in which every arc is a curve that is monotonically increasing in the vertical direction?
-Garg and Tamassia (2001): "A directed graph is upward planar if it can be drawn in the plane
-such that every edge is a monotonically increasing curve in the vertical direction and no two
-edges cross", and they show that testing upward planarity is NP-complete.
+Garg and Tamassia (2001) show that testing upward planarity is NP-complete.
 
 The drawing is stated in straight-line form: vertices are distinct points of `ℝ × ℝ`, every arc
 `u → v` is the segment from `u` to `v` with `u` strictly below `v`, the segments of two arcs
@@ -101,13 +98,5 @@ noncomputable def upwardPlanarityTestingDec :
       (α := UpwardPlanarityTestingInstance) x with
   | some i => decide (WellFormed i ∧ UpwardPlanarityTestingFeasible i)
   | none => false
-
-/-- **UPWARD PLANARITY TESTING is NP-complete.** Source: Garg and Tamassia (2001); straight-line
-form by Di Battista and Tamassia (1988). -/
-public theorem_wanted upwardPlanarityTesting_npComplete :
-    upwardPlanarityTestingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L upwardPlanarityTestingDec
 
 end MetaMathlibExt.Complexity.NPComplete.UpwardPlanarityTesting
