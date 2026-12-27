@@ -38,28 +38,26 @@ statements are unchanged. Source: J. Bourgain, C. Demeter, and L. Guth,
 Ann. of Math. 184 (2) 2016, 633–682; T. D. Wooley,
 `Nested efficient congruencing and relatives of Vinogradov's mean value theorem`, Proc. London Math.
 Soc. 118 (4) 2019, 942–1016.
+
+The count now lives in `VinogradovMeanValue.MomentCount`. The theorem below supplies a proof.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib
+public import MathlibExt.NumberTheory.VinogradovMeanValue.MomentCount
+import MathlibExt.NumberTheory.VinogradovMeanValue.Improvement
 
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.VinogradovMeanValueWanted
 /-!
 # Vinogradov mean value theorem
 
-https://en.wikipedia.org/wiki/Vinogradov%27s_mean-value_theorem
-
-Given integers `s, k ≥ 1`, let J_{s,k}(X) denote the number of integral solutions to the system of
-`k` equations `x₁ʲ + … + xₛʲ = y₁ʲ + … + yₛʲ` with `1 ≤ xᵢ, yᵢ ≤ X` for `i = 1, …, s`.
-Then J_{s,k}(X) ≪ X^ε(X^s + X^{2s-k(k+1)/2}) for every ε > 0.
-
-This was proved by Jean Bourgain, Ciprian Demeter, and Larry Guth and by a different method
-by Trevor Wooley.
+The critical moment estimate follows by induction on the degree. The induction uses
+permutations on finite sample spaces to rescale weighted sums over residue classes.
+Orthogonality bounds the integer count by a finite moment, and the critical estimate
+then bounds all even moments.
 
 ## References
+
+https://en.wikipedia.org/wiki/Vinogradov%27s_mean-value_theorem
 
 Lillian B. Pierce. The Vinogradov Mean Value Theorem [after Wooley, and Bourgain, Demeter and Guth].
 https://arxiv.org/abs/1707.00119
@@ -74,16 +72,10 @@ Proceedings of the London Mathematical Society. 118 (4): 942–1016. arXiv:1708.
 doi:10.1112/plms.12204.
 -/
 
-namespace NumberTheory.VinogradovMeanValue
+namespace MathlibExt.NumberTheory.VinogradovMeanValueWanted.NumberTheory.VinogradovMeanValue
 
-/-- **The Vinogradov mean value count.** For natural numbers $s$, $k$ and $X$, $J_{s,k}(X)$ is the
-number of pairs of tuples $(x_1, \dots, x_s)$ and $(y_1, \dots, y_s)$ of integers in
-$\{1, \dots, X\}$ such that $x_1^j + \dots + x_s^j = y_1^j + \dots + y_s^j$ for every natural
-number $j \le k$, regarded as a real number. -/
-def J (s k X : ℕ) : ℝ :=
-  Finset.card {(x, y) : (Fin s → Finset.Icc 1 X) × (Fin s → Finset.Icc 1 X) |
-    ∀ j ≤ k, ∑ i, (x i).1 ^ j = ∑ i, (y i).1 ^ j}
-
+-- Keep the original full name, including both occurrences of `NumberTheory`.
+set_option linter.dupNamespace false in
 /-- **Vinogradov's mean value theorem.** For all natural numbers $s$ and $k$ and every real
 $\varepsilon > 0$ there is a constant $C$ such that
 $J_{s,k}(X) \le C (X^{s + \varepsilon} + X^{2s - k(k+1)/2 + \varepsilon})$ for all sufficiently
@@ -96,10 +88,12 @@ Source: J. Bourgain, C. Demeter, and L. Guth,
 Ann. of Math. 184 (2) 2016, 633–682; T. D. Wooley,
 `Nested efficient congruencing and relatives of Vinogradov's mean value theorem`, Proc. London Math.
 Soc. 118 (4) 2019, 942–1016. Via leanprover/lean-eval@38361be, problem `vinogradov_mean_value`. -/
-public theorem_wanted vinogradov_mean_value (s k : ℕ) (ε : ℝ) (hε : 0 < ε) :
+public theorem vinogradov_mean_value (s k : ℕ) (ε : ℝ) (hε : 0 < ε) :
     J s k =O[Filter.atTop]
-      fun X ↦ (X ^ (s + ε) + X ^ ((2 * s : ℝ) - k * (k + 1) / 2 + ε) : ℝ)
+      fun X ↦ (X ^ (s + ε) + X ^ ((2 * s : ℝ) - k * (k + 1) / 2 + ε) : ℝ) := by
+  refine MomentCount.of_decoupling ?_ s k ε hε
+  intro p d hp hd hdp u hu
+  obtain ⟨C, hC, H⟩ := _root_.VinogradovMeanValue.decoupling hd hdp u hu
+  exact ⟨C, zero_lt_one.trans_le hC, fun n {_ _} _ _ t f A hA ↦ H n t f A hA⟩
 
-end NumberTheory.VinogradovMeanValue
-
-end MathlibExt.NumberTheory.VinogradovMeanValueWanted
+end MathlibExt.NumberTheory.VinogradovMeanValueWanted.NumberTheory.VinogradovMeanValue
