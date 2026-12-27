@@ -84,7 +84,7 @@ is eight. Derived here from the half-angle formula and the integral of cosine.
 
 Source: [E. B. Saff and T. Sheil-Small, *Coefficient and integral mean estimates for
 algebraic and trigonometric polynomials with restricted zeros*, J. London Math. Soc.
-(2) 9 (1974), 16–22, (proof of Theorem 2, case `q = 1`)][saffSheilSmall1974]. -/
+(2) 9 (1974), 16–22, (proof of Theorem 2, case q = 1)][saffSheilSmall1974]. -/
 public lemma integral_norm_one_add_exp :
     (∫ θ in (0 : ℝ)..(2 * Real.pi), ‖(1 : ℂ) + Complex.exp ((θ : ℂ) * Complex.I)‖) = 8 := by
   simp_rw [norm_one_add_exp]
