@@ -25,12 +25,25 @@ Betti number.
 -/
 module
 
-public import Batteries.Util.ProofWanted
+import MathlibExt.GroupTheory.NielsenLengths.Limits
+import MathlibExt.GroupTheory.NielsenLengths.Interface
+import MathlibExt.GroupTheory.NielsenLengths.Evaluation
 public import Mathlib.Algebra.Group.End
 public import Mathlib.GroupTheory.Abelianization.Defs
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Dimension.Basic
+
+/-!
+# Failure of the universal positive first Betti number conjecture
+
+The cited resolution uses rank five. Here we prove the negation of the
+universal statement without identifying a particular rank. If the proposed
+subgroups existed at every rank `n + 10`, they would give normalized
+displacements with a common limit on short Nielsen words. Its star
+equations, disjoint suffix identity and positive kernel on triples
+contradict the integer bounds in `NielsenLengths.Evaluator.incompatible`.
+-/
 
 @[expose] public section
 
@@ -79,14 +92,12 @@ $\mathrm{Aut}(F_n)$ of the free group $F_n$ on $n$ generators has a finite-index
 first Betti number, the $\mathbb{Z}$-rank of the abelianization of $H$, is positive.
 
 Resolved false: Kaluba-Nowak-Ozawa proved that Aut(F5) has Kazhdan's property (T) (Math. Ann.
-375 (2019), 1169-1191, Corollary 2: "The groups Aut(F5) and Out(F5) have property (T)."). Every
-finite-index subgroup of Aut(F5) therefore has property (T): the problem list notes, in the
+375 (2019), 1169-1191, Corollary 2). Every
+finite-index subgroup of Aut(F5) therefore has property (T) (the problem list, in the
 paragraph before Question 2.5 (Bridson-Vogtmann, Farb (ed.), Chapter 20, Section 2.2, PDF p.
-330), that "property (T) passes to finite-index subgroups", and Bekka-de la Harpe-Valette
-(Kazhdan's Property (T), Introduction, p. 5) state that "a lattice in a locally compact group G
-has Property (T) if and only if G has Property (T)". The same page states that "a countable
-group Γ with Property (T) is finitely generated and its first homology group H1(Γ, Z) = Γ/[Γ, Γ]
-is finite", so every finite-index subgroup of Aut(F5) has finite abelianization and first Betti
+330), and Bekka-de la Harpe-Valette
+(Kazhdan's Property (T), Introduction, p. 5)), so every finite-index subgroup of Aut(F5)
+has finite abelianization and first Betti
 number 0, and the n = 5 instance refutes the universal claim over n > 3. Source: M. Kaluba, P.
 W. Nowak, N. Ozawa, Aut(F5) has property (T), Math. Ann. 375 (2019), no. 3-4, 1169-1191,
 https://arxiv.org/abs/1712.07167; B. Bekka, P. de la Harpe, A. Valette, Kazhdan's Property (T),
@@ -94,6 +105,19 @@ New Mathematical Monographs 11, Cambridge University Press, 2008, Introduction, 
 https://assets.cambridge.org/97805218/87205/excerpt/9780521887205_excerpt.pdf. Moved from
 `OpenConjectures/Topology/AutFnFiniteIndexPositiveBetti`.
 -/
-public theorem_wanted conjecture_refuted : ¬ conjecture
+public theorem conjecture_refuted : ¬ conjecture := by
+  intro h
+  have aux (n : ℕ) : ∃ (Ω : Type) (_ : Fintype Ω)
+      (d : NielsenLengths.Displacement (MulAut (FreeGroup (Fin (n + 10))))
+        (EuclideanSpace ℝ Ω)), NielsenLengths.Normalized d := by
+    obtain ⟨H,hi,hb⟩ := h (n + 10) (by omega)
+    obtain ⟨Ω,i,d,free⟩ := NielsenLengths.induce H hb
+    exact ⟨Ω,i,NielsenLengths.normalize d free⟩
+  choose Ω i d hn using aux
+  let s : NielsenLengths.Sequence := ⟨Ω,i,d,hn⟩
+  obtain ⟨l,D,lim,inv,bound,zero,one⟩ := s.extract
+  obtain ⟨apart,eq⟩ := NielsenLengths.Sequence.apart_and_equations lim
+  exact NielsenLengths.Evaluator.incompatible D inv bound zero one eq
+    (NielsenLengths.Sequence.form_of_apart lim apart)
 
 end MathlibExt.Topology.AutFnFiniteIndexPositiveBettiWanted
