@@ -36,8 +36,9 @@ private lemma pderiv_sq_coord (i : Fin 2) (p : Fin 2 → ℝ) (v : Fin 2) :
   rw [pderiv, h.fderiv]
   by_cases hvi : v = i <;> simp [hvi, smul_eq_mul]
 
-/-- A right-moving d'Alembert wave `u(x, t) = (x + c t)^2` satisfies the wave equation, so both
-sides of the characteristic-coordinate identity vanish. -/
+/-- A left-moving d'Alembert wave `u(x, t) = (x + c t)^2` satisfies the wave equation, so both
+sides of the characteristic-coordinate identity vanish (for `c > 0`, constant `x + c t` moves
+toward smaller `x` as `t` increases). -/
 example (c : ℝ) (hc : 0 < c) (p : Fin 2 → ℝ) :
     let u : (Fin 2 → ℝ) → ℝ := fun y => (y 0 + c * y 1) ^ 2
     let W : (Fin 2 → ℝ) → ℝ := fun q => u ![(q 0 + q 1) / 2, (q 0 - q 1) / (2 * c)]

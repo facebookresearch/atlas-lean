@@ -23,10 +23,11 @@ For any `C²` function `u` on an open set `S ⊆ ℝ²`, setting
 `W(ξ, η) = u((ξ + η) / 2, (ξ - η) / (2 c))` turns the wave operator into the mixed partial
 derivative: `u_tt(x, t) - c² u_xx(x, t) = -4 c² W_{ξη}(x + c t, x - c t)`.
 
-Sources: Victor Ivrii, *Partial Differential Equations*, University of Toronto APM346,
-snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.4.1, Proposition 2.4.1,
-(2.4.1)–(2.4.2), p. 53, and the transformed equation (2.4.3), p. 54,
-https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=63.
+## References
+
+* [V. Ivrii, *Partial Differential Equations*, University of Toronto APM346, §2.4.1,
+  Proposition 2.4.1, (2.4.1)–(2.4.2), p. 53, and the transformed equation (2.4.3),
+  p. 54][ivrii2021pde].
 -/
 
 @[expose] public section
@@ -35,8 +36,9 @@ namespace MathlibExt.Analysis.PDE
 
 open MathlibExt.Probability.FokkerPlanck (pderiv)
 
-/-- The inverse characteristic coordinate map `(ξ, η) ↦ ((ξ + η) / 2, (ξ - η) / (2 c))`
-as a continuous linear map on `ℝ²`. -/
+/-- The characteristic-to-physical map `(ξ, η) ↦ ((ξ + η) / 2, (ξ - η) / (2 * c))` as a
+continuous linear map on `ℝ²`. It is the inverse of `(x, t) ↦ (x + c * t, x - c * t)` for
+`c ≠ 0`; at `c = 0`, Lean's division gives second coordinate `0`. -/
 noncomputable def charToPhysCLM (c : ℝ) : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) where
   toFun q := ![(q 0 + q 1) / 2, (q 0 - q 1) / (2 * c)]
   map_add' q₁ q₂ := by
@@ -86,7 +88,9 @@ private lemma pderiv_pderiv_eq_sndFDeriv {u : (Fin 2 → ℝ) → ℝ} {p : Fin 
   rfl
 
 /-- General form of the wave-operator identity in characteristic coordinates for any nonzero
-speed `c ≠ 0`. -/
+speed `c ≠ 0`. This extends the positive-speed identity in [V. Ivrii, *Partial Differential
+Equations* (§2.4.1, Proposition 2.4.1, (2.4.1)–(2.4.3), pp. 53–54)][ivrii2021pde] to `c < 0`:
+`c` enters the identity through `c ^ 2`, and `charToPhysCLM c` remains invertible for `c ≠ 0`. -/
 theorem wave_operator_characteristic_coordinates_ne_zero
     (c : ℝ) (hc : c ≠ 0)
     (S : Set (Fin 2 → ℝ)) (hS : IsOpen S)
@@ -162,10 +166,9 @@ and $\eta = x - c t$, and let $W(\xi, \eta) = u((\xi + \eta)/2, (\xi - \eta)/(2c
 $S$. Then at every point $(x, t)$ in $S$, $u_{tt}(x, t) - c^2 u_{xx}(x, t) = -4 c^2 W_{\xi\eta}(x +
 c t, x - c t)$, where subscripts denote partial derivatives.
 
-Sources: Victor Ivrii, *Partial Differential Equations*, University of Toronto APM346,
-snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.4.1, Proposition 2.4.1,
-(2.4.1)–(2.4.2), p. 53, and the transformed equation (2.4.3), p. 54,
-https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=63. -/
+Source: [V. Ivrii, *Partial Differential Equations*, University of Toronto APM346, §2.4.1,
+Proposition 2.4.1, (2.4.1)–(2.4.2), p. 53, and the transformed equation (2.4.3),
+p. 54][ivrii2021pde]. -/
 theorem wave_operator_characteristic_coordinates
   (c : ℝ) (hc : 0 < c)
   (S : Set (Fin 2 → ℝ)) (hS : IsOpen S)
