@@ -130,3 +130,71 @@ example (c : ℝ) :
       ∫ p in slab, weakIntegrand 1 1 flux (field (-2) c) φ p = 0 := by
   rw [burgers]
   norm_num
+
+/-!
+## Two uncoupled Burgers equations
+
+The jumps from `(3, 6)` to `(1, 2)` require speeds 2 and 4 respectively. At speed
+2 both interior equations hold, but only the first row balances on the interface.
+-/
+
+/-- Pair a scalar state with twice its value. -/
+private def pairedState (c : ℝ) : State 2 :=
+  EuclideanSpace.single 0 c + EuclideanSpace.single 1 (2 * c)
+
+/-- Both components travel with the same discontinuity. -/
+private def pairedField (p : Space 1) : State 2 :=
+  if level 2 p < 0 then pairedState 3 else pairedState 1
+
+/-- Apply the Burgers flux independently to each component. -/
+private def pairedFlux : Flux 1 2 := fun u i _ => (u i) ^ 2 / 2
+
+example :
+    let jump := fun (p : Space 1) (i : Fin 2) =>
+      shockSpeed 1 (level 2) p * (pairedState 1 i - pairedState 3 i) =
+        ∑ j, (pairedFlux (pairedState 1) i j - pairedFlux (pairedState 3) i j) *
+          shockNormal 1 (level 2) p j
+    (∀ p ∈ shockSideMinus 1 slab (level 2) ∪ shockSidePlus 1 slab (level 2), ∀ i,
+      conservationResidual 1 2 pairedFlux pairedField p i = 0) ∧
+    (∀ p ∈ shockSurface 1 slab (level 2), ∀ i, jump p i ↔ i = 0) ∧
+    ¬ ∀ φ : Space 1 → State 2, ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ slab →
+      ∫ p in slab, weakIntegrand 1 2 pairedFlux pairedField φ p = 0 := by
+  intro jump
+  have ho : IsOpen slab := isOpen_univ.prod isOpen_Ioo
+  have hm : ∀ p ∈ shockSideMinus 1 slab (level 2), pairedField p = pairedState 3 :=
+    fun p hp => ite_eq_left hp.2
+  have hp : ∀ p ∈ shockSidePlus 1 slab (level 2), pairedField p = pairedState 1 :=
+    fun p h => ite_eq_right (not_lt_of_ge h.2.le)
+  have hj (p : Space 1) (i : Fin 2) : jump p i ↔ i = 0 := by
+    rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;>
+      norm_num [jump, speed, shockNormal, normal_component, pairedFlux, pairedState, state]
+  refine ⟨?_, fun p _ => hj p, ?_⟩
+  · intro p h i
+    have hc : ∃ a, ∀ᶠ q in 𝓝 p, pairedField q = a := by
+      rcases h with h | h
+      · have hs : IsOpen (shockSideMinus 1 slab (level 2)) :=
+          ho.inter (isOpen_lt (level_smooth 2).continuous continuous_const)
+        exact ⟨_, eventually_of_mem (hs.mem_nhds h) (fun {q} hq => hm q hq)⟩
+      · have hs : IsOpen (shockSidePlus 1 slab (level 2)) :=
+          ho.inter (isOpen_lt continuous_const (level_smooth 2).continuous)
+        exact ⟨_, eventually_of_mem (hs.mem_nhds h) (fun {q} hq => hp q hq)⟩
+    obtain ⟨a, ha⟩ := hc
+    let project : State 2 → State 1 := fun u => WithLp.toLp 2 (fun _ => u i)
+    exact constant_residual (fun q => project (pairedField q)) p (project a)
+      (ha.mono fun _ hq => congrArg project hq) 0
+  · have hn : ∀ p ∈ shockSurface 1 slab (level 2), shockSpatialGrad 1 (level 2) p ≠ 0 :=
+      fun p _ => by simp [normal_component, state]
+    have hf : ∀ i j, ContDiffOn ℝ 1 (fun u => pairedFlux u i j) univ := by
+      intro i j
+      let P := PiLp.proj 2 (fun _ : Fin 2 => ℝ) i (𝕜 := ℝ)
+      exact ((P.contDiff.pow 2).div_const 2).contDiffOn
+    intro hw
+    have h := (rankine_hugoniot_jump_condition 1 2 le_rfl 2 slab ho (Subset.refl _) univ
+      isOpen_univ pairedFlux hf (level 2) (level_smooth 2).contDiffOn hn pairedField
+      (fun _ _ => mem_univ _) (contDiffOn_const.congr hm) (contDiffOn_const.congr hp)
+      (fun _ => pairedState 3) (fun _ => pairedState 1) continuousOn_const continuousOn_const
+      (fun p h => (hm p h).symm) (fun p h => (hp p h).symm)
+      (fun _ _ => mem_univ _) (fun _ _ => mem_univ _)).mp hw
+    have hz : ((0, 1) : Space 1) ∈ shockSurface 1 slab (level 2) := by
+      norm_num [shockSurface, slab, level]
+    exact one_ne_zero ((hj _ 1).mp (h.2 _ hz 1))
