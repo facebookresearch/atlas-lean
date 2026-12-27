@@ -23,6 +23,7 @@ public import Mathlib.Algebra.Module.LinearMap.End
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.LinearAlgebra.Matrix.ToLin
 
 set_option autoImplicit false
 
@@ -31,41 +32,6 @@ open scoped BigOperators DirectSum
 @[expose] public section
 
 namespace MathlibExt.Algebra.BlockMatrixHomDirectSumWanted
-
-private theorem component_lof_apply {A : Type*} [Ring A] {n : ℕ}
-    (M : Fin n → Type*) [∀ j, AddCommGroup (M j)] [∀ j, Module A (M j)]
-    (i j : Fin n) (x : M j) :
-    DirectSum.component A (Fin n) M i (DirectSum.lof A (Fin n) M j x) =
-      if h : j = i then h ▸ x else 0 := by
-  by_cases h : j = i
-  · subst h; simp
-  · simp [DirectSum.component.of, h]
-
-private theorem directSum_eq_sum_lof_component {A : Type*} [Ring A] {n : ℕ}
-    (M : Fin n → Type*) [∀ j, AddCommGroup (M j)] [∀ j, Module A (M j)]
-    (x : ⨁ j, M j) :
-    x = ∑ j : Fin n, DirectSum.lof A (Fin n) M j (DirectSum.component A (Fin n) M j x) := by
-  induction x using DirectSum.induction_on with
-  | zero => simp
-  | of j m =>
-    rw [Finset.sum_eq_single j]
-    · have := component_lof_apply (A := A) M j j m
-      simp only [dite_true] at this
-      change DirectSum.lof A (Fin n) M j m =
-        DirectSum.lof A (Fin n) M j
-          (DirectSum.component A (Fin n) M j (DirectSum.lof A (Fin n) M j m))
-      rw [this]
-    · intro k _ hk
-      have := component_lof_apply (A := A) M k j m
-      simp only [hk.symm, dite_false] at this
-      change DirectSum.lof A (Fin n) M k
-        (DirectSum.component A (Fin n) M k (DirectSum.lof A (Fin n) M j m)) = 0
-      rw [this, map_zero]
-    · intro hj
-      exact absurd (Finset.mem_univ j) hj
-  | add x y ihx ihy =>
-    simp only [map_add, Finset.sum_add_distrib]
-    exact congrArg₂ (· + ·) ihx ihy
 
 private theorem component_sum_lof {A : Type*} [Ring A] {n m : ℕ}
     (M : Fin n → Type*) (N : Fin m → Type*)
@@ -82,7 +48,7 @@ private theorem component_sum_lof {A : Type*} [Ring A] {n m : ℕ}
   · simp
   · intro i' _ hi'
     refine Finset.sum_eq_zero fun j _ => ?_
-    simp [component_lof_apply, hi']
+    simp [DirectSum.component.of, hi']
   · intro hi
     exact absurd (Finset.mem_univ i) hi
 
@@ -97,9 +63,9 @@ private theorem blockMatrix_comp_eq {A : Type*} [Ring A] {k : ℕ}
           (u.comp (DirectSum.lof A (Fin k) L l))) := by
   ext x
   simp only [LinearMap.comp_apply, LinearMap.sum_apply]
-  have hdecomp := directSum_eq_sum_lof_component (A := A) L (u (DirectSum.lof A (Fin k) L l x))
-  conv_lhs => rw [hdecomp]
+  conv_lhs => rw [← DirectSum.sum_univ_of (u (DirectSum.lof A (Fin k) L l x))]
   simp only [map_sum]
+  rfl
 
 private noncomputable def blockMatrixEquiv {F A : Type*} [Field F] [Ring A] [Algebra F A]
     {n m : ℕ} (M : Fin n → Type*) (N : Fin m → Type*)
@@ -129,19 +95,18 @@ private noncomputable def blockMatrixEquiv {F A : Type*} [Field F] [Ring A] [Alg
         DirectSum.component A (Fin m) N i (u x) := by
       intro i
       rw [component_sum_lof]
-      have hx := directSum_eq_sum_lof_component (A := A) M x
-      conv_rhs => rw [hx]
+      conv_rhs => rw [← DirectSum.sum_univ_of x]
       simp only [map_sum, LinearMap.comp_apply]
-    have hlhs := directSum_eq_sum_lof_component (A := A) N
+      rfl
+    rw [← DirectSum.sum_univ_of
       ((∑ i' : Fin m, ∑ j : Fin n,
         (DirectSum.lof A (Fin m) N i').comp
           (((DirectSum.component A (Fin m) N i').comp
             (u.comp (DirectSum.lof A (Fin n) M j))).comp
-            (DirectSum.component A (Fin n) M j))) x)
-    have hrhs := directSum_eq_sum_lof_component (A := A) N (u x)
-    rw [hlhs, hrhs]
+            (DirectSum.component A (Fin n) M j))) x),
+      ← DirectSum.sum_univ_of (u x)]
     refine Finset.sum_congr rfl fun i _ => ?_
-    exact congrArg (DirectSum.lof A (Fin m) N i) (hcomp i)
+    exact congrArg (DirectSum.of N i) (hcomp i)
   right_inv U := by
     funext i j; ext x
     change DirectSum.component A (Fin m) N i
@@ -152,40 +117,9 @@ private noncomputable def blockMatrixEquiv {F A : Type*} [Field F] [Ring A] [Alg
     rw [component_sum_lof, Finset.sum_eq_single j]
     · simp
     · intro j' _ hj'
-      simp [component_lof_apply, hj'.symm]
+      simp [DirectSum.component.of, hj'.symm]
     · intro hj
       exact absurd (Finset.mem_univ j) hj
-
-private noncomputable def endDirectSumAlgEquiv {F A : Type*} [Field F] [Ring A] [Algebra F A]
-    (p : ℕ) (M₀ : Type*) [AddCommGroup M₀] [Module A M₀] [Module F M₀]
-    [IsScalarTower F A M₀] :
-    Module.End A (⨁ _ : Fin p, M₀) ≃ₐ[F] Matrix (Fin p) (Fin p) (Module.End A M₀) := by
-  let e : Module.End A (⨁ _ : Fin p, M₀) ≃ₗ[F] (Fin p → Fin p → Module.End A M₀) :=
-    blockMatrixEquiv (F := F) (A := A) (fun _ : Fin p => M₀) (fun _ : Fin p => M₀)
-  refine AlgEquiv.ofLinearEquiv e ?_ ?_
-  · ext i j x
-    change DirectSum.component A (Fin p) (fun _ : Fin p => M₀) i
-        ((1 : Module.End A (⨁ _ : Fin p, M₀))
-          (DirectSum.lof A (Fin p) (fun _ : Fin p => M₀) j x)) =
-      (1 : Matrix (Fin p) (Fin p) (Module.End A M₀)) i j x
-    rw [Module.End.one_eq_id, LinearMap.id_apply, component_lof_apply, Matrix.one_apply]
-    by_cases h : j = i
-    · subst h; simp
-    · have hne : i ≠ j := Ne.symm h
-      simp [h, hne]
-  · intro u v
-    ext i l x
-    change DirectSum.component A (Fin p) (fun _ : Fin p => M₀) i
-        ((u.comp v) (DirectSum.lof A (Fin p) (fun _ : Fin p => M₀) l x)) =
-      (Matrix.of (e u) * Matrix.of (e v)) i l x
-    rw [Matrix.mul_apply, LinearMap.sum_apply]
-    have hcomp := blockMatrix_comp_eq (A := A) (fun _ : Fin p => M₀) v u i l
-    have he : ∀ w a b, e w a b =
-        (DirectSum.component A (Fin p) (fun _ : Fin p => M₀) a).comp
-          (w.comp (DirectSum.lof A (Fin p) (fun _ : Fin p => M₀) b)) := fun _ _ _ => rfl
-    simp only [Matrix.of_apply, mul_apply_eq_comp, he]
-    simpa only [LinearMap.comp_apply, LinearMap.sum_apply] using
-      congrArg (fun f : M₀ →ₗ[A] M₀ => f x) hcomp
 
 /-- **Block matrices of homomorphisms between finite direct sums of modules**: let `A` be a
 finite-dimensional unital algebra over a field `F`, and let `M = ⨁ j, M j` and `N = ⨁ i, N i` be
@@ -197,9 +131,8 @@ space with `IsScalarTower F A` compatibility). Sending `u : M →ₗ[A] N` to it
 composite are the matrix product of the components; in particular
 `End_A(M₀^{⊕ p}) ≃ₐ[F] Matrix (Fin p) (Fin p) (End_A M₀)` as `F`-algebras.
 
-Source: J. S. Milne, *Group Theory*, version 4.01, Chapter 7, conventions on p. 101 and numbered
-observation 7.34, pp. 112–113, equations (31)–(32),
-https://www.jmilne.org/math/CourseNotes/GT.pdf. -/
+Source: [J. S. Milne, *Group Theory* (version 4.01, Chapter 7, conventions on p. 101 and
+numbered observation 7.34, pp. 112–113, equations (31)–(32))][milne2025gt]. -/
 @[nolint unusedArguments] -- `[FiniteDimensional F A]` preserves the wanted statement verbatim.
 public theorem homDirectSumBlockMatrix {F A : Type*} [Field F] [Ring A] [Algebra F A]
     [FiniteDimensional F A] {n m : ℕ} (M : Fin n → Type*) (N : Fin m → Type*)
@@ -236,6 +169,7 @@ public theorem homDirectSumBlockMatrix {F A : Type*} [Field F] [Ring A] [Algebra
   · intro k L _ _ _ _ _ u v i l
     exact blockMatrix_comp_eq L u v i l
   · intro p M₀ _ _ _ _ _
-    exact ⟨endDirectSumAlgEquiv p M₀⟩
+    exact ⟨((DirectSum.linearEquivFunOnFintype A (Fin p) (fun _ => M₀)).conjAlgEquiv F).trans
+      (endVecAlgEquivMatrixEnd (Fin p) F A M₀)⟩
 
 end MathlibExt.Algebra.BlockMatrixHomDirectSumWanted
