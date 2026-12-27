@@ -107,9 +107,9 @@ example :
     let w2 : Monoid.CoprodI (FType G H) := of (i := false) k0 * of (i := true) a
     (∃! h : H, (Word.equiv (w1 * of (i := true) h)).toList.getLast? = some ⟨true, a⟩) ∧
     (Word.equiv (w1 * of (i := true) b)).toList.getLast? = some ⟨true, a⟩ ∧
-    (∀ k k' : G × Multiplicative ℤ,
-      (Word.equiv (w2 * of (i := false) k)).toList.getLast? = some ⟨true, a⟩ →
-      (Word.equiv (w2 * of (i := false) k')).toList.getLast? = some ⟨true, a⟩ → k = k') := by
+    (Word.equiv (w2 * of (i := false) 1)).toList.getLast? = some ⟨true, a⟩ ∧
+    (∀ k : G × Multiplicative ℤ,
+      (Word.equiv (w2 * of (i := false) k)).toList.getLast? = some ⟨true, a⟩ → k = 1) := by
   dsimp only
   let G := Multiplicative ℤ
   let H := Multiplicative (ZMod 3)
@@ -122,15 +122,9 @@ example :
     have := congrArg Prod.fst h
     exact absurd this (by decide)
   have hba : b * b = a := by decide
-  have hw1_prod :
-      of (M := FType G H) (i := false) k0 * of (M := FType G H) (i := true) b *
-      of (M := FType G H) (i := true) b =
-      of (M := FType G H) (i := false) k0 * of (M := FType G H) (i := true) a := by
-    rw [mul_assoc, ← map_mul, hba]
-  have hw1_mark : (Word.equiv
-      (of (M := FType G H) (i := false) k0 * of (M := FType G H) (i := true) b *
-       of (M := FType G H) (i := true) b)).toList.getLast? = some ⟨true, a⟩ := by
-    rw [hw1_prod]
+  have hw2_mark : (Word.equiv
+      (of (M := FType G H) (i := false) k0 * of (M := FType G H) (i := true) a)).toList.getLast? =
+      some ⟨true, a⟩ := by
     have hfst : (Word.equiv (of (M := FType G H) (i := true) a)).fstIdx ≠ some false := by
       rw [Word.fstIdx, toList_single G H true a ha]
       simp
@@ -142,8 +136,22 @@ example :
     rw [← Word.cons_eq_smul (h1 := hfst) (h2 := hk0), Word.cons_toList,
       toList_single G H true a ha]
     rfl
-  exact ⟨(freeProduct_coset_markers G H a ha _).1, hw1_mark,
-    (freeProduct_coset_markers G H a ha _).2⟩
+  have hw1_prod :
+      of (M := FType G H) (i := false) k0 * of (M := FType G H) (i := true) b *
+      of (M := FType G H) (i := true) b =
+      of (M := FType G H) (i := false) k0 * of (M := FType G H) (i := true) a := by
+    rw [mul_assoc, ← map_mul, hba]
+  have hw1_mark : (Word.equiv
+      (of (M := FType G H) (i := false) k0 * of (M := FType G H) (i := true) b *
+       of (M := FType G H) (i := true) b)).toList.getLast? = some ⟨true, a⟩ := by
+    rw [hw1_prod]
+    exact hw2_mark
+  have hw2_one_mark : (Word.equiv
+      (of (M := FType G H) (i := false) k0 * of (M := FType G H) (i := true) a *
+       of (M := FType G H) (i := false) 1)).toList.getLast? = some ⟨true, a⟩ := by
+    simpa [map_one] using hw2_mark
+  exact ⟨(freeProduct_coset_markers G H a ha _).1, hw1_mark, hw2_one_mark,
+    fun k hk => (freeProduct_coset_markers G H a ha _).2 k 1 hk hw2_one_mark⟩
 
 -- Sharpness of `a ≠ 1`: the marker rule with `a = 1` fails because no reduced word contains `1`.
 open Classical in

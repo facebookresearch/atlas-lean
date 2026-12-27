@@ -33,10 +33,10 @@ problem rather than being used in the marking argument itself.
 
 ## References
 
-* N. Aubrun, S. Barbieri and M. Sablik, *A notion of effectiveness for subshifts on finitely
+* [N. Aubrun, S. Barbieri and M. Sablik, *A notion of effectiveness for subshifts on finitely
   generated groups*, Theoretical Computer Science 661 (2017), 35–55,
   doi:10.1016/j.tcs.2016.11.033; arXiv:1412.2582v3 (proof of Theorem 3.7, pp. 27–28,
-  reduced-word marker construction).
+  reduced-word marker construction)][aubrun2017effectiveness].
 -/
 
 namespace Monoid.CoprodI
