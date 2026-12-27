@@ -42,7 +42,7 @@ example : (MulAction.stabilizer (Equiv.Perm (Fin 3)) (0 : Fin 3)).index = 3 := b
   have h := card_eq_sum_index_stabilizer (Equiv.Perm (Fin 3)) (Fin 3) 1 (fun _ => 0) hx
   simpa [Fintype.card_fin] using h.symm
 
--- Multiple orbits with different sizes: trivial action of ℤ (infinite group!) on Fin 3.
+-- Multiple singleton orbits of the same size: trivial action of ℤ (infinite group!) on Fin 3.
 @[instance_reducible] private def trivialMulAction (G X : Type*) [Group G] : MulAction G X where
   smul _ x := x
   one_smul _ := rfl

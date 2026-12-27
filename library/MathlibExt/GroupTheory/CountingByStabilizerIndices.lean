@@ -32,8 +32,8 @@ namespace MathlibExt.GroupTheory.CountingByStabilizerIndicesWanted
 finite set `X`, and choose points `x i`, indexed by `Fin m`, whose orbit classes give a bijection
 with all orbits. Then `|X| = ∑ i, [G : G_{x i}]`.
 
-Source: J. S. Milne, *Group Theory*, v4.01 (2025), Chapter 4, Corollary 4.8, p. 61, and
-Proposition 4.11, equation (20), p. 62, https://www.jmilne.org/math/CourseNotes/GT.pdf. -/
+Source: [J. S. Milne, *Group Theory* (version 4.01, Chapter 4, Corollary 4.8, p. 61, and
+Proposition 4.11, equation (20), p. 62)][milne2025gt]. -/
 public theorem card_eq_sum_index_stabilizer (G X : Type*) [Group G] [MulAction G X]
     [Fintype X] (m : ℕ) (x : Fin m → X)
     (hx : Function.Bijective
