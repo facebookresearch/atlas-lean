@@ -17,10 +17,13 @@ degree of `G` is infinite, then some subset of `Ω` has trivial setwise stabilis
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import MathlibExt.GroupTheory.Permutation.PointwiseTopology
+import MathlibExt.GroupTheory.SubdegreeFiniteDistinguishingSetKourovka19Problem89.Regular
+import MathlibExt.GroupTheory.SubdegreeFiniteDistinguishingSetKourovka19Problem89.Transport
+import MathlibExt.GroupTheory.SubdegreeFiniteDistinguishingSetKourovka19Problem89.SmallOrbits
+import MathlibExt.GroupTheory.SubdegreeFiniteDistinguishingSetKourovka19Problem89.Obstruction
 
 @[expose] public section
 
@@ -73,7 +76,11 @@ Section 2: every closed, subdegree-finite permutation group is locally compact; 
 Notebook (21st issue) marks 19.89 solved: the conjecture is proved,
 https://arxiv.org/abs/2208.08844.
 -/
-public theorem_wanted closedSubdegreeFiniteDistinguishingSet_holds :
-    closedSubdegreeFiniteDistinguishingSet
+public theorem closedSubdegreeFiniteDistinguishingSet_holds :
+    closedSubdegreeFiniteDistinguishingSet := by
+  apply DistinguishingSet.compact_reduction
+  intro C hC
+  exact DistinguishingSet.obstruction hC
+    (DistinguishingSet.small_orbits DistinguishingSet.primitive_bound hC)
 
 end MathlibExt.GroupTheory.SubdegreeFiniteDistinguishingSetKourovka19Problem89Wanted
