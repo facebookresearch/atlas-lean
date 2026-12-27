@@ -49,11 +49,13 @@ private lemma coeff_finset_sum {ι : Type*} (s : Finset ι) (f : ι → Polynomi
     (∑ i ∈ s, f i).coeff j = ∑ i ∈ s, (f i).coeff j :=
   map_sum (Polynomial.lcoeff ℝ j) f s
 
-/-- A nonzero real polynomial with support of size `n` has sum of root multiplicities on `(0, ∞)`
-at most `n - 1`. -/
-private theorem sum_rootMultiplicity_pos_le (p : Polynomial ℝ) (hp : p ≠ 0) :
+/-- A real polynomial with support of size `n` has sum of root multiplicities on `(0, ∞)`
+at most `n - 1`. For the zero polynomial every multiplicity is `0`, so the bound is trivial. -/
+private theorem sum_rootMultiplicity_pos_le (p : Polynomial ℝ) :
     ∀ S : Finset ℝ, (∀ r ∈ S, 0 < r) →
       ∑ r ∈ S, p.rootMultiplicity r ≤ p.support.card - 1 := by
+  rcases eq_or_ne p 0 with rfl | hp
+  · intro S _; simp
   have hmain : ∀ n : ℕ, ∀ p : Polynomial ℝ, p ≠ 0 → p.support.card ≤ n →
       ∀ S : Finset ℝ, (∀ r ∈ S, 0 < r) →
         ∑ r ∈ S, p.rootMultiplicity r ≤ n - 1 := by
@@ -324,13 +326,13 @@ private theorem shiftedPoly_root_index_le (A : Finset ℕ) (hA : A.Nonempty) {c 
           ≤ ((A.image (fun n => n - A.min' hA)).erase 0).card := Finset.card_le_card hsub
         _ = (A.image (fun n => n - A.min' hA)).card - 1 := Finset.card_erase_of_mem h0_in_img
         _ ≤ A.card - 1 := Nat.sub_le_sub_right Finset.card_image_le 1
-    have hpos := sum_rootMultiplicity_pos_le (shiftedPoly A hA c) hp
+    have hpos := sum_rootMultiplicity_pos_le (shiftedPoly A hA c)
       (S.filter (fun r => 0 < r)) (fun r hr => (Finset.mem_filter.mp hr).2)
     have hsupp_pos : 1 ≤ (shiftedPoly A hA c).support.card :=
       Finset.card_pos.mpr (Polynomial.support_nonempty.mpr hp)
     omega
   · rw [ite_eq_right h0, add_zero]
-    have hpos := sum_rootMultiplicity_pos_le (shiftedPoly A hA c) hp
+    have hpos := sum_rootMultiplicity_pos_le (shiftedPoly A hA c)
       (S.filter (fun r => 0 < r)) (fun r hr => (Finset.mem_filter.mp hr).2)
     omega
 
@@ -426,10 +428,11 @@ private theorem linearIndependent_shiftedCurve (A : Finset ℕ) (hA : A.Nonempty
 
 /-! ### Section 2: Compact shifted curve and closed conic hull description of `momentCone A` -/
 
-/-- The convex hull of a compact set in a finite-dimensional real normed space is compact
-(via Carathéodory's theorem). -/
-private lemma isCompact_convexHull_of_isCompact {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {K : Set E} (hK : IsCompact K) :
+/-- The convex hull of a compact set in a finite-dimensional real topological vector space is
+compact (via Carathéodory's theorem). -/
+private lemma isCompact_convexHull_of_isCompact {E : Type*} [AddCommGroup E] [Module ℝ E]
+    [TopologicalSpace E] [ContinuousAdd E] [ContinuousSMul ℝ E] [FiniteDimensional ℝ E]
+    {K : Set E} (hK : IsCompact K) :
     IsCompact (convexHull ℝ K) := by
   classical
   by_cases hKne : K.Nonempty
@@ -2765,11 +2768,12 @@ public theorem image_consecutiveMomentCone (A : Finset ℕ) (hA : A.Nonempty)
 /-- Any boundary point `w` of a closed convex cone `C` along a ray `-u` admits a nonzero
 supporting linear functional `c` nonnegative on `C` and vanishing at `w`. -/
 private lemma exists_supporting_functional_of_ray_boundary {A : Finset ℕ} {C : Set (A → ℝ)}
-    (hC_closed : IsClosed C) (hC_zero : (0 : A → ℝ) ∈ C)
+    (hC_closed : IsClosed C)
     (hC_add : ∀ x ∈ C, ∀ y ∈ C, x + y ∈ C)
     (hC_smul : ∀ r : ℝ, 0 ≤ r → ∀ x ∈ C, r • x ∈ C)
     {w u : A → ℝ} (hw : w ∈ C) (hray : ∀ r : ℝ, 0 < r → w - r • u ∉ C) :
     ∃ c : A → ℝ, c ≠ 0 ∧ (∀ x ∈ C, 0 ≤ ∑ a : A, c a * x a) ∧ ∑ a : A, c a * w a = 0 := by
+  have hC_zero : (0 : A → ℝ) ∈ C := by simpa using hC_smul 0 le_rfl w hw
   have hC_conv : Convex ℝ C := by
     intro x hx y hy a b ha hb _
     exact hC_add _ (hC_smul a ha x hx) _ (hC_smul b hb y hy)
@@ -2894,16 +2898,16 @@ private lemma exists_ray_boundary {A : Finset ℕ} {C : Set (A → ℝ)}
   have hle := le_csSup hS_bdd hmem'
   linarith
 
-/-- For a nonzero polynomial `p` nonnegative on `[0, 1]`, any interior root in `(0, 1)` has
+/-- For a nonzero polynomial `p` nonnegative on `(0, 1)`, any interior root in `(0, 1)` has
 multiplicity at least `2`. -/
 private lemma two_le_rootMultiplicity_of_nonneg_on_Icc {p : Polynomial ℝ} (hp : p ≠ 0)
-    (hnn : ∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ p.eval x) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
+    (hnn : ∀ x ∈ Ioo (0 : ℝ) 1, 0 ≤ p.eval x) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
     (hroot : p.eval t = 0) : 2 ≤ p.rootMultiplicity t := by
   have hmin : IsLocalMin (fun x => p.eval x) t := by
     refine Filter.Eventually.mono (Ioo_mem_nhds ht0 ht1) fun x hx => ?_
     dsimp only
     rw [hroot]
-    exact hnn x ⟨hx.1.le, hx.2.le⟩
+    exact hnn x hx
   have hderiv : p.derivative.eval t = 0 := by
     have h1 : deriv (fun x => p.eval x) t = 0 := hmin.deriv_eq_zero
     have h2 : deriv (fun x => p.eval x) t = p.derivative.eval t :=
@@ -2924,9 +2928,9 @@ private lemma two_le_rootMultiplicity_of_nonneg_on_Icc {p : Polynomial ℝ} (hp 
     rw [hq, hr]; ring
   exact (Polynomial.le_rootMultiplicity_iff hp).mpr hdvd2
 
-/-- Root-index bound for any nonzero polynomial nonnegative on `[0, 1]`. -/
+/-- Root-index bound for any nonzero polynomial nonnegative on `(0, 1)`. -/
 private lemma root_index_le_of_nonneg_on_Icc {p : Polynomial ℝ} (hp : p ≠ 0)
-    (hnn : ∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ p.eval x) {Z : Finset ℝ}
+    (hnn : ∀ x ∈ Ioo (0 : ℝ) 1, 0 ≤ p.eval x) {Z : Finset ℝ}
     (hZ_root : ∀ t ∈ Z, p.eval t = 0) :
     2 * (Z.filter (fun t => 0 < t ∧ t < 1)).card +
       (if (0 : ℝ) ∈ Z then 1 else 0) + (if (1 : ℝ) ∈ Z then 1 else 0) ≤
@@ -4373,7 +4377,7 @@ public theorem stepMoments_eq_momentCone_iff (A : Finset ℕ) (k : ℕ) :
     have hv_eq : v = lam • u + w := by ext a; simp [w]
     -- Get a nonzero supporting functional `c` nonnegative on `momentCone A` and vanishing at `w`:
     obtain ⟨c, hc_ne, hc_nn, hcw⟩ := exists_supporting_functional_of_ray_boundary
-      (isClosed_closure : IsClosed (momentCone A)) (momentPointedCone A).zero_mem
+      (isClosed_closure : IsClosed (momentCone A))
       (fun x hx y hy => (momentPointedCone A).add_mem hx hy)
       (fun r hr x hx => (momentPointedCone A).smul_mem hr hx) hw_mem hray
     let p := shiftedPoly A hA c
@@ -4454,7 +4458,8 @@ public theorem stepMoments_eq_momentCone_iff (A : Finset ℕ) (k : ℕ) :
     obtain ⟨T, α, hT_Icc, hα_nn, hT_zero, hw_T⟩ := hw_rep
     have hT_idx : 2 * (T.filter (fun t => 0 < t ∧ t < 1)).card +
         (if (0 : ℝ) ∈ T then 1 else 0) + (if (1 : ℝ) ∈ T then 1 else 0) ≤ k := by
-      have h1 := root_index_le_of_nonneg_on_Icc hp_ne hp_nn hT_zero
+      have h1 := root_index_le_of_nonneg_on_Icc hp_ne
+        (fun x hx => hp_nn x (Ioo_subset_Icc_self hx)) hT_zero
       have h2 := shiftedPoly_root_index_le A hA hc_ne (insert 0 p.roots.toFinset)
       have hfilt : (insert (0 : ℝ) p.roots.toFinset).filter (0 < ·) =
           p.roots.toFinset.filter (0 < ·) := by
@@ -4474,7 +4479,7 @@ public theorem stepMoments_eq_momentCone_iff (A : Finset ℕ) (k : ℕ) :
 /-! ### Section 8: Sharp breakpoint budget for monotone step densities (Theorem 3) -/
 
 /-- Generic linear independence of a Chebyshev-type curve `γ : ℝ → (A → ℝ)` on any finite subset
-`S ⊆ [0, 1]` of size `≤ A.card`. -/
+`S ⊆ [0, ∞)` of size `≤ A.card`. -/
 private lemma linearIndependent_of_poly_bound {A : Finset ℕ}
     (γ : ℝ → (A → ℝ)) (L : (A → ℝ) →ₗ[ℝ] Polynomial ℝ)
     (hL_eval : ∀ c t, (L c).eval t = ∑ a : A, c a * γ t a)
@@ -4482,18 +4487,18 @@ private lemma linearIndependent_of_poly_bound {A : Finset ℕ}
     (hL_bound : ∀ c : A → ℝ, c ≠ 0 →
       (if (L c).eval 0 = 0 then 1 else 0) +
         ∑ r ∈ (L c).roots.toFinset.filter (0 < ·), (L c).rootMultiplicity r ≤ A.card - 1)
-    {S : Finset ℝ} (hS_sub : (S : Set ℝ) ⊆ Icc 0 1) (hS_card : S.card ≤ A.card) :
+    {S : Finset ℝ} (hS_sub : (S : Set ℝ) ⊆ Ici 0) (hS_card : S.card ≤ A.card) :
     LinearIndependent ℝ (fun s : S => γ s.val) := by
-  -- Pad `S` to `S' ⊇ S` inside `[0, 1]` with `S'.card = A.card`:
-  have hinf : ((Icc (0 : ℝ) 1) \ (S : Set ℝ)).Infinite :=
-    (Set.Icc_infinite zero_lt_one).sdiff S.finite_toSet
+  -- Pad `S` to `S' ⊇ S` inside `[0, ∞)` with `S'.card = A.card`:
+  have hinf : ((Ici (0 : ℝ)) \ (S : Set ℝ)).Infinite :=
+    (Set.Ici_infinite 0).sdiff S.finite_toSet
   obtain ⟨T, hT_sub, hT_card⟩ := hinf.exists_subset_card_eq (A.card - S.card)
   let S' := S ∪ T
   have hST_disj : Disjoint S T := by
     rw [Finset.disjoint_left]
     intro x hxS hxT
     exact (hT_sub hxT).2 hxS
-  have hS'_sub : (S' : Set ℝ) ⊆ Icc 0 1 := by
+  have hS'_sub : (S' : Set ℝ) ⊆ Ici 0 := by
     intro x hx
     rcases Finset.mem_union.mp (Finset.mem_coe.mp hx) with hx | hx
     · exact hS_sub hx
@@ -4533,11 +4538,11 @@ private lemma linearIndependent_of_poly_bound {A : Finset ℕ}
           by_cases hr0 : r = 0
           · rw [hr0]; exact Finset.mem_insert_self _ _
           · exact Finset.mem_insert_of_mem (Finset.mem_filter.mpr
-              ⟨hr, lt_of_le_of_ne (hS'_sub hr).1 (Ne.symm hr0)⟩)
+              ⟨hr, lt_of_le_of_ne (hS'_sub hr) (Ne.symm hr0)⟩)
         exact (Finset.card_le_card hsub).trans (Finset.card_insert_le _ _)
       · rw [ite_eq_right h0, add_zero]
         have hsub : S' ⊆ S'pos := fun r hr => Finset.mem_filter.mpr
-          ⟨hr, lt_of_le_of_ne (hS'_sub hr).1 (fun h => h0 (h ▸ hr))⟩
+          ⟨hr, lt_of_le_of_ne (hS'_sub hr) (fun h => h0 (h ▸ hr))⟩
         exact Finset.card_le_card hsub
     have h0_le : (if (0 : ℝ) ∈ S' then 1 else 0) ≤ if (L c).eval 0 = 0 then 1 else 0 := by
       by_cases h0 : (0 : ℝ) ∈ S'
@@ -4730,7 +4735,7 @@ private lemma increasingPoly_properties (A : Finset ℕ) (hA : A.Nonempty) :
           (f := fun r => (Polynomial.C (1 : ℝ) - Polynomial.X).rootMultiplicity r)
           (fun _ _ => Nat.zero_le _) h1_in_R
       omega
-    have hdescartes := sum_rootMultiplicity_pos_le (Q c) hQne R hR_pos
+    have hdescartes := sum_rootMultiplicity_pos_le (Q c) R hR_pos
     -- Bound `(Q c).support.card`:
     by_cases h0 : (L c).eval 0 = 0
     · rw [ite_eq_left h0]
@@ -5327,7 +5332,8 @@ public theorem monotoneStepMoments_eq_monotoneMoments_iff
       have hempty : Finset.univ.filter (fun j : Fin k => z j = s₀) = ∅ := by
         ext j; simp [hs₀_miss j]
       rw [hempty, Finset.sum_empty]
-    have hli := linearIndependent_of_poly_bound γ L hL_eval hL_inj hL_bound hS_sub (by omega)
+    have hli := linearIndependent_of_poly_bound γ L hL_eval hL_inj hL_bound
+      (hS_sub.trans Icc_subset_Ici_self) (by omega)
     have hdiff0 : ∑ s : S, (1 - w s.val) • γ s.val = 0 := by
       simp_rw [sub_smul, one_smul, Finset.sum_sub_distrib]
       rw [Finset.sum_coe_sort S (fun s => γ s), Finset.sum_coe_sort S (fun s => w s • γ s)]
@@ -5354,7 +5360,7 @@ public theorem monotoneStepMoments_eq_monotoneMoments_iff
     let w := v - lam • u
     have hv_eq : v = lam • u + w := by ext a; simp [w]
     obtain ⟨c, hc_ne, hc_nn, hcw⟩ := exists_supporting_functional_of_ray_boundary
-      hM_closed hM_zero hM_add hM_smul hw_mem hray
+      hM_closed hM_add hM_smul hw_mem hray
     let p := L c
     have hp_ne : p ≠ 0 := hL_inj c hc_ne
     have hp_nn : ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ p.eval t := fun t ht => by
@@ -5428,7 +5434,8 @@ public theorem monotoneStepMoments_eq_monotoneMoments_iff
     obtain ⟨T, α, hT_Icc, hα_nn, hT_zero, hw_T⟩ := hw_rep
     have hT_idx : 2 * (T.filter (fun t => 0 < t ∧ t < 1)).card +
         (if (0 : ℝ) ∈ T then 1 else 0) + (if (1 : ℝ) ∈ T then 1 else 0) ≤ A.card - 1 :=
-      (root_index_le_of_nonneg_on_Icc hp_ne hp_nn hT_zero).trans (hL_bound c hc_ne)
+      (root_index_le_of_nonneg_on_Icc hp_ne
+        (fun x hx => hp_nn x (Ioo_subset_Icc_self hx)) hT_zero).trans (hL_bound c hc_ne)
     -- Absorb `{t₀}` into `lam' • γ t₀`, leaving `T' = T.erase t₀` with `T'.card ≤ A.card / 2 ≤ k`:
     let T' := T.erase t₀
     let lam' := lam + if t₀ ∈ T then α t₀ else 0
