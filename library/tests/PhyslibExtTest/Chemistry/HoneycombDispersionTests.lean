@@ -217,20 +217,31 @@ example :
     rw [hq] at hmem
     norm_num at hmem
 
--- 3. Asymmetric point k = k₁₀ / 4 inside the first Brillouin zone with strictly complex
--- structure factor q = 2 + i (so conj q = 2 - i ≠ q) and hopping t = 1: the eigenvector
--- ![conj q, ‖q‖] satisfies C α = ‖q‖ α, whereas swapping q and conj q fails.
+-- 3. Asymmetric point k = k₁₀ / 4 strictly inside the first Brillouin zone with nonreal
+-- structure factor q = 2 + i (so conj q = 2 - i ≠ q) and hopping t = 1: apply
+-- `honeycomb_nearestNeighbourDispersion` directly to confirm that α = ![conj q, ‖q‖] solves
+-- the cell Bloch equations while the conjugate-swapped amplitude α' = ![q, ‖q‖] does not.
 example :
     let k := vec2 (Real.pi / 6) (Real.pi / (2 * √3))
     let q := 1 + exp (I * ⟪k, v₁₀⟫_ℝ) + exp (I * ⟪k, v₂₀⟫_ℝ)
-    let C : Matrix (Fin 2) (Fin 2) ℂ := ((1 : ℝ) : ℂ) • !![0, conj q; q, 0]
+    let E : ℝ := ‖q‖
+    let ψ (α : Fin 2 → ℂ) (s : Fin 2) (n m : ℤ) (T : ℝ) :=
+      α s * exp (-I * E * T) * exp (I * ⟪k, n • v₁₀ + m • v₂₀⟫_ℝ)
+    let solves (α : Fin 2 → ℂ) : Prop := ∀ (n m : ℤ) (T : ℝ),
+      HasDerivAt (ψ α 0 n m)
+        (-I * ((1 : ℝ) : ℂ) *
+          (ψ α 1 n m T + ψ α 1 (n - 1) m T + ψ α 1 n (m - 1) T)) T ∧
+      HasDerivAt (ψ α 1 n m)
+        (-I * ((1 : ℝ) : ℂ) *
+          (ψ α 0 n m T + ψ α 0 (n + 1) m T + ψ α 0 n (m + 1) T)) T
     q = 2 + I ∧
       conj q ≠ q ∧
-      C.toLin' ![conj q, (‖q‖ : ℂ)] = (‖q‖ : ℂ) • ![conj q, (‖q‖ : ℂ)] ∧
-      C.toLin' ![q, (‖q‖ : ℂ)] ≠ (‖q‖ : ℂ) • ![q, (‖q‖ : ℂ)] := by
+      solves ![conj q, (E : ℂ)] ∧
+      ¬ solves ![q, (E : ℂ)] := by
   dsimp only
   set k := vec2 (Real.pi / 6) (Real.pi / (2 * √3))
   have hsq3 : √3 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+  have hsq3_sq : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hip1 : ⟪k, v₁₀⟫_ℝ = Real.pi / 2 := by
     rw [show k = vec2 (Real.pi / 6) (Real.pi / (2 * √3)) from rfl, v₁₀, vec2_inner]
     field_simp
@@ -246,6 +257,52 @@ example :
     rw [mul_comm I ((Real.pi / 2 : ℝ) : ℂ), Complex.exp_mul_I]
     simp [Complex.cos_pi_div_two, Complex.sin_pi_div_two]
     ring
+  have hbz : ∀ G ∈ triangularLattice k₁₀ k₂₀, G ≠ 0 → dist k 0 < dist k G := by
+    intro G hG hG0
+    obtain ⟨n, m, rfl⟩ := lattice_mem_coords hG
+    have hnm : n ≠ 0 ∨ m ≠ 0 := by
+      by_contra h
+      push Not at h
+      apply hG0
+      ext i
+      fin_cases i <;> simp [vec2, h.1, h.2]
+    have h0 : (0 : EuclideanSpace ℝ (Fin 2)) = vec2 0 0 := by ext i; fin_cases i <;> simp [vec2]
+    apply dist_lt_of_sq_lt
+    rw [h0, show k = vec2 (Real.pi / 6) (Real.pi / (2 * √3)) from rfl,
+      vec2_dist_sq, vec2_dist_sq]
+    have hpi : 0 < (2 * Real.pi / 3) ^ 2 := by positivity
+    have hdiff :
+        (Real.pi / 6 - (n + m : ℝ) * (2 * Real.pi / 3)) ^ 2 +
+          (Real.pi / (2 * √3) - (n - m : ℝ) * (2 * Real.pi / √3)) ^ 2 -
+          ((Real.pi / 6 - 0) ^ 2 + (Real.pi / (2 * √3) - 0) ^ 2) =
+        (2 * Real.pi / 3) ^ 2 * (4 * ((n : ℝ) ^ 2 - n * m + m ^ 2) - (2 * n - m)) := by
+      field_simp
+      rw [hsq3_sq]
+      ring
+    suffices hpos : (0 : ℝ) < 4 * ((n : ℝ) ^ 2 - n * m + m ^ 2) - (2 * n - m) by
+      linarith [mul_pos hpi hpos]
+    have hposZ : (0 : ℤ) < 4 * (n ^ 2 - n * m + m ^ 2) - (2 * n - m) := by
+      have hid : 4 * (n ^ 2 - n * m + m ^ 2) - (2 * n - m) =
+          2 * (n - m) ^ 2 + 2 * (n * (n - 1)) + m * (2 * m + 1) := by ring
+      rw [hid]
+      have hn1 : 0 ≤ n * (n - 1) := by
+        by_cases h : n ≤ 0 <;> nlinarith
+      have hm1 : 0 ≤ m * (2 * m + 1) := by
+        by_cases h : m ≤ -1 <;> nlinarith
+      by_cases heq : n = m
+      · subst heq
+        have hn0 : n ≠ 0 := by rcases hnm with h | h <;> exact h
+        have hpos_val : 0 < 2 * (n * (n - 1)) + n * (2 * n + 1) := by
+          have : 2 * (n * (n - 1)) + n * (2 * n + 1) = n * (4 * n - 1) := by ring
+          rw [this]
+          by_cases h : n ≤ -1
+          · nlinarith
+          · have h1 : 1 ≤ n := by omega
+            nlinarith
+        linarith [sq_nonneg (n - n)]
+      · have hsq : 0 < (n - m) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr heq)
+        linarith
+    exact_mod_cast hposZ
   have hconj_ne : conj (2 + I) ≠ 2 + I := by
     intro h
     have him := congrArg Complex.im h
@@ -262,22 +319,42 @@ example :
     have h1 : conj (2 + I) * (2 + I) = ((‖(2 + I : ℂ)‖ ^ 2 : ℝ) : ℂ) := by
       simpa [Complex.normSq_eq_norm_sq] using Complex.conj_mul' (2 + I : ℂ)
     rw [← Complex.ofReal_pow, ← h1, hconj_val]
+  have hnorm_ne : (‖(2 + I : ℂ)‖ : ℂ) ≠ 0 := by
+    intro hz
+    have := hnorm_sq
+    simp [hz] at this
+  have hdisp := honeycomb_nearestNeighbourDispersion (a := 1) (by norm_num)
+    v₁₀ v₂₀ k₁₀ k₂₀ k honeycomb_lattice_unit honeycomb_dual_unit hbz 1 (by norm_num)
+    ‖1 + exp (I * (⟪k, v₁₀⟫_ℝ : ℂ)) + exp (I * (⟪k, v₂₀⟫_ℝ : ℂ))‖
+  have hα_ne : ![conj (2 + I), (‖(2 + I : ℂ)‖ : ℂ)] ≠ 0 := fun h => by
+    have := congrFun h 1
+    exact hnorm_ne this
+  have hα'_ne : ![(2 + I : ℂ), (‖(2 + I : ℂ)‖ : ℂ)] ≠ 0 := fun h => by
+    have := congrFun h 1
+    exact hnorm_ne this
   refine ⟨hq, ?_, ?_, ?_⟩
   · simpa [hq] using hconj_ne
-  · ext i
-    fin_cases i
-    · simp [hq, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, mul_comm]
-    · simp [hq, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, map_ofNat]
-      calc (2 + I) * (2 + -I) = 5 := by ring_nf; simp [Complex.I_sq]; norm_num
-        _ = (‖(2 + I : ℂ)‖ : ℂ) * (‖(2 + I : ℂ)‖ : ℂ) := by rw [← sq, hnorm_sq]
-  · intro h
-    have h0 := congrFun h 0
+  · have heig : Module.End.HasEigenvector
+        ((((1 : ℝ) : ℂ) • !![0, conj (2 + I); (2 + I), 0]).toLin')
+        (‖(2 + I : ℂ)‖ : ℂ) ![conj (2 + I), (‖(2 + I : ℂ)‖ : ℂ)] := by
+      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff]
+      refine ⟨?_, hα_ne⟩
+      ext i
+      fin_cases i
+      · simp [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, mul_comm]
+      · simp [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, map_ofNat]
+        calc (2 + I) * (2 + -I) = 5 := by ring_nf; simp [Complex.I_sq]; norm_num
+          _ = (‖(2 + I : ℂ)‖ : ℂ) * (‖(2 + I : ℂ)‖ : ℂ) := by rw [← sq, hnorm_sq]
+    have hsol := (hdisp.1 ![conj (2 + I), (‖(2 + I : ℂ)‖ : ℂ)] hα_ne).mpr
+      (by rw [hq]; exact heig)
+    simpa [hq] using hsol
+  · intro hsol
+    have heig := (hdisp.1 ![(2 + I : ℂ), (‖(2 + I : ℂ)‖ : ℂ)] hα'_ne).mp
+      (by simpa only [hq] using hsol)
+    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at heig
+    have h0 := congrFun heig.1 0
     simp only [hq, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
       one_smul, Complex.ofReal_one, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Pi.smul_apply, smul_eq_mul, zero_mul, zero_add] at h0
-    have hnorm_ne : (‖(2 + I : ℂ)‖ : ℂ) ≠ 0 := by
-      intro hz
-      have := hnorm_sq
-      simp [hz] at this
     rw [mul_comm (‖(2 + I : ℂ)‖ : ℂ) (2 + I)] at h0
     exact hconj_ne (mul_right_cancel₀ hnorm_ne h0)

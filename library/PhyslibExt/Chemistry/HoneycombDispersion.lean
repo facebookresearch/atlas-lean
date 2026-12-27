@@ -25,16 +25,16 @@ import Mathlib.Tactic.Ring
 ## 1. Overview
 
 For the nearest-neighbour tight-binding model on the planar honeycomb lattice, a Bloch ansatz
-on Bravais lattice cells solves the time-dependent Schrödinger equations if and only if its
-two-component cell amplitude is an eigenvector of the $2 \times 2$ Bloch Hamiltonian
-$C(k) = t \begin{pmatrix} 0 & \overline{q} \\ q & 0 \end{pmatrix}$, where
+on Bravais lattice cells with nonzero amplitude solves the time-dependent Schrödinger equations
+if and only if its two-component cell amplitude is an eigenvector of the $2 \times 2$ Bloch
+Hamiltonian $C(k) = t \begin{pmatrix} 0 & \overline{q} \\ q & 0 \end{pmatrix}$, where
 $q = 1 + e^{i k \cdot v_1} + e^{i k \cdot v_2}$.
 
 ## 2. Main results
 
-- `WantedExt.Physics.honeycomb_nearestNeighbourDispersion`: equivalence between solving the
-  nearest-neighbour cell equations and the eigenvector problem for `C(k)`, together with the
-  dispersion relation `E ∈ {-|t| ‖q‖, |t| ‖q‖}`.
+- `WantedExt.Physics.honeycomb_nearestNeighbourDispersion`: equivalence (for nonzero cell
+  amplitude) between solving the nearest-neighbour cell equations and the eigenvector problem
+  for `C(k)`, together with the dispersion relation `E ∈ {-|t| ‖q‖, |t| ‖q‖}`.
 
 The Bloch ansatz is a wave on cells, not an element of the infinite lattice's `ℓ²` space.
 The two components of a cell carry the same spatial phase, with no shift for the B site.
@@ -42,7 +42,8 @@ The two components of a cell carry the same spatial phase, with no shift for the
 ## 3. References
 
 - [C. L. Fefferman, J. P. Lee-Thorp and M. I. Weinstein, *Honeycomb Schrödinger operators
-  in the strong binding regime*][fefferman2018honeycomb]
+  in the strong binding regime* (arXiv:1610.04930v2, §1.2, Eqs. (1.1)–(1.4))
+  (not read; unverified)][fefferman2018honeycomb]
 -/
 
 @[expose] public section
