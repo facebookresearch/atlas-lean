@@ -15,9 +15,7 @@ public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs
 /-!
 # MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopThreeJobsWanted` use, moved here from
-that module so that their proofs can import them from `CSLibExt`.
+These definitions are shared by the NP-membership proof and the reduction from SAT.
 
 INSTANCE: machines `M_1, …, M_m` (`m` part of the input); exactly three jobs, job `j` consisting of
 tasks `O_j1, …, O_jn_j`, where task `O_jk` has a processing time `p_jk ∈ ℕ` and a nonempty set

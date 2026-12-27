@@ -337,7 +337,7 @@ theorem mcdiarmid_product {n : ℕ} {α : Fin n → Type*} [∀ i, Fintype (α i
     [∀ i, Nonempty (α i)]
     (p : ∀ i, α i → ℝ) (hp_nonneg : ∀ i a, 0 ≤ p i a)
     (hp_sum : ∀ i, ∑ a, p i a = 1)
-    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ) (hc_nonneg : ∀ i, 0 ≤ c i)
+    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ)
     (hc_pos : 0 < ∑ i, c i ^ 2) (t : ℝ) (ht : 0 < t)
     (hbd : ∀ (i : Fin n) (x y : ∀ i, α i),
       (∀ j, j ≠ i → x j = y j) → |f x - f y| ≤ c i) :
@@ -424,14 +424,14 @@ theorem mcdiarmid_product_general {n : ℕ} {α : Fin n → Type*} [∀ i, Finty
       h0.symm t ht hbd
     rw [hz]
     exact (Real.exp_pos _).le
-  · exact mcdiarmid_product p hp_nonneg hp_sum f c hc_nonneg hpos t ht hbd
+  · exact mcdiarmid_product p hp_nonneg hp_sum f c hpos t ht hbd
 
 /-- Two-sided McDiarmid on a finite product space. -/
 theorem mcdiarmid_product_two_sided {n : ℕ} {α : Fin n → Type*} [∀ i, Fintype (α i)]
     [∀ i, Nonempty (α i)]
     (p : ∀ i, α i → ℝ) (hp_nonneg : ∀ i a, 0 ≤ p i a)
     (hp_sum : ∀ i, ∑ a, p i a = 1)
-    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ) (hc_nonneg : ∀ i, 0 ≤ c i)
+    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ)
     (hc_pos : 0 < ∑ i, c i ^ 2) (t : ℝ) (ht : 0 < t)
     (hbd : ∀ (i : Fin n) (x y : ∀ i, α i),
       (∀ j, j ≠ i → x j = y j) → |f x - f y| ≤ c i) :
@@ -441,7 +441,7 @@ theorem mcdiarmid_product_two_sided {n : ℕ} {α : Fin n → Type*} [∀ i, Fin
   classical
   set μ : ℝ := ∑ y, (∏ i, p i (y i)) * f y with hμ_def
   set V : ℝ := ∑ i, c i ^ 2 with hV_def
-  have h1 := mcdiarmid_product p hp_nonneg hp_sum f c hc_nonneg hc_pos t ht hbd
+  have h1 := mcdiarmid_product p hp_nonneg hp_sum f c hc_pos t ht hbd
   simp only [← hμ_def, ← hV_def] at h1
   have hbd_neg : ∀ (i : Fin n) (x y : ∀ i, α i),
       (∀ j, j ≠ i → x j = y j) → |(-f) x - (-f) y| ≤ c i := by
@@ -450,7 +450,7 @@ theorem mcdiarmid_product_two_sided {n : ℕ} {α : Fin n → Type*} [∀ i, Fin
     have heq : (-f) x - (-f) y = -(f x - f y) := by simp [Pi.neg_apply]; ring
     rw [heq, abs_neg]
     exact h
-  have h2 := mcdiarmid_product p hp_nonneg hp_sum (-f) c hc_nonneg hc_pos t ht hbd_neg
+  have h2 := mcdiarmid_product p hp_nonneg hp_sum (-f) c hc_pos t ht hbd_neg
   have hμneg : (∑ y, (∏ i, p i (y i)) * (-f) y) = -μ := by
     have hneg : (∑ y, (∏ i, p i (y i)) * (-f) y)
         = -∑ y, (∏ i, p i (y i)) * f y := by
@@ -539,4 +539,4 @@ theorem mcdiarmid_product_two_sided_general {n : ℕ} {α : Fin n → Type*}
         fun x _ _ => hw_nonneg x).trans htotal.le
     rw [h0.symm, div_zero, Real.exp_zero, mul_one]
     linarith [hle]
-  · exact mcdiarmid_product_two_sided p hp_nonneg hp_sum f c hc_nonneg hpos t ht hbd
+  · exact mcdiarmid_product_two_sided p hp_nonneg hp_sum f c hpos t ht hbd

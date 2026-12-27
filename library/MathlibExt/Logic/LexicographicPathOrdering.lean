@@ -15,7 +15,10 @@ public import Mathlib.Order.PiLex
 
 This module defines the lexicographic path ordering (LPO) on first-order terms induced by a
 precedence on the function symbols, as the least relation closed under its defining clauses, and
-supplies `lexicographicPathOrdering`.
+supplies `lexicographicPathOrdering`. It also proves the variable condition: if
+$s \succ_{\mathrm{lpo}} t$, then every variable of $t$ occurs in $s$
+(`lexicographicPathOrdering_varFinset_subset`). The proof uses only the defining clauses, by
+induction on $s$ and then on $t$.
 
 Source: U. Waldmann, *Automated Reasoning*, winter semester 2019/20,
 https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf, §4.5, p. 119 (the defining
@@ -99,5 +102,57 @@ public def lexicographicPathOrdering (L : Language.{u, v}) (α : Type u')
   have back : ∀ a b, F lpo a b → lpo a b := fun a b hab R hR =>
     hR a b (mono (fun _ _ h => h R hR) a b hab)
   exact ⟨lpo, fun s t => ⟨fun h => h (F lpo) (fun a b hab => mono back a b hab), back s t⟩⟩
+
+/-- **Variable condition for the lexicographic path ordering.** Let $\succ_{\mathrm{lpo}}$ be the
+lexicographic path ordering on the terms over a finite signature with countably infinite variables,
+induced by a precedence $\succ$, a strict partial order on the function symbols. For all terms $s$
+and $t$, if $s \succ_{\mathrm{lpo}} t$, then every variable of $t$ occurs in $s$:
+$\mathrm{var}(s) \supseteq \mathrm{var}(t)$, where $\mathrm{var}(u)$ is the set of variables of a
+term $u$.
+
+Source: U. Waldmann, *Automated Reasoning*, winter semester 2019/20,
+https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf, §4.5, Lemma 4.28, p. 119 (not read;
+unverified). -/
+theorem lexicographicPathOrdering_varFinset_subset {L : Language.{u, v}} {α : Type u'}
+    [DecidableEq α] [Countable α] [Infinite α] [Finite (Σ n, L.Functions n)]
+    [Finite (Σ n, L.Relations n)] [PartialOrder (Σ n, L.Functions n)] {s t : L.Term α}
+    (h : (lexicographicPathOrdering L α).lpo s t) : t.varFinset ⊆ s.varFinset := by
+  induction s generalizing t with
+  | var x =>
+    -- No term is below a variable.
+    rcases ((lexicographicPathOrdering L α).spec _ _).1 h with
+      ⟨y, rfl, hy, hne⟩ | ⟨m, n, f, sargs, g, targs, hs, -, -⟩
+    · simp only [Term.varFinset, Finset.mem_singleton] at hy
+      exact absurd (hy ▸ rfl) hne
+    · cases hs
+  | func f sargs ihs =>
+    induction t with
+    | var y =>
+      rcases ((lexicographicPathOrdering L α).spec _ _).1 h with
+        ⟨z, hz, hzs, -⟩ | ⟨m, n, f', sargs', g, targs, -, ht, -⟩
+      · cases hz
+        simpa using hzs
+      · cases ht
+    | func g targs iht =>
+      rcases ((lexicographicPathOrdering L α).spec _ _).1 h with
+        ⟨z, hz, -, -⟩ | ⟨m, n, f', sargs', g', targs', hs, ht, hcl⟩
+      · cases hz
+      cases hs
+      cases ht
+      -- Every variable of a term occurs in each application that has the term as an argument.
+      have hsub : ∀ i, (sargs i).varFinset ⊆ (Term.func f sargs).varFinset := fun i x hx => by
+        simp only [Term.varFinset, Finset.mem_biUnion, Finset.mem_univ, true_and]
+        exact ⟨i, hx⟩
+      -- When `s` is above every argument of `t`, the variables of `t` occur in `s`.
+      have hargs : (∀ j, (lexicographicPathOrdering L α).lpo (Term.func f sargs) (targs j)) →
+          (Term.func g targs).varFinset ⊆ (Term.func f sargs).varFinset := fun hall x hx => by
+        simp only [Term.varFinset, Finset.mem_biUnion, Finset.mem_univ, true_and] at hx
+        obtain ⟨j, hj⟩ := hx
+        exact iht j (hall j) hj
+      rcases hcl with ⟨i, hi | hi⟩ | ⟨-, hall⟩ | ⟨-, -, hall, -⟩
+      · exact hi ▸ hsub i
+      · exact (ihs i hi).trans (hsub i)
+      · exact hargs hall
+      · exact hargs hall
 
 end MathlibExt.Logic.LexicographicPathOrderingWanted

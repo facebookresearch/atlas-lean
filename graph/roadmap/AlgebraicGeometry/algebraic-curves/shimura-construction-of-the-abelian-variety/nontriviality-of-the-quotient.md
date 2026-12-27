@@ -44,5 +44,4 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
-  Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, pp. 526–527, proof of Theorem 1 (from "To prove $J \neq C$" to "Thus $J \neq C$, so that
-  $\dim(A) > 0$, and $\theta$ is injective", with the displayed condition $(*)$ and the integer $q$).
+  Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, pp. 526–527, proof of Theorem 1 (from "To prove $J \neq C$" on, with the displayed condition $(*)$ and the integer $q$).

@@ -63,7 +63,7 @@ variable {d : ℕ}
 /-! ## A. Results -/
 
 lemma tfx_htrif_of_mergeFree
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ)
     (hmf : ∀ (n : ℕ) (ω : ConfigSpace (Sym2 (Site d))),
       ω ∈ threeMeetBox d n → bka_MergeFree ω) :

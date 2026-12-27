@@ -139,7 +139,7 @@ private theorem card_le_of_blocked_of_mem {α : Type*} [DecidableEq α]
 
 /-- **Intersections of k matroids are k-systems, and the blocked-set characterization of
 p-systems.** Let `E` be a finite ground set and `M : Fin k → Matroid α` a family of `k ≥ 1`
-matroids, all with ground set `↑E`. Then the family of sets contained in `E` and independent
+matroids on `α`. Then the family of sets contained in `E` and independent
 in every `M i` is a `k`-system on `E` in the sense of `Finset.IsPSystem`: it contains `∅`, is
 closed under subsets, and any two members maximal within one `Y ⊆ E` have sizes within a
 factor of `k`. The case `k = 1` says every matroid is a `1`-system.
@@ -153,16 +153,18 @@ Sources: T. A. Jenkyns, *The Efficacy of the “Greedy” Algorithm*, Proceeding
 Southeastern Conference on Combinatorics, Graph Theory and Computing (1976), pp. 341–350;
 Gruia Călinescu, Chandra Chekuri, Martin Pál, and Jan Vondrák, *Maximizing a Monotone
 Submodular Function Subject to a Matroid Constraint*, SIAM Journal on Computing 40(6)
-(2011), Appendix B, p. 1762. -/
+(2011), Appendix B, p. 1762.
+Călinescu et al., Appendix B, p. 1762 (citing Jenkyns 1976 as [25]), assume every matroid has
+ground set `E`; the version restricting arbitrary matroids on `α` to subsets of `E` is derived
+here. -/
 public theorem isPSystem_matroidIntersection
     {α : Type*} [DecidableEq α] (E : Finset α) (k : ℕ) (hk : 1 ≤ k)
-    (M : Fin k → Matroid α) (hE : ∀ i, (M i).E = ↑E) :
+    (M : Fin k → Matroid α) :
     E.IsPSystem {I | I ⊆ E ∧ ∀ i, (M i).Indep (I : Set α)} k ∧
     ∀ (𝓘 : Set (Finset α)) (p : ℕ), ∅ ∈ 𝓘 → IsLowerSet 𝓘 → 𝓘 ⊆ Set.Iic E →
       1 ≤ p → (E.IsPSystem 𝓘 p ↔ ∀ (Y : Finset α), Y ⊆ E → ∀ A I : Finset α,
         (A ∈ 𝓘 ∧ A ⊆ Y ∧ ∀ e ∈ Y \ A, insert e A ∉ 𝓘) → (I ∈ 𝓘 ∧ I ⊆ Y) →
         I.card ≤ p * A.card) := by
-  have _ := hE
   have hmem_empty : (∅ : Finset α) ∈ {I | I ⊆ E ∧ ∀ i, (M i).Indep (I : Set α)} := by
     refine ⟨Finset.empty_subset E, fun i => ?_⟩
     simp

@@ -90,7 +90,7 @@ lemma bxt_E_nonneg (d n : ℕ) : 0 ≤ bxt_E d n := by
 /-! ## B. Doubling bounds -/
 
 lemma bxt_perVolume_doubling_step
-    {a A e E K c i : ℝ} (he : 0 < e) (hE : 0 < E) (_hc : 0 ≤ c) (_hi : 0 ≤ i)
+    {a A e E K c i : ℝ} (he : 0 < e) (hE : 0 < E)
     (hA : A ≤ K * a + i * c) (hedge : |K * e - E| ≤ i) :
     - (a / e) - (|a| / e + c) * (i / E) ≤ - (A / E) := by
   have hmain : A / E - a / e ≤ (|a| / e + c) * (i / E) := by
@@ -154,7 +154,7 @@ lemma bxt_perVolumeData_of_doubling (t : ℝ)
       (A := bxt_ambientNegLogZ d t (2 ^ (j + 1))) (e := bxt_E d (2 ^ j)) (E := bxt_E d (2 ^ (j +
         1)))
       (K := (2 : ℝ) ^ d) (c := c) (i := I j)
-      (hEpos j) (hEpos (j + 1)) hc0 (hInn j) (hudbl j) (hEdge j)
+      (hEpos j) (hEpos (j + 1)) (hudbl j) (hEdge j)
     have hdefle : (|bxt_ambientNegLogZ d t (2 ^ j)| / bxt_E d (2 ^ j) + c) * (I j / bxt_E d (2 ^ (j
       + 1)))
         ≤ δ j := by

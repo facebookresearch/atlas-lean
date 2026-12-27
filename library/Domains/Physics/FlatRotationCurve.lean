@@ -31,15 +31,15 @@ On `(0, R)` the following are equivalent: the speed is everywhere `v₀`, the en
 The mass reconstruction `M(r) = v_c(r)² r / G` uses spherical symmetry, not flatness.
 For `R = ∞` the inverse-square law takes the singular isothermal form `σ² / (2π G r²)`
 almost everywhere, with dispersion parameter `σ = v₀ / √2`, and `M(r)` tends to infinity.
-The assumption `_hR` restricts to nonempty radial ranges; the equivalences also hold on an
-empty range.
+No positivity assumption on `R` is required; the equivalences also hold when the radial range
+is empty.
 
 Source: [J. Bovy, *Dynamics and Astrophysics of Galaxies* (Princeton University Press, 2026,
 §2.4.5 and §5.6.2)][bovy2026galaxies] for the power-law mass and speed and the isothermal
 dispersion convention, respectively. The interval equivalences with an almost-everywhere
 density, the reconstruction and the mass limit are derived here. -/
 public theorem flatRotationCurve {G v₀ : ℝ} (hG : 0 < G) (hv : 0 < v₀)
-    (R : WithTop ℝ) (_hR : 0 < R) (ρ : ℝ → ℝ)
+    (R : WithTop ℝ) (ρ : ℝ → ℝ)
     (hρmeas : Measurable (fun s : Ici (0 : ℝ) => ρ s))
     (hρnonneg : ∀ s ∈ Ici (0 : ℝ), 0 ≤ ρ s)
     (hρbounded : ∀ a b : ℝ, 0 < a → a ≤ b → BddAbove (ρ '' Icc a b))

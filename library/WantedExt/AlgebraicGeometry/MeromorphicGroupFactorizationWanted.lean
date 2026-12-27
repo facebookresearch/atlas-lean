@@ -12,24 +12,21 @@ public import MathlibExt.AlgebraicGeometry.FramedMeromorphicGroupModels
 public import MathlibExt.AlgebraicGeometry.ReductiveGroupSchemeModels
 public import MathlibExt.AlgebraicGeometry.MeromorphicGroupFactorizationMeromorphicGroupFactorizationUnique
 public import MathlibExt.AlgebraicGeometry.MeromorphicGroupFactorizationPuncturedParameterUnit
+public import MathlibExt.AlgebraicGeometry.MeromorphicGroupFactorizationRestrictionInjective
 
 /-!
-# Actual finite-pole G-factorization and coefficient restriction requests
+# Finite-pole factorization of a meromorphic modification
 
-The input is the original meromorphic torsor comparison on actual
-Cartier charts. The reductive hypothesis includes native affine,
-finite-presentation, smooth and geometrically connected group geometry.
-The output point is over A[1/t] and its restriction must be the original
-framed punctured comparison. Completion is already a computed map on
-that finite-pole ring and its image subring.
+Given a reductive group scheme, torsor descent and pullback data, and integral frames on a pole
+chart with injective finite-pole restriction, the remaining construction asks for a group point
+over the finite-pole ring that restricts to the framed comparison of a meromorphic modification.
 
-These requests do not assign completed coefficients to arbitrary
-analytic punctured functions. Unframed torsor algebraization, all
-refinement maps and the normalized B_dR-position interface remain
-further required operations, as do the equal-characteristic families.
+## References
 
-Source: Fargues--Scholze, arXiv:2102.13459v4, Section III.3 and VI.1;
-Beauville--Laszlo, *Un lemme de descente*.
+* [L. Fargues and P. Scholze, *Geometrization of the local Langlands correspondence*
+  (§§III.3 and VI.1)][farguesScholzeGeometrizationV4] (not read; unverified).
+* [A. Beauville and Y. Laszlo, *Un lemme de descente*
+  (pp. 335–340)][beauvilleLaszlo1995Descente] (not read; unverified).
 -/
 
 set_option autoImplicit false
@@ -43,18 +40,6 @@ open MathlibExt.AlgebraicGeometry
 open AnalyticGroupTorsorSites AnalyticBundlePrestackModels AnalyticBundleModifications
 open AnalyticMeromorphicCoordinates MeromorphicCoefficientCompletion
 open FramedMeromorphicGroupModels
-
-/-- Let $p$ be a prime, $E$ a field, $d : D → X$ a morphism of analytic adic spaces over $E$ and
-$U$ a puncture of $d$, and assume that $d$ has a Cartier atlas (`CartierAtlas`). Let $Q$ be a pole
-chart of $d$ (`PoleChart`) whose parameter $t$ restricts to a unit on the punctured chart of $Q$.
-Then the restriction map from the finite-pole coefficient ring $\mathcal{O}(Q)[1/t]$ to the
-global sections of the punctured chart is injective. -/
-public theorem_wanted meromorphic_restriction_injective
-    (p : ℕ) [Fact p.Prime] (E : Type) [Field E]
-    {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
-    (A : CartierAtlas p E d U) (Q : PoleChart p E d U)
-    (h : IsUnit (sectionMap p E Q.puncture.map Q.parameter)) :
-    Function.Injective (puncturedMap p E d U Q h)
 
 /-- Factorization of meromorphic modifications through finite-pole coefficients: let $p$ be a
 prime, $E$ a field and $G$ a reductive group scheme over $E$, with given torsor descent data $H$

@@ -38,7 +38,7 @@
 - [Service environment declaring the two triggers](services.md)
 - [Endpoint distinct from both service triggers](endpoint-fresh.md)
 - [The sender trigger declares the sender signature](sender-declared.md)
-- [The receiver trigger declares the receiver signature](receiver-declared.md)
+- [Lookup of a newly inserted key in a finite dependent map](receiver-declared.md)
 - [Lifting preserves trigger freshness of an endpoint](lift.md)
 - [A fresh endpoint singleton is separated from the triggers](endpoint-separated.md)
 - [Erasing a singleton's only key leaves the empty map](erase-singleton.md)

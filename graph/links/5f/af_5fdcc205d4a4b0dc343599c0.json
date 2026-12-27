@@ -1,1 +1,0 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/learner-specification.md"}], "id": "af_5fdcc205d4a4b0dc343599c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SeededFiniteStateNoiselessGaussianLearner.LearnerSpecification"}}]}

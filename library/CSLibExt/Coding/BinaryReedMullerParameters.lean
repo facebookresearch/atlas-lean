@@ -105,6 +105,34 @@ private lemma code_eq_table (m r : ℕ) : code B (Fin m) r = LinearMap.range (ta
   rintro w ⟨c, rfl⟩
   exact mem_code_iff.mpr ⟨poly c, (poly_spec c).1, (poly_spec c).2.2⟩
 
+/-- On the binary face with free coordinates `S` and fixed ones `U` disjoint from `S`,
+a squarefree monomial with support `T` of size at most `S.card` sums to its coefficient if
+`T = S`, and to zero otherwise. -/
+lemma monomial_face {ι : Type*} [DecidableEq ι] (S U T : Finset ι) (hU : Disjoint S U)
+    (hT : T.card ≤ S.card) (c : ZMod 2) :
+    (∑ v ∈ S.powerset, if T ⊆ v ∪ U then c else 0) = if T = S then c else 0 := by
+  have hinter : S.powerset.filter (fun v ↦ T ⊆ v ∪ U) = Icc (T \ U) S := by
+    ext v
+    simp only [mem_filter, mem_powerset, mem_Icc]
+    grind
+  rw [← sum_filter, hinter, sum_const, nsmul_eq_mul]
+  by_cases he : T = S
+  · subst T
+    simp [sdiff_eq_self_of_disjoint hU]
+  rw [ite_eq_right he]
+  by_cases hsub : T \ U ⊆ S
+  · have hlt : (T \ U).card < S.card := by
+      apply card_lt_card (ssubset_of_subset_of_ne hsub ?_)
+      intro h
+      exact he ((eq_of_subset_of_card_le (h ▸ sdiff_subset : S ⊆ T) hT).symm)
+    rw [card_Icc_finset hsub, Nat.cast_pow]
+    simp [show (2 : ZMod 2) = 0 by decide, Nat.sub_ne_zero_of_lt hlt]
+  · have hem : Icc (T \ U) S = ∅ := by
+      apply eq_empty_iff_forall_notMem.mpr
+      intro X hX
+      exact hsub ((mem_Icc.mp hX).1.trans (mem_Icc.mp hX).2)
+    simp [hem]
+
 -- On a face with free coordinates s, a monomial sums to zero unless it uses all s.
 -- The surviving term of largest size is consequently isolated, for every outside assignment.
 private lemma face_sum {m r : ℕ} (c : Terms m r → B) (s : Terms m r)
@@ -115,30 +143,10 @@ private lemma face_sum {m r : ℕ} (c : Terms m r → B) (s : Terms m r)
   change (∑ v ∈ s.val.powerset, ∑ t : Terms m r, if t.val ⊆ ones (pt (v ∪ u)) then c t else 0) = _
   simp_rw [ones_pt]; rw [sum_comm]
   have calcTerm (t : Terms m r) :
-      (∑ v ∈ s.val.powerset, if t.val ⊆ v ∪ u then c t else 0) = if t = s then c s else 0 := by
-    have hi : s.val.powerset.filter (fun v => t.val ⊆ v ∪ u) = Icc (t.val \ u) s.val := by
-      ext v; simp only [mem_filter, mem_powerset, mem_Icc]; grind
-    rw [← sum_filter, hi, sum_const, nsmul_eq_mul]
-    by_cases hts : t = s
-    · subst t
-      have hs : s.val \ u = s.val := sdiff_eq_self_of_disjoint hu
-      simp [hs]
-    rw [ite_eq_right hts]
+      (∑ v ∈ s.val.powerset, if t.val ⊆ v ∪ u then c t else 0) = if t = s then c t else 0 := by
     by_cases h0 : c t = 0
     · simp [h0]
-    by_cases hsub : t.val \ u ⊆ s.val
-    · have hlt : (t.val \ u).card < s.val.card := by
-        apply card_lt_card (ssubset_of_subset_of_ne hsub _)
-        intro e
-        have hst : s.val ⊆ t.val := e ▸ sdiff_subset
-        exact hts (Subtype.ext (eq_of_subset_of_card_le hst (hmax t h0)).symm)
-      rw [card_Icc_finset hsub, Nat.cast_pow]
-      have he : (2 : B) = 0 := by decide
-      simp [he, Nat.sub_ne_zero_of_lt hlt]
-    · have hem : Icc (t.val \ u) s.val = ∅ := by
-        apply eq_empty_iff_forall_notMem.mpr
-        intro a ha; exact hsub ((mem_Icc.mp ha).1.trans (mem_Icc.mp ha).2)
-      simp [hem]
+    · simpa only [Subtype.val_inj] using monomial_face s.val u t.val hu (hmax t h0) (c t)
   simp_rw [calcTerm]; simp
 
 private lemma leading_term {m r : ℕ} {c : Terms m r → B} (hc : c ≠ 0) :

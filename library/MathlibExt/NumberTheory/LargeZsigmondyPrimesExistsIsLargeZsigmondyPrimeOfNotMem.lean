@@ -354,7 +354,7 @@ private theorem padicValInt_eq_one_and_admissible {a b n p : ℕ} (hb : 0 < b) (
     omega
   · have hnot : ¬ IsLargeZsigmondyPrime a b n p := hno p
     have hnp : n = p - 1 :=
-      eq_sub_one_of_not_isLargeZsigmondyPrime hb hba hcop (by omega) hprim hnot
+      eq_sub_one_of_not_isLargeZsigmondyPrime hcop hprim hnot
     have hsq : ¬ (p : ℤ) ^ 2 ∣ (a : ℤ) ^ n - (b : ℤ) ^ n := fun h => hnot ⟨hprim, Or.inl h⟩
     refine ⟨?_, Or.inl (by omega)⟩
     have h1 : 1 ≤ padicValInt p (homogenizedCyclotomic n a b) :=

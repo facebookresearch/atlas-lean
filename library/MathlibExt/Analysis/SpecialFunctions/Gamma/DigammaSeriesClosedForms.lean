@@ -607,7 +607,8 @@ private lemma quarter_not_integer (n : ℤ) : (1 / 4 : ℂ) ≠ (n : ℂ) := by
   have hi : (0 : ℤ) < n ∧ n < 1 := by exact_mod_cast hz
   omega
 
-private lemma digamma_quarter_difference :
+/-- The digamma value at $3/4$ exceeds that at $1/4$ by $\pi$. -/
+public lemma digamma_quarter_difference :
     Complex.digamma (3 / 4) - Complex.digamma (1 / 4) = (Real.pi : ℂ) := by
   have h := Complex.digamma_one_sub quarter_not_integer
   have hc : Complex.cot ((Real.pi : ℂ) * (1 / 4)) = 1 := by

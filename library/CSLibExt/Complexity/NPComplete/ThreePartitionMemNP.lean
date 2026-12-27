@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.Karp.ThreeSatEmit
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -51,6 +52,7 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.Karp (encodeSS)
 open Cslib.Complexity.Karp.SSVerify (pick ssCheck)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers (normFrames normFrames_frames)
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
@@ -257,11 +259,6 @@ private theorem check_complete {i : ThreePartitionInstance} {assign : List ℕ}
 
 /-! ### The check on raw bit strings -/
 
--- Delimit each frame's payload `p` after normalizing it as a binary number: a frame `delimit p`
--- becomes `delimit (normalizeNat p)`.
-private def normFrames : List Bool → List Bool :=
-  blocks [] (fun b => [true, b]) (fun o => if o = some false then [true, true, false] else [false])
-
 -- The SUBSET-SUM instance of the numbers with target `B`, read on `delimit A ++ R`.
 private def numbersRaw (x : List Bool) : List Bool :=
   normFrames (delimit (afterFrame x)) ++ normFrames (firstFrame x)
@@ -291,20 +288,6 @@ private def verify (q : List Bool × List Bool) : Bool :=
     (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
 
 /-! ### The raw check reads the decoded instance -/
-
-private theorem normFrames_frames (bs : List (List Bool)) :
-    normFrames (bs.map delimit).flatten =
-      (bs.map fun p => delimit (Cslib.Complexity.FramedCNF.normalizeNat p)).flatten := by
-  induction bs with
-  | nil => simp [normFrames]
-  | cons p bs ih =>
-    simp only [List.map_cons, List.flatten_cons]
-    rw [normFrames, blocks_frame, ← normFrames, ih, List.nil_append,
-      Cslib.Complexity.FramedCNF.normalizeNat]
-    congr 1
-    split
-    · simp [Cslib.Complexity.Karp.Emit3.delimit_eq, List.flatMap_append]
-    · simp [Cslib.Complexity.Karp.Emit3.delimit_eq]
 
 private theorem encodeSS_eq (as : List ℕ) (t : ℕ) :
     encodeSS as t = delimit (encodeNat t) ++ bitEncode as := by

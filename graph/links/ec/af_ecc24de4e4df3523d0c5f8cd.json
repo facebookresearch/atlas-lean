@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/reaction-diffusion-on-concentration-dependent-growing-domains/laplacian-one.md"}], "id": "af_ecc24de4e4df3523d0c5f8cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.GrowingDomain.laplacian_one"}}]}

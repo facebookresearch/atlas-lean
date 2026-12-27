@@ -13,11 +13,11 @@ R' &= \xi_a A + \xi_i I + \xi_q I_q - \delta R ,
 
 where $\gamma_a$ is the progression rate from $A$ to $I$, $\gamma_i$ the isolation rate of symptomatic cases, and $\xi_a, \xi_i, \xi_q$ recovery rates. Only $I$ generates new infections.
 
-**Proposition.** Take $\Lambda_s = \delta = 0$, as in the source's calibration. At the infection-free state ($S/N = 1$, $S_q = A = I = I_q = 0$), with infected compartments $(A, I, I_q)$,
+**Proposition.** Take $\Lambda_s = \delta = 0$, as in the source's calibration, and form the infected-subsystem matrices $F$ and $V$ for compartments $(A, I, I_q)$ at the infection-free state ($S/N = 1$, $S_q = A = I = I_q = 0$). While the physical model takes $0 < \beta_s \le 1$, $0 \le \rho_s < 1$, and all rates nonnegative, the matrix identity holds for any real parameters satisfying $\beta_s > 0$, $\rho_s < 1$, $\varepsilon_s \ge 0$, $\gamma_a \ge 0$, $\xi_q > 0$, $\gamma_a + \xi_a > 0$, and $\gamma_i + \xi_i > 0$:
 
 $$R_0 = \rho(F V^{-1}) = \frac{\beta_s(1 - \rho_s)\varepsilon_s\, \gamma_a}{(\gamma_a + \xi_a)(\gamma_i + \xi_i)} .$$
 
-Traced infected contacts enter $I_q$ directly and do not contribute; perfect tracing ($\rho_s \to 1$) drives $R_0$ to $0$.
+Traced infected contacts enter $I_q$ directly and do not contribute; as the tracing parameter approaches $1$ through $[0, 1)$, $R_0$ tends to $0$.
 
 ## Expansion
 

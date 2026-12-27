@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-02/monomial-series.md"}], "id": "af_862a1cead2e68f6cc90fa680", "object": [{"location": {"declaration": "Cslib.Automata.FormalSeries.IsMonomial"}}]}

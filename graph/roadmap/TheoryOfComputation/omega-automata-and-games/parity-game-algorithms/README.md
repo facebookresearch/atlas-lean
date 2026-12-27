@@ -40,7 +40,7 @@ positional determinacy are in [parity games](../parity-games/README.md).
 ## Separating automata for parity games
 
 - [Satisfies Parity From iff all Reachable Closed Walks Even](satisfies-parity-from-iff-all-reachable.md)
-- [Accepts iff](accepts-iff.md)
+- [Safety automaton acceptance](accepts-iff.md)
 
 ## Ordered trees and progress measures
 

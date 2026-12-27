@@ -5,14 +5,7 @@ Write $a\preceq b$ when deleting zero or more letters from $b$ leaves $a$ in
 order, and use juxtaposition for concatenation. If $xz\preceq zy$, then
 some cyclic shift of $x$ is a subsequence of $y$: there are words $u,v$,
 possibly empty, with $x=uv$ and $vu\preceq y$.
-
-## Depends on
-
-- [Circular Subsequence](../../../../Biology/bioinformatics/rna-secondary-structure/combinatorics-of-rna-structures-permutations-and-words/de-bruijn-sequences/circular-subsequence.md)
-
-## Proof depends on
-
-None.
+In particular, $x$ is a [circular subsequence](../../../../Biology/bioinformatics/rna-secondary-structure/combinatorics-of-rna-structures-permutations-and-words/de-bruijn-sequences/circular-subsequence.md) of $y$.
 
 ## Sources
 

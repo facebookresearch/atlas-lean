@@ -95,7 +95,7 @@ theorem pinchW_zero_of_notMem (S : Finset (ℤ × ℤ)) (v : ℤ × ℤ) (hv : v
   rw [ite_eq_right (fun h => hv (pinchAt_mem_cellVerts S v h))]
 
 /-- Adding a cell changes the pinch count only at the corners of that cell. -/
-theorem pinchCount_insert (S : Finset (ℤ × ℤ)) (c : ℤ × ℤ) (_hc : c ∉ S) :
+theorem pinchCount_insert (S : Finset (ℤ × ℤ)) (c : ℤ × ℤ) :
     pinchCount (insert c S)
       = pinchCount S + ∑ v ∈ cornersOf c, (pinchW (insert c S) v - pinchW S v) := by
   have hsub : pinchCount S = ∑ v ∈ cornersOf c ∪ cellVerts S, pinchW S v := by

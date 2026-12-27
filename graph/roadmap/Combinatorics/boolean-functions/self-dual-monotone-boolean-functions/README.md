@@ -57,7 +57,7 @@
 - [Monotone Boolean functions of weight below and above half](card-weight-lt-eq-card-weight-gt.md)
 - [Counting self-dual monotone functions on $n + 1$ variables](card-self-dual-monotone-succ.md)
 - [Upper bound for self-dual monotone functions on $n + 1$ variables](card-self-dual-monotone-succ-le.md)
-- [Weights of monotone Boolean functions and their duals (Lemma 8)](monotone-boolean-function-weight-dual.md)
+- [Weights of Boolean functions and their duals (Lemma 8)](monotone-boolean-function-weight-dual.md)
 - [Sums over monotone Boolean functions by permutation classes](sum-monotone-eq-sum-reps.md)
 - [Counting monotone Boolean functions with an invariant property by classes](card-monotone-and-eq-sum-reps.md)
 - [Splitting a finite count by a second property](nat-card-subtype-eq-add.md)

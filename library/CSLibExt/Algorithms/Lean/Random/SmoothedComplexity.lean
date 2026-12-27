@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 
@@ -66,6 +67,22 @@ equation (3), p. 389 ([paper](https://courses.cs.duke.edu/cps296.2/spring07/pape
 Their general definition uses an input-dependent scale. -/
 noncomputable def gaussianSmoothedCost (c : EuclideanSpace ℝ ι → ℝ≥0∞) (σ : ℝ) : ℝ≥0∞ :=
   ⨆ x : Metric.closedBall (0 : EuclideanSpace ℝ ι) 1, gaussianExpectedCost c σ x
+
+/-- **Polynomial smoothed complexity.** The cost at each input size `n` is measurable, and
+one polynomial in `n` and `1 / σ` bounds the Gaussian-smoothed cost on the closed unit ball
+for every `n` and every positive noise scale `σ`. The coordinate type `I n` may vary with size.
+Nonnegative coefficients suffice since taking absolute values only increases the bound on
+nonnegative arguments. We use a fixed noise scale across the ball; the citation is background
+on smoothed analysis, not a claim that the models coincide.
+
+Source: [D. A. Spielman and S.-H. Teng, *Smoothed analysis of algorithms: Why the simplex
+algorithm usually takes polynomial time*
+(§1.2, equation (3), p. 389)][spielman2004smoothed] (not read; unverified). -/
+def HasPolynomialSmoothedComplexity {I : ℕ → Type*} [∀ n, Fintype (I n)]
+    (c : ∀ n, EuclideanSpace ℝ (I n) → ℝ≥0∞) : Prop :=
+  (∀ n, Measurable (c n)) ∧
+    ∃ p : MvPolynomial (Fin 2) ℝ≥0, ∀ (n : ℕ) (σ : ℝ≥0), 0 < σ →
+      gaussianSmoothedCost (c n) σ ≤ ↑(MvPolynomial.eval ![(n : ℝ≥0), σ⁻¹] p)
 
 /-- **Worst-case cost on the closed unit ball.** Take the supremum of the unperturbed costs `c x`
 over all `x` with `‖x‖ ≤ 1`. -/

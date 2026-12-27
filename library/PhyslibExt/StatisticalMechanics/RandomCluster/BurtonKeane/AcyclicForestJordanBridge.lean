@@ -112,10 +112,6 @@ lemma thetaG_not_acyclic : ¬ thetaG.IsAcyclic := by
   · simp only [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.tail_cons]
     decide
 
-lemma thetaG_spanForest_subgraph_acyclic {H : SimpleGraph (Fin 4)}
-    (hsub : H ≤ osf_spanForest thetaG) : H.IsAcyclic :=
-  bc52_subgraph_acyclic thetaG H hsub
-
 end Bc52Witness
 
 /-! ## C. Bounded regions -/

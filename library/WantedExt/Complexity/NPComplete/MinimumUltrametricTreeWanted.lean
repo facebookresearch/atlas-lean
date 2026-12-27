@@ -55,25 +55,18 @@ path distance between distinct leaves `i, j` is the date of the smallest cluster
 Every ultrametric tree for `M` arises this way after contracting internal edges of weight `0` and
 suppressing vertices with one child, which changes neither the leaf distances nor the total
 weight; its leaf edges have positive weight, since distinct species are at distance
-`d_T(i, j) ≥ M[i, j] > 0`. For membership in NP: for a fixed hierarchy with dates allowed to be
-equal, the total weight is nondecreasing in every internal date (each internal cluster has at least
-two children), so the least admissible dates `h C = max_{i, j ∈ C} M[i, j]` are optimal, and
-merging clusters with equal dates then gives a strictly dated hierarchy with the same distances and
-weight. Optimal trees therefore have integer dates. Binary encoding of all numbers.
+`d_T(i, j) ≥ M[i, j] > 0`. Binary encoding of all numbers.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from
+SAT (`Cslib.CookLevin.satDec`), one of the two halves of NP-completeness described in
+`WantedExt/README.md`. The other half, membership in `Cslib.Complexity.NP`
+(`minimumUltrametricTree_mem_NP`), is proved in
+`CSLibExt.Complexity.NPComplete.MinimumUltrametricTreeMemNP`.
 -/
-
-/-- **MINIMUM ULTRAMETRIC TREE belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted minimumUltrametricTree_mem_NP :
-    minimumUltrametricTreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MINIMUM ULTRAMETRIC TREE.** The reduction is polynomial-time and preserves
 the decision on every bit string.

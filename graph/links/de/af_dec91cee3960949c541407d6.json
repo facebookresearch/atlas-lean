@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-distances-consensus-and-supertrees/strict-parsimony-gap.md"}], "id": "af_dec91cee3960949c541407d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Phylogenetics.ParsimonySplits.strict_parsimony_gap"}}]}

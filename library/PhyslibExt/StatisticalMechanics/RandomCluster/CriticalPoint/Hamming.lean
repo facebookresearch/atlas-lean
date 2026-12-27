@@ -60,10 +60,6 @@ lemma exists_realizer (A : Set (ConfigSpace E)) (hne : A.Nonempty) (ω : ConfigS
   obtain ⟨a, haA, ha⟩ := Nat.sInf_mem (hne.image (hammingDist ω))
   exact ⟨a, haA, ha⟩
 
-lemma hammingToSet_eq_zero_of_mem (A : Set (ConfigSpace E)) {ω : ConfigSpace E}
-    (h : ω ∈ A) : hammingToSet A ω = 0 :=
-  Nat.le_zero.mp (Nat.sInf_le ⟨ω, h, hammingDist_self ω⟩)
-
 lemma hammingToSet_eq_zero_iff (A : Set (ConfigSpace E)) (hne : A.Nonempty)
     (ω : ConfigSpace E) : hammingToSet A ω = 0 ↔ ω ∈ A := by
   constructor
@@ -72,7 +68,7 @@ lemma hammingToSet_eq_zero_iff (A : Set (ConfigSpace E)) (hne : A.Nonempty)
     rw [h] at ha
     rw [hammingDist_eq_zero.mp ha]
     exact haA
-  · exact hammingToSet_eq_zero_of_mem A
+  · exact fun h => Nat.le_zero.mp (Nat.sInf_le ⟨ω, h, hammingDist_self ω⟩)
 
 lemma hammingToSet_le_add (A : Set (ConfigSpace E)) (hne : A.Nonempty)
     (ω ω' : ConfigSpace E) :

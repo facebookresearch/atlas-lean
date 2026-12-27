@@ -140,11 +140,14 @@ theorem reproductionNumber_expMeasure {r T : ℝ} (hT : 0 < T) (hr : -1 < r * T)
   rw [expMeasure, reproductionNumber_gammaMeasure one_pos (inv_pos.2 hT) hr', Real.rpow_one,
     div_inv_eq_mul]
 
-/-- **More spread lowers `R`**: if `g₁ ≤cx g₂` and both have finite `M(-r)`, then
-`R(g₂) ≤ R(g₁)` at growth rate `r` (any real `r`). In particular, among generation intervals
-with a given mean, the fixed interval maximizes `R`. -/
+/-- **More spread lowers `R`**: let `g₁` be a probability measure on `ℝ` and `g₂` be any measure
+on `ℝ` (not necessarily a probability measure) with `g₁ ≤cx g₂` in the convex order, and let
+`r : ℝ` be such that `a ↦ exp (-r * a)` is integrable with respect to both `g₁` and `g₂`. Then
+`R(g₂) ≤ R(g₁)` at growth rate `r` (the probability-measure assumption on `g₁` ensures a strictly
+positive first integral before taking reciprocals). The comparison follows here by applying convex order to the convex exponential and taking
+reciprocals; positivity of the first integral suffices. -/
 theorem reproductionNumber_le_of_convexOrderLE {g₁ g₂ : Measure ℝ} [IsProbabilityMeasure g₁]
-    [IsProbabilityMeasure g₂] (h : ConvexOrderLE g₁ g₂) {r : ℝ}
+    (h : ConvexOrderLE g₁ g₂) {r : ℝ}
     (h₁ : Integrable (fun a => exp (-r * a)) g₁) (h₂ : Integrable (fun a => exp (-r * a)) g₂) :
     reproductionNumber g₂ r ≤ reproductionNumber g₁ r := by
   have hc : ConvexOn ℝ Set.univ fun a : ℝ => exp (-r * a) :=

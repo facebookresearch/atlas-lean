@@ -7,3 +7,5 @@ Sign, zero, equality, integration and convergence questions for real functions b
 - [Equality of one-variable sine expressions with absolute value is undecidable](equality-of-sine-terms-with-absolute-value.md)
 - [Elementary integrability with absolute value is undecidable](elementary-integrability-with-absolute-value.md)
 - [Convergence of improper integrals of sine expressions is undecidable](convergence-of-improper-integrals-of-sine-terms.md)
+- [The several-variable sine sign dichotomy without pi](sign-dichotomy-for-polynomials-in-unscaled-sines.md)
+- [The odd-power sine map has dense image](density-of-the-odd-power-sine-map.md)

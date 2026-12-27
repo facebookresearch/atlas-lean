@@ -81,7 +81,7 @@ private theorem tail_mem {α : Type*} (T : List α) (s : State T) (a : α) (x : 
   exact hxsuf.isInfix.trans s.property
 
 /-- Evaluation from any start set spells exactly the start labels extended by the input. -/
-private theorem mem_evalFrom {α : Type*} (T : List α) (w : List α) (S : Set (State T))
+theorem mem_evalFrom {α : Type*} (T : List α) (w : List α) (S : Set (State T))
     (s : State T) : s ∈ (automaton T).evalFrom S w ↔ ∃ r ∈ S, s.val = r.val ++ w := by
   induction w generalizing S with
   | nil =>

@@ -5,6 +5,7 @@ Frequency-localized real-variable tools, oscillatory integral decay, Fourier res
 - [Littlewood–Paley dyadic projections and square function](littlewood-paley-projections.md)
 - [Littlewood–Paley square function equivalence in $L^p$](littlewood-paley-square-function-equivalence.md)
 - [Van der Corput oscillatory integral lemma](van-der-corput-oscillatory-integral-lemma.md)
+- [A bounded oscillatory integral for beam flow from an interval indicator](beam-flow-on-the-line-from-an-interval-indicator.md)
 - [Fourier extension operator for a smooth hypersurface](fourier-extension-operator-hypersurface.md)
 - [Fourier transform of a finite complex Borel measure on the line](fourier-transform-of-a-complex-borel-measure.md)
 - [Fourier integral of area measure on a two-sphere](fourier-transform-of-area-measure-on-a-two-sphere.md)

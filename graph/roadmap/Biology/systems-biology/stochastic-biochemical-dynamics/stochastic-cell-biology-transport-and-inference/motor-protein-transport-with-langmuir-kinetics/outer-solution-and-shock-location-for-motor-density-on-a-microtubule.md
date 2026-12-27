@@ -33,6 +33,29 @@ alone, the label the source's Corollary 1 attaches to it; the hypothesis of the 
 
 Letting $\varepsilon \to 0$ removes the diffusion term, leaving a first-order equation that cannot meet both boundary values. Integrating the equation shows the flux $J = v\rho(1 - \rho) - \tfrac{\varepsilon v}{2}\rho'$ changes by $\int(\Omega_A - (\Omega_A + \Omega_D)\rho)$, so in the limit the left branch carries the entry condition and the right branch the exit condition. They are glued by an internal layer (a viscous shock of Burgers type) where the two branches have equal flux $\rho(1 - \rho)$, i.e. $g_{\mathrm{left}} + g_{\mathrm{right}} = 1$, which defines $x_J$. Boundary layers near the ends absorb mismatches, and the limit density at the exit saturates at $1/2$ (maximal current) when $\beta > 1/2$. At a motility drop, flux continuity with a smaller $v$ forces a density jump, which Monte Carlo simulations of the exclusion process confirm as motor accumulation at defective regions.
 
+## Depends on
+
+- [Steady transport on one segment](../is-steady-on.md)
+- [Homogeneous outer density](../is-homogeneous-outer.md)
+- [Steady transport across a defect](../is-defect-solution.md)
+- [Anchored reduced branch](../is-reduced-branch.md)
+- [Exclusion current](../flux.md)
+- [Candidate defect traces](../interface-traces.md)
+
+## Proof depends on
+
+- [Boundary values of the pointwise limit](../endpoints.md)
+- [Current balance on a reduced branch](../steady.md)
+- [Maximal current](../maximal-current.md)
+- [Complementary shock densities](../shock-iff.md)
+- [Roots of the flux equation](../flux-eq-iff.md)
+- [Motility drop](../interface-drop.md)
+- [Capacity-limited interface](../interface-over-capacity.md)
+- [Interface retaining the exit branch](../interface-within-capacity.md)
+- Existence and continuation of the reduced branches and the distance to half density.
+- The vanishing-spacing limit, shock selection and boundary layers on a homogeneous segment.
+- Selection of the one-sided traces and the interface value at a motility jump.
+
 ## Sources
 
 - S. D. Ryan, Z. McCarthy, M. Potomkin, "Motor Protein Transport Along Inhomogeneous Microtubules", Bulletin of Mathematical Biology 83 (2021), 9, <https://doi.org/10.1007/s11538-020-00838-4>. Published version of arXiv:2005.01955, cited next; locators there refer to the arXiv version.

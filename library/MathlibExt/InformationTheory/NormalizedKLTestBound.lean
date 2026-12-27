@@ -15,8 +15,8 @@ public import Mathlib.MeasureTheory.Measure.Tilted
 /-!
 # Normalized KL test bound
 
-For probability measures `μ, ν` and a measurable score `f`
-normalized by `∫ exp f dν = 1`, the Donsker-Varadhan form
+For probability measures `μ, ν` and a score `f` that is `μ`-integrable with `exp f`
+`ν`-integrable and normalized by `∫ exp f dν = 1`, the Donsker-Varadhan form
 `ofReal (∫ f dμ) ≤ klDiv μ ν` holds. The proof tilts `ν` by
 `exp f` and uses KL nonnegativity; a nonnormalized constant score
 shows the normalization cannot be dropped.
@@ -82,11 +82,11 @@ theorem integral_le_integral_llr {α : Type*} [MeasurableSpace α] (μ ν : Meas
 
 /-! ### Headline -/
 
-/-- **Normalized KL test bound.** For probability measures `μ`, `ν` and a measurable real score `f`
+/-- **Normalized KL test bound.** For probability measures `μ`, `ν` and a real score `f`
 with `f` integrable for `μ`, `exp ∘ f` integrable for `ν` and `∫ exp f dν = 1`,
 `KL(μ ‖ ν) ≥ ofReal (∫ f dμ)` in `ℝ≥0∞` (KL in nats). -/
 theorem ofReal_integral_le_klDiv {α : Type*} [MeasurableSpace α] (μ ν : Measure α)
-    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {f : α → ℝ} (hf : Measurable f)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {f : α → ℝ}
     (hfμ : Integrable f μ) (hfν : Integrable (fun x ↦ Real.exp (f x)) ν)
     (hnorm : ∫ x, Real.exp (f x) ∂ν = 1) :
     ENNReal.ofReal (∫ x, f x ∂μ) ≤ klDiv μ ν := by
@@ -113,7 +113,7 @@ theorem integral_exp_zero_eq_one_and_ofReal_integral_zero_le_klDiv {α : Type*}
       ENNReal.ofReal (∫ x, (0 : α → ℝ) x ∂μ) ≤ klDiv μ ν := by
   have h1 : ∫ x, Real.exp ((0 : α → ℝ) x) ∂ν = 1 := by
     simp only [Pi.zero_apply, Real.exp_zero, integral_const, probReal_univ, one_smul]
-  refine ⟨h1, ofReal_integral_le_klDiv μ ν measurable_zero (integrable_zero _ _ μ) ?_ h1⟩
+  refine ⟨h1, ofReal_integral_le_klDiv μ ν (integrable_zero _ _ μ) ?_ h1⟩
   simp
 
 /-- The uniform law on `Bool`. -/

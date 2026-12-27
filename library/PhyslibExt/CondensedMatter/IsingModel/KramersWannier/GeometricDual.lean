@@ -1473,7 +1473,7 @@ set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
 lemma kwg_minimalEven_nonOuter_reachable {V E : Type*} [Fintype V] [Fintype E]
     [DecidableEq V] [DecidableEq E] (ends : E → Sym2 V) (outer : V)
-    (_hne : Nonempty E) (heven : kwg_IsEven ends Finset.univ)
+    (heven : kwg_IsEven ends Finset.univ)
     (hmin : ∀ S : Finset E, S.Nonempty → kwg_IsEven ends S → S = Finset.univ)
     {v w : V} (hvout : v ≠ outer) (hwout : w ≠ outer)
     (hvinc : ∃ e : E, kwg_incidentMod2 v (ends e))
@@ -1653,7 +1653,7 @@ lemma kwg_minimalEvenFinset_nonOuter_reachable {V E : Type*} [Fintype V]
     have : e' = e := Subtype.ext he'eq
     simpa [this] using he'S
   apply kwg_minimalEven_nonOuter_reachable (fun e : ↑F => ends e.1) outer
-    inferInstance heven' hmin' hvout hwout
+    heven' hmin' hvout hwout
   · obtain ⟨e, heF, he⟩ := hvinc
     exact ⟨⟨e, heF⟩, he⟩
   · obtain ⟨e, heF, he⟩ := hwinc

@@ -9,7 +9,7 @@ In a second Gale–Stewart game the adversary presents tuples of growing length 
 ## Depends on
 
 - [Realizable distributions, learning curves and universal rates](universal-rate.md)
-- [VCL trees and the VCL dimension](vcl-tree.md)
+- [Infinite VCL trees](vcl-trees/infinite-vcl-tree.md)
 
 ## Proof depends on
 

@@ -220,10 +220,6 @@ noncomputable def dgHomVal {P Q : DGKaroubi R C} (n : ℤ) :
     DGHom R n P Q →ₗ[R] DGHom R n P.X Q.X :=
   (homSubmodule P Q n).subtype ∘ₗ (dgHomEquiv P Q n).toLinearMap
 
-theorem dgHomVal_apply {P Q : DGKaroubi R C} {n : ℤ} (f : DGHom R n P Q) :
-    dgHomVal n f = (dgHomEquiv P Q n f).1 :=
-  (rfl)
-
 /-- The morphism of the Karoubi envelope determined by a morphism absorbing the idempotents has
 that morphism as its underlying morphism. -/
 @[simp]

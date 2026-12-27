@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/replicator-dynamics/reduced-field.md"}], "id": "af_2a668aa32f00106a29d5d3a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ThreeGroupReplicator.reducedField"}}]}

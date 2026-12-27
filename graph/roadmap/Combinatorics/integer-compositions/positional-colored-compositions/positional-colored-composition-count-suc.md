@@ -1,7 +1,7 @@
 # A recurrence for positional colored compositions
 
 For natural numbers $m$, $k$ and $\ell$
-with $m \ge 1$, $m \nmid k$ and $\ell \ge 1$,
+with $m \nmid k$ and $\ell \ge 1$,
 $c_{m,k+1}(\ell + 1) = c_{m,k+1}(\ell) + c_{m,k}(\ell)$.
 
 The paper prints the hypotheses $k \ge 1$, $\ell \ge 2$ and $1 \le m \le \ell - 1$, which allow
@@ -13,3 +13,5 @@ $m \nmid k$.
 ## Sources
 
 - Andrew Li and Hua Wang, *Combinatorics of Positional Colored Compositions*, INTEGERS 26 (2026), Article A49, Theorem 6.
+
+The source assumes $m \ge 1$; the case $m = 0$ is derived here.

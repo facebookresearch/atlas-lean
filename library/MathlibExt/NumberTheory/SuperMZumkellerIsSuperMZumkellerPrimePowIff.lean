@@ -192,16 +192,16 @@ private theorem exists_subset_prod_eq_of_half_sum (p e : ℕ) (hp : p.Prime)
       (∏ d ∈ A, d) = ∏ d ∈ (p ^ e).divisors \ A, d :=
   (exists_subset_prod_eq_iff_half_sum p e hp).mpr ⟨S, hSsub, hsum⟩
 
-/-- **Super-m-Zumkeller prime powers.** Let $p$ be a prime and $\alpha \ge 1$ an integer. Then
+/-- **Super-m-Zumkeller prime powers.** Let $p$ be a prime and $\alpha \in \mathbb{N}$ (Patodia
+assumes $\alpha \ge 1$; including $\alpha = 0$ is derived here). Then
 $p^\alpha$ is super-m-Zumkeller if and only if
 $\alpha \equiv 0, 2, 5, 7, 8, 10, 13$ or $15 \pmod{16}$.
 
 Source: Harish Patodia, "Super m-Zumkeller Numbers", Theorem 3. -/
 theorem isSuperMZumkeller_prime_pow_iff (p : ℕ)
-    (hp : p.Prime) (a : ℕ) (ha : 1 ≤ a) :
+    (hp : p.Prime) (a : ℕ) :
     IsSuperMZumkeller (p ^ a) ↔
       a % 16 ∈ ({0, 2, 5, 7, 8, 10, 13, 15} : Finset ℕ) := by
-  have hapos : 0 < a := ha
   have hT : divisorProd (p ^ a) = p ^ (a * (a + 1) / 2) := divisorProd_prime_pow p a hp
   have h2e : 2 * (a * (a + 1) / 2) = a * (a + 1) :=
     Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self a)

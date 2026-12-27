@@ -101,12 +101,12 @@ private theorem kfoldWorkBase_ge {k n m a : ℕ} :
   simp only [kfoldWorkBase]
   grind
 
-/-- For a copy index `i < k` and local wires `q < n + m + a`, copy positions are
-    injective within that copy. -/
+/-- For a copy index `i < k`, copy positions are injective within that copy on all
+    natural wire indices `q, q'` (dropping `q, q' < n + m + a` is derived here). -/
 theorem kfoldCopyPos_injOn {k n m a i : ℕ} (hi : i < k) :
-    ∀ q q', q < n + m + a → q' < n + m + a → q ≠ q' →
+    ∀ q q', q ≠ q' →
       kfoldCopyPos k n m a i q ≠ kfoldCopyPos k n m a i q' := by
-  intro q q' hq hq' hne heq
+  intro q q' hne heq
   simp only [kfoldCopyPos] at heq
   by_cases h1 : q < n <;> by_cases h2 : q < n + m <;>
     by_cases h3 : q' < n <;> by_cases h4 : q' < n + m
@@ -311,7 +311,7 @@ private theorem kfoldCopyWf {k n m a : ℕ} {gs : List QGate} {g : QGate}
   obtain ⟨hlt, hub, -⟩ := hgs g₀ hg₀
   have h1 : g₀.1 < n + m + a := lt_trans hlt hub
   have hne : kfoldCopyPos k n m a i g₀.1 ≠ kfoldCopyPos k n m a i g₀.2.1 :=
-    kfoldCopyPos_injOn hi _ _ h1 hub (ne_of_lt hlt)
+    kfoldCopyPos_injOn hi _ _ (ne_of_lt hlt)
   have hY : k * (n + m + a) = k * m + k * (n + a) := by ring
   have h₁ : kfoldCopyPos k n m a i g₀.1 < n + k * m + kfoldAncilla k n a := by
     have hmem := (kfoldCopyPos_mem hi h1).2

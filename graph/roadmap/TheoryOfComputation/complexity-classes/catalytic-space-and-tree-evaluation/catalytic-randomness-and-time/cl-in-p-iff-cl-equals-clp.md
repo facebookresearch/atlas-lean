@@ -11,12 +11,14 @@ If $\mathsf{CL}\subseteq\mathsf{P}$ then $\mathsf{CL}=\mathsf{CL}\cap\mathsf{P}=
 
 ## Depends on
 
-- [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
+- [Catalytic logspace (CL)](cl.md)
+- [Polynomial-time catalytic logspace (CLP)](clp.md)
 - [Polynomial time on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 - [ZPP](../../time-and-space-complexity-classes/zpp.md)
 
 ## Proof depends on
 
+- [CLP is contained in P](clp-subset-p.md)
 - [Cook–Li–Mertz–Pyne: catalytic logspace and polynomial time are simultaneously achievable (CL ∩ P = CLP)](clmp-cl-cap-p-equals-clp.md)
 - [Buhrman et al.: a random catalytic content gives expected running time 2^{O(s)}, hence CL is in ZPP](random-catalytic-content-expected-runtime.md)
 

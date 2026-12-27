@@ -64,13 +64,4 @@ from SAT (`Cslib.CookLevin.satDec`). The definitions are in
 `CSLibExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphsMemNP`.
 -/
 
-/-- **SAT reduces to PARTITION INTO ISOMORPHIC SUBGRAPHS, in the non-induced (`H`-factor) form,.**
-The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Kirkpatrick and Hell (1978, 1983); Garey and Johnson
-(1979), p. 193, comment to [GT12]. -/
-public theorem_wanted satDec_polyManyOneRed_partitionIntoIsomorphicSubgraphs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec partitionIntoIsomorphicSubgraphsDec
-
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphs

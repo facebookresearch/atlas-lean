@@ -103,9 +103,6 @@ lemma zbd_sideHasInfinite_isIncreasing {d : ℕ} (S : Set (Site d)) :
 def zbd_boxHitsInfinite (n : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {ω | ∃ x : Site 2, x ∈ box 2 n ∧ (cluster 2 ω x).Infinite}
 
-lemma zbd_boxHitsInfinite_isIncreasing (n : ℕ) : IsIncreasing (zbd_boxHitsInfinite n) :=
-  zbd_sideHasInfinite_isIncreasing (box 2 n)
-
 lemma zbd_boxHitsInfinite_measurableSet (n : ℕ) :
     MeasurableSet (zbd_boxHitsInfinite n) :=
   zbd_sideHasInfinite_measurableSet (box 2 n)

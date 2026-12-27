@@ -17,27 +17,27 @@ public import MathlibExt.NumberTheory.ModularForms.LevelOneTrace
 open scoped MatrixGroups ModularForm
 
 /-- Consumer with the original binders: the Eisenstein congruence forces `p ∤ m`. -/
-private theorem exactSource (p m : ℕ) [Fact p.Prime] (hm : 2 ≤ m)
+private theorem exactSource (p m : ℕ) [Fact p.Prime]
     (f : CuspForm (CongruenceSubgroup.Gamma0 p) 2) (af : ℕ → ℤ)
     (haf : ∀ n : ℕ, (af n : ℂ) = ModularFormClass.qCoeff f n)
     (h1 : IsCoprime (af 1) (m : ℤ))
     (hcongr : ∀ n : ℕ, n ≠ 0 → (m : ℤ) ∣ af n - (ModularForm.sigmaPrimeTo p n : ℤ) * af 1) :
     ¬ (p ∣ m) :=
-  CuspForm.not_prime_dvd_of_qCoeff_congr_sigmaPrimeTo p m hm f af haf h1 hcongr
+  CuspForm.not_prime_dvd_of_qCoeff_congr_sigmaPrimeTo p m f af haf h1 hcongr
 
 /-- Consumer with the original binders: the weight-four divisibility. -/
-example (p m : ℕ) [Fact p.Prime] (hm : 2 ≤ m) (f : CuspForm (CongruenceSubgroup.Gamma0 p) 2)
+example (p m : ℕ) [Fact p.Prime] (f : CuspForm (CongruenceSubgroup.Gamma0 p) 2)
     (af : ℕ → ℤ) (haf : ∀ n : ℕ, (af n : ℂ) = ModularFormClass.qCoeff f n)
     (hcongr : ∀ n : ℕ, n ≠ 0 → (m : ℤ) ∣ af n - (ModularForm.sigmaPrimeTo p n : ℤ) * af 1) :
     (24 * m : ℤ) ∣ 240 * (af 1) ^ 2 * ((p : ℤ) - 1) ^ 2 * ((p : ℤ) + 1) :=
-  CuspForm.dvd_240_mul_qCoeff_one_sq_of_qCoeff_congr_sigmaPrimeTo p m hm f af haf hcongr
+  CuspForm.dvd_240_mul_qCoeff_one_sq_of_qCoeff_congr_sigmaPrimeTo p m f af haf hcongr
 
 /-- Consumer with the original binders: the weight-six divisibility. -/
-example (p m : ℕ) [Fact p.Prime] (hm : 2 ≤ m) (f : CuspForm (CongruenceSubgroup.Gamma0 p) 2)
+example (p m : ℕ) [Fact p.Prime] (f : CuspForm (CongruenceSubgroup.Gamma0 p) 2)
     (af : ℕ → ℤ) (haf : ∀ n : ℕ, (af n : ℂ) = ModularFormClass.qCoeff f n)
     (hcongr : ∀ n : ℕ, n ≠ 0 → (m : ℤ) ∣ af n - (ModularForm.sigmaPrimeTo p n : ℤ) * af 1) :
     (24 * m : ℤ) ∣ 504 * (af 1) ^ 3 * ((p : ℤ) - 1) ^ 3 * ((p : ℤ) ^ 2 - 1) :=
-  CuspForm.dvd_504_mul_qCoeff_one_cube_of_qCoeff_congr_sigmaPrimeTo p m hm f af haf hcongr
+  CuspForm.dvd_504_mul_qCoeff_one_cube_of_qCoeff_congr_sigmaPrimeTo p m f af haf hcongr
 
 /-- Consumer with the original binders: the level-one trace through `U_p` and Fricke. -/
 example (p : ℕ) [Fact p.Prime] (k : ℤ) (X : ModularForm (CongruenceSubgroup.Gamma0 p) k)

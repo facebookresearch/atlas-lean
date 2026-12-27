@@ -33,9 +33,29 @@ and the disease-free equilibrium is locally asymptotically stable if $\mathcal R
 
 ## Depends on
 
+- [Parameters of the SEYAR malaria model](parameters.md)
+- [Exposure-dependent immunity in SEYAR](immunity.md)
+- [SEYAR vector field](vector-field.md)
+- [Disease-free state of SEYAR](disease-free.md)
+- [SEYAR new-infection matrix at the disease-free state](infection-matrix.md)
+- [SEYAR transition matrix at the disease-free state](transition-matrix.md)
 - [Basic reproduction number of the next-generation matrix](../next-generation-matrix-and-the-basic-reproductio/r0.md)
 - [$R_0$ as a threshold for the linearized infected subsystem](../next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
 - [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
+
+## Proof depends on
+
+- [Initial condition and exposure derivative of SEYAR immunity](immunity-ivp.md)
+- [SEYAR immunity bounds](immunity-bounds.md)
+- [Equilibrium of SEYAR without infection](vector-field-disease-free.md)
+- [Linearisation of the five infected SEYAR equations](infected-linearisation.md)
+- [Entries of the SEYAR next-generation matrix](next-generation-matrix-eq.md)
+- [Spectral radius formula for the SEYAR malaria model](reproduction-number-eq.md)
+- [Effect of omitting asymptomatic transmission in SEYAR](without-asymptomatic-le.md)
+- [Spectral thresholds of the SEYAR infected subsystem](infected-thresholds.md)
+- [Lyapunov's indirect method with existence of solutions](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-solution-and-decay-of-cont-diff-a.md) for the full SEYAR Jacobian, including the uninfected block.
+- [Lyapunov's indirect method, instability](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md) with localisation to positive human population.
+- [Castillo-Chavez–Song centre-manifold bifurcation theorem](../../deterministic-transmission-models/backward-bifurcation-from-mate-limited-spore-production/backward-bifurcation/castillo-chavez-song-centre-manifold-bifurcation-theorem.md) with the SEYAR coefficient test for $\Lambda$.
 
 ## Expansion
 

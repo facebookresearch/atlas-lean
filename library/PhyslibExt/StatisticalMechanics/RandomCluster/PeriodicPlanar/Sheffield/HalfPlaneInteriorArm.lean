@@ -94,10 +94,7 @@ lemma PeriodicPlaneEmbedding.exists_finite_infiniteBoundaryConnection_with_margi
       1 - epsilon < mu.real
         (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
           (E.rightHalfPlaneBoundaryVertices r)) := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun omega h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hbox := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   have hsq : Tendsto
       (fun N => (mu.real (P.orbitBoxHitsInfinite N)) ^ 2)

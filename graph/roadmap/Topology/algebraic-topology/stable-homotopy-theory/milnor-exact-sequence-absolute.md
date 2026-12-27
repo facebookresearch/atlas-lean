@@ -19,7 +19,7 @@ Here $\lim_i$ and $\lim^1_i$ are the [limit and first derived limit](../../../Re
 
 ## Proof depends on
 
-None.
+- [The cokernel and kernel in four consecutive terms of an exact sequence](../../../CategoryTheory/homological-algebra/complexes-and-homology/exact-sequences-and-diagram-lemmas/finite-exact-sequences/cokernel-kernel-isomorphism-in-four-terms.md)
 
 ## Expansion
 

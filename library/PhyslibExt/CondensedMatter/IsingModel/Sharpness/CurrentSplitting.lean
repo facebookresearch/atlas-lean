@@ -174,10 +174,6 @@ lemma sources_restrictTo_subset (n : Current V) (S : Finset V) :
   rw [incidentFlux_restrictTo_eq_zero_of_notMem G n S hxS] at hx
   exact (Nat.not_odd_iff_even.mpr ⟨0, rfl⟩) hx
 
-lemma sources_restrictTo_compl_subset (n : Current V) (S : Finset V) :
-    sources G (restrictTo n Sᶜ) ⊆ Sᶜ :=
-  sources_restrictTo_subset G n Sᶜ
-
 /-- For a current `n` with no crossing for `S`, the sources of `n|_S` are the sources of `n`
 lying in `S`. -/
 private lemma sources_restrictTo_eq_inter_left (n : Current V) (S : Finset V)
@@ -202,7 +198,7 @@ lemma sources_parts_disjoint (n : Current V) (S : Finset V) :
     Disjoint (sources G (restrictTo n S)) (sources G (restrictTo n Sᶜ)) := by
   refine Finset.disjoint_left.mpr (fun x hxS hxSc => ?_)
   have h1 : x ∈ S := sources_restrictTo_subset G n S hxS
-  have h2 : x ∈ Sᶜ := sources_restrictTo_compl_subset G n S hxSc
+  have h2 : x ∈ Sᶜ := sources_restrictTo_subset G n Sᶜ hxSc
   exact (Finset.mem_compl.mp h2) h1
 
 lemma current_split (β : ℝ) (J : Sym2 V → ℝ) (n : Current V) (S : Finset V)

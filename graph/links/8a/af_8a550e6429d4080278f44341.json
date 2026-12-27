@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/domino-problem-on-groups/free-product-coset-markers.md"}], "id": "af_8a550e6429d4080278f44341", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/domino-problem-on-groups/free-product-coset-markers.md"}], "id": "af_8a550e6429d4080278f44341", "object": [{"location": {"declaration": "Monoid.CoprodI.freeProduct_coset_markers"}}]}

@@ -9,12 +9,10 @@ symmetrization and Sauer–Shelah lemmas are proof prerequisites.
 
 ## Expansion
 
-This node states a precise result. A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: VC dimension of a class of binary functions.
-
-- Proof prerequisite: Sauer-Shelah-Perles lemma.
-- Proof prerequisite: Ghost-sample symmetrization.
+- Define the VC dimension of a class $H\subseteq\{0,1\}^X$ as the maximal size of a set $C\subseteq X$ shattered by $H$ (Shalev-Shwartz and Ben-David, 2014, §6.2, Definition 6.5, p. 70).
+- Prove the Sauer-Shelah-Perles lemma: if $\operatorname{VCdim}(H)\le d<\infty$, then $\tau_H(m)\le\sum_{i=0}^d\binom mi$ for all $m$, and $\tau_H(m)\le(em/d)^d$ for $m>d+1$ (Shalev-Shwartz and Ben-David, 2014, §6.5.1, Lemma 6.10 (Sauer–Shelah–Perles) and its proof, pp. 74–75).
+- Prove that $\mathbb E_{S\sim D^m}\sup_{h\in H}|L_D(h)-L_S(h)|\le\mathbb E_{S,S'\sim D^m}\sup_{h\in H}|L_{S'}(h)-L_S(h)|$ for an independent ghost sample $S'$ (Shalev-Shwartz and Ben-David, 2014, §6.5.2, proof of Theorem 6.11, p. 76).
+- Prove that $\mathbb E_{S,S'\sim D^m}\sup_{h\in H}|L_{S'}(h)-L_S(h)|\le(4+\sqrt{\log\tau_H(2m)})/\sqrt{2m}$ (Shalev-Shwartz and Ben-David, 2014, §6.5.2, proof of Theorem 6.11, pp. 76–77).
 
 ## Depends on
 

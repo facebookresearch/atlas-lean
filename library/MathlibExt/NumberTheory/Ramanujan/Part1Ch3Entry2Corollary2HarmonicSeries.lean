@@ -128,54 +128,8 @@ private lemma summable_harm_aux (x : ℂ) : Summable (fun j : ℕ =>
         rw [hfac_eq]
         field_simp
 
-private lemma summable_alt_aux (x : ℂ) :
-    Summable (fun j : ℕ =>
-        ((-1 : ℂ) ^ j * x ^ (j + 1) / ((Nat.factorial (j + 1) : ℂ) * ((j + 1 : ℕ) : ℂ)))) := by
-  have hbase : Summable (fun j : ℕ => (‖x‖ ^ (j + 1) / (Nat.factorial (j + 1) : ℝ))) := by
-    have h := Real.summable_pow_div_factorial ‖x‖
-    have h2 := (summable_nat_add_iff (1 : ℕ)).mpr h
-    simpa [add_comm] using h2
-  refine Summable.of_norm_bounded hbase fun j => ?_
-  have hfact_pos : (0 : ℝ) < (Nat.factorial (j + 1) : ℝ) := by
-    exact_mod_cast Nat.factorial_pos (j + 1)
-  have e1 : ‖(-1 : ℂ) ^ j‖ = 1 := by simp
-  have e2 : ‖x ^ (j + 1)‖ = ‖x‖ ^ (j + 1) := norm_pow _ _
-  have e3 : ‖((Nat.factorial (j + 1) : ℂ))‖ = (Nat.factorial (j + 1) : ℝ) :=
-    Complex.norm_natCast _
-  have e4 : ‖(((j + 1 : ℕ)) : ℂ)‖ = ((j + 1 : ℕ) : ℝ) := Complex.norm_natCast _
-  have hnorm : ‖(-1 : ℂ) ^ j * x ^ (j + 1) / ((Nat.factorial (j + 1) : ℂ) * ((j + 1 : ℕ) : ℂ))‖
-      = ‖x‖ ^ (j + 1) / ((Nat.factorial (j + 1) : ℝ) * ((j + 1 : ℕ) : ℝ)) := by
-    rw [norm_div, norm_mul, e1, e2, norm_mul, e3, e4, one_mul]
-  rw [hnorm]
-  apply div_le_div_of_nonneg_left (pow_nonneg (norm_nonneg _) _) hfact_pos ?_
-  have h1 : (1 : ℝ) ≤ ((j + 1 : ℕ) : ℝ) := by
-    have h : (1 : ℕ) ≤ j + 1 := Nat.le_add_left 1 j
-    exact_mod_cast h
-  calc (Nat.factorial (j + 1) : ℝ) = (Nat.factorial (j + 1) : ℝ) * 1 := by ring
-    _ ≤ (Nat.factorial (j + 1) : ℝ) * ((j + 1 : ℕ) : ℝ) := by
-      apply mul_le_mul_of_nonneg_left h1 (le_of_lt hfact_pos)
-
-private lemma exp_hasSum_aux (x : ℂ) :
-    HasSum (fun n : ℕ => x ^ n / (Nat.factorial n : ℂ)) (Complex.exp x) := by
-  have h := NormedSpace.expSeries_hasSum_exp (𝕂 := ℂ) (𝔸 := ℂ) x
-  have h2 : (fun n : ℕ => ((NormedSpace.expSeries ℂ ℂ n) fun _ => x))
-      = (fun n : ℕ => x ^ n / (Nat.factorial n : ℂ)) := by
-    funext n
-    exact NormedSpace.expSeries_apply_eq_div x n
-  rw [h2] at h
-  rwa [← Complex.exp_eq_exp_ℂ] at h
-
-private noncomputable def cauchyF (x : ℂ) (k : ℕ) : ℂ := x ^ k / (Nat.factorial k : ℂ)
-
 private noncomputable def cauchyG (x : ℂ) (n : ℕ) : ℂ :=
   (-1 : ℂ) ^ (n - 1) * x ^ n / (((n : ℕ) : ℂ) * (Nat.factorial n : ℂ))
-
-private noncomputable def cauchyH (x : ℂ) (n : ℕ) : ℂ :=
-  ((_root_.harmonic n : ℚ) : ℂ) * x ^ n / (Nat.factorial n : ℂ)
-
-private lemma cauchyG_zero_aux (x : ℂ) : cauchyG x 0 = 0 := by
-  unfold cauchyG
-  simp
 
 private lemma cauchyG_succ_aux (x : ℂ) (j : ℕ) :
     cauchyG x (j + 1)
@@ -183,15 +137,6 @@ private lemma cauchyG_succ_aux (x : ℂ) (j : ℕ) :
   unfold cauchyG
   have h1 : (j + 1 - 1) = j := Nat.add_sub_cancel j 1
   rw [h1, mul_comm ((((j + 1 : ℕ))) : ℂ) _]
-
-private lemma cauchyF_norm_aux (x : ℂ) : Summable (fun k => ‖cauchyF x k‖) := by
-  have h := Real.summable_pow_div_factorial ‖x‖
-  have heq : (fun k => ‖cauchyF x k‖) = (fun k : ℕ => ‖x‖ ^ k / (Nat.factorial k : ℝ)) := by
-    funext k
-    unfold cauchyF
-    rw [norm_div, norm_pow, Complex.norm_natCast]
-  rw [heq]
-  exact h
 
 private lemma cauchyG_norm_aux (x : ℂ) : Summable (fun n => ‖cauchyG x n‖) := by
   have hbase := Real.summable_pow_div_factorial ‖x‖
@@ -221,6 +166,40 @@ private lemma cauchyG_norm_aux (x : ℂ) : Summable (fun n => ‖cauchyG x n‖)
       _ ≤ (Nat.factorial n : ℝ) * ((n : ℕ) : ℝ) := by
         apply mul_le_mul_of_nonneg_left hnpos (le_of_lt hfact_pos)
       _ = ((n : ℕ) : ℝ) * (Nat.factorial n : ℝ) := by ring
+
+private lemma summable_alt_aux (x : ℂ) :
+    Summable (fun j : ℕ =>
+        ((-1 : ℂ) ^ j * x ^ (j + 1) / ((Nat.factorial (j + 1) : ℂ) * ((j + 1 : ℕ) : ℂ)))) := by
+  have h := (summable_nat_add_iff 1).mpr (Summable.of_norm (cauchyG_norm_aux x))
+  simpa only [cauchyG_succ_aux] using h
+
+private lemma exp_hasSum_aux (x : ℂ) :
+    HasSum (fun n : ℕ => x ^ n / (Nat.factorial n : ℂ)) (Complex.exp x) := by
+  have h := NormedSpace.expSeries_hasSum_exp (𝕂 := ℂ) (𝔸 := ℂ) x
+  have h2 : (fun n : ℕ => ((NormedSpace.expSeries ℂ ℂ n) fun _ => x))
+      = (fun n : ℕ => x ^ n / (Nat.factorial n : ℂ)) := by
+    funext n
+    exact NormedSpace.expSeries_apply_eq_div x n
+  rw [h2] at h
+  rwa [← Complex.exp_eq_exp_ℂ] at h
+
+private noncomputable def cauchyF (x : ℂ) (k : ℕ) : ℂ := x ^ k / (Nat.factorial k : ℂ)
+
+private noncomputable def cauchyH (x : ℂ) (n : ℕ) : ℂ :=
+  ((_root_.harmonic n : ℚ) : ℂ) * x ^ n / (Nat.factorial n : ℂ)
+
+private lemma cauchyG_zero_aux (x : ℂ) : cauchyG x 0 = 0 := by
+  unfold cauchyG
+  simp
+
+private lemma cauchyF_norm_aux (x : ℂ) : Summable (fun k => ‖cauchyF x k‖) := by
+  have h := Real.summable_pow_div_factorial ‖x‖
+  have heq : (fun k => ‖cauchyF x k‖) = (fun k : ℕ => ‖x‖ ^ k / (Nat.factorial k : ℝ)) := by
+    funext k
+    unfold cauchyF
+    rw [norm_div, norm_pow, Complex.norm_natCast]
+  rw [heq]
+  exact h
 
 private lemma choose_ratio_aux (N k : ℕ) :
     ((Nat.choose N k : ℕ) : ℂ) / ((k + 1 : ℕ) : ℂ) =
@@ -414,20 +393,11 @@ private theorem corollary2_core_aux (x : ℂ) :
       change HasSum (fun n : ℕ => x ^ n / (Nat.factorial n : ℂ)) (Complex.exp x)
       exact exp_hasSum_aux x
     exact HasSum.tsum_eq h
-  have hGsumm : Summable (fun n : ℕ => cauchyG x n) :=
-    Summable.of_norm (cauchyG_norm_aux x)
   have hGtsum : (∑' n : ℕ, cauchyG x n)
       = (∑' j : ℕ, ((-1 : ℂ) ^ j * x ^ (j + 1)
         / ((Nat.factorial (j + 1) : ℂ) * ((j + 1 : ℕ) : ℂ)))) := by
-    have h0 : cauchyG x 0 = 0 := cauchyG_zero_aux x
-    have hshift : (fun j : ℕ => cauchyG x (j + 1))
-        = (fun j : ℕ => ((-1 : ℂ) ^ j * x ^ (j + 1)
-          / ((Nat.factorial (j + 1) : ℂ) * ((j + 1 : ℕ) : ℂ)))) := by
-      funext j
-      exact cauchyG_succ_aux x j
-    have h := Summable.tsum_eq_zero_add hGsumm
-    rw [h0, zero_add, hshift] at h
-    exact h
+    simpa only [cauchyG_zero_aux, zero_add, cauchyG_succ_aux] using
+      (Summable.of_norm (cauchyG_norm_aux x)).tsum_eq_zero_add
   have hconv : (fun n : ℕ => ∑ k ∈ Finset.range (n + 1), cauchyF x k * cauchyG x (n - k))
       = (fun n : ℕ => cauchyH x n) := by
     funext n
@@ -437,30 +407,19 @@ private theorem corollary2_core_aux (x : ℂ) :
         / ((Nat.factorial (j + 1) : ℂ) * ((j + 1 : ℕ) : ℂ))))) := by
     rw [← hconv, ← hFtsum, ← hGtsum]
     exact hCauchy
-  have hHsum : Summable (fun n : ℕ => cauchyH x n) := by
-    have hshift : Summable (fun j : ℕ => cauchyH x (j + 1)) := by
-      change Summable
-        (fun j : ℕ => (_root_.harmonic (j + 1) : ℂ) * x ^ (j + 1) / (Nat.factorial (j + 1) : ℂ))
-      exact hS1
-    exact (summable_nat_add_iff 1).mp hshift
   have hteq : (∑' n : ℕ, cauchyH x n) = Complex.exp x *
       (∑' j : ℕ, ((-1 : ℂ) ^ j * x ^ (j + 1)
         / ((Nat.factorial (j + 1) : ℂ) * ((j + 1 : ℕ) : ℂ)))) :=
     HasSum.tsum_eq hH
   have hHtransfer : (∑' n : ℕ, cauchyH x n)
       = (∑' j : ℕ, (_root_.harmonic (j + 1) : ℂ) * x ^ (j + 1) / (Nat.factorial (j + 1) : ℂ)) := by
-    have h := Summable.tsum_eq_zero_add hHsum
     have h0 : cauchyH x 0 = 0 := by
       change ((_root_.harmonic 0 : ℚ) : ℂ) * x ^ 0 / (Nat.factorial 0 : ℂ) = 0
       have hz : _root_.harmonic 0 = 0 := by simp
       rw [hz]
       simp
-    have hfun : (fun b : ℕ => cauchyH x (b + 1))
-        = (fun j : ℕ => (_root_.harmonic (j + 1) : ℂ) * x ^ (j + 1) /
-          (Nat.factorial (j + 1) : ℂ)) :=
-      rfl
-    rw [h0, zero_add, hfun] at h
-    exact h
+    rw [hH.summable.tsum_eq_zero_add, h0, zero_add]
+    rfl
   rw [← hHtransfer]
   exact hteq
 

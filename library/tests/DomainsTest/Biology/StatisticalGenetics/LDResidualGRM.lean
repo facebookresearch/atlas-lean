@@ -142,10 +142,10 @@ private theorem hvar : 0 < totalResidualVariance Xtest Ptest := by
   linarith
 
 private theorem orth_test : ldResidual Xtest Ptest 1 ⬝ᵥ (predecessorMatrix Xtest Ptest 1 *ᵥ fun _ => 1) = 0 :=
-  ldResidual_orthogonal 6 2 (by norm_num) Xtest hXtest postest hpostest false Ptest hPtest hGramtest hvar 1 (fun _ => 1)
+  ldResidual_orthogonal 6 2 Xtest Ptest hGramtest 1 (fun _ => 1)
 
 private theorem orth_empty : ldResidual Xtest Ptest 0 ⬝ᵥ (predecessorMatrix Xtest Ptest 0 *ᵥ fun _ => 1) = 0 :=
-  ldResidual_orthogonal 6 2 (by norm_num) Xtest hXtest postest hpostest false Ptest hPtest hGramtest hvar 0 (fun _ => 1)
+  ldResidual_orthogonal 6 2 Xtest Ptest hGramtest 0 (fun _ => 1)
 
 private theorem huniv1 : (Finset.univ : Finset ↥(Ptest 1)) = {⟨0, Finset.mem_singleton_self 0⟩} := by
   ext ⟨v, hv⟩

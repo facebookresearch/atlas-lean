@@ -117,8 +117,9 @@ def fullLineCross (d : Fin n → Fin 4) (m : ℤ) : ℕ :=
   (Finset.univ.filter (fun k : Fin n =>
     isVertEdge (d k) ∧ min ((pos d k).2) ((pos d (k + 1)).2) = m)).card
 
-/-- A closed walk crosses the line `y = m + 1/2` upwards as often as downwards. -/
-theorem upDown_card_eq (d : Fin n → Fin 4) (_hclosed : ∑ i, stepOf (d i) = 0) (m : ℤ) :
+/-- Any cyclic step sequence `d : Fin n → Fin 4` crosses the line `y = m + 1/2` upwards
+as often as downwards (no closure hypothesis is required). -/
+theorem upDown_card_eq (d : Fin n → Fin 4) (m : ℤ) :
     (Finset.univ.filter
         (fun k : Fin n => (pos d k).2 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).2)).card
       = (Finset.univ.filter
@@ -190,7 +191,7 @@ theorem fullLineCross_even (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) 
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
     exact hiff k
   have heq : (Finset.univ.filter Pup).card = (Finset.univ.filter Pdown).card := by
-    simp only [hPup, hPdown]; exact upDown_card_eq d hclosed m
+    simp only [hPup, hPdown]; exact upDown_card_eq d m
   rw [fullLineCross, hsplit, Finset.card_union_of_disjoint hdisj, heq]
   exact ⟨_, rfl⟩
 

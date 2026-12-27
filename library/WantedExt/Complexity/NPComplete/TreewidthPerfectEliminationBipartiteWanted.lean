@@ -21,9 +21,9 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteDefs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteWanted
 public import WantedExt.Complexity.NPComplete.TreewidthWanted
 
 @[expose] public section
@@ -50,7 +50,7 @@ for a bipartite graph `B = (V,E)` if `B[V ∖ S_k]` has no edges, and each edge 
 bisimplicial in `B[V ∖ S_{i-1}]`. `B` is perfect elimination bipartite if it admits a perfect
 edge elimination ordering." The predicate is
 `FeedbackVertexSetPerfectEliminationBipartite.IsPerfectEliminationBipartite` from
-`WantedExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteWanted` (Mathlib's
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteDefs` (Mathlib's
 `SimpleGraph.IsBipartite` plus a perfect edge elimination ordering, given as a list of vertex
 pairs), reused unchanged. ISGCI records TREEWIDTH as NP-complete on this class, citing Liu
 (2014).

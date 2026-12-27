@@ -1953,16 +1953,17 @@ open Set MeasureTheory in
 /-- **Sections of open sets avoiding a horizontal segment.** Let $a, b, c, n$ be real numbers with
 $c \ge 0$, and let $S \subseteq [0, n]^2$ be an open set that does not contain the closed
 horizontal segment $[a, a + c] \times \{b\}$ in the sense of containment of planar point sets.
-Then for every $y \in [0, n]$ the horizontal section $\{x \in \mathbb{R} : (x, y) \in S\}$ has
-one-dimensional Lebesgue measure at most $c$.
+Then for every $y \in \mathbb{R}$ the horizontal section $\{x \in \mathbb{R} : (x, y) \in S\}$ has
+one-dimensional Lebesgue measure at most $c$ (Geneson states $y \in [0, n]$; extending to all
+$y \in \mathbb{R}$ is derived here).
 
 Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.8
 (`integers-2024-A1-lem-2-8`). -/
 public theorem volume_section_le_of_segment_free {a b c n : ℝ} (hc : 0 ≤ c) {S : Set (ℝ × ℝ)}
     (hS : IsOpen S) (hSn : S ⊆ Set.Icc 0 n ×ˢ Set.Icc 0 n)
     (hfree : ¬ PointSetContainsPattern S (Set.Icc a (a + c) ×ˢ {b})) :
-    ∀ y ∈ Set.Icc 0 n, MeasureTheory.volume {x : ℝ | (x, y) ∈ S} ≤ ENNReal.ofReal c := by
-  intro y _
+    ∀ y : ℝ, MeasureTheory.volume {x : ℝ | (x, y) ∈ S} ≤ ENNReal.ofReal c := by
+  intro y
   let U := (fun x : ℝ => (x, y)) ⁻¹' S
   have hU : IsOpen U := hS.preimage (continuous_id.prodMk continuous_const)
   have hUsub : U ⊆ Icc 0 n := fun _ hx => (hSn hx).1
@@ -2021,7 +2022,7 @@ public theorem opx_horizontal_segment {a b c n : ℝ} (hc : 0 ≤ c) (hcn : c �
         (Icc 0 n).indicator (fun _ => ENNReal.ofReal c) y := by
       by_cases hy : y ∈ Icc 0 n
       · rw [indicator_of_mem hy]
-        exact volume_section_le_of_segment_free hc hS hSn hfree y hy
+        exact volume_section_le_of_segment_free hc hS hSn hfree y
       · rw [indicator_of_notMem hy]
         have he : (fun x : ℝ => (x, y)) ⁻¹' S = ∅ :=
           eq_empty_of_forall_notMem fun _ hx => hy (hSn hx).2

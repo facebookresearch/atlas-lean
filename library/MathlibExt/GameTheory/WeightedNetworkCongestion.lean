@@ -144,6 +144,17 @@ private theorem cost_eq (q : Fin 2 → Path) (i : Fin 2) :
   simp only [CongestionGame.weightedCost, CongestionGame.weightedLoad_eq_sum_ite]
   rfl
 
+set_option hygiene false in
+/-- In `not_isPureNash`, player `i` gains by moving to the path `p`: apply the equilibrium
+hypothesis `h` to that deviation, unfold both costs at the profile fixed by `h0` and `h1`, and
+compare them numerically. The macro reads the names `h`, `h0` and `h1` from the proof. -/
+local macro "deviate " i:term:max ppSpace p:term:max : tactic =>
+  `(tactic| (
+    have hd := h $i $p
+    rw [cost_eq, cost_eq] at hd
+    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
+    norm_num at hd))
+
 -- No profile is a pure Nash equilibrium: some player has a strictly better path. When player `1`
 -- uses `P₃` or `P₄`, player `0` gains by moving to `P₁`, unless it is there already, in which case
 -- player `1` gains by moving to `P₂`; when player `1` uses `P₁` or `P₂`, player `0` gains by
@@ -153,86 +164,22 @@ private theorem not_isPureNash (s : Fin 2 → Path) :
   intro h
   rcases path_cases (s 0) with h0 | h0 | h0 | h0 <;>
     rcases path_cases (s 1) with h1 | h1 | h1 | h1
-  · -- (p1, p1): player 0 moves to p3.
-    have hd := h 0 p3
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p1, p2): player 0 moves to p3.
-    have hd := h 0 p3
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p1, p3): player 1 moves to p2.
-    have hd := h 1 p2
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p1, p4): player 1 moves to p2.
-    have hd := h 1 p2
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p2, p1): player 0 moves to p3.
-    have hd := h 0 p3
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p2, p2): player 0 moves to p3.
-    have hd := h 0 p3
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p2, p3): player 0 moves to p1.
-    have hd := h 0 p1
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p2, p4): player 0 moves to p1.
-    have hd := h 0 p1
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p3, p1): player 1 moves to p4.
-    have hd := h 1 p4
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p3, p2): player 1 moves to p4.
-    have hd := h 1 p4
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p3, p3): player 0 moves to p1.
-    have hd := h 0 p1
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p3, p4): player 0 moves to p1.
-    have hd := h 0 p1
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p4, p1): player 0 moves to p3.
-    have hd := h 0 p3
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p4, p2): player 0 moves to p3.
-    have hd := h 0 p3
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p4, p3): player 0 moves to p1.
-    have hd := h 0 p1
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
-  · -- (p4, p4): player 0 moves to p1.
-    have hd := h 0 p1
-    rw [cost_eq, cost_eq] at hd
-    simp [Function.update_apply, Fin.sum_univ_two, h0, h1] at hd
-    norm_num at hd
+  · deviate 0 p3 -- (p1, p1)
+  · deviate 0 p3 -- (p1, p2)
+  · deviate 1 p2 -- (p1, p3)
+  · deviate 1 p2 -- (p1, p4)
+  · deviate 0 p3 -- (p2, p1)
+  · deviate 0 p3 -- (p2, p2)
+  · deviate 0 p1 -- (p2, p3)
+  · deviate 0 p1 -- (p2, p4)
+  · deviate 1 p4 -- (p3, p1)
+  · deviate 1 p4 -- (p3, p2)
+  · deviate 0 p1 -- (p3, p3)
+  · deviate 0 p1 -- (p3, p4)
+  · deviate 0 p3 -- (p4, p1)
+  · deviate 0 p3 -- (p4, p2)
+  · deviate 0 p1 -- (p4, p3)
+  · deviate 0 p1 -- (p4, p4)
 
 /-! ### Weighted network congestion games may lack pure equilibria -/
 

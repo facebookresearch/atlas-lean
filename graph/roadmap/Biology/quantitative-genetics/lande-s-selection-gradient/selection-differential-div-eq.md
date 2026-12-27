@@ -1,6 +1,6 @@
 # The Lande–Arnold selection gradient
 
-Let $W : \mathbb{R} \to \mathbb{R}$ be bounded and differentiable everywhere with derivative $W'$, let $\mu \in \mathbb{R}$ and $v > 0$, and suppose that $W'$ is integrable with respect to $N(\mu, v)$. Then
+Let $W : \mathbb{R} \to \mathbb{R}$ be differentiable everywhere with derivative $W'$ (dropping boundedness of $W$ is derived here), let $\mu \in \mathbb{R}$ and $v > 0$, and suppose that $W'$ is integrable with respect to $N(\mu, v)$. Then
 
 $$\frac{S}{v} = \frac{\int W'(z) \, dN(\mu, v)(z)}{\bar w(\mu)},$$
 

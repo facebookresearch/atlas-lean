@@ -215,10 +215,6 @@ def Tree.limit (stages : ℕ → Tree Atom) : Tree Atom where
   labels := ⋃ n, (stages n).labels
   expansions := ⋃ n, (stages n).expansions
 
-/-- **Label in a limit.** A label is in the union of stages if and only if it is in some stage. -/
-theorem Tree.mem_limit_labels (stages : ℕ → Tree Atom) (p : List Bool) (F : Formula Atom) :
-    (p, F) ∈ (limit stages).labels ↔ ∃ n, (p, F) ∈ (stages n).labels := Set.mem_iUnion
-
 /-- **Expansion in a limit.** An expansion record is in the union of stages if and only if it is
 in some stage. -/
 theorem Tree.mem_limit_expansions (stages : ℕ → Tree Atom) (p : List Bool) (F : Formula Atom) :

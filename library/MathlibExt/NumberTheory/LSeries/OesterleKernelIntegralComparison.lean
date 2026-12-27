@@ -174,7 +174,6 @@ Source: recomputed; it is the comparison step of Oesterlé's (3.4.3), J. Oesterl
 classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.4 (p. 317). -/
 theorem kernelIntegral_le_of_integrated_le_of_fundamental {d : ℤ}
-    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
     (hd : 4 < d)
     {M : ℝ} (hM : 0 < M) {r : ℕ} {σ : ℝ} (hσ : 1 < σ) (μ μ' : Fin r → Measure ℝ)
     (hμ : ∀ j, IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) (μ j))

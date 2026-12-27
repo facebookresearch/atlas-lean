@@ -1,6 +1,6 @@
 # Counting-regular languages
 
-- [Is Counting Regular](is-counting-regular.md)
+- [Counting-regular languages](is-counting-regular.md)
 - [Is Strongly Counting Regular](is-strongly-counting-regular.md)
 - [Is Counting Regular congr counts](is-counting-regular-congr-counts.md)
 - [Count At Length relabel](count-at-length-relabel.md)

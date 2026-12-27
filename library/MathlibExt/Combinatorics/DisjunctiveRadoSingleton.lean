@@ -36,16 +36,15 @@ set_option autoImplicit false
 
 namespace MathlibExt.Combinatorics.DisjunctiveRadoWanted
 
--- Retain the source's hypothesis `m ≤ a`, although the all-ones solution does not need it.
-set_option linter.unusedVariables false in
-/-- **Proposition 2** (quoted): for `4 ≤ m ≤ a`, the Rado number of
+/-- **Proposition 2** (quoted): for natural numbers `a` and `m ≥ 4`, the Rado number of
 `∑_{i=1}^{m-2} x_i + a x_{m-1} - x_m = a + m - 3` is `1`.
 
 Source: Srashti Dwivedi and Amitabha Tripathi, "On the Two-Color Disjunctive
 Rado Number for the Equations `∑_{i=1}^{m-2} x_i + a x_{m-1} - x_m = c_j`,
 `j = 1, 2`", INTEGERS 25 (2025), Article A108, Proposition 2 (from
-[5, Proposition 1]). -/
-theorem isLeast_disjRadoSet_eq_one (a m : ℕ) (hm : 4 ≤ m) (hma : m ≤ a) :
+[5, Proposition 1]).
+The source assumes `m ≤ a`; the case `a < m` is derived here. -/
+theorem isLeast_disjRadoSet_eq_one (a m : ℕ) (hm : 4 ≤ m) :
     IsLeast (disjRadoSet m a {(a : ℤ) + m - 3}) 1 := by
   unfold disjRadoSet
   refine ⟨⟨le_rfl, ?_⟩, fun _ hR => hR.1⟩

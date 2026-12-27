@@ -42,7 +42,7 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### The certificate and the decoded check -/
 
-private abbrev Certificate := List ℕ × List ℕ
+public abbrev Certificate := List ℕ × List ℕ
 
 open GraphColoring.Verification in
 private theorem identity_coloring {n : ℕ} {es : List (ℕ × ℕ)}
@@ -76,7 +76,7 @@ private theorem follows_iff {n v a b : ℕ} {es : List (ℕ × ℕ)} (hb : b < n
     · exact ⟨_, h, .inl ⟨rfl, rfl⟩⟩
     · exact ⟨_, h, .inr ⟨rfl, rfl⟩⟩
 
-private def check (i : HamiltonianPathBetweenTwoPointsInstance) (c : Certificate) : Bool :=
+public def check (i : HamiltonianPathBetweenTwoPointsInstance) (c : Certificate) : Bool :=
   let (n, es, u, v) := i
   let (s, p) := c
   GraphColoring.Verification.ok n n es es && decide (u < n) && decide (v < n) &&
@@ -104,7 +104,7 @@ private theorem walk_of_scan {n : ℕ} {es : List (ℕ × ℕ)} (v : Fin n) (t :
       exact List.mem_cons.mpr (.inl (congrArg Fin.val h))
     exact ⟨.cons hadj q, by simp [hq, w]⟩
 
-private theorem check_sound {n u v : ℕ} {es : List (ℕ × ℕ)} {s p : List ℕ}
+public theorem check_sound {n u v : ℕ} {es : List (ℕ × ℕ)} {s p : List ℕ}
     (h : check (n, es, u, v) (s, p) = true) :
     WellFormed (n, es, u, v) ∧ HamiltonianPathBetweenTwoPointsFeasible (n, es, u, v) := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
@@ -167,7 +167,7 @@ private theorem vertex_bound {n : ℕ} {es : List (ℕ × ℕ)} {u v : Fin n}
     h ⟨a, List.mem_range.mp ha⟩ (hp.mem_support _)
   simpa [endpoints, two_mul] using (List.nodup_range.subperm sub).length_le
 
-private theorem check_complete {x : List Bool} {n u v : ℕ} {es : List (ℕ × ℕ)}
+public theorem check_complete {x : List Bool} {n u v : ℕ} {es : List (ℕ × ℕ)}
     (hx : bitDecode x = some ((n, es, u, v) : HamiltonianPathBetweenTwoPointsInstance))
     (hw : WellFormed (n, es, u, v)) (hf : HamiltonianPathBetweenTwoPointsFeasible (n, es, u, v)) :
     ∃ c : Certificate, check (n, es, u, v) c = true ∧
@@ -231,7 +231,7 @@ private def checkFrames (i s p : List Bool) : Bool :=
     allF containsFrame p s && decide (decodeNat (firstFrame p) = decodeNat u) &&
     all2 nextFrame i p (afterFrame p ++ delimit n)
 
-private def verify (q : List Bool × List Bool) : Bool :=
+public def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := HamiltonianPathBetweenTwoPointsInstance) q.1).isSome &&
     (bitDecode (α := Certificate) q.2).isSome &&
     checkFrames q.1 (firstFrame q.2) (afterFrame q.2)
@@ -295,7 +295,7 @@ private theorem checkFrames_eq {x s p : List Bool} {n u v : ℕ} {es : List (ℕ
     all2_decode hp hrs (fun a b _ _ ha hb => nextFrame_eq hx ha hb), Option.some.inj hn]
   rfl
 
-private theorem verify_eq {x w : List Bool} {i : HamiltonianPathBetweenTwoPointsInstance}
+public theorem verify_eq {x w : List Bool} {i : HamiltonianPathBetweenTwoPointsInstance}
     {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
     verify (x, w) = check i c := by
   obtain ⟨n, es, u, v⟩ := i
@@ -344,7 +344,7 @@ private theorem polyCheckFrames {i s p : List Bool → List Bool}
   exact combine Bool.and (combine Bool.and hperm (polyNatEq (hp.comp f) (huv.comp f)))
     (polyAll2 polyNextFrame hi hp (polyAppend (hp.comp g) hd))
 
-private theorem polyVerify : IsPolyTime verify := by
+public theorem polyVerify : IsPolyTime verify := by
   have hunframe : IsPolyTime unframeBits := polyBlocks _ _ _
   have hx := polyFirstFrame.comp hunframe
   have hw := polyAfterFrame.comp hunframe

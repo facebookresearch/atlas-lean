@@ -71,8 +71,7 @@ private theorem quotient_recurrence (L : LucasSequenceParams) (hP : L.p ≠ 0) (
     lucasU L (2 * (n + 2)) / L.p =
       (L.p ^ 2 - 2 * L.q) * (lucasU L (2 * (n + 1)) / L.p) -
         L.q ^ 2 * (lucasU L (2 * n) / L.p) := by
-  have h := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L)
-    2 0 (by decide)).1 n
+  have h := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 0).1 n
   simp only [Nat.add_zero] at h
   have hv : lucasV L 2 = L.p ^ 2 - 2 * L.q := by simp [lucasV]; ring
   rw [hv] at h
@@ -140,12 +139,10 @@ private theorem quotient_composite (L : LucasSequenceParams) (hP : L.p ≠ 0)
     rw [he]
     exact hbounds.2.2
   have huR (n : ℕ) : u (n + 2) = a * u (n + 1) - b ^ 2 * u n := by
-    have h := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L)
-      2 1 (by decide)).1 n
+    have h := (subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 1).1 n
     simpa only [u, ha, b, sq_abs] using h
   have hvR (n : ℕ) : v (n + 2) = a * v (n + 1) - b ^ 2 * v n := by
-    have h := (subsequence_secondOrderRecurrence L (lucasV L) (lucasV_add_two L)
-      2 1 (by decide)).1 n
+    have h := (subsequence_secondOrderRecurrence L (lucasV L) (lucasV_add_two L) 2 1).1 n
     rw [ha] at h
     apply mul_left_cancel₀ hP
     rw [hv]

@@ -1,6 +1,6 @@
-# With $u > 0$ and $0 \le V_{DS} \le u$ the current is the triode value
+# With $u > 0$ and $V_{DS} \le u$ the current is the triode value
 
-For all real $\beta$ and real $u$, $V_{DS}$ with $u > 0$ and $0 \le V_{DS} \le u$, the
+For all real $\beta$ and real $u$, $V_{DS}$ with $u > 0$ and $V_{DS} \le u$, the
 [square-law drain current](current.md) $I(\beta, u, V_{DS})$ ($0$ for $u \le 0$, the
 [triode formula](triode-current.md) for $u > 0$ and $V_{DS} \le u$, the
 [saturation formula](saturation-current.md) for $u > 0$ and $V_{DS} > u$) is

@@ -395,7 +395,7 @@ noncomputable def ghsiAgreementProb (K : Sym2 V → ℝ) (hf : V → ℝ)
 lemma ghsiFibreMass_pos (K : Sym2 V → ℝ) (hf : V → ℝ)
     (q : ConfigSpace V) : 0 < ghsiFibreMass G K hf q := by
   unfold ghsiFibreMass
-  exact Finset.sum_pos (fun _ _ => mul_pos (wJ_pos _ _ _ _) (wJ_pos _ _ _ _))
+  exact Finset.sum_pos (fun _ _ => mul_pos (Real.exp_pos _) (Real.exp_pos _))
     Finset.univ_nonempty
 
 lemma ghsiAgreementProb_nonneg (K : Sym2 V → ℝ) (hf : V → ℝ) :

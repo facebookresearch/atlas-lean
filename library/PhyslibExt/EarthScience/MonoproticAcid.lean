@@ -42,12 +42,11 @@ this is one chosen ideal model, not general carbonate uniqueness.
 
 namespace EarthScience
 
-set_option linter.unusedVariables false in
-/-- Uniqueness: for ideal monoprotic acid with total `C > 0` and
+/-- Uniqueness: for ideal monoprotic acid with real total `C` and
 `K > 0`, a hydrogen concentration `h > 0` satisfying
 `h ^ 2 + K * h - K * C = 0` is uniquely
 `(-K + sqrt (K ^ 2 + 4 * K * C)) / 2`. -/
-theorem monoprotic_acid_h_unique {K C h : ℝ} (hK : 0 < K) (hC : 0 < C)
+theorem monoprotic_acid_h_unique {K C h : ℝ} (hK : 0 < K)
     (hh : 0 < h) (heq : h ^ 2 + K * h - K * C = 0) :
     h = (-K + Real.sqrt (K ^ 2 + 4 * K * C)) / 2 := by
   have hsq : (2 * h + K) ^ 2 = K ^ 2 + 4 * K * C := by linear_combination 4 * heq

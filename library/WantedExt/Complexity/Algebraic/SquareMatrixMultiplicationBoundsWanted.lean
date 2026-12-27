@@ -101,26 +101,6 @@ theorem_wanted schonhage1981Upper :
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal (Real.log 140600 / Real.log 110)
 
-/-- **Pan's 1981 bound on the matrix multiplication exponent.** For every field $F$, the square
-matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.5161$.
-
-Source: C15a [P1981], Pan's decimal bound `2.5161`. -/
-theorem_wanted pan1981Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((25161 : ℝ) / 10000)
-
-/-- **Romani's 1982 bound on the matrix multiplication exponent.** For every field $F$, the
-square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.5166$.
-
-Source: C15a [R1982], Romani's decimal bound `2.5166`. -/
-theorem_wanted romani1982Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((25166 : ℝ) / 10000)
-
 /-- **Coppersmith–Winograd 1982 bound on the square exponent.** For every field $F$, the square
 matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
 $\omega(F) \le 2.495548$.
@@ -240,17 +220,5 @@ theorem_wanted dupontEisenbergerEtAl2026Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((2371177 : ℝ) / 1000000)
-
-/-- **The square exponent depends only on the characteristic.** If two infinite fields $F$ and $K$
-have the same characteristic, then the square matrix multiplication exponents of $F$ and $K$ in the
-arithmetic-circuit model are equal.
-
-Source: C15a additional comments and [S1981]: the exponent depends only on
-the field characteristic. This circuit-model transfer is not proved. -/
-theorem_wanted characteristicInvariance :
-    ∀ (F : Type u) (K : Type v) [Field F] [Field K] [Infinite F] [Infinite K],
-      ringChar F = ringChar K →
-      squareMatrixMultiplicationCircuitExponent F =
-        squareMatrixMultiplicationCircuitExponent K
 
 end Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted

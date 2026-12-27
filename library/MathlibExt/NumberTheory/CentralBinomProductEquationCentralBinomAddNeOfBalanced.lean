@@ -65,7 +65,7 @@ private theorem logF9_upper_of_no_prime_shift (n : ℕ) (hn : 1 ≤ n)
     logF9 n ≤ (18900 / 279 + 18900 / 657 + 18900 / 963 : ℝ) * n * Real.log 3.4
       + Real.sqrt (2100 * n) * Real.log (2100 * n) + 5670 * Real.log (2100 * n) := by
   classical
-  rw [U9_bridge n hn]
+  rw [U9_bridge n]
   set P := Nat.primesBelow (2100 * n + 1) with hP
   rw [← Finset.sum_filter_add_sum_filter_not P (fun p => p ≤ 1890 * n)]
   have hsplit := Finset.sum_filter_add_sum_filter_not

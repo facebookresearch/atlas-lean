@@ -4,28 +4,42 @@ Peano arithmetic and [Heyting arithmetic](heyting-arithmetic.md) have the same p
 $t_f$, $\mathrm{PA} \vdash \forall x\, \exists y\, t_f(x, y) = 0$ exactly when $\mathrm{HA} \vdash \forall x\, \exists y\, t_f(x, y) = 0$. The same holds for every sentence $\forall x\, \exists y\, R(x, y)$
 with $R$ primitive recursive, and in particular, taking $R$ to be $\bot$, the consistency of HA is equivalent to that of PA.
 
-The nontrivial direction applies the negative translation. Translating a PA derivation gives an intuitionistic derivation from the translated axioms, and these
-are theorems of HA: the translation of a quantifier-free axiom is equivalent to it because equality of numbers is decidable in HA, and the translation of an
-instance of induction is an instance of induction for the translated formula. This gives $\mathrm{HA} \vdash \neg\neg \exists y\, t_f(x, y) = 0$ with $x$ free, and the proof then
-removes the double negation uniformly in $x$, by Markov's rule with parameters for the decidable formula $t_f(x, y) = 0$. The closed Markov rule gives only
-$\mathrm{HA} \vdash \exists y\, t_f(\underline{n}, y) = 0$ for each numeral $n$ separately; the rule with parameters has a syntactic proof by Friedman's translation.
+Here $\mathrm{PA}$ and $\mathrm{HA}$ denote Peano and Heyting arithmetic with the same primitive
+recursive function symbols and defining equations. The variables $x$ and $y$ range over natural
+numbers, $t_f$ is the test for an algorithm computing the recursive function $f$, and a primitive
+recursive predicate is written as a zero test for a primitive recursive function. The symbol $\bot$
+denotes falsity.
 
 ## Depends on
 
 - [Heyting arithmetic](heyting-arithmetic.md)
+- [Peano arithmetic](../../first-order-logic/peano-arithmetic-and-robinson-s-q/patheory.md)
+- [Provability from a set of formulas](../../first-order-logic/first-order-natural-deduction/provable.md)
 - [Provably total functions of Peano arithmetic](../../../ComputerScience/type-systems-and-lambda-calculi/system-t/provably-total-functions-of-peano-arithmetic.md)
 
 ## Proof depends on
 
+- [Intuitionistic natural deduction with equality](iderivable.md)
+- [Classical natural deduction](../../first-order-logic/first-order-natural-deduction/derivable.md)
+- [Primitive recursive presentations](represents.md)
 - [Decidability of equality in Heyting arithmetic](basic-properties/decidable-equality-in-heyting-arithmetic.md)
 - [Markov's rule for closed formulas in Heyting arithmetic](basic-properties/markov-s-rule-for-closed-formulas-in-heyting-arithmetic.md)
 - [Gödel–Gentzen negative translation](../goedel-gentzen-negative-translation.md)
 
 ## Expansion
 
-This page becomes ready once:
+Two proof prerequisites remain:
 
-- Markov's rule with parameters for HA: if $\mathrm{HA} \vdash \forall x\, \neg\neg \exists y\, R(x, y)$ with $R$ primitive recursive, then $\mathrm{HA} \vdash \forall x\, \exists y\, R(x, y)$, proved by Friedman's translation (proof prerequisite; not yet stated)
+- **Soundness of Friedman's $A$-translation for HA.** Let $A$ and $B$ be HA formulas, possibly
+  with free variables in common. The translation $B \mapsto B^A$ sends $\bot$ to $A$ and each
+  equation $s=t$ between terms to $(s=t) \vee A$. It commutes with $\wedge$, $\vee$, $\to$,
+  $\forall$ and $\exists$, renaming bound variables to avoid capturing free variables of $A$.
+  If $\mathrm{HA} \vdash B$, then $\mathrm{HA} \vdash B^A$.
+- **Markov's rule with parameters for HA.** Let $\vec x$ be a finite tuple of distinct number
+  variables, $y$ another number variable and $R(\vec x,y)$ a primitive recursive predicate.
+  Write $\neg C$ for $C \to \bot$ for any formula $C$.
+  If $\mathrm{HA} \vdash \forall \vec x\, \neg\neg \exists y\, R(\vec x,y)$,
+  then $\mathrm{HA} \vdash \forall \vec x\, \exists y\, R(\vec x,y)$.
 
 ## Sources
 

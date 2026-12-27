@@ -257,7 +257,7 @@ theorem exists_auerbach_basis [FiniteDimensional 𝕜 E] :
       rw [hbi]
       exact hnorm1 i) (hcoord i)
 
-/- Biorthogonal formulation: @toskua, Avocado. -/
+/- Biorthogonal formulation: @toskua. -/
 /-- **An Auerbach basis with biorthogonal coordinate functionals.** Let `𝕜` be a real or
 complex scalar field and `E` a finite-dimensional normed `𝕜`-space. There are a basis
 `b : Basis (Fin (finrank 𝕜 E)) 𝕜 E` and continuous linear functionals `φᵢ : E →L[𝕜] 𝕜`

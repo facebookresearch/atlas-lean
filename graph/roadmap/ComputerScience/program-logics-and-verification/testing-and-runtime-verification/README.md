@@ -1,6 +1,6 @@
 # Testing and runtime verification
 
-- [Safety and co-safety properties are monitorable](safety-and-co-safety-properties-are-monitorable.md)
+- [Monitorability of safety and co-safety](monitorability-of-safety-and-co-safety/README.md)
 - [Bounded-exhaustive checking](bounded-exhaustive-checking/README.md)
 
 - [Subsumption between control-flow coverage criteria](subsumption-between-control-flow-coverage.md)

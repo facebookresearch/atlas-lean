@@ -20,10 +20,8 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import CSLibExt.Complexity.NPComplete.IndependentSetDefs
+public import CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetIndSetDecPolyManyOneRedTriangleFreeIndependentSet
 
 @[expose] public section
 
@@ -50,49 +48,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from INDEPENDENT SET (`Cslib.Complexity.Karp.indSetDec`).
+The polynomial-time many-one reduction is proved and re-exported by the module
+header above; only NP membership remains wanted here.
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev TriangleFreeIndependentSetInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : TriangleFreeIndependentSetInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range) that contains no
-triangle, and `0 < K ≤ |V|`. -/
-def WellFormed (i : TriangleFreeIndependentSetInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (Graph i).CliqueFree 3 ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-/-- Some set of at least `K` vertices contains no two adjacent vertices. -/
-def TriangleFreeIndependentSetFeasible (i : TriangleFreeIndependentSetInstance) : Prop :=
-  ∃ s : Finset (Fin i.1), i.2.2 ≤ s.card ∧ (Graph i).IsIndepSet (s : Set (Fin i.1))
-
-open Classical in
-/-- INDEPENDENT SET on triangle-free graphs as a decision problem over bitstrings. -/
-noncomputable def triangleFreeIndependentSetDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TriangleFreeIndependentSetInstance) x with
-  | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
-  | none => false
 
 /-- **INDEPENDENT SET belongs to NP on triangle-free graphs.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted triangleFreeIndependentSet_mem_NP :
     triangleFreeIndependentSetDec ∈ Cslib.Complexity.NP
-
-/-- **INDEPENDENT SET reduces to INDEPENDENT SET on triangle-free graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT20]; Poljak (1974). -/
-public theorem_wanted indSetDec_polyManyOneRed_triangleFreeIndependentSet :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.indSetDec triangleFreeIndependentSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.TriangleFreeIndependentSet

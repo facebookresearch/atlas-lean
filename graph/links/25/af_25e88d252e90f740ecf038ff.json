@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/evolution-of-latency-under-superinfection/endemic-state.md"}], "id": "af_25e88d252e90f740ecf038ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.Epidemiology.LatencySuperinfection.Parameters.endemicState"}}]}

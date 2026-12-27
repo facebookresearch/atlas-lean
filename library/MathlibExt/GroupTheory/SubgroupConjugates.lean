@@ -54,17 +54,11 @@ noncomputable def normalizerCosetsEquivConjugates (H : Subgroup G) :
       ConjAct.toConjAct g • H := by
   rfl
 
-/-- The number of conjugate subgroups is the index of the normalizer. With `Nat.card`, both
-values are zero when the coset space is infinite. -/
-theorem card_conjugateSubgroups (H : Subgroup G) :
-    Nat.card H.conjugateSubgroups = (normalizer (H : Set G)).index :=
-  Nat.card_congr H.normalizerCosetsEquivConjugates.symm
-
 /-- The number of conjugates of a subgroup divides the order of the group. With `Nat.card`, the
 order of an infinite group is zero, so the statement is trivial for infinite groups. -/
 theorem card_conjugateSubgroups_dvd_card (H : Subgroup G) :
     Nat.card H.conjugateSubgroups ∣ Nat.card G := by
-  rw [card_conjugateSubgroups]
+  rw [Nat.card_congr H.normalizerCosetsEquivConjugates.symm]
   exact (normalizer (H : Set G)).index_dvd_card
 
 end Subgroup

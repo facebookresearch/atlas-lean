@@ -81,7 +81,7 @@ def mfp2_PerCoordHighNoise (q : ℝ) : Prop :=
             / ptn_sigma p) ^ 2)
         ≤ (OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e) ^ (2 / (2 - u))
 
-theorem mfp2_noiseGap_pos {p u : ℝ} (hp : 1 / 2 < p) (_hp1 : p < 1) (_hu0 : 0 < u) (hu1 : u < 1) :
+theorem mfp2_noiseGap_pos {p u : ℝ} (hp : 1 / 2 < p) (hu1 : u < 1) :
     0 < (1 - u) - (1 - u) * (4 * p * (1 - p)) := by
   have h1u : 0 < 1 - u := by linarith
   have heq : (1 - u) - (1 - u) * (4 * p * (1 - p)) = (1 - u) * (1 - 2 * p) ^ 2 := by ring

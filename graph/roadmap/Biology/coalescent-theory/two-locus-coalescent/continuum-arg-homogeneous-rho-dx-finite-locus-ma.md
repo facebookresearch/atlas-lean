@@ -13,17 +13,22 @@ General recombination measures are a separate target: [the continuum ARG with a 
 ## Depends on
 
 - [Marked whole-chromosome ARG on [0,1) with homogeneous recombination: construction](../site-frequency-spectrum/pairwise-differences-under-poisson-mutation/marked-whole-chromosome-arg-on-0-1-with-homogene.md)
+- [The unreduced finite-locus ARG and the reduction map](marked-whole-chromosome-unreduced-finite-locus-a.md)
 - [Coalescent with recombination: ancestral-material state space and generator](coalescent-with-recombination-ancestral-material.md)
+- [Rate matrix of the two-locus coalescent](two-locus-rate.md)
 - [Covariance of the coalescence times, path form](covariance-coalescence-times.md)
 
 ## Proof depends on
 
 - [Finitely many breakpoints and a jointly measurable local-tree field](../site-frequency-spectrum/pairwise-differences-under-poisson-mutation/finitely-many-breakpoints-and-a-jointly-measurab.md)
+- [Lebesgue measure of a half-open interval](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md)
+- [Two-locus ancestral process for $n$ sequences](two-locus-ancestral-process-for-n-sequences.md)
 
 ## Expansion
 
-1. The projection and reduction maps, and the equality of the generators of the projected process and of the finite-locus process.
-2. Checks: with three loci, the rate at which $x_1$ is separated from $x_3$ is $\rho(x_3 - x_1)$, the sum of the rates of the two gaps. The two-point covariance is $f(\rho \lvert x - y \rvert)$.
+1. Measurability of the projection to the marks at $x_1, \ldots, x_k$ followed by the reduction map.
+2. The Markov property of the reduced projection and equality of its generator with that of the reduced finite-locus process.
+3. For $n = 2$, identification of $T_x$ and $T_y$ with the hitting times of the two coalescence sets on the projected path. The two-point covariance is $f(\rho \lvert x - y \rvert)$.
 
 ## Sources
 

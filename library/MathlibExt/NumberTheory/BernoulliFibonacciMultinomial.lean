@@ -60,7 +60,7 @@ public theorem sum_bernoulli_fib_two_eq_one (m : ℕ) :
     ring
   calc
     _ = (Real.sqrt 5 + (2 : ℕ) * fibBeta) ^ m := by
-      rw [add_mul_fibBeta_pow_eq_sum 2 m (by decide) (Real.sqrt 5)]
+      rw [add_mul_fibBeta_pow_eq_sum 2 m (Real.sqrt 5)]
       apply Finset.sum_congr rfl
       intro n hn
       apply Finset.sum_congr rfl

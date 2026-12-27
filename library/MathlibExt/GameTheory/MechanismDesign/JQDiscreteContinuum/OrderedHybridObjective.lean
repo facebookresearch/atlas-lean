@@ -47,9 +47,9 @@ private theorem updated_curve_data_positive_support {rr : ℕ → ℝ → ℝ} {
   dsimp only
   by_cases hd : 0 < d k
   · rcases lt_or_eq_of_le hvub with hlt | heq
-    · have hltPot := share_lt_pot hr hc hr0 hv1 hlt hlam (hF hd) hlin (hrev hd) hd (hsel hd)
+    · have hltPot := share_lt_pot hr hc hr0 hv1 hlt hlam (hF hd) hlin (hrev hd) (hsel hd)
       obtain ⟨-, hdenom, hpot, -⟩ :=
-        share_consequences hr hc hr0 hv1 hlt hlam (hF hd) hlin (hrev hd) hd (hsel hd)
+        share_consequences hr hc hr0 hv1 hlt hlam (hF hd) hlin (hrev hd) (hsel hd)
       obtain ⟨ha, hb, -, -, -, -, -, -, hγ⟩ :=
         diminishBuyer_data hr hc hr0 hv1 hlt (hcap hd) hlam hd.le hdenom
           (hF hd) hlin (hrev hd) hpot hC1

@@ -2,6 +2,7 @@
 
 - [Three-point bending of a simply supported beam](three-point-static-bending/README.md)
 - [End forces and energy of a Hermite beam element](end-forces-and-energy-of-a-hermite-beam-element.md)
+- [Which of three half-line beam boundary conditions conserve energy?](endpoint-power-for-three-half-line-beam-traces.md)
 - [Infinite beam on a Winkler foundation under a point load](infinite-beam-on-a-winkler-foundation-under-a-point-load.md)
 - [Beam modes: simply supported mode and clamped-free mode in physical units](beam-modes-simply-supported-mode-and-clamped-fre/README.md)
 - [Sine-series motion of a hinged unit beam](sine-series-for-a-hinged-unit-beam/README.md)

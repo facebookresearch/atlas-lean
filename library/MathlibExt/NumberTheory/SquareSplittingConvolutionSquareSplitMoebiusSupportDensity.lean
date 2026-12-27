@@ -42,28 +42,11 @@ namespace MetaMathlibExt
 
 open Filter Topology Asymptotics
 
-private theorem split_coords {u v : ℕ} (hu : Squarefree u) (hv : v ≠ 0) :
-    squareSplitU (u * v ^ 2) = u ∧ squareSplitV (u * v ^ 2) = v := by
-  have hn := mul_ne_zero hu.ne_zero (pow_ne_zero 2 hv)
-  have hroot : Nat.floorRoot 2 (u * v ^ 2) = v := by
-    apply Nat.eq_of_factorization_eq (Nat.floorRoot_ne_zero.mpr ⟨by decide, hn⟩) hv
-    intro p
-    rw [Nat.factorization_floorRoot, Finsupp.floorDiv_apply, Nat.factorization_mul hu.ne_zero
-      (pow_ne_zero 2 hv), Nat.factorization_pow]
-    change (u.factorization p + 2 * v.factorization p) / 2 = v.factorization p
-    have := hu.natFactorization_le_one p
-    omega
-  have hV : squareSplitV (u * v ^ 2) = v := by
-    simpa [Nat.floorRoot, hn, squareSplitV] using hroot
-  have h := squareSplitU_mul_squareSplitV_sq hn
-  rw [hV] at h
-  exact ⟨Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero (pow_ne_zero 2 hv)) h, hV⟩
-
 private theorem split_parts {n : ℕ} (hn : n ≠ 0) :
     Squarefree (squareSplitU n) ∧ squareSplitV n ≠ 0 := by
   obtain ⟨u, v, _, hv, h, hu⟩ := Nat.sq_mul_squarefree_of_pos (Nat.pos_of_ne_zero hn)
   rw [mul_comm] at h
-  obtain ⟨hU, hV⟩ := split_coords hu hv.ne'
+  obtain ⟨hU, hV⟩ := squareSplit_coords_of_squarefree hu hv.ne'
   rw [← h, hU, hV]
   exact ⟨hu, hv.ne'⟩
 
@@ -71,14 +54,14 @@ private theorem bivariate_conv (f g : ArithmeticFunction ℂ) {u v : ℕ}
     (hu : Squarefree u) (hv : v ≠ 0) :
     squareSplitConv f g (u * v ^ 2) = ∑ a ∈ u.divisors, ∑ b ∈ v.divisors,
       f (a * b ^ 2) * g (u / a * (v / b) ^ 2) := by
-  obtain ⟨hU, hV⟩ := split_coords hu hv
+  obtain ⟨hU, hV⟩ := squareSplit_coords_of_squarefree hu hv
   have hinj : Set.InjOn (fun x : ℕ × ℕ => x.1 * x.2 ^ 2) ↑(u.divisors ×ˢ v.divisors) := by
     rintro ⟨a, b⟩ hab ⟨c, d⟩ hcd h
     obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
     obtain ⟨hc, hd⟩ := Finset.mem_product.mp hcd
-    have H₁ := split_coords (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors ha))
+    have H₁ := squareSplit_coords_of_squarefree (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors ha))
       (Nat.pos_of_mem_divisors hb).ne'
-    have H₂ := split_coords (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors hc))
+    have H₂ := squareSplit_coords_of_squarefree (hu.squarefree_of_dvd (Nat.dvd_of_mem_divisors hc))
       (Nat.pos_of_mem_divisors hd).ne'
     change a * b ^ 2 = c * d ^ 2 at h
     rw [h] at H₁
@@ -100,7 +83,7 @@ private noncomputable def splitMoebius : ArithmeticFunction ℂ :=
 private theorem splitMoebius_coords {u v : ℕ} (hu : Squarefree u) (hv : v ≠ 0) :
     splitMoebius (u * v ^ 2) = (ArithmeticFunction.moebius u : ℂ) *
       ArithmeticFunction.moebius v := by
-  obtain ⟨hU, hV⟩ := split_coords hu hv
+  obtain ⟨hU, hV⟩ := squareSplit_coords_of_squarefree hu hv
   simp [splitMoebius, mul_ne_zero hu.ne_zero (pow_ne_zero 2 hv), hU, hV]
 
 private theorem quotient_moebius_sum (n : ℕ) :

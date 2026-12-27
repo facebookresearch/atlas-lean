@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/lexicographic-isomorphism-prefix-grammars.md"}], "id": "af_783b37263e47ed14b39920d2", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_lexIsomorphic_rightLinear_prefixGrammar"}}]}

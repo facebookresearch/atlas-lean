@@ -91,3 +91,8 @@
 - [Type safety: closed typed terms never get stuck](not-stuck-of-refl-trans-gen.md)
 - [Affine typing](affine-typing.md)
 - [Linear terms are affine](affine.md)
+
+## Sources
+
+- F. Pfenning, *Lecture Notes on Linear Functional Programming*, 15-814 Types and Programming Languages, Carnegie Mellon University, Fall 2025, Lecture 19, §§2–4 (not read; unverified).
+- P. Wadler, [*A taste of linear logic*](https://homepages.inf.ed.ac.uk/wadler/papers/lineartaste/lineartaste-revised.pdf), author's June 2014 revision, §5, Figure 7 (PDF p. 22), for context splitting in application and tensor rules and context sharing in additive pairs and sum branches. Original edition: *MFCS 1993*, LNCS 711, Springer, 1993 (not read; unverified).

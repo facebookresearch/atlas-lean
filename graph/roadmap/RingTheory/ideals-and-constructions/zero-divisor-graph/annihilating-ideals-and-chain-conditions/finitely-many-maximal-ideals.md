@@ -10,7 +10,7 @@ Let $R$ be a Noetherian commutative ring with identity. If each nonzero proper i
 
 ## Proof depends on
 
-- [A maximal ideal vertex is an element annihilator](maximal-vertex-witness.md)
+- [A maximal ideal vertex is an element annihilator](maximal-ideal-as-annihilator.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 

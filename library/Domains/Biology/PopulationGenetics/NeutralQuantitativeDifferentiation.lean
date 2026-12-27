@@ -25,9 +25,10 @@ import Mathlib.Tactic.Ring
 For a finite set of biallelic loci, a trait is a constant plus the sum of real per-copy effects.
 Within a population the diploid genotypes have Hardy–Weinberg laws, independently across loci.
 Over a probability space of populations, the measurable reference-allele frequencies are
-independent and have ancestral means and variances given by a common drift coefficient
-$F_{ST} \in [0,1)$. The between-population variance and twice the expected within-population
-variance partition the ancestral scale in proportions $F_{ST}$ and $1-F_{ST}$. Their ratio
+independent and have ancestral means and variances given by a common real drift coefficient
+$F_{ST}$ satisfying the moment equations. The between-population variance and twice the expected
+within-population variance partition the ancestral scale in proportions $F_{ST}$ and
+$1-F_{ST}$. Their ratio
 $Q_{ST}$ is the between-population variance divided by their sum. This is a ratio of population
 moments, not the expectation of a sample ratio. It is undefined at zero total variance.
 
@@ -118,7 +119,7 @@ private lemma diploid_moments (q : Set.Icc (0 : ℝ) 1) (a : ℝ) :
 /-- **Neutral additive trait differentiation.** Let `ι` be a finite set of biallelic loci.
 On the probability space of populations `μ`, the measurable reference-allele frequencies
 `p i` take values in `[0,1]`, are independent across loci, have means `p₀ i`, and have variances
-`F * p₀ i * (1 - p₀ i)` for a common drift coefficient `F ∈ [0,1)`. The within-population law
+`F * p₀ i * (1 - p₀ i)` for a common real drift coefficient `F`. The within-population law
 is the product over loci of Hardy–Weinberg diploid laws. The trait is a constant `c` plus `a i`
 for each reference-allele copy at locus `i`, with no dominance or epistasis.
 
@@ -134,7 +135,7 @@ See Rosenberg, Edge, Pritchard and Feldman (2019), “Polygenic adaptation: the 
 theorem qst_eq_fst_of_neutral_additive {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (a p₀ : ι → ℝ) (c : ℝ) (p : ι → Ω → ℝ)
     (hp : ∀ i ω, p i ω ∈ Set.Icc 0 1) (hp_meas : ∀ i, Measurable (p i))
-    (hp_indep : iIndepFun p μ) {F : ℝ} (_hF : F ∈ Set.Ico 0 1)
+    (hp_indep : iIndepFun p μ) {F : ℝ}
     (hp_mean : ∀ i, (∫ ω, p i ω ∂μ) = p₀ i)
     (hp_var : ∀ i, variance (p i) μ = F * p₀ i * (1 - p₀ i)) :
     let ν := fun ω i ↦ (iidGenotype (bernoulliMeasure true false ⟨p i ω, hp i ω⟩).toPMF).toMeasure

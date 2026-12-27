@@ -61,7 +61,6 @@ All processes are deterministic functions of one noise `ω : Noise` with law `no
   `e^{-λA t} A(t) → W`, `σ_n → ∞` and `A(σ_n) + B(σ_n) = n` for all large `n`; the first case
   uses `W > 0`, `λB < λA` and `ν > 0`, the second `W > 0` and `ν > 0`, and the third
   `0 < λA < λB` and `V > 0`.
-* `totalHittingTime_le_wildHittingTime`: `σ_n ≤ τ_n` whenever `A` reaches `n`.
 * `mutationCount_eq`: `K(t) = k` when `Λ(t)` lies between the `k`-th and `(k + 1)`-th arrival
   times of the clock.
 * `wildLimitFactorLaw_eq`, `wildLimitFactorLaw_singleton_zero`: for `0 < p ≤ 1` the law of
@@ -253,16 +252,6 @@ theorem mutationCount_eq {A₀ : ℕ} {αA βA ν t : ℝ} {ω : Noise} {k : ℕ
   unfold mutationCount
   exact PoissonProcess.count_of_gap clockGap _ ω (clockGap_nonneg · ω) k
     ⟨by rwa [Real.coe_toNNReal _ h0], by rwa [Real.coe_toNNReal _ h0]⟩
-
-/-- **Total size is reached no later than wildtype size.** If `A(t) ≥ n` for some `t ≥ 0`, then
-`σ_n ≤ τ_n`.
-
-Source: D. Cheek and T. Antal, *Mutation frequencies in a birth–death branching process*,
-arXiv:1710.09783v2, Section 2. -/
-theorem totalHittingTime_le_wildHittingTime {A₀ : ℕ} {αA βA αB βB ν : ℝ} {n : ℕ} {ω : Noise}
-    (h : ∃ t, 0 ≤ t ∧ n ≤ wildSize A₀ αA βA t ω) :
-    totalHittingTime A₀ αA βA αB βB ν n ω ≤ wildHittingTime A₀ αA βA n ω :=
-  csInf_le_csInf ⟨0, fun _ ht ↦ ht.1⟩ h fun _ ht ↦ ⟨ht.1, le_add_right ht.2⟩
 
 private lemma bernoulliMeasure_projIcc {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     bernoulliMeasure (1 : ℝ) 0 (Set.projIcc 0 1 zero_le_one p) =

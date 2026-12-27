@@ -171,7 +171,7 @@ example (x : WithDim concentration ℝ) (hx : 0 < x.val) : logRatio x x hx hx = 
 -- `ln (c / c°) = ln c - ln c°`.
 example : logRatio (⟨0.01⟩ : WithDim concentration ℝ) (⟨1⟩ : WithDim concentration ℝ)
     (by norm_num) one_pos = Real.log 0.01 - Real.log 1 :=
-  logRatio_eq_log_sub_log _ _
+  Real.log_div (by norm_num) (by norm_num)
 
 -- The ratio `c / c°` of two concentrations is dimensionless.
 example : IsDimensionless (concentration / concentration) :=
@@ -415,7 +415,6 @@ end PhyslibExtTest.Chemistry.QuantityCalculus
 #print axioms Chemistry.QuantityCalculus.SameDimension
 #print axioms Chemistry.QuantityCalculus.isDimensionless_div_iff
 #print axioms Chemistry.QuantityCalculus.logRatio
-#print axioms Chemistry.QuantityCalculus.logRatio_eq_log_sub_log
 #print axioms Chemistry.QuantityCalculus.logRatio_self
 #print axioms Chemistry.QuantityCalculus.logRatio_mul_mul
 #print axioms Chemistry.QuantityCalculus.logRatio_mul_left

@@ -20,11 +20,19 @@ The universal σ-algebra of a Polish space is the intersection of the completion
 - [Measurable images of measurable sets are analytic](borel-images-of-borel-sets-are-analytic.md)
 - [Borel images and preimages of analytic sets](borel-images-and-preimages-of-analytic-sets.md)
 - [Projection theorem for semianalytic functions](projection-theorem-for-semianalytic-functions.md)
+- [Analyticity of measure superlevel sets of analytic sets](analyticity-of-measure-superlevel-sets.md)
+- [Closure properties of lower semianalytic functions](closure-properties-of-lower-semianalytic-functions.md)
+- [Lower semianalyticity of the integral functional of a sign-definite lower semianalytic function](lower-semianalyticity-of-integral-functional.md)
 - [Integrating a lower semianalytic function against a stochastic kernel](integration-of-lower-semianalytic-functions.md)
 - [Jankov–von Neumann selection theorem](jankov-von-neumann-selection.md)
 - [ε-optimal measurable selectors for lower semianalytic functions](epsilon-optimal-analytically-measurable-selectors.md)
 - [Analytic sets are universally measurable](analytic-sets-are-universally-measurable.md)
 - [Projection and measurable selection for Suslin sets over the universal σ-algebra](projection-and-selection-for-suslin-sets-over-the-universal-sigma-algebra.md)
+
+- [Suslin schemes and their nuclei](suslin-scheme-and-nucleus.md)
+- [Analytic sets as nuclei of Suslin schemes of closed sets](analytic-sets-as-nuclei-of-suslin-schemes.md)
+- [Outer measure continuity and completion for a Borel probability measure](outer-measure-continuity-and-completion.md)
+- [Lusin's theorem for Suslin schemes of universally measurable sets](lusin-theorem-suslin-nucleus-universally-measurable.md)
 
 ## Sources
 

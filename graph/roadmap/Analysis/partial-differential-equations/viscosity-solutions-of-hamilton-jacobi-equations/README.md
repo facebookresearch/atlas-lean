@@ -20,6 +20,7 @@ The pages below give the definitions, consistency with classical solutions, the 
 - [Stability of viscosity supersolutions under locally uniform limits](supersolution-of-tendsto-locally-uniformly-on.md)
 - [Stability of viscosity solutions under locally uniform limits](solution-of-tendsto-locally-uniformly-on.md)
 - [Comparison principle for $\gamma u + H(Du) = f(x)$](comparison-principle-model-case.md)
+- [First loss of classical regularity for quadratic Hamilton–Jacobi flow](first-singularity-of-quadratic-hamilton-jacobi-flow.md)
 - [Uniqueness for the Dirichlet problem for $\gamma u + H(Du) = f(x)$](eq-on-of-is-viscosity-solution.md)
 - [Comparison principle for first-order equations, continuous case](comparison-principle-continuous-case.md)
 - [Comparison principle for first-order equations](comparison-principle-structure-conditions.md)

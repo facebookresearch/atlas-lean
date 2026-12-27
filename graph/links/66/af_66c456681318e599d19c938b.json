@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/actuarial-mathematics/life-contingencies/conditional-survival-from-a-life-table.md"}], "id": "af_66c456681318e599d19c938b", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/actuarial-mathematics/life-contingencies/conditional-survival-from-a-life-table.md"}], "id": "af_66c456681318e599d19c938b", "object": [{"location": {"declaration": "Domains.Biology.Demography.FiniteLifeTable.cond_survives"}}]}

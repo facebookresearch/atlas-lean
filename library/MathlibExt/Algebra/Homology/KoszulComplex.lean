@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 
 -- Author: @toskua
--- Original authors: @toskua, Avocado
+-- Original authors: @toskua
 module
 
 public import MathlibExt.LinearAlgebra.ExteriorPower.Contraction

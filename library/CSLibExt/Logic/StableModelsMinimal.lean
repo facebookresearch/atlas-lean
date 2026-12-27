@@ -56,7 +56,7 @@ private theorem rule_body_iff (r : GroundRule ℕ) (S : Finset ℕ) :
   simp [List.mem_map]
   rfl
 
-private theorem mem_derive_reduct_iff (P : NormalProgram ℕ) (M S : Finset ℕ) (x : ℕ) :
+theorem mem_derive_reduct_iff (P : NormalProgram ℕ) (M S : Finset ℕ) (x : ℕ) :
     x ∈ Cslib.Algorithms.SAT.Horn.derive (reduct P.toStableModelInstance M) S ↔
       ∃ r ∈ P, (∀ a ∈ r.neg, a ∉ M) ∧ r.pos ⊆ S ∧ r.head = x := by
   rw [Cslib.Algorithms.SAT.Horn.mem_derive]

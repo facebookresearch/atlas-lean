@@ -17,8 +17,9 @@ public import Domains.Economics.Accounting.Ledger
 
 `postAll b es` posts a finite list of journal entries, in order, to the ledger
 balances `b`. If every entry is balanced, the initial trial-balance total is
-preserved and so is the accounting equation. The proofs are list induction over the
-single-step facts `sum_post_of_isBalanced` and `accountingEquation_post`.
+preserved and so is the accounting equation. The first proof is list induction over
+the single-step fact `sum_post_of_isBalanced`; the second follows from it through
+`accountingEquation_iff_sum_eq_zero`.
 
 ## Main results
 
@@ -60,18 +61,7 @@ theorem accountingEquation_postAll {α : Type*} [Fintype α] {cls : α → Accou
     {b : α → ℝ} {es : List (α → ℝ)} (hb : AccountingEquation cls b)
     (hes : ∀ e ∈ es, IsBalanced e) :
     AccountingEquation cls (postAll b es) := by
-  induction es generalizing b with
-  | nil =>
-    simpa [postAll, List.foldl_nil] using hb
-  | cons e es ih =>
-    have he : IsBalanced e := hes e List.mem_cons_self
-    have hrest : ∀ e' ∈ es, IsBalanced e' :=
-      fun e' hm => hes e' (List.mem_cons_of_mem e hm)
-    have hstep : AccountingEquation cls (post b e) := accountingEquation_post hb he
-    have hfold : postAll b (e :: es) = postAll (post b e) es := by
-      unfold postAll
-      exact List.foldl_cons
-    rw [hfold]
-    exact ih hstep hrest
+  rw [accountingEquation_iff_sum_eq_zero] at hb ⊢
+  exact (sum_postAll_of_forall_isBalanced hes b).trans hb
 
 end MathlibExt.Economics.Accounting

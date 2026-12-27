@@ -864,14 +864,6 @@ theorem twoSidedBarIso_inv_app_op_mk (eR : R ≅ R') (eL : L ≅ L') (n : ℕ) :
       barMap eR.inv eL.inv n :=
   rfl
 
-theorem twoSidedBarIso_hom_app_len (eR : R ≅ R') (eL : L ≅ L') (Δ : SimplexCategoryᵒᵖ) :
-    (twoSidedBarIso eR eL).hom.app Δ = barMap eR.hom eL.hom (Opposite.unop Δ).len :=
-  twoSidedBarHom_app eR.hom eL.hom Δ
-
-theorem twoSidedBarIso_inv_app_len (eR : R ≅ R') (eL : L ≅ L') (Δ : SimplexCategoryᵒᵖ) :
-    (twoSidedBarIso eR eL).inv.app Δ = barMap eR.inv eL.inv (Opposite.unop Δ).len :=
-  twoSidedBarHom_app eR.inv eL.inv Δ
-
 @[simp]
 theorem twoSidedBarIso_hom_app (eR : R ≅ R') (eL : L ≅ L') (Δ : SimplexCategoryᵒᵖ) (a : A) :
     ((twoSidedBarIso eR eL).hom.app Δ).app a =

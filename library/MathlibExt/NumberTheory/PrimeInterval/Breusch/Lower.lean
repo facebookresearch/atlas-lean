@@ -315,7 +315,7 @@ lemma ratio9_dvd (m n : ℕ) (hm1 : 1 ≤ m) (hd : m ∣ Q9) :
 dividing $Q_9 = 210$, the binomial factor
 $\mathrm{ratio}_9(m, n) = N_{10}(m, n)! / (N_9(m, n)! \cdot N_1(m, n)!)$ is positive, where
 $N_k(m, n) = kn \lfloor Q_9 / m \rfloor$ for $k = 1, 9, 10$. -/
-lemma ratio9_pos (m n : ℕ) (_hn : 1 ≤ n) (hm1 : 1 ≤ m) (hd : m ∣ Q9) :
+lemma ratio9_pos (m n : ℕ) (hm1 : 1 ≤ m) (hd : m ∣ Q9) :
     0 < ratio9 m n := by
   unfold ratio9
   apply Nat.div_pos (Nat.le_of_dvd (Nat.factorial_pos _) (ratio9_dvd m n hm1 hd))
@@ -324,7 +324,7 @@ lemma ratio9_pos (m n : ℕ) (_hn : 1 ≤ n) (hm1 : 1 ≤ m) (hd : m ∣ Q9) :
 /-- **Logarithm of the binomial factor.** Let $m$ and $n$ be natural numbers with $n \ge 1$,
 $m \ge 1$ and $m \mid 210$, and put $k = 210/m$. Then
 $$\log \frac{(10nk)!}{(9nk)!\,(nk)!} = \log (10nk)! - \log (9nk)! - \log (nk)!.$$ -/
-lemma log_ratio9 (m n : ℕ) (_hn : 1 ≤ n) (hm1 : 1 ≤ m) (hd : m ∣ Q9) :
+lemma log_ratio9 (m n : ℕ) (hm1 : 1 ≤ m) (hd : m ∣ Q9) :
     Real.log ((ratio9 m n : ℕ) : ℝ)
       = Real.log (((N10m m n)!) : ℝ) - Real.log (((N9m m n)!) : ℝ)
         - Real.log (((N1m m n)!) : ℝ) := by
@@ -587,7 +587,7 @@ lemma logF9_lower (n : ℕ) (hn : 1 ≤ n) :
     have hqmem : q ∈ w9 := List.mem_toFinset.mp hq
     have hm1 : 1 ≤ q.1 := w9_pos q hqmem
     have hd : q.1 ∣ Q9 := w9_dvd q hqmem
-    have hlog := log_ratio9 q.1 n hn hm1 hd
+    have hlog := log_ratio9 q.1 n hm1 hd
     rw [hlog]
     exact logF9_term_lower q hqmem n hn
   have hsum := Finset.sum_le_sum hterm

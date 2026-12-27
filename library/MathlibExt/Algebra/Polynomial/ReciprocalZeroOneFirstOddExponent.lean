@@ -22,7 +22,7 @@ This file defines reciprocal and non-cyclotomic integer polynomials and proves
 Question Concerning Palindromic Non-cyclotomic 0,1-Polynomials", *INTEGERS* 24 (2024),
 Article A71 (<https://math.colgate.edu/~integers/vol24.html>): let `f` be an irreducible,
 reciprocal, non-cyclotomic `0,1`-polynomial of degree `2 * m` such that `f(x^2)` is
-reducible, and write `f(x) = f_e(x^2) + x^l f_o(x^2)` with `l` odd and positive,
+reducible, and write `f(x) = f_e(x^2) + x^l f_o(x^2)` with `l` odd (hence positive),
 `deg f_e = m` and `deg f_o = m - l`. Then `x^l` is the first monomial of `f` after the
 constant term, and `2 * l < m`.
 
@@ -229,10 +229,11 @@ end Stages
 
 /-- **Position of the first odd exponent.** Let $f \in \mathbb{Z}[x]$ be an irreducible,
 reciprocal, non-cyclotomic $0,1$-polynomial of degree $2m$ such that $f(x^2)$ is not
-irreducible. Let $f_e, f_o \in \mathbb{Z}[x]$ and let $\ell$ be a positive odd integer with
-$f(x) = f_e(x^2) + x^\ell f_o(x^2)$, $\deg f_e = m$ and $\deg f_o = \max(m - \ell, 0)$, where
-the degree of the zero polynomial is taken to be $0$. Then the coefficient of $x^e$ in $f$ is
-$0$ for every $1 \le e < \ell$, the coefficient of $x^\ell$ in $f$ is nonzero, and $2\ell < m$.
+irreducible. Let $f_e, f_o \in \mathbb{Z}[x]$ and let $\ell$ be an odd natural number (hence
+positive) with $f(x) = f_e(x^2) + x^\ell f_o(x^2)$, $\deg f_e = m$ and
+$\deg f_o = \max(m - \ell, 0)$, where the degree of the zero polynomial is taken to be $0$. Then the
+coefficient of $x^e$ in $f$ is $0$ for every $1 \le e < \ell$, the coefficient of $x^\ell$ in $f$
+is nonzero, and $2\ell < m$.
 
 Source: Pradipto Banerjee and Amit Kundu, "On an
 Irreducibility Question Concerning Palindromic
@@ -244,11 +245,13 @@ theorem l_eq_min_support_and_lt (f fe fo : ℤ[X]) (m l : ℕ)
     (hdeg : f.natDegree = 2 * m)
     (hdecomp : f = fe.comp (X ^ 2) + X ^ l * fo.comp (X ^ 2))
     (hfe : fe.natDegree = m) (hfo : fo.natDegree = m - l)
-    (hl : Odd l) (hl0 : 0 < l)
+    (hl : Odd l)
     (hred : ¬ Irreducible (f.comp (X ^ 2))) :
     (∀ e : ℕ, 1 ≤ e → e < l → f.coeff e = 0) ∧
       f.coeff l ≠ 0 ∧ 2 * l < m := by
   classical
+  -- An odd natural number is positive.
+  have hl0 : 0 < l := hl.pos
   -- Basic facts: `f` is monic, palindromic of degree `2 * m`, with constant term `1`.
   have hlc : f.leadingCoeff = 1 := (h01 _).resolve_left (leadingCoeff_ne_zero.mpr hirr.ne_zero)
   have hf0 : f.coeff 0 = 1 := by

@@ -107,7 +107,7 @@ lemma local_attraction_in_a_scalar_energy_balance_model {F : ℝ → ℝ} {C Tst
   intro S hS₀ hS b hb
   have hdist := MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap
     (v := fun _ => g) (f := T) (g := S) (g' := fun t => F (S t) / C)
-    (δ := 0) (ε := 0) (K := L) hb le_rfl (half_pos hr)
+    (δ := 0) (ε := 0) (K := L) (T := b) le_rfl (half_pos hr)
     (by simpa only [gronwallBound_ε0_δ0] using half_pos hr)
     (fun _ _ => hg.lipschitzOnWith) (fun t _ => (hT t).continuousAt.continuousWithinAt)
     (fun t _ => (hT t).hasDerivWithinAt) (hS.continuousOn.mono Icc_subset_Ici_self)

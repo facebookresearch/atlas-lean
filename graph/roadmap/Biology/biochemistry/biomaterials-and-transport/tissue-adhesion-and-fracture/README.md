@@ -9,3 +9,5 @@ Fracture energy and peel mechanics of hydrogels and adhesives, and empirical res
 - [Tissue-specific aldehyde–amine adhesion (empirical)](tissue-specific-aldehyde-amine-adhesion.md)
 - [Sprayable gastrointestinal hydrogel sealant (empirical)](sprayable-gastrointestinal-hydrogel-sealant.md)
 - [Rheology of injectable nanocomposite hydrogels (empirical)](injectable-nanocomposite-hydrogel-rheology.md)
+- [Microsphere surface coverage as an aldehyde-affinity proxy](microsphere-surface-coverage-as-an-aldehyde-affinity-proxy.md)
+- [Adhesive-regime area per unit interfacial length](adhesive-regime-area-per-unit-interfacial-length.md)

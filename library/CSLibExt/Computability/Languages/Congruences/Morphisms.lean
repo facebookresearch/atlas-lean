@@ -145,11 +145,6 @@ noncomputable def alphabetPreimageToSyntactic (f : Source → Target) (L : Langu
   recognizerImageToSyntactic (alphabetPreimageMorphism f L) (syntacticAccept L)
     (recognizes_alphabetPreimageMorphism f L)
 
-theorem alphabetPreimageToSyntactic_surjective (f : Source → Target)
-    (L : Language Target) : Function.Surjective (alphabetPreimageToSyntactic f L) :=
-  recognizerImageToSyntactic_surjective (alphabetPreimageMorphism f L) (syntacticAccept L)
-    (recognizes_alphabetPreimageMorphism f L)
-
 /-- **Alphabet preimages preserve finiteness of the syntactic monoid.** Let
 $f \colon \Sigma \to \Gamma$ be a map between alphabets and $L$ a language over $\Gamma$ whose
 syntactic monoid is finite. Then the syntactic monoid of the alphabet preimage

@@ -8,22 +8,27 @@ For the same mixed classical–quantum while language, deciding whether a progra
 
 ## Depends on
 
+
 - [Almost-sure termination of quantum while programs is Π⁰₂-complete](almost-sure-termination-of-quantum-programs.md)
 - [Unitary evolution and elementary gates](../../../../QuantumInformation/quantum-foundations/unitary-evolution-and-elementary-gates.md)
 - [Density matrices, pure states and reduced states](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 - [The arithmetical class Σₙ](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Reduction semantics of the Clifford+T while language](clifford-t-while-semantics.md)
 
 ## Proof depends on
 
-None.
+
+- [A decidable truncation test characterizes finite quantum runtime](quantum-past-truncation-criterion.md)
+- [Well-formed Clifford+T initial states are effectively enumerable](clifford-t-initial-state-enumeration.md)
+- [A bounded Clifford+T command produces a fair bit from any initial state](hadamard-measurement-fair-coin.md)
 
 ## Expansion
 
-Membership: $(C, \sigma) \in \mathrm{PAST}$ if and only if there is a bound $c$ such that for every $n$ the expected derivation length truncated at $n$ steps is below $c$, an $\exists\forall$ condition over a decidable relation; quantifying over all states adds one universal quantifier for $\mathrm{UPAST}$. Hardness adapts the reductions of Kaminski and Katoen for probabilistic programs, simulating each fair coin by measuring a qubit prepared in $H|0\rangle$.
+The [truncation test](quantum-past-truncation-criterion.md) gives the $\exists c\,\forall n$ membership formula for $\mathrm{PAST}$ with a decidable comparison. Applying it to every state in the [effective enumeration of initial states](clifford-t-initial-state-enumeration.md) gives the $\forall i\,\exists c\,\forall n$ formula for $\mathrm{UPAST}$, with a bound that may depend on the state indexed by $i$. If inputs range over finite ambient extensions, their finite context codes can be included in the same universal block.
 
-A good expansion links the $\Sigma^0_2$- and $\Pi^0_3$-completeness of positive almost-sure termination of probabilistic programs (Kaminski and Katoen).
+The [fair-coin command](hadamard-measurement-fair-coin.md) resets a qubit to $|0\rangle$, applies $H$, and measures it. The remaining hardness steps are to give and verify the adaptations of Kaminski and Katoen's Theorems 8 and 10 for the fixed-input and universal cases, respectively. In particular, the adaptations must show that replacing classical coin tosses with this command preserves and reflects finiteness of expected derivation length, including the correspondence over all admissible initial states in the universal case. The classical $\Sigma^0_2$- and $\Pi^0_3$-completeness results for positive almost-sure termination of probabilistic programs remain separate proof prerequisites.
 
 ## Sources
 

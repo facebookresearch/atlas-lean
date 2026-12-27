@@ -14,21 +14,10 @@ public import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.GraphonSampling
 public import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.LimitTheorem
 
 /-!
-# Graph limits: compactness and uniqueness (wanted)
+# Left convergence and cut-distance convergence (wanted)
 
-Central theorems of the theory of dense graph limits, stated on the repository's homomorphism
-densities (`homDensity`, `graphonHomDensity`), cut norms (`cutNorm`, `graphonCutNorm`) and cut
-distance (`cutDistance`), with graphons in the sense of the existing `IsGraphon` (jointly
-measurable, symmetric, values in `[0, 1]`). The finite counting lemma and the Frieze–Kannan weak
-regularity lemma are proved in `MathlibExt.Combinatorics.SimpleGraph.GraphLimits`, and the
-Lovász–Szegedy limit theorem in `MathlibExt.Combinatorics.SimpleGraph.GraphLimits.LimitTheorem`.
-
-Sources:
-* L. Lovász and B. Szegedy, *Limits of dense graph sequences*, J. Combin. Theory Ser. B 96 (2006),
-  933-957, arXiv:math/0408173.
-* C. Borgs, J. T. Chayes, L. Lovász, V. T. Sós and K. Vesztergombi, *Convergent sequences of dense
-  graphs I: Subgraph frequencies, metric properties and testing*, Adv. Math. 219 (2008), 1801-1851,
-  arXiv:math/0702004.
+The remaining statement compares convergence of all finite simple graph homomorphism densities
+with convergence in cut distance for `[0, 1]`-valued graphons.
 -/
 
 @[expose] public section
@@ -48,15 +37,5 @@ public theorem_wanted tendsto_graphonHomDensity_iff_tendsto_cutDistance
     (∀ (k : ℕ) (F : SimpleGraph (Fin k)) [DecidableRel F.Adj],
       Tendsto (fun n => graphonHomDensity F (W n)) atTop (𝓝 (graphonHomDensity F W'))) ↔
     Tendsto (fun n => cutDistance (W n) W') atTop (𝓝 0)
-
-/-- **Uniqueness of the limit.** Two graphons with values in `[0, 1]` are at cut distance `0` if and
-only if they have the same homomorphism density for every simple graph
-(Borgs–Chayes–Lovász–Sós–Vesztergombi, *Convergent sequences of dense graphs I* (2008),
-Corollary 3.10, for graphons in `W_[0,1]`). -/
-public theorem_wanted cutDistance_eq_zero_iff {U W : ℝ → ℝ → ℝ} (hU : IsGraphon U)
-    (hW : IsGraphon W) :
-    cutDistance U W = 0 ↔
-      ∀ (k : ℕ) (F : SimpleGraph (Fin k)) [DecidableRel F.Adj],
-        graphonHomDensity F U = graphonHomDensity F W
 
 end MathlibExt.Combinatorics.SimpleGraph.GraphLimitsWanted

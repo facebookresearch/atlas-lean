@@ -340,18 +340,15 @@ theorem sum_askPrice (ε : ℝ) (s : State ι M) (i : ι) (T : Finset M) :
     sdiff_eq_filter, mul_comm]
 
 omit [DecidableEq ι] in
-theorem sum_askPrice_held (ε : ℝ) (s : State ι M) (i : ι) :
-    ∑ j ∈ s.held i, askPrice ε s i j = ∑ j ∈ s.held i, price ε s j :=
-  Finset.sum_congr rfl (fun j hj => by simp [askPrice, hj])
-
-omit [DecidableEq ι] in
 /-- **`ε`-equilibrium at termination.** Every bundle `T` yields bidder `i` at most its held
 surplus at public prices plus `ε` for each item of `T` it does not hold. -/
 theorem terminal_demand {s : State ι M} (ht : IsTerminal v ε s) (i : ι) (T : Finset M) :
     v i T - ∑ j ∈ T, price ε s j - ε * (T \ s.held i).card ≤
       v i (s.held i) - ∑ j ∈ s.held i, price ε s j := by
   have h := ht i T
-  rw [sum_askPrice, sum_askPrice_held] at h
+  have hheld : ∑ j ∈ s.held i, askPrice ε s i j = ∑ j ∈ s.held i, price ε s j :=
+    Finset.sum_congr rfl fun j hj => by simp [askPrice, hj]
+  rw [sum_askPrice, hheld] at h
   linarith
 
 omit [DecidableEq ι] in

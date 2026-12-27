@@ -23,9 +23,9 @@ public import MathlibExt.NumberTheory.FunctionFieldMultiplicityIteratedDerivSubI
 Statement-only targets from Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given
 Multiplicity in h-Free and h-Full Polynomials over Function Fields*, over a finite field `F`
 with `q = Fintype.card F` elements: Erdős–Kac laws for `ω_1` on `h`-free and `ω_h` on `h`-full
-monic polynomials, the absence of a normal order for the other `ω_k`, a coprime count, and
-Perron's formula. `ω_k(f)` counts the monic irreducible `P` with `P^k ∥ f` (the title's "prime
-factors with given multiplicity").
+monic polynomials, normal-order questions for `ω_k`, a coprime count for `h`-full, `ℓ`-free
+polynomials, and Perron's formula. `ω_k(f)` counts the monic irreducible `P` with `P^k ∥ f`
+for positive `k` and nonzero `f`.
 -/
 
 open scoped Interval
@@ -247,34 +247,6 @@ public theorem_wanted omegaMult_no_normalOrder_hFull
     ¬HasNormalOrder F (hFull F h) (fun f => (omegaMult F k f : ℝ)) G
 
 /--
-**Counting $\ell$-free polynomials coprime to an irreducible.** Let $F$ be a finite field with
-$q$ elements, let $\ell \ge 2$ and let $d$ be a natural number. Call a monic polynomial over $F$
-$\ell$-free if it is divisible by the $\ell$-th power of no monic irreducible polynomial. There is a
-constant $C \ge 0$ such that for every monic irreducible polynomial $P$ over $F$ of degree $d$,
-with $|P| = q^{d}$, and every natural number $n$, the number $N$ of $\ell$-free monic polynomials
-of degree $n$ over $F$ that are coprime to $P$ satisfies
-$$\left| N - \frac{q^n (1 - q^{1-\ell})(1 - |P|^{-1})}{1 - |P|^{-\ell}} \right| \le C.$$
-So $C$ depends on $F$, $\ell$ and $d$ but not on $P$ or $n$.
-
-The source states the lemma for $\ell > 0$. The factor $1 - q^{1-\ell}$ equals $1/\zeta_q(\ell)$,
-where $\zeta_q(s) = 1/(1 - q^{1-s})$ is the zeta function of the polynomial ring over $F$; it has
-a pole at $s = 1$, so the statement here assumes $\ell \ge 2$.
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Lemma 3.
--/
-public theorem_wanted card_hFree_coprime_irreducible_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (d : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ P ∈ monicIrreducible F, P.natDegree = d → ∀ n : ℕ,
-      |(((fixedDegreeMonic F n).filter fun f =>
-          f ∈ hFree F ℓ ∧ IsCoprime f P).card : ℝ) -
-        ((Fintype.card F : ℝ) ^ n *
-          (1 - (Fintype.card F : ℝ) ^ (1 - (ℓ : ℤ))) *
-          (1 - ((Fintype.card F : ℝ) ^ P.natDegree)⁻¹) /
-          (1 - (((Fintype.card F : ℝ) ^ P.natDegree) ^ ℓ)⁻¹))| ≤ C
-
-/--
 **Perron's formula for degree slices of monic polynomials.** Let $F$ be a finite field,
 let $M_m$ be the set of monic polynomials of degree $m$ over $F$, let
 $a \colon F[X] \to \mathbb{C}$, and write $c_m = \sum_{f \in M_m} a(f)$. Let $r$ be a real
@@ -306,95 +278,6 @@ public theorem_wanted perron_formula_polynomial_degree_slice
         ∮ u in C(0, r), A u / u ^ (n + 1)
 
 
-/-- **Function field Mertens constant.** For a finite field $F$ with $q$ elements, the analogue
-of the first Mertens constant is
-$$B_1 = \gamma + \sum_P \left(\log\left(1 - \frac{1}{|P|}\right) + \frac{1}{|P|}\right),$$
-where $\gamma$ is the Euler–Mascheroni constant, the sum runs over the monic irreducible
-polynomials $P$ over $F$, and $|P| = q^{\deg P}$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Introduction. -/
-public noncomputable def functionFieldMertensConstant (F : Type*) [Field F] [Fintype F] : ℝ :=
-  Real.eulerMascheroniConstant +
-    ∑' P : monicIrreducible F, (Real.log (1 - 1 / polyNorm F P) + 1 / polyNorm F P)
-
-/-- **Series for the function field Mertens constant.** For a finite field $F$ with $q$ elements,
-the function field Mertens constant $B_1$ of $F$ equals
-$$\gamma + \sum_P \left(\log\left(1 - \frac{1}{|P|}\right) + \frac{1}{|P|}\right),$$
-where $\gamma$ is the Euler–Mascheroni constant, the sum runs over the monic irreducible
-polynomials $P$ over $F$, and $|P| = q^{\deg P}$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Introduction. -/
-public theorem functionFieldMertensConstant_eq (F : Type*) [Field F] [Fintype F] :
-    functionFieldMertensConstant F = Real.eulerMascheroniConstant +
-      ∑' P : monicIrreducible F, (Real.log (1 - 1 / polyNorm F P) + 1 / polyNorm F P) := rfl
-
-/-- **The prime sum $T_h$.** Let $F$ be a finite field with $q$ elements, let $h$ be a natural
-number, and write $|P| = q^{\deg P}$ for a monic irreducible polynomial $P$ over $F$. The prime
-sum $T_h$ is the real number
-$$T_h = \sum_P \frac{|P|^{h-1} - 1}{|P|\,(|P|^h - 1)},$$
-the sum running over all monic irreducible polynomials $P$ over $F$, where, when $h = 0$, the
-exponent $h - 1$ is read as $0$ and each summand, whose denominator then vanishes, is read as $0$;
-the sum is taken to be $0$ if it does not converge absolutely.
-For $h \ge 2$ it is the prime sum in the constant term of the mean number of monic irreducible
-factors of multiplicity exactly one of a monic $h$-free polynomial of degree $n$ (Theorem 1).
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 1. -/
-public noncomputable def hFreeOmegaOneSum (F : Type*) [Field F] [Fintype F] (h : ℕ) : ℝ :=
-  ∑' P : monicIrreducible F,
-    (polyNorm F P ^ (h - 1) - 1) / (polyNorm F P * (polyNorm F P ^ h - 1))
-
-/-- **Unfolding the prime sum $T_h$.** Let $F$ be a finite field with $q$ elements, let $h$ be a
-natural number, and write $|P| = q^{\deg P}$ for a monic irreducible polynomial $P$ over $F$. Then
-the prime sum $T_h$ equals the real sum over all monic irreducible polynomials $P$ over $F$
-$$\sum_P \frac{|P|^{h-1} - 1}{|P|\,(|P|^h - 1)},$$
-where, when $h = 0$, the exponent $h - 1$ is read as $0$ and each summand, whose denominator then
-vanishes, is read as $0$; the sum is taken to be $0$ if it does not converge absolutely.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 1. -/
-public theorem hFreeOmegaOneSum_eq (F : Type*) [Field F] [Fintype F] (h : ℕ) :
-    hFreeOmegaOneSum F h = ∑' P : monicIrreducible F,
-      (polyNorm F P ^ (h - 1) - 1) / (polyNorm F P * (polyNorm F P ^ h - 1)) := rfl
-
-/-- **The squared prime sum $U_h$ for multiplicity $1$ on $h$-free polynomials.** Let $F$ be a
-finite field with $q$ elements, let $h$ be a natural number, and for a monic irreducible
-polynomial $P$ over $F$ write $|P| = q^{\deg P}$. Then $U_h$ is the real number
-$$U_h = \sum_P \left(\frac{|P|^{\max(h-2,\,0)} (|P| - 1)}{|P|^h - 1}\right)^2,$$
-the sum over all monic irreducible $P$, where a quotient with zero denominator (only when
-$h = 0$) is read as $0$ and the sum is $0$ when the series does not converge absolutely.
-
-$U_h$ enters the constants in the second moment and the variance of the number of distinct monic
-irreducible factors of multiplicity exactly $1$ over $h$-free polynomials.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 1. -/
-public noncomputable def hFreeOmegaOneSqSum (F : Type*) [Field F] [Fintype F] (h : ℕ) : ℝ :=
-  ∑' P : monicIrreducible F,
-    (polyNorm F P ^ (h - 2) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1)) ^ 2
-
-/-- **Series formula for the squared prime sum $U_h$.** Let $F$ be a finite field with $q$
-elements, let $h$ be a natural number, and for a monic irreducible polynomial $P$ over $F$ write
-$|P| = q^{\deg P}$. Then the squared prime sum $U_h$ for multiplicity $1$ on $h$-free polynomials
-equals
-$$\sum_P \left(\frac{|P|^{\max(h-2,\,0)} (|P| - 1)}{|P|^h - 1}\right)^2,$$
-the sum over all monic irreducible $P$, where a quotient with zero denominator (only when
-$h = 0$) is read as $0$ and the sum is $0$ when the series does not converge absolutely.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 1. -/
-public theorem hFreeOmegaOneSqSum_eq (F : Type*) [Field F] [Fintype F] (h : ℕ) :
-    hFreeOmegaOneSqSum F h = ∑' P : monicIrreducible F,
-      (polyNorm F P ^ (h - 2) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1)) ^ 2 := rfl
-
 /-- **Squared prime sum for multiplicity $k$ on $h$-free polynomials.** Let $F$ be a finite field
 with $q$ elements and let $h$, $k$ be natural numbers. For a monic irreducible polynomial $P$
 over $F$ write $|P| = q^{\deg P}$ and $a_P = |P|^{\max(h-k-1,\,0)} (|P| - 1)/(|P|^h - 1)$, read
@@ -423,75 +306,6 @@ Theorem 3. -/
 public theorem hFreeOmegaMultSqSum_eq (F : Type*) [Field F] [Fintype F] (h k : ℕ) :
     hFreeOmegaMultSqSum F h k = ∑' P : monicIrreducible F,
       (polyNorm F P ^ (h - k - 1) * (polyNorm F P - 1) / (polyNorm F P ^ h - 1)) ^ 2 := rfl
-
-/-- **Mean of $\omega_1$ over $h$-free polynomials.** Let $F$ be a finite field with $q$ elements
-and let $h \ge 2$. Let $\omega_1(f)$ be the number of monic irreducible $P$ dividing $f$ exactly
-once, write $|P| = q^{\deg P}$, and let $B_1 = \gamma + \sum_P (\log(1 - 1/|P|) + 1/|P|)$ be the
-function field Mertens constant, with $\gamma$ the Euler–Mascheroni constant, and let
-$T_h = \sum_P (|P|^{h-1} - 1)/(|P|(|P|^h - 1))$, both sums over monic irreducible $P$. Then the
-mean of $\omega_1$ over the $h$-free monic polynomials of degree $n$ over $F$ is
-$\log n + B_1 - T_h + O(1/n)$ as $n \to \infty$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 1, Equation (4) (`integers-2025-A9-thm-1`). -/
-public theorem_wanted omegaOne_hFree_mean_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h : ℕ) (hh : 2 ≤ h) :
-    (fun n : ℕ => hFreeMoment F h 1 1 n -
-        (Real.log n + (functionFieldMertensConstant F - hFreeOmegaOneSum F h)))
-      =O[atTop] (fun n : ℕ => 1 / (n : ℝ))
-
-/-- **Second moment of $\omega_1$ over $h$-free polynomials.** Let $F$ be a finite field with $q$
-elements, let $h \ge 2$ and let $\varepsilon > 0$. Let $\omega_1(f)$ be the number of monic
-irreducible $P$ dividing $f$ exactly once, write $S_h \cap M_n$ for the set of $h$-free monic
-polynomials of degree $n$ over $F$ and $|P| = q^{\deg P}$, and let
-$B_1 = \gamma + \sum_P (\log(1 - 1/|P|) + 1/|P|)$ be the function field Mertens constant, with
-$\gamma$ the Euler–Mascheroni constant, $T_h = \sum_P (|P|^{h-1} - 1)/(|P|(|P|^h - 1))$ and
-$U_h = \sum_P (|P|^{h-2}(|P| - 1)/(|P|^h - 1))^2$, all sums over monic irreducible $P$. Then the
-mean of $\omega_1^2$ over $S_h \cap M_n$ is $\log^2 n + C_2 \log n + C_3 + O(n^{\varepsilon - 1})$
-as $n \to \infty$, where $C_2 = 2(B_1 - T_h) + 1$ and
-$C_3 = B_1^2 + B_1 - \pi^2/6 - U_h + T_h^2 - (2B_1 + 1) T_h$.
-
-The printed error $O_\varepsilon(q^n/n^{1-\varepsilon})$ is the error of the unnormalized sum in
-the paper's proof; divided by $|S_h \cap M_n| = q^n/\zeta_q(h)$ for $n \ge h$, where
-$\zeta_q(h) = (1 - q^{1-h})^{-1}$, it is $O_\varepsilon(n^{\varepsilon-1})$, the order that the
-paper's remark (an extra factor $n^\varepsilon$ over the first moment's $O(1/n)$) and its
-variance formula state.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 1, Equation (5) (`integers-2025-A9-thm-1`). -/
-public theorem_wanted omegaOne_hFree_secondMoment_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h : ℕ) (hh : 2 ≤ h) (ε : ℝ)
-    (hε : 0 < ε) :
-    (fun n : ℕ => hFreeMoment F h 1 2 n -
-        (Real.log n ^ 2 +
-          (2 * (functionFieldMertensConstant F - hFreeOmegaOneSum F h) + 1) * Real.log n +
-          (functionFieldMertensConstant F ^ 2 + functionFieldMertensConstant F - Real.pi ^ 2 / 6 -
-            hFreeOmegaOneSqSum F h + hFreeOmegaOneSum F h ^ 2 -
-            (2 * functionFieldMertensConstant F + 1) * hFreeOmegaOneSum F h)))
-      =O[atTop] (fun n : ℕ => (n : ℝ) ^ (ε - 1))
-
-/-- **Variance of $\omega_1$ over $h$-free polynomials.** Let $F$ be a finite field with $q$
-elements, let $h \ge 2$ and let $\varepsilon > 0$. Let $\omega_1(f)$ be the number of monic
-irreducible $P$ dividing $f$ exactly once, write $|P| = q^{\deg P}$, and let
-$B_1 = \gamma + \sum_P (\log(1 - 1/|P|) + 1/|P|)$ be the function field Mertens constant, with
-$\gamma$ the Euler–Mascheroni constant, $T_h = \sum_P (|P|^{h-1} - 1)/(|P|(|P|^h - 1))$ and
-$U_h = \sum_P (|P|^{h-2}(|P| - 1)/(|P|^h - 1))^2$, all sums over monic irreducible $P$. Then the
-variance of $\omega_1$ over the $h$-free monic polynomials of degree $n$ over $F$, that is, the
-mean of $\omega_1^2$ minus the square of the mean of $\omega_1$, is
-$\log n + B_1 - \pi^2/6 - U_h - T_h + O(n^{\varepsilon - 1})$ as $n \to \infty$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Theorem 1 (`integers-2025-A9-thm-1`). -/
-public theorem_wanted omegaOne_hFree_variance_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h : ℕ) (hh : 2 ≤ h) (ε : ℝ)
-    (hε : 0 < ε) :
-    (fun n : ℕ => hFreeMoment F h 1 2 n - hFreeMoment F h 1 1 n ^ 2 -
-        (Real.log n + (functionFieldMertensConstant F - Real.pi ^ 2 / 6 -
-          hFreeOmegaOneSqSum F h - hFreeOmegaOneSum F h)))
-      =O[atTop] (fun n : ℕ => (n : ℝ) ^ (ε - 1))
 
 /-- **Second moment of $\omega_k$ over $h$-free polynomials.** Let $F$ be a finite field with $q$
 elements, let $h, k$ be natural numbers with $1 < k < h$, and let $\varepsilon > 0$. Write

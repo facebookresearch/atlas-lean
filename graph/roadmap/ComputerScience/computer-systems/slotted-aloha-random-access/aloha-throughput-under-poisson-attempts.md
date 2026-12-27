@@ -19,13 +19,19 @@ If transmission attempts are Poisson, a slot succeeds with probability $Ge^{-G}$
 
 ## Proof depends on
 
+
 - [Idealized slotted multiaccess model](idealized-slotted-multiaccess-model.md)
 - [Poisson law as a probability measure](../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md)
 - [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
+- [Slot outcome probabilities under Poisson attempts](poisson-slotted-outcome-probabilities.md)
+- [Collision window for unit-length packets](unit-packet-collision-window.md)
+- [Pure Aloha success probability from adjacent gaps](pure-aloha-success-from-two-gaps.md)
 
 ## Expansion
 
-Slotted: (1) For $Y \sim \mathrm{Poisson}(G)$, $\Pr[Y = 0] = e^{-G}$ and $\Pr[Y = 1] = G e^{-G}$, and the collision probability is the complement. (2) $\frac{d}{dG}(G e^{-G}) = (1 - G)e^{-G}$, positive for $G < 1$ and negative for $G > 1$, so the unique maximum is at $G = 1$ with value $e^{-1}$. Unslotted: (3) Let attempt $i$ start at time $t$; it overlaps another transmission iff another attempt starts in $(t-1, t+1)$. For a Poisson process, the gap before and the gap after an attempt are independent exponential variables with rate $G$, each exceeding 1 with probability $e^{-G}$, so the attempt succeeds with probability $e^{-2G}$. (4) Attempts occur at rate $G$, so successes occur at rate $G e^{-2G}$. (5) $\frac{d}{dG}(G e^{-2G}) = (1 - 2G)e^{-2G}$ vanishes only at $G = 1/2$, giving the maximum $\tfrac12 e^{-1}$.
+Slotted: The slot outcome law gives the Poisson masses at zero and one and the collision probability as their complement. To establish strict monotonicity and the unique maximum $1/e$ at $G=1$, compute $(Ge^{-G})'=(1-G)e^{-G}$ and use its sign on either side of $1$.
+
+Unslotted: The unit-packet collision window and the two-gap lemma give the success probability $e^{-2G}$ once the adjacent gap laws are known. For a homogeneous Poisson process of rate $G>0$, justify that the gaps immediately before and after a typical attempt, as seen from that attempt rather than from a fixed observation time, are independent exponentials of rate $G$. To obtain exact throughput $Ge^{-2G}$, justify why the expected number of successful starts in any half-open interval of length one equals the attempt intensity times the typical-attempt success probability. At $G=0$ there are no attempts, so throughput is zero and no typical-attempt success probability is needed. Finally, compute $(Ge^{-2G})'=(1-2G)e^{-2G}$ and use its sign on either side of $G=1/2$ to establish the unique maximum $1/(2e)$.
 
 ## Sources
 

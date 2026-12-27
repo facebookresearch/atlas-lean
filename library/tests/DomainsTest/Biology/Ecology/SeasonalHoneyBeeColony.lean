@@ -83,4 +83,38 @@ example : troughRate troughBoundary = criticalRate troughBoundary := by
 example : lowerRoot troughBoundary (troughRate troughBoundary) = 1 := by
   norm_num [lowerRoot, troughRate, troughBoundary, constantExample]
 
+-- At the peak threshold the seasonal hypotheses hold, including the endpoint for extinction.
+example :
+    let p := peakBoundary
+    0 < p.meanRate ∧ 0 < p.mortality ∧ 0 < p.halfSaturation ∧ 0 < p.seasonLength ∧
+      0 < p.intensity ∧ p.intensity < 1 ∧ p.meanRate < criticalRate p ∧
+      p.intensity = criticalRate p / p.meanRate - 1 ∧ IsBeeSolution p (fun _ => 0) := by
+  norm_num [peakBoundary, constantExample, criticalRate]
+  intro t _
+  refine ⟨le_rfl, ?_⟩
+  simpa [beeRHS, recruitment] using
+    (hasDerivAt_const t (0 : ℝ)).hasDerivWithinAt (s := Set.Ici 0)
+
+-- Altering a positive equilibrium before time zero preserves both its right derivative and
+-- its period on the solution domain, but need not give a periodic function on the whole line.
+example :
+    let u := fun t : ℝ => if 0 ≤ t then (2 : ℝ) else 0
+    IsBeeSolution constantExample u ∧ (∀ t ≥ 0, u (t + constantExample.seasonLength) = u t) ∧
+      ¬ Function.Periodic u constantExample.seasonLength := by
+  intro u
+  have hu (t : ℝ) (ht : 0 ≤ t) : u t = 2 := ite_eq_left ht
+  refine ⟨?_, ?_, ?_⟩
+  · intro t ht
+    rw [hu t ht]
+    refine ⟨by norm_num, ?_⟩
+    have rhs : beeRHS constantExample t 2 = 0 := by
+      norm_num [beeRHS, layingRate, recruitment, constantExample]
+    rw [rhs]
+    exact (hasDerivAt_const t (2 : ℝ)).hasDerivWithinAt.congr_of_mem hu ht
+  · intro t ht
+    rw [hu t ht, hu _ (add_nonneg ht (by norm_num [constantExample]))]
+  · intro h
+    have hneg := h (-1)
+    norm_num [u, constantExample] at hneg
+
 end DomainsTest.Biology.Ecology.SeasonalHoneyBeeColony

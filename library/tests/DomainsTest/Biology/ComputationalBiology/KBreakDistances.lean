@@ -68,7 +68,7 @@ example : numBreaks kbX kbW = 2 := by decide
 
 private theorem kbX_kbY_kBreakDist : kBreakDist 3 kbX kbY = 1 := by
   apply le_antisymm
-  · exact kBreakDist_le (l := [kbY]) (List.isChain_pair.2 kbX_kbY) rfl
+  · exact Nat.sInf_le ⟨[kbY], List.isChain_pair.2 kbX_kbY, rfl, rfl⟩
   · refine le_csInf ⟨1, [kbY], List.isChain_pair.2 kbX_kbY, rfl, rfl⟩ ?_
     rintro m ⟨l, -, hl, rfl⟩
     rcases l with _ | ⟨Z, l⟩
@@ -117,7 +117,7 @@ example : numBreaks kbX4 kbY4 = 2 := by decide
 
 example : kBreakDist 3 kbX4 kbY4 = 1 := by
   apply le_antisymm
-  · exact kBreakDist_le (l := [kbY4]) (List.isChain_pair.2 kbX4_kbY4) rfl
+  · exact Nat.sInf_le ⟨[kbY4], List.isChain_pair.2 kbX4_kbY4, rfl, rfl⟩
   · refine le_csInf ⟨1, [kbY4], List.isChain_pair.2 kbX4_kbY4, rfl, rfl⟩ ?_
     rintro m ⟨l, -, hl, rfl⟩
     rcases l with _ | ⟨Z, l⟩

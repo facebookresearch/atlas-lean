@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.WaldInequalities
+import MathlibExt.Topology.Instances.ENNReal
 
 /-!
 # The Wald–Wolfowitz theorem: optimality of the sequential probability ratio test
@@ -465,41 +466,26 @@ private theorem bayesCont_le_mul_of_le (P₀ P₁ : Measure X) (κ : ℝ≥0∞)
   gcongr with x
   exact bayesValue_le_mul_of_le P₀ P₁ κ ht ht' hc _
 
-private theorem ofReal_le_ofReal_max_mul {c₀ : ℝ} (hc₀ : 0 < c₀) (c : ℝ) :
-    ENNReal.ofReal c ≤ ENNReal.ofReal (max 1 (c / c₀)) * ENNReal.ofReal c₀ := by
-  rw [← ENNReal.ofReal_mul (le_max_of_le_left zero_le_one)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  calc c = c / c₀ * c₀ := (div_mul_cancel₀ c hc₀.ne').symm
-    _ ≤ max 1 (c / c₀) * c₀ := mul_le_mul_of_nonneg_right (le_max_right _ _) hc₀.le
-
-private theorem tendsto_ofReal_max_mul {c₀ : ℝ} {z : ℝ≥0∞} (hz : z ≠ ∞)
-    {f : ℝ → ℝ} (hf : ContinuousAt f c₀) (hf₀ : f c₀ = 1) :
-    Tendsto (fun c : ℝ => ENNReal.ofReal (max 1 (f c)) * z) (𝓝 c₀) (𝓝 z) := by
-  have h1 : ContinuousAt (fun c : ℝ => max 1 (f c)) c₀ := continuousAt_const.max hf
-  have := ENNReal.Tendsto.mul_const (b := z)
-    (ENNReal.continuous_ofReal.continuousAt.comp h1).tendsto (Or.inr hz)
-  simpa [hf₀] using this
-
 private theorem eventually_bayesValue_lt (P₀ P₁ : Measure X) {κ : ℝ≥0∞} (hκ : κ ≠ ∞) {c₀ : ℝ}
     (hc₀ : 0 < c₀) {y z : ℝ≥0∞} (h : bayesValue P₀ P₁ κ (ENNReal.ofReal c₀) y < z) :
     ∀ᶠ c in 𝓝 c₀, bayesValue P₀ P₁ κ (ENNReal.ofReal c) y < z := by
   have hv : bayesValue P₀ P₁ κ (ENNReal.ofReal c₀) y ≠ ∞ :=
     ne_top_of_le_ne_top hκ ((bayesValue_le P₀ P₁ κ _ y).trans (min_le_left _ _))
-  have hT := tendsto_ofReal_max_mul hv (f := fun c => c / c₀)
+  have hT := ENNReal.tendsto_ofReal_max_mul hv (f := fun c => c / c₀)
     (continuousAt_id.div_const c₀) (div_self hc₀.ne')
   filter_upwards [hT.eventually_lt_const h] with c hc
   exact (bayesValue_le_mul_of_le P₀ P₁ κ (ENNReal.one_le_ofReal.2 (le_max_left _ _))
-    ENNReal.ofReal_ne_top (ofReal_le_ofReal_max_mul hc₀ c) y).trans_lt hc
+    ENNReal.ofReal_ne_top (ENNReal.ofReal_le_ofReal_max_mul hc₀ c) y).trans_lt hc
 
 private theorem eventually_lt_bayesCont (P₀ P₁ : Measure X) (κ : ℝ≥0∞) {c₀ : ℝ} (hc₀ : 0 < c₀)
     {y z : ℝ≥0∞} (hz : z ≠ ∞) (h : z < bayesCont P₀ P₁ κ (ENNReal.ofReal c₀) y) :
     ∀ᶠ c in 𝓝 c₀, z < bayesCont P₀ P₁ κ (ENNReal.ofReal c) y := by
-  have hT := tendsto_ofReal_max_mul hz (f := fun c => c₀ / c)
+  have hT := ENNReal.tendsto_ofReal_max_mul hz (f := fun c => c₀ / c)
     (continuousAt_const.div continuousAt_id hc₀.ne') (div_self hc₀.ne')
   filter_upwards [hT.eventually_lt_const h, eventually_gt_nhds hc₀] with c hc hcpos
   have ht1 : 1 ≤ ENNReal.ofReal (max 1 (c₀ / c)) := ENNReal.one_le_ofReal.2 (le_max_left _ _)
   have hle := bayesCont_le_mul_of_le P₀ P₁ κ ht1 ENNReal.ofReal_ne_top
-    (ofReal_le_ofReal_max_mul hcpos c₀) y
+    (ENNReal.ofReal_le_ofReal_max_mul hcpos c₀) y
   exact (ENNReal.mul_lt_mul_iff_right (zero_lt_one.trans_le ht1).ne' ENNReal.ofReal_ne_top).1
     (hc.trans_le hle)
 
@@ -1061,18 +1047,6 @@ private theorem bayesValue_le_risk (P₀ P₁ : Measure X) [IsProbabilityMeasure
 
 /-! ### The SPRT attains the Bayes value -/
 
-private theorem ae_rnDeriv_coord_pos_lt_top (P₀ P₁ : Measure X) [IsProbabilityMeasure P₀]
-    [IsProbabilityMeasure P₁] (h₀₁ : P₀ ≪ P₁) :
-    ∀ᵐ ω ∂Measure.infinitePi (fun _ : ℕ => P₀),
-      ∀ i, 0 < P₁.rnDeriv P₀ (ω i) ∧ P₁.rnDeriv P₀ (ω i) < ∞ := by
-  have h1 : ∀ᵐ x ∂P₀, 0 < P₁.rnDeriv P₀ x ∧ P₁.rnDeriv P₀ x < ∞ :=
-    (Measure.rnDeriv_pos' h₀₁).and (Measure.rnDeriv_lt_top P₁ P₀)
-  refine ae_all_iff.mpr fun i => ?_
-  exact ae_of_ae_map (μ := Measure.infinitePi fun _ : ℕ => P₀) (f := fun ω : ℕ → X => ω i)
-    (p := fun x => 0 < P₁.rnDeriv P₀ x ∧ P₁.rnDeriv P₀ x < ∞)
-    (measurable_pi_apply i).aemeasurable
-    (by rw [Measure.infinitePi_map_eval (fun _ : ℕ => P₀) i]; exact h1)
-
 private theorem lrProd_eq_ofReal_exp (P₀ P₁ : Measure X) [IsProbabilityMeasure P₀]
     [IsProbabilityMeasure P₁] (h₁₀ : P₁ ≪ P₀) (h₀₁ : P₀ ≪ P₁) (n : ℕ) {ω : ℕ → X}
     (hω : ∀ i, 0 < P₁.rnDeriv P₀ (ω i) ∧ P₁.rnDeriv P₀ (ω i) < ∞) :
@@ -1133,7 +1107,7 @@ private theorem sprt_risk_le_bayesValue (P₀ P₁ : Measure X) [IsProbabilityMe
       bayesValue P₀ P₁ κ c ℓ₀ := by
   set N := sprtTime P₀ P₁ h₁₀ h₀₁ a b with hNdef
   have hN : IsStoppingTime (observationFiltration X) N := isStoppingTime_sprtTime P₀ P₁ h₁₀ h₀₁ a b
-  have hcoord := ae_rnDeriv_coord_pos_lt_top P₀ P₁ h₀₁
+  have hcoord := ae_infinitePi_rnDeriv_pos_lt_top P₀ P₁ h₀₁
   have hmono : StrictMono fun t : ℝ => ℓ₀ * ENNReal.ofReal (Real.exp t) := fun s t hst =>
     (ENNReal.mul_lt_mul_iff_right hℓ0 hℓ).2
       ((ENNReal.ofReal_lt_ofReal_iff (Real.exp_pos t)).2 (Real.exp_lt_exp.2 hst))

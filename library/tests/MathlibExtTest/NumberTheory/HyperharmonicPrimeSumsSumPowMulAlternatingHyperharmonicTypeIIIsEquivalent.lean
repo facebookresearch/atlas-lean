@@ -31,7 +31,7 @@ example : (fun x : ℕ => ∑ l ∈ Icc 1 x,
     fun x : ℕ => alternatingZeta 2 ^ 2 * (x : ℝ) ^ 7 * Real.log x ^ 2 / 28 := by
   convert (sum_pow_mul_alternatingHyperharmonic_typeII_isEquivalent
     (α := 2) (m := 2) (q := 2) (k := 3) (r := 3)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1 using 1
+    (by norm_num) (by norm_num) (by norm_num)).1 using 1
   norm_num
 
 example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter
@@ -41,7 +41,7 @@ example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter
     fun x : ℕ => alternatingZeta 2 ^ 2 * (x : ℝ) ^ 7 / (28 * Real.log x ^ 5) := by
   convert (sum_pow_mul_alternatingHyperharmonic_typeII_isEquivalent
     (α := 2) (m := 2) (q := 2) (k := 3) (r := 3)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.1 using 1
+    (by norm_num) (by norm_num) (by norm_num)).2.1 using 1
   norm_num
 
 example : (fun x : ℕ => ∑ l ∈ Icc 1 x,
@@ -51,7 +51,7 @@ example : (fun x : ℕ => ∑ l ∈ Icc 1 x,
       (28 * Real.log (Real.log x) ^ 4) := by
   convert (sum_pow_mul_alternatingHyperharmonic_typeII_isEquivalent
     (α := 2) (m := 2) (q := 2) (k := 3) (r := 3)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.1 using 1
+    (by norm_num) (by norm_num) (by norm_num)).2.2.1 using 1
   norm_num
 
 example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter
@@ -62,7 +62,7 @@ example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter
       (896 * Real.log x ^ 5) := by
   convert (sum_pow_mul_alternatingHyperharmonic_typeII_isEquivalent
     (α := 2) (m := 2) (q := 2) (k := 3) (r := 3)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.2 using 1
+    (by norm_num) (by norm_num) (by norm_num)).2.2.2 using 1
   norm_num
 
 example : (fun x : ℕ => ∑ l ∈ Icc 1 x,
@@ -71,7 +71,7 @@ example : (fun x : ℕ => ∑ l ∈ Icc 1 x,
     fun x : ℕ => Real.log 2 * (x : ℝ) ^ 2 * Real.log x / 2 := by
   simpa using (sum_pow_mul_alternatingHyperharmonic_typeII_isEquivalent
     (α := 1) (m := 1) (q := 1) (k := 1) (r := 1)
-    le_rfl le_rfl le_rfl le_rfl le_rfl).1
+    le_rfl le_rfl le_rfl).1
 
 example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter
     (fun l => Nat.nth (fun t => Squarefree t ∧ t.primeFactors.card = 1) (l - 1) ≤ x),
@@ -80,7 +80,7 @@ example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter
     fun x : ℕ => Real.log 2 * (x : ℝ) ^ 2 / (2 * Real.log x) := by
   simpa using (sum_pow_mul_alternatingHyperharmonic_typeII_isEquivalent
     (α := 1) (m := 1) (q := 1) (k := 1) (r := 1)
-    le_rfl le_rfl le_rfl le_rfl le_rfl).2.2.2
+    le_rfl le_rfl le_rfl).2.2.2
 
 end HyperharmonicPrimeSumsSumPowMulAlternatingHyperharmonicTypeIIIsEquivalent
 end MathlibExtTest.NumberTheory

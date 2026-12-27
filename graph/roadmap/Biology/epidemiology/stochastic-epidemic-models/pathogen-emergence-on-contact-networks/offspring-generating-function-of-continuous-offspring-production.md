@@ -10,14 +10,6 @@ The total number of offspring is geometric with mean $\sum_j R_{ij}$, and given 
 
 $$P_{\mathrm{emerge}} = \max\Bigl(0,\ 1 - \frac{1}{R_0}\Bigr).$$
 
-## Depends on
-
-- [Generation sizes of the branching process](../branching-process-approximation-of-early-epidemi/bp-size.md)
-
-## Expansion
-
-While infectious, the individual faces competing exponential clocks: recovery at rate $\gamma$ and infection of type $j$ at rate $r_{ij}$. Each event is recovery with probability $\gamma/(\gamma + \Lambda_i)$, otherwise an infection of type $j$ with probability $r_{ij}/(\gamma + \Lambda_i)$, independently of the past by memorylessness. The offspring sequence is therefore a run of independent type draws stopped at the first recovery, whose generating function is $\sum_{m \ge 0}\bigl(\sum_j \tfrac{r_{ij}}{\gamma+\Lambda_i}s_j\bigr)^m \tfrac{\gamma}{\gamma+\Lambda_i}$, a geometric series that sums to $F_i$. This model matches event-driven stochastic simulations of SIS and SIR epidemics, unlike burst models with a fixed offspring law.
-
 ## Sources
 
 - G. E. Leventhal, A. L. Hill, M. A. Nowak, S. Bonhoeffer, "Evolution and emergence of infectious diseases in theoretical and real-world networks", Nature Communications 6 (2015) 6101, Methods ("Branching process calculations for disease emergence in networks"), <https://doi.org/10.1038/ncomms7101> (PMC4335509).

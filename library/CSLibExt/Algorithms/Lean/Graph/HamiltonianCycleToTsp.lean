@@ -106,7 +106,7 @@ theorem hamiltonianCycleToTsp_time (x : Array Bool) :
   simpa using fold_time x.toList #[]
 
 /-- **Costs produced by the Hamiltonian-cycle to TSP converter.** Let $G$ be a simple graph on the
-vertex set $\{0, \dots, n-1\}$, let $x$ be a Boolean array of length $n^2$ such that for all
+vertex set $\{0, \dots, n-1\}$, let $x$ be a Boolean array such that for all
 $i, j < n$ the cell of $x$ at index $in + j$ exists and is true exactly when $i$ and $j$ are
 adjacent in $G$, and let $y$ be the array output by the Hamiltonian-cycle to TSP converter on $x$,
 with a Boolean cell read as $1$ if true and $0$ if false. Then for all $i, j < n$ the cell of $y$
@@ -115,7 +115,6 @@ every $i < n$ the cell of $y$ at index $in + i$ exists and equals $1$; and for a
 cells of $y$ at indices $in + j$ and $jn + i$ are equal. -/
 theorem hamiltonianCycleToTsp_costs (x : Array Bool) (n : Nat)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (_hsize : x.size = n * n)
     (henc : ∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j))) :
     (∀ i j : Fin n,
       ((hamiltonianCycleToTsp x).ret[i.val * n + j.val]?).map Bool.toNat =
@@ -146,7 +145,6 @@ optional cost list along $p$, mapped by prepending the cost of $(u, v)$: $0$ if 
 adjacent in $G$ and $1$ otherwise. -/
 private lemma tour_costs_cons (x : Array Bool) (n : Nat)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (hsize : x.size = n * n)
     (henc : ∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j)))
     {u v w : Fin n} (h : (SimpleGraph.completeGraph (Fin n)).Adj u v)
     (p : (SimpleGraph.completeGraph (Fin n)).Walk v w) :
@@ -157,12 +155,11 @@ private lemma tour_costs_cons (x : Array Bool) (n : Nat)
   intro cost
   simp only [SimpleGraph.Walk.darts_cons, List.mapM_cons]
   rw [show cost (SimpleGraph.Dart.mk (u, v) h) = pure (if G.Adj u v then 0 else 1) from
-    (hamiltonianCycleToTsp_costs x n G hsize henc).1 u v]
+    (hamiltonianCycleToTsp_costs x n G henc).1 u v]
   simp only [pure_bind, bind_pure_comp, Option.map_apply]
 
 private lemma mapped_walk_zero (x : Array Bool) (n : Nat)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (hsize : x.size = n * n)
     (henc : ∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j)))
     {a b : Fin n} (p : G.Walk a b) :
     (p.mapLe (show G ≤ SimpleGraph.completeGraph (Fin n) from le_top)).darts.mapM
@@ -171,12 +168,12 @@ private lemma mapped_walk_zero (x : Array Bool) (n : Nat)
   induction p with
   | nil => simp [SimpleGraph.Walk.mapLe]
   | @cons u v w h p ih =>
-    rw [SimpleGraph.Walk.mapLe, SimpleGraph.Walk.map_cons, tour_costs_cons x n G hsize henc,
+    rw [SimpleGraph.Walk.mapLe, SimpleGraph.Walk.map_cons, tour_costs_cons x n G henc,
       ← SimpleGraph.Walk.mapLe, ih]
     simp [h, List.replicate_succ]
 
 /-- **Hamiltonian cycles of the source graph give zero-cost tours.** Let $G$ be a simple graph on
-the vertex set $\{0, \dots, n-1\}$, let $x$ be a Boolean array of length $n^2$ such that for all
+the vertex set $\{0, \dots, n-1\}$, let $x$ be a Boolean array such that for all
 $i, j < n$ the cell of $x$ at index $in + j$ exists and is true exactly when $i$ and $j$ are
 adjacent in $G$, and let $y$ be the array output by the Hamiltonian-cycle to TSP converter on $x$,
 with a Boolean cell read as $1$ if true and $0$ if false. Let $p$ be a Hamiltonian cycle in $G$
@@ -186,7 +183,6 @@ as $p$, and for every directed edge $(u, v)$ traversed by $p'$ the cell of $y$ a
 exists, and the sum of these cells over the directed edges of $p'$ is $0$. -/
 theorem hamiltonianCycleToTsp_forward (x : Array Bool) (n : Nat)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (hsize : x.size = n * n)
     (henc : ∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j)))
     (a : Fin n) (p : G.Walk a a) (hp : p.IsHamiltonianCycle) :
     (p.mapLe (show G ≤ SimpleGraph.completeGraph (Fin n) from le_top)).IsHamiltonianCycle ∧
@@ -197,12 +193,11 @@ theorem hamiltonianCycleToTsp_forward (x : Array Bool) (n : Nat)
             Bool.toNat) = some costs ∧ costs.sum = 0 := by
   refine ⟨hp.map Function.bijective_id,
     SimpleGraph.Walk.support_mapLe_eq_support _ _, List.replicate p.length 0,
-    mapped_walk_zero x n G hsize henc p, ?_⟩
+    mapped_walk_zero x n G henc p, ?_⟩
   simp
 
 private lemma edges_of_cost_zero (x : Array Bool) (n : Nat)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (hsize : x.size = n * n)
     (henc : ∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j)))
     {a b : Fin n} (p : (SimpleGraph.completeGraph (Fin n)).Walk a b)
     (costs : List Nat)
@@ -213,7 +208,7 @@ private lemma edges_of_cost_zero (x : Array Bool) (n : Nat)
   induction p generalizing costs with
   | nil => simp
   | @cons u v w h p ih =>
-    rw [tour_costs_cons x n G hsize henc, Option.map_eq_some_iff] at hmap
+    rw [tour_costs_cons x n G henc, Option.map_eq_some_iff] at hmap
     obtain ⟨tail, ht, heq⟩ := hmap
     rw [← heq, List.sum_cons] at hsum
     have hadj : G.Adj u v := by
@@ -229,7 +224,7 @@ private lemma edges_of_cost_zero (x : Array Bool) (n : Nat)
     · exact ih tail ht htail e he
 
 /-- **Tours of cost zero give Hamiltonian cycles of the source graph.** Let $G$ be a simple graph
-on the vertex set $\{0, \dots, n-1\}$, let $x$ be a Boolean array of length $n^2$ such that for
+on the vertex set $\{0, \dots, n-1\}$, let $x$ be a Boolean array such that for
 all $i, j < n$ the cell of $x$ at index $in + j$ exists and is true exactly when $i$ and $j$ are
 adjacent in $G$, and let $y$ be the array output by the Hamiltonian-cycle to TSP converter on $x$,
 with a Boolean cell read as $1$ if true and $0$ if false. Let $p$ be a Hamiltonian cycle based at
@@ -239,7 +234,6 @@ the directed edges of $p$ is at most $0$. Then there is a Hamiltonian cycle $q$ 
 $a$ that visits the same sequence of vertices as $p$. -/
 theorem hamiltonianCycleToTsp_reverse (x : Array Bool) (n : Nat)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (hsize : x.size = n * n)
     (henc : ∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j)))
     (a : Fin n) (p : (SimpleGraph.completeGraph (Fin n)).Walk a a)
     (hp : p.IsHamiltonianCycle)
@@ -249,11 +243,11 @@ theorem hamiltonianCycleToTsp_reverse (x : Array Bool) (n : Nat)
           Bool.toNat) = some costs ∧ costs.sum ≤ 0) :
     ∃ q : G.Walk a a, q.IsHamiltonianCycle ∧ q.support = p.support := by
   obtain ⟨costs, hmap, hsum⟩ := hcost
-  have hedge := edges_of_cost_zero x n G hsize henc p costs hmap hsum
+  have hedge := edges_of_cost_zero x n G henc p costs hmap hsum
   exact ⟨p.transfer G hedge, hp.transfer hedge, SimpleGraph.Walk.support_transfer p hedge⟩
 
 /-- **Correctness of the Hamiltonian-cycle to TSP reduction.** Let $G$ be a simple graph on the
-vertex set $V = \{0, \dots, n-1\}$, let $x$ be a Boolean array of length $n^2$ such that for all
+vertex set $V = \{0, \dots, n-1\}$, let $x$ be a Boolean array such that for all
 $i, j < n$ the cell of $x$ at index $in + j$ exists and is true exactly when $i$ and $j$ are
 adjacent in $G$, and let $y$ be the array output by the Hamiltonian-cycle to TSP converter on $x$,
 with a Boolean cell read as $1$ if true and $0$ if false. Then $G$ has a Hamiltonian cycle if and
@@ -262,7 +256,6 @@ $(u, v)$ traversed by $p$ the cell of $y$ at index $un + v$ exists and the sum o
 the directed edges of $p$ is at most $0$. -/
 theorem hamiltonianCycleToTsp_iff (x : Array Bool) (n : Nat)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (hsize : x.size = n * n)
     (henc : ∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j))) :
     ((∃ (a : Fin n) (p : G.Walk a a), p.IsHamiltonianCycle) ↔
       ∃ (a : Fin n) (p : (SimpleGraph.completeGraph (Fin n)).Walk a a),
@@ -273,10 +266,10 @@ theorem hamiltonianCycleToTsp_iff (x : Array Bool) (n : Nat)
   constructor
   · rintro ⟨a, p, hp⟩
     obtain ⟨hcycle, _, costs, hmap, hsum⟩ :=
-      hamiltonianCycleToTsp_forward x n G hsize henc a p hp
+      hamiltonianCycleToTsp_forward x n G henc a p hp
     exact ⟨a, p.mapLe le_top, hcycle, costs, hmap, hsum.le⟩
   · rintro ⟨a, p, hp, hcost⟩
-    obtain ⟨q, hq, _⟩ := hamiltonianCycleToTsp_reverse x n G hsize henc a p hp hcost
+    obtain ⟨q, hq, _⟩ := hamiltonianCycleToTsp_reverse x n G henc a p hp hcost
     exact ⟨a, q, hq⟩
 
 end Cslib.Algorithms.Lean.Graph

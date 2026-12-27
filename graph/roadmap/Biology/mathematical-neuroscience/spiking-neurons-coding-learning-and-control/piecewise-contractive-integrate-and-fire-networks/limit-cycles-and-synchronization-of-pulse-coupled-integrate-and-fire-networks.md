@@ -15,6 +15,26 @@ The dynamics are equivalent to a piecewise continuous return map $\rho$ on the P
 
     the network globally synchronizes (all neurons fire together after a transient of explicit bounded length); under (H1) and (H3), a purely excitatory network whose orbit enters $\Sigma^*$ synchronizes regardless of its size. For two neurons with $H_{12} = H_{21} \in (0,\theta)$ there are non-synchronized period-two orbits, so a size condition is needed.
 
+## Depends on
+
+- [Finite leaky integrate-and-fire network](pulse-network.md)
+- [Post-firing section](post-section.md)
+- [Firing set](firing-set.md)
+- [Return map](return-map.md)
+
+## Proof depends on
+
+- [Invariance of the post-firing section](maps-to-post-section.md)
+- [Continuity on each firing atom](continuous-on-return-map.md)
+- [Reset after simultaneous firing](return-map-of-all-fire.md)
+- [Persistence of synchrony at zero](return-map-zero.md)
+- Expansion estimates on the natural firing atoms for an open set of interaction weights.
+- Uniform contraction estimates on the bounded voltage box and finite-time absorption under inhibition.
+- An adapted metric and partition for the return map.
+- Periodic attraction for piecewise contractions away from the partition boundary.
+- Bounds on excitatory recruitment for large networks and for orbits entering $\Sigma^*$.
+- Existence of an alternating two-neuron orbit for symmetric subthreshold excitation.
+
 ## Expansion
 
 Between firings the subthreshold flow is a contraction towards $\beta$, but resets and instantaneous excitatory avalanches create discontinuities and can expand distances, which is why global contraction fails. Strong inhibition forces every potential down to the floor $\alpha$ or into a bounded box after finitely many firings, inside which the return map contracts on each continuity piece; piecewise contractive maps have asymptotic dynamics supported on periodic orbits generically, hence limit cycles. In a large excitatory network the cumulative excitation of any firing is enough to push all neurons over threshold within a bounded number of firings, producing one synchronous avalanche.

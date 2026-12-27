@@ -18,7 +18,8 @@ import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
 
 For Lucas sequence parameters `(P, Q)` and an integer sequence `w` with
 `w (n + 2) = P * w (n + 1) - Q * w n`, the main result `subsequence_secondOrderRecurrence` shows
-that for `t > 0` the subsequence `n ↦ w (t * n + r)` satisfies the second-order recurrence with
+that for every `t : ℕ` the subsequence `n ↦ w (t * n + r)` satisfies the second-order recurrence
+with
 coefficients `V_t` and `Q ^ t`, where `U` and `V` are the Lucas sequences of `(P, Q)`, and that its
 discriminant is `V_t ^ 2 - 4 * Q ^ t = U_t ^ 2 * (P ^ 2 - 4 * Q)`.
 
@@ -82,13 +83,16 @@ $D(a, b) = a^2 + 4b$; this is the statement above with $P = a$ and $Q = -b$. The
 identification of the characteristic roots of the new recurrence as $\alpha^t$ and $\beta^t$ is
 not part of this statement.
 
+Somer and Křížek assume `t > 0`; the statement for every `t : ℕ` (including `t = 0`, where
+`V₀ = 2` and `U₀ = 0`) is derived here.
+
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
 25 (2025), Article A1, Theorem 2.4 (`integers-2025-A1-thm-2-4`). -/
 public theorem subsequence_secondOrderRecurrence
     (params : LucasSequenceParams) (w : ℕ → ℤ)
     (hw : ∀ n : ℕ, w (n + 2) = params.p * w (n + 1) - params.q * w n)
-    (t r : ℕ) (ht : 0 < t) :
+    (t r : ℕ) :
     (∀ n : ℕ, w (t * (n + 2) + r)
       = lucasV params t * w (t * (n + 1) + r)
         - params.q ^ t * w (t * n + r)) ∧

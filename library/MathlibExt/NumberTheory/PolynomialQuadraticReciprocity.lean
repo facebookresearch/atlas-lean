@@ -142,12 +142,13 @@ private theorem legendreSymbol_eq_char_resultant [DecidableEq F] (hF : ringChar 
   rw [legendreSymbol, ← quadraticChar_norm F hF, norm_mk_eq_resultant _ _ hπ]
 
 /-- **Quadratic reciprocity for polynomials.** Let $F$ be a finite field of odd characteristic
-with $q$ elements. For distinct monic irreducibles $\pi,\rho\in F[T]$ of degrees $m,n$,
-$(\rho/\pi)=(-1)^{((q-1)/2)mn}(\pi/\rho)$. The distinctness hypothesis follows the source's
-convention and is not needed in the proof. See Keith Conrad, *Quadratic reciprocity in odd
-characteristic*, §2, Theorem 2.5, pp. 2–3, in the form (2.3). -/
+with $q$ elements. For any monic irreducibles $\pi,\rho\in F[T]$ of degrees $m,n$,
+$(\rho/\pi)=(-1)^{((q-1)/2)mn}(\pi/\rho)$. Keith Conrad, *Quadratic reciprocity in odd
+characteristic*, §2, Theorem 2.5, pp. 2–3, in the form (2.3), states this for distinct
+$\pi \ne \rho$; the statement without distinctness (where both sides vanish when $\pi = \rho$)
+is proved here. -/
 public theorem legendreSymbol_quadratic_reciprocity {ρ : F[X]} [Fact (Irreducible ρ)]
-    (hF : ringChar F ≠ 2) (hπ : π.Monic) (hρ : ρ.Monic) (_hne : π ≠ ρ) :
+    (hF : ringChar F ≠ 2) (hπ : π.Monic) (hρ : ρ.Monic) :
     legendreSymbol π ρ =
       (-1 : ℤ) ^ (((Fintype.card F - 1) / 2) * (π.natDegree * ρ.natDegree)) *
         legendreSymbol ρ π := by

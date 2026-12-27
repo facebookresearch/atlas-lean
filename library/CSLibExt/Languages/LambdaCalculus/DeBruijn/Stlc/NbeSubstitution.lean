@@ -259,23 +259,20 @@ theorem nbeEval_logical_related (t : Tm Γ A) :
       exact ihf.2 ξ ζ hξ hζ h Var.id _ _
         (iha.1 ξ hξ) (iha.1 ζ hζ) (iha.2 ξ ζ hξ hζ h)
   | @lam A B Γ body ih =>
-    constructor
-    · intro Δ η hη
-      apply Sem.Logical.of_natural_related_refl
-      · exact nbeEval_natural (.lam body) η hη.natural
-      · intro Θ ρ a b ha hb hab
-        simp only [nbeEval_lam_apply]
-        exact ih.2 _ _
-          (SemEnv.Logical.cons ha (hη.rename ρ))
-          (SemEnv.Logical.cons hb (hη.rename ρ))
-          (SemEnv.Related.cons hab
-            (SemEnv.Related.rename hη.related_refl ρ))
-    · intro Δ ξ ζ hξ hζ h Θ ρ a b ha hb hab
+    have hrel : ∀ {Δ} (ξ ζ : SemEnv Δ Γ), ξ.Logical → ζ.Logical → ξ.Related ζ →
+        Sem.Related (A ⇒ B) (nbeEval (.lam body) ξ) (nbeEval (.lam body) ζ) := by
+      intro Δ ξ ζ hξ hζ h Θ ρ a b ha hb hab
       simp only [nbeEval_lam_apply]
       exact ih.2 _ _
         (SemEnv.Logical.cons ha (hξ.rename ρ))
         (SemEnv.Logical.cons hb (hζ.rename ρ))
         (SemEnv.Related.cons hab (SemEnv.Related.rename h ρ))
+    constructor
+    · intro Δ η hη
+      exact Sem.Logical.of_natural_related_refl
+        (nbeEval_natural (.lam body) η hη.natural)
+        (hrel η η hη hη hη.related_refl)
+    · exact hrel
 
 theorem nbeEval_logical (t : Tm Γ A) (η : SemEnv Δ Γ) (hη : η.Logical) :
     Sem.Logical A (nbeEval t η) := (nbeEval_logical_related t).1 η hη

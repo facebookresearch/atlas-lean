@@ -57,13 +57,4 @@ yes-instance has a polynomially bounded certificate checkable in polynomial time
 public theorem_wanted twoProcessorJobShopThreeTasks_mem_NP :
     twoProcessorJobShopThreeTasksDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to JOB-SHOP SCHEDULING with two processors and at most three tasks per job.**
-The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS18], comment; Gonzalez and
-Sahni (1978). -/
-public theorem_wanted satDec_polyManyOneRed_twoProcessorJobShopThreeTasks :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoProcessorJobShopThreeTasksDec
-
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorJobShopThreeTasks

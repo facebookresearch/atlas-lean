@@ -147,11 +147,12 @@ is zero. Then for all pairwise disjoint sets $A_j$ of queries, its revenue is at
 $\frac12 \sum_j \min(B_j, \sum_{t \in A_j} b_{tj})$, half the revenue of the offline assignment
 of the queries in $A_j$ to bidder $j$ in the same model. No small-bid assumption is needed.
 
-The cap $b_{tj} \le B_j$ is not used: the bound holds for all nonnegative bids.
+Mehta's Theorem 5.1 assumes bids are capped by budgets ($b_{tj} \le B_j$); the general bound
+for all nonnegative bids (without the cap) is proved here.
 
 Source: [A. Mehta, *Online Matching and Ad Allocation* (§5.2, Algorithm 8 and Theorem 5.1, with
 its proof)][mehta2013online]. -/
-theorem greedy_half_competitive (I : Instance q b) (_hcap : ∀ t j, I.bid t j ≤ I.budget j)
+theorem greedy_half_competitive (I : Instance q b)
     (policy : List (Fin b → ℝ) → Option (Fin b))
     (hpolicy : ∀ rows row rest, rows ++ row :: rest = List.ofFn I.bid → ∀ j,
       min (row j) ((run .truncated policy I.budget rows).remaining j) ≤

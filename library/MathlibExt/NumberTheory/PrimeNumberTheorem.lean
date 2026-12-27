@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.RemovableSingularity
@@ -26,8 +27,7 @@ import MathlibExt.NumberTheory.PrimeCounting.NormalizedThetaError
 open Filter MeasureTheory Set Topology
 open scoped Asymptotics
 
-/-! Private helpers for Newman's analytic theorem and the
-PNT deduction. All names are prefixed `pnt_` and private. -/
+/-! Newman's analytic theorem and the deduction of the prime number theorem. -/
 
 /-- Convergence of `∫ H`. -/
 private lemma pnt_integral_H_tendsto :
@@ -110,8 +110,8 @@ private lemma pnt_integral_theta_eq_integral_H (x : ℝ) (hx : 1 ≤ x) :
     (intervalIntegral.integral_of_le hlog).symm
   exact step1.trans (step2.trans step3)
 
-/-- Convergence of the `θ` integral. -/
-private lemma pnt_integral_theta_tendsto :
+/-- The integral of `(θ(t) - t) / t²` from `1` to `x` has a finite limit as `x → ∞`. -/
+public theorem Chebyshev.exists_tendsto_integral_theta_sub_div_sq :
     ∃ L : ℝ, Filter.Tendsto
       (fun x => ∫ t : ℝ in Set.Ioc 1 x, (Chebyshev.theta t - t) / t ^ 2)
       Filter.atTop (𝓝 L) := by
@@ -130,9 +130,9 @@ private lemma pnt_integral_theta_tendsto :
 /-- `θ ~ id`. -/
 private lemma pnt_theta_isEquivalent :
     Chebyshev.theta ~[Filter.atTop] (fun x : ℝ => x) := by
-  obtain ⟨L, hL⟩ := pnt_integral_theta_tendsto
   exact Asymptotics.isEquivalent_id_of_monotoneOn_of_tendsto_integral_sub_div_sq
-    Chebyshev.theta (Chebyshev.theta_mono.monotoneOn _) ⟨L, hL⟩
+    Chebyshev.theta (Chebyshev.theta_mono.monotoneOn _)
+    Chebyshev.exists_tendsto_integral_theta_sub_div_sq
 
 /-- Step (VI) over `ℝ`. -/
 private lemma pnt_primeCounting_floor_isEquivalent :

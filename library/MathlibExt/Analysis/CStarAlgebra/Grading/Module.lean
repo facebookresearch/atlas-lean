@@ -796,8 +796,7 @@ theorem operatorConjugate_mem_finiteRank
         (B := B) (E := E) (F := E)) ?_ ?_ ?_ ?_ hT
   · rintro _ ⟨⟨x, y⟩, rfl⟩
     rw [operatorConjugate_rankOne]
-    exact CStarModule.AdjointableOperator.rankOne_mem_finiteRank
-      (B := B) (E := E) (F := E) (δ.generator x) (δ.generator y)
+    exact Submodule.subset_span ⟨(δ.generator x, δ.generator y), rfl⟩
   · change operatorGenerator δ 0 ∈
       CStarModule.AdjointableOperator.finiteRankSubmodule
         (B := B) (E := E) (F := E)

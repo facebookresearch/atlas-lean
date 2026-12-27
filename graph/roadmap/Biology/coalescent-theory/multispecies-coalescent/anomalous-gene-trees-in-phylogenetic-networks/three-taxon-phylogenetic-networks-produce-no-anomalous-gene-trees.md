@@ -30,7 +30,7 @@ anomalies.
 
 ## Depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../network-multispecies-coalescent-fixed-network-ge.md)
+- [Gene-tree topology weights under independent inheritance](../fixed-network-coalescent/network-gene-tree-weight.md)
 - [Every species tree with at least five species has an anomaly zone](../every-species-tree-with-5-species-has-an-anomaly.md)
 
 ## Proof depends on

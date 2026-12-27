@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/differentiation-of-measures/radius-stages-and-disjoint-ball-layers/disjoint-layers-from-a-pointwise-overlap-bound.md"}], "id": "af_3fd4c5951dcc569a40e8ae95", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "Besicovitch.exist_disjoint_covering_families", "relation": "variant"}]}}}

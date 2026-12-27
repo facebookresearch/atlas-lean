@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Phylogenetics.OLAMeasureBoundDefs
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Finset.BooleanAlgebra
 public import Mathlib.Data.Finset.Image
@@ -35,52 +36,6 @@ source's Theorem 1 is stated.
 namespace WantedExt.Biology.OLAMeasureBoundWanted
 
 open MathlibExt.Biology.Phylogenetics.TreeCount (PlaneTree)
-
-/-- The taxa appearing in the tree. -/
-def taxa {n : ℕ} : PlaneTree (Fin n) → Finset (Fin n)
-  | .leaf i => {i}
-  | .node l r => taxa l ∪ taxa r
-
-/-- The clusters (clades) of the tree: the taxa below each vertex. -/
-def clusters {n : ℕ} : PlaneTree (Fin n) → Finset (Finset (Fin n))
-  | .leaf i => {{i}}
-  | .node l r => insert (taxa l ∪ taxa r) (clusters l ∪ clusters r)
-
-/-- The restriction `T|S`: prune the leaves outside `S`, suppressing vertices left
-with a single child. This is `none` when no leaf survives. -/
-def restrict {n : ℕ} (T : PlaneTree (Fin n)) (S : Finset (Fin n)) :
-    Option (PlaneTree (Fin n)) :=
-  match T with
-  | .leaf i => if i ∈ S then some (.leaf i) else none
-  | .node l r =>
-    match restrict l S, restrict r S with
-    | some l', some r' => some (.node l' r')
-    | some l', none => some l'
-    | none, some r' => some r'
-    | none, none => none
-
-/-- The subtree rooted at the sibling of the leaf `x`: the other child subtree of
-`x`'s parent. Returns junk when `x` has no sibling in the tree. -/
-def siblingSubtree {n : ℕ} : PlaneTree (Fin n) → Fin n → PlaneTree (Fin n)
-  | .leaf i, _ => .leaf i
-  | .node l r, x =>
-    if x ∈ l.leaves then
-      match l with
-      | .leaf _ => r
-      | .node _ _ => siblingSubtree l x
-    else
-      match r with
-      | .leaf _ => l
-      | .node _ _ => siblingSubtree r x
-
-/-- The taxa of the first `j + 1` ranks under `σ`: `σ⁻¹(0), …, σ⁻¹(j)`. -/
-def prefixTaxa {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin n) : Finset (Fin n) :=
-  (Finset.univ.filter (fun k : Fin n => k.val ≤ j.val)).map σ.symm.toEmbedding
-
-/-- The least `σ`-rank among the taxa of `T`: the step at which the first leaf below
-`T` is adjoined. Returns `0` when `T` has no taxa (junk case). -/
-def minRank {n : ℕ} (T : PlaneTree (Fin n)) (σ : Equiv.Perm (Fin n)) : ℕ :=
-  (((taxa T).image (fun x => (σ x).val)).sort (· ≤ ·))[0]?.getD 0
 
 /-- The **OLA vector** of `T` under `σ` (Algorithm 1 of the source): coordinate `0`
 is `0` and coordinate `1` is `1`; for `j ≥ 2`, adjoin `σ⁻¹(j)` to

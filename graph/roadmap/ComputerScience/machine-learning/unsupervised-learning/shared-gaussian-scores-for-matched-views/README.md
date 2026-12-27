@@ -15,7 +15,7 @@
 - [The stacked covariance is positive definite](covariance-pos-def.md)
 - [Law of one observed column](map-observe.md)
 - [Law of `n` latent/noise pairs](sample-law.md)
-- [Observed columns are independent](independent-columns.md)
+- [Coordinatewise random variables on a finite product probability space are independent](independent-columns.md)
 - [Law of the observed array](map-samples.md)
 - [The shared score of an observation](score.md)
 - [Posterior law of the score](conditional-law.md)

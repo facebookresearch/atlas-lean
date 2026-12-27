@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/distance-of-a-quantum-code/distance-from-unknown-errors.md"}], "id": "af_bf3af5a6b252734bd9f30a06", "object": [{"location": {"declaration": "Cslib.CodingTheory.QuantumCode.hasDistanceAtLeast_of_unknownErrors"}}]}
