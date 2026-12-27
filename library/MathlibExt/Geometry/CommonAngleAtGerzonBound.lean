@@ -6,11 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file (`EquiangularLines`) are adapted from:
+
+`LeanEval/Combinatorics/EquiangularLinesFixedAngle.lean` (leanprover/lean-eval,
+commit 38361be884302c7edce1908c4aef8296eb2cb27e,
+manifest `manifests/problems/annals_equiangular_lines_fixed_angle.toml`, rev 1):
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Justus Springer
+Source: Z. Jiang, J. Tidor, Y. Yao, S. Zhang, and Y. Zhao, *Equiangular lines with a fixed angle*,
+Annals of Math, 194 (3) 2021; statement from ImperialCollegeLondon/AnnalsChallenge
+(v1.0.0, e32eb14).
+-/
+
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.Data.Matrix.Basic
+import Mathlib.Data.Sym.Card
+import Mathlib.Order.Sym2
 
 @[expose] public section
 
@@ -34,58 +49,8 @@ structure EquiangularLines (α : ℝ) (d : ℕ) where
 private abbrev Upper (d : ℕ) := {p : Fin d × Fin d // p.1 ≤ p.2}
 
 private theorem card_upper (d : ℕ) : Fintype.card (Upper d) = d * (d + 1) / 2 := by
-  let U : Finset (Fin d × Fin d) := Finset.univ.filter fun p => p.1 ≤ p.2
-  let S : Finset (Fin d × Fin d) := Finset.univ.filter fun p => p.1 < p.2
-  let L : Finset (Fin d × Fin d) := Finset.univ.filter fun p => p.2 < p.1
-  let D : Finset (Fin d × Fin d) := Finset.univ.filter fun p => p.1 = p.2
-  have hSD : U = S ∪ D := by
-    ext p
-    simp [U, S, D, le_iff_lt_or_eq]
-  have hdisj_SD : Disjoint S D := by
-    rw [Finset.disjoint_left]
-    intro p hp1 hp2
-    simp only [S, D, Finset.mem_filter, Finset.mem_univ, true_and] at hp1 hp2
-    exact hp1.ne hp2
-  have hU_eq : U.card = S.card + D.card := by
-    rw [hSD, Finset.card_union_of_disjoint hdisj_SD]
-  have hSL : S.card = L.card := by
-    refine Finset.card_bij (fun p _ => p.swap) ?_ ?_ ?_
-    · intro p hp
-      simpa [S, L] using hp
-    · intro p₁ _ p₂ _ h
-      exact Prod.swap_injective h
-    · intro p hp
-      exact ⟨p.swap, by simpa [S, L] using hp, Prod.swap_swap p⟩
-  have hUL : U ∪ L = Finset.univ := by
-    ext p
-    simp only [U, L, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
-    exact le_or_gt p.1 p.2
-  have hdisj_UL : Disjoint U L := by
-    rw [Finset.disjoint_left]
-    intro p hp1 hp2
-    simp only [U, L, Finset.mem_filter, Finset.mem_univ, true_and] at hp1 hp2
-    exact not_lt_of_ge hp1 hp2
-  have hsum : U.card + L.card = d * d := by
-    rw [← Finset.card_union_of_disjoint hdisj_UL, hUL, Finset.card_univ, Fintype.card_prod,
-      Fintype.card_fin]
-  have hD : D.card = d := by
-    have : D.card = (Finset.univ : Finset (Fin d)).card := by
-      refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_
-      · intro _ _; exact Finset.mem_univ _
-      · intro p₁ hp₁ p₂ hp₂ h
-        simp only [D, Finset.mem_filter, Finset.mem_univ, true_and] at hp₁ hp₂
-        exact Prod.ext h (hp₁.symm.trans (h.trans hp₂))
-      · intro i _
-        exact ⟨(i, i), by simp [D], rfl⟩
-    simpa [Fintype.card_fin] using this
-  have hcard_eq : Fintype.card (Upper d) = U.card := by
-    rw [Fintype.card_subtype]
-  have h2U : 2 * U.card = d * (d + 1) := by
-    calc 2 * U.card = U.card + (S.card + D.card) := by omega
-      _ = U.card + L.card + D.card := by rw [hSL]; omega
-      _ = d * d + d := by rw [hsum, hD]
-      _ = d * (d + 1) := by ring
-  omega
+  rw [← Fintype.card_congr (Sym2.sortEquiv (α := Fin d)), Sym2.card, Fintype.card_fin,
+    Nat.choose_two_right, Nat.add_sub_cancel, Nat.mul_comm]
 
 private def symSubmodule (d : ℕ) : Submodule ℝ (Matrix (Fin d) (Fin d) ℝ) where
   carrier := {A | A.IsSymm}
