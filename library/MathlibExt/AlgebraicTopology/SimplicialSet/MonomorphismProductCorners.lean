@@ -18,7 +18,7 @@ unchanged product target, with the union of their image subcomplexes.
 This gives an image criterion in each degree for arbitrary monomorphisms,
 not just for subcomplex inclusions.
 
-The original Formal-Math development is by Tsutomu Okano and Avocado.
+The original Formal-Math development is by Tsutomu Okano.
 -/
 
 @[expose] public section

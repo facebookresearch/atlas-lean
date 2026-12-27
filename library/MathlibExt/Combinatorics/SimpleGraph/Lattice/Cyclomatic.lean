@@ -100,11 +100,6 @@ theorem card_edges_eq_cyclomaticNumber_add {G : SimpleGraph V} [Fintype V]
   unfold cyclomaticNumber
   omega
 
-@[deprecated "Use `SimpleGraph.not_isAcyclic_iff_exists_isCycle`." (since := "2026-12-15")]
-theorem not_isAcyclic_iff_exists_cycle {G : SimpleGraph V} :
-    ¬ G.IsAcyclic ↔ ∃ (v : V) (c : G.Walk v v), c.IsCycle :=
-  SimpleGraph.not_isAcyclic_iff_exists_isCycle
-
 theorem cyclomaticNumber_pos_iff_exists_cycle {G : SimpleGraph V} [Fintype V]
     [Fintype G.edgeSet] (hG : G.Connected) :
     0 < cyclomaticNumber G ↔ ∃ (v : V) (c : G.Walk v v), c.IsCycle := by

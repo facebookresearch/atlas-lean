@@ -27,23 +27,11 @@ $\tilde i_x \colon t_x^\star \overline{\mathcal{L}}^{\otimes r^2} \to
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links the argument by which
-the cubist structure of $\overline{\mathcal{L}}$ gives items 1 and 2, the "usual arguments" that
-Pazuki asks the reader to copy. Leads, in Moret-Bailly, *Pinceaux de variétés abéliennes*,
-Chapitre II:
+The cube-bundle identity supplies the underlying line-bundle recurrence for the multiplication argument. The remaining steps are:
 
-- Théorème 1.1 (i), p. 40, for a smooth commutative group scheme of finite type $A$ over $S =
-  \operatorname{Spec} \Lambda$, $\Lambda$ a discrete valuation ring with fraction field $F$ and
-  $\eta = \operatorname{Spec} F$ (§1.0), and the functor of restriction to the generic fibre
-  $R \colon \mathrm{CUB}(A, \mathbb{G}_{m, S}) \to \mathrm{CUB}(A_\eta, \mathbb{G}_{m, \eta})$
-  on cubist $\mathbb{G}_m$-torsors (1.0.1): the uniqueness of the cubist extension, which
-  Moret-Bailly states as $R$ being fully faithful;
-- Proposition 2.1, the archimedean version of 1.1, p. 48: for a cubist line bundle $L$ on a
-  complex abelian variety $A$, there is a unique $C^\infty$ hermitian norm $v$ on $L$ whose
-  induced norm $\mathcal{D}_3(v)$ on $\mathcal{D}_3(L)$ is the norm given by the trivialization of
-  $\mathcal{D}_3(L)$ that the cubist structure provides, and $v$ is also the unique $C^\infty$
-  hermitian norm on $L$ compatible with the rigidification at the origin whose curvature form is
-  translation-invariant.
+- For item 1, explain how the cubist trivialization turns the recurrence into the canonical multiplication formula of Moret-Bailly, Chapter I, Proposition 5.5. Show how generic-fiber symmetry gives the required cubist symmetry isomorphism on the model and identify the resulting multiplication isomorphism with the rigidified $j$.
+- At finite places, establish and apply Moret-Bailly, Chapter II, §1.0 and Theorem 1.1(i), p. 40: for a smooth commutative group scheme of finite type over $S=\operatorname{Spec}\Lambda$, with $\Lambda$ a discrete valuation ring and $\eta$ its generic point, restriction of cubist $\mathbb{G}_m$-torsors to the generic fiber is fully faithful. Explain how the local extensions assemble on the model. For item 2, give the separate construction of an integral translation isomorphism for every section killed by $[r^2]$, including those not killed by $[r]$; full faithfulness alone does not supply a cubist structure on a translated bundle.
+- At the archimedean places, establish and apply Moret-Bailly, Chapter II, Proposition 2.1, p. 48: a cubist line bundle on a complex abelian variety has a unique smooth Hermitian norm for which the cube trivialization is an isometry. It is also the unique smooth Hermitian norm for which the rigidification at the origin is an isometry and the curvature form is translation-invariant. Use this characterization to verify the isometry in item 1 and explain the normalization that makes the integral translation isomorphisms in item 2 isometric.
 
 ## Depends on
 
@@ -52,7 +40,12 @@ Chapitre II:
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
 - [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 
+## Proof depends on
+
+- [The cube-bundle identity for consecutive multiplication maps](cube-bundle-multiplication-recurrence.md)
+
 ## Sources
+
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>, read in arXiv:0907.1458v2,
@@ -61,3 +54,5 @@ Chapitre II:
 - L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985),
   <https://www.numdam.org/item/AST_1985__129__1_0/>: Chapitre II, §1.0 and Théorème 1.1 (i),
   p. 40; Proposition 2.1, p. 48.
+- L. Moret-Bailly, Pinceaux de variétés abéliennes, Astérisque 129 (1985), https://www.numdam.org/item/AST_1985__129__1_0/: Chapter I, §2.1, (2.1.1), p. 14, and Proposition 5.5 with Lemma 5.5.1, pp. 29–30.
+

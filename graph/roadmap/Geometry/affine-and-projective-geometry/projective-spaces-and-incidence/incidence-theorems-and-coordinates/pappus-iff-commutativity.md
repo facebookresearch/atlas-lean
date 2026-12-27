@@ -7,13 +7,13 @@ Let $D$ be a division ring. The projective plane $\mathbb{P}(D^3)$ is Pappian if
 ## Depends on
 
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
-- [Coordinatization of Desarguesian projective planes](desarguesian-plane-coordinatization.md)
+- [Coordinatization of Desarguesian projective planes](desarguesian-projective-plane-coordinates.md)
 - [Pappus's hexagon theorem](pappus-hexagon-theorem.md)
 
 ## Proof depends on
 
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
-- [Coordinatization of Desarguesian projective planes](desarguesian-plane-coordinatization.md)
+- [Coordinatization of Desarguesian projective planes](desarguesian-projective-plane-coordinates.md)
 - [Pappus's hexagon theorem](pappus-hexagon-theorem.md)
 
 ## Sources

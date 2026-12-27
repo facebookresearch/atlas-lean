@@ -79,4 +79,4 @@ example : volume {x : ℝ | (x, (1 : ℝ)) ∈ Ioo (0 : ℝ) 2 ×ˢ Ioo (0 : ℝ
     ENNReal.ofReal 2 :=
   volume_section_le_of_segment_free (by norm_num) (isOpen_Ioo.prod isOpen_Ioo)
     (prod_mono (Ioo_subset_Icc_self.trans (Icc_subset_Icc_right (by norm_num)))
-      Ioo_subset_Icc_self) width_two_rectangle_segment_free 1 (by norm_num)
+      Ioo_subset_Icc_self) width_two_rectangle_segment_free 1

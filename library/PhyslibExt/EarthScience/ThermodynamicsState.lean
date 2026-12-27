@@ -57,11 +57,10 @@ theorem isochoric_temperature_change {C Q U0 U1 T0 T1 : ℝ} (hC : 0 < C)
   field_simp
   linarith
 
-/-- Heating: with the energy balance `U1 - U0 = Q`, the constitutive
-relation `U1 - U0 = C * (T1 - T0)`, and heat input `0 ≤ Q`, the final
-state satisfies `U1 = U0 + Q` and `T1 = T0 + Q / C`, so the energy
-rises by `Q`. -/
-theorem isochoric_heating {C Q U0 U1 T0 T1 : ℝ} (hC : 0 < C) (_hQ : 0 ≤ Q)
+/-- Heating: with `C > 0`, any real heat input `Q`, the energy balance
+`U1 - U0 = Q`, and the constitutive relation `U1 - U0 = C * (T1 - T0)`,
+the final state satisfies `U1 = U0 + Q` and `T1 = T0 + Q / C`. -/
+theorem isochoric_heating {C Q U0 U1 T0 T1 : ℝ} (hC : 0 < C)
     (hbalance : U1 - U0 = Q) (hconst : U1 - U0 = C * (T1 - T0)) :
     U1 = U0 + Q ∧ T1 = T0 + Q / C := by
   constructor

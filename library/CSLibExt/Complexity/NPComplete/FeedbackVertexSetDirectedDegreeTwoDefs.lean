@@ -15,10 +15,6 @@ public import MathlibExt.Computability.Complexity
 /-!
 # FEEDBACK VERTEX SET (digraphs with in- and out-degree at most 2): definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTwoWanted` use, moved here unchanged
-so that their proofs can import them.
-
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT7] FEEDBACK VERTEX SET,

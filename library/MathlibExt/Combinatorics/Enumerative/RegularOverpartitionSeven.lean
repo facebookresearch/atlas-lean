@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularOverpartition
+public import MathlibExt.NumberTheory.SquareRepresentationCongruences
 import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.Linarith
@@ -70,11 +71,16 @@ private lemma split_product : regular * expand 7 (by decide) allParts = allParts
     by_cases hi : 7 ∣ i + 1 <;> simp [hi, factor, PowerSeries.smul_eq_C_mul]
   exact (hr.mul hg).unique (h.congr_fun fun i => by by_cases hi : 7 ∣ i + 1 <;> simp [g, hi])
 
-/-- Frobenius turns the removed factor into the seventh power of the full product. -/
-private lemma reduce_regular :
-    map (Int.castRingHom (ZMod 7)) regular =
+/-- The generating series for 7-regular overpartitions agrees coefficientwise modulo seven
+with $\theta(-q)^6$, where $\theta(q) = \sum_{m \in \mathbb{Z}} q^{m^2}$.
+
+Source: [Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*
+(INTEGERS 25 (2025), Article A3, equation (30))][muruganFathima2025regular]. -/
+public lemma reduce_regular :
+    map (Int.castRingHom (ZMod 7))
+        (Nat.Partition.genFun (fun i _ => if 7 ∣ i then (0 : ℤ) else 2)) =
       map (Int.castRingHom (ZMod 7)) (rescale (-1 : ℤ) (squareThetaSeries ^ 6)) := by
-  let : Fact (Nat.Prime 7) := ⟨by decide⟩
+  let sevenPrime : Fact (Nat.Prime 7) := ⟨by decide⟩
   let f := map (Int.castRingHom (ZMod 7))
   have h := congrArg (rescale (-1 : ℤ)) overpartitionOdd_square_recurrence.theta_mul_rescale_genFun
   simp only [map_mul, rescale_rescale, neg_mul_neg, one_mul, rescale_one, RingHom.id_apply,
@@ -254,7 +260,7 @@ private lemma seven_dvd (n : ℕ) : 7 ∣ coeff (16 * n + 4) (θ ^ 6) := by
 private lemma progression (n : ℕ) : Nat.ModEq 7 (regularOverpartitionCount 7 (16 * n + 4)) 0 := by
   rw [Nat.modEq_zero_iff_dvd, ← ZMod.natCast_eq_zero_iff]
   have h := congrArg (coeff (16 * n + 4)) reduce_regular
-  simp only [coeff_map, regular, coeff_genFun_regularOverpartition, Int.coe_castRingHom,
+  simp only [coeff_map, coeff_genFun_regularOverpartition, Int.coe_castRingHom,
     Int.cast_natCast, coeff_rescale, Int.cast_mul] at h
   rw [h]
   apply mul_eq_zero_of_right

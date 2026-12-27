@@ -30,7 +30,7 @@ Here $\lambda(t)=(At+B)/(Ct+D)$ for $A,B,C,D\in k$ with $AD-BC\ne0$. The exclude
 ## Proof depends on
 
 - [The non-Laurent condition for a rational function](non-laurent-condition.md)
-- [Degree bounds for a Laurent inner function](bounds-for-a-laurent-inner-function.md)
+- [Degree bounds for a Laurent inner function without coprimality](general-laurent-degree-bounds.md)
 - [Degree bounds under the non-Laurent condition](bounds-under-the-non-laurent-condition.md)
 - [Nonconstant rational functions are transcendental over the constants](../../../../FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/nonconstant-transcendental.md), for substitution into a rational function.
 - [Tower law for degrees of field extensions](../../../../LinearAlgebra/bases-and-dimension/tower-law.md), for degree multiplication and invariance under a linear fractional change.

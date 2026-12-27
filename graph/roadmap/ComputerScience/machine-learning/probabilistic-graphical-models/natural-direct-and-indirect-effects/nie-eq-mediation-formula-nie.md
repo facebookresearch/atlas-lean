@@ -1,7 +1,7 @@
 # Identification of the NIE by the mediation formula
 
 **The mediation formula for the NIE** (P01, Theorem 4, eqs. (25)-(26); P14, Corollary 1, eq. (14b)).
-Let the treatment `X` (node `t`) and the mediator `Z` (node `m`) be distinct nodes of a finite
+Let the treatment `X` (node `t`) and the mediator `Z` (node `m`) be nodes (Pearl states distinct nodes; dropping `t ≠ m` is derived here) of a finite
 recursive structural causal model with values in a finite set and independent noise laws, `Y` an
 outcome node read through a real function `g`, `W` a set of nodes and `x`, `x*` two treatment
 values. Assume, as independences under the noise law of the counterfactuals `Y_{x*z}` (the outcome

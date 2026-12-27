@@ -36,23 +36,23 @@ type-$n$ witnesses give strictness.
 
 - [Chromatic type](chromatic-type.md)
 - [Morava K-theory](morava-k-theory.md)
+- [Finite spectra](../stable-homotopy-theory/finite-spectra.md)
+- [Triangulated structure on the stable homotopy category](../stable-homotopy-theory/spectra-and-framed-bordism/triangulated-structure-stable-homotopy-category.md)
 
 ## Proof depends on
 
 - [The nilpotence theorem](nilpotence-theorem.md), for smash nilpotence of the coevaluation-fiber composite.
 - [Monotonicity of finite Morava K-theory detection](morava-k-detection-monotone.md), for the heights testing each class and for the zero intersection.
 - [Finite spectra of every chromatic type](finite-spectrum-of-each-chromatic-type.md), for the strict inclusions.
-
-## Expansion
-
-Record the Spanier–Whitehead duality and coevaluation/Künneth step for
-finite spectra, and the cofiber filtration argument that takes a
-null smash power to thick generation. This generation argument does
-not require a witness at every height; the independent witnesses are
-needed to prove that adjacent subcategories are distinct.
+- [Triangulated structure on the stable homotopy category](../stable-homotopy-theory/spectra-and-framed-bordism/triangulated-structure-stable-homotopy-category.md), for exactness of the homology tests on cofiber sequences.
+- [Spanier–Whitehead duality for finite spectra](../stable-homotopy-theory/spectra-and-framed-bordism/spanier-whitehead-duality.md), for the finite duals and coevaluations.
+- [Morava K-homology of coevaluation](thick-generation-from-smash-nilpotence/morava-k-homology-of-coevaluation.md), for vanishing of the induced fiber map at heights $m\ge n$ and of the target homology at heights $m<n$.
+- [A cofiber filtration for thick generation](thick-generation-from-smash-nilpotence/cofiber-filtration.md), for generation by a given type-$n$ spectrum.
 
 ## Sources
 
 - Michael J. Hopkins and Jeffrey H. Smith, [“Nilpotence and stable homotopy theory II”](https://doi.org/10.2307/120991), *Annals of Mathematics* **148** (1998), 1–49, the thick subcategory theorem.
 - Jacob Lurie, [*Thick Subcategories*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture26.pdf), Lecture 26, Theorem 8, Remark 9 and Proposition 10.
 - D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Princeton University Press, 1992, Theorem 3.4.3 and §§5.2–5.3.
+- Jacob Lurie, [*Thick Subcategories*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture26.pdf), Harvard Math 252x, Lecture 26, April 27, 2010, Definition 1, Lemma 4, Remark 5, Definitions 6–7, Theorem 8, Remark 9 and Proposition 10.
+- Douglas C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Princeton University Press, 1992, author's October 2026 revision, Theorem 3.4.3 and (3.4.4), p. 37, and §§5.2–5.3, pp. 50–54.

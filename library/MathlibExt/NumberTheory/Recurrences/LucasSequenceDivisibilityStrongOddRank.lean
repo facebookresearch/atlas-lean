@@ -149,7 +149,7 @@ public theorem isStrongLucasPseudoprime_of_odd_lucasRankOfAppearance
     intro i
     have hs := (ZMod.intCast_eq_intCast_iff _ _ N).2
       (lucas_recurrence_add_modEq_of_dvd_lucasU L (lucasU L) (lucasU_add_two L)
-        r N hUr (Int.isCoprime_iff_gcd_eq_one.mp hQ) i)
+        r N hUr i)
     simp only [Int.cast_mul] at hs
     apply propext
     change (N : ℤ) ∣ lucasU L (i + r) ↔ (N : ℤ) ∣ lucasU L i

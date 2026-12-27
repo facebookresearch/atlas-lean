@@ -21,10 +21,6 @@ set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.FloydWarshall.Internal
 
-lemma weightedPath_singleton {n : Nat} (weight : Fin n → Fin n → WithTop Int)
-    (vertex : Fin n) : IsWeightedPath weight vertex vertex [vertex] :=
-  List.isChainFromTo_singleton
-
 lemma weightedPath_pair {n : Nat} (weight : Fin n → Fin n → WithTop Int)
     {source target : Fin n} (hedge : weight source target ≠ ⊤) :
     IsWeightedPath weight source target [source, target] := by

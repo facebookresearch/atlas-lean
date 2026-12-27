@@ -15,8 +15,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # KEMENY SCORE: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.KemenyScoreWanted` use,
-moved here unchanged so that their proofs can import them.
+The definitions that the statements of `CSLibExt.Complexity.NPComplete.KemenyScoreMemNP` and
+`CSLibExt.Complexity.NPComplete.KemenyScoreHardness` use.
 
 Source:
 J. J. Bartholdi III, C. A. Tovey and M. A. Trick, "Voting schemes for which it can be

@@ -127,11 +127,11 @@ theorem isFloatIn_testFormat_iff {x : ℚ} :
 
 /-- Round-down fixes every value already in `testVals`. -/
 lemma rd_of_mem_testVals {x : ℚ} (hx : x ∈ testVals) : rd 3 (-2) x = x :=
-  rd_of_isFloatIn hp_testFormat hq_testFormat (isFloatIn_testFormat_iff.mpr hx)
+  rd_of_isFloatIn hp_testFormat (isFloatIn_testFormat_iff.mpr hx)
 
 /-- Round-up fixes every value already in `testVals`. -/
 lemma ru_of_mem_testVals {x : ℚ} (hx : x ∈ testVals) : ru 3 (-2) x = x :=
-  ru_of_isFloatIn hp_testFormat hq_testFormat (isFloatIn_testFormat_iff.mpr hx)
+  ru_of_isFloatIn hp_testFormat (isFloatIn_testFormat_iff.mpr hx)
 
 /-- Checked round-down fails once `|x|` exceeds the test bound `7`. -/
 lemma rdChecked_none_of {x : ℚ} (h : 7 < |x|) : rdChecked 3 (-2) 0 x = none := by
@@ -554,7 +554,7 @@ theorem scalar_extremal : ∀ x ∈ testVals, ∀ y ∈ testVals, |x + y| ≤ 7 
     · intro b hb
       simp only [List.mem_filter, decide_eq_true_eq] at hb
       obtain ⟨hbmem, hble⟩ := hb
-      exact le_rd_of_isFloatIn hp_testFormat hq_testFormat hleM
+      exact le_rd_of_isFloatIn hp_testFormat
         (isFloatIn_testFormat_iff.mpr hbmem) hble
   · symm
     rw [List.min?_eq_some_iff]
@@ -564,7 +564,7 @@ theorem scalar_extremal : ∀ x ∈ testVals, ∀ y ∈ testVals, |x + y| ≤ 7 
     · intro b hb
       simp only [List.mem_filter, decide_eq_true_eq] at hb
       obtain ⟨hbmem, hbge⟩ := hb
-      exact ru_le_of_isFloatIn hp_testFormat hq_testFormat hleM
+      exact ru_le_of_isFloatIn hp_testFormat
         (isFloatIn_testFormat_iff.mpr hbmem) hbge
 
 #print axioms scalar_extremal

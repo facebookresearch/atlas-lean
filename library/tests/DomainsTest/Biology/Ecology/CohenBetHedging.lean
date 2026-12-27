@@ -48,7 +48,7 @@ private lemma twoYear_integral (f : Bool → ℝ) :
 example : ∀ H : ℝ, 0 ≤ H → H ≤ 1 →
     growthRate twoYearMeasure twoYearYield (1 / 2) H ≤
       growthRate twoYearMeasure twoYearYield (1 / 2) 1 := by
-  refine (full_germination_optimal_iff twoYearMeasure (1 / 2) (by norm_num) (by norm_num)
+  refine (full_germination_optimal_iff twoYearMeasure (1 / 2) (by norm_num)
     twoYearYield (by measurability) twoYearYield_pos Integrable.of_finite
     Integrable.of_finite).mpr ?_
   rw [twoYear_integral]
@@ -58,14 +58,14 @@ example : ∀ H : ℝ, 0 ≤ H → H ≤ 1 →
 example : ¬ ∀ H : ℝ, 0 ≤ H → H ≤ 1 →
     growthRate twoYearMeasure twoYearYield (9 / 10) H ≤
       growthRate twoYearMeasure twoYearYield (9 / 10) 1 := by
-  rw [full_germination_optimal_iff twoYearMeasure (9 / 10) (by norm_num) (by norm_num)
+  rw [full_germination_optimal_iff twoYearMeasure (9 / 10) (by norm_num)
     twoYearYield (by measurability) twoYearYield_pos Integrable.of_finite
     Integrable.of_finite, twoYear_integral]
   norm_num [twoYearYield]
 
 -- Strict concavity on `[0, 1]` when `Y` takes values `4` and `1/2`, distinct from `s = 1/2`.
 example : StrictConcaveOn ℝ (Set.Icc 0 1) (growthRate twoYearMeasure twoYearYield (1 / 2)) := by
-  refine growthRate_strictConcaveOn twoYearMeasure (1 / 2) (by norm_num) (by norm_num)
+  refine growthRate_strictConcaveOn twoYearMeasure (1 / 2) (by norm_num)
     twoYearYield (by measurability) twoYearYield_pos Integrable.of_finite Integrable.of_finite ?_
   intro hae
   have hzero : twoYearMeasure {b | twoYearYield b ≠ 1 / 2} = 0 := hae

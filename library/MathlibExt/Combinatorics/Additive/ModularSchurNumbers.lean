@@ -175,17 +175,15 @@ private theorem mul_modEq_self_iff {a l m : ℕ} (hl : 0 < l) (hm : 0 < m) :
         (Nat.gcd_pos_of_pos_left a hm), Nat.dvd_gcd_mul_iff_dvd_mul]
     _ ↔ l ≡ 1 [MOD m / Nat.gcd a m] := (Nat.modEq_iff_dvd' hl).symm.trans Nat.ModEq.comm
 
-set_option linter.unusedVariables false in
 /-- **When a singleton set is sum-free.** Let $a$, $l$ and $m$ be natural numbers with
-$l \ge 1$, $m \ge 1$ and $m \nmid a$, and let $d = \gcd(a, m)$. If $d = 1$, then $\{a\}$ is not
+$l \ge 1$ and $m \ge 1$, and let $d = \gcd(a, m)$. If $d = 1$, then $\{a\}$ is not
 $l$-sum-free modulo $m$ if and only if $l \equiv 1 \pmod{m}$. If $d > 1$, then $\{a\}$ is not
 $l$-sum-free modulo $m$ if and only if $l \equiv 1 \pmod{m/d}$.
 
 Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
 Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Theorem 4
 (`integers-2025-A62-thm-4`). -/
-theorem not_isSumFreeMod_singleton_iff (a l m : ℕ) (hl : 0 < l) (hm : 0 < m)
-    (ha : ¬ m ∣ a) :
+theorem not_isSumFreeMod_singleton_iff (a l m : ℕ) (hl : 0 < l) (hm : 0 < m) :
     (Nat.gcd a m = 1 → (¬ IsSumFreeMod m l {(a : ℤ)} ↔ l ≡ 1 [MOD m])) ∧
       (1 < Nat.gcd a m → (¬ IsSumFreeMod m l {(a : ℤ)} ↔ l ≡ 1 [MOD m / Nat.gcd a m])) := by
   have criterion : ¬ IsSumFreeMod m l {(a : ℤ)} ↔ l ≡ 1 [MOD m / Nat.gcd a m] := calc

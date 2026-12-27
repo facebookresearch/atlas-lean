@@ -37,11 +37,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdges
 
 open SimpleGraph
 
-private abbrev Edge := ℕ × ℕ × ℕ
-private abbrev Edges := List Edge
-private abbrev ends (e : Edge) := (e.1, e.2.1)
+public abbrev Edge := ℕ × ℕ × ℕ
+public abbrev Edges := List Edge
+public abbrev ends (e : Edge) := (e.1, e.2.1)
 
-private def Simple (n : ℕ) (E : Edges) : Prop :=
+@[expose] public def Simple (n : ℕ) (E : Edges) : Prop :=
   (E.map ends).Nodup ∧ ∀ e ∈ E, e.1 < n ∧ e.2.1 < n ∧ e.1 ≠ e.2.1 ∧
     (e.2.1, e.1) ∉ E.map ends
 
@@ -466,37 +466,37 @@ operations run in polynomial time even outside their specified (successfully dec
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 
 section
 variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
 
-private def Reads (f : α → β) : Prop :=
+@[expose] public def Reads (f : α → β) : Prop :=
   ∃ F : Bits → Bits, IsPolyTime F ∧ ∀ {x a}, bitDecode x = some a → bitDecode (F x) = some (f a)
 
-private def Tests (p : α → Prop) : Prop :=
+@[expose] public def Tests (p : α → Prop) : Prop :=
   ∃ F : Bits → Bool, IsPolyTime F ∧ ∀ {x a}, bitDecode x = some a → (F x = true ↔ p a)
 
-private theorem pack_ok {x y : Bits} {a : α} {b : β} (hx : bitDecode x = some a)
+public theorem pack_ok {x y : Bits} {a : α} {b : β} (hx : bitDecode x = some a)
     (hy : bitDecode y = some b) : bitDecode (delimit x ++ y) = some (a, b) := by
   rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
   simp [hx, hy]
 
-private theorem Reads.input : Reads (fun a : α => a) :=
+public theorem Reads.input : Reads (fun a : α => a) :=
   ⟨fun x => x, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun h => h⟩
 
-private theorem Reads.const (b : β) : Reads (fun _ : α => b) :=
+public theorem Reads.const (b : β) : Reads (fun _ : α => b) :=
   ⟨_, polyConst (bitEncode b), fun _ => bitDecode_bitEncode b⟩
 
-private theorem Reads.fst {f : α → β × γ} (h : Reads f) : Reads (fun a => (f a).1) := by
+public theorem Reads.fst {f : α → β × γ} (h : Reads f) : Reads (fun a => (f a).1) := by
   obtain ⟨F, hp, hf⟩ := h
   exact ⟨_, hp.comp polyFirstFrame, fun hx => (decode_pair_fields (hf hx)).1⟩
 
-private theorem Reads.snd {f : α → β × γ} (h : Reads f) : Reads (fun a => (f a).2) := by
+public theorem Reads.snd {f : α → β × γ} (h : Reads f) : Reads (fun a => (f a).2) := by
   obtain ⟨F, hp, hf⟩ := h
   exact ⟨_, hp.comp polyAfterFrame, fun hx => (decode_pair_fields (hf hx)).2⟩
 
-private theorem Reads.pre {f : α → β} (h : Reads f) : Reads (fun a : α × γ => f a.1) := by
+public theorem Reads.pre {f : α → β} (h : Reads f) : Reads (fun a : α × γ => f a.1) := by
   obtain ⟨F, hp, hf⟩ := h
   exact ⟨_, polyFirstFrame.comp hp, fun hx => hf (decode_pair_fields hx).1⟩
 
@@ -528,15 +528,15 @@ private theorem Reads.snoc {f : α → List β} (h : Reads f) (b : β) :
 
 variable {p q : α → Prop}
 
-private theorem Tests.congr (h : Tests p) (he : ∀ a, p a ↔ q a) : Tests q := by
+public theorem Tests.congr (h : Tests p) (he : ∀ a, p a ↔ q a) : Tests q := by
   rwa [← show p = q from funext fun a => propext (he a)]
 
-private theorem Tests.and (h : Tests p) (k : Tests q) : Tests fun a => p a ∧ q a := by
+public theorem Tests.and (h : Tests p) (k : Tests q) : Tests fun a => p a ∧ q a := by
   obtain ⟨_, hp, hf⟩ := h
   obtain ⟨_, hq, hg⟩ := k
   exact ⟨_, combine Bool.and hp hq, fun hx => by rw [Bool.and_eq_true, hf hx, hg hx]⟩
 
-private theorem Tests.neg (h : Tests p) : Tests fun a => ¬ p a := by
+public theorem Tests.neg (h : Tests p) : Tests fun a => ¬ p a := by
   obtain ⟨_, hp, hf⟩ := h
   exact ⟨_, polyNotB hp, fun hx => by simp [← hf hx]⟩
 
@@ -548,19 +548,19 @@ private theorem Tests.iff (h : Tests p) (k : Tests q) : Tests fun a => p a ↔ q
 
 variable {f g j : α → ℕ}
 
-private theorem Reads.eq (h : Reads f) (k : Reads g) : Tests fun a => f a = g a := by
+public theorem Reads.eq (h : Reads f) (k : Reads g) : Tests fun a => f a = g a := by
   obtain ⟨_, hp, hf⟩ := h
   obtain ⟨_, hq, hg⟩ := k
   refine ⟨_, polyNatEq hp hq, fun hx => ?_⟩
   rw [decide_eq_true_eq, Option.some.inj (hf hx), Option.some.inj (hg hx)]
 
-private theorem Reads.lt (h : Reads f) (k : Reads g) : Tests fun a => f a < g a := by
+public theorem Reads.lt (h : Reads f) (k : Reads g) : Tests fun a => f a < g a := by
   obtain ⟨_, hp, hf⟩ := h
   obtain ⟨_, hq, hg⟩ := k
   refine ⟨_, polyNatLt hp hq, fun hx => ?_⟩
   rw [decide_eq_true_eq, Option.some.inj (hf hx), Option.some.inj (hg hx)]
 
-private theorem Reads.le (h : Reads f) (k : Reads g) : Tests fun a => f a ≤ g a :=
+public theorem Reads.le (h : Reads f) (k : Reads g) : Tests fun a => f a ≤ g a :=
   (k.lt h).neg.congr fun _ => not_lt
 
 private theorem Reads.addEq (h : Reads f) (k : Reads g) (l : Reads j) :
@@ -573,13 +573,13 @@ private theorem Reads.addEq (h : Reads f) (k : Reads g) (l : Reads j) :
 
 variable {l : α → List β} {r : α → β → Prop}
 
-private theorem Reads.count (hl : Reads l) (hf : Reads f) : Tests fun a => (l a).length = f a := by
+public theorem Reads.count (hl : Reads l) (hf : Reads f) : Tests fun a => (l a).length = f a := by
   obtain ⟨_, hp, h⟩ := hl
   obtain ⟨_, hq, k⟩ := hf
   refine ⟨_, polyFrameCountEq hq hp, fun hx => ?_⟩
   rw [frameCountEq_decode (h hx), decide_eq_true_eq, Option.some.inj (k hx)]
 
-private theorem Reads.all (hl : Reads l) (hr : Tests fun x : α × β => r x.1 x.2) :
+public theorem Reads.all (hl : Reads l) (hr : Tests fun x : α × β => r x.1 x.2) :
     Tests fun a => ∀ b ∈ l a, r a b := by
   classical
   obtain ⟨L, hp, h⟩ := hl
@@ -592,7 +592,7 @@ private theorem Reads.all (hl : Reads l) (hr : Tests fun x : α × β => r x.1 x
     Bool.eq_iff_iff.mpr ((k (pack_ok hx hb)).trans decide_eq_true_iff.symm))]
   simp
 
-private theorem Reads.existsMem (hl : Reads l) (hr : Tests fun x : α × β => r x.1 x.2) :
+public theorem Reads.existsMem (hl : Reads l) (hr : Tests fun x : α × β => r x.1 x.2) :
     Tests fun a => ∃ b ∈ l a, r a b := by
   classical
   exact (hl.all (r := fun a b => ¬ r a b) hr.neg).neg.congr fun _ => by simp
@@ -692,7 +692,7 @@ private theorem Reads.cross {a : α → Edge} {S : α → List ℕ} (ha : Reads 
 private theorem Reads.nodup {L : α → Edges} (hl : Reads L) : Tests fun x => (L x).Nodup :=
   hl.pairwise (s := (· ≠ ·)) (Reads.input.fst.eqEdge Reads.input.snd).neg
 
-private theorem Reads.simple {L : α → Edges} (hl : Reads L) (hn : Reads f) :
+public theorem Reads.simple {L : α → Edges} (hl : Reads L) (hn : Reads f) :
     Tests fun x => Simple (f x) (L x) := by
   have h : Reads (fun p : Edge × Edge => p) := Reads.input
   have hd := hl.pairwise (s := fun e g => ends e ≠ ends g)

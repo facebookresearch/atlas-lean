@@ -8,6 +8,7 @@ Univariate and multivariate polynomials and formal power series as algebraic obj
 - [Coefficients of products with linear factors](coefficients-of-products-with-linear-factors/README.md)
 - [Deep power-sum congruences](deep-power-sum-congruences/README.md)
 - [Denominators of rational polynomials](denominators-of-rational-polynomials/README.md)
+- [Formal power series in one variable](formal-power-series-in-one-variable/README.md)
 - [Irreducibility criteria for integer polynomials](irreducibility-criteria-for-integer-polynomials/README.md)
 - [Mestre's square decomposition](mestre-s-square-decomposition/README.md)
 - [Mixed partial derivatives of polynomials](mixed-partial-derivatives-of-polynomials/README.md)

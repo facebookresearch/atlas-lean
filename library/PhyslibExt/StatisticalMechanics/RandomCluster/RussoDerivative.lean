@@ -308,12 +308,6 @@ theorem hasDerivAt_fkMean {p : ℝ} (hp : 0 < p) (hp1 : p < 1) {q : ℝ} (hq : 0
   simp only [fkCov, fkMean_eq_div]
   field_simp
 
-lemma deriv_fkMean {p : ℝ} (hp : 0 < p) (hp1 : p < 1) {q : ℝ} (hq : 0 < q)
-    (g : ConfigSpace (Sym2 V) → ℝ) :
-    deriv (fun p => fkMean G p q g) p
-      = (∑ e ∈ G.edgeFinset, fkCov G p q g (coordR e)) / (p * (1 - p)) :=
-  (hasDerivAt_fkMean G hp hp1 hq g).deriv
-
 /-- The random-cluster probability of the event `A`. -/
 noncomputable def fkProbOf (p q : ℝ) (A : Set (ConfigSpace (Sym2 V))) : ℝ :=
   fkMean G p q (A.indicator (fun _ => (1 : ℝ)))

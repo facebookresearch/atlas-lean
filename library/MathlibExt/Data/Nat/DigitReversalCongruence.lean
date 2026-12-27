@@ -68,8 +68,9 @@ is congruent to one modulo $m$, the value of a digit word is a multiple of $m$ p
 the reversed word also represents a multiple. Zero digits at either end do not need trimming.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 1, Exercise 20(c), printed
-p. 13, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for $b=2,m=3$;
-the other radices and moduli satisfying the stated congruence are covered here. -/
+p. 13, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
+which poses the case $b=2$, $m=3$ with binary digits as an exercise; the other radices and
+moduli satisfying the stated congruence, and arbitrary natural-number digits, are covered here. -/
 theorem dvd_ofDigits_reverse_iff_of_sq_modEq_one {b m : ℕ} (h : b ^ 2 ≡ 1 [MOD m])
     (w : List ℕ) : m ∣ ofDigits b w.reverse ↔ m ∣ ofDigits b w := by
   have hb : (b : ZMod m) ^ 2 = 1 := by

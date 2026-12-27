@@ -44,7 +44,7 @@ example : (∑ m ∈ (Ioo (0 : ℕ) 7).filter (fun m => 2 * m < 7), (m : ZMod 7)
 
 example : quotientTerm 7 9 = -intervalSum 7 9 :=
   MetaMathlibExt.fermatQuotient_two_mul_eq_neg_sum (p := 7) (N := 9)
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
 
 -- Compute both signs of the binomial congruence independently in `ZMod 7`.
 example : (-1 : ZMod 7) ^ 1 * ((Nat.choose 7 2 / 7 : ℕ) : ZMod 7) = (2 : ZMod 7)⁻¹ ∧

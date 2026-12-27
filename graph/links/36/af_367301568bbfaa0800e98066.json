@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/contact-sigmoid-eq-inv.md"}], "id": "af_367301568bbfaa0800e98066", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.ActSIS.contactSigmoid_eq_inv"}}]}

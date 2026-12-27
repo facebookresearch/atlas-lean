@@ -26,7 +26,8 @@ correct on the slice $t=0$. The translated circuit and the target are both self-
 values on the complementary slice must agree as well. No monotonicity assumption is needed.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact expressive power with and without
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The exact expressive power with and without
 a constant is proved here.
 -/
 
@@ -39,19 +40,22 @@ open MetaMathlibExt
 /-- **Constant-free gate symbols.** There are two operations: negation and ternary majority.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The two-symbol gate vocabulary is defined
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The two-symbol gate vocabulary is defined
 here. -/
 inductive Op where
   /-- **Inverter.** The symbol for $\neg$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The inverter symbol in this vocabulary is
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The inverter symbol in this vocabulary is
 defined here. -/
   | neg
   /-- **Three-way vote.** The symbol for $\mathrm{MAJ}_3$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The ternary majority symbol in this
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The ternary majority symbol in this
 vocabulary is defined here. -/
   | maj
 
@@ -59,7 +63,8 @@ vocabulary is defined here. -/
 symbol can be used as a literal.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The constant-free signature with these
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The constant-free signature with these
 arities is defined here. -/
 abbrev signature : Signature where
   Op := Op
@@ -69,7 +74,8 @@ abbrev signature : Signature where
 least two of the three supplied bits are $1$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The interpretation of this two-symbol
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The interpretation of this two-symbol
 vocabulary is defined here. -/
 def interpretation : Interpretation signature Bool
   | .neg, x => !x 0
@@ -79,7 +85,8 @@ def interpretation : Interpretation signature Bool
 for $1$, represented by `none`.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The extension by a nullary true symbol is
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The extension by a nullary true symbol is
 defined here. -/
 abbrev withOne : Signature where
   Op := Option Op
@@ -89,7 +96,8 @@ abbrev withOne : Signature where
 majority changes its interpretation.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The Boolean interpretation of the extended
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The Boolean interpretation of the extended
 vocabulary is defined here. -/
 def withOneInterpretation : Interpretation withOne Bool
   | none, _ => true
@@ -111,7 +119,8 @@ private def flip : Homomorphism interpretation interpretation where
 by any selected output equals its dual $f^\star(x)=\neg f(\bar x)$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Self-duality of each output in the absence
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Self-duality of each output in the absence
 of literals is proved here. -/
 theorem eval_eq_dual (c : Circuit signature n m) (j : Fin m) :
     (fun x => c.eval interpretation x j) =
@@ -125,7 +134,8 @@ theorem eval_eq_dual (c : Circuit signature n m) (j : Fin m) :
 have its single output fixed to a prescribed bit $b$ on all assignments.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Impossibility of a constant output in the
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Impossibility of a constant output in the
 constant-free basis is proved here. -/
 theorem not_computes_const (n : ℕ) (b : Bool) :
     ¬ ∃ c : Circuit signature n 1, c.Computes interpretation (fun _ _ => b) := by
@@ -171,7 +181,8 @@ private theorem simulates_deMorgan : withOneInterpretation.Simulates Boolean.int
 can realize any map $\{0,1\}^n\to\{0,1\}^m$, including constant tuples at $n=0$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Universality after adding a single true
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Universality after adding a single true
 literal is proved here. -/
 theorem exists_computes_withOne (f : (Fin n → Bool) → Fin m → Bool) :
     ∃ c : Circuit withOne n m, c.Computes withOneInterpretation f := by
@@ -208,7 +219,8 @@ outputs is computable using just majority and negation precisely when each coord
 equals its dual. This also covers empty tuples: for $n=0$ only $m=0$ is possible.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The self-duality characterization, including
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The self-duality characterization, including
 empty input and output tuples, is proved here. -/
 theorem exists_computes_iff_selfDual (f : (Fin n → Bool) → Fin m → Bool) :
     (∃ c : Circuit signature n m, c.Computes interpretation f) ↔

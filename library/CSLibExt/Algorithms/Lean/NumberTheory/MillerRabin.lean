@@ -206,7 +206,7 @@ theorem witness_eq_false_of_prime {n a : ℕ} (hn : n.Prime) (ha : 0 < a) (han :
   set u := (twoAdicSplit (n - 1)).2
   have hu : 0 < u := by omega
   simp only [witness, ret_bind]
-  rw [modularExponentiation_correct a u n hu hn.pos]
+  rw [modularExponentiation_correct a u n hu]
   refine witnessLoop_eq_false hn t _ (Nat.mod_lt _ hn.pos) ?_
   -- Fermat: a^(n-1) ≡ 1
   rw [← Nat.pow_mod, ← pow_mul, Nat.mul_comm, ← hsplit]
@@ -275,7 +275,7 @@ theorem witness_of_pow_ne_one {n a : ℕ} (hn : 1 < n) (h : a ^ (n - 1) % n ≠ 
   set u := (twoAdicSplit (n - 1)).2
   have hu : 0 < u := by omega
   simp only [witness, ret_bind]
-  rw [modularExponentiation_correct a u n hu (by omega)]
+  rw [modularExponentiation_correct a u n hu]
   refine witnessLoop_eq_true (by omega) t _ (Nat.mod_lt _ (by omega)) ?_
   rw [← Nat.pow_mod, ← pow_mul, Nat.mul_comm, ← hsplit]
   exact h

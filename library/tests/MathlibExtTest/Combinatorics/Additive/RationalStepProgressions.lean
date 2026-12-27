@@ -134,14 +134,10 @@ private theorem large_no_nat (i : ℕ) :
   omega
 
 -- Clients exercise the short-progression branch and the long-progression strict-gap branch.
-example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet (7 / 2) 2 (1 / 3)) := by
-  apply not_isMSTDSet_intervalAP_real_rat_diff_of_forall_not_nat 3 2 (7 / 2) (1 / 3)
-    (by decide) (by simpa only [Nat.cast_zero, zero_mul, add_zero] using short_no_nat 0) 0 1 3
-    (by decide) (by decide) (by decide) (by norm_num) (by norm_num) (fun i _ => short_no_nat i)
-  exact Or.inl (by decide)
+example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet (7 / 2) 2 (1 / 3)) :=
+  not_isMSTDSet_intervalAP_real_rat_diff_of_forall_not_nat 3 2 (7 / 2) (1 / 3)
+    (by decide) 0 1 3 (by decide) (by decide) (by norm_num) (by norm_num)
 
-example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet (13 / 4) 2 (3 / 2)) := by
-  apply not_isMSTDSet_intervalAP_real_rat_diff_of_forall_not_nat 3 2 (13 / 4) (3 / 2)
-    (by decide) (by simpa only [Nat.cast_zero, zero_mul, add_zero] using large_no_nat 0) 1 1 2
-    (by decide) (by decide) (by decide) (by norm_num) (by norm_num) (fun i _ => large_no_nat i)
-  exact Or.inr ⟨by decide, by norm_num⟩
+example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet (13 / 4) 2 (3 / 2)) :=
+  not_isMSTDSet_intervalAP_real_rat_diff_of_forall_not_nat 3 2 (13 / 4) (3 / 2)
+    (by decide) 1 1 2 (by decide) (by decide) (by norm_num) (by norm_num)

@@ -1,8 +1,7 @@
 # Energy balance: stored-energy rate is supplied power minus losses
 
 Let `B` be a real matrix with `n_N` rows and `n_B` columns, and let `R`, `L`, `C` and `S` be a
-[branch partition](is-branch-partition.md) with resistances `R_e ≥ 0` on `R`, inductances
-`L_e > 0` on `L` and capacitances `C_e > 0` on `C`. Let `φ` and `j` be node potentials and node
+[branch partition](is-branch-partition.md) with arbitrary real resistances `R_e`, inductances `L_e`, and capacitances `C_e`. Let `φ` and `j` be node potentials and node
 injections and `v` and `i` branch voltages and currents, all depending on time, and let `t` be a
 time at which
 

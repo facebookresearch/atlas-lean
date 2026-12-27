@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.ReciprocalSineSum
 public import MathlibExt.NumberTheory.WeightedSineSum
 public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteMonicCubicSumLt
 public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLt
+public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteCubicSumLe
 
 /-!
 # Explicit estimates for incomplete exponential sums (statements)
@@ -103,31 +104,6 @@ public theorem_wanted norm_incomplete_quadratic_sum_lt_sqrt_add_sqrt (p : ℕ) (
     (a b c : ℤ) (ha : ¬ (p : ℤ) ∣ a) (B : ℕ) (hB₁ : 1 ≤ B) (hB₂ : B ≤ p) :
     ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((a * x ^ 2 + b * x + c : ℤ) : ℂ) / p)‖ <
       Real.sqrt p + Real.sqrt (2 / Real.pi * p * Real.log p + p / 2)
-
-/-- **Explicit bounds for incomplete cubic exponential sums.** Let $p \ge 3$ be a prime, write
-$e_p(t) = e^{2\pi i t/p}$ and $\delta_p = \frac{1.0661}{\log \log p}$, let $a, b, c$ be integers
-with $p \nmid a$, let $B$ be a positive integer, and put
-$S = \sum_{x=1}^{B} e_p(a x^3 + b x^2 + c x)$. If $B < \sqrt{p/2}$, then
-$|S| \le 1.1 \, B^{1/4} p^{1/4 + \delta_p/4} (\log p)^{1/4}$. If $\sqrt{p/2} < B \le p$, then
-$|S| \le 1.38 \, (1 + p/B^2)^{1/4} B^{3/4} p^{\delta_p/2} (\log p)^{1/4}$.
-
-The hypothesis $p \ge 3$ makes $\log \log p > 0$. For $p = 2$, $f(x) = x^3 + x$ and $B = 2$,
-the sum equals $2$ while the second bound is below $0.86$.
-
-Source: Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25
-(2025), Article A48, Theorem 1.3 (`integers-2025-A48-thm-1-3`). -/
-public theorem_wanted norm_incomplete_cubic_sum_le (p : ℕ) (hp : p.Prime) (hp3 : 3 ≤ p)
-    (a b c : ℤ) (ha : ¬ (p : ℤ) ∣ a) (B : ℕ) (hB : 1 ≤ B) :
-    ((B : ℝ) < Real.sqrt (p / 2) →
-      ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((a * x ^ 3 + b * x ^ 2 + c * x : ℤ) : ℂ) / p)‖ ≤
-        1.1 * (B : ℝ) ^ ((1 : ℝ) / 4) *
-            (p : ℝ) ^ ((1 : ℝ) / 4 + 1.0661 / Real.log (Real.log p) / 4) *
-          Real.log p ^ ((1 : ℝ) / 4)) ∧
-    (Real.sqrt (p / 2) < B → B ≤ p →
-      ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((a * x ^ 3 + b * x ^ 2 + c * x : ℤ) : ℂ) / p)‖ ≤
-        1.38 * (1 + p / (B : ℝ) ^ 2) ^ ((1 : ℝ) / 4) * (B : ℝ) ^ ((3 : ℝ) / 4) *
-            (p : ℝ) ^ (1.0661 / Real.log (Real.log p) / 2) *
-          Real.log p ^ ((1 : ℝ) / 4))
 
 /-- **Explicit asymptotic for the logarithmic mean of the divisor function.** Let $\tau(n)$ be
 the number of positive divisors of $n$ and let $\gamma$ be the Euler–Mascheroni constant. There

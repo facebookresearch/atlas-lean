@@ -14,10 +14,11 @@ For integers $m,n>1$, consider the presentation $\langle x,y\mid x^m=1,\ y^n=1\r
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
 - [Permutations of prescribed orders with product of prescribed order](../../permutation-groups/finite-permutation-groups/orders-of-products-in-symmetric-groups/symmetric-group-has-product-with-orders-2.md) — for the existence of a finite group realizing the three orders, the input Milne cites as Theorem 1.64.
 - [The integer powers of a group element that equal the identity are the multiples of its order](../element-order-divides-exponent.md)
+- [Multiplication-preserving maps and group homomorphisms](../../semigroups-and-monoids/group-homomorphism.md)
 
 ## Expansion
 
-Attach the order comparison for a homomorphism, $o(f(g))\mid o(g)$, as used in Milne, Example 2.10(a), p. 36.
+- Find a source for the fact that, for a [group homomorphism](../../semigroups-and-monoids/group-homomorphism.md) $\alpha$ and an element $x$ of finite order, the order of $\alpha(x)$ divides the order of $x$.
 
 ## Sources
 

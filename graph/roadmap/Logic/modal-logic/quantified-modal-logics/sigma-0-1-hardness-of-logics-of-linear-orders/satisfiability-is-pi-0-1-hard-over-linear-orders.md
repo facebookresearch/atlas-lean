@@ -19,7 +19,14 @@ The source's claims beyond the statement above. The source defines normal predic
 - [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 
+## Proof depends on
+
+- [Computable predicates are closed under negation](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/computable-pred-not.md)
+
 ## Expansion
+
+- **Binary letter.** Elimination of $\lhd$ for the domain element that bears no tile in the model of Lemma 5.1.
+- **Complement step.** The complement of a $\Sigma_1$ set is $\Pi_1$.
 
 The source obtains the theorem from Lemma 5.1, which reduces the $\mathbb{N} \times \mathbb{N}$ tiling problem with conditions $(T_1)$ and $(T_2)$ to satisfiability of a formula $B$ with a binary predicate letter $\lhd$, monadic predicate letters $M$ and $P_t$ and a proposition letter $p$ (pp. 19–20), and from the eliminations of the letters of $B$ and the passage to $\Box^+$, which it prints only for $\langle \mathbb{N}, \leq \rangle$ and $\langle \mathbb{N}, R \rangle$ (Lemmas 3.2, 3.3 and 4.1, pp. 11–17) and applies to $B$ without printing them (p. 20). The step to expand is the elimination of $\lhd$, at the element of the domain that bears no tile (pp. 10, 12 and 20). A good expansion links pages for Lemma 5.1; for eliminations of the letters of $B$ whose proofs cover that element; for the passage to $\Box^+$ and to every $L$ between $\mathbf{L}(W, R)$ and $\mathbf{L}_c(W, R)$, which the source makes for $\mathbb{N}$ (p. 17); for the $\Pi^0_1$-completeness of the $\mathbb{N} \times \mathbb{N}$ tiling problem, stated through [the quadrant tiling problem](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md) and [Wang tiles and valid tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md); and for the transitivity of many-one reducibility.
 

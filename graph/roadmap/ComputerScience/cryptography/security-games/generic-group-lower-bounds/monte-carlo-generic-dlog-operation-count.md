@@ -13,7 +13,7 @@ A Monte Carlo algorithm is a randomized algorithm whose output may be incorrect,
 
 ## Proof depends on
 
-- [Shoup's generic lower bound for discrete logarithms](../../public-key/hardness-assumptions/shoup-s-generic-lower-bound-for-discrete.md)
+- [Shoup Generic Dlog Lower Bound](../../public-key/hardness-assumptions/shoup-generic-dlog-lower-bound.md)
 
 ## Sources
 

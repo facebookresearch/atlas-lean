@@ -35,20 +35,24 @@ $$
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Probability paths, flow maps, and the continuity equation](probability-path-and-continuity-equation.md)
+- [Brownian motion in the enlarged backward filtration](brownian-motion-in-the-backward-filtration.md): the driving noise on the unit interval under (H1) and (H2).
 
 ## Expansion
 
-A complete expansion formalizes the reverse-time martingale characterization of Anderson (1982) and Haussmann–Pardoux (1986):
-
-1. **Forward Fokker–Planck equation.** Verify $\partial_t p_t = -\nabla \cdot (p_t f) + \frac{1}{2} g^2 \Delta p_t$ in the weak sense.
-2. **Reverse-time generator via integration by parts.** For smooth test functions $\varphi, \psi \in C_c^\infty(\mathbb{R}^d)$ and $0 < s < t < T$, compute $\frac{d}{ds} \mathbb{E}[\varphi(X_s) \psi(X_t)]$ using the forward Kolmogorov equation and integrate by parts against $p_s$ to identify the backward drift $-f + g^2 \nabla \log p_s$.
-3. **Martingale problem identification.** Deduce that $\bar{X}_s$ solves the weak reverse-time SDE driven by a reverse Brownian motion $\bar{W}_s$.
+1. Prove the weak forward Fokker–Planck equation for drift $f$ and scalar diffusion coefficient $g$ on $[0,T]$.
+2. Identify the reverse generator from the two-time expectations of smooth compactly supported tests under explicit hypotheses on $f$, $g$ and $p_t$.
+3. Relate the backward Brownian motion to the weak reverse SDE on $[0,T]$ with the stated score drift and reverse filtration, including the Ornstein–Uhlenbeck case.
 
 ## Background
 
+- [Diffusion hypotheses and backward filtration for time reversal](pardoux-diffusion-hypotheses.md)
+- [Weighted density estimate along the diffusion columns](weighted-density-estimate-for-time-reversal.md)
+- [Diffusion derivatives on the zero set of the density](diffusion-derivatives-on-the-density-zero-set.md)
+- [Weighted square integral of a diffusion transition expectation](weighted-transition-estimate-for-time-reversal.md)
+- [A Brownian increment tested against a later diffusion value](brownian-increment-against-a-diffusion-observable.md)
 - [Score and optimal denoiser for Gaussian data](../gaussian-data-score-and-denoiser.md): Gaussian score special case
 
 ## Sources
 
-- B. D. O. Anderson, *Reverse-time diffusion equation models*, Stochastic Processes and their Applications 12(3) (1982), 313–326, Section 2. <https://doi.org/10.1016/0304-4149(82)90051-5>
-- U. G. Haussmann and E. Pardoux, *Time reversal of diffusions*, The Annals of Probability 14(4) (1986), 1188–1205, Theorem 2.1. <https://doi.org/10.1214/aop/1176992362>
+- B. D. O. Anderson, *Reverse-time diffusion equation models*, Stochastic Processes and their Applications 12(3) (1982), 313–326, Section 2 (not read; unverified). <https://doi.org/10.1016/0304-4149(82)90051-5>
+- U. G. Haussmann and E. Pardoux, *Time reversal of diffusions*, The Annals of Probability 14(4) (1986), 1188–1205, Theorem 2.1 (not read; unverified). <https://doi.org/10.1214/aop/1176992362>

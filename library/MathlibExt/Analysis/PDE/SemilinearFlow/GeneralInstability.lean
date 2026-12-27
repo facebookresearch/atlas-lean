@@ -138,7 +138,7 @@ theorem exists_escape_of_approxEigenvalue {G : X → X} {x₀ : X} {L : X →L[�
   set K := M * C * (3 / 2 : ℝ) ^ p / (q - μ) with hK
   have hK0 : 0 ≤ K := div_nonneg (by positivity) (by linarith)
   obtain ⟨η, hη0, hηρ, hηK⟩ :=
-    Instability.exists_escape_radius hK0 hr0 hρ hp (by norm_num : (0 : ℝ) < 1 / 4)
+    Instability.exists_escape_radius (K := K) (r := r) hρ hp (by norm_num : (0 : ℝ) < 1 / 4)
   refine ⟨η / 2, by positivity, fun δ hδ => ?_⟩
   set t : ℝ := min δ η / 2 with ht
   have ht0 : 0 < t := by positivity

@@ -322,11 +322,6 @@ lemma commonDenominator_pos {E : Type*} [Fintype E] (r : E → ℚ) : 0 < common
   obtain ⟨e, -, he⟩ := Finset.lcm_eq_zero_iff.mp h
   exact (r e).den_ne_zero he
 
-/-- Every denominator divides the common denominator. -/
-lemma den_dvd_commonDenominator {E : Type*} [Fintype E] (r : E → ℚ) (e : E) :
-    (r e).den ∣ commonDenominator r :=
-  Finset.dvd_lcm (f := fun e => (r e).den) (Finset.mem_univ e)
-
 /-- Clearing denominators multiplies a nonnegative ratio by the common denominator. -/
 lemma clearDenominators_cast {E : Type*} [Fintype E] {r : E → ℚ} (hr₀ : ∀ e, 0 ≤ r e)
     (e : E) : (clearDenominators r e : ℚ) = commonDenominator r * r e := by
@@ -334,8 +329,9 @@ lemma clearDenominators_cast {E : Type*} [Fintype E] {r : E → ℚ} (hr₀ : �
     have h := Int.toNat_of_nonneg (Rat.num_nonneg.mpr (hr₀ e))
     exact_mod_cast h
   have hden : ((r e).den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (r e).den_ne_zero
-  rw [clearDenominators, Nat.cast_mul, hnum,
-    Nat.cast_div (den_dvd_commonDenominator r e) hden]
+  have hdvd : (r e).den ∣ commonDenominator r :=
+    Finset.dvd_lcm (f := fun e => (r e).den) (Finset.mem_univ e)
+  rw [clearDenominators, Nat.cast_mul, hnum, Nat.cast_div hdvd hden]
   calc ((r e).num : ℚ) * ((commonDenominator r : ℚ) / (r e).den)
       = commonDenominator r * ((r e).num / (r e).den) := by ring
     _ = commonDenominator r * r e := by rw [Rat.num_div_den]

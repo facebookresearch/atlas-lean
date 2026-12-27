@@ -234,13 +234,6 @@ theorem mem_negativeTrianglePairs_searchQuery_iff' [Fintype K] {A : Matrix I K (
       WithTop.coe_lt_coe, WithTop.coe_lt_coe]
     omega
 
--- One round of the search, unfolded.
-theorem minPlusSearch_succ (A : Matrix I K (WithTop ℤ)) (B : Matrix K J (WithTop ℤ))
-    (W R : ℕ) :
-    minPlusSearch A B W (R + 1) = searchStep
-      (negativeTrianglePairs A B (searchQuery (minPlusSearch A B W R))) (minPlusSearch A B W R) :=
-  Function.iterate_succ_apply' _ _ _
-
 -- The invariant of the search: after `r` rounds the interval of `(i, j)` contains the code of the
 -- product entry, ends at most at `2W + 2`, and has length `ℓ` with `(ℓ - 1) 2 ^ r ≤ 4W + 1`.
 theorem minPlusSearch_invariant [Fintype K] {W : ℕ} {A : Matrix I K (WithTop ℤ)}
@@ -256,7 +249,7 @@ theorem minPlusSearch_invariant [Fintype K] {W : ℕ} {A : Matrix I K (WithTop �
     simp only [minPlusSearch, Function.iterate_zero, id_eq, pow_zero, mul_one]
     omega
   | succ r ih =>
-    rw [minPlusSearch_succ]
+    rw [minPlusSearch, Function.iterate_succ_apply', ← minPlusSearch]
     simp only [searchStep]
     obtain ⟨h1, h2, h3, h4⟩ := ih
     set s := minPlusSearch A B W r

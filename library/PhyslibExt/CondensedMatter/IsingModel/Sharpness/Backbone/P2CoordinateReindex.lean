@@ -173,13 +173,6 @@ noncomputable instance liftedPredicateDecidable (hHG : H ≤ G)
     DecidablePred (LiftedPredicate hHG P) := Classical.decPred _
 
 omit [LinearOrder V] in
-lemma liftedPredicate_witness_unique (hHG : H ≤ G)
-    {q : G.edgeFinset -> Nat}
-    {r t : H.edgeFinset -> Nat}
-    (hr : extendFlux hHG r = q) (ht : extendFlux hHG t = q) : r = t :=
-  extendFlux_injective hHG (hr.trans ht.symm)
-
-omit [LinearOrder V] in
 /-- The weight mass of a lifted predicate on `G` is the weight mass of the predicate on `H`. -/
 lemma tsum_liftedPredicate_eq
     (hHG : H ≤ G) (beta : Real) (J : Sym2 V -> Real)

@@ -247,26 +247,29 @@ private theorem violation_test_feasible {V : Type v} (S : Signature.{u, v} V)
     obtain ⟨τ, hτ, hg⟩ := (violation_test_guards S _ φ).mpr hφ
     exact ⟨τ, hτ, (feasible_guards S M ρ τ (hp τ hτ)).mpr ⟨hf, hg⟩⟩
 
-/-- **Uninterpreted programs and their verification problem.** For finitely many variables,
-an algebraic signature supplies distinct initial-value constants. Assignments use positive-arity
-functions, with direct constant assignments eliminated. The while syntax, complete execution
-languages and their prefixes, symbolic terms and historical terms, pre-assume equality and
-disequality pairs and equality Boolean postconditions come from
-`CSLibExt.Computability.UninterpretedPrograms`; this module defines feasibility in nonempty data
-models (`Feasible`), correctness (`Correct`) and the absence of feasible complete executions
-(`NoFeasibleExecution`). Correctness quantifies all feasible complete executions, without a
-coherence restriction.
+/-- **Uninterpreted programs and their verification problem.** Over an arbitrary ambient variable
+type `V`, an algebraic signature supplies distinct initial-value constants; each concrete program
+and postcondition uses finitely many variables, and `φ.firstVariable` supplies a variable for the
+impossible branch. Assignments use positive-arity functions, with direct constant assignments
+eliminated. The while syntax, complete execution languages and their prefixes, symbolic terms and
+historical terms, pre-assume equality and disequality pairs and equality Boolean postconditions
+come from `CSLibExt.Computability.UninterpretedPrograms`; this module defines feasibility in
+nonempty data models (`Feasible`), correctness (`Correct`) and the absence of feasible complete
+executions (`NoFeasibleExecution`). Correctness quantifies all feasible complete executions,
+without a coherence restriction.
 
 Verification reduces to the false postcondition: append a test for the negated postcondition;
 the original program is correct exactly when the resulting program has no complete execution
 feasible in any data model. Nonempty universes are the standard first-order model convention;
-no nonemptiness assumption on the finite variable type is needed, since a postcondition itself
-contains a variable. All definitions and the statement are universe-polymorphic.
+no nonemptiness or finiteness assumption on `V` is needed, since a postcondition itself contains
+a variable. All definitions and the statement are universe-polymorphic.
 
 Source: Umang Mathur, P. Madhusudan and Mahesh Viswanathan, *Decidable verification of
 uninterpreted programs*, Proc. ACM Program. Lang. 3 (POPL), 2019,
-https://doi.org/10.1145/3290359; arXiv:1811.00192v4, §§2–3. -/
-public theorem verificationProblem_falsePostcondition {V : Type v} [Fintype V]
+https://doi.org/10.1145/3290359; arXiv:1811.00192v4, §§2–3.
+The source fixes a finite ambient variable set $V$ (§§2.2–2.3, Definitions 1 and 4); the
+extension of this reduction to an arbitrary ambient variable type `V` is derived here. -/
+public theorem verificationProblem_falsePostcondition {V : Type v}
     (S : Signature.{u, v} V) (s : Program S) (φ : Postcondition V) :
     Correct.{u, v, w} S s φ ↔ NoFeasibleExecution.{u, v, w} S (violationProgram S s φ)
     := by

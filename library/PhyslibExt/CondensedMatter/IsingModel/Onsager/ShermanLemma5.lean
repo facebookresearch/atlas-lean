@@ -319,7 +319,7 @@ lemma ons_surgery_m {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {rev : E �
   rw [ons_revSeg_inside rev _ hlm (le_refl _), ons_mir_m hlm, ons_v_m hrev h]
 
 lemma ons_surgery_visitsBoth {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {rev : E → E}
-    (hrev : Function.Involutive rev) (_hrne : rev e ≠ e) {v : Fin n → E}
+    (hrev : Function.Involutive rev) {v : Fin n → E}
     (h : (∃ i, v i = e) ∧ (∃ j, v j = rev e)) :
     (∃ i, ons_surgery e rev v i = e) ∧ (∃ j, ons_surgery e rev v j = rev e) := by
   have hl := ons_surgery_l hrev h
@@ -337,7 +337,7 @@ lemma ons_l_surgery {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {rev : E �
     (hrev : Function.Involutive rev) (hrne : rev e ≠ e) {v : Fin n → E}
     (h : (∃ i, v i = e) ∧ (∃ j, v j = rev e)) :
     ons_l e rev (ons_surgery e rev v) = ons_l e rev v := by
-  have hwboth := ons_surgery_visitsBoth hrev hrne h
+  have hwboth := ons_surgery_visitsBoth hrev h
   have hwl : ons_surgery e rev v (ons_l e rev v) = v (ons_l e rev v) := ons_surgery_l hrev h
   have hlin : ons_l e rev v ∈ ons_hitSet e rev (ons_surgery e rev v) := by
     rw [ons_mem_hitSet, hwl]; exact ons_v_l_mem h
@@ -361,7 +361,7 @@ lemma ons_m_surgery {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {rev : E �
     (hrev : Function.Involutive rev) (hrne : rev e ≠ e) {v : Fin n → E}
     (h : (∃ i, v i = e) ∧ (∃ j, v j = rev e)) :
     ons_m e rev (ons_surgery e rev v) = ons_m e rev v := by
-  have hwboth := ons_surgery_visitsBoth hrev hrne h
+  have hwboth := ons_surgery_visitsBoth hrev h
   have hlpres := ons_l_surgery hrev hrne h
   have hwl : ons_surgery e rev v (ons_l e rev v) = v (ons_l e rev v) := ons_surgery_l hrev h
   have hwm : ons_surgery e rev v (ons_m e rev v) = v (ons_m e rev v) := ons_surgery_m hrev h
@@ -389,7 +389,7 @@ lemma ons_surgery_involutive {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {r
     (hrev : Function.Involutive rev) (hrne : rev e ≠ e) {v : Fin n → E}
     (h : (∃ i, v i = e) ∧ (∃ j, v j = rev e)) :
     ons_surgery e rev (ons_surgery e rev v) = v := by
-  have hwboth := ons_surgery_visitsBoth hrev hrne h
+  have hwboth := ons_surgery_visitsBoth hrev h
   rw [ons_surgery_eq_revSeg hwboth, ons_l_surgery hrev hrne h, ons_m_surgery hrev hrne h,
     ons_surgery_eq_revSeg h]
   exact ons_revSeg_involutive hrev v
@@ -425,7 +425,7 @@ lemma ons_lemma5 {E} [Fintype E] [DecidableEq E] (Λ : Matrix E E ℂ)
   refine ons_sum_zero_of_sign_involution' Λ _ (ons_surgery e rev) ?_ hsign ?_
   · intro v hv
     rw [ons_mem_loopSetBoth] at hv ⊢
-    exact ons_surgery_visitsBoth hrev hrne hv
+    exact ons_surgery_visitsBoth hrev hv
   · intro v hv
     rw [ons_mem_loopSetBoth] at hv
     exact ons_surgery_involutive hrev hrne hv

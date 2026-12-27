@@ -2457,10 +2457,7 @@ lemma PeriodicPlaneEmbedding.exists_uniformRadius_boundaryBandScores_crossing_ma
         (mu.real (E.horizontalCrossingEvent (a n) (b n) (c n) (d n))))
         atTop (nhds 1) := by
   let template : Nat → Finset V := fun n => P.orbitBox n
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have htemplateHit : Tendsto (fun n =>
       mu.real (P.setHitsInfinite (template n : Set V)))
       atTop (nhds 1) := by
@@ -2536,19 +2533,19 @@ lemma PeriodicPlaneEmbedding.exists_uniformRadius_boundaryBandScores_crossing_ma
       (hwidthSep n) hv
   · intro n v hv
     apply boundaryBandPreferenceColor_true_imp
-      (sub_nonneg.mpr (hp n)) (hheightSep n) measureReal_le_one
+      measureReal_le_one
       (fun h => hbottom n v h) (le_refl _) hv
   · intro n v hv
     apply boundaryBandPreferenceColor_false_imp
-      (sub_nonneg.mpr (hp n)) (hheightSep n) measureReal_le_one
+      (sub_nonneg.mpr (hp n)) measureReal_le_one
       (fun h => htop n v h) (le_refl _) hv
   · intro n v hv
     apply boundaryBandPreferenceColor_true_imp
-      (sub_nonneg.mpr (hp n)) (hwidthSep n) measureReal_le_one
+      measureReal_le_one
       (fun h => hleft n v h) (le_refl _) hv
   · intro n v hv
     apply boundaryBandPreferenceColor_false_imp
-      (sub_nonneg.mpr (hp n)) (hwidthSep n) measureReal_le_one
+      (sub_nonneg.mpr (hp n)) measureReal_le_one
       (fun h => hright n v h) (le_refl _) hv
 
 variable {W : Type*} [DecidableEq W] [Countable W]

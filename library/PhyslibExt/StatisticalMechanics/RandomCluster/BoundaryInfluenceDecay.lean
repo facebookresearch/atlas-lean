@@ -104,16 +104,6 @@ lemma fbd_decay_cross_of_density_eq (N : ℕ) (eb eb' : Sym2 (boxVerts d N)) {p 
 
 /-! ## B. Symmetries and continuity points -/
 
-lemma fbd_decay_boxSym_wired (S : BoxSym d) (N : ℕ) (eb : Sym2 (boxVerts d N)) {p : ℝ}
-    (hp : 0 < p) (hp1 : p < 1) :
-    Tendsto (fun k =>
-        edgeMargProb (wiredFkProb (boxGraph d (N + k)) (boxBoundary d (N + k)) p 2)
-            (innerEdgeLE d (Nat.le_add_right N k) eb)
-          - edgeMargProb (wiredFkProb (boxGraph d (N + k)) (boxBoundary d (N + k)) p 2)
-            (innerEdgeLE d (Nat.le_add_right N k) (Sym2.map (S.lift N) eb))) atTop (𝓝 0) :=
-  fbd_decay_of_wired_density_eq N eb (Sym2.map (S.lift N) eb) hp hp1
-    (fbd_wired_density_eq_boxSym S N eb hp hp1)
-
 lemma fbd_decay_boxSym_free (S : BoxSym d) (N : ℕ) (eb : Sym2 (boxVerts d N)) {p : ℝ}
     (hp : 0 < p) (hp1 : p < 1) :
     Tendsto (fun k =>

@@ -2,7 +2,7 @@
 
 A square matrix over a semiring is synchronizing when exactly one column is nonzero and all entries of that column are equal; a finite set of matrices, or the weighted automaton whose transition matrices they are, is synchronizable when some nonempty product of them is synchronizing.
 
-**Definition.** Let $\mathbb{K} = (K, +, \cdot, 0, 1)$ be a [semiring](../part-01/semirings-and-formal-power-series.md) and $M \in \mathbb{K}^{n \times n}$. The matrix $M$ is
+**Definition.** Let $\mathbb{K} = (K, +, \cdot, 0, 1)$ be a [semiring](../part-01/semirings-for-weighted-automata.md) and $M \in \mathbb{K}^{n \times n}$. The matrix $M$ is
 
 - *location synchronizing* if there is a (necessarily unique) index $i \in \{1, \dots, n\}$ such that $M_{j,k} \ne 0$ exactly when $k = i$, for all $j, k$; that is, column $i$ contains no zero entry and every other column is zero;
 - *synchronizing* if it is location synchronizing and moreover $M_{j,i} = M_{1,i}$ for every $j$, for that index $i$.
@@ -13,7 +13,7 @@ Over the Boolean semiring, the matrices of a complete deterministic automaton ar
 
 ## Depends on
 
-- [Semirings and formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
+- [Semirings for weighted automata](../part-01/semirings-for-weighted-automata.md)
 - [Weighted automata over a semiring](../part-01/weighted-automata-over-a-semiring.md)
 
 ## Proof depends on

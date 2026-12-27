@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.Biology.ComputationalBiology.ShortestSuperstringGreedyDefs
 import CSLibExt.Biology.ComputationalBiology.ShortestSuperstringMGreedy
 
 /-!
@@ -25,10 +26,10 @@ namespace CSLibExtTest.Biology.ComputationalBiology.ShortestSuperstringMGreedy
 open WantedExt.Biology.ComputationalBiology.ShortestSuperstringGreedyWanted
 
 /-- The input `abc, bca, xyx`. -/
-abbrev threeWords : List (List Char) := ["abc".toList, "bca".toList, "xyx".toList]
+public abbrev threeWords : List (List Char) := ["abc".toList, "bca".toList, "xyx".toList]
 
 /-- A run of MGREEDY from `abc, bca, xyx` that ends with the finished list `xyx, abca`. -/
-theorem mgreedyReaches_threeWords :
+public theorem mgreedyReaches_threeWords :
     MGreedyReaches threeWords [] ["xyx".toList, "abca".toList] :=
   .mergeStep _ _ 0 1 (by decide) (by decide) _ <|
     show MGreedyReaches ["abca".toList, "xyx".toList] [] _ from
@@ -37,7 +38,7 @@ theorem mgreedyReaches_threeWords :
     .finish _ _ 0 (by decide) _ (.done _)
 
 /-- `abc, bca, xyx` is substring-free. -/
-theorem substringFree_threeWords : SubstringFree threeWords := by
+public theorem substringFree_threeWords : SubstringFree threeWords := by
   unfold SubstringFree
   decide
 
@@ -55,15 +56,15 @@ example : 2 ≤ optLength threeWords := by
   omega
 
 /-- Five copies of `[0]`: a nonempty list with repetition. -/
-abbrev zeros : List (List ℕ) := [[0], [0], [0], [0], [0]]
+public abbrev zeros : List (List ℕ) := [[0], [0], [0], [0], [0]]
 
 /-- Five copies of `[0]` are substring-free: no string is a substring of a different one. -/
-theorem substringFree_zeros : SubstringFree zeros := by
+public theorem substringFree_zeros : SubstringFree zeros := by
   unfold SubstringFree
   decide
 
 /-- A shortest common superstring of copies of `[0]` has length `1`. -/
-theorem optLength_zeros : optLength zeros = 1 := by
+public theorem optLength_zeros : optLength zeros = 1 := by
   have hx0 : IsSuperstring [0] zeros := by
     unfold IsSuperstring
     decide
@@ -77,7 +78,7 @@ theorem optLength_zeros : optLength zeros = 1 := by
 
 /-- A run of MGREEDY from five copies of `[0]`: it merges two copies into `[0, 0]`, whose
 self-overlap `1` then forces it to be finished, twice, and finishes the last `[0]`. -/
-theorem mgreedyReaches_zeros : MGreedyReaches zeros [] [[0], [0, 0], [0, 0]] :=
+public theorem mgreedyReaches_zeros : MGreedyReaches zeros [] [[0], [0, 0], [0, 0]] :=
   .mergeStep _ _ 0 1 (by decide) (by decide) _ <|
     show MGreedyReaches [[0, 0], [0], [0], [0]] [] _ from
     .finish _ _ 0 (by decide) _ <|

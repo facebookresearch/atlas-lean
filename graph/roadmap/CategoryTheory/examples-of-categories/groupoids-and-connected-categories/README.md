@@ -4,6 +4,7 @@ Groupoids, vertex groups and connected groupoids, groupoid completions of catego
 
 - [Connected groupoids are equivalent to their automorphism groups](connected-groupoid-equivalent-to-automorphism-group.md)
 - [Groupoid](groupoid.md)
+- [Inversion identifies a groupoid with its opposite](inversion-equivalence.md)
 - [Connected category](connected-category.md)
 - [In a preconnected groupoid any two objects are joined by a morphism](preconnected-groupoid-hom-nonempty.md)
 - [Extending a homomorphism from a vertex group to a functor on a groupoid](based-functor/README.md)

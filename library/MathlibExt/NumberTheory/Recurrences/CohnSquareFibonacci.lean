@@ -350,7 +350,7 @@ private theorem fib_two_mul_eq_sq_of_helpers (m x : ℕ) (hm : 0 < m)
   have hcases := (Nat.dvd_prime Nat.prime_two).mp hg
   rcases hcases with hg1 | hg2
   · have hL : lucasNumber m = c ^ 2 := by rw [hc, hg1, one_mul]
-    have hm13 := cohn_square_lucas m c hm hL
+    have hm13 := cohn_square_lucas m c hL
     rcases hm13 with h1 | h3
     · left; exact h1
     · exfalso

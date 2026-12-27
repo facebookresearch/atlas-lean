@@ -72,13 +72,10 @@ example : airPath duration - airPath 0 = 4 * Real.log 2 ∧
 -- Instantiate the public theorem with the independently verified cruise data.
 example : airPath duration - airPath 0 = 4 * Real.log 2 := by
   have hT : 0 ≤ duration := mul_nonneg (by norm_num) (Real.log_nonneg (by norm_num))
-  have hWend : weight duration ∈ Set.Ioo 0 (weight 0) := by
-    rw [weight_finish, weight_start, Set.mem_Ioo]
-    norm_num
   have hWpos (t : ℝ) : 0 < weight t := mul_pos (by norm_num) (Real.exp_pos _)
   have hrange := AircraftPerformance.propeller_cruise_range_eq
     (V := 2) (Λ := 2) (η := 1 / 2) (c := 1 / 4)
-    (by norm_num) (by norm_num) (by norm_num [Set.mem_Ioc]) (by norm_num) hT hWend
+    (by norm_num) (by norm_num) (by norm_num [Set.mem_Ioc]) (by norm_num) hT
     (fun t _ => hWpos t) (fun t _ => drag_eq t) (fun t _ => power_balance t)
     (fun t _ => fuel_burn t) (fun t _ => air_speed t)
   rw [weight_start, weight_finish] at hrange

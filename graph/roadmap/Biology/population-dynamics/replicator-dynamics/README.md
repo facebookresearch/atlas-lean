@@ -55,3 +55,12 @@
 ## Fixed points of the collective growth map
 
 - [Collective growth map](growth-map.md)
+
+## Three groups with two strategies each
+
+- [Two-strategy reduction](field-pair.md)
+- [Reduced field of a three-group polymatrix game](reduced-field.md)
+- [Invariance of the cube and its faces](cube-invariant.md)
+- [Normalized three-group payoffs](game.md)
+- [The polynomial three-group replicator](reduced-field-game.md)
+- [Interior equilibrium of the polynomial three-group replicator](interior-equilibrium-iff.md)

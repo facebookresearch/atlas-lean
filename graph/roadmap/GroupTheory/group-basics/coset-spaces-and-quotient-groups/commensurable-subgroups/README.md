@@ -10,3 +10,4 @@ In the additive group of integers, $2\mathbb Z$ and $3\mathbb Z$ meet in $6\math
 
 - [Finite index on both sides of an intersection](finite-index-on-both-sides-of-an-intersection.md) — `Subgroup.Commensurable`.
 - [Subgroup commensurability is transitive](subgroup-commensurability-is-transitive.md) — allows two comparisons by finite index to be composed through an intermediate subgroup.
+- [Images of commensurable subgroups](images-of-commensurable-subgroups.md) — `Subgroup.Commensurable.map`.

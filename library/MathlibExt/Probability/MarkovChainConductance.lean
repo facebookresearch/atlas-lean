@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 /-! # Cheeger's inequality: the easy direction
 
-If `gap` is a Poincare constant for a reversible Markov kernel,
+If `gap` is a Poincare constant for a reversible nonnegative kernel,
 then every set of stationary mass in `(0, 1/2]` has
 `gap ≤ 2 * conductance`. The positivity of the mass is essential:
 a zero-mass set has conductance `0` by convention while the
@@ -66,8 +66,8 @@ private lemma sum_mul_indicator_sub_sq {α : Type*} [Fintype α] [DecidableEq α
       = if x ∈ S then ∑ y ∈ Finset.univ \ S, w y else ∑ y ∈ S, w y := by
   by_cases hx : x ∈ S <;> simp [hx, ite_sub, Finset.sum_ite, Finset.filter_not]
 
-/-- Cheeger's inequality, easy direction (test-function form): let `K` be a Markov kernel on a
-finite set `α` (nonnegative entries, each row summing to `1`) and `π` a probability vector on `α`
+/-- Cheeger's inequality, easy direction (test-function form): let `K` be a nonnegative kernel on a
+finite set `α` (rows need not sum to `1`) and `π` a probability vector on `α`
 (nonnegative, summing to `1`) for which `K` is reversible, `π x * K x y = π y * K y x`. If `gap`
 is a Poincaré constant for `K` (every function's Dirichlet form dominates `gap` times its
 variance), then for every set `S` of positive stationary mass at most `1 / 2`,
@@ -76,7 +76,6 @@ variance), then for every set `S` of positive stationary mass at most `1 / 2`,
 theorem gap_le_two_mul_conductance {α : Type*} [Fintype α] [DecidableEq α]
     {K : α → α → ℝ} {π : α → ℝ} {gap : ℝ}
     (hK_nonneg : ∀ x y, 0 ≤ K x y)
-    (hK_sum : ∀ x, ∑ y, K x y = 1)
     (hπ_nonneg : ∀ x, 0 ≤ π x)
     (hπ_sum : ∑ x, π x = 1)
     (hrev : ∀ x y, π x * K x y = π y * K y x)

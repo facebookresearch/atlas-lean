@@ -1,7 +1,6 @@
 # The three integrals bound the dominating integral of J(U*)
 
-Let $-d$ be the discriminant of an imaginary quadratic field, with $d > 4$
-([fundamental imaginary quadratic discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)), let
+Let $d > 4$ be an integer (dropping the fundamental-discriminant hypothesis on $-d$ is derived here), let
 $Q_d^{\mathrm{réd}}$ be the finite set of [Gauss-reduced](../../binary-quadratic-forms/is-gauss-reduced.md) forms $q = (a, b, c)$ with $b^2 - 4ac = -d$, let
 $h = |Q_d^{\mathrm{réd}}|$ and $a(q) = a$, let $\varphi$ be the series of [the expansion of the dominating series](dominating-series-expansion.md) for
 $R = Q_d^{\mathrm{réd}}$ and $U > 0$, let $M > 0$, put $\gamma(s) = M^s \Gamma(s)^2$, and let $\sigma > 1$. Then

@@ -366,9 +366,11 @@ private theorem exists_prime_eq_mul_add_one (C : ℝ)
     rw [← mul_lt_mul_iff_of_pos_left hd0]
     linarith
 
-/-- The pool: by the Heath-Brown hypothesis and the pigeonhole principle, some `k₀ ≤ K` has
-at least `R` primes of the form `d k₀ + 1` with `d ∣ L`. -/
-private theorem exists_pool (C : ℝ) (hCpos : 0 < C)
+/-- Assume every coprime residue class modulo `d ≥ 2` contains a prime at most `C d log² d`,
+where `C > 0`. Let `L` be the product of a nonempty finite set `Q` of primes. If `K ≥ C log² L`
+and `K R ≤ 2 ^ Q.card - 1`, some `1 ≤ k₀ ≤ K` gives at least `R` distinct primes of the form
+`d k₀ + 1` with `d ∣ L`. -/
+public theorem exists_pool (C : ℝ) (hCpos : 0 < C)
     (hC : ∀ d : ℕ, 2 ≤ d → ∀ c : ℕ, Nat.Coprime c d →
       ∃ p : ℕ, p.Prime ∧ p ≡ c [MOD d] ∧ (p : ℝ) ≤ C * d * Real.log d ^ 2)
     (Q : Finset ℕ) (hQp : ∀ q ∈ Q, q.Prime) (hQne : Q.Nonempty)
@@ -575,8 +577,14 @@ private theorem two_pow_le_prod_insert (P : ℕ) (U : Finset ℕ) (hPU : P ∉ U
   have := Finset.pow_card_le_prod (insert P U) (fun p => p) 2 hall
   rwa [Finset.prod_insert hPU, Finset.card_insert_of_notMem hPU] at this
 
-/-- The construction for fixed parameters. -/
-private theorem main_construction (C : ℝ) (hCpos : 0 < C)
+/-- Assume every coprime residue class modulo `d ≥ 2` contains a prime at most `C d log² d`,
+where `C > 0`. Let `L` be the product of a nonempty finite set `Q` of primes, and `E` a positive
+common multiple of their predecessors. Suppose the natural numbers `K, D, T, J` satisfy
+`K ≥ C log² L`, `K ≥ C log² (L K)`, `D > log (L K²) E K⁴`, `T ≥ 2`, `J ≥ C T log² (D T)` and
+`K (D² J + Q.card + K + 2) ≤ 2 ^ Q.card - 1`. Then there is a Carmichael number `n` with a prime
+number `ℓ` of prime factors counted with multiplicity, where `T < ℓ ≤ C D T log² (D T)` and
+`2 ^ ℓ ≤ n ≤ (L K² + 1) ^ ℓ`. -/
+public theorem main_construction (C : ℝ) (hCpos : 0 < C)
     (hC : ∀ d : ℕ, 2 ≤ d → ∀ c : ℕ, Nat.Coprime c d →
       ∃ p : ℕ, p.Prime ∧ p ≡ c [MOD d] ∧ (p : ℝ) ≤ C * d * Real.log d ^ 2)
     (Q : Finset ℕ) (hQp : ∀ q ∈ Q, q.Prime) (hQne : Q.Nonempty)

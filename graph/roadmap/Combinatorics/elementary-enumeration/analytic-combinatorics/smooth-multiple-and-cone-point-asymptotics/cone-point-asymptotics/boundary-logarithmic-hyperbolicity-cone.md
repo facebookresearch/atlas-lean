@@ -6,14 +6,14 @@ If $q(z_0)=0$ at $z_0=x_0+iy_0$ and $A$ is its initial homogeneous form there, t
 
 ## Depends on
 
-- [Hyperbolicity in a real direction](hyperbolicity-in-a-real-direction.md)
+- [Hyperbolicity in a real direction](directional-hyperbolicity/hyperbolicity-in-a-real-direction.md)
 - [Strong and weak local hyperbolicity](strong-and-weak-local-hyperbolicity.md)
 - [Log-modulus fibres](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/log-modulus-fibre.md)
 - [Archimedean amoeba of a complex Laurent polynomial](../../../../../AlgebraicGeometry/nonarchimedean-geometry/tropical-geometry/complex-amoeba-of-a-laurent-polynomial.md)
 
 ## Proof depends on
 
-- [Geometry of a hyperbolicity cone](open-hyperbolicity-cone.md)
+- [Geometry of a hyperbolicity cone](directional-hyperbolicity/open-hyperbolicity-cone.md)
 - [Local hyperbolicity and the initial form](initial-form-between-local-hyperbolicities.md)
 - [Laurent representation over a convex logarithmic base](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-series-of-holomorphic-functions.md)
 - [Logarithmic convexity of Laurent convergence](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/log-convex-laurent-convergence.md)

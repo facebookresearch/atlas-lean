@@ -82,7 +82,7 @@ end CategoryTheory
 
 /-! ## Cycle-class projection compatibility
 
-The compatibility below is new formalization by @toskua and Avocado.
+The compatibility below is new formalization by @toskua.
 -/
 
 section CycleClassProjection

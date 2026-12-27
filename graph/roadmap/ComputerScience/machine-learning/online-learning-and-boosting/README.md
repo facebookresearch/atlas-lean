@@ -15,7 +15,6 @@ Mistake and regret bounds for sequential prediction: perceptron, weighted majori
 - [Expected number of mistakes of a randomized online learner](expected-mistakes.md)
 - [Expected mistakes of independent Bernoulli predictions](integral-mistakes-eq-expected-mistakes.md)
 - [Online-to-batch conversion](online-to-batch-conversion.md)
-- [Online Newton Step for exp-concave losses](online-newton-step-for-exp-concave-losses.md)
 - [Quadratic lower bound for exp-concave functions](quadratic-lower-bound-for-exp-concave-functions.md)
 - [Log-determinant potential of Online Newton Step](log-determinant-potential-of-online-newton-step.md)
 - [Games, approachability and calibration](games-approachability-and-calibration/README.md)

@@ -120,8 +120,10 @@ public theorem eq_of_add_mul_rat_mem_nat (x d : ℝ) (s p q : ℕ) (hp : 0 < p) 
   eq_of_add_mul_rat_mem_nat_aux x d s p q (hp.trans hpq) hcop hd i j hi₁ hi₂ hj₁ hj₂ hxi hxj
 
 /-- **Uniqueness of integer points when the denominators share a factor.** Let
-$s_1, s_2, p_1, p_2, q_1, q_2$ be natural numbers with $p_1, p_2 > 0$, $\gcd(p_1, q_1) = 1$,
-$\gcd(p_2, q_2) = 1$ and $\gcd(q_1, q_2) > 1$, and let $x = s_1 + p_1/q_1$ and
+$s_1, s_2, p_1, p_2, q_1, q_2$ be natural numbers with $\gcd(p_1, q_1) = 1$,
+$\gcd(p_2, q_2) = 1$ and $\gcd(q_1, q_2) > 1$ (Kumar, Mohan, and Pandey state $p_1, p_2 > 0$,
+which follows from coprimality when $q_1, q_2 > 1$; dropping $p_1, p_2 > 0$ is derived here),
+and let $x = s_1 + p_1/q_1$ and
 $d = s_2 + p_2/q_2$. For indices $i, i', j, j' \in \{1, \dots, q_2 - 1\}$: if $x + id$ and
 $x + i'd$ are both nonnegative integers then $i = i'$; if $2x + jd$ and $2x + j'd$ are both
 nonnegative integers then $j = j'$; and if $x + id$ and $2x + jd$ are both nonnegative integers
@@ -131,7 +133,6 @@ Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmeti
 with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 20
 (`integers-2026-A58-lem-20`). -/
 public theorem add_mul_mem_nat_unique_of_one_lt_gcd (x d : ℝ) (s₁ s₂ p₁ p₂ q₁ q₂ : ℕ)
-    (hp₁ : 0 < p₁) (hp₂ : 0 < p₂)
     (hc₁ : Nat.Coprime p₁ q₁) (hc₂ : Nat.Coprime p₂ q₂) (hl : 1 < Nat.gcd q₁ q₂)
     (hx : x = s₁ + (p₁ : ℝ) / q₁) (hd : d = s₂ + (p₂ : ℝ) / q₂) :
     (∀ i i' : ℕ, 1 ≤ i → i ≤ q₂ - 1 → 1 ≤ i' → i' ≤ q₂ - 1 →
@@ -140,8 +141,6 @@ public theorem add_mul_mem_nat_unique_of_one_lt_gcd (x d : ℝ) (s₁ s₂ p₁ 
       2 * x + j * d ∈ Set.range ((↑) : ℕ → ℝ) → 2 * x + j' * d ∈ Set.range ((↑) : ℕ → ℝ) → j = j') ∧
     (∀ i j : ℕ, 1 ≤ i → i ≤ q₂ - 1 → 1 ≤ j → j ≤ q₂ - 1 →
       x + i * d ∈ Set.range ((↑) : ℕ → ℝ) → 2 * x + j * d ∈ Set.range ((↑) : ℕ → ℝ) → i ≠ j) := by
-  -- Keep the source's positive-numerator hypotheses in the public statement.
-  clear hp₁ hp₂
   by_cases hq₂ : q₂ = 0
   · -- The index window is empty when the step denominator is zero.
     refine ⟨?_, ?_, ?_⟩ <;> (intro i j hi hi'; omega)

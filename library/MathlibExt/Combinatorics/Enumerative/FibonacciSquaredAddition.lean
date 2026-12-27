@@ -39,9 +39,7 @@ this identity to `ℤ` and rearranging gives the statement.
 ## Implementation notes
 
 `fib_add_sq_eq` and `two_mul_sum_fib_sq` keep the names, the statements and the source citations
-of their former wanted entries in
-`WantedExt.Combinatorics.Enumerative.BiPeriodicFibonacciSquaredWanted`, which keeps the other
-statements of that source.
+of their former wanted entries in `WantedExt`.
 
 The statement of `fib_add_sq_eq` keeps the hypotheses `1 ≤ m` and `2 ≤ n` of the wanted entry.
 The proof uses only `2 ≤ n`, to write `n = k + 1`: the identity holds for every `m` and every

@@ -661,9 +661,10 @@ private theorem general_basis (f : TestFunction Ω F ⊤) :
 
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsTestFunctionOn)
 
-set_option linter.unusedVariables false in
-/-- **Variable-order neighbourhoods in the space of test functions.** Let `Ω` be a nonempty
-open subset of real Euclidean space of dimension `r ≥ 1`. For real- or complex-valued smooth
+/-- **Variable-order neighbourhoods in the space of test functions.** Let `Ω` be an
+open subset of real Euclidean space of dimension `r : ℕ` (neither `r ≥ 1` nor
+nonemptiness of `Ω` is needed here; the earlier statement assumed both).
+For real- or complex-valued smooth
 functions with compact closed support contained in `Ω`, the balls `variableOrderBall f ε`,
 where `ε` is positive on `Ω` and has a continuous zero extension, form an open neighbourhood
 basis at every `f` for the canonical LF topology. This is the finest locally convex vector
@@ -678,11 +679,9 @@ are bundled from `IsTestFunctionOn`; the complex case uses the same canonical re
 See Frédéric Paulin, *Topologie, analyse et calcul différentiel* (ENS, 2008–09), §1.4,
 Example (2) and Proposition 1.5; §2.2, Examples 3.2–3.3 and Proposition 2.2; and §2.5,
 Propositions 2.11 and 2.13. -/
-@[nolint unusedArguments] -- `hr` and `hΩ` retain the hypotheses of the stated result.
 public theorem variableOrder_open_neighbourhood_basis
-    (r : ℕ) (hr : 1 ≤ r)
-    (Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin r)))
-    (hΩ : (Ω : Set (EuclideanSpace ℝ (Fin r))).Nonempty) :
+    (r : ℕ)
+    (Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin r))) :
     (∀ (f : EuclideanSpace ℝ (Fin r) → ℝ) (hf : IsTestFunctionOn Ω f),
       (𝓝 (ofIsTestFunctionOn Ω f hf)).HasBasis (IsAdmissibleRadius Ω)
         (variableOrderBall Ω (ofIsTestFunctionOn Ω f hf)) ∧

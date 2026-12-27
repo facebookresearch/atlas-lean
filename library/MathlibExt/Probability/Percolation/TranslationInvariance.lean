@@ -95,10 +95,6 @@ private lemma measurableSet_setOf_connected_and (x : Site d) (P : Site d → Pro
   rw [ofPred_exists]
   exact MeasurableSet.iUnion fun v => (measurableSet_connected x v).inter (.const (P v))
 
-theorem measurableSet_crossingEventFrom (y : Site d) (n : ℕ) :
-    MeasurableSet (crossingEventFrom d y n) :=
-  measurableSet_setOf_connected_and y (· ∉ box d (n - 1))
-
 theorem crossingEventFrom_eq_preimage (y : Site d) (n : ℕ) :
     crossingEventFrom d y n
       = (shift (Multiplicative.ofAdd (-y)) : ConfigSpace (Sym2 (Site d)) → _) ⁻¹'

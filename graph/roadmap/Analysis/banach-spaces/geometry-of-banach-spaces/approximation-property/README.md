@@ -11,3 +11,7 @@
 - [Cotype of a Banach space and its dual under the approximation property, as a statement](cotype-of-a-space-and-its-dual-characterizes-k-convexity.md)
 - [Bounded approximation obstructions for discrete Lipschitz-free spaces, as a statement](discrete-lipschitz-free-obstructions.md)
 - [Quantitative bounded-approximation renorming of real ℓ¹](quantitative-l-one-renorming.md)
+- [First Rademacher projection](first-rademacher-projection.md)
+- [K-convexity of a Banach space](k-convexity.md)
+- [Rademacher pairing estimate for K-convexity](rademacher-pairing-estimate.md)
+- [Type–cotype duality for a K-convex Banach space](k-convex-type-cotype-duality.md)

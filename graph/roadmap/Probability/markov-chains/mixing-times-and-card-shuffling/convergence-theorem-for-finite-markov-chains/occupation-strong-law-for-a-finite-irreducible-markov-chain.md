@@ -13,7 +13,7 @@ Neither assertion requires aperiodicity.
 ## Depends on
 
 - [Finite-state Markov chain with a given transition matrix](../../stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
-- [Stationary law from a return cycle](stationary-law-from-a-return-cycle.md)
+- [Stationary law from a return cycle](../../stationary-laws-reversibility-and-absorption-in-finite-chains/stationary-law-from-return-cycle.md)
 - [Irreducible stochastic matrix](../../stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
 - [Stationary vector](../../stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
 

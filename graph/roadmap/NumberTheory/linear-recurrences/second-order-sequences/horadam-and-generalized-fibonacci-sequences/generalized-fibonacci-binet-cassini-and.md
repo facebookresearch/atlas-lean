@@ -1,6 +1,6 @@
 # Binet, Cassini, mixed identity and ratio limit for generalized Fibonacci sequences
 
-Let $p \ge 1$, $a \ge 0$ and $b > 0$ be integers, and let $m \ge 0$ and $n \ge 0$ be integers.
+Let $p \ge 1$, $a \ge 0$ and $b > 0$ be integers, let $m$ be any integer (the source assumes $m \ge 0$; the case of negative $m$ is derived here), and let $n \ge 0$ be an integer.
 Let $W, F : \mathbb{Z} \to \mathbb{R}$ satisfy $W_0 = a$, $W_1 = b$, $F_0 = 0$, $F_1 = 1$,
 $W_{k+2} = p W_{k+1} + W_k$ and $F_{k+2} = p F_{k+1} + F_k$ for every integer $k$. Put
 $s = \sqrt{p^2 + 4}$, $\alpha = (p + s)/2$ and $\beta = (p - s)/2$. Then

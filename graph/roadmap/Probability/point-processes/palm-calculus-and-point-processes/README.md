@@ -9,4 +9,16 @@ Palm theory and structural characterizations of point processes: Palm distributi
 - [Poincare inequality for Poisson functionals](poisson-poincare-inequality.md)
 - [Renyi's theorem: void probabilities determine simple point processes](renyi-void-probability-theorem.md)
 - [Slivnyak's theorem on Palm distributions of Poisson processes](slivnyak-palm-distribution-of-poisson-process.md)
-- [Watanabe's martingale characterization of the Poisson process](watanabe-poisson-martingale-characterization.md)
+
+## Martingale characterization and time change
+
+- [Watanabe's characterization for a deterministic clock](watanabe-deterministic-clock.md)
+- [Optional quadratic variation of a compensated count](optional-variation-of-a-compensated-count.md)
+- [Predictable quadratic variation of a compensated count](predictable-variation-of-a-compensated-count.md)
+- [Localization at inverse levels of a continuous compensator](localization-at-inverse-compensator-levels.md)
+- [Poisson time change by a continuous random compensator](poisson-time-change-by-continuous-compensator.md)
+
+## Characterizations for true martingales
+
+- [Poisson characterization by a unit bracket](unit-bracket-poisson-characterization.md)
+- [Meyer's inverse-bracket time change for unit jumps](meyer-inverse-bracket-time-change.md)

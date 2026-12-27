@@ -229,7 +229,7 @@ theorem good_nextT {S : SubStateT} (hG : GoodT vv δ S) (hne : S.s.Nonempty) (hD
         have hrev := hrev_of_share (hst i hiS) hdi (hsel i hiS)
         rw [innerCurveEq_of_lt hdi (share_lt_pot (hst i hiS).concave (hst i hiS).cont
           (hst i hiS).zero (hst i hiS).one_lt hlt (hst i hiS).lam_pos hF (hst i hiS).lin
-          hrev hdi (hsel i hiS))]
+          hrev (hsel i hiS))]
         exact ⟨topState_interior (hst i hiS) hlt hdi (hsel i hiS), le_rfl⟩
       · by_cases hge : buyerPot (S.rr i) (vv i) ≤ d i
         · exfalso

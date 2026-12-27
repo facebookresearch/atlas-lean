@@ -23,9 +23,8 @@ The class number is counted by primitive positive-definite Gauss-reduced binary 
 using the unique reduced representative of each proper class. In particular, $D$ need not be
 fundamental and this is not the weighted Hurwitz class number.
 
-Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
-$\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641,
-[Proposition 2.7, p. 615](https://doi.org/10.1017/S0305004125101825). -/
+Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
+ℂⁿ* (Proposition 2.7, p. 615)][fowler2026andreoort]. -/
 public theorem_wanted sqrt_abs_discriminant_le_of_gaussClassNumber_le (D : ℤ) (k : ℕ)
     (hD : ImaginaryQuadraticDiscriminant.IsImaginaryQuadraticDiscriminant D)
     (hk : 0 < k) (hClass : gaussClassNumber D ≤ k) :

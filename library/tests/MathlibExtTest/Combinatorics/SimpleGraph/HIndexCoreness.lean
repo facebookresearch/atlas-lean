@@ -81,7 +81,8 @@ theorem spider_iteratedHIndex_two : spider.iteratedHIndex 2 = ![1, 1, 1, 1, 1, 1
 
 -- Every vertex of the spider has a neighbour, so the whole vertex set is the `1`-core.
 theorem spider_kCore_one : spider.kCore 1 = Set.univ := by
-  refine Set.eq_univ_of_forall fun v => subset_kCore (fun w _ => ?_) (Set.mem_univ v)
+  refine Set.eq_univ_of_forall fun v =>
+    Set.subset_sUnion_of_mem (fun w _ => ?_) (Set.mem_univ v)
   rw [Set.inter_univ, Set.ncard_eq_toFinset_card']
   fin_cases w <;> decide
 
@@ -134,7 +135,7 @@ theorem paw_kCore_two : paw.kCore 2 = {0, 1, 2} := by
     · simp
     · simp
     · exact absurd h (by decide)
-  · refine subset_kCore fun w hw => ?_
+  · refine Set.subset_sUnion_of_mem fun w hw => ?_
     have : ({0, 1, 2} : Set (Fin 4)) = ↑({0, 1, 2} : Finset (Fin 4)) := by simp
     rw [this, ← coe_neighborFinset, ← coe_inter, Set.ncard_coe_finset]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
@@ -153,7 +154,7 @@ theorem paw_coreness : paw.coreness = ![2, 2, 2, 1] := by
   · exact le_coreness_iff.2 (paw_kCore_two ▸ by simp)
   · exact le_coreness_iff.2 (paw_kCore_two ▸ by simp)
   · exact le_coreness_iff.2 (by
-      refine subset_kCore (S := Set.univ) (fun w _ => ?_) (Set.mem_univ _)
+      refine Set.subset_sUnion_of_mem (t := Set.univ) (fun w _ => ?_) (Set.mem_univ _)
       rw [Set.inter_univ, Set.ncard_eq_toFinset_card']
       fin_cases w <;> decide)
 

@@ -125,12 +125,6 @@ instance zeroDifferentialFunctor_monoidal :
   change ((fromGraded V c) ⋙ (objects V c).ι).Monoidal
   infer_instance
 
-/-- The retained raw-reconstruction name uses the monoidal structure on the
-canonical zero-differential functor. -/
-@[deprecated zeroDifferentialFunctor_monoidal (since := "2026-12-03")]
-abbrev ofGradedFunctor_monoidal : (zeroDifferentialFunctor (C := V) c).Monoidal :=
-  zeroDifferentialFunctor_monoidal
-
 /-- The degree-forgetting functor has the identity tensor comparison on every degree,
 because both its factors use the native identity comparison on tensor degree objects. -/
 @[simp]
@@ -173,10 +167,6 @@ theorem zeroDifferentialFunctor_mu_f (X Y : GradedObject I V) (i : I) :
   rw [Category.id_comp]
   exact hi
 
-/-- The raw tensor comparison is the identity on each degree tensor object. -/
-@[deprecated zeroDifferentialFunctor_mu_f (since := "2026-12-03")]
-abbrev ofGradedFunctor_mu_f := @zeroDifferentialFunctor_mu_f
-
 /-- The inverse tensor comparison of raw reconstruction is also the identity on
 each degree. It follows from the native inverse law and the preceding component law. -/
 @[simp]
@@ -191,10 +181,6 @@ theorem zeroDifferentialFunctor_delta_f (X Y : GradedObject I V) (i : I) :
     (Functor.OplaxMonoidal.δ (zeroDifferentialFunctor (C := V) c) X Y).f i = 𝟙 ((X ⊗ Y) i) at h
   rw [zeroDifferentialFunctor_mu_f] at h
   exact (Category.id_comp _).symm.trans h
-
-/-- The raw inverse tensor comparison is the identity on each degree tensor object. -/
-@[deprecated zeroDifferentialFunctor_delta_f (since := "2026-12-03")]
-abbrev ofGradedFunctor_delta_f := @zeroDifferentialFunctor_delta_f
 
 /-- Transport a monoid in I-graded objects to a monoid in zero-differential complexes
 of shape c. This is the native mapMon of the raw strong monoidal reconstruction; it

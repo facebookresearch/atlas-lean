@@ -18,10 +18,9 @@ public import Domains.Biology.CancerGenomics.TumorFixedSizeHarmonic
 Gunnarsson, Leder and Foo's exact expected site frequency spectra for the birth–death tumour with
 neutral mutations of `Domains.Biology.CancerGenomics.TumorBirthDeathMutations`: division rate `r₀`,
 death rate `d₀` (`0 ≤ d₀ < r₀`), `p₀ = d₀ / r₀`, `q₀ = 1 - p₀`, and a law `μ` on `ℕ` of mean `w / 2`
-for the number of new mutations of each daughter cell. The three statements are:
+for the number of new mutations of each daughter cell. The two remaining statements concern the
+whole tumour:
 
-* Proposition 1(1), eq. (12): the expected skeleton spectrum at the fixed time `t̃_N = log N / λ₀`,
-  conditioned on non-extinction, is `(w / q₀) N ∫₀^{1-1/N} (1 - y) y^{j-1} dy`;
 * Proposition 2(1), eq. (20): the expected spectrum of the whole tumour at the fixed time
   `t_N = log (q₀ N + p₀) / λ₀`, conditioned on survival to `t_N`, is
   `w N ∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p₀ y) dy`;
@@ -29,7 +28,10 @@ for the number of new mutations of each daughter cell. The three statements are:
   cells, conditioned on `τ_N < ∞`, is `(w / q₀) ∑_{k=1}^{N-1} (1 - p₀^{N-k}) h^{(j,N-j)}_{(1,k)}`,
   where `h` solves the harmonic system (23) with the boundary conditions (52).
 
-Analytic facts about the right sides are proved in
+The fixed-time expectation for the skeleton (Proposition 1(1), eq. (12)) is proved in
+`Domains.Biology.CancerGenomics.TumorSkeletonFixedTimeSpectrum`.
+
+Analytic facts about the spectrum formulas are proved in
 `Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum` and
 `Domains.Biology.CancerGenomics.TumorFixedSizeHarmonic`: the closed form of the integral of
 eq. (12), the large-`N` asymptotics `w N ∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1))` of the right side of
@@ -52,24 +54,6 @@ open Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 open Domains.Biology.CancerGenomics.BirthDeathTumourTree (Survives)
 
 namespace WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted
-
-/-- **The expected fixed-time skeleton spectrum** (Gunnarsson–Leder–Foo, Proposition 1(1),
-eq. (12)). Let `P` be birth–death parameters (`0 ≤ d₀ < r₀`, `λ₀ = r₀ - d₀`, `q₀ = λ₀ / r₀`), let
-`μ` be a probability law on `ℕ` for the number of new mutations of each daughter cell, with mean
-`∫ n dμ = w / 2`, and let `t̃_N = log N / λ₀`. For all `N, j ≥ 1`, the expected number of
-mutations carried by exactly `j` skeleton cells (cells whose clone never dies out) at time `t̃_N`,
-conditioned on the non-extinction event `Ω∞`, is
-`E[S̃_j(t̃_N) | Ω∞] = (w / q₀) N ∫₀^{1-1/N} (1 - y) y^{j-1} dy`, which equals
-`(w / q₀) N (1 - 1/N)^j (1 / (j (j+1)) + (1/N) (1 / (j+1)))` (`skeletonSpectrumIntegral_eq`).
-
-Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 1(1), eq. (12),
-and Appendix A. -/
-public theorem_wanted lintegral_skeletonSiteFrequencySpectrum_skeletonFixedTime
-    (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ] (w : ℝ)
-    (hμ : ∫⁻ n, (n : ℝ≥0∞) ∂μ = ENNReal.ofReal (w / 2)) {N j : ℕ} (hN : 1 ≤ N) (hj : 1 ≤ j) :
-    ∫⁻ ω, P.skeletonSiteFrequencySpectrum ω (P.skeletonFixedTime N) j
-        ∂(noiseLaw μ)[|P.survivalEvent] =
-      ENNReal.ofReal (w / P.survivalProb * N * skeletonSpectrumIntegral N j)
 
 /-- **The expected fixed-time spectrum of the whole tumour** (Gunnarsson–Leder–Foo,
 Proposition 2(1), eq. (20)). Let `P` be birth–death parameters (`0 ≤ d₀ < r₀`, `p₀ = d₀ / r₀`,

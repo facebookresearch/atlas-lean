@@ -186,14 +186,12 @@ namespace WeierstrassCurve
 
 public theorem
     exists_minimalLevel_of_steps_of_level_of_not_sq_dvd_of_not_cube_dvd_of_squarefree_step
-    (p : ℕ) [Fact p.Prime] (_hp2 : p ≠ 2) (W : WeierstrassCurve ℤ) (_hΔ : W.Δ ≠ 0)
-    (_hW : W.IsSemistableModel)
+    (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve ℤ)
     (hcard₁ : Nat.card (Submodule.torsionBy ℤ
       ((W.map (Int.castRingHom ℚ))⁄(AlgebraicClosure ℚ)).Point p) = p ^ 2)
     (hker : GaloisFactorsThroughFiniteLevel
       (WeierstrassCurve.Affine.Point.galoisRepModuleEnd (K := AlgebraicClosure ℚ) ℚ
         (W.map (Int.castRingHom ℚ)) p))
-    (_hirr : W.ModRepIsIrreducible p)
     (M₀ : ℕ) [NeZero M₀] (hres₀ : W.IsResiduallyModularOfLevel p M₀) (hp2M₀ : ¬ p ^ 2 ∣ M₀)
     (hM₀3 : ∀ q : ℕ, q.Prime → q ≠ p → ¬ q ^ 3 ∣ M₀)
     (hQ : ∀ M q : ℕ, Squarefree M → q.Prime → q ≠ p → q ∣ M → ¬ q ^ 2 ∣ M →

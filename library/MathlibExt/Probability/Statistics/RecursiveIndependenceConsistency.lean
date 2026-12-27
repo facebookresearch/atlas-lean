@@ -32,7 +32,7 @@ in probability to the vertices other than `y` reachable from `y` along the direc
 `truth`. Sample laws may vary with sample size. For the symmetric marginal dependence graph of
 a PCWT law, the population characterization identifies these vertices with the relevant set. -/
 theorem tendsto_search_error {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]
-    (P : ℕ → Measure Ω) [∀ m, IsProbabilityMeasure (P m)] (y : V) (truth : V → V → Bool)
+    (P : ℕ → Measure Ω) (y : V) (truth : V → V → Bool)
     (test : ℕ → Ω → V → V → Bool) (output : ℕ → Ω → Finset V)
     (run : ∀ m ω, ∃ c, SearchRun (test m ω) {y} (Finset.univ.erase y) (output m ω) c)
     (consistent : ∀ i j, Tendsto (fun m => P m {ω | test m ω i j ≠ truth i j}) atTop (𝓝 0)) :

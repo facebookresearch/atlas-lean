@@ -1,6 +1,6 @@
 # A separating series along a hull-fixed compact exhaustion
 
-Let $U\subsetneq\mathbb C^n$ be a holomorphically convex domain. Suppose $K_1\subsetneq K_2\subsetneq\cdots$ are nonempty compact subsets of $U$, each equal to its holomorphic hull relative to $U$, and every compact subset of $U$ is contained in some $K_j$. Fix $p_1\in K_1$ and $p_j\in K_j\setminus K_{j-1}$ for $j\ge2$, with $p_j\to p\in\partial U$. Here the hull of $K$ consists of those $z\in U$ satisfying $|h(z)|\le\sup_K|h|$ for every holomorphic $h$ on $U$.
+Let $U\subseteq\mathbb C^n$ be a holomorphically convex domain (dropping $U \ne \mathbb C^n$ is derived here). Suppose $K_1\subsetneq K_2\subsetneq\cdots$ are nonempty compact subsets of $U$, each equal to its holomorphic hull relative to $U$, and every compact subset of $U$ is contained in some $K_j$. Fix $p_1\in K_1$ and $p_j\in K_j\setminus K_{j-1}$ for $j\ge2$ (dropping convergence $p_j\to q\in\partial U$ is derived here). Here the hull of $K$ consists of those $z\in U$ satisfying $|h(z)|\le\sup_K|h|$ for every holomorphic $h$ on $U$.
 
 There are holomorphic $f_j$ on $U$, starting with $f_1=1$, such that for $j\ge2$,
 

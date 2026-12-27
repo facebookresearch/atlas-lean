@@ -13,11 +13,14 @@ The expansion law is a schema with infinitely many instances, and this is unavoi
 
 - [Choice preserves strong bisimilarity in CCS with communication](../calculus-of-communicating-systems/communication-choice-congr.md)
 
+## Depends on
+
+- [Choice and parallel expansion axioms for finite CCS](choice-and-parallel-expansion-axioms.md)
+
 ## Expansion
 
-This page becomes ready once:
-
-- The exact axiom schemas for restriction and relabelling over $\mathbf{0}$, prefixes and choice, and the expansion law for parallel composition, stated as in Milner's table of equational laws (statement prerequisite; not yet stated)
+- Specify the allowed restrictions and relabellings and their equations for $\mathbf{0}$, prefixes and choice in the calculus with synchronization.
+- Extend the choice and expansion axioms to the calculus with restriction and relabelling, and state from a checked source the extension lemma that reduces ground completeness there to the fragment without them, with its application.
 
 ## Sources
 

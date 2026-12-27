@@ -12,3 +12,7 @@ Spatial and spatio-temporal modal logics with undecidable satisfiability problem
 - [Undecidability of the logic MS over metric spaces](undecidability-of-ms-over-metric-spaces/README.md)
 - [The spatio-temporal logics PTL∘S4u and PTL□×S4u are undecidable](ptl-next-and-box-fragments-of-ptl-x-s4u.md)
 - [Topological logics with connectedness over Euclidean spaces](topological-logics-with-connectedness-over-eucli/README.md)
+- [The ultrafilter lift preserves next-time term membership](next-term-ultrafilter-truth.md)
+- [Next-time term formulas retain satisfiability over Aleksandrov spaces](next-fragment-aleksandrov-satisfiability.md)
+- [Striped closure detects a change of stripe along a spatial path](striped-closure-relational-reading.md)
+- [Pair markers select one index at each step before the comparison time](pcp-range-pair-index-sequence.md)

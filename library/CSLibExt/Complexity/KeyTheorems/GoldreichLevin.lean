@@ -723,12 +723,11 @@ private theorem finite_reduction {n} (C : List GLGate) (π : Word n → Word n) 
   rw [he] at hs
   exact ⟨D, hk ▸ hd, (sub_le_sub_right (prediction_bound C π) _).trans hs⟩
 
-/-- **Goldreich-Levin: hardcore predicate from one-way permutations.** Let $\pi$ be a family of
-bijections $\pi_n$ of the set of $n$-bit strings, one for each natural number $n$. Suppose that
-$\pi$ is computable by polynomial-size circuits: there is a polynomial $q$ with natural number
-coefficients such that for every $n$ some list of at most $q(n)$ serialized gates has, on every
-$n$-bit string $x$, outputs (its last $n$ gate values) equal to $\pi_n(x)$. Suppose also that $\pi$
-is one-way: for every polynomial $p$ with natural number coefficients and every family $(C_n)$ of
+/-- **Goldreich-Levin: hardcore predicate from hard-to-invert functions.** Let $\pi$ be a family of
+functions $\pi_n$ on $n$-bit strings, one for each natural number $n$ (Goldreich and Levin state
+bijective, polynomial-size-computable one-way functions; dropping bijectivity and forward
+circuit-size bounds is derived here). Suppose that $\pi$ is hard to invert: for every polynomial
+$p$ with natural number coefficients and every family $(C_n)$ of
 lists of serialized gates with at most $p(n)$ gates in $C_n$ for all $n$, the inversion success
 probability of $C_n$ against $\pi_n$ is a negligible function of $n$. Then for every polynomial
 $p$ with natural number coefficients and every family $(C'_n)$ of lists of serialized gates with
@@ -742,16 +741,13 @@ Proceedings of the Twenty-First Annual ACM Symposium on Theory of Computing (STO
 25-32. -/
 public theorem goldreich_levin :
     ∀ (π : (n : ℕ) → (Fin n → Bool) → (Fin n → Bool)),
-    (∀ n, Function.Bijective (π n)) →
-    (∃ pπ : Polynomial ℕ, ∀ n, ∃ Cπ : List GLGate, Cπ.length ≤ pπ.eval n ∧
-      ∀ x, glCircuitOutputs Cπ (List.ofFn x) n = List.ofFn (π n x)) →
     (∀ (C : (n : ℕ) → List GLGate) (p : Polynomial ℕ),
       (∀ n, (C n).length ≤ p.eval n) →
         Negligible (fun n => invertSucc (C n) (π n))) →
     ∀ (C' : (n : ℕ) → List GLGate) (p : Polynomial ℕ),
       (∀ n, (C' n).length ≤ p.eval n) →
         Negligible (fun n => max 0 (predictSucc (C' n) (π n) - 1 / 2)) := by
-  intro π _ _ how C p hp c
+  intro π how C p hp c
   -- With δ = 1/n^(c+1), use polynomially many probes, at least n/δ³. Both the bias
   -- threshold and the sampling error are then at most δ.
   let d := 3 * (c + 1) + 1

@@ -16,7 +16,6 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.Hammin
 On `ConfigSpace (Fin 2)` with the increasing event `A = {ω | ω 0 = true}`:
 * `hammingToSet A` of the all-closed configuration is `1` (upper bound from `Nat.sInf_le`,
   lower bound from `hammingToSet_eq_zero_iff`);
-* `hammingToSet_eq_zero_of_mem` on the all-open configuration;
 * `hammingToSet_antitone` comparing all-closed with all-open.
 -/
 
@@ -48,7 +47,8 @@ theorem hammingToSet_A_false : hammingToSet A (fun _ => false) = 1 := by
   omega
 
 -- A configuration in `A` is at distance `0`.
-example : hammingToSet A (fun _ => true) = 0 := hammingToSet_eq_zero_of_mem A rfl
+example : hammingToSet A (fun _ => true) = 0 :=
+  Nat.le_zero.mp (Nat.sInf_le ⟨fun _ => true, rfl, hammingDist_self _⟩)
 
 -- Antitonicity: the larger configuration is closer to the increasing event.
 example : hammingToSet A (fun _ => true) ≤ hammingToSet A (fun _ => false) :=

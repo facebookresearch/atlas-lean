@@ -221,10 +221,9 @@ lemma bc45_rootward_reach_root (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
       exact hstep.trans hrec
 
 lemma bc45_armDepthRank_injective (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) :
-    ∀ a, a ∈ box d n → IsTrifurcation d ω a → ∀ b, b ∈ box d n → IsTrifurcation d ω b →
-      a ≠ b → Connected d ω a b →
+    ∀ a b, a ≠ b →
       bc45_armDepthRank ω n a ≠ bc45_armDepthRank ω n b := by
-  intro a _habox _htria b _hbbox _htrib hab _hconn hrankeq
+  intro a b hab hrankeq
   have hidxeq : bc45_idx ω n a = bc45_idx ω n b := by
     simpa [bc45_armDepthRank] using congrArg (fun p => (ofLex p).2) hrankeq
   exact hab (bc45_idx_injective ω n hidxeq)
@@ -334,7 +333,7 @@ lemma bc45_parentFunneling_of_cutGeometryFixed' (ω : ConfigSpace (Sym2 (Site d)
     (hgeo : bc40_ArmCutGeometryFixed' ω n) : bc37_ParentFunneling ω n := by
   obtain ⟨b, hdata, hclauses⟩ := hgeo
   refine ⟨b, bc45_armDepthRank ω n, bc45_armForestPar ω n, hdata,
-    bc45_armDepthRank_injective ω n, ?_⟩
+    fun a _ _ b _ _ hab _ => bc45_armDepthRank_injective ω n a b hab, ?_⟩
   intro x hxbox htri y hybox htriy hxy hconn hlt
   obtain ⟨hparT, hpadj, hprank⟩ :=
     bc45_rooting_spec ω n x hxbox htri y hybox htriy hxy hconn hlt
@@ -342,7 +341,8 @@ lemma bc45_parentFunneling_of_cutGeometryFixed' (ω : ConfigSpace (Sym2 (Site d)
   obtain ⟨hloc, hself, hfun⟩ := hclauses y (bc45_armForestPar ω n y) hybox htriy hpadj
   refine ⟨hloc, hself, fun hxne => ?_⟩
   obtain ⟨p, hp⟩ :=
-    bc45_rootWardRootParent_holds_at_depthRank ω n (bc45_armDepthRank_injective ω n)
+    bc45_rootWardRootParent_holds_at_depthRank ω n
+      (fun a _ _ b _ _ hab _ => bc45_armDepthRank_injective ω n a b hab)
       x hxbox htri y hybox htriy hxy hconn hlt hxne hpbox hptri hpadj hprank
   have hrs : Connected d (removeSite y ω) x (bc45_armForestPar ω n y) :=
     (bc42_avoidingWalk_iff_connected_removeSite ω hxy).mp ⟨p, hp⟩

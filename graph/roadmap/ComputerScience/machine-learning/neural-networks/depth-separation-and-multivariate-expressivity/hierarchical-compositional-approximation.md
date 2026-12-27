@@ -24,7 +24,7 @@ $$
 
 
 - [Universal approximation theorem](../../../../Analysis/approximation-theory/universal-approximation.md)
-- [Yarotsky's deep ReLU approximation of Sobolev functions](../universal-approximation-and-barron-theory/yarotsky-sobolev-relu-approximation.md)
+- [Yarotsky's deep ReLU approximation of Sobolev functions](../universal-approximation-and-barron-theory/fixed-architecture-relu-bound-for-sobolev-functions.md)
 - [Hidden-unit count of an equal-width binary-tree network](equal-width-binary-tree-unit-count.md)
 
 ## Expansion

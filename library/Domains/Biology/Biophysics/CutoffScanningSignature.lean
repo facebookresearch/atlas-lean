@@ -145,14 +145,6 @@ theorem sum_classPairCount [Fintype L] (pos : A → X) (label : A → L) (δ : �
     (contactGraph pos δ).edgeFinset Finset.univ (Sym2.map label)
 
 /-- For finite atoms `A`, positions `pos : A → X` in a pseudometric space, labels `ℓ : A → L`,
-`δ : ℝ`, and `p : Sym2 L`, `classPairCount pos ℓ δ p ≤ #{{x, y} | x ≠ y, {ℓ x, ℓ y} = p}`.
-The right side counts unordered pairs without a distance cutoff. Equality on `A, L` is decidable. -/
-theorem classPairCount_le_saturated (pos : A → X) (label : A → L) (δ : ℝ) (p : Sym2 L) :
-    classPairCount pos label δ p ≤
-      ((⊤ : SimpleGraph A).edgeFinset.filter fun e ↦ e.map label = p).card :=
-  Finset.card_le_card (Finset.filter_subset_filter _ (SimpleGraph.edgeFinset_mono le_top))
-
-/-- For finite atoms `A`, positions `pos : A → X` in a pseudometric space, labels `ℓ : A → L`,
 `δ : ℝ`, and `p : Sym2 L`, suppose `dist (pos x) (pos y) ≤ δ` whenever `x ≠ y`. Then
 `classPairCount pos ℓ δ p = #{{x, y} | x ≠ y, {ℓ x, ℓ y} = p}`, counting unordered pairs.
 Equality on `A` and `L` is decidable. -/

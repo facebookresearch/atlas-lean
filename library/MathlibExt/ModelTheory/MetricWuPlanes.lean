@@ -50,6 +50,8 @@ origami planes*.
   as the source prints it.
 * `WuPlane.WuStructure.IsMetricWuPlane.isSymmetricPoint_unique`: in a metric Wu plane, the symmetric
   point of a point with respect to a point does not depend on the choices made in its construction.
+* `WuPlane.WuStructure.IsMetricWuPlane.isMidpoint_unique`: in a metric Wu plane, any two midpoint
+  constructions for the same endpoints give the same point.
 * `WuPlane.realPlane_infLinesStep_cycle`: in the real plane, the construction of the printed
   schema returns to its first point, in a configuration where $BC$ is not parallel to $\ell$, so
   that the printed schema applies to it and the corrected one does not.
@@ -80,21 +82,20 @@ quantify existentially over their auxiliary choices. In a metric Wu plane the sy
 not depend on them: for a choice of $E$, the construction completes the parallelograms $ABDE$ and
 $EBCD$, and (De-2) for parallel lines makes $C$ independent of $E$; when two choices $E_1$, $E_2$
 lie on a line parallel to $AB$, a third choice off that line, a third point of the line $AE_1$
-given by (InfLines), connects them. That the midpoint does not depend on its choices is not proved
-here, except in the plane over a field in which $2 \ne 0$. The schema (InfLines) has the hypothesis
-$BC \parallel \ell$, which the source omits; no metric Wu plane satisfies the schema as the source
-prints it. Since equal lines are parallel here, the clause "$P_1 \ne P_2$ or $\ell_1 \ne \ell_2$"
-of (H*6) adds nothing (`WuPlane.WuStructure.axiomH6_iff`); the source's (H*6), read with a
-$\parallel$ that excludes equal lines as its (O-3) suggests, also covers $\ell_1 = \ell_2$ with
-$P_1 \ne P_2$.
+given by (InfLines), connects them. For distinct $A,B$, any constructed midpoint $M$ is the unique
+point of $AB$ about which $A$ reflects to $B$. Complete the parallelogram on $AM$ and $AM'$, where
+$M'$ is the auxiliary point: doubling both sides from $A$ gives points on a line parallel to $MM'$.
+
+The schema (InfLines) has the hypothesis $BC \parallel \ell$, which the source omits; no metric Wu
+plane satisfies the schema as the source prints it. Since equal lines are parallel here, the clause
+"$P_1 \ne P_2$ or $\ell_1 \ne \ell_2$" of (H*6) adds nothing (`WuPlane.WuStructure.axiomH6_iff`);
+the source's (H*6), read with a $\parallel$ that excludes equal lines as its (O-3) suggests, also
+covers $\ell_1 = \ell_2$ with $P_1 \ne P_2$.
 
 ## References
 
-* L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-  *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff
-  and F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-  doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-  <https://arxiv.org/abs/2012.03250v2>.
+* [L. Beklemishev, A. Dmitrieva and J. A. Makowsky, *Axiomatizing Origami Planes*
+  (pp. 353–377; arXiv v2, §2, p. 8)][beklemishev2024origami].
 -/
 
 @[expose] public section
@@ -914,6 +915,131 @@ theorem WuStructure.IsMetricWuPlane.isSymmetricPoint_unique {Pt Ln : Type*}
       ((hS.exists_unique_line _ _ hAB).unique ⟨h₂.hAℓ, h₂.hBℓ⟩ ⟨h₁.hAℓ, h₁.hBℓ⟩ ▸ h₂.hkℓ) h₁.hkℓ
     exact (h₁.eq hS hAB h₃ hXk).trans (h₂.eq hS hAB h₃ (hk ▸ hXk)).symm
   · exact h₁.eq hS hAB h₂ hE
+
+end WuPlane
+
+end
+
+namespace WuPlane.WuStructure.IsMetricWuPlane
+
+variable {Pt Ln : Type*} {S : WuStructure Pt Ln}
+
+-- Two distinct lines have at most one common point.
+private theorem eq_of_intersection (hS : S.IsMetricWuPlane) {P Q : Pt} {s t : Ln} (hst : s ≠ t)
+    (hPs : S.Inc P s) (hPt : S.Inc P t) (hQs : S.Inc Q s) (hQt : S.Inc Q t) : P = Q := by
+  by_contra hPQ
+  exact hst ((hS.exists_unique_line _ _ hPQ).unique ⟨hPs, hQs⟩ ⟨hPt, hQt⟩)
+
+-- Forget the auxiliary choices in a construction.
+private theorem Construction.toSymmetricPoint {A M B X D : Pt} {ℓ k m k' n r : Ln}
+    (c : Construction S A M B X D ℓ k m k' n r) (hAM : A ≠ M) : S.IsSymmetricPoint A M B :=
+  Or.inr ⟨hAM, ℓ, k, m, k', n, r, X, D, c.hAℓ, c.hBℓ, c.hEℓ, c.hEk, c.hkℓ, c.hAm, c.hEm,
+    c.hBk', c.hk'm, c.hDk, c.hDk', c.hEn, c.hBn, c.hDk'', c.hk''n, c.hCℓ, c.hCk''⟩
+
+-- In a triangle A M X, double AM and AX. Both doubled points lie on the parallel to MX
+-- through the fourth vertex D of the parallelogram A M D X: interchanging M and X uses
+-- the same D and the same final line in the symmetric-point construction.
+private theorem double_triangle (hS : S.IsMetricWuPlane) {A M X U : Pt} {ℓ p : Ln}
+    (hAM : A ≠ M) (hAℓ : S.Inc A ℓ) (hMℓ : S.Inc M ℓ) (hXℓ : ¬ S.Inc X ℓ)
+    (hMp : S.Inc M p) (hXp : S.Inc X p) (hU : S.IsSymmetricPoint A X U) :
+    ∃ (V : Pt) (q : Ln), S.IsSymmetricPoint A M V ∧ S.Inc V ℓ ∧ S.Inc V q ∧ S.Inc U q ∧
+      S.Parallel q p := by
+  obtain ⟨V, D, k, m, k', n, q, c⟩ := exists_construction hS hAℓ hMℓ hXℓ
+  obtain ⟨hXA, hXM, -, hMm, -⟩ := c.facts hS hAM
+  obtain ⟨U', hU'm, hU'q⟩ := exists_inc_of_not_parallel (S := S) (ℓ := m) (m := q) fun h ↦
+    hMm ((hS.parallel_trans h c.hk''n).eq_of_inc c.hEm c.hEn ▸ c.hBn)
+  have swapped : Construction S A X U' M D m k' ℓ k n q :=
+    ⟨c.hAm, c.hEm, hMm, c.hBk', c.hk'm, c.hAℓ, c.hBℓ, c.hEk, c.hkℓ, c.hDk', c.hDk,
+      c.hBn, c.hEn, c.hDk'', c.hk''n, hU'm, hU'q⟩
+  have hU'U := hS.isSymmetricPoint_unique (swapped.toSymmetricPoint hXA.symm) hU
+  have hnp : n = p := (hS.exists_unique_line _ _ hXM).unique ⟨c.hEn, c.hBn⟩ ⟨hXp, hMp⟩
+  exact ⟨V, q, c.toSymmetricPoint hAM, c.hCℓ, c.hCk'', hU'U ▸ hU'q, hnp ▸ c.hk''n⟩
+
+-- The symmetric point stays on the line of the original point and the center.
+private theorem inc_of_isSymmetricPoint (hS : S.IsMetricWuPlane) {A X U : Pt} {t : Ln}
+    (hU : S.IsSymmetricPoint A X U) (hAt : S.Inc A t) (hXt : S.Inc X t) : S.Inc U t := by
+  rcases hU with ⟨-, rfl⟩ | ⟨hAX, ℓ, _, _, _, _, _, _, _, hA, hX, -, -, -, -, -, -, -, -, -, -,
+    -, -, -, hU, -⟩
+  · exact hAt
+  · exact (hS.exists_unique_line _ _ hAX).unique ⟨hA, hX⟩ ⟨hAt, hXt⟩ ▸ hU
+
+-- When U is the double of X from A, a candidate B on AP is the double of P precisely
+-- when UB is parallel to XP. Compare B to the double V given by the triangle construction.
+private theorem parallel_iff_isSymmetricPoint (hS : S.IsMetricWuPlane) {A B P X U : Pt}
+    {ℓ p n : Ln} (hAP : A ≠ P) (hAℓ : S.Inc A ℓ) (hBℓ : S.Inc B ℓ) (hPℓ : S.Inc P ℓ)
+    (hXℓ : ¬ S.Inc X ℓ) (hXp : S.Inc X p) (hPp : S.Inc P p) (hU : S.IsSymmetricPoint A X U)
+    (hUB : U ≠ B) (hUn : S.Inc U n) (hBn : S.Inc B n) :
+    S.Parallel p n ↔ S.IsSymmetricPoint A P B := by
+  obtain ⟨V, q, hV, hVℓ, hVq, hUq, hqp⟩ := double_triangle hS hAP hAℓ hPℓ hXℓ hPp hXp hU
+  constructor
+  · intro hpn
+    have hqn := hS.parallel_eq hUq hUn hqp hpn.symm
+    have hnℓ : n ≠ ℓ := fun e ↦ hXℓ ((e ▸ hpn : S.Parallel p ℓ).eq_of_inc hPp hPℓ ▸ hXp)
+    exact eq_of_intersection hS hnℓ (hqn ▸ hVq) hVℓ hBn hBℓ ▸ hV
+  · intro hB
+    have hVB := hS.isSymmetricPoint_unique hV hB
+    have hqn : q = n := (hS.exists_unique_line _ _ hUB).unique ⟨hUq, hVB ▸ hVq⟩ ⟨hUn, hBn⟩
+    exact hqn ▸ hqp.symm
+
+-- For a fixed midpoint construction on AB, its output is the only point of AB about
+-- which A reflects to B. This characterization no longer mentions the auxiliary triangle.
+private theorem midpoint_center_iff (hS : S.IsMetricWuPlane) {A B M : Pt} {ℓ : Ln}
+    (hAB : A ≠ B) (hAℓ : S.Inc A ℓ) (hBℓ : S.Inc B ℓ) (hM : S.IsMidpoint A B M) :
+    S.Inc M ℓ ∧ ∀ P, S.Inc P ℓ → (S.IsSymmetricPoint A P B ↔ P = M) := by
+  rcases hM with ⟨e, -⟩ | ⟨-, l, t, n, k, X, U, hAl, hBl, htl, hAt, hXt, hXA, hU,
+    hUn, hBn, hXk, hkn, hMℓ, hMk⟩
+  · exact (hAB e).elim
+  have el : l = ℓ := (hS.exists_unique_line _ _ hAB).unique ⟨hAl, hBl⟩ ⟨hAℓ, hBℓ⟩
+  subst l
+  have hXℓ : ¬ S.Inc X ℓ := fun h ↦ hXA (eq_of_intersection hS htl hXt h hAt hAℓ)
+  have hBt : ¬ S.Inc B t := fun h ↦ hAB (eq_of_intersection hS htl hAt hAℓ h hBℓ)
+  have hUt := inc_of_isSymmetricPoint hS hU hAt hXt
+  have hUB : U ≠ B := fun e ↦ hBt (e ▸ hUt)
+  have hAM : A ≠ M := by
+    rintro rfl
+    have hkt : k = t := (hS.exists_unique_line _ _ hXA).unique ⟨hXk, hMk⟩ ⟨hXt, hAt⟩
+    exact hBt ((hkt ▸ hkn : S.Parallel t n).eq_of_inc hUt hUn ▸ hBn)
+  refine ⟨hMℓ, fun P hPℓ ↦ ?_⟩
+  by_cases hAP : A = P
+  · subst P
+    simp [IsSymmetricPoint, hAB.symm, hAM]
+  have hXP : X ≠ P := fun e ↦ hXℓ (e ▸ hPℓ)
+  obtain ⟨p, hXp, hPp⟩ := (hS.exists_unique_line _ _ hXP).exists
+  rw [← parallel_iff_isSymmetricPoint hS hAP hAℓ hBℓ hPℓ hXℓ hXp hPp hU hUB hUn hBn]
+  constructor
+  · intro hpn
+    have hpk := hS.parallel_eq hXp hXk hpn hkn
+    have hkℓ : k ≠ ℓ := fun e ↦ hXℓ (e ▸ hXk)
+    exact eq_of_intersection hS hkℓ (hpk ▸ hPp) hPℓ hMk hMℓ
+  · rintro rfl
+    exact (hS.exists_unique_line _ _ hXP).unique ⟨hXp, hPp⟩ ⟨hXk, hMk⟩ ▸ hkn
+
+end WuPlane.WuStructure.IsMetricWuPlane
+
+@[expose] public section
+
+namespace WuPlane
+
+/-- **The midpoint does not depend on the choices.** In a metric Wu plane, if $M_1$ and $M_2$ are
+both midpoints of $A$ and $B$ (possibly through different choices of the line $\ell'$, the point
+$M'$ and the auxiliary lines), then $M_1 = M_2$.
+
+Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in *Dick de
+Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and F. Yang),
+Outstanding Contributions to Logic, Springer, 2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12;
+read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>: Section 2, p. 8 (the construction
+of the midpoint and its independence of the choices). The source does not prove it. -/
+public theorem WuStructure.IsMetricWuPlane.isMidpoint_unique {Pt Ln : Type*}
+    {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) {A B M₁ M₂ : Pt}
+    (hM₁ : S.IsMidpoint A B M₁) (hM₂ : S.IsMidpoint A B M₂) : M₁ = M₂ := by
+  by_cases hAB : A = B
+  · subst B
+    simp [WuStructure.IsMidpoint] at hM₁ hM₂
+    exact hM₁.trans hM₂.symm
+  obtain ⟨ℓ, hAℓ, hBℓ⟩ := (hS.exists_unique_line _ _ hAB).exists
+  obtain ⟨hM₁ℓ, h₁⟩ := hS.midpoint_center_iff hAB hAℓ hBℓ hM₁
+  obtain ⟨-, h₂⟩ := hS.midpoint_center_iff hAB hAℓ hBℓ hM₂
+  exact (h₂ M₁ hM₁ℓ).mp ((h₁ M₁ hM₁ℓ).mpr rfl)
 
 namespace OrderedWuStructure
 

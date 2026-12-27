@@ -102,7 +102,7 @@ example :
   have hlt : firstIntegral 3 (99 / 100) (1 / 100) <
       firstIntegral 3 (99 / 100) (1 / 100 * exp (-1)) := by
     rw [hμ]
-    exact lt_mul_of_one_lt_right (firstIntegral_pos _ (by norm_num))
+    exact lt_mul_of_one_lt_right (mul_pos (by norm_num) (exp_pos _))
       (one_lt_exp_iff.2 (by simpa using hpos))
   refine ⟨hlt, (finalSusceptible_lt_finalSusceptible_iff (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (show (0 : ℝ) < 1 / 100 * exp (-1) by positivity)).2 hlt, ?_⟩
@@ -159,7 +159,7 @@ example : finalSusceptible 3 (1 / 2) 0 ≠ 1 / 2 := by
     unfold firstIntegral
     nlinarith [exp_pos (-(3 * (1 / 2 + 0) : ℝ))]
   have hmem := (finalSusceptibleOfFirstIntegral_spec (σ₀ := 3) (by norm_num)
-    (firstIntegral_pos (σ₀ := 3) (x := 1 / 2) 0 (by norm_num)).le hb).1
+    (mul_pos (by norm_num) (exp_pos _) : 0 < firstIntegral 3 (1 / 2) 0).le hb).1
   change finalSusceptible 3 (1 / 2) 0 ∈ Icc 0 (1 / 3) at hmem
   rw [h] at hmem
   norm_num at hmem

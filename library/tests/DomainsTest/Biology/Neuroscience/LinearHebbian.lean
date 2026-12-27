@@ -69,10 +69,9 @@ example : ∃ w : ℝ → V,
     (∀ t : ℝ, 0 ≤ t → Real.exp t ≤ ‖w t‖) ∧
     Tendsto (fun t => ‖w t‖) atTop atTop ∧
     Tendsto (fun t => ‖w t‖⁻¹ • w t) atTop (𝓝 (b 0)) := by
-  have hp := two_nonneg 2 1 (by norm_num) (by norm_num)
   obtain ⟨w, h0, hw, hu, hf, hg, ha⟩ := linear_hebbian_solution_growth_and_alignment
-    2 (by decide) (diagonal (![2, 1] : Fin 2 → ℝ)) (.diagonal hp)
-    ![2, 1] (two_order 2 1 (by norm_num)) hp b (diagonal_eigen 2 _)
+    2 (by decide) (diagonal (![2, 1] : Fin 2 → ℝ))
+    ![2, 1] b (diagonal_eigen 2 _)
     2 (by norm_num) (b 0 + b 1)
   have hc : ⟪b 0, b 0 + b 1⟫_ℝ = 1 := by
     simp only [inner_add_right, OrthonormalBasis.inner_eq_ite]
@@ -99,10 +98,9 @@ example : ∃ w : ℝ → V,
 example : ∃ w : ℝ → V,
     w 0 = -b 0 + b 1 ∧
     Tendsto (fun t => ‖w t‖⁻¹ • w t) atTop (𝓝 (-b 0)) := by
-  have hp := two_nonneg 2 1 (by norm_num) (by norm_num)
   obtain ⟨w, h0, _, _, _, _, ha⟩ := linear_hebbian_solution_growth_and_alignment
-    2 (by decide) (diagonal (![2, 1] : Fin 2 → ℝ)) (.diagonal hp)
-    ![2, 1] (two_order 2 1 (by norm_num)) hp b (diagonal_eigen 2 _)
+    2 (by decide) (diagonal (![2, 1] : Fin 2 → ℝ))
+    ![2, 1] b (diagonal_eigen 2 _)
     2 (by norm_num) (-b 0 + b 1)
   have hc : ⟪b 0, -b 0 + b 1⟫_ℝ = -1 := by
     simp only [inner_add_right, inner_neg_right, OrthonormalBasis.inner_eq_ite]
@@ -122,10 +120,9 @@ example : ∃ w : ℝ → V,
     (∀ t : ℝ, 0 ≤ t → w t = Real.exp (t / 2) • b 1) ∧
     (∀ t : ℝ, 0 ≤ t → Real.exp (t / 2) ≤ ‖w t‖) ∧
     Tendsto (fun t => ‖w t‖) atTop atTop := by
-  have hp := two_nonneg 2 1 (by norm_num) (by norm_num)
   obtain ⟨w, h0, _, _, hf, hg, _⟩ := linear_hebbian_solution_growth_and_alignment
-    2 (by decide) (diagonal (![2, 1] : Fin 2 → ℝ)) (.diagonal hp)
-    ![2, 1] (two_order 2 1 (by norm_num)) hp b (diagonal_eigen 2 _)
+    2 (by decide) (diagonal (![2, 1] : Fin 2 → ℝ))
+    ![2, 1] b (diagonal_eigen 2 _)
     2 (by norm_num) (b 1)
   have hg1 := hg 1 (by norm_num) (by simp)
   refine ⟨w, h0, ?_, ?_, hg1.2⟩
@@ -140,10 +137,9 @@ example : ∃ w : ℝ → V,
     w 0 = b 0 + b 1 ∧
     (∀ t : ℝ, 0 ≤ t → w t = Real.exp t • (b 0 + b 1)) ∧
     Tendsto (fun t => ‖w t‖) atTop atTop := by
-  have hp := two_nonneg 2 2 (by norm_num) (by norm_num)
   obtain ⟨w, h0, _, _, hf, hg, _⟩ := linear_hebbian_solution_growth_and_alignment
-    2 (by decide) (diagonal (![2, 2] : Fin 2 → ℝ)) (.diagonal hp)
-    ![2, 2] (two_order 2 2 le_rfl) hp b (diagonal_eigen 2 _)
+    2 (by decide) (diagonal (![2, 2] : Fin 2 → ℝ))
+    ![2, 2] b (diagonal_eigen 2 _)
     2 (by norm_num) (b 0 + b 1)
   refine ⟨w, h0, ?_, (hg 0 (by norm_num) (by
     simp only [inner_add_right, OrthonormalBasis.inner_eq_ite]
@@ -157,10 +153,9 @@ example : ∃ w : ℝ → V,
 example : ∃ w : ℝ → V,
     w 0 = b 1 ∧ (∀ t : ℝ, 0 ≤ t → w t = b 1) ∧
     (∀ t : ℝ, 0 ≤ t → ‖w t‖ = 1) := by
-  have hp := two_nonneg 2 0 (by norm_num) le_rfl
   obtain ⟨w, h0, _, _, hf, _, _⟩ := linear_hebbian_solution_growth_and_alignment
-    2 (by decide) (diagonal (![2, 0] : Fin 2 → ℝ)) (.diagonal hp)
-    ![2, 0] (two_order 2 0 (by norm_num)) hp b (diagonal_eigen 2 _)
+    2 (by decide) (diagonal (![2, 0] : Fin 2 → ℝ))
+    ![2, 0] b (diagonal_eigen 2 _)
     2 (by norm_num) (b 1)
   have heq (t : ℝ) (ht : 0 ≤ t) : w t = b 1 := by
     have h := (hf t ht).2
@@ -174,10 +169,9 @@ example : ∃ w : ℝ → EuclideanSpace ℝ (Fin 1),
     Tendsto (fun t => ‖w t‖⁻¹ • w t) atTop
       (𝓝 (-(EuclideanSpace.basisFun (Fin 1) ℝ 0))) := by
   let e := EuclideanSpace.basisFun (Fin 1) ℝ
-  have hp : ∀ k : Fin 1, 0 ≤ (fun _ : Fin 1 => (0 : ℝ)) k := fun _ => le_rfl
   obtain ⟨w, h0, _, _, _, _, ha⟩ := linear_hebbian_solution_growth_and_alignment
-    1 (by decide) (diagonal (fun _ : Fin 1 => (0 : ℝ))) (.diagonal hp)
-    (fun _ => 0) antitone_const hp e (diagonal_eigen 1 _) 2 (by norm_num) (-e 0)
+    1 (by decide) (diagonal (fun _ : Fin 1 => (0 : ℝ)))
+    (fun _ => 0) e (diagonal_eigen 1 _) 2 (by norm_num) (-e 0)
   refine ⟨w, h0, ?_⟩
   have hal := ha (by intro k hk; fin_cases k; exact (hk rfl).elim)
     (by simp only [inner_neg_right, OrthonormalBasis.inner_eq_ite]; norm_num)

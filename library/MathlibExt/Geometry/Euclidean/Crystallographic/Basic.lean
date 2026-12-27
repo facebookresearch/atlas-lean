@@ -77,9 +77,6 @@ theorem mem_translationSubgroup {Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)} {f : E ≃�
     f ∈ translationSubgroup Γ ↔ f ∈ Γ ∧ f.linearIsometryEquiv = LinearIsometryEquiv.refl ℝ E :=
   Iff.rfl
 
-theorem translationSubgroup_le (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)) : translationSubgroup Γ ≤ Γ :=
-  inf_le_left
-
 /-- The translation lattice of a group `Γ` of affine isometries: the vectors `v` such that the
 translation by `v` lies in `Γ`, as a `ℤ`-submodule of `E`. -/
 def translationLattice (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)) : Submodule ℤ E :=

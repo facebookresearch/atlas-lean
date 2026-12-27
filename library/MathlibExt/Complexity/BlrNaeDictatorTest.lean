@@ -77,7 +77,10 @@ private lemma corr {n : ℕ} (f : BoolCube n → ℝ) (j k : Fin 3) (ne : j ≠ 
   simp_rw [exp,expect_sum_comm, ← mul_expect,gram j k ne]
   apply sum_congr rfl; intro S _; simp [mul_ite,a]; ring
 
-private lemma reject_formula {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1) :
+/-- **Rejection probability of the not-all-equal test.** For a $\pm1$-valued function $f$ on the
+cube, the test `naeReject` rejects with probability
+$\frac{1}{4}\left(1 + 3 \sum_S (-1/3)^{|S|} \hat f(S)^2\right)$. -/
+theorem naeReject_eq {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1) :
     naeReject f = (1 + 3 * ∑ S, (-1 / 3 : ℝ)^S.card * boolFourierCoeff n f S ^ 2) / 4 := by
   let v (j : Fin 3) (r : Fin n → Seed) := f (view j r)
   have eq (r) : (if v 0 r = v 1 r ∧ v 1 r = v 2 r then (1 : ℝ) else 0) =
@@ -151,7 +154,7 @@ theorem blr_nae_dictator_test {n : ℕ} :
       have summed := sum_le_sum (s := univ) (fun U _ => oneTerm U)
       rw [sum_sub_distrib, ← mul_sum,norm] at summed
       simp only [sum_ite_eq',mem_univ,ite_true] at summed
-      have rej := reject_formula f hf
+      have rej := naeReject_eq f hf
       change naeReject f = (1 + 3 * ∑ U, (-1/3:ℝ)^U.card * a U ^ 2) / 4 at rej
       rw [boolDist_cubeChi_eq hf] at hs
       change 1/2 - 1/2 * a S ≤ _ at hs

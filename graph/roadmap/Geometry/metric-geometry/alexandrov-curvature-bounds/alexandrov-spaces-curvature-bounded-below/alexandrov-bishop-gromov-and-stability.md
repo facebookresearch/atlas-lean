@@ -10,13 +10,20 @@ Let $(X, d)$ be a $\mathrm{CBB}(\kappa)$ Alexandrov space of finite Hausdorff di
 ## Depends on
 
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
-- [Space of directions and metric tangent cone of an Alexandrov space](space-of-directions-and-tangent-cone.md)
+- [Space of directions as a metric completion](completed-space-of-directions.md)
+- [Metric tangent cone at a point](metric-tangent-cone.md)
 - [Gromov's pointed precompactness theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
 
 ## Proof depends on
 
 - [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md)
-- [Space of directions and metric tangent cone of an Alexandrov space](space-of-directions-and-tangent-cone.md)
+- [Comparison strainers at a point](comparison-strainers.md)
+- [Local strainer index and Hausdorff dimension](local-strainer-dimension.md)
+- [Compactness and diameter of the space of directions](compactness-of-directions.md)
+- [Pointed blow-up to the metric tangent cone](tangent-cone-as-pointed-limit.md)
+- [Nonnegative curvature of the tangent cone](nonnegative-curvature-of-the-tangent-cone.md)
+- [Curvature of the space of directions](curvature-of-the-space-of-directions.md)
+- [Dimensions of the space of directions and tangent cone](dimensions-of-directions-and-tangent-cone.md)
 
 ## Expansion
 

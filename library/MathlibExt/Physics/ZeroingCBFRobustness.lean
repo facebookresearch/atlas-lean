@@ -47,13 +47,15 @@ open scoped Topology
 
 namespace MathlibExt.Physics
 
-/-- **Input-to-state safety for a zeroing control barrier function.** On an open domain `D` in a
-finite-dimensional real inner product space, let `f`, `g`, and the feedback `k` be locally Lipschitz
-and `h` be continuously differentiable. An extended class-𝒦∞ function is represented by an order
-isomorphism `α : ℝ ≃o ℝ` fixing zero; this includes continuity and unboundedness in both directions.
-The function `ι` is continuous and strictly increasing on `[0, ∞)`, with `ι 0 = 0`, representing a
-class-𝒦 function without imposing unboundedness. Assume, for every `x ∈ D` and `‖μ‖ ≤ dbar`,
-`Dh(x)(f(x) + g(x)k(x)) + Dh(x)(g(x)μ) ≥ -α(h(x)) - ι(‖μ‖)`.
+/-- **Input-to-state safety for a zeroing control barrier function.** On an open domain `D` in an
+arbitrary real inner product space `E` with control space a real inner product space `U`, let
+`f : E → E`, `g : E → (U →L[ℝ] E)`, and feedback `k : E → U` be arbitrary maps (no finite-dimension
+or Lipschitz regularity is required), and let `h : E → ℝ` be continuously differentiable on `D`. An
+extended class-𝒦∞ function is represented by an order isomorphism `α : ℝ ≃o ℝ` fixing zero; this
+includes continuity and unboundedness in both directions. The function `ι` is continuous and
+strictly increasing on `[0, ∞)`, with `ι 0 = 0`, representing a class-𝒦 function without imposing
+unboundedness. Assume, for every `x ∈ D` and `μ : U` with `‖μ‖ ≤ dbar`,
+`Dh(x)(f(x) + g(x)(k(x))) + Dh(x)(g(x) μ) ≥ -α(h(x)) - ι(‖μ‖)`.
 
 Write `β r = -α (-r)`, `γ r = -α.symm (-ι r) = β⁻¹(ι r)`, and let `δ` be the actual supremum of
 `‖d t‖` over all real times for a disturbance bounded pointwise by `dbar`. Then `γ` is nonnegative
@@ -71,14 +73,13 @@ A. D. Ames, X. Xu, J. W. Grizzle and P. Tabuada, *Control Barrier Function Based
 for Safety Critical Systems*, IEEE Transactions on Automatic Control 62(8) (2017), 3861–3876,
 https://doi.org/10.1109/TAC.2016.2638961. -/
 public theorem zeroing_cbf_input_to_state_safety
-    {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U]
+    {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [NormedAddCommGroup U] [InnerProductSpace ℝ U]
     {D : Set E} (hD : IsOpen D) (f : E → E) (g : E → U →L[ℝ] E) (k : E → U)
-    (hf : LocallyLipschitzOn D f) (hg : LocallyLipschitzOn D g)
-    (hk : LocallyLipschitzOn D k) (h : E → ℝ) (hh : ContDiffOn ℝ 1 h D)
+    (h : E → ℝ) (hh : ContDiffOn ℝ 1 h D)
     (α : ℝ ≃o ℝ) (hα₀ : α 0 = 0) (ι : ℝ → ℝ)
     (hι : ContinuousOn ι (Ici 0)) (hιmono : StrictMonoOn ι (Ici 0)) (hι₀ : ι 0 = 0)
-    (dbar : ℝ) (hdbar : 0 ≤ dbar)
+    (dbar : ℝ)
     (hISS : ∀ x ∈ D, ∀ μ : U, ‖μ‖ ≤ dbar →
       -α (h x) - ι ‖μ‖ ≤
         fderiv ℝ h x (f x + g x (k x)) + fderiv ℝ h x (g x μ))
@@ -98,10 +99,6 @@ public theorem zeroing_cbf_input_to_state_safety
     (∀ lam : ℝ, 0 < lam → (∀ r : ℝ, α r = lam * r) →
       (∀ r : ℝ, γ r = ι r / lam) ∧ Cd = {x ∈ D | 0 ≤ h x + ι δ / lam})
     := by
-  have _ := hf
-  have _ := hg
-  have _ := hk
-  have _ := hdbar
   dsimp only
   let γ : ℝ → ℝ := fun r ↦ -α.symm (-ι r)
   let δ : ℝ := sSup (range fun t : ℝ ↦ ‖d t‖)

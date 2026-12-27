@@ -63,15 +63,11 @@ answered by the reversed-vector results of `PhyslibExt.Chemistry.Stoichiometry.E
 - `ElectrochemicalPorts.heatReleased_eq`: the heat rejected is `I (Etn - V)` and its split.
 - `ElectrochemicalPorts.sign_reversibleHeat`: for `n, F > 0` and `I > 0` the reversible part has
   the sign of `ΔG - ΔH`.
-- `ElectrochemicalPorts.irreversibleHeat_nonneg`: the irreversible part is nonnegative for
-  `I ≥ 0` and `V ≤ Erev`.
 - `ElectrochemicalPorts.voltageRatio_le`: `V / Etn ≤ Erev / Etn` for `ΔH < 0`, `n, F > 0` and
   `V ≤ Erev`.
 - `ElectrochemicalPorts.fuelCell_heat_accounting`: the combined statement with
   `ΔH = reactionEnthalpy H ν`.
 - `ElectrochemicalPorts.electricalInput_eq`: at any current the work received is `w = -I V`.
-- `ElectrochemicalPorts.irreversibleHeat_nonneg_of_nonpos`: `0 ≤ I (Erev - V)` for `I ≤ 0` and
-  `V ≥ Erev`.
 - `ElectrochemicalPorts.sign_heatReleased_of_neg`: for `n, F > 0` and `I < 0` the heat rejected has
   the sign of `V - Etn`.
 - `ElectrochemicalPorts.electrolyzer_accounting`: the combined power, heat and species statement
@@ -177,12 +173,6 @@ lemma sign_reversibleHeat {ΔG ΔH n F I : ℝ} (hn : 0 < n) (hF : 0 < F) (hI : 
       SignType.sign (ΔG - ΔH) := by
   rw [sign_mul, sign_pos hI, one_mul, sign_thermoneutralVoltage_sub_reversibleVoltage hn hF]
 
-/-- The irreversible heat `I * (Erev - V)` is nonnegative for a current `I ≥ 0` at a terminal
-voltage `V ≤ Erev`. -/
-lemma irreversibleHeat_nonneg {ΔG n F I V : ℝ} (hI : 0 ≤ I) (hV : V ≤ reversibleVoltage ΔG n F) :
-    0 ≤ I * (reversibleVoltage ΔG n F - V) := by
-  exact mul_nonneg hI (by linarith)
-
 /-- Voltage efficiency bound: for an exothermic reaction, `n, F > 0` and `V ≤ Erev`, the ratio
 `V / Etn` is at most `Erev / Etn`. The bound `Erev / Etn` itself may exceed `1`. -/
 lemma voltageRatio_le {ΔG ΔH n F V : ℝ} (hΔH : ΔH < 0) (hn : 0 < n) (hF : 0 < F)
@@ -215,7 +205,7 @@ lemma fuelCell_heat_accounting {ι : Type*} [Fintype ι] {H ν : ι → ℝ} {Δ
       -q = I * (thermoneutralVoltage (reactionEnthalpy H ν) n F - reversibleVoltage ΔG n F) +
         I * (reversibleVoltage ΔG n F - V) :=
     heatReleased_eq hn hF hFaraday hbal hport
-  have hirr := irreversibleHeat_nonneg hI hV
+  have hirr : 0 ≤ I * (reversibleVoltage ΔG n F - V) := mul_nonneg hI (sub_nonneg.mpr hV)
   have hle := voltageRatio_le hΔH hn hF hV
   have hnonneg : 0 ≤ V / thermoneutralVoltage (reactionEnthalpy H ν) n F :=
     div_nonneg hV₀ (le_of_lt hE)
@@ -235,12 +225,6 @@ of `V`, so it is an input exactly when `V > 0` and vanishes at `V = 0`. -/
 lemma sign_electricalInput_of_neg {I V w : ℝ} (hI : I < 0)
     (hport : ProcessPorts.workOut w = I * V) : SignType.sign w = SignType.sign V := by
   rw [electricalInput_eq hport, sign_mul, sign_pos (neg_pos.mpr hI), one_mul]
-
-/-- The irreversible heat `I * (Erev - V)` is nonnegative for a current `I ≤ 0` at a terminal
-voltage `V ≥ Erev`, zero current and `V = Erev` included. -/
-lemma irreversibleHeat_nonneg_of_nonpos {ΔG n F I V : ℝ} (hI : I ≤ 0)
-    (hV : reversibleVoltage ΔG n F ≤ V) : 0 ≤ I * (reversibleVoltage ΔG n F - V) := by
-  exact mul_nonneg_of_nonpos_of_nonpos hI (sub_nonpos.mpr hV)
 
 /-- Sign of the irreversible heat at a reversed current `I < 0`: `I * (Erev - V)` has the sign of
 `V - Erev`. It is positive above `Erev`, zero at `V = Erev`, and negative below `Erev`, inside the
@@ -307,7 +291,8 @@ lemma electrolyzer_accounting {ι : Type*} [Fintype ι] {H ν : ι → ℝ} {ΔG
   have hheat := heatReleased_eq (ΔG := ΔG) hn hF hFaraday hbal hport
   have hr : r = I / (n * F) := by
     rw [hFaraday, mul_div_cancel_left₀ r hNF.ne']
-  refine ⟨hw, ?_, hheat.1, hheat.2, irreversibleHeat_nonneg_of_nonpos hI.le hV, ?_, ?_, ?_⟩
+  refine ⟨hw, ?_, hheat.1, hheat.2,
+    mul_nonneg_of_nonpos_of_nonpos hI.le (sub_nonpos.mpr hV), ?_, ?_, ?_⟩
   · rw [hw]
     exact mul_pos (neg_pos.mpr hI) (lt_of_lt_of_le hErev hV)
   · exact div_pos (neg_pos.mpr hI) hNF

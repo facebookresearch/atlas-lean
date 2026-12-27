@@ -11,18 +11,9 @@ with hyperparameters $\Phi = (h,\beta_0,\beta_1)$, fixed nonnegative edge weight
 
 $$\log\frac{\pi(x_i = 1 \mid x_{N_i})}{\pi(x_i = -1 \mid x_{N_i})} = h + \beta_1 \sum_{j \in N_i} (w_i + w_j)\, I(x_j = 1) - \beta_0 \sum_{j \in N_i} (w_i + w_j)\, I(x_j = -1).$$
 
-2. With the same weights $w_{ij} = w_i + w_j$, the posterior $p(x \mid y) \propto \pi(x)\prod_i f_{x_i}(y_i)$ is also a Markov random field on the same graph, with conditional log odds equal to the prior conditional log odds plus the marginal log likelihood ratio $\log\big(f_1(y_i)/f_0(y_i)\big)$.
-3. Iterated conditional modes, which sets each $x_i$ in turn to the maximizer of $p(x_i \mid x_{-i}, y)$, never decreases $p(x \mid y)$ and so converges to a local maximum of the posterior.
-4. With marginal posterior probabilities $p_i = P(x_i = 1 \mid y)$, the rule $\delta_i = I(p_i > 1/2)$ minimizes the posterior expected $0$–$1$ loss; to keep the posterior expected false discovery rate at most $\alpha$, sort $p_{(1)} \ge p_{(2)} \ge \cdots$ and call the top $k$ genes for the largest $k$ with $\frac1k \sum_{l=1}^k (1 - p_{(l)}) \le \alpha$.
-
-## Depends on
-
-- [Local Markov property](../../../../../../ComputerScience/machine-learning/markov-properties-and-structure-learning/markov-random-fields-gibbs-factorization-and-the/local-markov.md)
-
-## Proof depends on
-
-- [Gibbs factorization implies the global Markov property](../../../../../../ComputerScience/machine-learning/markov-properties-and-structure-learning/markov-random-fields-gibbs-factorization-and-the/global-markov-of-gibbs-factorization.md)
-- [Local Markov of global Markov](../../../../../../ComputerScience/machine-learning/markov-properties-and-structure-learning/markov-random-fields-gibbs-factorization-and-the/local-markov-of-global-markov.md)
+2. Suppose $f_0(y_i)>0$ and $f_1(y_i)>0$ for every gene, here and in items 3–4. With the same weights $w_{ij} = w_i + w_j$, the posterior $p(x \mid y) \propto \pi(x)\prod_i f_{x_i}(y_i)$ is also a Markov random field on the same graph, with conditional log odds equal to the prior conditional log odds plus the marginal log likelihood ratio $\log\big(f_1(y_i)/f_0(y_i)\big)$.
+3. Iterated conditional modes repeatedly scans all genes in turn, setting each $x_i$ to a maximizer of $p(x_i \mid x_{-i}, y)$ and keeping its current value on a tie. The posterior mass never decreases and strictly increases on every change. After finitely many scans the labels stabilize at a local maximum: no change of a single label strictly increases $p(x \mid y)$.
+4. With marginal posterior probabilities $p_i = P(x_i = 1 \mid y)$, the rule $\delta_i = I(p_i > 1/2)$ minimizes the posterior expected sum of the per-gene $0$–$1$ losses. For $\alpha \ge 0$, sort $p_{(1)} \ge p_{(2)} \ge \cdots$ (ties in any order) and call the top $k$ genes for the largest $k \in \{0,\ldots,N\}$ with $\frac1k \sum_{l=1}^k (1 - p_{(l)}) \le \alpha$. This keeps the posterior expected false discovery rate at most $\alpha$. At $k=0$ there are no discoveries and both the mean and the false discovery rate are zero by convention.
 
 ## Sources
 

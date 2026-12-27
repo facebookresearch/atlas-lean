@@ -1445,7 +1445,7 @@ public theorem TsjoinR_bound (l : Tree α (Color × ℕ)) (x : α) (r : Tree α 
         omega
 
 /-- Cost rule, right-heavy case (AFP `rule_cost_R`). -/
-public theorem srbt_rule_cost_R (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l) (hr : srbt r)
+public theorem srbt_rule_cost_R (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l)
     (hbh : sbh r < sbh l) : Tsjoin l x r + srk r ≤ srk l + 2 := by
   have hT : Tsjoin l x r = TsjoinR l x r := by simp [Tsjoin, hbh]
   rw [hT]
@@ -1463,7 +1463,7 @@ public theorem srbt_rule_cost_R (l r : Tree α (Color × ℕ)) (x : α) (hl : sr
     omega
 
 /-- Cost rule, left-heavy case (AFP `rule_cost_L`). -/
-public theorem srbt_rule_cost_L (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l) (hr : srbt r)
+public theorem srbt_rule_cost_L (l r : Tree α (Color × ℕ)) (x : α) (hr : srbt r)
     (hbh : sbh l < sbh r) : Tsjoin l x r + srk l ≤ srk r + 2 := by
   have hT : Tsjoin l x r = TsjoinL l x r := by
     simp [Tsjoin, show ¬ sbh r < sbh l by omega, hbh]
@@ -1491,7 +1491,7 @@ public theorem srbt_rule_cost (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt
     (Tsjoin l x r : ℝ) ≤ 2 + |(srk l : ℝ) - (srk r : ℝ)| := by
   rcases lt_trichotomy (sbh r) (sbh l) with h1 | h1 | h1
   · have hR : (Tsjoin l x r : ℝ) + (srk r : ℝ) ≤ (srk l : ℝ) + 2 := by
-      exact_mod_cast srbt_rule_cost_R l r x hl hr h1
+      exact_mod_cast srbt_rule_cost_R l r x hl h1
     have habs : (srk l : ℝ) - (srk r : ℝ) ≤ |(srk l : ℝ) - (srk r : ℝ)| :=
       le_abs_self _
     linarith
@@ -1501,7 +1501,7 @@ public theorem srbt_rule_cost (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt
     have habs : (0:ℝ) ≤ |(srk l : ℝ) - (srk r : ℝ)| := abs_nonneg _
     linarith
   · have hL : (Tsjoin l x r : ℝ) + (srk l : ℝ) ≤ (srk r : ℝ) + 2 := by
-      exact_mod_cast srbt_rule_cost_L l r x hl hr h1
+      exact_mod_cast srbt_rule_cost_L l r x hr h1
     have habs : -((srk l : ℝ) - (srk r : ℝ)) ≤ |(srk l : ℝ) - (srk r : ℝ)| :=
       neg_le_abs _
     linarith

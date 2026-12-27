@@ -8,14 +8,6 @@ Take a [production economy](production-economy-and-walrasian-equilibrium.md) suc
 
 **Theorem.** The economy is bounded.
 
-## Depends on
-
-- [Production economy and Walrasian equilibrium](production-economy-and-walrasian-equilibrium.md)
-
-## Proof depends on
-
-None.
-
 ## Proof sketch
 
 A proof must:

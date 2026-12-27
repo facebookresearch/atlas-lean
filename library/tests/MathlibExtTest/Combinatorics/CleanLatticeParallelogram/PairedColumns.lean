@@ -20,8 +20,7 @@ example {yH : ℤ} (hH : IsGreatest (stdColumn 3 8 3) yH) :
     yH = 7 ∧ ((3, (yH : ℝ)) ∈ B ↔ (1, 1) ∈ B) := by
   obtain ⟨_, firstLow, _⟩ :=
     (stdColumn_least_greatest (a := 3) (n := 8) (by decide) (by decide) (by decide)).2 (by decide)
-  obtain ⟨hsum, hfrontier⟩ := stdColumn_low_add_high (k := 1) (l := 3)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) firstLow hH
+  obtain ⟨hsum, hfrontier⟩ := stdColumn_low_add_high (k := 1) (l := 3) (by decide) firstLow hH
   exact ⟨by omega, by simpa using hfrontier⟩
 
 -- The middle column is paired with itself, but its extremal heights are distinct.
@@ -31,5 +30,4 @@ example :
   have ⟨low, high⟩ := ((stdColumn_least_greatest (a := 3) (n := 8)
     (by decide) (by decide) (by decide)).2 (by decide)).1 2 (by decide) (by decide)
   norm_num [Rat.ceil_natCast_div_natCast, Rat.floor_natCast_div_natCast] at low high
-  simpa using (stdColumn_low_add_high (k := 2) (l := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) low high).2
+  simpa using (stdColumn_low_add_high (k := 2) (l := 2) (by decide) low high).2

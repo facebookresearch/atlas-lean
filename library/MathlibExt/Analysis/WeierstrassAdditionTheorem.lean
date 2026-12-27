@@ -83,6 +83,22 @@ private theorem finite_divisor (L : PeriodPair) (f : ℂ → ℂ)
   change meromorphicOrderAt f z = (v (Submodule.Quotient.mk z) : WithTop ℤ)
   rw [WithTop.coe_untop, order_out L f hp]
 
+private theorem value_classes (L : PeriodPair) (z t : ℂ)
+    (hz : z ∉ L.lattice) (ht : t ∉ L.lattice) (he : ℘[L] t = ℘[L] z) :
+    (Submodule.Quotient.mk t : ℂ ⧸ L.lattice) = Submodule.Quotient.mk z ∨
+    (Submodule.Quotient.mk t : ℂ ⧸ L.lattice) = -Submodule.Quotient.mk z := by
+  rcases (L.weierstrassP_eq_weierstrassP_iff hz ht).mp he.symm with h | h
+  · exact Or.inl ((Submodule.Quotient.eq L.lattice).mpr h)
+  · exact Or.inr (by
+      rw [← Submodule.Quotient.mk_neg]
+      exact (Submodule.Quotient.eq L.lattice).mpr (by simpa using h))
+
+/-- The meromorphic order of `s ↦ f (-s)` at `t` equals the meromorphic order of `f` at `-t`. -/
+private theorem order_comp_neg (f : ℂ → ℂ) (t : ℂ) :
+    meromorphicOrderAt (fun s ↦ f (-s)) t = meromorphicOrderAt f (-t) :=
+  meromorphicOrderAt_comp_of_deriv_ne_zero (f := f) (g := Neg.neg) analyticAt_id.neg
+    (by rw [(hasDerivAt_neg t).deriv]; norm_num)
+
 private theorem degree_two_fiber (L : PeriodPair) (z : ℂ) (hz : z ∉ L.lattice) :
     ∃ D : (ℂ ⧸ L.lattice) →₀ ℤ,
       (∀ t, meromorphicOrderAt (fun t ↦ ℘[L] t - ℘[L] z) t =
@@ -93,18 +109,15 @@ private theorem degree_two_fiber (L : PeriodPair) (z : ℂ) (hz : z ∉ L.lattic
   let f (t : ℂ) := ℘[L] t - ℘[L] z
   let Z : ℂ ⧸ L.lattice := Submodule.Quotient.mk z
   have hf := L.isEllipticFunction_weierstrassP_sub (℘[L] z)
+  have class_mem_of_order_ne_zero (t : ℂ) (ht : meromorphicOrderAt f t ≠ 0) :
+      (Submodule.Quotient.mk t : ℂ ⧸ L.lattice) ∈ ({0, Z, -Z} : Finset (ℂ ⧸ L.lattice)) := by
+    by_cases htL : t ∈ L.lattice
+    · simp [(Submodule.Quotient.mk_eq_zero L.lattice).mpr htL]
+    · have he := zero_of_order_nonzero f t (L.analyticAt_weierstrassP_sub (℘[L] z) htL) ht
+      rcases value_classes L z t hz htL (sub_eq_zero.mp he) with h | h <;> simp [Z, h]
   obtain ⟨D, hD⟩ := finite_divisor L f hf.periodic
-    (L.meromorphicOrderAt_weierstrassP_sub_ne_top (℘[L] z)) {0, Z, -Z} (by
-      intro t ht
-      by_cases htL : t ∈ L.lattice
-      · simp [(Submodule.Quotient.mk_eq_zero L.lattice).mpr htL]
-      · have he := zero_of_order_nonzero f t (L.analyticAt_weierstrassP_sub (℘[L] z) htL) ht
-        have he' : ℘[L] z = ℘[L] t := (sub_eq_zero.mp he).symm
-        rcases (L.weierstrassP_eq_weierstrassP_iff hz htL).mp he' with h | h
-        · have := (Submodule.Quotient.eq L.lattice).mpr h
-          simp [Z, this]
-        · have := (Submodule.Quotient.eq L.lattice (x := t) (y := -z)).mpr (by simpa using h)
-          simp [Z, this, Submodule.Quotient.mk_neg])
+    (L.meromorphicOrderAt_weierstrassP_sub_ne_top (℘[L] z)) {0, Z, -Z}
+    class_mem_of_order_ne_zero
   refine ⟨D, hD, ?_⟩
   have hZ : Z ≠ 0 := by simpa [Z, Submodule.Quotient.mk_eq_zero] using hz
   have h0 : D 0 = -2 := by
@@ -113,10 +126,9 @@ private theorem degree_two_fiber (L : PeriodPair) (z : ℂ) (hz : z ∉ L.lattic
     simpa using (WithTop.coe_inj.mp this.symm)
   have hdeg : D.sum (fun _ n ↦ n) = 0 := hf.sum_eq_zero_of_meromorphicOrderAt_eq hD
   have heven : D (-Z) = D Z := by
-    have he : f ∘ Neg.neg = f := by funext t; simp [f]
+    have he : (fun s ↦ f (-s)) = f := by funext t; simp [f]
     have ho : meromorphicOrderAt f (-z) = meromorphicOrderAt f z := by
-      have hc := meromorphicOrderAt_comp_of_deriv_ne_zero (f := f) (x := z)
-        (g := Neg.neg) analyticAt_id.neg (by rw [(hasDerivAt_neg z).deriv]; norm_num)
+      have hc := order_comp_neg f z
       rw [he] at hc
       exact hc.symm
     have := (hD (-z)).symm.trans (ho.trans (hD z))
@@ -126,19 +138,7 @@ private theorem degree_two_fiber (L : PeriodPair) (z : ℂ) (hz : z ∉ L.lattic
     have ht : meromorphicOrderAt f q.out ≠ 0 := by
       rw [hD]
       simpa using (Finsupp.mem_support_iff.mp hq)
-    by_cases hq0 : q = 0
-    · simp [hq0]
-    · have htL : q.out ∉ L.lattice := by
-        intro h
-        apply hq0
-        simpa using ((Submodule.Quotient.mk_eq_zero L.lattice).mpr h :
-          (Submodule.Quotient.mk q.out : ℂ ⧸ L.lattice) = 0)
-      have he := zero_of_order_nonzero f q.out (L.analyticAt_weierstrassP_sub (℘[L] z) htL) ht
-      rcases (L.weierstrassP_eq_weierstrassP_iff hz htL).mp (sub_eq_zero.mp he).symm with h | h
-      · have := (Submodule.Quotient.eq L.lattice).mpr h
-        simp_all [Z]
-      · have := (Submodule.Quotient.eq L.lattice (x := q.out) (y := -z)).mpr (by simpa using h)
-        simp_all [Z, Submodule.Quotient.mk_neg]
+    simpa using class_mem_of_order_ne_zero q.out ht
   have hsum : (∑ q ∈ ({0, Z, -Z} : Finset (ℂ ⧸ L.lattice)), D q) = 0 := by
     rw [Finsupp.sum_of_support_subset D hsupp (fun _ n ↦ n) (by simp)] at hdeg
     exact hdeg
@@ -309,16 +309,6 @@ private theorem chord_factorization (y a b g₂ g₃ X Z W Y V : ℂ)
   rw [h₃, sub_eq_zero.mp hg₂] at hX
   linear_combination hX
 
-private theorem value_classes (L : PeriodPair) (z t : ℂ)
-    (hz : z ∉ L.lattice) (ht : t ∉ L.lattice) (he : ℘[L] t = ℘[L] z) :
-    (Submodule.Quotient.mk t : ℂ ⧸ L.lattice) = Submodule.Quotient.mk z ∨
-    (Submodule.Quotient.mk t : ℂ ⧸ L.lattice) = -Submodule.Quotient.mk z := by
-  rcases (L.weierstrassP_eq_weierstrassP_iff hz ht).mp he.symm with h | h
-  · exact Or.inl ((Submodule.Quotient.eq L.lattice).mpr h)
-  · exact Or.inr (by
-      rw [← Submodule.Quotient.mk_neg]
-      exact (Submodule.Quotient.eq L.lattice).mpr (by simpa using h))
-
 /-- **The addition theorem for the Weierstrass function.** Let `L` be a period pair with
 lattice `Λ = ℤ ω₁ + ℤ ω₂`, Weierstrass function `℘` and derivative `℘'`. For `w ∉ Λ` and
 `z ∉ Λ` with `z + w ∉ Λ` and `z - w ∉ Λ`,
@@ -400,20 +390,17 @@ public theorem weierstrass_addition_theorem
     have he := (hfa q.out ht).meromorphicOrderAt_nonneg
     rw [hD] at he
     simpa using he
-  have hdz : 1 ≤ D Z := by
-    have he : f z = 0 := by dsimp [f, b]; ring
-    have hn := order_nonzero_of_zero f z (hfa z hz) he
+  have hone (t : ℂ) (ht : t ∉ L.lattice) (hq : (Submodule.Quotient.mk t : ℂ ⧸ L.lattice) ≠ 0)
+      (hft : f t = 0) : 1 ≤ D (Submodule.Quotient.mk t) := by
+    have hn := order_nonzero_of_zero f t (hfa t ht) hft
     rw [hD] at hn
-    have hn' : D Z ≠ 0 := by exact_mod_cast hn
-    have hp := hpos Z hZ
+    have hn' : D (Submodule.Quotient.mk t) ≠ 0 := by exact_mod_cast hn
+    have hp := hpos _ hq
     omega
-  have hdw : 1 ≤ D W := by
-    have he : f w = 0 := by dsimp [f, b]; linear_combination ha
-    have hn := order_nonzero_of_zero f w (hfa w hw) he
-    rw [hD] at hn
-    have hn' : D W ≠ 0 := by exact_mod_cast hn
-    have hp := hpos W hW
-    omega
+  have hfz : f z = 0 := by dsimp [f, b]; ring
+  have hfw : f w = 0 := by dsimp [f, b]; linear_combination ha
+  have hdz : 1 ≤ D Z := hone z hz hZ hfz
+  have hdw : 1 ≤ D W := hone w hw hW hfw
   have hdec := extract_third L D Z W hZ hW hZW hD0 hpos hdz hdw
     (hf.sum_eq_zero_of_meromorphicOrderAt_eq hD)
     (hf.sum_smul_eq_zero_of_meromorphicOrderAt_eq hD)
@@ -432,10 +419,7 @@ public theorem weierstrass_addition_theorem
         exact hs ⟨hsL, hst⟩
       simpa only [huc] using hrel s hsL
     have ho := meromorphicOrderAt_congr hev
-    have hc : meromorphicOrderAt (fun s ↦ f (-s)) t = meromorphicOrderAt f (-t) :=
-      meromorphicOrderAt_comp_of_deriv_ne_zero (f := f) (g := Neg.neg) analyticAt_id.neg
-        (by rw [(hasDerivAt_neg t).deriv]; norm_num)
-    rw [fun_meromorphicOrderAt_mul (by fun_prop) (by fun_prop), hc,
+    rw [fun_meromorphicOrderAt_mul (by fun_prop) (by fun_prop), order_comp_neg f t,
       fun_meromorphicOrderAt_mul (by fun_prop) (by fun_prop),
       fun_meromorphicOrderAt_mul (by fun_prop) (by fun_prop),
       fun_meromorphicOrderAt_mul (by fun_prop) (by fun_prop),

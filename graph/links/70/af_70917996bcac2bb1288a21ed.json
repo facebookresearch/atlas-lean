@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/eq-pseudoinverse-of-mem-range-iff.md"}], "id": "af_70917996bcac2bb1288a21ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.eq_pseudoinverse_of_mem_range_iff"}}]}

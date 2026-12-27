@@ -13,25 +13,35 @@ Conventions: groups of machines and their generators are as in the linked defini
 
 ## Depends on
 
-- [Groups of reversible Turing machines](groups-of-reversible-turing-machines.md)
+- [Groups of reversible Turing machines](groups-of-reversible-turing-machines.md), for the machine groups, computable operations on local rules and finite generation of the elementary group in dimension one
+- [Finitely generated group](../../finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
 - [Order problem and torsion problem of a finitely generated group](../order-and-power-problems/order-problem.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-
 - [A reversible classical machine is a state-symbol permutation followed by a shift](classical-reversible-machine-factorization.md)
 - [Stationary moves can be removed without changing whether a machine has finite order](remove-stationary-machine-steps.md)
 - [Two involutions simulate a classical machine on a fixed alphabet and preserve finite order](fixed-alphabet-two-involution-simulation.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Existential projection preserves recursive enumerability](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/exists.md), for recursive enumerability of the torsion problem
 - [One controlled position swap suffices for all zero-run lengths on an even alphabet](even-alphabet-controlled-position-swaps.md)
+- [Torsion Problem Solvable iff](../torsion-problem-solvable-iff.md), for independence of the finite generating set in item 2
 
 ## Expansion
 
-The undecidability input is Kari and Ollinger's periodicity theorem for reversible classical machines with no fixed bound on alphabet size. Its reduction runs from mortality of reversible two-counter machines to mortality of reversible classical Turing machines, then from mortality to periodicity. To pass from the one-state, one-dimensional case to all $k,d\ge 1$, the proof uses an effective embedding of $\mathrm{EL}(\mathbb Z,n,1)$ into $\mathrm{EL}(\mathbb Z^d,n,k)$.
+For undecidability (Theorem 1.2):
 
-Proposition 4.4 puts the classical reversible machines in the elementary group. Removing stationary moves and then applying the two-involution construction gives a fixed-alphabet simulation with the same finite-order answer. The orbit argument for tapes outside the encoding is essential: when an involution fixes a configuration, alternating the two involutions retraces the preceding steps; two reversals give a periodic orbit. Compactness gives a bi-infinite alternating orbit without fixed steps in the infinite-order case. Along such an orbit the inspected blocks, rather than necessarily the entire tape, give a valid simulation in one time direction.
+- Kari and Ollinger's undecidability of uniform periodicity for complete reversible classical Turing machines with no fixed bound on alphabet size.
+- An embedding of $\mathrm{EL}(\mathbb Z,n,1)$ into $\mathrm{EL}(\mathbb Z^d,n,k)$ computable on words in the generators for all $n\ge 2$ and $k,d\ge 1$.
 
-The finitely generated subgroup conclusion combines the torsion result with Theorem 1.1, as in Corollary 4.5. The even-alphabet one-state swap lemma is one ingredient of finite generation. The remaining ingredients are finite generation of the oblivious group (Theorem 3.18), the generating descriptions of the reversible finite-state automata (Section 3.3), the reduction of general one-state controlled position swaps to the zero-run family by conjugation, the odd-alphabet one-state construction, the controlled state swaps and stateful controlled position swaps for multiple states, and the one-symbol case.
+For the finitely generated subgroup in Corollary 4.5, the remaining inputs to Theorem 1.1 for $n\ge 2$ are:
+
+- Finite generation of the oblivious group (Theorem 3.18).
+- Generating sets for the reversible finite-state automata (Section 3.3).
+- Generation of one-state controlled position swaps by conjugates of zero-run swaps.
+- The one-state generation lemma for odd alphabets.
+- The generation lemmas for controlled state swaps and stateful controlled position swaps with multiple states.
 
 ## Sources
 

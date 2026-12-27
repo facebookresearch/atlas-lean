@@ -29,10 +29,8 @@ $m_{aa} = 1 + \frac{2K + 1}{K^2}$.
 
 ## Expansion
 
-A sound expansion also states that the family of seed-bank $k$-coalescents is consistent under
-restriction and, as $c \to \infty$ with $K$ fixed, that the unmarked process converges to Kingman's
-coalescent run at rate $(K/(1 + K))^2$, the probability that two lineages are both active in the
-switching equilibrium; the second statement is not proved in the source.
+
+For consistency under restriction, see the projective-limit construction in [The seed-bank coalescent on the natural numbers](marked-active-dormant-seed-bank-coalescent-on-n.md), following Definition 3.2 and Remark 3.3. The [equilibrium of a single seed-bank lineage](equilibrium-of-a-single-seed-bank-lineage.md) gives the active probability $K/(1+K)$ behind the proposed Kingman pair rate $(K/(1+K))^2$. What remains is to establish convergence of the unmarked finite-sample process to Kingman’s coalescent at that rate as $c\to\infty$ with $K$ fixed.
 
 ## Sources
 

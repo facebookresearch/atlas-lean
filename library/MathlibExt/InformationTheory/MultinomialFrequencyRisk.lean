@@ -49,10 +49,10 @@ public theorem multinomial_frequency_risk {J : Type*} [Fintype J] [Nonempty J] [
     let v := fun j (x : J → ℕ) => (x j : ℝ)-n*p j
     let m := multinomialReal n p
     have moment j : ∑ x ∈ piAntidiag univ n, (v j x)^2*m x = n*(p j-(p j)^2) := by
-      simpa [v,m,sq] using sum_covariance_multinomialReal (N := n) pn hp j j
+      simpa [v,m,sq] using sum_covariance_multinomialReal (N := n) pn j j
     have mean j : ∑ x ∈ piAntidiag univ n, v j x*m x = 0 := by
       dsimp [v,m]; simp_rw [sub_mul,sum_sub_distrib,← mul_sum,sum_multinomialReal pn,
-        sum_mul_multinomialReal pn hp,mul_one,sub_self]
+        sum_mul_multinomialReal pn,mul_one,sub_self]
     have atom j x : (est b x j-p j)^2*m x =
         ((v j x)^2*m x + (2*b*(1/k-p j))*(v j x*m x)+(b^2*(1/k-p j)^2)*m x)/(n+b)^2 := by
       dsimp only [est,v]; field_simp [den,k0.ne']; ring

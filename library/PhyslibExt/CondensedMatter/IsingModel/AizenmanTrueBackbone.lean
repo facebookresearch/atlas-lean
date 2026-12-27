@@ -109,13 +109,6 @@ lemma atb_signDominance_per_backbone (ends : ι → Sym2 V) (m : Finset ι)
 
 /-! ## B. Conditioned gaps -/
 
-lemma atb_conditioned_gap_eq (ends : ι → Sym2 V) (m : Finset ι)
-    (hnd : ∀ i ∈ m, ¬ (ends i).IsDiag) (A : Finset V) (hm : srcK ends m = A)
-    {o x y : V} (hox : o ≠ x) (hoy : o ≠ y) (hxy : x ≠ y) (φ : Finset ι → ℝ)
-    (hφ : ∀ K P, P ⊆ m → K ⊆ m → φ (K ∆ P) = φ K) :
-    aie_gap ends m φ A o x y = aie_mass ends m φ A * asd_ghsBackboneFactor ends m o x y :=
-  aie_gap_eq ends m hnd A hm hox hoy hxy φ hφ
-
 lemma atb_conditioned_gap_allBackbone (ends : ι → Sym2 V) (m : Finset ι)
     (hnd : ∀ i ∈ m, ¬ (ends i).IsDiag) (A : Finset V) (hm : srcK ends m = A)
     {o x y : V} (hox : o ≠ x) (hoy : o ≠ y) (hxy : x ≠ y) (φ : Finset ι → ℝ)

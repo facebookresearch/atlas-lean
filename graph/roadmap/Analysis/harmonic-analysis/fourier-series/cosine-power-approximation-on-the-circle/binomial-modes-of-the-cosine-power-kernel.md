@@ -12,15 +12,19 @@ These are the coefficients of the unnormalized exponential functions $e^{ikx}$.
 ## Depends on
 
 - [Normalized powers of one plus cosine](normalized-powers-of-one-plus-cosine.md)
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 
-- [Binomial theorem divided by a factorial](../../../../Combinatorics/stirling-bell-eulerian/generalized-stirling-numbers/stirling-matrices/add-pow-div-factorial.md)
-- [Identities of planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): applying the complex action of a rotation to $1$ at $x$ and $-x$ gives $2\cos x=e^{ix}+e^{-ix}$.
-
-## Expansion
-
-Supply the finite binomial expansion and reindexing that yield the coefficient of each mode in the display following (7.8), p. 152.
+- [Complex cosine on the real axis](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-cosine-on-the-real-axis.md)
+- [Complex cosine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-cosine.md)
+- [Addition law for the complex exponential](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
+- [Value of the complex exponential at zero](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
+- [Binomial theorem in a commutative semiring](../../../../Combinatorics/binomial-coefficients/binomial-sums/binomial-theorem.md)
+- [Natural powers of the complex exponential](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/natural-powers-of-the-complex-exponential.md)
+- [Multiplying a finite sum by a constant](../../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md)
+- [Reindexing a finite sum by a bijection](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-nbij.md)
 
 ## Sources
 
