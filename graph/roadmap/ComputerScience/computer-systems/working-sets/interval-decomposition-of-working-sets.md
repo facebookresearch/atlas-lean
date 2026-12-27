@@ -1,6 +1,6 @@
 # Interval decomposition of working sets
 
-For [working sets](the-working-set-of-a-process.md) of a process and all times $t$ and parameters $0 \le \alpha \le \tau$:
+Let $W(t,\tau)$ be the [working set](the-working-set-of-a-process.md) of a process: the pages referenced during $(t-\tau,t]$. Process times and widths are nonnegative reals, but $t-\tau$ can be negative. Write $\omega(t,\tau)$ for the number of distinct pages in this set, with value $\infty$ if it is infinite. For all $t$ and $0 \le \alpha \le \tau$:
 
 1. for $t \ge \tau$, $W(t, 2\tau) = W(t, \tau) \cup W(t - \tau, \tau)$, so $\omega(t, 2\tau) \le \omega(t, \tau) + \omega(t - \tau, \tau)$;
 2. $W(t + \alpha, \tau) = W(t + \alpha, \alpha) \cup W(t, \tau - \alpha)$;

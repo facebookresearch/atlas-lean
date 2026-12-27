@@ -11,12 +11,11 @@ public import MathlibExt.AlgebraicGeometry.ThetaQuotientSources
 public import Batteries.Util.ProofWanted
 
 /-!
-# The normalized multiplicative-group actions on the Θ and nodal sources
+# The normalized multiplicative-group action on the nodal source
 
-The classes `ContractingAction` and `OppositeWeightAction` in
-`ThetaQuotientSources` fix the actual coactions `X ↦ T ⊗ X` on the affine line
-and `s ↦ T ⊗ s`, `t ↦ T⁻¹ ⊗ t` on `Spec R[s,t]/(st - π)`. These requests
-construct the corresponding scheme actions over every base ring.
+The class `OppositeWeightAction` in `ThetaQuotientSources` fixes the coaction
+`s ↦ T ⊗ s`, `t ↦ T⁻¹ ⊗ t` on `Spec R[s,t]/(st - π)`. This request
+constructs the corresponding scheme action over every base ring.
 
 Reference: Alper–Halpern-Leistner–Heinloth, arXiv:1812.01128v5, §2.3 and §3.5.
 -/
@@ -26,9 +25,6 @@ Reference: Alper–Halpern-Leistner–Heinloth, arXiv:1812.01128v5, §2.3 and §
 namespace WantedExt.AlgebraicGeometry.ThetaQuotientSources
 
 open MathlibExt.AlgebraicGeometry.ThetaQuotientSources
-
-/-- The weight-one contracting action of `𝔾ₘ` on `𝔸¹`. -/
-def_wanted contractingAction (R : Type) [CommRing R] : ContractingAction R
 
 /-- The weight `(1, -1)` action of `𝔾ₘ` on the nodal surface `st = π`. -/
 def_wanted oppositeWeightAction (R : Type) [CommRing R] (π : R) : OppositeWeightAction R π

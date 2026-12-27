@@ -41,7 +41,7 @@
 - TOPP 71: [The proposed half-pi dilation bound in convex position](the-proposed-half-pi-dilation-bound-in-convex-position.md)
 - TOPP 74: [Piercing rectangle families by horizontal and vertical lines](piercing-rectangle-families-by-horizontal-and-vertical-lines.md)
 - [TOPP 75: The proper-crossing conflict graph of a complete geometric graph](proper-crossing-conflict-graph.md)
-- TOPP 75: [A crossing-family lower bound from convex point sets](convex-crossing-family-lower-bound.md)
+- [TOPP 75: A crossing-family lower bound from convex point sets](convex-crossing-family-lower-bound.md)
 - TOPP 75: [Plane-tree partitions from crossing families](plane-tree-partitions-from-crossing-families/README.md)
 - TOPP 75: [A sublinear saving in plane partitions of complete geometric graphs](sublinear-saving-for-plane-edge-partitions.md)
 - TOPP 75: [Plane partitions for dense point sets](plane-partitions-for-dense-point-sets/README.md)

@@ -1,1 +1,1 @@
-{"module": "Mathlib/RingTheory/Localization/Cardinality", "title": "Localization of commutative rings", "to": "RingTheory/ideals-and-constructions"}
+{"module": "Mathlib/RingTheory/Localization/Cardinality", "title": "Localization at non-zero-divisors preserves ring cardinality", "to": "RingTheory/ideals-and-constructions/localization-of-rings-and-modules"}

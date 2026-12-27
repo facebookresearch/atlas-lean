@@ -39,7 +39,8 @@ private noncomputable def coprimePart (v : ArithmeticFunction ℂ) (d : ℕ) :
   ⟨fun n ↦ if n.Coprime d then v n else 0, by simp⟩
 
 open scoped Classical in
-private noncomputable def divisorPart (v : ArithmeticFunction ℂ) (d : ℕ) :
+/-- The arithmetic function equal to $\mu(n)v(n)$ when $n \mid d$ and zero otherwise. -/
+@[expose] public noncomputable def divisorPart (v : ArithmeticFunction ℂ) (d : ℕ) :
     ArithmeticFunction ℂ :=
   ⟨fun n ↦ if n ∣ d then (μ n : ℂ) * v n else 0, by simp⟩
 
@@ -57,7 +58,9 @@ private theorem sum_moebius_coprime (n d : ℕ) (hn : n ≠ 0) :
   by_cases hg : n.gcd d = 1 <;> simp [Nat.Coprime, hg, ArithmeticFunction.one_apply_ne]
 
 open scoped Classical in
-private theorem mul_divisorPart_apply (f v : ArithmeticFunction ℂ) (n d : ℕ) :
+/-- Convolving $f$ with `divisorPart v d` at $n$ sums $\mu(m)v(m)f(n/m)$ over the
+positive divisors of $n$ that divide $d$, with the sum empty for $n = 0$. -/
+public theorem mul_divisorPart_apply (f v : ArithmeticFunction ℂ) (n d : ℕ) :
     (f * divisorPart v d) n =
       ∑ m ∈ n.divisors with m ∣ d, (μ m : ℂ) * v m * f (n / m) := by
   rw [ArithmeticFunction.mul_apply,
@@ -182,7 +185,10 @@ private theorem sum_product_factors {r j : ℕ} (hr : 0 < r) (hj : 0 < j)
       · exact fun _ _ ↦ rfl
 
 open scoped Classical in
-private theorem convolution_product {u v : ArithmeticFunction ℂ}
+/-- For completely multiplicative complex arithmetic functions $u,v$ and positive $r,j$,
+$(u * v)(rj)$ is the sum over $d \mid r$ of $u(d)v(r/d)$ times the convolution of $u * v$
+with `divisorPart v d` evaluated at $j$. -/
+public theorem convolution_product {u v : ArithmeticFunction ℂ}
     (hu : u.IsCompletelyMultiplicative) (hv : v.IsCompletelyMultiplicative)
     {r j : ℕ} (hr : 0 < r) (hj : 0 < j) :
     (u * v) (r * j) = ∑ d ∈ r.divisors,

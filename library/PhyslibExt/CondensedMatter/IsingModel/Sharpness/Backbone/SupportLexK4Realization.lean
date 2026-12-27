@@ -575,11 +575,8 @@ lemma shbK4Graph_mono {E F : Finset shbK4Edge} (hEF : E ⊆ F) :
   obtain ⟨k, hkE, hk⟩ := Finset.mem_image.mp hxy.1
   exact Finset.mem_image.mpr ⟨k, hEF hkE, hk⟩
 
-lemma shbK4H_subset_shbK4G : shbK4H ⊆ shbK4G := by
-  exact Finset.ssubset_iff_subset_ne.mp shbK4H_ssubset_shbK4G |>.1
-
 lemma shbK4DirectPath_mapLe :
-    shb_pathMapLe (shbK4Graph_mono shbK4H_subset_shbK4G)
+    shb_pathMapLe (shbK4Graph_mono (Finset.ssubset_iff_subset_ne.mp shbK4H_ssubset_shbK4G).1)
         (shbK4DirectPath shbK4H (by decide)) =
       shbK4DirectPath shbK4G (by decide) := by
   apply Subtype.ext

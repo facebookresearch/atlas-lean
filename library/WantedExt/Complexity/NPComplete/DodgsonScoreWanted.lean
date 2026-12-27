@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DodgsonScoreDefs
+public import CSLibExt.Complexity.NPComplete.DodgsonScoreSatDecPolyManyOneRedDodgsonScore
 
 @[expose] public section
 
@@ -65,14 +66,5 @@ NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership in
 checkable in polynomial time. -/
 public theorem_wanted dodgsonScore_mem_NP :
     dodgsonScoreDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to DODGSON SCORE.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Bartholdi, Tovey and Trick (1989); Hemaspaandra,
-Hemaspaandra and Rothe (1997), Section 3. -/
-public theorem_wanted satDec_polyManyOneRed_dodgsonScore :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec dodgsonScoreDec
 
 end MetaMathlibExt.Complexity.NPComplete.DodgsonScore

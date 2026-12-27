@@ -174,9 +174,9 @@ example (d : ℕ) (t : ℝ) :
       BddBelow (Set.range fun n =>
         (-Real.log (fkZ (boxGraph d n) (fsc_logistic t) 2) + C) / n) ∧
       Tendsto (fun n => ((boxGraph d n).edgeFinset.card : ℝ) / n) atTop (𝓝 κ) := by
-  rintro ⟨C, κ, hC, hκ, hglue, hbdd, he⟩
+  rintro ⟨C, κ, _hC, hκ, hglue, hbdd, he⟩
   apply no_box_interface_data d t
-  refine ⟨fun _ => C, κ, fis_subadditive_of_bounded hC hglue, hbdd, ?_, hκ, he⟩
+  refine ⟨fun _ => C, κ, fis_subadditive_of_bounded hglue, hbdd, ?_, hκ, he⟩
   simpa using (tendsto_const_nhds (x := C)).div_atTop tendsto_natCast_atTop_atTop
 
 private abbrev leftVertex : SimpleGraph (Fin 1) := ⊥

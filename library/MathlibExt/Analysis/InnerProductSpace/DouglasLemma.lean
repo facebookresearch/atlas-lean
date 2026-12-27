@@ -48,7 +48,7 @@ variable {𝕜 : Type*} [RCLike 𝕜] {E F : Type*} [NormedAddCommGroup E] [Norm
   [InnerProductSpace 𝕜 E] [InnerProductSpace 𝕜 F] [CompleteSpace E] [CompleteSpace F]
   (A B : E →L[𝕜] F)
 
-/-- Adjoints preserve operator norm. -/
+/-- Adjoints preserve operator norm, as a corollary of `LinearIsometryEquiv.norm_map`. -/
 theorem norm_adjoint (T : E →L[𝕜] F) : ‖T†‖ = ‖T‖ :=
   LinearIsometryEquiv.norm_map _ _
 
@@ -177,7 +177,7 @@ theorem majorization_of_factorization {C : E →L[𝕜] E} (hC : A = B ∘L C) (
   rw [hAdj]
   calc ‖(C† ∘L B†) y‖ = ‖(C†) ((B†) y)‖ := rfl
     _ ≤ ‖C†‖ * ‖(B†) y‖ := C†.le_opNorm _
-    _ = ‖C‖ * ‖(B†) y‖ := by rw [norm_adjoint]
+    _ = ‖C‖ * ‖(B†) y‖ := by rw [LinearIsometryEquiv.norm_map]
 
 /-- Douglas' lemma, factorization form with a norm bound: majorization with
 constant `c` yields a factor `C` with `A = B ∘L C` and `‖C‖ ≤ c`. -/
@@ -224,7 +224,7 @@ theorem exists_factorization_of_majorization {c : ℝ} (hc : 0 ≤ c)
       _ = B ∘L (D ∘L S.orthogonalProjectionOnto)† := by
         rw [ContinuousLinearMap.adjoint_adjoint]
   · calc ‖(D ∘L S.orthogonalProjectionOnto)†‖ = ‖D ∘L S.orthogonalProjectionOnto‖ :=
-        norm_adjoint _
+        LinearIsometryEquiv.norm_map _ _
       _ ≤ ‖D‖ * ‖S.orthogonalProjectionOnto‖ := ContinuousLinearMap.opNorm_comp_le _ _
       _ ≤ c * 1 :=
         mul_le_mul hDnorm S.orthogonalProjectionOnto_norm_le (norm_nonneg _) hc

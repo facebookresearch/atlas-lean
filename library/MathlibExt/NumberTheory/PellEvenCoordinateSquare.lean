@@ -32,15 +32,16 @@ private lemma splitSquare {a b k : ℕ} (hc : a.Coprime b) (h : a * b = k ^ 2) :
   exact ⟨r,s,hr,hs⟩
 
 /-- **An even radical coordinate characterizes squares of positive Pell units.**
-Let $p$ be a prime congruent to three modulo four. For positive integers $t,u$ satisfying
-$t^2-pu^2=1$, the coordinate $u$ is even if and only if there are positive integers $a,b$
+Let $p$ be a prime congruent to three modulo four. For natural numbers $t$ and $u > 0$ satisfying
+$t^2-pu^2=1$ (which forces $t > 0$), the coordinate $u$ is even if and only if there are
+positive integers $a,b$
 with $a^2-pb^2=1$, $t=a^2+pb^2$, and $u=2ab$. Thus the square root of $t+u\sqrt p$
 in this case is itself a positive integral Pell solution.
 
 Source: F. Lemmermeyer, [*Algebraic Number Theory*, first midterm solutions](http://www.fen.bilkent.edu.tr/~franz/ant06/am1a.pdf),
 problem 4, pp. 1–2. The converse is derived here from the coordinates of a square. -/
 public theorem pell_even_coordinate_square_iff {p t u : ℕ} (hp : p.Prime) (hm : p % 4 = 3)
-    (_ht : 0 < t) (hu : 0 < u) (he : t ^ 2 = 1 + p * u ^ 2) : Even u ↔
+    (hu : 0 < u) (he : t ^ 2 = 1 + p * u ^ 2) : Even u ↔
       ∃ a b : ℕ, 0<a ∧ 0<b ∧ a^2=1+p*b^2 ∧ t=a^2+p*b^2 ∧ u=2*a*b := by
   constructor
   · rintro ⟨k,hk⟩

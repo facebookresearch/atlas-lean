@@ -14,17 +14,23 @@ A single vertex is trivially absorbing and is excluded.
 ## Depends on
 
 - [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Uniform distribution on the finite set of neighbours](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md)
+- [Independence of the initial opinions](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Equality in distribution](../../../Probability/foundations/identically-distributed-random-variables/equality-in-distribution-on-possibly-different-m.md)
+- [Hitting time of the diagonal by the pair of walks](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time.md)
 
 ## Proof depends on
 
+- [Poisson construction of finite interacting particle systems](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/poisson-construction-of-finite-interacting-particle-systems.md)
+- [Exponential interarrival times of a Poisson process](../../../Probability/point-processes/poisson-processes/has-law-interarrival.md)
+- [Competing exponential clocks](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/competing-exponential-clocks.md) for the $d$ copy clocks of rate $1/d$ at a vertex of degree $d$.
 - [Finite voter-model duality with coalescing random walks](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/finite-voter-model-and-coalescing-random-walks.md)
-- [Structured coalescent for n lineages with a general migration matrix](structured-coalescent-for-n-lineages-with-a-gene.md)
+- [Independence of two distinct members of an independent family](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-indep-fun.md)
+- [Iterated expectation for an independent pair](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/integral-comp-eq-integral-integral-of-in.md) for the ancestral vertices and the initial opinions.
 
 ## Expansion
 
-1. The graphical construction of the voter model from Poisson clocks and its time reversal, which gives the duality.
-2. The identity-in-state formula from the duality, conditioning on whether the two walks have met by time $t$.
-3. A check: on the complete graph the meeting of the walks reduces to the Moran model and Kingman's coalescent after scaling.
+The conditional probability that $\eta_0(X_t^x)$ and $\eta_0(X_t^y)$ agree given the pair of ancestral vertices $(X_t^x,X_t^y)$, including the case when the vertices coincide.
 
 ## Sources
 

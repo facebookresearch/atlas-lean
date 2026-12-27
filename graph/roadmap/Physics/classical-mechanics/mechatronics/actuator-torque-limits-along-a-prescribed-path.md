@@ -2,7 +2,7 @@
 
 At a given position and speed on a joint path, each actuator restricts path acceleration. The allowable accelerations satisfy every actuator constraint.
 
-Fix a finite number n ∈ ℕ of joints, a path q : ℝ → ℝⁿ, a position s ∈ ℝ, and a speed v ≥ 0. Assume q is differentiable at s and q′ is differentiable at s. Let M : ℝⁿ → ℝⁿˣⁿ and h : ℝⁿ × ℝⁿ → ℝⁿ be arbitrary maps in the dynamics τ = M(q)q̈ + h(q, q̇), and assume τᵢᵐⁱⁿ ≤ τᵢᵐᵃˣ for every actuator i.
+Fix a finite number n ∈ ℕ of joints, a path q : ℝ → ℝⁿ, a position s ∈ ℝ, and a speed v. Let M : ℝⁿ → ℝⁿˣⁿ and h : ℝⁿ × ℝⁿ → ℝⁿ be arbitrary maps in the dynamics τ = M(q)q̈ + h(q, q̇), and let τᵢᵐⁱⁿ, τᵢᵐᵃˣ be torque bounds for every actuator i. The physical setting has q twice differentiable at s, v ≥ 0 and τᵢᵐⁱⁿ ≤ τᵢᵐᵃˣ; the statement below is algebraic and holds without these (in Lean the derivatives are 0 where q is not differentiable, and reversed bounds give empty actuator sets).
 
 Write q_s = q′(s) and q_ss = q″(s). For acceleration u ∈ ℝ, use q̇ = q_s v and q̈ = q_s u + q_ss v². Define A = M(q(s))q_s and B = M(q(s))(q_ss v²) + h(q(s), q_s v). Then the induced torque is τ(u) = Au + B.
 

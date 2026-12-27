@@ -64,11 +64,6 @@ theorem jes_closing_edge_boundedRegionCount [Finite V] [DecidableEq V] (G : Simp
   unfold jes_boundedRegionCount faceCount at *
   omega
 
-theorem jes_closing_edge_one_boundedRegion [Finite V] [DecidableEq V] {G : SimpleGraph V}
-    (hG : G.IsAcyclic) {a b : V} (hne : a ≠ b) (hadj : ¬ G.Adj a b) (hr : G.Reachable a b) :
-    jes_boundedRegionCount (G ⊔ edge a b) = 1 := by
-  rw [jes_closing_edge_boundedRegionCount G hne hadj hr, jes_tree_boundedRegionCount_zero hG]
-
 theorem jes_closing_edge_faceCount_two [Finite V] {G : SimpleGraph V}
     (hG : G.IsAcyclic) {a b : V} (hne : a ≠ b) (hadj : ¬ G.Adj a b) (hr : G.Reachable a b) :
     faceCount (G ⊔ edge a b) = 2 := by

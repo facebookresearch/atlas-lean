@@ -75,7 +75,7 @@ fix $r>1$. Its integral is finite exactly when its integral over $\{f\le r\}$ is
 and $\sum_{k\ge1}r^k\mu\{f>r^k\}$ is finite. No finiteness assumption on the measure is needed.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.15, p. 157. -/
+Exercise 15.15, p. 157 (not read; unverified). -/
 theorem lintegral_lt_top_iff_geometric_tails {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {f : X → ℝ≥0} (hf : AEMeasurable f μ) {r : ℝ≥0} (hr : 1 < r) :
     (∫⁻ x, (f x : ℝ≥0∞) ∂μ) < ∞ ↔ (∫⁻ x in {x | f x ≤ r}, (f x : ℝ≥0∞) ∂μ) < ∞ ∧
@@ -115,7 +115,7 @@ values in a normed abelian group. Then $f\in L^p$ exactly when the sum over $k=1
 $2^{kp}\mu\{x:\|f(x)\|>2^k\}$ is finite. In particular the first tested threshold is two.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.15, p. 157. -/
+Exercise 15.15, p. 157 (not read; unverified). -/
 theorem memLp_iff_dyadic_strict_tail_sum_lt_top {X E : Type*} [MeasurableSpace X]
     [NormedAddCommGroup E] {μ : Measure X} [IsFiniteMeasure μ] {f : X → E}
     (hf : AEStronglyMeasurable f μ) {p : ℝ} (hp : 0 < p) :

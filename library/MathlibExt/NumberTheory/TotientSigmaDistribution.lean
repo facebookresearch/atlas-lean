@@ -13,6 +13,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+public import Mathlib.NumberTheory.LSeries.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SumIntegralComparisons
@@ -30,13 +32,6 @@ For a positive nondecreasing function `f` growing more slowly than the fourth it
 `card_totient_sigma_ge_div_isBigO` bounds the count of positive integers up to `x` satisfying
 `φ(σ(n)) ≥ n / f(n)` and shows that this count is `o(x)`.
 For a fixed `c > 0`, `card_totient_sigma_ge_mul_le` gives the explicit upper bound in Theorem 1.
-
-For each small prime `p ≡ 3 mod 4`, a character estimate gives a lower bound for the sum of
-reciprocals of primes `r ≡ -1 mod p`. When such an `r` divides `n` exactly once,
-`p` divides `σ(n)`. The Pollack–Pomerance sieve bounds the count of integers avoiding these
-primes `r`, and summing over square divisors bounds the other exceptions. Outside the exceptional
-set, the small prime divisors bound `φ(σ(n)) / σ(n)` from above. Summing `σ(n) / n` then gives
-the counting bound.
 
 ## References
 
@@ -98,7 +93,8 @@ private lemma char_integral {q : ℕ} [NeZero q] [Fact (1 < q)] (χ : DirichletC
   push_cast
   ring
 
-private lemma norm_char_series_le {q : ℕ} [NeZero q] [Fact (1 < q)] (χ : DirichletCharacter ℂ q)
+/-- The level bounds the norm of a nonprincipal character series on the real ray above one. -/
+public lemma norm_char_series_le {q : ℕ} [NeZero q] [Fact (1 < q)] (χ : DirichletCharacter ℂ q)
     (hχ : χ ≠ 1) {s : ℝ} (hs : 1 < s) :
     ‖LSeries (fun n : ℕ => χ n) (s : ℂ)‖ ≤ q := by
   rw [char_integral χ hχ hs]
@@ -116,7 +112,8 @@ private lemma norm_char_series_le {q : ℕ} [NeZero q] [Fact (1 < q)] (χ : Diri
   field_simp [show s ≠ 0 by linarith]
   ring
 
-private lemma norm_char_series_sub_le {q : ℕ} [NeZero q] [Fact (1 < q)]
+/-- A Lipschitz estimate on the real ray, uniform in the nonprincipal character. -/
+public lemma norm_char_series_sub_le {q : ℕ} [NeZero q] [Fact (1 < q)]
     (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) {s u : ℝ} (hs : 1 < s) (hsu : s ≤ u) :
     ‖LSeries (fun n : ℕ => χ n) (s : ℂ) - LSeries (fun n : ℕ => χ n) (u : ℂ)‖ ≤
       2 * q * (u - s) := by
@@ -190,7 +187,8 @@ private lemma norm_char_series_sub_le {q : ℕ} [NeZero q] [Fact (1 < q)]
       exact inv_le_one_of_one_le₀ hu.le
     _ = _ := by ring
 
-private lemma zeta_sum_bounds {s : ℝ} (hs : 1 < s) :
+/-- Integral-test bounds on the real zeta series. -/
+public lemma zeta_sum_bounds {s : ℝ} (hs : 1 < s) :
     (s - 1)⁻¹ ≤ ∑' n : ℕ, (n : ℝ) ^ (-s) ∧
       ∑' n : ℕ, (n : ℝ) ^ (-s) ≤ 1 + (s - 1)⁻¹ := by
   have hsneg : -s < -1 := by linarith
@@ -222,7 +220,8 @@ private lemma zeta_sum_bounds {s : ℝ} (hs : 1 < s) :
     simpa only [sum_range_zero, Nat.cast_zero, hz, Nat.cast_one, Real.one_rpow, zero_add]
       using add_le_add (show (1 : ℝ) ≤ 1 from le_rfl) hup'
 
-private lemma norm_series_le_zeta_sum {q : ℕ} (χ : DirichletCharacter ℂ q)
+/-- The real zeta series majorizes the norm of any character series. -/
+public lemma norm_series_le_zeta_sum {q : ℕ} (χ : DirichletCharacter ℂ q)
     {s : ℝ} (hs : 1 < s) :
     ‖LSeries (fun n : ℕ => χ n) (s : ℂ)‖ ≤ ∑' n : ℕ, (n : ℝ) ^ (-s) := by
   have hb (n : ℕ) : ‖LSeries.term (fun n : ℕ => χ n) (s : ℂ) n‖ ≤ (n : ℝ) ^ (-s) := by
@@ -236,7 +235,7 @@ private lemma norm_series_le_zeta_sum {q : ℕ} (χ : DirichletCharacter ℂ q)
   exact norm_tsum_le_tsum_norm hterm |>.trans (hterm.tsum_le_tsum hb hS)
 
 /-- The bound from the Euler product transfers to all real exponents just above one. -/
-private lemma norm_even_series_lower {q : ℕ} [NeZero q] [Fact (1 < q)]
+public lemma norm_even_series_lower {q : ℕ} [NeZero q] [Fact (1 < q)]
     (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (hχ2 : χ ^ 2 ≠ 1)
     {s : ℝ} (hs : 1 < s) :
     ((16 : ℝ) * q)⁻¹ ^ 8 ≤ ‖LSeries (fun n : ℕ => χ n) (s : ℂ)‖ := by
@@ -298,7 +297,8 @@ private lemma norm_even_series_lower {q : ℕ} [NeZero q] [Fact (1 < q)]
   have h₃ := mul_le_mul h₁ h₂ (by positivity) (by positivity)
   exact hr.not_ge (hprod.trans (mul_le_mul h₃ hquad (norm_nonneg _) (by positivity)))
 
-private lemma prime_char_sum_approx {q : ℕ} (χ : DirichletCharacter ℂ q)
+/-- The prime terms of a character approximate the logarithm of its series norm. -/
+public lemma prime_char_sum_approx {q : ℕ} (χ : DirichletCharacter ℂ q)
     {s : ℝ} (hs : 1 < s) :
     |(∑' p : Nat.Primes, (χ p.val).re * (p.val : ℝ) ^ (-s)) -
       Real.log ‖LSeries (fun n : ℕ => χ n) (s : ℂ)‖| ≤
@@ -359,7 +359,8 @@ private lemma prime_char_sum_approx {q : ℕ} (χ : DirichletCharacter ℂ q)
     ← Real.norm_eq_abs]
   exact (norm_tsum_le_tsum_norm hsumm).trans (hsumm.tsum_le_tsum hpoint hsum)
 
-private lemma norm_one_series_lower {q r : ℕ} [NeZero q] (hfac : q.primeFactors = {r})
+/-- At prime-power level the principal character retains at least half the zeta pole. -/
+public lemma norm_one_series_lower {q r : ℕ} [NeZero q] (hfac : q.primeFactors = {r})
     (hr : r.Prime) {s : ℝ} (hs : 1 < s) :
     (s - 1)⁻¹ / 2 ≤ ‖LSeries (fun n : ℕ => (1 : DirichletCharacter ℂ q) n) (s : ℂ)‖ := by
   have hs' : 1 < (s : ℂ).re := by simpa
@@ -425,7 +426,7 @@ private lemma even_not_quadratic_four (χ : DirichletCharacter ℂ 4)
   apply hne
   apply MulChar.ext'
   intro j
-  let : Fact (1 < 4) := ⟨by decide⟩
+  let four_gt_one : Fact (1 < 4) := ⟨by decide⟩
   have hcases : ∀ a : ZMod 4, a = 0 ∨ a = 1 ∨ a = 2 ∨ a = -1 := by decide
   have hj := hcases j
   have htwo : ¬ IsUnit (2 : ZMod 4) := by
@@ -436,7 +437,8 @@ private lemma even_not_quadratic_four (χ : DirichletCharacter ℂ 4)
   · rw [MulChar.map_nonunit _ htwo, MulChar.map_nonunit _ htwo]
   · exact he.trans (MulChar.one_apply (by simp)).symm
 
-private noncomputable def eulerError : ℝ := ∑' p : Nat.Primes, (p.val : ℝ) ^ (-2 : ℝ)
+/-- The sum of reciprocal prime squares bounding the error in the logarithmic Euler product. -/
+@[expose] public noncomputable def eulerError : ℝ := ∑' p : Nat.Primes, (p.val : ℝ) ^ (-2 : ℝ)
 
 /-- Odd characters enter with a negative sign at the residue −1, so only the even
 nonprincipal characters require a lower bound for their series norms. -/
@@ -658,9 +660,9 @@ private lemma sieve_reciprocals_lower {p : ℕ} {x y : ℝ}
     (hylarge : 2 * (137 + eulerError) ≤ y) (hp : p ∈ smallPrimes y) :
     y ^ 2 ≤ ∑ r ∈ sievePrimes p x y, (r : ℝ)⁻¹ := by
   obtain ⟨hpy, hp, hp4⟩ := mem_smallPrimes hp
-  let : Fact p.Prime := ⟨hp⟩
-  let : NeZero p := ⟨hp.ne_zero⟩
-  let : Fact (1 < p) := ⟨hp.one_lt⟩
+  let prime_p : Fact p.Prime := ⟨hp⟩
+  let nonzero_p : NeZero p := ⟨hp.ne_zero⟩
+  let p_gt_one : Fact (1 < p) := ⟨hp.one_lt⟩
   have H := progression_reciprocal_sum_lower hp.primeFactors hp
     (even_not_quadratic_prime hp4) hx
   let A := (⌊x⌋₊.primesLE).filter fun r : ℕ => (r : ZMod p) = -1
@@ -873,7 +875,7 @@ private noncomputable def productConstant : ℝ :=
 private lemma prime_product_le {x y : ℝ} (hy : Real.exp 4 ≤ y)
     (hlog : Real.log (Real.log (Real.log x)) = 4 * Real.log y) :
     (∏ p ∈ smallPrimes y, (1 - (p : ℝ)⁻¹)) ≤ productConstant / logThreePow x := by
-  let : Fact (1 < 4) := ⟨by decide⟩
+  let four_gt_one : Fact (1 < 4) := ⟨by decide⟩
   let u := Real.log y
   have hu : 1 ≤ u := by
     have h := Real.log_le_log (Real.exp_pos (4 : ℝ)) hy

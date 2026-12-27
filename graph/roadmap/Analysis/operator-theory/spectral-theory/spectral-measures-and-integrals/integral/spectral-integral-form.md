@@ -1,7 +1,10 @@
 # Bounded sesquilinear form of a spectral integral
 
-Let `X` be a measurable space and
-`H` a complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly
-countably additive PVM. Write `μ_(g,h)(s)=⟨h,E(s)g⟩` for its scalar coefficient measures.
-for bounded measurable `f : X → ℂ`, `spectralIntegralForm E f (h,g)=∫ f dμ_(g,h)`. This is
-conjugate-linear in `h`, linear in `g`, and has bound `|F(h,g)|≤‖f‖∞‖h‖‖g‖`.
+Let `E` be a strongly countably
+additive projection-valued measure on a measurable space `X` acting on a complete complex
+Hilbert space `H`. For bounded measurable `f : X → ℂ`, the form `spectralIntegralForm E f`
+is conjugate-linear in its first argument `h` and complex-linear in its second argument `g`.
+By `scalarMeasure_apply`, the measure `μ_(g,h) = scalarMeasure E g h` satisfies
+`μ_(g,h)(s) = ⟨h, E s g⟩` for every `s : Set X`.
+By `spectralIntegralForm_apply`, the form evaluated at `h, g` is the integral of `f`
+against `μ_(g,h)`, with the arguments in reverse order.

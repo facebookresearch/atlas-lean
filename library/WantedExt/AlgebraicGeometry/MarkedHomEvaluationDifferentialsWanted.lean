@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.AlgebraicGeometry.MarkedHomEvaluationDifferentials
+public import MathlibExt.AlgebraicGeometry.MarkedEvaluationTangentChainRule
 public import Batteries.Util.ProofWanted
 
 /-!
@@ -35,15 +35,6 @@ open MathlibExt.AlgebraicGeometry.MarkedHomEvaluation
 open MathlibExt.AlgebraicGeometry.MapModuliCharts
 open MathlibExt.AlgebraicGeometry.FourierMukai
 open MathlibExt.AlgebraicGeometry.MapFamilyDeformationComplexes
-
-/-- The actual marked universal-map restriction satisfies the Kähler chain rule. -/
-theorem_wanted markedEvaluationTangentChainRule
-    {k : Type} [Field k]
-    [HasDerivedPullbacks.{0}] [HasDerivedPushforwards.{0}] [HasDerivedTensors.{0}]
-    (C V : Over (Spec (.of k))) (n : ℕ) (P : Markings C n)
-    (M : FixedModel C.hom V.hom) (a : M.stack.EtaleAtlas)
-    (B : DifferentialData C V P M a) (i : Fin n) :
-    B.universalEvaluationTangent i = B.evaluationTangent i
 
 /-- The Kodaira–Spencer map of a family of maps, evaluated at a marked point, is the derivative of
 the evaluation map: let $k$ be a field, $C$ a smooth proper $k$-scheme with $n$ disjoint rational

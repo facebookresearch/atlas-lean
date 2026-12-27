@@ -15,6 +15,7 @@ computable Poisson generic real? (2) Are all Martin-Löf random reals Poisson ge
 
 module
 
+public import MathlibExt.NumberTheory.PoissonGenericRandomOWR7155442Problem007Defs
 public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.RE
 public import Mathlib.Probability.Distributions.Bernoulli
@@ -42,23 +43,6 @@ neither is formalized.
 
 open MeasureTheory Filter Topology
 
-/-- The number of occurrences of the word `w` of length `n` in the binary sequence `x` starting at
-one of the first `N` positions: the `i < N` with `x (i + j) = w j` for every `j < n` (occurrences
-inside `x 0, …, x (N + n - 2)`, as in Álvarez-Becher-Mereb, Definition 1). -/
-def occurrences (x : ℕ → Bool) (N n : ℕ) (w : Fin n → Bool) : ℕ :=
-  ((Finset.range N).filter fun i => ∀ j : Fin n, x (i + j) = w j).card
-
-/-- Rudnick's Poisson genericity (Oberwolfach Report 21/2021, p. 1178; Álvarez-Becher-Mereb,
-Definition 1, base `2`): for every real `λ > 0` and every `k ≥ 0`, the proportion of the `2^n`
-binary words of length `n` that occur exactly `k` times at the first `⌊λ 2^n⌋` starting positions of
-`x` tends to `e^{-λ} λ^k / k!` as `n → ∞`. -/
-def IsPoissonGeneric (x : ℕ → Bool) : Prop :=
-  ∀ lam : ℝ, 0 < lam → ∀ k : ℕ,
-    Tendsto (fun n : ℕ =>
-        ((Finset.univ.filter fun w : Fin n → Bool =>
-            occurrences x ⌊lam * 2 ^ n⌋₊ n w = k).card : ℝ) / 2 ^ n)
-      atTop (𝓝 (Real.exp (-lam) * lam ^ k / k.factorial))
-
 /-- The string `σ` is a prefix of the sequence `x`. -/
 def IsPrefix (σ : List Bool) (x : ℕ → Bool) : Prop :=
   ∀ (i : ℕ) (h : i < σ.length), σ[i] = x i
@@ -79,27 +63,10 @@ def IsMartinLofTest (U : ℕ → Set (List Bool)) : Prop :=
 def IsMartinLofRandom (x : ℕ → Bool) : Prop :=
   ∀ U : ℕ → Set (List Bool), IsMartinLofTest U → ∃ m, ∀ σ ∈ U m, ¬ IsPrefix σ x
 
-/-- Becher's question (1) (Oberwolfach Report 21/2021, p. 1179): there is a computable Poisson
-generic binary sequence. -/
-def computablePoissonGenericExists : Prop :=
-  ∃ x : ℕ → Bool, Computable x ∧ IsPoissonGeneric x
-
 /-- Becher's question (2) (Oberwolfach Report 21/2021, p. 1179): every Martin-Löf random binary
 sequence is Poisson generic. -/
 def martinLofRandomIsPoissonGeneric : Prop :=
   ∀ x : ℕ → Bool, IsMartinLofRandom x → IsPoissonGeneric x
-
-/--
-Resolved true: Álvarez, Becher and Mereb (Theorem 2) construct computable Poisson generic sequences
-(countably many) over every finite alphabet, in particular binary ones. Source: V. Becher, open
-problems session, in Computability Theory, Oberwolfach Reports 18 (2021), no. 21, pp. 1178-1179,
-questions (1) and (2), DOI 10.4171/OWR/2021/21; resolution: N. Álvarez, V. Becher and M. Mereb,
-Poisson generic sequences, Int. Math. Res. Not. IMRN 2023, no. 24, 20970-20987, DOI
-10.1093/imrn/rnac234, arXiv:2202.01632, Theorem 2: there are countably many computable Poisson
-generic elements of Ω^ℕ; Theorem 3: all Martin-Löf random elements of Ω^ℕ are Poisson generic (Ω an
-alphabet of b ≥ 2 symbols, Poisson genericity as in Definition 1), https://arxiv.org/abs/2202.01632.
--/
-public theorem_wanted computablePoissonGenericExists_holds : computablePoissonGenericExists
 
 /--
 Resolved true: Álvarez, Becher and Mereb (Theorem 3) prove that every Martin-Löf random sequence

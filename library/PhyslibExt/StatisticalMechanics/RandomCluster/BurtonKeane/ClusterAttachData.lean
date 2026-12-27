@@ -145,12 +145,6 @@ lemma tex_boxMengerAttachment_of_boxAttachData {n : ℕ}
   intro ω hω x₁ x₂ x₃ hb1 hb2 hb3 hi1 hi2 hi3 hcd12 hcd13 hcd23
   exact h ω hω x₁ x₂ x₃ hb1 hb2 hb3 hi1 hi2 hi3 hcd12 hcd13 hcd23
 
-lemma tex_threeClustersReachOrigin_of_box {n : ℕ}
-    (h : tex_BoxAttachData d n) :
-    ∀ ω ∈ threeMeetBox d n, ∃ W : Finset (Sym2 (Site d)),
-      mco_ThreeClustersReachOrigin (forceOpenFinset W ω) :=
-  bmm_threeClustersReachOrigin_of_attachment (tex_boxMengerAttachment_of_boxAttachData h)
-
 lemma tex_disjointRouting_of_box {n : ℕ}
     (h : tex_BoxAttachData d n) : hrHD_DisjointRouting d n :=
   bmm_disjointRouting_of_attachment (tex_boxMengerAttachment_of_boxAttachData h)

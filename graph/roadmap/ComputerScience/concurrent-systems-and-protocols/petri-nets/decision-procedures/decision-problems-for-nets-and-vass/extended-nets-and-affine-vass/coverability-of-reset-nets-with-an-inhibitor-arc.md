@@ -13,11 +13,15 @@ Coverability is decidable for Petri nets with reset arcs, but adding a single in
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter reachability with zero counters reduces to reset-net coverability with one inhibitor arc](zero-counter-to-reset-coverability.md)
 
 ## Expansion
 
-The proof, attributed to Laurent Van Begin, reduces from the problem whether a two-counter machine reaches a given control location $l_f$ with both counters zero. The net has a place for each control location, places $c_1, c_2$ for the counters, a place $\mathit{cnt}$ incremented and decremented together with the counters, and a place $\mathit{tocov}$. A zero test on $c_j$ has an ordinary transition for the else-branch and, for the then-branch, a transition that resets $c_j$; a reset that removes tokens is a wrong guess, after which $\mathit{cnt}$ holds strictly more tokens than $c_1$ and $c_2$ together. The only inhibitor arc lets the transition from $l_f$ to $\mathit{tocov}$ fire only when $\mathit{cnt}$ is empty, so the marking $[\mathit{tocov}]$ is coverable iff $(l_f, 0, 0)$ is reachable. Without the inhibitor arc coverability is decidable for reset nets, by the well-structured transition system argument of Dufourd, Finkel and Schnoebelen, while their reachability and boundedness are undecidable. A good expansion links a page for the undecidability of whether a two-counter machine reaches a given control location with both counters zero, which follows from the zero-counter halting problem on the linked page by emptying the counters before halting.
+The [reduction](zero-counter-to-reset-coverability.md), credited to Laurent Van Begin, uses a place for each control location, places for the two counters, a bookkeeping place, and a coverability place. The [token-count invariant](reset-simulation-counter-invariant.md) gives the transition construction and shows that any zero-branch reset that removes tokens leaves a permanent excess in the bookkeeping place. The only inhibitor arc tests that place on the transition from the designated location to the coverability place. Thus the coverability place can receive a token exactly when a faithful simulation reaches the designated location with both counters zero.
+
+The undecidability of reaching a designated two-counter control location with both counters zero still needs a separate statement and proof: reduce from the linked zero-counter halting problem by emptying both counters before entering a fresh final location. The comparison with reset nets without an inhibitor arc also still needs the well-structured transition-system argument for decidable coverability and the separate undecidability results for reachability and boundedness.
 
 ## Sources
 

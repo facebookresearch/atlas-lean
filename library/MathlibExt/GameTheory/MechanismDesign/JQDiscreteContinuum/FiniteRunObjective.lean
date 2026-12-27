@@ -121,7 +121,7 @@ private theorem absent_new_is_zero {S : SubState} {vv d : ℕ → ℝ} {δ ub : 
           p / (1 + OddsCurve.odds (S.rr i) p) < vv i / (1 + vv i / S.lam i) :=
         fun p hpx => h.rev p ⟨hpx.1, hpx.2.trans_le hub⟩
       have hshare := share_lt_pot h.concave h.cont h.zero h.one_lt hlt h.lam_pos
-        hF h.lin hrev hp (hsel hp)
+        hF h.lin hrev (hsel hp)
       rw [innerCurveEq_of_lt hp hshare] at hnot
       exact (hnot (state_pot_pos hs)).elim
     · by_cases hfull : buyerPot (S.rr i) (vv i) ≤ d i

@@ -504,11 +504,6 @@ lemma subgraphF_le_of_subset {Gd : SimpleGraph V} [DecidableRel Gd.Adj]
   rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at this
   exact this
 
-omit [Fintype V] in
-lemma edges_mapLe_toFinset {G H : SimpleGraph V} (h : G ≤ H) {a b : V} (p : G.Walk a b) :
-    (p.mapLe h).edges.toFinset = p.edges.toFinset := by
-  rw [SimpleGraph.Walk.edges_mapLe_eq_edges]
-
 /-- Every even subgraph decomposes into closed walks. -/
 lemma evenSubgraphWalkDecomp_general (Gd : SimpleGraph V) [DecidableRel Gd.Adj] :
     EvenSubgraphWalkDecomp Gd := by
@@ -520,7 +515,7 @@ lemma evenSubgraphWalkDecomp_general (Gd : SimpleGraph V) [DecidableRel Gd.Adj] 
   obtain ⟨ι, hιdec, s, w, W, hcov, hdisj⟩ := evenSubgraph_decomp F hF_no_diag hFev
   have hle : subgraphF F ≤ Gd := subgraphF_le_of_subset hFsub
   refine ⟨ι, hιdec, s, w, fun i => (W i).mapLe hle, ?_⟩
-  simp only [edges_mapLe_toFinset hle]
+  simp only [SimpleGraph.Walk.edges_mapLe_eq_edges]
   exact ⟨hcov, hdisj⟩
 
 end ComponentIndex

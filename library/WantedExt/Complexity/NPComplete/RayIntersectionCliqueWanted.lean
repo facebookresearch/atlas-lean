@@ -24,6 +24,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import CSLibExt.Complexity.NPComplete.RayIntersectionCliqueDefs
 
 @[expose] public section
 
@@ -73,9 +74,6 @@ abbrev Ray := ((ℕ × ℕ) × (ℕ × ℕ)) × ((ℕ × ℕ) × (ℕ × ℕ))
 
 /-- An instance: the rays and the bound `K`. -/
 abbrev RayIntersectionCliqueInstance := List Ray × ℕ
-
-/-- The integer `p - q` encoded by the pair `(p, q)`. -/
-def toInt (z : ℕ × ℕ) : ℤ := (z.1 : ℤ) - z.2
 
 /-- The point set of the open ray with origin `(x, y)` and direction `(d, e)`:
 `{(x + t d, y + t e) : t > 0}`. For a nonzero direction the origin is excluded; for the direction

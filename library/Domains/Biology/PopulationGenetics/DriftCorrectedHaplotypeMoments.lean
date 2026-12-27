@@ -192,8 +192,7 @@ private lemma transition_mean (N : ℕ) (hN : 0 < N) (r : ℝ) (z : Frequencies)
   rw [transition_integral N r z hz₀ hz₁ hr₀ hr₁]
   have hden : (2 * (N : ℝ)) ≠ 0 := by positivity
   simp_rw [← mul_div_assoc, mul_comm (multinomialReal _ _ _) ( _ : ℝ)]
-  rw [← Finset.sum_div, sum_mul_multinomialReal (sum_recombine hz₁ r)
-    (recombine_nonneg hz₀ hr₀ hr₁)]
+  rw [← Finset.sum_div, sum_mul_multinomialReal (sum_recombine hz₁ r)]
   push_cast
   rw [mul_div_cancel_left₀ _ hden, recombine_eq_sub hz₁ r i]
   unfold epsilon
@@ -210,8 +209,7 @@ private lemma transition_mixed (N : ℕ) (hN : 0 < N) (r : ℝ) (z : Frequencies
     mul_comm (multinomialReal _ _ _) ((_ : ℝ) * _)]
   rw [← Finset.sum_div]
   simp_rw [← mul_assoc]
-  rw [sum_mul_mul_multinomialReal_of_ne (sum_recombine hz₁ r)
-    (recombine_nonneg hz₀ hr₀ hr₁) hij]
+  rw [sum_mul_mul_multinomialReal_of_ne (sum_recombine hz₁ r) hij]
   push_cast
   field_simp
 

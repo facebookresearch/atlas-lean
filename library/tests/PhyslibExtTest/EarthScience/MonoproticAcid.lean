@@ -37,10 +37,10 @@ No new definitions or results are introduced here.
 -/
 
 /-- Public shape of the uniqueness theorem. -/
-example {K C h : ℝ} (hK : 0 < K) (hC : 0 < C)
+example {K C h : ℝ} (hK : 0 < K)
     (hh : 0 < h) (heq : h ^ 2 + K * h - K * C = 0) :
     h = (-K + Real.sqrt (K ^ 2 + 4 * K * C)) / 2 :=
-  EarthScience.monoprotic_acid_h_unique hK hC hh heq
+  EarthScience.monoprotic_acid_h_unique hK hh heq
 
 /-- Positive root at `K = 1`, `C = 1`. -/
 example : 0 < (-1 + Real.sqrt (1 ^ 2 + 4 * 1 * 1)) / 2 ∧

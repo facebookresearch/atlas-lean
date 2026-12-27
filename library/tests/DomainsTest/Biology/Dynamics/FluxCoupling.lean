@@ -23,7 +23,8 @@ irreversible, exercise the kernel test for full coupling: a coupled pair in
 both directions of the equivalence, and an uncoupled pair in both directions.
 The network `!![1, -1]` with only reaction `0` irreversible exercises the
 coupled case with a mix of reversible and irreversible reactions, in both
-directions.
+directions. The last examples exercise directional coupling, partial coupling
+and an uncoupling witness on the networks `!![1, -1]` and `!![1, -1, 0]`.
 
 Sources: A. Larhlimi, L. David, J. Selbig and A. Bockmayr, "F2C2: a fast tool
 for the computation of flux coupling in genome-scale metabolic networks", BMC
@@ -197,5 +198,23 @@ example : ¬FullyCoupled netB irrB 0 2 :=
 example : ¬∃ lam : ℝ, lam ≠ 0 ∧
     ∀ v ∈ LinearMap.ker netB.mulVecLin, v 0 = lam * v 2 :=
   mt (fullyCoupled_iff_kernel 1 3 netB irrB 0 2 noBlockedB).mpr notCoupledB
+
+-- In `netA` every steady state has `v 0 = v 1`, so reaction `0` is directionally and partially
+-- coupled to reaction `1`.
+example : DirectionalCoupling netA irrA 0 1 := by
+  intro v hv h0
+  have hS := congrFun hv.1 0
+  simp [netA, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at hS
+  linarith
+
+example : PartialCoupling netA irrA 0 1 := by
+  intro v hv
+  have hS := congrFun hv.1 0
+  simp [netA, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at hS
+  constructor <;> intro h <;> linarith
+
+-- In `netB` the steady state `w2` vanishes at reaction `0` and not at reaction `2`.
+example : UncouplingWitness netB irrB 0 2 :=
+  ⟨w2, mem_w2, by norm_num [w2], by norm_num [w2]⟩
 
 end DomainsTest.Biology.FluxCoupling

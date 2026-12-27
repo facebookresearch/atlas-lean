@@ -51,4 +51,45 @@ def splittingSet (α : Type*) : SplittingSetSpec α where
       (∀ a ∈ r.pos, a ∈ U) ∧ (∀ a ∈ r.neg, a ∈ U)
   isSplittingSet_iff _ _ := Iff.rfl
 
+variable {α : Type*}
+
+open scoped Classical in
+/-- **Residual top program.** For a splitting set `U` of a finite ground normal program `P`
+and a bottom interpretation `X ⊆ U`, keep exactly the rules with head outside `U` whose
+positive body atoms in `U` belong to `X` and whose negated body atoms in `U` do not. Erase
+both kinds of body atoms in `U` from each retained rule, leaving its head unchanged.
+The construction itself works for arbitrary sets `U` and `X`.
+
+Source: [V. Lifschitz, *Foundations of logic programming*
+(§3.4) (not read; unverified)][lifschitz1996foundations];
+[V. Lifschitz and H. Turner, *Splitting a logic program*
+(§3) (not read; unverified)][lifschitz1994splitting]. -/
+noncomputable def residualTop (P : NormalProgram α) (U X : Set α) : NormalProgram α :=
+  (P.filter fun r => r.head ∉ U ∧ (∀ a ∈ r.pos, a ∈ U → a ∈ X) ∧
+    (∀ a ∈ r.neg, a ∈ U → a ∉ X)).image fun r =>
+      { r with pos := r.pos.filter (· ∉ U), neg := r.neg.filter (· ∉ U) }
+
+variable {P : NormalProgram α} {U X : Set α}
+
+open scoped Classical in
+/-- A residual rule comes from exactly the following construction: take a rule of `P` with
+head outside `U` whose body tests in `U` pass at `X`, and remove the atoms in `U` from
+both bodies. Several rules may yield the same residual rule. -/
+theorem mem_residualTop {s : GroundRule α} :
+    s ∈ P.residualTop U X ↔ ∃ r ∈ P, r.head ∉ U ∧
+      (∀ a ∈ r.pos, a ∈ U → a ∈ X) ∧ (∀ a ∈ r.neg, a ∈ U → a ∉ X) ∧
+      { r with pos := r.pos.filter (· ∉ U), neg := r.neg.filter (· ∉ U) } = s := by
+  simp only [residualTop, Finset.mem_image, Finset.mem_filter, and_assoc]
+
+/-- For a splitting set `U` of `P` and a bottom interpretation `X ⊆ U`, no rule of the
+residual top has its head or any positive or negated body atom in `U`. This follows directly
+from `mem_residualTop` for arbitrary `U` and `X`: the splitting and subset hypotheses specify
+the intended setting but are not needed for this syntactic property. -/
+theorem residualTop_avoids (_hU : (splittingSet α).isSplittingSet P U) (_hX : X ⊆ U) :
+    ∀ r ∈ P.residualTop U X, r.head ∉ U ∧ (∀ a ∈ r.pos, a ∉ U) ∧ (∀ a ∈ r.neg, a ∉ U) := by
+  classical
+  intro r hr
+  obtain ⟨s, _, hhead, _, _, rfl⟩ := mem_residualTop.mp hr
+  exact ⟨hhead, fun _ ha => (Finset.mem_filter.mp ha).2, fun _ ha => (Finset.mem_filter.mp ha).2⟩
+
 end Cslib.LogicProgramming.NormalProgram

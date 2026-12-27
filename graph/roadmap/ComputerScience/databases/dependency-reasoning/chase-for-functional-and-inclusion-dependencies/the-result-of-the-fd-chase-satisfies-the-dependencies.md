@@ -7,6 +7,7 @@ variables as constants).
 ## Depends on
 
 - [The chase for functional dependencies on sets of atoms](the-chase-for-functional-dependencies-on-sets-of-atoms.md)
+- [Unique outcome of the functional-dependency chase](unique-outcome-of-the-fd-chase.md)
 - [A functional dependency holds in a relation](../../functional-dependencies/holds-in.md)
 
 ## Proof depends on

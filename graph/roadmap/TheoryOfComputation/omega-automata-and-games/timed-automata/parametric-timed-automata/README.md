@@ -16,3 +16,5 @@ Timed automata with parameters in place of constants: emptiness and universality
 - [Language emptiness of parametric timed automata with one integer parameter and three clocks is undecidable](language-emptiness-of-pta-with-one-integer.md)
 - [Language preservation for parametric event-recording automata is undecidable](language-preservation-for-parametric-event-recording-automata-is-undecidable.md)
 - [TCTL emptiness is undecidable for bounded parametric timed automata with parameters only in upper-bound invariants](tctl-emptiness-is-undecidable-for-bounded-parame.md)
+- [Moving edge guards to intermediate location invariants](guard-to-invariant-transformation.md)
+- [Guard splitting preserves finite runs at original locations](guard-splitting-finite-run-correspondence.md)

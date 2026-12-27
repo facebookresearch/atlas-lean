@@ -45,91 +45,6 @@ section Helpers
 
 open Real Finset Filter Topology
 
-private lemma csc_double (x : ℝ) :
-    1 / sin (2 * x) = cot x - cot (2 * x) := by
-  rw [cot_eq_cos_div_sin, cot_eq_cos_div_sin, sin_two_mul, cos_two_mul]
-  by_cases hs : sin x = 0
-  · simp [hs]
-  by_cases hc : cos x = 0
-  · simp [hc]
-  field_simp
-  ring
-
-private lemma cot_double (x : ℝ) :
-    2 * cot (2 * x) = cot x - tan x := by
-  rw [cot_eq_cos_div_sin, cot_eq_cos_div_sin, tan_eq_sin_div_cos, sin_two_mul, cos_two_mul']
-  by_cases hs : sin x = 0
-  · simp [hs]
-  by_cases hc : cos x = 0
-  · simp [hc]
-  field_simp
-
-private lemma alternating_sum (f : ℕ → ℝ) (m : ℕ) :
-    ∑ k ∈ range (2 * m), (-1 : ℝ) ^ (k + 1) * f k =
-      (∑ k ∈ range (2 * m), f k) - 2 * ∑ k ∈ range m, f (2 * k) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.mul_succ]
-    simp only [sum_range_succ, pow_succ, pow_mul] at ih ⊢
-    norm_num at ih ⊢
-    linarith
-
-private lemma cot_sum_zero (n : ℕ) (he : Even n) (h : ℝ) (hh : (n : ℝ) * h = π / 2) :
-    ∑ k ∈ Ico 1 n, (-1 : ℝ) ^ (k + 1) * cot (2 * (k * h)) = 0 := by
-  let f (k : ℕ) := (-1 : ℝ) ^ (k + 1) * cot (2 * (k * h))
-  change ∑ k ∈ Ico 1 n, f k = 0
-  have href : (∑ k ∈ Ico 1 n, f (n - k)) = ∑ k ∈ Ico 1 n, f k := by
-    simpa using sum_Ico_reflect f 1 (n := n) (m := n) (by omega)
-  have hneg : (∑ k ∈ Ico 1 n, f (n - k)) = -(∑ k ∈ Ico 1 n, f k) := by
-    rw [← sum_neg_distrib]
-    refine sum_congr rfl fun k hk => ?_
-    have hk' := (mem_Ico.mp hk).2.le
-    have hang : 2 * (((n - k : ℕ) : ℝ) * h) = π - 2 * (k * h) := by
-      rw [Nat.cast_sub hk']
-      linarith only [hh]
-    have hs : (-1 : ℝ) ^ (n - k + 1) = (-1) ^ (k + 1) := by
-      apply neg_one_pow_congr
-      simp only [Nat.even_iff] at he ⊢
-      omega
-    simp [f, hs, hang, cot_eq_cos_div_sin, cos_pi_sub, sin_pi_sub, neg_div]
-  linarith
-
-/-- For even `n = 2m`, Watson's alternating sum is a trapezoidal sum of the tangent. -/
-private lemma tangent_sum (n m : ℕ) (hn : n = 2 * m) (hnpos : 0 < n)
-    (h : ℝ) (hh : (n : ℝ) * h = π / 2) :
-    watsonAlternatingCosecantSum n =
-      ∑ k ∈ range m, (tan (k * h) + tan (((k + 1 : ℕ) : ℝ) * h)) := by
-  have he : Even n := ⟨m, by omega⟩
-  have hangle (k : ℕ) : π * k / n = 2 * (k * h) := by
-    apply (div_eq_iff (by exact_mod_cast hnpos.ne')).2
-    linear_combination -2 * (k : ℝ) * hh
-  let f (k : ℕ) := cot (k * h)
-  have halt : watsonAlternatingCosecantSum n =
-      ∑ k ∈ range n, (-1 : ℝ) ^ (k + 1) * f k := by
-    unfold watsonAlternatingCosecantSum
-    rw [show Icc 1 (n - 1) = Ico 1 n by ext k; simp; omega, sum_range_eq_add_Ico _ hnpos]
-    simp only [hangle, csc_double, mul_sub, sum_sub_distrib, cot_sum_zero n he h hh, sub_zero]
-    simp [f, cot_eq_cos_div_sin]
-  have href : (∑ k ∈ range m, f (m + k)) =
-      ∑ k ∈ range m, tan (((k + 1 : ℕ) : ℝ) * h) := by
-    rw [← sum_range_reflect (fun k => f (m + k)) m]
-    apply sum_congr rfl
-    intro k hk
-    have hk' : k < m := mem_range.mp hk
-    have heq : m + (m - 1 - k) = n - (k + 1) := by omega
-    have hang : ((n - (k + 1) : ℕ) : ℝ) * h = π / 2 - (k + 1 : ℕ) * h := by
-      rw [Nat.cast_sub (by omega)]
-      linarith only [hh]
-    simp [f, heq, hang, cot_eq_cos_div_sin, cos_pi_div_two_sub, sin_pi_div_two_sub,
-      tan_eq_sin_div_cos]
-  have hd (k : ℕ) : 2 * f (2 * k) = f k - tan (k * h) := by
-    simpa [f, mul_assoc] using cot_double (k * h)
-  rw [halt, hn, alternating_sum, two_mul m, sum_range_add, href, mul_sum, sum_add_distrib]
-  simp_rw [hd]
-  rw [sum_sub_distrib]
-  ring
-
 /-- Rescaling the variable of an iterated derivative at a point of analyticity. -/
 private lemma iteratedDeriv_comp_mul (f : ℝ → ℝ) (c : ℝ) (n : ℕ) :
     ∀ x : ℝ, AnalyticAt ℝ f (c * x) →
@@ -573,7 +488,7 @@ private lemma expansion (N n m : ℕ) (hN : 1 ≤ N) (hnm : n = 2 * m) (hm : 1 �
     have hF : (0 : ℝ) < Nat.factorial (2 * N) := by positivity
     rw [abs_mul, abs_div, abs_pow, abs_neg, abs_one, one_pow, abs_of_pos hF, one_div_mul_eq_div]
     exact div_le_div_of_nonneg_right hI hF.le
-  · have hT := tangent_sum n m hnm (by omega) h hnh
+  · have hT := watsonAlternatingCosecantSum_eq_sum_tan_add_tan n m hnm (by omega) h hnh
     have hsplit : ∑ k ∈ range m, (tan (k * h) + tan (((k + 1 : ℕ) : ℝ) * h)) =
         2 * ∑ k ∈ range (m + 1), tan (h * k) - tan (h * 0) - tan (h * m) := by
       rw [sum_add_distrib, two_mul]

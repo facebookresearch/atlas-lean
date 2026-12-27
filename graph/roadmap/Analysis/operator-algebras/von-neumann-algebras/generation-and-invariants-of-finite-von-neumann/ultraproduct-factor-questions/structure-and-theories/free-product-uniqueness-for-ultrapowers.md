@@ -10,14 +10,14 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 ## Definitions and scope
 
-Use [Finite-order independence and lifting unitaries](../independence-and-lifting-conventions.md).
+Use [Free independence](../../../../../../Probability/high-dimensional-probability/free-probability/is-freely-independent.md).
 
 For the finite index sets, $I\cong J$ means a bijection. The matching of factors is required along such a bijection.
 
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
-- [Finite-order independence and lifting unitaries](../independence-and-lifting-conventions.md)
+- [Free independence](../../../../../../Probability/high-dimensional-probability/free-probability/is-freely-independent.md)
 
 ## Proof depends on
 

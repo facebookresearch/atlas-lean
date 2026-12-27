@@ -10,11 +10,22 @@ Pisier (1981, §5) asked, as "Problème 5.2", whether a Banach space $X$ such th
 
 ## Depends on
 
+
 - [Approximation property](has-approximation-property.md).
+- [First Rademacher projection](first-rademacher-projection.md)
+- [K-convexity of a Banach space](k-convexity.md)
+- [Rademacher cotype of a Banach space](../rademacher-type-and-cotype/has-cotype.md)
 
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+- Record exact locators in the formal challenge and the OpenAI preprint for the definitions used in the statement. Reuse the approximation-property and Rademacher cotype pages, and relate the finite-cube formulation to the linked projection and K-convexity definitions on the infinite product.
+- For the classical forward implication, supply the implication from K-convexity to nontrivial type and the dual-space argument needed to obtain finite cotype of both spaces.
+- Add pages for the intermediate results of the preprint’s proof under the approximation property, with exact preprint locators and corresponding formal-development locators.
+
+## Proof depends on
+
+- [Rademacher type of a Banach space](../rademacher-type-and-cotype/has-type.md)
+- [Type–cotype duality for a K-convex Banach space](k-convex-type-cotype-duality.md)
 
 ## Sources
 

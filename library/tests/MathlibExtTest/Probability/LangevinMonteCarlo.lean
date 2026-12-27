@@ -17,7 +17,8 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 * With `f = 0` a step from a point is the Gaussian `x + √(2h) ξ`.
 * The quadratic `f θ = ‖θ‖² / 2` satisfies the strong-convexity and smoothness hypotheses of
-  `WantedExt/Probability/LangevinMonteCarloWanted.lean` with `m = M = 1` (non-vacuity).
+  `MathlibExt.Probability.LangevinMonteCarloWanted.wasserstein_lmc_le` with `m = M = 1`
+  (non-vacuity).
 -/
 
 @[expose] public section

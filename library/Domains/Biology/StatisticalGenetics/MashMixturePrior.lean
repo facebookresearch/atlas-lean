@@ -621,11 +621,11 @@ for estimating and testing effects in genomic studies with multiple conditions",
 Nature Genetics 51 (2019), 187–195, Online Methods, "Model and fitting", Equations (2)–(5),
 and "Estimate pi by maximum likelihood", https://doi.org/10.1038/s41588-018-0268-8. -/
 public theorem mash_mixture_prior_and_marginal_likelihood
-    (J R K L : ℕ) (hJ : 0 < J) (hR : 0 < R) (hK : 0 < K) (hL : 0 < L)
+    (J R K L : ℕ)
     (s : Fin J → Fin R → ℝ) (hs : ∀ j r, 0 < s j r)
-    (C : Matrix (Fin R) (Fin R) ℝ) (hC : C.PosDef) (hC_diag : ∀ r, C r r = 1)
+    (C : Matrix (Fin R) (Fin R) ℝ) (hC : C.PosDef)
     (U : Fin K → Matrix (Fin R) (Fin R) ℝ) (hU : ∀ k, (U k).PosSemidef)
-    (ω : Fin L → ℝ) (hω_pos : ∀ l, 0 < ω l) (hω_order : StrictAnti ω)
+    (ω : Fin L → ℝ) (hω_pos : ∀ l, 0 < ω l)
     (π : Convexity.StdSimplex ℝ (Fin K × Fin L)) :
     let S := fun j => Matrix.diagonal (s j)
     let V := fun j => S j * C * S j
@@ -664,12 +664,6 @@ public theorem mash_mixture_prior_and_marginal_likelihood
         ConvexOn ℝ simplex (fun w => -Real.log (likelihood w x)))
     := by
   intro S V cov prior marginal density likelihood simplex
-  have _ := hJ
-  have _ := hR
-  have _ := hK
-  have _ := hL
-  have _ := hC_diag
-  have _ := hω_order
   have hV : ∀ j, (V j).PosDef := fun j => posDef_V (hs j) hC
   have hprior := isProbability_prior U ω π
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩

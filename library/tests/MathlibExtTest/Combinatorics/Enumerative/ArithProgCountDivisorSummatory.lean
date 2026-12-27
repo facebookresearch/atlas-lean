@@ -21,7 +21,7 @@ example : ∑ m ∈ Finset.range 4, ∑ k ∈ Finset.Icc 1 m, m / k = 9 := by de
 -- `{2, 3, 4}`, and the full set, so `9` progressions in all.
 example : {S : Finset ℕ | S ⊆ Finset.Icc 1 4 ∧ 2 ≤ S.card ∧
         ∃ a d : ℕ, 1 ≤ d ∧ (S : Set ℕ).IsAPOfLengthWith S.card a d}.ncard = 9 := by
-  rw [ncard_arithProg_eq_sum_divisorSummatory 4 (by decide)]
+  rw [ncard_arithProg_eq_sum_divisorSummatory 4]
   decide
 
 end MathlibExtTest.Combinatorics.Enumerative.ArithProgCountDivisorSummatory

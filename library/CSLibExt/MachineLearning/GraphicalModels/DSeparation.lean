@@ -11,7 +11,7 @@ Ported from fairinternal/formal-math at `4a7de6097bb263f2effe26503114c03ea205159
 
 Original formalization by Adam Kiezun, except the FactorizesOver definition
 and the moral-graph bridge argument, adapted from MarkovRandomField.lean
-by vonbers (@vonbo) and Avocado; ported with attribution.
+by vonbers (@vonbo); ported with attribution.
 -/
 
 module

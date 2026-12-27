@@ -8,14 +8,30 @@ $$\mathbb{P}(\text{identical in state}) = \sum_i \pi_i\, \mathbb{E}\bigl[(e^{\th
 
 ## Depends on
 
+- [Rate matrix](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
+- [Transition semigroup of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
+- [Detailed balance for a rate matrix](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/is-detailed-balance.md)
+- [Ranked labeled history](../../ranked-labeled-histories-of-coalescent-trees/ranked-history.md)
+- [Branch lengths of a Kingman genealogy](../poisson-mutation-on-the-kingman-genealogy/kingman-branch-length.md)
+- [Joint distribution of the states at all vertices of a rooted tree](../../../phylogenetics/phylogenetic-invariants/general-markov-flattening/tree-joint.md)
+- [Joint distribution of the leaf states](../../../phylogenetics/phylogenetic-invariants/general-markov-flattening/leaf-dist.md)
+- [Coalescence time of two sampled genes](pair-coal-time.md)
+
+## Proof depends on
+
 - [Transition function of a rate matrix is stochastic](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-mem-row-stochastic.md)
-- [Detailed balance](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance.md)
+- [Branch lengths depend measurably on the epoch lengths](../poisson-mutation-on-the-kingman-genealogy/measurable-kingman-branch-length.md)
+- [Invariance under the semigroup](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/vec-mul-eq-zero-iff-forall-vec-mul-ctmc.md)
+- [The separating path has length twice the apart epochs' positive parts](sum-pair-path-branch-length.md)
+- [Coalescence time is a measurable function of the genealogy](measurable-pair-coal-time.md)
+- [Detailed balance propagates to the transition function](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/ctmc-transition.md)
+- [Chapman–Kolmogorov equation for the transition semigroup](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-add.md)
+- [Conditional expectation preserves integrals over events in the conditioning σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
 
 ## Expansion
 
-1. The sample type law from the tree-likelihood product.
-2. The two-sample formula: the two lineages are joined by a path of length $2\tau$, and reversibility turns the sum over the root type into $\sum_i \pi_i (e^{\theta \tau Q})_{ii}$. Reversibility is needed only for this closed formula.
-3. Checks: the parent-independent model is the special case $Q = \mathbf{1} \pi^{\top} - I$, and the Jukes–Cantor model on four states has a closed form.
+1. The sample-type law as the average over genealogies of the tree likelihood with root law $\pi$.
+2. The two-sample probability of identity in state for reversible $Q$, averaged over the pair coalescence time.
 
 ## Sources
 

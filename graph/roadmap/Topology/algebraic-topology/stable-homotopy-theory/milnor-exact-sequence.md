@@ -21,21 +21,26 @@ are surjective.
 
 - [Reduced generalized cohomology theories](generalized-cohomology.md)
 - [CW complexes](../homotopy-theory/cw-complex.md)
+- [CW pairs and subcomplexes](../homotopy-theory/cw-subcomplex.md): closed unions of cells.
+- [Quotients of CW pairs](../homotopy-theory/cw-quotient-by-subcomplex.md): the quotient cells and attaching maps for a nonempty subcomplex.
+- [Disjoint unions of CW complexes](../../not-yet-classified/sigma/sigma.md): the CW structure after adjoining an isolated vertex.
 - [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
+- [The Mittag–Leffler condition](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md): stabilisation of the images at each level.
 
 ## Proof depends on
 
-- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md), for the comparison with the mapping telescope.
-- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md), for the kernel and cokernel of the difference map.
-- [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md), for the restriction isomorphism.
-- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md)
-- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
+- [The characteristic disks present a CW complex as a quotient](../../not-yet-classified/circle-product/is-quotient-map-sigma-closed-ball.md): the weak topology with respect to the characteristic maps.
+- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md): the homotopy extension property.
+- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md): the kernel and cokernel of the difference map.
 - [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
-- [Milnor exact sequence for an increasing union of CW subcomplexes](milnor-exact-sequence-absolute.md)
+- [Milnor exact sequence for an increasing union of CW subcomplexes](milnor-exact-sequence-absolute.md): the absolute sequence for subcomplexes based at a common vertex.
 
 ## Expansion
 
-- Prove that $X/A$ is the CW complex given as the increasing union of the subcomplexes $X_i/A_i$, with $X_+$ and $(X_i)_+$ when $A$ is empty (used without proof in Hatcher, §3.F, proof of Theorem 3F.8).
+- Compatibility of CW quotients with increasing unions: the canonical maps
+  identify the $X_i/A_i$ with increasing subcomplexes covering $X/A$ and
+  sharing a basepoint vertex, with $X_+$ when $A$ is empty and $(X_i)_+$
+  whenever $A_i$ is empty.
 
 ## Sources
 

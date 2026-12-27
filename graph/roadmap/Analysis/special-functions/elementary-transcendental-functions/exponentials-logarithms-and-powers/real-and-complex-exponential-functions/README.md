@@ -3,6 +3,7 @@
 - [Complex exponential in real coordinates](complex-exponential-in-real-coordinates.md)
 - [Value of the complex exponential at zero](value-of-the-complex-exponential-at-zero.md)
 - [Addition law for the complex exponential](addition-law-for-the-complex-exponential.md)
+- [Natural powers of the complex exponential](natural-powers-of-the-complex-exponential.md)
 - [Reciprocal of the complex exponential](reciprocal-of-the-complex-exponential.md)
 - [Modulus of the complex exponential](modulus-of-the-complex-exponential.md)
 - [Equality of unit-circle exponentials](equality-of-unit-circle-exponentials.md)

@@ -73,15 +73,10 @@ excised introns", https://doi.org/10.1038/s41588-017-0004-9. -/
 public theorem intronClusters_from_splitReads
     {Read Sample Site : Type*} [LinearOrder Site] [Fintype Sample]
     (alignments : Sample → Finset Read) (intron : Read → Site × Site)
-    (readStrand : Read → Bool) (strand : Bool)
-    (hstrand : ∀ i r, r ∈ alignments i → readStrand r = strand)
     (leftOverhang rightOverhang : Read → ℕ) (minOverhang : ℕ)
     (s : Finset (Site × Site))
     (hobserved : ∀ j, j ∈ s ↔ ∃ i r, r ∈ alignments i ∧
       minOverhang ≤ leftOverhang r ∧ minOverhang ≤ rightOverhang r ∧ intron r = j)
-    (hoverlap : (SimpleGraph.fromRel fun u v : s ↦
-      (Set.Icc (min u.val.1 u.val.2) (max u.val.1 u.val.2) ∩
-        Set.Icc (min v.val.1 v.val.2) (max v.val.1 v.val.2)).Nonempty).Preconnected)
     (t : Thresholds) :
     let y := splitReadCounts alignments intron leftOverhang rightOverhang minOverhang
     let pooled := fun j ↦ ∑ i, y i j
@@ -119,8 +114,6 @@ public theorem intronClusters_from_splitReads
       (row.total = 0 → ∀ j : B.val, row.count j = 0))
     := by
   classical
-  have _ := hstrand
-  have _ := hoverlap
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ⟨rfl, rfl⟩, ?_, ?_, ?_, ?_⟩
   · intro j

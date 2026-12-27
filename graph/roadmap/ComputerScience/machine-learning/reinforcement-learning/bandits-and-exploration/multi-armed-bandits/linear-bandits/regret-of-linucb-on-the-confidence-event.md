@@ -1,8 +1,8 @@
 # Regret of LinUCB when the confidence sets contain the parameter
 
-Let $d \ge 1$ and $n \ge 1$ be integers, let $\lambda > 0$, $L \ge 0$ and $\theta^* \in \mathbb{R}^d$, and let
+Let $d \ge 1$ and $n \ge 1$ be integers, let $\lambda > 0$, $L \in \mathbb{R}$ (Lattimore and Szepesvári assume $L \ge 0$; dropping $L \ge 0$ is derived here) and $\theta^* \in \mathbb{R}^d$, and let
 $\mathcal{A}_1, \dots, \mathcal{A}_n \subseteq \mathbb{R}^d$ be sets such that $\langle \theta^*, a - b \rangle \le 1$ and
-$\lVert a \rVert_2 \le L$ for all $a, b \in \mathcal{A}_t$ and $t \le n$. Let $1 \le \beta_1 \le \beta_2 \le \dots \le \beta_n$.
+$\lVert a \rVert_2^2 \le L^2$ for all $a, b \in \mathcal{A}_t$ and $t \le n$. Let $1 \le \beta_1 \le \beta_2 \le \dots \le \beta_n$.
 Let actions $a_1, \dots, a_n \in \mathbb{R}^d$ and rewards $x_1, \dots, x_n \in \mathbb{R}$ [follow LinUCB](linucb.md), with
 the regularization $\lambda$, the numbers $\beta_t$, the action sets $\mathcal{A}_t$ and confidence sets $C_1, \dots, C_n$,
 and suppose that $\theta^* \in C_t$ for every $t \le n$. Then, with $V_t = \lambda I + \sum_{s \le t} a_s a_s^{\mathsf T}$
@@ -34,7 +34,7 @@ and $\sqrt{\cdot}$ the
   \theta^*, a \rangle$ an optimal action of round $t$.
 - *How the page extends it.* The page extends Theorem 19.2 of the source, which also takes the confidence sets closed and
   built from the earlier actions and rewards (Eq. (19.7)) and the maximum of $\langle \theta^*, \cdot \rangle$ on each
-  $\mathcal{A}_t$ attained, at the optimal actions $A_t^*$ of its proof: here neither is needed, as the proof below uses
+  $\mathcal{A}_t$ attained, at the optimal actions $A_t^*$ of its proof: here neither is needed, as the argument uses
   suprema, and the sum uses the supremum over $\mathcal{A}_t$, which is the source's maximum when it is attained.
 - *Choices of the radii.* The source (p. 243) announces that Theorem 20.5 of its next chapter allows the choice
   $\sqrt{\beta_n} = \sqrt{\lambda}\, m_2 + \sqrt{2 \log(1/\delta) + d \log((d\lambda + n L^2)/(d\lambda))}$ (19.8), with
@@ -42,35 +42,6 @@ and $\sqrt{\cdot}$ the
   may be traded for a strictly smaller quantity computed from the data,
   $\beta_t^{1/2} = m_2 \sqrt{\lambda} + \sqrt{2 \log(1/\delta) + \log(\det(V_{t-1}) / \lambda^d)}$ (19.14). Theorem 20.5
   is the [confidence ellipsoid of regularized least squares](confidence-ellipsoid-of-regularized-least-squares.md).
-
-## Proof
-
-1. *Norms.* For $t \le n$, $V_{t-1} = \lambda I + \sum_{s < t} a_s a_s^{\mathsf T}$ is symmetric and positive definite,
-   as $\lambda > 0$. Write $\lVert u \rVert_{V} = (u^{\mathsf T} V u)^{1/2}$. The
-   [Cauchy–Schwarz inequality](../../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-   for the inner product $(u, v) \mapsto u^{\mathsf T} V_{t-1} v$, applied to $u$ and $V_{t-1}^{-1} b$, gives
-   $\langle u, b \rangle \le \lVert u \rVert_{V_{t-1}} (b^{\mathsf T} V_{t-1}^{-1} b)^{1/2}$ for all
-   $u, b \in \mathbb{R}^d$; let $q_t = a_t^{\mathsf T} V_{t-1}^{-1} a_t$. Every $\theta \in E_t$ satisfies
-   $\lVert \theta - \hat\theta_{t-1} \rVert_{V_{t-1}} \le \beta_t^{1/2}$.
-2. *One round.* Let $r_t = \sup_{a \in \mathcal{A}_t} \langle \theta^*, a \rangle - \langle \theta^*, a_t \rangle$. Every
-   $\theta \in C_t$ lies in $E_t$, as does $\theta^*$, so step 1 and the triangle inequality for
-   $\lVert \cdot \rVert_{V_{t-1}}$ give $\langle \theta, b \rangle \le \langle \theta^*, b \rangle +
-   2 (\beta_t\, b^{\mathsf T} V_{t-1}^{-1} b)^{1/2}$ for every $b \in \mathbb{R}^d$. So, for every $b$, the values
-   $\langle \theta, b \rangle$ with $\theta \in C_t$ are bounded above, and their supremum $\mathrm{UCB}_t(b)$ is at least
-   $\langle \theta^*, b \rangle$, as $\theta^* \in C_t$; for $b = a_t$, as $C_t$ is nonempty,
-   $\mathrm{UCB}_t(a_t) \le \langle \theta^*, a_t \rangle + 2 (\beta_t q_t)^{1/2}$. By the choice of $a_t$,
-   $\langle \theta^*, a \rangle \le \mathrm{UCB}_t(a) \le \mathrm{UCB}_t(a_t)$ for every $a \in \mathcal{A}_t$. As
-   $a_t \in \mathcal{A}_t$ and $\langle \theta^*, a - a_t \rangle \le 1$ for $a \in \mathcal{A}_t$, the supremum over
-   $\mathcal{A}_t$ is a real number, and $0 \le r_t \le 1$; that supremum is at most $\mathrm{UCB}_t(a_t)$, so
-   $r_t \le 2 (\beta_t q_t)^{1/2}$, as in Eq. (19.10) of the source. As $1 \le \beta_t \le \beta_n$, this gives
-   $r_t \le 2 \beta_n^{1/2} \min(1, q_t^{1/2})$, so $r_t^2 \le 4 \beta_n \min(1, q_t)$.
-3. *All rounds.* The Cauchy–Schwarz inequality in $\mathbb{R}^n$ gives
-   $\sum_t r_t \le (n \sum_t r_t^2)^{1/2} \le (4 n \beta_n \sum_t \min(1, q_t))^{1/2}$.
-4. *Conclusion.* As $V_0 = \lambda I$ is symmetric positive definite and $\lVert a_t \rVert_2 \le L$, the
-   [elliptical potential lemma](elliptical-potential-lemma.md) gives
-   $\sum_t \min(1, q_t) \le 2 \log(\det V_n / \det V_0) \le 2 d \log((\operatorname{trace} V_0 + n L^2) /
-   (d \det(V_0)^{1/d}))$, where $\operatorname{trace} V_0 = d \lambda$ and $\det(V_0)^{1/d} = \lambda$. The square root
-   is increasing, which gives both inequalities.
 
 ## Sources
 

@@ -176,15 +176,6 @@ public theorem weak_maximum_principle {n : ℕ} {U : Set (EuclideanSpace ℝ (Fi
     (hell : ∃ θ > 0, ∀ t ∈ Ioc 0 T, ∀ x ∈ U,
       ∀ ξ : EuclideanSpace ℝ (Fin n),
         θ * ‖ξ‖ ^ 2 ≤ ∑ i, ∑ j, a t x i j * ξ i * ξ j)
-    (ha_cont : ∀ i j, ContinuousOn
-      (fun p : ℝ × EuclideanSpace ℝ (Fin n) => a p.1 p.2 i j) (Ioc 0 T ×ˢ U))
-    (hb_cont : ∀ i, ContinuousOn
-      (fun p : ℝ × EuclideanSpace ℝ (Fin n) => b p.1 p.2 i) (Ioc 0 T ×ˢ U))
-    (hc_cont : ContinuousOn
-      (fun p : ℝ × EuclideanSpace ℝ (Fin n) => c p.1 p.2) (Ioc 0 T ×ˢ U))
-    (ha_bdd : ∃ M, ∀ t ∈ Ioc 0 T, ∀ x ∈ U, ∀ i j, |a t x i j| ≤ M)
-    (hb_bdd : ∃ M, ∀ t ∈ Ioc 0 T, ∀ x ∈ U, ∀ i, |b t x i| ≤ M)
-    (hc_bdd : ∃ M, ∀ t ∈ Ioc 0 T, ∀ x ∈ U, |c t x| ≤ M)
     (hsub : ∀ t ∈ Ioc 0 T, ∀ x ∈ U,
       ut t x + (-(∑ i, ∑ j, a t x i j *
         iteratedFDeriv ℝ 2 (u t) x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]) +
@@ -199,12 +190,6 @@ public theorem weak_maximum_principle {n : ℕ} {U : Set (EuclideanSpace ℝ (Fi
         u p.1 p.2 ≤ max (u q.1 q.2) 0)
     := by
   classical
-  have _ := ha_cont
-  have _ := hb_cont
-  have _ := hc_cont
-  have _ := ha_bdd
-  have _ := hb_bdd
-  have _ := hc_bdd
   have hA (t : ℝ) (htm : t ∈ Ioc 0 T) (x : EuclideanSpace ℝ (Fin n)) (hxm : x ∈ U) :
       (a t x).PosSemidef := by
     obtain ⟨θ, hθ, hell⟩ := hell
@@ -604,7 +589,7 @@ https://doi.org/10.1002/cpa.3160060202; L. C. Evans, *Partial Differential Equat
 https://doi.org/10.1090/gsm/019. -/
 theorem strong_maximum_principle
     {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} {T : ℝ}
-    (hUb : Bornology.IsBounded U) (hU : IsOpen U)
+    (hU : IsOpen U)
     (hconnected : IsConnected U)
     {u ut : ℝ → EuclideanSpace ℝ (Fin n) → ℝ}
     {a : ℝ → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ}
@@ -615,28 +600,10 @@ theorem strong_maximum_principle
     (hx : ∀ t ∈ Ioc 0 T, ∀ x ∈ U, ContDiffAt ℝ 2 (u t) x)
     (ht : ∀ t ∈ Ioc 0 T, ∀ x ∈ U,
       HasDerivWithinAt (fun s => u s x) (ut t x) (Iic t) t)
-    (hDx_cont : ContinuousOn
-      (fun p : ℝ × EuclideanSpace ℝ (Fin n) => fderiv ℝ (u p.1) p.2)
-      (topInclusiveCylinder U T))
-    (hDxx_cont : ContinuousOn
-      (fun p : ℝ × EuclideanSpace ℝ (Fin n) => iteratedFDeriv ℝ 2 (u p.1) p.2)
-      (topInclusiveCylinder U T))
-    (hut_cont : ContinuousOn
-      (fun p : ℝ × EuclideanSpace ℝ (Fin n) => ut p.1 p.2)
-      (topInclusiveCylinder U T))
     (hsymm : ∀ t ∈ Ioc 0 T, ∀ x ∈ U, (a t x).IsSymm)
     (hell : ∃ θ > 0, ∀ t ∈ Ioc 0 T, ∀ x ∈ U,
       ∀ ξ : EuclideanSpace ℝ (Fin n),
         θ * ‖ξ‖ ^ 2 ≤ ∑ i, ∑ j, a t x i j * ξ i * ξ j)
-    (ha_cont : ∀ i j, ContinuousOn
-      (fun p : ℝ × EuclideanSpace ℝ (Fin n) => a p.1 p.2 i j)
-      (topInclusiveCylinder U T))
-    (hb_cont : ∀ i, ContinuousOn
-      (fun p : ℝ × EuclideanSpace ℝ (Fin n) => b p.1 p.2 i)
-      (topInclusiveCylinder U T))
-    (hc_cont : ContinuousOn
-      (fun p : ℝ × EuclideanSpace ℝ (Fin n) => c p.1 p.2)
-      (topInclusiveCylinder U T))
     (ha_bdd : ∃ A, ∀ t ∈ Ioc 0 T, ∀ x ∈ U, ∀ i j, |a t x i j| ≤ A)
     (hb_bdd : ∃ B, ∀ t ∈ Ioc 0 T, ∀ x ∈ U, ∀ i, |b t x i| ≤ B)
     (hc_bdd : ∃ C, ∀ t ∈ Ioc 0 T, ∀ x ∈ U, |c t x| ≤ C)
@@ -654,13 +621,6 @@ theorem strong_maximum_principle
     ∀ t ∈ Ioc 0 t₀, ∀ x ∈ U, u t x = u t₀ x₀ := by
   -- The comparison uses only the local spatial regularity, left time derivatives,
   -- coefficient bounds and ellipticity; no bound on the size of U is needed.
-  have _ := hUb
-  have _ := hDx_cont
-  have _ := hDxx_cont
-  have _ := hut_cont
-  have _ := ha_cont
-  have _ := hb_cont
-  have _ := hc_cont
   obtain ⟨θ, hθ, hell⟩ := hell
   obtain ⟨A, hA⟩ := ha_bdd
   obtain ⟨B, hB⟩ := hb_bdd

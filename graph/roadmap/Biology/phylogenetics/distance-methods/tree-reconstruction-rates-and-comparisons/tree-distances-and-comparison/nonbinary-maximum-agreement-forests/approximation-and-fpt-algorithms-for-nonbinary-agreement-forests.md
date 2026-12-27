@@ -13,6 +13,26 @@ A **maximum agreement forest** (MAF) has the fewest components. It is **acyclic*
 2. Nonbinary MAF can be solved exactly in $O(4^k\,\mathrm{poly}(n))$ time, where $k$ is the number of components of a maximum agreement forest minus one.
 3. If Nonbinary MAF has a $c$-approximation and Directed Feedback Vertex Set has a $d$-approximation, then Nonbinary MAAF, and hence the nonbinary hybridization number, has a $d(c+3)$-approximation. With $c = 4$ this gives a $7d$-approximation, and using the best directed feedback vertex set approximation, a polynomial-time $O(\log k \log\log k)$-approximation for nonbinary MAAF, with $k$ the optimum minus one.
 
+## Depends on
+
+- [Rooted trees with an extra root leaf](../../tree.md)
+- [Common refinement of restrictions](../../has-common-refinement.md)
+- [Edge-disjoint agreement forests](../../is-agreement-forest.md)
+- [Inheritance graph](../../inheritance-graph.md)
+- [Acyclic agreement forests](../../is-acyclic-agreement-forest.md)
+- [Nonbinary MAF number](../../maf-number.md)
+- [Nonbinary MAAF number](../../maaf-number.md)
+
+## Proof depends on
+
+- [Attainment and bounds for both optima](../../optima-spec.md)
+- The four-cut branching lemma and the polynomial-time reductions for nonbinary MAF.
+- The approximation and search-tree bounds for the four-cut algorithm.
+- The three-intersection bound for a lowest unmarked component and the acyclic splitting bound.
+- The approximation-preserving reduction from acyclic splitting to Directed Feedback Vertex Set.
+- The polynomial-time approximation bound for Directed Feedback Vertex Set in terms of the optimum.
+- The equality between the nonbinary MAAF number and the hybridization number.
+
 ## Expansion
 
 For item 3, take any maximal agreement forest $\mathcal A$ and a maximum acyclic agreement forest $\mathcal M$. Processing the components of $\mathcal M$ bottom-up, a lowest unmarked component properly intersects at most three components of the current forest, so $\mathcal A$ can be split into an acyclic agreement forest with at most $|\mathcal A| + 3|\mathcal M|$ components; cycles in the inheritance graph are then broken by a directed feedback vertex set, multiplying by $d$. Items 1 and 2 come from an iteration that picks an internal vertex of $T_1$ all of whose children are leaves and, after some simple cases, makes at most four edge cuts in the current forest of $T_2$, at least one of which is unavoidable for every maximum agreement forest, giving both a bounded-search-tree algorithm with branching factor $4$ and, by cutting all candidate edges, a $4$-approximation.

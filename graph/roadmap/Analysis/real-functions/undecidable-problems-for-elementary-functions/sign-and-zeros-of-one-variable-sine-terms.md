@@ -13,10 +13,13 @@ More precisely, there are functions $F_a \in \mathscr S$ depending computably on
 ## Proof depends on
 
 - [Everywhere positivity of polynomials in the variables and their sines is undecidable](sign-of-polynomials-in-variables-and-sines.md)
+- [The several-variable sine sign dichotomy without pi](sign-dichotomy-for-polynomials-in-unscaled-sines.md)
+- [The odd-power sine map has dense image](density-of-the-odd-power-sine-map.md)
 
 ## Expansion
 
-Laczkovich's variant of the several-variable theorem replaces $\sin \pi x_i$ by $\sin x_i$. Composing a multivariable function with a function $h : \mathbb R \to \mathbb R^n$ with dense image, such as $h(x) = (x \sin x, x \sin x^3, \ldots, x \sin x^{2n-1})$ (used by Denef and Lipshitz), turns it into a function of one variable with the same sign behavior. A good expansion links pages for the density of the image of $h$ and for Laczkovich's variant with $\sin x_i$ in place of $\sin \pi x_i$.
+
+The several-variable dichotomy supplies a family using $\sin x_i$ rather than $\sin(\pi x_i)$, and the dense odd-power sine map supplies the substitution that reduces it to one variable. To complete the reduction, show how the strict upper and lower witnesses pass to the composition, then use the resulting alternatives to account for the two positivity tests and the zero test.
 
 ## Sources
 

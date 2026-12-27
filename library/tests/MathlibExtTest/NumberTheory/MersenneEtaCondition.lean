@@ -17,7 +17,7 @@ namespace MetaMathlibExt.exists_not_mersenneEtaCondition_of_plus
 -- and one is the only reduced residue.
 example : ¬ MersenneEtaCondition 1 1 1 := by
   obtain ⟨n, hlo, hhi, _, hn⟩ :=
-    exists_not_mersenneEtaCondition_of_plus 6 (hs₁ := by decide) 1 1
+    exists_not_mersenneEtaCondition_of_plus 6 1 1
       ⟨by decide, squarefree_one, 2, 1, by decide⟩
       ⟨by decide, squarefree_one, 3, 1, by decide⟩ (by decide)
   have hΩ : mersenneOmega 1 = 2 := by
@@ -47,7 +47,7 @@ example :
       interval_cases m <;> decide
     rw [mersenneOmega, h]
     decide
-  have h := mersenneEtaCondition_not_all_of_odd 3 (by decide) (by decide) 1 5
+  have h := mersenneEtaCondition_not_all_of_odd 3 (by decide) 1 5
     ⟨by decide, squarefree_one, 0, 1, by norm_num⟩
     ⟨by decide, Nat.prime_five.prime.squarefree, 0, 1, by norm_num⟩
   have ht : Nat.totient 4 = 2 := by decide

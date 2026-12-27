@@ -10,14 +10,6 @@ $$
 
 where $k\in\mathbb N$, each $F_i$ has type $2$, and $\psi$ is an arithmetic formula whose free variables are among $x,F_0,\ldots,F_k$ and which permits arbitrary existential and universal quantification over objects of types $0$ and $1$. Natural numbers include $0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Fortin, L. B. Kuijer, P. Totzke and M. Zimmermann, "HyperLTL Satisfiability Is Highly Undecidable, HyperCTL* is Even Harder", *Logical Methods in Computer Science* 21(1), 2025, article 3, <https://doi.org/10.46298/lmcs-21(1:3)2025>; arXiv:2303.16699v5, <https://arxiv.org/abs/2303.16699v5>, Section 2.3.

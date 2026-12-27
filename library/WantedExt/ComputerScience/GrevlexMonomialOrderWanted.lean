@@ -62,8 +62,13 @@ Sources: P. A. Parrilo, *Algebraic Techniques and Semidefinite Optimization*, MI
 *A criterion for detecting m-regularity*, Invent. Math. 87 (1987), 1–11,
 <https://doi.org/10.1007/BF01389151>, §2, Definition (2.1)(a) and p. 7 for the equal-degree
 comparison and last-variable divisibility, and Lemma (2.2)(b) with `i = n` for the last-variable
-criterion. The paper assumes an infinite coefficient field. The source does not prove the
-arbitrary-field formulation of the criterion stated here. -/
+criterion. The paper assumes an infinite coefficient field. That paper does not prove the
+arbitrary-field formulation of the criterion stated here. For the order,
+[D. A. Cox, J. Little and D. O'Shea, *Ideals, Varieties, and Algorithms*, 4th ed., Springer,
+2015 (Chapter 2, §2, Definition 6)][cox2015ideals] (not read; unverified); for the order and the
+last-variable properties of homogeneous polynomials and ideals, [D. Eisenbud, *Commutative
+Algebra with a View Toward Algebraic Geometry*, Graduate Texts in Mathematics 150, Springer, 1995
+(§15.2 and Proposition 15.12)][eisenbud1995commutative] (not read; unverified). -/
 public def_wanted grevlex (k : Type*) [Field k] (n : ℕ) (hn : 1 ≤ n) :
     let xn : Fin n := ⟨n - 1, Nat.sub_one_lt (by omega)⟩
     { m : MonomialOrder (Fin n) //

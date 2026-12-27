@@ -1,6 +1,6 @@
 # Coordinatewise maxima of a concave potential
 
-Let finitely many players, whose indices have decidable equality, have nonempty convex strategy sets $S_i \subseteq \mathbb{R}$, with profile space $S = \prod_i S_i$. Each player maximizes a payoff $u_i \colon S \to \mathbb{R}$. Suppose $\Phi \colon S \to \mathbb{R}$ is concave on $S$, is the restriction to $S$ of a continuously differentiable function on an open set containing $S$, and is an exact potential for these payoffs: for every profile $x$, player $i$, and $y_i \in S_i$,
+Let finitely many players, whose indices have decidable equality, have convex strategy sets $S_i \subseteq \mathbb{R}$ (nonemptiness of $S_i$ is already witnessed by the profile $x \in S$; dropping the explicit hypothesis is derived here), with profile space $S = \prod_i S_i$. Each player maximizes a payoff $u_i \colon S \to \mathbb{R}$. Suppose $\Phi \colon S \to \mathbb{R}$ is concave on $S$, is the restriction to $S$ of a continuously differentiable function on an open set containing $S$, and is an exact potential for these payoffs: for every profile $x$, player $i$, and $y_i \in S_i$,
 
 $$
 u_i(y_i, x_{-i}) - u_i(x) = \Phi(y_i, x_{-i}) - \Phi(x),

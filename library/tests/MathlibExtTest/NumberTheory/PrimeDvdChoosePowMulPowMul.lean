@@ -19,11 +19,11 @@ namespace MetaMathlibExt
 -- Both arguments are divisible by 3, and the coefficient is nonzero.
 example : 3 ∣ (18 : ℕ).choose 6 :=
   prime_dvd_choose_pow_mul_pow_mul (a := 2) (b := 2) (r := 2) (s := 1)
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
 
 -- At s = 0 the lower argument can exceed the upper one.
 example : 3 ∣ (3 : ℕ).choose 4 :=
   prime_dvd_choose_pow_mul_pow_mul (a := 1) (b := 4) (r := 1) (s := 0)
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
 
 end MetaMathlibExt

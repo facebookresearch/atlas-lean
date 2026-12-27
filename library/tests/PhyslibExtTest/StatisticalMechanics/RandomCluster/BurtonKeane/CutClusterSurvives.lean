@@ -57,7 +57,7 @@ example : removeSite (0 : Site 2) closed2 ≤ removeSite 0 (forceOpenFinset W cl
 
 -- The origin stays isolated when the forced edges avoid it.
 example : ¬ (openSubgraph 2 (removeSite 0 (forceOpenFinset W closed2))).Adj 0 ![1, 0] :=
-  bc9_origin_isolated_of_avoiding W closed2 W_avoid _
+  bc9_origin_isolated_of_avoiding W closed2 _
 
 -- After forcing, `(1,0)` and `(2,0)` share a cut cluster.
 example : cluster 2 (removeSite 0 (forceOpenFinset W closed2)) ![1, 0]
@@ -71,6 +71,6 @@ example : cluster 2 (removeSite 0 (forceOpenFinset W closed2)) ![1, 0]
 example (ω : ConfigSpace (Sym2 (Site 2))) (x : Site 2)
     (hinf : (cluster 2 (removeSite 0 ω) x).Infinite) :
     (cluster 2 (removeSite 0 (forceOpenFinset W ω)) x).Infinite :=
-  (bc9_cut_survives W ω W_avoid hinf).1
+  (bc9_cut_survives W ω hinf).1
 
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.BurtonKeane.CutClusterSurvives

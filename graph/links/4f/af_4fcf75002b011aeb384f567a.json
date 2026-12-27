@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cell-and-tissue-dynamics/positive-equilibrium-iff.md"}], "id": "af_4fcf75002b011aeb384f567a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.DistributedDelayStemCell.positive_equilibrium_iff"}}]}

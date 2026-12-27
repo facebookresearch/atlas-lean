@@ -18,7 +18,9 @@ The same holds for the laws $(1 - p)\,\delta_y + p\,\delta_x$ and $(1 - q)\,\del
 measurable space with measurable singletons, for points $x \ne y$: by the source's Theorem 14.1, the relative entropy
 of two laws with finite support reduces to the finite sum (14.4).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Relative entropy of measures](kl-div.md)
 - [Binary Relative Entropy](binary-relative-entropy-2.md)

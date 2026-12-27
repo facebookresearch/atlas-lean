@@ -25,9 +25,15 @@ The source's claims beyond the statement above. Michaliszyn, Otop and Witkowski 
 - [Frame Models](../../standard-translation-of-modal-logic/frame-models.md)
 - [Global validity in a Kripke model](../../kripke-semantics/valid.md)
 
+## Proof depends on
+
+- [Horizontal and vertical successors share a diagonal successor over Γ](grid-successors-share-a-diagonal-over-gamma.md)
+
 ## Expansion
 
-The step to expand is the proof of the equivalence for $\Gamma$, which neither source gives (p. 146 of the first, and p. 9 of the authors' copy of the second). A good expansion adds pages for its two directions from a source that proves them for $\Gamma$, and lists them under `## Proof depends on`. Leads:
+The [local square-completion lemma](grid-successors-share-a-diagonal-over-gamma.md) gives a common diagonal successor for the two grid moves in a model of $\Gamma$ and $\tau$. The finite equivalence stated after Fact 6 (p. 146) still needs two steps: extracting a tiling whose adjacencies wrap consistently in both directions from a finite model, and constructing a finite frame satisfying $\Gamma$ with a valuation that makes $\tau \wedge \lambda^{\mathcal D}$ true at every world from a square-torus tiling.
+
+Leads:
 
 - J. Michaliszyn, J. Otop and P. Witkowski, *Satisfiability versus Finite Satisfiability in Elementary Modal Logics*, *Fundamenta Informaticae* 163(2), 2018, pp. 165–188, <https://doi.org/10.3233/FI-2018-1736>, a later paper of the authors of the first source;
 - the finite case in the paper to which Michaliszyn and Otop refer for the domino encoding, written for a three-variable sentence without equality rather than for $\Gamma$: E. Kieroński, J. Michaliszyn and J. Otop, *Modal Logics Definable by Universal Three-Variable Formulas*, FSTTCS 2011, LIPIcs 13, pp. 264–275, Lemma 5(ii) and its proof, pp. 269–270, and its journal version, J. Michaliszyn, J. Otop and E. Kieroński, *On the Decidability of Elementary Modal Logics*, *ACM Transactions on Computational Logic* 17(1), 2015, Claim 3.1(ii) and its proof, pp. 1:8–1:9 of the authors' copy; #49103 records a problem with the last step of both proofs.

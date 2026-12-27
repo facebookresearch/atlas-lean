@@ -96,7 +96,7 @@ private theorem kns_not_mem_interior_of_lexBelow_kingAdj {a : Site 2}
 `rlc_lexMeasure M` among such sites, inside the box `(-M, M]²`. Then every lattice neighbor of `q`
 in the box that comes earlier in row-major order lies on the walk. -/
 theorem kns_lexBelow_axial_onSupport {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T) (_hTsub : T ⊆ jil_offSupportInterior Vc)
+    {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T)
     {q : Site 2} (hqI : q ∈ jil_offSupportInterior Vc) (hqnT : q ∉ T)
     (M : ℤ) (hmin : ∀ z ∈ jil_offSupportInterior Vc, z ∉ T →
         rlc_lexMeasure M q ≤ rlc_lexMeasure M z)
@@ -114,7 +114,7 @@ theorem kns_lexBelow_axial_onSupport {a : Site 2} (Vc : (hypercubicLattice 2).Wa
 /-- At a least escape site `q`, the west neighbor `(q 0 - 1, q 1)` and the south neighbor
 `(q 0, q 1 - 1)` lie on the walk. -/
 theorem kns_escape_axials_onSupport {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T) (hTsub : T ⊆ jil_offSupportInterior Vc)
+    {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T)
     {q : Site 2} (hqI : q ∈ jil_offSupportInterior Vc) (hqnT : q ∉ T)
     (M : ℤ) (hmin : ∀ z ∈ jil_offSupportInterior Vc, z ∉ T →
         rlc_lexMeasure M q ≤ rlc_lexMeasure M z)
@@ -124,13 +124,13 @@ theorem kns_escape_axials_onSupport {a : Site 2} (Vc : (hypercubicLattice 2).Wal
     (![q 0 - 1, q 1] : Site 2) ∈ Vc.support ∧ (![q 0, q 1 - 1] : Site 2) ∈ Vc.support := by
   have hq01 : q = ![q 0, q 1] := by ext i; fin_cases i <;> simp
   constructor
-  · refine kns_lexBelow_axial_onSupport Vc hsat hTsub hqI hqnT M hmin hqbox
+  · refine kns_lexBelow_axial_onSupport Vc hsat hqI hqnT M hmin hqbox
       (w := (![q 0 - 1, q 1] : Site 2)) ?_ ?_ ?_
     · rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
     · simpa using hWbox
     · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
       right; exact ⟨trivial, by omega⟩
-  · refine kns_lexBelow_axial_onSupport Vc hsat hTsub hqI hqnT M hmin hqbox
+  · refine kns_lexBelow_axial_onSupport Vc hsat hqI hqnT M hmin hqbox
       (w := (![q 0, q 1 - 1] : Site 2)) ?_ ?_ ?_
     · rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
     · simpa using hSbox
@@ -212,11 +212,9 @@ def kns_ThickPoint {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) : Prop :=
   ∃ u v : Site 2, u ∈ Vc.support ∧ v ∈ Vc.support ∧
     (hypercubicLattice 2).Adj u v ∧ s(u, v) ∉ Vc.edges
 
-/-- A king separation exists iff `ksc_NoKingSeparation` fails. The interior-seed hypothesis is not
-used. -/
+/-- A king separation exists iff `ksc_NoKingSeparation` fails. -/
 theorem kns_kingSeparation_iff_not_noKingSeparation {a : Site 2}
-    (Vc : (hypercubicLattice 2).Walk a a) {seed : Site 2}
-    (_hseedI : seed ∈ jil_offSupportInterior Vc) :
+    (Vc : (hypercubicLattice 2).Walk a a) {seed : Site 2} :
     kns_KingSeparation Vc seed ↔ ¬ ksc_NoKingSeparation Vc seed := by
   constructor
   · rintro ⟨T, hseedT, hTsub, hsat, z, hzI, hznT⟩ hns
@@ -296,7 +294,7 @@ theorem kns_kingSeparation_escape_structure {a : Site 2} (Vc : (hypercubicLattic
   have hSbox : (-M < q 0 ∧ q 0 ≤ M) ∧ (-M < q 1 - 1 ∧ q 1 - 1 ≤ M) := by
     rw [hM]; exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩
   obtain ⟨hW, hSsup⟩ :=
-    kns_escape_axials_onSupport Vc hsat hTsub hqI hqnT M hmin hqbox hWbox hSbox
+    kns_escape_axials_onSupport Vc hsat hqI hqnT M hmin hqbox hWbox hSbox
   exact ⟨T, hseedT, hTsub, hsat, M, q, hqI, hqnT, hmin, hW, hSsup⟩
 
 /-- Without a king separation the residual hypothesis `kns_EscapeThickPoint` holds trivially. -/

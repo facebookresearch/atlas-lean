@@ -12,3 +12,7 @@ The general and uniform one-dimensional fragments of first-order logic and the u
 - [Satisfiability of the general one-dimensional fragment is undecidable](gf1-satisfiability-is-undecidable.md)
 - [Satisfiability of the general one-dimensional fragment is Π⁰₁-complete](gf1-satisfiability-is-pi01-complete.md)
 - [Satisfiability of the uniform one-dimensional fragment with counting is undecidable](uniform-one-dimensional-fragment-with-counting.md)
+- [Horizontal and vertical adjacency in a grid encoding](grid-adjacency-interpretation.md)
+- [Counting axioms for grid encodings](counting-grid-axioms.md)
+- [The quarter-plane grid maps homomorphically into every model of the counting grid axioms](grid-homomorphism-into-counting-model.md)
+- [A square torus maps homomorphically into every finite model of the counting grid axioms](torus-homomorphism-into-finite-model.md)

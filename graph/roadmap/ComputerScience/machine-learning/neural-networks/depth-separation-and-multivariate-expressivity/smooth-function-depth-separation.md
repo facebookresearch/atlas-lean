@@ -30,17 +30,23 @@ Let $d \ge 2$ be an integer and let $\sigma : \mathbb{R} \to \mathbb{R}$ be an a
 
 ## Proof depends on
 
+
 - [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 - [Two-layer ReLU network with bias](../../supervised-learning/two-layer-neural-networks-and-barron-space/two-layer-re-lubias.md)
 - [Piece-count bound for univariate ReLU networks](../piece-count-bounds-for-univariate-relu-networks/net-pieces-le.md)
 - [Deep ReLU approximation of squaring and multiplication](../universal-approximation-and-barron-theory/relu-squaring-and-multiplication-approximation.md)
+- [Eldan–Shamir radial depth separation between two and three layers](radial-function-depth-separation.md)
+- [Affine transfer of an ellipsoid approximation to a ball](ellipsoid-to-ball-approximation-transfer.md)
+- [Signed radial shell sums as differences of ball indicators](signed-radial-shell-ball-decomposition.md)
+- [Width and squared error for networks approximating signed radial shells](signed-shell-network-approximation.md)
 
 ## Expansion
 
-A complete expansion separates the two regimes:
+1. **Quadratic piecewise-affine lower bound (Theorem 9).** Establish that on an interval of length $h>0$, the minimum squared Lebesgue $L^2$ error over affine approximants to a quadratic with leading coefficient $p_2$ is $p_2^2h^5/180$. Apply this bound to the $k$ pieces and use Hölder's inequality on their lengths to obtain $p_2^2/(180k^4)$ on $[0,1]$.
 
-1. **Piecewise-linear $L^2$ lower bound (Theorem 9).** Prove that on any interval of length $h$ the best affine approximation to a quadratic with leading coefficient $p_2$ has squared $L^2$ error $p_2^2 h^5 / 180$, and sum over the $k$ pieces with Hölder's inequality.
-2. **Ball-indicator lower and 3-layer upper bounds (Theorems 1 and 2).** Express the Eldan–Shamir hard function as a linear combination of rescaled Euclidean-ball indicators to deduce the $\ge c_2 / d^4$ 2-layer lower bound, and construct the 3-layer network approximating $\|x\|_2^2$ followed by a threshold.
+2. **Ball-indicator lower bound (Theorem 1).** The affine transfer and signed-shell lemmas give the ball approximants under a common density, express the shell sum in terms of ball indicators, and bound the combined width and error. Identify the specific Eldan–Shamir hard witness as a signed sum of $n=\Theta(d^2)$ shells under its continuous density, with a constant squared-error gap at exponential width under Assumptions 1 and 2. Choose the constants so that the aggregate width $2nw$ stays within the hard width range and the aggregate squared error $4n^2\varepsilon$ falls below the hard gap when $\varepsilon=c_2/d^4$.
+
+3. **Three-layer upper bound (Theorem 2).** Under Assumption 1, construct the first hidden layer by approximating the coordinate squares and summing them to approximate $\|x\|_2^2$. Use the second hidden layer to approximate the threshold at $1$, and justify the squared $L^2$ error bound for an arbitrary continuous input density, including control near the unit sphere and outside the region of uniform squaring approximation.
 
 ## Sources
 

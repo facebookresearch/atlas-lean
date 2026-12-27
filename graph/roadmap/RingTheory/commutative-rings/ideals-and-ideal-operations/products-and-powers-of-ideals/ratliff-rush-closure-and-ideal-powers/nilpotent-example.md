@@ -12,7 +12,11 @@ Let $F$ be a field and let $R=F[X]/(X^2)$. Write $e$ for the residue class of $X
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
 - [Non-zero-divisor](../../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
-- [Ratliff–Rush closure of an ideal](closure.md)
+- [Ratliff–Rush closure as a union of colons](colon-union.md)
+- [Colons of consecutive ideal powers](successive-power-colons.md)
+- [Ordinary powers by submodule multiplication](ordinary-powers-by-submodule-multiplication.md)
+- [The unit ideal is the whole semiring](one-as-an-ideal.md)
+- [Regular ideal](regular-ideal.md)
 
 ## Proof depends on
 

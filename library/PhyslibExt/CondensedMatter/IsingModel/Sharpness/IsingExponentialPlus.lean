@@ -244,9 +244,6 @@ def plusCorrTailSet (d : ℕ) (beta : ℝ) (n : ℕ) : Set ℝ :=
 noncomputable def plusCorrTailSup (d : ℕ) (beta : ℝ) (n : ℕ) : ℝ :=
   sSup (plusCorrTailSet d beta n)
 
-lemma plusCorrTailSet_nonempty (beta : ℝ) (n : ℕ) :
-    (plusCorrTailSet d beta n).Nonempty := ⟨0, Set.mem_insert 0 _⟩
-
 lemma plusCorrTailSet_bddAbove (beta : ℝ) (n : ℕ) :
     BddAbove (plusCorrTailSet d beta n) := by
   refine ⟨1, ?_⟩
@@ -260,15 +257,10 @@ lemma plusCorr_le_tailSup (beta : ℝ) (n : ℕ) (z : Site d)
   apply le_csSup (plusCorrTailSet_bddAbove (d := d) beta n)
   exact Set.mem_insert_iff.mpr (Or.inr ⟨z, hz, rfl⟩)
 
-lemma plusCorrTailSup_nonneg (beta : ℝ) (n : ℕ) :
-    0 ≤ plusCorrTailSup d beta n := by
-  apply le_csSup (plusCorrTailSet_bddAbove (d := d) beta n)
-  exact Set.mem_insert 0 _
-
 lemma plusCorrTailSup_le_one (beta : ℝ) (n : ℕ) :
     plusCorrTailSup d beta n ≤ 1 := by
   unfold plusCorrTailSup
-  apply csSup_le (plusCorrTailSet_nonempty (d := d) beta n)
+  apply csSup_le ⟨0, Set.mem_insert 0 _⟩
   rintro r (rfl | ⟨z, _, rfl⟩)
   · norm_num
   · exact plusCorr_le_one beta _ _
@@ -288,11 +280,10 @@ lemma plusCorrTailSup_step
     plusCorrTailSup d beta (n + isingSimonRadius d T) ≤
       phiIsing d beta T * plusCorrTailSup d beta n := by
   unfold plusCorrTailSup
-  apply csSup_le (plusCorrTailSet_nonempty (d := d) beta
-    (n + isingSimonRadius d T))
+  apply csSup_le ⟨0, Set.mem_insert 0 _⟩
   rintro r (rfl | ⟨z, hz, rfl⟩)
   · exact mul_nonneg (phiIsing_nonneg d hbeta T)
-      (plusCorrTailSup_nonneg (d := d) beta n)
+      (le_csSup (plusCorrTailSet_bddAbove (d := d) beta n) (Set.mem_insert 0 _))
   · have hzT : z ∉ T := by
       intro hzmem
       have hlt := cut_lt_isingSimonRadius (d := d) T hzmem
@@ -401,7 +392,8 @@ lemma plusCorr_exponential_of_phi_eq_zero
   have hstep := plusCorrTailSup_step beta hbeta T ho 1 (by omega)
   rw [hphi, zero_mul] at hstep
   have htail0 : plusCorrTailSup d beta (1 + R) = 0 :=
-    le_antisymm hstep (plusCorrTailSup_nonneg (d := d) beta (1 + R))
+    le_antisymm hstep
+      (le_csSup (plusCorrTailSet_bddAbove (d := d) beta (1 + R)) (Set.mem_insert 0 _))
   refine ⟨1, by norm_num, Real.exp ((R : ℝ) + 1), Real.exp_pos _, ?_⟩
   intro z
   let r := l1dist d (origin d) z

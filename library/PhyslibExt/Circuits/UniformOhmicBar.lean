@@ -89,7 +89,7 @@ noncomputable def resistance (σ A ℓ : ℝ) (_hσ : 0 < σ) : ℝ :=
 the cross-section, the terminal current is `I = (σ A / ℓ) V`. -/
 lemma terminalCurrent_eq_conductance_mul (σ A ℓ V : ℝ) (S : Set (ℝ × ℝ))
     (E J : ℝ × ℝ → ℝ) (hS : MeasurableSet S) (hSA : volume S = ENNReal.ofReal A) (hA : 0 < A)
-    (hℓ : 0 < ℓ) (hσ : 0 ≤ σ) (hE : ∀ p ∈ S, E p = uniformAxialField V ℓ)
+    (hℓ : 0 < ℓ) (hE : ∀ p ∈ S, E p = uniformAxialField V ℓ)
     (hJ : ∀ p ∈ S, J p = ohmCurrentDensity σ (E p)) :
     terminalCurrent S J = conductance σ A ℓ * V := by
   have hJconst : Set.EqOn J (fun _ : ℝ × ℝ => ohmCurrentDensity σ (uniformAxialField V ℓ)) S :=
@@ -117,7 +117,7 @@ lemma voltage_eq_resistance_mul_terminalCurrent (σ A ℓ V : ℝ) (S : Set (ℝ
     (hJ : ∀ p ∈ S, J p = ohmCurrentDensity σ (E p)) :
     V = resistance σ A ℓ hσ * terminalCurrent S J := by
   have hI :=
-    terminalCurrent_eq_conductance_mul σ A ℓ V S E J hS hSA hA hℓ hσ.le hE hJ
+    terminalCurrent_eq_conductance_mul σ A ℓ V S E J hS hSA hA hℓ hE hJ
   rw [hI]
   unfold resistance conductance
   have hσ' : σ ≠ 0 := ne_of_gt hσ
@@ -151,7 +151,7 @@ lemma terminalCurrent_eq_zero_of_conductivity_eq_zero (A ℓ V : ℝ) (S : Set (
     (hJ : ∀ p ∈ S, J p = ohmCurrentDensity 0 (E p)) :
     terminalCurrent S J = 0 := by
   have h :=
-    terminalCurrent_eq_conductance_mul 0 A ℓ V S E J hS hSA hA hℓ (le_refl 0) hE hJ
+    terminalCurrent_eq_conductance_mul 0 A ℓ V S E J hS hSA hA hℓ hE hJ
   rw [conductance_zero_left] at h
   simpa using h
 
@@ -161,12 +161,12 @@ terminals are swapped the voltage drop is `-V` and the axial current density is 
 current is then `-I`, and the law still reads `(σ A / ℓ) (-V)`. -/
 lemma terminalCurrent_reversed (σ A ℓ V : ℝ) (S : Set (ℝ × ℝ)) (E J : ℝ × ℝ → ℝ)
     (hS : MeasurableSet S) (hSA : volume S = ENNReal.ofReal A) (hA : 0 < A) (hℓ : 0 < ℓ)
-    (hσ : 0 ≤ σ) (hE : ∀ p ∈ S, E p = uniformAxialField V ℓ)
+    (hE : ∀ p ∈ S, E p = uniformAxialField V ℓ)
     (hJ : ∀ p ∈ S, J p = ohmCurrentDensity σ (E p)) :
     terminalCurrent S (fun p => -J p) = -terminalCurrent S J ∧
       terminalCurrent S (fun p => -J p) = conductance σ A ℓ * (-V) := by
   have hI :=
-    terminalCurrent_eq_conductance_mul σ A ℓ V S E J hS hSA hA hℓ hσ hE hJ
+    terminalCurrent_eq_conductance_mul σ A ℓ V S E J hS hSA hA hℓ hE hJ
   have hNeg : terminalCurrent S (fun p => -J p) = -terminalCurrent S J := by
     unfold terminalCurrent
     exact MeasureTheory.integral_neg _
@@ -183,7 +183,7 @@ lemma voltage_mul_terminalCurrent_nonneg (σ A ℓ V : ℝ) (S : Set (ℝ × ℝ
     (hJ : ∀ p ∈ S, J p = ohmCurrentDensity σ (E p)) :
     0 ≤ V * terminalCurrent S J := by
   have hI :=
-    terminalCurrent_eq_conductance_mul σ A ℓ V S E J hS hSA hA hℓ hσ hE hJ
+    terminalCurrent_eq_conductance_mul σ A ℓ V S E J hS hSA hA hℓ hE hJ
   rw [hI]
   have hG : 0 ≤ conductance σ A ℓ := by
     unfold conductance
@@ -196,7 +196,7 @@ lemma voltage_mul_terminalCurrent_nonneg (σ A ℓ V : ℝ) (S : Set (ℝ × ℝ
 `σ > 0`, on a unit-length bar the axial field `E x = 2 x` has terminal voltage `∫₀¹ E = 1`, yet the
 flux through the cross-section at `x = 0` is `0`, not the constant-field value `(σ A / 1) · 1`. -/
 lemma nonuniformField_constantShortcut_fails (σ A : ℝ) (S : Set (ℝ × ℝ))
-    (hS : MeasurableSet S) (hSA : volume S = ENNReal.ofReal A) (hA : 0 < A) (hσ : 0 < σ) :
+    (hS : MeasurableSet S) (hA : 0 < A) (hσ : 0 < σ) :
     (∫ x in (0 : ℝ)..1, 2 * x) = 1 ∧
       terminalCurrent S (fun _ => ohmCurrentDensity σ (2 * 0)) ≠
         conductance σ A 1 * ∫ x in (0 : ℝ)..1, 2 * x := by

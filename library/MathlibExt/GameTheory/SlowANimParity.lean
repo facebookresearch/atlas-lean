@@ -98,14 +98,14 @@ private theorem even_sum_iff {n k : ℕ} (hk : Odd k) {p q : Fin n → ℕ}
 
 end slowANim_one_odd_isP_iff
 
-set_option linter.unusedVariables false in
-/-- **P-positions of Slow A-Nim with A = {1, k}, k odd.** Let $k$ be odd with $1 \le k \le n$
+/-- **P-positions of Slow A-Nim with A = {1, k}, k odd.** Let $k$ be an odd natural number
 and let $A = \{1, k\}$. A position $p = (p_1, \dots, p_n)$ of Slow$A$-Nim on $n$ stacks is a
 P-position if and only if its total number of tokens $p_1 + \dots + p_n$ is even.
 
 Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
-Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Theorem 2. -/
-public theorem slowANim_one_odd_isP_iff (n k : ℕ) (hA : ({1, k} : Finset ℕ) ⊆ Finset.Icc 1 n)
+Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Theorem 2,
+stated there for $1 \le k \le n$; the case $k > n$ is derived here. -/
+public theorem slowANim_one_odd_isP_iff (n k : ℕ)
     (hk : Odd k) (p : Fin n → ℕ) :
     SpragueGrundy.IsP (slowANimGame n {1, k}) p ↔ Even (∑ i, p i) := by
   let G := slowANimGame n {1, k}

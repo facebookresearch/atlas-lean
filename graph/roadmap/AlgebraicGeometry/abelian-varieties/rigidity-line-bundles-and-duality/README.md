@@ -12,4 +12,7 @@ Basic theory of abelian varieties over a field: rigidity and commutativity, proj
 - [Dual abelian variety](dual-abelian-variety.md)
 - [Polarization](polarization.md)
 - [Line bundles on abelian varieties](line-bundles-on-abelian-varieties.md)
+- [Riemann–Roch for a line bundle on an abelian variety](riemann-roch-for-a-line-bundle.md)
+- [Degree of the homomorphism associated to a line bundle](degree-of-the-homomorphism-associated-to-a-line-bundle.md)
+- [Vanishing theorem for a line bundle on an abelian variety](vanishing-for-a-line-bundle.md)
 - [Zarhin's trick](zarhin-trick.md)

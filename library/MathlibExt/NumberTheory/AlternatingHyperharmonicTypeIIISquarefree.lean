@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.AlternatingHyperharmonic
+public import MathlibExt.NumberTheory.Harmonic.HyperharmonicAsymptotic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Nth
 public import Mathlib.Data.Nat.Squarefree
@@ -38,6 +39,10 @@ reference).
   along the even and the odd indices.
 * `MetaMathlibExt.sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent`:
   the eight asymptotics.
+* `MetaMathlibExt.sum_squarefreeKPrime_pow_mul_hyperharmonic_products_isEquivalent`:
+  the two cutoffs for a product of generalized, ordinary and type II hyperharmonic powers.
+  The bounds `1 ≤ α, β, m, n` are retained from Li's statement. They are not needed to
+  multiply equivalent sequences or to apply the summation formula, which allow zero powers.
 
 ## Proof outline
 
@@ -1529,7 +1534,8 @@ public theorem alternatingHyperharmonic_typeIII_isEquivalent {y p : ℕ} (hy : 1
 set_option linter.unusedVariables false in
 open sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent in
 /-- **Type III alternating hyperharmonic power sums weighted by squarefree $k$-prime numbers.**
-Let $\alpha, m, k, p, y \ge 1$ and $q \ge 2$ be integers. Let $p_{\ell,k}$ be the $\ell$-th
+Let $\alpha, m \ge 0$, $k, p, y \ge 1$, and $q \ge 2$ be integers (Li assumes $\alpha, m \ge 1$;
+extending to $\alpha, m \in \mathbb{N}$ is derived here). Let $p_{\ell,k}$ be the $\ell$-th
 squarefree number with exactly $k$ prime factors, let $H_n^{(s,r,3)}$ be the signed iterated
 partial sum of order $r$, with alternating signs, of the alternating generalized harmonic numbers
 $\bar H_n^{(s)} = \sum_{j=1}^{n} (-1)^{j-1} j^{-s}$, let $\zeta(q) = \sum_{n \ge 1} n^{-q}$, and
@@ -1568,7 +1574,7 @@ Source: Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024),
 Article 24.4.1, Theorem 18 (`jis-2024-24.4.1-thm-18`). -/
 public theorem sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
     {α m k p q y : ℕ}
-    (hα : 1 ≤ α) (hm : 1 ≤ m) (hk : 1 ≤ k) (hp : 1 ≤ p) (hy : 1 ≤ y) (hq : 2 ≤ q) :
+    (hk : 1 ≤ k) (hp : 1 ≤ p) (hy : 1 ≤ y) (hq : 2 ≤ q) :
     let pk : ℕ → ℕ := fun l =>
       Nat.nth (fun t => Squarefree t ∧ t.primeFactors.card = k) (l - 1)
     let ζq : ℝ := ∑' i : ℕ, 1 / (i : ℝ) ^ q
@@ -1750,5 +1756,101 @@ public theorem alternatingHyperharmonic_typeI_isEquivalent {y p : ℕ} (hy : 1 �
     simpa only [Nat.add_sub_cancel] using typeI_even_order_one d
   · obtain ⟨d, rfl⟩ : ∃ d : ℕ, y = d + 1 := ⟨y - 1, by omega⟩
     simpa only [Nat.add_sub_cancel] using typeI_even_order_zeta hp d
+
+open sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent in
+/-- **Mixed hyperharmonic product sums over squarefree numbers with $k$ prime factors.** Let
+$q_1 \ge 2$ and $q_2, \alpha, \beta, m, k, s, n, r_1, r_2 \ge 1$ be natural numbers. Let
+$p_{\ell,k}$ be the $\ell$th ($\ell \ge 1$) squarefree number with exactly $k$ prime factors.
+Write $H_\ell^{(q)} = \sum_{j=1}^{\ell} j^{-q}$ and
+$\bar H_\ell^{(q)} = \sum_{j=1}^{\ell} (-1)^{j-1} j^{-q}$; let $H_\ell^{(q,1)} = H_\ell^{(q)}$ and
+$H_\ell^{(q,r+1)} = \sum_{j=1}^{\ell} H_j^{(q,r)}$, and define $H_\ell^{(q,r,2)}$ by the same
+recursion from $H_\ell^{(q,1,2)} = \bar H_\ell^{(q)}$. Let $h_\ell^{(t)}$ be the hyperharmonic
+numbers, $h_\ell^{(0)} = 1/\ell$ and $h_\ell^{(t+1)} = \sum_{j=1}^{\ell} h_j^{(t)}$. Let
+$\zeta(q) = \sum_{i \ge 1} i^{-q}$ for $q \ge 2$, and let $\bar\zeta(q_2)$ be $\log 2$ if
+$q_2 = 1$ and $(1 - 2^{1-q_2}) \zeta(q_2)$ otherwise. Put
+$f(\ell) = p_{\ell,k}^{\alpha} (H_\ell^{(q_1,r_1)})^m (h_\ell^{(s)})^n
+(H_\ell^{(q_2,r_2,2)})^\beta$,
+$E = m(r_1 - 1) + n(s - 1) + \beta(r_2 - 1)$, $A = \alpha + E + 1$,
+$D = ((r_1 - 1)!)^m ((s - 1)!)^n ((r_2 - 1)!)^\beta$ and $Z = \zeta(q_1)^m \bar\zeta(q_2)^\beta$.
+Then, as the natural number $x$ tends to infinity,
+$$\sum_{\ell=1}^{x} f(\ell) \sim
+\frac{((k-1)!)^\alpha Z x^A (\log x)^{\alpha+n}}{A D (\log\log x)^{\alpha(k-1)}}$$
+and
+$$\sum_{1 \le \ell \le x,\ p_{\ell,k} \le x} f(\ell) \sim
+\frac{Z x^A (\log\log x)^{(E+1)(k-1)}}{A D ((k-1)!)^{E+1}
+(\log x)^{m(r_1-1)+n(s-2)+\beta(r_2-1)+1}}.$$
+
+The exponent of $\log x$ in the second formula is an integer, which is negative for some
+parameters with $s = 1$.
+
+Source: Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024),
+Article 24.4.1, Theorem 15 (`jis-2024-24.4.1-thm-15`). -/
+public theorem sum_squarefreeKPrime_pow_mul_hyperharmonic_products_isEquivalent
+    {q₁ q₂ α β m k s n r₁ r₂ : ℕ} (hq₁ : 2 ≤ q₁) (hq₂ : 1 ≤ q₂) (hα : 1 ≤ α) (hβ : 1 ≤ β)
+    (hm : 1 ≤ m) (hk : 1 ≤ k) (hs : 1 ≤ s) (hn : 1 ≤ n) (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂) :
+    let pk : ℕ → ℕ := fun l =>
+      Nat.nth (fun t => Squarefree t ∧ t.primeFactors.card = k) (l - 1)
+    let f : ℕ → ℝ := fun l =>
+      (pk l : ℝ) ^ α * (signedIteratedPartialSum false (generalizedHarmonic q₁) r₁ l) ^ m *
+        (hyperharmonic s l : ℝ) ^ n *
+        (signedIteratedPartialSum false (alternatingGeneralizedHarmonic q₂) r₂ l) ^ β
+    let E : ℕ := m * (r₁ - 1) + n * (s - 1) + β * (r₂ - 1)
+    let Z : ℝ := (∑' i : ℕ, 1 / (i : ℝ) ^ q₁) ^ m * alternatingZeta q₂ ^ β
+    let D : ℝ := ((r₁ - 1).factorial : ℝ) ^ m * ((s - 1).factorial : ℝ) ^ n *
+      ((r₂ - 1).factorial : ℝ) ^ β
+    ((fun x : ℕ => ∑ l ∈ Icc 1 x, f l) ~[atTop]
+      fun x : ℕ => ((k - 1).factorial : ℝ) ^ α * Z * Real.log x ^ (α + n) *
+        (x : ℝ) ^ (α + E + 1) /
+          (D * ((α + E + 1 : ℕ) : ℝ) * Real.log (Real.log x) ^ (α * (k - 1)))) ∧
+    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => pk l ≤ x), f l) ~[atTop]
+      fun x : ℕ => Z * (x : ℝ) ^ (α + E + 1) * Real.log (Real.log x) ^ ((E + 1) * (k - 1)) /
+        (((α + E + 1 : ℕ) : ℝ) * D * ((k - 1).factorial : ℝ) ^ (E + 1) *
+          Real.log x ^ ((m : ℤ) * ((r₁ : ℤ) - 1) + (n : ℤ) * ((s : ℤ) - 2) +
+            (β : ℤ) * ((r₂ : ℤ) - 1) + 1))) := by
+  -- Write the four positive exponents as successors before applying the general power rules.
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hα)
+  obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hβ)
+  obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hm)
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+  set α := a.succ
+  set β := b.succ
+  set m := i.succ
+  set n := j.succ
+  intro pk f E Z D
+  -- Treat the product as a single sequence with power E and logarithmic power n.
+  let g := fun l : ℕ => (signedIteratedPartialSum false (generalizedHarmonic q₁) r₁ l) ^ m *
+    (hyperharmonic s l : ℝ) ^ n *
+    (signedIteratedPartialSum false (alternatingGeneralizedHarmonic q₂) r₂ l) ^ β
+  have hg : g ~[atTop] fun l : ℕ => Z / D * (l : ℝ) ^ E * Real.log l ^ n := by
+    have h₁ := (generalizedHyperharmonic_isEquivalent hq₁ hr₁).pow m
+    have h₂ := (hyperharmonic_isEquivalent s hs).pow n
+    have h₃ := (alternatingHyperharmonic_typeII_isEquivalent hr₂ hq₂).pow β
+    refine ((h₁.mul h₂).mul h₃).congr_right (Eventually.of_forall fun l => ?_)
+    simp only [Pi.mul_apply, Pi.pow_apply, E, Z, D, mul_pow, div_eq_mul_inv, mul_inv]
+    ring
+  have hc : 0 < Z / D := by
+    have hz := zeta_pos hq₁
+    have ha := alternatingZeta_pos hq₂
+    unfold Z D
+    positivity
+  have hf (l : ℕ) : f l = (pk l : ℝ) ^ α * g l := by simp only [f, g, mul_assoc]
+  obtain ⟨hS, hT⟩ := master (α := α) (m := 1) hk hc hg
+  simp only [one_mul, pow_one] at hS hT
+  simp only [hf]
+  refine ⟨hS.congr_right (Eventually.of_forall fun x => ?_), hT.congr_right ?_⟩
+  · simp only [div_eq_mul_inv, mul_inv]
+    ring
+  · -- Keep the exponent in ℤ: for s = 1 the factor (log x)^n can dominate the denominator.
+    have he : (m : ℤ) * ((r₁ : ℤ) - 1) + (n : ℤ) * ((s : ℤ) - 2) +
+        (β : ℤ) * ((r₂ : ℤ) - 1) + 1 = ((E + 1 : ℕ) : ℤ) - n := by
+      unfold E
+      push_cast [Nat.cast_sub hr₁, Nat.cast_sub hs, Nat.cast_sub hr₂]
+      ring
+    have hlog : Tendsto (fun x : ℕ => Real.log x) atTop atTop :=
+      Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+    filter_upwards [hlog.eventually_ne_atTop 0] with x hx
+    rw [he, zpow_sub₀ hx, zpow_natCast, zpow_natCast]
+    simp only [div_eq_mul_inv, mul_inv, inv_inv]
+    ring
 
 end MetaMathlibExt

@@ -2,15 +2,6 @@
 
 Let $F$ be a field and $n\ge 2$. A matrix is central in $\mathrm{SL}_n(F)$ if and only if it has the form $\lambda I_n$, where $I_n$ is the identity matrix and $\lambda\in F$ satisfies $\lambda^n=1$.
 
-## Depends on
-
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Center of a group](../../../group-basics/group-center.md)
-
-## Proof depends on
-
-- [Elementary transvection](../../double-commutators-of-transvections/is-elementary-transvection.md)
-
 ## Remarks
 
 [`Matrix.SpecialLinearGroup.mem_center_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/SpecialLinearGroup.lean#L369 "Matrix.SpecialLinearGroup.mem_center_iff") gives the corresponding characterization over an arbitrary commutative ring.

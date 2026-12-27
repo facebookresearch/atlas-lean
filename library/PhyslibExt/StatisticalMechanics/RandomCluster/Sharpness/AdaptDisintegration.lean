@@ -194,12 +194,6 @@ lemma adsD_adaptWt_mono_V {n : ℕ} (U : Fin n → ℝ) (m s : ℕ) :
     · simp only [h2, ite_true]; exact le_refl _
     · simp only [h2, ite_false]; exact hle i
 
-lemma adsD_f_adaptWt_mono_V {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
-    (hmono : IsMonotonicMeasure μ) {n : ℕ} (σ : Fin n → E) {f : ConfigSpace E → ℝ}
-    (hf : Monotone f) (U : Fin n → ℝ) (m s : ℕ) :
-    Monotone (fun V : Fin n → ℝ => f (codeMap μ σ (adaptWt U V m s))) :=
-  fun _ _ hle => hf ((codeMap_mono_u hpos hmono σ) ((adsD_adaptWt_mono_V U m s) hle))
-
 lemma adsD_coord_adaptWt_mono_V {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (hmono : IsMonotonicMeasure μ) {n : ℕ} (σ : Fin n → E) (e : E) (U : Fin n → ℝ) (m s : ℕ) :
     Monotone (fun V : Fin n → ℝ => Lindeberg.coord e (codeMap μ σ (adaptWt U V m s))) :=

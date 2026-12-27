@@ -2,7 +2,7 @@
 
 A classical subsolution of a uniformly elliptic second-order equation with nonnegative zeroth-order coefficient cannot exceed its positive boundary maximum anywhere in a bounded domain.
 
-Let $n \ge 1$, let $U \subseteq \mathbb{R}^n$ be a nonempty bounded open set, and let $L$ be a nondivergence-form uniformly elliptic operator on $U$ with continuous bounded coefficients $a^{ij}, b^i, c$ on $U$. Let $u \in C^2(U) \cap C(\overline{U})$ satisfy $Lu \le 0$ in $U$.
+Let $n \ge 1$, let $U \subseteq \mathbb{R}^n$ be a nonempty bounded open set, and let $L$ be a nondivergence-form uniformly elliptic operator on $U$ with bounded drift coefficients $b^i$ on $U$ (dropping continuity of $a^{ij}, b^i, c$ and boundedness of $a^{ij}, c$ is derived here). Let $u \in C^2(U) \cap C(\overline{U})$ satisfy $Lu \le 0$ in $U$.
 
 1. If $c \equiv 0$ in $U$, then
 

@@ -39,13 +39,4 @@ The remaining target here is a polynomial-time many-one reduction from SAT
 `CSLibExt.Complexity.NPComplete.MinimumLinearArrangementMemNP`.
 -/
 
-/-- **SAT reduces to MINIMUM LINEAR ARRANGEMENT.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), MINIMUM LINEAR ARRANGEMENT. -/
-public theorem_wanted satDec_polyManyOneRed_minimumLinearArrangement :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumLinearArrangementDec
-
 end MetaMathlibExt.Complexity.NPComplete.MinimumLinearArrangement

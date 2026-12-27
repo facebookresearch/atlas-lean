@@ -1,8 +1,4 @@
-# Log unaligned Penalty
+# Natural logarithm of a natural-number power
 
-For any end lengths `n,m` in bases, `log (unalignedPenalty n m) = (n+m) log(10^(-93/10)/3)`.
-Here `log` is the natural logarithm; the per-base factor is the Q93 mismatch probability.
-
-## Sources
-
-- Shukla et al. (2015), Online Methods, “Allele inference”, <https://doi.org/10.1038/nbt.3344>.
+Set $L(0) = 0$ and $L(t) = \ln |t|$ for $t \ne 0$. For all real $x \in \mathbb{R}$ and integers
+$n \ge 0$, $L(x^n) = n L(x)$, with $0^0 = 1$.

@@ -143,7 +143,7 @@ example :
       (t := 1) (by constructor <;> norm_num)
     exact h
   · have h := ThermalPowerPorts.glued_integral_on_piece (C := 2) (Krad := 1)
-      (m := 2) (by norm_num) hτ hcont hode (j := 0) (by norm_num) (t := 1)
+      (m := 2) (by norm_num) hcont hode (j := 0) (by norm_num) (t := 1)
       (by constructor <;> norm_num)
     simpa [ThermalPowerPorts.radiatorRate] using h
 

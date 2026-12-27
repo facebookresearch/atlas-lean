@@ -76,6 +76,9 @@ private def runCases (args : List String) : IO Unit := do
   let cycle := randomlyPermute three (historyThree ⟨1, by decide⟩ ⟨1, by decide⟩)
   check "three-cycle original-label orientation" cycle.ret.toList
     (if args == ["wrong-orientation"] then [2, 0, 1] else [1, 2, 0])
+  check "lazy fold visits fixed entries with their positions"
+    (randomlyPermuteFold three (historyThree ⟨1, by decide⟩ ⟨1, by decide⟩)
+      (fun acc i x => (i.val, x) :: acc) []) [(2, 0), (1, 2), (0, 1)]
   let repeated : Vector String 3 := ⟨#["a", "a", "b"], rfl⟩
   let repeatedResult := randomlyPermute repeated (historyThree ⟨2, by decide⟩ ⟨1, by decide⟩)
   check "repeated values" repeatedResult.ret.toList ["b", "a", "a"]

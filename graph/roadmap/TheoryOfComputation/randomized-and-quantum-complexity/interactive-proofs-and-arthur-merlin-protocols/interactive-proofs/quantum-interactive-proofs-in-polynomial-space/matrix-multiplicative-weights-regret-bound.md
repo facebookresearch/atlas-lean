@@ -1,6 +1,6 @@
 # Regret bound for the matrix multiplicative weights update
 
-Let $M^{(1)}, \dots, M^{(T)}$ be Hermitian $D \times D$ matrices with $0 \preceq M^{(t)} \preceq I$, let $\eta > 0$, and define density matrices
+Let $M^{(1)}, \dots, M^{(T)}$ be Hermitian $D \times D$ matrices with $0 \preceq M^{(t)} \preceq I$, let $\eta \in \mathbb{R}$, and define density matrices
 
 $$
 \rho^{(t)} = \frac{\exp\big(-\eta \sum_{s < t} M^{(s)}\big)}{\mathrm{Tr} \exp\big(-\eta \sum_{s < t} M^{(s)}\big)} .

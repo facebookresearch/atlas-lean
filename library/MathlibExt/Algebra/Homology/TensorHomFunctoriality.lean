@@ -61,20 +61,6 @@ private def tensorHomRightAddHom
 
 /-- Let C be a preadditive monoidal category with tensor product additive in each variable, I an
 additive monoid with decidable equality, and c a complex shape on I equipped with tensor signs.
-Let f : K₁ → L₁ and g_j : K₂ → L₂ be complex maps, with source and target tensor complexes
-defined, and let s be a finite subset of an arbitrary index type J. Then tensorHom(f,∑_{j∈s}g_j)
-= ∑_{j∈s}tensorHom(f,g_j). -/
-theorem tensorHom_sum
-    {K₁ L₁ K₂ L₂ : HomologicalComplex C c}
-    [HasTensor K₁ K₂] [HasTensor L₁ L₂]
-    (f : K₁ ⟶ L₁) {J : Type*} (s : Finset J)
-    (g : J → (K₂ ⟶ L₂)) :
-    tensorHom f (∑ j ∈ s, g j) =
-      ∑ j ∈ s, tensorHom f (g j) :=
-  map_sum (tensorHomRightAddHom f) g s
-
-/-- Let C be a preadditive monoidal category with tensor product additive in each variable, I an
-additive monoid with decidable equality, and c a complex shape on I equipped with tensor signs.
 Let K₁, L₁, K₂, L₂ be complexes of shape c in C such that the tensor complexes K₁ ⊗ K₂ and
 L₁ ⊗ L₂ exist (`HasTensor K₁ K₂` and `HasTensor L₁ L₂`). For a fixed complex map
 g : K₂ → L₂, the map f ↦ tensorHom(f,g) from complex maps K₁ → L₁ to maps K₁ ⊗ K₂ → L₁ ⊗ L₂,

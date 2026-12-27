@@ -12,6 +12,8 @@ This chapter develops three landmark theorems on stable stems: Adams's Hopf inva
 - [Adams complex and real e-invariants](adams-e-invariant.md)
 - [Image of the J-homomorphism and Bernoulli denominators](image-of-j-bernoulli-theorem.md)
 - [Kervaire–Arf invariant of a framed manifold](kervaire-invariant-framed-manifold.md)
+- [The mod-2 Adams E2-page of the sphere through filtration two](adams-e2-through-filtration-two.md)
+- [The filtration-two edge homomorphism in the mod-2 Adams spectral sequence](adams-filtration-two-edge.md)
 - [Browder theorem on the Kervaire invariant](browder-kervaire-invariant-criterion.md)
 - [Existence of framed manifolds of Kervaire invariant one in dimensions 2, 6, 14, 30, and 62](classical-kervaire-invariant-existence.md)
 - [Hill–Hopkins–Ravenel Kervaire invariant one theorem](hill-hopkins-ravenel-kervaire-theorem.md)

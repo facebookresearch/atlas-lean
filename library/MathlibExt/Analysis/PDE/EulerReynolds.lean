@@ -164,17 +164,16 @@ def IsWeakBalance (v : V n × ℝ → V n) (F : V n × ℝ → M n) : Prop :=
     ∀ i, (∫ z, v z i * fderiv ℝ φ z (0, 1) +
       ∑ j, F z i j * fderiv ℝ φ z (EuclideanSpace.single j 1, 0)) = 0
 
-/-- For an essentially bounded triple in dimension `n ≥ 2`, the linear system with flux
-`u + qI` and the almost-everywhere constraint `u = v ⊗ v - (|v|²/n)I` is equivalent to
-incompressible Euler with pressure `q - |v|²/n` together with the same constraint.
-The dimension and boundedness hypotheses specify the setting; the proof only uses the
-almost-everywhere equality of the two total fluxes under the constraint.
+/-- For any triple `(v, u, q)` in dimension `n ≥ 2`, the linear system with flux `u + qI` and the
+almost-everywhere constraint `u = v ⊗ v - (|v|²/n)I` is equivalent to incompressible Euler with
+pressure `q - |v|²/n` together with the same constraint. De Lellis and Székelyhidi assume an
+essentially bounded triple; the statement without essential boundedness is proved here (`_hn` keeps
+the dimension `n ≥ 2` positive in `|v|²/n`).
 
 Source: [C. De Lellis and L. Székelyhidi Jr., *The Euler equations as a differential
 inclusion* (§2, Lemma 2.1)][delellis2009euler] (not read; unverified). -/
 theorem differentialInclusion_iff (_hn : 2 ≤ n) (v : V n × ℝ → V n)
-    (u : V n × ℝ → symmetricTraceFree n) (q : V n × ℝ → ℝ)
-    (_hb : MemLp (fun z => ((v z, u z), q z)) ⊤ volume) :
+    (u : V n × ℝ → symmetricTraceFree n) (q : V n × ℝ → ℝ) :
     let constraint := ∀ᵐ z ∂volume, (u z).val = vecMulVec (v z) (v z) -
       (‖v z‖ ^ 2 / n) • (1 : M n)
     (IsWeakBalance v (fun z => (u z).val + q z • (1 : M n)) ∧ constraint) ↔

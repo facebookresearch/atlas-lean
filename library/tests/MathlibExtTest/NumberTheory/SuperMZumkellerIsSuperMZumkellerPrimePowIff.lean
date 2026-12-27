@@ -22,12 +22,12 @@ open MathlibExt.NumberTheory.SuperMZumkellerWanted
 
 -- `4 = 2 ^ 2` is super-m-Zumkeller since `2 % 16 = 2`.
 example : IsSuperMZumkeller (2 ^ 2) :=
-  (isSuperMZumkeller_prime_pow_iff 2 Nat.prime_two 2 (by decide)).mpr (by decide)
+  (isSuperMZumkeller_prime_pow_iff 2 Nat.prime_two 2).mpr (by decide)
 
 -- `3 = 3 ^ 1` is not super-m-Zumkeller since `1 % 16 = 1`.
 example : ¬ IsSuperMZumkeller (3 ^ 1) := by
   intro h
-  have hmem := (isSuperMZumkeller_prime_pow_iff 3 Nat.prime_three 1 (by decide)).mp h
+  have hmem := (isSuperMZumkeller_prime_pow_iff 3 Nat.prime_three 1).mp h
   exact absurd hmem (by decide)
 
 end MathlibExtTest.NumberTheory.SuperMZumkellerIsSuperMZumkellerPrimePowIff

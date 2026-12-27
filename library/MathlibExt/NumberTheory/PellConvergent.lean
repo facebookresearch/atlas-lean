@@ -49,7 +49,7 @@ Source: J.-L. Lagrange (1770). Listed as §84 in O. Knill, Some Fundamental Theo
 (https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf). Via
 leanprover/lean-eval@38361be, problem `pell_solution_convergent`. -/
 theorem pell_solution_is_convergent
-    (d : ℤ) (_hd : Squarefree d) (hd0 : 0 < d)
+    (d : ℤ) (hd0 : 0 < d)
     (x y : ℤ) (hx : 0 < x) (hy : 0 < y)
     (hsol : x ^ 2 - d * y ^ 2 = 1) :
     ∃ n : ℕ, (GenContFract.of (Real.sqrt (d : ℝ))).convs n = (x : ℝ) / (y : ℝ) := by

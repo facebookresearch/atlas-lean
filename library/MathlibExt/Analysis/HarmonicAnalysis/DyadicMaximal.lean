@@ -71,9 +71,6 @@ theorem dyadicInterval_eq_preimage (k m : ℤ) :
     dyadicInterval k m = dyadicIndex k ⁻¹' {m} := by
   ext x; simp [mem_dyadicInterval_iff]
 
-theorem measurable_dyadicIndex (k : ℤ) : Measurable (dyadicIndex k) :=
-  Int.measurable_floor.comp (measurable_id.mul_const _)
-
 theorem measurableSet_dyadicInterval (k m : ℤ) : MeasurableSet (dyadicInterval k m) :=
   measurableSet_Ico
 
@@ -129,14 +126,15 @@ theorem measurable_dyadicAverage (k : ℤ) (f : ℝ → E) : Measurable (dyadicA
   have : dyadicAverage k f =
       (fun m : ℤ => ⨍⁻ y in dyadicInterval k m, ‖f y‖ₑ ∂volume) ∘ dyadicIndex k := rfl
   rw [this]
-  exact (measurable_of_countable _).comp (measurable_dyadicIndex k)
+  exact (measurable_of_countable _).comp
+    (Int.measurable_floor.comp (measurable_id.mul_const _))
 
 theorem measurable_dyadicMaximalFunction (f : ℝ → E) :
     Measurable (dyadicMaximalFunction f) :=
   Measurable.iSup fun k => measurable_dyadicAverage k f
 
 theorem mul_volume_preimage_le_lintegral {f : ℝ → E} {k : ℤ} {T : Set ℤ} {c : ℝ≥0∞}
-    (hT : ∀ m ∈ T, c < ⨍⁻ y in dyadicInterval k m, ‖f y‖ₑ ∂volume) :
+    (hT : ∀ m ∈ T, c ≤ ⨍⁻ y in dyadicInterval k m, ‖f y‖ₑ ∂volume) :
     c * volume (dyadicIndex k ⁻¹' T) ≤ ∫⁻ y in dyadicIndex k ⁻¹' T, ‖f y‖ₑ := by
   have hU : dyadicIndex k ⁻¹' T = ⋃ m ∈ T, dyadicInterval k m := by
     ext x; simp [mem_dyadicInterval_iff]
@@ -150,7 +148,7 @@ theorem mul_volume_preimage_le_lintegral {f : ℝ → E} {k : ℤ} {T : Set ℤ}
     lintegral_biUnion T.to_countable (fun m _ => measurableSet_dyadicInterval k m) hd,
     ← ENNReal.tsum_mul_left]
   refine ENNReal.tsum_le_tsum fun m => ?_
-  have h := (hT m m.2).le
+  have h := hT m m.2
   rwa [setLAverage_eq, ENNReal.le_div_iff_mul_le (Or.inl (volume_dyadicInterval_pos k m).ne')
     (Or.inl (volume_dyadicInterval_ne_top k m))] at h
 
@@ -201,14 +199,15 @@ theorem mul_volume_window_le (f : ℝ → E) (c : ℝ≥0∞) (a b : ℤ) :
     rw [hj j (Finset.mem_Ico.1 hjm).2.le]
     exact hx' j hjm
   have hmeas : ∀ k, MeasurableSet (S k) := fun k => by
-    rw [hS k]; exact measurable_dyadicIndex k (MeasurableSet.of_discrete)
+    rw [hS k]
+    exact Int.measurable_floor.comp (measurable_id.mul_const _) MeasurableSet.of_discrete
   rw [hU, measure_biUnion_finset hd (fun k _ => hmeas k),
     lintegral_biUnion_finset hd (fun k _ => hmeas k), Finset.mul_sum]
   refine Finset.sum_le_sum fun k _ => ?_
   rw [hS k]
   refine mul_volume_preimage_le_lintegral ?_
   rintro m ⟨x, ⟨hx, -⟩, rfl⟩
-  exact hx
+  exact hx.le
 
 /-- **Weak type (1,1) of the dyadic maximal function, localized form.** For every function
 `f : ℝ → E` and every `c`, `c |{M_d f > c}| ≤ ∫_{M_d f > c} ‖f‖`. This is the sharper bound
@@ -529,10 +528,30 @@ theorem dyadicAverage_le_indicator_add (k : ℤ) (f : ℝ → E) (s : ℝ≥0∞
       rw [ENNReal.add_div, ENNReal.mul_div_cancel_right (volume_dyadicInterval_pos _ _).ne'
         (volume_dyadicInterval_ne_top _ _)]
 
-theorem volume_two_mul_lt_dyadicMaximalFunction_le (f : ℝ → E) {s : ℝ≥0∞} (hs0 : s ≠ 0)
-    (hs : s ≠ ∞) :
+theorem volume_two_mul_lt_dyadicMaximalFunction_le (f : ℝ → E) {s : ℝ≥0∞} :
     volume {x | 2 * s < dyadicMaximalFunction f x} ≤
       s⁻¹ * ∫⁻ y, {y | s < ‖f y‖ₑ}.indicator (fun y => ‖f y‖ₑ) y := by
+  by_cases hs0 : s = 0
+  · subst hs0
+    have hind : ∫⁻ y, {y | 0 < ‖f y‖ₑ}.indicator (fun y => ‖f y‖ₑ) y = ∫⁻ y, ‖f y‖ₑ := by
+      refine lintegral_congr fun y => ?_
+      by_cases h : 0 < ‖f y‖ₑ
+      · rw [indicator_of_mem (show y ∈ {y | 0 < ‖f y‖ₑ} from h)]
+      · rw [indicator_of_notMem (show y ∉ {y | 0 < ‖f y‖ₑ} from h)]
+        exact (le_zero_iff.1 (not_lt.1 h)).symm
+    rcases eq_or_ne (∫⁻ y, ‖f y‖ₑ) 0 with h0 | h0
+    · have hM : ∀ x, dyadicMaximalFunction f x = 0 := fun x =>
+        le_antisymm (iSup_le fun k => (dyadicAverage_le_div k f x).trans
+          (by rw [h0, ENNReal.zero_div])) zero_le
+      have : {x | 2 * (0 : ℝ≥0∞) < dyadicMaximalFunction f x} = ∅ := by
+        ext x; simp [hM x]
+      rw [this, measure_empty]; exact zero_le
+    · rw [hind, ENNReal.inv_zero, ENNReal.top_mul h0]; exact le_top
+  by_cases hs : s = ∞
+  · subst hs
+    have : {x | 2 * (∞ : ℝ≥0∞) < dyadicMaximalFunction f x} = ∅ := by
+      ext x; simp
+    rw [this, measure_empty]; exact zero_le
   set g : ℝ → ℝ≥0∞ := {y | s < ‖f y‖ₑ}.indicator fun y => ‖f y‖ₑ with hg
   have hsub : {x | 2 * s < dyadicMaximalFunction f x} ⊆ {x | s < dyadicMaximalFunction g x} := by
     intro x hx
@@ -554,31 +573,42 @@ theorem volume_two_mul_lt_dyadicMaximalFunction_le (f : ℝ → E) {s : ℝ≥0�
     _ ≤ s⁻¹ * ∫⁻ y, g y := by gcongr
 
 
-theorem lintegral_rpow_eq_lintegral_volume_mul {M : ℝ → ℝ≥0∞} (hM : Measurable M) {p : ℝ}
+theorem lintegral_rpow_eq_lintegral_volume_mul {M : ℝ → ℝ≥0∞} (hM : AEMeasurable M) {p : ℝ}
     (hp : 0 < p) :
     ∫⁻ x, M x ^ p =
       ∫⁻ t in Ioi (0 : ℝ), volume {x | ENNReal.ofReal t < M x} *
         ENNReal.ofReal (p * t ^ (p - 1)) := by
-  have hFm : Measurable fun t : ℝ => ENNReal.ofReal (p * t ^ (p - 1)) :=
-    ENNReal.measurable_ofReal.comp (measurable_const.mul (measurable_id.pow_const _))
-  simp_rw [rpow_eq_lintegral (M _) hp]
-  rw [lintegral_lintegral_swap]
-  · refine lintegral_congr fun t => ?_
-    have : (fun x => {t : ℝ | ENNReal.ofReal t < M x}.indicator
-        (fun t => ENNReal.ofReal (p * t ^ (p - 1))) t) =
-        {x | ENNReal.ofReal t < M x}.indicator (fun _ => ENNReal.ofReal (p * t ^ (p - 1))) := by
-      ext x; simp [Set.indicator_apply]
-    rw [this, lintegral_indicator_const (measurableSet_lt measurable_const hM), mul_comm]
-  · apply Measurable.aemeasurable
-    have hs : MeasurableSet {z : ℝ × ℝ | ENNReal.ofReal z.2 < M z.1} :=
-      measurableSet_lt (ENNReal.measurable_ofReal.comp measurable_snd) (hM.comp measurable_fst)
-    have : Function.uncurry (fun x t => {t : ℝ | ENNReal.ofReal t < M x}.indicator
-        (fun t => ENNReal.ofReal (p * t ^ (p - 1))) t) =
-        {z : ℝ × ℝ | ENNReal.ofReal z.2 < M z.1}.indicator
-          (fun z => ENNReal.ofReal (p * z.2 ^ (p - 1))) := by
-      ext ⟨x, t⟩; simp [Set.indicator_apply]
-    rw [this]
-    exact (hFm.comp measurable_snd).indicator hs
+  have key : ∀ M : ℝ → ℝ≥0∞, Measurable M → ∫⁻ x, M x ^ p =
+      ∫⁻ t in Ioi (0 : ℝ), volume {x | ENNReal.ofReal t < M x} *
+        ENNReal.ofReal (p * t ^ (p - 1)) := by
+    intro M hM
+    have hFm : Measurable fun t : ℝ => ENNReal.ofReal (p * t ^ (p - 1)) :=
+      ENNReal.measurable_ofReal.comp (measurable_const.mul (measurable_id.pow_const _))
+    simp_rw [rpow_eq_lintegral (M _) hp]
+    rw [lintegral_lintegral_swap]
+    · refine lintegral_congr fun t => ?_
+      have : (fun x => {t : ℝ | ENNReal.ofReal t < M x}.indicator
+          (fun t => ENNReal.ofReal (p * t ^ (p - 1))) t) =
+          {x | ENNReal.ofReal t < M x}.indicator (fun _ => ENNReal.ofReal (p * t ^ (p - 1))) := by
+        ext x; simp [Set.indicator_apply]
+      rw [this, lintegral_indicator_const (measurableSet_lt measurable_const hM), mul_comm]
+    · apply Measurable.aemeasurable
+      have hs : MeasurableSet {z : ℝ × ℝ | ENNReal.ofReal z.2 < M z.1} :=
+        measurableSet_lt (ENNReal.measurable_ofReal.comp measurable_snd) (hM.comp measurable_fst)
+      have : Function.uncurry (fun x t => {t : ℝ | ENNReal.ofReal t < M x}.indicator
+          (fun t => ENNReal.ofReal (p * t ^ (p - 1))) t) =
+          {z : ℝ × ℝ | ENNReal.ofReal z.2 < M z.1}.indicator
+            (fun z => ENNReal.ofReal (p * z.2 ^ (p - 1))) := by
+        ext ⟨x, t⟩; simp [Set.indicator_apply]
+      rw [this]
+      exact (hFm.comp measurable_snd).indicator hs
+  have e1 : ∫⁻ x, M x ^ p = ∫⁻ x, hM.mk M x ^ p :=
+    lintegral_congr_ae (hM.ae_eq_mk.mono fun x hx => by dsimp only; rw [hx])
+  rw [e1, key _ hM.measurable_mk]
+  refine lintegral_congr fun t => ?_
+  congr 1
+  refine measure_congr (hM.ae_eq_mk.mono fun x hx => ?_)
+  simp only [Set.mem_ofPred_eq, hx]
 
 theorem volume_mul_le_lintegral_split (f : ℝ → E) {p t : ℝ} (ht : 0 < t) :
     volume {x | ENNReal.ofReal t < dyadicMaximalFunction f x} *
@@ -586,11 +616,10 @@ theorem volume_mul_le_lintegral_split (f : ℝ → E) {p t : ℝ} (ht : 0 < t) :
       ∫⁻ x, {x | ENNReal.ofReal (t / 2) < ‖f x‖ₑ}.indicator (fun y => ‖f y‖ₑ) x *
         ENNReal.ofReal (2 * p * t ^ (p - 2)) := by
   have ht2 : 0 < t / 2 := half_pos ht
-  have hs0 : ENNReal.ofReal (t / 2) ≠ 0 := by simpa using ht2
   have h2s : ENNReal.ofReal t = 2 * ENNReal.ofReal (t / 2) := by
     rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
     congr 1; ring
-  have hw := volume_two_mul_lt_dyadicMaximalFunction_le f hs0 ENNReal.ofReal_ne_top
+  have hw := volume_two_mul_lt_dyadicMaximalFunction_le f (s := ENNReal.ofReal (t / 2))
   rw [← h2s] at hw
   have hinv : (ENNReal.ofReal (t / 2))⁻¹ * ENNReal.ofReal (p * t ^ (p - 1)) =
       ENNReal.ofReal (2 * p * t ^ (p - 2)) := by
@@ -695,7 +724,7 @@ theorem lintegral_rpow_dyadicMaximal_le_two_rpow_mul {f : ℝ → E}
   calc ∫⁻ x, dyadicMaximalFunction f x ^ p
       = ∫⁻ t in Ioi (0 : ℝ), volume {x | ENNReal.ofReal t < dyadicMaximalFunction f x} *
           ENNReal.ofReal (p * t ^ (p - 1)) :=
-        lintegral_rpow_eq_lintegral_volume_mul (measurable_dyadicMaximalFunction f)
+        lintegral_rpow_eq_lintegral_volume_mul (measurable_dyadicMaximalFunction f).aemeasurable
           (by linarith)
     _ ≤ ∫⁻ t in Ioi (0 : ℝ), ∫⁻ x,
           {x | ENNReal.ofReal (t / 2) < ‖f x‖ₑ}.indicator (fun y => ‖f y‖ₑ) x *
@@ -767,7 +796,8 @@ theorem lintegral_rpow_le_lintegral_mul_dyadicMaximalFunction {f : ℝ → E}
       _ = _ := by ring
   calc ∫⁻ x, dyadicMaximalFunction f x ^ p
       = ∫⁻ t in Ioi (0 : ℝ), volume {x | ENNReal.ofReal t < dyadicMaximalFunction f x} *
-          ENNReal.ofReal (p * t ^ (p - 1)) := lintegral_rpow_eq_lintegral_volume_mul hMm hp0
+          ENNReal.ofReal (p * t ^ (p - 1)) :=
+        lintegral_rpow_eq_lintegral_volume_mul hMm.aemeasurable hp0
     _ ≤ _ := setLIntegral_mono' measurableSet_Ioi hstep
     _ = _ := lintegral_lintegral_swap hΦm
     _ = ∫⁻ x, ENNReal.ofReal (p / (p - 1)) *

@@ -1,26 +1,32 @@
 # Reference limits of the co-orientational order parameter
 
-**Setting.** Let $P = \{\vec p_i\}$ and $Q = \{\vec q_i\}$ be two families of planar unit pseudo-vectors at the same sites, with orientational order parameters $\mathrm{OOP}_P$, $\mathrm{OOP}_Q$ and co-orientational order parameter $\mathrm{COOP}_{PQ}$, as in [Orientational and co-orientational order parameters of planar fibers](orientational-and-co-orientational-order.md). By rotation invariance take both directors along $(1, 0)$, so $\mathrm{OOP}_K = \langle \cos 2\varphi^K_i\rangle$ and $\langle \sin 2\varphi^K_i\rangle = 0$.
+**Setting.** Let $P = \{\vec p_i\}$ and $Q = \{\vec q_i\}$ be two families of planar unit pseudo-vectors with angles $\alpha_i$ and $\beta_i$ at the same $n \ge 1$ sites, with orientational order parameters $\mathrm{OOP}_P$, $\mathrm{OOP}_Q$ and co-orientational order parameter $\mathrm{COOP}_{PQ}$, as in [Orientational and co-orientational order parameters of planar fibers](orientational-and-co-orientational-order.md). Brackets denote the uniform average over the sites. Two angle families $a$ and $b$ are independent as orientations if, for all $\pi$-periodic functions $f,g : \mathbb R \to \mathbb R$,
 
-**Uncorrelated limit.** If the orientations of $P$ and $Q$ are independent, then
+$$\langle f(a_i)g(b_i)\rangle = \langle f(a_i)\rangle\,\langle g(b_i)\rangle.$$
 
-$$\mathrm{COOP}_u = \big\langle 2(p_{i,x} q_{i,x} + p_{i,y} q_{i,y})^2 - 1 \big\rangle = \langle 2p_{i,x}^2 - 1\rangle\,\langle 2 q_{i,x}^2 - 1\rangle = \mathrm{OOP}_P \cdot \mathrm{OOP}_Q .$$
+**Uncorrelated limit.** Suppose $\alpha$ and $\beta$ are independent in this sense. Assume both directors lie along $(1,0)$: for $(K,\varphi)=(P,\alpha)$ and $(Q,\beta)$, $\langle \cos 2\varphi_i\rangle = \mathrm{OOP}_K$ and $\langle \sin 2\varphi_i\rangle = 0$. Then
 
-**Noisy-correlated limit.** If $Q$ is $P$ with each fiber rotated by an independent random noise angle (so $Q$ is the less ordered family) and $\mathrm{OOP}_P > 0$, then
+$$\mathrm{COOP}_{PQ} = \mathrm{COOP}_u = \big\langle 2(p_{i,x} q_{i,x} + p_{i,y} q_{i,y})^2 - 1 \big\rangle = \langle 2p_{i,x}^2 - 1\rangle\,\langle 2 q_{i,x}^2 - 1\rangle = \mathrm{OOP}_P \cdot \mathrm{OOP}_Q .$$
 
-$$\mathrm{COOP}_c = \frac{\min(\mathrm{OOP}_P, \mathrm{OOP}_Q)}{\max(\mathrm{OOP}_P, \mathrm{OOP}_Q)} .$$
+**Noisy-correlated limit.** Suppose $\mathrm{OOP}_P > 0$ and the noise angles $\alpha_i-\beta_i$ are independent of $\alpha_i$ in the same sense, with no assumption on the directors. Then $Q$ is no more ordered than $P$, that is, $\mathrm{OOP}_Q \le \mathrm{OOP}_P$, and
 
-**These are reference values, not extrema.** An explicit two-fiber construction ("anti-correlated" families correlated in two different ways) gives $\mathrm{COOP} < \mathrm{COOP}_u$, and pairing angles in decreasing order ("ultra-correlated" families) gives $\mathrm{COOP} > \mathrm{COOP}_c$. For two families with random biological variability, $\mathrm{COOP}_u$ and $\mathrm{COOP}_c$ bracket the observed value and calibrate how strongly the families' orientations are coupled.
+$$\mathrm{COOP}_{PQ} = \mathrm{COOP}_c = \frac{\min(\mathrm{OOP}_P, \mathrm{OOP}_Q)}{\max(\mathrm{OOP}_P, \mathrm{OOP}_Q)} .$$
 
-## Depends on
+**These are reference values, not extrema.** At two sites, let $P$, $Q$ and $R$ have angle pairs $(\pi/12,-\pi/12)$, $(\pi/6,-\pi/6)$ and $(-\pi/6,\pi/6)$, respectively. Then
 
-- [Orientational and co-orientational order parameters of planar fibers](orientational-and-co-orientational-order.md)
+$$\mathrm{COOP}_{PR} = 0 < \mathrm{OOP}_P\,\mathrm{OOP}_R = \frac{\sqrt{3}}{4}$$
 
-## Expansion
+and
 
-*Uncorrelated.* With $\varphi^P_i, \varphi^Q_i$ the fiber angles, $2(\vec p_i \cdot \vec q_i)^2 - 1 = \cos 2(\varphi^P_i - \varphi^Q_i) = \cos 2\varphi^P_i \cos 2\varphi^Q_i + \sin 2\varphi^P_i \sin 2\varphi^Q_i$. Under independence the expectation factors, the sine terms vanish because both directors lie along $(1,0)$, and what remains is $\mathrm{OOP}_P\, \mathrm{OOP}_Q$. The same factorization kills the off-diagonal entry $\langle \sin 2\theta_i\rangle$ of $\mathbb T_{PQ}$, so this diagonal entry is its largest eigenvalue.
+$$\mathrm{COOP}_{PQ} = \frac{\sqrt{3}}{2} > \frac{\min(\mathrm{OOP}_P,\mathrm{OOP}_Q)}{\max(\mathrm{OOP}_P,\mathrm{OOP}_Q)} = \frac{1}{\sqrt{3}}.$$
 
-*Noisy-correlated.* Write $\varphi^Q_i = \varphi^P_i - \theta_i$ with $\theta_i$ independent of $\varphi^P_i$ and directors aligned, so $\langle \sin 2\theta_i\rangle = 0$, $\mathrm{COOP} = \langle\cos 2\theta_i\rangle$, $\mathrm{OOP}_P = \langle \cos 2\varphi^P_i\rangle$. Then $\langle \cos 2(\varphi^P_i - \theta_i)\rangle = \langle\cos 2\varphi^P_i\rangle\langle \cos 2\theta_i\rangle + \langle \sin 2\varphi^P_i\rangle \langle \sin 2\theta_i \rangle$, so $\mathrm{OOP}_Q = \mathrm{OOP}_P \cdot \mathrm{COOP}_c$; solving and using $\mathrm{OOP}_Q \le \mathrm{OOP}_P$ gives the ratio.
+## Remarks
+
+The source's claims beyond the statement above.
+
+Drew et al., Theorems 5 and 7 (not read; unverified), describe two constructions. The anti-correlated example combines two different correlations in a two-fiber family and gives $\mathrm{COOP} < \mathrm{COOP}_u$. The ultra-correlated example pairs the angles in decreasing order and gives $\mathrm{COOP} > \mathrm{COOP}_c$.
+
+For two families with random biological variability, $\mathrm{COOP}_u$ and $\mathrm{COOP}_c$ bracket the observed value and calibrate how strongly the families' orientations are coupled.
 
 ## Sources
 

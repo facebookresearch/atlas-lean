@@ -127,21 +127,6 @@ theorem barDerivAlong_fun_mul {f g : E → ℂ} {x : E} (hf : DifferentiableAt �
     smul_apply, smul_eq_mul]
   ring
 
-theorem barDerivAlong_add {f g : E → ℂ} {x : E} (hf : DifferentiableAt ℝ f x)
-    (hg : DifferentiableAt ℝ g x) (v : E) :
-    barDerivAlong (f + g) v x = barDerivAlong f v x + barDerivAlong g v x :=
-  barDerivAlong_fun_add hf hg v
-
-theorem barDerivAlong_sub {f g : E → ℂ} {x : E} (hf : DifferentiableAt ℝ f x)
-    (hg : DifferentiableAt ℝ g x) (v : E) :
-    barDerivAlong (f - g) v x = barDerivAlong f v x - barDerivAlong g v x :=
-  barDerivAlong_fun_sub hf hg v
-
-theorem barDerivAlong_mul {f g : E → ℂ} {x : E} (hf : DifferentiableAt ℝ f x)
-    (hg : DifferentiableAt ℝ g x) (v : E) :
-    barDerivAlong (f * g) v x = f x * barDerivAlong g v x + g x * barDerivAlong f v x :=
-  barDerivAlong_fun_mul hf hg v
-
 /-- The Wirtinger derivative is conjugate-linear in the direction:
 `∂̄_{c v} f = c̄ · ∂̄_v f`. -/
 theorem barDerivAlong_smul_right (f : E → ℂ) (c : ℂ) (v x : E) :

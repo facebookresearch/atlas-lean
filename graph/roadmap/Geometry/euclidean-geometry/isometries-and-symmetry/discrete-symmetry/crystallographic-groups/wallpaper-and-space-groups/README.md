@@ -12,3 +12,7 @@ The articles compare the conventions for counting wallpaper groups and space gro
 - [Euclidean space $\mathbb{R}^d$ for the space-group problem](e-2.md)
 - [The 230 space groups](space-groups.md)
 - [Ordinary quotients of quarter-turn screw groups](ordinary-quotients-of-quarter-turn-screw-groups.md)
+- [Orbit projections are open](orbit-projection-is-open.md)
+- [Discontinuous group actions](discontinuous-group-action.md)
+- [Finite group actions on Hausdorff spaces are discontinuous](finite-actions-are-discontinuous.md)
+- [The local orbit space is a quotient by the point stabilizer](local-quotient-by-point-stabilizer.md)

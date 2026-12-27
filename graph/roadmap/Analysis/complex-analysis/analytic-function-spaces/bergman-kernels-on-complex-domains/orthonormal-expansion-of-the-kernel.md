@@ -19,10 +19,13 @@ The series converges uniformly on each compact subset of $U\times U^*$. It is no
 - [The Bergman norm controls the supremum on every compact subset](compact-evaluation-bound.md): Hilbert norm convergence gives compact-uniform convergence in the first variable for each fixed second variable.
 - [Conjugate symmetry and holomorphy of the volume Bergman kernel](holomorphy-and-conjugate-symmetry.md): The kernel is continuous on compact products; in particular its diagonal is continuous and bounded on compact sets.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): Lebl applies the inequality to the full basis sums at the two points on p. 164. This bounds the absolute sum, not the supremum of its tails.
+- [Orthonormal expansion of a Bergman kernel slice in norm](kernel-slice-orthonormal-expansion-in-norm.md)
+- [The Bergman kernel diagonal is the sum of squared basis values](kernel-diagonal-basis-sum.md)
 
 ## Expansion
 
-Attach uniform control of the diagonal tails needed for the compact-product convergence stated in Proposition 5.2.5, pp. 163–164.
+
+The fixed-parameter expansion and diagonal sum identity give a pointwise limit for the increasing finite sums of squared basis values. What remains is to apply the cited compact monotone convergence theorem to obtain uniform decay of the diagonal tails, then apply Cauchy–Schwarz to the tails rather than to the full sums.
 
 ## Sources
 

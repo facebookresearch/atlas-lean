@@ -136,7 +136,7 @@ theorem step_with_pos_ratio {f : ℕ → ℝ} {r₀ : ℝ} (hfnn : ∀ k, 0 ≤ 
 /-- If `φ_p(S) < 1` and `crossProb((k + 1)L) ≤ φ_p(S) · crossProb(kL)` for all `k`, then
 `crossProb d p n ≤ C e^{-cn}` for some `c, C > 0`. -/
 theorem subcritical_decay (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
-    (_hS0 : origin d ∈ S) (hphi : phi d p hp S < 1)
+    (hphi : phi d p hp S < 1)
     (L : ℕ) (hL : 1 ≤ L)
     (hstep : ∀ k, crossProb d p hp ((k + 1) * L) ≤ phi d p hp S * crossProb d p hp (k * L)) :
     ∃ c > 0, ∃ C > 0, ∀ n, crossProb d p hp n ≤ C * Real.exp (-c * n) := by

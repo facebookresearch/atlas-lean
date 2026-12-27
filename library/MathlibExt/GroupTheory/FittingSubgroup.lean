@@ -10,10 +10,9 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 -- With this import, `⨆` and `sSup` on subgroups elaborate through `CompletePartialOrder.toSupSet`
--- rather than the definitionally equal `ConditionallyCompleteLattice.toSupSet`, as in the
--- Kourovka 17.40 and 20.122 wanted modules, which import it too. This keeps the bodies of
--- `fittingSubgroup` and `inclusionMinimalIntersectionJoin` (whose module imports this one) the
--- terms those statements were written with.
+-- rather than the definitionally equal `ConditionallyCompleteLattice.toSupSet`, as in the original
+-- Kourovka 17.40 and 20.122 wanted statements. This keeps the bodies of `fittingSubgroup`,
+-- `inclusionMinimalIntersectionJoin` and `minimalOrderIntersectionJoin` as originally elaborated.
 public import Mathlib.Order.CompletePartialOrder
 
 /-!

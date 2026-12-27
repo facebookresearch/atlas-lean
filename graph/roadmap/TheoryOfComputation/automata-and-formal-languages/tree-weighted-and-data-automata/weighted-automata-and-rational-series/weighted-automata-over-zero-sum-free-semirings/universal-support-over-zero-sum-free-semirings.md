@@ -11,7 +11,9 @@ Equivalently, it is undecidable whether $0$ occurs as a value of $\|\mathcal{A}\
 ## Depends on
 
 - [Weighted automata over a semiring](../part-01/weighted-automata-over-a-semiring.md)
-- [Semirings and formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
+- [Semirings for weighted automata](../part-01/semirings-for-weighted-automata.md)
+- [Formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
+- [Support of a formal series](../part-01/support-of-a-formal-series.md)
 - [Commutative ring with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

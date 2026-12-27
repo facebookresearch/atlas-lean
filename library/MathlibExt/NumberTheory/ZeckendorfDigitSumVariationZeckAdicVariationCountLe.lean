@@ -528,18 +528,20 @@ probability measure on binary sequences with $\mathbb{P}(\mathbb{X}^c) = 0$. Let
 number of terms in the Zeckendorf representation of $n \in \mathbb{N}$, let $\iota(n)$ be the
 Zeckendorf digit sequence of $n$, let $\Delta^{(r)}$ and $\Delta_k^{(r)}$ be the variation and the
 truncated variation on binary sequences, and let $\varphi$ be the golden ratio. Then for all
-integers $r \ge 1$, $N \ge 1$, $k \ge 2$ and $d, d' \in \mathbb{Z}$,
+integers $r \ge 1$, $N \ge 1$, $k \in \mathbb{N}$, and $d, d' \in \mathbb{Z}$,
 $$\frac{1}{N}\,\#\{n < N : s(n + r) - s(n) = d,\ \Delta_k^{(r)}(\iota(n)) = d'\}
 \le r\varphi^3\,\mathbb{P}(\Delta^{(r)} = d,\ \Delta_k^{(r)} = d')$$
 and
 $$\frac{1}{N}\,\#\{n < N : s(n + r) - s(n) = d\} \le r\varphi^3\,\mathbb{P}(\Delta^{(r)} = d).$$
+
+Hosten (Lemma 26) states $k \ge 2$; the bound for every natural number $k$ is derived here.
 
 Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
 An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
 (2024), Article 24.3.2, Lemma 26 (`jis-2024-24.3.2-lem-26`). -/
 public theorem zeckAdicVariation_count_le (μ : Measure (ℕ → Bool))
     [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
-    {r N k : ℕ} (hr : 1 ≤ r) (hN : 1 ≤ N) (hk : 2 ≤ k) (d d' : ℤ) :
+    {r N k : ℕ} (hr : 1 ≤ r) (hN : 1 ≤ N) (d d' : ℤ) :
     ((({n ∈ Finset.range N |
         ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d ∧
           zeckAdicTruncVariation r k (zeckAdicOfNat n) = d'}.card : ℕ) : ℝ) / N ≤
@@ -549,7 +551,6 @@ public theorem zeckAdicVariation_count_le (μ : Measure (ℕ → Bool))
         ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d}.card : ℕ) : ℝ) /
           N ≤ r * Real.goldenRatio ^ 3 * (μ {x | zeckAdicVariation r x = d}).toReal) := by
   classical
-  have _ := hk -- The bound holds for every order `k`, not only for `k ≥ 2`.
   -- The order `m` with `F_m ≤ N - 1 + r < F_{m+1}`.
   set m := Nat.greatestFib (N - 1 + r)
   have hm1 : fib m ≤ N - 1 + r := Nat.fib_greatestFib_le _

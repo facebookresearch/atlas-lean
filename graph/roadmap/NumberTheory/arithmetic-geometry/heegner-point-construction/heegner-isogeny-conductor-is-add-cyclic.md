@@ -2,13 +2,14 @@
 
 Let `K ⊂ ℂ` be an imaginary
 quadratic field, embedded by `σ : K →+* ℂ`, let `𝒩` be an ideal of `𝓞 K` with `𝓞 K ⧸ 𝒩` cyclic
-of order `N ≠ 0`, and let `n ≠ 0` be prime to `N`. Let `𝒪ₙ = ℤ + n 𝓞 K` (the subring `R` of
+of order `N`, and let `n ≠ 0` be prime to `N`. Let `𝒪ₙ = ℤ + n 𝓞 K` (the subring `R` of
 `𝓞 K`, viewed in `K` as the `ℤ`-submodule `O`), let `𝒩ₙ = 𝒩 ∩ 𝒪ₙ`, and let
 `𝒩ₙ⁻¹ = {x ∈ K : x 𝒩ₙ ⊆ 𝒪ₙ}` (`Ninv`, the quotient `O / 𝒩ₙ` of `ℤ`-submodules of `K`). Then
 `σ(𝒪ₙ)` and `σ(𝒩ₙ⁻¹)` are lattices in `ℂ` (discrete `ℤ`-submodules spanning `ℂ` over `ℝ`) with
 `σ(𝒪ₙ) ⊆ σ(𝒩ₙ⁻¹)`, the quotient `σ(𝒩ₙ⁻¹) / σ(𝒪ₙ)` is cyclic of order `N`, and the map
 `ℂ / σ(𝒪ₙ) → ℂ / σ(𝒩ₙ⁻¹)` induced by the identity of `ℂ` is surjective with kernel
-`σ(𝒩ₙ⁻¹) / σ(𝒪ₙ)`, cyclic of order `N`.
+`σ(𝒩ₙ⁻¹) / σ(𝒪ₙ)`, cyclic of order `N`. Cyclicity forces `N ≠ 0`: `𝓞 K` has rank two, so
+`𝒩 ≠ 0` and `𝓞 K ⧸ 𝒩` is finite. The source assumes `N ≠ 0`; this is derived here.
 
 As for `n = 1` (`NumberField.FractionalIdeal.heegner_isogeny_isAddCyclic_ker`), the isogeny
 `ℂ/𝒪ₙ → ℂ/𝒩ₙ⁻¹` is stated as this surjective homomorphism of quotient groups with finite cyclic

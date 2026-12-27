@@ -76,10 +76,6 @@ def schemeCoefficient (I J : Ideal R) : ℕ∞ := Module.length R (R ⧸ (I ⊔ 
 def HigherTorZero (I J : Ideal R) : Prop :=
   ∀ q : ℕ, 0 < q → IsZero (torModule R I J q)
 
-theorem torLength_zero {I J : Ideal R} {q : ℕ} (h : IsZero (torModule R I J q)) :
-    Module.length R (torModule R I J q) = 0 :=
-  Module.length_eq_zero_iff.mpr (ModuleCat.isZero_iff_subsingleton.mp h)
-
 theorem coefficient_of_higherTor_zero {I J : Ideal R} (F : FiniteTor R I J)
     (h : HigherTorZero R I J) :
     torCoefficient R F = (schemeCoefficient R I J).toNat := by
@@ -90,7 +86,8 @@ theorem coefficient_of_higherTor_zero {I J : Ideal R} (F : FiniteTor R I J)
   rw [Finset.sum_eq_single 0]
   · simp [hlen, schemeCoefficient]
   · intro q _ hq
-    simp [torLength_zero R (h q (Nat.pos_of_ne_zero hq))]
+    simp [Module.length_eq_zero_iff.mpr
+      (ModuleCat.isZero_iff_subsingleton.mp (h q (Nat.pos_of_ne_zero hq)))]
   · intro hnot
     exact False.elim (hnot (Finset.mem_range.mpr (Nat.zero_lt_succ _)))
 

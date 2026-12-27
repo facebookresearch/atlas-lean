@@ -26,19 +26,17 @@ and reversibility), so the same formula serves unrooted and rooted trees. Under 
 mechanism* each character has its own parameter vector over the whole box, and characters are
 independent, so the likelihood of `χ₁, …, χ_k` is `∏ᵢ P[χᵢ | T, pᵢ]`.
 
-Recorded: the single-character maximum for unrooted trees
-(`max_p P[χ | T, p] = r ^ (-(l(χ, T) + 1))` for one character); its rooted case is proved in
-`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted`,
-which also defines the rooted trees and the single-character model used here; the joint maximum
-(which is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length); the tree comparison (over any
-finite family of candidate trees, the maximum-likelihood trees under no common mechanism are
-exactly the maximum-parsimony trees); and
-the root-state comparison (at every root vertex, leaves included, the maximum-likelihood and
-maximum-parsimony estimates of the root state agree).
+The single-character maximum `max_p P[χ | T, p] = r ^ (-(l(χ, T) + 1))` is proved for rooted
+and unrooted trees in, respectively,
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted` and
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbUnrooted`.
+These modules define `RootedPhyloTree` and `UnrootedPhyloTree`, respectively. The rooted module
+also defines the single-character model used by both. The root-state comparison is proved in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyRootStates`.
 
-The trees have their own carriers (`UnrootedPhyloTree` here, `RootedPhyloTree` in the
-rooted-case module): the shared phylogenetic-tree predicate with the degree condition is not yet
-in the repository.
+Recorded here: the joint maximum (which is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length)
+and the tree comparison (over any finite family of candidate trees, the maximum-likelihood trees
+under no common mechanism are exactly the maximum-parsimony trees).
 The parsimony module `CSLibExt.Bioinformatics.Phylogenetics.Parsimony` concerns rooted strictly
 binary trees.
 
@@ -53,36 +51,11 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyRootStates
-public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted
+public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbUnrooted
 
 @[expose] public section
 
 namespace WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
-
-/-- An **unrooted phylogenetic tree** on the taxa `X`: a finite tree whose leaves (degree-one
-vertices) are exactly the labelled vertices, distinct taxa getting distinct leaves, and whose
-other vertices have degree at least three. -/
-structure UnrootedPhyloTree (X : Type) : Type 1 where
-  /-- The vertex type. -/
-  V : Type
-  /-- The vertex type is finite. -/
-  [fintype : Fintype V]
-  /-- The tree. -/
-  G : SimpleGraph V
-  /-- Adjacency is decidable (so that degrees are defined). -/
-  [decRel : DecidableRel G.Adj]
-  /-- `G` is a tree. -/
-  isTree : G.IsTree
-  /-- The leaf of each taxon. -/
-  label : X → V
-  /-- Distinct taxa have distinct leaves. -/
-  label_injective : Function.Injective label
-  /-- The leaves are exactly the labelled vertices. -/
-  degree_eq_one_iff : ∀ v, G.degree v = 1 ↔ v ∈ Set.range label
-  /-- Every unlabelled vertex has degree at least three. -/
-  three_le_degree : ∀ v ∉ Set.range label, 3 ≤ G.degree v
-
-attribute [instance] UnrootedPhyloTree.fintype UnrootedPhyloTree.decRel
 
 variable {X S : Type} [Fintype S]
 
@@ -97,16 +70,6 @@ open Classical in
 /-- The total length (parsimony score) `l(X, T) = ∑ᵢ l(χᵢ, T)`. -/
 noncomputable def totalLength {k : ℕ} (T : UnrootedPhyloTree X) (χ : Fin k → X → S) : ℕ :=
   ∑ i, charLength T.G T.label (χ i)
-
-/-- **Single-character maximum, unrooted** (Tuffley and Steel 1997): for an `r`-state character
-`χ` (`r ≥ 2`) on an unrooted phylogenetic tree `T`, the maximum of `P[χ | T, p]` over the
-parameter box is `r ^ (-(l(χ, T) + 1))`.
-
-Source: Tuffley and Steel (1997). -/
-public theorem_wanted isGreatest_charProb_unrooted (hS : 2 ≤ Fintype.card S)
-    (T : UnrootedPhyloTree X) (χ : X → S) :
-    IsGreatest {P | ∃ p, InBox (S := S) T.G p ∧ P = charProb T.G T.label p χ}
-      (((Fintype.card S : ℝ) ^ (charLength T.G T.label χ + 1))⁻¹)
 
 /-- **The joint maximum under no common mechanism** (Tuffley and Steel 1997): for
 `k` characters on an unrooted phylogenetic tree `T`, the largest joint likelihood with one

@@ -126,9 +126,9 @@ private theorem const_delay_of_threshold {a c τ₀ : ℝ} {g : ℝ → ℝ} {t 
   exact heq2.symm
 
 /-- **Goodwin operon model with state-dependent transcription and translation delays.**
-Let `aM, aI > 0` and `μ ≥ 0`, let the concentrations `M`, `I`, `E` be nonnegative at all real
-times, let `f` be a free-operator fraction (`IsFeedback`), let the velocities `vM`, `vI` be
-positive at nonnegative arguments, and let the delays `τM`, `τI` be nonnegative for `t ≥ 0` and
+Let `aM, aI > 0` and any real `μ`, let the concentrations `M`, `I`, `E` be nonnegative at all real
+times, let `f` be a free-operator fraction (`IsFeedback`),
+and let the delays `τM`, `τI` be nonnegative for `t ≥ 0` and
 meet the transcription and translation thresholds (`HasThresholdDelays`). Then:
 * positive lower and upper velocity bounds give the delay bounds
   `aM / vMmax ≤ τM(t) ≤ aM / vMmin` and `aI / vImax ≤ τI(t) ≤ aI / vImin` for every `t ≥ 0`;
@@ -138,6 +138,9 @@ meet the transcription and translation thresholds (`HasThresholdDelays`). Then:
   (`HasGoodwinDynamics`) hold;
 * the Goodwin equations with zero delays are the instantaneous model with `F = βM f`.
 
+Gedeon et al. (2022) assume `μ ≥ 0` and positive velocities; the more general statement without
+those assumptions is derived here.
+
 Source: T. Gedeon, A. R. Humphries, M. C. Mackey, H.-O. Walther and Z. Wang,
 "Operon dynamics with state dependent transcription and/or translation delays",
 J. Math. Biol. 84 (2022), article 2, Sections 2.1–2.5, Equations (2.1)–(2.22), Table 1,
@@ -145,10 +148,9 @@ https://doi.org/10.1007/s00285-021-01693-0. -/
 public theorem goodwinOperon_model_and_reductions
     (μ βM βI βE γM γI γE aM aI K K₁ n : ℝ)
     (vM vI f M I E τM τI : ℝ → ℝ)
-    (hμ : 0 ≤ μ) (haM : 0 < aM) (haI : 0 < aI)
+    (haM : 0 < aM) (haI : 0 < aI)
     (hconcentrations : ∀ t : ℝ, 0 ≤ M t ∧ 0 ≤ I t ∧ 0 ≤ E t)
-    (hfeedback : IsFeedback f K K₁ n)
-    (hvelocities : ∀ x : ℝ, 0 ≤ x → 0 < vM x ∧ 0 < vI x)
+    (_hfeedback : IsFeedback f K K₁ n)
     (hcausal : ∀ t : ℝ, 0 ≤ t → 0 ≤ τM t ∧ 0 ≤ τI t)
     (hthresholds : HasThresholdDelays aM aI vM vI M E τM τI) :
     (∀ vMmin vMmax vImin vImax : ℝ,
@@ -175,9 +177,6 @@ public theorem goodwinOperon_model_and_reductions
         HasDerivWithinAt M ((fun x => βM * f x) (E t) - γM * M t) (Ici t) t ∧
         HasDerivWithinAt I (βI * M t - γI * I t) (Ici t) t ∧
         HasDerivWithinAt E (βE * I t - γE * E t) (Ici t) t) := by
-  have _ := hμ
-  have _ := hfeedback
-  have _ := hvelocities
   refine ⟨?_, ?_, ?_⟩
   · intro vMmin vMmax vImin vImax hvMmin hvImin hbM hbI t ht
     obtain ⟨hτM, hτI⟩ := hcausal t ht

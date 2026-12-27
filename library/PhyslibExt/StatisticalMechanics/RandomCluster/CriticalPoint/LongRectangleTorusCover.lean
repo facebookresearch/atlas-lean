@@ -77,12 +77,6 @@ private lemma torusPlanarPullback_translate_of_reduce_eq (L : ℕ) [Fact (2 < L)
   unfold translateConfig torusPlanarPullback
   rw [Sym2.map_map, h]
 
-lemma torusPlanarPullback_translate_period_x
-    (L : ℕ) [Fact (2 < L)] (omega : TorusAmbientConfig L) :
-    translateConfig ![(L : ℤ), 0] (torusPlanarPullback L omega) =
-      torusPlanarPullback L omega :=
-  torusPlanarPullback_translate_of_reduce_eq L (torusReduceSite_add_period_x L) omega
-
 lemma torusPlanarPullback_translate_period_y
     (L : ℕ) [Fact (2 < L)] (omega : TorusAmbientConfig L) :
     translateConfig ![0, (L : ℤ)] (torusPlanarPullback L omega) =

@@ -4,4 +4,5 @@ These pages describe how limits identify Sobolev gradients, how pointwise bounds
 
 - [Identification of weak limits of Sobolev gradients](identification-of-weak-limits-of-sobolev-gradients.md)
 - [Pointwise majorants under simultaneous weak convergence](pointwise-majorants-under-simultaneous-weak-convergence.md)
-- [Bounded Sobolev ramps with a step limit](bounded-sobolev-ramps-with-a-step-limit.md)
+- [The unit jump on $(0,2)$ is not in $W^{1,1}$](the-unit-jump-is-not-in-w11-on-the-interval.md)
+- [Bounded Sobolev ramps with a step limit](sobolev-ramps-without-a-norm-convergent-subsequence.md)

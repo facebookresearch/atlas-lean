@@ -16,15 +16,15 @@ $$
 \sup_{X \in \mathbb{R}^{n \times d}} \|DF(X)\|_{\mathrm{op}} = +\infty.
 $$
 
-In particular, following Kim, Papamakarios, and Mnih (Theorem 3.1 and Appendix C), evaluating the diagonal Jacobian block $J_{ii} = \partial F_i(X) / \partial x_i$ at an input with $x_i = 0$ yields $J_{ii} = \frac{1}{n} I_d + X^\top P^{(i)} X A^\top$ where $P^{(i)} = \frac{1}{n} I_n - \frac{1}{n^2} \mathbf{1}\mathbf{1}^\top$ is the empirical centering matrix; hence $J_{ii}$ contains the empirical covariance of all $n$ tokens (including $x_i = 0$) multiplied by $A^\top$, which scales quadratically as $t^2$ when the other tokens are scaled by $t \to \infty$.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Single-head scaled dot-product attention](../softmax-attention-basics/attn.md)
 - [Attention weights](../softmax-attention-basics/attention-weights.md)
 - [Softmax Jacobian](softmax-jacobian-and-lipschitz-constant.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Single-head scaled dot-product attention](../softmax-attention-basics/attn.md)
 - [Attention weights](../softmax-attention-basics/attention-weights.md)

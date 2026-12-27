@@ -13,6 +13,7 @@ A semisimple module separates into its simple types. The endomorphisms preservin
 
 - [Right multiplication identifies the opposite algebra with regular-module endomorphisms](right-multiplication-on-the-regular-module.md)
 - [Isotypic components and minimal two-sided ideals](isotypic-components-of-the-regular-module.md)
+- [A matrix ring over a simple ring is simple](matrix-ring-over-a-simple-ring.md)
 - [The column left ideals of a matrix algebra over a division algebra](column-left-ideals-of-a-matrix-algebra.md)
 - [Block matrices of homomorphisms between finite direct sums of modules](block-matrices-of-module-homomorphisms.md)
 
@@ -20,6 +21,8 @@ A semisimple module separates into its simple types. The endomorphisms preservin
 
 - [Finite interpolation in the bicommutant of a semisimple module](finite-interpolation-in-the-bicommutant.md)
 - [The double centralizer on a faithful semisimple module](double-centralizer-on-a-faithful-semisimple-module.md)
+- [Matrix decomposition of the endomorphism algebra of a semisimple module](endomorphism-algebra-of-a-semisimple-module.md)
+- [The endomorphism ring of a finitely generated semisimple module is semisimple](semisimplicity-of-a-module-endomorphism-ring.md)
 - [The centralizer of a semisimple action is a product of simple algebras](centralizer-of-a-semisimple-action.md)
 - [Simple modules paired by a semisimple algebra and its commutant](double-centralizer-and-simple-types.md)
 

@@ -120,9 +120,6 @@ noncomputable def posterior : ℝ :=
 theorem bayesFactor_pos (i : Fin k) (y : σ i) : 0 < M.bayesFactor i y :=
   div_pos (M.sel_pos i y) (M.neut_pos i y)
 
-theorem cms_pos : 0 < M.cms x :=
-  Finset.prod_pos fun i _ => M.bayesFactor_pos i (x i)
-
 private lemma selProd_pos : 0 < ∏ i, M.sel i (x i) :=
   Finset.prod_pos fun i _ => M.sel_pos i (x i)
 
@@ -182,7 +179,7 @@ theorem log_posterior_odds :
       = log (M.prior / (1 - M.prior)) + ∑ i, log (M.bayesFactor i (x i)) := by
   have h1 := M.prior_pos
   have h2 : 0 < 1 - M.prior := by linarith [M.prior_lt_one]
-  have hcms := cms_pos M x
+  have hcms : 0 < M.cms x := Finset.prod_pos fun i _ => M.bayesFactor_pos i (x i)
   rw [posterior_odds, Real.log_mul (by positivity) hcms.ne', cms,
     Real.log_prod (s := Finset.univ) (f := fun i => M.bayesFactor i (x i))
       fun i _ => (M.bayesFactor_pos i (x i)).ne']
@@ -201,8 +198,8 @@ theorem posterior_lt_posterior_of_cms_lt (y : ∀ i, σ i) (h : M.cms x < M.cms 
     have hD := denom_pos M z
     rw [posterior, cms_eq_div]
     field_simp
-  have hx := cms_pos M x
-  have hy := cms_pos M y
+  have hx : 0 < M.cms x := Finset.prod_pos fun i _ => M.bayesFactor_pos i (x i)
+  have hy : 0 < M.cms y := Finset.prod_pos fun i _ => M.bayesFactor_pos i (y i)
   rw [hform x, hform y]
   have hlt : (1 - M.prior) / M.prior / M.cms y < (1 - M.prior) / M.prior / M.cms x :=
     div_lt_div_of_pos_left (by positivity) hx h

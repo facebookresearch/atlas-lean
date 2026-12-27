@@ -158,48 +158,6 @@ theorem eraseOccurrenceMergeLoFinalTempToData (count : Nat)
   exact eraseOccurrenceMergeLoMemcpyTempToData .finalTempToData rfl count state
     destination source
 
-theorem occurrenceErasure_mergeLoMemcpyDataToTemp_key_compare_of_eq_some {κ ν}
-    (site : MergeLoMemcpyCallsite)
-    (hDirection : site.backings =
-      { destination := .temporary, source := .main })
-    (count : Nat) (state result : MergeState κ ν) (destination : Nat)
-    (source : Int)
-    (h : mergeLoMemcpyDataToTemp? site hDirection count state destination
-      source = some result) :
-    result.key_compare = state.key_compare := by
-  induction count generalizing state destination source with
-  | zero =>
-      simp only [mergeLoMemcpyDataToTemp?] at h
-      injection h with h
-      subst result
-      rfl
-  | succ count ih =>
-      simp only [mergeLoMemcpyDataToTemp?, bind, Option.bind] at h
-      split at h <;> simp_all
-      split at h <;> simp_all
-      simpa using ih _ _ _ h
-
-theorem occurrenceErasure_mergeLoMemcpyTempToData_key_compare_of_eq_some {κ ν}
-    (site : MergeLoMemcpyCallsite)
-    (hDirection : site.backings =
-      { destination := .main, source := .temporary })
-    (count : Nat) (state result : MergeState κ ν) (destination : Int)
-    (source : Nat)
-    (h : mergeLoMemcpyTempToData? site hDirection count state destination
-      source = some result) :
-    result.key_compare = state.key_compare := by
-  induction count generalizing state destination source with
-  | zero =>
-      simp only [mergeLoMemcpyTempToData?] at h
-      injection h with h
-      subst result
-      rfl
-  | succ count ih =>
-      simp only [mergeLoMemcpyTempToData?, bind, Option.bind] at h
-      split at h <;> simp_all
-      split at h <;> simp_all
-      simpa using ih _ _ _ h
-
 theorem eraseOccurrenceMergeLoGatherTempEntries (count : Nat)
     (storage : TempStorage (Occurrence alpha) nu) (source : Nat)
     (entries : Array (SortSliceEntry (Occurrence alpha) nu)) :
@@ -353,26 +311,6 @@ theorem eraseOccurrenceMergeLoCopyBIncr (machine : MergeLoMachine (Occurrence al
       cases hwrite : machine.state.data.write? machine.dest entry with
       | none => rfl
       | some data => simp [eraseOccurrenceMergeLoMachine, eraseOccurrenceMergeState]
-
-theorem occurrenceErasure_mergeLoCopyAIncr_key_compare_of_eq_some {κ ν}
-    (machine result : MergeLoMachine κ ν)
-    (h : mergeLoCopyAIncr? machine = some result) :
-    result.state.key_compare = machine.state.key_compare := by
-  simp only [mergeLoCopyAIncr?, bind, Option.bind] at h
-  split at h <;> simp_all
-  split at h <;> simp_all
-  subst result
-  rfl
-
-theorem occurrenceErasure_mergeLoCopyBIncr_key_compare_of_eq_some {κ ν}
-    (machine result : MergeLoMachine κ ν)
-    (h : mergeLoCopyBIncr? machine = some result) :
-    result.state.key_compare = machine.state.key_compare := by
-  simp only [mergeLoCopyBIncr?, bind, Option.bind] at h
-  split at h <;> simp_all
-  split at h <;> simp_all
-  subst result
-  rfl
 
 @[simp]
 theorem eraseOccurrenceMergeLoSucceed (machine : MergeLoMachine (Occurrence alpha) nu) :
@@ -595,11 +533,11 @@ theorem eraseOccurrenceMergeLoGallopRound (lt : BoolComparator alpha)
                                       calc
                                         afterB.state.key_compare =
                                             afterA.state.key_compare :=
-                                          occurrenceErasure_mergeLoCopyBIncr_key_compare_of_eq_some
+                                          mergeLoCopyBIncr_key_compare_of_eq_some
                                             afterA afterB hcopyB
                                         _ = state.key_compare := rfl
                                         _ = adjustedState.key_compare :=
-                                    occurrenceErasure_mergeLoMemcpyTempToData_key_compare_of_eq_some
+                                    mergeLoMemcpyTempToData_key_compare_of_eq_some
                                             .gallopTempToData rfl gallopA.index
                                             adjustedState state machine.dest
                                             machine.aPos hcopyA
@@ -733,7 +671,7 @@ theorem eraseOccurrenceMergeLoGallopRound (lt : BoolComparator alpha)
                                                     calc
                                                       afterA.state.key_compare =
                                                           movedB.state.key_compare :=
-                                        occurrenceErasure_mergeLoCopyAIncr_key_compare_of_eq_some
+                                        mergeLoCopyAIncr_key_compare_of_eq_some
                                                           movedB afterA hcopyAOne
                                                       _ = afterB.state.key_compare :=
                                                         rfl
@@ -780,7 +718,7 @@ theorem eraseOccurrenceMergeLoLoop (lt : BoolComparator alpha) (fuel : Nat)
                         simp only [Option.map_some]
                         have hnextCompare : next.state.key_compare =
                             occurrenceComparator lt :=
-                          (occurrenceErasure_mergeLoCopyBIncr_key_compare_of_eq_some
+                          (mergeLoCopyBIncr_key_compare_of_eq_some
                             machine next hcopy).trans hcompare
                         let raised : MergeLoMachine (Occurrence alpha) nu :=
                           { next with minGallop := next.minGallop + 1 }
@@ -821,7 +759,7 @@ theorem eraseOccurrenceMergeLoLoop (lt : BoolComparator alpha) (fuel : Nat)
                         simp only [Option.map_some]
                         have hnextCompare : next.state.key_compare =
                             occurrenceComparator lt :=
-                          (occurrenceErasure_mergeLoCopyAIncr_key_compare_of_eq_some
+                          (mergeLoCopyAIncr_key_compare_of_eq_some
                             machine next hcopy).trans hcompare
                         let raised : MergeLoMachine (Occurrence alpha) nu :=
                           { next with minGallop := next.minGallop + 1 }
@@ -916,11 +854,11 @@ theorem eraseOccurrenceMergeLo (lt : BoolComparator alpha)
                       occurrenceComparator lt := by
                     calc
                       machine.state.key_compare = initial.state.key_compare :=
-                        occurrenceErasure_mergeLoCopyBIncr_key_compare_of_eq_some initial machine
+                        mergeLoCopyBIncr_key_compare_of_eq_some initial machine
                           hfirst
                       _ = copiedState.key_compare := rfl
                       _ = allocatedState.key_compare :=
-                        occurrenceErasure_mergeLoMemcpyDataToTemp_key_compare_of_eq_some
+                        mergeLoMemcpyDataToTemp_key_compare_of_eq_some
                           .initialDataToTemp rfl na allocatedState copiedState 0
                           ssa hcopy
                       _ = state.key_compare := hallocatedCompare
@@ -976,11 +914,11 @@ theorem eraseOccurrenceMergeLo (lt : BoolComparator alpha)
                       occurrenceComparator lt := by
                     calc
                       machine.state.key_compare = initial.state.key_compare :=
-                        occurrenceErasure_mergeLoCopyBIncr_key_compare_of_eq_some initial machine
+                        mergeLoCopyBIncr_key_compare_of_eq_some initial machine
                           hfirst
                       _ = copiedState.key_compare := rfl
                       _ = allocatedState.key_compare :=
-                        occurrenceErasure_mergeLoMemcpyDataToTemp_key_compare_of_eq_some
+                        mergeLoMemcpyDataToTemp_key_compare_of_eq_some
                           .initialDataToTemp rfl na allocatedState copiedState 0
                           ssa hcopy
                       _ = state.key_compare := hallocatedCompare
@@ -1275,103 +1213,6 @@ theorem eraseOccurrenceMergeHiCopyTempDecr
   | none => rfl
   | some state => simp [eraseOccurrenceMergeHiDataCursorResult]
 
-theorem occurrenceErasure_mergeHiMemcpyDataToTemp_key_compare_of_eq_some {κ ν}
-    (site : MergeHiMemcpyCallsite)
-    (hDirection : site.backings =
-      { destination := .temporary, source := .main })
-    (count : Nat) (state result : MergeState κ ν) (dst src : Int)
-    (hcopy : mergeHiMemcpyDataToTemp? site hDirection count state dst src =
-      some result) :
-    result.key_compare = state.key_compare := by
-  induction count generalizing state dst src with
-  | zero =>
-      simp only [mergeHiMemcpyDataToTemp?] at hcopy
-      injection hcopy with hcopy
-      subst result
-      rfl
-  | succ count ih =>
-      simp only [mergeHiMemcpyDataToTemp?] at hcopy
-      cases hhead : mergeHiCopyDataToTemp? state dst src with
-      | none => simp [hhead] at hcopy
-      | some afterHead =>
-          have htail : mergeHiMemcpyDataToTemp? site hDirection count
-              afterHead (dst + 1) (src + 1) = some result := by
-            simpa [hhead] using hcopy
-          calc
-            result.key_compare = afterHead.key_compare :=
-              ih afterHead (dst + 1) (src + 1) htail
-            _ = state.key_compare := by
-              unfold mergeHiCopyDataToTemp? at hhead
-              rcases Option.bind_eq_some_iff.mp hhead with
-                ⟨entry, _hread, hhead⟩
-              rcases Option.bind_eq_some_iff.mp hhead with
-                ⟨storage, _hwrite, hstate⟩
-              injection hstate with hstate
-              subst afterHead
-              rfl
-
-theorem occurrenceErasure_mergeHiMemcpyTempToData_key_compare_of_eq_some {κ ν}
-    (site : MergeHiMemcpyCallsite)
-    (hDirection : site.backings =
-      { destination := .main, source := .temporary })
-    (count : Nat) (state result : MergeState κ ν) (dst src : Int)
-    (hcopy : mergeHiMemcpyTempToData? site hDirection count state dst src =
-      some result) :
-    result.key_compare = state.key_compare := by
-  induction count generalizing state dst src with
-  | zero =>
-      simp only [mergeHiMemcpyTempToData?] at hcopy
-      injection hcopy with hcopy
-      subst result
-      rfl
-  | succ count ih =>
-      simp only [mergeHiMemcpyTempToData?] at hcopy
-      cases hhead : mergeHiCopyTempToData? state dst src with
-      | none => simp [hhead] at hcopy
-      | some afterHead =>
-          have htail : mergeHiMemcpyTempToData? site hDirection count
-              afterHead (dst + 1) (src + 1) = some result := by
-            simpa [hhead] using hcopy
-          calc
-            result.key_compare = afterHead.key_compare :=
-              ih afterHead (dst + 1) (src + 1) htail
-            _ = state.key_compare := by
-              unfold mergeHiCopyTempToData? at hhead
-              rcases Option.bind_eq_some_iff.mp hhead with
-                ⟨entry, _hread, hhead⟩
-              rcases Option.bind_eq_some_iff.mp hhead with
-                ⟨data, _hwrite, hstate⟩
-              injection hstate with hstate
-              subst afterHead
-              rfl
-
-theorem occurrenceErasure_mergeHiCopyDataDecr_key_compare_of_eq_some {κ ν}
-    (state : MergeState κ ν) (dst src : Int)
-    (result : MergeHiDataCursorResult κ ν)
-    (hcopy : mergeHiCopyDataDecr? state dst src = some result) :
-    result.state.key_compare = state.key_compare := by
-  unfold mergeHiCopyDataDecr? at hcopy
-  rcases Option.bind_eq_some_iff.mp hcopy with ⟨copied, _hcopied, hresult⟩
-  injection hresult with hresult
-  subst result
-  rfl
-
-theorem occurrenceErasure_mergeHiCopyTempDecr_key_compare_of_eq_some {κ ν}
-    (state : MergeState κ ν) (dst src : Int)
-    (result : MergeHiDataCursorResult κ ν)
-    (hcopy : mergeHiCopyTempDecr? state dst src = some result) :
-    result.state.key_compare = state.key_compare := by
-  unfold mergeHiCopyTempDecr? at hcopy
-  rcases Option.bind_eq_some_iff.mp hcopy with ⟨afterCopy, hafter, hresult⟩
-  injection hresult with hresult
-  subst result
-  unfold mergeHiCopyTempToData? at hafter
-  rcases Option.bind_eq_some_iff.mp hafter with ⟨entry, _hread, hafter⟩
-  rcases Option.bind_eq_some_iff.mp hafter with ⟨data, _hwrite, hstate⟩
-  injection hstate with hstate
-  subst afterCopy
-  rfl
-
 @[simp]
 theorem eraseOccurrenceMergeHiFuelExhausted (cursor : MergeHiCursor (Occurrence alpha) nu) :
     mergeHiFuelExhausted (eraseOccurrenceMergeHiCursor cursor) =
@@ -1594,7 +1435,7 @@ theorem eraseOccurrenceMergeHiGallopB (lt : BoolComparator alpha)
                           calc
                             afterA.state.key_compare =
                                 movedB.state.key_compare :=
-                              occurrenceErasure_mergeHiCopyDataDecr_key_compare_of_eq_some
+                              mergeHiCopyDataDecr_key_compare_of_eq_some
                                 movedB.state movedB.dest movedB.ssa copiedA hcopy
                             _ = occurrenceComparator lt := hmovedCompare
                         change
@@ -1687,7 +1528,7 @@ theorem eraseOccurrenceMergeHiGallopB (lt : BoolComparator alpha)
                       apply hfinish movedB
                       calc
                         movedB.state.key_compare = afterB.state.key_compare :=
-                          occurrenceErasure_mergeHiMemcpyTempToData_key_compare_of_eq_some
+                          mergeHiMemcpyTempToData_key_compare_of_eq_some
                             .gallopTempToData rfl
                             (afterB.nb - gallopB.index) afterB.state state
                             (afterB.dest - Int.ofNat
@@ -1824,7 +1665,7 @@ theorem eraseOccurrenceMergeHiGallopRound (lt : BoolComparator alpha)
                         occurrenceComparator lt := by
                       calc
                         afterB.state.key_compare = movedA.state.key_compare :=
-                          occurrenceErasure_mergeHiCopyTempDecr_key_compare_of_eq_some
+                          mergeHiCopyTempDecr_key_compare_of_eq_some
                             movedA.state movedA.dest movedA.ssb copiedB hcopy
                         _ = occurrenceComparator lt := hmovedCompare
                     change
@@ -1967,7 +1808,7 @@ theorem eraseOccurrenceMergeHiLoop (lt : BoolComparator alpha) (fuel : Nat)
                             calc
                               nextCursor.state.key_compare =
                                   cursor.state.key_compare :=
-                                occurrenceErasure_mergeHiCopyDataDecr_key_compare_of_eq_some
+                                mergeHiCopyDataDecr_key_compare_of_eq_some
                                   cursor.state cursor.dest cursor.ssa copied
                                   hcopy
                               _ = occurrenceComparator lt := hcompare
@@ -2006,7 +1847,7 @@ theorem eraseOccurrenceMergeHiLoop (lt : BoolComparator alpha) (fuel : Nat)
                             calc
                               nextCursor.state.key_compare =
                                   cursor.state.key_compare :=
-                                occurrenceErasure_mergeHiCopyTempDecr_key_compare_of_eq_some
+                                mergeHiCopyTempDecr_key_compare_of_eq_some
                                   cursor.state cursor.dest cursor.ssb copied
                                   hcopy
                               _ = occurrenceComparator lt := hcompare
@@ -2066,12 +1907,12 @@ theorem eraseOccurrenceMergeHi (lt : BoolComparator alpha)
                       occurrenceComparator lt := by
                     calc
                       cursor.state.key_compare = initial.key_compare :=
-                        occurrenceErasure_mergeHiCopyDataDecr_key_compare_of_eq_some initial
+                        mergeHiCopyDataDecr_key_compare_of_eq_some initial
                           (ssb + Int.ofNat (nb - 1))
                           (ssa + Int.ofNat (na - 1)) copied hfirst
                       _ = copiedState.key_compare := rfl
                       _ = allocatedState.key_compare :=
-                        occurrenceErasure_mergeHiMemcpyDataToTemp_key_compare_of_eq_some
+                        mergeHiMemcpyDataToTemp_key_compare_of_eq_some
                           .initialDataToTemp rfl nb allocatedState copiedState
                           0 ssb hcopy
                       _ = state.key_compare := hallocatedCompare
@@ -2119,12 +1960,12 @@ theorem eraseOccurrenceMergeHi (lt : BoolComparator alpha)
                       occurrenceComparator lt := by
                     calc
                       cursor.state.key_compare = initial.key_compare :=
-                        occurrenceErasure_mergeHiCopyDataDecr_key_compare_of_eq_some initial
+                        mergeHiCopyDataDecr_key_compare_of_eq_some initial
                           (ssb + Int.ofNat (nb - 1))
                           (ssa + Int.ofNat (na - 1)) copied hfirst
                       _ = copiedState.key_compare := rfl
                       _ = allocatedState.key_compare :=
-                        occurrenceErasure_mergeHiMemcpyDataToTemp_key_compare_of_eq_some
+                        mergeHiMemcpyDataToTemp_key_compare_of_eq_some
                           .initialDataToTemp rfl nb allocatedState copiedState
                           0 ssb hcopy
                       _ = state.key_compare := hallocatedCompare

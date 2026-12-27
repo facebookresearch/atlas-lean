@@ -6,7 +6,7 @@ probability measure on binary sequences with $\mathbb{P}(\mathbb{X}^c) = 0$. Let
 number of terms in the Zeckendorf representation of $n \in \mathbb{N}$, let $\iota(n)$ be the
 Zeckendorf digit sequence of $n$, let $\Delta^{(r)}$ and $\Delta_k^{(r)}$ be the variation and the
 truncated variation on binary sequences, and let $\varphi$ be the golden ratio. Then for all
-integers $r \ge 1$, $N \ge 1$, $k \ge 2$ and $d, d' \in \mathbb{Z}$,
+integers $r \ge 1$, $N \ge 1$, $k \in \mathbb{N}$, and $d, d' \in \mathbb{Z}$,
 
 $$
 \frac{1}{N}\,\#\{n < N : s(n + r) - s(n) = d,\ \Delta_k^{(r)}(\iota(n)) = d'\}
@@ -18,6 +18,8 @@ and
 $$
 \frac{1}{N}\,\#\{n < N : s(n + r) - s(n) = d\} \le r\varphi^3\,\mathbb{P}(\Delta^{(r)} = d).
 $$
+
+Hosten (Lemma 26) states $k \ge 2$; the bound for every natural number $k$ is derived here.
 
 ## Sources
 

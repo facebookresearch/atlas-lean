@@ -8,7 +8,7 @@ Hybrid over tree depth: in hybrid $j$ the keys at depth $j$ of the evaluation tr
 
 ## Depends on
 
-- [Prefix-free pseudorandom function](prefix-free-pseudorandom-function.md)
+- [Prefix Free PRFSecure](prefix-free-prfsecure.md)
 - [Elementary wrappers](../../security-games/asymptotic-security/elementary-wrappers.md)
 
 ## Proof depends on

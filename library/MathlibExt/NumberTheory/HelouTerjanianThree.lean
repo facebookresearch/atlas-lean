@@ -71,7 +71,7 @@ private theorem choose_three_mul_modEq_add (a k : ℕ) (hk : 0 < k) :
       show (3 : ℕ) ^ 2 * j * (j + 1) = 3 * (3 * j * (j + 1)) by ring,
       Nat.coprime_add_mul_left_right]
     decide
-  have hblocks := choose_mul_prod_ascFactorial 3 a k Nat.prime_three hk
+  have hblocks := choose_mul_prod_ascFactorial 3 a k Nat.prime_three
   rw [Nat.mul_comm (a + k) 3, Nat.mul_comm k 3] at hblocks
   apply Nat.ModEq.cancel_right_of_coprime (hcop.pow_left _)
   rw [hblocks]

@@ -5,3 +5,4 @@
 - [Polynomial decay implies L^p membership](polynomial-decay/README.md)
 - [Exact weak tail of the critical inverse power](exact-weak-tail-of-the-critical-inverse-power.md)
 - [Pulling an Lp function back along a product projection](pulling-an-lp-function-back-along-a-product-proj/README.md)
+- [Compact and bounded-set tests for local $L^p$](compact-and-bounded-set-tests-for-local-lp.md)

@@ -17,8 +17,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 /-!
 # COVERING BY CLIQUES: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.CoveringByCliquesWanted`
-use, moved here unchanged so that their proofs can import them.
+The graph, edge-covering condition and encoding shared by `CoveringByCliquesMemNP` and
+`CoveringByCliquesHardness`.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
