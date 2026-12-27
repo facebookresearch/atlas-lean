@@ -213,8 +213,8 @@ Both `M_h ≤ M_k` and `0 < M_k` hold, including for the empty prefix `k = 0`.
 
 Source: [W. Moebs, S. J. Ling and J. Sanny, *University Physics Volume 1*
 (§9.6, Eqs. (9.19) and (9.32))][moebs2016universityPhysics1] for total mass and the numerator
-of the vertical center-of-mass coordinate. The source does not prove the list-fold invariant. -/
-public theorem loading_record_prefix_invariant (M_h z_h : ℝ) (hHull : 0 < M_h)
+of the vertical center-of-mass coordinate; the list-prefix invariant is derived here. -/
+public lemma loading_record_prefix_invariant (M_h z_h : ℝ) (hHull : 0 < M_h)
     (payloads : List (ℝ × ℝ)) (hPayloads : ∀ p ∈ payloads, 0 ≤ p.1)
     (k : Fin (payloads.length + 1)) :
     let acc := (loading_record_mass_and_moment M_h z_h hHull payloads hPayloads).val.1 k
