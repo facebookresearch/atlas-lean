@@ -15,9 +15,9 @@ fixed subgroups of endomorphisms of `F` are inert?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.GroupTheory.FreeGroup.Basic
+import MathlibExt.GroupTheory.FreeGroup.FixedInertia.Reduction
 
 @[expose] public section
 
@@ -62,7 +62,7 @@ endomorphism $\varphi$ of $F_n$, the fixed subgroup $\{x \in F_n \mid \varphi(x)
 $\varphi$ is inert in $F_n$: its intersection with every subgroup $K \le F_n$ has rank at most
 $r(K)$. This answers Kourovka Problem 19.105 (E. Ventura) in the affirmative.
 
-The Kourovka Notebook (21st issue) answers 19.105 "Yes, it is true", citing A. Jaikin-Zapirain
+The Kourovka Notebook (21st issue) answers 19.105, citing A. Jaikin-Zapirain
 (2024), whose Corollary 1.2 proves that compressed and inert are equivalent for finitely generated
 subgroups of a free group.
 
@@ -70,9 +70,16 @@ Source: E. I. Khukhro and V. D. Mazurov (eds.),
 Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026),
 Problem 19.105 (E. Ventura); resolution: A. Jaikin-Zapirain, Free groups are L^2-subgroup rigid,
 preprint, arXiv:2403.09515 (2024), Corollary 1.2: for a finitely generated subgroup of a free group,
-compressed iff inert; the Kourovka Notebook (21st issue) answers 19.105 "Yes, it is true" citing
+compressed iff inert; the Kourovka Notebook (21st issue) answers 19.105 citing
 this preprint, https://arxiv.org/abs/2403.09515.
 -/
-public theorem_wanted endomorphismFixedSubgroupInert_holds : endomorphismFixedSubgroupInert
+public theorem endomorphismFixedSubgroupInert_holds : endomorphismFixedSubgroupInert := by
+  intro n φ K
+  unfold subgroupRank
+  refine le_iInf fun S => le_iInf fun hS => ?_
+  obtain ⟨T, hT, he⟩ := FreeGroup.FixedInertia.fixed_intersection_bound
+    (FreeGroupBasis.ofFreeGroup (Fin n)) φ S
+  rw [hS] at he
+  exact (iInf₂_le T he).trans (ENat.natCast_le_natCast.mpr hT)
 
 end MathlibExt.GroupTheory.EndomorphismFixedSubgroupInertKourovka19Problem105Wanted
