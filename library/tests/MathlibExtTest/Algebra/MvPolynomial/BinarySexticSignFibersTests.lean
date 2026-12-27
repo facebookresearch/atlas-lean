@@ -22,8 +22,8 @@ Includes:
 - A concrete example satisfying all hypotheses of the theorem:
   `f₂ = x^2 + y^2`, `f₃ = x^3`, `f₄ = (1/4) (2 x^4 + x^2 y^2 + 2 y^4)`,
   `ξ = x^2 + y^2`, `η = y^3`, with `D = (x^2 + y^2)^3 + y^6` proved squarefree.
-- Hypothesis-sharpness check showing that when `Squarefree D` is dropped (with `η = 0`),
-  the fiber collapses to cardinality `2`.
+- Hypothesis-sharpness check using `f₂ = x^2` (dropping both `Squarefree D` and the nonsquare
+  hypothesis, with `η = 0`), where the fiber collapses to cardinality `2`.
 -/
 
 open MvPolynomial
