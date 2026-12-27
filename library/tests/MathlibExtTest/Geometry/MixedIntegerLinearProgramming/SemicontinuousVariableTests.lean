@@ -55,7 +55,7 @@ example : (fun v : Fin 2 → ℝ ↦ v 0) '' (semiMILP 3 3 0).feasible = {0, 3} 
   ext x
   simp [or_comm]
 
--- Sharpness of ha: when a = -1 < 0 and b = 2, -1/2 belongs to {0} ∪ [-1, 2]
+-- Negative-lower-bound counterexample: when a = -1 < 0 and b = 2, -1/2 belongs to {0} ∪ [-1, 2]
 -- but cannot be a first coordinate of a standard-form feasible point (since x ≥ 0 is required).
 example : (-1 / 2 : ℝ) ∈ ({0} ∪ Set.Icc (-1 : ℝ) 2 : Set ℝ) ∧
     (-1 / 2 : ℝ) ∉ (fun v : Fin 2 → ℝ ↦ v 0) '' (semiMILP (-1) 2 0).feasible := by

@@ -26,14 +26,13 @@ mixed-integer linear program with these constraints, written in the standard for
 
 * [MOSEK, *Modeling Cookbook*, version 3.4.0][mosek-cookbook-v3-4-0] (not read; unverified)
 * [I. R. de Farias Jr., *Semi-Continuous Cuts for Mixed-Integer
-  Programming*][defarias2003semicontinuous]
+  Programming*][defarias2003semicontinuous] (not read; unverified)
 -/
 
 @[expose] public section
 
 namespace MathlibExt.Geometry.MixedIntegerLinearProgram
 
-set_option linter.unusedVariables false in
 /-- **A binary formulation for a semicontinuous variable.** Let $a$ and $b$ be real numbers with
 $0 < a \le b$, and write $[a, b]$ for the closed interval of the real numbers $t$ with
 $a \le t \le b$. Then the following two statements hold.
@@ -46,19 +45,18 @@ $a \le t \le b$. Then the following two statements hold.
    required to be an integer. Its feasible points are the pairs $(x, z)$ that satisfy all of
    these conditions, and their first coordinates $x$ form exactly the set $\{0\} \cup [a, b]$.
 
-Implementation note: the hypothesis `hab : a ≤ b` is retained to match the frozen statement
-verbatim, although the equivalence holds without it (when `b < a`, both `Set.Icc a b` and
-`{x | a ≤ x ∧ x ≤ b}` are empty).
+Implementation note: the hypothesis `_hab : a ≤ b` is retained to match the frozen statement
+verbatim, although the proof does not use it (when `b < a`, both `Set.Icc a b` and
+`{x | a ≤ x ∧ x ≤ b}` are empty, so both sides equal `{0}`).
 
-Sources:
-- [MOSEK, *Modeling Cookbook*, version 3.4.0 (chapter 9, §9.1.2, equation (9.4) and its
-  formulation)][mosek-cookbook-v3-4-0] (not read; unverified).
-- [I. R. de Farias Jr., *Semi-Continuous Cuts for Mixed-Integer Programming* (§1, p. 2,
-  constraints (4) and (5), in the case where the first interval of constraint (2) is the single
-  point 0)][defarias2003semicontinuous], for statement 1. -/
-@[nolint unusedArguments]
+Source: [MOSEK, *Modeling Cookbook*, version 3.4.0 (chapter 9, §9.1.2, equation (9.4) and its
+formulation)][mosek-cookbook-v3-4-0] (not read; unverified); [I. R. de Farias Jr., *Semi-Continuous
+Cuts for Mixed-Integer Programming* (§1, p. 2, constraints (4) and (5), in the case where the first
+interval of constraint (2) is the single point 0)][defarias2003semicontinuous]
+(not read; unverified), for statement 1. The standard-form MILP projection characterization in
+statement 2 is proved here from statement 1. -/
 public theorem binary_formulation_semicontinuous_variable {a b : ℝ} (ha : 0 < a)
-    (hab : a ≤ b) :
+    (_hab : a ≤ b) :
     (∀ x : ℝ, x ∈ ({0} ∪ Set.Icc a b : Set ℝ) ↔
       ∃ z ∈ ({0, 1} : Set ℝ), a * z ≤ x ∧ x ≤ b * z) ∧
     ∀ c : Fin 2 → ℝ,
