@@ -53,17 +53,6 @@ public theorem_wanted maynard_tao_admissible_tuples (m : ℕ) (hm : 2 ≤ m) :
     ∃ k : ℕ, ∀ H : Finset ℤ, IsAdmissibleFinset H → k ≤ H.card →
       {n : ℤ | m ≤ (H.filter (fun h => (n + h).toNat.Prime)).card}.Infinite
 
-/-- **Prime pairs with $5$-smooth difference under Elliott–Halberstam.** If the
-Elliott–Halberstam conjecture holds, then there are infinitely many pairs of primes $p > q$ such
-that every prime factor of $p - q$ is at most $5$.
-
-Source: Carol Wu, *On Smooth Gaps between Primes Using the Maynard-Tao Sieve*,
-INTEGERS 25 (2025), Article A44, Theorem 4 (`integers-2025-A44-thm-4`). -/
-public theorem_wanted infinite_prime_pairs_smooth_5_gap_of_elliottHalberstam :
-    WantedExt.NumberTheory.Polymath8b.ElliottHalberstam →
-    {pq : ℕ × ℕ | pq.1.Prime ∧ pq.2.Prime ∧ pq.2 < pq.1 ∧
-      pq.1 - pq.2 ∈ Nat.smoothNumbers 6}.Infinite
-
 end
 
 end MetaMathlibExt
