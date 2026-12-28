@@ -53,6 +53,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.Ramanujan.SinSinc
 import MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
+import MathlibExt.Analysis.Ramanujan.CosDivSincIntegral
 
 @[expose] public section
 
@@ -71,12 +72,12 @@ namespace Entry16Tan
 open scoped Nat Real BigOperators Interval Polynomial ContDiff
 open Asymptotics Filter Finset Complex Topology MeasureTheory
 
-open MathlibExt.Analysis.Ramanujan.SinSinc (norm_lt_one_and_ne_zero_of_mem_Ioo cosDivSinc
-  continuousOn_cosDivSinc cosDivSinc_eq_mul_div mulLogSin hasDerivAt_mulLogSin
-  continuousOn_mulLogSin)
+open MathlibExt.Analysis.Ramanujan.SinSinc (cosDivSinc continuousOn_cosDivSinc mulLogSin
+  hasDerivAt_mulLogSin continuousOn_mulLogSin)
 open MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries (arcsinIntegralSeries
-  arcsinIntegralSeries_term_eq arcsinIntegralSeries_zero continuousOn_arcsinIntegralSeries
-  hasDerivAt_arcsinIntegralSeries summable_arcsinIntegralSeries_term)
+  arcsinIntegralSeries_term_eq arcsinIntegralSeries_zero summable_arcsinIntegralSeries_term)
+open MathlibExt.Analysis.Ramanujan.CosDivSincIntegral
+  (integral_cosDivSinc_eq_arcsinIntegralSeries_sin)
 
 noncomputable section
 
@@ -156,41 +157,6 @@ private lemma chap9Phi_eq_central_tsum (x : ℝ) :
     arcsinIntegralSeries (Real.sin x) = ∑' k : ℕ, Entry16Tanseries.chapter9CentralSineTerm x k := by
   unfold arcsinIntegralSeries
   exact tsum_congr fun k => arcsinIntegralSeries_term_eq k (Real.sin x)
-
-private lemma chap9Phi_integral_general {x : ℝ} (hx0 : 0 ≤ x)
-    (hx : x ≤ Real.pi / 2) :
-    (∫ θ in (0 : ℝ)..x, cosDivSinc θ) = arcsinIntegralSeries (Real.sin x) := by
-  have hsub : Set.Icc (0 : ℝ) x ⊆ Set.Icc (0 : ℝ) (Real.pi / 2) := by
-    intro y hy
-    rw [Set.mem_Icc] at hy ⊢
-    constructor <;> linarith [hy.1, hy.2, hx]
-  have hcont : ContinuousOn (fun θ : ℝ => arcsinIntegralSeries (Real.sin θ)) (Set.Icc 0 x) :=
-    continuousOn_arcsinIntegralSeries.comp Real.continuous_sin.continuousOn
-      (fun θ _ => Real.sin_mem_Icc θ)
-  have hderiv : ∀ θ ∈ Set.Ioo (0 : ℝ) x,
-      HasDerivAt (fun θ : ℝ => arcsinIntegralSeries (Real.sin θ)) (cosDivSinc θ) θ := by
-    intro θ hθ
-    rw [Set.mem_Ioo] at hθ
-    have hmem : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 2) := by
-      rw [Set.mem_Ioo]
-      constructor <;> linarith [hθ.1, hθ.2, hx]
-    have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem
-    have hcomp : HasDerivAt (fun θ : ℝ => arcsinIntegralSeries (Real.sin θ))
-        ((Real.arcsin (Real.sin θ) / Real.sin θ) * Real.cos θ) θ :=
-      (hasDerivAt_arcsinIntegralSeries hnorm.1 hnorm.2.2.1).comp θ (Real.hasDerivAt_sin θ)
-    rw [Real.arcsin_sin (by linarith [hθ.1, Real.pi_pos]) hmem.2.le] at hcomp
-    have hDeq : (θ / Real.sin θ) * Real.cos θ = cosDivSinc θ := by
-      rw [cosDivSinc_eq_mul_div hmem]
-      ring
-    rwa [hDeq] at hcomp
-  have hDcont : ContinuousOn cosDivSinc (Set.Icc 0 x) :=
-    continuousOn_cosDivSinc.mono hsub
-  have hint : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 x :=
-    hDcont.intervalIntegrable_of_Icc hx0
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hx0 hcont
-    hderiv hint
-  rw [Real.sin_zero, arcsinIntegralSeries_zero, sub_zero] at hFTC
-  exact hFTC
 
 private lemma chap9A_integral_general {x : ℝ} (hx0 : 0 ≤ x)
     (hx : x ≤ Real.pi / 2) :
@@ -1043,7 +1009,7 @@ private lemma chap9_main_nonneg {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ Real.pi / 
       have hpi := Real.pi_pos
       exact Real.sin_pos_of_pos_of_lt_pi hxpos (by linarith)
     have hPhi : arcsinIntegralSeries (Real.sin x) = ∫ θ in (0 : ℝ)..x, cosDivSinc θ := by
-      rw [chap9Phi_integral_general hx0 hx]
+      rw [integral_cosDivSinc_eq_arcsinIntegralSeries_sin hx0 hx]
     have hA : mulLogSin x =
         ∫ θ in (0 : ℝ)..x, (Real.log (Real.sin θ) + cosDivSinc θ) := by
       rw [chap9A_integral_general hx0 hx]
