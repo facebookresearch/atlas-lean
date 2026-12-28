@@ -14,6 +14,7 @@ Planar dimer models and Kasteleyn orientations, Pfaffian and determinant partiti
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
 - [Discrete analyticity and boundary data of Kenyon’s coupling function](kenyon-discrete-coupling-boundary-data.md)
 - [Fourier formula for the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-function.md)
+- [Logarithmic asymptotics of the square-lattice Green profile](square-lattice-green-profile-asymptotics.md)
 - [Large-distance asymptotics of the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-asymptotics.md)
 - [Discrete Dirichlet Green-function formula for Kenyon’s coupling function](kenyon-discrete-dirichlet-green-dipole.md)
 - [Asymptotics of Kenyon's inverse Kasteleyn coupling function on Temperleyan domains](kenyon-discrete-harmonic-coupling-function-asymptotics.md)
