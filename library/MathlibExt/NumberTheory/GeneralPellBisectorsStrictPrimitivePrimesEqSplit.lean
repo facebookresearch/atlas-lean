@@ -84,27 +84,6 @@ private theorem sq_ne_mul_sq (d : ℤ) (hd : 1 < d) (hsq : Squarefree d) (m c : 
   rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hm' hm')]
   linear_combination -hQ
 
-private theorem exists_model (a b : ℤ) (hfund : Int.IsFundamentalDiscr (QuadraticAlgebra.discr a b))
-    (hdisc : ¬ IsSquare (QuadraticAlgebra.discr (a : ℚ) (b : ℚ)))
-    (K : Type*) [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2) (t : K)
-    (ht : t * t = (a : ℚ) • (1 : K) + (b : ℚ) • t) :
-    ∃ e : QuadraticAlgebra ℤ a b ≃ₐ[ℤ] NumberField.RingOfIntegers K,
-      ∀ z, ((e z : NumberField.RingOfIntegers K) : K) = (z.re : K) + (z.im : K) * t := by
-  have : Fact (¬ IsSquare (QuadraticAlgebra.discr (a : ℚ) (b : ℚ))) := ⟨hdisc⟩
-  let f : QuadraticAlgebra ℚ (a : ℚ) (b : ℚ) →ₐ[ℚ] K := QuadraticAlgebra.lift ⟨t, ht⟩
-  have hbij : Function.Bijective f := by
-    refine ⟨f.injective, ?_⟩
-    change Function.Surjective f.toLinearMap
-    rw [← LinearMap.range_eq_top]
-    apply Submodule.eq_top_of_finrank_eq
-    rw [LinearMap.finrank_range_of_inj f.injective, QuadraticAlgebra.finrank_eq_two, hK]
-  refine ⟨(QuadraticAlgebra.Int.algEquivIntegralClosure hfund).trans
-    ((AlgEquiv.ofBijective f hbij).restrictScalars ℤ).mapIntegralClosure, fun z => ?_⟩
-  change f (QuadraticAlgebra.Int.algEquivIntegralClosure hfund z) = _
-  rw [QuadraticAlgebra.Int.coe_algEquivIntegralClosure_apply]
-  dsimp [f, QuadraticAlgebra.lift]
-  simp [Algebra.smul_def]
-
 private theorem model_two (d : ℤ) (hd : 1 < d) (hsq : Squarefree d) (hd4 : d % 4 = 2)
     (K : Type*) [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2) (s : K)
     (hs : s ^ 2 = d) :
@@ -119,39 +98,9 @@ private theorem model_two (d : ℤ) (hd : 1 < d) (hsq : Squarefree d) (hd4 : d %
     rw [QuadraticAlgebra.discr_def] at hr
     push_cast at hr
     linear_combination hr / 4
-  obtain ⟨e, -⟩ := exists_model d 0 hfund hdisc K hK s
+  obtain ⟨e, -⟩ := integral_equivalence d 0 hfund hdisc K hK s
     (by simpa [pow_two, Algebra.smul_def] using hs)
   exact ⟨e⟩
-
-private theorem model_one (d k : ℤ) (hd : 1 < d) (hsq : Squarefree d) (hk : d = 1 + 4 * k)
-    (K : Type*) [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2) (s : K)
-    (hs : s ^ 2 = d) :
-    ∃ e : QuadraticAlgebra ℤ k 1 ≃ₐ[ℤ] NumberField.RingOfIntegers K,
-      ∀ z, ((e z : NumberField.RingOfIntegers K) : K) =
-        (z.re : K) + (z.im : K) * ((1 + s) / 2) := by
-  have hfund : Int.IsFundamentalDiscr (QuadraticAlgebra.discr k 1) := by
-    have h : QuadraticAlgebra.discr k 1 = 4 * k + 1 := by
-      rw [QuadraticAlgebra.discr_def]
-      ring
-    rw [h]
-    apply Int.isFundamentalDiscr_four_mul_add_one.mpr
-    rwa [show 4 * k + 1 = d by omega]
-  have hdisc : ¬ IsSquare (QuadraticAlgebra.discr ((k : ℤ) : ℚ) ((1 : ℤ) : ℚ)) := by
-    have h : QuadraticAlgebra.discr ((k : ℤ) : ℚ) ((1 : ℤ) : ℚ) = (d : ℚ) := by
-      rw [QuadraticAlgebra.discr_def, hk]
-      push_cast
-      ring
-    rw [h]
-    exact not_isSquare_rat d hd hsq
-  have ht : ((1 + s) / 2) * ((1 + s) / 2) =
-      ((k : ℤ) : ℚ) • (1 : K) + ((1 : ℤ) : ℚ) • ((1 + s) / 2) := by
-    have hs' : s ^ 2 = 1 + 4 * (k : K) := by
-      rw [hs, hk]
-      push_cast
-      ring
-    simp only [Algebra.smul_def, map_intCast, Int.cast_one, map_one, mul_one, one_mul]
-    linear_combination hs' / 4
-  exact exists_model k 1 hfund hdisc K hK ((1 + s) / 2) ht
 
 open UniqueFactorizationMonoid in
 private theorem split_primes (K : Type*) [Field K] [NumberField K]
@@ -306,7 +255,7 @@ private theorem mem_of_split_one (d k : ℤ) (hd : 1 < d) (hsq : Squarefree d)
     (s : K) (hs : s ^ 2 = d) (p : ℕ) (hp : p.Prime)
     (hsplit : ((Ideal.span {(p : ℤ)}).primesOver (NumberField.RingOfIntegers K)).ncard = 2) :
     p ∈ strictPrimitivePrimes d := by
-  obtain ⟨e, -⟩ := model_one d k hd hsq hk K hK s hs
+  obtain ⟨e, -⟩ := half_integral_coordinates d k hd hsq hk K hK s hs
   obtain ⟨β, n, hn, hnormβ, hndvd⟩ := exists_split_generator K hK p hp hsplit
   obtain ⟨z, rfl⟩ : ∃ z, e z = β := ⟨e.symm β, e.apply_symm_apply β⟩
   have hnz : |QuadraticAlgebra.norm z| = (p : ℤ) ^ n := by
@@ -466,7 +415,7 @@ private theorem two_not_mem (d : ℤ) (hd : 1 < d) (hsq : Squarefree d)
       rw [dvd_abs] at h8
       omega
   obtain ⟨k, hk⟩ : ∃ k, d = 1 + 4 * k := ⟨(d - 1) / 4, by omega⟩
-  obtain ⟨e, he⟩ := model_one d k hd hsq hk K hK s hs
+  obtain ⟨e, he⟩ := half_integral_coordinates d k hd hsq hk K hK s hs
   obtain ⟨a, ha⟩ : ∃ a, x = 2 * a + y := ⟨(x - y) / 2, by omega⟩
   let z : QuadraticAlgebra ℤ k 1 := ⟨a, y⟩
   have hz4 : 4 * QuadraticAlgebra.norm z = N := by
