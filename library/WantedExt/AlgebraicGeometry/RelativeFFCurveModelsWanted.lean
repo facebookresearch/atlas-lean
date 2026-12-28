@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.GlobalFFCurveModels
+public import MathlibExt.AlgebraicGeometry.RelativeFFCurveModelsTorsorRestriction
 public import MathlibExt.AlgebraicGeometry.LocalFieldUniformizer
 public import MathlibExt.AlgebraicGeometry.GlobalUntiltingDivisorModels
 public import MathlibExt.AlgebraicGeometry.AnalyticBundleModifications
@@ -20,6 +21,8 @@ All output spaces, sites, rings, section maps, bundle pullbacks and
 gluing diagrams are the actual public constructions. Source adapters
 reuse the completed generic rational and ringed-gluing primitives.
 No v-stack or B(G) classification is supplied as an input.
+That restriction preserves torsors, `torsorRestriction`, is proved in
+`MathlibExt.AlgebraicGeometry.RelativeFFCurveModelsTorsorRestriction`.
 Source: Fargues--Scholze, arXiv:2102.13459v4, Sections I.2, III.1 and VI.1.
 -/
 
@@ -75,10 +78,6 @@ variable (p : ℕ) [Fact p.Prime] (E : Type) [Field E]
 
 /-- Actual affine group-scheme points satisfy the original analytic etale sheaf condition. -/
 public theorem_wanted groupDescent [IsAffine G.left] (X : ESpace p E) : GroupDescent p E G X
-
-/-- Native restriction on the Over site preserves actual torsor actions. -/
-public theorem_wanted torsorRestriction (H : ∀ X : ESpace p E, GroupDescent p E G X) :
-    PullbackPreservation p E G H
 
 /-- Bundle the fixed native torsors and pullbacks, with the specified forgetting coherence. -/
 public def_wanted bundlePrestack (H : ∀ X : ESpace p E, GroupDescent p E G X)
