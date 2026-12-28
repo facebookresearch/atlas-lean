@@ -38,7 +38,7 @@ statements are unchanged. Source: G. Glauberman, Central elements in core-free g
 -/
 module
 
-public import Batteries.Util.ProofWanted
+import MathlibExt.GroupTheory.GlaubermanZStar.GroupInduction
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.Sylow
 
@@ -68,6 +68,8 @@ is a cornerstone of the classification of finite simple groups: it is what
 allows the local analysis to "fuse" 2-elements via odd-order normal subgroups.
 -/
 
+set_option linter.dupNamespace false in
+set_option linter.unusedFintypeInType false in
 /-- **Glauberman's $Z^*$-theorem.** Let $G$ be a finite group and let $t \in G$ be an involution
 ($t \neq 1$ and $t^2 = 1$) such that every conjugate $g t g^{-1}$ of $t$ that commutes with $t$
 equals $t$. Then there is a normal subgroup $N$ of $G$ of odd order such that
@@ -75,13 +77,15 @@ $g t g^{-1} t^{-1} \in N$ for every $g \in G$.
 
 Source: G. Glauberman, Central elements in core-free groups, J. Algebra 4 (1966). Via
 leanprover/lean-eval@38361be, problem `glauberman_zStar`. -/
-public theorem_wanted glauberman_zStar
+public theorem glauberman_zStar
     (G : Type) [Group G] [Fintype G]
     (t : G) (ht1 : t ≠ 1) (ht2 : t * t = 1)
     (hisolated : ∀ g : G, (g * t * g⁻¹) * t = t * (g * t * g⁻¹) →
       g * t * g⁻¹ = t) :
     ∃ N : Subgroup G, N.Normal ∧ Odd (Nat.card N) ∧
-      ∀ g : G, g * t * g⁻¹ * t⁻¹ ∈ N
+      ∀ g : G, g * t * g⁻¹ * t⁻¹ ∈ N :=
+  MathlibExt.GroupTheory.GlaubermanZStar.odd_normal_of_isolated_involution G t
+    (orderOf_eq_prime (by simpa only [sq] using ht2) ht1) hisolated
 
 end GroupTheory
 
