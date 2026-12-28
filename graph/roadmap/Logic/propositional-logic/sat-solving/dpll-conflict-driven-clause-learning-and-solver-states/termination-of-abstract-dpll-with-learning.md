@@ -15,6 +15,11 @@ Consider the systems of [abstract DPLL with learning](abstract-dpll-with-learnin
 ## Depends on
 
 - [Abstract DPLL with learning](abstract-dpll-with-learning.md)
+- [Infinite Abstract DPLL derivation](abstract-dpll-and-failing-search-trees/infinite-derivation.md)
+
+## Proof depends on
+
+- [Decision level at an index](../../dpll-algorithm/abstract-dpll-states-and-decision-levels/decision-level-at.md)
 
 ## Sources
 

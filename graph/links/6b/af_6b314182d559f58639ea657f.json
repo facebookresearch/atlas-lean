@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/abstract-dpll-and-failing-search-trees/basic-final.md"}], "id": "af_6b314182d559f58639ea657f", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.AbstractDPLL.BasicFinal"}}]}

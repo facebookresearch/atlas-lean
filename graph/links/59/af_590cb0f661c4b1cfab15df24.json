@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/abstract-dpll-with-learning.md"}], "id": "af_590cb0f661c4b1cfab15df24", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.AbstractDPLL.Step"}}]}
