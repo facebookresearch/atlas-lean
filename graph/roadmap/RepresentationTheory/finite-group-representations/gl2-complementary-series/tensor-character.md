@@ -19,10 +19,13 @@ Let $F=\mathbb F_q$ have odd order and let $G=\mathrm{GL}_2(F)$. Fix a character
 - [Conjugacy class](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
 - [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md)
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
+- [The representation of finite GL₂ induced from two diagonal characters](../principal-series-of-gl2-over-finite-fields/borel-induced-representation.md), for $V_{\alpha,1}$ and $V_{1,1}$
+- [Decomposition for two equal diagonal characters](../principal-series-of-gl2-over-finite-fields/equal-parameters.md), for the constituent $W_1$ of $V_{1,1}$, with $\mu=1$
 
-## Expansion
+## Proof depends on
 
-Attach The representation of finite GL₂ induced from two diagonal characters, Decomposition for two equal diagonal characters and Character of the representation induced from two diagonal characters.
+- [Character of the representation induced from two diagonal characters](../principal-series-of-gl2-over-finite-fields/character.md), for the characters of $V_{\alpha,1}$ and $V_{1,1}$
+- [Character of a tensor product of representations](../characters-of-representations/char-tensor.md)
 
 ## Sources
 
