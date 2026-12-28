@@ -27,7 +27,8 @@ open CategoryTheory AlgebraicGeometry
 
 universe u v w
 
-/-- Consumer with the original `Type` and `Scheme.{0}` binders. -/
+/-- Consumer with the original `Type` and `Scheme.{0}` binders: the source's statement, with an
+equivalence-valued `pt` natural along all algebra maps and `g` alone spanning `M`, follows. -/
 private theorem exactSource
     (R : Type) [CommRing R] (M : Type) [AddCommGroup M] [Module R M] (k : ℕ)
     (Gr : Scheme.{0}) (p : Gr ⟶ Spec (CommRingCat.of R))
@@ -55,7 +56,8 @@ private theorem exactSource
             N.toSubmodule.mkQ ((1 : S) ⊗ₜ[R] g a) ∧
           s = c i} = ⊤ :=
   Module.Grassmannian.adjoin_eq_top_of_isOpenImmersion_of_opensRange_eq
-    R M k Gr p pt hpt V hVchart ι g hg x S N hN
+    R M k Gr p (fun A _ _ => pt A) (fun A B _ _ _ _ φ _ N => hpt A B φ N) V hVchart ι g x
+    (top_le_iff.mp (hg ▸ Submodule.span_mono Set.subset_union_left)) S N hN
 
 /-- The same consumer in higher universes. -/
 example
@@ -85,7 +87,8 @@ example
             N.toSubmodule.mkQ ((1 : S) ⊗ₜ[R] g a) ∧
           s = c i} = ⊤ :=
   Module.Grassmannian.adjoin_eq_top_of_isOpenImmersion_of_opensRange_eq
-    R M k Gr p pt hpt V hVchart ι g hg x S N hN
+    R M k Gr p (fun A _ _ => pt A) (fun A B _ _ _ _ φ _ N => hpt A B φ N) V hVchart ι g x
+    (top_le_iff.mp (hg ▸ Submodule.span_mono Set.subset_union_left)) S N hN
 
 /-- The spanning hypothesis is not automatic: the empty family does not
 span `ℚ` as a module over itself. -/
@@ -178,8 +181,9 @@ example :
     rw [pt0_self R M]
     infer_instance
   exact Module.Grassmannian.adjoin_eq_top_of_isOpenImmersion_of_opensRange_eq R M 0
-    (Spec (CommRingCat.of R)) (𝟙 _) (pt0 R M) (pt0_natural R M) (fun _ => ⊤) (pt0_chart R M)
-    M id (by rw [Set.range_id, Submodule.span_univ]) ![] R default
+    (Spec (CommRingCat.of R)) (𝟙 _) (fun A _ _ => pt0 R M A)
+    (fun A B _ _ _ _ φ _ N => pt0_natural R M A B φ N) (fun _ => ⊤) (pt0_chart R M)
+    M id ![] (by rw [Set.range_id, Set.univ_union, Submodule.span_univ]) R default
     (Scheme.Hom.opensRange_of_isIso _)
 
 end RankZero
