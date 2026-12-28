@@ -62,3 +62,12 @@ example :
   decide
 
 #print axioms MetaMathlibExt.dominationPolynomial_cylinder_eq_sum_almostDominatingPolynomial
+
+open GridDominationTransfer in
+example (R : SimpleGraph (Fin 1)) :
+    let S : Finset (Fin 1 × Fin 3) := {(0, 2)}
+    let path := rowSignature R (fun k j => k.val + 1 = j.val) S
+    let cycle := rowSignature R (fun k j => k + 1 = j) S
+    (path 0).1 0 = uncovered ∧ (cycle 0).1 0 = covered ∧ (0, 0) ∉ occupiedVertices cycle := by
+  simp [rowSignature_uncovered_iff, rowSignature_covered_iff, coveredByPreviousOrNeighbor,
+    occupiedVertices, rowSignature_occupied_iff]
