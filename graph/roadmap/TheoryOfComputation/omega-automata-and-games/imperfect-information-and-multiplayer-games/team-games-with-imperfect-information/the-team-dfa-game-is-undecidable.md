@@ -16,13 +16,9 @@ members, not from unbounded memory in the game.
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The team DFA game was introduced by Coulombe and Lynch as a bounded-state simplification of the team computation game, a team game
-of private information whose undecidability goes back to Peterson and Reif's work on multiple-person alternation. The later source
-recalls the result as a theorem and uses it as the starting point of its reductions; it does not reproduce the proof.
+- [The team wins the history-writing game exactly when the machine halts](history-writing-game-is-won-exactly-when-the-machine-halts.md)
+- [History-writing games are team DFA games](history-writing-games-are-team-dfa-games.md)
+- [The halting problem for single-tape machines is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Sources
 
