@@ -36,7 +36,7 @@ infinitely many blocks at every positive time almost surely.
 - [Monotonicity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
 - [Convergence criterion for monotone real sequences](../../../../Analysis/sequences-and-series/limits-of-real-sequences/monotone-convergence.md)
 - [Monotone convergence theorem with suprema](../../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
-- [Poisson construction of the Λ-coalescent](../../coalescents/poisson-construction-of-lambda-coalescents.md)
+- [Poisson construction of the Λ-coalescent](../../coalescents/poisson-construction-gives-the-lambda-coalescent.md)
 - [Poisson random measure with σ-finite intensity](../../../../Probability/infinite-divisibility-regular-variation/levy-processes-and-functional-limits/poisson-random-measure-with-sigma-finite-intensity.md)
 - [Probability of zero under the Poisson law](../../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/negative-binomial-regression/count-data-models/pmf-poisson-zero.md)
 

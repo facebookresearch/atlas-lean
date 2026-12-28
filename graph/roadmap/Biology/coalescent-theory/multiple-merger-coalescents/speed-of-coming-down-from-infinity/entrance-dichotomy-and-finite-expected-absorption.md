@@ -22,7 +22,7 @@ about the eventual merger of each fixed finite sample.
 
 - [The Λ-coalescent rate matrix on partitions of a finite sample](../../coalescents/the-coalescent-rate-matrix-on-partitions-of-a-fi.md)
 - [Consistency of finite Λ-coalescent path laws under restriction](../../coalescents/path-laws-of-the-coalescent-on-a-finite-sample-a.md)
-- [Poisson construction of the Λ-coalescent without an atom at zero](../../coalescents/poisson-construction-of-lambda-coalescents.md)
+- [Poisson construction of the Λ-coalescent without an atom at zero](../../coalescents/poisson-construction-gives-the-lambda-coalescent.md)
 - [Kingman's binary merger rates](../../coalescents/merger-rate-dirac-zero.md)
 - [Pair merger rate of a Λ-coalescent](../../coalescents/merger-rate-two-two.md)
 - [Positivity of the total merger rate](../site-frequency-spectrum-under-coalescents/total-merger-rate-pos.md)
