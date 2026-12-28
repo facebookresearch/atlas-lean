@@ -567,13 +567,6 @@ theorem graph_injective : Function.Injective (graph : (S → Option C) → Finse
   ext s
   simp
 
-omit [Fintype S] in
-theorem substitutes_admissions : (admissionsMarket q sp cp).Substitutes := substitutes_market
-
-omit [Fintype S] in
-theorem lawOfAggregateDemand_admissions : (admissionsMarket q sp cp).LawOfAggregateDemand :=
-  lawOfAggregateDemand_market
-
 /-- **Representation of stability.** The graph of a feasible assignment is stable in the
 contract market (both sides choose it, and no college with the students it names prefers a
 different set of contracts) exactly when the assignment is pairwise stable: individually rational
@@ -768,7 +761,7 @@ assignment: both are stable, each student weakly prefers the first to every stab
 second to every stable assignment, and preferences are strict. -/
 theorem doctorOptimal_eq_graph_residentDA :
     (admissionsMarket q sp cp).doctorOptimal = graph (residentDA q sp cp).assign := by
-  have hs := substitutes_admissions (q := q) (sp := sp) (cp := cp)
+  have hs : (admissionsMarket q sp cp).Substitutes := substitutes_market
   obtain ⟨v, hv, hvY⟩ := isStable_iff_exists_graph.1 (Market.isStable_doctorOptimal hs)
   have hr := residentDA_stable q sp cp
   have hZ := (isStable_graph_iff (residentDA q sp cp)).2 hr
