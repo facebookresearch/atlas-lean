@@ -11,7 +11,7 @@ Let $p$ be prime and $G=\langle\alpha\rangle$ a cyclic group of order $p$. Each 
 
 ## Proof depends on
 
-- [Shoup's generic lower bound for discrete logarithms](../../public-key/hardness-assumptions/shoup-s-generic-lower-bound-for-discrete.md)
+- [Shoup Generic Dlog Lower Bound](../../public-key/hardness-assumptions/shoup-generic-dlog-lower-bound.md)
 
 ## Sources
 

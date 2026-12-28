@@ -942,7 +942,7 @@ theorem tendstoInDistribution_fdd_martingale_condVar
       Eventually.of_forall fun n => lintegral_iSup_cutX_le hL2 hK n⟩
     (tendsto_measure_exists_cutX_gt hX hL2 hK hcondL) N hN hNr A
     (fun s => tendstoInMeasure_sum_sq_cutX hX hL2 hK hcondL hB (fun n => hNr n s)
-      (hcond (fun n => N n s) (A s) (hpqv s))) Z hZm hZ I
+      (hcond (fun n => N n s) (A s) (hpqv s))) Z (fun s => (hZm s).aemeasurable) hZ I
   refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ hfdd ?_ fun n => ?_
   · refine tendstoInMeasure_of_ae_eq_off hB (fun n => ?_) tendstoInMeasure_zero_self
     filter_upwards [cut_eq_off (μ := μ) (F := F) (X := X) (r := r) n (K := K)] with ω hω hgood

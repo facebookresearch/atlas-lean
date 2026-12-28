@@ -8,23 +8,6 @@ $$
 
 where $\varphi\colon \{1, \tau\} \to \operatorname{Aut}(A_n)$ is conjugation, $\varphi(t)(\sigma) = t \sigma t^{-1}$.
 
-## Depends on
-
-- [Symmetric group: the group of permutations of a set](../../automorphisms/automorphism-groups/symmetric-group.md), for $S_n$
-- [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md), for $A_n$
-- [Subgroup](../../group-basics/subgroup.md), for the subgroup $\{1, \tau\}$
-- [Normal subgroup](../../group-basics/normal-subgroup.md), for the normality of $A_n$
-- [Semidirect product of groups](semidirect-product.md), for $A_n \rtimes_\varphi \{1, \tau\}$
-- [Conjugation homomorphism from a group to its automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md)
-- [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md), for the target of the restricted action on $A_n$
-- [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the isomorphism onto $S_n$
-- [Transposition](../../permutation-groups/symmetric-groups/cycles-and-transpositions/transposition.md), for $\tau$
-
-## Proof depends on
-
-- [A subgroup of index two is normal](../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md)
-- [A group with a normal subgroup and a complement is a semidirect product](a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for the isomorphism $(\sigma, t) \mapsto \sigma t$
-
 ## Sources
 
 - K. Conrad, *Semidirect products*, Theorem 4.1 and Example 4.2, p. 7; Example 11.3, p. 23.

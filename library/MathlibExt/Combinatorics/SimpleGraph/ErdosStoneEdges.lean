@@ -50,12 +50,9 @@ def degIn (S : Finset (Fin n)) (v : Fin n) : ℕ := #(S.filter (G.Adj v))
 of the subgraph induced by `S`. -/
 def adjPairsIn (S : Finset (Fin n)) : ℕ := ∑ v ∈ S, degIn G S v
 
-lemma degIn_le_card (S : Finset (Fin n)) (v : Fin n) : degIn G S v ≤ #S :=
-  card_filter_le _ _
-
 lemma adjPairsIn_le_sq (S : Finset (Fin n)) : adjPairsIn G S ≤ #S ^ 2 := by
   unfold adjPairsIn
-  calc ∑ v ∈ S, degIn G S v ≤ ∑ _v ∈ S, #S := sum_le_sum fun v _ => degIn_le_card G S v
+  calc ∑ v ∈ S, degIn G S v ≤ ∑ _v ∈ S, #S := sum_le_sum fun _ _ => card_filter_le _ _
     _ = #S ^ 2 := by rw [sum_const, smul_eq_mul, sq]
 
 lemma adjPairsIn_univ : adjPairsIn G univ = 2 * #G.edgeFinset := by

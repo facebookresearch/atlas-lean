@@ -58,7 +58,7 @@ Fix a set $X$ and a finite real number $b\ge1$. An outer measure on $X$ assigns 
 the empty set, one to every nonempty finite set, and $b$ to each infinite set.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
-Exercise 4.17(1), p. 41, hint p. 421. -/
+Exercise 4.17(1), p. 41, hint p. 421 (not read; unverified). -/
 @[expose] noncomputable def finiteInfiniteOuterCharge (X : Type*) (b : ℝ≥0) (hb : 1 ≤ b) :
     OuterMeasure X where
   measureOf s := by
@@ -100,7 +100,7 @@ Carathéodory measurable exactly when it is empty or equals $X$. A two-point tes
 straddling any other subset has charge one, although its two pieces have charge one each.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
-Exercise 4.17(1), p. 41, hint p. 421. -/
+Exercise 4.17(1), p. 41, hint p. 421 (not read; unverified). -/
 theorem finiteInfiniteOuterCharge_caratheodory_iff {X : Type*} {b : ℝ≥0} (hb : 1 ≤ b) (s : Set X) :
     MeasurableSet[(finiteInfiniteOuterCharge X b hb).caratheodory] s ↔ s = ∅ ∨ s = univ := by
   let : MeasurableSpace X := (finiteInfiniteOuterCharge X b hb).caratheodory
@@ -129,7 +129,7 @@ converge to its mass. The tails $\{n,n+1,\ldots\}$ decrease to the empty set but
 masses do not converge to zero.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
-Exercise 4.17(1), p. 41, hint p. 421. -/
+Exercise 4.17(1), p. 41, hint p. 421 (not read; unverified). -/
 theorem finiteInfiniteOuterCharge_not_continuous_monotone :
     let m := finiteInfiniteOuterCharge ℕ 2 (by norm_num)
     m univ = 2 ∧ Monotone (Iic : ℕ → Set ℕ) ∧ (⋃ n : ℕ, Iic n) = univ ∧
@@ -160,7 +160,8 @@ numbers, for any choice of measurable sets, whose outer measure is the finite/in
 Indeed, the outer measure of an actual measure is continuous from below on arbitrary subsets.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
-Exercise 4.17(1)–(2), p. 41, hint p. 421. The continuity statement for a measure is already
+Exercise 4.17(1)–(2), p. 41, hint p. 421 (not read; unverified).
+The continuity statement for a measure is already
 available in Mathlib, even without a bound on total mass. -/
 theorem finiteInfiniteOuterCharge_ne_toOuterMeasure {b : ℝ≥0} (hb : 1 < b)
     (m : MeasurableSpace ℕ) (μ : @Measure ℕ m) :

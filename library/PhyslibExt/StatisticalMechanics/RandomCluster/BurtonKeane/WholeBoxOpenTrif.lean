@@ -105,12 +105,6 @@ lemma bc58_boxOpen_edge_open {d k : ℕ} {x y : Site d}
     IsOpenEdge d (bc58_boxOpen d k ω) x y :=
   ⟨hadj, forceOpenFinset_of_mem (bc58_mem_boxInternalEdges hx hy hadj) ω⟩
 
-lemma bc58_boxOpen_adj_connected {d k : ℕ} {x y : Site d}
-    (hx : x ∈ box d k) (hy : y ∈ box d k) (hadj : (hypercubicLattice d).Adj x y)
-    (ω : ConfigSpace (Sym2 (Site d))) :
-    Connected d (bc58_boxOpen d k ω) x y :=
-  IsOpenEdge.connected (bc58_boxOpen_edge_open hx hy hadj ω)
-
 lemma bc58_boxOpen_removeSite_edge_open {d k : ℕ} {x y : Site d}
     (hx : x ∈ box d k) (hy : y ∈ box d k) (hadj : (hypercubicLattice d).Adj x y)
     (h0 : (0 : Site d) ∉ s(x, y)) (ω : ConfigSpace (Sym2 (Site d))) :

@@ -6,15 +6,6 @@ In a finite extensive game with perfect information (without chance nodes), back
 
 By Proposition 172.1 (equivalently, the one-shot deviation principle), the set of subgame-perfect equilibria of a finite-horizon perfect-information game is exactly the set of strategy profiles isolated by backward induction. When backward induction selects a single optimal action at every decision node, that set is a singleton. In particular, if no player has the same payoff at any two leaves, then distinct actions at a decision node lead to disjoint subtrees and hence to distinct leaves, so the moving player's optimal choice is unique at every step of backward induction (compare Mas-Colell, Whinston and Green, Propositions 9.B.1 and 9.B.2).
 
-## Depends on
-
-- [Subgame-perfect equilibrium of a perfect-information game](subgame-perfect-equilibrium-of-a-perfect-information-game.md)
-
-## Proof depends on
-
-- [One-shot deviation principle for finite perfect-information games](one-shot-deviation-principle-for-finite-perfect-information-games.md)
-- [Exists is Backward Induction is Subgame Perfect](../../../extensive-form-repeated-and-bayesian-games/backward-induction-and-subgame-perfection/exists-is-backward-induction-is-subgame.md)
-
 ## Sources
 
 - Andreu Mas-Colell, Michael D. Whinston and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, Proposition 9.B.1 and its proof (if no player has the same payoffs at any two terminal nodes, the optimal actions are unique at every stage of backward induction) and Proposition 9.B.2 (every finite game of perfect information has a pure strategy subgame perfect Nash equilibrium, which is unique if no player has the same payoffs at any two terminal nodes).

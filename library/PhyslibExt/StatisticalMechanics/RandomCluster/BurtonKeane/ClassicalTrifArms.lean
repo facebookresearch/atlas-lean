@@ -390,11 +390,6 @@ lemma bc47_chainShadow_arms_ok :
         (∃ z₃, bc46_chainLab c z₃ = bc46_chainLab c n₃ ∧ bc47_chainIsArm z₃ = true) := by
   decide
 
-lemma bc47_classical_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (hno : ∀ x, x ∈ box d n → ¬ IsTrifurcation d ω x) :
-    ∀ x, x ∈ box d n → IsTrifurcation d ω x → IsEncounterPoint d ω x :=
-  fun x hxbox htri => absurd htri (hno x hxbox)
-
 lemma bc47_x_mem_box (n : ℕ) : bc47_x ∈ box 2 n := by
   rw [mem_box]; intro i; fin_cases i <;> simp [bc47_x]
 

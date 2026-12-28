@@ -214,7 +214,7 @@ theorem dtr_martingaleHC_of_residue {q : ℝ} (H : dtr_lowDegreeResidue q) :
   cvg_martingaleHC_of_smallDelta (dtr_smallDelta_of_residue H)
 
 /-- For `δ > 0` the truncation budget `δ^{u/(2-u)} - 4p(1-p)(1-u)^k` is nonnegative for some `k`. -/
-theorem dtr_budget_pos {p δ u : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hu0 : 0 < u) (_hu1 : u < 1)
+theorem dtr_budget_pos {p δ u : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hu0 : 0 < u)
     (hδ0 : 0 < δ ^ (u / (2 - u))) :
     ∃ k : ℕ, 0 ≤ δ ^ (u / (2 - u)) - 4 * p * (1 - p) * (1 - u) ^ k := by
   have hs0 : 0 < 4 * p * (1 - p) := by nlinarith
@@ -228,7 +228,7 @@ theorem dtr_budget_pos {p δ u : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hu0 : 0 < u) 
 /-- For `δ^{u/(2-u)} > 0` some truncation level `k` makes the right side of the low-degree bound
   in `dtr_lowDegreeResidue` nonnegative. -/
 theorem dtr_residue_c0 {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
-    {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1)
+    {u : ℝ} (hu0 : 0 < u)
     {E : Type} [Fintype E] [DecidableEq E] [Nonempty E] (φ : ConfigSpace E → Bool)
     (hδ0 : 0 < (maxInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0))
         ^ (u / (2 - u))) :
@@ -236,7 +236,7 @@ theorem dtr_residue_c0 {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
       ≤ ((maxInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0)) ^ (u / (2 - u))
           - 4 * p * (1 - p) * (1 - u) ^ k)
         * totalInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) := by
-  obtain ⟨k, hk⟩ := dtr_budget_pos hp0 hp1 hu0 hu1 hδ0
+  obtain ⟨k, hk⟩ := dtr_budget_pos hp0 hp1 hu0 hδ0
   refine ⟨k, ?_⟩
   apply mul_nonneg hk
   exact kkl_totalInfl_nonneg (OSSS.bernoulliWeight_isProbWeight hp0.le hp1.le) _

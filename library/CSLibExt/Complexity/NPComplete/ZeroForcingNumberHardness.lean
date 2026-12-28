@@ -10,9 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ZeroForcingNumberDefs
 public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
 import MathlibExt.Computability.TuringMachine.Composition
@@ -171,7 +171,8 @@ private theorem unaryFields (k : ℕ) (r : Bits) :
     rw [List.replicate_succ]
     exact ⟨congrArg (true :: ·) ih.1, ih.2⟩
 
-private theorem polyLength : IsPolyTime fun s : Bits => encodeNat s.length := by
+/-- Computing the canonical binary encoding of a bit string's length is polynomial-time. -/
+public theorem polyLength : IsPolyTime fun s : Bits => encodeNat s.length := by
   have h : IsPolyTime fun s : Bits => List.replicate s.length true := by
     have hr := polyScan (fun (_ : Unit) (_ : Bool) => ((), [true])) (fun _ => []) ()
     convert hr using 2 with s

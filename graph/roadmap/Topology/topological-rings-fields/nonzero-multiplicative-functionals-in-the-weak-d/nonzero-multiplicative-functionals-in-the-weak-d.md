@@ -1,0 +1,7 @@
+# Nonzero multiplicative functionals in the weak dual
+
+Let $k$ be a commutative semiring with a topology making addition jointly continuous and multiplication by each fixed scalar continuous. Let $A$ be a possibly nonunital, nonassociative semiring, a $k$-module, and a topological space. Its character space consists of the nonzero continuous $k$-linear maps $\varphi:A\to k$ such that $\varphi(ab)=\varphi(a)\varphi(b)$ for all $a,b$. It is a subset of the weak dual, the continuous linear functionals with the topology of pointwise convergence.
+
+## Sources
+
+Source: Mathlib, [`WeakDual.characterSpace`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Spaces/CharacterSpace.lean#L42 "WeakDual.characterSpace").

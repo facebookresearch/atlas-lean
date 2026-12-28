@@ -16,10 +16,13 @@ Let $R=k[X_j\mid j\in J]$ with $k$ commutative, and let $I$ be an ideal. For a g
 - [Logarithmic higher derivations along an ideal](ideal-preserving-sequences.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Logarithmic subgroups and integrable first-component submodules](integrable-submodules.md)
+- [Algebra maps from a polynomial algebra are determined by the variables](../../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/algebra-maps-determined-by-the-variables.md)
 
 ## Expansion
 
-Lift the coefficients of the images of the polynomial generators. The polynomial universal property and the reduction on each coefficient are needed to see that the lifted sequence preserves $I$. Then take the first components of a lifted integral.
+- The group homomorphism on Hasse–Schmidt sequences induced by componentwise reduction modulo $I$.
+- Lifting the prescribed series on an arbitrary set of polynomial generators, with identity constant term and preservation of $I$.
+- Surjectivity of reduction on sequences and of the additive map on logarithmically $n$-integrable first components.
 
 ## Sources
 

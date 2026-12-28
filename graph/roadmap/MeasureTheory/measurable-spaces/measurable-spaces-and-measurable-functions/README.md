@@ -4,3 +4,5 @@
 - [Measurable functions](measurable-functions/README.md)
 - [Product σ-algebras and sections](product-sigma-algebras-and-sections/README.md)
 - [Every function on a discrete measurable space is measurable](measurable-of-discrete.md)
+- [Transport of a measurable structure to WithLp](transport-of-a-measurable-structure-to-withlp/README.md)
+- [Measurable restriction to a principal lower set](measurable-restriction-to-a-principal-lower-set/README.md)

@@ -147,7 +147,7 @@ example (u1 u2 : UnitScale ISQDimensionBase) (F τ ω ρ v A : ℝ) (hA : 0 < A)
           ((u1.dimScale u2 (single .length ^ (2 : ℕ)) : ℝ) * A) =
         (u1.dimScale u2 massFlowDim : ℝ) * (ρ * v * A) :=
   ⟨normalStress_coord_dimScale u1 u2 F A hA, shaftPower_coord_dimScale u1 u2 τ ω,
-    massFlowRate_coord_dimScale u1 u2 ρ v A hA⟩
+    massFlowRate_coord_dimScale u1 u2 ρ v A⟩
 
 -- The typed outputs evaluate the formulas on nonzero coordinates:
 -- stress `5 / 2`, power `12` and mass flow rate `20`.

@@ -32,9 +32,10 @@ namespace MetaMathlibExt
 
 variable {R : Type*}
 
-/-- **Combinatorial formula for the $k$-Padovan–Perrin numbers.** Let $R$ be a commutative ring,
-let $k \in R$, and let $v \colon \mathbb{N} \to R$ satisfy $v(n + 3) = v(n + 1) + k\,v(n)$ for
-every $n$, that is, $v$ solves the Padovan–Perrin recurrence with $k_1 = 1$, $k_2 = k$, $p = 1$,
+/-- **Combinatorial formula for the $k$-Padovan–Perrin numbers.** Let $R$ be a commutative
+semiring, let $k \in R$, and let $v \colon \mathbb{N} \to R$ satisfy
+$v(n + 3) = v(n + 1) + k\,v(n)$ for every $n$, that is, $v$ solves the Padovan–Perrin
+recurrence with $k_1 = 1$, $k_2 = k$, $p = 1$,
 $s = 2$. Let $\rho(m) = \rho(m, 3)$ be the Padovan–Perrin coefficient for these parameters:
 $\rho(m) = 0$ for $m < 3$, and for $m \ge 3$ it is the sum of $\binom{a+b}{a} k^b$ over all
 $a, b \ge 0$ with $2a + 3b = m - 3$. Then for every $n \ge 3$,
@@ -47,7 +48,7 @@ $n = 4$, where $v(4) = 1$ but the printed right side is $0$. The paper takes $k 
 Source: Elen Viviani Pereira Spreafico, Mustapha Rachidi, and Paula Maria Machado Cruz Catarino,
 *On a Model of (k;p;s)-Generalized Padovan-Perrin and Fibonacci Fundamental System*, INTEGERS 24
 (2024), Article A49, Proposition 8 (`integers-2024-A49-prop-8`). -/
-public theorem kPadovanPerrin_eq_sum_rho [CommRing R] (k : R) (v : ℕ → R)
+public theorem kPadovanPerrin_eq_sum_rho [CommSemiring R] (k : R) (v : ℕ → R)
     (hv : (padovanPerrinRecurrence 1 k 1 2).IsSolution v) (n : ℕ) (hn : 3 ≤ n) :
     v n = padovanPerrinRho 1 k 1 2 n * (k * v 0 + v 1) +
       (k * v 1 + v 2) * padovanPerrinRho 1 k 1 2 (n - 1) +

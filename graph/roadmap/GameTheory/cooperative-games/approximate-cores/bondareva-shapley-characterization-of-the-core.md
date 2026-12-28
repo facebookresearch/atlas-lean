@@ -6,14 +6,6 @@ For every cost-sharing game $c$ and every real $\gamma$, the $\gamma$-core is no
 
 The maximum of $\sum_j \alpha_j$ subject to $\sum_{j \in S}\alpha_j \le c(S)$ equals by strong LP duality the minimum of $\sum_S \lambda_S c(S)$ over balanced $\lambda$; the $\gamma$-core is nonempty iff this maximum is at least $\gamma c(A)$.
 
-## Depends on
-
-- [Cost-sharing game and its γ-approximate core](cost-sharing-game-and-its-approximate-core.md)
-
-## Proof depends on
-
-- [Bondareva–Shapley theorem](../bondareva-shapley-theorem/bondareva-shapley.md)
-
 ## Sources
 
 - Kamal Jain and Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge University Press, 2007.

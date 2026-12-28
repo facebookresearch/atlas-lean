@@ -70,7 +70,10 @@
 - [Difference isometry](ito-integral-isometry-sub.md)
 
 - [Elementary stochastic integral against a continuous square-integrable martingale and its isometry](elementary-stochastic-integral-against-a-continu.md)
-- [Extension of the stochastic integral against a continuous square-integrable martingale to $L^2(d\langle M\rangle\otimes d\mathbb P)$](l2-d-m-x-dp-extension-of-the-stochastic-integral.md)
+- [Density of elementary integrands for the bracket measure](density-for-the-bracket-measure.md)
+- [Completeness of continuous martingales in the terminal norm](complete-continuous-martingales.md)
+- [The square-integrable stochastic integral under the usual conditions](square-integrable-stochastic-integral-usual-conditions.md)
+- [Extension of the stochastic integral against a continuous square-integrable martingale to $L^2(d\langle M\rangle\otimes d\mathbb P)$](stochastic-integral-extension-for-the-given-filtration.md)
 - [Localized Itô integral and integrals up to stopping times](localized-ito-integral-and-integrals-up-to-stopp.md)
 - [Stochastic integral against a continuous local martingale](stochastic-integral-against-continuous-local-mar.md)
 - [Wiener integrals of deterministic integrands are Gaussian](wiener-integrals-of-deterministic-integrands-are-gaussian.md)

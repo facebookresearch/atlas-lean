@@ -15,7 +15,6 @@
 - [Distinguishing Advantage](distinguishing-advantage.md)
 - [Package Composition](package-composition.md)
 - [Packages with an initial state law and separate imports, and their composition](state-packages.md)
-- [Packages and composition in state-separating proofs](ssp-packages.md)
 - [Reduction, hybrid and state-simulation lemmas for packages](ssp-reduction-and-hybrid-lemmas.md)
 - [Multi-session hybrid argument for state-separating proofs](ssp-multi-session-hybrid.md)
 - [Associativity of SSP sequential composition](comp-assoc.md)

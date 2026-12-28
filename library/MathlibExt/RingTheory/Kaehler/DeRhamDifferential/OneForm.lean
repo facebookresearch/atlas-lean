@@ -204,12 +204,4 @@ def differentialOne : W K A →ₗ[K] ExteriorAlgebra.exteriorPower A 2 (W K A) 
   apply Subtype.ext
   exact differentialOneToExterior_D K A a
 
-lemma differentialOne_smul_coe (a : A) (w : W K A) :
-    (differentialOne K A (a • w) : E K A) =
-      ExteriorAlgebra.ι A (D K A a) * ExteriorAlgebra.ι A w +
-        a • (differentialOne K A w : E K A) :=
-  differentialOneToExterior_smul K A a w
-
-
-
 end KaehlerDifferential.DeRham

@@ -3228,7 +3228,6 @@ such as a constant function, can have a null image even when the integral is fin
 This is Theorem 2 of Altaf and Csörnyei (2025). -/
 public theorem null_image_iff_lintegral_inverse_power_eq_top (d : ℕ) (hd : 2 ≤ d) (ω : ℝ → ℝ)
     (hcontinuous : ContinuousOn ω (Set.Ici 0))
-    (_hnonneg : ∀ r, 0 ≤ r → 0 ≤ ω r)
     (hstrict : StrictMonoOn ω (Set.Ici 0))
     (hconvex : ConvexOn ℝ (Set.Ici 0) ω)
     (hzero : ω 0 = 0)

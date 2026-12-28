@@ -35,8 +35,8 @@ measures strictly larger than `1` among integer polynomials:
 Mahler measures accumulate at `1`, equivalently whether `L = 1`; this file
 proves that equivalence together with the elementary bounds `1 ≤ L ≤ 2`.
 This file also certifies the Mahler measure bound for Lehmer's example polynomial and
-uses it to prove `L ≤ 1176281/1000000`. Smyth's nonreciprocal lower bound remains a
-proof request in the wanted file.
+uses it to prove `L ≤ 1176281/1000000`. The module
+`MathlibExt.NumberTheory.Height.SmythNonreciprocal` proves Smyth's nonreciprocal lower bound.
 
 Source: Optimization Problems, constants/40a.md, frozen at
 teorth/optimizationproblems commit

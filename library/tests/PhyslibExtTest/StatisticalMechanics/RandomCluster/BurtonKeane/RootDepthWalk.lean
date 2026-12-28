@@ -36,10 +36,9 @@ example (n : ℕ) : bc43_RootWardRootParent (d := d) (fun _ => false) n
   bc45_rootWardRootParent_holds_at_depthRank _ n
 
 -- The depth rank separates connected trifurcations, in any configuration.
-example (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (a b : Site d) (ha : a ∈ box d n)
-    (hta : IsTrifurcation d ω a) (hb : b ∈ box d n) (htb : IsTrifurcation d ω b) (hab : a ≠ b)
-    (hc : Connected d ω a b) : bc45_armDepthRank ω n a ≠ bc45_armDepthRank ω n b :=
-  bc45_armDepthRank_injective ω n a ha hta b hb htb hab hc
+example (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (a b : Site d) (hab : a ≠ b) :
+    bc45_armDepthRank ω n a ≠ bc45_armDepthRank ω n b :=
+  bc45_armDepthRank_injective ω n a b hab
 
 -- The small shadows of the depth construction, with concrete values.
 example : bc45_chainPar 2 = 1 ∧ bc45_yDep 3 = 2 ∧ bc45_yPar 3 = 1 ∧

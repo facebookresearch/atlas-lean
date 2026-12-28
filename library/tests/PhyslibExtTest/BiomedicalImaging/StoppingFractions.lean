@@ -21,12 +21,11 @@ open PhyslibExt.BiomedicalImaging.StoppingFractions
 example :
     ((2 : ℕ) : ℝ) / ((10 : ℕ) : ℝ) =
       ((5 : ℕ) : ℝ) / ((10 : ℕ) : ℝ) * (((2 : ℕ) : ℝ) / ((5 : ℕ) : ℝ)) :=
-  geometric_intrinsic_stopping_fractions (M := 10) (I := 5) (K := 2)
-    (by decide) (by decide) (by decide)
+  geometric_intrinsic_stopping_fractions (M := 10) (I := 5) (K := 2) (by decide)
 
 /-- Every reaching photon stopped (`K = I`): the stopped fraction is the geometric fraction. -/
-example {M I : ℕ} (hI : 0 < I) (hIM : I ≤ M) :
+example {M I : ℕ} (hI : 0 < I) :
     (I : ℝ) / (M : ℝ) = (I : ℝ) / (M : ℝ) * ((I : ℝ) / (I : ℝ)) :=
-  geometric_intrinsic_stopping_fractions hI le_rfl hIM
+  geometric_intrinsic_stopping_fractions hI
 
 end PhyslibExtTest.BiomedicalImaging.StoppingFractions

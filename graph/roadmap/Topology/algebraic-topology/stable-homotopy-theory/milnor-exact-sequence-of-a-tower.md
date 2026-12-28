@@ -24,6 +24,7 @@ to the stages.
 
 - [Homotopy groups of a spectrum](stable-homotopy-groups.md), for the description by maps out of a suspended sphere and hence preservation of products.
 - [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md), for the cokernel of the difference map.
+- [Projections of a map between reindexed products](../../../CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/products-of-a-family-of-objects/projections-of-a-map-between-reindexed-products.md), for the $n$th component of the shift $s$ on $\prod_n X_n$.
 
 ## Expansion
 

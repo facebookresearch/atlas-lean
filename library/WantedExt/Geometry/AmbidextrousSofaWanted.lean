@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Geometry.AmbidextrousSofaGibbsLower
 public import MathlibExt.Geometry.AmbidextrousSofaHammersleyUpper
 public import MathlibExt.Geometry.MovingSofa
 
@@ -39,15 +40,6 @@ open scoped ENNReal
 @[expose] public section
 
 namespace AmbidextrousSofaWanted
-
-/-- **Gibbs lower bound for the ambidextrous sofa.** The supremum of the areas of
-ambidextrous sofas, taken in $[0, \infty]$, is at least $164495/100000 = 1.64495$.
-
-Source: catalogue lower row, Gibbs (2014) numerical construction,
-exact decimal endpoint `164495 / 100000`. -/
-public theorem_wanted gibbs_lower :
-    ENNReal.ofReal ((164495 : ℝ) / 100000) ≤
-      MovingSofa.ambidextrousOptimalArea
 
 /-- **Romik lower bound for the ambidextrous sofa.** The supremum of the areas of
 ambidextrous sofas, taken in $[0, \infty]$, is at least

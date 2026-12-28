@@ -23,7 +23,8 @@ $(x,i,\sigma)$ looks at index $i$ of the string $F(x)$: with $\sigma$ false (dat
 the bit there, and with $\sigma$ true (range mode) it returns true. Outside the string both modes
 return false. Indices start at zero.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023.
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 
 Source: Lean’s `List` and `Option` APIs for optional indexed lookup and its default.
 The two-mode output-bit and range query is defined here. -/
@@ -35,7 +36,8 @@ if its Boolean output query is computable. For every total function $F$ on finit
 the single query on $(x,i,\sigma)$ returns bit $i$ of $F(x)$ in false mode and its in-range flag in
 true mode, with indices starting at zero and both modes returning false out of range.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023.
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 
 Source: Mathlib, `Mathlib.Computability.Partrec`, for `Computable` and `Computable.list_getElem?`.
 The equivalence between computability of a total binary string function and computability of

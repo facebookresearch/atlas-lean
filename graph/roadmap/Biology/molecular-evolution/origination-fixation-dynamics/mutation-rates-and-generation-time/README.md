@@ -5,6 +5,7 @@ Relating mutation rates per generation, per year and over long evolutionary time
 - [Sex-specific generation times and the yearly mutation rate](sex-specific-generation-times-and-the-yearly-mutation-rate/README.md)
 - [Recombination-calibrated mutation rate](recombination-calibrated-mutation-rate/README.md)
 - [Generation time from mutation spectra](generation-time-from-mutation-spectra/README.md)
+- [Neutral fixation at bounded, varying population sizes](neutral-fixation-at-bounded-varying-sizes.md)
 - [Neutral molecular clock under spatial structure](neutral-molecular-clock-under-spatial-structure/README.md)
 - [Phenotypic mutation rates and translational errors](phenotypic-mutation-rates-and-translational-errors/README.md)
 - [Compositional diversity of prebiotic sequences](compositional-diversity-of-prebiotic-sequences/README.md)

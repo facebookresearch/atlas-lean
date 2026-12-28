@@ -76,11 +76,15 @@ positive (counterclockwise order), this same interior condition holds if and onl
 determinant with rows $(u_x,u_y,z(u),1)$ in order $p,q,r,s$ is positive. Equality with the
 plane is not counted as inside.
 
+Mount assumes $s$ is distinct from the vertices of the triangle; the equivalence for any
+$s \in \mathbb{R}^2$ (including vertices, which lie on the circumcircle and the lifted plane) is
+proved here.
+
 Source: David M. Mount, *CMSC 754: Computational Geometry*, Spring 2020, Lecture 13,
 “Incircle Test”, pp. 80–81, and Lecture 35, the circumcircle lemma and “Incircle revisited”,
 pp. 207–209. -/
 theorem inside_circumcircle_iff_below_paraboloid_plane (t : Affine.Triangle ℝ Plane)
-    (s : Plane) (_hs : s ∉ Set.range t.points) :
+    (s : Plane) :
     let z (u : Plane) := u 0 ^ 2 + u 1 ^ 2
     let row (u : Plane) : Fin 4 → ℝ := ![u 0, u 1, z u, 1]
     let p := t.points 0

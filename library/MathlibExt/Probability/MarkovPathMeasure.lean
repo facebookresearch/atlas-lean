@@ -416,8 +416,6 @@ public theorem exists_unique_pathMeasure
     (K : NNReal → Kernel E E) [∀ t, IsMarkovKernel (K t)]
     (hK0 : K 0 = Kernel.id)
     (hKadd : ∀ s t, K (s + t) = K t ∘ₖ K s)
-    (hKmeas : ∀ A : Set E, MeasurableSet A →
-      Measurable (fun p : NNReal × E => K p.1 p.2 A))
     (ν : Measure E) [IsProbabilityMeasure ν] :
     ∃ P : Measure (NNReal → E),
       IsProbabilityMeasure P ∧
@@ -432,7 +430,6 @@ public theorem exists_unique_pathMeasure
         (∀ (n : ℕ) (t : Fin n → NNReal), StrictMono t →
           Q.map (fun ω i => ω (t i)) = finiteChainKernel K 0 t ∘ₘ ν) → Q = P)
     := by
-  have _ := hKmeas
   let _ : ∀ J, IsProbabilityMeasure (mixedLaw K ν J) := mixedLaw_probability K ν
   obtain ⟨P, hP⟩ :=
     MathlibExt.Probability.KolmogorovExtensionWanted.kolmogorov_extension

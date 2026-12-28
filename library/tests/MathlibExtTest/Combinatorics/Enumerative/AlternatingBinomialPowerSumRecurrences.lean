@@ -25,3 +25,16 @@ example (ℓ : ℕ) (x y : ℂ) :
 example (x y : ℂ) : deriv (fun z => alternatingBinomialPowerSum 2 1 x z) y = -2 * x := by
   rw [(alternatingBinomialPowerSum_recurrences x y 2 1).2.2.2.2.2.1 (by decide)]
   simp [alternatingBinomialPowerSum, sum_range_succ]
+
+-- At the smallest degree and order the recurrence uses both zero exponents and order zero.
+example (n : ℂ) :
+    deriv (fun z => alternatingBinomialPowerSum 1 1 1 (z + 1)) n = 0 ∧
+      alternatingBinomialPowerSum 1 1 1 (n + 1) = -1 := by
+  obtain ⟨hd, hr⟩ := carlitzSum_deriv_and_recurrence (ℓ := 1) (m := 1) le_rfl le_rfl n
+  rw [hd, hr]
+  simp [alternatingBinomialPowerSum, sum_range_succ]
+
+-- The derivative of the first difference of a cubic detects the shift by one.
+example : deriv (fun z => alternatingBinomialPowerSum 3 1 1 (z + 1)) (-1) = -3 := by
+  rw [(carlitzSum_deriv_and_recurrence (ℓ := 3) (m := 1) (by decide) le_rfl (-1)).1]
+  simp [alternatingBinomialPowerSum, sum_range_succ]

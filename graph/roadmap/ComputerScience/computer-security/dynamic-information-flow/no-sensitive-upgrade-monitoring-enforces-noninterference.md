@@ -9,10 +9,6 @@ insensitive and may leak one bit through its error.
 
 The proof is by induction on the first derivation with case analysis on its last rule.
 
-## Depends on
-
-- [Dynamic information-flow monitoring with no sensitive upgrades](no-sensitive-upgrade-monitoring.md)
-
 ## Sources
 
 - T. H. Austin and C. Flanagan, "Efficient purely-dynamic information flow analysis", *Proceedings of the ACM SIGPLAN Fourth Workshop on Programming Languages and Analysis for Security (PLAS 2009)*, pp. 113–124, copy at <https://users.soe.ucsc.edu/~cormac/papers/plas09.pdf>: Section 3.1, Theorem 1 (non-interference for universal labeling) and the discussion of the no-sensitive-upgrade check, and the proofs in the appendix of the copy, which assume without loss of generality that corresponding allocations use the same address and that the two runs otherwise allocate from disjoint parts of the address space.

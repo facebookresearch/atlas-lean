@@ -2,10 +2,6 @@
 
 Let $M$ be an $n$-manifold (a Hausdorff space in which every point has an open neighbourhood homeomorphic to $\mathbb{R}^n$) that is not orientable, that is, not $\mathbb{Z}$-orientable, and let $R$ be a commutative ring with identity. Then $M$ is $R$-orientable if and only if $2 = 0$ in $R$, that is, $1 + 1 = 0$.
 
-## Expansion
-
-Missing proof prerequisite: the canonical isomorphism $H_n(M, M \setminus \{x\}; R) \cong H_n(M, M \setminus \{x\}; \mathbb{Z}) \otimes R$, from the universal coefficient theorem for homology (Hatcher, Theorem 3A.3, p. 264), which describes $M_R$ through the orientation cover.
-
 ## Depends on
 
 - [Hausdorff space](../../general-topology/hausdorff-separation/hausdorff-space.md)
@@ -15,9 +11,11 @@ Missing proof prerequisite: the canonical isomorphism $H_n(M, M \setminus \{x\};
 
 ## Proof depends on
 
+
 - [An R-orientation is a continuous section of $M_R \to M$ with generator values](orientation-is-section.md)
 - [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-cover/orientation-double-cover-is-covering.md)
 - [Local homology of a topological $n$-manifold $M$ at a point: $H_n(M, M - \{x\}; R)$ is a free $R$-module of rank one for every $x \in M$ and every commutative ring $R$ with identity](manifold-local-homology-rank-one.md)
+- [Top-degree local homology is obtained by extending integral coefficients](local-homology-coefficient-isomorphism.md)
 
 ## Sources
 

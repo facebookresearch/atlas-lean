@@ -23,7 +23,7 @@ private def identity : GrowthFunction := ⟨OrderHom.id⟩
 
 -- The constant function is below the identity in the quotient order.
 example : growthType constantOne ≤ growthType identity := by
-  apply (growthType_le_iff _ _).2
+  apply toAntisymmetrization_le_toAntisymmetrization_iff.2
   refine ⟨1, 1, one_pos, one_pos, fun r ↦ ?_⟩
   change (1 : ℝ≥0) ≤ 1 * (1 * r + 1) + 1
   exact le_add_of_nonneg_left zero_le
@@ -31,7 +31,7 @@ example : growthType constantOne ≤ growthType identity := by
 -- The reverse comparison fails for every choice of scale and shift.
 example : ¬ growthType identity ≤ growthType constantOne := by
   intro h
-  obtain ⟨c, b, _, _, hb⟩ := (growthType_le_iff _ _).1 h
+  obtain ⟨c, b, _, _, hb⟩ := toAntisymmetrization_le_toAntisymmetrization_iff.1 h
   have h' := hb (c + b + 1)
   change c + b + 1 ≤ c * 1 + b at h'
   rw [mul_one] at h'
@@ -54,6 +54,6 @@ example : ofNatFloor (OrderHom.id : ℕ →o ℕ) (1 / 2) = 0 := by
 
 example : growthType (ofNatCeil (OrderHom.id : ℕ →o ℕ)) =
     growthType (ofNatFloor (OrderHom.id : ℕ →o ℕ)) :=
-  (growthType_eq_iff _ _).2 (ofNatCeil_quasiEquivalent_ofNatFloor _)
+  (toAntisymmetrization_eq (· ≤ ·) _ _).2 (ofNatCeil_quasiEquivalent_ofNatFloor _)
 
 end GrowthComparisonTest

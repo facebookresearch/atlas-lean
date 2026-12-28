@@ -22,10 +22,6 @@ $$\mathcal U^\uparrow(x) = \{y \in X : U(y) \ge U(x) \text{ for every } U \in \m
 2. if $\mathbf r(S) \ne \lozenge$, then $\mathbf c(S) = \arg\max u(S \cap \mathcal U^\uparrow(\mathbf r(S)))$;
 3. for every $T \subseteq S$ in $\mathfrak X$ with $\mathbf r(S) \in T$ and $\mathbf c(S) \cap T \ne \emptyset$, $\mathbf r(T) \ne \lozenge$ and $\mathbf c(T) = \arg\max u(T \cap \mathcal U^\uparrow(\mathbf r(S)))$.
 
-## Depends on
-
-None beyond the definitions on this page.
-
 ## Sources
 
 - E. A. Ok, P. Ortoleva and G. Riella, "Revealed (p)reference theory", *American Economic Review* 105(1) (2015), 299–321, <https://doi.org/10.1257/aer.20111046>, Section I.A–D (choice problems, choice correspondences and continuity, No-Cycle, RI, Definitions 1–2, RA, $\mathbf c$-covers, RCon) and Section II.A ($\mathcal U^\uparrow$, Theorem 1). 303–308. The page writes $T \in \mathfrak X$ in part 3, so that $\mathbf c(T)$ is defined.

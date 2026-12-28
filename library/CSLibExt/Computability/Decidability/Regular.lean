@@ -549,11 +549,6 @@ that $D$ and $E$ reach on some common word. -/
 def pairReachable (D E : EncodedDFA α) : List ℕ :=
   reachN (Nat.pair D.start E.start) (pairNext D E) (pairStates D E)
 
-omit [DecidableEq α] in
-theorem mem_pairStates {D E : EncodedDFA α} {s t : ℕ} (hs : s ∈ D.states) (ht : t ∈ E.states) :
-    Nat.pair s t ∈ pairStates D E :=
-  List.mem_flatMap.2 ⟨s, hs, List.mem_map.2 ⟨t, ht, rfl⟩⟩
-
 theorem mem_pairReachable_iff {D E : EncodedDFA α} {p : ℕ} :
     p ∈ pairReachable D E ↔ ∃ w, p = Nat.pair (D.toDFA.eval w) (E.toDFA.eval w) := by
   have hB : ∀ q ∈ pairStates D E, ∀ r ∈ pairNext D E q, r ∈ pairStates D E := by
@@ -562,8 +557,11 @@ theorem mem_pairReachable_iff {D E : EncodedDFA α} {p : ℕ} :
     obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hq
     obtain ⟨a, -, rfl⟩ := List.mem_map.1 hr
     rw [Nat.unpair_pair]
-    exact mem_pairStates (step_mem_states hs a) (step_mem_states ht a)
-  rw [pairReachable, mem_reachN_iff (mem_pairStates List.mem_cons_self List.mem_cons_self) hB]
+    exact List.mem_flatMap.2
+      ⟨_, step_mem_states hs a, List.mem_map.2 ⟨_, step_mem_states ht a, rfl⟩⟩
+  have h₀ : Nat.pair D.start E.start ∈ pairStates D E :=
+    List.mem_flatMap.2 ⟨_, List.mem_cons_self, List.mem_map.2 ⟨_, List.mem_cons_self, rfl⟩⟩
+  rw [pairReachable, mem_reachN_iff h₀ hB]
   constructor
   · intro h
     induction h with

@@ -6,6 +6,7 @@ $$0<\tfrac14\Pr(|G|\ge8\sqrt6/t)\le H(t).$$
 
 ## Depends on
 
+- [Independent-product spaces have no asymptotically uniformly convex renorming](independent-product-spaces-have-no-auc-renorming.md)
 - The squared-Gaussian product law and the specified averaged cofinite modulus.
 - [Positive midpoint modulus for exponential tree multipliers](exponential-multipliers-positive-midpoint-modulus.md)
 

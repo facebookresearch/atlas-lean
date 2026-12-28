@@ -119,6 +119,10 @@ When a game is played repeatedly and every player uses a no-regret learning algo
 - [The column player moves the other way](pennies-moves-col.md)
 - [Duality Gap pennies half two Thirds](duality-gap-pennies-half-two-thirds.md)
 
+## Switching Cost Policy Regret
+
+- [Switching Cost Policy Regret](switching-cost-policy-regret/README.md)
+
 ## Related topics
 
 - [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/prediction-with-expert-advice/hedge-algorithm/README.md): a no-regret algorithm with its loss bounds.

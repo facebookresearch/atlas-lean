@@ -57,6 +57,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
 /-- The transform of a random variable stays in `[0, 1]` for `θ ∈ [0, 1]`. -/
 example (m : Measure ℝ) [IsProbabilityMeasure m] (x : ℝ) (θ : I) :
     distribTransform m x θ ∈ Icc (0 : ℝ) 1 :=
-  ⟨distribTransform_nonneg m x θ.2.1, (distribTransform_le_cdf m x θ.2.2).trans (cdf_le_one m x)⟩
+  ⟨add_nonneg measureReal_nonneg (mul_nonneg θ.2.1 measureReal_nonneg),
+    (distribTransform_le_cdf m x θ.2.2).trans (cdf_le_one m x)⟩
 
 end MathlibExtTest.Probability.DistributionalTransform

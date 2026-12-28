@@ -88,11 +88,12 @@ lemma idealTransformerPort_zero (n : ℝ) :
     idealTransformerPort n 0 0 = (0, 0) := by
   simp [idealTransformerPort]
 
-/-- Headline result: for an ideal transformer with nonzero real turns
-ratio `n`, voltage relation `V1 = n * V2`, and entering secondary
-current `I2 = -(n * I1)`, the net instantaneous port power is zero. -/
+/-- Headline result: for an ideal transformer with real turns ratio `n`
+(dropping `n ≠ 0` is derived here), voltage relation `V1 = n * V2`, and
+entering secondary current `I2 = -(n * I1)`, the net instantaneous port power
+is zero. -/
 lemma netPortPower_eq_zero_of_idealTransformer
-    {n V1 V2 I1 I2 : ℝ} (hn : n ≠ 0)
+    {n V1 V2 I1 I2 : ℝ}
     (hV : V1 = n * V2) (hI : I2 = -(n * I1)) :
     netPortPower V1 I1 V2 I2 = 0 := by
   unfold netPortPower
@@ -103,11 +104,11 @@ lemma netPortPower_eq_zero_of_idealTransformer
 `V2` and `I1` has zero net instantaneous power against the entering
 currents `I1` (primary) and its own secondary current. -/
 lemma netPortPower_adapter_eq_zero
-    {n : ℝ} (hn : n ≠ 0) (V2 I1 : ℝ) :
+    {n : ℝ} (V2 I1 : ℝ) :
     netPortPower (idealTransformerPort n V2 I1).1 I1
       V2 (idealTransformerPort n V2 I1).2 = 0 := by
   rw [idealTransformerPort_fst, idealTransformerPort_snd]
-  exact netPortPower_eq_zero_of_idealTransformer hn rfl rfl
+  exact netPortPower_eq_zero_of_idealTransformer rfl rfl
 
 /-- The entering-current sign is essential: keep `I2` the entering
 secondary current but give it the erroneous sign relation

@@ -16,12 +16,16 @@ public import MathlibExt.Geometry.Convex.UniformSymmetricExternalIllumination
 public import MathlibExt.Geometry.Convex.IlluminationHomothetEquivalence
 public import MathlibExt.Geometry.Convex.CoveringHomothetInteriorEquivalence
 import Batteries.Util.ProofWanted
+public import MathlibExt.Geometry.Convex.HadwigerCoveringLassak1984SymmetricExactValue
 
 /-!
 # Known Hadwiger covering and illumination statements with unproved Lean payloads
 
 These private `ProofWanted` records supply no proof of their payloads.
 They import only canonical geometry, not an open conjecture or its Results.
+
+Proved targets (`lassak1984SymmetricExactValue`) are re-exported via the module header
+above.
 -/
 
 @[expose] public section
@@ -43,15 +47,5 @@ repetitions allowed.
 Source: Prymak (2023), arXiv:2112.10698; reported in Arman, Bondarenko and Prymak,
 arXiv:2404.00547v1, introduction. -/
 theorem_wanted prymak2023UpperBound : UniformInteriorTranslateBound 3 14
-
-/-- **Lassak's theorem for centrally symmetric bodies in dimension 3.** The number $8$ is the least
-natural number $q$ such that every centrally symmetric convex body $K \subseteq \mathbb{R}^3$ is
-covered by $q$ translates of its interior $\operatorname{int} K$, repetitions allowed. Here $K$ is
-centrally symmetric when there is a point $c$ with $x \in K$ if and only if $2c - x \in K$.
-
-Source: Lassak (1984), reported in Arman, Bondarenko and Prymak,
-arXiv:2404.00547v1, introduction. -/
-theorem_wanted lassak1984SymmetricExactValue :
-  IsLeast {q : ℕ | UniformSymmetricInteriorTranslateBound 3 q} 8
 
 end ConvexCovering

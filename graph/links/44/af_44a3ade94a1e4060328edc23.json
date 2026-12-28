@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/reaction-diffusion-on-concentration-dependent-growing-domains/density.md"}], "id": "af_44a3ade94a1e4060328edc23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.GrowingDomain.density"}}]}

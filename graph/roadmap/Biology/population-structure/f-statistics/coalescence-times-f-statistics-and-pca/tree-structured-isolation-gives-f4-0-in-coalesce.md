@@ -15,7 +15,10 @@ $\tau_R + 1$, so $f_4(A, B; C, D) = 0$, while the coalescent form gives $f_4(A, 
 
 ## Depends on
 
+- [Rooted binary tree with ancestral branch lengths in the example](../../../coalescent-theory/multispecies-coalescent/species-tree.md)
+- [Coalescence time of two sampled genes](../../../coalescent-theory/site-frequency-spectrum/pairwise-differences-under-poisson-mutation/pair-coal-time.md)
 - [Coalescent model linking heterozygosity and coalescence times](coalescent-model.md)
+- [Definition of the $f_4$ statistic](../patterson-s-f-statistics/f4.md)
 
 ## Proof depends on
 
@@ -24,3 +27,4 @@ $\tau_R + 1$, so $f_4(A, B; C, D) = 0$, while the coalescent form gives $f_4(A, 
 ## Sources
 
 - N. Patterson et al., "Ancient admixture in human history", Genetics 192 (2012), 1065–1093, <https://doi.org/10.1534/genetics.112.145037>. The equalities are derived above.
+- N. Patterson et al., *Ancient Admixture in Human History*, Genetics 192 (2012), Materials and Methods, pp. 1066–1067. They use $F_4$ for the population expectation (written $f_4$ here for a probability measure) and $f_4$ for its sample estimate.

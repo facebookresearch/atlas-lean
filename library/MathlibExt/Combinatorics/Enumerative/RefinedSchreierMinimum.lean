@@ -255,29 +255,7 @@ private theorem fixed_counts (n l k : ℕ) (hk : 2 ≤ k) :
     · exact And.left
   rw [← hr]
   change refinedSchreierCardCount n l (k + 1) = partitionMinPartExactCount n (l + 1) k
-  by_cases hn : l + 1 ≤ n
-  · exact (partitionMinPartExactCount_eq_refined n l k hn hk).symm
-  · have hmul : l ≤ l * k := Nat.le_mul_of_pos_right l (by omega)
-    have hA : refinedSchreierCardCount n l (k + 1) = 0 := by
-      unfold refinedSchreierCardCount
-      apply Finset.card_eq_zero.mpr
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro A hA
-      obtain ⟨-, ⟨-, -, -, -, hstrong, a, ha, b, -, hab, hbn, _⟩, hcard⟩ :=
-        Finset.mem_filter.mp hA
-      have h := hstrong a ha
-      rw [hcard, Nat.mul_succ] at h
-      omega
-    have hP : partitionMinPartExactCount n (l + 1) k = 0 := by
-      change (fixedParts n l k).card = 0
-      apply Finset.card_eq_zero.mpr
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro P hP
-      obtain ⟨hge, hcard⟩ := mem_fixedParts.mp hP
-      obtain ⟨a, b, r, h⟩ := exists_topPair (hcard.symm ▸ hk)
-      have ha : a ∈ P.parts := by simp [h.1]
-      exact hn ((hge a ha).trans (Nat.Partition.le_of_mem_parts ha))
-    rw [hA, hP]
+  exact (partitionMinPartExactCount_eq_refined n l k hk).symm
 
 private theorem threshold_counts (n l k t : ℕ) (hk : 2 ≤ k) :
     (refinedAtLeast n l k t).card = (partsAtLeast n l k t).card := by

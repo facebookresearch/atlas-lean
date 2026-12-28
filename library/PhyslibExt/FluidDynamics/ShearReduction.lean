@@ -395,7 +395,7 @@ lemma shearFlow_kineticEnergy_hasDerivAt {ρ L : ℝ} (hρ : 0 < ρ) (hL : 0 ≤
   have hI := ConductionPorts.heatEnergy_hasDerivAt (D := μ / ρ) (src := fun _ _ => 0) hL
     (u := U) (ut := fun τ y => deriv (fun s => U s y) τ) (ux := fun τ y => deriv (U τ) y)
     (uxx := fun τ y => iteratedDeriv 2 (U τ) y) (t := t)
-    (fun y _ => hasDerivAt_slice_time hU t y) (fun y _ => hasDerivAt_slice hU t y)
+    (fun y _ => hasDerivAt_slice hU t y)
     (fun y _ => hasDerivAt_deriv_slice hU t y) (fun y _ => by rw [hheat t y, add_zero])
     (contDiff_slice hU t).continuous.continuousOn hcux.continuousOn hcuxx.continuousOn hE hint
   have hK : shearKineticEnergy ρ L U = fun τ => ρ * ∫ y in (0 : ℝ)..L, U τ y ^ 2 / 2 := by

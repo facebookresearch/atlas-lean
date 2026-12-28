@@ -16,7 +16,7 @@ steps (with dataword length bounded polynomially in $t$).
 
 ## Depends on
 
-- [Tag systems and cyclic tag systems](../../../equivalence-of-models/tag-systems/tag-systems-and-cyclic-tag-systems.md)
+- [Tag systems](../../../equivalence-of-models/tag-systems/tag-systems-and-cyclic-tag-systems.md)
 - [Cocke–Minsky 2-tag universality and deletion-number optimality](cocke-minsky-two-tag-simulation.md)
 
 ## Proof depends on

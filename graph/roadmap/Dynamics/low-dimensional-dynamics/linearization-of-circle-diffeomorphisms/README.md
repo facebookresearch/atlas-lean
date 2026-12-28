@@ -9,4 +9,7 @@ A rotation number measures orbit displacement; it does not specify the regularit
 - [Analytic conjugacy to a rotation](is-analytically-conjugate-to-rotation.md)
 - [Herman's analytic linearization problem](conjecture.md)
 - [Herman's analytic linearization problem, as a statement to prove](conjecture-holds.md)
+- [Herman's bounded-iterates criterion](herman-bounded-iterates-criterion.md)
+- [Comparison of return displacements at consecutive convergents](return-displacement-consecutive-convergents.md)
+- [Bounds on return displacements at consecutive convergents](return-displacement-bounds-consecutive-convergents.md)
 - [Small divisors in the rotation coordinate](yoccoz-regularity-of-the-rotation-coordinate.md)

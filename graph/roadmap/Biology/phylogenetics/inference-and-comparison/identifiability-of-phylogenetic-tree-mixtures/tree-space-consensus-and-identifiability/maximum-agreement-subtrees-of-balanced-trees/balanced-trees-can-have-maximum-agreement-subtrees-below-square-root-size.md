@@ -10,7 +10,9 @@ Explicitly, for every positive integer $k$ there are balanced trees on $|X|=2^{2
 
 **Theorem (lower bound).** For any two balanced rooted binary phylogenetic $X$-trees with $n=|X|$,
 
-$$\mathrm{mast}(\mathcal S,\mathcal T)\ge n^{0.17}>n^{1/6}.$$
+$$\mathrm{mast}(\mathcal S,\mathcal T)\ge n^{0.17},$$
+
+and $n^{0.17}>n^{1/6}$ when $n>1$ (at $n=1$ both powers equal $1$).
 
 ## Expansion
 

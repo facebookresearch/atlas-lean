@@ -9,3 +9,4 @@
 - [Polynomial base change for integrable derivations](polynomial-base-change-for-integrable-derivations.md)
 - [Brackets of integrable derivations](brackets-of-integrable-derivations/README.md)
 - [Rigidity of factorial trinomial rings](rigidity-of-factorial-trinomial-rings/README.md)
+- [Integrable derivations on binomial plane curves](integrable-derivations-on-binomial-plane-curves/README.md)

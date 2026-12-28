@@ -44,3 +44,26 @@ example : (fun n : ℕ => hFreeMoment (ZMod 2) 3 2 1 n - hFreeOmegaMultSum (ZMod
   funext n
   congr 1
   ring
+
+variable (F : Type*) [Field F] [Fintype F] [DecidableEq F]
+
+open scoped Classical in
+example (P : F[X]) (ℓ : ℕ) (hℓ : 0 < ℓ) :
+    ((fixedDegreeMonic F 0).filter fun f => f ∈ hFree F ℓ ∧ IsCoprime f P) = {1} := by
+  simp [fixedDegreeMonic_zero, one_mem_hFree F ℓ hℓ]
+  exact ⟨1, 0, by simp⟩
+
+example (ℓ : ℕ) : (X : F[X]) ^ ℓ ∉ hFree F ℓ := by
+  intro h
+  exact h.2 X ⟨monic_X, irreducible_X⟩ dvd_rfl
+
+open scoped Classical in
+example :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
+      |(((fixedDegreeMonic F n).filter fun f =>
+          f ∈ hFree F 2 ∧ IsCoprime f X).card : ℝ) -
+        ((Fintype.card F : ℝ) ^ n * (1 - (Fintype.card F : ℝ)⁻¹) *
+          (1 - (Fintype.card F : ℝ)⁻¹) / (1 - ((Fintype.card F : ℝ) ^ 2)⁻¹))| ≤ C := by
+  obtain ⟨C, hc, h⟩ := card_hFree_coprime_irreducible_asymptotic F 2 le_rfl 1
+  refine ⟨C, hc, ?_⟩
+  simpa using h X ⟨monic_X, irreducible_X⟩ natDegree_X

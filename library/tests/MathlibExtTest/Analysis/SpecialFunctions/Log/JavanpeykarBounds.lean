@@ -16,7 +16,7 @@ open Real Javanpeykar
 
 /-- Lemma 2.4.3 with `a = 1`, `b = 0` and `x = 3`. -/
 example : 3 / 2 + min (0 / 2) (1 - 1 * Real.log (2 * 1)) ≤ 3 - 1 * Real.log (max 1 3) :=
-  half_add_min_le_sub_mul_log_max_one (b := 0) one_pos zero_le_one (by norm_num)
+  half_add_min_le_sub_mul_log_max_one (b := 0) one_pos (by norm_num)
 
 /-- The bound by `10 g³` at `g = 2`. -/
 example : (4 * ((2 : ℕ) : ℝ) ^ 3 + 5 * ((2 : ℕ) : ℝ) + 1) * Real.log 2 +

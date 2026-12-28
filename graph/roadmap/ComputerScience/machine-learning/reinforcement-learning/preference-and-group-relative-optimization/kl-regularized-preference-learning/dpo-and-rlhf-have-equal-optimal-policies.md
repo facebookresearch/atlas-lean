@@ -2,7 +2,7 @@
 
 If the population Bradley–Terry loss has a minimizing reward, the KL-regularized optimal policy for that reward minimizes the population DPO loss, and every DPO minimizer arises this way, whether or not the preferences follow a Bradley–Terry model.
 
-Let $X$ and $Y$ be finite, $\rho$ a distribution on $X$, $\mu$ a policy generating the compared responses, $p^*(y \succ y' \mid x) \in [0,1]$ arbitrary preference probabilities, $\beta > 0$, and $\pi_{\mathrm{ref}}$ a reference policy with $\pi_{\mathrm{ref}}(y \mid x) > 0$ for all $x, y$. Let $\mathcal{L}_{\mathrm{BT}}$ be the population [Bradley–Terry loss](bradley-terry-and-plackett-luce-models.md) over rewards $r : X \times Y \to \mathbb{R}$, and $\mathcal{L}_{\mathrm{DPO}}$ the population [DPO loss](direct-preference-optimization-loss.md) over policies $\pi$ with $\pi(y \mid x) > 0$ for all $x, y$. For a reward $r$ let $\pi_r$ be its [KL-regularized optimal policy](optimal-policy-of-kl-regularized-rewards.md). Then $\mathcal{L}_{\mathrm{BT}}(r) = \mathcal{L}_{\mathrm{DPO}}(\pi_r)$ for every reward $r$, and:
+Let $X$ and $Y$ be finite, $\rho$ a distribution on $X$, $\mu$ a policy generating the compared responses, $p^*(y \succ y' \mid x) \in [0,1]$ arbitrary preference probabilities, $\beta > 0$, and $\pi_{\mathrm{ref}}$ a reference policy with $\pi_{\mathrm{ref}}(y \mid x) > 0$ for all $x, y$. Let $\mathcal{L}_{\mathrm{BT}}$ be the [population Bradley–Terry loss](../bradley-terry-population-loss.md) over rewards $r : X \times Y \to \mathbb{R}$, and $\mathcal{L}_{\mathrm{DPO}}$ the population [DPO loss](direct-preference-optimization-loss.md) over policies $\pi$ with $\pi(y \mid x) > 0$ for all $x, y$. For a reward $r$ let $\pi_r$ be its [KL-regularized optimal policy](optimal-policy-of-kl-regularized-rewards.md). Then $\mathcal{L}_{\mathrm{BT}}(r) = \mathcal{L}_{\mathrm{DPO}}(\pi_r)$ for every reward $r$, and:
 
 1. if $\hat r$ minimizes $\mathcal{L}_{\mathrm{BT}}$, then $\pi_{\hat r}$ minimizes $\mathcal{L}_{\mathrm{DPO}}$;
 2. if $\pi^*$ minimizes $\mathcal{L}_{\mathrm{DPO}}$, then $r^* = \beta \log(\pi^*/\pi_{\mathrm{ref}})$ minimizes $\mathcal{L}_{\mathrm{BT}}$ and $\pi^* = \pi_{r^*}$.
@@ -11,7 +11,7 @@ In particular, when $\mathcal{L}_{\mathrm{BT}}$ has a minimizer, the minimizers 
 
 ## Depends on
 
-- [Bradley–Terry and Plackett–Luce preference models](bradley-terry-and-plackett-luce-models.md)
+- [Population Bradley–Terry loss](../bradley-terry-population-loss.md)
 - [Direct preference optimization loss](direct-preference-optimization-loss.md)
 - [Optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md)
 

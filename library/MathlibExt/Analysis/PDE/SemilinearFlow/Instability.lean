@@ -115,24 +115,38 @@ theorem geom_sum_le {μ q : ℝ} (hμ : 0 ≤ μ) (hq : μ < q) (n : ℕ) :
   rw [this]
   linarith [pow_nonneg hμ n]
 
-/-- Choice of the escape radius: for `K ≥ 0`, `r > 0`, `ρ > 0`, `p > 1` and a target constant
+/-- Choice of the escape radius: for real `K` and `r`, `ρ > 0`, `p > 1` and a target constant
 `c > 0` there is `η > 0` with `η ≤ 2ρ/3` and `K (r η)^{p-1} ≤ c`. -/
-theorem exists_escape_radius {K r ρ p c : ℝ} (hK : 0 ≤ K) (hr : 0 < r) (hρ : 0 < ρ)
+theorem exists_escape_radius {K r ρ p c : ℝ} (hρ : 0 < ρ)
     (hp : 1 < p) (hc : 0 < c) : ∃ η, 0 < η ∧ η ≤ 2 * ρ / 3 ∧ K * (r * η) ^ (p - 1) ≤ c := by
-  set b : ℝ := c * (K + 1)⁻¹ with hb
-  have hb0 : 0 < b := mul_pos hc (inv_pos.2 (by linarith))
-  have hp1 : 0 < p - 1 := by linarith
-  refine ⟨min (2 * ρ / 3) (b ^ (1 / (p - 1)) / r), lt_min (by positivity) (by positivity),
-    min_le_left _ _, ?_⟩
-  have h1 : r * min (2 * ρ / 3) (b ^ (1 / (p - 1)) / r) ≤ b ^ (1 / (p - 1)) := by
-    rw [← le_div_iff₀' hr]; exact min_le_right _ _
-  have h2 : (r * min (2 * ρ / 3) (b ^ (1 / (p - 1)) / r)) ^ (p - 1) ≤ b := by
-    calc _ ≤ (b ^ (1 / (p - 1))) ^ (p - 1) :=
-          Real.rpow_le_rpow (by positivity) h1 hp1.le
-      _ = b := by rw [← Real.rpow_mul hb0.le, one_div_mul_cancel hp1.ne', Real.rpow_one]
-  calc K * _ ≤ K * b := mul_le_mul_of_nonneg_left h2 hK
-    _ ≤ c := by
-      rw [hb, ← div_eq_mul_inv, mul_div_assoc', div_le_iff₀ (by linarith)]; nlinarith
+  have key : ∀ K r : ℝ, 0 ≤ K → 0 < r → ∃ η, 0 < η ∧ η ≤ 2 * ρ / 3 ∧ K * (r * η) ^ (p - 1) ≤ c := by
+    intro K r hK hr
+    set b : ℝ := c * (K + 1)⁻¹ with hb
+    have hb0 : 0 < b := mul_pos hc (inv_pos.2 (by linarith))
+    have hp1 : 0 < p - 1 := by linarith
+    refine ⟨min (2 * ρ / 3) (b ^ (1 / (p - 1)) / r), lt_min (by positivity) (by positivity),
+      min_le_left _ _, ?_⟩
+    have h1 : r * min (2 * ρ / 3) (b ^ (1 / (p - 1)) / r) ≤ b ^ (1 / (p - 1)) := by
+      rw [← le_div_iff₀' hr]; exact min_le_right _ _
+    have h2 : (r * min (2 * ρ / 3) (b ^ (1 / (p - 1)) / r)) ^ (p - 1) ≤ b := by
+      calc _ ≤ (b ^ (1 / (p - 1))) ^ (p - 1) :=
+            Real.rpow_le_rpow (by positivity) h1 hp1.le
+        _ = b := by rw [← Real.rpow_mul hb0.le, one_div_mul_cancel hp1.ne', Real.rpow_one]
+    calc K * _ ≤ K * b := mul_le_mul_of_nonneg_left h2 hK
+      _ ≤ c := by
+        rw [hb, ← div_eq_mul_inv, mul_div_assoc', div_le_iff₀ (by linarith)]; nlinarith
+  obtain ⟨η, hη0, hηρ, hηK⟩ := key |K| (|r| + 1) (abs_nonneg K) (by positivity)
+  refine ⟨η, hη0, hηρ, ?_⟩
+  have h1 : K * (r * η) ^ (p - 1) ≤ |K| * |r * η| ^ (p - 1) := by
+    calc K * (r * η) ^ (p - 1) ≤ |K * (r * η) ^ (p - 1)| := le_abs_self _
+      _ = |K| * |(r * η) ^ (p - 1)| := abs_mul _ _
+      _ ≤ |K| * |r * η| ^ (p - 1) :=
+        mul_le_mul_of_nonneg_left (Real.abs_rpow_le_abs_rpow _ _) (abs_nonneg _)
+  have h2 : |r * η| ^ (p - 1) ≤ ((|r| + 1) * η) ^ (p - 1) :=
+    Real.rpow_le_rpow (abs_nonneg _) (by rw [abs_mul, abs_of_pos hη0]; nlinarith) (by linarith)
+  calc _ ≤ |K| * |r * η| ^ (p - 1) := h1
+    _ ≤ |K| * ((|r| + 1) * η) ^ (p - 1) := mul_le_mul_of_nonneg_left h2 (abs_nonneg _)
+    _ ≤ c := hηK
 
 /-- **Linearized instability of a fixed point of a map** (dominant-eigenvalue form).
 
@@ -159,7 +173,8 @@ theorem exists_escape_of_eigenvalue {G : X → X} {x₀ : X} {L : X →L[𝕜] X
     exact (norm_nonneg _).trans this
   set K := M * C * (3 / 2 : ℝ) ^ p / (q - μ) with hK
   have hK0 : 0 ≤ K := div_nonneg (by positivity) (by linarith)
-  obtain ⟨η, hη0, hηρ, hηK⟩ := exists_escape_radius hK0 hr0 hρ hp (by norm_num : (0 : ℝ) < 1 / 2)
+  obtain ⟨η, hη0, hηρ, hηK⟩ :=
+    exists_escape_radius (K := K) (r := r) hρ hp (by norm_num : (0 : ℝ) < 1 / 2)
   refine ⟨η / 2, by positivity, fun δ hδ => ?_⟩
   -- unit eigenvector and initial point
   have hv0 : 0 < ‖v‖ := norm_pos_iff.2 hv

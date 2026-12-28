@@ -224,7 +224,7 @@ theorem supporters_xy_subset_xz {Alt Voter : Type*} [LinearOrder Alt]
 /-- No forward majority cycle on a sorted triple (helper for C4). -/
 theorem no_cycle_forward {Alt Voter : Type*} [LinearOrder Alt] [Fintype Voter]
     {P : Profile Alt Voter} (hP : IsSinglePeaked P) {x y z : Alt} (hxy : x < y)
-    (hyz : y < z) (h1 : MajorityPrefers P x y) (_h2 : MajorityPrefers P y z)
+    (hyz : y < z) (h1 : MajorityPrefers P x y)
     (h3 : MajorityPrefers P z x) : False := by
   have hle := Finset.card_le_card (supporters_xy_subset_xz hP hxy hyz)
   rw [majorityPrefers_iff] at h1
@@ -234,8 +234,7 @@ theorem no_cycle_forward {Alt Voter : Type*} [LinearOrder Alt] [Fintype Voter]
 /-- No backward majority cycle on a sorted triple (helper for C4). -/
 theorem no_cycle_backward {Alt Voter : Type*} [LinearOrder Alt] [Fintype Voter]
     {P : Profile Alt Voter} (hP : IsSinglePeaked P) {x y z : Alt} (hxy : x < y)
-    (hyz : y < z) (h1 : MajorityPrefers P x z) (h2 : MajorityPrefers P z y)
-    (_h3 : MajorityPrefers P y x) : False := by
+    (hyz : y < z) (h1 : MajorityPrefers P x z) (h2 : MajorityPrefers P z y) : False := by
   have hle := Finset.card_le_card (supporters_zy_subset_zx hP hxy hyz)
   rw [majorityPrefers_iff] at h2
   have hzx : Fintype.card Voter < 2 * (supporters P z x).card := by omega
@@ -260,20 +259,20 @@ theorem majorityPrefers_trans_of_singlePeaked {Alt Voter : Type*} [LinearOrder A
   have hca : MajorityPrefers P c a := majorityPrefers_of_not P hodd hac_eq hcon
   rcases lt_trichotomy a b with hlt | heq | hgt
   · rcases lt_trichotomy b c with hlt2 | heq2 | hgt2
-    · exact no_cycle_forward hP hlt hlt2 hab hbc hca
+    · exact no_cycle_forward hP hlt hlt2 hab hca
     · exact absurd heq2 hbc_eq
     · rcases lt_trichotomy a c with hlt3 | heq3 | hgt3
-      · exact no_cycle_backward hP hlt3 hgt2 hab hbc hca
+      · exact no_cycle_backward hP hlt3 hgt2 hab hbc
       · exact absurd heq3 hac_eq
-      · exact no_cycle_forward hP hgt3 hlt hca hab hbc
+      · exact no_cycle_forward hP hgt3 hlt hca hbc
   · exact absurd heq hab_eq
   · rcases lt_trichotomy b c with hlt2 | heq2 | hgt2
     · rcases lt_trichotomy a c with hlt3 | heq3 | hgt3
-      · exact no_cycle_backward hP hgt hlt3 hbc hca hab
+      · exact no_cycle_backward hP hgt hlt3 hbc hca
       · exact absurd heq3 hac_eq
-      · exact no_cycle_forward hP hlt2 hgt3 hbc hca hab
+      · exact no_cycle_forward hP hlt2 hgt3 hbc hab
     · exact absurd heq2 hbc_eq
-    · exact no_cycle_backward hP hgt2 hgt hca hab hbc
+    · exact no_cycle_backward hP hgt2 hgt hca hab
 
 open Classical in
 /-- Borda score (C5): for each voter, count the alternatives ranked strictly

@@ -15,7 +15,13 @@ The basic structure of finite $p$-groups: the order criterion, the nontrivial ce
 - [A group with a homomorphism to a cyclic group whose kernel is central is commutative](a-group-with-a-homomorphism-to-a-cyclic-group-with-central-kernel-is-commutative.md)
 - [Center and commutator subgroup of a nonabelian group of order p³](center-and-commutator-subgroup-of-a-nonabelian-group-of-order-p-cubed.md)
 - [A nonabelian group of order p³ has p² + p − 1 conjugacy classes](a-nonabelian-group-of-order-p-cubed-has-p-squared-plus-p-minus-one-conjugacy-classes.md)
-- [Nonabelian groups of order p³ for an odd prime p](nonabelian-groups-of-order-p-cubed.md)
+- [Power of a product in a group of class at most two](power-of-a-product-in-class-at-most-two.md)
+- [The pth-power map and cyclic complements in groups of order p³](pth-power-map-and-cyclic-complements-in-order-p-cubed.md)
+- [The split extension in the exponent-p case of order p³](split-extension-in-the-exponent-p-case-of-order-p-cubed.md)
+- [Two nonisomorphic nonabelian semidirect products of order p³](two-nonisomorphic-nonabelian-semidirect-products-of-order-p-cubed.md)
+- [Classification of nonabelian groups of order p³ for p odd](classification-of-nonabelian-groups-of-order-p-cubed.md)
+
+For $p=2$, see [A nonabelian group of order 8 is dihedral or quaternion](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/nonabelian-groups-of-order-8.md).
 
 ## In Mathlib
 

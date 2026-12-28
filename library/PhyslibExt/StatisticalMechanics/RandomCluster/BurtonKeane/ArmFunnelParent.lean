@@ -161,11 +161,6 @@ lemma bc46_armFunnelGeometry_of_neighborArmFunnel (ω : ConfigSpace (Sym2 (Site 
       exact bc46_armLink_survives t ω (Ne.symm hxt) (Ne.symm hbxt) hedge
     · rw [hid x hxtri]
 
-lemma bc46_parentFunneling_of_armFunnelGeometry (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (hgeo : bc46_ArmFunnelGeometry ω n) : bc37_ParentFunneling ω n :=
-  bc45_parentFunneling_of_cutGeometryFixed' ω n
-    (bc46_armCutGeometryFixed'_of_armFunnelGeometry ω n hgeo)
-
 lemma bc46_selfDownArm_of_armFunnelGeometry (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hgeo : bc46_ArmFunnelGeometry ω n) : bc36_SelfDownArm ω n :=
   bc45_selfDownArm_of_cutGeometryFixed' ω n
@@ -202,7 +197,7 @@ lemma bc46_parentFunneling_of_correctedParentGeometry (ω : ConfigSpace (Sym2 (S
     obtain ⟨hbox, hedge, hinf⟩ := hdata x hxbox htri
     exact ⟨hbox, hedge.connected, hinf⟩
   refine ⟨b, bc45_armDepthRank ω n, bc45_armForestPar ω n, hdataC,
-    bc45_armDepthRank_injective ω n, ?_⟩
+    fun a _ _ b _ _ hab _ => bc45_armDepthRank_injective ω n a b hab, ?_⟩
   intro x hxbox htri y hybox htriy hxy hconn hlt
   obtain ⟨hparT, hpadj, _⟩ :=
     bc45_rooting_spec ω n x hxbox htri y hybox htriy hxy hconn hlt

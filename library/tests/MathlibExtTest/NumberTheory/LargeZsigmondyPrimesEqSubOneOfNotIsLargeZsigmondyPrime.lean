@@ -31,15 +31,14 @@ example : (2 : ℕ) = 3 - 1 := by
     obtain ⟨-, h | h⟩ := h
     · norm_num at h
     · norm_num at h
-  exact eq_sub_one_of_not_isLargeZsigmondyPrime (by norm_num) (by norm_num) (by decide)
-    (by norm_num) hq hql
+  exact eq_sub_one_of_not_isLargeZsigmondyPrime (by decide) hq hql
 
 -- A non-large Zsigmondy prime is one more than the exponent.
-example {a b n q : ℕ} (hb : 0 < b) (hba : b < a) (hcop : a.Coprime b) (hn : 2 ≤ n)
+example {a b n q : ℕ} (hcop : a.Coprime b)
     (hq : IntegerSequence.IsPrimitivePrimeDivisor
       (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q)
     (hql : ¬ IsLargeZsigmondyPrime a b n q) : q = n + 1 := by
-  have h := eq_sub_one_of_not_isLargeZsigmondyPrime hb hba hcop hn hq hql
+  have h := eq_sub_one_of_not_isLargeZsigmondyPrime hcop hq hql
   have hq2 : 2 ≤ q := hq.prime.two_le
   omega
 

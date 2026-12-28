@@ -84,14 +84,6 @@ noncomputable def shb_backboneSelectSupport
   exact if h : (shb_backboneSet G n x y).Nonempty then
     some ((shb_backboneSet G n x y).min' h) else none
 
-omit [Fintype V] [DecidableEq V] in
-lemma shb_supportPathOrder_mapLe_iff
-    {H G : SimpleGraph V} (hHG : H ≤ G) {x y : V}
-    (p q : H.Path x y) :
-    (p.1.mapLe hHG).support < (q.1.mapLe hHG).support ↔
-      p.1.support < q.1.support := by
-  simp only [SimpleGraph.Walk.support_mapLe_eq_support]
-
 /-- The image of a path of `H` in a supergraph `G ≥ H`. -/
 def shb_pathMapLe {H G : SimpleGraph V} (hHG : H ≤ G) {x y : V} :
     H.Path x y → G.Path x y := fun p =>

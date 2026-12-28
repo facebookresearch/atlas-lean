@@ -45,19 +45,19 @@ theorem testStream_freq_two : AMS.freq (testStream.map Prod.fst) 2 = 0 := by
   simp [AMS.freq, testStream_map, hcount]
 
 -- A repeated element: the `0`-th coordinate is `2`.
-example {p : ℝ} (hp : 0 < p) : (frequencyVector testStream 0 : ℝ) = 2 := by
-  have h1 := (insertionOnly_correspondence hp testStream testStream_insertionOnly).1 0
+example : (frequencyVector testStream 0 : ℝ) = 2 := by
+  have h1 := (insertionOnly_correspondence (p := 1) testStream testStream_insertionOnly).1 0
   rwa [testStream_freq_zero] at h1
 
 -- An absent element: the `2`-nd coordinate is `0`.
-example {p : ℝ} (hp : 0 < p) : frequencyVector testStream 2 = 0 := by
-  have h1 := (insertionOnly_correspondence hp testStream testStream_insertionOnly).1 2
+example : frequencyVector testStream 2 = 0 := by
+  have h1 := (insertionOnly_correspondence (p := 1) testStream testStream_insertionOnly).1 2
   rw [testStream_freq_two] at h1
   exact_mod_cast h1
 
 -- The support size is `F₀ = 2`, the number of distinct elements.
-example {p : ℝ} (hp : 0 < p) : supportSize (frequencyVector testStream) = 2 := by
-  have h2 := (insertionOnly_correspondence hp testStream testStream_insertionOnly).2.1
+example : supportSize (frequencyVector testStream) = 2 := by
+  have h2 := (insertionOnly_correspondence (p := 1) testStream testStream_insertionOnly).2.1
   have hcard : (testStream.map Prod.fst).toFinset.card = 2 := by
     rw [testStream_map]
     decide
@@ -65,7 +65,7 @@ example {p : ℝ} (hp : 0 < p) : supportSize (frequencyVector testStream) = 2 :=
 
 -- The moment is `Fₚ = 2 ^ p + 1 ^ p + 0 ^ p = 2 ^ p + 1` for `p > 0`.
 example {p : ℝ} (hp : 0 < p) : momentPow (frequencyVector testStream) p = 2 ^ p + 1 := by
-  have h3 := (insertionOnly_correspondence hp testStream testStream_insertionOnly).2.2
+  have h3 := (insertionOnly_correspondence (p := p) testStream testStream_insertionOnly).2.2
   rw [h3, Fin.sum_univ_three, testStream_freq_zero, testStream_freq_one, testStream_freq_two,
     Real.one_rpow, Real.zero_rpow (ne_of_gt hp), add_zero]
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/weak-pseudorandom-functions/weak-prfsecure-of-prf-secure.md"}], "id": "af_9473a77897d2d74299a29766", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRF.weakPRFSecure_of_prfSecure"}}]}

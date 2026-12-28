@@ -225,8 +225,7 @@ theorem vgp_poincare_tight_on_dictator {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
             (fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0) := by
   rw [vgp_dictator_meanVar hp0 hp1, vgp_dictator_totalInfl hp0 hp1, mul_one, ptn_sigma_sq hp0 hp1]
 
-theorem vgp_master_holds_on_dictator {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
-    {u : ℝ} (_hu0 : 0 < u) (_hu1 : u < 1) :
+theorem vgp_master_holds_on_dictator {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {u : ℝ} :
     (∑ S : Finset (Fin 1), 4 * (S.card : ℝ) * (1 - u) ^ (S.card - 1)
         * (ptn_coeff p (fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0) S) ^ 2)
       ≤ (maxInfl (OSSS.bernoulliWeight p)

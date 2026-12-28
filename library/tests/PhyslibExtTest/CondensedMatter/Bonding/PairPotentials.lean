@@ -46,17 +46,17 @@ lemma hr0_num : Real.rpow 2 (1 / 6) = Real.rpow 2 (1 / 6) * 1 := (mul_one _).sym
 -- Lennard-Jones numeric instance `ε = 1`, `σ = 1`: `φ(r₀) = -1`.
 example : 4 * (1 : ℝ) * ((((1 : ℝ)) / Real.rpow 2 (1 / 6)) ^ 12 -
     (((1 : ℝ)) / Real.rpow 2 (1 / 6)) ^ 6) = -1 :=
-  lennardJones_eq_at_min 1 1 (Real.rpow 2 (1 / 6)) one_pos one_pos hr0_num
+  lennardJones_eq_at_min 1 1 (Real.rpow 2 (1 / 6)) one_pos hr0_num
 
 -- Lennard-Jones numeric instance: `φ'(r₀) = 0`.
 example : HasDerivAt (fun r => 4 * (1 : ℝ) * ((((1 : ℝ)) / r) ^ 12 - (((1 : ℝ)) / r) ^ 6))
     0 (Real.rpow 2 (1 / 6)) :=
-  lennardJones_deriv_at_min 1 1 (Real.rpow 2 (1 / 6)) one_pos one_pos hr0_num
+  lennardJones_deriv_at_min 1 1 (Real.rpow 2 (1 / 6)) one_pos hr0_num
 
 -- Lennard-Jones numeric instance: `φ''(r₀) = 72 / 2 ^ (1/3)`.
 example : HasDerivAt (deriv (fun r => 4 * (1 : ℝ) * ((((1 : ℝ)) / r) ^ 12 - (((1 : ℝ)) / r) ^ 6)))
     (72 / Real.rpow 2 (1 / 3)) (Real.rpow 2 (1 / 6)) := by
-  have h := lennardJones_second_deriv_at_min 1 1 (Real.rpow 2 (1 / 6)) one_pos one_pos hr0_num
+  have h := lennardJones_second_deriv_at_min 1 1 (Real.rpow 2 (1 / 6)) one_pos hr0_num
   have hval : (72 * (1 : ℝ) / (Real.rpow 2 (1 / 3) * (1 : ℝ) ^ 2)) =
       72 / Real.rpow 2 (1 / 3) := by
     norm_num
@@ -252,7 +252,7 @@ example : 2 * Real.log 2 < (5 / 3 : ℝ) := by
 -- Bond model numeric instance `ε = 1`, `σ = 1`.
 example : bondModulusEstimate (72 / Real.rpow 2 (1 / 3)) (Real.rpow 2 (1 / 6)) =
     72 / Real.sqrt 2 := by
-  have h := bondModulusEstimate_lennardJones 1 1 one_pos one_pos
+  have h := bondModulusEstimate_lennardJones 1 1 one_pos
   have e1 : (72 * (1 : ℝ) / (Real.rpow 2 (1 / 3) * (1 : ℝ) ^ 2)) =
       72 / Real.rpow 2 (1 / 3) := by
     norm_num
@@ -278,7 +278,7 @@ example : bornLandeEnergy 1 1 1 1 1 1 1 2 < 0 :=
 example (ε σ r₀ : ℝ) (hε : 0 < ε) (hσ : 0 < σ) (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
     r₀ ≠ 0 := by
   intro h0
-  have h := lennardJones_eq_at_min ε σ r₀ hε hσ hr₀
+  have h := lennardJones_eq_at_min ε σ r₀ hσ hr₀
   rw [h0, div_zero] at h
   norm_num at h
   linarith

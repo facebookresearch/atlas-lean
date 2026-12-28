@@ -70,13 +70,6 @@ lemma bc53_canonicalArm_inbox {ω : ConfigSpace (Sym2 (Site d))} {n : ℕ} {x a 
     (hx : x ∈ box d n) (hadj : (openSubgraph d ω).Adj x a) : a ∈ box d (n + 1) :=
   arc_neighbour_in_box_succ hx hadj.1
 
-lemma bc53_canonicalArm_crosses_boundary (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (x a : Site d) (hax : a ≠ x) (habox : a ∈ box d (n + 1))
-    (hinf : (cluster d (removeSite x ω) a).Infinite) :
-    ∃ z ∈ vertexBoundary d (n + 1),
-      ∃ w : (openSubgraph d (removeSite x ω)).Walk a z, x ∉ w.support :=
-  arc_infinite_cluster_reaches_boundary ω (n + 1) (by omega) x a hax habox hinf
-
 lemma bc53_harmbox_succ (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) :
     ∀ x, x ∈ box d n → IsTrifurcation d ω x →
       ∀ a, (openSubgraph d ω).Adj x a → (cluster d (removeSite x ω) a).Infinite →

@@ -11,3 +11,8 @@
 
 - [Smul eq self of discrete Topology](smul-eq-self-of-discrete-topology.md)
 - [Connected Space of connected Space orbit Rel quotient](connected-space-of-connected-space-orbit.md)
+
+## Compact groups with a clopen basis
+
+- [Closed subgroups as intersections of open subgroups](closed-subgroups-as-intersections-of-open-subgroups.md)
+- [Open normal subgroups in identity neighbourhoods](open-normal-subgroups-in-identity-neighbourhoods.md)

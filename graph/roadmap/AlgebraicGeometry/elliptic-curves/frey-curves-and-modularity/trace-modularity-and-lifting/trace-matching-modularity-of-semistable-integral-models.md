@@ -10,7 +10,7 @@ Let $W/\mathbb Z$ be a Weierstrass equation with $\Delta(W)\ne0$ and with no pri
 ## Proof depends on
 
 - [Irreducibility at three or five](../torsion-and-irreducibility/irreducibility-at-three-or-five-for-semistable-models.md)
-- [Residual modularity at three](residual-modularity-at-three-with-inertia-and-level-conditions.md)
+- [Residual modularity at three](residual-modularity-at-three-from-an-integral-eigensystem.md)
 - [Lifting with an inertia constraint](modularity-lifting-at-three-with-an-inertia-condition.md)
 - [Lifting when the residual prime squared does not divide the level](modularity-lifting-at-three-or-five-with-nonsquare-residual-level.md)
 - [A second model for the switch](semistable-three-five-switch-by-trace-congruence.md)

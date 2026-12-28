@@ -45,7 +45,7 @@ public theorem empirical_variation_risk {J : Type*} [Fintype J] [Nonempty J] [De
   have coord j : (∑ x ∈ B,m x*e x j) ≤ √(p j*(1-p j))/√(n:ℝ) := by
     have z := sum_mul_sq_le_sq_mul_sq B (fun x => √(m x)) (fun x => √(m x)*e x j)
     have mass x : √(m x)*(√(m x)*e x j)=m x*e x j := by rw [← mul_assoc,mul_self_sqrt (mn x)]
-    have moment := sum_covariance_multinomialReal (N := n) pn hp j j
+    have moment := sum_covariance_multinomialReal (N := n) pn j j
     have mom : ∑ x ∈ B, m x*(e x j)^2 = p j*(1-p j)/n := by
       have atom x : m x*(e x j)^2 = (((x j:ℝ)-n*p j)*((x j:ℝ)-n*p j)*m x)/n^2 := by
         dsimp [e]; rw [sq_abs]; field_simp [np.ne']

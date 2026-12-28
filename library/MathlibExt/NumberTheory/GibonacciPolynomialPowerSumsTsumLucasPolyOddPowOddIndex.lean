@@ -55,14 +55,11 @@ local notation "𝔩" => generalizedFibonacciPolynomial 2 X X 1
 /-- The paper's lower summation limit `M`: `(k + 1)/2` for odd `k`, `k/2` for even `k`. -/
 local notation "𝔐[" k "]" => ite (Odd k) ((k + 1) / 2) (k / 2)
 
--- The positivity hypothesis `hk` is kept, under its wanted name, for fidelity to the source's
--- statement; Lucas values are positive at every index, so the proof does not need it.
-set_option linter.unusedVariables false in
 /-- **Odd-power sums with odd-index Lucas polynomial denominators.** Let $f_n$ and $\ell_n$
 denote the Fibonacci and Lucas polynomials, given by $f_0 = 0$, $f_1 = 1$, $\ell_0 = 2$,
 $\ell_1 = x$ and $g_{n+2} = x g_{n+1} + g_n$ for $g \in \{f, \ell\}$, evaluated at a real number
-$x > 0$, let $k$ be a positive integer and $m$ a natural number, and put $M = (k + 1)/2$ if $k$ is
-odd and $M = k/2$ if $k$ is even. If $k$ is odd, then
+$x > 0$, let $k$ and $m$ be natural numbers, and put $M = (k + 1)/2$ if $k$ is odd and
+$M = k/2$ if $k$ is even. If $k$ is odd, then
 $$\sum_{n \ge M} \frac{\sum_{j=0}^{m} \binom{2m+1}{j} \ell_{(2n+1)(2m+1-2j)} \ell_{k(2m+1-2j)}}
 {\left(\ell_{2n+1}^2 + (x^2 + 4) f_k^2\right)^{2m+1}}
 = \sum_{r=1}^{k} \frac{1}{\ell_{2r}^{2m+1}},$$
@@ -73,9 +70,10 @@ $$\sum_{n \ge M} \frac{\sum_{j=0}^{m} (-1)^j \binom{2m+1}{j} f_{(2n+1)(2m+1-2j)}
 
 Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
 The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
-Theorem 1.8 (`fq-2024-linzhou02172024-thm-1.8`). -/
+Theorem 1.8 (`fq-2024-linzhou02172024-thm-1.8`).
+The source assumes $k \ge 1$; the case $k = 0$ (where both sides vanish) is derived here. -/
 public theorem tsum_lucasPoly_odd_pow_odd_index {x : ℝ} (hx : 0 < x) {k : ℕ}
-    (hk : 0 < k) (m : ℕ) :
+    (m : ℕ) :
     (Odd k → ∑' n : ℕ, (∑ j ∈ Finset.range (m + 1), ((2 * m + 1).choose j : ℝ) *
           aeval x (𝔩 ((2 * (n + 𝔐[k]) + 1) * (2 * m + 1 - 2 * j))) *
             aeval x (𝔩 (k * (2 * m + 1 - 2 * j)))) /

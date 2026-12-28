@@ -333,12 +333,4 @@ theorem hcap_linear_of_decomposition {gs gincr gt : ℂ → ℂ} {cs ct : ℝ}
 def MonotoneHullFamily (K : ℝ → Set ℂ) : Prop :=
   (∀ t, IsCompactHull (K t)) ∧ Monotone K
 
-theorem subset_of_monotoneHull {K : ℝ → Set ℂ} (h : MonotoneHullFamily K)
-    {s t : ℝ} (hst : s ≤ t) : K s ⊆ K t :=
-  h.2 hst
-
-theorem isCompactHull_of_monotoneHull {K : ℝ → Set ℂ} (h : MonotoneHullFamily K)
-    (t : ℝ) : IsCompactHull (K t) :=
-  h.1 t
-
 end StatMech.SLE

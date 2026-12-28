@@ -12,13 +12,20 @@ There is a [computable mapping](../../../../TheoryOfComputation/computability/un
 
 ## Proof depends on
 
+
 - [Witness concepts characterize non-conservativity](witness-concepts-characterize-nonconservativity.md)
+- [Geometric axioms for the domino encoding](tiling-grid-geometry-axioms.md)
+- [The tile axioms enforce unique labels and local matching](tiling-tbox-local-matching.md)
+- [Infinite forward paths or unequal square endpoints admit an expansion](tiling-defects-admit-expansion.md)
+- [The square-closing concept in the domino reduction](tiling-square-closure-concept.md)
 
 ## Expansion
 
-Lutz, Walther and Wolter use a nominal for the origin, functional horizontal and vertical roles and their inverses, and concept names for the tiles and the four borders. Their second TBox uses fresh concept names to permit a model expansion when an infinite path starts at the origin or there is a failure of commutation. For a tileable rectangle the source sketches a witness concept that forces the required grid, using paths with inverse roles to close its squares.
+The geometric axioms specify the origin, functionality of the two roles and their inverses, and the four border markers. The local matching lemma gives unique tile labels and matching along existing edges. The link from the border markers to membership in the four prescribed tile sets still needs source-backed axioms and a correctness argument. The construction of a model from a solution must also account for the displayed matching clauses at borders, including when a tile has no allowed successor in a direction.
 
-A further expansion needs the full reduction correctness argument: source-backed prerequisites for how the TBoxes enforce the matching and prescribed-border conditions, how non-expandable models give a finite rectangular grid, and how the witness concept forces that grid in the other direction.
+The expansion lemma shows that a non-expandable model has no infinite forward path and no reachable square with two existing routes to different endpoints. The remaining extraction argument must show that the part reached from the origin is a finite rectangle, including control of partially defined routes, and that its labels give a solution with the prescribed borders.
+
+In the other direction, the square-closing formula is specified. The remaining witness argument must show that a solution yields a model of the first TBox realizing the formula, that every such realization forces the required rectangle with the intended size and border conventions, and that no model of the union can realize it.
 
 ## Sources
 

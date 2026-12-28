@@ -647,7 +647,7 @@ private theorem exists_prime_gt_five_dvd_three_pow_sub_one_div {s : ℕ}
   have hp' : IntegerSequence.IsPrimitivePrimeDivisor (fun m => (3 : ℤ) ^ m - 1) s p := by
     simpa only [Nat.cast_ofNat, Nat.cast_one, one_pow] using hp
   have hle := le_of_mod_eq_one hp.prime
-    (primitivePrimeDivisor_pow_sub_one_mod_eq_one 3 s p (by decide) (by omega) hp')
+    (primitivePrimeDivisor_pow_sub_one_mod_eq_one 3 s p (by omega) hp')
   have hge : 5 < p := by omega
   have hpos : 1 ≤ (3 : ℕ) ^ s := pow_pos (by decide : (0 : ℕ) < 3) _
   have hcast : ((p : ℕ) : ℤ) ∣ (((3 ^ s - 1 : ℕ) : ℤ)) := by

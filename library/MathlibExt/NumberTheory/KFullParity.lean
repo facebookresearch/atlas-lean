@@ -378,23 +378,6 @@ private lemma two_factorization {e m : ℕ} (hm : Odd m) :
   rw [Nat.factorization_mul (by positivity) (odd_ne_zero hm), Finsupp.add_apply,
     Nat.factorization_pow_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm', add_zero]
 
-private lemma full_two_pow_mul {k e m : ℕ} (hke : k ≤ e) (hm : Nat.IsKFull k m) :
-    Nat.IsKFull k (2 ^ e * m) := by
-  refine ⟨mul_ne_zero (by positivity) hm.1, fun p hp hd => ?_⟩
-  rcases eq_or_ne p 2 with rfl | hne
-  · exact (pow_dvd_pow 2 hke).trans (dvd_mul_right ..)
-  · have hpm : p ∣ m := (hp.dvd_mul.mp hd).resolve_left fun h => hne
-      (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two |>.mp (hp.dvd_of_dvd_pow h))
-    exact (hm.2 p hp hpm).trans (dvd_mul_left ..)
-
-private lemma full_ordCompl {k n : ℕ} (hn : Nat.IsKFull k n) :
-    Nat.IsKFull k (ordCompl[2] n) := by
-  apply (Nat.isKFull_iff_factorization (Nat.ordCompl_pos 2 hn.1).ne').mpr
-  intro p hp hd
-  have hne : p ≠ 2 := fun h => Nat.not_dvd_ordCompl Nat.prime_two hn.1 (h ▸ hd)
-  rw [Nat.factorization_ordCompl, Finsupp.erase_ne hne]
-  exact (Nat.isKFull_iff_factorization hn.1).mp hn p hp (hd.trans (Nat.ordCompl_dvd n 2))
-
 -- Removing the entire power of two leaves an odd k-full number.
 private lemma even_count {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : 0 ≤ x) :
     ((counted k Even x).ncard : ℝ) =
@@ -409,7 +392,7 @@ private lemma even_count {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : 0 ≤ x) :
   have h : Set.BijOn f {p | p.2 ∈ S p.1} (counted k Even x) := by
     refine ⟨?_, ?_, ?_⟩
     · rintro ⟨j, m⟩ ⟨hm, hfull, _⟩
-      exact ⟨(hle j m).2 hm, full_two_pow_mul (Nat.le_add_right k j) hfull,
+      exact ⟨(hle j m).2 hm, Nat.isKFull_prime_pow_mul Nat.prime_two (Nat.le_add_right k j) hfull,
         even_iff_two_dvd.mpr ((dvd_pow_self 2 (by omega : k + j ≠ 0)).trans (dvd_mul_right ..))⟩
     · rintro ⟨i, a⟩ ⟨_, _, ha⟩ ⟨j, b⟩ ⟨_, _, hb⟩ he
       have hval := congrArg (fun n : ℕ => n.factorization 2) he
@@ -428,7 +411,7 @@ private lemma even_count {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : 0 ≤ x) :
         change 2 ^ (k + (e - k)) * m = n
         rw [Nat.add_sub_of_le hk']
         exact Nat.ordProj_mul_ordCompl_eq_self n 2
-      refine ⟨(j, m), ⟨(hle j m).1 (hfm ▸ hn), full_ordCompl hfull, ?_⟩, hfm⟩
+      refine ⟨(j, m), ⟨(hle j m).1 (hfm ▸ hn), Nat.isKFull_ordCompl Nat.prime_two hfull, ?_⟩, hfm⟩
       exact Nat.not_even_iff_odd.mp fun hm =>
         Nat.not_dvd_ordCompl Nat.prime_two hfull.1 (even_iff_two_dvd.mp hm)
   exact count_fibers S (counted_finite k Even hx) h

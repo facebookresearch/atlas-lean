@@ -511,10 +511,6 @@ variable (G : ExplicitBimatrix)
 /-- The common denominator of all payoffs: the product of all their denominators. -/
 def commonDen : ℕ := ∏ i, ∏ j, (G.rowPayoff i j).den * (G.colPayoff i j).den
 
-theorem commonDen_pos : 0 < commonDen G :=
-  Finset.prod_pos fun i _ => Finset.prod_pos fun j _ =>
-    Nat.mul_pos (G.rowPayoff i j).den_pos (G.colPayoff i j).den_pos
-
 theorem den_rowPayoff_dvd (i : Fin G.rows) (j : Fin G.cols) :
     (G.rowPayoff i j).den ∣ commonDen G :=
   (dvd_mul_right _ _).trans ((Finset.dvd_prod_of_mem _ (Finset.mem_univ j)).trans
@@ -582,7 +578,9 @@ theorem supportSystem_decode_int {I : Finset (Fin G.rows)} {J : Finset (Fin G.co
     SupportSystem (fun i j => (G.rowPayoff i j : K)) (fun i j => (G.colPayoff i j : K)) I J
       (decodeX z) (decodeY z) (decodeU z) (decodeV z) := by
   rw [intMatrix_map, intRhs_map] at h
-  exact supportSystem_decode (by exact_mod_cast (commonDen_pos G).ne') (fun _ _ => rfl)
+  have hpos : 0 < commonDen G := Finset.prod_pos fun i _ =>
+    Finset.prod_pos fun j _ => Nat.mul_pos (G.rowPayoff i j).den_pos (G.colPayoff i j).den_pos
+  exact supportSystem_decode (by exact_mod_cast hpos.ne') (fun _ _ => rfl)
     (fun _ _ => rfl) hz h
 
 /-! #### Size bounds -/

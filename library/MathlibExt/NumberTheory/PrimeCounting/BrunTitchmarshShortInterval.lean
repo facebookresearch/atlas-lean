@@ -87,7 +87,8 @@ private theorem totientReal_mul : totientReal.IsMultiplicative :=
   ⟨by simp [totientReal], fun h => by simp [totientReal, Nat.totient_mul h, Nat.cast_mul]⟩
 
 private def divisorSummand : ArithmeticFunction ℝ :=
-  (((ArithmeticFunction.moebius : ArithmeticFunction ℤ) : ArithmeticFunction ℝ).ppow 2).pdiv totientReal
+  (((ArithmeticFunction.moebius : ArithmeticFunction ℤ) : ArithmeticFunction ℝ).ppow 2).pdiv
+    totientReal
 
 private theorem divisorSummand_apply (n : ℕ) :
     divisorSummand n = muSq n / (n.totient : ℝ) := by
@@ -372,13 +373,14 @@ private theorem PK_squarefree (K z : ℕ) : Squarefree (PK K z) := by
   · intro p hp
     exact (Nat.prime_of_mem_primesBelow (Finset.mem_filter.mp hp).1).prime.squarefree
 
-private theorem primeCountingMod_diff (X Y q a : ℕ) :
-    deltaPrimeCount X Y q a
-      = (Finset.filter (fun p => p.Prime ∧ p % q = a % q)
-        (Finset.Ioc (X - Y) X)).card := by
+/-- **Prime count in a residue class on an interval.** The change in the count for the class of
+`a` modulo `q` from `X - Y` to `X` counts exactly its primes in `(X - Y, X]`. -/
+public theorem _root_.Nat.primeCountingMod_diff (X Y q a : ℕ) :
+    Nat.primeCountingMod X q a - Nat.primeCountingMod (X - Y) q a =
+      ((Finset.Ioc (X - Y) X).filter fun p => p.Prime ∧ p % q = a % q).card := by
   have hbase (n : ℕ) : Finset.Icc 1 n = Finset.Ioc 0 n :=
     Finset.Icc_succ_left_eq_Ioc 0 n
-  simp only [deltaPrimeCount, primeCountingMod_eq_card_filter, hbase]
+  simp only [primeCountingMod_eq_card_filter, hbase]
   rw [← Finset.Ioc_union_Ioc_eq_Ioc (Nat.zero_le (X - Y)) (Nat.sub_le X Y), Finset.filter_union]
   rw [Finset.card_union_of_disjoint ((Finset.Ioc_disjoint_Ioc_of_le le_rfl).mono
     (Finset.filter_subset _ _) (Finset.filter_subset _ _)), Nat.add_sub_cancel_left]
@@ -411,7 +413,7 @@ private theorem delta_parity_le {X Y k l : ℕ} (hkl : Nat.Coprime k l) :
     deltaPrimeCount X Y k l
       ≤ deltaPrimeCount X Y (2 * k / Nat.gcd 2 k)
         (if Odd l then l else l + k) + 1 := by
-  rw [primeCountingMod_diff, primeCountingMod_diff]
+  simp only [deltaPrimeCount, Nat.primeCountingMod_diff]
   set S := Finset.filter (fun p => p.Prime ∧ p % k = l % k)
     (Finset.Ioc (X - Y) X) with hS
   set T := Finset.filter
@@ -439,12 +441,13 @@ private theorem delta_parity_le {X Y k l : ℕ} (hkl : Nat.Coprime k l) :
 private theorem delta_le_A_add_pi (X Y h l_1 z : ℕ) :
     deltaPrimeCount X Y h l_1
       ≤ Acount h l_1 X Y z h + Nat.primeCountingMod z h l_1 := by
-  rw [primeCountingMod_diff]
+  simp only [deltaPrimeCount, Nat.primeCountingMod_diff]
   set S := Finset.filter (fun p => p.Prime ∧ p % h = l_1 % h)
     (Finset.Ioc (X - Y) X) with hS
   have hcard : S.card = (Finset.filter (fun p => z < p) S).card
       + (Finset.filter (fun p => p ≤ z) S).card := by
-    simpa only [not_lt] using (Finset.card_filter_add_card_filter_not (s := S) (fun p => z < p)).symm
+    simpa only [not_lt] using
+      (Finset.card_filter_add_card_filter_not (s := S) (fun p => z < p)).symm
   have hA : Finset.filter (fun p => z < p) S
       ⊆ Finset.filter (fun n => n % h = l_1 % h ∧ Nat.Coprime n (PK h z))
         (Finset.Ioc (X - Y) X) := by
@@ -762,7 +765,8 @@ private theorem intervalSieve_levelSet_card {x y k l z : ℕ} (hk : Even k) (hz 
       Nat.prime_two.not_dvd_one (hdk ▸
         Nat.dvd_gcd (even_iff_two_dvd.mp hdEven) (even_iff_two_dvd.mp hk))
     apply Finset.mem_erase.mpr
-    exact ⟨fun heq => (Nat.squarefree_iff_prime_squarefree.mp (heq ▸ hsq)) 3 Nat.prime_three (by decide),
+    exact ⟨fun heq =>
+      (Nat.squarefree_iff_prime_squarefree.mp (heq ▸ hsq)) 3 Nat.prime_three (by decide),
       Finset.mem_filter.mpr ⟨hdI, Nat.odd_iff.mp hodd⟩⟩
   refine (Finset.card_le_card hsub).trans_eq ?_
   rw [Finset.card_erase_of_mem h9, card_filter_odd_Icc]

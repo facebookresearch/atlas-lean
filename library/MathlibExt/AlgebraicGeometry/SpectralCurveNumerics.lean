@@ -180,7 +180,7 @@ injective resolution of $q_* \mathcal{O}_S$. Then $2(g_S - 1) = 2n(g_C - 1) + n(
 theorem spectralGenus [IsAlgClosed k] [CharZero k] [IsProper C.hom]
     [SmoothOfRelativeDimension 1 C.hom] [GeometricallyIrreducible C.hom]
     [HasConstantGlobalSections C.hom] (P : SplitSpectralCover C L n)
-    [HasConstantGlobalSections P.S.hom] (_hn : 0 < n)
+    [HasConstantGlobalSections P.S.hom]
     (I : SpectralCohomologyInputs P) :
     2 * ((genus P.S.hom : ℤ) - 1) =
       2 * (n : ℤ) * ((genus C.hom : ℤ) - 1) +

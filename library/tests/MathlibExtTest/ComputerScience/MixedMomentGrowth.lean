@@ -101,8 +101,6 @@ example :
     let t := Real.exp 1 * (1 * pδ + 1 * Real.sqrt pδ)
     (Measure.dirac ()).real {_ω : Unit | t < |(1:ℝ)|} ≤ Real.exp (-3) ∧
       1 - Real.exp (-3) ≤ (Measure.dirac ()).real {_ω : Unit | |(1:ℝ)| ≤ t} := by
-  have hY : AEStronglyMeasurable (fun _ : Unit => (1:ℝ)) (Measure.dirac ()) :=
-    aestronglyMeasurable_const
   have ha : (0:ℝ) ≤ 1 := by norm_num
   have hb : (0:ℝ) ≤ 1 := by norm_num
   have hp₀ : (1:ℝ) ≤ 2 := by norm_num
@@ -124,13 +122,11 @@ example :
         _ ≤ 1 * p + 1 * Real.sqrt p := le_add_of_nonneg_right (by positivity)
     exact ENNReal.ofReal_le_ofReal hle
   have hδ_pos : (0:ℝ) < Real.exp (-3) := Real.exp_pos _
-  have hδ_lt_one : Real.exp (-3) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
-  exact mixedMomentGrowth_tail_le (Measure.dirac ()) (fun _ => 1) hY 1 1 2 ha hb hp₀ hmoment
-    (Real.exp (-3)) hδ_pos hδ_lt_one
+  exact mixedMomentGrowth_tail_le (Measure.dirac ()) (fun _ => 1) 1 1 2 ha hb hp₀ hmoment
+    (Real.exp (-3)) hδ_pos
 
 /-- Left conjunct with `p₀` dominating: `a = 2`, `b = 3`, `p₀ = 5`, `δ = exp (-1)`. -/
 example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (Y : Ω → ℝ)
-    (hY : AEStronglyMeasurable Y μ)
     (hmoment : ∀ p : ℝ, 5 ≤ p →
       eLpNorm Y (ENNReal.ofReal p) μ ≤ ENNReal.ofReal (2 * p + 3 * Real.sqrt p)) :
     let pδ := max (5:ℝ) (Real.log (Real.exp 1 / Real.exp (-1)))
@@ -141,13 +137,10 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
   have hb : (0:ℝ) ≤ 3 := by norm_num
   have hp₀ : (1:ℝ) ≤ 5 := by norm_num
   have hδ_pos : (0:ℝ) < Real.exp (-1) := Real.exp_pos _
-  have hδ_lt_one : Real.exp (-1) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
-  exact (mixedMomentGrowth_tail_le μ Y hY 2 3 5 ha hb hp₀ hmoment (Real.exp (-1)) hδ_pos
-    hδ_lt_one).left
+  exact (mixedMomentGrowth_tail_le μ Y 2 3 5 ha hb hp₀ hmoment (Real.exp (-1)) hδ_pos).left
 
 /-- Right conjunct with `p₀` dominating, same numbers. -/
 example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (Y : Ω → ℝ)
-    (hY : AEStronglyMeasurable Y μ)
     (hmoment : ∀ p : ℝ, 5 ≤ p →
       eLpNorm Y (ENNReal.ofReal p) μ ≤ ENNReal.ofReal (2 * p + 3 * Real.sqrt p)) :
     let pδ := max (5:ℝ) (Real.log (Real.exp 1 / Real.exp (-1)))
@@ -158,13 +151,10 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
   have hb : (0:ℝ) ≤ 3 := by norm_num
   have hp₀ : (1:ℝ) ≤ 5 := by norm_num
   have hδ_pos : (0:ℝ) < Real.exp (-1) := Real.exp_pos _
-  have hδ_lt_one : Real.exp (-1) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
-  exact (mixedMomentGrowth_tail_le μ Y hY 2 3 5 ha hb hp₀ hmoment (Real.exp (-1)) hδ_pos
-    hδ_lt_one).right
+  exact (mixedMomentGrowth_tail_le μ Y 2 3 5 ha hb hp₀ hmoment (Real.exp (-1)) hδ_pos).right
 
 /-- Left conjunct with `log` dominating: `a = 1`, `b = 2`, `p₀ = 2`, `δ = exp (-3)`. -/
 example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (Y : Ω → ℝ)
-    (hY : AEStronglyMeasurable Y μ)
     (hmoment : ∀ p : ℝ, 2 ≤ p →
       eLpNorm Y (ENNReal.ofReal p) μ ≤ ENNReal.ofReal (1 * p + 2 * Real.sqrt p)) :
     let pδ := max (2:ℝ) (Real.log (Real.exp 1 / Real.exp (-3)))
@@ -175,13 +165,10 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
   have hb : (0:ℝ) ≤ 2 := by norm_num
   have hp₀ : (1:ℝ) ≤ 2 := by norm_num
   have hδ_pos : (0:ℝ) < Real.exp (-3) := Real.exp_pos _
-  have hδ_lt_one : Real.exp (-3) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
-  exact (mixedMomentGrowth_tail_le μ Y hY 1 2 2 ha hb hp₀ hmoment (Real.exp (-3)) hδ_pos
-    hδ_lt_one).left
+  exact (mixedMomentGrowth_tail_le μ Y 1 2 2 ha hb hp₀ hmoment (Real.exp (-3)) hδ_pos).left
 
 /-- Right conjunct with `log` dominating, same numbers. -/
 example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (Y : Ω → ℝ)
-    (hY : AEStronglyMeasurable Y μ)
     (hmoment : ∀ p : ℝ, 2 ≤ p →
       eLpNorm Y (ENNReal.ofReal p) μ ≤ ENNReal.ofReal (1 * p + 2 * Real.sqrt p)) :
     let pδ := max (2:ℝ) (Real.log (Real.exp 1 / Real.exp (-3)))
@@ -192,9 +179,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
   have hb : (0:ℝ) ≤ 2 := by norm_num
   have hp₀ : (1:ℝ) ≤ 2 := by norm_num
   have hδ_pos : (0:ℝ) < Real.exp (-3) := Real.exp_pos _
-  have hδ_lt_one : Real.exp (-3) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
-  exact (mixedMomentGrowth_tail_le μ Y hY 1 2 2 ha hb hp₀ hmoment (Real.exp (-3)) hδ_pos
-    hδ_lt_one).right
+  exact (mixedMomentGrowth_tail_le μ Y 1 2 2 ha hb hp₀ hmoment (Real.exp (-3)) hδ_pos).right
 
 /-- Degenerate `M = 0` branch: constant `0` with `a = b = 0` still applies. -/
 example :
@@ -202,8 +187,6 @@ example :
     let t := Real.exp 1 * (0 * pδ + 0 * Real.sqrt pδ)
     (Measure.dirac ()).real {_ω : Unit | t < |(0:ℝ)|} ≤ Real.exp (-1) ∧
       1 - Real.exp (-1) ≤ (Measure.dirac ()).real {_ω : Unit | |(0:ℝ)| ≤ t} := by
-  have hY : AEStronglyMeasurable (fun _ : Unit => (0:ℝ)) (Measure.dirac ()) :=
-    aestronglyMeasurable_const
   have ha : (0:ℝ) ≤ 0 := le_rfl
   have hb : (0:ℝ) ≤ 0 := le_rfl
   have hp₀ : (1:ℝ) ≤ 5 := by norm_num
@@ -213,9 +196,8 @@ example :
     intro p _
     simp
   have hδ_pos : (0:ℝ) < Real.exp (-1) := Real.exp_pos _
-  have hδ_lt_one : Real.exp (-1) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
-  exact mixedMomentGrowth_tail_le (Measure.dirac ()) (fun _ => 0) hY 0 0 5 ha hb hp₀ hmoment
-    (Real.exp (-1)) hδ_pos hδ_lt_one
+  exact mixedMomentGrowth_tail_le (Measure.dirac ()) (fun _ => 0) 0 0 5 ha hb hp₀ hmoment
+    (Real.exp (-1)) hδ_pos
 
 end MathlibExtTest.ComputerScience.MixedMomentGrowth
 

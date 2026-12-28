@@ -103,8 +103,9 @@ theorem solow_strictMonoOn {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b)
   have h2 : b * x ≤ b * y := mul_le_mul_of_nonneg_left (le_of_lt hxy) hb₀
   exact add_lt_add_of_lt_of_le h1 h2
 
-/-- For `a > 0` and `b < 1`, a positive fixed point satisfies `k ^ (alpha - 1) = (1 - b) / a`. -/
-theorem solow_rpow_sub_one_eq {a b α : ℝ} (ha : 0 < a) (_hb₁ : b < 1)
+/-- For `a > 0` and any real `b`, a positive fixed point satisfies
+`k ^ (alpha - 1) = (1 - b) / a` (dropping `b < 1` is derived here). -/
+theorem solow_rpow_sub_one_eq {a b α : ℝ} (ha : 0 < a)
     {k : ℝ} (hk : 0 < k) (hfix : solowMap a b α k = k) :
     k ^ (α - 1) = (1 - b) / a := by
   have h1 : a * k ^ α = (1 - b) * k := by
@@ -187,7 +188,7 @@ theorem solow_fixedPoint {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ : 
 private theorem solow_steadyState_rpow_sub_one_eq {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b)
     (hb₁ : b < 1) (hα₀ : 0 < α) (hα₁ : α < 1) :
     solowSteadyState a b α ^ (α - 1) = (1 - b) / a :=
-  solow_rpow_sub_one_eq ha hb₁ (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).1
+  solow_rpow_sub_one_eq ha (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).1
     (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).2
 
 /-- For `a > 0`, `0 ≤ b < 1`, `0 < α < 1` and `k > 0`, `a * k ^ (alpha - 1) < 1 - b` exactly
@@ -278,7 +279,7 @@ theorem solow_unique {a b α : ℝ} (ha : 0 < a) (hb₀ : 0 ≤ b) (hb₁ : b < 
   have hstar_pos : 0 < solowSteadyState a b α :=
     (solow_fixedPoint ha hb₀ hb₁ hα₀ hα₁).1
   have hk_eq : k ^ (α - 1) = (1 - b) / a :=
-    solow_rpow_sub_one_eq ha hb₁ hk hfix
+    solow_rpow_sub_one_eq ha hk hfix
   have hstar_eq : (solowSteadyState a b α) ^ (α - 1) = (1 - b) / a :=
     solow_steadyState_rpow_sub_one_eq ha hb₀ hb₁ hα₀ hα₁
   have heq : k ^ (α - 1) = (solowSteadyState a b α) ^ (α - 1) := by

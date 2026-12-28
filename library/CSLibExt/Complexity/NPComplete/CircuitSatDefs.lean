@@ -22,10 +22,6 @@ public import MathlibExt.Computability.Complexity
 /-!
 # CIRCUIT SAT: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.CircuitSatWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
-
 A circuit is a list of gates. Gate `0` is AND, `1` is OR, `2` is NOT (second input ignored and
 unconstrained), `3` is the variable with the given index, `4` is constant true, `5` is constant
 false (both inputs ignored and unconstrained). A gate's used inputs refer either to a variable

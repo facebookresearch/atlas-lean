@@ -66,15 +66,8 @@ def containsEvent (S : Finset α) : Set (α → Bool) :=
 
 lemma containsEvent_eq_pi (S : Finset α) [DecidablePred (· ∈ S)] :
     containsEvent S = Set.univ.pi (fun a => if a ∈ S then ({true} : Set Bool) else Set.univ) := by
-  ext ω
-  simp only [containsEvent, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies]
-  constructor
-  · intro h a
-    by_cases ha : a ∈ S
-    · simp [ha, h a ha]
-    · simp [ha]
-  · intro h a ha
-    simpa [ha] using h a
+  let : DecidablePred (· ∈ (S : Set α)) := ‹DecidablePred (· ∈ S)›
+  exact (Set.univ_pi_ite (S : Set α) (fun _ : α => ({true} : Set Bool))).symm
 
 lemma measurableSet_containsEvent [Countable α] (S : Finset α) :
     MeasurableSet (containsEvent S) := by
@@ -97,24 +90,11 @@ independently with probability `p a`, then `P(S ⊆ R) = ∏_{a ∈ S} p a` (Y. 
 Probabilistic Method in Combinatorics*, MIT 18.218 notes, 2019, Setup 7.10). -/
 theorem randomSubsetLaw_real_containsEvent [Fintype α] (p : α → I) (S : Finset α) :
     (randomSubsetLaw p).real (containsEvent S) = ∏ a ∈ S, (p a : ℝ) := by
-  classical
-  rw [containsEvent_eq_pi, measureReal_def, randomSubsetLaw, Measure.pi_pi,
-    ENNReal.toReal_prod, ← Finset.prod_filter_mul_prod_filter_not Finset.univ (· ∈ S)]
-  have h1 : ∏ a ∈ Finset.univ.filter (fun a => a ∉ S),
-      ((bernoulliMeasure true false (p a))
-        (if a ∈ S then ({true} : Set Bool) else Set.univ)).toReal = 1 := by
-    refine Finset.prod_eq_one (fun a ha => ?_)
-    simp only [Finset.mem_filter] at ha
-    simp [ha.2]
-  have h2 : ∏ a ∈ Finset.univ.filter (fun a => a ∈ S),
-      ((bernoulliMeasure true false (p a))
-        (if a ∈ S then ({true} : Set Bool) else Set.univ)).toReal = ∏ a ∈ S, (p a : ℝ) := by
-    rw [Finset.filter_mem_eq_inter, Finset.univ_inter]
-    refine Finset.prod_congr rfl (fun a ha => ?_)
-    simp only [ha, ite_true]
-    exact bernoulliMeasure_real_apply_of_mem_of_notMem (p a) (measurableSet_singleton true)
-      rfl (by simp)
-  rw [h1, h2, mul_one]
+  change (randomSubsetLaw p).real ((S : Set α).pi fun _ : α => ({true} : Set Bool)) = _
+  rw [measureReal_def, randomSubsetLaw, Measure.pi_pi_finset, ENNReal.toReal_prod]
+  refine Finset.prod_congr rfl (fun a _ => ?_)
+  exact bernoulliMeasure_real_apply_of_mem_of_notMem (p a) (measurableSet_singleton true)
+    rfl (by simp)
 
 /-- **The event that a random subset avoids a given set.** For a finite set `S ⊆ α`, the set of
 indicators `ω : α → Bool` with `ω a = false` for every `a ∈ S`, that is, the event
@@ -125,15 +105,8 @@ def avoidEvent (S : Finset α) : Set (α → Bool) :=
 
 lemma avoidEvent_eq_pi (S : Finset α) [DecidablePred (· ∈ S)] :
     avoidEvent S = Set.univ.pi (fun a => if a ∈ S then ({false} : Set Bool) else Set.univ) := by
-  ext ω
-  simp only [avoidEvent, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies]
-  constructor
-  · intro h a
-    by_cases ha : a ∈ S
-    · simp [ha, h a ha]
-    · simp [ha]
-  · intro h a ha
-    simpa [ha] using h a
+  let : DecidablePred (· ∈ (S : Set α)) := ‹DecidablePred (· ∈ S)›
+  exact (Set.univ_pi_ite (S : Set α) (fun _ : α => ({false} : Set Bool))).symm
 
 /-- **Probability that a random subset avoids a given set.** If `R` contains each element `a`
 independently with probability `p a`, then `P(S ∩ R = ∅) = ∏_{a ∈ S} (1 - p a)` (Y. Zhao, *The
@@ -141,25 +114,11 @@ Probabilistic Method in Combinatorics*, MIT 18.218 notes, 2019, proof of Theorem
 `p = 1/2`). -/
 theorem randomSubsetLaw_real_avoidEvent [Fintype α] (p : α → I) (S : Finset α) :
     (randomSubsetLaw p).real (avoidEvent S) = ∏ a ∈ S, (1 - (p a : ℝ)) := by
-  classical
-  rw [avoidEvent_eq_pi, measureReal_def, randomSubsetLaw, Measure.pi_pi,
-    ENNReal.toReal_prod, ← Finset.prod_filter_mul_prod_filter_not Finset.univ (· ∈ S)]
-  have h1 : ∏ a ∈ Finset.univ.filter (fun a => a ∉ S),
-      ((bernoulliMeasure true false (p a))
-        (if a ∈ S then ({false} : Set Bool) else Set.univ)).toReal = 1 := by
-    refine Finset.prod_eq_one (fun a ha => ?_)
-    simp only [Finset.mem_filter] at ha
-    simp [ha.2]
-  have h2 : ∏ a ∈ Finset.univ.filter (fun a => a ∈ S),
-      ((bernoulliMeasure true false (p a))
-        (if a ∈ S then ({false} : Set Bool) else Set.univ)).toReal =
-        ∏ a ∈ S, (1 - (p a : ℝ)) := by
-    rw [Finset.filter_mem_eq_inter, Finset.univ_inter]
-    refine Finset.prod_congr rfl (fun a ha => ?_)
-    simp only [ha, ite_true]
-    exact bernoulliMeasure_real_apply_of_notMem_of_mem (p a) (measurableSet_singleton false)
-      (by simp) rfl
-  rw [h1, h2, mul_one]
+  change (randomSubsetLaw p).real ((S : Set α).pi fun _ : α => ({false} : Set Bool)) = _
+  rw [measureReal_def, randomSubsetLaw, Measure.pi_pi_finset, ENNReal.toReal_prod]
+  refine Finset.prod_congr rfl (fun a _ => ?_)
+  exact bernoulliMeasure_real_apply_of_notMem_of_mem (p a) (measurableSet_singleton false)
+    (by simp) rfl
 
 /-- The mass of a single outcome string is the product of the coordinate masses. -/
 theorem randomSubsetLaw_real_singleton [Fintype α] (p : α → I) (b : α → Bool) :

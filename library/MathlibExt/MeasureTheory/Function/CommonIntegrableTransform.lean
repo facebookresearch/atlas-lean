@@ -71,7 +71,7 @@ nonnegative half-line to itself, with $g(0)=0$ and $g(t)\to\infty$ as $t\to\inft
 every $g\circ f_i$ is integrable. No bound on the integrals uniform in $i$ is asserted.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §6.2,
-Exercise 6.9, p. 56, hint pp. 425–426. -/
+Exercise 6.9, p. 56, hint pp. 425–426 (not read; unverified). -/
 theorem exists_common_integrable_increasing_transform {X : Type*} [MeasurableSpace X]
     {μ : Measure X} [IsFiniteMeasure μ] {f : ℕ → X → ℝ≥0} (hf : ∀ i, AEMeasurable (f i) μ) :
     ∃ g : ℝ≥0 → ℝ≥0, Continuous g ∧ StrictMono g ∧ g 0 = 0 ∧ Tendsto g atTop atTop ∧
@@ -154,7 +154,7 @@ half-line with $g(t)\to\infty$ as $t\to\infty$, such that $g\circ f$ is integrab
 of $g$ may depend on $f$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §6.2,
-Exercise 6.9, p. 56, hint pp. 425–426. -/
+Exercise 6.9, p. 56, hint pp. 425–426 (not read; unverified). -/
 theorem isFiniteMeasure_iff_integrable_increasing_transform {X : Type*} [MeasurableSpace X]
     (μ : Measure X) : IsFiniteMeasure μ ↔ ∀ f : X → ℝ≥0, Measurable f →
       ∃ g : ℝ≥0 → ℝ≥0, Continuous g ∧ StrictMono g ∧ Tendsto g atTop atTop ∧

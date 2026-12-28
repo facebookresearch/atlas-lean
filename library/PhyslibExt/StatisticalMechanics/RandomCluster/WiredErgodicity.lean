@@ -121,7 +121,7 @@ lemma cbk_innerRestrict_preimage {N m : ℕ} (h : N ≤ m) (t : Finset (Sym2 (bo
     ocd_innerRestrict (boxVertInclLE d h) ⁻¹' (cdc_boxMultiOpenEvent N t)
       = cdc_boxMultiOpenEvent m (t.image (innerEdgeLE d h)) := by
   rw [show cdc_boxMultiOpenEvent N t = med_genericMultiOpenEvent t from rfl,
-    ocd_innerRestrict_preimage_multiOpenEvent (dfi_boxVertInclLE_injective d h) t,
+    ocd_innerRestrict_preimage_multiOpenEvent (ιV := boxVertInclLE d h) t,
     cbk_ocd_innerEdge_eq h]
   rfl
 

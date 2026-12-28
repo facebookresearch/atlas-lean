@@ -22,9 +22,8 @@ public import CSLibExt.Logics.LTL.OmegaWord
 /-!
 # LTL(F) SATISFIABILITY: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.LTLEventuallySatisfiabilityWanted` uses, moved here from that
-module so that its proof can import them from `CSLibExt`.
+The membership proof is in `LTLEventuallySatisfiabilityLtlEventuallySatisfiabilityMemNP`;
+`LTLEventuallySatisfiabilityHardness` proves the reduction from SAT.
 
 INSTANCE: a formula `f` of the propositional linear temporal logic `L(F)`, built from atomic
 propositions with `¬`, `∧` and the temporal operator `F` ("eventually"), the only temporal

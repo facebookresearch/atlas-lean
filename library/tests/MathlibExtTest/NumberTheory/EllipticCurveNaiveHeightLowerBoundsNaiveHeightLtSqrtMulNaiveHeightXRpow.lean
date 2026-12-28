@@ -32,13 +32,12 @@ example : Height.mulHeight ![(1 : ℚ), 1, 1] < Real.sqrt 2 := by
     norm_num
   simpa only [hx, Real.one_rpow, mul_one, Int.cast_one, abs_one,
     show (1 : ℝ) + 1 = 2 by norm_num] using
-    naiveHeight_lt_sqrt_mul_naiveHeight_x_rpow 1 1 (by decide) (by decide)
-    (by decide) 1 1 (by norm_num)
+    naiveHeight_lt_sqrt_mul_naiveHeight_x_rpow 1 1 (by decide) (by decide) 1 1 (by norm_num)
 
 example : Height.mulHeight ![(1 / 4 : ℚ), 7 / 8, 1] <
     Real.sqrt 8 * (4 : ℝ) ^ ((3 : ℝ) / 2) := by
   have h := naiveHeight_lt_sqrt_mul_naiveHeight_x_rpow 7 1 (by decide) (by decide)
-    (by decide) (1 / 4) (7 / 8) (by norm_num)
+    (1 / 4) (7 / 8) (by norm_num)
   convert h using 1
   norm_num [← Height.mulHeight₁_eq_mulHeight, Rat.mulHeight₁_eq_max]
 

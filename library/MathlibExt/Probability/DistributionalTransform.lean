@@ -36,7 +36,6 @@ underlying probability space with `[0, 1]` (`unitInterval`, with Lebesgue measur
 * `map_distribTransform_prod`: the same statement for the law itself: for a probability measure
   `m` on `ℝ`, `(x, θ) ↦ distribTransform m x θ` maps `m.prod volume` on `ℝ × [0, 1]` to
   `volume.restrict (Icc 0 1)`.
-* `distribTransform_nonneg`: `0 ≤ distribTransform m x θ` for `0 ≤ θ`.
 * `distribTransform_le_cdf`: `distribTransform m x θ ≤ cdf m x` for a probability measure `m`
   and `θ ≤ 1`.
 
@@ -61,10 +60,6 @@ $X$ with law $m$ is $F_m(X, \Theta)$ for a random variable $\Theta$ uniform on $
 independent of $X$ (Rüschendorf 2009, Eq. (2)–(3)). -/
 noncomputable def distribTransform (m : Measure ℝ) (x θ : ℝ) : ℝ :=
   m.real (Iio x) + θ * m.real {x}
-
-theorem distribTransform_nonneg (m : Measure ℝ) (x : ℝ) {θ : ℝ} (hθ : 0 ≤ θ) :
-    0 ≤ distribTransform m x θ :=
-  add_nonneg measureReal_nonneg (mul_nonneg hθ measureReal_nonneg)
 
 -- The mass of `(-∞, x]` splits as the mass below `x` plus the atom at `x`.
 private theorem measureReal_Iic_eq (m : Measure ℝ) [IsFiniteMeasure m] (x : ℝ) :
@@ -187,7 +182,8 @@ theorem map_distribTransform_prod (m : Measure ℝ) [IsProbabilityMeasure m] :
   rcases le_or_gt u 0 with hu0 | hu0
   · have h1 : {q : ℝ × I | distribTransform m q.1 q.2 < u} = ∅ :=
       eq_empty_of_forall_notMem fun q hq =>
-        (not_lt.2 (hu0.trans (distribTransform_nonneg m q.1 q.2.2.1))) hq
+        (not_lt.2 (hu0.trans
+          (add_nonneg measureReal_nonneg (mul_nonneg q.2.2.1 measureReal_nonneg)))) hq
     have h2 : Iio u ∩ Icc (0 : ℝ) 1 = ∅ :=
       eq_empty_of_forall_notMem fun x hx => (not_lt.2 (hu0.trans hx.2.1)) hx.1
     rw [h1, h2, measure_empty, measure_empty]

@@ -567,8 +567,7 @@ theorem transSet_unitCell (v : Site 2) : transSet v unitCell = {v} := by
 theorem singleton_boundaryDart_tail (v : Site 2) (e : Dart)
     (he : IsBoundaryDart ({v} : Set (Site 2)) e) : e.tail = v := he.1
 
-theorem singleton_boundaryDart_dir (v : Site 2) (e : Dart)
-    (_he : IsBoundaryDart ({v} : Set (Site 2)) e) :
+theorem singleton_boundaryDart_dir (e : Dart) :
     e.dir = ![1, 0] ∨ e.dir = ![-1, 0] ∨ e.dir = ![0, 1] ∨ e.dir = ![0, -1] := by
   have hd : e.dir = e.head - e.tail := rfl
   rcases adj_neighbor_cases e.head e.tail e.adj.symm with h | h | h | h <;>
@@ -583,7 +582,7 @@ theorem singleton_boundaryDart_eq_transDart (v : Site 2) (e : Dart)
     (e = transDart v ucDart3 ∧ e.dir = ![0, 1]) ∨
     (e = transDart v ucDart1 ∧ e.dir = ![0, -1]) := by
   have htail : e.tail = v := he.1
-  rcases singleton_boundaryDart_dir v e he with h | h | h | h
+  rcases singleton_boundaryDart_dir e with h | h | h | h
   · left; refine ⟨?_, h⟩
     apply dart_eq_of_tail_dir
     · rw [htail, transDart_tail, ucDart0_tail]; funext i; fin_cases i <;> simp

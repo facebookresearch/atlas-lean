@@ -46,10 +46,6 @@ universe u
 abbrev IsBirationalMorphism {X Y : Scheme.{u}} (f : Y ⟶ X) : Prop :=
   Scheme.BirationalOver f (𝟙 X)
 
-theorem isBirationalMorphism_id (X : Scheme.{u}) :
-    IsBirationalMorphism (𝟙 X) :=
-  Scheme.BirationalOver.refl (𝟙 X)
-
 /-- Restriction of the actual morphism and its field structure to a target open. -/
 def restrictOver {k : Type u} [Field k]
     {Y X : Over (Spec (.of k))} (f : Y ⟶ X) (U : X.left.Opens) :

@@ -20,19 +20,13 @@ Mathematics 38 (1980), 364-372, doi:10.1137/0138030, Corollary 2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.AchromaticNumberCoBipartiteDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import WantedExt.Complexity.NPComplete.AchromaticNumberWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.AchromaticNumberCoBipartite
-
-open MetaMathlibExt.Complexity.NPComplete.AchromaticNumber (AchromaticNumberInstance)
 
 /-!
 # ACHROMATIC NUMBER of complements of bipartite graphs is NP-complete
@@ -62,30 +56,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The definitions are in `CSLibExt.Complexity.NPComplete.AchromaticNumberCoBipartiteDefs`. This
+module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.AchromaticNumberCoBipartiteMemNP`.
 -/
-
-/-- Well-formedness of an instance: a well-formed ACHROMATIC NUMBER instance whose graph is the
-complement of a bipartite graph, with `0 < K ≤ |V|`. -/
-def WellFormed (i : AchromaticNumberInstance) : Prop :=
-  AchromaticNumber.WellFormed i ∧ (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1)ᶜ.IsBipartite ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- ACHROMATIC NUMBER of complements of bipartite graphs as a decision problem over
-bitstrings. -/
-noncomputable def achromaticNumberCoBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := AchromaticNumberInstance) x with
-  | some i => decide (WellFormed i ∧ AchromaticNumber.AchromaticNumberFeasible i)
-  | none => false
-
-/-- **ACHROMATIC NUMBER belongs to NP for complements of bipartite graphs.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted achromaticNumberCoBipartite_mem_NP :
-    achromaticNumberCoBipartiteDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to ACHROMATIC NUMBER for complements of bipartite graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.

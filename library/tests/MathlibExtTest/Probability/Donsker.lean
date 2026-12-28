@@ -181,6 +181,6 @@ example {Ω : Type*} [m0 : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityM
         Filter.atTop (fun ω => I.restrict (fun t => Zc ω t)) (fun _ => μ) P' := by
   obtain ⟨Zc, hm, hae, hZ⟩ := exists_measurable_brownianPath_gaussian B hB
   exact ⟨Zc, hae, tendstoInDistribution_fdd_martingaleDifference_floor hξ hmds hL2 hLind hRQV
-    Zc hm hZ⟩
+    Zc hm.aemeasurable hZ⟩
 
 end MathlibExtTest.Probability.Donsker

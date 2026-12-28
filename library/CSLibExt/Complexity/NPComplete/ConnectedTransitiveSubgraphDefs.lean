@@ -18,9 +18,8 @@ public import CSLibExt.Complexity.NPComplete.TransitiveSubgraphDefs
 /-!
 # CONNECTED TRANSITIVE SUBGRAPH: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.ConnectedTransitiveSubgraphWanted` use, moved here so that their
-proofs can import them.
+`ConnectedTransitiveSubgraphMemNP` and `ConnectedTransitiveSubgraphHardness` use the same
+feasibility predicate and bitstring decision problem defined below.
 
 INSTANCE: a directed graph `G = (V, A)` (no loops, no multiple arcs) and a positive integer
 `K ≤ |A|`. QUESTION: is there a subset `A' ⊆ A` with `|A'| ≥ K` such that `G' = (V, A')` is

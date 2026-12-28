@@ -26,6 +26,7 @@ The starting index may depend on the requested accuracy, but it must work for th
 - [Existence of the limit superior and limit inferior](limsup-liminf-existence.md)
 - [Subsequences attaining the limit superior and limit inferior](limsup-liminf-subsequences.md)
 - [Convergence criterion using the limit superior and limit inferior](limsup-liminf-convergence.md)
+- [Convergence of a Cauchy family from a convergent reindexing](cauchy-reindexing.md)
 - [Cauchy criterion for convergence on the real line](cauchy-convergence.md)
 
 ## Sources

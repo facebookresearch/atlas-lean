@@ -254,7 +254,7 @@ private lemma eqOn_of_box {T₀ E₀ F₀ : ℝ} {x y : ℝ → Fin 3 → ℝ}
   intro t ht
   have h := (MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap (v := fun _ => field p)
     (f := x) (g := y) (g' := fun s => field p (y s)) (K := K) (ε := 0) (δ := 0) (margin := ρ)
-    (T := t) ht le_rfl hρpos (by rw [gronwallBound_ε0_δ0]; exact hρpos)
+    (T := t) le_rfl hρpos (by rw [gronwallBound_ε0_δ0]; exact hρpos)
     (fun s hs => hK.mono (hball _ (hxbox s hs.1)))
     (fun s hs => (hx s hs.1).continuousAt.continuousWithinAt)
     (fun s hs => (hx s hs.1).hasDerivWithinAt)

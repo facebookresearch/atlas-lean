@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/malaria-transmission-with-asymptomatic-carriers/immunity-bounds.md"}], "id": "af_1d9bd2362a8c0df867278820", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SeyarMalaria.immunity_bounds"}}]}

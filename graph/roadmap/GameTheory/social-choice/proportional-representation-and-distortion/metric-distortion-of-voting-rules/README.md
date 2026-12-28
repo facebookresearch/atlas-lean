@@ -13,7 +13,7 @@
 - [A perfect matching in the domination graph certifies distortion three](domination-matching-certifies-distortion-three.md)
 - [Ranking-matching lemma: some candidate has a perfectly matchable domination graph](ranking-matching-lemma.md)
 - [Randomized voting rules cannot beat metric distortion 2.112](randomized-distortion-lower-bound-2112.md)
-- [A deterministic rule with metric distortion 2 + sqrt(5)](deterministic-distortion-two-plus-sqrt-five.md)
+- [Selecting from the golden-ratio weighted uncovered set gives distortion $2 + \sqrt 5$](../../../not-yet-classified/part-02/weighted-uncovered-set/weighted-uncovered-set-nonempty-and-dist.md)
 - [A randomized voting rule with metric distortion below 2.753](randomized-distortion-upper-bound-2753.md)
 - [Plurality Veto attains metric distortion three](plurality-veto-distortion-three.md)
 - [Plurality matching achieves the optimal deterministic metric distortion three](plurality-matching-distortion-three.md)

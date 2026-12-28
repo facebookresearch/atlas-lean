@@ -44,7 +44,7 @@ example : (303 : ℝ) - 300 = 6 / 2 :=
 /-- Numeric heating: final energy `11 = 5 + 6`, final temperature `303 = 300 + 6 / 2`. -/
 example : (11 : ℝ) = 5 + 6 ∧ (303 : ℝ) = 300 + 6 / 2 :=
   EarthScience.isochoric_heating (C := 2) (Q := 6) (U0 := 5) (U1 := 11)
-    (T0 := 300) (T1 := 303) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (T0 := 300) (T1 := 303) (by norm_num) (by norm_num) (by norm_num)
 
 /-- Zero-input boundary: no energy change, no temperature change. -/
 example : (300 : ℝ) = 300 :=

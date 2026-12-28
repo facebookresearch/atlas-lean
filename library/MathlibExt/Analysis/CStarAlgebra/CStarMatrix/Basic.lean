@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Author: @toskua, Avocado
+Author: @toskua
 Norm-bound source: Mathlib/Analysis/CStarAlgebra/CStarMatrix.lean.
 Copyright (c) 2025 Frédéric Dupuis. All rights reserved.
 The adapted norm-bound proof is licensed under Apache 2.0 (Mathlib LICENSE).

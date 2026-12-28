@@ -4,14 +4,25 @@ For a reaction network $\mathcal N$ in a continuous-flow stirred-tank reactor, w
 
 ## Depends on
 
-- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Real Exponent Network](../../../Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/real-exponent-network.md)
+- [Complexes](../../../Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/complexes.md)
+- [Reacts](../../../Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/reacts.md)
+- [Mass Action Field](../../../Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/mass-action-field.md)
+- [Jacobian matrix](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
+
+## Proof depends on
+
+- [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [P-matrix](../../../LinearAlgebra/special-matrices/pmatrix/is-pmatrix.md)
+- [Gale–Nikaido univalence theorem on a product of intervals](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/global-univalence/eq-of-eq-of-mem-pi.md)
 
 ## Expansion
 
-1. The model: CFSTR networks with outflow of every species, mass-action rates, and the species-formation function.
-2. Theorem 3.1: the equivalence of injectivity with nonvanishing of the Jacobian determinant, via a monomial change of variables that makes the determinant polynomial in $k$.
-3. Theorem 3.3: the coefficient-sign criterion for $\det(-\partial p_{\mathcal N}/\partial c)$, the determinant of the negated Jacobian of $p_{\mathcal N}$.
-4. The consequence for multiple equilibria, and the extension to networks without full outflow (restricted to compatibility classes) as a separate statement.
+- The CFSTR model with mass-action rates and an outflow reaction $S_i \to 0$ for every species $S_i$.
+- The equivalence of injectivity of $\mathcal N$ with nonvanishing of $\det(\partial p_{\mathcal N}/\partial c)$ for all positive $c$ and $k$ (Theorem 3.1).
+- The equivalence of injectivity of $\mathcal N$ with nonnegativity of every coefficient of $\det(-\partial p_{\mathcal N}/\partial c)$ as a polynomial in $k$ for each positive $c$ (Theorem 3.3).
+- The exclusion of two distinct positive equilibria for fixed positive $k$ in an injective network.
+- The separate result for networks without full outflow: at most one positive equilibrium per stoichiometric compatibility class for fixed positive $k$ under injectivity on each class.
 
 ## Sources
 

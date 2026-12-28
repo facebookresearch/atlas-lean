@@ -30,18 +30,19 @@ which has integral coefficients; so $f|T_p \in L$.
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Units from the lower-right entry of Γ₀(M)](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/gamma0-units.md): the homomorphism given by the lower-right entry modulo $N$.
+- [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md): the kernel of that homomorphism inside $\Gamma_0(N)$.
+- [Gamma0 Units surjective](../../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/two-cusp-reduction-span/gamma0-units-surjective.md): existence of representatives for every unit modulo $N$.
+- [Gamma Lift](../../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/two-cusp-reduction-span/gamma-lift.md): a choice of representative $\gamma_d$ for each unit $d$.
+- [Quotient by the kernel from a choice of lifts](../../../../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/factoring-homomorphisms-through-quotients/quotient-by-the-kernel-from-a-section.md): the isomorphism $\Gamma_0(N)/\Gamma_1(N)\cong(\mathbb Z/N\mathbb Z)^\times$ with inverse $d\mapsto[\gamma_d]$.
+- [Slashing by `Γ₀(M)` preserves cusp forms on `Γ₁(M)`](../../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/two-cusp-reduction-span/exists-coe-eq-slash-of-mem-gamma0.md): preservation of $S$ by $R_d$.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the Hecke operator $T_p$ on the cusp forms of weight $k$ on $\Gamma_1(N)$, which Deligne–Serre define by the isogenies of
-  degree $p$ (§2.3) and identify with the classical operator (§2.4), and its effect (2.5.1) on $q$-expansions, the
-  formula above ([7], VII, §4, as cited in §2.5);
-- the relations $T_p T_{p'} = T_{p'} T_p$ and $T_p R_d = R_d T_p$ (§2.3);
-- the relation $R_d R_{d'} = R_{dd'}$, from the isomorphism $\Gamma_0(N)/\Gamma_1(N) \to (\mathbb{Z}/N\mathbb{Z})^*$ given by the
-  lower right entry modulo $N$ (§1.5), or from $(f|R_d)(E, \alpha) = f(E, d\alpha)$ (formula (2.2.1)).
+- The degree-$p$ isogeny definition of $T_p$ on $S$ and its agreement with the classical operator.
+- The $q$-expansion formula for $T_p$ at primes $p\nmid N$.
+- Commutation of the Hecke operators with one another and with the $R_d$.
+- Independence of $R_d$ from the chosen lift and the composition law $R_d R_{d'}=R_{dd'}$.
 
 ## Sources
 

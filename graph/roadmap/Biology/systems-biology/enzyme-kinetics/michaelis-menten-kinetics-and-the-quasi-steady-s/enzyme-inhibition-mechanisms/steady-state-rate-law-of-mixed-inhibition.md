@@ -49,16 +49,6 @@ uncompetitive when $K_{ic}>K_{iu}$. With total inhibitor as the experimental var
 change the apparent classification. For the uncompetitive mechanism ($k_3=k_{-3}=0$, no $EI$),
 separate elimination gives $v=k_2e_Ts/(K_M+s(1+i/K_{ES.I}))$.
 
-## Depends on
-
-- [Mixed-inhibition mechanism](mixed-inhibition-mechanism.md)
-- [Michaelis constant](../michaelis-constant.md)
-
-## Proof depends on
-
-- [Mixed-inhibition mechanism](mixed-inhibition-mechanism.md)
-- [Michaelis constant](../michaelis-constant.md)
-
 ## Expansion
 
 The $z$ equation gives $z=(i/K_{ES.I})c$; substituting it into the $c$ equation cancels the two

@@ -30,7 +30,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.KemenyScoreFourVoters
 /-!
 # KEMENY SCORE with four voters is NP-complete
 
-KEMENY SCORE (`WantedExt.Complexity.NPComplete.KemenyScoreWanted`) restricted to elections
+KEMENY SCORE (`CSLibExt.Complexity.NPComplete.KemenyScoreDefs`) restricted to elections
 with exactly four voters: given four rankings (total orders) of a set `C` of candidates and a
 nonnegative integer `k`, is there a ranking of `C` whose total Kendall tau distance to the
 four rankings is at most `k`? Dwork, Kumar, Naor and Sivakumar (2001), Theorem 11: computing a

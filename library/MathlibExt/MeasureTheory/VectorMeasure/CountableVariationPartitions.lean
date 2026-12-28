@@ -106,7 +106,7 @@ target group is assumed.
 
 Source: proved here for countable partitions and measures valued in normed abelian groups.
 See also Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, §12.4, Exercise 12.7,
-p. 109.
+p. 109 (not read; unverified).
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem variation_eq_iSup_tsum_partition (v : VectorMeasure X V) {E : Set X}
     (hE : MeasurableSet E) :

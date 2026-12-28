@@ -4,6 +4,8 @@ In a real vector space, a convex set contains the segment joining any two of its
 
 Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theorems, partitions, sections, valuations and linear optimization over polyhedra.
 
+- [Convex sets are the fixed points of the convex hull](convex-sets-are-the-fixed-points-of-the-convex-h/README.md)
+- [Closed segments in abstract convex spaces](closed-segments-in-abstract-convex-spaces/README.md)
 - [Convex set](convex-set.md)
 - [Convex spaces](convex-spaces/README.md)
 - [Spaces of affine maps](affine-maps/README.md)
@@ -13,3 +15,4 @@ Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theo
 - [Convex bodies](convex-bodies/README.md)
 - [Bending of geodesics on convex surfaces](convex-geodesic-bending/README.md)
 - [Linear and integer optimization](linear-and-integer-optimization/README.md)
+- [Star-convex sets](star-convex-sets/README.md)

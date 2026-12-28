@@ -121,12 +121,6 @@ lemma shb_removeWalk_add_edgeSet_of_odd {H : SimpleGraph V} {n : Current V} {x y
     rw [List.count_eq_zero_of_not_mem he]
     simp
 
-omit [Fintype V] [DecidableRel G.Adj] in
-lemma shb_removePath_add_edgeSet {n : Current V} {x y : V} (omega : G.Path x y)
-    (hbackbone : shb_IsBackboneOf G n x y omega) :
-    (fun e => removeWalk n omega.1 e + (if e ∈ omega.1.edges.toFinset then 1 else 0)) = n :=
-  shb_removeWalk_add_edgeSet_of_odd omega.1 omega.2 hbackbone
-
 /-- Along a path with odd multiplicities, the weight factors as the weight of the remaining current
 times a product over the edges of the path. -/
 lemma shb_weight_removeWalk_factor_of_odd (beta : Real) (J : Sym2 V -> Real)

@@ -27,9 +27,8 @@ the correspondence class. Sahlqvist antecedents are built from boxed atoms
 positive and negative formulas are defined by simultaneous recursion on the
 primitive constructors (`atom`, `bot`, `imp`, `box`), with the derived
 connectives (`neg`, `and`, `or`, `dia`) unfolding to primitive form. Every
-Sahlqvist formula has a first-order frame correspondent; that correspondence
-theorem is stated as `WantedExt` in
-`WantedExt/TheoryOfComputation/SahlqvistCorrespondenceWanted.lean`.
+Sahlqvist formula has a first-order frame correspondent, as proved in
+`CSLibExt.Logics.Modal.SahlqvistCorrespondence`.
 
 ## References
 

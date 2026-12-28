@@ -38,12 +38,12 @@ example {result : Option (List Nat)}
     (h : tribonacciCanonizationRun 1 [2, 1, 1, 0, 0] = result) :
     result = some [1, 1, 0, 0, 0, 0] := by
   rw [← h]
-  exact tribonacciCanonizationRun_append_zeros _ _ 1 2 (by decide) carry_fixture (by decide)
+  exact tribonacciCanonizationRun_append_zeros _ _ 1 2 carry_fixture
 
 example {result : Option (List Nat)}
     (h : tribonacciCanonizationRun 3 [1, 2, 0, 0, 0, 0, 0] = result) :
     result = some [1, 0, 0, 0, 1, 1, 0, 0] := by
   rw [← h]
-  exact tribonacciCanonizationRun_append_zeros _ _ 3 2 (by decide) step_b_fixture (by decide)
+  exact tribonacciCanonizationRun_append_zeros _ _ 3 2 step_b_fixture
 
 end MetaMathlibExt

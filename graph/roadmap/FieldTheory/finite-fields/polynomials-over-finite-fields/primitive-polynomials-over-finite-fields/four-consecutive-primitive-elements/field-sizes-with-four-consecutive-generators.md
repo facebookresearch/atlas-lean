@@ -16,19 +16,25 @@ The increments denote addition of the field unit, so in characteristics two and 
 
 ## Depends on
 
+
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md) supplies the field of size $q$ and characteristic $p$.
 - [A finite subgroup of the units of an integral domain is cyclic](../../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md) applies to $\mathbb F_q^\times$; [Order of an element of a group](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md) gives the order used in the definition of primitive.
+- [Explicit exception set for four consecutive generators](four-generator-exception-set.md)
 
 ## Proof depends on
+
 
 - As Jarso and Trudgian recall from Cohen, Oliveira e Silva and Trudgian (v1, pp. 2, 4), for characteristic at least five the earlier bound leaves only $q\le 3.29\times10^{32}$ with at most 23 distinct prime divisors of $q-1$ to consider.
 - Lemma 2.1 (v1, p. 4) gives a sufficient inequality for a run of four using a divisor $e\mid q-1$ and the positive sieve parameter $1-4\sum_{\ell}1/\ell$, where the sum is over primes dividing $q-1$ but not $e$.
 - Lemma 2.2 (v1, p. 4) sharpens the sieve inequality for $q\equiv3\pmod4$ when $e$ is even, reducing the range that requires a direct search.
 - In the computation of §3 (v1, pp. 4–12), the authors use a prime-divisor tree to narrow the candidates, test multiplicative orders in prime fields, and search extension fields in a polynomial quotient using [Order of the root of a primitive polynomial](../root-order-of.md) to take powers of a generator.
+- [Characteristics two and three exclude four distinct consecutive generators](four-term-characteristic-obstruction.md)
+- [Congruence-dependent cutoff for the consecutive-generator sieve](consecutive-generator-sieve-cutoff.md)
+- [Four consecutive multiplicative generators modulo 244378083595494144903727940821](four-generators-in-prime-field.md)
 
 ## Expansion
 
-Formalize the characteristic condition, the explicit set of exceptional field sizes, and both directions of the existence criterion.
+Verify that no field of any size in $E$ contains four distinct consecutive primitive elements. Establish existence for every $q=p^n$ with $p\ge 5$ and $q\notin E$. The sieve cutoff is defined; the existence proof still requires the earlier size and prime-divisor bounds, the implications in Lemmas 2.1 and 2.2, and a proof that the prime-divisor tree covers all candidates. One prime-field candidate has an explicit witness; the remaining prime-field and proper extension-field checks still need to be justified.
 
 ## Related results
 

@@ -41,10 +41,10 @@ carry the topology of pointwise convergence alongside the norm's.
 
 ## References
 
-* [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-  pp. 397–398) (not read; unverified)][hunter2001applied]
-* [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Examples 5.3–5.4,
-  p. 92) (not read; unverified)][hunter2001applied]
+* J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001 (Chapter 13, §13.4, Example 13.21,
+  pp. 397–398) (not read; unverified)
+* J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001 (Chapter 5, §5.1, Examples 5.3–5.4,
+  p. 92) (not read; unverified)
 -/
 
 @[expose] public section
@@ -60,9 +60,9 @@ $u(t + T) = u(t)$ for every $t$. For $T > 0$ they carry the norm
 $\|u\|_{C^2} = \|u\|_\infty + \|u'\|_\infty + \|u''\|_\infty$, with suprema over one period
 (`PeriodicC2.norm_eq_supNormOn`).
 
-Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-p. 397) (not read; unverified)][hunter2001applied] and [J. K. Hunter and B. Nachtergaele,
-*Applied Analysis* (Chapter 5, §5.1, Example 5.4, p. 92) (not read; unverified)][hunter2001applied].
+Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001 (Chapter 13, §13.4, Example 13.21,
+p. 397) (not read; unverified) and J. K. Hunter and B. Nachtergaele,
+*Applied Analysis*, World Scientific, 2001 (Chapter 5, §5.1, Example 5.4, p. 92) (not read; unverified).
 Here the space is defined for every real $T$, and its norm, for $T > 0$, is the $C^2$-norm taken
 over one period. -/
 structure PeriodicC2 (T : ℝ) where
@@ -77,9 +77,9 @@ structure PeriodicC2 (T : ℝ) where
 $\mathbb{R}$ with $u(t + T) = u(t)$ for every $t$. For $T > 0$ they carry the supremum norm,
 which is the supremum over one period (`PeriodicContinuous.norm_eq_supNormOn`).
 
-Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-p. 397) (not read; unverified)][hunter2001applied] and [J. K. Hunter and B. Nachtergaele,
-*Applied Analysis* (Chapter 5, §5.1, Example 5.3, p. 92) (not read; unverified)][hunter2001applied].
+Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001 (Chapter 13, §13.4, Example 13.21,
+p. 397) (not read; unverified) and J. K. Hunter and B. Nachtergaele,
+*Applied Analysis*, World Scientific, 2001 (Chapter 5, §5.1, Example 5.3, p. 92) (not read; unverified).
 Here the space is defined for every real $T$, and its norm, for $T > 0$, is the supremum norm
 taken over one period. -/
 structure PeriodicContinuous (T : ℝ) where
@@ -416,10 +416,10 @@ For $T > 0$ the two spaces carry the norm $\|u\|_{C^2} = \|u\|_\infty + \|u'\|_\
 \|u''\|_\infty$ and the supremum norm, with suprema over one period
 (`PeriodicC2.norm_eq_supNormOn` and `PeriodicContinuous.norm_eq_supNormOn`).
 
-Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-pp. 397–398, (13.31)) (not read; unverified)][hunter2001applied] and [J. K. Hunter and
-B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Examples 5.3–5.4, p. 92)
-(not read; unverified)][hunter2001applied]. Here the map is defined for every real $T$; for
+Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001 (Chapter 13, §13.4, Example 13.21,
+pp. 397–398, (13.31)) (not read; unverified) and J. K. Hunter and
+B. Nachtergaele, *Applied Analysis*, World Scientific, 2001 (Chapter 5, §5.1, Examples 5.3–5.4, p. 92)
+(not read; unverified). Here the map is defined for every real $T$; for
 $T > 0$ the norms of the two spaces are the $C^2$-norm and the supremum norm, taken over one
 period. -/
 noncomputable def pendulumForcing {T : ℝ} (u : PeriodicC2 T) : PeriodicContinuous T :=

@@ -63,11 +63,6 @@ private theorem sum_weighted_row {σ α : Type*} [Fintype α] {π : σ → ℝ} 
     (hK : ∀ s, (∑ a, K s a) = 1) (s : σ) : (∑ a, π s * K s a) = π s := by
   rw [← Finset.mul_sum, hK s, mul_one]
 
-/-- Nonnegative sample and conditional masses give a nonnegative joint mass. -/
-theorem sharedMass_nonneg {σ α : Type*} {π : σ → ℝ} {K : σ → α → ℝ}
-    (hπ : ∀ s, 0 ≤ π s) (hK : ∀ s a, 0 ≤ K s a) (x : σ × α) : 0 ≤ sharedMass π K x :=
-  mul_nonneg (hπ x.1) (hK x.1 x.2)
-
 /-- Unit-mass sample and conditional families give a joint mass with total one. -/
 theorem sum_sharedMass_eq_one {σ α : Type*} [Fintype σ] [Fintype α]
     {π : σ → ℝ} {K : σ → α → ℝ} (hπ : (∑ s, π s) = 1)

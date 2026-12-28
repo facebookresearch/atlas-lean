@@ -278,10 +278,6 @@ theorem hasDerivAt_finalSusceptibleOfFirstIntegral {σ₀ m : ℝ} (hσ₀ : 0 <
   convert this using 1
   rw [mul_inv, exp_neg, inv_inv, div_eq_mul_inv]
 
-/-- **The first integral is positive.** For `x > 0`, `firstIntegral σ₀ x y > 0`. -/
-theorem firstIntegral_pos {σ₀ x : ℝ} (y : ℝ) (hx : 0 < x) : 0 < firstIntegral σ₀ x y :=
-  mul_pos hx (exp_pos _)
-
 /-- **Bound on the first integral.** For `σ₀ > 0`, any real `x` and `y > 0`,
 `σ₀ μ(x, y) < e^{-1}`: `u e^{-u} ≤ e^{-1}` for `u = σ₀ x`, and `e^{-σ₀ y} < 1`. -/
 theorem mul_firstIntegral_lt {σ₀ x y : ℝ} (hσ₀ : 0 < σ₀) (hy : 0 < y) :
@@ -313,7 +309,7 @@ theorem finalSusceptible_spec {σ₀ x y : ℝ} (hσ₀ : 0 < σ₀) (hx : 0 < x
     0 < finalSusceptible σ₀ x y ∧ finalSusceptible σ₀ x y < 1 / σ₀ ∧
       finalSusceptible σ₀ x y * exp (-(σ₀ * finalSusceptible σ₀ x y)) =
         firstIntegral σ₀ x y := by
-  have hm := firstIntegral_pos y (σ₀ := σ₀) hx
+  have hm : 0 < firstIntegral σ₀ x y := mul_pos hx (exp_pos _)
   have hm' := mul_firstIntegral_lt (x := x) hσ₀ hy
   exact ⟨finalSusceptibleOfFirstIntegral_pos hσ₀ hm hm'.le,
     finalSusceptibleOfFirstIntegral_lt hσ₀ hm',
@@ -346,7 +342,7 @@ theorem finalSusceptible_le_finalSusceptible_iff {σ₀ x y x' y' : ℝ} (hσ₀
     finalSusceptible σ₀ x y ≤ finalSusceptible σ₀ x' y' ↔
       firstIntegral σ₀ x y ≤ firstIntegral σ₀ x' y' := by
   have hmem : ∀ {a b : ℝ}, 0 < a → 0 < b → firstIntegral σ₀ a b ∈ Icc 0 (exp (-1) / σ₀) :=
-    fun {a b} ha hb => ⟨(firstIntegral_pos _ ha).le,
+    fun {a b} ha hb => ⟨(mul_pos ha (exp_pos _)).le,
       (le_div_iff₀ hσ₀).2 (by linarith [mul_firstIntegral_lt (x := a) hσ₀ hb])⟩
   exact (finalSusceptibleOfFirstIntegral_strictMonoOn hσ₀).le_iff_le (hmem hx hy) (hmem hx' hy')
 
@@ -439,7 +435,7 @@ theorem hasDerivWithinAt_finalSusceptible {σ₀ γ s t : ℝ} {x y : ℝ → �
     HasDerivWithinAt (fun τ => finalSusceptible σ₀ (x τ) (y τ))
       (γ * y t * finalSusceptible σ₀ (x t) (y t) /
         (1 - σ₀ * finalSusceptible σ₀ (x t) (y t)) * (σ₀ - s)) u t := by
-  have hm := firstIntegral_pos (σ₀ := σ₀) (y t) hxt
+  have hm : 0 < firstIntegral σ₀ (x t) (y t) := mul_pos hxt (exp_pos _)
   have hm' := mul_firstIntegral_lt (x := x t) hσ₀ hyt
   have hF := (hasDerivAt_finalSusceptibleOfFirstIntegral hσ₀ hm hm').comp_hasDerivWithinAt t
     (hasDerivWithinAt_firstIntegral (σ₀ := σ₀) hx hy)
@@ -1226,7 +1222,7 @@ theorem finalSusceptible_singleSwitch_lt {γ σ₀ T tstar τ : ℝ} {S I R x y 
     hc.firstIntegral_singleSwitch hσ₀.le hγ hτ, hs.firstIntegral_singleSwitch hσ₀.le hγ htmem,
     hx0, hy0, hxs0, hys0]
   refine mul_lt_mul_of_pos_left (exp_lt_exp.2 (mul_lt_mul_of_pos_left ?_ hγ))
-    (firstIntegral_pos _ hS)
+    (mul_pos hS (exp_pos _))
   have hJ := singleSwitchIntegral_lt_of_isSwitchingTime h hγ hσ₀ hT hS hI ht hτ hne
   simpa only [singleSwitchIntegral, hyτ, hys] using hJ
 

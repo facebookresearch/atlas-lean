@@ -127,12 +127,6 @@ theorem npd_noPinch_local_of_noDiagTouch {K : Set (Site 2)} {e₁ e₂ : Dart}
   by_contra hdir
   exact hnt (npd_pinch_forces_diagTouch he₁ he₂ hface hdir)
 
-theorem npd_dart_eq_of_noDiagTouch {K : Set (Site 2)} {e₁ e₂ : Dart}
-    (he₁ : IsBoundaryDart K e₁) (he₂ : IsBoundaryDart K e₂)
-    (hface : dartFace e₁ = dartFace e₂) (hnt : ¬ npd_DiagTouch K (dartFace e₁)) :
-    e₁ = e₂ :=
-  dartFace_eq_of_dir_eq (npd_noPinch_local_of_noDiagTouch he₁ he₂ hface hnt) hface
-
 /-- No face visited in one period of the orbit of `a` is a diagonal touch of `K`. -/
 def npd_NoDiagTouchAlongOrbit (K : Set (Site 2)) (a : {e : Dart // IsBoundaryDart K e}) : Prop :=
   ∀ k ∈ Set.Iio (dartOrbitPeriod K a), ¬ npd_DiagTouch K (dartFace ((dartNext K)^[k] a.1))

@@ -4,13 +4,14 @@ Peterson's two-thread mutual-exclusion algorithm, correct under sequential consi
 
 ## Depends on
 
+
 - [Mutual exclusion in Peterson's algorithm](mutual-exclusion.md)
+- [The x86-TSO abstract machine](../../weak-memory-models/the-x86-tso-abstract-machine.md)
 
-## Expansion
+## Proof depends on
 
-This page becomes ready once these prerequisites are stated:
-
-- The x86-TSO abstract machine (statement prerequisite)
+- [Store propagation gives a memory order for x86-TSO runs](x86-tso-run-to-memory-order.md)
+- [MFENCE separation of stores from later loads ensures sequential consistency](mfence-store-load-sequential-consistency.md)
 
 ## Sources
 

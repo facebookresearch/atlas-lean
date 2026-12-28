@@ -30,11 +30,15 @@ The schedulers range over all (history-dependent, randomized) schedulers. The pa
 
 ## Proof depends on
 
-None.
+
+- [Büchi nonemptiness is equivalent to a one-scheduler test](single-scheduler-buchi-reduction.md)
+- [Büchi nonemptiness is equivalent to a two-scheduler test](two-scheduler-buchi-reduction.md)
 
 ## Expansion
 
-The reduction is from emptiness of probabilistic Büchi automata (does some infinite word have positive acceptance probability), undecidable by Baier, Bertrand and Größer. From such an automaton one builds an MDP in which the scheduler picks the letters and the probabilistic transitions mimic the automaton. The formula asserts a scheduler under which all paths make the same choices, so that the scheduler is blind and generates one word $w$ regardless of the visited states, and under which accepting states are visited infinitely often with positive probability; this holds exactly when some word is accepted with positive probability. For the restricted forms two schedulers are used, one that builds the word and one that mimics the automaton. A good expansion links a page for the emptiness problem of probabilistic Büchi automata.
+The [one-scheduler reduction](single-scheduler-buchi-reduction.md) uses the [letter-recording MDP](letter-recording-buchi-mdp.md): the scheduler selects input letters, the transitions simulate the automaton, and path agreement forces a single word on all supported executions. The probability of infinitely many accepting visits is positive exactly when the chosen word has positive acceptance probability. For the existential fragment with universal path quantifiers, the [two-scheduler reduction](two-scheduler-buchi-reduction.md) uses a [two-branch MDP](two-branch-buchi-mdp.md) to separate word generation from probabilistic simulation.
+
+The external premise is Baier, Bertrand and Größer’s undecidability result for testing whether a rational probabilistic Büchi automaton has an infinite input word with positive acceptance probability, cited as reference [5] in Section 3.6. The [limsup and liminf automata entry](../../../../TheoryOfComputation/omega-automata-and-games/probabilistic-buchi-automata/emptiness-and-universality-of-probabilistic.md) is related; the exact positive-probability Büchi premise still needs a verified proof dependency. The universal fragment also uses the separate duality step of Appendix B, Corollary 1: negating the existential test leaves the universal path condition intact as the antecedent and replaces the probability comparison with its complement.
 
 ## Sources
 

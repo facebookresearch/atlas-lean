@@ -24,8 +24,9 @@ active reactions (`ActiveReaction`) give the network (`network`). Total substrat
 and phosphatase (`substrateTotal`, `kinaseTotal`, `phosphataseTotal`) are conserved:
 `nonsequentialTwoSitePhosphorylation` counts the species, intermediates, catalytic steps and
 active reactions, shows the three totals annihilate the stoichiometric subspace, and shows
-they have zero rate of change under the mass-action vector field for positive rate
-constants at every nonnegative concentration.
+they have zero rate of change under the mass-action vector field for all real rate
+constants and all real concentration vectors (physical models take positive rates
+and nonnegative concentrations).
 
 ## References
 
@@ -240,9 +241,9 @@ private theorem conserved_on_span (processiveE processiveF : Bool) (v : Species 
 six association rates, six breakup rates and eight distributive catalytic rates.
 Each processive enzyme adds one catalytic rate and no intermediate: kinase adds
 `ES00 → E + S11`, and phosphatase adds `FS11 → F + S00`.
-The rate constants are positive and the kinetics are mass action. Total substrate,
+Under mass-action kinetics with arbitrary real rate constants, total substrate,
 kinase and phosphatase, including their bound forms, annihilate the stoichiometric
-subspace and have zero instantaneous rates of change at every nonnegative concentration.
+subspace and have zero instantaneous rates of change at every real concentration vector.
 ATP, ADP and inorganic phosphate are maintained externally at constant levels.
 
 Source: Arjun Kumar Manrai and Jeremy Gunawardena, "The geometry of multisite
@@ -252,8 +253,8 @@ scheme and conservation of the three totals along trajectories. Their vanishing 
 stoichiometric subspace is derived here from the reaction vectors. -/
 public theorem nonsequentialTwoSitePhosphorylation
     (processiveE processiveF : Bool)
-    (k : ActiveReaction processiveE processiveF → ℝ) (hk : ∀ r, 0 < k r)
-    (x : Species → ℝ) (hx : ∀ s, 0 ≤ x s) :
+    (k : ActiveReaction processiveE processiveF → ℝ)
+    (x : Species → ℝ) :
     Fintype.card Species = 12 ∧
     Fintype.card Intermediate = 6 ∧
     Fintype.card CatalyticStep = 8 ∧
@@ -263,8 +264,6 @@ public theorem nonsequentialTwoSitePhosphorylation
       substrateTotal v = 0 ∧ kinaseTotal v = 0 ∧ phosphataseTotal v = 0) ∧
     (let velocity := (network processiveE processiveF).massActionField k x
      substrateTotal velocity = 0 ∧ kinaseTotal velocity = 0 ∧ phosphataseTotal velocity = 0) := by
-  have _ := hk
-  have _ := hx
   refine ⟨by decide, by decide, by decide, ?_, ?_, ?_⟩
   · cases processiveE <;> cases processiveF <;> decide
   · exact fun v hv => conserved_on_span processiveE processiveF v hv

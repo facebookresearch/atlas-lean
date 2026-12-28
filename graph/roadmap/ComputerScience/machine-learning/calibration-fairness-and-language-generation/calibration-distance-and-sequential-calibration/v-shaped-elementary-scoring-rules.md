@@ -18,7 +18,7 @@ The univariate form $G$ of a proper scoring rule is concave and $S(p,y) = G(p) +
 
 ## Proof depends on
 
-- [Characterization of proper scoring rules](../../../../GameTheory/mechanism-design/characterization-of-proper-scoring-rules.md)
+- [Convex representation of proper real-valued scores (negated losses)](../../../../GameTheory/mechanism-design/proper-scoring-rules/is-proper-iff-exists-convex-on-subgradie.md)
 
 ## Sources
 

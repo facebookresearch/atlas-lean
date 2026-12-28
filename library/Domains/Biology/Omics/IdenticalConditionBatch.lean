@@ -16,10 +16,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Identical condition and batch columns
 
-In a finite-sample additive model with intercept column `1` and identical condition and batch
-columns, a nonzero kernel vector gives a rank bound by rank–nullity. Direct computation shows
-that transferring a coefficient between the identical columns preserves the linear predictor.
-The intercept hypothesis records the modeling context; the proof uses the identical columns.
+In a finite-sample additive design matrix with identical condition and batch columns (columns 1
+and 2; column 0 is arbitrary, and the motivating DESeq2 example takes it to be an all-ones
+intercept column), a nonzero kernel vector gives a rank bound by rank–nullity. Direct computation
+shows that transferring a coefficient between the identical columns preserves the linear predictor.
 
 ## Main results
 
@@ -63,7 +63,8 @@ private theorem mulVec_transfer (n : ℕ) (X : Matrix (Fin n) (Fin 3) ℝ)
 
 /-- In a finite-sample additive model, the three real design columns are ordered as intercept,
 condition and batch, and the linear predictor (the mean on the model's scale) is `X.mulVec β`.
-If the intercept column is `1` and the condition and batch columns are identical, the design
+Whenever the condition and batch columns (columns 1 and 2) are identical
+(column 0 is arbitrary), the design
 matrix has rank less than three. Moreover, every nonzero transfer `t` from the batch coefficient
 to the condition coefficient preserves the linear predictor at every sample, keeps the
 intercept fixed, and changes both separate coefficients. Thus the condition and batch effects
@@ -78,14 +79,13 @@ Axler, *Linear Algebra Done Right*, 4th ed., §3B, Definition 3.11 and Theorem 3
 (https://linear.axler.net/LADR4e.pdf). The finite sample index supplies the finite-dimensional
 setting for rank–nullity; no independence of the remaining columns is assumed. -/
 public theorem rank_lt_three_and_nonidentifiable (n : ℕ)
-    (X : Matrix (Fin n) (Fin 3) ℝ) (hintercept : ∀ i, X i 0 = 1)
+    (X : Matrix (Fin n) (Fin 3) ℝ)
     (hidentical : ∀ i, X i 1 = X i 2) :
     X.rank < 3 ∧
       ∀ (β : Fin 3 → ℝ) (t : ℝ), t ≠ 0 →
         X.mulVec ![β 0, β 1 + t, β 2 - t] = X.mulVec β ∧
           β 1 + t ≠ β 1 ∧ β 2 - t ≠ β 2
     := by
-  have _ := hintercept
   refine ⟨?_, ?_⟩
   · have hmem : ![0, 1, -1] ∈ X.mulVecLin.ker := by
       rw [LinearMap.mem_ker, Matrix.mulVecLin_apply]

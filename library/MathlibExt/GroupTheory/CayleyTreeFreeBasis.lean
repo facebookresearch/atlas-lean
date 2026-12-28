@@ -38,9 +38,11 @@ variable {G : Type*} [Group G] {S : Set G}
 
 private abbrev shadow (S : Set G) := SimpleGraph.fromRel (directedCayleyGraph S).Adj
 
+omit [Group G] in
 /-- The undirected graph underlying the directed Cayley graph of `S` is Mathlib's Cayley graph
 `SimpleGraph.mulCayley S`. -/
-public theorem _root_.MetaMathlibExt.fromRel_directedCayleyGraph_adj_eq_mulCayley (S : Set G) :
+public theorem _root_.MetaMathlibExt.fromRel_directedCayleyGraph_adj_eq_mulCayley [Mul G]
+    (S : Set G) :
     SimpleGraph.fromRel (directedCayleyGraph S).Adj = mulCayley S := by
   ext x y
   rw [SimpleGraph.fromRel_adj, mulCayley_adj']
