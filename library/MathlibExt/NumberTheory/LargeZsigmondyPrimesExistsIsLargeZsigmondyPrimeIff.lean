@@ -28,6 +28,7 @@ import Mathlib.Data.Nat.Squarefree
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomicProduct
+import MathlibExt.NumberTheory.LargeZsigmondyPrimesExistsIsLargeZsigmondyPrimeOfNotMem
 
 /-!
 # Avcı's classification of large Zsigmondy primes
@@ -67,48 +68,6 @@ namespace MetaMathlibExt
 section Helpers
 
 open Polynomial
-
-/-- For `‖ζ‖ = 1`, `‖x - ζ y‖² = (x - y)² + x y ‖1 - ζ‖²`. -/
-private theorem norm_sub_mul_sq (x y : ℝ) {ζ : ℂ} (hζ : ‖ζ‖ = 1) :
-    ‖(x : ℂ) - ζ * (y : ℂ)‖ ^ 2 = (x - y) ^ 2 + x * y * ‖(1 : ℂ) - ζ‖ ^ 2 := by
-  have hnorm : ζ.re * ζ.re + ζ.im * ζ.im = 1 := by
-    have h2 : ‖ζ‖ ^ 2 = 1 := by rw [hζ, one_pow]
-    rwa [Complex.sq_norm, Complex.normSq_apply] at h2
-  rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
-  simp only [Complex.sub_re, Complex.mul_re, Complex.sub_im, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im, Complex.one_re, Complex.one_im]
-  linear_combination (y ^ 2 - x * y) * hnorm
-
-/-- The square of `Φₙ(a, b)` as a product over the primitive complex `n`-th roots of unity. -/
-private theorem sq_homogenizedCyclotomic_eq_prod {n a b : ℕ} (hn : 0 < n) (hb : 0 < b) :
-    ((homogenizedCyclotomic n a b : ℤ) : ℝ) ^ 2 =
-      ∏ ζ ∈ primitiveRoots n ℂ, (((a : ℝ) - b) ^ 2 + (a : ℝ) * b * ‖(1 : ℂ) - ζ‖ ^ 2) := by
-  have hbC : (((b : ℤ) : ℂ)) ≠ 0 := by exact_mod_cast hb.ne'
-  have hbC' : (b : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
-  have hcast := homogenizedCyclotomic_cast (K := ℂ) n (a : ℤ) (b : ℤ) hbC
-  rw [cyclotomic_eq_prod_X_sub_primitiveRoots (Complex.isPrimitiveRoot_exp n hn.ne'),
-    eval_prod] at hcast
-  simp only [eval_sub, eval_X, eval_C, Int.cast_natCast] at hcast
-  have hprod : (b : ℂ) ^ n.totient * ∏ μ ∈ primitiveRoots n ℂ, ((a : ℂ) / b - μ) =
-      ∏ μ ∈ primitiveRoots n ℂ, ((a : ℂ) - μ * b) := by
-    rw [← Complex.card_primitiveRoots n, ← Finset.prod_const, ← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun μ _ => ?_
-    rw [mul_sub, mul_div_cancel₀ _ hbC', mul_comm (b : ℂ) μ]
-  rw [hprod] at hcast
-  have hnorm : ‖(((homogenizedCyclotomic n a b : ℤ)) : ℂ)‖ ^ 2 =
-      ∏ μ ∈ primitiveRoots n ℂ, ‖(a : ℂ) - μ * b‖ ^ 2 := by
-    rw [hcast, norm_prod, ← Finset.prod_pow]
-  have hLHS : ‖(((homogenizedCyclotomic n a b : ℤ)) : ℂ)‖ ^ 2 =
-      ((homogenizedCyclotomic n a b : ℤ) : ℝ) ^ 2 := by
-    rw [Complex.sq_norm, Complex.normSq_intCast]
-    ring
-  rw [← hLHS, hnorm]
-  refine Finset.prod_congr rfl fun μ hμ => ?_
-  have hμ1 : ‖μ‖ = 1 := ((mem_primitiveRoots hn).mp hμ).norm'_eq_one hn.ne'
-  have ea : (a : ℂ) = (((a : ℝ)) : ℂ) := by norm_cast
-  have eb : (b : ℂ) = (((b : ℝ)) : ℂ) := by norm_cast
-  rw [ea, eb]
-  exact norm_sub_mul_sq _ _ hμ1
 
 /-- For `n ≥ 2` the product of `‖1 - ζ‖²` over the primitive `n`-th roots of unity is at
 least `1`. -/
