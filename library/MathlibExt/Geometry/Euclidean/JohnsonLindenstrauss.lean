@@ -388,15 +388,6 @@ private noncomputable def anyPairFailure
     (d : ℕ) (ε : ℝ) (X : Finset E) : Set (Fin d → E) :=
   ⋃ x ∈ X, ⋃ y ∈ X, pairFailure d ε x y
 
-private theorem anyPairFailure_measurable
-    {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [MeasurableSpace E] [BorelSpace E]
-    (d : ℕ) (ε : ℝ) (X : Finset E) :
-    MeasurableSet (anyPairFailure d ε X) := by
-  unfold anyPairFailure
-  exact X.measurableSet_biUnion fun x _hx =>
-    X.measurableSet_biUnion fun y _hy => pairFailure_measurable d ε x y
-
 private theorem anyPairFailure_real_le
     {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]

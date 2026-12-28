@@ -395,14 +395,6 @@ private theorem dval : ∀ j : ℕ, iteratedDeriv j auxF 0 =
 private noncomputable def psiPoly (m : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range m, Polynomial.C (eulerianNumber m k : ℂ) * (-Polynomial.X) ^ k
 
-private theorem psiPoly_eval (m : ℕ) (p : ℂ) :
-    (psiPoly (m + 1)).eval p = chapter5Psi (m + 1) p := by
-  unfold chapter5Psi psiPoly
-  rw [ite_eq_right (Nat.add_one_ne_zero m), Polynomial.eval_finsetSum]
-  apply Finset.sum_congr rfl
-  intro k _
-  simp
-
 private theorem psiPoly_deriv_sum (m : ℕ) (p : ℂ) : (psiPoly m).derivative.eval p =
     ∑ k ∈ range m, (eulerianNumber m k : ℂ) * (k : ℂ) * (-1) * (-p) ^ (k - 1) := by
   unfold psiPoly

@@ -184,14 +184,6 @@ private def digitVector (Q m x : ℕ) [NeZero (Q ^ m)] : Fin m → Fin Q :=
 private def encodeVector {Q m : ℕ} (v : Fin m → Fin Q) : ℕ :=
   (finFunctionFinEquiv v : ℕ) + 1
 
-private lemma encodeVector_injective (Q m : ℕ) :
-    Function.Injective (@encodeVector Q m) := by
-  intro v w h
-  apply finFunctionFinEquiv.injective
-  apply Fin.ext
-  simp only [encodeVector] at h
-  omega
-
 private lemma digitVector_encode (Q m : ℕ) [NeZero (Q ^ m)] (v : Fin m → Fin Q) :
     digitVector Q m (encodeVector v) = v := by
   apply finFunctionFinEquiv.injective

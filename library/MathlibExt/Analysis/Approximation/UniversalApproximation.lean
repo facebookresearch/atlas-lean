@@ -53,14 +53,6 @@ private theorem sigmaApprox_zero (σ : ℝ → ℝ) : sigmaApprox σ 0 := by
   intro R ε hε
   exact ⟨0, Fin.elim0, Fin.elim0, Fin.elim0, fun t _ => by simpa using hε⟩
 
-private theorem sigmaApprox_single (σ : ℝ → ℝ) (a d : ℝ) :
-    sigmaApprox σ (fun t ↦ σ (a * t + d)) := by
-  intro R ε hε
-  refine ⟨1, fun _ => 1, fun _ => a, fun _ => d, fun t _ => ?_⟩
-  simp only [Fin.sum_univ_one, one_mul]
-  rw [sub_self]
-  simp [abs_zero, hε]
-
 private theorem netApproxOn_zero (σ : ℝ → ℝ) {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] (K : Set E) :
     netApproxOn σ K 0 := by
