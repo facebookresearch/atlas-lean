@@ -83,7 +83,7 @@ public theorem nisan_wigderson :
     (@fun _ _ hR _ hgen hL => mem_P_of_seedMajority hR hgen hL)
     Cslib.Complexity.Classes.p_subset_bpp
     isPolyTime_seedList
-    (fun hn ha han hb => Cslib.NisanWigdersonDesign.greedyDesign_spec hn ha han hb)
+    (fun _ _ han hb => Cslib.NisanWigdersonDesign.greedyDesign_spec han hb)
     hardness_amplification
 
 end MetaMathlibExt.Complexity.KeyTheorems.NisanWigderson

@@ -23,20 +23,16 @@ open MulAction
 
 namespace Equiv.Perm
 
-/-- **Conjugation and pointwise fixers.** Let $G$ be the symmetric or alternating group on
-$n \ge 3$ points. Let $H,K \le G$ with $K$ normalizing $H$, and let $\Gamma$ be a common
+/-- **Conjugation and pointwise fixers.** Let $G$ be a subgroup of the symmetric group on
+$n$ points. Let $H,K \le G$ with $K$ normalizing $H$, and let $\Gamma$ be a common
 orbit of $H$ and $K$ with at least three points. Suppose $Y \subseteq H$ has size $r \ge 1$
 and generates a group transitive on ordered pairs of distinct points of $\Gamma$.
 For every $B \subseteq K$, either $b c^{-1}$ fixes $\Gamma$ pointwise for some distinct
 $b,c \in B$, or $|B|^{1/r} \le |(B^{-1} Y B) \cap H|$.
 
-The hypotheses on $n$ and the choice of $G$ specify the ambient setting; the proof uses
-the size bound on the orbit rather than on $n$, and does not distinguish the two groups.
-
 Source: [H. A. Helfgott and Á. Seress, *On the diameter of permutation groups*
 (§6, Lemma 6.1)][helfgottSeress2014diameter] (not read; unverified). -/
-public theorem conjugation_creation_dichotomy {n : ℕ} (_hn : 3 ≤ n)
-    {G : Subgroup (Perm (Fin n))} (_hG : G = ⊤ ∨ G = alternatingGroup (Fin n))
+public theorem conjugation_creation_dichotomy {n : ℕ} {G : Subgroup (Perm (Fin n))}
     {H K : Subgroup G} (hnorm : K ≤ Subgroup.normalizer H) {Γ : Set (Fin n)}
     (horbit : ∃ a, Γ = orbit H a ∧ Γ = orbit K a) (hΓ : 3 ≤ Γ.ncard)
     {Y : Set G} (hY : Y ⊆ H) {r : ℕ} (hcard : Y.ncard = r) (hr : 1 ≤ r)

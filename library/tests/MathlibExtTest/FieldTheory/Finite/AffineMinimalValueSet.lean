@@ -31,6 +31,5 @@ example :
   have hc : (Set.range fun x => f.eval x).ncard = Nat.card (ZMod 2) ⌈/⌉ f.natDegree := by
     rw [hv, Set.ncard_singleton, Nat.card_eq_fintype_card, ZMod.card, hd]
     decide
-  have h := (affine_minimalValueSet_iff (Set.singleton_nonempty 0)
-    (f := f) (by rw [hd]; decide) one_ne_zero 1).mpr ⟨hv, hc⟩
+  have h := (affine_minimalValueSet_iff (S := {0}) (f := f) one_ne_zero 1).mpr ⟨hv, hc⟩
   simpa [f, Nat.card_eq_fintype_card, ZMod.card] using h

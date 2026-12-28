@@ -27,9 +27,6 @@ $V_h = \{h(x) : x \in E\}$. Let $S \subseteq E$ be nonempty, $f \in E[X]$ have p
 degree and $g = af + b$ for $a,b \in E$ with $a \ne 0$. Then $V_g = \{as+b : s \in S\}$
 and $|V_g| = \lceil q/\deg g \rceil$ if and only if $V_f = S$ and
 $|V_f| = \lceil q/\deg f \rceil$. Degrees refer to the polynomials themselves.
-The nonempty set and positive degree conditions follow the definition of minimal value set
-polynomials. The set operations and natural-number expressions used here are total.
-
 Source: [H. Borges and L. Reis, *Minimal value set polynomials*, arXiv:2508.07113v1
 (p. 1, Definition 2.1 and the identity after Remark 2.3 on p. 3, and the proof of
 Lemma 4.2(ii) on p. 9)][borgesReis2025minimalV1]. The identity gives the general case;
@@ -37,8 +34,7 @@ Lemma 4.2(ii) uses it for power images. Journal edition: [H. Borges and L. Reis,
 *Minimal value set polynomials*, Advances in Mathematics 482, Part B (2025),
 article 110627][borgesReis2025minimal] (not read; unverified). -/
 lemma affine_minimalValueSet_iff {E : Type*} [Field E] [Finite E]
-    {S : Set E} (_hS : S.Nonempty) {f : E[X]} (_hf : 0 < f.natDegree)
-    {a : E} (ha : a ≠ 0) (b : E) :
+    {S : Set E} {f : E[X]} {a : E} (ha : a ≠ 0) (b : E) :
     let g := C a * f + C b
     let V := fun h : E[X] => Set.range fun x => h.eval x
     (V g = (fun s => a * s + b) '' S ∧ (V g).ncard = Nat.card E ⌈/⌉ g.natDegree) ↔

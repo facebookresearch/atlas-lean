@@ -58,27 +58,19 @@ private theorem factors_of_derivation_mul_eq_zero
   obtain ⟨rfl, rfl⟩ := Nat.add_eq_zero_iff.mp hij
   exact ⟨hi' 1 Nat.zero_lt_one, hj' 1 Nat.zero_lt_one⟩
 
-/-- Let $S$ be a finitely generated additive submonoid of a finite-rank free abelian group
-and $k$ an algebraically closed field of characteristic zero. Grade $k[S]$ by the group
-completion $S-S$, with the monomial $\chi^a$ of degree $a$ and zero components outside $S$.
-Suppose a $k$-linear derivation $D$ shifts degrees by a fixed element of $S-S$ and kills
-each element of $k[S]$ after some positive number of iterations. For $0 \ne f \in k[S]$ and
-$m \in S$, if $D(f\chi^m)=0$, then $D(f)=0$ and $D(\chi^m)=0$.
-
-Finite generation, finite rank, algebraic closedness and homogeneity specify the toric setting.
-They are not needed for the factor argument, which uses the iterated Leibniz rule in the
-characteristic-zero domain $k[S]$.
+/-- Let $S$ be an additive submonoid of a free abelian group $G$ and $k$ a field of
+characteristic zero. Suppose a $k$-linear derivation $D$ on $k[S]$ kills each element of $k[S]$
+after some positive number of iterations. For $0 \ne f \in k[S]$ and $m \in S$, if
+$D(f\chi^m)=0$, then $D(f)=0$ and $D(\chi^m)=0$.
 
 Source: [R. Díaz and A. Liendo, *On the automorphism group of non-necessarily normal affine
 toric varieties* (arXiv:2208.11755v2, Remark 2.10, p. 8, and Lemma 3.8,
 p. 12)][diazliendo2024automorphism] (not read; unverified). -/
 public theorem derivation_mul_single_eq_zero_imp
-    {k : Type*} [Field k] [_hclosed : IsAlgClosed k] [CharZero k]
-    {G : Type*} [AddCommGroup G] [Module.Free ℤ G] [_hfin : Module.Finite ℤ G]
-    (S : AddSubmonoid G) (_hS : S.FG)
+    {k : Type*} [Field k] [CharZero k]
+    {G : Type*} [AddCommGroup G] [Module.Free ℤ G]
+    (S : AddSubmonoid G)
     (D : Derivation k (AddMonoidAlgebra k S) (AddMonoidAlgebra k S))
-    (_hdeg : ∃ e : GrothendieckAddGroup S, ∀ (a b : S) (c : k),
-      GrothendieckAddGroup.of b ≠ GrothendieckAddGroup.of a + e → (D (single a c)).coeff b = 0)
     (hnil : ∀ g : AddMonoidAlgebra k S, ∃ n : ℕ, 0 < n ∧ D^[n] g = 0)
     (f : AddMonoidAlgebra k S) (hf : f ≠ 0) (m : S) :
     D (f * single m 1) = 0 → D f = 0 ∧ D (single m 1) = 0 := by

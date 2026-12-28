@@ -416,7 +416,7 @@ coordinates with law `N(a j, N0/2)`. -/
 theorem projectionStatistic_hasLaw {ι : Type*} [Fintype ι] [DecidableEq ι] (T : ℝ)
     (φ : ι → ℝ → ℝ) (horth : IsOrthonormalOn T φ)
     (hint : ∀ i j, IntervalIntegrable (fun t => φ i t * φ j t) volume 0 T)
-    (N0 : ℝ) (hN0 : 0 < N0) (a : ι → ℝ) :
+    (N0 : ℝ) (a : ι → ℝ) :
     HasLaw (projectionStatistic T φ) (Measure.pi fun j => gaussianReal (a j) (noiseVariance N0))
       (receivedWaveformLaw T φ N0 a) := by
   have hZ : ∀ i, HasLaw (fun z : ι → ℝ => z i) (gaussianReal 0 (noiseVariance N0))
@@ -442,7 +442,7 @@ coordinates. -/
 theorem projectionStatistic_sufficient_correct {ι : Type*} [Fintype ι] [DecidableEq ι]
     (T : ℝ) (φ : ι → ℝ → ℝ) (horth : IsOrthonormalOn T φ)
     (hint : ∀ i j, IntervalIntegrable (fun t => φ i t * φ j t) volume 0 T)
-    (N0 : ℝ) (hN0 : 0 < N0) :
+    (N0 : ℝ) :
     (∀ (a : ι → ℝ) (z : ι → ℝ),
       synthesize φ (projectionStatistic T φ
         (receivedWaveform φ a (fun (i : ι) (z : ι → ℝ) => z i) z))
@@ -454,7 +454,7 @@ theorem projectionStatistic_sufficient_correct {ι : Type*} [Fintype ι] [Decida
         (receivedWaveformLaw T φ N0 a) := by
   exact ⟨fun a z => synthesize_projectionObservation T φ horth hint a _ z,
     projectionStatistic_isSufficient T φ horth hint N0,
-    projectionStatistic_hasLaw T φ horth hint N0 hN0⟩
+    projectionStatistic_hasLaw T φ horth hint N0⟩
 
 /-! ## D. The in-phase and quadrature carriers -/
 

@@ -88,7 +88,7 @@ public theorem hardness_amplification (c : ℕ) (hc : 0 < c) :
     exact absurd G.size (not_lt.mpr (h1.trans h2))
   -- The design.
   have hspec := Cslib.NisanWigdersonDesign.greedyDesign_spec (ℓ := pD1 c ℓ) (n := pN1 c ℓ)
-    (a := pInter c ℓ) G.n1_pos G.inter_pos G.inter_lt G.design_bound
+    (a := pInter c ℓ) G.inter_lt G.design_bound
   obtain ⟨hinj, hdes⟩ := designMap_spec c ℓ hspec.1 (hspec.2.trans G.nthRoot_eq)
   -- The amplified function is hard on average on `n₂` bits.
   have key : ∀ C' : List (ACGate (pN2 c ℓ)), IsCircuit C' → C'.length ≤ 2 ^ (ℓ / pA c) →

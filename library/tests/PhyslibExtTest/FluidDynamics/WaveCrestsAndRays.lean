@@ -58,8 +58,8 @@ example :
   have hΩ (y : Fin 3 → ℝ) : partialDeriv Ω 1 y = -1 := by simp [partialDeriv, Ω]
   have hq (y : Fin 3 → ℝ) : partialDeriv Ω 0 y = 0 := by simp [partialDeriv, Ω]
   have hr := dispersiveRay_equations (I := univ) (J := Ioi 0) (L := Ioi 0)
-    (θ := θ) (Ω := Ω) (X := fun _ => 2) isOpen_univ isPreconnected_univ isOpen_Ioi
-    isPreconnected_Ioi isOpen_Ioi isPreconnected_Ioi (Subset.refl _)
+    (θ := θ) (Ω := Ω) (X := fun _ => 2) isOpen_univ isOpen_Ioi
+    isOpen_Ioi isPreconnected_Ioi (Subset.refl _)
     (by unfold θ; fun_prop) (by intro z _ hz; rw [hx]; exact hz)
     (by intros; unfold Ω; fun_prop) (by intro z _ _; rw [ht]; rfl)
     contDiffOn_const (fun _ _ => mem_univ _)
@@ -98,8 +98,8 @@ example (s : ℝ) :
   have hΩ (y : Fin 3 → ℝ) : partialDeriv Ω 2 y = 2 := by simp [partialDeriv, Ω]
   have hq (y : Fin 3 → ℝ) : partialDeriv Ω 0 y = 0 := by simp [partialDeriv, Ω]
   have hr := dispersiveRay_equations (I := univ) (J := univ) (L := univ)
-    (θ := θ) (Ω := Ω) (X := fun _ => 0) isOpen_univ isPreconnected_univ isOpen_univ
-    isPreconnected_univ isOpen_univ isPreconnected_univ (Subset.refl _)
+    (θ := θ) (Ω := Ω) (X := fun _ => 0) isOpen_univ isOpen_univ
+    isOpen_univ isPreconnected_univ (Subset.refl _)
     (by unfold θ; fun_prop) (by intro z _ _; rw [hx]; exact one_pos)
     (by intros; unfold Ω; fun_prop) (by intro z _ _; rw [ht, neg_neg]; rfl)
     contDiffOn_const (fun _ _ => mem_univ _)
@@ -123,8 +123,8 @@ example (t : ℝ) :
     simp [partialDeriv, θ]
   have h := surfaceGravityRay_equations (I := univ) (J := univ) (L := univ)
     (θ := θ) (h := fun _ => 1) (g := 1) (U := fun _ => 0) (X := X)
-    isOpen_univ isPreconnected_univ isOpen_univ isPreconnected_univ isOpen_univ
-    isPreconnected_univ (Subset.refl _) one_pos contDiffOn_const (fun _ _ => one_pos)
+    isOpen_univ isOpen_univ isOpen_univ isPreconnected_univ (Subset.refl _) one_pos
+    contDiffOn_const (fun _ _ => one_pos)
     contDiffOn_const (by unfold θ; fun_prop) (by intro z _ _; rw [hx]; exact one_pos)
     (by unfold X; fun_prop) (fun _ _ => mem_univ _)
   have hr := h (by intro z _ _; simp [ht, hx]) (by

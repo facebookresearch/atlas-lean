@@ -305,10 +305,8 @@ mass function on the canonical trees on `W`, extended by zero elsewhere, assume 
 every fixed exterior the mass with a given canonical split of the missing clade equals
 its conditional split probability times the mass with any resolution of that clade.
 Then every canonical tree on `W` has mass the product of its conditional probabilities
-at internal clades. Nonnegativity and zero extension specify the posterior; the algebraic
-identity only needs normalisation and the exterior equalities. -/
-theorem posterior_eq_product (p : Topology X → ℝ) (_hn : ∀ t, 0 ≤ p t)
-    (_hz : ∀ t ∉ topologies W, p t = 0) (hp : ∑ t ∈ topologies W, p t = 1)
+at internal clades. -/
+theorem posterior_eq_product (p : Topology X → ℝ) (hp : ∑ t ∈ topologies W, p t = 1)
     (hind : ∀ (k : List (Bool × Topology X)) (A B : Finset X),
       A.Nonempty → B.Nonempty → Disjoint A B → A.min < B.min →
       (∑ l ∈ topologies A, ∑ r ∈ topologies B, p (graft k (node l r))) =

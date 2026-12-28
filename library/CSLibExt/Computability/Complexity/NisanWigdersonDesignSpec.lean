@@ -303,14 +303,13 @@ theorem length_greedyDesign_le (ℓ n a : ℕ) :
   rw [greedyDesign_eq, List.length_take]
   exact min_le_left _ _
 
-/-- **Greedy construction of combinatorial designs.** If $0 < a < n$ and $10 n^2 < a \ell$, then
+/-- **Greedy construction of combinatorial designs.** If $a < n$ and $10 n^2 < a \ell$, then
 the greedy family `greedyDesign ℓ n a` is an $(\ell, n, a)$-design with exactly
-$\lfloor (2^a)^{1/10} \rfloor$ blocks. The hypotheses $0 < n$ and $0 < a$ are kept although the
-proof does not use them: they follow from $a < n$ and $10 n^2 < a \ell$.
+$\lfloor (2^a)^{1/10} \rfloor$ blocks.
 
 Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
 (§16.2, Lemma 16.18)][arora2007complexity]. -/
-theorem greedyDesign_spec {ℓ n a : ℕ} (_hn : 0 < n) (_ha : 0 < a) (han : a < n)
+theorem greedyDesign_spec {ℓ n a : ℕ} (han : a < n)
     (hbound : 10 * n ^ 2 < a * ℓ) :
     IsDesign ℓ n a (greedyDesign ℓ n a) ∧
       (greedyDesign ℓ n a).length = Nat.nthRoot 10 (2 ^ a) := by

@@ -195,8 +195,8 @@ pp. 42–44)][ivrii2021partial] (not read; unverified).
 Source: [T. Halsne et al., *Ocean wave tracing v.1: a numerical solver of the wave ray
 equations for ocean waves on variable currents at arbitrary depths* (§2.1,
 (2)–(10), pp. 6516–6517)][halsne2023tracing] (not read; unverified). -/
-theorem dispersiveRay_equations {I J L : Set ℝ} (hI : IsOpen I) (_hIc : IsPreconnected I)
-    (hJ : IsOpen J) (_hJc : IsPreconnected J) (hL : IsOpen L) (hLc : IsPreconnected L)
+theorem dispersiveRay_equations {I J L : Set ℝ} (hI : IsOpen I)
+    (hJ : IsOpen J) (hL : IsOpen L) (hLc : IsPreconnected L)
     (hLJ : L ⊆ J) {θ : (Fin 2 → ℝ) → ℝ} {Ω : (Fin 3 → ℝ) → ℝ}
     (hθ : ContDiffOn ℝ 2 θ {z | z 0 ∈ I ∧ z 1 ∈ J})
     (hk : ∀ z : Fin 2 → ℝ, z 0 ∈ I → z 1 ∈ J → 0 < partialDeriv θ 0 z)
@@ -320,8 +320,8 @@ equations for ocean waves on variable currents at arbitrary depths* (§2.1, disp
 Source: [V. Ivrii, *Partial Differential Equations* (7 June 2021 snapshot, §2.2.2,
 (2.2.2), (2.2.5)–(2.2.8) and Remark 2.2.3, (2.2.10)–(2.2.11),
 pp. 42–44)][ivrii2021partial] (not read; unverified). -/
-theorem surfaceGravityRay_equations {I J L : Set ℝ} (hI : IsOpen I) (hIc : IsPreconnected I)
-    (hJ : IsOpen J) (hJc : IsPreconnected J) (hL : IsOpen L) (hLc : IsPreconnected L)
+theorem surfaceGravityRay_equations {I J L : Set ℝ} (hI : IsOpen I)
+    (hJ : IsOpen J) (hL : IsOpen L) (hLc : IsPreconnected L)
     (hLJ : L ⊆ J) {θ U : (Fin 2 → ℝ) → ℝ} {h : ℝ → ℝ} {g : ℝ} (hg : 0 < g)
     (hh : ContDiffOn ℝ 1 h I) (hhp : ∀ x ∈ I, 0 < h x)
     (hU : ContDiffOn ℝ 1 U {z | z 0 ∈ I ∧ z 1 ∈ J})
@@ -357,7 +357,7 @@ theorem surfaceGravityRay_equations {I J L : Set ℝ} (hI : IsOpen I) (hIc : IsP
       ContDiffAt ℝ 1 Ω ![partialDeriv θ 0 z, z 0, z 1] :=
     (current_branch (hs _ _ (hk z hx hs') hx) (hu _ _ hx hs')).1
   obtain ⟨dx, dk, dw, _⟩ :=
-    (dispersiveRay_equations hI hIc hJ hJc hL hLc hLJ hθ hk hΩ he hX hXI hvel).1 t ht
+    (dispersiveRay_equations hI hJ hL hLc hLJ hθ hk hΩ he hX hXI hvel).1 t ht
   obtain ⟨_, hq, hx, hs'⟩ := current_branch
     (hs (K t) (X t) (hk ![X t, t] (hXI ht) (hLJ ht)) (hXI ht))
     (hu _ _ (hXI ht) (hLJ ht))
