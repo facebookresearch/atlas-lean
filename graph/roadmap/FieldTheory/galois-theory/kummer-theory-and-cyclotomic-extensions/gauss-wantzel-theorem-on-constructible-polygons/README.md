@@ -9,7 +9,10 @@
 ## Construction fields and quadratic towers
 
 - [Complex subfields closed for straightedge-and-compass construction](complex-subfields-closed-for-construction.md)
-- [The field of points constructible from prescribed initial data](construction-field-from-initial-points.md)
+- [Straightedge-and-compass closure of an arbitrary set of plane points](arbitrary-set-straightedge-and-compass-closure.md)
+- [The closure of an arbitrary set of plane points as a union over finite subsets](closure-of-an-arbitrary-set-from-finite-subsets.md)
+- [Straightedge-and-compass closed point sets containing zero and one are constructible fields](closed-point-sets-are-constructible-fields.md)
+- [The field of points constructible from prescribed initial data](constructible-field-from-initial-points.md)
 - [Real and complex subfields closed under square roots](real-and-complex-construction-fields.md)
 - [Quadratic towers for constructions from a conjugation-stable field](quadratic-towers-from-a-complex-base.md)
 - [Real constructions from the unit segment by positive square-root adjunctions](positive-square-root-towers.md)
