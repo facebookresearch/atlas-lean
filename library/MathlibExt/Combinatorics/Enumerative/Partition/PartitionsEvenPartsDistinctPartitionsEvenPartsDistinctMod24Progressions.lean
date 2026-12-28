@@ -12,18 +12,15 @@ public import Mathlib.Data.Nat.ModEq
 public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
-import Mathlib.Combinatorics.Enumerative.Partition.GenFun
 import Mathlib.Data.Int.Init
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Tactic.LinearCombination
-import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
+import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductModThree
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2DivF1F4Dissection
 import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2DivF1SqDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2SqDivF1Dissection
-import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerProductPowPrimePowCongruence
 
 /-!
 # Congruences modulo 24 for partitions with distinct even parts
@@ -48,7 +45,6 @@ Hemjyoti Nath, *New Congruences for Partitions Where the Even Parts Are Distinct
 -/
 
 open PowerSeries
-open scoped PowerSeries.WithPiTopology
 
 namespace MetaMathlibExt
 
@@ -56,147 +52,27 @@ namespace PartitionsEvenPartsDistinctMod24Aux
 
 /-! ### The generating function `f_4 / f_1` -/
 
-private def pedWeight (i c : ℕ) : ℤ := if Even i ∧ c ≠ 1 then 0 else 1
-
 private noncomputable def pedSeries : ℤ⟦X⟧ :=
   PowerSeries.mk fun n => (distinctEvenPartsCount n : ℤ)
 
 private theorem coeff_pedSeries (n : ℕ) : coeff n pedSeries = (distinctEvenPartsCount n : ℤ) :=
   coeff_mk _ _
 
-private theorem genFun_pedWeight : Nat.Partition.genFun pedWeight = pedSeries := by
-  classical
-  ext n
-  rw [Nat.Partition.coeff_genFun, coeff_pedSeries]
-  calc
-    _ = ∑ p : Nat.Partition n,
-        if (∀ i ∈ p.parts, Even i → p.parts.count i = 1) then (1 : ℤ) else 0 := by
-      apply Finset.sum_congr rfl
-      intro p _
-      simp only [Finsupp.prod, Multiset.toFinsupp_support, Multiset.toFinsupp_apply]
-      by_cases h : ∀ i ∈ p.parts, Even i → p.parts.count i = 1
-      · rw [ite_eq_left h]
-        exact Finset.prod_eq_one fun i hi => by
-          by_cases he : Even i
-          · simp [pedWeight, h i (Multiset.mem_toFinset.mp hi) he]
-          · simp [pedWeight, he]
-      · obtain ⟨i, hi, he, hn⟩ : ∃ i ∈ p.parts, Even i ∧ p.parts.count i ≠ 1 := by
-          simpa using h
-        rw [ite_eq_right h]
-        exact Finset.prod_eq_zero (Multiset.mem_toFinset.mpr hi) (by simp [pedWeight, he, hn])
-    _ = _ := by rw [← Finset.sum_filter]; simp [distinctEvenPartsCount]
-
-private noncomputable def pedFactor (i : ℕ) : ℤ⟦X⟧ :=
-  1 + ∑' j : ℕ, (pedWeight i (j + 1)) • X ^ (i * (j + 1))
-
-private theorem pedFactor_even (i : ℕ) (he : Even i) : pedFactor i = 1 + X ^ i := by
-  rw [pedFactor, tsum_eq_single 0]
-  · simp [pedWeight]
-  · intro j hj
-    simp [pedWeight, he, hj]
-
-private theorem pedFactor_mul_sub_odd (i : ℕ) (hi : i ≠ 0) (ho : Odd i) :
-    pedFactor i * (1 - X ^ i) = 1 := by
-  let y := (X : ℤ⟦X⟧) ^ i
-  have hy : constantCoeff y = 0 := by simp [y, hi]
-  have hs := WithPiTopology.summable_pow_of_constantCoeff_eq_zero hy
-  have hg := WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero hy
-  have he : pedFactor i = 1 + y * ∑' j : ℕ, y ^ j := by
-    rw [pedFactor, ← hs.tsum_mul_left]
-    congr 1
-    apply tsum_congr
-    intro j
-    simp [pedWeight, (Nat.not_even_iff_odd.mpr ho), y, pow_mul, pow_succ']
-  change pedFactor i * (1 - y) = 1
-  rw [he]
-  linear_combination y * hg
-
-private theorem continuous_expand {k : ℕ} (hk : k ≠ 0) : Continuous (expand k hk (R := ℤ)) := by
-  rw [continuous_iff_continuousAt]
-  intro F
-  rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-  intro n
-  by_cases hd : k ∣ n
-  · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-  · simp [coeff_expand, hd]
-
 private theorem pedSeries_mul_euler : pedSeries * qEulerProduct 1 = qEulerProduct 4 := by
-  rw [qEulerProduct_one, qEulerProduct_eq_expand 4 (by decide), ← genFun_pedWeight]
-  let f (j : ℕ) : ℤ⟦X⟧ := if Odd (j + 1) then 1 else 1 - X ^ (2 * (j + 1))
-  have hEuler := WithPiTopology.hasProd_one_sub_X_pow ℤ
-  have hPed : HasProd (fun j : ℕ => pedFactor (j + 1)) (Nat.Partition.genFun pedWeight) :=
-    Nat.Partition.hasProd_genFun pedWeight
-  have hProd : HasProd f (Nat.Partition.genFun pedWeight * pentagonalSeries ℤ) := by
-    refine (hPed.mul hEuler).congr_fun fun j => ?_
-    by_cases ho : Odd (j + 1)
-    · simpa [f, ho] using (pedFactor_mul_sub_odd _ j.succ_ne_zero ho).symm
-    · have he := Nat.not_odd_iff_even.mp ho
-      simp only [f, ite_eq_right ho, pedFactor_even _ he, pow_mul]
-      ring
-  have hEven : HasProd (fun j => f (2 * j)) 1 := by
-    apply hasProd_one.congr_fun
-    simp [f, parity_simps]
-  have hOdd : HasProd (fun j => f (2 * j + 1))
-      (expand 4 (by decide) (pentagonalSeries ℤ)) := by
-    refine (hEuler.map _ (continuous_expand (k := 4) (by decide))).congr_fun fun j => ?_
-    have he : Even (2 * j + 1 + 1) := ⟨j + 1, by ring⟩
-    simp only [Function.comp_apply, f, Nat.not_odd_iff_even.mpr he, ite_false,
-      map_sub, map_one, map_pow, expand_X, ← pow_mul]
-    congr 2
-    omega
-  exact hProd.unique (by simpa only [one_mul] using hEven.even_mul_odd hOdd)
+  rw [qEulerProduct_one, qEulerProduct_eq_expand 4 (by decide)]
+  exact distinctEvenPartsCount_mul_pentagonalSeries
 
 /-! ### Modulo three -/
 
 local notation "R" => (ZMod 3)⟦X⟧
 
-private noncomputable def e (k : ℕ) : R :=
-  map (Int.castRingHom (ZMod 3)) (qEulerProduct k)
-
-private theorem e_constant (k : ℕ) (hk : 1 ≤ k) : constantCoeff (e k) = 1 := by
-  rw [← coeff_zero_eq_constantCoeff]
-  simp only [e, coeff_map, coeff_zero_eq_constantCoeff,
-    constantCoeff_qEulerProduct hk, Int.coe_castRingHom, Int.cast_one]
-
-private theorem e_cube (k : ℕ) (hk : 1 ≤ k) : e k ^ 3 = e (3 * k) := by
-  ext n
-  have h := qEulerProduct_pow_prime_pow_congruence 3 1 1 k (by decide)
-    (by decide) (by decide) hk n
-  have hc : ((coeff n (qEulerProduct k ^ 3) : ℤ) : ZMod 3) =
-      ((coeff n (qEulerProduct (3 * k)) : ℤ) : ZMod 3) := by
-    apply (ZMod.intCast_eq_intCast_iff _ _ 3).mpr
-    simpa only [pow_one, mul_one, Nat.sub_self, pow_zero] using h
-  simpa only [e, ← map_pow, coeff_map, Int.coe_castRingHom] using hc
-
-private noncomputable def u (k : ℕ) : Rˣ :=
-  if hk : 1 ≤ k then
-    { val := e k
-      inv := invOfUnit (e k) 1
-      val_inv := mul_invOfUnit (e k) 1 (by simpa using e_constant k hk)
-      inv_val := invOfUnit_mul (e k) 1 (by simpa using e_constant k hk) }
-  else 1
-
-private theorem coe_u (k : ℕ) (hk : 1 ≤ k) : (u k : R) = e k := by
-  simp [u, hk]
+open QEulerProductModThree
+open QEulerProductModThree renaming eulerUnit → u, eulerUnit_cube → u_cube,
+  eulerUnit_expand → u_expand
 
 private theorem map_q (k : ℕ) (hk : 1 ≤ k) :
     map (Int.castRingHom (ZMod 3)) (qEulerProduct k) = (u k : R) :=
-  (coe_u k hk).symm
-
-private theorem u_cube (k : ℕ) (hk : 1 ≤ k) : u k ^ 3 = u (3 * k) := by
-  apply Units.val_injective
-  simpa only [Units.val_pow_eq_pow_val, coe_u k hk, coe_u (3 * k) (by omega)] using e_cube k hk
-
-private theorem e_expand (p k : ℕ) (hp : 1 ≤ p) (hk : 1 ≤ k) :
-    e (p * k) = expand p (by omega) (e k) := by
-  simp only [e, qEulerProduct_eq_expand (p * k) (by positivity),
-    qEulerProduct_eq_expand k (by omega), expand_mul_eq_comp p (by omega) k (by omega),
-    AlgHom.comp_apply, map_expand]
-
-private theorem u_expand (p k : ℕ) (hp : 1 ≤ p) (hk : 1 ≤ k) :
-    u (p * k) = Units.map (expand p (by omega)).toMonoidHom (u k) := by
-  apply Units.val_injective
-  simpa [Units.coe_map, coe_u k hk, coe_u (p * k) (by nlinarith)] using e_expand p k hp hk
+  (coe_eulerUnit k hk).symm
 
 private theorem u3 : u 3 = u 1 ^ 3 := (u_cube 1 (by decide)).symm
 
@@ -221,54 +97,13 @@ local macro "unit_eq" : tactic => `(tactic| (
   simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_one]
   ring))
 
-private noncomputable def triple : R →+* R := (expand 3 (by decide)).toRingHom
-
-private noncomputable def double : R →+* R := (expand 2 (by decide)).toRingHom
-
-private theorem triple_cube (f : R) : triple f = f ^ 3 := by
-  simpa [triple, ZMod.card] using FiniteField.PowerSeries.expand_card f
-
 private theorem triple_unit (x : Rˣ) : triple (x : R) = ((x ^ 3 : Rˣ) : R) := by
-  rw [triple_cube, Units.val_pow_eq_pow_val]
-
-private theorem double_triple (f : R) : double (triple f) = triple (double f) := by
-  rw [triple_cube, map_pow, triple_cube]
-
-private theorem triple_X : triple (X : R) = X ^ 3 := by
-  simp [triple]
-
-private theorem double_X : double (X : R) = X ^ 2 := by
-  simp [double]
+  simpa only [triple, ZMod.card, Units.val_pow_eq_pow_val] using
+    FiniteField.PowerSeries.expand_card (x : R)
 
 private theorem double_val {x y : Rˣ} (h : Units.map double.toMonoidHom x = y) :
     double (x : R) = y := by
   simpa [Units.coe_map] using congrArg Units.val h
-
-private noncomputable def slice (r : ℕ) : R →+ R where
-  toFun f := mk fun n => coeff (3 * n + r) f
-  map_zero' := by ext n; simp
-  map_add' f g := by ext n; simp
-
-private theorem coeff_slice (r n : ℕ) (f : R) : coeff n (slice r f) = coeff (3 * n + r) f := by
-  change coeff n (mk fun k => coeff (3 * k + r) f) = coeff (3 * n + r) f
-  simp only [coeff_mk]
-
-private theorem slice_shift (r s : ℕ) (f : R) (hr : r < 3) (hs : s < 3) :
-    slice r (X ^ s * triple f) = if r = s then f else 0 := by
-  by_cases hrs : r = s
-  · rw [ite_eq_left hrs]
-    subst s
-    ext n
-    rw [coeff_slice]
-    have hle : r ≤ 3 * n + r := by omega
-    simp [coeff_X_pow_mul', hle, triple, coeff_expand_mul]
-  · rw [ite_eq_right hrs]
-    ext n
-    rw [coeff_slice, map_zero]
-    by_cases hle : s ≤ 3 * n + r
-    · have hdiv : ¬ 3 ∣ 3 * n + r - s := by omega
-      simp [coeff_X_pow_mul', triple, hle, coeff_expand, hdiv]
-    · simp [coeff_X_pow_mul', hle]
 
 private theorem slice_dissection (r : ℕ) (hr : r < 3) (a b c : R) :
     slice r (X ^ 0 * triple a + X ^ 1 * triple b + X ^ 2 * triple c) =
@@ -420,9 +255,9 @@ private theorem pedMod3_split : pedMod3 =
       triple (double ((u 3 ^ 2 / u 6 : Rˣ) : R)) +
         (-2 * X ^ 2) * triple (double ((u 1 * u 6 ^ 2 / (u 2 * u 3) : Rˣ) : R)) := by
     rw [phi_split]
-    simp only [map_add, map_mul, map_neg, map_ofNat, double_X, double_triple]
+    simp only [map_add, map_mul, map_neg, map_ofNat, double, triple, expand_X, ← expand_mul]
   rw [hP, hD, psi_split]
-  simp only [map_add, map_mul, map_pow, map_neg, map_ofNat, triple_X]
+  simp only [map_add, map_mul, map_pow, map_neg, map_ofNat, triple, expand_X]
   ring
 
 /-- The first slice of `pedMod3` as a combination of the dissected quotients. -/
@@ -469,9 +304,10 @@ private theorem slice_one_split : slice 1 pedMod3 =
       (2 * X ^ 2) * triple (double ((u 2 ^ 3 * u 3 ^ 3 / u 1 ^ 7 : Rˣ) : R)) +
       (4 * X ^ 4) * triple (double ((u 2 ^ 2 * u 6 ^ 3 / u 1 ^ 6 : Rˣ) : R)) := by
     rw [inv_phi_split]
-    simp only [map_add, map_mul, map_pow, map_ofNat, double_X, double_triple, ← pow_mul]
+    simp only [map_add, map_mul, map_pow, map_ofNat, double, triple, expand_X, ← expand_mul,
+      ← pow_mul]
   rw [slice_one_eq, hD, quotient_split]
-  simp only [map_add, map_mul, map_pow, map_neg, map_ofNat, triple_X]
+  simp only [map_add, map_mul, map_pow, map_neg, map_ofNat, triple, expand_X]
   ring
 
 private theorem slice_two_slice_one : slice 2 (slice 1 pedMod3) = 0 := by

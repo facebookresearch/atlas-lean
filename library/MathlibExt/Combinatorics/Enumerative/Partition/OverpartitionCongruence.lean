@@ -2721,6 +2721,18 @@ private theorem coeff_shifted_mul (F : ℤ⟦X⟧) (n : ℕ) :
 end distinctEvenPartsSquareAux
 
 open distinctEvenPartsSquareAux in
+/-- **Euler product for partitions with distinct even parts.** Let $E(q)$ be Euler's
+pentagonal series and $P(q)$ the series whose coefficient of $q^n$ counts partitions of
+$n\ge 0$ with each even part occurring at most once. Then $P(q)E(q)=E(q^4)$ in $\mathbb{Z}[[q]]$. -/
+public theorem distinctEvenPartsCount_mul_pentagonalSeries :
+    (mk fun n => (distinctEvenPartsCount n : ℤ)) * pentagonalSeries ℤ =
+      expand 4 (by decide) (pentagonalSeries ℤ) := by
+  have h : (mk fun n => (distinctEvenPartsCount n : ℤ)) = pedSeries := by
+    ext n
+    rw [coeff_mk, coeff_pedSeries]
+  rw [h, ped_mul_euler]
+
+open distinctEvenPartsSquareAux in
 /-- **Merca's square recurrence for partitions with distinct even parts.** Let
 $\operatorname{ped}(m)$ be the number of partitions of $m$ in which no even part is repeated. For
 every $n \ge 0$, the sum $\sum_j (-1)^j \operatorname{ped}(n - 2j^2)$ over the integers $j$ with
