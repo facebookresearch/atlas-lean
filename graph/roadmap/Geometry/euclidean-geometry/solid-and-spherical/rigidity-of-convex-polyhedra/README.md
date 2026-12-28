@@ -17,4 +17,6 @@ asks which intrinsic metrics admit a convex realisation.
 - [Intrinsic images of faces of a convex polytope](intrinsic-images-of-faces.md)
 - [Common refinement under an intrinsic isometry](common-refinement-of-intrinsic-faces.md)
 - [Alexandrov's uniqueness theorem](alexandrov-intrinsic-rigidity.md)
+- [Intrinsic convexity of an abstract polyhedral surface](intrinsic-convexity-of-a-polyhedral-surface.md)
+- [Mapping lemma for proper injections between manifolds](mapping-lemma-for-proper-injections.md)
 - [Alexandrov's existence theorem](alexandrov-existence-theorem.md)
