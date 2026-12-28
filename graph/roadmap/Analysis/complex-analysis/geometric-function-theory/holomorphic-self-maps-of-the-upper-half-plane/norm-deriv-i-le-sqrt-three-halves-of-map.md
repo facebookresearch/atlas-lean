@@ -3,7 +3,10 @@
 Let
 $\mathbb{H}=\{z\in\mathbb{C} : \mathrm{Im}\,z>0\}$ be the upper half-plane, and let $f$ be a
 complex function that is holomorphic on $\mathbb{H}$, maps $\mathbb{H}$ into $\mathbb{H}$, and
-satisfies $f(i)=e^{2\pi i/3}$. Then $|f'(i)|\le\sqrt{3/2}$.
+satisfies $\mathrm{Im}\,f(i)\le\sqrt{3/2}$. Then $|f'(i)|\le\sqrt{3/2}$.
+
+The proof gives $|f'(i)|\le\mathrm{Im}\,f(i)$. The cited problem is the special case
+$f(i)=e^{2\pi i/3}$, where $\mathrm{Im}\,f(i)=\sqrt{3}/2\le\sqrt{3/2}$.
 
 ## Sources
 
