@@ -18,7 +18,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import all CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.Composition
@@ -384,19 +384,10 @@ private def verify (q : List Bool × List Bool) : Bool :=
 /-! ### The raw check reads the decoded instance -/
 
 -- Other NP-membership proofs carry the same private decoding glue (`decodeNat_eq_of_decode`,
--- `blocks_of_decode`, `decode_frames` and `size_decodeNat_le` below); each piece can become one
--- shared lemma.
+-- `decode_frames` and `size_decodeNat_le`). `checkRaw_eq` reuses `FrameLoop.blocks_of_decode`.
 private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
-
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, undelimitBlocks x = some bs ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
 
 private theorem decode_frames {α : Type} [BitstringEncoding α] {bs : List (List Bool)}
     {as : List α} (h : List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as) :
