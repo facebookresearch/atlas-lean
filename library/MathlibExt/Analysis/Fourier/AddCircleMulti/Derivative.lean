@@ -492,13 +492,6 @@ private theorem fourier_coe_exp {T : ℝ} (n : ℤ) (t : ℝ) :
       = Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (n : ℂ) * (t : ℂ) / (T : ℂ)) := by
   simp only [fourier_apply, fourier_coe_apply']
 
-private theorem fourier_neg_coe (n : ℤ) (t : ℝ) :
-    (fourier (-n)) (t : AddCircle (1 : ℝ))
-      = Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (n : ℂ) * (t : ℂ)) := by
-  rw [fourier_coe_exp]
-  congr 1
-  push_cast
-  ring_nf
 
 private theorem insertCoord_eq_const_add_smul_single {n : ℕ} (j : Fin (n + 1)) (t : ℝ)
     (y : Fin n → ℝ) :
