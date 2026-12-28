@@ -156,10 +156,6 @@ private theorem splitBit_high {m t : ℕ} (r : Fin (2 ^ t)) (u : Fin (2 ^ m)) (k
   unfold splitBit
   rw [ite_eq_right (by omega), Nat.add_sub_cancel_left]
 
-private theorem fin2_ne_one {x : Fin 2} (h : x ≠ 1) : x = 0 := by
-  revert h
-  fin_cases x <;> decide
-
 private theorem fin2_ne_zero {x : Fin 2} (h : x ≠ 0) : x = 1 := by
   revert h
   fin_cases x <;> decide

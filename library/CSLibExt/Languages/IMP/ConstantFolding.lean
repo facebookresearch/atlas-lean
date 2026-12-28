@@ -58,9 +58,6 @@ private theorem litVal_eq_some {e : AExp} {n : Nat}
     (h : litVal e = some n) : e = .const n := by
   cases e <;> simp_all [litVal]
 
-private theorem zero_sub_nat (n : Nat) : 0 - n = 0 := by
-  omega
-
 /-- Fold arithmetic expressions using known constants. -/
 def afold : ConstTable → AExp → AExp
   | _, .const v => .const v

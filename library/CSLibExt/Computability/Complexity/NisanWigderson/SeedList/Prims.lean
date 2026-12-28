@@ -98,9 +98,6 @@ theorem polyOp2 {a b : List Bool → Bool} (ha : IsPolyTime a) (hb : IsPolyTime 
   rw [e]
   exact polyIte ha (polyIte hb (polyConst _) (polyConst _)) (polyIte hb (polyConst _) (polyConst _))
 
-private theorem isEmpty_eq_decide (l : List Bool) : l.isEmpty = decide (l.length = 0) := by
-  cases l <;> simp
-
 /-! ### Growth bounds -/
 
 private theorem fld_succ (i : ℕ) (s : List Bool) : fld (i + 1) s = fld i (afterFrame s) := by
