@@ -53,16 +53,21 @@ open scoped Pointwise
 
 namespace Complex
 
-/-- If `μ₁ * μ₂ * ‖v‖ ^ 2 = ρ ^ 2` and `μ₁ ≠ μ₂`, then `p = c + μ₁ v` and `q = c + μ₂ v` are
+/-- If `μ₁ * μ₂ * ‖v‖ ^ 2 = ρ ^ 2`, then `p = c + μ₁ v` and `q = c + μ₂ v` are
 symmetric with respect to the circle of centre `c` and radius `ρ`, and the Möbius transformation
-`z ↦ (z - p) / (z - q)` maps this circle onto the circle of centre `0` and radius `√(μ₁ / μ₂)`. -/
+`z ↦ (z - p) / (z - q)` maps this circle onto the circle of centre `0` and radius `√(μ₁ / μ₂)`.
+No separate condition `μ₁ ≠ μ₂` is needed: `det g = (μ₁ - μ₂) v` is nonzero, so `p ≠ q`. -/
 private lemma smul_coe_sphere_eq_sphere_zero {g : GL (Fin 2) ℂ} {c v : ℂ} {μ₁ μ₂ ρ : ℝ}
     (h00 : g 0 0 = 1) (h01 : g 0 1 = -(c + μ₁ * v)) (h10 : g 1 0 = 1)
-    (h11 : g 1 1 = -(c + μ₂ * v)) (hρ : 0 < ρ) (h : μ₁ * μ₂ * ‖v‖ ^ 2 = ρ ^ 2)
-    (hne : μ₁ ≠ μ₂) :
+    (h11 : g 1 1 = -(c + μ₂ * v)) (hρ : 0 < ρ) (h : μ₁ * μ₂ * ‖v‖ ^ 2 = ρ ^ 2) :
     0 < √(μ₁ / μ₂) ∧
       g • ((↑) '' sphere c ρ : Set (OnePoint ℂ)) =
         ((↑) '' sphere (0 : ℂ) √(μ₁ / μ₂) : Set (OnePoint ℂ)) := by
+  have hne : μ₁ ≠ μ₂ := by
+    rintro rfl
+    have hdet := g.det_ne_zero
+    rw [Matrix.det_fin_two, h00, h01, h10, h11] at hdet
+    exact hdet (by ring)
   have hv : 0 < ‖v‖ ^ 2 := by
     refine (sq_nonneg _).lt_of_ne fun hv ↦ ?_
     rw [← hv, mul_zero] at h
@@ -196,10 +201,9 @@ public theorem exists_smul_sphere_eq_concentric_of_disjoint {a b : ℂ} {r s : �
   have h01 : g 0 1 = -(a + l₁ * (b - a)) := by simp [g]
   have h10 : g 1 0 = 1 := by simp [g]
   have h11 : g 1 1 = -(a + l₂ * (b - a)) := by simp [g]
-  obtain ⟨hrA, hgA⟩ := smul_coe_sphere_eq_sphere_zero h00 h01 h10 h11 hr hA hl
+  obtain ⟨hrA, hgA⟩ := smul_coe_sphere_eq_sphere_zero h00 h01 h10 h11 hr hA
   obtain ⟨hrB, hgB⟩ := smul_coe_sphere_eq_sphere_zero (c := b) (v := b - a) (μ₁ := l₁ - 1)
     (μ₂ := l₂ - 1) h00 (by rw [h01]; push_cast; ring) h10 (by rw [h11]; push_cast; ring) hs hB
-    (fun h ↦ hl (by linarith))
   exact ⟨g, 0, _, _, hrA, hrB, hgA, hgB⟩
 
 end Complex
