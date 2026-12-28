@@ -106,13 +106,20 @@ private theorem basis_eval_ne {n : ℕ} (y : Fin (n + 1) → ℝ) (i j : Fin (n 
     (h : i ≠ j) : (Lagrange.basis Finset.univ y i).eval (y j) = 0 :=
   Lagrange.evalBasis_of_ne y h
 
-/-- A Lagrange basis polynomial over `n + 1` nodes has degree at most `n`. -/
-private theorem basis_natDegree_le {n : ℕ} (y : Fin (n + 1) → ℝ) (hy : Function.Injective y)
+/-- A Lagrange basis polynomial over `n + 1` nodes has degree at most `n`. The nodes need not be
+distinct: each of the `n` factors has degree at most one, and a repeated node only makes a factor
+zero. -/
+private theorem basis_natDegree_le {n : ℕ} (y : Fin (n + 1) → ℝ)
     (i : Fin (n + 1)) : (Lagrange.basis Finset.univ y i).natDegree ≤ n := by
-  have hdeg := Lagrange.degree_basis (s := Finset.univ) (v := y) (i := i) hy.injOn
-    (Finset.mem_univ i)
-  simp only [Finset.card_univ, Fintype.card_fin, Nat.add_sub_cancel] at hdeg
-  exact le_of_eq (Polynomial.natDegree_eq_of_degree_eq_some hdeg)
+  classical
+  unfold Lagrange.basis
+  refine (Polynomial.natDegree_prod_le _ _).trans ?_
+  calc ∑ j ∈ Finset.univ.erase i, (Lagrange.basisDivisor (y i) (y j)).natDegree
+      ≤ ∑ _j ∈ Finset.univ.erase i, 1 := by
+        refine Finset.sum_le_sum fun j _ => ?_
+        unfold Lagrange.basisDivisor
+        exact (natDegree_C_mul_le _ _).trans (natDegree_X_sub_C_le _)
+    _ = n := by simp [Finset.card_erase_of_mem]
 
 /-- A value-matching summand vanishes at the other nodes. -/
 private theorem valTerm_eval_ne {n : ℕ} (y : Fin (n + 1) → ℝ) (f : ℝ → ℝ)
@@ -131,11 +138,10 @@ private theorem derivTerm_eval_ne {n : ℕ} (y : Fin (n + 1) → ℝ) (fp : Fin 
   simp [hermiteDerivTerm, eval_mul, eval_pow, eval_C, basis_eval_ne y i j h]
 
 /-- A derivative-matching summand vanishes at its own node. -/
-private theorem derivTerm_eval_self {n : ℕ} (y : Fin (n + 1) → ℝ) (hy : Function.Injective y)
+private theorem derivTerm_eval_self {n : ℕ} (y : Fin (n + 1) → ℝ)
     (fp : Fin (n + 1) → ℝ) (j : Fin (n + 1)) :
     (hermiteDerivTerm y fp j).eval (y j) = 0 := by
-  simp [hermiteDerivTerm, eval_mul, eval_pow, eval_sub, eval_X, eval_C,
-    basis_eval_self y hy j]
+  simp [hermiteDerivTerm, eval_mul, eval_pow, eval_sub, eval_X, eval_C]
 
 /-- The interpolating polynomial matches the function value at each node. -/
 private theorem hermitePoly_eval_self {n : ℕ} (y : Fin (n + 1) → ℝ)
@@ -147,7 +153,7 @@ private theorem hermitePoly_eval_self {n : ℕ} (y : Fin (n + 1) → ℝ)
     (fun h => absurd (Finset.mem_univ j) h)]
   rw [Finset.sum_eq_single j (fun i _ hij => derivTerm_eval_ne y fp i j hij)
     (fun h => absurd (Finset.mem_univ j) h)]
-  rw [valTerm_eval_self y hy f j, derivTerm_eval_self y hy fp j, add_zero]
+  rw [valTerm_eval_self y hy f j, derivTerm_eval_self y fp j, add_zero]
 
 /-- Evaluation of the derivative of the linear factor of a value-matching summand. -/
 private theorem hermiteA_deriv_eval {n : ℕ} (y : Fin (n + 1) → ℝ) (i : Fin (n + 1))
@@ -178,17 +184,32 @@ private theorem valTerm_deriv_eval_ne {n : ℕ} (y : Fin (n + 1) → ℝ) (f : �
     eval_mul, eval_C, eval_pow, hL]
 
 /-- The derivative of a value-matching summand vanishes at its own node: the two product-rule
-terms cancel. -/
+terms cancel. The nodes need not be distinct: the basis value `e` at its own node is a product of
+factors `(y j - y k)⁻¹ * (y j - y k) ∈ {0, 1}`, so `e ^ 2 = e`, which is all the cancellation
+needs. -/
 private theorem valTerm_deriv_eval_self {n : ℕ} (y : Fin (n + 1) → ℝ)
-    (hy : Function.Injective y) (f : ℝ → ℝ) (j : Fin (n + 1)) :
+    (f : ℝ → ℝ) (j : Fin (n + 1)) :
     (derivative (hermiteValTerm y f j)).eval (y j) = 0 := by
-  have hL : (Lagrange.basis Finset.univ y j).eval (y j) = 1 := basis_eval_self y hy j
+  classical
+  have hI : ((Lagrange.basis Finset.univ y j).eval (y j)) ^ 2 =
+      (Lagrange.basis Finset.univ y j).eval (y j) := by
+    unfold Lagrange.basis
+    rw [eval_prod, ← Finset.prod_pow]
+    refine Finset.prod_congr rfl fun k _ => ?_
+    unfold Lagrange.basisDivisor
+    simp only [eval_mul, eval_C, eval_sub, eval_X]
+    by_cases h : y j - y k = 0
+    · simp [h]
+    · rw [inv_mul_cancel₀ h]; norm_num
   have hLd : (derivative (Lagrange.basis Finset.univ y j)).eval (y j) =
       Lagrange.evalBasisDeriv y j (y j) := rfl
   simp only [hermiteValTerm, derivative_mul, derivative_C, derivative_pow, eval_add, eval_mul,
     eval_C, eval_pow, eval_one, eval_sub, eval_X, sub_self, zero_mul, zero_add, mul_zero,
-    add_zero, hL, hLd, hermiteA_deriv_eval]
-  ring
+    add_zero, hLd, hermiteA_deriv_eval]
+  set e := (Lagrange.basis Finset.univ y j).eval (y j)
+  have he : e * e = e := by rw [← sq]; exact hI
+  simp only [Nat.cast_ofNat]
+  linear_combination (-2 * f (y j) * Lagrange.evalBasisDeriv y j (y j)) * he
 
 /-- The derivative of a derivative-matching summand vanishes at the other nodes. -/
 private theorem derivTerm_deriv_eval_ne {n : ℕ} (y : Fin (n + 1) → ℝ)
@@ -222,7 +243,7 @@ private theorem hermitePoly_deriv_eval_self {n : ℕ} (y : Fin (n + 1) → ℝ)
     (fun h => absurd (Finset.mem_univ j) h)]
   rw [Finset.sum_eq_single j (fun i _ hij => derivTerm_deriv_eval_ne y fp i j hij)
     (fun h => absurd (Finset.mem_univ j) h)]
-  rw [valTerm_deriv_eval_self y hy f j, derivTerm_deriv_eval_self y hy fp j, zero_add]
+  rw [valTerm_deriv_eval_self y f j, derivTerm_deriv_eval_self y hy fp j, zero_add]
 
 /-- The linear factor of a value-matching summand has degree at most one. -/
 private theorem hermiteA_natDegree_le {n : ℕ} (y : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
@@ -243,11 +264,11 @@ private theorem hermiteB_natDegree_le {n : ℕ} (y : Fin (n + 1) → ℝ) (i : F
 
 /-- A value-matching summand has degree at most `2 * n + 1`. -/
 private theorem valTerm_natDegree_le {n : ℕ} (y : Fin (n + 1) → ℝ)
-    (hy : Function.Injective y) (f : ℝ → ℝ) (i : Fin (n + 1)) :
+    (f : ℝ → ℝ) (i : Fin (n + 1)) :
     (hermiteValTerm y f i).natDegree ≤ 2 * n + 1 := by
   have hL : ((Lagrange.basis Finset.univ y i) ^ 2).natDegree ≤ 2 * n := by
     rw [natDegree_pow]
-    have hb := basis_natDegree_le y hy i
+    have hb := basis_natDegree_le y i
     omega
   have hA := hermiteA_natDegree_le y i
   unfold hermiteValTerm
@@ -261,11 +282,11 @@ private theorem valTerm_natDegree_le {n : ℕ} (y : Fin (n + 1) → ℝ)
 
 /-- A derivative-matching summand has degree at most `2 * n + 1`. -/
 private theorem derivTerm_natDegree_le {n : ℕ} (y : Fin (n + 1) → ℝ)
-    (hy : Function.Injective y) (fp : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
+    (fp : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
     (hermiteDerivTerm y fp i).natDegree ≤ 2 * n + 1 := by
   have hL : ((Lagrange.basis Finset.univ y i) ^ 2).natDegree ≤ 2 * n := by
     rw [natDegree_pow]
-    have hb := basis_natDegree_le y hy i
+    have hb := basis_natDegree_le y i
     omega
   have hB := hermiteB_natDegree_le y i
   unfold hermiteDerivTerm
@@ -277,14 +298,14 @@ private theorem derivTerm_natDegree_le {n : ℕ} (y : Fin (n + 1) → ℝ)
 
 /-- The interpolating polynomial has degree at most `2 * n + 1`. -/
 private theorem hermitePoly_natDegree_le {n : ℕ} (y : Fin (n + 1) → ℝ)
-    (hy : Function.Injective y) (f : ℝ → ℝ) (fp : Fin (n + 1) → ℝ) :
+    (f : ℝ → ℝ) (fp : Fin (n + 1) → ℝ) :
     (hermitePoly y f fp).natDegree ≤ 2 * n + 1 := by
   classical
   unfold hermitePoly
   refine (natDegree_add_le _ _).trans ?_
   exact max_le
-    (Polynomial.natDegree_sum_le_of_forall_le _ _ (fun i _ => valTerm_natDegree_le y hy f i))
-    (Polynomial.natDegree_sum_le_of_forall_le _ _ (fun i _ => derivTerm_natDegree_le y hy fp i))
+    (Polynomial.natDegree_sum_le_of_forall_le _ _ (fun i _ => valTerm_natDegree_le y f i))
+    (Polynomial.natDegree_sum_le_of_forall_le _ _ (fun i _ => derivTerm_natDegree_le y fp i))
 
 /-- Evaluating the interpolating polynomial gives the Hermite-Lagrange formula. -/
 private theorem hermitePoly_eval_eq {n : ℕ} (y : Fin (n + 1) → ℝ) (f : ℝ → ℝ)
@@ -657,7 +678,7 @@ public theorem exists_hermite_interpolation_error_eq {n : ℕ} {a b : ℝ} (hab 
             ∏ i, (x - y i) ^ 2) := by
   classical
   refine ⟨hermitePoly y f (fun i => derivWithin f (Set.Icc a b) (y i)),
-    hermitePoly_natDegree_le y hy f _, ?_, ?_, ?_, ?_, ?_⟩
+    hermitePoly_natDegree_le y f _, ?_, ?_, ?_, ?_, ?_⟩
   · intro i
     exact hermitePoly_eval_self y hy f _ i
   · intro i
@@ -665,7 +686,7 @@ public theorem exists_hermite_interpolation_error_eq {n : ℕ} {a b : ℝ} (hab 
   · intro t
     exact hermitePoly_eval_eq y f _ t
   · intro q hq hqv hqd
-    exact hermite_unique y hy _ _ (hermitePoly_natDegree_le y hy f _) hq
+    exact hermite_unique y hy _ _ (hermitePoly_natDegree_le y f _) hq
       (fun i => hermitePoly_eval_self y hy f _ i) hqv
       (fun i => hermitePoly_deriv_eval_self y hy f _ i) hqd
   · intro q hq hqv hqd x hx
