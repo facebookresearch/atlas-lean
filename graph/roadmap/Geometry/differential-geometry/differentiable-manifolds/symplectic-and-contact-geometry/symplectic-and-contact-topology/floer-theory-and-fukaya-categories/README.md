@@ -5,6 +5,8 @@ Novikov rings and fields, the symplectic action functional and Floer equation, C
 Connects with [A three-fixed-point Hamiltonian counterexample on a projective quadric](../quadric-threefold-arnold-counterexample.md) for the degenerate Arnold problem and [Morse inequalities](../../../differential-topology/morse-theory/morse-inequality.md).
 
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
+- [Sums that are finite below every action level form a free module over the Novikov ring](sums-finite-below-every-action-level.md)
+- [Linear maps over the Novikov ring from counts with bounded loss of action](linear-maps-from-counts-with-bounded-action-loss.md)
 - [Symplectic action functional and Floer's equation](symplectic-action-functional-and-floer-equation.md)
 - [Conley–Zehnder index and Fredholm index of Floer cylinders](conley-zehnder-index-and-floer-fredholm-theory.md)
 - [Hamiltonian Floer chain complex and invariance of Floer homology](hamiltonian-floer-chain-complex-and-homology.md)
