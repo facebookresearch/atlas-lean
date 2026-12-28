@@ -23,13 +23,13 @@ import Mathlib.Topology.Order.Compact
 ## i. Overview
 
 For a simple polygon with vertices `p₀, …, pₙ` (`n ≥ 3`) whose `x`-coordinates strictly
-increase
-and whose intermediate vertices lie strictly above the base line `p₀ pₙ`, this module identifies
-the polygon region explicitly as the region between the linear base `base p` and the continuous
-piecewise-linear upper chain `upper p`. Using connectedness of the open mountain and of the
-complement of the closed mountain, it proves `interior P` equals the open mountain. It then shows
-that the leftmost vertex maximizing signed height above the base is an intermediate convex vertex,
-and that every intermediate convex vertex determines an internal diagonal between its neighbors.
+increase and whose intermediate vertices lie strictly above the base line `p₀ pₙ`, this module
+identifies the polygon region explicitly as the region between the linear base segment from
+`p₀` to `pₙ` and the continuous piecewise-linear upper chain joining `p₀, p₁, …, pₙ`.
+Using connectedness of the open mountain and of the complement of the closed mountain, it proves
+`interior P` equals the open mountain. It then shows that the leftmost vertex maximizing signed
+height above the base is an intermediate convex vertex, and that every intermediate convex
+vertex determines an internal diagonal between its neighbors.
 
 ## ii. Key results
 
@@ -45,10 +45,10 @@ and that every intermediate convex vertex determines an internal diagonal betwee
 
 ## iv. References
 
-- [J. Erickson, *Computational Topology: Simple Polygons*, §1.4, proof of the Diagonal Lemma,
-  pp. 7–8][erickson2023simplepolygons].
-- [J. O'Rourke, *Art Gallery Theorems and Algorithms*, §1.3.1, proof of Theorem 1.2, p. 12,
-  and §1.3.2, Fig. 1.21b case, p. 22][orourke1987artgallery].
+- [J. Erickson, *Computational Topology: Simple Polygons* (§1.4, proof of the Diagonal Lemma,
+  pp. 7–8)][erickson2023simplepolygons].
+- [J. O'Rourke, *Art Gallery Theorems and Algorithms* (§1.3.1, proof of Theorem 1.2, p. 12,
+  and §1.3.2, Fig. 1.21b case, p. 22)][orourke1987artgallery].
 -/
 
 @[expose] public section
@@ -735,9 +735,9 @@ convexity means an interior angle less than $\pi$, or equivalently a clockwise t
 For every such convex vertex, the segment joining $p_{i-1}$ to $p_{i+1}$ is an internal
 diagonal: its open segment lies in the interior of $P$.
 
-Sources: [J. Erickson, *Computational Topology* (2023, §1.4, proof of the Diagonal Lemma,
-pp. 7–8)][erickson2023simplepolygons] for the mountain, clockwise test, farthest vertex and
-diagonal; [J. O'Rourke, *Art Gallery Theorems and Algorithms* (§1.3.1, proof of Theorem 1.2,
+Source: [J. Erickson, *Computational Topology: Simple Polygons* (§1.4, proof of the Diagonal
+Lemma, pp. 7–8)][erickson2023simplepolygons] for the mountain, clockwise test, farthest vertex
+and diagonal; [J. O'Rourke, *Art Gallery Theorems and Algorithms* (§1.3.1, proof of Theorem 1.2,
 p. 12, and §1.3.2, Fig. 1.21b case, p. 22)][orourke1987artgallery] for the diagonal at a convex
 corner whose triangle contains no other vertex. Leftmost tie-breaking among farthest vertices,
 as well as the proofs of convexity of that vertex and the internal diagonal property (which
