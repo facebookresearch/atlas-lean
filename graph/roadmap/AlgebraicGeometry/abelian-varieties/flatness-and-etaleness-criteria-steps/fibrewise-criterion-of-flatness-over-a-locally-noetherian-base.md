@@ -1,14 +1,15 @@
-# Fibrewise criterion of flatness over a locally Noetherian base
+# Fibrewise criterion of flatness for locally Noetherian schemes
 
-Let $S$ be a locally Noetherian scheme, $X$ and $Y$ schemes locally of finite type over $S$ and
-$f \colon X \to Y$ a morphism over $S$, with $X$ flat over $S$. Then $f$ is flat if and only if, for
-every point $s \in S$, the base change $f_s \colon X_s \to Y_s$ of $f$ to the fibres over $s$ is
-flat. This is the case of the Stacks project's Lemma 37.16.3 where $X$ and $Y$ are locally of
-finite type over $S$, so that $X$ and $Y$ are locally Noetherian.
+Let $S$ be a scheme, $X$ and $Y$ locally Noetherian schemes over $S$ and $f \colon X \to Y$ a
+morphism over $S$, with $X$ flat over $S$. Then $f$ is flat if and only if, for every point
+$s \in S$, the base change $f_s \colon X_s \to Y_s$ of $f$ to the fibres over $s$ is flat. The base
+$S$ need not be locally Noetherian. The first assertion of the Stacks project's Lemma 37.16.3, where
+$S$ is locally Noetherian and $X$ and $Y$ are locally of finite type over $S$, is the special case
+in which $X$ and $Y$ are locally Noetherian for that reason.
 
 **Proof sketch.** Flatness of $f_s$ follows from that of $f$, as $f_s$ is the base change of $f$ along $Y_s \to Y$.
 Conversely, on affine opens $\operatorname{Spec} B \to \operatorname{Spec} A \to
-\operatorname{Spec} R$ the rings $A$ and $B$ are Noetherian, $B$ is flat over $R$ and the maps
+\operatorname{Spec} R$ the rings $A$ and $B$ are Noetherian ($R$ need not be), $B$ is flat over $R$ and the maps
 $\kappa(\mathfrak p) \otimes_R A \to \kappa(\mathfrak p) \otimes_R B$ are flat. At a prime
 $\mathfrak q$ of $B$ over $\mathfrak p$, localizing these maps gives the closed fibres of the local
 rings $R_{\mathfrak p} \to A_{\mathfrak q \cap A} \to B_{\mathfrak q}$, so the

@@ -50,8 +50,11 @@ universe u
 
 namespace AlgebraicGeometry
 
--- The smooth locus does not change under composition with an isomorphism on the target.
-private theorem smoothLocus_comp_isIso {X Y Z : Scheme.{u}} (g : X ⟶ Y) (h : Y ⟶ Z) [IsIso h]
+-- The smooth locus does not change under composition with an open immersion on the target (an
+-- isomorphism, as in the caller below, being a special case); the stalk maps of an open immersion
+-- are isomorphisms. The name records the isomorphism case.
+private theorem smoothLocus_comp_isIso {X Y Z : Scheme.{u}} (g : X ⟶ Y) (h : Y ⟶ Z)
+    [IsOpenImmersion h]
     [LocallyOfFinitePresentation g] (x : X) :
     x ∈ (g ≫ h).smoothLocus ↔ x ∈ g.smoothLocus := by
   rw [Scheme.Hom.mem_smoothLocus, Scheme.Hom.mem_smoothLocus, Scheme.Hom.stalkMap_comp]

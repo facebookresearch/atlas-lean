@@ -14,18 +14,22 @@ public import MathlibExt.AlgebraicGeometry.Morphisms.FiberStalk
 public import MathlibExt.RingTheory.LocalRing.FlatTower
 
 /-!
-# The fibrewise criterion of flatness over a locally Noetherian base
+# The fibrewise criterion of flatness for locally Noetherian schemes
 
-Let `S` be a locally Noetherian scheme, `X` and `Y` schemes locally of finite type over `S`, with
-`X` flat over `S`, and `f : X ⟶ Y` a morphism over `S`. Then `f` is flat if and only if, for every
-point `s` of `S`, the base change `X_s ⟶ Y_s` of `f` to the fibres over `s` is flat.
+Let `S` be a scheme, `X` and `Y` locally Noetherian schemes over `S`, with `X` flat over `S`, and
+`f : X ⟶ Y` a morphism over `S`. Then `f` is flat if and only if, for every point `s` of `S`, the
+base change `X_s ⟶ Y_s` of `f` to the fibres over `s` is flat. The base `S` need not be locally
+Noetherian, nor `X` and `Y` locally of finite type over it: the setting of the Stacks project's
+Lemma 37.16.3 (Tag 039D), a locally Noetherian `S` with `X` and `Y` locally of finite type over
+it, is a special case, as `X` and `Y` are then locally Noetherian.
 
 The converse direction is the stability of flatness under base change. For the direct one, at a
 point `x` of `X` over `y` in `Y` and `s` in `S`, the local rings of the fibres are
 `𝒪_{X,x} ⧸ 𝔪_s 𝒪_{X,x}` and `𝒪_{Y,y} ⧸ 𝔪_s 𝒪_{Y,y}`
 (`MathlibExt.AlgebraicGeometry.Morphisms.FiberStalk`), and the local criterion
 `Module.flat_and_flat_of_flat_of_flat_quotient_maximalIdeal_smul` applied to
-`𝒪_{S,s} ⟶ 𝒪_{Y,y} ⟶ 𝒪_{X,x}` gives the flatness of `𝒪_{X,x}` over `𝒪_{Y,y}`.
+`𝒪_{S,s} ⟶ 𝒪_{Y,y} ⟶ 𝒪_{X,x}` gives the flatness of `𝒪_{X,x}` over `𝒪_{Y,y}`; it needs only
+the local rings `𝒪_{Y,y}` and `𝒪_{X,x}` to be Noetherian.
 
 ## Main results
 
@@ -33,8 +37,8 @@ point `x` of `X` over `y` in `Y` and `s` in `S`, the local rings of the fibres a
 
 ## References
 
-* The Stacks project, More on Morphisms, the first assertion of Lemma 37.16.3 (Tag 039D), and
-  Morphisms, Lemma 29.26.8 (Tag 01U9).
+* The Stacks project, More on Morphisms, the first assertion of Lemma 37.16.3 (Tag 039D), a special
+  case, and Morphisms, Lemma 29.26.8 (Tag 01U9).
 -/
 
 @[expose] public section
@@ -98,15 +102,17 @@ private theorem flat_quotient_smul_of_flat {A B A' B' : Type u} [CommRing A] [Co
   exact (Module.Flat.equiv_iff e).mpr this
 
 open FiberStalk in
-/-- **Fibrewise criterion of flatness over a locally Noetherian base.** Let `S` be a locally
-Noetherian scheme, `p : X ⟶ S` and `q : Y ⟶ S` morphisms locally of finite type with `p` flat,
-and `f : X ⟶ Y` a morphism over `S`. Then `f` is flat if and only if, for every point `s` of `S`,
-the base change `X_s ⟶ Y_s` of `f` to the fibres over `s` is flat. This is the first assertion
-of Lemma 37.16.3 (Tag 039D) of the Stacks project, More on Morphisms, with `X` and `Y` locally of
-finite type over `S`, and Morphisms, Lemma 29.26.8 (Tag 01U9) for the converse. -/
+/-- **Fibrewise criterion of flatness for locally Noetherian schemes.** Let `S` be a scheme,
+`X` and `Y` locally Noetherian schemes, `p : X ⟶ S` a flat morphism, `q : Y ⟶ S` a morphism and
+`f : X ⟶ Y` a morphism over `S`. Then `f` is flat if and only if, for every point `s` of `S`, the
+base change `X_s ⟶ Y_s` of `f` to the fibres over `s` is flat. The first assertion of Lemma 37.16.3
+(Tag 039D) of the Stacks project, More on Morphisms, where `S` is locally Noetherian and `X` and
+`Y` are locally of finite type over `S`, is the special case in which `X` and `Y` are locally
+Noetherian by `LocallyOfFiniteType.isLocallyNoetherian`; Morphisms, Lemma 29.26.8 (Tag 01U9) gives
+the converse. -/
 theorem Flat.iff_forall_flat_fiberMap {X Y S : Scheme.{u}} (f : X ⟶ Y)
-    (p : X ⟶ S) (q : Y ⟶ S) (w : f ≫ q = p) [IsLocallyNoetherian S]
-    [LocallyOfFiniteType p] [LocallyOfFiniteType q] [Flat p] :
+    (p : X ⟶ S) (q : Y ⟶ S) (w : f ≫ q = p) [IsLocallyNoetherian X]
+    [IsLocallyNoetherian Y] [Flat p] :
     Flat f ↔ ∀ s : S, Flat (pullback.map p (S.fromSpecResidueField s) q
       (S.fromSpecResidueField s) f (𝟙 _) (𝟙 _) (by simp [w]) (by simp) :
         p.fiber s ⟶ q.fiber s) := by
@@ -142,8 +148,6 @@ theorem Flat.iff_forall_flat_fiberMap {X Y S : Scheme.{u}} (f : X ⟶ Y)
       inferInstanceAs (IsLocalHom (q.stalkMap (f x)).hom)
     have : IsLocalHom (algebraMap (Y.presheaf.stalk (f x)) (X.presheaf.stalk x)) :=
       inferInstanceAs (IsLocalHom (f.stalkMap x).hom)
-    have := LocallyOfFiniteType.isLocallyNoetherian q
-    have := LocallyOfFiniteType.isLocallyNoetherian (f ≫ q)
     have hflat : Module.Flat (S.presheaf.stalk (q (f x))) (X.presheaf.stalk x) := by
       have h := Flat.stalkMap (f ≫ q) x
       rw [Scheme.Hom.stalkMap_comp] at h
