@@ -13,6 +13,7 @@ public import MathlibExt.Geometry.MoserWormCover
 public import MathlibExt.Geometry.MoserWormCover.HalfDisk
 public import MathlibExt.Geometry.MoserWormCover.HalfSemidisk
 public import MathlibExt.Geometry.MoserWormCover.MinimalConvexCover
+public import MathlibExt.Geometry.MoserWormCover.NorwoodPooleCover
 public import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour
 public import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverTwelve
 public import MathlibExt.Geometry.MoserWormCover.WetzelSector
@@ -28,12 +29,15 @@ Curve packing and modulus estimates (2018).
 
 The completed geometry is imported from its canonical upstream implementation.
 The remaining literature propositions have corresponding proof requests.
-Two conditional witness corollaries stay with their source claims.
+Two conditional witness corollaries stay in this module.
 There is no source-supplied exact-value conjecture. The PWW2007 polygonal-testing
 companion remains an explicit partial-scope gap.
 
 The covering results for the disk and half-disk of diameter one are in the imported modules
 `MathlibExt.Geometry.MoserWormCover.HalfDisk` and `MathlibExt.Geometry.MoserWormCover.HalfSemidisk`.
+The claims `nonconvexCoverNorwoodPoole2003` and `nonconvexUpperBoundNorwoodPoole2003` and their
+proofs (`nonconvexCoverNorwoodPoole2003_holds` and `nonconvexUpperBoundNorwoodPoole2003_holds`) are
+in `MathlibExt.Geometry.MoserWormCover.NorwoodPooleCover`, which this module imports.
 The upper bound `upperBoundPiOverFour` and its proof (`upperBoundPiOverFour_holds`) are in
 `MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour`, which this module imports.
 The upper bound `upperBoundWetzel1973` and its proof (`upperBoundWetzel1973_holds`) are in
@@ -113,17 +117,6 @@ adaptation.
 def lowerBoundKhandhawitPagonakisSriswasdi2013 : Prop :=
   (232239 : ℝ) / 1000000 ≤ convexWormCoverConstant
 
-/-- **The Norwood–Poole cover claim.** Call a nonempty set $\Omega \subseteq \mathbb{C}$ a
-universal cover if every continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$
-can be moved into $\Omega$ by some rotation followed by a translation. This is the proposition
-that some universal cover has area (Lebesgue outer measure) at most $0.260437$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def nonconvexCoverNorwoodPoole2003 : Prop :=
-  ∃ Ω : Set ℂ, IsUniversalCover Ω ∧ volume Ω ≤ ENNReal.ofReal ((2604370 : ℝ) / 10000000)
-
 /-- **The Ploymaklam–Wichiramala cover claim.** Call a nonempty set $\Omega \subseteq \mathbb{C}$
 a universal cover if every continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly
 $1$ can be moved into $\Omega$ by some rotation followed by a translation. This is the
@@ -134,17 +127,6 @@ adaptation.
 -/
 def nonconvexCoverPloymaklamWichiramala2018 : Prop :=
   ∃ Ω : Set ℂ, IsUniversalCover Ω ∧ volume Ω ≤ ENNReal.ofReal ((26007 : ℝ) / 100000)
-
-/-- **Statement of the Norwood–Poole upper bound $0.260437$ for worm covers.** The proposition
-that the nonconvex worm cover constant, the infimum of the areas (Lebesgue outer measures) of
-planar sets containing a rotated and translated copy of every planar curve of length $1$, is at
-most $0.260437$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def nonconvexUpperBoundNorwoodPoole2003 : Prop :=
-  nonconvexWormCoverConstant ≤ (2604370 : ℝ) / 10000000
 
 /-- **Statement of the Ploymaklam–Wichiramala upper bound $0.26007$ for worm covers.** The
 proposition that the nonconvex worm cover constant, the infimum of the areas (Lebesgue outer
@@ -252,15 +234,6 @@ Source: Optimization Problems, constant 13a, closed claim
 theorem_wanted lowerBoundKhandhawitPagonakisSriswasdi2013_holds :
     lowerBoundKhandhawitPagonakisSriswasdi2013
 
-/-- **Norwood–Poole universal cover for unit arcs.** There is a nonempty set
-$\Omega \subseteq \mathbb{C}$ of area (Lebesgue outer measure) at most $0.260437$ such that every
-continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$ can be moved into $\Omega$
-by some rotation followed by a translation.
-
-Source: Optimization Problems, constant 13a, closed claim `nonconvexCoverNorwoodPoole2003`.
--/
-theorem_wanted nonconvexCoverNorwoodPoole2003_holds : nonconvexCoverNorwoodPoole2003
-
 /-- **Ploymaklam–Wichiramala universal cover for unit arcs.** There is a nonempty set
 $\Omega \subseteq \mathbb{C}$ of area (Lebesgue outer measure) at most $0.26007$ such that every
 continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$ can be moved into $\Omega$
@@ -271,18 +244,6 @@ Source: Optimization Problems, constant 13a, closed claim
 -/
 theorem_wanted nonconvexCoverPloymaklamWichiramala2018_holds :
     nonconvexCoverPloymaklamWichiramala2018
-
-/-- **Norwood–Poole upper bound for the nonconvex worm cover constant.** Call a nonempty set
-$\Omega \subseteq \mathbb{C}$ a universal cover if every continuous curve
-$\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$ can be moved into $\Omega$ by some rotation
-followed by a translation, and let the nonconvex worm cover constant be the infimum of the areas
-(Lebesgue outer measures) of all universal covers, which is a finite real number. Then the
-nonconvex worm cover constant is at most $0.260437$.
-
-Source: Optimization Problems, constant 13a, closed claim
-`nonconvexUpperBoundNorwoodPoole2003`.
--/
-theorem_wanted nonconvexUpperBoundNorwoodPoole2003_holds : nonconvexUpperBoundNorwoodPoole2003
 
 /-- **Ploymaklam–Wichiramala upper bound for the nonconvex worm cover constant.** The nonconvex
 worm cover constant, the infimum of the areas (Lebesgue outer measures) of planar sets containing
