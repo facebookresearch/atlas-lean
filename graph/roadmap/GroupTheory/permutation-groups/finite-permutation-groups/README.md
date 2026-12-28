@@ -6,6 +6,7 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 - [Actions on subsets of a given size](actions-on-subsets-of-a-given-size/README.md)
 - [Bases of permutation groups](bases-of-permutation-groups/README.md)
 - [Burnside's lemma](burnside-s-lemma/README.md)
+- [Cyclic point stabilizers are smaller than the degree](cyclic-point-stabilizers-are-smaller-than-the-degree.md)
 - [Derangements in transitive groups](derangements-in-transitive-groups/README.md)
 - [Frobenius groups](frobenius-groups/README.md)
 - [Guralnick–Thompson conjecture](guralnick-thompson-conjecture/README.md)
