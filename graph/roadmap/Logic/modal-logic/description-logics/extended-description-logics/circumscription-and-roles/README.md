@@ -13,7 +13,10 @@ When only concept names are minimized or fixed, instance checking, satisfiabilit
 
 ## Minimized roles
 
-- [Quadrant tiling reduces to non-instance checking in role-minimizing ALC](quadrant-tiling-in-role-minimizing-alc.md)
+- [The ALC tiling TBox for role-minimizing circumscription](alc-tiling-tbox-for-role-minimizing-circumscription.md)
+- [Total successors with commuting squares give a map from the quadrant grid](commuting-successors-give-a-quadrant-grid-map.md)
+- [Preferred models of the ALC tiling TBox that avoid D at an individual have commuting grid squares](tiling-tbox-preferred-models-have-commuting-squares.md)
+- [Quadrant tiling reduces to non-instance checking in role-minimizing ALC](quadrant-tiling-reduces-to-role-minimizing-alc-non-instance.md)
 - [Role-minimizing ALC concept satisfiability is undecidable](role-minimizing-alc-satisfiability.md)
 - [Quadrant tiling reduces to non-instance checking in role-minimizing ALCI with empty TBox](quadrant-tiling-in-role-minimizing-alci.md)
 - [Role-minimizing ALCI concept satisfiability with empty TBox is undecidable](role-minimizing-alci-satisfiability-empty-tbox.md)
