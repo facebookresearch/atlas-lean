@@ -164,6 +164,18 @@ theorem mutualInfo_prodJoint {α β : Type*} [Fintype α] [Fintype β]
     measureMutualInformation_toMeasure_eq_zero_iff (prodJoint p q) |>.mpr hmeas
   rw [mutualInfo, finiteMutualInformation, hmi, ENNReal.toReal_zero, zero_mul]
 
+theorem shannonEntropy_prodJoint {α β : Type*} [Fintype α] [Fintype β]
+    (p : PMF α) (q : PMF β) :
+    shannonEntropy (prodJoint p q) = shannonEntropy p + shannonEntropy q := by
+  have h := mutualInfo_prodJoint p q
+  rw [mutualInfo, finiteMutualInformation_eq, prodJoint_map_fst, prodJoint_map_snd,
+    mul_eq_zero, sub_eq_zero] at h
+  exact (h.resolve_right (Real.log_pos one_lt_two).ne').symm
+
+theorem map_prodJoint {α β γ δ : Type*} (p : PMF α) (q : PMF β) (f : α → γ) (g : β → δ) :
+    (prodJoint p q).map (Prod.map f g) = prodJoint (p.map f) (q.map g) := by
+  simp [prodJoint, PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def, Prod.map]
+
 /-- Mutual information is symmetric under swapping the
 coordinates. -/
 theorem mutualInfo_swap {α β : Type*} [Fintype α] [Fintype β]

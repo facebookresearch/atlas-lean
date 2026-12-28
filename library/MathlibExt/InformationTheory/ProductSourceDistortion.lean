@@ -24,18 +24,6 @@ private lemma marginals {A B : Type*} (p : PMF A) (q : PMF B) :
   · simp only [prodJoint, PMF.map_bind, PMF.map_comp, Function.comp_def, PMF.bind_const]
     exact PMF.map_id _
 
-private lemma prodH {A B : Type*} [Fintype A] [Fintype B] (p : PMF A) (q : PMF B) :
-    shannonEntropy (prodJoint p q) = shannonEntropy p + shannonEntropy q := by
-  have h := mutualInfo_prodJoint p q
-  rw [mutualInfo_eq_finiteMutualInformation, finiteMutualInformation_eq,
-    (marginals _ _).1,(marginals _ _).2,mul_eq_zero] at h
-  rcases h with h|h; · linarith
-  exact ((Real.log_pos one_lt_two).ne' h).elim
-
-private lemma mprod {A B C D : Type*} (p : PMF A) (q : PMF B) (f : A → C) (g : B → D) :
-    (prodJoint p q).map (Prod.map f g) = prodJoint (p.map f) (q.map g) := by
-  simp [prodJoint, PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def, Prod.map]
-
 private lemma ssa {Ω A B C : Type*} [Fintype A] [Fintype B] [Fintype C] (p : PMF Ω)
     (a : Ω → A) (b : Ω → B) (c : Ω → C) :
     shannonEntropy (p.map (fun z => (a z,b z,c z)))+shannonEntropy (p.map c) ≤
@@ -91,7 +79,8 @@ public theorem product_source_distortion {A B C D : Type*} [Fintype A] [Fintype 
     rw [PMF.map_comp,(marginals _ _).1] at fst; rw [PMF.map_comp,(marginals _ _).2] at snd
     have hk := H (P.map Prod.fst) (P.map Prod.snd) (by rw [PMF.map_comp]; exact fst)
       (by rw [PMF.map_comp]; exact snd) ((cost P) ▸ hd)
-    rw [total,hsrc,prodH]; simp only [finiteMutualInformation_eq,PMF.map_comp] at hk
+    rw [total, hsrc, shannonEntropy_prodJoint]
+    simp only [finiteMutualInformation_eq, PMF.map_comp] at hk
     have h1 := ssa P Prod.fst (fun z => z.2.1) (fun z => z.2.2)
     have h2 := ssa P (fun z => z.2.2) (fun z => z.1.1) (fun z => z.1.2)
     have rel := shannonEntropy_map_equiv_comp P (fun z => (z.1,z.2.2)) (Equiv.prodComm (A × C) D)
@@ -104,11 +93,12 @@ public theorem product_source_distortion {A B C D : Type*} [Fintype A] [Fintype 
     linarith
   · intro H u v hu hv hd
     have srcEq : (prodJoint u v).map src=prodJoint p q :=
-      (mprod u v Prod.fst Prod.fst).trans (by rw [hu,hv])
+      (map_prodJoint u v Prod.fst Prod.fst).trans (by rw [hu, hv])
     have recEq : (prodJoint u v).map recn=prodJoint (u.map Prod.snd) (v.map Prod.snd) :=
-      mprod u v Prod.snd Prod.snd
+      map_prodJoint u v Prod.snd Prod.snd
     have hk := H (prodJoint u v) srcEq (by rw [cost,(marginals _ _).1,(marginals _ _).2]; exact hd)
-    rw [total,srcEq,recEq,prodH,prodH,prodH] at hk
+    rw [total, srcEq, recEq] at hk
+    simp only [shannonEntropy_prodJoint] at hk
     rw [finiteMutualInformation_eq,finiteMutualInformation_eq,hu,hv]
     linarith
 
