@@ -46,6 +46,13 @@ local notation "P" => bernoulliMeasure false true quarter
 example : Integrable (fun ω ↦ cededLoss 2 4 (1 / 2) (loss ω)) P :=
   integrable_cededLoss (integrable_bernoulliMeasure _ _ _ loss) 2 (by norm_num) (1 / 2)
 
+example {d L ρ : ℝ} (hd : 0 ≤ d) (hL : 0 < L) (hρ : ρ ∈ Set.Icc (0 : ℝ) 1) :
+    retainedLoss d L ρ 11 + cededLoss d L ρ 11 = 11 ∧
+    (∫ ω, cededLoss d L ρ (loss ω) ∂P) =
+      ρ * (stopLossTransform P loss d - stopLossTransform P loss (d + L)) := by
+  obtain ⟨hpoint, hmean⟩ := deductible_limit_coinsurance_layer hd hL hρ
+  exact ⟨(hpoint 11 (by norm_num)).2.2.2, hmean (integrable_bernoulliMeasure _ _ _ loss)⟩
+
 -- Both stop-loss expectations are calculated from this law, not assumed as moments.
 example : (∫ ω, cededLoss 2 4 (1 / 2) (loss ω) ∂P) = 13 / 8 := by
   rw [integral_cededLoss (integrable_bernoulliMeasure _ _ _ loss) 2 (L := 4) (by norm_num) (1 / 2)]
