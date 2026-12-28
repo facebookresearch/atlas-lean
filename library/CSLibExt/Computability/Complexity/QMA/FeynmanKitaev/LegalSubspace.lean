@@ -259,12 +259,9 @@ theorem star_dotProduct_self_eq_legal_add_illegal (φ : Fin (2 ^ (N + T)) → �
   rw [star_add, dotProduct_add, add_dotProduct, add_dotProduct, h.1, h.2, add_zero, zero_add]
 
 /-- **Energy splits into legal and illegal parts.** For a Hermitian matrix $H$ preserving the
-legal subspace, $\langle arphi, H arphi
-angle = \langle arphi_L, H arphi_L
-angle +
-\langle arphi_I, H arphi_I
-angle$, where $arphi_L$ is the legal part of $arphi$ and
-$arphi_I = arphi - arphi_L$ its illegal part. -/
+legal subspace, $\langle \varphi, H \varphi\rangle = \langle \varphi_L, H \varphi_L\rangle +
+\langle \varphi_I, H \varphi_I\rangle$, where $\varphi_L$ is the legal part of $\varphi$ and
+$\varphi_I = \varphi - \varphi_L$ its illegal part. -/
 theorem star_dotProduct_mulVec_eq_legal_add_illegal
     {H : Matrix (Fin (2 ^ (N + T))) (Fin (2 ^ (N + T))) ℂ} (hH : H.IsHermitian)
     (hP : PreservesLegal N T H) (φ : Fin (2 ^ (N + T)) → ℂ) :
@@ -285,8 +282,7 @@ theorem star_dotProduct_mulVec_eq_legal_add_illegal
     zero_add]
 
 /-- **The clock Hamiltonian is at least $1$ off the legal subspace.** For a vector $w$ vanishing
-at every legal index, $\|w\|^2 \le \langle w, H_{\mathrm{clock}} w
-angle$. -/
+at every legal index, $\|w\|^2 \le \langle w, H_{\mathrm{clock}} w\rangle$. -/
 theorem clockHamiltonian_energy_ge_of_illegal (w : Fin (2 ^ (N + T)) → ℂ)
     (hw : ∀ s, IsLegalClock N T s → w s = 0) :
     (star w ⬝ᵥ w).re ≤ (star w ⬝ᵥ (clockHamiltonian N T *ᵥ w)).re := by
@@ -348,9 +344,7 @@ private theorem lsp_mulVec_legalVec_single (M : Matrix (Fin (2 ^ (N + T))) (Fin 
     exact absurd (Finset.mem_univ _) h
 
 /-- **Input energy of a legal vector.** For $q < N$, an input term pairs a legal vector
-$\sum_t f_t \otimes |t
-angle$ only through $f_0$: the energy is $\langle f_0, P f_0
-angle$,
+$\sum_t f_t \otimes |t\rangle$ only through $f_0$: the energy is $\langle f_0, P f_0\rangle$,
 where $P$ is the projector onto the wrong value of qubit $q$. -/
 theorem inputTerm_energy_legalVec {q : ℕ} (hq : q < N) (b : Bool)
     (f : Fin (T + 1) → Fin (2 ^ N) → ℂ) :
@@ -362,10 +356,8 @@ theorem inputTerm_energy_legalVec {q : ℕ} (hq : q < N) (b : Bool)
     star_legalVec_dotProduct_tensorProd]
 
 /-- **Output energy of a legal vector.** For $N, T \ge 1$, the output term pairs a legal vector
-$\sum_t f_t \otimes |t
-angle$ only through $f_T$: the energy is
-$\langle f_T, (I - \Pi) f_T
-angle$, where $\Pi$ is the accepting projector. -/
+$\sum_t f_t \otimes |t\rangle$ only through $f_T$: the energy is
+$\langle f_T, (I - \Pi) f_T\rangle$, where $\Pi$ is the accepting projector. -/
 theorem outputHamiltonian_energy_legalVec (hN : 1 ≤ N) (hT : 1 ≤ T)
     (f : Fin (T + 1) → Fin (2 ^ N) → ℂ) :
     star (legalVec f) ⬝ᵥ (outputHamiltonian N T *ᵥ legalVec f) =
@@ -418,15 +410,13 @@ theorem circuitMatrix_take_mem_unitaryGroup {gs : List QGate}
 
 /-- **History-frame vector.** For a gate list $g_1, \dots, g_T$ on $N$ qubits and vectors
 $y_0, \dots, y_T$ on the system qubits, the legal vector
-$\sum_t (U_t \cdots U_1 y_t) \otimes |t
-angle$, where $U_t$ is the gate matrix of $g_t$. -/
+$\sum_t (U_t \cdots U_1 y_t) \otimes |t\rangle$, where $U_t$ is the gate matrix of $g_t$. -/
 noncomputable def historyVec (N : ℕ) (gs : List QGate)
     (y : Fin (gs.length + 1) → Fin (2 ^ N) → ℂ) : Fin (2 ^ (N + gs.length)) → ℂ :=
   legalVec fun t => circuitMatrix N (gs.take t) *ᵥ y t
 
 /-- **Squared norm of a history-frame vector.** For well-formed gates,
-$\|\sum_t (U_t \cdots U_1 y_t) \otimes |t
-angle\|^2 = \sum_t \|y_t\|^2$. -/
+$\|\sum_t (U_t \cdots U_1 y_t) \otimes |t\rangle\|^2 = \sum_t \|y_t\|^2$. -/
 theorem star_historyVec_dotProduct_self {gs : List QGate} (hgs : ∀ g ∈ gs, QGateWellFormed N g)
     (y : Fin (gs.length + 1) → Fin (2 ^ N) → ℂ) :
     star (historyVec N gs y) ⬝ᵥ historyVec N gs y = ∑ t, star (y t) ⬝ᵥ y t := by
@@ -436,8 +426,8 @@ theorem star_historyVec_dotProduct_self {gs : List QGate} (hgs : ∀ g ∈ gs, Q
       (circuitMatrix_take_mem_unitaryGroup hgs t) _ _
 
 /-- **Every legal part is a history-frame vector.** For well-formed gates, the legal part of
-$arphi$ is the history-frame vector of $y_t = (U_t \cdots U_1)^\dagger arphi_t$, where
-$arphi_t$ is the clock slice of $arphi$ at time $t$. -/
+$\varphi$ is the history-frame vector of $y_t = (U_t \cdots U_1)^\dagger \varphi_t$, where
+$\varphi_t$ is the clock slice of $\varphi$ at time $t$. -/
 theorem legalVec_clockSlice_eq_historyVec {gs : List QGate}
     (hgs : ∀ g ∈ gs, QGateWellFormed N g) (φ : Fin (2 ^ (N + gs.length)) → ℂ) :
     legalVec (clockSlice φ) =
@@ -450,10 +440,8 @@ theorem legalVec_clockSlice_eq_historyVec {gs : List QGate}
   rw [mulVec_mulVec, h, one_mulVec]
 
 /-- **Propagation energy in the history frame.** For well-formed gates,
-$\langle \eta, H_{\mathrm{prop}} \eta
-angle = rac12 \sum_{t < T} \|y_{t+1} - y_t\|^2$ for the
-history-frame vector $\eta = \sum_t (U_t \cdots U_1 y_t) \otimes |t
-angle$. -/
+$\langle \eta, H_{\mathrm{prop}} \eta\rangle = \frac12 \sum_{t < T} \|y_{t+1} - y_t\|^2$ for the
+history-frame vector $\eta = \sum_t (U_t \cdots U_1 y_t) \otimes |t\rangle$. -/
 theorem propHamiltonian_energy_historyVec {gs : List QGate}
     (hgs : ∀ g ∈ gs, QGateWellFormed N g) (y : Fin (gs.length + 1) → Fin (2 ^ N) → ℂ) :
     star (historyVec N gs y) ⬝ᵥ (propHamiltonian N gs *ᵥ historyVec N gs y) =
