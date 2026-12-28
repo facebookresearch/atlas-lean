@@ -300,6 +300,24 @@ private theorem length_encode_natList (l : List ℕ) :
       BinaryNatEncoding.length_bitEncode, ih, List.map_cons, List.sum_cons, List.length_cons]
     ring
 
+-- Each addition grows the accumulator by at most the bit length of the summand plus one.
+theorem PolyRaw.listSumNat : PolyRaw (fun l : List ℕ => l.sum) := by
+  have bound (l : List ℕ) (c : ℕ) :
+      (l.foldl (· + ·) c).size ≤ c.size + (l.map Nat.size).sum + l.length := by
+    induction l generalizing c with
+    | nil => simp
+    | cons a l ih =>
+      simp only [List.foldl_cons, List.map_cons, List.sum_cons, List.length_cons]
+      have := size_add_le c a
+      exact (ih (c + a)).trans (by omega)
+  have h := PolyRaw.foldl (f := fun p : ℕ × ℕ => p.1 + p.2)
+    (PolyRaw.natAdd PolyRaw.fst PolyRaw.snd) Polynomial.X fun c l => by
+      simp only [Polynomial.eval_X, PolyRaw.encode_pair, List.length_append, length_delimit,
+        BinaryNatEncoding.length_bitEncode, length_encode_natList]
+      exact (bound l c).trans (by omega)
+  exact ((PolyRaw.pair (PolyRaw.const 0) PolyRaw.id).comp h).congr fun l => by
+    rw [List.sum_eq_foldl]
+
 private theorem lnTwoFold_length (st : ℕ × ℕ × ℕ) (l : List ℕ) :
     (bitEncode (l.foldl (fun c a => lnTwoStep (c, a).1 (c, a).2) st)).length ≤
       (Polynomial.C 9 * Polynomial.X ^ 2 + Polynomial.C 27 * Polynomial.X + Polynomial.C 2).eval

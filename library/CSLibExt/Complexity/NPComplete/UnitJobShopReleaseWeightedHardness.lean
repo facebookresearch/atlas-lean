@@ -1354,37 +1354,6 @@ private theorem polyRaw_binVal {q d4 d3 d2 d1 d0 : α → ℕ} (hq : PolyRaw q) 
   simp only [binVal]
   ring
 
--- The partial sums of a list fit in the length of its encoding.
-private theorem add_sum_lt : ∀ (l : List ℕ) (c : ℕ),
-    c + l.sum < 2 ^ (c.size + (bitEncode l).length)
-  | [], c => c.lt_size_self.trans_le (Nat.pow_le_pow_right two_pos (Nat.le_add_right _ _))
-  | a :: l, c => by
-    have h₁ : 1 ≤ 2 ^ c.size := Nat.one_le_two_pow
-    have h₂ : 1 ≤ 2 ^ (a.size + (bitEncode l).length) := Nat.one_le_two_pow
-    rw [List.sum_cons, PolyRaw.encode_cons, List.length_append, length_delimit,
-      BinaryNatEncoding.length_bitEncode]
-    calc c + (a + l.sum) < 2 ^ c.size + 2 ^ (a.size + (bitEncode l).length) :=
-          Nat.add_lt_add c.lt_size_self (add_sum_lt l a)
-      _ ≤ 2 ^ (c.size + (a.size + (bitEncode l).length) + 1) := by
-          rw [pow_succ, pow_add 2 c.size]
-          nlinarith
-      _ ≤ _ := Nat.pow_le_pow_right two_pos (by omega)
-
-private theorem polyRaw_sum : PolyRaw (fun l : List ℕ => l.sum) := by
-  have hf : PolyRaw (fun p : ℕ × ℕ => p.1 + p.2) := PolyRaw.natAdd PolyRaw.fst PolyRaw.snd
-  have hfold : ∀ (l : List ℕ) (c : ℕ), l.foldl (fun c a => (c, a).1 + (c, a).2) c = c + l.sum := by
-    intro l
-    induction l with
-    | nil => simp
-    | cons a l ih => intro c; simp only [List.foldl_cons, ih, List.sum_cons]; ring
-  have h := PolyRaw.foldl hf Polynomial.X fun c l => by
-    rw [hfold, BinaryNatEncoding.length_bitEncode, Polynomial.eval_X, PolyRaw.encode_pair,
-      List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    have := Nat.size_le.2 (add_sum_lt l c)
-    omega
-  exact (PolyRaw.comp (PolyRaw.pair (PolyRaw.const 0) PolyRaw.id) h).congr fun l => by
-    simp only [hfold, Nat.zero_add]
-
 private theorem polyRaw_colorTriples {nf : α → ℕ} {ef : α → List (ℕ × ℕ)} (hn : PolyRaw nf)
     (he : PolyRaw ef) (r : Polynomial ℕ) (hr : ∀ a, nf a ≤ r.eval (bitEncode a).length) :
     PolyRaw (fun a => colorTriples (nf a) (ef a)) := by
@@ -1621,7 +1590,8 @@ private theorem polyRaw_slackV : PolyRaw slackV := by
       (f := fun a v => (v + (LU a).length) * (2 * (v + (LU a).length) - 1))
       polyRaw_asV (PolyRaw.natMul (PolyRaw.natAdd PolyRaw.snd (PolyRaw.fst.comp hL))
         (PolyRaw.natSub (PolyRaw.natMul (PolyRaw.const 2)
-          (PolyRaw.natAdd PolyRaw.snd (PolyRaw.fst.comp hL))) (PolyRaw.const 1)))).comp polyRaw_sum)
+          (PolyRaw.natAdd PolyRaw.snd (PolyRaw.fst.comp hL))) (PolyRaw.const 1)))).comp
+      PolyRaw.listSumNat)
 
 private theorem polyRaw_HU2 : PolyRaw (fun p : In × (ℕ × ℕ × ℕ) => HU p.1 ++ HU p.1) :=
   PolyRaw.comp (f := fun p : In × (ℕ × ℕ × ℕ) => p.1) (g := fun a => HU a ++ HU a) PolyRaw.fst

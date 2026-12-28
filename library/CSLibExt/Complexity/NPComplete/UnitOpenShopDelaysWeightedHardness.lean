@@ -17,7 +17,6 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import Mathlib.Data.Nat.Size
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.FinCases
@@ -893,30 +892,6 @@ private theorem polyGet {α : Type} [BitstringEncoding α] (d : α) :
   · simp [hk, frameAt, hb, decode_encodeNat]
   · simp [hk]
 
-private theorem polySum : PolyRaw fun l : List ℕ => l.sum := by
-  have hl (c : ℕ) (l : List ℕ) : (l.foldl (· + ·) c).size ≤ c.size + (bitEncode l).length := by
-    induction l generalizing c with
-    | nil => simp
-    | cons a l ih =>
-      have hadd : (c + a).size ≤ c.size + a.size + 1 := by
-        rw [Nat.size_le, pow_succ]
-        have hc := (Nat.lt_size_self c).trans_le (Nat.pow_le_pow_right (by decide : 0 < 2)
-          (Nat.le_add_right c.size a.size))
-        have ha := (Nat.lt_size_self a).trans_le (Nat.pow_le_pow_right (by decide : 0 < 2)
-          (Nat.le_add_left a.size c.size))
-        omega
-      have h := ih (c + a)
-      simp only [List.foldl_cons, PolyRaw.encode_cons, List.length_append,
-        length_delimit, BinaryNatEncoding.length_bitEncode]
-      omega
-  have hadd : PolyRaw fun p : ℕ × ℕ => p.1 + p.2 := BinaryNatArith.natAdd_raw
-  have h := PolyRaw.foldl hadd Polynomial.X fun c l => by
-    simp only [Polynomial.eval_X, PolyRaw.encode_prod, List.length_append, length_delimit,
-      BinaryNatEncoding.length_bitEncode]
-    exact (hl c l).trans (by omega)
-  exact ((PolyRaw.pair (PolyRaw.const 0) PolyRaw.id).comp h).congr fun l => by
-    simp [List.sum_eq_foldl]
-
 section Combinators
 
 variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
@@ -1003,7 +978,7 @@ private theorem followsP (h : PolyRaw φ) (hi : PolyRaw i) (hj : PolyRaw j) :
 private theorem afterP (h : PolyRaw φ) (hi : PolyRaw i) :
     PolyRaw fun x => after (φ x) (i x) := by
   unfold after
-  refine PolyRaw.comp ?_ polySum
+  refine PolyRaw.comp ?_ PolyRaw.listSumNat
   apply PolyRaw.listMap (h.comp polyCountRange)
   exact PolyRaw.ite (followsP (PolyRaw.fst.comp h) (PolyRaw.fst.comp hi) PolyRaw.snd)
     PolyRaw.snd (PolyRaw.const 0)
@@ -1090,7 +1065,7 @@ private theorem polyShop : PolyRaw shop := by
     (weightP PolyRaw.fst PolyRaw.snd).natMul ((PolyRaw.snd.natAdd (PolyRaw.const 2)).natAdd
       (lagP PolyRaw.fst PolyRaw.snd (PolyRaw.const k)))
   have hcost := (PolyRaw.listMap (f := fun φ i => cost φ i 0 + cost φ i 1) hr
-    ((hc 0).natAdd (hc 1))).comp polySum
+    ((hc 0).natAdd (hc 1))).comp PolyRaw.listSumNat
   refine (hjobs.pair hcost).congr fun φ => Prod.ext ?_ ?_
   · apply List.ext_getElem (by simp [shop, pack, n])
     intro i hi _

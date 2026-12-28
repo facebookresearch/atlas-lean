@@ -30,7 +30,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinimumAreaPolygonalization
 open Cslib.Algorithms.Lean.Geometry
 open Cslib.Complexity.PolynomialEncoding
 open MathlibExt.Geometry.SegmentVisibilityShared (edge IsSimplePolygon)
-open MetaMathlibExt BitstringEncoding BinaryNatEncoding ComplexityTheory
+open MetaMathlibExt BitstringEncoding ComplexityTheory
 open QuadraticProgramming (RatCode ratVal)
 
 private abbrev Signed := ℕ × ℕ
@@ -565,37 +565,6 @@ private theorem pSimple {l : α → List β} {v : α → ℕ → PointCode} (hl 
     (pAllIdx hl (pAllIdx (PolyRaw.fst.comp hl) ?_))
   exact hpair.congr fun p => by simp
 
-private theorem size_add_le (a b : ℕ) : (a + b).size ≤ a.size + b.size := by
-  apply Nat.size_le.mpr
-  rw [pow_add]
-  have ha : a + 1 ≤ 2 ^ a.size := Nat.size_le.mp le_rfl
-  have hb : b + 1 ≤ 2 ^ b.size := Nat.size_le.mp le_rfl
-  have h := Nat.mul_le_mul ha hb
-  nlinarith
-
-private theorem pSum : PolyRaw (fun l : List ℕ => l.sum) := by
-  have hsize (l : List ℕ) (a : ℕ) : (l.foldl (· + ·) a).size ≤ a.size + (l.map Nat.size).sum := by
-    induction l generalizing a with
-    | nil => simp
-    | cons b l ih =>
-      simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-      have h := size_add_le a b
-      exact (ih (a + b)).trans (by omega)
-  have henc (l : List ℕ) : (l.map Nat.size).sum ≤ (bitEncode l).length := by
-    induction l with
-    | nil => exact Nat.zero_le _
-    | cons b l ih =>
-      simp only [List.map_cons, List.sum_cons, encode_cons, List.length_append, length_delimit,
-        PolyRaw.encode_nat, length_encodeNat]
-      omega
-  have hf : PolyRaw (fun p : ℕ × List ℕ => p.2.foldl (· + ·) p.1) :=
-    PolyRaw.foldl (PolyRaw.natAdd PolyRaw.fst PolyRaw.snd) Polynomial.X fun a l => by
-      simp only [encode_pair, List.length_append, length_delimit, PolyRaw.encode_nat,
-        length_encodeNat, Polynomial.eval_X]
-      have := (hsize l a).trans (Nat.add_le_add_left (henc l) _)
-      omega
-  exact ((PolyRaw.const 0 |>.pair PolyRaw.id).comp hf).congr (fun l => by rw [List.sum_eq_foldl])
-
 private theorem pArea {l : α → List β} {v : α → ℕ → PointCode} {A : α → RatCode} (hl : PolyRaw l)
     (hv : PolyRaw (fun p : α × ℕ => v p.1 p.2)) (hA : PolyRaw A) :
     PolyRaw (fun a => areaOK (l a).length (v a) (A a)) := by
@@ -603,7 +572,8 @@ private theorem pArea {l : α → List β} {v : α → ℕ → PointCode} {A : �
   have hds := PolyRaw.listMap (f := fun a j => det (v a j) (v a (next (l a).length j)))
     (hl.comp PolyRaw.rangeLength) (pDet hv ((PolyRaw.fst.pair hnext).comp hv))
   have htotal := ((PolyRaw.listMap (f := fun _ (s : Signed) => s.1) hds PolyRaw.snd_fst).comp
-    pSum).pair ((PolyRaw.listMap (f := fun _ (s : Signed) => s.2) hds PolyRaw.snd_snd).comp pSum)
+    PolyRaw.listSumNat).pair ((PolyRaw.listMap (f := fun _ (s : Signed) => s.2) hds
+      PolyRaw.snd_snd).comp PolyRaw.listSumNat)
   have ht := pMul htotal ((psnd hA).pair (PolyRaw.const 0))
   have hb := pMul (PolyRaw.const (2, 0)) (pfst hA)
   exact PolyRaw.boolOp Bool.and (pLe ht hb) (pLe (pNeg ht) hb)
