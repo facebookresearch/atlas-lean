@@ -47,7 +47,14 @@
 - [Robinson–Foulds distance vanishes exactly on isomorphic trees](rf-dist-eq-zero-iff.md)
 - [Isomorphism invariance of the Robinson–Foulds distance](rf-dist-congr.md)
 - [Maximum of the Robinson–Foulds distance](rf-dist-le.md)
-- [Linear-time Robinson–Foulds comparison of two trees (Day)](linear-time-comparison-of-two-trees-via-cluster-tables-robinson-foulds.md)
+- [Rooted trees on labelled leaves, their clades and the Robinson–Foulds distance](rooted-trees-on-labelled-leaves-and-their-clades.md)
+- [Vertex and clade counts of a rooted tree on labelled leaves](vertex-and-clade-counts-of-a-rooted-tree-on-labelled-leaves.md)
+- [Postorder numbering turns clades into intervals](postorder-leaf-numbering-turns-clades-into-intervals.md)
+- [Rooting two unrooted trees at a common leaf](rooting-two-unrooted-trees-at-a-common-leaf.md)
+- [Cost model for comparing trees by traversals](cost-model-for-comparing-trees-by-traversals.md)
+- [Cluster table of a rooted tree](cluster-table-of-a-rooted-tree.md)
+- [Shared clades found by a traversal of the second tree](shared-clades-found-by-a-traversal-of-the-second-tree.md)
+- [Day's linear-time Robinson–Foulds algorithm](day-s-linear-time-robinson-foulds-algorithm.md)
 
 ## Majority-rule consensus and bootstrap support
 
