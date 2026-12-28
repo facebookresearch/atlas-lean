@@ -1730,21 +1730,6 @@ private theorem readStarts_snd (rs : List (List σ)) : (readStarts rs).map Prod.
   | nil => rfl
   | cons r rs ih => simp [readStarts, List.map_map, Function.comp_def, ih]
 
-private theorem readStarts_fst_nodup (rs : List (List σ)) :
-    ((readStarts rs).map Prod.fst).Nodup := by
-  induction rs with
-  | nil => simp [readStarts]
-  | cons r rs ih =>
-    simp only [readStarts, List.map_cons, List.map_map]
-    refine List.nodup_cons.2 ⟨?_, ?_⟩
-    · simp
-    · have : ((readStarts rs).map fun p => r.length + 1 + p.1) =
-          ((readStarts rs).map Prod.fst).map (r.length + 1 + ·) := by
-        simp [List.map_map, Function.comp_def]
-      rw [show (Prod.fst ∘ fun p : ℕ × List σ => (r.length + 1 + p.1, p.2)) =
-        fun p => r.length + 1 + p.1 from rfl, this]
-      exact ih.map fun a b h => by simpa using h
-
 variable [LinearOrder σ]
 
 private theorem countP_range_append (P u v : List (WithBot σ)) :
