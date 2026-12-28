@@ -262,25 +262,6 @@ private noncomputable def branchReset (m : ℕ) (bs : List (Finset (Fin n)))
     (k : ℕ → List (Finset (Fin n)) → Finset (Finset (Fin n)) → ℝ) : ℝ :=
   ∫ h, k 1 (mergeAlong bs h (m - 1)) (acc ∪ cladesAlong bs h (m - 1)) ∂randomJoining m
 
-private lemma tendsto_branchStep_reset {m : ℕ} (hm : 1 ≤ m)
-    (bs : List (Finset (Fin n))) (acc : Finset (Finset (Fin n)))
-    (k : ℕ → List (Finset (Fin n)) → Finset (Finset (Fin n)) → ℝ) :
-    Tendsto (fun t => branchStep t m bs acc k) atTop (𝓝 (branchReset m bs acc k)) := by
-  classical
-  let A : ℕ → ℝ := fun j =>
-    ∫ h, k j (mergeAlong bs h (m - j)) (acc ∪ cladesAlong bs h (m - j)) ∂randomJoining m
-  have hterm : ∀ j ∈ Icc 1 m,
-      Tendsto (fun t => tavareProb m j t * A j) atTop (𝓝 (if j = 1 then A 1 else 0)) := by
-    intro j hj
-    by_cases h₁ : j = 1
-    · subst j
-      simpa using (tendsto_tavareProb_one hm).mul_const (A 1)
-    · have hj₂ : 2 ≤ j := by have := (mem_Icc.mp hj).1; omega
-      simpa only [h₁, ite_false, zero_mul] using (tendsto_tavareProb_zero m j hj₂).mul_const (A j)
-  have h := tendsto_finsetSum (Icc 1 m) hterm
-  have h₁ : 1 ∈ Icc 1 m := mem_Icc.mpr ⟨le_rfl, hm⟩
-  simpa [branchStep, branchReset, A, h₁] using h
-
 private lemma tendsto_integral_randomJoining (m : ℕ) (F : ℝ → RankedHistory m → ℝ)
     (F₀ : RankedHistory m → ℝ)
     (hF : ∀ h, Tendsto (fun t => F t h) atTop (𝓝 (F₀ h))) :
