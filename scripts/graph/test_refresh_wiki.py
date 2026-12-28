@@ -6,17 +6,21 @@ same checkout they read the same rows, in either layout, in and out of the snaps
 same kind; both refuse a links folder that holds both layouts; neither reads a row through a symbolic link, the site's
 reader not even one put in a row's or a folder's place while it reads; and the site's reader stops where fragments.py's
 check would, rather than make a wiki without some rows or with a row read otherwise. The snapshot lists the roadmap and
-reads its pages and READMEs as it reads the rows, through no symbolic link (Roadmap). No network."""
+reads its pages and READMEs as it reads the rows, through no symbolic link (Roadmap), and holds the pages of every
+field unless --full names fewer (DefaultScope). No network."""
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import posixpath
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -457,6 +461,55 @@ class Roadmap(unittest.TestCase):
         self.assertTrue(listed)
         self.assertTrue(all(isinstance(folder, int) for folder in listed))
         self.assertEqual([file for file in by_name if os.fspath(file).startswith(str(root))], [])
+
+
+class DefaultScope(unittest.TestCase):
+    """What main writes without --full: the pages of every field, with a scope in the manifest that names every field,
+    which is what src/components/wiki/wikiData.js goes by. The commit, the map and the map's derived files are stubs."""
+
+    # A field whose one page lies below a topic, beside Physics.
+    FILES = {**ROADMAP, "Biology/README.md": "# Biology\n", "Biology/cells/README.md": "# Cells\n",
+             "Biology/cells/membrane.md": "# Membrane\n"}
+
+    def run_main(self, *options: str) -> tuple[Path, str]:
+        """The folder main wrote and what it printed, run on FILES with *options*."""
+        root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, root)
+        for name, text in self.FILES.items():
+            (root / PAGES / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / PAGES / name).write_text(text)
+        pin = {"commit": "c" * 40, "commit_date": "2026-12-20T00:00:00Z", "pages_root": PAGES, "data": "data/"}
+        facts = site.Facts(info={"Biology/cells/membrane": {"title": "Membrane", "stage": "proved"}})
+        graph_map = types.SimpleNamespace(main=lambda arguments: None)
+        arguments = ["refresh-wiki.py", "--repo", str(root), "--out", str(root / "out"), *options]
+        with patch.object(sys, "argv", arguments), patch.object(site, "read_json", return_value=pin), \
+                patch.object(site, "check_commit"), patch.object(site, "load_map", return_value=facts), \
+                patch.object(site, "refresh_graph_map", return_value=graph_map), \
+                contextlib.redirect_stdout(io.StringIO()) as printed:
+            site.main()
+        return root / "out", printed.getvalue()
+
+    def pages(self, out: Path) -> dict[str, list[str]]:
+        """The pages in the snapshot's index, by folder."""
+        folders = json.loads((out / "index.json").read_text())["folders"]
+        return {folder: pages for folder, pages in folders.items() if pages}
+
+    def test_without_full_the_pages_of_every_field_are_written(self) -> None:
+        out, _ = self.run_main()
+        self.assertEqual(json.loads((out / "manifest.json").read_text())["scope"]["full"], ["Biology", "Physics"])
+        self.assertEqual(self.pages(out), {"Biology/cells": ["membrane"], "Physics": ["optics"],
+                                           "Physics/mechanics": ["newton"]})
+        for folder in ("Biology/cells", "Physics", "Physics/mechanics"):
+            self.assertTrue((out / "p" / f"{folder}.json").is_file(), folder)
+
+    def test_full_still_narrows_the_scope(self) -> None:
+        out, _ = self.run_main("--full", "Biology")
+        self.assertEqual(json.loads((out / "manifest.json").read_text())["scope"]["full"], ["Biology"])
+        self.assertEqual(self.pages(out), {"Biology/cells": ["membrane"]})
+
+    def test_the_sparse_patterns_without_full_ask_for_the_whole_roadmap_and_its_links(self) -> None:
+        _, printed = self.run_main("--print-sparse-patterns")
+        self.assertEqual(printed.split(), [f"/{PAGES}/", "/graph/links/"])
 
 
 if __name__ == "__main__":
