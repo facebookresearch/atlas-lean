@@ -45,7 +45,8 @@ def verticalStrip (J : Set ℝ) : Set Plane :=
 def diagMap (sx sy : ℝ) (x : Plane) : Plane :=
   WithLp.toLp 2 ![sx * (x : Fin 2 → ℝ) 0, sy * (x : Fin 2 → ℝ) 1]
 
-/-- `I` is a closed interval of length `len` lying inside `[0, 1]`. -/
+/-- For some real numbers `a` and `b`, `I = [a, b]`, `I ⊆ [0, 1]` and `b - a = len`.
+If `len ≥ 0`, the interval has length `len`. If `len < 0`, `I` is empty. -/
 def IsSubinterval (I : Set ℝ) (len : ℝ) : Prop :=
   ∃ a b : ℝ, I = Icc a b ∧ b - a = len ∧ Icc a b ⊆ Icc (0 : ℝ) 1
 
