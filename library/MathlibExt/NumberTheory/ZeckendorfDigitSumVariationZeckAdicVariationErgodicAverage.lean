@@ -145,56 +145,6 @@ private lemma variation_eq_trunc {r ℓ m : ℕ} {x : ℕ → Bool} (hx : x ∈ 
   rw [Filter.eventually_atTop]
   exact ⟨m, fun k hk => (hstab k (by omega)).trans (hstab m hm).symm⟩
 
-private lemma measurable_variation (r : ℕ) : Measurable (zeckAdicVariation r) := by
-  refine measurable_to_countable' fun d => ?_
-  have hev (e : ℤ) :
-      MeasurableSet {x : ℕ → Bool | ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e} := by
-    have : {x : ℕ → Bool | ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e} =
-        ⋃ K : ℕ, ⋂ k : ℕ, ⋂ (_ : K ≤ k), {x | zeckAdicTruncVariation r k x = e} := by
-      ext x
-      simp [Filter.eventually_atTop]
-    rw [this]
-    exact MeasurableSet.iUnion fun K => MeasurableSet.iInter fun k =>
-      MeasurableSet.iInter fun _ => (isClopen_trunc r k e).isOpen.measurableSet
-  have hex : MeasurableSet
-      {x : ℕ → Bool | ∃ e, ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e} := by
-    have : {x : ℕ → Bool | ∃ e, ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e} =
-        ⋃ e : ℤ, {x | ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e} := by
-      ext x
-      simp
-    rw [this]
-    exact MeasurableSet.iUnion hev
-  have heq : zeckAdicVariation r ⁻¹' {d} =
-      {x | ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = d} ∪
-        ({x | ∃ e, ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e}ᶜ ∩ {_x | d = 0}) := by
-    ext x
-    change zeckAdicVariation r x = d ↔ (∀ᶠ k in atTop, zeckAdicTruncVariation r k x = d) ∨
-      ((¬∃ e, ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e) ∧ d = 0)
-    by_cases h : ∃ e, ∀ᶠ k in atTop, zeckAdicTruncVariation r k x = e
-    · obtain ⟨e, he⟩ := h
-      rw [zeckAdicVariation_eq_of_eventually he]
-      constructor
-      · rintro rfl
-        exact Or.inl he
-      · rintro (h' | ⟨h', -⟩)
-        · obtain ⟨k, hk1, hk2⟩ := (he.and h').exists
-          exact hk1.symm.trans hk2
-        · exact absurd ⟨e, he⟩ h'
-    · have h0 : zeckAdicVariation r x = 0 := by
-        unfold zeckAdicVariation
-        split
-        · next h' => exact absurd h' h
-        · rfl
-      rw [h0]
-      constructor
-      · rintro rfl
-        exact Or.inr ⟨h, rfl⟩
-      · rintro (h' | ⟨-, h'⟩)
-        · exact absurd ⟨d, h'⟩ h
-        · exact h'.symm
-  rw [heq]
-  exact (hev d).union (hex.compl.inter (MeasurableSet.const _))
-
 /-- The digit sequences without two zeros at indices `ℓ + 2`, `ℓ + 3` for `ℓ₀ ≤ ℓ ≤ m`. -/
 private def bad (ℓ₀ m : ℕ) : Set (ℕ → Bool) :=
   {x | ∀ ℓ, ℓ₀ ≤ ℓ → ℓ ≤ m → ¬(x (ℓ + 2) = false ∧ x (ℓ + 3) = false)}
@@ -488,7 +438,7 @@ public theorem zeckAdicVariation_ergodic_average (μ : Measure (ℕ → Bool))
         f (((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length))
       Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
     := by
-  have hΔ := measurable_variation r
+  have hΔ := measurable_zeckAdicVariation r
   have hfm : AEStronglyMeasurable f (μ.map (zeckAdicVariation r)) :=
     (measurable_of_countable f).aestronglyMeasurable
   have hfν : Integrable f (μ.map (zeckAdicVariation r)) :=

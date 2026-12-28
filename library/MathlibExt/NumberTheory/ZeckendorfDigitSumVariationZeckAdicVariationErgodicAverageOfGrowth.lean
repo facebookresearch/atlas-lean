@@ -80,61 +80,9 @@ private lemma measurable_truncVariation (r k : ℕ) :
     Measurable (zeckAdicTruncVariation r k) :=
   (continuous_truncVariation r k).measurable
 
-private lemma measurable_stabilization (r : ℕ) (d : ℤ) :
-    MeasurableSet {x | ∀ᶠ k in Filter.atTop, zeckAdicTruncVariation r k x = d} := by
-  simp only [Filter.eventually_atTop]
-  have he : {x | ∃ K, ∀ k, K ≤ k → zeckAdicTruncVariation r k x = d} =
-      ⋃ K : ℕ, ⋂ k : ℕ, ⋂ (_ : K ≤ k), {x | zeckAdicTruncVariation r k x = d} := by
-    ext x
-    simp
-  rw [he]
-  exact MeasurableSet.iUnion fun K => MeasurableSet.iInter fun k =>
-    MeasurableSet.iInter fun (_ : K ≤ k) =>
-      measurableSet_eq_fun (measurable_truncVariation r k)
-        (measurable_const : Measurable (fun _ : ℕ → Bool => d))
-
-private lemma variation_eq_iff (r : ℕ) (x : ℕ → Bool) {d : ℤ} (hd : d ≠ 0) :
-    zeckAdicVariation r x = d ↔
-      ∀ᶠ k in Filter.atTop, zeckAdicTruncVariation r k x = d := by
-  constructor
-  · intro h
-    unfold zeckAdicVariation at h
-    split at h
-    · rename_i hex
-      simpa only [h] using hex.choose_spec
-    · exact (hd h.symm).elim
-  · exact zeckAdicVariation_eq_of_eventually
-
-private lemma measurable_variation (r : ℕ) : Measurable (zeckAdicVariation r) := by
-  apply measurable_to_countable'
-  intro d
-  by_cases hd : d = 0
-  · subst d
-    have he : (zeckAdicVariation r) ⁻¹' {0} =
-        (⋃ d : ℤ, ⋃ (_ : d ≠ 0),
-          {x | ∀ᶠ k in Filter.atTop, zeckAdicTruncVariation r k x = d})ᶜ := by
-      ext x
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_compl_iff,
-        Set.mem_iUnion, Set.mem_ofPred_eq]
-      constructor
-      · rintro h ⟨d, hd, he⟩
-        exact hd ((zeckAdicVariation_eq_of_eventually he).symm.trans h)
-      · intro h
-        by_contra hn
-        exact h ⟨zeckAdicVariation r x, hn, (variation_eq_iff r x hn).mp rfl⟩
-    rw [he]
-    exact (MeasurableSet.iUnion fun d => MeasurableSet.iUnion fun _ =>
-      measurable_stabilization r d).compl
-  · have he : (zeckAdicVariation r) ⁻¹' {d} =
-        {x | ∀ᶠ k in Filter.atTop, zeckAdicTruncVariation r k x = d} := by
-      ext x
-      exact variation_eq_iff r x hd
-    rw [he]
-    exact measurable_stabilization r d
-
 private lemma measurable_comp_variation (r : ℕ) (f : ℤ → ℂ) :
     Measurable (fun x => f (zeckAdicVariation r x)) :=
-  (measurable_of_countable f).comp (measurable_variation r)
+  (measurable_of_countable f).comp (measurable_zeckAdicVariation r)
 
 private lemma truncVariation_bounds (r k : ℕ) (x : ℕ → Bool) :
     -(k : ℤ) ≤ zeckAdicTruncVariation r k x ∧ zeckAdicTruncVariation r k x ≤ k := by
@@ -480,7 +428,7 @@ private lemma count_bound (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ
     with hP
   set H : ℤ × ℤ → ℝ := fun q => ‖f q.1 - f q.2‖ with hH
   set S := (Finset.range N).image (fun n => P (zeckAdicOfNat n))
-  have hPm : Measurable P := (measurable_variation r).prodMk (measurable_truncVariation r k)
+  have hPm : Measurable P := (measurable_zeckAdicVariation r).prodMk (measurable_truncVariation r k)
   have hA (q : ℤ × ℤ) : MeasurableSet (P ⁻¹' {q}) := hPm (measurableSet_singleton q)
   have hcount (q : ℤ × ℤ) : ((Finset.range N).filter (fun n => P (zeckAdicOfNat n) = q)).card
       ≤ (N : ℝ) * (r * Real.goldenRatio ^ 3 * μ.real (P ⁻¹' {q})) := by
