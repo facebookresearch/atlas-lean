@@ -109,7 +109,9 @@ the transformed stacked matrix and `dⱼ` for its Euclidean columns. Suppose all
 nonzero, their normalized pairwise absolute inner products are bounded by `μ > 0`, and
 `|S| < (1 + 1/μ)/2`. Then `u₀ⱼ = ‖dⱼ‖₂ qⱼ` is feasible for the column-normalized system with
 data `P y`; every feasible `u` with ℓ₁ cost at most that of `u₀` equals `u₀`, and dividing its
-coordinates by the column lengths gives back `q`.
+coordinates by the column lengths gives back `q`. The proof does not use `μ > 0` (the hypothesis
+`_hμ`), since `SparseIdentification.restrictedNullspace_normalizeColumns` holds for every real
+`μ`; it is retained here only to leave this theorem's signature unchanged.
 
 Sources: Y. H. Chang, J. W. Gray and C. J. Tomlin, BMC Bioinformatics 15 (2014), 400, (10)–(13)
 and (17), https://doi.org/10.1186/s12859-014-0400-4; D. L. Donoho and M. Elad, PNAS 100
@@ -119,7 +121,7 @@ theorem exactRecovery {T G K : Type*} [Fintype T] [Fintype G] [DecidableEq G] [F
     {m : ℕ} (x : T → G → ℝ) (f : K → (G → ℝ) → ℝ) (P : Matrix (Fin m) (T × G) ℝ)
     (q : K × G → ℝ) (y : T × G → ℝ)
     (hy : ∀ g, sampledLibrary x f *ᵥ (fun k => q (k, g)) = fun t => y (t, g))
-    (S : Finset (K × G)) (hsupp : ∀ j ∉ S, q j = 0) {μ : ℝ} (hμ : 0 < μ)
+    (S : Finset (K × G)) (hsupp : ∀ j ∉ S, q j = 0) {μ : ℝ} (_hμ : 0 < μ)
     (hs : (S.card : ℝ) < (1 + 1 / μ) / 2) :
     let A := sensingMatrix x f P
     let d := fun j => WithLp.toLp 2 (A.col j)
@@ -132,7 +134,7 @@ theorem exactRecovery {T G K : Type*} [Fintype T] [Fintype G] [DecidableEq G] [F
   have hfit : normalizeColumns A *ᵥ u₀ = P *ᵥ y :=
     (normalizeColumns_mulVec_scaled A q).trans (transformed_feasible x f P hy)
   refine ⟨hfit, fun u hu hcost => ?_⟩
-  have hns := restrictedNullspace_normalizeColumns A hne hμ hcoh S hs
+  have hns := restrictedNullspace_normalizeColumns A S (fun j _ => hne j) hcoh hs
   have heq := (basisPursuit_unique_iff_restrictedNullspace _ S).mpr hns u₀
     (fun j hj => by simp [u₀, hsupp j hj]) u (hu.trans hfit.symm) hcost
   refine ⟨heq, ?_⟩

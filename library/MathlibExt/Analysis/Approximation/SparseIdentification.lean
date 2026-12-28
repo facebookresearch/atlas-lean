@@ -94,35 +94,65 @@ theorem normalizeColumns_mulVec_scaled {m ι : Type*} [Fintype m] [Fintype ι]
   rw [← h]
   ring
 
-/-- Let `A` be a finite real matrix with nonzero columns. If distinct normalized columns have
-absolute inner products at most `μ > 0` and `|S| < (1 + 1/μ)/2`, then the only null vector of
-the normalized matrix with ℓ₁ mass off `S` at most its mass on `S` is zero. Here `μ` may be any
-positive upper bound, so orthogonal columns are included without division by zero.
+/-- Let `A` be a finite real matrix whose columns indexed by `S` are nonzero. If distinct
+normalized columns have absolute inner products at most `μ` and `|S| < (1 + 1/μ)/2`, then the only
+null vector of the normalized matrix with ℓ₁ mass off `S` at most its mass on `S` is zero. Here
+`μ` may be any real upper bound, so orthogonal columns are included without division by zero; when
+`μ ≤ 0`, the size condition forces `S = ∅`. Zero columns off `S` normalize to zero. Donoho and
+Elad's statement, with all columns nonzero and `μ > 0`, is the special case.
 
 Sources: D. L. Donoho and M. Elad, *Optimally sparse representation in general (nonorthogonal)
 dictionaries via ℓ¹ minimization*, PNAS 100 (2003), 2197–2202, proof of Theorem 7, (14),
 https://doi.org/10.1073/pnas.0437847100. -/
 theorem restrictedNullspace_normalizeColumns {m : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Matrix (Fin m) ι ℝ) (hne : ∀ j, WithLp.toLp 2 (A.col j) ≠ 0)
-    {μ : ℝ} (hμ : 0 < μ) (hcoh : ∀ i j, i ≠ j →
+    (A : Matrix (Fin m) ι ℝ) (S : Finset ι) (hne : ∀ j ∈ S, WithLp.toLp 2 (A.col j) ≠ 0)
+    {μ : ℝ} (hcoh : ∀ i j, i ≠ j →
       |⟪normalize (WithLp.toLp 2 (A.col i)), normalize (WithLp.toLp 2 (A.col j))⟫_ℝ| ≤ μ)
-    (S : Finset ι) (hs : (S.card : ℝ) < (1 + 1 / μ) / 2) :
+    (hs : (S.card : ℝ) < (1 + 1 / μ) / 2) :
     RestrictedNullspace (normalizeColumns A) S := by
   intro v hv hcone
+  rcases le_or_gt μ 0 with hμ0 | hμ
+  · have hS : S = ∅ := by
+      have h1 : 1 / μ ≤ 0 := one_div_nonpos.mpr hμ0
+      have h2 : (S.card : ℝ) < 1 := by linarith
+      exact Finset.card_eq_zero.mp (by exact_mod_cast Nat.lt_one_iff.mp (by exact_mod_cast h2))
+    subst hS
+    have ht : ∑ j ∈ (∅ : Finset ι)ᶜ, |v j| ≤ ∑ j ∈ (∅ : Finset ι), |v j| := by
+      simpa only [MathlibExt.Probability.Statistics.LassoRestrictedEigenvalue.cone,
+        Set.mem_ofPred_eq, one_mul] using hcone
+    rw [Finset.compl_empty, Finset.sum_empty] at ht
+    have hL0 := le_antisymm ht (sum_nonneg fun j _ => abs_nonneg (v j))
+    funext j
+    simpa using (sum_eq_zero_iff_of_nonneg (fun i _ => abs_nonneg (v i))).mp hL0 j (mem_univ j)
   let D (j : ι) := normalize (WithLp.toLp 2 (A.col j))
+  let p : ι → Prop := fun j => WithLp.toLp 2 (A.col j) ≠ 0
+  have hD0 : ∀ j, ¬ p j → D j = 0 := fun j hj => by
+    simp only [p, not_not] at hj
+    simp [D, hj]
   have hn : ∑ j, v j • D j = 0 := by
     apply (WithLp.linearEquiv 2 ℝ (Fin m → ℝ)).injective
     change (∑ j, v j • D j).ofLp = 0
     simp only [WithLp.ofLp_sum, WithLp.ofLp_smul]
     exact (sum_smul_col (normalizeColumns A) v).trans hv
-  have hb := abs_mul_one_add_inv_le_sum_abs_of_sum_smul_eq_zero D
-    (fun j => norm_normalize (hne j)) μ hμ hcoh v hn
+  have hn' : ∑ j : {j // p j}, v j • D j = 0 := by
+    have := Fintype.sum_subtype_add_sum_subtype p (fun j => v j • D j)
+    rw [Fintype.sum_eq_zero (fun j : {j // ¬ p j} => v j • D j)
+      (fun j => by rw [hD0 j j.2, smul_zero]), add_zero, hn] at this
+    exact this
+  have hb' := abs_mul_one_add_inv_le_sum_abs_of_sum_smul_eq_zero (fun j : {j // p j} => D j)
+    (fun j => norm_normalize j.2) μ hμ
+    (fun i j hij => hcoh i j (fun h => hij (Subtype.ext h))) (fun j => v j) hn'
+  have hsub : ∑ j : {j // p j}, |v j| ≤ ∑ j, |v j| := by
+    rw [← Fintype.sum_subtype_add_sum_subtype p (fun j => |v j|)]
+    exact le_add_of_nonneg_right (sum_nonneg fun j _ => abs_nonneg _)
+  have hb : ∀ j ∈ S, (1 + 1 / μ) * |v j| ≤ ∑ i, |v i| := fun j hj =>
+    (hb' ⟨j, hne j hj⟩).trans hsub
   let L := ∑ j, |v j|
   let H := ∑ j ∈ S, |v j|
   let c := 1 + 1 / μ
   have hsum : c * H ≤ (S.card : ℝ) * L := calc
     c * H = ∑ j ∈ S, c * |v j| := mul_sum ..
-    _ ≤ ∑ _j ∈ S, L := sum_le_sum fun j _ => hb j
+    _ ≤ ∑ _j ∈ S, L := sum_le_sum fun j hj => hb j hj
     _ = _ := by simp
   have hL : L ≤ 2 * H := by
     have ht : ∑ j ∈ Sᶜ, |v j| ≤ H := by

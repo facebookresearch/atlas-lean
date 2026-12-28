@@ -59,9 +59,13 @@ private lemma sum_restr_sq {ι : Type*} [Fintype ι] [DecidableEq ι] (h : ι �
 /-- The `ℓ₂` norm of `h_W` is at most `M / √s` when `#W ≤ s` and `s |h j| ≤ s t ≤ M` on `W`. -/
 private lemma sqrt_sum_restr_sq_le {ι : Type*} [Fintype ι] [DecidableEq ι] {h : ι → ℝ}
     {W : Finset ι} {s : ℕ}
-    (hs : 1 ≤ s) (hW : #W ≤ s) {t M : ℝ} (ht : 0 ≤ t) (hbound : ∀ j ∈ W, |h j| ≤ t)
+    (hW : #W ≤ s) {t M : ℝ} (ht : 0 ≤ t) (hbound : ∀ j ∈ W, |h j| ≤ t)
     (hM : s * t ≤ M) :
     √(∑ j, restr h W j ^ 2) ≤ M / √s := by
+  rcases Nat.eq_zero_or_pos s with rfl | hs
+  · have hW0 : W = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hW)
+    rw [sum_restr_sq, hW0]
+    simp
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
   have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
   rw [sum_restr_sq]
@@ -81,13 +85,26 @@ private lemma sqrt_sum_restr_sq_le {ι : Type*} [Fintype ι] [DecidableEq ι] {h
 `|⟪Φ u, Φ h_W⟫| ≤ δ ‖u‖₂ (M + ‖h_W‖₁) / √s`. Proved by peeling off the `s` largest entries of
 `h` on `W` (Candès's blocks `T₂, T₃, …`). -/
 private lemma abs_dotProduct_restr_le {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ}
-    {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ} (hs : 1 ≤ s)
-    (hΦ : HasRIP Φ (s + s) δ) (hδ : 0 ≤ δ) (h u : ι → ℝ) {U : Finset ι} (hU : #U ≤ s)
+    {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ}
+    (hΦ : HasRIP Φ (s + s) δ) (h u : ι → ℝ) {U : Finset ι} (hU : #U ≤ s)
     (hu : ∀ j ∉ U, u j = 0) :
     ∀ (n : ℕ) (W : Finset ι), #W ≤ n → Disjoint U W → ∀ t M : ℝ, 0 ≤ t →
       (∀ j ∈ W, |h j| ≤ t) → s * t ≤ M →
       |(Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ restr h W)| ≤
         δ * √(∑ j, u j ^ 2) * ((M + ∑ j ∈ W, |h j|) / √s) := by
+  by_cases hu0 : u = 0
+  · subst hu0
+    intro _ _ _ _ _ _ _ _ _
+    simp
+  obtain ⟨j, hj⟩ : ∃ j, u j ≠ 0 := by
+    by_contra! hall
+    exact hu0 (funext hall)
+  have hjU : j ∈ U := by
+    by_contra hn
+    exact hj (hu j hn)
+  have hs : 1 ≤ s := (Finset.card_pos.mpr ⟨j, hjU⟩).trans_le hU
+  have : Nonempty ι := ⟨j⟩
+  have hδ : 0 ≤ δ := hΦ.nonneg (by omega)
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
   have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
   have hδu : 0 ≤ δ * √(∑ j, u j ^ 2) := mul_nonneg hδ (Real.sqrt_nonneg _)
@@ -97,7 +114,7 @@ private lemma abs_dotProduct_restr_le {ι : Type*} [Fintype ι] [DecidableEq ι]
       |(Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ restr h W)| ≤ δ * √(∑ j, u j ^ 2) * (M / √s) := by
     intro W hW hUW t M ht hbound hM
     refine (abs_dotProduct_mulVec_le hΦ hU hW hUW hu fun j hj => restr_of_notMem hj).trans ?_
-    exact mul_le_mul_of_nonneg_left (sqrt_sum_restr_sq_le hs hW ht hbound hM) hδu
+    exact mul_le_mul_of_nonneg_left (sqrt_sum_restr_sq_le hW ht hbound hM) hδu
   intro n
   induction n with
   | zero =>
@@ -160,12 +177,23 @@ property and Lemma 2.1 bound the first two blocks by the measurement residual `B
 tail contributes at most the same `ℓ₁` mass divided by `√s`. -/
 private lemma sqrt_sum_sq_le_aux {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ}
     {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ} (hs : 1 ≤ s) (hΦ : HasRIP Φ (2 * s) δ)
-    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {h : ι → ℝ} {B : ℝ} (hB : √(∑ i, (Φ *ᵥ h) i ^ 2) ≤ B)
-    (hB0 : 0 ≤ B) {T₀ : Finset ι} (hT₀ : #T₀ ≤ s) :
+    (hδ1 : δ < 1) {h : ι → ℝ} {B : ℝ} (hB : √(∑ i, (Φ *ᵥ h) i ^ 2) ≤ B)
+    {T₀ : Finset ι} (hT₀ : #T₀ ≤ s) :
     √(∑ j, h j ^ 2) ≤ √(1 + δ) / (1 - δ) * B +
       (1 + √2 * δ / (1 - δ)) * ((∑ j ∈ T₀ᶜ, |h j|) / √s) ∧
       ∑ j ∈ T₀, |h j| ≤ √s * (√(1 + δ) / (1 - δ) * B) +
         (√2 * δ / (1 - δ)) * ∑ j ∈ T₀ᶜ, |h j| := by
+  have hB0 : 0 ≤ B := (Real.sqrt_nonneg _).trans hB
+  have hc : 0 ≤ √(1 + δ) / (1 - δ) * B :=
+    mul_nonneg (div_nonneg (Real.sqrt_nonneg _) (by linarith)) hB0
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · have hT : T₀ᶜ = ∅ := Finset.eq_empty_of_isEmpty _
+    have hT' : T₀ = ∅ := Finset.eq_empty_of_isEmpty _
+    rw [hT, hT']
+    simp only [Finset.univ_eq_empty, Finset.sum_empty, Real.sqrt_zero, zero_div, mul_zero,
+      add_zero]
+    exact ⟨hc, mul_nonneg (Real.sqrt_nonneg _) hc⟩
+  have hδ0 : 0 ≤ δ := hΦ.nonneg (by omega)
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
   have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
   have hΦ' : HasRIP Φ (s + s) δ := by rwa [← two_mul]
@@ -196,10 +224,10 @@ private lemma sqrt_sum_sq_le_aux {ι : Type*} [Fintype ι] [DecidableEq ι] {m :
   have hKL : M + ∑ j ∈ W, |h j| = ∑ j ∈ T₀ᶜ, |h j| := by
     rw [add_comm, hMdef, hWdef, sum_sdiff hT₁R]
   have hK0 : 0 ≤ K := div_nonneg (by rw [hKL]; exact sum_nonneg fun j _ => abs_nonneg _) hsq.le
-  have hb0 := abs_dotProduct_restr_le hs hΦ' hδ0 h (restr h T₀) hT₀
+  have hb0 := abs_dotProduct_restr_le hΦ' h (restr h T₀) hT₀
     (fun j hj => restr_of_notMem hj) _ W le_rfl hdisj0W (M / s) M
     (div_nonneg hM0 hs0.le) hbound (by rw [mul_div_cancel₀ _ hs0.ne'])
-  have hb1 := abs_dotProduct_restr_le hs hΦ' hδ0 h (restr h T₁) hT₁s
+  have hb1 := abs_dotProduct_restr_le hΦ' h (restr h T₁) hT₁s
     (fun j hj => restr_of_notMem hj) _ W le_rfl hdisj1W (M / s) M
     (div_nonneg hM0 hs0.le) hbound (by rw [mul_div_cancel₀ _ hs0.ne'])
   rw [← hK] at hb0 hb1
@@ -522,7 +550,7 @@ theorem sqrt_sum_sq_sub_le_of_hasRIP_of_noisy {ι : Type*} [Fintype ι] [Decidab
             sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring]
       _ ≤ ε + ε := add_le_add hfeas hz
       _ = 2 * ε := by ring
-  obtain ⟨hL2, hTbound⟩ := sqrt_sum_sq_le_aux hs hΦ hδ0 hδ1 hres (by linarith) (T₀ := S) hS
+  obtain ⟨hL2, hTbound⟩ := sqrt_sum_sq_le_aux hs hΦ hδ1 hres (T₀ := S) hS
   simp only [Pi.sub_apply] at hL2 hTbound
   have hαeq : √(1 + δ) / (1 - δ) * (2 * ε) = α * ε := by rw [hαdef]; ring
   have hT : ∑ j ∈ S, |xhat j - x j| ≤ √s * (α * ε) + ρ * ∑ j ∈ Sᶜ, |xhat j - x j| := by
