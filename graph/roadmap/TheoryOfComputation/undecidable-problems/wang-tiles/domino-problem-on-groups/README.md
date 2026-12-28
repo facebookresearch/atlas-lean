@@ -4,6 +4,8 @@ Wang tiles placed on the Cayley graph of a finitely generated group define the d
 
 - [Wang tilings of finitely generated groups and the domino problem](wang-tilings-of-finitely-generated-groups-and-th.md)
 - [The domino problem is undecidable on Baumslag-Solitar groups](the-domino-problem-is-undecidable-on-baumslag-so.md)
+- [Real coordinates along the lines of a Baumslag–Solitar group](real-coordinates-on-baumslag-solitar-groups.md)
+- [Local rules on a Baumslag–Solitar group that follow orbits of rational affine maps](local-rules-on-baumslag-solitar-groups-for-affine-maps.md)
 - [Domino snake problems on finitely generated groups](domino-snake-problems-on-groups.md)
 - [Invertible Reversible Transducer](invertible-reversible-transducer.md)
 - [To Signed Mealy](to-signed-mealy.md)
