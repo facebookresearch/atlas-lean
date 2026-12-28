@@ -31,4 +31,5 @@ example :
     rw [(one_loop_beta_coefficient_three_colors 16).property, div_mul_cancel₀ _ hπ]
     norm_num
   simp only [oneLoopReferenceStep, hb, one_pow, div_one, log_pow, log_exp, one_mul]
-  norm_num <;> ring
+  norm_num
+  ring
