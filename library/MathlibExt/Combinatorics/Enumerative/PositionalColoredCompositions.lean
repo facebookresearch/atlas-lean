@@ -91,6 +91,63 @@ private def extendEquiv {n : ℕ} (hn : 1 ≤ n) :
     · rfl
     · rfl
 
+def bump : List ℕ → List ℕ
+  | [] => []
+  | p :: ps => (p + 1) :: ps
+
+def total (F : List ℕ → ℕ) (n : ℕ) : ℕ :=
+  ∑ c : Composition n, F c.blocks
+
+public theorem total_succ (F : List ℕ → ℕ) {n : ℕ} (hn : 1 ≤ n) :
+    total F (n + 1) = total (fun l => F (bump l)) n + total (fun l => F (1 :: l)) n := by
+  unfold total
+  rw [← Equiv.sum_comp (extendEquiv hn), Fintype.sum_sum_type]
+  congr 1
+  apply Finset.sum_congr rfl
+  rintro ⟨_ | ⟨p, ps⟩, hp, hs⟩ _
+  · simp at hs; omega
+  · rfl
+
+public theorem total_one (F : List ℕ → ℕ) : total F 1 = F [1] := by
+  rw [total, Fintype.sum_eq_single (Composition.ones 1)]
+  · rfl
+  · intro c hc
+    exact absurd (Composition.eq_ones_iff.2 fun i hi =>
+      le_antisymm (c.blocks_le hi) (c.one_le_blocks hi)) hc
+
+def weight : Bool → List ℕ → ℕ
+  | _, [] => 1
+  | b, p :: ps => (if b then p else 1) * weight (!b) ps
+
+def tailWeight : List ℕ → ℕ
+  | [] => 0
+  | _ :: ps => weight false ps
+
+public theorem weight_eq_mapIdx (ps : List ℕ) (j : ℕ) :
+    weight (decide (j % 2 = 0)) ps =
+      (ps.mapIdx fun i p => if (i + j) % 2 = 0 then p else 1).prod := by
+  induction ps generalizing j with
+  | nil => simp [weight]
+  | cons p ps ih =>
+    have flip : (!decide (j % 2 = 0)) = decide ((j + 1) % 2 = 0) := by
+      by_cases h : j % 2 = 0 <;> simp [h] <;> omega
+    simp [weight, List.mapIdx_cons, flip, ih, Nat.add_left_comm, Nat.add_comm]
+
+public theorem composition_succ {n : ℕ} (hn : 1 ≤ n) :
+    total (weight false) (n + 1) = total (weight false) n + total (weight true) n ∧
+    total (weight true) (n + 1) =
+      total (weight true) n + total tailWeight n + total (weight false) n ∧
+    total tailWeight (n + 1) = total tailWeight n + total (weight false) n := by
+  have he : (fun ps => weight false (bump ps)) = weight false := by
+    funext ps; cases ps <;> simp [weight, bump]
+  have ho : (fun ps => weight true (bump ps)) = fun ps => weight true ps + tailWeight ps := by
+    funext ps; cases ps <;> simp [weight, bump, tailWeight, add_mul]
+  have ht : (fun ps => tailWeight (bump ps)) = tailWeight := by
+    funext ps; cases ps <;> simp [tailWeight, bump]
+  rw [total_succ (weight false) hn, total_succ (weight true) hn, total_succ tailWeight hn,
+    he, ho, ht]
+  simp [weight, tailWeight, total, Finset.sum_add_distrib]
+
 end PositionalColoredCompositions
 
 open PositionalColoredCompositions

@@ -22,6 +22,9 @@ than `0`, with the empty string included at `k = 0`.
 -/
 
 namespace MetaMathlibExt
+
+open PositionalColoredCompositions
+
 namespace even_eq_ternaryStrings_avoiding
 
 /-- Two consecutive letters in a ternary word are allowed unless they form `01` or `12`. -/
@@ -100,98 +103,6 @@ private theorem words_succ (n : ℕ) (a : Fin 3) :
     simp [h]
   · have : IsEmpty {_w : Words n b // step a b} := ⟨fun w => h w.property⟩
     simp [h]
-
-/-- Increasing the first part preserves the remaining parts. -/
-private def bump : List ℕ → List ℕ
-  | [] => []
-  | p :: ps => (p + 1) :: ps
-
-/-- Increase the first part, or prepend a part of size one. -/
-private def extend {n : ℕ} (hn : 1 ≤ n) :
-    Composition n ⊕ Composition n → Composition (n + 1)
-  | .inl ⟨[], _, hs⟩ => by simp at hs; omega
-  | .inl ⟨p :: ps, hp, hs⟩ =>
-    ⟨(p + 1) :: ps, by
-      simpa using fun i (hi : i ∈ ps) => hp (List.mem_cons_of_mem _ hi), by
-      simp only [List.sum_cons] at hs ⊢
-      omega⟩
-  | .inr c =>
-    ⟨1 :: c.blocks, by simpa using fun i (hi : i ∈ c.blocks) => c.blocks_pos hi, by
-      simp [Nat.add_comm]⟩
-
-private theorem extend_bijective {n : ℕ} (hn : 1 ≤ n) : Function.Bijective (extend hn) := by
-  apply (Fintype.bijective_iff_surjective_and_card _).mpr
-  constructor
-  · rintro ⟨_ | ⟨_ | _ | p, ps⟩, hp, hs⟩
-    · simp at hs
-    · simpa using hp List.mem_cons_self
-    · refine ⟨.inr ⟨ps, fun hi => hp (List.mem_cons_of_mem _ hi), ?_⟩, rfl⟩
-      simp only [List.sum_cons] at hs
-      omega
-    · refine ⟨.inl ⟨(p + 1) :: ps, ?_, ?_⟩, rfl⟩
-      · simpa using fun i (hi : i ∈ ps) => hp (List.mem_cons_of_mem _ hi)
-      · simp only [List.sum_cons] at hs ⊢
-        omega
-  · simp only [Fintype.card_sum, composition_card]
-    rw [show n + 1 - 1 = (n - 1) + 1 by omega, pow_succ, Nat.mul_two]
-
-/-- Sum a weight on lists of parts over all compositions of `n`. -/
-private def total (f : List ℕ → ℕ) (n : ℕ) : ℕ :=
-  ∑ c : Composition n, f c.blocks
-
-private theorem total_succ (f : List ℕ → ℕ) {n : ℕ} (hn : 1 ≤ n) :
-    total f (n + 1) = total (f ∘ bump) n + total (fun ps => f (1 :: ps)) n := by
-  unfold total
-  rw [← Equiv.sum_comp (Equiv.ofBijective (extend hn) (extend_bijective hn)),
-    Fintype.sum_sum_type]
-  congr 1
-  apply Finset.sum_congr rfl
-  rintro ⟨_ | ⟨p, ps⟩, _, hs⟩ _
-  · simp at hs; omega
-  · rfl
-
-private theorem total_one (f : List ℕ → ℕ) : total f 1 = f [1] := by
-  rw [total, Fintype.sum_eq_single (Composition.ones 1)]
-  · rfl
-  · intro c hc
-    exact absurd (Composition.eq_ones_iff.2 fun i hi =>
-      le_antisymm (c.blocks_le hi) (c.one_le_blocks hi)) hc
-
-/-- Multiply alternate parts, starting at the first part if it is colored. -/
-private def weight : Bool → List ℕ → ℕ
-  | _, [] => 1
-  | b, p :: ps => (if b then p else 1) * weight (!b) ps
-
-/-- The odd colored weight with the first part's factor omitted, or zero for the empty list. -/
-private def tailWeight : List ℕ → ℕ
-  | [] => 0
-  | _ :: ps => weight false ps
-
-private theorem weight_eq_mapIdx (ps : List ℕ) (j : ℕ) :
-    weight (decide (j % 2 = 0)) ps =
-      (ps.mapIdx fun i p => if (i + j) % 2 = 0 then p else 1).prod := by
-  induction ps generalizing j with
-  | nil => simp [weight]
-  | cons p ps ih =>
-    have flip : (!decide (j % 2 = 0)) = decide ((j + 1) % 2 = 0) := by
-      by_cases h : j % 2 = 0 <;> simp [h] <;> omega
-    simp [weight, List.mapIdx_cons, flip, ih, Nat.add_left_comm, Nat.add_comm]
-
-/-- Increasing an odd-colored part adds one copy of the weight of its tail. -/
-private theorem composition_succ {n : ℕ} (hn : 1 ≤ n) :
-    total (weight false) (n + 1) = total (weight false) n + total (weight true) n ∧
-    total (weight true) (n + 1) =
-      total (weight true) n + total tailWeight n + total (weight false) n ∧
-    total tailWeight (n + 1) = total tailWeight n + total (weight false) n := by
-  have he : weight false ∘ bump = weight false := by
-    funext ps; cases ps <;> simp [weight, bump]
-  have ho : weight true ∘ bump = fun ps => weight true ps + tailWeight ps := by
-    funext ps; cases ps <;> simp [weight, bump, tailWeight, add_mul]
-  have ht : tailWeight ∘ bump = tailWeight := by
-    funext ps; cases ps <;> simp [tailWeight, bump]
-  rw [total_succ (weight false) hn, total_succ (weight true) hn, total_succ tailWeight hn,
-    he, ho, ht]
-  simp [weight, tailWeight, total, Finset.sum_add_distrib]
 
 /-- The suffix counts after letters `1`, `0`, and `2` satisfy the same recurrences as
 the even weight, the odd weight, and the even weight plus the tail weight, respectively. -/
