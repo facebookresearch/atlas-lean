@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.Statistics.Survival.KMBootstrap
 public import MathlibExt.Probability.Statistics.Survival.CoxAsymptotics
 public import Mathlib.Analysis.Calculus.ImplicitContDiff
+import MathlibExt.Probability.Statistics.Bootstrap
 
 /-!
 # Bootstrap validity for the Cox estimator on a finite grid
@@ -61,13 +62,9 @@ mean is shown to stay near `θ` with conditional probability tending to one.
   the limiting score `Ψ(θ, ·)` and the limiting information must be nonzero (`hinfo`). With a
   single covariate level the score map vanishes identically and `hinfo` fails; the test file
   exhibits this.
-* Build on `KMBootstrap` (`ae_resample_mem`) and `ProbabilityTheory.Bootstrap`; the
-  Kaplan–Meier bootstrap itself is not reproved. Three private helpers of `KMBootstrap` are
-  copied here because they are private there: `tendstoInDistribution_comp_of_map_eq` and
-  `inv_sqrt_smul_sum_sub_eq` verbatim, and `map_world_obsVec` adapted to the `(T, d, z)`
-  encoding. The public `ProbabilityTheory.Bootstrap.map_world` cannot replace the last one: it
-  needs the encoding to fix `0`, and `obsVec t c 0` has at-risk entries `1` whenever some
-  `t j ≤ 0` and some level `c a = 0`, so the unused row zero is sent to `0` by hand.
+* As in `KMBootstrap`, the bootstrap transfer encodes only positive rows and sends the unused
+  row zero to `0`. The encoding itself need not fix `0`: `obsVec t c 0` has at-risk entries `1`
+  whenever some `t j ≤ 0` and some level `c a = 0`.
 
 ## References
 
@@ -548,50 +545,6 @@ end Limits
 
 section Transfer
 
-/-- Transfer convergence in distribution along a measure-preserving map.
-
-Copy of the private `KMBootstrap.tendstoInDistribution_comp_of_map_eq` (also private in
-`ProbabilityTheory.Bootstrap`). -/
-private theorem tendstoInDistribution_comp_of_map_eq {Ω₁ Ω₂ Ω' F : Type*} [MeasurableSpace Ω₁]
-    [MeasurableSpace Ω₂] [MeasurableSpace Ω'] [TopologicalSpace F] [MeasurableSpace F]
-    [OpensMeasurableSpace F] {μ₁ : Measure Ω₁} {μ₂ : Measure Ω₂}
-    {μ' : Measure Ω'} [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
-    [IsProbabilityMeasure μ'] {Φ : Ω₁ → Ω₂} (hΦ : Measurable Φ) (hmap : μ₁.map Φ = μ₂)
-    {Y : ℕ → Ω₂ → F} (hY : ∀ n, Measurable (Y n)) {Z : Ω' → F}
-    (h : TendstoInDistribution Y atTop Z (fun _ => μ₂) μ') :
-    TendstoInDistribution (fun n ω => Y n (Φ ω)) atTop Z (fun _ => μ₁) μ' := by
-  refine ⟨fun n => ((hY n).comp hΦ).aemeasurable, h.aemeasurable_limit, ?_⟩
-  refine h.tendsto.congr fun n => Subtype.ext ?_
-  change μ₂.map (Y n) = μ₁.map (Y n ∘ Φ)
-  rw [← hmap, Measure.map_map (hY n) hΦ]
-
-/-- Encoding every positive row of the bootstrap world of `x` gives the bootstrap world of the
-encoded data; the unused row zero is sent to `0`.
-
-Adapted from the private `KMBootstrap.map_world_obsVec` to the `(T, d, z)` encoding. -/
-private theorem map_world_obsVec (t : Fin k → ℝ) (c : Fin q → ℝ) (x : ℕ → ℝ × ℝ × ℝ) :
-    (world x).map (fun ω n m => if n = 0 then (0 : Coord k q) else obsVec t c (ω n m)) =
-      world (fun i => obsVec t c (x i)) := by
-  have hg : ∀ n : ℕ, Measurable fun o : ℝ × ℝ × ℝ =>
-      if n = 0 then (0 : Coord k q) else obsVec t c o :=
-    fun n => Measurable.ite (MeasurableSet.const _) measurable_const (measurable_obsVec t c)
-  unfold world
-  refine (Measure.infinitePi_map_pi
-    (μ := fun n => Measure.infinitePi fun _ : ℕ => empirical x n)
-    (f := fun n (row : ℕ → ℝ × ℝ × ℝ) m => if n = 0 then (0 : Coord k q) else obsVec t c (row m))
-    (fun n => measurable_pi_iff.2 fun m => (hg n).comp (measurable_pi_apply m))).trans ?_
-  congr 1; funext n
-  rw [Measure.infinitePi_map_pi (fun _ : ℕ => empirical x n)
-    (f := fun _ o => if n = 0 then (0 : Coord k q) else obsVec t c o) (fun _ => hg n)]
-  congr 1; funext m
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp [empirical]
-  · simp only [hn, ↓reduceIte]
-    rw [empirical_of_ne_zero hn, empirical_of_ne_zero hn,
-      Measure.map_smul _ (measurable_obsVec t c).aemeasurable,
-      Measure.map_finset_sum (measurable_obsVec t c).aemeasurable]
-    simp [Measure.map_dirac' (measurable_obsVec t c)]
-
 /-- Conditional consistency of the bootstrap mean: if `√n (x̄*ₙ - x̄ₙ)` converges in distribution
 under the bootstrap world, then `x̄*ₙ - x̄ₙ → 0` in probability. -/
 theorem tendstoInMeasure_bootMeanVec_sub {E : Type*} [NormedAddCommGroup E]
@@ -641,7 +594,7 @@ private theorem tendstoInDistribution_coxMPLE_of_chart (ht : Function.Injective 
     (hc : Function.Injective c) (x : ℕ → ℝ × ℝ × ℝ) (hgrid : ∀ i, (x i).1 ∈ Set.range t)
     (hcov : ∀ i, (x i).2.2 ∈ Set.range c) {θ : Coord k q}
     (hθ : Tendsto (sampleMeanVec fun i => obsVec t c (x i)) atTop (𝓝 θ))
-    {g : Coord k q → ℝ} {ε : ℝ} (hε : 0 < ε) (hgm : Measurable g)
+    {g : Coord k q → ℝ} {ε : ℝ} (hε : 0 < ε)
     (hchart : ∀ μ, dist μ θ < ε → scoreMap c μ (g μ) = 0 ∧
       ∀ b, dist b (g μ) < ε → scoreMap c μ b = 0 → b = g μ)
     {Ω' : Type*} [MeasurableSpace Ω'] {μ' : Measure Ω'} [IsProbabilityMeasure μ']
@@ -658,18 +611,10 @@ private theorem tendstoInDistribution_coxMPLE_of_chart (ht : Function.Injective 
   set xe : ℕ → Coord k q := fun i => obsVec t c (x i) with hxe
   set Φ : (ℕ → ℕ → ℝ × ℝ × ℝ) → ℕ → ℕ → Coord k q :=
     fun ω n m => if n = 0 then 0 else obsVec t c (ω n m) with hΦdef
-  have hΦ : Measurable Φ := measurable_pi_iff.2 fun n => measurable_pi_iff.2 fun m =>
-    Measurable.ite (MeasurableSet.const _) measurable_const
-      ((measurable_obsVec t c).comp ((measurable_pi_apply m).comp (measurable_pi_apply n)))
-  have hmap : (world x).map Φ = world xe := map_world_obsVec t c x
+  have hΦ : MeasurePreserving Φ (world x) (world xe) :=
+    measurePreserving_world_encode x (measurable_obsVec t c)
   -- the smooth statistic, on the bootstrap world of the data
-  have hY : ∀ n : ℕ, Measurable fun ω : ℕ → ℕ → Coord k q =>
-      √(n : ℝ) • (g (bootMeanVec n ω) - g (sampleMeanVec xe n)) :=
-    fun n => by
-      have h := ((hgm.comp (measurable_bootMeanVec n)).sub
-        (measurable_const (a := g (sampleMeanVec xe n)))).const_smul (√(n : ℝ))
-      exact h
-  have h1 := tendstoInDistribution_comp_of_map_eq hΦ hmap hY hdelta
+  have h1 := tendstoInDistribution_comp_measurePreserving hΦ hdelta
   -- the bootstrap mean leaves the chart with vanishing probability
   obtain ⟨N, hN⟩ := Metric.tendsto_atTop.1 hθ (ε / 2) (half_pos hε)
   have hfar : Tendsto (fun n : ℕ => world x {ω | ε ≤ dist (bootMeanVec n (Φ ω)) θ}) atTop
@@ -683,7 +628,7 @@ private theorem tendstoInDistribution_coxMPLE_of_chart (ht : Function.Injective 
         ε / 2 ≤ dist (bootMeanVec n ω - sampleMeanVec xe n) 0} :=
       measurableSet_le measurable_const
         (((measurable_bootMeanVec n).sub measurable_const).dist measurable_const)
-    rw [← hmap, Measure.map_apply hΦ hm]
+    rw [← hΦ.map_eq, Measure.map_apply hΦ.measurable hm]
     refine measure_mono fun ω hω => ?_
     simp only [Set.mem_preimage, Set.mem_ofPred_eq] at hω ⊢
     have h := dist_triangle (bootMeanVec n (Φ ω)) (sampleMeanVec xe n) θ
@@ -769,22 +714,11 @@ theorem tendstoInDistribution_bootstrap_coxMPLE (ht : Function.Injective t)
       atTop (fun ω => coxLimitMap c θ β₀ (Z ω)) (fun _ => world x) μ' := by
   obtain ⟨g, ε, hε, hgm, hg, -, hchart⟩ := exists_rootChart
     (fun j => (riskSum0_pos (nonneg_of_tendsto hθ) hpos β₀ j).ne') hroot hinfo
-  exact tendstoInDistribution_coxMPLE_of_chart ht hc x hgrid hcov hθ hε hgm hchart
+  exact tendstoInDistribution_coxMPLE_of_chart ht hc x hgrid hcov hθ hε hchart
     (tendstoInDistribution_bootMeanVec _ hZ v hZlaw hvar hLind)
     (tendstoInDistribution_bootstrapVec_of_hasStrictFDerivAt _ hZ v hZlaw hvar hLind hθ hg hgm)
 
 end Deterministic
-
-/-- `(√n)⁻¹ (S - n θ) = √n (S / n - θ)`, including `n = 0`.
-
-Copy of the private `KMBootstrap.inv_sqrt_smul_sum_sub_eq`. -/
-private theorem inv_sqrt_smul_sum_sub_eq {E : Type*} [AddCommGroup E] [Module ℝ E] (S θ : E)
-    (n : ℕ) : (√(n : ℝ))⁻¹ • (S - n • θ) = √(n : ℝ) • ((n : ℝ)⁻¹ • S - θ) := by
-  have h1 : (√(n : ℝ))⁻¹ = √(n : ℝ) * (n : ℝ)⁻¹ := by
-    rw [← div_eq_mul_inv, Real.sqrt_div_self', one_div]
-  have h2 : (√(n : ℝ))⁻¹ * (n : ℝ) = √(n : ℝ) := by
-    rw [← div_eq_inv_mul, Real.div_sqrt]
-  rw [smul_sub, smul_sub, smul_smul, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, h2, h1]
 
 section IID
 
@@ -885,7 +819,7 @@ theorem coxMPLE_bootstrap_consistent (ht : Function.Injective t) (hc : Function.
       ae_tendstoInDistribution_bootstrapVec_of_hasStrictFDerivAt (fun i ω => obsVec t c (X i ω))
         hmem (fun _ _ hij => hindep'.indepFun hij) hident' hZ hZlaw hg hgm,
       hslln, hgridω, hcovω] with ω h1 h2 h3 h4 h5
-    exact tendstoInDistribution_coxMPLE_of_chart ht hc (fun i => X i ω) h4 h5 h3 hε hgm hchart
+    exact tendstoInDistribution_coxMPLE_of_chart ht hc (fun i => X i ω) h4 h5 h3 hε hchart
       h1 h2
 
 end IID
