@@ -2,7 +2,7 @@
 
 - [Critical values of a rational polynomial are roots of a rational polynomial of smaller degree](exists-ne-zero-aeval-eq-zero-of-aeval-de.md)
 - [Köck's Lemma 3.5 for the roots of a rational polynomial](exists-nat-degree-pos-aeval-mem-range-of.md)
-- [Köck's Lemma 3.5, in any field over `ℚ`](exists-nat-degree-pos-aeval-mem-range-of-2.md)
+- [Köck's Lemma 3.5, in any integral domain over `ℚ`](exists-nat-degree-pos-aeval-mem-range-of-2.md)
 - [Köck's Lemma 3.5, polynomial with rational critical values](exists-nat-degree-pos-aeval-mem-range-al.md)
 - [The polynomial `c z ^ m (1 - z) ^ n` of Köck's Lemma 3.6](belyi-polynomial.md)
 - [Belyi Polynomial eval zero](belyi-polynomial-eval-zero.md)

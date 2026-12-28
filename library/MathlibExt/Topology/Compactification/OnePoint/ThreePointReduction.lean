@@ -191,7 +191,7 @@ theorem exists_isThreePointComposite_image_subset (T : Finset (OnePoint ℚ)) :
       have hφr : φ r = ((1 : ℚ) : OnePoint ℚ) := by
         rw [hφ]
         dsimp only
-        rw [hgs, belyiPolynomialMap, map_some, belyiPolynomial_eval_div m n hm hn]
+        rw [hgs, belyiPolynomialMap, map_some, belyiPolynomial_eval_div m n]
       have hsub : ((T.image φ).filter fun x => ¬ IsZeroOneInfty x) ⊆
           ((T.filter fun x => ¬ IsZeroOneInfty x).erase (r : OnePoint ℚ)).image φ := by
         intro y hy

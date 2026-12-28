@@ -102,10 +102,27 @@ private theorem eval_map_factorization (F : ℂ[X][X]) (c : ℂ) {n : ℕ} (P : 
   simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_prod, Polynomial.map_sub, map_C,
     map_X, coe_evalRingHom, eval_C, eval_add, eval_mul, eval_prod, eval_sub, eval_X]
 
-private theorem root_bound {n : ℕ} (hn : 0 < n) {c : ℂ} (hc : c ≠ 0) (f : ℕ → ℂ) (hf : f n = c) {M
-  : ℝ}
-    (hM : 0 ≤ M) (hfk : ∀ k, k < n → ‖f k‖ ≤ ‖c‖ * M ^ (n - k)) {x : ℂ}
+private theorem root_bound {n : ℕ} {c : ℂ} (hc : c ≠ 0) (f : ℕ → ℂ) (hf : ‖c‖ ≤ ‖f n‖) {M : ℝ}
+    (hfk : ∀ k, k < n → ‖f k‖ ≤ ‖c‖ * M ^ (n - k)) {x : ℂ}
     (hx : ∑ k ∈ range (n + 1), f k * x ^ k = 0) : ‖x‖ ≤ 2 * n * M := by
+  have hcpos : 0 < ‖c‖ := norm_pos_iff.mpr hc
+  have hfn : f n ≠ 0 := norm_pos_iff.mp (hcpos.trans_le hf)
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [zero_add, sum_range_one, pow_zero, mul_one] at hx
+    exact absurd hx hfn
+  have hM : 0 ≤ M := by
+    by_contra hM
+    push Not at hM
+    have h1 := hfk (n - 1) (by omega)
+    rw [show n - (n - 1) = 1 by omega, pow_one] at h1
+    nlinarith [norm_nonneg (f (n - 1))]
+  have hfk' : ∀ k, k < n → ‖f k‖ ≤ ‖f n‖ * M ^ (n - k) := fun k hk =>
+    (hfk k hk).trans (mul_le_mul_of_nonneg_right hf (pow_nonneg hM _))
+  clear hfk hf hcpos hc c
+  generalize hf : f n = c at hfk' hfn
+  have hc := hfn
+  have hfk := hfk'
+  clear hfn hfk'
   by_contra hxM
   push Not at hxM
   have hcpos : 0 < ‖c‖ := norm_pos_iff.mpr hc
@@ -146,15 +163,71 @@ private theorem root_bound {n : ℕ} (hn : 0 < n) {c : ℂ} (hc : c ≠ 0) (f : 
       _ = ‖c‖ * (‖x‖ * ‖x‖ ^ (n - 1)) := by ring
   linarith
 
-private theorem exists_branch_near_root {n w : ℕ} (F : ℂ[X][X]) (hF : F.natDegree ≤ n)
-    (hwt : ∀ k j : ℕ, w * (n - k) < j → (F.coeff k).coeff j = 0) (c : ℂ) (hc : c ≠ 0)
-    (hlead : F.coeff n = C c) (P : Fin n → ℂ[X]) (hP : ∀ i, (P i).natDegree ≤ w)
+private theorem exists_branch_near_root {n w : ℕ} (F : ℂ[X][X]) (c : ℂ) (hc : c ≠ 0)
+    (P : Fin n → ℂ[X]) (hP : ∀ i, (P i).natDegree ≤ w)
     (hPinj : Function.Injective fun i => (P i).coeff w)
     (hR : ∀ k j : ℕ, w * (n - k) ≤ j + w → ((F - C (C c) * ∏ i,
       (X - C (P i))).coeff k).coeff j = 0) :
     ∃ C₀ T : ℝ, 0 < C₀ ∧ ∀ t : ℂ, T ≤ ‖t‖ → ∀ x : ℂ, (F.map (Polynomial.evalRingHom t)).IsRoot x →
       ∃ i, ‖x - (P i).eval t‖ ≤ C₀ / ‖t‖ := by
   classical
+  -- The degree bound, the weight bound and the leading coefficient of `F` follow from `hR`,
+  -- `hP` and the shape of the monic `G = ∏ i, (X - C (P i))` of degree `n`.
+  obtain ⟨hF, hwt, hlead⟩ : F.natDegree ≤ n ∧
+      (∀ k j : ℕ, w * (n - k) < j → (F.coeff k).coeff j = 0) ∧ F.coeff n = C c := by
+    set G : ℂ[X][X] := ∏ i, (X - C (P i)) with hG
+    have hFk : ∀ k, F.coeff k = C c * G.coeff k + (F - C (C c) * G).coeff k := fun k => by
+      rw [coeff_sub, coeff_C_mul]; ring
+    have hRk : ∀ k, n ≤ k → (F - C (C c) * G).coeff k = 0 := fun k hk => by
+      ext j
+      rw [coeff_zero]
+      exact hR k j (by rw [Nat.sub_eq_zero_of_le hk]; simp)
+    have hGmonic : G.Monic := monic_prod_of_monic _ _ fun i _ => monic_X_sub_C (P i)
+    have hGdeg : G.natDegree = n := by
+      rw [hG, natDegree_prod_of_monic _ _ (fun i _ => monic_X_sub_C (P i))]
+      simp
+    have hGcoeff : ∀ (s : Finset (Fin n)) (k : ℕ),
+        ((∏ i ∈ s, (X - C (P i))).coeff k).natDegree ≤ w * (s.card - k) := by
+      intro s
+      induction s using Finset.induction_on with
+      | empty =>
+        intro k
+        rw [prod_empty, coeff_one]
+        split_ifs <;> simp
+      | insert a s ha ih =>
+        intro k
+        have hdeg : (∏ i ∈ s, (X - C (P i))).natDegree ≤ s.card := by
+          refine (natDegree_prod_le _ _).trans ?_
+          refine (Finset.sum_le_sum fun i _ => natDegree_X_sub_C_le (P i)).trans ?_
+          simp
+        rw [prod_insert ha, card_insert_of_notMem ha, sub_mul, coeff_sub, coeff_C_mul]
+        refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
+        · rcases k with _ | k
+          · simp
+          · rw [coeff_X_mul]
+            exact (ih k).trans (Nat.mul_le_mul_left w (by omega))
+        · by_cases hk : k ≤ s.card
+          · refine natDegree_mul_le.trans ?_
+            have h1 := ih k
+            have h2 := hP a
+            have h3 : w * (s.card + 1 - k) = w + w * (s.card - k) := by
+              rw [show s.card + 1 - k = (s.card - k) + 1 by omega, Nat.mul_succ, add_comm]
+            omega
+          · rw [coeff_eq_zero_of_natDegree_lt (by omega), mul_zero, natDegree_zero]
+            exact Nat.zero_le _
+    refine ⟨?_, ?_, ?_⟩
+    · rw [natDegree_le_iff_coeff_eq_zero]
+      intro k hk
+      have hk' : n < k := by exact_mod_cast hk
+      rw [hFk, coeff_eq_zero_of_natDegree_lt (hGdeg ▸ hk'), mul_zero, zero_add, hRk k hk'.le]
+    · intro k j hj
+      have hGk := hGcoeff univ k
+      rw [card_univ, Fintype.card_fin] at hGk
+      have h1 : (G.coeff k).coeff j = 0 := coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hGk hj)
+      have h2 := hR k j (lt_of_lt_of_le hj (Nat.le_add_right j w)).le
+      rw [hFk, coeff_add, coeff_C_mul, h1, mul_zero, zero_add]
+      exact h2
+    · rw [hFk, hRk n le_rfl, add_zero, ← hGdeg, hGmonic.coeff_natDegree, mul_one]
   set R := F - C (C c) * ∏ i, (X - C (P i)) with hRdef
 
   by_cases hR0 : R = 0
@@ -268,8 +341,8 @@ private theorem exists_branch_near_root {n w : ℕ} (F : ℂ[X][X]) (hF : F.natD
     simpa only [eval_map, eval₂_eq_sum_range' (evalRingHom t) (Nat.lt_succ_of_le hF) x,
       coe_evalRingHom] using hx.eq_zero
   have hxbd : ‖x‖ ≤ Λ * ‖t‖ ^ w := by
-    have key := root_bound hn hc (fun k => (F.coeff k).eval t) (by simp [hlead])
-      (M := L * ‖t‖ ^ w) (by positivity) ?_ hxroot
+    have key := root_bound hc (fun k => (F.coeff k).eval t) (by simp [hlead])
+      (M := L * ‖t‖ ^ w) ?_ hxroot
     · simpa [hΛ, mul_assoc] using key
     · intro k hk
       calc ‖(F.coeff k).eval t‖ ≤ bnd (F.coeff k) (w * (n - k)) * ‖t‖ ^ (w * (n - k)) :=
@@ -363,14 +436,18 @@ end M4cP1D1
 open Polynomial in
 /-- Roots of a weighted bivariate polynomial lie uniformly close to one of the
 prescribed polynomial branches at infinity: for all sufficiently large complex
-parameters `t`, every root is within `C₀ / ‖t‖` of some branch evaluated at `t`. -/
-theorem Polynomial.exists_branch_near_root {n w : ℕ} (F : Polynomial (Polynomial ℂ)) (hF :
-  F.natDegree ≤ n)
-    (hwt : ∀ k j : ℕ, w * (n - k) < j → (F.coeff k).coeff j = 0) (c : ℂ) (hc : c ≠ 0)
-    (hlead : F.coeff n = C c) (P : Fin n → Polynomial ℂ) (hP : ∀ i, (P i).natDegree ≤ w)
+parameters `t`, every root is within `C₀ / ‖t‖` of some branch evaluated at `t`.
+
+Only the branch conditions (degree at most `w`, distinct coefficients of `t ^ w`), `c ≠ 0` and
+the vanishing of the coefficients of `F - c ∏ i, (y - P i)` in the range
+`w * (n - k) ≤ j + w` are assumed. They already force `F` to have `y`-degree at most `n`,
+leading coefficient `c`, and the weight bound `deg (F.coeff k) ≤ w * (n - k)`; the statement
+with those three conditions as extra hypotheses is a special case. -/
+theorem Polynomial.exists_branch_near_root {n w : ℕ} (F : Polynomial (Polynomial ℂ)) (c : ℂ)
+    (hc : c ≠ 0) (P : Fin n → Polynomial ℂ) (hP : ∀ i, (P i).natDegree ≤ w)
     (hPinj : Function.Injective fun i => (P i).coeff w)
     (hR : ∀ k j : ℕ, w * (n - k) ≤ j + w → ((F - C (C c) * ∏ i,
       (X - C (P i))).coeff k).coeff j = 0) :
     ∃ C₀ T : ℝ, 0 < C₀ ∧ ∀ t : ℂ, T ≤ ‖t‖ → ∀ x : ℂ, (F.map (Polynomial.evalRingHom t)).IsRoot x →
       ∃ i, ‖x - (P i).eval t‖ ≤ C₀ / ‖t‖ :=
-  M4cP1D1.exists_branch_near_root F hF hwt c hc hlead P hP hPinj hR
+  M4cP1D1.exists_branch_near_root F c hc P hP hPinj hR
