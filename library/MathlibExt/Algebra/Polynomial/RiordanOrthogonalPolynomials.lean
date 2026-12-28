@@ -66,20 +66,16 @@ private theorem stieltjes_one_zero (a1 b1 a b : ℝ) :
     stieltjesMatrix a1 b1 a b 1 0 = b1 := by
   simp [stieltjesMatrix]
 
-/-- Coefficient shift for multiplication by `X` on the right. -/
-private theorem coeff_mul_X (F : PowerSeries ℝ) (N : ℕ) :
-    PowerSeries.coeff N (F * PowerSeries.X) =
-      (if 1 ≤ N then PowerSeries.coeff (N - 1) F else 0) := by
-  rw [mul_comm F PowerSeries.X]
-  cases N with
-  | zero =>
-    rw [PowerSeries.coeff_zero_X_mul]
-    rw [ite_eq_right (by omega : ¬ 1 ≤ 0)]
-  | succ m =>
-    rw [PowerSeries.coeff_succ_X_mul]
-    rw [ite_eq_left (by omega : 1 ≤ m + 1)]
-    have hm : m + 1 - 1 = m := by omega
-    rw [hm]
+/-- Coefficients after multiplication by the common Meixner denominator `1 + r X + s X ^ 2`. -/
+private theorem coeff_mul_meixner_denom (F : PowerSeries ℝ) (r s : ℝ) (N : ℕ) :
+    PowerSeries.coeff N (F * (1 + PowerSeries.C r * PowerSeries.X +
+        PowerSeries.C s * PowerSeries.X ^ 2)) =
+      PowerSeries.coeff N F + r * (if 1 ≤ N then PowerSeries.coeff (N - 1) F else 0) +
+        s * (if 2 ≤ N then PowerSeries.coeff (N - 2) F else 0) := by
+  rw [mul_add, mul_add, mul_one, mul_left_comm F (PowerSeries.C r),
+    mul_left_comm F (PowerSeries.C s), map_add, map_add, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow' F 2,
+    ← pow_one (PowerSeries.X : PowerSeries ℝ), PowerSeries.coeff_mul_X_pow' F 1]
 
 /-- Coefficients of `1 - C lam * X - C mu * X ^ 2`. -/
 private theorem coeff_one_sub (lam mu : ℝ) (N : ℕ) :
@@ -87,88 +83,9 @@ private theorem coeff_one_sub (lam mu : ℝ) (N : ℕ) :
         (1 - PowerSeries.C lam * PowerSeries.X -
           PowerSeries.C mu * PowerSeries.X ^ 2) =
       (if N = 0 then 1 else if N = 1 then -lam else if N = 2 then -mu else 0) := by
-  have h1 : PowerSeries.coeff N (1 : PowerSeries ℝ) =
-      (if N = 0 then 1 else 0) := by
-    rw [PowerSeries.coeff_one]
-  have hX : PowerSeries.coeff N (PowerSeries.C lam * PowerSeries.X) =
-      (if N = 1 then lam else 0) := by
-    rw [PowerSeries.coeff_C_mul]
-    have hXN : PowerSeries.coeff N (PowerSeries.X : PowerSeries ℝ) =
-        (if N = 1 then 1 else 0) := by
-      cases N with
-      | zero =>
-        have hX0 : (PowerSeries.X : PowerSeries ℝ) =
-            PowerSeries.X * 1 := by rw [mul_one]
-        rw [hX0, PowerSeries.coeff_zero_X_mul]
-        rw [ite_eq_right (by omega : ¬ 0 = 1)]
-      | succ m =>
-        cases m with
-        | zero =>
-          have hX1 : (PowerSeries.X : PowerSeries ℝ) =
-              PowerSeries.X * 1 := by rw [mul_one]
-          rw [hX1, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one]
-          rw [ite_eq_left rfl, ite_eq_left rfl]
-        | succ k =>
-          have hXk : (PowerSeries.X : PowerSeries ℝ) =
-              PowerSeries.X * 1 := by rw [mul_one]
-          rw [hXk, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one]
-          rw [ite_eq_right (by omega : ¬ k + 1 = 0)]
-          rw [ite_eq_right (by omega : ¬ k + 1 + 1 = 1)]
-    rw [hXN]
-    by_cases hN : N = 1
-    · rw [ite_eq_left hN, ite_eq_left hN, mul_one]
-    · rw [ite_eq_right hN, ite_eq_right hN, mul_zero]
-  have hX2 : PowerSeries.coeff N (PowerSeries.C mu * PowerSeries.X ^ 2) =
-      (if N = 2 then mu else 0) := by
-    rw [PowerSeries.coeff_C_mul]
-    have hX2N : PowerSeries.coeff N ((PowerSeries.X : PowerSeries ℝ) ^ 2) =
-        (if N = 2 then 1 else 0) := by
-      have hEq : ((PowerSeries.X : PowerSeries ℝ) ^ 2) =
-          PowerSeries.X * (PowerSeries.X * 1) := by rw [mul_one]; ring
-      rw [hEq]
-      cases N with
-      | zero =>
-        rw [PowerSeries.coeff_zero_X_mul]
-        rw [ite_eq_right (by omega : ¬ 0 = 2)]
-      | succ m =>
-        cases m with
-        | zero =>
-          rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_zero_X_mul]
-          rw [ite_eq_right (by omega : ¬ 1 = 2)]
-        | succ k =>
-          cases k with
-          | zero =>
-            rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_succ_X_mul,
-              PowerSeries.coeff_one]
-            rw [ite_eq_left rfl, ite_eq_left rfl]
-          | succ j =>
-            rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_succ_X_mul,
-              PowerSeries.coeff_one]
-            rw [ite_eq_right (by omega : ¬ j + 1 = 0)]
-            rw [ite_eq_right (by omega : ¬ j + 1 + 1 + 1 = 2)]
-    rw [hX2N]
-    by_cases hN : N = 2
-    · rw [ite_eq_left hN, ite_eq_left hN, mul_one]
-    · rw [ite_eq_right hN, ite_eq_right hN, mul_zero]
-  rw [map_sub, map_sub, h1, hX, hX2]
-  by_cases hN0 : N = 0
-  · rw [ite_eq_left hN0, ite_eq_right (by omega : ¬ N = 1),
-      ite_eq_right (by omega : ¬ N = 2)]
-    rw [ite_eq_left hN0]
-    ring
-  · rw [ite_eq_right hN0]
-    by_cases hN1 : N = 1
-    · rw [ite_eq_left hN1, ite_eq_right (by omega : ¬ N = 2)]
-      rw [ite_eq_right hN0, ite_eq_left hN1]
-      ring
-    · rw [ite_eq_right hN1]
-      by_cases hN2 : N = 2
-      · rw [ite_eq_left hN2]
-        rw [ite_eq_right hN0, ite_eq_right hN1, ite_eq_left hN2]
-        ring
-      · rw [ite_eq_right hN2]
-        rw [ite_eq_right hN0, ite_eq_right hN1, ite_eq_right hN2]
-        ring
+  rw [map_sub, map_sub, PowerSeries.coeff_one, PowerSeries.coeff_C_mul_X_pow mu 2,
+    ← pow_one (PowerSeries.X : PowerSeries ℝ), PowerSeries.coeff_C_mul_X_pow lam 1]
+  split_ifs <;> simp_all
 
 /-- Meixner power-series form implies the coefficient recurrence. -/
 private theorem meixner_to_recurrence (d h : PowerSeries ℝ) (L : ℕ → ℕ → ℝ)
@@ -191,88 +108,20 @@ private theorem meixner_to_recurrence (d h : PowerSeries ℝ) (L : ℕ → ℕ �
   intro N K
   cases K with
   | zero =>
-    have hMid : (if 1 ≤ N ∧ 1 ≤ 0 then L (N - 1) (0 - 1) else 0) = 0 := by
-      rw [ite_eq_right (by omega : ¬ (1 ≤ N ∧ 1 ≤ 0))]
-    rw [hMid, sub_zero]
-    rw [ite_eq_left rfl]
-    have hExpand : d * (1 + PowerSeries.C r * PowerSeries.X +
-          PowerSeries.C s * PowerSeries.X ^ 2) =
-        d + PowerSeries.C r * (d * PowerSeries.X) +
-          PowerSeries.C s * (d * PowerSeries.X ^ 2) := by ring
-    rw [hExpand] at hd
     have hCoeff := congrArg (PowerSeries.coeff N) hd
-    rw [map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-      coeff_one_sub lam mu N] at hCoeff
-    rw [hL N 0, pow_zero, mul_one]
-    rw [coeff_mul_X d N, PowerSeries.coeff_mul_X_pow' d 2 N] at hCoeff
-    have e1 : (if 1 ≤ N then PowerSeries.coeff (N - 1) d else 0) =
-        (if 1 ≤ N then L (N - 1) 0 else 0) := by
-      by_cases hN : 1 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 1) 0, pow_zero, mul_one]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    have e2 : (if 2 ≤ N then PowerSeries.coeff (N - 2) d else 0) =
-        (if 2 ≤ N then L (N - 2) 0 else 0) := by
-      by_cases hN : 2 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 2) 0, pow_zero, mul_one]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    rw [e1, e2] at hCoeff
-    linarith [hCoeff]
+    rw [coeff_mul_meixner_denom, coeff_one_sub] at hCoeff
+    simpa [hL] using hCoeff
   | succ j =>
-    have hK : (if j + 1 = 0 then
-        (if N = 0 then (1 : ℝ) else if N = 1 then -lam else if N = 2 then -mu else 0)
-        else 0) = 0 := by
-      rw [ite_eq_right (by omega : ¬ j + 1 = 0)]
-    rw [hK]
-    have hMid : (if 1 ≤ N ∧ 1 ≤ j + 1 then L (N - 1) (j + 1 - 1) else 0) =
-        (if 1 ≤ N then L (N - 1) j else 0) := by
-      by_cases hN : 1 ≤ N
-      · rw [ite_eq_left ⟨hN, by omega⟩, ite_eq_left hN]
-        have hj : j + 1 - 1 = j := by omega
-        rw [hj]
-      · rw [ite_eq_right (by omega : ¬ (1 ≤ N ∧ 1 ≤ j + 1)),
-          ite_eq_right hN]
-    rw [hMid]
     have hMul : d * h ^ (j + 1) * (1 + PowerSeries.C r * PowerSeries.X +
           PowerSeries.C s * PowerSeries.X ^ 2) =
         PowerSeries.X * (d * h ^ j) := by
       have hPow : h ^ (j + 1) = h ^ j * h := by rw [pow_succ]
       rw [hPow]
       linear_combination (d * h ^ j) * hh
-    have hExpand : d * h ^ (j + 1) * (1 + PowerSeries.C r * PowerSeries.X +
-          PowerSeries.C s * PowerSeries.X ^ 2) =
-        d * h ^ (j + 1) + PowerSeries.C r * ((d * h ^ (j + 1)) * PowerSeries.X) +
-          PowerSeries.C s * ((d * h ^ (j + 1)) * PowerSeries.X ^ 2) := by ring
-    rw [hExpand] at hMul
     have hCoeff := congrArg (PowerSeries.coeff N) hMul
-    rw [map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul] at hCoeff
-    have hRhs : PowerSeries.coeff N (PowerSeries.X * (d * h ^ j)) =
-        (if 1 ≤ N then L (N - 1) j else 0) := by
-      cases N with
-      | zero =>
-        rw [PowerSeries.coeff_zero_X_mul]
-        rw [ite_eq_right (by omega : ¬ 1 ≤ 0)]
-      | succ m =>
-        rw [PowerSeries.coeff_succ_X_mul]
-        rw [ite_eq_left (by omega : 1 ≤ m + 1)]
-        have hm : m + 1 - 1 = m := by omega
-        rw [hm, hL m j]
-    rw [hRhs] at hCoeff
-    rw [coeff_mul_X (d * h ^ (j + 1)) N,
-      PowerSeries.coeff_mul_X_pow' (d * h ^ (j + 1)) 2 N] at hCoeff
-    have e1 : (if 1 ≤ N then PowerSeries.coeff (N - 1) (d * h ^ (j + 1)) else 0) =
-        (if 1 ≤ N then L (N - 1) (j + 1) else 0) := by
-      by_cases hN : 1 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 1) (j + 1)]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    have e2 : (if 2 ≤ N then PowerSeries.coeff (N - 2) (d * h ^ (j + 1)) else 0) =
-        (if 2 ≤ N then L (N - 2) (j + 1) else 0) := by
-      by_cases hN : 2 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 2) (j + 1)]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    rw [e1, e2] at hCoeff
-    have hLN : L N (j + 1) = PowerSeries.coeff N (d * h ^ (j + 1)) := hL N (j + 1)
-    rw [hLN]
-    linarith [hCoeff]
+    rw [coeff_mul_meixner_denom, ← pow_one (PowerSeries.X : PowerSeries ℝ),
+      PowerSeries.coeff_X_pow_mul'] at hCoeff
+    simpa [hL, sub_add_eq_add_sub, sub_eq_zero] using hCoeff
 
 /-- Coefficient recurrence implies the Meixner power-series form. -/
 private theorem recurrence_to_meixner (d h : PowerSeries ℝ) (L : ℕ → ℕ → ℝ)
@@ -293,110 +142,27 @@ private theorem recurrence_to_meixner (d h : PowerSeries ℝ) (L : ℕ → ℕ �
     h * (1 + PowerSeries.C r * PowerSeries.X +
         PowerSeries.C s * PowerSeries.X ^ 2) =
       PowerSeries.X := by
-  have hExpandD : d * (1 + PowerSeries.C r * PowerSeries.X +
-        PowerSeries.C s * PowerSeries.X ^ 2) =
-      d + PowerSeries.C r * (d * PowerSeries.X) +
-        PowerSeries.C s * (d * PowerSeries.X ^ 2) := by ring
   have hdEq : d * (1 + PowerSeries.C r * PowerSeries.X +
         PowerSeries.C s * PowerSeries.X ^ 2) =
       1 - PowerSeries.C lam * PowerSeries.X -
         PowerSeries.C mu * PowerSeries.X ^ 2 := by
-    rw [hExpandD, PowerSeries.ext_iff]
+    rw [PowerSeries.ext_iff]
     intro N
-    have hR := hRec N 0
-    have hMid : (if 1 ≤ N ∧ 1 ≤ 0 then L (N - 1) (0 - 1) else 0) = 0 := by
-      rw [ite_eq_right (by omega : ¬ (1 ≤ N ∧ 1 ≤ 0))]
-    rw [hMid, sub_zero, ite_eq_left rfl] at hR
-    rw [map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-      coeff_one_sub lam mu N]
-    rw [coeff_mul_X d N, PowerSeries.coeff_mul_X_pow' d 2 N]
-    have e1 : (if 1 ≤ N then PowerSeries.coeff (N - 1) d else 0) =
-        (if 1 ≤ N then L (N - 1) 0 else 0) := by
-      by_cases hN : 1 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 1) 0, pow_zero, mul_one]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    have e2 : (if 2 ≤ N then PowerSeries.coeff (N - 2) d else 0) =
-        (if 2 ≤ N then L (N - 2) 0 else 0) := by
-      by_cases hN : 2 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 2) 0, pow_zero, mul_one]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    rw [e1, e2]
-    have hLN : L N 0 = PowerSeries.coeff N d := by
-      rw [hL N 0, pow_zero, mul_one]
-    rw [hLN] at hR
-    linarith [hR]
+    rw [coeff_mul_meixner_denom, coeff_one_sub]
+    simpa [hL] using hRec N 0
   refine ⟨hdEq, ?_⟩
   have hCd : PowerSeries.constantCoeff d ≠ 0 := by
     have hEq : PowerSeries.coeff 0 d = PowerSeries.constantCoeff d :=
       congrFun PowerSeries.coeff_zero_eq_constantCoeff d
     rwa [hEq] at hd0
   have hInv : d⁻¹ * d = 1 := PowerSeries.inv_mul_cancel _ hCd
-  have hExpandH : d * h ^ (0 + 1) * (1 + PowerSeries.C r * PowerSeries.X +
-        PowerSeries.C s * PowerSeries.X ^ 2) =
-      d * h ^ (0 + 1) + PowerSeries.C r * ((d * h ^ (0 + 1)) * PowerSeries.X) +
-        PowerSeries.C s * ((d * h ^ (0 + 1)) * PowerSeries.X ^ 2) := by ring
   have hKey : d * (h * (1 + PowerSeries.C r * PowerSeries.X +
         PowerSeries.C s * PowerSeries.X ^ 2)) = d * PowerSeries.X := by
-    have hPow1 : h ^ (0 + 1) = h := by rw [zero_add, pow_one]
-    have hDH : d * h ^ (0 + 1) * (1 + PowerSeries.C r * PowerSeries.X +
-          PowerSeries.C s * PowerSeries.X ^ 2) =
-        PowerSeries.X * d := by
-      rw [hExpandH, PowerSeries.ext_iff]
-      intro N
-      have hR := hRec N 1
-      have hK0 : (if (1 : ℕ) = 0 then
-          (if N = 0 then (1 : ℝ) else if N = 1 then -lam
-            else if N = 2 then -mu else 0) else 0) = 0 := by
-        rw [ite_eq_right (by omega : ¬ (1 : ℕ) = 0)]
-      rw [hK0] at hR
-      have hMid : (if 1 ≤ N ∧ 1 ≤ 1 then L (N - 1) (1 - 1) else 0) =
-          (if 1 ≤ N then L (N - 1) 0 else 0) := by
-        by_cases hN : 1 ≤ N
-        · rw [ite_eq_left ⟨hN, by omega⟩, ite_eq_left hN]
-        · rw [ite_eq_right (by omega : ¬ (1 ≤ N ∧ 1 ≤ 1)),
-            ite_eq_right hN]
-      rw [hMid] at hR
-      rw [map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul]
-      rw [coeff_mul_X (d * h ^ (0 + 1)) N,
-        PowerSeries.coeff_mul_X_pow' (d * h ^ (0 + 1)) 2 N]
-      have hX : PowerSeries.coeff N (PowerSeries.X * d) =
-          (if 1 ≤ N then L (N - 1) 0 else 0) := by
-        cases N with
-        | zero =>
-          rw [PowerSeries.coeff_zero_X_mul]
-          rw [ite_eq_right (by omega : ¬ 1 ≤ 0)]
-        | succ m =>
-          rw [PowerSeries.coeff_succ_X_mul]
-          rw [ite_eq_left (by omega : 1 ≤ m + 1)]
-          have hm : m + 1 - 1 = m := by omega
-          rw [hm, hL m 0, pow_zero, mul_one]
-      rw [hX]
-      have e1 : (if 1 ≤ N then
-          PowerSeries.coeff (N - 1) (d * h ^ (0 + 1)) else 0) =
-          (if 1 ≤ N then L (N - 1) 1 else 0) := by
-        by_cases hN : 1 ≤ N
-        · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 1) 1]
-        · rw [ite_eq_right hN, ite_eq_right hN]
-      have e2 : (if 2 ≤ N then
-          PowerSeries.coeff (N - 2) (d * h ^ (0 + 1)) else 0) =
-          (if 2 ≤ N then L (N - 2) 1 else 0) := by
-        by_cases hN : 2 ≤ N
-        · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 2) 1]
-        · rw [ite_eq_right hN, ite_eq_right hN]
-      rw [e1, e2]
-      have hLN : L N 1 = PowerSeries.coeff N (d * h ^ (0 + 1)) := by
-        rw [hL N 1]
-      rw [hLN] at hR
-      linarith [hR]
-    rw [hPow1] at hDH
-    have hComm : (PowerSeries.X : PowerSeries ℝ) * d = d * PowerSeries.X := by ring
-    rw [hComm] at hDH
-    have hAssoc : d * h * (1 + PowerSeries.C r * PowerSeries.X +
-        PowerSeries.C s * PowerSeries.X ^ 2) =
-        d * (h * (1 + PowerSeries.C r * PowerSeries.X +
-          PowerSeries.C s * PowerSeries.X ^ 2)) := by ring
-    rw [hAssoc] at hDH
-    exact hDH
+    rw [← mul_assoc, mul_comm d PowerSeries.X, PowerSeries.ext_iff]
+    intro N
+    rw [coeff_mul_meixner_denom, ← pow_one (PowerSeries.X : PowerSeries ℝ),
+      PowerSeries.coeff_X_pow_mul']
+    simpa [hL, sub_add_eq_add_sub, sub_eq_zero] using hRec N 1
   have hCancel := congrArg (fun F => d⁻¹ * F) hKey
   rw [← mul_assoc d⁻¹ d _, ← mul_assoc d⁻¹ d _, hInv, one_mul, one_mul] at hCancel
   exact hCancel
