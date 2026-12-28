@@ -13,6 +13,7 @@ public import MathlibExt.Geometry.FalconerDistanceSetLowerBound
 public import MathlibExt.Geometry.FalconerLatticeExamples
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.FalconerDistanceSetUpperBoundFalconer1985Holds
+public import MathlibExt.Geometry.FalconerDistanceSetWolff1999PlanarSufficiencyHolds
 
 /-!
 # Source requests for the Falconer distance threshold
@@ -21,7 +22,9 @@ The Euclidean model and the proved planar lower bound are in MathlibExt.
 The remaining source-labelled propositions adapt the C34a catalogue.
 
 Proved and moved to `MathlibExt.Geometry.FalconerDistanceSetUpperBoundFalconer1985Holds`:
-`upperBound_Falconer1985_holds`.
+`upperBound_Falconer1985_holds`; and to
+`MathlibExt.Geometry.FalconerDistanceSetWolff1999PlanarSufficiencyHolds`:
+`wolff1999PlanarSufficiency`, `wolff1999PlanarSufficiency_holds`.
 -/
 
 @[expose] public section
@@ -30,14 +33,6 @@ open MeasureTheory
 open scoped ENNReal
 
 namespace FalconerDistanceSetWanted
-
-/-- **Wolff's planar distance set condition, as a proposition.** The proposition that every
-compact set $E \subseteq \mathbb{R}^2$ with Hausdorff dimension greater than $4/3$ has a distance
-set $\{|x - y| : x, y \in E\}$ of positive Lebesgue measure.
-
-Source: GIOW, arXiv:1808.09346v1, introduction line 78, reporting Wolff (1999). -/
-def wolff1999PlanarSufficiency : Prop :=
-  FalconerDistanceSet.planarThresholdProperty ((4 : ℝ≥0∞) / 3)
 
 /-- **Statement of the Guth–Iosevich–Ou–Wang planar distance set theorem.** This is the
 proposition that $5/4$ has the planar threshold property: every compact set
@@ -66,13 +61,6 @@ Lebesgue measure.
 Source: optimization catalogue C34a, GIOW (2018) upper row. -/
 def upperBound_GIOW2018 : Prop :=
   FalconerDistanceSet.planarDistanceThreshold ≤ (5 : ℝ≥0∞) / 4
-
-/-- **Wolff's planar distance set theorem.** Every compact set $E \subseteq \mathbb{R}^2$ with
-Hausdorff dimension greater than $4/3$ has a distance set $\{|x - y| : x, y \in E\}$ of positive
-Lebesgue measure.
-
-Source: GIOW, arXiv:1808.09346v1, line 78, reporting Wolff (1999). -/
-theorem_wanted wolff1999PlanarSufficiency_holds : wolff1999PlanarSufficiency
 
 /-- **Guth–Iosevich–Ou–Wang planar distance set theorem.** Every compact set
 $E \subseteq \mathbb{R}^2$ whose Hausdorff dimension is strictly greater than $5/4$ has a
