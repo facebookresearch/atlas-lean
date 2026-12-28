@@ -1,5 +1,7 @@
 # Quadratic overhead of single-tape simulation
 
+Start with [Programming multi-stack machines](../../../turing-machines/multi-tape-and-multi-stack/programming-multi-stack-machines/README.md) for how executing a statement counts as one step and how those steps form a run. Here the question is how many single-tape steps are needed to simulate a multi-stack run of a given length, not just whether the run can be simulated.
+
 ## Multi-stack steps on the TM1 emulator
 
 - [The emulator walks right to the top of a stack](relates-in-steps-go.md)
