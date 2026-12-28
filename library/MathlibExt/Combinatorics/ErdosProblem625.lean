@@ -13,7 +13,7 @@ module
 
 public import MathlibExt.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import Batteries.Util.ProofWanted
+import MathlibExt.Combinatorics.Erdos625.GapLimit
 
 @[expose] public section
 
@@ -61,6 +61,9 @@ Erdős Problem #625, erdosproblems.com (live page, LaTeX source and forum thread
 Problem #625, https://github.com/SamPetkov/Erdos/blob/main/625/arxiv_625.pdf. Moved from
 `OpenConjectures/Combinatorics/ErdosProblem625`.
 -/
-public theorem_wanted conjecture_holds : conjecture
+public theorem conjecture_holds : conjecture := by
+  intro C
+  simpa only [probDiffGT, Nat.card_eq_fintype_card] using
+    SimpleGraph.BoundedColoring.chromatic_cochromatic_gap_gt C
 
 end MathlibExt.Combinatorics.ErdosProblem625Wanted
