@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.ChromaticNumberPlanarMaxDegreeFourDefs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Algorithms.Lean.Geometry.SegmentIntersection
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.Internal.Diameter
@@ -3051,5 +3052,42 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem chromaticNumberPlanarMaxDegreeFour_mem_NP :
     chromaticNumberPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP :=
   ⟨bound, verify, polyVerify, verify_iff⟩
+
+/-! ### The drawing-certificate check as a public interface -/
+
+-- The drawing-certificate check accepts an instance `(n, E, K)` and a list of directed edges,
+-- each given as its source and its target (a vertex index with a point of natural-number
+-- coordinates) and its port number at the source, exactly when `0 < K ≤ n`, both directions of
+-- every pair of `E` are listed, every port number is below 4, and every two listed edges are
+-- compatible: two edges with the same source have the same source point and two with different
+-- sources have different source points, the target point of an edge is the source point of every
+-- edge leaving its target, two edges with the same source and the same port have the same target,
+-- and two edges with different ends pass an exact integer separation test (orientations and
+-- disjoint coordinate ranges), under which their segments meet only at common ends.
+public def drawingCheck (p : GraphColoringInstance × List ((ℕ × ℕ × ℕ) × (ℕ × ℕ × ℕ) × ℕ)) :
+    Bool :=
+  test p
+
+attribute [nolint docBlame] drawingCheck
+
+-- Soundness: a well-formed GRAPH COLORING instance passing `drawingCheck` with some list of edges
+-- satisfies `WellFormed`: `0 < K ≤ n`, and its graph is planar with every vertex degree at most 4.
+public theorem drawingCheck_sound {i : GraphColoringInstance}
+    {rs : List ((ℕ × ℕ × ℕ) × (ℕ × ℕ × ℕ) × ℕ)} (hw : GraphColoring.WellFormed i)
+    (h : drawingCheck (i, rs) = true) : WellFormed i :=
+  valid_sound hw (by simpa [drawingCheck, test] using h)
+
+-- Completeness: an instance satisfying `WellFormed` and decoded from a bitstring `x` passes
+-- `drawingCheck` with some list of edges whose encoding has length at most `14000 (|x| + 1)^3`.
+public theorem drawingCheck_complete {i : GraphColoringInstance} (hw : WellFormed i)
+    {x : List Bool} (hd : bitDecode x = some i) :
+    ∃ rs : List ((ℕ × ℕ × ℕ) × (ℕ × ℕ × ℕ) × ℕ), drawingCheck (i, rs) = true ∧
+      (bitEncode rs).length ≤ 14000 * (x.length + 1) ^ 3 := by
+  obtain ⟨rs, hr, hb⟩ := valid_complete hw hd
+  exact ⟨rs, by simpa [drawingCheck, test] using hr, hb⟩
+
+-- The drawing-certificate check runs in polynomial time.
+public theorem drawingCheck_polyRaw : PolyRaw drawingCheck :=
+  rawTest.congr fun _ => rfl
 
 end MetaMathlibExt.Complexity.NPComplete.ChromaticNumberPlanarMaxDegreeFour
