@@ -239,12 +239,12 @@ private theorem bisection_endpoint_limits
 
 private theorem bisection_limit_root
     {f : ℝ → ℝ} {a b c : ℝ} {u v : ℕ → ℝ}
-    (hab : a ≤ b) (hf : ContinuousOn f (Set.Icc a b))
+    (hf : ContinuousOn f (Set.Icc a b))
     (ha : f a ≤ 0) (hb : 0 ≤ f b) (huv : IsBisectionSequence f a b u v)
     (hc : c ∈ Set.Icc a b)
     (hu : Filter.Tendsto u Filter.atTop (nhds c))
     (hv : Filter.Tendsto v Filter.atTop (nhds c)) : f c = 0 := by
-  have hinv := bisection_invariants hab ha hb huv
+  have hinv := bisection_invariants (hc.1.trans hc.2) ha hb huv
   have hu_mem : ∀ n, u n ∈ Set.Icc a b := fun n =>
     ⟨(hinv n).1, (hinv n).2.1.trans (hinv n).2.2.1⟩
   have hv_mem : ∀ n, v n ∈ Set.Icc a b := fun n =>
@@ -259,11 +259,8 @@ private theorem bisection_limit_root
     (hf c hc).tendsto.comp hv'
   have hfc_nonpos : f c ≤ 0 :=
     le_of_tendsto hfu (Filter.Eventually.of_forall fun n => (hinv n).2.2.2.1)
-  have hfc_nonneg : 0 ≤ f c := by
-    have hneg := hfv.neg
-    have : -f c ≤ 0 := le_of_tendsto hneg <|
-      Filter.Eventually.of_forall fun n => neg_nonpos.mpr (hinv n).2.2.2.2
-    linarith
+  have hfc_nonneg : 0 ≤ f c :=
+    ge_of_tendsto hfv (Filter.Eventually.of_forall fun n => (hinv n).2.2.2.2)
   exact le_antisymm hfc_nonpos hfc_nonneg
 
 private theorem bisection_midpoint_tendsto
@@ -306,11 +303,13 @@ theorem exists_isBisectionSequence_nested
   have h := hseq.invariants hab ha hb n
   exact mul_nonpos_of_nonpos_of_nonneg h.2.2.2.1 h.2.2.2.2
 
-set_option linter.unusedVariables false in
-/-- **Bisection method: nested intervals.** Let $f : \mathbb{R} \to \mathbb{R}$ be continuous on
-$[a, b]$, where $a \le b$ and $f(a) \le 0 \le f(b)$. Then there is a bisection sequence $u, v$
-for $f$ from $a$ to $b$ such that for every $n \in \mathbb{N}$:
+/-- **Bisection method: nested intervals.** Let $f : \mathbb{R} \to \mathbb{R}$, and let
+$a \le b$ with $f(a) \le 0 \le f(b)$. Then there is a bisection sequence $u, v$ for $f$ from $a$
+to $b$ such that for every $n \in \mathbb{N}$:
 $u_n \le u_{n+1} \le v_{n+1} \le v_n$, $v_n - u_n = (b - a)/2^n$, and $f(u_n)\,f(v_n) \le 0$.
+
+No continuity of $f$ is needed. The setting of Burden and Faires, Section 2.1, where $f$ is
+continuous on $[a, b]$, is a special case.
 
 Proves `Wanted` entry `bisection_nested_intervals`.
 
@@ -323,10 +322,8 @@ entry `bisection method` (unmapped);
 R. L. Burden and J. D. Faires, Numerical Analysis, 10th ed., Section 2.1;
 stable ref https://en.wikipedia.org/wiki/Bisection_method.
 -/
-@[nolint unusedArguments] -- `hf` keeps the stated hypothesis
 theorem bisection_nested_intervals
-    {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
-    (hf : ContinuousOn f (Set.Icc a b)) (ha : f a ≤ 0) (hb : 0 ≤ f b) :
+    {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (ha : f a ≤ 0) (hb : 0 ≤ f b) :
     ∃ u v : ℕ → ℝ, IsBisectionSequence f a b u v ∧
       (∀ n, u n ≤ u (n + 1) ∧ u (n + 1) ≤ v (n + 1) ∧ v (n + 1) ≤ v n) ∧
       (∀ n, v n - u n = (b - a) / (2 : ℝ) ^ n) ∧
@@ -357,7 +354,7 @@ theorem bisection_approximate_root_with_rate
       Filter.Tendsto (fun n => (u n + v n) / 2) Filter.atTop (nhds c) ∧
       ∀ n, |(u n + v n) / 2 - c| ≤ (b - a) / (2 : ℝ) ^ (n + 1) := by
   obtain ⟨c, hc, hu, hv, hbracket⟩ := bisection_endpoint_limits hab huv
-  exact ⟨c, hc, bisection_limit_root hab hf ha hb huv hc hu hv,
+  exact ⟨c, hc, bisection_limit_root hf ha hb huv hc hu hv,
     bisection_midpoint_tendsto hu hv, bisection_midpoint_error huv hbracket⟩
 
 end MetaMathlibExt

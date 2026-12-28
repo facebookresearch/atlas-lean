@@ -15,13 +15,15 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Topology.EMetricSpace.Lipschitz
 
 /-!
 # Bounded second coordinate partials
 
-Existence of all ordered second partials with separate uniform bounds gives a continuously
-differentiable planar function. The differential is globally Lipschitz, and the first-order
-Taylor error admits a quadratic bound that keeps the individual coordinate bounds.
+Existence of all ordered second partials, with uniform bounds on the two mixed ones, gives a
+continuously differentiable planar function. With separate uniform bounds on all four, the
+differential is globally Lipschitz, and the first-order Taylor error admits a quadratic bound that
+keeps the individual coordinate bounds.
 -/
 
 public section
@@ -67,27 +69,79 @@ private theorem differential
     (fun i => (CoordinateLipschitz.lipschitzWith_sum_of_bounded_coordinate_derivs (M := M i)
       (slice_bounds h₂ hb i).1 (slice_bounds h₂ hb i).2).continuous.continuousAt)
 
-/-- **Bounded second coordinate partials imply continuous differentiability in the plane.**
+/-- **Bounded mixed second partials imply continuous differentiability in the plane.**
 Let $f:\mathbb R^2\to\mathbb R$ have both first partials everywhere. Suppose each first partial
-has both coordinate partials everywhere, and each of the four resulting functions is bounded
-in absolute value. Then $f$ is $C^1$. Continuity of the second partials is not assumed.
+has both coordinate partials everywhere, and the two mixed second partials
+$\partial_j\partial_i f$ with $i\ne j$ are bounded in absolute value. Then $f$ is $C^1$.
+Continuity of the second partials is not assumed, and the pure second partials need not be
+bounded: each first partial is Lipschitz in the other coordinate and continuous in its own.
 
 Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.6, Exercise 8.6.6, p. 63. -/
+§8.6, Exercise 8.6.6, p. 63, where each of the four second partials is bounded; that exercise is a
+special case. -/
 theorem contDiff_of_bounded_second_partials {f : (Fin 2 → ℝ) → ℝ}
     (h₁ : ∀ i x, LineDifferentiableAt ℝ f x (Pi.single i 1))
     (h₂ : ∀ i j x, LineDifferentiableAt ℝ (fun p => lineDeriv ℝ f p (Pi.single i 1)) x
       (Pi.single j 1))
-    (hb : ∀ i j, ∃ C : ℝ≥0, ∀ x, |lineDeriv ℝ (fun p => lineDeriv ℝ f p (Pi.single i 1)) x
-      (Pi.single j 1)| ≤ C) : ContDiff ℝ 1 f := by
-  choose M hM using hb
+    (hb : ∀ i j, i ≠ j → ∃ C : ℝ≥0, ∀ x,
+      |lineDeriv ℝ (fun p => lineDeriv ℝ f p (Pi.single i 1)) x (Pi.single j 1)| ≤ C) :
+    ContDiff ℝ 1 f := by
   apply contDiffOn_univ.mp
   apply (MetaMathlibExt.contDiffOn_one_iff_lineDeriv_single isOpen_univ).mpr
   intro i
-  have hs := slice_bounds (fun k j x => (h₂ k j x).hasLineDerivAt) hM i
-  exact ⟨fun x _ => h₁ i x,
-    (CoordinateLipschitz.lipschitzWith_sum_of_bounded_coordinate_derivs (M := M i) hs.1
-      hs.2).continuous.continuousOn⟩
+  refine ⟨fun x _ => h₁ i x, ?_⟩
+  rw [continuousOn_univ]
+  set G : (Fin 2 → ℝ) → ℝ := fun p => lineDeriv ℝ f p (Pi.single i 1) with hG
+  have hd : ∀ (j : Fin 2) (z : Fin 2 → ℝ) (t : ℝ), HasDerivAt (fun u => G (Function.update z j u))
+      (lineDeriv ℝ G (Function.update z j t) (Pi.single j 1)) t := by
+    intro j z t
+    have hs : HasDerivAt (fun r : ℝ => G (Function.update z j t + (r - t) • Pi.single j 1))
+        (lineDeriv ℝ G (Function.update z j t) (Pi.single j 1)) t :=
+      HasDerivAt.comp_sub_const t t
+        (by simpa [HasLineDerivAt] using (h₂ i j (Function.update z j t)).hasLineDerivAt)
+    convert hs using 2 with r
+    congr 1
+    funext k
+    by_cases hk : k = j
+    · subst hk; simp
+    · simp [hk]
+  clear_value G
+  obtain ⟨j, hji⟩ : ∃ j : Fin 2, j ≠ i := ⟨i + 1, by fin_cases i <;> decide⟩
+  obtain ⟨C, hC⟩ := hb i j hji.symm
+  have hcont : ∀ z, Continuous fun t => G (Function.update z i t) := fun z =>
+    continuous_iff_continuousAt.2 fun t => (hd i z t).continuousAt
+  have hlip : ∀ z, LipschitzWith C fun t => G (Function.update z j t) := by
+    intro z
+    apply lipschitzWith_of_nnNorm_deriv_le (fun t => (hd j z t).differentiableAt)
+    intro t
+    rw [(hd j z t).deriv, ← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs, hG]
+    exact hC _
+  let φ : ℝ × ℝ → (Fin 2 → ℝ) := fun p => Function.update (Function.update 0 i p.2) j p.1
+  have hφ : Continuous (G ∘ φ) := by
+    apply continuous_prod_of_continuous_lipschitzWith _ C
+    · intro s
+      have : (fun t => (G ∘ φ) (s, t)) =
+          fun t => G (Function.update (Function.update 0 j s) i t) := by
+        funext t
+        simp only [Function.comp, φ]
+        rw [Function.update_comm hji.symm]
+      rw [this]
+      exact hcont (Function.update 0 j s)
+    · intro t
+      exact hlip (Function.update 0 i t)
+  have hk : ∀ k : Fin 2, k = i ∨ k = j := by
+    intro k
+    fin_cases i <;> fin_cases j <;> fin_cases k <;> simp_all
+  have hrec : G = (G ∘ φ) ∘ fun p : Fin 2 → ℝ => (p j, p i) := by
+    funext p
+    simp only [Function.comp, φ]
+    congr 1
+    funext k
+    rcases hk k with rfl | rfl
+    · simp [hji.symm]
+    · simp
+  rw [hrec]
+  exact hφ.comp (by fun_prop)
 
 /-- **Lipschitz bound for the differential from bounded second partials.**
 In the real plane with the maximum norm, suppose $g_i=\partial_i f$ exists everywhere and
