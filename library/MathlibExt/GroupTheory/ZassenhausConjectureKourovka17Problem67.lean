@@ -16,9 +16,10 @@ group `G` is conjugate in the rational group ring `ℚG` to an element of `±G`.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.MonoidAlgebra.MapDomain
 public import Mathlib.GroupTheory.OrderOfElement
+import MathlibExt.GroupTheory.ZassenhausConjecture.EndpointReduction
+import MathlibExt.GroupTheory.ZassenhausConjecture.FiniteInterchange
 
 @[expose] public section
 
@@ -65,6 +66,12 @@ conjecture, Adv. Math. 339 (2018), 599-641, abstract and Theorem A (a metabelian
 group algebra to any ±g); Kourovka Archive, Problem 17.67 (A counterexample was constructed),
 http://eprints.gla.ac.uk/177223/7/177223.pdf.
 -/
-public theorem_wanted zassenhausConjecture_refuted : ¬ zassenhausConjecture
+public theorem zassenhausConjecture_refuted : ¬ zassenhausConjecture := by
+  obtain ⟨w, hw, he⟩ := ZassenhausConjecture.endpoints_intertwined
+  obtain ⟨x, hx, hn⟩ := ZassenhausConjecture.integral_witness_of_interchange w hw
+    (by rw [he, mul_assoc, w.mul_inv, mul_one])
+  intro h
+  obtain ⟨v, g, ε, hε, hv⟩ := h ZassenhausConjecture.ExampleGroup x hx
+  exact hn v g ε hε hv
 
 end MathlibExt.GroupTheory.ZassenhausConjectureKourovka17Problem67Wanted
