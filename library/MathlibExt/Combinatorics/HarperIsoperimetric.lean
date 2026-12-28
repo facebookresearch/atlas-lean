@@ -439,40 +439,6 @@ private theorem chordIdx_interval {n m : ℕ} (hm0 : m ≠ 0) (hlt : m < 2 ^ n) 
   · exact Nat.le_of_lt h
   · omega
 
-private theorem choose_logConcave (m k : ℕ) (h : k + 1 ≤ m) :
-    (m.choose (k + 2)) * (m.choose k)
-      ≤ (m.choose (k + 1)) * (m.choose (k + 1)) := by
-  by_cases h2 : k + 2 ≤ m
-  · have eA := Nat.choose_succ_right_eq m k
-    have eB := Nat.choose_succ_right_eq m (k + 1)
-    rw [show k + 1 + 1 = k + 2 from rfl] at eB
-    have hsub : m - (k + 1) = m - k - 1 := by omega
-    rw [hsub] at eB
-    have hX : (0 : ℕ) < (m - k) * (k + 2) :=
-      Nat.mul_pos (by omega) (by omega)
-    have hY : (k + 1) * (m - k - 1) ≤ (m - k) * (k + 2) := by
-      calc (k + 1) * (m - k - 1) ≤ (k + 1) * (m - k) :=
-            Nat.mul_le_mul le_rfl (Nat.sub_le _ _)
-        _ = (m - k) * (k + 1) := by ring
-        _ ≤ (m - k) * (k + 2) := Nat.mul_le_mul le_rfl (by omega)
-    have hmul : (m.choose (k + 2) * m.choose k) * ((m - k) * (k + 2))
-        = ((m.choose (k + 1) * m.choose (k + 1)))
-          * ((k + 1) * (m - k - 1)) := by
-      calc (m.choose (k + 2) * m.choose k) * ((m - k) * (k + 2))
-          = (m.choose (k + 2) * (k + 2)) * (m.choose k * (m - k)) := by ring
-        _ = (m.choose (k + 1) * (m - k - 1)) * (m.choose (k + 1) * (k + 1)) := by
-            rw [eB, ← eA]
-        _ = ((m.choose (k + 1) * m.choose (k + 1)))
-            * ((k + 1) * (m - k - 1)) := by ring
-    have hle : (m.choose (k + 2) * m.choose k) * ((m - k) * (k + 2))
-        ≤ ((m.choose (k + 1) * m.choose (k + 1))) * ((m - k) * (k + 2)) := by
-      rw [hmul]
-      exact Nat.mul_le_mul le_rfl hY
-    exact le_of_mul_le_mul_right hle hX
-  · have hz : m.choose (k + 2) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    rw [hz, zero_mul]
-    exact Nat.zero_le _
-
 private theorem chord_le_pow (n m : ℕ) : chord n m ≤ (((2 ^ n : ℕ)) : ℚ) := by
   by_cases h : 2 ^ n ≤ m
   · rw [chord_eq_pow h]

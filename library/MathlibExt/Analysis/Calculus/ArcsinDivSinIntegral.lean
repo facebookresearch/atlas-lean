@@ -1225,14 +1225,6 @@ private lemma ads_logTanIntegral_pi_div_four :
 private def adsResidueSum (j : ℕ) : ℝ :=
   ∑' n : ℕ, (1 : ℝ) / (((8 * n + j : ℕ) : ℝ) ^ 2)
 
-private lemma ads_residue_summable (j : ℕ) :
-    Summable (fun n : ℕ => (1 : ℝ) / (((8 * n + j : ℕ) : ℝ) ^ 2)) := by
-  have h := (Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)
-  have hinj : Function.Injective (fun n : ℕ => 8 * n + j) := by
-    intro a b hab
-    exact Nat.mul_left_cancel (by norm_num) (Nat.add_right_cancel hab)
-  simpa [Function.comp_def] using h.comp_injective hinj
-
 private lemma ads_sin_residue_one (n : ℕ) :
     Real.sin (((8 * n + 1 : ℕ) : ℝ) * (Real.pi / 4)) = Real.sqrt 2 / 2 := by
   have harg : ((8 * n + 1 : ℕ) : ℝ) * (Real.pi / 4) =
