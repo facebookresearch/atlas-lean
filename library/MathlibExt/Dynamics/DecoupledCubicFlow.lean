@@ -111,7 +111,7 @@ public theorem decoupledCubicFlow_unique (p : Plane) :
   have hderiv (t : ℝ) (ht : 0 ≤ t ∨ |p 0| ≤ 1) : HasDerivAt γ (F (γ t)) t := by
     have hy : HasDerivAt (fun s => p 1 * Real.exp (-s)) (-(p 1 * Real.exp (-t))) t := by
       have hn : HasDerivAt (fun s : ℝ => -s) (-1) t := (hasDerivAt_id' t).neg
-      simpa only [mul_neg_one, mul_neg] using hn.exp.const_mul (p 1)
+      simpa only [mul_neg, mul_one] using hn.exp.const_mul (p 1)
     have h : HasDerivAt (fun s => (γ s).ofLp) (F (γ t)).ofLp t := by
       rw [hasDerivAt_pi, Fin.forall_fin_two]
       exact ⟨hasDerivAt_cubicCoordinate (p 0) t ht, hy⟩
@@ -136,7 +136,9 @@ public theorem decoupledCubicFlow_unique (p : Plane) :
   · exact hu z hz (h.isIntegralCurveOn _) ht
   · have rev {u : ℝ → Plane} (h : IsIntegralCurve u (fun _ => F)) :
         IsIntegralCurve (fun s => u (-s)) (fun _ q => -F q) := by
-      simpa only [Function.comp_def, mul_neg_one, neg_one_smul] using h.comp_mul (-1)
+      intro s
+      simpa only [Function.comp_def, mul_neg_one, neg_one_smul, Pi.neg_apply] using
+        h.comp_mul (-1) s
     have hr := eqOn_Ici_of_isIntegralCurveOn hF.neg.locallyLipschitz (a := 0)
       ((rev h).isIntegralCurveOn _) ((rev hall).isIntegralCurveOn _)
       (by simpa only [neg_zero] using hz.trans hzero.symm)
