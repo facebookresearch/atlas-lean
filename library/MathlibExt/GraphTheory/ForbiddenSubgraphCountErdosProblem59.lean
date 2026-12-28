@@ -6,19 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# The number of `H`-free graphs (Erdős Problem 59)
-
-Erdős Problem 59: is it true that the number of graphs on `n` vertices which do not contain `G` is
-at most `2^{(1 + o(1)) ex(n; G)}`?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Extremal.Basic
+
+public import MathlibExt.GraphTheory.HexagonFreeCount.Gap
+public import MathlibExt.GraphTheory.HexagonFreeCount.UpperAtSize
+
+/-!
+# The number of labelled graphs avoiding a hexagon
+
+Affine polarity graphs and partial matchings give more labelled hexagon-free graphs than the
+proposed exponent allows on a cofinal sequence of sizes. The matching construction follows
+[Morris and Saxton, *The number of $C_{2\ell}$-free graphs*
+(§2.3, Proposition 1.4)][morris2016evenfree].
+Their proof uses blocks of size three and bounds from [Füredi, Naor and Verstraëte,
+*On the Turán number for the hexagon*][furedi2006hexagon] as stated in Morris and Saxton,
+Theorem 2.2. Here the blocks have size sixteen and the required estimates are proved directly.
+-/
 
 @[expose] public section
 
@@ -61,6 +68,23 @@ answer is no for G = C₆: there are at least 2^{(1+c) ex(n; C₆)} C₆-free gr
 infinitely many n, for some c > 0 (the answer is yes for non-bipartite G, Erdős-Frankl-Rödl),
 https://arxiv.org/abs/1309.2927.
 -/
-public theorem_wanted freeGraphCountExtremalExponent_refuted : ¬ freeGraphCountExtremalExponent
+public theorem freeGraphCountExtremalExponent_refuted : ¬ freeGraphCountExtremalExponent := by
+  intro hyp
+  have cyc : ¬ (SimpleGraph.cycleGraph 6).IsAcyclic := fun h =>
+    h (SimpleGraph.cycleGraph.cycle 3) SimpleGraph.cycleGraph.isCycle_cycle
+  obtain ⟨B, hB⟩ := Filter.eventually_atTop.mp
+    (hyp 6 (SimpleGraph.cycleGraph 6) cyc (1 / 50 : ℝ) (by norm_num))
+  let m := B + 1000000
+  let q := 2 ^ (2 * m + 1)
+  have hm : B + 1000000 < 2 ^ m := Nat.lt_two_pow_self
+  have hq : 2 ^ m ≤ q := Nat.pow_le_pow_right (by decide) (by omega)
+  have hq16 : 16 ≤ q := by omega
+  have hq3 : q ≤ q ^ 3 := by
+    calc
+      q = q ^ 1 := (pow_one q).symm
+      _ ≤ q ^ 3 := Nat.pow_le_pow_right (by omega) (by decide)
+  have hsize : B ≤ 16 * q ^ 3 := by omega
+  have he := HexagonFreeCount.extremal_at_affine_size (m := m) (by omega)
+  exact (not_lt_of_ge (hB _ hsize)) (HexagonFreeCount.gap_of_extremal_le m hq16 he)
 
 end MathlibExt.GraphTheory.ForbiddenSubgraphCountErdosProblem59Wanted
