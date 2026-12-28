@@ -12,7 +12,7 @@ In Ehrhart's conjecture as Nill and Paffenholz state it (Adv. Geom. 14 (2014), C
 ## Proof depends on
 
 - [Barycenter of the centered simplex, as a statement](barycenter-of-the-centered-simplex.md)
-- [Lattice-normalized volume of the centered simplex, as a statement](volume-of-the-centered-simplex.md)
+- [Lattice-normalized volume of the centered simplex, as a statement](normalized-volume-of-the-centered-simplex.md)
 
 ## Sources
 
