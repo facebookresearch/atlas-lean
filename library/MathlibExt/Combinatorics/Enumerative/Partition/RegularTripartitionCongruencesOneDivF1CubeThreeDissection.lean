@@ -10,16 +10,14 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.NumberTheory.ModularForms.QExpansion
+import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
-import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeDissection
+import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2SqDivF1Dissection
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
-import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
 
 /-!
@@ -255,112 +253,13 @@ private lemma first_dissection :
   apply (map_injective (Int.castRingHom ℂ) Int.cast_injective)
   simpa only [map_mul, map_pow, map_add, map_ofNat, map_X, E] using he
 
-private lemma psi_dissection :
-    𝔣 2 ^ 2 * 𝔣 3 * 𝔣 9 * 𝔣 18 =
-      𝔣 1 * (𝔣 6 * 𝔣 9 ^ 3 + X * 𝔣 3 * 𝔣 18 ^ 3) := by
-  let q (τ : UpperHalfPlane) := Function.Periodic.qParam 1 (τ : ℂ)
-  let e (k : ℕ) (τ : UpperHalfPlane) := eulerFunction (q τ ^ k)
-  have hE (k : ℕ) (hk : k ≠ 0) (τ : UpperHalfPlane) :
-      HasSum (fun n : ℕ => coeff n (E k) * q τ ^ n) (e k τ) := by
-    have hq : ‖q τ‖ < 1 := Function.Periodic.norm_qParam_lt_one one_pos τ.im_pos
-    have hkq : ‖q τ ^ k‖ < 1 := by
-      rw [norm_pow]
-      exact pow_lt_one₀ (norm_nonneg _) hq hk
-    have inj : Function.Injective (fun j : ℤ => k * pentagonal j) :=
-      (mul_right_injective₀ hk).comp pentagonal_injective
-    apply (inj.hasSum_iff ?_).mp
-    · refine (hasSum_eulerFunction_pentagonal hkq).congr_fun fun j => ?_
-      simp only [Function.comp_apply, E, qEulerProduct_eq_expand k hk, coeff_map,
-        coeff_expand_mul, coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow, pow_mul,
-        map_pow, map_neg, map_one]
-    · intro n hn
-      by_cases hd : k ∣ n
-      · obtain ⟨m, rfl⟩ := hd
-        have hm : m ∉ Set.range pentagonal := by
-          rintro ⟨j, hj⟩
-          exact hn ⟨j, congrArg (k * ·) hj⟩
-        simp [E, qEulerProduct_eq_expand k hk, coeff_map, coeff_expand_mul,
-          coeff_pentagonalSeries_eq_zero _ hm]
-      · simp [E, qEulerProduct_eq_expand k hk, coeff_expand_of_not_dvd _ _ _ hd]
-  let mul_sum := ModularCurve.hasSum_qParam_mul 1 one_pos
-  have h22 := mul_sum _ _ _ _ (hE 2 (by decide)) (hE 2 (by decide))
-  have h99 := mul_sum _ _ _ _ (hE 9 (by decide)) (hE 9 (by decide))
-  have h999 := mul_sum _ _ _ _ h99 (hE 9 (by decide))
-  have h1818 := mul_sum _ _ _ _ (hE 18 (by decide)) (hE 18 (by decide))
-  have h181818 := mul_sum _ _ _ _ h1818 (hE 18 (by decide))
-  have hX (τ : UpperHalfPlane) : HasSum (fun n : ℕ => coeff n (X : ℂ⟦X⟧) * q τ ^ n) (q τ) := by
-    simpa +contextual [coeff_X, apply_ite, ite_mul] using hasSum_ite_eq (1 : ℕ) (q τ)
-  have hlhs := mul_sum _ _ _ _
-    (mul_sum _ _ _ _ (mul_sum _ _ _ _ h22 (hE 3 (by decide))) (hE 9 (by decide)))
-    (hE 18 (by decide))
-  have hterm := mul_sum _ _ _ _ (hE 6 (by decide)) h999
-  have hcor := mul_sum _ _ _ _ (mul_sum _ _ _ _ hX (hE 3 (by decide))) h181818
-  have hadd (τ : UpperHalfPlane) := (hterm τ).add (hcor τ)
-  have hsumadd (τ : UpperHalfPlane) : HasSum
-      (fun n : ℕ => coeff n (E 6 * (E 9 * E 9 * E 9) +
-        X * E 3 * (E 18 * E 18 * E 18)) * q τ ^ n)
-      (e 6 τ * (e 9 τ * e 9 τ * e 9 τ) + q τ * e 3 τ * (e 18 τ * e 18 τ * e 18 τ)) := by
-    simpa only [map_add, add_mul] using hadd τ
-  have hrhs := mul_sum _ _ _ _ (hE 1 (by decide)) hsumadd
-  have heq (τ : UpperHalfPlane) :
-      e 2 τ ^ 2 * e 3 τ * e 9 τ * e 18 τ =
-        e 1 τ * (e 6 τ * e 9 τ ^ 3 + q τ * e 3 τ * e 18 τ ^ 3) := by
-    have hq : ‖q τ‖ < 1 := Function.Periodic.norm_qParam_lt_one one_pos τ.im_pos
-    have hnorm (k : ℕ) (hk : k ≠ 0) : ‖q τ ^ k‖ < 1 := by
-      rw [norm_pow]
-      exact pow_lt_one₀ (norm_nonneg _) hq hk
-    have hn (k : ℕ) (hk : k ≠ 0) : e k τ ≠ 0 := by
-      dsimp [e]
-      rw [eulerFunction_eq_tprod (hnorm k hk)]
-      simp only [sub_eq_add_neg]
-      apply tprod_one_add_ne_zero_of_summable
-      · intro n
-        rw [← sub_eq_add_neg]
-        apply sub_ne_zero.mpr
-        intro h
-        have hlt : ‖(q τ ^ k) ^ (n + 1)‖ < 1 := by
-          rw [norm_pow]
-          exact pow_lt_one₀ (norm_nonneg _) (hnorm k hk) (Nat.succ_ne_zero n)
-        simp [← h] at hlt
-      · simpa [norm_pow, pow_succ', norm_mul] using
-          (summable_geometric_of_lt_one (norm_nonneg (q τ ^ k)) (hnorm k hk)).mul_left
-            ‖q τ ^ k‖
-    have h := ramanujanPsi_three_dissection (q τ) hq
-    have hraw (k : ℕ) (hk : k ≠ 0) :
-        QPochhammer.qPochhammerInfRaw (q τ ^ k) (q τ ^ k) = e k τ := by
-      rw [QPochhammer.qPochhammerInfRaw_eq_eulerFunction (hnorm k hk)]
-    have hraw1 : QPochhammer.qPochhammerInfRaw (q τ) (q τ) = e 1 τ := by
-      simpa only [pow_one] using hraw 1 (by decide)
-    rw [hraw1, hraw 2 (by decide), hraw 3 (by decide),
-      hraw 6 (by decide), hraw 9 (by decide), hraw 18 (by decide)] at h
-    field_simp [hn 1 (by decide), hn 3 (by decide), hn 9 (by decide), hn 18 (by decide)] at h
-    linear_combination h
-  let F := E 2 ^ 2 * E 3 * E 9 * E 18 -
-    E 1 * (E 6 * E 9 ^ 3 + X * E 3 * E 18 ^ 3)
-  have hF (τ : UpperHalfPlane) : HasSum (fun n : ℕ => coeff n F * q τ ^ n) 0 := by
-    simpa only [F, map_sub, sub_mul, ← pow_two, ← pow_succ, heq τ, sub_self] using
-      (hlhs τ).sub (hrhs τ)
-  have hzero : UpperHalfPlane.cuspFunction 1 (0 : UpperHalfPlane → ℂ) = 0 := by
-    simp [UpperHalfPlane.cuspFunction, Pi.zero_comp, Function.Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (UpperHalfPlane.cuspFunction 1 (0 : UpperHalfPlane → ℂ)) 0 :=
-    hzero ▸ analyticAt_const
-  have hz : F = 0 := by
-    ext n
-    have hc := UpperHalfPlane.qExpansion_coeff_unique (h := 1) (c := fun n => coeff n F)
-      (0 : ContinuousMap UpperHalfPlane ℂ) one_pos han (fun τ => by
-        simpa only [smul_eq_mul, ContinuousMap.coe_zero, Pi.zero_apply, q] using hF τ) n
-    simpa only [ContinuousMap.coe_zero, UpperHalfPlane.qExpansion_zero, map_zero] using hc
-  apply (map_injective (Int.castRingHom ℂ) Int.cast_injective)
-  have h := sub_eq_zero.mp hz
-  simpa only [F, E, map_mul, map_pow, map_add, map_X] using h
-
 private lemma explicit_cube_dissection :
     (qEulerProduct 1 ^ 3 + 3 * X * qEulerProduct 9 ^ 3) *
       (qEulerProduct 3 * qEulerProduct 6 ^ 2 * qEulerProduct 9 ^ 3 * qEulerProduct 18 ^ 3) =
         qEulerProduct 6 ^ 3 * qEulerProduct 9 ^ 9 +
           4 * X ^ 3 * qEulerProduct 3 ^ 3 * qEulerProduct 18 ^ 9 := by
   have hφ := qEulerProduct_sq_div_three_dissection
-  have hψ := psi_dissection
+  have hψ := f2_sq_div_f1_dissection
   have hs := congrArg (fun F : ℤ⟦X⟧ => F ^ 2) hφ
   have hn : 𝔣 1 ≠ 0 := by
     intro h
@@ -370,6 +269,20 @@ private lemma explicit_cube_dissection :
   apply mul_left_cancel₀ hn
   linear_combination (𝔣 3 * 𝔣 9 * 𝔣 18) * hs +
     (𝔣 6 * 𝔣 9 ^ 3 - 2 * X * 𝔣 3 * 𝔣 18 ^ 3) ^ 2 * hψ
+
+/-- For $f_k(X) = \prod_{m \ge 1}(1-X^{km})$, there is an integer power series $c$ such that
+$f_1(X)^3 = c(X^3) - 3X f_3(X^3)^3$. -/
+public lemma cube_split :
+    ∃ c : ℤ⟦X⟧, 𝔣 1 ^ 3 = expand 3 (by decide) c - 3 * X * expand 3 (by decide) (𝔣 3 ^ 3) := by
+  have u : IsUnit (𝔣 1 * 𝔣 2 ^ 2 * 𝔣 3 ^ 3 * 𝔣 6 ^ 3) := by
+    simp (disch := decide) [PowerSeries.isUnit_iff_constantCoeff, constantCoeff_qEulerProduct]
+  obtain ⟨c, hc⟩ := u.dvd (a := 𝔣 2 ^ 3 * 𝔣 3 ^ 9 + 4 * X * 𝔣 1 ^ 3 * 𝔣 6 ^ 9)
+  have h := congrArg (expand 3 (by decide)) hc
+  refine ⟨c, (u.map (expand 3 (by decide))).mul_right_inj.mp ?_⟩
+  simp (disch := decide) only [map_mul, map_pow, map_add, map_ofNat, expand_X,
+    expand_qEulerProduct] at h ⊢
+  norm_num1 at h ⊢
+  linear_combination explicit_cube_dissection + h
 
 private lemma second_dissection :
     𝔣 3 ^ 14 * 𝔣 6 ^ 4 * 𝔣 9 ^ 3 * 𝔣 18 ^ 6 =
