@@ -1175,15 +1175,6 @@ private theorem jn_stableBlockingChain_eq
   | succ n ih =>
       rw [jn_stableBlockingChain_succ, jnBlockingChain, ih]
 
-private theorem jn_stableBlockingChain_add
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z) (k d : ℕ) :
-    jnStableBlockingChain hz (k + d) =
-      jnBlockingComp (jnStableBlockingChain hz k)
-        (jnBlockingTailChain (jnStableStepBlocking hz) k d) := by
-  rw [jn_stableBlockingChain_eq, jn_stableBlockingChain_eq,
-    jn_blockingChain_add]
-
 private theorem jn_log2_monotone : Monotone Nat.log2 := by
   intro m n hmn
   by_cases hm : m = 0
