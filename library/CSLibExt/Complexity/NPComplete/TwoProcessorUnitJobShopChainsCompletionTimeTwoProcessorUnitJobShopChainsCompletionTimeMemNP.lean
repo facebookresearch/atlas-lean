@@ -11,13 +11,13 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitJobShopChainsCompletionTimeDefs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import Mathlib.Data.List.OfFn
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
@@ -35,153 +35,21 @@ namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitJobShopChainsComp
 
 section Helpers
 
-open BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolynomialEncoding.Decoded
+open BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
 
-private abbrev Word := List Bool
 private abbrev Inst := TwoProcessorUnitJobShopChainsCompletionTimeInstance
 private abbrev Cert := List ℕ × List (List ℕ) × List ℕ
 
-variable {X A B : Type} [BitstringEncoding X] [BitstringEncoding A] [BitstringEncoding B]
-
--- Keep track of the meaning of raw computations on every decodable input.
-private def Term (f : X → A) : Prop :=
-  ∃ g : Word → Word, IsPolyTime g ∧ ∀ s x, bitDecode s = some x → bitDecode (g s) = some (f x)
-
-private def Test (P : X → Prop) : Prop :=
-  ∃ g : Word → Bool, IsPolyTime g ∧ ∀ s x, bitDecode s = some x → (g s ↔ P x)
-
-private theorem identityTime : IsPolyTime (fun s : Word => s) := by
-  have h := polyScan (fun (_ : Unit) b => ((), [b])) (fun _ => []) ()
-  convert h using 2 with s
-  induction s with
-  | nil => rfl
-  | cons b s ih => exact congrArg (List.cons b) ih
-
-private theorem varTerm : Term (fun x : X => x) :=
-  ⟨_, identityTime, fun _ _ h => h⟩
-
-private theorem constTerm (a : A) : Term (fun _ : X => a) :=
-  ⟨_, polyConst (bitEncode a), fun _ _ _ => bitDecode_bitEncode _⟩
-
-private theorem fstTerm {f : X → A × B} (h : Term f) : Term (fun x => (f x).1) := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, hg.comp polyFirstFrame, fun s x hx => (decode_pair_fields (he s x hx)).1⟩
-
-private theorem sndTerm {f : X → A × B} (h : Term f) : Term (fun x => (f x).2) := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, hg.comp polyAfterFrame, fun s x hx => (decode_pair_fields (he s x hx)).2⟩
-
-private theorem sumTerm {f : X → List ℕ} (h : Term f) : Term (fun x => (f x).sum) := by
-  obtain ⟨g, hg, he⟩ := h
-  refine ⟨_, (hg.comp Partition.MembershipMachine.isPolyTime_reduceToSubsetSum).comp
-    polyFirstFrame, fun s x hx => ?_⟩
-  simp only [Function.comp_apply, Partition.reduceToSubsetSum, he s x hx,
-    Cslib.Complexity.Karp.encodeSS, firstFrame_delimit]
-  exact bitDecode_bitEncode _
-
-private theorem succTerm {f : X → ℕ} (h : Term f) : Term (fun x => f x + 1) := by
-  obtain ⟨g, hg, he⟩ := h
-  have ht : Term (fun x => [f x, 1]) := by
-    refine ⟨_, polyPack hg (polyConst (delimit (bitEncode (1 : ℕ)))), fun s x hx => ?_⟩
-    change (undelimitBlocks (([g s, bitEncode (1 : ℕ)].map delimit).flatten)).bind
-      (List.mapM bitDecode) = some [f x, 1]
-    rw [undelimitBlocks_flatten_delimit]
-    simp [List.mapM_cons, he s x hx, -BinaryNatEncoding.bitEncode_nat]
-  simpa using sumTerm ht
-
-private theorem getTerm {f : X → List A} {i : X → ℕ} {a : A} (h : Term f) (hi : Term i) :
-    Term (fun x => (f x).getD (i x) a) := by
-  obtain ⟨g, hg, he⟩ := h
-  obtain ⟨j, hj, je⟩ := hi
-  refine ⟨_, polyIte (polyFrameLt hj hg) (polyFrameAt hj hg) (polyConst (bitEncode a)),
-    fun s x hx => ?_⟩
-  have ej : decodeNat (j s) = i x := Option.some.inj (je s x hx)
-  have e := he s x hx
-  rw [frameLt_decode e, ej]
-  by_cases hl : i x < (f x).length
-  · simp only [hl, decide_true, ite_true, List.getD_eq_getElem _ _ hl]
-    simpa only [ej] using frameAt_decode e (j := j s) (ej.symm ▸ hl)
-  · simp [hl, List.getD]
-
-private theorem ltTest {f i : X → ℕ} (h : Term f) (hi : Term i) :
-    Test (fun x => f x < i x) := by
-  obtain ⟨g, hg, he⟩ := h
-  obtain ⟨j, hj, je⟩ := hi
-  refine ⟨_, polyNatLt hg hj, fun s x hx => ?_⟩
-  have eg : decodeNat (g s) = f x := Option.some.inj (he s x hx)
-  have ej : decodeNat (j s) = i x := Option.some.inj (je s x hx)
-  simp [eg, ej]
-
-private theorem boundTest {f : X → List A} {i : X → ℕ} (hi : Term i) (h : Term f) :
-    Test (fun x => i x < (f x).length) := by
-  obtain ⟨g, hg, he⟩ := h
-  obtain ⟨j, hj, je⟩ := hi
-  refine ⟨_, polyFrameLt hj hg, fun s x hx => ?_⟩
-  have ej : decodeNat (j s) = i x := Option.some.inj (je s x hx)
-  simp [frameLt_decode (he s x hx), ej]
-
-private theorem lengthTest {f : X → List A} {i : X → ℕ} (h : Term f) (hi : Term i) :
-    Test (fun x => (f x).length = i x) := by
-  obtain ⟨g, hg, he⟩ := h
-  obtain ⟨j, hj, je⟩ := hi
-  refine ⟨_, polyFrameCountEq hj hg, fun s x hx => ?_⟩
-  have ej : decodeNat (j s) = i x := Option.some.inj (je s x hx)
-  simp [frameCountEq_decode (he s x hx), ej]
-
-private theorem andTest {P Q : X → Prop} (h : Test P) (k : Test Q) :
-    Test (fun x => P x ∧ Q x) := by
-  obtain ⟨g, hg, he⟩ := h
-  obtain ⟨j, hj, je⟩ := k
-  exact ⟨_, combine Bool.and hg hj, fun s x hx => by simp [he s x hx, je s x hx]⟩
-
-private theorem notTest {P : X → Prop} (h : Test P) : Test (fun x => ¬ P x) := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, polyNotB hg, fun s x hx => by simp [← he s x hx]⟩
-
-private theorem impTest {P Q : X → Prop} (h : Test P) (k : Test Q) :
-    Test (fun x => P x → Q x) := by
-  classical
-  simpa only [not_and, not_not] using notTest (andTest h (notTest k))
-
-private theorem eqTest {f i : X → ℕ} (h : Term f) (hi : Term i) :
-    Test (fun x => f x = i x) := by
-  convert andTest (notTest (ltTest h hi)) (notTest (ltTest hi h)) using 1
-  funext x
-  exact propext (by omega)
-
-private theorem allTest {f : X → List A} {P : X → A → Prop} (h : Term f)
-    (k : Test (fun p : X × A => P p.1 p.2)) : Test (fun x => ∀ a ∈ f x, P x a) := by
-  classical
-  obtain ⟨g, hg, he⟩ := h
-  obtain ⟨j, hj, je⟩ := k
-  let R := fun c b => j (delimit c ++ b)
-  have hr : IsPolyTime fun s => R (firstFrame s) (afterFrame s) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp hj
-  refine ⟨_, polyAllF (P := R) hr identityTime hg, fun s x hx => ?_⟩
-  rw [allF_decode (Q := fun a => decide (P x a)) (he s x hx)]
-  · simp
-  intro b a hb
-  apply Bool.eq_iff_iff.mpr
-  rw [decide_eq_true_eq]
-  apply je _ (x, a)
-  change (match undelimit (delimit s ++ b) with
-    | none => none
-    | some (p, q) => match bitDecode p, bitDecode q with
-      | some u, some v => some (u, v)
-      | _, _ => none) = some (x, a)
-  simp [hx, hb]
+variable {A : Type}
 
 -- A common index list suffices for every loop. Check closure under successor
 -- up to the local list length, so a short list can never omit an obligation.
 private def loop (d : List ℕ) (l : List A) (P : ℕ → Prop) : Prop :=
   (¬ ∀ j ∈ d, ¬ j = 0) ∧ ∀ j ∈ d, j < l.length → (¬ ∀ k ∈ d, ¬ k = j + 1) ∧ P j
 
-omit [BitstringEncoding A] in
 private theorem loop.mem {d : List ℕ} {l : List A} {P : ℕ → Prop} (h : loop d l P)
     (j : ℕ) (hj : j ≤ l.length) : j ∈ d := by
   induction j with
@@ -190,12 +58,10 @@ private theorem loop.mem {d : List ℕ} {l : List A} {P : ℕ → Prop} (h : loo
     by_contra hn
     exact (h.2 j (ih (by omega)) hj).1 fun k hk e => hn (e ▸ hk)
 
-omit [BitstringEncoding A] in
 private theorem loop.out {d : List ℕ} {l : List A} {P : ℕ → Prop} (h : loop d l P)
     (j : ℕ) (hj : j < l.length) : P j :=
   (h.2 j (h.mem j hj.le) hj).2
 
-omit [BitstringEncoding A] in
 private theorem loop.build {n : ℕ} {l : List A} {P : ℕ → Prop} (hl : l.length ≤ n)
     (h : ∀ j, j < l.length → P j) : loop (List.range (n + 1)) l P :=
   ⟨fun e => e 0 (by simp) rfl, fun j _ hj =>
@@ -230,24 +96,24 @@ private def check (i : Inst) (w : Cert) : Prop :=
 
 set_option maxHeartbeats 1000000 in
 -- The nested checks generate a separate composition proof for every field access.
-private theorem checkTest : Test (fun p : Inst × Cert => check p.1 p.2) := by
+private theorem checkTest : Tests (fun p : Inst × Cert => check p.1 p.2) := by
   unfold check arcsOK rowsOK finish start proc row
   repeat' first
-    | apply andTest
-    | apply notTest
-    | apply allTest
-    | apply impTest
-    | apply boundTest
-    | apply lengthTest
-    | apply eqTest
-    | apply ltTest
-    | apply getTerm
-    | apply sumTerm
-    | apply succTerm
-    | apply fstTerm
-    | apply sndTerm
-    | exact varTerm
-    | apply constTerm
+    | apply Tests.both
+    | apply Tests.neg
+    | apply Reads.all
+    | apply Tests.imp
+    | apply Reads.ltLen
+    | apply Reads.lenEq
+    | apply Reads.eq
+    | apply Reads.lt
+    | apply Reads.getD
+    | apply Reads.total
+    | apply Reads.add
+    | apply Reads.left
+    | apply Reads.right
+    | exact source
+    | apply fixed
 
 open JobShopScheduling (Task taskProcessor taskLength)
 
@@ -457,7 +323,9 @@ private theorem complete {i : Inst} {n : ℕ} (hn : i.1.2.1.length ≤ n)
       exact ⟨congrArg (fun t : Task i.1 => t.1.val) eq,
         congrArg (fun t : Task i.1 => t.2.val) eq⟩
 
-private theorem inputBounds {x : Word} {i : Inst} (hx : bitDecode x = some i) :
+-- Only the type of a task differs between the two chain job-shop inputs.
+theorem inputBounds [enc : BitstringEncoding A] {x : List Bool}
+    {i : (ℕ × List (List A) × ℕ) × List (ℕ × ℕ)} (hx : bitDecode x = some i) :
     i.1.2.1.length ≤ x.length ∧ (∀ job ∈ i.1.2.1, job.length ≤ x.length) ∧
       i.1.2.2.size ≤ x.length + 1 := by
   obtain ⟨a, b, rfl, ha, -⟩ := decoded_pair_parts hx
@@ -475,95 +343,38 @@ private theorem inputBounds {x : Word} {i : Inst} (hx : bitDecode x = some i) :
   have hu := List.le_sum_of_mem (List.mem_map_of_mem (f := List.length) h)
   exact hu.trans (hs'.trans (by omega))
 
-private theorem rowsBound (xs : List (List ℕ)) (b : ℕ)
-    (h : ∀ r ∈ xs, (bitEncode r).length ≤ b) :
-    (bitEncode xs).length ≤ xs.length * (2 * b + 1) := by
-  induction xs with
-  | nil => exact Nat.zero_le _
-  | cons a xs ih =>
-    have ha := h a (by simp)
-    have ht := ih fun r u => h r (by simp [u])
-    change (delimit (bitEncode a) ++ bitEncode xs).length ≤ _
-    rw [List.length_append, length_delimit, List.length_cons, Nat.add_mul, one_mul]
-    omega
-
-private theorem short {i : Inst} {N : ℕ} (hn : i.1.2.1.length ≤ N)
-    (hl : ∀ job ∈ i.1.2.1, job.length ≤ N) (hk : i.1.2.2.size ≤ N + 1)
-    (σ : Task i.1 → ℕ) (C : Job i → ℕ)
-    (hs : ∀ t, σ t ≤ i.1.2.2) (hc : ∀ j, C j ≤ i.1.2.2) :
-    (bitEncode (cert i N σ C)).length ≤ 20 * (N + 1) ^ 3 := by
+-- Both certificates store the same indices, start times and completion times. The two
+-- orders of the last two fields frame different payloads, so bound both encodings.
+theorem short {jobs : List (List A)} {N K : ℕ} (hn : jobs.length ≤ N)
+    (hl : ∀ job ∈ jobs, job.length ≤ N) (hk : K.size ≤ N + 1)
+    (σ : ((j : Fin jobs.length) × Fin (jobs.get j).length) → ℕ) (C : Fin jobs.length → ℕ)
+    (hs : ∀ t, σ t ≤ K) (hc : ∀ j, C j ≤ K) :
+    let T := List.ofFn fun j : Fin jobs.length => List.ofFn fun k : Fin (jobs.get j).length =>
+      σ ⟨j, k⟩
+    (bitEncode (List.range (N + 1), T, List.ofFn C)).length ≤ 20 * (N + 1) ^ 3 ∧
+    (bitEncode (List.range (N + 1), List.ofFn C, T)).length ≤ 20 * (N + 1) ^ 3 := by
+  intro T
   have hr := bounded_nat_list_encode_length_le (List.range (N + 1)) (N + 1)
     (by simp) (fun _ h => List.mem_range.mp h)
-  have hC : (bitEncode (List.ofFn C)).length ≤ N * (2 * (N + 1) + 1) := by
+  have rowBound {n : ℕ} (f : Fin n → ℕ) (h : n ≤ N) (hf : ∀ j, f j ≤ K) :
+      (bitEncode (List.ofFn f)).length ≤ N * (2 * (N + 1) + 1) := by
     refine (list_nat_encode_length_le _ (N + 1) ?_).trans (Nat.mul_le_mul_right _ ?_)
-    · intro a h
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp h
-      exact (Nat.size_le_size (hc j)).trans hk
-    · simpa using hn
-  have hT : (bitEncode (List.ofFn fun j : Job i => List.ofFn fun k : Pos i j =>
-      σ ⟨j, k⟩)).length ≤ N * (2 * (N * (2 * (N + 1) + 1)) + 1) := by
-    refine (rowsBound _ (N * (2 * (N + 1) + 1)) ?_).trans (Nat.mul_le_mul_right _ ?_)
-    · intro r h
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp h
-      refine (list_nat_encode_length_le _ (N + 1) ?_).trans (Nat.mul_le_mul_right _ ?_)
-      · intro a u
-        obtain ⟨k, rfl⟩ := List.mem_ofFn.mp u
-        exact (Nat.size_le_size (hs ⟨j, k⟩)).trans hk
-      · rw [List.length_ofFn]
-        exact hl _ (List.get_mem _ j)
-    · rw [List.length_ofFn]
-      exact hn
-  change (delimit (bitEncode (List.range (N + 1))) ++
-    (delimit (bitEncode (List.ofFn fun j : Job i => List.ofFn fun k : Pos i j => σ ⟨j, k⟩)) ++
-      bitEncode (List.ofFn C))).length ≤ _
-  simp only [List.length_append, length_delimit]
-  nlinarith [Nat.zero_le (N ^ 3)]
-
-private theorem decodeDelim {s b : Word} {g : X} {a : A} (hg : bitDecode s = some g)
-    (ha : bitDecode b = some a) : bitDecode (delimit s ++ b) = some (g, a) := by
-  change (match undelimit (delimit s ++ b) with
-    | none => none
-    | some (u, v) => match bitDecode (α := X) u, bitDecode (α := A) v with
-      | some x, some y => some (x, y)
-      | _, _ => none) = _
-  simp [hg, ha]
-
-private theorem verifier :
-    ∃ R : Word × Word → Bool, IsPolyTime R ∧ ∀ x w, R (x, w) = true ↔
-      ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ check i c := by
-  obtain ⟨r, hr, e⟩ := checkTest
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hi : PolyDecodable Inst :=
-    polyDecodable_prod (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_list hp)) polyDecodable_nat))
-      (polyDecodable_list hp)
-  have hl := polyDecodable_list polyDecodable_nat
-  have hc : PolyDecodable Cert :=
-    polyDecodable_prod hl (polyDecodable_prod (polyDecodable_list hl) hl)
-  let R := fun p : Word × Word => (bitDecode (α := Inst) p.1).isSome &&
-    (bitDecode (α := Cert) p.2).isSome && r (delimit p.1 ++ p.2)
-  refine ⟨R, polyFromRaw (combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw))
-    ((polyPack hx hw).comp hr)) ?_, ?_⟩
-  · rintro ⟨x, w⟩
-    have h : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [h, R, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      unframeBits_encode]
-  intro x w
-  cases dx : bitDecode (α := Inst) x with
-  | none => simp [R, dx]
-  | some i =>
-    cases dw : bitDecode (α := Cert) w with
-    | none => simp [R, dw]
-    | some c =>
-      have hd : bitDecode (delimit x ++ w) = some (i, c) := decodeDelim dx dw
-      simp [R, dx, dw, e _ _ hd]
+    · exact List.forall_mem_ofFn_iff.mpr fun j => (Nat.size_le_size (hf j)).trans hk
+    · simpa using h
+  have hC := rowBound C hn hc
+  have hT : (bitEncode T).length ≤ N * (2 * (N * (2 * (N + 1) + 1)) + 1) := by
+    refine (length_bitEncode_list_le (m := N * (2 * (N + 1) + 1)) ?_).trans
+      (Nat.mul_le_mul_right _ ?_)
+    · refine List.forall_mem_ofFn_iff.mpr fun j => ?_
+      exact rowBound _ (hl _ (List.get_mem _ j)) fun k => hs ⟨j, k⟩
+    · simpa [T] using hn
+  simp only [length_bitEncode_prod]
+  constructor <;> nlinarith [Nat.zero_le (N ^ 3)]
 
 end Helpers
 
 open MetaMathlibExt.BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding.FrameLoop
 
 /-- **TWO-PROCESSOR UNIT-TIME JOB-SHOP TOTAL COMPLETION TIME WITH CHAINS belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
@@ -571,22 +382,17 @@ public theorem twoProcessorUnitJobShopChainsCompletionTime_mem_NP :
     twoProcessorUnitJobShopChainsCompletionTimeDec ∈ Cslib.Complexity.NP
     := by
   classical
-  obtain ⟨R, hr, e⟩ := verifier
-  refine ⟨Polynomial.C 20 * (Polynomial.X + 1) ^ 3, R, hr, fun x => ?_⟩
-  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-    Polynomial.eval_X, Polynomial.eval_one, e]
-  cases hx : bitDecode (α := TwoProcessorUnitJobShopChainsCompletionTimeInstance) x with
-  | none => simp [twoProcessorUnitJobShopChainsCompletionTimeDec, hx]
-  | some i =>
-    simp only [twoProcessorUnitJobShopChainsCompletionTimeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨hn, hl, hk⟩ := inputBounds hx
-      obtain ⟨σ, C, hv, hs, hc⟩ :=
-        complete hn (fun j => hl _ (List.get_mem _ j)) hw hf
-      exact ⟨_, short hn hl hk σ C hs hc, i, _, rfl, bitDecode_bitEncode _, hv⟩
-    · rintro ⟨w, -, j, c, h, -, hv⟩
-      cases Option.some.inj h
-      exact sound hv
+  refine DecodedInputTests.mem_NP_of_checks (check := check)
+    (good := fun i => WellFormed i ∧ TwoProcessorUnitJobShopChainsCompletionTimeFeasible i)
+    ?input ?witness (Polynomial.C 20 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
+    checkTest (fun _ _ => sound) ?_
+  case input | witness =>
+    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
+  · cases hx : bitDecode (α := Inst) x <;>
+      simp [twoProcessorUnitJobShopChainsCompletionTimeDec, hx]
+  · rintro x i hx ⟨hw, hf⟩
+    obtain ⟨hn, hl, hk⟩ := inputBounds hx
+    obtain ⟨σ, C, hv, hs, hc⟩ := complete hn (fun j => hl _ (List.get_mem _ j)) hw hf
+    exact ⟨_, hv, by simpa using! (short hn hl hk σ C hs hc).1⟩
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitJobShopChainsCompletionTime
