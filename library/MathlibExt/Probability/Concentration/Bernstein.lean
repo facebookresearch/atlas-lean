@@ -38,7 +38,7 @@ private lemma tsum_eq_add_tsum_shift_two {f : ℕ → ℝ} (hf : Summable f) :
     ∑' b, f b = f 0 + f 1 + ∑' b, f (b + 2) := by
   have h1 : Summable (fun b => f (b + 1)) := (summable_nat_add_iff 1).mpr hf
   rw [hf.tsum_eq_zero_add, h1.tsum_eq_zero_add]
-  show f 0 + (f 1 + ∑' b, f (b + 2)) = f 0 + f 1 + ∑' b, f (b + 2)
+  change f 0 + (f 1 + ∑' b, f (b + 2)) = f 0 + f 1 + ∑' b, f (b + 2)
   ring
 
 private lemma exp_sub_one_sub (y : ℝ) :
@@ -204,7 +204,7 @@ private lemma mgf_le_of_bounded {Ω : Type*} [MeasurableSpace Ω]
     filter_upwards [hbdd] with ω hω
     exact bennett_scalar hlam0 hM hω
   have hreal : P.real Set.univ = 1 := by
-    show (P Set.univ).toReal = 1
+    change (P Set.univ).toReal = 1
     rw [measure_univ, ENNReal.toReal_one]
   have hInt1 : ∫ ω, (1 : ℝ) ∂P = 1 := by
     rw [integral_const, hreal, one_smul]
@@ -221,7 +221,7 @@ private lemma mgf_le_of_bounded {Ω : Type*} [MeasurableSpace Ω]
     rw [e1, e2, e3, e4, hmean, hInt1]
     ring
   have hmgf : mgf X P lam ≤ 1 + K * (∫ ω, (X ω) ^ 2 ∂P) := by
-    show (∫ ω, Real.exp (lam * X ω) ∂P) ≤ _
+    change (∫ ω, Real.exp (lam * X ω) ∂P) ≤ _
     rw [← hIntg_eq]
     exact hmono
   have hexp : (1 : ℝ) + K * (∫ ω, (X ω) ^ 2 ∂P)
@@ -448,7 +448,7 @@ theorem bernstein_inequality {Ω : Type*} [MeasurableSpace Ω]
           bernstein_one_sided hMpos hVpos htpos hYindep hYmeas hmean' hbdd' hvar'
         have hYset : {ω | t ≤ ∑ i, (-(X i)) ω} = {ω | t ≤ -(∑ i, X i ω)} := by
           ext ω
-          show (t ≤ ∑ i, (-(X i)) ω) ↔ (t ≤ -(∑ i, X i ω))
+          change (t ≤ ∑ i, (-(X i)) ω) ↔ (t ≤ -(∑ i, X i ω))
           have heq : (∑ i, (-(X i)) ω) = -(∑ i, X i ω) := by
             simp only [Pi.neg_apply]
             exact Finset.sum_neg_distrib _
@@ -456,7 +456,7 @@ theorem bernstein_inequality {Ω : Type*} [MeasurableSpace Ω]
         have hsub : {ω | t ≤ |∑ i, X i ω|}
             ⊆ {ω | t ≤ ∑ i, X i ω} ∪ {ω | t ≤ -(∑ i, X i ω)} := by
           intro ω hω
-          show t ≤ ∑ i, X i ω ∨ t ≤ -(∑ i, X i ω)
+          change t ≤ ∑ i, X i ω ∨ t ≤ -(∑ i, X i ω)
           have hω' : t ≤ |∑ i, X i ω| := hω
           rcases le_total 0 (∑ i, X i ω) with hnn | hnp
           · left

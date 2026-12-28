@@ -15,9 +15,9 @@ so that every `K_4` contains at least `5` colours. Determine the size of `f(n)`.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import MathlibExt.Combinatorics.FourFiveColouring.ExposureSolution
 
 @[expose] public section
 
@@ -72,6 +72,8 @@ matchings, arXiv:2208.12563 (2022), abstract: (4, 5)-colourings of K_n with 5n/6
 with the Erdős-Gyárfás lower bound f(n) > 5(n - 1)/6 this gives f(n) ~ 5n/6 (erdosproblems.com/136),
 https://arxiv.org/abs/2207.02920.
 -/
-public theorem_wanted fourFiveColourNumberAsymptotic_holds : fourFiveColourNumberAsymptotic
+public theorem fourFiveColourNumberAsymptotic_holds : fourFiveColourNumberAsymptotic := by
+  exact FourFiveColouring.ExposureBridge.limit_from_exposure
+    FourFiveColouring.ExposureSolution.input
 
 end MathlibExt.Combinatorics.FourCliqueFiveColoursErdosProblem136Wanted
