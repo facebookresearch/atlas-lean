@@ -21,6 +21,7 @@ Assigning machine registers to the temporaries of a program. Graph-coloring allo
 - [The spill everywhere problem](the-spill-everywhere-problem.md)
 - [Spill everywhere on interval graphs is polynomial](spill-everywhere-on-interval-graphs-is-polynom.md)
 - [Spill everywhere is NP-complete on chordal graphs](spill-everywhere-is-np-complete-on-chordal-gra.md)
+- [Maximum-weight subtree selection with bounded overlap](maximum-weight-subtrees-with-bounded-overlap.md)
 - [Spill everywhere with few registers on chordal graphs](spill-everywhere-with-few-registers-on-chordal.md)
 - [Linear-scan register allocation](linear-scan-register-allocation.md)
 - [Criterion by positions for a perfect elimination order](is-perfect-elimination-order-iff.md)

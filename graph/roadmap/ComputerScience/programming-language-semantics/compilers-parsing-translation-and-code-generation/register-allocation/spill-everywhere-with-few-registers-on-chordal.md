@@ -2,17 +2,16 @@
 
 For every fixed number $r$ of registers, the [spill everywhere problem](the-spill-everywhere-problem.md) without holes is solvable in polynomial time on chordal graphs, even with arbitrary weights.
 
-**Proof idea.** Represent the chordal graph as the intersection graph of subtrees of a tree and compute, by dynamic programming bottom up over the points of the tree, for each set of at most $r$ variables kept in registers at a point, the maximum weight of the variables that can be kept in the subtree below it. There are polynomially many such sets for fixed $r$.
-
 ## Depends on
 
 - [The spill everywhere problem](the-spill-everywhere-problem.md)
+- [Perfect elimination orders and chordal graphs](perfect-elimination-orders-and-chordal-graphs.md)
 
-## Expansion
+## Proof depends on
 
-This page becomes ready once this prerequisite is stated:
-
-- a graph has a perfect elimination order, that is, it is [chordal](perfect-elimination-orders-and-chordal-graphs.md), if and only if it is the intersection graph of a family of subtrees of a tree (F. Gavril, "The intersection graphs of subtrees in trees are exactly the chordal graphs", *Journal of Combinatorial Theory, Series B* 16(1):47–56, 1974), a proof prerequisite.
+- [Chordal graphs are subtree intersection graphs](chordal-graphs-are-subtree-intersection-graphs.md)
+- [Clique number equals maximum subtree load](clique-number-equals-maximum-subtree-load.md): the retained graph has clique number at most $r$ exactly when each point of the tree lies in at most $r$ retained subtrees.
+- [Maximum-weight subtree selection with bounded overlap](maximum-weight-subtrees-with-bounded-overlap.md)
 
 ## Sources
 
