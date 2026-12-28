@@ -26,14 +26,17 @@ The last target preserves actual filtered colimits of the fixed affine
 family functor. Full all-field l-adic Chern realization is not a prerequisite.
 Native invariant lambda stability is retained at nonzero parameters.
 Characteristic-class functoriality is an explicit shared source dependency.
-Representability, GIT quotient, zero/one fibres, scaling descent and both
-framed/coarse etale local products are direct construction targets below.
+Representability, GIT quotient, zero/one fibres, scaling descent and the
+coarse etale local product are direct construction targets below; the framed
+etale local product is an existence statement.
 The quotient universality ranges over arbitrary base changes to its actual
 target scheme. Positive rank is retained; dimension zero is included.
 No nonabelian Hodge conclusion is assumed.
 -/
 
 set_option backward.isDefEq.respectTransparency false
+-- `FrameTheory 1`, the frame structure on GL1, is a hypothesis of these statements.
+set_option linter.concreteInstances false
 @[expose] public noncomputable section
 
 namespace WantedExt.AlgebraicGeometry.AdmissibleRelativeLambdaFamiliesWanted
@@ -395,7 +398,7 @@ $\pi : R \to \mathbb{A}^1$ (`HodgeRepresentation`) and a complex point $y$ of $R
 étale map $U \to R$ from a complex scheme with a complex point over $y$, and an étale map
 $U \to R_{\pi(y)} \times \mathbb{A}^1$ over $\mathbb{A}^1$, where $R_{\pi(y)}$ is the fibre of $R$
 over $\pi(y)$ (`EtaleLocalProduct`). -/
-def_wanted framedEtaleLocalProduct
+theorem_wanted framedEtaleLocalProduct
     (X : ComplexScheme) [IsComplexVariety X] (d : ℕ)
     [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] [IsNoetherian X.left] [IsIntegral X.left]
     (_projective : ProjectiveSpace.IsProjective X)
@@ -414,7 +417,7 @@ def_wanted framedEtaleLocalProduct
     [FrameTheory 1] [ScalingParameterTheory] [FrameTheory n]
     (R : HodgeRepresentation X x n P V d H D Q T.toProjectiveBundleTheory F RP AP) (y :
       scalarBase ⟶ R.scheme) :
-    EtaleLocalProduct R.scheme R.parameter y
+    Nonempty (EtaleLocalProduct R.scheme R.parameter y)
 
 /-- Simpson, Theorem 9.1, for the coarse Hodge moduli space: it is étale locally a product with
 $\mathbb{A}^1$. Let $X$ be an integral, Noetherian, proper and projective complex variety, smooth of
