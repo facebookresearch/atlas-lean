@@ -27,3 +27,5 @@ Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, 
 - [Advice supplied by a single real constant](real-advice-stream/README.md)
 - [Reductions to any nontrivial language characterize P](two-word-reductions/README.md)
 - [Unary languages in P with polynomial advice](unary-advice/README.md)
+
+[Parameterized complexity](parameterized-complexity/README.md) asks how running time depends on a parameter as well as on the input size. For [Vertex Cover](parameterized-vertex-cover/README.md), the parameter is a budget: can we choose at most $k$ vertices so that every edge has a chosen endpoint? The kernelization examples use this budget to simplify the instance. By contrast, [treewidth](../fine-grained-complexity/parameterized-treewidth-and-kernelization/README.md) measures the structure of the input graph, not the size of the solution we seek.
