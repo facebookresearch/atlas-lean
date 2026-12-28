@@ -65,11 +65,6 @@ theorem_wanted actual_two_term_pullback_acyclic (X Y : Scheme.{0}) (f : Y ⟶ X)
     (P : DerivedPullbackSource f) (E : GlobalPOTVirtualClass.TwoTermModel X) :
     SourceAcyclic f P E
 
-/-- Source transport is computed from the original two term linearizations. -/
-def_wanted actual_obstruction_source_action (X : Over base) [ModObj Gm X]
-    (E : EquivariantObstructionTerms X) (C : CotangentActionData X E.obstruction.cotangent) :
-    SourceActionData E C
-
 /-- Connected components retain their actual closed embeddings and cover of the fixed scheme. -/
 def_wanted actual_fixed_components (X : SchemeData) [ModObj Gm X.scheme]
     (F : FixedSchemeModel Gm X.scheme) : FixedComponents Gm X.scheme F
