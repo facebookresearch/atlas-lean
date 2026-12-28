@@ -6,6 +6,7 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 - [Residual bound on an eigenvalue-free interval around a Rayleigh quotient](rayleigh-quotient-residual-lemma.md)
 - [Kato–Temple inequality](kato-temple-inequality.md)
 - [Rayleigh quotient error and the spectral gap](rayleigh-quotient-error-and-the-spectral-gap.md)
+- [Characteristic polynomial coefficients are continuous in the matrix entries](characteristic-polynomial-coefficients-are-continuous-in-the-matrix-entries.md)
 - [Residual bound on the angle to an eigenspace](eigenvector-angle-residual-bound.md)
 - [Eigenvalue multisets depend continuously on the matrix](eigenvalue-multisets-depend-continuously-on-the-matrix.md)
 - [Gerschgorin discs along the diagonal homotopy](gerschgorin-discs-along-the-diagonal-homotopy.md)

@@ -17,6 +17,7 @@ Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya
 - [Eneström–Kakeya bound for nonnegative nondecreasing coefficients](norm-le-one-of-aeval-eq-zero-of-monotone.md)
 - [Jentzsch's theorem](jentzsch-zeros-of-power-series-sections.md)
 - [Roots of a polynomial depend continuously on its coefficients](roots-of-a-polynomial-depend-continuously-on-its-coefficients.md)
+- [Roots of nearby polynomials can be matched within epsilon](roots-of-nearby-polynomials-can-be-matched-within-epsilon.md)
 - [A quadratic with holomorphic coefficients but no continuous root labels](a-quadratic-with-holomorphic-coefficients-but-no-continuous-root-labels.md)
 - [Erdős problem 1150 on the sup norm of Littlewood polynomials](erdos-problem1150/README.md)
 - [Erdős problem 119 on polynomials with zeros on the unit circle](erdos-problem119/README.md)
