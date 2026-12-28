@@ -19,6 +19,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
 
@@ -66,6 +67,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.MetricKCenter
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open KCenter (KCenterInstance KCenterFeasible)
 
@@ -727,27 +729,6 @@ private theorem sum_size_le {r : List Bool} {row : List ℕ}
       List.length_append, length_delimit]
     omega
 
--- A list whose entries have encodings of at most `M` bits each has an encoding of at most
--- `|l| (2 M + 1)` bits. Adapted from
--- `Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le` of
--- `CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds`, which states it for lists of
--- naturals, with the same induction; the private `list_encode_le` of
--- `CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.Certificate` states
--- the same bound.
-private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (l : List α) (M : ℕ)
-    (h : ∀ a ∈ l, (bitEncode a).length ≤ M) :
-    (bitEncode l).length ≤ l.length * (2 * M + 1) := by
-  induction l with
-  | nil =>
-    change ([] : List Bool).length ≤ _
-    exact Nat.zero_le _
-  | cons a l ih =>
-    have ha := h a (by simp)
-    have hl := ih fun b hb => h b (by simp [hb])
-    change (delimit (bitEncode a) ++ bitEncode l).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
-
 -- The private `size_add_le` of `CSLibExt.Complexity.NPComplete.EnvyFreeAllocation.Membership`
 -- bounds the same size by `a.size + b.size + 1`.
 private theorem size_add_le {a b n : ℕ} (ha : a.size ≤ n) (hb : b.size ≤ n) :
@@ -812,16 +793,16 @@ private theorem length_certificate_le {x : List Bool} {i : KCenterInstance}
       N * (2 * (N * (2 * (n + 1) + 1)) + 1) := by
     intro rv hrv
     have hl : rv.length = N := hsq rv hrv
-    have := length_bitEncode_list_le (rv.map fun e => rv.map (e + ·))
-      (N * (2 * (n + 1) + 1)) fun Tvu hTvu => by
+    have := length_bitEncode_list_le (l := rv.map fun e => rv.map (e + ·))
+      (m := N * (2 * (n + 1) + 1)) fun Tvu hTvu => by
         obtain ⟨e, he, rfl⟩ := List.mem_map.mp hTvu
         exact h₃ rv hrv e he
     rwa [List.length_map, hl] at this
   have hTl : (sumsOf D).length = N := by simp [sumsOf, N]
   have hT : (bitEncode (sumsOf D)).length ≤
       N * (2 * (N * (2 * (N * (2 * (n + 1) + 1)) + 1)) + 1) := by
-    have := length_bitEncode_list_le (sumsOf D) (N * (2 * (N * (2 * (n + 1) + 1)) + 1))
-      fun Tv hTv => by
+    have := length_bitEncode_list_le (l := sumsOf D)
+      (m := N * (2 * (N * (2 * (n + 1) + 1)) + 1)) fun Tv hTv => by
         simp only [sumsOf, List.mem_map] at hTv
         obtain ⟨rv, hrv, rfl⟩ := hTv
         exact h₂ rv hrv

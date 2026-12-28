@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.ArrayPartitionDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -21,7 +22,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 
 /-!
 # ARRAY PARTITION belongs to NP
@@ -55,12 +56,8 @@ bits.
 
 The helpers in the section of helpers adapted from other modules restate private declarations of
 `CSLibExt.Complexity.NPComplete.EnvyFreeAllocation.Membership` (whose `normList` follows
-`CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum`),
-`CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`,
-`CSLibExt.Complexity.NPComplete.KAnonymityMemNP`,
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` and
-`CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.Certificate`; each one
-names its source.
+`CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum`) and
+`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`; each one names its source.
 
 Source: derived here.
 -/
@@ -70,6 +67,8 @@ public section
 namespace MetaMathlibExt.Complexity.NPComplete.ArrayPartition
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MaximumWeightConnectedSubgraph (frames_of_decode size_decodeNat_le length_encode_list_le)
+open Cslib.Complexity.PolynomialEncoding (unframeBits_frames)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.ListChecks
 open Cslib.Complexity.Karp.SSVerify (pick)
@@ -95,40 +94,10 @@ Each of these restates, or closely adapts, a private declaration of another modu
 note.
 -/
 
--- Adapted from the private `blocks_of_decode` of
--- `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`.
-private theorem frames_of_decode {α : Type} [BitstringEncoding α] {w : List Bool} {C : List α}
-    (h : bitDecode (α := List α) w = some C) :
-    ∃ bs : List (List Bool), w = (bs.map delimit).flatten ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs C := by
-  change (undelimitBlocks w).bind (List.mapM bitDecode) = some C at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
-    List.mapM_eq_some_iff_forall₂.mp hm⟩
-
 -- The private `decodeNat_eq_of_decode` of
 -- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem nat_decode {p : List Bool} {a : ℕ} (h : bitDecode (α := ℕ) p = some a) :
     decodeNat p = a := Option.some.inj h
-
--- Copy of the private `size_decodeNat_le` of
--- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
--- Adapted from the private `unframeBits_frames` of
--- `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`.
-private theorem unframeBits_frames (ps : List (List Bool)) :
-    unframeBits (ps.map delimit).flatten = ps.flatten := by
-  induction ps with
-  | nil => simp [unframeBits]
-  | cons p ps ih =>
-    unfold unframeBits at ih ⊢
-    simp only [List.map_cons, List.flatten_cons]
-    rw [blocks_frame, ih]
-    simp
 
 -- Normalize every framed binary payload of a raw list. Copy of the private `normList` of
 -- `CSLibExt.Complexity.NPComplete.EnvyFreeAllocation.Membership`, which follows the private
@@ -154,19 +123,6 @@ private theorem normList_frames (ps : List (List Bool)) :
     congr 1
     unfold Cslib.Complexity.FramedCNF.normalizeNat
     split <;> simp_all [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
-
--- Same statement as the private `list_encode_le` of
--- `CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.Certificate`.
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (m : ℕ) :
-    ∀ C : List α, (∀ e ∈ C, (bitEncode e).length ≤ m) →
-      (bitEncode C).length ≤ C.length * (2 * m + 1)
-  | [], _ => by simp only [List.length_nil, Nat.zero_mul]; rfl
-  | e :: C, h => by
-    have he := h e List.mem_cons_self
-    have hC := length_encode_list_le m C fun f hf => h f (List.mem_cons_of_mem _ hf)
-    change (delimit (bitEncode e) ++ bitEncode C).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
 
 -- Adapted from the private `verify` of
 -- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`: the instance and the certificate

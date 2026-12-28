@@ -20,7 +20,7 @@ public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.IntervalCases
 
@@ -52,7 +52,7 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-  (scan polyScan polyCombinePair polyPair polyAppend unframeBits polyBlocks blocks_frame)
+  (scan polyScan polyCombinePair polyPair polyAppend unframeBits polyBlocks)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
@@ -549,17 +549,6 @@ private theorem rowsRaw_eq {T b b' : List Bool} {ts : List (ℕ × ℕ × ℕ ×
   | @cons p a ps as _ _ =>
     have hne : (delimit p ++ (ps.map delimit).flatten).isEmpty = false := by cases p <;> rfl
     rw [List.map_cons, List.flatten_cons, hne]
-    simp
-
--- Removing one level of frames from a sequence of frames concatenates their payloads.
-private theorem unframeBits_frames (ps : List (List Bool)) :
-    unframeBits (ps.map delimit).flatten = ps.flatten := by
-  induction ps with
-  | nil => simp [unframeBits]
-  | cons p ps ih =>
-    simp only [List.map_cons, List.flatten_cons]
-    unfold unframeBits at ih ⊢
-    rw [blocks_frame, ih]
     simp
 
 -- The raw rows of a decoded grid, with their frames removed, are the frames of its raw entries.
