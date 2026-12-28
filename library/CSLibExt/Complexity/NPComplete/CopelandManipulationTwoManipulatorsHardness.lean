@@ -11,8 +11,8 @@ module
 public import CSLibExt.Complexity.NPComplete.CopelandManipulationTwoManipulatorsDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Complexity.NPComplete.ExactCoverBy3SetsSatDecPolyManyOneRedExactCoverBy3Sets
 import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.ColorToFourBin
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import MathlibExt.GameTheory.SocialChoice.MayIndependence
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
@@ -1025,126 +1025,8 @@ end
 
 /-! ### Reading the unary graph and enumerating its triples -/
 
-private abbrev Edges := List (ℕ × ℕ)
-private abbrev GraphData := List Bool × Edges
-private abbrev Tallies := List Bool × List (List Bool × List Bool)
-private abbrev Triple := ℕ × ℕ × ℕ
-
--- A unary digit needs one extra layer of framing in a first endpoint. The three states
--- distinguish the vertex count, the first endpoint and the second endpoint.
-private def frameStep : Option Bool → Bool → Option Bool × List Bool
-  | some true, true => (some true, List.replicate 11 true ++ [false])
-  | s, true => (s, List.replicate 5 true ++ [false])
-  | some true, false => (some false, [true, false])
-  | _, false => (some true, [false])
-
-private def frameGraph := StreamScan.scan frameStep (fun _ => [])
-private def tally (n : ℕ) := List.replicate n true
-private def tallyEdge (e : ℕ × ℕ) := (tally e.1, tally e.2)
-
-private theorem frameGraph_eq (n : ℕ) (es : Edges) :
-    frameGraph none (encodeE n es) = bitEncode (tally n, es.map tallyEdge) := by
-  have single (k : ℕ) (r : List Bool) (s : Option Bool) (hs : s ≠ some true) :
-      frameGraph s (tally k ++ false :: r) =
-        delimit (bitEncode (tally k)) ++ frameGraph (some true) r := by
-    induction k with
-    | zero => cases s with
-      | none => rfl
-      | some b => cases b <;> first | rfl | exact (hs rfl).elim
-    | succ k ih =>
-      rw [show tally (k + 1) = true :: tally k from List.replicate_succ, List.cons_append,
-        PolyRaw.encode_cons, PolyRaw.encode_bool]
-      cases s with
-      | none => exact congrArg (fun l => (List.replicate 5 true ++ [false]) ++ l) ih
-      | some b =>
-        cases b
-        · exact congrArg (fun l => (List.replicate 5 true ++ [false]) ++ l) ih
-        · exact (hs rfl).elim
-  have edge (u v : ℕ) (r : List Bool) :
-      frameGraph (some true) (tally u ++ false :: (tally v ++ false :: r)) =
-        delimit (bitEncode (tally u, tally v)) ++ frameGraph (some true) r := by
-    rw [PolyRaw.encode_pair]
-    induction u with
-    | zero =>
-      exact congrArg (fun l => [true, false] ++ l) (single v r (some false) (by decide))
-    | succ u ih =>
-      rw [show tally (u + 1) = true :: tally u from List.replicate_succ, List.cons_append,
-        PolyRaw.encode_cons, PolyRaw.encode_bool]
-      exact congrArg (fun l => (List.replicate 11 true ++ [false]) ++ l) ih
-  rw [encodeE_eq, PolyRaw.encode_pair, ← show tally n = List.replicate n true from rfl,
-    single n (edgeBits es) none (by decide)]
-  congr 1
-  induction es with
-  | nil => rfl
-  | cons e es ih =>
-    rw [List.map_cons, PolyRaw.encode_cons, ← ih]
-    simp only [edgeBits, List.flatMap_cons, List.append_assoc, List.cons_append, List.nil_append]
-    exact edge e.1 e.2 _
-
-private def readGraph (x : Tallies) : GraphData :=
-  (x.1, x.2.map fun p => (p.1.length, p.2.length))
-
-private theorem poly_readGraph : PolyRaw readGraph := by
-  refine PolyRaw.pair PolyRaw.fst (PolyRaw.listMap
-    (f := fun _ (p : List Bool × List Bool) => (p.1.length, p.2.length)) PolyRaw.snd ?_)
-  exact (PolyRaw.snd_fst.comp PolyRaw.length).pair (PolyRaw.snd_snd.comp PolyRaw.length)
-
-private def partSize (g : GraphData) := (4 * g.1.length + 1) * g.2.length
-
-private theorem poly_partSize : PolyRaw partSize :=
-  (((PolyRaw.const 4).natMul (PolyRaw.fst.comp PolyRaw.length)).natAdd
-    (PolyRaw.const 1)).natMul (PolyRaw.snd.comp PolyRaw.length)
-
-private theorem poly_triples : PolyRaw (fun g : GraphData => colorTriples g.1.length g.2) := by
-  have colors {f : ℕ → GraphData → List Triple} (h : ∀ c, PolyRaw (f c)) :=
-    ((h 0).append (h 1)).append (h 2)
-  have n : PolyRaw (fun g : GraphData => g.1.length) := PolyRaw.fst.comp PolyRaw.length
-  have m : PolyRaw (fun g : GraphData => g.2.length) := PolyRaw.snd.comp PolyRaw.length
-  have base : PolyRaw (fun g : GraphData × ℕ =>
-      3 * g.1.1.length * g.1.2.length + g.2 * (g.1.1.length + 1)) :=
-    (PolyRaw.fst.comp (((PolyRaw.const 3).natMul n).natMul m)).natAdd
-      (PolyRaw.snd.natMul ((PolyRaw.fst.comp n).natAdd (PolyRaw.const 1)))
-  have free (c : ℕ) : PolyRaw (fun g : GraphData => freeTriples g.1.length g.2.length c) := by
-    unfold freeTriples
-    refine PolyRaw.listMap (PolyRaw.snd.comp PolyRaw.rangeLength) ?_
-    exact (base.natAdd (PolyRaw.const 2)).pair
-      ((base.natAdd (PolyRaw.const c)).pair (base.natAdd (PolyRaw.fst.comp n)))
-  let Grid := (GraphData × ℕ) × ℕ
-  have graph : PolyRaw (fun p : Grid => p.1.1) := PolyRaw.fst.comp PolyRaw.fst
-  have v : PolyRaw (fun p : Grid => p.1.2) := PolyRaw.fst.comp PolyRaw.snd
-  have e : PolyRaw (fun p : Grid => p.2) := PolyRaw.snd
-  have start := (graph.pair e).comp base
-  have idx (c : ℕ) {j : Grid → ℕ} (hj : PolyRaw j) :=
-    ((PolyRaw.const 3).natMul ((hj.natMul (graph.comp n)).natAdd v)).natAdd (PolyRaw.const c)
-  have grid {f : GraphData → ℕ → ℕ → Triple}
-      (hf : PolyRaw (fun p : Grid => f p.1.1 p.1.2 p.2)) :
-      PolyRaw (fun g : GraphData => (List.range g.1.length).flatMap fun w =>
-        (List.range g.2.length).map (f g w)) :=
-    PolyRaw.listFlatMap (PolyRaw.fst.comp PolyRaw.rangeLength)
-      (PolyRaw.listMap (f := fun p => f p.1 p.2)
-        (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.rangeLength)) hf)
-  have pass (c : ℕ) : PolyRaw (fun g : GraphData => passTriples g.1.length g.2.length c) := by
-    unfold passTriples
-    apply grid
-    exact (idx c e).pair ((idx c e).pair (start.natAdd v))
-  have absorb (c : ℕ) : PolyRaw (fun g : GraphData => absorbTriples g.1.length g.2.length c) := by
-    unfold absorbTriples
-    apply grid
-    have next : PolyRaw (fun p : Grid => (p.2 + 1) % p.1.1.2.length) :=
-      ((e.natAdd (PolyRaw.const 1)).pair (graph.comp m)).comp BinaryNatArith.natMod_raw
-    exact (idx c e).pair ((idx c next).pair (idx c e))
-  have port (c : ℕ) : PolyRaw (fun g : GraphData => portTriples g.1.length g.2 c) := by
-    unfold portTriples
-    apply grid
-    have uv := ((graph.comp PolyRaw.snd).pair e).comp (rawGetD (0, 0))
-    have a := uv.comp PolyRaw.fst
-    have b := uv.comp PolyRaw.snd
-    have lt {x : Grid → ℕ} (hx : PolyRaw x) := ifLt hx v (PolyRaw.const 1) (PolyRaw.const 0)
-    have d := (start.natAdd (PolyRaw.const 3)).natAdd ((v.natSub (lt a)).natSub (lt b))
-    have yz := (start.natAdd (PolyRaw.const c)).pair (idx c e)
-    exact ifEq v a (start.pair yz) (ifEq v b ((start.natAdd (PolyRaw.const 1)).pair yz)
-      (d.pair (d.pair (idx c e))))
-  exact (((colors free).append (colors pass)).append (colors absorb)).append (colors port)
+open ExactCoverBy3Sets (Edges GraphData Triple frameStep frameGraph tally tallyEdge
+  frameGraph_eq readGraph poly_readGraph partSize poly_partSize poly_triples triples_wf)
 
 private theorem length_colorTriples (n : ℕ) (es : Edges) :
     (colorTriples n es).length = (9 * n + 3) * es.length := by
@@ -1155,53 +1037,6 @@ private theorem length_colorTriples (n : ℕ) (es : Edges) :
   simp only [colorTriples, List.length_append, freeTriples, passTriples, absorbTriples,
     portTriples, grid, List.length_map, List.length_range]
   ring
-
-private theorem triples_wf (n : ℕ) (es : Edges) (hn : 3 ≤ n)
-    (he : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
-    Good ((4 * n + 1) * es.length, colorTriples n es) := by
-  let q := (4 * n + 1) * es.length
-  let valid (t : Triple) := t.1 < q ∧ t.2.1 < q ∧ t.2.2 < q
-  have block (j : ℕ) (hj : j < es.length) :
-      3 * n * es.length + j * (n + 1) + n < q := by
-    have := Nat.mul_le_mul_right (n + 1) (Nat.succ_le_of_lt hj)
-    unfold q
-    nlinarith
-  have body (j v c : ℕ) (hj : j < es.length) (hv : v < n) (hc : c < 3) :
-      3 * (j * n + v) + c < q := by
-    have := Nat.mul_le_mul_right n (Nat.succ_le_of_lt hj)
-    unfold q
-    nlinarith
-  have free (c : ℕ) (hc : c < 3) : ∀ t ∈ freeTriples n es.length c, valid t := by
-    simp only [freeTriples, List.forall_mem_map, List.mem_range, valid]
-    intro j hj
-    have := block j hj
-    omega
-  have pass (c : ℕ) (hc : c < 3) : ∀ t ∈ passTriples n es.length c, valid t := by
-    simp only [passTriples, List.forall_mem_flatMap, List.forall_mem_map, List.mem_range, valid]
-    intro v hv j hj
-    have := block j hj
-    have := body j v c hj hv hc
-    omega
-  have absorb (c : ℕ) (hc : c < 3) : ∀ t ∈ absorbTriples n es.length c, valid t := by
-    simp only [absorbTriples, List.forall_mem_flatMap, List.forall_mem_map, List.mem_range, valid]
-    intro v hv j hj
-    have h := body j v c hj hv hc
-    exact ⟨h, body _ v c (Nat.mod_lt _ (by omega)) hv hc, h⟩
-  have port (c : ℕ) (hc : c < 3) : ∀ t ∈ portTriples n es c, valid t := by
-    simp only [portTriples, List.forall_mem_flatMap, List.forall_mem_map, List.mem_range]
-    intro v hv j hj
-    have hb := block j hj
-    have hz := body j v c hj hv hc
-    have hu := he _ (List.getElem_mem hj)
-    rw [List.getD_eq_getElem _ _ hj]
-    split_ifs <;> dsimp only [valid, dummyRank] <;> first | omega | (split_ifs <;> omega)
-  have allColors {f : ℕ → List Triple} (h : ∀ c, c < 3 → ∀ t ∈ f c, valid t) :
-      ∀ t ∈ f 0 ++ f 1 ++ f 2, valid t := by
-    rw [List.forall_mem_append, List.forall_mem_append]
-    exact ⟨⟨h 0 (by decide), h 1 (by decide)⟩, h 2 (by decide)⟩
-  change ∀ t ∈ colorTriples n es, valid t
-  rw [colorTriples, List.forall_mem_append, List.forall_mem_append, List.forall_mem_append]
-  exact ⟨⟨⟨allColors free, allColors pass⟩, allColors absorb⟩, allColors port⟩
 
 private def triples (g : GraphData) : Inst := (partSize g, colorTriples g.1.length g.2)
 
@@ -1248,7 +1083,9 @@ private theorem on_graph {α : ℚ} (h₀ : 0 < α) (h₁ : α < 1) (hα : α �
   have eq : triples (tally n, es) = i := by simp [triples, partSize, tally, i]
   have wf : WellFormed (election α k i) :=
     ⟨valid_emit _ _, by change pref i < size k i; unfold size count; omega⟩
-  rw [Function.comp_apply, frameGraph_eq, enc, Bool.eq_iff_iff, col3Dec_encodeE_eq_true]
+  have frame : frameGraph none (encodeE n es) = bitEncode (tally n, es.map tallyEdge) :=
+    frameGraph_eq n es
+  rw [Function.comp_apply, frame, enc, Bool.eq_iff_iff, col3Dec_encodeE_eq_true]
   simp only [read, eq, copelandManipulationDec, bitDecode_bitEncode, decide_eq_true_eq, wf,
     true_and, feasible_iff h₀ h₁ hα hk (show Good i from triples_wf n es hn he)]
   rw [colorable_iff_threeDM n es hn hm he]

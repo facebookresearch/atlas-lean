@@ -42,7 +42,7 @@ open MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal
 open ThreeDimensionalMatching (ThreeDimensionalMatchingFeasible)
 open BitstringEncoding ComplexityTheory
 
-private abbrev Triple := ℕ × ℕ × ℕ
+abbrev Triple := ℕ × ℕ × ℕ
 
 private def row (q : ℕ) (t : Triple) : List ℕ := [t.1, q + t.2.1, 2 * q + t.2.2]
 
@@ -140,8 +140,8 @@ private theorem cover_iff {q : ℕ} {ts : List Triple}
   · rintro ⟨m, hm, _, H⟩
     exact ⟨_, hm.map (row q), (intervals fun t ht => h t (hm.subset ht)).mpr H⟩
 
-private abbrev Edges := List (ℕ × ℕ)
-private abbrev GraphData := List Bool × Edges
+abbrev Edges := List (ℕ × ℕ)
+abbrev GraphData := List Bool × Edges
 
 -- The first endpoint sits inside two frames. The vertex count and second endpoint
 -- each sit inside one. Use the lengths of the enclosed lists as the numbers.
@@ -152,11 +152,11 @@ def frameStep : Option Bool → Bool → Option Bool × List Bool
   | _, false => (some true, [false])
 
 open StreamScan in
-private def frameGraph := scan frameStep (fun _ => [])
+def frameGraph := scan frameStep (fun _ => [])
 
-private def tally (n : ℕ) := List.replicate n true
+def tally (n : ℕ) := List.replicate n true
 
-private def tallyEdge (e : ℕ × ℕ) := (tally e.1, tally e.2)
+def tallyEdge (e : ℕ × ℕ) := (tally e.1, tally e.2)
 
 theorem frameGraph_eq (n : ℕ) (es : List (ℕ × ℕ)) :
     StreamScan.scan frameStep (fun _ => []) none (encodeE n es) =
@@ -200,21 +200,21 @@ theorem frameGraph_eq (n : ℕ) (es : List (ℕ × ℕ)) :
     simp only [edgeBits, List.flatMap_cons, List.append_assoc, List.cons_append, List.nil_append]
     exact edge e.1 e.2 _
 
-private abbrev Tallies := List Bool × List (List Bool × List Bool)
+abbrev Tallies := List Bool × List (List Bool × List Bool)
 
-private def readGraph (x : Tallies) : GraphData :=
+def readGraph (x : Tallies) : GraphData :=
   (x.1, x.2.map fun p => (p.1.length, p.2.length))
 
-private theorem poly_readGraph : PolyRaw readGraph := by
+theorem poly_readGraph : PolyRaw readGraph := by
   unfold readGraph
   refine PolyRaw.pair PolyRaw.fst (PolyRaw.listMap
     (f := fun _ (p : List Bool × List Bool) => (p.1.length, p.2.length))
     PolyRaw.snd ?_)
   exact (PolyRaw.snd_fst.comp PolyRaw.length).pair (PolyRaw.snd_snd.comp PolyRaw.length)
 
-private def partSize (g : GraphData) := (4 * g.1.length + 1) * g.2.length
+def partSize (g : GraphData) := (4 * g.1.length + 1) * g.2.length
 
-private theorem poly_partSize : PolyRaw partSize :=
+theorem poly_partSize : PolyRaw partSize :=
   (((PolyRaw.const 4).natMul (PolyRaw.fst.comp PolyRaw.length)).natAdd
     (PolyRaw.const 1)).natMul (PolyRaw.snd.comp PolyRaw.length)
 
@@ -313,7 +313,7 @@ theorem poly_triples :
   exact (((colors poly_free).append (colors poly_pass)).append
     (colors poly_absorb)).append (colors poly_port)
 
-private theorem triples_wf (n : ℕ) (es : Edges) (hn : 3 ≤ n)
+theorem triples_wf (n : ℕ) (es : Edges) (hn : 3 ≤ n)
     (he : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
     ThreeDimensionalMatching.WellFormed ((4 * n + 1) * es.length, colorTriples n es) := by
   let q := (4 * n + 1) * es.length
