@@ -3,6 +3,7 @@
 - [Filtrations and stopping times](filtrations-and-stopping-times.md)
 - [Optional times are stopping times for a right-continuous filtration](optional-times-are-stopping-times-for-right-cont.md)
 - [Martingales and martingale problems are preserved by the usual augmentation](martingales-and-martingale-problems-are-preserve.md)
+- [Compensator of the square of a Dynkin martingale](compensator-of-the-square-of-a-dynkin-martingale.md)
 - [Predictable quadratic variation of Dynkin martingales for bounded-rate jump processes](predictable-quadratic-variation-of-dynkin-martin.md)
 - [Wright–Fisher martingale-problem solutions under the usual augmentation](wf-martingale-problem-solutions-under-the-usual.md)
 - [Optional stopping for right-continuous martingales](optional-stopping-right-continuous.md)
