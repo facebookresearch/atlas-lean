@@ -8,10 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import PhyslibExt.EarthScience.SecularStability.Coefficients
-public import PhyslibExt.EarthScience.SecularStability.Energy
-public import PhyslibExt.EarthScience.SecularStability.Modes
-public import PhyslibExt.EarthScience.SecularStability.Spectral
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Tactic.Choose
+import Mathlib.Tactic.Ring
 
 /-!
 # Lagrange–Laplace secular stability
@@ -32,20 +41,146 @@ so each pair of components has a bound uniform in time.
 
 ## iii. Table of contents
 
-- A. Solutions of one weighted system
-- B. The two secular systems
+- A. Diagonalization with the circular weights
+- B. Rotation and reconstruction of the secular modes
+- C. Conservation and component bounds
+- D. The two secular systems
 
 ## iv. References
 
 - [R. Fitzpatrick, *Introduction to Celestial Mechanics*
   (2nd ed., Secular evolution of planetary orbits, (10.59)–(10.76))][fitzpatricksecular]
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`,
+  `Matrix.IsHermitian.conjStarAlgAut_star_eigenvectorUnitary` for diagonalization,
+  `Matrix.charpoly_mul_comm` and `Matrix.charpoly_diagonal` for the characteristic polynomial,
+  `Complex.norm_mul_sin_arg` and `Complex.norm_mul_cos_arg` for phase reconstruction,
+  and `Matrix.dotProduct_transpose_mulVec` for the weighted pairing.
 -/
 
 open Matrix Polynomial PhyslibExt.EarthScience.SecularStability
 
 namespace WantedExt.EarthScience.SecularResonantOrbitalStabilityWanted
 
-/-! ## A. Solutions of one weighted system -/
+/-! ## A. Diagonalization with the circular weights -/
+
+private lemma symmetric_scaling {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
+    (w : Fin N → ℝ) (hw : ∀ j, 0 < w j) (hA : (Matrix.diagonal w * A).IsSymm) :
+    ∃ D E : Matrix (Fin N) (Fin N) ℝ, D * E = 1 ∧ E * D = 1 ∧ (D * A * E).IsHermitian := by
+  let D := Matrix.diagonal fun j => Real.sqrt (w j)
+  let E := Matrix.diagonal fun j => (Real.sqrt (w j))⁻¹
+  have hDD : D * D = Matrix.diagonal w := by
+    unfold D
+    rw [Matrix.diagonal_mul_diagonal]
+    exact congrArg Matrix.diagonal (funext fun j => Real.mul_self_sqrt (hw j).le)
+  have hED : E * D = 1 := by
+    unfold D E
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    exact congrArg Matrix.diagonal (funext fun j => inv_mul_cancel₀ (Real.sqrt_pos.mpr (hw j)).ne')
+  have hDE : D * E = 1 := by
+    have hc : Commute D E := Matrix.commute_diagonal _ _
+    exact hc.eq.trans hED
+  have hE : E.IsHermitian := isHermitian_iff_isSymm.mpr (isSymm_diagonal _)
+  have hs := isHermitian_mul_mul_conjTranspose E (isHermitian_iff_isSymm.mpr hA)
+  rw [hE.eq, ← hDD, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hED, one_mul] at hs
+  exact ⟨D, E, hDE, hED, hs⟩
+
+-- The same frequencies factor the characteristic polynomial and rotate the modal coordinates.
+private lemma weighted_spectral {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
+    (w : Fin N → ℝ) (hw : ∀ j, 0 < w j) (hA : (Matrix.diagonal w * A).IsSymm) :
+    ∃ g : Fin N → ℝ, A.charpoly = ∏ i, (X - C (g i)) ∧
+      ∃ P Q : Matrix (Fin N) (Fin N) ℝ,
+        P * Q = 1 ∧ Q * P = 1 ∧ Q * A = Matrix.diagonal g * Q := by
+  obtain ⟨D, E, hDE, hED, hs⟩ := symmetric_scaling A w hw hA
+  let U : Matrix (Fin N) (Fin N) ℝ := hs.eigenvectorUnitary
+  let V := star U
+  have hUV : U * V = 1 := Unitary.coe_mul_star_self hs.eigenvectorUnitary
+  have hVU : V * U = 1 := Unitary.coe_star_mul_self hs.eigenvectorUnitary
+  let P := E * U
+  let Q := V * D
+  have hPQ : P * Q = 1 := by
+    unfold P Q
+    rw [← Matrix.mul_assoc, Matrix.mul_assoc E U V, hUV, mul_one, hED]
+  have hQP : Q * P = 1 := by
+    unfold P Q
+    rw [← Matrix.mul_assoc, Matrix.mul_assoc V D E, hDE, mul_one, hVU]
+  have hdiag : Q * A * P = Matrix.diagonal hs.eigenvalues := by
+    have h := hs.conjStarAlgAut_star_eigenvectorUnitary
+    rw [Unitary.conjStarAlgAut_star_apply, RCLike.ofReal_real_eq_id, Function.id_comp] at h
+    calc
+      Q * A * P = V * (D * A * E) * U := by simp only [P, Q, Matrix.mul_assoc]
+      _ = _ := h
+  refine ⟨hs.eigenvalues, ?_, P, Q, hPQ, hQP, ?_⟩
+  · calc
+      A.charpoly = (P * (Q * A)).charpoly := by rw [← Matrix.mul_assoc, hPQ, one_mul]
+      _ = (Q * A * P).charpoly := Matrix.charpoly_mul_comm _ _
+      _ = _ := by rw [hdiag, Matrix.charpoly_diagonal]
+  · rw [← hdiag, Matrix.mul_assoc (Q * A) P Q, hPQ, mul_one]
+
+/-! ## B. Rotation and reconstruction of the secular modes -/
+
+-- Rotating from the intermediate time s to a fixed time t gives a constant first component.
+private lemma first_component (g : ℝ) (x y : ℝ → ℝ)
+    (hx : ∀ s, HasDerivAt x (g * y s) s) (hy : ∀ s, HasDerivAt y (-(g * x s)) s) (t : ℝ) :
+    x t = x 0 * Real.cos (g * t) + y 0 * Real.sin (g * t) := by
+  let f (s : ℝ) := x s * Real.cos (g * (t - s)) + y s * Real.sin (g * (t - s))
+  have hf (s : ℝ) : HasDerivAt f 0 s := by
+    have hθ := ((hasDerivAt_id' s).const_sub t).const_mul g
+    convert ((hx s).mul hθ.cos).add ((hy s).mul hθ.sin) using 1
+    ring
+  have h := is_const_of_deriv_eq_zero (f := f) (fun s => (hf s).differentiableAt)
+    (fun s => (hf s).deriv) t 0
+  simpa [f] using h
+
+private lemma single_mode (g : ℝ) (x y : ℝ → ℝ)
+    (hx : ∀ s, HasDerivAt x (g * y s) s) (hy : ∀ s, HasDerivAt y (-(g * x s)) s) :
+    ∃ a b : ℝ, ∀ t, x t = a * Real.sin (g * t + b) ∧ y t = a * Real.cos (g * t + b) := by
+  let z : ℂ := ⟨y 0, x 0⟩
+  have hs : ‖z‖ * Real.sin z.arg = x 0 := Complex.norm_mul_sin_arg z
+  have hc : ‖z‖ * Real.cos z.arg = y 0 := Complex.norm_mul_cos_arg z
+  refine ⟨‖z‖, z.arg, fun t => ?_⟩
+  constructor
+  · rw [first_component g x y hx hy t, ← hs, ← hc, Real.sin_add]
+    ring
+  · have h := first_component (-g) y x (fun s => by simpa using hy s)
+      (fun s => by simpa using hx s) t
+    rw [h, neg_mul, Real.cos_neg, Real.sin_neg, ← hs, ← hc, Real.cos_add]
+    ring
+
+private lemma row_derivative {N : ℕ} (Q : Matrix (Fin N) (Fin N) ℝ) (i : Fin N)
+    {v : ℝ → Fin N → ℝ} {d : Fin N → ℝ} {t : ℝ} (hd : HasDerivAt v d t) :
+    HasDerivAt (fun s => (Q *ᵥ v s) i) ((Q *ᵥ d) i) t := by
+  exact HasDerivAt.fun_sum (u := Finset.univ) (A := fun j s => Q i j * v s j)
+    (A' := fun j => Q i j * d j) fun j _ => (hasDerivAt_pi.mp hd j).const_mul (Q i j)
+
+-- Each mode has a single phase, including repeated and stationary modes.
+private lemma modal_expansion {N : ℕ} (A P Q : Matrix (Fin N) (Fin N) ℝ) (g : Fin N → ℝ)
+    (hPQ : P * Q = 1) (hQA : Q * A = Matrix.diagonal g * Q) (hv kv : ℝ → Fin N → ℝ)
+    (hh : ∀ t, HasDerivAt hv (A *ᵥ kv t) t) (hk : ∀ t, HasDerivAt kv (-(A *ᵥ hv t)) t) :
+    ∃ (e : Fin N → Fin N → ℝ) (β : Fin N → ℝ), ∀ t j,
+      hv t j = ∑ i, e j i * Real.sin (g i * t + β i) ∧
+      kv t j = ∑ i, e j i * Real.cos (g i * t + β i) := by
+  have project (v : Fin N → ℝ) (i : Fin N) : (Q *ᵥ A *ᵥ v) i = g i * (Q *ᵥ v) i := by
+    rw [mulVec_mulVec, hQA, ← mulVec_mulVec, mulVec_diagonal]
+  have modes (i : Fin N) : ∃ a b : ℝ, ∀ t,
+      (Q *ᵥ hv t) i = a * Real.sin (g i * t + b) ∧
+      (Q *ᵥ kv t) i = a * Real.cos (g i * t + b) := by
+    apply single_mode (g i) (fun t => (Q *ᵥ hv t) i) (fun t => (Q *ᵥ kv t) i)
+    · intro t
+      have h := row_derivative Q i (hh t)
+      rwa [project] at h
+    · intro t
+      have h := row_derivative Q i (hk t)
+      rwa [mulVec_neg, Pi.neg_apply, project] at h
+  choose r β h using modes
+  refine ⟨fun j i => P j i * r i, β, fun t j => ?_⟩
+  have recover (v : Fin N → ℝ) : v j = ∑ i, P j i * (Q *ᵥ v) i := by
+    change v j = (P *ᵥ Q *ᵥ v) j
+    rw [mulVec_mulVec, hPQ, one_mulVec]
+  constructor
+  · rw [recover (hv t)]
+    exact Finset.sum_congr rfl fun i _ => by rw [(h i t).1, mul_assoc]
+  · rw [recover (kv t)]
+    exact Finset.sum_congr rfl fun i _ => by rw [(h i t).2, mul_assoc]
 
 private lemma modes_of_symmetry {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
     {w : Fin N → ℝ} (hw : ∀ j, 0 < w j) (hA : (diagonal w * A).IsSymm) :
@@ -59,7 +194,45 @@ private lemma modes_of_symmetry {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
   obtain ⟨g, hchar, P, Q, hPQ, _, hQA⟩ := weighted_spectral A w hw hA
   exact ⟨g, hchar, modal_expansion A P Q g hPQ hQA⟩
 
-/-! ## B. The two secular systems -/
+/-! ## C. Conservation and component bounds -/
+
+private lemma weighted_pairing {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} {w : Fin N → ℝ}
+    (hA : (diagonal w * A).IsSymm) (x y : Fin N → ℝ) :
+    ∑ j, x j * (w j * (A *ᵥ y) j) = ∑ j, y j * (w j * (A *ᵥ x) j) := by
+  have h := dotProduct_transpose_mulVec (diagonal w * A) x y
+  rw [hA.eq] at h
+  simpa only [← mulVec_mulVec, dotProduct, mulVec_diagonal] using h
+
+-- The weighted sum is constant, so it bounds each individual nonnegative term.
+private lemma weighted_energy {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (w : Fin N → ℝ)
+    (hw : ∀ j, 0 < w j) (hA : (Matrix.diagonal w * A).IsSymm) (hv kv : ℝ → Fin N → ℝ)
+    (hh : ∀ t, HasDerivAt hv (A *ᵥ kv t) t) (hk : ∀ t, HasDerivAt kv (-(A *ᵥ hv t)) t) :
+    ∀ t, (∑ j, w j * (hv t j ^ 2 + kv t j ^ 2)) =
+      (∑ j, w j * (hv 0 j ^ 2 + kv 0 j ^ 2)) ∧
+      ∀ j, hv t j ^ 2 + kv t j ^ 2 ≤
+        (w j)⁻¹ * ∑ i, w i * (hv 0 i ^ 2 + kv 0 i ^ 2) := by
+  let E (t : ℝ) := ∑ j, w j * (hv t j ^ 2 + kv t j ^ 2)
+  have hd (s : ℝ) : HasDerivAt E 0 s := by
+    have h (j : Fin N) : HasDerivAt (fun t => w j * (hv t j ^ 2 + kv t j ^ 2))
+        (2 * (hv s j * (w j * (A *ᵥ kv s) j) - kv s j * (w j * (A *ᵥ hv s) j))) s := by
+      have dh := hasDerivAt_pi.mp (hh s) j
+      have dk := hasDerivAt_pi.mp (hk s) j
+      simp only [pow_two]
+      apply (((dh.mul dh).add (dk.mul dk)).const_mul (w j)).congr_deriv
+      rw [Pi.neg_apply]
+      ring
+    have hs := HasDerivAt.fun_sum (u := Finset.univ) (fun j _ => h j)
+    rwa [← Finset.mul_sum, Finset.sum_sub_distrib, weighted_pairing hA, sub_self, mul_zero] at hs
+  intro t
+  have he : E t = E 0 := is_const_of_deriv_eq_zero (f := E)
+    (fun s => (hd s).differentiableAt) (fun s => (hd s).deriv) t 0
+  refine ⟨he, fun j => (le_inv_mul_iff₀ (hw j)).mpr ?_⟩
+  apply le_trans _ he.le
+  exact Finset.single_le_sum (f := fun i => w i * (hv t i ^ 2 + kv t i ^ 2))
+    (fun i _ => mul_nonneg (hw i).le (add_nonneg (sq_nonneg _) (sq_nonneg _)))
+    (Finset.mem_univ j)
+
+/-! ## D. The two secular systems -/
 
 /-- **Lagrange–Laplace secular stability theorem.**
 For $G > 0$, a star of mass $M > 0$ and planets of masses $m_j > 0$ with distinct semi-major axes

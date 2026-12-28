@@ -55,7 +55,12 @@ noncomputable section
 
 /-- Laplace coefficient.
 $b_s^{(l)}(\alpha) = \frac{1}{\pi}\int_0^{2\pi}\frac{\cos(l\psi)}{\Delta^s}\,d\psi$ with
-$\Delta = 1 - 2\alpha\cos\psi + \alpha^2$. -/
+$\Delta = 1 - 2\alpha\cos\psi + \alpha^2$.
+For distinct planets with positive, distinct semi-major axes, the ratio satisfies
+$0 < \alpha < 1$.
+
+Source: [R. Fitzpatrick, *Introduction to Celestial Mechanics*
+(2nd ed., Appendix H, (H.52))][fitzpatricksecular]. -/
 @[expose] public def laplaceCoeff (s : ℝ) (l : ℕ) (α : ℝ) : ℝ :=
   (1 / Real.pi) * ∫ ψ in (0 : ℝ)..(2 * Real.pi),
     Real.cos (l * ψ) / (1 - 2 * α * Real.cos ψ + α ^ 2) ^ s
