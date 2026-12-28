@@ -4,6 +4,7 @@ Coefficient estimates transferred from singular expansions in a Delta domain: th
 
 - [Delta domains](delta-domain.md)
 - [Local contour bounds for Delta transfer](local-transfer-contour-bound.md)
+- [Uniform comparison of complex powers with real powers in a Delta domain](uniform-complex-power-comparison.md)
 - [Kernel tail on a rectilinear part of the Delta contour](rectilinear-contour-kernel-tail.md)
 - [Big-O transfer in a Delta domain](big-o-transfer.md)
 - [Little-o transfer in a Delta domain](little-o-transfer-in-a-delta-domain.md)
