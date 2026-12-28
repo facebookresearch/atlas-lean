@@ -206,6 +206,6 @@ example :
 
 example : Epi ((ChainComplex.TensorCoefficient.homologyFunctor R originalComplex 0).map quotient) :=
   ChainComplex.TensorCoefficient.homologyMap_zero_epi R originalComplex
-    sequence sequence_shortExact
+    sequence sequence_shortExact.epi_g
 
 end TensorCoefficientAPIClients
