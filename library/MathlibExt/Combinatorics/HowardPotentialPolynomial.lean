@@ -788,24 +788,6 @@ private theorem asc_mul_C_degree (i : ℕ) {K : Type*} [Field K] (c : K) :
       ≤ (ascPochhammer K i).natDegree := Polynomial.natDegree_mul_C_le _ _
     _ = i := ascPochhammer_natDegree K i
 
-private theorem desc_comp_mul_C_mul_C_degree (n i : ℕ) {K : Type*} [Field K]
-    (c3 c4 : K) :
-    ((((descPochhammer K (n - i)).comp (Polynomial.X + Polynomial.C (n : K)))
-      * Polynomial.C c3 * Polynomial.C c4) : Polynomial K).natDegree ≤ n - i := by
-  have h2 : ((descPochhammer K (n - i)).comp
-      (Polynomial.X + Polynomial.C (n : K))).natDegree = n - i := by
-    rw [Polynomial.natDegree_comp, descPochhammer_natDegree,
-      Polynomial.natDegree_X_add_C]
-    ring
-  calc ((((descPochhammer K (n - i)).comp (Polynomial.X + Polynomial.C (n : K)))
-      * Polynomial.C c3 * Polynomial.C c4) : Polynomial K).natDegree
-      ≤ ((((descPochhammer K (n - i)).comp (Polynomial.X + Polynomial.C (n : K)))
-        * Polynomial.C c3)).natDegree := Polynomial.natDegree_mul_C_le _ _
-    _ ≤ ((descPochhammer K (n - i)).comp
-        (Polynomial.X + Polynomial.C (n : K))).natDegree :=
-        Polynomial.natDegree_mul_C_le _ _
-    _ = n - i := h2
-
 private theorem asc_at_neg (i j : ℕ) {K : Type*} [Field K] :
     Polynomial.eval (-(j : K)) (ascPochhammer K i)
     = (-1 : K) ^ i * ((j.descFactorial i : ℕ) : K) := by
