@@ -18,6 +18,7 @@ public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import MathlibExt.NumberTheory.FunctionField.HFreeMoments
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityIteratedDerivSubIsBigOOfUniformApprox
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityOmegaMultNoNormalOrderHFull
+public import MathlibExt.NumberTheory.FunctionFieldMultiplicityCardHFullHFreeCoprimeAsymptotic
 
 /-!
 # Prime factors with given multiplicity in h-free and h-full polynomials (statements)
@@ -359,20 +360,6 @@ public theorem_wanted hFullOmegaHB_weighted_sum_bounded
       ∑ a ∈ Finset.range (n + 1),
         ‖hFullOmegaHB F h z a‖ / (Fintype.card F : ℝ) ^ (σ * a) ≤ c
 
-/-- **The pole parameter $q^{1/h}\xi^j$.** Let $F$ be a finite set with $q$ elements, and let
-$h, j \in \mathbb{N}$ and $\xi \in \mathbb{C}$. The pole parameter is the complex number
-$q^{1/h}\xi^j$, where $q^{1/h}$ is the nonnegative real $h$-th root of $q$ (for $h = 0$ the
-exponent $1/h$ is read as $0$, so that $q^{1/h} = 1$).
-
-When $F$ is a field, $h \ge 1$ and $\xi$ is a primitive $h$-th root of unity, the inverses
-$(q^{1/h}\xi^j)^{-1}$ are the poles $u$ of $Z_q(u^h)$, where $Z_q(u) = 1/(1 - qu)$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Section 4. -/
-public noncomputable def hFullRoot (F : Type*) [Fintype F] (h : ℕ) (ξ : ℂ) (j : ℕ) : ℂ :=
-  (((Fintype.card F : ℝ) ^ ((1 : ℝ) / h) : ℝ) : ℂ) * ξ ^ j
-
 /-- **Formula for the pole parameter.** Let $F$ be a finite set with $q$ elements, and let
 $h, j \in \mathbb{N}$ and $\xi \in \mathbb{C}$. The pole parameter $q^{1/h}\xi^j$ equals the
 real power $q^{1/h}$, whose exponent is the real number $1/h$ (read as $0$ when $h = 0$), viewed
@@ -383,24 +370,6 @@ h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article
 Section 4. -/
 public theorem hFullRoot_eq (F : Type*) [Fintype F] (h : ℕ) (ξ : ℂ) (j : ℕ) :
     hFullRoot F h ξ j = (((Fintype.card F : ℝ) ^ ((1 : ℝ) / h) : ℝ) : ℂ) * ξ ^ j := rfl
-
-/-- **The Euler product $H_{N_h, S_\ell}$ for $h$-full, $\ell$-free polynomials.** Let $F$ be a
-finite field, let $h$ and $\ell$ be natural numbers and let $u$ be a complex number. Then
-$H_{N_h, S_\ell}(u)$ is the complex number
-$$H_{N_h, S_\ell}(u) = \prod_P (1 + \frac{x^{h+1} - x^{\ell} - x^{2h} + x^{h+\ell}}{1 - x}),$$
-the product running over all monic irreducible polynomials $P$ over $F$, where $x = u^{\deg P}$
-in the factor for $P$ (Equation (53)), the quotient is read as $0$ when $x = 1$, and the product
-is taken to be $1$ if it does not converge unconditionally.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Lemma 5, Equation (53). -/
-public noncomputable def hFullFreeEulerH (F : Type*) [Field F] [Fintype F] (h ℓ : ℕ) (u : ℂ) :
-    ℂ :=
-  ∏' P : monicIrreducible F,
-    (1 + ((u ^ (P : Polynomial F).natDegree) ^ (h + 1) - (u ^ (P : Polynomial F).natDegree) ^ ℓ -
-        (u ^ (P : Polynomial F).natDegree) ^ (2 * h) +
-        (u ^ (P : Polynomial F).natDegree) ^ (h + ℓ)) / (1 - u ^ (P : Polynomial F).natDegree))
 
 /-- **Unfolding the Euler product $H_{N_h, S_\ell}$.** Let $F$ be a finite field, let $h$ and
 $\ell$ be natural numbers and let $u$ be a complex number. Then $H_{N_h, S_\ell}(u)$ equals the
@@ -441,37 +410,6 @@ public theorem_wanted card_hFull_hFree_asymptotic
       ‖((((fixedDegreeMonic F n).filter fun f => f ∈ hFull F h ∧ f ∈ hFree F ℓ).card : ℂ)) -
           (((Fintype.card F : ℝ) ^ ((n : ℝ) / h) / h : ℝ) : ℂ) *
             ∑ j ∈ Finset.range h, ξ ^ (j * n) * hFullFreeEulerH F h ℓ (hFullRoot F h ξ j)⁻¹‖ ≤
-        C * (Fintype.card F : ℝ) ^ ((n : ℝ) / (h + 1) + ε * n)
-
-/-- **Counting $h$-full, $\ell$-free polynomials coprime to an irreducible.** Let $F$ be a finite
-field with $q$ elements, let $h$ and $\ell$ be natural numbers with $0 < h < \ell$, let
-$\xi \in \mathbb{C}$ be a primitive $h$-th root of unity, let $P_0$ be a monic irreducible
-polynomial over $F$ and let $\varepsilon > 0$. A monic polynomial $f$ over $F$ is $h$-full if
-$P^h \mid f$ for every monic irreducible $P$ dividing $f$, and $\ell$-free if $P^\ell \nmid f$ for
-every monic irreducible $P$. Write $r_j = q^{1/h} \xi^j$ with $q^{1/h}$ the positive real root,
-$y_j = r_j^{-\deg P_0}$, and let $H(u)$ be the product over all monic irreducible $P$ over $F$ of
-$1 + (x^{h+1} - x^\ell - x^{2h} + x^{h+\ell})/(1 - x)$, where $x = u^{\deg P}$. Then there is a
-constant $C$ (which may depend on $P_0$) such that for every $n \ge \ell$ the number $N$ of monic
-polynomials of degree $n$ over $F$ that are $h$-full, $\ell$-free and coprime to $P_0$ satisfies
-$$\Bigl| N - \frac{q^{n/h}}{h} \sum_{j=0}^{h-1} \xi^{jn} H(r_j^{-1})
-\frac{1 - y_j}{1 - y_j + y_j^h - y_j^\ell} \Bigr| \le C q^{n/(h+1) + \varepsilon n}.$$
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Lemma 5, Equation (52) (`integers-2025-A9-lem-5`). -/
-public theorem_wanted card_hFull_hFree_coprime_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h ℓ : ℕ) (hh : 0 < h) (hhℓ : h < ℓ)
-    (ξ : ℂ) (hξ : IsPrimitiveRoot ξ h) (P₀ : Polynomial F) (hP₀ : P₀ ∈ monicIrreducible F)
-    (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℝ, ∀ n : ℕ, ℓ ≤ n →
-      ‖((((fixedDegreeMonic F n).filter fun f =>
-            f ∈ hFull F h ∧ f ∈ hFree F ℓ ∧ IsCoprime f P₀).card : ℂ)) -
-          (((Fintype.card F : ℝ) ^ ((n : ℝ) / h) / h : ℝ) : ℂ) *
-            ∑ j ∈ Finset.range h, ξ ^ (j * n) * hFullFreeEulerH F h ℓ (hFullRoot F h ξ j)⁻¹ *
-              ((1 - (hFullRoot F h ξ j)⁻¹ ^ P₀.natDegree) /
-                (1 - (hFullRoot F h ξ j)⁻¹ ^ P₀.natDegree +
-                  ((hFullRoot F h ξ j)⁻¹ ^ P₀.natDegree) ^ h -
-                  ((hFullRoot F h ξ j)⁻¹ ^ P₀.natDegree) ^ ℓ))‖ ≤
         C * (Fintype.card F : ℝ) ^ ((n : ℝ) / (h + 1) + ε * n)
 
 /-- **The $j$-th moment of $\omega_k$ over $h$-full polynomials of degree $n$.** Let $F$ be a
