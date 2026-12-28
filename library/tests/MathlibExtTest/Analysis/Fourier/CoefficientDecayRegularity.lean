@@ -24,11 +24,9 @@ example : Continuous (fun x : ℝ ↦
 example : HasDerivAt (fun x : ℝ ↦ ∑' n : ℤ, (Pi.single (-1) 1 : ℤ → ℂ) n * exp (I * n * x))
     (-I) 0 := by
   let c : ℤ → ℂ := Pi.single (-1) 1
-  have h1 : Summable (fun n ↦ ‖c n‖) := summable_of_ne_finset_zero (s := {-1}) (by
-    intro n hn; simp only [Finset.mem_singleton] at hn; simp [c, Pi.single_eq_of_ne hn])
   have h2 : Summable (fun n ↦ ‖I * n * c n‖) := summable_of_ne_finset_zero (s := {-1}) (by
     intro n hn; simp only [Finset.mem_singleton] at hn; simp [c, Pi.single_eq_of_ne hn])
-  convert! hasDerivAt_fourier_of_summable_moment h1 h2 0 using 1
+  convert! hasDerivAt_fourier_of_summable_moment h2 0 using 1
   rw [tsum_eq_single (-1)]
   · simp [c]
   · intro n hn; simp [c, Pi.single_eq_of_ne hn]
