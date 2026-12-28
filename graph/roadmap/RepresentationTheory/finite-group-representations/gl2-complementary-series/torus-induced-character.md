@@ -22,10 +22,7 @@ Let $F=\mathbb F_q$ have odd order, $E=\mathbb F_{q^2}$, and $G=\mathrm{GL}_2(F)
 ## Proof depends on
 
 - [Character of an induced representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/character-of-an-induced-representation.md)
-
-## Expansion
-
-Attach Conjugacy classes of GL₂ over a finite field of odd order.
+- [Conjugacy classes of GL₂ over a finite field of odd order](../principal-series-of-gl2-over-finite-fields/conjugacy-classes.md), for the classes of $G$ that meet $K$ and their sizes
 
 ## Sources
 
