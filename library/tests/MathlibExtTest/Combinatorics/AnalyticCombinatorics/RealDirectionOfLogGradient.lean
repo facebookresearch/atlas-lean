@@ -37,7 +37,8 @@ example :
   have hspan :
       Submodule.span ℝ
         ((tangentSpacePoly (H.map (algebraMap ℝ ℂ)) w : Set (Fin 2 → ℂ)) ∪
-          Set.range fun (t : Fin 2 → ℝ) (j : Fin 2) => Complex.I * (t j : ℂ) * w j) ≠ ⊤ := by
+          Set.range fun (t : Fin 2 → ℝ) (j : Fin 2) =>
+            Complex.I * (t j : ℂ) * w j) ≠ ⊤ := by
     intro htop
     have hmem : (fun _ : Fin 2 => (1 : ℂ)) ∈
         Submodule.span ℝ
@@ -104,7 +105,8 @@ example :
   have hspan :
       Submodule.span ℝ
         ((tangentSpacePoly (H.map (algebraMap ℝ ℂ)) w : Set (Fin 2 → ℂ)) ∪
-          Set.range fun (t : Fin 2 → ℝ) (j : Fin 2) => Complex.I * (t j : ℂ) * w j) ≠ ⊤ := by
+          Set.range fun (t : Fin 2 → ℝ) (j : Fin 2) =>
+            Complex.I * (t j : ℂ) * w j) ≠ ⊤ := by
     intro htop
     have hmem : (fun j : Fin 2 => if j = 0 then Complex.I else 0) ∈
         Submodule.span ℝ

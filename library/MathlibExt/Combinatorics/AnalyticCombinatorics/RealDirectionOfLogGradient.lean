@@ -40,8 +40,9 @@ $c = \varphi(u) - i \varphi(i u) \ne 0$. Vanishing on $(i w_j) e_j \in L \subset
 $\operatorname{Im}(c w_j g_j) = 0$ for every $j$, so $\gamma = c^{-1}$ and
 $v_j = \operatorname{Re}(c w_j g_j)$ satisfy the conclusion.
 
-The hypotheses `1 ≤ n` and `eval w F = 0` are retained from the statement with leading underscores;
-they are unused because `g ≠ 0` already forces `n ≥ 1` and the proof uses only the gradient at `w`.
+The hypotheses `1 ≤ n`, `∀ j, w j ≠ 0`, and `eval w F = 0` are retained from the statement
+with leading underscores; they are unused because `g ≠ 0` already forces `n ≥ 1` and the proof
+uses only the gradient at `w`.
 
 ## References
 
@@ -66,7 +67,8 @@ Source: The linear algebra step in [R. Pemantle, M. C. Wilson and S. Melczer,
 *Analytic Combinatorics in Several Variables* (expanded second edition, §6.4, p. 175 and
 proof of Theorem 6.44(b), pp. 176–177)][pemantle2024acsv]. The authors use minimality to
 obtain the failure of the two tangent spaces to span; here it is a hypothesis.
-The hypotheses `1 ≤ n` and `eval w F = 0` are unused in the proof and retained in the signature. -/
+The hypotheses `1 ≤ n`, `∀ j, w j ≠ 0`, and `eval w F = 0` are unused in the proof and retained
+in the signature. -/
 theorem exists_real_direction_of_log_gradient :
     ∀ n : ℕ, 1 ≤ n → ∀ (H : MvPolynomial (Fin n) ℝ) (w : Fin n → ℂ),
       let F := H.map (algebraMap ℝ ℂ)
