@@ -10,6 +10,7 @@ is universal.
 - [Tag systems emulate Turing machines](tag-systems-emulate-turing-machines.md)
 - [Cyclic tag systems emulate tag systems](cyclic-tag-systems-emulate-tag-systems.md)
 - [The halting problem for binary tag systems is undecidable](the-halting-problem-for-binary-tag-systems-is-un.md)
+- [Halting of binary tag systems with one trivial rule is undecidable](halting-of-binary-tag-systems-with-one-trivial-rule.md)
 - [Step eq some iff](step-eq-some-iff.md)
 - [Step eq none iff](step-eq-none-iff.md)
 - [Step of deletion eq two](step-of-deletion-eq-two.md)
