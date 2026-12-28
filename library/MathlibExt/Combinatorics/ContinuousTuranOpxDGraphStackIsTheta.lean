@@ -53,24 +53,6 @@ private abbrev plusStack (r c : ℝ) (k : ℕ) : Set (Fin 3 → ℝ) :=
   {v | |v 0| ≤ r ∧ |v 1| ≤ r ∧ (v 0 = 0 ∨ v 1 = 0) ∧
     ∃ i : ℕ, 1 ≤ i ∧ i ≤ k ∧ v 2 = i * c}
 
-private theorem measurePreserving_vec3 :
-    MeasurePreserving (fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) volume volume := by
-  have hm : Measurable (fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) := by
-    refine measurable_pi_iff.2 fun i => ?_
-    fin_cases i
-    · exact measurable_fst.fst
-    · exact measurable_fst.snd
-    · exact measurable_snd
-  refine ⟨hm, ?_⟩
-  rw [volume_pi]
-  refine (Measure.pi_eq fun s hs => ?_).symm
-  rw [Measure.map_apply hm (MeasurableSet.univ_pi hs)]
-  have : (fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) ⁻¹' univ.pi s = (s 0 ×ˢ s 1) ×ˢ s 2 := by
-    ext q
-    simp [Fin.forall_fin_succ, and_assoc]
-  rw [this, Measure.volume_eq_prod, Measure.prod_prod, Measure.volume_eq_prod, Measure.prod_prod,
-    Fin.prod_univ_three]
-
 private noncomputable def shear (n : ℝ) (v : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![v 0, (v 0 - n) + v 1, v 2]
 
@@ -83,9 +65,10 @@ private theorem shear_preserving (n : ℝ) : MeasurePreserving (shear n) volume 
   have h' : MeasurePreserving (fun p : (ℝ × ℝ) × ℝ => ((p.1.1, (p.1.1 - n) + p.1.2), p.2))
       volume volume := h.prod (MeasurePreserving.id (volume : Measure ℝ))
   refine ⟨by unfold shear; fun_prop, ?_⟩
-  conv_lhs => arg 2; rw [← measurePreserving_vec3.map_eq]
-  rw [Measure.map_map (by unfold shear; fun_prop) measurePreserving_vec3.measurable]
-  exact (measurePreserving_vec3.comp h').map_eq
+  conv_lhs => arg 2; rw [← measurePreserving_prod_prod_to_fin_three.map_eq]
+  rw [Measure.map_map (by unfold shear; fun_prop)
+    measurePreserving_prod_prod_to_fin_three.measurable]
+  exact (measurePreserving_prod_prod_to_fin_three.comp h').map_eq
 
 variable {a b c n : ℝ} {f : ℝ → ℝ} {k : ℕ}
 
@@ -189,7 +172,7 @@ private theorem cylinder_bound (ha : 0 < a) (hn : 0 < n) :
     exact ⟨fun i => by fin_cases i <;> first | exact h0.1 | exact h1.1.le | exact h2.1,
       fun i => by fin_cases i <;> first | exact h0.2 | exact h1.2.le | exact h2.2⟩
   have hrot : MeasurePreserving (fun q : (ℝ × ℝ) × ℝ => ![q.1.2, q.2, q.1.1]) volume volume :=
-    measurePreserving_vec3.comp (Measure.measurePreserving_swap.comp
+    measurePreserving_prod_prod_to_fin_three.comp (Measure.measurePreserving_swap.comp
       (volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)))
   have hvol : volume.real T = volume.real S * n := by
     rw [Measure.real, ← hrot.measure_preimage hT.measurableSet.nullMeasurableSet]

@@ -535,8 +535,9 @@ open scoped ENNReal NNReal
 
 namespace opxD_plus_stack_isTheta
 
-/-- The coordinate map `((x, y), z) ↦ (x, y, z)` preserves Lebesgue measure. -/
-private theorem measurePreserving_vec3 :
+/-- **Lebesgue measure in three coordinates.** The map $((x, y), z) \mapsto (x, y, z)$ from
+$(\mathbb{R} \times \mathbb{R}) \times \mathbb{R}$ to $\mathbb{R}^3$ preserves Lebesgue measure. -/
+public theorem _root_.MetaMathlibExt.measurePreserving_prod_prod_to_fin_three :
     MeasurePreserving (fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) volume volume := by
   have hm : Measurable (fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) := by
     refine measurable_pi_iff.2 fun i => ?_
@@ -1087,7 +1088,7 @@ private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0
       ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ v 2 = i * c}) :
     volume.real S ≤ t * c * n ^ 2 + t * (4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) := by
   set Φ : (ℝ × ℝ) × ℝ → Fin 3 → ℝ := fun q => ![q.1.1, q.1.2, q.2] with hΦ_def
-  have hΦ : MeasurePreserving Φ volume volume := measurePreserving_vec3
+  have hΦ : MeasurePreserving Φ volume volume := measurePreserving_prod_prod_to_fin_three
   have hSm : MeasurableSet S := hS.measurableSet
   have hmem : ∀ {x y z : ℝ}, ![x, y, z] ∈ S → x ∈ Icc 0 n ∧ y ∈ Icc 0 n ∧ z ∈ Icc 0 n := by
     intro x y z h
@@ -1359,9 +1360,15 @@ private theorem le_opxD_of_cells {t : ℕ} (ht : t ≤ 3) {r c u : ℝ} (hr : 0 
         ring
     _ ≤ _ := volumeReal_le_opxD hSopen hSn hfreeS
 
-/-- A relation on a finite type without `t × t` grids gives a set of cells of the same size,
-inside `{0, …, |V| - 1}²`, without `t × t` grids. -/
-private theorem exists_cells {V : Type*} [Fintype V] (R : V → V → Prop) [DecidableRel R] {t : ℕ}
+/-- **Cells from a relation without grids.** Let $V$ be a finite set, let $t \in \mathbb{N}$, and
+let $R$ be a relation on $V$ such that no sets $A, B \subseteq V$ with $|A| = |B| = t$ satisfy
+$a \mathrel{R} b$ for all $a \in A$ and $b \in B$. Then there is a finite set
+$E \subseteq \mathbb{N} \times \mathbb{N}$ such that $i < |V|$ and $j < |V|$ for every
+$(i, j) \in E$, such that $|E|$ is the number of pairs $(a, b) \in V \times V$ with
+$a \mathrel{R} b$, and such that $I \times J \not\subseteq E$ for all sets
+$I, J \subseteq \mathbb{N}$ with $|I| = |J| = t$. -/
+public theorem _root_.MetaMathlibExt.exists_cells_of_relation_no_grid {V : Type*} [Fintype V]
+    (R : V → V → Prop) [DecidableRel R] {t : ℕ}
     (hR : ∀ A B : Finset V, A.card = t → B.card = t → ¬ ∀ a ∈ A, ∀ b ∈ B, R a b) :
     ∃ E : Finset (ℕ × ℕ), (∀ e ∈ E, e.1 < Fintype.card V ∧ e.2 < Fintype.card V) ∧
       E.card = (Finset.univ.filter fun ab : V × V => R ab.1 ab.2).card ∧
@@ -1464,28 +1471,29 @@ section Brown
 
 variable {F : Type*} [Field F]
 
-/-- The quadratic form `w₀ w₁ + w₂²` on `F³`, whose level sets are the spheres of Brown's
-`K_{3,3}`-free graph. -/
-private def brownQ (w : Fin 3 → F) : F := w 0 * w 1 + w 2 ^ 2
+/-- **A quadratic form in three variables.** For a field $F$ and $w = (w_0, w_1, w_2) \in F^3$,
+$$Q(w) = w_0 w_1 + w_2^2.$$
+Its level sets $\{w \in F^3 : Q(w) = r\}$ play the role of spheres of radius $r$ in $F^3$. -/
+public def _root_.MetaMathlibExt.brownQuadratic (w : Fin 3 → F) : F := w 0 * w 1 + w 2 ^ 2
 
-/-- The polar form of `brownQ`. -/
+/-- The polar form of `brownQuadratic`. -/
 private def brownB (u w : Fin 3 → F) : F := u 0 * w 1 + u 1 * w 0 + 2 * (u 2 * w 2)
 
 /-- The linear map with `brownB u w = brownM u ⬝ᵥ w`. -/
 private def brownM (w : Fin 3 → F) : Fin 3 → F := ![w 1, w 0, 2 * w 2]
 
 private theorem brownQ_sub (u w : Fin 3 → F) :
-    brownQ (u - w) = brownQ u + brownQ w - brownB u w := by
-  simp only [brownQ, brownB, Pi.sub_apply]
+    brownQuadratic (u - w) = brownQuadratic u + brownQuadratic w - brownB u w := by
+  simp only [brownQuadratic, brownB, Pi.sub_apply]
   ring
 
 private theorem brownQ_sub_smul (v A : Fin 3 → F) (l : F) :
-    brownQ (v - l • A) = brownQ v + l ^ 2 * brownQ A - l * brownB v A := by
-  simp only [brownQ, brownB, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    brownQuadratic (v - l • A) = brownQuadratic v + l ^ 2 * brownQuadratic A - l * brownB v A := by
+  simp only [brownQuadratic, brownB, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-private theorem brownQ_neg (w : Fin 3 → F) : brownQ (-w) = brownQ w := by
-  simp only [brownQ, Pi.neg_apply]
+private theorem brownQ_neg (w : Fin 3 → F) : brownQuadratic (-w) = brownQuadratic w := by
+  simp only [brownQuadratic, Pi.neg_apply]
   ring
 
 private theorem brownB_eq_dotProduct (u w : Fin 3 → F) : brownB u w = brownM u ⬝ᵥ w := by
@@ -1495,14 +1503,16 @@ private theorem brownB_eq_dotProduct (u w : Fin 3 → F) : brownB u w = brownM u
 
 private theorem brownB_sub_sub (a a' b b' : Fin 3 → F) :
     brownB (b' - b) (a' - a) =
-      brownQ (b - a') + brownQ (b' - a) - brownQ (b - a) - brownQ (b' - a') := by
-  simp only [brownB, brownQ, Pi.sub_apply]
+      brownQuadratic (b - a') + brownQuadratic (b' - a) - brownQuadratic (b - a) -
+        brownQuadratic (b' - a') := by
+  simp only [brownB, brownQuadratic, Pi.sub_apply]
   ring
 
-/-- On the plane orthogonal to a nonzero isotropic vector, `brownQ` takes only square values. -/
-private theorem isSquare_brownQ {u w : Fin 3 → F} (hw : w ≠ 0) (hQ : brownQ w = 0)
-    (hB : brownB u w = 0) : IsSquare (brownQ u) := by
-  simp only [brownQ, brownB] at hQ hB ⊢
+/-- On the plane orthogonal to a nonzero isotropic vector, `brownQuadratic` takes only square
+values. -/
+private theorem isSquare_brownQ {u w : Fin 3 → F} (hw : w ≠ 0) (hQ : brownQuadratic w = 0)
+    (hB : brownB u w = 0) : IsSquare (brownQuadratic u) := by
+  simp only [brownQuadratic, brownB] at hQ hB ⊢
   by_cases h0 : w 0 = 0
   · by_cases h1 : w 1 = 0
     · exfalso
@@ -1521,16 +1531,16 @@ private theorem isSquare_brownQ {u w : Fin 3 → F} (hw : w ≠ 0) (hQ : brownQ 
     field_simp
     linear_combination (-(u 0) ^ 2) * hQ + (u 0 * w 0) * hB
 
-/-- Three collinear points `v, v - A, v - l A` cannot all lie on the sphere `brownQ = r` with
-`r` a nonsquare: such a sphere contains no line. -/
+/-- Three collinear points `v, v - A, v - l A` cannot all lie on the sphere `brownQuadratic = r`
+with `r` a nonsquare: such a sphere contains no line. -/
 private theorem brown_collinear {r : F} (hr : ¬ IsSquare r) {v A : Fin 3 → F} {l : F}
-    (hA : A ≠ 0) (hl0 : l ≠ 0) (hl1 : l ≠ 1) (h1 : brownQ v = r) (h2 : brownQ (v - A) = r)
-    (h3 : brownQ (v - l • A) = r) : False := by
+    (hA : A ≠ 0) (hl0 : l ≠ 0) (hl1 : l ≠ 1) (h1 : brownQuadratic v = r)
+    (h2 : brownQuadratic (v - A) = r) (h3 : brownQuadratic (v - l • A) = r) : False := by
   rw [brownQ_sub] at h2
   rw [brownQ_sub_smul] at h3
-  have hQA : brownQ A = brownB v A := by linear_combination h2 - h1
-  have hQA0 : brownQ A = 0 := by
-    have : l * (l - 1) * brownQ A = 0 := by linear_combination h3 - h1 - l * hQA
+  have hQA : brownQuadratic A = brownB v A := by linear_combination h2 - h1
+  have hQA0 : brownQuadratic A = 0 := by
+    have : l * (l - 1) * brownQuadratic A = 0 := by linear_combination h3 - h1 - l * hQA
     rcases mul_eq_zero.1 this with h | h
     · rcases mul_eq_zero.1 h with h | h
       · exact absurd h hl0
@@ -1570,12 +1580,14 @@ private theorem exists_smul_of_cross_eq_zero {X Y : Fin 3 → F} (hX : X ≠ 0)
     · linear_combination h2
     · linear_combination -h1
 
-/-- **Brown's construction.** Distinct points `a₁, a₂, a₃` and `b₁, b₂, b₃` of `F³` (with
-`2 ≠ 0` in `F`) cannot satisfy `brownQ (b_j - a_i) = r` for all `i, j` when `r` is a
-nonsquare. -/
-private theorem brown_free (h2 : (2 : F) ≠ 0) {r : F} (hr : ¬ IsSquare r) :
+/-- **No three-by-three grid on a sphere.** Let $F$ be a field with $2 \ne 0$, let $r \in F$ be
+a nonsquare, and let $Q(w) = w_0 w_1 + w_2^2$ for $w \in F^3$. Then there are no sets
+$A, B \subseteq F^3$ with $|A| = |B| = 3$ such that $Q(b - a) = r$ for all $a \in A$ and
+$b \in B$. -/
+public theorem _root_.MetaMathlibExt.brownQuadratic_sub_eq_no_three_by_three (h2 : (2 : F) ≠ 0)
+    {r : F} (hr : ¬ IsSquare r) :
     ∀ A B : Finset (Fin 3 → F), A.card = 3 → B.card = 3 →
-      ¬ ∀ a ∈ A, ∀ b ∈ B, brownQ (b - a) = r := by
+      ¬ ∀ a ∈ A, ∀ b ∈ B, brownQuadratic (b - a) = r := by
   classical
   intro A B hA hB h
   obtain ⟨a1, a2, a3, ha12, ha13, ha23, rfl⟩ := Finset.card_eq_three.1 hA
@@ -1589,8 +1601,9 @@ private theorem brown_free (h2 : (2 : F) ≠ 0) {r : F} (hr : ¬ IsSquare r) :
   have h31 := h a3 (by simp) b1 (by simp)
   have h32 := h a3 (by simp) b2 (by simp)
   have h33 := h a3 (by simp) b3 (by simp)
-  have hor : ∀ {a a' b b' : Fin 3 → F}, brownQ (b - a) = r → brownQ (b - a') = r →
-      brownQ (b' - a) = r → brownQ (b' - a') = r → brownB (b' - b) (a' - a) = 0 := by
+  have hor : ∀ {a a' b b' : Fin 3 → F}, brownQuadratic (b - a) = r → brownQuadratic (b - a') = r →
+      brownQuadratic (b' - a) = r → brownQuadratic (b' - a') = r →
+        brownB (b' - b) (a' - a) = 0 := by
     intro a a' b b' e1 e2 e3 e4
     rw [brownB_sub_sub, e1, e2, e3, e4]
     ring
@@ -1667,12 +1680,15 @@ private theorem brown_free (h2 : (2 : F) ≠ 0) {r : F} (hr : ¬ IsSquare r) :
 
 end Brown
 
-/-- Brown's graph has at least `q³ (q - 1) q` edges: from every `a`, the points
-`a + (x, (r - z²) / x, z)` with `x ≠ 0` lie on the sphere `brownQ (b - a) = r`. -/
-private theorem card_brown {F : Type*} [Field F] [Fintype F] [DecidableEq F] (r : F) :
+/-- **Many pairs on a sphere.** Let $F$ be a finite field with $q$ elements, let $r \in F$, and
+let $Q(w) = w_0 w_1 + w_2^2$ for $w \in F^3$. Then at least $q^3 (q - 1) q$ ordered pairs
+$(a, b) \in F^3 \times F^3$ satisfy $Q(b - a) = r$, namely the pairs with
+$b = a + (x, (r - z^2) / x, z)$ for $x, z \in F$ and $x \ne 0$. -/
+public theorem _root_.MetaMathlibExt.le_card_brownQuadratic_sub_eq {F : Type*} [Field F]
+    [Fintype F] [DecidableEq F] (r : F) :
     Fintype.card F ^ 3 * ((Fintype.card F - 1) * Fintype.card F) ≤
       (Finset.univ.filter fun ab : (Fin 3 → F) × (Fin 3 → F) =>
-        brownQ (ab.2 - ab.1) = r).card := by
+        brownQuadratic (ab.2 - ab.1) = r).card := by
   let φ : (Fin 3 → F) × F × F → (Fin 3 → F) × (Fin 3 → F) :=
     fun axz => (axz.1, axz.1 + ![axz.2.1, (r - axz.2.2 ^ 2) / axz.2.1, axz.2.2])
   have hφ : Function.Injective φ := by
@@ -1697,7 +1713,7 @@ private theorem card_brown {F : Type*} [Field F] [Fintype F] [DecidableEq F] (r 
         have hx : x ≠ 0 := (Finset.mem_filter.1 (Finset.mem_product.1
           (Finset.mem_product.1 hxz).2).1).2
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, φ, add_sub_cancel_left]
-        simp only [brownQ, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        simp only [brownQuadratic, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
           Matrix.tail_cons, Matrix.head_cons]
         field_simp
         ring
@@ -1745,7 +1761,7 @@ private theorem opxD_two_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : min r 
     have h1 : s ^ 2 ≤ (p : ℝ) ^ 2 := by gcongr
     rw [hs2, div_le_iff₀ hκ] at h1
     linarith
-  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells (V := ZMod p × ZMod p)
+  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells_of_relation_no_grid (V := ZMod p × ZMod p)
     (fun a b => a.2 = b.1 * a.1 + b.2) lines_free
   have hcardV : Fintype.card (ZMod p × ZMod p) = p ^ 2 := by simp [ZMod.card, sq]
   rw [hcardV] at hE
@@ -1813,8 +1829,8 @@ private theorem opxD_three_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : 8 * 
   obtain ⟨ρ, hρ⟩ := FiniteField.exists_nonsquare (F := ZMod p)
     (by rw [ZMod.ringChar_zmod_n]; omega)
   classical
-  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells (V := Fin 3 → ZMod p)
-    (fun a b => brownQ (b - a) = ρ) (brown_free h2 hρ)
+  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells_of_relation_no_grid (V := Fin 3 → ZMod p)
+    (fun a b => brownQuadratic (b - a) = ρ) (brownQuadratic_sub_eq_no_three_by_three h2 hρ)
   have hcardV : Fintype.card (Fin 3 → ZMod p) = p ^ 3 := by simp [ZMod.card]
   rw [hcardV] at hE
   set u := n / (p : ℝ) ^ 3 with hu_def
@@ -1833,7 +1849,7 @@ private theorem opxD_three_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : 8 * 
   rw [hMu] at key
   have hEc : (p : ℝ) ^ 3 * (((p : ℝ) - 1) * p) ≤ E.card := by
     rw [hEcard]
-    have h := card_brown (F := ZMod p) ρ
+    have h := le_card_brownQuadratic_sub_eq (F := ZMod p) ρ
     rw [ZMod.card] at h
     calc (p : ℝ) ^ 3 * (((p : ℝ) - 1) * p) = ((p ^ 3 * ((p - 1) * p) : ℕ) : ℝ) := by
           push_cast [Nat.cast_sub hp.one_le]
