@@ -65,7 +65,8 @@ The delete-one-block jackknife covariance of $B \ge 2$ block values is [a scaled
 
 - [Genome-wide f-statistics at linked loci and their standard errors](genome-wide-f-statistics-and-their-standard-errors.md)
 - [Goodness of fit of a qpGraph model and its limits](qp-graph-goodness-of-fit-and-model-ambiguity.md)
-- [Asymptotic rank test for qpWave and qpAdm](rank-test-for-qp-wave-qp-adm.md)
+- [Chi-square limit of the qpWave rank statistic for independent blocks](chi-square-limit-of-the-qpwave-rank-statistic.md)
+- [The qpWave rank test detects a larger rank](consistency-of-the-qpwave-rank-test.md)
 - [The f-branch statistic](f-branch-statistic.md)
 - [Polarized Totals](polarized-totals.md)
 - [Unpolarized Totals](unpolarized-totals.md)

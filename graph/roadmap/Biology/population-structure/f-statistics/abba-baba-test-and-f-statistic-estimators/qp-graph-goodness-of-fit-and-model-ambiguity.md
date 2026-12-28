@@ -36,7 +36,7 @@ the [chi-square law of the Gaussian projection statistic](../../../../Probabilit
 
 ## Proof depends on
 
-- [Asymptotic rank test for qpWave and qpAdm](rank-test-for-qp-wave-qp-adm.md)
+- [Chi-square limit of the qpWave rank statistic for independent blocks](chi-square-limit-of-the-qpwave-rank-statistic.md)
 - [Basis independence of the qpGraph score S1](../../admixture-graph-models/fitting-admixture-graphs-by-least-squares/score-s1-basis-change.md)
 - [Multivariate central limit theorem with a constructed limit](../../../../Probability/central-limit-theorems/multivariate-central-limit-theorem/exists-tendsto-in-distribution-inv-sqrt.md)
 - [Studentization with a consistent covariance estimator](../../../../Probability/convergence-of-measures/slutsky-s-theorem-and-the-delta-method/studentization-for-an-explicitly-supplied-depend.md)
