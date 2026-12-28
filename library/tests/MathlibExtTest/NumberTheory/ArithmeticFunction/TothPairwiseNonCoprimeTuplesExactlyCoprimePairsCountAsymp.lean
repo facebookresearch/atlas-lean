@@ -84,4 +84,13 @@ example : ∃ C : ℝ, ∀ N : ℕ, 2 ≤ N →
       ≤ C * (N : ℝ) ^ 2 * Real.log N ^ 2 := by
   simpa using exactly_coprime_pairs_count_asymp (k := 3) (by norm_num) 1
 
+/-- Two disjoint pairs on four vertices: every vertex lies in at most one pair, so the error
+term needs only one power of the logarithm. -/
+example : ∃ C : ℝ, ∀ N : ℕ, 2 ≤ N →
+    |(∑ n ∈ Fintype.piFinset (fun _ : Fin 4 => Icc 1 N),
+        (coprimalityIndicator ({(0, 1), (2, 3)} : Finset (Fin 4 × Fin 4)) n : ℝ)) -
+      coprimalityDensity ({(0, 1), (2, 3)} : Finset (Fin 4 × Fin 4)) * (N : ℝ) ^ 4|
+      ≤ C * (N : ℝ) ^ 3 * Real.log N ^ 1 :=
+  coprimality_graph_count_asymp_of_degree_le (by norm_num) _ (by decide) (by decide)
+
 end MathlibExtTest.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesExactlyCoprimePairsCountAsymp
