@@ -43,14 +43,19 @@ example :
     apply le_of_not_gt
     intro h
     refine nonzero φ ⟨by linarith [Real.two_le_pi], by linarith [Real.two_le_pi]⟩ ?_ hz
-    simp [w, hφ.le, h]
+    dsimp only [w]
+    rw [ite_eq_left (And.intro hφ.le h)]
+    exact one_ne_zero
   · refine ⟨⟨⟨by linarith [Real.two_le_pi], by norm_num⟩, by norm_num [Ψ, w]⟩, ?_⟩
     rintro φ ⟨⟨_, hφ⟩, hz⟩
     apply le_of_not_gt
     intro h
     refine nonzero φ ⟨by linarith [Real.two_le_pi], by linarith [Real.two_le_pi]⟩ ?_ hz
     have hneg : ¬ (1 / 4 : ℝ) ≤ φ := by linarith
-    simp [w, hneg, h, hφ.le]
+    have hnorth : ¬ (1 / 4 ≤ φ ∧ φ < 1 / 2) := fun hn => hneg hn.1
+    dsimp only [w]
+    rw [ite_eq_right hnorth, ite_eq_left (And.intro h hφ.le)]
+    norm_num
 
 -- Every positive latitude has a closer positive zero in the all-zero profile.
 example (n s width : ℝ) :
