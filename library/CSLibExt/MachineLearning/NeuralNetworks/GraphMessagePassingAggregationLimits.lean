@@ -124,9 +124,6 @@ functions; no finite multilayer perceptron result is claimed.
 
 set_option autoImplicit false
 
-open Multiset (map_eq_of_map_eq_fiberwise map_eq_of_map_eq_cross exists_eq_right_of_map_univ_eq
-  exists_eq_left_of_map_univ_eq)
-
 namespace CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing
 
 universe u
@@ -967,13 +964,33 @@ private theorem SameDistribution_trans {X : Type*} {X₁ X₂ X₃ : Multiset X}
     rw [hcomm1, hcomm2, mul_smul, mul_smul] at hchain
     exact multiset_nsmul_injective hc2 hchain
 
-private theorem SameSupport_symm {X : Type*} {X₁ X₂ : Multiset X}
-    (h : SameSupport X₁ X₂) : SameSupport X₂ X₁ :=
-  fun x => (h x).symm
-
-private theorem SameSupport_trans {X : Type*} {X₁ X₂ X₃ : Multiset X}
-    (h12 : SameSupport X₁ X₂) (h23 : SameSupport X₂ X₃) : SameSupport X₁ X₃ :=
-  fun x => (h12 x).trans (h23 x)
+-- Agreement across the two graphs suffices: the final multiset comparison needs no
+-- separate induction on pairs of vertices within either graph.
+private theorem graphEmbedding_eq_of_aggregate_eq
+    {F : ℕ → Type u} {O : Type*} {α : Type*}
+    {G : SimpleGraph V} [decG : DecidableRel G.Adj]
+    {H : SimpleGraph W} [decH : DecidableRel H.Adj]
+    {layers : (k : ℕ) → Layer (F k) (F (k + 1))} {depth : ℕ}
+    {initialG : V → F 0} {initialH : W → F 0} {readout : Multiset (F depth) → O}
+    {cG : V → α} {cH : W → α}
+    (hmulti : Finset.univ.val.map cG = Finset.univ.val.map cH)
+    (hinit : ∀ v w, cG v = cH w → initialG v = initialH w)
+    (hagg : ∀ k < depth, ∀ (f : V → F k) (g : W → F k),
+      (∀ v w, cG v = cH w → f v = g w) → ∀ v w, cG v = cH w →
+        (layers k).aggregate (neighborFeatures G f v) =
+          (layers k).aggregate (neighborFeatures H g w)) :
+    graphEmbedding G layers initialG depth readout =
+      graphEmbedding H layers initialH depth readout := by
+  have hcross : ∀ k ≤ depth, ∀ v w, cG v = cH w →
+      nodeFeatures G layers initialG k v = nodeFeatures H layers initialH k w := by
+    intro k
+    induction k with
+    | zero => exact fun _ => hinit
+    | succ k ih =>
+      intro hk v w hvw
+      have hprev := ih (Nat.le_of_lt hk)
+      exact congrArg₂ (layers k).combine (hprev v w hvw) (hagg k hk _ _ hprev v w hvw)
+  exact congrArg readout (Multiset.map_eq_of_map_eq_cross hmulti (hcross depth le_rfl))
 
 /-- With distribution-invariant layers below the depth, a common
 distribution-equitable pair forces equal graph embeddings. Hypotheses: invariance
@@ -994,261 +1011,14 @@ theorem graphEmbedding_eq_of_isCommonDistributionEquitable
     graphEmbedding G layers (φ0 ∘ initialG) depth readout =
       graphEmbedding H layers (φ0 ∘ initialH) depth readout := by
   obtain ⟨hmulti, hinit, hnb⟩ := h
-  have hall : ∀ k, k ≤ depth →
-      (∀ v w, cG v = cH w →
-        nodeFeatures G layers (φ0 ∘ initialG) k v =
-        nodeFeatures H layers (φ0 ∘ initialH) k w) ∧
-      (∀ v₁ v₂, cG v₁ = cG v₂ →
-        nodeFeatures G layers (φ0 ∘ initialG) k v₁ =
-        nodeFeatures G layers (φ0 ∘ initialG) k v₂) ∧
-      (∀ w₁ w₂, cH w₁ = cH w₂ →
-        nodeFeatures H layers (φ0 ∘ initialH) k w₁ =
-        nodeFeatures H layers (φ0 ∘ initialH) k w₂) ∧
-      Finset.univ.val.map (nodeFeatures G layers (φ0 ∘ initialG) k) =
-      Finset.univ.val.map (nodeFeatures H layers (φ0 ∘ initialH) k) := by
-    intro k
-    induction k with
-    | zero =>
-      intro _
-      have hA : ∀ v w, cG v = cH w →
-          (φ0 ∘ initialG) v = (φ0 ∘ initialH) w := by
-        intro v w hvw
-        simp only [Function.comp_apply]
-        rw [hinit v w hvw]
-      have hB : ∀ v₁ v₂, cG v₁ = cG v₂ →
-          (φ0 ∘ initialG) v₁ = (φ0 ∘ initialG) v₂ := by
-        intro v₁ v₂ huv
-        obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti v₁
-        have e1 := hinit v₁ w hcw.symm
-        have e2 := hinit v₂ w (huv.symm.trans hcw.symm)
-        simp only [Function.comp_apply]
-        rw [e1, e2]
-      have hC : ∀ w₁ w₂, cH w₁ = cH w₂ →
-          (φ0 ∘ initialH) w₁ = (φ0 ∘ initialH) w₂ := by
-        intro w₁ w₂ huv
-        obtain ⟨v, hcv⟩ := exists_eq_left_of_map_univ_eq hmulti w₁
-        have e1 := hinit v w₁ hcv
-        have e2 := hinit v w₂ (hcv.trans huv)
-        simp only [Function.comp_apply]
-        rw [← e1, ← e2]
-      have hD := map_eq_of_map_eq_cross (s := Finset.univ.val)
-        (t := Finset.univ.val) hmulti hA
-      simp only [nodeFeatures] at hA hB hC hD ⊢
-      exact ⟨hA, hB, hC, hD⟩
-    | succ k ih =>
-      intro hle
-      have hkle : k ≤ depth := by omega
-      have hklt : k < depth := by omega
-      obtain ⟨ihA, ihB, ihC, _⟩ := ih hkle
-      have hinvk := hinv k hklt
-      have hA : ∀ v w, cG v = cH w →
-          nodeFeatures G layers (φ0 ∘ initialG) (k + 1) v =
-          nodeFeatures H layers (φ0 ∘ initialH) (k + 1) w := by
-        intro v w hvw
-        simp only [nodeFeatures, Layer.step, neighborFeatures]
-        have hold := ihA v w hvw
-        rw [hold]
-        apply congrArg _ _
-        apply hinvk
-        have hdist := hnb v w hvw
-        simp only [neighborFeatures] at hdist
-        obtain ⟨hempty_c, hcard_c⟩ := hdist
-        constructor
-        · have eGk : (G.neighborFinset v).val.map
-              (nodeFeatures G layers (φ0 ∘ initialG) k) = 0 ↔
-              (G.neighborFinset v).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          have eHk : (H.neighborFinset w).val.map
-              (nodeFeatures H layers (φ0 ∘ initialH) k) = 0 ↔
-              (H.neighborFinset w).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          have eGc : (G.neighborFinset v).val.map cG = 0 ↔
-              (G.neighborFinset v).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          have eHc : (H.neighborFinset w).val.map cH = 0 ↔
-              (H.neighborFinset w).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          exact eGk.trans (eGc.symm.trans (hempty_c.trans
-            (eHc.trans eHk.symm)))
-        · have hcardGk : ((G.neighborFinset v).val.map
-              (nodeFeatures G layers (φ0 ∘ initialG) k)).card =
-              (G.neighborFinset v).card := by
-            simp
-          have hcardHk : ((H.neighborFinset w).val.map
-              (nodeFeatures H layers (φ0 ∘ initialH) k)).card =
-              (H.neighborFinset w).card := by
-            simp
-          have hcardGc : ((G.neighborFinset v).val.map cG).card =
-              (G.neighborFinset v).card := by
-            simp
-          have hcardHc : ((H.neighborFinset w).val.map cH).card =
-              (H.neighborFinset w).card := by
-            simp
-          rw [hcardHk, hcardGk]
-          have hcc : (H.neighborFinset w).card •
-              ((G.neighborFinset v).val.map cG) =
-              (G.neighborFinset v).card •
-              ((H.neighborFinset w).val.map cH) := by
-            rw [← hcardHc, ← hcardGc]
-            exact hcard_c
-          have hmulti : Multiset.map cG
-              ((H.neighborFinset w).card • (G.neighborFinset v).val) =
-              Multiset.map cH
-              ((G.neighborFinset v).card • (H.neighborFinset w).val) := by
-            rw [Multiset.map_nsmul, Multiset.map_nsmul]
-            exact hcc
-          have hcon := map_eq_of_map_eq_cross (s :=
-              (H.neighborFinset w).card • (G.neighborFinset v).val)
-            (t := (G.neighborFinset v).card • (H.neighborFinset w).val)
-            hmulti ihA
-          rw [Multiset.map_nsmul, Multiset.map_nsmul] at hcon
-          exact hcon
-      have hB : ∀ v₁ v₂, cG v₁ = cG v₂ →
-          nodeFeatures G layers (φ0 ∘ initialG) (k + 1) v₁ =
-          nodeFeatures G layers (φ0 ∘ initialG) (k + 1) v₂ := by
-        intro v₁ v₂ huv
-        simp only [nodeFeatures, Layer.step, neighborFeatures]
-        have hold := ihB v₁ v₂ huv
-        rw [hold]
-        apply congrArg _ _
-        apply hinvk
-        obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti v₁
-        have h1 := hnb v₁ w hcw.symm
-        have h2 := hnb v₂ w (huv.symm.trans hcw.symm)
-        have hdist0 := SameDistribution_trans h1
-          (SameDistribution_symm h2)
-        simp only [neighborFeatures] at hdist0
-        obtain ⟨hempty_c, hcard_c⟩ := hdist0
-        constructor
-        · have e1k : (G.neighborFinset v₁).val.map
-              (nodeFeatures G layers (φ0 ∘ initialG) k) = 0 ↔
-              (G.neighborFinset v₁).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          have e2k : (G.neighborFinset v₂).val.map
-              (nodeFeatures G layers (φ0 ∘ initialG) k) = 0 ↔
-              (G.neighborFinset v₂).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          have e1c : (G.neighborFinset v₁).val.map cG = 0 ↔
-              (G.neighborFinset v₁).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          have e2c : (G.neighborFinset v₂).val.map cG = 0 ↔
-              (G.neighborFinset v₂).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          exact e1k.trans (e1c.symm.trans (hempty_c.trans
-            (e2c.trans e2k.symm)))
-        · have hcard1k : ((G.neighborFinset v₁).val.map
-              (nodeFeatures G layers (φ0 ∘ initialG) k)).card =
-              (G.neighborFinset v₁).card := by
-            simp
-          have hcard2k : ((G.neighborFinset v₂).val.map
-              (nodeFeatures G layers (φ0 ∘ initialG) k)).card =
-              (G.neighborFinset v₂).card := by
-            simp
-          have hcard1c : ((G.neighborFinset v₁).val.map cG).card =
-              (G.neighborFinset v₁).card := by
-            simp
-          have hcard2c : ((G.neighborFinset v₂).val.map cG).card =
-              (G.neighborFinset v₂).card := by
-            simp
-          rw [hcard2k, hcard1k]
-          have hcc : (G.neighborFinset v₂).card •
-              ((G.neighborFinset v₁).val.map cG) =
-              (G.neighborFinset v₁).card •
-              ((G.neighborFinset v₂).val.map cG) := by
-            rw [← hcard2c, ← hcard1c]
-            exact hcard_c
-          have hmulti : Multiset.map cG
-              ((G.neighborFinset v₂).card • (G.neighborFinset v₁).val) =
-              Multiset.map cG
-              ((G.neighborFinset v₁).card • (G.neighborFinset v₂).val) := by
-            rw [Multiset.map_nsmul, Multiset.map_nsmul]
-            exact hcc
-          have hcon := map_eq_of_map_eq_fiberwise cG
-            (nodeFeatures G layers (φ0 ∘ initialG) k) ihB _ _ hmulti
-          rw [Multiset.map_nsmul, Multiset.map_nsmul] at hcon
-          exact hcon
-      have hC : ∀ w₁ w₂, cH w₁ = cH w₂ →
-          nodeFeatures H layers (φ0 ∘ initialH) (k + 1) w₁ =
-          nodeFeatures H layers (φ0 ∘ initialH) (k + 1) w₂ := by
-        intro w₁ w₂ huv
-        simp only [nodeFeatures, Layer.step, neighborFeatures]
-        have hold := ihC w₁ w₂ huv
-        rw [hold]
-        apply congrArg _ _
-        apply hinvk
-        obtain ⟨v, hcv⟩ := exists_eq_left_of_map_univ_eq hmulti w₁
-        have h1 := hnb v w₁ hcv
-        have h2 := hnb v w₂ (hcv.trans huv)
-        have hdist0 := SameDistribution_trans
-          (SameDistribution_symm h1) h2
-        simp only [neighborFeatures] at hdist0
-        obtain ⟨hempty_c, hcard_c⟩ := hdist0
-        constructor
-        · have e1k : (H.neighborFinset w₁).val.map
-              (nodeFeatures H layers (φ0 ∘ initialH) k) = 0 ↔
-              (H.neighborFinset w₁).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          have e2k : (H.neighborFinset w₂).val.map
-              (nodeFeatures H layers (φ0 ∘ initialH) k) = 0 ↔
-              (H.neighborFinset w₂).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          have e1c : (H.neighborFinset w₁).val.map cH = 0 ↔
-              (H.neighborFinset w₁).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          have e2c : (H.neighborFinset w₂).val.map cH = 0 ↔
-              (H.neighborFinset w₂).val = 0 := by
-            rw [← Multiset.card_eq_zero, ← Multiset.card_eq_zero,
-              Multiset.card_map]
-          exact e1k.trans (e1c.symm.trans (hempty_c.trans
-            (e2c.trans e2k.symm)))
-        · have hcard1k : ((H.neighborFinset w₁).val.map
-              (nodeFeatures H layers (φ0 ∘ initialH) k)).card =
-              (H.neighborFinset w₁).card := by
-            simp
-          have hcard2k : ((H.neighborFinset w₂).val.map
-              (nodeFeatures H layers (φ0 ∘ initialH) k)).card =
-              (H.neighborFinset w₂).card := by
-            simp
-          have hcard1c : ((H.neighborFinset w₁).val.map cH).card =
-              (H.neighborFinset w₁).card := by
-            simp
-          have hcard2c : ((H.neighborFinset w₂).val.map cH).card =
-              (H.neighborFinset w₂).card := by
-            simp
-          rw [hcard2k, hcard1k]
-          have hcc : (H.neighborFinset w₂).card •
-              ((H.neighborFinset w₁).val.map cH) =
-              (H.neighborFinset w₁).card •
-              ((H.neighborFinset w₂).val.map cH) := by
-            rw [← hcard2c, ← hcard1c]
-            exact hcard_c
-          have hmulti : Multiset.map cH
-              ((H.neighborFinset w₂).card • (H.neighborFinset w₁).val) =
-              Multiset.map cH
-              ((H.neighborFinset w₁).card • (H.neighborFinset w₂).val) := by
-            rw [Multiset.map_nsmul, Multiset.map_nsmul]
-            exact hcc
-          have hcon := map_eq_of_map_eq_fiberwise cH
-            (nodeFeatures H layers (φ0 ∘ initialH) k) ihC _ _ hmulti
-          rw [Multiset.map_nsmul, Multiset.map_nsmul] at hcon
-          exact hcon
-      have hD := map_eq_of_map_eq_cross (s := Finset.univ.val)
-        (t := Finset.univ.val) hmulti hA
-      exact ⟨hA, hB, hC, hD⟩
-  obtain ⟨_, _, _, hD⟩ := hall depth le_rfl
-  simp only [graphEmbedding]
-  rw [hD]
+  refine graphEmbedding_eq_of_aggregate_eq hmulti ?_ ?_
+  · exact fun v w hvw => congrArg φ0 (hinit v w hvw)
+  intro k hk f g hfg v w hvw
+  apply hinv k hk
+  have hdist := hnb v w hvw
+  simp only [SameDistribution, neighborFeatures, Multiset.map_eq_zero, Multiset.card_map,
+    ← Multiset.map_nsmul] at hdist ⊢
+  exact ⟨hdist.1, Multiset.map_eq_of_map_eq_cross hdist.2 hfg⟩
 
 private def c4dist : SimpleGraph (Fin 4) where
   Adj v w :=
@@ -1599,164 +1369,24 @@ theorem graphEmbedding_eq_of_isCommonSupportEquitable
     graphEmbedding G layers (φ0 ∘ initialG) depth readout =
       graphEmbedding H layers (φ0 ∘ initialH) depth readout := by
   obtain ⟨hmulti, hinit, hnb⟩ := h
-  have hall : ∀ k, k ≤ depth →
-      (∀ v w, cG v = cH w →
-        nodeFeatures G layers (φ0 ∘ initialG) k v =
-        nodeFeatures H layers (φ0 ∘ initialH) k w) ∧
-      (∀ v₁ v₂, cG v₁ = cG v₂ →
-        nodeFeatures G layers (φ0 ∘ initialG) k v₁ =
-        nodeFeatures G layers (φ0 ∘ initialG) k v₂) ∧
-      (∀ w₁ w₂, cH w₁ = cH w₂ →
-        nodeFeatures H layers (φ0 ∘ initialH) k w₁ =
-        nodeFeatures H layers (φ0 ∘ initialH) k w₂) ∧
-      Finset.univ.val.map (nodeFeatures G layers (φ0 ∘ initialG) k) =
-      Finset.univ.val.map (nodeFeatures H layers (φ0 ∘ initialH) k) := by
-    intro k
-    induction k with
-    | zero =>
-      intro _
-      have hA : ∀ v w, cG v = cH w →
-          (φ0 ∘ initialG) v = (φ0 ∘ initialH) w := by
-        intro v w hvw
-        simp only [Function.comp_apply]
-        rw [hinit v w hvw]
-      have hB : ∀ v₁ v₂, cG v₁ = cG v₂ →
-          (φ0 ∘ initialG) v₁ = (φ0 ∘ initialG) v₂ := by
-        intro v₁ v₂ huv
-        obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti v₁
-        have e1 := hinit v₁ w hcw.symm
-        have e2 := hinit v₂ w (huv.symm.trans hcw.symm)
-        simp only [Function.comp_apply]
-        rw [e1, e2]
-      have hC : ∀ w₁ w₂, cH w₁ = cH w₂ →
-          (φ0 ∘ initialH) w₁ = (φ0 ∘ initialH) w₂ := by
-        intro w₁ w₂ huv
-        obtain ⟨v, hcv⟩ := exists_eq_left_of_map_univ_eq hmulti w₁
-        have e1 := hinit v w₁ hcv
-        have e2 := hinit v w₂ (hcv.trans huv)
-        simp only [Function.comp_apply]
-        rw [← e1, ← e2]
-      have hD := map_eq_of_map_eq_cross (s := Finset.univ.val)
-        (t := Finset.univ.val) hmulti hA
-      simp only [nodeFeatures] at hA hB hC hD ⊢
-      exact ⟨hA, hB, hC, hD⟩
-    | succ k ih =>
-      intro hle
-      have hkle : k ≤ depth := by omega
-      have hklt : k < depth := by omega
-      obtain ⟨ihA, ihB, ihC, _⟩ := ih hkle
-      have hinvk := hinv k hklt
-      have hA : ∀ v w, cG v = cH w →
-          nodeFeatures G layers (φ0 ∘ initialG) (k + 1) v =
-          nodeFeatures H layers (φ0 ∘ initialH) (k + 1) w := by
-        intro v w hvw
-        simp only [nodeFeatures, Layer.step, neighborFeatures]
-        have hold := ihA v w hvw
-        rw [hold]
-        apply congrArg _ _
-        apply hinvk
-        have hsupp := hnb v w hvw
-        simp only [neighborFeatures] at hsupp
-        intro y
-        constructor
-        · intro hy
-          obtain ⟨u, hu, rfl⟩ := Multiset.mem_map.mp hy
-          have hamem : cG u ∈ (G.neighborFinset v).val.map cG :=
-            Multiset.mem_map.mpr ⟨u, hu, rfl⟩
-          have hamem2 := (hsupp (cG u)).mp hamem
-          obtain ⟨u', hu', heq⟩ := Multiset.mem_map.mp hamem2
-          have heq' : cG u = cH u' := heq.symm
-          have hNeq := ihA u u' heq'
-          rw [hNeq]
-          exact Multiset.mem_map.mpr ⟨u', hu', rfl⟩
-        · intro hy
-          obtain ⟨u, hu, rfl⟩ := Multiset.mem_map.mp hy
-          have hamem : cH u ∈ (H.neighborFinset w).val.map cH :=
-            Multiset.mem_map.mpr ⟨u, hu, rfl⟩
-          have hamem2 := (hsupp (cH u)).mpr hamem
-          obtain ⟨u', hu', heq⟩ := Multiset.mem_map.mp hamem2
-          have heq' : cG u' = cH u := heq
-          have hNeq := ihA u' u heq'
-          rw [← hNeq]
-          exact Multiset.mem_map.mpr ⟨u', hu', rfl⟩
-      have hB : ∀ v₁ v₂, cG v₁ = cG v₂ →
-          nodeFeatures G layers (φ0 ∘ initialG) (k + 1) v₁ =
-          nodeFeatures G layers (φ0 ∘ initialG) (k + 1) v₂ := by
-        intro v₁ v₂ huv
-        simp only [nodeFeatures, Layer.step, neighborFeatures]
-        have hold := ihB v₁ v₂ huv
-        rw [hold]
-        apply congrArg _ _
-        apply hinvk
-        obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti v₁
-        have h1 := hnb v₁ w hcw.symm
-        have h2 := hnb v₂ w (huv.symm.trans hcw.symm)
-        have hsupp0 := SameSupport_trans h1 (SameSupport_symm h2)
-        simp only [neighborFeatures] at hsupp0
-        intro y
-        constructor
-        · intro hy
-          obtain ⟨u, hu, rfl⟩ := Multiset.mem_map.mp hy
-          have hamem : cG u ∈ (G.neighborFinset v₁).val.map cG :=
-            Multiset.mem_map.mpr ⟨u, hu, rfl⟩
-          have hamem2 := (hsupp0 (cG u)).mp hamem
-          obtain ⟨u', hu', heq⟩ := Multiset.mem_map.mp hamem2
-          have heq' : cG u = cG u' := heq.symm
-          have hNeq := ihB u u' heq'
-          rw [hNeq]
-          exact Multiset.mem_map.mpr ⟨u', hu', rfl⟩
-        · intro hy
-          obtain ⟨u, hu, rfl⟩ := Multiset.mem_map.mp hy
-          have hamem : cG u ∈ (G.neighborFinset v₂).val.map cG :=
-            Multiset.mem_map.mpr ⟨u, hu, rfl⟩
-          have hamem2 := (hsupp0 (cG u)).mpr hamem
-          obtain ⟨u', hu', heq⟩ := Multiset.mem_map.mp hamem2
-          have heq' : cG u' = cG u := heq
-          have hNeq := ihB u' u heq'
-          rw [← hNeq]
-          exact Multiset.mem_map.mpr ⟨u', hu', rfl⟩
-      have hC : ∀ w₁ w₂, cH w₁ = cH w₂ →
-          nodeFeatures H layers (φ0 ∘ initialH) (k + 1) w₁ =
-          nodeFeatures H layers (φ0 ∘ initialH) (k + 1) w₂ := by
-        intro w₁ w₂ huv
-        simp only [nodeFeatures, Layer.step, neighborFeatures]
-        have hold := ihC w₁ w₂ huv
-        rw [hold]
-        apply congrArg _ _
-        apply hinvk
-        obtain ⟨v, hcv⟩ := exists_eq_left_of_map_univ_eq hmulti w₁
-        have h1 := hnb v w₁ hcv
-        have h2 := hnb v w₂ (hcv.trans huv)
-        have hsupp0 := SameSupport_trans (SameSupport_symm h1) h2
-        simp only [neighborFeatures] at hsupp0
-        intro y
-        constructor
-        · intro hy
-          obtain ⟨u, hu, rfl⟩ := Multiset.mem_map.mp hy
-          have hamem : cH u ∈ (H.neighborFinset w₁).val.map cH :=
-            Multiset.mem_map.mpr ⟨u, hu, rfl⟩
-          have hamem2 := (hsupp0 (cH u)).mp hamem
-          obtain ⟨u', hu', heq⟩ := Multiset.mem_map.mp hamem2
-          have heq' : cH u = cH u' := heq.symm
-          have hNeq := ihC u u' heq'
-          rw [hNeq]
-          exact Multiset.mem_map.mpr ⟨u', hu', rfl⟩
-        · intro hy
-          obtain ⟨u, hu, rfl⟩ := Multiset.mem_map.mp hy
-          have hamem : cH u ∈ (H.neighborFinset w₂).val.map cH :=
-            Multiset.mem_map.mpr ⟨u, hu, rfl⟩
-          have hamem2 := (hsupp0 (cH u)).mpr hamem
-          obtain ⟨u', hu', heq⟩ := Multiset.mem_map.mp hamem2
-          have heq' : cH u' = cH u := heq
-          have hNeq := ihC u' u heq'
-          rw [← hNeq]
-          exact Multiset.mem_map.mpr ⟨u', hu', rfl⟩
-      have hD := map_eq_of_map_eq_cross (s := Finset.univ.val)
-        (t := Finset.univ.val) hmulti hA
-      exact ⟨hA, hB, hC, hD⟩
-  obtain ⟨_, _, _, hD⟩ := hall depth le_rfl
-  simp only [graphEmbedding]
-  rw [hD]
+  refine graphEmbedding_eq_of_aggregate_eq hmulti ?_ ?_
+  · exact fun v w hvw => congrArg φ0 (hinit v w hvw)
+  intro k hk f g hfg v w hvw
+  apply hinv k hk
+  have hsupp := hnb v w hvw
+  unfold neighborFeatures at hsupp ⊢
+  intro y
+  constructor
+  · intro hy
+    obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hy
+    obtain ⟨z, hz, heq⟩ := Multiset.mem_map.mp
+      ((hsupp (cG x)).mp (Multiset.mem_map_of_mem cG hx))
+    exact Multiset.mem_map.mpr ⟨z, hz, (hfg x z heq.symm).symm⟩
+  · intro hy
+    obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hy
+    obtain ⟨x, hx, heq⟩ := Multiset.mem_map.mp
+      ((hsupp (cH z)).mpr (Multiset.mem_map_of_mem cH hz))
+    exact Multiset.mem_map.mpr ⟨x, hx, hfg x z heq⟩
 
 private theorem down_meanAgg {X : Type*} (f : X → ULift.{u, 0} ℝ)
     (M : Multiset X) :
