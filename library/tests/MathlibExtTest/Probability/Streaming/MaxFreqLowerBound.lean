@@ -22,6 +22,16 @@ example (R : Type) [Fintype R] [Nonempty R] (A : StreamingAlgorithm (Fin 1) R 0)
   have := bound 1 0 R A (by simpa using h)
   exact hc.not_ge (by simpa using this)
 
+-- Knowing the position does not replace the missing bit.
+example (R : Type) [Fintype R] [Nonempty R] (A : ClockedAlgorithm (Fin 1) R 0) :
+    ¬ ∀ l : List (Fin 1), l ≠ [] → l.length ≤ 2 →
+      A.failProb (fun l y => |y - maxFreq l| < (maxFreq l : ℝ) / 3) l < 1 / 4 := by
+  intro h
+  obtain ⟨c, hc, bound⟩ :=
+    clocked_space_lower_bound_maxFreq (1 / 4) (by norm_num) (by norm_num)
+  have := bound 1 0 R A (by simpa using h)
+  exact hc.not_ge (by simpa using this)
+
 -- At the shared endpoint, neither multiplicity counts as a successful approximation.
 example :
     ∀ l ∈ [([0] : List (Fin 1)), [0, 0]],

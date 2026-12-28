@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.Streaming.Algorithm
+public import MathlibExt.Probability.Streaming.ClockedAlgorithm
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Algebra.Order.BigOperators.Expect
@@ -30,6 +30,8 @@ size. The finite-state estimate below bounds the change in acceptance probabilit
 the symbol in one block at a time. With `p` blocks of length `m`, a constant gap in acceptance
 forces `m = O(s p²)` for an estimator using `s` bits. Taking `p` of order `n^(1/k)` and
 `m = ⌊n/p⌋` yields the asserted exponent.
+
+The bound also holds for algorithms with a clock (`clocked_space_lower_bound_freqMoment`).
 -/
 
 public section
@@ -178,10 +180,11 @@ private lemma stream_length {α : Type} {m p : ℕ} (X : Fin p → Fin m → α)
     (blockStream X).length = p * m := by
   simp [blockStream, List.sum_ofFn]
 
+-- The first of the `p` blocks begins at position `t`.
 private noncomputable def blockLaw {n m s : ℕ} (w : (Fin m → Fin n) → ℝ)
-    (step : Fin (2 ^ s) → Fin n → Fin (2 ^ s)) (p : ℕ) (q : Fin (2 ^ s))
+    (step : ℕ → Fin (2 ^ s) → Fin n → Fin (2 ^ s)) (t p : ℕ) (q : Fin (2 ^ s))
     (test : Fin (2 ^ s) → ℝ) : ℝ :=
-  𝔼 X : Fin p → Fin m → Fin n, (∏ i, w (X i)) * test ((blockStream X).foldl step q)
+  𝔼 X : Fin p → Fin m → Fin n, (∏ i, w (X i)) * test ((blockStream X).foldlIdx step q t)
 
 private lemma expect_cons {β : Type} [Fintype β] {p : ℕ} (f : (Fin (p + 1) → β) → ℝ) :
     (𝔼 X, f X) = 𝔼 x, 𝔼 X, f (Fin.cons x X) := by
@@ -193,17 +196,18 @@ private lemma expect_cons {β : Type} [Fintype β] {p : ℕ} (f : (Fin (p + 1) �
     _ = _ := by simpa only [univ_product_univ, e, Fin.consEquiv_apply] using
         (expect_product univ univ (fun z => f (e z)))
 
-private lemma blockLaw_succ {n m s p : ℕ} (w step q test) :
-    blockLaw (n := n) (m := m) (s := s) w step (p + 1) q test =
-      𝔼 x, w x * blockLaw w step p ((List.ofFn x).foldl step q) test := by
+private lemma blockLaw_succ {n m s p : ℕ} (w step t q test) :
+    blockLaw (n := n) (m := m) (s := s) w step t (p + 1) q test =
+      𝔼 x, w x * blockLaw w step (t + m) p ((List.ofFn x).foldlIdx step q t) test := by
   unfold blockLaw
   rw [expect_cons]
   simp only [Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, blockStream_cons,
-    List.foldl_append, mul_expect, mul_assoc]
+    List.foldlIdx_eq_foldl_zipIdx, List.zipIdx_append, List.length_ofFn, List.foldl_append,
+    mul_expect, mul_assoc]
 
 private lemma blockLaw_range {n m s p : ℕ} [NeZero n] [NeZero m] (a : Fin n)
-    (step q) (test : Fin (2 ^ s) → ℝ) (h : ∀ q, test q ∈ Set.Icc 0 1) :
-    blockLaw (m := m) (density a) step p q test ∈ Set.Icc 0 1 := by
+    (step t q) (test : Fin (2 ^ s) → ℝ) (h : ∀ q, test q ∈ Set.Icc 0 1) :
+    blockLaw (m := m) (density a) step t p q test ∈ Set.Icc 0 1 := by
   let d (X : Fin p → Fin m → Fin n) := ∏ i, density a (X i)
   have hd (X) : 0 ≤ d X := prod_nonneg fun _ _ => density_nonneg _ _
   constructor
@@ -215,26 +219,26 @@ private lemma blockLaw_range {n m s p : ℕ} [NeZero n] [NeZero m] (a : Fin n)
 -- Replace the first planted block by a uniform block. The score for each possible next state
 -- is its acceptance probability on the remaining planted blocks.
 private lemma hidden_blocks {n m s : ℕ} [NeZero n] [NeZero m]
-    (step : Fin (2 ^ s) → Fin n → Fin (2 ^ s)) (test : Fin (2 ^ s) → ℝ)
+    (step : ℕ → Fin (2 ^ s) → Fin n → Fin (2 ^ s)) (test : Fin (2 ^ s) → ℝ)
     (hf : ∀ q, test q ∈ Set.Icc 0 1) {θ : ℝ} (hθ : 0 < θ) (hsmall : θ ≤ 1 / 2)
-    (p : ℕ) (q : Fin (2 ^ s)) :
-    (𝔼 a : Fin n, blockLaw (m := m) (density a) step p q test) ≤
-      blockLaw (m := m) (fun _ => 1) step p q test +
+    (t p : ℕ) (q : Fin (2 ^ s)) :
+    (𝔼 a : Fin n, blockLaw (m := m) (density a) step t p q test) ≤
+      blockLaw (m := m) (fun _ => 1) step t p q test +
         p * (s * log 2 / (m * θ) + 2 * θ) := by
-  induction p generalizing q with
+  induction p generalizing t q with
   | zero => simp [blockLaw, blockStream, univ_nonempty]
   | succ p ih =>
-    let enc (x : Fin m → Fin n) := (List.ofFn x).foldl step q
-    let f (q : Fin (2 ^ s)) (a : Fin n) := blockLaw (m := m) (density a) step p q test
+    let enc (x : Fin m → Fin n) := (List.ofFn x).foldlIdx step q t
+    let f (q : Fin (2 ^ s)) (a : Fin n) := blockLaw (m := m) (density a) step (t + m) p q test
     let err := s * log 2 / (m * θ) + 2 * θ
-    have h := one_block enc f (fun q a => blockLaw_range a step q test hf) hθ hsmall
+    have h := one_block enc f (fun q a => blockLaw_range a step (t + m) q test hf) hθ hsmall
     simp_rw [blockLaw_succ, one_mul]
     rw [expect_comm]
     refine h.trans ?_
-    have hh := expect_le_expect (s := univ) (fun x _ => ih (enc x))
+    have hh := expect_le_expect (s := univ) (fun x _ => ih (t + m) (enc x))
     rw [expect_add_distrib, expect_const univ_nonempty] at hh
     change (𝔼 x, 𝔼 a, f (enc x) a) + err ≤
-      (𝔼 x, blockLaw (fun _ => 1) step p (enc x) test) + ↑(p + 1) * err
+      (𝔼 x, blockLaw (fun _ => 1) step (t + m) p (enc x) test) + ↑(p + 1) * err
     push_cast
     dsimp [f, err, enc] at *
     linarith
@@ -297,16 +301,16 @@ private lemma uniform_moment {m n p : ℕ} [NeZero n] (k : ℕ) (hlen : p * m �
         _ ≤ _ := by rw [← mul_expect]; exact mul_le_mul_of_nonneg_left (per a) hk.le
     _ = _ := by simp [nsmul_eq_mul]
 
-private noncomputable def errorBit {n s : ℕ} {R : Type} (A : StreamingAlgorithm (Fin n) R s)
+private noncomputable def errorBit {n s : ℕ} {R : Type} (A : ClockedAlgorithm (Fin n) R s)
     (k : ℕ) (l : List (Fin n)) (r : R) : ℝ :=
   if |A.output r l - freqMoment k l| ≤ 0.1 * (freqMoment k l : ℝ) then 0 else 1
 
 private lemma error_mean {n s : ℕ} {R : Type} [Fintype R] [Nonempty R]
-    (A : StreamingAlgorithm (Fin n) R s) (k : ℕ) (l : List (Fin n)) :
+    (A : ClockedAlgorithm (Fin n) R s) (k : ℕ) (l : List (Fin n)) :
     (𝔼 r, errorBit A k l r) =
       A.failProb (fun l z => |z - freqMoment k l| ≤ 0.1 * (freqMoment k l : ℝ)) l := by
   classical
-  rw [Fintype.expect_eq_sum_div_card, StreamingAlgorithm.failProb]
+  rw [Fintype.expect_eq_sum_div_card, ClockedAlgorithm.failProb]
   congr 1
   rw [← sum_boole]
   apply sum_congr rfl
@@ -315,7 +319,7 @@ private lemma error_mean {n s : ℕ} {R : Type} [Fintype R] [Nonempty R]
   split <;> simp_all
 
 private lemma space_pos {n s k : ℕ} [NeZero n] (hk : 0 < k) {γ : ℝ} (hγ : γ < 1 / 2)
-    {R : Type} [Fintype R] [Nonempty R] (A : StreamingAlgorithm (Fin n) R s)
+    {R : Type} [Fintype R] [Nonempty R] (A : ClockedAlgorithm (Fin n) R s)
     (hA : ∀ l : List (Fin n), l.length ≤ n → (𝔼 r, errorBit A k l r) ≤ γ) : 0 < s := by
   by_contra! hz
   obtain rfl : s = 0 := Nat.eq_zero_of_le_zero hz
@@ -337,7 +341,7 @@ private lemma space_pos {n s k : ℕ} [NeZero n] (hk : 0 < k) {γ : ℝ} (hγ : 
 -- Accept outputs at least half the planted lower bound. On ordinary streams the acceptance
 -- probability is controlled by the error probability and the expected frequency moment.
 private lemma distinguish {n m p s : ℕ} [NeZero n] [NeZero m] [NeZero p] (k : ℕ)
-    {R : Type} [Fintype R] [Nonempty R] (A : StreamingAlgorithm (Fin n) R s)
+    {R : Type} [Fintype R] [Nonempty R] (A : ClockedAlgorithm (Fin n) R s)
     {γ : ℝ} (hA : ∀ l : List (Fin n), l.length ≤ n → (𝔼 r, errorBit A k l r) ≤ γ)
     (hlen : p * m ≤ n) {θ : ℝ} (hθ : 0 < θ) (hsmall : θ ≤ 1 / 2) :
     1 - 2 * γ ≤ (3 / (p : ℝ) ^ k) * (n * ((k.factorial : ℝ) * exp (exp 1 - 1))) +
@@ -346,7 +350,7 @@ private lemma distinguish {n m p s : ℕ} [NeZero n] [NeZero m] [NeZero p] (k : 
   have hp : 0 < (p : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne p)
   have hT : 0 < T := pow_pos hp _
   let test (r : R) (q : Fin (2 ^ s)) : ℝ := if T / 2 ≤ A.out r q then 1 else 0
-  let sig (l : List (Fin n)) (r : R) := test r (l.foldl (A.step r) (A.init r))
+  let sig (l : List (Fin n)) (r : R) := test r (l.foldlIdx (A.step r) (A.init r))
   have hsig (l r) : sig l r = if T / 2 ≤ A.output r l then 1 else 0 := rfl
   have htest r q : test r q ∈ Set.Icc 0 1 := by dsimp [test]; split <;> constructor <;> norm_num
   let D (a : Fin n) (X : Fin p → Fin m → Fin n) := ∏ i, density a (X i)
@@ -398,7 +402,7 @@ private lemma distinguish {n m p s : ℕ} [NeZero n] [NeZero m] [NeZero p] (k : 
     have h := expect_le_expect (s := univ) (fun X _ => hs X)
     simpa only [← expect_mul, D, expect_prod_iid, density_mean, one_pow, one_mul] using h
   have hu := expect_le_expect (s := univ) (fun (r : R) _ =>
-    hidden_blocks (m := m) (A.step r) (test r) (htest r) hθ hsmall p (A.init r))
+    hidden_blocks (m := m) (A.step r) (test r) (htest r) hθ hsmall 0 p (A.init r))
   have hl := expect_le_expect (s := univ) (fun a _ => lower a)
   rw [expect_const univ_nonempty] at hl
   rw [expect_add_distrib, expect_const univ_nonempty] at hu
@@ -410,19 +414,16 @@ private lemma distinguish {n m p s : ℕ} [NeZero n] [NeZero m] [NeZero p] (k : 
   change 1 - 2 * γ ≤ 3 / T * _ + _
   linarith only [hl, hu, upper]
 
-/-- **Polynomial space for approximating `F_k`, `k ≥ 6`.** For every fixed integer `k > 5` and
-every `0 < γ < 1/2` there is `c > 0` such that every randomized streaming algorithm over `Fin n`
-with `s` bits of memory that, on every stream of at most `n` elements, outputs `Z` with
-`|Z - F_k| > 0.1 F_k` with probability less than `γ` uses `s ≥ c n^{1 - 5/k}` bits (N. Alon,
-Y. Matias and M. Szegedy, J. Comput. System Sci. 58 (1999), Theorem 3.2, via the multiparty
-unique-intersection game of Proposition 3.3). The seed is not charged to the memory. This is
-harmless because Proposition 3.3 is proved against a fixed input distribution: after amplification
-by independent copies and averaging over that distribution, one seed can be fixed, which gives a
-deterministic protocol to which the distributional bound applies, whatever the size of the seed
-space. -/
-theorem space_lower_bound_freqMoment :
+/-- **Polynomial space for approximating `F_k`, `k ≥ 6`, with a clock.** Fix an integer `k > 5`
+and `0 < γ < 1/2`. Then some `c > 0`, which depends on `k` and `γ` alone, has the following
+property: if a `ClockedAlgorithm` over `Fin n` outputs, on each stream of at most `n` elements, a
+number `Z` that satisfies `|Z - F_k| > 0.1 F_k` with probability less than `γ`, then it has
+`s ≥ c n^{1 - 5/k}` bits of memory, whatever the finite nonempty set `R` on which its seed is
+uniform. The theorem `space_lower_bound_freqMoment`, where the source is cited, is the case of a
+transition that ignores the position. -/
+theorem clocked_space_lower_bound_freqMoment :
     ∀ k : ℕ, 5 < k → ∀ γ : ℝ, 0 < γ → γ < 1 / 2 → ∃ c : ℝ, 0 < c ∧
-      ∀ (n s : ℕ) (R : Type) [Fintype R] [Nonempty R] (A : StreamingAlgorithm (Fin n) R s),
+      ∀ (n s : ℕ) (R : Type) [Fintype R] [Nonempty R] (A : ClockedAlgorithm (Fin n) R s),
         (∀ l : List (Fin n), l.length ≤ n →
           A.failProb (fun l z => |z - freqMoment k l| ≤ 0.1 * (freqMoment k l : ℝ)) l < γ) →
         c * (n : ℝ) ^ (1 - 5 / (k : ℝ)) ≤ s := by
@@ -521,5 +522,29 @@ theorem space_lower_bound_freqMoment :
   rw [rpow_sub (by positivity), rpow_one, ← div_eq_inv_mul, div_le_iff₀ (by positivity),
     div_le_iff₀ (by positivity)]
   linarith only [hfinal]
+
+/-- **Polynomial space for approximating `F_k`, `k ≥ 6`.** For every fixed integer `k > 5` and
+every `0 < γ < 1/2` there is `c > 0` such that every randomized streaming algorithm over `Fin n`
+with `s` bits of memory that, on every stream of at most `n` elements, outputs `Z` with
+`|Z - F_k| > 0.1 F_k` with probability less than `γ` uses `s ≥ c n^{1 - 5/k}` bits (N. Alon,
+Y. Matias and M. Szegedy, J. Comput. System Sci. 58 (1999), Theorem 3.2, via the multiparty
+unique-intersection game of Proposition 3.3). The seed is not charged to the memory. This is
+harmless because Proposition 3.3 is proved against a fixed input distribution: after amplification
+by independent copies and averaging over that distribution, one seed can be fixed, which gives a
+deterministic protocol to which the distributional bound applies, whatever the size of the seed
+space. -/
+theorem space_lower_bound_freqMoment :
+    ∀ k : ℕ, 5 < k → ∀ γ : ℝ, 0 < γ → γ < 1 / 2 → ∃ c : ℝ, 0 < c ∧
+      ∀ (n s : ℕ) (R : Type) [Fintype R] [Nonempty R] (A : StreamingAlgorithm (Fin n) R s),
+        (∀ l : List (Fin n), l.length ≤ n →
+          A.failProb (fun l z => |z - freqMoment k l| ≤ 0.1 * (freqMoment k l : ℝ)) l < γ) →
+        c * (n : ℝ) ^ (1 - 5 / (k : ℝ)) ≤ s := by
+  intro k hk γ hγ hhalf
+  obtain ⟨c, hc, h⟩ := clocked_space_lower_bound_freqMoment k hk γ hγ hhalf
+  refine ⟨c, hc, fun n s R _ _ A hA => h n s R (.ofStreaming A) fun l hl => ?_⟩
+  have hout : (ClockedAlgorithm.ofStreaming A).output = A.output :=
+    funext₂ fun r _ => congrArg (A.out r) List.foldlIdx_const
+  rw [ClockedAlgorithm.failProb, hout]
+  exact hA l hl
 
 end MathlibExt.Probability.Streaming
