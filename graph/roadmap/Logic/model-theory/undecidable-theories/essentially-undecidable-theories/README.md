@@ -12,3 +12,6 @@ Robinson arithmetic Q, Robinson's theory R and other essentially undecidable the
 - [Robinson arithmetic Q is essentially undecidable](robinson-arithmetic-q-is-essentially-undecidable.md)
 - [Essential undecidability of Robinson's theory R](robinson-s-theory-r/README.md)
 - [Theories interpreting an essentially undecidable theory are undecidable](theories-interpreting-an-essentially.md)
+- [Interpreting a model of a finitely axiomatized essentially undecidable theory gives hereditary undecidability](interpreting-an-essentially-undecidable-model-gives-hereditary-undecidability.md)
+- [Naming finitely many elements preserves hereditary undecidability of the reduct](adding-constants-preserves-hereditary-undecidability.md)
+- [The natural numbers are interpretable in a polynomial ring over a finite field](natural-numbers-are-interpretable-in-a-polynomial-ring-over-a-finite-field.md)
