@@ -92,9 +92,14 @@ private theorem ranks_iff (s : Fin k → ℝ) (i j : Fin k) :
     (s i < s j ∨ (s i = s j ∧ j < i)) ↔ rankKey s i < rankKey s j := by
   simp [rankKey, Prod.Lex.lt_iff]
 
-/- In a finite set on which `f` is injective, the elements with fewer than `c` elements of
-larger `f`-value are `min c |S|` in number. -/
-private theorem card_filter_rank_lt {α β : Type*} [LinearOrder β] (f : α → β)
+/-- **Counting the elements of a finite set that fewer than $c$ elements rank ahead of.** Let $f$ be
+a map from a set $\alpha$ to a linearly ordered set, let $S$ be a finite subset of $\alpha$ on which
+$f$ is injective, let $c$ be a natural number, and say that $j$ ranks ahead of $i$ when $f(i) <
+f(j)$. Then exactly $\min(c, |S|)$ elements $i \in S$ have fewer than $c$ elements $j \in S$ ranked
+ahead of them.
+
+Source: derived here. -/
+theorem card_filter_rank_lt {α β : Type*} [LinearOrder β] (f : α → β)
     (r : α → α → Prop) [DecidableRel r] (hr : ∀ i j, r j i ↔ f i < f j)
     (S : Finset α) (hf : Set.InjOn f S) (c : ℕ) :
     (S.filter fun i ↦ (S.filter fun j ↦ r j i).card < c).card = min c S.card := by
