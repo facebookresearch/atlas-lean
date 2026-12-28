@@ -8,7 +8,8 @@ Pic(C) is already grouplike, so group completion of this core is equivalent to i
 
 ## Depends on
 
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
+- [The maximal core preserves equivalences and products](maximal-core-preserves-equivalences-and-products.md)
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [All-arity operations of a special Γ diagram](gamma-operation-spans.md)
 - [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md)

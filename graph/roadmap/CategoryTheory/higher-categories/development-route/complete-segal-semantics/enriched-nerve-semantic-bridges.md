@@ -6,7 +6,8 @@ The coherent nerve and rigidification form a Quillen equivalence between the Ber
 
 - [Recursive hom objects and parallel cells](recursive-hom-objects.md)
 - [Homotopy bicategories of complete two-fold Segal objects](homotopy-bicategory.md)
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
+- [Functors from a Kan complex into the core of a quasicategory](functors-from-kan-complexes-to-quasicategory-cores.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
 - [Higher functor objects, evaluation and maximal cores](functor-objects-cores.md)
 - [Simplicial categories and coherent nerve presentations](../../../../Topology/simplicial-homotopy-theory/development-route/simplicial-category-presentations.md)

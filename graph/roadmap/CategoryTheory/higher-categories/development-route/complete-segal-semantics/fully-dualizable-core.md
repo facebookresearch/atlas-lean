@@ -6,7 +6,7 @@ At positive height, write Cᶠᵈ → C for the universal symmetric monoidal fun
 
 ## Depends on
 
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
 - [Recursive full dualizability on actual cells](recursive-full-dualizability.md)
 - [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
 - [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md)
