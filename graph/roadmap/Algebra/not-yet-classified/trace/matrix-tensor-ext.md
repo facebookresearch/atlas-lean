@@ -1,6 +1,6 @@
 # Matrix tensor ext
 
-Let k be a commutative ring, A, M and N be k-modules, ι a
+Let k be a commutative semiring, A, M and N be k-modules, ι a
 finite index type and n ≥ 0. Two k-linear maps from
 Mat_ι(M) ⊗[k] Mat_ι(A)^⊗n to N are equal if they agree on every tensor
 (U₀·m) ⊗ (U₁·a₁) ⊗ ⋯ ⊗ (Uₙ·aₙ), where Uⱼ ∈ Mat_ι(k) and
