@@ -8,11 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.RandomizedLogSpace
-public import WantedExt.Complexity.KeyTheorems.USTCONInLWanted
+public import MathlibExt.Computability.UndirectedConnectivity
+import CSLibExt.Computability.Complexity.USTCON.Machine.WalkCorrect
 
-@[expose] public section
+/-!
+# Undirected connectivity in randomized logarithmic space
+
+Choose a uniformly indexed edge-list position, transposing its endpoints only when both lie
+in range. This gives a symmetric walk on the component of the source. The machine represents
+labels by their positions rather than storing the binary vertex count or the decoded labels.
+
+## References
+
+* [L. Trevisan, *CS278, Lecture 8* (§2, Theorem 1 and the preceding error
+  convention)][trevisan2008cs278lecture8] (not read; unverified).
+* [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (8 January 2007 draft,
+  Theorem 7.22, p. 130)][arora2007complexity] (not read; unverified).
+-/
+
+public section
 
 namespace Cslib.Complexity.Classes
 
@@ -26,6 +41,8 @@ Source: L. Trevisan, Berkeley CS278, Lecture 8 (2008-02-21),
 convention; S. Arora and B. Barak, [*Computational Complexity: A Modern
 Approach*](https://theory.cs.princeton.edu/complexity/book.pdf), web draft of 8 January 2007,
 Theorem 7.22, p. 130. -/
-public theorem_wanted ustcon_mem_rl : MetaMathlibExt.Complexity.KeyTheorems.USTCONInL.ustconDec ∈ RL
+public theorem ustcon_mem_rl : MetaMathlibExt.Complexity.KeyTheorems.USTCONInL.ustconDec ∈ RL :=
+  Cslib.Complexity.USTCON.Machine.mem_rl_of_walk_eval
+    Cslib.Complexity.USTCON.Machine.walkCode_correct
 
 end Cslib.Complexity.Classes
