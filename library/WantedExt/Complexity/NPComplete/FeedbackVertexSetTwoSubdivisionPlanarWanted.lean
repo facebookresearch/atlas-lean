@@ -30,16 +30,13 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivisionPlanarHardness
 public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
 public import WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivisionPlanar
-
-open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet
-  (FeedbackVertexSetInstance Graph FeedbackVertexSetFeasible)
-open MinimumCutLinearArrangementTwoSubdivisionPlanar (IsTwoSubdivision)
 
 /-!
 # FEEDBACK VERTEX SET on 2-subdivision ∩ planar graphs is NP-complete
@@ -75,40 +72,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The reduction from SAT is proved in `FeedbackVertexSetTwoSubdivisionPlanarHardness` and
+re-exported here. Only membership in `Cslib.Complexity.NP` remains wanted.
 -/
-
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance with
-`0 < K ≤ |V|` whose graph is a 2-subdivision and planar. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧ IsTwoSubdivision (Graph i) ∧
-    (Graph i).IsPlanar
-
-open Classical in
-/-- FEEDBACK VERTEX SET on 2-subdivision ∩ planar graphs as a decision problem over
-bitstrings. -/
-noncomputable def feedbackVertexSetTwoSubdivisionPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
 
 /-- **FEEDBACK VERTEX SET on 2-subdivision ∩ planar graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted feedbackVertexSetTwoSubdivisionPlanar_mem_NP :
     feedbackVertexSetTwoSubdivisionPlanarDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FEEDBACK VERTEX SET on 2-subdivision ∩ planar graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: per ISGCI (graphclasses.org, class gc_675, 2-subdivision ∩
-planar), Feedback vertex set is NP-complete, citing its reference note 1648 (a graph has a feedback
-vertex set of size $k$ if and only if its 2-subdivision does, and the reduction preserves
-planarity). -/
-public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetTwoSubdivisionPlanar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec feedbackVertexSetTwoSubdivisionPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivisionPlanar

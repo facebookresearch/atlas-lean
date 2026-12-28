@@ -858,19 +858,23 @@ private def emit (bs : Bits) : FeedbackVertexSetInstance :=
   grid (if decide (n = 0) then 2 else 2 * n) (field false (field false bs))
 
 private theorem agreement (x : Bits) :
-    denseSatDec x = feedbackVertexSetBipartitePlanarDec (bitEncode (emit (padDense x))) := by
+    WellFormed (emit (padDense x)) ∧ (emit (padDense x)).1 = 8 * (emit (padDense x)).2.2 ∧
+      denseSatDec x = feedbackVertexSetBipartitePlanarDec (bitEncode (emit (padDense x))) := by
   classical
   rw [Bool.eq_iff_iff, denseSatDec, decide_eq_true_eq, SAT]
   by_cases e : decodeCNF x = []
   · have h : emit (padDense x) = grid 2 [] := by simp only [padDense, e]; rfl
     rw [h, grid_correct (by decide) (by decide)]
+    refine ⟨formed (by decide) (by decide), rfl, ?_⟩
     exact ⟨fun _ => ⟨fun _ => false, by simp⟩, fun _ => ⟨[], by simp [e, cnfSat]⟩⟩
   · obtain ⟨_, hn⟩ := decodeCNF_nonempty_length (w := x) (by simp [e])
     have hφ := decodeCNF_clause_length_le x
     have h : emit (padDense x) =
         grid (2 * (x.length / 2)) (paddedBits (x.length / 2) (decodeCNF x)) := by
       simp [emit, padDense, e, field_eq, hn.ne']
-    rw [h, grid_correct (by omega) (by rw [padded_length hφ]; simp), dense_iff hn hφ]
+    rw [h]
+    refine ⟨formed (by omega) (by rw [padded_length hφ]; simp), by simp [grid, ← Nat.mul_assoc], ?_⟩
+    rw [grid_correct (by omega) (by rw [padded_length hφ]; simp), dense_iff hn hφ]
 
 private theorem raw_get : PolyRaw (fun p : Bits × ℕ => p.1.getD p.2 false) := by
   have hh := PolyRaw.of_bits (FrameLoop.polyHead polyId)
@@ -937,6 +941,21 @@ private theorem emit_poly : IsPolyTime emit := by
   have w := ((n.pair (.const 0)).comp PolyRaw.natEq).ite (.const 2) ((PolyRaw.const 2).natMul n)
   exact ((w.pair ((h false).comp (h false))).comp raw_grid).isPolyTime
 
+/-- SAT reduces in polynomial time to planar bipartite FEEDBACK VERTEX SET by a map to
+instances that are well formed even on no-instances. The number of vertices is eight times
+the budget, allowing the empty graph with budget zero.
+
+Source: derived here from the grid construction. -/
+public theorem exists_satDec_reduction_wellFormed :
+    ∃ f : List Bool → FeedbackVertexSetInstance, IsPolyTime f ∧ ∀ x,
+      WellFormed (f x) ∧ (f x).1 = 8 * (f x).2.2 ∧
+      Cslib.CookLevin.satDec x = feedbackVertexSetBipartitePlanarDec (bitEncode (f x)) := by
+  obtain ⟨g, hg, hg'⟩ := Cslib.Complexity.CookLevin.Hardness.denseSatDec_npHard _
+    SatVerifier.Machine.satDec_mem_NP
+  refine ⟨fun x => emit (padDense (g x)), (hg.comp isPolyTime_padDense).comp emit_poly, fun x => ?_⟩
+  rw [hg']
+  exact agreement (g x)
+
 /-- **SAT reduces to FEEDBACK VERTEX SET on planar bipartite graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 
@@ -945,11 +964,9 @@ For the underlying NP-hardness result: Garey and Johnson (1979), [GT7]; Takaoka,
 public theorem satDec_polyManyOneRed_feedbackVertexSetBipartitePlanar :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec feedbackVertexSetBipartitePlanarDec := by
-  refine (Cslib.Complexity.CookLevin.Hardness.denseSatDec_npHard _
-    SatVerifier.Machine.satDec_mem_NP).trans ?_
-  exact ⟨fun x => bitEncode (emit (padDense x)),
-    (isPolyTime_padDense.comp emit_poly).comp
-      MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, agreement⟩
+  obtain ⟨f, hf, h⟩ := exists_satDec_reduction_wellFormed
+  exact ⟨fun x => bitEncode (f x),
+    hf.comp MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, fun x => (h x).2.2⟩
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanar
 
