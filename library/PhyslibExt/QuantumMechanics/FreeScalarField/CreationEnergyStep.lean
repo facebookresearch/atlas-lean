@@ -57,9 +57,9 @@ of `H₀` of eigenvalue `E : ℂ`, the creator gives a nonzero eigenvector of ei
 Source: [David Tong, *Quantum Field Theory* (§2.1.1, (2.87)–(2.92); §2.4,
 (2.116)–(2.118))][tongQFTFreeFields] for the oscillator step and field commutator;
 [Michael Dine, *Free Scalar Fields and Homework Set 1* (§1, text after (4),
-Eq. (7))][dineFreeScalar]
-for the box number operators and weights before vacuum subtraction. These sources do not
-prove nonvanishing for arbitrary finite superpositions in this truncated set of modes. -/
+Eq. (7))][dineFreeScalar] for the box number operators and weights before vacuum subtraction.
+Nonvanishing of `creation q v` for arbitrary nonzero finite superpositions `v` in this truncated
+set of modes is **derived here** (not proved in these sources). -/
 theorem freeScalar_creationEnergyStep (L m : ℝ) (hL : 0 < L) (hm : 0 < m)
     (J : Finset (Fin 3 → ℤ)) (hJ : J.Nonempty)
     (hneg : ∀ j : Fin 3 → ℤ, j ∈ J ↔ -j ∈ J) :
