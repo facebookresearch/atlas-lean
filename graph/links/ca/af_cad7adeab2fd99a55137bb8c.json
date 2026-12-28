@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-jordan-wigner/spin-z.md"}], "id": "af_cad7adeab2fd99a55137bb8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingJordanWigner.spinZ"}}]}

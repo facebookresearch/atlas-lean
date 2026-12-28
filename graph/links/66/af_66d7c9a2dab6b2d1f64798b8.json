@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-critical/physical-configuration-critical.md"}], "id": "af_66d7c9a2dab6b2d1f64798b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingCritical.physicalConfiguration_critical"}}]}

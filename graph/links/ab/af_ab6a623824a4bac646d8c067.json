@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-critical/band-vector-re-nonneg-critical.md"}], "id": "af_ab6a623824a4bac646d8c067", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingCritical.bandVector_re_nonneg_critical"}}]}

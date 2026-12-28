@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/not-yet-classified/quantum-ising-correlations/mixed-phase-kernel.md"}], "id": "af_e61f6e00be4e0deea73b1f08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.CondensedMatter.QuantumIsingCorrelations.mixed_phase_kernel"}}]}
