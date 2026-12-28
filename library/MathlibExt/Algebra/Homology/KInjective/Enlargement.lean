@@ -94,11 +94,13 @@ namespace CochainComplex
 
 section General
 
-variable {A : Type u} [Category.{v} A] [Abelian A]
+variable {A : Type u} [Category.{v} A] [Preadditive A] [HasBinaryBiproducts A]
 
 
-/-- A cochain complex which becomes a zero object in the homotopy category is acyclic. -/
-lemma acyclic_of_isZero_quotient_obj (K : CochainComplex A ℤ)
+omit [HasBinaryBiproducts A] in
+/-- A cochain complex which becomes a zero object in the homotopy category is acyclic. It holds
+in any preadditive category with homology. -/
+lemma acyclic_of_isZero_quotient_obj [CategoryWithHomology A] (K : CochainComplex A ℤ)
     (hK : IsZero ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K)) : K.Acyclic := by
   have h : (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map (𝟙 K) =
       (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map 0 := by
@@ -112,7 +114,8 @@ lemma acyclic_of_isZero_quotient_obj (K : CochainComplex A ℤ)
 
 variable {K L : CochainComplex A ℤ} (φ : K ⟶ L)
 
-/-- Two morphisms into a mapping cocone which have the same two components are equal. -/
+/-- Two morphisms into a mapping cocone which have the same two components are equal.
+It holds in any preadditive category with binary biproducts. -/
 lemma mappingCocone_hom_ext {M : CochainComplex A ℤ} (a b : M ⟶ mappingCocone φ)
     (hfst : ∀ n, a.f n ≫ (mappingCocone.fst φ).f n = b.f n ≫ (mappingCocone.fst φ).f n)
     (hsnd : ∀ n, a.f n ≫ (mappingCocone.snd φ).v n (n - 1) (by omega) =
@@ -123,7 +126,8 @@ lemma mappingCocone_hom_ext {M : CochainComplex A ℤ} (a b : M ⟶ mappingCocon
   rw [← Category.comp_id (a.f n), ← hid, ← Category.comp_id (b.f n), ← hid]
   simp only [Preadditive.comp_add, ← Category.assoc, hfst n, hsnd n]
 
-/-- Two morphisms into a term of a mapping cocone which have the same two components are equal. -/
+/-- Two morphisms into a term of a mapping cocone which have the same two components are equal.
+It holds in any preadditive category with binary biproducts. -/
 lemma mappingCocone_X_hom_ext {K L : CochainComplex A ℤ} (φ : K ⟶ L) {T : A} (n : ℤ)
     (a b : T ⟶ (mappingCocone φ).X n)
     (hfst : a ≫ (mappingCocone.fst φ).f n = b ≫ (mappingCocone.fst φ).f n)
@@ -134,7 +138,8 @@ lemma mappingCocone_X_hom_ext {K L : CochainComplex A ℤ} (φ : K ⟶ L) {T : A
   rw [← Category.comp_id a, ← hid, ← Category.comp_id b, ← hid]
   simp only [Preadditive.comp_add, ← Category.assoc, hfst, hsnd]
 
-/-- Two morphisms out of a term of a mapping cocone which agree on both inclusions are equal. -/
+/-- Two morphisms out of a term of a mapping cocone which agree on both inclusions are equal.
+It holds in any preadditive category with binary biproducts. -/
 lemma mappingCocone_X_hom_ext' {K L : CochainComplex A ℤ} (φ : K ⟶ L) {T : A} (n : ℤ)
     (a b : (mappingCocone φ).X n ⟶ T)
     (hinl : (mappingCocone.inl φ).v n n (add_zero n) ≫ a =
@@ -146,8 +151,10 @@ lemma mappingCocone_X_hom_ext' {K L : CochainComplex A ℤ} (φ : K ⟶ L) {T : 
   rw [← Category.id_comp a, ← hid, ← Category.id_comp b, ← hid]
   simp only [Preadditive.add_comp, Category.assoc, hinl, hinr]
 
-/-- The mapping cocone of an identity is acyclic. -/
-lemma acyclic_mappingCocone_id (Q : CochainComplex A ℤ) : (mappingCocone (𝟙 Q)).Acyclic := by
+/-- The mapping cocone of an identity is acyclic. It holds in any preadditive category with
+binary biproducts and homology. -/
+lemma acyclic_mappingCocone_id [CategoryWithHomology A] (Q : CochainComplex A ℤ) :
+    (mappingCocone (𝟙 Q)).Acyclic := by
   have h1 : IsZero ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
       (mappingCone (𝟙 Q))) := by
     rw [IsZero.iff_id_eq_zero, ← CategoryTheory.Functor.map_id,
@@ -169,12 +176,13 @@ end General
 
 section General2
 
-variable {A : Type u} [Category.{v} A] [Abelian A]
+variable {A : Type u} [Category.{v} A] [Preadditive A] [HasBinaryBiproducts A]
   {K₁ L₁ K₂ L₂ : CochainComplex A ℤ}
 
 
 /-- For a commuting square `(a,b)` between cochain maps, the degree-`n` cone map followed
-by the first projection equals the original first projection followed by `a.f (n + 1)`. -/
+by the first projection equals the original first projection followed by `a.f (n + 1)`.
+It holds in any preadditive category with binary biproducts. -/
 lemma mappingConeMap_f_fst (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
     (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
     (mappingCone.map φ₁ φ₂ a b comm).f n ≫
@@ -183,7 +191,8 @@ lemma mappingConeMap_f_fst (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
   simp [mappingCone.map, mappingCone.desc_f, Category.assoc]
 
 /-- For a commuting square `(a,b)` between cochain maps, the degree-`n` cone map followed
-by the second projection equals the original second projection followed by `b.f n`. -/
+by the second projection equals the original second projection followed by `b.f n`.
+It holds in any preadditive category with binary biproducts. -/
 lemma mappingConeMap_f_snd (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
     (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
     (mappingCone.map φ₁ φ₂ a b comm).f n ≫
@@ -194,7 +203,8 @@ lemma mappingConeMap_f_snd (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
 variable {K L : CochainComplex A ℤ}
 
 /-- The degree-`n` first cocone projection is the degree-`n−1` first cone projection,
-precomposed with the canonical degree identification for the shift by `−1`. -/
+precomposed with the canonical degree identification for the shift by `−1`.
+It holds in any preadditive category with binary biproducts. -/
 lemma mappingCocone_fst_f (φ : K ⟶ L) (n : ℤ) :
     (mappingCocone.fst φ).f n =
       ((mappingCone φ).shiftFunctorObjXIso (-1) n (n - 1) (by omega)).hom ≫
@@ -204,7 +214,8 @@ lemma mappingCocone_fst_f (φ : K ⟶ L) (n : ℤ) :
   simp
 
 /-- The degree-`n` second cocone coefficient is the degree-`n−1` second cone projection,
-precomposed with the canonical degree identification for the shift by `−1`. -/
+precomposed with the canonical degree identification for the shift by `−1`.
+It holds in any preadditive category with binary biproducts. -/
 lemma mappingCocone_snd_v (φ : K ⟶ L) (n : ℤ) :
     (mappingCocone.snd φ).v n (n - 1) (by omega) =
       ((mappingCone φ).shiftFunctorObjXIso (-1) n (n - 1) (by omega)).hom ≫
@@ -215,6 +226,7 @@ lemma mappingCocone_snd_v (φ : K ⟶ L) (n : ℤ) :
   simp [CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl,
     Iso.refl_hom, Int.negOnePow_even 2 ⟨1, rfl⟩]
 
+omit [HasBinaryBiproducts A] in
 /-- The shift by `-1` of a morphism, composed with the identifications of the shifted terms. -/
 private lemma shift_map_f_comp_shiftFunctorObjXIso {X Y : CochainComplex A ℤ} (g : X ⟶ Y) (n : ℤ) :
     ((CategoryTheory.shiftFunctor (CochainComplex A ℤ) (-1 : ℤ)).map g).f n ≫
@@ -225,7 +237,8 @@ private lemma shift_map_f_comp_shiftFunctorObjXIso {X Y : CochainComplex A ℤ} 
   exact (HomologicalComplex.XIsoOfEq_hom_naturality g (show n + -1 = n - 1 by omega))
 
 /-- The degree-`n` shifted cone map of a commuting square `(a,b)`, followed by the first
-cocone projection, equals the original first cocone projection followed by `a.f n`. -/
+cocone projection, equals the original first cocone projection followed by `a.f n`.
+It holds in any preadditive category with binary biproducts. -/
 lemma shiftedConeMap_f_fst (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
     (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
     ((CategoryTheory.shiftFunctor (CochainComplex A ℤ) (-1 : ℤ)).map
@@ -240,7 +253,8 @@ lemma shiftedConeMap_f_fst (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
   exact (Category.assoc _ _ _).symm
 
 /-- The degree-`n` shifted cone map of a commuting square `(a,b)`, followed by the second
-cocone projection, equals the original second cocone projection followed by `b.f (n−1)`. -/
+cocone projection, equals the original second cocone projection followed by `b.f (n−1)`.
+It holds in any preadditive category with binary biproducts. -/
 lemma shiftedConeMap_f_snd (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
     (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
     ((CategoryTheory.shiftFunctor (CochainComplex A ℤ) (-1 : ℤ)).map
@@ -590,10 +604,12 @@ section Statement
 
 variable (C : Type u) [Category.{v} C] [Abelian C]
 
+omit [Abelian C] in
 /-- An endofunctor on integer cochain complexes with a natural degreewise monic
 quasi-isomorphism from the identity. In every degree that map factors through an injective
-subobject of the corresponding enlarged term; injectivity of the whole term is not assumed. -/
-structure FunctorialInjectiveEnlargement where
+subobject of the corresponding enlarged term; injectivity of the whole term is not assumed.
+The notion makes sense in any category with zero morphisms and homology. -/
+structure FunctorialInjectiveEnlargement [HasZeroMorphisms C] [CategoryWithHomology C] where
   /-- The functorial enlargement of a complex. -/
   functor : CochainComplex C ℤ ⥤ CochainComplex C ℤ
   /-- The natural map from a complex to its enlargement. -/
