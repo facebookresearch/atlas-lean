@@ -51,16 +51,8 @@ private theorem allowed_iff (b : Bool) (x y z : ℕ) :
 /-- Cut at the next strict record. Once a letter exceeds `a`, all later letters do too. -/
 private theorem split_tail {b : Bool} {a : ℕ} {r : List ℕ} (h : r.Pairwise (Allowed b a)) :
     ∃ s w, r = s ++ w ∧ (∀ x ∈ s, x ≤ a) ∧ ∀ y ∈ w, a < y := by
-  induction r with
-  | nil => exact ⟨[], [], rfl, by simp, by simp⟩
-  | cons x r ih =>
-    obtain ⟨hx, hr⟩ := List.pairwise_cons.mp h
-    by_cases hxa : x ≤ a
-    · obtain ⟨s, w, rfl, hs, hw⟩ := ih hr
-      exact ⟨x :: s, w, rfl, List.forall_mem_cons.mpr ⟨hxa, hs⟩, hw⟩
-    · have hax := lt_of_not_ge hxa
-      exact ⟨[], x :: r, rfl, by simp,
-        List.forall_mem_cons.mpr ⟨hax, fun y hy => (hx y hy).1 hax⟩⟩
+  simpa only [not_le] using invSeq_split_prefix (P := (· ≤ a))
+    (h.imp fun hh hn => not_le_of_gt (hh.1 (lt_of_not_ge hn)))
 
 /-- On a record block, reversing the tail exchanges `101` and `110` with that record
 as first letter. The common restriction on *two* smaller letters is equality, not
@@ -134,25 +126,6 @@ private theorem flip_block {a : ℕ} {s w : List ℕ} (hs : ∀ x ∈ s, x ≤ a
 private def Bounded (m : ℕ) (l : List ℕ) : Prop :=
   ∀ i (hi : i < l.length), l[i] ≤ m + i
 
-private theorem bounded_append {m : ℕ} {p q : List ℕ} :
-    Bounded m (p ++ q) ↔ Bounded m p ∧ Bounded (m + p.length) q := by
-  constructor
-  · intro h
-    constructor
-    · intro i hi
-      have hb := h i (by simp; omega)
-      rwa [List.getElem_append_left hi] at hb
-    · intro i hi
-      have hb := h (p.length + i) (by simpa using hi)
-      rw [List.getElem_append_right (by omega)] at hb
-      simpa [Nat.add_assoc] using hb
-  · rintro ⟨hp, hq⟩ i hi
-    by_cases h : i < p.length
-    · simpa [List.getElem_append_left h] using hp i h
-    · rw [List.getElem_append_right (by omega)]
-      have := hq (i - p.length) (by simp at hi; omega)
-      omega
-
 /-- The block reversal preserves lengths and multiplicities, interchanges avoidance,
 preserves the positional bounds, and is its own inverse. -/
 private theorem flip_spec {b : Bool} {m : ℕ} {l : List ℕ}
@@ -168,7 +141,7 @@ private theorem flip_spec {b : Bool} {m : ℕ} {l : List ℕ}
     have ht' : (p ++ w).Triplewise (Allowed b) := ht
     have hb' : Bounded m (p ++ w) := hb
     obtain ⟨perm, trip, bound, inv⟩ :=
-      flip_spec (List.triplewise_append.mp ht').2.1 (bounded_append.mp hb').2
+      flip_spec (List.triplewise_append.mp ht').2.1 (invSeqBounded_append.mp hb').2
     have hs' : ∀ x ∈ s.reverse, x ≤ a := fun x hx => hs x (List.mem_reverse.mp hx)
     have hw' : ∀ y ∈ flip w, a < y := fun y hy => hw y (perm.mem_iff.mp hy)
     have hq : ∀ x ∈ q, x ≤ a := List.forall_mem_cons.mpr ⟨le_rfl, hs'⟩
@@ -178,7 +151,7 @@ private theorem flip_spec {b : Bool} {m : ℕ} {l : List ℕ}
     change (q ++ flip w).Perm (p ++ w) ∧ (q ++ flip w).Triplewise (Allowed (!b)) ∧
       Bounded m (q ++ flip w) ∧ _
     refine ⟨hqp.append perm, join (block_triples hs' (reverse_pairs hs hpairs)) trip
-      (fun x hx y hy => (hq x hx).trans_lt (hw' y hy)), bounded_append.mpr ⟨?_, ?_⟩, ?_⟩
+      (fun x hx y hy => (hq x hx).trans_lt (hw' y hy)), invSeqBounded_append.mpr ⟨?_, ?_⟩, ?_⟩
     · have ha : a ≤ m := by simpa using hb 0 (by simp)
       intro i hi
       exact (hq _ (List.getElem_mem hi)).trans (by omega)
@@ -206,16 +179,6 @@ private noncomputable def listEquiv (b : Bool) (n : ℕ) :
     · simpa using hb
     · simpa using ht
 
-private def flipWord {b : Bool} {n : ℕ} (w : Words b n) : Words (!b) n :=
-  let h := flip_spec w.2.1 w.2.2.1
-  ⟨flip w.1, h.2.1, h.2.2.1, h.1.length_eq.trans w.2.2.2⟩
-
-private def flipEquiv (n : ℕ) : Words false n ≃ Words true n where
-  toFun := flipWord
-  invFun := flipWord
-  left_inv w := Subtype.ext (flip_spec w.2.1 w.2.2.1).2.2.2
-  right_inv w := Subtype.ext (flip_spec w.2.1 w.2.2.1).2.2.2
-
 end RecordBlock
 
 open RecordBlock in
@@ -237,6 +200,7 @@ public theorem invSeq_wilf_010_120_201_210_101_110 :
       invSeqAvoidCount ({![0, 1, 0], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1], ![2, 1, 0]}
           : Set (Fin 3 → ℕ)) := by
   funext n
-  exact Nat.card_congr ((listEquiv false n).trans ((flipEquiv n).trans (listEquiv true n).symm))
+  let e := invSeqWordEquivOfFlip Allowed (Bounded 0) flip (fun ht hb => flip_spec ht hb) n
+  exact Nat.card_congr ((listEquiv false n).trans (e.trans (listEquiv true n).symm))
 
 end MetaMathlibExt

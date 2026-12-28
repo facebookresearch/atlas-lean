@@ -42,6 +42,8 @@ namespace MetaMathlibExt
 
 namespace signedInvSeq_wilf_b1b0_b0b1_b0b0_b00
 
+open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (Seen toggle toggle_bar_of_eq card_eq_of_toggle)
+
 -- Forward toggle family: `fwdPatterns true` is B₂, `fwdPatterns false` is B₃.
 private abbrev fwdPatterns (b : Bool) : Finset SignedPattern2 :=
   {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, b⟩, ⟨.eq, false, true⟩}
@@ -59,47 +61,7 @@ private theorem fwd_avoids_iff {n : ℕ} (b : Bool) (e : Fin n → ℕ × Bool) 
     (∀ p ∈ fwdPatterns b, ¬ SignedInvSeqContains e p) ↔ ∀ i j, i < j →
       (((e i).2 = true → (e j).2 = true → (e i).1 = (e j).1) ∧
       ((e i).1 = (e j).1 → (e j).2 = ((e i).2 && !b))) := by
-  constructor
-  · intro h i j hij
-    exact (fwd_pair b _ _).mp fun hm => h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-  · rintro h p hm ⟨i, j, hij, ho, hs, ht⟩
-    apply (fwd_pair b _ _).mpr (h i j hij)
-    simpa only [ho, hs, ht] using hm
-
--- An earlier barred entry has the same magnitude as the entry at `i`.
-private def Seen {n : ℕ} (e : Fin n → ℕ × Bool) (i : Fin n) : Prop :=
-  ∃ j, j < i ∧ (e j).2 = true ∧ (e j).1 = (e i).1
-
--- Toggle the bar at every occurrence of a magnitude after its first barred occurrence.
-private noncomputable def toggle {n : ℕ} (e : Fin n → ℕ × Bool) (i : Fin n) : ℕ × Bool := by
-  classical
-  exact ((e i).1, if Seen e i then !(e i).2 else (e i).2)
-
-private theorem seen_toggle {n : ℕ} (e : Fin n → ℕ × Bool) (i : Fin n) :
-    Seen (toggle e) i ↔ Seen e i := by
-  constructor
-  · rintro ⟨j, hji, hj, heq⟩
-    by_cases h : Seen e j
-    · obtain ⟨k, hkj, hk, hval⟩ := h
-      exact ⟨k, hkj.trans hji, hk, hval.trans heq⟩
-    · exact ⟨j, hji, by simpa [toggle, h] using hj, heq⟩
-  · intro h
-    -- The first barred occurrence of this magnitude keeps its bar.
-    obtain ⟨j, ⟨hji, hj, heq⟩, hmin⟩ := wellFounded_lt.has_min
-      {j : Fin n | j < i ∧ (e j).2 = true ∧ (e j).1 = (e i).1} h
-    have hfirst : ¬ Seen e j := by
-      rintro ⟨k, hkj, hk, hval⟩
-      exact hmin k ⟨hkj.trans hji, hk, hval.trans heq⟩ hkj
-    exact ⟨j, hji, by simpa [toggle, hfirst] using hj, heq⟩
-
-private theorem toggle_involutive {n : ℕ} : Function.Involutive (toggle (n := n)) := by
-  classical
-  intro e
-  funext i
-  refine Prod.ext (by rfl) ?_
-  change (if Seen (toggle e) i then !(toggle e i).2 else (toggle e i).2) = _
-  rw [seen_toggle]
-  by_cases h : Seen e i <;> simp [toggle, h]
+  simp only [signedInvSeqAvoids_iff_pairs, fwd_pair]
 
 private theorem toggle_avoids {n : ℕ} (e : Fin n → ℕ × Bool) (b : Bool)
     (h : ∀ p ∈ fwdPatterns b, ¬ SignedInvSeqContains e p) :
@@ -124,52 +86,11 @@ private theorem toggle_avoids {n : ℕ} (e : Fin n → ℕ × Bool) (b : Bool)
     · exact (h m₁ m₂ hlt).1 hm₁ hm₂
     · rfl
     · exact ((h m₂ m₁ hgt).1 hm₂ hm₁).symm
-  · intro heq
-    have heq' : (e i).1 = (e j).1 := heq
-    have orig := (h i j hij).2 heq'
-    have sj_iff : Seen e j ↔ Seen e i ∨ (e i).2 = true := by
-      constructor
-      · rintro ⟨k, hkj, hk, hval⟩
-        rcases lt_trichotomy k i with hki | rfl | hik
-        · exact Or.inl ⟨k, hki, hk, hval.trans heq'.symm⟩
-        · exact Or.inr hk
-        · have hkk := (h i k hik).2 (heq'.trans hval.symm)
-          rw [hk] at hkk
-          exact Or.inr (Bool.and_eq_true_iff.mp hkk.symm).1
-      · rintro (⟨k, hki, hk, hval⟩ | hi)
-        · exact ⟨k, hki.trans hij, hk, hval.trans heq'⟩
-        · exact ⟨i, hij, hi, heq'⟩
-    by_cases si : Seen e i <;> by_cases sj : Seen e j
-    · -- Both seen: the earlier bar forces `(e i).2 = !b`.
-      have ⟨k, hki, hk, hval⟩ := si
-      have hi2 : (e i).2 = !b := by
-        have hr := (h k i hki).2 hval
-        simpa [hk] using hr
-      simp [toggle, si, sj, orig, hi2]
-    · -- `si` alone already gives `sj`.
-      exact absurd (sj_iff.mpr (Or.inl si)) sj
-    · -- `sj` comes from the bar at `i`.
-      have hi2 : (e i).2 = true := by
-        rcases sj_iff.mp sj with h | h
-        · exact absurd h si
-        · exact h
-      simp [toggle, si, sj, orig, hi2]
-    · -- No bar at or before `i`.
-      have hi2 : (e i).2 = false := by
-        cases hxi : (e i).2
-        · rfl
-        · exact absurd (sj_iff.mpr (Or.inr hxi)) sj
-      simp [toggle, si, sj, orig, hi2]
+  · exact toggle_bar_of_eq e b (fun i j hlt => (h i j hlt).2) hij
 
 private theorem count_fwd :
     signedInvAvoidCount (fwdPatterns true) = signedInvAvoidCount (fwdPatterns false) := by
-  funext n
-  apply Nat.card_congr
-  exact {
-    toFun := fun e => ⟨toggle e.val, e.property.1, toggle_avoids _ true e.property.2⟩
-    invFun := fun e => ⟨toggle e.val, e.property.1, toggle_avoids _ false e.property.2⟩
-    left_inv := fun e => Subtype.ext (toggle_involutive e.val)
-    right_inv := fun e => Subtype.ext (toggle_involutive e.val) }
+  exact (card_eq_of_toggle fwdPatterns toggle_avoids).symm
 
 -- Backward toggle family: `bwdPatterns true` is B₁, `bwdPatterns false` is B₃.
 private abbrev bwdPatterns (b : Bool) : Finset SignedPattern2 :=
@@ -188,12 +109,7 @@ private theorem bwd_avoids_iff {n : ℕ} (b : Bool) (e : Fin n → ℕ × Bool) 
     (∀ p ∈ bwdPatterns b, ¬ SignedInvSeqContains e p) ↔ ∀ i j, i < j →
       (((e i).2 = true → (e j).2 = true → (e i).1 = (e j).1) ∧
       ((e i).1 = (e j).1 → (e i).2 = ((e j).2 && !b))) := by
-  constructor
-  · intro h i j hij
-    exact (bwd_pair b _ _).mp fun hm => h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-  · rintro h p hm ⟨i, j, hij, ho, hs, ht⟩
-    apply (bwd_pair b _ _).mpr (h i j hij)
-    simpa only [ho, hs, ht] using hm
+  simp only [signedInvSeqAvoids_iff_pairs, bwd_pair]
 
 -- A later barred entry has the same magnitude as the entry at `i`.
 private def SeenAfter {n : ℕ} (e : Fin n → ℕ × Bool) (i : Fin n) : Prop :=
@@ -326,12 +242,7 @@ private theorem b4_avoids_iff {n : ℕ} (e : Fin n → ℕ × Bool) :
       (((e i).1 = (e j).1 → (e i).2 = (e j).2) ∧
       ((e i).2 = true → (e j).2 = false → (e i).1 ≤ (e j).1) ∧
       ((e i).2 = false → (e j).2 = true → (e j).1 ≤ (e i).1)) := by
-  constructor
-  · intro h i j hij
-    exact (b4_pair _ _).mp fun hm => h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-  · rintro h p hm ⟨i, j, hij, ho, hs, ht⟩
-    apply (b4_pair _ _).mpr (h i j hij)
-    simpa only [ho, hs, ht] using hm
+  simp only [signedInvSeqAvoids_iff_pairs, b4_pair]
 
 -- Bar every entry whose magnitude is at most some barred magnitude.
 private noncomputable def downClose {n : ℕ} (e : Fin n → ℕ × Bool) (i : Fin n) : ℕ × Bool := by
