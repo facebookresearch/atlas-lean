@@ -12,6 +12,7 @@
 - [Output membership for counter machines](mem-counter-eval-of-halted.md)
 - [Counter-machine decidable predicates](counter-decidable.md)
 - [Two-counter machines are universal](two-counter-machines-are-universal.md)
+- [Whether a counter machine has an infinite run from some configuration is undecidable](infinite-runs-from-arbitrary-configurations.md)
 - [Two-register Minsky programs and finite-run reachability](two-register-minsky-programs-and-reachability.md)
 - [Reachability from a fixed configuration of a fixed Minsky program is undecidable](fixed-minsky-configuration-reachability-is-undecidable.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](recurring-computations-of-two-counter-machines.md)
