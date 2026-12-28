@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Condensed.SolidFpUnitFunctor
 public import MathlibExt.Condensed.SolidFpUnitHomFunctor
 public import MathlibExt.Condensed.DiamondEtaleCoefficientOperations
 
@@ -19,8 +20,9 @@ Frobenius is its literal p-th-power map. Geometric extension, the
 coefficient unit, all module actions, full mapping fibres and the Hom
 adjunction are normalized against the prescribed native source maps.
 
-`MathlibExt.Condensed.SolidFpUnitHomFunctor` implements `fpUnitHomFunctor`.
-The local RH adjunction below takes the unit-Hom functor as a parameter.
+Given the models requested below, `fpUnitFunctor` and `fpUnitHomFunctor`
+construct the coefficient-unit and unit-Hom functors. The local RH
+adjunction still takes these functors as parameters.
 
 The local source is the actual Fp function ring on a strictly totally
 disconnected original chart. Full faithfulness and the perfect-object
@@ -84,10 +86,6 @@ variable (M : TorsionModel p P π) (F : FrobeniusModel p P π h M)
   (E : Enhancement p P π h M F) (U : UnitInductionModel p P π M)
   (A : CompactUnit p P π h M F U) (V : AlmostUnit p P π h M F U A)
   (S : FpScalarModel p P π)
-
-/-- The coefficient-unit functor has its actual scalar first component
-and zero homotopy component. -/
-public def_wanted fpUnitFunctor : UnitFunctor p P π h M F E U A V S
 
 variable (B : UnitFunctor p P π h M F E U A V S) (R : UnitHomFunctor p P π h M F B)
 
