@@ -110,15 +110,16 @@ private theorem homogeneous (t : ℝ) (p : ℝ × ℝ) :
 /-- **Bounded velocities along all lines through the origin.**
 For the rational-slope function $F$ defined by taking the larger-magnitude coordinate on
 nonvertical rational slopes and zero elsewhere, the derivative of $t\mapsto F(tu)$ exists at
-every real $t$ and equals $F(u)$. If $u=(x,y)$ obeys $x^2+y^2=1$, this derivative has absolute
-value at most one. Ties between coordinates are resolved by choosing $x$.
+every real $t$ and equals $F(u)$. If $u=(x,y)$ obeys $x^2+y^2\le1$, this derivative has
+absolute value at most one. Ties between coordinates are resolved by choosing $x$.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
 §8.4, Exercise 8.4.6(b), p. 50. The linear restrictions and uniform bound are verified here for the
-explicit example. -/
+explicit example. The exercise's unit vectors, with $x^2+y^2=1$, are a special case of the bound
+on the closed unit disc proved here. -/
 theorem example_radial_deriv (u : ℝ × ℝ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => rationalSlopeDominantCoord (s • u)) (rationalSlopeDominantCoord u) t ∧
-      (u.1 ^ 2 + u.2 ^ 2 = 1 → |rationalSlopeDominantCoord u| ≤ 1) := by
+      (u.1 ^ 2 + u.2 ^ 2 ≤ 1 → |rationalSlopeDominantCoord u| ≤ 1) := by
   constructor
   · simp only [homogeneous]; simpa using (hasDerivAt_id t).mul_const (rationalSlopeDominantCoord u)
   · intro h
@@ -145,11 +146,12 @@ private lemma dense_slopes (S : Set ℝ) (hS : Dense S) :
   change x ≠ 0 ∧ x*m/x ∈ S
   simpa [hx', mul_div_cancel_left₀] using hm
 
-private theorem agree_at (s : Set (ℝ × ℝ)) (hs : Dense s) {p : ℝ × ℝ} {f g : (ℝ × ℝ) → ℝ}
-    (hf : ContinuousAt f p) (hg : ContinuousAt g p) (he : EqOn f g s) : f p = g p := by
-  have := mem_closure_iff_nhdsWithin_neBot.mp (hs p)
-  apply tendsto_nhds_unique (f := f) (l := 𝓝[s] p) hf.continuousWithinAt
-  exact hg.continuousWithinAt.congr' (by
+private theorem agree_at (s : Set (ℝ × ℝ)) {p : ℝ × ℝ} (hs : p ∈ closure s)
+    {f g : (ℝ × ℝ) → ℝ} (hf : ContinuousWithinAt f s p) (hg : ContinuousWithinAt g s p)
+    (he : EqOn f g s) : f p = g p := by
+  have := mem_closure_iff_nhdsWithin_neBot.mp hs
+  apply tendsto_nhds_unique (f := f) (l := 𝓝[s] p) hf
+  exact hg.congr' (by
     filter_upwards [self_mem_nhdsWithin] with y hy using (he hy).symm)
 
 /-- **The origin is the unique continuity point of the radial example.**
@@ -169,10 +171,12 @@ theorem example_continuousAt_iff (p : ℝ × ℝ) :
     have hA : Dense {z | active z} := by
       simpa [active, Irrational] using dense_slopes (range ((↑) : ℚ → ℝ)) Rat.denseRange_cast
     have hB := dense_slopes _ dense_irrational
-    have h₁ := agree_at _ hA hf continuous_norm.continuousAt (fun z hz => by
+    have h₁ := agree_at _ (hA p) hf.continuousWithinAt
+      continuous_norm.continuousAt.continuousWithinAt (fun z hz => by
       change |rationalSlopeDominantCoord z| = ‖z‖
       rw [abs_example, ite_eq_left (show active z from hz)])
-    have h₂ := agree_at _ hB hf (continuousAt_const (y := (0 : ℝ))) (fun z hz => by
+    have h₂ := agree_at _ (hB p) hf.continuousWithinAt
+      (continuousAt_const (y := (0 : ℝ))).continuousWithinAt (fun z hz => by
       change |rationalSlopeDominantCoord z| = 0
       rw [abs_example, ite_eq_right (fun ha => ha.2 hz.2)])
     exact norm_eq_zero.mp (h₁.symm.trans h₂)
@@ -202,6 +206,6 @@ theorem exists_bounded_radial_derivatives_discontinuous_off_zero :
   simp only [he]
   exact ⟨fun t => (example_radial_deriv (x, y) t).1.differentiableAt, fun t => by
     rw [(example_radial_deriv (x, y) t).1.deriv]
-    exact (example_radial_deriv (x, y) t).2 hu⟩
+    exact (example_radial_deriv (x, y) t).2 hu.le⟩
 
 end RadialDerivative
