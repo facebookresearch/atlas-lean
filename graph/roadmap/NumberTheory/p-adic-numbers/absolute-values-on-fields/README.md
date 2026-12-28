@@ -1,7 +1,7 @@
 # Absolute values on fields
 
 - [Absolute values in positive characteristic are nonarchimedean](is-nonarchimedean-of-char-p.md)
-- [Absolute values on finite fields are trivial](eq-one-of-ne-zero-of-finite.md)
+- [Absolute values on finite semirings are trivial](eq-one-of-ne-zero-of-finite.md)
 - [Topology induced by an absolute value](induced-topology.md)
 - [Absolute values inducing the same topology are equivalent](induced-topology-eq-iff-is-equiv.md)
 - [Nonarchimedean criterion for absolute values](is-nonarchimedean-iff-nat-cast-le-one.md)
