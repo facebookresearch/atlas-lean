@@ -28,8 +28,7 @@ namespace Domains.Biology.PopulationGenetics
 hermaphroditic population without selection. In each generation an individual is produced by
 self-fertilization with probability `S ∈ [0, 1]` and otherwise by random outcrossing between
 unrelated, distinct parents. The real sequence `F` represents inbreeding coefficients relative
-to generation zero. Assume `F (t + 1) = S / 2 * (1 + F t)` for every natural `t`. The bound
-`F 0 ∈ [0, 1]` records the probability interpretation; the algebra does not require it.
+to generation zero. Assume `F (t + 1) = S / 2 * (1 + F t)` for every natural `t`.
 
 For `S = 1`, `1 - F t = (1 / 2) ^ t * (1 - F 0)` for every `t` and `F` tends to `1`.
 For `S < 1`, the unique real fixed point is `F* = S / (2 - S)`, and `F` tends to `F*` with
@@ -40,7 +39,7 @@ Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (December 2019, §V
 equations (V-21)–(V-24), pp. 231–232)][felsenstein2019pgbook] (not read; unverified).
 The ATLAS page credits this source for complete selfing and the first-step argument only. -/
 public theorem inbreeding_under_partial_selfing {S : ℝ} (hS : S ∈ Set.Icc 0 1)
-    {F : ℕ → ℝ} (_hF₀ : F 0 ∈ Set.Icc 0 1) (hF : ∀ t, F (t + 1) = S / 2 * (1 + F t)) :
+    {F : ℕ → ℝ} (hF : ∀ t, F (t + 1) = S / 2 * (1 + F t)) :
     (S = 1 → (∀ t, 1 - F t = (1 / 2 : ℝ) ^ t * (1 - F 0)) ∧ Tendsto F atTop (𝓝 1)) ∧
     (S < 1 →
       let Fstar := S / (2 - S)

@@ -1,6 +1,6 @@
 # Coprimality is preserved by polynomial substitution
 
-Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md), let $x$ and $T$ be indeterminates over $K$, let $h\in K[x]$ be nonconstant, and let $a,b\in K[T]$ satisfy $\gcd(a,b)=1$. Here $a(h)$ and $b(h)$ denote [polynomial](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) substitution. Then
+Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md), let $x$ and $T$ be indeterminates over $K$, let $h\in K[x]$, and let $a,b\in K[T]$ satisfy $\gcd(a,b)=1$. Here $a(h)$ and $b(h)$ denote [polynomial](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) substitution. Then
 
 $$
 \gcd(a(h),b(h))=1.

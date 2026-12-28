@@ -117,11 +117,8 @@ example (X : ℕ → C) {E : C} (legs : ∀ n, X n ⟶ E) :
   let P := chosenPresentation X
   let f : P.total ⟶ E := Sigma.desc legs
   let u (N : ℕ) : P.prefix N ⟶ E := P.toTotal N ≫ f
-  have hu (N : ℕ) : P.step N ≫ u (N + 1) = u N :=
-    (Category.assoc (P.step N) (P.toTotal (N + 1)) f).symm.trans
-      (congrArg (fun g => g ≫ f) (P.step_toTotal N))
   change P.compatibleDesc u = f
-  exact (P.compatibleDesc_unique u hu f (fun _ => rfl)).symm
+  exact (P.compatibleDesc_unique u f (fun _ => rfl)).symm
 
 end PrefixPresentation
 

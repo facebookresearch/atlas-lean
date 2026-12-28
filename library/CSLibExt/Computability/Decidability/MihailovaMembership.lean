@@ -31,19 +31,18 @@ namespace Cslib.Decidability
 
 open MathlibExt.GroupTheory.WordProblemSolvableShared (Word WordProblemSolvable)
 
-/-- **Membership in a fixed Mihailova subgroup and the quotient word problem.** Fix `n ≥ 2`
+/-- **Membership in a fixed Mihailova subgroup and the quotient word problem.** Fix `n`
 free generators and `m ≥ 0` signed relator words `R`. Let `π` be the quotient of the free group
 by the normal closure of these relators. The Mihailova subgroup `M` of the direct square consists
 of pairs with equal images under `π`. A multi-stack machine decides membership in `M` on pairs
 of signed words if and only if it is computable whether a single signed word maps to the identity
-under `π`. Neither input includes the presentation. The rank bound records the stated setting;
-the reductions do not need it.
+under `π`. Neither input includes the presentation.
 
 Source: [O. Bogopolski and E. Ventura, *A recursive presentation for Mihailova's subgroup*
 (§1, p. 1, observation after the definition of the subgroup)][bogopolski2010mihailova]
 (not read; unverified). -/
 public theorem tm2Decidable_mihailovaMembership_iff_wordProblemSolvable {n m : ℕ}
-    (_hn : 2 ≤ n) (R : Fin m → Word n) :
+    (R : Fin m → Word n) :
     let π := PresentedGroup.mk (Set.range fun i ↦ FreeGroup.mk (R i))
     let M := (π.comp (MonoidHom.fst _ _)).eqLocus (π.comp (MonoidHom.snd _ _))
     TM2Decidable (fun p : Word n × Word n ↦ (FreeGroup.mk p.1, FreeGroup.mk p.2) ∈ M) ↔

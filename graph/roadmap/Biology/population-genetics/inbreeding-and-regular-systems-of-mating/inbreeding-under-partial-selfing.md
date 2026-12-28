@@ -9,7 +9,7 @@ recursion is
 
 $$F_{t+1} = \frac{S}{2} (1 + F_t) \qquad (t \ge 0).$$
 
-For every real sequence satisfying this recursion with $F_0 \in [0, 1]$:
+For every real sequence satisfying this recursion:
 
 - for complete selfing ($S = 1$), $1 - F_t = 2^{-t} (1 - F_0)$, so $F_t \to 1$;
 - for $0 \le S < 1$, the recursion has the unique fixed point $F^* = S/(2 - S)$, and

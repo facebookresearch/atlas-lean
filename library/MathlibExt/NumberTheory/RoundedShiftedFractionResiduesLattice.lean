@@ -56,8 +56,8 @@ private lemma level_size (s : Finset ℕ) (q : ℕ → ℤ) (k : ℤ) :
   omega
 
 /-- **Floor-sum formulas for the shifted floor residue counts.** Let $n$ and $m$ be natural
-numbers with $m \ge 2$, and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$,
-$0 \le \nu < 1$ and $\nu \le n\alpha$. For an integer $r$ let $\mathcal N_{n,\alpha,\nu,r,m}$ be
+numbers with $m \ge 2$, and let $\alpha$ and $\nu$ be real numbers with $\alpha < 1$,
+$0 \le \nu$ and $\nu \le n\alpha$. For an integer $r$ let $\mathcal N_{n,\alpha,\nu,r,m}$ be
 the number of integers $k$ with $1 \le k \le n$ such that
 $\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$. Then
 
@@ -78,8 +78,8 @@ Numerator* (§4.1, Proposition 25, p. 17)][dentShor2024residues] gives the formu
 The case $n = 0$ is derived here: $0 \le \nu \le n\alpha$ forces $\nu = 0$, so the count and
 both right-hand sides vanish. -/
 public theorem shiftedFloorResidueCount_eq_sum_floor_sub (n m : ℕ)
-    (hm : 2 ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hν₀ : 0 ≤ ν)
-    (hν₁ : ν < 1) (hnαν : ν ≤ n * α) :
+    (hm : 2 ≤ m) (α ν : ℝ) (hα₁ : α < 1) (hν₀ : 0 ≤ ν)
+    (hnαν : ν ≤ n * α) :
     ((shiftedFloorResidueCount n α ν 1 m : ℤ) =
       n - ⌊((n : ℝ) - ν) / (1 - α)⌋ +
         ∑ i ∈ Finset.range (n + 1),

@@ -335,7 +335,7 @@ introgression*, PLoS Genetics 12 (2016) e1006340, Methods: "Model", Eqs (1), (4)
 probability that the `i`-th exon holds the nearest selected site, for the first two items, and
 "Inference procedure", Eqs (6) and (7), for the third; the uniqueness of the minimizer, from the
 positivity of the factors `g`, is derived here. -/
-theorem expected_frequency_and_least_squares {I : ℕ} {p₀ s μ : ℝ} (hp₀ : p₀ ∈ Set.Icc 0 1)
+theorem expected_frequency_and_least_squares {I : ℕ} {p₀ s μ : ℝ}
     (hs : s ∈ Set.Ico 0 1) {l r : Fin I → ℝ} (hr : ∀ i, r i ∈ Set.Icc 0 (1 / 2))
     (q : Fin I → unitInterval) (hq : ∀ i, (q i : ℝ) = μ * l i)
     (linkedA escapedA linkedX escapedX : Fin I → ℕ → ℝ)

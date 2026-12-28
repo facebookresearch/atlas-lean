@@ -19,7 +19,7 @@ open MathlibExt.GroupTheory.WordProblemSolvableShared (Word)
 -- With no relators the membership test decides equality in the free group of rank two.
 example : TM2Decidable (fun p : Word 2 × Word 2 ↦ FreeGroup.mk p.1 = FreeGroup.mk p.2) := by
   let R : Fin 0 → Word 2 := Fin.elim0
-  have h := tm2Decidable_mihailovaMembership_iff_wordProblemSolvable (by decide) R
+  have h := tm2Decidable_mihailovaMembership_iff_wordProblemSolvable R
   have hw : ComputablePred (fun w : Word 2 ↦ FreeGroup.mk w = 1) :=
     MetaMathlibExt.word_problem_solvable_id 2
   have hm := h.mpr (hw.of_eq fun w ↦ by

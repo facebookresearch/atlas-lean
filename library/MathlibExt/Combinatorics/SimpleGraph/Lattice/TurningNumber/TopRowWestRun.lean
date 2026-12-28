@@ -91,11 +91,11 @@ theorem exists_step_ne_west (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i)
   have hn : (n : ℤ) = 0 := by linarith
   exact (NeZero.ne n) (by exact_mod_cast hn)
 
-/-- From a highest vertex where the walk turns west, it makes `J ≥ 1` west steps and then a south
+/-- From a vertex where the walk heads west, it makes `J ≥ 1` west steps and then a south
   step. -/
 theorem exists_west_run_end (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hreflexfree : ∀ i : Fin n, d (i + 1) - d i = 0 ∨ d (i + 1) - d i = 1)
-    (M : Fin n) (hmax : ∀ j : Fin n, (pos d j).2 ≤ (pos d M).2) (hout : d M = 2) :
+    (M : Fin n) (hout : d M = 2) :
     ∃ J : ℕ, 1 ≤ J ∧ (∀ i : ℕ, i < J → d (M + (Nat.cast i : Fin n)) = 2) ∧
       d (M + (Nat.cast J : Fin n)) = 3 := by
   classical

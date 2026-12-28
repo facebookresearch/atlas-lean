@@ -91,7 +91,6 @@ lemma compatibleLeg
   exact (P.compatibleLeg u hu N m.as.val m.as.property).symm
 
 lemma compatibleDesc_unique
-    (hu : ∀ N : ℕ, P.step N ≫ u (N + 1) = u N)
     (f : P.total ⟶ E) (hf : ∀ N : ℕ, P.toTotal N ≫ f = u N) :
     f = P.compatibleDesc u := by
   apply P.isColimitTotal.hom_ext

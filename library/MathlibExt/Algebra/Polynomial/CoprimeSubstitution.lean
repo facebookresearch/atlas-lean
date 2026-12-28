@@ -19,9 +19,8 @@ public section
 namespace Polynomial
 
 /-- Over a field `K`, if `a` and `b` have monic gcd `1`, then `a.comp h` and `b.comp h`
-also have monic gcd `1` for every nonconstant polynomial `h`. Either input may be zero,
-but not both. The common composite setting calls for nonconstant `h`, although the proof
-does not need this hypothesis. Decidable equality on `K` supplies the normalization used
+also have monic gcd `1` for every polynomial `h`. Either input may be zero,
+but not both. Decidable equality on `K` supplies the normalization used
 by `gcd`.
 
 Source: [Robert M. Beals, Joseph L. Wetherell and Michael E. Zieve,
@@ -30,7 +29,7 @@ Source: [Robert M. Beals, Joseph L. Wetherell and Michael E. Zieve,
 substituted numerators and denominators and its use for the reduced fraction in the second
 paragraph)][beals2009polynomials]. -/
 lemma gcd_comp_eq_one {K : Type*} [Field K] [DecidableEq K] {a b h : K[X]}
-    (_hh : 0 < h.natDegree) (hab : gcd a b = 1) : gcd (a.comp h) (b.comp h) = 1 := by
+    (hab : gcd a b = 1) : gcd (a.comp h) (b.comp h) = 1 := by
   obtain ⟨s, t, hst⟩ := exists_gcd_eq_mul_add_mul a b
   have hc : IsCoprime a b := ⟨s, t, by rw [mul_comm s, mul_comm t, ← hst, hab]⟩
   rw [← normalize_gcd, normalize_eq_one, gcd_isUnit_iff]
