@@ -15,9 +15,9 @@ group with the minimum condition countable?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.Basic.Countable.Defs
+import MathlibExt.GroupTheory.MinimumConditionCountable.CosetRelations
 
 @[expose] public section
 
@@ -48,6 +48,16 @@ N. Obraztsov, An imbedding theorem for groups and its corollaries, Math. USSR-Sb
 constructed; Kourovka Archive of Solved Problems, Problem 9.79: No,
 https://doi.org/10.1070/SM1990v066n02ABEH001184.
 -/
-public theorem_wanted minConditionCountable_refuted : ¬ minConditionCountable
+public theorem minConditionCountable_refuted : ¬ minConditionCountable := by
+  intro h
+  have step : MathlibExt.GroupTheory.MinimumConditionCountable.RelMonster := by
+    intro H _ hc hw ho
+    exact MathlibExt.GroupTheory.MinimumConditionCountable.Rotations.relative_of_moves hc ho
+      (MathlibExt.GroupTheory.MinimumConditionCountable.Rotations.Base.initial ho)
+      (MathlibExt.GroupTheory.MinimumConditionCountable.Rotations.powers_of_minimum hw ho)
+      (MathlibExt.GroupTheory.MinimumConditionCountable.Rotations.pairs_of_minimum hw ho)
+  obtain ⟨G, _, hu, hw⟩ :=
+    MathlibExt.GroupTheory.MinimumConditionCountable.exists_uncountable_of_relMonster step
+  exact not_countable (h G hw)
 
 end MathlibExt.GroupTheory.MinimumConditionCountableKourovka9Problem79Wanted
