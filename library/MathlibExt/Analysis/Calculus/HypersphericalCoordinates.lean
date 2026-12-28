@@ -27,9 +27,15 @@ import Mathlib.Tactic.Ring
 # Local volume factor of hyperspherical coordinates
 
 This module defines the $n$-dimensional hyperspherical coordinate map ($n = m + 2 \ge 2$)
-and computes the absolute determinant of its coordinate Jacobian matrix:
+and computes the absolute determinant of its coordinate Jacobian matrix on the open
+parameter chart. For $p = (r, \theta_1, \ldots, \theta_{n-1})$ satisfying $r > 0$,
+$0 < \theta_j < \pi$ for $1 \le j \le n - 2$, and $0 < \theta_{n-1} < 2\pi$, it proves
+the chart formula (with an empty product equal to one)
 $$|\det D\Phi(r, \theta_1, \ldots, \theta_{n-1})|
   = r^{n-1} \prod_{j=1}^{n-2} (\sin \theta_j)^{n-1-j}.$$
+Unlike the signed determinant identity below, this absolute-value formula requires the
+chart domain restrictions (for instance, when $n = 2$ and $r = -1$, $|\det D\Phi| = 1$
+whereas the right-hand side is $-1$).
 
 The proof proceeds by induction on $m$. For $m = 0$ this is the standard $2 \times 2$ polar
 coordinate Jacobian determinant $r(\cos^2 \theta_1 + \sin^2 \theta_1) = r$. In the inductive step
@@ -38,8 +44,9 @@ coordinates to the first two variables $(r, \theta_1)$ and fixes the remaining c
 $G_m$ fixes the first coordinate and applies $\Phi_m$ to the remaining $m + 2$ coordinates. The
 chain rule for Jacobian matrices and block-matrix determinant formulas yield the signed identity
 $$\det D\Phi_m(p) = r^{m+1} \prod_{j=1}^{m} (\sin \theta_j)^{m+1-j}$$
-for all $p \in \mathbb{R}^{m+2}$; nonnegativity on the parameter domain yields the absolute value
-formula.
+for all real inputs $p \in \mathbb{R}^{m+2}$; on the chart domain above, $r > 0$ and
+$\sin \theta_j > 0$ ($1 \le j \le m$) make the right-hand side nonnegative, giving the
+absolute-value chart formula.
 
 The hypothesis `_h_last` on the final angle $\theta_{n-1} \in (0, 2\pi)$ in
 `abs_det_jacobianMatrix_hypersphericalMap` is retained to match the open parameter domain of the
