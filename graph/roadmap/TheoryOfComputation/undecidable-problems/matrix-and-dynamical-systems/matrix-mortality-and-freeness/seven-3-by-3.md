@@ -37,7 +37,7 @@ Halava, Harju and Hirvensalo also give bounds for [a zero in the upper left corn
 ## See also
 
 - [Mortality is undecidable for two 21 × 21 integer matrices](two-21-by-21.md)
-- [Neary's improved bounds of six 3 × 3 or two 18 × 18 integer matrices](mortality-is-undecidable-for-six-3-3-or-two-18-1.md)
+- [Mortality is undecidable for six 3 × 3 integer matrices](six-3-by-3.md)
 
 ## Sources
 

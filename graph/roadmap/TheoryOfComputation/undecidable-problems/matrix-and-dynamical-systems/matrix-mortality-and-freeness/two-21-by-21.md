@@ -19,7 +19,7 @@ The required case of the dimension trade-off recalled by Halava, Harju and Hirve
 
 ## See also
 
-- [Mortality is undecidable for six 3 × 3 or two 18 × 18 integer matrices](mortality-is-undecidable-for-six-3-3-or-two-18-1.md)
+- [Mortality is undecidable for two 18 × 18 integer matrices](two-18-by-18.md)
 
 ## Sources
 
