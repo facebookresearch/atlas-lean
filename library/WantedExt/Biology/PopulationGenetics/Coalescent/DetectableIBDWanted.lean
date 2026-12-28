@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBDRight
+public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBDTendstoStandardizedSpanningBlocks
 
 /-!
 # Conditional normal limits for spanning IBD segments
@@ -43,18 +44,6 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent
 open Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD
 
 namespace WantedExt.Biology.PopulationGenetics.Coalescent.DetectableIBD
-
-/-- Spanning-segment version of Theorem 4.3. Fixed, disjoint, equally sized samples are blocks
-of one pooled tree. `N` is the population gene-copy count (`2D` for `D` diploid individuals); `w`
-is in Morgans and one coalescent unit equals `N` generations. Only the limit is a product of
-independent standard normals. -/
-theorem_wanted tendsto_standardized_spanning_blocks (ℓ : ℕ) (n : ℕ → ℕ) (N w : ℕ → ℝ)
-    (hscale : Regime n N w)
-    (hsign : ∀ᶠ k in atTop, ∀ i : Fin ℓ, ConditionalSign (law (ℓ * n k))
-      (fun s : LineagePair (n k) => hit .spanning (N k) (w k) (blockPair i s))) :
-    TendstoInDistribution (fun k ω (i : Fin ℓ) => normalizedCenteredSum (law (ℓ * n k))
-      (fun s : LineagePair (n k) => hit .spanning (N k) (w k) (blockPair i s)) ω) atTop id
-      (fun k => law (ℓ * n k)) (Measure.pi fun _ : Fin ℓ => gaussianReal 0 1)
 
 /-- Marginal orders from §3: Eq. (5), the bounds immediately after Eq. (6), and the paragraph
 before Theorem 3.3. Fig. 2 attributes the right-sided bounds to Eq. (5) and Lemmas A.3–A.4,
