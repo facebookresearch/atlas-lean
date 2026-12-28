@@ -28,8 +28,8 @@ pertain to this file are reproduced in `WantedExt/Sources/AxQM.md`. Changes made
 … := sorry` became a Batteries `theorem_wanted`, renamed to the unqualified name shown and
 placed in namespace `MathlibExt.QuantumInformation.NielsenChuang.Chapter2Wanted` (the source
 namespace is opened instead of entered); each statement keeps its source context in its own
-section; `import`s are replaced by `public import Mathlib`. Mathematical statements are
-unchanged.
+section, except that the source's `variable [FiniteDimensional 𝕜 E]` is a binder of the statement;
+`import`s are replaced by `public import Mathlib`. Mathematical statements are unchanged.
 -/
 module
 
@@ -45,7 +45,7 @@ open LinearMap.IsSymmetric
 open Module.End
 open Module.End Submodule
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-  [FiniteDimensional 𝕜 E] {A B : E →ₗ[𝕜] E}
+  {A B : E →ₗ[𝕜] E}
 /-- **Simultaneous diagonalization theorem** (Nielsen & Chuang, *Quantum Computation and Quantum
 Information*, Theorem 2.2). Two symmetric operators `A` and `B` on a finite-dimensional inner
 product space commute if and only if there is an orthonormal basis of common eigenvectors — an
@@ -59,7 +59,7 @@ formalized by Axiomatic AI as
 `independent`, 2ccf167; difficulty band small).
 -/
 public theorem_wanted commute_iff_exists_orthonormalBasis_forall_apply_eq_smul
-    (hA : A.IsSymmetric) (hB : B.IsSymmetric) :
+    [FiniteDimensional 𝕜 E] (hA : A.IsSymmetric) (hB : B.IsSymmetric) :
     Commute A B ↔ ∃ b : OrthonormalBasis (Fin (Module.finrank 𝕜 E)) 𝕜 E,
       (∀ i, ∃ μ : 𝕜, A (b i) = μ • b i) ∧ ∀ i, ∃ ν : 𝕜, B (b i) = ν • b i
 end

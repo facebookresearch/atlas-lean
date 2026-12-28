@@ -33,11 +33,6 @@ open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry
 open ModelIntersectionDegrees RelativeDeterminantPairings
 
-variable [FourierMukai.HasDerivedPullbacks.{0}] [FourierMukai.HasDerivedPushforwards.{0}]
-  [AffineDerivedCoefficientModules.HasDerivedScalarExtensions.{0}]
-  [∀ R : CommRingCat.{0}, PreservesFiniteLimits (tilde.functor R)]
-  [∀ R : CommRingCat.{0}, BoundedProjectiveDeterminants.ProjectiveSources R]
-
 public def_wanted valuationResidue (K : Type) [NormedField K]
     (h : ∀ a b : K, ‖a+b‖ ≤ max ‖a‖ ‖b‖) :
     NonarchimedeanChernModels.ValuationResidue K h
@@ -53,7 +48,12 @@ and a uniformizer $\varpi$ ($0 < \lVert \varpi \rVert < 1$, and $\lVert a \rVert
 of $\lVert \varpi \rVert$ for every nonzero $a \in K$), witnessing that the norm of $K$ is discrete
 (`DiscreteValuation`): a divisorial point (`DivisorialPoint`) attached to every irreducible
 component $C$ of the special fibre of $M$. -/
-public def_wanted divisorialPoints (K : Type) [NormedField K] [CompleteSpace K]
+public def_wanted divisorialPoints
+    [FourierMukai.HasDerivedPullbacks.{0}] [FourierMukai.HasDerivedPushforwards.{0}]
+    [AffineDerivedCoefficientModules.HasDerivedScalarExtensions.{0}]
+    [∀ R : CommRingCat.{0}, PreservesFiniteLimits (tilde.functor R)]
+    [∀ R : CommRingCat.{0}, BoundedProjectiveDeterminants.ProjectiveSources R]
+    (K : Type) [NormedField K] [CompleteSpace K]
     (X : Over (Spec (.of K))) [IsIntegral X.left]
     (h : ∀ a b : K, ‖a+b‖ ≤ max ‖a‖ ‖b‖) (d : ℕ) (L : Fin d → X.left.Modules)
     (M : NonarchimedeanChernModels.ModelTuple K X h d L)
@@ -64,7 +64,12 @@ public def_wanted divisorialPoints (K : Type) [NormedField K] [CompleteSpace K]
     (v : NonarchimedeanChernModels.DiscreteValuation K) :
     ∀ C, NonarchimedeanChernModels.DivisorialPoint M V S v C
 
-public def_wanted modelIntersection (K : Type) [NormedField K] [CompleteSpace K]
+public def_wanted modelIntersection
+    [FourierMukai.HasDerivedPullbacks.{0}] [FourierMukai.HasDerivedPushforwards.{0}]
+    [AffineDerivedCoefficientModules.HasDerivedScalarExtensions.{0}]
+    [∀ R : CommRingCat.{0}, PreservesFiniteLimits (tilde.functor R)]
+    [∀ R : CommRingCat.{0}, BoundedProjectiveDeterminants.ProjectiveSources R]
+    (K : Type) [NormedField K] [CompleteSpace K]
     (X : Over (Spec (.of K))) (h : ∀ a b : K, ‖a+b‖ ≤ max ‖a‖ ‖b‖)
     (d : ℕ) (L : Fin d → X.left.Modules)
     (M : NonarchimedeanChernModels.ModelTuple K X h (d+1)

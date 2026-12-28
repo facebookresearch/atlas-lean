@@ -59,31 +59,32 @@ end CurveTrait
 section LocalIntersection
 
 variable {k : Type} [Field k] (X : Over (Spec (.of k)))
-  [finiteX : LocallyOfFiniteType X.hom] [compactX : QuasiCompact X.hom]
   (BX : CotangentBundle X) (C : ClosedCone X BX)
 
-include finiteX compactX in
-def_wanted nativeCotangentNoetherian (smooth : Smooth X.hom) : IsNoetherian BX.total
+def_wanted nativeCotangentNoetherian [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    (smooth : Smooth X.hom) : IsNoetherian BX.total
 
-include finiteX compactX in
-def_wanted nativeZeroSectionClosed (smooth : Smooth X.hom) : IsClosedImmersion BX.zero
+def_wanted nativeZeroSectionClosed [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    (smooth : Smooth X.hom) : IsClosedImmersion BX.zero
 
 def_wanted nativeCurveFrame (P : CurveTest (X := X)) (u : P.U.left) : CurveFrame P u
 
-include finiteX compactX in
-def_wanted nativeLocalIntersection (smooth : Smooth X.hom) (n : ℕ)
+def_wanted nativeLocalIntersection [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    (smooth : Smooth X.hom) (n : ℕ)
     (dimension : PureDimension X.left n) (coneDimension : PureConeDimension C n)
     (P : CurveTest (X := X)) (BU : CotangentBundle P.U) (u : P.U.left)
     (isolated : AtMostIsolated C P u) (ω : CurveFrame P u) : LocalIntersection C P BU u ω n
 
-include finiteX compactX in
-theorem_wanted local_pairing_frame_independent (smooth : Smooth X.hom) (n : ℕ)
+theorem_wanted local_pairing_frame_independent [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    (smooth : Smooth X.hom) (n : ℕ)
     (dimension : PureDimension X.left n) (coneDimension : PureConeDimension C n)
     (P : CurveTest (X := X)) (BU : CotangentBundle P.U) (u : P.U.left)
     (isolated : AtMostIsolated C P u) (ω ω' : CurveFrame P u)
     (I : LocalIntersection C P BU u ω n) (I' : LocalIntersection C P BU u ω' n)
     (A : AlgebraicCycle BX.total ℚ) (cycle : IsCycleOnCone C A) :
     localPairing C P BU u ω I A = localPairing C P BU u ω' I' A
+
+variable [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
 
 private def check_nativeCotangentNoetherian (smooth : Smooth X.hom) :
     DefWanted (IsNoetherian BX.total) := nativeCotangentNoetherian X BX smooth

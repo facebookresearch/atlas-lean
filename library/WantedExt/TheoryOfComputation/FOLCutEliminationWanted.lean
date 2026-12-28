@@ -21,7 +21,7 @@ namespace Cslib.Logic.FOLCutEliminationWanted
 
 open FirstOrder FirstOrder.Language Cslib.Logic.FOL
 
-variable {L : FirstOrder.Language} {α : Type*} [DecidableEq α] [Infinite α]
+variable {L : FirstOrder.Language} {α : Type*} [DecidableEq α]
 
 /-- A Gentzen sequent calculus for classical first-order logic over the repository's
 natural deduction syntax (`BoundedFormula`), with an explicit cut rule. The rules mirror
@@ -91,15 +91,15 @@ inductive CutFreeSequent : List (L.Formula α) → L.Formula α → Prop
       CutFreeSequent Γ (s.equal t) → CutFreeSequent Γ (instantiate s φ) →
         CutFreeSequent Γ (instantiate t φ)
 
-/-- Gentzen's Hauptsatz (cut elimination) for the classical sequent calculus above:
-every sequent derivable with cut is derivable without cut. The usual proof is by
-double induction on the rank (complexity of the cut formula) and the height of the
-derivation, eliminating a topmost cut.
+/-- Gentzen's Hauptsatz (cut elimination) for the classical sequent calculus above, over
+an infinite type `α` of free variables: every sequent derivable with cut is derivable
+without cut. The usual proof is by double induction on the rank (complexity of the cut
+formula) and the height of the derivation, eliminating a topmost cut.
 Source: G. Gentzen, "Untersuchungen über das logische Schließen I", Mathematische
 Zeitschrift 39 (1935), 176-210; see also H. Enderton, A Mathematical Introduction to
 Logic, 2nd ed., Academic Press, 2001, §2.5, and S. Buss, "An Introduction to Proof
 Theory", in Handbook of Proof Theory, Elsevier, 1998, §2. -/
-public theorem_wanted fol_cut_elimination {Γ : List (L.Formula α)} {φ : L.Formula α}
-    (h : Sequent Γ φ) : CutFreeSequent Γ φ
+public theorem_wanted fol_cut_elimination [Infinite α] {Γ : List (L.Formula α)}
+    {φ : L.Formula α} (h : Sequent Γ φ) : CutFreeSequent Γ φ
 
 end Cslib.Logic.FOLCutEliminationWanted

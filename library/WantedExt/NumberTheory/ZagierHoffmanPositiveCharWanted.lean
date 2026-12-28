@@ -29,7 +29,9 @@ distributed under the Apache License, Version 2.0. lean-eval ships no
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.NumberTheory.ZagierHoffmanPositiveCharWanted` namespace. Mathematical
+placed the declarations in the `MathlibExt.NumberTheory.ZagierHoffmanPositiveCharWanted`
+namespace, and made the hypothesis `[Finite F]` of the source's `variable` line a binder of
+each statement. Mathematical
 statements are unchanged. Source: T. N. Dac, `On Zagier-Hoffman's conjectures in positive characteristic`, Annals of Math, 194 (1) 2021. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2021-194-1-ZagierHoffmanPositiveChar.lean
 -/
 module
@@ -60,7 +62,7 @@ namespace ZagierHoffmanPositiveChar
 
 open NNReal Polynomial RatFunc
 
-variable (F : Type*) [Field F] [Finite F] [DecidableEq (RatFunc F)]
+variable (F : Type*) [Field F] [DecidableEq (RatFunc F)]
 
 /-- **Tuples of monic polynomials with strictly decreasing degrees.** Let $F$ be a finite field
 and $r$ a natural number. This is the set of $r$-tuples $(a_1, \dots, a_r)$ of monic polynomials
@@ -156,7 +158,7 @@ the dimension sequence for multiple zeta values.
 
 Source: T. N. Dac, `On Zagier-Hoffman's conjectures in positive characteristic`, Annals of Math, 194 (1) 2021. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2021-194-1-ZagierHoffmanPositiveChar.lean Via leanprover/lean-eval@38361be, problem `annals_zagier_hoffman_positive_char`.
 -/
-public theorem_wanted theorem_A (w : ℕ+) :
+public theorem_wanted theorem_A [Finite F] (w : ℕ+) :
     𝒵 F w = Submodule.span (RatFunc F) (𝒯 F w) ∧
     Module.rank (RatFunc F) (𝒵 F w) ≤ d F w
 
@@ -171,7 +173,7 @@ $\dim_K \mathcal{Z}_w \ge |\mathcal{T}^0_w|$.
 
 Source: T. N. Dac, `On Zagier-Hoffman's conjectures in positive characteristic`, Annals of Math, 194 (1) 2021. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2021-194-1-ZagierHoffmanPositiveChar.lean Via leanprover/lean-eval@38361be, problem `annals_zagier_hoffman_positive_char`.
 -/
-public theorem_wanted theorem_B (w : ℕ+) :
+public theorem_wanted theorem_B [Finite F] (w : ℕ+) :
     LinearIndependent (RatFunc F) (Subtype.val : 𝒯0 F w → CompletionAtInfty F) ∧
     Module.rank (RatFunc F) (𝒵 F w) ≥ Set.ncard (𝒯0 F w)
 
@@ -190,7 +192,7 @@ $\mathcal{Z}_w$.
 
 Source: T. N. Dac, `On Zagier-Hoffman's conjectures in positive characteristic`, Annals of Math, 194 (1) 2021. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2021-194-1-ZagierHoffmanPositiveChar.lean Via leanprover/lean-eval@38361be, problem `annals_zagier_hoffman_positive_char`.
 -/
-public theorem_wanted theorem_D (w : ℕ+) (hw : w ≤ 2 * Nat.card F - 2) :
+public theorem_wanted theorem_D [Finite F] (w : ℕ+) (hw : w ≤ 2 * Nat.card F - 2) :
     LinearIndependent (RatFunc F) (Subtype.val : 𝒯 F w → CompletionAtInfty F) ∧
     Module.rank (RatFunc F) (𝒵 F w) = d F w
 

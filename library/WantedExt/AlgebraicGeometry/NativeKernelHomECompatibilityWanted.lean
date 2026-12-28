@@ -57,7 +57,7 @@ open MathlibExt.CategoryTheory.NativeRingedReconstructionMaps
 open scoped Manifold ContDiff
 
 variable [∀ Z : TopCat.{0}, HasSheafify (Opens.grothendieckTopology Z) (ModuleCat.{0} ℂ)]
-  (n : ℕ) (X : Type) [TopologicalSpace X] [T2Space X]
+  (n : ℕ) (X : Type) [TopologicalSpace X]
   [ChartedSpace (TemperedDistributionSectionModels.ComplexCoordinates n) X]
   [IsManifold 𝓘(ℂ, TemperedDistributionSectionModels.ComplexCoordinates n) ∞ X]
   [ProjectiveComplexSource]
@@ -140,7 +140,7 @@ ind-sheaves, which forgets the module structure and then applies the enhanced qu
 every morphism whose cone lies in the smallest triangulated subcategory closed under isomorphisms
 that contains the boundary proper images `nativeBoundaryImage` and the inverse images from the base
 `nativeBaseInverse`. -/
-theorem_wanted native_module_coefficients_descend :
+theorem_wanted native_module_coefficients_descend [T2Space X] :
   ModuleCoefficientQuotientSource (RY n X Real First Graph) (KY X)
     (nativeBoundaryImage n X Real First Graph Geometry) (nativeBaseInverse n X Real First Graph Geometry)
     (moduleCoefficientQuotientInput n X Real First Graph Boundary Projection ModuleExact ModuleBounded)
@@ -173,7 +173,7 @@ representative of $\mathcal{K}$), to `scalarHomETarget`, the enhanced Hom
 $\alpha\,R\pi_*\,R\mathcal{I}hom(L^E S, R^E K)$ from $S$ to the coefficient image $K$ of
 $\mathcal{K}$. The isomorphism is not required to be natural in $M$ or compatible with the
 reconstruction morphism `originalReconstructionMap` (D'Agnolo–Kashiwara, Proposition 9.5.1). -/
-def_wanted native_reconstruction_target_HomE_iso :
+def_wanted native_reconstruction_target_HomE_iso [T2Space X] :
   reconstructionCoefficientsTarget n X Real First Graph Geometry N Normalize BetaExact Representatives
     Kernel CoefficientExact CoefficientBounded Boundary Projection M BoundedSolution ForgetExact ≅
   scalarHomETarget n X Real First Graph Geometry N Normalize BetaExact Representatives

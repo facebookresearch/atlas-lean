@@ -51,8 +51,8 @@ variable [ThetaQuotientSources.ContractingAction ℂ]
 def_wanted actual_torus_fixed_scheme (_source : StableEnvelopeSource MA MT S X) :
     FixedSchemeModel A X.scheme
 
-def_wanted actual_torus_fixed_components (F : FixedSchemeModel A X.scheme) :
-    FixedComponents A X.scheme F
+def_wanted actual_torus_fixed_components (F : FixedSchemeModel A X.scheme)
+    (_source : StableEnvelopeSource MA MT S X) : FixedComponents A X.scheme F
 
 def_wanted actual_normal_character_family (F : FixedSchemeModel A X.scheme)
     (Z : FixedComponents A X.scheme F) (_source : StableEnvelopeSource MA MT S X) :

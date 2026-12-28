@@ -232,7 +232,7 @@ theorem_wanted gurtinMacCamy_equilibrium_iff (μ β : ℝ → ℝ → ℝ)
 
 section Webb
 
-variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
 /-- **Asynchronous exponential growth with a rank-one limit.** A family $(T(t))_{t \ge 0}$ of
 bounded complex-linear operators on a complex Banach space $X$ has asynchronous exponential
@@ -277,7 +277,7 @@ operator, the essential growth bound is defined through the measure of noncompac
 spectral conditions are that $\lambda_0$ is the only point of $\sigma(A)$ with real part
 $\sup \operatorname{Re} \sigma(A)$ and is a simple pole of the resolvent of $A$. The rank-one form
 and the four conditions as written are chosen here. -/
-theorem_wanted webb_hasAsyncExpGrowth_iff (T : ℝ≥0 → X →L[ℂ] X)
+theorem_wanted webb_hasAsyncExpGrowth_iff [CompleteSpace X] (T : ℝ≥0 → X →L[ℂ] X)
     (hT : MathlibExt.Analysis.PDE.SemilinearFlow.IsC0Semigroup
       (fun t => (T t).restrictScalars ℝ))
     (lam₀ : ℝ) :

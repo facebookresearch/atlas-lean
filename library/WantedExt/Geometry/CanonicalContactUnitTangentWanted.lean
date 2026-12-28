@@ -38,10 +38,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [IsContMDiffRiemannianBundle I ∞ E (fun (x : M) ↦ TangentSpace I x)]
 
 variable {E_SM : Type*} [NormedAddCommGroup E_SM] [NormedSpace ℝ E_SM]
-    [FiniteDimensional ℝ E_SM] [CompleteSpace E_SM]
   {H_SM : Type*} [TopologicalSpace H_SM] {I_SM : ModelWithCorners ℝ E_SM H_SM}
   [ChartedSpace H_SM ↥(Manifold.unitTangentBundle I M)]
-  [IsManifold I_SM ∞ ↥(Manifold.unitTangentBundle I M)]
 
 -- Vertical space at `q ∈ SM`: `𝒱(q) = ker dπ_q`.
 def smVert (q : ↥(Manifold.unitTangentBundle I M)) :
@@ -69,6 +67,7 @@ https://doi.org/10.1007/978-1-4612-1600-1; G. P. Paternain, M. Salo, and G. Uhlm
 Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.6,
 https://doi.org/10.1017/9781009039901. -/
 public theorem_wanted horizontal_vertical_isCompl
+    [IsManifold I_SM ∞ ↥(Manifold.unitTangentBundle I M)]
     [I.Boundaryless] [T2Space M] [I_SM.Boundaryless]
     (hdim : 2 ≤ Module.finrank ℝ E)
     (hι : ContMDiff I_SM I.tangent ∞ (smIncl (I := I) (M := M)))

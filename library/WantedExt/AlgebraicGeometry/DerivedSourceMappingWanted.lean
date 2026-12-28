@@ -63,7 +63,7 @@ open MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle
 open MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams
 
 universe u
-variable {k : Type u} [CommRing k] [Algebra ℚ k] [IsNoetherianRing k]
+variable {k : Type u} [CommRing k] [Algebra ℚ k]
     {Q : AlgebraReplacementFunctor k} {D : AffineDRSystem Q}
     {NC : NegativeCyclicDiagram D.functor (2 : ℤ)} {N : ShuffleAlgebraFunctor k}
     {S : AffineScalarSystem N} {M : AffineModuleFibration N S} {U : RegularUnitSystem M}
@@ -79,7 +79,8 @@ complexes; quasi-coherent modules on `Map(X, F) × X`, with pullback along the p
 differential; the duality pairings between tangent and cotangent complexes, pulled back to
 `Map(X, F) × X`; and pushforward along the projection, right adjoint to pullback in all
 degrees. -/
-def_wanted native_mapping_tangent_sources (X F : DerivedStack Q) (RF : FibrantReplacement F.functor)
+def_wanted native_mapping_tangent_sources [IsNoetherianRing k]
+    (X F : DerivedStack Q) (RF : FibrantReplacement F.functor)
     (E : EvaluationModel Q X.functor F.functor RF)
     (BX : SourcedScalarFamily M U R Q L V X.functor) (compact : IsSourcedOCompact BX.family)
     (gf : IsDerivedArtin F) (lf : IsLocallyOfFinitePresentationStack F)

@@ -176,12 +176,6 @@ public def_wanted originalGradedExact (h : RelativeScope p B X Y f) :
     (PX := PX) (PY := PY) (SX := SX) (SY := SY) (E := E) (Q := Q) (N := N)
     (Ω := Ω) (M := M) (D := D)
 
-variable (H : BaseData (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
-  (PX := PX) (PY := PY) (SX := SX) (SY := SY)
-  (FX := FX) (IX := IX) (T := T) (TQ := TQ) (L := L) (Ω := Ω) (M := M))
-
-include H
-
 public theorem_wanted higherDeRhamFiniteLocallyFree (hBase : BaseData (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
   (PX := PX) (PY := PY) (SX := SX) (SY := SY)
   (FX := FX) (IX := IX) (T := T) (TQ := TQ) (L := L) (Ω := Ω) (M := M)) (h : RelativeScope p B X Y f) (i : ℤ)

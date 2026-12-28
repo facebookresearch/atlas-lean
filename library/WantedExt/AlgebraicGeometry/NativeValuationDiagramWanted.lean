@@ -42,21 +42,28 @@ open MathlibExt.AlgebraicGeometry.DerivedQCohModuleFamilies
 open MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle
 
 section Coefficients
-variable (Λ : Type) [Ring Λ] [Finite Λ]
+variable (Λ : Type) [Ring Λ]
   [∀ Y : Scheme.{0}, HasSheafify Y.smallEtaleTopology (ModuleCat.{1} Λ)]
   (S : ∀ {Y Z : Scheme.{0}} (f : Y ⟶ Z), EtalePullbackSource Λ f)
   (U : ∀ Y : Scheme.{0}, EtaleComplexesPullbackCoherence.EtaleBaseChangeUnitSource Y)
   (C : CoefficientPseudofunctorSource Λ S U) (D : DerivedCoefficientFamily Λ S U C)
 
-/-- **Evaluating constructible sections at the cone point of a diagram.** Let $\Lambda$ be a finite
-ring, not necessarily commutative, with sheafification of étale sheaves of $\Lambda$-modules on
-every scheme and the given étale coefficient data `S`, `U`, `C` and `D`. For a small category $J$,
-a qcqs scheme $X$ and a diagram $H$ of schemes over $X$ indexed by $J$: an equivalence, in the sense
-of `InitialSectionComparison`, between the sections of the family of constructible complexes over
-the augmented diagram (that of $H$ with $X$ adjoined as cone point) and the fibre of this family
-at $X$. It consists of the evaluation at the cone point, normalized by the section value there, an
-inverse map, natural equivalences between both composites and the identities, and the fact that
-the evaluation is a categorical weak equivalence. -/
+/-- **Evaluating constructible sections at the cone point of a diagram.** Let $\Lambda$ be a ring,
+not necessarily commutative, such that presheaves of $\Lambda$-modules on the small étale site of
+every scheme can be sheafified. Let the following be given: the pullback of étale sheaves of
+$\Lambda$-modules along every morphism of schemes (`S`), its compatibility with identities and
+composition (`U` and `C`), and the resulting family of derived ∞-categories of these sheaves over
+the quasi-compact quasi-separated (qcqs) schemes (`D`). A complex of these sheaves on a qcqs scheme
+is constructible if its cohomology is bounded and the scheme has a finite partition into locally
+closed qcqs subschemes on each of which every cohomology sheaf is étale-locally constant with values
+in $\Lambda$-modules that have finitely many elements. For a small category $J$, a qcqs scheme $X$
+and a diagram $H$ of qcqs schemes over $X$ indexed by $J$: an equivalence, in the sense of
+`InitialSectionComparison`, between the cocartesian sections (those compatible, up to equivalence,
+with pullback along every arrow) of the family of constructible complexes over the augmented diagram
+(that of $H$ with $X$ adjoined as cone point) and the fibre of this family at $X$. It consists of
+the evaluation at the cone point, normalized by the section value there, an inverse map, natural
+equivalences between both composites and the identities, and the fact that the evaluation is a
+categorical weak equivalence. -/
 def_wanted native_constructible_diagram_source {J : Type} [Category.{0} J] {X : QcqsScheme}
     (H : J ⥤ Over X) :
   InitialSectionComparison (constructibleProjection Λ S U C D)
@@ -68,17 +75,17 @@ def_wanted native_amplitude_diagram_source {J : Type} [Category.{0} J] {X : Qcqs
     (augmentedCoefficientBase H) coefficientAugmentationVertex
 
 variable
-  (V : ValuationRingData) [IsAlgClosed (FractionRing V.ring)]
+  (V : ValuationRingData)
   (p : PrimeSpectrum V.ring) (E : ValuationExcision V p)
 
-theorem_wanted constructible_valuation_excision [Finite Λ]
+theorem_wanted constructible_valuation_excision [Finite Λ] [IsAlgClosed (FractionRing V.ring)]
     (I : InitialSectionComparison (constructibleProjection Λ S U C D)
       (augmentedCoefficientBase (excisionSpan V p E)) coefficientAugmentationVertex) :
   CategoricalWeakEquivalence
     (coefficientDiagramComparison (excisionSpan V p E) (constructibleProjection Λ S U C D) I)
 
-theorem_wanted amplitude_valuation_excision [Finite Λ] (n : ℕ)
-    (I : InitialSectionComparison (amplitudeProjection Λ S U C D n)
+theorem_wanted amplitude_valuation_excision [Finite Λ] [IsAlgClosed (FractionRing V.ring)]
+    (n : ℕ) (I : InitialSectionComparison (amplitudeProjection Λ S U C D n)
       (augmentedCoefficientBase (excisionSpan V p E)) coefficientAugmentationVertex) :
   CategoricalWeakEquivalence
     (coefficientDiagramComparison (excisionSpan V p E) (amplitudeProjection Λ S U C D n) I)
@@ -88,15 +95,16 @@ end Coefficients
 section Perfected
 variable {ℓ : ℕ} {F : FrobeniusSource ℓ} (G : GlobalPerfectionSource F)
   {N : ShuffleAlgebraFunctor ℤ} {S : AffineScalarSystem N} (M : AffineModuleFibration N S)
-  (V : ValuationRingData) [IsAlgClosed (FractionRing V.ring)]
+  (V : ValuationRingData)
   (p : PrimeSpectrum V.ring) (E : ValuationExcision V p)
   (b : ZMod ℓ →+* V.ring)
 
-theorem_wanted perfected_perf_valuation_excision :
+theorem_wanted perfected_perf_valuation_excision [IsAlgClosed (FractionRing V.ring)] :
   CategoricalWeakEquivalence
     (perfectedComparison (X := valuationFpScheme V b) (excisionSpan V p E) G M)
 
-theorem_wanted perfected_tor_valuation_excision (T : OrdinaryTorSystem N) (n : ℕ)
+theorem_wanted perfected_tor_valuation_excision [IsAlgClosed (FractionRing V.ring)]
+    (T : OrdinaryTorSystem N) (n : ℕ)
     (I : TorComparison M T
       (perfectedDiagram (X := valuationFpScheme V b) (excisionSpan V p E) G)
       (-(n : ℤ)) (n : ℤ)) :

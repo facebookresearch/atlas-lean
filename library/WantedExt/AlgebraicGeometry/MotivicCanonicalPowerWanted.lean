@@ -201,8 +201,7 @@ def_wanted geometricCanonicalPower [PerfectField k] (hn : 0 < n)
       IsGeometricPowerNormalization A N B I Q F J Msec V Rep K₀ F₀ D S M₁ hF U₀ T₀ r i R G
         hn hSmash (canonical.weak i _) (fun X => hRep X _ _ _) f}
 
-variable {ell : ℕ} [Fact ell.Prime]
-  [Gprime : ConstantGroupGeometry (k := k) (H := Equiv.Perm (Fin ell))]
+variable {ell : ℕ} [Gprime : ConstantGroupGeometry (k := k) (H := Equiv.Perm (Fin ell))]
   {G : GeometricApproximation (k := k) (H := Equiv.Perm (Fin ell))}
   (Eprime : PrimeThomDiagram G) (point : BasedApproximation P G)
 
@@ -214,7 +213,7 @@ and the permutation bundle diagram `Eprime` of a geometric approximation of $BS_
 integral class of bidegree $(2(ℓ-1), ℓ-1)$ on the colimit of the Thom spaces of the cokernel bundles
 $ξ_ℓ/\mathcal O$ that restricts at every stage to a Thom class of $ξ_ℓ/\mathcal O$
 (`GlobalPrimeThomClass`). -/
-def_wanted universalPrimeThomClass [PerfectField k]
+def_wanted universalPrimeThomClass [PerfectField k] [Fact ell.Prime]
     (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0) :
     GlobalPrimeThomClass N B I Q F J V T₀ Eprime
@@ -231,7 +230,7 @@ permutation bundle diagram and the given integral Bockstein data `delta`, there 
 $c ∈ \tilde H^{2ℓ-3, ℓ-1}(BS_ℓ, \mathbb Z/ℓ)$ whose integral Bockstein is the integral Euler class
 (the pullback of `t` along the zero section, whose reduction mod $ℓ$ is $d$) and whose pullback to
 the base point vanishes (`BasedIntegralLift`). -/
-def_wanted basedPrimeBoundaryClass [PerfectField k]
+def_wanted basedPrimeBoundaryClass [PerfectField k] [Fact ell.Prime]
     (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0) :
     BasedIntegralLift N B I Q F J V T₀ Eprime point t delta
@@ -245,7 +244,7 @@ bundle diagram and the given integral Bockstein data `delta`, any two classes in
 $\tilde H^{2ℓ-3, ℓ-1}(BS_ℓ, \mathbb Z/ℓ)$ whose integral Bockstein is the integral Euler class (the
 pullback of `t` along the zero section, whose reduction mod $ℓ$ is $d$) and whose pullback to the
 base point vanishes (`BasedIntegralLift`) are equal. -/
-theorem_wanted basedPrimeBoundaryUnique [PerfectField k]
+theorem_wanted basedPrimeBoundaryUnique [PerfectField k] [Fact ell.Prime]
     (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0)
     (c c' : BasedIntegralLift N B I Q F J V T₀ Eprime point t delta) : c.value = c'.value
@@ -256,7 +255,7 @@ a bijection between $H^{0,1}(\operatorname{Spec} k, \mathbb Z/ℓ)$ and the grou
 unity in $k$ under which the integral Bockstein of each class is the class
 $[u] ∈ H^{1,1}(\operatorname{Spec} k, \mathbb Z)$ of the corresponding root $u$
 (`RootClassSource`). -/
-def_wanted nativeRootClass [PerfectField k] (hchar : (ell : k) ≠ 0)
+def_wanted nativeRootClass [PerfectField k] [Fact ell.Prime] (hchar : (ell : k) ≠ 0)
     (deltaOne : CoefficientConeSource B (integralSequence ell) (1 : ℤ)) :
     RootClassSource A N B F Lt Zi ell deltaOne
 
@@ -276,7 +275,7 @@ $\tilde H^{*,*}(X, \mathbb Z/ℓ)$ in the complementary bidegrees) that sends th
 $a × d^i$ and $a × c\,d^i$ to $a$ in the corresponding factor, and every class is the sum of its
 series $\sum_i (a_i × d^i + b_i × c\,d^i)$, converging in the topology given by the stages of $BS_ℓ$
 (`CompletedBSDecomposition`). -/
-def_wanted canonicalCompletedBSExpansion [PerfectField k]
+def_wanted canonicalCompletedBSExpansion [PerfectField k] [Fact ell.Prime]
     (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0)
     (X : PointedSpaces (k := k)) (p q : ℤ) :
@@ -290,7 +289,7 @@ the based class `c` (for a base point, a universal Thom class `t` and integral B
 `delta`: a class in $\tilde H^{2ℓ-3, ℓ-1}(BS_ℓ, \mathbb Z/ℓ)$ whose integral Bockstein is the
 pullback of `t` along the zero section and whose pullback to the base point vanishes) satisfies
 $c ∪ c = 0$ in the mod-$ℓ$ motivic cohomology of $BS_ℓ$. -/
-theorem_wanted odd_prime_c_square [PerfectField k]
+theorem_wanted odd_prime_c_square [PerfectField k] [Fact ell.Prime]
     (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0) (hodd : ell ≠ 2) :
     cupRing N B K₀ F₀ D S F M₁ hF (ULift.{1} (ZMod ell)) (geometricClassifyingSpace G)
@@ -306,7 +305,7 @@ satisfies $c ∪ c = τ ∪ d + ρ ∪ c$ in the mod-$2$ motivic cohomology of $
 is the class of the root $-1$ under `rootTwo` and $ρ ∈ H^{1,1}$ the class of the unit $-1$, both
 pulled back from $\operatorname{Spec} k$, and $d$ is the mod-$2$ Euler class (the reduction mod $2$
 of the pullback of `t` along the zero section). -/
-theorem_wanted two_prime_c_square [PerfectField k]
+theorem_wanted two_prime_c_square [PerfectField k] [Fact ell.Prime]
     (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0) (hell : ell = 2)
     (deltaTwo : CoefficientConeSource B (integralSequence 2) (1 : ℤ))

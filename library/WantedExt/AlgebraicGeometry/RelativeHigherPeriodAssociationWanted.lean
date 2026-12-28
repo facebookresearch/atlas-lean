@@ -319,8 +319,6 @@ local instance augmentationPeriodPullbackUnit :
     (periodUnitY p K B X Y f PX PY SY E Q)
   infer_instance
 
-include H
-
 public def_wanted originalCoherentScalarSquare (h : RelativeScope p B X Y f) :
   NativeScalarProjectionMaps.SourceSquare Q.functor SY.regular SY.naiveStructuralFull
     (ProEtaleDeRhamSources.relativeRing p K B X Y f PX PY SY E Q) (basePeriod p K B X Y f PX PY SY E Q) SY.scalars.originalToFull (baseScalar p K B X Y f PX PY SY E Q) (originalUnitY p K B X Y f PX PY SY E Q) (periodUnitY p K B X Y f PX PY SY E Q)

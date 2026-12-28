@@ -192,7 +192,6 @@ variable (H : BaseData (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
 variable [IsIso (constantInverseMap (J := proTopology p Y.left PY) (T := proTopology p X.left PX)
   Q.functor (BaseField.carrier p K))]
 
-include H
 public theorem_wanted originalKScalarCompatibility (h : RelativeScope p B X Y f) :
   ScalarCompatibility (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
     (PX := PX) (PY := PY) (SX := SX) (SY := SY) (E := E) (Q := Q) (N := N) (H := H)
@@ -246,9 +245,6 @@ public def_wanted originalGaussManinCofactor (h : RelativeScope p B X Y f)
 variable (CB : CofactorType (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
   (PX := PX) (PY := PY) (SX := SX) (SY := SY) (E := E) (Q := Q) (N := N)
   (Ω := Ω) (M := M) (D := D) (H := H))
-  (CQ : CofactorQualification (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
-    (PX := PX) (PY := PY) (SX := SX) (SY := SY) (E := E) (Q := Q) (N := N)
-    (Ω := Ω) (M := M) (D := D) (DS := DS) (H := H) (hK := hK) (beta := beta) (W := W) (CB := CB))
 
 variable [(NativeRestrictionCohomologyMaps.restrictY (AnalyticAbsoluteDeRhamSources.constantK p K B Y PY) SY.regular (AnalyticAbsoluteDeRhamSources.proKScalar p K B Y PY SY H.scalarY)).Additive]
   [PreservesFiniteLimits (NativeRestrictionCohomologyMaps.restrictY (AnalyticAbsoluteDeRhamSources.constantK p K B Y PY) SY.regular (AnalyticAbsoluteDeRhamSources.proKScalar p K B Y PY SY H.scalarY))]
@@ -296,7 +292,6 @@ public theorem_wanted nativeLocallyFiniteFormsProjection (h : RelativeScope p B 
   IsIso (gaussManinTarget (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f) (PX := PX) (PY := PY) (SX := SX) (SY := SY) (E := E) (Q := Q) (N := N) (FX := FX) (IX := IX) (T := T) (TQ := TQ) (L := L) (Ω := Ω) (M := M) (D := D) (H := H) (RS := RS) (NS := NS) (AO := AO) i)
 
 variable (i : ℤ) [IsIso (gaussManinTarget (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f) (PX := PX) (PY := PY) (SX := SX) (SY := SY) (E := E) (Q := Q) (N := N) (FX := FX) (IX := IX) (T := T) (TQ := TQ) (L := L) (Ω := Ω) (M := M) (D := D) (H := H) (RS := RS) (NS := NS) (AO := AO) i)]
-include CQ
 
 public theorem_wanted higherGaussManinLeibniz (hBase : BaseData (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
   (PX := PX) (PY := PY) (SX := SX) (SY := SY)

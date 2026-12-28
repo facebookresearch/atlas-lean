@@ -57,7 +57,7 @@ noncomputable section
 
 namespace MathlibExt.Dynamics.AnosovFlowWanted
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
@@ -177,18 +177,23 @@ metrics are uniformly equivalent, which changes only the constant `C`.
 Source: [S. Dyatlov and M. Zworski, *Dynamical zeta functions for Anosov flows via microlocal
 analysis* (Section 2.1)][dyatlov2016dynamical]. The source fixes a smooth metric; it does not
 prove this independence. -/
-public theorem_wanted isAnosovFlow_iff_of_metrics
+public theorem_wanted isAnosovFlow_iff_of_metrics [FiniteDimensional ℝ E]
     (g₁ g₂ : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
     (X : (x : M) → TangentSpace I x) (φ : ℝ → M → M) :
     IsAnosovFlow g₁ X φ ↔ IsAnosovFlow g₂ X φ
 
-/-- **The dual cotangent splitting.** If `T_x M = E₀(x) ⊕ E_s(x) ⊕ E_u(x)`, then the cotangent
-space splits as `T_x^* M = E₀*(x) ⊕ E_s*(x) ⊕ E_u*(x)`, where `E₀*(x)`, `E_s*(x)` and `E_u*(x)`
-are the annihilators of `E_s(x) ⊕ E_u(x)`, `E₀(x) ⊕ E_s(x)` and `E₀(x) ⊕ E_u(x)`.
+-- This statement binds its own `M`: a wanted statement drops every section condition that its type
+-- does not mention.
+/-- **The dual cotangent splitting.** Let `M` be a smooth manifold modeled on a finite-dimensional
+real normed space. If `T_x M = E₀(x) ⊕ E_s(x) ⊕ E_u(x)`, then the cotangent space splits as
+`T_x^* M = E₀*(x) ⊕ E_s*(x) ⊕ E_u*(x)`, where `E₀*(x)`, `E_s*(x)` and `E_u*(x)` are the
+annihilators of `E_s(x) ⊕ E_u(x)`, `E₀(x) ⊕ E_s(x)` and `E₀(x) ⊕ E_u(x)`. This is linear algebra
+in `T_x M`: smoothness and finite dimension belong to the source's setting and are not needed.
 
 Source: [S. Dyatlov and M. Zworski, *Dynamical zeta functions for Anosov flows via microlocal
 analysis* (Section 3.1)][dyatlov2016dynamical]. -/
-public theorem_wanted cotangent_isCompl_and_disjoint
+public theorem_wanted cotangent_isCompl_and_disjoint [FiniteDimensional ℝ E]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     (E₀ Es Eu : (x : M) → Submodule ℝ (TangentSpace I x)) (x : M)
     (h : IsCompl (E₀ x) (Es x ⊔ Eu x) ∧ Disjoint (Es x) (Eu x)) :
     IsCompl (cotangentNeutral Es Eu x) (cotangentStable E₀ Es x ⊔ cotangentUnstable E₀ Eu x) ∧

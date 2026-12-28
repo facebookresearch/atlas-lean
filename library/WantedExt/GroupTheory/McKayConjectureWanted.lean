@@ -50,7 +50,8 @@ expert-written AnnalsChallenge formalization of the same theorem
 (ImperialCollegeLondon/AnnalsChallenge v1.0.0, e32eb14,
 AnnalsChallenge/AnnalsOfMathematics/2026-203-3-McKayConjecture.lean,
 Apache License 2.0; dataset paper arXiv:2610.18301) verbatim, with only the
-WantedExt conversion of the sorried theorem to theorem_wanted. It counts
+WantedExt conversion of the sorried theorem to theorem_wanted, which has
+`[Finite X]` as a binder instead of in the `variable` line. It counts
 Irr' by Set.ncard and coprimality, where the formalization above uses
 Cardinal.mk and non-divisibility. -/
 
@@ -58,7 +59,7 @@ namespace McKayConjecture
 
 open CategoryTheory Module Subgroup
 
-variable (ℓ : ℕ) (X : Type*) [Group X] [Finite X]
+variable (ℓ : ℕ) (X : Type*) [Group X]
 
 /-- `Irr'(X)` is the set of complex irreducible characters of `X` whose degree is prime to `ℓ`. -/
 def Irr' : Set (X → ℂ) :=
@@ -73,7 +74,7 @@ the set of complex irreducible characters of `X` whose degree is prime to `ℓ`.
 
 Source: M. Cabanes and B. Spaeth, The McKay Conjecture on character degrees, Annals of Math, 203 (3) 2026. Statement taken verbatim from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2026-203-3-McKayConjecture.lean (author: Thomas Browning; Apache License 2.0); dataset paper arXiv:2610.18301.
 -/
-public theorem_wanted theorem_1_1 (hℓ : ℓ.Prime) (S : Sylow ℓ X) :
+public theorem_wanted theorem_1_1 [Finite X] (hℓ : ℓ.Prime) (S : Sylow ℓ X) :
     (Irr' ℓ X).ncard = (Irr' ℓ (normalizer S : Subgroup X)).ncard
 
 end McKayConjecture

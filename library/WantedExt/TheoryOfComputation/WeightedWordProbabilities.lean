@@ -31,7 +31,7 @@ open scoped ENNReal
 variable {α Q S : Type*} [Fintype α] [Fintype Q] [Fintype S]
 
 section FiniteWords
-variable [MeasurableSpace (List α)] [MeasurableSingletonClass (List α)]
+variable [MeasurableSpace (List α)]
 
 /-- Positive reachability of a stop from every live state of a finite chain implies
 almost sure termination: the first-hit masses sum to one. -/
@@ -46,16 +46,30 @@ $\int \max(-\mathrm{sumValue}(w), 0)\,d\mu(w) < \infty$ for the word law $\mu$. 
 theorem_wanted sum_negativePart_lt_top (A : WeightedNFA α Q) (M : StoppingSource α S) :
     (∫⁻ w, (-(A.sumValue w)).toENNReal ∂M.wordLaw) < ⊤
 
-/-- Remark 1: the expected sum is $\top$ if and only if some word of positive first-hit mass is
-rejected by the underlying NFA. -/
-theorem_wanted sum_expectation_eq_top_iff (A : WeightedNFA α Q) (M : StoppingSource α S) :
+/-- Let $A$ be a nondeterministic finite automaton over a finite alphabet with a rational weight on
+each transition. The value of a word is the least sum of weights along an accepting run, or
+$+\infty$ if $A$ rejects the word. Let a Markov source with finitely many states emit letters until
+it stops, where a stop can be reached with positive probability from each of its states. The
+σ-algebra on the words is assumed to contain every one-word set. Then the value of the emitted word
+has expectation $+\infty$ if and only if $A$ rejects some word that is emitted with positive
+probability (Michaliszyn and Otop, arXiv:1908.04625v2, Remark 1). -/
+theorem_wanted sum_expectation_eq_top_iff [MeasurableSingletonClass (List α)]
+    (A : WeightedNFA α Q) (M : StoppingSource α S) :
     signedMean M.wordLaw A.sumValue = ⊤ ↔
       ∃ w, 0 < M.wordMass w ∧ w ∉ A.toNFA.accepts
 
-/-- Remark 1: when every positive-mass word has an accepting path, the expected sum is
-between the expected length times any two bounds on the enabled transition weights.
-Taking the minimum and maximum gives the extreme-weight version for a nonempty edge set. -/
-theorem_wanted sum_expectation_mem_Icc (A : WeightedNFA α Q) (M : StoppingSource α S)
+/-- Let $A$ be a nondeterministic finite automaton over a finite alphabet with a rational weight on
+each transition. The value of a word is the least sum of weights along an accepting run, or
+$+\infty$ if $A$ rejects the word. Let a Markov source with finitely many states emit letters until
+it stops, where a stop can be reached with positive probability from each of its states. The
+σ-algebra on the words is assumed to contain every one-word set. Suppose that all weights lie
+between the rational numbers $a$ and $b$, and that $A$ accepts every word that is emitted with
+positive probability. Then the expectation of the value of the emitted word lies between $aE$ and
+$bE$, where $E$ is its expected length (Michaliszyn and Otop, arXiv:1908.04625v2, Remark 1). Taking
+the minimum and maximum of the weights as $a$ and $b$ gives the extreme-weight version if there is
+at least one transition. -/
+theorem_wanted sum_expectation_mem_Icc [MeasurableSingletonClass (List α)]
+    (A : WeightedNFA α Q) (M : StoppingSource α S)
     (lo hi : ℚ) (bounds : ∀ s a t (h : t ∈ A.step s a), A.weight s a t h ∈ Set.Icc lo hi)
     (accepts : ∀ w, 0 < M.wordMass w → w ∈ A.toNFA.accepts) :
     signedMean M.wordLaw A.sumValue ∈

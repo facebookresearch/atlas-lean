@@ -37,8 +37,7 @@ open MathlibExt.CategoryTheory.ResolvedFiniteInverseImages
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (p : ℕ) [Fact p.Prime] (X : AnalyticAdicSpace p)
-  (hX : IsLocallyNoetherian p X) (P : PointRealization p X)
+variable (p : ℕ) [Fact p.Prime] (X : AnalyticAdicSpace p) (P : PointRealization p X)
   [∀ U : AnalyticProObjectSites.Etale p X,
     (Over.forget U).IsContinuous ((AnalyticDiamondEtaleSites.analyticEtaleTopology p X).over U)
       (AnalyticDiamondEtaleSites.analyticEtaleTopology p X)]
@@ -50,8 +49,6 @@ variable (p : ℕ) [Fact p.Prime] (X : AnalyticAdicSpace p)
     (AnalyticDiamondEtaleSites.analyticEtaleTopology p X) (proTopology p X P)).IsRightAdjoint]
   [Abelian (ProCoefficients p X P)] [EnoughInjectives (ℕᵒᵖ ⥤ ProCoefficients p X P)]
   [HasLimitsOfShape (Discrete ℕ) (ProCoefficients p X P)] (T : LisseIntegralTower p X)
-
-include hX
 
 public def_wanted nativeFiniteResolutionQualification (hNoeth : IsLocallyNoetherian p X) :
   Qualification (finiteInverseImage p X P) T.tower

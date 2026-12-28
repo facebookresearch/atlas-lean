@@ -33,8 +33,6 @@ open MathlibExt.AlgebraicGeometry.MarkedFirstOrderFamilies
 open MathlibExt.AlgebraicGeometry.ModuleDerivedSquares
 attribute [local instance] HasDerivedCategory.standard
 
-variable [HasDerivedPullbacks.{0}] [HasDerivedPushforwards.{0}] [HasDerivedTensors.{0}]
-
 /-- **A cotangent complex with a projection to Kähler one-forms.** Assume that derived pullbacks,
 pushforwards and tensor products exist (`HasDerivedPullbacks`, `HasDerivedPushforwards`,
 `HasDerivedTensors`). For a commutative ring $k$ and a $k$-scheme $U$: a cotangent normalization $P$
@@ -46,15 +44,17 @@ $x$ of the resolution to the Kähler differential of the image of $x$. Such a pr
 exist for an arbitrary representative of the cotangent complex: on $\operatorname{Spec} k[t]$ the
 quasi-isomorphic model $[k[t] \to k[t]/(t)]$ (degrees $0$ and $1$, receiving $dt \mapsto t$) has no
 $k[t]$-linear map back sending $t$ to $dt$. -/
-def_wanted normalizedCotangentFormsProjection (k : Type) [CommRing k]
+def_wanted normalizedCotangentFormsProjection [HasDerivedPullbacks.{0}]
+    [HasDerivedPushforwards.{0}] [HasDerivedTensors.{0}] (k : Type) [CommRing k]
     (U : Over (Spec (.of k))) :
     (P : CotangentNormalization U.hom) × CotangentFormsProjection U P
 
-def_wanted normalizedPullbackH0 {X Y : Scheme.{0}} (f : X ⟶ Y) (M : Y.Modules) : PullbackH0 f M
+def_wanted normalizedPullbackH0 [HasDerivedPullbacks.{0}] {X Y : Scheme.{0}} (f : X ⟶ Y)
+    (M : Y.Modules) : PullbackH0 f M
 
 def_wanted normalizedH0Projection {X : Scheme.{0}} (K : D X) [K.IsLE 0] : H0Projection K
 
-def_wanted normalizedPointCotangentH0 (k : Type) [CommRing k]
+def_wanted normalizedPointCotangentH0 [HasDerivedPullbacks.{0}] (k : Type) [CommRing k]
     (U : Over (Spec (.of k))) (P : CotangentNormalization U.hom)
     (F : CotangentFormsProjection U P) (Ω : Type) [Field Ω] (p : Spec (.of Ω) ⟶ U.left) :
     PointCotangentH0 U P p F
@@ -64,7 +64,7 @@ def_wanted actualPointDifferential (k : Type) [CommRing k]
     (b : Spec (.of Ω) ⟶ Spec (.of k)) (hp : p ≫ U.hom = b) (D : PointDeformation p hp) :
     PointDifferential U p hp D
 
-theorem_wanted actualPointClassChainRule (k : Type) [CommRing k]
+theorem_wanted actualPointClassChainRule [HasDerivedPullbacks.{0}] (k : Type) [CommRing k]
     (U V : Over (Spec (.of k))) (f : U ⟶ V)
     (P : CotangentNormalization U.hom) (Q : CotangentNormalization V.hom)
     (F : CotangentFormsProjection U P) (G : CotangentFormsProjection V Q)
