@@ -47,6 +47,7 @@ public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b00b101
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b0B00B0101
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b1B0100
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedWilfClassCountThreeToTwelve
 
 /-!
 # Signed inversion sequences avoiding sets of length-2 signed patterns
@@ -69,6 +70,9 @@ the set of length-`n` signed inversion sequences avoiding every pattern of `B`, 
 (Wilf-equivalence) means `|Ī_n(B)| = |Ī_n(C)|` for all `n ≥ 0`, and
 `F_B(x) = ∑_{n ≥ 0} |Ī_n(B)| xⁿ`. In the declarations, the paper's pattern `1̄0` is
 `⟨.gt, true, false⟩`, `0̄1̄` is `⟨.lt, true, true⟩`, `00̄` is `⟨.eq, false, true⟩`, and so on.
+
+Proved targets (`signedWilfClassCount_three_to_twelve`) are re-exported via the module
+header above.
 -/
 
 namespace MetaMathlibExt
@@ -99,21 +103,6 @@ public theorem_wanted signedInvSeq_wilf_and_gf_b1b0_b0b1_01 :
         ⟨.lt, true, true⟩, ⟨.lt, false, false⟩} =
       (1 - 2 * X) * (1 - 3 * X + X ^ 2) * (1 - X) ^ 2 + X * (1 - X) ^ 4 +
         X * (1 - X + X ^ 2) * (1 - 3 * X + X ^ 2)
-
-/-- **Signed Wilf classes of sets of three to twelve patterns.** Let $\mathrm{sw}_k$ be the number
-of Wilf-equivalence classes among the sets of $k$ length-2 signed patterns. Then
-$\mathrm{sw}_3 = 93$, $\mathrm{sw}_4 = 195$, $239 \le \mathrm{sw}_5 \le 240$, $\mathrm{sw}_6 = 190$,
-$\mathrm{sw}_7 = 107$, $\mathrm{sw}_8 = 49$, $\mathrm{sw}_9 = 22$, $\mathrm{sw}_{10} = 8$,
-$\mathrm{sw}_{11} = 3$ and $\mathrm{sw}_{12} = 1$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 1 (`integers-2026-A74-thm-1`). -/
-public theorem_wanted signedWilfClassCount_three_to_twelve :
-    signedWilfClassCount 3 = 93 ∧ signedWilfClassCount 4 = 195 ∧
-    239 ≤ signedWilfClassCount 5 ∧ signedWilfClassCount 5 ≤ 240 ∧
-    signedWilfClassCount 6 = 190 ∧ signedWilfClassCount 7 = 107 ∧ signedWilfClassCount 8 = 49 ∧
-    signedWilfClassCount 9 = 22 ∧ signedWilfClassCount 10 = 8 ∧ signedWilfClassCount 11 = 3 ∧
-    signedWilfClassCount 12 = 1
 
 /-- **Signed Wilf classes of sets of three patterns.** The number $\mathrm{sw}_3$ of
 Wilf-equivalence classes among the sets of $3$ length-2 signed patterns is $93$.
