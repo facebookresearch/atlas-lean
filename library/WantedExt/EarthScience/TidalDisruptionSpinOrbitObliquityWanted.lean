@@ -18,14 +18,12 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Tidal disruption, spin–orbit and obliquity dynamics
 
-Formal target statements for four theorems on tides and rotation:
+Formal target statements for three theorems on tides and rotation:
 
-1. **Brouwer–Kozai**: first-order $J_2$ secular rates and the critical inclination
-   $\arccos(1/\sqrt{5})$.
-2. **Colombo–Peale**: Cassini states, their number (two or four) and which are strict
+1. **Colombo–Peale**: Cassini states, their number (two or four) and which are strict
    extrema.
-3. **Goldreich–Peale**: spin–orbit resonance capture probability.
-4. **Darwin–Counselman**: existence and stability of tidal equilibria of a binary.
+2. **Goldreich–Peale**: spin–orbit resonance capture probability.
+3. **Darwin–Counselman**: existence and stability of tidal equilibria of a binary.
 -/
 
 set_option autoImplicit false
@@ -36,94 +34,10 @@ namespace WantedExt.EarthScience.TidalDisruptionSpinOrbitObliquityWanted
 
 noncomputable section
 
-/-! ## Brouwer–Kozai -/
-
--- $J_2$ disturbing function. $\mathcal{R} = -(U + GM/r) = -GMJ_2R^2P_2(\sin\varphi)/r^3$ with
--- $P_2(x) = (3x^2 - 1)/2$, for $U = -\frac{GM}{r}\left[1 - J_2(R/r)^2P_2(\sin\varphi)\right]$.
-private def j2Disturbing (GM J₂ R r sφ : ℝ) : ℝ :=
-  -(GM * J₂ * R ^ 2 / r ^ 3) * ((3 * sφ ^ 2 - 1) / 2)
-
--- Orbit-averaged $J_2$ disturbing function. Average over the mean anomaly, written over the
--- eccentric anomaly $E$ (with $d\mathcal{M} = (1 - e\cos E)\,dE$): $r = a(1 - e\cos E)$,
--- $\cos f = (\cos E - e)/(1 - e\cos E)$, $\sin f = \sqrt{1 - e^2}\sin E/(1 - e\cos E)$ and latitude
--- $\sin\varphi = \sin i\sin(\omega + f)$. It depends only on $(a, e, i, \omega)$ (axisymmetry
--- removes $\Omega$).
-private def j2Averaged (GM J₂ R a e i ω : ℝ) : ℝ :=
-  (1 / (2 * Real.pi)) * ∫ E in (0 : ℝ)..(2 * Real.pi),
-    j2Disturbing GM J₂ R (a * (1 - e * Real.cos E))
-      (Real.sin i * (Real.sin ω * ((Real.cos E - e) / (1 - e * Real.cos E)) +
-        Real.cos ω * (Real.sqrt (1 - e ^ 2) * Real.sin E / (1 - e * Real.cos E)))) *
-      (1 - e * Real.cos E)
+/-! ## Mean motion -/
 
 -- Mean motion. $n = \sqrt{GM/a^3}$.
 private def meanMotion (GM a : ℝ) : ℝ := Real.sqrt (GM / a ^ 3)
-
--- Nodal rate. Lagrange's equation for the node, with $\bar R = \langle\mathcal{R}\rangle$:
--- $\dot\Omega = \frac{1}{na^2\sqrt{1 - e^2}\sin i}\partial_i\bar R$.
-private def j2NodeRate (GM J₂ R a e i ω : ℝ) : ℝ :=
-  deriv (fun x => j2Averaged GM J₂ R a e x ω) i /
-    (meanMotion GM a * a ^ 2 * Real.sqrt (1 - e ^ 2) * Real.sin i)
-
--- Pericenter rate. Lagrange's equation for the pericenter, with
--- $\bar R = \langle\mathcal{R}\rangle$ and $\eta = \sqrt{1 - e^2}$:
--- $\dot\omega = \frac{\eta}{na^2e}\partial_e\bar R - \frac{\cot i}{na^2\eta}\partial_i\bar R$.
-private def j2PericenterRate (GM J₂ R a e i ω : ℝ) : ℝ :=
-  Real.sqrt (1 - e ^ 2) / (meanMotion GM a * a ^ 2 * e) *
-      deriv (fun x => j2Averaged GM J₂ R a x i ω) e -
-    Real.cos i / (meanMotion GM a * a ^ 2 * Real.sqrt (1 - e ^ 2) * Real.sin i) *
-      deriv (fun x => j2Averaged GM J₂ R a e x ω) i
-
--- Mean-anomaly rate. Lagrange's equation for the mean anomaly, with
--- $\bar R = \langle\mathcal{R}\rangle$:
--- $\dot{\mathcal{M}} = n - \frac{2}{na}\partial_a\bar R - \frac{1 - e^2}{na^2e}\partial_e\bar R$.
-private def j2MeanAnomalyRate (GM J₂ R a e i ω : ℝ) : ℝ :=
-  meanMotion GM a - 2 / (meanMotion GM a * a) * deriv (fun x => j2Averaged GM J₂ R x e i ω) a -
-    (1 - e ^ 2) / (meanMotion GM a * a ^ 2 * e) * deriv (fun x => j2Averaged GM J₂ R a x i ω) e
-
-/-- **Brouwer–Kozai $J_2$ nodal regression and critical-inclination theorem.**
-For $GM, R > 0$, $a > 0$, $0 < e < 1$, $0 < i < \pi$, $n = \sqrt{GM/a^3}$ and $p = a(1 - e^2)$, let
-$\langle\mathcal{R}\rangle$ be the average over the mean anomaly of the $J_2$ disturbing function
-$\mathcal{R} = -GMJ_2R^2P_2(\sin\varphi)/r^3$, with $P_2(x) = (3x^2 - 1)/2$ and latitude
-$\sin\varphi = \sin i\sin(\omega + f)$. The orbit-averaged rates that Lagrange's planetary equations
-give from $\langle\mathcal{R}\rangle$ are: $\partial\langle\mathcal{R}\rangle/\partial\omega = 0$,
-$\dot\Omega = -\frac{3}{2}nJ_2(R/p)^2\cos i$, $\dot\omega = \frac{3}{4}nJ_2(R/p)^2(5\cos^2 i - 1)$,
-and $\dot{\mathcal{M}} = n + \frac{3}{4}nJ_2(R/p)^2\sqrt{1 - e^2}(3\cos^2 i - 1)$. Hence for
-$J_2 > 0$ the node regresses for prograde and advances for retrograde orbits, and for $J_2 \ne 0$
-the pericenter is stationary iff $\cos^2 i = 1/5$, i.e. $i = \arccos(1/\sqrt{5})$ or
-$i = \pi - \arccos(1/\sqrt{5})$.
-
-Sources:
-- D. Brouwer, Solution of the problem of artificial satellite theory without drag, *The Astronomical
-  Journal* 64 (1959), pp. 378-397, [DOI:10.1086/107958](https://doi.org/10.1086/107958), credited
-  for the secular rates and the critical inclination, as presented in C. D. Murray and S. F.
-  Dermott, *Solar System Dynamics*, Cambridge University Press (1999), Chapter 6 (The Disturbing
-  Function), Section 6.11 (The effect of planetary oblateness), pp. 225-273,
-  [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817) (not read; unverified).
-- Y. Kozai, The motion of a close earth satellite, *The Astronomical Journal* 64 (1959), pp.
-  367-377, [DOI:10.1086/107957](https://doi.org/10.1086/107957), credited for the first-order
-  secular rates, as presented in C. D. Murray and S. F. Dermott, *Solar System Dynamics*,
-  Cambridge University Press (1999), Chapter 6 (The Disturbing Function), Section 6.11 (The
-  effect of planetary oblateness), pp. 225-273,
-  [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817) (not read;
-  unverified). -/
-public theorem_wanted brouwer_kozai_j2_critical_inclination (GM J₂ R a e i ω : ℝ)
-    (hGM : 0 < GM) (hR : 0 < R) (ha : 0 < a) (he0 : 0 < e) (he1 : e < 1)
-    (hi0 : 0 < i) (hipi : i < Real.pi) :
-    deriv (fun x => j2Averaged GM J₂ R a e i x) ω = 0 ∧
-    j2NodeRate GM J₂ R a e i ω =
-      -(3 / 2) * meanMotion GM a * J₂ * (R / (a * (1 - e ^ 2))) ^ 2 * Real.cos i ∧
-    j2PericenterRate GM J₂ R a e i ω =
-      3 / 4 * meanMotion GM a * J₂ * (R / (a * (1 - e ^ 2))) ^ 2 *
-        (5 * Real.cos i ^ 2 - 1) ∧
-    j2MeanAnomalyRate GM J₂ R a e i ω =
-      meanMotion GM a + 3 / 4 * meanMotion GM a * J₂ * (R / (a * (1 - e ^ 2))) ^ 2 *
-        Real.sqrt (1 - e ^ 2) * (3 * Real.cos i ^ 2 - 1) ∧
-    (0 < J₂ → (0 < Real.cos i → j2NodeRate GM J₂ R a e i ω < 0) ∧
-      (Real.cos i < 0 → 0 < j2NodeRate GM J₂ R a e i ω)) ∧
-    (J₂ ≠ 0 →
-      (j2PericenterRate GM J₂ R a e i ω = 0 ↔ Real.cos i ^ 2 = 1 / 5) ∧
-      (Real.cos i ^ 2 = 1 / 5 ↔
-        i = Real.arccos (1 / Real.sqrt 5) ∨ i = Real.pi - Real.arccos (1 / Real.sqrt 5)))
 
 /-! ## Colombo–Peale Cassini states -/
 
