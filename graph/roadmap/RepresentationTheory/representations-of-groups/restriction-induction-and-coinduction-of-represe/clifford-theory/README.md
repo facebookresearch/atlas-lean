@@ -20,6 +20,9 @@ Restriction to a normal subgroup keeps track of conjugate simple constituents. T
 
 - [Recognition of an induced module by its translates](induction-from-translates.md)
 - [Recovering a simple module by induction from its inertia group](clifford-induction-from-a-component.md)
+- [Coset decomposition of an induced module](coset-decomposition-of-an-induced-module.md)
+- [A simple inertia-group module restricts to copies of the fixed constituent](restriction-over-the-inertia-group-is-isotypic.md)
+- [The homogeneous component of a module induced from the inertia group](homogeneous-component-of-an-induced-module.md)
 - [Induction of a simple inertia-group module lying over a fixed constituent](inertia-induction-is-irreducible.md)
 - [Clifford correspondence over a fixed simple normal-subgroup module](clifford-correspondence.md)
 
