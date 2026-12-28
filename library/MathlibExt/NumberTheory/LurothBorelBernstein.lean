@@ -13,13 +13,13 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.Probability.BorelCantelli
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.LurothConsecutiveDigitsLeVolumeLurothDigitsGe
 
 /-!
 # Borel–Bernstein theorem for Lüroth digits
@@ -53,80 +53,26 @@ open scoped ENNReal Topology Function
 namespace MetaMathlibExt
 namespace volume_lurothDigit_ge_zero_one
 
-private abbrev unitInterval := Ioc (0 : ℝ) 1
-private noncomputable abbrev μ : Measure ℝ := volume.restrict unitInterval
+private noncomputable abbrev μ : Measure ℝ := volume.restrict lurothInterval
 
 private theorem prob_univ : μ univ = 1 := by
-  simp [μ, unitInterval]
-
-private theorem measurable_digit : Measurable lurothDigit := by
-  unfold lurothDigit
-  fun_prop
-
-private theorem measurable_map : Measurable lurothMap := by
-  unfold lurothMap
-  have hd : Measurable fun x => (lurothDigit x : ℝ) :=
-    (measurable_of_countable ((↑) : ℕ → ℝ)).comp measurable_digit
-  fun_prop
-
-private theorem measurable_seq (n : ℕ) : Measurable fun x => lurothDigitSeq x n :=
-  measurable_digit.comp (measurable_map.iterate n)
-
--- The branch with digit n + 2 is mapped affinely onto the entire unit interval.
-private def slope (n : ℕ) : ℝ := (n + 2) * (n + 1)
-
-private def affine (n : ℕ) (x : ℝ) : ℝ := slope n * x - (n + 1)
-
-private theorem branch_iff (n : ℕ) (x : ℝ) :
-    affine n x ∈ unitInterval ↔ x ∈ unitInterval ∧ lurothDigit x = n + 2 := by
-  let q : ℝ := n + 1
-  have hq : 1 ≤ q := by simp [q]
-  have hpos : 0 < q := by linarith
-  have hsucc : 0 < q + 1 := by positivity
-  have hlo : 0 < affine n x ↔ 1 < (q + 1) * x := by
-    have : affine n x = q * ((q + 1) * x - 1) := by unfold affine slope q; ring
-    rw [this, mul_pos_iff_of_pos_left hpos, sub_pos]
-  have hhi : affine n x ≤ 1 ↔ q * x ≤ 1 := by
-    have : affine n x - 1 = (q + 1) * (q * x - 1) := by unfold affine slope q; ring
-    rw [← sub_nonpos, this, ← mul_zero (q + 1), mul_le_mul_iff_right₀ hsucc, sub_nonpos]
-  rw [Set.mem_Ioc, hlo, hhi]
-  have hd (hx : 0 < x) : lurothDigit x = n + 2 ↔ q * x ≤ 1 ∧ 1 < (q + 1) * x := by
-    simp only [lurothDigit, Nat.succ.injEq, Nat.floor_eq_iff (by positivity : 0 ≤ 1 / x),
-      Nat.cast_add, Nat.cast_one, le_div_iff₀ hx, div_lt_iff₀ hx, q]
-  constructor
-  · rintro ⟨hl, hu⟩
-    have hx : 0 < x := pos_of_mul_pos_right (by linarith : 0 < (q + 1) * x) hsucc.le
-    exact ⟨⟨hx, le_trans (le_mul_of_one_le_left hx.le hq) hu⟩, (hd hx).2 ⟨hu, hl⟩⟩
-  · rintro ⟨hx, h⟩
-    exact ((hd hx.1).1 h).symm
-
-private theorem affine_eq_map {n : ℕ} {x : ℝ} (h : lurothDigit x = n + 2) :
-    affine n x = lurothMap x := by
-  simp [affine, slope, lurothMap, h]
-  ring
-
-private theorem volume_affine (n : ℕ) (t : Set ℝ) :
-    volume (affine n ⁻¹' t) = ENNReal.ofReal (slope n)⁻¹ * volume t := by
-  have hp : 0 < slope n := by unfold slope; positivity
-  change volume ((slope n * ·) ⁻¹' ((· + -((n : ℝ) + 1)) ⁻¹' t)) = _
-  rw [Real.volume_preimage_mul_left hp.ne', abs_of_pos (inv_pos.mpr hp),
-    measure_preimage_add_right]
+  simp [μ, lurothInterval]
 
 -- Disintegrate over the first digit. The distribution of the remaining orbit on each
 -- branch is a constant multiple of the same restricted Lebesgue measure.
 private theorem branch_sum (D : Set ℕ) (t : Set ℝ) (ht : MeasurableSet t) :
     μ (lurothDigit ⁻¹' D ∩ lurothMap ⁻¹' t) =
-      (∑' n : {n : ℕ // n + 2 ∈ D}, ENNReal.ofReal (slope n)⁻¹) * μ t := by
-  let B (n : {n : ℕ // n + 2 ∈ D}) := affine n ⁻¹' (t ∩ unitInterval)
+      (∑' n : {n : ℕ // n + 2 ∈ D}, ENNReal.ofReal (lurothSlope n)⁻¹) * μ t := by
+  let B (n : {n : ℕ // n + 2 ∈ D}) := lurothAffine n ⁻¹' (t ∩ lurothInterval)
   have hB (n) (x : ℝ) : x ∈ B n ↔
-      x ∈ unitInterval ∧ lurothDigit x = n.val + 2 ∧ lurothMap x ∈ t := by
-    change (affine n x ∈ t ∧ affine n x ∈ unitInterval) ↔ _
-    rw [branch_iff]
+      x ∈ lurothInterval ∧ lurothDigit x = n.val + 2 ∧ lurothMap x ∈ t := by
+    change (lurothAffine n x ∈ t ∧ lurothAffine n x ∈ lurothInterval) ↔ _
+    rw [lurothAffine_mem_iff]
     constructor
     · rintro ⟨htx, hx, hd⟩
-      exact ⟨hx, hd, affine_eq_map hd ▸ htx⟩
+      exact ⟨hx, hd, lurothAffine_eq_lurothMap hd ▸ htx⟩
     · rintro ⟨hx, hd, htx⟩
-      exact ⟨affine_eq_map hd ▸ htx, hx, hd⟩
+      exact ⟨lurothAffine_eq_lurothMap hd ▸ htx, hx, hd⟩
   have hdisj : Pairwise (Disjoint on B) := by
     intro i j hij
     apply disjoint_left.2
@@ -136,24 +82,23 @@ private theorem branch_sum (D : Set ℕ) (t : Set ℝ) (ht : MeasurableSet t) :
     exact hij (Subtype.ext (Nat.add_right_cancel (hi_eq.symm.trans hj_eq)))
   have hm (n) : MeasurableSet (B n) := by
     apply (ht.inter measurableSet_Ioc).preimage
-    unfold affine
+    unfold lurothAffine
     fun_prop
   rw [Measure.restrict_apply' measurableSet_Ioc]
-  have heq : (lurothDigit ⁻¹' D ∩ lurothMap ⁻¹' t) ∩ unitInterval = ⋃ n, B n := by
+  have heq : (lurothDigit ⁻¹' D ∩ lurothMap ⁻¹' t) ∩ lurothInterval = ⋃ n, B n := by
     ext x
     simp only [mem_inter_iff, mem_preimage, mem_iUnion, hB]
     constructor
     · rintro ⟨⟨hd, htx⟩, hx⟩
-      have h : 1 ≤ ⌊1 / x⌋₊ :=
-        (Nat.one_le_floor_iff _).2 ((le_div_iff₀ hx.1).2 (by simpa using hx.2))
-      have he : lurothDigit x = (lurothDigit x - 2) + 2 := by unfold lurothDigit; omega
+      have he : lurothDigit x = (lurothDigit x - 2) + 2 :=
+        (Nat.sub_add_cancel (one_lt_lurothDigit hx)).symm
       exact ⟨⟨_, he ▸ hd⟩, hx, he, htx⟩
     · rintro ⟨n, hx, hd, htx⟩
       exact ⟨⟨hd ▸ n.property, htx⟩, hx⟩
   rw [heq, measure_iUnion hdisj hm, ← ENNReal.tsum_mul_right]
   congr 1
   funext n
-  exact (volume_affine n _).trans (by rw [Measure.restrict_apply' measurableSet_Ioc])
+  exact (volume_preimage_lurothAffine n _).trans (by rw [Measure.restrict_apply' measurableSet_Ioc])
 
 private theorem first_tail (D : Set ℕ) (t : Set ℝ) (ht : MeasurableSet t) :
     μ (lurothDigit ⁻¹' D ∩ lurothMap ⁻¹' t) = μ (lurothDigit ⁻¹' D) * μ t := by
@@ -171,7 +116,7 @@ private theorem block_measure (D : ℕ → Set ℕ) (n : ℕ) :
   | succ n ih =>
     let tail := block (fun i => D (i + 1)) n
     have htail : MeasurableSet tail :=
-      .iInter fun i => .iInter fun _ => (measurable_seq i) (.of_discrete)
+      .iInter fun i => .iInter fun _ => (measurable_lurothDigitSeq_apply i) (.of_discrete)
     have heq : block D (n + 1) = lurothDigit ⁻¹' D 0 ∩ lurothMap ⁻¹' tail := by
       ext x
       simp only [block, tail, mem_inter_iff, mem_preimage, mem_iInter, Finset.mem_range]
@@ -211,7 +156,7 @@ private theorem marginal (D : ℕ → Set ℕ) (i : ℕ) :
 
 private theorem indep (D : ℕ → Set ℕ) :
     iIndepSet (fun i => (fun x => lurothDigitSeq x i) ⁻¹' D i) μ := by
-  apply (iIndepSet_iff_meas_biInter (fun i => (measurable_seq i) (.of_discrete))).2
+  apply (iIndepSet_iff_meas_biInter (fun i => (measurable_lurothDigitSeq_apply i) (.of_discrete))).2
   intro s
   simpa only [marginal D] using finite_law D s
 
@@ -266,7 +211,7 @@ private theorem first_digit_mass (d : ℕ) :
       ⟨⟨⟨n, rfl⟩⟩, fun j => Subtype.ext (Nat.add_right_cancel j.property)⟩
     have hdefault : (default : {j : ℕ // j + 2 ∈ ({n + 2} : Set ℕ)}).val = n := rfl
     have hs : (↑n + 2 : ℝ) - 1 = ↑n + 1 := by ring
-    simp [hdefault, slope, hs, one_div]
+    simp [hdefault, lurothSlope, hs, one_div]
   · have : IsEmpty {j : ℕ // j + 2 ∈ ({d} : Set ℕ)} :=
       ⟨fun j => hd (show 2 ≤ d from j.property ▸ Nat.le_add_left 2 j.val)⟩
     simp [hd]
@@ -284,16 +229,16 @@ public theorem measurePreserving_digitSeq :
         (Measure.infinitePi fun _ : ℕ => ν) := by
   have : IsProbabilityMeasure μ := ⟨prob_univ⟩
   refine ⟨μ.map lurothDigit,
-    (Measure.isProbabilityMeasure_map_iff measurable_digit.aemeasurable).2 ‹_›,
-    fun d => ?_, measurable_pi_iff.2 measurable_seq, ?_⟩
-  · rw [Measure.map_apply measurable_digit (measurableSet_singleton d), first_digit_mass]
+    (Measure.isProbabilityMeasure_map_iff measurable_lurothDigit.aemeasurable).2 ‹_›,
+    fun d => ?_, measurable_pi_iff.2 measurable_lurothDigitSeq_apply, ?_⟩
+  · rw [Measure.map_apply measurable_lurothDigit (measurableSet_singleton d), first_digit_mass]
   · rw [show lurothDigitSeq = (fun x i => lurothDigitSeq x i) from rfl,
-      indepFun.map_fun_eq_infinitePi_map measurable_seq]
+      indepFun.map_fun_eq_infinitePi_map measurable_lurothDigitSeq_apply]
     congr 1
     funext i
     ext s hs
-    rw [Measure.map_apply (measurable_seq i) hs, Measure.map_apply measurable_digit hs,
-      marginal (fun _ => s)]
+    rw [Measure.map_apply (measurable_lurothDigitSeq_apply i) hs,
+      Measure.map_apply measurable_lurothDigit hs, marginal (fun _ => s)]
 
 end volume_lurothConsecutiveDigits_zero_one_integral
 
@@ -314,7 +259,7 @@ public theorem volume_lurothDigit_ge_zero_one (Ψ : ℕ → ℝ) (hΨ : ∀ n, 0
       (¬ Summable (fun n => (Ψ n)⁻¹) → volume E = 1) := by
   let D (n : ℕ) : Set ℕ := {d | Ψ n ≤ (d : ℝ)}
   let A (n : ℕ) := (fun x => lurothDigitSeq x n) ⁻¹' D n
-  have hA (n) : MeasurableSet (A n) := (measurable_seq n) .of_discrete
+  have hA (n) : MeasurableSet (A n) := (measurable_lurothDigitSeq_apply n) .of_discrete
   have hE : volume {x ∈ Set.Ioc (0 : ℝ) 1 | ∃ᶠ n in atTop, Ψ n ≤ lurothDigitSeq x n} =
       μ (limsup A atTop) := by
     rw [Measure.restrict_apply' measurableSet_Ioc]

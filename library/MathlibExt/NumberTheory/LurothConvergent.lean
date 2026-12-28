@@ -95,17 +95,15 @@ Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Section 2. -/
 public def lurothConvergent (d : ℕ → ℕ) (n : ℕ) : ℚ :=
   ∑ k ∈ Finset.range (n + 1), 1 / (lurothDenominator d k : ℚ)
 
-namespace lurothConvergent_lt_le
-
-private theorem digit_gt_one {y : ℝ} (hy : y ∈ Set.Ioc 0 1) : 1 < lurothDigit y :=
+theorem one_lt_lurothDigit {y : ℝ} (hy : y ∈ Set.Ioc 0 1) : 1 < lurothDigit y :=
   Nat.lt_add_one_iff.mpr <| (Nat.one_le_floor_iff _).2 <|
     (le_div_iff₀ hy.1).2 (by simpa using hy.2)
 
-private theorem mapsTo : Set.MapsTo lurothMap (Set.Ioc 0 1) (Set.Ioc 0 1) := by
+theorem mapsTo_lurothMap : Set.MapsTo lurothMap (Set.Ioc 0 1) (Set.Ioc 0 1) := by
   intro y hy
   let a : ℝ := ⌊1 / y⌋₊
   have ha : 0 < a := by
-    exact Nat.cast_pos.mpr (Nat.succ_lt_succ_iff.mp (digit_gt_one hy))
+    exact Nat.cast_pos.mpr (Nat.succ_lt_succ_iff.mp (one_lt_lurothDigit hy))
   have hlo : a * y ≤ 1 := (le_div_iff₀ hy.1).1 (Nat.floor_le (one_div_nonneg.mpr hy.1.le))
   have hhi : 1 < (a + 1) * y := (div_lt_iff₀ hy.1).1 (Nat.lt_floor_add_one _)
   have hmap : lurothMap y = a * ((a + 1) * y - 1) := by
@@ -114,8 +112,6 @@ private theorem mapsTo : Set.MapsTo lurothMap (Set.Ioc 0 1) (Set.Ioc 0 1) := by
   rw [Set.mem_Ioc, hmap]
   refine ⟨mul_pos ha (sub_pos.mpr hhi), ?_⟩
   nlinarith [mul_le_mul_of_nonneg_left hlo (show 0 ≤ a + 1 by positivity)]
-
-end lurothConvergent_lt_le
 
 /-- **Lüroth convergents approximate from below.** Let $x \in (0, 1]$ have Lüroth digits
 $d_0, d_1, d_2, \dots$ (numbered from $0$), Lüroth denominators $Q_0, Q_1, Q_2, \dots$ and Lüroth
@@ -131,8 +127,8 @@ public theorem lurothConvergent_lt_le (x : ℝ) (hx : x ∈ Set.Ioc 0 1) (n : �
         1 / (((lurothDigitSeq x n : ℝ) - 1) * lurothDenominator (lurothDigitSeq x) n) := by
   let d := lurothDigitSeq x
   let u (k : ℕ) := lurothMap^[k] x
-  have hu (k : ℕ) : u k ∈ Set.Ioc 0 1 := lurothConvergent_lt_le.mapsTo.iterate k hx
-  have hd (k : ℕ) : 1 < d k := lurothConvergent_lt_le.digit_gt_one (hu k)
+  have hu (k : ℕ) : u k ∈ Set.Ioc 0 1 := mapsTo_lurothMap.iterate k hx
+  have hd (k : ℕ) : 1 < d k := one_lt_lurothDigit (hu k)
   have hd' (k : ℕ) : (1 : ℝ) < d k := by exact_mod_cast hd k
   let p (k : ℕ) : ℝ := ∏ j ∈ Finset.range k, (d j : ℝ) * (d j - 1 : ℝ)
   have hp (k : ℕ) : 0 < p k :=
