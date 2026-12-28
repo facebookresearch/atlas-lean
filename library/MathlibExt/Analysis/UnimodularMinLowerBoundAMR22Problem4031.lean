@@ -5,8 +5,11 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Analysis.UltraflatUnimodularPolynomialsAMR22Problem4031
+
+/-!
 # Unimodular polynomials with large minimum on the circle (Hayman-Lingham, Problem 4.31, (D4))
 
 W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Problem 4.31 (P. Erdős and D.
@@ -15,12 +18,6 @@ polynomial of the form (D1) for which `min_{|z|=1} |f(z)| > (1 - ε) n^{1/2}` (D
 `ε` if `n > n₀(ε)`? Perhaps there is an `n`-th degree polynomial of the form (D1) for which, for all
 `z`, `|z| = 1`, `(1 - ε) n^{1/2} < |f(z)| < (1 + ε) n^{1/2}` (D5).
 -/
-
-module
-
-public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Complex.Norm
-public import MathlibExt.Analysis.UltraflatUnimodularPolynomialsAMR22Problem4031
 
 @[expose] public section
 
@@ -34,11 +31,10 @@ UM-02304031 (`AMR-022-4031`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 Only (D4) is stated here; (D5) is proved in
 `MathlibExt.Analysis.UltraflatUnimodularPolynomialsAMR22Problem4031`, which this module imports.
 The other parts of Problem 4.31: (D2) for unimodular
-coefficients is refuted (WantedExt `UnimodularPolynomialSupNormErdosProblem230Wanted`, the same
+coefficients is refuted (`MathlibExt.Analysis.UnimodularPolynomialSupNorm`, the same
 problem as Erdős Problem 230); (D2) for coefficients `±1` is the wanted entry
 WantedExt `ErdosProblem1150Wanted`; whether `n^{3/10+ε}` can be replaced by `n^ε` in (D3)
-and whether (D5) holds with `n^{1/2} + O(1)` are the open entry
-`OpenConjectures/Analysis/UnimodularPolynomialFlatnessErrorTerms`; (D2) for sparse `±1` polynomials
+and whether (D5) holds with `n^{1/2} + O(1)` are not stated here; (D2) for sparse `±1` polynomials
 is not formalized. '`n > n₀(ε)`' is read as: for every `ε > 0` there is `n₀` such that for every `n
 > n₀` some polynomial of degree `n` of the form (D1) satisfies the bound; the minimum over the
 circle exceeds a bound iff every value does, since the circle is compact.
@@ -62,6 +58,11 @@ Erdős–Newman conjecture, 'Problem 4.31 in [Ha74]'): 'Kahane constructed ultra
 and Bourgain (JEMS 2009) improve the error to O(n^{7/18} (log n)^{O(1)}),
 https://www.erdosproblems.com/230.
 -/
-public theorem_wanted unimodularMinLowerBound_holds : unimodularMinLowerBound
+theorem unimodularMinLowerBound_holds : unimodularMinLowerBound := by
+  intro ε hε
+  obtain ⟨n₀, h⟩ := unimodularUltraflat_holds ε hε
+  refine ⟨n₀, fun n hn => ?_⟩
+  obtain ⟨a, ha, hz⟩ := h n hn
+  exact ⟨a, ha, fun z hz' => (hz z hz').1⟩
 
 end MathlibExt.Analysis.UltraflatUnimodularPolynomialsAMR22Problem4031Wanted
