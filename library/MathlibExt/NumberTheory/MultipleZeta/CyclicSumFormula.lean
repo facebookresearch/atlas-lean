@@ -30,9 +30,9 @@ open Topology
 
 section
 open scoped BigOperators
-open MetaMathlibExt.CyclicSum (rotate_eq_get_cons_tail sum_rotate_succ partial_fraction_real
-  harmTail pos_cons_iff prod_cons_split tsum_inv_mul_inv_sub_reindex
-  tsum_inv_mul_inv_sub_eq_inv_mul_sum inv_pow_pred_mul_inv decomp_leading_ones)
+open MetaMathlibExt.CyclicSum (rotate_eq_get_cons_tail rotate_tail_append_get sum_rotate_succ
+  partial_fraction_cyclic harmTail chain_cons_iff pos_cons_iff prod_cons_split
+  tsum_inv_mul_inv_sub_eq inv_pow_pred_mul_inv decomp_leading_ones)
 
 namespace MetaMathlibExt
 
@@ -179,15 +179,6 @@ theorem rightIndex_isAdmissibleOrEmpty (k : List ℕ) (hk_pos : ∀ n ∈ k, 1 �
     (j : Fin k.length) :
     (rightIndex k hk_pos j).IsAdmissibleOrEmpty := by
   exact Or.inl (toIndex_isAdmissible _ _ (rightList_adm k hk_pos j))
-
-private lemma rotate_tail_append_get (k : List ℕ) (j : Fin k.length) :
-    (k.rotate j.1).tail ++ [k.get j] = k.rotate (j.1 + 1) := by
-  have h := rotate_eq_get_cons_tail k j
-  have hrr : k.rotate (j.1 + 1) = (k.rotate j.1).tail ++ [k.get j] := by
-    conv_lhs => rw [← List.rotate_rotate]
-    conv_lhs => rw [h]
-    rw [show (1 : ℕ) = 0 + 1 from rfl, List.rotate_cons_succ, List.rotate_zero]
-  exact hrr.symm
 
 -- D1: nested finite sums over decreasing chains; bottom weight `w` at the chain bottom
 -- (or at `A` itself when the list is empty).
@@ -362,111 +353,6 @@ private lemma tsum_Ioo_swap (F : ℕ → ℕ → ℝ≥0∞) :
     rw [tsum_congr (fun x => ite_eq_right (fun h : 0 < x ∧ 0 < y ∧ y < x => hy h.2.1)),
       tsum_zero]
 
--- N5 transfer to ℝ≥0∞ via `toReal` injectivity from `partial_fraction_real`.
--- Note: sign corrected from `-` to `+`.
-private lemma partial_fraction_cyclic (x c L : ℕ) (hc : 1 ≤ c) (hcx : c < x) (hL : 1 ≤ L) :
-    ((x : ℝ≥0∞) ^ L)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹
-      + ∑ i ∈ Finset.Icc 1 (L - 1),
-        ((x : ℝ≥0∞) ^ (L - i + 1))⁻¹ * ((c : ℝ≥0∞) ^ i)⁻¹
-      = (x : ℝ≥0∞)⁻¹ * ((c : ℝ≥0∞) ^ (L - 1))⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ := by
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : L ≠ 0)
-  simp only [Nat.succ_eq_add_one] at *
-  rw [Nat.add_sub_cancel]
-  have hx0 : x ≠ 0 := by omega
-  have hc0' : c ≠ 0 := by omega
-  have hsub0 : x - c ≠ 0 := by omega
-  have hxE0 : (x : ℝ≥0∞) ≠ 0 := by exact_mod_cast hx0
-  have hcE0 : (c : ℝ≥0∞) ≠ 0 := by exact_mod_cast hc0'
-  have hsubE0 : ((x - c : ℕ) : ℝ≥0∞) ≠ 0 := by exact_mod_cast hsub0
-  have hxET : (x : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top x
-  have hcET : (c : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top c
-  have hsubET : ((x - c : ℕ) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
-  have hpowE_ne_zero : ∀ (a : ℝ≥0∞) (k : ℕ), a ≠ 0 → a ^ k ≠ 0 :=
-    fun a k ha => ENNReal.pow_ne_zero ha k
-  have hA_ne : ((x : ℝ≥0∞) ^ (n + 1))⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ ≠ ⊤ :=
-    ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr (hpowE_ne_zero _ _ hxE0))
-      (ENNReal.inv_ne_top.mpr hsubE0)
-  have hS_ne : ∀ i ∈ Finset.Icc 1 n,
-      ((x : ℝ≥0∞) ^ (n + 1 - i + 1))⁻¹ * ((c : ℝ≥0∞) ^ i)⁻¹ ≠ ⊤ := by
-    intro i _
-    exact ENNReal.mul_ne_top
-      (ENNReal.inv_ne_top.mpr (hpowE_ne_zero _ _ hxE0))
-      (ENNReal.inv_ne_top.mpr (hpowE_ne_zero _ _ hcE0))
-  have hLHS_ne : ((x : ℝ≥0∞) ^ (n + 1))⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹
-      + ∑ i ∈ Finset.Icc 1 n,
-        ((x : ℝ≥0∞) ^ (n + 1 - i + 1))⁻¹ * ((c : ℝ≥0∞) ^ i)⁻¹ ≠ ⊤ :=
-    ENNReal.add_ne_top.mpr ⟨hA_ne, ENNReal.sum_ne_top.mpr hS_ne⟩
-  have hRHS_ne : (x : ℝ≥0∞)⁻¹ * ((c : ℝ≥0∞) ^ n)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ ≠ ⊤ :=
-    ENNReal.mul_ne_top
-      (ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr hxE0)
-        (ENNReal.inv_ne_top.mpr (hpowE_ne_zero _ _ hcE0)))
-      (ENNReal.inv_ne_top.mpr hsubE0)
-  rw [← ENNReal.toReal_eq_toReal_iff' hLHS_ne hRHS_ne]
-  rw [ENNReal.toReal_add hA_ne (ENNReal.sum_ne_top.mpr hS_ne)]
-  rw [ENNReal.toReal_sum hS_ne]
-  simp only [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_pow,
-    ENNReal.toReal_natCast]
-  have hxR : (0 : ℝ) < (x : ℝ) := by exact_mod_cast (by omega : 0 < x)
-  have hcR : (0 : ℝ) < (c : ℝ) := by exact_mod_cast (by omega : 0 < c)
-  have hcxR : (c : ℝ) < (x : ℝ) := by exact_mod_cast hcx
-  have hsub : ((((x - c : ℕ))) : ℝ) = (x : ℝ) - (c : ℝ) :=
-    Nat.cast_sub (le_of_lt hcx)
-  have hreal := partial_fraction_real (x : ℝ) (c : ℝ) n hxR hcR hcxR
-  simp only [one_div, mul_inv] at hreal
-  rw [hsub]
-  exact hreal
-
--- Chain condition on `Fin.cons` splits into the tail chain plus the below-top bound.
-private lemma chain_cons_iff (n y : ℕ) (n' : Fin n → ℕ) :
-    (∀ a b : Fin (n + 1), a < b →
-      Fin.cons (α := fun _ => ℕ) y n' b < Fin.cons (α := fun _ => ℕ) y n' a)
-    ↔ (∀ a b : Fin n, a < b → n' b < n' a) ∧ (∀ i, n' i < y) := by
-  constructor
-  · intro h
-    refine ⟨?_, ?_⟩
-    · intro a b hab
-      have hss : a.succ < b.succ := Fin.succ_lt_succ_iff.mpr hab
-      have h2 := h a.succ b.succ hss
-      simp only [Fin.cons_succ] at h2
-      exact h2
-    · intro i
-      have h0s : (0 : Fin (n + 1)) < i.succ :=
-        Fin.pos_iff_ne_zero.mpr (Fin.succ_ne_zero i)
-      have h2 := h 0 i.succ h0s
-      simp only [Fin.cons_succ, Fin.cons_zero] at h2
-      exact h2
-  · intro h a b hab
-    obtain ⟨hc', hb'⟩ := h
-    rcases Fin.eq_zero_or_eq_succ a with rfl | ⟨i, rfl⟩
-    · rcases Fin.eq_zero_or_eq_succ b with rfl | ⟨j, rfl⟩
-      · exact absurd hab (lt_irrefl 0)
-      · simp only [Fin.cons_succ, Fin.cons_zero]
-        exact hb' j
-    · rcases Fin.eq_zero_or_eq_succ b with rfl | ⟨j, rfl⟩
-      · exact absurd hab (not_lt_of_ge (Fin.zero_le _))
-      · have hij : i < j := Fin.succ_lt_succ_iff.mp hab
-        simp only [Fin.cons_succ]
-        exact hc' i j hij
-
--- Upper bound on `Fin.cons` splits into head and tail bounds.
-private lemma bnd_cons_iff (n y A : ℕ) (n' : Fin n → ℕ) :
-    (∀ a : Fin (n + 1), Fin.cons (α := fun _ => ℕ) y n' a < A) ↔ (y < A ∧ ∀ a, n' a < A) := by
-  constructor
-  · intro h
-    refine ⟨?_, ?_⟩
-    · have h2 := h 0
-      rwa [Fin.cons_zero] at h2
-    · intro a
-      have h2 := h a.succ
-      rwa [Fin.cons_succ] at h2
-  · intro h a
-    obtain ⟨hyA, hb'⟩ := h
-    rcases Fin.eq_zero_or_eq_succ a with rfl | ⟨i, rfl⟩
-    · rw [Fin.cons_zero]
-      exact hyA
-    · rw [Fin.cons_succ]
-      exact hb' i
-
 /-- **Splitting off the head variable of a tuple sum.** Let `h : ℕ` and the list `tl` of
 natural numbers be the exponents. Let `C` be a decidable predicate on tuples
 `Fin (tl.length + 1) → ℕ` and `Q` a decidable predicate on `ℕ` such that `C (Fin.cons y n')` holds
@@ -523,8 +409,8 @@ private lemma zetaE_bounded_eq_tailW (t : List ℕ) (A : ℕ) :
       exact Fin.elim0 i
   | cons h tl ih =>
     refine (tsum_cons_split h tl _ (fun y => 0 < y ∧ y < A) (fun y n' => ?_)).trans ?_
-    · refine (and_congr (chain_cons_iff _ y n')
-        (and_congr (pos_cons_iff _ y n') (bnd_cons_iff _ y A n'))).trans ?_
+    · refine (and_congr (chain_cons_iff (· < ·) y n')
+        (and_congr (pos_cons_iff _ y n') Fin.forall_fin_succ)).trans ?_
       constructor
       · intro h
         obtain ⟨⟨hc', hb'⟩, ⟨hy0, hp'⟩, ⟨hyA, _⟩⟩ := h
@@ -556,7 +442,7 @@ private lemma zetaE_bounded_eq_tailW (t : List ℕ) (A : ℕ) :
 private lemma zetaE_cons_eq_zetaR (e : ℕ) (t : List ℕ) : zetaE (e :: t) = zetaR (e :: t) := by
   unfold zetaE zetaR topSum
   refine (tsum_cons_split e t _ (fun x => 0 < x) (fun x n' => ?_)).trans ?_
-  · refine (and_congr (chain_cons_iff _ x n') (pos_cons_iff _ x n')).trans ?_
+  · refine (and_congr (chain_cons_iff (· < ·) x n') (pos_cons_iff _ x n')).trans ?_
     constructor
     · intro h
       obtain ⟨⟨hc', hb'⟩, ⟨hx0, hp'⟩⟩ := h
@@ -757,84 +643,6 @@ private lemma zetaR_ne_top (e : ℕ) (t : List ℕ) (he : 2 ≤ e) (ht : ∀ x �
     zetaR (e :: t) ≠ ⊤ := by
   rw [← zetaE_cons_eq_zetaR]
   exact zetaE_ne_top e t he ht
-
-open Topology
-
--- N6: transfer to ℝ≥0∞
-private lemma tsum_inv_mul_inv_sub_eq (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) :
-    (∑' x : ℕ, (if A < x then (x : ℝ≥0∞)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ else 0))
-      = (c : ℝ≥0∞)⁻¹ * harmTail A c := by
-  have hne : ∀ x : ℕ,
-      (if A < x then (x : ℝ≥0∞)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ else 0) ≠ ⊤ := by
-    intro x
-    split_ifs with hx
-    · apply ENNReal.mul_ne_top
-      · rw [ENNReal.inv_ne_top]
-        have : x ≠ 0 := by omega
-        exact_mod_cast this
-      · rw [ENNReal.inv_ne_top]
-        have : x - c ≠ 0 := by omega
-        exact_mod_cast this
-    · exact bot_ne_top
-  have hmain : (∑' x : ℕ,
-        (if A < x then (x : ℝ≥0∞)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ else 0)).toReal
-      = (c : ℝ)⁻¹ * ∑ d ∈ Finset.range c, ((((A - d : ℕ)) : ℝ))⁻¹ := by
-    rw [ENNReal.tsum_toReal_eq hne]
-    have hterm : ∀ x : ℕ,
-        ((if A < x then (x : ℝ≥0∞)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ else 0)).toReal
-        = (if A < x then ((x : ℝ))⁻¹ * ((((x - c : ℕ)) : ℝ))⁻¹ else 0) := by
-      intro x
-      split_ifs with hx
-      · rw [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_inv,
-          ENNReal.toReal_natCast, ENNReal.toReal_natCast]
-      · exact ENNReal.toReal_zero
-    rw [tsum_congr hterm, tsum_inv_mul_inv_sub_reindex c A,
-      tsum_inv_mul_inv_sub_eq_inv_mul_sum c A hc hca]
-  have hval0 : (c : ℝ)⁻¹ * ∑ d ∈ Finset.range c, ((((A - d : ℕ)) : ℝ))⁻¹ ≠ 0 := by
-    apply mul_ne_zero
-    · have hcR : (0:ℝ) < (c : ℝ) := by exact_mod_cast (by omega : 0 < c)
-      exact inv_ne_zero (ne_of_gt hcR)
-    · apply ne_of_gt
-      apply Finset.sum_pos
-      · intro d hd
-        have hdc : d < c := Finset.mem_range.mp hd
-        have hpos : (0:ℝ) < ((((A - d : ℕ)) : ℝ)) := by
-          have h1 : 0 < A - d := by omega
-          exact_mod_cast h1
-        exact inv_pos.mpr hpos
-      · exact Finset.nonempty_range_iff.mpr (by omega : c ≠ 0)
-  have hfin : (∑' x : ℕ,
-      (if A < x then (x : ℝ≥0∞)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ else 0)) ≠ ⊤ := by
-    intro hcon
-    apply hval0
-    have h0 : (∑' x : ℕ,
-      (if A < x then (x : ℝ≥0∞)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹ else 0)).toReal = 0 := by
-      rw [hcon]
-      exact ENNReal.toReal_top
-    rw [hmain] at h0
-    exact h0
-  have hof := congrArg ENNReal.ofReal hmain
-  rw [ENNReal.ofReal_toReal hfin] at hof
-  have hfin_eq : ∀ d ∈ Finset.range c,
-      ENNReal.ofReal ((((A - d : ℕ)) : ℝ))⁻¹ = ((((A - d : ℕ)) : ℝ≥0∞))⁻¹ := by
-    intro d hd
-    have hdc : d < c := Finset.mem_range.mp hd
-    have hpos : (0:ℝ) < ((((A - d : ℕ)) : ℝ)) := by
-      have h1 : 0 < A - d := by omega
-      exact_mod_cast h1
-    rw [ENNReal.ofReal_inv_of_pos hpos, ENNReal.ofReal_natCast]
-  have hcR : (0:ℝ) < (c : ℝ) := by exact_mod_cast (by omega : 0 < c)
-  rw [hof]
-  rw [ENNReal.ofReal_mul (inv_nonneg.mpr (Nat.cast_nonneg c))]
-  rw [ENNReal.ofReal_inv_of_pos hcR]
-  rw [ENNReal.ofReal_natCast]
-  unfold harmTail
-  have hnn2 : ∀ d ∈ Finset.range c, (0:ℝ) ≤ ((((A - d : ℕ)) : ℝ))⁻¹ := by
-    intro d hd
-    positivity
-  rw [ENNReal.ofReal_sum_of_nonneg hnn2]
-  congr 1
-  exact Finset.sum_congr rfl (fun d hd => hfin_eq d hd)
 
 -- N7: split identity, steps A+B.
 private lemma cycT_add_sum_zetaR_eq (L : ℕ) (hL : 1 ≤ L) (rest : List ℕ) :
@@ -1182,7 +990,7 @@ theorem hoffman_ohno_cyclic_sum_formula_strict
     have hLa : k.rotate j.1 = k.get j :: (k.rotate j.1).tail :=
       rotate_eq_get_cons_tail k j
     have hLb : (k.rotate j.1).tail ++ [k.get j] = k.rotate (j.1 + 1) :=
-      CyclicSumFormula.rotate_tail_append_get k j
+      rotate_tail_append_get k j
     have hLpos : 1 ≤ k.get j := hk_pos _ (List.get_mem k j)
     have h9 := CyclicSumFormula.cycT_rotation_step (k.get j) hLpos
       (k.rotate j.1).tail
