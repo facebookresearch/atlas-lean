@@ -4,6 +4,7 @@
 
 - [Projectivity via a section of the canonical free cover](projective-modules-and-the-canonical-free-cover.md)
 - [Lifting a map from a projective semimodule through a surjection](projective-lifting.md)
+- [Modules with a basis are projective](module-cat-projective-of-free.md)
 - [Schanuel’s comparison of two projective presentations](schanuels-comparison-of-projective-presentations.md)
 
 ## Finiteness of kernels and summands
