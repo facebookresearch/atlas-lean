@@ -34,7 +34,7 @@ example :
   have ho : Pairwise fun i j => ⟪u i, u j⟫ = 0 := by
     intro i j hij
     fin_cases i <;> fin_cases j <;>
-      norm_num [u, PiLp.inner_apply, Fin.sum_univ_three] at hij ⊢
+      first | exact (hij rfl).elim | norm_num [u, PiLp.inner_apply, Fin.sum_univ_three]
   have h := sum_sq_orthogonal_directions (q := 2) (d := 3) (by decide) (by decide) u hu ho
   have hz : ⟪U.starProjection z, z⟫ = 5 := by
     refine (h z).2.trans ?_
