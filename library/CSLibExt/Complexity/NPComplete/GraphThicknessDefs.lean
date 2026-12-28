@@ -42,4 +42,25 @@ def GraphThicknessFeasible (i : GraphThicknessInstance) : Prop :=
   ∃ f : Fin i.2.1.length → Fin i.2.2, ∀ c,
     (Cslib.Complexity.Karp.edgeGraph i.1 (edgeClass i f c)).IsPlanar
 
+open Cslib.Complexity.Karp (edgeGraph)
+
+/-- If the graph of an edge list on `Fin n` is planar, then for any `k ≥ 1` the positions of
+that list can be assigned to `k` possibly empty planar layers on the same vertices. -/
+theorem GraphThicknessFeasible.of_isPlanar {n k : ℕ} {E : List (ℕ × ℕ)}
+    (hk : 1 ≤ k) (h : (edgeGraph n E).IsPlanar) : GraphThicknessFeasible (n, E, k) := by
+  -- Put every edge in layer zero. The same drawing works for every layer, even an empty one.
+  let layer : Fin E.length → Fin k := fun _ => ⟨0, hk⟩
+  refine ⟨layer, fun c => ?_⟩
+  have hsub : edgeClass (n, E, k) layer c ⊆ E := by
+    intro e he
+    obtain ⟨j, _, rfl⟩ := List.mem_map.mp he
+    exact E.get_mem j
+  have hle : edgeGraph n (edgeClass (n, E, k) layer c) ≤ edgeGraph n E := by
+    intro u v huv
+    exact ⟨huv.1, huv.2.imp (fun he => hsub he) (fun he => hsub he)⟩
+  rcases h with h | ⟨f, hf, hne, hcross⟩
+  · exact Or.inl h
+  · exact Or.inr ⟨f, hf, fun _ _ huv => hne (hle huv),
+      fun _ _ _ _ huv hxy => hcross (hle huv) (hle hxy)⟩
+
 end MetaMathlibExt.Complexity.NPComplete.GraphThickness

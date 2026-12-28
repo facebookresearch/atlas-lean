@@ -1253,19 +1253,21 @@ private theorem formed {l : List Site} {T : Tiling} (hl : l.Nodup) (h : Joined l
     simp only [goal, nodes, List.length_flatMap, List.length_map]
     exact List.sum_le_sum fun c _ => (row_check _).2.2.2.2
 
-private theorem grid_dec (p : Input) : independentSetCubicPlanarDec (bitEncode (encodeGrid p)) ↔
-    Sol p.1.length p.2.1.length p.2.2 := by
+private theorem grid_spec (p : Input) : WellFormed (encodeGrid p) ∧
+    (independentSetCubicPlanarDec (bitEncode (encodeGrid p)) ↔
+      Sol p.1.length p.2.1.length p.2.2) := by
   have hl := sites_nodup p.1.length p.2.1.length
   have h := grid_joined p.1.length p.2.1.length p.2.2
   have hm : (0, 0) ∈ sites p.1.length p.2.1.length := mem_sites.mpr (by simp)
   have hf := formed hl h (List.ne_nil_of_mem hm)
+  refine ⟨hf, ?_⟩
   simp only [independentSetCubicPlanarDec, bitDecode_bitEncode, decide_eq_true_eq, encodeGrid,
     hf, true_and, feasible_iff hl h]
   exact ⟨fun ⟨_, hs⟩ => sol_of_live hs, live_of_sol⟩
 
 private theorem correct (w : Bits) :
     DenseSAT.denseSatDec w = independentSetCubicPlanarDec (reduce w) := by
-  rw [Bool.eq_iff_iff, reduce, grid_dec]
+  rw [Bool.eq_iff_iff, reduce, (grid_spec _).2]
   simp only [DenseSAT.denseSatDec, decide_eq_true_eq]
   change (∃ a, DenseSAT.cnfSat (DenseSAT.decodeCNF w) a) ↔ _
   by_cases he : DenseSAT.decodeCNF w = []
@@ -1280,6 +1282,16 @@ private theorem correct (w : Bits) :
     simp only [List.length_replicate]
     exact dense_iff (decodeCNF_clause_length_le w)
 
+/-- SAT has a polynomial-time many-one reduction to any decision problem `L` that agrees with
+INDEPENDENT SET on the canonical encodings of all well-formed cubic planar instances. There is
+no condition on `L` outside these encodings. -/
+public theorem satDec_polyManyOneRed_of_agree {L : DecisionProblem}
+    (hL : ∀ i, WellFormed i → independentSetCubicPlanarDec (bitEncode i) = L (bitEncode i)) :
+    PolyManyOneRed Cslib.CookLevin.satDec L :=
+  (CookLevin.Hardness.denseSatDec_npHard Cslib.CookLevin.satDec
+    SatVerifier.Machine.cook_levin_SAT_np_complete.1).trans
+      ⟨reduce, poly_reduce, fun w => (correct w).trans (hL _ (grid_spec (parse (padDense w))).1)⟩
+
 /-- **SAT reduces to INDEPENDENT SET on cubic planar graphs.** The reduction is polynomial-time
 and preserves the decision on every bit string.
 
@@ -1288,7 +1300,6 @@ Theorem 4.1(a). -/
 public theorem satDec_polyManyOneRed_independentSetCubicPlanar :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec independentSetCubicPlanarDec :=
-  (CookLevin.Hardness.denseSatDec_npHard Cslib.CookLevin.satDec
-    SatVerifier.Machine.cook_levin_SAT_np_complete.1).trans ⟨reduce, poly_reduce, correct⟩
+  satDec_polyManyOneRed_of_agree fun _ _ => rfl
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetCubicPlanar
