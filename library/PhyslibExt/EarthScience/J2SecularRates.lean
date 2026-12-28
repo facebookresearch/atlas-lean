@@ -149,7 +149,8 @@ private lemma anomaly_deriv {e η E : ℝ} (hη : 0 < η) (hsq : η ^ 2 = 1 - e 
   have h := (((hasDerivAt_sin E).const_mul e).fun_div (hD.const_add η) hh.ne').arctan
   refine ((hasDerivAt_id' E).fun_add (h.const_mul 2)).congr_deriv ?_
   rw [hden, hnum]
-  field_simp <;> ring
+  field_simp
+  ring
 
 -- Integrate the rotated latitude polynomial using X² + Z² = 1.
 private lemma harmonic_deriv {F y X Z : ℝ → ℝ} {E e s A B x v : ℝ}
@@ -260,7 +261,8 @@ public theorem j2Averaged_eq (GM J₂ R a e i ω : ℝ) (ha : 0 < a) (he₀ : 0 
   rw [show 1 - 3 * sin i ^ 2 / 2 = (3 * cos i ^ 2 - 1) / 2 by
     linear_combination -3 / 2 * sin_sq_add_cos_sq i]
   unfold k
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-! ## C. Secular rates and critical inclination -/
 
@@ -306,7 +308,6 @@ private lemma partials (GM J₂ R a e i ω : ℝ) (ha : 0 < a) (he₀ : 0 < e) (
     unfold C
     norm_num
     field_simp
-    ring
   · have d := (((hasDerivAt_id' e).fun_pow 2).const_sub 1).sqrt hg.ne'
     have h := (hasDerivAt_const e C).fun_div ((d.fun_pow 3).const_mul (4 * a ^ 3)) hden
     refine ((h.congr_of_eventuallyEq (f₁ := fun x => j2Averaged GM J₂ R a x i ω) ?_).deriv).trans ?_
@@ -315,7 +316,6 @@ private lemma partials (GM J₂ R a e i ω : ℝ) (ha : 0 < a) (he₀ : 0 < e) (
     unfold C
     norm_num
     field_simp
-    ring
   · have d := (((hasDerivAt_cos i).fun_pow 2).const_mul 3).sub_const 1
     have h := (d.const_mul (GM * J₂ * R ^ 2)).div_const (4 * a ^ 3 * √(1 - e ^ 2) ^ 3)
     have heq : (fun x => j2Averaged GM J₂ R a e x ω) =ᶠ[𝓝 i]
