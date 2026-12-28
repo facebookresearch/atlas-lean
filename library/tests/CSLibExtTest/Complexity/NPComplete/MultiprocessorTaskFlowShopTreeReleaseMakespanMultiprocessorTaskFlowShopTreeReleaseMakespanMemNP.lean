@@ -14,8 +14,9 @@ import Mathlib.Tactic.FinCases
 /-!
 # Polynomial certificates for MPT flow shops with tree precedence and release dates
 
-The examples use three jobs and two stages that share a processor. They exercise both forest
-orientations and rejection for a release date beyond the makespan bound and for bad framing.
+A single job on disjoint machines distinguishes the flow-shop and open-shop stage checks.
+The certificate examples use three jobs and two stages that share a processor. They exercise
+both forest orientations and rejection for a late release date and for bad framing.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeReleaseMakespan
@@ -24,6 +25,16 @@ open BitstringEncoding ComplexityTheory
 open MultipurposeFlowShopPrecedenceMakespan (StagesWellFormed completionTime)
 open UnitFlowShopPrecedenceMakespan (Prec UnitJobs)
 open MultiprocessorTaskFlowShopTreeLateness (ImmediatePredecessor)
+
+-- With disjoint machine sets, only the within-job rule distinguishes the two shops.
+-- Reversing the stages works only for the open shop; simultaneous starts fail even there.
+example :
+    let i : MultiprocessorTaskFlowShopTreeReleaseMakespanInstance :=
+      (2, [[0], [1]], [([1, 1], 0)], [], 2)
+    TreeReleaseVerifier.Schedule (· ≠ ·) i (fun _ s => 1 - s.val) ∧
+      ¬ TreeReleaseVerifier.Schedule (· < ·) i (fun _ s => 1 - s.val) ∧
+      ¬ TreeReleaseVerifier.Schedule (· ≠ ·) i (fun _ _ => 0) := by
+  simp [TreeReleaseVerifier.Schedule, Prec, Fin.forall_fin_succ]
 
 private def edges (inTree : Bool) : List (ℕ × ℕ) :=
   if inTree then [(0, 2), (1, 2)] else [(0, 1), (0, 2)]
