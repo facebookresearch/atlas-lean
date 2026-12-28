@@ -13,20 +13,20 @@ public import Mathlib.Algebra.Group.Defs
 public import Mathlib.Data.Finset.Defs
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Nat.Notation
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Monotone.Defs
-public import Batteries.Util.ProofWanted
+import MathlibExt.NumberTheory.ErdosProblem884.SortedDivisors
+
+/-!
+# Erdős problem 884
+
+Adjoining separated blocks of primes makes the all-pairs reciprocal divisor-gap sum unbounded
+while keeping the sum over consecutive gaps bounded.
+-/
 
 @[expose] public section
 
 open scoped BigOperators
-
-/-!
-# Erdős Problem #884
-
-The full reciprocal divisor-gap sum is bounded by an absolute constant
-times `1` plus the consecutive reciprocal divisor-gap sum.
--/
 
 namespace MathlibExt.NumberTheory.ErdosProblem884Wanted
 
@@ -53,6 +53,19 @@ pinned revision f8a51976fd2e66a52b4928c109fb9ae877a1a507,
 https://github.com/Jayyhk/erdos-lean/blob/f8a51976fd2e66a52b4928c109fb9ae877a1a507/problems/884/Erdos884.lean.
 Moved from `OpenConjectures/NumberTheory/ErdosProblem884`.
 -/
-public theorem_wanted Statement_refuted : ¬ Statement
+public theorem Statement_refuted : ¬ Statement := by
+  rintro ⟨C, hC, h⟩
+  obtain ⟨n, hn, hfail⟩ := MathlibExt.NumberTheory.ReciprocalDivisorGaps.unbounded_energy C hC
+  let S := n.divisors
+  let d := S.orderEmbOfFin rfl
+  have henum : StrictMono d ∧ (∀ k, d k ∣ n) ∧ ∀ m : ℕ, m ∣ n → ∃ k, d k = m := by
+    refine ⟨d.strictMono, fun k ↦ Nat.dvd_of_mem_divisors (S.orderEmbOfFin_mem rfl k), ?_⟩
+    intro m hm
+    have hm' : m ∈ S := Nat.mem_divisors.mpr ⟨hm, hn.ne'⟩
+    exact (Set.ext_iff.mp (S.range_orderEmbOfFin rfl) m).mpr hm'
+  have hub := h n hn S.card d henum
+  rw [MathlibExt.NumberTheory.ReciprocalDivisorGaps.sorted_energy S] at hub
+  exact hfail.not_ge (hub.trans (mul_le_mul_of_nonneg_left
+    (add_le_add le_rfl (MathlibExt.NumberTheory.ReciprocalDivisorGaps.sorted_budget S)) hC.le))
 
 end MathlibExt.NumberTheory.ErdosProblem884Wanted
