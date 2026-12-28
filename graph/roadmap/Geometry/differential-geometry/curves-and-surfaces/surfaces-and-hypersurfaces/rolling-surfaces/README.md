@@ -4,5 +4,11 @@ As one surface moves against another, the point touching the support changes on 
 
 - [The two contact velocities](contact-velocities.md)
 - [Rotation in the tangent and normal spaces](rotation-tests.md)
-- [Recovering a roll from its initial position](initial-alignment.md)
+- [Tangent and normal parallel transport along a path in Euclidean space](tangent-and-normal-parallel-transport.md)
+- [Contact motion of one embedded submanifold on another](contact-motion.md)
+- [Two given tracks and an initial alignment determine a contact motion without twist or wobble](contact-motion-along-two-given-tracks.md)
+- [When the motion along two given tracks does not slip](no-slip-criterion-for-two-given-tracks.md)
+- [Developments are the tangent parts of motions without slip, twist or wobble](developments-lift-to-rolling-motions.md)
+- [On a plane, a motion without twist carries parallel fields to constant vectors](parallel-fields-under-a-motion-on-an-affine-subspace.md)
+- [One track and an initial alignment determine a motion without slip, twist or wobble](rolling-along-one-given-track.md)
 - [Following tangent planes along a surface and its Gauss image](moving-planes.md)
