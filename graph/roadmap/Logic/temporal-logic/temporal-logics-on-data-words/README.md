@@ -9,7 +9,7 @@ Freeze LTL and related temporal logics over words whose positions carry data val
 - [MTL-definability of TPTL formulas over non-monotonic data words is undecidable](mtl-definability-of-tptl-formulas-is-undecidable.md)
 - [Nested data LTL](nested-data-ltl.md)
 - [Nested data LTL undecidability](nested-data-ltl-undecidability/README.md)
-- [Universal model checking of one-counter automata against flat freeze LTL is undecidable](universal-model-checking-of-flat-freeze-ltl.md)
+- [Model checking one-counter automata against flat freeze LTL](flat-freeze-ltl-on-one-counter-automata/README.md)
 - [Freeze LTL formulas](formula.md)
 - [Partial data valuations](partial-valuation.md)
 - [Guarded sentences](is-sentence.md)
