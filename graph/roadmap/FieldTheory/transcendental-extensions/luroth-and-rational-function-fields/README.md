@@ -26,6 +26,7 @@ it equals $[K(t):K(u)]$. [Lüroth's theorem](../transcendence-bases-and-transcen
 - [Polynomials invariant under a weighted order-three substitution](weighted-order-three-substitution.md)
 - [Elements of least positive height generate their intermediate field](minimum-height.md)
 - [Polynomials invariant under a weighted order-four substitution](weighted-order-four-substitution.md)
+- [Iterates of the substitution x ↦ 1/(2 − 2x)](iterates-of-the-order-four-substitution.md)
 
 ## Related statements
 
