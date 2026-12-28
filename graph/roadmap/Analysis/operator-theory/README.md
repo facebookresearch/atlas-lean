@@ -18,6 +18,7 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Trotter–Kato approximation theorem](trotter-kato-approximation-theorem.md)
 - [Norm-resolvent convergence to a bounded operator forces eventual norm convergence](norm-resolvent-convergence-to-a-bounded-limit.md)
 - [Integral identities for a strongly continuous semigroup and its generator](integral-identities-for-semigroup-generators.md)
+- [Resolvent-positive operators](resolvent-positive-operators/README.md)
 
 - [Pseudodifferential calculus and $L^2$ positivity estimates](pseudodifferential-calculus/README.md)
 - [Elliptic pseudodifferential operators and Fredholm index](elliptic-pseudodifferential-operators/README.md)
