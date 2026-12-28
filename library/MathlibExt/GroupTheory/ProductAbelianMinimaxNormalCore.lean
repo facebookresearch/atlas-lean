@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+UnsolvedMath record UM-00700264 (`KOU-4.57`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+-/
+
 module
 
 public import Mathlib.Algebra.Group.Subgroup.Basic
