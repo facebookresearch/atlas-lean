@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDimension
@@ -16,9 +15,13 @@ public import MathlibExt.NumberTheory.LurothDiophantineApproximation
 public import MathlibExt.NumberTheory.LurothDiophantineApproximationRpowLimsup
 public import MathlibExt.NumberTheory.MetricDiophantineApproximation
 public import WantedExt.NumberTheory.LurothConsecutiveDigitsWanted
+public import MathlibExt.NumberTheory.LurothDiophantineApproximationDimHLurothWellApproximableSetRpowOfOneLe
 
 /-!
 # Classical and Lüroth Diophantine approximation targets
+
+Proved targets (`dimH_lurothWellApproximableSet_rpow_of_one_le`) are re-exported via the
+module header above.
 -/
 
 namespace MetaMathlibExt
@@ -97,19 +100,6 @@ Properties and Conjectures*, INTEGERS 26 (2026), Article A45, equation (16). -/
 public theorem half_two_two_mem_lurothTripleSet : ((1 / 2 : ℚ), 2, 2) ∈ lurothTripleSet := by
   refine ⟨1, ⟨one_pos, le_rfl⟩, 0, ?_⟩
   simp [lurothConvergent, lurothDenominator, lurothDigitSeq_one]
-
-/-- **Cao–Wu–Zhang theorem.** For $x \in (0, 1]$ let $P_n(x)/Q_n(x)$ be the $n$-th Lüroth
-convergent of $x$, with Lüroth denominator $Q_n(x)$. For a real number $\tau \ge 1$ let $L(\tau)$
-be the set of $x \in (0, 1]$ such that $|x - P_n(x)/Q_n(x)| < Q_n(x)^{-\tau}/Q_n(x)$ for
-infinitely many $n$, that is, the set of Lüroth $\psi$-well approximable numbers for
-$\psi(q) = q^{-\tau}$. Then the Hausdorff dimension of $L(\tau)$ is $1/(1 + \tau)$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 5 (Cao, Wu, and
-Zhang). -/
-public theorem_wanted dimH_lurothWellApproximableSet_rpow_of_one_le (τ : ℝ) (hτ : 1 ≤ τ) :
-    dimH (lurothWellApproximableSet (fun q => ((q : ℝ) ^ τ)⁻¹)) =
-      ENNReal.ofReal (1 / (1 + τ))
 
 end
 
