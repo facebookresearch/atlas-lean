@@ -28,7 +28,7 @@ public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ClusterDeletionWanted
+public import CSLibExt.Complexity.NPComplete.ClusterDeletionDefs
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Maps
