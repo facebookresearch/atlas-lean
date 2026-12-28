@@ -9,18 +9,17 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.ProperGeometricModuliRHomModels
+public import MathlibExt.AlgebraicGeometry.ProperGeometricModuliRHomNativeAugmentedPerfectFrameTests
 public import MathlibExt.AlgebraicGeometry.ProperGeometricModuliRHomNativeLargeModuleEndomorphismIsomorphism
 
 /-!
 # Source construction and RHom requests for the actual proper DG-moduli point
 
-The original DG-moduli point, its complete uncurried T/coefficient action
-and its projective enveloping-module replacement are fixed inputs. The
-geometric functor is normalized against every actual native perfect
-test, every homogeneous source/target map and every coefficient action
-on the original etale-chart sections. Point construction requests a weak
-map between those actual projective modules. The geometric RHom
-comparison uses only the computed span of those maps.
+The projective-module lift assumes `IsCofibrantModule M`, and the pullback of the perfect-test
+diagram assumes `IsCofibrant (frameTestCategory UL F)`. The other six requests are the geometric
+enveloping Yoneda functor, its projective replacement, the geometric moduli point, and three
+quasi-isomorphisms. These compare Hom complexes by postcomposition with the point comparison,
+by precomposition with it, and by the geometric projective-module functor.
 
 References: Toen--Vaquie math/0503269v5, Sections3.1/3.3/3.5 and the
 restricted-Yoneda/derived tensor background cited there. Native
@@ -76,9 +75,6 @@ variable (O : ∀ Z : Scheme.{u}, EtaleStructureSource Z) [SourceTheory.{u}]
   (UL : CochainLiftModel B.ring)
   (T : SmallPerfectTestModel O L J C SB UL)
   (F : DGFrame B.ring (oppositeCategory T.category))
-
-/-- Construct the original actual zero-frame perfect-test functor, fixing all objects and all homogeneous cochains. -/
-def_wanted native_augmented_perfect_frame_tests : NativeFramePerfectTests O L J C D B SB UL T F
 
 variable {N : ShuffleAlgebraFunctor B.ring} {S : AffineScalarSystem N}
   (P : StrictPerfectSystem N S) (A : CommAlgCat.{u} B.ring)
