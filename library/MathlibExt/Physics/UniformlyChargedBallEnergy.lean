@@ -32,11 +32,11 @@ import Mathlib.Tactic.Ring
 
 For a uniformly charged closed ball of radius `R > 0` and total charge `Q` in three-dimensional
 Euclidean space with vacuum permittivity `ε₀ > 0`, this module computes the Coulomb potential
-`φ` everywhere by cylindrical slicing after a Householder rotation, differentiates `φ` to obtain
-the electric field `E = -∇φ` off the boundary sphere, evaluates the electrostatic energy
-`U = (1/2) ∫ ρ φ` and the interior, exterior, and total field energies `(ε₀/2) ∫ ‖E‖²`
-via radial integration, verifies the shell-by-shell assembly differential and interval integral,
-and proves that `U Q R → +∞` as `R → 0⁺` for `Q ≠ 0`.
+`φ` everywhere by cylindrical slicing after a linear isometry (the identity or a Householder
+reflection), differentiates `φ` to obtain the electric field `E = -∇φ` off the boundary sphere,
+evaluates the electrostatic energy `U = (1/2) ∫ ρ φ` and the interior, exterior, and total field
+energies `(ε₀/2) ∫ ‖E‖²` via radial integration, verifies the shell-by-shell assembly
+differential and interval integral, and proves that `U Q R → +∞` as `R → 0⁺` for `Q ≠ 0`.
 
 Source: [R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. II
 (§8-1, (8.4)–(8.7); §8-5, (8.27)–(8.28), (8.30), (8.35);
@@ -281,13 +281,13 @@ private lemma setIntegral_radial_compl_closedBall {n : ℕ} (hn : 0 < n) {R : �
   · exact absurd (lt_of_le_of_lt hR hR') h0
   · simp [Set.indicator, h0, hR']
 
-/-! ### Householder rotation and cylindrical slicing in `ℝ³` -/
+/-! ### Linear isometry (identity or Householder reflection) and cylindrical slicing in `ℝ³` -/
 
 private noncomputable def e₀ : V := EuclideanSpace.single 0 1
 
 private lemma norm_e₀ : ‖e₀‖ = 1 := by simp [e₀]
 
-private lemma exists_rotation_to_e₀ (x : V) :
+private lemma exists_isometry_to_e₀ (x : V) :
     ∃ T : V ≃ₗᵢ[ℝ] V, T x = ‖x‖ • e₀ := by
   by_cases hx : x = 0
   · exact ⟨LinearIsometryEquiv.refl ℝ V, by simp [hx]⟩
@@ -534,8 +534,8 @@ private lemma coulomb_potential_ball_formula {R : ℝ} (hR : 0 < R) (x : V) :
     ∫ y in closedBall (0 : V) R, 1 / ‖x - y‖ =
       if ‖x‖ ≤ R then 2 * π * (R ^ 2 - ‖x‖ ^ 2 / 3)
       else 4 * π * R ^ 3 / (3 * ‖x‖) := by
-  obtain ⟨T, hTx⟩ := exists_rotation_to_e₀ x
-  have hrot : ∫ y in closedBall (0 : V) R, 1 / ‖x - y‖ =
+  obtain ⟨T, hTx⟩ := exists_isometry_to_e₀ x
+  have hiso : ∫ y in closedBall (0 : V) R, 1 / ‖x - y‖ =
       ∫ y in closedBall (0 : V) R, 1 / ‖‖x‖ • e₀ - y‖ := by
     have hmp := T.symm.measurePreserving
     rw [← integral_indicator isClosed_closedBall.measurableSet,
@@ -548,7 +548,7 @@ private lemma coulomb_potential_ball_formula {R : ℝ} (hR : 0 < R) (x : V) :
     have hnorm : ‖x - T.symm y‖ = ‖‖x‖ • e₀ - y‖ := by
       rw [← hTx, ← T.norm_map (x - T.symm y), map_sub, T.apply_symm_apply]
     simp [Set.indicator, hmem, hnorm]
-  rw [hrot]
+  rw [hiso]
   set r := ‖x‖ with hr_def
   by_cases hr0 : r = 0
   · simp only [hr0, zero_smul, zero_sub, norm_neg, hR.le, ↓reduceIte, ne_eq, OfNat.ofNat_ne_zero,
