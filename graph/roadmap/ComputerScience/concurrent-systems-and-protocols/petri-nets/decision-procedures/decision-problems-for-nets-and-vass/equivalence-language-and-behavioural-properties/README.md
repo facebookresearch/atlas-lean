@@ -10,7 +10,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Non-termination under fairness assumptions](non-termination-under-fairness-assumptions/README.md)
 - [First-order model checking of Petri net reachability graphs is undecidable](first-order-model-checking-of-reachability-graphs.md)
 - [A grid-free 1-safe Petri net with undecidable MSO theory](grid-free-safe-net-with-undecidable-mso-theory.md)
-- [Language and trace equivalence of labeled Petri nets are undecidable](language-and-trace-equivalence-are-undecidable.md)
+- [Trace and language equivalence](../trace-and-language-equivalence/README.md)
 - [Long-run average cost of natural-valued VASS is undecidable](long-run-average-cost-of-natural-valued-vass-undecidable.md)
 - [Equality of reachability sets of Petri nets is undecidable](marking-equivalence-is-undecidable.md)
 - [The multi-dimensional long-run average problem for natural-valued VASS is undecidable](multi-dimensional-long-run-average-of-vass.md)
