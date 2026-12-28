@@ -38,26 +38,34 @@ open AdicDerivedContracts FiniteEtaleConstructibleModels IntegralRamificationMod
 open FiniteRamificationStalkModels
 open _root_.MathlibExt.RingTheory.DerivedModuleScalarOperations
 
-variable (R K L : Type) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-  [Field K] [Field L] [Algebra R K] [IsFractionRing R K]
-  [Algebra K L] [Algebra R L] [IsScalarTower R K L]
-  [FiniteDimensional K L] [IsGalois K L]
+variable (R K L : Type) [CommRing R] [Field K] [Field L] [Algebra R K] [Algebra K L] [Algebra R L]
 
-def_wanted nativeIntegralAction : IntegralAction R K L
+def_wanted nativeIntegralAction [IsDomain R] [IsDiscreteValuationRing R]
+    [IsFractionRing R K] [IsScalarTower R K L] [FiniteDimensional K L] [IsGalois K L] :
+    IntegralAction R K L
 
 variable [IsDiscreteValuationRing (Integers R L)] (A : IntegralAction R K L)
 
-def_wanted nativeRamificationQuotientActions : QuotientActions R K L A
+def_wanted nativeRamificationQuotientActions [IsDomain R] [IsDiscreteValuationRing R]
+    [IsFractionRing R K] [IsScalarTower R K L] [FiniteDimensional K L] [IsGalois K L] :
+    QuotientActions R K L A
 
 variable (Q : QuotientActions R K L A)
 
-def_wanted nativeRamificationFiniteCut : FiniteCut R K L Q
+def_wanted nativeRamificationFiniteCut [IsDomain R] [IsDiscreteValuationRing R]
+    [IsFractionRing R K] [IsScalarTower R K L] [FiniteDimensional K L] [IsGalois K L] :
+    FiniteCut R K L Q
 
-variable (κ V : Type*) [Field κ] [AddCommGroup V] [Module κ V] [Module.Finite κ V]
+variable (κ V : Type*) [Field κ] [AddCommGroup V] [Module κ V]
   (ρ : Gal(L/K) →* Module.End κ V)
 
-theorem_wanted swan_cut_independent (N N' : FiniteCut R K L Q) :
+theorem_wanted swan_cut_independent [IsDomain R] [IsDiscreteValuationRing R]
+    [IsFractionRing R K] [IsScalarTower R K L] [FiniteDimensional K L] [IsGalois K L]
+    [Module.Finite κ V] (N N' : FiniteCut R K L Q) :
   swan R K L ρ Q N = swan R K L ρ Q N'
+
+variable [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K] [IsScalarTower R K L]
+  [FiniteDimensional K L] [IsGalois K L] [Module.Finite κ V]
 
 private def check_nativeIntegralAction : DefWanted (IntegralAction R K L) :=
   nativeIntegralAction R K L
@@ -74,36 +82,44 @@ private def check_swan_cut_independent (N N' : FiniteCut R K L Q) :
 
 section FieldComplex
 
-variable (Λ κ K : Type) [CommRing Λ] [finiteLambda : Finite Λ] [Field κ] [Finite κ] [Field K]
+variable (Λ κ K : Type) [CommRing Λ] [Field κ] [Field K]
   (r : Λ →+* κ) [HasExtension r] [DerivedFunctorTheory Λ]
-  (R : Type) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-  [Algebra R K] [IsFractionRing R K] [henselianR : HenselianLocalRing R]
-  [residueClosedR : IsAlgClosed (IsLocalRing.ResidueField R)]
+  (R : Type) [CommRing R] [Algebra R K]
   (F : Derived Λ (Spec (.of K)))
 
 def_wanted nativeReducedFieldGaloisAction (q : ℤ) :
   EtaleReducedGaloisStalks.SourceAction Λ κ r K F q
 
-include finiteLambda henselianR residueClosedR in
-def_wanted nativeBoundedRamification
+def_wanted nativeBoundedRamification [Finite Λ] [Finite κ] [IsDomain R]
+    [IsDiscreteValuationRing R] [IsFractionRing R K] [HenselianLocalRing R]
+    [IsAlgClosed (IsLocalRing.ResidueField R)]
     (constructible : IsBoundedConstructible Λ K (Over.mk (𝟙 (Spec (.of K)))) F)
     (tor : HasFiniteTorAmplitude Λ (X := Over.mk (𝟙 (Spec (.of K)))) F)
     (invertible : IsUnit ((ringChar κ : ℕ) : R)) :
     BoundedRamification K Λ κ r R F
 
-include henselianR residueClosedR in
-theorem_wanted finite_layer_independent (q : ℤ) (B B' : Layer K Λ κ r R F q) :
+theorem_wanted finite_layer_independent [Finite Λ] [Finite κ] [IsDomain R]
+    [IsDiscreteValuationRing R] [IsFractionRing R K] [HenselianLocalRing R]
+    [IsAlgClosed (IsLocalRing.ResidueField R)]
+    (q : ℤ) (B B' : Layer K Λ κ r R F q) :
   B.totalDimension = B'.totalDimension
 
-include henselianR residueClosedR in
-theorem_wanted total_dimension_independent (B B' : BoundedRamification K Λ κ r R F) :
+theorem_wanted total_dimension_independent [Finite Λ] [Finite κ] [IsDomain R]
+    [IsDiscreteValuationRing R] [IsFractionRing R K] [HenselianLocalRing R]
+    [IsAlgClosed (IsLocalRing.ResidueField R)]
+    (B B' : BoundedRamification K Λ κ r R F) :
   FiniteRamificationStalkModels.totalDimension K Λ κ r R F B =
     FiniteRamificationStalkModels.totalDimension K Λ κ r R F B'
 
-include henselianR residueClosedR in
-theorem_wanted total_dimension_integral (invertible : IsUnit ((ringChar κ : ℕ) : R))
+theorem_wanted total_dimension_integral [Finite Λ] [Finite κ] [IsDomain R]
+    [IsDiscreteValuationRing R] [IsFractionRing R K] [HenselianLocalRing R]
+    [IsAlgClosed (IsLocalRing.ResidueField R)]
+    (invertible : IsUnit ((ringChar κ : ℕ) : R))
     (B : BoundedRamification K Λ κ r R F) :
   ∃ m : ℤ, FiniteRamificationStalkModels.totalDimension K Λ κ r R F B = (m : ℚ)
+
+variable [Finite Λ] [Finite κ] [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K]
+  [HenselianLocalRing R] [IsAlgClosed (IsLocalRing.ResidueField R)]
 
 private def check_nativeReducedFieldGaloisAction (q : ℤ) :
     DefWanted (EtaleReducedGaloisStalks.SourceAction Λ κ r K F q) :=

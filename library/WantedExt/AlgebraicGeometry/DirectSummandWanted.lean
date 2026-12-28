@@ -29,8 +29,9 @@ distributed under the Apache License, Version 2.0. lean-eval ships no
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.AlgebraicGeometry.DirectSummandWanted` namespace. Mathematical
-statements are unchanged. Source:
+placed the declarations in the `MathlibExt.AlgebraicGeometry.DirectSummandWanted` namespace, and
+made the hypothesis `[IsRegularRing A]` of the source's `variable` line a binder of each statement.
+Mathematical statements are unchanged. Source:
 -/
 module
 
@@ -65,7 +66,7 @@ open scoped _root_.AlgebraicGeometry
 
 namespace AlgebraicGeometry.DirectSummand
 
-variable (A : Type*) [CommRing A] [IsRegularRing A]
+variable (A : Type*) [CommRing A]
 
 noncomputable def singleFunctorMapHomotopyCategory {W₁ W₂ : Type*} [Category* W₁] [Category* W₂]
     [Preadditive W₁] [Preadditive W₂] [Limits.HasZeroObject W₁] [Limits.HasZeroObject W₂]
@@ -137,7 +138,7 @@ monomorphism $A \to R\Gamma(\mathcal{O}_X)$ in the bounded-below derived categor
 $A$-modules.
 
 Source: see manifest Via leanprover/lean-eval@38361be, problem `direct_summand`. -/
-public theorem_wanted derived_direct_summand [HasDerivedCategory (ModuleCat A)]
+public theorem_wanted derived_direct_summand [IsRegularRing A] [HasDerivedCategory (ModuleCat A)]
     (X : Scheme) (f : X ⟶ Spec (.of A)) [IsProper f] (surj : Function.Surjective f)
     [HasDerivedCategory (SheafOfModules X.ringCatSheaf)] :
     let φ : A →+* Γ(X, ⊤) := ((ΓSpec.adjunction.homEquiv _ _).symm f).unop.hom
@@ -155,7 +156,7 @@ $\pi \colon B \to A$ with $\pi(a \cdot 1) = a$ for every $a \in A$; that is, $A$
 summand of $B$ as an $A$-module.
 
 Source: see manifest Via leanprover/lean-eval@38361be, problem `direct_summand`. -/
-public theorem_wanted direct_summand (B : Type*) [CommRing B] [Algebra A B]
+public theorem_wanted direct_summand [IsRegularRing A] (B : Type*) [CommRing B] [Algebra A B]
     [Module.Finite A B] [FaithfulSMul A B] :
     ∃ π : B →ₗ[A] A, π ∘ₗ Algebra.linearMap A B = .id
 

@@ -46,12 +46,30 @@ def_wanted native_smooth_singular_integration : SingularIntegrationSource (n := 
 theorem_wanted native_smooth_singular_integration_quasiIso [T2Space M] [SecondCountableTopology M]
     (I : SingularIntegrationSource (n := n) (M := M)) : QuasiIso I.map
 
-/-- Smooth approximation compares the literal continuous-to-smooth dual cochain map. -/
-theorem_wanted native_continuous_smooth_cochains_quasiIso [T2Space M] [SecondCountableTopology M]
+-- The next two statements bind their own variables: a wanted statement drops every section
+-- condition that its type does not mention.
+/-- Let $M$ be a Hausdorff, second-countable smooth manifold modelled on the real vector space
+$\mathbb{C}^n$, and let $R$ be a commutative ring. A singular simplex of $M$ is smooth when it
+extends to a smooth map on a neighbourhood of the standard simplex; assume that the smooth
+simplices are closed under the simplicial operators (`SmoothSingularSource`). Then the restriction
+of singular cochains of $M$ with coefficients in $R$ to the smooth simplices is a
+quasi-isomorphism from the singular cochain complex to the complex of smooth singular cochains. -/
+theorem_wanted native_continuous_smooth_cochains_quasiIso {n : ℕ} {M : Type} [TopologicalSpace M]
+    [ChartedSpace (Coordinates n) M] [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
+    [SmoothSingularSource (n := n) (M := M)] [T2Space M] [SecondCountableTopology M]
     (R : Type) [CommRing R] : QuasiIso (continuousToSmoothCochains (n := n) (M := M) R)
 
-/-- This actual coefficient/smooth-restriction cohomology map is injective. -/
-theorem_wanted native_rational_to_smooth_real_class_injective [T2Space M] [SecondCountableTopology M]
+/-- Let $M$ be a Hausdorff, second-countable smooth manifold modelled on the real vector space
+$\mathbb{C}^n$, and let $p \ge 0$. A singular simplex of $M$ is smooth when it extends to a smooth
+map on a neighbourhood of the standard simplex; assume that the smooth simplices are closed under
+the simplicial operators (`SmoothSingularSource`). Let $S$ be the cochain map from rational to real
+smooth singular cochains that regards the values of a cochain as real numbers
+(`RationalCoefficientSource`). Then the restriction of rational singular cochains to the smooth
+simplices, followed by $S$, induces an injective map from the singular cohomology
+$H^p(M; \mathbb{Q})$ to the $p$-th cohomology of the complex of real smooth singular cochains. -/
+theorem_wanted native_rational_to_smooth_real_class_injective {n : ℕ} {M : Type}
+    [TopologicalSpace M] [ChartedSpace (Coordinates n) M] [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
+    [SmoothSingularSource (n := n) (M := M)] [T2Space M] [SecondCountableTopology M]
     (S : RationalCoefficientSource (n := n) (M := M)) (p : ℕ) :
   Function.Injective (rationalToSmoothRealClass S p).hom
 

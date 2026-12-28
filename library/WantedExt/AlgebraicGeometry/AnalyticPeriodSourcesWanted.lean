@@ -50,9 +50,7 @@ public def_wanted baseRealization (K : BaseField p) : BaseRealization p K
 
 section AnalyticSpace
 
-variable (X : AnalyticAdicSpace p) (hX : AnalyticProObjectSites.IsLocallyNoetherian p X)
-
-include hX
+variable (X : AnalyticAdicSpace p)
 
 public def_wanted integralStructure (hNoeth : AnalyticProObjectSites.IsLocallyNoetherian p X) : IntegralStructure p X
 

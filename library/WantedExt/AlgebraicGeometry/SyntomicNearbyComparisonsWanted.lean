@@ -159,12 +159,11 @@ variable (P : FormalProObjectSites.PointRealization p C X) (S : AnalyticProObjec
     (FormalProObjectSites.etaleEmbedding p C X))
   (VG : SiteInverse (analyticEtaleTopology p G) (AnalyticProObjectSites.bmsTopology p G S)
     (AnalyticProObjectSites.etaleEmbedding p G))
-  (H : FormalProObjectSites.GenericProModel p C E)
-  [H.functor.IsContinuous (FormalProObjectSites.topology p C X P) (AnalyticProObjectSites.bmsTopology p G S)]
-  [H.HasDerivedNearby S (R := P)]
   (RP : FunctorialKInjective (FormalProObjectSites.Sheaves p C X P))
   (RG : FunctorialKInjective (FormalProObjectSites.GenericProModel.GenericSheaves S))
 
+-- This statement binds `E` itself: a wanted statement drops every section condition that its type
+-- does not mention, here the two on `E`.
 /-- Integral syntomic–nearby-cycle equivalence (Bhatt–Morrow–Scholze, *Topological Hochschild
 homology and integral $p$-adic Hodge theory*, Theorem 10.1 and Remark 10.3). Let $p$ be a prime,
 $C$ a complete algebraically closed nonarchimedean extension of $\mathbb{Q}_p$, $X$ a $p$-adic
@@ -186,7 +185,12 @@ from level $r + 1$ to level $r$; and for all $i$, from the derived limit over $r
 $\tau^{\le i} R\psi$ of the derived limit of the pullbacks of the $\mathbb{Z}/p^{r+1}(i)$,
 compatible with the projections to every level $r$. It assumes that the site functors involved
 are continuous. -/
-public theorem_wanted integralSyntomicNearbyEquivalence
+public theorem_wanted integralSyntomicNearbyEquivalence (E : GenericEtaleModel p C A)
+    [E.functor.IsContinuous (formalEtaleTopology p C X) (analyticEtaleTopology p G)]
+    [E.HasDerivedNearby] (H : FormalProObjectSites.GenericProModel p C E)
+    [H.functor.IsContinuous (FormalProObjectSites.topology p C X P)
+      (AnalyticProObjectSites.bmsTopology p G S)]
+    [H.HasDerivedNearby S (R := P)]
     (smooth : ∀ n : ℕ, Smooth (X.structureMap.app n))
     (genericNoetherian : AnalyticProObjectSites.IsLocallyNoetherian p G) :
     ∃ (T : TwistTower p B.ring D Z) (F : FrobeniusModel p B.ring D Z T)

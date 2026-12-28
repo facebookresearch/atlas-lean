@@ -49,16 +49,18 @@ namespace MathlibExt.LinearAlgebra.FiniteTraceDeterminationWanted
 
 universe u v w
 
-variable {K : Type u} [Field K] [CharZero K]
+variable {K : Type u} [Field K]
   {V : Type v} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {W : Type w} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
 
-/-- The characteristic polynomial of an invertible endomorphism on a space of
-dimension at most `r` is determined by traces on `2 * r` consecutive positive
-powers. The starting offset `start` is arbitrary, and the two dimensions need
-not be supplied as equal. This is the power-sum determination underlying
-Deligne's Lemma 2.9, as used in Rojas León's proof of Theorem 4. -/
-public theorem_wanted charpoly_eq_of_trace_powers
+/-- Let $K$ be a field of characteristic zero, let $A$ and $B$ be invertible
+endomorphisms of $K$-vector spaces $V$ and $W$ of dimension at most $r$, and let
+$s \ge 0$ be an integer. If $\operatorname{tr}(A^{s+k}) = \operatorname{tr}(B^{s+k})$
+for $1 \le k \le 2r$, then $A$ and $B$ have the same characteristic polynomial.
+The dimensions of $V$ and $W$ are not assumed to be equal. This is the power-sum
+determination underlying Deligne's Lemma 2.9, as used in Rojas León's proof of
+Theorem 4. -/
+public theorem_wanted charpoly_eq_of_trace_powers [CharZero K]
     (A : Module.End K V) (B : Module.End K W) (r start : ℕ)
     (hV : Module.finrank K V ≤ r) (hW : Module.finrank K W ≤ r)
     (hA : IsUnit A) (hB : IsUnit B)

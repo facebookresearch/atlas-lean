@@ -29,10 +29,7 @@ open MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
 open MathlibExt.AlgebraicGeometry.IndSheafAlphaBetaModels
 open MathlibExt.AlgebraicGeometry.IndSheafDerivedAlphaModels
 
-variable (k : Type) [Field k] (X : TopCat.{0}) [hHausdorff : T2Space X]
-  [hLocallyCompact : LocallyCompactSpace X] [hCountableAtInfinity : SigmaCompactSpace X]
-
-include hHausdorff hLocallyCompact hCountableAtInfinity
+variable (k : Type) [Field k] (X : TopCat.{0})
 
 local instance sourceIndPreadditive [CompactSheafSource k X] :
     Preadditive (IndSheaf k X) := Abelian.toPreadditive
@@ -40,18 +37,21 @@ local instance sourceIndPreadditive [CompactSheafSource k X] :
 local instance sourceOrdinaryPreadditive : Preadditive (OrdinarySheaf k X) :=
   Abelian.toPreadditive
 
-theorem_wanted actual_alpha_source : AlphaSource k X
+theorem_wanted actual_alpha_source [T2Space X] [LocallyCompactSpace X] [SigmaCompactSpace X] :
+    AlphaSource k X
 
-theorem_wanted actual_beta_source (A : AlphaSource k X) : BetaSource k X A
+theorem_wanted actual_beta_source [T2Space X] [LocallyCompactSpace X] [SigmaCompactSpace X]
+    (A : AlphaSource k X) : BetaSource k X A
 
-def_wanted actual_alpha_iota_source (A : AlphaSource k X) (I : OrdinaryIndSource k X) :
-  AlphaIotaSource k X A I
+def_wanted actual_alpha_iota_source [T2Space X] [LocallyCompactSpace X] [SigmaCompactSpace X]
+    (A : AlphaSource k X) (I : OrdinaryIndSource k X) : AlphaIotaSource k X A I
 
-theorem_wanted actual_alpha_additive [CompactSheafSource k X] (A : AlphaSource k X) :
-  (alpha k X A).Additive
+theorem_wanted actual_alpha_additive [T2Space X] [LocallyCompactSpace X] [SigmaCompactSpace X]
+    [CompactSheafSource k X] (A : AlphaSource k X) : (alpha k X A).Additive
 
-theorem_wanted actual_alpha_exact [CompactSheafSource k X]
-    (A : AlphaSource k X) [(alpha k X A).Additive] : ExactAlphaSource k X A
+theorem_wanted actual_alpha_exact [T2Space X] [LocallyCompactSpace X] [SigmaCompactSpace X]
+    [CompactSheafSource k X] (A : AlphaSource k X) [(alpha k X A).Additive] :
+    ExactAlphaSource k X A
 
 /-- **Full faithfulness of $\beta$ from sheaves to ind-sheaves.** Let $k$ be a field and $X$ a
 Hausdorff, locally compact, σ-compact space. Let $\alpha$ be the functor from ind-sheaves
@@ -61,7 +61,8 @@ compactly supported sheaves (assumed to exist), and let $\beta$ be a left adjoin
 (assumed to exist). Then for every sheaf $F$ of $k$-vector spaces on $X$, the unit
 $F \to \alpha \beta F$ of the adjunction is an isomorphism (equivalently, $\beta$ is fully
 faithful). -/
-theorem_wanted actual_beta_unit_iso (A : AlphaSource k X) (B : BetaSource k X A)
-    (F : OrdinarySheaf k X) : IsIso ((betaAlphaAdjunction k X A B).unit.app F)
+theorem_wanted actual_beta_unit_iso [T2Space X] [LocallyCompactSpace X] [SigmaCompactSpace X]
+    (A : AlphaSource k X) (B : BetaSource k X A) (F : OrdinarySheaf k X) :
+    IsIso ((betaAlphaAdjunction k X A B).unit.app F)
 
 end WantedExt.AlgebraicGeometry.IndSheafAlphaBetaWanted
