@@ -23,7 +23,6 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import MathlibExt.Analysis.InnerProductSpace.EckartYoungFrobenius
 
 /-!
 # Average spectral error of the randomized range finder
@@ -2017,18 +2016,6 @@ private lemma synthesized_sample_apply {n l : ℕ} (b : OrthonormalBasis (Fin n)
   apply Finset.sum_congr rfl
   intro t _
   exact Finset.sum_congr rfl fun j _ => by ring
-
-private lemma basis_energy {n m : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i j : Fin n) :
-    let b := Matrix.EckartYoungFrobenius.rightSingularBasis A
-    let T := Matrix.toEuclideanLin A
-    ⟪T (b i), T (b j)⟫ = T.singularValues i ^ 2 * (if i = j then 1 else 0) := by
-  intro b T
-  rw [← T.adjoint_inner_left]
-  change ⟪(T.adjoint ∘ₗ T) (b i), b j⟫ = _
-  simp only [b, Matrix.EckartYoungFrobenius.rightSingularBasis,
-    LinearMap.IsSymmetric.apply_eigenvectorBasis, real_inner_smul_left,
-    OrthonormalBasis.inner_eq_ite, T.sq_singularValues_fin finrank_euclideanSpace_fin,
-    RCLike.ofReal_real_eq_id, id_eq]
 
 private def coordinates {m n : ℕ} (M : V m →L[ℝ] V n) {k : ℕ} (s : Fin k → Fin n) :
     V m →L[ℝ] V k :=

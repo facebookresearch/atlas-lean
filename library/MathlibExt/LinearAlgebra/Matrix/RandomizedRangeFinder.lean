@@ -12,9 +12,9 @@ public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import MathlibExt.Analysis.InnerProductSpace.EckartYoungFrobenius
 import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Probability.ProductMeasure
-import MathlibExt.Analysis.InnerProductSpace.EckartYoungFrobenius
 import MathlibExt.Probability.Distributions.CochranTheorem
 import MathlibExt.Probability.Distributions.GammaMoments
 
@@ -420,7 +420,10 @@ private lemma residualFrob_rotated {n m l : ℕ} (A : Matrix (Fin m) (Fin n) ℝ
     _ = _ := (ht b).trans <| Finset.sum_congr rfl fun i _ =>
       congrArg (· ^ 2) (residual_on_basis A b r (b i))
 
-private lemma basis_energy {n m : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i j : Fin n) :
+/-- For a real matrix $A$ with right singular basis $b_i$ ordered by nonincreasing singular values
+$\sigma_i$, the inner product $\langle A b_i, A b_j\rangle$ is $\sigma_i^2$ if $i=j$ and zero
+otherwise. -/
+lemma basis_energy {n m : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i j : Fin n) :
     let b := Matrix.EckartYoungFrobenius.rightSingularBasis A
     let T := Matrix.toEuclideanLin A
     ⟪T (b i), T (b j)⟫ = T.singularValues i ^ 2 * (if i = j then 1 else 0) := by

@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import MathlibExt.LinearAlgebra.Matrix.Compound
 import MathlibExt.LinearAlgebra.Matrix.DeterminantLemma
+import all MathlibExt.LinearAlgebra.Matrix.RescaledVolumeSamplingDeterminant
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -72,46 +73,7 @@ private theorem gram_binet {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (a : Fin
   rw [Matrix.det_transpose, Matrix.det_mul_column (fun i ↦ a (e i)) M, pow_two]
   exact mul_left_comm _ _ _
 
-private def enumerateRows {n d : ℕ} (p : Set.powersetCard (Fin n) d × Equiv.Perm (Fin d)) :
-    Fin d ↪ Fin n :=
-  p.2.toEmbedding.trans (ofFinEmbEquiv.symm p.1).toEmbedding
-
-private theorem enumerateRows_image {n d : ℕ} (s : Set.powersetCard (Fin n) d)
-    (σ : Equiv.Perm (Fin d)) : ofFinEmb d (Fin n) (enumerateRows (s, σ)) = s := by
-  apply SetLike.ext
-  intro x
-  rw [mem_ofFinEmb_iff_mem_range]
-  change x ∈ Set.range (ofFinEmbEquiv.symm s ∘ σ) ↔ x ∈ s
-  rw [σ.surjective.range_comp]
-  exact mem_range_ofFinEmbEquiv_symm_iff_mem _ _
-
-/- Enumerating each subset in all possible orders gives each embedding exactly once. -/
-private theorem enumerateRows_bijective {n d : ℕ} : Function.Bijective (@enumerateRows n d) := by
-  constructor
-  · rintro ⟨s, σ⟩ ⟨t, τ⟩ h
-    have hst := congrArg (ofFinEmb d (Fin n)) h
-    simp only [enumerateRows_image] at hst
-    subst t
-    have : σ = τ := by
-      apply Equiv.ext
-      intro i
-      exact (ofFinEmbEquiv.symm s).injective (DFunLike.congr_fun h i)
-    simp [this]
-  · intro u
-    let s := ofFinEmb d (Fin n) u
-    let g (i : Fin d) : s.val :=
-      ⟨u i, (mem_ofFinEmb_iff_mem_range d (Fin n) u _).2 ⟨i, rfl⟩⟩
-    have hg : Function.Bijective g := by
-      constructor
-      · intro i j h
-        exact u.injective (congrArg Subtype.val h)
-      · rintro ⟨y, hy⟩
-        obtain ⟨i, rfl⟩ := (mem_ofFinEmb_iff_mem_range d (Fin n) u y).1 hy
-        exact ⟨i, rfl⟩
-    let σ := (Equiv.ofBijective g hg).trans (orderIsoOfFin s).toEquiv.symm
-    refine ⟨(s, σ), DFunLike.ext _ _ fun i ↦ ?_⟩
-    exact congrArg Subtype.val ((orderIsoOfFin s).toEquiv.apply_symm_apply (g i))
-
+open RescaledSampling (enumerateRows_bijective) in
 /- Summing over ordered row samples counts each weighted squared minor `d!` times. -/
 private theorem ordered_weighted {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (a : Fin n → ℝ) :
     (∑ u : Fin d → Fin n, (∏ t, a (u t)) * sqMinor X u) = (d.factorial : ℝ) * (gram X a).det := by
