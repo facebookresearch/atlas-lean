@@ -7,7 +7,7 @@
 - [Long exact sequence of a pair in singular homology](homology-long-exact-sequence-pair.md)
 - [The homology of a good pair is the reduced homology of its quotient](good-pair-quotient-homology.md)
 - [What a sphere embedding tells us about its complement](sphere-embedding-complement.md)
-- [Relative singular homology of the pair $(D^n, S^{n-1})$: $H_k(D^n, S^{n-1}) \cong \mathbb{Z}$ for $k = n$ and $0$ for $k \ne n$](disk-sphere-pair-homology.md)
+- [Relative singular homology of the pair $(D^n, S^{n-1})$: $H_k(D^n, S^{n-1}) \cong \mathbb{Z}$ for $k = n$ and $0$ for $k \ne n$](../../../not-yet-classified/disk-boundary/disk-boundary-integral-homology-iso.md)
 - [Homotopic maps induce the same maps on singular homology](homology-homotopy-invariance.md)
 - [Long exact sequence of a pair in homology with coefficients in an abelian group G: ⋯ → H_n(A; G) → H_n(X; G) → H_n(X, A; G) → H_{n−1}(A; G) → ⋯](homology-les-pair-coefficients.md)
 - [Naturality of the long exact sequence of a pair in singular homology: a map of pairs $f\colon (X, A) \to (Y, B)$ induces a commutative ladder between the long exact sequences, so the connecting homomorphisms satisfy $\partial \circ f_* = (f|_A)_* \circ \partial$](homology-long-exact-sequence-pair-naturality.md)
@@ -31,6 +31,6 @@
 
 ## Sources
 
-For the reduced long exact sequence of a pair:
+For the reduced long exact sequence of a pair and the homology of a disk relative to its boundary:
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
