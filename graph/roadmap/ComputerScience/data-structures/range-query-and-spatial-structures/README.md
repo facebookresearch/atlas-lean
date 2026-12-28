@@ -13,3 +13,5 @@ Segment trees, Fenwick trees, sparse tables, interval trees, range trees, k-d tr
 - [Sparse table](sparse-table/README.md)
 - [Advanced data structures](advanced-data-structures/README.md)
 - [Redundancy of Static and Dynamic Rank/Select](succinct-rank-select-redundancy/README.md)
+- [Simplicial partition and hyperplane crossing number](simplicial-partition-and-crossing-number.md)
+- [Matoušek's partition theorem: simplicial partitions and near-optimal simplex range searching](matousek-simplicial-partition.md)

@@ -5,3 +5,4 @@
 - [Potential functions certify competitiveness](potential-functions-certify-competitiveness.md)
 - [Randomized online strategies against an oblivious adversary](randomized-online-strategies.md)
 - [Yao averaging for online algorithms](yao-averaging-for-online-algorithms.md)
+- [Alon–Awerbuch–Azar–Buchbinder–Naor theorem: O(log m log n)-competitive online set cover](online-set-cover-competitive-ratio.md)
