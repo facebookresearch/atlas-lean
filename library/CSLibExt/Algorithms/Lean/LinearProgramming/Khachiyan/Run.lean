@@ -200,13 +200,6 @@ private theorem getD_getD_abs_le {d : ℕ} {B : ℤ} {s : Bool × List ℤ × Li
   · have : s.2.2.getD i [] = [] := List.getD_eq_default _ _ (by omega)
     rw [this]; simpa using hB
 
-private theorem getD_abs_le {d : ℕ} {B : ℤ} {s : Bool × List ℤ × List (List ℤ)}
-    (hs : StateInBox d B s) (hB : 0 ≤ B) (i : ℕ) : |s.2.1.getD i 0| ≤ B := by
-  obtain ⟨_, _, _, hent, _⟩ := hs
-  by_cases hi : i < s.2.1.length
-  · rw [List.getD_eq_getElem _ _ hi]; exact hent _ (List.getElem_mem hi)
-  · rw [List.getD_eq_default _ _ (by omega)]; simpa using hB
-
 private theorem cast_pow2_add (τ p : ℕ) : ((pow2 (τ + p) : ℤ) : ℝ) = 2 ^ τ * 2 ^ p := by
   rw [cast_pow2, pow_add]
 

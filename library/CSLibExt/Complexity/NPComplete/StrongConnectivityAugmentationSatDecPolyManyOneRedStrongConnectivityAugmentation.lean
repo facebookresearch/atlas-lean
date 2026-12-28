@@ -72,17 +72,6 @@ private theorem length_le_cost (w : List (List ℕ)) (arcs : List (ℕ × ℕ))
     simp only [List.length_cons, List.map_cons, List.sum_cons]
     omega
 
-private theorem budget_lower_bound {i : StrongConnectivityAugmentationInstance}
-    (hw : WellFormed i) (hn : 2 ≤ i.1) (he : i.2.1 = [])
-    (hf : StrongConnectivityAugmentationFeasible i) : i.1 ≤ i.2.2.2 := by
-  obtain ⟨arcs, ha, hb, hc⟩ := hf
-  have hconn : ∀ u v : Fin i.1, Relation.ReflTransGen (arcDigraph i.1 arcs).Adj u v := by
-    simpa [he] using hc
-  have hl := vertex_count_le_length hn hconn
-  have hw' := length_le_cost i.2.2.1 arcs (fun a h =>
-    hw.2.2.2.1 a.1 (ha a h).1 a.2 (ha a h).2)
-  omega
-
 private theorem unit_cost {w : List (List ℕ)} {arcs : List (ℕ × ℕ)}
     (hp : ∀ a ∈ arcs, 0 < weight w a.1 a.2)
     (hb : (arcs.map fun a => weight w a.1 a.2).sum ≤ arcs.length) :

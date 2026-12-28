@@ -373,12 +373,6 @@ is realizable. -/
 theorem Re.headD' : Re (fun l : List Bool => l.headD false) :=
   ⟨fun s => [s.headD false], (polyHead polyId).comp isPolyTime_singleton, fun _ => rfl⟩
 
-private theorem getD_eq_headD_drop (t : List Bool) (i : ℕ) :
-    t.getD i false = (t.drop i).headD false := by
-  induction t generalizing i with
-  | nil => simp
-  | cons b t ih => cases i <;> simp
-
 /-- **Lookup in a bit string is realizable.** -/
 theorem Re.getD {t : α → List Bool} {i : α → ℕ} (ht : Re t) (hi : Re i) :
     Re (fun a => (t a).getD (i a) false) := by
