@@ -6,37 +6,35 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Fitting classes of supersoluble groups (Kourovka Notebook Problem 12.91)
-
-Kourovka Notebook, Archive of Solved Problems, Problem 12.91 (H. Heineken): every metabelian group
-belonging to a Fitting class of finite supersoluble groups is nilpotent. Does every group belonging
-to a Fitting class of supersoluble groups have only central minimal normal subgroups?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Basic.Finite.Defs
-public import Mathlib.GroupTheory.Subgroup.Center
-public import Mathlib.Order.ConditionallyCompleteLattice.Basic
-
-@[expose] public section
-
-namespace MathlibExt.GroupTheory.FittingSupersolubleCentralKourovka12Problem91Wanted
+public import MathlibExt.GroupTheory.HeinekenSupersolubleFitting.NormalProducts
+public import MathlibExt.GroupTheory.HeinekenSupersolubleFitting.NormalSubgroups
+public import MathlibExt.GroupTheory.HeinekenSupersolubleFitting.LiftNormalProducts
 
 /-!
+# A Fitting class of supersoluble groups with a noncentral minimal normal subgroup
+
+The witness is a semidirect product of an explicit group of order `11 ^ 5` by a group of order
+five. The action on the order-eleven center of the derived subgroup makes that center minimal
+normal but not central. The class is constructed independently of the property being refuted:
+its members have an eleven-by-five series and a prescribed key section after dividing out the
+five-core. The two closure proofs treat normal subgroups and overlapping normal products.
+
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.91 (H.
 Heineken). UnsolvedMath record UM-00700908 (`KOU-12.91`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 
-Classes of finite groups are isomorphism-closed predicates on groups in `Type` (`GroupClass`, as in
-the `OpenConjectures` entries `Kourovka11Problem117` and `Kourovka12Problem35`); only their finite
-members are constrained. A Fitting class is closed under normal subgroups and under products of two
-normal members. Supersoluble means a series of normal subgroups with cyclic factors; a minimal
-normal subgroup is a nontrivial normal subgroup containing no smaller nontrivial normal subgroup.
+## References
+
+[H. Heineken, *More metanilpotent Fitting classes with bounded chief factor ranks*
+(pp. 241–251)][heineken1997metanilpotent] (not read; unverified).
 -/
+
+@[expose] public section
+
+namespace MathlibExt.GroupTheory.FittingSupersolubleCentralKourovka12Problem91Wanted
 
 /-- **Isomorphism-closed classes of groups (Kourovka 12.91).** A class of groups is a property of
 groups (in the lowest type universe) that is closed under isomorphism: whenever a group $H$ has the
@@ -83,6 +81,30 @@ def fittingSupersolubleMinimalNormalCentral : Prop :=
     ∀ (G : Type) [Group G] [Finite G], X.mem G →
       ∀ N : Subgroup G, IsMinimalNormal N → N ≤ Subgroup.center G
 
+open HeinekenWitness HeinekenWitness.Key
+
+/-- The class obtained by lifting the key section through the five-core and eleven-residual. -/
+def heinekenClass : GroupClass where
+  mem G _ := Model G
+  iso _ _ _ _ e := model_iso e
+
+private theorem fitting_of_key (one : KeyOne) (two : KeyTwo) : IsFitting heinekenClass := by
+  refine ⟨fun _ _ _ N _ h => normal_model one N h, ?_⟩
+  intro G _ _ A B hnA hnB ha hb
+  exact model_normal_product two (A.subgroupOf (A ⊔ B)) (B.subgroupOf (A ⊔ B))
+    (codisjoint_iff.mp (Subgroup.codisjoint_subgroupOf_sup A B))
+    (model_iso (Subgroup.subgroupOfEquivOfLe (show A ≤ A ⊔ B from le_sup_left)).symm ha)
+    (model_iso (Subgroup.subgroupOfEquivOfLe (show B ≤ A ⊔ B from le_sup_right)).symm hb)
+
+/-- The lifted class is closed under normal subgroups and normal products. -/
+theorem heinekenClass_isFitting : IsFitting heinekenClass :=
+  fitting_of_key HeinekenWitness.Select.key_one HeinekenWitness.Copies.key_two
+
+/-- Every member of the lifted class has a normal series with cyclic factors. -/
+theorem heinekenClass_supersoluble {G : Type} [Group G] (hG : heinekenClass.mem G) :
+    IsSupersoluble G :=
+  model_series hG
+
 /-- **A Fitting class of supersoluble groups with a non-central minimal normal subgroup.** There
 exist a class $\mathfrak{X}$ of groups that is a Fitting class and all of whose finite members are
 supersoluble, a finite group $G \in \mathfrak{X}$, and a minimal normal subgroup $N$ of $G$ that is
@@ -96,7 +118,10 @@ E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The K
 resolution: H. Heineken, Rend. Sem. Mat. Univ. Padova 98 (1997), 241-251, Kourovka Archive, Problem
 12.91: No, it does not.
 -/
-public theorem_wanted fittingSupersolubleMinimalNormalCentral_refuted :
-    ¬ fittingSupersolubleMinimalNormalCentral
+public theorem fittingSupersolubleMinimalNormalCentral_refuted :
+    ¬ fittingSupersolubleMinimalNormalCentral := by
+  intro h
+  exact N_noncentral (h heinekenClass heinekenClass_isFitting
+    (fun _ _ _ => heinekenClass_supersoluble) H (model_of_member member_H) N N_minimal)
 
 end MathlibExt.GroupTheory.FittingSupersolubleCentralKourovka12Problem91Wanted
