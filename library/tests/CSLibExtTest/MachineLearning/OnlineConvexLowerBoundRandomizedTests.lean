@@ -22,21 +22,17 @@ namespace CSLibExtTest.MachineLearning.OnlineConvexLowerBoundRandomized
 open Cslib.MachineLearning.OnlineConvexLowerBound
 
 -- One seed of weight `1`: the bound for a deterministic algorithm.
-example (T : ℕ) (A : ∀ t : ℕ, (Fin t → Bool) → ℝ) (D G : ℝ) (hT : 0 < T) (hD : 0 < D)
-    (hG : 0 < G) (hA : ∀ (t : ℕ) (s : Fin t → Bool), |A t s| ≤ D / 2) :
+example (T : ℕ) (A : ∀ t : ℕ, (Fin t → Bool) → ℝ) (D G : ℝ) (hD : 0 < D) (hG : 0 < G) :
     ∃ σ : Fin T → Bool, (D * G / 2) * Real.sqrt ((T : ℝ) / 3) ≤ regret T A D G σ := by
-  simpa using oco_lower_bound_randomized (Ω := Unit) T (fun _ => A) (fun _ => 1) D G hT hD hG
-    (fun _ => hA) (fun _ => zero_le_one) (by simp)
+  simpa using oco_lower_bound_randomized (Ω := Unit) T (fun _ => A) (fun _ => 1) D G hD hG
+    (by simp)
 
 -- A fair coin between two deterministic algorithms.
-example (T : ℕ) (A₀ A₁ : ∀ t : ℕ, (Fin t → Bool) → ℝ) (D G : ℝ) (hT : 0 < T) (hD : 0 < D)
-    (hG : 0 < G) (h₀ : ∀ (t : ℕ) (s : Fin t → Bool), |A₀ t s| ≤ D / 2)
-    (h₁ : ∀ (t : ℕ) (s : Fin t → Bool), |A₁ t s| ≤ D / 2) :
+example (T : ℕ) (A₀ A₁ : ∀ t : ℕ, (Fin t → Bool) → ℝ) (D G : ℝ) (hD : 0 < D) (hG : 0 < G) :
     ∃ σ : Fin T → Bool, (D * G / 2) * Real.sqrt ((T : ℝ) / 3) ≤
       (regret T A₀ D G σ + regret T A₁ D G σ) / 2 := by
   obtain ⟨σ, hσ⟩ := oco_lower_bound_randomized (Ω := Bool) T (fun b => if b then A₁ else A₀)
-    (fun _ => 1 / 2) D G hT hD hG (fun b => by cases b <;> simpa) (fun _ => by norm_num)
-    (by norm_num)
+    (fun _ => 1 / 2) D G hD hG (by norm_num)
   refine ⟨σ, hσ.trans_eq ?_⟩
   simp only [Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true]
   ring

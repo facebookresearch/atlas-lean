@@ -44,7 +44,7 @@ example (r : ℝ) (hr : 0 < r) :
   · rintro rfl
     have h := coaxal_circles_criterion (s := circle 1 1) (t := circle 2 2) (u := circle 3 3)
       finrank_euclideanSpace_fin (center_ne (by norm_num)) (center_ne (by norm_num))
-      (center_ne (by norm_num)) (by norm_num [circle]) (by norm_num [circle]) hr
+      (center_ne (by norm_num))
     apply (h.1.out 3 1).mp
     refine ⟨1, -2, 1, Or.inl one_ne_zero, by norm_num, fun x ↦ ?_⟩
     simp only [circle, power, dist_eq_norm, norm_sub_sq_real, EuclideanSpace.inner_single_right]

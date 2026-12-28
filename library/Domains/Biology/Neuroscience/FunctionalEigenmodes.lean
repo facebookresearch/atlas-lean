@@ -176,7 +176,7 @@ private theorem reconstruction_iff (W Z : Matrix V V ℝ) (hd : ∀ i, 0 < degre
   · intro he
     rw [he, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hz, one_mul, Matrix.mul_assoc, hz, mul_one]
 
-/-- At any fixed time, let $A,W$ be symmetric nonnegative structural and functional matrices
+/-- At any fixed time, let $A$ be a real matrix and $W$ a symmetric nonnegative functional matrix
 on a finite vertex set with positive row sums, and let $Q_A,Q_W$ be their symmetrically
 normalized Laplacians. Given any orthogonal diagonalization $Q_A=Z\operatorname{diag}(\mu)Z^\top$,
 the unique minimizer of $\|Q_W-Z\operatorname{diag}(q)Z^\top\|_F$ over real weights is
@@ -186,11 +186,8 @@ $W_{uv}(Z_{ui}/\sqrt{s_u}-Z_{vi}/\sqrt{s_v})^2$. The reconstruction
 $K-K^{1/2}Z\operatorname{diag}(p)Z^\top K^{1/2}$, with $K=\operatorname{diag}(s)$,
 gives $W$ exactly iff $Z^\top Q_W Z$ is diagonal;
 when the structural eigenvalues are distinct, equivalently iff $Q_A Q_W=Q_W Q_A$.
-The structural weight assumptions specify the network model; once its diagonalization
-is given, the fit uses only that identity and orthogonality. The result also holds for
-empty matrices, with the empty weight vector. -/
+The result also holds for empty matrices, with the empty weight vector. -/
 theorem laplacianEigenmodeApproximation (A W Z : Matrix V V ℝ) (μ : V → ℝ)
-    (_hA : A.IsSymm) (_ha : ∀ i j, 0 ≤ A i j) (_hdA : ∀ i, 0 < degree A i)
     (hW : W.IsSymm) (hw : ∀ i j, 0 ≤ W i j) (hdW : ∀ i, 0 < degree W i)
     (hZ : Zᵀ * Z = 1) (hμ : normalized A = Z * diagonal μ * Zᵀ) :
     let p := fun i => Z.col i ⬝ᵥ (normalized W *ᵥ Z.col i)

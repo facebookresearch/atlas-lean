@@ -2185,8 +2185,6 @@ theorem chain_all_gt {C : Type} [DecidableEq C] (O : Oracles C)
 theorem parentChain_nodup {C : Type} [DecidableEq C] (O : Oracles C)
     (verts : List C) (edges : List (C × C)) (start : C)
     (costs : List (C × (Int × Nat)))
-    (hstart : start ∈ verts) (hnd : verts.Nodup)
-    (htgt : ∀ e ∈ edges, e.2 ∈ verts)
     (hnodup : (edges.map Prod.snd).Nodup)
     (hnoself : ∀ e ∈ edges, e.1 ≠ e.2)
     (hnotgt : ∀ e ∈ edges, e.2 ≠ start)
@@ -4005,8 +4003,6 @@ theorem parentChain_has_start {S : Type} [DecidableEq S] (O : Oracles S)
     (h_parent : ∀ v ∈ verts, v ≠ start → ∃ u, (u, v) ∈ edges)
     (h_end : ∀ e ∈ edges, e.1 ∈ verts ∧ e.2 ∈ verts)
     (h_costs : costs = recomputeCosts O verts edges start)
-    (h_start : start ∈ verts)
-    (h_verts_nodup : verts.Nodup)
     (h_notgt : ∀ e ∈ edges, e.2 ≠ start)
     (hcosted : ∀ x ∈ parentChain edges start v verts.length,
       x ∈ costs.map Prod.fst)
@@ -4027,7 +4023,6 @@ theorem parentChain_has_start {S : Type} [DecidableEq S] (O : Oracles S)
     simp only [List.mem_reverse] at hx
     exact hcosted x hx
   have hnodup := parentChain_nodup O verts edges start costs
-    h_start h_verts_nodup (fun e he => (h_end e he).2)
     h_nodup h_noself h_notgt h_costs
     ((parentChain edges start v verts.length).reverse)
     hchain hcosted_rev
@@ -4086,9 +4081,7 @@ theorem reachable_of_invar {S : Type} [DecidableEq S] (O : Oracles S)
     (h_noself : ∀ e ∈ edges, e.1 ≠ e.2)
     (h_parent : ∀ v ∈ verts, v ≠ start → ∃ u, (u, v) ∈ edges)
     (h_end : ∀ e ∈ edges, e.1 ∈ verts ∧ e.2 ∈ verts)
-    (h_verts_nodup : verts.Nodup)
     (h_costs : costs = recomputeCosts O verts edges start)
-    (h_start : start ∈ verts)
     (h_notgt : ∀ e ∈ edges, e.2 ≠ start)
     (h_all_costed : ∀ v ∈ verts, v ∈ costs.map Prod.fst) :
     ∀ v ∈ verts, ∃ k, Nonempty (PPath edges start v k) := by
@@ -4100,7 +4093,7 @@ theorem reachable_of_invar {S : Type} [DecidableEq S] (O : Oracles S)
       (parentChain_mem_verts edges verts start v verts.length h_end hv x hx)
   have hstart := parentChain_has_start O verts edges costs start v
     h_nodup h_noself h_parent h_end h_costs
-    h_start h_verts_nodup h_notgt hcosted hv
+    h_notgt hcosted hv
   exact parentChain_ppath edges start v verts.length hstart
 
 
@@ -4837,7 +4830,7 @@ theorem extendStar_invar {S : Type} [DecidableEq S] (O : Oracles S)
               h.edges_endpoints hp_verts x hx)
           have hstart_chain : start ∈ parentChain edges start p verts.length :=
             parentChain_has_start O verts edges costs start p h.targets_nodup h.no_self h.has_parent
-              h.edges_endpoints h.costs_eq h.start_mem h.verts_nodup
+              h.edges_endpoints h.costs_eq
               h.target_ne_start hcosted hp_verts
           have hchain_eq : parentChain ((p, x) :: edges) start p verts.length =
               parentChain edges start p verts.length :=
@@ -5184,8 +5177,7 @@ theorem rrtStar_acyclic {S : Type} [DecidableEq S] (O : Oracles S)
     intro x hx
     rw [hinv'.costs_eq]
     exact all_costed_of_invar O _ _ _ start hinv' x (hverts x hx)
-  exact parentChain_nodup O _ _ start _ hinv'.start_mem hinv'.verts_nodup
-    (fun e he => (hinv'.edges_endpoints e he).2) hinv'.targets_nodup
+  exact parentChain_nodup O _ _ start _ hinv'.targets_nodup
     hinv'.no_self hinv'.target_ne_start hinv'.costs_eq l hchain hcosted
 
 /-- Two-element parent chains have distinct ends.
@@ -5323,8 +5315,7 @@ theorem rrt_acyclic {C : Type} [DecidableEq C] (O : Oracles C) (start : C)
         start).map Prod.fst := by
     intro x hx
     exact all_costed_of_invar O _ _ _ start hinv' x (hverts x hx)
-  exact parentChain_nodup O _ _ start _ hinv'.start_mem hinv'.verts_nodup
-    (fun e he => (hinv'.edges_endpoints e he).2) hinv'.targets_nodup
+  exact parentChain_nodup O _ _ start _ hinv'.targets_nodup
     hinv'.no_self hinv'.target_ne_start hinv'.costs_eq l hchain hcosted
 
 end Cslib.Planning.MotionPlanning.SamplingPlanners

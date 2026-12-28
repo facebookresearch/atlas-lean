@@ -322,12 +322,12 @@ theorem geomUnnorm_tsum_shift (ρ : ℝ≥0∞) (μ : ℤ) :
   change geomUnnorm ρ (o - μ) = geomUnnorm ρ (o + -μ)
   simp only [sub_eq_add_neg]
 
-theorem geomUnnorm_tsum_shift_ne_zero (ρ : ℝ≥0∞) (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+theorem geomUnnorm_tsum_shift_ne_zero (ρ : ℝ≥0∞)
     (μ : ℤ) : ∑' o : ℤ, geomUnnorm ρ (o - μ) ≠ 0 := by
   rw [geomUnnorm_tsum_shift]
   exact geomUnnorm_tsum_ne_zero ρ
 
-theorem geomUnnorm_tsum_shift_ne_top (ρ : ℝ≥0∞) (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+theorem geomUnnorm_tsum_shift_ne_top (ρ : ℝ≥0∞) (hρ1 : ρ < 1)
     (μ : ℤ) : ∑' o : ℤ, geomUnnorm ρ (o - μ) ≠ ⊤ := by
   rw [geomUnnorm_tsum_shift]
   exact geomUnnorm_tsum_ne_top ρ hρ1
@@ -365,10 +365,8 @@ theorem natAbs_le_one_of_abs_le (x : ℤ) (h : |x| ≤ 1) : x.natAbs ≤ 1 := by
 noncomputable def geomMech {D : Type*} (f : D → ℤ) (ε : ℝ) (hε : 0 < ε)
     (d : D) : PMF ℤ :=
   PMF.normalize (fun o => geomUnnorm (ENNReal.ofReal (geomAlpha ε)) (o - f d))
-    (geomUnnorm_tsum_shift_ne_zero _ (geomRho_pos ε) (geomRho_lt_one ε hε)
-      (f d))
-    (geomUnnorm_tsum_shift_ne_top _ (geomRho_pos ε) (geomRho_lt_one ε hε)
-      (f d))
+    (geomUnnorm_tsum_shift_ne_zero _ (f d))
+    (geomUnnorm_tsum_shift_ne_top _ (geomRho_lt_one ε hε) (f d))
 
 theorem geomMech_apply {D : Type*} (f : D → ℤ) (ε : ℝ) (hε : 0 < ε) (d : D)
     (o : ℤ) : geomMech f ε hε d o

@@ -55,8 +55,8 @@ private theorem third_coeff_ne_zero (hst : s.center ≠ t.center) {a b c : ℝ}
   have hb : b = 0 := by simpa [ha] using hsum
   simp [ha, hb] at hne
 
-/-- **Coaxal circles criterion.** Let $s,t,u$ be circles in a real Euclidean plane with
-pairwise distinct centers and positive radii. Write $L_{ij}$ for the locus of points of equal
+/-- **Coaxal circles criterion.** Let $s,t,u$ be spheres in a real Euclidean plane with
+pairwise distinct centers. Write $L_{ij}$ for the locus of points of equal
 power with respect to $i$ and $j$, where power is squared distance to the center minus squared
 radius. The following are equivalent:
 
@@ -65,11 +65,9 @@ radius. The following are equivalent:
 3. Some real coefficients, not all zero and summing to zero, give a linear combination of the
    three power functions that vanishes at every point.
 
-Under these conditions the centers are collinear. Radius positivity specifies genuine circles;
-the identities for powers used here do not require it. -/
+Under these conditions the centers are collinear. -/
 public theorem coaxal_circles_criterion [FiniteDimensional ℝ E] (hdim : Module.finrank ℝ E = 2)
-    (hst : s.center ≠ t.center) (hsu : s.center ≠ u.center) (htu : t.center ≠ u.center)
-    (_hs : 0 < s.radius) (_ht : 0 < t.radius) (_hu : 0 < u.radius) :
+    (hst : s.center ≠ t.center) (hsu : s.center ≠ u.center) (htu : t.center ≠ u.center) :
     [radicalAxis s t = radicalAxis s u ∧ radicalAxis s u = radicalAxis t u,
      radicalAxis s t = radicalAxis s u,
      ∃ a b c : ℝ, (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) ∧ a + b + c = 0 ∧

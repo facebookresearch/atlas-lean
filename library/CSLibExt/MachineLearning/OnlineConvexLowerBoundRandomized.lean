@@ -71,9 +71,7 @@ without them.
 
 Source: derived here. -/
 theorem oco_lower_bound_randomized (T : ℕ) (A : Ω → ∀ t : ℕ, (Fin t → Bool) → ℝ)
-    (w : Ω → ℝ) (D G : ℝ) (_hT : 0 < T) (hD : 0 < D) (hG : 0 < G)
-    (_hA : ∀ ω (t : ℕ) (s : Fin t → Bool), |A ω t s| ≤ D / 2) (_hw : ∀ ω, 0 ≤ w ω)
-    (hw1 : ∑ ω, w ω = 1) :
+    (w : Ω → ℝ) (D G : ℝ) (hD : 0 < D) (hG : 0 < G) (hw1 : ∑ ω, w ω = 1) :
     ∃ σ : Fin T → Bool,
       (D * G / 2) * Real.sqrt ((T : ℝ) / 3) ≤ ∑ ω, w ω * regret T (A ω) D G σ := by
   obtain ⟨σ, hσ⟩ := oco_lower_bound T (fun t s => ∑ ω, w ω * A ω t s) D G hD hG
