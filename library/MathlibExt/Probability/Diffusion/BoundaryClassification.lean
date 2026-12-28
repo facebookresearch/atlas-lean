@@ -266,24 +266,6 @@ private theorem continuousOn_intervalIntegral_left
   exact (intervalIntegral.integral_hasDerivAt_left (hseg x hx) hmeas
     hcont).continuousAt.continuousWithinAt
 
--- Continuity in the upper limit of an interval integral over a set inside
--- `(0, 1)`, for an integrand continuous on `(0, 1)`.
-private theorem continuousOn_intervalIntegral_right
-    (w : ℝ → ℝ) (e : ℝ) (s : Set ℝ)
-    (hw_cont : ContinuousOn w (Ioo 0 1))
-    (hs : s ⊆ Ioo (0 : ℝ) 1)
-    (hseg : ∀ x ∈ s, IntervalIntegrable w volume e x) :
-    ContinuousOn (fun x => ∫ y in e..x, w y) s := by
-  intro x hx
-  have hxIoo : x ∈ Ioo (0 : ℝ) 1 := hs hx
-  have hcont : ContinuousAt w x :=
-    hw_cont.continuousAt (isOpen_Ioo.mem_nhds hxIoo)
-  have hmeas : StronglyMeasurableAtFilter w (𝓝 x) :=
-    ⟨Ioo (0 : ℝ) 1, isOpen_Ioo.mem_nhds hxIoo,
-      hw_cont.aestronglyMeasurable measurableSet_Ioo⟩
-  exact (intervalIntegral.integral_hasDerivAt_right (hseg x hx) hmeas
-    hcont).continuousAt.continuousWithinAt
-
 -- Left-endpoint Feller finiteness is preserved under rescaling of the two
 -- densities by reciprocal positive constants, for ordered basepoints.
 private theorem integrableOn_left_of_le

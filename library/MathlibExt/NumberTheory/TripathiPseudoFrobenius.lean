@@ -18,15 +18,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-private theorem tri_ceil_le_self (V k : ℕ) (hV : 1 ≤ V) (hk : 1 ≤ k) :
-    (V + k - 1) / k ≤ V := by
-  have hkpos : 0 < k := by omega
-  rw [Nat.div_le_iff_le_mul_add_pred hkpos]
-  have hVle : V ≤ k * V := by
-    calc V = 1 * V := (one_mul V).symm
-    _ ≤ k * V := Nat.mul_le_mul_right V hk
-  omega
-
 private theorem tri_le_ceil_mul (V k : ℕ) (hk : 1 ≤ k) :
     V ≤ ((V + k - 1) / k) * k := by
   have hkpos : 0 < k := by omega

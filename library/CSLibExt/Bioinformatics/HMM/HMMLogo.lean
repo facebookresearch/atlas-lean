@@ -1488,14 +1488,6 @@ noncomputable def logo [Fintype α] (h : ProfileHMM L α ℝ) (π : α → ℝ) 
   (List.range' 1 L).flatMap fun i =>
     h.logoStack π .M i :: if i < L then [h.logoStack π .I i] else []
 
-private theorem sum_map_range' (f : ℕ → ℝ) (a n : ℕ) :
-    ((List.range' a n).map f).sum = ∑ i ∈ Finset.Ico a (a + n), f i := by
-  induction n generalizing a with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range'_succ, List.map_cons, List.sum_cons, ih, show a + (n + 1) = a + 1 + n by omega,
-      Finset.sum_eq_sum_Ico_succ_bot (show a < a + 1 + n by omega)]
-
 private theorem sum_flatMap_range' (g : ℕ → List ℝ) (a n : ℕ) :
     ((List.range' a n).flatMap g).sum = ∑ i ∈ Finset.Ico a (a + n), (g i).sum := by
   induction n generalizing a with
