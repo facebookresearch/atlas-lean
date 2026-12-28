@@ -34,6 +34,10 @@ public import MathlibExt.NumberTheory.AperySumsDefs
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Data.Nat.Prime.Defs
 public import Batteries.Util.ProofWanted
+import MathlibExt.NumberTheory.OeisA357506.BinomialSums
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum.Prime
 
 @[expose] public section
 
@@ -65,12 +69,22 @@ open MathlibExt.NumberTheory.AperySumsWanted
 def aperyCubeProduct (n : ℕ) : ℕ := aperyZetaTwo n ^ 3 * aperyZetaTwo (n - 1)
 
 /-- OEIS A357506: for every prime p ≥ 3, a(p) ≡ 27 (mod p⁵). -/
+@[nolint defsWithUnderscore]
 def apery_cube_product_prime_congruence : Prop :=
   ∀ p : ℕ, p.Prime → 3 ≤ p → Nat.ModEq (p ^ 5) (aperyCubeProduct p) 27
 
 /-- OEIS A357506: for every prime p ≥ 3, a(p) ≡ 27 (mod p⁵).
 
 Moved from `OpenConjectures/NumberTheory/OeisA357506`. -/
-public theorem_wanted apery_cube_product_prime_congruence_holds : apery_cube_product_prime_congruence
+public theorem apery_cube_product_prime_congruence_holds :
+    apery_cube_product_prime_congruence := by
+  intro p hp h₃
+  by_cases h : 7 ≤ p
+  · apply (ZMod.natCast_eq_natCast_iff ..).mp
+    delta aperyCubeProduct aperyZetaTwo
+    push_cast
+    exact MathlibExt.NumberTheory.OeisA357506.cubeProduct_eq hp h
+  · have h' : p = 3 ∨ p = 5 := by interval_cases p <;> norm_num at *
+    rcases h' with rfl | rfl <;> decide
 
 end MathlibExt.NumberTheory.OeisA357506Wanted
