@@ -27,4 +27,5 @@
 - [Dyadic Riemann–von Mangoldt formula and local zeta zero count](dyadic-riemann-von-mangoldt-and-local-count.md)
 - [Weil explicit formula for the zeta zero configuration](weil-explicit-formula-for-zeta.md)
 - [Normalized zeta window trace and Frobenius estimates](zeta-window-gram-moment-bounds.md)
+- [Rank–trace inequality with multiplicities](rank-trace-inequality-multiplicities.md)
 - [Rank–trace estimates for extracting distinct and simple zeros](zero-window-rank-trace-certificates.md)
