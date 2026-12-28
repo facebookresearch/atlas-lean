@@ -16,10 +16,12 @@ c_k)^n` for some constant `c_k > 0`?
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Independent
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import MathlibExt.LinearAlgebra.GeneralPosition
+import MathlibExt.Combinatorics.ConvexPosition3D.ConvexBlockBound
+import MathlibExt.Combinatorics.ConvexPosition3D.SimultaneousCuts
+import MathlibExt.Combinatorics.ConvexPosition3D.Subexponential
 
 @[expose] public section
 
@@ -87,7 +89,22 @@ being the least number such that any ES_d(n) points in general position in ℝ^d
 convex position; status:
 https://github.com/teorth/erdosproblems/blob/5b5a9d2e7a22f04d66590a1a666d89fa15043d7c/data/problems.yaml.
 -/
-public theorem_wanted convexPositionThresholdExponential_refuted :
-    ¬ convexPositionThresholdExponential
+public theorem convexPositionThresholdExponential_refuted :
+    ¬ convexPositionThresholdExponential := by
+  intro h
+  apply ConvexPosition3D.not_exponential_of_block_bounds (convexPositionThreshold 3) _
+    (h 3 (by decide))
+  intro L
+  obtain ⟨C, _, hC⟩ := ConvexPosition3D.exists_convex_block_bound L
+  refine ⟨C, fun m ↦ Nat.sInf_le ?_⟩
+  intro P hP hgp
+  let e := (Finset.equivFinOfCardEq hP).symm.toEmbedding
+  let p := Subtype.val ∘ e
+  obtain ⟨S, hs, hn, hc⟩ := hC m p (Subtype.val_injective.comp e.injective)
+    (ConvexPosition3D.generalPosition_comp hgp e)
+  refine ⟨S, ?_, hn, hc⟩
+  intro z hz
+  obtain ⟨i, rfl⟩ := hs hz
+  exact (e i).property
 
 end MathlibExt.Combinatorics.ConvexPositionHigherDimensionsErdosProblem651Wanted
