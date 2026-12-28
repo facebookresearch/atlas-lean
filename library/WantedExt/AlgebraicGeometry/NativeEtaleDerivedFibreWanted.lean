@@ -36,9 +36,6 @@ variable (Λ : Type) [Ring Λ]
   (X : QcqsScheme) (N : CoefficientDGOrdinarySource Λ X.scheme)
   (F : CoefficientSimplicialFunctorSource Λ X.scheme N)
 
-/-- Native K-injective replacement retains its entire actual coefficient-source functor. -/
-def_wanted native_coefficient_kinjective_resolution : KInjectiveResolutionSource Λ X N F
-
 /-- The actual whole native augmentation identifies this full K-injective model with the original derived-family fibre. -/
 def_wanted native_coefficient_fibre_comparison
     (S : ∀ {Y Z : Scheme.{0}} (f : Y ⟶ Z), EtalePullbackSource Λ f)
