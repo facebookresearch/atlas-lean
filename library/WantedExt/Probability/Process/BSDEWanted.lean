@@ -13,6 +13,7 @@ public import MathlibExt.Probability.BSDE
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import MathlibExt.Probability.Process.BSDEBsdeComparison
+public import MathlibExt.Probability.Process.BSDEBsdeExistsUnique
 
 /-!
 # Wanted: well-posedness and nonlinear Feynman–Kac for BSDEs (`bsde_comparison` proved)
@@ -48,30 +49,6 @@ open MeasureTheory ProbabilityTheory MathlibExt.Probability.BSDE
 open scoped NNReal ENNReal
 
 namespace MathlibExt.Probability.BSDEWanted
-
-/-- **Existence and uniqueness for BSDEs with Lipschitz generators** (Pardoux–Peng 1990). Let `B`
-be a real Brownian motion with continuous paths and `F` its augmented filtration. Let the
-generator `g(t, ω, y, z)` be progressive in `(t, ω)` with `E ∫_0^T g(t, y, z)² dt < ∞` for each
-`(y, z)`, and Lipschitz in `(y, z)`: `|g(t, y, z) - g(t, y', z')| ≤ μ (|y - y'| + |z - z'|)`.
-Then for every `F_T`-measurable square-integrable `ξ` the BSDE `Y_t = ξ + ∫_t^T g(s, Y_s, Z_s) ds -
-∫_t^T Z_s dB_s` has a solution `(Y, Z)` in `M²(0, T)` whose `Y` has almost surely continuous paths
-on `[0, T]`, and two solutions agree in `M²(0, T)`. This is the case `d = m = 1` of
-S. Peng, Proc. ICM 2010, Vol. I, Theorem 1.1 (E. Pardoux and S. Peng, Systems Control Lett. 14
-(1990)). -/
-theorem_wanted bsde_existsUnique {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsBrownianReal B P) (hBcont : ∀ ω, Continuous fun t ↦ B t ω)
-    (hF : IsAugmentedBrownianFiltration P F B) {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ → ℝ → ℝ}
-    (hg_prog : ∀ y z, IsProgressive F fun t ω ↦ g t ω y z)
-    (hg_sq : ∀ y z, ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) T, ‖g u.toNNReal ω y z‖ₑ ^ 2) ∂P ≠ ∞)
-    {μ : ℝ} (hg_lip : ∀ t ω y y' z z', |g t ω y z - g t ω y' z'| ≤ μ * (|y - y'| + |z - z'|))
-    {ξ : Ω → ℝ} (hξm : Measurable[F T] ξ) (hξ : MemLp ξ 2 P) :
-    (∃ Y Z : ℝ≥0 → Ω → ℝ, IsBSDESolution P F B T g ξ Y Z ∧
-        ∀ᵐ ω ∂P, ContinuousOn (fun t ↦ Y t ω) (Set.Iic T)) ∧
-      ∀ Y Z Y' Z' : ℝ≥0 → Ω → ℝ, IsBSDESolution P F B T g ξ Y Z →
-        IsBSDESolution P F B T g ξ Y' Z' →
-        ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) T, ‖Y u.toNNReal ω - Y' u.toNNReal ω‖ₑ ^ 2 +
-          ‖Z u.toNNReal ω - Z' u.toNNReal ω‖ₑ ^ 2) ∂P = 0
 
 /-- **Nonlinear Feynman–Kac formula, classical case** (Peng 1991; Pardoux–Peng 1992). Let
 `b, σ, φ : ℝ → ℝ` be Lipschitz, `f(x, y, z)` Lipschitz on `ℝ³`, and let `X` solve the SDE
