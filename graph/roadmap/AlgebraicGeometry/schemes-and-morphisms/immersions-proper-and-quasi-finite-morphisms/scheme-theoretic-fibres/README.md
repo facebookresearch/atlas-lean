@@ -13,4 +13,4 @@
 
 - [The image of `Spec k ⟶ Spec R` is the closed point](range-spec-map-residue.md)
 - [The special fibre is the fibre over the closed point](range-pullback-fst-spec-map-residue.md)
-- [Over a discrete valuation ring, the special fibre is the complement of the generic fibre](range-pullback-fst-spec-map-residue-eq-c.md)
+- [Over a one-dimensional local domain, the special fibre is the complement of the generic fibre](range-pullback-fst-spec-map-residue-eq-c.md)
