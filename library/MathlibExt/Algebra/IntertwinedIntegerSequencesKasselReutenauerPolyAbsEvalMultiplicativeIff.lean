@@ -146,10 +146,14 @@ private noncomputable def signedPartialEval (N r : ℤ) : ℤ :=
   if 0 ≤ r then (chebyshevCPartialSum r.toNat).eval N
     else -(chebyshevCPartialSum (-r - 1).toNat).eval N
 
-private theorem eval_odd_sum (N : ℤ) (n : ℕ) (hn : 1 ≤ n) :
+private theorem eval_odd_sum (N : ℤ) (n : ℕ) :
     (kasselReutenauerPoly n).eval N = ∑ d ∈ n.divisors.filter Odd,
       signedPartialEval N ((n / d : ℕ) - ((d + 1) / 2 : ℕ)) := by
   classical
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h0 : kasselReutenauerPoly 0 = 0 := by
+      simp [kasselReutenauerPoly, kasselReutenauerCoeff]
+    simp [h0]
   rw [kasselReutenauerPoly_eq_oddDivisor_sum n hn]
   simp only [eval_sub, eval_finsetSum, Finset.sum_filter]
   rw [← Finset.sum_sub_distrib]
@@ -207,16 +211,15 @@ private theorem signed_eval_two (r : ℤ) : signedPartialEval 2 r = 2 * r + 1 :=
     rw [partial_eval_two, Int.toNat_of_nonneg hs]
     ring
 
-private theorem coprime_character_sum (q : ℕ) [Nontrivial (ZMod q)]
+private theorem coprime_character_sum (q : ℕ)
     (χ : MulChar (ZMod q) ℤ) (m n : ℕ) (hmn : m.Coprime n) :
     (∑ d ∈ (m * n).divisors, χ d) = (∑ d ∈ m.divisors, χ d) * ∑ d ∈ n.divisors, χ d := by
-  let f : ArithmeticFunction ℤ := ⟨fun d => χ d, by simpa using χ.map_zero⟩
-  have hf : f.IsMultiplicative := ⟨by simp [f], fun {a b} _ => by
-    simp [f, Nat.cast_mul, map_mul]⟩
-  have hs := (ArithmeticFunction.isMultiplicative_zeta.natCast.mul hf).map_mul_of_coprime hmn
-  rw [ArithmeticFunction.coe_zeta_mul_apply, ArithmeticFunction.coe_zeta_mul_apply,
-    ArithmeticFunction.coe_zeta_mul_apply] at hs
-  simpa only [f, ArithmeticFunction.coe_mk] using hs
+  rw [hmn.divisors_mul, Finset.sum_map]
+  change (∑ p ∈ (m.divisors ×ˢ n.divisors).attach,
+    χ ((p.val.1 * p.val.2 : ℕ) : ZMod q)) = _
+  rw [Finset.sum_attach (m.divisors ×ˢ n.divisors)
+    (fun p : ℕ × ℕ => χ ((p.1 * p.2 : ℕ) : ZMod q))]
+  simp only [Nat.cast_mul, map_mul, Finset.sum_product, Finset.sum_mul_sum]
 
 private theorem odd_divisor_balance (f : ℕ → ℤ) (c : ℤ)
     (hc : ∀ d : ℕ, f (2 * d) = c * f d) (n : ℕ) :
@@ -277,13 +280,13 @@ private theorem odd_divisor_balance (f : ℕ → ℤ) (c : ℤ)
       c * (∑ p ∈ D.filter (fun p => Odd p.2), f p.1) = (1 - c) * ∑ p ∈ D, f p.1
   linear_combination hfirst - c * hsecond - heven
 
-private theorem eval_two_divisor_sum (n : ℕ) (hn : 1 ≤ n) :
+private theorem eval_two_divisor_sum (n : ℕ) :
     (kasselReutenauerPoly n).eval (2 : ℤ) = ∑ d ∈ n.divisors, (d : ℤ) := by
   have hb := odd_divisor_balance (fun d : ℕ => (d : ℤ)) 2 (by intro d; push_cast; rfl) n
   calc
     (kasselReutenauerPoly n).eval (2 : ℤ) =
         ∑ d ∈ n.divisors.filter Odd, (2 * (n / d : ℕ) - (d : ℤ)) := by
-      rw [eval_odd_sum 2 n hn]
+      rw [eval_odd_sum 2 n]
       apply Finset.sum_congr rfl
       intro d hd
       rw [signed_eval_two]
@@ -332,11 +335,11 @@ private theorem remove_odd_filter (f : ℕ → ℤ) (hf : ∀ d : ℕ, ¬ Odd d 
   · simp [hd]
   · simp [hd, hf d hd]
 
-private theorem abs_eval_neg_two (n : ℕ) (hn : 1 ≤ n) :
+private theorem abs_eval_neg_two (n : ℕ) :
     |(kasselReutenauerPoly n).eval (-2)| = |∑ d ∈ n.divisors, ZMod.χ₄ d| := by
   have heval : (kasselReutenauerPoly n).eval (-2) =
       (if n % 2 = 1 then 1 else -1) * ∑ d ∈ n.divisors.filter Odd, ZMod.χ₄ d := by
-    rw [eval_odd_sum (-2) n hn, Finset.mul_sum]
+    rw [eval_odd_sum (-2) n, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro d hd
     rw [signed_eval_periodic (-2) (by simp), neg_two_term d (n / d) (Finset.mem_filter.mp hd).2,
@@ -347,11 +350,11 @@ private theorem abs_eval_neg_two (n : ℕ) (hn : 1 ≤ n) :
     have he : d % 2 = 0 := by rw [Nat.odd_iff] at hd; omega
     rw [ZMod.χ₄_nat_eq_if_mod_four, ite_eq_left he]
 
-private theorem abs_eval_zero (n : ℕ) (hn : 1 ≤ n) :
+private theorem abs_eval_zero (n : ℕ) :
     |(kasselReutenauerPoly n).eval (0 : ℤ)| = |∑ d ∈ n.divisors, ZMod.χ₈' d| := by
   have heval : (kasselReutenauerPoly n).eval (0 : ℤ) =
       zeroSign n * ∑ d ∈ n.divisors.filter Odd, ZMod.χ₈' d := by
-    rw [eval_odd_sum 0 n hn, Finset.mul_sum]
+    rw [eval_odd_sum 0 n, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro d hd
     rw [signed_eval_periodic 0 (by simp), zero_term d (n / d) (Finset.mem_filter.mp hd).2,
@@ -386,7 +389,7 @@ private theorem neg_one_term (d b : ℕ) (hd : Odd d) :
   interval_cases hd' : d % 6 <;> interval_cases hb' : b % 3 <;>
     norm_num only [hd', hb', ho] <;> split_ifs <;> simp_all <;> omega
 
-private theorem eval_neg_one_divisor_sum (n : ℕ) (hn : 1 ≤ n) :
+private theorem eval_neg_one_divisor_sum (n : ℕ) :
     (kasselReutenauerPoly n).eval (-1) =
       threeFactor n * ∑ d ∈ n.divisors, quadraticChar (ZMod 3) d := by
   have hb := odd_divisor_balance (fun d => quadraticChar (ZMod 3) d) (-1) (by
@@ -397,7 +400,7 @@ private theorem eval_neg_one_divisor_sum (n : ℕ) (hn : 1 ≤ n) :
   have heval : 2 * (kasselReutenauerPoly n).eval (-1) =
       threeFactor n * ∑ d ∈ n.divisors.filter Odd,
         (quadraticChar (ZMod 3) d + quadraticChar (ZMod 3) (n / d : ℕ)) := by
-    rw [eval_odd_sum (-1) n hn, Finset.mul_sum, Finset.mul_sum]
+    rw [eval_odd_sum (-1) n, Finset.mul_sum, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro d hd
     rw [signed_eval_periodic (-1) (by simp), neg_one_term d (n / d) (Finset.mem_filter.mp hd).2,
@@ -419,7 +422,7 @@ private theorem threeFactor_mul (m n : ℕ) (hmn : m.Coprime n) :
   have hn : n % 3 < 3 := Nat.mod_lt _ (by decide)
   interval_cases hm' : m % 3 <;> interval_cases hn' : n % 3 <;> simp_all
 
-private theorem abs_character_sum_mul (q : ℕ) [Nontrivial (ZMod q)]
+private theorem abs_character_sum_mul (q : ℕ)
     (χ : MulChar (ZMod q) ℤ)
     (m n : ℕ) (hmn : m.Coprime n) :
     |∑ d ∈ (m * n).divisors, χ d| =
@@ -443,23 +446,21 @@ public theorem kasselReutenauerPoly_abs_eval_multiplicative_iff (N : ℤ) :
     := by
   constructor
   · exact necessary_values N
-  · rintro (rfl | rfl | rfl | rfl) m n hm hn hmn
-    · have : Nontrivial (ZMod 4) := ZMod.nontrivial_iff.mpr (by decide)
-      rw [abs_eval_neg_two (m * n) (Nat.mul_pos hm hn),
-        abs_eval_neg_two m hm, abs_eval_neg_two n hn]
+  · rintro (rfl | rfl | rfl | rfl) m n _hm _hn hmn
+    · rw [abs_eval_neg_two (m * n),
+        abs_eval_neg_two m, abs_eval_neg_two n]
       exact abs_character_sum_mul 4 ZMod.χ₄ m n hmn
-    · rw [eval_neg_one_divisor_sum (m * n) (Nat.mul_pos hm hn),
-        eval_neg_one_divisor_sum m hm, eval_neg_one_divisor_sum n hn,
+    · rw [eval_neg_one_divisor_sum (m * n),
+        eval_neg_one_divisor_sum m, eval_neg_one_divisor_sum n,
         threeFactor_mul m n hmn]
       have hs := coprime_character_sum 3 (quadraticChar (ZMod 3)) m n hmn
       rw [hs]
       simp only [abs_mul]
       ring
-    · have : Nontrivial (ZMod 8) := ZMod.nontrivial_iff.mpr (by decide)
-      rw [abs_eval_zero (m * n) (Nat.mul_pos hm hn), abs_eval_zero m hm, abs_eval_zero n hn]
+    · rw [abs_eval_zero (m * n), abs_eval_zero m, abs_eval_zero n]
       exact abs_character_sum_mul 8 ZMod.χ₈' m n hmn
-    · rw [eval_two_divisor_sum (m * n) (Nat.mul_pos hm hn),
-        eval_two_divisor_sum m hm, eval_two_divisor_sum n hn]
+    · rw [eval_two_divisor_sum (m * n),
+        eval_two_divisor_sum m, eval_two_divisor_sum n]
       have hs := congrArg (fun k : ℕ => (k : ℤ))
         ((ArithmeticFunction.isMultiplicative_sigma (k := 1)).map_mul_of_coprime hmn)
       simp only [ArithmeticFunction.sigma_one_apply, Nat.cast_mul, Nat.cast_sum] at hs
