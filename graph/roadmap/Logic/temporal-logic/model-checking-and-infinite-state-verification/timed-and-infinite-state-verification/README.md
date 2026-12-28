@@ -10,6 +10,8 @@
 - [Priced timed automata](priced-timed-automata.md)
 - [Weighted MTL](weighted-mtl.md)
 - [Model checking parametric timed CTL over one-clock parametric timed automata is undecidable](parametric-timed-ctl-model-checking-is-undecidable.md)
+- [Discrete-time parametric timed automata with one clock, and parametric timed CTL](parametric-timed-automata-with-one-clock-and-ptctl.md)
+- [One-clock parametric timed automata express divisibility of parameters](divisibility-of-parameters-by-one-clock-reachability.md)
 - [Model checking State Clock Logic over interrupt timed automata is undecidable](state-clock-logic-over-interrupt-timed-automata.md)
 - [Model checking weighted MTL on priced timed automata is undecidable](model-checking-weighted-mtl-on-priced-timed.md)
 - [Rule](rule.md)
