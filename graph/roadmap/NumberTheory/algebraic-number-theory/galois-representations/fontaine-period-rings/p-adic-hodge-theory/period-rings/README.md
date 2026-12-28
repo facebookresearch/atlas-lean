@@ -69,6 +69,7 @@ The folder has pages for:
 - [Fontaine's equivalence for étale φ-modules](fontaine-etale-phi-module-equivalence.md)
 - [Fontaine's equivalence for Z_p-representations and étale φ-modules over O_E](fontaine-integral-phi-module-equivalence.md)
 - [The subspaces D^μ of a φ-module over K_0](slope-filtration-of-phi-modules.md)
+- [Splitting off the least slope of a φ-module over K_0](splitting-off-the-least-slope.md)
 - [Left continuity of the slope filtration](left-continuity-of-the-slope-filtration.md)
 - [Purity of the graded pieces of the slope filtration](purity-of-the-graded-pieces-of-the-slope-filtration.md)
 - [Harder–Narasimhan filtration of a φ-module over K_0](harder-narasimhan-filtration-of-a-phi-module.md)
