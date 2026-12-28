@@ -249,12 +249,6 @@ private def returnCutEquiv :
   right_inv DE := Prod.ext (Subtype.ext (leftPart_joinParts DE.1.val DE.2))
     (rightPart_joinParts DE.1.val DE.2)
 
-private theorem card_return_cut :
-    Nat.card {D : PartialChordDiagram (n + 1 + m) // HasReturn D (n + 1)} =
-      Nat.card {D : PartialChordDiagram (n + 1) // HasReturn D (n + 1)} *
-        Nat.card (PartialChordDiagram m) := by
-  rw [Nat.card_congr returnCutEquiv, Nat.card_prod]
-
 private theorem crossing_leftPart (D : PartialChordDiagram (n + m))
     (h : ∀ x : Fin (n + m), x.val < n → (D.val x).val < n) {k : ℕ}
     (hc : HasCrossing (leftPart D h) k) : HasCrossing D k := by
