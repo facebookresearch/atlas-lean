@@ -9,6 +9,7 @@ Probabilistic finite automata, labeled Markov chains and nondeterministic probab
 - [Mixed Post correspondence reduces to injectivity of four-state probabilistic automata](mixed-pcp-reduces-to-injectivity-of-four-state-automata.md)
 - [Stochastic resolvability of NFAs is undecidable](stochastic-resolvability-of-nfas-is-undecidable.md)
 - [The isolation problem is undecidable for linearly ambiguous probabilistic automata](isolation-for-linearly-ambiguous-probabilistic.md)
+- [A linearly ambiguous probabilistic automaton for a difference of radix values](linearly-ambiguous-automaton-for-a-difference-of-radix-values.md)
 - [The strict threshold problem for total variation distance is undecidable](strict-threshold-for-total-variation-distance-is.md)
 - [The two-tier value-1 problem for probabilistic automata is undecidable](the-two-tier-value-1-problem-for-probabilistic-a.md)
 - [Emptiness and containment of linearly ambiguous probabilistic automata are undecidable](emptiness-of-linearly-ambiguous-probabilistic.md)

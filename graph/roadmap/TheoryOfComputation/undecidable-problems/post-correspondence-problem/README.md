@@ -100,6 +100,7 @@
 - [The infinite Post correspondence problem](the-infinite-post-correspondence-problem.md)
 - [The infinite Post correspondence problem is undecidable for instances of size 9](the-infinite-post-correspondence-problem-is-unde.md)
 - [The infinite Post correspondence problem is Π⁰₁-complete](infinite-pcp-is-pi01-complete.md)
+- [Infinite solutions of the Post correspondence problem and distances of radix values](infinite-solutions-and-radix-values.md)
 - [The Post correspondence problem is undecidable for five pairs of words](the-post-correspondence-problem-is-undecidable-f.md)
 - [Halting of a binary tag system reduces to the Post correspondence problem with five pairs](binary-tag-halting-reduces-to-pcp-with-five-pairs.md)
 - [The Post correspondence problem is undecidable for Claus instances of size 7](pcp-is-undecidable-for-claus-instances-of-size-7.md)
