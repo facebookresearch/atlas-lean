@@ -367,41 +367,6 @@ private theorem deltaStar_mul_rpow (hp : IsPeriodicZeckendorfPair L L')
     Real.div_rpow ht0.le hbm.le, hpow, eval_shift hgeom hzero, div_div_eq_mul_div,
     div_mul_cancel₀ _ (Real.rpow_pos_of_pos ht0 _).ne', mul_comm]
 
-/-- The larger collection has the smaller first weight. This restates the private lemma
-`first_weight_lt` of `ZeckendorfDeltaStar`, with a proof from
-`zeckendorfDeltaStar_lt_add_fundamental` at the word whose only nonzero digit is a `1` at `0`. -/
-private theorem weight_lt (hp : IsPeriodicZeckendorfPair L L')
-    (hQ : IsLStarFundamentalSequence L Q) (hQ' : IsLStarFundamentalSequence L' Q') :
-    Q' 0 < Q 0 := by
-  obtain ⟨ha, -⟩ := hQ.mem_Ioo 0
-  obtain ⟨hb, hb'⟩ := hQ'.mem_Ioo 0
-  have hL := hp.two_le_length
-  have hL' := hp.two_le_length'
-  have hu : Admissible L (cut 0 0 1) := Admissible.cut_of_le (fun _ => Nat.zero_le _) (by
-    simpa [cap, blockStartAfter, maxLStarBlock] using Nat.one_le_iff_ne_zero.mpr hp.head_ne_zero)
-  have hu0 : cut 0 0 1 ≠ 0 := fun h => absurd (congrFun h 0) (by simp [cut])
-  have humem := (hu.of_pair hp).mem_lStarCollection (by omega) hp.head_ne_zero' hu0
-    fun i hi => cut_of_gt hi
-  have hrev := (mem_lStarClosure_iff_zeckendorfRevBar_eq hp humem).mp
-    (Or.inl (hu.mem_lStarCollection (by omega) hp.head_ne_zero hu0 fun i hi => cut_of_gt hi))
-  have hv (R : ℕ → ℝ) : zeckendorfRealEval R (cut 0 0 1) = R 0 := by simp [eval_cut]
-  have h := (zeckendorfDeltaStar_lt_add_fundamental hp hQ hQ' humem (hv Q').ge
-    (m := zeckendorfGenericExponent Q Q') (Nat.le_succ _)).2
-  rw [hrev, hv, hv, hQ.eq_pow hL hp.head_ne_zero (zeckendorfGenericExponent Q Q'),
-    hQ'.eq_pow hL' hp.head_ne_zero' (zeckendorfGenericExponent Q Q')] at h
-  generalize zeckendorfGenericExponent Q Q' = k at h
-  by_contra! hle
-  have hg : 1 ≤ Real.logb (Q' 0) (Q 0) := by
-    rw [← Real.logb_self_eq_one_iff.mpr ⟨hb.ne', hb'.ne, by linarith⟩]
-    exact (Real.logb_le_logb_of_base_lt_one hb hb' hb ha).mpr hle
-  have hk : 1 + Q 0 ^ k ≤ (1 + Q' 0 ^ k) ^ Real.logb (Q' 0) (Q 0) :=
-    (add_le_add_right (pow_le_pow_left₀ ha.le hle k) 1).trans
-      (Real.self_le_rpow_of_one_le (by linarith [pow_pos hb k]) hg)
-  rw [show Q' 0 + Q' 0 ^ (k + 1) = Q' 0 * (1 + Q' 0 ^ k) by ring,
-    Real.mul_rpow hb.le (by positivity), Real.rpow_logb hb hb'.ne ha, div_self ha.ne',
-    one_lt_div (by positivity), pow_succ', ← mul_one_add] at h
-  exact h.not_ge (mul_le_mul_of_nonneg_left hk ha.le)
-
 end Values
 
 end ZeckendorfDeltaStar
@@ -452,7 +417,7 @@ public theorem not_differentiableAt_zeckendorfDeltaStar {L L' : List ℕ}
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hb.le hb').const_mul K
   have hratio : ∀ᶠ n in atTop, C * (2 * K) * (Q' 0 / Q 0) ^ n < Q 0 := by
     have h := (tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg hb.le ha.le)
-      ((div_lt_one ha).mpr (weight_lt hp hQ hQ'))).const_mul (C * (2 * K))
+      ((div_lt_one ha).mpr (first_weight_lt hp hQ hQ'))).const_mul (C * (2 * K))
     rw [mul_zero] at h
     exact h.eventually (gt_mem_nhds ha)
   obtain ⟨N, hN⟩ := eventually_atTop.mp ((((htend 0 zero_le_one).eventually hC.bound).and

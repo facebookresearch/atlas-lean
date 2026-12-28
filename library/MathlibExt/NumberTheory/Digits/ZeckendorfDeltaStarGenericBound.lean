@@ -214,28 +214,6 @@ private theorem eval_revBar_mem (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0)
     (mul_pos (by exact_mod_cast Nat.pos_of_ne_zero hi) (hQ.pos i)),
     Real.tsum_le_of_sum_range_le hnn hle⟩
 
-/-- The larger collection has the smaller first weight. -/
-private theorem weight_lt (hp : IsPeriodicZeckendorfPair L L')
-    (hQ : IsLStarFundamentalSequence L Q) (hQ' : IsLStarFundamentalSequence L' Q') :
-    Q' 0 < Q 0 := by
-  obtain ⟨d, hd⟩ : ∃ d, maxLStarBlock L 0 d ≠ maxLStarBlock L' 0 d := by
-    refine Function.ne_iff.mp fun h => hp.ssubset.ne ?_
-    simp only [periodicZeckendorfCollection, IsLBlock, theta_eq_rev, h]
-  by_contra! hle
-  have hs := (hQ.maxBlock hp.two_le_length hp.head_ne_zero 0).1
-  have hd' := (hQ'.maxBlock hp.two_le_length' hp.head_ne_zero' 0).2 (d + 1)
-  rw [pow_zero] at hs hd'
-  refine hd'.not_ge (le_of_tendsto' ((tendsto_add_atTop_iff_nat 1).mpr hs.tendsto_sum_nat)
-    fun n => ?_)
-  refine (sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)).trans
-    (sum_reversed_word_le hp.two_le_length' hp.head_ne_zero' hQ'
-      (hp.subset (periodicTheta_mem n.succ_pos)) (fun j hj => ?_) (fun i hi => ?_) fun _ => hd)
-  · rw [hQ.eq_pow hp.two_le_length hp.head_ne_zero, hQ'.eq_pow hp.two_le_length' hp.head_ne_zero']
-    exact pow_le_pow_left₀ (hQ.pos 0).le hle _
-  · rw [periodicTheta_apply, ite_eq_right (not_lt.mpr hj)]
-  · rw [periodicTheta_apply, ite_eq_left (by omega), maxLStarBlock_of_le (Nat.zero_le _),
-      show n + 1 - 1 - (n + 1 - 1 - i) = i - 0 by omega]
-
 /-- The generic bound exceeds the inverse of the smaller first weight. -/
 private theorem inv_lt_genericBound (ha : 0 < Q 0) (hb : 0 < Q' 0) (hba : Q' 0 < Q 0)
     (hg : 0 < Real.logb (Q' 0) (Q 0)) :
@@ -287,7 +265,7 @@ public theorem zeckendorfDeltaStar_lt_genericBound {L L' : List ℕ}
           (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' / Real.logb (Q' 0) (Q 0) := by
   obtain ⟨ha, ha'⟩ := hQ.mem_Ioo 0
   obtain ⟨hb, hb'⟩ := hQ'.mem_Ioo 0
-  have hba := weight_lt hp hQ hQ'
+  have hba := first_weight_lt hp hQ hQ'
   have hg := Real.logb_pos_of_base_lt_one hb hb' ha ha'
   have hg' : Real.logb (Q' 0) (Q 0) < 1 :=
     (Real.logb_lt_iff_lt_rpow_of_base_lt_one hb hb' ha).mpr (by rwa [Real.rpow_one])

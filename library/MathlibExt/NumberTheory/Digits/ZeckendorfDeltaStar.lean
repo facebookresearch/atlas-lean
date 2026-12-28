@@ -329,7 +329,7 @@ private theorem rev_max (L : List ℕ) (n : ℕ) :
 
 -- A discrepancy between the two maximal words gives a uniform strict upper bound
 -- for the evaluations of all finite prefixes of the smaller word in the larger system.
-private theorem first_weight_lt (hp : IsPeriodicZeckendorfPair L L')
+public theorem first_weight_lt (hp : IsPeriodicZeckendorfPair L L')
     (hQ : IsLStarFundamentalSequence L Q) (hQ' : IsLStarFundamentalSequence L' Q') :
     Q' 0 < Q 0 := by
   have hne : maxLStarBlock L 0 ≠ maxLStarBlock L' 0 := by
