@@ -2748,8 +2748,6 @@ private lemma gold_sq : φ ^ 2 = φ + 1 := by
 
 private lemma gold_pos : 0 < φ := Real.goldenRatio_pos
 
-private lemma gold_one_lt : 1 < φ := Real.one_lt_goldenRatio
-
 private lemma gold_cube : φ ^ 3 = 2 * φ + 1 := by
   calc
     φ ^ 3 = φ * φ ^ 2 := by ring
@@ -3240,7 +3238,7 @@ private lemma ico_face_bary_nonneg (f : Fin 20)
   apply div_nonneg
   · apply sub_nonneg.mpr
     rw [ico_face_inner_relation, heq]
-    have hcoeff : 0 ≤ φ - 1 := le_of_lt (sub_pos.mpr gold_one_lt)
+    have hcoeff : 0 ≤ φ - 1 := le_of_lt (sub_pos.mpr Real.one_lt_goldenRatio)
     have hmul := mul_le_mul_of_nonneg_left hg hcoeff
     calc
       φ = goldC - (φ - 1) * goldC := gold_face_threshold.symm

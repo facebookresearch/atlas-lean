@@ -300,12 +300,9 @@ private theorem two_mul_prime_not_practical (p : ℕ) (hp : p.Prime) (h5 : 5 ≤
     omega
   rcases isPracticalNumber_eq_one_or_two (2 * p) h h3ndvd h4ndvd with heq | heq <;> omega
 
-private theorem choose_two_ge_one (x : ℕ) (hx : 2 ≤ x) : 1 ≤ x.choose 2 :=
-  Nat.choose_pos hx
-
 private theorem polygonal_ge_self_of_ge_two (t x : ℕ) (ht : 2 ≤ t) (hx : 2 ≤ x) :
     t ≤ Nat.polygonalNumber t x := by
-  have hC : 1 ≤ x.choose 2 := choose_two_ge_one x hx
+  have hC : 1 ≤ x.choose 2 := Nat.choose_pos hx
   obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hC
   have hmul : t - 2 ≤ (t - 2) * (1 + k) := by
     rw [Nat.mul_add, Nat.mul_one]
