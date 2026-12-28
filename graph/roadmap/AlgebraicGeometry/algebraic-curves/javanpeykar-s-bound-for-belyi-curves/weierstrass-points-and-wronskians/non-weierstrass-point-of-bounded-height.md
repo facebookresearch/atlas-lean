@@ -22,7 +22,7 @@ $$h(b) \le 6378033 \, \frac{(\deg \pi)^5}{g}.$$
   for the fractional linear transformation on the branch values
 - [Branch locus of a composite](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/morphism-restrict-comp.md),
   to check that postcomposition gives a [Belyi map](../is-belyi-map.md)
-- [Constant degree of a finite morphism of curves](../belyi-s-theorem-proof/degree-of-a-finite-morphism-of-curves.md)
+- [Constant degree of a finite morphism of curves](../belyi-s-theorem-proof/finite-morphism-of-curves-constant-degree.md)
   and [fibre rank of a composite](../../../schemes-and-morphisms/properties-of-morphisms/finiteness-presentation-and-separatedness/finrank-comp-of-finrank-eq-const.md),
   to retain $d = \deg \pi$ when postcomposing with an automorphism of degree one
 - [The genus bound](../belyi-covers-and-their-models/genus-le-degree-of-riemann-hurwitz.md)
