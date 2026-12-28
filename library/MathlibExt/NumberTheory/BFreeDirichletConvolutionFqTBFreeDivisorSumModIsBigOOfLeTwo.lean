@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSu
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicity
+import MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumTwoIsBigO
 
 /-!
 # B-free divisor sums in arithmetic progressions for `h ≤ 2`
@@ -211,38 +212,6 @@ private theorem pair_shift {m : F[X]} (κ : F[X] → ℕ) (S : Finset (SievePrim
   rw [hdeg, Nat.cast_add]
   omega
 
--- Mirrors the private lemma of the same name in
--- `MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumTwoIsBigO`.
-private theorem bad_pair_indicator (k a b : ℕ) :
-    (if k ≤ a + b then 1 else 0 : ℝ) =
-      (∑ i ∈ Finset.range (k + 1), (if i ≤ a ∧ k - i ≤ b then 1 else 0 : ℝ)) -
-      ∑ i ∈ Finset.range k, (if i + 1 ≤ a ∧ k - i ≤ b then 1 else 0 : ℝ) := by
-  rw [Finset.sum_range_succ, add_sub_right_comm, ← Finset.sum_sub_distrib]
-  have h (i : ℕ) :
-      (if i ≤ a ∧ k - i ≤ b then 1 else 0 : ℝ) -
-        (if i + 1 ≤ a ∧ k - i ≤ b then 1 else 0 : ℝ) =
-        if i = a ∧ k - a ≤ b then 1 else 0 := by
-    by_cases hi : i = a
-    · subst i
-      simp
-    · by_cases hia : i ≤ a
-      · simp [hi, hia, show i + 1 ≤ a by omega]
-      · simp [hi, hia, show ¬ i + 1 ≤ a by omega]
-  simp_rw [h]
-  by_cases ha : a < k
-  · rw [Finset.sum_eq_single a]
-    · by_cases hab : k ≤ a + b <;>
-        simp [hab, show ¬k ≤ a by omega, show (k - a ≤ b) ↔ k ≤ a + b by omega]
-    · intro i _ hi
-      simp [hi]
-    · simp [ha]
-  · have hz : ∑ i ∈ Finset.range k, (if i = a ∧ k - a ≤ b then 1 else 0 : ℝ) = 0 := by
-      apply Finset.sum_eq_zero
-      intro i hi
-      simp [show i ≠ a by simp at hi; omega]
-    rw [hz]
-    simp [show k ≤ a by omega, show k ≤ a + b by omega]
-
 -- Adapted from the private lemma of the same name in
 -- `MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumTwoIsBigO`.
 open Classical in
@@ -341,17 +310,6 @@ private noncomputable def majorant (q : ℝ) (k d : ℕ) : ℝ :=
 private theorem majorant_nonneg {q : ℝ} (hq : 0 < q) (k d : ℕ) : 0 ≤ majorant q k d := by
   unfold majorant
   positivity
-
--- Mirrors the private lemma of the same name in
--- `MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumTwoIsBigO`.
-private theorem factor_geom (x : ℝ) (k : ℕ) :
-    1 - (k + 1 : ℝ) * x ^ k + (k : ℝ) * x ^ (k + 1) =
-      (1 - x) ^ 2 * ∑ j ∈ Finset.range k, (j + 1 : ℝ) * x ^ j := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Finset.sum_range_succ, mul_add, ← ih, Nat.cast_succ, pow_succ x (k + 1), pow_succ x k]
-    ring
 
 -- Mirrors the private lemma of the same name in
 -- `MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumTwoIsBigO`.
@@ -1136,22 +1094,6 @@ private theorem summable_sieve_rpow [Fintype F] {m : F[X]} (κ : F[X] → ℕ) {
     fun _ _ h => Subtype.ext (congrArg
       (Subtype.val : {P : F[X] // P.Monic ∧ Irreducible P} → F[X]) h)
 
--- Mirrors the private lemma of the same name in
--- `MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumTwoIsBigO`.
-private theorem poly_geom_bound {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ((n : ℝ) + 1) ^ 2 * r ^ n ≤ C := by
-  have hn : ‖r‖ < 1 := by simpa [Real.norm_eq_abs, abs_of_nonneg hr] using hr₁
-  have hs₂ := summable_pow_mul_geometric_of_norm_lt_one 2 hn
-  have hs₁ := summable_pow_mul_geometric_of_norm_lt_one 1 hn
-  have hs₀ := summable_geometric_of_lt_one hr hr₁
-  have hs : Summable fun n : ℕ => ((n : ℝ) + 1) ^ 2 * r ^ n := by
-    convert (hs₂.add (hs₁.mul_left 2)).add hs₀ using 1
-    ext n
-    simp only [pow_one]
-    ring
-  have hnon (n : ℕ) : 0 ≤ ((n : ℝ) + 1) ^ 2 * r ^ n := by positivity
-  exact ⟨_, tsum_nonneg hnon, fun n => hs.le_tsum n fun j _ => hnon j⟩
-
 -- Adapted from the private lemma of the same name in
 -- `MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumTwoIsBigO`.
 private theorem local_bounds {q : ℝ} (hq : 2 ≤ q) {k d : ℕ} (hk : 0 < k) (hd : 0 < d) :
@@ -1494,8 +1436,10 @@ public theorem bFreeDivisorSumMod_isBigO_of_le_two {F : Type*} [Field F] [Fintyp
         mul_one]
       field_simp
   · -- `h = 2`: the two-fold divisor sum.
-    set E₂ := ∏' P : SievePrime m, factor (Fintype.card F) (κ P) P.val.natDegree with hE₂
-    set T₂ := ∑' P : SievePrime m, moment (Fintype.card F) (κ P) P.val.natDegree with hT₂
+    set E₂ := ∏' P : SievePrime m,
+      BFreeDivisorSumModLeTwo.factor (Fintype.card F) (κ P) P.val.natDegree with hE₂
+    set T₂ := ∑' P : SievePrime m,
+      BFreeDivisorSumModLeTwo.moment (Fintype.card F) (κ P) P.val.natDegree with hT₂
     have hE : (∏' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
         (1 - 1 / fqNorm (P : F[X]) ^ κ P *
           ((Nat.choose (2 + κ P - 1) (κ P) : ℝ) +

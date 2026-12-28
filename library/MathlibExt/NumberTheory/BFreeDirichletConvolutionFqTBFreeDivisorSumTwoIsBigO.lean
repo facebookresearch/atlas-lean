@@ -178,7 +178,7 @@ private theorem pair_shift (κ : F[X] → ℕ) (S : Finset (MonicPrime F))
   omega
 
 -- Consecutive divisibility conditions isolate each possible valuation of the first factor.
-private theorem bad_pair_indicator (k a b : ℕ) :
+public theorem bad_pair_indicator (k a b : ℕ) :
     (if k ≤ a + b then 1 else 0 : ℝ) =
       (∑ i ∈ Finset.range (k + 1), (if i ≤ a ∧ k - i ≤ b then 1 else 0 : ℝ)) -
       ∑ i ∈ Finset.range k, (if i + 1 ≤ a ∧ k - i ≤ b then 1 else 0 : ℝ) := by
@@ -407,7 +407,7 @@ private theorem sum_linear_geom {q : ℝ} (hq : 1 < q) (N : ℕ) :
     field_simp
     ring
 
-private theorem poly_geom_bound {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1) :
+public theorem poly_geom_bound {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ((n : ℝ) + 1) ^ 2 * r ^ n ≤ C := by
   have hn : ‖r‖ < 1 := by simpa [Real.norm_eq_abs, abs_of_nonneg hr] using hr₁
   have hs₂ := summable_pow_mul_geometric_of_norm_lt_one 2 hn
@@ -497,7 +497,7 @@ private noncomputable def majorant (q s : ℝ) (k d : ℕ) : ℝ :=
   (k + 1 : ℝ) * q ^ (-s * (shiftDegree k d : ℝ)) +
     (k : ℝ) * q ^ (-s * (shiftDegree (k + 1) d : ℝ))
 
-private theorem factor_geom (x : ℝ) (k : ℕ) :
+public theorem factor_geom (x : ℝ) (k : ℕ) :
     1 - (k + 1 : ℝ) * x ^ k + (k : ℝ) * x ^ (k + 1) =
       (1 - x) ^ 2 * ∑ j ∈ Finset.range k, (j + 1 : ℝ) * x ^ j := by
   induction k with
