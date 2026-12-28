@@ -26,6 +26,7 @@ public import MathlibExt.Combinatorics.CanonicalLineEhrhartSortedClParametersAre
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartClParameterBoundedByPBasisRoot
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartClspanSubsetClspanPBasisZero
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartEhrhartRootClassicalBounds
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartClspanEhrhartSubsetStandardReflexiveSimplex
 
 namespace MetaMathlibExt
 
@@ -176,18 +177,6 @@ INTEGERS 25 (2025), Article A68, Section 2 (definition of `clspan`).
 public theorem clspan_zero : clspan 0 = ∅ := by
   simp [clspan]
 
-/-- **Vertices of the standard reflexive simplex.** For a natural number $d$, this is the finite
-set of integer points $\{e_1, \dots, e_d, (-1, \dots, -1)\} \subseteq \mathbb{Z}^d$, where
-$e_1, \dots, e_d$ are the standard basis vectors of $\mathbb{Z}^d$, so that
-$(-1, \dots, -1) = -(e_1 + \dots + e_d)$. These points are the vertices of the standard
-reflexive simplex $\Delta^d_{\mathrm{sr}}$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Section 2.2 (definition of `Δᵈ_sr`).
--/
-public def standardReflexiveSimplexVertices (d : ℕ) : Finset (Fin d → ℤ) :=
-  insert (fun _ => -1) (Finset.univ.image fun i : Fin d => Pi.single i 1)
-
 /-- **The all-minus-one vector is a vertex of the standard reflexive simplex.** For every natural
 number $d$, let $e_1, \dots, e_d$ be the standard basis vectors of $\mathbb{Z}^d$. Then the
 point $-(e_1 + \dots + e_d) = (-1, \dots, -1)$ belongs to the vertex set
@@ -199,26 +188,6 @@ INTEGERS 25 (2025), Article A68, Section 2.2 (definition of `Δᵈ_sr`).
 public theorem neg_one_mem_standardReflexiveSimplexVertices (d : ℕ) :
     (fun _ => -1) ∈ standardReflexiveSimplexVertices d := by
   simp [standardReflexiveSimplexVertices]
-
-/-- **Ehrhart CL-spans of reflexive polytopes in dimension at most 9.** Let $d \le 9$, let
-$P \subseteq \mathbb{R}^d$ be the convex hull of a finite set of integer points, and suppose
-that $P$ is reflexive. Let $\Delta^d_{sr}$ be the standard reflexive simplex, with vertices
-$e_1, \dots, e_d$ and $-(e_1 + \cdots + e_d)$. Let $E$ and $E'$ be complex polynomials such
-that, for every natural number $k$, $E(k)$ is the number of integer points of $kP$ and $E'(k)$
-is the number of integer points of $k\Delta^d_{sr}$. Then
-$\operatorname{clspan} E \subseteq \operatorname{clspan} E'$.
-
-Reflexivity is Hibi's interior-point characterization, up to a lattice translation, which does
-not change the Ehrhart polynomial.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Proposition 4.
--/
-public theorem_wanted clspan_ehrhart_subset_standardReflexiveSimplex {d : ℕ} (hd : d ≤ 9)
-    (vertices : Finset (Fin d → ℤ)) (hP : IsReflexive (latticePolytope vertices))
-    (E E' : Polynomial ℂ)
-    (hE : EhrhartCounts vertices E) (hE' : EhrhartCounts (standardReflexiveSimplexVertices d) E') :
-    clspan E ⊆ clspan E'
 
 end
 
