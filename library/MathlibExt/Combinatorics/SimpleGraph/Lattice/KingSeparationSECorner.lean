@@ -97,7 +97,7 @@ theorem cat_seCorner_dichotomy {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a
     have hlt : rlc_lexMeasure M (![e, q 1 - 1] : Site 2) < rlc_lexMeasure M q :=
       rlc_lexMeasure_lt hqbox.1.1 hqbox.1.2 hqbox.2.1 hqbox.2.2
         (by simpa using hCbox.1.1) (by simpa using hCbox.1.2)
-        (by simpa using hCbox.2.1) (by simpa using hCbox.2.2)
+        (by simpa using hCbox.2.1)
         (by simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; left; omega)
     omega
   have hwT : (![e - 1, q 1] : Site 2) ∈ T := by

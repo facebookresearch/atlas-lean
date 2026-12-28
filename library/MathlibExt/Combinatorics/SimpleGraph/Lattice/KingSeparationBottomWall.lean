@@ -89,7 +89,7 @@ theorem ewt_escapeRow_down_onSupport {a : Site 2} (Vc : (hypercubicLattice 2).Wa
     have hlt : rlc_lexMeasure M (![wx, q 1 - 1] : Site 2) < rlc_lexMeasure M q :=
       rlc_lexMeasure_lt hqbox.1.1 hqbox.1.2 hqbox.2.1 hqbox.2.2
         (by simpa using hwbox.1.1) (by simpa using hwbox.1.2)
-        (by simpa using hwbox.2.1) (by simpa using hwbox.2.2)
+        (by simpa using hwbox.2.1)
         (by simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; left; omega)
     omega
   have hadj : (hypercubicLattice 2).Adj (![wx, q 1 - 1] : Site 2) (![wx, q 1] : Site 2) := by
