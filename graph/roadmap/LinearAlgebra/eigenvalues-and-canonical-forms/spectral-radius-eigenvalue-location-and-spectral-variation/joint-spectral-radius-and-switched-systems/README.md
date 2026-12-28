@@ -21,7 +21,11 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 - [Stable planar matrix pairs are not a semialgebraic set](stable-planar-matrix-pairs-are-not-semialgebraic.md)
 - [No uniform Lyapunov complexity bound for pairs of planar matrices](unbounded-lyapunov-complexity-for-planar-pairs.md)
 - [Two planar shears generate infinitely many directions](infinitely-many-directions-for-two-planar-shears.md)
-- [Unbounded polynomial Lyapunov degree for normalized shears](unbounded-polynomial-lyapunov-degree-for-normalized-shears.md)
+- [The joint spectral radius of a scaled pair of shears is strictly increasing](joint-spectral-radius-of-scaled-shears-is-increasing.md)
+- [Finiteness property of a matrix family](finiteness-property-of-a-matrix-family.md)
+- [The critical pair of scaled shears does not have the finiteness property](critical-shear-pair-lacks-the-finiteness-property.md)
+- [An extremal polynomial Lyapunov function gives the finiteness property](extremal-polynomial-lyapunov-function-gives-the-finiteness-property.md)
+- [Unbounded polynomial Lyapunov degree for normalized shears](polynomial-lyapunov-degree-is-unbounded-for-normalized-shears.md)
 
 ## The fixed-dimension undecidability argument
 
