@@ -1,6 +1,7 @@
 # Skorokhod space
 
 - [Aldous tightness criterion in D([0,T],E) with initial and compact-containment conditions](aldous-tightness-criterion-in-d-0-t-e-with-initi.md)
+- [Aldous's condition controls the modulus w′](aldous-condition-controls-the-modulus-w-prime.md)
 - [Borel sigma-algebra of D equals the coordinate sigma-algebra; fdd determine laws](borel-sigma-algebra-of-d-equals-the-coordinate-s.md)
 - [D([0,T],E) is Polish for Polish E](d-0-t-e-is-polish-for-polish-e.md)
 - [Endpoint-aware modulus w'_T of finite-valued cadlag paths](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md)
