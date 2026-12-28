@@ -50,22 +50,6 @@ namespace WantedExt.Biology.CancerGenomics.FounderMutationSFSWanted
 
 open Domains.Biology.CancerGenomics.FounderMutationSFS
 
-/-- **Limit of the type-1 population (Theorem 1).** Let `0 < l₀ < l₁ ≤ 1`, `0 < u₁` and
-`0 < V₀`, let `s_{1/2} = medianSuccessTime l₀ l₁ u₁` and `α = l₀ / l₁`. Under `twoTypeLaw`, the
-scaled type-1 population `e^{-l₁ (t - s_{1/2})} Z₁*(t)` (`typeOneSize l₀ l₁ u₁ V₀ t`) converges
-in distribution, as `t → ∞`, to `founderSum (c_α V₀) α` under `arrivalLaw`, the sum of the points
-of a Poisson process on `(0, ∞)` with `ρ̄(x, ∞) = c_α V₀ x^{-α}`, where
-`c_α = founderTailConst l₀ l₁ = α l₀ l₁^{-α} Γ(α)` does not involve `u₁`: for every bounded
-continuous `g : ℝ → ℝ` the expectations of `g` converge. The value `V₀` is fixed, so the
-statement is the one conditional on `V₀`.
-
-Source: H.-R. Tung, R. Durrett, PLoS Comput. Biol. 17 (2021) e1008701, Limit theorems,
-Theorem 1, Eq. (3) and the display after Theorem 1. -/
-public theorem_wanted tendsto_typeOneSize {l₀ l₁ u₁ V₀ : ℝ} (hl₀ : 0 < l₀) (hl : l₀ < l₁)
-    (hl₁ : l₁ ≤ 1) (hu₁ : 0 < u₁) (hV₀ : 0 < V₀) (g : ℝ →ᵇ ℝ) :
-    Tendsto (fun t => ∫ p, g (exp (-(l₁ * (t - medianSuccessTime l₀ l₁ u₁))) *
-        typeOneSize l₀ l₁ u₁ V₀ t p) ∂twoTypeLaw) atTop
-      (𝓝 (∫ e, g (founderSum (founderTailConst l₀ l₁ * V₀) (l₀ / l₁) e) ∂arrivalLaw))
 
 /-- **Expected number of founder mutations (Eq. (4)).** Let `0 < α < 1`, `0 < C` and
 `0 < f < 1`. Under `arrivalLaw`, the expected number of points `ξ_j = founderPoint C α e j` of
