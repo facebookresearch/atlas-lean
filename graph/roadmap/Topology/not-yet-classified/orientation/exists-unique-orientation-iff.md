@@ -1,9 +1,10 @@
 # Criterion for a class to induce an orientation
 
-Let $M$ be a compact Hausdorff
-$n$-manifold without boundary and $c\in H_n(M;R)$, for a commutative ring $R$ with identity.
-There is a unique $R$-orientation for which $c$ is fundamental if and only if its local image
-at every point is a basis element of the local homology module.
+Let $M$ be a space covered by open
+neighborhoods homeomorphic to $\mathbb R^n$ and $c\in H_n(M;R)$, for a ring $R$ with
+identity. There is a unique $R$-orientation for which $c$ is fundamental if and only if its
+local image at every point is a basis element of the local homology module. The source's case
+of a closed (compact Hausdorff) manifold and a commutative ring is a special case.
 
 ## Sources
 
