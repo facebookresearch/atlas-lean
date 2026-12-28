@@ -18,7 +18,7 @@
 - [Göös–Koroth–Mertz–Pitassi: automating cutting planes is NP-hard](gkmp-cutting-planes.md)
 - [Meta-Complexity of Proof Search](meta-complexity-of-proof-search/README.md)
 - [A small degree-four certificate for O’Donnell’s non-Boolean example](degree-four-certificate-for-the-repeated-squaring-example.md)
-- [Boolean quadratic systems with large coefficients in low-degree certificates](raghavendra-weitz-boolean-sos-bit-complexity.md)
+- [Boolean systems with large certificate coefficients](boolean-systems-with-large-certificate-coefficients/README.md)
 - [Bounded real certificate coefficients for a finite rich solution set](raghavendra-weitz-rich-solutions-small-sos-proofs.md)
 - [Richness of a finite solution set for a polynomial system](rich-solution-set-of-a-polynomial-system.md)
 
