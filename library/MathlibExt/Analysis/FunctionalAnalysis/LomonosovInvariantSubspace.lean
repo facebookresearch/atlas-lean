@@ -91,8 +91,13 @@ private theorem lomo_spectralRadius_eq_zero
 private theorem lomo_tendsto_const_pow_mul_norm_pow
     {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
     (a : A) (ha : spectralRadius ℂ a = 0)
-    (c : ℝ) (hc : 0 ≤ c) :
+    (c : ℝ) :
     Filter.Tendsto (fun m : ℕ => c ^ m * ‖a ^ m‖) Filter.atTop (nhds 0) := by
+  suffices H : Filter.Tendsto (fun m : ℕ => |c| ^ m * ‖a ^ m‖) Filter.atTop (nhds 0) by
+    refine squeeze_zero_norm (fun m => ?_) H
+    rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_norm]
+  have hc : 0 ≤ |c| := abs_nonneg c
+  generalize |c| = c at hc ⊢
   have hG := spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius a
   rw [ha] at hG
   set ε : ℝ := 1 / (2 * (c + 1)) with hε
@@ -315,13 +320,16 @@ private theorem lomo_exists_finite_cover
 private theorem lomo_iterate_mem_closedBall
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (K : E →L[ℂ] E)
-    (x0 : E) (r : ℝ) (hr : 0 ≤ r) (c : ℝ) (hc : 0 ≤ c)
+    (x0 : E) (r : ℝ) (hr : 0 ≤ r) (c : ℝ)
     (F : Finset (lomoCentralizer K))
     (hFnorm : ∀ A ∈ F, ‖(A : E →L[ℂ] E)‖ ≤ c)
     (hcov : ∀ x ∈ Metric.closedBall x0 r,
       ∃ A ∈ F, ((A : E →L[ℂ] E) (K x)) ∈ Metric.closedBall x0 r) :
     ∀ m : ℕ, ∃ P : E →L[ℂ] E, P ∈ lomoCentralizer K ∧ ‖P‖ ≤ c ^ m ∧
       P ((K ^ m) x0) ∈ Metric.closedBall x0 r := by
+  have hc : 0 ≤ c := by
+    obtain ⟨A, hAF, -⟩ := hcov x0 (Metric.mem_closedBall_self hr)
+    exact (norm_nonneg _).trans (hFnorm A hAF)
   intro m
   induction m with
   | zero =>
@@ -358,11 +366,11 @@ private theorem lomo_iterate_mem_closedBall
 private theorem lomo_false_of_transitive
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
     (K : E →L[ℂ] E) (hK_compact : IsCompactOperator K) (hK_ne : K ≠ 0)
-    (hno : ∀ μ : ℂ, ¬ Module.End.HasEigenvalue (↑K : Module.End ℂ E) μ)
+    (hno : ∀ μ : ℂ, μ ≠ 0 → ¬ Module.End.HasEigenvalue (↑K : Module.End ℂ E) μ)
     (htrans : ∀ y : E, y ≠ 0 → lomoOrbit K y = ⊤) :
     False := by
   have hspec : spectralRadius ℂ K = 0 :=
-    lomo_spectralRadius_eq_zero K hK_compact (fun μ _ => hno μ)
+    lomo_spectralRadius_eq_zero K hK_compact hno
   obtain ⟨x0, r, hr, S, hScomp, h0S, hKS, hxr⟩ :=
     lomo_exists_ball_setup K hK_compact hK_ne
   obtain ⟨F, hF⟩ := lomo_exists_finite_cover K htrans S hScomp h0S x0 r hr
@@ -384,13 +392,13 @@ private theorem lomo_false_of_transitive
     exact ⟨A, hAF, Metric.ball_subset_closedBall (Metric.mem_ball.mpr hdist)⟩
   have hlim2 : Filter.Tendsto (fun m : ℕ => c ^ m * ‖K ^ m‖ * ‖x0‖) Filter.atTop
       (nhds 0) := by
-    simpa using (lomo_tendsto_const_pow_mul_norm_pow K hspec c hc).mul_const ‖x0‖
+    simpa using (lomo_tendsto_const_pow_mul_norm_pow K hspec c).mul_const ‖x0‖
   have hev : ∀ᶠ m : ℕ in Filter.atTop, c ^ m * ‖K ^ m‖ * ‖x0‖ < r :=
     hlim2.eventually (Iio_mem_nhds hr)
   have hlow : ∀ m : ℕ, r ≤ c ^ m * ‖K ^ m‖ * ‖x0‖ := by
     intro m
     obtain ⟨P, -, hPnorm, hPmem⟩ :=
-      lomo_iterate_mem_closedBall K x0 r (le_of_lt hr) c hc F hFnorm hcov m
+      lomo_iterate_mem_closedBall K x0 r (le_of_lt hr) c F hFnorm hcov m
     have h1 : r ≤ ‖P ((K ^ m) x0)‖ := hxr _ hPmem
     have h2 : ‖P ((K ^ m) x0)‖ ≤ ‖P‖ * (‖K ^ m‖ * ‖x0‖) :=
       (ContinuousLinearMap.le_opNorm _ _).trans
@@ -435,6 +443,6 @@ theorem lomonosov_invariantSubspace
         intro y hy
         by_contra hne
         exact hB ⟨y, hy, hne⟩
-      exact False.elim (lomo_false_of_transitive K hK_compact hK_ne hno htrans)
+      exact False.elim (lomo_false_of_transitive K hK_compact hK_ne (fun μ _ => hno μ) htrans)
 
 end MathlibExt.Analysis.FunctionalAnalysis.LomonosovInvariantSubspaceWanted

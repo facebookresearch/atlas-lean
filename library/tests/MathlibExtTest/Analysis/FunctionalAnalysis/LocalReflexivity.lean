@@ -20,13 +20,12 @@ variable [NormedAddCommGroup M] [NormedSpace ℝ M] [FiniteDimensional ℝ M]
 variable [NormedAddCommGroup N] [NormedSpace ℝ N] [FiniteDimensional ℝ N]
 variable (iM : M →L[ℝ] StrongDual ℝ (StrongDual ℝ E))
 variable (iN : N →L[ℝ] StrongDual ℝ E)
-variable (hM_inj : Function.Injective iM) (hN_inj : Function.Injective iN)
 
 -- Over real scalars, the theorem yields the upper almost-isometry bound.
 example (ε : ℝ) (hε : 0 < ε) :
     ∃ T : M →L[ℝ] E, ∀ m, ‖T m‖ ≤ (1 + ε) * ‖iM m‖ := by
   obtain ⟨T, hnorm, _, _⟩ :=
-    principle_of_local_reflexivity iM iN hM_inj hN_inj ε hε
+    principle_of_local_reflexivity iM iN ε hε
   exact ⟨T, fun m => (hnorm m).2⟩
 
 -- When `iM` lies in the canonical image of `E`, the witness recovers every preimage.
@@ -35,7 +34,7 @@ example (x : M → E)
     (ε : ℝ) (hε : 0 < ε) :
     ∃ T : M →L[ℝ] E, ∀ m, T m = x m := by
   obtain ⟨T, _, _, hfix⟩ :=
-    principle_of_local_reflexivity iM iN hM_inj hN_inj ε hε
+    principle_of_local_reflexivity iM iN ε hε
   exact ⟨T, fun m => hfix m (x m) (hx m)⟩
 
 end MathlibExtTest.Analysis.FunctionalAnalysis.LocalReflexivity
