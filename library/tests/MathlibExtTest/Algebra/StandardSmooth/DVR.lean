@@ -13,10 +13,10 @@ public import MathlibExt.Algebra.StandardSmooth.DVR
 @[expose] public section
 
 example (L : Type*) [CommRing L] [IsLocalRing L] [IsNoetherianRing L] {ϖ : L}
-    (hreg : IsSMulRegular L ϖ)
+    (hnil : ¬ IsNilpotent ϖ)
     (hmax : IsLocalRing.maximalIdeal L = Ideal.span {ϖ}) :
     IsDomain L :=
-  IsLocalRing.isDomain_of_maximalIdeal_eq_span hreg hmax
+  IsLocalRing.isDomain_of_maximalIdeal_eq_span hnil hmax
 
 example (k : Type*) [Field k] (A : Type*) [CommRing A] [Algebra k A]
     [Algebra.IsStandardSmoothOfRelativeDimension 1 k A] (p : Ideal A) [p.IsMaximal] :
