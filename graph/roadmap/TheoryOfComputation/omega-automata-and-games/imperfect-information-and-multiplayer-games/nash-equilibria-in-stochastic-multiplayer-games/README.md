@@ -12,4 +12,6 @@ Deciding whether a multiplayer game on a finite graph, stochastic or concurrent,
 - [Existence of Nash equilibria in concurrent terminal-reward games is not recursively enumerable](existence-of-nash-equilibria-in-concurrent-termi.md)
 - [Concurrent terminal-reward games with state-based strategies](concurrent-terminal-reward-games-with-state-based.md)
 - [Concurrent terminal-reward game model](concurrent-terminal-reward-game-model/README.md)
-- [Existence of Nash equilibria in three-player concurrent terminal-reward games is undecidable](nash-equilibria-in-three-player-concurrent-terminal.md)
+- [A hide-or-run module reduces 0-optimal equilibria to equilibria](hide-or-run-module-reduces-zero-optimal-equilibria.md)
+- [Existence of 0-optimal Nash equilibria in three-player terminal-reward games is undecidable](zero-optimal-equilibria-in-three-player-terminal-reward-games-undecidable.md)
+- [Existence of Nash equilibria in three-player concurrent terminal-reward games is undecidable](three-player-concurrent-terminal-reward-nash-existence-undecidable.md)
