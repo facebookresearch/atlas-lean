@@ -54,6 +54,6 @@ example : IsGreatest {z : ℝ | ∃ x ∈ Icc (-1 : ℝ) 1, ∃ y ∈ Icc (-1 : 
   norm_num at H; exact H
 
 -- No proposed Lipschitz bound at the right endpoint works, even on a tiny left-hand interval.
-example (K : ℝ) (hK : 0 ≤ K) : ∃ x ∈ Icc (-1 : ℝ) 1, 0 < 1-x ∧ 1-x < 1/100 ∧
+example (K : ℝ) : ∃ x ∈ Icc (-1 : ℝ) 1, 0 < 1-x ∧ 1-x < 1/100 ∧
     K * (1-x) < |height x - height 1| := by
-  simpa only [Real.rpow_one] using endpoint_exponent.2 1 (by norm_num) K hK (1/100) (by norm_num)
+  simpa only [Real.rpow_one] using endpoint_exponent.2 1 (by norm_num) K (1/100) (by norm_num)
