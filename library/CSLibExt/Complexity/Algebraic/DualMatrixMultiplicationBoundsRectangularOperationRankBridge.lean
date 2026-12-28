@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.Algebraic.RectangularCircuitExponent
+import CSLibExt.Complexity.Algebraic.StrassenCircuit
 public import Mathlib.Algebra.CharP.Defs
 import Mathlib.Algebra.Algebra.Rat
 import Mathlib.Algebra.Field.ZMod
@@ -377,120 +378,9 @@ public theorem decomposition_output_lower {F : Type u} [Field F] {m r n L : ℕ}
   rw [he, Matrix.rank_one] at hr
   simpa using hr
 
-private abbrev Value (I : Type) (F : Type u) := (I → F) → F
-
-private structure Tape (I : Type) (F : Type u) [Field F] where
-  size : ℕ
-  value : ℕ → Value I F
-  valid (i : ℕ) (hi : i < size) : ∃ g : ArithmeticGate F I i,
-    ∀ x, g.evaluate x (fun j => value j x) = value i x
-
-private def wires {F : Type u} [Field F] {I : Type} (p : Tape I F) : Set (Value I F) :=
-  {f | ∃ a : ArithmeticOperand F I p.size, ∀ x, a.evaluate x (fun j => p.value j x) = f x}
-
-private theorem wires_node {F : Type u} [Field F] {I : Type} (p : Tape I F) {i : ℕ}
-    (hi : i < p.size) :
-    p.value i ∈ wires p := ⟨.node ⟨i, hi⟩, fun _ => rfl⟩
-
-private theorem wires_const {F : Type u} [Field F] {I : Type} (p : Tape I F) (a : F) :
-    (fun _ => a) ∈ wires p :=
-  ⟨.constant a, fun _ => rfl⟩
-
-private theorem wires_input {F : Type u} [Field F] {I : Type} (p : Tape I F) (i : I) :
-    (fun x => x i) ∈ wires p :=
-  ⟨.input i, fun _ => rfl⟩
-
-private theorem append_gate {F : Type u} [Field F] {I : Type} (p : Tape I F)
-    (g : ArithmeticGate F I p.size) (f : Value I F)
-    (hg : ∀ x, g.evaluate x (fun j => p.value j x) = f x) :
-    ∃ q : Tape I F, q.size = p.size + 1 ∧ wires p ⊆ wires q ∧ f ∈ wires q := by
-  let v (i : ℕ) := if i = p.size then f else p.value i
-  have old {i : ℕ} (hi : i < p.size) : v i = p.value i := by simp [v, hi.ne]
-  have last : v p.size = f := by simp [v]
-  let q : Tape I F := {
-    size := p.size + 1
-    value := v
-    valid := by
-      intro i hi
-      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with h | rfl
-      · obtain ⟨a, ha⟩ := p.valid i h
-        exact ⟨a, fun x => by simpa only [old h, old (Nat.lt_trans (Fin.isLt _) h)] using ha x⟩
-      · exact ⟨g, fun x => by simpa only [old (Fin.isLt _), last] using hg x⟩ }
-  refine ⟨q, rfl, ?_, ?_⟩
-  · rintro _ ⟨a, ha⟩
-    cases a with
-    | constant c => exact ⟨.constant c, ha⟩
-    | input i => exact ⟨.input i, ha⟩
-    | node i =>
-      refine ⟨.node ⟨i, Nat.lt_succ_of_lt i.isLt⟩, fun x => ?_⟩
-      exact (congrFun (old i.isLt) x).trans (ha x)
-  · simpa only [q, last] using wires_node q (i := p.size) (Nat.lt_succ_self _)
-
-private def Builds {F : Type u} [Field F] {I : Type} (s : Set (Value I F)) (n : ℕ)
-    (t : Set (Value I F)) : Prop :=
-  ∀ p : Tape I F, s ⊆ wires p → ∃ q : Tape I F,
-    q.size ≤ p.size + n ∧ wires p ⊆ wires q ∧ t ⊆ wires q
-
-private theorem free {F : Type u} [Field F] {I : Type} {s t : Set (Value I F)}
-    (h : t ⊆ s) : Builds s 0 t :=
-  fun p hp => ⟨p, by simp, Set.Subset.rfl, h.trans hp⟩
-
-private theorem weaken {F : Type u} [Field F] {I : Type} {s t t' : Set (Value I F)} {n m : ℕ}
-    (h : Builds s n t) (hn : n ≤ m) (ht : t' ⊆ t) : Builds s m t' := by
-  intro p hp
-  obtain ⟨q, hq, hkeep, htq⟩ := h p hp
-  exact ⟨q, by omega, hkeep, ht.trans htq⟩
-
-private theorem seq {F : Type u} [Field F] {I : Type} {s t v : Set (Value I F)} {n m : ℕ}
-    (a : Builds s n t) (b : Builds t m v) : Builds s (n + m) v := by
-  intro p hp
-  obtain ⟨q, hq, hpq, ht⟩ := a p hp
-  obtain ⟨r, hr, hqr, hv⟩ := b q ht
-  exact ⟨r, by omega, hpq.trans hqr, hv⟩
-
-private theorem both {F : Type u} [Field F] {I : Type} {s t v : Set (Value I F)} {n m : ℕ}
-    (a : Builds s n t) (b : Builds s m v) : Builds s (n + m) (t ∪ v) := by
-  intro p hp
-  obtain ⟨q, hq, hpq, ht⟩ := a p hp
-  obtain ⟨r, hr, hqr, hv⟩ := b q (hp.trans hpq)
-  exact ⟨r, by omega, hpq.trans hqr, Set.union_subset (ht.trans hqr) hv⟩
-
-private theorem family {F : Type u} [Field F] {I : Type} {J : Type} [Fintype J]
-    {s : Set (Value I F)}
-    {t : J → Set (Value I F)} {n : J → ℕ} (h : ∀ j, Builds s (n j) (t j)) :
-    Builds s (∑ j, n j) (⋃ j, t j) := by
-  classical
-  suffices ∀ a : Finset J, Builds s (∑ j ∈ a, n j) (⋃ j ∈ a, t j) by
-    simpa using this Finset.univ
-  intro a
-  induction a using Finset.induction_on with
-  | empty => simpa using (free (s := s) (Set.empty_subset s))
-  | @insert j a hj ih =>
-    simpa [hj] using both (h j) ih
-
-private inductive Op | add | sub | mul
-
-private def Op.act {F : Type u} [Field F] {I : Type} (op : Op) (a b : Value I F) : Value I F :=
-  match op with
-  | .add => a + b
-  | .sub => a - b
-  | .mul => a * b
-
-private theorem one_gate {F : Type u} [Field F] {I : Type} {s : Set (Value I F)} (op : Op)
-    {a b : Value I F}
-    (ha : a ∈ s) (hb : b ∈ s) : Builds s 1 {op.act a b} := by
-  intro p hp
-  obtain ⟨v, hv⟩ := hp ha
-  obtain ⟨w, hw⟩ := hp hb
-  let g : ArithmeticGate F I p.size := match op with
-    | .add => .add v w
-    | .sub => .sub v w
-    | .mul => .mul v w
-  have hg (x) : g.evaluate x (fun j => p.value j x) = op.act a b x := by
-    cases op <;> simp [g, ArithmeticGate.evaluate, Op.act, hv, hw]
-  obtain ⟨q, hq, hkeep, hout⟩ := append_gate p g _ hg
-  exact ⟨q, hq.le, hkeep, Set.singleton_subset_iff.mpr hout⟩
-
+open Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted
+  (Value Tape wires wires_const wires_input append_gate Builds weaken seq both family Op Op.act
+    one_gate to_circuit)
 
 private theorem mono_source {F : Type u} [Field F] {I : Type}
     {s s' t : Set (Value I F)} {n : ℕ} (h : Builds s n t) (hs : s ⊆ s') :
@@ -738,21 +628,6 @@ private theorem builds_product_of_card {F : Type u} [Field F] {I J K : Type}
   let f : Index r t ≃ K := Fintype.equivOfCardEq ((index_card r t).trans hK.symm)
   simpa only [Matrix.submatrix_mul_equiv, entries_reindex] using
     builds_recursive_product b r R terms ht t (A.submatrix e f) (B.submatrix f e)
-
-private theorem to_circuit {F : Type u} [Field F] {I O : Type}
-    (p : Tape I F) (out : O → Value I F) (hout : ∀ o, out o ∈ wires p) :
-    ∃ c : ArithmeticCircuit F I O, c.size = p.size ∧ ∀ x o, c.evaluate x o = out o x := by
-  choose gates hg using p.valid
-  choose outputs ho using hout
-  let c : ArithmeticCircuit F I O := ⟨p.size, fun i => gates i i.isLt, outputs⟩
-  refine ⟨c, rfl, fun x o => ?_⟩
-  have node (i : ℕ) (hi : i < p.size) : c.evaluateNode x ⟨i, hi⟩ = p.value i x := by
-    induction i using Nat.strong_induction_on with
-    | ind i ih =>
-      rw [ArithmeticCircuit.evaluateNode.eq_1]
-      exact (congrArg ((gates i hi).evaluate x)
-        (funext fun j => ih j j.isLt (j.isLt.trans hi))).trans (hg i hi x)
-  exact (congrArg ((outputs o).evaluate x) (funext fun j => node j j.isLt)).trans (ho o x)
 
 private theorem padded_wires {F : Type u} [Field F] {I J K J' K' : Type}
     (p : Tape I F) (A : Matrix J K (Value I F)) (ha : ∀ i j, A i j ∈ wires p) :
