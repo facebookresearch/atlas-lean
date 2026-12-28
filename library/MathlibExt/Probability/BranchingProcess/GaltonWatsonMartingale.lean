@@ -209,8 +209,9 @@ For every deterministic sequence in $[0,1]$ satisfying $f(s_{n+1}) = s_n$ for al
 $(s_n^{Z_n})_n$ is a martingale for this filtration and takes values in $[0,1]$ everywhere.
 Here $0^0 = 1$.
 
-The source uses (5.2) for a particular inverse-iterate sequence in the supercritical case.
-It does not prove the sequence assertion in this generality.
+Lyons and Peres give the one-step conditional identity (5.2) and use it for a particular
+inverse-iterate sequence in the supercritical case. The general martingale assertion for
+deterministic backward sequences is derived here by applying (5.2) at $s = s_{n+1}$.
 
 Source: [R. Lyons and Y. Peres, *Probability on Trees and Networks* (corrected paperback,
 version of 19 August 2026, §5.1, p. 134, (5.1), p. 135, proof of Proposition 5.2, (5.2),

@@ -14,7 +14,7 @@ import Mathlib.Analysis.Real.Sqrt
 /-!
 # Tests for Galton–Watson generating-function martingales
 
-At zero the power is the indicator of extinction. With two children per individual,
+The power $0^{Z_{n+1}}$ indicates extinction by that generation. With two children per individual,
 successive square roots give a backward sequence for the generating function `s ↦ s²`.
 -/
 
