@@ -115,9 +115,10 @@ private def regularAlg (A : C) [MonObj A] : (appendMonad A).Algebra where
     change ((α_ A A A).hom ≫ A ◁ μ[A]) ≫ μ[A] = μ[A] ▷ A ≫ μ[A]
     simp [MonObj.mul_assoc])
 
-variable [SymmetricCategory C]
+private def wrap [BraidedCategory C] (M : Mod C A) : M.X ⊗ A ⟶ M.X :=
+  (β_ M.X A).hom ≫ M.mod.smul
 
-private def wrap (M : Mod C A) : M.X ⊗ A ⟶ M.X := (β_ M.X A).hom ≫ M.mod.smul
+variable [SymmetricCategory C]
 
 private def cyclicModule (A : C) [MonObj A] : RightModule (appendMonad A) C :=
   RightModule.mk (Mod.forget A)
