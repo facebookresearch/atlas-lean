@@ -46,26 +46,6 @@ universe w u v z
 
 /-! ### Internal helpers (module-private) -/
 
-private lemma smallChainMapOfLE_proof_irrel_aux {X : TopCat.{w}} {C : Type u}
-    [Category.{v} C] [Abelian C] [HasCoproducts.{w} C]
-    {ι κ : Type} {U : ι → Set X} {V : κ → Set X} {R : C}
-    (h1 : subordinateCover U ≤ subordinateCover V)
-    (h2 : subordinateCover U ≤ subordinateCover V) :
-    smallChainMapOfLE (C := C) R U V h1 =
-      smallChainMapOfLE R U V h2 := by
-  have eq1 : smallChainMapOfLE R U V h1 ≫ smallChainInclusion R V =
-      smallChainInclusion R U :=
-    smallChainMapOfLE_comp_inclusion _ _ _ _
-  have eq2 : smallChainMapOfLE R U V h2 ≫ smallChainInclusion R V =
-      smallChainInclusion R U :=
-    smallChainMapOfLE_comp_inclusion _ _ _ _
-  have hEq : smallChainMapOfLE R U V h1 ≫ smallChainInclusion R V =
-      smallChainMapOfLE R U V h2 ≫ smallChainInclusion R V := by
-    calc smallChainMapOfLE R U V h1 ≫ smallChainInclusion R V
-        = smallChainInclusion R U := eq1
-      _ = smallChainMapOfLE R U V h2 ≫ smallChainInclusion R V := eq2.symm
-  exact (cancel_mono (smallChainInclusion R V)).mp hEq
-
 section GenericCoefficients
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasCoproducts.{w} C]

@@ -279,14 +279,6 @@ private theorem odd_total (n : ℕ) :
   have h2 : (n + 1 - 1) / 2 = n / 2 := by omega
   omega
 
-private theorem even_total (n : ℕ) :
-    (Finset.univ.filter
-        (fun i : Fin n => (i.val + 1) % 2 = 0 ∧ i.val + 1 < n)).card =
-      (n - 1) / 2 := by
-  have h := fin_count n 0 (by norm_num)
-  have h2 : (n + 0 - 1) / 2 = (n - 1) / 2 := by omega
-  omega
-
 private theorem odd_compl (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     oddC n (Fin.revPerm * σ) = n / 2 - oddC n σ := by
   have h := desc_compl n 1 (by norm_num) σ
