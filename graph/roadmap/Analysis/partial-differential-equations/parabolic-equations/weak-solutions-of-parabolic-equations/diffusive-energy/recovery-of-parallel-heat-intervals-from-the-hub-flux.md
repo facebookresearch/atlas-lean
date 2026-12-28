@@ -33,7 +33,7 @@ where $h$ is any finitely supported nonnegative function on the positive lengths
 ## Depends on
 
 - [The one-sided Laplace transform](../../../../harmonic-analysis/integral-transforms/laplace-transform/laplace.md)
-- [Complex hyperbolic cotangent](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-cotangent.md), used at positive real arguments.
+- [Complex hyperbolic cotangent as a quotient](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-cotangent-as-a-quotient.md), used at positive real arguments.
 
 ## Proof depends on
 
