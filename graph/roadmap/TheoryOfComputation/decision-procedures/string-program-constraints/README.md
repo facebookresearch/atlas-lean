@@ -6,6 +6,7 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Diagonal transducer constraints are undecidable](diagonal-transducer-constraints-are-undecidable.md)
 - [One concatenation with erasing transducers is undecidable](one-concatenation-with-erasing-transducers-is-undecidable.md)
 - [Acyclic transducer constraints are PSPACE-complete](acyclic-transducer-constraints-are-pspace-complete.md)
+- [Acyclic transducer constraints](acyclic-transducer-constraints/README.md)
 - [Straight-line string constraints](straight-line-string-constraints.md)
 - [Straight-line transducer constraints are EXPSPACE-complete](straight-line-transducer-constraints-are-expspace-complete.md)
 - [Straight-line constraints with length and character constraints](straight-line-constraints-with-length-and-character-constraints.md)
