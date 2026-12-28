@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Topology.Algebra.Module.Basic
 
@@ -23,6 +24,9 @@ points. Consequently no point of that closure can assign one common unit
 vector to both orders of two distinct indices. For points listed in increasing
 order along an affine line, the direction from an earlier point to a later one
 is the unit vector of the line, and the reverse direction is its negative.
+Along a strictly differentiable curve with nonzero velocity, the direction from
+an earlier to a later parameter tends to the unit velocity as both parameters
+tend to the same point, and the reverse direction tends to its negative.
 -/
 
 @[expose] public noncomputable section
@@ -115,5 +119,57 @@ a later parameter to an earlier one is `-(‖w‖⁻¹ • w)`. -/
 lemma unitSecant_affine_of_gt (a w : E) (t : ι → ℝ) {i j : ι} (h : t j < t i) :
     unitSecant (fun k ↦ a + t k • w) i j = -(‖w‖⁻¹ • w) := by
   rw [unitSecant_swap, unitSecant_affine_of_lt a w t h]
+
+/-- Scaling a vector by a positive real does not change its normalization
+`‖v‖⁻¹ • v`. -/
+lemma norm_smul_inv_smul_of_pos (v : E) {c : ℝ} (hc : 0 < c) :
+    ‖c • v‖⁻¹ • (c • v) = ‖v‖⁻¹ • v := by
+  rw [norm_smul, Real.norm_of_nonneg hc.le, smul_smul]
+  congr 1
+  rw [mul_inv, mul_comm c⁻¹, mul_assoc, inv_mul_cancel₀ hc.ne', mul_one]
+
+/-- Along a curve `γ` with strict derivative `γ' ≠ 0` at `t`, the unit secant
+direction from `γ s` to `γ u` with `s < u` tends to `‖γ'‖⁻¹ • γ'` as `s` and `u`
+tend to `t`. -/
+lemma tendsto_unitSecant_of_hasStrictDerivAt {γ : ℝ → E} {γ' : E} {t : ℝ}
+    (hγ : HasStrictDerivAt γ γ' t) (h0 : γ' ≠ 0) :
+    Filter.Tendsto (fun p : ℝ × ℝ ↦ unitSecant γ p.1 p.2)
+      (nhdsWithin (t, t) {p | p.1 < p.2}) (nhds (‖γ'‖⁻¹ • γ')) := by
+  have hlin : Filter.Tendsto
+      (fun p : ℝ × ℝ ↦ ‖p.2 - p.1‖⁻¹ * ‖γ p.2 - γ p.1 - (p.2 - p.1) • γ'‖)
+      (nhdsWithin (t, t) {p | p.1 < p.2}) (nhds 0) := by
+    have h := (hasDerivAtFilter_iff_tendsto.mp hγ).comp
+      (continuous_swap.tendsto (t, t))
+    exact h.mono_left nhdsWithin_le_nhds
+  have hslope : Filter.Tendsto (fun p : ℝ × ℝ ↦ (p.2 - p.1)⁻¹ • (γ p.2 - γ p.1))
+      (nhdsWithin (t, t) {p | p.1 < p.2}) (nhds γ') := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    refine hlin.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with p hp
+    have hne : p.2 - p.1 ≠ 0 := (sub_pos.mpr hp).ne'
+    rw [show (p.2 - p.1)⁻¹ • (γ p.2 - γ p.1) - γ' =
+        (p.2 - p.1)⁻¹ • (γ p.2 - γ p.1 - (p.2 - p.1) • γ') by
+      rw [smul_sub _ (γ p.2 - γ p.1), smul_smul, inv_mul_cancel₀ hne, one_smul],
+      norm_smul, norm_inv]
+  have hcont : ContinuousAt (fun v : E ↦ ‖v‖⁻¹ • v) γ' :=
+    (continuous_norm.continuousAt.inv₀ (norm_ne_zero_iff.mpr h0)).smul continuousAt_id
+  refine (hcont.tendsto.comp hslope).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with p hp
+  exact norm_smul_inv_smul_of_pos (γ p.2 - γ p.1) (inv_pos.mpr (sub_pos.mpr hp))
+
+/-- Along a curve `γ` with strict derivative `γ' ≠ 0` at `t`, the unit secant
+direction from `γ s` to `γ u` with `u < s` tends to `-(‖γ'‖⁻¹ • γ')` as `s` and
+`u` tend to `t`. -/
+lemma tendsto_unitSecant_of_hasStrictDerivAt_of_gt {γ : ℝ → E} {γ' : E} {t : ℝ}
+    (hγ : HasStrictDerivAt γ γ' t) (h0 : γ' ≠ 0) :
+    Filter.Tendsto (fun p : ℝ × ℝ ↦ unitSecant γ p.1 p.2)
+      (nhdsWithin (t, t) {p | p.2 < p.1}) (nhds (-(‖γ'‖⁻¹ • γ'))) := by
+  have h := ((tendsto_unitSecant_of_hasStrictDerivAt hγ h0).comp
+    (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within Prod.swap
+      ((continuous_swap.tendsto (t, t)).mono_left nhdsWithin_le_nhds)
+      (eventually_nhdsWithin_of_forall (s := {p : ℝ × ℝ | p.2 < p.1})
+        fun p (hp : p.2 < p.1) ↦ show p.swap.1 < p.swap.2 from hp))).neg
+  refine h.congr' (Filter.Eventually.of_forall fun p ↦ ?_)
+  simp [Function.comp, unitSecant_swap γ p.1 p.2]
 
 end ConfigurationSpace
