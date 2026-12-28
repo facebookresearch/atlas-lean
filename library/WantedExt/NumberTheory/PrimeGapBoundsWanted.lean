@@ -16,7 +16,7 @@ public import MathlibExt.NumberTheory.PrimeGapBoundsHypothesesDefs
 /-!
 # Bounded prime-gap literature requests
 
-The chronological catalogue upper rows and the three conditional bounds are
+The chronological catalogue upper rows and the two conditional bounds are
 private unproved data. The external PrimeGaps186 development is not imported.
 Its three declared analytic/numerical inputs do not become axioms of this library.
 Source: Optimization Problems, constants/88a.md, revision
@@ -83,15 +83,6 @@ taken in $\mathbb{N} \cup \{\infty\}$.
 
 Source: Stadlmann, arXiv:2608.31126, 31 August 2026, as quoted in constants/88a.md. -/
 theorem_wanted stadlmann2026UpperBound : primeGapLiminf ≤ (240 : WithTop ℕ)
-
-/-- **Maynard's bound under Elliott–Halberstam.** Let $p_0 < p_1 < p_2 < \cdots$ be the primes in
-increasing order. If the Elliott–Halberstam conjecture holds at every level $\theta$ with
-$0 < \theta < 1$, in Polymath8b's dyadic form, then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 12$,
-where the liminf is taken in $\mathbb{N} \cup \{\infty\}$.
-
-Source: Maynard (2015); Polymath8b v4, Theorem 1.3(iii). -/
-theorem_wanted maynardElliottHalberstamUpperBound :
-  Polymath8b.ElliottHalberstam → primeGapLiminf ≤ (12 : WithTop ℕ)
 
 /-- **Goldston–Pintz–Yıldırım bound under Elliott–Halberstam.** Let $p_0 < p_1 < p_2 < \cdots$
 be the primes in increasing order. If the Elliott–Halberstam conjecture holds at every level
