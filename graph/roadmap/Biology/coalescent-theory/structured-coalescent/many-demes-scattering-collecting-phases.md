@@ -14,7 +14,8 @@ For a population subdivided into a large number of demes, Wakeley and Aliacar (2
 
 - [Möhle's lemma on Markov chains with two time scales](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
 - [Distribution of the pairwise coalescence time in the island model](island-coalescence-time-distribution.md)
-- [Mean pairwise differences from an integrable coalescence time](expected-pairwise-differences-equal-theta-times.md)
+- [Two-branch Poisson marking and the conditional pair-count law](pairwise-mutation-counts/branch-law.md)
+- [Mean pairwise differences from an integrable coalescence time](pairwise-mutation-counts/mean-differences.md)
 - [Lineage counts and epoch lengths for piecewise-constant histories](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/piecewise-constant-demography.md)
 - [Total branch length subtending a given number of sample copies](../site-frequency-spectrum/expected-site-frequency-spectrum/sfs-length.md)
 - [Mean site-frequency counts in terms of mean branch lengths by frequency class](../site-frequency-spectrum/covariances-of-the-site-frequency-spectrum/integral-count.md)
