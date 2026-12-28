@@ -19,24 +19,20 @@ In particular, for fixed $(g, n)$ with $2g - 2 + n > 0$, the ratio $H_{g;\mu}^{\
 
 ## Depends on
 
-- [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
-- [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/psi-classes-on-mbar-gn.md)
-- [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/lambda-classes-on-mbar-gn.md)
+- [Simple and double Hurwitz numbers](../simple-and-double-hurwitz-numbers.md)
+- [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](../../tautological-ring/psi-classes-on-mbar-gn.md)
+- [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](../../tautological-ring/lambda-classes-on-mbar-gn.md)
 
 ## Proof depends on
 
-- [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
-- [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/psi-classes-on-mbar-gn.md)
-- [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/lambda-classes-on-mbar-gn.md)
-- [Branch Model](../../../../enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/branch-model.md)
-
-## Expansion
-
-This landmark theorem is still to be expanded into modular steps:
-
-- construction of the branch morphism $\mathrm{br} \colon \overline{\mathcal{M}}_{g}(\mathbb{P}^1, \mu) \to \mathbb{P}^r$ from the moduli space of relative/rubber stable maps to $\mathbb{P}^1$ with profile $\mu$ over $\infty$ (Graber–Vakil 2003, §2);
-- $\mathbb{C}^*$-equivariant virtual localization on the space of stable maps to $\mathbb{P}^1$ computing the degree of the branch morphism as a sum over bipartite localization graphs (Graber–Vakil 2003, §3–§4);
-- cancellation of non-trivial fixed-locus contributions and identification of the surviving unique graph contribution with the linear Hodge integral $\int_{\overline{\mathcal{M}}_{g,n}} c(\mathbb{E}^\vee) / \prod (1 - \mu_i \psi_i)$ (Graber–Vakil 2003, Theorem 1.1; Ekedahl–Lando–Shapiro–Vainshtein 2001, Theorem 1.1).
+- [Simple and double Hurwitz numbers](../simple-and-double-hurwitz-numbers.md)
+- [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](../../tautological-ring/psi-classes-on-mbar-gn.md)
+- [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](../../tautological-ring/lambda-classes-on-mbar-gn.md)
+- [Branch Model](../../../../../enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/branch-model.md)
+- [Simple Hurwitz numbers as integrals over the Hurwitz component of the branch locus](hurwitz-numbers-as-branch-morphism-integrals.md)
+- [Multiplicity of the Hurwitz component in the branch locus](multiplicity-of-the-hurwitz-component.md)
+- [Localization of the Hurwitz integral to one fixed locus](localization-of-the-hurwitz-integral.md)
+- [Contribution of the distinguished fixed locus to the Hurwitz integral](fixed-locus-contribution-to-the-hurwitz-integral.md)
 
 ## Sources
 

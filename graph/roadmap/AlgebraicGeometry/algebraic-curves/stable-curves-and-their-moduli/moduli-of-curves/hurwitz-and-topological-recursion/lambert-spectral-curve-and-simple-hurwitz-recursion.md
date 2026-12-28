@@ -23,7 +23,7 @@ Equivalently, applying the discrete Laplace transform to the Goulden–Jackson c
 
 - [Eynard–Orantin topological recursion](eynard-orantin-topological-recursion.md)
 - [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
-- [The Ekedahl–Lando–Shapiro–Vainshtein (ELSV) formula](elsv-formula-for-simple-hurwitz-numbers.md)
+- [The Ekedahl–Lando–Shapiro–Vainshtein (ELSV) formula](elsv-formula-and-its-proof/elsv-formula-for-simple-hurwitz-numbers.md)
 - [Goulden–Jackson cut-and-join operator and PDE for Hurwitz numbers](goulden-jackson-cut-and-join-equation.md)
 
 ## Expansion
