@@ -11,6 +11,7 @@
 - [Invariance of [0,1] and absorption for degenerate one-dimensional SDEs](invariance-of-0-1-and-absorption-for-degenerate.md)
 - [L2 maximal estimate for stochastic integrals of coefficient differences](l2-maximal-estimate-for-stochastic-integrals-of.md)
 - [Locally Lipschitz SDEs up to the exit time](locally-lipschitz-sdes-explosion-and-exit-times.md)
+- [Strong solutions of multidimensional SDEs with bounded Lipschitz time-dependent coefficients](multidimensional-lipschitz-sde-strong-solutions.md)
 - [Pathwise equality under gluing gives a measurable strong-solution functional](pathwise-equality-under-gluing-gives-a-measurabl.md)
 - [Weak SDE representation of one-dimensional martingale-problem solutions](weak-sde-representation-of-one-dimensional-marti.md)
 - [Yamada–Watanabe approximating functions](yamada-watanabe-approximating-functions-determin.md)
