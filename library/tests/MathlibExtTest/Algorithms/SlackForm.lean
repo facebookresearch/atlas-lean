@@ -60,7 +60,7 @@ example (h : SlackFeasible A1 ![1] ![0] ![1]) : Feasible A1 ![1] ![0] :=
 
 /-- The slack is forced: `1` is the only slack of `x = 0` for `x ≤ 1`. -/
 example (s : Fin 1 → ℚ) (h : SlackFeasible A1 ![1] ![0] s) : s = ![1] := by
-  rw [slack_eq_of_slackFeasible h]
+  rw [slack_eq_of_slackFeasible h.1]
   ext i
   fin_cases i
   norm_num [A1, Matrix.mulVec, dotProduct]

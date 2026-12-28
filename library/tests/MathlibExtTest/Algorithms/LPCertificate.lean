@@ -35,7 +35,7 @@ example (x' : Fin 3 → ℚ) (hx'0 : ∀ j, 0 ≤ x' j)
     ![3, 1, 0] ![2, 1]
     (fun i => by fin_cases i <;> norm_num [Fin.sum_univ_three])
     (fun j => by fin_cases j <;> norm_num [Fin.sum_univ_two])
-    (fun j => by fin_cases j <;> norm_num [Fin.sum_univ_two])
+    (by norm_num [Fin.sum_univ_two, Fin.sum_univ_three])
     x' hx'0 hx'b
   norm_num [Fin.sum_univ_three] at h
   exact h
