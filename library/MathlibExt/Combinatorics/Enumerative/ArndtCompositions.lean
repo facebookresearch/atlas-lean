@@ -268,11 +268,11 @@ namespace arndtCompositionCount_isEquivalent
 
 open Finset
 
-private lemma count_zero (n : ℕ) :
+lemma count_zero (n : ℕ) :
     arndtCompositionCount (fun _ => True) n 0 = if n = 0 then 1 else 0 := by
   cases n <;> simp [arndtCompositionCount]
 
-private lemma count_one (n : ℕ) :
+lemma count_one (n : ℕ) :
     arndtCompositionCount (fun _ => True) n 1 = if n = 0 then 0 else 1 := by
   cases n <;> simp [arndtCompositionCount, Nat.antidiagonalTuple_one, Fin.forall_fin_one,
     filter_singleton]

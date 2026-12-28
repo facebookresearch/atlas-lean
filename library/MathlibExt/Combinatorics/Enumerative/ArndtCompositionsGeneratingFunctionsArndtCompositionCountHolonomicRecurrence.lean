@@ -35,49 +35,19 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
+open arndtCompositionCount_eq_positive_sum renaming partsSeries → lengthSeries,
+  partsSeries_zero → lengthSeries_zero, partsSeries_add_two → lengthSeries_add_two
+
 section Helpers
 
 open PowerSeries
+open arndtCompositionCount_eq_positive_sum (pairSeries pairDenom pairSeries_mul_denom)
+open arndtCompositionCount_isEquivalent (count_one)
 
-private noncomputable def lengthSeries (m : ℕ) : PowerSeries ℤ :=
-  mk fun n ↦ (arndtCompositionCount (fun _ => True) n m : ℤ)
-
-private lemma lengthSeries_zero : lengthSeries 0 = 1 := by
-  ext n
-  cases n <;> simp [lengthSeries, arndtCompositionCount, coeff_one]
-
-private lemma lengthSeries_one_mul : lengthSeries 1 * (1 - X) = X := by
-  have h (n : ℕ) :
-      arndtCompositionCount (fun _ => True) n 1 = if n = 0 then 0 else 1 := by
-    cases n <;> simp [arndtCompositionCount, Finset.Nat.antidiagonalTuple_one, Fin.forall_fin_one,
-      Finset.filter_singleton]
+private lemma lengthSeries_one_mul : lengthSeries 1 * (1 - X) = (X : PowerSeries ℤ) := by
   ext n
   rcases n with _ | _ | n <;>
-    simp [lengthSeries, mul_sub, coeff_succ_mul_X, coeff_X, h]
-
-private lemma lengthSeries_two_mul :
-    lengthSeries 2 * ((1 - X) * (1 - X ^ 2)) = X ^ 3 := by
-  have hexpand : lengthSeries 2 * ((1 - X) * (1 - X ^ 2)) =
-      lengthSeries 2 - X * lengthSeries 2 - X ^ 2 * lengthSeries 2 +
-        X ^ 3 * lengthSeries 2 := by ring
-  rw [hexpand]
-  ext n
-  simp only [map_add, map_sub, coeff_X_pow_mul', coeff_X_pow, lengthSeries, coeff_mk,
-    arndtCompositionCount_univ_two]
-  rcases n with _ | _ | _ | n
-  · norm_num
-  · norm_num [coeff_succ_X_mul, coeff_mk, arndtCompositionCount_univ_two]
-  · norm_num [coeff_succ_X_mul, coeff_mk, arndtCompositionCount_univ_two]
-  · rw [coeff_succ_X_mul]
-    simp only [coeff_mk]
-    split_ifs <;> omega
-
-private lemma lengthSeries_add_two (m : ℕ) :
-    lengthSeries (m + 2) = lengthSeries 2 * lengthSeries m := by
-  ext n
-  simpa only [lengthSeries, coeff_mk, coeff_mul, arndtCompositionCount_univ_two, Nat.cast_sum,
-    Nat.cast_mul] using
-      congrArg (fun a : ℕ ↦ (a : ℤ)) (arndtCompositionCount_add_two n m)
+    simp [lengthSeries, mul_sub, coeff_succ_mul_X, coeff_X, count_one]
 
 -- The Euler operator multiplies the coefficient at weight `n` by `n`.
 private noncomputable def euler (F : PowerSeries ℤ) : PowerSeries ℤ :=
@@ -113,14 +83,14 @@ private lemma differential_one :
     ring
 
 private lemma differential_two :
-    (1 - X ^ 2) * euler (lengthSeries 2) = (C 3 + C 1 * X) * lengthSeries 2 := by
-  apply differential_of_fraction lengthSeries_two_mul
+    (1 - X ^ 2) * euler pairSeries = (C 3 + C 1 * X) * pairSeries := by
+  apply differential_of_fraction pairSeries_mul_denom
   · intro h
     have hc := congrArg (constantCoeff (R := ℤ)) h
-    simp at hc
+    simp [pairDenom] at hc
   · simp [euler, smul_eq_mul]
     ring
-  · simp [euler, derivative.leibniz, smul_eq_mul, map_sub]
+  · simp [pairDenom, euler, derivative.leibniz, smul_eq_mul, map_sub]
     ring
 
 private lemma lengthSeries_differential (m : ℕ) :
@@ -136,8 +106,8 @@ private lemma lengthSeries_differential (m : ℕ) :
         omega
       have hq : ((k + 2 : ℕ) : ℤ) - ((k + 2) / 2 : ℕ) = ((k : ℤ) - (k / 2 : ℕ)) + 1 := by
         omega
-      rw [hp, hq, lengthSeries_add_two, euler_mul, mul_add, ← mul_assoc _ (euler (lengthSeries 2)),
-        mul_left_comm _ (lengthSeries 2), differential_two, ih k (by omega)]
+      rw [hp, hq, lengthSeries_add_two, euler_mul, mul_add, ← mul_assoc _ (euler pairSeries),
+        mul_left_comm _ pairSeries, differential_two, ih k (by omega)]
       simp only [map_add]
       ring
 
