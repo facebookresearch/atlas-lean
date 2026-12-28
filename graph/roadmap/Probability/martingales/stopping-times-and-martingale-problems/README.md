@@ -8,3 +8,5 @@
 - [Wright–Fisher martingale-problem solutions under the usual augmentation](wf-martingale-problem-solutions-under-the-usual.md)
 - [Optional stopping for right-continuous martingales](optional-stopping-right-continuous.md)
 - [Doob's $L^2$ maximal inequality for right-continuous martingales](doob-l2-maximal-inequality-right-continuous.md)
+- [Conditioning is unchanged by adding null sets](conditioning-is-unchanged-by-adding-null-sets.md)
+- [The usual augmentation is complete and right-continuous](the-usual-augmentation-is-complete-and-right-continuous.md)
