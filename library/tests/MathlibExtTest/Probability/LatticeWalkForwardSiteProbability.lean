@@ -21,7 +21,8 @@ namespace MathlibExtTest.Probability.LatticeWalkForwardSiteProbability
 private noncomputable def shiftKernel (shift : ℤ) : Kernel ℤ ℤ :=
   Kernel.deterministic (fun i => i + shift) (measurable_of_countable _)
 
-private instance (shift : ℤ) : IsMarkovKernel (shiftKernel shift) := by
+private instance instIsMarkovKernelShiftKernel (shift : ℤ) :
+    IsMarkovKernel (shiftKernel shift) := by
   unfold shiftKernel
   infer_instance
 
