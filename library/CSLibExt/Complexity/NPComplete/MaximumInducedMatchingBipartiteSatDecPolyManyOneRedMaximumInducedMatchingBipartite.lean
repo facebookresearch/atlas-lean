@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import MathlibExt.Computability.TuringMachine.Iteration
 
 /-!
@@ -468,22 +469,6 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits)
 private theorem productCode {α β : Type*} [BitstringEncoding α] [BitstringEncoding β]
     (a : α) (b : β) : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
 
--- Convert the length of an arbitrary word by using it as a unary field on the empty graph.
-private theorem poly_count : IsPolyTime (fun s : Bits => encodeNat s.length) := by
-  open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse in
-  have hprep : IsPolyTime (fun s : Bits => encodeKG s.length 0 []) := by
-    have h := polyAppend (polyScan (fun (_ : Unit) (_ : Bool) => ((), [true]))
-      (fun _ => []) ()) (polyConst [false, false])
-    convert h using 2 with s
-    suffices scan (fun (_ : Unit) (_ : Bool) => ((), [true])) (fun _ => []) () s =
-        List.replicate s.length true by simp [encodeKG, this]
-    induction s with
-    | nil => rfl
-    | cons b s ih => simp [scan, ih, List.replicate_succ]
-  have hread := (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-  convert (hprep.comp isPolyTime_cliqueToDensest).comp hread using 2 with s
-  simp [Function.comp_def, cliqueToDensest, pairs, productCode, BinaryNatEncoding.bitEncode_nat]
-
 private theorem poly_sum {a b : Bits → ℕ} (ha : IsPolyTime (fun x => encodeNat (a x)))
     (hb : IsPolyTime (fun x => encodeNat (b x))) :
     IsPolyTime (fun x => encodeNat (a x + b x)) := by
@@ -634,7 +619,7 @@ private def pendantOutput (s : Bits) : Bits := bitEncode [pendant (afterFrame s)
 
 private theorem poly_pendantOutput : IsPolyTime pendantOutput := by
   open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse in
-  have h := poly_scale 8 (polyAfterFrame.comp poly_count)
+  have h := poly_scale 8 (polyAfterFrame.comp polyLength)
   exact poly_edge h (poly_sum h (polyConst (encodeNat 1)))
 
 private def gadgetOutput (s : Bits) : Bits :=
@@ -644,7 +629,7 @@ private def gadgetOutput (s : Bits) : Bits :=
 
 private theorem poly_gadgetOutput : IsPolyTime gadgetOutput := by
   open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse in
-  have ht := poly_scale 8 ((polyAfterFrame.comp poly_marks).comp poly_count)
+  have ht := poly_scale 8 ((polyAfterFrame.comp poly_marks).comp polyLength)
   have hu : IsPolyTime (fun s => encodeNat (decodeNat (firstFrame (firstFrame s)))) := by
     simpa only [Function.comp_def, FramedCNF.normalizeNat_eq_encode_decode] using
       (polyFirstFrame.comp polyFirstFrame).comp FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
@@ -732,7 +717,7 @@ private theorem poly_reduce : ∃ f : Bits → Bits, IsPolyTime f ∧
     (isPolyTime_cliqueToDensest.comp polyAfterFrame).comp polyFirstFrame
   have hk : IsPolyTime fieldK :=
     ((isPolyTime_cliqueToDensest.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame
-  have hm := (he.comp poly_marks).comp poly_count
+  have hm := (he.comp poly_marks).comp polyLength
   have h₁ := polyEncodeAdd hn (polyEncodeAdd hm (polyConst (encodeNat 1)))
   have hv := polyEncodeMul (polyConst (encodeNat 8)) h₁
   have ht := polyEncodeAdd hk (polyEncodeAdd hm (polyConst (encodeNat 1)))

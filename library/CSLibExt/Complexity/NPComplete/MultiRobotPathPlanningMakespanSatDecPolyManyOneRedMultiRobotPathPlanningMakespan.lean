@@ -16,7 +16,7 @@ import CSLibExt.Computability.Complexity.CookLevin.Hardness
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import Mathlib.Tactic.IntervalCases
 import MathlibExt.Computability.TuringMachine.Iteration
 
@@ -1061,21 +1061,6 @@ private theorem sat_iff_slots (x : Bits) :
     refine ⟨r, a r, ?_, by simp [hr]⟩
     cases h : (decodeCNF x)[j][r]? <;> simp_all
 
-private theorem polyBinaryLength : IsPolyTime (fun s : Bits => encodeNat s.length) := by
-  apply Cslib.Complexity.Host.isPolyTime_reduction (c := UnaryNat.component false)
-    (cX := EmitSS.K.A) (cO := EmitSS.K.O) (gX := fun _ => EmitSS.U)
-    (start := .emit .hv) (done := .done) (Equiv.refl Bool)
-    _ (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl
-  intro input
-  let initial := Function.update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A
-    (input.map fun _ => EmitSS.U)
-  have hcount : initial .A = TM2Program.cnt EmitSS.U input.length := by
-    simp [initial, TM2Program.cnt]
-  obtain ⟨v, U, hrun, hout, _⟩ := UnaryNat.run_raw input.length [] false initial
-    hcount (by simp [initial]) (by simp [initial]) (by simp [initial]) (by simp [initial])
-  exact ⟨v, U, by simpa [UnaryNat.component, initial] using hrun,
-    by change U .O = List.map id _; simpa using hout⟩
-
 private abbrev PolyNat (f : Bits → ℕ) := IsPolyTime fun x => encodeNat (f x)
 
 private theorem polyNConst (n : ℕ) : PolyNat (fun _ => n) := polyConst _
@@ -1089,7 +1074,7 @@ private theorem polyNMul {f g : Bits → ℕ} (hf : PolyNat f) (hg : PolyNat g) 
 
 private theorem polyDim {f : Bits → Bits} (hf : IsPolyTime f) :
     PolyNat fun s => dimension (f s) :=
-  polyNAdd (hf.comp polyBinaryLength) (polyNConst 2)
+  polyNAdd (hf.comp polyLength) (polyNConst 2)
 
 private theorem polyIndex {n r c : Bits → ℕ} (hn : PolyNat n) (hr : PolyNat r)
     (hc : PolyNat c) : PolyNat fun x => index (n x) (r x) (c x) :=
@@ -1169,8 +1154,8 @@ private theorem polyDoubleRange {f : Bits → ℕ → ℕ → Bits}
 private theorem polyVariables (k : Fin 3) : IsPolyTime fun x : Bits =>
     ((variableTracks (dimension x)).map (trackEdge k)).flatMap emitPair := by
   have hn := polyDim (polyAfterFrame.comp polyAfterFrame)
-  have hr := (polyAfterFrame.comp polyFirstFrame).comp polyBinaryLength
-  have hc := polyFirstFrame.comp polyBinaryLength
+  have hr := (polyAfterFrame.comp polyFirstFrame).comp polyLength
+  have hc := polyFirstFrame.comp polyLength
   simpa only [variableTracks, List.flatMap_map, List.flatMap_assoc, List.flatMap_cons,
     List.flatMap_nil, List.append_nil] using
     polyDoubleRange (polyAppend (polyVar hn hr hc false k) (polyVar hn hr hc true k))
@@ -1178,7 +1163,7 @@ private theorem polyVariables (k : Fin 3) : IsPolyTime fun x : Bits =>
 private theorem polyClauseStarts : IsPolyTime fun x : Bits =>
     ((List.range (dimension x)).map fun c =>
       edge01 (clause (dimension x) c) (clause (dimension x) c)).flatMap emitPair := by
-  have h := polyClause (polyDim polyAfterFrame) (polyFirstFrame.comp polyBinaryLength)
+  have h := polyClause (polyDim polyAfterFrame) (polyFirstFrame.comp polyLength)
   simpa only [List.flatMap_map, Function.comp_def, edge01, id_eq] using
     polyRangeDim (g := id) ⟨Turing.idComputableInPolyTime bitEncode⟩
       (polyEmit (polyVertex h 0) (polyVertex h 1))
@@ -1206,11 +1191,11 @@ private theorem polyClauseBlock (k : Fin 3) : IsPolyTime fun s =>
         (dimension (afterFrame s)) (firstFrame s).length) := by
   let x := afterFrame
   let c (s : Bits) := (firstFrame s).length
-  have hc : PolyNat c := polyFirstFrame.comp polyBinaryLength
+  have hc : PolyNat c := polyFirstFrame.comp polyLength
   have hx : IsPolyTime x := polyAfterFrame
   have hn := polyDim hx
   have hrow := polyLiteralBlock (polyAfterFrame.comp hx)
-    (polyFirstFrame.comp polyBinaryLength) (polyAfterFrame.comp hc) k
+    (polyFirstFrame.comp polyLength) (polyAfterFrame.comp hc) k
   have hsum := polyRangeDim (f := fun s r => ((literal (x s) (c s) r).toList.map fun b =>
     trackEdge k (clauseTrack (dimension (x s)) (c s)
       (second (index (dimension (x s)) r (c s)) (!b)))).flatMap emitPair) hx hrow
@@ -1252,7 +1237,7 @@ private theorem polyEndpoints : IsPolyTime fun x : Bits =>
   let p : Polynomial ℕ := (Polynomial.X + 2) ^ 2 + (Polynomial.X + 2)
   have hn : IsPolyTime fun s : Bits => List.replicate (count (dimension s)) false := by
     simpa [p, count, clause, dimension, pow_two] using polySize p
-  have hi := polyFirstFrame.comp polyBinaryLength
+  have hi := polyFirstFrame.comp polyLength
   have hh := polyRange (f := fun _ i => emitPair (endpoints i)) hn
     (polyEmit (polyVertex hi 0) (polyVertex hi 3))
   simpa only [List.length_replicate,

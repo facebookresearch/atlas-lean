@@ -14,6 +14,7 @@ public import CSLibExt.Complexity.NPComplete.PrecedenceUnitWeightCompletionDefs
 
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Scheduling.SingleMachine.CompletionTime
@@ -923,20 +924,6 @@ private theorem polyTable {emit : Bits → ℕ → Bits} {ctx fuel : Bits → Bi
       simp only [tableState, length_bitEncode_bits, length_delimit, List.length_append]
       omega)).symm
 
-private theorem polyNumeral : IsPolyTime (fun s : Bits => encodeNat s.length) := by
-  open Cslib.Complexity.Host in
-  open Cslib.Complexity.PolynomialEncoding.UnaryNat in
-  refine isPolyTime_reduction (c := component false) (cX := EmitSS.K.A) (cO := EmitSS.K.O)
-    (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done) (Equiv.refl Bool)
-    _ (C 710 * X + C 306) rfl ?_
-  intro x
-  have hs : (x.map (fun _ => EmitSS.U)) = TM2Program.cnt EmitSS.U x.length := by
-    simp [TM2Program.cnt, List.map_const']
-  obtain ⟨v, S, hrun, hout, _⟩ := UnaryNat.run_raw x.length [] false
-    (Function.update (fun _ => []) .A (x.map (fun _ => EmitSS.U)))
-    (by rw [Function.update_self, hs]) rfl rfl rfl rfl
-  exact ⟨v, S, by simpa using hrun, by simpa using hout⟩
-
 private theorem polyAdd {a b : Bits → ℕ}
     (ha : IsPolyTime (fun s => encodeNat (a s))) (hb : IsPolyTime (fun s => encodeNat (b s))) :
     IsPolyTime (fun s => encodeNat (a s + b s)) := by
@@ -948,7 +935,7 @@ private theorem polyMul {a b : Bits → ℕ}
   simpa only [Computability.decode_encodeNat] using polyEncodeMul ha hb
 
 private theorem polyNumber {d : Bits → Bits} (hd : IsPolyTime d) :
-    IsPolyTime (fun s => encodeNat (d s).length) := hd.comp polyNumeral
+    IsPolyTime (fun s => encodeNat (d s).length) := hd.comp polyLength
 
 private theorem polyEmitConst (w : Bits) {fuel : Bits → Bits} (hf : IsPolyTime fuel) :
     IsPolyTime (fun x => (List.replicate (fuel x).length w).flatten) := by

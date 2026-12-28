@@ -21,6 +21,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Tabulate
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Data.List.Infix
 
@@ -113,11 +114,6 @@ private theorem ticks_length {s : Bits} {l : List A} (h : bitDecode s = some l) 
   rw [ticks, blocks_decode_sound hb, marks_frames, List.flatten_replicate_singleton,
     List.length_replicate, length_eq_of_mapM_eq_some bitDecode hl]
 
--- Tabulation uses a unary counter; frameAt needs its binary encoding.
-private theorem ptCounter : IsPolyTime (fun s : Bits => encodeNat s.length) := by
-  convert polyFramedLength.comp polyFirstFrame using 2 with s
-  simpa [Function.comp_def] using (firstFrame_delimit (encodeNat s.length) []).symm
-
 private theorem ptConcat {n : Bits → Bits} (hn : IsPolyTime n) {f : Bits → ℕ → Bits}
     (hf : IsPolyTime fun s => f (afterFrame s) (firstFrame s).length) :
     IsPolyTime fun s => (List.range (n s).length).flatMap (f s) := by
@@ -140,8 +136,9 @@ private instance readableList [Readable A] : Readable (List A) where
   reader := by
     let item (s : Bits) (i : ℕ) := readCode A (frameAt (encodeNat i) s)
     refine ⟨fun s => (List.range (ticks s).length).map (item s), polyDecode ?_, ?_⟩
+    -- Tabulation uses a unary counter; frameAt needs its binary encoding.
     · have h := ptConcat ptTicks (f := fun s i => delimit (bitEncode (item s i)))
-        (((polyFrameAt (polyFirstFrame.comp ptCounter) polyAfterFrame).comp
+        (((polyFrameAt (polyFirstFrame.comp polyLength) polyAfterFrame).comp
           (ptRead A)).comp polyEncode |>.comp polyDelimit)
       simpa only [bitEncode_eq_flatMap, List.flatMap_map] using h
     · intro s l hl
@@ -254,7 +251,7 @@ private theorem same {f g : A → B} (hf : IsPolyTime f) (hg : IsPolyTime g) :
   · intro h; rw [h]
 
 private theorem size {l : A → List B} (hl : IsPolyTime l) : IsPolyTime fun a => (l a).length := by
-  apply polyEncoded (((((ptRead A).comp hl).comp polyEncode).comp ptTicks).comp ptCounter)
+  apply polyEncoded (((((ptRead A).comp hl).comp polyEncode).comp ptTicks).comp polyLength)
   intro a
   simp only [Function.comp_apply, read_encode, ticks_length (bitDecode_bitEncode (l a)),
     BinaryNatEncoding.bitEncode_nat]
@@ -298,7 +295,7 @@ private theorem concat [Readable B] {l : A → List B} {f : A × B → List C}
   let xs (s : Bits) := bitEncode (l (readCode A s))
   let item (s : Bits) (i : ℕ) := readCode B (frameAt (encodeNat i) (xs s))
   have hx : IsPolyTime xs := ((ptRead A).comp hl).comp polyEncode
-  have hi := (polyFrameAt (polyFirstFrame.comp ptCounter) (polyAfterFrame.comp hx)).comp (ptRead B)
+  have hi := (polyFrameAt (polyFirstFrame.comp polyLength) (polyAfterFrame.comp hx)).comp (ptRead B)
   apply polyEncoded (ptConcat (hx.comp ptTicks)
     (f := fun s i => bitEncode (f (readCode A s, item s i)))
     (((ptRawPair (polyAfterFrame.comp (ptRead A)) hi).comp hf).comp polyEncode))
