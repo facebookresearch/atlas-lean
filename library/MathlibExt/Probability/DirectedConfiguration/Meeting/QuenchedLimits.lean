@@ -8,19 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.DirectedConfiguration.Scale
-public import MathlibExt.Probability.DirectedConfiguration.Dynamics
-public import MathlibExt.Probability.DirectedConfiguration.Limits
+public import MathlibExt.Probability.DirectedConfiguration.Meeting.CoalescingWalks
+import MathlibExt.Probability.DirectedConfiguration.Meeting.RandomMatching
 
 /-!
 # Quenched meeting, coalescence and consensus times on the directed configuration model
 
 Source: L. Avena, F. Capannoli, R. S. Hazra and M. Quattropani, *Meeting, coalescence and
 consensus time on random directed graphs*, Annals of Applied Probability 34 (2024), 4940–4997,
-doi:10.1214/24-AAP2087; arXiv:2308.01832v2, Theorem 3.1 and Corollary 3.2.
-The consensus cutoff follows (2.16)–(2.17) of Theorem 2.2: the smallest included level is
-`K + 1`, and the exponential at level one is never used.
+doi:10.1214/24-AAP2087; arXiv:2308.01832v2, Theorem 3.1 and Corollary 3.2 (not read; unverified).
+The consensus cutoff follows (2.16)–(2.17) of Theorem 2.2 (not read; unverified): the smallest
+included level is `K + 1`, and the exponential at level one is never used.
 -/
 
 @[expose] public section
@@ -38,7 +37,7 @@ over `k ≥ 2`. For i.i.d. Bernoulli bits of fixed bias `0 < u < 1`, the consens
 the sum over `k > K`, where the initial-run cutoff `K` is independent of those times.
 In each case the Wasserstein-1 distance tends to zero in probability over matchings, as does
 the deviation of the scaled conditional mean meeting time from one. No limit of `ϑₙ` is assumed. -/
-public theorem_wanted meeting_coalescence_consensus (d : (k : ℕ) → Degrees (k + 1))
+theorem meeting_coalescence_consensus (d : (k : ℕ) → Degrees (k + 1))
     (hdeg : ∃ C : ℕ, 2 ≤ C ∧ ∀ k x,
       2 ≤ (d k).outDeg x ∧ (d k).outDeg x ≤ C ∧ (d k).inDeg x ≤ C) :
     let a (k : ℕ) : Set.Ioi (0 : ℝ) := ⟨(d k).timeScale, (d k).timeScale_pos (by
@@ -51,6 +50,9 @@ public theorem_wanted meeting_coalescence_consensus (d : (k : ℕ) → Degrees (
     QuenchedLimit d (fun k w => (d k).CoalescenceLaw w (a k)) coalescenceLimit ∧
     ∀ u : Set.Ioo (0 : ℝ) 1,
       QuenchedLimit d (fun k w => (d k).ConsensusLaw w ⟨u.1, u.2.1.le, u.2.2.le⟩ (a k))
-        (consensusLimit u)
+        (consensusLimit u) := by
+  obtain ⟨T, ε, M, m₀, M₀, h⟩ := exists_isMeanField d hdeg
+  intro a
+  exact IsMeanField.quenchedLimits a h
 
 end DirectedConfiguration
