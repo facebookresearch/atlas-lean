@@ -1402,13 +1402,6 @@ private lemma zetaEStar_cons_eq_zetaRS (e : ℕ) (t : List ℕ) :
 
 /-! ## Step 5d: rotation bookkeeping and `B` finiteness -/
 
-private lemma rot_len (l : ℕ) (k : Fin l → ℕ) (j : Fin l) :
-    ((List.ofFn k).rotate j.val).length = l := by
-  rw [List.length_rotate, List.length_ofFn]
-
-private lemma rot_sum (l : ℕ) (k : Fin l → ℕ) (j : Fin l) :
-    ((List.ofFn k).rotate j.val).sum = (List.ofFn k).sum :=
-  (List.rotate_perm _ _).sum_eq
 
 /-- `B` is finite on every rotation when some entry exceeds 1. -/
 private lemma cycB_ne_top (e : List ℕ) (hpos : ∀ x ∈ e, 1 ≤ x)
