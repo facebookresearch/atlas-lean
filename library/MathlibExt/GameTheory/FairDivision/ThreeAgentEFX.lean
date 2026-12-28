@@ -222,18 +222,6 @@ private theorem isPartitionOf_tri {A B C S : Finset γ} (hAB : Disjoint A B) (hA
     · rintro ((h | h) | h)
       exacts [⟨0, h⟩, ⟨1, h⟩, ⟨2, h⟩]
 
--- The first of three bundles is EFX-feasible if the others, without any one of their goods, are
--- worth at most as much.
-private theorem feasible_tri_zero {u : γ → ℝ} {A B C : Finset γ}
-    (hB : ∀ h ∈ B, (B.erase h).sum u ≤ A.sum u)
-    (hC : ∀ h ∈ C, (C.erase h).sum u ≤ A.sum u) :
-    Feasible u (tri A B C) 0 := by
-  intro l hl g hg
-  fin_cases l
-  · exact absurd rfl hl
-  · exact hB g hg
-  · exact hC g hg
-
 -- The same for the second of three bundles.
 private theorem feasible_tri_one {u : γ → ℝ} {A B C : Finset γ}
     (hA : ∀ h ∈ A, (A.erase h).sum u ≤ B.sum u)
