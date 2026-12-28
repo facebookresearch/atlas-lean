@@ -5,8 +5,12 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-import Mathlib.Analysis.InnerProductSpace.Basic
+
+module
+
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Positivity
@@ -20,7 +24,7 @@ trigonometric expression, with angle twice the arctangent of the step parameter
 times the norm of the direction. The proof also covers a zero direction.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace NormedSpace
 
