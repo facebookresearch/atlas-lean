@@ -3,7 +3,10 @@
 Metric temporal logic, nested metric temporal logic, metric interval temporal logic and its fragments, deterministic channel machines, and undecidability results for bounded variability, NMTL satisfiability and finite-word reactive synthesis.
 
 - [Metric temporal logic](metric-temporal-logic.md)
-- [Bounded variability of MTL over dense time for a given bound is undecidable](bounded-variability-of-mtl-over-dense-time-is.md)
+- [Satisfiability of MTL over dense time is Σ¹₁-hard](satisfiability-of-mtl-over-dense-time-is-analytically-hard.md)
+- [MTL formulas whose models all have large or unbounded variability](mtl-formulas-forcing-large-variability.md)
+- [Deciding bounded variability of MTL over dense time is Π¹₁-hard](bounded-variability-of-mtl-over-dense-time-is-analytically-hard.md)
+- [Deciding bounded variability of MTL over discrete time](bounded-variability-of-mtl-over-discrete-time.md)
 - [Nested metric temporal logic](nested-metric-temporal-logic.md)
 - [Satisfiability of future NMTL over finite timed words is undecidable](satisfiability-of-future-nmtl-over-finite-timed.md)
 - [Deterministic channel machines](deterministic-channel-machines.md)
