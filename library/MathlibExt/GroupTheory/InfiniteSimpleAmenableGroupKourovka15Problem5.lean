@@ -6,25 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Infinite finitely generated simple amenable groups (Kourovka Notebook Problem 15.5)
-
-Kourovka Notebook, Archive of Solved Problems, Problem 15.5 (P. de la Harpe; well-known problem):
-does there exist an infinite finitely generated group which is simple and amenable?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import MathlibExt.GroupTheory.AmenableGroup
+import MathlibExt.GroupTheory.JuschenkoMonod.Amenability
+import MathlibExt.GroupTheory.JuschenkoMonod.FiniteGeneration
+import MathlibExt.GroupTheory.JuschenkoMonod.TowerSimplicity
 
 @[expose] public section
 
 namespace MathlibExt.GroupTheory.InfiniteSimpleAmenableGroupKourovka15Problem5Wanted
 
-/-!
+/-! # An infinite finitely generated simple amenable group
+
+The witness is the alternating group of the two-sided Thue–Morse shift. Amenability is
+proved by lifting finite Følner sets from an action on finite subsets of the integers.
+
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.5 (P. de la
 Harpe). UnsolvedMath record UM-00701093 (`KOU-15.5`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
@@ -52,6 +51,10 @@ examples of finitely generated simple groups that are amenable and infinite); Ko
 Problem 15.5 (answer: Yes, it does; another example in V. Nekrashevych, Ann. of Math. 187 (2018),
 667-719), https://arxiv.org/abs/1204.2132.
 -/
-public theorem_wanted infiniteFGSimpleAmenableGroup_holds : infiniteFGSimpleAmenableGroup
+public theorem infiniteFGSimpleAmenableGroup_holds : infiniteFGSimpleAmenableGroup :=
+  ⟨JuschenkoMonod.ThueMorseAlternatingGroup, inferInstance,
+    JuschenkoMonod.thueMorseAlternatingGroup_infinite, JuschenkoMonod.thueMorseAlternatingGroup_fg,
+    JuschenkoMonod.thueMorseAlternatingGroup_simple,
+    JuschenkoMonod.thueMorseAlternatingGroup_amenable⟩
 
 end MathlibExt.GroupTheory.InfiniteSimpleAmenableGroupKourovka15Problem5Wanted

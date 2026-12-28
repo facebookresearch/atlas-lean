@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Algebra.Order.BigOperators.ProdSubProdLeSum
 public import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.APShape
 public import MathlibExt.GameTheory.MechanismDesign.ShiftStep
 public import MathlibExt.GameTheory.MechanismDesign.ShiftVirtualObjective
@@ -50,12 +51,19 @@ noncomputable def virtualObjective {n : ℕ} (r₀ : ℝ) (r : Fin n → ℝ →
 and continuous on `[0, 1]`, `r 0 ≥ 0`, `a ∈ (0, 1)`, `r` is nondecreasing on `[0, a]`, and `r q
 = r a * (1 - q) / (1 - a)` for every `q ∈ [a, 1]`. -/
 structure Lemma2Shape (r : ℝ → ℝ) (a : ℝ) : Prop where
+  /-- The revenue curve is concave on `[0, 1]`. -/
   concave : ConcaveOn ℝ (Icc 0 1) r
+  /-- The revenue curve is continuous on `[0, 1]`. -/
   cont : ContinuousOn r (Icc 0 1)
+  /-- Revenue at quantile zero is nonnegative. -/
   zero_nonneg : 0 ≤ r 0
+  /-- The monopoly quantile is positive. -/
   pos : 0 < a
+  /-- The monopoly quantile is strictly less than one. -/
   lt_one : a < 1
+  /-- Revenue is nondecreasing from quantile zero to the monopoly quantile. -/
   mono : MonotoneOn r (Icc 0 a)
+  /-- From quantile `a` to one, the curve follows the line from `(a, r a)` to `(1, 0)`. -/
   lin : ∀ q ∈ Icc a 1, r q = r a * (1 - q) / (1 - a)
 
 /-- For any curve `r` and real `x`, `vTail r x ∈ [0, 1]`. -/
@@ -149,29 +157,10 @@ end Lemma2Shape
 /-- For `x, y : Fin n → ℝ` with `0 ≤ y i ≤ x i ≤ 1` for all `i`, `∏ i, x i - ∏ i, y i ≤ ∑ i, (x
 i - y i)`. -/
 theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀ i, 0 ≤ y i) →
-    (∀ i, y i ≤ x i) → (∀ i, x i ≤ 1) → ∏ i, x i - ∏ i, y i ≤ ∑ i, (x i - y i)
-  | 0, _, _, _, _, _ => by simp
-  | n + 1, x, y, hy, hyx, hx1 => by
-    rw [Fin.prod_univ_succ, Fin.prod_univ_succ, Fin.sum_univ_succ]
-    have ih := prod_sub_prod_le_sum (fun i => x i.succ) (fun i => y i.succ) (fun i => hy _)
-      (fun i => hyx _) (fun i => hx1 _)
-    have hX : ∏ i : Fin n, x i.succ ≤ 1 :=
-      Finset.prod_le_one₀ (fun i _ => (hy _).trans (hyx _)) (fun i _ => hx1 _)
-    have hY : 0 ≤ ∏ i : Fin n, y i.succ := Finset.prod_nonneg fun i _ => hy _
-    have h0 := hy 0
-    have h01 := hyx 0
-    have hx0 := hx1 0
-    have hS : 0 ≤ ∑ i : Fin n, (x i.succ - y i.succ) :=
-      Finset.sum_nonneg fun i _ => sub_nonneg.mpr (hyx _)
-    have e : x 0 * ∏ i : Fin n, x i.succ - y 0 * ∏ i : Fin n, y i.succ =
-        (x 0 - y 0) * ∏ i : Fin n, x i.succ +
-          y 0 * (∏ i : Fin n, x i.succ - ∏ i : Fin n, y i.succ) := by
-      ring
-    have h1 := mul_le_mul_of_nonneg_left hX (sub_nonneg.mpr h01)
-    have h2 := mul_le_mul_of_nonneg_left ih h0
-    have h3 : y 0 * ∑ i : Fin n, (x i.succ - y i.succ) ≤ ∑ i : Fin n, (x i.succ - y i.succ) := by
-      nlinarith
-    linarith
+    (∀ i, y i ≤ x i) → (∀ i, x i ≤ 1) → ∏ i, x i - ∏ i, y i ≤ ∑ i, (x i - y i) := by
+  intro n x y hy hyx hx1
+  exact Finset.prod_sub_prod_le_sum Finset.univ x y (fun i _ => hy i) (fun i _ => hyx i)
+    (fun i _ => hx1 i)
 
 /-- For measurable `[0, 1]`-valued functions `G i : ℝ → ℝ` integrable on `(0, ∞)`, `x ↦ 1 - ∏ i,
 (1 - G i x)` is integrable on `(0, ∞)`. -/
@@ -256,10 +245,10 @@ theorem lemma8_chain (hshape : ∀ i, Lemma2Shape (r i) (a i)) (hv : ∀ i, a i 
         Fin (n + 1) → Measure ℝ) p ≤
       apRevenueAt (Fin.cons (equalRevenueLaw r₀) fun i => valueLaw (r i) :
         Fin (n + 1) → Measure ℝ) p := by
-  have : IsProbabilityMeasure (equalRevenueLaw r₀) := isProbabilityMeasure_cons (b := r₀) r 0
-  have : IsProbabilityMeasure (equalRevenueLaw 1) := isProbabilityMeasure_cons (b := 1) r 0
-  have := isProbabilityMeasure_cons (b := r₀) r
-  have := isProbabilityMeasure_cons (b := 1) fun i => shift (r i) (a i) (z i)
+  have hLawR₀ : IsProbabilityMeasure (equalRevenueLaw r₀) := isProbabilityMeasure_cons (b := r₀) r 0
+  have hProbOne : IsProbabilityMeasure (equalRevenueLaw 1) := isProbabilityMeasure_cons (b := 1) r 0
+  have hOrigLaws := isProbabilityMeasure_cons (b := r₀) r
+  have hShiftLaws := isProbabilityMeasure_cons (b := 1) fun i => shift (r i) (a i) (z i)
   rw [apRevenueAt_eq_integral, apRevenueAt_eq_integral]
   exact SingleItemPricing.integral_anonymousReceipt_shift_le (equalRevenueLaw r₀)
     (equalRevenueLaw 1) (fun i => (hshape i).concave) (fun i => (hshape i).cont)
@@ -283,8 +272,8 @@ theorem lemma8_feasible_above (hshape : ∀ i, Lemma2Shape (r i) (a i)) (hz0 : �
     {p : ℝ} (hp : θ < p) (hp0 : 0 < p) :
     apRevenueAt (Fin.cons (equalRevenueLaw 1) fun i => valueLaw (shift (r i) (a i) (z i)) :
         Fin (n + 1) → Measure ℝ) p ≤ 1 := by
-  have : IsProbabilityMeasure (equalRevenueLaw 1) := isProbabilityMeasure_cons (b := 1) r 0
-  have := isProbabilityMeasure_cons (b := 1) fun i => shift (r i) (a i) (z i)
+  have hProbOne : IsProbabilityMeasure (equalRevenueLaw 1) := isProbabilityMeasure_cons (b := 1) r 0
+  have hShiftLaws := isProbabilityMeasure_cons (b := 1) fun i => shift (r i) (a i) (z i)
   have h := SingleItemPricing.integral_anonymousReceipt_cons_eq_of_le_mul (equalRevenueLaw 1)
     (s := fun i => shift (r i) (a i) (z i))
     (fun i => concaveOn_shift (hshape i).concave (hshape i).lt_one (hz0 i) (hza i)
