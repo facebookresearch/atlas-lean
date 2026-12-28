@@ -13,16 +13,15 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Partition
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.SerialBatchingWeightedLateJobsHardness
 import CSLibExt.Computability.Complexity.Basic
-import CSLibExt.Computability.Complexity.CookLevin.InitFamily
 import CSLibExt.Computability.Complexity.Karp.FlowShop.Hardness
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
 import CSLibExt.Computability.Complexity.Karp.ThreeSatEmit
 import CSLibExt.Computability.Complexity.PairEncodingConverter
+import CSLibExt.Computability.Complexity.PolyTime.Combinators
+import CSLibExt.Computability.Complexity.PolyTime.Fold
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import MathlibExt.Computability.TuringMachine.Composition
 
@@ -261,21 +260,12 @@ end Correctness
 
 section Writing
 
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.StreamScan
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.DenseSAT.Converter (bitEncode_eq_flatMap)
+open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open Cslib.Complexity.Karp (encodeSS)
 open Cslib.Complexity.Karp.Emit3 (encodeNat_bit1)
 
--- The input `z` is the SUBSET SUM encoding: a frame holding `b`, then one frame per item.
--- One frame `g z p` per item frame `p` of `z`, by index.
-private def perItem (g : List Bool → List Bool → List Bool) (z : List Bool) : List Bool :=
-  (List.range (afterFrame z).length).flatMap fun i =>
-    if frameLt (encodeNat i) (afterFrame z) then
-      delimit (g z (frameAt (encodeNat i) (afterFrame z))) else []
-
--- The job `(2 * x, 2 * x)` of an item `x`, and the due date `2 * b + 1`.
 -- The job `(x, 0)` of an item `x`, its release date `0`, the separator job `(1, b)`, and the
 -- deadline `2 * b + 1`.
 private def jobBits (_ p : List Bool) : List Bool := delimit p ++ delimit []
@@ -291,74 +281,22 @@ private def writer (z : List Bool) : List Bool :=
   delimit (delimit (encodeNat 2) ++ (delimit (sepBits z ++ perItem jobBits z) ++ dueBits z)) ++
     (delimit (firstFrame z) ++ perItem relBits z)
 
-private theorem perItem_spec (g : List Bool → List Bool → List Bool) (xs : List ℕ) (b : ℕ) :
-    perItem g (encodeSS xs b) =
-      xs.flatMap fun x => delimit (g (encodeSS xs b) (encodeNat x)) := by
-  have hitems : afterFrame (encodeSS xs b) = ((xs.map encodeNat).map delimit).flatten := by
-    simp [encodeSS, List.flatMap, Function.comp_def]
-  have hblocks : undelimitBlocks (afterFrame (encodeSS xs b)) = some (xs.map encodeNat) := by
-    rw [hitems, undelimitBlocks_flatten_delimit]
-  have hn : xs.length ≤ (afterFrame (encodeSS xs b)).length := by
-    rw [show afterFrame (encodeSS xs b) = xs.flatMap (fun a => delimit (encodeNat a)) by
-      simp [encodeSS]]
-    exact Cslib.Complexity.Karp.SSVerify.length_le_flatMap xs
-  unfold perItem
-  obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le hn
-  rw [hr, List.range_add, List.flatMap_append]
-  have htail : ((List.range r).map (xs.length + ·)).flatMap (fun i =>
-      if frameLt (encodeNat i) (afterFrame (encodeSS xs b)) then
-        delimit (g (encodeSS xs b) (frameAt (encodeNat i) (afterFrame (encodeSS xs b))))
-      else []) = [] := by
-    rw [List.flatMap_eq_nil_iff]
-    intro i hi
-    obtain ⟨j, -, rfl⟩ := List.mem_map.mp hi
-    simp [frameLt, hblocks, Computability.decode_encodeNat]
-  rw [htail, List.append_nil]
-  have hhead := Cslib.Complexity.CookLevin.InitFamily.map_range_getD xs
-    (fun x => delimit (g (encodeSS xs b) (encodeNat x)))
-  rw [show xs.flatMap (fun x => delimit (g (encodeSS xs b) (encodeNat x))) =
-    (xs.map fun x => delimit (g (encodeSS xs b) (encodeNat x))).flatten from rfl, ← hhead]
-  refine congrArg List.flatten (List.map_congr_left ?_)
-  intro i hi
-  have hi' : i < xs.length := List.mem_range.mp hi
-  simp [frameLt, frameAt, hblocks, Computability.decode_encodeNat, hi']
-
 private theorem writer_spec (xs : List ℕ) (b : ℕ) :
     writer (encodeSS xs b) = bitEncode (inst b xs) := by
   have hb : firstFrame (encodeSS xs b) = encodeNat b := by simp [encodeSS]
-  have hjobs : perItem jobBits (encodeSS xs b) = bitEncode (xs.map fun x => [x, 0]) := by
-    rw [perItem_spec, bitEncode_eq_flatMap, List.flatMap_map]
-    rfl
-  have hrels : perItem relBits (encodeSS xs b) = bitEncode (xs.map fun _ => 0) := by
-    rw [perItem_spec, bitEncode_eq_flatMap, List.flatMap_map]
-    rfl
-  have hpair {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α) (c : β) :
-      bitEncode (a, c) = delimit (bitEncode a) ++ bitEncode c := rfl
-  have hcons {α : Type} [BitstringEncoding α] (a : α) (l : List α) :
-      bitEncode (a :: l) = delimit (bitEncode a) ++ bitEncode l :=
-    Cslib.Complexity.DenseSAT.Converter.bitEncode_cons a l
+  have hjobs : perItem jobBits (encodeSS xs b) = bitEncode (xs.map fun x => [x, 0]) :=
+    perItem_spec fun _ => rfl
+  have hrels : perItem relBits (encodeSS xs b) = bitEncode (xs.map fun _ => 0) :=
+    perItem_spec fun _ => rfl
   unfold writer sepBits dueBits
   rw [hjobs, hrels, hb, ← encodeNat_bit1]
-  have hnil : bitEncode ([] : List ℕ) = [] := rfl
-  simp only [inst, hpair, hcons, hnil, List.append_nil, BinaryNatEncoding.bitEncode_nat]
-
-private theorem polyPerItem {g : List Bool → List Bool → List Bool}
-    (hg : ∀ {u v : List Bool → List Bool}, IsPolyTime u → IsPolyTime v →
-      IsPolyTime fun s => g (u s) (v s)) :
-    IsPolyTime (perItem g) := by
-  have hidx : IsPolyTime fun s : List Bool => encodeNat (firstFrame s).length := by
-    simpa using (PolyCount.length polyFirstFrame).binary
-  have hitems := polyAfterFrame.comp polyAfterFrame
-  have hat := polyFrameAt hidx hitems
-  have hlt := polyFrameLt hidx hitems
-  have hbody := polyIte hlt ((hg polyAfterFrame hat).comp polyDelimit) (polyConst [])
-  exact polyFlatMapRange (n := fun z => (afterFrame z).length)
-    (PolyCount.length polyAfterFrame) (by simpa [Function.comp_def] using hbody)
+  simp only [inst, PolyTime.bitEncode_pair, bitEncode_cons, PolyTime.bitEncode_nil, List.append_nil,
+    BinaryNatEncoding.bitEncode_nat]
 
 private theorem polyWriter : IsPolyTime writer := by
   have hjob := polyPerItem (g := jobBits)
-    (fun _ hv => polyAppend (hv.comp polyDelimit) (polyConst (delimit [])))
-  have hrel := polyPerItem (g := relBits) (fun _ _ => polyConst [])
+    (polyAppend (polyAfterFrame.comp polyDelimit) (polyConst (delimit [])))
+  have hrel := polyPerItem (g := relBits) (polyConst [])
   have hsep : IsPolyTime sepBits :=
     (polyAppend (polyConst (delimit (encodeNat 1))) (polyFirstFrame.comp polyDelimit)).comp
       polyDelimit
@@ -368,28 +306,11 @@ private theorem polyWriter : IsPolyTime writer := by
 
 end Writing
 
--- PARTITION reduces to the problem: the PARTITION-to-SUBSET-SUM map doubles every item and
--- takes the total as the target, and the writer builds the scheduling instance from it.
 private theorem partitionDec_polyManyOneRed :
     Cslib.Complexity.PolyManyOneRed partitionDec twoMachineFlowShopReleaseDatesDec := by
-  classical
-  have valid := Cslib.Complexity.PolynomialEncoding.FrameLoop.polyDecodable_list
-    Cslib.Complexity.PolynomialEncoding.FrameLoop.polyDecodable_nat (fun x => x)
-    ⟨Turing.idComputableInPolyTime bitEncode⟩
-  refine ⟨_, Cslib.Complexity.PolynomialEncoding.FrameLoop.polyIte valid
-    (MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyWriter)
-    (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []), fun x => ?_⟩
-  cases h : bitDecode (α := List ℕ) x with
-  | none =>
-    simp only [partitionDec, h, Option.isSome_none, Bool.false_eq_true, ite_false]
-    rfl
-  | some as =>
-    have total : (as.map (· * 2)).sum = 2 * as.sum := by
-      simpa [Nat.mul_comm] using List.sum_map_mul_right as id 2
-    simp only [partitionDec, h, Option.isSome_some, ite_true, Function.comp_apply,
-      reduceToSubsetSum, writer_spec, twoMachineFlowShopReleaseDatesDec, bitDecode_bitEncode]
-    rw [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq, inst_iff total,
-      feasible_iff_doubled_sublist]
+  refine polyManyOneRed_of_writer polyWriter rfl fun xs b hsum => ?_
+  simp only [writer_spec, twoMachineFlowShopReleaseDatesDec, bitDecode_bitEncode,
+    decide_eq_true_eq, inst_iff hsum]
 
 /-- **SAT reduces to TWO-MACHINE FLOW SHOP WITH RELEASE DATES (F2|r_j|C_max).** The reduction is
 polynomial-time and preserves the decision on every bit string.
