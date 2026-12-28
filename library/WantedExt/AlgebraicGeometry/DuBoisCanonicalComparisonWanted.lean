@@ -54,7 +54,7 @@ def_wanted duBoisCanonicalComparison
     (D : CanonicalWeilReference V) (canonicalNormalized : D.divisor = canonicalDivisor KX)
     [((derivedTensor V.X.left).obj (embeddedObject V F e)).IsLeftAdjoint]
     [((derivedTensor V.X.left).obj (derivedUnit V.X.left)).IsLeftAdjoint] :
-    CanonicalComparison V KX M G C F e D canonicalNormalized
+    CanonicalComparison V KX M G C F e D
 
 theorem_wanted duBoisCanonicalIsomorphismCriterion
     {k : Type} [Field k] [CharZero k] [IsAlgClosed k] {n : ℕ}
