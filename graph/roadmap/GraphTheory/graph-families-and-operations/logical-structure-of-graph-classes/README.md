@@ -1,6 +1,7 @@
 # Logical structure of graph classes
 
 - [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
+- [Half-graphs transduce the disjoint unions of cliques](half-graphs-transduce-disjoint-unions-of-cliques.md)
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
 - [Nowhere density, stability and dependence](monotone-nowhere-dense-tameness/README.md)
 - [The Flipper game and monadic stability](flipper-game-stability/README.md)
