@@ -31,6 +31,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementWanted
 public import WantedExt.Complexity.NPComplete.UnitDiskDominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementUnitDiskGraphsDefs
 
 @[expose] public section
 
@@ -73,49 +74,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from
+SAT (`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementUnitDiskGraphsMemNP`, and the definitions
+are in `CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementUnitDiskGraphsDefs`.
 -/
-
-/-- An instance: the disk centers (pairs of rational coordinates), the edge list of the graph,
-and the bound `K`. -/
-abbrev MinimumCutLinearArrangementUnitDiskGraphsInstance :=
-  List (RatCode × RatCode) × List (ℕ × ℕ) × ℕ
-
-/-- The MINIMUM CUT LINEAR ARRANGEMENT instance `(|P|, E, K)` of the graph. -/
-def toMinimumCutLinearArrangement (i : MinimumCutLinearArrangementUnitDiskGraphsInstance) :
-    MinimumCutLinearArrangementInstance :=
-  (i.1.length, i.2.1, i.2.2)
-
-/-- Well-formedness of an instance: positive denominators; distinct centers; a well-formed
-MINIMUM CUT LINEAR ARRANGEMENT instance on the vertices `0, ..., |P| - 1`; and the edge list is
-the unit disk graph of the centers. -/
-def WellFormed (i : MinimumCutLinearArrangementUnitDiskGraphsInstance) : Prop :=
-  (∀ p ∈ i.1, 0 < p.1.2 ∧ 0 < p.2.2) ∧ (i.1.map fun p => (p.1.val, p.2.val)).Nodup ∧
-    MinimumCutLinearArrangement.WellFormed (toMinimumCutLinearArrangement i) ∧
-    Cslib.Complexity.Karp.edgeGraph i.1.length i.2.1 = unitDiskGraph i.1
-
-/-- The MINIMUM CUT LINEAR ARRANGEMENT question on `(|P|, E, K)` for the supplied edge list
-`E`, which counts its entries; for a well-formed instance, `E` is the simple edge list of the unit
-disk graph and this says its cutwidth is at most `K`. -/
-def MinimumCutLinearArrangementUnitDiskGraphsFeasible
-    (i : MinimumCutLinearArrangementUnitDiskGraphsInstance) : Prop :=
-  MinimumCutLinearArrangementFeasible (toMinimumCutLinearArrangement i)
-
-open Classical in
-/-- MINIMUM CUT LINEAR ARRANGEMENT on unit disk graphs as a decision problem over bitstrings. -/
-noncomputable def minimumCutLinearArrangementUnitDiskGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumCutLinearArrangementUnitDiskGraphsInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumCutLinearArrangementUnitDiskGraphsFeasible i)
-  | none => false
-
-/-- **MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) on unit disk graphs belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted minimumCutLinearArrangementUnitDiskGraphs_mem_NP :
-    minimumCutLinearArrangementUnitDiskGraphsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) on unit disk graphs.** The
 reduction is polynomial-time and preserves the decision on every bit string.
