@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.EarthScience.HerglotzWiechert
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -21,6 +22,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Def
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Seismic and electromagnetic inverse theory
@@ -200,24 +202,37 @@ private def tradeoffCoeffs {N : ℕ} (S E : Matrix (Fin N) (Fin N) ℝ) (u : Fin
   let y := Matrix.mulVec (tradeoffMatrix S E w θ)⁻¹ u
   fun i => y i / ∑ j, u j * y j
 
+open scoped ProbabilityTheory in
 /-- **Backus–Gilbert linear inverse theory.**
-For linearly independent kernels $G_1, \dots, G_N \in L^2(a, b)$ (nonsingular
-Gram matrix $\Gamma$) and error covariance $E \succ 0$:
-1. the minimum-norm fitting model is $m_0 = \sum_j \alpha_j G_j$ with
-   $\Gamma \alpha = d$; the annihilator of the kernels contains $n$ independent
-   functions for every $n$; $\int f m$ is constant on fitting models iff
-   $f \in \operatorname{span}\{G_i\}$ almost everywhere;
-2. for $r_0 \in [a,b]$ and $u = (\int_a^b G_i)_i \ne 0$: for $u^\top c = 1$ the
-   kernel $A = \sum_i c_i G_i$ is unimodular with spread
-   $12 \int (r - r_0)^2 A^2 = c^\top S c$, $S \succ 0$, and a boxcar of height $1/L$ and width $L$
-   centered at $r_0$ inside $[a,b]$ has spread $L$;
-3. for the same $r_0$ and $u$, $w > 0$ and $\theta \in [0, \pi/2]$, with
-   $Q_\theta = \cos\theta \, S + w \sin\theta \, E$ and
-   $c(\theta) = Q_\theta^{-1} u/(u^\top Q_\theta^{-1} u)$:
-   $Q_\theta \succ 0$ and $c(\theta)$ is the unique minimizer of $c^\top Q_\theta c$
-   on $u^\top c = 1$ with minimum $1/(u^\top Q_\theta^{-1} u)$; spread is
-   nondecreasing and variance nonincreasing in $\theta$; the curve is the whole
-   Pareto frontier and the region above it is convex.
+Let $a < b$ be real and $N$ a natural number. Let $G_1, \dots, G_N$ be linearly independent
+in real $L^2(a,b)$ and $E$ a real symmetric positive definite matrix of size $N$. Write
+$\langle f,g\rangle = \int_a^b f g\,dr$ and identify functions equal almost everywhere.
+For $N=0$ only item 1 applies, since the vector $u$ of item 2 is then zero.
+
+1. The Gram matrix $\Gamma_{ij} = \langle G_i,G_j\rangle$ is nonsingular. For each
+   $d \in \mathbb R^N$, the models satisfying $\langle G_i,m\rangle=d_i$ are exactly
+   $m_0 + \{G_i\}^\perp$, where $m_0 = \sum_j \alpha_j G_j$ and $\Gamma\alpha=d$.
+   Only $m_0$ has minimum norm. The orthogonal complement contains $n$ independent
+   functions for every $n$. For $f\in L^2(a,b)$, $\langle f,m\rangle$ is constant on
+   this set of fitting models iff $f \in \operatorname{span}\{G_i\}$.
+2. Fix $r_0 \in [a,b]$ and suppose $u = (\int_a^b G_i\,dr)_i \ne 0$. The matrix
+   $S_{ij} = 12\int_a^b (r-r_0)^2 G_i G_j\,dr$ is positive definite. For $u^\top c = 1$,
+   $A = \sum_i c_i G_i$ integrates to one and has spread
+   $s(c) = 12\int_a^b (r-r_0)^2 A^2\,dr = c^\top S c$. For any model $m\in L^2(a,b)$
+   and square-integrable errors $e_i$ on a common probability space with zero means
+   and covariance matrix $E$, put $d_i = \langle G_i,m\rangle + e_i$. The estimate
+   $\sum_i c_i d_i$ equals $\langle A,m\rangle + \sum_i c_i e_i$ and has variance
+   $\sigma^2(c) = c^\top E c$. A boxcar of width $L>0$ and height $1/L$ centered at
+   $r_0$ inside $[a,b]$ has spread $L$.
+3. For the same $r_0$ and $u$, take $w > 0$ and $0 \le \theta \le \pi/2$. Then
+   $Q_\theta = \cos\theta \, S + w \sin\theta \, E$ is positive definite and
+   $c(\theta) = Q_\theta^{-1}u/(u^\top Q_\theta^{-1}u)$ uniquely minimizes
+   $c^\top Q_\theta c$ on $u^\top c = 1$, with minimum $1/(u^\top Q_\theta^{-1}u)$.
+   Spread is nondecreasing and variance nonincreasing in $\theta$. The resulting pairs
+   are exactly the coordinatewise minimal attainable pairs: neither coordinate can be
+   improved without worsening the other. Each attainable pair lies weakly above and
+   to the right of a point on the curve. Variance on the curve is a convex function
+   of spread, and the upward closure of the attainable set is convex.
 
 Sources:
 - G. Backus and F. Gilbert, The resolving power of gross Earth data, *Geophysical Journal of the
@@ -236,55 +251,64 @@ Sources:
 public theorem_wanted backus_gilbert_linear_inverse_theory
     {N : ℕ} (a b : ℝ) (hab : a < b) (G : Fin N → ℝ → ℝ)
     (hG : ∀ i, IsL2On a b (G i))
-    (hΓ : (Matrix.of fun i j => l2inner a b (G i) (G j)).det ≠ 0)
+    (hIndep : ∀ c : Fin N → ℝ,
+      (fun r => ∑ i, c i * G i r) =ᵐ[volume.restrict (Ioc a b)] 0 → c = 0)
     (E : Matrix (Fin N) (Fin N) ℝ) (hE : E.PosDef) :
     let Γ : Matrix (Fin N) (Fin N) ℝ := Matrix.of fun i j => l2inner a b (G i) (G j)
+    Γ.det ≠ 0 ∧
     (∀ d : Fin N → ℝ,
-      let m₀ : ℝ → ℝ := fun r => ∑ j, Matrix.mulVec Γ⁻¹ d j * G j r
-      (∀ i, l2inner a b (G i) m₀ = d i) ∧
-      ∀ m, IsL2On a b m → (∀ i, l2inner a b (G i) m = d i) →
-        l2inner a b m₀ m₀ ≤ l2inner a b m m ∧
+      let α := Matrix.mulVec Γ⁻¹ d
+      let m₀ : ℝ → ℝ := fun r => ∑ j, α j * G j r
+      let fits := fun m => IsL2On a b m ∧ ∀ i, l2inner a b (G i) m = d i
+      Matrix.mulVec Γ α = d ∧ fits m₀ ∧
+      (∀ m, fits m ↔ IsL2On a b (m - m₀) ∧ ∀ i, l2inner a b (G i) (m - m₀) = 0) ∧
+      (∀ m, fits m → l2inner a b m₀ m₀ ≤ l2inner a b m m ∧
         (l2inner a b m m = l2inner a b m₀ m₀ → m =ᵐ[volume.restrict (Ioc a b)] m₀)) ∧
+      ∀ f, IsL2On a b f →
+        ((∀ m m', fits m → fits m' → l2inner a b f m = l2inner a b f m') ↔
+          ∃ c : Fin N → ℝ, f =ᵐ[volume.restrict (Ioc a b)] fun r => ∑ i, c i * G i r)) ∧
     (∀ n : ℕ, ∃ h : Fin n → ℝ → ℝ, (∀ k, IsL2On a b (h k)) ∧
       (∀ k i, l2inner a b (G i) (h k) = 0) ∧
       (Matrix.of fun k l => l2inner a b (h k) (h l)).det ≠ 0) ∧
-    (∀ f, IsL2On a b f →
-      ((∀ m m', IsL2On a b m → IsL2On a b m' →
-          (∀ i, l2inner a b (G i) m = l2inner a b (G i) m') →
-          l2inner a b f m = l2inner a b f m') ↔
-        ∃ c : Fin N → ℝ, f =ᵐ[volume.restrict (Ioc a b)] fun r => ∑ i, c i * G i r)) ∧
     (∀ r₀ ∈ Icc a b,
       let u : Fin N → ℝ := fun i => ∫ r in a..b, G i r
       let S := spreadMatrix a b r₀ G
       u ≠ 0 →
       S.PosDef ∧
       (∀ c : Fin N → ℝ, ∑ i, u i * c i = 1 →
-        (∫ r in a..b, ∑ i, c i * G i r) = 1 ∧
-        12 * (∫ r in a..b, (r - r₀) ^ 2 * (∑ i, c i * G i r) ^ 2) = quadForm S c) ∧
+        let A : ℝ → ℝ := fun r => ∑ i, c i * G i r
+        (∫ r in a..b, A r) = 1 ∧
+        12 * (∫ r in a..b, (r - r₀) ^ 2 * A r ^ 2) = quadForm S c ∧
+        ∀ m, IsL2On a b m →
+          ∀ {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω) [hμ : IsProbabilityMeasure μ]
+            (e : Fin N → Ω → ℝ),
+            (∀ i, MemLp (e i) 2 μ ∧ (∫ ω, e i ω ∂μ) = 0) →
+            (∀ i j, cov[e i, e j; μ] = E i j) →
+            let d := fun i ω => l2inner a b (G i) m + e i ω
+            let estimate := fun ω => ∑ i, c i * d i ω
+            (∀ ω, estimate ω = l2inner a b A m + ∑ i, c i * e i ω) ∧
+            Var[estimate; μ] = quadForm E c) ∧
       (∀ L : ℝ, 0 < L → a ≤ r₀ - L / 2 → r₀ + L / 2 ≤ b →
         12 * (∫ r in a..b, (r - r₀) ^ 2 *
           (if r ∈ Icc (r₀ - L / 2) (r₀ + L / 2) then 1 / L else 0) ^ 2) = L) ∧
       ∀ w : ℝ, 0 < w →
-        (∀ θ ∈ Icc 0 (Real.pi / 2),
-          (tradeoffMatrix S E w θ).PosDef ∧
-          ∑ i, u i * tradeoffCoeffs S E u w θ i = 1 ∧
-          quadForm (tradeoffMatrix S E w θ) (tradeoffCoeffs S E u w θ) =
-            1 / ∑ j, u j * Matrix.mulVec (tradeoffMatrix S E w θ)⁻¹ u j ∧
-          ∀ c : Fin N → ℝ, ∑ i, u i * c i = 1 → c ≠ tradeoffCoeffs S E u w θ →
-            quadForm (tradeoffMatrix S E w θ) (tradeoffCoeffs S E u w θ) <
-              quadForm (tradeoffMatrix S E w θ) c) ∧
-        MonotoneOn (fun θ => quadForm S (tradeoffCoeffs S E u w θ))
-          (Icc 0 (Real.pi / 2)) ∧
-        AntitoneOn (fun θ => quadForm E (tradeoffCoeffs S E u w θ))
-          (Icc 0 (Real.pi / 2)) ∧
-        (∀ c : Fin N → ℝ, ∑ i, u i * c i = 1 → ∃ θ ∈ Icc 0 (Real.pi / 2),
-          quadForm S (tradeoffCoeffs S E u w θ) ≤ quadForm S c ∧
-          quadForm E (tradeoffCoeffs S E u w θ) ≤ quadForm E c) ∧
-        (∀ θ ∈ Icc 0 (Real.pi / 2), ¬ ∃ c : Fin N → ℝ, ∑ i, u i * c i = 1 ∧
-          quadForm S c < quadForm S (tradeoffCoeffs S E u w θ) ∧
-          quadForm E c < quadForm E (tradeoffCoeffs S E u w θ)) ∧
-        Convex ℝ {z : ℝ × ℝ | ∃ c : Fin N → ℝ, ∑ i, u i * c i = 1 ∧
-          quadForm S c ≤ z.1 ∧ quadForm E c ≤ z.2})
+        let angles := Icc 0 (Real.pi / 2)
+        let opt := tradeoffCoeffs S E u w
+        let pair := fun c => (quadForm S c, quadForm E c)
+        let attainable := pair '' {c | ∑ i, u i * c i = 1}
+        let curve := (pair ∘ opt) '' angles
+        (∀ θ ∈ angles,
+          let Q := tradeoffMatrix S E w θ
+          Q.PosDef ∧ ∑ i, u i * opt θ i = 1 ∧
+          quadForm Q (opt θ) = 1 / ∑ j, u j * Matrix.mulVec Q⁻¹ u j ∧
+          ∀ c : Fin N → ℝ, ∑ i, u i * c i = 1 → c ≠ opt θ →
+            quadForm Q (opt θ) < quadForm Q c) ∧
+        MonotoneOn (fun θ => quadForm S (opt θ)) angles ∧
+        AntitoneOn (fun θ => quadForm E (opt θ)) angles ∧
+        curve = {p | Minimal (· ∈ attainable) p} ∧
+        (∀ p ∈ attainable, ∃ q ∈ curve, q ≤ p) ∧
+        (∃ v : ℝ → ℝ, ConvexOn ℝ (Prod.fst '' curve) v ∧ ∀ p ∈ curve, v p.1 = p.2) ∧
+        Convex ℝ {z | ∃ p ∈ attainable, p ≤ z})
 
 /-! ## Magnetotelluric inverse problem -/
 
