@@ -9,5 +9,8 @@ Relations between infinite words accepted by Büchi transducers, and the ω-rati
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)
 - [Regularity of the continuity set of an ω-rational function is Π¹₁-complete](regularity-of-the-continuity-set-of-an-omega.md)
 - [Equivalence of deterministic Büchi transducers is undecidable](equivalence-of-deterministic-buchi-transducers.md)
+- [Deterministic binary transducer with an end marker](deterministic-transducers-with-an-end-marker.md)
+- [Intersection emptiness for relations of deterministic transducers is undecidable](intersection-emptiness-of-deterministic-transducers.md)
+- [Intersection emptiness of deterministic transducers reduces to equivalence of deterministic Büchi transducers](intersection-emptiness-reduces-to-buchi-equivalence.md)
 - [Uniformizing infinitary rational relations by computable functions is undecidable](uniformization-by-computable-functions.md)
 - [Universality, inclusion and equivalence of infinitary rational relations are Π¹₂-complete](universality-of-infinitary-rational-relations.md)
