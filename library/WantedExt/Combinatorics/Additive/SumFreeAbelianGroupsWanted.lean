@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Additive.MaximalDistinctSumFreeSets
 public import MathlibExt.Combinatorics.SimpleGraph.MaximalIndependentSets
 public import MathlibExt.GroupTheory.FiniteAbelian.SubgroupCount
 public import MathlibExt.Combinatorics.Additive.SumFreeAbelianGroupsLargestSumFreeCardUnivEq
+public import MathlibExt.Combinatorics.Additive.SumFreeAbelianGroupsTendstoProbLargestSumFreeCardRandom
 
 /-!
 # Sum-free sets in abelian groups
@@ -103,35 +104,6 @@ public theorem_wanted exists_distinct_sumFree_containers (δ : ℝ) (hδ : 0 < �
         (𝓕.ncard : ℝ) ≤ (2 : ℝ) ^ (δ * Fintype.card G) ∧
         ∀ F ∈ 𝓕, ∃ A B : Set G, F = A ∪ B ∧ IsSumFreeSet A ∧
           (B.ncard : ℝ) ≤ δ * Fintype.card G
-
-/-- **Random sum-free sets.** For a finite abelian group $G$ let $\mu(G)$ be the size of a
-largest sum-free subset of $G$. Let $(G_n)_{n \ge 0}$ be finite abelian groups with
-$|G_i| < |G_j|$ and $\mu(G_i)/|G_i| = \mu(G_j)/|G_j|$ whenever $i < j$. Then for every
-$\varepsilon > 0$ there is $C > 0$ such that for every sequence $(p_n)$ in $[0, 1]$ with
-$C |G_n|^{-1/2} \le p_n$ for all large enough $n$, the probability that the largest sum-free subset
-of the binomial random subset $G_{n,p_n}$ has size within $\varepsilon \mu(G_n) p_n$ of
-$\mu(G_n) p_n$ tends to $1$ as $n \to \infty$. Here $G_{n,p}$ contains each element of $G_n$
-independently with probability $p$, so this probability is
-$\sum_S p_n^{|S|} (1-p_n)^{|G_n|-|S|}$ over the subsets $S \subseteq G_n$ with that property.
-
-Source: Nathanaël Hassler and Andrew Treglown, *Notes on Sum-Free Sets in Abelian Groups*,
-INTEGERS 26 (2026), Article A97, Theorem 2 (`integers-2026-A97-thm-2`). -/
-public theorem_wanted tendsto_prob_largestSumFreeCard_random (G : ℕ → Type)
-    [∀ n, AddCommGroup (G n)] [∀ n, Fintype (G n)] [∀ n, DecidableEq (G n)]
-    (hcard : ∀ i j, i < j → Fintype.card (G i) < Fintype.card (G j))
-    (hdens : ∀ i j, i < j →
-      (largestSumFreeCard (Set.univ : Set (G i)) : ℝ) / Fintype.card (G i) =
-        (largestSumFreeCard (Set.univ : Set (G j)) : ℝ) / Fintype.card (G j))
-    (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℝ, 0 < C ∧ ∀ p : ℕ → ℝ,
-      (∀ᶠ n in atTop, C * (Fintype.card (G n) : ℝ) ^ (-(1 / 2 : ℝ)) ≤ p n) →
-      (∀ n, 0 ≤ p n ∧ p n ≤ 1) →
-      Tendsto (fun n => ∑ S : Finset (G n),
-          (p n) ^ S.card * (1 - p n) ^ (Fintype.card (G n) - S.card) *
-            (if |(largestSumFreeCard (S : Set (G n)) : ℝ) -
-                largestSumFreeCard (Set.univ : Set (G n)) * p n| ≤
-                ε * largestSumFreeCard (Set.univ : Set (G n)) * p n then 1 else 0))
-        atTop (nhds 1)
 
 /-- **Counting maximal sum-free sets in elementary abelian 2- and 3-groups.** Let $f_{\max}(G)$
 be the number of maximal sum-free subsets of $G$. As $k \to \infty$, with $n = 2^k$,
