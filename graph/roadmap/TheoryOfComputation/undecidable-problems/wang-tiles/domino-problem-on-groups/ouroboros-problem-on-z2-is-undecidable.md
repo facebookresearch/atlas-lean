@@ -13,7 +13,6 @@ No algorithm decides whether a tileset graph for $\mathbb Z^2$ with its standard
 
 - [Wang tiles give tileset graphs with the same snakes](wang-tiles-give-tileset-graphs-with-the-same-snakes.md)
 - [The Wang-tile ouroboros problem on ℤ² is undecidable](wang-tile-ouroboros-problem-is-undecidable.md)
-- [The ouroboros problem is semi-decidable on groups with solvable word problem](ouroboros-problem-is-semi-decidable-with-solvable-word-problem.md)
 
 ## Sources
 
