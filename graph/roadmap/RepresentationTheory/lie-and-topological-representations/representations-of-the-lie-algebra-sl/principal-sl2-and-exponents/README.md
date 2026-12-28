@@ -11,7 +11,8 @@ Root heights describe the eigenvalues of the principal Cartan element on the adj
 ## Exponents and restriction
 
 - [Exponents of a simple Lie algebra by root height](lie-exponents.md)
-- [Sum of the exponents and the number of positive roots](sum-of-exponents.md)
+- [Sum of the exponents and the number of positive roots](exponents-count-and-sum.md)
+- [The height counts of the positive roots are non-increasing](height-counts-are-non-increasing.md)
 - [Restriction of the adjoint representation to the principal sl₂](adjoint-branching.md)
 - [The largest Lie exponent and the height of the highest root](highest-root-and-largest-exponent.md)
 
