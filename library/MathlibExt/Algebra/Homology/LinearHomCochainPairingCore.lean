@@ -48,26 +48,6 @@ variable {M N P : ModuleCat.{u} R}
 variable [HasTensor K₁ K₂]
 
 @[simp]
-private lemma moduleHom_comp_apply {A B C : ModuleCat.{u} R}
-    (f : A ⟶ B) (g : B ⟶ C) (x : A) :
-    (f ≫ g).hom x = g.hom (f.hom x) := rfl
-
-@[simp]
-private lemma moduleHom_add_apply {A B : ModuleCat.{u} R}
-    (f g : A ⟶ B) (x : A) :
-    (f + g).hom x = f.hom x + g.hom x := rfl
-
-@[simp]
-private lemma moduleHom_zsmul_apply {A B : ModuleCat.{u} R}
-    (n : ℤ) (f : A ⟶ B) (x : A) :
-    (n • f).hom x = n • f.hom x := rfl
-
-@[simp]
-private lemma moduleTensorHom_tmul {A B C D : ModuleCat.{u} R}
-    (f : A ⟶ B) (g : C ⟶ D) (x : A) (y : C) :
-    (f ⊗ₘ g).hom (x ⊗ₜ[R] y) = f.hom x ⊗ₜ[R] g.hom y := rfl
-
-@[simp]
 private lemma moduleLeftComp_apply {A B : ModuleCat.{u} R}
     (G : ModuleCat.{u} R) (f : A ⟶ B) (φ : B ⟶ G) :
     (ModuleCat.ofHom (Linear.leftComp R G f)).hom φ = f ≫ φ := rfl
