@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Analysis.Complex.Norm
-import MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryRoot
 import MathlibExt.Algebra.Polynomial.ArithmeticProgressionRootPower
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
@@ -33,22 +32,24 @@ private theorem norm_affine_sq (a b : ℝ) (z : ℂ) :
     sub_zero, add_zero]
   ring
 
-/-- **Bound on the zeros of the arithmetic-progression polynomial.** Let $m \ge 2$, let $a$, $d$
-be integers with $0 < d \le a$, and let $\lambda > 0$ be a real number with
+/-- **Bound on the zeros of the arithmetic-progression polynomial.** Let $m \ge 0$, let $a$, $d$
+be nonnegative integers with $d > 0$, and let $\lambda > 0$ be a real number with
 $a \lambda^{m+2} + (a - d) \lambda^{m+1} - (a + (m + 1)d) \lambda - (a + md) = 0$. Then every
 complex zero $z$ of $A_m(x) = a x^m + (a + d) x^{m-1} + \cdots + (a + md)$ satisfies
 $|z| \le \lambda$, and $|z| = \lambda$ only if $z = -\lambda$.
 
+The cited result, with $m \ge 2$ and $0 < d \le a$, is the special case. Neither extra
+condition is needed: the equation for $\lambda$ already forces $a > 0$ and $\lambda > 1$.
+
 Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
 Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Proposition 2
 (`integers-2026-A92-prop-2`). -/
-public theorem arithProgPoly_root_norm_le {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 < d)
-    (hda : d ≤ a) (lam : ℝ) (hlam : 0 < lam)
+public theorem arithProgPoly_root_norm_le {m a d : ℕ} (hd : 0 < d)
+    (lam : ℝ) (hlam : 0 < lam)
     (hG : (a : ℝ) * lam ^ (m + 2) + ((a : ℝ) - d) * lam ^ (m + 1) -
       ((a : ℝ) + (m + 1) * d) * lam - ((a : ℝ) + m * d) = 0) (z : ℂ)
     (hz : aeval z (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i)) = 0) :
     ‖z‖ ≤ lam ∧ (‖z‖ = lam → z = -(lam : ℂ)) := by
-  have h1 := (arithProgPoly_eq3_existsUnique_pos hm hd hda).2 lam hlam hG
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   let A : ℝ := a
   let B : ℝ := a - d
@@ -57,11 +58,24 @@ public theorem arithProgPoly_root_norm_le {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 <
   let r : ℝ := ‖z‖
   let p : ℝ := ‖(A : ℂ) * z - (B : ℂ)‖
   let q : ℝ := ‖(U : ℂ) * z - (V : ℂ)‖
-  have hA : 0 < A := by dsimp [A]; exact_mod_cast hd.trans_le hda
-  have hB : 0 ≤ B := sub_nonneg.mpr (by exact_mod_cast hda)
-  have hU : 0 < U := by dsimp [U]; positivity
-  have hV : 0 < V := by dsimp [V]; positivity
-  have hBA : B < A := by dsimp [A, B]; linarith
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  -- `a = 0` makes the auxiliary equation impossible for `lam > 0`.
+  have hA0 : 0 < A := by
+    rcases Nat.eq_zero_or_pos a with ha | ha
+    · subst ha
+      simp only [Nat.cast_zero, zero_mul, zero_add, zero_sub] at hG
+      have h1 : 0 < (d : ℝ) * lam ^ (m + 1) := mul_pos hd' (pow_pos hlam _)
+      have h2 : 0 < ((m : ℝ) + 1) * d * lam := by positivity
+      nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) hd'.le]
+    · dsimp [A]; exact_mod_cast ha
+  have hU : 0 < U := by
+    dsimp [U]
+    nlinarith [Nat.cast_nonneg (α := ℝ) a, mul_pos (by positivity : (0 : ℝ) < m + 1) hd']
+  have hV : 0 < V := by
+    dsimp [V]
+    nlinarith [hA0, mul_nonneg (Nat.cast_nonneg (α := ℝ) m) hd'.le]
+  have hUA : A < U := by dsimp [A, U]; nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) hd'.le]
+  have hVB : B < V := by dsimp [B, V]; nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) hd'.le]
   have hdet : 0 < A * V - B * U := by
     have heq : A * V - B * U = ((m : ℝ) + 1) * (d : ℝ) ^ 2 := by
       dsimp [A, B, U, V]
@@ -78,11 +92,20 @@ public theorem arithProgPoly_root_norm_le {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 <
     change (a : ℝ) * lam ^ (m + 2) + B * lam ^ (m + 1) - U * lam - V = 0 at hG
     rw [show m + 2 = m + 1 + 1 from rfl, pow_succ lam (m + 1)] at hG
     linear_combination hG
+  have hpl : 0 < lam ^ (m + 1) := pow_pos hlam _
+  have hAl : 0 < A * lam + B := by
+    have h : 0 < lam ^ (m + 1) * (A * lam + B) := by rw [haux]; positivity
+    exact pos_of_mul_pos_right h hpl.le
+  have h1 : 1 < lam := by
+    by_contra! hle
+    have hpow : lam ^ (m + 1) ≤ 1 := pow_le_one₀ hlam.le hle
+    have : lam ^ (m + 1) * (A * lam + B) ≤ A * lam + B := by
+      simpa using mul_le_mul_of_nonneg_right hpow hAl.le
+    nlinarith
   have hsum : 0 ≤ r + z.re := by
     have hre := (abs_le.mp (Complex.abs_re_le_norm z)).1
     change -r ≤ z.re at hre
     linarith
-  -- The norm comparison is sharp precisely on the negative real axis.
   have hdefect : (U * r + V) ^ 2 * p ^ 2 - (A * r + B) ^ 2 * q ^ 2 =
       2 * (r + z.re) * (A * V - B * U) * (A * U * r ^ 2 - B * V) := by
     change (U * r + V) ^ 2 * ‖(A : ℂ) * z - (B : ℂ)‖ ^ 2 -
@@ -95,25 +118,22 @@ public theorem arithProgPoly_root_norm_le {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 <
   · have hr1 : 1 < r := h1.trans_le hr
     have hpos : 0 < A * U * r ^ 2 - B * V := by
       have hrsq : 0 ≤ r ^ 2 - 1 := by nlinarith only [hr1, sq_nonneg (r - 1)]
-      nlinarith only [hac, mul_nonneg (mul_pos hA hU).le hrsq]
-    have hden : (A : ℂ) * z - (B : ℂ) ≠ 0 := by
-      intro hzero
-      have heq := congrArg (fun w : ℂ ↦ ‖w‖) (sub_eq_zero.mp hzero)
-      rw [Complex.norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
-        Real.norm_eq_abs, abs_of_pos hA, abs_of_nonneg hB] at heq
-      change A * r = B at heq
-      have hlt := mul_lt_mul_of_pos_left hr1 hA
-      rw [mul_one, heq] at hlt
-      exact hBA.not_gt hlt
+      nlinarith only [hac, mul_nonneg (mul_nonneg hA hU.le) hrsq]
     have hpow : z ^ (m + 1) = ((U : ℂ) * z - (V : ℂ)) / ((A : ℂ) * z - (B : ℂ)) := by
       dsimp [A, B, U, V]
       push_cast
       exact arithProgPoly_root_pow_eq m a d hd z (Or.inl hz)
+    have hden : (A : ℂ) * z - (B : ℂ) ≠ 0 := by
+      intro hzero
+      rw [hzero, div_zero] at hpow
+      have hz0 : z = 0 := pow_eq_zero_iff (Nat.succ_ne_zero m) |>.mp hpow
+      have : r = 0 := by simp [r, hz0]
+      linarith
     have hnorm := congrArg (fun w : ℂ ↦ ‖w‖) ((eq_div_iff hden).mp hpow)
     rw [Complex.norm_mul, Complex.norm_pow] at hnorm
     change r ^ (m + 1) * p = q at hnorm
     have hp : 0 < p := norm_pos_iff.mpr hden
-    have hAr : 0 < A * r + B := by have : 0 < r := hlam.trans_le hr; positivity
+    have hAr : 0 < A * r + B := by nlinarith only [hAl, hA, hr]
     have hUr : 0 < U * r + V := by have : 0 < r := hlam.trans_le hr; positivity
     have hnonneg : 0 ≤ (U * r + V) ^ 2 * p ^ 2 - (A * r + B) ^ 2 * q ^ 2 := by
       rw [hdefect]
@@ -127,7 +147,6 @@ public theorem arithProgPoly_root_norm_le {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 <
       exact le_of_mul_le_mul_right hcross hp
     have hmono : (U * r + V) * (A * lam + B) ≤ (U * lam + V) * (A * r + B) := by
       nlinarith only [mul_nonneg hdet.le (sub_nonneg.mpr hr)]
-    have hAl : 0 < A * lam + B := by positivity
     have hpowle : r ^ (m + 1) ≤ lam ^ (m + 1) := by
       have hcomp := (mul_le_mul_of_nonneg_right hbound hAl.le).trans hmono
       rw [← haux] at hcomp

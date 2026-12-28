@@ -34,10 +34,11 @@ import MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryFloorUpper
 /-!
 # Irreducibility of polynomials with coefficients in an arithmetic progression
 
-For coprime positive integers `a`, `d` and `m ≥ 2` with `m ^ 2 * d ^ 2 < 8 * a`,
+For coprime natural numbers `a`, `d` with `0 < d`, and `m ≥ 1` with `m ^ 2 * d ^ 2 < 8 * a`,
 the arithmetic-progression polynomial is irreducible over the integers.
 The auxiliary-root upper bound controls the constant coefficients of hypothetical factors.
-Three small cases are checked by reduction to finite fields.
+Three small cases are checked by reduction to finite fields, and the linear case `m = 1` by
+primitivity. The cited theorem (`m ≥ 2`, `a`, `d` coprime and positive) is the special case.
 
 Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
 Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Theorem 2.
@@ -83,7 +84,8 @@ private theorem progression_primitive (m a d : ℕ) (hm : 1 ≤ m) (hcop : Nat.C
     simpa using h
   exact hcop.isCoprime.isUnit_of_dvd' hca (by simpa using dvd_sub hcad hca)
 
-private theorem irreducible_of_reduction {K : Type*} [Field K] (ρ : ℤ →+* K) (f : ℤ[X])
+private theorem irreducible_of_reduction {K : Type*} [CommRing K] [IsDomain K] (ρ : ℤ →+* K)
+    (f : ℤ[X])
     (hprim : f.IsPrimitive) (hlead : ρ f.leadingCoeff ≠ 0)
     (hirr : Irreducible (f.map ρ)) : Irreducible f := by
   refine ⟨hirr.not_isUnit ∘ IsUnit.map (mapRingHom ρ), fun g h hgh ↦ ?_⟩
@@ -100,9 +102,11 @@ private theorem irreducible_of_reduction {K : Type*} [Field K] (ρ : ℤ →+* K
     (liftUnit g (hgh ▸ dvd_mul_right _ _) (left_ne_zero_of_mul hnonzero))
     (liftUnit h (hgh ▸ dvd_mul_left _ _) (right_ne_zero_of_mul hnonzero))
 
-private theorem factor_constant_bound (g : ℤ[X]) (hg : g ≠ 0) (lam : ℝ)
+private theorem factor_constant_bound (g : ℤ[X]) (lam : ℝ)
     (hroot : ∀ z : ℂ, (g.map (Int.castRingHom ℂ)).IsRoot z → ‖z‖ ≤ lam) :
     ((|g.coeff 0| : ℤ) : ℝ) ≤ ((|g.leadingCoeff| : ℤ) : ℝ) * lam ^ g.natDegree := by
+  rcases eq_or_ne g 0 with rfl | hg
+  · simp
   let G := g.map (Int.castRingHom ℂ)
   have hs : G.Splits := IsAlgClosed.splits _
   have hG : G ≠ 0 := (Polynomial.map_ne_zero_iff (Int.castRingHom ℂ).injective_int).mpr hg
@@ -122,10 +126,14 @@ private theorem factor_constant_bound (g : ℤ[X]) (hg : g ≠ 0) (lam : ℝ)
   simpa [G, leadingCoeff_map_of_injective (Int.castRingHom ℂ).injective_int,
     ← Int.cast_abs] using hb
 
-private theorem exceptional_parameters {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 < d)
+private theorem exceptional_parameters {m a d : ℕ} (hm : 2 ≤ m)
     (hbig : m ^ 2 * d ^ 2 < 8 * a) (hbad : ¬ (m + 1) * d < 2 * a) :
     (m = 2 ∧ a = 1 ∧ d = 1) ∨ (m = 2 ∧ a = 3 ∧ d = 2) ∨
       (m = 3 ∧ a = 2 ∧ d = 1) := by
+  have hd : 0 < d := by
+    rcases Nat.eq_zero_or_pos d with rfl | h
+    · simp at hbad hbig; omega
+    · exact h
   have hprod : m ^ 2 * d ^ 2 < (4 * (m + 1)) * d := by nlinarith
   have hsmall : m ^ 2 * d < 4 * (m + 1) := by
     apply Nat.lt_of_mul_lt_mul_right (a := d)
@@ -148,14 +156,29 @@ private theorem exceptional_parameters {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 < d)
     norm_num at hbig hbad
     omega
 
-private theorem factor_arithmetic {m a d p q : ℕ} (ha : 0 < a) (hd : 0 < d)
-    (hp : 0 < p) (hq : 0 < q) (hm : m = p + q) (hbig : m ^ 2 * d ^ 2 < 8 * a)
-    (b c e f : ℤ) (hb : 0 < b) (hc : 0 ≤ c) (hf : 0 ≤ f)
+private theorem factor_arithmetic {m a d p q : ℕ} (hm : p + q ≤ m)
+    (hbig : m ^ 2 * d ^ 2 < 8 * a)
+    (b c e f : ℤ) (hb0 : 0 ≤ b) (hc : 0 ≤ c)
     (hbe : b * e = a) (hcf : c * f = (a : ℤ) + m * d)
     (hpc : e * c < (a : ℤ) + p * d) (hqf : b * f < (a : ℤ) + q * d) : False := by
-  have hpd : (0 : ℤ) < (p : ℤ) * d := by positivity
-  have hqd : (0 : ℤ) < (q : ℤ) * d := by positivity
-  have hm' : (m : ℤ) = (p : ℤ) + q := by exact_mod_cast hm
+  have ha : 0 < a := by
+    rcases Nat.eq_zero_or_pos a with rfl | h
+    · simp at hbig
+    · exact h
+  have hb : 0 < b := by
+    rcases hb0.lt_or_eq with h | h
+    · exact h
+    · subst h; simp at hbe; omega
+  have hm' : (p : ℤ) + q ≤ (m : ℤ) := by exact_mod_cast hm
+  have hpd0 : (0 : ℤ) ≤ (p : ℤ) * d := by positivity
+  have hqd0 : (0 : ℤ) ≤ (q : ℤ) * d := by positivity
+  have hmd : (0 : ℤ) ≤ ((m : ℤ) - (p + q)) * d := mul_nonneg (by linarith) (by positivity)
+  have hcpos : 0 < c * f := by rw [hcf]; positivity
+  have hf : 0 ≤ f := by
+    rcases hc.lt_or_eq with h | h
+    · exact (pos_of_mul_pos_right hcpos h.le).le
+    · subst h; simp at hcpos
+  have he : 0 < e := pos_of_mul_pos_right (hbe ▸ (by exact_mod_cast ha : (0 : ℤ) < a)) hb.le
   have hcb : b < c := by
     by_contra! h
     have hmul := mul_le_mul_of_nonneg_right h hf
@@ -167,6 +190,7 @@ private theorem factor_arithmetic {m a d p q : ℕ} (ha : 0 < a) (hd : 0 < d)
   have hkl : 2 ≤ (c - b) * (f - e) := by nlinarith
   have hpu : e * (c - b) < (p : ℤ) * d := by nlinarith
   have hqv : b * (f - e) < (q : ℤ) * d := by nlinarith
+  have hpd : (0 : ℤ) < (p : ℤ) * d := lt_of_le_of_lt (mul_nonneg he.le (by linarith)) hpu
   have hmul : (e * (c - b)) * (b * (f - e)) < ((p : ℤ) * d) * ((q : ℤ) * d) := by
     calc
       _ < ((p : ℤ) * d) * (b * (f - e)) :=
@@ -178,15 +202,18 @@ private theorem factor_arithmetic {m a d p q : ℕ} (ha : 0 < a) (hd : 0 < d)
   rw [heq] at hmul
   have hbig' : (m : ℤ) ^ 2 * (d : ℤ) ^ 2 < 8 * (a : ℤ) := by exact_mod_cast hbig
   have hbound : ((p : ℤ) * d) * ((q : ℤ) * d) < 2 * (a : ℤ) := by
-    rw [hm'] at hbig'
+    have hle : ((p : ℤ) + q) ^ 2 * (d : ℤ) ^ 2 ≤ (m : ℤ) ^ 2 * (d : ℤ) ^ 2 := by
+      have : (0 : ℤ) ≤ (p : ℤ) + q := by positivity
+      gcongr
     nlinarith [sq_nonneg (((p : ℤ) - q) * d)]
   have hlower := mul_le_mul_of_nonneg_left hkl (by exact_mod_cast ha.le : (0 : ℤ) ≤ a)
   nlinarith
 
-private theorem general_irreducible {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
+private theorem general_irreducible {m a d : ℕ} (hm : 2 ≤ m)
     (hd : 0 < d) (hcop : Nat.Coprime a d) (hbig : m ^ 2 * d ^ 2 < 8 * a)
     (hgood : (m + 1) * d < 2 * a) :
     Irreducible (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i)) := by
+  have ha : 0 < a := by omega
   let f : ℤ[X] := ∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i)
   change Irreducible f
   have hdeg : f.natDegree = m := progression_degree m a d ha
@@ -225,14 +252,14 @@ private theorem general_irreducible {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
     rw [← hdeg, hgh, natDegree_mul hg hh]
   have hroot (q : ℤ[X]) (hq : q ∣ f) (z : ℂ)
       (hz : (q.map (Int.castRingHom ℂ)).IsRoot z) : ‖z‖ ≤ lam := by
-    apply (arithProgPoly_root_norm_le hm hd hda lam hlam hG z ?_).1
+    apply (arithProgPoly_root_norm_le hd lam hlam hG z ?_).1
     rw [IsRoot, eval_map] at hz
     change aeval z q = 0 at hz
     obtain ⟨r, hr⟩ := hq
     change aeval z f = 0
     rw [hr, map_mul, hz, zero_mul]
-  have hbc := factor_constant_bound g hg lam (hroot g (hgh ▸ dvd_mul_right _ _))
-  have hef := factor_constant_bound h hh lam (hroot h (hgh ▸ dvd_mul_left _ _))
+  have hbc := factor_constant_bound g lam (hroot g (hgh ▸ dvd_mul_right _ _))
+  have hef := factor_constant_bound h lam (hroot h (hgh ▸ dvd_mul_left _ _))
   let b := |g.leadingCoeff|
   let c := |g.coeff 0|
   let e := |h.leadingCoeff|
@@ -263,14 +290,15 @@ private theorem general_irreducible {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
         _ = (a : ℝ) * lam ^ h.natDegree := by rw [← mul_assoc, hbeR]
         _ < _ := hpow _ hq (by omega)
     exact_mod_cast h
-  exact factor_arithmetic ha hd hp hq hsum hbig b c e v hb (abs_nonneg _)
-    (abs_nonneg _) hbe hcv hpc hqv
+  exact factor_arithmetic hsum.ge hbig b c e v hb.le (abs_nonneg _)
+    hbe hcv hpc hqv
 
 private theorem small_irreducible (m a d p : ℕ) [Fact p.Prime] (hm : 1 ≤ m)
-    (ha : 0 < a) (hcop : Nat.Coprime a d) (hm3 : m ≤ 3) (haP : (a : ZMod p) ≠ 0)
+    (hcop : Nat.Coprime a d) (hm3 : m ≤ 3) (haP : (a : ZMod p) ≠ 0)
     (hnot : ∀ z : ZMod p,
       ∑ i ∈ Finset.range (m + 1), ((a : ZMod p) + i * d) * z ^ (m - i) ≠ 0) :
     Irreducible (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i)) := by
+  have ha : 0 < a := Nat.pos_of_ne_zero fun h ↦ haP (by simp [h])
   let f : ℤ[X] := ∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i)
   let ρ : ℤ →+* ZMod p := Int.castRingHom (ZMod p)
   have hlead : ρ f.leadingCoeff ≠ 0 := by
@@ -288,28 +316,48 @@ private theorem small_irreducible (m a d p : ℕ) [Fact p.Prime] (hm : 1 ≤ m)
 @[expose] public section
 
 /-- **Irreducibility of polynomials with coefficients in an arithmetic progression.** Let
-$m \ge 2$ and let $a$, $d$ be coprime positive integers with $m^2 d^2 < 8a$. Then the polynomial
+$m \ge 1$ and let $a \ge 0$, $d > 0$ be coprime integers with $m^2 d^2 < 8a$. Then the polynomial
 $a x^m + (a + d) x^{m-1} + \cdots + (a + (m - 1)d) x + (a + md)$ is irreducible in
 $\mathbb{Z}[x]$.
+
+The cited result, with $m \ge 2$ and $a$, $d$ coprime positive integers, is the special case.
+The condition $a > 0$ already follows from $m^2 d^2 < 8a$, and for $m = 1$ the polynomial
+$a x + (a + d)$ is linear and primitive.
 
 Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
 Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Theorem 2
 (`integers-2026-A92-thm-2`). -/
-public theorem arithProgPoly_irreducible {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
+public theorem arithProgPoly_irreducible {m a d : ℕ} (hm : 1 ≤ m)
     (hd : 0 < d) (hcop : Nat.Coprime a d) (hbig : m ^ 2 * d ^ 2 < 8 * a) :
     Irreducible (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i)) := by
+  have ha : 0 < a := by
+    rcases Nat.eq_zero_or_pos a with rfl | h
+    · simp at hbig
+    · exact h
+  rcases (show m = 1 ∨ 2 ≤ m by omega) with rfl | hm
+  · let ρ : ℤ →+* ℚ := Int.castRingHom ℚ
+    have hlead : ρ (∑ i ∈ Finset.range (1 + 1), C ((a : ℤ) + i * d) * X ^ (1 - i)).leadingCoeff
+        ≠ 0 := by
+      rw [leadingCoeff, progression_degree 1 a d ha, progression_coeff 1 a d 1 le_rfl]
+      simpa [ρ] using ha.ne'
+    refine irreducible_of_reduction ρ _ (progression_primitive 1 a d le_rfl hcop) hlead ?_
+    apply irreducible_of_degree_eq_one
+    have hn : (map ρ (∑ i ∈ Finset.range (1 + 1), C ((a : ℤ) + i * d) * X ^ (1 - i))).natDegree
+        = 1 := by
+      rw [(natDegree_map_eq_iff (f := ρ)).mpr (Or.inl hlead), progression_degree 1 a d ha]
+    exact (degree_eq_iff_natDegree_eq_of_pos one_pos).mpr hn
   by_cases hgood : (m + 1) * d < 2 * a
-  · exact general_irreducible hm ha hd hcop hbig hgood
-  · rcases exceptional_parameters hm hd hbig hgood with ⟨rfl, rfl, rfl⟩ |
+  · exact general_irreducible hm hd hcop hbig hgood
+  · rcases exceptional_parameters hm hbig hgood with ⟨rfl, rfl, rfl⟩ |
       ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
     · let : Fact (Nat.Prime 5) := ⟨by decide⟩
-      exact small_irreducible 2 1 1 5 (by decide) (by decide) hcop (by decide)
+      exact small_irreducible 2 1 1 5 (by decide) hcop (by decide)
         (by decide) (by decide)
     · let : Fact (Nat.Prime 2) := ⟨by decide⟩
-      exact small_irreducible 2 3 2 2 (by decide) (by decide) hcop (by decide)
+      exact small_irreducible 2 3 2 2 (by decide) hcop (by decide)
         (by decide) (by decide)
     · let : Fact (Nat.Prime 3) := ⟨by decide⟩
-      exact small_irreducible 3 2 1 3 (by decide) (by decide) hcop (by decide)
+      exact small_irreducible 3 2 1 3 (by decide) hcop (by decide)
         (by decide) (by decide)
 
 end
