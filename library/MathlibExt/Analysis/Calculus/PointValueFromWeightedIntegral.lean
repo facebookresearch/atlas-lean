@@ -33,8 +33,8 @@ made of partial integrals of the weight.
 
 ## References
 
-* J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, §10.4,
-  Lemma 10.24, pp. 265–266 (not read; unverified).
+* [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (§10.4, Lemma 10.24,
+  pp. 265–266)][hunter2001applied] (not read; unverified).
 -/
 
 public section
@@ -56,8 +56,8 @@ $u'$ is the derivative of $u$ on $\mathbb{R}$: at each interior point of $[0,1]$
 derivative of $u$ on $[0,1]$, and the two endpoints do not change the integral. All integrals are
 oriented interval integrals for Lebesgue measure.
 
-Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, §10.4,
-Lemma 10.24, pp. 265–266 (not read; unverified). -/
+Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (§10.4, Lemma 10.24,
+pp. 265–266)][hunter2001applied] (not read; unverified). -/
 theorem sub_integral_mul_eq_integral_kernel_mul_deriv {w : ℝ → ℝ}
     (hw : ContinuousOn w (Set.Icc 0 1)) (hw_int : ∫ s in (0 : ℝ)..1, w s = 1)
     {u : ℝ → ℂ} (hu : ContDiffOn ℝ 1 u (Set.Icc 0 1))
