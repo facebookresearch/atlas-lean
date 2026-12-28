@@ -3,7 +3,9 @@
 Distinct totient values and counts with least preimages in a moving band.
 
 - [Arithmetic approximants for the totient-counting coefficient](finite-coefficients.md)
+- [The renewal root of the totient coefficients](renewal-root-of-the-totient-coefficients.md)
 - [Renewal normalization and phase for totient counts](totient-counting-normalization.md)
+- [Dilation of the totient normalization and its jumps](dilation-of-the-totient-normalization.md)
 - [Totients with least preimages in a moving band](weighted-totient-counts.md)
 - [Signed sums of exponentials of maxima are nonnegative](signed-sums-of-exponentials-of-maxima-are-nonnegative.md)
 - [Nonnegativity of the unweighted finite coefficient](unweighted-finite-coefficient-is-nonnegative.md)
