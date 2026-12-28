@@ -25,12 +25,11 @@ track whether the final comparison is an ascent or a descent.
 namespace MetaMathlibExt
 
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
+open ascDesGF hiding weight
 
 namespace ascDesGF_123_132
 
 open Equiv.Perm
-
-private abbrev Perm (n : ℕ) := Equiv.Perm (Fin n)
 
 private def Avoids {n : ℕ} (σ : Perm n) : Prop :=
   ∀ i j k, i < j → j < k → ¬ (σ i < σ j ∧ σ i < σ k)
@@ -103,10 +102,6 @@ private theorem avoids_insertMin {n : ℕ} (i : Fin (n + 2)) (σ : Perm (n + 1))
     exact h a b c (Fin.succAbove_lt_succAbove_iff.mp hab)
       (Fin.succAbove_lt_succAbove_iff.mp hbc) (by simpa using And.intro hab' hac')
 
-private abbrev R := MvPolynomial (Fin 2) ℚ
-private noncomputable abbrev P : R := MvPolynomial.X 0
-private noncomputable abbrev Q : R := MvPolynomial.X 1
-
 private noncomputable def total {n : ℕ} (f : Perm n → R) : R := by
   classical exact ∑ σ, if Avoids σ then f σ else 0
 
@@ -127,14 +122,6 @@ private theorem total_insertMin {n : ℕ} (f : Perm (n + 2) → R) :
   have h (j : Fin n) : ¬ penult n ≤ j.castSucc.castSucc := by simp [penult]
   simp [h, (Fin.castSucc_lt_last (Fin.last n)).le, add_comm]
 
-private theorem adjacentCount {n : ℕ} (r : Fin (n + 1) → Fin (n + 1) → Prop) [DecidableRel r] :
-    (Finset.univ.filter fun i : Fin (n + 1) =>
-        ∃ h : i.val + 1 < n + 1, r i ⟨i.val + 1, h⟩).card =
-      ∑ i : Fin n, if r i.castSucc i.succ then 1 else 0 := by
-  rw [Finset.card_filter, Fin.sum_univ_castSucc]
-  simp
-  rfl
-
 private noncomputable def edge {n : ℕ} (a b : Fin n) : R := if a < b then P else Q
 
 -- Each edge contributes exactly one of the two variables.
@@ -143,8 +130,7 @@ private noncomputable def weight {n : ℕ} (σ : Perm (n + 1)) : R :=
 
 private theorem weight_eq_powers {n : ℕ} (σ : Perm (n + 1)) :
     weight σ = P ^ permAscents σ * Q ^ permDescents σ := by
-  rw [permAscents, permDescents, adjacentCount (fun i j => σ i < σ j),
-    adjacentCount (fun i j => σ j < σ i), ← Finset.prod_pow_eq_pow_sum,
+  rw [ascents_eq_sum, descents_eq_sum, ← Finset.prod_pow_eq_pow_sum,
     ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
   apply Finset.prod_congr rfl
   intro j _
