@@ -16,6 +16,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Logic.Equiv.Fin.Basic
 
@@ -742,24 +743,9 @@ private theorem Unary.mul {a b : Bits → ℕ} (ha : Unary a) (hb : Unary b) :
   simpa only [List.flatMap_def, List.map_const', List.length_range,
     List.flatten_replicate_replicate] using h
 
--- Feed the unary counter to the binary encoder, as in `EfficientDominationHardness`.
-private theorem binaryLength : IsPolyTime (fun x : Bits => encodeNat x.length) := by
-  apply Host.isPolyTime_reduction (c := UnaryNat.component false) (cX := EmitSS.K.A)
-    (cO := EmitSS.K.O) (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done)
-    (Equiv.refl Bool) _ (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl
-  intro x
-  let input := Function.update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A
-    (x.map fun _ => EmitSS.U)
-  obtain ⟨w, out, run, result, -⟩ := UnaryNat.run_raw x.length [] false input
-    (by simp [input, TM2Program.cnt]) (by simp [input]) (by simp [input]) (by simp [input])
-    (by simp [input])
-  refine ⟨w, out, ?_, ?_⟩
-  · simpa [UnaryNat.component, input] using run
-  · simpa [UnaryNat.component] using result
-
 private theorem Unary.bin {a : Bits → ℕ} (ha : Unary a) : IsPolyTime fun s => encodeNat (a s) := by
   unfold Unary at ha
-  simpa [Function.comp_def] using ha.comp binaryLength
+  simpa [Function.comp_def] using ha.comp polyLength
 
 private def Emits (f : Bits → Edges) := IsPolyTime fun s => bitEncode (f s)
 

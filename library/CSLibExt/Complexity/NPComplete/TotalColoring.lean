@@ -14,6 +14,7 @@ import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Iteration
 
@@ -879,22 +880,6 @@ private theorem collect_range (body : ℕ → Bits) (f : Bits → Bits) (x w : B
     rw [collect, hf, ih, List.length_cons, List.range_succ, List.flatMap_append]
     simp
 
--- Read the binary length from the vertex-count field of the converted edgeless graph.
-private theorem polyBinaryLength : IsPolyTime (fun x : Bits => encodeNat x.length) := by
-  have framed := polyDelimit.comp (polyBlocks [] (fun _ => [true]) (fun _ => [false]))
-  have unary (x : Bits) : blocks [] (fun _ => [true]) (fun _ => [false]) (delimit x) =
-      encodeE x.length [] := by
-    have ones : x.flatMap (fun _ => [true]) = List.replicate x.length true := by
-      induction x with
-      | nil => rfl
-      | cons b xs ih => simp [ih, List.replicate_succ]
-    simpa [ones, encodeE_eq, edgeBits] using
-      blocks_frame [] (fun _ => [true]) (fun _ => [false]) x []
-  convert (framed.comp isPolyTime_convF).comp polyFirstFrame using 2 with x
-  rw [Function.comp_apply, Function.comp_apply, Function.comp_apply, unary, convF_encodeE]
-  change _ = firstFrame (delimit (bitEncode (x.length + 3 * (0 : ℕ))) ++ _)
-  simp
-
 private theorem isEmpty_decide (x : Bits) : x.isEmpty = decide (x.length = 0) := by
   cases x <;> rfl
 
@@ -927,9 +912,9 @@ private theorem selected_encode (es : List (ℕ × ℕ)) (r j : ℕ) :
 
 private theorem polySelected {es r j : Bits → Bits} (he : IsPolyTime es) (hr : IsPolyTime r)
     (hj : IsPolyTime j) : IsPolyTime fun s => selected (es s) (r s).length (j s).length := by
-  have hj' := hj.comp polyBinaryLength
+  have hj' := hj.comp polyLength
   have hp := polyFrameAt hj' he
-  have pred := (hr.comp polyTail).comp polyBinaryLength
+  have pred := (hr.comp polyTail).comp polyLength
   have h := IsPolyTime.combine Bool.and (polyFrameLt hj' he)
     (IsPolyTime.combine Bool.or
       (IsPolyTime.combine Bool.or (hr.comp polyIsEmpty)
@@ -979,7 +964,7 @@ private theorem polyDraw {es m r j : Bits → Bits} (he : IsPolyTime es) (hm : I
   have hj' := polyAppend hj (polyConst [false])
   have bend : IsPolyTime fun s => decide ((j s).length + 1 = (m s).length) := by
     simpa [Function.comp_def, decode_encodeNat] using
-      polyNatEq (hj'.comp polyBinaryLength) (hm.comp polyBinaryLength)
+      polyNatEq (hj'.comp polyLength) (hm.comp polyLength)
   have same := polyWrite hr hj hr hj
   have row := polyWrite hr hj (polyConst []) hj
   have next : IsPolyTime fun s =>

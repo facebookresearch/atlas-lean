@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UpperDominationDefs
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
@@ -297,20 +298,6 @@ private theorem polyRange (f : Bits → ℕ → Bits)
       simp [chunk, List.range_succ]
   simp_rw [← eqn]
   exact polyCollect polyTail (fun ha hb => hf ha (hb.comp polyTail)) hc hr
-
--- The unary-to-binary converter reads just the length of its input stack.
-open Cslib.Complexity Cslib.Complexity.PolynomialEncoding Turing Function TM2Program in
-private theorem polyLength : IsPolyTime (fun x : Bits => encodeNat x.length) := by
-  let c := Cslib.Complexity.PolynomialEncoding.UnaryNat.component false
-  apply Host.isPolyTime_reduction (c := c) (cX := EmitSS.K.A) (cO := EmitSS.K.O)
-    (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done) (Equiv.refl Bool)
-    _ (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl
-  intro x
-  let S := update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A (x.map fun _ => EmitSS.U)
-  obtain ⟨w, U, hr, ho, _⟩ := UnaryNat.run_raw x.length [] false S
-    (by simp [S, cnt]) (by simp [S]) (by simp [S]) (by simp [S]) (by simp [S])
-  exact ⟨w, U, by simpa [c, S, UnaryNat.component] using hr,
-    by change U .O = List.map id _; simpa using ho⟩
 
 private def emitPair (w e : Bits) (i j : ℕ) : Bits :=
   delimit (delimit (encodeNat (label w.length (decodeNat (firstFrame e)) i)) ++
