@@ -149,10 +149,6 @@ theorem isFundamentalDomain_gammaFundamentalSet {Γ : Subgroup SL(2, ℤ)}
     (exists_smul_mem_gammaFundamentalSet Γ) fun _ hγ hne =>
       aedisjoint_smul_gammaFundamentalSet hΓ hγ hne
 
-theorem smul_eq_mapGL_smul (g : SL(2, ℤ)) (τ : ℍ) :
-    g • τ = (Matrix.SpecialLinearGroup.mapGL ℝ g) • τ :=
-  MulAction.compHom_smul_def (Matrix.SpecialLinearGroup.mapGL ℝ) g τ
-
 end GammaFundamentalSet
 
 open GammaFundamentalSet in
@@ -177,7 +173,8 @@ theorem setIntegral_gammaFundamentalSet_comp_smul {E : Type*} [NormedAddCommGrou
       α * Matrix.SpecialLinearGroup.mapGL ℝ γ = Matrix.SpecialLinearGroup.mapGL ℝ δ * α →
       ∀ x : ℍ, δ • (α • x) = α • (γ • x) := by
     intro γ δ h x
-    rw [smul_eq_mapGL_smul, smul_eq_mapGL_smul, ← mul_smul, ← mul_smul, h]
+    rw [MulAction.compHom_smul_def, MulAction.compHom_smul_def,
+      ← mul_smul, ← mul_smul, h]
   set S := (fun x : ℍ => α • x) '' gammaFundamentalSet Γ₂
   have hemb := (Homeomorph.smul α (α := ℍ)).measurableEmbedding
   have hS : IsFundamentalDomain (Eff Γ₁) S := by

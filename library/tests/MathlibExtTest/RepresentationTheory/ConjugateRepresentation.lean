@@ -20,7 +20,9 @@ variable {R G V : Type*} [Semiring R] [Group G] [AddCommMonoid V] [Module R V]
 /-- Webb's description: `ᵍh` acts on `ᵍV` as `h` acts on `V`. This rules out conjugating the
 other way, by `g x g⁻¹`. -/
 example (H : Subgroup G) (ρ : Representation R H V) (g h : G) (hh : h ∈ H) :
-    conjRepresentation H ρ g ⟨g * h * g⁻¹, conj_mem H g h hh⟩ = ρ ⟨h, hh⟩ := by
+    conjRepresentation H ρ g
+        ⟨g * h * g⁻¹, Subgroup.smul_mem_pointwise_smul h (MulAut.conj g) H hh⟩ =
+      ρ ⟨h, hh⟩ := by
   rw [conjRepresentation_apply]
   congr 2
   simp [mul_assoc]
@@ -35,7 +37,9 @@ example (H : Subgroup G) (ρ : Representation R H V)
 
 /-- The construction applies over a semiring and an additive monoid: here `ℕ` acting on `ℕ`. -/
 example (H : Subgroup G) (ρ : Representation ℕ H ℕ) (g h : G) (hh : h ∈ H) :
-    conjRepresentation H ρ g ⟨g * h * g⁻¹, conj_mem H g h hh⟩ = ρ ⟨h, hh⟩ := by
+    conjRepresentation H ρ g
+        ⟨g * h * g⁻¹, Subgroup.smul_mem_pointwise_smul h (MulAut.conj g) H hh⟩ =
+      ρ ⟨h, hh⟩ := by
   rw [conjRepresentation_apply]
   congr 2
   simp [mul_assoc]

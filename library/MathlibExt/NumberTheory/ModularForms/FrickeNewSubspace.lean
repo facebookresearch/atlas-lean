@@ -242,7 +242,7 @@ theorem petersson_fricke_fricke [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
   exact (setIntegral_gammaFundamentalSet_comp_smul hneg hneg (frickeGL N)
     (fun γ hγ => exists_frickeGL_mul_eq N hγ) (fun δ hδ => exists_frickeGL_mul_eq' hδ)
     fun δ hδ τ => by
-      rw [GammaFundamentalSet.smul_eq_mapGL_smul]
+      rw [MulAction.compHom_smul_def]
       exact SlashInvariantFormClass.petersson_smul (Subgroup.mem_map_of_mem _ hδ)).symm
 
 -- `W_N` is self-adjoint on `S₂(Γ₀(N))`.

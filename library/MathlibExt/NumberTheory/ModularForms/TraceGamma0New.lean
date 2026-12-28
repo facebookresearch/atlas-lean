@@ -118,14 +118,14 @@ theorem trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero 
             (fun δ h => ⟨_, hHn.conj_mem δ h γ, by simp [map_mul, mul_assoc]⟩)
             (fun δ h => ⟨_, hHn.conj_mem δ h γ⁻¹, by simp [map_mul, mul_assoc]⟩)
             (fun δ hδ τ => by
-              rw [GammaFundamentalSet.smul_eq_mapGL_smul]
+              rw [MulAction.compHom_smul_def]
               exact SlashInvariantFormClass.petersson_smul
                 (Subgroup.mem_map_of_mem _ (hHN hδ)))).symm
       _ = H.relIndex (Gamma0 N) • petersson f (rescaleLin h1 2 G) := by
           rw [petersson_eq_integral]
           exact setIntegral_gammaFundamentalSet_of_le hHN (Gamma0_mem.2 (by simp)) hH1
             (fun δ hδ τ => by
-              rw [GammaFundamentalSet.smul_eq_mapGL_smul]
+              rw [MulAction.compHom_smul_def]
               exact SlashInvariantFormClass.petersson_smul (Subgroup.mem_map_of_mem _ hδ))
             (petersson_eq_integral_gammaFundamentalSet f _).1
       _ = 0 := by rw [h0, smul_zero]
@@ -150,7 +150,7 @@ theorem trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero 
       rw [petersson_eq_integral]
       exact setIntegral_gammaFundamentalSet_of_le hHM (Gamma0_mem.2 (by simp)) hH1
         (fun δ hδ τ => by
-          rw [GammaFundamentalSet.smul_eq_mapGL_smul]
+          rw [MulAction.compHom_smul_def]
           exact SlashInvariantFormClass.petersson_smul (Subgroup.mem_map_of_mem _ hδ))
         (petersson_eq_integral_gammaFundamentalSet G G).1
     have hr : H.relIndex (Gamma0 M) ≠ 0 := by

@@ -270,8 +270,8 @@ private lemma setIntegral_petersson_heckeT (hp : p.Prime) (hpN : ¬ p ∣ N)
   refine integral_congr_ae (Filter.Eventually.of_forall fun τ => ?_)
   beta_reduce
   rw [SlashAction.slash_mul, SlashAction.slash_mul, slash_mapGL_eq g hδ,
-    ← GammaFundamentalSet.smul_eq_mapGL_smul, ← petersson_slash_SL, ModularForm.SL_slash,
-    ModularForm.SL_slash]
+    ← show γ • τ = Matrix.SpecialLinearGroup.mapGL ℝ γ • τ from MulAction.compHom_smul_def _ γ τ,
+    ← petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
   exact congrFun (congrArg (fun F => UpperHalfPlane.petersson k F _) (slash_mapGL_eq f hγ).symm) τ
 
 -- `W` moves across the pairing over the fundamental set of `±Γ(N p)`.

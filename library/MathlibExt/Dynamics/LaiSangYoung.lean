@@ -1873,8 +1873,8 @@ private theorem distance_on (hμ : μ Kᶜ = 0) (he : Ergodic T μ) (ha : Rate �
     filter_upwards [birkhoff_pointwise_ergodic he (h.integrable_log hs hl hr hμ l)] with x hx
     exact hx.eventually_le_const hmean'
   have hm (n : ℕ) : MeasurableSet {x | birkhoffAverage ℝ T g n x ≤ c * l} :=
-    measurableSet_le (StatMech.BirkhoffAE.measurable_birkhoffAverage he.measurable
-      (h.meas_log l) n) measurable_const
+    measurableSet_le (_root_.measurable_birkhoffAverage he.measurable (h.meas_log l))
+      measurable_const
   obtain ⟨N, hN, G, hG, hmass, hav⟩ := ((eventually_gt_atTop 0).and (uniform_tail hm hev hd)).exists
   let B := 2 * l * log R + N * (log R + |A|)
   refine ⟨G, hG, hmass, exp B, η, exp_pos _, hη, ?_⟩
