@@ -125,18 +125,6 @@ private theorem isSolution_sub {x : ℝ → Fin (n + 1) → ℝ} (hx : IsSolutio
   rw [meanFitness_mulVec, meanFitness_mulVec, dotProduct_mulVec_eq_add A hs, mulVec_eq_add A]
   simp only [Pi.add_apply]
   ring
-
-private theorem isSolution_of_sub {x : ℝ → Fin (n + 1) → ℝ}
-    (hx : IsSolution (fun y => subDiag A *ᵥ y) x) (hx1 : ∑ i, x 0 i = 1) :
-    IsSolution (fun y => A *ᵥ y) x := by
-  refine ⟨fun a t ht => ?_⟩
-  have hs := hx.sum_eq_one (continuous_mulVec_fitness _) hx1 ht
-  refine (hx.hasDerivAt a t ht).congr_deriv ?_
-  rw [meanFitness_mulVec, meanFitness_mulVec, dotProduct_mulVec_eq_add A hs, mulVec_eq_add A]
-  simp only [Pi.add_apply]
-  ring
-
--- Volume conservation for one population.
 private theorem isVolumeConservative_iff (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     IsVolumeConservative (⟨fun _ _ => A⟩ : PolymatrixGame Unit fun _ => n) ↔
       ∃ B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ,

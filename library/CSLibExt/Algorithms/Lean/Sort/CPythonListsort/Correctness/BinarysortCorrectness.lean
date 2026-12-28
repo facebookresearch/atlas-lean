@@ -441,20 +441,6 @@ private theorem insertEarlierEntries_get_at
       omega)] at hget
   exact Option.some.inj hget
 
-private theorem insertEarlierEntries_get_shifted
-    (xs : Array beta) (insert stop i : Nat) (pivot : beta)
-    (hinsert : insert ≤ stop) (hstop : stop < xs.size)
-    (hilow : insert < i) (hihigh : i ≤ stop) :
-    (insertEarlierEntries xs insert stop pivot)[i]'(by
-      rw [insertEarlierEntries_size xs insert stop pivot hinsert hstop]
-      omega) = xs[i - 1]'(by omega) := by
-  have hget := insertEarlierEntries_getElem? xs insert stop i pivot hinsert hstop
-  have hsize := insertEarlierEntries_size xs insert stop pivot hinsert hstop
-  rw [if_neg (by omega), if_neg (by omega), if_pos hihigh,
-    Array.getElem?_eq_getElem (by rw [hsize]; omega),
-    Array.getElem?_eq_getElem (by omega)] at hget
-  exact Option.some.inj hget
-
 /-! ## Upper-bound search semantics -/
 
 private structure BinarySearchSemanticPost
