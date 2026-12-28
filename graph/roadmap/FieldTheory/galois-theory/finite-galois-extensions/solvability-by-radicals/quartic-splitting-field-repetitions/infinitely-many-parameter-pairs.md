@@ -34,7 +34,7 @@ Keep the initial quartic fixed and track the parameter $p$ through the transform
 
 ## Related results
 
-- [Determining a quartic Galois group from its cubic resolvent](https://github.com/facebookresearch/atlas-lean/blob/97363a790089ff04869726e313b749306a9a2fad/graph/roadmap/FieldTheory/galois-theory/solvability-by-radicals/cubic-and-quartic-galois-groups/quartic-group-from-resolvent-degree.md) identifies the group of an irreducible separable quartic; the repetition result instead fixes a splitting field and varies the polynomial.
+- [Determining a quartic Galois group from its cubic resolvent](../cubic-and-quartic-galois-groups/quartic-group-from-resolvent-degree.md) identifies the group of an irreducible separable quartic; the repetition result instead fixes a splitting field and varies the polynomial.
 
 ## Sources
 
