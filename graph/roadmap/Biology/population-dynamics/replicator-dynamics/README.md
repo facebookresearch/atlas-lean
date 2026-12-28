@@ -21,7 +21,9 @@
 - [Invariance of the simplex (Hofbauer–Sigmund 1998, §7.1)](mem-simplex.md)
 
 - [Lyapunov characterization of evolutionarily stable states for the replicator equation](ess-lyapunov-function-for-the-replicator-equation.md)
-- [Regular evolutionarily stable strategies are asymptotically stable for payoff-monotonic dynamics](ess-lyapunov-function-for-the-replicator-equation-further-results.md)
+- [Payoff-monotonic dynamics of a matrix game](payoff-monotonic-dynamics.md)
+- [Linearization of a payoff-monotonic dynamics at a regular evolutionarily stable strategy](linearization-of-payoff-monotonic-dynamics-at-a-regular-ess.md)
+- [Regular evolutionarily stable strategies are exponentially stable for payoff-monotonic dynamics](regular-ess-stability-for-payoff-monotonic-dynamics.md)
 - [No interior equilibrium means no interior limit points](lotka-volterra-replicator-systems-with-no-interior-equilibrium-have-no.md)
 - [Time averages of interior orbits converge to the interior equilibrium](time-averages-of-interior-lotka-volterra-replicator-orbits-converge-to.md)
 - [Permanence of replicator equations by average Lyapunov functions](permanence-criterion-via-average-lyapunov-functions-hofbauer-1981-jans.md)
