@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.AlmostPrimeIndex
 public import MathlibExt.NumberTheory.PrimeCounting.LandauAlmostPrimeAsymptotic
 public import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeUniformUpperBound
 public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDefs
+public import MathlibExt.NumberTheory.AlmostPrimeIndexPrimesOfSemiprimeIndexCountSubSemiprimesOfPrimeIndex
 
 /-!
 # Almost primes of almost prime index
@@ -45,6 +46,9 @@ paper, `log_2 x = log log x` and `log_3 x = log log log x`, while `log^n x` is a
 Meissel–Mertens constant
 `β = lim_{x → ∞} (∑_{p ≤ x} 1/p - log log x)` is the existing
 `MetaMathlibExt.meisselMertensConstant`.
+
+Proved targets (`primes_of_semiprime_index_count_sub_semiprimes_of_prime_index`) are
+re-exported via the module header above.
 -/
 
 namespace MetaMathlibExt
@@ -206,32 +210,6 @@ public theorem_wanted semiprimes_of_prime_index_count_asymptotic :
         x / Real.log x ^ 2 * (Real.log (Real.log x) + meisselMertensConstant +
           Real.log (Real.log x) * (Real.log (Real.log x) - Real.log (Real.log (Real.log x))) /
             Real.log x))
-      =O[atTop] fun x => x * Real.log (Real.log x) / Real.log x ^ 3
-
-/-- **Primes of semiprime index eventually outnumber semiprimes of prime index.** A semiprime is
-a product of exactly two primes counted with multiplicity. Let $p_i$ denote the $i$th prime
-($p_1 = 2$) and $s_i$ the $i$th semiprime ($s_1 = 4$). For real $x$ let $N_{1,2}(x)$ be the number
-of primes $p_i \le x$ whose index $i$ is a semiprime, and $N_{2,1}(x)$ the number of semiprimes
-$s_i \le x$ whose index $i$ is prime. Then $N_{2,1}(x) < N_{1,2}(x)$ for all sufficiently large
-$x$, and, with $\log$ the natural logarithm, as $x \to \infty$
-$$
-N_{1,2}(x) - N_{2,1}(x) = \frac{x \log \log x \, \log \log \log x}{\log^3 x} +
-O\left( \frac{x \log \log x}{\log^3 x} \right).
-$$
-
-This is the form
-$\frac{x \log \log x \, \log \log \log x}{\log^3 x} (1 + O(1 / \log \log \log x))$ with the main
-factor multiplied out.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Corollary 1 (`integers-2024-A99-cor-1`). -/
-public theorem_wanted primes_of_semiprime_index_count_sub_semiprimes_of_prime_index :
-    (∀ᶠ x : ℝ in atTop,
-      Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 2 [1] ∧ (n : ℝ) ≤ x} <
-        Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 1 [2] ∧ (n : ℝ) ≤ x}) ∧
-    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 1 [2] ∧ (n : ℝ) ≤ x} : ℝ) -
-        Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 2 [1] ∧ (n : ℝ) ≤ x} -
-        x * Real.log (Real.log x) * Real.log (Real.log (Real.log x)) / Real.log x ^ 3)
       =O[atTop] fun x => x * Real.log (Real.log x) / Real.log x ^ 3
 
 /-- **Size of the nth almost prime of almost prime index.** Let $j, k \ge 1$ be integers and, for
