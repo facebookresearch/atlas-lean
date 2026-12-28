@@ -26,8 +26,9 @@ import Mathlib.Tactic.Ring
 
 On the triangle $0 < y < x < \pi$, write $S_{pq}(x,y) = \sin(px)\sin(qy)$ for positive
 integers $p, q$. Combining $S_{pq}$ and $S_{qp}$ produces Dirichlet modes $S_{pq} - S_{qp}$
-(for $p \ne q$) and Neumann modes $S_{pq} + S_{qp}$ (allowing $p = q$) for the negative
-Laplacian $-\Delta = -\partial_x^2 - \partial_y^2$ with eigenvalue $p^2 + q^2$.
+(for $p \ne q$) and mixed Dirichlet–Neumann modes $S_{pq} + S_{qp}$ (allowing $p = q$, with
+Dirichlet data on $y = 0$ and $x = \pi$ and Neumann data only on the diagonal $x = y$) for
+the negative Laplacian $-\Delta = -\partial_x^2 - \partial_y^2$ with eigenvalue $p^2 + q^2$.
 
 ## Main results
 
