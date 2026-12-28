@@ -8,12 +8,13 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`lean/OAI/Analysis/JiangSu/Model.lean` and `lean/OAI/Analysis/TracialSplitting/FaithfulRepresentations.lean` (openai/math, commit 3344da59991ed94f9ba711217b29c1d760badfa6):
+`lean/OAI/Analysis/JiangSu/Model.lean` and
+`lean/OAI/Analysis/TracialSplitting/FaithfulRepresentations.lean`
+(openai/math, commit 3344da59991ed94f9ba711217b29c1d760badfa6):
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
 public import Mathlib.Analysis.CStarAlgebra.Unitization
@@ -22,6 +23,8 @@ public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import MathlibExt.Analysis.CStarAlgebra.HilbertDirectSum
 public import MathlibExt.Analysis.InnerProductSpace.TensorProduct.OperatorFaithfulness
+
+/-! # Dimension-drop, limit and spatial model specifications -/
 
 @[expose] public section
 
@@ -35,13 +38,19 @@ open scoped ComplexOrder TensorProduct Kronecker ENNReal CStarAlgebra InnerProdu
 
 namespace SpecifiedJiangSuModelsWanted
 
+/-- The closed real interval `[0, 1]`. -/
 abbrev Interval := Set.Icc (0 : ℝ) 1
+/-- Complex matrices on `Fin p`, with their C*-algebra norm. -/
 abbrev Mat (p : ℕ) := CStarMatrix (Fin p) (Fin p) ℂ
+/-- Complex matrices on `Fin p × Fin q`, with their C*-algebra norm. -/
 abbrev TensorMat (p q : ℕ) := CStarMatrix (Fin p × Fin q) (Fin p × Fin q) ℂ
 
+/-- The endpoint `0` of the interval. -/
 def leftEndpoint : Interval := ⟨0, by norm_num⟩
+/-- The endpoint `1` of the interval. -/
 def rightEndpoint : Interval := ⟨1, by norm_num⟩
 
+/-- The star homomorphism sending a matrix `x` on `Fin p` to `x ⊗ 1` on `Fin p × Fin q`. -/
 def leftAmplification (p q : ℕ) : Mat p →⋆ₐ[ℂ] TensorMat p q where
   toFun x := CStarMatrix.ofMatrix
     (CStarMatrix.ofMatrix.symm x ⊗ₖ (1 : Matrix (Fin q) (Fin q) ℂ))
@@ -68,6 +77,7 @@ def leftAmplification (p q : ℕ) : Mat p →⋆ₐ[ℂ] TensorMat p q where
       (Matrix.conjTranspose_kronecker (CStarMatrix.ofMatrix.symm x)
         (1 : Matrix (Fin q) (Fin q) ℂ)).symm
 
+/-- The star homomorphism sending a matrix `x` on `Fin q` to `1 ⊗ x` on `Fin p × Fin q`. -/
 def rightAmplification (p q : ℕ) : Mat q →⋆ₐ[ℂ] TensorMat p q where
   toFun x := CStarMatrix.ofMatrix
     ((1 : Matrix (Fin p) (Fin p) ℂ) ⊗ₖ CStarMatrix.ofMatrix.symm x)
@@ -94,6 +104,7 @@ def rightAmplification (p q : ℕ) : Mat q →⋆ₐ[ℂ] TensorMat p q where
       (Matrix.conjTranspose_kronecker (1 : Matrix (Fin p) (Fin p) ℂ)
         (CStarMatrix.ofMatrix.symm x)).symm
 
+/-- Evaluation of a continuous matrix-valued function at `t` as a star homomorphism. -/
 def evalHom (p q : ℕ) (t : Interval) :
     C(Interval, TensorMat p q) →⋆ₐ[ℂ] TensorMat p q where
   toFun f := f t
@@ -135,8 +146,11 @@ instance dimensionDropCStar (p q : ℕ) : CStarAlgebra ↥(dimensionDrop p q) :=
 
 namespace OriginalJiangSu
 
+/-- A pair of coprime natural numbers, both strictly larger than one. -/
 structure Pair where
+  /-- The first matrix size. -/
   p : ℕ
+  /-- The second matrix size. -/
   q : ℕ
   p_gt : 1 < p
   q_gt : 1 < q
@@ -148,14 +162,23 @@ k` and `q * l` coprime; natural numbers `r`, `s`, `gamma` and `delta` with `0 < 
 `lower = l * r`, `upper = k * s` and `middle` with `lower + upper + middle = k * l`, `upper + middle
 = q * l * delta` and `lower + middle = p * k * gamma`. -/
 structure Multiplicities (p q : ℕ) where
+  /-- Prime multiplier of the first size, at least `4 * q`. -/
   k : ℕ
+  /-- Prime multiplier of the second size, at least `4 * p`. -/
   l : ℕ
+  /-- The positive lower-block parameter `r < q` with `lower = l * r`. -/
   r : ℕ
+  /-- The positive upper-block parameter `s < p` with `upper = k * s`. -/
   s : ℕ
+  /-- The multiplicity `gamma` with `lower + middle = (p * k) * gamma`. -/
   gamma : ℕ
+  /-- The multiplicity `delta` with `upper + middle = (q * l) * delta`. -/
   delta : ℕ
+  /-- Number of blocks following the lower eigenpath. -/
   lower : ℕ
+  /-- Number of blocks following the upper eigenpath. -/
   upper : ℕ
+  /-- Number of blocks fixed at the midpoint. -/
   middle : ℕ
   k_pos : 0 < k
   l_pos : 0 < l
@@ -192,21 +215,26 @@ structure SourceChoices : Prop where
 
 namespace OriginalJiangSu
 
+/-- Classically chosen admissible multiplicities for `x`. -/
 def multiplicities (c : SourceChoices) (x : Pair) : Multiplicities x.p x.q :=
   Classical.choice (c.multiplicities_exists x)
 
+/-- The next pair, multiplying the two sizes by the chosen primes `k` and `l`. -/
 def Pair.next (c : SourceChoices) (x : Pair) : Pair :=
   let m := multiplicities c x
   ⟨x.p * m.k, x.q * m.l, by nlinarith [x.p_gt, m.k_pos],
     by nlinarith [x.q_gt, m.l_pos], m.target_coprime⟩
 
+/-- The sequence starting at `(2, 3)` and iterating `Pair.next`. -/
 def pair (c : SourceChoices) : ℕ → Pair
   | 0 => ⟨2, 3, by decide, by decide, by decide⟩
   | n + 1 => (pair c n).next c
 
+/-- The disjoint sum of the lower, upper and middle block indices. -/
 abbrev Index {p q : ℕ} (m : Multiplicities p q) :=
   Fin m.lower ⊕ (Fin m.upper ⊕ Fin m.middle)
 
+/-- The sampling point at `t`: `t / 2`, `(t + 1) / 2` or `1 / 2`, according to the block. -/
 def eigenvalue {p q : ℕ} (m : Multiplicities p q) (i : Index m) (t : Interval) :
     Interval :=
   match i with
@@ -214,12 +242,15 @@ def eigenvalue {p q : ℕ} (m : Multiplicities p q) (i : Index m) (t : Interval)
   | .inr (.inl _) => ⟨(t.1 + 1) / 2, by constructor <;> linarith [t.2.1, t.2.2]⟩
   | .inr (.inr _) => ⟨1 / 2, by norm_num⟩
 
+/-- Swap the first two summands of a right-associated sum of three types. -/
 def sumSwapFirst (α β γ : Type*) : (α ⊕ (β ⊕ γ)) ≃ (β ⊕ (α ⊕ γ)) where
   toFun | .inl a => .inr (.inl a) | .inr (.inl b) => .inl b | .inr (.inr c) => .inr (.inr c)
   invFun | .inl b => .inr (.inl b) | .inr (.inl a) => .inl a | .inr (.inr c) => .inr (.inr c)
   left_inv := by rintro (a | b | c) <;> rfl
   right_inv := by rintro (b | a | c) <;> rfl
 
+/-- Group the lower blocks separately from the upper and middle blocks, with multiplicities for
+the endpoint at zero. -/
 def zeroBlockEquiv {p q : ℕ} (m : Multiplicities p q) : Index m ≃
     ((Fin m.r × Fin m.l) ⊕ (Fin m.delta × (Fin q × Fin m.l))) :=
   Equiv.sumCongr
@@ -228,6 +259,8 @@ def zeroBlockEquiv {p q : ℕ} (m : Multiplicities p q) : Index m ≃
     (Fintype.equivOfCardEq (by simpa only [Fintype.card_sum, Fintype.card_prod,
       Fintype.card_fin, Nat.mul_comm] using m.zero_count))
 
+/-- Group the upper blocks separately from the lower and middle blocks, with multiplicities for
+the endpoint at one. -/
 def oneBlockEquiv {p q : ℕ} (m : Multiplicities p q) : Index m ≃
     ((Fin m.s × Fin m.k) ⊕ (Fin m.gamma × (Fin p × Fin m.k))) :=
   (sumSwapFirst _ _ _).trans (Equiv.sumCongr
@@ -236,6 +269,7 @@ def oneBlockEquiv {p q : ℕ} (m : Multiplicities p q) : Index m ≃
     (Fintype.equivOfCardEq (by simpa only [Fintype.card_sum, Fintype.card_prod,
       Fintype.card_fin, Nat.mul_comm] using m.one_count)))
 
+/-- Regroup indices to single out the common right factor `κ × ν` at zero. -/
 def endpointLeftEquiv (ι κ α β ν : Type*) :
     ((ι × κ) × ((α × ν) ⊕ (β × (κ × ν)))) ≃
       (((ι × α) ⊕ ((ι × κ) × β)) × (κ × ν)) where
@@ -248,6 +282,7 @@ def endpointLeftEquiv (ι κ α β ν : Type*) :
   left_inv := by rintro ⟨⟨i, k⟩, ⟨a, l⟩ | ⟨b, kl⟩⟩ <;> rfl
   right_inv := by rintro ⟨⟨i, a⟩ | ⟨⟨i, k⟩, b⟩, ⟨k', l⟩⟩ <;> rfl
 
+/-- Regroup indices to single out the common left factor `ι × ν` at one. -/
 def endpointRightEquiv (ι κ α β ν : Type*) :
     ((ι × κ) × ((α × ν) ⊕ (β × (ι × ν)))) ≃
       ((ι × ν) × ((κ × α) ⊕ ((ι × κ) × β))) where
@@ -260,6 +295,7 @@ def endpointRightEquiv (ι κ α β ν : Type*) :
   left_inv := by rintro ⟨⟨i, k⟩, ⟨a, l⟩ | ⟨b, il⟩⟩ <;> rfl
   right_inv := by rintro ⟨⟨i, l⟩, ⟨k, a⟩ | ⟨⟨i', k⟩, b⟩⟩ <;> rfl
 
+/-- Index the blocks by the next pair of matrix sizes using the grouping at zero. -/
 def zeroIndexEquiv {p q : ℕ} (m : Multiplicities p q) :
     ((Fin p × Fin q) × Index m) ≃ (Fin (p * m.k) × Fin (q * m.l)) :=
   (Equiv.prodCongr (Equiv.refl _) (zeroBlockEquiv m)).trans
@@ -268,6 +304,7 @@ def zeroIndexEquiv {p q : ℕ} (m : Multiplicities p q) :
         Fintype.card_fin] using m.zero_reduced))
       (Fintype.equivOfCardEq (by simp))))
 
+/-- Index the blocks by the next pair of matrix sizes using the grouping at one. -/
 def oneIndexEquiv {p q : ℕ} (m : Multiplicities p q) :
     ((Fin p × Fin q) × Index m) ≃ (Fin (p * m.k) × Fin (q * m.l)) :=
   (Equiv.prodCongr (Equiv.refl _) (oneBlockEquiv m)).trans
@@ -276,6 +313,7 @@ def oneIndexEquiv {p q : ℕ} (m : Multiplicities p q) :
       (Fintype.equivOfCardEq (by simpa only [Fintype.card_sum, Fintype.card_prod,
         Fintype.card_fin] using m.one_reduced))))
 
+/-- The unitary given by the permutation matrix of the inverse permutation. -/
 def permutationUnitary {ι : Type*} [Fintype ι] [DecidableEq ι]
     (e : Equiv.Perm ι) : unitary (CStarMatrix ι ι ℂ) :=
   ⟨CStarMatrix.ofMatrix ((e⁻¹).permMatrix ℂ), by
@@ -306,6 +344,7 @@ def stepValue (c : SourceChoices) {p q : ℕ} (m : Multiplicities p q)
         (fun i : Index m => CStarMatrix.ofMatrix.symm (f (eigenvalue m i t))))) *
     star (u : TensorMat (p * m.k) (q * m.l))
 
+/-- The dimension-drop algebra at the `n`-th pair. -/
 abbrev Stage (c : SourceChoices) (n : ℕ) :=
   ↥(dimensionDrop (pair c n).p (pair c n).q)
 
@@ -316,6 +355,7 @@ instance stageNontrivial (c : SourceChoices) (n : ℕ) : Nontrivial (Stage c n) 
 
 end OriginalJiangSu
 
+/-- Bounded families in the stage algebras, with the supremum norm. -/
 abbrev BoundedFamilies (c : SourceChoices) : Type := ↥(lp (OriginalJiangSu.Stage c) ∞)
 
 /-- The submodule of bounded families `x` whose stage norms `‖x n‖` tend to `0`. -/
@@ -333,11 +373,14 @@ def vanishing (c : SourceChoices) : Submodule ℂ (BoundedFamilies c) where
     change Tendsto (fun n => ‖z • x n‖) atTop (𝓝 0)
     simpa only [norm_smul, mul_zero] using (tendsto_const_nhds (x := ‖z‖)).mul hx
 
+/-- The quotient of bounded stage families by the submodule of norm-null families. -/
 def FamilyQuotient (c : SourceChoices) := BoundedFamilies c ⧸ vanishing c
 
+/-- The class of a bounded family modulo the norm-null families. -/
 def quotientMk (c : SourceChoices) (x : BoundedFamilies c) : FamilyQuotient c :=
   Submodule.Quotient.mk (p := vanishing c) x
 
+/-- Pointwise product of bounded stage families. -/
 def boundedProduct (c : SourceChoices) (x y : BoundedFamilies c) : BoundedFamilies c :=
   ⟨fun n => x n * y n, memℓp_infty ⟨‖x‖ * ‖y‖, by
     rintro _ ⟨n, rfl⟩
@@ -345,14 +388,17 @@ def boundedProduct (c : SourceChoices) (x y : BoundedFamilies c) : BoundedFamili
       (lp.norm_apply_le_norm (by simp) x n) (lp.norm_apply_le_norm (by simp) y n)
       (norm_nonneg _) (norm_nonneg _))⟩⟩
 
+/-- Pointwise adjoint of a bounded stage family. -/
 def boundedStar (c : SourceChoices) (x : BoundedFamilies c) : BoundedFamilies c :=
   ⟨fun n => star (x n), memℓp_infty ⟨‖x‖, by
     rintro _ ⟨n, rfl⟩
     simpa only [norm_star] using lp.norm_apply_le_norm (by simp) x n⟩⟩
 
+/-- The bounded family of stage units. -/
 def boundedOne (c : SourceChoices) : BoundedFamilies c :=
   ⟨fun _ => 1, memℓp_infty ⟨1, by rintro _ ⟨n, rfl⟩; simp⟩⟩
 
+/-- The composite along `step` from stage `n` to stage `m` for `n ≤ m`. -/
 def sequenceHom (c : SourceChoices)
     (step : ∀ n, OriginalJiangSu.Stage c n →⋆ₐ[ℂ] OriginalJiangSu.Stage c (n + 1))
     {n m : ℕ} (h : n ≤ m) : OriginalJiangSu.Stage c n →⋆ₐ[ℂ] OriginalJiangSu.Stage c m :=
@@ -382,6 +428,7 @@ scalar multiples, products, star and unit and the class of `x` has norm `limsup 
 sending each `a` to the class of its `stageFamily`; and a star subalgebra `limitAlgebra` whose
 carrier is the closure of the union of the stage images. -/
 structure InductiveModel (c : SourceChoices) where
+  /-- Star homomorphisms from each stage to its successor. -/
   step : ∀ n, OriginalJiangSu.Stage c n →⋆ₐ[ℂ] OriginalJiangSu.Stage c (n + 1)
   step_apply : ∀ (n : ℕ) (a : OriginalJiangSu.Stage c n) (t : Interval),
     (step n a : C(Interval, TensorMat (OriginalJiangSu.pair c (n + 1)).p
@@ -391,6 +438,7 @@ structure InductiveModel (c : SourceChoices) where
   step_injective : ∀ n, Function.Injective (step n)
   map_norm : ∀ {n m : ℕ} (h : n ≤ m) (a : OriginalJiangSu.Stage c n),
     ‖sequenceHom c step h a‖ = ‖a‖
+  /-- The C*-algebra structure on the quotient by norm-null families. -/
   [quotientCStar : CStarAlgebra (FamilyQuotient c)]
   mk_zero : quotientMk c 0 = 0
   mk_add : ∀ x y : BoundedFamilies c,
@@ -407,9 +455,11 @@ structure InductiveModel (c : SourceChoices) where
   mk_one : quotientMk c (boundedOne c) = 1
   norm_mk : ∀ x : BoundedFamilies c,
     ‖(quotientMk c x)‖ = limsup (fun n => ‖x n‖) atTop
+  /-- Star homomorphisms into the quotient given by the classes of the stage tails. -/
   stage : ∀ n, OriginalJiangSu.Stage c n →⋆ₐ[ℂ] FamilyQuotient c
   stage_apply : ∀ (n : ℕ) (a : OriginalJiangSu.Stage c n),
     stage n a = quotientMk c (stageFamily c step (fun h a => (map_norm h a).le) n a)
+  /-- The norm closure of the union of the stage images. -/
   limitAlgebra : StarSubalgebra ℂ (FamilyQuotient c)
   limit_carrier : (limitAlgebra : Set (FamilyQuotient c)) =
     closure {x | ∃ (n : ℕ) (a : OriginalJiangSu.Stage c n), stage n a = x}
@@ -433,17 +483,21 @@ namespace ActualSpatial
 
 universe u v
 
+/-- Positive complex-linear functionals on `A` with value `1` at `1`. -/
 abbrev StateIndex (A : Type u) [CStarAlgebra A] [PartialOrder A] :=
   {f : A →ₚ[ℂ] ℂ // f 1 = 1}
 
+/-- The Hilbert direct sum of the GNS spaces of all states on `A`. -/
 abbrev StateHilbertSpace (A : Type u) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
     Type u :=
   ↥(lp (fun f : StateIndex A => f.1.GNS) 2)
 
+/-- The direct sum of the GNS representations of all states on `A`. -/
 def representation (A : Type u) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
     A →⋆ₐ[ℂ] (StateHilbertSpace A →L[ℂ] StateHilbertSpace A) :=
   StarAlgHom.hilbertDirectSum (fun f : StateIndex A => f.1.gnsStarAlgHom)
 
+/-- The completion of the tensor product of the two state Hilbert spaces. -/
 def Hilbert (A : Type u) (D : Type v) [CStarAlgebra A] [CStarAlgebra D]
     [PartialOrder A] [StarOrderedRing A] [PartialOrder D] [StarOrderedRing D] :=
   UniformSpace.Completion (StateHilbertSpace A ⊗[ℂ] StateHilbertSpace D)
@@ -466,6 +520,7 @@ instance hilbertCompleteSpace (A : Type u) (D : Type v) [CStarAlgebra A] [CStarA
   inferInstanceAs (CompleteSpace
     (UniformSpace.Completion (StateHilbertSpace A ⊗[ℂ] StateHilbertSpace D)))
 
+/-- The algebra of bounded operators on the completed tensor product. -/
 abbrev Op (A : Type u) (D : Type v) [CStarAlgebra A] [CStarAlgebra D]
     [PartialOrder A] [StarOrderedRing A] [PartialOrder D] [StarOrderedRing D] :=
   Hilbert A D →L[ℂ] Hilbert A D
@@ -481,18 +536,24 @@ def tensorAction (A : Type u) (D : Type v) [CStarAlgebra A] [CStarAlgebra D]
   TensorProduct.mapLCompletionLinear.comp
     (TensorProduct.map (representation A).toLinearMap (representation D).toLinearMap)
 
+/-- The norm closure of the tensor action range for two star-ordered unital C*-algebras,
+with faithful state representations and commuting factor maps. -/
 structure UnitalModel (A : Type u) (D : Type v) [CStarAlgebra A] [CStarAlgebra D]
     [PartialOrder A] [StarOrderedRing A] [PartialOrder D] [StarOrderedRing D] where
+  /-- The norm closure of the range of the tensor action. -/
   tensor : StarSubalgebra ℂ (Op A D)
   tensor_carrier : (tensor : Set (Op A D)) = closure (Set.range (tensorAction A D))
   faithful_A : Function.Injective (representation A)
   faithful_D : Function.Injective (representation D)
+  /-- The homomorphism corresponding to `a ↦ a ⊗ 1`. -/
   left : A →⋆ₐ[ℂ] tensor
+  /-- The homomorphism corresponding to `d ↦ 1 ⊗ d`. -/
   right : D →⋆ₐ[ℂ] tensor
   left_apply : ∀ a : A, (left a : Op A D) = tensorAction A D (a ⊗ₜ[ℂ] (1 : D))
   right_apply : ∀ d : D, (right d : Op A D) = tensorAction A D ((1 : A) ⊗ₜ[ℂ] d)
   commute : ∀ (a : A) (d : D), Commute (left a) (right d)
 
+/-- The carrier of the unital spatial model. -/
 abbrev Tensor {A : Type u} {D : Type v} [CStarAlgebra A] [CStarAlgebra D]
     [PartialOrder A] [StarOrderedRing A] [PartialOrder D] [StarOrderedRing D]
     (t : UnitalModel A D) := ↥t.tensor
@@ -505,9 +566,12 @@ instance tensorCStar {A : Type u} {D : Type v} [CStarAlgebra A] [CStarAlgebra D]
     exact isClosed_closure
   exact StarSubalgebra.cstarAlgebra t.tensor
 
+/-- A two-sided ideal in the unital spatial model for the unitization of `A` and `D`, equal to the
+closed span of products of coefficients from `A` and `D`. -/
 structure NonunitalModel (A : Type u) (D : Type v)
     [NonUnitalCStarAlgebra A] [CStarAlgebra D] [PartialOrder D] [StarOrderedRing D]
     (t : UnitalModel (Unitization ℂ A) D) where
+  /-- The closed coefficient ideal in the given unital model. -/
   ideal : NonUnitalStarSubalgebra ℂ (Tensor t)
   ideal_carrier : (ideal : Set (Tensor t)) =
     closure (Submodule.span ℂ (Set.range (fun z : A × D =>
@@ -515,6 +579,7 @@ structure NonunitalModel (A : Type u) (D : Type v)
   mul_left : ∀ (x : Tensor t) (y : ideal), x * y.1 ∈ ideal
   mul_right : ∀ (x : Tensor t) (y : ideal), y.1 * x ∈ ideal
 
+/-- The carrier of the closed ideal of the nonunital spatial model. -/
 abbrev NonunitalTensor {A : Type u} {D : Type v}
     [NonUnitalCStarAlgebra A] [CStarAlgebra D] [PartialOrder D] [StarOrderedRing D]
     {t : UnitalModel (Unitization ℂ A) D} (i : NonunitalModel A D t) := ↥i.ideal
@@ -541,10 +606,14 @@ commute; and for every C*-algebra `A`, not necessarily unital, and every such `D
 D` in the spatial model of the unitization of `A` with `D`, a two-sided ideal. -/
 structure SpecifiedModels where
   choices : SourceChoices
+  /-- The dimension-drop inductive system and its limit for the specified choices. -/
   system : InductiveModel choices
+  /-- The unital spatial model for each pair of star-ordered unital C*-algebras. -/
   spatial : ∀ (A : Type u) (D : Type v) [CStarAlgebra A] [CStarAlgebra D]
     [PartialOrder A] [StarOrderedRing A] [PartialOrder D] [StarOrderedRing D],
     ActualSpatial.UnitalModel A D
+  /-- The coefficient ideal for each possibly nonunital first factor in the spatial model of its
+  unitization and the second factor. -/
   nonunital : ∀ (A : Type u) (D : Type v) [NonUnitalCStarAlgebra A] [CStarAlgebra D]
     [PartialOrder D] [StarOrderedRing D],
     ActualSpatial.NonunitalModel A D (spatial (Unitization ℂ A) D)
@@ -566,34 +635,5 @@ def NonunitalAbsorbs (m : SpecifiedModels.{u, 0}) (A : Type u) [NonUnitalCStarAl
   letI : PartialOrder D := CStarAlgebra.spectralOrder D
   letI : StarOrderedRing D := CStarAlgebra.spectralOrderedRing D
   Nonempty (A ≃⋆ₐ[ℂ] ActualSpatial.NonunitalTensor (m.nonunital A D))
-
-/-- Construct the specified Jiang–Su inductive limit and the spatial tensor models.
-The stages are the endpoint-restricted prime dimension-drop algebras, starting at `(2,3)`.
-`SourceChoices` records only existence proofs: admissible multiplicities and unitary paths are
-fixed by classical choice. `step_apply` prescribes the lower, upper and middle eigenpaths, the
-source's endpoint reindexings and permutation-unitary conjugation. `norm_mk`, `stage_apply` and
-`limit_carrier` prescribe the bounded-family quotient, eventual tails and norm-closed limit.
-The spatial carriers are the closed tensor-action ranges on the actual state-GNS Hilbert sums;
-the nonunital carriers are the closed coefficient ideals in the unitized spatial product.
-The unital factors carry partial orders making them star-ordered rings, as in the source.
-The complex unitization and the Jiang–Su limit use their spectral orders.
-`UnitalAbsorbs` and `NonunitalAbsorbs` define absorption by complex star-algebra equivalence onto
-these whole carriers. No assertion of absorption for arbitrary algebras is made.
-
-Primary mathematical source: X. Jiang and H. Su, “On a simple unital projectionless
-C*-algebra”, American Journal of Mathematics 121 (1999), 359–413, for the inductive-limit
-construction from prime dimension-drop algebras. The start at `(2,3)`, the prime multiplier
-bounds `k ≥ 4q` and `l ≥ 4p`, and the explicit reindexings specify the formalization below;
-this statement does not identify those particular choices with choices in the paper.
-The state-GNS spatial tensor models are credited separately to the formalization references.
-
-Formalization references: `OAI.OriginalJiangSu` and `OAI.ActualSpatial` in
-[openai/math](https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6),
-`lean/OAI/Analysis/JiangSu/Model.lean`,
-lines 2628–2726, 2788–3005, 3270–3316, 3409–3756 and 3768–4057;
-the state-GNS index and representation are in `TracialSplitting/FaithfulRepresentations.lean`
-at the same revision. The assembly parameters record missing construction data, rather than an
-alternative presentation; every algebra, norm, embedding and tensor carrier is prescribed. -/
-public def_wanted specifiedJiangSuModels : SpecifiedModels.{u, v}
 
 end SpecifiedJiangSuModelsWanted
