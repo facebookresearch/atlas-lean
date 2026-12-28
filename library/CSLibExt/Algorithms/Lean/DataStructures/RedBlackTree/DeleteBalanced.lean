@@ -937,18 +937,6 @@ private theorem colorBB_balRight_ne_red {α : Type u} {color : Color}
   | emptyBB => exact colorBB_fixRight_ne_red hc
   | nodeBB _ _ _ => exact colorBB_fixRight_ne_red hc
 
-private theorem erase_cons_tail_of_ne {α : Type u} [LinearOrder α] {a b : α}
-    {l : List α} (h : b ≠ a) : (b :: l).erase a = b :: l.erase a :=
-  List.erase_cons_tail (fun hb => h (beq_iff_eq.mp hb))
-
-private theorem erase_append_of_not_mem_right {α : Type u} [LinearOrder α]
-    {x : α} {left right : List α} (hx : x ∉ right) :
-    (left ++ right).erase x = left.erase x ++ right := by
-  by_cases hxLeft : x ∈ left
-  · rw [List.erase_append, ite_eq_left hxLeft]
-  · rw [List.erase_append, ite_eq_right hxLeft, List.erase_of_not_mem hx,
-      List.erase_of_not_mem hxLeft]
-
 private theorem minKey_eq_none {α : Type u} {tree : Tree α} :
     minKey tree = none ↔ tree = .empty := by
   cases tree with
@@ -983,15 +971,13 @@ private theorem inorderBB_del {α : Type u} [LinearOrder α] (tree : Tree α) :
       · have hdelEq : del x (.node color left key right) =
             balLeft color (del x left) key right := by
           simp [del, hlt]
-        have hnot : x ∉ key :: inorder right := by
-          intro hx
-          rw [List.mem_cons] at hx
-          rcases hx with hx | hx
-          · exact ne_of_lt hlt hx
-          · rw [mem_inorder] at hx
-            exact lt_asymm hlt ((all_iff_forall_mem.mp hAllR) x hx)
         rw [hdelEq, inorder_balLeft, ihL hOrdL x, inorder_node]
-        exact (erase_append_of_not_mem_right hnot).symm
+        by_cases hxL : x ∈ inorder left
+        · rw [List.erase_append_left _ hxL]
+        · have hnot : x ∉ key :: inorder right :=
+            List.not_mem_cons_of_ne_of_not_mem (ne_of_lt hlt) fun hx =>
+              lt_asymm hlt ((all_iff_forall_mem.mp hAllR) x (mem_inorder.mp hx))
+          rw [List.erase_append_right _ hxL, List.erase_of_not_mem hxL, List.erase_of_not_mem hnot]
       · by_cases hgt : key < x
         · have hdelEq : del x (.node color left key right) =
               balRight color left key (del x right) := by
@@ -1002,7 +988,7 @@ private theorem inorderBB_del {α : Type u} [LinearOrder α] (tree : Tree α) :
             exact lt_asymm hgt ((all_iff_forall_mem.mp hAllL) x hx)
           rw [hdelEq, inorder_balRight, ihR hOrdR x, inorder_node,
             List.erase_append_right _ hxL,
-            erase_cons_tail_of_ne (ne_of_lt hgt)]
+            List.erase_cons_tail (not_beq_of_ne (ne_of_lt hgt))]
         · have hxEq : key = x :=
             (le_antisymm (le_of_not_gt hgt) (le_of_not_gt hlt)).symm
           subst hxEq
@@ -1239,14 +1225,8 @@ double-black method if and only if $y$ is a key of $t$ and $y \ne x$. -/
 public theorem mem_deleteBal {α : Type u} [LinearOrder α] {x y : α}
     {tree : Tree α} (hTree : Ordered tree) :
     y ∈ deleteBal x tree ↔ y ∈ tree ∧ y ≠ x := by
-  rw [← mem_inorder, ← mem_inorder, inorder_deleteBal hTree]
-  constructor
-  · intro hy
-    refine ⟨List.mem_of_mem_erase hy, ?_⟩
-    rintro rfl
-    exact (inorder_nodup hTree).not_mem_erase hy
-  · rintro ⟨hy, hxy⟩
-    exact (List.mem_erase_of_ne hxy).mpr hy
+  rw [← mem_inorder, ← mem_inorder, inorder_deleteBal hTree,
+    (inorder_nodup hTree).mem_erase_iff, and_comm]
 
 /-- **The deleted key is absent after double-black deletion.** Let $\alpha$ be a linearly
 ordered type and $t$ a red-black tree with keys in $\alpha$ that is ordered, that is, at every
@@ -1266,7 +1246,7 @@ public theorem ordered_deleteBal {α : Type u} [LinearOrder α] {x : α}
     {tree : Tree α} (hTree : Ordered tree) : Ordered (deleteBal x tree) := by
   apply ordered_of_pairwise_inorder
   rw [inorder_deleteBal hTree]
-  exact (ordered_inorder hTree).sublist List.erase_sublist
+  exact (ordered_inorder hTree).erase x
 
 /-- **Double-black deletion yields a valid tree from the structural invariants.** Let $\alpha$
 be a linearly ordered type and $t$ a red-black tree with keys in $\alpha$ that is ordered,
