@@ -19,13 +19,15 @@ import Mathlib.LinearAlgebra.DFinsupp
 /-!
 # The Lefschetz decomposition for graded `sl₂`-pairs
 
-Let `K` be a field of characteristic zero and `A` a `K`-module with submodules `grade k`,
-`k ∈ ℤ`, vanishing outside `[0, 2n]`. Let `L` and `Λ` be endomorphisms of `A` of degrees `+2` and
-`-2` such that the commutator `⁅L, Λ⁆ = L Λ - Λ L` acts on `grade k` as multiplication by `k - n`
-(`Module.End.IsLefschetzPair`). This is the situation of an `sl₂`-triple `(H, L, Λ)`
-(`IsSl2Triple H L Λ` in `Module.End K A`) in which `H` acts on `grade k` as `k - n`
-(`Module.End.IsLefschetzPair.of_lie_eq`), as for the Lefschetz operator of a Kähler form and its
-adjoint on the exterior algebra of a hermitian vector space of complex dimension `n`.
+Let `K` be a division ring of characteristic zero and `A` a `K`-module with submodules
+`grade k`, `k ∈ ℤ`, vanishing outside `[0, 2n]`. Let `L` and `Λ` be endomorphisms of `A` of
+degrees `+2` and `-2` such that the commutator `⁅L, Λ⁆ = L Λ - Λ L` acts on `grade k` as
+multiplication by `k - n` (`Module.End.IsLefschetzPair`). This is the situation of an
+`sl₂`-triple `(H, L, Λ)` (`IsSl2Triple H L Λ` in `Module.End K A`) in which `H` acts on `grade k`
+as `k - n` (`Module.End.IsLefschetzPair.of_lie_eq`), as for the Lefschetz operator of a Kähler
+form and its adjoint on the exterior algebra of a hermitian vector space of complex dimension `n`.
+The definitions and the formulas for strings of primitive vectors only need `K` to be a ring; the
+usual setting of a field of characteristic zero (`ℝ` or `ℂ` in Huybrechts) is a special case.
 
 The *primitive* part of degree `j` is `P j = grade j ⊓ ker Λ` (`Module.End.lefschetzPrimitive`).
 We prove:
@@ -55,7 +57,9 @@ argument to the pair `(Λ, L)` with the reversed grading, on `2 n - k` (for `k �
 ## References
 
 * D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer (2005), Section 1.2,
-  Proposition 1.2.30 (the Lefschetz decomposition, here for an abstract graded pair).
+  Proposition 1.2.30 (the Lefschetz decomposition, stated there over `ℝ` and `ℂ`; it is the
+  special case of the results here for an abstract graded pair over a division ring of
+  characteristic zero).
 * Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
   publicly available.
 -/
@@ -66,7 +70,9 @@ open Finset
 
 namespace Module.End
 
-variable {K A : Type*} [Field K] [AddCommGroup A] [Module K A]
+section RingPart
+
+variable {K A : Type*} [Ring K] [AddCommGroup A] [Module K A]
 
 /-- A *Lefschetz pair* of endomorphisms `L`, `Λ` of `A` for a grading `grade : ℤ → Submodule K A` of
 length `2 n`: `L` raises degrees by `2`, `Λ` lowers them by `2`, the commutator `L Λ - Λ L` acts on
@@ -130,9 +136,8 @@ theorem symm (h : IsLefschetzPair L Λ grade n) :
     rwa [show 2 * (n : ℤ) - (k - 2) = 2 * n - k + 2 by ring]
   sub_apply_eq k x hx := by
     have := h.sub_apply_eq hx
-    rw [← neg_sub, this, ← neg_smul]
-    congr 1
-    push_cast
+    rw [← neg_sub, this, ← neg_smul, ← Int.cast_neg]
+    congr 2
     ring
   grade_eq_bot_of_lt k hk := h.grade_eq_bot_of_gt (by omega)
   grade_eq_bot_of_gt k hk := h.grade_eq_bot_of_lt (by omega)
@@ -174,8 +179,8 @@ private theorem apply_pow_succ_apply_of_mem (h : IsLefschetzPair L Λ grade n) {
     rw [zero_add, pow_one, pow_zero, one_apply_eq_self]
     calc Λ (L x) = L (Λ x) - ((k - n : ℤ) : K) • x := by rw [← key]; abel
       _ = _ := by
-          rw [sub_eq_add_neg, ← neg_smul]
-          congr 2
+          rw [sub_eq_add_neg, ← neg_smul, ← Int.cast_neg]
+          congr 3
           push_cast
           ring
   | succ j ih =>
@@ -193,8 +198,8 @@ private theorem apply_pow_succ_apply_of_mem (h : IsLefschetzPair L Λ grade n) {
             ((k + 2 * ((j + 1 : ℕ) : ℤ) - n : ℤ) : K) • (L ^ (j + 1)) x := by
           rw [ih, map_add, map_smul, e1, e2]
       _ = _ := by
-          rw [add_sub_assoc, ← sub_smul]
-          congr 2
+          rw [add_sub_assoc, ← sub_smul, ← Int.cast_sub]
+          congr 3
           push_cast
           ring
 
@@ -215,11 +220,22 @@ theorem pow_apply_pow_add_apply (h : IsLefschetzPair L Λ grade n) {j : ℤ} {p 
   | zero => simp
   | succ s ih =>
     rw [pow_succ, mul_apply_eq_comp, ← add_assoc, h.apply_pow_succ_apply hp, map_smul, ih,
-      smul_smul, prod_Ico_succ_top (by omega), mul_comm]
-    congr 1
+      smul_smul, ← Int.cast_mul, prod_Ico_succ_top (by omega)]
+    congr 2
     push_cast
     ring
 
+end IsLefschetzPair
+
+end RingPart
+
+section DivisionRingPart
+
+variable {K A : Type*} [DivisionRing K] [AddCommGroup A] [Module K A]
+
+namespace IsLefschetzPair
+
+variable {L Λ : Module.End K A} {grade : ℤ → Submodule K A} {n : ℕ}
 variable [CharZero K]
 
 /-- If a nonzero primitive vector `p` has degree `j`, then `j = n - m` for some `m : ℕ` with
@@ -247,16 +263,16 @@ private theorem exists_eq_sub (h : IsLefschetzPair L Λ grade n) {j : ℤ} {p : 
     omega
   · exact absurd key hm'
 
-/-- For a Lefschetz pair `L`, `Λ` for `grade` over a field `K` of characteristic zero, primitive
-vectors vanish in degrees `j > n`. -/
+/-- For a Lefschetz pair `L`, `Λ` for `grade` over a division ring `K` of characteristic zero,
+primitive vectors vanish in degrees `j > n`. -/
 theorem eq_zero_of_mem_lefschetzPrimitive_of_lt (h : IsLefschetzPair L Λ grade n) {j : ℤ}
     {p : A} (hp : p ∈ lefschetzPrimitive Λ grade j) (hj : (n : ℤ) < j) : p = 0 := by
   by_contra hp0
   obtain ⟨m, hm, -⟩ := h.exists_eq_sub hp hp0
   omega
 
-/-- For a Lefschetz pair `L`, `Λ` for `grade` over a field `K` of characteristic zero, a primitive
-vector `p` of degree `j` is killed by `L ^ m` whenever `n < j + m`. -/
+/-- For a Lefschetz pair `L`, `Λ` for `grade` over a division ring `K` of characteristic zero, a
+primitive vector `p` of degree `j` is killed by `L ^ m` whenever `n < j + m`. -/
 theorem pow_apply_eq_zero_of_mem_lefschetzPrimitive (h : IsLefschetzPair L Λ grade n) {j : ℤ}
     {p : A} (hp : p ∈ lefschetzPrimitive Λ grade j) {m : ℕ} (hm : (n : ℤ) < j + m) :
     (L ^ m) p = 0 := by
@@ -265,8 +281,8 @@ theorem pow_apply_eq_zero_of_mem_lefschetzPrimitive (h : IsLefschetzPair L Λ gr
   obtain ⟨m₀, hj, hm₀⟩ := h.exists_eq_sub hp hp0
   rw [show m = (m - (m₀ + 1)) + (m₀ + 1) by omega, pow_add, mul_apply_eq_comp, hm₀, map_zero]
 
-/-- For a Lefschetz pair `L`, `Λ` for `grade` over a field `K` of characteristic zero, if `p` is
-primitive of degree `j`, `j + m ≤ n` and `Λ ^ m (L ^ m p) = 0`, then `p = 0`. -/
+/-- For a Lefschetz pair `L`, `Λ` for `grade` over a division ring `K` of characteristic zero, if
+`p` is primitive of degree `j`, `j + m ≤ n` and `Λ ^ m (L ^ m p) = 0`, then `p = 0`. -/
 private theorem eq_zero_of_pow_apply_pow_apply_eq_zero (h : IsLefschetzPair L Λ grade n) {j : ℤ}
     {p : A} (hp : p ∈ lefschetzPrimitive Λ grade j) {m : ℕ} (hm : j + m ≤ n)
     (h0 : (Λ ^ m) ((L ^ m) p) = 0) : p = 0 := by
@@ -276,9 +292,9 @@ private theorem eq_zero_of_pow_apply_pow_apply_eq_zero (h : IsLefschetzPair L Λ
   rw [mem_Ico] at hi
   exact mul_ne_zero (by omega) (by omega)
 
-/-- For a Lefschetz pair `L`, `Λ` for `grade` over a field `K` of characteristic zero, on primitive
-vectors of degree `j`, `L ^ m` is injective for `j + m ≤ n`: if `p` is primitive of degree `j` and
-`j + m ≤ n`, then `L ^ m p = 0` if and only if `p = 0`. -/
+/-- For a Lefschetz pair `L`, `Λ` for `grade` over a division ring `K` of characteristic zero, on
+primitive vectors of degree `j`, `L ^ m` is injective for `j + m ≤ n`: if `p` is primitive of degree
+`j` and `j + m ≤ n`, then `L ^ m p = 0` if and only if `p = 0`. -/
 theorem pow_apply_eq_zero_iff_of_mem_lefschetzPrimitive
     (h : IsLefschetzPair L Λ grade n) {j : ℤ} {p : A} (hp : p ∈ lefschetzPrimitive Λ grade j)
     {m : ℕ} (hm : j + m ≤ n) : (L ^ m) p = 0 ↔ p = 0 := by
@@ -371,9 +387,9 @@ private theorem grade_le_iSup_of_ge (h : IsLefschetzPair L Λ grade n) {k : ℤ}
   exact Submodule.mem_iSup_of_mem (m - r)
     (Submodule.smul_mem _ _ (Submodule.mem_map_of_mem hp))
 
-/-- **The Lefschetz decomposition.** For a Lefschetz pair `L`, `Λ` for `grade` over a field `K` of
-characteristic zero and every degree `k`, `grade k` is the sum over `r : ℕ` of the images under
-`L ^ r` of the primitive parts of degree `k - 2 r`. Together with
+/-- **The Lefschetz decomposition.** For a Lefschetz pair `L`, `Λ` for `grade` over a division ring
+`K` of characteristic zero and every degree `k`, `grade k` is the sum over `r : ℕ` of the images
+under `L ^ r` of the primitive parts of degree `k - 2 r`. Together with
 `iSupIndep_map_pow_lefschetzPrimitive`, the sum is direct. -/
 theorem iSup_map_pow_lefschetzPrimitive (h : IsLefschetzPair L Λ grade n) (k : ℤ) :
     ⨆ r : ℕ, (lefschetzPrimitive Λ grade (k - 2 * r)).map (L ^ r) = grade k := by
@@ -421,7 +437,7 @@ private theorem eq_zero_of_sum_eq_zero (h : IsLefschetzPair L Λ grade n) (k : �
     · exact ih (fun r hr => hx r (mem_insert_of_mem hr)) hs r hr
 
 /-- **The Lefschetz decomposition is direct.** For a Lefschetz pair `L`, `Λ` for `grade` over a
-field `K` of characteristic zero and every degree `k`, the submodules `L ^ r (P (k - 2 r))`,
+division ring `K` of characteristic zero and every degree `k`, the submodules `L ^ r (P (k - 2 r))`,
 `r : ℕ`, of `grade k` are independent, where `P j` is the primitive part of degree `j`. -/
 theorem iSupIndep_map_pow_lefschetzPrimitive (h : IsLefschetzPair L Λ grade n)
     (k : ℤ) : iSupIndep fun r : ℕ => (lefschetzPrimitive Λ grade (k - 2 * r)).map (L ^ r) := by
@@ -439,9 +455,9 @@ theorem iSupIndep_map_pow_lefschetzPrimitive (h : IsLefschetzPair L Λ grade n)
 
 /-! ### Hard Lefschetz -/
 
-/-- **Hard Lefschetz.** For a Lefschetz pair `L`, `Λ` for `grade` over a field `K` of characteristic
-zero, and `k : ℤ`, `m : ℕ` with `k + m = n`, the map `L ^ m` is a bijection from `grade k` onto
-`grade (k + 2 m)`. -/
+/-- **Hard Lefschetz.** For a Lefschetz pair `L`, `Λ` for `grade` over a division ring `K` of
+characteristic zero, and `k : ℤ`, `m : ℕ` with `k + m = n`, the map `L ^ m` is a bijection from
+`grade k` onto `grade (k + 2 m)`. -/
 theorem bijOn_pow (h : IsLefschetzPair L Λ grade n) {k : ℤ} {m : ℕ}
     (hkm : k + m = n) : Set.BijOn (L ^ m) (grade k) (grade (k + 2 * m)) := by
   classical
@@ -491,8 +507,8 @@ theorem bijOn_pow (h : IsLefschetzPair L Λ grade n) {k : ℤ} {m : ℕ}
       · rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' hrm]
 
 /-- **Primitive vectors are those killed by `L ^ m`, `m = max(0, n - k + 1)`.** For a Lefschetz pair
-`L`, `Λ` of length `2 n` for `grade` over a field `K` of characteristic zero and `x ∈ grade k`
-(`k : ℤ`), `x` is primitive (`Λ x = 0`) if and only if `L ^ m x = 0`, where
+`L`, `Λ` of length `2 n` for `grade` over a division ring `K` of characteristic zero and
+`x ∈ grade k` (`k : ℤ`), `x` is primitive (`Λ x = 0`) if and only if `L ^ m x = 0`, where
 `m = (n - k + 1).toNat = max(0, n - k + 1)`, the subtraction taken in `ℤ`. For `k ≤ n` this is
 `L ^ (n - k + 1) x = 0`; for `k > n` the exponent is `0`, so `L ^ m` is the identity and both
 sides say `x = 0`. -/
@@ -517,20 +533,32 @@ theorem mem_lefschetzPrimitive_iff_pow_apply_eq_zero (h : IsLefschetzPair L Λ g
   rw [map_zero, show m + 2 = (m + 1) + 1 by ring, pow_succ', mul_apply_eq_comp, ← hcomm,
     map_zero]
 
-/-- For a Lefschetz pair `L`, `Λ` for `grade` over a field `K` of characteristic zero and `k ≤ n`,
-the submodules `grade k` and `grade (2 n - k)` have the same `finrank`. -/
-theorem finrank_grade_eq (h : IsLefschetzPair L Λ grade n) {k : ℤ}
-    (hk : k ≤ n) : Module.finrank K (grade k) = Module.finrank K (grade (2 * n - k)) := by
-  have hb := h.bijOn_pow (k := k) (m := (n - k).toNat) (by omega)
-  rw [show k + 2 * ((n - k).toNat : ℤ) = 2 * n - k by omega] at hb
-  let f : grade k →ₗ[K] grade (2 * n - k) := (L ^ (n - k).toNat).restrict hb.mapsTo
-  have hf : Function.Bijective f := by
-    refine ⟨fun x y hxy => Subtype.ext (hb.injOn x.2 y.2 (congrArg Subtype.val hxy)), ?_⟩
-    rintro ⟨y, hy⟩
-    obtain ⟨x, hx, rfl⟩ := hb.surjOn hy
-    exact ⟨⟨x, hx⟩, rfl⟩
-  exact (LinearEquiv.ofBijective f hf).finrank_eq
+/-- For a Lefschetz pair `L`, `Λ` for `grade` over a division ring `K` of characteristic zero and
+every degree `k : ℤ`, the submodules `grade k` and `grade (2 n - k)` have the same `finrank`. The
+case `k ≤ n`, where hard Lefschetz gives the isomorphism `L ^ (n - k)`, is the special case; the
+case `k > n` follows from it by applying it to `2 n - k`. -/
+theorem finrank_grade_eq (h : IsLefschetzPair L Λ grade n) {k : ℤ} :
+    Module.finrank K (grade k) = Module.finrank K (grade (2 * n - k)) := by
+  have key : ∀ k : ℤ, k ≤ n →
+      Module.finrank K (grade k) = Module.finrank K (grade (2 * n - k)) := by
+    intro k hk
+    have hb := h.bijOn_pow (k := k) (m := (n - k).toNat) (by omega)
+    rw [show k + 2 * ((n - k).toNat : ℤ) = 2 * n - k by omega] at hb
+    let f : grade k →ₗ[K] grade (2 * n - k) := (L ^ (n - k).toNat).restrict hb.mapsTo
+    have hf : Function.Bijective f := by
+      refine ⟨fun x y hxy => Subtype.ext (hb.injOn x.2 y.2 (congrArg Subtype.val hxy)), ?_⟩
+      rintro ⟨y, hy⟩
+      obtain ⟨x, hx, rfl⟩ := hb.surjOn hy
+      exact ⟨⟨x, hx⟩, rfl⟩
+    exact (LinearEquiv.ofBijective f hf).finrank_eq
+  rcases le_or_gt k n with hk | hk
+  · exact key k hk
+  · have := key (2 * n - k) (by omega)
+    rw [sub_sub_cancel] at this
+    exact this.symm
 
 end IsLefschetzPair
+
+end DivisionRingPart
 
 end Module.End

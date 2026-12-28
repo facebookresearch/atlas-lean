@@ -141,9 +141,9 @@ example {K A : Type*} [Field K] [AddCommGroup A] [Module K A] {H L Λ : Module.E
 -- `finrank` is symmetric about the middle degree, without any finiteness assumption.
 example {K A : Type*} [Field K] [CharZero K] [AddCommGroup A] [Module K A]
     {L Λ : Module.End K A} {grade : ℤ → Submodule K A} {n : ℕ} (h : IsLefschetzPair L Λ grade n)
-    (k : ℤ) (hk : k ≤ n) :
+    (k : ℤ) :
     Module.finrank K (grade k) = Module.finrank K (grade (2 * n - k)) :=
-  h.finrank_grade_eq hk
+  h.finrank_grade_eq
 
 -- The primitive criterion in every degree, with the truncated exponent `max(0, n - k + 1)`.
 example {K A : Type*} [Field K] [CharZero K] [AddCommGroup A] [Module K A]
