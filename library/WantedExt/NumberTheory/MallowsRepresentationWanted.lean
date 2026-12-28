@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
 public import MathlibExt.NumberTheory.MallowsRepresentation
 public import MathlibExt.NumberTheory.MallowsRepresentationDefs
+public import MathlibExt.NumberTheory.MallowsRepresentationMallowsTMallowsQSternBrocotRep
 public import MathlibExt.NumberTheory.SternBrocotRepresentation
 public import MathlibExt.NumberTheory.MallowsRepresentationParityEventuallyAlternatingIff
 
@@ -191,37 +192,6 @@ theorem sternBrocotRep_zero_of_lt {α : ℝ} (h : α < 1 / 2) : sternBrocotRep �
   simp only [sternBrocotRep, sternBrocotInterval, sternBrocotChoose]
   exact ite_eq_left_of_eq_true _ _ (eq_true h')
 
-/-- **The map $\varphi_{SBT}$.** Let $a = n_1/m_1$ and $b = n_2/m_2$ be fractions, given by
-numerator and denominator, and consider the Stern–Brocot vertex with gap $(a, b)$: its label is
-the mediant $f = a \oplus b = (n_1 + n_2)/(m_1 + m_2)$, and its left and right children have
-labels $l = a \oplus f$ and $r = f \oplus b$. Then $\varphi_{SBT}$ of this vertex is the pair
-$\langle l, f \rangle$ if the numerator of $l$ is even, and $\langle f, r \rangle$ otherwise.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3 (definition of `φ_SBT`). -/
-def sternBrocotPhi (I : (ℕ × ℕ) × (ℕ × ℕ)) : List (ℕ × ℕ) :=
-  if (gapMediant (I.1, gapMediant I)).1 % 2 = 0 then
-    [gapMediant (I.1, gapMediant I), gapMediant I]
-  else [gapMediant I, gapMediant (gapMediant I, I.2)]
-
-/-- **The map $\psi_{SBT}$.** Encode a Stern–Brocot vertex by its gap $(a, b)$ of fractions: its
-label is the mediant $a \oplus b$ (numerators added, denominators added), and its left and right
-children are the vertices with gaps $(a, a \oplus b)$ and $(a \oplus b, b)$. Let $v_L$ and $v_R$
-be the left and right children of a vertex $v$. If the label of $v_L$ has odd numerator, then
-$\psi_{SBT}(v)$ is the list consisting of $v_L$ followed by the left and right children of
-$v_R$; otherwise it is the list consisting of the left and right children of $v_L$ followed by
-$v_R$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3 (definition of `ψ_SBT`). -/
-def sternBrocotPsi (I : (ℕ × ℕ) × (ℕ × ℕ)) : List ((ℕ × ℕ) × (ℕ × ℕ)) :=
-  if (gapMediant (I.1, gapMediant I)).1 % 2 = 1 then
-    [(I.1, gapMediant I), (gapMediant I, gapMediant (gapMediant I, I.2)),
-      (gapMediant (gapMediant I, I.2), I.2)]
-  else
-    [(I.1, gapMediant (I.1, gapMediant I)), (gapMediant (I.1, gapMediant I), gapMediant I),
-      (gapMediant I, I.2)]
-
 /-- **The maps $\varphi_{SBT}$ and $\psi_{SBT}$ at the root.** At the root $1/2$ of the
 Stern–Brocot tree (the vertex with gap $(0/1, 1/1)$), $\varphi_{SBT}(1/2) = \langle 1/2, 2/3
 \rangle$ and $\psi_{SBT}(1/2) = \langle 1/3, 3/5, 3/4 \rangle$, where the vertices $1/3$, $3/5$
@@ -247,23 +217,6 @@ theorem mallowsQ_small (x : ℕ → SternBrocotLetter) (h0 : x 0 = .R) (h1 : x 1
     mallowsQ x 0 = .OL ∧ mallowsQ x 1 = .ER ∧ mallowsQ x 2 = .OR := by
   simp [mallowsQ, mallowsQStep, h0, h1]
 
-/-- **The admissible parity sequences $I$.** The set $I$ consists of the infinite sequences
-$x = (x_0, x_1, \dots)$ over the alphabet $\{O_L, E_R, O_R, E_L\}$ such that $x_0 = O_L$; no two
-consecutive terms $(x_j, x_{j+1})$ form one of the pairs $(O_L, O_R)$, $(O_L, E_L)$,
-$(E_R, E_L)$, $(E_R, E_R)$, $(O_R, O_L)$, $(O_R, E_R)$, $(E_L, E_L)$, $(E_L, E_R)$; $x$ is not
-eventually constant equal to $O_L$, nor eventually constant equal to $O_R$; and no tail of $x$
-is the periodic sequence $(O_L, E_R, O_L, E_R, \dots)$ or $(O_R, E_L, O_R, E_L, \dots)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-def mallowsAdmissible : Set (ℕ → MallowsParityLetter) :=
-  {x | x 0 = .OL ∧
-    (∀ j, (x j, x (j + 1)) ∉ [(.OL, .OR), (.OL, .EL), (.ER, .EL), (.ER, .ER), (.OR, .OL),
-      (.OR, .ER), (.EL, .EL), (.EL, .ER)]) ∧
-    (¬ ∃ j₀, ∀ j, j₀ ≤ j → x j = .OL) ∧ (¬ ∃ j₀, ∀ j, j₀ ≤ j → x j = .OR) ∧
-    (¬ ∃ j₀, ∀ t, x (j₀ + 2 * t) = .OL ∧ x (j₀ + 2 * t + 1) = .ER) ∧
-    (¬ ∃ j₀, ∀ t, x (j₀ + 2 * t) = .OR ∧ x (j₀ + 2 * t + 1) = .EL)}
-
 /-- **The constant sequence $O_L O_L O_L \cdots$ is not admissible.** The constant sequence whose
 every term is $O_L$ does not belong to the set $I$ of admissible sequences over
 $\{O_L, E_R, O_R, E_L\}$.
@@ -273,19 +226,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 theorem const_OL_not_mem_mallowsAdmissible :
     (fun _ => MallowsParityLetter.OL) ∉ mallowsAdmissible :=
   fun h => h.2.2.1 ⟨0, fun _ _ => rfl⟩
-
-/-- **Odd positions of a parity sequence.** Let $x = x_0 x_1 x_2 \cdots$ be an infinite sequence
-over the parity alphabet $\{O_L, E_R, O_R, E_L\}$, and call a position $j \ge 0$ odd when
-$x_j \in \{O_L, O_R\}$. For $i \ge 0$, the $i$-th odd position of $x$ is the $(i+1)$-st smallest
-odd position of $x$, and it is $0$ by convention when $x$ has at most $i$ odd positions.
-
-In the source, positions are numbered from $1$ and the odd positions are enumerated as
-$o(1) < o(2) < \cdots$; the $i$-th odd position here is $o(i+1) - 1$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-noncomputable def mallowsOddIndex (x : ℕ → MallowsParityLetter) : ℕ → ℕ :=
-  Nat.nth fun j => x j = .OL ∨ x j = .OR
 
 /-- **The first odd position of a sequence starting with $O_L$.** Let $x = x_0 x_1 x_2 \cdots$
 be an infinite sequence over the parity alphabet $\{O_L, E_R, O_R, E_L\}$ with $x_0 = O_L$, and
@@ -297,38 +237,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 theorem mallowsOddIndex_zero {x : ℕ → MallowsParityLetter} (h : x 0 = .OL) :
     mallowsOddIndex x 0 = 0 :=
   Nat.nth_zero_of_zero (Or.inl h)
-
-/-- **The letter rule of $T$.** For a truth value $b$ and letters $a, a'$ of
-$\{O_L, E_R, O_R, E_L\}$, the letter $\tau(b, a, a') \in \{L, M, R\}$ is defined as follows. If
-$b$ is true, it is $L$ when $a = O_L$ and $R$ otherwise. If $b$ is false, it is $M$ when
-$a \ne a'$, $L$ when $a = a' = O_R$, and $R$ when $a = a' \ne O_R$.
-
-If $o(1) < o(2) < \cdots$ are the positions of the letters $O_L$ and $O_R$ in a sequence $x$,
-then $T_i(x) = \tau(b, x_{o(i)}, x_{o(i+1)})$, where $b$ is true exactly when
-$o(i + 1) = o(i) + 1$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3 (definition of `T_i`). -/
-def mallowsTLetter (adj : Bool) (a b : MallowsParityLetter) : MallowsLetter :=
-  if adj then (if a = .OL then .L else .R)
-  else if a = b then (if a = .OR then .L else .R) else .M
-
-/-- **The map $T$.** Let $x = \langle x_1, x_2, \dots \rangle$ be a sequence over
-$\{O_L, E_R, O_R, E_L\}$ and let $o(1) < o(2) < \cdots$ be the positions $j$ with
-$x_j \in \{O_L, O_R\}$. The sequence $T(x) = \langle T_1(x), T_2(x), \dots \rangle$ over
-$\{L, M, R\}$ is defined as follows. If $o(i + 1) = o(i) + 1$, then $T_i(x)$ is $L$ when
-$x_{o(i)} = O_L$ and $R$ otherwise. If $o(i + 1) \ne o(i) + 1$, then $T_i(x)$ is $M$ when
-$x_{o(i)} \ne x_{o(i + 1)}$, $L$ when $x_{o(i)} = x_{o(i + 1)} = O_R$, and $R$ when
-$x_{o(i)} = x_{o(i + 1)} \ne O_R$.
-
-If there are only finitely many such positions, $o(i)$ is taken to be $1$ for every $i$ larger
-than their number.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-noncomputable def mallowsT (x : ℕ → MallowsParityLetter) (i : ℕ) : MallowsLetter :=
-  mallowsTLetter (decide (mallowsOddIndex x (i + 1) = mallowsOddIndex x i + 1))
-    (x (mallowsOddIndex x i)) (x (mallowsOddIndex x (i + 1)))
 
 /-- **The finite version $\dot T$ of $T$.** Let $y = \langle y_1, \dots, y_n \rangle$ be a finite
 word over $\{O_L, E_R, O_R, E_L\}$ and let $p_1 < p_2 < \cdots < p_k$ be the positions $j$ with
@@ -503,18 +411,6 @@ public theorem_wanted sternBrocotPhi_oddIndex (α : ℝ) (hα : α ∈ Set.Ioo 0
     sternBrocotPhi (sternBrocotInterval α (mallowsOddIndex (mallowsQ (sternBrocotRep α)) i)) =
       [(mallowsInsert (mallowsInterval α i).1 (mallowsInterval α i).2).1,
         (mallowsInsert (mallowsInterval α i).1 (mallowsInterval α i).2).2]
-
-/-- **The Mallows representation from the Stern–Brocot representation.** For every irrational
-number $\alpha$ with $0 < \alpha < 1$, the Mallows representation $M(\alpha)$ is obtained from the
-Stern–Brocot representation $\mathrm{SB}(\alpha)$ by applying the map $Q$, which gives a sequence
-over $\{O_L, E_R, O_R, E_L\}$, and then the map $T$, which gives a sequence over $\{L, M, R\}$:
-$T(Q(\mathrm{SB}(\alpha))) = M(\alpha)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Theorem 2 (`integers-2025-A78-thm-2`). -/
-public theorem_wanted mallowsT_mallowsQ_sternBrocotRep (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α) :
-    mallowsT (mallowsQ (sternBrocotRep α)) = mallowsRep α
 
 /-- **Block-matching lemma.** Let $\alpha \in (0, 1)$ be irrational, let $x = \mathrm{SB}(\alpha)$
 be its Stern–Brocot representation, let $q = Q(x)$ be the image of $x$ under Hida's map $Q$ to
