@@ -15,6 +15,7 @@ public import MathlibExt.AlgebraicGeometry.ManifoldRationalChernModels
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionMultiplication
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionGluing
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionCalculus
+public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeHolomorphicCotangentWedge
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeHolomorphicSmoothInclusion
 public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeHolomorphicTensorAssociator
 
@@ -65,9 +66,6 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n)
   [CotangentSectionCalculus (n := n) (M := M)] [CotangentSheafCondition (n := n) (M := M)]
   [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
   [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
-
-/-- The actual tangent-covector wedge induces the normalized native Omega1 tensor Omega1 map. -/
-def_wanted native_holomorphic_cotangent_wedge : CotangentWedgeSource (n := n) (M := M)
 
 /-- The actual sheaf Higgs object admits finite holomorphic frames and the same native smooth scalar realization. -/
 def_wanted native_holomorphic_higgs_realization [CompactSpace M] [T2Space M] [SecondCountableTopology M]
