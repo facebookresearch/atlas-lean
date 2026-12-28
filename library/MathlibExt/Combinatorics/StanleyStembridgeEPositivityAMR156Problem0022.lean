@@ -16,7 +16,8 @@ graph. Is the chromatic symmetric function `X_G` `e`-positive?
 
 module
 
-public import Batteries.Util.ProofWanted
+import MathlibExt.Combinatorics.StanleyStembridge.Integrality
+import MathlibExt.Combinatorics.StanleyStembridge.ListingExpansion
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 
@@ -104,6 +105,31 @@ Stanley-Stembridge conjecture'; Section 1.1: the positivity of these coefficient
 conclude that the original Stanley-Stembridge conjecture is true',
 https://doi.org/10.1090/jams/1090.
 -/
-public theorem_wanted stanleyStembridge_holds : stanleyStembridge
+public theorem stanleyStembridge_holds : stanleyStembridge := by
+  intro P instFintype instOrder hf
+  obtain ⟨L, _, hL⟩ := StanleyStembridge.exists_listing hf
+  have hg : L.graph = incomparabilityGraph P := by
+    ext x y
+    simp only [StanleyStembridge.Listing.graph, hL, incomparabilityGraph, SimpleGraph.fromRel_adj]
+    constructor
+    · rintro ⟨hn, hxy, hyx⟩
+      exact ⟨hn, Or.inl ⟨fun h => hxy (h.lt_of_ne hn), fun h => hyx (h.lt_of_ne hn.symm)⟩⟩
+    · rintro ⟨hn, h | h⟩
+      · exact ⟨hn, fun hl => h.1 hl.le, fun hl => h.2 hl.le⟩
+      · exact ⟨hn, fun hl => h.2 hl.le, fun hl => h.1 hl.le⟩
+  let K := Fin (Fintype.card P)
+  have hmap : MvPolynomial.map (Int.castRingHom ℚ)
+      (chromaticSymmetricPoly (incomparabilityGraph P)) =
+      StanleyStembridge.poly K ℚ (incomparabilityGraph P) := by
+    classical
+    unfold chromaticSymmetricPoly StanleyStembridge.poly SimpleGraph.properColoringWeightSum
+    simp only [map_sum, map_prod, MvPolynomial.map_X]
+    apply Finset.sum_congr _ (fun _ _ => rfl)
+    ext k
+    simp
+  obtain ⟨a, ha, he⟩ := L.exists_nonneg_expansion K
+  rw [hg] at he
+  obtain ⟨c, _, hc⟩ := MvPolynomial.exists_nat_esymm_expansion_of_rat _ a ha (hmap.trans he)
+  exact ⟨c, hc⟩
 
 end MathlibExt.Combinatorics.StanleyStembridgeEPositivityAMR156Problem0022Wanted
