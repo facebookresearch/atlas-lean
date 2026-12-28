@@ -153,10 +153,6 @@ variable [(cochainTransfer (J₁ := AnalyticDiamondEtaleSites.analyticEtaleTopol
     E.functor Q.functor (etaleInclusion p Y.left) (etaleInclusion p X.left) N
       (regularEtale p Y.left SY.regularSheaf)).PreservesMonomorphisms]
 
-/-- The output identifies every pro cochain on original inverse-image/tensor/exterior units. -/
-public def_wanted proDeRhamSource (h : RelativeScope p B X Y f) :
-  ProEtaleDeRhamSources.Source p K B X Y f PX PY SX SY E Q N Ω M D
-
 variable (FS : ProEtaleDeRhamSources.FormSource p K B X Y f PX SX Ω)
   [(pushforward (𝟭 (AnalyticProObjectSites.ProEtaleSite p X.left)) SX.regular SX.naiveStructuralPositive
     SX.scalars.originalToPositive).IsRightAdjoint]
