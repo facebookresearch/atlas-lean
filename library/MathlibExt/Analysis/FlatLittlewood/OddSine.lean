@@ -109,8 +109,8 @@ theorem exists_odd_sine_part :
   obtain ⟨E, hE0, hE⟩ := exists_sign_close
   set K : ℝ := 20 * (E + 7) with hK
   have hK0 : 0 < K := by positivity
-  obtain ⟨γ, hγ0, hγ1, hαex⟩ := exists_signs_small hK0
-  refine ⟨γ, hγ0, 1, 80 * K + E, fun n hn F hN => ?_⟩
+  obtain ⟨γ, hγ0, hγ1, hαex⟩ := exists_signs_small (K := K)
+  refine ⟨γ, hγ0, 1, 80 * K + E, fun n _hn F hN => ?_⟩
   have hN' : (F.N : ℝ) ≤ n / 1000 := by
     have := mul_le_mul_of_nonneg_right hγ1 (Nat.cast_nonneg (α := ℝ) n)
     linarith
@@ -118,7 +118,7 @@ theorem exists_odd_sine_part :
   set x₀ : Fin n → ℝ := fun j => 4 * K * √n * ∑ i, α i *
     ∫ t in ((F.a i : ℝ) * π / n)..((F.b i : ℝ) * π / n), sin ((2 * (j : ℝ) + 1) * t)
     with hx₀def
-  obtain ⟨x, hx, hxb⟩ := hE n hn x₀ hαb
+  obtain ⟨x, hx, hxb⟩ := hE n x₀ hαb
   let e : ℕ → ℤ := fun k => if h : k / 2 < n then (if x ⟨k / 2, h⟩ = 1 then 1 else -1) else 1
   have he : ∀ j : Fin n, ((e (2 * j + 1) : ℤ) : ℝ) = x j := fun j => by
     have h : (2 * (j : ℕ) + 1) / 2 < n := by omega
@@ -142,7 +142,7 @@ theorem exists_odd_sine_part :
   · apply abs_oddSine_le_of_Icc n (fun k => (e k : ℝ))
     intro θ h0 h1
     rw [hs θ]
-    have hG := abs_kernelSum_le F hN' α hα' h0 h1
+    have hG := abs_kernelSum_le F hN' α hα' (θ₀ := θ)
     calc _ ≤ |∑ j : Fin n, (x j - x₀ j) * sin ((2 * (j : ℝ) + 1) * θ)| +
           |K * √n * kernelSum F α θ| := abs_add_le _ _
       _ ≤ E * √n + K * √n * 80 := by
