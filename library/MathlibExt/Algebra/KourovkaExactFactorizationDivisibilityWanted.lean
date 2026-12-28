@@ -34,9 +34,12 @@ import Mathlib.Tactic.NormNum.Prime
 
 namespace MathlibExt.Algebra.KourovkaExactFactorizationDivisibilityWanted
 
-/-- Exact three-factor factorization of a group: the multiplication map
-on the subtypes is bijective ([KOU-21.18] Kourovka Notebook Problem 21.18 hypothesis). -/
-def IsExactThreeFactorization {G : Type*} [Group G] (A1 A2 A3 : Set G) : Prop :=
+/-- Exact three-factor factorization: the multiplication map
+`(a1, a2, a3) ↦ a1 * a2 * a3` on the subtypes is bijective. Only the multiplication of `G` is
+used, so this is stated for any type with a multiplication; the [KOU-21.18] Kourovka Notebook
+Problem 21.18 hypothesis (exact factorization of a group) is the special case where `G` is a
+group. -/
+def IsExactThreeFactorization {G : Type*} [Mul G] (A1 A2 A3 : Set G) : Prop :=
   Function.Bijective (fun p : ↥A1 × (↥A2 × ↥A3) => (↑p.1 * ↑p.2.1 * ↑p.2.2 : G))
 
 /-- Kourovka Notebook Problem 21.18 question ([KOU-21.18]): for every finite
@@ -99,8 +102,9 @@ theorem card_closure_S2 : Nat.card ↥(Subgroup.closure (S2 : Set G4)) = 3 := by
   rw [closure_S2, Nat.card_zpowers, orderOf_c3]
 
 /-- An exact factorization of `G` is carried to one of `H` by a multiplicative equivalence
-`G ≃* H`; this moves the example from `Type` to an arbitrary universe. -/
-theorem exact_map {G H : Type*} [Group G] [Group H] (e : G ≃* H) {A1 A2 A3 : Set G}
+`G ≃* H` (between any types with a multiplication, groups being the special case used here);
+this moves the example from `Type` to an arbitrary universe. -/
+theorem exact_map {G H : Type*} [Mul G] [Mul H] (e : G ≃* H) {A1 A2 A3 : Set G}
     (h : IsExactThreeFactorization A1 A2 A3) :
     IsExactThreeFactorization (e '' A1) (e '' A2) (e '' A3) := by
   unfold IsExactThreeFactorization at *
