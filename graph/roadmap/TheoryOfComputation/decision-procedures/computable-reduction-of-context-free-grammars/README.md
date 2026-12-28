@@ -40,3 +40,7 @@
 ## Primitive recursiveness
 
 - [Reduction is primitive recursive](primrec-reduce.md)
+
+## Greibach normal form
+
+- [Greibach normal form of an encoded grammar is computable](computable-greibach-normal-form.md)
