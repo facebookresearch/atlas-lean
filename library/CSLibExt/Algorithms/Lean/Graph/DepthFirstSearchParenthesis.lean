@@ -91,7 +91,7 @@ theorem inv2_initial (roots : List V) : Inv2 (initial roots) where
   fin := by simp [initial]
   actNotPost := by simp [initial]
   actNodup := by
-    have : actives (initial roots : Machine V).work = [] := actives_base (by
+    have : actives (initial roots : Machine V).work = [] := actives_of_enters (by
       intro f hf
       simp only [initial, enterFrames, List.mem_map] at hf
       obtain ⟨r, _, rfl⟩ := hf
