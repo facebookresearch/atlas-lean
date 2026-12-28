@@ -38,6 +38,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import MathlibExt.Dynamics.PointwiseErgodicTheoremsShared
 
 @[expose] public section
 
@@ -89,21 +90,6 @@ variable {𝓧 : Type*} [σX : MeasurableSpace 𝓧] {μ : Measure 𝓧} [SigmaF
 
 include hT
 
-/-- **Bilinear polynomial ergodic averages.** Let $X$ be a measurable space and let
-$T : X \to X$ be a measurable bijection with measurable inverse. For a real number $N \ge 0$,
-polynomials $P_1, P_2 \in \mathbb{Z}[t]$, functions $f, g : X \to \mathbb{C}$ and a point
-$x \in X$, the bilinear average is the complex number
-
-$$A_N^{P_1, P_2}(f, g)(x) = \frac{1}{\lfloor N \rfloor}
-\sum_{n=1}^{\lfloor N \rfloor} f(T^{P_1(n)} x)\, g(T^{P_2(n)} x),$$
-
-where $T^k$ for $k \in \mathbb{Z}$ is the $k$-th power of $T$ in the group of bijections of $X$
-(so negative powers are iterates of $T^{-1}$), and $A_N^{P_1, P_2}(f, g)(x) = 0$ when
-$\lfloor N \rfloor = 0$. -/
-noncomputable def A (T : 𝓧 ≃ᵐ 𝓧) (N : ℝ≥0) (P₁ : ℤ[X]) (P₂ : ℤ[X]) (f g : 𝓧 → ℂ) (x : 𝓧) : ℂ :=
-  (Nat.floor N : ℝ)⁻¹ * ∑ n ∈ Icc 1 (Nat.floor N),
-    f ((T ^ (P₁.eval (n : ℤ)) : 𝓧 ≃ 𝓧) x) * g ((T ^ (P₂.eval (n : ℤ)) : 𝓧 ≃ 𝓧) x)
-
 /- Let `P : ℤ[X]` be a polynomial with degree at least `2`. -/
 variable {P : ℤ[X]} (hP : P.degree ≥ 2)
 
@@ -114,30 +100,6 @@ variable {p₁ p₂ p : ℝ≥0∞} (h₁p₁ : 1 < p₁) (h₁p₂ : 1 < p₂) 
   (hp₁p₂p : p₁⁻¹ + p₂⁻¹ = p⁻¹) (hp : p⁻¹ ≤ 1)
 
 include h₁p₁ h₁p₂ h₂p₁ h₁p₂ h₂p₂ hp₁p₂p hp
-
-/--
-**Mean ergodic theorem for bilinear polynomial averages.** Let $(X, \mu)$ be a $\sigma$-finite
-measure space and let $T : X \to X$ be a measurable bijection with measurable inverse that
-preserves $\mu$. Let $P \in \mathbb{Z}[t]$ have degree at least $2$, and let
-$p_1, p_2 \in (1, \infty)$ and $p \in [0, \infty]$ satisfy $p_1^{-1} + p_2^{-1} = p^{-1}$ and
-$p^{-1} \le 1$. For a real number $N \ge 0$, functions $f, g : X \to \mathbb{C}$ and $x \in X$ let
-
-$$A_N(f, g)(x) = \frac{1}{\lfloor N \rfloor}
-\sum_{n=1}^{\lfloor N \rfloor} f(T^n x)\, g(T^{P(n)} x),$$
-
-with $A_N(f, g)(x) = 0$ when $\lfloor N \rfloor = 0$, where $T^k$ for $k \in \mathbb{Z}$ is the
-$k$-th power of $T$ in the group of bijections of $X$. Then for all
-$f \in L^{p_1}(\mu)$ and $g \in L^{p_2}(\mu)$ with values in $\mathbb{C}$ there is a function
-$h : X \to \mathbb{C}$ in $L^p(\mu)$ such that $\|A_N(f, g) - h\|_{L^p(\mu)} \to 0$ as the real
-number $N$ tends to $\infty$.
-
-This is Theorem 1.17(i) of Krause, Mirek and Tao.
-
-Source: B. Krause, M. Mirek, and T. Tao, `Pointwise ergodic theorems for non-conventional bilinear polynomial averages`, Annals of Math, 195 (3) 2022. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2022-195-3-PointwiseErgodicTheorems.lean Via leanprover/lean-eval@38361be, problem `annals_pointwise_ergodic_theorems`.
--/
-public theorem_wanted theorem_1_17_i {f g : 𝓧 → ℂ} (hf : MemLp f p₁ μ) (hg : MemLp g p₂ μ) :
-    ∃ h : 𝓧 → ℂ, MemLp h p μ ∧
-    Tendsto (fun N ↦ eLpNorm (A T N (X : ℤ[X]) P f g - h) p μ) atTop (𝓝 0)
 
 /--
 **Pointwise ergodic theorem for bilinear polynomial averages.** Let $(X, \mu)$ be a $\sigma$-finite
@@ -187,7 +149,8 @@ This is Theorem 1.17(iii) of Krause, Mirek and Tao.
 
 Source: B. Krause, M. Mirek, and T. Tao, `Pointwise ergodic theorems for non-conventional bilinear polynomial averages`, Annals of Math, 195 (3) 2022. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2022-195-3-PointwiseErgodicTheorems.lean Via leanprover/lean-eval@38361be, problem `annals_pointwise_ergodic_theorems`.
 -/
-public theorem_wanted theorem_1_17_iii : ∃ C : ℝ≥0, ∀ {f g : 𝓧 → ℂ} (hf : MemLp f p₁ μ) (hg : MemLp g p₂ μ),
+public theorem_wanted theorem_1_17_iii :
+    ∃ C : ℝ≥0, ∀ {f g : 𝓧 → ℂ} (hf : MemLp f p₁ μ) (hg : MemLp g p₂ μ),
     eLpNorm (fun x ↦ ⨆ (N : ℕ+), ‖A T N (X : ℤ[X]) P f g x‖ₑ) p μ ≤
       C * ‖hf.toLp‖ₑ * ‖hg.toLp‖ₑ
 
