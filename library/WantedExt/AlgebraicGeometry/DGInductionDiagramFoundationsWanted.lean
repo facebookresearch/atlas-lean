@@ -130,9 +130,4 @@ def_wanted dg_diagram_cone_map (k : Type u) [Field k] (C : DGCat k)
     (boundary : dgDifferential k (-1) h = moduleCycle (f ≫ b) - moduleCycle (a ≫ g)) :
   ModuleConeMapModel f g Q Q' a b h boundary
 
-/-- Construct the actual free DG bar/cobar index, with every word and
- every chain differential fixed. -/
-def_wanted dg_coherent_poset_index (k : Type u) [Field k] (J : Type u) [PartialOrder J] :
-  CoherentIndexModel k J
-
 end WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted
