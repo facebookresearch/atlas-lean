@@ -8,6 +8,8 @@ Metric temporal logic, nested metric temporal logic, metric interval temporal lo
 - [Satisfiability of future NMTL over finite timed words is undecidable](satisfiability-of-future-nmtl-over-finite-timed.md)
 - [Deterministic channel machines](deterministic-channel-machines.md)
 - [Halting for deterministic channel machines is undecidable](halting-for-deterministic-channel-machines-is-undecidable.md)
+- [Halting computations of channel machines as runs with unit delays](unit-delay-runs-of-channel-machines.md)
+- [Two one-clock probes test unit delays in the synchronous semantics](unit-delays-tested-by-two-one-clock-probes.md)
 - [Metric interval temporal logic and its fragments](metric-interval-temporal-logic-and-fragments.md)
 - [Reactive synthesis problems for timed logics](reactive-synthesis-problems-for-timed-logics.md)
 - [MITL encoding formulas for deterministic channel machines](mitl-channel-machine-encoding-formulas.md)
