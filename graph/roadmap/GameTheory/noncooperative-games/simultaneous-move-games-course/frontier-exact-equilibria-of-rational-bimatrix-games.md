@@ -29,7 +29,7 @@ Neither short witnesses nor efficient verification settle whether there is a pol
 
 ## Related open questions
 
-The [approximate version](../polynomial-time-approximate-nash-equilibria-in-bimatrix-games.md), the smallest constant error achievable in polynomial time for payoffs in [0, 1], is a separate research question recorded on its own page.
+The [approximate version](../smallest-error-of-polynomial-time-approximate-nash-equilibria.md), the smallest constant error achievable in polynomial time for payoffs in [0, 1], is a separate research question recorded on its own page.
 
 ## Sources
 

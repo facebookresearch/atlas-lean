@@ -54,7 +54,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 
 ## Research directions
 
-- [Polynomial-time approximate Nash equilibria in bimatrix games](polynomial-time-approximate-nash-equilibria-in-bimatrix-games.md)
+- [Smallest error of polynomial-time approximate Nash equilibria of bimatrix games (open problem)](smallest-error-of-polynomial-time-approximate-nash-equilibria.md)
 - [Optimal rate of sequential calibration](optimal-rate-of-sequential-calibration.md)
 
 - [Maximum number of Nash equilibria in bimatrix games](maximum-number-of-nash-equilibria-in-bimatrix-games.md)
