@@ -24,6 +24,8 @@ When only concept names are minimized or fixed, instance checking, satisfiabilit
 ## Fixed roles
 
 - [Thomason’s translation of monadic second-order consequence](thomason-translation.md)
+- [Frame consequence for several roles reduces to frame consequence for one role](frame-consequence-from-several-roles-to-one.md)
+- [Frames of several roles that carry the monadic second-order theory of a binary relation](frames-carrying-a-monadic-second-order-theory.md)
 - [ALC frame consequence reduces to role-fixing instance checking with the universal role](frame-consequence-with-the-universal-role.md)
 - [ALC frame consequence on transitive expansions reduces to role-fixing instance checking](frame-consequence-with-two-fixed-roles.md)
 - [Monadic second-order consequence reduces to role-fixing ALC instance checking](mso-consequence-to-role-fixing-instances.md)
