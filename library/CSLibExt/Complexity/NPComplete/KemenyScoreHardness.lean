@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.KeyTheorems.PHCollapse
 public import CSLibExt.Complexity.NPComplete.KemenyScoreDefs
 public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryFrame
 import CSLibExt.Algorithms.Lean.Graph.Kosaraju
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.BoolClosure
@@ -366,7 +367,9 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polySize polyLengthL
 open Polynomial (X C)
 
 /-- The unary word for a natural number `n` consists of `n` zero bits. -/
-@[expose] public def unary (n : ℕ) := List.replicate n false
+public abbrev unary (n : ℕ) : Bits := UnaryFrame.unary n
+
+private theorem unary_eq (n : ℕ) : unary n = List.replicate n false := rfl
 
 /-- Pack two words by prefixing each bit of the first with a one, then appending a zero
 and the second word unchanged. -/
@@ -400,7 +403,8 @@ private def capped (g : Bits → Bits) (s : Bits) :=
 private theorem polyState (p : Polynomial ℕ) {u v : Bits → Bits}
     (hu : IsPolyTime u) (hv : IsPolyTime v) : IsPolyTime (fun x => state p (u x) (v x)) := by
   have h := polyPack hu (polyPack (hu.comp (polySize (X * p))) hv)
-  simpa only [state, pack, unary, Function.comp_def, Polynomial.eval_mul, Polynomial.eval_X] using h
+  simpa only [state, pack, unary_eq, Function.comp_def, Polynomial.eval_mul,
+    Polynomial.eval_X] using h
 
 private theorem polyAdvance (p : Polynomial ℕ) {f : Bits → Bits} (hf : IsPolyTime f) (rev : Bool) :
     IsPolyTime (capped (advance p f rev)) := by
@@ -440,7 +444,7 @@ private theorem advance_cons {p : Polynomial ℕ} {f : Bits → Bits}
       cases rev <;> simp [joinChunk, Nat.add_comm]
     unfold state
     simp only [show ∀ x y, (pack x y).length = 2 * x.length + 1 + y.length from
-      fun x y => by simp [pack, length_delimit], unary, List.length_replicate, hj] at *
+      fun x y => by simp [pack, length_delimit], unary_eq, List.length_replicate, hj] at *
     omega))]
 
 private def collect {α : Type} (rev : Bool) (f : Bits → Bits) (c : Bits) (code : α → Bits) :
@@ -540,7 +544,7 @@ fixed polynomial in `n` with natural coefficients, `s` can emit `m` in unary in 
 public theorem Emits.calcSize {n m : α → ℕ} (hn : Emits s fun x => unary (n x))
     (p : Polynomial ℕ) (h : ∀ x, p.eval (n x) = m x) : Emits s fun x => unary (m x) := by
   obtain ⟨_, hf, he⟩ := hn
-  exact ⟨_, hf.comp (polySize p), fun x => by simp [he, unary, h]⟩
+  exact ⟨_, hf.comp (polySize p), fun x => by simp [he, unary_eq, h]⟩
 
 /-- Suppose `s` can emit both the context `a x` and the framed codes of the elements of
 `xs x` in polynomial time. Suppose one polynomial-time map sends the packed pair of `a x`
@@ -611,14 +615,16 @@ public theorem Emits.binary {n : α → ℕ} (hn : Emits s fun x => unary (n x))
     · change u .O = List.map id _
       simpa using output
   obtain ⟨_, hf, he⟩ := hn
-  exact ⟨_, hf.comp hb, fun x => by simp [he, unary, BinaryNatEncoding.bitEncode_nat]⟩
+  exact ⟨_, hf.comp hb, fun x => by simp [he, unary_eq, BinaryNatEncoding.bitEncode_nat]⟩
 
 end
 
 /-! ### Writing the election -/
 
 /-- Encode an arc as a packed pair of unary words, source first and target second. -/
-@[expose] public def arcCode (e : Arc) := pack (unary e.1) (unary e.2)
+public abbrev arcCode (e : Arc) : Bits := UnaryFrame.edgePayload e
+
+private theorem arcCode_eq (e : Arc) : arcCode e = pack (unary e.1) (unary e.2) := rfl
 
 /-- The 3-COLOR input encoding of a vertex count and an edge list: the count followed by
 both endpoints of each edge in list order, each number written in ones terminated by a zero. -/
@@ -680,14 +686,14 @@ private theorem Emits.cross (hu : Emits s fun x => unary (u x)) (hv : Emits s fu
     (i j : Fin 3) : Emits s fun x => frames arcCode (clash (u x) i (v x) j) := by
   have h := ((hu.rightName i).pair (hv.leftName j)).frame.append
     ((hv.rightName j).pair (hu.leftName i)).frame
-  simpa [frames, clash, arcCode] using h
+  simpa [frames, clash, arcCode_eq] using h
 
 private theorem Emits.vertex (hv : Emits s fun x => unary (v x)) :
     Emits s fun x => frames arcCode (vertex (v x)) := by
   have h (i : Fin 3) := ((hv.leftName i).pair (hv.rightName i)).frame
   have hv' := (((((h 0).append (h 1)).append (h 2)).append (hv.cross hv 0 1)).append
     (hv.cross hv 0 2)).append (hv.cross hv 1 2)
-  simpa [frames, KemenyScore.vertex, own, arcCode, List.append_assoc] using hv'
+  simpa [frames, KemenyScore.vertex, own, arcCode_eq, List.append_assoc] using hv'
 
 private theorem Emits.edge (hu : Emits s fun x => unary (u x)) (hv : Emits s fun x => unary (v x)) :
     Emits s fun x => frames arcCode (edge (u x, v x)) := by
@@ -720,9 +726,9 @@ private theorem emitSkip {α : Type} (e : α → Arc) :
   have test := IsPolyTime.combine Bool.or (polyNatEq hx ha) (polyNatEq hx hb)
   refine ⟨_, polyIte test (polyConst []) (hx.comp polyDelimit), ?_⟩
   intro z
-  unfold arcCode
-  simp only [ha', hb', hx', skipEnds, Function.comp_apply, BinaryNatEncoding.bitEncode_nat,
-    decode_encodeNat, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true, bne_iff_ne]
+  simp only [arcCode_eq, ha', hb', hx', skipEnds, Function.comp_apply, 
+    BinaryNatEncoding.bitEncode_nat, decode_encodeNat, Bool.or_eq_true, decide_eq_true_eq,
+    Bool.and_eq_true, bne_iff_ne]
   split_ifs <;> grind
 
 open DenseSAT.Converter (bitEncode_eq_flatMap bitEncode_cons)
@@ -745,7 +751,7 @@ private theorem emitVotes {α : Type} {s : α → Bits} {n : α → ℕ} {e : α
   have backward : Emits s fun x => bitEncode (rest (n x) (e x)).reverse := by
     simpa only [filtered, rest, List.filter_reverse, ↓reduceIte] using
       he.each (out := fun x => skipEnds (e x)) full.range (emitSkip e) true
-  unfold arcCode at he
+  change Emits s fun x => pack (unary (e x).1) (unary (e x).2) at he
   have ends := he.fst.binary.frame.append he.snd.binary.frame
   have both := (ends.append forward).frame.append (backward.append ends).frame
   simpa [votes, bitEncode_eq_flatMap, List.append_assoc] using both
@@ -759,10 +765,10 @@ private theorem emitElection : Emits graphInput fun g => bitEncode (election g.1
   have extra : Emits graphInput fun g => unary (4 * g.1) := hn.calcSize (C 4 * X) (by simp)
   have total : Emits graphInput fun g => unary ((arcs g.1 g.2).length * base g.1) := by
     have all := hb.each (out := fun g _ => unary (base g.1)) emitArcs (Emits.self _ |>.fst) false
-    simpa only [Bool.false_eq_true, ↓reduceIte, List.flatMap_def, List.map_const', unary,
+    simpa only [Bool.false_eq_true, ↓reduceIte, List.flatMap_def, List.map_const', unary_eq,
       List.flatten_replicate_replicate] using all
   have budget : Emits graphInput fun g => unary ((arcs g.1 g.2).length * base g.1 + 4 * g.1) := by
-    simpa only [unary, List.replicate_add] using total.append extra
+    simpa only [unary_eq, List.replicate_add] using total.append extra
   have ballots : Emits graphInput fun g => bitEncode ((arcs g.1 g.2).flatMap (votes g.1)) := by
     have hi := Emits.self (fun z : (ℕ × List Arc) × Arc => pack (unary z.1.1) (arcCode z.2))
     have all := hn.each (out := fun g a => bitEncode (votes g.1 a)) emitArcs

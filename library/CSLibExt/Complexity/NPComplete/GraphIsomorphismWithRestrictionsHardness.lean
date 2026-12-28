@@ -270,7 +270,7 @@ private theorem emitProduct {xs : α → List β} {ys : α → List γ} {u : β 
 
 private theorem emitIndex {k : α → ℕ} {p : α → Cell} (hk : Emits s fun x => unary (k x))
     (hp : Emits s fun x => arcCode (p x)) : Emits s fun x => bitEncode (index (k x) (p x)) := by
-  unfold arcCode at hp
+  change Emits s fun x => pack (unary (p x).1) (unary (p x).2) at hp
   obtain ⟨_, hw, ew⟩ := hk.binary
   obtain ⟨_, hi, ei⟩ := hp.fst.binary
   obtain ⟨_, hj, ej⟩ := hp.snd.binary
