@@ -6,6 +6,8 @@
 - [Unique traffic solution for an open Jackson network](open-jackson-traffic-solution.md)
 - [Product weights for an open Jackson network](open-jackson-product-weights.md)
 - [Partial balance of Jackson product weights without immediate feedback](open-jackson-partial-balance.md)
+- [Normalization of the Jackson product weights](open-jackson-product-weights-normalization.md)
+- [Global balance of the Jackson product weights with immediate feedback](open-jackson-global-balance.md)
 - [Product-form stationary distribution of an open Jackson network](stationary-product-form-for-an-open-jackson-network.md)
 - [Routing balance in a closed queueing network](routing-balance-in-a-closed-queueing-network.md)
 - [Stationary product form for a closed queueing network](stationary-product-form-for-a-closed-queueing-network.md)
