@@ -154,13 +154,13 @@ private theorem E₄_ne_zero_or_E₆_ne_zero (τ : ℍ) : E₄ τ ≠ 0 ∨ E₆
   rw [h.1, h.2] at hΔ
   exact disc_ne_zero τ (by rw [hΔ]; norm_num)
 
-private theorem exists_E₄_ne_zero : ∃ τ : ℍ, E₄ τ ≠ 0 := by
+public theorem exists_E₄_ne_zero : ∃ τ : ℍ, E₄ τ ≠ 0 := by
   by_contra h
   push Not at h
   have : (E₄ : ModularForm 𝒮ℒ 4) = 0 := DFunLike.ext _ _ fun τ => by simpa using h τ
   exact EisensteinSeries.E_ne_zero (by norm_num) ⟨2, rfl⟩ this
 
-private theorem exists_E₆_ne_zero : ∃ τ : ℍ, E₆ τ ≠ 0 := by
+public theorem exists_E₆_ne_zero : ∃ τ : ℍ, E₆ τ ≠ 0 := by
   by_contra h
   push Not at h
   have : (E₆ : ModularForm 𝒮ℒ 6) = 0 := DFunLike.ext _ _ fun τ => by simpa using h τ
