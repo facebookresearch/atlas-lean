@@ -27,7 +27,7 @@ open EarthScience MetaMathlibExt Set
 namespace PhyslibExtTest.EarthScience.PlanarShearingSheet
 
 private lemma axis (z : Fin 3 → ℝ) (i j : Fin 3) :
-    HasDerivAt (fun s : ℝ => (z + s • Pi.single i (1 : ℝ)) j)
+    HasDerivAt (fun s : ℝ => (z + s • (Pi.single i (1 : ℝ) : Fin 3 → ℝ)) j)
       ((Pi.single i (1 : ℝ) : Fin 3 → ℝ) j) 0 := by
   simpa only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul] using
     ((hasDerivAt_id' (0 : ℝ)).mul_const
@@ -47,7 +47,9 @@ example (Ω q : ℝ) (hΩ : 0 < Ω) :
   have hv (i : Fin 3) := sheet_partial z i (fun w => -(q * Ω) * w 0)
     ((axis z i 0).const_mul (-(q * Ω)))
   have hc (i : Fin 3) : partialDeriv (fun _ => 0) i z = 0 := by simp [partialDeriv]
-  refine ⟨?_, ?_, ?_⟩ <;> norm_num [hv, hc, Pi.single_apply] <;> ring
+  simp only [hv, hc]
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [Pi.single_apply]
+  ring
 
 -- Keplerian shear with Ω = 6. Both velocity components depend on x, y and t.
 -- The material accelerations are 4 - 48 x + 12 t and 1 - 48 y - 54 t.
@@ -71,7 +73,8 @@ example :
     (((((axis z i 0).const_mul (-24)).fun_mul (axis z i 1)).fun_sub
       ((axis z i 0).const_mul 4)).fun_add
         ((((axis z i 2).const_mul 6).sub_const 1).fun_mul (axis z i 1)))
-  refine ⟨?_, ?_, ?_⟩ <;> norm_num [hu, hv, hp, Pi.single_apply] <;> ring
+  simp only [hu, hv, hp]
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [Pi.single_apply] <;> ring
 
 -- At Ω = 2 and q = 3/2 the two momentum balances reduce to 20 x = 20 x and 0 = 0.
 -- The divergence is 2, so momentum balance alone would accept this flow.
@@ -82,6 +85,7 @@ example :
   have hdiv := (h.2.2.2.2.2.2 0 (mem_univ _)).2.2
   have hu := sheet_partial 0 0 (fun w => 2 * w 0) ((axis 0 0 0).const_mul 2)
   have hv := sheet_partial 0 1 (fun w => -4 * w 0) ((axis 0 1 0).const_mul (-4))
-  norm_num [hu, hv, Pi.single_apply] at hdiv
+  rw [hu, hv] at hdiv
+  norm_num [Pi.single_apply] at hdiv
 
 end PhyslibExtTest.EarthScience.PlanarShearingSheet
