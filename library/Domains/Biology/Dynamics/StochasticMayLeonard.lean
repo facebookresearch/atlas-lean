@@ -682,10 +682,6 @@ private theorem sub_single_apply_of_ne {x : Fin 3 → ℕ} {i j : Fin 3} (h : j 
     (x - Pi.single i 1 : Fin 3 → ℕ) j = x j := by
   simp [h]
 
-private theorem add_single_apply_of_ne {x : Fin 3 → ℕ} {i j : Fin 3} (h : j ≠ i) :
-    (x + Pi.single i 1 : Fin 3 → ℕ) j = x j := by
-  simp [h]
-
 private theorem single_sub_single (i : Fin 3) (n : ℕ) :
     (Pi.single i n - Pi.single i 1 : Fin 3 → ℕ) = Pi.single i (n - 1) := by
   funext s; by_cases hs : s = i

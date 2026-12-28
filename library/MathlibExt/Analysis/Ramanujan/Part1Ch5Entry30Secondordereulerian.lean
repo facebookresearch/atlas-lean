@@ -434,9 +434,6 @@ private lemma e30_one_div_cpow_eq (n : ℕ) (s : ℂ) :
     1 / ((n : ℂ) ^ s) = ((n : ℂ) ^ (-s)) := by
   rw [one_div, ← Complex.cpow_neg]
 
-private lemma e30_cpow_one (s : ℂ) : ((1 : ℕ) : ℂ) ^ (-s) = 1 := by
-  simp
-
 private def e30Fplus (s : ℂ) (n : ℕ) : ℂ :=
   if n = 0 then 0 else if Squarefree n then (n : ℂ) ^ (-s) else 0
 

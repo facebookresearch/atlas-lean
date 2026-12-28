@@ -51,9 +51,6 @@ open scoped ArithmeticFunction.Moebius ArithmeticFunction.vonMangoldt
 open MeasureTheory
 open MetaMathlibExt.BalazardBordelles (mertensSum)
 
-private lemma measurable_natFloor : Measurable (fun u : ℝ => ⌊u⌋₊) :=
-  Nat.measurable_floor
-
 
 /-! ### Part 1: El Marraki Lemma 4 (Versions 1 & 2) -/
 
