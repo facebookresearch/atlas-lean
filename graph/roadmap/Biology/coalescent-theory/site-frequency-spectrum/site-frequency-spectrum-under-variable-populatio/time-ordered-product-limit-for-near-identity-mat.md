@@ -1,21 +1,20 @@
 # Time-ordered product limit for near-identity matrices
 
-Let $Y_M$ and $Y$ be functions from $[0, t]$ to the $d \times d$ real matrices, with $Y$ piecewise continuous and bounded, and suppose $Y_M \to Y$ uniformly on $[0, t]$ in operator norm. Then
+Let $\mathcal A$ be a real Banach algebra with $\|1\|=1$. In the matrix case, $\mathcal A$ is the algebra of $d \times d$ real matrices with the operator norm, $d \ge 1$, and $1=I$.
 
-$$\prod_{g < tM} \Bigl(I + \frac{1}{M}\, Y_M(g/M)\Bigr) \to \mathcal{T} \exp\Bigl(\int_0^t Y(s)\, ds\Bigr),$$
+Let $t \ge 0$ and $Y_M,Y : \mathbb R \to \mathcal A$ for $M \in \mathbb N$. Suppose $Y_M \to Y$ uniformly on $[0,t]$ and $Y$ is bounded there and continuous relative to $[0,t]$ except at finitely many points.
 
-the time-ordered exponential of $Y$ on $[0, t]$: the value at time $t$ of the solution $\Phi$ of $\Phi' = \Phi Y$, $\Phi(0) = I$, with the factors of the product taken in the order of increasing $g$. For piecewise-constant $Y$ it is the product of the matrix exponentials of the pieces.
+Let $\Phi : \mathbb R \to \mathcal A$ be a time-ordered exponential of $Y$ on $[0,t]$: $\Phi$ is continuous on $[0,t]$, the function $r \mapsto \Phi(r)Y(r)$ is integrable there, and
 
-## Proof depends on
+$$\Phi(s)=1+\int_0^s \Phi(r)Y(r)\,dr \qquad (0 \le s \le t).$$
 
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
-- [The operator norm is submultiplicative](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md)
+Then the [grid products](../../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/time-ordered-products-and-the-time-ordered-expon/grid-prod.md) converge in norm:
 
-## Expansion
+$$\prod_{0 \le g < tM} \Bigl(1 + \frac{1}{M}\,Y_M(g/M)\Bigr) \longrightarrow \Phi(t) \qquad (M \to \infty).$$
 
-1. Existence and uniqueness of $\Phi$, from [global existence for globally Lipschitz equations](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md).
-2. The convergence, by comparing one step of the product with $\Phi(s + 1/M)\Phi(s)^{-1}$ and summing the errors.
-3. Checks: constant $Y$ gives $e^{tY}$, and $Y$ with two constant pieces gives the product of two exponentials.
+The factors are ordered from left to right by increasing integer $g$. At $t=0$ the empty product is $1$.
+
+For $Y_M=Y$, see the limits for [a constant coefficient](../../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/time-ordered-products-and-the-time-ordered-expon/tendsto-grid-prod-const.md) and [two constant pieces](../../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/time-ordered-products-and-the-time-ordered-expon/tendsto-grid-prod-piecewise.md).
 
 ## Sources
 
