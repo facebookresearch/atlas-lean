@@ -11,6 +11,7 @@ module
 public import MathlibExt.InformationTheory.LinearGaussianJointLaw
 public import MathlibExt.InformationTheory.ReferenceOutputKL
 public import MathlibExt.InformationTheory.VectorGaussianKernelKL
+import MathlibExt.InformationTheory.GaussianChannelLogDet
 
 /-!
 # Log-determinant converse for the linear Gaussian channel under every input law
@@ -481,14 +482,6 @@ theorem measureMutualInformation_twoPoint_compProd_noiseKernel_le {ι κ : Type*
     ring
   exact measureMutualInformation_compProd_noiseKernel_le H hR ρ hMem hK8
 
-open scoped MatrixOrder in
-/-- The degenerate Gaussian with zero covariance on `Fin 1` is the point mass at its mean. -/
-private theorem multivariateGaussian_zero_zero_fin_one :
-    multivariateGaussian (0 : EuclideanSpace ℝ (Fin 1)) (0 : Matrix (Fin 1) (Fin 1) ℝ) =
-      Measure.dirac 0 := by
-  rw [multivariateGaussian, CFC.sqrt_zero]
-  simp
-
 /-- Violated premise, `R = 0` (not positive definite): for the noiseless channel `Y = X` with
 `X ~ N(0, 1)` on `Fin 1` the mutual information is `⊤`, so it is not bounded by the log-det
 expression, which evaluates to `0`. -/
@@ -503,170 +496,8 @@ theorem not_measureMutualInformation_noiseless_le :
       ENNReal.ofReal (Real.log (((0 : Matrix (Fin 1) (Fin 1) ℝ) +
           1 * (1 : Matrix (Fin 1) (Fin 1) ℝ) * (1 : Matrix (Fin 1) (Fin 1) ℝ)ᵀ).det /
           (0 : Matrix (Fin 1) (Fin 1) ℝ).det) / (2 * Real.log 2)) := by
-  have hmat : (0 : Matrix (Fin 1) (Fin 1) ℝ)
-      + 1 * (1 : Matrix (Fin 1) (Fin 1) ℝ) * (1 : Matrix (Fin 1) (Fin 1) ℝ)ᵀ
-      = 1 := by
-    rw [Matrix.transpose_one, mul_one, mul_one, zero_add]
-  have hdet1 : ((0 : Matrix (Fin 1) (Fin 1) ℝ)
-      + 1 * (1 : Matrix (Fin 1) (Fin 1) ℝ) * (1 : Matrix (Fin 1) (Fin 1) ℝ)ᵀ).det
-      = 1 := by
-    rw [hmat, Matrix.det_one]
-  have hdet0 : (0 : Matrix (Fin 1) (Fin 1) ℝ).det = 0 := by
-    rw [Matrix.det_fin_one, Matrix.zero_apply]
-  have hexpr : Real.log (((0 : Matrix (Fin 1) (Fin 1) ℝ) +
-      1 * (1 : Matrix (Fin 1) (Fin 1) ℝ) * (1 : Matrix (Fin 1) (Fin 1) ℝ)ᵀ).det /
-      (0 : Matrix (Fin 1) (Fin 1) ℝ).det) / (2 * Real.log 2) = 0 := by
-    rw [hdet1, hdet0, div_zero, Real.log_zero, zero_div]
-  have hN00 : multivariateGaussian (0 : EuclideanSpace ℝ (Fin 1))
-      (0 : Matrix (Fin 1) (Fin 1) ℝ) = Measure.dirac 0 :=
-    multivariateGaussian_zero_zero_fin_one
-  have hf1 : ∀ y : EuclideanSpace ℝ (Fin 1),
-      toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ) y = y := by
-    intro y
-    change Matrix.toLpLin 2 2 (1 : Matrix (Fin 1) (Fin 1) ℝ) y = y
-    rw [Matrix.toLpLin_one, LinearMap.id_apply]
-  have hκ : ∀ y, MetaMathlibExt.noiseKernel
-      (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-      (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-      (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ)) y
-      = Measure.dirac y := by
-    intro y
-    rw [MetaMathlibExt.noiseKernel_apply, hN00, Measure.map_dirac' (measurable_const_add _)]
-    congr 1
-    show toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ) y + 0 = y
-    rw [add_zero, hf1 y]
-  have hfst9 : (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) ⊗ₘ
-      MetaMathlibExt.noiseKernel (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-        (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-        (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ))).map Prod.fst
-      = multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) :=
-    MeasureTheory.Measure.fst_compProd _ _
-  have hsnd : (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) ⊗ₘ
-      MetaMathlibExt.noiseKernel (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-        (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-        (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ))).map Prod.snd
-      = multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
-    ext1 s hs
-    rw [Measure.map_apply measurable_snd hs,
-      Measure.compProd_apply (measurable_snd hs)]
-    have hset : ∀ a : EuclideanSpace ℝ (Fin 1), Prod.mk a ⁻¹' (Prod.snd ⁻¹' s) = s :=
-      fun a => Set.ext fun y => Iff.rfl
-    simp only [hset, hκ, Measure.dirac_apply, lintegral_indicator_one hs]
-  have hDmeas : MeasurableSet (Set.diagonal (EuclideanSpace ℝ (Fin 1))) :=
-    measurableSet_diagonal
-  have hmkdiag : ∀ x : EuclideanSpace ℝ (Fin 1),
-      Prod.mk x ⁻¹' Set.diagonal (EuclideanSpace ℝ (Fin 1)) = ({x} : Set _) := by
-    intro x
-    ext y
-    simp only [Set.mem_preimage, Set.mem_diagonal_iff, Set.mem_singleton_iff]
-    exact eq_comm
-  have hJ1 : (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) ⊗ₘ
-      MetaMathlibExt.noiseKernel (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-        (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-        (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ)))
-      (Set.diagonal (EuclideanSpace ℝ (Fin 1))) = 1 := by
-    rw [Measure.compProd_apply hDmeas]
-    have h1 : ∀ x, MetaMathlibExt.noiseKernel
-        (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-        (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-        (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ)) x
-        (Prod.mk x ⁻¹' Set.diagonal (EuclideanSpace ℝ (Fin 1))) = 1 := by
-      intro x
-      rw [hκ x, hmkdiag x]
-      exact Measure.dirac_apply_of_mem (Set.mem_singleton_iff.mpr rfl)
-    simp only [h1, lintegral_one]
-    simp
-  have hPSD1 : (1 : Matrix (Fin 1) (Fin 1) ℝ).PosSemidef := by
-    rw [← Matrix.diagonal_one, Matrix.posSemidef_diagonal_iff]
-    exact fun _ => zero_le_one
-  have hBilin1 : ∀ x y : EuclideanSpace ℝ (Fin 1),
-      ProbabilityTheory.covarianceBilin
-        (multivariateGaussian (0 : EuclideanSpace ℝ (Fin 1))
-          (1 : Matrix (Fin 1) (Fin 1) ℝ)) x y
-        = x ⬝ᵥ (1 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ y :=
-    fun x y => ProbabilityTheory.covarianceBilin_multivariateGaussian hPSD1 x y
-  have hBilinDirac : ∀ (z) (x y : EuclideanSpace ℝ (Fin 1)),
-      ProbabilityTheory.covarianceBilin (Measure.dirac z) x y = 0 := by
-    intro z x y
-    have hMem : MemLp id 2 (Measure.dirac z) := memLp_dirac eNorm_lt_top
-    rw [ProbabilityTheory.covarianceBilin_apply_eq_cov hMem]
-    simp only [ProbabilityTheory.covariance, integral_dirac]
-    rw [sub_self, zero_mul]
-  have hsingle : (EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) ⬝ᵥ
-      (1 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ (EuclideanSpace.single 0 1) = 1 := by
-    change ofLp (EuclideanSpace.single (0 : Fin 1) (1:ℝ)) ⬝ᵥ
-      (1 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ ofLp (EuclideanSpace.single 0 1) = 1
-    rw [PiLp.ofLp_single, Matrix.one_mulVec]
-    simp [dotProduct]
-  have hNe : ∀ y, multivariateGaussian (0 : EuclideanSpace ℝ (Fin 1))
-      (1 : Matrix (Fin 1) (Fin 1) ℝ) ≠ Measure.dirac y := by
-    intro y hcon
-    have h1 := hBilin1 (EuclideanSpace.single 0 1) (EuclideanSpace.single 0 1)
-    have h0 := hBilinDirac y (EuclideanSpace.single 0 1) (EuclideanSpace.single 0 1)
-    rw [hcon] at h1
-    rw [h0, hsingle] at h1
-    exact one_ne_zero h1.symm
-  have hNull : MeasureTheory.NullSingletonClass
-      (multivariateGaussian (0 : EuclideanSpace ℝ (Fin 1))
-        (1 : Matrix (Fin 1) (Fin 1) ℝ)) :=
-    ProbabilityTheory.IsGaussian.nullSingletonClass hNe
-  have hP0 : (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ)).prod
-      (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ))
-      (Set.diagonal (EuclideanSpace ℝ (Fin 1))) = 0 := by
-    rw [Measure.prod_apply hDmeas]
-    have h0 : ∀ x, (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ))
-        (Prod.mk x ⁻¹' Set.diagonal (EuclideanSpace ℝ (Fin 1))) = 0 := by
-      intro x
-      rw [hmkdiag x]
-      exact hNull.measure_singleton x
-    simp only [h0, lintegral_zero]
-  have hNotAc : ¬ (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) ⊗ₘ
-      MetaMathlibExt.noiseKernel (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-        (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-        (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ))) ≪
-      (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ)).prod
-        (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ)) := by
-    intro h
-    have hcon := h hP0
-    rw [hJ1] at hcon
-    exact one_ne_zero hcon
-  have hklTop : klDiv (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) ⊗ₘ
-      MetaMathlibExt.noiseKernel (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-        (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-        (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ)))
-      ((multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ)).prod
-        (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ))) = ∞ :=
-    InformationTheory.klDiv_of_not_ac hNotAc
-  have hMI : measureMutualInformation
-      (⟨multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) ⊗ₘ
-        MetaMathlibExt.noiseKernel (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-          (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-          (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ)),
-        inferInstance⟩ :
-        ProbabilityMeasure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1))) = ⊤ := by
-    have hunfold : measureMutualInformation
-        (⟨multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) ⊗ₘ
-          MetaMathlibExt.noiseKernel (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-            (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-            (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ)),
-          inferInstance⟩ :
-          ProbabilityMeasure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)))
-        = klDiv (multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) ⊗ₘ
-          MetaMathlibExt.noiseKernel (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-            (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-            (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ)))
-          (((multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) ⊗ₘ
-            MetaMathlibExt.noiseKernel (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-              (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-              (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ))).map Prod.fst).prod
-            ((multivariateGaussian 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) ⊗ₘ
-              MetaMathlibExt.noiseKernel (toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ))
-                (MetaMathlibExt.continuous_toEuclideanLin _).measurable
-                (multivariateGaussian 0 (0 : Matrix (Fin 1) (Fin 1) ℝ))).map Prod.snd))
-          / ENNReal.ofReal (Real.log 2) := rfl
-    rw [hunfold, hfst9, hsnd, hklTop,
-      ENNReal.top_div_of_ne_top ENNReal.ofReal_lt_top.ne]
-  rw [hexpr, hMI, ENNReal.ofReal_zero]
+  obtain ⟨hMI, hdet⟩ := GaussianChannelLogDet.measureMutualInformation_noiseless_ne_logDet
+  rw [hMI, hdet]
   exact fun h => ENNReal.zero_ne_top (top_le_iff.mp h)
 
 end MathlibExt.InformationTheory.LinearGaussianAllLawConverse
