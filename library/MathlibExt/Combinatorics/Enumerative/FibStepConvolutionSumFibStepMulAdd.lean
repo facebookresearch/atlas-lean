@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
-import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Convolution with consecutive sums of Fibonacci step numbers
@@ -31,19 +29,6 @@ namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
 
 open PowerSeries
 
-private lemma one_sub_X_ne_zero : (1 - X : PowerSeries ℚ) ≠ 0 := by
-  intro h
-  have := congrArg (PowerSeries.constantCoeff (R := ℚ)) h
-  simp at this
-
-/-- The generating-function identity of Corollary 4 after cancelling `1 - X`. -/
-private lemma fibStepGF_sub_two (m : ℕ) :
-    fibStepGF (m + 2) - fibStepGF m =
-      X ^ m * (1 + X) * (fibStepGF m * fibStepGF (m + 2)) := by
-  apply mul_left_cancel₀ one_sub_X_ne_zero
-  have h := fibStepGF_sub_scaled m 2
-  linear_combination h
-
 /-- **Convolution of the $m$-step Fibonacci numbers with consecutive sums of the
 $(m+2)$-step ones.** Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$,
 $F^{(m)}_1 = 1$, and each later term is the sum of the $m$ terms before it, terms at negative
@@ -62,26 +47,18 @@ public theorem sum_fibStep_mul_add (m n : ℕ)
         (fibStep (m + 2) (n - m - j) +
           fibStep (m + 2) (n - m - j - 1)) =
       fibStep (m + 2) n - fibStep m n := by
-  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hn
-  have hc := congrArg (coeff (m + t) (R := ℚ)) (fibStepGF_sub_two m)
-  rw [mul_assoc, coeff_X_pow_mul'] at hc
-  simp only [Nat.le_add_right, ↓reduceIte, Nat.add_sub_cancel_left, add_mul, one_mul, map_sub,
-    map_add, coeff_fibStepGF] at hc
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hn
   have h0' : fibStep (m + 2) 0 = 0 := rfl
-  rw [Nat.add_sub_cancel_left]
-  refine Int.cast_injective (α := ℚ) ?_
+  rw [Nat.add_sub_cancel]
   cases t with
   | zero =>
-    simp only [Nat.add_zero, Finset.range_zero, Finset.sum_empty, Int.cast_zero,
-      Int.cast_sub] at hc ⊢
-    rw [hc]
+    refine Int.cast_injective (α := ℚ) ?_
+    rw [Int.cast_sub, ← coeff_fibStepGF, ← coeff_fibStepGF, ← map_sub, fibStepGF_add_two_sub,
+      mul_assoc, coeff_X_pow_mul, add_mul, one_mul, map_add, coeff_zero_X_mul]
     simp [coeff_fibStepGF_mul, h0']
   | succ t =>
-    rw [coeff_succ_X_mul, coeff_fibStepGF_mul, coeff_fibStepGF_mul] at hc
-    push_cast
-    rw [hc, Finset.sum_range_succ _ (t + 1)]
-    simp only [mul_add, Finset.sum_add_distrib, Nat.sub_self, h0', Int.cast_zero, mul_zero,
-      add_zero]
+    rw [← fibStep_convolution_succ_add m t rfl, Finset.sum_range_succ _ (t + 1)]
+    simp only [mul_add, Finset.sum_add_distrib, Nat.sub_self, h0', mul_zero, add_zero]
     congr 1
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [show t + 1 - j - 1 = t - j by omega]
