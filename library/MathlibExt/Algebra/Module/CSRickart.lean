@@ -30,11 +30,12 @@ open LinearMap Submodule
 
 namespace Module
 
-/-- If the kernel of every endomorphism is essential in the range of an idempotent endomorphism
-(CS Rickart) and endomorphisms with essential kernel vanish (K-nonsingular), then the kernel of
-every endomorphism is the range of an idempotent endomorphism (Rickart). -/
-theorem exists_idempotent_ker_eq_range_of_csRickart_of_kNonsingular {R M : Type*} [Ring R]
-    [AddCommGroup M] [Module R M]
+/-- Let `M` be a module over a semiring `R` (additive inverses are not needed). If the kernel of
+every endomorphism is essential in the range of an idempotent endomorphism (CS Rickart) and
+endomorphisms with essential kernel vanish (K-nonsingular), then the kernel of every endomorphism
+is the range of an idempotent endomorphism (Rickart). -/
+theorem exists_idempotent_ker_eq_range_of_csRickart_of_kNonsingular {R M : Type*} [Semiring R]
+    [AddCommMonoid M] [Module R M]
     (hCS : ∀ φ : M →ₗ[R] M, ∃ e : M →ₗ[R] M, e ∘ₗ e = e ∧
       ker φ ≤ range e ∧ ∀ K : Submodule R M, K ≤ range e → K ⊓ ker φ = ⊥ → K = ⊥)
     (hKN : ∀ φ : M →ₗ[R] M, (∀ K : Submodule R M, K ⊓ ker φ = ⊥ → K = ⊥) → φ = 0) :
@@ -55,7 +56,6 @@ theorem exists_idempotent_ker_eq_range_of_csRickart_of_kNonsingular {R M : Type*
   have hker_e_le : ker e ≤ ker (φ ∘ₗ e) := by
     intro x hx
     rw [mem_ker] at *
-    change (φ ∘ₗ e) x = 0
     rw [comp_apply, hx, map_zero]
   have hK_inter_ker_e : K ⊓ ker e = ⊥ :=
     eq_bot_iff.mpr (le_trans (inf_le_inf_left K hker_e_le) (le_of_eq hK))
@@ -66,7 +66,6 @@ theorem exists_idempotent_ker_eq_range_of_csRickart_of_kNonsingular {R M : Type*
     obtain ⟨k, hk_mem, hk_eq⟩ := mem_map.mp hy_map
     have hk_in_ker_comp : k ∈ ker (φ ∘ₗ e) := by
       rw [mem_ker]
-      change (φ ∘ₗ e) k = 0
       rw [comp_apply, hk_eq]
       exact mem_ker.mp hy_ker
     have hk_in_inter : k ∈ K ⊓ ker (φ ∘ₗ e) := mem_inf.mpr ⟨hk_mem, hk_in_ker_comp⟩
