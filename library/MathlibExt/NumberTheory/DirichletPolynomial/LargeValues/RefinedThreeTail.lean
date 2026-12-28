@@ -253,12 +253,6 @@ private theorem hasCompactSupport_smoothedExpSum (W : Finset ℝ) {H B : ℝ} (h
     (hB : 0 < B) : HasCompactSupport (smoothedExpSum W H B) :=
   HasCompactSupport.intro isCompact_Icc fun _ hu => smoothedExpSum_eq_zero W hH hB hu
 
-private theorem integrable_smoothedExpSum_pow (W : Finset ℝ) {H B : ℝ} (hH : 0 < H)
-    (hB : 0 < B) (k : ℕ) (hk : k ≠ 0) : Integrable fun u => smoothedExpSum W H B u ^ k := by
-  refine Continuous.integrable_of_hasCompactSupport ((continuous_smoothedExpSum W H B).pow k) ?_
-  exact HasCompactSupport.intro isCompact_Icc fun u hu => by
-    rw [smoothedExpSum_eq_zero W hH hB hu, zero_pow hk]
-
 -- The function $\psi_{[1/4,4]}(v) |R(v)|^2$.
 private theorem continuous_bump_expSum (W : Finset ℝ) :
     Continuous fun v => radialBump (1 / 4) 4 v * ‖expSum W v‖ ^ 2 := by
