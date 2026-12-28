@@ -25,7 +25,7 @@ None. This is a definition.
 
 An extension may designate some binary symbols as **special** and prescribe a class of interpretations for each, for example transitive relations or equivalence relations. A sentence is satisfiable in that extension if it has a model in which every special symbol has its prescribed interpretation. Finite satisfiability requires such a model with a finite domain.
 
-This semantic requirement does not by itself limit where the symbols may occur in a formula. In a variant **with special guards**, the distinguished symbols may occur only in guard positions. For instances of these conventions, see the pages on [two transitive relations](gf2-with-two-transitive-relations-is.md) and [three linear orders](gf2-with-three-linear-orders-is-undecidable.md). The latter prescribes linear orders as the interpretations of its three distinguished symbols.
+This semantic requirement does not by itself limit where the symbols may occur in a formula. In a variant **with special guards**, the distinguished symbols may occur only in guard positions. For instances of these conventions, see the pages on [two transitive relations](gf2-with-two-transitive-relations-is.md) and [three linear orders](gf2-with-three-linear-orders-as-guards-is-undecidable.md). The latter prescribes linear orders as the interpretations of its three distinguished symbols.
 
 ## Sources
 
