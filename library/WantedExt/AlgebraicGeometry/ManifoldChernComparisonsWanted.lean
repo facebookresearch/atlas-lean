@@ -10,14 +10,18 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.ManifoldChernComparisonsRationalCoefficients
 public import MathlibExt.AlgebraicGeometry.ManifoldChernComparisonsNativeSmoothSingularSource
+public import MathlibExt.AlgebraicGeometry.ManifoldChernComparisonsNativeEvenDeRhamQuotientSource
 
 /-!
-# Wanted native singular/de Rham and rational Chern comparisons
+# Wanted comparisons for singular integration and rational Chern classes
 
-Every source operation uses the actual smooth simplex, native chain/dual
-cochain map, fixed parameter integral, actual coefficient inclusion or
-the fixed curvature determinant. The construction and comparison proofs
-are independent of metric existence and nonabelian Hodge correspondence.
+On a smooth real manifold modeled on `Coordinates n` with `ExteriorTheory`, the requests for
+curvature-determinant forms and connection independence of their classes do not require
+`SmoothSingularSource`. Integration over smooth singular simplices additionally assumes
+`SmoothSingularSource`. The de Rham quasi-isomorphism and the rational Chern classes normalized by
+integration also assume Hausdorffness and second countability. Under those two topological
+hypotheses, the smooth-approximation quasi-isomorphism and injectivity of the rational-to-real
+class map require `SmoothSingularSource` but not `ExteriorTheory`.
 -/
 
 open CategoryTheory TopologicalSpace
@@ -35,9 +39,6 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n)
 
 variable [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
   [ExteriorTheory ℝ (Coordinates n) M] [SmoothSingularSource (n := n) (M := M)]
-
-/-- The native closed/exact quotient agrees with native cochain homology on each actual closed form. -/
-def_wanted native_even_deRham_quotient_source (q : ℕ) : EvenDeRhamQuotientSource (n := n) (M := M) q
 
 /-- Native parameter integration defines the fixed all-degree singular cochain map. -/
 def_wanted native_smooth_singular_integration : SingularIntegrationSource (n := n) (M := M)
