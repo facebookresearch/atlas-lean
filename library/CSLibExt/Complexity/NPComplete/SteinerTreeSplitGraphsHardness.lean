@@ -238,19 +238,6 @@ private theorem incEdgesFrom_mem_left {w : ℕ} {es : List (ℕ × ℕ)} (t : Fi
       right; right
       simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using ih (w := w + 1) t
 
-private theorem incEdgesFrom_mem_right {w : ℕ} {es : List (ℕ × ℕ)} (t : Fin es.length) :
-    (es[t.1].2 + 1, w + t.1, 1) ∈ incEdgesFrom w es := by
-  induction es generalizing w with
-  | nil => exact Fin.elim0 t
-  | cons p es ih =>
-    rcases p with ⟨i, j⟩
-    cases t using Fin.cases with
-    | zero => simp [incEdgesFrom]
-    | succ t =>
-      simp only [incEdgesFrom, List.mem_cons]
-      right; right
-      simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using ih (w := w + 1) t
-
 private theorem incEdgesFrom_nodup {w : ℕ} {es : List (ℕ × ℕ)} (hlt : ∀ e ∈ es, e.1 < e.2) :
     (incEdgesFrom w es).Nodup := by
   induction es generalizing w with
