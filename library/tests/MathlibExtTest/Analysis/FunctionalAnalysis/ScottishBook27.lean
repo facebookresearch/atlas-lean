@@ -24,7 +24,7 @@ example : ∃ φ ψ : ℂ → ℂ, IsPolynomialOn ℂ φ ∧ IsPolynomialOn ℂ 
     simp_all
 
 -- An empty sum represents the zero polynomial. Its partner must supply the whole identity.
-example {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+example {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (G : E → ℂ) (hG : IsPolynomialOn E G) (h : ∀ x, G x ≠ 0) :
     ∃ ψ : E → ℂ, IsPolynomialOn E ψ ∧ ∀ x, G x * ψ x = 1 := by
   have hzero : IsPolynomialOn E (fun _ => 0) :=
