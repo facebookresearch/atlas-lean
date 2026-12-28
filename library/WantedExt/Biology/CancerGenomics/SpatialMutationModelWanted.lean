@@ -92,26 +92,6 @@ theorem_wanted tendstoInDistribution_waitingTime_fast {Ω : Type*} [MeasurableSp
     TendstoInDistribution (fun (N : ℕ) ω => (N : ℝ) * μ N 1 * waitingTime α η N k ω) atTop W
       (fun _ => P) P'
 
-/-- **Waiting time for `k` mutations in the nucleation regime** (Theorem 3 of the source). Let
-`d ≥ 1`, let `α N > 0` and `μ N i > 0` for all `N` and all `i ≥ 1`, let `η` be a spatial mutation
-model under the probability measure `P` (`IsSpatialMutationModel`) whose rates increase
-asymptotically (`AsympIncreasing`, equation (2)), let `k ≥ 2`, and let `μ_1 ≫ α / N^{(d+1)/d}`
-and `μ_k ≪ 1 / (α^d β_{k-1}^{d+1})`. Then for every `t > 0`,
-`P(σ_k > β_k t) → exp(-γ_d^{k-1} (d!)^{k-1} t^{(k-1)d+k} / ((k-1)d+k)!)` (`nucleationLimit`).
-
-Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
-J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Theorem 3. -/
-theorem_wanted tendsto_waitingTime_nucleation {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {d : ℕ} (hd : 1 ≤ d) {α : ℕ → ℝ}
-    (hα : ∀ N, 0 < α N) {μ : ℕ → ℕ → ℝ} (hμ : ∀ N i, 1 ≤ i → 0 < μ N i)
-    {η : ℕ → ℕ → Ω → Measure (SpaceTime d)} (hM : IsSpatialMutationModel P d μ η)
-    (hinc : AsympIncreasing μ) {k : ℕ} (hk : 2 ≤ k)
-    (hfill : MuchGreater (fun N => μ N 1) (fillingThreshold d α))
-    (hnuc : MuchLess (fun N => μ N k) (nucleationThreshold d α μ (k - 1))) {t : ℝ}
-    (ht : 0 < t) :
-    Tendsto (fun N => P.real {ω | beta d α μ k N * t < waitingTime α η N k ω}) atTop
-      (𝓝 (nucleationLimit d k t))
-
 /-- **Distance between first mutations when later mutations are fast** (Theorem 5 of the
 source). Let `d ≥ 1`, let `α N > 0` and `μ N i > 0` for all `N` and all `i ≥ 1`, let `η` be a
 spatial mutation model under the probability measure `P` (`IsSpatialMutationModel`) whose rates

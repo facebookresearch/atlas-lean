@@ -3212,9 +3212,16 @@ private theorem prob_waitingTime_gt_le (hd : 1 ≤ d) (hM : IsSpatialMutationMod
 
 end Nucleation
 
-/-- **Theorem 3 at a nucleation index.** For a nucleation index `K` (`nucleationSet`),
-`P(σ_K > β_K t) → nucleationLimit d K t`. -/
-private theorem tendsto_waitingTime_nucleation_at {Ω : Type*} [MeasurableSpace Ω]
+/-- **Waiting time at a nucleation index.** Let `d ≥ 1`, let `α N > 0` and `μ N i > 0` for all
+`N` and all `i ≥ 1`, and let `η` be a spatial mutation model (`IsSpatialMutationModel`) under
+a probability measure `P`, with asymptotically increasing rates (`AsympIncreasing`) and
+`μ_1 ≫ α / N^{(d+1)/d}`. If `K ∈ nucleationSet d α μ`, that is, `K ≥ 2` and
+`μ_K ≪ 1 / (α^d β_{K-1}^{d+1})`, then for every `t > 0`,
+`P(σ_K > β_K t) → nucleationLimit d K t` as `N → ∞`.
+
+Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
+J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Theorem 3. -/
+public theorem tendsto_waitingTime_nucleation_at {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {η : ℕ → ℕ → Ω → Measure (SpaceTime d)}
     (hd : 1 ≤ d) (hα : ∀ N, 0 < α N) (hμ : ∀ N i, 1 ≤ i → 0 < μ N i)
     (hM : IsSpatialMutationModel P d μ η) (hinc : AsympIncreasing μ)
