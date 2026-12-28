@@ -7,7 +7,11 @@ surjectivity from source stability, injectivity in the view from view
 determination, and PutTwice from PutPut (not read; unverified).
 
 - [Well-behaved and very well-behaved lenses](well-behaved-and-very-well-behaved-lenses.md)
-- [Composition preserves well-behaved and total lenses](composition-preserves-well-behaved-lenses.md)
+- [Creation-aware bidirectional lenses and lens composition](omega-lenses-and-composition.md)
+- [Creation-aware lenses restrict to ordinary well-behaved and total lenses](omega-lenses-restrict-to-ordinary-lenses.md)
+- [Composition preserves well-behaved creation-aware lenses](composition-preserves-well-behaved-omega-lenses.md)
+- [Composition preserves total creation-aware lenses](composition-preserves-total-omega-lenses.md)
+- [Composition preserves well-behaved and total lenses](lens-composition-preserves-well-behaved-and-total.md)
 
 ## Conditions on put
 
