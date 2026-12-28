@@ -42,9 +42,9 @@ example :
   have hF (r : ℝ) : 2 * Real.pi * r * t * (-r / (2 * t)) = -Real.pi * r ^ 2 := by
     have ht0 : t ≠ 0 := (show 0 < t from ht).ne'
     field_simp
-    ring
   have hh : EqOn (fun r : ℝ => r ^ 2 * r⁻¹) (fun r => r) (Ioi 0) := by
     intro r hr
+    change r ^ 2 * r⁻¹ = r
     rw [sq, mul_assoc, mul_inv_cancel₀ (show 0 < r from hr).ne', mul_one]
   have dF := ((hasDerivAt_id' R).fun_pow 2).const_mul (-Real.pi)
   have dG := ((hasDerivAt_id' R).fun_pow 3).const_mul (Real.pi / 3)
@@ -52,10 +52,13 @@ example :
   · rw [funext hF, dF.deriv, (hasDerivAt_id' t).deriv]
     norm_num
     ring
-  · rw [hF, hh.deriv isOpen_Ioi hR, (hasDerivAt_id' R).deriv, dG.deriv]
+  · change 2 * Real.pi * R * t * (-R / (2 * t)) * deriv (fun r : ℝ => r ^ 2 * r⁻¹) R =
+      -deriv (fun r : ℝ => Real.pi / 3 * r ^ 3) R
+    rw [hF, hh.deriv isOpen_Ioi hR, (hasDerivAt_id' R).deriv, dG.deriv]
     norm_num
     ring
-  · rw [hF]
+  · change Real.pi * R ^ 2 = -(2 * Real.pi * R * t * (-R / (2 * t)))
+    rw [hF]
     ring
 
 -- With h = 1 and constant torque, a nonzero outward flux gives a negative accretion rate.
@@ -70,6 +73,7 @@ example :
   intro R hR t _
   have hF : EqOn (fun r : ℝ => 2 * Real.pi * r * 1 * r⁻¹) (fun _ => 2 * Real.pi) (Ioi 0) := by
     intro r hr
+    change 2 * Real.pi * r * 1 * r⁻¹ = 2 * Real.pi
     rw [mul_one, mul_assoc, mul_inv_cancel₀ (show 0 < r from hr).ne', mul_one]
   have hh : EqOn (fun r : ℝ => r ^ 2 * (r ^ 2)⁻¹) (fun _ => 1) (Ioi 0) :=
     fun r hr => mul_inv_cancel₀ (pow_pos (show 0 < r from hr) 2).ne'
@@ -78,4 +82,4 @@ example :
     simp
   · rw [hh.deriv isOpen_Ioi hR]
     simp
-  · rw [hF hR]
+  · exact congrArg (fun x : ℝ => -x) (hF hR).symm
