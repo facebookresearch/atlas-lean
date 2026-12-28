@@ -16,12 +16,15 @@ namespace PolynomialExistsEvalEqCoeffZeroAddPowMulTest
 
 open Polynomial
 
-/-- The exact source statement, with no added hypothesis. -/
-public theorem exactSource (p : Polynomial ℚ) (N : ℤ) (hN : N ≠ 0)
+/-- The exact source statement, with no added hypothesis, as a special case of the
+library theorem. The source's `N ≠ 0` (here `_hN`) is retained only to record that
+statement verbatim: the library theorem needs neither it nor the condition on the
+constant coefficient's denominator. -/
+public theorem exactSource (p : Polynomial ℚ) (N : ℤ) (_hN : N ≠ 0)
     (hden : ∀ k : ℕ, ∀ q : ℕ, q.Prime → q ∣ (p.coeff k).den → (q : ℤ) ∣ N) :
     ∃ K₀ : ℕ, ∀ K : ℕ, K₀ ≤ K → ∀ m : ℤ, ∃ z : ℤ,
       p.eval ((N : ℚ) ^ K * m) = p.coeff 0 + (N : ℚ) ^ (K - K₀) * z :=
-  Polynomial.exists_eval_eq_coeff_zero_add_pow_mul p N hN hden
+  Polynomial.exists_eval_eq_coeff_zero_add_pow_mul p N fun k _ => hden k
 
 /-- The prime-support hypothesis matters: for `p = X / 2` and `N = 1` it
 fails at the prime `2`, and the conclusion fails already at `m = 1`,
