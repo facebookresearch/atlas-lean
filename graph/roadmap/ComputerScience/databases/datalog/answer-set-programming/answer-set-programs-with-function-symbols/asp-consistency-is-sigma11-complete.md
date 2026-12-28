@@ -10,10 +10,12 @@ The source recalls that this completeness was proved earlier by Marek, Nerode an
 
 - [Answer sets of normal programs with function symbols](answer-sets-of-normal-programs.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md), for the class $\Sigma^1_1$ and completeness
 
 ## Proof depends on
 
-None.
+- [Non-recurrence of a Turing machine on the empty word is Π¹₁-complete](../../../dependency-reasoning/chase-termination/empty-word-machine-nonrecurrence.md), for membership, through the complement
+- [The recurring tiling problem for the quadrant is Σ¹₁-complete](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/recurring-quadrant-tiling-is-sigma-1-1-complete.md), for hardness
 
 ## Expansion
 
@@ -23,9 +25,7 @@ The result goes back to Marek, Nerode and Remmel (Corollary 5.12 there) and appe
 
 *Hardness.* A tiling system $\langle T, HI, VI, t_0 \rangle$ (tiles, horizontally and vertically incompatible pairs, a special tile) has a *recurring solution* if some tiling of $\mathbb N \times \mathbb N$ avoids the incompatible pairs and uses $t_0$ infinitely often in the first column; this is $\Sigma^1_1$-hard (Theorem 6.4 of Harel; Proposition 2 of the source). The program uses $\mathit{Dom}(c_0)$ and $\mathit{Dom}(s(X)) \leftarrow \mathit{Dom}(X)$ to produce an infinite domain, guesses one tile per grid position with negation, forbids incompatible neighbors by constraints, and forces every position of the first column to lie below an occurrence of $t_0$. The tiling system has a recurring solution iff this program is consistent.
 
-A good expansion links Harel's $\Sigma^1_1$ upper bound for recurrence of nondeterministic Turing machines (Corollary 6.2 there) and his $\Sigma^1_1$-hardness of recurring solutions of tiling systems (Theorem 6.4 there).
-
-A good expansion also links a page for the analytical hierarchy and its class $\Sigma^1_1$, which the statement uses.
+A good expansion adds pages for the two reductions of the source: from consistency to recurrence of the machine $\mathcal M_P$ (Lemma 1 there), and from recurring solutions of tiling systems to consistency (Lemma 2 there). It also says how the machines and the tiling systems of the source correspond to the machines and the Wang tiles of the two pages listed above.
 
 ## Sources
 
