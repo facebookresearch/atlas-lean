@@ -453,17 +453,6 @@ private theorem weighted_cs {α : Type*} [Fintype α] (W W' r : α → ℝ) (hW0
 
 variable [∀ i, Fintype (X i)] [∀ i, Nonempty (X i)]
 
-omit [∀ i, Nonempty (X i)] in
-private theorem expect_flipAt (ω : Fin (m + 2) → Bool) (F : Dbl X → ℝ) :
-    𝔼 x : Dbl X, F (flipAt ω x) = 𝔼 x : Dbl X, F x := by
-  have hinv : ∀ x : Dbl X, flipAt ω (flipAt ω x) = x := by
-    intro x
-    funext k b
-    simp only [flipAt]
-    congr 1
-    cases ω k <;> cases b <;> rfl
-  exact Fintype.expect_equiv ⟨flipAt ω, flipAt ω, hinv, hinv⟩ _ _ fun x => rfl
-
 private theorem expect_update (k : Fin (m + 2)) (Φ : Dbl X → ℝ) :
     𝔼 x : Dbl X, 𝔼 v : Bool → X k, Φ (Function.update x k v) = 𝔼 x : Dbl X, Φ x := by
   let f : Dbl X × (Bool → X k) → Dbl X × (Bool → X k) :=
