@@ -79,37 +79,43 @@ theorem iteratedDeriv_eq_factorial_smul_of_power_series (hρ : 0 < ρ)
     ((hasFPowerSeriesOnBall_of_partial_sums hρ h).factorial_smul 1 n).symm
 
 /-- **Interior analyticity of a real-variable power series.** Let $E$ be a real Banach space,
-$c_n\in E$ for all integers $n\ge0$, $f:\mathbb R\to E$, $a\in\mathbb R$, and $\rho>0$.
+$c_n\in E$ for all integers $n\ge0$, $f:\mathbb R\to E$, and $a,\rho\in\mathbb R$.
 If the partial sums of $\sum_{n\ge0} y^n c_n$ converge to $f(a+y)$ whenever $|y|<\rho$,
-then $f$ is real analytic at each real point $b$ with $|b-a|<\rho$.
+then $f$ is real analytic at each real point $b$ with $|b-a|<\rho$. No separate positivity
+assumption on $\rho$ is needed: $\rho>0$ follows from $|b-a|<\rho$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/), v6.3, §11.3,
 Theorem 11.3.6, p. 158, and the discussion
-after Corollary 11.3.7, p. 160, give this for scalar coefficients. The extension to a real
-Banach space is derived here. -/
-theorem analyticAt_of_power_series_partial_sums (hρ : 0 < ρ)
+after Corollary 11.3.7, p. 160, give this for scalar coefficients and $\rho>0$; that statement
+is the special case of scalar coefficients. The extension to a real Banach space is derived
+here. -/
+theorem analyticAt_of_power_series_partial_sums
     (h : ∀ y : ℝ, |y| < ρ →
       Tendsto (fun N ↦ ∑ n ∈ range N, y ^ n • c n) atTop (𝓝 (f (a + y))))
     (hb : |b - a| < ρ) : AnalyticAt ℝ f b := by
+  have hρ : 0 < ρ := (abs_nonneg _).trans_lt hb
   apply (hasFPowerSeriesOnBall_of_partial_sums hρ h).analyticAt_of_mem
   simpa [Metric.eball_ofReal, Real.dist_eq] using hb
 
 /-- **Taylor expansion about an interior point of a real convergence interval.** Let $E$
-be a real Banach space, $c_n\in E$ for integers $n\ge0$, $f:\mathbb R\to E$, $a\in\mathbb R$,
-and $\rho>0$. Suppose the partial sums of $\sum_{n\ge0}y^n c_n$ converge to $f(a+y)$ for
+be a real Banach space, $c_n\in E$ for integers $n\ge0$, $f:\mathbb R\to E$, and
+$a,\rho\in\mathbb R$. Suppose the partial sums of $\sum_{n\ge0}y^n c_n$ converge to $f(a+y)$ for
 each real $y$ with $|y|<\rho$. If $|b-a|<\rho$ and $|x-b|<\rho-|b-a|$, the series with
 terms $(x-b)^n f^{(n)}(b)/n!$ has sum $f(x)$, with convergence over finite subsets of the
-nonnegative integers. Here $f^{(0)}=f$.
+nonnegative integers. Here $f^{(0)}=f$. No separate positivity assumption on $\rho$ is
+needed: $\rho>0$ follows from $|b-a|<\rho$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/), v6.3, §11.3,
 Theorem 11.3.6, pp. 158–159, gives the
-scalar-valued expansion starting at $a=0$ and proves absolute convergence. The formulation
-for a real Banach space and an arbitrary starting center is derived here. -/
-theorem hasSum_taylor_of_power_series_partial_sums (hρ : 0 < ρ)
+scalar-valued expansion starting at $a=0$, with $\rho>0$, and proves absolute convergence;
+that statement is the special case of scalar coefficients and $a=0$. The formulation for a
+real Banach space and an arbitrary starting center is derived here. -/
+theorem hasSum_taylor_of_power_series_partial_sums
     (h : ∀ y : ℝ, |y| < ρ →
       Tendsto (fun N ↦ ∑ n ∈ range N, y ^ n • c n) atTop (𝓝 (f (a + y))))
     (hb : |b - a| < ρ) (hx : |x - b| < ρ - |b - a|) :
     HasSum (fun n ↦ ((x - b) ^ n / n.factorial) • iteratedDeriv n f b) (f x) := by
+  have hρ : 0 < ρ := (abs_nonneg _).trans_lt hb
   have hb' : (‖b - a‖₊ : ℝ≥0∞) < ENNReal.ofReal ρ := by
     rw [← eNorm_eq_nnNorm, ← ofReal_norm, ENNReal.ofReal_lt_ofReal_iff hρ, Real.norm_eq_abs]
     exact hb
