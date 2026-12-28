@@ -14,10 +14,6 @@ truncated to configurations whose graph $\mathcal{G}(\delta)$ is connected, sinc
 
 **Inference.** Markov chain Monte Carlo explores $(\delta, \theta, \pi, \mu, \tau, \theta_{\mathrm{clock}})$ jointly, with random-walk kernels on the continuous coordinates and a bit-flip kernel on $\delta$.
 
-## Depends on
-
-- [Discrete-trait continuous-time Markov chain model of phylogeographic diffusion](discrete-trait-ctmc-model-of-phylogeographic-diffusion.md)
-
 ## Remarks
 
 The construction is the phylogenetic translation of variable selection in regression, where indicators switch predictors in and out and the posterior averages over models rather than selecting one by a deterministic search over all $2^{E}$ subsets. The difference from the regression setting is the sign constraint: regression coefficients are real and are shrunk toward zero by a prior whose variance vanishes with the indicator, whereas rates are nonnegative, so the indicator multiplies the rate instead of scaling a normal prior variance.
