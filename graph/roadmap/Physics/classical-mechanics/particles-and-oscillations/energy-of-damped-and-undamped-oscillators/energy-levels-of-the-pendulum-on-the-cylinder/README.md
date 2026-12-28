@@ -5,7 +5,8 @@ These pages describe the energy levels of the normalized undamped pendulum, incl
 - [Normalized pendulum energy on the cylinder](normalized-pendulum-energy-on-the-cylinder.md)
 - [Invariant levels and resting positions of the pendulum](invariant-levels-and-resting-positions.md)
 - [One periodic orbit below the inverted energy](periodic-orbit-below-the-inverted-energy.md)
-- [The two separatrix orbits at critical energy](the-two-separatrix-orbits-at-critical-energy.md)
+- [The two separatrix orbits at critical energy](separatrix-orbits-at-critical-energy.md)
+- [The velocity branches on the separatrix and their asymptotics](velocity-branches-and-asymptotics-on-the-separatrix.md)
 - [Signed velocity graphs above the inverted energy](signed-velocity-graphs-above-the-inverted-energy.md)
 - [One-turn return on each rotational pendulum branch](one-turn-return-on-each-rotational-pendulum-branch.md)
 

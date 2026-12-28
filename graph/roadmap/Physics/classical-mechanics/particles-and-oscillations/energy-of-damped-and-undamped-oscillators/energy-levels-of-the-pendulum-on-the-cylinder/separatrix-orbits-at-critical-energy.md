@@ -11,11 +11,8 @@ The level $H^{-1}(2)$ consists of the inverted equilibrium $([\pi],0)$ and two n
 ## Proof depends on
 
 - [Invariant levels and resting positions of the pendulum](invariant-levels-and-resting-positions.md)
+- [The velocity branches on the separatrix and their asymptotics](velocity-branches-and-asymptotics-on-the-separatrix.md): the two branches $v = \pm 2\cos(\theta/2)$, the nonconstant solutions and their limits at $\pm\infty$
 - [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md): uniqueness prevents a nonconstant lifted solution from reaching an equilibrium at a finite time.
-
-## Expansion
-
-Attach the two velocity branches at energy two and their approach to the inverted rest position in the lifted phase portrait of §6.7, p. 205.
 
 ## Sources
 
