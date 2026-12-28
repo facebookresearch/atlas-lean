@@ -13,5 +13,7 @@ Probabilistic finite automata, labeled Markov chains and nondeterministic probab
 - [The two-tier value-1 problem for probabilistic automata is undecidable](the-two-tier-value-1-problem-for-probabilistic-a.md)
 - [Emptiness and containment of linearly ambiguous probabilistic automata are undecidable](emptiness-of-linearly-ambiguous-probabilistic.md)
 - [Probabilistic automaton emptiness is undecidable for a fixed automaton](probabilistic-automaton-emptiness-is-undecidable.md)
+- [The Post correspondence problem reduces to emptiness of probabilistic automata](pcp-reduces-to-emptiness-of-probabilistic-automata.md)
+- [Gap amplification for probabilistic automata](gap-amplification-for-probabilistic-automata.md)
 - [Quantum observable Markov decision processes](quantum-observable-markov-decision-processes/README.md)
 - [The faster-than relation of Markov processes is undecidable](the-faster-than-relation-of-markov-processes-is.md)

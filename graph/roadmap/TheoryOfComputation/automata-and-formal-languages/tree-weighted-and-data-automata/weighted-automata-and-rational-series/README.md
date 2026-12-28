@@ -34,7 +34,7 @@ undecidable. Boolean weights give back finite automata and [Kleene's theorem](..
 - [Equivalence of max-plus weighted automata is undecidable](part-01/equivalence-of-max-plus-weighted-automata-is-undecidable.md)
 - [Probabilistic automata and cut-point languages](part-01/probabilistic-automata-and-cut-point-languages.md)
 - [Rabin's reduction theorem for isolated cut-points](part-01/rabin-s-reduction-theorem-for-isolated-cut-points.md)
-- [The emptiness problem for probabilistic automata is undecidable](part-01/emptiness-problem-for-probabilistic-automata.md)
+- [The emptiness problem for probabilistic automata is undecidable](part-01/undecidability-of-emptiness-for-probabilistic-automata.md)
 - [The value-1 problem for probabilistic automata is undecidable](part-01/value-1-problem-for-probabilistic-automata.md)
 - [Cauchy product](part-01/coeff-mul-eq-sum.md)
 - [Unit of the Cauchy product](part-01/coeff-one.md)
