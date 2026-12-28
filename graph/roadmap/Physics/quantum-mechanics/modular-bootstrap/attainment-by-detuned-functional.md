@@ -3,7 +3,7 @@
 For real central charge $c\ge40$, put $c'=c-1$, $x_*=\operatorname{arsinh}(1)/\pi$ and $\xi_*=x_*^2/3$.
 Write $N$ for the [site count](strip-potential-and-zero-law.md) and $\chi_2$ for the first retained site, with $c'N(\chi_2)=7/4$.
 Let $h_0$ be the [input to the detuned functional](explicit-attaining-functional.md) in the variable $t$ and $\widehat h_0$ its [planar radial Fourier transform](radial-j0-transform.md).
-Use $\overline{\mathcal A}$ for the [class of Fourier-odd radial functionals](functional-class.md), $g_{\mathrm{vac}}$ for the [vacuum action](cardy-weight.md) of $g$, and $T_V(c)$ for the [infimum of feasible thresholds](best-gap-certificate.md).
+Use $\overline{\mathcal A}$ for the [class of Fourier-odd radial functionals](functional-class.md), $g_{\mathrm{vac}}$ for the [vacuum action](cardy-vacuum-action.md) of $g$, and $T_V(c)$ for the [infimum of feasible thresholds](best-gap-certificate.md).
 
 There is a charge cutoff $c_0^{\mathrm{att}}\ge40$, explicit in principle but not computed in the paper, such that for every $c\ge c_0^{\mathrm{att}}$ the [specific quantile-product function](explicit-attaining-functional.md) $g=(h_0-\widehat h_0)/2$ lies in $\overline{\mathcal A}$, has $g_{\mathrm{vac}}>0$, and satisfies $g(t)>0$ for **every** $t\ge t_\star+1$. Here $t_\star=c'\chi_2^2/3$ and
 
@@ -28,7 +28,8 @@ Both $h_0$ and its transform have faster decay than the inverse Cardy weight. Th
 - [Feasibility in the radial class](functional-class.md)
 - [Best gap certificate](best-gap-certificate.md)
 - [Planar radial Fourier transform](radial-j0-transform.md)
-- [Cardy weight and vacuum action](cardy-weight.md)
+- [Cardy weight](cardy-weight-2.md)
+- [Vacuum action](cardy-vacuum-action.md)
 
 ## Proof depends on
 
