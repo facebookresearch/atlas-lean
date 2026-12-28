@@ -23,5 +23,6 @@ Root heights describe the eigenvalues of the principal Cartan element on the adj
 
 ## Invariant forms
 
+- [Invariant bilinear forms on the homogeneous polynomial module](invariant-bilinear-forms-on-the-homogeneous-polynomial-module.md)
 - [Symmetry of the invariant form on an irreducible sl₂-module](rank-one-parity.md)
 - [The parity test for a self-dual highest-weight module](self-dual-parity.md)
