@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
+import MathlibExt.Combinatorics.UniversalCycles.CompleteCover
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Nat.Choose.Basic
@@ -83,6 +83,11 @@ hypergraphs, Combinatorica 40 (2020), 679-690; arXiv:1808.07720,
 https://arxiv.org/abs/1808.07720. Moved from
 `OpenConjectures/Combinatorics/UniversalCycleSubsets`.
 -/
-public theorem_wanted conjecture_holds : conjecture
+public theorem conjecture_holds : conjecture := by
+  apply UniversalCycles.universal_cycles_of_protected_cover_down
+  intro k hk C
+  obtain ⟨t,ht,all⟩ := UniversalCycles.protected_cover_down_exists k hk
+  obtain ⟨m,hm,room,cover⟩ := all C
+  exact ⟨2,t,m,by decide,ht,hm,room,cover⟩
 
 end MathlibExt.Combinatorics.UniversalCycleSubsetsWanted
