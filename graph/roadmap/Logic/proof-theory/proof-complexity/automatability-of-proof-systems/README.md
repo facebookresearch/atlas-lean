@@ -11,7 +11,7 @@
 - [Tree-like resolution is quasi-polynomially automatable](tree-resolution-quasi-automatable.md)
 - [Atserias–Müller: automating resolution is NP-hard](atserias-muller.md)
 - [Bonet–Pitassi–Raz: Frege and TC$^0$-Frege lack feasible interpolation unless Blum integers are easy to factor](bpr-frege-non-automatable.md)
-- [Krajíček–Pudlák: extended Frege has no feasible interpolation if RSA is secure](krajicek-pudlak-ef-no-feasible-interpolation.md)
+- [Krajíček–Pudlák: RSA and feasible interpolation for extended Frege](krajicek-pudlak-rsa/README.md)
 - [Polynomial-size TC$^0$-Frege refutations of the split Diffie–Hellman formulas](tc0-frege-refutations-of-diffie-hellman-formulas.md)
 - [Bonet–Domingo–Gavaldà–Maciel–Pitassi: bounded-depth Frege lacks feasible interpolation under exponential Diffie–Hellman hardness](bdgmp-ac0-frege-lacks-feasible-interpolation.md)
 - [Mertz–Pitassi–Wei: short tree-like resolution proofs are hard to find under ETH](mpw-tree-eth.md)
