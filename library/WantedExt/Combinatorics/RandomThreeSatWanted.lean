@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Combinatorics.RandomThreeSat
+public import CSLibExt.Combinatorics.RandomThreeSatDiazKirousisMitschePerezUpperBoundWanted
 
 @[expose] public section
 
@@ -28,19 +29,10 @@ constant-threshold conjecture (`HasConstantThreshold`) — convergence of
 the threshold to a single constant — remains open; Friedgut's (proved)
 sharp-threshold theorem is recorded as background in the Sources entry,
 not as a formal declaration here.
+
+Proved targets (`diazKirousisMitschePerezUpperBound_wanted`) are re-exported via the
+module header above.
 -/
-
-/-- **Díaz–Kirousis–Mitsche–Pérez-Giménez upper bound for random 3-SAT.** The number $4.49$ is an
-upper threshold cutoff for random 3-SAT: for every real $r > 4.49$, the probability that a
-uniformly random formula with $\lfloor r n \rfloor$ clauses on $n$ variables is satisfiable tends
-to $0$ as $n \to \infty$.
-
-Source: Díaz, Kirousis, Mitsche, and Pérez-Giménez, *On the
-satisfiability threshold of formulas with three literals per clause*
-(2009), catalogue upper bound `4.490`. Known literature result; its
-proof is not supplied here. -/
-theorem_wanted diazKirousisMitschePerezUpperBound_wanted :
-    IsUpperCutoff (449 / 100 : ℝ)
 
 /-- **Hajiaghayi–Sorkin lower bound for random 3-SAT.** The number $3.52$ is a lower threshold
 cutoff for random 3-SAT: for every real $r < 3.52$, the probability that a uniformly random
