@@ -56,8 +56,9 @@ example (k : EuclideanSpace ℝ (Fin 3)) (hk : k ≠ 0) (Ω₀ : ℝ)
 example (k : EuclideanSpace ℝ (Fin 3)) (hk : k ≠ 0)
     (x : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     deriv (fun s => ⟪k, x - s • (-k)⟫_ℝ - ‖k‖ ^ 2 * s) t = 0 := by
-  simpa only [inner_neg_left, real_inner_self_eq_norm_sq, add_neg_cancel, neg_zero] using
-    (doppler_shift (-k) ⟨k, hk⟩ (‖k‖ ^ 2) x t).2.deriv
+  refine (doppler_shift (-k) ⟨k, hk⟩ (‖k‖ ^ 2) x t).2.deriv.trans ?_
+  change -(‖k‖ ^ 2 + ⟪-k, k⟫_ℝ) = 0
+  rw [inner_neg_left, real_inner_self_eq_norm_sq, add_neg_cancel, neg_zero]
 
 example (k : EuclideanSpace ℝ (Fin 3)) (hk : ‖k‖ = 1)
     (x : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
