@@ -11,16 +11,16 @@ import MathlibExt.Analysis.Calculus.ConsecutiveCriticalPoints
 
 open Set Real Polynomial
 
-example {f : ℝ → ℝ} (h : Differentiable ℝ f)
+example {f : ℝ → ℝ}
     (hn : ∀ x ∈ Ioo (-1 : ℝ) 1, deriv f x ≠ 0) (hp : deriv f 0 = 1) :
     ∀ x ∈ Ioo (-1 : ℝ) 1, 0 < deriv f x :=
-  deriv_pos_on_Ioo_of_nonvanishing (fun x _ => h x) hn ⟨0, by norm_num, by rw [hp]; norm_num⟩
+  deriv_pos_on_Ioo_of_nonvanishing hn ⟨0, by norm_num, by rw [hp]; norm_num⟩
 
 -- Descending endpoint values rule out the increasing branch, including at the endpoints.
 example {f : ℝ → ℝ} (h : Differentiable ℝ f)
     (hn : ∀ x ∈ Ioo (0 : ℝ) 1, deriv f x ≠ 0) (he : f 1 < f 0) : StrictAntiOn f (Icc 0 1) := by
   refine (strictMonoOn_or_strictAntiOn_Icc_of_deriv_nonvanishing h.continuous.continuousOn
-    (fun x _ => h x) hn).resolve_left ?_
+    hn).resolve_left ?_
   exact fun hm => not_lt_of_ge he.le (hm (by simp : (0 : ℝ) ∈ Icc 0 1) (by simp) zero_lt_one)
 
 private noncomputable def cubic (d : ℝ) : ℝ[X] := X ^ 3 - C 3 * X + C d
@@ -52,15 +52,15 @@ private theorem adjacent (d : ℝ) : lo d ⋖ hi d := by
 
 -- For the cubic x³ − 3x, the only root between its two critical points is zero.
 example {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (hr : (cubic 0).IsRoot x) : x = 0 :=
-  subsingleton_roots_between_consecutive_critical_points (adjacent 0) ⟨hx, hr⟩
+  subsingleton_roots_between_consecutive_critical_points (adjacent 0).wcovBy ⟨hx, hr⟩
     ⟨by norm_num [lo, hi], by simp [IsRoot, cubic]⟩
 
 example : ∃! x : ℝ, x ∈ Ioo (-1 : ℝ) 1 ∧ (cubic 0).IsRoot x := by
-  apply (existsUnique_root_between_critical_points_iff (adjacent 0)).mpr
+  apply (existsUnique_root_between_critical_points_iff (adjacent 0).wcovBy).mpr
   norm_num [lo, hi, cubic]
 
 -- Adding two moves a root to the right endpoint. The open interval excludes it.
 example : ¬ ∃! x : ℝ, x ∈ Ioo (-1 : ℝ) 1 ∧ (cubic 2).IsRoot x := by
   intro h
-  have hs := (existsUnique_root_between_critical_points_iff (adjacent 2)).mp h
+  have hs := (existsUnique_root_between_critical_points_iff (adjacent 2).wcovBy).mp h
   norm_num [lo, hi, cubic] at hs
