@@ -12,7 +12,7 @@ In the setting of the [discrete-time utility maximization problem](discrete-time
 ## Proof depends on
 
 - [Discrete-time utility maximization with utility on the whole real line](discrete-time-utility-maximization-problem.md)
-- [Dalang–Morton–Willinger theorem](../../../../../Probability/martingales/fundamental-theorem-of-asset-pricing/dalang-morton-willinger-theorem.md)
+- [Dalang–Morton–Willinger theorem](../../../../../Probability/martingales/fundamental-theorem-of-asset-pricing/dalang-morton-willinger.md)
 - [Measurability of the affine hull of a conditional support](../one-step-and-dynamic-programming-lemmas/measurability-of-the-affine-hull-of-a-conditional-support.md)
 - [Finite-dimensional subspaces are complete](../../../../../Topology/topological-modules/complete-of-finite-dimensional.md)
 - [Completeness forces closedness](../../../../../Topology/uniform-spaces/complete-subsets-of-separated-uniform-spaces-are/completeness-forces-closedness.md)
@@ -29,7 +29,7 @@ In the setting of the [discrete-time utility maximization problem](discrete-time
 
 This page becomes ready once:
 
-- the [Dalang–Morton–Willinger theorem](../../../../../Probability/martingales/fundamental-theorem-of-asset-pricing/dalang-morton-willinger-theorem.md) and the [measurability of the affine hull of a conditional support](../one-step-and-dynamic-programming-lemmas/measurability-of-the-affine-hull-of-a-conditional-support.md) are ready (proof prerequisites)
+- the [Dalang–Morton–Willinger theorem](../../../../../Probability/martingales/fundamental-theorem-of-asset-pricing/dalang-morton-willinger.md) and the [measurability of the affine hull of a conditional support](../one-step-and-dynamic-programming-lemmas/measurability-of-the-affine-hull-of-a-conditional-support.md) are ready (proof prerequisites)
 - the statement is checked against a read settled source
 
 ## Sources
