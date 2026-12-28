@@ -15,9 +15,9 @@ finite simple group whose Sylow 2-subgroup is a direct product of quaternion gro
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.GroupTheory.Sylow
+import MathlibExt.GroupTheory.SimpleGroupQuaternionSylow.Induction
 
 @[expose] public section
 
@@ -49,7 +49,9 @@ Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Prob
 (1966), 403-420, Z*-theorem and its application to Sylow 2-subgroups of simple groups (Section 6);
 Kourovka Archive, Problem 1.80, https://doi.org/10.1016/0021-8693(66)90030-5.
 -/
-public theorem_wanted simpleGroupWithQuaternionProductSylow_refuted :
-    ¬ simpleGroupWithQuaternionProductSylow
+public theorem simpleGroupWithQuaternionProductSylow_refuted :
+    ¬ simpleGroupWithQuaternionProductSylow := by
+  rintro ⟨G, grp, fin, hs, P, k, hk, ⟨e⟩⟩
+  exact MathlibExt.GroupTheory.SimpleGroupQuaternionSylow.no_quaternion_product_sylow P hk e
 
 end MathlibExt.GroupTheory.SimpleGroupQuaternionSylowKourovka1Problem80Wanted
