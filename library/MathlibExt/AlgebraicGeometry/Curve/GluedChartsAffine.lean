@@ -35,9 +35,10 @@ public import MathlibExt.AlgebraicGeometry.Curve.GluedChartsProper
 /-!
 # Affine opens of the two-chart model
 
-Let `t` be nonzero with `L` finite over `K(t)`. For `a ∈ K` with `t ≠ a`, the union of the loci
+Let `t` be nonzero with `L` finite over `K(t)`. For every `a ∈ K`, the union of the loci
 `t ≠ a` in the first chart and `1 - a t⁻¹ ≠ 0` in the second chart is an affine open of
-`AlgebraicCurve.CurveModel.glued K t`. Over an infinite field every finite set of points lies in
+`AlgebraicCurve.CurveModel.glued K t` (when `t = a` the second locus is empty and the union is the
+first locus). Over an infinite field every finite set of points lies in
 one of these affine opens (`AlgebraicCurve.CurveModel.finset_subset_affineOpen_glued`).
 -/
 
@@ -240,7 +241,7 @@ def V₁ : (glued K t).Opens := ι₀ K t ''ᵁ U₁ K t a
 /-- The image of `U₂` in the glued scheme. -/
 def V₂ : (glued K t).Opens := ιInf K t ''ᵁ U₂ K t a
 
-/-- The open `V₁ ∪ V₂` of the glued scheme, which is affine when `t ≠ a`. -/
+/-- The open `V₁ ∪ V₂` of the glued scheme, which is affine for every `a`. -/
 def Ua : (glued K t).Opens := V₁ K t a ⊔ V₂ K t a
 
 private theorem isAffineOpen_V₁ : IsAffineOpen (V₁ K t a) :=
@@ -285,13 +286,6 @@ private theorem genericPoint_mem_U₂ : genericPoint (XInf K t) ∈ U₂ K t a :
     rw [(Ideal.mem_bot.mp h : gInf K t a = 0)]; rfl
   rwa [coe_gInf] at h'
 
-include ha in
-private theorem genericPoint_mem : genericPoint (glued K t) ∈ V₁ K t a ⊓ V₂ K t a :=
-  ⟨⟨genericPoint (X₀ K t), genericPoint_mem_U₁ K t a ha,
-    genericPoint_eq_of_isOpenImmersion (ι₀ K t)⟩,
-   ⟨genericPoint (XInf K t), genericPoint_mem_U₂ K t a ha,
-    genericPoint_eq_of_isOpenImmersion (ιInf K t)⟩⟩
-
 variable [FiniteDimensional K⟮t⟯ L]
 
 include ha in
@@ -334,10 +328,13 @@ private theorem val_f₂' (hη : genericPoint (glued K t) ∈ V₂ K t a) :
   exact (eq_mul_inv_iff_mul_eq₀ (one_sub_ne_zero K t a ha)).mpr h
 
 include ha in
-private theorem res_f₁'_eq_res_f₂' (W : (glued K t).Opens) (h₁ : W ≤ V₁ K t a) (h₂ : W ≤ V₂ K t a)
-    (hη : genericPoint (glued K t) ∈ W) :
+private theorem res_f₁'_eq_res_f₂' (W : (glued K t).Opens) (h₁ : W ≤ V₁ K t a) (h₂ : W ≤ V₂ K t a) :
     (glued K t).presheaf.map (homOfLE h₁).op (f₁' K t a) =
     (glued K t).presheaf.map (homOfLE h₂).op (f₂' K t a) := by
+  by_cases hη : genericPoint (glued K t) ∈ W
+  swap
+  · exact TopCat.Presheaf.section_ext (glued K t).sheaf W _ _ fun x hx =>
+      absurd ((genericPoint_specializes x).mem_open W.isOpen hx) hη
   apply germ_injective_of_isIntegral (glued K t) (genericPoint (glued K t)) hη
   rw [TopCat.Presheaf.germ_res_apply, TopCat.Presheaf.germ_res_apply]
   apply (gluedFunctionFieldEquiv K t).symm.injective
@@ -351,7 +348,6 @@ include ha in
 private theorem exists_glued_section : ∃ f : Γ(glued K t, Ua K t a),
     (glued K t).presheaf.map (homOfLE (le_sup_left : V₁ K t a ≤ Ua K t a)).op f = f₁' K t a ∧
     (glued K t).presheaf.map (homOfLE (le_sup_right : V₂ K t a ≤ Ua K t a)).op f = f₂' K t a := by
-  have hη := genericPoint_mem K t a ha
   let sf : ∀ b : Bool, Γ(glued K t, cover K t a b) := fun b =>
     match b with
     | true => f₁' K t a
@@ -359,9 +355,8 @@ private theorem exists_glued_section : ∃ f : Γ(glued K t, Ua K t a),
   have hcompat : TopCat.Presheaf.IsCompatible (glued K t).sheaf.1 (cover K t a) sf := by
     rintro (_ | _) (_ | _)
     · rfl
-    · exact (res_f₁'_eq_res_f₂' K t a ha (V₂ K t a ⊓ V₁ K t a) inf_le_right inf_le_left
-        ⟨hη.2, hη.1⟩).symm
-    · exact res_f₁'_eq_res_f₂' K t a ha (V₁ K t a ⊓ V₂ K t a) inf_le_left inf_le_right hη
+    · exact (res_f₁'_eq_res_f₂' K t a ha (V₂ K t a ⊓ V₁ K t a) inf_le_right inf_le_left).symm
+    · exact res_f₁'_eq_res_f₂' K t a ha (V₁ K t a ⊓ V₂ K t a) inf_le_left inf_le_right
     · rfl
   obtain ⟨f, hf, -⟩ := (glued K t).sheaf.existsUnique_gluing' (cover K t a) (Ua K t a)
     (fun b => match b with
@@ -374,7 +369,7 @@ end Values
 
 section Affine
 
-variable [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L] (a : K) (ha : (t - algebraMap K L a) ≠ 0)
+variable [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L] (a : K)
 
 omit [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L] in
 private theorem f₀_appTop_secTop (r : chartRing K ({t} : Set L)) :
@@ -559,8 +554,18 @@ private theorem isAffineOpen_Ua_of : IsAffineOpen (Ua K t a) := by
   · rw [hg, basicOpen_f K t a f hf₁ hf₂]; exact isAffineOpen_V₁ K t a
   · rw [Set.mem_singleton_iff.mp hg, basicOpen_fTwo K t a f hf₁ hf₂]; exact isAffineOpen_V₂ K t a
 
-include ha in
 theorem isAffineOpen_Ua : IsAffineOpen (Ua K t a) := by
+  by_cases ha : t - algebraMap K L a = 0
+  · have hg : gInf K t a = 0 := by
+      apply Subtype.ext
+      rw [coe_gInf, ← sub_eq_zero.mp ha, mul_inv_cancel₀ (Fact.out : t ≠ 0), sub_self]
+      rfl
+    have hU : Ua K t a = V₁ K t a := by
+      refine sup_eq_left.mpr ?_
+      rintro x ⟨q, hq, rfl⟩
+      exact ((mem_U₂_iff K t a q).mp hq (by rw [hg]; exact q.asIdeal.zero_mem)).elim
+    rw [hU]
+    exact isAffineOpen_V₁ K t a
   obtain ⟨f, hf₁, hf₂⟩ := exists_glued_section K t a ha
   exact isAffineOpen_Ua_of K t a f hf₁ hf₂
 
@@ -627,19 +632,12 @@ variable [Infinite K] [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L]
 public theorem finset_subset_affineOpen_glued :
     ∀ F : Finset (glued K t), ∃ U : (glued K t).Opens, IsAffineOpen U ∧ ∀ x ∈ F, x ∈ U := by
   intro F
-  have hfin : ((⋃ x ∈ (F : Set (glued K t)), {a : K | x ∉ Ua K t a}) ∪
-      {a : K | t - algebraMap K L a = 0}).Finite := by
-    refine (F.finite_toSet.biUnion fun x _ => finite_setOf_not_mem_Ua K t x).union ?_
-    refine Set.Subsingleton.finite fun a ha' b hb' => ?_
-    apply (algebraMap K L).injective
-    have ha'' : t - algebraMap K L a = 0 := ha'
-    have hb'' : t - algebraMap K L b = 0 := hb'
-    rw [sub_eq_zero] at ha'' hb''
-    rw [← ha'', ← hb'']
+  have hfin : (⋃ x ∈ (F : Set (glued K t)), {a : K | x ∉ Ua K t a}).Finite :=
+    F.finite_toSet.biUnion fun x _ => finite_setOf_not_mem_Ua K t x
   obtain ⟨a, ha⟩ := hfin.exists_notMem
-  refine ⟨Ua K t a, isAffineOpen_Ua K t a (fun h => ha (Or.inr h)), fun x hx => ?_⟩
+  refine ⟨Ua K t a, isAffineOpen_Ua K t a, fun x hx => ?_⟩
   by_contra h
-  exact ha (Or.inl (Set.mem_iUnion₂.mpr ⟨x, Finset.mem_coe.mpr hx, h⟩))
+  exact ha (Set.mem_iUnion₂.mpr ⟨x, Finset.mem_coe.mpr hx, h⟩)
 
 end Packaging
 
