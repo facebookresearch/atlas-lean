@@ -25,7 +25,7 @@ The source's claims beyond the statement above. The source does not say how the 
 ## Proof depends on
 
 - [From unary conjunctive grammars to future TEL◯-TBoxes](unary-conjunctive-grammar-to-future-tbox.md)
-- [Equivalence to a fixed language, finiteness and regularity of unary conjunctive grammars are undecidable](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/conjunctive-grammars-over-a-unary-alphabet/decision-problems-for-unary-conjunctive-grammars.md)
+- [Finiteness and regularity of unary conjunctive grammars are undecidable](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/conjunctive-grammars-over-a-unary-alphabet/finiteness-and-regularity-of-unary-conjunctive-grammars.md)
 - [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Parikh image of a language](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/parikh-image.md)
 - [Finite unions of translated additive submonoids](../../../../../GroupTheory/semigroups-and-monoids/semilinear-sets-in-commutative-monoids/finite-unions-of-translated-additive-submonoids.md), for semilinearity in the additive monoids $\mathbb N$ and $\mathbb Z$.
