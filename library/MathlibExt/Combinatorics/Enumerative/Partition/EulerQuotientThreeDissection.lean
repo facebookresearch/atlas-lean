@@ -11,7 +11,9 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
-import all MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
+import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
+import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 
 /-!
@@ -35,11 +37,20 @@ open PowerSeries
 
 namespace MetaMathlibExt
 
-open oddDistincts_pentagonal_recurrence
+open f1_mul_f3_two_dissection renaming norm_pow_lt_one → norm_pow_lt
+open one_div_f1_pow_four_eight_twelve_two_dissection
+  (euler_ne Represents represents_iff represents_const represents_euler represents_X)
 
 namespace qEulerProduct_sq_div_three_dissection
 
-open Analysis.SpecialFunctions.JacobiTripleProduct
+open Analysis.SpecialFunctions.JacobiTripleProduct QPochhammer
+
+private lemma odd_minus_prod {q : ℂ} (h : ‖q‖ < 1) :
+    HasProd (fun n : ℕ ↦ 1 - q ^ (2 * n + 1)) (eulerFunction q / eulerFunction (q ^ 2)) := by
+  have h₂ := norm_pow_lt h two_ne_zero
+  rw [← qPochhammerInfRaw_eq_eulerFunction h, ← qPochhammerInfRaw_eq_eulerFunction h₂,
+    ← (ramanujan_psi_f_chi_eq_qPochhammer q h).2.2.2]
+  simpa only [qPochhammerInf, pow_succ', pow_mul] using hasProd_qPochhammerInf q (q ^ 2) h₂
 
 /-- The Jacobi triple product at `z = -1` gives the alternating square series. -/
 private lemma square_sum {q : ℂ} (h : ‖q‖ < 1) :
@@ -78,7 +89,8 @@ private lemma shifted_sum {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   have h3 := norm_pow_lt h (by decide : (3 : ℕ) ≠ 0)
   obtain ⟨hs, _, hj⟩ := jacobi_triple_product (-(q ^ 2)) (q ^ 3) (by simp [hq]) h3
   have factor (b : ℕ) : Multipliable (fun n : ℕ ↦ 1 - q ^ (6 * n + b)) := by
-    simpa [sub_eq_add_neg] using multipliable_one_add_pow_lin h (-1) (by simp) 6 b (by decide)
+    simpa only [pow_add, pow_mul, mul_comm (q ^ b)] using
+      (hasProd_qPochhammerInf (q ^ b) (q ^ 6) (norm_pow_lt h (by decide))).multipliable
   have h1 := (factor 1).hasProd
   have h5 := (factor 5).hasProd
   have hodd := (odd_minus_prod h3).congr_fun
@@ -185,15 +197,13 @@ public theorem qEulerProduct_sq_div_three_dissection :
   have h18 := represents_euler 18 (by decide)
   have hc : Represents 2 (fun _ ↦ 2) := by
     simpa using represents_const 2
-  have hx : Represents X id := by
-    intro τ
-    simpa +contextual [coeff_X, apply_ite, ite_mul] using
-      hasSum_ite_eq (1 : ℕ) (Function.Periodic.qParam 1 (τ : ℂ))
+  have hx := represents_X
   have lhs := (((h1.pow 2).mul h6).mul h9).mul h18
   have main := (h2.mul h6).mul (h9.pow 3)
   have corr := (((hc.mul hx).mul h2).mul h3).mul (h18.pow 3)
   apply lhs.eq_of_eval (g := fun q ↦ _ - _) _ (fun _ ↦
     eulerFunction_sq_mul_three_dissection)
+  rw [represents_iff] at main corr ⊢
   intro τ
   simpa [sub_mul] using (main τ).sub (corr τ)
 

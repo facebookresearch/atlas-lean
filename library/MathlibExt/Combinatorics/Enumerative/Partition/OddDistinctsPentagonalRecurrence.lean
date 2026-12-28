@@ -15,12 +15,11 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Combinatorics.Enumerative.Partition.GenFun
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
-import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
-import MathlibExt.NumberTheory.ModularForms.QParamProduct
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 
 /-!
 # Pentagonal recurrence for partitions into distinct odd parts
@@ -420,71 +419,7 @@ open UpperHalfPlane Function
 
 local notation "𝕢" => Periodic.qParam 1
 
-/-- A complex function represented by an integer power series on the punctured unit disk. -/
-private def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
-  ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ))
-
-private lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g) :
-    Represents (F * G) (fun q ↦ f q * g q) := by
-  intro τ
-  let ι := Int.castRingHom ℂ
-  simpa [← map_mul, coeff_map, ι] using
-    ModularCurve.hasSum_qParam_mul 1 one_pos (map ι F) (map ι G)
-      (fun z ↦ f (𝕢 z)) (fun z ↦ g (𝕢 z))
-      (by simpa [coeff_map, ι, Represents] using hf)
-      (by simpa [coeff_map, ι, Represents] using hg) τ
-
-private lemma represents_const (c : ℤ) : Represents (C c) (fun _ ↦ (c : ℂ)) := by
-  intro τ
-  refine (hasSum_ite_eq (0 : ℕ) (c : ℂ)).congr_fun fun n ↦ ?_
-  rw [coeff_C]
-  split_ifs with h <;> simp_all
-
-private lemma Represents.pow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (hf : Represents F f) (n : ℕ) :
-    Represents (F ^ n) (fun q ↦ f q ^ n) := by
-  induction n with
-  | zero => simpa using represents_const 1
-  | succ n ih => simpa only [pow_succ] using ih.mul hf
-
-private lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
-    Represents (qEulerProduct k) (fun q ↦ eulerFunction (q ^ k)) := by
-  rw [qEulerProduct_eq_expand k hk]
-  intro τ
-  have lt1 : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have hk1 : ‖𝕢 τ ^ k‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) lt1 hk
-  have inj : Function.Injective (k * ·) := mul_right_injective₀ hk
-  apply (inj.hasSum_iff ?_).mp
-  · refine (hasSum_eulerFunction_pentagonalSeries hk1).congr_fun fun n ↦ ?_
-    simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-    congr 1
-    by_cases hn : n ∈ Set.range pentagonal
-    · obtain ⟨m, rfl⟩ := hn
-      simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-    · simp [coeff_pentagonalSeries_eq_zero _ hn]
-  · intro n hn
-    have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
-    simp [coeff_expand_of_not_dvd _ _ _ hd]
-
-private lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g)
-    (heq : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 → f q = g q) : F = G := by
-  have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by
-    simp [cuspFunction, Pi.zero_comp, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := hzero ▸ analyticAt_const
-  let c (m : ℕ) : ℂ := (F.coeff m : ℂ) - G.coeff m
-  have hh := hasFPowerSeriesOnBall_cuspFunction (c := c) one_pos han (fun τ ↦ by
-    have he := heq _ (Periodic.qParam_ne_zero _) (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
-    simpa [c, smul_eq_mul, sub_mul, he] using (hf τ).sub (hg τ))
-  rw [hzero] at hh
-  have hz := hh.hasFPowerSeriesAt.eq_zero_of_eventually (Filter.EventuallyEq.refl _ _)
-  apply PowerSeries.ext
-  intro n
-  have hc := (FormalMultilinearSeries.ofScalars_eq_zero (E := ℂ) (c := c) n).mp
-    (congrFun hz n)
-  simpa [c, sub_eq_zero] using hc
+open one_div_f1_pow_four_eight_twelve_two_dissection (Represents represents_iff represents_euler)
 
 /-- The coefficient of `q^n` in `∑ (-1)^{⌈m/2⌉} q^{m(3m+1)/2}`, written as in the statement. -/
 private def rcoeff (n : ℕ) : ℤ :=
@@ -522,6 +457,7 @@ private noncomputable def Rser : ℤ⟦X⟧ := PowerSeries.mk rcoeff
 
 private lemma represents_R : Represents Rser
     (fun q => ∑' k : ℤ, (((k + 1) / 2).negOnePow : ℂ) * q ^ pentagonal (-k)) := by
+  rw [represents_iff]
   intro τ
   have lt1 : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
   have hs : Summable (fun k : ℤ => (((k + 1) / 2).negOnePow : ℂ) * 𝕢 τ ^ pentagonal (-k)) :=

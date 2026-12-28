@@ -202,6 +202,15 @@ local notation "𝕢" => Periodic.qParam 1
 public def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
   ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ))
 
+/-- Let $F$ be a formal power series with integer coefficients, and for each nonnegative
+integer $n$ let $F_n$ be its coefficient of degree $n$. Then $F$ represents a function
+$f : \mathbb{C} \to \mathbb{C}$ if and only if, for every point $\tau$ in the upper half-plane,
+setting $q = e^{2\pi i\tau}$ gives the unconditionally convergent sum
+$\sum_{n=0}^{\infty} F_n q^n = f(q)$. -/
+public lemma represents_iff {F : ℤ⟦X⟧} {f : ℂ → ℂ} :
+    Represents F f ↔ ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ)) :=
+  Iff.rfl
+
 public lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (hf : Represents F f) (hg : Represents G g) :
     Represents (F * G) (fun q ↦ f q * g q) := by

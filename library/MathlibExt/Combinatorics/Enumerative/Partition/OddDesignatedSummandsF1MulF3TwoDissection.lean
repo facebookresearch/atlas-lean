@@ -13,8 +13,6 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Ring.Int.Parity
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -22,8 +20,8 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
-import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
 /-!
 # The 2-dissection of `f₁ * f₃`
@@ -38,7 +36,6 @@ Statements from James A. Sellers, *New Infinite Families of Congruences Modulo P
 -/
 
 open PowerSeries
-open scoped PowerSeries.WithPiTopology
 
 namespace MetaMathlibExt
 
@@ -371,99 +368,10 @@ private lemma analytic_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
       eulerFunction (q ^ 12) ^ 2 * eulerFunction (q ^ 24) ^ 2) * hL -
     (q * eulerFunction (q ^ 4) ^ 2 * eulerFunction (q ^ 24) ^ 2) * hR2
 
-open UpperHalfPlane Function
-
-local notation "𝕢" => Periodic.qParam 1
-
-/-- A complex function represented by an integer power series on the punctured unit disk. -/
-private def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
-  ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ))
-
-private lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g) :
-    Represents (F * G) (fun q ↦ f q * g q) := by
-  intro τ
-  let ι := Int.castRingHom ℂ
-  simpa [← map_mul, coeff_map, ι] using
-    ModularCurve.hasSum_qParam_mul 1 one_pos (map ι F) (map ι G)
-      (fun z ↦ f (𝕢 z)) (fun z ↦ g (𝕢 z))
-      (by simpa [coeff_map, ι, Represents] using hf)
-      (by simpa [coeff_map, ι, Represents] using hg) τ
-
-private lemma Represents.sub {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g) :
-    Represents (F - G) (fun q ↦ f q - g q) := by
-  intro τ
-  simpa [sub_mul] using (hf τ).sub (hg τ)
-
-private lemma represents_const (c : ℤ) : Represents (C c) (fun _ ↦ (c : ℂ)) := by
-  intro τ
-  refine (hasSum_ite_eq (0 : ℕ) (c : ℂ)).congr_fun fun n ↦ ?_
-  rw [coeff_C]
-  split_ifs with h <;> simp_all
-
-private lemma represents_X : Represents X id := by
-  intro τ
-  simpa +contextual [coeff_X, apply_ite, ite_mul] using hasSum_ite_eq (1 : ℕ) (𝕢 τ)
-
-private lemma Represents.pow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (hf : Represents F f) (n : ℕ) :
-    Represents (F ^ n) (fun q ↦ f q ^ n) := by
-  induction n with
-  | zero => simpa using represents_const 1
-  | succ n ih => simpa only [pow_succ] using ih.mul hf
-
-private lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
-    Represents (qEulerProduct k) (fun q ↦ eulerFunction (q ^ k)) := by
-  have cont : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-    · simp [coeff_expand, hd]
-  have prod := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) cont
-  have eqn : qEulerProduct k = expand k hk (pentagonalSeries ℤ) := by
-    simpa [qEulerProduct, Function.comp_def, pow_mul] using prod.tprod_eq
-  rw [eqn]
-  intro τ
-  have lt1 : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have hk1 : ‖𝕢 τ ^ k‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) lt1 hk
-  have inj : Function.Injective (k * ·) := mul_right_injective₀ hk
-  apply (inj.hasSum_iff ?_).mp
-  · refine (hasSum_eulerFunction_pentagonalSeries hk1).congr_fun fun n ↦ ?_
-    simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-    congr 1
-    by_cases hn : n ∈ Set.range pentagonal
-    · obtain ⟨m, rfl⟩ := hn
-      simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-    · simp [coeff_pentagonalSeries_eq_zero _ hn]
-  · intro n hn
-    have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
-    simp [coeff_expand_of_not_dvd _ _ _ hd]
-
-private lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g)
-    (heq : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 → f q = g q) : F = G := by
-  have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by
-    simp [cuspFunction, Pi.zero_comp, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := hzero ▸ analyticAt_const
-  let c (m : ℕ) : ℂ := (F.coeff m : ℂ) - G.coeff m
-  have hh := hasFPowerSeriesOnBall_cuspFunction (c := c) one_pos han (fun τ ↦ by
-    have he := heq _ (Periodic.qParam_ne_zero _) (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
-    simpa [c, smul_eq_mul, sub_mul, he] using (hf τ).sub (hg τ))
-  rw [hzero] at hh
-  have hz := hh.hasFPowerSeriesAt.eq_zero_of_eventually (Filter.EventuallyEq.refl _ _)
-  apply PowerSeries.ext
-  intro n
-  have hc := (FormalMultilinearSeries.ofScalars_eq_zero (E := ℂ) (c := c) n).mp
-    (congrFun hz n)
-  simpa [c, sub_eq_zero] using hc
-
 end f1_mul_f3_two_dissection
 
+open one_div_f1_pow_four_eight_twelve_two_dissection
+  (represents_iff represents_euler represents_X) in
 /-- **The 2-dissection of $f_1 f_3$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the Euler
 products in the ring of integer power series in $q$. Then
 $$f_1 f_2 f_3 f_4^2 f_6 f_8^2 f_{12}^2 f_{24}^2 = f_2^2 f_8^4 f_{12}^6 - q f_4^6 f_6^2 f_{24}^4.$$
@@ -478,21 +386,23 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Lemma 3
 public theorem f1_mul_f3_two_dissection :
     𝔣 1 * 𝔣 3 * 𝔣 2 * 𝔣 4 ^ 2 * 𝔣 6 * 𝔣 8 ^ 2 * 𝔣 12 ^ 2 * 𝔣 24 ^ 2 =
       𝔣 2 ^ 2 * 𝔣 8 ^ 4 * 𝔣 12 ^ 6 - X * 𝔣 4 ^ 6 * 𝔣 6 ^ 2 * 𝔣 24 ^ 4 := by
-  have h1 := f1_mul_f3_two_dissection.represents_euler 1 one_ne_zero
+  have h1 := represents_euler 1 one_ne_zero
   simp only [pow_one] at h1
-  have h2 := f1_mul_f3_two_dissection.represents_euler 2 two_ne_zero
-  have h3 := f1_mul_f3_two_dissection.represents_euler 3 (by decide)
-  have h4 := f1_mul_f3_two_dissection.represents_euler 4 (by decide)
-  have h6 := f1_mul_f3_two_dissection.represents_euler 6 (by decide)
-  have h8 := f1_mul_f3_two_dissection.represents_euler 8 (by decide)
-  have h12 := f1_mul_f3_two_dissection.represents_euler 12 (by decide)
-  have h24 := f1_mul_f3_two_dissection.represents_euler 24 (by decide)
+  have h2 := represents_euler 2 two_ne_zero
+  have h3 := represents_euler 3 (by decide)
+  have h4 := represents_euler 4 (by decide)
+  have h6 := represents_euler 6 (by decide)
+  have h8 := represents_euler 8 (by decide)
+  have h12 := represents_euler 12 (by decide)
+  have h24 := represents_euler 24 (by decide)
   have hlhs := ((((((h1.mul h3).mul h2).mul (h4.pow 2)).mul h6).mul (h8.pow 2)).mul
     (h12.pow 2)).mul (h24.pow 2)
   have hrhs1 := ((h2.pow 2).mul (h8.pow 4)).mul (h12.pow 6)
-  have hrhs2 := ((f1_mul_f3_two_dissection.represents_X.mul (h4.pow 6)).mul
-    (h6.pow 2)).mul (h24.pow 4)
-  exact hlhs.eq_of_eval (hrhs1.sub hrhs2) fun q hq h =>
-    f1_mul_f3_two_dissection.analytic_dissection hq h
+  have hrhs2 := ((represents_X.mul (h4.pow 6)).mul (h6.pow 2)).mul (h24.pow 4)
+  apply hlhs.eq_of_eval (g := fun q ↦ _ - _) _
+    (fun _ ↦ f1_mul_f3_two_dissection.analytic_dissection)
+  rw [represents_iff] at hrhs1 hrhs2 ⊢
+  intro τ
+  simpa [sub_mul] using (hrhs1 τ).sub (hrhs2 τ)
 
 end MetaMathlibExt
