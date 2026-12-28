@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Analysis.InnerProductSpace.RationalSphereStep
+import MathlibExt.Analysis.Normed.Module.RationalSphereStep
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 noncomputable section
