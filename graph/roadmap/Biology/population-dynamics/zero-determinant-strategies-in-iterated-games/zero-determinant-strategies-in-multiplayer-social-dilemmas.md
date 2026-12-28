@@ -1,23 +1,20 @@
 # Zero-determinant strategies in multiplayer social dilemmas
 
-**Multiplayer dilemma.** A group of $n \ge 2$ players repeatedly chooses to cooperate (C) or defect (D). In a round where $j$ of the other $n - 1$ players cooperate, a cooperator receives $a_j$ and a defector $b_j$, $j = 0, \dots, n-1$. The game is a social dilemma if (a) $a_{j+1} \ge a_j$ and $b_{j+1} \ge b_j$, (b) $b_{j+1} > a_j$, and (c) $a_{n-1} > b_0$. In the linear public goods game with contribution $c > 0$ and multiplication factor $1 < r < n$, $a_j = rc(j+1)/n - c$ and $b_j = rcj/n$.
+**Multiplayer dilemma.** A group of $n \ge 2$ players repeatedly chooses to cooperate (C) or defect (D). In a round where $j$ of the other $n - 1$ players cooperate, a cooperator receives $a_j$ and a defector $b_j$, $j = 0, \dots, n-1$. These real payoffs form a social dilemma if (a) $a_{j+1} \ge a_j$ and $b_{j+1} \ge b_j$, (b) $b_{j+1} > a_j$, both for $0 \le j < n-1$, and (c) $a_{n-1} > b_0$. In the linear public goods game with contribution $c > 0$ and multiplication factor $1 < r < n$, $a_j = rc(j+1)/n - c$ and $b_j = rcj/n$.
 
-**Memory-one strategies.** In the infinitely repeated game, a memory-one strategy is a vector $\mathbf p = (p_{C,n-1}, \dots, p_{C,0};\, p_{D,n-1}, \dots, p_{D,0})$, where $p_{S,j}$ is the probability of cooperating after a round in which the player used $S$ and $j$ co-players cooperated.
+**Memory-one strategies.** In the infinitely repeated game, a memory-one strategy is a vector $\mathbf p = (p_{C,n-1}, \dots, p_{C,0};\, p_{D,n-1}, \dots, p_{D,0})$, where $p_{S,j}$ is the probability of cooperating after a round in which the player used $S \in \{C,D\}$ and $j$ co-players cooperated. The vector does not specify the first move.
 
-**Definition and theorem.** $\mathbf p$ is a *zero-determinant (ZD) strategy* if there are constants $l$, $s$ and $\phi \ne 0$ with
+**Definition.** For real parameters $l$, $s$ and $\phi$, the vector $\mathbf p$ is a *zero-determinant (ZD) strategy* with baseline $l$, slope $s$ and convergence factor $\phi$ exactly when $\phi \ne 0$ and, for every integer $0 \le j < n$, both $p_{C,j}$ and $p_{D,j}$ lie in $[0,1]$ and satisfy
 
-$$p_{C,j} = 1 + \phi\Big[(1-s)(l - a_j) - \frac{n-j-1}{n-1}\,(b_{j+1} - a_j)\Big], \qquad p_{D,j} = \phi\Big[(1-s)(l - b_j) + \frac{j}{n-1}\,(b_j - a_{j-1})\Big]$$
+$$p_{C,j} = 1 + \phi\Big[(1-s)(l - a_j) - \frac{n-j-1}{n-1}\,(b_{j+1} - a_j)\Big], \qquad p_{D,j} = \phi\Big[(1-s)(l - b_j) + \frac{j}{n-1}\,(b_j - a_{j-1})\Big].$$
 
-for all $j$. A player $i$ using such a strategy enforces, against any strategies of the co-players, the linear relation
+Without specified parameters, $\mathbf p$ is a ZD strategy if some triple $(l,s,\phi)$ satisfies these conditions.
 
-$$\pi_{-i} = s\,\pi_i + (1-s)\,l$$
+The definition takes $a,b,p_C,p_D$ to be real sequences indexed by the natural numbers. It does not require the social dilemma inequalities. At $j=0$, the index $j-1$ is truncated to $0$; the term involving $a_{j-1}$ has coefficient zero, as does the term involving $b_n$ at $j=n-1$. Outside the game setting, for $n=1$ division by zero gives zero, and for $n=0$ only $\phi \ne 0$ remains.
 
-between her long-run payoff $\pi_i$ and the average payoff $\pi_{-i} = \frac{1}{n-1}\sum_{j\ne i}\pi_j$ of her co-players. The *slope* $s$ sets how co-players' payoffs track hers. The *baseline* $l$ is, for $s \ne 1$, the payoff at which the line $\pi_{-i} = s\,\pi_i + (1-s)\,l$ meets the diagonal $\pi_{-i} = \pi_i$; for $s = 1$ the relation reads $\pi_{-i} = \pi_i$ and $l$ does not enter the definition. If every player uses a ZD strategy with the same baseline $l$ and slope $s$, where $s \ne 1$ and $s \ne -1/(n-1)$, every player's long-run payoff is $l$. The relation does not involve $\phi$, whose magnitude sets how fast payoffs converge to it. In the public goods game:
+**Interpretation.** When the mean expected payoffs converge, write $\pi_i$ for player $i$'s limit and $\pi_{-i}$ for the average of the other players' limits. For $s \ne 1$, the baseline $l$ is the payoff at which the line $\pi_{-i} = s\,\pi_i + (1-s)\,l$ meets the diagonal $\pi_{-i} = \pi_i$; for $s = 1$ the line is the diagonal and $l$ drops out of both probability formulas.
 
-- proportional Tit-for-Tat, $p_{C,j} = p_{D,j} = j/(n-1)$, is the ZD strategy with $s = 1$, $\phi = 1/c$, and enforces the fair relation $\pi_{-i} = \pi_i$;
-- *extortionate* strategies have $l = 0$ and $0 < s < 1$, guaranteeing $\pi_i \ge \pi_{-i}$;
-- *generous* strategies have $l = rc - c$ and $0 < s < 1$, guaranteeing $\pi_i \le \pi_{-i}$;
-- ALLD and ALLC are ZD strategies with $s = \frac{(n-1)r - n}{(n-1)r}$, $\phi = \frac{(n-1)r}{cn(r-1)}$ and baselines $l = 0$ and $l = rc - c$ respectively.
+See the [payoff theorem](zero-determinant-payoff-relations.md) for enforcement against arbitrary co-players, the convergence bound, the common-baseline case and the public goods examples (proportional Tit-for-Tat, extortionate and generous strategies, ALLD and ALLC).
 
 ## Remarks
 
