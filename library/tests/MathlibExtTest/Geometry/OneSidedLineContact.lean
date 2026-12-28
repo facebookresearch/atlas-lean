@@ -37,7 +37,7 @@ example (p v n : Plane) (hv : v ≠ 0) (hn : n ≠ 0) (hortho : ⟪n, v⟫ = 0) 
   have hd : HasDerivAt (cubicArc p v n) v 0 := by
     have ht := hasDerivAt_id' (0 : ℝ)
     have hb := (ht.fun_pow 2).fun_mul (ht.const_sub 1)
-    simpa [cubicArc] using ((ht.smul_const v).const_add p).fun_add (hb.smul_const n)
+    simpa using! ((ht.smul_const v).const_add p).fun_add (hb.smul_const n)
   have hvel : velocity (cubicArc p v n) 0 = v := hd.deriv
   have hreg : velocity (cubicArc p v n) 0 ≠ 0 := by rwa [hvel]
   have hheight (t : ℝ) :
