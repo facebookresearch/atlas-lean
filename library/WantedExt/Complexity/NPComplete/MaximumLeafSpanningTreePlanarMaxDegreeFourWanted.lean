@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreePlanarMaxDegreeFourDefs
+public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreePlanarMaxDegreeFourMaximumLeafSpanningTreePlanarMaxDegreeFourMemNP
 
 @[expose] public section
 
@@ -61,11 +62,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **MAXIMUM LEAF SPANNING TREE on planar graphs of maximum degree 4 belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted maximumLeafSpanningTreePlanarMaxDegreeFour_mem_NP :
-    maximumLeafSpanningTreePlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MAXIMUM LEAF SPANNING TREE on planar graphs of maximum degree 4.** The
 reduction is polynomial-time and preserves the decision on every bit string.
