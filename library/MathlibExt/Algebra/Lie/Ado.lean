@@ -1199,7 +1199,7 @@ open scoped TensorProduct
 
 private def adoRestrictIdeal
     {K L M : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M]
+    [AddCommGroup M] [Module K M] [LieRingModule L M]
     (N : LieSubmodule K L M) (I : LieIdeal K L) : LieSubmodule K I M where
   carrier := N
   add_mem' := N.add_mem'
@@ -1892,6 +1892,81 @@ private theorem adoNilpotent_representation
 termination_by Module.finrank K L
 decreasing_by exact hfin
 
+/-- Let `I` be a finite-dimensional Lie algebra over a field `K` acting on $K^n$, with every
+element of a Lie ideal `N` acting nilpotently. Then there is a two-sided ideal `J` of the
+enveloping algebra containing the image of `N` such that some power of `J` annihilates $K^n$
+and has finite codimension over `K`. -/
+private theorem adoUEA_exists_finite_quotient
+    {K I : Type*} [instK : Field K] [instI : LieRing I] [instAlg : LieAlgebra K I]
+    [instFin : Module.Finite K I] {n : ℕ} (N : LieIdeal K I)
+    (ρ₀ : I →ₗ⁅K⁆ Module.End K (Fin n → K)) (hnil₀ : ∀ x : N, IsNilpotent (ρ₀ x.1)) :
+    ∃ (J : TwoSidedIdeal (adoUEA K I)) (k : ℕ),
+      let T := J.asIdeal
+      let Q : Ideal (adoUEA K I) := T ^ k
+      let qK := (Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K
+      (∀ x : N, UniversalEnvelopingAlgebra.ι K x.1 ∈ T) ∧
+        qK ≤ LinearMap.ker (UniversalEnvelopingAlgebra.lift K ρ₀).toLinearMap ∧
+        Module.Finite K (adoUEA K I ⧸ qK) := by
+  classical
+  let V := Fin n → K
+  let _ : LieRingModule I V := LieRingModule.compLieHom V ρ₀
+  let _ : LieModule K I V := LieModule.compLieHom V ρ₀
+  have hVnil : LieModule.IsNilpotent N V := by
+    rw [LieModule.isNilpotent_iff_forall' (R := K)]
+    exact hnil₀
+  obtain ⟨k, hk⟩ := (LieModule.isNilpotent_iff K N V).mp hVnil
+  let b := Module.finBasis K I
+  let p (i : Fin (Module.finrank K I)) : Polynomial K :=
+    Polynomial.X * (ρ₀ (b i)).charpoly
+  let rel (i : Fin (Module.finrank K I)) : adoUEA K I :=
+    Polynomial.aeval (UniversalEnvelopingAlgebra.ι K (b i)) (p i)
+  let G : Set (adoUEA K I) :=
+    Set.range (fun x : N => UniversalEnvelopingAlgebra.ι K x.1) ∪ Set.range rel
+  let T : Ideal (adoUEA K I) := (TwoSidedIdeal.span G).asIdeal
+  let Q : Ideal (adoUEA K I) := T ^ k
+  have hgenN (x : N) : UniversalEnvelopingAlgebra.ι K x.1 ∈ T :=
+    TwoSidedIdeal.mem_asIdeal.mpr (TwoSidedIdeal.subset_span (Set.mem_union_left _ ⟨x, rfl⟩))
+  have hgenRel (i : Fin (Module.finrank K I)) : rel i ∈ T :=
+    TwoSidedIdeal.mem_asIdeal.mpr (TwoSidedIdeal.subset_span (Set.mem_union_right _ ⟨i, rfl⟩))
+  have hG : ∀ s ∈ G, ∀ j v, v ∈ N.lcs V j →
+      UniversalEnvelopingAlgebra.lift K (LieModule.toEnd K I V) s v ∈
+        N.lcs V (j + 1) := by
+    rintro s (⟨x, rfl⟩ | ⟨i, rfl⟩) j v hv
+    · rw [UniversalEnvelopingAlgebra.lift_ι_apply]
+      change ⁅x.1, v⁆ ∈ N.lcs V (j + 1)
+      rw [LieIdeal.lcs_succ]
+      exact LieSubmodule.lie_mem_lie x.2 hv
+    · have hzero : UniversalEnvelopingAlgebra.lift K
+          (LieModule.toEnd K I V) (rel i) = 0 := by
+        dsimp [rel]
+        rw [← Polynomial.aeval_algHom_apply,
+          UniversalEnvelopingAlgebra.lift_ι_apply]
+        change Polynomial.aeval (ρ₀ (b i)) (p i) = 0
+        simp [p, LinearMap.aeval_self_charpoly]
+      rw [hzero, LinearMap.zero_apply]
+      exact (N.lcs V (j + 1)).zero_mem
+  have hk' : N.lcs V k = ⊥ := by
+    rw [← LieSubmodule.toSubmodule_inj, LieIdeal.coe_lcs_eq]
+    exact congrArg LieSubmodule.toSubmodule hk
+  refine ⟨TwoSidedIdeal.span G, k, hgenN, adoIdealPower_le_ker_lift N G hG k hk', ?_⟩
+  let B := k * (Module.finrank K V + 1)
+  have hp (i : Fin (Module.finrank K I)) : (p i).Monic :=
+    Polynomial.monic_X.mul (LinearMap.charpoly_monic (ρ₀ (b i)))
+  have hdegree (i : Fin (Module.finrank K I)) : (p i ^ k).natDegree = B := by
+    rw [(hp i).natDegree_pow]
+    simp [p, B, V, LinearMap.charpoly_natDegree,
+      (LinearMap.charpoly_monic (ρ₀ (b i))).ne_zero]
+  have hpow (i : Fin (Module.finrank K I)) :
+      (UniversalEnvelopingAlgebra.ι K (b i)) ^ B ∈ adoModWords Q b B := by
+    have hrelpow : Polynomial.aeval
+        (UniversalEnvelopingAlgebra.ι K (b i)) (p i ^ k) ∈ Q := by
+      rw [map_pow]
+      exact Ideal.pow_mem_pow (hgenRel i) k
+    have hm := adoAeval_monic_mem_modWords Q b i (p i ^ k)
+      ((hp i).pow k) hrelpow
+    rwa [hdegree i] at hm
+  exact adoQuotient_finite_of_power_relations Q b hpow
+
 private theorem adoSolvable_representation
     {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     [Module.Finite K L] [LieAlgebra.IsSolvable L]
@@ -1918,8 +1993,6 @@ private theorem adoSolvable_representation
       exact ⟨n, ρ, hρ, fun x => hnil x.1⟩
     · obtain ⟨A, hA, hNA, h, hh⟩ :=
         adoIdeal_exists_coatom N hderived hN
-      let _ : Nontrivial A := adoCoatom_nontrivial A
-        (fun _ hx => hNA (hderived hx)) hab
       have hfin : Module.finrank K A < Module.finrank K L := by
         rw [← finrank_top K L]
         exact Submodule.finrank_lt_finrank_of_lt hA.lt_top
@@ -1944,62 +2017,9 @@ private theorem adoSolvable_representation
         exact LieIdeal.mem_map hx
       obtain ⟨n, ρ₀, hρ₀, hnil₀⟩ :=
         adoSolvable_representation NA hderivedA
-      let V := Fin n → K
-      let _ : LieRingModule A V := LieRingModule.compLieHom V ρ₀
-      let _ : LieModule K A V := LieModule.compLieHom V ρ₀
-      have hVnil : LieModule.IsNilpotent NA V := by
-        rw [LieModule.isNilpotent_iff_forall' (R := K)]
-        intro x
-        change IsNilpotent (ρ₀ x.1)
-        exact hnil₀ x
-      obtain ⟨k, hk⟩ := (LieModule.isNilpotent_iff K NA V).mp hVnil
-      let b := Module.finBasis K A
-      let p (i : Fin (Module.finrank K A)) : Polynomial K :=
-        Polynomial.X * (ρ₀ (b i)).charpoly
-      let rel (i : Fin (Module.finrank K A)) : adoUEA K A :=
-        Polynomial.aeval (UniversalEnvelopingAlgebra.ι K (b i)) (p i)
-      let S : Set (adoUEA K A) :=
-        Set.range (fun x : NA => UniversalEnvelopingAlgebra.ι K x.1) ∪
-          Set.range rel
-      let T : Ideal (adoUEA K A) := (TwoSidedIdeal.span S).asIdeal
+      obtain ⟨J, k, hgenN, hQker, hfinite⟩ := adoUEA_exists_finite_quotient NA ρ₀ hnil₀
+      let T := J.asIdeal
       let Q : Ideal (adoUEA K A) := T ^ k
-      have hgenN (x : NA) : UniversalEnvelopingAlgebra.ι K x.1 ∈ T := by
-        exact TwoSidedIdeal.mem_asIdeal.mpr
-          (TwoSidedIdeal.subset_span (Set.mem_union_left _ ⟨x, rfl⟩))
-      have hgenRel (i : Fin (Module.finrank K A)) : rel i ∈ T := by
-        exact TwoSidedIdeal.mem_asIdeal.mpr
-          (TwoSidedIdeal.subset_span (Set.mem_union_right _ ⟨i, rfl⟩))
-      have hS : ∀ s ∈ S, ∀ j v, v ∈ NA.lcs V j →
-          UniversalEnvelopingAlgebra.lift K (LieModule.toEnd K A V) s v ∈
-            NA.lcs V (j + 1) := by
-        intro s hs
-        rcases hs with hs | hs
-        · obtain ⟨x, rfl⟩ := hs
-          intro j v hv
-          rw [UniversalEnvelopingAlgebra.lift_ι_apply]
-          change ⁅x.1, v⁆ ∈ NA.lcs V (j + 1)
-          rw [LieIdeal.lcs_succ]
-          exact LieSubmodule.lie_mem_lie x.2 hv
-        · obtain ⟨i, rfl⟩ := hs
-          intro j v hv
-          have hzero : UniversalEnvelopingAlgebra.lift K
-              (LieModule.toEnd K A V) (rel i) = 0 := by
-            dsimp [rel]
-            rw [← Polynomial.aeval_algHom_apply,
-              UniversalEnvelopingAlgebra.lift_ι_apply]
-            change Polynomial.aeval (ρ₀ (b i)) (p i) = 0
-            simp [p, LinearMap.aeval_self_charpoly]
-          rw [hzero, LinearMap.zero_apply]
-          exact (NA.lcs V (j + 1)).zero_mem
-      have hk' : NA.lcs V k = ⊥ := by
-        rw [← LieSubmodule.toSubmodule_inj, LieIdeal.coe_lcs_eq]
-        exact congrArg LieSubmodule.toSubmodule hk
-      have hQker :
-          (Q : Submodule (adoUEA K A) (adoUEA K A)).restrictScalars K ≤
-            LinearMap.ker (UniversalEnvelopingAlgebra.lift K ρ₀).toLinearMap := by
-        have htoEnd : LieModule.toEnd K A V = ρ₀ := by rfl
-        simpa only [Q, T, htoEnd] using
-          (adoIdealPower_le_ker_lift NA S hS k hk')
       let H : LieSubalgebra K L := adoLineSubalgebra (K := K) h
       have hc : IsCompl A.toSubmodule H.toSubmodule := by
         change IsCompl A.toSubmodule (K ∙ h)
@@ -2021,26 +2041,7 @@ private theorem adoSolvable_representation
         exact adoUEA_derivation_preserves_idealPower
           (adoExtendDerivation (ψ z)) (adoExtendDerivation_mul (ψ z))
           T (hT z) k hu
-      let B := k * (Module.finrank K V + 1)
-      let _ : NeZero (Module.finrank K A) := NeZero.of_pos Module.finrank_pos
-      have hp (i : Fin (Module.finrank K A)) : (p i).Monic := by
-        exact Polynomial.monic_X.mul (LinearMap.charpoly_monic (ρ₀ (b i)))
-      have hdegree (i : Fin (Module.finrank K A)) : (p i ^ k).natDegree = B := by
-        rw [(hp i).natDegree_pow]
-        simp [p, B, V, LinearMap.charpoly_natDegree,
-          (LinearMap.charpoly_monic (ρ₀ (b i))).ne_zero]
-      have hpow (i : Fin (Module.finrank K A)) :
-          (UniversalEnvelopingAlgebra.ι K (b i)) ^ B ∈ adoModWords Q b B := by
-        have hrelpow : Polynomial.aeval
-            (UniversalEnvelopingAlgebra.ι K (b i)) (p i ^ k) ∈ Q := by
-          rw [map_pow]
-          exact Ideal.pow_mem_pow (hgenRel i) k
-        have hm := adoAeval_monic_mem_modWords Q b i (p i ^ k)
-          ((hp i).pow k) hrelpow
-        rwa [hdegree i] at hm
       let qK := (Q : Submodule (adoUEA K A) (adoUEA K A)).restrictScalars K
-      let _ : Module.Finite K (adoUEA K A ⧸ qK) :=
-        adoQuotient_finite_of_power_relations Q b hpow
       let ρQ : (A ⋊⁅ψ⁆ H) →ₗ⁅K⁆ Module.End K (adoUEA K A ⧸ qK) :=
         adoQuotientRepresentation (adoSemidirectRepresentation ψ) qK
           (adoSemidirectRepresentation_preserves_ideal ψ Q hQ)
@@ -2155,62 +2156,9 @@ public theorem ado
     exact Submodule.mem_sup_left (LieSubmodule.mono_lie le_top le_rfl hxmap)
   obtain ⟨m, ρ₀, hρ₀, hnil₀⟩ :=
     adoSolvable_representation NR hderivedR
-  let V := Fin m → K
-  let _ : LieRingModule R V := LieRingModule.compLieHom V ρ₀
-  let _ : LieModule K R V := LieModule.compLieHom V ρ₀
-  have hVnil : LieModule.IsNilpotent NR V := by
-    rw [LieModule.isNilpotent_iff_forall' (R := K)]
-    intro x
-    change IsNilpotent (ρ₀ x.1)
-    exact hnil₀ x
-  obtain ⟨k, hk⟩ := (LieModule.isNilpotent_iff K NR V).mp hVnil
-  let b := Module.finBasis K R
-  let p (i : Fin (Module.finrank K R)) : Polynomial K :=
-    Polynomial.X * (ρ₀ (b i)).charpoly
-  let rel (i : Fin (Module.finrank K R)) : adoUEA K R :=
-    Polynomial.aeval (UniversalEnvelopingAlgebra.ι K (b i)) (p i)
-  let G : Set (adoUEA K R) :=
-    Set.range (fun x : NR => UniversalEnvelopingAlgebra.ι K x.1) ∪
-      Set.range rel
-  let T : Ideal (adoUEA K R) := (TwoSidedIdeal.span G).asIdeal
+  obtain ⟨J', k, hgenN, hQker, hfinite⟩ := adoUEA_exists_finite_quotient NR ρ₀ hnil₀
+  let T := J'.asIdeal
   let Q : Ideal (adoUEA K R) := T ^ k
-  have hgenN (x : NR) : UniversalEnvelopingAlgebra.ι K x.1 ∈ T := by
-    exact TwoSidedIdeal.mem_asIdeal.mpr
-      (TwoSidedIdeal.subset_span (Set.mem_union_left _ ⟨x, rfl⟩))
-  have hgenRel (i : Fin (Module.finrank K R)) : rel i ∈ T := by
-    exact TwoSidedIdeal.mem_asIdeal.mpr
-      (TwoSidedIdeal.subset_span (Set.mem_union_right _ ⟨i, rfl⟩))
-  have hG : ∀ s ∈ G, ∀ j v, v ∈ NR.lcs V j →
-      UniversalEnvelopingAlgebra.lift K (LieModule.toEnd K R V) s v ∈
-        NR.lcs V (j + 1) := by
-    intro s hs
-    rcases hs with hs | hs
-    · obtain ⟨x, rfl⟩ := hs
-      intro j v hv
-      rw [UniversalEnvelopingAlgebra.lift_ι_apply]
-      change ⁅x.1, v⁆ ∈ NR.lcs V (j + 1)
-      rw [LieIdeal.lcs_succ]
-      exact LieSubmodule.lie_mem_lie x.2 hv
-    · obtain ⟨i, rfl⟩ := hs
-      intro j v hv
-      have hzero : UniversalEnvelopingAlgebra.lift K
-          (LieModule.toEnd K R V) (rel i) = 0 := by
-        dsimp [rel]
-        rw [← Polynomial.aeval_algHom_apply,
-          UniversalEnvelopingAlgebra.lift_ι_apply]
-        change Polynomial.aeval (ρ₀ (b i)) (p i) = 0
-        simp [p, LinearMap.aeval_self_charpoly]
-      rw [hzero, LinearMap.zero_apply]
-      exact (NR.lcs V (j + 1)).zero_mem
-  have hk' : NR.lcs V k = ⊥ := by
-    rw [← LieSubmodule.toSubmodule_inj, LieIdeal.coe_lcs_eq]
-    exact congrArg LieSubmodule.toSubmodule hk
-  have hQker :
-      (Q : Submodule (adoUEA K R) (adoUEA K R)).restrictScalars K ≤
-        LinearMap.ker (UniversalEnvelopingAlgebra.lift K ρ₀).toLinearMap := by
-    have htoEnd : LieModule.toEnd K R V = ρ₀ := by rfl
-    simpa only [Q, T, htoEnd] using
-      (adoIdealPower_le_ker_lift NR G hG k hk')
   obtain ⟨C, -, hsum, hinter⟩ :=
     MathlibExt.Algebra.Lie.LandmarkWanted.levi_decomposition (K := K) (L := L)
   have hc : IsCompl R.toSubmodule C.toSubmodule := by
@@ -2237,25 +2185,7 @@ public theorem ado
     exact adoUEA_derivation_preserves_idealPower
       (adoExtendDerivation (ψ z)) (adoExtendDerivation_mul (ψ z))
       T (hT z) k hu
-  let B := k * (Module.finrank K V + 1)
-  have hp (i : Fin (Module.finrank K R)) : (p i).Monic := by
-    exact Polynomial.monic_X.mul (LinearMap.charpoly_monic (ρ₀ (b i)))
-  have hdegree (i : Fin (Module.finrank K R)) : (p i ^ k).natDegree = B := by
-    rw [(hp i).natDegree_pow]
-    simp [p, B, V, LinearMap.charpoly_natDegree,
-      (LinearMap.charpoly_monic (ρ₀ (b i))).ne_zero]
-  have hpow (i : Fin (Module.finrank K R)) :
-      (UniversalEnvelopingAlgebra.ι K (b i)) ^ B ∈ adoModWords Q b B := by
-    have hrelpow : Polynomial.aeval
-        (UniversalEnvelopingAlgebra.ι K (b i)) (p i ^ k) ∈ Q := by
-      rw [map_pow]
-      exact Ideal.pow_mem_pow (hgenRel i) k
-    have hm := adoAeval_monic_mem_modWords Q b i (p i ^ k)
-      ((hp i).pow k) hrelpow
-    rwa [hdegree i] at hm
   let qK := (Q : Submodule (adoUEA K R) (adoUEA K R)).restrictScalars K
-  let _ : Module.Finite K (adoUEA K R ⧸ qK) :=
-    adoQuotient_finite_of_power_relations Q b hpow
   let ρQ : (R ⋊⁅ψ⁆ C) →ₗ⁅K⁆ Module.End K (adoUEA K R ⧸ qK) :=
     adoQuotientRepresentation (adoSemidirectRepresentation ψ) qK
       (adoSemidirectRepresentation_preserves_ideal ψ Q hQ)
