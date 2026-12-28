@@ -11,25 +11,24 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.ModularTotalSearch
 public import CSLibExt.Computability.Complexity.ModularTotalSearch.LeafMod
+public import CSLibExt.Computability.Complexity.ModularTotalSearch.PPAModTwo
 
 /-!
 # The modular classes `PPA_q`: stated results
 
-This module states, as wanted results: for an integer `q ≥ 2`, that LONELY_q defines the same class
-`PPA_q` as BIPARTITE_q (after Göös, Kamath, Sotiraki and Zampetakis, Theorem 5); and that
-`PPA_2 = PPA` (after Hollender, Proposition 1).
-Each docstring says how far its source covers it. The notions are those of
+This module states, as a wanted result, that LONELY_q defines the same class `PPA_q` as BIPARTITE_q
+for an integer `q ≥ 2` (after Göös, Kamath, Sotiraki and Zampetakis, Theorem 5).
+Its docstring says how far its source covers it. The notions are those of
 `CSLibExt.Computability.Complexity.ModularTotalSearch`. That LEAF_q also defines `PPA_q`, for
-`q ≥ 2`, is proved as `Cslib.Complexity.ModularTotalSearch.syntacticClass_leafMod`. The principle
-behind BIPARTITE_q, that a finite bipartite graph with a vertex whose degree is not a multiple of
-`q` has another such vertex, is proved as `SimpleGraph.IsBipartite.exists_ne_not_dvd_degree`.
+`q ≥ 2`, is proved as `Cslib.Complexity.ModularTotalSearch.syntacticClass_leafMod`, and that
+`PPA_2 = PPA` as `Cslib.Complexity.ModularTotalSearch.PPAMod_two_eq_PPA`. The principle behind
+BIPARTITE_q, that a finite bipartite graph with a vertex whose degree is not a multiple of `q` has
+another such vertex, is proved as `SimpleGraph.IsBipartite.exists_ne_not_dvd_degree`.
 
 ## References
 
 * Mika Göös, Pritish Kamath, Katerina Sotiraki and Manolis Zampetakis, "On the Complexity of
   Modulo-q Arguments and the Chevalley–Warning Theorem", CCC (2020), arXiv:1912.04467v2.
-* Alexandros Hollender, "The Classes PPA-k: Existence from Arguments Modulo k", WINE (2019),
-  arXiv:1912.03729v2.
 -/
 
 @[expose] public section
@@ -59,20 +58,5 @@ LONELY$_q$ also have $n \ge 1$ and $|V^*| \ge 1$, where Definition 2.2 asks only
 (3b) assumes $n \ge q - 1$). -/
 public theorem_wanted syntacticClass_lonelyMod (q : ℕ) (hq : 2 ≤ q) :
     syntacticClass (lonelyMod q) = PPAMod q
-
-/-- **PPA_2 = PPA.** The class $\mathsf{PPA}_2$ of the total search problems that reduce to
-BIPARTITE$_2$ equals the class PPA of the total search problems that reduce to LEAF. Here a total
-search problem is a search relation in TFNP (polynomially balanced, decidable in polynomial time,
-and total: every input has a solution), and it reduces to a search relation $S$ when it has a search
-reduction to $S$: a pair of maps $A$ and $B$ computable in polynomial time such that, for every
-input $x$, the input $A(x)$ of $S$ has a solution, and $B(x, y')$ is a solution of $x$ for every
-solution $y'$ of $A(x)$.
-
-Source: Alexandros Hollender, "The Classes PPA-k: Existence from Arguments Modulo k", WINE (2019),
-arXiv:1912.03729v2: Proposition 1, §3.1, p. 6, for its definitions of PPA-2, by reductions to its
-Bipartite-mod-2 (Definitions 1 and 2), a variant of BIPARTITE$_2$, and of PPA, by reductions to LEAF
-(§2, p. 5). The source does not prove the statement for $\mathsf{PPA}_2$ defined by BIPARTITE$_2$ as
-here. -/
-public theorem_wanted PPAMod_two_eq_PPA : PPAMod 2 = PPA
 
 end Cslib.Complexity.ModularTotalSearch
