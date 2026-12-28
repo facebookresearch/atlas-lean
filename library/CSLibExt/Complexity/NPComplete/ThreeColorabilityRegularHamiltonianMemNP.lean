@@ -24,46 +24,12 @@ import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
 /-!
 # 3-COLORABILITY on k-regular Hamiltonian graphs belongs to NP
 
-This module proves `threeColorabilityRegularHamiltonian_mem_NP`: the decision problem
-`threeColorabilityRegularHamiltonianDec k` belongs to NP. The statement assumes `k ≥ 4`, as the
-NP-completeness results it belongs with do; the proof works for every `k`.
+For each fixed `k ≥ 4`, `threeColorabilityRegularHamiltonian_mem_NP` proves that 3-COLORABILITY
+on `k`-regular Hamiltonian graphs belongs to NP.
 
-A certificate for an instance `(n, E, K)` has four parts, and the check asks the following.
-
-* A certificate of GRAPH COLORING, which the verifier `GraphColoring.Verification.gcCheck` accepts:
-  then the instance is well formed and its graph is `K`-colorable
-  (`GraphColoring.Verification.sound`). The check also asks `K = 3`.
-* The first endpoints `u₁, u₂, …` and the second endpoints `v₁, v₂, …` of the entries
-  `(u₁, v₁), (u₂, v₂), …` of `E`, as two lists of canonical binary codes: the codes on which the
-  trailing-zero test `lastF false` of the SUBSET-SUM verifier
-  (`Cslib.Complexity.Karp.SSVerify.lastF`) returns `false`. They match `E` entry by entry, and the
-  frame-multiplicity check `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` finds every
-  code exactly `k` times in the two lists together. Distinct numbers have distinct canonical codes,
-  so every endpoint occurs exactly `k` times among the endpoints of `E`; in a well-formed instance
-  this number is the degree of the vertex (`degree_eq_count`).
-* The vertices in the order of a Hamiltonian cycle, as canonical binary codes: `n` of them, with
-  `n > 2`, all below `n`, with no repetition (`countCheck` again), and an entry of `E` joins each
-  vertex to the next one and the last one to the first one. Then the graph is Hamiltonian
-  (`SimpleGraph.IsHamiltonian.of_cyclic_list`), and every vertex is an endpoint of an entry of
-  `E`, so every vertex has degree `k`. Mathlib counts the one-vertex graph as Hamiltonian; its
-  vertex has degree `0`, so for `n = 1` the check asks `k = 0` in place of the cycle.
-
-`dec_of_check` and `exists_check` relate the check to the problem: a passing certificate gives a
-yes-instance, and a yes-instance passes a certificate of GRAPH COLORING, its two endpoint lists
-and the vertex list of a Hamiltonian cycle (the empty list for the one-vertex graph). The vertices
-of the cycle are distinct endpoints of entries of `E`, so there are at most `2 |E|` of them; the
-numbers in the endpoint lists and in the vertex list are below `n`; and the certificate of GRAPH
-COLORING has at most `15 (|x| + 1)²` bits (`GraphColoring.Verification.graphColoringDec_iff`). So a
-yes-instance `x` has a certificate of at most `81 (|x| + 1)²` bits. The check reads the raw bit
-strings with the loops over frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`, so it takes
-polynomial time (`polyCheck`).
-
-`polyVerifier`, which reads the check on encoded pairs through
-`MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw`, follows the private `polyVerify` of
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. `exists_of_gcCheck` and
-`fields_of_bitDecode` read a passing GRAPH COLORING certificate and the fields of a decoded
-instance as the private `gc_sound` and `fields_of_decode` of
-`CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP` do.
+The cyclic-list API does not require regularity or a coloring: `cycleCheck` tests a listing,
+`hamiltonian_of_cycleCheck` and `cycleCheck_of_isHamiltonianCycle` give its soundness and
+completeness, and `polyCycleCheck` gives its polynomial-time bound.
 
 Source: derived here.
 -/
@@ -145,13 +111,10 @@ private theorem polyLastF : IsPolyTime (lastF false) := by
 
 /-! ### The check on raw bit strings -/
 
--- The Hamiltonian-cycle part of the check, on the raw vertex count `N`, the raw edge list `E` and
--- the raw vertex list `p`: there are more than two vertices, `p` lists `N` canonically written
--- vertices below `N` with no repetition, and an entry of `E` joins each vertex of `p` to the
--- next one, and the last one to the first one. The vertices `a` and `b` are read as the raw pair
--- `t = delimit a ++ b`, and an entry `e` joins them when the unordered pairs of decoded numbers of
--- `e` and of `t` agree.
-private def cycleCheck (N E p : List Bool) : Bool :=
+/-- Check a cyclic listing against a binary vertex count and a framed edge list. The listing must
+contain each vertex exactly once, canonically encoded, and every step including the closing edge
+must be present. Counts below three are rejected. -/
+public def cycleCheck (N E p : List Bool) : Bool :=
   decide (2 < decodeNat N) && frameCountEq N p &&
     allF (fun M a => decide (decodeNat a < decodeNat M)) N p &&
     allF (fun _ a => !lastF false a) [] p && countCheck false p [true, true] &&
@@ -179,6 +142,7 @@ private def check (k : ℕ) (x c p u v : List Bool) : Bool :=
 /-! ### Soundness -/
 
 -- The fields of a raw instance that decodes.
+-- See `fields_of_decode` in `CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP`.
 private theorem fields_of_bitDecode {x : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)}
     (hx : bitDecode (α := GraphColoringInstance) x = some (n, E, K)) :
     decodeNat (firstFrame x) = n ∧ bitDecode (firstFrame (afterFrame x)) = some E ∧
@@ -188,6 +152,7 @@ private theorem fields_of_bitDecode {x : List Bool} {n K : ℕ} {E : List (ℕ �
   exact ⟨Option.some.inj h₁, h₃, Option.some.inj h₄⟩
 
 -- A passing GRAPH COLORING certificate gives a well-formed instance with a proper coloring.
+-- See `gc_sound` in `CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP`.
 private theorem exists_of_gcCheck {x c : List Bool}
     (h : GraphColoring.Verification.gcCheck x c = true) :
     ∃ n E K, bitDecode (α := GraphColoringInstance) x = some (n, E, K) ∧
@@ -270,11 +235,9 @@ private theorem count_of_check {Er u v : List Bool} {E : List (ℕ × ℕ)} {k :
     not_le] at e₄ e₅
   omega
 
--- The cycle part of the check, on the raw vertex count `N` and the raw edge list `Er` of a
--- well-formed instance `(n, E, K)`: the vertex list is a cyclic order of all `n` vertices whose
--- consecutive vertices are adjacent, so the graph is Hamiltonian, and every vertex is an endpoint
--- of an entry of `E`.
-private theorem hamiltonian_of_cycleCheck {N Er p : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)}
+/-- If the vertex count and edge list decode to a well-formed graph and the cyclic listing passes,
+the graph is Hamiltonian and every vertex occurs among the edge endpoints. -/
+public theorem hamiltonian_of_cycleCheck {N Er p : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)}
     (hN : decodeNat N = n) (hE : bitDecode Er = some E) (hw : GraphColoring.WellFormed (n, E, K))
     (h : cycleCheck N Er p = true) :
     (Graph (n, E, K)).IsHamiltonian ∧ ∀ v : Fin n, (v : ℕ) ∈ E.map Prod.fst ++ E.map Prod.snd := by
@@ -440,9 +403,10 @@ private theorem exists_support_zip_adj {V : Type} {G : SimpleGraph V} {a b : V}
     List.forall₂_iff_zip] at h
   exact fun r hr => h.2 hr
 
--- The vertex list of a Hamiltonian cycle `cons h q` (the vertices of `q`) passes the cycle part
--- of the check.
-private theorem cycleCheck_of_isHamiltonianCycle {N Er : List Bool} {n K : ℕ}
+/-- If `N` decodes to the vertex count `n` and `Er` decodes to the edge list `E`, dropping the
+opening vertex of a Hamiltonian cycle in `Graph (n, E, K)` gives a listing accepted by
+`cycleCheck N Er`. -/
+public theorem cycleCheck_of_isHamiltonianCycle {N Er : List Bool} {n K : ℕ}
     {E : List (ℕ × ℕ)} (hN : decodeNat N = n) (hE : bitDecode Er = some E) {a b : Fin n}
     (hab : (Graph (n, E, K)).Adj a b) (q : (Graph (n, E, K)).Walk b a)
     (hp : (SimpleGraph.Walk.cons hab q).IsHamiltonianCycle) :
@@ -657,9 +621,12 @@ private theorem exists_check {k : ℕ} {x : List Bool}
 
 /-! ### The check is polynomial-time -/
 
-private theorem polyCheck (k : ℕ) {X C P U V : List Bool → List Bool} (hX : IsPolyTime X)
-    (hC : IsPolyTime C) (hP : IsPolyTime P) (hU : IsPolyTime U) (hV : IsPolyTime V) :
-    IsPolyTime fun s => check k (X s) (C s) (P s) (U s) (V s) := by
+/-- If `N`, `E`, and `P` each extract their field in polynomial time from the same input `s`,
+then checking the cyclic listing with `cycleCheck (N s) (E s) (P s)` takes polynomial time in `s`.
+-/
+public theorem polyCycleCheck {N E P : List Bool → List Bool} (hN : IsPolyTime N)
+    (hE : IsPolyTime E) (hP : IsPolyTime P) :
+    IsPolyTime fun s => cycleCheck (N s) (E s) (P s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
   have hconst := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst
@@ -674,30 +641,34 @@ private theorem polyCheck (k : ℕ) {X C P U V : List Bool → List Bool} (hX : 
         (polyNatEq (hA.comp hA) (hF.comp hF)))
     convert h using 2 with s
     simp only [Function.comp_apply, Sym2.eq_iff, Bool.decide_or, Bool.decide_and]
-  -- The cycle part.
-  have hN := hX.comp hF
-  have hE := (hX.comp hA).comp hF
   have hAdj := polyAnyF (P := fun t e => decide (s(decodeNat (firstFrame e),
       decodeNat (afterFrame e)) = s(decodeNat (firstFrame t), decodeNat (afterFrame t))))
     hJoins (polyPack (hA.comp hF) (hA.comp hA)) hF
   have hRot : IsPolyTime fun s => afterFrame (P s) ++ delimit (firstFrame (P s)) :=
     Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend (hP.comp hA)
       ((hP.comp hF).comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit)
-  have hCycle : IsPolyTime fun s => cycleCheck (firstFrame (X s)) (firstFrame (afterFrame (X s)))
-      (P s) := by
-    have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (combine Bool.and (polyNatLt (hconst [false, true]) hN) (polyFrameCountEq hN hP))
-      (polyAllF (P := fun M a => decide (decodeNat a < decodeNat M)) (polyNatLt hA hF) hN hP))
-      (polyAllF (P := fun _ a => !lastF false a) (polyNotB (hA.comp polyLastF)) (hconst []) hP))
-      ((Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair hP (hconst [true, true])).comp
-        (isPolyTime_countCheck false)))
-      (polyAll2 (P := fun F a b => anyF (fun t e => decide (s(decodeNat (firstFrame e),
-        decodeNat (afterFrame e)) = s(decodeNat (firstFrame t), decodeNat (afterFrame t))))
-          (delimit a ++ b) F) hAdj hE hP hRot)
-    convert h using 2 with s
-    have h2 : decodeNat [false, true] = 2 := rfl
-    simp only [cycleCheck, Function.comp_apply, h2]
-  -- The whole check.
+  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
+    (combine Bool.and (polyNatLt (hconst [false, true]) hN) (polyFrameCountEq hN hP))
+    (polyAllF (P := fun M a => decide (decodeNat a < decodeNat M)) (polyNatLt hA hF) hN hP))
+    (polyAllF (P := fun _ a => !lastF false a) (polyNotB (hA.comp polyLastF)) (hconst []) hP))
+    ((Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair hP (hconst [true, true])).comp
+      (isPolyTime_countCheck false)))
+    (polyAll2 (P := fun F a b => anyF (fun t e => decide (s(decodeNat (firstFrame e),
+      decodeNat (afterFrame e)) = s(decodeNat (firstFrame t), decodeNat (afterFrame t))))
+        (delimit a ++ b) F) hAdj hE hP hRot)
+  convert h using 2 with s
+  have h2 : decodeNat [false, true] = 2 := rfl
+  simp only [cycleCheck, Function.comp_apply, h2]
+
+private theorem polyCheck (k : ℕ) {X C P U V : List Bool → List Bool} (hX : IsPolyTime X)
+    (hC : IsPolyTime C) (hP : IsPolyTime P) (hU : IsPolyTime U) (hV : IsPolyTime V) :
+    IsPolyTime fun s => check k (X s) (C s) (P s) (U s) (V s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  have hconst := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst
+  have hN := hX.comp hF
+  have hE := (hX.comp hA).comp hF
+  have hCycle := polyCycleCheck hN hE hP
   have hUV := Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend hU hV
   have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
     (combine Bool.and (combine Bool.and (combine Bool.and
@@ -723,6 +694,8 @@ private theorem polyCheck (k : ℕ) {X C P U V : List Bool → List Bool} (hX : 
 
 -- The verifier on pairs of bit strings: the certificate is read as
 -- `delimit c ++ delimit p ++ delimit u ++ v`.
+-- The `polyFromRaw` step follows `polyVerify` in
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem polyVerifier (k : ℕ) : IsPolyTime fun q : List Bool × List Bool =>
     check k q.1 (firstFrame q.2) (firstFrame (afterFrame q.2))
       (firstFrame (afterFrame (afterFrame q.2))) (afterFrame (afterFrame (afterFrame q.2))) := by
