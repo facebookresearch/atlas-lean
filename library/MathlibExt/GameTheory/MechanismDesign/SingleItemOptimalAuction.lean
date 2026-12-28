@@ -1000,13 +1000,6 @@ theorem optimalMechanism_isDSIC (hh : ∀ i, 0 < h i)
     (optimalMechanism f h hf1).IsDSIC :=
   scoreMechanism_isDSIC (monotone_score hh hreg)
 
-theorem optimalMechanism_isIndividuallyRational :
-    (optimalMechanism f h hf1).IsIndividuallyRational :=
-  scoreMechanism_isIndividuallyRational
-
-theorem optimalMechanism_isNormalized : (optimalMechanism f h hf1).IsNormalized :=
-  scoreMechanism_isNormalized
-
 /-- **Integrable payments of the virtual-score auction** under the product of value laws with
 continuous, strictly positive densities of mass one on `[0, h i]`, `h i > 0`. -/
 theorem integrable_optimalPay (hh : ∀ i, 0 < h i)
