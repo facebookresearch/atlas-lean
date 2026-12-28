@@ -62,7 +62,8 @@ nonzero integer now gives $p\mid a_q$.
 - [Isogeny of elliptic curves](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md), for the degree, kernel and multiplication-map conventions
 - [Frobenius factorization of an isogeny](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/frobenius-factorization-of-an-isogeny.md), for the coordinate maps and for factoring off the first relative Frobenius
 - [Degrees of isogenies multiply under composition](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/degree-is-multiplicative.md), for inseparable degrees of composites of nonzero isogenies
-- [Multiplication by m has degree m squared](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md), for nonzeroness and the separability criterion when $m\ne0$
+- [Multiplication by m has degree m squared](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md), for nonzeroness when $m\ne0$
+- [Multiplication by m is separable exactly when the characteristic does not divide m](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/separability-of-multiplication-by-m.md), for the separability criterion when $m\ne0$
 - [The kernel of a nonzero isogeny has order its separable degree](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
 - [Existence and uniqueness of the dual isogeny](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/dual-isogeny.md)
 - [Composition, sum and double-dual rules for dual isogenies](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md)

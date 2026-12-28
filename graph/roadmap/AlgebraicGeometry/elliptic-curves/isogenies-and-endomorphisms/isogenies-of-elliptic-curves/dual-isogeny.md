@@ -19,6 +19,7 @@ Moreover $\varphi\circ\hat\varphi=[m]_{E'}$, $\deg\hat\varphi=m$, and $\hat\varp
 - [In positive characteristic, every nonzero isogeny is a separable isogeny after a power of Frobenius](frobenius-factorization-of-an-isogeny.md)
 - [Degrees of isogenies multiply under composition](degree-is-multiplicative.md)
 - [Multiplication by m has degree m squared](degree-of-multiplication-by-m.md)
+- [Multiplication by m is separable exactly when the characteristic does not divide m](separability-of-multiplication-by-m.md), for the separability of $[\ell]$ when $\ell$ is prime to the characteristic and the inseparability of $[p]$
 - [A separable isogeny is a composite of prime-degree isogenies](decomposition-into-prime-degree-isogenies.md)
 - [An isogeny factors through a separable isogeny with contained kernel](factorization-through-a-separable-isogeny.md)
 
