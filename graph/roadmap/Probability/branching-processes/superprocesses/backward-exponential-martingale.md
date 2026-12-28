@@ -20,15 +20,18 @@ $$
 
 ## Proof depends on
 
-- [The diffusion generator on exponentials](generator-laplace-test.md)
-- [Grönwall's inequality in integral form](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Time-dependent exponential test for finite-type branching](time-dependent-exponential-test.md)
+- [Comparison for the finite-type branching Riccati equation](finite-type-riccati-comparison.md)
+- [Continuous dependence for the finite-type branching Riccati equation](finite-type-riccati-continuous-dependence.md)
 
 ## Expansion
 
-Split this node into two pages: a time-dependent exponential test, which passes from the fixed-time identities in the hypothesis to the martingale property of $F_{u_{T-s}}(X_s)$ for strictly positive terminal data (Ethier and Kurtz, ch. 4, Lemma 3.4), and the boundary step from strictly positive to nonnegative terminal data, through the comparison and continuous dependence of the Riccati solution (Fleischmann and Swart, Lemmas 25–26).
+The pages above supply the steps, and a full proof combines them as follows.
+
+- For $f\in(0,\infty)^E$ with $m=\min_i f_i$, comparison with the solution $m/(1+cmt)$, the same in every coordinate, gives $u_t\ge m/(1+cmt)>0$. So $h_s=u_{T-s}$ is an admissible test, and the drift in the time-dependent test vanishes because $\dot h_s=ch_s^2-Ah_s$.
+- For $f\in[0,\infty)^E$, apply this to $f+1/n$. The solutions converge at each time by continuous dependence, and $0\le F_h\le1$ for $h\in[0,\infty)^E$, so the martingale property passes to the limit.
+- The final formula is $\mathbb E_\mu[M_T]=M_0$.
 
 ## Sources
 
-- E. Perkins, [*Dawson–Watanabe Superprocesses and Measure-valued Diffusions*](https://personal.math.ubc.ca/~perkins/stflour.pdf), §II.5, (II.5.5)–(II.5.7) and Proposition II.5.10: take zero growth, no occupation-time term and constant variance $\gamma$.
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), <https://onlinelibrary.wiley.com/doi/book/10.1002/9780470316658>, ch. 4, Lemma 3.4, (3.10)–(3.17) (time-dependent tests from fixed-time martingale identities).
-- K. Fleischmann and J. M. Swart, [*Trimmed trees and embedded particle systems*](https://arxiv.org/pdf/math/0410113), §2.3.1, Lemmas 25–26 (comparison and continuous dependence).
+- The statement is derived here, for a martingale problem posed on exponentials. E. Perkins, [*Dawson–Watanabe Superprocesses and Measure-valued Diffusions*](https://personal.math.ubc.ca/~perkins/stflour.pdf), §II.5, (II.5.5)–(II.5.7) and Proposition II.5.10, has the same backward martingale for a martingale problem posed on linear test functions: take zero growth, no occupation-time term and constant variance $\gamma$.
