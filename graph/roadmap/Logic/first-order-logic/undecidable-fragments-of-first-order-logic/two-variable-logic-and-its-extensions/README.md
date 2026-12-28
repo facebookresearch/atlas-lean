@@ -17,6 +17,7 @@ Two-variable first-order logic and its counting extension, and undecidable exten
 - [Two-variable logic and the guarded fragment with percentage quantifiers](percentage-quantifiers/README.md)
 - [Validity of two-variable dependence logic is undecidable](validity-of-two-variable-dependence-logic-is.md)
 - [Satisfiability of two-variable logic with transitive closure is undecidable](satisfiability-of-transitive-closure-logic-is.md)
+- [Two-variable logic with transitive closure expresses tilings of the quadrant](two-variable-transitive-closure-logic-expresses-tilings.md)
 - [Shadowy words](shadowy-word.md)
 - [A two-variable majority sentence defines shadowy words](shadowy-words-definable-with-majority.md)
 - [Translation of past-majority LTL into two-variable majority logic](past-majority-to-two-variable-translation.md)
