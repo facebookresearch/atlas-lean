@@ -16,5 +16,5 @@ open MathlibExt.Analysis.Complex.EntireFermatCubicConstantWanted
 example (f g : ℂ → ℂ) (hf : Differentiable ℂ f) (hg : Differentiable ℂ g)
     (hfg : ∀ z : ℂ, f z ^ 3 + g z ^ 3 = 1) (z w : ℂ) :
     (f z, g z) = (f w, g w) := by
-  obtain ⟨a, b, ha, hb⟩ := entire_cube_add_cube_eq_one_const f g hf hg hfg
+  obtain ⟨a, b, ha, hb⟩ := entire_cube_add_cube_eq_one_const f g hf hg.continuous hfg
   rw [ha z, ha w, hb z, hb w]
