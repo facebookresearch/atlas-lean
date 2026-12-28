@@ -1,15 +1,15 @@
 # A gcd splits a square-free modulus using its fixed algebra
 
-Let $F$ have order $q=p^w$, with $p$ prime and $w\ge1$, and let $f\in F[X]$ be monic and square-free with at least two distinct irreducible factors. Draw $\beta$ uniformly from $B_f$. Define a polynomial over $F$ by
+Let $F$ have order $q = p^w$, with $p$ prime and $w \ge 1$, and let $f \in F[X]$ be monic and square-free with at least two distinct irreducible factors. Draw $\beta$ uniformly from the [Berlekamp subalgebra](fixed-subalgebra.md) $B_f$. Define a polynomial over $F$ by
 
 $$
-M(T)=\begin{cases}
-\displaystyle\sum_{j=0}^{w-1} T^{2^j}, & p=2,\\
-T^{(q-1)/2}-1, & p>2.
+M(T) = \begin{cases}
+\displaystyle\sum_{j=0}^{w-1} T^{2^j}, & p = 2,\\
+T^{(q-1)/2} - 1, & p > 2.
 \end{cases}
 $$
 
-Take the representative $h$ of $M(\beta)$ of degree below $\deg(f)$ (allowing $h=0$), and take the monic gcd of $h$ and $f$. The probability that this gcd is neither $1$ nor $f$ is at least $1/2$ in characteristic two and at least $4/9$ in odd characteristic.
+Take the representative $h$ of $M(\beta)$ of degree below $\deg(f)$ (allowing $h = 0$), and take the monic gcd of $h$ and $f$. The probability that this gcd is neither $1$ nor $f$ is at least $1/2$ in characteristic two and at least $4/9$ in odd characteristic.
 
 ## Depends on
 
@@ -25,11 +25,9 @@ Take the representative $h$ of $M(\beta)$ of degree below $\deg(f)$ (allowing $h
 - [A uniform Berlekamp element has independent scalar coordinates](uniform-residue-coordinates.md)
 - [Chinese remainder coordinates of the Berlekamp subalgebra](chinese-remainder-coordinates.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../../RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md)
-- [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md)
-
-## Expansion
-
-Shoup’s splitting estimate uses surjectivity of the absolute trace in characteristic two and counting squares in the nonzero multiplicative group in odd characteristic. It also identifies which irreducible factors occur in the gcd from the zero coordinates; these probability and gcd steps remain to be connected.
+- [Identifying a gcd with a square-free modulus from zero Chinese remainder coordinates](gcd-from-zero-crt-coordinates.md)
+- [Half the elements of a finite field of characteristic two have trace zero](characteristic-two-trace-zero-count.md)
+- [Count of roots of the half-power splitting polynomial in odd characteristic](odd-characteristic-half-power-zero-count.md)
 
 ## Sources
 
