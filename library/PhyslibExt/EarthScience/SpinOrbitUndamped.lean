@@ -96,8 +96,8 @@ private lemma exists_slow_point {γ w : ℝ → ℝ} (hd : ∀ t, HasDerivAt γ 
 
 variable {ω a δ : ℝ} {γ w : ℝ → ℝ}
 
-/-- To the left of the incoming section the speed is at least the initial
-speed. A positive excess energy thus precludes a global lower bound. -/
+/-- With no drag and $a\ge 0$, a solution starting at $-\pi/2$ with velocity
+$\sqrt{2\delta}$ for $\delta>0$ has no lower bound on its angle over all real times. -/
 public lemma no_global_lower_bound (h : Solves ω a 0 γ w) (ha : 0 ≤ a)
     (hδ : 0 < δ) (hγ : γ 0 = -(π / 2)) (hw : w 0 = √(2 * δ)) :
     ¬ ∃ L, ∀ t, L ≤ γ t := by
@@ -124,8 +124,9 @@ public lemma reflect_at_rest (h : Solves ω a 0 γ w) {s : ℝ} (hs : w s = 0) (
   have he : 2 * s - s = s := by ring
   exact congrFun (h.unique (t₀ := s) hr (by rw [he]) (by rw [he, hs, neg_zero])).1 t
 
-/-- An incoming trajectory that stays bounded below in forward time has
-strictly positive velocity at every real time. -/
+/-- With no drag and $a\ge 0$, suppose the initial angle is $-\pi/2$ and the
+initial velocity is $\sqrt{2\delta}$ for $\delta>0$. If the angle is bounded below in
+forward time, the velocity is strictly positive at every real time. -/
 public lemma incoming_speed_pos (h : Solves ω a 0 γ w) (ha : 0 ≤ a)
     (hδ : 0 < δ) (hγ : γ 0 = -(π / 2)) (hw : w 0 = √(2 * δ))
     {L : ℝ} (hL : ∀ t ≥ 0, L ≤ γ t) (t : ℝ) : 0 < w t := by
@@ -167,8 +168,10 @@ private lemma derivative_limit_zero {f g : ℝ → ℝ} {A B : ℝ}
     simpa [Function.comp_def] using (hf.comp hshift).sub hf
   exact tendsto_nhds_unique (hg.comp htop) hzero
 
-/-- Bounded motion from the incoming section asymptotically reaches a
-stationary point of the tilted potential, with the same initial energy. -/
+/-- With no drag and $a\ge 0$, suppose the initial angle is $-\pi/2$ and the
+initial velocity is $\sqrt{2\delta}$ for $\delta>0$. If the angle is bounded in forward
+time, it converges to a stationary point of the tilted potential at the initial energy,
+and the velocity tends to zero. -/
 public lemma captured_limit (h : Solves ω a 0 γ w) (ha : 0 ≤ a)
     (hδ : 0 < δ) (hγ : γ 0 = -(π / 2)) (hw : w 0 = √(2 * δ))
     {B : ℝ} (hB : ∀ t ≥ 0, |γ t| ≤ B) :
@@ -250,7 +253,8 @@ public lemma capture_countable (ω : ℝ) (ha : 0 < a) :
   rw [sq_sqrt (by positivity)]
   ring
 
-/-- On the full crossing interval the undamped capture probability is zero. -/
+/-- For any real frequency and $a>0$, the captured offsets in $(0,\pi a]$
+have Lebesgue measure zero when the drag vanishes. -/
 public theorem capture_volume_zero (ω : ℝ) (ha : 0 < a) :
     volume {δ | δ ∈ Ioc 0 (π * a) ∧ IsCapturedAt ω a 0 δ} = 0 := by
   apply Set.Countable.measure_zero

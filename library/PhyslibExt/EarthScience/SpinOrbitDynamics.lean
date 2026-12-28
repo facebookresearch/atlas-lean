@@ -60,8 +60,9 @@ measured relative to the resonance, and time runs over the whole real line. -/
   (∀ t, HasDerivAt γ (w t) t) ∧
     ∀ t, HasDerivAt w (-(ω ^ 2 / 2) * sin (2 * γ t) - a - b * w t) t
 
-/-- An offset is captured if every trajectory entering the crossing with
-this excess kinetic energy has bounded real angle for all future time. -/
+/-- The offset $\delta$ is captured when every global solution starting at
+$-\pi/2$ with velocity $\sqrt{2\delta}$ has bounded angle in forward time. This gives
+initial kinetic energy $\delta$ for $\delta>0$ and zero velocity for $\delta\le 0$. -/
 @[expose] public def IsCapturedAt (ω a b δ : ℝ) : Prop :=
   ∀ γ w : ℝ → ℝ, γ 0 = -(π / 2) → w 0 = √(2 * δ) →
     (∀ t, HasDerivAt γ (w t) t) →

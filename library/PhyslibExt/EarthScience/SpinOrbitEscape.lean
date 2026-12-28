@@ -189,9 +189,9 @@ private lemma next_section (h : Flow q b x v) (w : Interior q b d r)
   unfold y at hy
   exact ⟨t, ht, by linarith, neg_pos.mp hu⟩
 
-/-- Above the round-trip loss threshold the unwrapped angle attains
-arbitrarily negative values. Each negative-speed section crossing leads
-to another one exactly π farther downhill. -/
+/-- For an incoming crossing satisfying `Interior q b d r` and
+`4 + margin r < d`, the unwrapped angle attains arbitrarily negative values
+at nonnegative times. -/
 public lemma Crossing.escapes (h : Crossing q b d x v) (w : Interior q b d r)
     (hd : 4 + margin r < d) : ∀ L : ℝ, ∃ t ≥ 0, x t < L := by
   have hs : 2 + r ≤ π * (q - r) := by

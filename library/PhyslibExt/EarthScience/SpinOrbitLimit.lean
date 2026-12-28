@@ -57,7 +57,8 @@ open scoped Topology
 
 /-! ## A. Rescaling the physical equation -/
 
-/-- Fraction of the uniformly sampled energy window with bounded future angle. -/
+/-- For $L=\pi a+2b\omega>0$, the volume of captured offsets in $(0,L]$
+divided by $L$. The formula gives zero for $L\le 0$. -/
 @[expose] public noncomputable def captureFraction (ω a b : ℝ) : ℝ :=
   (volume {δ | δ ∈ Ioc 0 (π * a + 2 * b * ω) ∧ IsCapturedAt ω a b δ}).toReal /
     (π * a + 2 * b * ω)
@@ -182,8 +183,9 @@ private lemma interior_conditions (hq : 0 < q) (hε : 0 < ε)
   · unfold speedTolerance at *
     linarith [sqrt_nonneg (2 * (ε / q) * (π * q + 2))]
 
-/-- A finite-torque enclosure for the captured fraction. The normalized
-error in the captured width is at most twice the endpoint margin. -/
+/-- For $\omega,q,\varepsilon>0$, write $r$ for `speedTolerance q ε` and put
+$W=\pi q+2$. If $r\le 1$, the capture fraction for torque $\varepsilon\omega^2$ and drag
+$\varepsilon\omega/q$ differs from $\min(4,W)/W$ by at most $2(3+2\pi)r/W$. -/
 public lemma capture_estimate (hω : 0 < ω) (hq : 0 < q) (hε : 0 < ε)
     (h₁ : speedTolerance q ε ≤ 1) :
     let W := π * q + 2
@@ -204,8 +206,9 @@ public lemma capture_estimate (hω : 0 < ω) (hq : 0 < q) (hε : 0 < ε)
   · intro δ hδ hd hu
     exact outside hω hq hε hδ (interior_conditions hq hε h₁ (by linarith) hu) hd
 
-/-- The weak-torque limit of the fraction of bounded future trajectories at
-fixed positive ratio q. The value at the transition πq = 2 is one. -/
+/-- For fixed $\omega,q>0$, as $\varepsilon\to 0^+$ the capture fraction for
+torque $\varepsilon\omega^2$ and drag $\varepsilon\omega/q$ tends to
+$\min(1,4/(\pi q+2))$, including the value one at $\pi q=2$. -/
 public theorem capture_limit (hω : 0 < ω) (hq : 0 < q) :
     Tendsto (fun ε => captureFraction ω (ε * ω ^ 2) (ε * ω / q))
       (𝓝[>] 0) (𝓝 (if π * q ≤ 2 then 1 else 2 / (1 + π * q / 2))) := by

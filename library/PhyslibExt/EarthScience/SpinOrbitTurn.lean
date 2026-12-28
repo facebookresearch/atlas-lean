@@ -288,8 +288,9 @@ private lemma first_turn (h : Crossing q b d x v) (w : Interior q b d r) :
   rw [heq, show v s = 0 from hs.2] at hneg
   exact lt_irrefl _ hneg
 
-/-- Away from the two endpoints of the incoming energy window, the first
-turn occurs strictly in the right half of the well. -/
+/-- For an incoming crossing satisfying `Interior q b d r`, there is a time
+$s\ge 0$ with $v(s)=0$ and $\pi/2<x(s)<\pi$. The velocity is nonnegative on $[0,s]$
+and the energy loss up to $s$ is at most $b$ times `upperAction r (x s)`. -/
 public lemma Crossing.turn (h : Crossing q b d x v) (w : Interior q b d r) :
     ∃ s ≥ 0, v s = 0 ∧ x s ∈ Ioo (π / 2) π ∧ (∀ u ∈ Icc 0 s, 0 ≤ v u) ∧
       b * d ≤ level q b x v s + b * upperAction r (x s) := by
@@ -307,8 +308,8 @@ public lemma Crossing.turn (h : Crossing q b d x v) (w : Interior q b d r) :
 
 /-! ## D. Trapping or return -/
 
-/-- Below the round-trip loss threshold, the trajectory stays inside
-the original angular well at all future times. -/
+/-- For an incoming crossing satisfying `Interior q b d r` and
+`d < 4 - margin r`, the angle remains in $[0,\pi]$ for all future times. -/
 public lemma Crossing.trapped (h : Crossing q b d x v) (w : Interior q b d r)
     (hd : d < 4 - margin r) : ∀ t ≥ 0, x t ∈ Icc 0 π := by
   obtain ⟨s, hs, hz, hx, hv, _⟩ := h.turn w
@@ -367,8 +368,8 @@ private lemma return_speed (h : Crossing q b d x v) (w : Interior q b d r)
     linarith only [ho, hin, hg, hpos, mul_lt_mul_of_pos_left hd hp, mul_pos hp hr]
   linarith only [speed_left h.toFlow w ⟨hxt, hl⟩ hE]
 
-/-- Above the round-trip loss threshold the trajectory returns to the
-incoming section with strictly negative angular velocity. -/
+/-- For an incoming crossing satisfying `Interior q b d r` and
+`4 + margin r < d`, the angle returns to zero with strictly negative velocity. -/
 public lemma Crossing.returns (h : Crossing q b d x v) (w : Interior q b d r)
     (hd : 4 + margin r < d) : ∃ t ≥ 0, x t = 0 ∧ v t < 0 := by
   obtain ⟨s, hs, hz, hx, _, ho⟩ := h.turn w

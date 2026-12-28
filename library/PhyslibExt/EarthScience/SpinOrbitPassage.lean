@@ -112,7 +112,7 @@ public lemma nonincreasing_between {f g : ℝ → ℝ} (hst : s ≤ t)
 
 /-! ## B. Lower estimate from a truncated sine -/
 
-/-- An increasing primitive with slope bounded by the speed even at turns. -/
+/-- The integral of $\max(\sin z-r,0)$ from $0$ to $y$. -/
 @[expose] public noncomputable def lowerAction (r y : ℝ) : ℝ :=
   ∫ z in (0 : ℝ)..y, max (sin z - r) 0
 
@@ -126,7 +126,7 @@ private lemma lower_deriv (r y : ℝ) :
 @[simp] public lemma lowerAction_zero (r : ℝ) : lowerAction r 0 = 0 := by
   simp [lowerAction]
 
-/-- Truncation costs at most r times the distance in angle. -/
+/-- For $y\ge 0$, the truncated integral is at least $1-\cos y-ry$. -/
 public lemma lowerAction_bound (r : ℝ) {y : ℝ} (hy : 0 ≤ y) :
     1 - cos y - r * y ≤ lowerAction r y := by
   have hd (z : ℝ) := ((lower_deriv r z).fun_add (hasDerivAt_cos z)).fun_add
@@ -148,8 +148,10 @@ private lemma speed_lower (h : Flow q b x v) (hr : 0 ≤ r) (hb : 2 * b * q * π
   by_contra! hlt
   nlinarith [sq_abs (v t), abs_nonneg (v t), mul_nonneg (abs_nonneg (v t)) hr]
 
-/-- Loss dominates the change in truncated action in either direction
-whenever the final energy is nonnegative and x never exceeds π. -/
+/-- Given `Flow q b x v` and $s\le t$, suppose $r\ge 0$, $2bq\pi\le r^2$,
+$x\le\pi$ on $[s,t]$ and the final tilted energy is nonnegative. For either sign
+$\sigma=\pm1$, the energy loss is at least $b\sigma$ times the change in `lowerAction r`
+along the arc. -/
 public lemma Flow.loss_lower (h : Flow q b x v) (hr : 0 ≤ r)
     (hb : 2 * b * q * π ≤ r ^ 2) (hst : s ≤ t) (hx : ∀ u ∈ Icc s t, x u ≤ π)
     (he : 0 ≤ level q b x v t) (σ : ℝ) (hσ : |σ| = 1) :
@@ -168,7 +170,7 @@ public lemma Flow.loss_lower (h : Flow q b x v) (hr : 0 ≤ r)
 
 /-! ## C. Upper estimate on a monotone arc -/
 
-/-- A primitive of the separatrix speed enlarged by r. -/
+/-- The primitive of $\sin y+r$ that vanishes at zero. -/
 @[expose] public noncomputable def upperAction (r y : ℝ) : ℝ := 1 - cos y + r * y
 
 private lemma upper_deriv (r y : ℝ) : HasDerivAt (upperAction r) (sin y + r) y := by
@@ -176,9 +178,10 @@ private lemma upper_deriv (r y : ℝ) : HasDerivAt (upperAction r) (sin y + r) y
     ((hasDerivAt_id' y).const_mul r)).congr_deriv ?_
   ring
 
-/-- With small initial energy, the loss along a monotone arc is bounded
-by the integral of the separatrix speed enlarged by r. The sign σ selects
-the direction of the arc. -/
+/-- Given `Flow q b x v` and $s\le t$, suppose $r\ge 0$ and the initial tilted
+energy is at most $r^2/2$. If $0\le x\le\pi$ and $\sigma v\ge 0$ throughout $[s,t]$ for
+a fixed sign $\sigma=\pm1$, the energy loss is at most $b\sigma$ times the change in
+`upperAction r` along the arc. -/
 public lemma Flow.loss_upper (h : Flow q b x v) (hr : 0 ≤ r) (hst : s ≤ t)
     (he : 2 * level q b x v s ≤ r ^ 2) (hx : ∀ u ∈ Icc s t, x u ∈ Icc 0 π)
     (σ : ℝ) (hσ : σ ^ 2 = 1) (hv : ∀ u ∈ Icc s t, 0 ≤ σ * v u) :
