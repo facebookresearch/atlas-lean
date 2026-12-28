@@ -296,13 +296,6 @@ private theorem mulPairing_apply {R : Type*} [CommRing R] [Algebra ℝ R]
     (deg : R →ₗ[ℝ] ℝ) (z a b : R) : mulPairing deg z a b = deg (a * (z * b)) :=
   rfl
 
-private theorem mulPairing_isSymm {R : Type*} [CommRing R] [Algebra ℝ R]
-    (deg : R →ₗ[ℝ] ℝ) (z : R) : (mulPairing deg z).IsSymm :=
-  ⟨fun a b => by
-    simp only [mulPairing_apply]
-    congr 1
-    ring⟩
-
 namespace ProjectiveBundle
 
 variable {S R : Type*} [CommRing S] [Algebra ℝ S] [CommRing R] [Algebra ℝ R]

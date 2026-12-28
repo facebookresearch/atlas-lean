@@ -693,12 +693,6 @@ private theorem wires_no_reverse {s t n : ℕ} {es : List (ℕ × ℕ)} {a b : �
   simp only [wires_mem] at h ⊢
   grind (splits := 30) [pin_eq_pin, pin_ne_bridge, bridge_eq_bridge, pin_ge_two, bridge_ge_two]
 
-private theorem wires_ne {s t n : ℕ} {es : List (ℕ × ℕ)} {a b : ℕ}
-    (h : (a, b) ∈ wires s t n es) : a ≠ b :=
-  fun he => by
-    subst b
-    exact wires_no_reverse h h
-
 private theorem wires_nodup (s t n : ℕ) (es : List (ℕ × ℕ)) : (wires s t n es).Nodup := by
   rw [wires, List.nodup_cons, List.nodup_cons]
   have h₀ {v : ℕ} {e : ℕ × ℕ} (h : e ∈ links s t n es v) : 2 ≤ e.1 := by

@@ -136,13 +136,6 @@ private theorem wfElemFactor_hasDerivAt_one (p : ℕ) :
   rw [hval] at hmul
   exact hmul
 
-private theorem wfElemFactor_deriv_one_ne_zero (p : ℕ) :
-    (deriv (wfElemFactor p) 1) ≠ 0 := by
-  have h := wfElemFactor_hasDerivAt_one p
-  rw [h.deriv]
-  apply neg_ne_zero.mpr
-  exact Complex.exp_ne_zero _
-
 /-- N5: elementary-factor estimate on the half-disk. -/
 private theorem norm_wfElemFactor_sub_one_le (p : ℕ) (w : ℂ) (hw : ‖w‖ ≤ 1 / 2) :
     ‖wfElemFactor p w - 1‖ ≤ 4 * ‖w‖ ^ (p + 1) := by

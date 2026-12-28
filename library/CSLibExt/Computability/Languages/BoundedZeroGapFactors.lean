@@ -65,12 +65,6 @@ private def safe (k : Nat) : Nat → List Bool → Bool
   | n, false::w => safe k (n+1) w
   | n, true::w => decide (n < k) && safe k 0 w
 
-private theorem gapSafe (k : Nat) (w : List Bool) (n : Nat) : safe k n w = true ↔
-    (∀ m ∈ (scan n w).1, m < k) ∧ (scan n w).2 < k := by
-  induction w generalizing n with
-  | nil => simp [scan,safe]
-  | cons b w ih => cases b <;> simp [scan,safe,ih,and_assoc]
-
 private theorem factor_step {k : Nat} (pos : 0 < k) (n : Nat) (w : List Bool) :
     (∃ a b : List Bool, List.replicate n false ++ true::w = a ++ List.replicate k false ++ b) ↔
       k ≤ n ∨ ∃ a b : List Bool, w = a ++ List.replicate k false ++ b := by
