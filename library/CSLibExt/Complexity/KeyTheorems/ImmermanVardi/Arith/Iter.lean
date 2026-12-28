@@ -27,10 +27,6 @@ private theorem append_comp_castAdd' {α : Type*} {d k j : ℕ} (w : Fin d → �
     (σ : Fin j → Fin d) : Fin.append w v ∘ (Fin.castAdd k ∘ σ) = w ∘ σ :=
   funext fun i => Fin.append_left w v (σ i)
 
-private theorem append_comp_natAdd' {α : Type*} {d k : ℕ} (w : Fin d → α) (v : Fin k → α) :
-    Fin.append w v ∘ Fin.natAdd d = v :=
-  funext (Fin.append_right w v)
-
 theorem tupleVal_one {n : ℕ} (w : Fin 1 → Fin n) : tupleVal w = w 0 := by
   simp [tupleVal]
 
@@ -54,7 +50,7 @@ private theorem isDef_iter_aux {d₁ d₂ : ℕ} (F H : ℕ → ℕ → ℕ)
       (h0 (Fin.natAdd d₁)))).or (isDefR_exists_tuple (d₁ + d₂)
         ((IsDefR.atom (Fin.castAdd (d₁ + d₂))).and (IsDefR.lift hstep)))).congr
       fun G _ X z => ?_
-    simp only [append_comp_castAdd, append_comp_castAdd', append_comp_natAdd]
+    simp only [Fin.append_comp_castAdd, append_comp_castAdd', append_comp_natAdd]
   refine (isDef_lfp hB).congr fun G hG z => ?_
   constructor
   · intro h
@@ -84,10 +80,10 @@ private theorem isDef_iter_aux {d₁ d₂ : ℕ} (F H : ℕ → ℕ → ℕ)
       obtain ⟨u, hu⟩ := exists_tupleVal_eq hG (d := d₁) (N := N) (by omega)
       obtain ⟨w, hw'⟩ := exists_tupleVal_eq hG (d := d₂) (N := F G.1 N) (hq N (by omega))
       refine hX z (Or.inr ⟨Fin.append u w, ih _ ?_ (fun q hq' => hq q (by omega)) ?_, ?_, ?_⟩)
-      · rw [append_comp_castAdd, hu]
-      · rw [append_comp_natAdd', hw']
-      · rw [append_comp_castAdd, hu, hz]
-      · rw [hw, hFH, append_comp_natAdd', hw']
+      · rw [Fin.append_comp_castAdd, hu]
+      · rw [Fin.append_comp_natAdd, hw']
+      · rw [Fin.append_comp_castAdd, hu, hz]
+      · rw [hw, hFH, Fin.append_comp_natAdd, hw']
 
 theorem isDef_iter {d₁ d₂ : ℕ} (F H : ℕ → ℕ → ℕ) (hFH : ∀ n q, F n (q + 1) = H n (F n q))
     (h0 : ∀ {k : ℕ} (τ : Fin d₂ → Fin k), IsDef k fun G v => tupleVal (v ∘ τ) = F G.1 0)
@@ -97,7 +93,7 @@ theorem isDef_iter {d₁ d₂ : ℕ} (F H : ℕ → ℕ → ℕ) (hFH : ∀ n q,
     IsDef k fun G v => (∀ q ≤ tupleVal (v ∘ σ), F G.1 q < G.1 ^ d₂) ∧
       tupleVal (v ∘ τ) = F G.1 (tupleVal (v ∘ σ)) :=
   ((isDef_iter_aux F H hFH h0 hs).comp (Fin.append σ τ)).congr fun _ _ v => by
-    simp only [Function.comp_assoc, append_comp_castAdd, append_comp_natAdd']
+    simp only [Function.comp_assoc, Fin.append_comp_castAdd, Fin.append_comp_natAdd]
 
 theorem isDef_tupleVal_mul_add {d₁ d₂ k : ℕ} (a b : ℕ) (σ : Fin d₁ → Fin k)
     (τ : Fin d₂ → Fin k) : IsDef k fun _ v => a * tupleVal (v ∘ σ) + b = tupleVal (v ∘ τ) := by

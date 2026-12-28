@@ -127,7 +127,7 @@ theorem isDef_encBit {k : ℕ} (σ : Fin 3 → Fin k) (c : Bool) :
     exact h
   refine isDef_of_eventually 64 hinv (htab.or hdel) fun G v hn => ?_
   rw [encodedGraph_reverse_getElem?]
-  simp only [append_comp_castAdd, append_comp_natAdd, Fin.append_left, Fin.cons_zero,
+  simp only [Fin.append_comp_castAdd, append_comp_natAdd, Fin.append_left, Fin.cons_zero,
     Fin.cons_succ, Fin.cons_one]
   have hs := size_bound hn
   refine or_congr ⟨?_, ?_⟩ ⟨?_, ?_⟩

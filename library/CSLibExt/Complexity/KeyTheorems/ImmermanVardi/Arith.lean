@@ -66,7 +66,7 @@ theorem isDef_tupleVal_eq_length_inputWord (σ : Fin d → Fin k) :
     exact h
   refine isDef_of_eventually 64 hinv h fun G v hn => ?_
   rw [length_inputWord]
-  simp only [append_comp_castAdd, append_comp_natAdd, Fin.append_left]
+  simp only [Fin.append_comp_castAdd, append_comp_natAdd, Fin.append_left]
   have hs := size_bound hn
   have hb := cube_bound (x := 6 * G.1.size + 3) hn hs
   constructor
@@ -96,7 +96,7 @@ theorem isDef_inputWord_reverse_getElem? (σ : Fin d → Fin k) (b : Bool) :
     exact h
   refine isDef_of_eventually 64 hinv h fun G v hn => ?_
   rw [inputWord_reverse_getElem?_iff]
-  simp only [append_comp_castAdd, append_comp_natAdd]
+  simp only [Fin.append_comp_castAdd, append_comp_natAdd]
   constructor
   · rintro ⟨q, e, he, h⟩
     have hq := (List.getElem?_eq_some_iff.1 he).1

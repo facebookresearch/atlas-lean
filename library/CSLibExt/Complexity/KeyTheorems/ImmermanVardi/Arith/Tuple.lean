@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Cslib.Computability.Circuit.Composition
 public import CSLibExt.Complexity.KeyTheorems.ImmermanVardi.Arith.Small
 
 /-!
@@ -27,10 +28,6 @@ theorem tupleVal_comp_succ {n k d : ℕ} (v : Fin k → Fin n) (σ : Fin (d + 1)
   congr 1
   funext i
   exact Fin.cases rfl (fun _ => rfl) i
-
-theorem append_comp_castAdd {α : Type*} {d k : ℕ} (w : Fin d → α) (v : Fin k → α) :
-    Fin.append w v ∘ Fin.castAdd k = w :=
-  funext (Fin.append_left w v)
 
 theorem append_comp_natAdd {α : Type*} {d k j : ℕ} (w : Fin d → α) (v : Fin k → α)
     (σ : Fin j → Fin k) : Fin.append w v ∘ (Fin.natAdd d ∘ σ) = v ∘ σ :=
@@ -136,7 +133,7 @@ theorem isDef_tupleVal_add_const {k d : ℕ} (σ τ : Fin d → Fin k) (c : ℕ)
     refine (isDef_exists_tuple d
       ((ih (k := d + k) (Fin.natAdd d ∘ σ) (Fin.castAdd k)).and
         (isDef_tupleVal_succ (Fin.castAdd k) (Fin.natAdd d ∘ τ)))).congr fun G hG v => ?_
-    simp only [append_comp_castAdd, append_comp_natAdd]
+    simp only [Fin.append_comp_castAdd, append_comp_natAdd]
     constructor
     · rintro ⟨w, h1, h2⟩
       omega

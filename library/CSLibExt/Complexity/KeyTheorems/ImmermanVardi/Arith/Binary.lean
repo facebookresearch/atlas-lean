@@ -73,7 +73,7 @@ theorem isDef_testBit {k : ℕ} (i : Fin k) : IsDef k fun G v => G.1.testBit (v 
       (isDef_tupleVal_mul_add 2 1 (Fin.castAdd (2 + k)) (Fin.natAdd 2 ∘ Fin.castAdd k))))
   refine isDef_of_eventually 2 (tableInvariant_of_vals fun n f => n.testBit (f i) = true) h
     fun G v hn => ?_
-  simp only [append_comp_castAdd, append_comp_natAdd, Fin.append_right]
+  simp only [Fin.append_comp_castAdd, append_comp_natAdd, Fin.append_right]
   rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff]
   have hb : G.1 / 2 ^ (v i : ℕ) < G.1 ^ 2 :=
     lt_of_le_of_lt (Nat.div_le_self _ _) (lt_sq_of_two_le hn)
@@ -94,7 +94,7 @@ theorem isDef_val_eq_size {k : ℕ} (i : Fin k) : IsDef k fun G v => (v i : ℕ)
       (isDef_tupleVal_eq_const (Fin.castAdd (k + 1)) 0).not))).exists
   refine isDef_of_eventually 2 (tableInvariant_of_vals fun n f => f i = n.size) (h1.and h2)
     fun G v hn => ?_
-  simp only [append_comp_castAdd, Fin.append_right, Fin.cons_zero, Fin.cons_succ]
+  simp only [Fin.append_comp_castAdd, Fin.append_right, Fin.cons_zero, Fin.cons_succ]
   have hb : ∀ y : ℕ, G.1 / 2 ^ y < G.1 ^ 2 := fun y =>
     lt_of_le_of_lt (Nat.div_le_self _ _) (lt_sq_of_two_le hn)
   have hdiv : ∀ y : ℕ, G.1 / 2 ^ y = 0 ↔ G.1.size ≤ y := fun y => by
