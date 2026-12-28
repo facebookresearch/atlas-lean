@@ -8,15 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
+import Mathlib.Tactic
+import MathlibExt.Probability.RandomMatrix.TracyWidom.GeneralShape
+
 /-!
-# Wanted: the Tracy–Widom limit for the largest eigenvalue of a Wishart matrix
+# The Tracy–Widom limit for the largest eigenvalue of a Wishart matrix
 
 Johnstone's theorem: for an `n × p` matrix `X` with independent standard Gaussian entries, the
 largest eigenvalue `ℓ₁` of `Xᵀ X` (a `p`-variate white Wishart matrix on `n` degrees of
@@ -56,6 +58,9 @@ namespace MathlibExt.Probability.TracyWidomWanted
 
 open Filter MeasureTheory ProbabilityTheory Topology
 
+-- The proof uses neither `hγ` nor `hratio`: `TracyWidom.tendsto_opNormSqCdf` holds for all
+-- `n k, p k → ∞`. The theorem keeps the signature of the wanted statement.
+set_option linter.unusedVariables false in
 /--
 **Johnstone's Tracy–Widom limit.** Let `q` be the Hastings–McLeod solution of Painlevé II
 (`q'' = s q + 2 q³` with `q(s) · 2 √π s^{1/4} e^{(2/3) s^{3/2}} → 1` as `s → ∞`). Let
@@ -69,7 +74,7 @@ open Filter MeasureTheory ProbabilityTheory Topology
 Source: I. M. Johnstone, Ann. Statist. 29 (2001), 295–327, Theorem 1.1; Tracy–Widom (1996) for
 `F₁`; Hastings–McLeod (1980) for `q`.
 -/
-public theorem_wanted johnstone_largest_eigenvalue_tracyWidom
+theorem johnstone_largest_eigenvalue_tracyWidom
     (q : ℝ → ℝ) (hq : ContDiff ℝ 2 q)
     (hq_ode : ∀ s, deriv (deriv q) s = s * q s + 2 * q s ^ 3)
     (hq_airy : Tendsto (fun s => q s * (2 * Real.sqrt Real.pi * s ^ (1 / 4 : ℝ) *
@@ -87,6 +92,25 @@ public theorem_wanted johnstone_largest_eigenvalue_tracyWidom
               (1 / Real.sqrt ((n k : ℝ) - 1) + 1 / Real.sqrt (p k)) ^ (1 / 3 : ℝ)) ≤ s})
         atTop
         (𝓝 (ENNReal.ofReal
-          (Real.exp (-(1 / 2) * ∫ x in Set.Ioi s, (q x + (x - s) * q x ^ 2)))))
+          (Real.exp (-(1 / 2) * ∫ x in Set.Ioi s, (q x + (x - s) * q x ^ 2))))) := by
+  have H := TracyWidom.HastingsMcLeod.of hq hq_ode hq_airy
+  refine ⟨H.integrableOn_combined s, ?_⟩
+  have h1 := (ENNReal.continuous_ofReal.tendsto _).comp (TracyWidom.tendsto_opNormSqCdf hn hp H s)
+  refine h1.congr' ?_
+  filter_upwards [hn.eventually_ge_atTop 2, hp.eventually_ge_atTop 1] with k hk1 hk2
+  have e1 : (0 : ℝ) < (n k : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ n k := by exact_mod_cast hk1
+    linarith
+  have e2 : (0 : ℝ) < p k := by exact_mod_cast hk2
+  have e3 : 0 < (Real.sqrt ((n k : ℝ) - 1) + Real.sqrt (p k)) *
+      (1 / Real.sqrt ((n k : ℝ) - 1) + 1 / Real.sqrt (p k)) ^ (1 / 3 : ℝ) :=
+    TracyWidom.scaling_pos e1 e2
+  simp only [Function.comp]
+  rw [TracyWidom.opNormSqCdf, ofReal_measureReal]
+  congr 1
+  ext X
+  rw [← TracyWidom.iSup_le_iff_mem_opNormSqLE hk2, Set.mem_ofPred_eq, div_le_iff₀ e3,
+    sub_le_iff_le_add, add_comm (s * _), mul_comm s]
+  rfl
 
 end MathlibExt.Probability.TracyWidomWanted
