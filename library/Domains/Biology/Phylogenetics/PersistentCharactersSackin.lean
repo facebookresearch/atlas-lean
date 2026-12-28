@@ -144,10 +144,6 @@ private theorem bool_mem_union_of_disjoint :
     ∀ A B : Finset Bool, A.Nonempty → B.Nonempty → Disjoint A B → ∀ c, c ∈ A ∪ B := by
   decide
 
-private theorem eq_singleton_of_disjoint :
-    ∀ (A : Finset Bool) (c : Bool), A.Nonempty → Disjoint A {c} → A = {!c} := by
-  decide
-
 /-- With a union node at its root, a tree has both states in its root's Fitch set. -/
 private theorem mem_fitch_of_nil_mem {f : Fin N → Bool} {t : PlaneTree (Fin N)}
     (h : [] ∈ fitchUnionNodes f t) (c : Bool) : c ∈ (fitch f (unitTree (S := Bool) t)).1 := by

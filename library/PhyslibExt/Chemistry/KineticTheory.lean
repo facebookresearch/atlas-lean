@@ -115,10 +115,6 @@ private lemma rpow_three_halves {x : ℝ} (hx : 0 ≤ x) : x ^ (3 / 2 : ℝ) = x
   rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add' hx (by norm_num), Real.rpow_one,
     Real.sqrt_eq_rpow]
 
-private lemma rpow_five_halves {x : ℝ} (hx : 0 ≤ x) : x ^ (5 / 2 : ℝ) = x ^ 2 * √x := by
-  rw [show (5 / 2 : ℝ) = 2 + 1 / 2 by norm_num, Real.rpow_add' hx (by norm_num), Real.rpow_two,
-    Real.sqrt_eq_rpow]
-
 private lemma div_two_mul_mul {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) :
     M / (2 * R * T) = π * (M / (2 * π * R * T)) := by
   field_simp

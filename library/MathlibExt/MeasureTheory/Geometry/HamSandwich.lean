@@ -87,12 +87,6 @@ private theorem hs_measurableSet_inner_ge
     (w : E) (c : ℝ) : MeasurableSet {x | ⟪w, x⟫_ℝ ≥ c} :=
   (isClosed_le continuous_const (continuous_const.inner continuous_id)).measurableSet
 
-private theorem hs_measurableSet_inner_eq
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [MeasurableSpace E] [OpensMeasurableSpace E]
-    (w : E) (c : ℝ) : MeasurableSet {x | ⟪w, x⟫_ℝ = c} :=
-  (isClosed_eq (continuous_const.inner continuous_id) continuous_const).measurableSet
-
 /-- The two closed half-spaces overlap in the hyperplane and cover everything. -/
 private theorem hs_measure_le_add_measure_ge
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
