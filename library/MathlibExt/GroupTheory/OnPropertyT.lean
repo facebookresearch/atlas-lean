@@ -46,8 +46,8 @@ public import Mathlib
 The definitions behind the main statement of M. Kaluba, D. Kielak and P. W. Nowak, *On property (T)
 for Aut(F_n) and SL_n(Z)*, Annals of Math 193 (2) (2021): the Laplacian of a finite subset of a
 group in its real group ring, the involution of the real group ring, and Ozawa's characterization
-of property (T). The main statement is in `WantedExt.GroupTheory.OnPropertyTWanted`; the
-declarations keep its namespace, so their names do not change.
+of property (T). The main statement is proved in `MathlibExt.GroupTheory.AutFreeGroupPropertyT`; the
+declarations keep the namespace `OnPropertyTWanted`, so their names do not change.
 -/
 
 @[expose] public section
