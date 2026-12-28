@@ -7,6 +7,8 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Deciding whether a normal subgroup of a surface group contains an essential simple closed curve is undecidable](simple-curves-in-surface-covers-undecidable.md)
 - [Smooth embeddability of manifolds with boundary in Euclidean space is undecidable in a range of even codimension](smooth-embeddability-is-undecidable.md)
 - [Smooth immersibility of manifolds in Euclidean space is undecidable in a range of even codimension](smooth-immersibility-is-undecidable.md)
+- [Immersibility in Euclidean space is stable under products with discs](immersibility-is-stable-under-products-with-discs.md)
+- [Thickening an immersion into an embedding](thickening-an-immersion-into-an-embedding.md)
 - [The n-sphere is algorithmically unrecognizable for n at least five](sphere-recognition-is-undecidable.md)
 - [The connected sum of twelve copies of S²×S² is algorithmically unrecognizable](twelve-copies-of-s2xs2-unrecognizable.md)
 - [Homology spheres indexed by group words](homology-spheres-indexed-by-group-words.md)
