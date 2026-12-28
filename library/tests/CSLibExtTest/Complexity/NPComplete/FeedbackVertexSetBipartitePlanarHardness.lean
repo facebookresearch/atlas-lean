@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarHardness
+import CSLibExt.Computability.Complexity.DenseToBinary
 
 /-! # Boundary cases for the planar bipartite feedback vertex set reduction -/
 
@@ -64,3 +65,29 @@ example : ∃ f : List Bool → List Bool, MetaMathlibExt.ComplexityTheory.IsPol
   rw [← he, Cslib.CookLevin.satDec, ite_eq_right bad]
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanar
+
+namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPlanar
+
+open BitstringEncoding FeedbackVertexSetBipartitePlanar
+open FeedbackVertexSet (FeedbackVertexSetInstance)
+
+-- The empty grid is replaced by a yes-instance at the upper budget boundary.
+example : positiveBudget (emit []) = (1, [], 1) := rfl
+
+example :
+    feedbackVertexSetPlanarDec (bitEncode ((1, [], 1) : FeedbackVertexSetInstance)) = true := by
+  change feedbackVertexSetPlanarDec (bitEncode (positiveBudget (grid 2 []))) = true
+  rw [← positiveBudget_grid (by decide) (by decide), grid_correct (by decide) (by decide)]
+  exact ⟨fun _ => false, by simp⟩
+
+-- A nonempty grid passes through without changing its edges or budget.
+example : positiveBudget (grid 2 [false, true]) = grid 2 [false, true] := rfl
+
+-- Unlike an empty formula, an undecodable SAT input must map to a no-instance.
+example : ∃ f : List Bool → List Bool, MetaMathlibExt.ComplexityTheory.IsPolyTime f ∧
+    ∀ x, Cslib.CookLevin.decodeCNF x = none → feedbackVertexSetPlanarDec (f x) = false := by
+  obtain ⟨f, hf, he⟩ := satDec_polyManyOneRed_feedbackVertexSetPlanar
+  exact ⟨f, hf, fun x hx =>
+    (he x).symm.trans (Cslib.Complexity.DenseSAT.ToBinary.satDec_of_decodeCNF_eq_none hx)⟩
+
+end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPlanar

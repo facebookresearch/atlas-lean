@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarDefs
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPlanarDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.DominatingSetPartialGrid.PadDense
@@ -951,3 +952,72 @@ public theorem satDec_polyManyOneRed_feedbackVertexSetBipartitePlanar :
       MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, agreement⟩
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanar
+
+/-! ## The planar problem with a positive budget
+
+Each cell contributes eight units of budget and 64 vertices. Only the empty grid needs
+changing: replace it by one isolated vertex with budget one. The equivalence below is for
+outputs of the grid construction, not arbitrary instances with zero budget.
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPlanar
+
+open BitstringEncoding FeedbackVertexSetBipartitePlanar
+open FeedbackVertexSet (FeedbackVertexSetInstance FeedbackVertexSetFeasible Graph)
+open Cslib.Complexity Cslib.Complexity.DenseSAT Cslib.Complexity.PolynomialEncoding
+open DominatingSetPartialGrid.Construction (paddedBits)
+open DominatingSetPartialGrid.PadDense
+
+private def positiveBudget (i : FeedbackVertexSetInstance) : FeedbackVertexSetInstance :=
+  if decide (i.2.2 = 0) then (1, [], 1) else i
+
+private theorem positiveBudget_grid {w : ℕ} {b : List Bool} (hw : 0 < w)
+    (hn : b.length % w = 0) :
+    feedbackVertexSetBipartitePlanarDec (bitEncode (grid w b)) =
+      feedbackVertexSetPlanarDec (bitEncode (positiveBudget (grid w b))) := by
+  have hf := formed hw hn
+  rw [Bool.eq_iff_iff]
+  simp only [feedbackVertexSetBipartitePlanarDec, feedbackVertexSetPlanarDec, bitDecode_bitEncode,
+    decide_eq_true_eq, and_iff_right hf]
+  by_cases he : b = []
+  · subst b
+    change FeedbackVertexSetFeasible (0, [], 0) ↔
+      WellFormed (1, [], 1) ∧ FeedbackVertexSetFeasible (1, [], 1)
+    have hp : (Graph (1, [], 1)).IsPlanar := by
+      refine .inr ⟨fun _ => (0, 0), Function.injective_of_subsingleton _, ?_, ?_⟩
+      all_goals simp [Graph, Cslib.Complexity.Karp.edgeGraph]
+    exact iff_of_true ⟨∅, by simp, .of_subsingleton⟩
+      ⟨⟨by simp [FeedbackVertexSet.WellFormed], hp, by decide, le_rfl⟩, ∅, by simp,
+        .of_subsingleton⟩
+  · have hk : 0 < (grid w b).2.2 := Nat.mul_pos (by decide : 0 < 8) (List.length_pos_iff.mpr he)
+    have hp : WellFormed (grid w b) :=
+      ⟨hf.1.1, hf.2, hk, Nat.mul_le_mul_right b.length (by decide : 8 ≤ 64)⟩
+    simp only [positiveBudget, decide_eq_true_eq, ite_eq_right hk.ne', and_iff_right hp]
+
+/-- **SAT reduces to FEEDBACK VERTEX SET on planar graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Speckenmeyer (1983, 1988), via planar graphs of maximum
+degree 4, as recorded by Munaro (2017); ISGCI, class `gc_43`. -/
+public theorem satDec_polyManyOneRed_feedbackVertexSetPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackVertexSetPlanarDec := by
+  refine (Cslib.Complexity.CookLevin.Hardness.denseSatDec_npHard _
+    SatVerifier.Machine.satDec_mem_NP).trans ?_
+  have hpos : PolyRaw positiveBudget :=
+    ((PolyRaw.snd_snd.pair (.const 0)).comp .natEq).ite (.const (1, [], 1)) .id
+  refine ⟨fun x => bitEncode (positiveBudget (emit (padDense x))),
+    ((isPolyTime_padDense.comp emit_poly).comp hpos.isPolyTime).comp
+      MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, fun x => ?_⟩
+  have shape : ∃ (w : ℕ) (b : List Bool), 0 < w ∧ b.length % w = 0 ∧
+      emit (padDense x) = grid w b := by
+    by_cases e : decodeCNF x = []
+    · exact ⟨2, [], by decide, by decide, by simp only [padDense, e]; rfl⟩
+    obtain ⟨_, hn⟩ := decodeCNF_nonempty_length (w := x) (by simp [e])
+    refine ⟨2 * (x.length / 2), paddedBits (x.length / 2) (decodeCNF x), by omega, ?_, ?_⟩
+    · rw [padded_length (decodeCNF_clause_length_le x)]; simp
+    · simp [emit, padDense, e, field_eq, hn.ne']
+  obtain ⟨w, b, hw, hb, hg⟩ := shape
+  simpa only [agreement, hg] using positiveBudget_grid hw hb
+
+end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPlanar
