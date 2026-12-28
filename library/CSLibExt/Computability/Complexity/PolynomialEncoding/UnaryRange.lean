@@ -17,7 +17,8 @@ import MathlibExt.Computability.TuringMachine.Iteration
 /-!
 # Polynomial-time concatenation over a unary range and unary-length encoding
 
-This module provides two reusable polynomial-time combinators on raw bit strings:
+This module provides two reusable polynomial-time combinators on raw bit strings, moved with their
+helpers from the private proofs of `CSLibExt.Complexity.NPComplete.BicliqueEdgeCoverHardness`:
 
 * `polyRange`: given a polynomial-time map `f` taking a context bit string and a unary index, and
   polynomial-time maps `c` and `xs`, concatenating `f (c s) i` over `i = 0, ..., (xs s).length - 1`
@@ -121,7 +122,9 @@ a bit string $s$ to the concatenation $f(c(s), 0) f(c(s), 1) \cdots f(c(s), \lve
 (empty when $x(s)$ is empty) is polynomial-time computable. Polynomial-time computability refers to
 the canonical bitstring encoding of bit strings.
 
-Source: derived here. -/
+Source: moved from the private `polyRange` of
+`CSLibExt.Complexity.NPComplete.BicliqueEdgeCoverHardness`, together with its helpers `padded`,
+`advance`, `step`, `polyStep` and `run_range`. -/
 public theorem polyRange {f : List Bool → ℕ → List Bool}
     (hf : IsPolyTime fun s => f (firstFrame s) (afterFrame s).length)
     {c xs : List Bool → List Bool} (hc : IsPolyTime c) (hx : IsPolyTime xs) :
@@ -153,7 +156,10 @@ string $x$ to the canonical binary encoding of its length $\lvert x \rvert$ (lea
 first, empty for $0$) is polynomial-time computable under the canonical bitstring encoding of bit
 strings.
 
-Source: derived here. -/
+Source: moved from the private `polyLength` of
+`CSLibExt.Complexity.NPComplete.BicliqueEdgeCoverHardness` (stated there with `bitEncode x.length`),
+whose host setup follows `CardinalitySubsetSum.polyFramedLength` in
+`CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum`. -/
 public theorem polyLength : IsPolyTime (fun x : List Bool => encodeNat x.length) := by
   apply Cslib.Complexity.Host.isPolyTime_reduction (c := UnaryNat.component false)
     (cX := EmitSS.K.A) (cO := EmitSS.K.O) (gX := fun _ => EmitSS.U)

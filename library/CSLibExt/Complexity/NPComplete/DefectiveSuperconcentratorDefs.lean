@@ -16,9 +16,8 @@ public import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsD
 /-!
 # DEFECTIVE SUPERCONCENTRATOR: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.DefectiveSuperconcentratorWanted` use, moved here so that their
-proofs can import them.
+The definitions used by `CSLibExt.Complexity.NPComplete.DefectiveSuperconcentratorMemNP` and
+`CSLibExt.Complexity.NPComplete.DefectiveSuperconcentratorHardness`.
 
 INSTANCE: an acyclic directed graph `G = (V, A)` and disjoint sets `I, O ⊆ V` of "input" and
 "output" vertices with `|I| = |O|`. QUESTION: is it the case that `G` is not a
