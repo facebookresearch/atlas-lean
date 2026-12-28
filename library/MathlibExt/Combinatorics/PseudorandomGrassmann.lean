@@ -23,18 +23,21 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Combinatorics.PseudorandomGrassmann` — annals_pseudorandom_grassmann (manifest `manifests/problems/annals_pseudorandom_grassmann.toml`, rev 1, submitter Justus Springer, status active) —
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Combinatorics.PseudorandomGrassmann`
+— annals_pseudorandom_grassmann (manifest
+`manifests/problems/annals_pseudorandom_grassmann.toml`, rev 1, submitter Justus Springer,
+status active) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.Combinatorics.PseudorandomGrassmannWanted` namespace. Mathematical
+and placed the declarations in the `MathlibExt.Combinatorics.PseudorandomGrassmannWanted`
+namespace. Mathematical
 statements are unchanged. Source: S. Khot, D. Minzer, and M. Safra, `Pseudorandom sets in Grassmann graph have near-perfect expansion`, Annals of Math, 198 (1) 2023. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2023-198-1-PseudorandomGrassmann.lean
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Combinatorics.SimpleGraph.Density
 public import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -44,6 +47,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.EdgeExpansion
 public import MathlibExt.Combinatorics.SimpleGraph.GrassmannGraph
+import MathlibExt.Combinatorics.PseudorandomGrassmann.GlobalFourth
 
 @[expose] public section
 
@@ -54,8 +58,6 @@ namespace MathlibExt.Combinatorics.PseudorandomGrassmannWanted
 We formalise the statement of the main result from S. Khot, D. Minzer, and M. Safra,
 `Pseudorandom sets in Grassmann graph have near-perfect expansion`, Annals of Math, 198 (1) 2023.
 -/
-
-set_option autoImplicit false
 
 namespace PseudorandomGrassmann
 
@@ -78,12 +80,16 @@ $|S \cap \mathrm{Gr}(k, \ell)[A, B]| / |\mathrm{Gr}(k, \ell)[A, B]| \ge \varepsi
 
 Source: S. Khot, D. Minzer, and M. Safra, `Pseudorandom sets in Grassmann graph have near-perfect expansion`, Annals of Math, 198 (1) 2023. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2023-198-1-PseudorandomGrassmann.lean Via leanprover/lean-eval@38361be, problem `annals_pseudorandom_grassmann`.
 -/
-public theorem_wanted theorem_1_12 (α : ℝ) (hα : α ∈ Set.Ioo 0 1) :
+public theorem theorem_1_12 (α : ℝ) (hα : α ∈ Set.Ioo 0 1) :
     ∃ ε > 0, ∃ r, ∀ᶠ (ℓ : ℕ) (k : ℕ) in atTop, ∀ S : Finset (GrVertex k ℓ),
       (hS : S.Nonempty) → 2 * #S ≤ Fintype.card (GrVertex k ℓ) →
         Φ (Gr k ℓ) S hS ≤ α → ∃ (A B : Submodule 𝔽₂ (Fin k → 𝔽₂)), A ≤ B ∧
           letI a := finrank 𝔽₂ A; letI b := k - finrank 𝔽₂ B
-          a + b ≤ r ∧ #(S ∩ SubGr k ℓ A B) / #(SubGr k ℓ A B) ≥ (ε : ℝ)
+          a + b ≤ r ∧ #(S ∩ SubGr k ℓ A B) / #(SubGr k ℓ A B) ≥ (ε : ℝ) := by
+  apply grassmann_expansion_of_fourth_bound _ α hα
+  intro D
+  obtain ⟨C, hC, hbound⟩ := binary_global_fourth_moment D
+  exact ⟨C, hC, fun p q f δ hδ _ hf ↦ hbound p q f δ hδ hf.coordGlobal⟩
 
 end PseudorandomGrassmann
 
