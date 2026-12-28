@@ -325,7 +325,7 @@ private theorem block_obstructions (n p q r : ℕ)
       (fun u => orthogonal_of_rows n r W α block hspan j (B u) (fun i hi => hrows i hi u)) hperp
     refine ⟨hle, ?_⟩
     intro hc
-    have ht := (isControllableOn_iff_kalman A B hT).mp hc
+    have ht := (isControllableOn_iff_kalman A B hT.ne').mp hc
     exact (hinvar j).1 ((Submodule.orthogonal_eq_top_iff (W j)).mp (top_le_iff.mp (ht ▸ hle)))
   · intro hcols
     have hC : ∀ x, x ∈ W j → C x = 0 := by
@@ -432,7 +432,7 @@ public theorem permutationSymmetry_obstructs_controllability_and_observability
         simpa only [Module.End.mem_eigenspace_iff, one_smul, LinearMap.id_apply] using hx
       refine ⟨hle, hproper, ?_⟩
       intro hcontrol
-      have htop := (isControllableOn_iff_kalman A B hT).mp hcontrol
+      have htop := (isControllableOn_iff_kalman A B hT.ne').mp hcontrol
       exact hproper (top_le_iff.mp (htop ▸ hle))
     · intro hCP
       have hrange : LinearMap.range (P.toLinearMap - LinearMap.id) ≠ ⊥ := by
