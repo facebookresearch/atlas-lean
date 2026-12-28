@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.CentralBinomProductInequality
 public import MathlibExt.NumberTheory.CentralBinomProductEquationCentralBinomAddNeCentralBinomMulChooseSubThree
 public import MathlibExt.NumberTheory.CentralBinomProductEquationCentralBinomAddNeOfLargeA
 public import MathlibExt.NumberTheory.CentralBinomProductEquationCentralBinomAddNeOfTwoLeOfLarge
+public import MathlibExt.NumberTheory.CentralBinomProductEquationCentralBinomAddEqCentralBinomMulChooseIff
 
 /-!
 # Solvability of `C(2k, k) = C(2a, a) C(x + 2b, b)`
@@ -42,16 +43,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Finset
-
-/-- **Allen's theorem on central binomial products.** Let $x$ and $b$ be positive integers and
-let $a$ be a nonnegative integer. Then $\binom{2(a+b)}{a+b} = \binom{2a}{a}\binom{x+2b}{b}$ if
-and only if $x = 1$ and $a = 1$.
-
-Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
-INTEGERS 26 (2026), Article A26, Theorem 1 (`integers-2026-A26-thm-1`). -/
-public theorem_wanted centralBinom_add_eq_centralBinom_mul_choose_iff (x a b : ℕ) (hx : 0 < x)
-    (hb : 0 < b) :
-    (a + b).centralBinom = a.centralBinom * (x + 2 * b).choose b ↔ x = 1 ∧ a = 1
 
 /-- **Hanson's theorem on a prime factor above $3m/2$ in consecutive integers.** Let $m$ and $n$
 be natural numbers with $0 < m < n$. The product $n(n+1)\cdots(n+m-1)$ has a prime divisor $p$
