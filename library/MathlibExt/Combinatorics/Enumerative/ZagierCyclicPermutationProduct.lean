@@ -10,10 +10,11 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import MathlibExt.Combinatorics.Enumerative.Stirling
 import Mathlib.Algebra.Polynomial.Taylor
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Tactic.FieldSimp
-import MathlibExt.Combinatorics.Enumerative.Stirling
+import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 
 /-!
 # Products of two cyclic permutations
@@ -27,7 +28,7 @@ permutations having a prescribed number of cycles, counting fixed points as cycl
 
 namespace MetaMathlibExt
 
-private theorem zagCard_fullCycles (n : ℕ) (hn : 0 < n) :
+public theorem zagCard_fullCycles (n : ℕ) (hn : 0 < n) :
     Fintype.card {σ : Equiv.Perm (Fin n) //
       Multiset.card σ.cycleType + Fintype.card (Function.fixedPoints σ) = 1} =
       (n - 1).factorial := by
@@ -4822,16 +4823,14 @@ private theorem zagHorizontal_cycleCount {n : ℕ}
   simpa only [cycleQuotientCount_eq, Equiv.Perm.card_fixedPoints] using
     zagFinRotate_cycleCount n hn
 
-private theorem zagCycleType_eq_finRotate_of_cycleCount_one {n : ℕ}
-    (hn : 0 < n) (s : Equiv.Perm (Fin n))
-    (hs : cycleQuotientCount s = 1) :
+public theorem zagCycleType_eq_finRotate_of_cycleCount_one {n : ℕ}
+    (s : Equiv.Perm (Fin n)) (hs : cycleQuotientCount s = 1) :
     s.cycleType = (finRotate n).cycleType := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-  cases m with
-  | zero =>
+  match n, s, hs with
+  | 0, s, _ | 1, s, _ =>
       congr 1
-      exact Subsingleton.elim s (finRotate 1)
-  | succ m =>
+      exact Subsingleton.elim _ _
+  | m + 2, s, hs =>
       have hs' : Multiset.card s.cycleType +
           ((m + 2) - s.cycleType.sum) = 1 := by
         simpa only [cycleQuotientCount_eq,
@@ -4902,7 +4901,7 @@ private noncomputable def zagAnchoredOrderEquivFullCycle (n : ℕ)
       _ = f.1 i := zagHorizontal_pow_base f.1 i
   · intro s
     have htype : (finRotate n).cycleType = s.1.cycleType :=
-      (zagCycleType_eq_finRotate_of_cycleCount_one hn s.1 s.2).symm
+      (zagCycleType_eq_finRotate_of_cycleCount_one s.1 s.2).symm
     have hconj := Equiv.Perm.isConj_of_cycleType_eq htype
     obtain ⟨e, he⟩ := isConj_iff.mp hconj
     let y : Fin n := e.symm z
@@ -5166,13 +5165,6 @@ private theorem zagCard_reflected_exceedances {n : ℕ} (hn : 0 < n)
     Nat.card_eq_fintype_card, Fintype.card_subtype_compl,
     hspecial, hanti, Nat.card_eq_fintype_card]
 
-private theorem zagCycleQuotientCount_inv {n : ℕ}
-    (f : Equiv.Perm (Fin n)) :
-    cycleQuotientCount f⁻¹ = cycleQuotientCount f := by
-  rw [cycleQuotientCount_eq, cycleQuotientCount_eq,
-    Equiv.Perm.card_fixedPoints, Equiv.Perm.card_fixedPoints,
-    Equiv.Perm.cycleType_inv]
-
 private abbrev ZagOriginalPoints {n : ℕ} {hn : 0 < n} {k l : ℕ}
     (q : ZagPlaneConfigBy n hn k l) :=
   {x : Fin n // zagNontrivialAntiExceedance q.1.1.1 q.1.2 x}
@@ -5193,7 +5185,7 @@ private theorem zagCard_original_add_reflected {n k : ℕ} (hn : 0 < n)
   have hπ : cycleQuotientCount π = k := q.2.1
   have hD : cycleQuotientCount D = 1 := q.2.2
   have hDinv : cycleQuotientCount D⁻¹ = 1 := by
-    rw [zagCycleQuotientCount_inv, hD]
+    rw [cycleQuotientCount_inv, hD]
   have horig : Nat.card (ZagOriginalPoints q) = n - exc - k := by
     simpa only [e, π, exc, hπ] using zagCard_nontrivialAntiExceedances e π
   have hrefExc : Nat.card {x : Fin n //
@@ -5395,17 +5387,6 @@ private theorem zagCard_originalTotal_eq_sum_depth
   rw [Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul,
     Nat.card_eq_fintype_card, Nat.mul_comm]
 
-private theorem zagCycleQuotientCount_le {n : ℕ}
-    (σ : Equiv.Perm (Fin n)) : cycleQuotientCount σ ≤ n := by
-  rw [cycleQuotientCount_eq, Equiv.Perm.card_fixedPoints]
-  simp only [Fintype.card_fin]
-  have hsum : σ.cycleType.sum ≤ n := by
-    simpa using σ.sum_cycleType_le
-  have hcard : Multiset.card σ.cycleType ≤ σ.cycleType.sum :=
-    zagMultiset_card_le_sum σ.cycleType fun a ha =>
-      (Equiv.Perm.two_le_of_mem_cycleType ha).trans' (by omega)
-  omega
-
 private theorem zagVertical_cycleCount_odd {n k j : ℕ} (hn : 0 < n)
     (hparity : Even (n - k)) (e π : Equiv.Perm (Fin n))
     (hj : cycleQuotientCount π = j)
@@ -5443,8 +5424,7 @@ private theorem zagVertical_cycleCount_odd {n k j : ℕ} (hn : 0 < n)
         simpa only [hjOdd.neg_one_pow, hsEven.neg_one_pow] using hsign
       exact (by decide : (-1 : ℤˣ) ≠ 1) hone
   have hjle : j ≤ n := by
-    rw [← hj]
-    exact zagCycleQuotientCount_le π
+    simpa only [hj, Fintype.card_fin] using cycleQuotientCount_le_card π
   rw [Nat.even_sub' hjle, Nat.even_sub' (by omega : 1 ≤ n)] at hpowParity
   simp only [odd_one, iff_true] at hpowParity
   by_cases hnOdd : Odd n
@@ -5574,8 +5554,7 @@ private noncomputable def zagOddVerticalDecompositionEquiv
         simp only [mul_zero, zero_add] at hr
         exact hjOne hr
       have hjle : j ≤ n := by
-        exact (show cycleQuotientCount q.1.2 ≤ n from
-          zagCycleQuotientCount_le q.1.2)
+        simpa only [Fintype.card_fin] using cycleQuotientCount_le_card q.1.2
       let d : Fin n := ⟨r - 1, by omega⟩
       have hjDepth : j = 2 * d.val + 3 := by
         dsimp only [d]
@@ -5620,8 +5599,8 @@ private noncomputable def zagReflectConfig
   ⟨(⟨zagReverseOrder hn q.1.1.1,
       zagReverseOrder_basePoint hn q.1.1.1 q.1.1.2⟩,
       (zagDiagonal q.1.1.1 q.1.2)⁻¹),
-    ⟨by rw [zagCycleQuotientCount_inv, q.2.2], by
-      rw [zagDiagonal_reflected, zagCycleQuotientCount_inv, q.2.1]⟩⟩
+    ⟨by rw [cycleQuotientCount_inv, q.2.2], by
+      rw [zagDiagonal_reflected, cycleQuotientCount_inv, q.2.1]⟩⟩
 
 private theorem zagReflectConfig_involutive
     (n : ℕ) (hn : 0 < n) (k l : ℕ)
@@ -5731,7 +5710,7 @@ private noncomputable def zagPlanePairsEquivCyclePairs (n k : ℕ) :
     · have hfirst : q.1.2 * q.1.1.1⁻¹ =
           (q.1.1.1 * q.1.2⁻¹)⁻¹ := by
         simp only [mul_inv_rev, inv_inv]
-      rw [hfirst, zagCycleQuotientCount_inv, q.2.2]
+      rw [hfirst, cycleQuotientCount_inv, q.2.2]
     · have hproduct : (q.1.2 * q.1.1.1⁻¹) * q.1.1.1 = q.1.2 := by group
       rw [hproduct, q.2.1]
   invFun p := by
@@ -5739,7 +5718,7 @@ private noncomputable def zagPlanePairsEquivCyclePairs (n k : ℕ) :
     have hdiag : p.1.2 * (p.1.1 * p.1.2)⁻¹ = p.1.1⁻¹ := by
       simp only [mul_inv_rev]
       group
-    rw [hdiag, zagCycleQuotientCount_inv, p.2.1]
+    rw [hdiag, cycleQuotientCount_inv, p.2.1]
   left_inv q := by
     apply Subtype.ext
     apply Prod.ext
@@ -6098,8 +6077,8 @@ private theorem zagCyclePairs_card_eq_zero_of_lt (n k : ℕ) (hnk : n < k) :
   rw [Nat.card_eq_fintype_card, Fintype.card_eq_zero_iff]
   constructor
   intro p
-  have hle := zagCycleQuotientCount_le (p.1.1 * p.1.2)
-  rw [p.2.2.2] at hle
+  have hle := cycleQuotientCount_le_card (p.1.1 * p.1.2)
+  rw [p.2.2.2, Fintype.card_fin] at hle
   omega
 
 private theorem zagCyclePairs_cross_mul_gap
