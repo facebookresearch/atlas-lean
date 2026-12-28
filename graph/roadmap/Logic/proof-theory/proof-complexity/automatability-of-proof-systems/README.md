@@ -6,6 +6,8 @@
 - [The Atserias–Müller reduction from SAT to resolution proof size](am-reduction-formula.md)
 - [Automatability implies feasible interpolation for systems closed under restriction](automatability-implies-interpolation.md)
 - [Exponential bit length for degree-two certificates in the repeated-squaring example](sos-bit-complexity.md)
+- [Degree-two certificate for the repeated-squaring example](repeated-squaring-degree-two-certificate.md)
+- [Degree-two certificates for the repeated-squaring example need exponentially many bits](repeated-squaring-degree-two-lower-bound.md)
 - [Tree-like resolution is quasi-polynomially automatable](tree-resolution-quasi-automatable.md)
 - [Atserias–Müller: automating resolution is NP-hard](atserias-muller.md)
 - [Bonet–Pitassi–Raz: Frege and TC$^0$-Frege lack feasible interpolation unless Blum integers are easy to factor](bpr-frege-non-automatable.md)
