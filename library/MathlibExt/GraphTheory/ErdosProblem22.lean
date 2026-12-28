@@ -19,7 +19,6 @@ Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -29,10 +28,21 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Basic
 public import Mathlib.Tactic.Positivity
+import MathlibExt.GraphTheory.RamseyTuranK4.Consequences
+import MathlibExt.GraphTheory.RamseyTuranK4.Lower
+import MathlibExt.GraphTheory.RamseyTuranK4.Upper
+import Mathlib.Tactic.Linarith
+
+/-!
+# The critical edge count for four-clique-free graphs
+
+The regularity upper bound and the densified spherical construction give the four assertions
+of Erdős Problem 22.
+-/
 
 @[expose] public section
 
-open Filter
+open Filter MathlibExt.GraphTheory.RamseyTuranK4
 
 namespace MathlibExt.GraphTheory.ErdosProblem22Wanted
 
@@ -117,6 +127,13 @@ Source: Jacob Fox, Po-Shen Loh, and Yufei Zhao, The
 critical window for the classical Ramsey-Turán problem, Combinatorica 35 (2015), 435–476. Moved
 from `OpenConjectures/GraphTheory/ErdosProblem22`.
 -/
-public theorem_wanted conjecture_holds : conjecture
+public theorem conjecture_holds : conjecture := by
+  refine ⟨qualitative_lower quantitative_lower, upper_bound, ?_, 1536, by norm_num,
+    quantitative_lower⟩
+  intro ε δ hε hδ
+  filter_upwards [qualitative_lower quantitative_lower δ hδ] with n hn
+  obtain ⟨G, hg, hi, he⟩ := hn
+  refine ⟨G, hg, hi, le_trans ?_ he⟩
+  nlinarith only [mul_nonneg hε.le (sq_nonneg (n : ℝ))]
 
 end MathlibExt.GraphTheory.ErdosProblem22Wanted
