@@ -11,7 +11,11 @@ provide Hilbert-module constructions used in operator K-theory.
 - [Spatial and maximal C-star tensor products](cstar-tensor-products.md).
 - [Reconstruction from a Busby homomorphism](busby-reconstruction.md).
 - [Stable idempotents and relative K0](stable-idempotents-and-relative-k0.md).
+- [Stable invertible matrices and finite-stage paths](stable-path-relation-on-invertible-matrices.md)
+- [Stable path classes of invertible matrices form a commutative group](stable-components-of-invertible-matrices-form-a-commutative-group.md)
+- [Invertible matrices over a C-star algebra deform to unitary matrices](unitary-picture-of-stable-invertible-matrices.md)
 - [Stable invertible homotopy K1](stable-invertible-homotopy-k1.md).
+- [Functoriality and homotopy invariance of operator K1](functoriality-and-homotopy-invariance-of-operator-k1.md)
 - [Kasparov stabilization](kasparov-stabilization.md).
 
 ## Unitization prerequisites
