@@ -55,14 +55,11 @@ theorem_wanted weighted_Tor_comparison
     (S : SimplePoint Y.cycle (weightVector t))
     (_proper : ProperIn Y.cycle A.cycle B.cycle (weightVector t))
     (T : ∀ Z : RelevantComponent K n P tau, P.LocalTor Z.val)
-    (C : ∀ Z : RelevantComponent K n P tau,
-      _root_.AlgebraicGeometry.IsNoetherian
-        (geometricInitialScheme (componentIdeal K n P Z.val) t).left)
     [_root_.AlgebraicGeometry.IsNoetherian (geometricInitialScheme (P.left ⊔ P.right) t).left]
     (v : RealSpace n) (_generic : RelativeGeneric S A.cycle B.cycle v) :
     0 < relativeMultiplicity S A.cycle B.cycle v ∧
       relativeMultiplicity S A.cycle B.cycle v ≤ tropicalMultiplicity (P.left ⊔ P.right) t ∧
-      relativeMultiplicity S A.cycle B.cycle v = weightedTorSum K n P tau t T C
+      relativeMultiplicity S A.cycle B.cycle v = weightedTorSum K n P tau t T
 
 theorem_wanted CohenMacaulay_multiplicity_comparison
     (K : Type) [Field K] [Valued K NNReal] [IsAlgClosed K] [CompleteSpace K]
