@@ -55,10 +55,6 @@ variable (D : ScalarExtension p k B pi n)
 public def_wanted latticeIndSpaceStages (C : CoefficientData p k B pi) :
     IndLatticeStages p k B pi n D
 
-/-- The actual space-stage colimit equals the original fpqc lattice sheaf. -/
-public def_wanted latticeIndRealization (S : IndLatticeStages p k B pi n D) :
-    IndRealization S
-
 variable (P : PointRealization B n) (A : MatrixAction p k B pi n D)
 
 /-- Normalize the fpqc loop quotient to the original finite-projective lattices. -/
