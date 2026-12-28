@@ -2022,7 +2022,7 @@ lemma critical_connected_covariance_tendsto (J : ℝ) (hJ : 0 < J) (r : ℕ) (hr
     · dsimp [am, ap]
       have hd : 4 * (r : ℝ) ^ 2 - 1 ≠ 0 := by nlinarith
       field_simp [Real.pi_ne_zero, hd]
-      ring
+      ring_nf
   have heq : (fun n : ℕ => criticalConnectedCovariance J (n + 2) r) =ᶠ[atTop]
       (fun n : ℕ => 1 / (((n + 2 : ℕ) : ℝ) ^ 2 *
         Real.sin ((2 * (r : ℝ) - 1) * Real.pi / (2 * (n + 2 : ℕ))) *
