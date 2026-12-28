@@ -56,9 +56,10 @@ instance partialTotalOuterEmbedding_isTruncLE (s : ℕ) :
 
 namespace HomologicalComplex₂
 
-variable {C : Type u} [Category.{v} C] [Preadditive C]
-  [HasZeroObject C] [HasFiniteCoproducts C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasFiniteCoproducts C]
   (B : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
+
+attribute [local instance] HasFiniteBiproducts.of_hasFiniteCoproducts
 
 /-- The finite total of a native outer zero extension has no terms below its actual offset. -/
 theorem isZero_outerExtensionTotal_X (s n : ℕ) (hn : n < s) :
@@ -216,14 +217,24 @@ theorem ι_outerExtensionTotalXIso_hom (s n q i j : ℕ) (h : q + s = n)
     (outerExtensionTotalXIso_hom_ι B s n q i j h hij)
 
 /-- Outer zero extension does not change the horizontal total differential in its actual
-positive-degree coordinates. -/
+positive-degree coordinates. No relation between q₀ and q₁ is assumed: when they are not
+adjacent, both differentials vanish. -/
 theorem outerExtensionTotalXIso_D₁ (s n₀ n₁ q₀ q₁ : ℕ)
-    (h₀ : q₀ + s = n₀) (h₁ : q₁ + s = n₁)
-    (hq : (ComplexShape.down ℕ).Rel q₀ q₁) :
+    (h₀ : q₀ + s = n₀) (h₁ : q₁ + s = n₁) :
     HomologicalComplex₂.D₁ (B.extend (c' := ComplexShape.down ℕ) (partialTotalOuterEmbedding s))
         (ComplexShape.down ℕ) n₀ n₁ ≫ (outerExtensionTotalXIso B s n₁ q₁ h₁).hom =
       (outerExtensionTotalXIso B s n₀ q₀ h₀).hom ≫
         B.D₁ (ComplexShape.down ℕ) q₀ q₁ := by
+  by_cases hq : (ComplexShape.down ℕ).Rel q₀ q₁
+  swap
+  · have hn : ¬ (ComplexShape.down ℕ).Rel n₀ n₁ := by
+      intro hn
+      apply hq
+      change q₁ + 1 = q₀
+      change n₁ + 1 = n₀ at hn
+      omega
+    rw [HomologicalComplex₂.D₁_shape _ _ _ _ hn, B.D₁_shape _ _ _ hq, zero_comp,
+      comp_zero]
   let e : (ComplexShape.down ℕ).Embedding (ComplexShape.down ℕ) :=
     partialTotalOuterEmbedding s
   let D : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ) := B.extend e
@@ -296,15 +307,25 @@ theorem outerExtensionTotalXIso_D₁ (s n₀ n₁ q₀ q₁ : ℕ)
     exact hCell.eq_of_src _ _
 
 /-- The vertical total differential gains precisely the native offset sign. For an
-even outer offset this scalar is one. -/
+even outer offset this scalar is one. No relation between q₀ and q₁ is assumed: when they
+are not adjacent, both differentials vanish. -/
 theorem outerExtensionTotalXIso_D₂ (s n₀ n₁ q₀ q₁ : ℕ)
-    (h₀ : q₀ + s = n₀) (h₁ : q₁ + s = n₁)
-    (hq : (ComplexShape.down ℕ).Rel q₀ q₁) :
+    (h₀ : q₀ + s = n₀) (h₁ : q₁ + s = n₁) :
     HomologicalComplex₂.D₂ (B.extend (c' := ComplexShape.down ℕ) (partialTotalOuterEmbedding s))
         (ComplexShape.down ℕ) n₀ n₁ ≫ (outerExtensionTotalXIso B s n₁ q₁ h₁).hom =
       (ComplexShape.down ℕ).ε s •
         ((outerExtensionTotalXIso B s n₀ q₀ h₀).hom ≫
           B.D₂ (ComplexShape.down ℕ) q₀ q₁) := by
+  by_cases hq : (ComplexShape.down ℕ).Rel q₀ q₁
+  swap
+  · have hn : ¬ (ComplexShape.down ℕ).Rel n₀ n₁ := by
+      intro hn
+      apply hq
+      change q₁ + 1 = q₀
+      change n₁ + 1 = n₀ at hn
+      omega
+    rw [HomologicalComplex₂.D₂_shape _ _ _ _ hn, B.D₂_shape _ _ _ hq, zero_comp,
+      comp_zero, smul_zero]
   let e : (ComplexShape.down ℕ).Embedding (ComplexShape.down ℕ) :=
     partialTotalOuterEmbedding s
   let D : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ) := B.extend e
@@ -406,10 +427,6 @@ def evenOuterExtensionTotalIso (r : ℕ) :
           let q₁ := n₁ - s
           have hq₀ : q₀ + s = n₀ := Nat.sub_add_cancel h₀
           have hq₁ : q₁ + s = n₁ := Nat.sub_add_cancel h₁
-          have hq : (ComplexShape.down ℕ).Rel q₀ q₁ := by
-            change q₁ + 1 = q₀
-            dsimp only [q₀, q₁]
-            omega
           have hε : (ComplexShape.down ℕ).ε s = 1 := by
             have hSquare : (-1 : ℤˣ) ^ 2 = 1 := by decide
             rw [ComplexShape.ε_down_ℕ]
@@ -419,13 +436,13 @@ def evenOuterExtensionTotalIso (r : ℕ) :
                 (outerExtensionTotalXIso B s n₁ q₁ hq₁).hom =
               (outerExtensionTotalXIso B s n₀ q₀ hq₀).hom ≫
                 B.D₁ (ComplexShape.down ℕ) q₀ q₁ :=
-            outerExtensionTotalXIso_D₁ B s n₀ n₁ q₀ q₁ hq₀ hq₁ hq
+            outerExtensionTotalXIso_D₁ B s n₀ n₁ q₀ q₁ hq₀ hq₁
           have hD₂ : D.D₂ (ComplexShape.down ℕ) n₀ n₁ ≫
                 (outerExtensionTotalXIso B s n₁ q₁ hq₁).hom =
               (ComplexShape.down ℕ).ε s •
                 (outerExtensionTotalXIso B s n₀ q₀ hq₀).hom ≫
                   B.D₂ (ComplexShape.down ℕ) q₀ q₁ :=
-            outerExtensionTotalXIso_D₂ B s n₀ n₁ q₀ q₁ hq₀ hq₁ hq
+            outerExtensionTotalXIso_D₂ B s n₀ n₁ q₀ q₁ hq₀ hq₁
           have hTotal : (D.total (ComplexShape.down ℕ)).d n₀ n₁ ≫
                 (outerExtensionTotalXIso B s n₁ q₁ hq₁).hom =
               (outerExtensionTotalXIso B s n₀ q₀ hq₀).hom ≫ T.d q₀ q₁ := by
@@ -661,11 +678,14 @@ namespace HomologicalComplex₂
 
 universe uA vA
 
-variable {A : Type uA} [Category.{vA} A] [Abelian A]
+section InitialOuterTailSequence
+
+variable {A : Type uA} [Category.{vA} A] [HasZeroMorphisms A] [HasZeroObject A]
   (K : HomologicalComplex₂ A (ComplexShape.down ℕ) (ComplexShape.down ℕ))
 
 /-- The original outer complex decomposes by its actual initial columns and native quotient
-tail. Its degreewise sections are not claimed to be chain maps. -/
+tail. Its degreewise sections are not claimed to be chain maps. Only zero morphisms and a
+zero object are needed; the abelian setting used below is a special case. -/
 def initialOuterTailSequence (p : ℕ) : ShortComplex
     (HomologicalComplex₂ A (ComplexShape.down ℕ) (ComplexShape.down ℕ)) := by
   let e : (ComplexShape.down ℕ).Embedding (ComplexShape.down ℕ) :=
@@ -690,6 +710,11 @@ def initialOuterTailSequence (p : ℕ) : ShortComplex
         omega)
       exact hZero.eq_of_src _ _
   exact ShortComplex.mk f g hfg
+
+end InitialOuterTailSequence
+
+variable {A : Type uA} [Category.{vA} A] [Abelian A]
+  (K : HomologicalComplex₂ A (ComplexShape.down ℕ) (ComplexShape.down ℕ))
 
 /-- This canonical sequence is short exact by native degreewise split-sequence criteria. -/
 theorem initialOuterTailSequence_shortExact (p : ℕ) :
