@@ -10,7 +10,7 @@ This is the statement that for every real $0<\delta<1/2$, the asymptotic binary 
 ## Proof depends on
 
 - [Binary code rate bounded by the combined variational rate, as a statement](binary-rate-bounded-by-combined-variational-rate.md)
-- [Combined variational rate strictly below the second MRRW rate](combined-variational-rate-strictly-below-second-mrrw.md)
+- [Combined variational rate strictly below the second MRRW rate](combined-variational-rate-below-second-mrrw-rate.md)
 
 ## Sources
 
