@@ -13,13 +13,13 @@ $\theta$ ranks after the held $k$-th document, so the strict comparisons are the
 returns exactly the target list, the same documents in the same order with the same scores as exhaustive
 document-at-a-time evaluation, which is the reference.
 
-## Expansion
+## Depends on
 
-This node states a precise result.
+- [Inverted index and sorted postings intersection](inverted-index-and-sorted-postings-intersection.md), for the postings lists whose cursors WAND advances.
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
+## Proof depends on
 
-- Statement prerequisite: Inverted index and postings-merge correctness.
+None.
 
 ## Sources
 
