@@ -49,15 +49,17 @@ private lemma finite_induction (D P : Set X → Prop) (he : P ∅)
     rw [inter_iUnion₂]
     exact ih (fun j => C i ∩ C j) fun j hj => hinter _ _ h₀ (ht j hj)
 
-/-- **Finite compact pieces in prescribed charts.** Let $K$ be compact in a Hausdorff space $X$
-covered along $K$ by the images of open embeddings $e_i:E_i\to X$. There are finitely many
-indices $i$ and compact sets $C_i\subseteq E_i$ whose images have union exactly $K$. Their
-interiors relative to $K$ still cover $K$. The charts need only cover $K$, not all of $X$.
+/-- **Finite compact pieces in prescribed charts.** Let $K$ be compact in an $R_1$
+(preregular) space $X$ covered along $K$ by the images of open embeddings $e_i:E_i\to X$.
+There are finitely many indices $i$ and compact sets $C_i\subseteq E_i$ whose images have
+union exactly $K$. Their interiors relative to $K$ still cover $K$. The charts need only cover
+$K$, not all of $X$. Hausdorff spaces, the setting of the source, are a special case.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, proof of Lemma 3.27, step (2), p. 237, for Euclidean charts. The choice
-within a prescribed chart cover and the relative-interior cover are derived here. -/
-theorem exists_chart_pieces [∀ i, TopologicalSpace (V i)] [TopologicalSpace X] [T2Space X]
+within a prescribed chart cover, the relative-interior cover and the $R_1$ setting are derived
+here. -/
+theorem exists_chart_pieces [∀ i, TopologicalSpace (V i)] [TopologicalSpace X] [R1Space X]
     {K : Set X} (hK : IsCompact K) (e : (i : ι) → V i → X) (he : ∀ i, IsOpenEmbedding (e i))
     (hcov : K ⊆ ⋃ i, range (e i)) :
     ∃ (t : Finset ι) (C : (i : t) → Set (V i)), (∀ i, IsCompact (C i)) ∧
@@ -90,18 +92,19 @@ theorem exists_chart_pieces [∀ i, TopologicalSpace (V i)] [TopologicalSpace X]
       exact mem_iUnion.mpr ⟨i, hx'⟩
   · exact eq_univ_of_univ_subset (hV.ge.trans (iUnion_mono hi))
 
-/-- **Compact-set induction from single charts.** Let a compact set $K$ in a Hausdorff space
-$X$ be covered by the images of open embeddings $e_i:E_i\to X$. Suppose a property holds for
-the empty set and for every compact subset of $K$ in one chart. Suppose also that for compact
-$A,B\subseteq K$ it passes from $A,B,A\cap B$ to $A\cup B$. Then it holds for $K$. The property
-need not be hereditary, nor need an intersection of chart images itself be a chart image.
+/-- **Compact-set induction from single charts.** Let a compact set $K$ in an $R_1$
+(preregular) space $X$ be covered by the images of open embeddings $e_i:E_i\to X$. Suppose a
+property holds for the empty set and for every compact subset of $K$ in one chart. Suppose also
+that for compact $A,B\subseteq K$ it passes from $A,B,A\cap B$ to $A\cup B$. Then it holds for
+$K$. The property need not be hereditary, nor need an intersection of chart images itself be a
+chart image. Hausdorff spaces, such as the manifolds of the source, are a special case.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, proof of Lemma 3.27, step (2), p. 237, for compact subsets of a manifold
 covered by open copies of $\mathbb{R}^n$. The form for a prescribed family of open embeddings
-into a Hausdorff space is derived here; the predicate form isolates the induction used there
+into an $R_1$ space is derived here; the predicate form isolates the induction used there
 from its local-homology hypotheses. -/
-theorem of_chart_images [∀ i, TopologicalSpace (V i)] [TopologicalSpace X] [T2Space X]
+theorem of_chart_images [∀ i, TopologicalSpace (V i)] [TopologicalSpace X] [R1Space X]
     {K : Set X} (hK : IsCompact K) (e : (i : ι) → V i → X) (he : ∀ i, IsOpenEmbedding (e i))
     (hcov : K ⊆ ⋃ i, range (e i)) (P : Set X → Prop) (h₀ : P ∅)
     (hc : ∀ i (C : Set (V i)), IsCompact C → e i '' C ⊆ K → P (e i '' C))
@@ -109,33 +112,54 @@ theorem of_chart_images [∀ i, TopologicalSpace (V i)] [TopologicalSpace X] [T2
       P A → P B → P (A ∩ B) → P (A ∪ B)) : P K := by
   classical
   obtain ⟨t, C, hC, hK', _⟩ := exists_chart_pieces hK e he hcov
-  let D (s : Set X) := IsCompact s ∧ s ⊆ K ∧ ∃ i, s ⊆ range (e i)
+  have : CompactSpace K := isCompact_iff_compactSpace.mp hK
+  let S (i : t) : Set X := Subtype.val '' closure (Subtype.val ⁻¹' (e i '' C i) : Set K)
+  have hS_sub (i : t) : S i ⊆ range (e i) := by
+    rintro _ ⟨y, hy, rfl⟩
+    exact ((hC i).image (he i).continuous).closure_subset_of_isOpen (he i).isOpen_range
+      (image_subset_range _ _) (continuous_subtype_val.closure_preimage_subset _ hy)
+  have hS_K (i : t) : S i ⊆ K := fun _ ⟨y, _, h⟩ => h ▸ y.property
+  have hS_union : (⋃ i : t, S i) = K := by
+    refine Subset.antisymm (iUnion_subset hS_K) fun x hx => ?_
+    have hx' := hx
+    rw [← hK'] at hx'
+    obtain ⟨i, hi⟩ := mem_iUnion.mp hx'
+    exact mem_iUnion.mpr ⟨i, ⟨⟨x, hx⟩, subset_closure (show (⟨x, hx⟩ : K) ∈
+      Subtype.val ⁻¹' (e i '' C i) from hi), rfl⟩⟩
+  have hcomp (s : Set X) (hs : s ⊆ K) (hcl : IsClosed (Subtype.val ⁻¹' s : Set K)) :
+      IsCompact s := by
+    have h := hcl.isCompact.image continuous_subtype_val
+    rwa [image_preimage_eq_of_subset (by rwa [Subtype.range_coe])] at h
+  let D (s : Set X) := s ⊆ K ∧ IsClosed (Subtype.val ⁻¹' s : Set K) ∧ ∃ i, s ⊆ range (e i)
   let Q (s : Set X) := IsCompact s ∧ s ⊆ K ∧ P s
   have hd (s : Set X) (hs : D s) : Q s := by
-    obtain ⟨hs, hsub, i, hr⟩ := hs
+    obtain ⟨hsub, hcl, i, hr⟩ := hs
+    have hs := hcomp s hsub hcl
     have h := image_preimage_eq_of_subset hr
     exact ⟨hs, hsub, h ▸ hc i _ ((he i).isEmbedding.isInducing.isCompact_preimage' hs hr)
       (h.symm ▸ hsub)⟩
   have hf := finite_induction D Q ⟨isCompact_empty, empty_subset _, h₀⟩
-    (fun s t hs ht => ⟨hs.1.inter ht.1, inter_subset_left.trans hs.2.1,
+    (fun s t hs ht => ⟨inter_subset_left.trans hs.1,
+      by rw [preimage_inter]; exact hs.2.1.inter ht.2.1,
       hs.2.2.imp fun _ h => inter_subset_left.trans h⟩) hd
     (fun s t hs ht hi => ⟨hs.1.union ht.1, union_subset hs.2.1 ht.2.1,
       hu s t hs.1 ht.1 hs.2.1 ht.2.1 hs.2.2 ht.2.2 hi.2.2⟩)
-    (Finset.univ : Finset t) (fun i => e i '' C i) (fun i _ =>
-      ⟨(hC i).image (he i).continuous, hK' ▸ subset_iUnion (fun j : t => e j '' C j) i,
-        i.val, image_subset_range ..⟩)
-  simpa only [Finset.mem_univ, iUnion_true, hK'] using hf.2.2
+    (Finset.univ : Finset t) S (fun i _ =>
+      ⟨hS_K i, by rw [preimage_image_eq _ Subtype.val_injective]; exact isClosed_closure,
+        i.val, hS_sub i⟩)
+  simpa only [Finset.mem_univ, iUnion_true, hS_union] using hf.2.2
 
-/-- **Reduction of compact supports to the chosen atlas.** Let $K$ be compact in a Hausdorff
-charted space. Suppose a property holds for the empty set and for the inverse chart images
-in $K$ of compact subsets of chart targets. If it passes from compact $A,B,A\cap B$ in $K$
-to $A\cup B$, then it holds for $K$. No countability assumption is needed and there is no
-assumption that the property is inherited by compact subsets.
+/-- **Reduction of compact supports to the chosen atlas.** Let $K$ be compact in an $R_1$
+(preregular) charted space. Suppose a property holds for the empty set and for the inverse
+chart images in $K$ of compact subsets of chart targets. If it passes from compact
+$A,B,A\cap B$ in $K$ to $A\cup B$, then it holds for $K$. No countability assumption is needed
+and there is no assumption that the property is inherited by compact subsets. Hausdorff
+charted spaces, the setting of the source, are a special case.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, proof of Lemma 3.27, step (2), p. 237. The version using the chosen atlas
-of a charted space is derived here. -/
-theorem of_atlas (E : Type*) [TopologicalSpace E] [TopologicalSpace X] [T2Space X]
+of a charted space and the $R_1$ setting are derived here. -/
+theorem of_atlas (E : Type*) [TopologicalSpace E] [TopologicalSpace X] [R1Space X]
     [ChartedSpace E X] {K : Set X} (hK : IsCompact K) (P : Set X → Prop) (h₀ : P ∅)
     (hc : ∀ x : K, ∀ C : Set E, IsCompact C → C ⊆ (chartAt E x.val).target →
       (chartAt E x.val).symm '' C ⊆ K → P ((chartAt E x.val).symm '' C))
