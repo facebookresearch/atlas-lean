@@ -18,12 +18,9 @@ Thus $L_m^{(m)}$ is irreducible over $\mathbb Q$ for almost all positive integer
 
 ## Proof depends on
 
-- Filaseta–Williams, Theorem 2 (manuscript pp. 1–2): take $a_j=(-1)^j$. The coefficient of $X^j$ is then $(-1)^j\binom{2m}{m-j}/j!$. A reducible degree for this choice belongs to the exceptional set bounded there; the factorization alternative applies to this same choice.
+- [Weighted binomial-coefficient polynomials are irreducible for almost all degrees](weighted-binomial-polynomials-are-irreducible-for-almost-all-degrees.md): with $a_j = (-1)^j$, the coefficient of $X^j$ in $f$ is $(-1)^j\binom{2m}{m-j}/j!$, which is that of $L_m^{(m)}$, so every
+  reducible degree lies in $\mathcal{A}$ and its part 3 gives the factorization alternative.
 - [Natural density via counts below a cutoff](../../../NumberTheory/additive-number-theory/natural-and-logarithmic-density/has-density-nat-iff.md), to pass from the sublinear bound for $E(t)$ to the almost-all assertion.
-
-## Expansion
-
-Specialize the weighted-polynomial estimate and factorization alternative in Theorem 2 of Filaseta–Williams to the diagonal Laguerre coefficients. The finite exceptional set for the factorization alternative is not an assertion that only finitely many degrees are reducible.
 
 ## Sources
 
