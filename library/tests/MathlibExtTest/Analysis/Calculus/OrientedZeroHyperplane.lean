@@ -22,8 +22,9 @@ example : 0 < kink (3, 2) ∧ kink (-3, -2) < 0 := by
   have h0 (z : ℝ × ℝ) : kink z = 0 ↔ L z = 0 := by
     have hn : (1 : ℝ) + |z.1| ≠ 0 := by positivity
     simp [kink, L, hn]
-  obtain ⟨hp, hn⟩ := signs_on_half_spaces (f := kink) (by unfold kink; fun_prop) L h0
-    (v := ((0, 1) : ℝ × ℝ)) (d := 1) (by norm_num [L]) (by
+  have hc : Continuous kink := by unfold kink; fun_prop
+  obtain ⟨hp, hn⟩ := signs_on_half_spaces (f := kink) L hc.continuousOn (fun z => (h0 z).mp)
+    ((h0 0).mpr (map_zero L)) (v := ((0, 1) : ℝ × ℝ)) (d := 1) (by norm_num [L]) (by
       simpa [kink] using hasDerivAt_id' (0 : ℝ)) zero_lt_one
   exact ⟨hp _ (by norm_num [L]), hn _ (by norm_num [L])⟩
 
@@ -35,7 +36,7 @@ example : let P := EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 2) 1
   have hL : HasGradientAt L v 0 := hasGradientAt_iff_hasFDerivAt.mpr L.hasFDerivAt
   have heq : (L : EuclideanSpace ℝ (Fin 2) → ℝ) = EuclideanSpace.proj 1 := by
     funext p; simp [L, v, InnerProductSpace.toDual_apply_apply, EuclideanSpace.inner_single_left]
-  obtain ⟨hp, hn⟩ := signs_of_vertical_gradient L.differentiable (by rw [heq]; intro p; rfl)
-    hL.gradient
+  obtain ⟨hp, hn⟩ := signs_of_vertical_gradient L.continuous.continuousOn
+    (by rw [heq]; intro p; rfl) hL.gradient
   rw [heq] at hp hn
   exact ⟨hp, hn⟩

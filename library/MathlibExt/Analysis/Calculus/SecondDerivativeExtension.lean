@@ -99,7 +99,7 @@ theorem exists_bounded_second_deriv_no_second_deriv_at_zero :
   have hD (x : ℝ) := (continuous_waveSlope.integral_hasStrictDerivAt 0 x).hasDerivAt
   have he : deriv g = waveSlope := funext fun x => (hD x).deriv
   have hW {x : ℝ} (hx : 0 < x) : HasDerivAt waveSlope (sin (log x) + cos (log x)) x :=
-    hasDerivAt_mul_sin_log hx
+    hasDerivAt_mul_sin_log hx.ne'
   refine ⟨g, fun x _ => (hD x).differentiableAt.differentiableWithinAt, ?_, ?_, ?_⟩
   · rw [he]
     exact fun x hx => (hW hx.1).differentiableAt.differentiableWithinAt
@@ -112,6 +112,7 @@ theorem exists_bounded_second_deriv_no_second_deriv_at_zero :
     have hwithin : EqOn (derivWithin g (Ico 0 1)) waveSlope (Ico 0 1) :=
       fun x hx => (hD x).hasDerivWithinAt.derivWithin (uniqueDiffOn_Ico 0 1 x hx)
     exact not_differentiableWithinAt_extension_mul_sin_log
-      (fun _ hx => hwithin (Ioo_subset_Ico_self hx)) hd
+      (Filter.eventually_of_mem (Ioo_mem_nhdsGT zero_lt_one)
+        fun _ hx => hwithin (Ioo_subset_Ico_self hx)) hd
 
 end Real

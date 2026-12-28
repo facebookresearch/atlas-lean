@@ -25,28 +25,39 @@ open Filter Set Topology
 
 namespace Real
 
-/-- **Derivative of the logarithmically oscillating product.** At every $x>0$ the function
-$t\mapsto t\sin(\log t)$ has derivative $\sin(\log x)+\cos(\log x)$.
+/-- **Derivative of the logarithmically oscillating product.** At every $x\ne0$ the function
+$t\mapsto t\sin(\log t)$ has derivative $\sin(\log x)+\cos(\log x)$. Here $\log$ is Mathlib's
+`Real.log`, which equals $\log|x|$ and has derivative $1/x$ also for $x<0$; the positive axis
+used in the exercise is the special case $x>0$.
 
 Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
 I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170. This
-derivative formula on the positive axis is derived here for a witness suggested by the exercise's
+derivative formula away from zero is derived here for a witness suggested by the exercise's
 hint. -/
-theorem hasDerivAt_mul_sin_log {x : ℝ} (hx : 0 < x) :
+theorem hasDerivAt_mul_sin_log {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (fun t : ℝ => t * sin (log t)) (sin (log x) + cos (log x)) x := by
-  convert (hasDerivAt_id x).fun_mul ((hasDerivAt_sin (log x)).comp x (hasDerivAt_log hx.ne'))
-    using 1 <;> simp [id_eq, mul_comm, hx.ne']
+  convert (hasDerivAt_id x).fun_mul ((hasDerivAt_sin (log x)).comp x (hasDerivAt_log hx))
+    using 1 <;> simp [id_eq, mul_comm, hx]
 
-/-- **A bounded derivative on the open unit interval.** For $0<x<1$, the absolute value of the
- derivative at $x$ of $t\mapsto t\sin(\log t)$ is at most $2$.
+/-- **A bounded derivative.** For every real $x$, the absolute value of the derivative at $x$ of
+$t\mapsto t\sin(\log t)$ is at most $2$. Away from $0$ this is the derivative formula; at $0$
+the bound $|t\sin(\log t)|\le|t|$ bounds the derivative by $1$. The open unit interval
+$0<x<1$ of the exercise is the special case.
 
 Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
 I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170. The explicit
 bound is derived here for this witness. -/
-theorem abs_deriv_mul_sin_log_le_two {x : ℝ} (hx : x ∈ Ioo 0 1) :
+theorem abs_deriv_mul_sin_log_le_two {x : ℝ} :
     |deriv (fun t : ℝ => t * sin (log t)) x| ≤ 2 := by
-  rw [(hasDerivAt_mul_sin_log hx.1).deriv]
-  exact (abs_add_le _ _).trans (by linarith [abs_sin_le_one (log x), abs_cos_le_one (log x)])
+  rcases eq_or_ne x 0 with rfl | hx
+  · have h := norm_deriv_le_of_lip' (f := fun t : ℝ => t * sin (log t)) (x₀ := 0) zero_le_one
+      (Filter.Eventually.of_forall fun y => by
+        simp only [zero_mul, sub_zero, one_mul, Real.norm_eq_abs, abs_mul]
+        exact mul_le_of_le_one_right (abs_nonneg y) (abs_sin_le_one _))
+    rw [Real.norm_eq_abs] at h
+    linarith
+  · rw [(hasDerivAt_mul_sin_log hx).deriv]
+    exact (abs_add_le _ _).trans (by linarith [abs_sin_le_one (log x), abs_cos_le_one (log x)])
 
 /-- **A continuous endpoint extension of the oscillating product.** Extending
 $x\mapsto x\sin(\log x)$ on $(0,1)$ by the value zero at $0$ gives a continuous function on
@@ -64,7 +75,7 @@ theorem continuousOn_mul_sin_log_Ico : ContinuousOn (fun t : ℝ => t * sin (log
     refine ⟨ε, hε, fun {y} hy => ?_⟩
     simp only [zero_mul, Real.dist_eq, sub_zero, abs_mul] at hy ⊢
     exact (mul_le_of_le_one_right (abs_nonneg y) (abs_sin_le_one _)).trans_lt hy
-  · exact (hasDerivAt_mul_sin_log hpos).continuousAt.continuousWithinAt
+  · exact (hasDerivAt_mul_sin_log hpos.ne').continuousAt.continuousWithinAt
 
 private theorem sin_log_limit_eq {L : ℝ} (h : Tendsto (fun x => sin (log x)) (𝓝[>] 0) (𝓝 L))
     (u : ℝ) : sin u = L := by
@@ -78,23 +89,22 @@ private theorem sin_log_limit_eq {L : ℝ} (h : Tendsto (fun x => sin (log x)) (
   exact tendsto_nhds_unique tendsto_const_nhds hc
 
 /-- **No differentiable extension at the left endpoint.** If $g:\mathbb R\to\mathbb R$ agrees
-with $x\mapsto x\sin(\log x)$ for $0<x<1$, then $g$ is not differentiable at $0$ relative to
-$[0,1)$. No choice of $g(0)$ repairs the right derivative.
+with $x\mapsto x\sin(\log x)$ for all sufficiently small $x>0$, then $g$ is not differentiable
+at $0$ relative to $[0,1)$. No choice of $g(0)$ repairs the right derivative. Agreement on all
+of $0<x<1$, as in the exercise, is the special case.
 
 Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
 I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170. The exercise
 asks for a counterexample; the obstruction for every agreeing extension is proved here. -/
 theorem not_differentiableWithinAt_extension_mul_sin_log {g : ℝ → ℝ}
-    (heq : EqOn g (fun t : ℝ => t * sin (log t)) (Ioo 0 1)) :
+    (heq : g =ᶠ[𝓝[>] 0] (fun t : ℝ => t * sin (log t))) :
     ¬ DifferentiableWithinAt ℝ g (Ico 0 1) 0 := by
   intro hd
-  have hfg : g =ᶠ[𝓝[>] 0] (fun t : ℝ => t * sin (log t)) := by
-    filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht using heq ht
   have hfilter : 𝓝[>] (0 : ℝ) ≤ 𝓝[Ico 0 1] 0 := by
     rw [← nhdsWithin_Ioo_eq_nhdsGT (zero_lt_one : (0 : ℝ) < 1)]
     exact nhdsWithin_mono _ Ioo_subset_Ico_self
   have hg0 : g 0 = 0 := by
-    have h := (hd.continuousWithinAt.tendsto.mono_left hfilter).congr' hfg
+    have h := (hd.continuousWithinAt.tendsto.mono_left hfilter).congr' heq
     simpa only [zero_mul] using tendsto_nhds_unique h
       ((continuousOn_mul_sin_log_Ico 0 (by simp)).tendsto.mono_left hfilter)
   have hd' := hd.hasDerivWithinAt.mono Ioo_subset_Ico_self
@@ -102,8 +112,9 @@ theorem not_differentiableWithinAt_extension_mul_sin_log {g : ℝ → ℝ}
   rw [nhdsWithin_Ioo_eq_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] at hs
   have hsin : Tendsto (fun x => sin (log x)) (𝓝[>] 0) (𝓝 (derivWithin g (Ico 0 1) 0)) := by
     apply hs.congr'
-    filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht
-    rw [slope_def_field, heq ht, hg0, sub_zero, sub_zero, mul_div_cancel_left₀ _ ht.1.ne']
+    filter_upwards [heq, self_mem_nhdsWithin] with t ht htpos
+    rw [slope_def_field, ht, hg0, sub_zero, sub_zero,
+      mul_div_cancel_left₀ _ (ne_of_gt (show (0 : ℝ) < t from htpos))]
   have hzero := sin_log_limit_eq hsin 0
   have hone := sin_log_limit_eq hsin (π / 2)
   rw [sin_zero] at hzero
@@ -120,8 +131,8 @@ is furnished by the chosen witness. -/
 theorem exists_bounded_deriv_not_differentiableWithinAt_endpoint :
     ∃ f : ℝ → ℝ, DifferentiableOn ℝ f (Ioo 0 1) ∧ (∀ x ∈ Ioo 0 1, |deriv f x| ≤ 2) ∧
       ContinuousOn f (Ico 0 1) ∧ ¬ DifferentiableWithinAt ℝ f (Ico 0 1) 0 := by
-  refine ⟨fun t => t * sin (log t), fun x hx => (hasDerivAt_mul_sin_log hx.1).differentiableAt
-    |>.differentiableWithinAt, fun _ hx => abs_deriv_mul_sin_log_le_two hx,
-    continuousOn_mul_sin_log_Ico, not_differentiableWithinAt_extension_mul_sin_log (fun _ _ => rfl)⟩
+  refine ⟨fun t => t * sin (log t), fun x hx => (hasDerivAt_mul_sin_log hx.1.ne').differentiableAt
+    |>.differentiableWithinAt, fun _ _ => abs_deriv_mul_sin_log_le_two,
+    continuousOn_mul_sin_log_Ico, not_differentiableWithinAt_extension_mul_sin_log EventuallyEq.rfl⟩
 
 end Real

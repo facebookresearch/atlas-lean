@@ -26,20 +26,58 @@ open scoped Topology unitInterval
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {s : Set E} {a b : E}
   {ω : E → E →L[ℝ] ℝ} {γ : Path a b}
 
-private theorem intervalIntegrable_piece {l r : ℝ} (hr : r ≤ 1) (hl : 0 ≤ l) (hlr : l ≤ r)
+/- The piece `[l, r]` need not lie in `[0, 1]`: outside `[0, 1]` the integrand vanishes, because
+the velocity is taken within the parameter interval. -/
+private theorem intervalIntegrable_piece {l r : ℝ} (hlr : l ≤ r)
     (hγ : ContDiffOn ℝ 1 γ.extend (Icc l r)) (hω : ContinuousOn ω s) (hγs : range γ ⊆ s) :
     IntervalIntegrable (curveIntegralFun ω γ) volume l r := by
-  rcases hlr.lt_or_eq with hlt | rfl
-  · have hs' : MapsTo γ.extend (Icc l r) s :=
-      fun t _ => hγs (γ.extend_range ▸ mem_range_self t)
-    have hc := (hω.comp γ.continuous_extend.continuousOn hs').clm_apply
-      (hγ.continuousOn_derivWithin (uniqueDiffOn_Icc hlt) le_rfl)
-    refine (hc.intervalIntegrable_of_Icc hlt.le).congr_uIoo fun t ht => ?_
-    rw [uIoo_of_le hlt.le] at ht
-    simp only [comp_apply, curveIntegralFun_def,
-      derivWithin_of_mem_nhds (Icc_mem_nhds ht.1 ht.2),
-      derivWithin_of_mem_nhds (Icc_mem_nhds (hl.trans_lt ht.1) (ht.2.trans_le hr))]
-  · exact IntervalIntegrable.refl
+  have hin {l r : ℝ} (hr : r ≤ 1) (hl : 0 ≤ l) (hlr : l ≤ r)
+      (hγ : ContDiffOn ℝ 1 γ.extend (Icc l r)) :
+      IntervalIntegrable (curveIntegralFun ω γ) volume l r := by
+    rcases hlr.lt_or_eq with hlt | rfl
+    · have hs' : MapsTo γ.extend (Icc l r) s :=
+        fun t _ => hγs (γ.extend_range ▸ mem_range_self t)
+      have hc := (hω.comp γ.continuous_extend.continuousOn hs').clm_apply
+        (hγ.continuousOn_derivWithin (uniqueDiffOn_Icc hlt) le_rfl)
+      refine (hc.intervalIntegrable_of_Icc hlt.le).congr_uIoo fun t ht => ?_
+      rw [uIoo_of_le hlt.le] at ht
+      simp only [comp_apply, curveIntegralFun_def,
+        derivWithin_of_mem_nhds (Icc_mem_nhds ht.1 ht.2),
+        derivWithin_of_mem_nhds (Icc_mem_nhds (hl.trans_lt ht.1) (ht.2.trans_le hr))]
+    · exact IntervalIntegrable.refl
+  have hout : ∀ t, t ∉ Icc (0 : ℝ) 1 → curveIntegralFun ω γ t = 0 := by
+    intro t ht
+    rw [curveIntegralFun_def, derivWithin_zero_of_notMem_closure
+      (by rwa [show (I : Set ℝ) = Icc 0 1 from rfl, closure_Icc]), map_zero]
+  have hzero : ∀ c e : ℝ, c ≤ e → (∀ t ∈ Ioo c e, t ∉ Icc (0 : ℝ) 1) →
+      IntervalIntegrable (curveIntegralFun ω γ) volume c e := by
+    intro c e hce hce'
+    refine (intervalIntegrable_const (c := (0 : ℝ))).congr_uIoo fun t ht => ?_
+    rw [uIoo_of_le hce] at ht
+    exact (hout t (hce' t ht)).symm
+  by_cases hmid : max l 0 ≤ min r 1
+  · have h1 : IntervalIntegrable (curveIntegralFun ω γ) volume l (max l 0) :=
+      hzero _ _ (le_max_left _ _) fun t ht ht' => by
+        have := ht.2; rw [lt_max_iff] at this
+        rcases this with h | h
+        · exact absurd ht.1 (not_lt.mpr h.le)
+        · exact absurd ht'.1 (not_le.mpr h)
+    have h3 : IntervalIntegrable (curveIntegralFun ω γ) volume (min r 1) r :=
+      hzero _ _ (min_le_left _ _) fun t ht ht' => by
+        have := ht.1; rw [min_lt_iff] at this
+        rcases this with h | h
+        · exact absurd ht.2 (not_lt.mpr h.le)
+        · exact absurd ht'.2 (not_le.mpr h)
+    have h2 := hin (min_le_right r 1) (le_max_right l 0) hmid
+      (hγ.mono (Icc_subset_Icc (le_max_left _ _) (min_le_left _ _)))
+    exact (h1.trans h2).trans h3
+  · have hcase : r < 0 ∨ 1 < l := by
+      by_contra! h
+      exact hmid (max_le (le_min hlr h.2) (le_min h.1 zero_le_one))
+    refine hzero _ _ hlr fun t ht ht' => ?_
+    rcases hcase with h | h
+    · linarith [ht.2, ht'.1]
+    · linarith [ht.1, ht'.2]
 
 /-- **Integrability of a one-form along a piecewise differentiable path.** Let $\omega$ be a
 continuous real-valued linear one-form on a subset $S$ of a real normed space: $\omega(x)$ is
@@ -56,8 +94,7 @@ theorem curveIntegrable_of_isPiecewiseC1 (hγ : γ.IsPiecewiseC1) (hγs : range 
     (hω : ContinuousOn ω s) : CurveIntegrable ω γ := by
   obtain ⟨n, p, hm, h0, hn, hC⟩ := hγ
   have h := IntervalIntegrable.trans_iterate (a := p) (n := n) (fun k hk =>
-    intervalIntegrable_piece (hn ▸ hm hk) (h0 ▸ hm (Nat.zero_le k)) (hm (Nat.le_succ k))
-      (hC k hk) hω hγs)
+    intervalIntegrable_piece (hm (Nat.le_succ k)) (hC k hk) hω hγs)
   simpa [CurveIntegrable, h0, hn] using h
 
 /-- **Integral of an exact one-form along a piecewise differentiable path.** Consider a real normed
@@ -76,8 +113,8 @@ theorem curveIntegral_eq_sub_of_isPiecewiseC1 (hγ : γ.IsPiecewiseC1) (hγs : r
     curveIntegral ω γ = F b - F a := by
   obtain ⟨n, p, hm, h0, hn, hC⟩ := hγ
   have hmem (t : ℝ) : γ.extend t ∈ s := hγs (γ.extend_range ▸ mem_range_self t)
-  have hint (k : ℕ) (hk : k < n) := intervalIntegrable_piece (hn ▸ hm hk)
-    (h0 ▸ hm (Nat.zero_le k)) (hm (Nat.le_succ k)) (hC k hk) hω hγs
+  have hint (k : ℕ) (hk : k < n) :=
+    intervalIntegrable_piece (hm (Nat.le_succ k)) (hC k hk) hω hγs
   have hstep (k : ℕ) (hk : k < n) : (∫ t in p k..p (k+1), curveIntegralFun ω γ t) =
       F (γ.extend (p (k+1))) - F (γ.extend (p k)) := by
     apply intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (hm (Nat.le_succ k))
@@ -125,19 +162,19 @@ theorem exists_isPiecewiseC1_path_of_isPreconnected (hs : IsOpen s) (hc : IsPrec
   · rintro x y _ _ ⟨p, hpc, hps⟩
     exact ⟨p.symm, hpc.symm, by simpa only [Path.symm_range] using hps⟩
 
-/-- **Path independence and existence of a potential.** Let $U$ be an open preconnected subset of
-a real normed space and $\omega$ a continuous field of continuous real-valued linear functionals
-on $U$. Its line integrals along any two piecewise $C^1$ paths in $U$ with the same endpoints
-agree if and only if some real function $F$ is $C^1$ on $U$ and satisfies $DF(x)=\omega(x)$
-throughout $U$. Paths use $[0,1]$ with finitely many closed pieces, and their velocities may
-vanish; the integral pairs the form with the velocity.
+/-- **Path independence and existence of a potential.** Let $U$ be an open subset of a real
+normed space and $\omega$ a continuous field of continuous real-valued linear functionals on $U$.
+Its line integrals along any two piecewise $C^1$ paths in $U$ with the same endpoints agree if
+and only if some real function $F$ is $C^1$ on $U$ and satisfies $DF(x)=\omega(x)$ throughout
+$U$. Paths use $[0,1]$ with finitely many closed pieces, and their velocities may vanish; the
+integral pairs the form with the velocity. No connectedness of $U$ is needed: the potential is
+built separately on each path component of $U$, which is open.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.3, Proposition 9.3.3,
-pp. 84–85. The source uses a path connected Euclidean domain, arbitrary compact parameter intervals
-and nonzero velocities on each piece; the stated real normed-space version allowing zero velocity
-on $[0,1]$ is derived here. -/
-theorem pathIndependent_iff_exists_potential (hs : IsOpen s) (hc : IsPreconnected s)
-    (hω : ContinuousOn ω s) :
+pp. 84–85. The source's path connected Euclidean domain is the special case; the source also uses
+arbitrary compact parameter intervals and nonzero velocities on each piece. The real normed-space
+version for arbitrary open domains, allowing zero velocity on $[0,1]$, is derived here. -/
+theorem pathIndependent_iff_exists_potential (hs : IsOpen s) (hω : ContinuousOn ω s) :
     (∀ ⦃x y : E⦄ (p q : Path x y), p.IsPiecewiseC1 → q.IsPiecewiseC1 →
       range p ⊆ s → range q ⊆ s → curveIntegral ω p = curveIntegral ω q) ↔
     ∃ F : E → ℝ, ContDiffOn ℝ 1 F s ∧ ∀ x ∈ s, HasFDerivAt F (ω x) x := by
@@ -146,25 +183,45 @@ theorem pathIndependent_iff_exists_potential (hs : IsOpen s) (hc : IsPreconnecte
   · intro hind
     obtain he | ⟨a, ha⟩ := s.eq_empty_or_nonempty
     · exact ⟨fun _ => 0, contDiffOn_const, by simp [he]⟩
-    choose path hpC hps using (fun x (hx : x ∈ s) =>
-      exists_isPiecewiseC1_path_of_isPreconnected hs hc ha hx)
+    have : Nonempty E := ⟨a⟩
+    let base (x : E) : E := Classical.epsilon (· ∈ pathComponentIn s x)
+    have hbase (x : E) (hx : x ∈ s) : base x ∈ pathComponentIn s x :=
+      Classical.epsilon_spec ⟨x, mem_pathComponentIn_self hx⟩
+    have hcomp (x : E) (hx : x ∈ s) :
+        ∃ γ : Path (base x) x, γ.IsPiecewiseC1 ∧ range γ ⊆ s := by
+      obtain ⟨γ, hγ, hγs⟩ := exists_isPiecewiseC1_path_of_isPreconnected
+        (hs.pathComponentIn x) (isPathConnected_pathComponentIn hx).isConnected.isPreconnected
+        (hbase x hx) (mem_pathComponentIn_self hx)
+      exact ⟨γ, hγ, hγs.trans pathComponentIn_subset⟩
+    choose path hpC hps using hcomp
     let F (x : E) : ℝ := if hx : x ∈ s then curveIntegral ω (path x hx) else 0
     have hD (x : E) (hx : x ∈ s) : HasFDerivAt F (ω x) x := by
       have hω' : ∀ᶠ z in 𝓝 x, ContinuousAt ω z := by
         filter_upwards [hs.mem_nhds hx] with z hz using (hω z hz).continuousAt (hs.mem_nhds hz)
       have hline := HasFDerivAt.curveIntegral_segment_source' hω'
-      have hsum : HasFDerivAt (fun y => F x + curveIntegral ω (Path.segment x y)) (ω x) x := by
-        exact HasFDerivAt.const_add (F x) hline
+      have hsum : HasFDerivAt (fun y => F x + curveIntegral ω (Path.segment x y)) (ω x) x :=
+        HasFDerivAt.const_add (F x) hline
       apply hsum.congr_of_eventuallyEq
       filter_upwards [locally_segment hs hx, hs.mem_nhds hx] with y hseg hy
       let q := Path.segment x y
       have hqs : range q ⊆ s := by simpa [q, Path.range_segment] using hseg
       have hqC : q.IsPiecewiseC1 := Path.isPiecewiseC1_segment _ _
-      have htrans := hind (path y hy) ((path x hx).trans q) (hpC y hy) ((hpC x hx).trans hqC)
-        (hps y hy) (by rw [Path.trans_range]; exact union_subset (hps x hx) hqs)
+      have hyx : y ∈ pathComponentIn s x :=
+        ((convex_segment x y).isPathConnected ⟨x, left_mem_segment ℝ x y⟩).subset_pathComponentIn
+          (left_mem_segment ℝ x y) hseg (right_mem_segment ℝ x y)
+      have hb : base y = base x := by
+        change Classical.epsilon (· ∈ pathComponentIn s y) =
+          Classical.epsilon (· ∈ pathComponentIn s x)
+        rw [pathComponentIn_congr hyx]
+      obtain ⟨p, hp, hps', hpF⟩ : ∃ p : Path (base x) y, p.IsPiecewiseC1 ∧ range p ⊆ s ∧
+          curveIntegral ω p = F y := by
+        rw [← hb]; exact ⟨path y hy, hpC y hy, hps y hy, by simp [F, hy]⟩
+      have htrans := hind p ((path x hx).trans q) hp ((hpC x hx).trans hqC)
+        hps' (by rw [Path.trans_range]; exact union_subset (hps x hx) hqs)
       rw [curveIntegral_trans (curveIntegrable_of_isPiecewiseC1 (hpC x hx) (hps x hx) hω)
-        (curveIntegrable_of_isPiecewiseC1 hqC hqs hω)] at htrans
-      simpa [F, hx, hy, q] using htrans
+        (curveIntegrable_of_isPiecewiseC1 hqC hqs hω), hpF] at htrans
+      rw [htrans]
+      simp [F, hx, q]
     refine ⟨F, ?_, hD⟩
     apply (contDiffOn_succ_iff_fderiv_of_isOpen (n := 0) hs).2
     refine ⟨fun x hx => (hD x hx).differentiableAt.differentiableWithinAt, by simp, ?_⟩
@@ -173,24 +230,23 @@ theorem pathIndependent_iff_exists_potential (hs : IsOpen s) (hc : IsPreconnecte
     exact (curveIntegral_eq_sub_of_isPiecewiseC1 hp hps hω hF).trans
       (curveIntegral_eq_sub_of_isPiecewiseC1 hq hqs hω hF).symm
 
-/-- **Closed-path criterion for a potential.** Let $U$ be an open preconnected subset of a real
-normed space, and let $\omega$ be a continuous field of continuous real-valued linear functionals
+/-- **Closed-path criterion for a potential.** Let $U$ be an open subset of a real normed
+space, and let $\omega$ be a continuous field of continuous real-valued linear functionals
 on $U$. Its integral around every closed piecewise $C^1$ path in $U$ is zero if and only if a
 real $C^1$ function on $U$ has Fréchet derivative $\omega$ at every point of $U$. Paths use
 $[0,1]$ with finitely many closed pieces, velocities may vanish, and the integral pairs the form
-with the velocity.
+with the velocity. No connectedness of $U$ is needed.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.3, Proposition 9.3.4,
-pp. 85–86. The source uses a path connected Euclidean domain, general compact parameter intervals
-and nonzero velocities on each piece; the stated normed-space version allowing zero velocity on
-$[0,1]$ is derived here. -/
-theorem closed_path_integrals_zero_iff_exists_potential (hs : IsOpen s) (hc : IsPreconnected s)
-    (hω : ContinuousOn ω s) :
+pp. 85–86. The source's path connected Euclidean domain is the special case; the source also uses
+general compact parameter intervals and nonzero velocities on each piece. The normed-space version
+for arbitrary open domains, allowing zero velocity on $[0,1]$, is derived here. -/
+theorem closed_path_integrals_zero_iff_exists_potential (hs : IsOpen s) (hω : ContinuousOn ω s) :
     (∀ ⦃x : E⦄ (p : Path x x), p.IsPiecewiseC1 → range p ⊆ s → curveIntegral ω p = 0) ↔
     ∃ F : E → ℝ, ContDiffOn ℝ 1 F s ∧ ∀ x ∈ s, HasFDerivAt F (ω x) x := by
   constructor
   · intro hzero
-    apply (pathIndependent_iff_exists_potential hs hc hω).mp
+    apply (pathIndependent_iff_exists_potential hs hω).mp
     intro x y p q hp hq hps hqs
     have hq's : range q.symm ⊆ s := by simpa only [Path.symm_range] using hqs
     have hz := hzero (p.trans q.symm) (hp.trans hq.symm)
