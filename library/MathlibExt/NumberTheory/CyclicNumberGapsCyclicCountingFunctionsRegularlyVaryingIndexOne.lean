@@ -75,12 +75,6 @@ private lemma prime_ratio {a : ℝ} (ha : 0 < a) :
   · simp [hax]
   field_simp [hax, (Real.log_pos hx).ne', (zero_lt_one.trans hx).ne']
 
-private lemma cyclic_prime {p : ℕ} (hp : p.Prime) : IsCyclicNumber p := by
-  refine ⟨hp.pos, ?_⟩
-  rw [Nat.totient_prime hp]
-  exact hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt
-    (Nat.sub_pos_of_lt hp.one_lt) (Nat.sub_lt hp.pos zero_lt_one))
-
 open Classical in
 private noncomputable def compositeCount (x : ℝ) : ℝ :=
   ((Icc 1 ⌊x⌋₊).filter fun m => IsCyclicNumber m ∧ 1 < m ∧ ¬m.Prime).card
@@ -106,7 +100,7 @@ private lemma cyclicCount_eq (x : ℝ) (hx : 1 ≤ x) :
     · rintro (rfl | ⟨hn, hc, _, _⟩ | ⟨hn, hp⟩)
       · exact ⟨⟨le_rfl, Nat.le_floor (by simpa using hx)⟩, by simp [IsCyclicNumber]⟩
       · exact ⟨hn, hc⟩
-      · exact ⟨⟨hp.one_le, hn⟩, cyclic_prime hp⟩
+      · exact ⟨⟨hp.one_le, hn⟩, cyclicNumber_gap_isLittleO_of_riemannHypothesis.prime_cyclic hp⟩
   have hd : Disjoint c ⌊x⌋₊.primesLE :=
     Finset.disjoint_left.mpr fun n hn hp =>
       (mem_filter.mp hn).2.2.2 (Nat.prime_of_mem_primesLE hp)

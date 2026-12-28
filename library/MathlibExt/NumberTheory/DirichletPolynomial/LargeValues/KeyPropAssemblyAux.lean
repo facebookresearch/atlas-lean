@@ -81,15 +81,6 @@ public theorem tripleSum_gramKernel_eq (N : ℕ) (hN : 1 ≤ N) (W : Finset ℝ)
 private def rowMatrix (N : ℕ) (W : Finset ℝ) : Matrix W (Finset.Icc N (2 * N)) ℂ :=
   fun t n => (weight (((n : ℕ) : ℝ) / N) : ℂ) * ((((n : ℕ) : ℝ) / N : ℝ) : ℂ) ^ (I * (t : ℝ))
 
-private lemma cpow_I_mul_mul_conj {x : ℝ} (hx : 0 < x) (t s : ℝ) :
-    (x : ℂ) ^ (I * t) * (starRingEnd ℂ) ((x : ℂ) ^ (I * s)) = (x : ℂ) ^ (I * (t - s)) := by
-  have hx0 : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
-  rw [cpow_def_of_ne_zero hx0, cpow_def_of_ne_zero hx0, cpow_def_of_ne_zero hx0, ← exp_conj,
-    ← exp_add, ← ofReal_log hx.le]
-  congr 1
-  simp only [map_mul, conj_ofReal, conj_I]
-  ring
-
 private lemma div_pos_of_mem_Icc {N n : ℕ} (hN : 1 ≤ N) (hn : n ∈ Finset.Icc N (2 * N)) :
     (0 : ℝ) < (n : ℝ) / N := by
   have h1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
@@ -99,7 +90,7 @@ private lemma div_pos_of_mem_Icc {N n : ℕ} (hN : 1 ≤ N) (hn : n ∈ Finset.I
 private lemma weight_cpow_mul_star (x : ℝ) (hx : 0 < x) (w t s : ℝ) :
     (w : ℂ) * (x : ℂ) ^ (I * t) * (star (w : ℂ) * star ((x : ℂ) ^ (I * s))) =
       ((w ^ 2 : ℝ) : ℂ) * (x : ℂ) ^ (I * ((t - s : ℝ) : ℂ)) := by
-  have hc := cpow_I_mul_mul_conj hx t s
+  have hc := cpow_I_mul_conj_same hx t s
   rw [starRingEnd_apply] at hc
   rw [show star (w : ℂ) = w from conj_ofReal w,
     show ((t - s : ℝ) : ℂ) = (t : ℂ) - s by push_cast; rfl, ← hc]

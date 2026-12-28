@@ -49,10 +49,6 @@ private theorem downNatHasPrev :
     ∀ j : ℕ, ∃ i, (ComplexShape.down ℕ).Rel i j :=
   fun j ↦ ⟨j + 1, by simp⟩
 
-private theorem downIntHasPrev :
-    ∀ j : ℤ, ∃ i, (ComplexShape.down ℤ).Rel i j :=
-  fun j ↦ ⟨j + 1, by simp⟩
-
 /-- **Quasi-isomorphism of strict-square cofibers.** Let $\mathcal C$ be an abelian category, and
 let $f:K\to L$ and $g:K'\to L'$ be maps of nonnegative chain complexes. A commuting square with
 vertical maps $a:K\to K'$ and $b:L\to L'$ satisfies $b\circ f=g\circ a$ and induces
@@ -78,7 +74,7 @@ theorem quasiIso_mapArrowHom_downNat
   let middle := HomologicalComplex.homotopyCofiber.mapArrowHom
     (HomologicalComplex.extendMap f e)
     (HomologicalComplex.extendMap g e)
-    downIntHasPrev aInt
+    chainToCochainDownHasPrev aInt
   have hmiddle : QuasiIso middle :=
     HomologicalComplex.homotopyCofiber.quasiIso_mapArrowHom
       aInt haInt hbInt
@@ -97,7 +93,7 @@ theorem quasiIso_mapArrowHom_downNat
       ext <;> rfl
     rw [← heta]
     rw [HomologicalComplex.homotopyCofiber.extendMap_mapArrowHom
-      e downNatHasPrev downIntHasPrev a]
+      e downNatHasPrev chainToCochainDownHasPrev a]
     exact htransport
   exact (quasiIso_extendDownNatToInt_iff _).1 hext
 

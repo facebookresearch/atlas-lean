@@ -415,18 +415,6 @@ private theorem integral_dirPoly_comp_mul (N : ℕ) (t R : ℝ) :
 
 /-! ### The tails of the frequency sums -/
 
-private theorem decay_const_nonneg {K : ℝ} {j : ℕ}
-    (hK : ∀ t ξ : ℝ, ‖𝓕 (hFun t) ξ‖ * |ξ| ^ j ≤ K * (1 + |t|) ^ j) : 0 ≤ K := by
-  have h := hK 0 1
-  rw [abs_zero, add_zero, one_pow, mul_one, abs_one, one_pow, mul_one] at h
-  exact (norm_nonneg _).trans h
-
-private theorem norm_fourier_hFun_le_of_decay {K : ℝ} {j : ℕ}
-    (hK : ∀ t ξ : ℝ, ‖𝓕 (hFun t) ξ‖ * |ξ| ^ j ≤ K * (1 + |t|) ^ j) (t : ℝ) {ξ : ℝ}
-    (hξ : ξ ≠ 0) : ‖𝓕 (hFun t) ξ‖ ≤ K * (1 + |t|) ^ j / |ξ| ^ j := by
-  rw [le_div_iff₀ (by positivity)]
-  exact hK t ξ
-
 -- A sequence bounded by `B / (n + 1)^2` is summable with sum at most `2B`.
 private theorem summable_and_norm_tsum_le {g : ℕ → ℂ} {B : ℝ}
     (h : ∀ n : ℕ, ‖g n‖ ≤ B / ((n : ℝ) + 1) ^ 2) : Summable g ∧ ‖∑' n, g n‖ ≤ 2 * B := by
@@ -468,7 +456,7 @@ private theorem norm_tsum_half_le_crude {c t X K : ℝ}
     (hX : 1 ≤ X) :
     Summable (fun n : ℕ => 𝓕 (hFun t) (c * ((n : ℝ) + 1) * X)) ∧
       ‖∑' n : ℕ, 𝓕 (hFun t) (c * ((n : ℝ) + 1) * X)‖ ≤ 2 * (K * (1 + |t|) ^ 2) := by
-  have hK0 := decay_const_nonneg hK
+  have hK0 := nonneg_of_fourier_hFun_decay hK
   have hc1 : |c| = 1 := by rcases hc with rfl | rfl <;> simp
   refine summable_and_norm_tsum_le fun n => ?_
   have hξ : |c * ((n : ℝ) + 1) * X| = ((n : ℝ) + 1) * X := by
@@ -477,7 +465,7 @@ private theorem norm_tsum_half_le_crude {c t X K : ℝ}
     rw [← abs_ne_zero, hξ]
     have : (0 : ℝ) < X := by linarith
     positivity
-  refine (norm_fourier_hFun_le_of_decay hK t hξ0).trans ?_
+  refine (norm_fourier_hFun_le_div hK t hξ0).trans ?_
   rw [hξ]
   gcongr
   exact le_mul_of_one_le_right (by positivity) hX
@@ -493,7 +481,7 @@ private theorem norm_tsum_half_le {c t X M R : ℝ} {N k j : ℕ} {Kj : ℝ}
         ((2 * π)⁻¹ * ∫ u in (-(2 * π * R))..(2 * π * R), ‖dirPoly N (t + u)‖) +
       ((N : ℝ) + 2) * N / R ^ k * logWeightMoment k +
       2 * (Kj * (1 + |t|) ^ (j + 2) / (M * X) ^ j) := by
-  have hKj0 := decay_const_nonneg hKj
+  have hKj0 := nonneg_of_fourier_hFun_decay hKj
   have hc1 : |c| = 1 := by rcases hc with rfl | rfl <;> simp
   have hX0 : (0 : ℝ) < X := by linarith
   set g : ℕ → ℂ := fun n => 𝓕 (hFun t) (c * ((n : ℝ) + 1) * X) with hg
@@ -508,7 +496,7 @@ private theorem norm_tsum_half_le {c t X M R : ℝ} {N k j : ℕ} {Kj : ℝ}
     have hξ0 : c * (((i + N : ℕ) : ℝ) + 1) * X ≠ 0 := by
       rw [← abs_ne_zero, hξ]
       positivity
-    refine (norm_fourier_hFun_le_of_decay hKj t hξ0).trans ?_
+    refine (norm_fourier_hFun_le_div hKj t hξ0).trans ?_
     rw [hξ, div_div]
     have hMN : M < N + 1 := by
       rw [hN]
@@ -635,7 +623,7 @@ private theorem norm_tsum_half_le_large {c t X T M η A δ : ℝ} {k j : ℕ} {K
   have hR : 0 < R := by positivity
   have hMpos : 0 < M := lt_of_lt_of_le (by positivity) hMlow
   have hMX : T ^ η * |t| ≤ M * X := by rwa [div_le_iff₀ hX0] at hMlow
-  have hKj0 := decay_const_nonneg hKj
+  have hKj0 := nonneg_of_fourier_hFun_decay hKj
   have h := norm_tsum_half_le (k := k) hKj hsum hc hX ht2 hR (by rw [h2πR]; linarith) hMpos rfl
   rw [h2πR] at h
   have hDc := continuous_dirPoly ⌊M⌋₊
@@ -689,8 +677,8 @@ public theorem norm_tsum_fourier_hFun_ne_zero_le_integral (ε η A : ℝ) (hε :
     exact Nat.le_ceil _
   obtain ⟨K₂, hK₂⟩ := fourier_hFun_decay_freq 2
   obtain ⟨Kj, hKj⟩ := fourier_hFun_decay_freq (j + 2)
-  have hK₂0 := decay_const_nonneg hK₂
-  have hKj0 := decay_const_nonneg hKj
+  have hK₂0 := nonneg_of_fourier_hFun_decay hK₂
+  have hKj0 := nonneg_of_fourier_hFun_decay hKj
   have hL := logWeightMoment_nonneg k
   set T₁ : ℝ := 2 ^ (2 / ε)
   have hT₁ : 1 ≤ T₁ := Real.one_le_rpow (by norm_num) (by positivity)

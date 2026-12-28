@@ -68,11 +68,6 @@ private theorem rev_rev (n : ℕ) (x : ℕ → ℕ) :
   · simp [rev_apply, hi, show n - 1 - i < n by omega, show n - 1 - (n - 1 - i) = i by omega]
   · simp [rev_apply, hi]
 
-private theorem theta_apply (L : List ℕ) (m j : ℕ) :
-    periodicTheta L m j = if j < m then L.getD ((m - 1 - j) % L.length) 0 else 0 := by
-  change zeckendorfRev m (fun i => L.getD (i % L.length) 0) j = _
-  exact rev_apply _ _ _
-
 private def blockStart (L : List ℕ) (x : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | i + 1 => if x i = maxLStarBlock L (blockStart L x i) i then blockStart L x i else i + 1
@@ -182,7 +177,7 @@ private noncomputable def piece (n : ℕ) (x : ℕ → ℕ) (s t : ℕ) : ℕ �
 
 private theorem theta_reflect {s i : ℕ} (hsi : s ≤ i) (hi : i < n) :
     periodicTheta L (n - s) (n - 1 - i) = maxLStarBlock L s i := by
-  rw [theta_apply, ite_eq_left (by omega), maxLStarBlock_of_le hsi,
+  rw [periodicTheta_apply, ite_eq_left (by omega), maxLStarBlock_of_le hsi,
     show n - s - 1 - (n - 1 - i) = i - s by omega]
 
 private theorem isLBlock_piece {s k : ℕ} (hsk : s ≤ k) (hk : k < n)
@@ -198,7 +193,7 @@ private theorem isLBlock_piece {s k : ℕ} (hsk : s ≤ k) (hk : k < n)
     · have hi : s ≤ n - 1 - j := by omega
       rw [hd (by omega), ite_eq_left ⟨hi, by omega⟩, hm _ hi (by omega),
         ← theta_reflect (n := n) hi (by omega), show n - 1 - (n - 1 - j) = j by omega]
-    · rw [theta_apply, ite_eq_right hj']
+    · rw [periodicTheta_apply, ite_eq_right hj']
       by_cases h : j < n
       · rw [hd h, ite_eq_right (by omega)]
       · simp [piece, rev_apply, h]
@@ -303,7 +298,8 @@ private theorem integerBlock_zero {δ : ℕ →₀ ℕ} {lo m : ℕ} (h : IsLBlo
     · omega
     · simpa [Finsupp.filter_apply, hjlo] using DFunLike.congr_fun hf j
   · have hjm : m ≤ j := le_of_not_gt (fun hlt => hj ⟨le_of_not_gt hjlo, hlt⟩)
-    rw [integerBlock_above h (h.2.1.trans_le hjm), theta_apply, ite_eq_right (not_lt.mpr hjm)]
+    rw [integerBlock_above h (h.2.1.trans_le hjm), periodicTheta_apply,
+      ite_eq_right (not_lt.mpr hjm)]
 
 private theorem fits_of_mem (he : L.getD 0 0 ≠ 0)
     (h : zeckendorfRev n x ∈ periodicZeckendorfCollection L) : Fits L x n := by
@@ -332,7 +328,7 @@ private theorem fits_of_mem (he : L.getD 0 0 ≠ 0)
     by_contra! hm
     have hlt : p.2.1 < p.2.2 - 1 := by omega
     have ht := digit p hp (j := p.2.2 - 1) ⟨hlt.le, by omega⟩
-    rw [rev_apply, ite_eq_right (by omega), integerBlock_above (hb p hp) hlt, theta_apply,
+    rw [rev_apply, ite_eq_right (by omega), integerBlock_above (hb p hp) hlt, periodicTheta_apply,
       ite_eq_left (by omega), Nat.sub_self, Nat.zero_mod] at ht
     exact he ht.symm
   let reflect (p : IntegerBlock) := (n - p.2.2, n - 1 - p.2.1)
