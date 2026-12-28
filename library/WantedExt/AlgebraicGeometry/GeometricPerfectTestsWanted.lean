@@ -18,10 +18,9 @@ finitely-presented algebraic-space situation. Its native structure ring,
 every chart restriction, every homogeneous module map and the full
 coefficient Hom complexes are already prescribed by the public models.
 
-The projective diagram is augmented to the literal all-perfect-test
-Yoneda module. Its comparison to geometric RHom is a proof result,
-rather than a field of an independent input. Absolute perfection,
-pseudo-perfection and relative perfection remain separate predicates.
+Five requests remain: a small DG model of the native perfect tests; a quasi-isomorphism on
+RHom complexes; essential surjectivity onto modules with `u`-small cohomology; pseudo-perfection
+of perfect complexes in the proper flat family; and the converse when every chart is smooth.
 
 References: Toen--Vaquie math/0503269v5, Section3.5 pp59--61 and
 Remark3.30(2), the cited compact-generation/restricted-Yoneda background;
@@ -64,10 +63,6 @@ variable (O : ∀ Z : Scheme.{u}, EtaleStructureSource Z) [SourceTheory.{u}]
 
 variable (U : RestrictionModel (perfectIntoQCoh O L J R S))
   (Q : CofibrantReplacement (qcohDGCategory O L J R S))
-
-/-- Construct one augmented projective diagram over the entire actual perfect-test DG action. -/
-def_wanted native_all_perfect_tests_yoneda_replacement :
-  YonedaReplacementDiagram O L J R S U Q
 
 variable (P : YonedaReplacementDiagram O L J R S U Q)
 
