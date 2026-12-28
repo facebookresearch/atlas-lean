@@ -5,8 +5,8 @@ coefficients $c_k$, has a zero, all of its zeros are real, and
 $\max_{\theta \in [0, 2\pi]} |f(\theta)| = 1$, then $\int_0^{2\pi} |f(\theta)|\,d\theta \le 4$. The
 existence of a zero is an explicit hypothesis here; the source does not spell it out.
 
-Bloom credits Saff and Sheil-Small (1974) with the bound for complex coefficients.
-Kristiansen independently treated real coefficients in 1974 and corrected that proof in 1976.
+Bloom credits Saff and Sheil-Small (1974) with the bound for complex coefficients
+and Kristiansen (1974) with obtaining it independently for real coefficients.
 
 ## Sources
 
